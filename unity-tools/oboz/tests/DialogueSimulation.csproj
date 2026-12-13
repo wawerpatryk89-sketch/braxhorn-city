@@ -6,8 +6,10 @@
   </PropertyGroup>
   <ItemGroup>
     <Compile Include="DialogueSimulation.cs" />
+    <Compile Include="CharacterSimulation.cs" />
     <Compile Include="../../../unity-city/Assets/Oboz/BraxObozGlosy.cs" />
     <Compile Include="../../../unity-city/Assets/Oboz/BraxObozRozmowy.cs" />
     <Compile Include="../../../unity-city/Assets/Oboz/BraxObozCharaktery.cs" />
+    <Compile Include="../../../unity-city/Assets/Oboz/BraxObozOchroniarzRozmowa.cs" />
   </ItemGroup>
 </Project>

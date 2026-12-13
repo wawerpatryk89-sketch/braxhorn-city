@@ -1,0 +1,4506 @@
+{
+  "schema": 1,
+  "zone": "oboz",
+  "inspection_date": "2026-12-13",
+  "purpose": "Read-only inventory of owner-delivered originals; not an installation or replacement manifest.",
+  "archive": {
+    "name": "sparkling water 3d model (1).zip",
+    "library_file_id": "libfile_67b59da11d108191b0327e2a6eb53aed",
+    "library_file_url": "https://chatgpt.com/library?file_id=libfile_67b59da11d108191b0327e2a6eb53aed&account_id=personal",
+    "origination_thread_id": "6b1d9e3c-e968-83eb-b044-0482c1f13fd5",
+    "created_at": "2026-12-12T23:35:44.037547Z",
+    "model_generated": false,
+    "bytes": 202390116,
+    "sha256": "2d1849c71fa9441ade3b125a305e9a38059abcbc96f61584cd0b37efd9c63702",
+    "member_count": 12,
+    "uncompressed_bytes": 366057536,
+    "content_types": [
+      "model/gltf-binary"
+    ],
+    "glb_version": 2
+  },
+  "inspection": {
+    "methods": [
+      "ZIP member listing and bounded member reads; no archive scripts executed",
+      "SHA-256 of archive and each complete GLB",
+      "glTF 2.0 JSON/BIN header, mesh/accessor/index counts",
+      "Embedded image MIME, bytes, SHA-256 and Pillow image dimensions",
+      "Per semantic accessor SHA-256 over packed element bytes, stripping only interleaved byte-stride gaps; component/type/count/normalized and original bounds retained. Sparse/compressed storage would be marked unsupported, not guessed.",
+      "In-memory decoded RGBA8 pixel hashes and aspect-preserving maximum-edge1024 resized hashes using Pillow NEAREST/BILINEAR/BICUBIC/LANCZOS; no JPEG re-encoding and no derivative image saved. Exact positive matches can identify pixels, negative matches do not disprove lossy derivation."
+    ],
+    "preserved_original_bytes": true,
+    "originals_installed_into_unity_project": false,
+    "geometry_or_texture_processing": false,
+    "unity_editor_run": false,
+    "apk_build_run": false,
+    "secrets_read": false,
+    "stage_restored_locally": false
+  },
+  "files": [
+    {
+      "name": "sparkling water 3d model (1).glb",
+      "bytes": 6242516,
+      "sha256": "12e7850dd3ee26f93334c99250b5ee847c2e65ed72c53ec152d6545e2042706f",
+      "manifest_matches": [],
+      "generator": {
+        "version": "2.0",
+        "generator": "Tripo"
+      },
+      "vertices": 12104,
+      "triangles": 19838,
+      "meshes": 1,
+      "materials": 1,
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "images": [
+        {
+          "name": "sparkling_water_3d_model_basecolor.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 1746314,
+          "sha256": "ada9df3ebbf04ee94e528e81a07b40dce84ae47d2de7358212f26bc6030f9057",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "ab7ccf7a5353ded20c0d7c9c2b5a057d2f5155062e914c6101f3c1e3366031b8",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "de7e4d10de8b625eb59ee96d97885627fe45bcc9b7a98e6a440418390cdc721a",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "7ae93b9e08c369c12f87f0f79289b77d4e571de778079bcc63a829a45c5e64bf",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "29e9c069e27c189919a4038b9c2cd6c75532d1332648d7a69c42b782d2d31059",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "6f1d43ea22a832ae482fad75b4c3040668f08fce522cd829001b6ccab3173cdd",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "sparkling_water_3d_model_rm.png",
+          "mime": "image/png",
+          "format": "PNG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 2628646,
+          "sha256": "d31913715a9771b8b721ba674090dd771df870e413fe43fa422022bf82792f32",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "77f8eeeeafac4f2bd9882067eedf6dadb78eaf9c5fc08c03727adf9a966d6104",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "0e67bd9bd6265e2d924f52eb1bb088ff4d01c12c9225510ed8bde1ee233c6cb9",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "c49dd1027ae4dbcd8630843280610c4d6b0d61368634e385313b0090953f962b",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "05ef5f85993b00dfaf2159c2f7b3ba9d8c1a5ce2f5a01734b5bddc17e132c239",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "236db0f6d04b114c9360c6023577fca5ae01b8924ece7b21f78fd883666958c8",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "sparkling_water_3d_model_normal.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 1094657,
+          "sha256": "f2a736e823d9ce37318a409b27e3734dfb84d68c17cbde23da8edc9fe9fa3e0c",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "6b194f425be9e32856a5d52148ee1fc45bf40a5f9bbd79946cba35c2bb2ba13e",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "0fa28b24b705373809dfa8c05d202077f68fc3eff0b7aa15691dc2204902dc03",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "d7f362dcf8fb17e25db5e27ead5d0aeccc46dc10ac972b893103a4f9e8a9d68a",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "e06252ce6273f2e40ef0c3ae37efa91cf4122eb4c40dd645ff1ea005998bb8a1",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "98bd18bd01fd138a3dd0c762de8ed1d8312b2e512e5b07411c816123f07f038b",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        }
+      ],
+      "menu_id_by_filename": "woda",
+      "stage_identity_verified": false,
+      "geometry_accessors": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "NORMAL",
+          "accessor_index": 1,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 12104,
+          "normalized": false,
+          "min": [
+            -1.0,
+            -1.0,
+            -0.9980219602584839
+          ],
+          "max": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 145248,
+          "packed_sha256": "a5a41579f603ed86b3ee4a5ad30f3f61a69128e7bcc347f4a5980dadaf6ca42a"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "POSITION",
+          "accessor_index": 0,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 12104,
+          "normalized": false,
+          "min": [
+            -0.42172694206237793,
+            0.0,
+            -0.4158354103565216
+          ],
+          "max": [
+            0.42172694206237793,
+            1.0,
+            0.4158354103565216
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 145248,
+          "packed_sha256": "dd8190e2fcab386bb3362f8bb1e1eba8f0c32a7f1d8f5fa76ea65706d8a2b715"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TANGENT",
+          "accessor_index": 2,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 12104,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 145248,
+          "packed_sha256": "deaf0cfe1a1b8d01d7ceb9009d3c3ddf4212e9cd40247b95a9f5eadb833a95f9"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "accessor_index": 3,
+          "componentType": 5126,
+          "type": "VEC2",
+          "count": 12104,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 8,
+          "byte_stride": 8,
+          "packed_bytes": 96832,
+          "packed_sha256": "214e21ed73e5015c492dcaf06735757040d89afc644bbb959d530c78c36ad13e"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "indices",
+          "accessor_index": 4,
+          "componentType": 5125,
+          "type": "SCALAR",
+          "count": 59514,
+          "normalized": false,
+          "min": [
+            0
+          ],
+          "max": [
+            12103
+          ],
+          "status": "verified",
+          "element_bytes": 4,
+          "byte_stride": 4,
+          "packed_bytes": 238056,
+          "packed_sha256": "90e157160426cff47d82e2f7ad7b7574dbf3e353d589d7f33c2206372f77cfdd"
+        }
+      ],
+      "material_descriptions": [
+        {
+          "name": "tripo_node_1dad0492-089c-403f-a99b-0a01121f3e72_material",
+          "pbrMetallicRoughness": {
+            "baseColorTexture": {
+              "index": 0
+            },
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          },
+          "normalTexture": {
+            "index": 2
+          },
+          "doubleSided": true
+        }
+      ],
+      "texture_descriptions": [
+        {
+          "source": 0,
+          "sampler": 0
+        },
+        {
+          "source": 1,
+          "sampler": 0
+        },
+        {
+          "source": 2,
+          "sampler": 0
+        }
+      ],
+      "sampler_descriptions": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ],
+      "mesh_primitive_bindings": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "material": 0,
+          "mode": 4,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "extensions": {}
+        }
+      ]
+    },
+    {
+      "name": "orange juice 3d model.glb",
+      "bytes": 4475092,
+      "sha256": "a7cd75ba8faa6446835fea4ee6568fee59c9bbe9f0b02c8d4bcf65aaca2e97ba",
+      "manifest_matches": [],
+      "generator": {
+        "version": "2.0",
+        "generator": "Tripo"
+      },
+      "vertices": 10070,
+      "triangles": 17812,
+      "meshes": 1,
+      "materials": 1,
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "images": [
+        {
+          "name": "orange_juice_3d_model_basecolor.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 1144864,
+          "sha256": "d6361dc362b8b31d782763f9e64010ca1b36762a3c74a075f2c1dbaa97c0f3d9",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "9447c6fce6afbf28334153b8e2a42970f66e3d0a8388271596575880e62e64b8",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "328348d18315349616d2e5165730a732deb54e8b5869a193c9d47c4faac30e27",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "549a1030fd435e03941b1cb7bf010c90cfe123ff4cf0c71b281d4944ccec0261",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "cff3e20ba733042bac0e3971b94fe153e374ce1cc8aa739bb17d4c42b96c1c81",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "7aab0d38dcd56137c5147d748d2dfd2803e0881e4d9968798cdeaf6c09c656af",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "orange_juice_3d_model_rm.png",
+          "mime": "image/png",
+          "format": "PNG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 2003593,
+          "sha256": "c51349e50b59435532e09a72902c8d7c1d09ad08208f7d6cbe4875fa8b40bbe8",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "5bf10efb77f75e8c742b732a548bb8039f2a3fd8f8a2b81192a352c423a3dad3",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "a41bf0c0bff4e403f82f966beefd4346d652c07c3feae8e061ff2d3000b67a6f",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "9884ee4e75b899c3ef42ebc887a66e228cf0da742af9da6c34be0cd6e11bdac2",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "14e0f4d83c8f2c43ee8b3f82d506b6257aabf0b178de0bd7d183fd58ab64b932",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "ff5d6dfb3f0021adceaa49988b70de7baad812964c9d3da0c88a99b0de990802",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "orange_juice_3d_model_normal.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 667573,
+          "sha256": "52470eceeb41c8254208ee23a2c247b7608297595d75c3ddad5933596bfc331c",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "e79d700816a2d6d8556d71fb4c74fc23e3ba3785496330c632dc6af061cca2f4",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "88e94565c6687114811ed09d061020becb670967c0f5b43b20d165ef62726397",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "55c4a88a3943fa5d89b32dcc14d4048dbdd54b236b0d81cac52e581d171fcb99",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "9656e040d645740b1a364cb6709415104ea2cfdeb1a4a781746501e28fa906af",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "8d703cb309e0677770e272c02ae733adb4fd7d8687122bab699cef689054c24f",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        }
+      ],
+      "menu_id_by_filename": "sok",
+      "stage_identity_verified": false,
+      "geometry_accessors": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "NORMAL",
+          "accessor_index": 1,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 10070,
+          "normalized": false,
+          "min": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "max": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 120840,
+          "packed_sha256": "b6445fd73c550646c84279aff8371b7fa9986ae02ddd9c83de4c37be714681c0"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "POSITION",
+          "accessor_index": 0,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 10070,
+          "normalized": false,
+          "min": [
+            -0.3082221746444702,
+            0.0,
+            -0.306242972612381
+          ],
+          "max": [
+            0.3082221746444702,
+            1.0,
+            0.306242972612381
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 120840,
+          "packed_sha256": "219ec07941d5eaf5c9a8ea50de46d1cda0d76b03d9daac92c2b61779b08a2745"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TANGENT",
+          "accessor_index": 2,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 10070,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 120840,
+          "packed_sha256": "1fbb8a5b8a7f4e3309c926683268550e4c2eee48bf9df70d046701445ece9b9c"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "accessor_index": 3,
+          "componentType": 5126,
+          "type": "VEC2",
+          "count": 10070,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 8,
+          "byte_stride": 8,
+          "packed_bytes": 80560,
+          "packed_sha256": "4448152086d8018b8c85b7b6f4b3b0dd71dcb997998e8091fdfa8805995245ba"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "indices",
+          "accessor_index": 4,
+          "componentType": 5125,
+          "type": "SCALAR",
+          "count": 53436,
+          "normalized": false,
+          "min": [
+            0
+          ],
+          "max": [
+            10069
+          ],
+          "status": "verified",
+          "element_bytes": 4,
+          "byte_stride": 4,
+          "packed_bytes": 213744,
+          "packed_sha256": "a73bcdef7d3eb22118327418281943074073e63b2d8d8c5559e195bc6a17d2c3"
+        }
+      ],
+      "material_descriptions": [
+        {
+          "name": "tripo_node_dc050c5c-570a-43dc-ba0f-e4d3a7883f66_material",
+          "pbrMetallicRoughness": {
+            "baseColorTexture": {
+              "index": 0
+            },
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          },
+          "normalTexture": {
+            "index": 2
+          },
+          "doubleSided": true
+        }
+      ],
+      "texture_descriptions": [
+        {
+          "source": 0,
+          "sampler": 0
+        },
+        {
+          "source": 1,
+          "sampler": 0
+        },
+        {
+          "source": 2,
+          "sampler": 0
+        }
+      ],
+      "sampler_descriptions": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ],
+      "mesh_primitive_bindings": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "material": 0,
+          "mode": 4,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "extensions": {}
+        }
+      ]
+    },
+    {
+      "name": "sparkling water 3d model.glb",
+      "bytes": 154308864,
+      "sha256": "56e773c55b14c42788ff0cae9a9957ac5575c00173671eb2d67039d67fe73dac",
+      "manifest_matches": [],
+      "generator": {
+        "version": "2.0",
+        "generator": "Tripo"
+      },
+      "vertices": 2554784,
+      "triangles": 4918606,
+      "meshes": 1,
+      "materials": 1,
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "images": [
+        {
+          "name": "sparkling_water_3d_model_basecolor.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 4120382,
+          "sha256": "419b6a4f84866f44e1ed7dd4948408fa03f9a8c70e2fe692a6ff2a4b46759796",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "277b5455369b229ff73aad5eb3d9038c2387b935b3bd56d26cc1630f5bb1ed9f",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "fdff78d80002daaf8b2a750671b03ac5b392a4eda25678bdd27ff8b51cc08149",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "7c4609a3a8f8cab9cef91cf9966d74e636ca909b660649e832151c1added1084",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "2e1f0bdf30ceed6138db77be496c2d7c99deaec5a02c642a1b89fe64209fa017",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "31f3b58eebedf994f5912c101335655720ad2f1caead3201037c2229ceeda47c",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "sparkling_water_3d_model_rm.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 948901,
+          "sha256": "86a6552efb47e673ddc5381a57c0e74abcfefc81a12f4e9239445c22aef1565d",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "3cd047e1813167a17c609e6dbda1445cf270c2d6fd252799a9804d789bad5906",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "9c12459dc65f9105cbaf6e01bbeb892c6e891a4c7d3781170986dfb7b189e61a",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "e10dbe64f8e94246fd1f4611b919ee0ee61595d506c96706659f7f12418c309f",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "86572b7b40d5cd8e46283a666140800e83073f87732eced7406771a3921b9fec",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "28af491c1daa2757649f643e1cb799417ce38a4d5985d475b608b5ef4f241d0f",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "sparkling_water_3d_model_normal.png",
+          "mime": "image/png",
+          "format": "PNG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 8461198,
+          "sha256": "222cf0c8593a6233a11c8dc50d7adcb10f65f77ba37433bb63f65dfe28f78384",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "f8d7dfc018dac834f06807d99a3a461d446439de722eb72d1e40ea86ef37c154",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "db6b01f957e0eeed5518d3015cc39073f0ba9c5f43acf96e8f271de0d671615c",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "f4c1c8b8b130573ef9c16212adae778f9d8d31de172096f22ef8356b8fda1db1",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "b01a1d1de48e6c66d8b62d1f02e0317efe6c94ab407d39a0c7bdebe5b2731bec",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "8dbf888cdb4b07582294365b3057107c9d4c5695520427a749a976a173d6295e",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        }
+      ],
+      "menu_id_by_filename": "woda",
+      "stage_identity_verified": false,
+      "geometry_accessors": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "NORMAL",
+          "accessor_index": 1,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 2554784,
+          "normalized": false,
+          "min": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "max": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 30657408,
+          "packed_sha256": "c6eee847b74966a9b486f7cb654368421e02f13ea3b857794430d1c7e0772520"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "POSITION",
+          "accessor_index": 0,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 2554784,
+          "normalized": false,
+          "min": [
+            -0.42060232162475586,
+            0.0,
+            -0.4157799780368805
+          ],
+          "max": [
+            0.42060232162475586,
+            1.0,
+            0.4157799780368805
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 30657408,
+          "packed_sha256": "e14dc91ba67c2eed62eeec96d704b370d884d004fc639a137bafa0f73d2c9891"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "accessor_index": 2,
+          "componentType": 5126,
+          "type": "VEC2",
+          "count": 2554784,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 8,
+          "byte_stride": 8,
+          "packed_bytes": 20438272,
+          "packed_sha256": "afea70a1c8c64f58d4f3095bcc3dd6870a0e2856cf351454d4579550f488798a"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "indices",
+          "accessor_index": 3,
+          "componentType": 5125,
+          "type": "SCALAR",
+          "count": 14755818,
+          "normalized": false,
+          "min": [
+            0
+          ],
+          "max": [
+            2554783
+          ],
+          "status": "verified",
+          "element_bytes": 4,
+          "byte_stride": 4,
+          "packed_bytes": 59023272,
+          "packed_sha256": "133363e481422c05c59332677e05e024d9c77b902a16a5d6e5a1c8621e063e35"
+        }
+      ],
+      "material_descriptions": [
+        {
+          "name": "tripo_material_1dad0492-089c-403f-a99b-0a01121f3e72",
+          "pbrMetallicRoughness": {
+            "baseColorTexture": {
+              "index": 0
+            },
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          },
+          "normalTexture": {
+            "index": 2
+          }
+        }
+      ],
+      "texture_descriptions": [
+        {
+          "source": 0,
+          "sampler": 0
+        },
+        {
+          "source": 1,
+          "sampler": 1
+        },
+        {
+          "source": 2,
+          "sampler": 2
+        }
+      ],
+      "sampler_descriptions": [
+        {},
+        {},
+        {}
+      ],
+      "mesh_primitive_bindings": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "material": 0,
+          "mode": 4,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "extensions": {}
+        }
+      ]
+    },
+    {
+      "name": "iced coffee 3d model (1).glb",
+      "bytes": 4036396,
+      "sha256": "09bebc34767051fac84e7b49b1c8b5d4140bfd498b524378fd68babe32a45460",
+      "manifest_matches": [],
+      "generator": {
+        "version": "2.0",
+        "generator": "Tripo"
+      },
+      "vertices": 10797,
+      "triangles": 18577,
+      "meshes": 1,
+      "materials": 1,
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "images": [
+        {
+          "name": "iced_coffee_3d_model_basecolor.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 1087237,
+          "sha256": "5bfdaeb3e3149ddbc474eef0278f890cca2b90f08f3991e854fbe45c11cc046f",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "c60d7364cf7576d0bdef9ff49c371a987e94349a80101e36e1db8c690d784f31",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "9854a68e7a768ad149fb465cd793dcc061d998b5eff19c9a4da95a30e2800d6e",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "b0433840afa276f701387e1407ee4a12b309b8325deba70a30f72b5624d54703",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "5ebcbdccb877e7efd2823611ce1a78b874b23cf1d4beb27fe258215e74b99fd0",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "82597da1dc20d8f6423330a1df4075884e453f9e82fcf607b8dbdf766ef75e71",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "iced_coffee_3d_model_rm.png",
+          "mime": "image/png",
+          "format": "PNG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 1709230,
+          "sha256": "823c12ef767001d3abcc68c68e199f73888b701453aad202aef9750cee7ac1ea",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "cc7529ddc4f4f5b198466965cfdda5b6fb9aea35ccac03ae0ef2fde5c5aaf5a0",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "8ad91d57fc09ed2cb6397aef440288b64ca5b5a4ec712ec30cfb98d0168026b0",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "566b43e87ea277e7e730d80cb880bb7f738d66b86fa27080b308e5c199fa72f3",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "ecccd8e78c637294b34de69e691413df60641bfbb50b9abc340487a8aab06911",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "e1e581cd1da3f130937bfc776ec58e1080e76ab3c52e2d0f6260d81106f2e888",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "iced_coffee_3d_model_normal.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 539686,
+          "sha256": "f7f3bcc35fe422bf1abdba88e0c4faa05d8d78475391ebbb18790d9259af2c15",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "af570a1b6f85aec7015f352a7a133f0d9f8e64f47cd9a3fdbcae88ef7fb6a455",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "d3cb749f7f7844958270ed97322afd10b77d61ff773cfcb374fe53160a350a46",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "806b1446fd44466d1063ab3e9a82f0f0c55e4e4af46a32c93d0bf6457244d4bb",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "d981728a2e438e40c1ed60730d6aa912118b418ee4aeebcb762634fbe6ad59bd",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "0a0d9669f4c01734d57e4a5ef440e982629eb67584b40959065bb59c9fbd4e36",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        }
+      ],
+      "menu_id_by_filename": "kawa",
+      "stage_identity_verified": false,
+      "geometry_accessors": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "NORMAL",
+          "accessor_index": 1,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 10797,
+          "normalized": false,
+          "min": [
+            -1.0,
+            -1.0,
+            -0.9999690055847168
+          ],
+          "max": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 129564,
+          "packed_sha256": "3107da2d1cff1311bb4166e4d38ab70580c16ba0ebb2d5ff48baa1e13e04f870"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "POSITION",
+          "accessor_index": 0,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 10797,
+          "normalized": false,
+          "min": [
+            -0.2729955017566681,
+            0.0,
+            -0.2729955017566681
+          ],
+          "max": [
+            0.2729955017566681,
+            1.0,
+            0.2729955017566681
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 129564,
+          "packed_sha256": "4cd238f40dfd6ceb67cfeaa85ada6ce035b28e2afc8ae6918de3d66438b45244"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TANGENT",
+          "accessor_index": 2,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 10797,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 129564,
+          "packed_sha256": "16a0a0c39dc1a520d413a714b3d2ff1c23ed6b714bed9e8f13767bd309c9291e"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "accessor_index": 3,
+          "componentType": 5126,
+          "type": "VEC2",
+          "count": 10797,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 8,
+          "byte_stride": 8,
+          "packed_bytes": 86376,
+          "packed_sha256": "fa8a03bd300a2894fa9b0966156a8a0e6dfe9c81652b19551f6c97b059107426"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "indices",
+          "accessor_index": 4,
+          "componentType": 5125,
+          "type": "SCALAR",
+          "count": 55731,
+          "normalized": false,
+          "min": [
+            0
+          ],
+          "max": [
+            10796
+          ],
+          "status": "verified",
+          "element_bytes": 4,
+          "byte_stride": 4,
+          "packed_bytes": 222924,
+          "packed_sha256": "6edd66a11f441777c86089bfdf74c0f74b78b94b235ecf612df5ec5439c350df"
+        }
+      ],
+      "material_descriptions": [
+        {
+          "name": "tripo_node_6e30a199-4bd2-4194-8b70-d80b98128941_material",
+          "pbrMetallicRoughness": {
+            "baseColorTexture": {
+              "index": 0
+            },
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          },
+          "normalTexture": {
+            "index": 2
+          },
+          "doubleSided": true
+        }
+      ],
+      "texture_descriptions": [
+        {
+          "source": 0,
+          "sampler": 0
+        },
+        {
+          "source": 1,
+          "sampler": 0
+        },
+        {
+          "source": 2,
+          "sampler": 0
+        }
+      ],
+      "sampler_descriptions": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ],
+      "mesh_primitive_bindings": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "material": 0,
+          "mode": 4,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "extensions": {}
+        }
+      ]
+    },
+    {
+      "name": "schnitzel and potato 3d model.glb",
+      "bytes": 6885236,
+      "sha256": "400565b3427f9ff0113e97cea96a84ae4c4f341076109850b80c79f9eb489ad0",
+      "manifest_matches": [],
+      "generator": {
+        "version": "2.0",
+        "generator": "Tripo"
+      },
+      "vertices": 11825,
+      "triangles": 18370,
+      "meshes": 1,
+      "materials": 1,
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "images": [
+        {
+          "name": "schnitzel_and_potato_3d_model_basecolor.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 1569152,
+          "sha256": "60d1119b7c8d0242be03285e5429f2651f288c9a802f685fa2893cbe1e45b65b",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "8e49b4b0de03c22f3f3d368bf06a09d0aebacdbdce149f24135653153385779c",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "51bcd4ac20726c70048da2a502957279dbdb0b1ec308d7793d83903914f02780",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "81845982db6d494608d80eedfb4c46782343f9582278ab042923ff34dfe7263d",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "fabb791be807d17339802384a0fc844d72772d148e52df67f538806ef46300c4",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "03969ce89de052e612d718be4bce7b6de946744fd8308d5f189f9a7b281ba7ba",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "schnitzel_and_potato_3d_model_rm.png",
+          "mime": "image/png",
+          "format": "PNG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 3274534,
+          "sha256": "3dc2a09e613a7c0705cfc57ee48e2e946f18b48c4d93cde24a4712dc296ce234",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "3c1da408ae81141f707d04d1e19f7878f78983588e70816d7e6a146cae82e2fc",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "6fadbbefe75ef2563b839dd9337d2b1792a09dc1ac82220d5edb4d0debcbf47b",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "0fcf7ad6da8d6fee882b514edcaa5a2d0cac37c489bbf9f332f992062a4d3d29",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "faf2828967cc589926be3512fec3a15541edccf353c38742d6f35a8d6f2d3200",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "abc6c1d5b05be7f33de925b12d786db742b67b9e7d5ae79b3a26285752dbba87",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "schnitzel_and_potato_3d_model_normal.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 1298501,
+          "sha256": "b35a40f0fd50b24aa019c888d7ba2099a47645a5f700dc1f0619bdff63bd58bf",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "004498207ae6a651205d7efc07a3ebc0387bc998817cfbae1f32d53fa269171e",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "e19cb015972a023a5c676f86e36c3ffd81673953a44e64996598470e3d2c1272",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "e11c9746f3cdd9758d1177ed307f08a21f8dba8c1b8e24b63b98cef9611a3c63",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "28f4d04f91176eb46254670145aef6314922a0a92dbb12faa9e73919ec8c68c1",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "281bd45ca32cb4e6de0d9cb14cb84cb258becee59dfa2eb60c5ace1b022e8108",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        }
+      ],
+      "menu_id_by_filename": "schabowy",
+      "stage_identity_verified": false,
+      "geometry_accessors": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "NORMAL",
+          "accessor_index": 1,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11825,
+          "normalized": false,
+          "min": [
+            -0.9995972514152527,
+            -1.0,
+            -0.9987623691558838
+          ],
+          "max": [
+            0.9994425177574158,
+            1.0,
+            0.9988549947738647
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 141900,
+          "packed_sha256": "e9fa66ac7f1289f597e49bc3a329d7883b6f0dc8295d90a6694ead45865f96c4"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "POSITION",
+          "accessor_index": 0,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11825,
+          "normalized": false,
+          "min": [
+            -0.4960724413394928,
+            0.0,
+            -0.5
+          ],
+          "max": [
+            0.4960724413394928,
+            0.334637314081192,
+            0.5
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 141900,
+          "packed_sha256": "b036aa6d161119c7c0f8099bca5e82cb639635171e63fc47a0fb135d91ddd48b"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TANGENT",
+          "accessor_index": 2,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11825,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 141900,
+          "packed_sha256": "57493863311521d1aab3cfd7564e768ae3fe1515de2637452cb6a4067a6603e6"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "accessor_index": 3,
+          "componentType": 5126,
+          "type": "VEC2",
+          "count": 11825,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 8,
+          "byte_stride": 8,
+          "packed_bytes": 94600,
+          "packed_sha256": "5dcd0448528387e6028cd7279d8c4dd82c082bd9e9cff4927fb557ccc6425109"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "indices",
+          "accessor_index": 4,
+          "componentType": 5125,
+          "type": "SCALAR",
+          "count": 55110,
+          "normalized": false,
+          "min": [
+            0
+          ],
+          "max": [
+            11824
+          ],
+          "status": "verified",
+          "element_bytes": 4,
+          "byte_stride": 4,
+          "packed_bytes": 220440,
+          "packed_sha256": "d7b6bb5a131b4ac9e0b1860f41f4a4b312f28549b370959f39e5cb4338c58f2a"
+        }
+      ],
+      "material_descriptions": [
+        {
+          "name": "tripo_node_2d3b79d3-b1cf-4354-8c7e-01e62addf496_material",
+          "pbrMetallicRoughness": {
+            "baseColorTexture": {
+              "index": 0
+            },
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          },
+          "normalTexture": {
+            "index": 2
+          },
+          "doubleSided": true
+        }
+      ],
+      "texture_descriptions": [
+        {
+          "source": 0,
+          "sampler": 0
+        },
+        {
+          "source": 1,
+          "sampler": 0
+        },
+        {
+          "source": 2,
+          "sampler": 0
+        }
+      ],
+      "sampler_descriptions": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ],
+      "mesh_primitive_bindings": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "material": 0,
+          "mode": 4,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "extensions": {}
+        }
+      ]
+    },
+    {
+      "name": "strawberry smoothie 3d model.glb",
+      "bytes": 152566068,
+      "sha256": "5329db676a04fa8e27ae622fb401b74dfdddc6fed975f15f89407bc29e1d6be7",
+      "manifest_matches": [],
+      "generator": {
+        "version": "2.0",
+        "generator": "Tripo"
+      },
+      "vertices": 2531001,
+      "triangles": 4998036,
+      "meshes": 1,
+      "materials": 1,
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "images": [
+        {
+          "name": "strawberry_smoothie_3d_model_basecolor.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 2602084,
+          "sha256": "4417758968fdf4652f923b845d1958dac6100fe7e610028f6eab122ce2fa930e",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "1abe9c77db5a97cb6c0d8b8979ceaada7f188bbc39eda223a23867a267f6bf4d",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "1173e2d0bc694fa58f5f94cce1d272a48a343602d89682b3cac92ac400cd4022",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "b49f765d82d416a6e4e7618d4f5864ce88d523aa5f5c632538d01cb28a8ba88c",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "58255ffc0f13c2871de35c6af3494485ebba8568f43aca26969a11f077b92c39",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "fd28910abf75d9529134ca02b459dc1dcb1192bb64606d12a86cd6e2de41ab04",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "strawberry_smoothie_3d_model_rm.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 701535,
+          "sha256": "96bdb46210d96e27c36ab73957197922146a76d0d9ccc8024460083639d8bacb",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "4f72fd5375f26f19f101ae3896babf85534072a658437bb7c999dfbaf47ee7cf",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "6d9694b095bacfdc342886802a96228b0979751378a08762582c4444d500d1d8",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "effce1b7906ce083d01a6db314d6287c4bdc6264f7ddffa6cea09c57305356e0",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "4045b25ca2a32d16d8c0fc6118f35c05583a5907a9db58d8d4833b598a17b36a",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "7a2015ea64a4b6da4a06c549bd0cc223440ba0b3f1d5f39dfef2b99d015d7d7b",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "strawberry_smoothie_3d_model_normal.png",
+          "mime": "image/png",
+          "format": "PNG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 8291923,
+          "sha256": "b59836f081d56ff46dcd8498765641673cc5dfa208cfaeaf4d01bd0f0f942a3d",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "924e85f6504402b4252ef1f9213d8edc11773653272614e65eb03257e8a8852b",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "18fb323bcdcb9c1f593e3a6e91fab6bd0ab688cc9e4e5c26ecf94f25f444a12e",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "1447ce87b02ea75265f670e80e4afa0f8cb802037dab354f5efedfcf8a331e53",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "35bd5a3d48a01ad80d8af0e4bf734187abb0ca4dcebc674422f00ce7712dde24",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "40d1adf490ad7f5e0216664b0de87caaf5e0f6c2d4e204ac8c99f24335fd1568",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        }
+      ],
+      "menu_id_by_filename": "koktajl",
+      "stage_identity_verified": false,
+      "geometry_accessors": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "NORMAL",
+          "accessor_index": 1,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 2531001,
+          "normalized": false,
+          "min": [
+            -0.9999690055847168,
+            -1.0,
+            -0.9999690055847168
+          ],
+          "max": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 30372012,
+          "packed_sha256": "5f3062629d05105b37ed7026906baa3f0e56522ec1fb06b7d4454133266c7c09"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "POSITION",
+          "accessor_index": 0,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 2531001,
+          "normalized": false,
+          "min": [
+            -0.24877405166625977,
+            0.0,
+            -0.24868035316467285
+          ],
+          "max": [
+            0.24877405166625977,
+            1.0,
+            0.24868035316467285
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 30372012,
+          "packed_sha256": "2800739e9e5521654eb45f6ff303f916cd7c282b3dd5a5d9edd56c27807acd4e"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "accessor_index": 2,
+          "componentType": 5126,
+          "type": "VEC2",
+          "count": 2531001,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 8,
+          "byte_stride": 8,
+          "packed_bytes": 20248008,
+          "packed_sha256": "8866795eda9fb5336f04a3b47f95ed96a8080c68dacb9544a1d8b937a335d158"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "indices",
+          "accessor_index": 3,
+          "componentType": 5125,
+          "type": "SCALAR",
+          "count": 14994108,
+          "normalized": false,
+          "min": [
+            0
+          ],
+          "max": [
+            2531000
+          ],
+          "status": "verified",
+          "element_bytes": 4,
+          "byte_stride": 4,
+          "packed_bytes": 59976432,
+          "packed_sha256": "3dfc32f20621176e13216108867c12a00950dd8c3478022554c8801751fbdba5"
+        }
+      ],
+      "material_descriptions": [
+        {
+          "name": "tripo_material_c8c4898b-0266-4219-8485-ca0e6b926a7f",
+          "pbrMetallicRoughness": {
+            "baseColorTexture": {
+              "index": 0
+            },
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          },
+          "normalTexture": {
+            "index": 2
+          }
+        }
+      ],
+      "texture_descriptions": [
+        {
+          "source": 0,
+          "sampler": 0
+        },
+        {
+          "source": 1,
+          "sampler": 1
+        },
+        {
+          "source": 2,
+          "sampler": 2
+        }
+      ],
+      "sampler_descriptions": [
+        {},
+        {},
+        {}
+      ],
+      "mesh_primitive_bindings": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "material": 0,
+          "mode": 4,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TEXCOORD_0": 2
+          },
+          "indices": 3,
+          "extensions": {}
+        }
+      ]
+    },
+    {
+      "name": "steak dinner 3d model.glb",
+      "bytes": 6764148,
+      "sha256": "25daf37a999de6d571d7318618a7be8644f988ab644821dbc4556412dfd6cb9d",
+      "manifest_matches": [],
+      "generator": {
+        "version": "2.0",
+        "generator": "Tripo"
+      },
+      "vertices": 11328,
+      "triangles": 18697,
+      "meshes": 1,
+      "materials": 1,
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "images": [
+        {
+          "name": "steak_dinner_3d_model_basecolor.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 1383450,
+          "sha256": "4ae0e54b45ed6ef827cb5f186c9c7d762e04ce2ff7b1fe6d8bcd63518b77722d",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "5542d559ab52725e3bc21d7e34e93b9e9d4a58361c47b6abe487411dd6a4f580",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "0e8ce969e574333bb423ed312c8c9d0f5939ce744bf784e809ddd9ab3f315b9b",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "3e51345767399836e723c3a20b68fb324e32d70ebf4e89671e2778c737cbdb95",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "6666829986ac9ea67e665f2c80308595698b3bbdef30dddd7b0b88c857524610",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "a71a8538d93de5299b02199a1adc0b98760572bcb37dcba2a8cef7154f892e87",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "steak_dinner_3d_model_rm.png",
+          "mime": "image/png",
+          "format": "PNG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 3666173,
+          "sha256": "413fd77d89317d7d8d59e012af1ceae19dfd5160e8079a7b4b69c2ac3e782248",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "66b6d46971468e29c7eb5ef3dc00bfbd974eb2ea1a890b98f5b15a39b53fbea2",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "f4f13242ba485bc7c9f9fa113d48fa2ffce24a1619ae186fb1f0c77bb7aa6fa9",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "593eaefc7f297fde58846e787116c9a27d4bd35c79e20fb8977e1322e8f55084",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "b9caa95c2a85e9f624961a04a7bb38282440756bc34d7ccb19581404a5d5aaea",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "bf8a370273cfcf30e76898a8e04eb1f305402f386154e3156ec9289d027d05b4",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "steak_dinner_3d_model_normal.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 989492,
+          "sha256": "5abf789c89dd0f007d3fafd297373b4c3d72ee79c709b0d22cba4b662711bed3",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "67bb8778b2acf8e6e04b53f2b9b2427cdb3d525bfc04e30be97a2c5df156b221",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "12f28d9c446c80c14bba376ec851a14a8073311020f53dfb9575536982d8622e",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "9cbb6faee1dc8ac9d7a0a03a20cad6fa423a974197b16ab7713e1bfe9c75da53",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "4ccede94e64dfd4fd3c1dda0b92f1e27edd8f5be34f8fbff40100668846fd148",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "e6ce496e39b852056df6f368ef36993c841ba69631784e0442ea13c0e5b8c8cd",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        }
+      ],
+      "menu_id_by_filename": "stek",
+      "stage_identity_verified": false,
+      "geometry_accessors": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "NORMAL",
+          "accessor_index": 1,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11328,
+          "normalized": false,
+          "min": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "max": [
+            0.9998451471328735,
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 135936,
+          "packed_sha256": "a9d2e766ffbbd1a61899cb340515da20e258148748201f36c6fc474eb4ab03b9"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "POSITION",
+          "accessor_index": 0,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11328,
+          "normalized": false,
+          "min": [
+            -0.4960881471633911,
+            0.0,
+            -0.5
+          ],
+          "max": [
+            0.4960881471633911,
+            0.1976497918367386,
+            0.5
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 135936,
+          "packed_sha256": "6e28fda0731f1543fa2fcdd0f596bb218207067f18256a28d5b07e3fed9ec70f"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TANGENT",
+          "accessor_index": 2,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11328,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 135936,
+          "packed_sha256": "a4b7329662e5362057476d17a49b484fa23cbe0d0e08f923832fee1e28b12193"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "accessor_index": 3,
+          "componentType": 5126,
+          "type": "VEC2",
+          "count": 11328,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 8,
+          "byte_stride": 8,
+          "packed_bytes": 90624,
+          "packed_sha256": "6b4a89297e217caee9e8305ce9fc3e04f61460d3e25972cc40333bf0c234ba8a"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "indices",
+          "accessor_index": 4,
+          "componentType": 5125,
+          "type": "SCALAR",
+          "count": 56091,
+          "normalized": false,
+          "min": [
+            0
+          ],
+          "max": [
+            11327
+          ],
+          "status": "verified",
+          "element_bytes": 4,
+          "byte_stride": 4,
+          "packed_bytes": 224364,
+          "packed_sha256": "a17610b60376f1f861956cfdf848ee1fd4409a36ab2418849deb36d32aa375e1"
+        }
+      ],
+      "material_descriptions": [
+        {
+          "name": "tripo_node_f6fbd9aa-3cb7-4e92-90f0-e63740115fed_material",
+          "pbrMetallicRoughness": {
+            "baseColorTexture": {
+              "index": 0
+            },
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          },
+          "normalTexture": {
+            "index": 2
+          },
+          "doubleSided": true
+        }
+      ],
+      "texture_descriptions": [
+        {
+          "source": 0,
+          "sampler": 0
+        },
+        {
+          "source": 1,
+          "sampler": 0
+        },
+        {
+          "source": 2,
+          "sampler": 0
+        }
+      ],
+      "sampler_descriptions": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ],
+      "mesh_primitive_bindings": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "material": 0,
+          "mode": 4,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "extensions": {}
+        }
+      ]
+    },
+    {
+      "name": "roasted chicken meal 3d model (1).glb",
+      "bytes": 6628244,
+      "sha256": "871735637cbc5a8a355e9807b435aef010291e94da37a2acd300ff84a16aca7d",
+      "manifest_matches": [],
+      "generator": {
+        "version": "2.0",
+        "generator": "Tripo"
+      },
+      "vertices": 11215,
+      "triangles": 17941,
+      "meshes": 1,
+      "materials": 1,
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "images": [
+        {
+          "name": "roasted_chicken_meal_3d_model_basecolor.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 1266903,
+          "sha256": "b402ed6b6554ad09ee06686486ee8a777ce3e4ae8c66ca80c462bd860ae62e79",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "a55b6e19342999c3d991c52b252846482dfe63758184d2284c9833c9eb94553d",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "fafb0b97f5aebf365881d0778029712994dbaaa00987043509a415e8906a9823",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "065eb7ee3e2785ef2ba4f80b12bc82a3ef923aee52bf961bee720f59eaf0e34e",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "0983411f545c88607e9eafad549b29ea5c662b6da1a74d0049f8127092b2907d",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "e9a91254fd980a379c5fcec56eba03d60ea5f33ead21f1d5d2dd580d13d6f05e",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "roasted_chicken_meal_3d_model_rm.png",
+          "mime": "image/png",
+          "format": "PNG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 3585917,
+          "sha256": "1f4614ee32e970e8405013e02fb50d59f330f6af7ecb867a3a52d83f53d00b7d",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "6721e0f9ef788c7072daee596a59201470e032208c47c4d3a7253ae21bd80821",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "2bd71974b1bcf31063ccfcfd1232421b457e3f42cc9376b50a97af26e4b8c888",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "39c83d2c1affb8934b8962f6dbbb5a6b1141cc39580d2b8ca8f077e06f9bba9b",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "3e6509a70c9dbfa914689df578b288c50fa65f8339f8045769db79257ce13499",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "d01b6acd07c4b5b917cae3756e42d60b323f35e9e1d63cf5919d4149b577d9e7",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "roasted_chicken_meal_3d_model_normal.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 1064451,
+          "sha256": "ab063e4d0050add695d75961fbef68e2f139e20cc2689fc8aa480356e5266e9e",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "d42dd86fb79fab12784f9d031cd6e813e99c28d7ab9352e51f4165e5497208fa",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "6d521df23a003d49a14ca77e9510a0a6e019ef2c08ac25ef0e9af894be0bef25",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "4ca6ac5dfc63f5b7b8e3d1477d16110c257bf24fff565d34c6320eb56a2bf0ac",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "ce92f388758e89f38eb049aad08c58083ce5d9803526caac19ae176dd7b436a8",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "567d3e5bcfa52d14cec241e848b3d69d02df6cbd358e08bbd1fd1a434bc9758d",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        }
+      ],
+      "menu_id_by_filename": "kurczak",
+      "stage_identity_verified": false,
+      "geometry_accessors": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "NORMAL",
+          "accessor_index": 1,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11215,
+          "normalized": false,
+          "min": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "max": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 134580,
+          "packed_sha256": "472bb5da2b543ba557ab6f8460519d00edbdec88b973f67bffc8f6aca036abc6"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "POSITION",
+          "accessor_index": 0,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11215,
+          "normalized": false,
+          "min": [
+            -0.5,
+            0.0,
+            -0.5
+          ],
+          "max": [
+            0.5,
+            0.29158100485801697,
+            0.5
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 134580,
+          "packed_sha256": "99b96eea172a83c7e47b91f408ce6116587cd138872163064cbfd46fdb3e5180"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TANGENT",
+          "accessor_index": 2,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11215,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 134580,
+          "packed_sha256": "1407ca3c15371d32f3cff91eb74c01cae872a1dd9b7291698048930860a74be1"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "accessor_index": 3,
+          "componentType": 5126,
+          "type": "VEC2",
+          "count": 11215,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 8,
+          "byte_stride": 8,
+          "packed_bytes": 89720,
+          "packed_sha256": "2cc6da65528dee74a4e7b2f7cce155238552804386d92c83678d14badcb89a57"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "indices",
+          "accessor_index": 4,
+          "componentType": 5125,
+          "type": "SCALAR",
+          "count": 53823,
+          "normalized": false,
+          "min": [
+            0
+          ],
+          "max": [
+            11214
+          ],
+          "status": "verified",
+          "element_bytes": 4,
+          "byte_stride": 4,
+          "packed_bytes": 215292,
+          "packed_sha256": "4ed09cb2f5cc276e38bb23f769e98e1d820ab37529a8e4d20357d02fd2017649"
+        }
+      ],
+      "material_descriptions": [
+        {
+          "name": "tripo_node_3164e041-df1e-406c-a156-b1c58846b8ce_material",
+          "pbrMetallicRoughness": {
+            "baseColorTexture": {
+              "index": 0
+            },
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          },
+          "normalTexture": {
+            "index": 2
+          },
+          "doubleSided": true
+        }
+      ],
+      "texture_descriptions": [
+        {
+          "source": 0,
+          "sampler": 0
+        },
+        {
+          "source": 1,
+          "sampler": 0
+        },
+        {
+          "source": 2,
+          "sampler": 0
+        }
+      ],
+      "sampler_descriptions": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ],
+      "mesh_primitive_bindings": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "material": 0,
+          "mode": 4,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "extensions": {}
+        }
+      ]
+    },
+    {
+      "name": "iced coffee 3d model.glb",
+      "bytes": 4036396,
+      "sha256": "09bebc34767051fac84e7b49b1c8b5d4140bfd498b524378fd68babe32a45460",
+      "manifest_matches": [],
+      "generator": {
+        "version": "2.0",
+        "generator": "Tripo"
+      },
+      "vertices": 10797,
+      "triangles": 18577,
+      "meshes": 1,
+      "materials": 1,
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "images": [
+        {
+          "name": "iced_coffee_3d_model_basecolor.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 1087237,
+          "sha256": "5bfdaeb3e3149ddbc474eef0278f890cca2b90f08f3991e854fbe45c11cc046f",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "c60d7364cf7576d0bdef9ff49c371a987e94349a80101e36e1db8c690d784f31",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "9854a68e7a768ad149fb465cd793dcc061d998b5eff19c9a4da95a30e2800d6e",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "b0433840afa276f701387e1407ee4a12b309b8325deba70a30f72b5624d54703",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "5ebcbdccb877e7efd2823611ce1a78b874b23cf1d4beb27fe258215e74b99fd0",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "82597da1dc20d8f6423330a1df4075884e453f9e82fcf607b8dbdf766ef75e71",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "iced_coffee_3d_model_rm.png",
+          "mime": "image/png",
+          "format": "PNG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 1709230,
+          "sha256": "823c12ef767001d3abcc68c68e199f73888b701453aad202aef9750cee7ac1ea",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "cc7529ddc4f4f5b198466965cfdda5b6fb9aea35ccac03ae0ef2fde5c5aaf5a0",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "8ad91d57fc09ed2cb6397aef440288b64ca5b5a4ec712ec30cfb98d0168026b0",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "566b43e87ea277e7e730d80cb880bb7f738d66b86fa27080b308e5c199fa72f3",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "ecccd8e78c637294b34de69e691413df60641bfbb50b9abc340487a8aab06911",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "e1e581cd1da3f130937bfc776ec58e1080e76ab3c52e2d0f6260d81106f2e888",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "iced_coffee_3d_model_normal.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 539686,
+          "sha256": "f7f3bcc35fe422bf1abdba88e0c4faa05d8d78475391ebbb18790d9259af2c15",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "af570a1b6f85aec7015f352a7a133f0d9f8e64f47cd9a3fdbcae88ef7fb6a455",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "d3cb749f7f7844958270ed97322afd10b77d61ff773cfcb374fe53160a350a46",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "806b1446fd44466d1063ab3e9a82f0f0c55e4e4af46a32c93d0bf6457244d4bb",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "d981728a2e438e40c1ed60730d6aa912118b418ee4aeebcb762634fbe6ad59bd",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "0a0d9669f4c01734d57e4a5ef440e982629eb67584b40959065bb59c9fbd4e36",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        }
+      ],
+      "menu_id_by_filename": "kawa",
+      "stage_identity_verified": false,
+      "geometry_accessors": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "NORMAL",
+          "accessor_index": 1,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 10797,
+          "normalized": false,
+          "min": [
+            -1.0,
+            -1.0,
+            -0.9999690055847168
+          ],
+          "max": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 129564,
+          "packed_sha256": "3107da2d1cff1311bb4166e4d38ab70580c16ba0ebb2d5ff48baa1e13e04f870"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "POSITION",
+          "accessor_index": 0,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 10797,
+          "normalized": false,
+          "min": [
+            -0.2729955017566681,
+            0.0,
+            -0.2729955017566681
+          ],
+          "max": [
+            0.2729955017566681,
+            1.0,
+            0.2729955017566681
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 129564,
+          "packed_sha256": "4cd238f40dfd6ceb67cfeaa85ada6ce035b28e2afc8ae6918de3d66438b45244"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TANGENT",
+          "accessor_index": 2,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 10797,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 129564,
+          "packed_sha256": "16a0a0c39dc1a520d413a714b3d2ff1c23ed6b714bed9e8f13767bd309c9291e"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "accessor_index": 3,
+          "componentType": 5126,
+          "type": "VEC2",
+          "count": 10797,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 8,
+          "byte_stride": 8,
+          "packed_bytes": 86376,
+          "packed_sha256": "fa8a03bd300a2894fa9b0966156a8a0e6dfe9c81652b19551f6c97b059107426"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "indices",
+          "accessor_index": 4,
+          "componentType": 5125,
+          "type": "SCALAR",
+          "count": 55731,
+          "normalized": false,
+          "min": [
+            0
+          ],
+          "max": [
+            10796
+          ],
+          "status": "verified",
+          "element_bytes": 4,
+          "byte_stride": 4,
+          "packed_bytes": 222924,
+          "packed_sha256": "6edd66a11f441777c86089bfdf74c0f74b78b94b235ecf612df5ec5439c350df"
+        }
+      ],
+      "material_descriptions": [
+        {
+          "name": "tripo_node_6e30a199-4bd2-4194-8b70-d80b98128941_material",
+          "pbrMetallicRoughness": {
+            "baseColorTexture": {
+              "index": 0
+            },
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          },
+          "normalTexture": {
+            "index": 2
+          },
+          "doubleSided": true
+        }
+      ],
+      "texture_descriptions": [
+        {
+          "source": 0,
+          "sampler": 0
+        },
+        {
+          "source": 1,
+          "sampler": 0
+        },
+        {
+          "source": 2,
+          "sampler": 0
+        }
+      ],
+      "sampler_descriptions": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ],
+      "mesh_primitive_bindings": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "material": 0,
+          "mode": 4,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "extensions": {}
+        }
+      ]
+    },
+    {
+      "name": "roasted chicken meal 3d model.glb",
+      "bytes": 6628244,
+      "sha256": "871735637cbc5a8a355e9807b435aef010291e94da37a2acd300ff84a16aca7d",
+      "manifest_matches": [],
+      "generator": {
+        "version": "2.0",
+        "generator": "Tripo"
+      },
+      "vertices": 11215,
+      "triangles": 17941,
+      "meshes": 1,
+      "materials": 1,
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "images": [
+        {
+          "name": "roasted_chicken_meal_3d_model_basecolor.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 1266903,
+          "sha256": "b402ed6b6554ad09ee06686486ee8a777ce3e4ae8c66ca80c462bd860ae62e79",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "a55b6e19342999c3d991c52b252846482dfe63758184d2284c9833c9eb94553d",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "fafb0b97f5aebf365881d0778029712994dbaaa00987043509a415e8906a9823",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "065eb7ee3e2785ef2ba4f80b12bc82a3ef923aee52bf961bee720f59eaf0e34e",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "0983411f545c88607e9eafad549b29ea5c662b6da1a74d0049f8127092b2907d",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "e9a91254fd980a379c5fcec56eba03d60ea5f33ead21f1d5d2dd580d13d6f05e",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "roasted_chicken_meal_3d_model_rm.png",
+          "mime": "image/png",
+          "format": "PNG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 3585917,
+          "sha256": "1f4614ee32e970e8405013e02fb50d59f330f6af7ecb867a3a52d83f53d00b7d",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "6721e0f9ef788c7072daee596a59201470e032208c47c4d3a7253ae21bd80821",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "2bd71974b1bcf31063ccfcfd1232421b457e3f42cc9376b50a97af26e4b8c888",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "39c83d2c1affb8934b8962f6dbbb5a6b1141cc39580d2b8ca8f077e06f9bba9b",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "3e6509a70c9dbfa914689df578b288c50fa65f8339f8045769db79257ce13499",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "d01b6acd07c4b5b917cae3756e42d60b323f35e9e1d63cf5919d4149b577d9e7",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "roasted_chicken_meal_3d_model_normal.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 1064451,
+          "sha256": "ab063e4d0050add695d75961fbef68e2f139e20cc2689fc8aa480356e5266e9e",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "d42dd86fb79fab12784f9d031cd6e813e99c28d7ab9352e51f4165e5497208fa",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "6d521df23a003d49a14ca77e9510a0a6e019ef2c08ac25ef0e9af894be0bef25",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "4ca6ac5dfc63f5b7b8e3d1477d16110c257bf24fff565d34c6320eb56a2bf0ac",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "ce92f388758e89f38eb049aad08c58083ce5d9803526caac19ae176dd7b436a8",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "567d3e5bcfa52d14cec241e848b3d69d02df6cbd358e08bbd1fd1a434bc9758d",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        }
+      ],
+      "menu_id_by_filename": "kurczak",
+      "stage_identity_verified": false,
+      "geometry_accessors": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "NORMAL",
+          "accessor_index": 1,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11215,
+          "normalized": false,
+          "min": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "max": [
+            1.0,
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 134580,
+          "packed_sha256": "472bb5da2b543ba557ab6f8460519d00edbdec88b973f67bffc8f6aca036abc6"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "POSITION",
+          "accessor_index": 0,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11215,
+          "normalized": false,
+          "min": [
+            -0.5,
+            0.0,
+            -0.5
+          ],
+          "max": [
+            0.5,
+            0.29158100485801697,
+            0.5
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 134580,
+          "packed_sha256": "99b96eea172a83c7e47b91f408ce6116587cd138872163064cbfd46fdb3e5180"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TANGENT",
+          "accessor_index": 2,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11215,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 134580,
+          "packed_sha256": "1407ca3c15371d32f3cff91eb74c01cae872a1dd9b7291698048930860a74be1"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "accessor_index": 3,
+          "componentType": 5126,
+          "type": "VEC2",
+          "count": 11215,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 8,
+          "byte_stride": 8,
+          "packed_bytes": 89720,
+          "packed_sha256": "2cc6da65528dee74a4e7b2f7cce155238552804386d92c83678d14badcb89a57"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "indices",
+          "accessor_index": 4,
+          "componentType": 5125,
+          "type": "SCALAR",
+          "count": 53823,
+          "normalized": false,
+          "min": [
+            0
+          ],
+          "max": [
+            11214
+          ],
+          "status": "verified",
+          "element_bytes": 4,
+          "byte_stride": 4,
+          "packed_bytes": 215292,
+          "packed_sha256": "4ed09cb2f5cc276e38bb23f769e98e1d820ab37529a8e4d20357d02fd2017649"
+        }
+      ],
+      "material_descriptions": [
+        {
+          "name": "tripo_node_3164e041-df1e-406c-a156-b1c58846b8ce_material",
+          "pbrMetallicRoughness": {
+            "baseColorTexture": {
+              "index": 0
+            },
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          },
+          "normalTexture": {
+            "index": 2
+          },
+          "doubleSided": true
+        }
+      ],
+      "texture_descriptions": [
+        {
+          "source": 0,
+          "sampler": 0
+        },
+        {
+          "source": 1,
+          "sampler": 0
+        },
+        {
+          "source": 2,
+          "sampler": 0
+        }
+      ],
+      "sampler_descriptions": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ],
+      "mesh_primitive_bindings": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "material": 0,
+          "mode": 4,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "extensions": {}
+        }
+      ]
+    },
+    {
+      "name": "salmon rice broccoli 3d model.glb",
+      "bytes": 6159288,
+      "sha256": "0b66a86dd0d99408b00cbef7b1592a80b5ab5d1b57a3392f06908328ceed915d",
+      "manifest_matches": [],
+      "generator": {
+        "version": "2.0",
+        "generator": "Tripo"
+      },
+      "vertices": 11002,
+      "triangles": 18974,
+      "meshes": 1,
+      "materials": 1,
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "images": [
+        {
+          "name": "salmon_rice_broccoli_3d_model_basecolor.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 1075580,
+          "sha256": "47d96e9f0dc090bb346175b2dc029ac7f4fd425ffbd70cd6d6bee222934bfec2",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "a179f4cb2c86273f0c2d04d5d6f9628bed2493f74bc746d6daad327dcbb254b2",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "d377d712ba12fccea403a075cd0c04055d0e45805f26de6405ea753e6c1381fa",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "5bfde1a57a491fc4b46ac1ca05a39a28952dd2b2bc35ea585c4b714ba4223bbb",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "7dc70d02d0c7a9e4e42b02f99b202179616648c85d184449b23264a4c983fc00",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "bf6030e9b17beb7404fb02658a742edbd5a53878ed7b9300140c489587d54644",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "salmon_rice_broccoli_3d_model_rm.png",
+          "mime": "image/png",
+          "format": "PNG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 3407382,
+          "sha256": "737c35a1514f31d404b48103236b14c3e6dba5b28d0f07f95890cfd1b1dabfa2",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "ec3c2cf285c8006dcf4392e0a07cae6dc2381bb46848f92fd81cbe2d7341dd0d",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "016ddc1ebb4526f03ed9aaafcbf8e995146107e86e03a7c80b535adea2e6f216",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "74358b3452db5e2a16125a5f4033973efd56073d91d62e521b048b364f61a725",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "6e16d71d8a9c99579beb1d2b26ac1f23ce0197feaf5b81e3afbe39ff63e54555",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "9ee9abfde2435a7b7341cb046673305a892b1e39382084959363495129f3b706",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "salmon_rice_broccoli_3d_model_normal.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 962243,
+          "sha256": "ddcf449bc1a5ff132ebc9382c4b015e4df2b7fe04ad5c84e7aacaaeba6997f60",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "8ade5472ccf878ea3abd1069b4d338cef5daf27181595035e57ba915a92d67ec",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "051b3777f71373b3b2e59c85e476fc5a690edef8a99fb882a45a1472cabd74a1",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "bd98f843b3c856936503819ce505af52fec040a1ff09d27331456d1fc42dec8b",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "fa350717212bcfc1171e5d27b26114667c69139c68226781dce1240179bc461f",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "2b3e5e93690a55bf6f29a5a4e62a579ac20edbfc5212431ee34f0cf2c502e83e",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        }
+      ],
+      "menu_id_by_filename": "losos",
+      "stage_identity_verified": false,
+      "geometry_accessors": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "NORMAL",
+          "accessor_index": 1,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11002,
+          "normalized": false,
+          "min": [
+            -0.9994733929634094,
+            -0.9974984526634216,
+            -1.0
+          ],
+          "max": [
+            0.999845027923584,
+            1.0,
+            0.9995972514152527
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 132024,
+          "packed_sha256": "451c58547f545dc7ee406a3e33411e4dfe9dc78a68db05a15763ea8ab00d8635"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "POSITION",
+          "accessor_index": 0,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11002,
+          "normalized": false,
+          "min": [
+            -0.4980364143848419,
+            0.0,
+            -0.5
+          ],
+          "max": [
+            0.4980364143848419,
+            0.24070411920547485,
+            0.5
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 132024,
+          "packed_sha256": "84ccbe95360fb39e492a47954b0b3c56cbe6b19ca5a9cb8aca0e38caa01578fb"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TANGENT",
+          "accessor_index": 2,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11002,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 132024,
+          "packed_sha256": "fe3f5409be48ae3b96bdb333e63f106e2064d9ef0093d4f904d8e7d332a96814"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "accessor_index": 3,
+          "componentType": 5126,
+          "type": "VEC2",
+          "count": 11002,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 8,
+          "byte_stride": 8,
+          "packed_bytes": 88016,
+          "packed_sha256": "635589b93dc31ae555956b9601a5eff12d9ada89dfb80f8d944b61b6ef65f5c7"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "indices",
+          "accessor_index": 4,
+          "componentType": 5125,
+          "type": "SCALAR",
+          "count": 56922,
+          "normalized": false,
+          "min": [
+            0
+          ],
+          "max": [
+            11001
+          ],
+          "status": "verified",
+          "element_bytes": 4,
+          "byte_stride": 4,
+          "packed_bytes": 227688,
+          "packed_sha256": "f2b3602a78348ce4e15b30ed3bea6aa8a8fb8173c332237efacf68884faaac61"
+        }
+      ],
+      "material_descriptions": [
+        {
+          "name": "tripo_node_83ce850d-c7fb-455a-a975-9a409dd698d9_material",
+          "pbrMetallicRoughness": {
+            "baseColorTexture": {
+              "index": 0
+            },
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          },
+          "normalTexture": {
+            "index": 2
+          },
+          "doubleSided": true
+        }
+      ],
+      "texture_descriptions": [
+        {
+          "source": 0,
+          "sampler": 0
+        },
+        {
+          "source": 1,
+          "sampler": 0
+        },
+        {
+          "source": 2,
+          "sampler": 0
+        }
+      ],
+      "sampler_descriptions": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ],
+      "mesh_primitive_bindings": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "material": 0,
+          "mode": 4,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "extensions": {}
+        }
+      ]
+    },
+    {
+      "name": "spaghetti bolognese 3d model.glb",
+      "bytes": 7327044,
+      "sha256": "a3029b565138e9a66d9edf4a9323a1b7ecdae06caaf378ded739d80a6c7a1b0e",
+      "manifest_matches": [],
+      "generator": {
+        "version": "2.0",
+        "generator": "Tripo"
+      },
+      "vertices": 11499,
+      "triangles": 18052,
+      "meshes": 1,
+      "materials": 1,
+      "extensions": [
+        "KHR_materials_volume",
+        "FB_ngon_encoding"
+      ],
+      "images": [
+        {
+          "name": "spaghetti_bolognese_3d_model_basecolor.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            4096,
+            4096
+          ],
+          "bytes": 1449733,
+          "sha256": "a7bc927654a827cdb0fc0398c08210accd9e0de40bbf7a2d30c1a57828cbfd4c",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "0c748d3d88ef158bb52f5b8a9901e474dd8bb76165893dafb771c384ae0ee049",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "b05846fcc97141664b8486c9c8d34ed7ca280bd2e678e76068b6472bf40b564f",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "6b4fbdba06f065f31ab48e55a8b8a8f0efc06a102e0e6e9fc7b4e997760c944e",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "3bd4788c65454723e552570db108a26f4a82110fb864fb003c36f6fff31bebff",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "fe6c1ebea700f589d19b22fa03d67fdf112202cba08a4dee1450116fdc435a37",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "spaghetti_bolognese_3d_model_rm.png",
+          "mime": "image/png",
+          "format": "PNG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 3951831,
+          "sha256": "bbc39a15bda649d7baa589adb5ad30bfb200e034c9033f90385be6205f06d203",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "9ee4b48c08341fd39208963e8fcc476ae016b1fcb14c455a48f97e0685ec9a38",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "6b89591f3af39dbbee30ac00e797a2ac48179dadbfbe1b62fbbb7915cc2f7168",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "8ea8a11a4529a2ecdf206b53038bbd6f70cbcc7737c0d6904585784edbbb9bde",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "645c026dcc86222de3f598cb46cd73e356c860024d7b4acaf9647af25437cfc9",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "9ca315f98ffadbed1366f13f7b1dc252f3984bd7c39be4c70a71e7e5f120bc8e",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        },
+        {
+          "name": "spaghetti_bolognese_3d_model_normal.jpg",
+          "mime": "image/jpeg",
+          "format": "JPEG",
+          "size": [
+            2048,
+            2048
+          ],
+          "bytes": 1200622,
+          "sha256": "f8ce829a4dbb26438654527e9e71a539e24fdaf30d2149f57fcdf90cf5df6346",
+          "pixel_fingerprints": {
+            "decoder": "Pillow 13.0.0",
+            "source_mode": "RGB",
+            "hash_pixel_mode": "RGBA8",
+            "original_rgba_sha256": "d9e5d3b3d257335b7b441c4a39b3ebe05a4cf376f8642a506e1c960e08b0c42b",
+            "resized_1024": [
+              {
+                "filter": "NEAREST",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "8ffc0cfb377bc712eac259e916773189dfb7c98e6ead073e56b1a3124ee82d12",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BILINEAR",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "e70e1c3593f370eb72f99ab1a7a5f3b8b50d60ac3eaeb9ce0b6f92a08d98d492",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "BICUBIC",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "6ca996879071519c4774528d0eba37136dfba382997dd99e37f184a641002df3",
+                "jpeg_reencoding": false
+              },
+              {
+                "filter": "LANCZOS",
+                "size": [
+                  1024,
+                  1024
+                ],
+                "rgba_sha256": "d7f910cbc04de6268485b45aff456f5832129f96ccc500ac4985aaf7275a8f3b",
+                "jpeg_reencoding": false
+              }
+            ],
+            "method": "Resize in original decoded Pillow mode, preserve aspect ratio, maximum edge1024, never upscale, then convert RGBA8 and hash row-major pixels. No encoded derivative or private pixels saved."
+          }
+        }
+      ],
+      "menu_id_by_filename": "spaghetti",
+      "stage_identity_verified": false,
+      "geometry_accessors": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "NORMAL",
+          "accessor_index": 1,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11499,
+          "normalized": false,
+          "min": [
+            -1.0,
+            -1.0,
+            -1.0
+          ],
+          "max": [
+            1.0,
+            0.9999690055847168,
+            0.9995972514152527
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 137988,
+          "packed_sha256": "c6b7955186227184d6fa7bd783d60a014920f5c86d8573fdeea868b2b59ccdcc"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "POSITION",
+          "accessor_index": 0,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11499,
+          "normalized": false,
+          "min": [
+            -0.49802064895629883,
+            0.0,
+            -0.5
+          ],
+          "max": [
+            0.49802064895629883,
+            0.3972600996494293,
+            0.5
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 137988,
+          "packed_sha256": "7a74707c32f3c1396ab15395bad77e06f0237e6b3d83cee9ec71ae5ed8448fc8"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TANGENT",
+          "accessor_index": 2,
+          "componentType": 5126,
+          "type": "VEC3",
+          "count": 11499,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "max": [
+            0.0,
+            0.0,
+            0.0
+          ],
+          "status": "verified",
+          "element_bytes": 12,
+          "byte_stride": 12,
+          "packed_bytes": 137988,
+          "packed_sha256": "2d935bdf03d8fb8be7c0b1b30305ff2017f967637484641daa69dc59a6ca294e"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "TEXCOORD_0",
+          "accessor_index": 3,
+          "componentType": 5126,
+          "type": "VEC2",
+          "count": 11499,
+          "normalized": false,
+          "min": [
+            0.0,
+            0.0
+          ],
+          "max": [
+            1.0,
+            1.0
+          ],
+          "status": "verified",
+          "element_bytes": 8,
+          "byte_stride": 8,
+          "packed_bytes": 91992,
+          "packed_sha256": "73ee8579e4f4c1834ce26959f4936aea8056606a4064a1c7126fc422444d790e"
+        },
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "semantic": "indices",
+          "accessor_index": 4,
+          "componentType": 5125,
+          "type": "SCALAR",
+          "count": 54156,
+          "normalized": false,
+          "min": [
+            0
+          ],
+          "max": [
+            11498
+          ],
+          "status": "verified",
+          "element_bytes": 4,
+          "byte_stride": 4,
+          "packed_bytes": 216624,
+          "packed_sha256": "44d59e9c7386dbc4da7285ac66ff29237f205b93214c197d64c87793fa5c5456"
+        }
+      ],
+      "material_descriptions": [
+        {
+          "name": "tripo_node_27766a17-30ab-4137-a758-ff167fa838bd_material",
+          "pbrMetallicRoughness": {
+            "baseColorTexture": {
+              "index": 0
+            },
+            "metallicRoughnessTexture": {
+              "index": 1
+            }
+          },
+          "normalTexture": {
+            "index": 2
+          },
+          "doubleSided": true
+        }
+      ],
+      "texture_descriptions": [
+        {
+          "source": 0,
+          "sampler": 0
+        },
+        {
+          "source": 1,
+          "sampler": 0
+        },
+        {
+          "source": 2,
+          "sampler": 0
+        }
+      ],
+      "sampler_descriptions": [
+        {
+          "magFilter": 9729,
+          "minFilter": 9987
+        }
+      ],
+      "mesh_primitive_bindings": [
+        {
+          "mesh": 0,
+          "primitive": 0,
+          "material": 0,
+          "mode": 4,
+          "attributes": {
+            "POSITION": 0,
+            "NORMAL": 1,
+            "TANGENT": 2,
+            "TEXCOORD_0": 3
+          },
+          "indices": 4,
+          "extensions": {}
+        }
+      ]
+    }
+  ],
+  "candidate_name_mapping": {
+    "schabowy": [
+      "schnitzel and potato 3d model.glb"
+    ],
+    "stek": [
+      "steak dinner 3d model.glb"
+    ],
+    "kurczak": [
+      "roasted chicken meal 3d model.glb",
+      "roasted chicken meal 3d model (1).glb"
+    ],
+    "losos": [
+      "salmon rice broccoli 3d model.glb"
+    ],
+    "spaghetti": [
+      "spaghetti bolognese 3d model.glb"
+    ],
+    "woda": [
+      "sparkling water 3d model.glb",
+      "sparkling water 3d model (1).glb"
+    ],
+    "sok": [
+      "orange juice 3d model.glb"
+    ],
+    "kawa": [
+      "iced coffee 3d model.glb",
+      "iced coffee 3d model (1).glb"
+    ],
+    "koktajl": [
+      "strawberry smoothie 3d model.glb"
+    ]
+  },
+  "selection": {
+    "water_variant": "not_selected",
+    "smoothie_variant": "only_one_in_this_archive; not_selected_for_installation",
+    "stage_filename_mapping_proven": false,
+    "reason": "Names identify the nine menu concepts. No recovered GLB SHA-256 matches a pinned GLB in karta.json; exact processing and variant lineage are not in the examined source history."
+  },
+  "duplicate_byte_groups": [
+    [
+      "iced coffee 3d model.glb",
+      "iced coffee 3d model (1).glb"
+    ],
+    [
+      "roasted chicken meal 3d model.glb",
+      "roasted chicken meal 3d model (1).glb"
+    ]
+  ],
+  "existing_stage": {
+    "manifest_path": "unity-tools/oboz/stolowka/karta.json",
+    "introduction_commit": "ca3f9bf68a6ede8312b12279be313a268af36770",
+    "introduction_time": "2026-12-13T00:54:03+01:00",
+    "commit_message_excerpt": "Modele właściciela tylko w pakiecie szyfrowanym dla obozu, tekstury mobilne do 1K.",
+    "cms_sha256": "dce04c5f8b091fa02c415ae8c5b41eca9f23dd27bd77d45910e7d079f5b1c0b8",
+    "archive_sha256": "b8b6f9d81eb820daf25b48d87aabb3b4b8b5b235f9c94ab0b6aed71d3089f88b",
+    "expected_files": {
+      "kawa.glb": "4b164b3c9d7e927b834c4dd7931c0740931e69063ddf13ad24f068eb54b8b8a2",
+      "kawa.png": "5b5f36ddd9cee4a1a1bb8aed914284d50d733c2c1261d49f87609f3f4ad27f5d",
+      "koktajl.glb": "f6c0a95b3a8d88ddc2af8adadfc81028fb33326740aa3ba9a095ba8d58fe1881",
+      "koktajl.png": "3ed88c825410b433e84801ca2caa509f2468ca07595380124f291c9705640306",
+      "kurczak.glb": "977b62f032f5885a81689eb4f39aa2b633f9010530afa1525fce3326b28d4813",
+      "kurczak.png": "cb861df4cdc57e4687bbf47f4b8b2a306808da953ab36165103d2bbdac68f805",
+      "losos.glb": "2ce798d946e3f65f6d057e7f17aaf13c51fc618cc0e3f9055946d6561d243495",
+      "losos.png": "cd6a5e1e11f1990d250743224405948525ee18f24914e61358bb89ce6c6530fd",
+      "schabowy.glb": "2863d98b922ca5ac1f6df4969c22f314faa3f62ce2731d9ba11ee60f490de2e7",
+      "schabowy.png": "c6e1f563a17e3f91ea9a62f9f3f271c597b5e22b20a6b1d5284ba8845e0f664e",
+      "sok.glb": "dba4536c9dcbd344148b1761a3aeeb1af7e96ec2539cc5595f84db4378d00ec8",
+      "sok.png": "b9439078e493a31529e220def8205b0b78f806a36d829df3ba43d3cf8fd98d54",
+      "spaghetti.glb": "b5ebc03b65b8b7346b5d0cf23092f598bf84f228cbcfe82f93e258d95d06a8ff",
+      "spaghetti.png": "cf41b85b00812d46db8d2a4289473e9ccb7b0b9fec390bcc18d001e3eca9f497",
+      "stek.glb": "1c41c935fe8682e273caff5b1aa35f540588111e4d3d488e0eaf0954d49e0599",
+      "stek.png": "355c728d7e3e362c3919c6b790d857b56ae213a6a41f8e4120db687f4c4c2871",
+      "woda.glb": "8fd96384e7cc91e570330754adc3ade0cec89043cac743cf360e24f147496f9e",
+      "woda.png": "76b33bc3a1d28daf6143199e113d828fce028b6b8ae788c6c004c6d62323b0ab"
+    },
+    "file_count": 18,
+    "glb_match_count": 0,
+    "max_file_bytes_exclusive": 4194304,
+    "decrypted_archive_available_locally": false,
+    "verified_actual_stage_geometry_or_images": false,
+    "preparation_recipe_found": false,
+    "history_scope": [
+      "Complete file list and body of ca3f9bf",
+      "git log --all for dining_assets.py and stolowka/karta.json",
+      "Tracked docs, unity-tools and tools at ca3f9bf for source names and archive hash",
+      "Current camp source/docs/workflows and local preparation-file names"
+    ],
+    "restore_cli": "python3 unity-tools/oboz/motion_candidates.py",
+    "binding_name": "KLUCZ",
+    "existing_secret_expression": "${{ secrets.BRAXHORN_KEYSTORE_PASS }}",
+    "destination": "unity-city/Assets/Source/Prywatne/Oboz/Menu",
+    "post_restore_check": "Compare all 18 on-disk SHA-256 values with existing karta.json; record image dimensions and GLB geometry separately. Do not copy secrets or plaintext private assets to public artifacts.",
+    "comparison_recipe": "Match all per-semantic accessor packed_sha256 descriptors and material/texture/sampler bindings before inferring that original image slots can replace processed image slots. No whole-model or image substitution is authorized by names alone."
+  },
+  "decision": "Keep all original bytes and both water variants. Do not introduce an alternate restore or change karta.json. Restore the exact existing stage only through the already configured CI source path when parent authorizes its QA harness. Compare stage quality to originals; source integrity alone is not visual acceptance.",
+  "verification": {
+    "fixture_test_file": "unity-tools/oboz/tests/test_inspect_menu_stage.py",
+    "fixture_command": "python3 -m unittest discover -s unity-tools/oboz/tests -p test_inspect_menu_stage.py -v",
+    "fixture_tests_passed": 13,
+    "fixture_failures": 0,
+    "fixture_errors": 0,
+    "actual_original_probe": {
+      "filename": "orange juice 3d model.glb",
+      "vertices": 10070,
+      "triangles": 17812,
+      "map_sizes": [
+        [
+          4096,
+          4096
+        ],
+        [
+          2048,
+          2048
+        ],
+        [
+          2048,
+          2048
+        ]
+      ],
+      "geometry_accessors_byte_exact": true,
+      "uv_accessors_byte_exact": true,
+      "material_texture_bindings_equal": true,
+      "exact_source_map_matches": 3
+    },
+    "local_stage_inspector": {
+      "status": "partial_failed",
+      "hashes_matched": 0,
+      "files_inspected": 0,
+      "reason": "The exact pinned stage has not been restored locally. Original archive is recovered separately.",
+      "report": "build/CampDayReview/menu-stage-inventory.json"
+    },
+    "original_glb_hashes_rechecked_after_fingerprinting": 12,
+    "inspector_sha256": "e37b35951613eb1dad5ae5fc1e196f423a2dbe3dfc68efaf9b4765d7c5448f03",
+    "fixture_test_sha256": "03bd70a3de2676845e5e4328af28b652ece43f561969b0649bce6ee7f4795d08"
+  },
+  "quality_code_audit": {
+    "menu_byte_delivery": "unchanged pinned CMS/tar and18files; no image processing in dining_assets.py",
+    "dedicated_menu_1k_import_override_found": false,
+    "ordinary_camp_android_texture_limit": 2048,
+    "overrideMaxTextureSize": 0,
+    "embedded_stage_map_dimensions": "not yet measured; requires standard restore then inspect_menu_stage.py",
+    "historical_mobile_texture_limit_commit_statement": "1K",
+    "runtime_conflict_found": "Shared BraxGrafika previously forced mip>=1 on Android after scene init/quality changes, overriding scene Awake mip0.",
+    "runtime_fix_source_observed": {
+      "api": "BraxGrafika.UstawPelneTeksturySceny(owner, aktywne)",
+      "registration": "BraxObozGrafika.OnEnable/OnDisable",
+      "effective_mip_with_owner": 0,
+      "effective_mip_without_owner": "existing preset/mobile rules",
+      "late_setter_oscillation_avoided": true,
+      "initial_entry_transition_and_phone_ram_measured": false
+    },
+    "miniature_colour_space_issue_reported": "Resolved in source: BraxObozImport GetVersion10 explicitly treats direct Menu/*.png as sRGB colour images; nested PBR _textures and embedded GLB unaffected. Original pixels unchanged. Unity importer result awaits QA."
+  }
+}

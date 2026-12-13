@@ -24,9 +24,11 @@ public sealed class BraxObozRozmowy : MonoBehaviour
     struct Kwestia
     {
         public int mowi, adresat;
-        public string profil, tekst, przydzial;
+        public string profil, tekst, przydzial, imie;
+        public Transform aktor;
         public bool tekstowa;
     }
+    const int LimitKolejki=64;
     readonly Queue<Kwestia> kolejka = new Queue<Kwestia>();
     readonly Dictionary<Transform, AudioSource> zrodla = new Dictionary<Transform, AudioSource>();
     readonly Dictionary<Transform, BraxObozTwarzRuch> twarze = new Dictionary<Transform, BraxObozTwarzRuch>();
@@ -51,7 +53,11 @@ public sealed class BraxObozRozmowy : MonoBehaviour
     public int BrakujaceNagrania => braki.Count;
 
     public void Przygotuj(Transform prowadzacy,BraxObozLiga uczestnicy,BraxGymPlayer player)
-    {trener=prowadzacy;liga=uczestnicy;gracz=player;}
+    {
+        if(liga&&liga!=uczestnicy&&liga.Rozmowy==this)liga.Rozmowy=null;
+        trener=prowadzacy;liga=uczestnicy;gracz=player;
+        if(liga)liga.Rozmowy=this;
+    }
 
     public void Pobudka(Transform prowadzacy,BraxObozLiga uczestnicy,BraxGymPlayer player)
     {
@@ -59,12 +65,17 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         if(!trener||!liga||!gracz)return;
         Dodaj(-1,-1,"TRENER","ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!","05:00 · POBUDKA · WSZYSCY NA ZBIÓRKĘ");
         Dodaj(-1,-1,"TRENER","HEJ, MISTRZOWIE! DO MNIE, ROBOTA CZEKA!","");
+        Personel("TRENER",trener,BraxObozCharaktery.Sytuacja.Pobudka);
+        // The day director can interrupt these replies when the real group
+        // reaches assembly. Dialogue never holds up getting out of bed/walking.
+        for(int i=0;i<BraxObozPlan.Liga.N;i++)Charakter(i,BraxObozCharaktery.Sytuacja.Pobudka);
     }
 
     public void PrzyOgnisku()
     {
         if(!trener||!liga||Trwa)return;
         Dodaj(-1,-1,"TRENER","WZOROWO. TAK SIĘ TRENUJE.","PODSUMOWANIE DNIA "+BraxObozPlan.Dzien);
+        Personel("TRENER",trener,BraxObozCharaktery.Sytuacja.Ognisko);
         // New individual lines are subtitles, not fabricated recordings of voices.
         for(int i=0;i<BraxObozPlan.Liga.N;i++)
             Dodaj(i,-1,"",BraxObozCharaktery.Tekst(i,BraxObozCharaktery.Sytuacja.Ognisko),"",true);
@@ -75,7 +86,49 @@ public sealed class BraxObozRozmowy : MonoBehaviour
     public void Charakter(int uczestnik,BraxObozCharaktery.Sytuacja sytuacja,int adresat=-1)
     {
         if(!liga||uczestnik<0||uczestnik>=BraxObozPlan.Liga.N)return;
+        if(sytuacja==BraxObozCharaktery.Sytuacja.Przydzial&&BraxObozPlan.Dzien>=6)
+            sytuacja=BraxObozCharaktery.Sytuacja.PrzydzialTurnieju;
         Dodaj(uczestnik,adresat,"",BraxObozCharaktery.Tekst(uczestnik,sytuacja,adresat),"",true);
+    }
+
+    bool ParaZdarzenia(int a,int b)
+    {
+        if(!liga||!gracz||!gracz.ready||gracz.Paused||odprawa||a==b||a<0||b<0||a>=BraxObozPlan.Liga.N||b>=BraxObozPlan.Liga.N)return false;
+        var aa=liga.Aktor(a);var bb=liga.Aktor(b);
+        if(!aa||!bb||!aa.gameObject.activeInHierarchy||!bb.gameObject.activeInHierarchy||!(Slychac(aa)||Slychac(bb)))return false;
+        // Only a nearby bout may interrupt ambient banter. Its own lines must
+        // not inherit cancellation when that actual fight becomes active.
+        if(rozmowcaA>=0)Przerwij();
+        return kolejka.Count<=LimitKolejki-2;
+    }
+    public bool PrzedWalka(int a,int b)
+    {
+        if(!ParaZdarzenia(a,b))return false;
+        Charakter(a,BraxObozCharaktery.Sytuacja.PrzedWalka,b);
+        Charakter(b,BraxObozCharaktery.Sytuacja.PrzedWalka,a);return true;
+    }
+    public bool WynikWalki(int a,int b,int zwyciezca)
+    {
+        if(zwyciezca< -1||zwyciezca>1||!ParaZdarzenia(a,b))return false;
+        var sa=zwyciezca<0?BraxObozCharaktery.Sytuacja.Remis:zwyciezca==0?BraxObozCharaktery.Sytuacja.Wygrana:BraxObozCharaktery.Sytuacja.Porazka;
+        var sb=zwyciezca<0?BraxObozCharaktery.Sytuacja.Remis:zwyciezca==1?BraxObozCharaktery.Sytuacja.Wygrana:BraxObozCharaktery.Sytuacja.Porazka;
+        Charakter(a,sa,b);Charakter(b,sb,a);return true;
+    }
+    public bool Personel(string id,Transform aktor,BraxObozCharaktery.Sytuacja sytuacja,int adresat=-1)
+    {
+        if(!liga||!gracz||!gracz.ready||gracz.Paused||!aktor||!aktor.gameObject.activeInHierarchy||
+            !BraxObozCharaktery.CzyPersonel(id)||!(id=="TRENER"&&aktor==trener)&&!Slychac(aktor))return false;
+        if(rozmowcaA>=0)Przerwij();
+        bool odpowiedz=adresat>=0&&adresat<BraxObozPlan.Liga.N&&
+            (sytuacja==BraxObozCharaktery.Sytuacja.Powitanie||sytuacja==BraxObozCharaktery.Sytuacja.Podanie||sytuacja==BraxObozCharaktery.Sytuacja.Sprzatanie);
+        if(kolejka.Count>LimitKolejki-(odpowiedz?2:1))return false;
+        string doKogo=adresat>=0&&adresat<BraxLigaTabela.Imiona.Length?BraxLigaTabela.Imiona[adresat]:"";
+        string tekst=BraxObozCharaktery.Dla(id).Powiedz(sytuacja,doKogo);
+        if(string.IsNullOrEmpty(tekst))return false;
+        kolejka.Enqueue(new Kwestia{mowi=id=="TRENER"?-1:-2,adresat=adresat,profil="",tekst=tekst,przydzial="",
+            tekstowa=true,aktor=aktor,imie=BraxObozCharaktery.Nazwa(id)});
+        if(odpowiedz)Charakter(adresat,sytuacja);
+        return true;
     }
 
     public static string ProfilGlosu(int uczestnik)
@@ -90,7 +143,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
     public void RozpocznijZbiorke(Transform trener, BraxObozLiga liga, BraxGymPlayer gracz)
     {
         Przerwij();
-        this.trener = trener; this.liga = liga; this.gracz = gracz;
+        Przygotuj(trener,liga,gracz);
         if (!trener || !liga || !gracz) return;
         odprawa = true; wariant = BraxObozPlan.Dzien - 1;
         SprawdzNagrania();
@@ -141,7 +194,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         rozmowcaA = a; rozmowcaB = b;
         Charakter(a,BraxObozCharaktery.Sytuacja.Zaczepka,b);
         Charakter(b,BraxObozCharaktery.Sytuacja.Odpowiedz,a);
-        nastepnaRozmowa = 32f+40f*(1f-BraxObozCharaktery.Dla(a).Zaczepnosc);
+        nastepnaRozmowa = BraxObozCharaktery.Dla(a).OdstepRozmowy;
         return true;
     }
 
@@ -150,7 +203,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
 
     void Dodaj(int mowi, int adresat, string profil, string tekst, string przydzial,bool tekstowa=false)
     {
-        if (kolejka.Count >= 32) return; // odprawa: 1 + 3 × maks. 10 uczestników
+        if (kolejka.Count >= LimitKolejki) return;
         kolejka.Enqueue(new Kwestia { mowi = mowi, adresat = adresat, profil = profil,
             tekst = tekst, przydzial = przydzial,tekstowa=tekstowa });
     }
@@ -211,22 +264,27 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         // Polecenie z dawnego trenera może jeszcze kończyć nagranie przed odprawą.
         if (BraxObozGlosy.MowiKtos) return;
         var k = kolejka.Dequeue();
-        var aktor = k.mowi < 0 ? trener : liga.Aktor(k.mowi);
+        var aktor = k.aktor ? k.aktor : k.mowi == -1 ? trener : k.mowi>=0 ? liga.Aktor(k.mowi) : null;
         if (!aktor || !aktor.gameObject.activeInHierarchy) { Przerwij(); return; }
-        if (!zrodla.TryGetValue(aktor, out var zrodlo) || !zrodlo)
-            zrodla[aktor] = zrodlo = BraxObozGlosy.Zrodlo(aktor.gameObject, 45f * BraxObozZawodnik.K);
-        if (!twarze.TryGetValue(aktor, out var twarz) || !twarz)
-            twarze[aktor] = twarz = aktor.GetComponentInChildren<BraxObozTwarzRuch>(true);
-        float dlugosc = k.tekstowa?0f:BraxObozGlosy.Mow(k.profil, k.tekst, zrodlo);
-        if(!k.tekstowa)Sprawdz(k.profil, k.tekst);
+        AudioSource zrodlo=null;BraxObozTwarzRuch twarz=null;float dlugosc=0f;
+        // New authored personalities are text. They do not create an audio
+        // source, claim a recording or animate speech without actual audio.
+        if(!k.tekstowa)
+        {
+            if (!zrodla.TryGetValue(aktor, out zrodlo) || !zrodlo)
+                zrodla[aktor] = zrodlo = BraxObozGlosy.Zrodlo(aktor.gameObject, 45f * BraxObozZawodnik.K);
+            if (!twarze.TryGetValue(aktor, out twarz) || !twarz)
+                twarze[aktor] = twarz = aktor.GetComponentInChildren<BraxObozTwarzRuch>(true);
+            dlugosc=BraxObozGlosy.Mow(k.profil,k.tekst,zrodlo);Sprawdz(k.profil,k.tekst);
+        }
         grajace = zrodlo;
         // Uszkodzone/niezaładowane audio ma jawny napis i czas na przeczytanie;
         // nie udajemy wtedy, że zostało odtworzone nagranie.
         pozostalo = dlugosc > 0f ? dlugosc : Mathf.Clamp(k.tekst.Length * .055f, 1.4f, 4f);
         if (twarz) { twarz.glos = zrodlo; if (dlugosc > 0f) twarz.Mow(dlugosc); }
-        Napis = (k.mowi < 0 ? "TRENER" : BraxLigaTabela.Imiona[k.mowi]) + ": " + k.tekst;
+        Napis = (k.imie??(k.mowi == -1 ? "TRENER" : BraxLigaTabela.Imiona[k.mowi])) + ": " + k.tekst;
         PrzydzialTeraz = k.przydzial;
-        MowiTrener = k.mowi < 0; MowiZawodnik = k.mowi; Adresat = k.adresat;
+        MowiTrener = k.mowi == -1; MowiZawodnik = k.mowi>=0?k.mowi:-1; Adresat = k.adresat;
     }
 
     public void Przerwij()
@@ -237,5 +295,5 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         rozmowcaA = rozmowcaB = -1;
         Napis = PrzydzialTeraz = ""; MowiTrener = false; MowiZawodnik = Adresat = -1;
     }
-    void OnDisable() { Przerwij(); }
+    void OnDisable() { Przerwij();if(liga&&liga.Rozmowy==this)liga.Rozmowy=null; }
 }

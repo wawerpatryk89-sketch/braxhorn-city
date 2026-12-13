@@ -1,6 +1,6 @@
 {
   "date": "2026-12-13",
-  "scope": "BRAXHORN CAMP — recovered source and new camp cycle",
+  "scope": "BRAXHORN CAMP — recovered source, complete camp cycle, distinct athlete/staff identities and prepared Unity review",
   "recovery": {
     "original_commit": "0510cfcd22512befecd249bd4b3007df79ba335b",
     "remote_commit": "e555d984733222ab83659183f44a5877c47676c6",
@@ -10,60 +10,6 @@
     "changed_paths": 212
   },
   "feature_branch": "codex/oboz-pobudka-0500-20261213",
-  "checks": [
-    {
-      "name": "CampScheduleSimulation",
-      "kind": "actual C# schedule and persistence, lightweight adapters",
-      "checks": 13519,
-      "result": "PASS"
-    },
-    {
-      "name": "LigaSimulation",
-      "kind": "actual C# league results",
-      "checks": 156,
-      "result": "PASS"
-    },
-    {
-      "name": "RaceRegression",
-      "kind": "actual C# race/rhythm model, 2/4 runners, AI-only, pause, independent lanes",
-      "checks": 193454,
-      "result": "PASS"
-    },
-    {
-      "name": "BoardSimulation",
-      "kind": "actual C# board logic with engine/UI adapters",
-      "checks": 52,
-      "result": "PASS"
-    },
-    {
-      "name": "DialogueSimulation",
-      "kind": "actual C# voice queue with engine/audio adapters; wake-up, campfire, pause and cancellations",
-      "checks": 49,
-      "result": "PASS"
-    },
-    {
-      "name": "camera_math",
-      "kind": "actual pure C# camera projection and HUD helper",
-      "checks": 111436,
-      "result": "PASS"
-    },
-    {
-      "name": "changed_csharp_sources",
-      "kind": "syntax/local scope across changed Editor and runtime sources; not Unity/API/type compilation",
-      "files": 56,
-      "errors": 0,
-      "result": "PASS"
-    }
-  ],
-  "full_source_suite": {
-    "result": "PASS",
-    "tests": 620,
-    "seconds": 118.661,
-    "additional_compilation_contract_tests": 2,
-    "failures": 0,
-    "errors": 0,
-    "skips": 0
-  },
   "trophy": {
     "release_id": 435486352,
     "draft": true,
@@ -79,10 +25,182 @@
   "visual_validation": "NOT_RUN",
   "android_apk": "NOT_RUN",
   "limitations": [
-    "Nine supplied meal/drink models remain encrypted locally; standard CI restore references the existing secret without exposing it.",
-    "Actual Unity Physics, NavMesh, character/food contacts, new coach Walk/PunchDemo, camera and trophy rendering require scene verification.",
-    "New character-specific dialogue has subtitles and personality parameters; no new voice recordings were fabricated.",
+    "The exact processed nine-model menu archive still needs the standard authenticated restore. Original owner sources were found and inventoried, but are not byte-identical replacements.",
+    "Removing the camp mip override does not restore detail to a previously downsampled 1K map. Actual processed and imported dimensions remain unverified; no 1K upscaling was substituted.",
+    "Actual Unity Physics, NavMesh, character/food contacts, coach Walk/PunchDemo, cameras, audio and trophy rendering require the prepared scene review.",
+    "New character-specific dialogue has subtitles and stable personality parameters; no new voice recordings or audio-free lip animation were fabricated.",
     "Daily five scored tasks comprise the morning circuit run and four rotating tasks drawn from seven supported autonomous stations. Worki/Technika remain optional measured player activities.",
+    "Only the camp activates the common full-texture ownership API. A single initial mobile Boot mip 1 to scene mip 0 transition remains; Android peak RAM and FPS are not measured.",
+    "Camera aspect/render evidence is separate from actual Game View/HUD dimensions and from a physical Android test.",
     "Existing BraxGymPlayer.cs had no tracked .meta in the recovery tree; no new GUID was invented."
-  ]
+  ],
+  "baseline_commit": "02a6414353813cd26a6cb31b278f021e704372d0",
+  "baseline_full_source_suite": {
+    "result": "PASS",
+    "tests": 620,
+    "seconds": 118.661,
+    "additional_compilation_contract_tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "commit": "02a6414353813cd26a6cb31b278f021e704372d0"
+  },
+  "baseline_checks": [
+    {
+      "name": "CampScheduleSimulation",
+      "kind": "actual C# schedule and persistence, lightweight adapters",
+      "checks": 13519,
+      "result": "PASS",
+      "commit": "02a6414353813cd26a6cb31b278f021e704372d0"
+    },
+    {
+      "name": "LigaSimulation",
+      "kind": "actual C# league results",
+      "checks": 156,
+      "result": "PASS",
+      "commit": "02a6414353813cd26a6cb31b278f021e704372d0"
+    },
+    {
+      "name": "RaceRegression",
+      "kind": "actual C# race/rhythm model, 2/4 runners, AI-only, pause, independent lanes",
+      "checks": 193454,
+      "result": "PASS",
+      "commit": "02a6414353813cd26a6cb31b278f021e704372d0"
+    },
+    {
+      "name": "BoardSimulation",
+      "kind": "actual C# board logic with engine/UI adapters",
+      "checks": 52,
+      "result": "PASS",
+      "commit": "02a6414353813cd26a6cb31b278f021e704372d0"
+    },
+    {
+      "name": "DialogueSimulation",
+      "kind": "actual C# voice queue with engine/audio adapters; wake-up, campfire, pause and cancellations",
+      "checks": 49,
+      "result": "PASS",
+      "commit": "02a6414353813cd26a6cb31b278f021e704372d0"
+    },
+    {
+      "name": "camera_math",
+      "kind": "actual pure C# camera projection and HUD helper",
+      "checks": 111436,
+      "result": "PASS",
+      "commit": "02a6414353813cd26a6cb31b278f021e704372d0"
+    },
+    {
+      "name": "changed_csharp_sources",
+      "kind": "syntax/local scope across changed Editor and runtime sources; not Unity/API/type compilation",
+      "files": 56,
+      "errors": 0,
+      "result": "PASS",
+      "commit": "02a6414353813cd26a6cb31b278f021e704372d0"
+    }
+  ],
+  "full_source_suite": {
+    "result": "PASS",
+    "tests": 635,
+    "seconds": 72.919,
+    "additional_compilation_contract_tests": 2,
+    "failures": 0,
+    "errors": 0,
+    "skips": 0,
+    "log_sha256": "b4a799c15c39f59322ad3a5e86f691e0ca6b15aaa09b3cb3414fe82be79ef585",
+    "scope": "Current code; actual C# logic is executed with controlled engine adapters, not Unity"
+  },
+  "checks": [
+    {
+      "name": "csharp_source_syntax_and_scopes",
+      "files": 413,
+      "errors": 0,
+      "result": "PASS",
+      "kind": "All present tracked Assets C# and two new sources; not Unity/API/type compilation"
+    },
+    {
+      "name": "DialogueSimulation_and_CharacterSimulation",
+      "checks": 1467,
+      "result": "PASS",
+      "kind": "Actual profile, dialogue, voice queue and guard interaction C# with controlled engine boundaries; included in strict suite"
+    },
+    {
+      "name": "MipSceneSimulation",
+      "checks": 54,
+      "mip_writes_across_all_cases": 13,
+      "result": "PASS",
+      "kind": "Actual common/camp controllers; no repeated 0/1 oscillation; included in strict suite"
+    },
+    {
+      "name": "menu_stage_inspector_fixtures",
+      "tests": 13,
+      "result": "PASS",
+      "kind": "Real GLB/image fixture parsing and invalid-data cases; included in strict suite"
+    },
+    {
+      "name": "workflow_animation_dependencies",
+      "tests": 7,
+      "result": "PASS",
+      "kind": "Pinned Pillow and real full/sparse checkout dependencies; included in strict suite"
+    },
+    {
+      "name": "workflow_static_syntax",
+      "yaml_steps": 22,
+      "bash_scripts": 14,
+      "python_fragments": 3,
+      "result": "PASS",
+      "kind": "Syntax and order only; workflow not dispatched"
+    },
+    {
+      "name": "new_script_guid_identity",
+      "result": "PASS",
+      "guids": {
+        "BraxObozOchroniarzRozmowa.cs": "5b9396eb34da4b18b476b7c188d74fb5",
+        "BraxObozDayReview.cs": "24d1ada9eced4798bf8be3257dce99e3"
+      },
+      "kind": "One occurrence per GUID across Assets"
+    },
+    {
+      "name": "runtime_hook_review",
+      "result": "PASS",
+      "kind": "Stable player ID, real match results, real service events, paused input gates and board closing reviewed against production callers"
+    }
+  ],
+  "characters": {
+    "athletes": 10,
+    "staff": 4,
+    "identity_key": "stable actor ID",
+    "player_keeps_selected_identity": true,
+    "new_lines": "text only",
+    "new_voice_recordings": false,
+    "details": "BRAXHORN_CAMP_CHARAKTERY_20261213.md"
+  },
+  "menu_source": {
+    "original_library_file_id": "libfile_67b59da11d108191b0327e2a6eb53aed",
+    "original_zip_name": "sparkling water 3d model (1).zip",
+    "original_zip_sha256": "2d1849c71fa9441ade3b125a305e9a38059abcbc96f61584cd0b37efd9c63702",
+    "original_glb_entries": 12,
+    "menu_products": 9,
+    "source_basecolor_dimensions": [
+      4096,
+      4096
+    ],
+    "processed_stage": "NOT_RESTORED_LOCALLY",
+    "processed_2k_quality": "UNVERIFIED",
+    "details": "BRAXHORN_CAMP_ZRODLA_POSILKOW_20261213.md"
+  },
+  "unity_review": {
+    "status": "PREPARED_NOT_RUN",
+    "workflow": ".github/workflows/oboz-life-review.yml",
+    "entry": "BraxObozDayReview.Run",
+    "scopes": {
+      "day": "Day 1 through real sleep and 05:00 of day 2",
+      "week": "Seven real days, 27 real tournament bouts, unique final places 1–10"
+    },
+    "actual_input_handlers": true,
+    "result_injection": false,
+    "apk_built": false,
+    "phone_tested": false,
+    "appearance_approved": false,
+    "hud_appearance_approved": false,
+    "owner_permission": "AGENTS.md section TESTY, line 159, requires a separate explicit instruction for a long full Unity/import diagnostic run. Source work is saved; no dispatch performed."
+  }
 }

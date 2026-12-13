@@ -120,6 +120,7 @@ public sealed partial class BraxObozTrener : MonoBehaviour
             odprawaLigi = true; napisGestu = "";
             StanTeraz = Stan.Mowi;
             rozmowy.RozpocznijZbiorke(transform, walka.liga, gracz);
+            rozmowy.Personel("TRENER",transform,BraxObozCharaktery.Sytuacja.Przydzial);
             for (int i = 0; i < BraxObozPlan.Liga.N; i++)
                 rozmowy.Przydzial(i,BraxObozPlan.WerdyktyCzekaja
                     ? "PIĘĆ DNI PRÓB ZA NAMI · TABLICA WYNIKÓW: WERDYKTY KATEGORII I PARY WALK · POTWIERDŹ PRZED TURNIEJEM"
@@ -255,10 +256,8 @@ public sealed partial class BraxObozTrener : MonoBehaviour
             werdyktLigi = kto < 0 ? "WYNIK WALKI · REMIS" : "WYNIK WALKI · WYGRYWA " + BraxLigaTabela.Imiona[kto == 0 ? walczacyGracz : walczacyRywal];
             werdyktDo = Time.time + 10f;
             Powiedz("SĘDZIA: " + Los(kto < 0 ? "KONIEC! REMIS!" : "O TO CHODZIŁO. ZAPAMIĘTAJ TO UCZUCIE."), 4.5f, "Point");
-            OdpowiedzLigi(0f, walczacyRywal, kto < 0 ? "JASNE!" : kto == 1 ? "MOŻE JUTRO, MISTRZU." : "NIE CIESZ SIĘ ZA BARDZO.",
-                kto < 0 ? "LECIMY!" : kto == 1 ? "MÓWIŁEM, ŻE TO MÓJ DZIEŃ." : "TYM RAZEM TWOJE.");
-            OdpowiedzLigi(.1f, walczacyGracz, kto < 0 ? "JESTEM GOTOWA!" : kto == 0 ? "MOŻE JUTRO, MISTRZU." : "NIE CIESZ SIĘ ZA BARDZO.",
-                kto < 0 ? "NASTĘPNA RUNDA?" : kto == 0 ? "MÓWIŁEM, ŻE TO MÓJ DZIEŃ." : "TYM RAZEM TWOJE.");
+            // The bout queues each athlete's own reaction after the referee.
+            // Shared male/female replies would overwrite their distinct identity.
             sedzia = false; wrocDoDomu = true;
             ostatniRuch = Time.time;
             return;
@@ -794,9 +793,9 @@ public sealed partial class BraxObozTrener : MonoBehaviour
         bool wWalce = walka && walka.Aktywna;
         if (BraxObozWyscig.Trwa || BraxObozBieznia.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa || BraxMinigra.SeriaTrwa || BraxMinigra.TrasaTrwa) return;
         if (BraxMinigra.Trwa && !(Time.time < odpowiedzDo)) return;
-        if (!TrybLigi) { if (wWalce && !(sedzia && Time.time < mowaDo)) return; }
-        else if (wWalce && Time.time >= mowaDo && Time.time >= werdyktDo && Time.time >= odpowiedzDo) return;
         bool dialog = rozmowy && rozmowy.Trwa && !string.IsNullOrEmpty(rozmowy.Napis);
+        if (!TrybLigi) { if (wWalce && !(sedzia && Time.time < mowaDo)) return; }
+        else if (wWalce && !dialog && Time.time >= mowaDo && Time.time >= werdyktDo && Time.time >= odpowiedzDo) return;
         string tekst = dialog ? rozmowy.Napis : Time.time < mowaDo ? mowa : BraxMinigra.Trwa ? "" : Status();
         string dolny = dialog ? rozmowy.PrzydzialTeraz : Time.time < odpowiedzDo ? odpowiedz : Time.time < werdyktDo ? werdyktLigi : "";
         bool jestOdp = !string.IsNullOrEmpty(dolny) && (!wWalce || TrybLigi);
@@ -806,7 +805,7 @@ public sealed partial class BraxObozTrener : MonoBehaviour
         float s = Mathf.Min(Screen.width, Screen.height), szer = Mathf.Min(sa.width - s * .08f, s * 1.5f);
         var styl = BraxGui.Styl(Mathf.RoundToInt(s * .03f), true, TextAnchor.MiddleCenter, true);
         float wys = Mathf.Max(s * .07f, BraxGui.Wysokosc(tekst, styl, szer - s * .05f) + s * .028f);
-        var r = new Rect(sa.x + (sa.width - szer) * .5f, sa.y + s * (wWalce ? .2f : .118f), szer, wys);
+        var r = new Rect(sa.x + (sa.width - szer) * .5f, sa.y + s * (wWalce ? .245f : .118f), szer, wys);
         if (!string.IsNullOrEmpty(tekst))
         {
             BraxGui.Zaokraglony(r, s * .02f, dialog || Time.time < mowaDo ? BraxGui.Panel : BraxGui.SzkloMocne);

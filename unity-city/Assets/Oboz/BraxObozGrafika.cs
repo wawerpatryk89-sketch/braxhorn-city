@@ -1,8 +1,8 @@
 using UnityEngine;
 
 // OBÓZ — ustawienia obrazu tylko dla sceny obozu (01.12; właściciel po filmach z APK 5e822b1: „wszystko migota,
-// źle się rysuje, zamula gra, na najniższej muszę grać”). Wspólny BraxGrafika (miasto, osiedle) zostaje bez zmian;
-// ten komponent nakłada poprawki obozu PO nim (kolejność wykonania 10000, po każdej zmianie trybu i wczytaniu sceny):
+// źle się rysuje, zamula gra, na najniższej muszę grać”). Pełne tekstury rejestrowane są we wspólnym BraxGrafika
+// tylko na czas aktywności tej sceny. Pozostałe poprawki nakładane są PO nim (kolejność wykonania 10000):
 //  • bliska płaszczyzna kamery 0,1 → 0,3 m na otwartym terenie: bufor głębi 24 bit jest 3× dokładniejszy, więc farba
 //    bieżni, płyty, tablice i łączenia nawierzchni przestają migotać z dystansu; tuż przy ścianie / w domku (kula
 //    0,5 m wokół kamery dotyka przeszkody) wraca 0,1 m, żeby kamera nie zaglądała przez ściany,
@@ -18,7 +18,12 @@ public sealed class BraxObozGrafika : MonoBehaviour
     int powtorz = 3;
     bool przyScianie;
 
-    void OnEnable() { powtorz = 3; }
+    void OnEnable()
+    {
+        BraxGrafika.UstawPelneTeksturySceny(this, true);
+        powtorz = 3;
+    }
+    void OnDisable() => BraxGrafika.UstawPelneTeksturySceny(this, false);
 
     void LateUpdate()
     {

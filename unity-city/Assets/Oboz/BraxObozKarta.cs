@@ -106,6 +106,24 @@ public sealed partial class BraxObozPosilek
             BraxGui.Pigulka(W(szyna,0,scroll/lista.Length,1,widoczne/lista.Length),bursztyn);
         }
     }
+    bool WejsciePosilkuGotowe()
+    {
+        if(aktywny!=this||numer<0||miejsca==null||numer>=miejsca.Length||!gracz||!gracz.ready||gracz.Paused||
+            gracz.seat!=miejsca[numer]||brax==null||!brax.zestaw||!brax.podano||brax.Zajety)return false;
+        return PosilekDniaTrwa ? siadanieDnia>=1f&&BladPosilkuDnia.Length==0 : !menu&&brax.Gotowy>=1f;
+    }
+    // The card and automated review enter the same eating/drinking action;
+    // only the normal animation and meal controller may credit completion.
+    public bool SprobujZjesc()
+    {
+        if(!WejsciePosilkuGotowe()||brax.zjedzone)return false;
+        brax.Jedz();return true;
+    }
+    public bool SprobujWypic()
+    {
+        if(!WejsciePosilkuGotowe()||brax.wypite)return false;
+        brax.Pij();return true;
+    }
     void OnGUI()
     {
         if(numer<0||miejsca==null||numer>=miejsca.Length||!gracz||gracz.Paused||
@@ -158,8 +176,8 @@ public sealed partial class BraxObozPosilek
             Tekst(r,!brax.podano?obsluga.Status:brax.pije?"PIJESZ":"KĘS  "+brax.Kes+" / 3",h*.33f,papier);
             return;
         }
-        if(!brax.zjedzone && Guzik(W(r,0,0,.485f,1),"ZJEDZ",h*.34f,true))brax.Jedz();
-        if(!brax.wypite && Guzik(W(r,.515f,0,.485f,1),"WYPIJ",h*.34f))brax.Pij();
+        if(!brax.zjedzone && Guzik(W(r,0,0,.485f,1),"ZJEDZ",h*.34f,true))SprobujZjesc();
+        if(!brax.wypite && Guzik(W(r,.515f,0,.485f,1),"WYPIJ",h*.34f))SprobujWypic();
         if(brax.zjedzone && brax.wypite && obsluga.Wolna && (drugi==null || drugi.wypite))
             if(Guzik(r,"ZAMÓW PONOWNIE",h*.31f))Wyczysc();
     }
@@ -175,8 +193,8 @@ public sealed partial class BraxObozPosilek
                 "CZEKAJ NA PODANIE · "+obsluga.Status:brax.pije?"PIJESZ":"KĘS "+brax.Kes+" / 3";
             Tekst(r,status,h*.29f,papier);return;
         }
-        if(!brax.zjedzone&&Guzik(W(r,0,0,.485f,1),"ZJEDZ",h*.34f,true))brax.Jedz();
-        if(!brax.wypite&&Guzik(W(r,.515f,0,.485f,1),"WYPIJ",h*.34f))brax.Pij();
+        if(!brax.zjedzone&&Guzik(W(r,0,0,.485f,1),"ZJEDZ",h*.34f,true))SprobujZjesc();
+        if(!brax.wypite&&Guzik(W(r,.515f,0,.485f,1),"WYPIJ",h*.34f))SprobujWypic();
         if(brax.zjedzone&&brax.wypite)
         {
             int gotowi=0;foreach(bool z in zapisanoDnia)if(z)gotowi++;

@@ -227,6 +227,7 @@ public sealed partial class BraxObozLiga
                 int zwyciezca = w.wygraneA == w.wygraneB ? -1 : w.wygraneA > w.wygraneB ? 0 : 1;
                 w.zapisano = w.Mecz < 0 ? BraxObozPlan.ZapiszSparing(w.ZawodnikA, w.ZawodnikB, w.Dzien, w.Numer, zwyciezca, w.wygraneA, w.wygraneB) : BraxObozPlan.ZapiszWalke(w.Mecz, w.wygraneA, w.wygraneB);
                 if (!w.zapisano) Debug.LogWarning("OBÓZ · wynik walki odrzucony przez plan: " + T.Imie(w.ZawodnikA) + " / " + T.Imie(w.ZawodnikB));
+                if (Rozmowy) Rozmowy.WynikWalki(w.ZawodnikA, w.ZawodnikB, zwyciezca);
                 w.Stan = StanWalki.Wynik; w.przerwa = 3f; return true;
             }
             w.runda++; return RundaNpc(w);
@@ -260,6 +261,7 @@ public sealed partial class BraxObozLiga
             side => RuchSceny(side == 0 ? w.ZawodnikA : w.ZawodnikB)?.ZadanyCios());
         if (!w.pojedynek.Begin(dane[w.ZawodnikA], w.model[0], dane[w.ZawodnikB], w.model[1], 100f, readyA, readyB))
         { OstatniBladWalk = "BRAK KOŚCI LUB ANIMACJI WALKI · " + T.Imie(w.ZawodnikA) + " / " + T.Imie(w.ZawodnikB); kolejkaZa = 5f; Debug.LogError("OBÓZ · " + OstatniBladWalk); return false; }
+        if (w.runda == 1 && Rozmowy) Rozmowy.PrzedWalka(w.ZawodnikA, w.ZawodnikB);
         w.odliczanie = 3f; w.pozostalo = 90f; w.Stan = StanWalki.Walka; return true;
     }
     void KontaktWalkiNpc(WalkaObozu w, int side, Duel.Zone zone, bool blocked)
@@ -330,22 +332,22 @@ internal static class BraxObozAiWalki
         if (atak && !p.widzialCios)
         {
             double reakcja = p.los.NextDouble();
-            if (reakcja < .08f + .18f * charakter.Dyscyplina) duel.Press(side, charakter.Ryzyko > .65f ? Duel.Button.Dodge : Duel.Button.Retreat);
-            else if (reakcja < .22f + .48f * charakter.Dyscyplina - .14f * charakter.Ryzyko)
-            { p.garda = .35f + .55f * charakter.Dyscyplina; p.niska = p.los.NextDouble() < .3; }
+            if (reakcja < charakter.ProgUniku) duel.Press(side, charakter.PreferujeUnik ? Duel.Button.Dodge : Duel.Button.Retreat);
+            else if (reakcja < charakter.ProgGardy)
+            { p.garda = charakter.CzasGardy; p.niska = p.los.NextDouble() < .3; }
         }
         p.widzialCios = atak;
-        bool combo = f.Energy == 100 && charakter.Ryzyko > .4f;
+        bool combo = f.Energy == 100 && charakter.LubiCombo;
         float desired = combo ? f.Style.Combo.Distance : f.Style.Attacks[p.wybor].Distance;
-        float speed = 1.1f + .7f * charakter.Zaczepnosc;
+        float speed = charakter.TempoPodejscia;
         float step = Mathf.Clamp(duel.Gap - desired, -speed * dt, speed * dt);
         if (Mathf.Abs(duel.Gap - desired) < .04f) step = 0f;
         duel.Walk(side, step, false, p.garda > 0f, p.niska);
         if (p.garda > 0f || !f.Free || p.opoznienie > 0f || !duel[1 - side].Targetable || duel.Gap > desired + .10f) return;
-        bool grab = f.Style.Throws.Length > 0 && !combo && duel.Gap <= .85f && p.los.NextDouble() < .08f + .18f * charakter.Ryzyko;
+        bool grab = f.Style.Throws.Length > 0 && !combo && duel.Gap <= .85f && p.los.NextDouble() < charakter.SzansaRzutu;
         _ = grab ? duel.Press(side, p.los.Next(2) == 0 ? Duel.Button.P1 : Duel.Button.P2, false, false, true) :
             combo ? duel.Press(side, Duel.Button.Combo) : duel.Press(side, Ciosy[p.wybor], p.wybor >= 4);
-        p.wybor = p.los.NextDouble() < .15f + .4f * charakter.Ryzyko ? 4 + p.los.Next(2) : p.los.Next(Ciosy.Length);
-        p.opoznienie = (turniej ? .22f : .34f) + .42f * (1f - charakter.Zaczepnosc) + .15f * (1f - charakter.Dyscyplina);
+        p.wybor = p.los.NextDouble() < charakter.SzansaMocnegoCiosu ? 4 + p.los.Next(2) : p.los.Next(Ciosy.Length);
+        p.opoznienie = charakter.OpoznienieAtaku(turniej);
     }
 }

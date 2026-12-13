@@ -79,11 +79,27 @@ public sealed class BraxObozTablica : MonoBehaviour, IBraxInterakcja
         werdykty=BraxObozPlan.WerdyktyCzekaja;scroll=Vector2.zero;brudna=true;
         return true;
     }
-    void Zamknij()
+    public void Zamknij()
     {
         wglad=false;Otwarta=false;werdykty=false;nastepna=Time.unscaledTime+coIle;
         if(plansza&&plansza.streamingMipmaps)plansza.ClearRequestedMipmapLevel();
         BraxObozPlan.ZapiszTeraz();
+    }
+    // Both the screen button and editor review use the same gated action.
+    // Reading another day or an archive cannot accept today's results.
+    public bool PotwierdzDzien()
+    {
+        if(!wglad||widok==null||!gracz||!gracz.ready||gracz.Paused||BraxEkranStartowy.Czeka||
+            werdykty||archiwum||dzien!=BraxObozPlan.Dzien||!BraxObozPlan.TablicaCzeka)return false;
+        if(!BraxObozPlan.ZatwierdzDzien())return false;
+        brudna=true;Zamknij();return true;
+    }
+    public bool PotwierdzWerdykty()
+    {
+        if(!wglad||widok==null||!gracz||!gracz.ready||gracz.Paused||BraxEkranStartowy.Czeka||
+            !werdykty||archiwum||!BraxObozPlan.WerdyktyCzekaja)return false;
+        if(!BraxObozPlan.ZatwierdzWerdykty())return false;
+        werdykty=false;kategoria=27;brudna=true;return true;
     }
     void Zmien(int krok)
     {kategoria=(kategoria+krok+BraxObozWidokTablicy.Kategorie)%BraxObozWidokTablicy.Kategorie;strona=0;brudna=true;}
@@ -183,7 +199,7 @@ public sealed class BraxObozTablica : MonoBehaviour, IBraxInterakcja
         if(przyjmij)
         {
             if(Guzik(new Rect(panel.x+pad,y,w,h),"POTWIERDŹ WYNIKI DNIA · DALEJ NA KOLACJĘ",f,true))
-            {if(BraxObozPlan.ZatwierdzDzien()){brudna=true;Zamknij();}return;}
+            {PotwierdzDzien();return;}
             y+=h+pad;
         }
         if(widok.strony>1)
@@ -243,7 +259,7 @@ public sealed class BraxObozTablica : MonoBehaviour, IBraxInterakcja
         if(BraxObozPlan.WerdyktyCzekaja)
         {
             if(Guzik(new Rect(panel.x+pad,y,panel.width-2*pad,h),"WYNIKI PRZYJĘTE · ROZPOCZNIJ TURNIEJ",f,true))
-            {BraxObozPlan.ZatwierdzWerdykty();werdykty=false;kategoria=27;brudna=true;}
+            PotwierdzWerdykty();
         }
         else if(Guzik(new Rect(panel.x+pad,y,panel.width-2*pad,h),"WRÓĆ DO TABLICY",f)){werdykty=false;brudna=true;}
     }

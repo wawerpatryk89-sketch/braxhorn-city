@@ -1,5 +1,6 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
+using System.Collections.Generic;
 
 // BRAXHORN — 3 tryby grafiki dla całej gry (decyzja właściciela 31.10, 18:35): NISKA / ŚREDNIA / WYSOKA.
 // Wybór w menu (BraxTouchControls) albo klawisz F1/F2/F3 na komputerze; zapamiętany (PlayerPrefs).
@@ -24,6 +25,8 @@ public sealed class BraxGrafika : MonoBehaviour
     static int natW, natH;
     int doZastosowania = 2;          // ile klatek po wczytaniu sceny jeszcze raz nadpisać (gracz w Start ustawia 60 kl./s)
     static bool rozdzielczoscUstawiona;   // telefon: rozdzielczość tylko raz na start i przy zmianie trybu (nie przy każdej scenie)
+    static readonly HashSet<Object> pelneTeksturySceny = new HashSet<Object>();
+    static int mipTrybu; // ordinary preset, retained while a scene explicitly owns full texture quality
 
     // Przed pierwszą sceną: limit mip tekstur i rozdzielczość ustawione, zanim tekstury sceny trafią do pamięci (bez przeładowania)
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -41,10 +44,10 @@ public sealed class BraxGrafika : MonoBehaviour
         natH = Display.main.systemHeight > 0 ? Display.main.systemHeight : Screen.height;
         // Telefon: domyślnie NISKA (audyt 31.10: 1.1 GB tekstur, część z .glb nieskompresowana — limit mip ½ przed pierwszą
         // sceną = ¼ pamięci tekstur; bez cieni w czasie rzeczywistym). ŚREDNIA / WYSOKA do wybrania w MENU i zapamiętane,
-        // ale na telefonie żaden tryb nie zdejmuje limitu tekstur (Mip) — zapamiętany wybór nie może już zamknąć gry na starcie.
+        // ale na telefonie żaden sam tryb nie zdejmuje limitu tekstur (Mip). Pełne tekstury wymagają osobnego właściciela sceny.
         // build 14 (właściciel 21:42–21:46): domyślnie wg telefonu — Edge 60 Pro / mocna grafika = WYSOKA, moto g86 = ŚREDNIA,
-        // < 5 GB RAM = NISKA (BraxProfilTelefonu). Tekstury na telefonie i tak zawsze z limitem mip (Mip), więc wyższy tryb
-        // nie zwiększa pamięci tekstur przy starcie.
+        // < 5 GB RAM = NISKA (BraxProfilTelefonu). Bez jawnego właściciela pełnych tekstur limit mip pozostaje taki sam,
+        // więc wyższy tryb sam nie zwiększa pamięci tekstur przy starcie.
         int domyslny = BraxProfilTelefonu.Domyslny();
         int t = -1;
         try { t = PlayerPrefs.GetInt(Klucz, -1); } catch { }
@@ -73,9 +76,13 @@ public sealed class BraxGrafika : MonoBehaviour
 
     void LateUpdate()
     {
-        if (doZastosowania <= 0) return;
-        doZastosowania--;
-        Zastosuj();
+        if (doZastosowania > 0)
+        {
+            doZastosowania--;
+            Zastosuj();
+        }
+        else if (pelneTeksturySceny.RemoveWhere(owner => !owner) > 0)
+            ZastosujMip();
     }
 
     void Zastosuj()
@@ -137,12 +144,30 @@ public sealed class BraxGrafika : MonoBehaviour
     // (właściciel 31.10, 21:33: „wypierdala z aplikacji” po APK d260250). Na telefonie MSAA zostaje takie, jak w buildzie.
     // Limit mip tekstur tylko przy zmianie wartości: każde przypisanie przeładowuje wszystkie tekstury sceny z dysku
     // (na telefonie z 4 GB to skok pamięci i zamknięcie aplikacji). Na start ustawiany przed pierwszą sceną (BeforeSceneLoad).
-    // Telefon: tekstury zawsze w połowie rozdzielczości, w każdym trybie (audyt miasta 31.10: zapisany wybór ŚREDNIA dawał przy
+    // Telefon bez jawnego właściciela pełnych tekstur: połowa rozdzielczości w każdym trybie (audyt miasta 31.10: zapisany wybór ŚREDNIA dawał przy
     // kolejnym starcie pełne tekstury = znowu zamykanie gry; zmiana limitu w menu przeładowywała wszystkie tekstury naraz).
-    // Limit ustawiony raz przed pierwszą sceną i nigdy nie zmieniany na telefonie. Pełne tekstury wrócą po podziale miasta na paczki.
+    // Zwykła reguła jest ustawiana przed pierwszą sceną. Jawny wyjątek należy do aktywnych właścicieli, nie do zapisanego trybu.
+    public static void UstawPelneTeksturySceny(Object owner, bool aktywne)
+    {
+        if (owner)
+        {
+            if (aktywne) pelneTeksturySceny.Add(owner);
+            else pelneTeksturySceny.Remove(owner);
+        }
+        ZastosujMip();
+    }
     static void Mip(int n)
     {
-        if (Application.isMobilePlatform) n = Mathf.Max(n, 1);
+        mipTrybu = n;
+        ZastosujMip();
+    }
+    static void ZastosujMip()
+    {
+        // Unity objects can retain managed references after their native owner
+        // is gone. Also restore the preset if its disable callback was missed.
+        pelneTeksturySceny.RemoveWhere(owner => !owner);
+        int n = pelneTeksturySceny.Count > 0 ? 0 :
+            Application.isMobilePlatform ? Mathf.Max(mipTrybu, 1) : mipTrybu;
         if (QualitySettings.globalTextureMipmapLimit != n) QualitySettings.globalTextureMipmapLimit = n;
     }
     static void Msaa(int n)

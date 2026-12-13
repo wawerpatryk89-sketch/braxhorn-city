@@ -206,6 +206,9 @@ public static class BraxObozActors
                 guard.transform.SetParent(root.transform,false);
                 var col=root.AddComponent<CapsuleCollider>();
                 col.height=wzrost*K;col.radius=.36f*K;col.center=Vector3.up*(col.height*.5f);
+                var rozmowa=root.AddComponent<BraxObozOchroniarzRozmowa>();
+                rozmowa.id=id;rozmowa.trener=parent.GetComponentInChildren<BraxObozTrener>(true);
+                rozmowa.gracz=rozmowa.trener?rozmowa.trener.gracz:null;
                 return;
             }
             BraxBuildQuality.Warn("OBOZ_OCHRONA brak miejsca przy bramie "+id);

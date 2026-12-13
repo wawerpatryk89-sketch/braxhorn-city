@@ -58,7 +58,7 @@ class WholeRosterMeal(unittest.TestCase):
         # Completion is event/state based; elapsed time in this controller
         # merely seats the actors and never substitutes for eating a meal.
         self.assertNotRegex(tick, r"(?:czas|timeout|Time\.time)\s*[><]")
-        self.assertIn("if(obsluga.Podano){g.podano=true", tick)
+        self.assertIn("g.podano=true", body(tick, "if(obsluga.Podano)"))
         self.assertIn("i!=graczDnia&&g.podano&&!g.Zajety", tick)
         self.assertIn("czas>=3*CzasKesa", self.guest)
         self.assertIn("czas>=3.42f", self.guest)

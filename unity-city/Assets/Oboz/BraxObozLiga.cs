@@ -10,6 +10,7 @@ using UnityEngine;
 public sealed partial class BraxObozLiga : MonoBehaviour
 {
     public BraxObozWalka walka;
+    public BraxObozRozmowy Rozmowy { get; internal set; }
     public FighterDefinition[] dane;
     public FighterPosePlayer[] modele;
     public UnityEngine.AI.NavMeshData nawigacjaZajec;

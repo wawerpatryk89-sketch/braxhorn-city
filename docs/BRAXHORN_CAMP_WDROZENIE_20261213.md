@@ -44,8 +44,12 @@ Pory świata zależą od etapów. Zablokowana trasa jest ponawiana; czas nie zal
 | BOKSER | Rzeczowy profesjonalista, ceni kontrolę. |
 | PITBULL | Porywczy, zaczepny, szybko podnosi tempo. |
 | AZRAK (`DEMON`) | Opanowany, onieśmielający, mówi krótko. |
+| TRENER | Surowy, wymagający; ucina wymówki i ocenia wykonanie. |
+| KUCHARKA | Ciepła, stanowcza; pilnuje spokojnego posiłku i porządku. |
+| Ochroniarz `ochrona_56f0f236` | Spokojny formalista, mówi krótko i pilnuje przejścia. |
+| Ochroniarz `ochrona_1c96d333` | Czujny, rozmowny, rozładowuje napięcie suchym humorem. |
 
-Charakter wpływa na rozmowy, tempo i decyzje AI w walce. Nowe kwestie są **tekstowe**; audio używa istniejących nagrań, dodatkowe postacie banków BRAX/NYXA. Nie powstało dziesięć nowych głosów.
+Charakter należy do stabilnego ID: wybranie zawodnika jako playera zachowuje jego wypowiedzi i reakcje, bez przejmowania ręcznego sterowania. Parametry tempa, ryzyka i dyscypliny kierują decyzjami strony prowadzonej przez AI. Po dodatkowym poleceniu właściciela podłączono brakujące reakcje przed walką, po wygranej, porażce i remisie oraz przy posiłkach; personel ma odrębne profile, a obaj istniejący ochroniarze własne interakcje. Odprawa rozróżnia trening i turniej. Nowe kwestie są **tekstowe**; audio używa istniejących nagrań, dodatkowe postacie banków BRAX/NYXA. Nie powstało dziesięć nowych głosów. Pełna macierz i dowody: [BRAXHORN_CAMP_CHARAKTERY_20261213.md](BRAXHORN_CAMP_CHARAKTERY_20261213.md).
 
 | Wymaganie | Wdrożenie i granica potwierdzenia |
 | --- | --- |
@@ -65,13 +69,16 @@ Rokoko dotyczy zwykłego stania; pozycje ćwiczeń, sen i siedzenie mają własn
 | Trzy posiłki każdego dnia | Cała dziesiątka na własnych modelach, dziesięć wybranych spośród 24 istniejących miejsc. |
 | Kucharka i naczynia | Dostawa tac po kolei; NPC jedzą trzy kęsy i piją, gracz używa `ZJEDZ`/`WYPIJ`. Zaliczenie wymaga podania, jedzenia i picia. Koniec posiłku wymaga rzeczywistego zabrania naczyń i odłożenia na blat kuchni. |
 | Nakrycia | Sześć statycznych nakryć czasowo ukrywane i przywracane; oryginalny widelec odzyskiwany przed usunięciem tacy. Brak miniatury nie usuwa modelu. |
-| Dziewięć modeli menu | Pięć dań i cztery napoje z istniejącej paczki. Lokalnie **nadal zaszyfrowane**. CI wiąże `KLUCZ` z `secrets.BRAXHORN_KEYSTORE_PASS`; nie jest to dowód dostępu do sekretu ani odszyfrowania. Brak modeli jawnie blokuje posiłek i zaliczenie. |
+| Dziewięć modeli menu | Odnaleziono oryginalny ZIP użytkownika: pięć dań, cztery napoje, duplikaty oraz dwa warianty wody. Oryginały mają BaseColor 4K. Dokładna przetworzona paczka `menu.tar.gz` nadal wymaga standardowego restore w CI; oryginalne GLB nie są z nią identyczne. Inspektor porównuje 18 hashów, geometrię, UV i rzeczywiste mapy. Brak modeli jawnie blokuje posiłek i zaliczenie. [Dowody źródeł i jakości](BRAXHORN_CAMP_ZRODLA_POSILKOW_20261213.md). |
+| Jakość tekstur i miniaturek | Naprawiono konflikt wspólnego presetu Androida z obozem: aktywna scena rejestruje pełne tekstury, bez kolejnych zmian 0→1→0. Dziewięć PNG karty jest importowanych jako sRGB bez zmiany pikseli. Nie dowodzi to 2K wewnątrz przetworzonych GLB; wymiary sprawdza osobny inspektor. |
 | Tablica/zapis | Zadania, posiłki, pary, wyniki zakończonych walk, potwierdzenie dnia, ognisko i poprzedni obóz zapisują się bez podwójnego zaliczania. Wznowienie w środku rundy nie zostało potwierdzone. Starszy rozpoczęty turniej zachowuje historyczny format; nowy używa grup. |
 | Puchar właściciela | Oryginalny GLB i podgląd z SHA-256. Źródło **0,7082 m**, postument **0,90 m**, pozycja **(50,4; 0,15; −62)** przed K=1,294. Podparcie na rzeczywistym blacie, przód rzeźby byka, podświetlenie, podpis zwycięzcy, podgląd. Prywatny draft `oboz-owner-remodel-20261105`, asset `876184862`, **11 672 140 B**, zgodny digest i `draft=true`. |
 | Kamera | Osiem narożników obrysu, rezerwa HUD, łagodny dystans i ograniczony obrót. Kolizje uwzględniają warstwę 29 oraz near plane; minimum dystansu nie wypycha przez ścianę. |
 | Gruszki/bieżnia | Obrys całej konstrukcji, zakres ruchu i zawodnik; wolny obszar rzeczywistego GUI bieżni. Bez zmiany FOV/modeli. Za ciasne sprawdzane pozycje dają jawny brak miejsca; pełny kadr we wszystkich wnętrzach nie jest zagwarantowany. |
 
 ## 5. Wykonane dowody
+
+Poniższy pełny przebieg 620 testów dotyczy zapisanej bazy `02a64143`. Dodatkowe kontrole nowego zakresu opisano osobno; końcowy raport JSON rozróżnia te przebiegi.
 
 | Kontrola | Wynik i znaczenie |
 | --- | --- |
@@ -84,6 +91,10 @@ Rokoko dotyczy zwykłego stania; pozycje ćwiczeń, sen i siedzenie mają własn
 | Domki i nakrycia | **26 testów PASS** czterech dotkniętych zestawów źródłowych. |
 | C# i format | Parser **56 zmienionych plików C#: 0 błędów składni/zakresów**; obejmuje kod Editor i runtime. `git diff --check` czysty. |
 | Pełny strict source runner | **PASS: 620 testów w 118,661 s oraz dodatkowe 2 testy kontraktu kompilacji; 0 błędów, 0 porażek, 0 pominięć.** Przywrócono brakujące śledzone pliki checkoutu; wcześniejsze nieudane przebiegi nie są przedstawiane jako sukces. |
+
+Dodatkowo po rozszerzeniu charakterów wykonano **1467 sprawdzeń** rzeczywistej logiki C# dialogu i tożsamości, **54 sprawdzenia** obu produkcyjnych kontrolerów mip oraz **13 testów** inspektora źródeł menu. Zastępniki Unity w tych testach nie potwierdzają kompilacji silnika, obrazu ani użycia pamięci. Przegląd podłączeń walk, posiłków i wejść sprawdził jednorazowe zdarzenia, pauzę oraz zwrot modeli; nie zastępuje nawigacji w scenie.
+
+**Końcowy przebieg bieżącego kodu: PASS — 635 testów w 72,919 s oraz 2 dodatkowe testy kontraktu; 0 błędów, 0 porażek i 0 pominięć.** Parser wszystkich 413 obecnych plików C# w `Assets`: 0 błędów składni i zakresów. Nowy workflow: 22 kroki YAML, 14 treści Bash i 3 fragmenty Python sprawdzone składniowo. Kontrola wykryła i usunęła niezgodny pin Pillow oraz zbyt wąskie założenie testu o sparse checkout; pełny checkout spełnia wymóg dostarczenia całego katalogu. Zmieniony test nadal wymaga pełnego katalogu obozu przy sparse. Szczegóły i hash logu znajdują się w `BRAXHORN_CAMP_WERYFIKACJA_20261213.json`.
 
 Zakresy się pokrywają: nie sumować jako unikalnych testów. Parser/zastępniki API nie dowodzą kompilacji Unity, obrazu ani odsłuchu. Stare testy nie potwierdzają nowej wersji.
 
@@ -98,6 +109,20 @@ Zakresy się pokrywają: nie sumować jako unikalnych testów. Parser/zastępnik
 7. Potwierdzić tablicę, kolację, nocne ognisko dziesięciu osób, przemowę, domki i następny dzień. Wznowić zapis; sprawdzić zwycięzcę na pucharze.
 8. Sprawdzić rzeczywiste upomnienie trenera i brak klipu; napisy charakterów oraz zgodność istniejących nagrań.
 9. Obejrzeć kamerę gruszek/bieżni/posiłku/szeregu/ogniska przy ścianach, obrocie, różnych ekranach/HUD. Przed buildem sprawdzić import, kompresję, migotanie, pamięć i wydajność. Raport nie uruchamia buildu.
+
+Istniejący ręczny `oboz-life-review.yml` otrzymuje aktualny `BraxObozDayReview.Run`, ponieważ stary test wymagał już nieistniejącego `BraxObozTrainingRoutine` i poprzedniej obsady. Nowa próba używa tych samych wejść co UI — chodzenia, rytmu, ćwiczeń, jedzenia, picia, walki i tablicy — i obserwuje wyniki produkcyjnych kontrolerów. Nie wpisuje zaliczeń ani wyników. Zakres dnia i całego tygodnia są oddzielne; brak ukończenia ma status `incomplete`/`failed`. Kompilacja, Play Mode, kamera świata, HUD i telefon pozostają odrębnymi dowodami. Workflow nie tworzy APK.
+
+**Ta próba nie została uruchomiona.** Obowiązujący `AGENTS.md`, sekcja TESTY (wiersz 159), wymaga osobnego, wyraźnego polecenia właściciela na długi import/test pełnej sceny w Unity. Polecenie „dopnij, wtedy puścimy” pozwala zakończyć kod i szybkie kontrole, ale nie jest traktowane jako uruchomienie wielogodzinnej próby. Gotowy zakres do odbioru to pojedyncze uruchomienie `week` z dokładnego zapisanego SHA, bez APK. Limity workflow: cały job 240 min, Unity 205 min, sam scenariusz do 180 min; to limity, nie przewidywany czas wykonania.
+
+### Zakres audytu przed ewentualnym uruchomieniem
+
+| Obszar | Dowód i pozostała granica |
+| --- | --- |
+| Kod i powiązania | Parser 413 C#, pełny strict runner 635+2, porównanie wywołań z istniejącymi API, unikalne GUID obu nowych skryptów. Bez kompilacji silnika. |
+| Dane, modele i import | Profile mają stałe ID. Oryginały modeli, geometria, UV i skala nie były podmieniane. Menu: odzyskany oryginał, inspektor integralności i map, poprawka sRGB miniaturek. Wymiary przetworzonego menu i jego import pozostają niepotwierdzone. |
+| Tekstury i pamięć | Usunięta walka dwóch kontrolerów o mip; inne sceny zachowują dotychczasowe zachowanie. Pozostaje pojedyncze przejście po starcie Androida; RAM/GPU/telefon wymagają pomiaru. |
+| Migotanie i rysowanie | Źródłowe testy geometrii oraz matematyki kadru przechodzą. Przygotowany pomiar produkcyjnej kamery obejmuje warstwę 29, near plane, głowę/dłonie/stopy i pełny obrys sprzętu. Brak wyniku renderowania, cieni, LOD i widoczności na telefonie. |
+| Rozgrywka | Logika harmonogramu, wyników, tożsamości, dialogu i wejść jest sprawdzona poza Unity. Przygotowana próba musi rzeczywiście przejść trasy, posiłki, zadania, walki, tablicę, ognisko i sen; nie wolno uznać samej obecności sceny za zaliczenie. |
 
 ## 7. Wskaźniki źródeł
 

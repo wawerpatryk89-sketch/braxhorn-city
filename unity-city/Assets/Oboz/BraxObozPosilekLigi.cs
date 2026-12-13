@@ -119,13 +119,19 @@ public sealed partial class BraxObozPosilek
         if(dostawaDnia>=0)
         {
             var g=goscieDnia[dostawaDnia];g.przejecie=obsluga.Przejecie;
-            if(obsluga.Podano){g.podano=true;g.przejecie=0f;dostawaDnia=-1;}
+            if(obsluga.Podano)
+            {
+                g.podano=true;g.przejecie=0f;
+                if(ligaPosilku.Rozmowy)ligaPosilku.Rozmowy.Personel("KUCHARKA",obsluga.transform,BraxObozCharaktery.Sytuacja.Podanie,dostawaDnia);
+                dostawaDnia=-1;
+            }
         }
         if(sprzatanieDnia>=0&&obsluga.Odebrano&&obsluga.Wolna)
         {
             // The chef has already placed the real tray on the counter.
             // Release temporary copies there, not invisibly at the table.
             goscieDnia[sprzatanieDnia].Zwolnij();
+            if(ligaPosilku.Rozmowy)ligaPosilku.Rozmowy.Personel("KUCHARKA",obsluga.transform,BraxObozCharaktery.Sytuacja.Sprzatanie,sprzatanieDnia);
             sprzatnietoDnia[sprzatanieDnia]=true;sprzatanieDnia=-1;
         }
         for(int i=0;i<goscieDnia.Length;i++)

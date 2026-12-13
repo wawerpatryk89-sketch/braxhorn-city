@@ -152,9 +152,9 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
             if(!aktywny.sprint)aktywny.proba.WyzerujRytm();
         }
     }
-    void Impuls(int strona)
+    public void Impuls(int strona)
     {
-        if(sprint||zbieranie||gracz.Paused||!proba.MaGracza||proba.Gracz.Meta>=0)return;
+        if(aktywny!=this||proba==null||!gracz||strona<0||strona>1||sprint||zbieranie||gracz.Paused||!proba.MaGracza||proba.Gracz.Meta>=0)return;
         if(proba.Impuls(strona))
         {
             czekaNaDotyk=false;

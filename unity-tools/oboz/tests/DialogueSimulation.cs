@@ -118,7 +118,7 @@ public sealed partial class BraxLigaTabela
     public int zawodnik;
     public int N => Id.Length;
 }
-static class DialogueSimulation
+static partial class DialogueSimulation
 {
     sealed class Context
     {
@@ -220,6 +220,7 @@ static class DialogueSimulation
 
         c = Create(); Call(c.voices, "OnDestroy");
         Test(!BraxObozGlosy.MaNagranie("BRAX", "ZROZUMIAŁEM!"), "scene destruction clears static voice bank");
+        CharacterChecks();
         Console.WriteLine("DIALOGUE_SIMULATION PASS checks=" + checks);
     }
 }

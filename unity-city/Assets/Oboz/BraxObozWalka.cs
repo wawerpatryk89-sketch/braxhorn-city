@@ -15,7 +15,7 @@ public sealed class BraxObozWalka : MonoBehaviour
     public BraxObozZawodnik brax;
     public BraxObozNyxa nyxa;
     public BraxObozLiga liga;
-    int przeciwnik;
+    int przeciwnik, zawodnikMeczu;
     int dzienMeczu,numerSparingu;
     bool sparingPunktowany;
 
@@ -160,19 +160,27 @@ public sealed class BraxObozWalka : MonoBehaviour
         gracz.TravelTo(m.transform.position + Vector3.up * .05f, m.transform.eulerAngles.y);
         Trwa = true; matchActive=true; kamGotowa = false; wynik = "";
         PrzejmijKamereWalki();
-        if(!NowyMecz())return true;
+        if(!NowyMecz(false))return true;
         if (r != Rodzaj.Turniej) BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
         Debug.Log("BRAXHORN_OBOZ_WALKA_25D start " + r + " · " + m.nazwa);
         Startuje?.Invoke(m, r);
+        ZapowiedzWalke();
         return true;
     }
 
-    bool NowyMecz()
+    bool NowyMecz(bool kwestie = true)
     {
+        zawodnikMeczu=BraxObozPlan.Liga.zawodnik;
         dzienMeczu=BraxObozPlan.Dzien;numerSparingu=BraxObozPlan.SparingiDzis;
         sparingPunktowany=rodzaj==Rodzaj.Sparing&&BraxObozPlan.MoznaSparowac&&numerSparingu<BraxObozPlan.WymaganeSparingi&&BraxObozPlan.Liga.partner==BraxObozPlan.NastepnySparing;
         matchActive=true; wynik=""; round=1; playerWins=opponentWins=0; winner=-1; duel=null;
-        return ResetRound();
+        if(!ResetRound())return false;
+        if(kwestie)ZapowiedzWalke();
+        return true;
+    }
+    void ZapowiedzWalke()
+    {
+        if(liga&&liga.enabled&&liga.Rozmowy)liga.Rozmowy.PrzedWalka(zawodnikMeczu,przeciwnik);
     }
     bool ZmienTryb(bool trening)
     {
@@ -480,6 +488,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         else if (rodzaj == Rodzaj.Turniej) tekst += "\n" + BraxObozPlan.Turniej(przeciwnik,playerWins,opponentWins);
         wynik = tekst;
         if (Koniec != null) Koniec(rodzaj, remis ? -1 : wygrana ? 0 : 1);
+        if(liga&&liga.enabled&&liga.Rozmowy)liga.Rozmowy.WynikWalki(zawodnikMeczu,przeciwnik,winner);
         Debug.Log("BRAXHORN_OBOZ_WALKA koniec " + rodzaj + " · " + tekst.Replace('\n', ' '));
     }
 
@@ -649,7 +658,8 @@ public sealed class BraxObozWalka : MonoBehaviour
             string clock=rodzaj==Rodzaj.Trening?"∞":Mathf.CeilToInt(remaining).ToString();
             BraxGui.Napis(new Rect(center.x,top+s*.031f,center.width,s*.052f),clock,BraxGui.Styl(Mathf.RoundToInt(s*.045f),true,TextAnchor.MiddleCenter),BraxGui.Akcent);
             BraxGui.Napis(new Rect(center.x,top+s*.082f,center.width,s*.029f),playerWins+"    ·    "+opponentWins,maly,gold);
-            if (Time.unscaledTime < statusDo)
+            bool dialogWalki=liga&&liga.Rozmowy&&liga.Rozmowy.Trwa&&!string.IsNullOrEmpty(liga.Rozmowy.Napis);
+            if (Time.unscaledTime < statusDo && !dialogWalki)
             {
                 var duzy = BraxGui.Styl(Mathf.RoundToInt(s * (status.Length <= 6 ? .09f : .04f)), true, TextAnchor.MiddleCenter);
                 BraxGui.Napis(new Rect(sa.x, sa.y + sa.height * .2f, sa.width, s * .12f), status, duzy, BraxGui.Biel);

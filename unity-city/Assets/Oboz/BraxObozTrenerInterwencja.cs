@@ -55,7 +55,11 @@ public sealed partial class BraxObozTrener
                 if(Vector3.Distance(hand.position,punkt)<.09f*K)
                 {
                     kontaktUpomnienia=LigaDnia.PrzyjmijUpomnienie(upominany);
-                    if(kontaktUpomnienia)rozmowy.Charakter(upominany,BraxObozCharaktery.Sytuacja.Upomnienie);
+                    if(kontaktUpomnienia)
+                    {
+                        rozmowy.Personel("TRENER",transform,BraxObozCharaktery.Sytuacja.Upomnienie,upominany);
+                        rozmowy.Charakter(upominany,BraxObozCharaktery.Sytuacja.Upomnienie);
+                    }
                 }
             }
         }

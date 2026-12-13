@@ -6,7 +6,7 @@ public sealed class BraxObozImport : AssetPostprocessor
 {
     const string Root = "Assets/Source/Prywatne/Oboz/";
     public override int GetPostprocessOrder() => 100;
-    public override uint GetVersion() => 9;
+    public override uint GetVersion() => 10;
     void OnPreprocessModel()
     {
         try { ApplyCampModelSettings(); }
@@ -270,7 +270,11 @@ public sealed class BraxObozImport : AssetPostprocessor
             return;
         }
 
-        bool normal = n.Contains("normal"), color = n.Contains("color") || n.Contains("diff");
+        // The nine supplied menu previews are colour images named after food,
+        // not PBR data maps. Keep their source pixels and import them as sRGB.
+        bool menuFoto = assetPath.StartsWith(Root+"Menu/",StringComparison.Ordinal) &&
+            assetPath.LastIndexOf('/') == (Root+"Menu/").Length-1 && n.EndsWith(".png",StringComparison.Ordinal);
+        bool normal = !menuFoto && n.Contains("normal"), color = menuFoto || n.Contains("color") || n.Contains("diff");
         if (assetPath.Contains("/environment/forest-ground/")) { color = n == "image_0.jpg"; normal = n == "image_2.jpg"; }
         // glTFast reads XYZ normals from ordinary data textures, not Unity's
         // packed NormalMap convention. External GLB maps keep their source bytes.

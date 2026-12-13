@@ -95,7 +95,14 @@ class CampAnimationWorkflowRegression(unittest.TestCase):
                     before = job.split(restore, 1)[0]
                     self.assertRegex(before, r"python3 -m pip install[^\n]*Pillow==11\.2\.1")
                     self.assertIn('echo "$PWD/blender-${VERSION}-linux-x64" >> "$GITHUB_PATH"', before)
-                    self.assertIn("            unity-tools/oboz/\n", before)
+                    checkouts = [step for step in re.split(r"(?m)^      - ", before)
+                                 if re.search(r"uses:\s*actions/checkout@", step)]
+                    self.assertEqual(len(checkouts), 1, "A real source checkout must precede restoration")
+                    # A complete checkout already contains every exporter and
+                    # manifest. A sparse checkout must explicitly include the
+                    # whole camp directory; a filename or a comment is not enough.
+                    if re.search(r"(?m)^\s+sparse-checkout:\s*", checkouts[0]):
+                        self.assertIn("            unity-tools/oboz/\n", checkouts[0])
                     checked += 1
         self.assertGreaterEqual(checked, 4)
 

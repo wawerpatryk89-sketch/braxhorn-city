@@ -361,8 +361,9 @@ public sealed class BraxMinigra : MonoBehaviour
             }
         }
     }
-    void RuchSerii(bool druga)
+    public void RuchSerii(bool druga)
     {
+        if(!aktywna||rodzaj!=Rodzaj.Seria||(gracz&&gracz.Paused))return;
         if(fazaRuszyla)
         {
             if(!MoznaZlecic || bufor)return;
