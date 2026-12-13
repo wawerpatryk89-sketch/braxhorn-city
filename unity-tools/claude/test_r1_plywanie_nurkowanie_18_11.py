@@ -112,10 +112,27 @@ class SwiatloWWodzie(unittest.TestCase):
         self.assertIn('#include "MiastoPodWoda.cginc"', TEREN)
         self.assertIn("color.rgb = BraxPodWoda(IN.worldPos, color.rgb, false);", TEREN)   # przebieg dodatkowy: bez rozproszenia
         self.assertIn('#include "Assets/Claude/Shaders/MiastoPodWoda.cginc"', PBR)
-        a = PBR.index("colour = BraxPodWoda(i.worldPos, colour, true);")
-        self.assertLess(PBR.index("_BraxMgielkaGestosc > 0"), a)
-        self.assertLess(a, PBR.index("colour = LinearToGammaSpace(max(colour,0));"))
-        self.assertEqual(PBR.count("BraxPodWoda("), 1)
+        # Szkło i pozostałe materiały są rozłącznymi wariantami kompilacji.
+        # Każdy piksel przechodzi przez tłumienie raz, przed korektą gamma.
+        kod = re.sub(r"//[^\n]*|/\*.*?\*/", "", PBR, flags=re.S)
+        frag = kod.split("half4 frag(", 1)[1].split("ENDCG", 1)[0]
+        warianty = frag.split("#ifdef _BRAX_R1_SZKLO", 1)[1]
+        szklo, reszta = warianty.rsplit("#endif", 1)[0].split("#else", 1)
+        self.assertEqual(len(re.findall(r"\bBraxPodWoda\s*\(", kod)), 2)
+        for nazwa, blok, kolor, wynik in (
+            ("szkło", szklo, "colour/bezpiecznaAlfa", "colour*bezpiecznaAlfa,alpha"),
+            ("pozostałe", reszta, "colour", "colour,lerp(1,alpha,_Transparent)"),
+        ):
+            with self.subTest(wariant=nazwa):
+                blok = re.sub(r"\s+", "", blok)
+                self.assertEqual(blok.count("BraxPodWoda("), 1)
+                woda = blok.index(f"colour=BraxPodWoda(i.worldPos,{kolor},true);")
+                self.assertLess(blok.index("_BraxMgielkaGestosc>0"), woda)
+                if nazwa == "szkło":
+                    self.assertLess(blok.index("halfbezpiecznaAlfa=max(alpha,.001h);"), woda)
+                gamma = blok.index("#ifdefUNITY_COLORSPACE_GAMMAcolour=LinearToGammaSpace(max(colour,0));#endif")
+                self.assertLess(woda, gamma)
+                self.assertLess(gamma, blok.index(f"returnhalf4({wynik});"))
 
     def test_no_seabed_skin(self):
         # skóra 5 cm nad dnem dawała jasną linię na grzbiecie rewy — dno tłumi shader terenu

@@ -169,7 +169,32 @@ class Wykonczenia(unittest.TestCase):
         self.assertEqual(set(re.findall(r'"([a-z0-9_]+)"', blok)), fawela)
 
     def test_phone_memory_one_k_sets(self):
-        self.assertIn('texture(t, report, ("1k", "2k"))', FETCH_R)
+        # Wspólne źródła PBR pobieramy w 2K z awaryjną wersją 1K.
+        from tempfile import TemporaryDirectory
+        from unittest.mock import patch
+        import fetch_region as fetch
+
+        zlecenia = {}
+
+        def pobierz(slug, folder, report, res):
+            zlecenia.setdefault(slug, []).append(res)
+            report["textures"][slug] = "ok"
+
+        with TemporaryDirectory() as tmp, patch.object(fetch, "ROOT", Path(tmp)), \
+                patch.object(fetch, "_pobierz_teksture", pobierz), patch.object(fetch, "model"), \
+                patch.object(fetch, "kepy_bermuda"), patch.object(fetch, "lakier_blacha"), \
+                patch("builtins.print"):
+            self.assertEqual(fetch.main(), 0)
+        self.assertTrue(fetch.TEXTURES_FAWELA_1K)
+        for nazwa in fetch.TEXTURES_FAWELA_1K:
+            self.assertEqual(zlecenia.get(nazwa), [("2k", "1k")], nazwa)
+
+        # Limity dotyczą kopii na telefon. Wspólne mapy PBR muszą pozostać kompletne.
+        blok = FAW.split("static void Odchudz(", 1)[1].split("EditorUtility.SetDirty(m)", 1)[0]
+        self.assertIn("!TylkoFawela.Contains(slug)", blok)
+        ochrona = blok.index('if (BraxCityMaterials.BliskaKopiaR1(AssetDatabase.GetAssetPath(m.GetTexture("_MainTex")))) return;')
+        self.assertLess(ochrona, blok.index("m.SetTexture(prop, null)"))
+        self.assertLess(ochrona, blok.index("imp.maxTextureSize = rozmiar"))
         self.assertIn("Fotoskan(nazwa, metry, tint, szorstkosc, 1024, false, ids)", FAW)
         self.assertIn("Fotoskan(nazwa, metry, tint, szorstkosc, 512, true, ids)", FAW)
 

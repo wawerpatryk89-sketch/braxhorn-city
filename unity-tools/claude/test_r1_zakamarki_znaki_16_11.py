@@ -139,7 +139,15 @@ class Zakamarki(unittest.TestCase):
         self.assertIn("sun.color = BarwaSlonca; sun.intensity = SloncePion / Lum(BarwaSlonca.linear);", OBRAZ)
         self.assertIn("sun.shadowStrength = SilaCieni;", OBRAZ)
         self.assertIn("o.swiatloSlonce = SloncePion / (PbrSlonce / Mathf.PI * Lum(PbrBarwaSlonca.linear));", OBRAZ)
-        self.assertIn("* (_SunIntensity * swiatlo.x * nl * min(saturate(i.baked.x), cienSlonca));", SHADER)
+        # Na zewnątrz R1 łączy oba cienie jak Miasto Mistrzów. Pozostałe sceny zachowują minimum.
+        cien = SHADER.split("UNITY_LIGHT_ATTENUATION(cienSlonca, i, i.worldPos);", 1)[1]
+        cien = " ".join(cien.split("half3 sky =", 1)[0].split())
+        self.assertIn("half przepuszczanie = _ChampionsSwiatlo.w > .5h "
+                      "? saturate(i.baked.x) * saturate(cienSlonca) "
+                      ": min(saturate(i.baked.x), cienSlonca);", cien)
+        self.assertEqual(cien.count("przepuszczanie"), 2)
+        self.assertIn("half3 direct = (diffuse+specular) * WorkingColour(_SunColor.rgb) "
+                      "* (_SunIntensity * swiatlo.x * nl * przepuszczanie);", cien)
         # właściciel 16.11 14:33: „Żadnej kurwa mgły stop” — bez mgły Unity i bez mgiełki shaderów miasta, tła i panoramy
         self.assertIn("RenderSettings.fog = false;", OBRAZ)
         self.assertNotIn("RenderSettings.fog = true", OBRAZ)

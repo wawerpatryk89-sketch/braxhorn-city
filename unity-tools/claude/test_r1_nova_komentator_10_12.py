@@ -148,9 +148,51 @@ class Spiker(unittest.TestCase):
         self.assertTrue((A / "Claude/Audio/Zuzel/CREDITS.md").is_file())
 
     def test_stanowisko_w_pawilonie(self):
-        s = (R / "unity-tools/claude/osiedle_bdg/stadion.py").read_text(encoding="utf-8")
-        self.assertIn("def stanowisko_komentatora(", s)
-        self.assertIn("stanowisko_komentatora(S, gp, P3, ea, eb, (pv0 + blok + pv1) / 2, wp1 - .2, yp)", s)
+        import ast
+        import json
+        import numpy as np
+        from test_r1_stadion_szczyty_12_12 import BDG, stadion_po_zmianach
+
+        generator = ast.parse((BDG / "stadion.py").read_text(encoding="utf-8"))
+        funkcje = {f.name: f for f in generator.body if isinstance(f, ast.FunctionDef)}
+        self.assertIn("stanowisko_komentatora", funkcje)
+        self.assertEqual(sum(isinstance(n, ast.Call) and isinstance(n.func, ast.Name)
+                             and n.func.id == "stanowisko_komentatora"
+                             for n in ast.walk(funkcje["trybuna_glowna"])), 1)
+
+        # Wierzchołki BYD2 w osiach trybuny. W rośnie w stronę toru.
+        siatki = stadion_po_zmianach()
+        cx, cz, ax, az = json.loads((BDG / "gen/osiedle_punkty.json").read_bytes())["zuzel_tor"][0][:4]
+
+        def lokalne(m):
+            buf, _ = siatki["stadion#0", m]
+            p = np.frombuffer(buf, "<f4").reshape(-1, 14)
+            vw = (p[:, [0, 2]] - np.array([cx, cz])) @ np.array([[ax, -az], [az, ax]])
+            return np.column_stack((vw, p[:, 1]))
+
+        szklo = lokalne("st_szklo")
+        szyld_v = lokalne("st_szyld_klub")[:, 0].min()
+        witryna = szklo[(szklo[:, 2] > 10) & (szklo[:, 0] < szyld_v)]
+        self.assertEqual(len(witryna), 14 * 4)
+        self.assertLess(np.ptp(witryna[:, 1]), .001)
+        pulpit = lokalne("dj_czarny")
+        blat = pulpit[np.abs(pulpit[:, 2] - 11.07) < .001]
+        self.assertGreater(len(blat), 0)
+        np.testing.assert_allclose(np.ptp(blat[:, :2], axis=0), [4., .7], atol=.001)
+        self.assertAlmostEqual(pulpit[:, 2].min(), 10.30, delta=.001)
+        # 20 cm do ramy oraz 7 cm osadzenia szyby.
+        self.assertAlmostEqual(witryna[:, 1].min() - blat[:, 1].max(), .27, delta=.001)
+        self.assertGreater(blat[:, 0].min(), witryna[:, 0].min())
+        self.assertLess(blat[:, 0].max(), witryna[:, 0].max())
+        srodek = (blat[:, 0].min() + blat[:, 0].max()) / 2
+        okna = witryna[:, 0].reshape(-1, 4)
+        for v in (srodek - 1., srodek + 1.):
+            ekran = pulpit[(np.abs(pulpit[:, 0] - v) < .31) & (pulpit[:, 2] > 11.27)]
+            self.assertGreater(len(ekran), 0)
+            np.testing.assert_allclose(np.ptp(ekran, axis=0), [.6, .03, .36], atol=.001)
+            # Cały ekran mieści się w świetle jednej szyby, między słupkami.
+            self.assertTrue(np.any((okna.min(1) < ekran[:, 0].min()) &
+                                   (ekran[:, 0].max() < okna.max(1))))
 
 
 if __name__ == "__main__":
