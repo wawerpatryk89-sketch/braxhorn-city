@@ -22,6 +22,10 @@ name: Miasto R1 — APK Unity 6 (bez długiego testu wstępnego)
         description: 'Etap R1, gradle:49000438112 dla eksportu lub gradle:49014060533 dla podpisania wyniku #199'
         type: string
         required: false
+      zapis_zrodel:
+        description: 'ID poprzedniego przebiegu R1 z dokładnymi paczkami źródeł; wymagane przy kontynuacji Unity'
+        type: string
+        required: false
 permissions:
   contents: read
   actions: read
@@ -43,9 +47,28 @@ jobs:
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
-        sparse-checkout: unity-tools/city
+        sparse-checkout: |
+          unity-tools/city
+          unity-tools/updates
         persist-credentials: false
+    - name: Sprawdź niezmienną paczkę źródeł poprzedniego etapu R1
+      id: zapis_zrodel
+      if: inputs.zapis_zrodel != ''
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SOURCE_RUN: ${{ inputs.zapis_zrodel }}
+      run: python3 unity-tools/updates/r1_zrodla.py --run "$SOURCE_RUN"
+    - name: Przywróć dokładne oryginalne importy poprzedniego etapu
+      if: inputs.zapis_zrodel != ''
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        repository: wawerpatryk89-sketch/braxhorn-city
+        run-id: ${{ steps.zapis_zrodel.outputs.run_id }}
+        github-token: ${{ github.token }}
+        name: ${{ steps.zapis_zrodel.outputs.imports_name }}
+        path: unity-city/Assets/Source/
     - name: Verified original import fetch from private GitHub draft release
+      if: inputs.zapis_zrodel == ''
       env:
         GH_TOKEN: ${{ github.token }}
       run: python3 unity-tools/city/fetch_original_imports.py
@@ -66,15 +89,35 @@ jobs:
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
-        sparse-checkout: unity-tools/claude
+        sparse-checkout: |
+          unity-tools/claude
+          unity-tools/updates
         persist-credentials: false
+    - name: Sprawdź niezmienną paczkę źródeł poprzedniego etapu R1
+      id: zapis_zrodel
+      if: inputs.zapis_zrodel != ''
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SOURCE_RUN: ${{ inputs.zapis_zrodel }}
+      run: python3 unity-tools/updates/r1_zrodla.py --run "$SOURCE_RUN"
+    - name: Przywróć dokładną paczkę CC0 poprzedniego etapu
+      if: inputs.zapis_zrodel != ''
+      uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        repository: wawerpatryk89-sketch/braxhorn-city
+        run-id: ${{ steps.zapis_zrodel.outputs.run_id }}
+        github-token: ${{ github.token }}
+        name: ${{ steps.zapis_zrodel.outputs.cc0_name }}
+        path: unity-city/Assets/Source/Claude/PolyHaven/
     - name: Pamiec podreczna Poly Haven i ambientCG (pobrane raz, nie przy kazdym buildzie)
+      if: inputs.zapis_zrodel == ''
       uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
       with:
         path: unity-city/Assets/Source/Claude/PolyHaven
         key: claude-cc0-${{ hashFiles('unity-tools/claude/fetch_polyhaven.py', 'unity-tools/claude/fetch_region.py', 'unity-tools/claude/morze_plaza_mistrzow.py', 'unity-tools/claude/fetch_morze_mistrzow.py') }}
         restore-keys: claude-cc0-
     - name: Pobierz materialy i modele CC0 (Poly Haven, ambientCG) - tylko brakujace
+      if: inputs.zapis_zrodel == ''
       run: |
         # 24.11 (build 45304516914): fetch_region liczy tekstury pochodne (lakier_blacha, plyty_szare, tynki Bydgoszczy) w numpy —
         # bez niego „BRAK TEKSTURY … No module named 'numpy'” i osiedle/Stary Rynek w gładkich kolorach
@@ -514,9 +557,11 @@ jobs:
       env:
         SOURCE_SHA: ${{ inputs.zrodlo }}
         WZNOW: ${{ inputs.wznow }}
+        SOURCE_RUN: ${{ inputs.zapis_zrodel }}
       run: |
         test -z "$SOURCE_SHA" || test "$SOURCE_SHA" = "$GITHUB_SHA"
         test -z "$WZNOW" || test "$SOURCE_SHA" = "$GITHUB_SHA"
+        test -z "$WZNOW" || test -n "$SOURCE_RUN"
     - name: Sprawdz staly podpis i numer aktualizacji PRZED kompilacja
       env:
         KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
@@ -536,10 +581,11 @@ jobs:
         echo "Podpis zgodny z wersja 58, nowy versionCode=$GITHUB_RUN_NUMBER"
     - name: Szybki sprawdzacz C# (zdublowane nazwy lokalne) i testy statyczne przed godzinnym buildem Unity
       run: |
-        python3 -m pip install --disable-pip-version-check -q -r unity-tools/validation/requirements.txt
+        python3 -m pip install --disable-pip-version-check -q -r unity-tools/validation/requirements.txt PyYAML==6.0.2
         python3 -m unittest discover -s unity-tools/validation -p 'test_*.py'
         python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
         python3 -m unittest discover -s unity-tools/claude -p 'test_*.py'
+        python3 -m unittest discover -s unity-tools/updates -p 'test_r1_zrodla.py'
     - name: Verify project WebGL bridge providers before the expensive Unity build
       run: |
         python3 unity-tools/check_webgl_bridges.py
@@ -1404,7 +1450,7 @@ jobs:
         test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq '.object.sha')" = "$GITHUB_SHA"
         next=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/claude-region-build.yml/runs" -f branch="$GITHUB_REF_NAME" -f head_sha="$GITHUB_SHA" -f per_page=100 --jq "[.workflow_runs[] | select(.id > $GITHUB_RUN_ID)] | length")
         if [ "$next" -eq 0 ]; then
-          gh workflow run claude-region-build.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f rejon=miasto -f pamiec=true -f zrodlo="$GITHUB_SHA" -f wznow="$WZNOW"
+          gh workflow run claude-region-build.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f rejon=miasto -f pamiec=true -f zrodlo="$GITHUB_SHA" -f wznow="$WZNOW" -f zapis_zrodel="$GITHUB_RUN_ID"
         fi
 
   gradle-r1:
