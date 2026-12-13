@@ -94,7 +94,7 @@ on:
         type: boolean
         default: false
       wznow_po_110:
-        description: 'Odtwórz część 1 po #110. Import i gracz na osobnej maszynie.'
+        description: 'Odtwórz zgodną część 1 po #110 lub #117. Import i gracz na osobnej maszynie.'
         type: boolean
         default: false
       bez_aut_sluzb:
@@ -792,14 +792,20 @@ jobs:
           echo '::error::BRAX_WORLD_RESTORE_FAILED - restore did not complete; do not start Unity on a partially restored world.'
           exit 1
       - &mm_exact_repair
-        name: Sprawdź źródło i klucz wznowienia po 110
+        name: Sprawdź źródło i klucz wznowienia po 110 lub 117
         if: ${{ inputs.wznow_po_110 }}
         run: |
-          test "$SOURCE_SHA" = 988aff0c67a3bf4872e35e001aa17973f4a71701
-          test '${{ steps.swiat_klucz.outputs.klucz }}' = 8e22366b46dec7cc12867270b69790a2
+          set -euo pipefail
+          case "$SOURCE_SHA" in
+            988aff0c67a3bf4872e35e001aa17973f4a71701)
+              test '${{ steps.swiat_klucz.outputs.klucz }}' = 8e22366b46dec7cc12867270b69790a2 ;;
+            3b21b16c199a5ba8517770c68b175808e327173c)
+              test '${{ steps.swiat_klucz.outputs.klucz }}' = 070afdd90eed19561057bdc818e47f27 ;;
+            *) echo '::error::BRAX_RECOVERY_SOURCE_INVALID - requested recovery does not match the saved game'; exit 1 ;;
+          esac
       - &mm_require_partial
-        name: Wymagaj zgodnego zapisu po awarii 108
-        if: ${{ inputs.etap == 'apk' && steps.source.outputs.sha == '988aff0c67a3bf4872e35e001aa17973f4a71701' && steps.world_restore.outputs.restored != 'true' && (github.actor == 'github-actions[bot]' || steps.world_restore.outputs.czesc1_gotowa != 'true') }}
+        name: Wymagaj zgodnego zapisu przed wznowieniem
+        if: ${{ inputs.etap == 'apk' && contains(fromJSON('["988aff0c67a3bf4872e35e001aa17973f4a71701","3b21b16c199a5ba8517770c68b175808e327173c"]'), steps.source.outputs.sha) && steps.world_restore.outputs.restored != 'true' && (github.actor == 'github-actions[bot]' || steps.world_restore.outputs.czesc1_gotowa != 'true') }}
         run: |
           echo "::error::BRAX_108_WORLD_UNAVAILABLE Nie udało się odtworzyć wymaganego zapisu. Nie uruchamiam generowania miasta od początku."
           exit 1
@@ -1014,7 +1020,7 @@ jobs:
       - &mm_phases
         name: Przywróć zweryfikowane etapy tego workflow
         id: phases
-        if: ${{ inputs.etap == 'apk' && !inputs.bez_aut_sluzb && !inputs.kontrola_tras && !inputs.zdjecia && steps.world_restore.outputs.czesc1_gotowa == 'true' && steps.world_restore.outputs.restored != 'true' && steps.source.outputs.sha == '988aff0c67a3bf4872e35e001aa17973f4a71701' }}
+        if: ${{ inputs.etap == 'apk' && !inputs.bez_aut_sluzb && !inputs.kontrola_tras && !inputs.zdjecia && steps.world_restore.outputs.czesc1_gotowa == 'true' && steps.world_restore.outputs.restored != 'true' && contains(fromJSON('["988aff0c67a3bf4872e35e001aa17973f4a71701","3b21b16c199a5ba8517770c68b175808e327173c"]'), steps.source.outputs.sha) }}
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}
@@ -1024,8 +1030,16 @@ jobs:
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" > "$RUNNER_TEMP/mm-phases.sh"
           (cd "$RUNNER_TEMP" && echo "ed91adf98b32627cdcaf0f3eaf94296e4a3dddfa2bc9ff7946aec6083b13008a  mm-phases.sh" | sha256sum -c -)
           test "$(cat unity-city/mistrzowie-swiat-czesciowy-przywrocony.txt)" = "$SOURCE_SHA"
-          MM_RESTORE_113=true bash "$RUNNER_TEMP/mm-phases.sh" restore
-          grep -Fxq '2a=true' "$GITHUB_OUTPUT"
+          if [[ "$SOURCE_SHA" == 988aff0c67a3bf4872e35e001aa17973f4a71701 ]]; then
+            MM_RESTORE_113=true bash "$RUNNER_TEMP/mm-phases.sh" restore
+            grep -Fxq '2a=true' "$GITHUB_OUTPUT"
+          else
+            # #117 completed part 1. Its import/player/shadows/grass were never
+            # uploaded because this step was restricted to the old #113 source.
+            test "$SOURCE_SHA" = 3b21b16c199a5ba8517770c68b175808e327173c
+            test "$(cat "$RUNNER_TEMP/mm-part1-digest")" = e946529a9213d97678a6a978c2fb9afa4e38efb8d0279156b6df9565da7a5d7c
+            bash "$RUNNER_TEMP/mm-phases.sh" restore
+          fi
           # Bind the scan to the exact restored source, editor patch and scene bytes.
           sha256sum unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity "$RUNNER_TEMP/ci_czesc2.patch" | cut -d' ' -f1 | sha256sum | cut -d' ' -f1 > unity-city/mistrzowie-grass-key.txt
           if ! sha256sum -c "$RUNNER_TEMP/mm-editor.sha256"; then
@@ -1350,7 +1364,7 @@ jobs:
           set -euo pipefail
           test -s unity-city/mistrzowie-2a.json
           # Nowy świat nie ma archiwum #113. Licz trawę partiami również przy pierwszym przejściu.
-          if [[ '${{ steps.phases.outcome }}' != success ]]; then
+          if [[ '${{ steps.phases.outcome }}' != success || "$SOURCE_SHA" == 3b21b16c199a5ba8517770c68b175808e327173c ]]; then
             sha256sum unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity \
               "$RUNNER_TEMP/ci_czesc2.patch" unity-city/mistrzowie.source-commit | cut -d' ' -f1 | \
               sha256sum | cut -d' ' -f1 > unity-city/mistrzowie-grass-key.txt
@@ -1460,7 +1474,14 @@ jobs:
         id: czas_2
         if: ${{ success() && steps.world_restore.outputs.restored != 'true' && hashFiles('unity-city/mistrzowie-czesc-1.json') != '' }}
         run: |
+          set -euo pipefail
           koniec=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt); m=$(( (koniec - $(date +%s) + 59) / 60 ))
+          # #117 launched finalization with four minutes left and the step was
+          # killed while Unity still held the scene. 2B is already durable here.
+          if (( m < 45 )); then
+            echo '::error::BRAX_FINALIZE_TIME_LOW - less than 45 minutes; keep completed phases and resume on a fresh runner'
+            exit 1
+          fi
           echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 2: $m min do końca kroków Unity"
       - name: Unity 6 - część 2 z 2 (osobny proces) - Brax, trawa, kompresja, obszary, zapis świata, APK
         id: unity_build_2
@@ -2014,7 +2035,7 @@ jobs:
           github.actor != 'github-actions[bot]' && inputs.etap == 'apk' && inputs.commit == github.sha &&
           !inputs.bez_aut_sluzb && !inputs.zdjecia && !inputs.kontrola_tras && inputs.recovery_run == '' &&
           github.ref == 'refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105' &&
-          needs.exploration-apk.outputs.gradle_source == '988aff0c67a3bf4872e35e001aa17973f4a71701' &&
+          contains(fromJSON('["988aff0c67a3bf4872e35e001aa17973f4a71701","3b21b16c199a5ba8517770c68b175808e327173c"]'), needs.exploration-apk.outputs.gradle_source) &&
           needs.exploration-apk.outputs.full_world_saved == 'true' }}
     permissions:
       contents: read
@@ -2028,7 +2049,7 @@ jobs:
         run: |
           set -euo pipefail
           message=$(gh api "repos/$GITHUB_REPOSITORY/commits/$GITHUB_SHA" --jq '.commit.message')
-          if ! grep -Fxq '[mm:finish-apk-108]' <<< "$message"; then exit 0; fi
+          if ! grep -Fxq '[mm:finish-apk-108]' <<< "$message" && ! grep -Fxq '[mm:finish-apk-117]' <<< "$message"; then exit 0; fi
           test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq '.object.sha')" = "$GITHUB_SHA"
           gh workflow run mistrzowie-apk.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f "commit=$GITHUB_SHA" -f etap=apk
           echo "BRAX_108_APK_DISPATCHED $GITHUB_SHA"
