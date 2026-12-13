@@ -66,7 +66,10 @@ public static class BraxSzyby
                 bool p = Przezroczysta(m);
                 if (m.shader.name == Pbr)
                 {
-                    if (p) { Przezroczyste(m); przez++; }
+                    // Ulice i supermarket mają już przypisany rodzaj geometrii,
+                    // zachowaj go także w kontroli muru za szybą poniżej.
+                    if (p && m.IsKeywordEnabled("_BRAX_R1_SZKLO")) { przez++; }
+                    else if (p) { Przezroczyste(m); przez++; }
                     else if (!MaTeksture(m)) { Refleksyjne(m); refl++; }
                     else { pominiete++; continue; }   // szkło z teksturą (np. kafle okien wieżowców) — wygląd z tekstury
                 }
@@ -137,6 +140,7 @@ public static class BraxSzyby
         m.SetFloat("_SrcBlend", (float)BlendMode.One); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0);
         if (m.HasProperty("_Cull")) m.SetFloat("_Cull", 0f);
         m.renderQueue = 3000; m.SetOverrideTag("RenderType", "Transparent");
+        BraxR1Szklo.Ustaw(m, true);
     }
     // szyba fasady bez wnętrza: ciemniejsze szkło refleksyjne (stalowo-niebieskie, prawie lustro nieba)
     static void Refleksyjne(Material m)
@@ -144,5 +148,6 @@ public static class BraxSzyby
         m.SetColor("_Color", new Color(.30f, .37f, .42f, 1f));
         m.SetFloat("_Roughness", .1f); m.SetFloat("_Metallic", .85f);
         if (m.HasProperty("_ReflectionStrength")) m.SetFloat("_ReflectionStrength", .95f);
+        BraxR1Szklo.Ustaw(m, false);
     }
 }

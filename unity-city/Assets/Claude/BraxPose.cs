@@ -26,6 +26,11 @@ public sealed class BraxPose : MonoBehaviour
     bool biodraZapisane;
     Quaternion osGlowy;
     bool glowaSkalibrowana;
+    // Jedna klatka odniesienia. Kości pominięte w klipie Idle także nie
+    // kumulują obrotów po setkach klatek IK, zatrzymaniu i zejściu z motocykla.
+    readonly List<Transform> kosciTor = new List<Transform>(56);
+    readonly List<Quaternion> bazaTor = new List<Quaternion>(56);
+    Quaternion osLewegoButa, osPrawegoButa;
     readonly Transform[] palceL = new Transform[16], palceP = new Transform[16];
     // klip = gra klip „Jazda” (siedzenie i ręce z animacji właściciela). Skuter: z klipu tułów i ręce, nogi okrakiem z kodu.
     public bool klip;
@@ -45,11 +50,15 @@ public sealed class BraxPose : MonoBehaviour
 
     public void Set(Mode m, Transform a)
     {
-        if (biodraZapisane && hips) hips.localPosition = biodraPrzedJazda;
+        if (biodraZapisane) PrzywrocTor();
+        kosciTor.Clear(); bazaTor.Clear();
         biodraZapisane = false; glowaSkalibrowana = false;
         mode = m; anchor = m == Mode.None ? null : a;
         zuzel = m == Mode.Ride && a ? a.GetComponent<BraxVessel>() : null;
         if (zuzel && !zuzel.zuzel) zuzel = null;
+        // Board od razu przenosi postać nad siodło. Nogi i dłonie muszą być
+        // na miejscu już w pierwszej klatce. Dalsze przejścia liczy BraxZuzelRuch.
+        if (zuzel) weight = 1f;
         if (m == Mode.None) { SetGrips(null, null); klip = false; }
     }
     public void SetGrips(Transform left, Transform right)
@@ -166,14 +175,15 @@ public sealed class BraxPose : MonoBehaviour
     }
 
     static void Reka(Transform bark, Transform ramie, Transform lokiec, Transform dlon, Transform[] palce,
-                     Transform chwyt, float strona, Vector3 bok, Vector3 gora, Vector3 przod, float w)
+                     Transform chwyt, float strona, Vector3 bok, Vector3 gora, Vector3 przod, float wysokosc, float w)
     {
         if (!dlon || !chwyt) return;
         Vector3 cel = Nadgarstek(dlon, palce, chwyt);
         float zasieg = Vector3.Distance(ramie.position, lokiec.position) + Vector3.Distance(lokiec.position, dlon.position);
         if (bark && Vector3.Distance(ramie.position, cel) > zasieg - .02f)
             Aim(bark, ramie, cel - bark.position, w);
-        DwaCzlony(ramie, lokiec, dlon, cel, bok * (strona * .82f) - gora * .55f - przod * .38f, w);
+        Vector3 biegun = bok * (strona * .95f) + gora * wysokosc - przod * .46f;
+        DwaCzlony(ramie, lokiec, dlon, cel, biegun, w);
         if (!palce[0] || !palce[4] || !palce[12]) return;
         // Kalibracja w przestrzeni świata, także dla lustrzanych osi lewego nadgarstka Mixamo.
         Vector3 dl = palce[4].position - dlon.position;
@@ -190,58 +200,149 @@ public sealed class BraxPose : MonoBehaviour
         }
     }
 
-    void JazdaZuzlowa(Transform a, float w)
+    void PrzywrocTor()
     {
-        if (!biodraZapisane) { biodraPrzedJazda = hips.localPosition; biodraZapisane = true; }
-        Vector3 F = a.forward, U = a.up, R = a.right;
-        // Nie zakładaj, że lokalne +Z kości głowy to kierunek wzroku.
-        if (!glowaSkalibrowana && head)
+        if (hips) hips.localPosition = biodraPrzedJazda;
+        for (int i = 0; i < kosciTor.Count; i++)
+            if (kosciTor[i]) kosciTor[i].localRotation = bazaTor[i];
+    }
+
+    void ZapiszKosc(Transform t)
+    {
+        if (!t) return;
+        kosciTor.Add(t); bazaTor.Add(t.localRotation);
+    }
+
+    static Quaternion OsButa(Transform stopa, Transform palce, Vector3 pion)
+    {
+        if (!stopa || !palce) return Quaternion.identity;
+        Vector3 przod = palce.position - stopa.position;
+        if (Vector3.Cross(przod, pion).sqrMagnitude < .000001f) return Quaternion.identity;
+        return Quaternion.Inverse(Quaternion.LookRotation(przod, pion)) * stopa.rotation;
+    }
+
+    void BazaTor(Transform a)
+    {
+        if (biodraZapisane) { PrzywrocTor(); return; }
+        biodraPrzedJazda = hips.localPosition;
+        ZapiszKosc(hips); ZapiszKosc(spine); ZapiszKosc(chest); ZapiszKosc(head);
+        ZapiszKosc(lUp); ZapiszKosc(lLeg); ZapiszKosc(lFoot);
+        ZapiszKosc(rUp); ZapiszKosc(rLeg); ZapiszKosc(rFoot);
+        ZapiszKosc(lBark); ZapiszKosc(lArm); ZapiszKosc(lFore); ZapiszKosc(lHand);
+        ZapiszKosc(rBark); ZapiszKosc(rArm); ZapiszKosc(rFore); ZapiszKosc(rHand);
+        for (int i = 0; i < 16; i++) { ZapiszKosc(palceL[i]); ZapiszKosc(palceP[i]); }
+        osLewegoButa = OsButa(lFoot, lPalce, a.up);
+        osPrawegoButa = OsButa(rFoot, rPalce, a.up);
+        if (head)
         {
             var czubek = Find("HeadTop_End");
-            Vector3 pion = czubek ? (czubek.position - head.position).normalized : U;
-            Vector3 wzrok = Vector3.ProjectOnPlane(F, pion);
+            Vector3 pion = czubek ? (czubek.position - head.position).normalized : a.up;
+            Vector3 wzrok = Vector3.ProjectOnPlane(a.forward, pion);
             osGlowy = Quaternion.Inverse(wzrok.sqrMagnitude > .01f ? Quaternion.LookRotation(wzrok, pion) : a.rotation) * head.rotation;
             glowaSkalibrowana = true;
         }
-        float v = Mathf.Clamp01(Mathf.Abs(zuzel.Speed) / Mathf.Max(.1f, zuzel.maxSpeed));
-        float lewyLuk = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(2f, 16f, -zuzel.Slizg)) * Mathf.Clamp01(v * 4f);
-        float gaz = Mathf.Clamp01(-zuzel.ObrotManetki / 38f);
-        float skret = Mathf.Clamp(zuzel.SkretZuzla / 45f, -1f, 1f);
-        float skala = Mathf.Max(.5f, zuzel.rozstaw / 1.57f);
+        biodraZapisane = true;
+    }
+
+    // Ogranicz zasięg w poziomie przed rozwiązaniem kolana. Dzięki temu
+    // krótsza noga nie ciągnie biodra z siodła ani nie skaluje kości.
+    static Vector3 ZasiegNogi(Transform udo, Transform kolano, Transform stopa, Vector3 cel)
+    {
+        if (!udo || !kolano || !stopa) return cel;
+        float dl = Vector3.Distance(udo.position, kolano.position) + Vector3.Distance(kolano.position, stopa.position);
+        float zasieg = Mathf.Max(.001f, dl - .005f);
+        Vector3 roznica = cel - udo.position;
+        float wPoziomie = Mathf.Sqrt(Mathf.Max(0f, zasieg * zasieg - roznica.y * roznica.y));
+        Vector3 xz = Vector3.ClampMagnitude(new Vector3(roznica.x, 0f, roznica.z), wPoziomie);
+        return udo.position + xz + Vector3.up * Mathf.Clamp(roznica.y, -zasieg, zasieg);
+    }
+
+    static void But(Transform stopa, Transform palce, Quaternion os, Vector3 przod, Vector3 gora, float w)
+    {
+        if (!stopa || !palce || Vector3.Cross(przod, gora).sqrMagnitude < .00001f) return;
+        stopa.rotation = Quaternion.Slerp(stopa.rotation, Quaternion.LookRotation(przod, gora) * os, w);
+    }
+
+    void JazdaZuzlowa(Transform a, float w)
+    {
+        BazaTor(a);
+        var faza = zuzel.ruchZuzla;
+        float k = zuzel.SkalaTorowa;
+        Vector3 F = a.forward, U = a.up, R = a.right;
+        Vector3 pion = Vector3.up;
+        Vector3 naprzod = Vector3.ProjectOnPlane(F, pion).normalized;
+        Vector3 prawo = Vector3.Cross(pion, naprzod);
+        float atak = Mathf.Max(faza.wejscie, faza.luk);
+        float kontra = Mathf.Clamp(zuzel.SkretZuzla / 45f, -1f, 1f);
+
+        // Przód siodła na starcie i wejściu. Przy wyjściu z łuku biodra
+        // cofają się względem motocykla, a barki podążają za kontrą.
         Vector3 siodlo = a.TransformPoint(zuzel.seat);
-        // Przy kontrze barki podążają za kierownicą. W łuku lewa stopa idzie do przodu,
-        // prawa na podnóżku. Na postoju zawodnik podpiera się lewą nogą.
-        Vector3 biodra = siodlo + U * .08f + F * ((.045f + .07f * gaz + .07f * Mathf.Abs(skret)) * skala);
+        Vector3 biodra = siodlo + (U * faza.unies + F * faza.przesun - prawo * (.026f * atak)) * k;
         hips.position = Vector3.Lerp(hips.position, biodra, w);
-        Vector3 celP = a.TransformPoint(new Vector3(.19f, .31f, -.24f) * skala);
-        Vector3 celL = a.TransformPoint(Vector3.Lerp(new Vector3(-.28f, .125f, .03f),
-            new Vector3(-.19f, .31f, -.22f), Mathf.Clamp01(v * 8f)) * skala);
-        celL = Vector3.Lerp(celL, a.TransformPoint(new Vector3(-.43f, .12f, .38f) * skala), lewyLuk);
-        celL.y = Mathf.Max(celL.y, a.position.y + .105f * skala);
-        celP.y = Mathf.Max(celP.y, a.position.y + .105f * skala);
-        DwaCzlony(lUp, lLeg, lFoot, celL, F - R * .42f, w);
-        DwaCzlony(rUp, rLeg, rFoot, celP, F + R * .42f, w);
-        Aim(lFoot, lPalce, Vector3.ProjectOnPlane(F - R * (.22f * lewyLuk), Vector3.up) - Vector3.up * .22f, w);
-        Aim(rFoot, rPalce, F - U * .27f, w);
-        Vector3 kier = (U * .70f + F * (.78f + .35f * gaz + .20f * v + .18f * Mathf.Abs(skret)) - R * (.12f * lewyLuk)).normalized;
+        hips.rotation = Quaternion.AngleAxis((6f + 8f * faza.start + 5f * faza.prosta) * w, R)
+                      * Quaternion.AngleAxis(-9f * faza.luk * w, F) * hips.rotation;
+
+        // Naturalna wysokość nad nawierzchnią wynika z osi kół motocykla.
+        // Pozycję lewego ślizgacza licz względem toru. Obrót ramy o 48°
+        // nie obraca celu buta w dół przez powierzchnię toru.
+        Vector3 podnozek = a.TransformPoint(new Vector3(-.19f, .31f, -.22f) * k);
+        Vector3 hak = a.TransformPoint(new Vector3(.19f, .31f, -.24f) * k);
+        float grunt = a.position.y + .105f * k;
+        float fazaKroku = faza.krok * 2f * Mathf.PI;
+        float krok = Mathf.Sin(fazaKroku) * faza.cofanie;
+        float ruchButow = Mathf.Cos(fazaKroku) * .09f * faza.cofanie;
+        Vector3 postoj = a.position + naprzod * ((.012f + .22f * faza.start) * k);
+        Vector3 lewy = postoj + (-prawo * .235f + naprzod * ruchButow) * k;
+        Vector3 prawy = postoj + (prawo * .235f - naprzod * ruchButow) * k;
+        lewy.y = grunt + Mathf.Max(0f, krok) * (.055f * k);
+        prawy.y = grunt + Mathf.Max(0f, -krok) * (.055f * k);
+        float prawyDol = Mathf.Max(faza.start * faza.podparcie, faza.cofanie);
+        Vector3 celP = Vector3.Lerp(hak, prawy, prawyDol);
+        Vector3 celL = Vector3.Lerp(podnozek, lewy, faza.podparcie);
+        Vector3 slizgacz = biodra + (naprzod * (.43f - .14f * faza.szczyt) -
+                            prawo * (.27f + .07f * faza.luk - .075f * faza.szczyt)) * k;
+        slizgacz.y = grunt + .082f * faza.szczyt * k;
+        celL = Vector3.Lerp(celL, slizgacz, faza.stopa);
+        celL.y = Mathf.Max(grunt, celL.y) + .085f * faza.skrzyzowanie * k;
+        celP.y = Mathf.Max(grunt, celP.y);
+        DwaCzlony(lUp, lLeg, lFoot, ZasiegNogi(lUp, lLeg, lFoot, celL),
+            naprzod - prawo * (.40f + .48f * faza.stopa), w);
+        DwaCzlony(rUp, rLeg, rFoot, ZasiegNogi(rUp, rLeg, rFoot, celP), F + R * .38f, w);
+        float plasko = Mathf.Max(faza.podparcie, faza.stopa);
+        Vector3 butL = Vector3.Lerp(F - U * .27f, naprzod - prawo * (.12f * faza.stopa) - pion * .18f, plasko);
+        But(lFoot, lPalce, osLewegoButa, butL, Vector3.Lerp(U, pion, plasko), w);
+        But(rFoot, rPalce, osPrawegoButa, Vector3.Lerp(F - U * .27f, naprzod - pion * .18f, prawyDol),
+            Vector3.Lerp(U, pion, prawyDol), w);
+
+        // Klatka i kask nie są sztywno związane z przechyłem ramy.
+        Vector3 gora = Vector3.Lerp(U, pion, .16f + .60f * faza.luk).normalized;
+        float kat = faza.pochylenie * Mathf.Deg2Rad;
+        Vector3 kier = (gora * Mathf.Cos(kat) + naprzod * Mathf.Sin(kat)
+                     - prawo * (.085f * atak - .06f * kontra)).normalized;
         if (spine && chest)
         {
             Aim(spine, chest, kier, w);
-            Vector3 linia = Vector3.ProjectOnPlane(rArm.position - lArm.position, kier);
-            Vector3 reka = Vector3.ProjectOnPlane(rightGrip.position - leftGrip.position, kier);
-            if (linia.sqrMagnitude > .001f && reka.sqrMagnitude > .001f)
+            if (leftGrip && rightGrip)
             {
-                float kat = Mathf.Clamp(Vector3.SignedAngle(linia, reka, kier), -60f, 60f);
-                spine.rotation = Quaternion.AngleAxis(kat * w, kier) * spine.rotation;
+                Vector3 linia = Vector3.ProjectOnPlane(rArm.position - lArm.position, kier);
+                Vector3 reka = Vector3.ProjectOnPlane(rightGrip.position - leftGrip.position, kier);
+                if (linia.sqrMagnitude > .001f && reka.sqrMagnitude > .001f)
+                {
+                    float skrecenie = Mathf.Clamp(Vector3.SignedAngle(linia, reka, kier), -48f, 48f);
+                    spine.rotation = Quaternion.AngleAxis(skrecenie * w * .83f, kier) * spine.rotation;
+                }
             }
         }
-        Reka(lBark, lArm, lFore, lHand, palceL, leftGrip, -1f, R, U, F, w);
-        Reka(rBark, rArm, rFore, rHand, palceP, rightGrip, 1f, R, U, F, w);
-        if (head)
+        float wysokosc = Mathf.Lerp(-.19f, .72f, faza.lokcie);
+        // Każda ręka osobno. Nie przełączaj na skuter przy brakującym znaczniku.
+        Reka(lBark, lArm, lFore, lHand, palceL, leftGrip, -1f, R, gora, F, wysokosc + .13f * atak, w);
+        Reka(rBark, rArm, rFore, rHand, palceP, rightGrip, 1f, R, gora, F, wysokosc + .08f * kontra, w);
+        if (head && glowaSkalibrowana)
         {
-            Vector3 widok = Quaternion.AngleAxis(-zuzel.Slizg, Vector3.up) * Vector3.ProjectOnPlane(F, Vector3.up);
+            Vector3 widok = Quaternion.AngleAxis(faza.wzrok, pion) * naprzod - pion * (.045f + .085f * faza.start);
             if (widok.sqrMagnitude > .01f)
-                head.rotation = Quaternion.Slerp(head.rotation, Quaternion.LookRotation(widok, Vector3.Lerp(Vector3.up, U, .35f)) * osGlowy, w);
+                head.rotation = Quaternion.Slerp(head.rotation, Quaternion.LookRotation(widok, Vector3.Lerp(pion, U, .16f)) * osGlowy, w);
         }
     }
 
@@ -257,7 +358,7 @@ public sealed class BraxPose : MonoBehaviour
         Vector3 F = Vector3.ProjectOnPlane(a.forward, Vector3.up).normalized, U = Vector3.up, R = Vector3.Cross(U, F);
         if (F.sqrMagnitude < .01f) F = transform.forward;
         float w = weight;
-        if (zuzel && leftGrip && rightGrip && lHand && rHand)
+        if (zuzel)
         {
             JazdaZuzlowa(a, w);
             if (shaker) { Destroy(shaker); shaker = null; }

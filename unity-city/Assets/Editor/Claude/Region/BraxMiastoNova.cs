@@ -260,8 +260,8 @@ internal static class BraxMiastoNova
     static void Przedsionek()
     {
         var posadzka = BraxMiastoA.Tex("NOVA: posadzka kamień grafit", 1.2f, new Color(.30f, .30f, .32f), new Color(.12f, .12f, .13f), .55f, "granite_tile_02", "granite_tile");
-        var sciana = BraxMiastoA.Mat("NOVA: panele akustyczne grafit", new Color(.07f, .07f, .08f), .95f);
-        var sufit = BraxMiastoA.Mat("NOVA: sufit czarny mat", new Color(.025f, .025f, .03f), .95f);
+        var sciana = BraxR1Wykonczenia.Akustyczne("NOVA: panele akustyczne grafit", new Color(.07f, .07f, .08f), .95f);
+        var sufit = BraxR1Wykonczenia.Sufit("NOVA: sufit czarny mat", new Color(.025f, .025f, .03f), .95f);
         var lada = Orzech;
         var blat = MarmurCzarny;
         var mos = Mosiadz;
@@ -419,8 +419,8 @@ internal static class BraxMiastoNova
     static void Toalety()
     {
         var plytki = BraxMiastoA.Tex("NOVA WC: płytki czarne", 1.0f, new Color(.25f, .25f, .27f), new Color(.08f, .08f, .09f), .45f, "granite_tile_02", "granite_tile");
-        var sciana = BraxMiastoA.Mat("NOVA WC: ściana tynk grafit", new Color(.12f, .12f, .13f), .8f);
-        var sufit = BraxMiastoA.Mat("NOVA: sufit czarny mat", new Color(.025f, .025f, .03f), .95f);
+        var sciana = BraxR1Wykonczenia.Tynk("NOVA WC: ściana tynk grafit", new Color(.12f, .12f, .13f), .8f);
+        var sufit = BraxR1Wykonczenia.Sufit("NOVA: sufit czarny mat", new Color(.025f, .025f, .03f), .95f);
         var ceramika = BraxMiastoA.Mat("NOVA WC: ceramika biała", new Color(.94f, .94f, .93f), .2f);
         var chrom = BraxMiastoA.Mat("NOVA: chrom słupków", new Color(.85f, .86f, .88f), .12f, 1f);
         var hpl = BraxMiastoA.Mat("NOVA WC: płyty kabin HPL czarne", new Color(.06f, .06f, .07f), .5f);
@@ -500,8 +500,8 @@ internal static class BraxMiastoNova
     static void Sala()
     {
         var posadzka = Posadzka;
-        var sciana = BraxMiastoA.Mat("NOVA: panele akustyczne grafit", new Color(.07f, .07f, .08f), .95f);
-        var sufit = BraxMiastoA.Mat("NOVA: sufit czarny mat", new Color(.025f, .025f, .03f), .95f);
+        var sciana = BraxR1Wykonczenia.Akustyczne("NOVA: panele akustyczne grafit", new Color(.07f, .07f, .08f), .95f);
+        var sufit = BraxR1Wykonczenia.Sufit("NOVA: sufit czarny mat", new Color(.025f, .025f, .03f), .95f);
         var lmag = BraxMiastoA.Swieci("NOVA: listwa LED magenta", new Color(.9f, .3f, .8f), new Color(2.2f, .35f, 1.8f));
         var lnieb = BraxMiastoA.Swieci("NOVA: listwa LED niebieska", new Color(.3f, .5f, 1f), new Color(.4f, .7f, 2.4f));
         // otwory w ścianie południowej sali (lico od środka: s rośnie od x HX1 w stronę x HX0)
@@ -695,7 +695,7 @@ internal static class BraxMiastoNova
             var cc = g.AddComponent<CapsuleCollider>(); cc.radius = .2f * K; cc.height = .8f * K;
         }
         // zaplecze: ściana z drzwiami, skrzynki, kegi, chłodnia, regał
-        var sciana = BraxMiastoA.Mat("NOVA WC: ściana tynk grafit", new Color(.12f, .12f, .13f), .8f);
+        var sciana = BraxR1Wykonczenia.Tynk("NOVA WC: ściana tynk grafit", new Color(.12f, .12f, .13f), .8f);
         var sw = BraxUliceKit.S(sciana);
         sw.Box(new Vector3(ZX0, F, ZZ0 - .2f), new Vector3(49.4f, C, ZZ0), 4 | 8); sw.Box(new Vector3(50.6f, F, ZZ0 - .2f), new Vector3(HX1, C, ZZ0), 4 | 8);
         sw.Box(new Vector3(49.4f, F + 2.6f, ZZ0 - .2f), new Vector3(50.6f, C, ZZ0), 8);

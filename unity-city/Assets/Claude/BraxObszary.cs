@@ -39,6 +39,8 @@ public sealed class BraxObszary : MonoBehaviour
         public int kosztMb;                                // pamięć po wczytaniu szacowana przy buildzie (0 = nieznana)
         [NonSerialized] public bool wczytany, w_toku, bladLadowania;
         [NonSerialized] public float odleglosc;
+        [NonSerialized] public float doGracza2; // prognoza ruchu nie jest wyjątkiem od limitu pamięci
+        public bool BliskoGracza => doGracza2 <= BliskoZawsze * BliskoZawsze;
         [NonSerialized] public int dostepny;             // 0 = nie sprawdzono, 1 = scena jest w paczce, −1 = nie ma
         public bool OdRazu => wczytaj >= OdStartu;
         public bool NaStale => zwolnij >= Nigdy;
@@ -111,6 +113,71 @@ public sealed class BraxObszary : MonoBehaviour
 
     Vector3 Pozycja() => player ? player.transform.position : (Camera.main ? Camera.main.transform.position : transform.position);
 
+    // Gdy gracz jest w zasięgu dwóch wnętrz, dystans przewidywany (np. podczas
+    // jazdy) może wynosić zero dla obu. Zmianę rozstrzygamy faktycznym położeniem.
+    // Wnętrze odrzucone przez histerezę nie może blokować kolejki sektorów.
+    bool WstrzymajWnetrze(Obszar cel, Vector3 p)
+    {
+        if (!cel.wnetrze) return false;
+        float doCelu = Mathf.Sqrt(cel.granice.SqrDistance(p));
+        foreach (var obecny in obszary)
+        {
+            if (obecny == null || obecny == cel || !obecny.wnetrze || !obecny.wczytany || obecny.NaStale ||
+                Trzymane.Contains(obecny.scena)) continue;
+            if (obecny.granice.Contains(p)) return true;
+            if (doCelu > 0f && Mathf.Sqrt(obecny.granice.SqrDistance(p)) <= doCelu + ZmianaWnetrza)
+                return true;
+        }
+        return false;
+    }
+
+    // Dwa sąsiednie sektory mogą mieć przecinające się promienie ładowania.
+    // Wybieramy na podstawie położenia gracza. Kamera ani prognoza nie mogą
+    // usunąć pełnej wersji spod jego stóp albo wymusić wymiany co 0,25 s.
+    bool WstrzymajCiezki(Obszar cel, Vector3 p)
+    {
+        if (!cel.Ciezki || cel.granice.Contains(p)) return false;
+        float doCelu = Mathf.Sqrt(cel.granice.SqrDistance(p));
+        foreach (var obecny in obszary)
+        {
+            if (obecny == null || obecny == cel || !obecny.Ciezki || !obecny.wczytany) continue;
+            if (obecny.NaStale || Trzymane.Contains(obecny.scena) || obecny.granice.Contains(p)) return true;
+            float doObecnego = Mathf.Sqrt(obecny.granice.SqrDistance(p));
+            if (doObecnego <= doCelu + ZapasKolejnosci) return true;
+        }
+        return false;
+    }
+
+    // Elewacja zwykle leży obok toru jazdy. Pomiar tylko na końcach odcinka
+    // dawał pierwszeństwo dalszemu budynkowi, nawet gdy mijamy bliższy.
+    // d2 jest mniejszym z wyników dla pozycji bieżącej i prognozowanej.
+    static float DystansNaTrasie(Bounds granice, Ray trasa, float dlugosc, float d2)
+    {
+        if (dlugosc < 1f || d2 <= 0f) return d2;
+        if (granice.IntersectRay(trasa, out float wjazd) && wjazd <= dlugosc) return 0f;
+
+        // Pochodna kwadratu odległości od pudełka ma znak rzutu na kierunek
+        // jazdy. Rośnie lub jest stała. Zazwyczaj najbliższy jest jeden z końców.
+        Vector3 a = trasa.origin, n = trasa.direction;
+        if (Vector3.Dot(a - granice.ClosestPoint(a), n) >= 0f) return d2;
+        Vector3 b = a + n * dlugosc;
+        if (Vector3.Dot(b - granice.ClosestPoint(b), n) <= 0f) return d2;
+
+        // Tylko przy mijaniu z boku. Dla odcinka 160 po 10 krokach błąd
+        // dystansu jest mniejszy niż 0,16 jednostki. Bez alokacji i zmian progów.
+        for (int i = 0; i < 10; i++)
+        {
+            Vector3 punkt = (a + b) * .5f;
+            Vector3 roznica = punkt - granice.ClosestPoint(punkt);
+            d2 = Mathf.Min(d2, roznica.sqrMagnitude);
+            float rzut = Vector3.Dot(roznica, n);
+            if (rzut == 0f) break;
+            if (rzut < 0f) a = punkt;
+            else b = punkt;
+        }
+        return d2;
+    }
+
     void Update()
     {
         if (BraxStartTest.Wylaczony("obszary")) return;   // test miasta (ekran startowy): bez doczytywania
@@ -119,8 +186,9 @@ public sealed class BraxObszary : MonoBehaviour
         if (maPoprzednia && Time.unscaledDeltaTime > 1e-4f)
         {
             var v = (p - poprzednia) / Time.unscaledDeltaTime;
-            if (v.sqrMagnitude > 400f * 400f) v = Vector3.zero;             // przeniesienie (punkt podróży), nie prędkość
-            predkosc = Vector3.Lerp(predkosc, v, .2f);
+            // Po szybkiej podróży wyzeruj również prędkość sprzed przeniesienia.
+            if (v.sqrMagnitude > 400f * 400f) predkosc = Vector3.zero;
+            else predkosc = Vector3.Lerp(predkosc, v, 1f - Mathf.Pow(.8f, 60f * Time.unscaledDeltaTime));
         }
         poprzednia = p; maPoprzednia = true;
 
@@ -131,7 +199,7 @@ public sealed class BraxObszary : MonoBehaviour
         bool wSrodku = false;
         if (!wMieszkaniu && !naKlatce)
         foreach (var o in obszary)
-            if (o != null && !o.wczytany && !o.bladLadowania && Dostepny(o) && o.granice.Contains(p)) { wSrodku = true; break; }
+            if (o != null && !o.wczytany && !o.bladLadowania && Dostepny(o) && o.granice.Contains(p) && !WstrzymajWnetrze(o, p)) { wSrodku = true; break; }
         if (player && player.body)
         {
             if ((wSrodku || start) && !zamrozony && !player.vessel && player.body.enabled) { player.body.enabled = false; zamrozony = true; next = 0f; }
@@ -145,12 +213,21 @@ public sealed class BraxObszary : MonoBehaviour
 
         // odległości: gracz, miejsce, w którym będzie za 2,5 s, i kamera (kamera przeglądu daleko od gracza też się liczy)
         var naprzod = predkosc * Wyprzedzenie; if (naprzod.sqrMagnitude > MaxWyprzedzenie * MaxWyprzedzenie) naprzod = naprzod.normalized * MaxWyprzedzenie;
+        float dlugoscTrasy = naprzod.magnitude;
+        var trasa = new Ray(p, dlugoscTrasy >= 1f ? naprzod : Vector3.forward);
         var cam = Camera.main;
+        long mem = PamiecMb();
+        bool pelno = mem > BudzetMb || Time.unscaledTime < niskaDo;
+        Obszar czekajacy = null, wnetrze = null, ciezki = null;
         Obszar doWczytania = null, doZwolnienia = null;
         foreach (var o in obszary)
         {
             if (o == null || string.IsNullOrEmpty(o.scena)) continue;
-            float d2 = Mathf.Min(o.granice.SqrDistance(p), o.granice.SqrDistance(p + naprzod));
+            float teraz2 = o.granice.SqrDistance(p);
+            o.doGracza2 = teraz2;
+            float d2 = Mathf.Min(teraz2, o.granice.SqrDistance(p + naprzod));
+            // Wnętrza mają wspólny limit. Nie otwieraj po drodze każdego mijanego sklepu.
+            if (!o.wnetrze) d2 = DystansNaTrasie(o.granice, trasa, dlugoscTrasy, d2);
             if (cam) d2 = Mathf.Min(d2, o.granice.SqrDistance(cam.transform.position));
             o.odleglosc = Mathf.Sqrt(d2);
             // obszar „od startu” (Osiedle): zawsze potrzebny, ale w tle — za planszą tylko wtedy, gdy gracz jest tuż przy nim
@@ -160,19 +237,35 @@ public sealed class BraxObszary : MonoBehaviour
             // nim obszary, W KTÓRYCH gracz stoi (budynek mieszkania i jego kwadrat), czytają się w tle — podłoga mieszkania jest
             // w scenie głównej, więc gracz chodzi normalnie. Zanim zejdzie po klatce, ulica już jest.
             float zasieg = wMieszkaniu ? (start ? -1f : .01f) : start ? Mathf.Min(o.Wczytaj, StartPromien) : o.Wczytaj;
-            if (!o.wczytany && o.odleglosc < zasieg && Dostepny(o) && (doWczytania == null || o.odleglosc < doWczytania.odleglosc)) doWczytania = o;
+            if (!o.wczytany && o.odleglosc < zasieg && Dostepny(o) && !WstrzymajWnetrze(o, p)
+                && !WstrzymajCiezki(o, p))
+            {
+                // W ramach limitu wnętrz i ciężkich sektorów wybór po zwolnieniu
+                // sceny musi używać tego samego dystansu co decyzja o wymianie.
+                if (o.Ciezki)
+                {
+                    if (ciezki == null || teraz2 < ciezki.doGracza2) ciezki = o;
+                }
+                else if (o.wnetrze)
+                {
+                    if (wnetrze == null || teraz2 < wnetrze.doGracza2) wnetrze = o;
+                }
+                else Rozwaz(o);
+            }
             if (o.wczytany && o.odleglosc > o.Zwolnij && !Trzymane.Contains(o.scena) && (doZwolnienia == null || o.odleglosc > doZwolnienia.odleglosc)) doZwolnienia = o;
         }
 
         // STRAŻNIK PAMIĘCI: najpierw miejsce, nigdy ponad budżet tego, przy czym gracza nie ma
-        long mem = PamiecMb(); bool pelno = mem > BudzetMb || Time.unscaledTime < niskaDo;
+        if (ciezki != null) Rozwaz(ciezki);
+        if (wnetrze != null) Rozwaz(wnetrze);
+        if (doWczytania == null && czekajacy != null) doWczytania = czekajacy;
         if (pelno)
         {
             // ostatnio zwolniony obszar jest sprzątany, zanim pamięć zostanie odczytana ponownie (jeden naraz, nigdy wszystkie)
             if (pilneSprzatanie) { StartCoroutine(Sprzataj()); return; }
             Obszar zbedny = null;
             foreach (var o in obszary)
-                if (o != null && o.wczytany && !o.NaStale && !o.granice.Contains(p) && o.odleglosc > BliskoZawsze && !Trzymane.Contains(o.scena) &&
+                if (o != null && o.wczytany && !o.NaStale && !o.granice.Contains(p) && !o.BliskoGracza && !Trzymane.Contains(o.scena) &&
                     (zbedny == null || o.odleglosc > zbedny.odleglosc)) zbedny = o;
             if (zbedny != null)
             {
@@ -181,7 +274,7 @@ public sealed class BraxObszary : MonoBehaviour
                 BraxStartLog.Etap("8 pamięć " + mem + "/" + BudzetMb + " MB · zwalniam " + zbedny.scena + " (" + zbedny.odleglosc.ToString("F0") + ")");
                 StartCoroutine(Zwolnij(zbedny)); return;
             }
-            if (doWczytania != null && !doWczytania.granice.Contains(p) && doWczytania.odleglosc > BliskoZawsze)
+            if (doWczytania != null && !doWczytania.granice.Contains(p) && !doWczytania.BliskoGracza)
             {
                 if (Time.unscaledTime > czekaLog) { czekaLog = Time.unscaledTime + 10f; BraxStartLog.Etap("8 pamięć " + mem + "/" + BudzetMb + " MB · czeka " + doWczytania.scena + " (" + doWczytania.odleglosc.ToString("F0") + ", kopia z daleka)"); }
                 doWczytania = null;
@@ -194,7 +287,7 @@ public sealed class BraxObszary : MonoBehaviour
             // miejsce robi tylko to, co jest wyraźnie dalej niż obszar, który przychodzi (dwa obszary nie zamieniają się w kółko)
             Obszar dalszy = null;
             foreach (var o in obszary)
-                if (o != null && o != doWczytania && o.wczytany && !o.NaStale && !o.granice.Contains(p) && o.odleglosc > BliskoZawsze && !Trzymane.Contains(o.scena) &&
+                if (o != null && o != doWczytania && o.wczytany && !o.NaStale && !o.granice.Contains(p) && !o.BliskoGracza && !Trzymane.Contains(o.scena) &&
                     o.odleglosc > doWczytania.odleglosc + ZapasKolejnosci && (dalszy == null || o.odleglosc > dalszy.odleglosc)) dalszy = o;
             if (dalszy != null)
             {
@@ -202,7 +295,7 @@ public sealed class BraxObszary : MonoBehaviour
                 BraxStartLog.Etap("8 pamięć " + mem + " + " + doWczytania.kosztMb + " (" + doWczytania.scena + ") > " + BudzetMb + " MB · najpierw zwalniam " + dalszy.scena);
                 StartCoroutine(Zwolnij(dalszy)); return;
             }
-            if (!doWczytania.granice.Contains(p) && doWczytania.odleglosc > BliskoZawsze)
+            if (!doWczytania.granice.Contains(p) && !doWczytania.BliskoGracza)
             {
                 if (Time.unscaledTime > czekaLog) { czekaLog = Time.unscaledTime + 10f; BraxStartLog.Etap("8 pamięć " + mem + " + " + doWczytania.kosztMb + " > " + BudzetMb + " MB · czeka " + doWczytania.scena + " (kopia z daleka)"); }
                 doWczytania = null;
@@ -212,9 +305,8 @@ public sealed class BraxObszary : MonoBehaviour
         // zmiana dopiero, gdy nowe jest wyraźnie bliżej (5) — dwoje drzwi obok siebie nie zamienia się w kółko
         if (doWczytania != null && doWczytania.wnetrze)
             foreach (var o in obszary)
-                if (o != null && o != doWczytania && o.wczytany && o.wnetrze && !Trzymane.Contains(o.scena))
+                if (o != null && o != doWczytania && o.wczytany && o.wnetrze && !o.NaStale && !Trzymane.Contains(o.scena))
                 {
-                    if (o.granice.Contains(p) || o.odleglosc <= doWczytania.odleglosc + ZmianaWnetrza) { doWczytania = null; break; }
                     pilneSprzatanie = true;
                     BraxStartLog.Etap("8 wnętrze · " + doWczytania.scena + " zamiast " + o.scena);
                     StartCoroutine(Zwolnij(o)); return;
@@ -239,6 +331,21 @@ public sealed class BraxObszary : MonoBehaviour
         if (doWczytania != null) { StartCoroutine(Wczytaj(doWczytania)); return; }
         if (doZwolnienia != null) { StartCoroutine(Zwolnij(doZwolnienia)); return; }
         if (sprzatac && Time.unscaledTime - ostatnieSprzatanie > CoIleSprzatanie) StartCoroutine(Sprzataj());
+
+        // Pierwszeństwo ma obszar, który można naprawdę wczytać. Zbyt duża scena
+        // wskazana przez kamerę nie może stale zasłaniać mniejszej przy graczu.
+        void Rozwaz(Obszar o)
+        {
+            if (!o.BliskoGracza && (pelno || (!start && o.kosztMb > 0 && mem + o.kosztMb > BudzetMb)))
+            {
+                if (czekajacy == null || o.doGracza2 < czekajacy.doGracza2) czekajacy = o;
+                return;
+            }
+            if (doWczytania == null || o.odleglosc < doWczytania.odleglosc ||
+                (o.granice.Contains(p) && !doWczytania.granice.Contains(p)) ||
+                (o.odleglosc == doWczytania.odleglosc && o.doGracza2 < doWczytania.doGracza2))
+                doWczytania = o;
+        }
     }
 
     void KoniecStartu(string powod)
@@ -248,6 +355,19 @@ public sealed class BraxObszary : MonoBehaviour
         Application.backgroundLoadingPriority = ThreadPriority.BelowNormal;   // odtąd w tle: 4 ms na klatkę
         Debug.Log("BRAXHORN_OBSZARY start: " + powod + ", obszarów " + startGotowe + "/" + startRazem + ", " + (Time.realtimeSinceStartup - startOd).ToString("F1") + " s");
         BraxStartLog.Etap("8 start obszarów · " + powod + " · " + startGotowe + "/" + startRazem);
+    }
+
+    // Pomiar przy istniejącym wpisie o zmianie sceny. Nie czytaj wszystkich
+    // tekstur, nie wymuszaj mipa ani ponownego ładowania w trakcie jazdy.
+    static string StanObrazu(string scena)
+    {
+        if (!scena.StartsWith("BraxhornCity_", StringComparison.Ordinal)) return "";
+        const ulong MiB = 1024UL * 1024UL;
+        return " · R1_MIP limit=" + QualitySettings.globalTextureMipmapLimit +
+            " teraz=" + Texture.currentTextureMemory / MiB +
+            " cel=" + Texture.targetTextureMemory / MiB +
+            " potrzeba=" + Texture.desiredTextureMemory / MiB +
+            " MiB oczekuje=" + Texture.streamingTexturePendingLoadCount;
     }
 
     // A failed scene request must never leave the loader locked or the player
@@ -280,7 +400,7 @@ public sealed class BraxObszary : MonoBehaviour
             {
                 if (start) startGotowe++;
                 // dziennik sesji: ile obszar naprawdę zajął obok tego, ile liczono (następne ZGŁOŚ pokaże, czy szacunek jest dobry)
-                BraxStartLog.Etap("8 obszar wczytany · " + o.scena + " · " + (Time.realtimeSinceStartup - t0).ToString("F1") + " s · +" + (PamiecMb() - przed) + " MB (liczone " + o.kosztMb + " MB)");
+                BraxStartLog.Etap("8 obszar wczytany · " + o.scena + " · " + (Time.realtimeSinceStartup - t0).ToString("F1") + " s · +" + (PamiecMb() - przed) + " MB (liczone " + o.kosztMb + " MB)" + StanObrazu(o.scena));
             }
         }
         finally

@@ -121,7 +121,12 @@ def save_set(d: pathlib.Path, color: Image.Image, normal: Image.Image, rough: Im
     smooth = r.point(lambda v: 255 - v)
     m = metal.convert("L").resize(size) if metal is not None else Image.new("L", size, 0)
     Image.merge("RGBA", (m, m, m, smooth)).save(d / "mg.png", optimize=True)
-    (ao.convert("L").resize(size) if ao is not None else Image.new("L", size, 255)).save(d / "ao.jpg", quality=92)
+    occlusion = ao.convert("L").resize(size) if ao is not None else Image.new("L", size, 255)
+    occlusion.save(d / "ao.jpg", quality=92)
+    if d.name == "grass004":
+        # Murawa R1. Bierzemy te same źródła co w mg.png, ale kanał G
+        # CityStaticPBR oznacza szorstkość (odwrotność alfa w mg.png).
+        Image.merge("RGB", (occlusion, r, m)).save(d / "arm.png")
 
 
 # Karty kęp w teksturze grass_medium_01 (Poly Haven, 2K): prostokąty x, y, w, h z analizy alfy

@@ -109,7 +109,7 @@ internal static class BraxMiastoNutrition
     static void Wnetrze(Material sciany)
     {
         var posadzka = BraxMiastoA.Tex("Nutrition: posadzka beton jasny", 2.0f, new Color(.80f, .80f, .79f), new Color(.62f, .62f, .60f), .6f, "concrete_floor_02");
-        var sufit = BraxMiastoA.Mat("Nutrition: sufit biały", new Color(.93f, .93f, .92f), .9f);
+        var sufit = BraxR1Wykonczenia.Sufit("Nutrition: sufit biały", new Color(.93f, .93f, .92f), .9f);
         var czern = BraxMiastoA.Mat("Nutrition: regały czarny lakier", new Color(.05f, .05f, .055f), .35f, .2f);
         var polka = BraxMiastoA.Mat("Nutrition: półki białe połysk", new Color(.95f, .95f, .95f), .25f);
         var led = BraxMiastoA.Swieci("Nutrition: listwa LED biała", Color.white, new Color(1.5f, 1.5f, 1.45f));
@@ -150,6 +150,9 @@ internal static class BraxMiastoNutrition
         Color32[] marka = { BraxUliceKit.C(.05f, .05f, .055f), BraxUliceKit.C(.95f, .95f, .95f), BraxUliceKit.C(.25f, .75f, .15f), BraxUliceKit.C(.12f, .12f, .13f), BraxUliceKit.C(.85f, .2f, .15f), BraxUliceKit.C(.95f, .75f, .15f) };
         var tw = BraxUliceKit.S(towar); var cz = BraxUliceKit.S(czern);
         bool odzywki = BraxMiastoAssety.Jest("miasto_sklepy");
+        // PoNazwach("Towar: *") przenosi całe poddrzewo do jednego wnętrza.
+        // Bez wspólnego korzenia każde opakowanie stawało się osobną sceną.
+        var asortyment = odzywki ? BraxSklepyTowar.Korzen(root, "BRAXHORN NUTRITION") : null;
         // 11.11 (właściciel 19:44: „sklep z odżywkami… są lodówki. Po co lodówki w sklepie z odżywkami? Tam mają być półki, na półkach
         // odżywki”): lodówki zdjęte — po bokach muralu REGAŁY Z ODŻYWKAMI (czarna rama z zaokrąglonymi krawędziami, 5 białych półek,
         // plecy jasne, listwa LED pod górną półką), towar prawdziwy z paczki sklepów: dół — gainery i kubły 2–4 kg, środek — whey,
@@ -169,7 +172,7 @@ internal static class BraxMiastoNutrition
             {
                 float y = F + .12f + p * krok;
                 if (p > 0) BraxUliceKit.S(polka).Poducha(new Vector3(xa + .05f, y - .025f, Z0 + .04f), new Vector3(xb - .05f, y, zf - .01f), .006f, 0f, 3);
-                if (odzywki) BraxSklepyTowar.Polka(typ[p], root, new Vector3(xa + .1f, y + .004f, (Z0 + .04f + zf) * .5f), Vector3.right, Vector3.back, 1.5f, rng, krok - .06f);
+                if (odzywki) BraxSklepyTowar.Polka(typ[p], asortyment, new Vector3(xa + .1f, y + .004f, (Z0 + .04f + zf) * .5f), Vector3.right, Vector3.back, 1.5f, rng, krok - .06f);
                 else
                     for (float x = xa + .16f; x < xb - .14f; x += .2f)
                     { tw.kolor = marka[rng.Next(marka.Length)]; tw.Rura(new Vector3(x, y + .002f, (Z0 + zf) * .5f), new Vector3(x, y + Mathf.Min(krok - .08f, .26f * K), (Z0 + zf) * .5f), .085f * K, 12); }
@@ -202,7 +205,8 @@ internal static class BraxMiastoNutrition
         BraxUliceKit.S(czern).Poducha(new Vector3(kx - .22f, yb + .2f, kz - .19f), new Vector3(kx - .19f, yb + .44f, kz + .19f), .006f, 0f, 3);
         ekranKasy = new Vector3(kx - .225f, yb + .32f, kz);
         // na ladzie: kubły whey i shakery przy kasie (towar do ręki)
-        if (odzywki) BraxSklepyTowar.Polka("odz_gora", root, new Vector3(lx0 + .3f, yb + .004f, kz + .5f), Vector3.forward, Vector3.right, lzB - kz - .7f, rng, .3f);
+        if (odzywki) BraxSklepyTowar.Polka("odz_gora", asortyment, new Vector3(lx0 + .3f, yb + .004f, kz + .5f), Vector3.forward, Vector3.right, lzB - kz - .7f, rng, .3f);
+        if (asortyment) BraxSklepyTowar.Zakoncz(asortyment, "BRAXHORN NUTRITION");
         for (int i = 0; i < 3; i++)
         {
             var b = new Vector3(X1 - .35f, yb, lz0 + .4f + i * .7f);

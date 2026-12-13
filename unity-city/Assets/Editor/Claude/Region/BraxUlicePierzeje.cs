@@ -1284,8 +1284,8 @@ public static class BraxUlicePierzeje
             case "deweloper": pod = new[] { "wood_floor", "plank_flooring_02" }; mp = 2.0f; sc = new[] { "white_stucco", "white_plaster_02" }; ks = new Color(.97f, .96f, .94f); break;
         }
         var mPod = BraxUliceKit.Tex("posadzka lokalu (" + t + ")", mp, kp, new Color(.72f, .7f, .67f), .45f, pod);
-        var mSc = BraxUliceKit.Tex("ściany lokalu (" + t + ")", ms, ks, new Color(.9f, .88f, .84f), .9f, sc);
-        var mSuf = BraxUliceKit.Tex("sufit lokalu (gładź biała)", 3.0f, new Color(1f, 1f, .99f), new Color(.94f, .94f, .93f), .95f, "white_stucco", "white_plaster_02");
+        var mSc = BraxR1Wykonczenia.Skan("Ulice: ściany lokalu (" + t + ")", ms / BraxClaudeOsiedle.K, ks ?? Color.white, .9f, sc);
+        var mSuf = BraxR1Wykonczenia.Sufit("Ulice: sufit lokalu (gładź biała)", new Color(1f, 1f, .99f), .95f);
         var mLis = BraxUliceKit.Mat("listwa przypodłogowa lokalu", t == "hotel" || t == "kawiarnia" || t == "bistro" ? new Color(.22f, .14f, .09f) : new Color(.36f, .35f, .34f), .6f);
         Vector3 P(float s, float y, float d) => f.P(s, y, d);
         BraxUliceKit.S(mPod).Quad(P(s0, y0 + .004f, -.04f), P(s1, y0 + .004f, -.04f), P(s1, y0 + .004f, dT), P(s0, y0 + .004f, dT), Vector3.up);

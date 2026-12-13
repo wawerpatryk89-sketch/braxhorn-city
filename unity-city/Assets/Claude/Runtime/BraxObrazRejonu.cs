@@ -29,6 +29,7 @@ public sealed class BraxObrazRejonu : MonoBehaviour
     // 7.12 (właściciel: „światło, kontrasty… wszystko z Miasta Mistrzów”): JEDNO ŚWIATŁO jak Miasto Mistrzów (BraxChampionsSwiatlo,
     // 5.12) — mnożniki słońca (x) i nieba (y) shadera miasta CityStaticPBR (globalne _ChampionsSwiatlo), tak żeby materiały miasta
     // świeciły dokładnie słońcem i otoczeniem sceny; w sali siłowni (`bezZmian`) wyłączone (0 = shader jak dawniej)
+    // W składowej w przekazujemy wybór łączenia półcieni jak w Mieście Mistrzów.
     public float swiatloSlonce = 0f, swiatloNiebo = 0f;
     [Range(0f, .3f)] public float odbicieNiebaWCieniu = 0f; // tylko tam, gdzie ustawi to generator R1
 
@@ -49,12 +50,40 @@ public sealed class BraxObrazRejonu : MonoBehaviour
     float ostatnieS = -1f; Color ostatniKolor;
     Color otNiebo, otHoryzont, otZiemia; float odbicia; bool zapamietane;
 
+    // Zasoby przypięte do głównej sceny, niezależne od wczytywania poszczególnych ulic.
+    public Texture2D nieboHDR, alpy;
+    static readonly int HDR = Shader.PropertyToID("_BraxR1HDR"), Alpy = Shader.PropertyToID("_BraxR1Alpy");
+    static readonly int Panorama = Shader.PropertyToID("_BraxR1Horyzont"), Kierunek = Shader.PropertyToID("_BraxR1Slonce");
+
     void OnEnable()
     {
+        Shader.SetGlobalVector(Panorama, Vector4.zero);
+        if (nieboHDR)
+        {
+            const float ruch = .08f;
+            double sek = (System.DateTime.UtcNow - new System.DateTime(2026,1,1,0,0,0,System.DateTimeKind.Utc)).TotalSeconds;
+            float faza = Mathf.Repeat((float)(sek * ruch % 360.0) - Time.timeSinceLevelLoad * ruch, 360f);
+            Vector3 l = slonce ? -slonce.transform.forward : new Vector3(-.45f,.78f,-.42f).normalized;
+            Shader.SetGlobalTexture(HDR, nieboHDR);
+            if (alpy) Shader.SetGlobalTexture(Alpy, alpy);
+            Shader.SetGlobalVector(Kierunek, new Vector4(l.x, l.y, l.z, ruch));
+            Shader.SetGlobalVector(Panorama, new Vector4(1f, faza, .89f, alpy ? 1f : 0f));
+        }
         stan = -1; mgielkaPrzed = Shader.GetGlobalFloat(IdMgielka); Shader.SetGlobalFloat(IdMgielka, 0f);
         otNiebo = RenderSettings.ambientSkyColor; otHoryzont = RenderSettings.ambientEquatorColor; otZiemia = RenderSettings.ambientGroundColor;
         odbicia = RenderSettings.reflectionIntensity; zapamietane = doba; ostatnieS = -1f;
         Ustaw(false);
+        // Jeden odczyt na aktywację. Na telefonie logujemy rzeczywiście dostępny
+        // wymiar, a nie jedynie rozdzielczość zadeklarowaną w importerze.
+        if (nieboHDR)
+        {
+            int limit = nieboHDR.activeMipmapLimit;
+            int w = Mathf.Max(1, nieboHDR.width >> limit);
+            int h = Mathf.Max(1, nieboHDR.height >> limit);
+            Debug.Log("BRAX_R1_NIEBO HDR " + w + "x" + h + " format=" + nieboHDR.format +
+                      " mip=" + limit + " pasmo=" + (bool)alpy);
+        }
+        else Debug.LogWarning("BRAX_R1_NIEBO brak aktywnego HDR, użyto tła zastępczego");
     }
 
     void Update()
@@ -93,7 +122,7 @@ public sealed class BraxObrazRejonu : MonoBehaviour
             int st = wewnatrz ? 1 : 0; if (st == stan) return;
             stan = st;
             Shader.SetGlobalFloat(Id, wewnatrz ? 1f : ekspozycja);
-            Shader.SetGlobalVector(IdJedno, wewnatrz ? Vector4.zero : new Vector4(swiatloSlonce, swiatloNiebo, odbicieNiebaWCieniu, 0f));
+            Shader.SetGlobalVector(IdJedno, wewnatrz ? Vector4.zero : new Vector4(swiatloSlonce, swiatloNiebo, odbicieNiebaWCieniu, 1f));
             if (slonce) slonce.intensity = wewnatrz ? slonceWewnatrz : slonceZewnatrz;
             return;
         }
@@ -104,7 +133,7 @@ public sealed class BraxObrazRejonu : MonoBehaviour
         if (!zmiana) return;
         stan = nowy; ostatnieS = s; ostatniKolor = barwa; Swiatlo = s;
         Shader.SetGlobalFloat(Id, wewnatrz ? 1f : ekspozycja * s);
-        Shader.SetGlobalVector(IdJedno, wewnatrz ? Vector4.zero : new Vector4(swiatloSlonce, swiatloNiebo, odbicieNiebaWCieniu, 0f));
+        Shader.SetGlobalVector(IdJedno, wewnatrz ? Vector4.zero : new Vector4(swiatloSlonce, swiatloNiebo, odbicieNiebaWCieniu, 1f));
         Shader.SetGlobalFloat(IdSwiatlo, s);
         Shader.SetGlobalColor(IdKolor, new Color(barwa.r, barwa.g, barwa.b, 1f));
         if (slonce)
@@ -125,6 +154,9 @@ public sealed class BraxObrazRejonu : MonoBehaviour
 
     void OnDisable()
     {
+        Shader.SetGlobalVector(Panorama, Vector4.zero);
+        Shader.SetGlobalTexture(HDR, (Texture)null);
+        Shader.SetGlobalTexture(Alpy, (Texture)null);
         Shader.SetGlobalFloat(Id, 0f); stan = -1;   // 0 = nieustawiona (shader liczy jak 1)
         Shader.SetGlobalVector(IdJedno, Vector4.zero);
         Shader.SetGlobalFloat(IdSwiatlo, 0f); Shader.SetGlobalColor(IdKolor, new Color(1f, 1f, 1f, 0f)); Swiatlo = 1f;

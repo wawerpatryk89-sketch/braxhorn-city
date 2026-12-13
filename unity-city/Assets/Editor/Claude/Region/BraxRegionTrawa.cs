@@ -16,13 +16,12 @@ using UnityEngine.Rendering;
 //    dostawał w kroku anty-migotania przesunięcie głębi −1/−1 → z dalszej odległości granit wygrywał test głębi i trawnik
 //    „znikał” (zostawała goła kostka), z bliska wracał. To NIE był LOD — to dwie płaszczyzny jedna na drugiej;
 //  • trawa na ścianach: trawniki to były skrzynki (Box) z trawą także na pionowych bokach, tekstura rzutowana z góry → pasy.
-// ROZWIĄZANIE (jak osiedle po buildzie 14):
-//  • materiał „trawnik miasta” = shader Braxhorn/OsiedleTrawa + fotoskan Grass004 z osiedla (2K, trilinear, aniso 4): gładkość
-//    liczona do 0.10 (matowa), odcień liczony do luminancji albedo 0.133 (ColorChecker „Foliage”), duże plamy, suchsze miejsca,
-//    pasy koszenia 1.8 m / 9 %; pod drzewami wąski pierścień ziemi z liśćmi (maska 0.5 m/px);
+// 13.12. Podłoże jak w Mieście Mistrzów. Skan sparse_grass i ziemia brown_mud_leaves_01.
+// Jedna maska ziemi w świecie obejmuje także Bydgoszcz. Maska BTM1 nadal wyznacza dozwolony
+// obszar dla kęp w grze. Maska ziemi wygasza je przy pniach, bez zmiany pliku BTM1.
 //  • trawnik = SAMA płaska powierzchnia (siatka z góry, bez boków) w otworze nawierzchni — nigdy na niej ani pod nią w tym samym
 //    miejscu; brzeg = betonowe obrzeże (stoi 4–5 cm nad trawą, zakrywa styk), żadnego pionowego „boku z trawy”;
-//  • warstwa 3D: kępy instancjami (BraxClaudeTrawa + BraxClaudeTrawaDane, atlas Grass Bermuda 01, 23.11; wcześniej grass_medium_01) — murawa 13 cm, ~20/m² (23.11; było 6.5 cm, 11/m²),
+//  • warstwa 3D: kępy instancjami (BraxClaudeTrawa + BraxClaudeTrawaDane, atlas Grass Bermuda 01, 23.11; wcześniej grass_medium_01) — murawa 24 cm, na maskach co 22 cm w skali świata,
 //    kolor nasady = kolor trawnika pod nią (zanik kęp z odległością niewidoczny: trawnik z daleka ma ten sam kolor);
 //  • stare trawniki miasta (glb + wszystko z materiałem „Ziemia: prawdziwa trawa Grass004”): materiał podmieniony W MIEJSCU
 //    (nic nie kładziemy na stare), pionowe/strome trójkąty przeniesione do osobnego materiału ziemi (bez trawy na ścianach).
@@ -39,12 +38,18 @@ public static class BraxRegionTrawa
     const string Detail = "Assets/Source/Claude/Osiedle/detail/";
     // 23.11 (właściciel, zdjęcia trawy z Miasta Mistrzów): kępy z Grass Bermuda 01 (Poly Haven CC0) — atlas kart robi
     // fetch_region.py (kepy_bermuda); brak = stary atlas grass_medium_01 z osiedla
-    static string KepyPng => File.Exists(BraxRegion.PH + "detail/kepy_bermuda.png") ? BraxRegion.PH + "detail/kepy_bermuda.png" : Detail + "kepy_atlas.png";
-    static string KepyJson => File.Exists(BraxRegion.PH + "detail/kepy_bermuda.json") ? BraxRegion.PH + "detail/kepy_bermuda.json" : Detail + "kepy_atlas.json";
+    static bool Bermuda => File.Exists(BraxRegion.PH + "detail/kepy_bermuda.png") && File.Exists(BraxRegion.PH + "detail/kepy_bermuda.json");
+    static string KepyPng => Bermuda ? BraxRegion.PH + "detail/kepy_bermuda.png" : Detail + "kepy_atlas.png";
+    static string KepyJson => Bermuda ? BraxRegion.PH + "detail/kepy_bermuda.json" : Detail + "kepy_atlas.json";
+    // Takie same wymiary nominalne i rozstaw murawy jak w Mieście Mistrzów.
+    static float Wysokosc => .24f * BraxClaudeOsiedle.K;
+    static float Rozstaw => .22f * BraxClaudeOsiedle.K;
     static string Out => BraxRegion.Out + "/Trawa";
     public const float GrubyObrzeza = .08f;          // szerokość betonowego obrzeża (m)
     public const float ObrzezeNadTrawa = .045f;      // obrzeże wystaje nad trawę
-    const float MaskX0 = -140f, MaskZ0 = -150f, MaskRes = .5f; const int MaskW = 640, MaskH = 820;   // x −140..180, z −150..260
+    const int LimitMaski = 4096;
+    static float MaskX0, MaskZ0, MaskRes;
+    static int MaskW, MaskH;
 
     sealed class Wpis { public GameObject go; public Rect obszar; public float y; public List<Rect> dziury; public bool kepy; public bool laka; }
     static readonly List<Wpis> trawniki = new List<Wpis>();
@@ -70,49 +75,80 @@ public static class BraxRegionTrawa
         var imp = AssetImporter.GetAtPath(path) as TextureImporter;
         if (!imp) { AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport); imp = AssetImporter.GetAtPath(path) as TextureImporter; }
         if (!imp) throw new Exception("brak mapy " + path);
-        // te same ustawienia co osiedle (BraxClaudeOsiedle.Map): kolor i normalne trawy 2K, reszta 512, trilinear, aniso 4
+        // Zapasowe tekstury osiedla. Skany Poly Haven przechodzą przez BraxRegion.Pbr.
         bool near = path.Contains("grass004") || path.Contains("brown_mud");
         int size = path.EndsWith("albedo.jpg") ? (near ? 2048 : 1024) : path.EndsWith("normal.jpg") ? (path.Contains("grass004") ? 2048 : 1024) : 512;
         bool dirty = imp.textureType != (normal ? TextureImporterType.NormalMap : TextureImporterType.Default) || imp.sRGBTexture != srgb || imp.maxTextureSize != size
                      || !imp.mipmapEnabled || imp.wrapMode != TextureWrapMode.Repeat || imp.anisoLevel != 4 || imp.filterMode != FilterMode.Trilinear
-                     || imp.textureCompression != TextureImporterCompression.Compressed || (path.EndsWith("mg.png") && imp.alphaSource != TextureImporterAlphaSource.FromInput);
+                     || imp.textureCompression != TextureImporterCompression.Compressed;
         if (dirty)
         {
             imp.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
             imp.sRGBTexture = srgb; imp.maxTextureSize = size; imp.mipmapEnabled = true;
             imp.wrapMode = TextureWrapMode.Repeat; imp.anisoLevel = 4; imp.filterMode = FilterMode.Trilinear;
             imp.textureCompression = TextureImporterCompression.Compressed;
-            if (path.EndsWith("mg.png")) imp.alphaSource = TextureImporterAlphaSource.FromInput;
             imp.SaveAndReimport();
         }
         return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
     }
 
-    static float SrednieA(string png)
+    // Wspólna ścieżka PBR zapewnia identyczne ustawienia map i tę samą kopię
+    // w bibliotece materiałów. Nie mieszamy kanałów z różnych skanów.
+    static bool Skan(Material m, string id, bool ziemia, out Vector3 srednia)
     {
+        string ph = BraxRegion.PH + "textures/" + id + "/";
+        string zapas = Tex + (ziemia ? "brown_mud_leaves_01/" : "grass004/");
+        string kolor = ziemia ? "_SoilTex" : "_MainTex";
+        string normalna = ziemia ? "_SoilBump" : "_BumpMap";
+        string arm = ziemia ? "_SoilARM" : "_ARM";
+        string rgb = ziemia ? "_SoilRGB" : "_GrassRGB";
+        srednia = Vector3.zero;
         try
         {
-            if (!File.Exists(png)) return -1f;
-            var t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
-            float v = -1f;
-            if (t.LoadImage(File.ReadAllBytes(png)))
+            if (File.Exists(ph + "diffuse.jpg") && File.Exists(ph + "normal.jpg") && File.Exists(ph + "arm.jpg"))
             {
-                var px = t.GetPixels32(); int step = Mathf.Max(1, px.Length / 262144), n = 0; double sum = 0;
-                for (int i = 0; i < px.Length; i += step) { sum += px[i].a; n++; }
-                v = (float)(sum / (255.0 * Mathf.Max(1, n)));
+                var pbr = BraxRegion.Pbr("Trawnik: " + id, ziemia ? 1.3f : 2f, null, id);
+                var n = pbr.GetTexture("_BumpMap");
+                var a = pbr.GetTexture("_ARM");
+                if (pbr.mainTexture && n && a && pbr.GetFloat("_UseARMForAO") > .5f)
+                {
+                    srednia = SrednieLiniowo(ph + "diffuse.jpg");
+                    if (srednia.y > .001f)
+                    {
+                        m.SetTexture(kolor, pbr.mainTexture);
+                        m.SetTexture(normalna, n);
+                        m.SetTexture(arm, a);
+                        m.SetFloat(rgb, pbr.GetFloat("_NormalEncoding") > .5f ? 0f : 1f);
+                        if (!ziemia) m.SetFloat("_HasARM", 1f);
+                        Notatka(id + ": kolor, normalne i ARM, średnia liniowa " + srednia.ToString("F4"));
+                        return true;
+                    }
+                }
             }
-            UnityEngine.Object.DestroyImmediate(t); return v;
         }
-        catch (Exception) { return -1f; }
+        catch (Exception e) { Notatka(id + ": " + e.Message); }
+        Debug.LogWarning("BRAXHORN_TRAWA brak pełnego skanu " + id + ", próba użycia map osiedla");
+        if (!File.Exists(zapas + "albedo.jpg") || !File.Exists(zapas + "normal.jpg")) return false;
+        var d = Map(zapas + "albedo.jpg", false, true);
+        var bump = Map(zapas + "normal.jpg", true, false);
+        if (!d || !bump) return false;
+        srednia = SrednieLiniowo(zapas + "albedo.jpg");
+        m.SetTexture(kolor, d);
+        m.SetTexture(normalna, bump);
+        if (File.Exists(zapas + "ao.jpg")) m.SetTexture(arm, Map(zapas + "ao.jpg", false, false));
+        m.SetFloat(rgb, 0f);
+        if (!ziemia) m.SetFloat("_HasARM", 0f);
+        return true;
     }
 
     static Vector3 SrednieLiniowo(string jpg)
     {
         var r = Vector3.zero;
+        Texture2D t = null;
         try
         {
             if (!File.Exists(jpg)) return r;
-            var t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             if (t.LoadImage(File.ReadAllBytes(jpg)))
             {
                 var px = t.GetPixels32(); int step = Mathf.Max(1, px.Length / 262144), n = 0; double sr = 0, sg = 0, sb = 0;
@@ -120,9 +156,9 @@ public static class BraxRegionTrawa
                 { sr += Mathf.GammaToLinearSpace(px[i].r / 255f); sg += Mathf.GammaToLinearSpace(px[i].g / 255f); sb += Mathf.GammaToLinearSpace(px[i].b / 255f); n++; }
                 r = new Vector3((float)(sr / n), (float)(sg / n), (float)(sb / n));
             }
-            UnityEngine.Object.DestroyImmediate(t);
         }
-        catch (Exception) { }
+        catch (Exception e) { Notatka(jpg + ": " + e.Message); }
+        finally { if (t) UnityEngine.Object.DestroyImmediate(t); }
         return r;
     }
 
@@ -135,51 +171,41 @@ public static class BraxRegionTrawa
     {
         string key = laka ? "łąka" : "trawnik";
         if (mats.TryGetValue(key, out var have) && have) return have;
-        var sh = Shader.Find("Braxhorn/OsiedleTrawa");
-        string d = Tex + "grass004/";
-        Material m;
-        if (!sh || !File.Exists(d + "albedo.jpg") || !File.Exists(d + "normal.jpg") || !File.Exists(d + "mg.png") || !File.Exists(d + "ao.jpg"))
+        var sh = Shader.Find("Braxhorn/R1Trawa");
+        Vector3 am = Vector3.zero;
+        var m = sh ? new Material(sh) { name = laka ? "Miasto: łąka i skarpy (fotoskan, plamy)" : "Miasto: trawnik (fotoskan, plamy, pasy koszenia)", enableInstancing = true } : null;
+        if (!m || !Skan(m, "sparse_grass", false, out am))
         {
-            // zapas (brak paczki osiedla w buildzie): matowa zieleń bez połysku, nigdy stary „szum”
-            Notatka("trawnik: brak shadera Braxhorn/OsiedleTrawa albo map grass004 osiedla — materiał zapasowy (matowy)");
+            if (m) UnityEngine.Object.DestroyImmediate(m);
+            Debug.LogWarning("BRAXHORN_TRAWA brak shadera lub skanów gruntu, materiał zapasowy");
             m = BraxCityMaterials.Surface("Miasto: trawnik (zapas, mat)", new Color(.22f, .33f, .13f), .95f);
             mats[key] = m; return m;
         }
-        m = new Material(sh) { name = laka ? "Miasto: łąka i skarpy (fotoskan, plamy)" : "Miasto: trawnik (fotoskan, plamy, pasy koszenia)", enableInstancing = true };
-        m.mainTexture = Map(d + "albedo.jpg", false, true);
-        m.SetTexture("_BumpMap", Map(d + "normal.jpg", true, false));
-        m.SetTexture("_MetallicGlossMap", Map(d + "mg.png", false, false));
-        m.SetTexture("_OcclusionMap", Map(d + "ao.jpg", false, false));
-        // gładkość liczona: średnia kanału A (gładkość skanu) × mnożnik = 0.10 (trawa matowa — bez srebrnych iskier „szumu”)
-        float sm = SrednieA(d + "mg.png");
-        m.SetFloat("_Gloss", sm > .01f ? Mathf.Clamp01(.10f / sm) : .12f);
+        m.SetFloat("_Gloss", .14f);
         m.SetFloat("_Tile", 2f);
         m.SetFloat("_MacroTile", laka ? 23f : 29f);
         m.SetFloat("_MacroMix", laka ? .5f : .45f);
         m.SetFloat("_DryMix", laka ? .5f : .35f);
-        m.SetFloat("_Stripe", 1.8f); m.SetFloat("_StripeMix", laka ? 0f : .045f);
+        m.SetFloat("_Stripe", 1.8f); m.SetFloat("_StripeMix", laka ? 0f : .065f);
         m.SetFloat("_BumpScale", 1.1f);
-        var am = SrednieLiniowo(d + "albedo.jpg");
-        if (am.y > .01f)
+        if (am.y > .001f)
         {
             m.SetFloat("_MacroMean", .3f * am.x + .59f * am.y + .11f * am.z); m.SetFloat("_DryMean", am.y);
-            // odcień liniowo jak osiedle 14: żywa zieleń (odcień ~89°), luminancja albedo 0.133; łąka odrobinę cieplejsza
-            // 7.12 (MIASTO R1, właściciel na zrzutach z gry: „sztuczne, jak z bajki” — trawniki neonowo zielone): odcień oliwkowy jak
-            // trawniki na zdjęciach z Bydgoszczy (mniej nasycony, cieplejszy), luminancja 0.133 → 0.108 (łąka 0.128 → 0.104)
-            var baseLin = laka ? new Color(.74f, 1f, .44f) : new Color(.70f, 1f, .46f);
-            float Y = .2126f * am.x * baseLin.r + .7152f * am.y * baseLin.g + .0722f * am.z * baseLin.b, k = (laka ? .104f : .108f) / Mathf.Max(1e-4f, Y);
-            var lin = new Color(baseLin.r * k, baseLin.g * k, baseLin.b * k, 1f);
+            // Punkt odniesienia MM w liniowej przestrzeni barw. Skala jest
+            // liczona osobno dla kanałów z bieżącego zdjęcia trawnika.
+            var cel = new Vector3(Mathf.GammaToLinearSpace(100f / 255f), Mathf.GammaToLinearSpace(112f / 255f), Mathf.GammaToLinearSpace(52f / 255f));
+            cel *= .133f / Vector3.Dot(cel, new Vector3(.2126f, .7152f, .0722f));
+            var lin = new Color(Mathf.Min(8f, cel.x / Mathf.Max(.001f, am.x)), Mathf.Min(8f, cel.y / am.y), Mathf.Min(8f, cel.z / Mathf.Max(.001f, am.z)), 1f);
             m.color = lin.gamma;
             if (!laka) { grassLin = new Vector4(lin.r, lin.g, lin.b, 1f); grassMeanLin = new Vector3(am.x * lin.r, am.y * lin.g, am.z * lin.b); }
-            Notatka("trawnik " + key + ": średnia tekstury liniowo " + am.ToString("F4") + ", gładkość skanu " + sm.ToString("F3") + " → 0.10, odcień " + ((Vector4)lin).ToString("F3"));
+            Notatka("trawnik " + key + ": średnia tekstury liniowo " + am.ToString("F4") + ", odcień " + ((Vector4)lin).ToString("F3"));
         }
         // ziemia z liśćmi pod drzewami (maska powstaje w Zakoncz)
-        string sd = Tex + "brown_mud_leaves_01/";
-        if (File.Exists(sd + "albedo.jpg") && File.Exists(sd + "normal.jpg"))
+        if (Skan(m, "brown_mud_leaves_01", true, out var s))
         {
-            m.SetTexture("_SoilTex", Map(sd + "albedo.jpg", false, true)); m.SetTexture("_SoilBump", Map(sd + "normal.jpg", true, false));
-            var s = SrednieLiniowo(sd + "albedo.jpg"); float sy = .2126f * s.x + .7152f * s.y + .0722f * s.z;
-            float sk = sy > .005f ? .10f / sy : 1f; m.SetVector("_SoilTint", new Vector4(sk, sk, sk, 1f));
+            float sy = Vector3.Dot(s, new Vector3(.2126f, .7152f, .0722f));
+            float sk = sy > .005f ? .10f / sy : 1f;
+            m.SetVector("_SoilTint", new Vector4(sk, sk, sk, 1f));
         }
         m.SetFloat("_SoilMix", 0f);
         BraxZapisAssetu.Utworz(m, Out + "/" + (laka ? "laka" : "trawnik") + ".mat");
@@ -207,7 +233,10 @@ public static class BraxRegionTrawa
             // boki starych trawników i strome skarpy: ziemia (bez trawy na ścianach); tekstura ziemi z liśćmi, jeśli jest
             Material m = null;
             string sd = Tex + "brown_mud_leaves_01/";
-            if (File.Exists(sd + "albedo.jpg"))
+            if (BraxRegion.PelnyZestaw("brown_mud_leaves_01"))
+                try { m = BraxRegion.Pbr("Trawnik: ziemia na skarpach", 1.3f, new Color(.62f, .58f, .54f), "brown_mud_leaves_01"); }
+                catch (Exception e) { Notatka("Skarpa: " + e.Message); }
+            if (!m && File.Exists(sd + "albedo.jpg"))
                 try { m = BraxCityMaterials.Textured("Trawnik: ziemia na bokach i skarpach", Map(sd + "albedo.jpg", false, true), File.Exists(sd + "normal.jpg") ? Map(sd + "normal.jpg", true, false) : null, null, 1f / 1.3f); m.SetColor("_Color", new Color(.62f, .58f, .54f)); m.SetFloat("_Roughness", .95f); m.SetFloat("_Metallic", 0f); }
                 catch (Exception) { m = null; }
             if (!m) m = BraxCityMaterials.Surface("Trawnik: ziemia na bokach", new Color(.24f, .19f, .14f), .97f);
@@ -340,6 +369,10 @@ public static class BraxRegionTrawa
         foreach (var lod in BraxClaudeGround.All<LODGroup>(cityRoot))
         {
             if (!lod || !lod.gameObject.activeInHierarchy) continue;
+            // Poza pierwotną strefą uwzględnij wyłącznie pnie z Drzewo().
+            // BYD2 ma również LODGroup dla domów, zadaszeń i masztów.
+            var posLod = lod.transform.position;
+            if (posLod.x < -140f || posLod.x > 180f || posLod.z < -150f || posLod.z > 260f) continue;
             var rs = lod.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) continue;
             var b = rs[0].bounds; foreach (var x in rs) b.Encapsulate(x.bounds);
             if (b.size.y < 3f || b.min.y > 1.2f || b.min.y < -1f) continue;
@@ -348,26 +381,35 @@ public static class BraxRegionTrawa
         }
         var soil = MaskaZiemi(trawnik, laka);
         // 3) Kępy: trawniki z API + płaskie stare trawniki (nisko, y −0.6..0.8)
-        var sh = Shader.Find("Braxhorn/OsiedleKepyInst");
+        var sh = Shader.Find("Braxhorn/R1Kepy");
         var atlasImp = AssetImporter.GetAtPath(KepyPng) as TextureImporter;
-        if (!sh || !atlasImp || !File.Exists(KepyJson)) Notatka("kępy: brak shadera OsiedleKepyInst albo atlasu kęp — trawniki bez kęp");
+        if (!sh || !atlasImp || !File.Exists(KepyJson)) Notatka("kępy: brak shadera R1Kepy albo atlasu kęp — trawniki bez kęp");
         else
         {
             var mat = KepyMaterial(sh, atlasImp);
+            var matLaki = new Material(mat) { name = "Miasto: kępy łąki (instancje)" };
+            ParametryGruntu(matLaki, laka);
+            BraxZapisAssetu.Utworz(matLaki, Out + "/kepy_laki.mat");
             var siatka = KepaMesh();
             var rnd = new System.Random(20261102);
-            int limit = 420000;   // 7.12: jak Miasto Mistrzów (właściciel: „trawa się źle rysuje”, cięcie)   // 23.11: 420 → 800 tys. (gęstsza murawa); dane ~16 MB, rysowane tylko w zasięgu 22 m
+            int limit = 420000;   // zapisane kępy, osobno od BTM1
             foreach (var w in trawniki)
             {
                 if (!w.kepy || !w.go || nKep >= limit) continue;
                 var list = new List<Vector4>(); var ys = new List<float>();
-                if (!float.IsNaN(w.y) && w.obszar.width > 0f) Siatka(w, rnd, soil, list, ys);
+                if (!float.IsNaN(w.y) && w.obszar.width > 0f) Siatka(w, rnd, soil, list, ys, limit - nKep);
                 else { var mr = w.go.GetComponent<MeshRenderer>(); if (mr) ZTrojkatow(mr, w.laka, rnd, soil, list, ys, limit - nKep); }
-                Pole(w.go.transform, list, ys, mat, siatka);
+                Pole(w.go.transform, list, ys, w.laka ? matLaki : mat, siatka);
             }
             foreach (var (owner, maska) in maski)
             {
-                maska.gestosc = 11f; maska.wysokoscKepy = .065f; maska.skalaSiatki = .32f;
+                if (maska.szer <= 0 || maska.wys <= 0 || maska.krok <= 0f || maska.bity == null ||
+                    maska.bity.LongLength * 8 < (long)maska.szer * maska.wys)
+                { Notatka("Trawa: niepełna maska " + owner.name); continue; }
+                maska.gestosc = 1f / (Rozstaw * Rozstaw);
+                maska.wysokoscKepy = Wysokosc;
+                maska.skalaSiatki = 1f;
+                EditorUtility.SetDirty(maska);
                 var go = new GameObject("Trawa 3D (maska trawnika, kępy w biegu)"); go.transform.SetParent(owner, false);
                 var rys = go.AddComponent<BraxClaudeTrawaMaskaRys>(); rys.maska = maska; rys.siatka = siatka; rys.material = mat;
                 Notatka("kępy z maski: " + maska.szer + " × " + maska.wys + " pikseli, krok " + maska.krok.ToString("F2"));
@@ -377,7 +419,7 @@ public static class BraxRegionTrawa
                 if (nKep >= limit) break;
                 var list = new List<Vector4>(); var ys = new List<float>();
                 ZTrojkatow(r, l, rnd, soil, list, ys, limit - nKep);
-                Pole(r.transform, list, ys, mat, siatka);
+                Pole(r.transform, list, ys, l ? matLaki : mat, siatka);
             }
         }
         AssetDatabase.SaveAssets();
@@ -407,7 +449,7 @@ public static class BraxRegionTrawa
         for (int s = 0; s < src.subMeshCount; s++)
         {
             var tris = src.GetTriangles(s); var mat = ms[Mathf.Min(s, ms.Length - 1)];
-            bool trawa = mats.Values.Contains(mat);
+            bool trawa = mat == Material || mat == Laka;
             if (!trawa) { subs.Add(tris); mats2.Add(mat); continue; }
             var keep = new List<int>(tris.Length);
             for (int i = 0; i < tris.Length; i += 3)
@@ -431,10 +473,21 @@ public static class BraxRegionTrawa
         nScian += moved / 3;
     }
 
-    static float[,] MaskaZiemi(Material trawnik, Material laka)
+    static byte[] MaskaZiemi(Material trawnik, Material laka)
     {
-        var soil = new float[MaskW, MaskH];
-        if (drzewa.Count == 0) return soil;
+        if (drzewa.Count == 0) return null;
+        // Stara siatka 640 × 820 obejmowała tylko centralną część R1.
+        // Rozsuwamy jej krawędzie do pełnych jednostek świata, bez przesunięcia
+        // istniejących próbek. Na bardzo dużej mapie zwiększamy krok zamiast alokować bez ograniczenia.
+        MaskX0 = Mathf.Min(-140f, Mathf.Floor(drzewa.Min(p => p.x) - 2f));
+        MaskZ0 = Mathf.Min(-150f, Mathf.Floor(drzewa.Min(p => p.z) - 2f));
+        float dx = Mathf.Max(180f, Mathf.Ceil(drzewa.Max(p => p.x) + 2f)) - MaskX0;
+        float dz = Mathf.Max(260f, Mathf.Ceil(drzewa.Max(p => p.z) + 2f)) - MaskZ0;
+        MaskRes = Mathf.Max(.5f, Mathf.Max(dx, dz) / LimitMaski);
+        MaskW = Mathf.Min(LimitMaski, Mathf.CeilToInt(dx / MaskRes));
+        MaskH = Mathf.Min(LimitMaski, Mathf.CeilToInt(dz / MaskRes));
+        var soil = new byte[MaskW * MaskH];
+        Notatka("Maska ziemi R8 " + MaskW + " × " + MaskH + ", krok " + MaskRes.ToString("F3"));
         foreach (var t in drzewa)
         {
             int i0 = Mathf.FloorToInt((t.x - 1.8f - MaskX0) / MaskRes), i1 = Mathf.CeilToInt((t.x + 1.8f - MaskX0) / MaskRes);
@@ -447,14 +500,13 @@ public static class BraxRegionTrawa
                     float sv = d < .8f ? 1f : d < 1.6f ? 1f - (d - .8f) / .8f : 0f;
                     if (sv <= 0f) continue;
                     sv = Mathf.Clamp01(sv * (.7f + Mathf.PerlinNoise(x * .9f + 11.3f, z * .9f + 7.7f) * .5f)) * .9f;
-                    soil[i, j] = Mathf.Max(soil[i, j], sv);
+                    int id = j * MaskW + i;
+                    soil[id] = (byte)Mathf.Max(soil[id], Mathf.RoundToInt(sv * 255f));
                 }
         }
-        var px = new Color32[MaskW * MaskH];
-        for (int j = 0; j < MaskH; j++) for (int i = 0; i < MaskW; i++) { byte b = (byte)Mathf.RoundToInt(soil[i, j] * 255f); px[j * MaskW + i] = new Color32(b, b, b, b); }
-        var tex = new Texture2D(MaskW, MaskH, TextureFormat.RGBA32, false); tex.SetPixels32(px); tex.Apply();
         string path = Out + "/maska_ziemi_miasto.png";
-        File.WriteAllBytes(path, tex.EncodeToPNG()); UnityEngine.Object.DestroyImmediate(tex);
+        File.WriteAllBytes(path, ImageConversion.EncodeArrayToPNG(soil,
+            UnityEngine.Experimental.Rendering.GraphicsFormat.R8_UNorm, (uint)MaskW, (uint)MaskH));
         AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
         var imp = AssetImporter.GetAtPath(path) as TextureImporter;
         if (imp)
@@ -462,7 +514,13 @@ public static class BraxRegionTrawa
             imp.textureType = TextureImporterType.SingleChannel;
             var ts = new TextureImporterSettings(); imp.ReadTextureSettings(ts); ts.singleChannelComponent = TextureImporterSingleChannelComponent.Red; imp.SetTextureSettings(ts);
             imp.sRGBTexture = false; imp.mipmapEnabled = true; imp.npotScale = TextureImporterNPOTScale.None; imp.wrapMode = TextureWrapMode.Clamp;
-            imp.filterMode = FilterMode.Bilinear; imp.maxTextureSize = 1024; imp.textureCompression = TextureImporterCompression.Uncompressed; imp.SaveAndReimport();
+            imp.filterMode = FilterMode.Trilinear; imp.maxTextureSize = LimitMaski;
+            imp.textureCompression = TextureImporterCompression.Uncompressed;
+            var android = imp.GetPlatformTextureSettings("Android");
+            android.name = "Android"; android.overridden = true;
+            android.maxTextureSize = LimitMaski; android.format = TextureImporterFormat.R8;
+            imp.SetPlatformTextureSettings(android);
+            imp.SaveAndReimport();
         }
         var mask = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
         foreach (var m in new[] { trawnik, laka })
@@ -476,10 +534,11 @@ public static class BraxRegionTrawa
         return soil;
     }
 
-    static float SoilAt(float[,] soil, float x, float z)
+    static float SoilAt(byte[] soil, float x, float z)
     {
-        int i = (int)((x - MaskX0) / MaskRes), j = (int)((z - MaskZ0) / MaskRes);
-        return soil == null || i < 0 || j < 0 || i >= MaskW || j >= MaskH ? 0f : soil[i, j];
+        if (soil == null) return 0f;
+        int i = Mathf.FloorToInt((x - MaskX0) / MaskRes), j = Mathf.FloorToInt((z - MaskZ0) / MaskRes);
+        return i < 0 || j < 0 || i >= MaskW || j >= MaskH ? 0f : soil[j * MaskW + i] / 255f;
     }
 
     // Czy w punkcie trawnika coś stoi (ławka, pień, nawierzchnia nad trawą)? Niewidzialne cienkie podłogi nie zasłaniają.
@@ -498,27 +557,28 @@ public static class BraxRegionTrawa
         return false;
     }
 
-    // Murawa w prostokącie: siatka 0.3 m z przesunięciem (~11 kęp / m²), 6 cm od obrzeża, bez dziur, bez zasłoniętych miejsc.
-    static void Siatka(Wpis w, System.Random rnd, float[,] soil, List<Vector4> list, List<float> ys)
+    // Szerokość kart uwzględniamy także przy obrzeżach i otworach.
+    static void Siatka(Wpis w, System.Random rnd, byte[] soil, List<Vector4> list, List<float> ys, int budzet)
     {
-        const float hMur = .065f / .32f;   // 7.12: jak Miasto Mistrzów   // 23.11: 6.5 → 13 cm (właściciel: „dłuższa trawa, nie taka płaska”, całe miasto)
+        float hMur = Wysokosc / .32f;
         var r = w.obszar;
-        for (float z = r.yMin + .06f; z < r.yMax - .36f; z += .3f)
-            for (float x = r.xMin + .06f; x < r.xMax - .36f; x += .3f)
+        for (float z = r.yMin + .32f; z < r.yMax - .62f; z += .3f)
+            for (float x = r.xMin + .32f; x < r.xMax - .62f; x += .3f)
             {
+                if (list.Count >= budzet) return;
                 float px = x + (float)rnd.NextDouble() * .3f, pz = z + (float)rnd.NextDouble() * .3f;
-                if (w.dziury.Any(h => px > h.xMin - .06f && px < h.xMax + .06f && pz > h.yMin - .06f && pz < h.yMax + .06f)) continue;
+                if (w.dziury.Any(h => px > h.xMin - .32f && px < h.xMax + .32f && pz > h.yMin - .32f && pz < h.yMax + .32f)) continue;
                 if (rnd.NextDouble() < SoilAt(soil, px, pz) / .9) continue;
                 var p = new Vector3(px, w.y, pz);
                 if (Zasloniete(p)) continue;
                 bool lak = w.laka && rnd.NextDouble() < .35;
                 float sc = lak ? .8f + (float)rnd.NextDouble() * .45f : hMur * (.9f + (float)rnd.NextDouble() * .2f);
-                list.Add(new Vector4(px, pz, (float)rnd.NextDouble() * 360f, sc)); ys.Add(w.y - (lak ? .03f : .012f));
+                list.Add(new Vector4(px, pz, (float)rnd.NextDouble() * 360f, sc)); ys.Add(w.y - .01f);
             }
     }
 
     // Kępy na siatce (stare trawniki, teren): trójkąty prawie poziome, nisko (y −0.6..0.8), gęstość wg pola.
-    static void ZTrojkatow(MeshRenderer r, bool laka, System.Random rnd, float[,] soil, List<Vector4> list, List<float> ys, int budzet)
+    static void ZTrojkatow(MeshRenderer r, bool laka, System.Random rnd, byte[] soil, List<Vector4> list, List<float> ys, int budzet)
     {
         var mf = r.GetComponent<MeshFilter>(); var m = mf ? mf.sharedMesh : null;
         if (!m || !m.isReadable || budzet <= 0) return;
@@ -526,7 +586,8 @@ public static class BraxRegionTrawa
         var tri = new List<(Vector3 a, Vector3 b, Vector3 c, float area)>(); float total = 0f;
         for (int s = 0; s < m.subMeshCount; s++)
         {
-            if (!mats.Values.Contains(ms[Mathf.Min(s, ms.Length - 1)])) continue;
+            var podloze = ms[Mathf.Min(s, ms.Length - 1)];
+            if (podloze != Material && podloze != Laka) continue;
             var t = m.GetTriangles(s);
             for (int i = 0; i < t.Length; i += 3)
             {
@@ -541,19 +602,20 @@ public static class BraxRegionTrawa
         // murawa 11/m² (koszona), łąka (duże stare połacie) 5/m² wyższych kęp; budżet: najwyżej 160 tys. na jedną siatkę
         float dens = laka ? 5f : 11f;   // 7.12: jak Miasto Mistrzów   // 23.11: murawa 11 → 20 kęp/m² (gęsty dywan jak w Mieście Mistrzów)
         dens = Mathf.Min(dens, Mathf.Min(300000f, budzet) / total);
-        const float hMur = .065f / .32f;   // 7.12: jak Miasto Mistrzów   // 23.11: 6.5 → 13 cm (właściciel: „dłuższa trawa, nie taka płaska”, całe miasto)
+        float hMur = Wysokosc / .32f;
         foreach (var (a, b, c, area) in tri)
         {
             float want = area * dens; int n = (int)want; if (rnd.NextDouble() < want - n) n++;
             for (int k = 0; k < n; k++)
             {
+                if (list.Count >= budzet) return;
                 float u = (float)rnd.NextDouble(), w = (float)rnd.NextDouble(); if (u + w > 1f) { u = 1f - u; w = 1f - w; }
                 var p = a + (b - a) * u + (c - a) * w;
                 if (rnd.NextDouble() < SoilAt(soil, p.x, p.z) / .9) continue;
                 if (Zasloniete(p)) continue;
                 bool lak = laka && rnd.NextDouble() < .6;
                 float sc = lak ? .8f + (float)rnd.NextDouble() * .45f : hMur * (.9f + (float)rnd.NextDouble() * .2f);
-                list.Add(new Vector4(p.x, p.z, (float)rnd.NextDouble() * 360f, sc)); ys.Add(p.y - (lak ? .03f : .012f));
+                list.Add(new Vector4(p.x, p.z, (float)rnd.NextDouble() * 360f, sc)); ys.Add(p.y - .01f);
             }
         }
     }
@@ -563,7 +625,7 @@ public static class BraxRegionTrawa
     {
         if (list.Count == 0 || !owner) return;
         var dane = ScriptableObject.CreateInstance<BraxClaudeTrawaDane>();
-        dane.kepy = list.ToArray(); dane.y = ys.ToArray(); dane.wysokosc = .32f; dane.granicaLaki = .15f;
+        dane.kepy = list.ToArray(); dane.y = ys.ToArray(); dane.wysokosc = .32f; dane.granicaLaki = .40f;
         BraxZapisAssetu.Utworz(dane, Out + "/kepy_" + nKep.ToString("D7") + ".asset");
         var go = new GameObject("Trawa 3D (kępy, instancje)"); go.transform.SetParent(owner, false);
         go.transform.localPosition = Vector3.zero; go.transform.localRotation = Quaternion.identity;
@@ -574,31 +636,40 @@ public static class BraxRegionTrawa
     [Serializable] sealed class KepyKomorka { public float u, v, w, h, aspekt; }
     [Serializable] sealed class KepyAtlas { public string zrodlo; public KepyKomorka[] komorki; }
 
+    static void ParametryGruntu(Material m, Material g)
+    {
+        if (g && g.shader && g.shader.name == "Braxhorn/R1Trawa")
+        {
+            m.SetTexture("_GroundTex", g.mainTexture); m.SetVector("_GroundTint", grassLin);
+            foreach (var pn in new[] { "_Tile", "_MacroTile", "_MacroMix", "_MacroMean", "_DryMix", "_DryMean", "_DryThr", "_DryGain", "_Stripe", "_StripeMix" }) if (g.HasProperty(pn)) m.SetFloat(pn, g.GetFloat(pn));
+            if (g.HasProperty("_Dry")) m.SetVector("_Dry", g.GetVector("_Dry"));
+            if (g.GetFloat("_SoilMix") > 0 && g.GetTexture("_Mask"))
+            {
+                m.SetTexture("_Mask", g.GetTexture("_Mask"));
+                m.SetVector("_MaskRect", g.GetVector("_MaskRect"));
+            }
+        }
+    }
+
     static Material KepyMaterial(Shader sh, TextureImporter imp)
     {
         if (mats.TryGetValue("kępy", out var have) && have) return have;
         bool dirty = imp.textureType != TextureImporterType.Default || !imp.sRGBTexture || imp.alphaSource != TextureImporterAlphaSource.FromInput || !imp.alphaIsTransparency
                      || !imp.mipmapEnabled || !imp.mipMapsPreserveCoverage || Mathf.Abs(imp.alphaTestReferenceValue - .45f) > .001f || imp.wrapMode != TextureWrapMode.Clamp
-                     || imp.maxTextureSize != 2048 || imp.textureCompression != TextureImporterCompression.Compressed;
+                     || imp.filterMode != FilterMode.Trilinear || imp.maxTextureSize != 2048 || imp.textureCompression != TextureImporterCompression.Compressed;
         if (dirty)
         {
             imp.textureType = TextureImporterType.Default; imp.sRGBTexture = true; imp.alphaSource = TextureImporterAlphaSource.FromInput; imp.alphaIsTransparency = true;
             imp.mipmapEnabled = true; imp.mipMapsPreserveCoverage = true; imp.alphaTestReferenceValue = .45f;
-            imp.wrapMode = TextureWrapMode.Clamp; imp.maxTextureSize = 2048; imp.textureCompression = TextureImporterCompression.Compressed; imp.SaveAndReimport();
+            imp.filterMode = FilterMode.Trilinear; imp.wrapMode = TextureWrapMode.Clamp; imp.maxTextureSize = 2048; imp.textureCompression = TextureImporterCompression.Compressed; imp.SaveAndReimport();
         }
         var atlas = AssetDatabase.LoadAssetAtPath<Texture2D>(KepyPng);
         var info = JsonUtility.FromJson<KepyAtlas>(File.ReadAllText(KepyJson));
         var m = new Material(sh) { name = "Miasto: kępy trawy (instancje)", mainTexture = atlas, enableInstancing = true };
-        int nCells = Mathf.Min(5, info != null && info.komorki != null ? info.komorki.Length : 0);
+        int nCells = Mathf.Min(6, info != null && info.komorki != null ? info.komorki.Length : 0);
         for (int i = 0; i < nCells; i++) { var c = info.komorki[i]; m.SetVector("_C" + i, new Vector4(c.u, c.v, c.w, c.h)); }
         m.SetFloat("_Cells", Mathf.Max(1, nCells)); m.SetFloat("_AtlasAspect", atlas ? atlas.width / (float)atlas.height : 2f);
-        var g = Mat(false);
-        if (g && g.shader && g.shader.name == "Braxhorn/OsiedleTrawa")
-        {
-            m.SetTexture("_GroundTex", g.mainTexture); m.SetVector("_GroundTint", grassLin);
-            foreach (var pn in new[] { "_Tile", "_MacroTile", "_MacroMix", "_MacroMean", "_DryMix", "_DryMean", "_DryThr", "_DryGain", "_Stripe", "_StripeMix" }) if (g.HasProperty(pn)) m.SetFloat(pn, g.GetFloat(pn));
-            if (g.HasProperty("_Dry")) m.SetVector("_Dry", g.GetVector("_Dry"));
-        }
+        ParametryGruntu(m, Mat(false));
         // kolor kart = 1.15 × średnie albedo trawnika (kolor pęczków = kolor podłoża, czubki odrobinę jaśniejsze) — jak osiedle 14
         var cm = KartySrednio(KepyPng); float cy = .2126f * cm.x + .7152f * cm.y + .0722f * cm.z;
         float k = cy > .005f ? .133f * 1.15f / cy : 1f; var tip = new Vector4(k, k, k, 1);
@@ -613,9 +684,10 @@ public static class BraxRegionTrawa
     static Vector3 KartySrednio(string png)
     {
         var r = Vector3.zero;
+        Texture2D t = null;
         try
         {
-            var t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+            t = new Texture2D(2, 2, TextureFormat.RGBA32, false);
             if (File.Exists(png) && t.LoadImage(File.ReadAllBytes(png)))
             {
                 var px = t.GetPixels32(); double sr = 0, sg = 0, sb = 0, sa = 0;
@@ -626,9 +698,9 @@ public static class BraxRegionTrawa
                 }
                 if (sa > 0) r = new Vector3((float)(sr / sa), (float)(sg / sa), (float)(sb / sa));
             }
-            UnityEngine.Object.DestroyImmediate(t);
         }
-        catch (Exception) { }
+        catch (Exception e) { Notatka(png + ": " + e.Message); }
+        finally { if (t) UnityEngine.Object.DestroyImmediate(t); }
         return r;
     }
 

@@ -7,24 +7,34 @@ using UnityEngine;
 public static class BraxCityGround
 {
     static Material pavement,pavementVariation,asphalt,curb,paint,iron,joints;
+    static bool worldPavingUV;
     static Texture2D Texture(string dir,string name)=>AssetDatabase.LoadAssetAtPath<Texture2D>(dir+name);
     public static void Prepare()
     {
-        string dir="Assets/Source/CityRebuild/textures/concrete_pavement_02/";
-        var diffuse=Texture(dir,"diffuse.jpg");var normal=Texture(dir,"normal.png")??Texture(dir,"normal.jpg");var arm=Texture(dir,"arm.jpg");
-        if(!diffuse||!normal||!arm)throw new InvalidOperationException("Verified pavement PBR source is incomplete");
-        pavement=BraxCityMaterials.Textured("Street realistic granite paving stone / existing 2K maps",diffuse,normal,arm,1f/1.8f);
-        pavement.SetColor("_Color",new Color(.80f,.77f,.72f));
-        pavement.SetFloat("_BumpScale",1.25f);
-        pavementVariation=BraxCityMaterials.Textured("Street granite warm tone / existing 2K maps",diffuse,normal,arm,1f/1.8f);
-        pavementVariation.SetColor("_Color",new Color(.69f,.66f,.62f));
-        pavementVariation.SetFloat("_BumpScale",1.20f);
-        // Deep neutral-charcoal material retains the real source albedo,
-        // original roughness, physical metalness and normal maps. Never a
-        // plain black material or a blue-tinted glossy road.
-        asphalt=BraxCityArchitecture.SurfaceTexture("Deep charcoal grainy asphalt PBR / original source","clean_asphalt","clean_asphalt_diff_2k.jpg",2.1f);
-        asphalt.SetColor("_Color",new Color(.44f,.43f,.41f));
-        asphalt.SetFloat("_BumpScale",1.35f);
+        // R1 uses the same scans as the adjoining roads, including the Wiaduktowa corner.
+        bool r1=BraxRegion.Enabled;
+        pavement=r1?BraxMiastoDrogi.Chodnik():null;
+        worldPavingUV=pavement!=null;
+        pavementVariation=pavement;
+        if(!pavement)
+        {
+            string dir="Assets/Source/CityRebuild/textures/concrete_pavement_02/";
+            var diffuse=Texture(dir,"diffuse.jpg");var normal=Texture(dir,"normal.png")??Texture(dir,"normal.jpg");var arm=Texture(dir,"arm.jpg");
+            if(!diffuse||!normal||!arm)throw new InvalidOperationException("Verified pavement PBR source is incomplete");
+            pavement=BraxCityMaterials.Textured("Street realistic granite paving stone / existing 2K maps",diffuse,normal,arm,1f/1.8f);
+            pavement.SetColor("_Color",new Color(.80f,.77f,.72f));
+            pavement.SetFloat("_BumpScale",1.25f);
+            pavementVariation=BraxCityMaterials.Textured("Street granite warm tone / existing 2K maps",diffuse,normal,arm,1f/1.8f);
+            pavementVariation.SetColor("_Color",new Color(.69f,.66f,.62f));
+            pavementVariation.SetFloat("_BumpScale",1.20f);
+        }
+        asphalt=r1?BraxMiastoDrogi.Wspolny():null;
+        if(!asphalt)
+        {
+            asphalt=BraxCityArchitecture.SurfaceTexture("Deep charcoal grainy asphalt PBR / original source","clean_asphalt","clean_asphalt_diff_2k.jpg",2.1f);
+            asphalt.SetColor("_Color",new Color(.44f,.43f,.41f));
+            asphalt.SetFloat("_BumpScale",1.35f);
+        }
         joints=BraxCityMaterials.Surface("Dark recessed mortar joints between actual stones",new Color(.17f,.16f,.15f),.99f);
         curb=BraxCityMaterials.Surface("Rough natural granite kerb neutral",new Color(.44f,.43f,.40f),.97f);
         paint=BraxCityMaterials.Surface("Road weathered white",new Color(.73f,.73f,.68f),.96f);
@@ -75,9 +85,28 @@ public static class BraxCityGround
             if(normal.sqrMagnitude<.9f||Vector3.Dot(normal,Vector3.up)<.99f)
                 throw new InvalidOperationException("Invalid pavement mesh normal: "+name+" ("+area+")");
     }
-    // Stone pavers are genuine geometry rather than a painted grid. Each
-    // ten-metre block has two spatially separate surface meshes: warmer and
-    // cooler sourced PBR textures. Underlying grout sits below the original
+    static void Pavers(Transform root,string name,BraxCitySystemMesh data,Material material)
+    {
+        if(data.VertexCount==0)return;
+        var obj=BraxCityArchitecture.MeshObject(name,root,data,material);
+        if(!worldPavingUV)return;
+        // Box starts every face at UV (0,0). Project the whole street like Plane
+        // and the adjacent sidewalks, with a vertical axis for the stone sides.
+        var mesh=obj.GetComponent<MeshFilter>().sharedMesh;
+        var vertices=mesh.vertices;
+        var normals=mesh.normals;
+        var uv=new Vector2[vertices.Length];
+        for(int i=0;i<vertices.Length;i++)
+        {
+            var p=vertices[i];var n=normals[i];
+            uv[i]=Mathf.Abs(n.y)>.7f?new Vector2(p.x,p.z)
+                :Mathf.Abs(n.x)>Mathf.Abs(n.z)?new Vector2(p.z,p.y):new Vector2(p.x,p.y);
+        }
+        mesh.uv=uv;
+        mesh.RecalculateTangents();
+    }
+    // Each ten-metre block keeps both sets of solid stones and their joints.
+    // Underlying grout sits below the original
     // walkable y=.15f collision, so there is no extra step or capsule snag.
     // Staggered joints, millimetre gaps and true stone side faces read from
     // the player's 1.65m eye height without per-stone GameObjects.
@@ -107,11 +136,11 @@ public static class BraxCityGround
                 if(w<.05f||d<.06f)continue;
                 var m=(count++%7==0 || (row+count)%11==0)?dark:light;
                 m.Box(new Vector3((x0+x1)*.5f,surfaceY-thickness*.5f,(z+endZ)*.5f),
-                    new Vector3(w,thickness,d),1.8f);
+                    new Vector3(w,thickness,d),worldPavingUV?1f:1.8f);
             }
         }
-        if(light.VertexCount>0)BraxCityArchitecture.MeshObject(side+" hand-laid full stone pavers",root,light,pavement);
-        if(dark.VertexCount>0)BraxCityArchitecture.MeshObject(side+" natural stone variation",root,dark,pavementVariation);
+        Pavers(root,side+" hand-laid full stone pavers",light,pavement);
+        Pavers(root,side+" natural stone variation",dark,pavementVariation);
         Debug.Log("CITY_STREET_PHYSICAL_PAVERS "+side+" stones="+count+" area="+area);
     }
 

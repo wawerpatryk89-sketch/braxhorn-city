@@ -126,11 +126,12 @@ public static partial class BraxSupermarket
         int zajete = 0;
         for (int j = 0; j < PasazAptekaPolki.Length; j++)
         {
-            float wolne = j + 1 < PasazAptekaPolki.Length ? PasazAptekaPolki[j + 1] - PasazAptekaPolki[j] - .055f : .45f;
+            // Krzyż apteki zaczyna się na y = 2,50 w ogolny.market_pasaz.
+            float wolne = j + 1 < PasazAptekaPolki.Length ? PasazAptekaPolki[j + 1] - PasazAptekaPolki[j] - .055f : 2.48f - PasazAptekaPolki[j];
             for (int i = 0; i < k; i++)
             {
                 int przed = tw.childCount;
-                BraxSklepyTowar.PolkaOdFrontu("apteka", tw, Swiat(uFront, d0 + i * m + .04f, PasazAptekaPolki[j]), wglab, prawo, (m - .08f) * K, rng, wolne * K, (PasazRegalGl - .07f) * K);
+                BraxSklepyTowar.PolkaOdFrontu("apteka", tw, Swiat(uFront, d0 + i * m + .04f, PasazAptekaPolki[j]), wglab, prawo, (m - .08f) * K, rng, wolne * K, (PasazRegalGl - .07f) * K, marketR1: true);
                 if (tw.childCount > przed) zajete++;
             }
         }
@@ -651,12 +652,15 @@ static int Zbuduj(Transform t, bool lustro, int nr)
         bool bok = wejscieBokiem && nr == 1;                       // 10.12: hala w markecie osiedla — wejście bokiem z pasażu
         float bz0 = HalaOsiedleBokZ0 * K, bz1 = HalaOsiedleBokZ1 * K;
 
-        var mPos = BraxNabrzeze.Mat("Supermarket: posadzka (gres jasny)", 1.0f, new Color(.95f, .95f, .93f), "floor_tiles_06");
-        var mSc = bok ? MaterialSklepu("tynk hali", 1.35f, new Color(.89f,.88f,.84f), .84f, "plastered_wall_05", "white_stucco") : BraxUliceKit.Mat("Supermarket: ściany (tynk biały)", new Color(.90f, .90f, .88f), .9f);
-        var mFas = BraxUliceKit.Mat("Supermarket: elewacja (panel kompozytowy grafit)", new Color(.14f, .15f, .17f), .35f, .5f);
+        // Tak jak ściany hali, kafle podłogi mają wymiar w metrach osiedla.
+        var mPos = MaterialSklepu("posadzka (gres jasny)", 1f, new Color(.95f, .95f, .93f), 1f,
+                                  "floor_tiles_06", "large_floor_tiles_02");
+        var mSc = MaterialSklepu("tynk hali", 1.35f, bok ? new Color(.89f,.88f,.84f) : new Color(.90f,.90f,.88f), .84f, "plastered_wall_05", "white_stucco");
+        var mSufit = BraxR1Wykonczenia.Sufit("Market R1 sufit hali", new Color(.92f, .92f, .90f), .92f, true);
+        var mFas = MaterialSklepu("elewacja (panel kompozytowy grafit)", 2f, new Color(.14f, .15f, .17f), .55f, "lakier_blacha", "exterior_wall_cladding_03");
         var mRam = BraxUliceKit.Mat("Supermarket: ramy witryny (aluminium grafit)", new Color(.20f, .21f, .23f), .3f, .8f);
         var mSz = BraxUliceKit.SzkloPrzezroczyste;
-        var mLamp = BraxMiastoA.Swieci("Supermarket: oprawy LED", new Color(.97f, .97f, .95f), new Color(1.5f, 1.5f, 1.45f));
+        var mLamp = BraxMiastoA.Swieci(bok ? "Market R1: oprawy LED" : "Supermarket: oprawy LED", new Color(.97f, .97f, .95f), new Color(1.5f, 1.5f, 1.45f));
         var mPas = BraxMiastoA.Swieci("Supermarket: podświetlenie szyldu (biel ciepła)", new Color(.98f, .95f, .88f), new Color(2.2f, 2.0f, 1.6f));
         var mDrew = bok ? MaterialSklepu("fornir dębowy", 1.2f, new Color(.88f,.82f,.72f), .56f, "oak_veneer_01") : BraxUliceKit.Mat("Supermarket: stoły warzyw (dąb)", new Color(.55f, .38f, .22f), .7f);
 
@@ -696,7 +700,12 @@ static int Zbuduj(Transform t, bool lustro, int nr)
             Kol("front hali (pełny, za pasażem)", new Vector3(-hw, 0f, 0f), new Vector3(hw, H, Grub));
         }
         // stropodach (od tyłu frontu), attyka boków i tyłu
-        sF.Box(new Vector3(-hw, H, .25f), new Vector3(hw, H + .35f, D));
+        // Bit 4 pomija dolne lico. Zastępuje je dokładnie jeden sufit,
+        // w tej samej płaszczyźnie H, powyżej dotychczasowych opraw LED.
+        var sSufit = new UlSiatka();
+        sF.Box(new Vector3(-hw, H, .25f), new Vector3(hw, H + .35f, D), 4);
+        sSufit.Quad(new Vector3(-hw, H, .25f), new Vector3(hw, H, .25f),
+                     new Vector3(hw, H, D), new Vector3(-hw, H, D), Vector3.down);
         sF.Box(new Vector3(-hw, H + .35f, .25f), new Vector3(-hw + Grub, yA, D));
         sF.Box(new Vector3(hw - Grub, H + .35f, .25f), new Vector3(hw, yA, D));
         sF.Box(new Vector3(-hw + Grub, H + .35f, D - Grub), new Vector3(hw - Grub, yA, D));
@@ -739,6 +748,8 @@ static int Zbuduj(Transform t, bool lustro, int nr)
         {
             if (s.Wierzcholki == 0) return;
             var g = BraxMiastoA.Obiekt(t, "Supermarket " + nr + ": " + n, s, m, cien);
+            // Posadzka odbiera cień wyposażenia w obsługujących go trybach, sama go nie rzuca.
+            if (bok && s == sP) g.GetComponent<MeshRenderer>().receiveShadows = true;
             GameObjectUtility.SetStaticEditorFlags(g, StaticEditorFlags.BatchingStatic | StaticEditorFlags.OccludeeStatic | (cien ? StaticEditorFlags.OccluderStatic : 0));
         }
         // ---- wyposażenie (modele) ----
@@ -778,7 +789,7 @@ static int Zbuduj(Transform t, bool lustro, int nr)
                                 float krawedz = Mathf.Min(.39f * K, sg > 0f ? brzeg.max.z : -brzeg.min.z);
                                 var frontPolki = start + sg * (krawedz - .24f * K) * t.right;
                                 BraxSklepyTowar.PolkaOdFrontu(typ, tw, frontPolki, t.forward, -sg * t.right, dl, rng, wolne,
-                                    Mathf.Max(.01f * K, krawedz - .05f * K));
+                                    Mathf.Max(.01f * K, krawedz - .05f * K), marketR1: true);
                                 sekcje++;
                                 if (tw.childCount > przed) zajeteSekcje++;
                             }
@@ -915,8 +926,9 @@ static int Zbuduj(Transform t, bool lustro, int nr)
             BraxMiastoAssety.Postaw(wyp, pl, "Plakat promocji " + (i + 1), Swiat(xw, Podloga + 1.25f * K, (3.5f + i * 2.6f) * K), yaw0 + (lustro ? -90f : 90f), 1f, true, false);
         }
         // siatki do sceny
+        Obj("sufit podwieszany", sSufit, mSufit, true);
         Obj("posadzka", sP, mPos, false); Obj("ściany", sS, mSc, true); Obj("elewacja i dach", sF, mFas, true); Obj("ramy witryny", sR, mRam, true);
-        Obj("szyby witryny", sG, mSz, false); Obj("oprawy LED", sL, mLamp, false); Obj("podświetlenie szyldu", sPas, mPas, false); Obj("stoły warzyw", sT, mDrew, true);
+        Obj("szyby witryny", sG, BraxUliceKit.SzkloBrylowe, false); Obj("oprawy LED", sL, mLamp, false); Obj("podświetlenie szyldu", sPas, mPas, false); Obj("stoły warzyw", sT, mDrew, true);
         if (bok)
         {
             BraxMiastoA.DrzwiPrzesuwne(t, "SUPERMARKET BRAXHORN " + nr + " (z pasażu)", Swiat(hw - Grub * .5f, Podloga, (bz0 + bz1) * .5f), t.forward, bz1 - bz0 - .1f, hd, mSz, mRam);

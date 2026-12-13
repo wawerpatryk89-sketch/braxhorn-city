@@ -187,7 +187,7 @@ public static partial class BraxRegionMiastoB
         wn.Obiekt("Komis: biuro — ściany wewnątrz (płyta laminowana biała)", root, PlytaWnetrza(), false, true);
         pod.Obiekt("Komis: biuro — podłoga (panele dąb szary)", root, BraxRegionMeble.Tex("Komis: biuro — panele podłogowe (dąb szary)", 1.2f, new Color(.80f, .77f, .72f), .55f, "wood_floor", "oak_wood_planks"), false, true);
         dach.Obiekt("Komis: biuro — dach (blacha)", root, BraxRegionMeble.Tex("Komis: kontener — rama (stal malowana grafit)", 1.0f, new Color(.30f, .31f, .32f), .55f, "painted_metal_shutter", "metal_plate"), false, true);
-        suf.Obiekt("Komis: biuro — sufit (płyta biała)", root, BraxCityMaterials.Surface("Komis: biuro — sufit (płyta laminowana biała)", new Color(.93f, .93f, .91f), .5f, 0f), false, false);
+        suf.Obiekt("Komis: biuro — sufit (płyta biała)", root, BraxR1Wykonczenia.Sufit("Komis: biuro — sufit (płyta laminowana biała)", new Color(.93f, .93f, .91f), .5f, true), false, false);
         szk.Obiekt("Komis: biuro — szyba okna (przezroczysta)", root, BraxUliceKit.SzkloPrzezroczyste, false, false);
         ozd.Obiekt("Komis: biuro — stopień (krata pomostowa)", root, BraxRegionMeble.Tex("Komis: stopień (blacha ryflowana)", .6f, new Color(.62f, .63f, .64f), .5f, "metal_plate", "metal_plate_02"), false, true);
         // DRZWI stalowe na zawiasach (BraxCityDoor): skrzydło 4.5 cm w osi ściany, klamka po obu stronach; otwierają się same przy podejściu

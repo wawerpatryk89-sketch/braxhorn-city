@@ -47,6 +47,11 @@ public static class BraxKontrolaMaterialow
                 {
                     var m = mats[i];
                     if (!m) continue;
+                    // Sufit, podbitka i tafla mają też duży rzut XZ. Sprawdź przeznaczenie
+                    // przed pamięcią kopii posadzek, by nie przenieść jej na materiał dachu.
+                    if (m.IsKeywordEnabled("_BRAX_R1_SZKLO") || m.IsKeywordEnabled("_BRAX_R1_MODUL") ||
+                        nr.Contains("sufit") || nr.Contains("podbitka") || nr.Contains("st dach spod") ||
+                        m.name.IndexOf("sufit", System.StringComparison.OrdinalIgnoreCase) >= 0) continue;
                     if (kopie.TryGetValue(m, out var gotowa)) { if (gotowa) { mats[i] = gotowa; zmiana = true; } continue; }
                     string n = nr + BraxKontrola.Norm(m.name) + BraxKontrola.Norm(m.shader ? m.shader.name : "");
                     if (Dozwolone.IsMatch(n)) { kopie[m] = null; continue; }

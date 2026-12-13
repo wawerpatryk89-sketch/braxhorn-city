@@ -291,10 +291,11 @@ public static partial class BraxRegionMiastoB   // partial: nowe dzielnice ze Sk
     {
         // Również wariant z oznakowaniem ma ten sam odcień, skalę i relief co dojazdy z dzielnic.
         asfalt = BraxMiastoDrogi.Wspolny();
-        string dir = "Assets/Source/CityRebuild/textures/concrete_pavement_02/";
-        plyty = BraxRegionMeble.Tex("Miasto B: płyty chodnika", 1.4f, new Color(.80f, .77f, .72f), .88f, "concrete_pavers_02", "concrete_pavement_02");
+        plyty = BraxMiastoDrogi.Chodnik();
+        if (!plyty) plyty = BraxRegionMeble.Tex("Miasto B: płyty chodnika", 1.4f, new Color(.80f, .77f, .72f), .88f, "concrete_pavers_02", "concrete_pavement_02");
         plytyCiemne = BraxRegionMeble.Tex("Miasto B: płyty placu (granit)", 1.2f, new Color(.70f, .68f, .65f), .82f, "granite_tile_02", "concrete_pavers_03", "concrete_pavement_02");
-        krawMat = BraxCityMaterials.Surface("Miasto B: krawężnik granitowy", new Color(.44f, .43f, .40f), .9f);
+        krawMat = BraxMiastoDrogi.Kraweznik();
+        if (!krawMat) krawMat = BraxCityMaterials.Surface("Miasto B: krawężnik granitowy", new Color(.44f, .43f, .40f), .9f);
         farba = BraxCityMaterials.Surface("Miasto B: farba drogowa biała", new Color(.86f, .86f, .82f), .7f);
         granit = BraxRegionMeble.Tex("Miasto B: granit", 1.2f, new Color(.62f, .62f, .60f), .8f, "granite_tile_02", "rough_block_wall");
         beton = BraxRegionMeble.Tex("Miasto B: beton", 2.0f, new Color(.78f, .77f, .74f), .9f, "concrete_floor_02", "concrete_pavement_02", "concrete_wall_008");

@@ -174,7 +174,7 @@ public static class BraxRegionTylyB
         szklo = BraxCityMaterials.Surface("Wieżowiec: szyba przezroczysta", new Color(.70f, .80f, .84f, .22f), .08f, .1f);
         szkloCiemne = BraxCityMaterials.Surface("Wieżowiec: szyba drzwi i witryn", new Color(.60f, .70f, .74f, .30f), .08f, .1f);
         panel = BraxCityMaterials.Surface("Wieżowiec: panel stropowy (szkło emaliowane grafit)", new Color(.16f, .19f, .22f), .35f, .3f);
-        sufit = BraxCityMaterials.Surface("Wnętrza B: sufit podwieszany biały", new Color(.92f, .92f, .90f), .9f);
+        sufit = BraxR1Wykonczenia.Sufit("Wnętrza B: sufit podwieszany biały", new Color(.92f, .92f, .90f), .9f, true);
         tynk = BraxRegionMeble.Tex("Wnętrza B: ściany (farba)", 1.5f, new Color(.93f, .92f, .89f), .9f, "painted_plaster_wall", "white_plaster_02", "white_stucco_02");
         wykladzina = BraxCityMaterials.Surface("Wnętrza B: wykładzina grafitowa", new Color(.22f, .23f, .25f), .97f);
         kamienPos = BraxRegionMeble.Tex("Wnętrza B: posadzka kamienna (lobby)", 1.0f, new Color(.86f, .85f, .83f), .55f, "marble_01", "large_grey_tiles", "granite_tile_02");
@@ -1108,7 +1108,7 @@ public static class BraxRegionTylyB
         ma.MinMax(new Vector3(bx - .98f * K, y + .3f * K, bz - .8f * K), new Vector3(bx + .95f * K, y + .52f * K, bz + .8f * K));
         ko.MinMax(new Vector3(bx - 1.0f * K, y + .52f * K, bz - .82f * K), new Vector3(bx + .45f * K, y + .58f * K, bz + .82f * K));
         foreach (float dz in new[] { -.4f, .4f }) ko.MinMax(new Vector3(bx + .5f * K, y + .52f * K, bz + dz * K - .3f * K), new Vector3(bx + .9f * K, y + .66f * K, bz + dz * K + .3f * K));
-        lo.Obiekt("Sypialnia: łóżko (rama dąb)", A, drewno, false, true); ma.Obiekt("Sypialnia: materac", A, sufit, false, true);
+        lo.Obiekt("Sypialnia: łóżko (rama dąb)", A, drewno, false, true); ma.Obiekt("Sypialnia: materac", A, BraxCityMaterials.Surface("Sypialnia: pokrowiec materaca", new Color(.92f, .92f, .90f), .9f), false, true);
         ko.Obiekt("Sypialnia: pościel", A, BraxCityMaterials.Surface("Sypialnia: pościel lniana", new Color(.86f, .84f, .80f), .95f), false, true);
         BraxRegionMeble.Kolizja(A, "Łóżko kolizja", new Vector3(bx, y + .3f * K, bz), new Vector3(2.1f * K, .6f * K, 1.8f * K));
         var lozkoSiedz = new GameObject("Siedzisko: łóżko"); lozkoSiedz.transform.SetParent(A, false); lozkoSiedz.transform.position = new Vector3(bx, y + .58f * K, bz);

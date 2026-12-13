@@ -67,6 +67,9 @@ public sealed class BraxVessel : MonoBehaviour
     public Quaternion spoczynkowaManetki = Quaternion.identity;
     public float ObrotManetki { get; private set; }
     public float SkretZuzla => skretS;
+    public float skalaZuzla;
+    internal float SkalaTorowa => skalaZuzla > .5f ? skalaZuzla : Mathf.Max(.5f, rozstaw / 1.57f);
+    internal BraxZuzelRuch ruchZuzla;
     public int zuzelNumer; public string zuzelKolor = "";
     public float zuzelBok0 = 12f, zuzelBok1 = 8f;      // przyspieszenie dośrodkowe bez gazu i dodatek na pełnym gazie (jednostki/s²)
     public float zuzelTarcie = .78f, zuzelSlizgMax = 40f;
@@ -147,7 +150,9 @@ public sealed class BraxVessel : MonoBehaviour
         player.transform.localRotation = Quaternion.identity;
         // Właściciel 10.11 17:37: „siedzieć i mieć ręce na kierownicy — jest animacja driver”. Klip „Jazda” = jego Driving.fbx
         // (Mixamo, przepięty na kości Braxa w buildzie). Brak klipu → dawna poza z kodu.
-        bool jazda = sit && player.clips && player.clips.GetClip("Jazda");
+        // Driving.fbx ustawia biodra, barki i ręce jak w aucie. Na torze
+        // pobieramy jedną neutralną klatkę jako bazę dla całego szkieletu.
+        bool jazda = !zuzel && sit && player.clips && player.clips.GetClip("Jazda");
         if (jazda)
         {
             var st = player.clips["Jazda"]; st.wrapMode = WrapMode.Loop; st.speed = 1f;
@@ -156,8 +161,15 @@ public sealed class BraxVessel : MonoBehaviour
         else if (player.clips && player.clips["Idle"] != null)
         {
             player.clips["Idle"].speed = 0f;
-            player.clips.Play("Idle");
+            if (zuzel)
+            {
+                player.clips["Idle"].time = 0f;
+                player.clips.Play("Idle", PlayMode.StopAll);
+                player.clips.Sample();
+            }
+            else player.clips.Play("Idle");
         }
+        else if (zuzel && player.clips) player.clips.Stop();
         if (sit)
         {
             var pose = BraxPose.Get(player);
@@ -171,7 +183,7 @@ public sealed class BraxVessel : MonoBehaviour
             pose.Set(BraxPose.Mode.Hulajnoga, transform); pose.klip = false;
             pose.SetGrips(leftGrip, rightGrip);
         }
-        Debug.Log("BRAXHORN_LODZ_FOTEL " + label + (jazda ? " klip=Jazda" : " klip=BRAK(poza z kodu)") + " hip=" +
+        Debug.Log("BRAXHORN_LODZ_FOTEL " + label + (zuzel ? " poza=ZUZEL_TOR" : jazda ? " klip=Jazda" : " klip=BRAK(poza z kodu)") + " hip=" +
             hip.ToString("F2") + "m, siedzenie_local=" + seat.ToString("F2") +
             ", root_local=" + player.transform.localPosition.ToString("F2"));
     }
@@ -204,6 +216,14 @@ public sealed class BraxVessel : MonoBehaviour
         if (player.body) player.body.enabled = false;
         player.transform.SetParent(transform, true);
         speed = 0f; yawVel = 0f; side = 0f;
+        if (zuzel)
+        {
+            ruchZuzla.Reset();
+            Gaz = ObrotManetki = Slizg = skretS = rollS = pitchS = 0f;
+            kursOk = ladOk = false;
+            if (rightGrip) rightGrip.localRotation = spoczynkowaManetki;
+            if (przod) przod.localRotation = Quaternion.identity;
+        }
         returnedToDeck = false;
         if (walkableDeck)
         {
@@ -550,6 +570,18 @@ public sealed class BraxVessel : MonoBehaviour
             float celSkretu = zuzel ? Mathf.Clamp(-Slizg * .85f + move.x * 30f * Mathf.Lerp(1f, .3f, v01), -45f, 45f) : move.x * 24f * Mathf.Lerp(1f, .3f, v01);
             skretS = Mathf.Lerp(skretS, celSkretu, 1f - Mathf.Exp(-dt * 8f));
             przod.localRotation = Quaternion.AngleAxis(skretS, Vector3.up);
+        }
+        if (zuzel)
+        {
+            var bieg = BraxZuzelBieg.Bieg;
+            bool nasz = bieg && bieg.Motor == this;
+            bool tasma = nasz && (bieg.Stan == BraxZuzelBieg.Faza.PodTasma ||
+                                  bieg.Stan == BraxZuzelBieg.Faza.Zielone ||
+                                  (bieg.Stan == BraxZuzelBieg.Faza.Jazda && bieg.Okrazenie == 1 &&
+                                   bieg.Czas < 1.5f && speed < 2f * SkalaTorowa));
+            // Nie tyka w pauzie. Trening bez procedury startowej też ma pełny ruch w łukach.
+            ruchZuzla.Krok(dt, speed / SkalaTorowa, yawVel, rollS, Slizg, -ObrotManetki / 38f,
+                           acc / SkalaTorowa, bieg ? bieg.SzczytLuku(transform.position) : 0f, tasma);
         }
     }
 

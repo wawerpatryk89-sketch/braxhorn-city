@@ -48,11 +48,11 @@ public static class BraxMiastoAssety
         if (Directory.Exists(tex)) AssetDatabase.ImportAsset(tex, ImportAssetOptions.ImportRecursive | ImportAssetOptions.ForceSynchronousImport);
         AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceSynchronousImport);
         g = Wczytaj(p);
-        if (g && Directory.Exists(tex) && !Teksturowany(p))
+        if (g && Directory.Exists(tex) && !BraxClaudeGlbTekstury.Textured(p, true))
         {
             AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
             g = Wczytaj(p);
-            Log("ponowny import (tekstury po modelu): " + p + " → " + (Teksturowany(p) ? "z teksturami" : "NADAL bez tekstur — DO POPRAWKI"));
+            Log("ponowny import (tekstury po modelu): " + p + " → " + (BraxClaudeGlbTekstury.Textured(p) ? "z teksturami" : "NADAL brak map — DO POPRAWKI"));
         }
         if (!g) { nieudane.Add(p); if (brakZgloszony.Add(p)) Log("import nieudany: " + p + " — DO POPRAWKI"); return null; }
         cache[p] = g;
@@ -60,14 +60,6 @@ public static class BraxMiastoAssety
     }
 
     static GameObject Wczytaj(string p) => AssetDatabase.LoadAssetAtPath<GameObject>(p) ?? AssetDatabase.LoadAllAssetsAtPath(p).OfType<GameObject>().FirstOrDefault();
-
-    static bool Teksturowany(string p)
-    {
-        foreach (var m in AssetDatabase.LoadAllAssetsAtPath(p).OfType<Material>())
-            foreach (var n in m.GetTexturePropertyNames())
-                if (m.GetTexture(n)) return true;
-        return false;
-    }
 
     public static Transform Znajdz(Transform t, string nazwa)
     {

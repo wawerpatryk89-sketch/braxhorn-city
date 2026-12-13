@@ -13,7 +13,7 @@ import math
 import sys
 
 # tor jak w osiedle_bdg/stadion.py (metry): proste ±HS, łuki półelipsy AE × BW, szerokość prosta / łuk
-HS, AE, BW, SZ_PROSTA, SZ_LUK = 33.0, 31.0, 37.96, 13.0, 17.0
+HS, AE, BW, SZ_PROSTA, SZ_LUK = 33.0, 29.93279, 36.65318, 12.0, 14.7
 START_V = -2.0             # linia startu: 35 m przed wejściem w pierwszy łuk (stadion.START_V)
 # parametry jazdy = wartości wpisywane motorowi w BraxR1Zuzel.cs (tam × K, bo gra liczy w jednostkach)
 PARAMETRY = dict(vmax=31.0, acc=10.5, spadek=.60, silnik=.35, turn=95.0, bok0=12.0, bok1=8.0, k0=4.0, k1=2.0, slizg=40.0, tarcie=.78)
@@ -23,7 +23,7 @@ def tor(v, w):
     """(odległość od wewnętrznej krawędzi, szerokość toru w tym miejscu)."""
     if abs(v) <= HS: return abs(w) - BW, SZ_PROSTA
     ex, ey = (abs(v) - HS) / AE, w / BW; ro = math.hypot(ex, ey) or 1e-6
-    f = min(1.0, (abs(v) - HS + 4) / (AE + 4)); f = f * f * (3 - 2 * f)
+    f = min(1.0, (abs(v) - HS) / AE); f = f * f * (3 - 2 * f)
     return (ro - 1) * math.hypot(AE * ex / ro, BW * ey / ro), SZ_PROSTA + (SZ_LUK - SZ_PROSTA) * f
 
 
@@ -70,7 +70,7 @@ def linia(R, cx):
     return rzut, punkt
 
 
-def bieg(P=None, R=40.0, cx=HS + 1, wyprz=18.0, v_wej=26.0, odp=25.0, okrazen=4):
+def bieg(P=None, R=40.0, cx=HS - 2, wyprz=16.0, v_wej=26.0, odp=36.0, okrazen=4):
     """Bieg ze startu zatrzymanego spod taśmy (v = 0 na prostej startowej). Zwraca słownik z czasami i prędkościami."""
     P = dict(PARAMETRY, **(P or {})); rzut, punkt = linia(R, cx); dt = 1 / 60
     st = [START_V - .05, -R, 0.0, 0.0, 0.0, 0.0]; t = 0.0; okr = -1; t0 = 0.0; czasy = []; sl = []; vm = 0.0; vluk = []; dmin, zapas = 99.0, 99.0; t100 = None

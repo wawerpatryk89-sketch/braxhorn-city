@@ -312,7 +312,16 @@ internal static class BraxUliceKit
     }
 
     /// <summary>Szkło przezroczyste (witryny, drzwi): widać prawdziwe wnętrze.</summary>
-    public static Material SzkloPrzezroczyste => Mat("szkło witryn (przezroczyste)", new Color(.62f, .70f, .72f, .22f), .06f, .1f);
+    public static Material SzkloPrzezroczyste => Szyba(false);
+    public static Material SzkloBrylowe => Szyba(true);
+
+    static Material Szyba(bool bryla)
+    {
+        // Osobne klucze w pamięci materiałów. W zamkniętym prostopadłościanie
+        // tylna powierzchnia nie może ponownie przyciemnić całego wnętrza.
+        var m = Mat(bryla ? "szkło witryn (bryła)" : "szkło witryn (przezroczyste)", new Color(.62f, .70f, .72f, .22f), .06f, .1f);
+        return BraxRegion.Enabled ? BraxR1Szklo.Ustaw(m, true, bryla) : m;
+    }
 
     static readonly Dictionary<string, Material> okna = new Dictionary<string, Material>();
     /// <summary>Okno mieszkania: pokój za szybą (shader osiedla, atlas pokoje.png); siatka pokoi w metrach świata:
@@ -321,7 +330,8 @@ internal static class BraxUliceKit
     {
         string klucz = rozstaw.ToString("F3") + "|" + kondygnacja.ToString("F3") + "|" + floor0.ToString("F3") + "|" + wariant0 + "|" + wariantow + "|" + glebokosc.ToString("F2") + "|" + Mathf.Repeat(offsetU, rozstaw).ToString("F3");
         if (okna.TryGetValue(klucz, out var have) && have) return have;
-        var sh = Shader.Find("Braxhorn/UliceOkno") ?? Shader.Find("Braxhorn/OsiedleOkno"); const string atlas = "Assets/Source/Claude/Osiedle/detail/pokoje.png";
+        var oknoR1 = BraxRegion.Enabled ? Shader.Find("Braxhorn/BydgoszczOkno") : null;
+        var sh = oknoR1 ?? Shader.Find("Braxhorn/UliceOkno") ?? Shader.Find("Braxhorn/OsiedleOkno"); const string atlas = "Assets/Source/Claude/Osiedle/detail/pokoje.png";
         var imp = AssetImporter.GetAtPath(atlas) as TextureImporter;
         Material m;
         if (!sh || !imp) m = Mat("szkło okien przyciemniane (brak atlasu pokoi)", new Color(.10f, .13f, .15f), .1f, .5f);
@@ -337,6 +347,7 @@ internal static class BraxUliceKit
             m.SetFloat("_Variant", wariant0); m.SetFloat("_Variants", wariantow); m.SetFloat("_CellW", rozstaw); m.SetFloat("_CellH", kondygnacja);
             m.SetFloat("_Floor0", floor0); m.SetFloat("_Depth", glebokosc); m.SetFloat("_Curtains", .55f);
             if (m.HasProperty("_OffsetU")) m.SetFloat("_OffsetU", offsetU);
+            if (oknoR1) BraxR1Szklo.OknoUlicy(m);
             m.enableInstancing = true;
             BraxZapisAssetu.Utworz(m, Out + "/Materialy/okno_" + okna.Count + ".mat");
         }

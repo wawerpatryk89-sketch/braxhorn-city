@@ -154,6 +154,8 @@ public static class BraxGymBuild
         folders=folders.Where(AssetDatabase.IsValidFolder).ToArray();
         if(folders.Length==0)return;
         int changed=0,kept=0;
+        var skanyR1=new Dictionary<string,bool>(StringComparer.Ordinal);
+        int poprawioneR1=0,uwagiR1=0;
         // Wszystkie zmiany naraz (StartAssetEditing): jeden import zbiorczy zamiast ~880 pojedynczych, każdy z ponownym
         // importem modelu .gltf, który z tych tekstur korzysta (build 8, APK: 05:31–06:40).
         AssetDatabase.StartAssetEditing();
@@ -161,6 +163,32 @@ public static class BraxGymBuild
         foreach(var guid in AssetDatabase.FindAssets("t:Texture2D",folders))
         {
             string path=AssetDatabase.GUIDToAssetPath(guid);string lower=path.ToLowerInvariant();
+            // Przed pakowaniem odtwórz profil skanu po wznowieniu świata.
+            // Starsze generatory potrafiły zmienić wspólną kopię na 512 lub 1024.
+            if(target==BuildTarget.Android && BraxCityMaterials.NapisR1(path)){kept++;continue;}
+            if(target==BuildTarget.Android && BraxCityMaterials.BliskaKopiaR1(path))
+            {
+                try
+                {
+                    string plik=Path.GetFileNameWithoutExtension(path);
+                    int i=plik.LastIndexOf('_'); // po roli jest skrót wersji pliku
+                    string mapa=i>0 ? plik.Substring(0,i) : "";
+                    bool kolor=mapa.EndsWith("_colour",StringComparison.Ordinal);
+                    if(!kolor && !mapa.EndsWith("_normal",StringComparison.Ordinal) && !mapa.EndsWith("_linear",StringComparison.Ordinal))
+                    {
+                        Debug.LogWarning("BRAX_R1_PBR_IMPORT nieznana rola "+path); uwagiR1++; continue;
+                    }
+                    skanyR1[path]=kolor;
+                    var skan=AssetImporter.GetAtPath(path) as TextureImporter;
+                    if(skan && BraxCityMaterials.UstawSkanR1(skan,kolor))
+                    {
+                        skan.SaveAndReimport(); poprawioneR1++;
+                    }
+                    else kept++;
+                }
+                catch(Exception ex) { uwagiR1++; Debug.LogWarning("BRAX_R1_PBR_IMPORT "+path+" "+ex.Message); }
+                continue;
+            }
             if(lower.Contains("sand")||lower.Contains("tatami")||lower.Contains("leather")||lower.Contains("mural")||lower.Contains("terry")||lower.Contains("linen")||lower.Contains("gingham")){kept++;continue;}
             var imp=AssetImporter.GetAtPath(path) as TextureImporter;if(!imp)continue;
             var ps=imp.GetPlatformTextureSettings(platform);
@@ -187,8 +215,34 @@ public static class BraxGymBuild
             imp.SetPlatformTextureSettings(ps);imp.SaveAndReimport();changed++;
         }
         }finally{AssetDatabase.StopAssetEditing();}
+        // Po zbiorczym reimporcie odczytaj faktyczny profil Androida. Rozmiar
+        // źródła jest niezależny od aktywnego limitu mipmap na urządzeniu.
+        int ponad1K=0;
+        foreach(var para in skanyR1)
+        {
+            try
+            {
+                var skan=AssetImporter.GetAtPath(para.Key) as TextureImporter;
+                if(!skan) { uwagiR1++; Debug.LogWarning("BRAX_R1_PBR_IMPORT brak importera "+para.Key); continue; }
+                skan.GetSourceTextureWidthAndHeight(out int szer,out int wys);
+                if(Math.Max(szer,wys)>1024) ponad1K++;
+                var android=skan.GetPlatformTextureSettings("Android");
+                if(!android.overridden || android.maxTextureSize!=2048 || android.format!=TextureImporterFormat.ASTC_6x6
+                    || android.compressionQuality!=100 || skan.sRGBTexture!=para.Value || !skan.mipmapEnabled
+                    || !skan.streamingMipmaps || skan.anisoLevel!=8 || skan.filterMode!=FilterMode.Trilinear)
+                {
+                    uwagiR1++;
+                    Debug.LogWarning("BRAX_R1_PBR_IMPORT profil po imporcie "+para.Key+" Android="+android.maxTextureSize+
+                        " "+android.format+" q="+android.compressionQuality+" sRGB="+skan.sRGBTexture);
+                }
+            }
+            catch(Exception ex) { uwagiR1++; Debug.LogWarning("BRAX_R1_PBR_IMPORT "+para.Key+" "+ex.Message); }
+        }
+        if(skanyR1.Count>0 || uwagiR1>0)
+            Debug.Log("BRAX_R1_PBR_IMPORT limit=2048 mapy="+skanyR1.Count+" zrodlo_ponad_1K="+ponad1K+
+                " naprawione="+poprawioneR1+" uwagi="+uwagiR1);
         Debug.Log("BRAXHORN_TEXTURE_CAP "+platform+": limit="+maxClosePixels+
-            " px (9.11: powrót do 1K), zmienione="+changed+", pozostawione wyjątkowe tekstury="+kept);
+            " px dla pozostałych tekstur, zmienione="+changed+", pozostawione wyjątkowe tekstury="+kept);
     }
 
     // Raport rozmiaru danych (Android: AAR > 4 GB, WebGL: webgl.data > 2 GB). Co i ile waży, po typie i po pliku.
@@ -520,6 +574,7 @@ public static class BraxGymBuild
         if(fullCity&&!osiedle)try{BraxKontrolaBrakMaterialow.Pamiec(scene,"przed_zapisem_sceny");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrola braku materiałów (pamięć): "+e);}
         if(fullCity&&!osiedle)BraxWyspaOdbior.SprawdzScene(scene);   // 9.11: odbiór wyspy — tylko ostrzeżenia i JSON, bez throw
         // 16.11 19:02 (właściciel: „bez zdjęcia nic nie akceptuje”): zdjęcia nowej części miasta z gotowej sceny, przed zapisem i podziałem
+        if(fullCity&&!osiedle)try{BraxR1Wykonczenia.Sprawdz(scene);}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrola wykończeń R1 " + e);}
         if(fullCity&&!osiedle)try{BraxR1Zdjecia.Wykonaj(scene);}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_ZDJECIA: "+e);}
         // Miasto na 2 obszary (właściciel 1.11): nabrzeże (port, plaża, las za plażą, marina, metro, wyspa) osobną sceną,
         // doczytywaną w tle 45 m przed granicą i zwalnianą 110 m od niej (BraxObszary). Scena startowa = centrum.
@@ -549,9 +604,13 @@ public static class BraxGymBuild
             {
                 var towary=BraxClaudeObszary.PoNazwach(scene,"Towar: *","BRAXHORN SPORT: towar właściciela (Tripo)");
                 var zajete=new HashSet<string>();int nt=0;
+                // Towar jednostkowy nie może przejąć całego limitu wnętrz. Przy
+                // wznowieniu starego zapisu zostaw odrębne opakowania w lokalu.
+                int pojedyncze=0;
                 foreach(var tw in towary)
                 {
                     if(!tw)continue;
+                    if(tw.name.StartsWith("Towar: odz_",StringComparison.Ordinal)){pojedyncze++;continue;}
                     var rr=tw.GetComponentsInChildren<Renderer>(true);if(rr.Length==0)continue;
                     var bt=rr[0].bounds;foreach(var r1 in rr)bt.Encapsulate(r1.bounds);
                     string baza="T_x"+Mathf.RoundToInt(bt.center.x).ToString(System.Globalization.CultureInfo.InvariantCulture)+"_z"+Mathf.RoundToInt(bt.center.z).ToString(System.Globalization.CultureInfo.InvariantCulture),nazwaT=baza;
@@ -560,6 +619,7 @@ public static class BraxGymBuild
                     try{if(BraxClaudeObszary.Wnetrze(scene,nazwaT,new List<Transform>{tw},Generated)!=null)nt++;}
                     catch(Exception e){Debug.LogWarning("DO POPRAWKI: towar sklepu jako wnętrze ("+coT+"): "+e);}
                 }
+                if(pojedyncze>0) Debug.LogWarning("BRAXHORN_WNETRZA opakowania pozostawione w lokalu starego zapisu: "+pojedyncze);
                 Debug.Log("BRAXHORN_WNETRZA towar sklepów jako osobne obszary: "+nt+" z "+towary.Count);
             }
             catch(Exception e){Debug.LogWarning("DO POPRAWKI: towar sklepów jako wnętrza: "+e);}

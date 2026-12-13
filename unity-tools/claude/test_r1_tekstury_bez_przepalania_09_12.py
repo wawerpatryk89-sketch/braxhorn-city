@@ -17,8 +17,15 @@ sys.path.insert(0, str(T / "osiedle_bdg"))
 
 
 def naglowek(p):
-    d = gzip.decompress(p.read_bytes()); hl = struct.unpack_from("<i", d, 4)[0]
-    return json.loads(d[8:8 + hl])
+    with gzip.open(p, "rb") as plik:
+        if plik.read(4) != b"BYD2":
+            raise ValueError(p.name)
+        hl, = struct.unpack("<I", plik.read(4))
+        wynik = json.loads(plik.read(hl))
+        # Sprawdź także sumę kontrolną strumienia bez kopii całej siatki.
+        while plik.read(1024 * 1024):
+            pass
+        return wynik
 
 
 class BezPrzepalania(unittest.TestCase):

@@ -423,7 +423,7 @@ def drzewa(Hf, okno, W):
     for u in np.arange(46.0, 104.0, 11.5):
         p = mur_linia().interpolate(mur_linia().project(Point(*P_ns(u, 0.0))))
         uu, vv = uv_ns(p.x, p.y); out.append([*P_ns(uu, vv - 2.0), "srednie"])
-    out += [[128.0, -229.5, "duze"], [146.5, -238.0, "duze"], [158.0, -255.0, "duze"]]
+    out += [[128.0, -229.5, "duze"], [146.5, -238.0, "duze"], [167.0, -261.0, "duze"]]
     sciezka = LineString([(161.6, -248.4), (165.2, -251.2), (176.6, -259.7), (185.6, -268.0), (194.3, -277.2), (201.2, -284.6), (209.4, -297.9)])
     for s in np.arange(6.0, sciezka.length - 2.0, 9.5):
         p = sciezka.interpolate(s); q = sciezka.interpolate(min(sciezka.length, s + .5))

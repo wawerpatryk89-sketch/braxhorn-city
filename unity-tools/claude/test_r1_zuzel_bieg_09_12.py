@@ -6,11 +6,9 @@ w prawdziwym żużlu proszę zrobić, nie? Całą konfigurację gry, mechanizm.�
 Liczby z internetu (9.12): FIM Standards for Track Racing Circuits 2022 (79.3, 79.7), FIM Track Racing Appendices 2025
 (art. 10), tor w Bydgoszczy 348 m i rekord 59,64 s, motocykl do ok. 70 mil/h i 0–60 mil/h w ok. 3 s.
 """
-import gzip
 import json
 import math
 import re
-import struct
 import sys
 import unittest
 from pathlib import Path
@@ -24,15 +22,11 @@ REKORD_TORU = 59.64
 
 
 def siatki_bin():
-    d = gzip.decompress((T / "osiedle_bdg/gen/osiedle.bin").read_bytes()); hl = struct.unpack_from("<i", d, 4)[0]
-    naglowek = json.loads(d[8:8 + hl]); off = 8 + hl; ns = struct.unpack_from("<i", d, off)[0]; off += 4; out = {}
-    for _ in range(ns):
-        l = struct.unpack_from("<i", d, off)[0]; g = d[off + 4:off + 4 + l].decode(); off += 4 + l
-        l = struct.unpack_from("<i", d, off)[0]; m = d[off + 4:off + 4 + l].decode(); off += 4 + l
-        nv, ni = struct.unpack_from("<ii", d, off); off += 8
-        if g.split("#")[0] in ("stadion_tasma", "stadion_sygnaly") or m == "st_linia_startu":
-            out[(g.split("#")[0], m)] = np.frombuffer(d, "<f4", nv * 14, off).reshape(-1, 14)[:, :3].astype(float)
-        off += nv * 56 + ni * 4
+    import dojazd
+    naglowek, out = {}, {}
+    for g, m, xyz, _ in dojazd.siatki(T / "osiedle_bdg/gen/osiedle.bin", naglowek):
+        if g in ("stadion_tasma", "stadion_sygnaly") or m == "st_linia_startu":
+            out[(g,m)] = xyz.astype(float)
     return naglowek, out
 
 
@@ -94,8 +88,8 @@ class Tor(unittest.TestCase):
         self.assertAlmostEqual(math.hypot(t[2], t[3]), 1.0, places=4)
         # FIM 79.3: długość 260–425 m (mierzona 1 m od krawężnika), proste ≥ 10 m, łuki ≥ 14 m, nachylenie ≤ 5 % i ≤ 10 %
         a, b = S.AE + 1, S.BW + 1; dl = 4 * S.HS + math.pi * (3 * (a + b) - math.sqrt((3 * a + b) * (a + 3 * b)))
-        self.assertTrue(340 < dl < 360, dl)                                           # tor w Bydgoszczy: 348 m
-        self.assertGreaterEqual(S.SZ_PROSTA, 10); self.assertGreaterEqual(S.SZ_LUK, 14)
+        self.assertAlmostEqual(dl,348.,delta=.03)                                           # tor w Bydgoszczy: 348 m
+        self.assertEqual((S.SZ_PROSTA,S.SZ_LUK),(12.,14.7))
         self.assertLessEqual(S.NACH_PROSTA, .05); self.assertLessEqual(S.NACH_LUK, .10)
         # FIM 79.7.2: linia startu co najmniej 35 m przed wejściem w pierwszy łuk
         self.assertGreaterEqual(S.HS - S.START_V, 35.0); self.assertLess(abs(S.START_V), 3.0)
@@ -128,7 +122,7 @@ class Tor(unittest.TestCase):
         self.assertAlmostEqual(float(dl.min()), 0.0, places=3); self.assertAlmostEqual(float(dl.max()), S.SZ_PROSTA, places=3)
         self.assertLess(float(np.abs(ln[:, 1] - (S.Y_TOR + dl * S.NACH_PROSTA)).max()), 1e-3)   # w płaszczyźnie toru, nie nad nią
         cof = dl[l[:, 0] < S.START_V - .5]
-        self.assertEqual(sorted({round(float(x), 3) for x in cof}), [3.225, 3.275, 6.475, 6.525, 9.725, 9.775])
+        self.assertEqual(sorted({round(float(x), 3) for x in cof}), [2.975, 3.025, 5.975, 6.025, 8.975, 9.025])
         # światła: klosze jako osobna grupa, każdy rodzaj z własnym materiałem (zapalane niezależnie)
         for m in ("st_swiatlo_zielone", "st_swiatlo_czerwone", "st_swiatlo_zolte", "st_wykl_czerwony", "st_wykl_niebieski", "st_wykl_zielony", "st_wykl_zolty"):
             self.assertIn(("stadion_sygnaly", m), sia, m); self.assertIn(m, nag["materialy"])
@@ -199,7 +193,7 @@ class Bieg(unittest.TestCase):
         self.assertIn("return (ro - 1f) * Mathf.Sqrt(px * px + py * py);", b)
         for v, w in ((0, -44), (40, 20), (-60, 5), (10, 40), (64.0, 0.0)):
             self.assertAlmostEqual(cs_od(v, w), jazda.tor(v, w)[0], places=6)
-        self.assertAlmostEqual(cs_od(64.0, 0.0), 0.0, places=6)                       # szczyt łuku: krawężnik 31 m od końca prostej
+        self.assertAlmostEqual(cs_od(jazda.HS + jazda.AE, 0.0), 0.0, places=6)                       # szczyt łuku: krawężnik na końcu półosi
 
     def test_start_w_scenie(self):
         s, z = self.s, self.z

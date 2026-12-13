@@ -500,7 +500,7 @@ public static class BraxRegionHoryzont
         odlX0 = x0; odlZ0 = z0; odlNx = Mathf.CeilToInt((x1 - x0) / OdlKrok) + 1; odlNz = Mathf.CeilToInt((z1 - z0) / OdlKrok) + 1;
         odl = new float[odlNx, odlNz];
         for (int i = 0; i < odlNx; i++) for (int j = 0; j < odlNz; j++)
-            odl[i, j] = BraxMiastoGranice.Grywalny(x0 + i * OdlKrok, z0 + j * OdlKrok) ? 0f : 1e6f;
+            odl[i, j] = BraxMiastoGranice.Zabudowa(x0 + i * OdlKrok, z0 + j * OdlKrok) ? 0f : 1e6f;
         float a = OdlKrok, b = OdlKrok * 1.41421f;
         for (int j = 0; j < odlNz; j++) for (int i = 0; i < odlNx; i++)
         {
@@ -692,7 +692,7 @@ public static class BraxRegionHoryzont
             for (int iz = 0; iz < zs.Count - 1; iz++)
             {
                 float cx = (xs[ix] + xs[ix + 1]) * .5f, cz = (zs[iz] + zs[iz + 1]) * .5f;
-                if (BraxMiastoGranice.Grywalny(cx, cz)) continue;                                   // miasto
+                if (BraxMiastoGranice.Zabudowa(cx, cz)) continue;                                   // miasto
                 if (BraxMiastoGranice.Brzeg(cz) - cx < -16f) continue;                             // morze
                 if (Odl(cx, cz) > Zasieg + 20f) continue;
                 var key = (Mathf.FloorToInt(cx / Kaw), Mathf.FloorToInt(cz / Kaw));
@@ -751,7 +751,7 @@ public static class BraxRegionHoryzont
             for (int k = 0; k < 60000 && karty < 2600; k++)
             {
                 float x = R(G.xMin - Zasieg, 360f), z = R(G.yMin - Zasieg, G.yMax + Zasieg);
-                if (BraxMiastoGranice.Grywalny(x, z)) continue;
+                if (BraxMiastoGranice.Zabudowa(x, z)) continue;
                 float d = Odl(x, z); if (d < 26f || d > Zasieg - 30f) continue;
                 if (BraxMiastoGranice.Brzeg(z) - x < 20f) continue;
                 if (BraxMiastoGranice.OdlegloscBrdy(x, z) < BraxMiastoGranice.BrdaPolSzer + 12f) continue;   // 2.12: koryto Brdy
@@ -803,7 +803,7 @@ public static class BraxRegionHoryzont
             for (int j = 0; j < nasadzenia.Length; j++)
             {
                 Vector2 v = nasadzenia[j];
-                if (BraxMiastoGranice.Grywalny(v.x, v.y)) continue;
+                if (BraxMiastoGranice.Zabudowa(v.x, v.y)) continue;
                 var drzewo = BraxRegion.Put(p3, model, "Zagajnik za końcem ulicy", new Vector3(v.x, Wys(v.x, v.y) - .1f, v.y),
                     (j * 137f) % 360f, 1f + (j % 3) * .075f, false, 0f, .05f);
                 if (!drzewo) continue;
@@ -814,7 +814,7 @@ public static class BraxRegionHoryzont
             for (int k = 0; k < 9000 && drzewa3D < 70; k++)
             {
                 float x = R(G.xMin - 30f, G.xMax + 30f), z = R(G.yMin - 30f, G.yMax + 30f);
-                if (BraxMiastoGranice.Grywalny(x, z)) continue;
+                if (BraxMiastoGranice.Zabudowa(x, z)) continue;
                 float d = Odl(x, z); if (d < 7f || d > 26f) continue;
                 if (BraxMiastoGranice.Brzeg(z) - x < 14f || DoWzgorzaTylow(x, z) < 10f) continue;
                 if (BraxMiastoGranice.OdlegloscBrdy(x, z) < BraxMiastoGranice.BrdaPolSzer + 12f) continue;   // 2.12: koryto Brdy
@@ -884,7 +884,9 @@ public static class BraxRegionHoryzont
         int nx = Mathf.CeilToInt(G.width) + 6, nz = Mathf.CeilToInt(G.height) + 6;
         var gr = new bool[nx, nz];
         for (int i = 0; i < nx; i++) for (int j = 0; j < nz; j++) gr[i, j] = BraxMiastoGranice.Grywalny(gx0 + (i + .5f) * c, gz0 + (j + .5f) * c);
-        bool LadZaGranica(float x, float z) => BraxMiastoGranice.Brzeg(z) - x > 1.5f;
+        bool LadZaGranica(float x, float z) => BraxMiastoGranice.Brzeg(z) - x > 1.5f ||
+            (x >= 130f && x < BraxMiastoGranice.OsiedleX1 && z >= BraxMiastoGranice.Z1Miasta && z < 332f &&
+             BraxMiastoGranice.WTleBydgoszczy(x, z));
         // odcinki: (start, koniec, normalna na zewnątrz)
         var odc = new List<(Vector2 a, Vector2 b, Vector2 n)>();
         // pionowe krawędzie (między i-1 a i)
@@ -943,7 +945,8 @@ public static class BraxRegionHoryzont
                 var o = mid + n * .3f;
                 // 2.12: nad korytem Brdy za pasem przy Moście Bernardyńskim bez płotu (niewidzialne bariery: rynek_punkty.json)
                 if (BraxMiastoGranice.OdlegloscBrdy(o.x + n.x * 2f, o.y + n.y * 2f) < BraxMiastoGranice.BrdaPolSzer) continue;
-                bool lesny = n.y > .5f || BraxMiastoGranice.Wyciecia.Any(w => w.Contains(mid + n * 3f));   // północ i wycięcia: płot lasu
+                bool lesny = n.y > .5f || BraxMiastoGranice.Wyciecia.Any(w => w.Contains(mid + n * 3f)) ||
+                    BraxMiastoGranice.BydgoszczTlo.Any(w => w.Contains(mid + n * 3f));   // północ i wycięcia: płot lasu
                 var rot = Quaternion.LookRotation(new Vector3(dir.x, 0, dir.y), Vector3.up);
                 float y0 = Mathf.Max(0f, Wys(o.x + n.x * 1.5f, o.y + n.y * 1.5f));
                 if (!lesny)

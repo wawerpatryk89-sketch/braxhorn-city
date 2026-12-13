@@ -198,6 +198,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
             else
             {
                 vessel.Drive(move,dt);
+                // Na żużlu BraxVessel pobrał już pozę odniesienia przy wsiadaniu.
+                // Kolejny CrossFade na pierwszej klatce odtworzyłby poprzednią akcję.
+                if(vessel && vessel.zuzel){action="Idle";return;}
                 // 10.11: przy sterze gra klip „Jazda” (Driving właściciela) — nie zastępujemy go zamrożonym Idle
                 if(action!="Idle" && clips["Idle"]!=null && !clips.IsPlaying("Jazda"))
                 {
@@ -292,6 +295,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     // Klip Jump bez własnego unoszenia bioder (wysokość daje fizyka); przysiad przy odbiciu i lądowaniu zostaje.
     private void JumpHips()
     {
+        // Pozycja na siodle nie jest wysokością spoczynkową do skoku pieszego.
+        if(vessel && vessel.zuzel)return;
         if(!hips&&visual){foreach(var t in visual.GetComponentsInChildren<Transform>(true))if(t.name.EndsWith("Hips")){hips=t;break;}}
         if(!hips)return;
         if(action!="Jump"&&!jumpPending){if(action=="Idle")hipsRestY=float.IsNaN(hipsRestY)?hips.localPosition.y:Mathf.Lerp(hipsRestY,hips.localPosition.y,.05f);return;}

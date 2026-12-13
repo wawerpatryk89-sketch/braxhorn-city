@@ -155,7 +155,7 @@ public static class BraxSklepyTowar
     }
 
     /// <summary>Stawia spec (z „*n”) od punktu p w kierunku wzdl; wglab = w głąb (od klienta). Zwraca zajętą długość.</summary>
-    static float Postaw(string spec, Transform parent, Vector3 p, Vector3 wzdl, Vector3 wglab, float zostalo, System.Random rng, float maxWys = 99f, float glebokosc = 0f)
+    static float Postaw(string spec, Transform parent, Vector3 p, Vector3 wzdl, Vector3 wglab, float zostalo, System.Random rng, float maxWys = 99f, float glebokosc = 0f, bool marketR1 = false)
     {
         int n = 1, gw = spec.IndexOf('*');
         if (gw > 0) { n = int.Parse(spec.Substring(gw + 1)); spec = spec.Substring(0, gw); }
@@ -175,15 +175,42 @@ public static class BraxSklepyTowar
                 var bb = GranicePolki(rs, o.transform.position, wzdl, wglab);
                 if (Mathf.Min(bb.size.x, Mathf.Min(bb.size.y, bb.size.z)) <= .0001f)
                 { UnityEngine.Object.DestroyImmediate(o); break; }
+                bool lek = marketR1 && spec.StartsWith("sk:lek_", StringComparison.Ordinal);
                 float wys = WysokoscOpakowania(spec);
                 float skala = wys > 0f ? wys * K / bb.size.y : 1f;
-                if (spec.StartsWith("sk:lek_")) skala = Mathf.Min(skala, .22f * K / bb.size.x);
+                if (lek)
+                {
+                    // Na półce w pasażu leżą poziome kartoniki. Dawny stały limit 22 cm
+                    // sprowadzał różne wysokości do jednej szerokości. Dobierz szerokość
+                    // do serii, zachowując proporcje i miejsce na półce. Bez rozciągania UV.
+                    int.TryParse(spec.Substring(7), out int seria);
+                    float wariant = ((seria * 7) % 11) / 10f;
+                    float szer = n >= 4 ? Mathf.Lerp(.208f, .225f, wariant) : Mathf.Lerp(.244f, .278f, wariant);
+                    skala = Mathf.Min(szer * K / bb.size.x, Mathf.Min((maxWys - .002f*K) / bb.size.y, (glebokosc - .002f*K) / bb.size.z));
+                }
+                else if (spec.StartsWith("sk:lek_")) skala = Mathf.Min(skala, .22f * K / bb.size.x);
+                else if (marketR1 && wys > 0f && bb.size.y * skala > maxWys)
+                {
+                    // W niskim segmencie mieści się mniejsza wersja tego samego produktu.
+                    // Przy większej różnicy wymiarów nadal wybieramy kolejny model.
+                    float dopasowanie = (maxWys - .002f * K) / bb.size.y;
+                    if (dopasowanie >= .85f * skala) skala = dopasowanie;
+                }
                 ext = bb.size.x * skala;
                 if (uzyte + ext > zostalo || bb.size.y * skala > maxWys || bb.size.z * skala > glebokosc)
                 { UnityEngine.Object.DestroyImmediate(o); break; }
                 o.transform.localScale *= skala;
                 o.transform.position = p + wzdl * (uzyte - bb.min.x * skala)
                     - Vector3.up * (bb.min.y * skala) - wglab * (bb.min.z * skala);
+                if (lek && 2f * bb.size.y * skala + .005f * K <= maxWys)
+                {
+                    // Druga sztuka leży na pierwszej. Współdzieli siatkę, materiały
+                    // i ten sam LOD regału. Żadnych dodatkowych świateł ani cieni.
+                    var drugie = UnityEngine.Object.Instantiate(o, parent, false);
+                    drugie.name = nazwa + " (drugie)";
+                    drugie.transform.position = o.transform.position + Vector3.up * (bb.size.y * skala);
+                    Postawione++; if (naLokal.ContainsKey(parent)) naLokal[parent]++;
+                }
             }
             else
             {
@@ -199,13 +226,13 @@ public static class BraxSklepyTowar
         return uzyte;
     }
 
-    static void Rzad(string[] a, Transform parent, Vector3 start, Vector3 wzdl, Vector3 wglab, float dl, float odstep, System.Random rng, float maxWys = 99f, float glebokosc = 0f)
+    static void Rzad(string[] a, Transform parent, Vector3 start, Vector3 wzdl, Vector3 wglab, float dl, float odstep, System.Random rng, float maxWys = 99f, float glebokosc = 0f, bool marketR1 = false)
     {
         if (a == null || a.Length == 0) return;
         float x = 0f; int i = rng.Next(a.Length), puste = 0;
         while (x < dl - .08f && puste < a.Length)
         {
-            float u = Postaw(a[i++ % a.Length], parent, start + wzdl * x, wzdl, wglab, dl - x, rng, maxWys, glebokosc);
+            float u = Postaw(a[i++ % a.Length], parent, start + wzdl * x, wzdl, wglab, dl - x, rng, maxWys, glebokosc, marketR1);
             if (u <= 0f)
             {
                 puste++;
@@ -218,8 +245,8 @@ public static class BraxSklepyTowar
     }
 
     public static void PolkaOdFrontu(string typ, Transform parent, Vector3 start, Vector3 wzdl, Vector3 wglab,
-        float dl, System.Random rng, float maxWys, float glebokosc)
-        => Rzad(Polki(typ), parent, start, wzdl, wglab, dl, .018f * K, rng, maxWys, glebokosc);
+        float dl, System.Random rng, float maxWys, float glebokosc, bool marketR1 = false)
+        => Rzad(Polki(typ), parent, start, wzdl, wglab, dl, .018f * K, rng, maxWys, glebokosc, marketR1);
 
     /// <summary>Jedna półka regału: start = lewy koniec półki na wierzchu, w połowie głębokości.</summary>
     public static void Polka(string typ, Transform parent, Vector3 start, Vector3 wzdl, Vector3 wglab, float dl, System.Random rng, float maxWys = 99f)

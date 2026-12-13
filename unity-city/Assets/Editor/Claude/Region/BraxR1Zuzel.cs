@@ -171,6 +171,7 @@ public static class BraxR1Zuzel
         vg.transform.SetPositionAndRotation(grunt, Quaternion.LookRotation(kierunek, Vector3.up));
         var v = vg.AddComponent<BraxVessel>();
         v.lad = true; v.zuzel = true; v.zuzelNumer = numer; v.zuzelKolor = kolor; v.label = "MOTOR ŻUŻLOWY " + numer;
+        v.skalaZuzla = K;
         v.waterY = -1000f; v.draft = 0f; v.wejscie = Vector3.zero; v.sit = true; v.dzwiek = "MOTOR";
         v.silnikZuzel = vg.AddComponent<BraxSilnikZuzel>();   // 10.12: dźwięk silnika żużlowego z syntezy (zamiast pętli „MOTOR”)
         v.stopka = 0f;                       // motocykl żużlowy nie ma stopki bocznej — stoi prosto

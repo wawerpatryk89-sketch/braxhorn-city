@@ -15,7 +15,7 @@ public sealed class BraxZuzelStart : MonoBehaviour
     public Vector3 srodek;                    // środek toru, wysokość nawierzchni przy krawężniku
     public Vector3 osA = Vector3.forward;     // wzdłuż prostych; na prostej startowej = kierunek jazdy
     public Vector3 osB = Vector3.right;       // w poprzek; prosta startowa leży po stronie ujemnej
-    public float hs = 33f, ae = 31f, bw = 38f, szProsta = 13f, szLuk = 17f, startV;
+    public float hs = 33f, ae = 29.93279f, bw = 36.65318f, szProsta = 12f, szLuk = 14.7f, startV;
     public float skala = 1f;                  // jednostek gry na metr
     public int okrazen = 4;
     public float rekordToru = 59.64f;         // rekord prawdziwego toru w Bydgoszczy (4 okrążenia, 8.05.2011)

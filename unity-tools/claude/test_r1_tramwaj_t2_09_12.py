@@ -56,7 +56,9 @@ class TramwajT2(unittest.TestCase):
         by = (A / "Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
         self.assertIn('Bezpiecznie("tramwaj T2 Starego Rynku", () => BraxRynekTramwajT2.Buduj(cityRoot));', by)
         ak = (A / "Editor/Claude/BraxR1SceneAcceptance.cs").read_text(encoding="utf-8")
-        self.assertIn("if(tram.Length<1||tram.Length>2)", ak)
+        self.assertIn("petle<1 || petle>2 || wahadla>1", ak)
+        self.assertIn("wahadla==1 && petle!=2", ak)
+        self.assertIn("t.przystanki.Length!=4", ak)
 
     @unittest.skipUnless(importlib.util.find_spec("tree_sitter_c_sharp"), "brak tree-sitter-c-sharp")
     def test_skladnia(self):

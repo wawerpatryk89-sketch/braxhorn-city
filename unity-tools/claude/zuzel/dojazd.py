@@ -7,7 +7,6 @@ pokazuje, że jedyna droga na tor prowadzi przez bramę (siatka nie „przecieka
 
     python3 dojazd.py <osiedle.bin> <osiedle_punkty.json>
 """
-import gzip
 import json
 import struct
 import sys
@@ -17,21 +16,40 @@ from pathlib import Path
 import numpy as np
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "osiedle_bdg"))
+from warstwa_stadionu import otworz_byd2
+
 KRATKA, ZAPAS = .25, 2            # siatka 0,25 m; poszerzenie przeszkód o 2 kratki (motor ma ok. 0,7 m szerokości)
 BEZ_KOLIZJI_OD = ("okno", "balustrada", "szyba_", "dj_", "ej_", "pz_ros_", "rynna", "st_swiatlo", "st_wykl")
 BEZ_KOLIZJI = {"pcv", "opaska", "parapet", "stal", "stal_balustrada", "rura_gaz", "linia_biala", "lampa", "tabliczka", "domofon", "kratka", "obrobka",
                "kp_alu", "kub_folia", "pw_kwiaty", "pw_bambus", "pw_trawa_ozd", "pw_drzewko", "st_siatka", "st_tasma"}
 
 
+def siatki(bin_path, naglowek=None):
+    """Czytaj po jednej siatce. Test kolizji i kontrola taśmy używają tej samej geometrii."""
+    with otworz_byd2(bin_path, "rb") as plik:
+        def liczba():
+            return struct.unpack("<I", plik.read(4))[0]
+        if plik.read(4) != b"BYD2":
+            raise ValueError("Brak nagłówka BYD2")
+        opis = plik.read(liczba())
+        if naglowek is not None:
+            naglowek.update(json.loads(opis))
+        for _ in range(liczba()):
+            g = plik.read(liczba()).decode().split("#")[0]
+            m = plik.read(liczba()).decode()
+            nv, ni = liczba(), liczba()
+            v = np.frombuffer(plik.read(nv * 56), "<f4", nv * 14).reshape(-1,14)
+            idx = np.frombuffer(plik.read(ni * 4), "<u4", ni).reshape(-1,3)
+            yield g, m, v[:, :3], idx
+        if plik.read(1):
+            raise ValueError("Dodatkowe dane po siatkach")
+
+
 def przeszkody(bin_path, x0, z0, nx, nz):
-    d = gzip.decompress(Path(bin_path).read_bytes()); hl = struct.unpack_from("<i", d, 4)[0]; off = 8 + hl; ns = struct.unpack_from("<i", d, off)[0]; off += 4
     zaj = np.zeros((nx, nz), bool)
-    for _ in range(ns):
-        l = struct.unpack_from("<i", d, off)[0]; off += 4 + l
-        l = struct.unpack_from("<i", d, off)[0]; m = d[off + 4:off + 4 + l].decode(); off += 4 + l
-        nv, ni = struct.unpack_from("<ii", d, off); off += 8
-        v = np.frombuffer(d, "<f4", nv * 14, off).reshape(-1, 14)[:, :3].astype(float); off += nv * 56
-        idx = np.frombuffer(d, "<u4", ni, off).reshape(-1, 3); off += ni * 4
+    for _, m, xyz, idx in siatki(bin_path):
+        nv = len(xyz)
+        v = xyz.astype(float)
         if nv == 0 or m in BEZ_KOLIZJI or m.startswith(BEZ_KOLIZJI_OD): continue
         if v[:, 0].max() < x0 or v[:, 0].min() > x0 + nx * KRATKA or v[:, 2].max() < z0 or v[:, 2].min() > z0 + nz * KRATKA: continue
         T = v[idx]                                                                    # (n, 3, 3)
@@ -81,9 +99,20 @@ def sprawdz(bin_path, punkty_path):
     boksy = {w[6]: wyjazd(w) for w in motory}
     # Przejścia sprawdzamy od strony ulicy i z miasta za trybuną, na szerokości pieszego.
     wejscia = {}
-    os_v = json.loads(Path(punkty_path).with_name("osiedle_opis.json").read_text(encoding="utf-8"))["stadion"]["trybuna_glowna"]["wejscie"]["os_v"]
-    for nazwa, v, w0, w1 in (("Sportowa", os_v, -108., -56.), ("trybuna_B", -33.6, 53., 75.)):
-        wejscia[nazwa] = all(odw[kom(S.L2(v + dv, w))] for w in np.arange(w0, w1, KRATKA / 2) for dv in (-.33, 0., .33))
+    info = json.loads(Path(punkty_path).with_name("osiedle_opis.json").read_text(encoding="utf-8"))["stadion"]["trybuna_glowna"]["wejscie"]
+    def droga(punkty):
+        for a,b in zip(punkty,punkty[1:]):
+            p, q = np.array(a), np.array(b)
+            dl = np.linalg.norm(q - p)
+            n = np.array([(q-p)[1],(p-q)[0]]) / dl
+            for x in np.linspace(p,q,int(np.ceil(2 * dl / KRATKA))+1):
+                if not all(odw[kom(S.L2(*(x+n*dv)))] for dv in (-.33,0.,.33)):
+                    return False
+        return True
+    v, w = info["os_v"], info["rozgalezienie_w"]
+    wejscia["Sportowa"] = all(droga([(v,-108.),(v,w),(bok,w),(bok,info["wyjscie_w"])])
+                               for bok in info["obejscia_v"])
+    wejscia["trybuna_B"] = droga([(-33.6,53.),(-33.6,75.)])
     g2 = gr.copy(); bx, bz = kom(S.L2(S.HS + 9.0, S.BW + 16.0)); r = int(6 / KRATKA)                  # brama wjazdowa zamknięta
     g2[max(0, bx - r):bx + r, max(0, bz - r):bz + r] = True
     odw2 = obszar(g2, tor)

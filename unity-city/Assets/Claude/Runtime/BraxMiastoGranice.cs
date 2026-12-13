@@ -172,8 +172,50 @@ public static class BraxMiastoGranice
     /// <summary>Czy punkt leży w prostokącie grywalnym.</summary>
     public static bool Wewnatrz(float x, float z, float zapas = 0f) => x >= X0 - zapas && x <= X1 + zapas && z >= Z0 - zapas && z <= Z1 + zapas;
 
-    /// <summary>Czy punkt jest grywalny: w prostokącie i poza wycięciami (woda też — na morzu granicę robi nabrzeże).</summary>
-    public static bool Grywalny(float x, float z)
+    // Działki już pokryte terenem BYD2. Przesuwamy tylko ogrodzenie i kolizję.
+    // Nie dublujemy gruntu ani roślinności za płotem. Współrzędne lokalne w metrach.
+    static Rect TloOsiedla(float x0, float z0, float x1, float z1)
+    {
+        // Domknij różnicę zaokrągleń między granicami osiedla i oknem w terenie.
+        return Rect.MinMaxRect(x0 <= -768f ? X0 : -145.9f + x0 * 1.294f,
+            z0 <= -254f ? Z1Miasta : 508.8f + z0 * 1.294f,
+            x1 >= 228f ? OsiedleX1 : -145.9f + x1 * 1.294f, z1 >= 300f ? Z1Osiedla : 508.8f + z1 * 1.294f);
+    }
+
+    static Rect TloRynku(float x0, float z0, float x1, float z1)
+    {
+        return Rect.MinMaxRect(x0 <= -420f ? MiastoBX0 : -328.5f + x0 * 1.294f,
+            1481.35f + z0 * 1.294f, -328.5f + x1 * 1.294f, 1481.35f + z1 * 1.294f);
+    }
+
+    public static readonly Rect[] BydgoszczTlo =
+    {
+        // Przy Chopina obrysy w217960267 i w375120440 wystawały poza obszar gry.
+        // Zachowaj ich pełne fasady po drugiej stronie płotu.
+        TloOsiedla(-768f, 89f, -753f, 120f),
+        // Zieleń za Wyszyńskiego, poza jezdnią, chodnikami i przystankami.
+        TloOsiedla(214f, -254f, 228f, -137f),
+        TloOsiedla(202f, -220f, 214f, -182f),
+        // Za zabudową, w trawie na północ od osiedla. Pozostaje sześć przejazdów.
+        TloOsiedla(115f, 265f, 147f, 300f),
+        TloOsiedla(201f, 278f, 220f, 300f),
+        // Dwie wnęki na zachodzie i domknięcie istniejącej północnej granicy Rynku.
+        TloRynku(-420f, -250f, -400f, -120f),
+        TloRynku(-420f, -410f, -385f, -380f),
+        TloRynku(-337f, 89f, -310f, 107f),
+    };
+
+    public static bool WTleBydgoszczy(float x, float z)
+    {
+        var p = new Vector2(x, z);
+        foreach (var w in BydgoszczTlo) if (w.Contains(p)) return true;
+        return false;
+    }
+
+    public static bool Grywalny(float x, float z) => Zabudowa(x, z) && !WTleBydgoszczy(x, z);
+
+    /// <summary>Gdzie istnieje teren miasta, także na zamkniętych działkach za ogrodzeniem.</summary>
+    public static bool Zabudowa(float x, float z)
     {
         if (WFaweli(x, z)) return true;
         if (!Wewnatrz(x, z)) return false;

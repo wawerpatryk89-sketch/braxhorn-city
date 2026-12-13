@@ -117,9 +117,11 @@ public static class BraxR1Obraz
         }
         var g = new GameObject("CLAUDE obraz rejonu: ekspozycja i słońce (minimum Osiedle)"); g.transform.SetParent(root, false);
         var o = g.AddComponent<BraxObrazRejonu>(); o.ekspozycja = Ekspozycja; o.slonce = sun; o.slonceZewnatrz = sun ? sun.intensity : 1f;
+        try { BraxR1Niebo.Przypisz(o); }
+        catch (System.Exception e) { Debug.LogWarning("DO POPRAWKI BRAX_R1_HDR " + e.Message); }
         o.swiatloSlonce = SloncePion / (PbrSlonce / Mathf.PI * Lum(PbrBarwaSlonca.linear));
         o.swiatloNiebo = NieboGora / (PbrNiebo * Lum(PbrBarwaNieba.linear));
-        o.odbicieNiebaWCieniu = .24f; // dodatkowy udział światła rozproszonego na pionowej ścianie w pełnym cieniu
+        o.odbicieNiebaWCieniu = 0f; // jak BraxChampionsSwiatlo w MM #115, bez drugiej porcji światła nieba
         o.slonceWewnatrz = staraMoc > 0f ? staraMoc : .75f; o.bezZmian = bezZmian;
         // porównanie z minimum (ZASADA-OBRAZ-MINIMUM-OSIEDLE pkt 1)
         void P(string co, bool ok, string ile) => l.Add((ok ? "OK " : "PONIŻEJ ") + co + " " + ile);

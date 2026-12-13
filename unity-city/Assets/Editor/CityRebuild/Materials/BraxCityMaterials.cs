@@ -166,6 +166,71 @@ public static partial class BraxCityMaterials
 
     // Copy external image sources before changing import settings. Subasset textures
     // stay referenced with glTFast's existing encoding; neither source nor importer is edited.
+    // R1. Ten sam komplet w obu bibliotekach (kolor, normalna GL i ARM).
+    // Znacznik kopii chroni mapy przed drugim limitem 1K po zapisie świata.
+    const string PrefiksR1 = "r1_blisko_";
+    public static bool BliskaKopiaR1(string path) =>
+        path.StartsWith(TextureFolder + "/" + PrefiksR1, StringComparison.Ordinal);
+
+    // Oznakowanie ma własną alfę, priorytet mipów i UV. Nie stosujemy ustawień
+    // powtarzalnego tynku do numerów stadionu ani grafik na witrynach.
+    const string PrefiksNapisuR1 = "r1_napis_";
+    public static bool NapisR1(string path) =>
+        path.StartsWith(TextureFolder + "/" + PrefiksNapisuR1, StringComparison.Ordinal);
+
+    static bool GrafikaR1(string path, string role)
+    {
+        if (role != "colour" || BraxRejonBuildu.Rejon != "miasto" ||
+            EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android) return false;
+        if (!path.EndsWith(".png", StringComparison.OrdinalIgnoreCase)) return false;
+        if (path.StartsWith("Assets/Source/Claude/Bydgoszcz/", StringComparison.Ordinal) ||
+            path.StartsWith("Assets/Source/Claude/Zuzel/numery/", StringComparison.Ordinal)) return true;
+        const string bdg = "Assets/Source/Prywatne/Miasto/bydgoszcz_";
+        if (!path.StartsWith(bdg, StringComparison.Ordinal)) return false;
+        string grupa = Path.GetFileName(Path.GetDirectoryName(path));
+        return grupa == "bydgoszcz_market" || grupa == "bydgoszcz_szyldy" || grupa == "bydgoszcz_mural" ||
+            grupa == "bydgoszcz_podwale" || grupa == "bydgoszcz_mural_wysz5" || grupa == "bydgoszcz_golden_dragon";
+    }
+
+    // Tylko grafiki wielkości ściany. CopyAsset kopiuje pełny plik
+    // źródłowy nawet przy podglądzie ograniczonym do 1K w edytorze.
+    static int LimitKopiiR1(string sourcePath, TextureImporter kopia)
+    {
+        if (!NapisR1(kopia.assetPath)) return 2048;
+        switch (Path.GetFileNameWithoutExtension(sourcePath))
+        {
+            case "gd_mural":
+            case "mural_zawisza":
+            case "pw_mural":
+            case "mural_wysz5":
+            case "napis_mural_wysz5":
+                kopia.GetSourceTextureWidthAndHeight(out int w, out int h);
+                return Mathf.Max(w, h) > 2048 ? 4096 : 2048;
+            default: return 2048;
+        }
+    }
+
+    static bool SkanR1(string path, string role)
+    {
+        if (BraxRejonBuildu.Rejon != "miasto" || EditorUserBuildSettings.activeBuildTarget != BuildTarget.Android)
+            return false;
+        if (role != "colour" && role != "normal" && role != "linear") return false;
+        if (path.StartsWith("Assets/Source/Claude/PolyHaven/textures/", StringComparison.Ordinal))
+        {
+            string plik = Path.GetFileName(path);
+            return plik == "diffuse.jpg" || plik == "normal.jpg" || plik == "arm.jpg";
+        }
+        if (path.StartsWith("Assets/Source/Claude/Osiedle/textures/grass004/", StringComparison.Ordinal))
+        {
+            string plik = Path.GetFileName(path);
+            return plik == "albedo.jpg" || plik == "normal.jpg" || plik == "arm.png";
+        }
+        if (!path.StartsWith("Assets/Source/CityRebuild/textures/", StringComparison.Ordinal)) return false;
+        return path.EndsWith("_diff_2k.jpg", StringComparison.Ordinal)
+            || path.EndsWith("_nor_gl_2k.png", StringComparison.Ordinal)
+            || path.EndsWith("_arm_2k.jpg", StringComparison.Ordinal);
+    }
+
     static Texture CityTexture(Texture source, string role)
     {
         if (!source) return null;
@@ -184,14 +249,21 @@ public static partial class BraxCityMaterials
         }
         EnsureFolder(TextureFolder);
         string version = AssetDatabase.GetAssetDependencyHash(sourcePath).ToString();
-        string destination = TextureFolder + "/" + SafeName(source.name) + "_" + role + "_"
+        string destination = TextureFolder + "/" + (SkanR1(sourcePath, role) ? PrefiksR1 : GrafikaR1(sourcePath, role) ? PrefiksNapisuR1 : "") + SafeName(source.name) + "_" + role + "_"
                              + Hash128.Compute(key + "|" + version) + extension;
-        if (!File.Exists(destination))
+        bool nowy = !File.Exists(destination);
+        if (nowy && !AssetDatabase.CopyAsset(sourcePath, destination))
+            throw new IOException("Cannot create city texture variant: " + sourcePath);
+        var importer = AssetImporter.GetAtPath(destination) as TextureImporter;
+        if (!importer) throw new InvalidOperationException("City texture importer missing: " + destination);
+        if (BliskaKopiaR1(destination))
         {
-            if (!AssetDatabase.CopyAsset(sourcePath, destination))
-                throw new IOException("Cannot create city texture variant: " + sourcePath);
-            var importer = AssetImporter.GetAtPath(destination) as TextureImporter;
-            if (!importer) throw new InvalidOperationException("City texture importer missing: " + destination);
+            // Pierwszy import ustawia BraxR1PbrImport. Starszą kopię popraw tylko raz.
+            if (UstawSkanR1(importer, role == "colour")) importer.SaveAndReimport();
+        }
+        else if (nowy)
+        {
+            int limit = LimitKopiiR1(sourcePath, importer);
             // Original PNG/JPG normal bytes are RGB XYZ; do not decode them as DXT5nm.
             importer.textureType = TextureImporterType.Default;
             bool colour = role.StartsWith("colour",StringComparison.Ordinal);
@@ -199,7 +271,7 @@ public static partial class BraxCityMaterials
             importer.mipmapEnabled = true;
             importer.isReadable = false;
             importer.npotScale = TextureImporterNPOTScale.None;
-            importer.maxTextureSize = 2048;
+            importer.maxTextureSize = limit;
             importer.anisoLevel = 8;                                      // 7.12: jak Miasto Mistrzów (było 4)
             importer.filterMode = FilterMode.Trilinear; // również w sektorach dogrywanych po Awake
             importer.streamingMipmaps = true;
@@ -217,28 +289,57 @@ public static partial class BraxCityMaterials
             web.format = alpha ? TextureImporterFormat.ETC2_RGBA8 : TextureImporterFormat.ETC2_RGB4;
             web.compressionQuality = 90;
             importer.SetPlatformTextureSettings(web);
-            UstawAndroid(importer);
+            UstawAndroid(importer, limit);
             importer.SaveAndReimport();
         }
-        else if (AssetImporter.GetAtPath(destination) is TextureImporter istniejacy && UstawAndroid(istniejacy)) istniejacy.SaveAndReimport();
+        else
+        {
+            int limit = LimitKopiiR1(sourcePath, importer);
+            bool napraw = NapisR1(importer.assetPath) && importer.maxTextureSize != limit;
+            if (napraw) importer.maxTextureSize = limit;
+            if (UstawAndroid(importer, limit) || napraw) importer.SaveAndReimport();
+        }
         var result = AssetDatabase.LoadAssetAtPath<Texture2D>(destination);
         if (!result) throw new InvalidOperationException("City texture variant did not import: " + destination);
         Textures[key] = result;
         return result;
     }
 
-    // 7.12 (właściciel: „mapy, cały mechanizm z miasta mistrzów, jak chodzi o tekstury”): import map PBR miasta na telefon jak
-    // Miasto Mistrzów (BraxChampionsTextureImport): Android 2048 px, ASTC 6×6 (3,56 bit/px — ta sama rozdzielczość przy ~45 %
-    // pamięci i wagi ASTC 4×4 z CompressedHQ), filtr anizotropowy 8, mipmapy strumieniowane. Jakość kompresji 50 (Mistrzowie 100 —
-    // przy ~800 mapach miasta tryb najdokładniejszy wydłużyłby krok Unity o dziesiątki minut przy limicie 285 min).
-    // true = ustawienia zmienione (trzeba ponownie zaimportować).
-    static bool UstawAndroid(TextureImporter importer)
+    // CityStaticPBR czyta normalne RGB GL bez pakowania i liniowe kanały ARM.
+    // Limit jest górny. Nie powiększamy skanów 1K ani nie zmieniamy oryginału.
+    internal static bool UstawSkanR1(TextureImporter t, bool kolor)
+    {
+        bool zmiana = t.textureType != TextureImporterType.Default || t.textureShape != TextureImporterShape.Texture2D
+            || t.sRGBTexture != kolor || !t.mipmapEnabled || t.isReadable || t.maxTextureSize != 2048
+            || t.wrapMode != TextureWrapMode.Repeat || t.npotScale != TextureImporterNPOTScale.None
+            || t.alphaSource != TextureImporterAlphaSource.None || t.streamingMipmapsPriority != 0
+            || t.textureCompression != TextureImporterCompression.CompressedHQ;
+        if (zmiana)
+        {
+            t.textureType = TextureImporterType.Default;
+            t.textureShape = TextureImporterShape.Texture2D;
+            t.sRGBTexture = kolor;
+            t.alphaSource = TextureImporterAlphaSource.None;
+            t.mipmapEnabled = true;
+            t.isReadable = false;
+            t.maxTextureSize = 2048;
+            t.npotScale = TextureImporterNPOTScale.None;
+            t.wrapMode = TextureWrapMode.Repeat;
+            t.textureCompression = TextureImporterCompression.CompressedHQ;
+            t.streamingMipmapsPriority = 0;
+        }
+        return UstawAndroid(t) || zmiana;
+    }
+
+    static bool UstawAndroid(TextureImporter importer, int limit = 2048)
     {
         var a = importer.GetPlatformTextureSettings("Android");
-        bool zmiana = !a.overridden || a.maxTextureSize != 2048 || a.format != TextureImporterFormat.ASTC_6x6 || a.compressionQuality != 50
+        int jakosc = BliskaKopiaR1(importer.assetPath) ? 100 : 50;
+        if (NapisR1(importer.assetPath)) jakosc = 100;
+        bool zmiana = !a.overridden || a.maxTextureSize != limit || a.format != TextureImporterFormat.ASTC_6x6 || a.compressionQuality != jakosc
                       || importer.anisoLevel != 8 || !importer.streamingMipmaps || importer.filterMode != FilterMode.Trilinear;
         if (!zmiana) return false;
-        a.name = "Android"; a.overridden = true; a.maxTextureSize = 2048; a.format = TextureImporterFormat.ASTC_6x6; a.compressionQuality = 50;
+        a.name = "Android"; a.overridden = true; a.maxTextureSize = limit; a.format = TextureImporterFormat.ASTC_6x6; a.compressionQuality = jakosc;
         importer.SetPlatformTextureSettings(a);
         importer.anisoLevel = 8; importer.streamingMipmaps = true; importer.filterMode = FilterMode.Trilinear;
         return true;

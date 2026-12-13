@@ -133,15 +133,22 @@ public static class BraxClaudeObszary
                     if (t == w) { wezly.Remove(w); continue; }
                     t.SetParent(null, true); zostawione++;
                 }
-        // 2) drzwi z przenoszonych poddrzew znikają z tablicy świata (działają przez rejestr BraxCityDoor.All)
-        foreach (var world in main.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BraxCityWorld>(true)))
-            world.doors = world.doors.Where(d => d && !wezly.Any(w => d.transform.IsChildOf(w))).ToArray();
-        // 2b) kopia z daleka z tych samych węzłów (zanim odejdą do sceny obszaru); błąd kopii nie blokuje podziału
+        // 2) Budynek nad ziemią zostaje w scenie, gdy nie uda się utworzyć kopii.
+        // Sprawdź to przed zmianą listy drzwi świata. Wnętrza z założenia nie mają kopii.
         if (zDalekaKomorka > 0f)
         {
-            try { BraxClaudeZDaleka.Utworz(main, nazwaSceny, wezly, zDalekaKomorka, zDalekaMaxTris, folder); }
+            GameObject kopia = null;
+            try { kopia = BraxClaudeZDaleka.Utworz(main, nazwaSceny, wezly, zDalekaKomorka, zDalekaMaxTris, folder); }
             catch (Exception e) { Debug.LogWarning("DO POPRAWKI: kopia z daleka " + nazwaSceny + ": " + e); }
+            if (!kopia && nazwaSceny.StartsWith(BraxCityZoneRegistry.BuildingPrefix, StringComparison.Ordinal))
+            {
+                Debug.LogWarning("BRAXHORN_BUDYNEK_ZOSTAJE " + nazwaSceny + ": brak kopii z daleka");
+                return null;
+            }
         }
+        // Drzwi z przenoszonych poddrzew znikają z tablicy świata (działają przez rejestr BraxCityDoor.All)
+        foreach (var world in main.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BraxCityWorld>(true)))
+            world.doors = world.doors.Where(d => d && !wezly.Any(w => d.transform.IsChildOf(w))).ToArray();
         // 3) granice obszaru i statystyka
         Bounds gr = default; bool any = false; int rend = 0; long tris = 0;
         foreach (var w in wezly)

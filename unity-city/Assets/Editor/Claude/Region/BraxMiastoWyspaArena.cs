@@ -134,8 +134,8 @@ internal static partial class BraxMiastoWyspa
         apAlu = BraxMiastoA.Mat("Arena premium: aluminium lizen (anodowane)", new Color(.56f, .58f, .60f), .35f, .8f);
         apGranit = BraxMiastoA.Tex("Arena premium: granit cokołu (grafit)", 1.6f, new Color(.9f, .9f, .9f), new Color(.45f, .45f, .45f), .7f, "granite_tile", "granite_tile_04");   // 12.11: bez brązowych płytek granite_tile_02
         apPanel = BraxMiastoA.Mat("Arena premium: szkło emaliowane grafit (pas, attyka)", new Color(.16f, .19f, .22f), .3f, .3f);
-        apAkust = BraxMiastoA.Mat("Arena premium: panele akustyczne ścian (grafit)", new Color(.12f, .125f, .13f), .9f);
-        apStrop = BraxMiastoA.Mat("Arena premium: strop hali (czarny akustyczny)", new Color(.035f, .035f, .04f), .95f);
+        apAkust = BraxR1Wykonczenia.Akustyczne("Arena premium: panele akustyczne ścian (grafit)", new Color(.12f, .125f, .13f), .9f);
+        apStrop = BraxR1Wykonczenia.Akustyczne("Arena premium: strop hali (czarny akustyczny)", new Color(.035f, .035f, .04f), .95f);
         apBeton = BraxMiastoA.Tex("Arena premium: beton prefabrykatów trybun", 2.4f, new Color(.80f, .80f, .78f), new Color(.55f, .55f, .54f), .85f, "concrete_wall_008", "concrete_floor_02");
         apPosadzka = BraxMiastoA.Mat("Arena premium: posadzka hali (żywica grafit)", new Color(.15f, .15f, .16f), .5f);
         apKamien = BraxMiastoA.Tex("Arena premium: posadzka holu (płyty wielkoformatowe)", 2.4f, new Color(1.0f, 1.0f, 1.0f), new Color(.75f, .74f, .72f), .45f, "large_floor_tiles_02", "marble_01", "granite_tile_04");
@@ -146,12 +146,12 @@ internal static partial class BraxMiastoWyspa
         apLit = BraxMiastoA.Swieci("Arena: litery szyldu (podświetlane)", Color.white, new Color(2f, 2f, 2f));
         apBoki = BraxMiastoA.Mat("Arena: boki liter (grafit)", new Color(.05f, .05f, .06f), .45f, .6f);
         apZnak = BraxMiastoA.Swieci("Arena premium: znak wyjścia (zielony)", new Color(.05f, .7f, .25f), new Color(.1f, 1.4f, .45f));
-        apTynk = BraxMiastoA.Mat("Arena premium: ściany wnętrz (farba biała)", new Color(.9f, .9f, .88f), .9f);
+        apTynk = BraxR1Wykonczenia.Tynk("Arena premium: ściany wnętrz (farba biała)", new Color(.9f, .9f, .88f), .9f);
         apPlytki = BraxMiastoA.Tex("Arena WC: płytki ścian (białe, długie — long_white_tiles)", 1.0f, new Color(1.05f, 1.05f, 1.05f), new Color(.92f, .92f, .9f), .25f, "long_white_tiles", "floor_tiles_02");
         apCeram = BraxMiastoA.Mat("Arena premium: ceramika sanitarna", new Color(.96f, .96f, .95f), .15f);
         apChrom = BraxMiastoA.Mat("Arena premium: chrom", new Color(.84f, .85f, .87f), .12f, .95f);
         apHpl = BraxMiastoA.Mat("Arena premium: płyty HPL kabin (grafit)", new Color(.16f, .17f, .18f), .5f, .1f);
-        apSufitM = BraxMiastoA.Mat("Arena premium: sufit podwieszany (biały)", new Color(.92f, .92f, .9f), .9f);
+        apSufitM = BraxR1Wykonczenia.Sufit("Arena premium: sufit podwieszany (biały)", new Color(.92f, .92f, .9f), .9f, true);
         apLedSufit = BraxMiastoA.Swieci("Arena premium: panel LED sufitowy", new Color(.95f, .95f, .92f), new Color(1.6f, 1.6f, 1.5f));
         apGuma = BraxMiastoA.Tex("Arena premium: posadzka sportowa (guma grafit)", 1.0f, new Color(1.5f, 1.5f, 1.5f), new Color(.12f, .12f, .13f), .85f, "rubber_tiles");   // 12.11: płyty gumowe z fugą (było: gładki kolor)
         apDab = BraxMiastoA.Tex("Arena premium: dąb olejowany (ławki, blaty)", 1.8f, new Color(.82f, .74f, .62f), new Color(.62f, .48f, .32f), .55f, "wood_floor", "wooden_planks");

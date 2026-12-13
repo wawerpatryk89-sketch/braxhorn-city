@@ -78,7 +78,7 @@ jobs:
       run: |
         # 24.11 (build 45304516914): fetch_region liczy tekstury pochodne (lakier_blacha, plyty_szare, tynki Bydgoszczy) w numpy —
         # bez niego „BRAK TEKSTURY … No module named 'numpy'” i osiedle/Stary Rynek w gładkich kolorach
-        python3 -m pip install --disable-pip-version-check Pillow==11.3.0 numpy==2.3.5
+        python3 -m pip install --disable-pip-version-check Pillow==11.3.0 numpy==2.2.6 opencv-python-headless==4.12.0.88
         python3 unity-tools/claude/fetch_polyhaven.py
         python3 unity-tools/claude/fetch_region.py
         python3 unity-tools/claude/fetch_morze_mistrzow.py
@@ -291,6 +291,24 @@ jobs:
         node unity-tools/claude/dekoduj_glb.mjs public/assets/cars-src unity-city/Assets/Source/Claude/Auta || echo "DO POPRAWKI: dekodowanie aut"
         python3 unity-tools/claude/autorzy.py
         python3 unity-tools/claude/odchudzanie_modeli.py
+    - name: Miasto R1 — pamięć źródeł HDR i pasma gór
+      if: github.event.inputs.rejon != 'osiedle'
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: |
+          unity-city/Assets/Source/Claude/Miasto/sky/sunflowers_puresky_4k.hdr
+          unity-city/Assets/Source/Claude/Miasto/sky/panorama_gory.png
+          unity-city/Assets/Source/Claude/Miasto/sky/panorama_gory.json
+        key: r1-sky-${{ hashFiles('unity-tools/claude/r1_panorama_hdr.py') }}
+    - name: Miasto R1 — panorama i podwórza z aktualnej siatki Rynku
+      if: github.event.inputs.rejon != 'osiedle'
+      run: |
+        python3 unity-tools/claude/r1_panorama_hdr.py || echo "::warning::R1 — nie udało się przygotować HDR"
+        if python3 -m pip install --disable-pip-version-check shapely==2.1.2; then
+          python3 unity-tools/claude/rynek_bdg/dziedzince.py || echo "::warning::R1 — zachowano źródłową siatkę Rynku"
+        else
+          echo "::warning::R1 — brak Shapely do otwarcia dziedzińców"
+        fi
     - name: Rejon buildu i klucz pamieci rejonu (PO wszystkich krokach przygotowujacych zasoby, PRZED Unity)
       id: rejon
       env:
@@ -676,6 +694,24 @@ jobs:
         node unity-tools/claude/dekoduj_glb.mjs public/assets/cars-src unity-city/Assets/Source/Claude/Auta || echo "DO POPRAWKI: dekodowanie aut"
         python3 unity-tools/claude/autorzy.py
         python3 unity-tools/claude/odchudzanie_modeli.py
+    - name: Miasto R1 — pamięć źródeł HDR i pasma gór
+      if: github.event.inputs.rejon != 'osiedle'
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: |
+          unity-city/Assets/Source/Claude/Miasto/sky/sunflowers_puresky_4k.hdr
+          unity-city/Assets/Source/Claude/Miasto/sky/panorama_gory.png
+          unity-city/Assets/Source/Claude/Miasto/sky/panorama_gory.json
+        key: r1-sky-${{ hashFiles('unity-tools/claude/r1_panorama_hdr.py') }}
+    - name: Miasto R1 — panorama i podwórza z aktualnej siatki Rynku
+      if: github.event.inputs.rejon != 'osiedle'
+      run: |
+        python3 unity-tools/claude/r1_panorama_hdr.py || echo "::warning::R1 — nie udało się przygotować HDR"
+        if python3 -m pip install --disable-pip-version-check shapely==2.1.2; then
+          python3 unity-tools/claude/rynek_bdg/dziedzince.py || echo "::warning::R1 — zachowano źródłową siatkę Rynku"
+        else
+          echo "::warning::R1 — brak Shapely do otwarcia dziedzińców"
+        fi
     - name: Rejon buildu i klucz pamieci rejonu (PO wszystkich krokach przygotowujacych zasoby, PRZED Unity)
       id: rejon
       env:
@@ -1446,6 +1482,7 @@ jobs:
         retention-days: 3
         if-no-files-found: error
     - name: Zachowaj podpisany APK także w Actions
+      id: r1_paczka
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       with:
         name: r1-apk-${{ env.R1_VERSION }}-${{ github.run_id }}-${{ github.run_attempt }}
@@ -1455,15 +1492,24 @@ jobs:
         if-no-files-found: error
     - name: Udostępnij jeden sprawdzony APK R1
       env:
+        R1_LINK: ${{ steps.r1_paczka.outputs.artifact-url }}
         GH_TOKEN: ${{ github.token }}
       run: |
         set -euo pipefail
+        expected="braxhorn-miastogl-${R1_SOURCE:0:7}.apk"
+        bytes=$(stat -c %s "build/Android/dostawa/$expected")
+        if (( bytes >= 2147483648 )); then
+          # Limit pojedynczego pliku Releases. Pełny APK przeszedł te same
+          # kontrole i został już zapisany w Actions. Nie zmniejszaj grafiki.
+          test -n "$R1_LINK"
+          echo "APK R1 ($bytes B) • [Pobierz pełną paczkę z Actions]($R1_LINK)" >> "$GITHUB_STEP_SUMMARY"
+          sha256sum "build/Android/dostawa/$expected" >> "$GITHUB_STEP_SUMMARY"
+          exit 0
+        fi
         gh release upload claude-region-preview build/Android/dostawa/*.apk --repo "$GITHUB_REPOSITORY" --clobber
         if compgen -G 'build/Android/dostawa/*.txt' >/dev/null; then
           gh release upload claude-region-preview build/Android/dostawa/*.txt --repo "$GITHUB_REPOSITORY" --clobber
         fi
-        expected="braxhorn-miastogl-${R1_SOURCE:0:7}.apk"
-        bytes=$(stat -c %s "build/Android/dostawa/$expected")
         gh release view claude-region-preview --repo "$GITHUB_REPOSITORY" --json assets | jq -e --arg n "$expected" --argjson b "$bytes" 'any(.assets[]; .name == $n and .size == $b and .state == "uploaded")'
 
   scene-only-unity6:
@@ -1669,6 +1715,24 @@ jobs:
         node unity-tools/claude/dekoduj_glb.mjs public/assets/cars-src unity-city/Assets/Source/Claude/Auta || echo "DO POPRAWKI: dekodowanie aut"
         python3 unity-tools/claude/autorzy.py
         python3 unity-tools/claude/odchudzanie_modeli.py
+    - name: Miasto R1 — pamięć źródeł HDR i pasma gór
+      if: github.event.inputs.rejon != 'osiedle'
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: |
+          unity-city/Assets/Source/Claude/Miasto/sky/sunflowers_puresky_4k.hdr
+          unity-city/Assets/Source/Claude/Miasto/sky/panorama_gory.png
+          unity-city/Assets/Source/Claude/Miasto/sky/panorama_gory.json
+        key: r1-sky-${{ hashFiles('unity-tools/claude/r1_panorama_hdr.py') }}
+    - name: Miasto R1 — panorama i podwórza z aktualnej siatki Rynku
+      if: github.event.inputs.rejon != 'osiedle'
+      run: |
+        python3 unity-tools/claude/r1_panorama_hdr.py || echo "::warning::R1 — nie udało się przygotować HDR"
+        if python3 -m pip install --disable-pip-version-check shapely==2.1.2; then
+          python3 unity-tools/claude/rynek_bdg/dziedzince.py || echo "::warning::R1 — zachowano źródłową siatkę Rynku"
+        else
+          echo "::warning::R1 — brak Shapely do otwarcia dziedzińców"
+        fi
     - name: Rejon buildu i klucz pamieci rejonu (PO wszystkich krokach przygotowujacych zasoby, PRZED Unity)
       id: rejon
       env:

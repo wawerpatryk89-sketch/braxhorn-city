@@ -284,30 +284,51 @@ public static class BraxRegion
                File.Exists("Assets/Source/CityRebuild/textures/" + slug + "/2k/" + slug + "_diff_2k.jpg");
     }
 
-    /// <summary>
-    /// Materiał PBR z tekstur Poly Haven. Pierwszy dostępny slug z listy; metres = ile metrów
-    /// świata na jedno powtórzenie tekstury. Brak wszystkich slugów = wyjątek (krok zgłosi błąd).
-    /// </summary>
+    internal static bool PelnyZestaw(string slug)
+    {
+        string ph = PH + "textures/" + slug + "/";
+        if (File.Exists(ph + "diffuse.jpg") && File.Exists(ph + "normal.jpg") && File.Exists(ph + "arm.jpg")) return true;
+        string cr = "Assets/Source/CityRebuild/textures/" + slug + "/2k/" + slug;
+        return File.Exists(cr + "_diff_2k.jpg") && File.Exists(cr + "_nor_gl_2k.png") && File.Exists(cr + "_arm_2k.jpg");
+    }
+
+    // Szukaj pełnego zestawu także w drugim katalogu i w kolejnych skanach.
+    // Kolor bez map zachowaj dopiero po sprawdzeniu wszystkich źródeł.
     public static Material Pbr(string name, float metres, Color? tint, params string[] slugs)
     {
+        string wybrany = null;
+        Texture2D d = null, n = null, a = null;
+        int najlepszy = 0;
+        void Kandydat(string id, string kolor, string normalna, string arm)
+        {
+            if (najlepszy == 3 || !File.Exists(kolor)) return;
+            var diffuse = Tex(kolor);
+            if (!diffuse) return;
+            var normal = Tex(normalna);
+            var maska = Tex(arm);
+            int ile = 1 + (normal ? 1 : 0) + (maska ? 1 : 0);
+            if (ile <= najlepszy) return;
+            d = diffuse; n = normal; a = maska; wybrany = id; najlepszy = ile;
+        }
         foreach (var slug in slugs)
         {
-            Texture2D d = null, n = null, a = null;
             string ph = PH + "textures/" + slug + "/";
-            string cr = "Assets/Source/CityRebuild/textures/" + slug + "/2k/";
-            if (File.Exists(ph + "diffuse.jpg")) { d = Tex(ph + "diffuse.jpg"); n = Tex(ph + "normal.jpg"); a = Tex(ph + "arm.jpg"); }
-            else if (File.Exists(cr + slug + "_diff_2k.jpg")) { d = Tex(cr + slug + "_diff_2k.jpg"); n = Tex(cr + slug + "_nor_gl_2k.png"); a = Tex(cr + slug + "_arm_2k.jpg"); }
-            if (!d) { if (!Rep.missingAssets.Contains("tex:" + slug)) Rep.missingAssets.Add("tex:" + slug); continue; }
-            string key = name + "|" + slug + "|" + metres.ToString("F3") + "|" + (tint.HasValue ? tint.Value.ToString() : "-");
-            Material m;
-            if (materials.TryGetValue(key, out m) && m) return m;
-            string tintTag = tint.HasValue ? " " + ColorUtility.ToHtmlStringRGB(tint.Value) : "";
-            m = BraxCityMaterials.Textured(name + " [" + slug + tintTag + "]", d, n, a, 1f / Mathf.Max(.05f, metres));
-            if (tint.HasValue) { m.SetColor("_Color", tint.Value); EditorUtility.SetDirty(m); }
-            materials[key] = m;
-            return m;
+            string cr = "Assets/Source/CityRebuild/textures/" + slug + "/2k/" + slug;
+            Kandydat(slug, ph + "diffuse.jpg", ph + "normal.jpg", ph + "arm.jpg");
+            Kandydat(slug, cr + "_diff_2k.jpg", cr + "_nor_gl_2k.png", cr + "_arm_2k.jpg");
+            if (najlepszy == 3) break;
+            if (!HasTexture(slug) && !Rep.missingAssets.Contains("tex:" + slug)) Rep.missingAssets.Add("tex:" + slug);
         }
-        throw new FileNotFoundException("Poly Haven: brak tekstur " + string.Join("/", slugs));
+        if (!d) throw new FileNotFoundException("Poly Haven: brak tekstur " + string.Join("/", slugs));
+        string tintTag = tint.HasValue ? " " + (tint.Value.a < 1f ? ColorUtility.ToHtmlStringRGBA(tint.Value) : ColorUtility.ToHtmlStringRGB(tint.Value)) : "";
+        string key = name + "|" + wybrany + "|" + metres.ToString("R") + "|" + tintTag + "|" +
+            d.GetInstanceID() + "|" + (n ? n.GetInstanceID() : 0) + "|" + (a ? a.GetInstanceID() : 0);
+        if (materials.TryGetValue(key, out var m) && m) return m;
+        m = BraxCityMaterials.Textured(name + " [" + wybrany + tintTag + "]", d, n, a, 1f / Mathf.Max(.05f, metres));
+        if (tint.HasValue) { m.SetColor("_Color", tint.Value); EditorUtility.SetDirty(m); }
+        if (najlepszy < 3) Debug.LogWarning("BRAXHORN_R1_PBR " + name + " / " + wybrany + " mapy=" + najlepszy + "/3");
+        materials[key] = m;
+        return m;
     }
 
     /// <summary>Drobne okucia (stal, szkło): materiał bez tekstury, tylko dla małych elementów.</summary>
@@ -393,6 +414,11 @@ public static class BraxRegion
             // 31.10: drzewa za plażą były czarne — materiał nie był z glTFast (URP/Standard z paczki drzewo_verdant).
             // Konwersja z tego, co jest: kolor + mapa bazowa + normalna, reszta domyślna; liście jako cutout.
             string baseMap = src.HasProperty("_BaseMap") ? "_BaseMap" : src.HasProperty("_MainTex") ? "_MainTex" : null;
+            bool r1 = BraxRejonBuildu.Rejon == "miasto";
+            // Niektóre importery deklarują _BaseMap, ale obraz nadal wiążą
+            // z _MainTex. Sama obecność właściwości nie potwierdza obrazu.
+            if (r1 && baseMap == "_BaseMap" && !src.GetTexture("_BaseMap") &&
+                src.HasProperty("_MainTex") && src.GetTexture("_MainTex")) baseMap = "_MainTex";
             string baseCol = src.HasProperty("_BaseColor") ? "_BaseColor" : src.HasProperty("_Color") ? "_Color" : null;
             if (baseMap == null && baseCol == null) throw new InvalidOperationException("nie jest materiałem glTFast ani Standard/URP");
             var sh2 = Shader.Find(BraxCityMaterials.ShaderName);
@@ -405,6 +431,20 @@ public static class BraxRegion
             if (baseMap != null) CopyMap(src, c2, baseMap, "_MainTex");
             CopyMap(src, c2, "_BumpMap", "_BumpMap");
             c2.SetFloat("_NormalEncoding", 1); c2.SetFloat("_UseARMForAO", 0);
+            if (r1 && c2.GetTexture("_BumpMap"))
+            {
+                var normalna = AssetImporter.GetAtPath(AssetDatabase.GetAssetPath(c2.GetTexture("_BumpMap"))) as TextureImporter;
+                if (normalna) c2.SetFloat("_NormalEncoding", normalna.textureType == TextureImporterType.NormalMap ? 1f : 0f);
+                c2.SetFloat("_BumpScale", BraxCityMaterials.Value(src, "_BumpScale", 1f));
+                // Standard i URP Lit mają wspólne UV koloru i reliefu. CityStaticPBR
+                // transformuje je osobno, więc skala z samej _BumpMap nie wystarcza.
+                if (baseMap != null && src.shader && (src.shader.name == "Standard" ||
+                    src.shader.name == "Standard (Specular setup)" || src.shader.name == "Universal Render Pipeline/Lit"))
+                {
+                    c2.SetTextureScale("_BumpMap", src.GetTextureScale(baseMap));
+                    c2.SetTextureOffset("_BumpMap", src.GetTextureOffset(baseMap));
+                }
+            }
             bool cutout = src.IsKeywordEnabled("_ALPHATEST_ON") || src.renderQueue >= 2450 && src.renderQueue < 3000 || src.HasProperty("_Cutoff") && src.GetFloat("_Cutoff") > 0f && src.HasProperty("_AlphaClip") && src.GetFloat("_AlphaClip") > 0f;
             float cull2 = src.HasProperty("_Cull") ? src.GetFloat("_Cull") : 2f;
             c2.SetFloat("_Cull", cutout ? 0f : cull2); c2.doubleSidedGI = cutout;

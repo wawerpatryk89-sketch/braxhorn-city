@@ -39,7 +39,7 @@ public sealed class BraxZuzelBieg : MonoBehaviour
 
     const string Zapis = "braxhorn_zuzel_najlepszy_czas";
     Vector3 srodek, osA = Vector3.forward, osB = Vector3.right;
-    float hs = 33f, ae = 31f, bw = 38f, szProsta = 13f, startV, skala = 1f, rekord = 59.64f;
+    float hs = 33f, ae = 29.93279f, bw = 36.65318f, szProsta = 12f, startV, skala = 1f, rekord = 59.64f;
     int okrazen = 4; bool torOk;
     BraxZuzelStart start; BraxVessel motor;
     float stoiOd = -1f, zwolnienie, tStart = -99f, tKoniec, tCzerwone, poprzVf, pozaOd = -1f, uderzenie;
@@ -195,6 +195,21 @@ public sealed class BraxZuzelBieg : MonoBehaviour
         if (ro < 1e-4f) return -bw;
         float px = ae * ex / ro, py = bw * ey / ro;
         return (ro - 1f) * Mathf.Sqrt(px * px + py * py);
+    }
+
+    // Oba półłuki mierzymy względem środka elipsy. Na prostej i poza
+    // nawierzchnią treningową nie odrywaj buta na podstawie samej pozycji.
+    internal float SzczytLuku(Vector3 p)
+    {
+        if (!torOk) return 0f;
+        Vector3 d = p - srodek;
+        float v = Vector3.Dot(d, osA), w = Vector3.Dot(d, osB);
+        float od = OdKraweznika(v, w);
+        if (Mathf.Abs(v) <= hs || od < -skala || od > szProsta + 5f * skala) return 0f;
+        float x = (Mathf.Abs(v) - hs) / ae;
+        float z = w / bw;
+        float cos = x / Mathf.Sqrt(Mathf.Max(.00001f, x * x + z * z));
+        return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.62f, .98f, cos));
     }
 
     float OdKraweznika(Vector3 p)

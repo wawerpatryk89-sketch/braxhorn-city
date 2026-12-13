@@ -9,7 +9,7 @@ using UnityEngine.SceneManagement;
 // Audyt znalazł świecenie w wielu krokach (kula disco ×10, lasery, tunel metra, lampy Nutrition, siłownia, przeniesienie
 // emisji do shadera miasta) i lampy punktowe poza ForceVertex (wypełnienie siłowni 26 m sięgało ulicy).
 // Zamiast łatać każdy krok osobno — jedna pętla na końcu:
-//   1) każdy materiał każdego renderera: słowo kluczowe _EMISSION wyłączone, wszystkie kolory „Emission/Emissive” czarne,
+//   1) poza dwoma kloszami marketu R1: słowo kluczowe _EMISSION wyłączone, wszystkie kolory „Emission/Emissive” czarne,
 //      GI „emisja czarna”. Materiał z modelu (.glb/.fbx — tylko do odczytu) dostaje kopię w PlayableGenerated/BezSwiecenia.
 //   2) każde światło punktowe i stożkowe: ForceVertex, bez cieni (światła postaci są kierunkowe — nietknięte).
 // Raport: Assets/PlayableGenerated/BezSwiecenia/<scena>.json (ile materiałów zgaszonych, ile kopii, ile lamp).
@@ -19,7 +19,7 @@ public static class BraxClaudeBezSwiecenia
 
     [System.Serializable] sealed class Raport
     {
-        public string scena; public int materialy, zgaszone, kopie, lampy, lampyZmienione;
+        public string scena; public int materialy, zgaszone, kopie, lampy, lampyZmienione, kloszeR1;
         public List<string> przyklady = new List<string>();
     }
 
@@ -39,6 +39,19 @@ public static class BraxClaudeBezSwiecenia
                 if (done.TryGetValue(m, out var d)) { if (d != m) { mats[i] = d; changed = true; } continue; }
                 rep.materialy++;
                 if (!Glows(m)) { done[m] = m; continue; }
+                if (label == "miasto" && KloszMarketuR1(r, m))
+                {
+                    // Te dwie oprawy z palety nie są źródłami światła. Zachowaj jedynie
+                    // widoczny dyfuzor, bez HDR, poświaty ani przenoszenia światła przez dach.
+                    var barwa = m.GetColor("_EmissionColor");
+                    if (barwa.maxColorComponent > .45f)
+                        m.SetColor("_EmissionColor", barwa * (.45f / barwa.maxColorComponent));
+                    m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+                    EditorUtility.SetDirty(m);
+                    rep.kloszeR1++;
+                    done[m] = m;
+                    continue;
+                }
                 var target = m;
                 string path = AssetDatabase.GetAssetPath(m);
                 bool own = !string.IsNullOrEmpty(path) && path.EndsWith(".mat") && !AssetDatabase.IsSubAsset(m);
@@ -69,6 +82,15 @@ public static class BraxClaudeBezSwiecenia
         AssetDatabase.SaveAssets();
         File.WriteAllText(Out + "/" + Safe(label) + ".json", JsonUtility.ToJson(rep, true));
         Debug.Log("BRAXHORN_BEZ_SWIECENIA " + label + ": materiały " + rep.materialy + ", zgaszone " + rep.zgaszone + " (kopie " + rep.kopie + "), lampy " + rep.lampy + " (zmienione na ForceVertex " + rep.lampyZmienione + ")");
+    }
+
+    static bool KloszMarketuR1(Renderer r, Material m)
+    {
+        if (!m.HasProperty("_EmissionColor")) return false;
+        // Nazwy materiałów zmienia BraxRegionFlicker, nazwy siatek pozostają z BYD2.
+        return r.name == "o1#0 [mk_oprawa]" ||
+               (r.name == "Supermarket 1: oprawy LED" &&
+                r.transform.root.name == "SUPERMARKET BRAXHORN (w markecie osiedla Bydgoszcz)");
     }
 
     static bool Glows(Material m)

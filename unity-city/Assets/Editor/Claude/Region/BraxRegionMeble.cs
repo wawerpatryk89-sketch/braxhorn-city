@@ -125,30 +125,50 @@ public static class BraxRegionMeble
     static void Stan() { if (dla != BraxRegion.Rep) { dla = BraxRegion.Rep; mats.Clear(); } }
 
     /// <summary>
-    /// Materiał z teksturą: kafel = wymiar rzeczywisty skanu (m) × k. Kolejno: tekstury osiedla (albedo/normal/ao),
-    /// Poly Haven regionu (diffuse/normal/arm), CityRebuild (2k). Brak wszystkich = kolor jednolity (matowy) i notatka.
+    /// Jeden kafel = wymiar skanu w metrach × K. Najpierw pełny skan, potem starszy pakiet osiedla.
+    /// Przy braku wszystkich map zachowaj kolor i zgłoś nazwę materiału.
     /// </summary>
     public static Material Tex(string nazwa, float realneMetry, Color tint, float szorstkosc, params string[] ids)
     {
         Stan();
-        if (mats.TryGetValue(nazwa, out var have) && have) return have;
+        string klucz = "tex|" + nazwa + "|" + realneMetry.ToString("R") + "|" +
+            ColorUtility.ToHtmlStringRGBA(tint) + "|" + szorstkosc.ToString("R") + "|" + string.Join(",", ids);
+        if (mats.TryGetValue(klucz, out var have) && have) return have;
         float metres = realneMetry * K;
         Material m = null;
         foreach (var id in ids)
+        {
+            // Dwa katalogi zawierają skan o tej samej nazwie. Wybierz pełny
+            // PBR, zanim użyjesz starszej wersji pozbawionej szorstkości.
+            if (BraxRegion.PelnyZestaw(id))
+            {
+                try
+                {
+                    var pbr = BraxRegion.Pbr(nazwa, metres, tint, id);
+                    if (BraxR1Wykonczenia.Pelny(pbr)) { m = pbr; break; }
+                }
+                catch (Exception ex) { BraxRegion.Note("Pełny skan " + id + " dla " + nazwa + " — " + ex.Message); }
+            }
+        }
+        // Dopiero po sprawdzeniu całej listy szukaj niepełnego materiału.
+        if (!m) foreach (var id in ids)
         {
             string os = "Assets/Source/Claude/Osiedle/textures/" + id + "/";
             if (File.Exists(os + "albedo.jpg"))
             {
                 var d = Load(os + "albedo.jpg"); var nr = File.Exists(os + "normal.jpg") ? Load(os + "normal.jpg") : null;
                 if (!d) continue;
-                m = BraxCityMaterials.Textured(nazwa + " [" + id + "]", d, nr, null, 1f / metres);
-                if (File.Exists(os + "ao.jpg")) { var ao = Load(os + "ao.jpg"); if (ao) { m.SetTexture("_OcclusionMap", ao); m.SetTextureScale("_OcclusionMap", Vector2.one / metres); m.SetFloat("_OcclusionStrength", .8f); } }
+                var arm = id == "grass004" && File.Exists(os + "arm.png") ? Load(os + "arm.png") : null;
+                m = BraxCityMaterials.Textured(nazwa + " [" + id + " " + ColorUtility.ToHtmlStringRGBA(tint) +
+                    " " + szorstkosc.ToString("R") + "]", d, nr, arm, 1f / metres);
+                // ARM zawiera już AO w R. Osobna mapa tylko dla starego pakietu.
+                if (!arm && File.Exists(os + "ao.jpg")) { var ao = Load(os + "ao.jpg"); if (ao) { m.SetTexture("_OcclusionMap", ao); m.SetTextureScale("_OcclusionMap", Vector2.one / metres); m.SetFloat("_OcclusionStrength", .8f); } }
                 m.SetFloat("_Roughness", szorstkosc); m.SetFloat("_Metallic", 0f);
                 break;
             }
             if (BraxRegion.HasTexture(id))
             {
-                try { m = BraxRegion.Pbr(nazwa, metres, null, id); } catch (Exception) { m = null; }
+                try { m = BraxRegion.Pbr(nazwa, metres, tint, id); } catch (Exception) { m = null; }
                 if (m) break;
             }
         }
@@ -158,7 +178,7 @@ public static class BraxRegionMeble
             m = BraxCityMaterials.Surface(nazwa, tint, szorstkosc);
         }
         else { m.SetColor("_Color", tint); EditorUtility.SetDirty(m); }
-        mats[nazwa] = m; return m;
+        mats[klucz] = m; return m;
     }
 
     static Texture2D Load(string p) => BraxRegion.TeksturaRaz(p);   // 10.11: bez ponownego importu przy każdym meblu

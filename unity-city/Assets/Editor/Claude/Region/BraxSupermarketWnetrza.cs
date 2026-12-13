@@ -5,20 +5,162 @@ using UnityEngine;
 public static partial class BraxSupermarket
 {
     const string EkranKasy = "Assets/Source/Claude/Bydgoszcz/kasa_gotowa.png";
-    static Material MaterialSklepu(string nazwa, float metry, Color kolor, float szorstkosc, params string[] skany)
+    static Material PelnySkanSklepu(string nazwa, float metry, Color kolor, float szorstkosc,
+                                    out string wybrany, params string[] skany)
     {
+        wybrany = null;
         foreach (var skan in skany)
         {
             if (!BraxRegion.HasTexture(skan)) continue;
-            var mat = BraxRegion.Pbr("Market R1 " + nazwa, metry * K, kolor, skan);
-            mat.SetFloat("_Roughness", szorstkosc);
-            EditorUtility.SetDirty(mat);
-            if (mat.GetTexture("_MainTex") && mat.GetTexture("_BumpMap") && mat.GetTexture("_ARM")) return mat;
+            try
+            {
+                var mat = BraxRegion.Pbr("Market R1 " + nazwa, metry * K, kolor, skan);
+                if (!mat || !mat.GetTexture("_MainTex") || !mat.GetTexture("_BumpMap") || !mat.GetTexture("_ARM")) continue;
+                mat.SetFloat("_Roughness", szorstkosc);
+                EditorUtility.SetDirty(mat);
+                wybrany = skan;
+                return mat;
+            }
+            catch (System.Exception e)
+            {
+                Debug.LogWarning("BRAXHORN_MARKET_R1 błąd skanu " + skan + " dla " + nazwa + " — " + e.Message);
+            }
         }
+        return null;
+    }
+
+    static Material MaterialSklepu(string nazwa, float metry, Color kolor, float szorstkosc, params string[] skany)
+    {
+        var mat = PelnySkanSklepu(nazwa, metry, kolor, szorstkosc, out _, skany);
+        if (mat) return mat;
         var zapas = BraxRegionMeble.Tex("Market R1 " + nazwa, metry, kolor, szorstkosc, skany);
         if (!zapas.GetTexture("_MainTex") || !zapas.GetTexture("_BumpMap") || !zapas.GetTexture("_ARM"))
             Debug.LogWarning("BRAXHORN_MARKET_R1 niepełny zestaw map PBR: " + nazwa);
         return zapas;
+    }
+
+    // Każde wykończenie ma własny klucz materiału. Biała elewacja, ściany piętra
+    // i schody korzystają w BYD2 z tych samych siatek co wnętrza na parterze.
+    static Material SkanPasazu(string klucz, Color barwa, Color tint, bool kasetony)
+    {
+        string nazwa = "pasaż " + klucz + (kasetony ? " lokale" : "");
+        string skan;
+        Material mat;
+        switch (klucz)
+        {
+            case "mk_sciana":
+            case "biuro_sciana":
+                mat = PelnySkanSklepu(nazwa, 1.35f, tint, .8f, out skan, "white_stucco", "plastered_wall_05");
+                break;
+            case "market_bialy":
+                mat = PelnySkanSklepu(nazwa, 1.2f, tint, .95f, out skan, "white_stucco", "plastered_wall_05");
+                break;
+            case "lastryko":
+                mat = PelnySkanSklepu(nazwa, 3f, tint, .35f, out skan, "granite_tile_04", "granite_tile");
+                break;
+            case "rtv_podloga":
+                mat = PelnySkanSklepu(nazwa, 1.2f, tint, .35f, out skan, "large_floor_tiles_02", "grey_tiles");
+                break;
+            case "polka_biala":
+            case "polka_biala_front":
+            case "rtv_panel":
+                // Półki i fronty szuflad mają wspólną emalię. Zachowujemy kolor każdej części z palety.
+                float szorstkosc = klucz == "polka_biala" ? .45f : klucz == "polka_biala_front" ? .35f : .4f;
+                mat = PelnySkanSklepu(nazwa, .85f, tint, szorstkosc, out skan, "lakier_blacha", "metal_plate_02");
+                break;
+            default: return null;
+        }
+        if (!mat)
+        {
+            Debug.LogWarning("BRAXHORN_MARKET_R1 brak pełnego PBR, zachowano materiał BYD2 dla " + nazwa);
+            return null;
+        }
+        mat.SetFloat("_Metallic", 0f);  // szkliwo, tynk i lakier są dielektrykami
+        if (klucz == "mk_sciana" || klucz == "biuro_sciana") mat.SetFloat("_BumpScale", 1.15f);
+        BraxR1Barwa.Ustaw(mat, skan, barwa);
+        if (kasetony) BraxR1Wykonczenia.Kasetony(mat);
+        EditorUtility.SetDirty(mat);
+        return mat;
+    }
+
+    // Tylko o1#0. Współrzędne u,d i wysokości z market_przedsionek, market_pasaz
+    // i _lokal w ogolny.py. Trójkąt musi w całości należeć do danej powierzchni.
+    internal static void WykonczPowierzchnie(string klucz, Mesh mesh, MeshRenderer mr, float[] rgb)
+    {
+        if (klucz != "mk_sciana" && klucz != "biuro_sciana" && klucz != "market_bialy" &&
+            klucz != "lastryko" && klucz != "rtv_podloga" && klucz != "polka_biala" &&
+            klucz != "polka_biala_front" && klucz != "rtv_panel") return;
+        if (!mesh || mesh.subMeshCount != 1 || !mr || !mr.sharedMaterial || rgb == null || rgb.Length < 3) return;
+        var v = mesh.vertices;
+        var n = mesh.normals;
+        var uv = mesh.uv;
+        if (v.Length != n.Length || v.Length != uv.Length) return;
+        var front = BraxBydgoszcz.SklepFront;
+        front.y = 0f;
+        var obrot = Quaternion.Inverse(Quaternion.Euler(0f, BraxBydgoszcz.SklepYaw, 0f));
+        Vector3 Lokalnie(int i) => obrot * (v[i] - front) / K + Vector3.forward * 4.8f;
+        int Czesc(int i)
+        {
+            var p = Lokalnie(i);
+            if (p.x < -2.05f || p.x > 9.4f || p.z < 1.15f || p.z > 36.1f || p.y < 0f || p.y > 3.9f) return 0;
+            if (klucz == "market_bialy")
+            {
+                if (n[i].y > -.99f) return 0;
+                if (Mathf.Abs(p.y - 3.4f) < .01f) return 2;   // lokale
+                return Mathf.Abs(p.y - 3.85f) < .01f ? 1 : 0; // istniejące profile kasetonów pasażu
+            }
+            if (klucz == "lastryko" && (n[i].y < .99f || Mathf.Abs(p.y - .145f) > .01f)) return 0;
+            return 1;
+        }
+        var idx = mesh.GetTriangles(0);
+        var reszta = new List<int>();
+        var wnetrze = new List<int>();
+        var lokale = new List<int>();
+        for (int j = 0; j < idx.Length; j += 3)
+        {
+            int a = idx[j], b = idx[j + 1], c = idx[j + 2];
+            int typ = Czesc(a);
+            if (typ != Czesc(b) || typ != Czesc(c)) typ = 0;
+            var cel = typ == 2 ? lokale : typ == 1 ? wnetrze : reszta;
+            cel.Add(a); cel.Add(b); cel.Add(c);
+        }
+        if (wnetrze.Count + lokale.Count == 0) return;
+        var oryginal = mr.sharedMaterial;
+        var kolor = new Color(rgb[0] / 255f, rgb[1] / 255f, rgb[2] / 255f);
+        var tint = oryginal.HasProperty("_Color") ? oryginal.GetColor("_Color") : Color.white;
+        var mat = wnetrze.Count > 0 ? SkanPasazu(klucz, kolor, tint, false) : null;
+        var sufit = lokale.Count > 0 ? SkanPasazu(klucz, kolor, tint, true) : null;
+        if (!mat && !sufit) return;
+        if (!mat) reszta.AddRange(wnetrze);
+        if (!sufit) reszta.AddRange(lokale);
+        // UV0 obu odcinków zaczynało się od zera przy drzwiach. Jeden rzut
+        // w metrach zachowuje ciągłość posadzki i sufitu po obu stronach progu.
+        if (mat && (klucz == "lastryko" || klucz == "market_bialy"))
+        {
+            float znak = klucz == "lastryko" ? -1f : 1f;
+            foreach (var i in wnetrze)
+            {
+                var p = Lokalnie(i);
+                uv[i] = new Vector2(p.x, znak * p.z) * K;
+            }
+            mesh.uv = uv;
+        }
+        var styczne = mesh.tangents;
+        if (mat) BraxR1StyczneOsiedla.Popraw(mesh, mat, v, n, styczne, uv, wnetrze.ToArray());
+        if (sufit) BraxR1StyczneOsiedla.Popraw(mesh, sufit, v, n, styczne, uv, lokale.ToArray());
+        // Zachowujemy każdą ścianę i każdy indeks dokładnie raz, bez drugiej warstwy na elewacji.
+        var materialy = new List<Material>(3);
+        mesh.subMeshCount = (reszta.Count > 0 ? 1 : 0) + (mat ? 1 : 0) + (sufit ? 1 : 0);
+        void Dodaj(List<int> trojkaty, Material m)
+        {
+            if (!m || trojkaty.Count == 0) return;
+            mesh.SetTriangles(trojkaty, materialy.Count, false);
+            materialy.Add(m);
+        }
+        Dodaj(reszta, oryginal);
+        Dodaj(wnetrze, mat);
+        Dodaj(lokale, sufit);
+        mr.sharedMaterials = materialy.ToArray();
     }
 
     sealed class Zabudowa
@@ -78,7 +220,7 @@ public static partial class BraxSupermarket
         var stal = StalKasy();
         var emalia = MaterialSklepu("emalia jasnoszara",.85f,new Color(.77f,.81f,.82f),.39f,"lakier_blacha","metal_plate");
         var granat = MaterialSklepu("lakier niebieski",.85f,new Color(.09f,.28f,.47f),.32f,"lakier_blacha","metal_plate");
-        var grafit = BraxUliceKit.Mat("Market R1 obudowy", new Color(.13f,.15f,.16f), .76f);
+        var grafit = MaterialSklepu("obudowy kas", .85f, new Color(.13f,.15f,.16f), .76f, "lakier_blacha", "metal_plate");
         var tasma = MaterialSklepu("guma taśmy",.44f,new Color(.24f,.25f,.25f),.8f,"rubber_tiles");
         s.Profil(grafit,.49f,1.85f,0,.11f,.10f);
         s.Profil(emalia,.56f,1.92f,.11f,.77f,.16f);
@@ -128,12 +270,27 @@ public static partial class BraxSupermarket
         var kamien=MaterialSklepu("gres cokołowy",1.15f,new Color(.82f,.82f,.78f),.70f,"granite_tile","granite_tile_04");
         var plytki=MaterialSklepu("ceramika apteki",.9f,new Color(.81f,.89f,.85f),.54f,"large_floor_tiles_02","grey_tiles");
         var blacha=MaterialSklepu("emalia jasnoszara",.85f,new Color(.77f,.81f,.82f),.39f,"lakier_blacha","metal_plate");
-        // Osobne odcinki po obu stronach portalu hali.
+        // Naprzeciw witryn jest ściana pasażu, a nie kolejna szyba. Ściana z BYD2
+        // leży na u ≈ -1,878 i ma offset głębi. Cofnięte fugi pozostają na niej,
+        // lico gresu i modułów tynku wysuwamy przed nią z dala od obu ościeży.
+        var tynk=MaterialSklepu("tynk pasażu",1.35f,new Color(.89f,.88f,.84f),.84f,"plastered_wall_05","white_stucco");
         foreach (var odc in new[] {new Vector2(4.82f,5.72f),new Vector2(8.68f,35.95f)})
         {
             for (float d=odc.x; d<odc.y-.02f; d+=1.2f)
-                s.Plyta(kamien,-1.876f,.235f,d,-1.856f,1.19f,Mathf.Min(d+1.191f,odc.y));
-            s.Plyta(stal,-1.875f,1.195f,odc.x,-1.848f,1.22f,odc.y);
+            {
+                float koniec=Mathf.Min(d+1.191f,odc.y);
+                s.Plyta(kamien,-1.875f,.235f,d,-1.832f,1.19f,koniec);
+                if (d >= 8.68f) s.Plyta(tynk,-1.875f,1.225f,d,-1.842f,3.775f,koniec);
+            }
+            s.Plyta(stal,-1.875f,1.195f,odc.x,-1.824f,1.22f,odc.y);
+        }
+        // Czoła czterech półek apteki korzystają z tej samej satynowej stali co
+        // półki RTV. Wierzch pozostaje poniżej opakowań i nie ogranicza przejścia.
+        float brzeg=PasazLokalTyl-PasazRegalGl+.03f;
+        for (int j=1; j<PasazAptekaPolki.Length; j++)
+        {
+            float y=PasazAptekaPolki[j];
+            s.Plyta(stal,brzeg-.012f,y-.024f,PasazAptekaD0+.3f,brzeg-.003f,y-.001f,PasazAptekaD1-.3f);
         }
         foreach (float d in new[] {PasazAptekaD0,PasazAptekaD1})
         {

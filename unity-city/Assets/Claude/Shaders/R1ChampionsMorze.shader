@@ -85,6 +85,8 @@ Shader "Braxhorn/R1ChampionsMorze"
             #pragma fragment frag
             #pragma multi_compile_fog
             #include "UnityCG.cginc"
+            #include "Assets/Claude/Shaders/BraxR1HDR.cginc"
+            #include "Assets/Claude/Shaders/BraxSwiatlo.cginc"
             #include "Lighting.cginc"
 
             sampler2D _Brzeg, _Szum, _Dno;
@@ -158,6 +160,7 @@ Shader "Braxhorn/R1ChampionsMorze"
 
             half3 Niebo(float3 r)
             {
+                if (_BraxR1Horyzont.x > .5) return BraxDoba(R1NieboHDR(normalize(float3(r.x,max(.004,r.y),r.z)),2.5));
                 half4 enc = UNITY_SAMPLE_TEXCUBE_LOD(unity_SpecCube0, r, 2.5);
                 half3 probe = DecodeHDR(enc, unity_SpecCube0_HDR);
                 half3 grad = lerp(_SkyHorizon.rgb, _SkyZenith.rgb, saturate(r.y));
@@ -254,6 +257,7 @@ Shader "Braxhorn/R1ChampionsMorze"
             #pragma multi_compile_fog
 
             #include "UnityCG.cginc"
+            #include "Assets/Claude/Shaders/BraxR1HDR.cginc"
             #include "UnityLightingCommon.cginc"
             // MIASTO R1 — doba (24.11, właściciel: „noc i dzień”): poziom i barwa światła dnia z BraxObrazRejonu (jak
             // Assets/Claude/Shaders/BraxSwiatlo.cginc — tu wpisane, bo shader jest kopiowany do PlayableGenerated); 0 = dzień
@@ -317,6 +321,7 @@ Shader "Braxhorn/R1ChampionsMorze"
             {
                 r.y = max(r.y, 0.004);
                 r = normalize(r);
+                if (_BraxR1Horyzont.x > .5) return R1NieboHDR(r,clamp(_ReflectionMip,0.0,6.0));
                 if (_NieboJest > 0.5) return Zdjecie(r, kat);
                 half4 encodedSky = UNITY_SAMPLE_TEXCUBE_LOD(unity_SpecCube0, r, _ReflectionMip);
                 half3 probeSky = DecodeHDR(encodedSky, unity_SpecCube0_HDR);

@@ -2,8 +2,8 @@
 """Region R1 „na gotowo”: dodatkowe tekstury i modele CC0 z Poly Haven (uzupełnienie fetch_polyhaven.py).
 
 Każdy wpis jest OPCJONALNY: brak w katalogu lub błąd pobierania nie przerywa buildu, tylko trafia
-do raportu (kod C# ma zamienniki). Rośliny i drzewa w 2K (decyzja właściciela: bez odchudzania),
-reszta w 1K (telefon). Wynik: unity-city/Assets/Source/Claude/PolyHaven/{textures,models}/<id>/
+do raportu (kod C# ma zamienniki). Skany PBR w 2K z kopią 1K w razie braku 2K.
+Rozdzielczość modeli określają grupy MODELS_2K i MODELS_1K. Wynik: unity-city/Assets/Source/Claude/PolyHaven/{textures,models}/<id>/
 """
 import json
 import pathlib
@@ -20,7 +20,7 @@ TEXTURES = [
     "floor_tiles_06", "square_tiles", "rubber_tiles", "leather_white", "dark_wood",
     "painted_metal_shutter", "metal_plate", "wooden_planks",
     # taras, plaża, wnętrza
-    "brown_mud_leaves_01", "wood_planks_grey", "plank_flooring_02", "wood_floor", "granite_tile_02",
+    "sparse_grass", "brown_mud_leaves_01", "wood_planks_grey", "plank_flooring_02", "wood_floor", "granite_tile_02",
     # front klubu NOVA, siłownia
     "leather_red_02", "leather_red_03", "tatami_mat", "concrete_wall_008",
     # plaża: parasole (płótno), leżaki (drewno), ręczniki
@@ -40,7 +40,7 @@ TEXTURES = [
 # i perony z granitu, chodniki, asfalt, tłuczeń, podkłady, pas z wypustkami, okleina dębowa, trawa pasa lasu (lista =
 # BraxMiastoDworzec.Materialy; blue_metal_plate, metal_plate_02, corrugated_iron, brown_leather są też w liście faweli).
 TEXTURES_DWORZEC = [
-    "granite_tile_04", "concrete_pavement_02", "clean_asphalt", "gravel_stones", "concrete_floor_01", "anti_skid_tiles",
+    "granite_tile_04", "concrete_pavement_02", "asphalt_track", "clean_asphalt", "gravel_stones", "concrete_floor_01", "anti_skid_tiles",
     "oak_veneer_01", "leafy_grass", "blue_metal_plate", "metal_plate_02", "corrugated_iron", "brown_leather",
     "floor_tiles_02",   # płytki ścienne WC dworca (marmur jasny)
 ]
@@ -54,7 +54,7 @@ TEXTURES_WYSPA = [
 ]
 # OSIEDLE BYDGOSKIE (23.11, właściciel: osiedle przy Skłodowskiej-Curie od nowa; ZASADY 5.8 — lista MATERIALY-WLASCICIELA):
 # tynk elewacji, beton cokołów i balkonów, kostka chodników (BraxBydgoszcz, paleta osiedle_bdg/paleta.py).
-TEXTURES_BYDGOSZCZ = ["cobblestone_pavement", "concrete_pavement", "medieval_wall_01", "white_rough_plaster", "preconcrete_wall_001", "rough_concrete", "rough_plaster_broken",
+TEXTURES_BYDGOSZCZ = ["painted_plaster_wall", "fabric_leather_02", "cobblestone_pavement", "concrete_pavement", "medieval_wall_01", "white_rough_plaster", "preconcrete_wall_001", "rough_concrete", "rough_plaster_broken",
                       "rough_plaster_03", "rough_plaster_brick", "rough_plaster_brick_02", "red_plaster_weathered", "blue_plaster_wall",
                       "blue_plaster_weathered",   # 7.12: stare tynki wybrane przez właściciela (w swoich kolorach)
                       "gravelly_sand", "dirt_floor",   # 8.12: stadion żużlowy — nawierzchnia toru i pas obiegowy z ubitej ziemi
@@ -99,28 +99,87 @@ def kepy_bermuda(report: dict) -> None:
     report["textures"]["kepy_bermuda"] = f"grass_bermuda_01 (Poly Haven CC0): {len(kom)} kart"
 
 
-def odbarwiona(report: dict, zrodlo: str, cel: str, srednia: float = .75, kontrast: float = 1.0, bez_plam: float = 0.0) -> None:
-    """Osiedle bydgoskie (23.11, „dosłownie wszystko ma mieć tekstury premium”): skan bez barwy — luminancja źródła
-    (średnia sRGB `srednia`), normalne i ARM bez zmian; barwę daje _Color z palety (osiedle_bdg/paleta.py). Dzięki temu
-    odcień palety nie wzmacnia plam barwnych skanu (zgłoszenie 19:18 „co to na ścianach?”). Ta sama operacja w podglądzie."""
-    src, dst = ROOT / "textures" / zrodlo, ROOT / "textures" / cel
-    if (dst / "diffuse.jpg").exists():
-        report["textures"][cel] = "already"; return
+# BraxRegion.Pbr rozpoznaje materiał po diffuse.jpg. Komplet publikujemy od normalnej i ARM.
+_MAPY_PBR = ("normal.jpg", "arm.jpg", "diffuse.jpg")
+
+
+def _sprawdz_mapy(folder: pathlib.Path) -> tuple:
+    from PIL import Image
+    wymiary = []
+    for nazwa in _MAPY_PBR:
+        with Image.open(folder / nazwa) as obraz:
+            obraz.load()  # brak, pusty lub urwany JPEG nie jest trafieniem pamięci
+            wymiary.append(obraz.size)
+    return tuple(wymiary)
+
+
+def _odbarw_kolor(src: pathlib.Path, wynik: pathlib.Path, srednia: float, kontrast: float, bez_plam: float) -> None:
     import numpy as np
     from PIL import Image
-    d = np.asarray(Image.open(src / "diffuse.jpg").convert("RGB"), float) / 255
+    with Image.open(src / "diffuse.jpg") as obraz:
+        d = np.asarray(obraz.convert("RGB"), float) / 255
     L = (d ** 2.2) @ np.array([.2126, .7152, .0722])
+    if L.max() <= 0:
+        raise ValueError("brak luminancji źródła")
     if bez_plam > 0:                      # filtr górnoprzepustowy: zostają fugi i drobna faktura, znikają zacieki i plamy
         from PIL import ImageFilter
-        im = Image.fromarray((L / L.max() * 65535).astype(np.uint16).astype(np.int32), "I")
         tlo = np.asarray(Image.fromarray((L / L.max() * 255).astype(np.uint8)).filter(ImageFilter.GaussianBlur(bez_plam)), float) / 255 * L.max()
         L = L / np.maximum(tlo, 1e-4)
     L = L / L.mean(); L = (1 + (L - 1) * kontrast) * (srednia ** 2.2)
     g = (np.clip(L, 0, 1) ** (1 / 2.2) * 255).astype(np.uint8)
-    dst.mkdir(parents=True, exist_ok=True)
-    Image.fromarray(np.dstack([g] * 3)).save(dst / "diffuse.jpg", quality=92)
-    for f in ("normal.jpg", "arm.jpg"): (dst / f).write_bytes((src / f).read_bytes())
-    report["textures"][cel] = f"pochodna {zrodlo} (odbarwiona)"
+    Image.fromarray(np.dstack([g] * 3)).save(wynik, quality=92)
+
+
+def odbarwiona(report: dict, zrodlo: str, cel: str, srednia: float = .75, kontrast: float = 1.0, bez_plam: float = 0.0) -> None:
+    """Osiedle bydgoskie (23.11, „dosłownie wszystko ma mieć tekstury premium”): skan bez barwy — luminancja źródła
+    (średnia sRGB `srednia`), normalne i ARM bez zmian; barwę daje _Color z palety (osiedle_bdg/paleta.py). Dzięki temu
+    odcień palety nie wzmacnia plam barwnych skanu (zgłoszenie 19:18 „co to na ścianach?”). Ta sama operacja w podglądzie."""
+    from filecmp import cmp
+    from shutil import copyfile
+    from tempfile import TemporaryDirectory
+
+    src, dst = ROOT / "textures" / zrodlo, ROOT / "textures" / cel
+    try:
+        try:
+            rozmiar = _sprawdz_mapy(dst)
+        except (OSError, ValueError):
+            # Stara wersja potrafiła pozostawić kolor bez map PBR. Nie dotykamy oryginału.
+            (dst / "diffuse.jpg").unlink(missing_ok=True)
+        else:
+            # Po awaryjnym skopiowaniu skanu następny przebieg ponowi obróbkę.
+            # Po wymianie skanu 1K na 2K odtwórz również jego pochodne.
+            try:
+                zgodny = _sprawdz_mapy(src) == rozmiar and all(
+                    cmp(dst / n, src / n, shallow=False) for n in ("normal.jpg", "arm.jpg"))
+            except (OSError, ValueError):
+                report["textures"][cel] = "already"
+                return
+            if zgodny and not cmp(dst / "diffuse.jpg", src / "diffuse.jpg", shallow=False):
+                report["textures"][cel] = "already"
+                return
+
+        _sprawdz_mapy(src)
+        dst.mkdir(parents=True, exist_ok=True)
+        with TemporaryDirectory(dir=dst.parent, prefix=".r1-pbr-") as tymczasowy:
+            tmp = pathlib.Path(tymczasowy)
+            for nazwa in ("normal.jpg", "arm.jpg"):
+                copyfile(src / nazwa, tmp / nazwa)
+            opis = f"pochodna {zrodlo} (odbarwiona)"
+            try:
+                _odbarw_kolor(src, tmp / "diffuse.jpg", srednia, kontrast, bez_plam)
+                _sprawdz_mapy(tmp)
+            except Exception as exc:
+                copyfile(src / "diffuse.jpg", tmp / "diffuse.jpg")
+                opis = f"pełny skan źródłowy {zrodlo} (bez odbarwienia)"
+                print("UWAGA TEKSTURA", cel, opis, exc)
+                _sprawdz_mapy(tmp)
+            for nazwa in _MAPY_PBR:
+                (tmp / nazwa).replace(dst / nazwa)
+            report["textures"][cel] = opis
+    except Exception as exc:
+        # Niezależnie dla każdego materiału. Uszkodzona blacha nie wyłącza płyt ani płótna.
+        report.setdefault("missing", []).append(f"tex:{cel} ({zrodlo}): {exc}")
+        print("BRAK TEKSTURY", cel, zrodlo, exc)
 
 
 def lakier_blacha(report: dict) -> None:
@@ -136,8 +195,7 @@ def lakier_blacha(report: dict) -> None:
 
 # FAWELA (9.11, właściciel: „z Poly Haven wykończenia, tekstury wszędzie”): stare tynki, cegła, pustak, beton, blacha falista,
 # rdzawe drzwi i rolety, okiennice, asfalt, ziemia, płótno, skóra — lista = Materialy w BraxRegionFawela.cs (TylkoFawela).
-# W 1K (telefon): 38 zestawów w 2K to ok. 0,5 GB tekstur w pamięci naraz — ściany dostają kolor + normalną 1024, drobne
-# wykończenia sam kolor 512 (BraxRegionFawela.Odchudz).
+# Historyczna nazwa grupy. Dla R1 skany PBR mają pierwszeństwo w 2K.
 TEXTURES_FAWELA_1K = [
     "brown_mud_dry", "stony_dirt_path", "painted_plaster_wall", "plastered_wall", "damaged_plaster", "red_brick_plaster_patch_02",
     "white_rough_plaster", "rough_plaster_broken", "red_plaster_weathered", "blue_plaster_weathered", "rebar_reinforced_concrete", "red_bricks_02",
@@ -239,19 +297,122 @@ def pick(res: dict, *keys):
 
 def texture(slug: str, report: dict, res=("2k", "1k")) -> None:
     d = ROOT / "textures" / slug
-    if (d / "diffuse.jpg").exists() and (d / "normal.jpg").exists() and (d / "arm.jpg").exists():
+    # Cache z poprzedniego przebiegu może zawierać nagłówki bez obrazu
+    # albo stronę błędu zapisaną jako JPG. Sprawdzamy wszystkie trzy mapy.
+    try:
+        rozmiar = _sprawdz_mapy(d)
+    except (OSError, ValueError):
+        pass
+    else:
+        # W starszym zapisie np. kolor bywa 2K, a mapa normalnych nadal 1K.
+        if res[0] == "2k" and any(max(w) < 2048 for w in rozmiar):
+            try:
+                _pobierz_teksture(slug, d, report, ("2k",), poprzednie=rozmiar)
+            except Exception as exc:
+                _sprawdz_mapy(d)
+                report["textures"][slug] = "cache " + str(rozmiar)
+                print("::warning::R1 zostaje sprawdzona kopia", slug, exc)
+            return
         report["textures"][slug] = "already"
         return
+    _pobierz_teksture(slug, d, report, res)
+
+
+def _dane_mapy(item: dict, fmt: str) -> bytes:
+    """Normalne OpenGL i ARM są danymi liniowymi. Pomijamy korekcję gamma."""
+    import hashlib
+    import io
+    from PIL import Image
+    dane = get(item["url"])
+    if not dane or (item.get("size") and len(dane) != item["size"]):
+        raise ValueError("niepełny transfer mapy PBR")
+    if item.get("md5") and hashlib.md5(dane).hexdigest() != item["md5"].lower():
+        raise ValueError("suma pliku nie zgadza się z metadanymi Poly Haven")
+    if fmt == "jpg":
+        return dane
+    if fmt == "exr":
+        import os
+        import numpy as np
+        # Wersja OpenCV z zadania pobierania CC0. RGB w pliku normalnych
+        # jest już zakodowane w przedziale 0..1, OpenCV czyta kanały jako BGR.
+        os.environ.setdefault("OPENCV_IO_ENABLE_OPENEXR", "1")
+        import cv2
+        a = cv2.imdecode(np.frombuffer(dane, dtype=np.uint8), cv2.IMREAD_UNCHANGED)
+        if a is None or a.ndim != 3 or a.shape[2] < 3 or not np.isfinite(a).all():
+            raise ValueError("nieprawidłowa mapa normalnych EXR")
+        img = Image.fromarray(np.rint(np.clip(a[:, :, 2::-1], 0., 1.) * 255.).astype(np.uint8))
+    else:
+        with Image.open(io.BytesIO(dane)) as ob:
+            img = ob.convert("RGB")
+    with io.BytesIO() as buf:
+        img.save(buf, "JPEG", quality=98, subsampling=0)
+        return buf.getvalue()
+
+
+def _wybierz_mape(src, key, res, slug):
+    # Pierwszeństwo rozdzielczości przed formatem. Tu wcześniejszy filtr
+    # potrafił pominąć 2K EXR i pobrać 1K JPG albo odrzucić cały zestaw.
+    fmt = ("jpg", "png")
+    if key == "nor_gl":
+        fmt = ("png", "jpg", "exr")
+    elif key == "arm":
+        fmt = ("png", "jpg")
+    blad = None
+    for r in res:
+        for f in fmt:
+            item = src.get(r, {}).get(f)
+            if not item or not item.get("url"):
+                continue
+            try:
+                return _dane_mapy(item, f)
+            except Exception as e:
+                blad = e
+                print(f"::warning::R1 {slug} {key} {r}/{f} — {e}")
+    if blad is not None:
+        raise blad
+    raise KeyError(f"{slug}: brak mapy {key} {res}")
+
+
+def _pobierz_teksture(slug, d, report, res, poprzednie=None):
     f = files(slug)
     d.mkdir(parents=True, exist_ok=True)
+    maps = {}
     for key, out in (("Diffuse", "diffuse.jpg"), ("nor_gl", "normal.jpg"), ("arm", "arm.jpg")):
         src = f.get(key)
         if src is None and key == "Diffuse":
             src = f.get("diff") or f.get("Color")
+            # Te trzy zasoby mają nazwane warianty bazowego koloru zamiast Diffuse.
+            if not src and slug in ("leather_red_02", "leather_red_03"):
+                src = f.get("coll1") or f.get("coll2")
+            if not src and slug == "fabric_pattern_05":
+                src = f.get("col_01") or f.get("col_02") or f.get("col_03")
         if src is None:
             raise KeyError(f"{slug}: brak mapy {key} ({list(f)})")
-        url = pick(src, *res)["jpg"]["url"]
-        (d / out).write_bytes(get(url))
+        maps[out] = _wybierz_mape(src, key, res, slug)
+    # Bez publikacji urwanych JPEG i bez pozostawiania plików .part w zasobach.
+    from tempfile import TemporaryDirectory
+    with TemporaryDirectory(dir=d.parent, prefix=".r1-pbr-") as temp:
+        stage = pathlib.Path(temp)
+        for out in _MAPY_PBR:
+            (stage / out).write_bytes(maps[out])
+        nowe = _sprawdz_mapy(stage)
+        if poprzednie:
+            if any(max(n) < max(2048, max(p)) for p,n in zip(poprzednie,nowe)):
+                raise ValueError("Brak pełnego kompletu 2K")
+            # W obrębie tego samego systemu plików zachowaj stare wersje
+            # do chwili podmiany wszystkich trzech plików. Nie ruszaj .meta.
+            from shutil import copyfile
+            for out in _MAPY_PBR:
+                copyfile(d / out, stage / ("old_" + out))
+        try:
+            (d / "diffuse.jpg").unlink(missing_ok=True)
+            for out in _MAPY_PBR:
+                (stage / out).replace(d / out)
+        except OSError:
+            if poprzednie:
+                for out in _MAPY_PBR:
+                    (stage / ("old_" + out)).replace(d / out)
+            raise
     report["textures"][slug] = "ok"
     print("TEX", slug, "OK")
 
@@ -277,7 +438,8 @@ def model(mid: str, res: str, report: dict) -> None:
 
 def main() -> int:
     report = {"source": "Poly Haven (CC0), wpisy opcjonalne", "textures": {}, "models": {}, "missing": []}
-    for t in TEXTURES + [x for x in TEXTURES_DWORZEC + TEXTURES_WYSPA + TEXTURES_BYDGOSZCZ if x not in TEXTURES]:
+    skany = dict.fromkeys(TEXTURES + TEXTURES_DWORZEC + TEXTURES_WYSPA + TEXTURES_BYDGOSZCZ)
+    for t in skany:
         try:
             texture(t, report)
         except Exception as exc:  # noqa: BLE001
@@ -287,14 +449,13 @@ def main() -> int:
         try: krok(report)
         except Exception as exc:  # noqa: BLE001
             report["missing"].append(f"{krok.__name__}: {exc}"); print("BRAK", krok.__name__, exc)
-    try:
-        lakier_blacha(report)
-    except Exception as exc:  # noqa: BLE001
-        report["missing"].append(f"tex:lakier_blacha: {exc}")
-        print("BRAK TEKSTURY lakier_blacha", exc)
+    lakier_blacha(report)
+    # Dawne zasoby faweli są też używane na fasadach w innych rejonach miasta.
     for t in TEXTURES_FAWELA_1K:
+        if t in report["textures"]:
+            continue
         try:
-            texture(t, report, ("1k", "2k"))
+            texture(t, report, ("2k", "1k"))
         except Exception as exc:  # noqa: BLE001
             report["missing"].append(f"tex:{t}: {exc}")
             print("BRAK TEKSTURY", t, exc)

@@ -81,8 +81,8 @@ internal static class BraxMiastoSport
         var cokol = BraxMiastoA.Tex("Sport: cokół granit", 1.2f, null, new Color(.3f, .3f, .31f), .6f, "granite_tile", "granite_tile_02");
         var okl = BraxMiastoA.Tex("Sport: okładzina panelowa", 1.6f, new Color(.85f, .87f, .9f), new Color(.55f, .57f, .6f), .6f, "exterior_wall_cladding_02", "exterior_wall_cladding");
         var posadzka = BraxMiastoA.Tex("Sport: posadzka gumowa sportowa", 1.0f, new Color(.55f, .56f, .58f), new Color(.25f, .26f, .28f), .8f, "rubber_tiles", "concrete_floor_02");
-        var sciana = BraxMiastoA.Tex("Sport: tynk biały", 2.4f, new Color(.95f, .95f, .94f), new Color(.9f, .9f, .89f), .9f, "white_plaster_02");
-        var sufit = BraxMiastoA.Mat("Sport: sufit (panele białe)", new Color(.92f, .92f, .92f), .85f);
+        var sciana = BraxR1Wykonczenia.Tynk("Sport: tynk biały", new Color(.95f, .95f, .94f), .90f);
+        var sufit = BraxR1Wykonczenia.Sufit("Sport: sufit (panele białe)", new Color(.92f, .92f, .92f), .85f, true);
         var alu = BraxMiastoA.Mat("Sport: aluminium witryn czarne", new Color(.06f, .065f, .07f), .4f, .6f);
         var blacha = BraxMiastoA.Mat("Sport: blacha attyki i rynny", new Color(.42f, .44f, .46f), .45f, .7f);
         var dach = BraxMiastoA.Mat("Sport: papa dachowa", new Color(.18f, .18f, .19f), .95f);

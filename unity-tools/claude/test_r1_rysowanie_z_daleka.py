@@ -34,6 +34,10 @@ class R1RysowanieZDaleka(unittest.TestCase):
     def test_draw_distance_reaches_island_in_every_mode(self):
         # 7.12 (właściciel, APK a4ba703: 7–15 kl./s na NISKIEJ, „Weź w ogóle ustawienia, kopiuj z miasta mistrzów”): zasięg kamery
         # jak w Mieście Mistrzów — NISKA 220 m, ŚREDNIA 420 m, WYSOKA 700 m, ULTRA 1200 m (zmienia ZASADĘ 1 A.8 dla R1)
+        self.assertIn("camera.gameObject.AddComponent<BraxChampionsZasiegWidzenia>()", BUILD)
+        zasieg = code("unity-city/Assets/Mistrzowie/BraxChampionsZasiegWidzenia.cs")
+        self.assertIn("public float zasieg = 18000f;", zasieg)
+        self.assertIn("kamera.farClipPlane = zasieg;", zasieg)
         self.assertEqual([int(z) for z in re.findall(r'Zasieg\((\d+)f\)', GRAF)], [220, 420, 700, 1200])
 
     def test_shadows_follow_rule_one_in_every_mode(self):
@@ -65,35 +69,74 @@ class R1RysowanieZDaleka(unittest.TestCase):
         self.assertIn("sylZD.sylwetka.gameObject.SetActive(false)", BUILD)
 
     def test_far_copy_builder(self):
-        self.assertIn("KlasaNormalnej(n)", HLOD)                               # przeciwne ściany się nie sklejają
-        self.assertIn("if (a == b || b == c || a == c) continue;", HLOD)       # zdegenerowane trójkąty odpadają
-        self.assertIn("lods.Length - 1", HLOD)                                 # LODGroup: ostatni poziom, nie grupowany
-        self.assertIn('FindProperty("m_IsReadable")', HLOD)                    # tylko GPU
+        self.assertIn("lods.Length - 1", HLOD)
+        self.assertIn("if (lod && !ostatni.Contains(r)) continue;", HLOD)
+        self.assertIn('FindProperty("m_IsReadable")', HLOD)
         self.assertIn("ShadowCastingMode.On", HLOD)
-        self.assertIn("GetComponentInParent<Rigidbody>(true)", HLOD)            # rzeczy w ruchu poza kopią
-        self.assertIn("if (tris <= maxTris) { ok = true; break; }", HLOD)
+        self.assertIn("GetComponentInParent<Rigidbody>(true)", HLOD)
+        self.assertIn("tri[j] == tri[j + 1] || tri[j + 1] == tri[j + 2] || tri[j] == tri[j + 2]", HLOD)
+        self.assertIn("new Dictionary<(Kubel, int), int>()", HLOD)
+        self.assertIn("idx[(k, i)] = w", HLOD)
+        self.assertIn("normalne = l2w.inverse.transpose", HLOD)
+        self.assertIn("odwroc ? -t.w : t.w", HLOD)
 
     def test_far_copy_never_lego(self):
-        # 18.11 (właściciel: „panorama… klocki Lego”; APK 4f317df: komórki 154.7 / 79.3 / 64.6 m): komórka nigdy > 2 m,
-        # nadmiar trójkątów zdejmuje najmniejsze bryły, drzewa / alfa mają własny budżet, wierzchołek = średnia komórki
-        self.assertIn("public const float MaxKomorka = 2f;", HLOD)
-        self.assertIn("k = Mathf.Min(MaxKomorka, k * ", HLOD)
-        self.assertIn("float kom = Mathf.Clamp(komorka, .05f, MaxKomorka);", HLOD)
-        self.assertIn("ProgiRozmiaru = { MinRozmiar, 4f, 6f, 9f, 14f, 20f }", HLOD)
-        self.assertIn("int budzetDokl = Mathf.Max(1, maxTris / 3);", HLOD)
-        self.assertIn("OrderByDescending(z => z.szyld).ThenByDescending(z => z.rozmiar)", HLOD)
-        self.assertIn("k.i.Count > 0 && Szyld(k.mat)", HLOD)
-        self.assertIn("k.v[j] = k.suma[j] / k.ile[j];", HLOD)
+        # Spaw łączy indeksy do analizy. Nie zmienia położenia odrębnych
+        # powierzchni, normalnych ani UV. Trójkąty bierzemy z oryginału.
+        self.assertIn("const float Spaw = .001f", HLOD)
+        self.assertIn("Korzen(rodzic, t[j])", HLOD)
+        self.assertIn("k.trojkaty.Add((s, j))", HLOD)
+        self.assertIn("k.v.Add(l2w.MultiplyPoint3x4(d.v[i]))", HLOD)
+        self.assertNotIn("k.suma", HLOD)
+        self.assertNotIn("Klucz(p, kom", HLOD)
         self.assertNotIn("for (; przejscia < 6; przejscia++)", HLOD)
+
+    def test_far_copy_keeps_material_and_vertex_channels(self):
+        self.assertIn("mr.sharedMaterials = kubly.Select(k => k.mat).ToArray()", HLOD)
+        self.assertIn("k.i.Count >= 3", HLOD)
+        self.assertNotIn("MinTrisNaMaterial", HLOD)
+        for channel, name in enumerate(("U", "U2", "znaki", "pieczone")):
+            self.assertIn(f"mesh.SetUVs({channel}, {name})", HLOD)
+        self.assertIn("mesh.SetColors(C)", HLOD)
+        self.assertIn("mesh.SetTangents(T)", HLOD)
+        self.assertIn("Vector4", HLOD)
+        self.assertIn("int kanal in new[] { 3, 7 }", HLOD)
+        self.assertIn("Mathf.Abs(p.w - 2718f)", HLOD)
+        self.assertIn("m.GetUVs(2, d.znaki)", HLOD)
+
+    def test_far_copy_building_never_streams_without_proxy(self):
+        guard = OBSZ.index("if (!kopia && nazwaSceny.StartsWith(BraxCityZoneRegistry.BuildingPrefix")
+        doors = OBSZ.index("world.doors =")
+        move = OBSZ.index("SceneManager.MoveGameObjectToScene(w.gameObject, part)")
+        self.assertIn("return null;", OBSZ[guard:doors])
+        self.assertLess(guard, doors)
+        self.assertLess(doors, move)
+
+    def test_heavy_lod_is_partitioned_and_window_sets_are_atomic(self):
+        self.assertNotIn("Tris(mf.sharedMesh) > MaxTrisLodNaObiekt", HLOD)
+        self.assertIn("((lod || szyld || alfa) && tris <= MaxTrisLodNaObiekt)", HLOD)
+        self.assertIn("Kawalki(zr[zi], zi, kawalki)", HLOD)
+        self.assertIn("GroupBy(k => zr[k.zrodlo].okna)", HLOD)
+        for mat in ("pcv", "okno", "okno_klatka", "opaska", "parapet", "b40_opaska",
+                    "market_plytki_front", "market_rama", "market_rama_okna", "market_szklo", "rama_ciemna"):
+            self.assertIn(f'EndsWith(" [{mat}]"', HLOD)
+        self.assertIn("wynik.AddRange(zestaw.czesci)", HLOD)
+
+    def test_signs_alpha_and_geometry_share_the_mobile_limit(self):
+        self.assertIn("int wolne = limit", HLOD)
+        self.assertIn("int naSzyldy = limit / 4", HLOD)
+        self.assertIn("wolne -= k.tris; naSzyldy -= k.tris", HLOD)
+        self.assertIn("int naAlfe = limit / 3", HLOD)
+        self.assertIn("zestaw.tris > wolne || (alfa && zestaw.tris > naAlfe)", HLOD)
+        self.assertIn("wolne -= zestaw.tris", HLOD)
+        self.assertIn("if (alfa) naAlfe -= zestaw.tris", HLOD)
+        self.assertIn("OrderByDescending(x => x.priorytet)", HLOD)
+        self.assertIn("wybrane.Sum(k => (long)k.tris) > maxTris", HLOD)
 
     def test_runtime_switch_in_load_frame(self):
         self.assertIn("SceneManager.sceneLoaded += Wczytano;", RUN)
         self.assertIn("SceneManager.sceneUnloaded += Zwolniono;", RUN)
         self.assertIn("r.enabled = !wczytany", RUN)
-
-
-if __name__ == "__main__":
-    unittest.main()
 
 
 SHADER = (ROOT / "unity-city/Assets/CityRebuild/Shaders/CityStaticPBR.shader").read_text(encoding="utf-8")
@@ -143,3 +186,7 @@ class R1HoryzontZostaje(unittest.TestCase):
         self.assertIn('tH.name=="CLAUDE horyzont: teren za granicą miasta, granica, wiadukt dalej"', BUILD)
         self.assertIn("if(!wH.IsChildOf(horyzontZD)){wynH.Add(wH);continue;}", BUILD)
         self.assertIn("GetComponentsInChildren<LODGroup>(true)", BUILD)
+
+
+if __name__ == "__main__":
+    unittest.main()

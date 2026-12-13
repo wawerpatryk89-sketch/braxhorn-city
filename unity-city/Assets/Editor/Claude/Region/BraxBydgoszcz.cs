@@ -66,7 +66,7 @@ public static class BraxBydgoszcz
     static float K => BraxClaudeOsiedle.K;
     static string Out => BraxRegion.Out + "/Bydgoszcz";
 
-    [Serializable] class Mat { public string tex; public float m; public float[] kol; public float[] tint; public float szorst; public float metal; public string nakl; public string alfa; public bool okno; public string gra; public string woda; public float emisja; public float przezr; public string brud_uv2; }
+    [Serializable] class Mat { public string tex; public string wlasna; public string brud; public float m; public float[] kol; public float[] tint; public float szorst; public float metal; public string nakl; public string alfa; public bool okno; public string gra; public string woda; public float emisja; public float przezr; public string brud_uv2; }
 
     static string Sciezka(string plik = Plik)
     {
@@ -147,10 +147,10 @@ public static class BraxBydgoszcz
         string klucz = meble ? "mieszkanie" : "klatka";
         if (okna.TryGetValue(klucz, out var m) && m) return m;
         var sh = Shader.Find("Braxhorn/BydgoszczOkno");
-        var atlas = File.Exists(Pokoje) ? AssetDatabase.LoadAssetAtPath<Texture2D>(Pokoje) : null;
-        if (!sh)
+        var atlas = BraxRegion.TeksturaRaz(Pokoje);
+        if (!sh || ShaderUtil.ShaderHasError(sh))
         {
-            BraxRegion.Note("Bydgoszcz: brak shadera okna — szyba przyciemniana");
+            Debug.LogWarning("BRAXHORN_OKNA_R1 brak lub błąd shadera BydgoszczOkno, użyto szyby przyciemnianej");
             m = BraxRegionMeble.Gladki("Bydgoszcz: szyba (bez pokoju)", new Color(.10f, .13f, .15f), .1f, .5f);
         }
         else
@@ -160,10 +160,14 @@ public static class BraxBydgoszcz
             else BraxRegion.Note("Bydgoszcz: brak atlasu pokoi — zachowano szybę, odbicia i wnętrze bez mebli");
             m.SetFloat("_Meble", meble && atlas ? 1f : 0f);
             m.SetFloat("_CellW", (meble ? 2.6f : 1.8f) * K); m.SetFloat("_CellH", 2.7f * K); m.SetFloat("_Depth", 3.6f * K);
-            // 9.12 (właściciel 05:34 przy Długiej 76: „szyby… tragedia”; na zdjęciu okna to ciemne wnętrza z odbiciem nieba,
-            // tylko część z firanką): pokój ciemniejszy (w dzień wnętrze ma kilka–kilkanaście % jasności elewacji), firanki
-            // w co trzecim oknie, zasłony boczne rzadziej — szyba czyta się jak szkło, nie jak biała kratka
-            m.SetFloat("_RoomLight", .24f); m.SetFloat("_Firanki", .36f); m.SetFloat("_Curtains", .45f);
+            // Horyzont powstaje po Bydgoszczy. Oba etapy używają tego samego zasobu panoramy R1.
+            var panorama = BraxRegion.TeksturaRaz(BraxRegionHoryzont.PanoramaMiasta);
+            if (panorama) m.SetTexture("_NieboTex", panorama);
+            else Debug.LogWarning("BRAXHORN_OKNA_R1 brak panoramy R1, odbicie z oświetlenia otoczenia");
+            m.SetFloat("_MaPanorame", panorama ? 1f : 0f);
+            m.SetFloat("_NieboObrot", -Mathf.PI * .5f);
+            m.SetFloat("_F0", .04f); m.SetFloat("_RoomLight", .42f);
+            m.SetFloat("_Firanki", .36f); m.SetFloat("_Curtains", .45f);
             m.enableInstancing = true;
             BraxZapisAssetu.Utworz(m, Out + "/okno_" + klucz + ".mat");
         }
@@ -176,18 +180,56 @@ public static class BraxBydgoszcz
         "blue_plaster_wall", "rough_plaster_brick", "rough_plaster_brick_02", "rough_plaster_03"
     };
 
+    static string ZapasSkanu(string skan)
+    {
+        // Wyłącznie odpowiedniki z już pobieranych zestawów. Nie zmieniaj
+        // ani kostki placu, ani materiałów znaków, murali, metalu i szkła.
+        switch (skan)
+        {
+            case "white_stucco": return "white_rough_plaster";
+            case "white_rough_plaster":
+            case "plastered_wall_02":
+            case "plastered_wall_05":
+            case "painted_plaster_wall": return "white_stucco";
+            case "rough_concrete": return "preconcrete_wall_001";
+            case "preconcrete_wall_001":
+            case "painted_concrete_02":
+            case "brushed_concrete_04": return "rough_concrete";
+            case "large_floor_tiles_02": return "granite_tile";
+            default: return TynkiOsiedla.Contains(skan) ? "white_rough_plaster" : null;
+        }
+    }
+
     static Material SkanTynku(string n, Mat d, Color kolor)
     {
-        if (BraxRegion.HasTexture(d.tex))
+        // Plik na dysku nie gwarantuje wczytania wszystkich trzech map przez Unity.
+        // Przy zamianie przelicz kolor z charakterystyki naprawdę użytego skanu.
+        var zapas = ZapasSkanu(d.tex);
+        foreach (var id in new[] { d.tex, zapas })
         {
-            try { return BraxRegion.Pbr(n, d.m * K, kolor, d.tex); }
-            catch (Exception ex) { BraxRegion.Note("Bydgoszcz: nie udało się wczytać skanu " + d.tex + " dla " + n + " — " + ex.Message); }
+            if (string.IsNullOrEmpty(id) || !BraxRegion.PelnyZestaw(id)) continue;
+            try
+            {
+                var skan = BraxRegion.Pbr(n, d.m * K, kolor, id);
+                if (!BraxR1Wykonczenia.Pelny(skan)) continue;
+                if (id != d.tex)
+                {
+                    Debug.LogWarning("BRAXHORN_R1_PBR zastępczy skan " + n + " " + d.tex + " -> " + id);
+                    d.tex = id;
+                }
+                return skan;
+            }
+            catch (Exception ex) { BraxRegion.Note("Bydgoszcz: nie udało się wczytać skanu " + id + " dla " + n + " — " + ex.Message); }
         }
         return BraxRegionMeble.Tex(n, d.m, kolor, d.szorst, d.tex);
     }
 
     static Material Material(string nazwa, Mat d, bool osiedle)
     {
+        // W starszym BYD2 market_szklo ma flagę okna, chociaż nie zawiera
+        // współrzędnych pokoju. Na elewacji wyświetlał się jeden piksel zasłony.
+        if (BraxR1Szklo.Powlekane(nazwa) && string.IsNullOrEmpty(d.tex) && string.IsNullOrEmpty(d.nakl) && d.przezr <= 0f)
+            return BraxR1Szklo.Ustaw(BraxRegionMeble.Gladki("Bydgoszcz: " + nazwa, C(d.tint), d.szorst, d.metal), false);
         if (d.okno || nazwa == "okno" || nazwa == "okno_klatka") return Okno(nazwa == "okno");
         if (nazwa == "ogien_beczki")
         {
@@ -200,6 +242,22 @@ public static class BraxBydgoszcz
         if (d.gra == "BraxRegionTrawa") return BraxRegionTrawa.Material;
         if (!string.IsNullOrEmpty(d.woda)) { var w = Rzeka(nazwa); if (w) return w; }
         string n = "Bydgoszcz: " + nazwa;
+        // BYD2 zapisuje materiał żywopłotu jako własny obraz, bez nazwy skanu Poly Haven.
+        if (d.wlasna == "zywoplot_lisc.png")
+        {
+            var liscie = Obraz(Naklejki + d.wlasna);
+            if (!liscie)
+            {
+                Debug.LogWarning("DO POPRAWKI R1 brak tekstury żywopłotu " + nazwa);
+                return BraxRegionMeble.Gladki(n, new Color32(62,89,37,255), d.szorst);
+            }
+            var zielen = BraxCityMaterials.Textured(n, liscie, null, null, 1f / (Mathf.Max(.1f,d.m) * K));
+            zielen.SetColor("_Color", C(d.tint));
+            zielen.SetFloat("_Roughness", d.szorst);
+            zielen.SetFloat("_Metallic", 0f);
+            EditorUtility.SetDirty(zielen);
+            return zielen;
+        }
         if (!string.IsNullOrEmpty(d.nakl))
         {
             // naklejka wypieczona na barwie ściany (osiedle_bdg/tekstury_32a.py: wypiecz), na UV2; relief tynku z UV1
@@ -210,6 +268,7 @@ public static class BraxBydgoszcz
                            : System.Array.IndexOf(SzyldyWlasciciela, nazwa) >= 0 ? PrywatneSzyldy : Naklejki) + nazwa + ".png";
             // 10.12 (właściciel 02:41–02:47): front marketu wg jego wzoru — banery i szyldy z jego plików z paczki szyfrowanej
             // braxhorn-sklep-bydgoszcz-market-01; bez klucza jawny zamiennik z Naklejki (bez nazw sieci i firm)
+            if (nazwa == "znak_tabl" && d.nakl == "znak_tabl_rower.png") plik = Naklejki + d.nakl;
             if (nazwa.StartsWith("st_nr_", StringComparison.Ordinal)) plik = BraxR1Zuzel.Katalog + "numery/" + d.nakl;
             bool market = System.Array.IndexOf(SzyldyMarketu, nazwa) >= 0;
             bool szyld = market || nazwa.StartsWith("st_nr_", StringComparison.Ordinal) || nazwa == "szyld_market" || nazwa == "st_baner_klub" || nazwa == "st_szyld_klub";
@@ -311,34 +370,74 @@ public static class BraxBydgoszcz
             // 9.12 (właściciel 06:32: „żeby odbijały światło tak jak on tam robi”): szkło jak w banku Miasta Mistrzów —
             // odbicie nieba 0,6 (Fresnel w CityStaticPBR), szyby gładkie
             if (mg && mg.HasProperty("_ReflectionStrength")) { mg.SetFloat("_ReflectionStrength", .6f); EditorUtility.SetDirty(mg); }
-            if (mg && nazwa == "st_szklo" && mg.HasProperty("_Cull"))
+            if (mg && (nazwa == "st_szklo" || nazwa == "mk_szyba" || nazwa == "market_szyba") && mg.HasProperty("_Cull"))
             {
                 mg.SetFloat("_Cull", (float)CullMode.Off);
                 EditorUtility.SetDirty(mg);
             }
+            if (BraxR1Szklo.Przezroczyste(nazwa))
+                return BraxR1Szklo.Ustaw(mg, true, mieszane: nazwa == "mk_szyba");
             return mg;
         }
         if (!string.IsNullOrEmpty(d.tex))
         {
-            bool tynkElewacji = osiedle && TynkiOsiedla.Contains(d.tex) && d.szorst >= .8f && d.metal < .05f;
+            // Park maszyn. Skan z odpadającym tynkiem był powielony w każdym boksie.
+            // Tylko ściany warsztatu, ta sama barwa i wymiary. Podłoga i pas ochronny bez zmian.
+            if (osiedle && (nazwa == "st_park_sciana" || nazwa == "st_pawilon") && BraxRegion.PelnyZestaw("white_stucco"))
+                d.tex = "white_stucco";
+            if (osiedle && nazwa == "st_pawilon") d.m = 1.5f;
+            if (osiedle && (nazwa == "st_tynk_klub" || nazwa == "st_front_tryb" || nazwa == "st_front_szary")) d.m = 2f;
+            if (nazwa == "d76_wn_sciana" || nazwa == "d76_wn_sufit" || nazwa == "p38_sufit" ||
+                nazwa == "gd_sciana_czarna" || nazwa == "gd_sciana_jasna" || nazwa == "gd_sufit" ||
+                nazwa == "mo_lodziarnia_sufit") d.m = 1.5f;
+            Color kolorTynku;
+            bool maKolor = osiedle ? BraxR1Barwa.KolorOsiedla(nazwa, out kolorTynku)
+                                    : BraxR1Kamienice.Kolor(nazwa, out kolorTynku);
+            bool tynkElewacji = (osiedle || maKolor) && d.szorst >= .8f && d.metal < .05f &&
+                (TynkiOsiedla.Contains(d.tex) || (nazwa == "st_park_sciana" && d.tex == "white_stucco"));
             // Pakiet regionu zawiera kolor + normalną + ARM. Starsze zestawy osiedla
             // mają gładkość w innym pliku i przy wspólnej nazwie mogły przesłonić pełny skan.
-            var mt = tynkElewacji ? SkanTynku(n, d, C(d.tint))
+            bool powierzchniaBudynku = nazwa == "st_beton_trybuny" || nazwa == "st_dach" ||
+                nazwa == "st_dach_spod" || nazwa == "st_pawilon" || nazwa == "st_schody" ||
+                nazwa == "st_tynk_klub" || nazwa == "st_front_szary" || nazwa == "st_front_tryb" ||
+                nazwa == "st_hol" || nazwa == "st_park_posadzka" ||
+                nazwa.Contains("sciana") || nazwa.Contains("sufit") || nazwa.Contains("elewacja") ||
+                nazwa.Contains("podbitka") || nazwa == "market_bialy" || nazwa == "strop";
+            var mt = tynkElewacji || powierzchniaBudynku ? SkanTynku(n, d, C(d.tint))
                 : BraxRegionMeble.Tex(n, d.m, C(d.tint), d.szorst, d.tex);
-            if (tynkElewacji && mt)
+            if (osiedle && nazwa == "st_murawa" && !BraxR1Wykonczenia.Pelny(mt) &&
+                BraxRegion.PelnyZestaw("sparse_grass"))
             {
-                if (mt.HasProperty("_BumpScale")) mt.SetFloat("_BumpScale", 1.15f);
+                // Murawa stadionu i miniżużla. Nie zmieniamy barwy zapisanej w BYD2.
+                try
+                {
+                    var trawa = BraxRegion.Pbr(n, 2f * K, C(d.tint), "sparse_grass");
+                    if (BraxR1Wykonczenia.Pelny(trawa))
+                    {
+                        mt = trawa;
+                        d.tex = "sparse_grass";
+                        Debug.LogWarning("BRAXHORN_R1_PBR murawa z rezerwowego skanu sparse_grass");
+                    }
+                }
+                catch (Exception ex) { BraxRegion.Note("R1 rezerwa murawy — " + ex.Message); }
+            }
+            if ((tynkElewacji || powierzchniaBudynku) && mt)
+            {
+                if (maKolor) BraxR1Barwa.Ustaw(mt, d.tex, kolorTynku);
+                if ((tynkElewacji || d.metal < .05f) && mt.HasProperty("_BumpScale")) mt.SetFloat("_BumpScale", 1.15f);
+                EditorUtility.SetDirty(mt);
                 if (!mt.GetTexture("_BumpMap") || !mt.GetTexture("_ARM"))
                     BraxRegion.Note("Bydgoszcz: niepełna normalna lub mapa szorstkości " + d.tex + " dla " + nazwa);
             }
+            if (osiedle && !maKolor && mt) BraxR1Barwa.Detal(mt, nazwa, d.tex, d.kol);
+            if (!osiedle && !maKolor && mt) BraxR1Barwa.DetalRynku(mt, nazwa, d.tex, d.kol);
             if (mt && d.metal > 0 && nazwa.StartsWith("st_", StringComparison.Ordinal))
             {
                 mt.SetFloat("_Metallic", d.metal);
                 EditorUtility.SetDirty(mt);
             }
-            // Światło rozproszone tylko na matowych skanach obu dzielnic. Nie podbijaj
-            // albedo, słońca, szyb, ekranów ani nocnej emisji. Zachowaj relief i zabrudzenia.
-            if (mt && d.szorst >= .55f && d.metal < .25f && mt.HasProperty("_AmbientIntensity"))
+            // Lokalne ustawienia Rynku pozostają m.in. na chronionej płycie placu.
+            if (!osiedle && !tynkElewacji && mt && d.szorst >= .55f && d.metal < .25f && mt.HasProperty("_AmbientIntensity"))
             {
                 mt.SetFloat("_AmbientIntensity", .80f);
                 if (mt.HasProperty("_OcclusionStrength")) mt.SetFloat("_OcclusionStrength", .70f);
@@ -346,6 +445,13 @@ public static class BraxBydgoszcz
             }
             // 9.12 (właściciel: „ma być widać upływ czasu”; Długa 76): mapa zabrudzeń fasady na UV2 (rynek_bdg/brud.py) — mnoży barwę
             // skanu w shaderze (słowo _BRAX_BRUD); bez pliku: czysty skan + DO POPRAWKI w logu
+            // Starsze bloki mają już zapisane niezerowe wyspy UV2 i nazwę "brud".
+            if (osiedle && string.IsNullOrEmpty(d.brud_uv2) &&
+                (nazwa.StartsWith("pole_a_", StringComparison.Ordinal) ||
+                 nazwa.StartsWith("pole_b_", StringComparison.Ordinal) ||
+                 nazwa.StartsWith("szczyt4_", StringComparison.Ordinal)) &&
+                (d.brud == "brud_32a_wejscie.png" || d.brud == "brud_32a_slepa.png"))
+                d.brud_uv2 = d.brud;
             if (mt && !string.IsNullOrEmpty(d.brud_uv2))
             {
                 var tb = Obraz(Naklejki + d.brud_uv2);
@@ -393,6 +499,8 @@ public static class BraxBydgoszcz
         Folder(Out); Folder(Out + "/Rynek");
         Bezpiecznie("Stary Rynek", () => { Wczytaj(cityRoot, PlikRynku, PunktZerowyRynku, "BYDGOSZCZ Stary Rynek (Mostowa, Focha, Brda)", "rynek", Out + "/Rynek"); return 1; });
         Bezpiecznie("tramwaj T2 Starego Rynku", () => BraxRynekTramwajT2.Buduj(cityRoot));     // 9.12: T2 po torach Bernardyńskiej
+        Bezpiecznie("tor i najazdy T2", () => BraxTramR1.TorT2(cityRoot));
+        Bezpiecznie("tramwaj T-R1 przez osiedle", () => BraxTramR1.Buduj(cityRoot));
     }
 
     // 30.11 (właściciel 21:01–23:28: Pestalozziego, ulica do Wyszyńskiego i Wyszyńskiego 5 ze zdjęć 1:1, dwie drogi z R1):
@@ -468,6 +576,29 @@ public static class BraxBydgoszcz
     {
         string sciezka = Sciezka(plikBin);
         if (sciezka == null) { BraxRegion.Note("Bydgoszcz: brak pliku " + plikBin + " — " + przedrostek + " pominięte"); return; }
+        if (plikBin == PlikRynku)
+        {
+            // Pasuje wyłącznie geometria opracowana z bieżącego źródła.
+            string katalog = Path.GetDirectoryName(sciezka);
+            string nowy = Path.Combine(katalog, "rynek_dziedzince.bin");
+            string podpis = Path.ChangeExtension(nowy, ".sha256");
+            try
+            {
+                if (File.Exists(nowy) && File.Exists(podpis))
+                {
+                    using (var sha = System.Security.Cryptography.SHA256.Create())
+                    using (var wejscie = File.OpenRead(sciezka))
+                    {
+                        string skrot = BitConverter.ToString(sha.ComputeHash(wejscie)).Replace("-", "");
+                        if (string.Equals(skrot, File.ReadAllText(podpis).Trim(), StringComparison.OrdinalIgnoreCase))
+                            sciezka = nowy;
+                    }
+                }
+            }
+            catch (Exception e) { BraxRegion.Note("Kontrola podwórzy " + e.Message); }
+            if (sciezka != nowy) Debug.LogWarning("DO POPRAWKI R1 brak aktualnej siatki podwórzy, użyto bazy Rynku");
+            else Debug.Log("BRAX_R1_RYNEK otwarte dziedzińce BYD2");
+        }
         Folder(katalogSiatek);
         var root = BraxRegion.Root(cityRoot, nazwaKorzenia);
         var grupy = new Dictionary<string, Transform>();
@@ -479,6 +610,7 @@ public static class BraxBydgoszcz
         }
         Vector3 Swiat(float x, float y, float z) => new Vector3(zero.x + x * K, y * K, zero.y + z * K);
         int siatek = 0, trojkatow = 0, kolizji = 0, bledowZapisu = 0;
+        int poprawioneUV = 0, poprawioneStyczne = 0;
         var maty = new Dictionary<string, Material>();
         var napisy = new HashSet<Material>();      // 8.12: materiały z napisem / szyldem (naklejka) — grupa z napisem widoczna jak budynek (Zasiegi)
         // 10.12 (audyt bolidu 48451123164): każda siatka zapisywana osobno = osobne odświeżenie bazy zasobów (~0,3 s) — Stary Rynek
@@ -488,17 +620,21 @@ public static class BraxBydgoszcz
         using (var gz = new GZipStream(plik, CompressionMode.Decompress))
         using (var bufor = new BufferedStream(gz, 256 * 1024))
         {
-            using (var r = new BinaryReader(bufor))
+            using (var daneBYD = new BinaryReader(bufor))
             {
-                if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "BYD2") { BraxRegion.Note("Bydgoszcz: inny format pliku " + plikBin + " — pominięty"); return; }
-                string naglowek = Encoding.UTF8.GetString(r.ReadBytes(r.ReadInt32()));
+                if (Encoding.ASCII.GetString(daneBYD.ReadBytes(4)) != "BYD2") { BraxRegion.Note("Bydgoszcz: inny format pliku " + plikBin + " — pominięty"); return; }
+                string naglowek = Encoding.UTF8.GetString(daneBYD.ReadBytes(daneBYD.ReadInt32()));
                 var paleta = Paleta(naglowek);
-                int ns = r.ReadInt32();
-                for (int s = 0; s < ns; s++)
+                int ns = daneBYD.ReadInt32();
+                foreach (var r in BraxR1StadionDane.Rekordy(daneBYD, ns, sciezka))
                 {
                     string g = Tekst(r), mn = Tekst(r);
                     bool asfaltSieci = (mn == "asfalt" || mn == "asfalt_parking") && !g.StartsWith("teren_plac_chroniony");
-                    string kluczMatu = asfaltSieci ? "R1/" + mn : mn;
+                    // Dwa słowniki BYD2. Chroniony plac, Długa i kostka na jezdniach zachowują własne materiały.
+                    bool piesze = g.StartsWith("teren#", StringComparison.Ordinal) &&
+                        ((przedrostek == "osiedle" && (mn == "kostka" || mn == "kraweznik" || mn == "asfalt_czerwony")) ||
+                         (przedrostek == "rynek" && (mn == "kostka" || mn == "krawoznik" || mn == "droga_rowerowa")));
+                    string kluczMatu = asfaltSieci || piesze ? "R1/" + mn : mn;
                     int nv = r.ReadInt32(), ni = r.ReadInt32();
                     var v = new Vector3[nv]; var n = new Vector3[nv]; var tg = new Vector4[nv]; var uv = new Vector2[nv]; var uv2 = new Vector2[nv];
                     for (int i = 0; i < nv; i++)
@@ -508,14 +644,29 @@ public static class BraxBydgoszcz
                         tg[i] = new Vector4(r.ReadSingle(), r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
                         uv[i] = new Vector2(r.ReadSingle(), r.ReadSingle()) * K;      // metry -> jednostki gry (kafel tekstury = metry × K)
                         // Jedno położenie ziarna na styku osiedla, Rynku, mostu i ulicy miejskiej.
-                        if (asfaltSieci) uv[i] = new Vector2(v[i].x, v[i].z);
+                        // Boki i podstopnice zachowują rozwinięcie pionowe. Rzut XZ spłaszczyłby fakturę.
+                        if ((asfaltSieci || piesze) && n[i].y > .9f)
+                        {
+                            uv[i] = new Vector2(v[i].x, v[i].z);
+                            var styczna = Vector3.Cross(n[i], Vector3.forward).normalized;
+                            tg[i] = new Vector4(styczna.x, styczna.y, styczna.z, -1f);
+                        }
                         uv2[i] = new Vector2(r.ReadSingle(), r.ReadSingle());         // pokój za szybą / naklejka 0..1
                     }
                     var idx = new int[ni]; for (int i = 0; i < ni; i++) idx[i] = (int)r.ReadUInt32();
+                    BraxTramR1.Przeszkody(przedrostek, g, mn, v, n, tg);
+                    if (mn == "okno" || mn == "okno_klatka") BraxR1SzybyUV.Popraw(v, n, uv2, idx);
+                    if (przedrostek == "rynek") poprawioneUV += BraxR1Kamienice.NaprawUV(g, mn, v, n, tg, uv, idx);
+                    if (przedrostek == "rynek") poprawioneUV += BraxR1ScianyUV.Popraw(g, mn, v, n, tg, uv, uv2, idx);
+                    if (przedrostek == "osiedle" && g.StartsWith("stadion#", StringComparison.Ordinal))
+                        poprawioneUV += BraxR1StadionUV.Popraw(g, mn, v, n, uv, Swiat(-631.857f, 0f, 199.947f), idx);
                     if (!maty.TryGetValue(kluczMatu, out var mat))
                     {
                         paleta.TryGetValue(mn, out var d);
                         mat = asfaltSieci ? BraxMiastoDrogi.Wspolny() : null;
+                        if (piesze)
+                            mat = mn == "kostka" ? BraxMiastoDrogi.Chodnik() :
+                                  (mn == "kraweznik" || mn == "krawoznik") ? BraxMiastoDrogi.Kraweznik() : BraxMiastoDrogi.Rowerowy();
                         if (!mat) mat = Material(mn, d ?? new Mat { kol = new[] { 200f, 200f, 200f }, szorst = .9f }, przedrostek == "osiedle");
                         maty[kluczMatu] = mat;
                         if (mat && d != null && !string.IsNullOrEmpty(d.nakl)) napisy.Add(mat);
@@ -528,6 +679,12 @@ public static class BraxBydgoszcz
                         mn == "st_szyld_klub" || mn == "st_baner_klub" || mn.StartsWith("st_nr_", StringComparison.Ordinal)) uv = uv2;
                     mesh.vertices = v; mesh.normals = n; mesh.tangents = tg; mesh.uv = uv; mesh.uv2 = uv2;
                     mesh.SetTriangles(idx, 0); mesh.RecalculateBounds();
+                    if (przedrostek == "osiedle" && (mn != "mk_szyba" || mat.IsKeywordEnabled("_BRAX_R1_SZKLO")))
+                        BraxR1SzybyUV.Tafle(mesh, g, mn, v, n, idx, K);
+                    if (przedrostek == "osiedle" && !asfaltSieci && !piesze && !ReferenceEquals(uv, uv2))
+                        poprawioneStyczne += BraxR1StyczneOsiedla.Popraw(mesh, mat, v, n, tg, uv, idx);
+                    else if (przedrostek == "rynek" && !g.StartsWith("teren", StringComparison.Ordinal) && !ReferenceEquals(uv, uv2))
+                        poprawioneStyczne += BraxR1StyczneOsiedla.Popraw(mesh, mat, v, n, tg, uv, idx);
                     bool jestPlomieniem = mn == "ogien_beczki";
                     if (jestPlomieniem)
                     {
@@ -539,9 +696,12 @@ public static class BraxBydgoszcz
                     var go = new GameObject(g + " [" + mn + "]"); go.transform.SetParent(Grupa(g), false);
                     go.AddComponent<MeshFilter>().sharedMesh = mesh;
                     var mr = go.AddComponent<MeshRenderer>(); mr.sharedMaterial = mat;
+                    if (przedrostek == "osiedle" && g == "o1#0" && paleta.TryGetValue(mn, out var odcienSklepu) && odcienSklepu != null)
+                        BraxSupermarket.WykonczPowierzchnie(mn, mesh, mr, odcienSklepu.kol);
                     mr.shadowCastingMode = mn.StartsWith("okno") || g.StartsWith("teren") ? ShadowCastingMode.Off : ShadowCastingMode.On;
                     bool szyldMarketu = System.Array.IndexOf(SzyldyMarketu, mn) >= 0;
                     if (szyldMarketu || jestPlomieniem || mn == "st_szklo") mr.shadowCastingMode = ShadowCastingMode.Off;
+                    if (BraxR1Szklo.Przezroczyste(mn)) mr.shadowCastingMode = ShadowCastingMode.Off;
                     mr.receiveShadows = !szyldMarketu && !jestPlomieniem;
                     if (mn == "trawa") BraxRegionTrawa.Teren(mr, false, false);   // kępy z maski (TrawaMaska), nie z limitu miasta
                     // 10.12 (właściciel 22:38: „mówiłem, kolizja białych pasów” — zgłoszone 3.12): asfalt i parking mają wycięte dziury pod
@@ -554,6 +714,7 @@ public static class BraxBydgoszcz
                 }
             }
         }
+        if (przedrostek == "osiedle") BraxMiastoDrogi.ProgiOsiedla(root);
         var tZapis = DateTime.UtcNow;
         AssetDatabase.StartAssetEditing();
         try
@@ -563,6 +724,11 @@ public static class BraxBydgoszcz
                 catch (Exception e) { if (bledowZapisu++ < 5) Debug.LogWarning("DO POPRAWKI: BRAXHORN_BYDGOSZCZ zapis siatki " + kv.Value + ": " + e.Message); }
         }
         finally { AssetDatabase.StopAssetEditing(); }
+        int barwy = 0;
+        foreach (var m in maty.Values)
+            if (m && m.IsKeywordEnabled("_BRAX_R1_TYNK")) barwy++;
+        Debug.Log("BRAXHORN_R1_POWIERZCHNIE " + przedrostek + " materialy=" + barwy +
+                  " poprawioneUV=" + poprawioneUV + " poprawioneStyczne=" + poprawioneStyczne);
         Debug.Log("BRAXHORN_BYDGOSZCZ_ZAPIS " + przedrostek + ": siatek " + doZapisu.Count + " zapisanych razem w " + Math.Round((DateTime.UtcNow - tZapis).TotalSeconds) + " s (błędów " + bledowZapisu + ")");
         string punkty = Obok(sciezka, przedrostek, "punkty.json");
         int barier = Bezpiecznie(przedrostek + " bariery", () => Bariery(root, Swiat, punkty));
@@ -987,6 +1153,9 @@ public static class BraxBydgoszcz
             if (pola.Length > 4 && float.TryParse(pola[4].Trim().Trim(']', '}', ' '), fs, ci, out float hh)) hPole = hh;
             if (pola.Length > 5 && float.TryParse(pola[5].Trim().Trim(']', '}', ' '), fs, ci, out float ss)) szer = ss;
             var pos = swiat(x, y0, z);
+            // Przystanek przy końcu T-R1. Ten sam model na wolnym fragmencie trawnika.
+            if (Mathf.Abs(pos.x + 84.26678f) < .3f && Mathf.Abs(pos.z - 870.78356f) < .3f)
+                pos = new Vector3(-82.5f, pos.y, 865f);
             float yaw = (licz * 137.5f) % 360f;
             // 8.12, 23:49 właściciel: „Drzewa mają być realistyczne, nie muszą być takie same jak na zdjęciach, ale mają być
             // realne, proste” — KAŻDE drzewo z punktów (Stare Miasto, osiedle, stadion), nie tylko park urzędu, to model z jego

@@ -24,6 +24,7 @@
 #define MT_PI 3.14159265
 #define MT_2PI 6.2831853
 
+#include "BraxR1HDR.cginc"
 sampler2D _NieboTex;
 float _NieboObrot;                 // radiany: obrót obrazu nieba wokół pionu (słońce obrazu → słońce miasta)
 half _NieboEkspozycja, _NieboNasycenie;
@@ -116,6 +117,7 @@ inline half3 MT_NieboProbka(float3 d, float obrot, float katPiksela)
 inline half3 MT_Niebo(float3 d, float katPiksela)
 {
     float3 g = normalize(float3(d.x, max(d.y, 0.002), d.z));
+    if (_BraxR1Horyzont.x > .5) return R1DzienHDR(g);
     half3 a = MT_NieboProbka(g, _NieboObrot, katPiksela);
     half w = smoothstep(.10, .32, g.y);
     if (w > 0.001)
@@ -138,6 +140,7 @@ inline half3 MT_Niebo(float3 d, float katPiksela)
 inline half3 MT_Mgielka(float3 d)
 {
     float3 h = normalize(float3(d.x, 0.03, d.z));
+    if (_BraxR1Horyzont.x > .5) return R1NieboHDR(h,5.0);
     float2 uv = MT_NieboUV(h, _NieboObrot);
     half3 s = tex2Dlod(_NieboTex, float4(uv, 0, 5)).rgb;
     s = MT_Nasyc(s, _NieboNasycenie) * _NieboEkspozycja;
@@ -253,6 +256,7 @@ inline half4 MT_Pasmo(float3 p, float skala)
 // TŁO: kolor świata w kierunku d widziany z punktu cam (bez obiektów sceny)
 inline half3 MiastoTlo(float3 cam, float3 d, float katPiksela)
 {
+    if (_BraxR1Horyzont.x > .5 && d.y >= 0.0) return R1PanoramaHDR(cam,d,R1DzienHDR(d));
     half3 mg = MT_Mgielka(d);
     float3 c = cam - _PasmoSrodek.xyz;
     // 1) ziemia / morze
@@ -307,7 +311,12 @@ inline half3 MiastoTlo(float3 cam, float3 d, float katPiksela)
         if (_FotoHoryzont > 0.5)
         {   // tuż pod horyzontem: to samo zdjęcie (woda przechodzi w wodę zdjęcia, ląd w ląd) — 0.6°…2.3° (morze), 0.4°…1.4° (ląd)
             half w = 1.0 - (morze ? smoothstep(0.010, 0.040, -d.y) : smoothstep(0.007, 0.025, -d.y));
-            if (w > 0.001) tlo = lerp(tlo, MT_Nasyc(MT_NieboProbka(d, _NieboObrot, katPiksela), _NieboNasycenie) * _NieboEkspozycja, w);
+            if (w > 0.001)
+            {
+                half3 h = _BraxR1Horyzont.x > .5 ? R1DzienHDR(normalize(float3(d.x,.001,d.z))) :
+                           MT_Nasyc(MT_NieboProbka(d, _NieboObrot, katPiksela), _NieboNasycenie) * _NieboEkspozycja;
+                tlo = lerp(tlo,h,w);
+            }
         }
     }
     else if (d.y < 0.0) tlo = mg;   // kamera pod ziemią (piwnica, metro) — tylko kolor powietrza
@@ -317,6 +326,7 @@ inline half3 MiastoTlo(float3 cam, float3 d, float katPiksela)
         // przy samym horyzoncie niebo przechodzi w mgiełkę (powietrze nad morzem i doliną) — nie na zdjęciu (zamazałoby cypel i góry)
         tlo = lerp(tlo, mg, (1.0 - smoothstep(0.0, 0.05, d.y)) * 0.55 * (1.0 - saturate(_FotoHoryzont)));
     }
+    if (_BraxR1Horyzont.x > .5) return R1PanoramaHDR(cam,d,tlo);
     return lerp(tlo, pas.rgb, pas.a);
 }
 

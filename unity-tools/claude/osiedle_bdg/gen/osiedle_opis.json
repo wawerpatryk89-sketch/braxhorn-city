@@ -278,13 +278,14 @@
  "stadion": {
   "zrodla": "OSM w181838623, w1159341967, trybuny w128527111/w128463611/w128527110, hala w129806028; ZDJ IMG_3941–3945; internet: trybuna B 2,5 tys. miejsc z parkiem maszyn (boksy i garaże) pod spodem",
   "tor": {
-   "dl_wewn_m": 349.2,
-   "szer_prosta": 13.0,
-   "szer_luk": 17.0,
+   "dl_wewn_m": 341.7,
+   "szer_prosta": 12.0,
+   "szer_luk": 14.7,
    "nach_prosta": 0.04,
-   "nach_luk": 0.065
+   "nach_luk": 0.065,
+   "dl_pomiarowa_m": 348.0
   },
-  "banda_dmuchana_odcinkow": 324,
+  "banda_dmuchana_odcinkow": 308,
   "maszyna_startowa": {
    "slupki_m": 3.0,
    "tasm": 2,
@@ -292,7 +293,7 @@
    "podniesienie_m": 2.3,
    "slupek_od_krawężnika_m": 1.0,
    "slupek_za_banda_m": 0.6,
-   "dlugosc_tasmy_m": 14.39
+   "dlugosc_tasmy_m": 13.39
   },
   "sygnalizacja": {
    "zielone": 2,
@@ -301,16 +302,24 @@
    "wykluczenia": 4
   },
   "trybuna_glowna": {
-   "rzedow": 19,
-   "odcinkow_krzesel": 1632,
-   "foteli": 1632,
-   "wys_m": 9.8,
+   "rzedow": 14,
+   "odcinkow_krzesel": 1256,
+   "foteli": 1256,
+   "wys_m": 7.8,
    "wejscie": {
+    "ulica": "Sportowa",
     "os_v": 2.779,
     "plac_w": -97.731,
-    "wyjscie_w": -60.003,
-    "szerokosc_tunelu_m": 3.0,
-    "wysokosc_m": 2.37
+    "wyjscie_w": -58.003,
+    "wysokosc_m": 2.64,
+    "obejscia_v": [
+     -29.862,
+     34.107
+    ],
+    "rozgalezienie_w": -92.731,
+    "podest_y": 8.2,
+    "podest_w": -73.151,
+    "stopni": 41
    },
    "szyld": {
     "tekst": "BDG KLUB ŻUŻLOWY",
@@ -346,17 +355,17 @@
   },
   "trybuna_pd_wsch": {
    "rzedow": 17,
-   "odcinkow_krzesel": 500,
+   "odcinkow_krzesel": 495,
    "wys_m": 6.58
   },
   "trybuna_pn": {
    "rzedow": 16,
-   "odcinkow_krzesel": 4252,
+   "odcinkow_krzesel": 4119,
    "wys_m": 5.55
   },
   "trybuna_pld": {
    "rzedow": 16,
-   "odcinkow_krzesel": 3137,
+   "odcinkow_krzesel": 3032,
    "wys_m": 5.55
   },
   "hala_lukowa": {
@@ -370,7 +379,7 @@
   },
   "ogrodzenie_odcinkow": 1,
   "drzew_wokol": 136,
-  "trojkatow": 376325
+  "trojkatow": 357231
  },
  "inne": {
   "o0": {
@@ -1148,5 +1157,5 @@
   "bale_luzycka": 2,
   "beczka_luzycka": 1
  },
- "trojkatow": 1647026
+ "trojkatow": 1627932
 }

@@ -77,9 +77,9 @@ class Tor(unittest.TestCase):
         import stadion
         from shapely.geometry import Polygon
         W, Z, yz = stadion.tor_pierscienie()
-        self.assertAlmostEqual(Polygon([tuple(p) for p in W]).length, 348.0, delta=3.0)
-        self.assertLessEqual(yz.max(), stadion.Y_TOR + 17 * .065 + 1e-6)
-        self.assertGreaterEqual(yz.min(), stadion.Y_TOR + 13 * .04 - 1e-6)
+        self.assertAlmostEqual(Polygon(W).buffer(1., 64).length, 348.0, delta=.02)
+        self.assertAlmostEqual(yz.max(), stadion.Y_TOR + 14.7 * .065, delta=.001)
+        self.assertAlmostEqual(yz.min(), stadion.Y_TOR + 12 * .04, delta=.001)
 
     def test_dane_osm_stadionu(self):
         d = json.loads((BDG / "dane/osiedle_osm_stadion.json").read_text(encoding="utf-8"))

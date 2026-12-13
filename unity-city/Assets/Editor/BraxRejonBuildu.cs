@@ -42,6 +42,7 @@ public static class BraxRejonBuildu
         public string rejon, klucz, platforma, commit, utworzono;
         public string[] sceny;
         public string[] zaleznosci;   // wszystkie zasoby, których potrzebują sceny (recenzja 2.11: pliki generatora poza PlayableGenerated)
+        public string[] mapyR1;   // opcjonalny spis powiązań materiałów z teksturami w mieście
         public bool ustawieniaNaDysku;
         public Ustawienia ustawienia;
     }
@@ -203,6 +204,7 @@ public static class BraxRejonBuildu
         var roz = Roznice(s.ustawienia, Teraz());
         if (roz.Count > 0) { Ustaw(s.ustawienia); AssetDatabase.SaveAssets(); Debug.LogWarning("BRAXHORN_PAMIEC ustawienia projektu ustawione ze znacznika (ProjectSettings z pamięci różniły się): " + string.Join(", ", roz)); }
         else Debug.Log("BRAXHORN_PAMIEC ustawienia projektu zgodne ze światem z pamięci");
+        MapyR1(s, true);
         sceny = s.sceny;
         Debug.Log("BRAXHORN_PAMIEC rejon=" + rejon + " TRAFIENIE: świat wygenerowany w commicie " + s.commit + " (" + s.utworzono + "), klucz " + s.klucz + ", sceny: " + string.Join(", ", s.sceny));
         return true;
@@ -234,6 +236,82 @@ public static class BraxRejonBuildu
         catch (Exception e) { Debug.LogWarning("DO POPRAWKI: zależności scen do znacznika pamięci: " + e.Message); return new string[0]; }
     }
 
+    // Tylko R1 Android. Zapis w tym samym znaczniku co lista zależności. Samo istnienie pliku
+    // nie dowodzi, że po odtworzeniu miasta materiał wciąż wskazuje go we właściwym polu.
+    // Czytamy tylko odwołania m_TexEnvs zapisane w .mat, bez ładowania tysięcy tekstur do RAM.
+    // To diagnostyka zapisanych pól (także historycznych), nie test aktywnego shadera na GPU.
+    // Kontynuacja „swiat” wymaga gotowego checkpointu. Nie kasujemy go ani nie zmieniamy materiałów.
+    static void MapyR1(Stan stan, bool odczyt)
+    {
+        if (stan.rejon != "miasto" || stan.platforma != "Android") return;
+        const string tag = "BRAX_R1_MAPY ";
+        try
+        {
+            var wpisy = new HashSet<string>(StringComparer.Ordinal);
+            var cele = new Dictionary<string, string>(StringComparer.Ordinal);
+            var problemy = new List<string>();
+            int mat = 0, pominiete = 0, brak = 0;
+            foreach (var plik in stan.zaleznosci ?? Array.Empty<string>())
+            {
+                if (!plik.StartsWith("Assets/PlayableGenerated/", StringComparison.Ordinal) ||
+                    !plik.EndsWith(".mat", StringComparison.OrdinalIgnoreCase)) continue;
+                using var czytnik = File.OpenText(plik);
+                if (czytnik.Peek() != '%') { pominiete++; continue; }
+                bool sekcja = false;
+                string pole = null;
+                while (czytnik.ReadLine() is string wiersz)
+                {
+                    string l = wiersz.Trim();
+                    if (!sekcja)
+                    {
+                        if (l == "m_TexEnvs:") sekcja = true;
+                        continue;
+                    }
+                    if (l.StartsWith("- ", StringComparison.Ordinal) && l.EndsWith(":", StringComparison.Ordinal))
+                    {
+                        pole = l.Substring(2, l.Length - 3);
+                        continue;
+                    }
+                    if (l.StartsWith("m_Texture:", StringComparison.Ordinal) && pole != null)
+                    {
+                        // fileID rozróżnia obrazy osadzone w tym samym pliku. Pomijamy puste pola i zasoby wbudowane.
+                        var m = System.Text.RegularExpressions.Regex.Match(l,
+                            @"fileID:\s*(-?\d+),\s*guid:\s*([0-9a-fA-F]{32})\b");
+                        if (!m.Success || m.Groups[1].Value == "0") continue;
+                        string guid = m.Groups[2].Value;
+                        if (guid == "0000000000000000e000000000000000" || guid == "0000000000000000f000000000000000") continue;
+                        if (!cele.TryGetValue(guid, out string cel))
+                        {
+                            cel = AssetDatabase.GUIDToAssetPath(guid);
+                            if (string.IsNullOrEmpty(cel) || (cel.StartsWith("Assets/", StringComparison.Ordinal) && !File.Exists(cel))) cel = "<brak>";
+                            cele[guid] = cel;
+                        }
+                        string wpis = plik + "\t" + pole + "\t" + guid + ":" + m.Groups[1].Value + "\t" + cel;
+                        wpisy.Add(wpis);
+                        if (cel == "<brak>") { brak++; if (problemy.Count < 8) problemy.Add(wpis); }
+                    }
+                    else if (l.Length != 0 && !l.StartsWith("m_Scale:", StringComparison.Ordinal) &&
+                             !l.StartsWith("m_Offset:", StringComparison.Ordinal)) break;
+                }
+                mat++;
+            }
+            bool porownaj = odczyt && stan.mapyR1 != null && stan.mapyR1.Length > 0;
+            if (!odczyt) stan.mapyR1 = wpisy.OrderBy(x => x, StringComparer.Ordinal).ToArray();
+            int zmiany = 0;
+            if (porownaj)
+                foreach (string wpis in stan.mapyR1)
+                    if (!wpisy.Contains(wpis)) { zmiany++; if (problemy.Count < 8) problemy.Add("oczekiwano " + wpis); }
+
+            string raport = tag + (odczyt ? "odczyt" : "zapis") + " mat=" + mat + " pominięte=" + pominiete +
+                " pola=" + wpisy.Count + " brak_celu=" + brak + " utracone_lub_zmienione=" +
+                (porownaj ? zmiany.ToString() : "bez_porównania") + " " + string.Join(" | ", problemy);
+            if (brak > 0 || zmiany > 0 || wpisy.Count == 0 || pominiete > 0 || (odczyt && !porownaj))
+                Debug.LogWarning(raport);
+            else Debug.Log(raport);
+        }
+        catch (Exception e) { Debug.LogWarning(tag + "kontrola niepełna: " + e.Message); }
+    }
+
     // Po pełnym generowaniu i kontroli scen, przed pakowaniem APK: znacznik gotowego świata.
     // CI zachowa kompletny checkpoint także po późniejszym błędzie IL2CPP/Gradle. To nie jest sukces APK.
     public static void ZapiszZnacznik(BuildTarget target, string[] sceny, string commit, DateTime startBuildu)
@@ -251,6 +329,7 @@ public static class BraxRejonBuildu
             }
             catch { }
             var s = new Stan { rejon = rejon, klucz = Klucz, platforma = target.ToString(), commit = commit, utworzono = DateTime.UtcNow.ToString("u", CultureInfo.InvariantCulture), sceny = sceny, zaleznosci = Zaleznosci(sceny), ustawieniaNaDysku = naDysku, ustawienia = Teraz() };
+            MapyR1(s, false);
             File.WriteAllText(Znacznik, JsonUtility.ToJson(s, true));
             if (naDysku) Debug.Log("BRAXHORN_PAMIEC rejon=" + rejon + " zapisany znacznik świata (klucz " + Klucz + ", scen " + sceny.Length + ") — checkpoint gotowy; wynik APK sprawdzany osobno" + (PamiecWlaczona ? "" : " (ten rejon bez pamięci w CI)"));
             else Debug.LogWarning("BRAXHORN_PAMIEC UWAGA: ProjectSettings nie zapisały się przy SaveAssets — przy trafieniu liczy się zapis przy wyjściu z Unity (sprawdzane po przestrzeni barw; inaczej świat odrzucony = pełne generowanie)");

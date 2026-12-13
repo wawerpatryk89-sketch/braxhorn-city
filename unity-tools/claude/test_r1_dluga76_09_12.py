@@ -11,7 +11,7 @@ Sprawdzane (liczby z pomiaru na wyprostowanym zdjęciu, opis w rynek_bdg/dluga76
     dach bez spadków poniżej okapu, budżet trójkątów (≤ 30 tys.);
   • tynk: gładki white_stucco w barwie ze zdjęcia (196/152/81), mnożnik ≤ 1 (bez rozjaśniania skanu), mapa zabrudzeń na UV2
     (brud.py) z neutralnym brzegiem, w grze słowo _BRAX_BRUD w CityStaticPBR i pole brud_uv2 w materiale Bydgoszczy;
-  • okna mieszkań: pokój ciemniejszy i rzadsze firanki (shader BydgoszczOkno), żeby szyba czytała się jak szkło;
+  • okna mieszkań z atlasem pokoi, firankami i odbiciem tej samej panoramy co niebo R1;
   • Rynek: generator stawia Długą 76 z dluga76.py zamiast ogólnej kamienicy.
 """
 import json
@@ -125,13 +125,29 @@ class Dluga76(unittest.TestCase):
         cs = (R / "unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs").read_text(encoding="utf-8")
         self.assertIn("public string brud_uv2;", cs)
         self.assertIn('mt.EnableKeyword("_BRAX_BRUD")', cs)
-        self.assertIn('m.SetFloat("_RoomLight", .24f); m.SetFloat("_Firanki", .36f);', cs)
+        self.assertIn('m.SetFloat("_F0", .04f); m.SetFloat("_RoomLight", .42f);', cs)
+        self.assertIn('m.SetFloat("_Firanki", .36f);', cs)
+        self.assertIn('BraxRegion.TeksturaRaz(BraxRegionHoryzont.PanoramaMiasta)', cs)
+        self.assertIn('m.SetTexture("_NieboTex", panorama)', cs)
+        self.assertIn('m.SetFloat("_NieboObrot", -Mathf.PI * .5f)', cs)
+        self.assertIn('m.SetTexture("_Rooms", atlas)', cs)
         ok = (R / "unity-city/Assets/Claude/Shaders/BydgoszczOkno.shader").read_text(encoding="utf-8")
         self.assertIn("fir * .5", ok)
-        self.assertIn("o.Emission = col * _RoomLight * _Tint.rgb * (1 - odb) + env * odb * 1.3;", ok)
-        # 12:35 („ciemne okna są wszędzie”): szyba zespolona odbija na wprost 0,28, nie 0,06
-        self.assertIn("float fres = _F0 + (1 - _F0) * pow(1 - saturate(dot(-V, N)), 5);", ok)
-        self.assertIn('_F0 ("Odbicie szyby na wprost (szyba zespolona z powłoką)", Range(0,1)) = .28', ok)
+        self.assertIn("float2 roomUV : TEXCOORD1", ok)
+        self.assertIn("tex2Dlod(_Rooms,", ok)
+        self.assertIn("clamp(h.xy * cell, edge, cell - edge)", ok)
+        self.assertIn("MT_NieboUV(R, _NieboObrot)", ok)
+        self.assertIn("BraxDoba(tex2Dgrad(_NieboTex,", ok)
+        self.assertIn("float3 R = reflect(V, N)", ok)
+        self.assertIn("OdbicieR1(R, rough)", ok)
+        self.assertIn("float inv = 1 - saturate(dot(-V, N))", ok)
+        self.assertIn("float inv2 = inv * inv", ok)
+        self.assertIn("_F0 + (1 - _F0) * inv2 * inv2 * inv", ok)
+        self.assertIn("col * _RoomLight * _Tint.rgb", ok)
+        self.assertIn("lerp(pokoj, env, fres)", ok)
+        self.assertNotIn("#pragma surface", ok)
+        self.assertNotIn("o.Emission", ok)
+        self.assertEqual(ok.count("CGPROGRAM"), 1)
         self.assertIn('mg.SetFloat("_ReflectionStrength", .6f)', cs)
 
     def test_rynek_stawia_dluga76(self):

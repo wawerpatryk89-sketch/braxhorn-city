@@ -3,6 +3,12 @@ Shader "Braxhorn/CityStaticPBR"
     Properties
     {
         [MainTexture] _MainTex("Base colour (sRGB)", 2D) = "white" {}
+        [HideInInspector] _R1Modul("R1 panel dimensions, half gap, depth", Vector) = (1,1,0,0)
+        [HideInInspector] _R1Parametr("Facade colour curve", Vector) = (1,1,1,0)
+        [NoScaleOffset] _R1Panorama("R1 glass panorama", 2D) = "grey" {}
+        [HideInInspector] _R1MaJPG("R1 glass panorama available", Float) = 1
+        [HideInInspector] _R1Obrot("R1 glass rotation", Float) = -1.5707963
+        [HideInInspector] _R1Bryly("R1 mixed glass geometry", Float) = 0
         [MainColor] _Color("Base colour factor", Color) = (1,1,1,1)
         _MainTex_Rotation("Base UV off-diagonal terms", Vector) = (0,0,0,0)
         _MainTex_texCoord("Base UV set", Float) = 0
@@ -76,22 +82,34 @@ Shader "Braxhorn/CityStaticPBR"
             #pragma multi_compile _ VERTEXLIGHT_ON
             // 9.11 (zasada 1 D, właściciel: „na średnim cieni nie ma”): cienie słońca W CZASIE RZECZYWISTYM — odbiór mapy cieni
             // światła kierunkowego sceny (zasięg i kaskady wg trybu grafiki, wygaszanie na końcu zasięgu), łączony z cieniem
-            // zapieczonym w wierzchołkach (min — bez podwójnego przyciemnienia). Bez lightmap.
+            // zapisanym w wierzchołkach. Miasto R1 stosuje iloczyn jak BraxChampionsPBR. Bez lightmap.
             #pragma multi_compile_fwdbase nolightmap nodirlightmap nodynlightmap novertexlight
             // 16.11: oznakowanie poziome w teksturze (tylko materiały nawierzchni z liniami — wariant powstaje, gdy go używa materiał)
             #pragma shader_feature_local _ _BRAX_ZNAKI
             #pragma shader_feature_local _ _BRAX_BRUD
+            #pragma shader_feature_local _ _BRAX_R1_TYNK _BRAX_R1_SZKLO _BRAX_R1_MODUL
             #include "UnityCG.cginc"
             #include "AutoLight.cginc"
             // 18.11 (nurkowanie): kamera pod lustrem strefy kąpieli — światło w wodzie od kamery (globalne z BraxMiastoNurek; nad wodą nic)
             #include "Assets/Claude/Shaders/MiastoPodWoda.cginc"
 
+            #ifdef _BRAX_R1_SZKLO
+            #include "Assets/Claude/Shaders/BraxR1Szklo.cginc"
+            sampler2D _R1Panorama;
+            float _R1Obrot, _R1Bryly, _R1MaJPG;
+            #endif
             sampler2D _MainTex, _BumpMap, _ARM, _OcclusionMap, _EmissionMap;
             float4 _MainTex_ST, _BumpMap_ST, _ARM_ST, _OcclusionMap_ST, _EmissionMap_ST;
             float4 _MainTex_Rotation, _BumpMap_Rotation, _ARM_Rotation;
             float4 _OcclusionMap_Rotation, _EmissionMap_Rotation;
             float _MainTex_texCoord, _BumpMap_texCoord, _ARM_texCoord;
             float _OcclusionMap_texCoord, _EmissionMap_texCoord;
+            #ifdef _BRAX_R1_MODUL
+            float4 _R1Modul;
+            #endif
+            #if defined(_BRAX_R1_TYNK) || defined(_BRAX_R1_MODUL)
+            half4 _R1Parametr;
+            #endif
             half4 _Color, _SunColor, _SkyColor, _GroundColor, _EmissionColor;
             float4 _SunDirection;
             half _BumpScale, _NormalEncoding, _Roughness, _Metallic, _UseARMForAO;
@@ -196,13 +214,83 @@ Shader "Braxhorn/CityStaticPBR"
             half4 frag(v2f i, fixed facing : VFACE) : SV_Target
             {
                 UNITY_SETUP_INSTANCE_ID(i);
+                #ifdef _BRAX_R1_SZKLO
+                // Tylko mieszana siatka BYD2 oznacza zamknięte bryły zerem w kanale A.
+                if (_R1Bryly > .5 && i.color.a < .5 && facing < 0) clip(-1);
+                float3 deltaV = _WorldSpaceCameraPos.xyz - i.worldPos;
+                float odl = max(length(deltaV), .001);
+                float3 V = deltaV / odl;
+                float3 N = normalize((float3)i.normal);
+                if (dot(N, V) < 0) N = -N;
+                float3 R = reflect(-V, N);
+                float rough = R1Szorstkosc(_Roughness, odl);
+                half nv = saturate(dot(N, V));
+                // Powłoka fasady MM i bezbarwne szkło z widocznym wnętrzem.
+                half3 f0 = lerp(half3(.19, .21, .23), half3(.04, .04, .04), _Transparent);
+                half3 F = f0 + (1.0h - f0) * Pow5(1.0h - nv);
+                // Jeden poziom rozmycia dla odbicia, bliku i szorstkości w oddali.
+                // Nie wymagaj panoramy źródłowej JPG, gdy aktywne jest niebo HDR.
+                float mip = R1MipSzkla(R, rough);
+                half3 niebo;
+                if (_BraxR1Horyzont.x > .5) niebo = R1NieboHDR(R,mip);
+                else if (_R1MaJPG > .5)
+                {
+                    float2 kier = dot(R.xz,R.xz) > 1e-12 ? R.xz : float2(1,0);
+                    float lon = atan2(kier.y, kier.x) - _R1Obrot;
+                    float2 uvPano = float2(frac(.5 - lon / (2.0 * UNITY_PI)), .5 + asin(clamp(R.y, -1.0, 1.0)) / UNITY_PI);
+                    niebo = WorkingColour(tex2Dlod(_R1Panorama, float4(uvPano, 0, mip)).rgb);
+                }
+                else niebo = WorkingColour(_SkyColor.rgb) * _AmbientIntensity;
+                half3 dol = WorkingColour(_GroundColor.rgb) * (_AmbientIntensity * 1.4h);
+                half3 panorama = BraxDoba(lerp(niebo, dol, saturate(-R.y * 12.0)));
+                half ao = lerp(.4h, 1.0h, saturate(i.baked.y));
+                half ekspozycja = _BraxEkspozycja > 0 ? _BraxEkspozycja : 1;
+                UNITY_LIGHT_ATTENUATION(cienSzkla, i, i.worldPos);
+                half widocznosc = R1Widocznosc(i.baked.x, cienSzkla);
+                // Premultiplied alpha. Odbicia nie mnożymy po raz drugi przez absorpcję szyby.
+                half pochlanianie = saturate(_Color.a);
+                half alpha = lerp(1.0h, 1.0h - (1.0h - pochlanianie) * (1.0h - F.g), _Transparent);
+                half3 podklad = WorkingColour(_Color.rgb) * lerp(.24h, .035h * pochlanianie, _Transparent);
+                // BraxDoba zawiera poziom doby, tak jak globalna ekspozycja.
+                half3 colour = (panorama * F * (1.0h - .65h * saturate(rough)) + BraxDoba(podklad) * (1 - F)) * (ao * ekspozycja / max(BraxSwiatloPoziom(),.001h));
+                colour += R1Blik(R, N, rough, widocznosc, F);
+                #ifdef VERTEXLIGHT_ON
+                // Światła punktowe wnętrza. Na szkle pozostaje niewielki odblask oprawy.
+                [unroll]
+                for (int li = 0; li < 4; li++)
+                {
+                    float3 lampPos = float3(unity_4LightPosX0[li], unity_4LightPosY0[li], unity_4LightPosZ0[li]);
+                    float3 doLampy = lampPos - i.worldPos;
+                    float d2 = max(dot(doLampy, doLampy), .0001);
+                    float3 ld = doLampy * rsqrt(d2);
+                    float k = d2 * unity_4LightAtten0[li];
+                    float att = saturate(1.0 - k * k / 625.0) / (1.0 + k);
+                    colour += WorkingColour(unity_LightColor[li].rgb) * F *
+                              (16.0 * R1Lob(R, ld, max(rough, .14)) * att * saturate(dot(N, ld) * 8.0));
+                }
+                #endif
+                if (_BraxMgielkaGestosc > 0)
+                    colour = lerp(colour, WorkingColour(_BraxMgielkaKolor.rgb) * alpha, saturate(1.0 - exp(-odl * _BraxMgielkaGestosc)));
+                half bezpiecznaAlfa = max(alpha, .001h);
+                colour = BraxPodWoda(i.worldPos, colour / bezpiecznaAlfa, true);
+                #ifdef UNITY_COLORSPACE_GAMMA
+                colour = LinearToGammaSpace(max(colour, 0));
+                #endif
+                return half4(colour * bezpiecznaAlfa, alpha);
+                #else
                 float2 uvBase = MapUV(i.uv, _MainTex_ST, _MainTex_Rotation.xy, _MainTex_texCoord);
                 half4 baseSample = tex2D(_MainTex, uvBase);
                 half4 vertexTint = lerp(half4(1,1,1,1), i.color, _VertexTint);
                 half alpha = baseSample.a * _Color.a * vertexTint.a;
                 // OPAQUE deliberately ignores texture alpha; MASK keeps its true threshold.
                 clip(lerp(1, alpha - _Cutoff, _AlphaClip));
+                #if defined(_BRAX_R1_TYNK) || defined(_BRAX_R1_MODUL)
+                // Zostawiamy skrajne wartości i strukturę skanu, bez obcinania jasnych partii.
+                half3 tynk = WorkingColour(baseSample.rgb);
+                half3 albedo = (tynk / (tynk + _R1Parametr.rgb * (1.0h - tynk))) * WorkingColour(_Color.rgb) * vertexTint.rgb;
+                #else
                 half3 albedo = WorkingColour(baseSample.rgb) * WorkingColour(_Color.rgb) * vertexTint.rgb;
+                #endif
                 #ifdef _BRAX_BRUD
                 albedo *= WorkingColour(tex2D(_BrudTex, i.uv.zw).rgb);
                 #endif
@@ -219,6 +307,21 @@ Shader "Braxhorn/CityStaticPBR"
                 half4 packed = tex2D(_BumpMap, uvNormal);
                 half3 normalTS = lerp(packed.xyz * 2 - 1, UnpackNormal(packed), _NormalEncoding);
                 normalTS.xy *= _BumpScale * (1 - .6 * znak);   // farba wypełnia drobne pory nawierzchni
+                #ifdef _BRAX_R1_MODUL
+                // Powierzchnia szczeliny w obrębie piksela. Gdy cały moduł mieści się
+                // w pikselu, przejdź do średniej bez rysowania ciemnej siatki w oddali.
+                float2 modul = max(_R1Modul.xy, .01);
+                float2 odOsi = (frac(i.uv.xy / modul + .5) - .5) * modul;
+                float2 piksel = max(fwidth(i.uv.xy), .0001);
+                float2 pol = piksel * .5;
+                float2 czesc = max(0.0, min(odOsi + pol, _R1Modul.z) - max(odOsi - pol, -_R1Modul.z)) / piksel;
+                float2 blisko = 1.0 - smoothstep(.2, .75, piksel / modul);
+                czesc = lerp(2.0 * _R1Modul.z / modul, czesc, blisko);
+                float szczelina = saturate(czesc.x + czesc.y - czesc.x * czesc.y);
+                albedo *= 1.0 - szczelina * _R1Modul.w;
+                float2 skos = saturate(1.0 - abs(abs(odOsi) - _R1Modul.z) / max(.002, piksel));
+                normalTS.xy -= sign(odOsi) * skos * min(1.0, .003 / piksel) * blisko * .24;
+                #endif
                 normalTS = normalize(normalTS);
                 half3 n = normalize(i.normal);
                 half3 t = i.tangent.xyz;
@@ -228,20 +331,28 @@ Shader "Braxhorn/CityStaticPBR"
                 // cotangent frame; no source mesh or UV is rewritten.
                 bool plainNormalUV = dot(_BumpMap_Rotation.xy,_BumpMap_Rotation.xy) < 1e-12
                                      && _BumpMap_ST.x > 0 && _BumpMap_ST.y > 0;
-                if (dot(t,t) > .1 && abs(i.tangent.w) > .1 && _BumpMap_texCoord < .5 && plainNormalUV)
+                float3 prostopadla = (float3)t - (float3)n * dot((float3)n,(float3)t);
+                if (dot(prostopadla,prostopadla) > .00001 && abs(i.tangent.w) > .1 && _BumpMap_texCoord < .5 && plainNormalUV)
                 {
-                    t = normalize(t - n * dot(n,t));
+                    t = (half3)normalize(prostopadla);
                     b = cross(n,t) * i.tangent.w;
                 }
                 else
                 {
+                    // Na GPU telefonu 1e-4 do kwadratu w half może już być zerem.
+                    // Jak w ChampionsPBR, najpierw przeskaluj ramę w float.
+                    float3 nF = normalize((float3)n);
                     float3 dx = ddx(i.worldPos), dy = ddy(i.worldPos);
                     float2 ux = ddx(uvNormal), uy = ddy(uvNormal);
-                    float3 dyPerp = cross(dy,n), dxPerp = cross(n,dx);
-                    t = dyPerp * ux.x + dxPerp * uy.x;
-                    b = dyPerp * ux.y + dxPerp * uy.y;
-                    float frameScale = rsqrt(max(max(dot(t,t),dot(b,b)), 1e-12));
-                    t *= frameScale; b *= frameScale;
+                    float3 dyPerp = cross(dy,nF), dxPerp = cross(nF,dx);
+                    float3 tF = dyPerp * ux.x + dxPerp * uy.x;
+                    float3 bF = dyPerp * ux.y + dxPerp * uy.y;
+                    float3 aT = abs(tF), aB = abs(bF);
+                    float largest = max(max(max(aT.x,aT.y),max(aT.z,aB.x)),max(aB.y,aB.z));
+                    float inv = largest > 0.0 ? 1.0 / largest : 0.0;
+                    tF *= inv; bF *= inv;                                   // largest component 1 (or all 0)
+                    float frameScale = rsqrt(max(max(dot(tF,tF),dot(bF,bF)), 1.0));
+                    t = (half3)(tF * frameScale); b = (half3)(bF * frameScale);
                 }
                 // Flip the complete perturbed normal on a two-sided back face.
                 // Flipping only N beforehand would leave tangent-space X unflipped.
@@ -274,13 +385,18 @@ Shader "Braxhorn/CityStaticPBR"
                 half3 diffuse = (1-fresnel)*(1-metallic)*albedo/UNITY_PI;
                 UNITY_LIGHT_ATTENUATION(cienSlonca, i, i.worldPos);
                 half2 swiatlo = _ChampionsSwiatlo.x > 0 ? (half2)_ChampionsSwiatlo.xy : half2(1,1);
+                // Tylko główna scena R1 ustawia w = 1 poza siłownią. Pozostałe
+                // rejony i materiały sali zachowują dotychczasową regułę cieniowania.
+                half przepuszczanie = _ChampionsSwiatlo.w > .5h
+                    ? saturate(i.baked.x) * saturate(cienSlonca)
+                    : min(saturate(i.baked.x), cienSlonca);
                 half3 direct = (diffuse+specular) * WorkingColour(_SunColor.rgb)
-                             * (_SunIntensity * swiatlo.x * nl * min(saturate(i.baked.x), cienSlonca));
+                             * (_SunIntensity * swiatlo.x * nl * przepuszczanie);
                 half3 sky = WorkingColour(_SkyColor.rgb) * swiatlo.y, ground = WorkingColour(_GroundColor.rgb) * swiatlo.y;
                 half3 ambient = lerp(ground,sky,n.y*.5+.5) * _AmbientIntensity;
                 // R1: odbicie nieba rozjaśnia przede wszystkim zacienione ściany.
                 // Składowa z jest zerowa w sali siłowni i poza R1. AO działa nadal.
-                half cienR1 = 1.0h - saturate(nl * min(saturate(i.baked.x), cienSlonca));
+                half cienR1 = 1.0h - saturate(nl * przepuszczanie);
                 ambient += sky * (_AmbientIntensity * _ChampionsSwiatlo.z * cienR1 * (1.0h - .65h * abs(n.y)));
                 half ekspozycja = _BraxEkspozycja > 0 ? _BraxEkspozycja : 1;
                 half3 colour = (direct + albedo*(1-metallic)*ambient*ambientAO) * ekspozycja;
@@ -328,6 +444,7 @@ Shader "Braxhorn/CityStaticPBR"
                 colour = LinearToGammaSpace(max(colour,0));
                 #endif
                 return half4(colour, lerp(1,alpha,_Transparent));
+                #endif
             }
             ENDCG
         }

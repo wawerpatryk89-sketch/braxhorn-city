@@ -657,6 +657,9 @@ public static partial class BraxRegionFawela
     static void Odchudz(Material m, string slug, int rozmiar, bool samKolor, float szorstkosc)
     {
         if (!m || !TylkoFawela.Contains(slug) || !m.HasProperty("_MainTex") || !m.GetTexture("_MainTex")) return;
+        // Kopia PBR jest wspólna dla kilku dzielnic. Nie wolno tu zdejmować
+        // ARM i mapy normalnej ani ponownie zmniejszać tych skanów do 512 px.
+        if (BraxCityMaterials.BliskaKopiaR1(AssetDatabase.GetAssetPath(m.GetTexture("_MainTex")))) return;
         foreach (string prop in new[] { "_MainTex", "_BumpMap", "_ARM" })
         {
             if (!m.HasProperty(prop)) continue;

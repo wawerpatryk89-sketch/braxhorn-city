@@ -69,7 +69,9 @@ class Kierownica(unittest.TestCase):
 
 def _json_glb(p):
     import struct
-    d = open(p, "rb").read(); jl = struct.unpack_from("<I", d, 12)[0]
+    with open(p, "rb") as plik:
+        d = plik.read()
+    jl = struct.unpack_from("<I", d, 12)[0]
     return json.loads(d[20:20 + jl])
 
 

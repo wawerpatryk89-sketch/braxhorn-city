@@ -236,8 +236,12 @@ internal static partial class BraxMiastoDworzec
         posadzka = T("posadzka hali (granit polerowany)", 2.4f, new Color(.95f, .94f, .92f), .45f, 0f, "granite_tile_04", "granite_tile");
         plyty = T("płyty placu (granit)", 2.4f, b, .85f, 0f, "granite_tile_04", "granite_tile");
         granitC = T("granit ciemny (krawężniki, pasy)", 1.2f, b, .6f, 0f, "granite_tile", "granite_tile_02");
-        chodnik = T("chodnik (płyty betonowe)", 2.0f, b, 1f, 0f, "concrete_pavement_02", "concrete_floor_02");
-        asfalt = T("asfalt", 3.0f, b, 1f, 0f, "clean_asphalt", "asphalt_02", "asphalt_03");
+        // UlSiatka.Planar zapisuje na górze chodnika XZ świata, tak jak na sąsiednich alejach.
+        chodnik = BraxMiastoDrogi.Chodnik();
+        if (!chodnik) chodnik = T("chodnik (płyty betonowe)", 2.0f, b, 1f, 0f, "concrete_pavement_02", "concrete_floor_02");
+        // AsfaltLinii kopiuje tę bazę przed końcowym ujednoliceniem dróg.
+        asfalt = BraxMiastoDrogi.Wspolny();
+        if (!asfalt) asfalt = T("asfalt", 3.0f, b, 1f, 0f, "clean_asphalt", "asphalt_02", "asphalt_03");
         farba = T("farba drogowa biała", 1.5f, new Color(.96f, .96f, .94f), .9f, 0f, "concrete_floor_01", "concrete_floor_02");
         farbaZ = T("farba drogowa żółta", 1.5f, new Color(.95f, .76f, .07f), .9f, 0f, "concrete_floor_01", "concrete_floor_02");
         zwir = T("podsypka (tłuczeń)", 1.2f, new Color(.86f, .84f, .8f), 1f, 0f, "gravel_stones", "rocky_gravel");

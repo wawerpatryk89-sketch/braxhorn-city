@@ -79,7 +79,15 @@ class WczytywanieJakMistrzowie(unittest.TestCase):
 
     def test_jedno_wnetrze_naraz(self):
         self.assertIn("public bool wnetrze;", OBSZ)
-        self.assertIn("o.odleglosc <= doWczytania.odleglosc + ZmianaWnetrza", OBSZ)
+        self.assertIn("obecny.granice.SqrDistance(p)", OBSZ)
+        self.assertIn("<= doCelu + ZmianaWnetrza", OBSZ)
+        self.assertIn("doCelu > 0f", OBSZ)
+        self.assertIn("if (obecny.granice.Contains(p)) return true;", OBSZ)
+        kandydat = OBSZ.index("o.odleglosc < zasieg")
+        self.assertLess(OBSZ.index("!WstrzymajWnetrze(o, p)", kandydat),
+                        OBSZ.index("doWczytania = o;", kandydat))
+        self.assertIn("o.granice.Contains(p) && !doWczytania.granice.Contains(p)", OBSZ)
+        self.assertIn("StartCoroutine(Zwolnij(o))", OBSZ)
         self.assertIn("ZmianaWnetrza = 5f", OBSZ)
 
     def test_plansza_tylko_na_starcie_i_nigdy_na_stale(self):

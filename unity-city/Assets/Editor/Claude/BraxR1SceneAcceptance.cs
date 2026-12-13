@@ -81,7 +81,11 @@ public static class BraxR1SceneAcceptance
             }
         }
         // 9.12: T1 w mieście + T2 na Starym Rynku (BraxRynekTramwajT2) — ten sam komponent BraxTramT1
-        if(tram.Length<1||tram.Length>2)bad.Add("TRAMWAJ: oczekiwany T1 (i T2 na Starym Rynku), jest "+tram.Length);
+        int petle=tram.Count(t=>!t.wahadlo), wahadla=tram.Length-petle;
+        if(petle<1 || petle>2 || wahadla>1 || (wahadla==1 && petle!=2))
+            bad.Add("TRAMWAJ: niepoprawny zestaw pętli i wahadeł "+petle+"/"+wahadla);
+        if(BraxBydgoszcz.Wlaczone && wahadla!=1)
+            bad.Add("TRAMWAJ: brak łącznika T-R1 na osiedlu");
         foreach(var t in tram)
         {
             // 9.11: T1 = pętla wokół kwartału C2–C3, skład z członów (każdy z ruchomą bryłą), drzwi po prawej
@@ -94,6 +98,11 @@ public static class BraxR1SceneAcceptance
                 bad.Add("TRAMWAJ: pętla za krótka ("+t.dlugosc.ToString("F0")+" m)");
             if(t.przystanki==null||t.przystanki.Length<2)
                 bad.Add("TRAMWAJ: mniej niż 2 przystanki na pętli");
+            if(t.wahadlo && (t.przystanki==null || t.przystanki.Length!=4 ||
+                t.przystankiNazwy==null || t.przystankiNazwy.Length!=4 ||
+                t.przystanki[0]<t.DlugoscSkladu || t.przystanki[3]>t.dlugosc ||
+                t.przystanki[0]>=t.przystanki[1] || t.przystanki[1]>=t.przystanki[2] || t.przystanki[2]>=t.przystanki[3]))
+                bad.Add("TRAMWAJ: nieprawidłowy zakres postojów na łączniku");
             doorPanels+=t.drzwi!=null?t.drzwi.Length:0;
             if(t.drzwi==null||t.drzwi.Length<2)bad.Add("TRAMWAJ: BRAK DRZWI DO OTWIERANIA — w logu BRAXHORN_TRAM_MODEL spis modelu");
             stops++;
