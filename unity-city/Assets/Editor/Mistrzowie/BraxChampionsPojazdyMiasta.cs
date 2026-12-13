@@ -14,7 +14,7 @@ using UnityEngine.Rendering;
 // front +z, real metres, the wheels on "Wheel FL/FR/RL/RR", the steering wheel on BX_Kierownica, the front doors cut on their
 // shut lines onto BX_DoorPivot_FL/FR, LOD1), each a BraxChampionsCar as the salon's bought cars (BraxChampionsSalonSprzedaz.
 // Dostarcz): the driver's door swings as he gets in, the wheels roll, the front ones steer, the steering wheel turns.
-// Parked along the kerb (traffic is off in this city): the two police estates and the SPKP bus on road Z935 in front of the
+// BX 10002 patrols the city. BX 10001 and the SPKP bus are parked on Z935 in front of the
 // police station, the two ambulances in front of the hospital (both on Z935's south side, BraxChampionsSzpitalPolicja), the
 // taxi in E1's taxi lay-by on road Z-70 across from the promenade and the beach (BraxChampionsE1.TaxiBay, its TAXI sign).
 // Not run in Unity when it was written.
@@ -32,7 +32,7 @@ public static class BraxChampionsPojazdyMiasta
     public static readonly Pojazd[] Pojazdy =
     {
         new Pojazd { plik = "policja_bx10001", nazwa = "POLICJA BX 10001", x = 1013.5f, z = 925f + 1.06f + .3f, yaw = 90f, kmh = 220f, szer = 2.11f },
-        new Pojazd { plik = "policja_bx10002", nazwa = "POLICJA BX 10002", x = 1019.6f, z = 925f + 1.06f + .3f, yaw = 90f, kmh = 220f, szer = 2.11f },
+        new Pojazd { plik = "policja_bx10002", nazwa = "POLICJA BX 10002", x = 1019.6f, z = 930f, yaw = 90f, kmh = 220f, szer = 2.11f },
         new Pojazd { plik = "spkp_bx10003", nazwa = "POLICJA SPKP BX 10003", x = 1027.8f, z = 925f + 1.27f + .3f, yaw = 90f, kmh = 150f, szer = 2.54f },
         new Pojazd { plik = "ambulans_bx10004", nazwa = "AMBULANS BX 10004", x = 858.5f, z = 925f + 1.25f + .3f, yaw = 90f, kmh = 160f, szer = 2.5f },
         new Pojazd { plik = "ambulans_bx10004", nazwa = "AMBULANS BX 10004 (2)", x = 866.5f, z = 925f + 1.25f + .3f, yaw = 90f, kmh = 160f, szer = 2.5f },
@@ -54,6 +54,7 @@ public static class BraxChampionsPojazdyMiasta
                 BraxBuildQuality.Warn("DO POPRAWKI POJAZDY_MIASTA " + p.nazwa + ": " + e.Message);
             }
         }
+        if (Postawione != Pojazdy.Length || Brak != 0) BraxBuildQuality.Issue(new InvalidOperationException("Brak pojazdów służb lub taxi"));
         Debug.Log("MISTRZOWIE_POJAZDY_MIASTA placed=" + Postawione + "/" + Pojazdy.Length + " missing=" + Brak + " doors=" + Drzwi
             + " steeringWheels=" + Kierownice + " lod1=" + Lody + " | " + string.Join(" | ", opis));
     }
@@ -148,6 +149,7 @@ public static class BraxChampionsPojazdyMiasta
         }
         else BraxBuildQuality.Warn("DO POPRAWKI POJAZDY_MIASTA " + p.nazwa + ": brak " + p.plik + "_lod1 - bez dalekiego LOD");
         opis = p.nazwa + " at (" + p.x + ", " + p.z + ") y=" + y.ToString("F2") + " size=" + b.size.ToString("F2") + " wheelbase=" + car.wheelbase.ToString("F2");
+        if (p.plik == "policja_bx10002") BraxClaudeOsiedle.ObsadzPatrol(parent, car);
         return root;
     }
 }

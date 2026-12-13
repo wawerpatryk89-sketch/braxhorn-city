@@ -157,6 +157,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(!ready)return;
         if(Martwy && (key!="reset" || !KoniecGry))return;
         if(key=="pause"){paused=!paused;move=Vector2.zero;if(championsCar)championsCar.Steer(move);foreach(AnimationState st in clips)st.speed=paused?0:1;Report();return;}
+        if(key!="reset" && BraxRejsStatku.Wiezie(this))return;
         if(key=="reset")
         {
             bool odrodzenie=Martwy; Martwy=false; KoniecGry=false; trzymanyPrzezRekina=false;
@@ -285,6 +286,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         float dt=Mathf.Min(Time.deltaTime,.12f);
         simulationTime+=dt;
         if(Martwy){OpadajPoUgryzieniu(dt);return;}
+        if(BraxRejsStatku.Wiezie(this)){move=Vector2.zero;speed=0;vertical=0;return;}
         if(waterMotion && waterMotion.Busy){waterMotion.Step(dt);return;}
         if(seat)
         {

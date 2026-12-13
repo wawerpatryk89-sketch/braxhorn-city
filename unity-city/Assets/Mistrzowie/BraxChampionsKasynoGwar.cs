@@ -11,7 +11,7 @@ using UnityEngine;
 // (no recordings). Lives on the same object as the player's place at a game.
 public sealed class BraxChampionsKasynoGwar : MonoBehaviour
 {
-    public const float Zasieg = 20f, Pelny = 8f, Glosnosc = .34f, PrzyGrze = .55f, Narasta = .35f, CoOd = 2.4f, CoDo = 6.5f, Wola = .30f;
+    public const float Zasieg = 20f, Pelny = 8f, Glosnosc = .46f, PrzyGrze = .52f, Narasta = .35f, CoOd = 2.4f, CoDo = 6.5f, Wola = .5f;
     static readonly float[] Tony = { .75f, .84f, .89f, 1f, 1.12f, 1.19f, 1.33f };      // each machine's call in its own key
     readonly List<Vector3> automaty = new List<Vector3>(), stoly = new List<Vector3>();
     float skan, cel, poziom, nastepna = -1f;
@@ -39,7 +39,7 @@ public sealed class BraxChampionsKasynoGwar : MonoBehaviour
         poziom = Mathf.MoveTowards(poziom, chce, Time.unscaledDeltaTime * Narasta);
         BraxChampionsKasynoDzwieki.Tlo(transform, BraxChampionsKasynoDzwieki.P.Sala, poziom > .004f ? poziom : 0f);
         if (automaty.Count == 0 || cel <= 0f) { nastepna = -1f; return; }
-        if (nastepna < 0f) nastepna = now + CoOd * (float)los.NextDouble();
+        if (nastepna < 0f) nastepna = now + .32f;
         if (now < nastepna) return;
         nastepna = now + Mathf.Lerp(CoOd, CoDo, (float)los.NextDouble());
         var skad = automaty[los.Next(automaty.Count)] + Vector3.up * 1.2f;

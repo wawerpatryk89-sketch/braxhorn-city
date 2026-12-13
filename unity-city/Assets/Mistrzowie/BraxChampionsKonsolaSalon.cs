@@ -33,11 +33,14 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
     // ---- set by the villa's builder (BraxChampionsWille)
     public Vector3 tvLokal;                         // the TV's screen centre (in the house's space: this object sits at its origin)
     public Vector3[] miejscaLokalne = new Vector3[0]; // the seats facing it (the house's space): the sofa's places, the armchair
+    public BraxTelewizor telewizorSalonu;
+    public BraxSeat[] miejscaSalonu = new BraxSeat[0];
+    public Transform obudowa, pilot;
     public Transform pad;                           // the BRAXHORN PLAY pad lying by the console (into his hands when he plays)
     public Renderer diodaKonsoli;                   // the console's light line (blue while it is on)
     public string nazwa = "SALON";
     float skala = 1f;                               // the world's scale (the villas: K, this object's)
-    Vector3 tvPunkt; Vector3[] miejsca = new Vector3[0];
+    Vector3 tvPunkt;
 
     const string Zapis = "BraxPlay_zapis";
     enum Tryb { Pilot, Konsola }
@@ -55,35 +58,51 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
     int przyciski, zatrzask; volatile float osX, osY; volatile float wibruj;
     float glosnosc = .9f, czekaNaFilm;
 
+    bool uruchomiono, polaczono;
+    volatile Exception bladGry;
     void Start()
+    {
+        uruchomiono = true;
+        PolaczSalon();
+    }
+
+    void OnEnable()
+    {
+        if (uruchomiono) PolaczSalon();
+    }
+
+    // Serialized links survive a scene save and keep the furniture together during the split. Only if a
+    // link is missing, look inside this villa, including seats disabled by distance or floor culling.
+    void PolaczSalon()
     {
         skala = Mathf.Max(.01f, transform.lossyScale.x);
         tvPunkt = transform.TransformPoint(tvLokal);
-        miejsca = new Vector3[miejscaLokalne.Length];
-        for (int i = 0; i < miejsca.Length; i++) miejsca[i] = transform.TransformPoint(miejscaLokalne[i]);
-        Szukaj();
-    }
-
-    // the TV (the nearest to its point) and the seats facing it; tried again until the house is there
-    void Szukaj()
-    {
         nastSzukaj = Time.unscaledTime + 2f;
-        if (!tv)
+        var dom = transform.parent;
+        if (!tv) tv = telewizorSalonu;
+        if (!tv && dom)
+            foreach (var t in dom.GetComponentsInChildren<BraxTelewizor>(true))
+                if (!t.pion && t.maMiejsce && (t.transform.TransformPoint(t.srodekLokalny) - tvPunkt).sqrMagnitude < .04f * skala * skala)
+                { tv = t; break; }
+        ekranTv = tv ? tv.Ekran : null;
+        polaczono = tv && ekranTv && miejscaLokalne.Length > 0;
+        siedziska.Clear();
+        BraxSeat[] zapas = null;
+        for (int i = 0; i < miejscaLokalne.Length; i++)
         {
-            float best = 2.5f * skala;
-            foreach (var t in FindObjectsByType<BraxTelewizor>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+            var s = i < miejscaSalonu.Length ? miejscaSalonu[i] : null;
+            if (!s && dom)
             {
-                float d = (t.Srodek - tvPunkt).magnitude; if (d < best) { best = d; tv = t; }
+                if (zapas == null) zapas = dom.GetComponentsInChildren<BraxSeat>(true);
+                var p = transform.TransformPoint(miejscaLokalne[i]);
+                foreach (var inne in zapas)
+                    if (inne && !inne.lie && (inne.transform.position - p).sqrMagnitude < .04f * skala * skala)
+                    { s = inne; break; }
             }
-            if (tv) ekranTv = tv.Ekran;
+            siedziska.Add(s);
+            if (s) BraxChampionsStanowisko.Rejestruj(this, s, i);
+            else polaczono = false;
         }
-        if (siedziska.Count < miejsca.Length)
-            foreach (var p in miejsca)
-            {
-                BraxSeat s = null; float best = .9f * skala;
-                foreach (var c in BraxSeat.All) { if (!c) continue; float d = (c.transform.position - p).magnitude; if (d < best) { best = d; s = c; } }
-                if (s && !siedziska.Contains(s)) { siedziska.Add(s); BraxChampionsStanowisko.Rejestruj(this, s, siedziska.Count - 1); }
-            }
         if (pad && padRodzic == null) { padRodzic = pad.parent; padPoz = pad.localPosition; padObr = pad.localRotation; ZnajdzPrzyciski(); }
     }
 
@@ -98,7 +117,7 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
 
     // ================================================================ the seat's view (BraxChampionsStanowisko)
     public string Tytul(int i) => tryb == Tryb.Konsola ? "BRAXHORN PLAY" : tv && tv.wlaczony ? nazwa + " · TELEWIZJA" + (tv.CoLeci.Length > 0 ? " · " + tv.CoLeci : "") : nazwa + " · PILOT";
-    public bool BezPanelu(int i) => tryb == Tryb.Konsola;
+    public bool BezPanelu(int i) => tryb == Tryb.Konsola && wlaczona;
 
     public void Kadr(int i, Camera kamera, out Vector3 oko, out Quaternion obrot)
     {
@@ -124,6 +143,7 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
     public void Wstal(int i)
     {
         siedzi = -1;
+        tryb = Tryb.Pilot; // next visit can resume via WRÓĆ DO GRY
         if (kam && fovBylo > 0f) kam.fieldOfView = fovBylo;
         fovBylo = -1f;
         PadOdloz();
@@ -133,7 +153,7 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
     // ---- the bottom: the remote, or the pad's buttons while he plays
     public void Panel(int i, BraxChampionsStanowisko.Ui ui)
     {
-        if (tryb == Tryb.Konsola) { PadNaEkranie(ui); return; }
+        if (BezPanelu(i)) { PadNaEkranie(ui); return; }
         var r = ui.dol; float m = ui.m, h = r.height - 2f * m, y = r.y + m;
         bool tvOn = tv && tv.wlaczony && !wlaczona;
         float w = (r.width - 7f * m) / 6f;
@@ -159,17 +179,19 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
 
     void Telewizja()
     {
+        tryb = Tryb.Pilot; blad = "";
         if (wlaczona) WylaczKonsole();
         if (tv && !tv.wlaczony) tv.Wykonaj(tv.Srodek);
     }
     void Wylacz()
     {
+        tryb = Tryb.Pilot; blad = "";
         if (wlaczona) WylaczKonsole();
         if (tv && tv.wlaczony) tv.Wylacz();
     }
     void Konsola()
     {
-        if (!tv) return;
+        if (!tv || !ekranTv || (!tv.obraz && !ekranTv.sharedMaterial)) { blad = "BRAK EKRANU TV"; return; }
         tryb = Tryb.Konsola;
         if (!wlaczona) WlaczKonsole(); else Wstrzymaj(false);
     }
@@ -309,9 +331,34 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
     }
 
     // ================================================================ every frame
+    float wskazowkaOd;
+    bool pokazano;
+    void Podpowiedz()
+    {
+        if (!polaczono || !tv || Time.unscaledTime < wskazowkaOd) return;
+        wskazowkaOd = Time.unscaledTime + .5f;
+        var gracz = BraxChampionsGry.Gracz;
+        if (!gracz || !gracz.isActiveAndEnabled || BraxChampionsStanowisko.Aktywne) return;
+        var poz = transform.InverseTransformPoint(gracz.transform.position);
+        var odTv = poz - tvLokal;
+        odTv.y = 0;
+        if (odTv.sqrMagnitude > 64f || Mathf.Abs(poz.y) > 2f) pokazano = false;
+        if (pokazano || Mathf.Abs(poz.y) > 1.4f || odTv.sqrMagnitude > 30.25f ||
+            Time.unscaledTime < BraxChampionsGry.PanelDo) return;
+        BraxChampionsGry.Ustaw("BRAXHORN PLAY · Usiądź przed TV i wybierz KONSOLA");
+        BraxChampionsGry.PanelDo = Time.unscaledTime + 5f;
+        pokazano = true;
+    }
+
     void Update()
     {
-        if ((!tv || siedziska.Count < miejsca.Length) && Time.unscaledTime >= nastSzukaj) Szukaj();
+        Podpowiedz();
+        if ((!polaczono || !tv || !ekranTv) && Time.unscaledTime >= nastSzukaj) PolaczSalon();
+        if (bladGry != null)
+        {
+            Debug.LogException(bladGry); bladGry = null;
+            WylaczKonsole(); gotowe = false; blad = "BŁĄD GRY · WŁĄCZ KONSOLĘ PONOWNIE";
+        }
         bool gra = siedzi >= 0 && BraxChampionsStanowisko.Gra(this, siedzi);
         if (!gra && siedzi >= 0) Wstal(siedzi);
         if (wlaczona)
@@ -319,11 +366,28 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
             if (gra && tryb == Tryb.Konsola) Czytaj(); else { przyciski = 0; osX = osY = 0f; }
             // the finished picture into the TV's texture
             lock (zamekKlatki) { if (nowaKlatka && tex) { tex.SetPixelData(gotowa, 0); nowaKlatka = false; tex.Apply(false, false); } }
-            // the film begun (or 3 s gone without it): the console starts counting with it
-            if (czekaNaFilm > 0f && ((vp && vp.isPlaying && vp.time > .05) || Time.unscaledTime - czekaNaFilm > 3f)) { czekaNaFilm = 0f; if (siedzi >= 0 && tryb == Tryb.Konsola) { wstrzymana = false; if (glos) glos.wstrzymany = false; } }
-            // the intro film over: the console's own picture on the screen
-            bool film = sys != null && sys.FilmTrwa && vp && vp.isPlaying;
-            if (filmGra && !film) { filmGra = false; if (ekranTv) ekranTv.sharedMaterial = matKonsola; if (vp) vp.Stop(); }
+            // isPlaying can stay false for a few frames after Play() on Android. Do not stop the
+            // intro during buffering or when the player returns to the remote or leaves the seat.
+            if (filmGra && gra && tryb == Tryb.Konsola)
+            {
+                if (czekaNaFilm > 0f)
+                {
+                    bool odtwarza = vp && vp.isPlaying && vp.time > .05;
+                    if (odtwarza || Time.unscaledTime - czekaNaFilm > 3f)
+                    {
+                        czekaNaFilm = 0f;
+                        if (!odtwarza)
+                        {
+                            if (vp) vp.Stop();
+                            filmGra = false;
+                            lock (zamek) sys.filmStartu = 0f;
+                        }
+                        wstrzymana = false;
+                        if (glos) glos.wstrzymany = false;
+                    }
+                }
+                if (czekaNaFilm <= 0f && !sys.FilmTrwa) { filmGra = false; if (vp) vp.Stop(); }
+            }
             if (ekranTv && ekranTv.sharedMaterial != (filmGra ? matFilm : matKonsola)) ekranTv.sharedMaterial = filmGra ? matFilm : matKonsola;
             wibruj = 0f;                                               // (the phone's rumble: not yet - the pad on the screen has none)
             if (sys != null && sys.ZmienilSieZapis) { string z; lock (zamek) { z = sys.Zapis(); sys.ZmienilSieZapis = false; } PlayerPrefs.SetString(Zapis, z); PlayerPrefs.Save(); }
@@ -402,14 +466,31 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
     void Wstrzymaj(bool w)
     {
         if (!wlaczona) return;
-        if (!w && czekaNaFilm > 0f) { if (vp && filmGra) vp.Play(); tryb = Tryb.Konsola; return; }
+        if (w)
+        {
+            przyciski = zatrzask = 0; osX = osY = 0f;
+            lock (zamekWej) zatrzaskWatek = 0;
+        }
+        if (!w && czekaNaFilm > 0f) { czekaNaFilm = Time.unscaledTime; if (vp && filmGra) vp.Play(); tryb = Tryb.Konsola; return; }
         wstrzymana = w; if (glos) glos.wstrzymany = w;
         if (vp && filmGra) { if (w) vp.Pause(); else vp.Play(); }
         if (!w) tryb = Tryb.Konsola;
     }
 
-    void OnDisable() { WylaczKonsole(); }
-    void OnDestroy() { watekDziala = false; if (tex) Destroy(tex); if (rtFilm) { rtFilm.Release(); Destroy(rtFilm); } }
+    void OnDisable()
+    {
+        if (siedzi >= 0 && BraxChampionsStanowisko.Gra(this, siedzi)) BraxChampionsStanowisko.Wstan();
+        StopAllCoroutines(); ladowanie = false; tryb = Tryb.Pilot;
+        WylaczKonsole();
+    }
+    void OnDestroy()
+    {
+        watekDziala = false;
+        if (tex) Destroy(tex);
+        if (matKonsola) Destroy(matKonsola);
+        if (matFilm) Destroy(matFilm);
+        if (rtFilm) { rtFilm.Release(); Destroy(rtFilm); }
+    }
 
     // the console thinks and draws on its own thread, 30 pictures a second; the main thread copies the finished one
     void Watek()
@@ -431,7 +512,7 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
                     lock (zamek) { sys.Klatka(dt, b, osX, osY); sys.Rysuj(); }
                     lock (zamekKlatki) { Buffer.BlockCopy(sys.ekran.px, 0, gotowa, 0, gotowa.Length * 4); nowaKlatka = true; }
                 }
-                catch (Exception e) { Debug.LogException(e); Thread.Sleep(200); }
+                catch (Exception e) { bladGry = e; break; }
                 int ms = 33 - (int)((sw.Elapsed.TotalSeconds - t0) * 1000.0);
                 if (ms > 1) Thread.Sleep(ms);
             }
@@ -452,23 +533,25 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
         {
             using (var r = UnityWebRequest.Get(Url(Sciezka(n))))
             {
+                r.timeout = 20;
                 yield return r.SendWebRequest();
-                if (r.result == UnityWebRequest.Result.Success && r.downloadHandler.data != null) dane.Add(r.downloadHandler.data);
+                var zawartosc = r.result == UnityWebRequest.Result.Success ? r.downloadHandler.data : null;
+                if (zawartosc != null && zawartosc.Length > 0) dane.Add(zawartosc);
                 else Debug.Log("BRAXHORN_PLAY brak " + n + " (" + r.error + ")");
             }
         }
-        if (dane.Count == 0) { ladowanie = false; blad = "BRAK PLIKÓW KONSOLI"; yield break; }
+        if (dane.Count == 0) { ladowanie = false; tryb = Tryb.Pilot; blad = "BRAK PLIKÓW KONSOLI"; yield break; }
         var s = new BraxPlaySystem(); int ile = 0; Exception ex = null;
         var t = new Thread(() => { try { foreach (var d in dane) ile += BraxPlayDane.Wczytaj(d, s); } catch (Exception e) { ex = e; } }) { IsBackground = true };
         t.Start();
         while (t.IsAlive) yield return null;
         ladowanie = false;
-        if (ex != null || s.czcionki.Count == 0) { blad = "KONSOLA: BŁĄD PLIKÓW"; if (ex != null) Debug.LogException(ex); yield break; }
+        if (ex != null || s.czcionki.Count == 0) { tryb = Tryb.Pilot; blad = "KONSOLA · BŁĄD PLIKÓW"; if (ex != null) Debug.LogException(ex); yield break; }
         s.wibracja = sek => wibruj = Mathf.Max(wibruj, sek);
         var z = PlayerPrefs.GetString(Zapis, ""); if (z.Length > 0) s.Wczytaj(z);
         sys = s; gotowe = true;
         Debug.Log("BRAXHORN_PLAY pliki: " + ile + " obrazów, " + s.czcionki.Count + " czcionek");
-        if (tryb == Tryb.Konsola) WlaczKonsole();
+        if (tryb == Tryb.Konsola && siedzi >= 0 && BraxChampionsStanowisko.Gra(this, siedzi)) Konsola();
     }
 
     // the console's picture on the TV's screen material: its rows go from the top (flipped), the screen glows with it

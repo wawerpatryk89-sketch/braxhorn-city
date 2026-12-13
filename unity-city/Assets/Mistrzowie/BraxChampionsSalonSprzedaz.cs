@@ -179,11 +179,11 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         var b = new Bounds(box.center, box.size);
         var rb = kopia.GetComponent<Rigidbody>(); if (!rb) rb = kopia.AddComponent<Rigidbody>();
         rb.isKinematic = true; rb.useGravity = false; rb.interpolation = RigidbodyInterpolation.Interpolate;
-        // the driver on the LEFT (every BRAXHORN body has its wheel there), the door's approach beside it
-        var seat = new GameObject("fotel kierowcy (lewy)").transform; seat.SetParent(kopia.transform, false);
-        seat.localPosition = new Vector3(-b.extents.x * .39f, b.min.y + Mathf.Clamp(b.size.y * .28f, .26f, .85f), b.extents.z * .14f);
+        bool prawy = pliki[i] == "k88_bx10024";
+        var seat = new GameObject(prawy ? "fotel kierowcy (prawy)" : "fotel kierowcy (lewy)").transform; seat.SetParent(kopia.transform, false);
+        seat.localPosition = new Vector3((prawy ? 1f : -1f) * b.extents.x * .39f, b.min.y + Mathf.Clamp(b.size.y * .28f, .26f, .85f), b.extents.z * .14f);
         var wejscie = new GameObject("podejście do drzwi kierowcy").transform; wejscie.SetParent(kopia.transform, false);
-        wejscie.localPosition = new Vector3(b.min.x - .78f * skala, b.min.y + .04f, seat.localPosition.z - .15f * skala);
+        wejscie.localPosition = new Vector3(prawy ? b.max.x + .78f * skala : b.min.x - .78f * skala, b.min.y + .04f, seat.localPosition.z - .15f * skala);
         var kola = Kola(kopia.transform, b, i < kolaWzor.Length ? kolaWzor[i] : "", out var kierowane, out float rozstaw);
         var car = kopia.AddComponent<BraxChampionsCar>();
         car.bodyCollider = box; car.driverSeat = seat; car.doorApproach = wejscie; car.doorAxis = Vector3.down;
@@ -193,6 +193,9 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
             drzwi.ZamknijNatychmiast();
             drzwi.enabled = false;
             car.doorHinge = drzwi.ZawiasKierowcy;
+            if (drzwi.kanaly.Length > 0) car.drzwiModelu = drzwi;
+            if (drzwi.tylnySilnik) car.doorAxis = Vector3.left;
+            else if (prawy) car.doorAxis = Vector3.up;
         }
         car.wheelbase = rozstaw > .5f * skala ? rozstaw : 2.7f * skala; car.worldScale = skala;
         car.maxSpeed = 200f / 3.6f * skala; car.reverseMaxSpeed = 30f / 3.6f * skala;
@@ -202,7 +205,10 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         car.engineAudioAnchor = dzwiek; car.engineIdleClip = silnikBieg; car.engineRevClip = silnikNiskie; car.engineHighClip = silnikWysokie;
         car.rollingWheels = kola; car.steeringWheels = kierowane;
         foreach (var t in kopia.GetComponentsInChildren<Transform>(true))           // 9.12: its own steering wheel turns
+        {
             if (t.name == "BX_Kierownica") { car.kierownicaModelu = t; break; }
+            if (t.name == "Steering" && t.parent && t.parent.name == pliki[i] + " | GLB") car.kierownicaModelu = t;
+        }
         kopia.SetActive(true);
         odebrane[id] = kopia;
         BraxChampionsObszary.Trzymane.Add(gameObject.scene.name);
@@ -337,6 +343,12 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
             if (i < 2)
             {
                 skret.Add(mocowanie);
+                if (wzor == "Wheel_")
+                {
+                    string nazwa = i == 0 ? "Brake_FL" : "Brake_FR";
+                    foreach (var b in root.GetComponentsInChildren<Transform>(true))
+                        if (b.name == nazwa) { b.SetParent(mocowanie, true); break; }
+                }
                 obrot = new GameObject("Obrót koła").transform;
                 obrot.SetParent(mocowanie, false);
             }

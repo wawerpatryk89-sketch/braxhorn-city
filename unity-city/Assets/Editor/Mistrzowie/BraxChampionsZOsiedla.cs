@@ -62,15 +62,16 @@ public static partial class BraxClaudeOsiedle
         hardCells.Clear(); hardRound.Clear(); clumps.Clear(); plantMats.Clear(); sportTrawa.Clear(); grassMat = null;
         treeTried = bushTried = false; treeSrc = null; bushMesh = null;
         verdant = new Dictionary<string, MeshRenderer>();                          // the old estate scene is not here
-        root = new GameObject(nazwa).transform;
-        colliders = new GameObject("kolizje").transform; colliders.SetParent(root, false);
-        outdoorSet = Model("outdoor_table_chair_set_01"); bench = Model("modular_street_seating"); parkLamp = Model("street_lamp_01");
-        picnic = Model("wooden_picnic_table");
-        flowers = new[] { Model("flower_empodium"), Model("periwinkle_plant"), Model("flower_ursinia"), Model("dandelion_01"), Model("flower_gazania") }.Where(g => g).ToArray();
-        flowerSpecies = flowers.Select(g => PlantNodes(g)).Where(l => l.Count > 0).ToList(); flowerNodes = flowerSpecies.SelectMany(l => l).ToList();
-
+        bool poprzedniTryb = przenosinyDoMiasta;
         try
         {
+            przenosinyDoMiasta = true;
+            root = new GameObject(nazwa).transform;
+            colliders = new GameObject("kolizje").transform; colliders.SetParent(root, false);
+            outdoorSet = Model("outdoor_table_chair_set_01"); bench = Model("modular_street_seating"); parkLamp = Model("street_lamp_01");
+            picnic = Model("wooden_picnic_table");
+            flowers = new[] { Model("flower_empodium"), Model("periwinkle_plant"), Model("flower_ursinia"), Model("dandelion_01"), Model("flower_gazania") }.Where(g => g).ToArray();
+            flowerSpecies = flowers.Select(g => PlantNodes(g)).Where(l => l.Count > 0).ToList(); flowerNodes = flowerSpecies.SelectMany(l => l).ToList();
             budowa();
             Flush();
             FlushClumps();
@@ -82,6 +83,7 @@ public static partial class BraxClaudeOsiedle
             root = null; colliders = null; batches.Clear(); clumps.Clear();
             throw;
         }
+        finally { przenosinyDoMiasta = poprzedniTryb; }
 
         var czesc = root;
         czesc.SetPositionAndRotation(przesuniecie, Quaternion.Euler(0f, obrot, 0f));
@@ -110,6 +112,10 @@ public static partial class BraxClaudeOsiedle
         foreach (var l in czesc.GetComponentsInChildren<BraxLina>(true))
         {
             l.a = PrzeniesPunkt(l.a); l.b = PrzeniesPunkt(l.b); l.naZewnatrz = Quaternion.Euler(0f, obrot, 0f) * l.naZewnatrz;
+            // BraxLina reaguje na wysokości transform.y + wysokosci[i]. Poziom sali uwzględnij raz także przy kontakcie.
+            float poziomLiny = l.a.y;
+            l.a.y = l.b.y = 0f;
+            l.wysokosci = l.wysokosci.Select(y => y + poziomLiny).ToArray();
             l.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity);
             l.Zbuduj();
             var siatka = l.GetComponent<MeshFilter>().sharedMesh;
@@ -246,9 +252,7 @@ public static partial class BraxClaudeOsiedle
             }
             // the ground: lawn (the far land is pressed under it), under the street to the city too (the foundation is cut there)
             group = "Osiedle domów / podłoże";
-            for (float z = SouthZ - zapasTerenu; z < LaczeOsiedla - .01f; z += 34f) Top(Grass, -polTerenu, polTerenu, z, Mathf.Min(z + 34f, LaczeOsiedla), -.02f);
             Top(Grass, AxisX - Half, AxisX + Half, LaczeOsiedla, zBrama, -.02f);
-            Podloga("podłoga osiedla", -polTerenu, polTerenu, SouthZ - zapasTerenu, LaczeOsiedla);
             Podloga("podłoga dojazdu", AxisX - Half, AxisX + Half, LaczeOsiedla, zBrama);
             // where the city's lawn (higher by the estate's kerb) meets the estate's: a granite edging, not air
             group = "Osiedle domów / obrzeże";
@@ -280,8 +284,19 @@ public static partial class BraxClaudeOsiedle
                     float u0 = a + k * (w - ZakladkaDzialek); int index = pierwszyDom + nr++;
                     string dom = "DOM " + (index + 1).ToString("00");
                     var gt = Group(dom); colliders = new GameObject("kolizje").transform; colliders.SetParent(gt, false);
-                    Villa(index, u0, u0 + w, front, dir, label: dom, forSale: true);
-                    domy.Add(gt);
+                    int przed = rep.villas;
+                    int przedSprzedaz = rep.forSale, przedBaseny = rep.pools;
+                    Guard(dom, () => Villa(index, u0, u0 + w, front, dir, label: dom, forSale: true, leftFence: k == 0));
+                    if (rep.villas == przed + 1) domy.Add(gt);
+                    else
+                    {
+                        // Nie numeruj nieukończonego budynku i nie przenoś jego siatek podczas Flush().
+                        foreach (var klucz in batches.Keys.Where(key => key.Item1 == dom).ToArray()) batches.Remove(klucz);
+                        rep.forSale = przedSprzedaz; rep.pools = przedBaseny;
+                        groups.Remove(dom);
+                        domy.Add(null); // kolejny dom zachowa numer działki i poprawny identyfikator obszaru
+                        UnityEngine.Object.DestroyImmediate(gt.gameObject);
+                    }
                 }
                 colliders = wspolne;
             }
@@ -289,6 +304,9 @@ public static partial class BraxClaudeOsiedle
             Rzad(AxisX + Half, X1 - .6f, 4, north, 1f);
             Rzad(X0 + .6f, X1 - .6f, 6, south, -1f);
             colliders = wspolne;
+            // Otwory powstają tylko po udanym zbudowaniu domu, przed obrotem całej dzielnicy.
+            group = "Osiedle domów / podłoże";
+            TerenOsiedla(domy, polTerenu, zapasTerenu, przesuniecie.y, Podloga);
             Guard("korony drzew z dala od domów", PruneCrowns);
             // the 3D grass and the flowers on the lawns inside the fences - last, as on the estate
             Guard("trawa 3D osiedla domów", () => GrassField(X0 + .4f, X1 - .4f, SouthZ + .4f, ParkZ0 - .4f));
@@ -501,6 +519,8 @@ public static class BraxChampionsOsiedlePolnoc
         var p = Przesuniecie; float wx = x * K, wz = z * K;
         if (Mathf.Abs(wx - p.x) >= BraxClaudeOsiedle.OsiedlePolX + DociskZapas) return float.PositiveInfinity;
         if (wz <= RegionZ * K - DociskZapas || wz >= p.z - BraxClaudeOsiedle.OsiedleSouthZ + DociskZapas) return float.PositiveInfinity;
+        // Trójkąty dalekiego lądu pod tylnym rzędem muszą zmieścić się pod dnem basenów.
+        if (wz > RegionZ * K + 15f) return (p.y + BraxClaudeOsiedle.DnoOsiedla - .4f) / K;
         return (p.y - .02f - 1f) / K;
     }
 
@@ -577,9 +597,11 @@ public static class BraxChampionsOsiedlePolnoc
         // every house a root of its own: an area of its own in the split (BraxChampionsPodzial)
         for (int i = 0; i < domy.Count; i++)
         {
+            if (!domy[i]) continue;
             domy[i].SetParent(parent, true);
             domy[i].name = NazwaDomu + (i + 1).ToString("00") + " | willa z osiedla, wykończona w środku";
         }
+        domy.RemoveAll(t => !t);
         Zbudowane = domy.Count;
         // the city's own TVs in the houses (owner 7.12 18:05: "telewizory nasze dać, musisz tam to wyjebać")
         Telewizory = 0;
@@ -650,6 +672,7 @@ public static class BraxChampionsOsiedleMorze
         var p = Przesuniecie; float wx = x * K, wz = z * K;
         if (Mathf.Abs(wz - p.z) >= BraxClaudeOsiedle.OsiedlePolX + DociskBok) return float.PositiveInfinity;
         if (wx <= RegionX * K - DociskZapas || wx >= p.x - BraxClaudeOsiedle.OsiedleSouthZ + DociskZapas) return float.PositiveInfinity;
+        if (wx > RegionX * K + 15f) return (p.y + BraxClaudeOsiedle.DnoOsiedla - .4f) / K;
         return (p.y - .02f - 1f) / K;
     }
 
@@ -691,9 +714,11 @@ public static class BraxChampionsOsiedleMorze
         BraxChampionsDrzewaWlasciciela.LasOsiedla(g, d, Obrot, PolTerenu, ZapasTerenu, 20261208, Nazwa);
         for (int i = 0; i < domy.Count; i++)
         {
+            if (!domy[i]) continue;
             domy[i].SetParent(parent, true);
             domy[i].name = NazwaDomu + (i + 1).ToString("00") + " | willa z osiedla, wykończona w środku";
         }
+        domy.RemoveAll(t => !t);
         Zbudowane = domy.Count;
         foreach (var dom in domy)
             try { if (BraxChampionsOsiedlePolnoc.TelewizorMiasta(dom, PierwszyDom + Telewizory)) Telewizory++; }
@@ -717,5 +742,143 @@ public static class BraxChampionsOsiedleMorze
                   + " street axis z " + (DojazdZ * K).ToString("F1") + " from the sidewalk x " + (ChodnikX * K).ToString("F1") + " asphalt y " + AsfaltY.ToString("F3")
                   + " far_land_pressed=true (" + DociskBok + " m at the sides, " + DociskZapas + " m past the far fence)");
         return g;
+    }
+}
+
+// Kontrola po umieszczeniu i po odczycie zapisu. Liczniki generatora znikają przy wznowieniu Unity.
+public static class BraxChampionsZOsiedla
+{
+    public static void SprawdzOsiedle(UnityEngine.SceneManagement.Scene scene)
+    {
+        Physics.SyncTransforms();
+        var korzenie = scene.GetRootGameObjects();
+        var braki = new List<string>();
+        void Sprawdz(bool ok, string nazwa) { if (!ok) braki.Add(nazwa); }
+        bool Widoczny(MeshRenderer r)
+        {
+            if (!r.enabled || !r.gameObject.activeInHierarchy || !r.sharedMaterial) return false;
+            var f = r.GetComponent<MeshFilter>();
+            return f && f.sharedMesh && f.sharedMesh.vertexCount > 0;
+        }
+        bool Solidny(Collider c) => c.enabled && c.gameObject.activeInHierarchy && !c.isTrigger
+            && (!(c is MeshCollider mc) || (mc.sharedMesh && mc.sharedMesh.vertexCount > 0));
+
+        // Nazwy trawników zastępczych też zaczynają się od nazwy działki.
+        GameObject Dzialka(string prefix, Vector3 kotwica, float obrot, float wysokosc)
+        {
+            var trafienia = korzenie.Where(o => o.name.StartsWith(prefix, StringComparison.Ordinal)
+                && o.activeInHierarchy && !o.name.Contains("sam trawnik")).ToArray();
+            if (trafienia.Length != 1)
+            {
+                braki.Add(prefix + " — aktywnych obiektów " + trafienia.Length + "/1");
+                return null;
+            }
+            var g = trafienia[0];
+            Sprawdz(Vector3.Distance(g.transform.position, kotwica) < .05f &&
+                Quaternion.Angle(g.transform.rotation, Quaternion.Euler(0f, obrot, 0f)) < .1f, prefix + " — położenie lub obrót");
+            Sprawdz(g.GetComponentsInChildren<MeshRenderer>().Any(r => Widoczny(r) && r.bounds.size.y >= wysokosc), prefix + " — brak bryły");
+            Sprawdz(g.GetComponentsInChildren<Collider>().Any(Solidny), prefix + " — brak kolizji");
+            return g;
+        }
+
+        void Domy(string nazwa, string prefix, Vector3 gdzie, float obrot, int ile)
+        {
+            var teren = Dzialka(nazwa, gdzie, obrot, 1.5f);
+            if (teren)
+            {
+                var podloze = teren.GetComponentsInChildren<BoxCollider>().Where(Solidny).ToArray();
+                foreach (string co in new[] { "podłoga osiedla", "podłoga dojazdu" })
+                    Sprawdz(podloze.Any(c => c.name == co), nazwa + " — " + co);
+                foreach (string co in new[] { "Osiedle domów / ogrodzenie", "Osiedle domów / ulice" })
+                    Sprawdz(teren.GetComponentsInChildren<MeshRenderer>().Any(r => Widoczny(r) && r.transform.parent.name == co), nazwa + " — " + co);
+            }
+            for (int i = 1; i <= ile; i++)
+            {
+                // Grupa domu zachowuje układ współrzędnych dzielnicy po odpięciu do streamingu.
+                var dom = Dzialka(prefix + i.ToString("00") + " ", gdzie, obrot, 2.4f);
+                if (!dom) continue;
+                var pudla = dom.GetComponentsInChildren<BoxCollider>().Where(Solidny).ToArray();
+                // FenceRun ma pełną kolizję 1,8 m z boku i z tyłu. Wspólna krawędź należy do sąsiada.
+                Sprawdz(pudla.Count(c => Mathf.Abs(c.size.y - 1.8f) < .01f && Mathf.Max(c.size.x, c.size.z) > 20f) >= 2, dom.name + " — płot");
+                Sprawdz(pudla.Any(c => c.size.y > 2.4f), dom.name + " — ściany");
+                if (i >= 8) BraxClaudeOsiedle.SprawdzOgrod(dom, Sprawdz);
+            }
+        }
+        Domy(BraxChampionsOsiedlePolnoc.Nazwa, BraxChampionsOsiedlePolnoc.NazwaDomu, BraxChampionsOsiedlePolnoc.Przesuniecie,
+            180f, BraxChampionsOsiedlePolnoc.Domow);
+        Domy(BraxChampionsOsiedleMorze.Nazwa, BraxChampionsOsiedleMorze.NazwaDomu, BraxChampionsOsiedleMorze.Przesuniecie,
+            BraxChampionsOsiedleMorze.Obrot, BraxChampionsOsiedleMorze.Domow);
+
+        var rodzina = Dzialka(BraxChampionsDomWawerow.Nazwa, BraxChampionsDomWawerow.Wzgorze, 0f, 2.4f);
+        if (rodzina)
+        {
+            var dom = rodzina.GetComponentsInChildren<Transform>().FirstOrDefault(t => t.name.StartsWith("dom rodziny Wawerów (", StringComparison.Ordinal));
+            Sprawdz(dom && Vector3.Distance(dom.position, BraxChampionsDomWawerow.Dom) < .05f &&
+                dom.GetComponentsInChildren<Collider>().Any(Solidny) && dom.GetComponentsInChildren<MeshRenderer>().Any(Widoczny), "Dom Wawerów — budynek na wzgórzu");
+        }
+        var park = Dzialka(BraxChampionsParkCentralny.Nazwa, BraxChampionsParkCentralny.Przesuniecie, 0f, 1.5f);
+        if (park) Sprawdz(park.GetComponentsInChildren<BoxCollider>().Any(c => Solidny(c) && c.name == "podłoga parku"), "Park — grunt");
+        var stacja = Dzialka(BraxChampionsStacjaPaliw.Nazwa, BraxChampionsStacjaPaliw.Przesuniecie, 180f, 2.4f);
+        if (stacja) Sprawdz(stacja.GetComponentsInChildren<BraxChampionsMyjnia>().Any(m => m.portal && m.poziom && m.pion != null && m.pion.Length == 2), "Stacja — myjnia");
+
+        var uslugi = Dzialka(BraxChampionsSzpitalPolicja.Nazwa, Vector3.zero, 0f, 2.4f);
+        void Sluzba(string nazwa, Rect plac, int[] pietra)
+        {
+            if (!uslugi) return;
+            var t = uslugi.GetComponentsInChildren<Transform>().FirstOrDefault(x => x.name == "Wieżowiec " + nazwa);
+            if (!t) { braki.Add(nazwa); return; }
+            var wejscie = t.GetComponentInChildren<BraxDrzwiAutomatyczne>();
+            Sprawdz(wejscie && wejscie.skrzydloL && wejscie.skrzydloP && Mathf.Abs(wejscie.transform.position.x - plac.center.x) < .1f
+                && Mathf.Abs(wejscie.transform.position.z - plac.yMax) < .5f, nazwa + " — wejście od Z935");
+            var winda = t.GetComponentInChildren<BraxWinda>();
+            Sprawdz(winda && winda.kabina && winda.uzytkowe != null && pietra.All(i => i < winda.uzytkowe.Length && winda.uzytkowe[i]), nazwa + " — winda");
+            foreach (int i in pietra)
+            {
+                var p = t.GetComponentsInChildren<Transform>().FirstOrDefault(x => x.name.StartsWith("Kondygnacja " + i + " ", StringComparison.Ordinal));
+                Sprawdz(p && p.GetComponentsInChildren<MeshRenderer>().Any(Widoczny)
+                    && p.GetComponentsInChildren<BoxCollider>().Any(c => c.name == "Posadzka kolizja" && Solidny(c)), nazwa + " — piętro " + i);
+            }
+        }
+        bool uslugiR2 = uslugi && uslugi.name.Contains(" | Osiedle A,");
+        if (uslugiR2)
+        {
+            void ZOsiedla(string id, Rect plac)
+            {
+                string problem = BraxChampionsSzpitalPolicja.SprawdzUsluge(uslugi.transform.Find("Osiedle A | " + id), plac, id);
+                if (problem != null) braki.Add(problem);
+            }
+            ZOsiedla("szpital", BraxChampionsSzpitalPolicja.PlacSzpital);
+            ZOsiedla("komisariat", BraxChampionsSzpitalPolicja.PlacPolicja);
+        }
+        else
+        {
+            if (uslugi) BraxBuildQuality.Warn("MISTRZOWIE_USLUGI_R1 — w scenie jest para rezerwowa z R1");
+            Sluzba("SZPITAL MIEJSKI", BraxChampionsSzpitalPolicja.Szpital, new[] { 0, 1, 2, 3 });
+            Sluzba("KOMISARIAT POLICJI", BraxChampionsSzpitalPolicja.Policja, new[] { 0, 1, 3 });
+        }
+
+        var arena = Dzialka(BraxChampionsHale.NazwaAreny, BraxChampionsHale.PrzesuniecieAreny, 180f, 7f);
+        if (arena)
+        {
+            // Siedem ścian, w ósmym boku wejście.
+            Sprawdz(arena.GetComponentsInChildren<BoxCollider>().Count(c => c.name == "kolizja siatki oktagonu" && Solidny(c)) == 7, "Arena 2 — siatka oktagonu");
+            Sprawdz(arena.GetComponentsInChildren<MeshCollider>().Any(c => c.name == "kolizja podestu oktagonu" && Solidny(c)), "Arena 2 — podest");
+        }
+        void Klub(string nazwa, Vector3 gdzie, float obrot)
+        {
+            var g = Dzialka(nazwa, gdzie, obrot, 7f);
+            if (!g) return;
+            // Pięć odcinków po cztery liny, z przerwą na schodki. Każdy odcinek ma też własną kolizję.
+            Sprawdz(g.GetComponentsInChildren<BraxLina>().Count(l => l.wysokosci != null && l.wysokosci.Length == 4) == 5
+                && g.GetComponentsInChildren<BoxCollider>().Count(c => c.name.StartsWith("kolizja lin ", StringComparison.Ordinal) && Solidny(c)) == 5, nazwa + " — liny ringu");
+            Sprawdz(g.GetComponentsInChildren<BraxWorek>().Count(w => w.GetComponentsInChildren<CapsuleCollider>().Any(Solidny)) == 6, nazwa + " — worki");
+        }
+        Klub(BraxChampionsHale.NazwaBoks1, BraxChampionsHale.PrzesuniecieBoks1, 90f);
+        Klub(BraxChampionsHale.NazwaBoks2, BraxChampionsHale.PrzesuniecieBoks2, 0f);
+        if (braki.Count == 0 && uslugiR2)
+            Debug.Log("MISTRZOWIE_OSIEDLE_OK " + scene.name + " domy=13+13, dom Wawerów, park, stacja, szpital i komisariat R2, Arena 2 i obie sale");
+        else if (braki.Count == 0)
+            Debug.Log("MISTRZOWIE_OSIEDLE_ZASTEPCZE_R1 " + scene.name + " — szpital i komisariat z R1");
+        else BraxBuildQuality.Issue(new InvalidOperationException("DO POPRAWKI MISTRZOWIE_OSIEDLE " + scene.name + " | " + string.Join(" | ", braki)));
     }
 }

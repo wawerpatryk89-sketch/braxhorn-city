@@ -6,6 +6,7 @@ using UnityEngine;
 // (BraxMiejscaTestowe.Przenies: off a seat, off a boat, TravelTo). Class = file, public fields without #if.
 public sealed class BraxTrapStatku : MonoBehaviour, IBraxInterakcja
 {
+    public BraxRejsStatku statek;
     public string etykieta = "WEJDŹ NA POKŁAD";
     public Vector3 cel;               // world: where the player lands
     public float celKierunek;         // world yaw (degrees) he faces there
@@ -17,16 +18,20 @@ public sealed class BraxTrapStatku : MonoBehaviour, IBraxInterakcja
 
     public string Kontekst(Vector3 gracz)
     {
+        bool przywolaj = statek && statek.wejdz == this && statek.NaKotwicy;
+        if (statek && !statek.Zacumowany && !przywolaj) return "";
         var v = gracz - transform.position;
         if (Mathf.Abs(v.y) > wysokosc) return "";
         v.y = 0f;
-        return v.sqrMagnitude <= promien * promien ? etykieta : "";
+        if (v.sqrMagnitude > promien * promien) return "";
+        return przywolaj ? BraxTeksty.T("rejs.przywolaj") + " " + statek.nazwa : etykieta;
     }
 
     public bool Wykonaj(Vector3 gracz)
     {
         var g = FindAnyObjectByType<BraxGymPlayer>();
-        if (!g) return false;
+        if (!g || string.IsNullOrEmpty(Kontekst(gracz)) || g.Swimming || g.Wstrzymany || g.Martwy) return false;
+        if (statek && statek.NaKotwicy) return statek.Przywolaj(this);
         if (g.seat) g.seat.Leave();
         if (g.vessel && !g.vessel.Dismount()) g.Command("reset");
         g.TravelTo(cel, celKierunek - 180f);   // (TravelTo's yaw is the camera's: the player faces it + 180)

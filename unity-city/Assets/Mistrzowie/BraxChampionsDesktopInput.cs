@@ -14,11 +14,19 @@ public sealed class BraxChampionsDesktopInput : MonoBehaviour
     {
         if(!player||!player.ready||!focused)return;
         if(player.Martwy){Stop(); if(player.KoniecGry && Input.GetKeyDown(KeyCode.R))player.Command("reset"); return;}
+        if(BraxChampionsStanowisko.Aktywne) { if(looking || lastMove != Vector2.zero) Stop(); return; } // the open plan handles Escape itself
         if(Input.GetKeyDown(KeyCode.Escape)){paused=!paused;player.Command("pause");Stop();}
         if(paused)return;
+        if(Input.GetKeyDown(KeyCode.P))
+        {
+            var rejs=BraxRejsStatku.Dostepny(player);
+            if(rejs){Stop();rejs.OtworzPlan();return;}
+        }
+        bool pasazer=BraxRejsStatku.Wiezie(player) || BraxLinaStatku.NaLinie(player);
         float x=(Input.GetKey(KeyCode.D)||Input.GetKey(KeyCode.RightArrow)?1:0)-(Input.GetKey(KeyCode.A)||Input.GetKey(KeyCode.LeftArrow)?1:0);
         float y=(Input.GetKey(KeyCode.W)||Input.GetKey(KeyCode.UpArrow)?1:0)-(Input.GetKey(KeyCode.S)||Input.GetKey(KeyCode.DownArrow)?1:0);
         var move=Vector2.ClampMagnitude(new Vector2(x,y),1f)*(Input.GetKey(KeyCode.LeftShift)||Input.GetKey(KeyCode.RightShift)?1f:.65f);
+        if(pasazer)move=Vector2.zero;
         if(move!=lastMove)
         {
             string value=move.x.ToString("F2",System.Globalization.CultureInfo.InvariantCulture)+","+move.y.ToString("F2",System.Globalization.CultureInfo.InvariantCulture);
@@ -30,8 +38,8 @@ public sealed class BraxChampionsDesktopInput : MonoBehaviour
             lastMouse=Input.mousePosition;looking=true;
         }
         else looking=false;
-        if(Input.GetKeyDown(KeyCode.Space))player.Command("jump");
-        if(Input.GetKeyDown(KeyCode.E))player.Command("action");
+        if(!pasazer && Input.GetKeyDown(KeyCode.Space))player.Command("jump");
+        if(!pasazer && Input.GetKeyDown(KeyCode.E))player.Command("action");
         if(Input.GetKeyDown(KeyCode.R))player.Command("reset");
     }
     void Stop(){if(player)player.MoveInput("0,0");lastMove=Vector2.zero;looking=false;}

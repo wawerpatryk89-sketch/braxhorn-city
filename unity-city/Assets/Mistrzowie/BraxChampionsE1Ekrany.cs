@@ -50,6 +50,16 @@ public sealed class BraxChampionsE1Ekrany : MonoBehaviour
     }
     static void Zapisz(Ekran e) { e.tex.SetPixels32(e.px); e.tex.Apply(false); }
 
+    BraxKontaktStrefyE1 kontakt;
+
+    void OnDisable() { OdlaczKontakt(); }
+
+    void OdlaczKontakt()
+    {
+        if (kontakt && kontakt.strefa == this) { kontakt.strefa = null; Destroy(kontakt); }
+        kontakt = null;
+    }
+
     void Update()
     {
         if (Time.unscaledTime >= sprawdz)
@@ -57,6 +67,12 @@ public sealed class BraxChampionsE1Ekrany : MonoBehaviour
             sprawdz = Time.unscaledTime + .5f;
             var g = BraxChampionsGry.Gracz;
             blisko = g && (g.transform.position - transform.position).sqrMagnitude < 90f * 90f;
+            if (kontakt && (!blisko || !g.body || kontakt.gameObject != g.body.gameObject)) OdlaczKontakt();
+            if (blisko && g.body && !kontakt)
+            {
+                kontakt = g.body.gameObject.AddComponent<BraxKontaktStrefyE1>();
+                kontakt.strefa = this;
+            }
         }
         if (!blisko) return;
         if (Time.unscaledTime >= nastepny) { nastepny = Time.unscaledTime + 1f; Odswiez(); }

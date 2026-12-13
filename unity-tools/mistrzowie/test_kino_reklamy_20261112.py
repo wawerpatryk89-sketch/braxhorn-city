@@ -14,6 +14,18 @@ PACK = ROOT / 'unity-city/Prywatne/mistrzowie-kino-reklamy-20261112'
 
 
 class KinoReklamy(unittest.TestCase):
+    def test_apk_checkout_has_the_cinema_packs_and_checks_final_clips(self):
+        workflow = (ROOT / '.github/workflows/mistrzowie-apk.yml').read_text()
+        checkout = workflow.split('- &mm_checkout', 1)[1].split('- &mm_source', 1)[0]
+        paths = {line.strip() for line in checkout.split('sparse-checkout: |', 1)[1].splitlines()}
+        self.assertIn('unity-city/Prywatne/mistrzowie-kino-filmy-20261111/', paths)
+        self.assertIn(PACK.relative_to(ROOT).as_posix() + '/', paths)
+        geometry = workflow.split('- &mm_geometry', 1)[1].split('python3 unity-tools/mistrzowie/prepare_assets.py', 1)[1]
+        check = geometry.split('PYKINO', 2)[1]
+        self.assertIn('{**FILMS, **ADS}', check)
+        self.assertIn('sha256(path) != digest', check)
+        self.assertIn('::warning::', check)
+
     def test_repertoire_lists_the_ads(self):
         rep = json.loads((KINO / 'repertuar.json').read_text())
         self.assertEqual(rep['reklamy'], ['reklama_01.mp4', 'reklama_02.mp4', 'reklama_03.mp4'])

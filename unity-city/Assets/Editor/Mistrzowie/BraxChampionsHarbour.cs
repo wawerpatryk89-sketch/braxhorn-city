@@ -277,8 +277,9 @@ public static partial class BraxChampionsHarbour
         foreach(var mf in mdl.GetComponentsInChildren<MeshFilter>(true))
         {
             string n=mf.name.ToLowerInvariant();
-            if(!mf.sharedMesh||!(n.Contains("hull")||n.Contains("lacquer"))||n.Contains("drive")||n.Contains("steer")||n.Contains("propel"))continue;
-            mf.gameObject.AddComponent<MeshCollider>().sharedMesh=mf.sharedMesh;
+            bool poklad=n.Contains("deck")||n.Contains("floor")||n.Contains("platform")||n.Contains("tread");
+            if(!mf.sharedMesh||!(poklad||n.Contains("hull")||n.Contains("lacquer"))||n.Contains("drive")||n.Contains("steer")||n.Contains("propel"))continue;
+            if(!mf.GetComponent<MeshCollider>())mf.gameObject.AddComponent<MeshCollider>().sharedMesh=mf.sharedMesh;
         }
         // BRAXHORN and the berth's number on both sides (the painted topsides' bands measured by rays in motorowki_02.py)
         string nr=Numer(Miejsce(bay.id));
@@ -847,7 +848,16 @@ public static partial class BraxChampionsHarbour
     {
         if(!Steel || !Rubber) Materials();
         float rufa=-.5f*v.length/K, szer=Mathf.Clamp(.82f*v.width/K,1.65f,3.3f);
-        const float glebokosc=1.22f, wys=.29f;
+        const float glebokosc=1.22f, wys=.29f, odsuniecie=.17f;
+        // port_layout.py: the main pontoon is 0.80 / 1.00 m behind the
+        // nominal transom. Only move forward by the missing clearance.
+        float wolne=.5f*bay.length+(bay.kind=="motorboat"?.80f:1f)+rufa;
+        float przesun=Mathf.Max(0f,glebokosc+odsuniecie+.25f-wolne);
+        if(przesun>0f)
+        {
+            v.transform.position+=v.transform.forward*(przesun*K);
+            v.moor=v.transform.position;
+        }
         var lip=new Vector3(-.43f,wys,rufa-glebokosc);
         var center=new Vector3(0f,wys-.055f,rufa-glebokosc*.5f);
         var size=new Vector3(szer,.11f,glebokosc);
@@ -860,13 +870,17 @@ public static partial class BraxChampionsHarbour
             m.Box(Steel,new Vector3(x,wys-.153f,rufa+.12f),new Vector3(.09f,.09f,2.14f));
             m.Tube(Steel,new Vector3(x,wys-.18f,rufa-.72f),new Vector3(x,-.21f,rufa+.68f),.035f);
         }
-        DrabinkaRufowa(m,lip,.17f);
+        DrabinkaRufowa(m,lip,odsuniecie);
         var platform=m.Build(root,bay.id+" | platforma kąpielowa i drabinka",Out+"/Meshes/Harbour");
         var step=platform.gameObject.AddComponent<BoxCollider>();
         step.center=center*K;step.size=size*K;
         v.wejscieZKei=new Vector3(bay.accessX*K,pierY*K+.03f,bay.accessZ*K);
         v.waterBoard=v.waterLadder=v.pokladChodzony=v.sterZRufy=true;
-        v.waterLip=lip*K;v.odsuniecieDrabinki=.17f*K;v.wGlabPlatformy=.62f*K;
+        v.waterLip=lip*K;v.odsuniecieDrabinki=odsuniecie*K;v.wGlabPlatformy=.62f*K;
+        // The pontoon is fixed in the scene. The driver's approach follows the
+        // boat itself once she leaves the berth, never a phantom moving pier.
+        if(bay.kind=="motorboat")v.wejscie=v.seat-Vector3.up*(.56f*K);
+        v.kolysanie=Mathf.Min(v.kolysanie,.30f);
         v.wyjscie=new Vector3(.34f,wys,lip.z+.62f)*K;
     }
 
@@ -1122,6 +1136,8 @@ public static partial class BraxChampionsHarbour
         float firstLamp=cruise?z1-40f+QuayStep*.5f:z1-20f+QuayStep*.5f;
         var gaps=new List<float>();
         for(float z=firstLamp;z>=z0+3f;z-=QuayStep)gaps.Add(z);
+        // A second 3 m opening at the foot of the longer Divina staircase.
+        if(cruise) { gaps.Add(z1-36.5f);gaps.Sort((a,b)=>b.CompareTo(a)); }
         float start=z1-6f,end=z0+2.5f;
         // runs between the gaps (from the root toward the head)
         var cuts=new List<(float hi,float lo)>();float hiZ=start;
@@ -1364,7 +1380,7 @@ public static partial class BraxChampionsHarbour
             +" engines="+BraxChampionsSilnikiLodzi.Ustawione+"/10 ownerNew="+Motorowki02+"/8 missing="+Motorowki02Brak+" screws="+Sruby02+"/16 braxhorn="+Znaki02+"/16 flags="+Flagi02+"/8 lod1="+Lody02+"/8"
             +" yachts02="+Jachty02+"/12 missing="+Jachty02Brak+" names="+NazwyJachtow02+"/36 ensigns="+BanderyJachtow02+"/12 lod1="+Lody02Jachtow+"/12"
             +" jetskis02="+Skutery02+"/9 missing="+Skutery02Brak+" lod1="+Lody02Skuterow+"/9"
-            +" cruise02="+Wycieczkowce02+"/2 missing="+Wycieczkowce02Brak+" names="+NazwyWycieczkowcow02+"/5 pools="+Baseny02+"/5 gangways="+Trapy02+"/4 disco="+Dyskoteki02+"/1 ledTiles="+Plytki02+"/36 solidParts="+Stale02Wycieczkowcow+" lod="+Lody02Wycieczkowcow+"/2");
+            +" cruise02="+Wycieczkowce02+"/2 missing="+Wycieczkowce02Brak+" names="+NazwyWycieczkowcow02+"/5 pools="+Baseny02+"/5 gangways="+Trapy02+"/4 disco="+Dyskoteki02+"/2 ledTiles="+Plytki02+"/72 solidParts="+Stale02Wycieczkowcow+" lod="+Lody02Wycieczkowcow+"/2");
         return placed;
     }
 }

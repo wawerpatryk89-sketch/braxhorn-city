@@ -417,7 +417,7 @@ STREET_PALM_SKIP+=[(t['x']-27.5-2,347.012-2,59,(t['z']-27.5)-347.012+2) for k,t 
 # T15 and T19 face Z330, T16 faces X1130. Leave the three entrance plazas clear.
 STREET_PALM_SKIP += [(858,303,54,12.1),(1103,138,12.1,74),(123,345,54,17)]
 STREET_PALM_SKIP+=[(600-185,655,370,70)]
-assert len(STREET_PALM_SKIP)==6,'three north towers, two south towers, the arena'
+assert len(STREET_PALM_SKIP)==9,'five central towers, three outer towers, the arena'
 def street_palm(x,z):
  if any(inside((x,z),r) for r in STREET_PALM_SKIP):return
  plant(x,z,'palm',0,'street_grass')

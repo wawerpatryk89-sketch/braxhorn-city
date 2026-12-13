@@ -80,6 +80,7 @@ public static class BraxChampionsExplorer
         foreach (var station in All<Transform>(scene).Where(t=>t.name.EndsWith("| reused city metro")))
             points.Add(new BraxCityPoint { id="metro_"+station.name.Substring(0,2), label=station.name.Split('|')[0].Trim(),
                 position=Ground(station.TransformPoint(BraxClaudeMetro.ChampionsWalkingRoute()[0])) });
+        BraxChampionsStacjaPaliw.DodajPunkty(scene, points);
         world.points = points.ToArray();
         // Functional copy of the same source sport car available to the estate.
         // Single parked car near A1 west parking; no replacement meshes or roads.
@@ -514,7 +515,12 @@ public static class BraxChampionsExplorer
         }
         if(p.clips.GetClip("Walk")==p.clips.GetClip("Run")) throw new InvalidOperationException("Run must use the real estate run clip.");
         var points=p.cityWorld.points;
-        if(points==null||points.Length!=7||points.Select(x=>x.id).Distinct().Count()!=7)throw new InvalidOperationException("Seven unique exploration points required for arena, hotel and five metro stations.");
+        var expected = new HashSet<string> { "champion_north", "hotel_braxhorn", "metro_M1", "metro_M2", "metro_M3", "metro_M4", "metro_M5" };
+        var stationPoints = new List<BraxCityPoint>();
+        BraxChampionsStacjaPaliw.DodajPunkty(scene, stationPoints);
+        foreach (var point in stationPoints) expected.Add(point.id);
+        if (points == null || points.Length != expected.Count || points.Any(x => x == null) || !expected.SetEquals(points.Select(x => x.id)))
+            throw new InvalidOperationException("Expected unique destinations for arena, hotel, five metro stations and each available petrol station entrance.");
         foreach(var point in points)ClearCapsule(Ground(point.position),p.body);
         if((p.transform.position-p.worldSpawn).sqrMagnitude>.0001f)throw new InvalidOperationException("Reset spawn differs from initial spawn.");
         for(int i=0;i<=20;i++)ClearCapsule(Ground(new Vector3(600,.16f,700+i*.25f)*K),p.body);

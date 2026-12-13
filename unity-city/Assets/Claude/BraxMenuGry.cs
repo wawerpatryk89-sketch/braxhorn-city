@@ -136,7 +136,28 @@ public sealed class BraxMenuGry
         if (Kafel(new Rect(x + kw + gap, y, kw, rh), BraxTeksty.T("test.odnowa"), BraxIkony.Wroc)) { ster.Pauza(false); g.gameObject.SendMessage("Command", "reset", SendMessageOptions.DontRequireReceiver); ster.Komunikat(BraxTeksty.T("msg.reset"), 3f); return; }
         y += rh + gap;
         Kafel(new Rect(x, y, kw, rh), BraxTeksty.T("test.pora"), null, aktywny: false);
-        Kafel(new Rect(x + kw + gap, y, kw, rh), BraxTeksty.T("test.pogoda"), null, aktywny: false);
+        if (g && g.cityWorld && g.cityWorld.area == "mistrzowie")
+        {
+            if (Kafel(new Rect(x + kw + gap, y, kw, rh), BraxTeksty.T("test.audio"), null))
+            {
+                ster.Pauza(false);
+                if (BraxUstawienia.Efekty <= 0f)
+                {
+                    ster.Komunikat(BraxTeksty.T("test.audioZero"), 5f);
+                    return;
+                }
+                var ucho = BraxChampionsKasynoDzwieki.Ucho;
+                var sluch = ucho ? ucho.GetComponent<AudioListener>() : null;
+                if (!sluch || !sluch.isActiveAndEnabled || AudioListener.pause || AudioListener.volume <= 0f)
+                {
+                    ster.Komunikat(BraxTeksty.T("test.audioBrak"), 5f);
+                    return;
+                }
+                BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Fanfara, .8f);
+                ster.Komunikat(BraxTeksty.F("test.audioProba", Procent(BraxUstawienia.Efekty)), 3.5f);
+            }
+        }
+        else Kafel(new Rect(x + kw + gap, y, kw, rh), BraxTeksty.T("test.pogoda"), null, aktywny: false);
     }
 
     void Miejsca()

@@ -12,6 +12,7 @@ ED = ROOT / "unity-city/Assets/Editor/Mistrzowie"
 RT = ROOT / "unity-city/Assets/Mistrzowie"
 NARZ = (ROOT / "unity-tools/mistrzowie/wycieczkowce/wycieczkowce_02.py").read_text(encoding="utf-8")
 W = (ED / "BraxChampionsHarbourWycieczkowce02.cs").read_text(encoding="utf-8")
+ACCESS = (ED / "BraxChampionsHarbourTrap.cs").read_text(encoding="utf-8")
 HARB = (ED / "BraxChampionsHarbour.cs").read_text(encoding="utf-8")
 TRAP = (RT / "BraxTrapStatku.cs").read_text(encoding="utf-8")
 DYSK = (RT / "BraxDyskotekaStatku.cs").read_text(encoding="utf-8")
@@ -58,7 +59,7 @@ class Paczka(unittest.TestCase):
 
 class Port(unittest.TestCase):
     def test_miejsca_i_nazwy(self):
-        self.assertIn('{"W01",("divina","P&M DIVINA",0,true)},{"W02",("aurelia","P&M AURELIA",1,false)}', W)
+        self.assertIn('{"W01",("divina","P&M DIVINA",0,true)},{"W02",("aurelia","P&M AURELIA",1,true)}', W)
         # tried first at both cruise berths; the ships before them only when it fails
         i = HARB.index('if(bay.kind=="cruise_ship"&&PlaceWycieczkowiecBezpiecznie(boats,bay)){placed++;continue;}')
         self.assertLess(i, HARB.index('if(bay.kind=="cruise_ship"&&bay.id=="W01"){placed+=PlaceCruiseShip(boats,bay);continue;}'))
@@ -71,8 +72,8 @@ class Port(unittest.TestCase):
         self.assertIn("mf.gameObject.AddComponent<MeshCollider>().sharedMesh=mf.sharedMesh;stale++;", W)
         self.assertIn('"water","leaf"', W)                                                           # never walk on the water
         self.assertIn("AddComponent<BraxChampionsPoolSwimVolume>();sw.waterSurface=surf;", W)
-        self.assertIn('wejdz.etykieta="WEJDŹ NA POKŁAD "+nazwa;', W)
-        self.assertIn('zejdz.etykieta="ZEJDŹ NA LĄD";', W)
+        self.assertIn('wejdz.etykieta="WEJDŹ NA POKŁAD "+nazwa;', ACCESS)
+        self.assertIn('zejdz.etykieta="ZEJDŹ NA LĄD";', ACCESS)
         self.assertIn("public sealed class BraxTrapStatku : MonoBehaviour, IBraxInterakcja", TRAP)
         self.assertIn("g.TravelTo(cel, celKierunek - 180f);", TRAP)
         self.assertIn("if (g.vessel && !g.vessel.Dismount()) g.Command(\"reset\");", TRAP)

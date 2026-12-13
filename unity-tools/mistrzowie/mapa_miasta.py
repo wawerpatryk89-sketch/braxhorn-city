@@ -24,7 +24,7 @@ from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from layout import X_ROADS, Z_ROADS, METRO, LAS_DWORCA_SITE  # noqa: E402
+from layout import X_ROADS, Z_ROADS, METRO, LAS_DWORCA_SITE, SZPITAL_SITE, POLICJA_SITE  # noqa: E402
 from promenade_layout import PAVILIONS, ZONES, ZONE_RECTS, ZONE_PATHS, PARKING_RECTS, DINING, DINING_W, DINING_D, DZIALKI_ZA_BUDKAMI  # noqa: E402
 
 PLAN = {b["id"]: b for b in json.loads((HERE / "plan_inventory.json").read_text(encoding="utf-8"))["buildings"]}
@@ -33,6 +33,11 @@ PLAN = {b["id"]: b for b in json.loads((HERE / "plan_inventory.json").read_text(
 def dzialka(i):
     b = PLAN[i]
     return (b["x"] - b["w"] / 2, b["x"] + b["w"] / 2, b["z"] - b["d"] / 2, b["z"] + b["d"] / 2)
+
+
+def miejsce_uslug(site):
+    x, z, w, d = site
+    return x, x + w, z, z + d
 
 
 # ---- zbudowane: (nazwa na mapie, budynek x0 x1 z0 z1, teren x0 x1 z0 z1 albo None, klasa w kodzie)
@@ -65,9 +70,9 @@ ZBUDOWANE = [
     ("OSIEDLE\nNAD MORZEM\n13 domków", (1201.5, 1268.0, 139.9, 316.0), (1201.5, 1268.0, 139.9, 316.0), "BraxChampionsOsiedleMorze (domki z osiedla)"),
     # 7.12 the estate's petrol station with its car wash under Arena 2's plot (layout.STACJA_SITE; the plan's plot T20 under it)
     ("STACJA\n+ MYJNIA", (255.7, 294.3, 347.0, 376.8), (255.7, 294.3, 347.0, 376.8), "BraxChampionsStacjaPaliw (stacja z osiedla)"),
-    # 7.12 the hospital and the police station from Osiedle, south side of Z935 (layout.SLUZBY_SITES)
-    ("SZPITAL", (850.0, 884.0, 890.2, 918.0), None, "BraxChampionsSzpitalPolicja (z Osiedla)"),
-    ("POLICJA", (1010.0, 1044.0, 890.2, 918.0), None, "BraxChampionsSzpitalPolicja (z Osiedla)"),
+    # Południowa strona Z935, oba budynki z Osiedla lub wariant rezerwowy R1.
+    ("SZPITAL", miejsce_uslug(SZPITAL_SITE), None, "BraxChampionsSzpitalPolicja (Osiedle A / R1)"),
+    ("POLICJA", miejsce_uslug(POLICJA_SITE), None, "BraxChampionsSzpitalPolicja (Osiedle A / R1)"),
     # 7.12 the estate's octagon hall as Arena 2 on plot A2 (its paved plot; the avenue from Z330) and its boxing hall twice
     # (layout.HALE_SITES; BraxChampionsHale: the estate's interiors, new shells)
     ("ARENA 2", (199.4, 230.6, 455.0, 478.5), (196.3, 233.7, 447.3, 480.8), "BraxChampionsHale (hala walk z osiedla, nowa bryła)"),

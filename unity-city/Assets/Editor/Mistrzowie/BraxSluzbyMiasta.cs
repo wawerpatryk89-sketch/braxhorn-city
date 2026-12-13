@@ -1,0 +1,62 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+public static partial class BraxClaudeOsiedle
+{
+    public static void ObsadzPatrol(Transform parent, BraxChampionsCar car)
+    {
+        if (rep == null) rep = new Report();
+        if (!LadujRocketbox() || rbPostacie.Count(p => p.nazwa.StartsWith("Police_")) < 2 ||
+            !rbPostacie.Any(p => p.nazwa.StartsWith("Medical_")))
+            throw new InvalidOperationException("SŁUŻBY: brak postaci Osiedla");
+        var rnd = new System.Random(935);
+        var patrol = car.gameObject.AddComponent<BraxPatrolMiasta>();
+        patrol.skala = K; patrol.rozstaw = car.wheelbase / K;
+        patrol.kola = car.rollingWheels;
+        patrol.kierownica = car.kierownicaModelu;
+        var lod = car.GetComponentsInChildren<Transform>(true).Single(t => t.name == "LOD1 policja_bx10002");
+        var wezly = lod.GetComponentsInChildren<Transform>(true);
+        patrol.dalekie = new[] { "Wheel FL", "Wheel FR", "Wheel RL", "Wheel RR" }.Select(n => wezly.Single(t => t.name == n)).ToArray();
+        var fotel = car.driverSeat;
+        patrol.kierowca = Siedzacy(RolaPolicja, fotel, "PATROL | policjant za kierownicą", fotel.position,
+            fotel.forward, rnd, new[] { "sit_table_breathe_01" }, wAucie: true);
+        if (!patrol.kierowca) throw new InvalidOperationException("SŁUŻBY: brak kierowcy patrolu");
+        patrol.kierowca.korektaRak = 16f;
+        foreach (var col in patrol.kierowca.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(col);
+        foreach (var rb in patrol.kierowca.GetComponentsInChildren<Rigidbody>(true)) Object.DestroyImmediate(rb);
+        var drugi = rbPostacie.First(p => p.nazwa.StartsWith("Police_") && patrol.kierowca.anim.gameObject.name != p.nazwa);
+        var chodnik = BraxChampionsSzpitalPolicja.ChodnikMiasta;
+        patrol.dyzurny = NowyMieszkaniec(RolaPolicja, parent, "KOMISARIAT | policjant", new Vector3(1031f, chodnik, 920f) * K,
+            -20f, rnd, KlipyPostoj, wymus: drugi);
+        patrol.medyk = NowyMieszkaniec(RolaMedyk, parent, "SZPITAL | medyk", new Vector3(861f, chodnik, 920f) * K, 15f, rnd, KlipyPostoj);
+        if (!patrol.dyzurny || !patrol.medyk) throw new InvalidOperationException("SŁUŻBY: brak obsady przy wejściach");
+        patrol.dyzurny.obsluga = patrol.medyk.obsluga = true;
+        var audio = car.engineAudioAnchor.gameObject.AddComponent<AudioSource>();
+        audio.clip = car.engineIdleClip; audio.spatialBlend = 1f; audio.loop = true; audio.playOnAwake = true;
+        audio.rolloffMode = AudioRolloffMode.Linear; audio.minDistance = 3f * K; audio.maxDistance = 38f * K;
+        audio.volume = .32f; patrol.silnik = audio;
+        Object.DestroyImmediate(car);
+    }
+
+    public static void SprawdzSluzby(Scene scene)
+    {
+        var roots = scene.GetRootGameObjects();
+        var p = roots.SelectMany(o => o.GetComponentsInChildren<BraxPatrolMiasta>(true)).Single();
+        if (!p.enabled || !p.kierowca || !p.kierowca.wAucie || !p.kierowca.transform.IsChildOf(p.transform) ||
+            !p.dyzurny || !p.medyk || !p.kierownica || !p.silnik || !p.silnik.clip ||
+            p.kola.Length != 4 || p.dalekie.Length != 4 || p.kola.Concat(p.dalekie).Any(t => !t))
+            throw new InvalidOperationException("SŁUŻBY: niepełna obsada lub wyposażenie");
+        var pojazdy = roots.SelectMany(o => o.GetComponentsInChildren<Transform>(true))
+            .Where(t => t.name.StartsWith(BraxChampionsPojazdyMiasta.Prefix, StringComparison.Ordinal)).ToArray();
+        foreach (var v in BraxChampionsPojazdyMiasta.Pojazdy)
+        {
+            var t = pojazdy.Single(a => a.name.StartsWith(BraxChampionsPojazdyMiasta.Prefix + v.nazwa + " |", StringComparison.Ordinal));
+            if (Mathf.Abs(t.position.x / K - v.x) > .1f || Mathf.Abs(t.position.z / K - v.z) > .1f)
+                throw new InvalidOperationException("SŁUŻBY: błędne miejsce " + t.name);
+        }
+        Debug.Log("MISTRZOWIE_SLUZBY_OK radiowóz, patrol z kierowcą, SPKP, dwie karetki, taxi, policjant i medyk");
+    }
+}

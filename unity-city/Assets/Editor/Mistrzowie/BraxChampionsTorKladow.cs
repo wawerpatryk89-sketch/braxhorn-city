@@ -806,8 +806,7 @@ public static class BraxChampionsTorKladow
         mesh.SetVertices(vv); mesh.SetNormals(nv); mesh.SetUVs(0, uu); mesh.SetTriangles(tt, 0);
         mesh.RecalculateTangents(); mesh.RecalculateBounds();
         string path = Folder + "/" + plik + ".asset";
-        var old = AssetDatabase.LoadAssetAtPath<Mesh>(path); if (old) AssetDatabase.DeleteAsset(path);
-        AssetDatabase.CreateAsset(mesh, path);
+        BraxZapisAssetu.Utworz(mesh, path);
         var go = new GameObject(nazwa); go.transform.SetParent(g, false);
         go.AddComponent<MeshFilter>().sharedMesh = mesh;
         var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = cien; r.receiveShadows = true;
@@ -825,8 +824,7 @@ public static class BraxChampionsTorKladow
         mesh.SetVertices(v); mesh.SetTriangles(t, 0);
         mesh.RecalculateNormals(); mesh.RecalculateBounds();
         string path = Folder + "/" + plik + ".asset";
-        var old = AssetDatabase.LoadAssetAtPath<Mesh>(path); if (old) AssetDatabase.DeleteAsset(path);
-        AssetDatabase.CreateAsset(mesh, path);
+        BraxZapisAssetu.Utworz(mesh, path);
         var go = new GameObject(nazwa); go.transform.SetParent(g, false);
         go.AddComponent<MeshCollider>().sharedMesh = mesh;
     }
@@ -985,7 +983,7 @@ public static class BraxChampionsTorKladow
         if (!miasto) miasto = BraxChampionsFoundation.SourceMaterial("tor_kladow_chodnik", "concrete_pavement_02", 1.8f, Color.white);
         BraxChampionsDriveMouth.Build(g, new BraxChampionsDriveMouth.Spec
         {
-            ciagly = true, id = "TOR DO KŁADÓW street mouth", alongX = false, edge = 60f, dir = -1f,
+            id = "TOR DO KŁADÓW street mouth", ciagly = true, alongX = false, edge = 60f, dir = -1f,
             u0 = DrogaZ - DrogaPol, u1 = DrogaZ + DrogaPol, R = 3f, depth = 7f, topEnd = DrogaMiasto, unit = K, assetDir = Folder
         }, asfalt, miasto, kraweznik);
     }

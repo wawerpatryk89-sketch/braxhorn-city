@@ -93,9 +93,10 @@ public static partial class BraxClaudeOsiedle
                     foreach (float sx in new[] { -1f, 1f }) { HalaDonica(new Vector3(cx + sx * (alejaPol - .9f), HalaPlacY, z), 2.6f, donice * 47f); donice++; }
                 HaleDetale += donice;
             }
-            HalaParking(co, strona > 0 ? px1 : px0 - ParkingSzer, pz0, pz1, strona, dojazdDl);
+            Guard(co + ": parking i dojazd", () => HalaParking(co, strona > 0 ? px1 : px0 - ParkingSzer, pz0, pz1, strona, dojazdDl));
+            // Skorupa też pobiera chodnik po nazwie. Przygotuj komplet map przed pierwszym Plain.
+            Guard(co + ": tekstury wnętrza", () => { HalaTekstury(arena); });
             HalaSkorupa(arena, napis, front);
-            HalaTekstury(arena);
             // wnętrze z Osiedla: jego kod wycina stare wnętrze ze starego modelu - tu modelu nie ma (pusty obiekt, bez kolizji)
             var pusty = new GameObject("(brak starego modelu Osiedla)").transform;
             try
@@ -108,9 +109,13 @@ public static partial class BraxClaudeOsiedle
                     Guard("worki premium (siatka z siłowni Osiedla)", () =>
                     {
                         const string silownia = "Osiedle A / siłownia BRAXHORN — worki";
-                        GymAWorki(null, 0f, 0f);
-                        if (groups.TryGetValue(silownia, out var t) && t) UnityEngine.Object.DestroyImmediate(t.gameObject);
-                        groups.Remove(silownia);
+                        worekMesh = null; worekMats = null;
+                        try { GymAWorki(null, 0f, 0f); }
+                        finally
+                        {
+                            if (groups.TryGetValue(silownia, out var t) && t) UnityEngine.Object.DestroyImmediate(t.gameObject);
+                            groups.Remove(silownia);
+                        }
                         rep.notes.RemoveAll(n => n.StartsWith("siłownia A: 4 worki premium"));
                     });
                     SalaBokserska(pusty, null);
@@ -126,7 +131,14 @@ public static partial class BraxClaudeOsiedle
     static void HalaTekstura(string nazwa, string id, float metry, Color barwa, float gladkosc = 1f)
     {
         if (!File.Exists(Tex + id + "/albedo.jpg")) { rep.notes.Add("brak tekstury " + id + " — " + nazwa + " zostaje gładkim kolorem"); return; }
-        Pbr(nazwa, id, metry, barwa, gladkosc); HaleTekstur++;
+        string folder = Tex + id + "/";
+        if (!File.Exists(folder + "normal.jpg") || !File.Exists(folder + "mg.png") || !File.Exists(folder + "ao.jpg"))
+        { rep.notes.Add("brak kompletu map " + id + " — " + nazwa + " zostaje gładkim kolorem"); return; }
+        Material mat = null;
+        Guard("mapy " + nazwa, () => { mat = Pbr(nazwa, id, metry, barwa, gladkosc); });
+        if (mat && mat.mainTexture && mat.GetTexture("_BumpMap") && mat.GetTexture("_MetallicGlossMap") && mat.GetTexture("_OcclusionMap"))
+            HaleTekstur++;
+        else rep.notes.Add("brak przypisania kompletu map " + id + " — " + nazwa);
     }
     static void HalaTekstury(bool arena)
     {
@@ -140,7 +152,10 @@ public static partial class BraxClaudeOsiedle
             HalaTekstura("trybuny beton grafit", "concrete_pavement_02", 2.8f, new Color(.20f, .20f, .21f));
             HalaTekstura("marmur czarny polerowany", "marble_01", 1.6f, new Color(.10f, .10f, .11f), .9f);
             HalaTekstura("hala walk chodnik czerwony", "white_stucco_02", .8f, new Color(.45f, .03f, .04f));
-            if (File.Exists(Tex + "leather_red_02/normal.jpg")) { Skora("fotel VIP skóra czarna", new Color(.05f, .045f, .045f), .6f); HaleTekstur++; }
+            var skora = File.Exists(Tex + "leather_red_02/normal.jpg")
+                ? Skora("fotel VIP skóra czarna", new Color(.05f, .045f, .045f), .6f) : null;
+            if (skora && skora.GetTexture("_BumpMap")) HaleTekstur++;
+            else rep.notes.Add("brak mapy normalnych leather_red_02 — fotel VIP");
         }
         else
         {
@@ -249,7 +264,11 @@ public static partial class BraxClaudeOsiedle
         Opaska(cokol, HalaPlacY, .7f, .03f, dA - .25f, dB + .25f);
         Opaska(pas, H - 1.9f, H - 1.6f, .025f, 0f, 0f);
         // żyletki na froncie (rytm co 3 m, poza strefą wejścia)
-        int zyletki = 0; float dw = arena ? 6.6f : 4.1f;
+        // Zachowaj szerokość liter Osiedla. Odsuń żebra i kasetony od całego napisu także nad daszkiem.
+        float cap = arena ? 1.3f : 1.0f;
+        float polNapisu = SzerokoscNapisu(napis, cap) * .5f;
+        float osKasetonu = polNapisu + 1.2f;
+        int zyletki = 0; float dw = arena ? osKasetonu + .9f : polNapisu + .3f;
         for (float x = X0 + 1.2f; x < X1 - .6f; x += 3f)
         {
             if (x > cxd - dw && x < cxd + dw) continue;
@@ -261,7 +280,7 @@ public static partial class BraxClaudeOsiedle
             var rubin = Plain("Arena 2 / emalia bordowa", new Color(.32f, .022f, .041f), .64f, .23f);
             foreach (float strona in new[] { -1f, 1f })
             {
-                float cx = cxd + strona * 5.65f;
+                float cx = cxd + strona * osKasetonu;
                 BoxMinMax(rubin, cx - .71f, cx + .71f, .71f, H - 2.12f, zf, zf + .075f, false);
                 for (int i = -2; i <= 2; i++)
                 {
@@ -292,7 +311,6 @@ public static partial class BraxClaudeOsiedle
         BoxMinMax(pas, cxd - dpol - .01f, cxd + dpol + .01f, dy + .05f, dy + .15f, zf + dz, zf + dz + .02f, false);
         foreach (float sx in new[] { -1f, 1f }) Cylinder(Steel, new Vector3(cxd + sx * (dpol - .35f), HalaPlacY, zf + dz - .35f), .1f, dy - HalaPlacY, 16, false, true);
         // litery 3D: nazwa hali wysoko na froncie, BRAXHORN nad daszkiem
-        float cap = arena ? 1.3f : 1.0f;
         Napis3D(napis, new Vector3(cxd, H - 3.6f, zf + .03f), Vector3.forward, cap, .08f, mosiadz, Steel, .15f, .14f, true);
         Napis3D("BRAXHORN", new Vector3(cxd, dy + .75f, zf + .03f), Vector3.forward, .5f, .05f, mosiadz, Steel, .15f, .14f, true);
         // przy wejściu: dwa iglaki w donicach; Arena 2: czerwony chodnik od drzwi przez plac
@@ -356,7 +374,7 @@ public static class BraxChampionsHale
     public static void Zbuduj(Transform parent)
     {
         Zbudowane = 0; BraxChampionsSprzetObozu.Postawione = BraxChampionsSprzetObozu.Dzialajace = 0;
-        Zjazdy(parent);
+        BraxChampionsFoundation.Optional("zjazdy do hal", () => Zjazdy(parent));
         Jedna(parent, NazwaAreny, " — OKTAGON (wnętrze z osiedla, nowa bryła; owner 7.12) | działka A2, aleja od Z330", PrzesuniecieAreny, 180f, true, ArenaPlac, ArenaAlejaDl, ArenaAlejaPol,
               "ARENA 2 · OKTAGON", "arena2", ArenaStrona, ArenaAlejaDl, PlacAreny, AlejaAreny, ParkingAreny, DrogaAreny);
         Jedna(parent, NazwaBoks1, " (wnętrze z osiedla, nowa bryła; owner 7.12) | X1130, wschód", PrzesuniecieBoks1, 90f, false, BoksPlac, 0f, 0f, "SALA BOKSERSKA", "boks1",
@@ -404,13 +422,22 @@ public static class BraxChampionsHale
                 var g = BraxClaudeOsiedle.HalaDlaMiasta(nazwa + dopisek, przesuniecie, obrot, arena, front, alejaDl, alejaPol, napis, strona, dojazdDl);
                 if (parent) g.SetParent(parent, true);
                 // owner 7.12 22:13: the camp's treadmill (working, its screen live) and exercise bike in the boxing halls
-                if (!arena) BraxChampionsSprzetObozu.DoSali(g, przesuniecie, obrot, nazwa);
+                try
+                {
+                    if (!arena) BraxChampionsSprzetObozu.DoSali(g, przesuniecie, obrot, nazwa);
+                }
+                catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI SPRZET_OBOZU " + nazwa + ": " + ex.Message); }
+                Zbudowane++;
                 foreach (var u in BraxClaudeOsiedle.UwagiCzesci)
                     if (u.StartsWith("BŁĄD") || u.StartsWith("brak") || u.Contains("nie zaimportował")) BraxBuildQuality.Warn("DO POPRAWKI HALE " + nazwa + ": " + u);
-                Zbudowane++;
                 return;
             }
-            catch (Exception ex) { throw new InvalidOperationException("Nie udało się przenieść hali " + nazwa, ex); }
-        throw new InvalidOperationException(nazwa + ": " + brak);
+            catch (Exception ex) { brak = ex.GetType().Name + ": " + ex.Message; }
+        // the plots are cut out of the foundation: without the hall the city's lawn closes them
+        BraxBuildQuality.Warn("DO POPRAWKI HALE " + nazwa + ": " + brak + " - hali nie ma, na jej placu sam trawnik miasta");
+        BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | sam trawnik (hali nie zbudowano)", "hala_" + plik + "_trawnik_zastepczy", plac.x, plac.y, plac.z, plac.w);
+        if (aleja is Vector4 a) BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | aleja: sam trawnik", "hala_" + plik + "_aleja_trawnik_zastepczy", a.x, a.y, a.z, a.w);
+        BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | parking: sam trawnik", "hala_" + plik + "_parking_trawnik_zastepczy", parking.x, parking.y, parking.z, parking.w);
+        if (droga is Vector4 d) BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | droga: sam trawnik", "hala_" + plik + "_droga_trawnik_zastepczy", d.x, d.y, d.z, d.w);
     }
 }

@@ -37,7 +37,7 @@ class Stanowisko(unittest.TestCase):
         self.assertIn("ukryte[k].shadowCastingMode = ShadowCastingMode.ShadowsOnly;", ST)        # the body out of the picture
         self.assertIn("ukryte[k].shadowCastingMode = tryby[k];", ST)                             # and back as it was
         self.assertIn("if (Input.GetKeyDown(KeyCode.Escape)) Koniec(true);", ST)                 # the phone's back button: WSTAŃ
-        self.assertIn('if (ui.Przycisk(ui.wstan, "WSTAŃ"', ST)
+        self.assertIn('if (ui.Przycisk(ui.wstan, gra is BraxRejsStatku ? BraxTeksty.T("rejs.zamknij") : "WSTAŃ"', ST)
         self.assertIn("if (BraxChampionsStanowisko.Aktywne) return;", (RT / "BraxChampionsGryHud.cs").read_text(encoding="utf-8"))
 
     def test_the_tap_that_sat_down_never_plays(self):

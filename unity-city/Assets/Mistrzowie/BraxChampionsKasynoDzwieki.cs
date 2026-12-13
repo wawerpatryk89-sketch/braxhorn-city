@@ -26,8 +26,8 @@ using UnityEngine;
 //  - the ear is the scene's AudioListener itself, not whatever camera carries the MainCamera tag.
 public static class BraxChampionsKasynoDzwieki
 {
-    public enum D { Dzwignia, Przycisk, StopMech, StopEkran, Wygrana, WygranaDuza, Licz, Karta, Odkryj, Zetony, KulkaStuk, Kosci, Klapka, KulaLototo, Ryzyko, Przegrana, Bonus, Klik, Skresl, Kasa, Fanfara, Atrakcja, Blad }
-    public enum P { BebnyMech, BebnyEkran, Kulka, Mieszanie, Zdrapka, Sala }
+    public enum D { Dzwignia, Przycisk, StopMech, StopEkran, Wygrana, WygranaDuza, Licz, Karta, Odkryj, Zetony, KulkaStuk, Kosci, Klapka, KulaLototo, Ryzyko, Przegrana, Bonus, Klik, Skresl, Kasa, Fanfara, Atrakcja, Blad, Terminal, Typ, DrukBet, Skan, Gong, Wieszak }
+    public enum P { BebnyMech, BebnyEkran, Kulka, Mieszanie, Zdrapka, Sala, SalonBet, Trybuny, Kolektura }
     const int SR = 22050;
     public const float Zasieg = 24f, Pelna = 3f, PrzyUchu = 7f, BlendSwojej = .3f;
     static readonly Dictionary<D, AudioClip> klipy = new Dictionary<D, AudioClip>();
@@ -37,7 +37,14 @@ public static class BraxChampionsKasynoDzwieki
 
     static float N() => (float)(r.NextDouble() * 2.0 - 1.0);
     static float[] Norm(float[] x, float s) { float m = 1e-5f; foreach (var v in x) m = Mathf.Max(m, Mathf.Abs(v)); for (int i = 0; i < x.Length; i++) x[i] *= s / m; return x; }
-    static AudioClip Klip(string n, float[] x) { var c = AudioClip.Create(n, x.Length, 1, SR, false); c.SetData(x, 0); return c; }
+    static AudioClip Klip(string n, float[] x)
+    {
+        var c = AudioClip.Create(n, x.Length, 1, SR, false);
+        if (c && c.SetData(x, 0)) return c;
+        if (c) UnityEngine.Object.Destroy(c);
+        Debug.LogWarning("KASYNO_AUDIO_BRAK_PCM " + n);
+        return null;
+    }
     static float[] Bufor(float s) => new float[Mathf.Max(1, (int)(SR * s))];
     // a damped sine at t0 (frequency f, decay k per second, amplitude a)
     static void Ping(float[] x, float t0, float f, float k, float a)
@@ -128,13 +135,13 @@ public static class BraxChampionsKasynoDzwieki
             }
             case D.Odkryj:
                 x = Bufor(.07f); Trzask(x, 0f, .02f, .5f); Trzask(x, .045f, .003f, .7f); Ping(x, .045f, 1200f, 120f, .25f);
-                return Klip("karta odkrycie", Norm(x, .45f));
+                return Klip("karta odkrycie", Norm(x, .68f));
             case D.Zetony:
             {
                 // two to four clay chips put on a stack: short bright clicks with their ring
                 x = Bufor(.26f); float t = 0f; int n = 2 + r.Next(3);
                 for (int k = 0; k < n; k++) { Trzask(x, t, .002f, .6f); Ping(x, t, 3600f + (float)r.NextDouble() * 1500f, 140f, .7f); Ping(x, t, 7300f, 220f, .25f); t += .03f + (float)r.NextDouble() * .045f; }
-                return Klip("żetony", Norm(x, .55f));
+                return Klip("żetony", Norm(x, .69f));
             }
             case D.KulkaStuk:
                 x = Bufor(.05f); Trzask(x, 0f, .002f, .8f); Ping(x, 0f, 3100f, 150f, .6f); Ping(x, 0f, 6200f, 230f, .3f);
@@ -155,7 +162,7 @@ public static class BraxChampionsKasynoDzwieki
                 x = Bufor(.7f); Trzask(x, 0f, .003f, .6f); Ping(x, 0f, 1250f, 70f, .7f);
                 float lp = 0f;
                 for (int i = (int)(.05f * SR); i < x.Length; i++) { float t = i / (float)SR - .05f; lp += .1f * (N() - lp); x[i] += lp * .9f * (.6f + .4f * Mathf.Sin(t * 2f * Mathf.PI * 11f)) * Mathf.Exp(-t * 4f); }
-                return Klip("lototo kula", Norm(x, .55f));
+                return Klip("lototo kula", Norm(x, .77f));
             }
             case D.Ryzyko:
                 x = Bufor(.45f); Dzwon(x, 0f, 1318.5f, 1f, 7f); Dzwon(x, .12f, 1975.5f, 1f, 5f);
@@ -193,6 +200,49 @@ public static class BraxChampionsKasynoDzwieki
                 Trzask(x, 1.36f, .07f, .45f);
                 return Klip("kasa i drukarka", Norm(x, .7f));
             }
+            case D.Terminal:
+                x = Bufor(.24f);
+                Trzask(x, 0f, .009f, .35f); Ping(x, .014f, 988f, 26f, .55f); Ping(x, .093f, 1318f, 34f, .50f);
+                return Klip("BET terminal", Norm(x, .54f));
+            case D.Typ:
+                x = Bufor(.1f);
+                Ping(x, 0f, 1320f, 46f, .58f); Ping(x, 0f, 2640f, 88f, .14f); Trzask(x, 0f, .003f, .13f);
+                return Klip("BET wybór kursu", Norm(x, .51f));
+            case D.Skan:
+                x = Bufor(.20f);
+                Ping(x, 0f, 2380f, 35f, .72f); Ping(x, .088f, 2380f, 44f, .64f);
+                return Klip("BET skaner", Norm(x, .5f));
+            case D.DrukBet:
+            {
+                // Thermal printer feed, motor harmonics, cutter and the paper springing free.
+                x = Bufor(1.16f);
+                Trzask(x, 0f, .025f, .66f); Ping(x, 0f, 362f, 37f, .46f);
+                for (int j = 0; j < 3; j++)
+                {
+                    float start = .07f + j * .293f;
+                    for (int k = 0; k < 44; k++)
+                    {
+                        float a = Mathf.Min(1f, Mathf.Min((k + 1) / 5f, (44 - k) / 6f));
+                        float t = start + .0054f * k;
+                        Trzask(x, t, .004f, a * .25f);
+                        Ping(x, t, 740f + j * 18f, 180f, .19f * a); Ping(x, t, 1667f, 240f, .08f * a);
+                    }
+                }
+                Trzask(x, .947f, .023f, .68f); Ping(x, .95f, 445f, 55f, .5f);
+                Trzask(x, 1.01f, .138f, .26f);
+                return Klip("BET druk kuponu", Norm(x, .76f));
+            }
+            case D.Gong:
+                x = Bufor(1.72f);
+                Trzask(x, 0f, .012f, .42f); Ping(x, 0f, 536f, 3.6f, .51f);
+                Ping(x, .002f, 823f, 3.1f, .65f); Ping(x, .003f, 831f, 4f, .41f);
+                Ping(x, .001f, 1325f, 5.2f, .39f); Ping(x, .004f, 2422f, 8f, .2f);
+                return Klip("BET gong z transmisji", Norm(x, .79f));
+            case D.Wieszak:
+                x = Bufor(.52f);
+                Trzask(x, 0f, .38f, .15f); Trzask(x, .14f, .29f, .21f);
+                Ping(x, .21f, 1790f, 31f, .21f); Ping(x, .287f, 2520f, 38f, .18f);
+                return Klip("szatnia wieszak", Norm(x, .55f));
             case D.Fanfara:
             {
                 // the draw's opening on the screens: four notes up (G4 C5 E5 G5) and the chord held, a brass-like tone
@@ -243,6 +293,65 @@ public static class BraxChampionsKasynoDzwieki
         float[] x;
         switch (p)
         {
+            case P.SalonBet:
+            case P.Trybuny:
+            case P.Kolektura:
+            {
+                // One room bus per venue. Air, filtered diffuse voices, scattered paper or handclaps.
+                bool live = p == P.Trybuny, punkt = p == P.Kolektura;
+                x = Bufor(6.4f);
+                float fast = 0f, slow = 0f, air = 0f;
+                for (int i = 0; i < x.Length; i++)
+                {
+                    float n = N(), t = i / (float)SR;
+                    fast += (live ? .37f : .19f) * (n - fast);
+                    slow += .057f * (n - slow);
+                    air += .022f * (N() - air);
+                    float env = .65f + .16f * Mathf.Sin(t * 2.7f) + .11f * Mathf.Sin(t * 4.2f);
+                    x[i] = air * .14f + (fast - slow) * env * (live ? .27f : .22f);
+                    if (punkt) x[i] += .015f * Mathf.Sin(2f * Mathf.PI * 151f * t);
+                }
+                if (!punkt)
+                    for (int j = 0; j < (live ? 68 : 36); j++)
+                    {
+                        float t = (float)r.NextDouble() * 5.99f;
+                        float f = (live ? 260f : 139f) + 106f * (float)r.NextDouble();
+                        for (int h = 1; h <= 5; h++) Ping(x, t, h * f, 13f + h, .072f / (1f + Mathf.Abs(h - 2)));
+                    }
+                for (int j = 0; j < (live ? 82 : 9); j++)
+                {
+                    float t = .17f + (float)r.NextDouble() * 5.84f;
+                    Trzask(x, t, live ? .022f : .082f, live ? .55f : .19f);
+                    if (live)
+                    {
+                        Ping(x, t, 794f + (float)r.NextDouble() * 230f, 123f, .24f);
+                        Trzask(x, t + .048f, .037f, .23f);
+                        if (j % 4 == 0) Trzask(x, t + .245f, .032f, .56f);
+                    }
+                }
+                // Several clusters of spectators lift their voices over the applause.
+                // Harmonics of each voice, each at its own pitch, with a common rise and fall.
+                if (live)
+                {
+                    var glosy = new System.Random(193);
+                    for (int j = 0; j < 48; j++)
+                    {
+                        int start = (int)((j % 3 * 1.83f + .04f + .58f * glosy.NextDouble()) * SR);
+                        int dl = (int)(SR * (.54f + glosy.NextDouble() * .87f));
+                        float f = 145f + (float)glosy.NextDouble() * 186f, faza = 0f;
+                        for (int i = 0; i < dl; i++)
+                        {
+                            float a = i / (float)dl;
+                            float u = Mathf.Sin(Mathf.PI * a);
+                            faza += f * 2f * Mathf.PI / SR * (1f + .19f * u - a * .10f);
+                            float ton = .36f * Mathf.Sin(faza) + .66f * Mathf.Sin(faza * 2f)
+                                + .35f * Mathf.Sin(faza * 3f) + .15f * Mathf.Sin(faza * 5f);
+                            x[start + i] += .11f * u * u * ton;
+                        }
+                    }
+                }
+                return Klip(live ? "BET widownia" : punkt ? "LOTOTO kolektura" : "BET sala", Norm(Petla(x, .4f), .62f));
+            }
             case P.BebnyMech:
             {
                 // the reels' motor and the stepping of the drums (each stop passing the window: a tick)
@@ -265,9 +374,24 @@ public static class BraxChampionsKasynoDzwieki
                 for (int i = 0; i < x.Length; i++)
                 {
                     float t = i / (float)SR, w = N(); lp += .08f * (w - lp); lp2 += .6f * (w - lp2);
-                    x[i] = lp * 2.2f * (.55f + .45f * Mathf.Abs(Mathf.Sin(t * Mathf.PI * 6f))) + (lp2 - lp) * .25f;
+                    float obrot = .58f + .42f * Mathf.Abs(Mathf.Sin(t * Mathf.PI * 6f));
+                    x[i] = lp * .55f * obrot + (lp2 - lp) * .045f;
                 }
-                return Klip("ruletka kulka toczy się", Norm(Petla(x, .1f), .5f));
+                // Brief contacts at the track joint and reflections from the wooden bowl.
+                for (int j = 0; j < 6; j++)
+                {
+                    float t = .08f + j / 3f;
+                    Trzask(x, t, .006f, .4f);
+                    Ping(x, t, 896f, 115f, .5f); Ping(x, t, 2580f, 145f, .24f);
+                    Ping(x, t + .016f, 493f, 82f, .24f);
+                    for (int k = 1; k <= 7; k++)
+                    {
+                        float od = k * .039f;
+                        Ping(x, t + od, 1580f + 43f * k, 218f, .12f);
+                        Trzask(x, t + od, .003f, .13f);
+                    }
+                }
+                return Klip("ruletka kulka toczy się", Norm(Petla(x, .1f), .41f));
             }
             case P.Mieszanie:
             {
@@ -291,7 +415,7 @@ public static class BraxChampionsKasynoDzwieki
                 }
                 for (int k = 0; k < 26; k++) { float t = (float)r.NextDouble() * 8.2f; Trzask(x, t, .002f, .10f); Ping(x, t, 3400f + (float)r.NextDouble() * 1600f, 150f, .13f); Ping(x, t + .035f, 3900f, 160f, .09f); }
                 for (int k = 0; k < 9; k++) { float t = (float)r.NextDouble() * 8.1f; Ping(x, t, 4200f + (float)r.NextDouble() * 1500f, 30f, .07f); }
-                return Klip("kasyno sala", Norm(Petla(x, .4f), .5f));
+                return Klip("kasyno sala", Norm(Petla(x, .4f), .62f));
             }
             case P.Zdrapka:
             {
@@ -318,13 +442,44 @@ public static class BraxChampionsKasynoDzwieki
         {
             if (!sluch || !sluch.isActiveAndEnabled)
             {
-                if (Time.unscaledTime >= szukajOd) { szukajOd = Time.unscaledTime + 1f; sluch = UnityEngine.Object.FindAnyObjectByType<AudioListener>(); }
+                if (Time.unscaledTime >= szukajOd)
+                {
+                    szukajOd = Time.unscaledTime + 1f;
+                    sluch = UnityEngine.Object.FindAnyObjectByType<AudioListener>();
+                    if (sluch && !sluch.isActiveAndEnabled)
+                        foreach (var a in UnityEngine.Object.FindObjectsByType<AudioListener>(FindObjectsSortMode.None))
+                            if (a && a.isActiveAndEnabled) { sluch = a; break; }
+                    // Never attach an ear to a TV camera, enable a muted component or create a second listener.
+                    if (!sluch)
+                    {
+                        var g = BraxChampionsGry.Gracz;
+                        var widok = g ? g.view : null;
+                        if (widok && widok.isActiveAndEnabled && !widok.GetComponent<AudioListener>())
+                        {
+                            sluch = widok.gameObject.AddComponent<AudioListener>();
+                            Debug.LogWarning("KASYNO_AUDIO_ODTWORZONO_SLUCHACZA " + widok.name);
+                        }
+                    }
+                }
                 if (!sluch || !sluch.isActiveAndEnabled) { var kam = Camera.main; return kam ? kam.transform : null; }
             }
             return sluch.transform;
         }
     }
+    // In the city the traffic, surf and engines also compete for Android's real voices.
+    const int Akcja = 24, Mechanizm = 36, Otoczenie = 52;
     static bool zglosil;
+    static ulong zbadane;
+    static void Sprawdz(AudioSource s, ulong bit)
+    {
+        if ((zbadane & bit) != 0) return;
+        zbadane |= bit;
+        var cfg = AudioSettings.GetConfiguration();
+        Debug.Log("KASYNO_AUDIO start=" + s.clip.name + " gra=" + s.isPlaying + " wirtualny=" + s.isVirtual
+            + " priorytet=" + s.priority + " efekty=" + BraxUstawienia.Efekty + " wyjscie=" + AudioListener.volume
+            + " pauza=" + AudioListener.pause + " Hz=" + cfg.sampleRate + " glosy=" + cfg.numRealVoices
+            + " sluchacz=" + (sluch && sluch.isActiveAndEnabled ? sluch.name : "BRAK"));
+    }
     static void Zglos(D d, float odl)
     {
         // once a run, in the phone's log: the casino did play a sound, and what the phone's sound was set to then
@@ -333,9 +488,13 @@ public static class BraxChampionsKasynoDzwieki
     }
     static void Zagraj(D d, Vector3 pos, float vol, float ton, float blend, float odl)
     {
+        if (BraxUstawienia.Efekty <= 0f || AudioListener.pause || vol <= 0f) return;
         var c = Klip(d); if (!c) return;
         var g = new GameObject("kasyno dźwięk"); g.transform.position = pos;
-        var s = g.AddComponent<AudioSource>(); Ustaw(s); s.spatialBlend = blend; s.clip = c; s.volume = vol; s.pitch = ton; s.Play();
+        var s = g.AddComponent<AudioSource>(); Ustaw(s); s.spatialBlend = blend; s.clip = c; s.volume = vol; s.pitch = ton;
+        s.priority = d == D.Atrakcja ? Otoczenie : Akcja;
+        s.Play();
+        Sprawdz(s, 1UL << (int)d);
         UnityEngine.Object.Destroy(g, c.length / Mathf.Max(.5f, ton) + .1f);
         Zglos(d, odl);
     }
@@ -344,6 +503,22 @@ public static class BraxChampionsKasynoDzwieki
     public static void Graj(D d, Vector3 pos, float vol = 1f, float ton = 1f)
     {
         var ucho = Ucho; if (!ucho) return;
+        var gracz = BraxChampionsGry.Gracz;
+        if (gracz)
+        {
+            float r2 = (gracz.transform.position - pos).sqrMagnitude;
+            // Close mechanics are tied to the playing character, including at the glass and standing games.
+            bool losowanie = d == D.KulaLototo || d == D.Ryzyko;
+            float blisko = losowanie ? 16f : PrzyUchu;
+            if (r2 < blisko * blisko)
+            {
+                float od = Mathf.Sqrt(r2);
+                float poziom = 1f - .48f * Mathf.Clamp01((od - Pelna) / (blisko - Pelna));
+                Zagraj(d, pos, vol * poziom, ton, d == D.Atrakcja ? .45f : .14f, od);
+                return;
+            }
+            if (r2 > Zasieg * Zasieg) return;
+        }
         float odl2 = (ucho.position - pos).sqrMagnitude; if (odl2 > Zasieg * Zasieg) return;
         Zagraj(d, pos, vol, ton, odl2 < PrzyUchu * PrzyUchu && BraxChampionsStanowisko.Aktywne ? BlendSwojej : 1f, Mathf.Sqrt(odl2));
     }
@@ -357,7 +532,7 @@ public static class BraxChampionsKasynoDzwieki
     {
         s.spatialBlend = 1f; s.minDistance = Pelna; s.maxDistance = Zasieg; s.rolloffMode = AudioRolloffMode.Custom;
         s.SetCustomCurve(AudioSourceCurveType.CustomRolloff, Krzywa());
-        s.dopplerLevel = 0f; s.priority = 140; s.playOnAwake = false;
+        s.dopplerLevel = 0f; s.priority = Mechanizm; s.playOnAwake = false;
     }
     // full to Pelna, then the logarithmic fall of a real sound (Pelna / distance) that reaches silence at Zasieg: Unity's own
     // logarithmic one keeps its last level for ever, so the lottery drum would be heard faintly from the other end of the city
@@ -377,26 +552,52 @@ public static class BraxChampionsKasynoDzwieki
         return krzywa = new AnimationCurve(k);
     }
 
+    static readonly float[] ponow = new float[NazwyPetli.Length];
+    static bool Podepnij(AudioSource s, P p)
+    {
+        if (!s) return false;
+        if (s.clip) return true;
+        int i = (int)p;
+        if (Time.unscaledTime < ponow[i]) return false;
+        s.clip = Klip(p);
+        if (s.clip) return true;
+        ponow[i] = Time.unscaledTime + 1f;
+        return false;
+    }
+
     /// <summary>A loop at host: on (started, or kept) / off (stopped); one source per host and kind.</summary>
     public static void Petla(Transform host, P p, bool wlacz, float vol = 1f, float ton = 1f)
     {
         if (!host) return;
         string nazwa = NazwyPetli[(int)p];                     // called every frame by the games: no new string each time
         var t = host.Find(nazwa);
-        if (!wlacz) { if (t) { var z = t.GetComponent<AudioSource>(); if (z && z.isPlaying) z.Stop(); } return; }
+        if (!wlacz || vol <= 0f || BraxUstawienia.Efekty <= 0f) { if (t) { var z = t.GetComponent<AudioSource>(); if (z && z.isPlaying) z.Stop(); } return; }
         AudioSource s;
         if (!t)
         {
             var g = new GameObject(nazwa); g.transform.SetParent(host, false);
-            s = g.AddComponent<AudioSource>(); Ustaw(s); s.loop = true; s.clip = Klip(p);
+            s = g.AddComponent<AudioSource>(); Ustaw(s); s.loop = true;
         }
         else s = t.GetComponent<AudioSource>();
-        if (!s) return;
+        if (!Podepnij(s, p)) return;
         s.volume = vol; s.pitch = ton;
         // the player's own machine / table while he sits at it: at his ear
-        var ucho = BraxChampionsStanowisko.Aktywne ? Ucho : null;
+        var ucho = Ucho;
         s.spatialBlend = ucho && (ucho.position - host.position).sqrMagnitude < PrzyUchu * PrzyUchu ? BlendSwojej : 1f;
-        if (!s.isPlaying) s.Play();
+        var gracz = BraxChampionsGry.Gracz;
+        if (p == P.Zdrapka) s.spatialBlend = 0f;
+        else if (gracz)
+        {
+            float od = (gracz.transform.position - host.position).magnitude;
+            float r = p == P.Mieszanie ? 16f : PrzyUchu;
+            if (od < r)
+            {
+                s.spatialBlend = .16f;
+                s.volume *= 1f - .52f * Mathf.Clamp01((od - Pelna) / (r - Pelna));
+            }
+            else s.spatialBlend = 1f;
+        }
+        if (!s.isPlaying && !AudioListener.pause) { s.Play(); Sprawdz(s, 1UL << (32 + (int)p)); }
     }
 
     /// <summary>The sound of a place round the listener (the casino's hall): a loop at the ear, vol 0 = stopped.</summary>
@@ -405,16 +606,16 @@ public static class BraxChampionsKasynoDzwieki
         if (!host) return;
         string nazwa = NazwyPetli[(int)p];
         var t = host.Find(nazwa);
-        if (vol <= 0f) { if (t) { var z = t.GetComponent<AudioSource>(); if (z && z.isPlaying) z.Stop(); } return; }
+        if (vol <= 0f || BraxUstawienia.Efekty <= 0f) { if (t) { var z = t.GetComponent<AudioSource>(); if (z && z.isPlaying) z.Stop(); } return; }
         AudioSource s;
         if (!t)
         {
             var g = new GameObject(nazwa); g.transform.SetParent(host, false);
-            s = g.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0f; s.dopplerLevel = 0f; s.priority = 150; s.loop = true; s.clip = Klip(p);
+            s = g.AddComponent<AudioSource>(); s.playOnAwake = false; s.spatialBlend = 0f; s.dopplerLevel = 0f; s.priority = Otoczenie; s.loop = true;
         }
         else s = t.GetComponent<AudioSource>();
-        if (!s) return;
+        if (!Podepnij(s, p)) return;
         s.volume = vol;
-        if (!s.isPlaying) s.Play();
+        if (!s.isPlaying && !AudioListener.pause && Ucho) { s.Play(); Sprawdz(s, 1UL << (32 + (int)p)); }
     }
 }

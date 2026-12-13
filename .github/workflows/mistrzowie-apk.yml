@@ -254,6 +254,7 @@ jobs:
             unity-city/Prywatne/miasto_pojazdy.tar.gz.enc
             unity-city/Prywatne/braxhorn-*/
             unity-city/Prywatne/mistrzowie-kino-filmy-20261111/
+            unity-city/Prywatne/mistrzowie-kino-reklamy-20261112/
             unity-city/Prywatne/patryk.tar.gz.enc
             unity-city/Prywatne/ruchy_brax.tar.gz.enc
             unity-city/Prywatne/ruchy_wlasciciela.tar.gz.enc
@@ -284,6 +285,7 @@ jobs:
             unity-tools/claude/import_patryk_animations.py
             unity-tools/claude/tekstury_b5.py
             unity-tools/claude/fetch_osiedle.py
+            unity-tools/claude/fetch_rocketbox.py
             unity-tools/claude/panorama_osiedla.py
             unity-tools/claude/tekstury_uslugi.py
       - &mm_source
@@ -300,7 +302,9 @@ jobs:
       - &mm_preflight
         name: Verify source, workflow and pinned Unity configuration
         id: preflight
-        run: python3 unity-tools/mistrzowie/pipeline.py
+        run: |
+          python3 unity-tools/mistrzowie/pipeline.py
+          python3 unity-tools/mistrzowie/verify_estate.py --checkout
       - &mm_static
         name: Cheap static C# and Python preflight BEFORE importing bulky owner assets
         run: |
@@ -530,18 +534,22 @@ jobs:
         name: Geometry and source preparation
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
-          GH_TOKEN: ${{ github.token }}
         run: |
           python3 -m pip install numpy==2.2.6 shapely==2.1.2 pillow==11.3.0 matplotlib==3.10.7 opencv-python-headless==4.11.0.86
           test -f /usr/share/fonts/truetype/dejavu/DejaVuSerif-Bold.ttf
           python3 -m py_compile unity-tools/updates/content_snapshot.py
           python3 unity-tools/mistrzowie/prepare_assets.py
+          # Check the final cinema files after both the release and the encrypted packs have had a chance to stage them.
+          PYTHONPATH=unity-tools/mistrzowie python3 - <<'PYKINO'
+          from install_owner_media import ADS, FILMS, SA, sha256
+          for name, digest in {**FILMS, **ADS}.items():
+              path = SA / "Kino" / name
+              if not path.is_file() or sha256(path) != digest:
+                  print(f"::warning::G1 KINO missing or invalid clip after staging: {name}")
+          PYKINO
           # owner 7.12: the Estate's photo panorama round the city (the mountains' strip for the sky). A failed download must
           # not stop the build: without the strip the sky stays plain and the old 3D ridges stay (DO POPRAWKI in the log).
           python3 unity-tools/mistrzowie/panorama_miasta.py || echo "::warning::panorama_miasta.py failed - the sky without the photo mountains, the old 3D ridges stay"
-          # owner 7.12 22:13: the camp's treadmill and exercise bike in the boxing halls - the owner's original gym model from his
-          # private draft release (size + SHA-256 checked). Not fatal: without it the halls have no treadmill and no bike.
-          python3 unity-tools/mistrzowie/silownia_wlasciciela.py || echo "::warning::owner gym model not fetched - no treadmill and no exercise bike in the boxing halls"
           # owner 7.12 22:36: his trees (the accepted conifers) from the encrypted pack to Assets/Forst. Not fatal: without them
           # the estates have no conifer wood (DO POPRAWKI DRZEWA_WLASCICIELA).
           python3 unity-tools/mistrzowie/drzewa_wlasciciela.py || echo "::warning::owner trees not restored - no conifer wood by the estates"
@@ -588,14 +596,29 @@ jobs:
           # Not fatal: without them every yacht keeps the original white hull (the 3D transom names stay).
           python3 unity-tools/mistrzowie/build_yacht_liveries.py || echo "::warning::yacht liveries not made, white hulls"
           python3 unity-tools/mistrzowie/prepare_arena.py
+      - &mm_gym
+        name: Oryginalna bieżnia i rower z Obozu do sal bokserskich
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 unity-tools/mistrzowie/silownia_wlasciciela.py || echo "::warning::owner gym model not fetched - no treadmill and no exercise bike in the boxing halls"
+      - &mm_estate
+        name: Przygotuj i sprawdź źródła Osiedla
+        run: |
           # Wspólne źródła obu dzielnic, areny, klubów i usług. Sprawdź je przed startem Unity.
-          python3 unity-tools/claude/fetch_osiedle.py
-          python3 unity-tools/mistrzowie/osiedle_uslugi.py
-          estate=unity-city/Assets/Source/Claude/Osiedle
-          for asset in osiedle-sources.json models/drzewo_verdant/drzewo_verdant.glb models/metal_office_desk/metal_office_desk.gltf \
-              textures/{large_grey_tiles,white_stucco_02,wood_floor,weathered_planks,asphalt_04}/{albedo.jpg,normal.jpg,mg.png}; do
-            test -s "$estate/$asset" || { echo "::error::Brak źródła Osiedla $asset"; exit 1; }
-          done
+          python3 -c "import cv2, numpy, PIL"
+          python3 unity-tools/claude/fetch_osiedle.py --mistrzowie
+          python3 unity-tools/mistrzowie/verify_estate.py
+          python3 unity-tools/mistrzowie/patrol_miasta.py
+      - &mm_estate_services
+        name: Pobierz oryginalny szpital i komisariat R2
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          python3 unity-tools/mistrzowie/osiedle_uslugi.py || echo "::warning::Brak źródeł R2, używam istniejących budynków R1"
+      - &mm_road_signs
+        name: Przygotuj znaki drogowe
+        run: |
           # Owner 8.12.2026 22:03 ("latarnie światła, znaki na ulicach"): the official Polish sign faces D-6 / D-18 (Wikimedia
           # Commons, public domain) where BraxZnakiPL reads them. Not fatal: without them the signs are not put up (logged).
           python3 unity-tools/mistrzowie/znaki_pl.py || echo "::warning::Polish road sign faces not fetched - no D-6 / D-18 signs"
@@ -668,7 +691,8 @@ jobs:
         name: Klucz zapisanego świata (commit, Unity, pipeline, pakiety)
         id: swiat_klucz
         run: |
-          k=$(printf '%s|%s|%s|%s' "$SOURCE_SHA" "${{ steps.preflight.outputs.unity }}" "$MISTRZOWIE_PIPELINE" \
+          # #114 zapisał działki bez budynków. Oddziel nowe archiwa pełne i częściowe od starego zapisu.
+          k=$(printf '%s|%s|%s|%s|osiedle-v1' "$SOURCE_SHA" "${{ steps.preflight.outputs.unity }}" "$MISTRZOWIE_PIPELINE" \
             "$(sha256sum unity-city/Packages/manifest.json | cut -c1-64)" | sha256sum | cut -c1-32)
           echo "klucz=$k" >> "$GITHUB_OUTPUT"; echo "BRAX_WORLD_KEY $k commit=$SOURCE_SHA"
       # Stage 2 of 2 (as Miasto R1): the previous run of this very commit generated the world and saved it - restored here,
@@ -926,7 +950,7 @@ jobs:
           set -euo pipefail
           file=unity-tools/mistrzowie/ci_czesc2.patch
           gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/$file?ref=$GITHUB_SHA" > "$RUNNER_TEMP/ci_czesc2.patch"
-          (cd "$RUNNER_TEMP" && echo '8764ebaab1613f5df047c75050e60d4def83ae7550382611a0c737d35dc35ad1  ci_czesc2.patch' | sha256sum -c -)
+          (cd "$RUNNER_TEMP" && echo 'd9e1480dc34fb837fc385b8f463b035dc95f620e152c77763c4422dbb2f2fe68  ci_czesc2.patch' | sha256sum -c -)
           git apply --check "$RUNNER_TEMP/ci_czesc2.patch"
           git apply "$RUNNER_TEMP/ci_czesc2.patch"
           sha256sum unity-city/Assets/Editor/Mistrzowie/BraxChampions{Build,Explorer,Postep,Trawa3DBuild,Trawa3DMaska,TeksturyGlb,Zasoby}.cs > "$RUNNER_TEMP/mm-editor.sha256"
@@ -1312,10 +1336,16 @@ jobs:
           echo "min=$(( m < 1 ? 1 : m ))" >> "$GITHUB_OUTPUT"; echo "BRAX_ETAP Unity część 2B: $m min do końca kroków Unity"
       - name: Zarezerwuj dodatkowy swap na trawę i końcowy podział
         id: swap_2bc
-        if: ${{ success() && steps.phases.outcome == 'success' && steps.world_restore.outputs.restored != 'true' }}
+        if: ${{ success() && inputs.etap == 'apk' && steps.czas_2b.outcome == 'success' && steps.world_restore.outputs.restored != 'true' }}
         run: |
           set -euo pipefail
           test -s unity-city/mistrzowie-2a.json
+          # Nowy świat nie ma archiwum #113. Licz trawę partiami również przy pierwszym przejściu.
+          if [[ '${{ steps.phases.outcome }}' != success ]]; then
+            sha256sum unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity \
+              "$RUNNER_TEMP/ci_czesc2.patch" unity-city/mistrzowie.source-commit | cut -d' ' -f1 | \
+              sha256sum | cut -d' ' -f1 > unity-city/mistrzowie-grass-key.txt
+          fi
           test -s unity-city/mistrzowie-grass-key.txt
           gib=$((1024*1024*1024))
           extra=$(( $(df --output=avail -B1 / | tail -1) / gib - 20 ))
@@ -1346,25 +1376,28 @@ jobs:
           androidExportType: androidPackage
           versioning: None
           allowDirtyBuild: true
-          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.phases.outcome == 'success' && '-braxGrassBatches' || '' }}
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
           dockerMemoryLimit: 36g
       - &mm_grass_store
-        name: Wyślij zamkniętą partię poza maszynę i sprawdź czas
-        if: ${{ always() && !cancelled() && steps.czas_2b.outcome == 'success' && steps.phases.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+        name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+        if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}
         run: |
           set -euo pipefail
-          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+          # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+          if [[ '${{ steps.phases.outcome }}' == success ]]; then
+            bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+          fi
           end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
           minutes=$(( (end - $(date +%s)) / 60 ))
-          if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME saved last completed batch"; exit 1; fi
+          if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
           echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
           df -h /; free -h
       - &mm_grass_next
         name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
-        if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.phases.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+        if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
         timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env: *mm_grass_env
@@ -1587,7 +1620,9 @@ jobs:
       - name: Validate APK identity and existing certificate; stage immutable output
         id: apk_stage
         if: always() && !cancelled() && hashFiles('build/Android/braxhorn-mistrzowie.gotowe') != ''
-        run: python3 unity-tools/mistrzowie/apk_delivery.py stage
+        run: |
+          python3 unity-tools/mistrzowie/kontrola_play_apk.py build/Android/braxhorn-mistrzowie.apk
+          python3 unity-tools/mistrzowie/apk_delivery.py stage
       # BuildPlayer has completed, but final signing/publishing failed.
       # Save the raw output WITHOUT any keystore. This is NOT a trusted installer.
       # The owner can use recovery_run later to re-sign and publish without Unity.
@@ -1919,6 +1954,10 @@ jobs:
       - *mm_pbr_t11
       - *mm_pbr_promenade
       - *mm_geometry
+      - *mm_gym
+      - *mm_estate
+      - *mm_estate_services
+      - *mm_road_signs
       - *mm_content
       - *mm_picker
       - *mm_clean
@@ -2142,7 +2181,9 @@ jobs:
           python3 unity-tools/mistrzowie/apk_delivery.py preflight
       - name: Validate application ID, version and sign with existing certificate
         id: apk_stage
-        run: python3 unity-tools/mistrzowie/apk_delivery.py stage
+        run: |
+          python3 unity-tools/mistrzowie/kontrola_play_apk.py build/Android/braxhorn-mistrzowie.apk
+          python3 unity-tools/mistrzowie/apk_delivery.py stage
       - name: Immediately save signed APK as Actions artifact
         id: apk_artifact
         continue-on-error: true
@@ -2290,7 +2331,9 @@ jobs:
           python3 unity-tools/mistrzowie/apk_delivery.py preflight
       - name: Validate and sign recovered APK with the same release certificate
         id: apk_stage
-        run: python3 unity-tools/mistrzowie/apk_delivery.py stage
+        run: |
+          python3 unity-tools/mistrzowie/kontrola_play_apk.py build/Android/braxhorn-mistrzowie.apk
+          python3 unity-tools/mistrzowie/apk_delivery.py stage
       - name: Save recovered and verified APK as Actions artifact
         id: apk_artifact
         continue-on-error: true

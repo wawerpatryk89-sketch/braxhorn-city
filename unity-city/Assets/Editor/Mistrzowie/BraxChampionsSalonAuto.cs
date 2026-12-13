@@ -125,6 +125,7 @@ public static class BraxChampionsSalonAuto
     public const string PaczkaAut2 = "pojazdy_salon_02";                              // his new bodies for the gallery (30.11 23:06)
     public const string PaczkaAut3 = "pojazdy_salon_03";                              // 9.12 22:38-22:46: two more (auta_salonu_03.py)
     public const string PaczkaAut4 = "pojazdy_salon_04";                              // 10.12 12:15-13:01: his Work cars (auta_salonu_04.py)
+    public const string PaczkaAut5 = "pojazdy_salon_05";
     public static readonly Auto[] Auta =
     {
         new Auto { plik = "coupe_bx10013", paczka = PaczkaAut, nazwa = "BRAXHORN COUPÉ", dlugosc = 4.73f, x = TurnX, z = TurnZ, yaw = 0f, obrotnica = true,
@@ -160,6 +161,16 @@ public static class BraxChampionsSalonAuto
                    farba = "Paint", kola = "Wheel ", opis = "Supersamochód w morskiej zieleni, cienkie światła LED, kokpit z dwoma ekranami. BX 10020." },
         new Auto { plik = "r9_bx10021", paczka = PaczkaAut4, nazwa = "BRAXHORN R9 SPYDER", dlugosc = 4.78f, x = 1070.2f, z = 283.4f, yaw = 25f, pietro = true,
                    farba = "Paint", kola = "Wheel ", opis = "Otwarty roadster w pomarańczowym lakierze, tylne skrzydło, żółte zaciski. BX 10021." },
+        new Auto { plik = "b69_bx10022", paczka = PaczkaAut5, nazwa = "BRAXHORN B69", dlugosc = 5.022f, x = 1049.2f, z = 291.1f, yaw = 0f, pietro = true,
+                   farba = "Paint", kola = "Wheel_", opis = "Amerykański klasyk. BX 10022." },
+        new Auto { plik = "v77_bx10023", paczka = PaczkaAut5, nazwa = "BRAXHORN V77", dlugosc = 4.502f, x = 1058.6f, z = 291.1f, yaw = 0f, pietro = true,
+                   farba = "Paint", kola = "Wheel_", opis = "Włoskie V8. Zajrzyj pod tylną pokrywę. BX 10023." },
+        new Auto { plik = "k88_bx10024", paczka = PaczkaAut5, nazwa = "BRAXHORN K88", dlugosc = 4.616f, x = 1068.6f, z = 291.1f, yaw = 180f, pietro = true,
+                   farba = "Paint", kola = "Wheel_", opis = "Japońskie R6 Twin Turbo. Kierownica po prawej, silnik z przodu. BX 10024." },
+        new Auto { plik = "s62_bx10025", paczka = PaczkaAut5, nazwa = "BRAXHORN S62", dlugosc = 4.487f, x = 1058.6f, z = 274.1f, yaw = 0f, pietro = true,
+                   farba = "Paint", kola = "Wheel_", opis = "Brytyjski klasyk. BX 10025." },
+        new Auto { plik = "gt_bx10026", paczka = PaczkaAut5, nazwa = "BRAXHORN GT V5", dlugosc = 4.759f, x = 1069.7f, z = 274.1f, yaw = 0f, pietro = true,
+                   farba = "Paint", kola = "Wheel_", opis = "Sportowe GT V5. BX 10026." },
         // 9.12 22:10 (owner: "wstawiasz te dobre wszystkie do salonu ... Najważniejsze do salonu postawiać najlepsze auta"; 21:36
         // "w salonie ... takie połatane, że na pewno ich nie puszczę"): compared close up 9.12 - out of the salon the three Tripo
         // bodies of the gallery (STORM, HYPER, TITAN: pack salon-auta-02 stays, the workflow installs it) and the L8 (its front
@@ -276,7 +287,7 @@ public static class BraxChampionsSalonAuto
         Szyldy(b);
         b.Build(g, "SALON AUTO | bryła i wnętrze", Folder, true, K);
         Trojkaty = b.Triangles;
-        KolZKodu = 0; naSprzedaz.Clear();
+        KolZKodu = 0; naSprzedaz.Clear(); BraxSalonKolekcja.Wyczysc();
         foreach (var a in Auta)
         {
             try { if (Postaw(g, a)) Samochody++; }
@@ -293,6 +304,7 @@ public static class BraxChampionsSalonAuto
         }
         PodlaczKonfigurator();
         Sprzedawca(g);
+        BraxSalonKolekcja.Wyczysc();
         int palm = PalmyNaPlacu(g);
         Swiatla();
         W.Zapisz("mistrzowie_salon_auto");
@@ -1840,8 +1852,8 @@ public static class BraxChampionsSalonAuto
         float y = a.pietro ? FFL1 + Podest : a.obrotnica ? FFL0 + TurnH : FFL0 + Podest;
         if (!konfModel) Ekspozycja.Add((a.plik, new Vector3(a.x, y + a.przeswit, a.z), a.yaw, a.dlugosc));   // (a body on code wheels: lifted by its clearance)
         string path = Plik(a);
-        var source = AssetDatabase.LoadAssetAtPath<GameObject>(path) ?? AssetDatabase.LoadAllAssetsAtPath(path).OfType<GameObject>().FirstOrDefault();
-        if (!source) throw new InvalidOperationException((string.IsNullOrEmpty(a.paczka) ? "the collection GLB" : "the owner's pack " + a.paczka) + " is not imported: " + path);
+        var source = a.paczka == PaczkaAut5 ? null : AssetDatabase.LoadAssetAtPath<GameObject>(path) ?? AssetDatabase.LoadAllAssetsAtPath(path).OfType<GameObject>().FirstOrDefault();
+        if (a.paczka != PaczkaAut5 && !source) throw new InvalidOperationException((string.IsNullOrEmpty(a.paczka) ? "the collection GLB" : "the owner's pack " + a.paczka) + " is not imported: " + path);
         // the turntable's disc turns with the car on it (BraxChampionsObrot: only while the camera is near, never static-batched)
         Transform rodzic = g;
         if (a.obrotnica)
@@ -1903,7 +1915,8 @@ public static class BraxChampionsSalonAuto
         ramaModelu.SetParent(root, false);
         ramaModelu.localPosition = Vector3.up * (a.przeswit * K);
         ramaModelu.localScale = Vector3.one * K;
-        var copy = UnityEngine.Object.Instantiate(source, ramaModelu, false);
+        var copy = a.paczka == PaczkaAut5 ? BraxSalonKolekcja.Wczytaj(a.plik, Folder, ramaModelu, konfModel)
+            : UnityEngine.Object.Instantiate(source, ramaModelu, false);
         copy.name = a.plik + " | GLB";
         // a configurator's model (the car standing there, or a hidden copy for MODEL): its paint = the GLB's material of
         // that name (read before the PBR conversion replaces the materials; the renderers and their slots stay)
@@ -1947,6 +1960,7 @@ public static class BraxChampionsSalonAuto
                 bounds.Encapsulate(new Bounds(k.srodek, new Vector3(k.szerokosc, 2f * k.promien, 2f * k.promien)));
         }
         if (km != null) KonfFelgi(root, a, km, kola);
+        else if (a.paczka == PaczkaAut5) Lody++;
         else if (!string.IsNullOrEmpty(a.paczka)) Lod1(root, copy, a);
         Debug.Log("MISTRZOWIE_SALON_POZYCJA " + a.plik + " wheels=" + kola.Count + " groundErrorMetres=" + bladStyku.ToString("F3")
             + " lengthMetres=" + (bounds.size.z / K).ToString("F3") + " forward=+Z up=+Y");
@@ -1955,6 +1969,7 @@ public static class BraxChampionsSalonAuto
         if (km != null && km.lakier.Count == 0)
             BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KONFIGURATOR_LAKIER no material \"" + a.farba + "\" on " + a.plik + ": the screen works, this model keeps its paint");
         BraxChampionsDrzwiSalonuBuild.Przygotuj(root, a.plik, !konfModel && !a.konfig, K);
+        if (a.paczka == PaczkaAut5) BraxSalonKolekcja.Podlacz(root, copy, a.plik);
         if (km != null) konfModele.Add(km);
         if (konfModel) { root.gameObject.SetActive(false); return true; }
         if (a.kolaR > 0f) KolZKodu += 4;
@@ -1986,6 +2001,11 @@ public static class BraxChampionsSalonAuto
             case "storm_bx10016": return 890000;
             case "hyper_bx10017": return 4900000;      // the hypercar
             case "titan_bx10015": return 690000;       // the pickup
+            case "b69_bx10022": return 1600000;
+            case "v77_bx10023": return 2900000;
+            case "k88_bx10024": return 1750000;
+            case "s62_bx10025": return 1850000;
+            case "gt_bx10026": return 2350000;
             default: return 990000;
         }
     }
@@ -2000,7 +2020,7 @@ public static class BraxChampionsSalonAuto
             var (a, root, y) = naSprzedaz[i];
             s.auta[i] = root; // The stock wheels are children of this car and travel with its copy.
             s.nazwy[i] = a.nazwa; s.pliki[i] = a.plik; s.opisy[i] = a.opis ?? ""; s.kolaWzor[i] = a.kola ?? ""; s.ceny[i] = Cena(a);
-            s.punkty[i] = (new Vector3(a.x, y, a.z) + Quaternion.Euler(0f, a.yaw, 0f) * new Vector3(1.9f, 0f, .4f)) * K;
+            s.punkty[i] = (new Vector3(a.x, y, a.z) + Quaternion.Euler(0f, a.yaw, 0f) * new Vector3(a.plik == "k88_bx10024" ? -1.9f : 1.9f, 0f, .4f)) * K;
             var bay = new GameObject("SALON AUTO | odbiór kupionego auta " + (i + 3) + " | " + a.nazwa).transform; bay.SetParent(g, false);
             bay.position = new Vector3((HedgeX1 + .3f + AisleX0) * .5f, Y, Z0 + 1.5f + (i + 2.5f) * BayW) * K;
             bay.rotation = Quaternion.Euler(0f, 90f, 0f);

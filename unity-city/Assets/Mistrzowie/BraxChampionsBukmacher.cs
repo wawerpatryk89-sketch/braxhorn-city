@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Globalization;
 using UnityEngine;
+using Dz = BraxChampionsKasynoDzwieki;
 using U = BraxChampionsStanowisko.Ui;
 
 // MIASTO MISTRZÓW — BUKMACHER BRAXHORN BET (właściciel 5.12: „bukmacherkę dokończ”, „zakłady bez zawodników — stworzyć
@@ -28,7 +29,62 @@ public sealed class BraxChampionsBukmacher : MonoBehaviour, IBraxInterakcja, IBr
     int stawka = 3, rozwinieta = -1, gala; bool mojeKupony;
 
     void OnEnable() { BraxInterakcje.Dodaj(this); }
-    void OnDisable() { BraxInterakcje.Usun(this); }
+    void OnDisable()
+    {
+        BraxInterakcje.Usun(this);
+        poziom = 0f; trybuny = 0f; faza = -1; wSali = false;
+        Dz.Tlo(transform, Dz.P.SalonBet, 0f);
+        Dz.Tlo(transform, Dz.P.Trybuny, 0f);
+    }
+
+    // Ground floor T09 in the local coordinates of Bet(), including its own door.
+    float poziom, trybuny, sprawdzOd;
+    bool wSali;
+    int faza = -1;
+    void Update()
+    {
+        if (Time.unscaledTime >= sprawdzOd)
+        {
+            sprawdzOd = Time.unscaledTime + .15f;
+            var gracz = BraxChampionsGry.Gracz;
+            wSali = false;
+            if (gracz && !gracz.Martwy)
+            {
+                var p = transform.InverseTransformPoint(gracz.transform.position);
+                wSali = p.y > -.5f && p.y < 3f && p.x >= -18.8f && p.x <= -7.3f && p.z >= -19.9f && p.z <= 15f;
+            }
+            if (!wSali) faza = -1;
+        }
+        if (!wSali && poziom <= 0f && trybuny <= 0f) return;
+        bool terminal = BraxChampionsStanowisko.Aktywne;
+        int stan = BraxChampionsGalaTransmisja.Trwa;
+        var karta = BraxChampionsGalaTransmisja.Karta;
+        bool live = wSali && stan == 1 && karta != null && ekrany.Length > 0;
+        float sila = 0f;
+        if (live)
+        {
+            BraxChampionsGala.Chwila(karta, (float)(DateTime.Now - karta.start).TotalSeconds,
+                out int walka, out int runda, out float sek, out bool przerwa);
+            bool walcza = walka >= 0 && walka < BraxChampionsGala.Walk && !przerwa && runda > 0;
+            int teraz = walcza ? 10 * walka + runda : 0;
+            // No false opening bell for a spectator arriving halfway through a round.
+            if (faza != teraz && (faza > 0 || (walcza && sek < .55f)))
+                Dz.Ekran(Dz.D.Gong, terminal ? .31f : .63f, walcza ? 1f : .94f);
+            faza = teraz;
+            sila = walcza ? .36f : .18f;
+        }
+        else
+        {
+            if (wSali && stan == 2 && faza > 0) Dz.Ekran(Dz.D.Gong, terminal ? .31f : .63f, .94f);
+            faza = -1;
+        }
+        float krok = Time.unscaledDeltaTime * .65f;
+        poziom = Mathf.MoveTowards(poziom, !wSali ? 0f : live || terminal ? .11f : .24f, krok);
+        trybuny = Mathf.MoveTowards(trybuny, terminal ? sila * .5f : sila, krok);
+        Dz.Tlo(transform, Dz.P.SalonBet, poziom);
+        Dz.Tlo(transform, Dz.P.Trybuny, trybuny);
+    }
+
     void Start() { if (ekrany.Length > 0) BraxChampionsGalaTransmisja.Ekrany(ekrany); }
 
     // ---------------- the coupons kept on the phone ----------------
@@ -102,6 +158,7 @@ public sealed class BraxChampionsBukmacher : MonoBehaviour, IBraxInterakcja, IBr
         if (Rozlicz()) return true;
         mojeKupony = false; rozwinieta = -1;
         BraxChampionsStanowisko.Wejdz(this, i);
+        if (BraxChampionsStanowisko.Gra(this, i)) Dz.Ekran(Dz.D.Terminal, .7f);
         return true;
     }
 
@@ -116,6 +173,8 @@ public sealed class BraxChampionsBukmacher : MonoBehaviour, IBraxInterakcja, IBr
         }
         if (wygrane + przegrane == 0) return false;
         Zapisz(zostaja);
+        Dz.Ekran(Dz.D.Skan, .69f);
+        Dz.Ekran(suma > 0 ? Dz.D.Zetony : Dz.D.Typ, .72f, suma > 0 ? 1f : .64f);
         if (suma > 0) BraxPortfel.Wplac(suma, "BRAXHORN BET · wygrane kupony (" + wygrane + ")");
         BraxChampionsGry.Pokaz(suma > 0 ? "WYGRANA! " + wygrane + " KUPON(Y) · " + BraxPortfel.Kwota(suma) : "KUPONY PRZEGRANE (" + przegrane + ") · NASTĘPNYM RAZEM", 3.5f);
         Debug.Log("BRAXHORN_BET rozliczenie wygrane=" + wygrane + " przegrane=" + przegrane + " wypłata=" + suma);
@@ -162,7 +221,9 @@ public sealed class BraxChampionsBukmacher : MonoBehaviour, IBraxInterakcja, IBr
         long st = Stawki[Mathf.Clamp(stawka, 0, Stawki.Length - 1)];
         ui.Pole(kuponR, wybrane.Count == 0 ? "KUPON PUSTY" : wybrane.Count == 1 ? "POJEDYNCZY · KURS " + kurs.ToString("0.00") : "AKO " + wybrane.Count + " TYPY · KURS " + kurs.ToString("0.00"),
             wybrane.Count == 0 ? "WYBIERZ KURS" : "WYGRANA " + BraxPortfel.Kwota(Wyplata(st, kurs)), U.Zloto);
+        int poprzednia = stawka;
         stawka = ui.Stawka(stawkaR, Stawki, stawka, true);
+        if (stawka != poprzednia) Dz.Ekran(Dz.D.Typ, .52f, stawka > poprzednia ? 1.25f : .76f);
         bool moze = wybrane.Count > 0 && now < karta.start && BraxPortfel.Stac(st);
         if (ui.Przycisk(postawR, "POSTAW", U.Zielen, U.Krem, moze, true)) Postaw(karta, st, kurs);
         if (ui.Przycisk(mojeR, mojeKupony ? "KARTA WALK" : "MOJE KUPONY", U.Granat, U.Krem)) { mojeKupony = !mojeKupony; rozwinieta = -1; }
@@ -177,10 +238,11 @@ public sealed class BraxChampionsBukmacher : MonoBehaviour, IBraxInterakcja, IBr
     void Postaw(BraxChampionsGala.Karta karta, long st, float kurs)
     {
         if (!BraxPortfel.Zaplac(st, "BRAXHORN BET · kupon " + (wybrane.Count == 1 ? "pojedynczy" : "AKO " + wybrane.Count) + " · kurs " + kurs.ToString("0.00")))
-        { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3f); return; }
+        { Dz.Ekran(Dz.D.Blad, .5f); BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3f); return; }
         var k = new Kupon { gala = karta.id, stawka = st, kurs = kurs };
         foreach (var kv in wybrane) k.typy.Add((kv.Key, kv.Value));
         var l = Czytaj(); l.Add(k); Zapisz(l);
+        Dz.Ekran(Dz.D.DrukBet, .88f);
         BraxChampionsGry.Pokaz("KUPON PRZYJĘTY · " + BraxPortfel.Kwota(st) + " · KURS " + kurs.ToString("0.00") + " · MOŻLIWA WYGRANA " + BraxPortfel.Kwota(Wyplata(st, kurs)), 3.5f);
         Debug.Log("BRAXHORN_BET kupon gala=" + karta.id + " stawka=" + st + " kurs=" + kurs + " typy=" + k.typy.Count);
         wybrane.Clear();
@@ -236,6 +298,7 @@ public sealed class BraxChampionsBukmacher : MonoBehaviour, IBraxInterakcja, IBr
         if (ui.Przycisk(r, napis, wybrany ? U.Zielen : U.Szary, U.Krem, otwarte, wybrany))
         {
             if (wybrany) wybrane.Remove(w.nr); else wybrane[w.nr] = typ;
+            Dz.Ekran(Dz.D.Typ, .65f, wybrany ? .68f : 1f);
         }
     }
 

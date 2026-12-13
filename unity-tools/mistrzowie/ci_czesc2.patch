@@ -453,7 +453,7 @@ index b9ef5c7..5c9a9dc 100644
              bool malo = (dost >= 0 && dost < MinPamiecKb) || (swapAll > 0 && swap >= 0 && swap < MinSwapKb);
              return malo;
 diff --git a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DBuild.cs b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DBuild.cs
-index 152bf32..10ffa4d 100644
+index 5e292a7..39fc5ce 100644
 --- a/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DBuild.cs
 +++ b/unity-city/Assets/Editor/Mistrzowie/BraxChampionsTrawa3DBuild.cs
 @@ -35,4 +35,102 @@ public static class BraxChampionsTrawa3DBuild
@@ -566,7 +566,7 @@ index 152bf32..10ffa4d 100644
 +        if (SamePhoto(m, zdjecie)) return true;
          string n = m.name;
          return n.EndsWith("willa_trawnik", StringComparison.Ordinal) || n.EndsWith("prom_planter_lawn", StringComparison.Ordinal) ||
-@@ -60,91 +158,158 @@ public static class BraxChampionsTrawa3DBuild
+@@ -60,95 +158,163 @@ public static class BraxChampionsTrawa3DBuild
          // 1. every lawn surface (upward triangles of lawn materials) and its extent
          var renderers = All<MeshRenderer>(scene).Where(r => r.enabled && r.gameObject.activeInHierarchy && r.shadowCastingMode != ShadowCastingMode.ShadowsOnly).ToList();
 -        var lawnMats = new SortedDictionary<string, int>(); var suspects = new SortedSet<string>();
@@ -644,12 +644,21 @@ index 152bf32..10ffa4d 100644
              try
              {
 -                var t = new int[mesh.subMeshCount][];
--                for (int i = 0; i < t.Length; i++) t[i] = mesh.GetTriangles(i);
+-                for (int i = 0; i < t.Length; i++)
+-                {
+-                    var topology = mesh.GetTopology(i);
+-                    t[i] = topology == MeshTopology.Triangles || topology == MeshTopology.Quads ? mesh.GetTriangles(i) : Array.Empty<int>();
+-                }
 -                d = (mesh.vertices, t);
 +                mesh.GetVertices(v);
 +                submeshes = mesh.subMeshCount;
 +                while (t.Count < submeshes) t.Add(new List<int>());
-+                for (int i = 0; i < submeshes; i++) mesh.GetTriangles(t[i], i);
++                for (int i = 0; i < submeshes; i++)
++                {
++                    var topology = mesh.GetTopology(i);
++                    if (topology == MeshTopology.Triangles || topology == MeshTopology.Quads) mesh.GetTriangles(t[i], i);
++                    else t[i].Clear(); // Reused list: lines and points have no surface, never keep the previous mesh's triangles.
++                }
 +                last = mesh;
 +                return true;
              }
@@ -788,13 +797,13 @@ index 152bf32..10ffa4d 100644
 +        BraxChampionsZasoby.Guard2("trawa po przeszkodach");
          // 3. the soil under the trees: the lawn shader's own mask, read the way the shader samples it
          var maskTex = grass.GetTexture("_Mask") as Texture2D; Texture2D gleba = null;
-@@ -165,4 +330,5 @@ public static class BraxChampionsTrawa3DBuild
+@@ -169,4 +335,5 @@ public static class BraxChampionsTrawa3DBuild
          else BraxBuildQuality.Warn("A1_TRAWA_3D_SOIL_MASK unreadable - grass may grow on the soil rings under the trees");
          maska.Zakoncz();
 +        if (scan.enabled && maska.komorekTrawy == 0) throw new InvalidDataException("BRAX_GRASS no cells after filtering");
 
          // 4. the data, the clump, the material
-@@ -195,8 +361,7 @@ public static class BraxChampionsTrawa3DBuild
+@@ -199,8 +366,7 @@ public static class BraxChampionsTrawa3DBuild
                    " lawnTriangles=" + maska.trojkatyTrawnika + " lawnCells=" + maska.komorekTrawnika + " blocked=" + maska.komorekZablokowanych +
                    " soil=" + maska.komorekGleby + " edge=" + maska.komorekKrawedzi + " grassCells=" + cells + " grassArea=" + Mathf.RoundToInt(area) +
 -                  " units2 obstacleRenderers=" + obstacleRenderers + " obstacleTriangles=" + maska.trojkatyPrzeszkod + " unreadable=" + unreadable +

@@ -104,6 +104,12 @@ class SwiatCzesciowy(unittest.TestCase):
             dest.mkdir(parents=True)
             for name in ("Build", "Explorer", "Postep", "Zasoby", "Trawa3DBuild", "Trawa3DMaska", "TeksturyGlb"):
                 shutil.copy(ROOT / editor / ("BraxChampions" + name + ".cs"), dest)
+            grass_file = dest / "BraxChampionsTrawa3DBuild.cs"
+            topology = "topology == MeshTopology.Triangles || topology == MeshTopology.Quads"
+            original = grass_file.read_text()
+            self.assertIn("var topology = mesh.GetTopology(i);", original)
+            self.assertIn(topology + " ? mesh.GetTriangles(i) : Array.Empty<int>()", original)
+            subprocess.run(["git", "apply", "--check", str(patch)], cwd=tmp, check=True)
             subprocess.run(["git", "apply", str(patch)], cwd=tmp, check=True)
             code = (dest / "BraxChampionsExplorer.cs").read_text()
             self.assertIn("BraxChampionsPojazdyMiasta.Generate(rig.transform);", code)
@@ -114,9 +120,12 @@ class SwiatCzesciowy(unittest.TestCase):
             self.assertIn("owners[id] = -1", code)
             self.assertIn("hits[n] >= 4", code)
             self.assertIn("Physics.queriesHitBackfaces = backfaces", code)
-            grass = (dest / "BraxChampionsTrawa3DBuild.cs").read_text()
+            grass = grass_file.read_text()
             self.assertIn("mesh.GetVertices(v)", grass)
-            self.assertIn("mesh.GetTriangles(t[i], i)", grass)
+            # #114 hit lines or points. Reusing indices here would carve the preceding mesh into the lawn.
+            self.assertIn("var topology = mesh.GetTopology(i);", grass)
+            self.assertIn("if (" + topology + ") mesh.GetTriangles(t[i], i);", grass)
+            self.assertIn("else t[i].Clear();", grass)
             build = (dest / "BraxChampionsBuild.cs").read_text()
             for stage in ("ReportA", "ReportB"):
                 self.assertIn(f"SaveStep(report, {stage})", build)

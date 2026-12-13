@@ -5,8 +5,13 @@ Tekstury Poly Haven 2K -> Assets/Source/Claude/Osiedle/textures/<id>/
   albedo.jpg (kolor, sRGB), normal.jpg (OpenGL), mg.png (R=metal, A=gładkość), ao.jpg
 Modele Poly Haven glTF 1K -> Assets/Source/Claude/Osiedle/models/<id>/<id>.gltf (+bin, tekstury)
 Trawa ambientCG Grass004 (CC0) w tym samym układzie.
-Brak któregokolwiek pliku = błąd buildu (żadnych zamienników).
+Tryb --mistrzowie raportuje niepełne pobrania i kontynuuje. Wymagane źródła
+sprawdza w kolejnym kroku verify_estate.py. Bez flagi obowiązują reguły R2.
 """
+import argparse
+from contextlib import contextmanager
+import errno
+from http.client import HTTPException
 import io
 import json
 import pathlib
@@ -233,64 +238,99 @@ def kasyno_extra(out_path):
     img.save(out_path)
 
 
-def main() -> int:
-    report = {"source": "Poly Haven + ambientCG (CC0)", "textures": {}, "models": {}}
+@contextmanager
+def source(mistrzowie, results, name):
+    """Do not lose the rest of the estate over one unavailable remote asset."""
+    try:
+        yield
+    except (OSError, HTTPException, ValueError, KeyError, RuntimeError, zipfile.BadZipFile) as exc:
+        if not mistrzowie or isinstance(exc, OSError) and exc.errno in (errno.ENOSPC, errno.EACCES, errno.EROFS):
+            raise
+        results[name] = "BRAK: " + repr(exc)
+        print(f"::warning::Osiedle {name} — {exc}")
+
+
+def fetch_materials(report, mistrzowie=False):
     for t, role in TEXTURES.items():
-        f = files(t)
-        def m(key):
-            # build 5: leather_red_02 nie ma klucza „Diffuse” (Poly Haven: „diff” / „Color”) — ten sam zapas co fetch_region.py
-            if key not in f and key == "Diffuse":
-                key = next((k for k in ("diff", "Color", "diffuse") if k in f), key)
-            return img(get(pick(f[key], "2k")["jpg"]["url"]))
-        try:
-            arm = m("arm") if "arm" in f else None
-            if arm is not None:
-                ao_c, rough_c, metal_c = arm.convert("RGB").split()
-            else:
-                ao_c, rough_c, metal_c = (m("AO") if "AO" in f else None), m("Rough"), None
-            save_set(ROOT / "textures" / t, m("Diffuse"), m("nor_gl"), rough_c, metal_c, ao_c)
-        except Exception as e:   # jedna tekstura nie może zatrzymać 2-godzinnego buildu (build 5: KeyError 'Diffuse')
-            report["textures"][t] = "BRAK: " + repr(e)
-            print("TEX", t, "BRAK", repr(e), "— materiał bez tej tekstury")
-            continue
-        report["textures"][t] = role
-        print("TEX", t, "OK", role)
+        with source(mistrzowie, report["textures"], t):
+            f = files(t)
+            def m(key):
+                # build 5: leather_red_02 nie ma klucza „Diffuse” (Poly Haven: „diff” / „Color”) — ten sam zapas co fetch_region.py
+                if key not in f and key == "Diffuse":
+                    key = next((k for k in ("diff", "Color", "diffuse") if k in f), key)
+                return img(get(pick(f[key], "2k")["jpg"]["url"]))
+            color = None
+            try:
+                color = m("Diffuse")
+                arm = m("arm") if "arm" in f else None
+                if arm is not None:
+                    ao_c, rough_c, metal_c = arm.convert("RGB").split()
+                else:
+                    ao_c, rough_c, metal_c = (m("AO") if "AO" in f else None), m("Rough"), None
+                save_set(ROOT / "textures" / t, color, m("nor_gl"), rough_c, metal_c, ao_c)
+            except Exception as e:   # jedna tekstura nie może zatrzymać 2-godzinnego buildu (build 5: KeyError 'Diffuse')
+                # Two albedos gate the whole MM district. A missing normal or roughness
+                # map must not discard an available original colour image.
+                if mistrzowie and color is not None:
+                    d = ROOT / "textures" / t
+                    d.mkdir(parents=True, exist_ok=True)
+                    color.convert("RGB").save(d / "albedo.jpg", quality=92)
+                report["textures"][t] = "BRAK: " + repr(e)
+                print("TEX", t, "BRAK", repr(e), "— materiał bez tej tekstury")
+                continue
+            report["textures"][t] = role
+            print("TEX", t, "OK", role)
     for mid in MODELS:
-        f = files(mid)
-        if "gltf" not in f:
-            report["models"][mid] = "BRAK gltf"; print("MODEL", mid, "BRAK gltf"); continue
-        g = pick(f["gltf"], "1k", "2k")["gltf"]
-        d = ROOT / "models" / mid
-        d.mkdir(parents=True, exist_ok=True)
-        (d / f"{mid}.gltf").write_bytes(get(g["url"]))
-        n = 1
-        for rel, info in (g.get("include") or {}).items():
-            p = d / rel
-            p.parent.mkdir(parents=True, exist_ok=True)
-            p.write_bytes(get(info["url"]))
-            n += 1
-        report["models"][mid] = n
-        print("MODEL", mid, "files", n)
-    z = zipfile.ZipFile(io.BytesIO(get("https://ambientcg.com/get?file=Grass004_2K-JPG.zip")))
-    names = z.namelist()
-    def member(token):
-        for n in names:
-            if token in n and n.lower().endswith((".jpg", ".png")):
-                return img(z.read(n))
-        return None
-    color, normal, rough, ao = member("_Color"), member("_NormalGL"), member("_Roughness"), member("_AmbientOcclusion")
-    if color is None or normal is None or rough is None:
-        raise RuntimeError("Grass004: brak map: " + ", ".join(names))
-    save_set(ROOT / "textures" / "grass004", color, normal, rough, None, ao)
-    report["textures"]["grass004"] = "trawniki (ambientCG)"
-    print("TEX grass004 OK")
+        with source(mistrzowie, report["models"], mid):
+            f = files(mid)
+            if "gltf" not in f:
+                report["models"][mid] = "BRAK gltf"; print("MODEL", mid, "BRAK gltf"); continue
+            g = pick(f["gltf"], "1k", "2k")["gltf"]
+            d = ROOT / "models" / mid
+            d.mkdir(parents=True, exist_ok=True)
+            descriptor = get(g["url"])
+            n = 1
+            for rel, info in (g.get("include") or {}).items():
+                p = d / rel
+                p.parent.mkdir(parents=True, exist_ok=True)
+                if mistrzowie and p.suffix.lower() in (".png", ".jpg", ".jpeg", ".webp", ".ktx2"):
+                    with source(True, report.setdefault("missingImages", {}), f"{mid}/{rel}"):
+                        p.write_bytes(get(info["url"]))
+                        n += 1
+                else:
+                    p.write_bytes(get(info["url"]))
+                    n += 1
+            # A glTF with missing geometry buffers cannot be imported by Unity.
+            (d / f"{mid}.gltf").write_bytes(descriptor)
+            report["models"][mid] = n
+            print("MODEL", mid, "files", n)
+    with source(mistrzowie, report["textures"], "grass004"):
+        z = zipfile.ZipFile(io.BytesIO(get("https://ambientcg.com/get?file=Grass004_2K-JPG.zip")))
+        names = z.namelist()
+        def member(token):
+            for n in names:
+                if token in n and n.lower().endswith((".jpg", ".png")):
+                    return img(z.read(n))
+            return None
+        color, normal, rough, ao = member("_Color"), member("_NormalGL"), member("_Roughness"), member("_AmbientOcclusion")
+        if color is None or normal is None or rough is None:
+            raise RuntimeError("Grass004: brak map: " + ", ".join(names))
+        save_set(ROOT / "textures" / "grass004", color, normal, rough, None, ao)
+        report["textures"]["grass004"] = "trawniki (ambientCG)"
+        print("TEX grass004 OK")
     # Niebo dzienne z chmurami (to samo co w mieście): Poly Haven kloofendal_48d_partly_cloudy_puresky,
     # wersja tonemapped JPG przeskalowana do 4096x2048.
-    sky = files("kloofendal_48d_partly_cloudy_puresky")["tonemapped"]["url"]
-    (ROOT / "sky").mkdir(parents=True, exist_ok=True)
-    img(get(sky)).convert("RGB").resize((4096, 2048), Image.LANCZOS).save(ROOT / "sky" / "niebo_4k.jpg", quality=92)
-    report["textures"]["sky"] = "kloofendal_48d_partly_cloudy_puresky (Poly Haven CC0)"
-    print("SKY OK")
+    with source(mistrzowie, report["textures"], "sky"):
+        sky = files("kloofendal_48d_partly_cloudy_puresky")["tonemapped"]["url"]
+        (ROOT / "sky").mkdir(parents=True, exist_ok=True)
+        img(get(sky)).convert("RGB").resize((4096, 2048), Image.LANCZOS).save(ROOT / "sky" / "niebo_4k.jpg", quality=92)
+        report["textures"]["sky"] = "kloofendal_48d_partly_cloudy_puresky (Poly Haven CC0)"
+        print("SKY OK")
+
+
+def main(mistrzowie=False) -> int:
+    report = {"source": "Poly Haven + ambientCG (CC0)", "textures": {}, "models": {}}
+    fetch_materials(report, mistrzowie)
     # Build 14 — panorama dookoła osiedla (właściciel: „góry, lasy, pola, z każdej strony inny widok”): prawdziwe zdjęcie 360°
     # Poly Haven „Alps Field” (CC0, Andreas Mischok), pas horyzontu −10°…+35° 4096×512 z maską ziemi i sylwetką miasta na
     # północy (panorama_osiedla.py). Brak = niebo jak dotąd (shader bez pasa), nie błąd buildu.
@@ -589,14 +629,17 @@ def main() -> int:
     print("TREE TEX OK")
     print("DETAIL OK")
     # Kępy trawy 3D: karty kęp z tekstury grass_medium_01 (Poly Haven CC0, 2K diffuse + alfa) -> atlas 2048x1024 + JSON komórek
-    gm = files("grass_medium_01")
-    kom = kepy_atlas(img(get(gm["Diffuse"]["2k"]["png"]["url"])), Image.open(io.BytesIO(get(gm["Alpha"]["2k"]["png"]["url"]))),
-                     ROOT / "detail" / "kepy_atlas.png", ROOT / "detail" / "kepy_atlas.json")
-    report["textures"]["kepy_atlas"] = f"grass_medium_01 (Poly Haven CC0): {len(kom)} kart kęp"
-    print("KEPY OK", len(kom))
+    with source(mistrzowie, report["textures"], "kepy_atlas"):
+        gm = files("grass_medium_01")
+        kom = kepy_atlas(img(get(gm["Diffuse"]["2k"]["png"]["url"])), Image.open(io.BytesIO(get(gm["Alpha"]["2k"]["png"]["url"]))),
+                         ROOT / "detail" / "kepy_atlas.png", ROOT / "detail" / "kepy_atlas.json")
+        report["textures"]["kepy_atlas"] = f"grass_medium_01 (Poly Haven CC0): {len(kom)} kart kęp"
+        print("KEPY OK", len(kom))
     (ROOT / "osiedle-sources.json").write_text(json.dumps(report, indent=1, ensure_ascii=False))
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--mistrzowie", action="store_true", help="Pobierz dostępne źródła, potem uruchom verify_estate.py")
+    raise SystemExit(main(parser.parse_args().mistrzowie))

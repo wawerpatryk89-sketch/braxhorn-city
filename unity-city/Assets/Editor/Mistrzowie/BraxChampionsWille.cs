@@ -742,6 +742,7 @@ public static partial class BraxChampionsWille
     {
         string tag = Nazwy[nr - 1]; Out_(false); float y = FFL1;
         // ---- living: two armchairs facing each other across the round table, two lounge chairs at the glass, side tables
+        // Villa 1 has its own furniture and console in AWnetrze.
         Siedz(Model("ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel", new Vector3(-10.4f, .012f, -2.9f), 0f), new Vector3(-10.4f, .45f, -2.9f), Vector3.forward, "FOTEL");
         Siedz(Model("ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel", new Vector3(-10.4f, .012f, 1.7f), 180f), new Vector3(-10.4f, .45f, 1.7f), Vector3.back, "FOTEL");
         Model("HotelSobczak/coffee_table_round_01/coffee_table_round_01_2k.gltf", "stolik kawowy", new Vector3(-10.4f, .012f, -.6f), 0f);
@@ -798,28 +799,70 @@ public static partial class BraxChampionsWille
         var r = Vector3.Cross(n, Vector3.up).normalized * (w * .5f); var u = Vector3.up * (h * .5f); var p = c + n * .038f;
         b.QuadUV(photo, p - r - u, p - r + u, p + r + u, p + r - u, new Vector2(0f, 0f), new Vector2(0f, 1f), new Vector2(1f, 1f), new Vector2(1f, 0f));
     }
-    // 10.12 BRAXHORN PLAY in villa 1's living room (owner 06:04 "tą konsolę mi wstawisz w willi jakiejś na próbę ... musi być
-    // pilot"): the console, its pad and the TV's remote on the stone bench under the 85" TV (beyond the fire's end), and the
-    // living room's TV, remote and console (BraxChampionsKonsolaSalon): the sofa's places and the turned armchair open its view.
-    // Villa 1 only. Keep the console in the house's local coordinates, like the TV and seats.
+    // Serialized links keep the actual TV and its five seats together when the world is saved and split.
     public static int KonsoleWSalonie;
-    static void KonsolaWSalonie(string tag, Vector3[] miejsca)
+    static void KonsolaWSalonie(string tag, Vector3 scianaTv, List<BraxSeat> miejsca)
     {
-        const float lawa = .40f, x = -4.33f;
-        var konsola = ModelKonsoli("konsola_braxhorn_play", tag + " | BRAXHORN PLAY konsola", new Vector3(x, lawa, -4.86f), 90f, true);
-        var pad = ModelKonsoli("pad_braxhorn_play", tag + " | BRAXHORN PLAY pad", new Vector3(x, lawa, -5.23f), 90f, false);
-        var pilot = ModelKonsoli("pilot_braxhorn_vision", tag + " | pilot BRAXHORN VISION", new Vector3(x, lawa, -4.49f), 180f, true);
-        if (!konsola || !pilot || !pad || miejsca.Length < 2)
-            throw new System.InvalidOperationException("Willa 1: brak wyposażenia BRAXHORN PLAY lub miejsc przed TV");
+        // Centre the three pieces on the free end of the 50 cm deep hearth, beyond the fire.
+        const float x = -4.33f, lawa = .40f;
+        var konsola = ModelKonsoli("konsola_braxhorn_play", tag + " | BRAXHORN PLAY konsola", new Vector3(x, lawa, -4.84f), 90f, true);
+        var pad = ModelKonsoli("pad_braxhorn_play", tag + " | BRAXHORN PLAY pad", new Vector3(x, lawa, -5.21f), 90f, false);
+        var pilot = ModelKonsoli("pilot_braxhorn_vision", tag + " | pilot BRAXHORN VISION", new Vector3(x, lawa, -4.47f), 180f, true);
         var k = Punkt(tag + " | salon: telewizor, pilot, konsola BRAXHORN PLAY (BraxChampionsKonsolaSalon)", Vector3.zero);
         var c = k.gameObject.AddComponent<BraxChampionsKonsolaSalon>();
         c.nazwa = tag;
-        c.tvLokal = new Vector3(-4.58f, 2.2f, -6.4f);
-        c.miejscaLokalne = miejsca;
+        c.tvLokal = scianaTv;
+        // The screen mesh is baked in villa space; the screen object's transform sits at the villa origin.
+        foreach (var t in g.GetComponentsInChildren<BraxTelewizor>(true))
+        {
+            if (!t.maMiejsce || t.pion) continue;
+            var srodek = k.InverseTransformPoint(t.transform.TransformPoint(t.srodekLokalny));
+            if ((srodek - scianaTv).sqrMagnitude > .15f * .15f) continue;
+            c.telewizorSalonu = t; c.tvLokal = srodek; break;
+        }
+        c.miejscaSalonu = miejsca.ToArray();
+        c.miejscaLokalne = miejsca.ConvertAll(s => k.InverseTransformPoint(s.transform.position)).ToArray();
         c.pad = pad ? pad.transform : null;
+        c.obudowa = konsola ? konsola.transform : null;
+        c.pilot = pilot ? pilot.transform : null;
         if (konsola) foreach (var r in konsola.GetComponentsInChildren<Renderer>(true)) if (r.name.StartsWith("BX_Dioda")) { c.diodaKonsoli = r; r.enabled = false; }
         KonsoleWSalonie++;
-        Debug.Log("MISTRZOWIE_WILLA_KONSOLA " + tag + " konsola=" + (konsola != null) + " pad=" + (pad != null));
+        Debug.Log("MISTRZOWIE_WILLA_KONSOLA " + tag + " konsola=" + (konsola != null) + " pad=" + (pad != null) + " pilot=" + (pilot != null) + " tv=" + (c.telewizorSalonu != null) + " miejsca=" + miejsca.Count);
+    }
+
+    // Check the actual saved objects. Static counters do not survive the separate Unity processes.
+    public static void SprawdzKonsole(UnityEngine.SceneManagement.Scene scene)
+    {
+        var znalezione = new List<BraxChampionsKonsolaSalon>();
+        foreach (var root in scene.GetRootGameObjects())
+            znalezione.AddRange(root.GetComponentsInChildren<BraxChampionsKonsolaSalon>(true));
+        var problemy = new List<string>();
+        if (znalezione.Count != 1) problemy.Add("liczba stanowisk " + znalezione.Count);
+        foreach (var k in znalezione)
+        {
+            if (k.nazwa != Nazwy[0] || !k.enabled || !k.gameObject.activeInHierarchy) problemy.Add("nieaktywne stanowisko lub błędna willa");
+            var tv = k.telewizorSalonu;
+            if (!tv || !tv.maMiejsce || !tv.GetComponent<Renderer>() || !tv.obraz || tv.pion ||
+                tv.gameObject.scene != scene || !tv.gameObject.activeInHierarchy ||
+                (tv.transform.TransformPoint(tv.srodekLokalny) - k.transform.TransformPoint(k.tvLokal)).sqrMagnitude > .01f)
+                problemy.Add("ekran nad kominkiem");
+            if (!k.pad || !k.obudowa || !k.pilot) problemy.Add("modele konsoli, pada lub pilota");
+            var unikalne = new HashSet<BraxSeat>();
+            if (k.miejscaSalonu == null || k.miejscaLokalne == null) { problemy.Add("brak miejsc BRAXHORN PLAY"); continue; }
+            if (k.miejscaSalonu.Length != 5 || k.miejscaLokalne.Length != 5) problemy.Add("oczekiwano 4 miejsc na sofie i fotela");
+            foreach (var s in k.miejscaSalonu)
+            {
+                if (!s || !unikalne.Add(s) || s.lie || s.gameObject.scene != scene) { problemy.Add("błędne siedzisko"); continue; }
+                var doTv = k.tvLokal - k.transform.InverseTransformPoint(s.transform.position);
+                doTv.y = 0f;
+                if (doTv.magnitude < 2.5f || doTv.magnitude > 4.5f ||
+                    Vector3.Dot(k.transform.InverseTransformDirection(s.transform.forward), doTv.normalized) < .90f)
+                    problemy.Add("odległość lub kierunek siedziska " + s.label);
+            }
+        }
+        if (problemy.Count > 0)
+            BraxBuildQuality.Issue(new InvalidOperationException("MISTRZOWIE_KONSOLA_BŁĄD " + string.Join(", ", problemy)));
+        else Debug.Log("MISTRZOWIE_KONSOLA_OK WILLA 1 · WZGÓRZE · TV, pilot, konsola, pad, sofa x4, fotel");
     }
     static GameObject ModelKonsoli(string plik, string nazwa, Vector3 at, float yaw, bool statyczny)
     {
@@ -835,12 +878,13 @@ public static partial class BraxChampionsWille
         Modele++; return go;
     }
 
-    static void Siedz(GameObject o, Vector3 at, Vector3 f, string label)
+    static BraxSeat Siedz(GameObject o, Vector3 at, Vector3 f, string label)
     {
-        if (!o) return;
-        W.Siedzisko(at, f, label); Siedziska++;
+        if (!o) return null;
+        var miejsce = W.Siedzisko(at, f, label); Siedziska++;
         float y0 = at.y >= pietro ? pietro : 0f, h = Mathf.Max(.2f, at.y - y0);
         W.Kolizja(new Vector3(at.x, y0 + h * .5f, at.z), new Vector3(.75f, h, .75f), Quaternion.identity);
+        return miejsce;
     }
     static GameObject Model(string path, string label, Vector3 at, float yaw, bool centre = false) => Place(path, label, at, yaw, centre ? 1 : 0, 0f);
     static GameObject ModelTop(string path, string label, Vector3 at, float ceilingY) => Place(path, label, at, 0f, 2, ceilingY);

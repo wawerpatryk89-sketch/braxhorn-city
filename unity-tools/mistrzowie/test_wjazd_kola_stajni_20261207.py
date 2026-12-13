@@ -51,7 +51,33 @@ class PoboczaDrogiZMiasta(unittest.TestCase):
         self.assertIn("var ku = k == 0 ? -odDrogi : k == 2 ? odDrogi : Vector3.up;", self.f)
         # the kerbs it follows: Wjazd's (30 cm wide, their top 12 cm over the asphalt)
         self.assertIn("const float kw = .3f, kh = .12f, linia = .12f;", TOR)
-        self.assertIn("new Vector3(l - .006f, kh + .08f, kw)", TOR)
+        # Continuous quads follow the asphalt profile at the same one-metre stations.
+        entrance = TOR[TOR.index("static void Wjazd(Transform g,"):TOR.index("// the car park's kerbs:")]
+        self.assertIn("for (float x = DrogaX1; x > ParkingX1; x -= 1f)", entrance)
+        self.assertIn("float xb = Mathf.Max(x - 1f, ParkingX1);", entrance)
+        self.assertIn("float ya = Droga(xa, DrogaZ, out _), yb = Droga(xb, DrogaZ, out _);", entrance)
+        self.assertIn("new Vector3(xa, ya + wysokosc, z0)", entrance)
+        self.assertIn("new Vector3(xb, yb + wysokosc, z1)", entrance)
+        self.assertIn("b.Quad(mat, a, e, c, d);", entrance)
+        self.assertIn("Vector3.down * (wysokosc + .08f)", entrance)
+        self.assertIn("foreach (float sg in new[] { -1f, 1f })", entrance)
+        self.assertIn("float zc = DrogaZ + sg * (DrogaPol + kw * .5f);", entrance)
+        self.assertIn("PasNaDrodze(kraweznik, x, xb, zc - kw * .5f, zc + kw * .5f, kh, true);", entrance)
+        self.assertIn("za = DrogaZ + sg * DrogaPol, zk = za + sg * kw", self.f)
+
+        def scalar(name, source):
+            return float(re.search(r"\b" + name + r"\s*=\s*(-?[.\d]+)f", source).group(1))
+
+        axis, half = scalar("DrogaZ", TOR), scalar("DrogaPol", TOR)
+        width = scalar("kw", entrance)
+        self.assertEqual(scalar("kh", entrance), scalar("kraw", self.f))
+        for side, limits in [(-1, (924.7, 925.0)), (1, (932.0, 932.3))]:
+            centre = axis + side * (half + width / 2)
+            edge = axis + side * half
+            collider = sorted((edge, edge + side * scalar("kw", self.f)))
+            for mesh, physical, expected in zip((centre - width / 2, centre + width / 2), collider, limits):
+                self.assertAlmostEqual(mesh, expected)
+                self.assertAlmostEqual(mesh, physical)
 
 
 class KolaKlasykow(unittest.TestCase):

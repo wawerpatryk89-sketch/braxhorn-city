@@ -272,8 +272,8 @@ public static class BraxChampionsLasKladow
     public const float LasOdbicie = 0f, LasSzorstkosc = 1f;
     public static readonly Color LasBarwa = new Color(.94f, 1f, .86f);
     static Material wspolny;
-    /// <summary>The forest's one material for every forest of the region (the track's, the station's): made once per build
-    /// (a second Material() would delete the asset the first forest already uses).</summary>
+    const string SciezkaMaterialu = Out + "/Materials/tor_kladow_las.mat";
+    /// <summary>One persistent material for the track and the station, including between editor processes.</summary>
     public static Material Wspolny() => wspolny ? wspolny : (wspolny = Material());
 
     public static Material Material()
@@ -281,19 +281,60 @@ public static class BraxChampionsLasKladow
         var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(Atlas);
         // without its atlas the forest is left out and said so - the track itself is built all the same
         if (!tex) { Debug.LogWarning("DO POPRAWKI MISTRZOWIE_TOR_KLADOW_LAS no atlas " + Atlas + " (unity-tools/mistrzowie/las): no forest"); return null; }
-        var m = new Material(Shader.Find(BraxCityMaterials.ShaderName)) { name = "tor kładów las (karty drzew Poly Haven)", enableInstancing = true };
+        // The station can be built after a checkpoint in a different Unity process.
+        // Reuse the track's asset by path. Deleting it loses every serialized tree reference.
+        var m = AssetDatabase.LoadAssetAtPath<Material>(SciezkaMaterialu);
+        bool nowy = !m;
+        var shader = Shader.Find(BraxCityMaterials.ShaderName);
+        if (!shader) throw new InvalidOperationException("LAS: brak " + BraxCityMaterials.ShaderName);
+        if (nowy) m = new Material(shader) { name = "tor kładów las (karty drzew Poly Haven)", enableInstancing = true };
+#if UNITY_EDITOR
+        else if (m.shader != shader) m.shader = shader;
+#endif
         m.mainTexture = tex; m.SetColor("_Color", LasBarwa);
         m.SetFloat("_VertexTint", 1f); m.SetFloat("_Metallic", 0f); m.SetFloat("_Roughness", LasSzorstkosc);
         m.SetFloat("_ReflectionStrength", LasOdbicie);
         m.SetFloat("_AlphaClip", 1f); m.SetFloat("_Cutoff", .5f); m.SetFloat("_Cull", 0f);
         m.SetOverrideTag("RenderType", "TransparentCutout"); m.renderQueue = 2450;
         Directory.CreateDirectory(Out + "/Materials");
-        string path = Out + "/Materials/tor_kladow_las.mat";
-        if (AssetDatabase.LoadAssetAtPath<Material>(path)) AssetDatabase.DeleteAsset(path);
-        AssetDatabase.CreateAsset(m, path);
+        if (nowy) AssetDatabase.CreateAsset(m, SciezkaMaterialu);
+#if UNITY_EDITOR
+        else { EditorUtility.SetDirty(m); AssetDatabase.SaveAssetIfDirty(m); }
+#endif
         wspolny = m;
         return m;
     }
+
+#if UNITY_EDITOR
+    public static void SprawdzMaterial(UnityEngine.SceneManagement.Scene scene)
+    {
+        var m = AssetDatabase.LoadAssetAtPath<Material>(SciezkaMaterialu);
+        var tex = AssetDatabase.LoadAssetAtPath<Texture2D>(Atlas);
+        // SunShadows swaps the foundation shader for the region shader on the same material.
+        if (!m || !tex || !m.shader || (m.shader.name != BraxCityMaterials.ShaderName &&
+            m.shader.name != BraxChampionsExplorer.ShadowShader) || ShaderUtil.ShaderHasError(m.shader)
+            || m.mainTexture != tex || !m.HasProperty("_AlphaClip") || m.GetFloat("_AlphaClip") < .5f)
+            throw new InvalidOperationException("LAS: nieprawidłowy materiał, shader lub atlas drzew " + SciezkaMaterialu);
+        int drzewa = 0, podszyt = 0, dworzec = 0;
+        foreach (var root in scene.GetRootGameObjects())
+        {
+            if (!root.name.StartsWith("MIASTO MISTRZÓW | TOR DO KŁADÓW", StringComparison.Ordinal)
+                && !root.name.StartsWith(BraxChampionsLasDworca.Nazwa, StringComparison.Ordinal)) continue;
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (r.name.StartsWith("TOR DO KŁADÓW | las: drzewa ", StringComparison.Ordinal)) drzewa++;
+                else if (r.name.StartsWith("TOR DO KŁADÓW | las: podszyt ", StringComparison.Ordinal)) podszyt++;
+                else if (r.name.StartsWith("LAS DWORCA | drzewa ", StringComparison.Ordinal)) dworzec++;
+                else continue;
+                if (r.sharedMaterial != m)
+                    throw new InvalidOperationException("LAS: utracony materiał " + r.name + " w " + scene.name);
+            }
+        }
+        if (drzewa == 0 || podszyt == 0 || dworzec == 0)
+            throw new InvalidOperationException("LAS: brak siatek, tor " + drzewa + ", podszyt " + podszyt + ", dworzec " + dworzec);
+        Debug.Log("MISTRZOWIE_LAS_MATERIAL_OK scene=" + scene.name + " trees=" + drzewa + " understory=" + podszyt + " station=" + dworzec);
+    }
+#endif
 
     sealed class Paczka { public readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); public readonly List<Vector2> uv = new List<Vector2>(); public readonly List<Color> c = new List<Color>(); public readonly List<int> t = new List<int>(); public readonly List<Drzewo> pnie = new List<Drzewo>(); }
 
@@ -349,8 +390,7 @@ public static class BraxChampionsLasKladow
             mesh.SetVertices(p.v); mesh.SetNormals(p.n); mesh.SetUVs(0, p.uv); mesh.colors = p.c.ToArray(); mesh.SetTriangles(p.t, 0);
             mesh.RecalculateBounds();
             string path = Folder + "/" + plik + ".asset";
-            if (AssetDatabase.LoadAssetAtPath<Mesh>(path)) AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(mesh, path);
+            BraxZapisAssetu.Utworz(mesh, path);
             var go = new GameObject("TOR DO KŁADÓW | las: drzewa " + cx + "," + cz); go.transform.SetParent(grupa, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.On; r.receiveShadows = true;
@@ -380,8 +420,7 @@ public static class BraxChampionsLasKladow
             mesh.SetVertices(p.v); mesh.SetNormals(p.n); mesh.SetUVs(0, p.uv); mesh.colors = p.c.ToArray(); mesh.SetTriangles(p.t, 0);
             mesh.RecalculateBounds();
             string path = Folder + "/" + plik + ".asset";
-            if (AssetDatabase.LoadAssetAtPath<Mesh>(path)) AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(mesh, path);
+            BraxZapisAssetu.Utworz(mesh, path);
             var go = new GameObject("TOR DO KŁADÓW | las: podszyt " + cx + "," + cz); go.transform.SetParent(grupaP, false);
             go.AddComponent<MeshFilter>().sharedMesh = mesh;
             var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = true;

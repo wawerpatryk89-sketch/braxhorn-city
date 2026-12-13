@@ -241,24 +241,25 @@ public static partial class BraxChampionsWille
         MM(black, -4.58f, -4.56f, .48f, .98f, -7.4f, -5.4f, false);
         MM(fire, -4.56f, -4.54f, .56f, .62f, -7.15f, -5.65f, false);
         W.Lampa(tag + " | kominek", new Vector3(-3.9f, .7f, -6.4f), .7f, 5f * K, new Color(1f, .55f, .22f));
-        BraxKatalog.Tv(c, new Vector3(-4.58f, 2.2f, -6.4f), Vector3.right, 85f, 1, false, tag + " salon TV");
-        // The other end of this bench is reserved for the pad, console and remote.
+        var scianaTv = new Vector3(-4.58f, 2.2f, -6.4f);
+        BraxKatalog.Tv(c, scianaTv, Vector3.right, 85f, 1, false, tag + " salon TV");
+        // The north end now holds the console, controller and remote. Only the south end is a seat.
         W.Siedzisko(new Vector3(-4.3f, .40f, -8.1f), Vector3.right, "ŁAWA PRZY KOMINKU"); Siedziska++;
         BraxKatalog.Rug(c, new Vector3(-2.6f, 0f, -6.4f), Vector3.forward, 4.0f, 3.8f, false);
-        var miejscaTv = new System.Collections.Generic.List<Vector3>();
-        var siedz = c.seat;
-        c.seat = (punkt, kierunek, nazwa) => { miejscaTv.Add(punkt); siedz?.Invoke(punkt, kierunek, nazwa); };
-        try { BraxKatalog.Sofa(c, new Vector3(-.9f, .012f, -6.4f), Vector3.left, 3.2f, 1, "sofa"); }
-        finally { c.seat = siedz; }
+        // Capture the actual cushion positions from the catalogue, never approximate them by a grid.
+        var miejscaTv = new System.Collections.Generic.List<BraxSeat>(5);
+        var zwykleSiedzenie = c.seat;
+        c.seat = (p, f, l) => { miejscaTv.Add(W.Siedzisko(p, f, l)); Siedziska++; };
+        try { BraxKatalog.Sofa(c, new Vector3(-.9f, .012f, -6.4f), Vector3.left, 3.2f, 1, "SOFA · BRAXHORN PLAY"); }
+        finally { c.seat = zwykleSiedzenie; }
         Model("HotelSobczak/coffee_table_round_01/coffee_table_round_01_2k.gltf", "stolik kawowy", new Vector3(-2.6f, .012f, -6.4f), 0f);
         W.Kolizja(new Vector3(-2.6f, .2f, -6.4f), new Vector3(1.0f, .4f, 1.0f), Quaternion.identity);
-        var doTv = new Vector3(-4.58f + 2.6f, 0f, -6.4f + 8.7f).normalized;
-        var fotelTv = Model("ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel do konsoli",
-            new Vector3(-2.6f, .012f, -8.7f), Mathf.Atan2(doTv.x, doTv.z) * Mathf.Rad2Deg);
-        var miejsceTv = new Vector3(-2.6f, .45f, -8.7f);
-        Siedz(fotelTv, miejsceTv, doTv, "FOTEL");
-        if (fotelTv) miejscaTv.Add(miejsceTv);
-        KonsolaWSalonie(tag, miejscaTv.ToArray());
+        var fotelTv = new Vector3(-2.6f, .45f, -8.7f);
+        var doTv = Vector3.ProjectOnPlane(scianaTv - fotelTv, Vector3.up).normalized;
+        var obrotTv = Mathf.Atan2(doTv.x, doTv.z) * Mathf.Rad2Deg;
+        var fotel = Siedz(Model("ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel do konsoli", new Vector3(fotelTv.x, .012f, fotelTv.z), obrotTv), fotelTv, doTv, "FOTEL · BRAXHORN PLAY");
+        if (fotel) miejscaTv.Add(fotel);
+        KonsolaWSalonie(tag, scianaTv, miejscaTv);
         Siedz(Model("ArenaLobby/modern_arm_chair_01/modern_arm_chair_01_2k.gltf", "fotel", new Vector3(-2.6f, .012f, -4.1f), 180f), new Vector3(-2.6f, .45f, -4.1f), Vector3.back, "FOTEL");
         foreach (float x in new[] { 2.0f, 3.6f })
             Siedz(Model("HotelSobczak/mid_century_lounge_chair/mid_century_lounge_chair_2k.gltf", "fotel przy szybie", new Vector3(x, 0f, -8.4f), 180f), new Vector3(x, .42f, -8.4f), Vector3.back, "FOTEL");

@@ -66,6 +66,12 @@ public static class BraxChampionsTelebimTor
             cam.allowHDR = false; cam.allowMSAA = false; cam.depth = -10f;
             kamery[i] = cam; Kamer++;
         }
+        var poklad = new GameObject("TOR DO KŁADÓW | kamera pokładowa").AddComponent<Camera>();
+        poklad.transform.SetParent(t.transform, false);
+        poklad.enabled = false; poklad.fieldOfView = 60f;
+        poklad.nearClipPlane = .06f * K; poklad.farClipPlane = 350f * K;
+        poklad.allowHDR = false; poklad.allowMSAA = false; poklad.depth = -10f;
+        t.pokladowa = poklad;
         t.kamery = kamery; t.wyscig = w; t.ramka = Ramka * K;
         var taras = EkranTarasu(g);
         t.ekrany = new[] { telebim, taras };
@@ -76,7 +82,7 @@ public static class BraxChampionsTelebimTor
         return t;
     }
 
-    /// <summary>The live screens' surface: a dark glass whose light is the picture (its emission map, set by BraxChampionsTelebim).</summary>
+    /// <summary>Both screens sample the same live feed without adding scene lighting to the picture.</summary>
     static Material ekranMat;
     public static Material MaterialEkranu()
     {

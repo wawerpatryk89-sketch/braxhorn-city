@@ -444,6 +444,14 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
     {
         if (naAuto && samochod)
         {
+            if (drzwi && drzwi.pokazSilnik && drzwi.silnik)
+            {
+                float znak = drzwi.tylnySilnik ? -1f : 1f;
+                oko = samochod.TransformPoint(new Vector3(-.65f, 1.78f, znak * 2.44f) * drzwi.skala);
+                var celSilnika = samochod.TransformPoint(new Vector3(0f, .64f, znak * 1.28f) * drzwi.skala);
+                obrot = Quaternion.LookRotation(celSilnika - oko, Vector3.up);
+                return;
+            }
             oko = okoAuta; var d = celAuta - okoAuta;
             obrot = d.sqrMagnitude > 1e-6f ? Quaternion.LookRotation(d, Vector3.up) : Quaternion.identity;
             return;
@@ -593,9 +601,22 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         long cena = sprzedaz && !string.IsNullOrEmpty(plik) ? sprzedaz.Cena(plik) : -1;
         bool zDrzwiami = drzwi && drzwi.Dostepne;
         float spojrz = zDrzwiami ? (akcje - p) * .48f : akcje;
+        float szerDrzwi = akcje - spojrz - p;
+        if (zDrzwiami && drzwi.pokrywa && drzwi.silnik)
+        {
+            spojrz = (akcje - 2f * p) / 3f;
+            szerDrzwi = spojrz;
+            if (ui.Przycisk(new Rect(ax + 2f * (spojrz + p), y, spojrz, h),
+                drzwi.pokazSilnik ? "ZAMKNIJ" : "SILNIK", Grafit, U.Krem, true, false, Ramka))
+            {
+                drzwi.pokazSilnik = !drzwi.pokazSilnik;
+                naAuto = true;
+                Zmiana(); ruchDo = Time.unscaledTime + 1.5f;
+            }
+        }
         if (ui.Przycisk(new Rect(ax, y, spojrz, h), naAuto ? "EKRAN" : "ZOBACZ AUTO", Grafit, U.Krem, samochod, false, Ramka))
-            naAuto = !naAuto;
-        if (zDrzwiami && ui.Przycisk(new Rect(ax + spojrz + p, y, akcje - spojrz - p, h),
+        { naAuto = !naAuto; if (!naAuto && drzwi) drzwi.pokazSilnik = false; }
+        if (zDrzwiami && ui.Przycisk(new Rect(ax + spojrz + p, y, szerDrzwi, h),
             drzwi.Otwarte ? "ZAMKNIJ DRZWI" : "OTWÓRZ DRZWI", Grafit, U.Krem, true, false, Ramka))
         {
             drzwi.Ustaw(!drzwi.Otwarte);

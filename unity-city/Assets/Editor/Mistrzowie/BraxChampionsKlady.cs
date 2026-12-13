@@ -59,6 +59,8 @@ public static class BraxChampionsKlady
     {
         string p = BraxMiastoAssety.Baza + Paczka + "/_tekstury/" + nazwa + ext;
         if (!File.Exists(p)) return null;
+        var istniejaca = AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+        if (istniejaca) return istniejaca;
         AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceSynchronousImport);
         return AssetDatabase.LoadAssetAtPath<Texture2D>(p);
     }
@@ -77,8 +79,7 @@ public static class BraxChampionsKlady
         mat.SetVector("_SunDirection", BraxCityMaterials.SunDirection);
         Directory.CreateDirectory(Out + "/Materials");
         string path = Out + "/Materials/klad_" + id + ".mat";
-        if (AssetDatabase.LoadAssetAtPath<Material>(path)) AssetDatabase.DeleteAsset(path);
-        AssetDatabase.CreateAsset(mat, path);
+        BraxZapisAssetu.Utworz(mat, path);
         materialy[id] = mat; return mat;
     }
 
@@ -96,8 +97,7 @@ public static class BraxChampionsKlady
             Directory.CreateDirectory(Folder);
             var kopia = UnityEngine.Object.Instantiate(s); kopia.name = plik; kopia.RecalculateTangents();
             string path = Folder + "/" + plik + ".asset";
-            if (AssetDatabase.LoadAssetAtPath<Mesh>(path)) AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(kopia, path); s = kopia;
+            BraxZapisAssetu.Utworz(kopia, path); s = kopia;
         }
         siatki[plik] = s; return s;
     }
@@ -118,7 +118,7 @@ public static class BraxChampionsKlady
             lody.Add(new LOD(progi[Mathf.Min(i, progi.Length - 1)], new Renderer[] { r }));
             if (i == 0) tri += mesh.triangles.Length / 3;
         }
-        if (lody.Count > 1) { var lg = t.gameObject.AddComponent<LODGroup>(); lg.SetLODs(lody.ToArray()); lg.RecalculateBounds(); }
+        if (lody.Count > 1) { var lg = t.gameObject.AddComponent<LODGroup>(); lg.SetLODs(lody.ToArray()); lg.RecalculateBounds(); lg.size = Mathf.Max(lg.size, 1.9f * K); }
         return tri;
     }
 

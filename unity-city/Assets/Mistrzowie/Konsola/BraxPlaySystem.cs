@@ -80,6 +80,10 @@ public sealed class BraxPlaySystem
     int wybor, wyborUst, rankingGry;
     float kartaAnim, zakladkaAnim; float[] kartaSkala = { 1f, 1f, 1f, 1f, 1f };
     BraxPlayGra gra; int graNr = -1;
+#if UNITY_EDITOR
+    public BraxPlayGra GraTestu => gra;
+    public string StanTestu => stan.ToString();
+#endif
     readonly List<string> noweOsiagniecia = new List<string>();
     bool nowyRekord; int miejsceWRankingu;
     const float Krok_ = 1f / 60f; float akumulator;

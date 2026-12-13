@@ -55,7 +55,7 @@ class Hale(unittest.TestCase):
         self.assertIn("public const float HalaZ0 = 49.18f, HalaZ1 = 78.82f, BoksX0 = 66.18f, BoksX1 = 105.82f, ArenaX0 = -105.82f, ArenaX1 = -66.18f;", self.h)
         self.assertIn("public const float BoksDrzwiA = 84f, BoksDrzwiB = 88f, ArenaDrzwiA = -88.05f, ArenaDrzwiB = -83.95f, HalaDrzwiH = 3.1f;", self.h)
         self.assertIn("(X0, 84f, Z0, 1f), (88f, X1, Z0, 1f), (X0, 84f, Z1, -1f), (88f, X1, Z1, -1f)", self.boks)
-        # the estate's interiors are called as they are (its files are not changed), with no old model to cut
+        # the same interior passes, with no legacy model to cut
         self.assertIn("ArenaInterior(pusty, null)", self.h); self.assertIn("SalaBokserska(pusty, null)", self.h)
         self.assertIn("UnityEngine.Object.DestroyImmediate(pusty.gameObject);", self.h)
         # the bags' mesh comes from the estate's gym code; the gym's own four bags do not stay in the boxing hall
@@ -85,13 +85,23 @@ class Hale(unittest.TestCase):
         self.assertGreaterEqual(88 - 84 - 2 * .9, 2.2 - 1e-6)
         # the plot has a floor under the whole of it
         self.assertIn("pod.AddComponent<BoxCollider>().size = new Vector3(px1 - px0, .4f, pz1 - pz0);", self.h)
-        self.assertNotIn("throw", self.h.split("public static class BraxChampionsHale")[0])
+        self.assertNotIn("throw", self.h)
 
-    def test_missing_hall_stops_the_world_instead_of_keeping_an_empty_lawn(self):
+    def test_missing_hall_is_reported_on_scene_validation_and_cannot_leave_a_hole(self):
         placement = self.h.split("static void Jedna(")[1]
         self.assertLess(placement.index("DoSali("), placement.index("Zbudowane++;"))
-        self.assertIn("throw new InvalidOperationException", placement)
-        self.assertNotIn("TrawnikMiasta", placement)
+        self.assertIn("BraxBuildQuality.Warn(", placement)
+        self.assertEqual(placement.count("BraxChampionsParkCentralny.TrawnikMiasta("), 4)
+        check = self.z.split("public static void SprawdzOsiedle(")[1]
+        self.assertIn('!o.name.Contains("sam trawnik")', check)
+        self.assertIn('Dzialka(BraxChampionsHale.NazwaAreny', check)
+        self.assertIn('Klub(BraxChampionsHale.NazwaBoks1', check)
+        self.assertIn('Klub(BraxChampionsHale.NazwaBoks2', check)
+        self.assertIn('BraxBuildQuality.Issue(new InvalidOperationException', check)
+        self.assertIn('kolizja podestu oktagonu', check)
+        self.assertIn('kolizja siatki oktagonu', check)
+        self.assertIn('GetComponentsInChildren<BraxWorek>()', check)
+        self.assertIn('GetComponentsInChildren<BraxLina>()', check)
 
     def test_the_plots_are_the_ones_cut_out_of_the_foundation(self):
         c = lambda n: const(self.h, n)
@@ -261,8 +271,7 @@ class Hale(unittest.TestCase):
 
     def test_the_halls_are_built_streamed_and_on_the_map(self):
         bud = text(ED / "Mistrzowie" / "BraxChampionsBuildings.cs")
-        self.assertIn("BraxChampionsHale.Zbuduj(null);", bud)
-        self.assertIn("if(BraxChampionsHale.Zbudowane!=3) throw", bud)
+        self.assertIn("()=>BraxChampionsHale.Zbuduj(null));", bud)
         self.assertLess(bud.index("BraxChampionsSzpitalPolicja.Zbuduj(null)"), bud.index("BraxChampionsHale.Zbuduj(null)"))
         pod = text(ED / "Mistrzowie" / "BraxChampionsPodzial.cs")
         for scena, nazwa in (("Mistrzowie_Arena_2", "NazwaAreny"), ("Mistrzowie_Sala_Bokserska_1", "NazwaBoks1"), ("Mistrzowie_Sala_Bokserska_2", "NazwaBoks2")):

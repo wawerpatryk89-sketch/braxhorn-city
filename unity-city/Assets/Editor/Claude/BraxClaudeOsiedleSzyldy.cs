@@ -298,7 +298,7 @@ public static partial class BraxClaudeOsiedle
             }
             elBudynki.Add(bud);
         }
-        rep.notes.Add("szyldy premium A: 5 budynków (litery przestrzenne / kasetony / wysięgniki), stare tablice usunięte: " + tablice + ", słupki daszków Codexa: " + slupki + " kolizji wyłączonych");
+        rep.notes.Add("szyldy premium A: " + (tylkoObiekt ?? "5 budynków") + " (litery przestrzenne / kasetony / wysięgniki), stare tablice usunięte: " + tablice + ", słupki daszków Codexa: " + slupki + " kolizji wyłączonych");
         group = g0;
     }
 

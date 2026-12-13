@@ -174,7 +174,15 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
     Mesh tablicaMesh; BraxChampionsAutomatyGry.Warstwa warstwa;
 
     void OnEnable() { BraxInterakcje.Dodaj(this); }
-    void OnDisable() { BraxInterakcje.Usun(this); }
+    bool slyszal, final;
+    float poziomPunktu, skanPunktu; bool wPunkcie;
+    void OnDisable()
+    {
+        BraxInterakcje.Usun(this);
+        skanPunktu = 0f; wPunkcie = false; poziomPunktu = 0f;
+        BraxChampionsKasynoDzwieki.Tlo(transform, BraxChampionsKasynoDzwieki.P.Kolektura, 0f);
+        if (beben) BraxChampionsKasynoDzwieki.Petla(beben, BraxChampionsKasynoDzwieki.P.Mieszanie, false);
+    }
 
     void Start()
     {
@@ -234,6 +242,8 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
     {
         var w = Z.Losuj(id);
         PolozWyniki(new int[0]); pokazId = id; wynik = w; t = od; pokaz = true; powtorka = replay; brudna = true;
+        slyszal = od < 1f && Blisko(Slychac);
+        final = false;
         // 7.12 the show opens with its fanfare (seen from its start, by a player in the point)
         if (od < 1f && Blisko(Slychac)) BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Fanfara, .8f);
         // joining a running show: the balls already out are in their cups
@@ -244,6 +254,19 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
     void Update()
     {
         float dt = Mathf.Min(Time.deltaTime, .05f);
+        // Near the counter even between shows. One sound for the collection point, not one per display.
+        if (Time.unscaledTime >= skanPunktu)
+        {
+            skanPunktu = Time.unscaledTime + .2f;
+            var g = BraxChampionsGry.Gracz;
+            wPunkcie = g && (Odl(szyba, g.transform.position) < 3.8f || Odl(lada, g.transform.position) < 3.5f ||
+                            Odl(pulpit, g.transform.position) < 3f);
+        }
+        if (wPunkcie || poziomPunktu > 0f)
+        {
+            poziomPunktu = Mathf.MoveTowards(poziomPunktu, !wPunkcie ? 0f : pokaz ? .07f : .21f, dt * .52f);
+            BraxChampionsKasynoDzwieki.Tlo(transform, BraxChampionsKasynoDzwieki.P.Kolektura, poziomPunktu);
+        }
         // the clock: the live draw (Wednesday, Saturday 20:00); checked once a second
         zegar -= dt;
         if (zegar <= 0f)
@@ -258,10 +281,20 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
         }
         if (pokaz)
         {
-            t += dt;
+            // At 11 FPS the 50 ms physics cap must not slow the draw or its sounds.
+            t += Time.deltaTime;
+            bool widz = Blisko(Slychac);
+            if (widz && !slyszal)
+            {
+                slyszal = true;
+                BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Atrakcja, .58f, .84f);
+            }
             bool miesza = t > Z.intro && t < Z.StartKuli(Z.losowane - 1) + Z.wyjscie;
             Mieszaj(dt, miesza);
-            if (beben) BraxChampionsKasynoDzwieki.Petla(beben, BraxChampionsKasynoDzwieki.P.Mieszanie, miesza);   // 5.12 the blower and the balls
+            // The motor starts under the title, then reaches full speed as the air jets start.
+            bool rozruch = t <= Z.intro;
+            if (beben) BraxChampionsKasynoDzwieki.Petla(beben, BraxChampionsKasynoDzwieki.P.Mieszanie,
+                widz && (rozruch || miesza), rozruch ? .42f : .92f, rozruch ? .68f : 1f);
             for (int k = 0; k < wynik.Length && k < cele.Length; k++)
             {
                 float s = Z.StartKuli(k); int i = wynik[k] - 1;
@@ -285,13 +318,20 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
                 kule[i].localPosition = p[i];
             }
             if (t >= Z.Program) { pokaz = false; brudna = true; if (beben) BraxChampionsKasynoDzwieki.Petla(beben, BraxChampionsKasynoDzwieki.P.Mieszanie, false); }
-            Tablicuj();
+            if (!final && t >= Z.Koniec)
+            {
+                final = true;
+                if (widz) BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Bonus, .65f, .9f);
+            }
+            // The board contains no running counter. Rebuild only when the title or a number changes.
+            if (pokaz && brudna) { Tablicuj(); brudna = false; }
         }
         else if (!Spokoj()) Mieszaj(dt, false);
         // the camera: 15 frames a second while a show runs near the player; one frame when the board changes
         if (kamera && rt)
         {
             bool blisko = Blisko(60f);
+            if (pokaz && !Blisko(22f) && Time.unscaledTime < nastepnaKlatka + .13f) blisko = false;
             if (pokaz && blisko && Time.unscaledTime >= nastepnaKlatka) { nastepnaKlatka = Time.unscaledTime + 1f / 15f; Klatka(t < Z.Koniec ? ujecieBeben : ujecieTablica); }
             else if (!pokaz && brudna && blisko) { brudna = false; Tablicuj(); Klatka(ujecieTablica); }
         }
@@ -519,6 +559,7 @@ public sealed class BraxChampionsLototo : MonoBehaviour, IBraxInterakcja
                 PlayerPrefs.SetString(Z.klucz, Zasady.Zapisz(zostaja)); PlayerPrefs.Save();
                 if (suma > 0) BraxPortfel.Wplac(suma, Z.nazwa + " · wygrana (" + best + " trafień)");
                 // 7.12 the check of the coupons is heard: a win's bells (the jackpot's fanfare), or the notes of nothing won
+                BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Skan, .52f, 1.12f);
                 BraxChampionsKasynoDzwieki.Ekran(suma <= 0 ? BraxChampionsKasynoDzwieki.D.Przegrana : kumulacja ? BraxChampionsKasynoDzwieki.D.WygranaDuza : BraxChampionsKasynoDzwieki.D.Wygrana, suma > 0 ? 1f : .6f);
                 BraxChampionsGry.Pokaz(suma > 0 ? (kumulacja ? "KUMULACJA! " + best + " TRAFIEŃ · " : "WYGRANA · " + best + " TRAFIEŃ · ") + suma + " ZŁ" : Z.nazwa + " · " + n + " KUPON(Y) BEZ WYGRANEJ · NAJWIĘCEJ TRAFIEŃ: " + best, 3.5f);
                 Debug.Log("LOTOTO_SPRAWDZENIE kupony=" + n + " trafienia_max=" + best + " wygrana=" + suma);

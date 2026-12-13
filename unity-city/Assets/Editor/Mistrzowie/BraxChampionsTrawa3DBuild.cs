@@ -84,7 +84,11 @@ public static class BraxChampionsTrawa3DBuild
             try
             {
                 var t = new int[mesh.subMeshCount][];
-                for (int i = 0; i < t.Length; i++) t[i] = mesh.GetTriangles(i);
+                for (int i = 0; i < t.Length; i++)
+                {
+                    var topology = mesh.GetTopology(i);
+                    t[i] = topology == MeshTopology.Triangles || topology == MeshTopology.Quads ? mesh.GetTriangles(i) : Array.Empty<int>();
+                }
                 d = (mesh.vertices, t);
             }
             catch (Exception) { unreadable++; d = (null, null); }

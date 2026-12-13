@@ -328,11 +328,8 @@ STACJA_MOUTHS=[_m1,_m2];STACJA_CORNERS=_c1+_c2
 DRIVE_MOUTHS=DRIVE_MOUTHS+STACJA_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+[STACJA_SITE]+STACJA_STRIPS+STACJA_CORNERS
 
-# Owner 7.12.2026 18:25-18:56 ("Kopiuj z miasta R1 szpital i komisariat. Tylko coś tam trochę zmieni ... że nie był taki sam",
-# "Zrób to, co masz. Stację, szpital, policję"): the hospital (40 x 22 m of the world) and the police station (34 x 20 m)
-# built by Miasto R1's own generator on the SOUTH side of road Z935 (its buildings front +z), north of the hotels' plots,
-# their fronts on the sidewalk's inner edge (z 918). R1's floor lies 0.15 high, under the city's lawn (0.16 x K): the
-# foundation lays nothing under them. Must match the C# (BraxChampionsSzpitalPolicja; test_szpital_policja_20261207.py).
+# Osiedle A: 40 x 30 m, 2 m po bokach i z tyłu, 4 m na dojście od Z935.
+# Przy niedostępności źródeł R2 BraxChampionsSzpitalPolicja wypełnia wolne pasy wokół budynków R1.
 SLUZBY_FRONT_Z=918.0
 SZPITAL_SITE=(850.0,SLUZBY_FRONT_Z-36.0/K,44.0/K,36.0/K)
 POLICJA_SITE=(1010.0,SLUZBY_FRONT_Z-36.0/K,44.0/K,36.0/K)

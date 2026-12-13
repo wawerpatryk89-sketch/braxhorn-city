@@ -188,7 +188,9 @@ public static class BraxChampionsBuild
                 report.playerClips=BraxChampionsExplorer.SprawdzKlipyWodne(gotowa,out report.playerWaterClips);
                 report.rendererCount=gotowa.GetRootGameObjects().Sum(o=>o.GetComponentsInChildren<Renderer>(true).Length);
                 report.explorationSceneReloadPassed=true;
-                CheckAssets(gotowa); // advisory: actual restored main scene, not just a renderer count
+                CheckAssets(gotowa);
+                BraxChampionsLasKladow.SprawdzMaterial(gotowa);
+                SprawdzPortITor(gotowa);
                 report.checks.Add("STAGE 2 OF 2: the world of this commit restored from stage 1 ("+BraxChampionsPodzial.Sceny().Length+
                     " area scenes) - generation skipped, the APK only");
                 BuildExplorationApk();
@@ -273,7 +275,7 @@ public static class BraxChampionsBuild
                 BraxBuildQuality.Issue(new InvalidOperationException(
                     "The owner-supplied premium VIP 2K GLB must be imported before final arena acceptance: "+BraxChampionsVIPSeats.SourcePath));
             if(!skipWalkChecks)CheckExteriorAccess();CheckAssets(scene);AssetDatabase.SaveAssets();
-            SprawdzZabudowe(scene);
+            SprawdzPrzeniesienie(scene);
             if(!EditorSceneManager.SaveScene(scene))throw new IOException("Scene save failed");
             if(postep)BraxChampionsPostep.Czesc1Gotowa(stanRaportu());
             }
@@ -672,57 +674,46 @@ public static class BraxChampionsBuild
         }
     }
 
-    // Read back the actual objects, including after a restart between the world stages.
-    // A lawn, the fallback for a failed generator, has no building volume.
-    static void SprawdzZabudowe(Scene scene)
+    // Check the actual scene, not static counters reset at the next Unity process.
+    // The second check is on the serialized exploration scene, before its roots move to area scenes.
+    static void KontrolaJakosci(Action sprawdz)
     {
-        var roots=scene.GetRootGameObjects();
-        var salony=roots.SelectMany(o=>o.GetComponentsInChildren<BraxChampionsKonsolaSalon>(true)).ToArray();
-        if(salony.Length!=1 || !salony[0].pad || salony[0].miejscaLokalne.Length<2)
-            throw new InvalidOperationException("Willa 1: brak salonu BRAXHORN PLAY, pada lub miejsc przed TV");
-        var tv=roots.SelectMany(o=>o.GetComponentsInChildren<BraxChampionsTelebim>(true)).ToArray();
-        if(tv.Length!=1 || !tv[0].wyscig || tv[0].kamery.Length!=7 || tv[0].kamery.Any(c=>!c || c.enabled) ||
-           tv[0].ekrany.Length!=2 || tv[0].ekrany.Any(r=>!r || !r.sharedMaterial || !r.sharedMaterial.shader ||
+        try { sprawdz(); }
+        catch (Exception e) { BraxBuildQuality.Issue(e); }
+    }
+
+    static void SprawdzPrzeniesienie(Scene scene)
+    {
+        BraxChampionsZOsiedla.SprawdzOsiedle(scene);
+        BraxChampionsWille.SprawdzKonsole(scene);
+        KontrolaJakosci(() => BraxSalonKolekcja.Sprawdz(scene));
+        BraxChampionsLasKladow.SprawdzMaterial(scene);
+        SprawdzPortITor(scene);
+        foreach(string id in new[]{"T15","T16","T19"})
+            if(!scene.GetRootGameObjects().Any(o=>o.name.StartsWith(id+" | ", StringComparison.Ordinal)
+                && o.GetComponentsInChildren<MeshRenderer>(true).Any(r=>r.enabled && r.bounds.size.y>1.6f)))
+                BraxBuildQuality.Issue(new InvalidOperationException("Brak wieżowca "+id+" po zapisie"));
+    }
+
+    static void SprawdzPortITor(Scene scene)
+    {
+        BraxChampionsHarbour.SprawdzStatki(scene);
+        KontrolaJakosci(() => BraxKontrolaToru.Sprawdz(scene));
+        var tv=scene.GetRootGameObjects().SelectMany(o=>o.GetComponentsInChildren<BraxChampionsTelebim>(true)).ToArray();
+        if(tv.Length!=1 || !tv[0].wyscig || !tv[0].pokladowa || tv[0].pokladowa.enabled ||
+           tv[0].wyscig.rywale==null || tv[0].wyscig.rywale.Length!=4 || tv[0].wyscig.rywale.Any(x=>!x) ||
+           tv[0].kamery==null || tv[0].kamery.Length!=7 ||
+           tv[0].kamery.Any(c=>!c || c.enabled || c==tv[0].pokladowa) || tv[0].kamery.Distinct().Count()!=7 ||
+           tv[0].ekrany==null || tv[0].ekrany.Length!=2 || tv[0].ekrany[0]==tv[0].ekrany[1] ||
+           tv[0].ekrany.Any(r=>!r || !r.sharedMaterial || !r.sharedMaterial.shader ||
                r.sharedMaterial.shader.name!="Braxhorn/Mistrzowie/Telebim"))
-            throw new InvalidOperationException("Tor quadów: brak transmisji, kamer lub ekranów po zapisie");
-        GameObject Wymagany(string prefix)
-        {
-            var matches=roots.Where(o=>o.name.StartsWith(prefix,StringComparison.Ordinal) && o.activeSelf
-                && o.GetComponentsInChildren<MeshRenderer>(true).Any(m=>m.enabled && m.bounds.size.y>1.6f)).ToArray();
-            if(matches.Length!=1) throw new InvalidOperationException("OSIEDLE: "+prefix+" — oczekiwano jednej zabudowanej działki, jest "+matches.Length);
-            return matches[0];
-        }
-        void Domy(string prefix,int count)
-        {
-            for(int i=1;i<=count;i++)
-            {
-                var dom=Wymagany(prefix+i.ToString("00")+" ");
-                if(!dom.GetComponentInChildren<Collider>(true)) throw new InvalidOperationException("OSIEDLE: dom bez kolizji "+dom.name);
-            }
-        }
-        Domy(BraxChampionsOsiedlePolnoc.NazwaDomu,BraxChampionsOsiedlePolnoc.Domow);
-        Domy(BraxChampionsOsiedleMorze.NazwaDomu,BraxChampionsOsiedleMorze.Domow);
-        foreach(var id in new[]{"T15","T16","T19"}) Wymagany(id+" | ");
-        Wymagany(BraxChampionsDomWawerow.Nazwa);
-        Wymagany(BraxChampionsParkCentralny.Nazwa);
-        Wymagany(BraxChampionsStacjaPaliw.Nazwa);
-        Wymagany(BraxChampionsHale.NazwaAreny);
-        Wymagany(BraxChampionsHale.NazwaBoks1);
-        Wymagany(BraxChampionsHale.NazwaBoks2);
-        var uslugi=Wymagany(BraxChampionsSzpitalPolicja.Nazwa);
-        foreach(string typ in new[]{"szpital","komisariat"})
-        {
-            var budynek=uslugi.transform.Find("Osiedle A | "+typ);
-            if(!budynek || !budynek.GetComponentsInChildren<MeshRenderer>(true).Any(m=>m.bounds.size.y>1.6f)
-                || !budynek.GetComponentInChildren<BraxCityDoor>(true))
-                throw new InvalidOperationException("OSIEDLE: brak bryły lub drzwi "+typ);
-        }
-        Debug.Log("MISTRZOWIE_OSIEDLE_OK domy 13+13, dom Wawerów, park, stacja, szpital, policja, Arena 2 i oba kluby");
+            BraxBuildQuality.Issue(new InvalidOperationException("Tor quadów: sprawdź 7 kamer, kamerę pokładową, rywali i oba telebimy po zapisie"));
     }
 
     static void SplitIntoAreas(Report report)
     {
-        SprawdzZabudowe(SceneManager.GetActiveScene());
+        SprawdzPrzeniesienie(SceneManager.GetActiveScene());
+        KontrolaJakosci(() => BraxClaudeOsiedle.SprawdzSluzby(SceneManager.GetActiveScene()));
         try
         {
             int areas=BraxChampionsPodzial.Podziel(BraxChampionsExplorer.ScenePath);
@@ -739,6 +730,21 @@ public static class BraxChampionsBuild
 
     static void BuildExplorationApk()
     {
+        var miasto = SceneManager.GetSceneByPath(BraxChampionsExplorer.ScenePath);
+        if (!miasto.IsValid() || !miasto.isLoaded)
+            miasto = EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath, OpenSceneMode.Single);
+        BraxChampionsWille.SprawdzKonsole(miasto);
+        KontrolaJakosci(() => BraxClaudeOsiedle.SprawdzSluzby(miasto));
+        var salonPath = BraxChampionsPodzial.Sceny().FirstOrDefault(p => Path.GetFileNameWithoutExtension(p) == "Mistrzowie_Salon_BraxhornAuto");
+        if (salonPath == null) KontrolaJakosci(() => BraxSalonKolekcja.Sprawdz(miasto));
+        else
+        {
+            var salon = EditorSceneManager.OpenScene(salonPath, OpenSceneMode.Additive);
+            try { KontrolaJakosci(() => BraxSalonKolekcja.Sprawdz(salon)); }
+            finally { EditorSceneManager.CloseScene(salon, true); }
+        }
+        BraxPlayKontrola.Sprawdz(Path.Combine(Application.dataPath, "StreamingAssets/Mistrzowie/Konsola"));
+        Debug.Log("MISTRZOWIE_KONSOLA_GRY_OK 5/5 · media, start, obraz, dźwięk, pauza, wznowienie, menu, zapis");
         if(!File.Exists("braxhorn.keystore")||!File.Exists("braxhorn.keystore.pass"))
             throw new InvalidOperationException("Brak stałego klucza podpisu APK");
         string password=File.ReadAllText("braxhorn.keystore.pass").Trim();

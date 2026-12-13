@@ -44,7 +44,7 @@ class ZOsiedla(unittest.TestCase):
         self.assertIn("static (float zKr, float zKr1, float zChod) KrawedzieB1() => (-22.5f, -22.7f, SZ1);", PORT)
         self.assertIn("static Material StacjaZapiszMat(Material m, string nazwa)", PORT)
         self.assertIn("static void StacjaPlakat(Transform g, string nazwa, Vector3 c, Vector3 n, float w, float h, Material m)", PORT)
-        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI STACJA_TOWAR', CITY)          # said plainly: placeholder goods, letters for signs
+        self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI STACJA_TOWAR', CITY)          # warn if the product models are missing
 
     def test_every_helper_it_calls_exists_in_this_branch(self):
         import glob
@@ -55,6 +55,57 @@ class ZOsiedla(unittest.TestCase):
         api = {"Vector3", "Vector2", "Color", "Bounds", "Quaternion", "GameObject", "Material", "List", "Mesh"}
         missing = [c for c in sorted(calls - here - api) if not re.search(r"static [^;=(\n]*\b%s\s*(<[^>]*>)?\(" % re.escape(c), mine)]
         self.assertEqual(missing, [])
+
+
+class SklepIPodroz(unittest.TestCase):
+    def test_shelves_use_the_original_product_lists_and_face_the_aisles(self):
+        goods = (ED.parent / "Claude/Region/BraxSklepyTowar.cs").read_text(encoding="utf-8")
+        for index in range(9):
+            self.assertIn('"sm_g%d" => new[]' % index, goods)
+        shelf = PORT.split("static void Regal(", 1)[1].split("static void PanelSciana(", 1)[0]
+        self.assertIn('BraxSklepyTowar.Polka("sm_g" + (nr % 9)', shelf)
+        self.assertIn('BraxSklepyTowar.Zakoncz(tw, "sklep stacji")', shelf)
+        self.assertLess(shelf.index("BoxMinMax(st, x0, x1, y, y + .025f"), shelf.index('Jest("miasto_sklepy")'))
+        self.assertNotIn('StMat("towar "', shelf)
+        self.assertIn("Vector3.forward, Vector3.left, z1 - z0 - .1f", shelf)
+        for direction in ("forward", "back"):
+            self.assertIn("Vector3.right, Vector3." + direction + ", x1 - x0 - .1f", shelf)
+        levels = [i for i in range(10) if .1 + .42 * i < 1.6 * K - .2]
+        self.assertEqual(len(levels) * (1 + 2 * 2), 25)
+        self.assertEqual({(2 * n + offset + 31) % 9 for n in levels for offset in (0, 1)}, set(range(9)))
+        self.assertIn("if (tw.childCount > przed) StacjaRzedy++;", shelf)
+        self.assertIn("if (BraxClaudeOsiedle.StacjaRzedy != 25)", CITY)
+
+    def test_entrances_follow_the_rotated_plot_without_replacing_a_villa(self):
+        self.assertIn("cel.SetParent(root, false);", PORT)
+        self.assertIn("cel.localPosition = pozycja;", PORT)
+        self.assertIn("position = cel.position", CITY)
+        self.assertIn("if (!stacja) return;", CITY)
+        self.assertIn("if (cel && !points.Exists(p => p.id == id))", CITY)
+        self.assertNotIn("villa_front", CITY)
+        for key, name, x, y, z in (("stacja_paliw", "CelStacja", -28.75, .2, -48.3), ("myjnia", "CelMyjnia", .75, .1, -45.5)):
+            self.assertIn('Dodaj(BraxClaudeOsiedle.%s, "%s"' % (name, key), CITY)
+            v = re.search(r"CelPodrozyStacji\(" + name + r", new Vector3\(([^)]+)\)", PORT)
+            self.assertEqual(tuple(float(n.strip().rstrip("f")) for n in v.group(1).split(",")), (x, y, z))
+            px, pz = 275 + ((SX0 + SX1) / 2 - x) / K, 347 + (SZ1 - z) / K
+            x0, z0, w, d = layout.STACJA_SITE
+            self.assertTrue(x0 < px < x0 + w and z0 < pz < z0 + d)
+            if key == "stacja_paliw":
+                self.assertTrue(-29.85 + .35 < x < -27.65 - .35 and -49 + .35 < z < -47.7 - .35)
+            else:
+                self.assertTrue(-4 + 1.15 + .35 < x < 5.5 - .35 and z > -48.5 + .35)
+
+    def test_explorer_validates_all_seven_core_points_and_only_built_extras(self):
+        explorer = (ED / "BraxChampionsExplorer.cs").read_text(encoding="utf-8")
+        self.assertLess(explorer.index("BraxChampionsStacjaPaliw.DodajPunkty(scene, points);"), explorer.index("world.points = points.ToArray();"))
+        required = re.search(r"var expected = new HashSet<string> \{([^}]+)\}", explorer)
+        self.assertEqual(set(re.findall(r'"([^"]+)"', required.group(1))),
+                         {"champion_north", "hotel_braxhorn"} | {"metro_" + station["id"] for station in layout.METRO})
+        self.assertIn("BraxChampionsStacjaPaliw.DodajPunkty(scene, stationPoints);", explorer)
+        self.assertIn("foreach (var point in stationPoints) expected.Add(point.id);", explorer)
+        self.assertIn("points.Length != expected.Count", explorer)
+        self.assertIn("!expected.SetEquals(points.Select(x => x.id))", explorer)
+        self.assertIn("foreach(var point in points)ClearCapsule(Ground(point.position),p.body);", explorer)
 
 
 class Miejsce(unittest.TestCase):
@@ -144,8 +195,7 @@ class Myjnia(unittest.TestCase):
 
     def test_in_the_build_and_streamed(self):
         b = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")
-        self.assertIn("BraxChampionsStacjaPaliw.Zbuduj(null);", b)
-        self.assertIn("if(BraxChampionsStacjaPaliw.Zbudowane!=1) throw", b)
+        self.assertIn('()=>BraxChampionsStacjaPaliw.Zbuduj(null));', b)
         p = (ED / "BraxChampionsPodzial.cs").read_text(encoding="utf-8")
         self.assertIn('Strefa("Mistrzowie_Stacja_Paliw", "MIASTO MISTRZÓW | STACJA PALIW", 150f, 280f, 60000),', p)
         self.assertFalse("MIASTO MISTRZÓW | ZJAZDY NA STACJĘ PALIW".startswith("MIASTO MISTRZÓW | STACJA PALIW"))

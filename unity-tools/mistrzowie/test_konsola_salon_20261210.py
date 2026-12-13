@@ -100,17 +100,72 @@ class Salon(unittest.TestCase):
         self.assertIn("System.Array.Copy(src, zuzyte, src, 0, srcLen - zuzyte)", GLOS)   # streaming: nothing dropped
 
     def test_villa_one_only(self):
-        hill = (A / "Editor/Mistrzowie/BraxChampionsWillaWzgorze.cs").read_text(encoding="utf-8")
-        self.assertIn("PlanWzgorze();", WILLE)
-        self.assertIn("AWnetrze(c, tag);", hill)
-        self.assertEqual(hill.count("KonsolaWSalonie(tag, miejscaTv.ToArray());"), 1)
-        self.assertIn("miejscaTv.Add(punkt)", hill)
-        self.assertIn("c.miejscaLokalne = miejsca;", WILLE)
+        # The old test passed with the call in the unreachable Wyposazenie(1).
+        # Follow the active plan through the living room down to its actual seat registration.
+        ed = A / "Editor/Mistrzowie"
+        hill = (ed / "BraxChampionsWillaWzgorze.cs").read_text(encoding="utf-8")
+        branch = WILLE.split("public static Transform Willa(", 1)[1].split("b.Build(g,", 1)[0]
+        self.assertRegex(branch, r"if\s*\(nr == 1\)\s*PlanWzgorze\(\);")
+        plan = hill.split("static void PlanWzgorze()", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("AWnetrze(c, tag);", plan)
+        interior = hill.split("static void AWnetrze(", 1)[1].split("\n    }", 1)[0]
+        self.assertIn('BraxKatalog.Tv(c, scianaTv, Vector3.right, 85f', interior)
+        self.assertIn("KonsolaWSalonie(tag, scianaTv, miejscaTv);", interior)
+        self.assertEqual(sum(p.read_text(encoding="utf-8").count("KonsolaWSalonie(")
+                             for p in ed.glob("BraxChampionsWill*.cs")), 2)  # declaration + sole call
         self.assertIn('BraxMiastoAssety.Model("konsola_01", plik)', WILLE)
         for m in ("konsola_braxhorn_play", "pad_braxhorn_play", "pilot_braxhorn_vision"):
             self.assertIn('"' + m + '"', WILLE)
-        self.assertIn('"fotel do konsoli"', hill)
-        self.assertIn("c.tvLokal = new Vector3(-4.58f, 2.2f, -6.4f);", WILLE)
+        self.assertIn('"fotel do konsoli"', interior)
+        self.assertIn('miejscaTv.Add(W.Siedzisko(p, f, l))', interior)
+        self.assertIn('miejscaTv.Add(fotel)', interior)
+        self.assertIn('finally { c.seat = zwykleSiedzenie; }', interior)
+        self.assertIn('c.telewizorSalonu = t;', WILLE)
+        self.assertIn('c.miejscaSalonu = miejsca.ToArray();', WILLE)
+        self.assertIn('BraxChampionsStanowisko.Rejestruj(this, s, i)', SALON)
+        self.assertIn('GetComponentsInChildren<BraxSeat>(true)', SALON)
+        self.assertNotIn('BraxSeat.All', SALON)
+
+    def test_placement_matches_the_real_five_seats_and_hearth(self):
+        import math
+        hill = (A / "Editor/Mistrzowie/BraxChampionsWillaWzgorze.cs").read_text(encoding="utf-8")
+        room = hill.split("static void AWnetrze(", 1)[1].split("KonsolaWSalonie(", 1)[0]
+        def vec(prefix):
+            values = room.split(prefix + "new Vector3(", 1)[1].split(")", 1)[0]
+            return tuple(float(x.strip().rstrip("f")) for x in values.split(","))
+        tx, ty, tz = vec("var scianaTv = ")
+        tx += .075  # wall mount, BraxKatalog.Tv
+        sx, sy, sz = vec("BraxKatalog.Sofa(c, ")
+        width = float(re.search(r"BraxKatalog.Sofa\(.*?Vector3.left, ([0-9.]+)f", room).group(1))
+        n = round((width - .44) / .78)
+        seats = [(sx + .40, sy + .46, sz + (i + .5 - n / 2) * (width - .44) / n) for i in range(n)]
+        seats.append(vec("var fotelTv = "))
+        self.assertEqual(len(set(seats)), 5)
+        for x, y, z in seats:
+            self.assertGreater(x, tx)
+            self.assertLess(y, ty)
+            self.assertTrue(2.5 < math.hypot(x - tx, z - tz) < 4.5)
+        mounts = re.findall(r"ModelKonsoli\(.*?new Vector3\(x, lawa, ([-.0-9]+)f\)", WILLE)
+        self.assertEqual(len(mounts), 3)
+        for z in map(float, mounts):
+            self.assertTrue(-5.4 < z < -4.2)
+        self.assertNotIn("-8.1f + i * 3.4f", room)  # no seat through the hardware
+
+    def test_resume_buffering_and_failure(self):
+        stand = SALON.split("public void Wstal(", 1)[1].split("\n    }", 1)[0]
+        self.assertIn("tryb = Tryb.Pilot", stand)
+        self.assertIn("Wstrzymaj(true)", stand)
+        self.assertIn("czekaNaFilm <= 0f && !sys.FilmTrwa", SALON)
+        self.assertIn("if (BezPanelu(i))", SALON)
+        self.assertIn("tryb == Tryb.Konsola && wlaczona", SALON)
+        self.assertIn("BraxChampionsStanowisko.Gra(this, siedzi)) Konsola()", SALON)
+        self.assertIn("WylaczKonsole(); gotowe = false;", SALON)
+
+    def test_build_rechecks_the_serialized_scene(self):
+        self.assertIn("SprawdzKonsole(UnityEngine.SceneManagement.Scene scene)", WILLE)
+        self.assertIn("GetComponentsInChildren<BraxChampionsKonsolaSalon>(true)", WILLE)
+        self.assertIn("k.miejscaSalonu.Length != 5", WILLE)
+        self.assertIn("unikalne.Add(s)", WILLE)
 
 
 class Paczki(unittest.TestCase):

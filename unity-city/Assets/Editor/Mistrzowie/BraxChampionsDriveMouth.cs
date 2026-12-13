@@ -45,8 +45,8 @@ public static class BraxChampionsDriveMouth
         Up(drive,s.P(s.u0,0f,0f),s.P(s.u1,0f,0f),s.P(s.u1,s.H(s.R),s.R));
         Up(drive,s.P(s.u0,0f,0f),s.P(s.u1,s.H(s.R),s.R),s.P(s.u0,s.H(s.R),s.R));
         // across the rest of the sidewalk between the edging stones
-        float a=s.u0+Edging,b=s.u1-Edging;
-        if(s.ciagly){a=s.u0;b=s.u1;}
+        float trim=s.ciagly?0f:Edging;
+        float a=s.u0+trim,b=s.u1-trim;
         Up(drive,s.P(a,s.H(s.R),s.R),s.P(b,s.H(s.R),s.R),s.P(b,s.topEnd,s.depth));
         Up(drive,s.P(a,s.H(s.R),s.R),s.P(b,s.topEnd,s.depth),s.P(a,s.topEnd,s.depth));
         Make(parent,s,s.id+" | drive across the sidewalk",asphalt,drive,true);

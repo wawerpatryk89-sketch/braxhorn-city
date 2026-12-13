@@ -12,14 +12,14 @@ using UnityEngine;
 // The station was not in this branch's copy of the estate's generator: it is the estate's own BraxClaudeOsiedleStacja.cs
 // (branch claude/osiedle-42-poprawka, commit 7c1066f - that branch is not changed), copied here as one more part of the same
 // partial class, its builders (surface, canopy with 3 islands, price pylon, shop with its interior, automatic wash hall, two
-// self-service bays, vacuums, the block wall behind) word for word. What was the estate's and is not the city's is left out:
+// self-service bays, vacuums, the block wall behind). What was the estate's and is not the city's is left out:
 //   - the demolition of the two old houses on its estate plot and the control of that (StacjaIMyjnia, StacjaZwal ...);
 //   - the two driveways' crossing of the estate's street B1 sidewalk - in the city the plot's front is the far edge of the
 //     city's sidewalk and each driveway ends on a street mouth of the city's own (BraxChampionsStacjaPaliw);
-//   - the shop's goods from the estate's private pack (BraxOsiedleTowar is not in this branch): its shelves stand, their
-//     coloured placeholder goods as in the estate's own fallback - DO POPRAWKI STACJA_TOWAR in the log;
-//   - the estate's travel points and its cashier (the estate's people system);
+//   - the cashier (the estate's people system);
 //   - BraxMyjnia (it looks for the estate's cars) -> BraxChampionsMyjnia (the same ride, the city's cars).
+// The shop's shelves use the city's copy of the same nine miasto_sklepy product lists. The two travel destinations
+// follow the station when it is moved and rotated, without replacing any villa destination.
 // Its two helpers from other files of that branch are here in the city's terms: StacjaZapiszMat (SalonZapisz) and
 // StacjaPlakat (BillPlakat). The owner's sign graphics (Assets/Source/Prywatne/Grafiki/szyldy) are not in this region's
 // packs: the 3D letters of the estate's own fallback stand instead.
@@ -453,6 +453,7 @@ public static partial class BraxClaudeOsiedle
         BoxMinMax(ziel, (dA + dB) * .5f - .4f, (dA + dB) * .5f + .4f, dH + .55f, dH + .8f, z1 - .38f, z1 - .34f, false);
         Napis3D("WYJŚCIE", new Vector3((dA + dB) * .5f, dH + .6f, z1 - .38f), Vector3.back, .13f, .01f, StSwiatlo("napis wyjścia", new Color(1f, 1f, 1f)), ziel, .16f, .12f, true);
         StDetal("sklep", "gaśnica + znak, znak WYJŚCIE");
+        CelPodrozyStacji(CelStacja, new Vector3(-28.75f, .2f, -48.3f));
         // szyld nad wejściem
         Napis3D("SKLEP", new Vector3((dA + dB) * .5f, yC + .15f, z1 + .06f), Vector3.forward, .28f, .05f, StSwiatlo("napis wiaty", new Color(.95f, .97f, 1f)), pas, .15f, .14f, true);
     }
@@ -464,19 +465,36 @@ public static partial class BraxClaudeOsiedle
         BoxMinMax(st, x0, x1, yF, yF + .1f, z0, z1, false);
         Collider(new Vector3((x0 + x1) * .5f, yF + h * .5f, (z0 + z1) * .5f),
                  new Vector3(x1 - x0, h, z1 - z0));
-        BoxMinMax(st, x0, x1, yF + .1f, yF + h, (z0 + z1) * .5f - .02f, (z0 + z1) * .5f + .02f, false);
-        var kol = new[] { new Color(.85f, .3f, .1f), new Color(.2f, .5f, .8f), new Color(.9f, .85f, .2f), new Color(.3f, .65f, .3f), new Color(.75f, .2f, .5f) };
+        // Regał za ladą biegnie wzdłuż Z i ma pełne plecy przy ścianie. Dwa środkowe są dwustronne.
+        if (obustronny) BoxMinMax(st, x0, x1, yF + .1f, yF + h, (z0 + z1) * .5f - .02f, (z0 + z1) * .5f + .02f, false);
+        else BoxMinMax(st, x0, x0 + .04f, yF + .1f, yF + h, z0, z1, false);
         for (float y = yF + .1f; y < yF + h - .2f; y += .42f)
-        {
             BoxMinMax(st, x0, x1, y, y + .025f, z0, z1, false);
-            int i = 0;
-            for (float x = x0 + .05f; x < x1 - .2f; x += .19f, i++)
+
+        Guard("stacja: towar na regale", () =>
+        {
+            if (!BraxMiastoAssety.Jest("miasto_sklepy")) return;
+            var tw = BraxSklepyTowar.Korzen(Group(group), "sklep stacji");
+            var rng = new System.Random(4100 + (int)(x0 * 10f));
+            void Rzad(int nr, Vector3 start, Vector3 wzdluz, Vector3 wGlab, float dlugosc)
             {
-                var m = StMat("towar " + ((i + (int)(y * 10)) % 5), kol[(i + (int)(y * 10)) % 5], .45f);
-                BoxMinMax(m, x, x + .15f, y + .025f, y + .025f + .2f + (i % 3) * .04f, z0 + .03f, (z0 + z1) * .5f - .03f, false);
-                if (obustronny) BoxMinMax(m, x, x + .15f, y + .025f, y + .025f + .18f + (i % 2) * .05f, (z0 + z1) * .5f + .03f, z1 - .03f, false);
+                int przed = tw.childCount;
+                BraxSklepyTowar.Polka("sm_g" + (nr % 9), tw, start, wzdluz, wGlab, dlugosc, rng, .36f);
+                if (tw.childCount > przed) StacjaRzedy++;
             }
-        }
+            int poziom = 0;
+            for (float y = yF + .1f; y < yF + h - .2f; y += .42f, poziom++)
+            {
+                int nr = poziom * 2 + (int)Mathf.Abs(x0);
+                if (obustronny)
+                {
+                    Rzad(nr, new Vector3(x0 + .05f, y + .025f, z0 + .15f), Vector3.right, Vector3.forward, x1 - x0 - .1f);
+                    Rzad(nr + 1, new Vector3(x0 + .05f, y + .025f, z1 - .15f), Vector3.right, Vector3.back, x1 - x0 - .1f);
+                }
+                else Rzad(nr, new Vector3(x1 - .22f, y + .025f, z0 + .05f), Vector3.forward, Vector3.left, z1 - z0 - .1f);
+            }
+            BraxSklepyTowar.Zakoncz(tw, "sklep stacji");
+        });
     }
 
     // ---------------- myjnia ----------------
@@ -547,6 +565,7 @@ public static partial class BraxClaudeOsiedle
             Debug.Log("BRAXHORN_MYJNIA portal ruchomy: szyny z " + my.zStart.ToString("F1") + "…" + my.zKoniec.ToString("F1") + ", szczotki 2 pionowe + 1 pozioma, start po wjeździe auta gracza");
         }
         StDetal("myjnia", "portal na szynach + 3 szczotki");
+        CelPodrozyStacji(CelMyjnia, new Vector3(.75f, .1f, -45.5f));
         OdplywLiniowyBeton(-56.5f + 4f, z0 + .5f, z1 - .5f, (x0 + x1) * .5f);
         // panel sterowania z terminalem przy wjeździe (od strony kierowcy — lewa strona wjazdu)
         BoxMinMax(Concrete, x0 + .45f, x0 + 1.15f, YS, YS + .2f, z1 + .15f, z1 + .85f, true);   // na betonie przed bramą (lewa strona wjazdu)
@@ -710,7 +729,16 @@ public static partial class BraxClaudeOsiedle
     public const float StacjaX0 = SX0, StacjaX1 = SX1, StacjaZ0 = SZ0, StacjaZ1 = SZ1, StacjaAsfalt = YS;
     /// <summary>the two driveways at the plot's front (x): the way in at the west, the way out at the east</summary>
     public const float StacjaWjazdX0 = -29.5f, StacjaWjazdX1 = -23f, StacjaWyjazdX0 = 4.5f, StacjaWyjazdX1 = 11f;
-    public static int StacjaDetale;
+    public static int StacjaDetale, StacjaRzedy;
+    public static int StacjaBrakSzyldow => szyldyBrak;
+    public const string CelStacja = "Podróż: stacja paliw", CelMyjnia = "Podróż: myjnia";
+
+    static void CelPodrozyStacji(string nazwa, Vector3 pozycja)
+    {
+        var cel = new GameObject(nazwa).transform;
+        cel.SetParent(root, false);
+        cel.localPosition = pozycja;
+    }
 
     /// <summary>THE ESTATE'S PETROL STATION AND CAR WASH for the city: built on its estate plot (x -37..13, z -64..-25.4,
     /// front to +z), turned half a turn in the city (front to the south). The ground under it: lawn over the whole plot
@@ -721,7 +749,7 @@ public static partial class BraxClaudeOsiedle
         return CzescDlaMiasta(nazwa, przesuniecie, true, () =>
         {
             stDetale = stKraweznikiFugi = stKratki = stStudzienki = stOdplywy = stZnaki = stPunkty = stPanele = 0; stDetaleOpis.Clear();
-            szyldyObraz = szyldyBrak = 0; stacjaPlakaty = 0; MyjniaStrumieni = 0;
+            StacjaRzedy = 0; szyldyObraz = szyldyBrak = 0; stacjaPlakaty = 0; MyjniaStrumieni = 0;
             group = "Stacja paliw / podłoże";
             Top(Grass, SX0, SX1, SZ0, SZ1, -.02f);
             var floor = new GameObject("podłoga stacji"); floor.transform.SetParent(colliders, false);
@@ -744,7 +772,7 @@ public static partial class BraxClaudeOsiedle
             Guard("stacja: ogrodzenie tylne", StacjaOgrodzenie);
             StacjaDetale = stDetale;
             Debug.Log("MISTRZOWIE_STACJA_Z_OSIEDLA plot x " + SX0 + ".." + SX1 + " z " + SZ0 + ".." + SZ1 + " details=" + stDetale + " kerbJoints=" + stKraweznikiFugi + " grates=" + stKratki
-                      + " manholes=" + stStudzienki + " drains=" + stOdplywy + " markings=" + stZnaki + " wallPanels=" + stPanele + " washJets=" + MyjniaStrumieni + " signGraphics=" + szyldyObraz + " signLetters=" + szyldyBrak
+                      + " manholes=" + stStudzienki + " drains=" + stOdplywy + " markings=" + stZnaki + " wallPanels=" + stPanele + " washJets=" + MyjniaStrumieni + " stockedRows=" + StacjaRzedy + " signGraphics=" + szyldyObraz + " signLetters=" + szyldyBrak
                       + " [" + string.Join(", ", stDetaleOpis.Take(60)) + "]");
         });
     }
@@ -775,6 +803,22 @@ public static class BraxChampionsStacjaPaliw
                                                  (BraxClaudeOsiedle.StacjaX1 - BraxClaudeOsiedle.StacjaX0) / K, (BraxClaudeOsiedle.StacjaZ1 - BraxClaudeOsiedle.StacjaZ0) / K);
     /// <summary>a driveway (estate x a..b) in plan units: its middle and half the street mouth for it</summary>
     public static (float srodek, float pol) Zjazd(float a, float b) => ((Przesuniecie.x - (a + b) * .5f) / K, (b - a) * .5f / K + ObrzezeWjazdu);
+
+    // Wczytana scena może pochodzić z poprzedniego etapu budowy. Sięgamy po zapisane w niej cele,
+    // aby nie dodawać podróży na zastępczy trawnik ani do części, której nie udało się zbudować.
+    public static void DodajPunkty(UnityEngine.SceneManagement.Scene scene, List<BraxCityPoint> points)
+    {
+        var stacja = scene.GetRootGameObjects().FirstOrDefault(o => o.activeInHierarchy && o.name.StartsWith(Nazwa + " Z MYJNIĄ", StringComparison.Ordinal));
+        if (!stacja) return;
+        void Dodaj(string nazwa, string id, string label)
+        {
+            var cel = stacja.transform.Find(nazwa);
+            if (cel && !points.Exists(p => p.id == id))
+                points.Add(new BraxCityPoint { id = id, label = label, position = cel.position });
+        }
+        Dodaj(BraxClaudeOsiedle.CelStacja, "stacja_paliw", "Stacja paliw (Z330)");
+        Dodaj(BraxClaudeOsiedle.CelMyjnia, "myjnia", "Myjnia (przy stacji paliw)");
+    }
 
     public static Transform Zbuduj(Transform parent)
     {
@@ -808,7 +852,10 @@ public static class BraxChampionsStacjaPaliw
                 Zbudowane = 1;
                 foreach (var u in BraxClaudeOsiedle.UwagiCzesci)
                     if (u.StartsWith("BŁĄD") || u.StartsWith("brak") || u.Contains("nie zaimportował")) BraxBuildQuality.Warn("DO POPRAWKI STACJA_PALIW " + u);
-                BraxBuildQuality.Warn("DO POPRAWKI STACJA_TOWAR sklep stacji ma na półkach kolorowe atrapy (paczki towaru osiedla nie ma w tym rejonie) i litery 3D zamiast grafik szyldów właściciela");
+                if (BraxClaudeOsiedle.StacjaRzedy != 25) // 5 poziomów × (1 strona za kasą + 2 × 2 strony wysp)
+                    BraxBuildQuality.Warn("DO POPRAWKI STACJA_TOWAR rzędy z modelami miasto_sklepy: " + BraxClaudeOsiedle.StacjaRzedy + "/25");
+                if (BraxClaudeOsiedle.StacjaBrakSzyldow > 0)
+                    BraxBuildQuality.Warn("DO POPRAWKI STACJA_SZYLDY brak grafik szyldów: " + BraxClaudeOsiedle.StacjaBrakSzyldow);
                 var d = Dzialka;
                 Debug.Log("MISTRZOWIE_STACJA_PALIW plot plan x " + d.x.ToString("F1") + ".." + (d.x + d.z).ToString("F1") + " z " + d.y.ToString("F1") + ".." + (d.y + d.w).ToString("F1")
                           + " asphalt y " + (Przesuniecie.y + BraxClaudeOsiedle.StacjaAsfalt).ToString("F3") + " mouths on Z330: 2 details=" + BraxClaudeOsiedle.StacjaDetale);

@@ -404,19 +404,24 @@ public static class BraxChampionsPodzial
         if (!any) { if (kopia) UnityEngine.Object.DestroyImmediate(kopia); Debug.LogWarning("A1_PODZIAL_SKIPPED " + plan.scena + ": no bounds"); return null; }
         // 5) the new scene, the move, Unity's own check, the save
         var rodzice = wezly.Select(w => w.parent).ToArray(); var kolejnosc = wezly.Select(w => w.GetSiblingIndex()).ToArray();
-        foreach (var w in wezly) w.SetParent(null, true);
         var part = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive);
-        foreach (var w in wezly) SceneManager.MoveGameObjectToScene(w.gameObject, part);
         string path = Folder + "/" + plan.scena + ".unity"; bool zapisano = false; string powod = null;
-        if (EditorSceneManager.DetectCrossSceneReferences(part) || EditorSceneManager.DetectCrossSceneReferences(main)) powod = "Unity found a cross-scene reference";
-        else { zapisano = EditorSceneManager.SaveScene(part, path); if (!zapisano) powod = "scene save failed"; }
+        try
+        {
+            foreach (var w in wezly) w.SetParent(null, true);
+            foreach (var w in wezly) SceneManager.MoveGameObjectToScene(w.gameObject, part);
+            if (EditorSceneManager.DetectCrossSceneReferences(part) || EditorSceneManager.DetectCrossSceneReferences(main)) powod = "Unity found a cross-scene reference";
+            else { zapisano = EditorSceneManager.SaveScene(part, path); if (!zapisano) powod = "scene save failed"; }
+        }
+        catch (Exception e) { powod = e.GetType().Name + " " + e.Message; }
         if (!zapisano)
         {
             // back where it was: the main scene is whole again
             for (int i = 0; i < wezly.Count; i++)
             {
-                SceneManager.MoveGameObjectToScene(wezly[i].gameObject, main);
-                if (rodzice[i]) { wezly[i].SetParent(rodzice[i], true); wezly[i].SetSiblingIndex(kolejnosc[i]); }
+                if (wezly[i].gameObject.scene == part) SceneManager.MoveGameObjectToScene(wezly[i].gameObject, main);
+                if (wezly[i].parent != rodzice[i]) wezly[i].SetParent(rodzice[i], true);
+                wezly[i].SetSiblingIndex(kolejnosc[i]);
             }
             EditorSceneManager.CloseScene(part, true); SceneManager.SetActiveScene(main);
             if (kopia) UnityEngine.Object.DestroyImmediate(kopia);

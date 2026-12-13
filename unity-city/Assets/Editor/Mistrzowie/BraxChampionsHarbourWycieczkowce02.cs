@@ -16,18 +16,16 @@ using UnityEngine.Rendering;
 // wycieczkowce_02.py made them ready: Poly Haven on his materials, clear glass and water, the Divina's two pools dug into
 // real tiled basins 0.93 m deep, his lettering out; the encrypted pack braxhorn-sklep-wycieczkowce-02 -> wycieczkowce_02).
 // Each: her name on both bows and her stern with BRAXHORN her home port, her ensign at the stern, her decks, stairs, walls,
-// rails and glass solid (one walks her: "ze zwiedzaniem"), a swim zone in every pool, a gangway point on the quay
-// ("WEJDŹ NA POKŁAD") and one on her open deck ("ZEJDŹ NA LĄD"), three levels (her inside only close by). The Divina: a small
-// open-air disco on her sun deck (LED dance floor, DJ booth, speakers, an arch with a mirror ball and PAR cans, two coloured
-// lamps, music with its beat - BraxDyskotekaStatku). A ship that fails or whose pack is missing leaves the ship before her.
-// Not run in Unity when written.
+// rails and glass solid, a swim zone in every pool, restaurants and two independent clubs.
+// The two stairways belong to the quay. Each hinged bridge folds clear before its ship sails.
+// The rope platforms, seats and all floor destinations travel with the corresponding ship.
 public static partial class BraxChampionsHarbour
 {
     public const string PaczkaWycieczkowcow="wycieczkowce_02";
     public static readonly Dictionary<string,(string model,string nazwa,int bandera,bool dyskoteka)> Wycieczkowce=
         new Dictionary<string,(string,string,int,bool)>
     {
-        {"W01",("divina","P&M DIVINA",0,true)},{"W02",("aurelia","P&M AURELIA",1,false)},
+        {"W01",("divina","P&M DIVINA",0,true)},{"W02",("aurelia","P&M AURELIA",1,true)},
     };
     public static int Wycieczkowce02,Wycieczkowce02Brak,NazwyWycieczkowcow02,Baseny02,Trapy02,Dyskoteki02,Plytki02,Lody02Wycieczkowcow,Stale02Wycieczkowcow;
 
@@ -104,13 +102,19 @@ public static partial class BraxChampionsHarbour
         Vector3 Lok(float[] p)=>root.InverseTransformPoint(mdl.transform.TransformPoint(new Vector3(-p[0],p[1],p[2])));
         Vector3 Kier(float[] n)=>root.InverseTransformDirection(mdl.transform.TransformDirection(new Vector3(-n[0],n[1],n[2]))).normalized;
         // solid: her hull, decks, stairs, walls, rails, glass, bars and tables - one walks her
-        int stale=0;
+        bool divina=model=="divina";
+        float zTrap=divina?-67.4f:-40f;
+        float yTrap=divina?9.58f:5.93f;
+        float doKei=-strona;
+        int stale=0,otwarcia=0;
         foreach(var mf in mdl.GetComponentsInChildren<MeshFilter>(true))
         {
             if(!mf.sharedMesh)continue;
             string n=mf.name.ToLowerInvariant();int cut=n.LastIndexOf("__",StringComparison.Ordinal);
             string mat=cut>=0?n.Substring(cut+2):n;
             if(MiekkieWycieczkowca.Any(k=>mat.StartsWith(k,StringComparison.Ordinal)))continue;
+            if(n.Contains("grand_promenade") && n.Contains("railings"))
+                otwarcia+=OtworzPorecze(mf,root,model,zTrap,yTrap,otwarcia);
             mf.gameObject.AddComponent<MeshCollider>().sharedMesh=mf.sharedMesh;stale++;
         }
         Stale02Wycieczkowcow+=stale;
@@ -154,43 +158,18 @@ public static partial class BraxChampionsHarbour
             var sw=zone.gameObject.AddComponent<BraxChampionsPoolSwimVolume>();sw.waterSurface=surf;sw.basinId=model+"_basen_"+(nb+1);
             nb++;Baseny02++;
         }
-        // (03:20) the Divina's small disco on her sun deck's open square
-        if(maDyskoteke&&prof.dyskoteka!=null&&prof.dyskoteka.c!=null&&prof.dyskoteka.c.Length==3&&prof.dyskoteka.bok>=6f)
+        // The sun deck on Divina and the covered square next to Aurelia's Sky Bar.
+        // Use the measured free space of each supplied GLB rather than the optional disco in the old profile.
+        nb=UzbrojBasenyStatku(root,model);
+        if(maDyskoteke)
         {
-            try{wPoziomie0.AddRange(DyskotekaStatku(root,nazwa,Lok(prof.dyskoteka.c),prof.dyskoteka.bok));Dyskoteki02++;}
-            catch(Exception e){BraxBuildQuality.Warn("DO POPRAWKI WYCIECZKOWIEC "+bay.id+": dyskoteka nie zbudowana ("+e.GetType().Name+": "+e.Message+")");}
+            bool podDachem=model=="aurelia";
+            var parkiet=podDachem?new Vector3(0,16.12f,-13.65f):new Vector3(0,26.27f,-19.5f);
+            wPoziomie0.AddRange(DyskotekaStatku(root,nazwa,parkiet*K,podDachem));
+            Dyskoteki02++;
         }
-        else if(maDyskoteke)BraxBuildQuality.Warn("DO POPRAWKI WYCIECZKOWIEC "+bay.id+": brak wolnego miejsca na dyskotekę w profilu");
-        // the gangway: on the quay 3 m from its edge, 30 % of her length from her stern (a stand with her name), and on her
-        // open deck where one lands
-        if(prof.wejscie!=null&&prof.wejscie.Length==3)
-        {
-            var naPokladzie=root.TransformPoint(Lok(prof.wejscie))+Vector3.up*(.05f*K);
-            var q=rufaPunkt+dziob*(prof.dlugosc*.30f);
-            q+=bok*(Vector3.Dot(dostep,bok)-strona*3f-Vector3.Dot(q,bok));
-            var naNabrzezu=new Vector3(q.x*K,QuayY*K+.02f*K,q.z*K);
-            var wejdz=new GameObject(nazwa+": trap - WEJDŹ NA POKŁAD (nabrzeże)").AddComponent<BraxTrapStatku>();
-            wejdz.transform.SetParent(root,true);wejdz.transform.position=naNabrzezu;
-            wejdz.etykieta="WEJDŹ NA POKŁAD "+nazwa;wejdz.cel=naPokladzie;wejdz.celKierunek=bay.yaw;wejdz.promien=2.6f*K;wejdz.wysokosc=2.4f*K;
-            var zejdz=new GameObject(nazwa+": trap - ZEJDŹ NA LĄD (pokład)").AddComponent<BraxTrapStatku>();
-            zejdz.transform.SetParent(root,true);zejdz.transform.position=naPokladzie;
-            zejdz.etykieta="ZEJDŹ NA LĄD";zejdz.cel=naNabrzezu-bok*(strona*1.2f*K);zejdz.celKierunek=Mathf.Atan2(-strona*bok.x,-strona*bok.z)*Mathf.Rad2Deg;
-            zejdz.promien=2.2f*K;zejdz.wysokosc=2.4f*K;
-            Trapy02+=2;
-            // the stand on the quay: two steel posts, a navy panel facing the quay, her name and WEJŚCIE NA POKŁAD on it
-            var tablica=Surface("cruise_gangway_panel_navy",new Color(.035f,.06f,.15f),.3f,.2f);
-            var lic=root.InverseTransformPoint(naNabrzezu)/K;var nrm=root.InverseTransformDirection(-bok*strona).normalized;
-            var wzdl=Vector3.Cross(Vector3.up,nrm).normalized;
-            var st=new BraxChampionsMeshBatch();
-            foreach(float s in new[]{-.85f,.85f})st.Tube(Steel,lic+wzdl*s,lic+wzdl*s+Vector3.up*2.55f,.045f,12);
-            st.Box(tablica,lic+Vector3.up*1.95f,new Vector3(1.9f,1.05f,.08f),Quaternion.LookRotation(nrm,Vector3.up));
-            var grupa=st.Build(root,nazwa+": stojak trapu na nabrzeżu",Out+"/Meshes/Harbour");
-            wPoziomie0.AddRange(grupa.GetComponentsInChildren<Renderer>(true));
-            var przod=(lic+Vector3.up*1.95f+nrm*.045f)*K;
-            FaceText(root,nazwa+": stojak trapu - nazwa",nazwa,przod+Vector3.up*(.18f*K),nrm,.24f,1.75f,SignFace,Graphite,K,.02f,.004f);
-            FaceText(root,nazwa+": stojak trapu - WEJŚCIE NA POKŁAD","WEJŚCIE NA POKŁAD",przod-Vector3.up*(.22f*K),nrm,.13f,1.7f,SignFace,Graphite,K,.015f,.004f);
-        }
-        else BraxBuildQuality.Warn("DO POPRAWKI WYCIECZKOWIEC "+bay.id+": "+nazwa+" bez miejsca wejścia w profilu - bez trapu");
+        StolowkaStatku(root, model, nazwa);
+        if(otwarcia<2) BraxBuildQuality.Warn("MISTRZOWIE_TRAP: sprawdź obie przerwy w relingu "+nazwa);
         // (04:18 the game's weight) three levels: her whole self, inside too, only close by; her outside alone (35 %) further;
         // 10 % furthest
         GameObject Poziom(string n)
@@ -216,23 +195,40 @@ public static partial class BraxChampionsHarbour
             var grupa=root.gameObject.AddComponent<LODGroup>();
             grupa.SetLODs(poziomy.ToArray());grupa.RecalculateBounds();Lody02Wycieczkowcow++;
         }
+        if(!BraxChampionsPromenadeFurniture.Teak) BraxChampionsPromenadeFurniture.Materials();
+        var rejs=root.gameObject.AddComponent<BraxRejsStatku>();
+        rejs.nazwa=nazwa;rejs.port=centre;rejs.metrow=K;
+        rejs.polDlugosci=prof.dlugosc*.5f;rejs.polSzerokosci=prof.szerokosc*.5f;
+        // The swimming side faces away from the passenger quay.
+        var naMorze=bok*strona;
+        float koniec=rejs.polSzerokosci+.75f;
+        var progPokladu=root.TransformPoint(new Vector3(strona*koniec,yTrap,zTrap)*K);
+        MostekStatku(root,nazwa+" | pomost ratunkowy",strona,divina?13.3f:9.2f,koniec,yTrap,zTrap);
+        LinaRatunkowa(root,nazwa,progPokladu,naMorze);
+        WejscieNaStatek(root,model,nazwa,rejs,doKei,Mathf.Abs(Vector3.Dot(dostep-srodek,bok)),yTrap,zTrap);
+        foreach(var t in root.GetComponentsInChildren<Transform>(true))
+            GameObjectUtility.SetStaticEditorFlags(t.gameObject,0);
         Wycieczkowce02++;
         Debug.Log("MISTRZOWIE_WYCIECZKOWIEC_02 "+bay.id+" "+nazwa+" "+prof.dlugosc.ToString("F1")+" m x "+prof.szerokosc.ToString("F1")+" m at "+srodek.x.ToString("F1")+","+srodek.z.ToString("F1")
-            +" solid="+stale+" names="+(prof.znaki==null?0:prof.znaki.Length)+" pools="+nb+" gangway="+(prof.wejscie!=null)+" disco="+(maDyskoteke&&Dyskoteki02>0)+" lod="+(bool)l1+"/"+(bool)l2);
+            +" solid="+stale+" names="+(prof.znaki==null?0:prof.znaki.Length)+" pools="+nb+" gangway="+(bool)rejs.trap+" disco="+(maDyskoteke&&Dyskoteki02>0)+" lod="+(bool)l1+"/"+(bool)l2);
         return true;
     }
 
-    // ---------------------------------------------------------------- the Divina's disco
-    /// <summary>(03:20 "Dyskotekę możesz zrobić na nim małą") on her sun deck's free square (bok x bok m, middle c in the root's
+    // ---------------------------------------------------------------- both ship discos
+    /// <summary>(03:20 "Dyskotekę możesz zrobić na nim małą") on the clear part of the deck (middle c in the root's
     /// frame on the planks): a raised LED dance floor of 6 x 6 tiles (0.9 m, each its own renderer for BraxDyskotekaStatku),
     /// a black frame with a steel edge; a DJ booth (two decks and a mixer, an LED strip on its front) at its aft end facing
     /// it; two speaker stacks beside the booth; an arch over the floor (two steel posts, a truss beam) with a faceted mirror
     /// ball on a pivot and four PAR cans aimed at the floor; two coloured lamps; the music (PULS's first track of his,
     /// else PULS's set, else its old loop) with its beat. Returns the renderers (her nearest level).</summary>
-    static List<Renderer> DyskotekaStatku(Transform root,string nazwa,Vector3 c,float bok)
+    static List<Renderer> DyskotekaStatku(Transform root,string nazwa,Vector3 c,bool podDachem)
     {
         var wynik=new List<Renderer>();
-        var d=new GameObject(nazwa+": DYSKOTEKA na pokładzie słonecznym").transform;d.SetParent(root,false);d.localPosition=c;
+        var d=new GameObject(nazwa+(podDachem?": DYSKOTEKA przy Sky Bar":": DYSKOTEKA na pokładzie słonecznym")).transform;
+        d.SetParent(root,false);d.localPosition=c;
+        // Aurelia: 4.6 x 4.52 m of clear deck and 2.91 m under the roof, at full character scale.
+        float skala=podDachem?.63f:1f,bok=7f*skala;
+        d.localScale=Vector3.one*skala;
         const float T=.9f,Wys=.14f;const int N=6;
         float pol=N*T*.5f,oz=.5f;                                               // the floor's middle .5 m forward of the square's
         var czarny=Surface("rejs_dyskoteka_czarny_lakier",new Color(.025f,.025f,.03f),.18f,.3f);
@@ -270,7 +266,8 @@ public static partial class BraxChampionsHarbour
         foreach(float s in new[]{-1f,1f})rama.Tube(Steel,new Vector3(s*xa,0f,oz),new Vector3(s*xa,H+.25f,oz),.07f,14);
         foreach(float y in new[]{H,H+.3f})rama.Tube(Steel,new Vector3(-xa,y,oz),new Vector3(xa,y,oz),.03f,10);
         for(float x=-xa;x<xa-.01f;x+=.5f)rama.Tube(Steel,new Vector3(x,H,oz),new Vector3(Mathf.Min(x+.5f,xa),H+.3f,oz),.015f,8);
-        rama.Tube(Steel,new Vector3(0f,H,oz),new Vector3(0f,3.62f,oz),.01f,6);                     // the ball's rod
+        float wysokoscKuli=podDachem?3.8f:3.3f;
+        rama.Tube(Steel,new Vector3(0f,H,oz),new Vector3(0f,wysokoscKuli+.30f,oz),.01f,6);                     // the ball's rod
         var g=rama.Build(d,nazwa+": dyskoteka - parkiet, konsola DJ, głośniki, łuk",Out+"/Meshes/Harbour");
         wynik.AddRange(g.GetComponentsInChildren<Renderer>(true));
         // the LED tiles: one shared tile mesh, a renderer each
@@ -289,11 +286,12 @@ public static partial class BraxChampionsHarbour
         // the floor's frame, the booth and the stacks are stood on / bumped into
         foreach(var mf in g.GetComponentsInChildren<MeshFilter>(true))mf.gameObject.AddComponent<MeshCollider>().sharedMesh=mf.sharedMesh;
         // the mirror ball: flat mirror facets (24 x 12) on a pivot the component turns
-        var piv=new GameObject("Kula lustrzana (obrót)").transform;piv.SetParent(d,false);piv.localPosition=new Vector3(0f,3.3f,oz)*K;
+        var piv=new GameObject("Kula lustrzana (obrót)").transform;piv.SetParent(d,false);piv.localPosition=new Vector3(0f,wysokoscKuli,oz)*K;
         var lustro=Surface("rejs_dyskoteka_lustro",new Color(.92f,.93f,.95f),.04f,1f,new Color(.16f,.16f,.18f));
         var kb=new BraxChampionsMeshBatch();const float R=.3f;
         kb.Surface(lustro,(u,v)=>new Vector3(Mathf.Cos(u*Mathf.PI*2f)*Mathf.Sin(v*Mathf.PI)*R,Mathf.Cos(v*Mathf.PI)*R,Mathf.Sin(u*Mathf.PI*2f)*Mathf.Sin(v*Mathf.PI)*R),24,12);
-        wynik.AddRange(kb.Build(piv,"Kula lustrzana",Out+"/Meshes/Harbour").GetComponentsInChildren<Renderer>(true));
+        var kula=kb.Build(piv,"Kula lustrzana",Out+"/Meshes/Harbour");
+        wynik.AddRange(kula.GetComponentsInChildren<Renderer>(true));
         // four PAR cans on the truss, aimed at the floor: a black can and its lit lens (the component switches the lens)
         var barwy=new[]{new Color(1f,.1f,.7f),new Color(.2f,.45f,1f),new Color(.15f,1f,.5f),new Color(1f,.55f,.1f)};
         var migacze=new List<Renderer>();
@@ -321,23 +319,37 @@ public static partial class BraxChampionsHarbour
             l.shadows=LightShadows.None;l.renderMode=LightRenderMode.ForceVertex;l.enabled=false;
             swiatla.Add(l);
         }
-        // the music: PULS's first track of his (the set the next), else its old loop; loud by the speakers, open air round
+        // PULS tracks, independent on each ship, with the original loop as a fallback.
         var lista=BraxChampionsPulsEfekty.Playlista();
-        var utwor=lista.Count>1?lista[1]:lista.Count>0?lista[0]:default(BraxChampionsPulsEfekty.Utwor);
+        int utworNr=podDachem?(lista.Count>2?2:0):(lista.Count>1?1:0);
+        var utwor=lista.Count>0?lista[utworNr]:default(BraxChampionsPulsEfekty.Utwor);
         var klip=utwor.klip;
         if(!klip&&File.Exists(BraxChampionsPuls.MuzykaPlik)){BraxClaudeOsiedle.StreamAudio(BraxChampionsPuls.MuzykaPlik);klip=AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsPuls.MuzykaPlik);}
         if(!klip)BraxBuildQuality.Warn("DO POPRAWKI WYCIECZKOWIEC dyskoteka: brak muzyki (PULS: "+BraxChampionsPuls.MuzykaPlik+")");
         var muz=new GameObject("Dyskoteka: muzyka ("+(klip?klip.name:"brak")+")");muz.transform.SetParent(d,false);muz.transform.localPosition=new Vector3(0f,2f,oz)*K;
         var mz=muz.AddComponent<BraxClaudeMuzyka>();
         mz.utwor=klip;mz.glosnosc=.5f;mz.wygaszenie=3f;mz.przyGlosniku=1.6f;
-        mz.zasiegZewn=32f*K;mz.przezSciane=.8f;mz.pasmoZewn=5000f;
+        mz.zasiegZewn=(podDachem?17f:25f)*K;mz.przezSciane=podDachem?.5f:.8f;mz.pasmoZewn=5000f;
         var dSwiat=d.TransformPoint(new Vector3(0f,2.5f,oz)*K);
-        mz.wnetrze=new Bounds(dSwiat,new Vector3(bok,5f,bok)*K);
+        mz.wnetrze=new Bounds(dSwiat,new Vector3(bok,5f*skala,bok)*K);
         mz.glosniki=zrodla.Select(v=>d.TransformPoint(v*K)).ToArray();
         var ef=d.gameObject.AddComponent<BraxDyskotekaStatku>();
         ef.plytki=plytki.ToArray();ef.polozenia=polozenia.ToArray();ef.kula=piv;ef.migacze=migacze.ToArray();ef.swiatla=swiatla.ToArray();
         ef.muzyka=muz;ef.mapa=utwor.mapa;ef.bpmMapy=utwor.bpm>0f?utwor.bpm:BraxChampionsPulsEfekty.SetDjBpm;
         ef.srodek=d.TransformPoint(new Vector3(0f,0f,oz)*K);ef.zasieg=30f*K;
+        ef.bpm=utwor.bpm>0f?utwor.bpm:126f;
+        var dj=d.gameObject.AddComponent<BraxDJStatku>();
+        dj.klub=ef;dj.muzyka=mz;dj.numer=utworNr;
+        dj.glosniki=zrodla.Select(v=>v*K).ToArray();
+        dj.sala=new Vector3(0f,2.5f,oz)*K;
+        dj.pulpit=new Bounds(new Vector3(0f,Wys,zb+.91f)*K,new Vector3(2f,1.4f,1f)*K);
+        dj.utwory=lista.Select(u=>new BraxDJStatku.Utwor{klip=u.klip,mapa=u.mapa,bpm=u.bpm,tytul=u.tytul}).ToArray();
+        var taniec=d.gameObject.AddComponent<BraxTaniecStatku>();
+        taniec.dj=dj;
+        taniec.klub=ef;taniec.jednostka=K;
+        taniec.parkiet=new Bounds(new Vector3(0f,Wys,oz)*K,new Vector3(2f*pol-.2f,1.0f,2f*pol-.2f)*K);
+        // The moving ship must carry every part of the stage, including batched mesh children.
+        foreach(var t in d.GetComponentsInChildren<Transform>(true))GameObjectUtility.SetStaticEditorFlags(t.gameObject,0);
         Debug.Log("MISTRZOWIE_WYCIECZKOWIEC_DYSKOTEKA "+nazwa+" plytki="+plytki.Count+" migacze="+migacze.Count+" lampy="+swiatla.Count+" muzyka="+(klip?klip.name:"BRAK")+" mapa="+(utwor.mapa!=null?utwor.mapa.Length:0));
         return wynik;
     }

@@ -112,7 +112,13 @@ class Drzewa(unittest.TestCase):
     def test_the_wood_stands_on_the_estates_lawn_outside_their_fences(self):
         c = lambda n: const(self.kod, n)
         self.assertIn("public const float OsiedleAxisX = AxisX, OsiedleParkZ0 = ParkZ0, OsiedleSouthZ = SouthZ, OsiedlePolX = X1, OsiedleJezdnia = Carriage;", self.osiedla)
-        self.assertIn("for (float z = SouthZ - zapasTerenu; z < LaczeOsiedla - .01f; z += 34f) Top(Grass, -polTerenu, polTerenu, z, Mathf.Min(z + 34f, LaczeOsiedla), -.02f);", self.osiedla)
+        # Pod basenem wycinany jest otwór, zewnętrzne pasy trawnika muszą nadal sięgać za płoty.
+        ogrod = (ED / "BraxChampionsBasenyOsiedla.cs").read_text(encoding="utf-8")
+        self.assertIn("TerenOsiedla(domy, polTerenu, zapasTerenu, przesuniecie.y, Podloga);", self.osiedla)
+        self.assertIn("for (float z = SouthZ - zapas; z < LaczeOsiedla - .01f; z += 34f)", ogrod)
+        self.assertIn("Fragment(-pol, pol, z, Mathf.Min(z + 34f, LaczeOsiedla), 0);", ogrod)
+        self.assertIn("Top(Grass, a, b, c, d, -.02f);", ogrod)
+        self.assertIn('podloga("podłoga osiedla", a, b, c, d);', ogrod)
         self.assertEqual(c("Trawnik"), -.02)
         pol, tyl, brama = 114.0, -236.0, -150.0 + 2.0                         # the estate's fences x +-114, z -236; the lawn ends at z -148
         for pol_terenu, zapas in ((174.0, 60.0), (159.0, 60.0)):             # Osiedle Północ, Osiedle nad Morzem

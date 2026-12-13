@@ -44,6 +44,10 @@ def install(packs=PACKS, out=OUT):
             if dst.exists(): shutil.rmtree(dst)
             shutil.copytree(lib / target, dst)
             n = len(list(dst.glob("*.glb")))
+            if target == "pojazdy_salon_05":
+                n = sum(not p.name.endswith("Motion.bytes") for p in dst.glob("*.bytes"))
+                if n != 5:
+                    raise ValueError("Niekompletna kolekcja samochodów salonu")
             print("BRAX_SKLEP_OK " + pack.name + " -> " + str(dst) + " (" + str(n) + " models)")
     return 0
 

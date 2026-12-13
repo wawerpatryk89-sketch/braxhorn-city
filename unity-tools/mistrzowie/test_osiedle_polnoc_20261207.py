@@ -73,7 +73,10 @@ class Plan(unittest.TestCase):
         self.assertIn("u0 = DojazdX - PolWjazdu, u1 = DojazdX + PolWjazdu, R = 3f, depth = ChodnikZ - KrawedzZ935, topEnd = AsfaltY / K, unit = K", CITY)
         mouth = (ED / "BraxChampionsDriveMouth.cs").read_text(encoding="utf-8")
         self.assertIn("Edging=.25f", mouth)
-        self.assertIn("float a=s.u0+Edging,b=s.u1-Edging;", mouth)     # the asphalt between the stones = the estate's 7 m
+        self.assertIn("float trim=s.ciagly?0f:Edging;", mouth)
+        self.assertIn("float a=s.u0+trim,b=s.u1-trim;", mouth)
+        self.assertNotIn("ciagly = true", CITY.split("id = \"OSIEDLE PÓŁNOC street mouth", 1)[1].split("}, asfalt", 1)[0])
+        self.assertAlmostEqual((mw - 2 * const("ObrzezeWjazdu")) * K, 7.0)
 
     def test_clear_of_the_other_mouths_and_stops_on_z935(self):
         m = layout.OSIEDLE_POLNOC_MOUTHS[0]
@@ -103,7 +106,9 @@ class Plan(unittest.TestCase):
 
 class Domy(unittest.TestCase):
     def test_thirteen_finished_villas_by_the_estates_own_code(self):
-        self.assertIn("Villa(index, u0, u0 + w, front, dir, label: dom, forSale: true);", BRIDGE)
+        self.assertIn("Guard(dom, () => Villa(index, u0, u0 + w, front, dir, label: dom, forSale: true, leftFence: k == 0));", BRIDGE)
+        self.assertIn("if (rep.villas == przed + 1) domy.Add(gt);", BRIDGE)
+        self.assertLess(CITY.index("domy[i].name = NazwaDomu"), CITY.index("domy.RemoveAll(t => !t)"))
         rows = re.findall(r"Rzad\(([^;]+), (\d), (north|south), (-?1)f\);", BRIDGE)
         self.assertEqual([(int(n), side) for _, n, side, _ in rows], [(3, "north"), (4, "north"), (6, "south")])
         self.assertEqual(sum(int(n) for _, n, _, _ in rows), int(const("Domow", CITY.replace("public const int Domow = 13", "Domow = 13f"))))
@@ -115,9 +120,12 @@ class Domy(unittest.TestCase):
     def test_plots_wide_enough_and_neighbours_share_one_fence_line(self):
         z = const("ZakladkaDzialek", SRC)
         self.assertEqual(z, .5)
-        self.assertIn("FenceZ(Z(.6f), Z(depth - .3f), u0 + .25f, 1.8f); FenceZ(Z(.6f), Z(depth - .3f), u1 - .25f, 1.8f);", OSIEDLE)
+        self.assertIn("if (!przenosinyDoMiasta || leftFence) FenceZ(Z(.6f), Z(depth - .3f), u0 + .25f, 1.8f);", OSIEDLE)
+        self.assertIn("FenceZ(Z(.6f), Z(depth - .3f), u1 - .25f, 1.8f);", OSIEDLE)
         for a, b, n in ((X0 + .6, AXIS_X - HALF, 3), (AXIS_X + HALF, X1 - .6, 4), (X0 + .6, X1 - .6, 6)):
             w = (b - a + (n - 1) * z) / n
+            fences = [a + .25] + [a + k * (w - z) + w - .25 for k in range(n)]
+            self.assertEqual(len(set(round(x, 4) for x in fences)), n + 1)
             self.assertGreaterEqual(w, 28.9)                           # the estate's own narrowest plots (its north-west row)
             self.assertAlmostEqual(a + (n - 1) * (w - z) + w, b, places=6)
             # plot k's east fence (u1 - .25) = plot k+1's west fence (u0 + .25)

@@ -318,7 +318,7 @@ static class Program
         }
         // 23.11 the coupon on the whole screen (BraxChampionsLototoKupon): DUŻY LOTEK ten of 60 for 3 zł, MAŁY LOTEK five of 60
         // for 2 zł on the same draw; filled at the desk it goes to the till, the till takes the money and keeps the coupon
-        PlayerPrefs.DeleteAll(); int kr = BraxChampionsKasyno.Kredyt; var at = L.lada.position + new Vector3(.3f, 0, 0);
+        PlayerPrefs.DeleteAll(); int kr = BraxChampionsKasyno.Kredyt; long gotowka = BraxPortfel.Stan; var at = L.lada.position + new Vector3(.3f, 0, 0);
         L.pulpit = T("pulpit", new Vector3(14, 0, 0)); var atP = L.pulpit.position + new Vector3(.3f, 0, 0);
         Check(L.Kontekst(at).StartsWith("LOTOTO BRAX CASH · KUPON"), "lototo: the counter offers a coupon (" + L.Kontekst(at) + ")");
         Check(L.Kontekst(atP) == "LOTOTO BRAX CASH · WYPEŁNIJ KUPON", "lototo: the desk offers the coupon (" + L.Kontekst(atP) + ")");
@@ -327,12 +327,12 @@ static class Program
         Check(!L.Kup(new[] { 5, 9, 33 }, out string niepelny) && niepelny.Length > 0, "lototo: an unfinished coupon is not sold");
         var kupony = G.Czytaj(PlayerPrefs.GetString("braxhorn_lototo_kupony", ""));
         int idN = BraxChampionsLototo.Zasady.Id(G.Nastepne(DateTime.Now));
-        Check(BraxChampionsKasyno.Kredyt == kr - 5 && kupony.Count == 2 && kupony[0].Item2.Length == 10 && kupony[1].Item2.Length == 5 && kupony[0].Item1 == idN,
+        Check(BraxPortfel.Stan == gotowka - 5 && BraxChampionsKasyno.Kredyt == kr && kupony.Count == 2 && kupony[0].Item2.Length == 10 && kupony[1].Item2.Length == 5 && kupony[0].Item1 == idN,
             "lototo: ten for 3 zł and five for 2 zł, both for the next draw");
         L.DoKasy = new[] { 2, 4, 6, 8, 10 };
         Check(L.Kontekst(at) == "LOTOTO BRAX CASH · ZAPŁAĆ KUPON · 2 ZŁ", "lototo: the filled coupon is paid at the till (" + L.Kontekst(at) + ")");
         L.Wykonaj(at);
-        Check(L.DoKasy == null && G.Czytaj(PlayerPrefs.GetString("braxhorn_lototo_kupony", "")).Count == 3 && BraxChampionsKasyno.Kredyt == kr - 7, "lototo: paid at the till, kept");
+        Check(L.DoKasy == null && G.Czytaj(PlayerPrefs.GetString("braxhorn_lototo_kupony", "")).Count == 3 && BraxPortfel.Stan == gotowka - 7 && BraxChampionsKasyno.Kredyt == kr, "lototo: paid at the till, kept");
         var termin = G.Nastepne(DateTime.Now);
         Check(G.Wygrana(new[] { 1, 2, 3, 4, 5 }, 5, termin) == 200 && G.Wygrana(new[] { 1, 2, 3, 4, 5 }, 3, termin) == 2 && G.Wygrana(new int[10], 5, termin) == 3,
             "lototo: MAŁY LOTEK prizes by its own table, DUŻY by the big one");
@@ -370,7 +370,11 @@ static class Program
         var bs = Stan(bj, 0); var bt = bj.stoly[0];
         void But(params int[] karty) { var b = new int[312]; for (int k = 0; k < 312; k++) b[k] = k < karty.Length ? karty[k] : C(k % 4, k % 13); Ustaw(bs, "but", b); Ustaw(bs, "wBucie", 0); }
         int Faza() => Pole<int>(bs, "faza");
-        int Reka(int n) { int kr = BraxChampionsKasyno.Kredyt; return kr; }
+        // A new player has zero chips. A refused deal leaves the seat unassigned.
+        Wolaj(bj, "Rozdaj", bt, bs, 2, 10, true);
+        Check(Faza() == 0 && BraxChampionsKasyno.Kredyt == 0, "blackjack refuses a bet without chips");
+        BraxChampionsKasyno.Wplac(1000);
+        Check(BraxChampionsKasyno.Kredyt == 1000, "blackjack fixture funded");
         // A: 8 8 against 6 (16 down): split, 3 to the first (11), double: a ten (21); the second takes 9 (17), stands; the dealer draws a ten: 26
         {
             int kr = BraxChampionsKasyno.Kredyt;
@@ -645,7 +649,14 @@ static class Program
             Check(n >= 1 && n <= 250 && kurtka.gameObject.activeSelf && ob.Kontekst(at).EndsWith("NUMEREK " + n), "the tag " + n + ", the jacket hangs");
             ob.Wykonaj(at); Check(BraxChampionsKasynoObsluga.Numerek == 0 && !kurtka.gameObject.activeSelf, "the jacket back for the tag");
             at = new Vector3(120.2f, 0, 0); int k1 = BraxChampionsKasyno.Kredyt;
-            ob.Wykonaj(at); Check(BraxChampionsKasyno.Kredyt == k1 + 1000, "the cashier changes 1000");
+            // First cash out the welcome chips. A second visit with no chips buys a fresh stack.
+            long gotowka = BraxPortfel.Stan;
+            ob.Wykonaj(at);
+            Check(k1 == 1000 && BraxChampionsKasyno.Kredyt == 0 && BraxPortfel.Stan == gotowka + 1000, "the cashier changes 1000");
+            ob.Wykonaj(at);
+            Check(BraxChampionsKasyno.Kredyt == 10000 && BraxPortfel.Stan == gotowka + 1000 - 10000, "the cashier buys 10000 chips with cash");
+            ob.Wykonaj(at);
+            Check(BraxChampionsKasyno.Kredyt == 0 && BraxPortfel.Stan == gotowka + 1000, "cash out all 10000 chips");
             Check(ob.Kontekst(new Vector3(105f, 0, 0)) == "", "nothing between the counters");
             Console.WriteLine("OBSLUGA reception (welcome once) / cloakroom (tag " + n + ") / cashier: OK");
         }

@@ -46,7 +46,13 @@ public sealed class BraxChampionsRuletka : MonoBehaviour, IBraxInterakcja, IBrax
     const float Om0 = 2.6f * 360f, Tau = 3.2f;                   // the ball's start speed (deg/s, clockwise) and its decay
 
     void OnEnable() { BraxInterakcje.Dodaj(this); }
-    void OnDisable() { BraxInterakcje.Usun(this); }
+    void OnDisable()
+    {
+        BraxInterakcje.Usun(this);
+        if (stoly == null) return;
+        foreach (var t in stoly)
+            if (t != null && t.kulka) BraxChampionsKasynoDzwieki.Petla(t.kulka, BraxChampionsKasynoDzwieki.P.Kulka, false);
+    }
 
     void Start()
     {

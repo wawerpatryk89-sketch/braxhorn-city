@@ -158,10 +158,21 @@ public sealed class BraxTouchControls : MonoBehaviour
         cSkok = cCios + new Vector2(Mathf.Cos(97f * Mathf.Deg2Rad), Mathf.Sin(97f * Mathf.Deg2Rad)) * d;
         joyRest = new Vector2(sa.xMin + m + R * 1.05f, sa.yMin + m + R * 1.05f);
         cMenu = new Vector2(sa.xMax - m * .6f - rMenu, sa.yMax - m * .6f - rMenu);
+        float hPlan = Mathf.Clamp(2f*rMenu, s*.068f, s*.09f);
+        planG = new Rect(cMenu.x + rMenu - 4.15f*hPlan, G(cMenu).y + s*.092f, 4.15f*hPlan, hPlan);
         kontekstZmierzony = null;   // szerokość pigułki do przeliczenia
     }
 
     bool OnFoot => player && !player.vessel && !player.seat && !player.championsCar;
+    string kierunekLiny;
+    BraxRejsStatku planStatku;
+    Rect planG;
+    bool Pasazer => BraxRejsStatku.Wiezie(player) || BraxLinaStatku.NaLinie(player);
+    // A second row below the wallet and its changing balance. The insufficient
+    // funds notice has variable height and temporarily occupies the same space.
+    bool PlanWidoczny => planStatku && OnFoot && !player.Swimming && !ukryty &&
+        (!player.waterMotion || !player.waterMotion.Busy) &&
+        (BraxPortfel.Brak.Length == 0 || Time.unscaledTime >= BraxPortfel.BrakOd + 3.5f);
     bool AkcjaWidoczna => kontekstEkran.Length > 0;
     static bool W(Vector2 p, Vector2 c, float r) => (p - c).sqrMagnitude <= r * r;
     bool WAkcji(Vector2 p) { var g = new Vector2(p.x, Screen.height - p.y); var r = akcjaG; r.xMin -= gap * .4f; r.yMin -= gap * .4f; r.xMax += gap * .4f; r.yMax += gap * .4f; return r.Contains(g); }
@@ -181,6 +192,8 @@ public sealed class BraxTouchControls : MonoBehaviour
         {
             nastKontekst = Time.unscaledTime + .12f;
             kontekst = player.Context ?? "";
+            planStatku = BraxRejsStatku.Dostepny(player);
+            kierunekLiny = player.Swimming ? BraxLinaStatku.Drogowskaz(player) : null;
             grajek = kontekst.Length == 0 && BraxClaudeGrajek.Blisko;
             if (Qa && podglad == "przyciski" && kontekst.Length == 0) kontekst = "POGADAJ";
             kontekstEkran = grajek ? BraxTeksty.T("hud.muzyka") : BraxTeksty.Kontekst(kontekst);
@@ -188,6 +201,8 @@ public sealed class BraxTouchControls : MonoBehaviour
         if (Qa) return;
         if (Input.GetKeyDown(KeyCode.Escape)) { if (!paused) Pauza(true); else if (menu.Wstecz()) Pauza(false); return; }
         if (paused) { joyId = lookId = -1; return; }
+        bool pasazer = Pasazer;
+        if (pasazer && joyId >= 0) { joyId = -1; Stop(); }
         if (trybZdjec)
         {
             for (int i = 0; i < Input.touchCount; i++)
@@ -200,6 +215,20 @@ public sealed class BraxTouchControls : MonoBehaviour
             if (t.phase == TouchPhase.Began)
             {
                 if (W(p, cMenu, rMenu * 1.6f)) { blysk[PMenu] = Time.unscaledTime + .15f; Pauza(true); return; }
+                if (pasazer)
+                {
+                    if (lookId < 0) { lookId = t.fingerId; lookLast = p; }
+                    continue;
+                }
+                if (PlanWidoczny && planG.Contains(G(p)))
+                {
+                    var rejs = BraxRejsStatku.Dostepny(player);
+                    if (!rejs || rejs != planStatku) continue;
+                    joyId = lookId = -1; Stop();
+                    for (int b = 0; b < palec.Length; b++) palec[b] = -1;
+                    rejs.OtworzPlan();
+                    return;
+                }
                 if (AkcjaWidoczna && WAkcji(p)) { palec[PAkcja] = t.fingerId; Polecenie("action", PAkcja); continue; }
                 if (OnFoot)
                 {
@@ -372,6 +401,14 @@ public sealed class BraxTouchControls : MonoBehaviour
         BraxGui.PrzyciskKolowy(G(cMenu), rMenu, BraxIkony.Menu, Wcis(PMenu), BraxGui.Akcent, .92f);
         // 5.12 the player's wallet beside MENU (BraxPortfel: everything in the game is paid for)
         BraxPortfelHud.Rysuj(G(cMenu), rMenu, s);
+        if (Pasazer) return; // the passenger can still look around or pause
+        if (PlanWidoczny)
+        {
+            BraxGui.Pigulka(planG, new Color(.05f, .13f, .18f, .85f));
+            BraxGui.ObrysZaokraglony(planG, planG.height*.5f, BraxGui.Akcent);
+            var styl = BraxGui.Styl(Mathf.RoundToInt(planG.height*.35f), true, TextAnchor.MiddleCenter);
+            BraxGui.Napis(planG, BraxTeksty.T("rejs.plan"), styl, BraxGui.Biel);
+        }
         // joystick
         bool akt = joyId >= 0;
         Vector2 jc = akt ? joyOrigin : joyRest;
@@ -385,6 +422,7 @@ public sealed class BraxTouchControls : MonoBehaviour
         if (player.vessel) Pasek(BraxTeksty.T("hud.lodz"), Screen.height - jc.y - R * 1.75f, .9f, jc.x);
         if (OnFoot && player.Swimming && player.waterMotion && !player.waterMotion.Busy)
         {
+            if (!string.IsNullOrEmpty(kierunekLiny)) Pasek(kierunekLiny, ukSafe.y + s * .065f, .95f);
             PrzyciskPlywania(cCios, rC, "hud.plynszybko", !player.waterMotion.Spokojnie);
             PrzyciskPlywania(cKop, rS, "hud.plynwolno", player.waterMotion.Spokojnie);
         }

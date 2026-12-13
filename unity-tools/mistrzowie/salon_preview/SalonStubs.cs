@@ -42,3 +42,11 @@ namespace UnityEngine
         public static Rect MinMaxRect(float x0, float y0, float x1, float y1) => new Rect(x0, y0, x1 - x0, y1 - y0);
     }
 }
+
+public static class BraxSalonKolekcja
+{
+    public static void Wyczysc() { }
+    public static GameObject Wczytaj(string id, string folder, Transform rama, bool konfigurator)
+        => throw new InvalidOperationException("preview: owner models are placed by renderer");
+    public static void Podlacz(Transform root, GameObject copy, string id) { }
+}

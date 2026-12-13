@@ -388,7 +388,7 @@ public static class BraxChampionsFoundation
             Optional("promenada: kwatery palm, ławki, latarnie, strefy jedzenia między budkami",()=>BraxChampionsPromenadeFurniture.Build(root,d.palmBeds,d.furniture,d.dining));
             Optional("promenada: strefa relaksu, place z fontannami, siłownia plenerowa, plac zabaw",()=>BraxChampionsPromenadeZones.Build(root,d.zones));
             Optional("promenada: parkingi przy marinie i plaży",()=>BraxChampionsPromenadeParking.Build(root,d.parkings));
-            if(boats!=35)BraxBuildQuality.Warn("Port: ustawiono "+boats+" łodzi zamiast 35 (15 jachtów + 10 Riva + 10 skuterów)");
+            if(boats!=37)BraxBuildQuality.Warn("Port: ustawiono "+boats+" jednostek zamiast 37 (15 jachtów + 10 motorówek + 10 skuterów + 2 wycieczkowce)");
             report.yachtsPlaced=true;
             var reserves=new GameObject("PLAN - działki, przystanki, miejsca promów i wycieczkowców").transform;reserves.SetParent(root,false);
             foreach(var b in d.buildings)Marker(reserves,b.id+" "+b.name+" / exterior next",b.x,b.z);

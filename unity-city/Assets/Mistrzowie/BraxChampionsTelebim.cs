@@ -14,6 +14,7 @@ public sealed class BraxChampionsTelebim : MonoBehaviour
 {
     public Renderer[] ekrany = new Renderer[0];          // the big screen, the terrace's screen
     public float[] zasiegi = new float[0];              // each screen's distance it is watched from (world units)
+    public Camera pokladowa;
     public Camera[] kamery = new Camera[0];             // the trackside cameras, [0] the start's
     public BraxChampionsWyscig wyscig;
     public int szer = 512, wys = 256;
@@ -48,7 +49,10 @@ public sealed class BraxChampionsTelebim : MonoBehaviour
             kamery[i].enabled = false; kamery[i].targetTexture = rt;
             spoczynek[i] = kamery[i].transform.rotation; fov[i] = kamery[i].fieldOfView;
         }
+        if (pokladowa) { pokladowa.enabled = false; pokladowa.targetTexture = rt; }
+        klatek = Mathf.Clamp(klatek, 1f, 12f);
         if (kamery[0]) Renderuj(kamery[0]);                                    // the start's picture from the first frame
+        nastepna = Time.time + 1f / klatek;
     }
 
     void Renderuj(Camera k)
@@ -73,13 +77,17 @@ public sealed class BraxChampionsTelebim : MonoBehaviour
     bool Ogladany()
     {
         var oko = Camera.main; if (!oko) return false;
-        GeometryUtility.CalculateFrustumPlanes(oko, widok);
+        bool mamyWidok = false;
         for (int i = 0; i < ekrany.Length; i++)
         {
             if (!ekrany[i] || !ekrany[i].isVisible) continue;
             float z = i < zasiegi.Length ? zasiegi[i] : 300f;
+            // Both meshes use the track origin as their pivot. Their vertices
+            // place the displays at the infield and on the terrace respectively.
             var granice = ekrany[i].bounds;
-            if (granice.SqrDistance(oko.transform.position) < z * z && GeometryUtility.TestPlanesAABB(widok, granice)) return true;
+            if (granice.SqrDistance(oko.transform.position) >= z * z) continue;
+            if (!mamyWidok) { GeometryUtility.CalculateFrustumPlanes(oko, widok); mamyWidok = true; }
+            if (GeometryUtility.TestPlanesAABB(widok, granice)) return true;
         }
         return false;
     }
@@ -89,7 +97,22 @@ public sealed class BraxChampionsTelebim : MonoBehaviour
         if (!rt || Time.time < nastepna || !Ogladany()) return;
         nastepna = Time.time + 1f / klatek;
         Rezyseruj();
-        var k = kamery[aktywna]; if (k) Renderuj(k);
+        var k = kamery[aktywna];
+        var q = BraxChampionsKlad.Jedzie;
+        if (pokladowa && q && q.kierownica && (!wyscig || !wyscig.Odlicza) && q.PredkoscKmh > 6f)
+        {
+            var celKamery = q.kierownica.position + q.transform.up * (.42f * q.K);
+            bool zasloniety = !k || (Physics.Linecast(k.transform.position, celKamery, out var hit, ~0,
+                QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(q.transform) &&
+                (hit.point - celKamery).sqrMagnitude > 4f * q.K * q.K);
+            if (Time.time % 12f >= 9f || zasloniety)
+            {
+                pokladowa.transform.SetPositionAndRotation(celKamery - q.transform.forward * (.34f * q.K),
+                    q.transform.rotation * Quaternion.Euler(12f, 0f, 0f));
+                k = pokladowa;
+            }
+        }
+        if (k) Renderuj(k);
     }
 
     /// <summary>Which camera, where it looks.</summary>
@@ -124,6 +147,7 @@ public sealed class BraxChampionsTelebim : MonoBehaviour
     void OnDestroy()
     {
         if (!rt) return;
+        if (pokladowa && pokladowa.targetTexture == rt) pokladowa.targetTexture = null;
         foreach (var cam in kamery) if (cam && cam.targetTexture == rt) cam.targetTexture = null;
         for (int i = 0; i < transmisja.Length; i++)
         {

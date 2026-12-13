@@ -373,8 +373,7 @@ public static class BraxChampionsOponyKladow
         m = new Mesh { name = plik, indexFormat = IndexFormat.UInt16 };
         m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, uv); m.SetTriangles(t, 0); m.RecalculateBounds();
         string path = Folder + "/" + plik + ".asset";
-        if (AssetDatabase.LoadAssetAtPath<Mesh>(path)) AssetDatabase.DeleteAsset(path);
-        AssetDatabase.CreateAsset(m, path);
+        BraxZapisAssetu.Utworz(m, path);
         stosMesh[(wys, war, poziom)] = m; StosMeshy++;
         return m;
     }
@@ -425,8 +424,7 @@ public static class BraxChampionsOponyKladow
             var mesh = new Mesh { name = plik, indexFormat = v.Count > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
             mesh.SetVertices(v); mesh.SetNormals(n); mesh.SetUVs(0, uv); mesh.SetTriangles(t, 0); mesh.RecalculateBounds();
             string path = Folder + "/" + plik + ".asset";
-            if (AssetDatabase.LoadAssetAtPath<Mesh>(path)) AssetDatabase.DeleteAsset(path);
-            AssetDatabase.CreateAsset(mesh, path);
+            BraxZapisAssetu.Utworz(mesh, path);
             var c = new GameObject(gr.nazwa + " LOD" + l); c.transform.SetParent(go.transform, false);
             c.AddComponent<MeshFilter>().sharedMesh = mesh;
             var mr = c.AddComponent<MeshRenderer>(); mr.sharedMaterial = gruba ? opona : daleka;

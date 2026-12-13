@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using Efekt = BraxDzwiekiE1.D;
 #if UNITY_6000_0_OR_NEWER
 using FizMat = UnityEngine.PhysicsMaterial;
 using FizLacz = UnityEngine.PhysicsMaterialCombine;
@@ -99,7 +100,11 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
     int faza; float fazaOd; Vector3 aiKier; float aiSila; Vector2 aiSpin;
 
     void OnEnable() { BraxInterakcje.Dodaj(this); }
-    void OnDisable() { BraxInterakcje.Usun(this); }
+    readonly BraxDzwiekiE1 dzwieki = new BraxDzwiekiE1();
+    bool Slucham => isActiveAndEnabled && BraxChampionsStanowisko.Gra(this, stol);
+    void Dzwiek(Efekt d, float sila = 1f) { if (Slucham) dzwieki.Graj(this, d, sila); }
+    void OnDisable() { dzwieki.Zwolnij(); BraxInterakcje.Usun(this); }
+    void OnApplicationPause(bool pauza) { if (pauza) dzwieki.Stop(); }
 
     void Start()
     {
@@ -250,6 +255,7 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
         }
         var cue = Biala(t); d.y = 0f; d.Normalize();
         Predkosc(cue, d * v);
+        if (v > 0f) Dzwiek(Efekt.Kij, Mathf.Lerp(.46f, 1f, Mathf.Clamp01(v / silaMocna)));
         // the tip's offset on the cue ball: up to half its radius off the centre gives a spin of up to 1.25 v / r
         var poziomo = Vector3.Cross(Vector3.up, d) * (v / r) * 1.25f * Mathf.Clamp(podkrecenie.y, -1f, 1f);
         cue.angularVelocity = poziomo + Vector3.up * (v / r) * 1.25f * Mathf.Clamp(podkrecenie.x, -1f, 1f);
@@ -278,11 +284,13 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
         if (c.rigidbody && indeksBili.TryGetValue(c.rigidbody, out int inny) && inny / Bil == stol)
         {
             int on = inny % Bil;
+            if (k < inny) Dzwiek(Efekt.Bile, BraxDzwiekiE1.Sila(c));
             if (pierwsza < 0) { if (ja == 0 && on != 0) pierwsza = on; else if (on == 0 && ja != 0) pierwsza = ja; }
             return;
         }
         if (c.collider && bandySet.Contains(c.collider))
         {
+            Dzwiek(Efekt.Banda, BraxDzwiekiE1.Sila(c));
             if (pierwsza >= 0) banda = true;
             // side spin off the cushion: the cue ball leaves along it a little faster or slower, as the english grips the rubber
             if (ja == 0 && c.contactCount > 0)
@@ -303,6 +311,7 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
     void Update()
     {
         if (!gotowe) return;
+        if (Time.timeScale == 0f || AudioListener.pause) dzwieki.UciszTor();
         if (Time.unscaledTime >= sprawdz)
         {
             sprawdz = Time.unscaledTime + .4f;
@@ -343,7 +352,7 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
         var n = Vector3.up * Mathf.Cos(a) + Vector3.left * Mathf.Sin(a);
         BraxChampionsStanowisko.Kadruj(cam, c, n, Vector3.right, 2f * polZ + .55f, 2f * polX + .45f, out oko, out obrot);
     }
-    public void Wstal(int t) { trzymaSila = false; moc = 0f; zasady = false; if (kij) kij.gameObject.SetActive(false); }
+    public void Wstal(int t) { dzwieki.Stop(); trzymaSila = false; moc = 0f; zasady = false; if (kij) kij.gameObject.SetActive(false); }
 
     public void Panel(int t, BraxChampionsStanowisko.Ui ui)
     {
@@ -689,7 +698,7 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
     void FixedUpdate()
     {
         if (!gotowe || stol < 0 || !ruch) return;
-        var c = stoly[stol]; float maxV = 0f, dt = Time.fixedDeltaTime, g = Grawitacja * skala;
+        var c = stoly[stol]; float naSuknie = 0f, maxV = 0f, dt = Time.fixedDeltaTime, g = Grawitacja * skala;
         for (int i = 0; i < Bil; i++)
         {
             int k = stol * Bil + i; var b = bile[k]; if (!b || wbita[k] || b.isKinematic) continue;
@@ -702,10 +711,16 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
             // jumped the rail (off the table): back on the foot spot, as the rules say
             if (pos.y < c.y - r * 2.5f || wpadla) { ZaStol(k, i); continue; }
             var v = Predkosc(b); v.y = 0f; float s = v.magnitude; maxV = Mathf.Max(maxV, s);
-            if (pos.y < c.y + r * 1.3f) Sukno(b, v, dt, g);
+            if (pos.y < c.y + r * 1.3f)
+            {
+                Sukno(b, v, dt, g);
+                if (Mathf.Abs(d.y - r) < r * .2f) naSuknie = Mathf.Max(naSuknie, s);
+            }
             // never let a ball skid forever: a ball on the cloth gives up its last centimetres per second
             if (s < .02f && pos.y < c.y + r * 1.3f && b.angularVelocity.sqrMagnitude < 1f) { Predkosc(b, Vector3.zero); b.angularVelocity = Vector3.zero; }
         }
+        if (Slucham) dzwieki.Toczenie(this, Efekt.Sukno, naSuknie);
+        else dzwieki.UciszTor();
         if (maxV < .02f) { spokojOd += Time.fixedDeltaTime; if (spokojOd > .5f) Spokoj(); }
         else spokojOd = 0f;
     }
@@ -743,6 +758,7 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
     void Wpadla(int k, int i)
     {
         var b = bile[k];
+        Dzwiek(Efekt.Luza, Mathf.Lerp(.75f, 1f, Mathf.Clamp01(Predkosc(b).magnitude / 5f)));
         Predkosc(b, Vector3.zero); b.angularVelocity = Vector3.zero; b.isKinematic = true;
         Widac(k, false); wbita[k] = true;
         if (i == 0) { bialaWLuzie = true; BraxChampionsGry.Pokaz("BIAŁA W ŁUZIE", 1.6f); }
@@ -778,6 +794,8 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
 
     void Spokoj()
     {
+        dzwieki.UciszTor();
+        if (tryb == Tryb.Trening && wbite >= 15) Dzwiek(Efekt.Wygrana, .72f);
         ruch = false;
         for (int i = 0; i < Bil; i++)
         {
@@ -845,6 +863,7 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
         int on = 1 - ja;
         if (faul)
         {
+            Dzwiek(Efekt.Faul, .61f);
             naRuchu = on; bilaWReku = true;
             ustawiaBiala = on == Gracz;
             komunikat = "FAUL: " + powod + " · " + (on == Gracz ? "BIAŁA W TWOJEJ RĘCE — DOTKNIJ SUKNA, BY JĄ USTAWIĆ" : "RYWAL MA BIAŁĄ W RĘCE");
@@ -866,6 +885,7 @@ public sealed class BraxChampionsBilard : MonoBehaviour, IBraxInterakcja, IBraxS
 
     void Koniec(int wygral, string jak)
     {
+        Dzwiek(wygral == Gracz ? Efekt.Wygrana : Efekt.Faul, .74f);
         koniec = true; zwyciezca = wygral; naRuchu = Gracz; faza = 0;
         komunikat = (wygral == Gracz ? "WYGRAŁEŚ! " : "PRZEGRAŁEŚ · ") + jak + " · NOWA PARTIA";
         BraxChampionsGry.Pokaz(wygral == Gracz ? "WYGRANA!" : "PRZEGRANA", 3.5f);

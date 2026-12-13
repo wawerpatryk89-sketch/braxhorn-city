@@ -83,7 +83,9 @@ public static class BraxGui
                 px[y * n + x] = new Color32(255, 255, 255, (byte)Mathf.RoundToInt(a * 255f));
             }
         t.SetPixels32(px); t.Apply(false, true);
-        var st = new GUIStyle { border = new RectOffset(p + 1, p + 1, p + 1, p + 1) };
+        // Tekstura ma 2p + 2 piksele. Dwa środkowe piksele muszą zostać do rozciągnięcia
+        // pod napisem. Brzegi po p + 1 zerowały obie osie środka 9-slice.
+        var st = new GUIStyle { border = new RectOffset(p, p, p, p) };
         st.normal.background = t;
         return st;
     }

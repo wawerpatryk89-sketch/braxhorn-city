@@ -1,4 +1,5 @@
 using UnityEngine;
+using Efekt = BraxDzwiekiE1.D;
 #if UNITY_6000_0_OR_NEWER
 using FizMat = UnityEngine.PhysicsMaterial;
 using FizLacz = UnityEngine.PhysicsMaterialCombine;
@@ -82,7 +83,11 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
     static bool KoniecGry(Gra g) => g != null && BraxChampionsPiksele.Koniec(g.rzuty, g.n);
 
     void OnEnable() { BraxInterakcje.Dodaj(this); }
-    void OnDisable() { BraxInterakcje.Usun(this); }
+    readonly BraxDzwiekiE1 dzwieki = new BraxDzwiekiE1();
+    bool Slucham => isActiveAndEnabled && BraxChampionsStanowisko.Gra(this, tor);
+    void Dzwiek(Efekt d, float sila = 1f) { if (Slucham) dzwieki.Graj(this, d, sila); }
+    void OnDisable() { dzwieki.Zwolnij(); BraxInterakcje.Usun(this); }
+    void OnApplicationPause(bool pauza) { if (pauza) dzwieki.Stop(); }
 
     void Start()
     {
@@ -225,22 +230,59 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
         for (int i = 0; i < Pinow; i++)
         {
             int k = tor * Pinow + i; stoiPrzed[i] = kol[k] && kol[k].enabled;
-            if (rb[k] && stoiPrzed[i]) { rb[k].isKinematic = false; rb[k].WakeUp(); }
+            if (rb[k] && stoiPrzed[i]) { Nasluch(rb[k], k); rb[k].isKinematic = false; rb[k].WakeUp(); }
         }
+        Nasluch(kula, -1);
+        kontaktDo = -1f; przyziemienie = trafienie = false;
         kula.isKinematic = false; Pokaz(kula, true);
         kula.position = start; kula.transform.position = start;
         Predkosc(kula, dir * v);
         kula.angularVelocity = Vector3.Cross(Vector3.up, dir) * (v / promien) * .35f;
         if (gracz && gracz.body && kulaKol) Physics.IgnoreCollision(kulaKol, gracz.body, true);
         faza = Faza.Toczy; t0 = Time.time;
-        BraxDzwiekKul(start);
     }
-    static void BraxDzwiekKul(Vector3 p) { }   // (sound hook: the lane's rumble; the region has no bowling clip yet)
+
+    float kontaktDo;
+    bool przyziemienie, trafienie;
+
+    void Nasluch(Rigidbody b, int numer)
+    {
+        if (!b.TryGetComponent<BraxKontaktKregli>(out var s)) s = b.gameObject.AddComponent<BraxKontaktKregli>();
+        s.gra = this; s.numer = numer;
+    }
+
+    internal void DotykToru(Collision c)
+    {
+        if (faza != Faza.Toczy || c.rigidbody || c.contactCount == 0 || c.GetContact(0).normal.y < .7f) return;
+        kontaktDo = Time.fixedTime + 1.5f * Time.fixedDeltaTime;
+        if (przyziemienie) return;
+        przyziemienie = true;
+        Dzwiek(Efekt.Opad, Mathf.Lerp(.55f, 1f, Mathf.Clamp01(Predkosc(kula).magnitude / 12f)));
+    }
+
+    internal void KontaktKregli(int k, Collision c)
+    {
+        if (tor < 0 || (k >= 0 && k / Pinow != tor) || c == null || c.contactCount == 0 ||
+            (faza != Faza.Toczy && faza != Faza.Liczy)) return;
+        if (k < 0 && !c.rigidbody) { DotykToru(c); return; }
+        float sila = BraxDzwiekiE1.Sila(c);
+        if (sila <= 0f) return;
+        if (c.rigidbody)
+        {
+            // The ball reports ball-pin hits. Only the lower index reports each pin pair.
+            if (!c.rigidbody.TryGetComponent<BraxKontaktKregli>(out var drugi) || drugi.gra != this ||
+                drugi.numer <= k || drugi.numer / Pinow != tor) return;
+            if (k < 0) { trafienie = true; Dzwiek(Efekt.KulaKregiel, sila); }
+            else if (trafienie) Dzwiek(Efekt.Kregle, sila * .82f);
+        }
+        else if (trafienie) Dzwiek(Efekt.Upadek, sila * .72f);
+    }
 
     // ---------------- pętla ----------------
     void Update()
     {
         if (!gotowe) return;
+        if (Time.timeScale == 0f || AudioListener.pause) dzwieki.UciszTor();
         if (Time.unscaledTime >= sprawdz)
         {
             sprawdz = Time.unscaledTime + .5f;
@@ -248,7 +290,7 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
             aktywne = gracz && (gracz.transform.position - transform.position).sqrMagnitude < 70f * 70f;
             if (aktywne && gracz.body) foreach (var c in kol) if (c && c.enabled) Physics.IgnoreCollision(c, gracz.body, true);
         }
-        if (!aktywne) { if (faza == Faza.Trzyma) { NaZwrotnice(); faza = Faza.Wolne; } return; }
+        if (!aktywne) { dzwieki.UciszTor(); if (faza == Faza.Trzyma) { NaZwrotnice(); faza = Faza.Wolne; } return; }
         if (tor >= 0 && !BraxChampionsStanowisko.Aktywne) Status();
         switch (faza)
         {
@@ -290,6 +332,7 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
                 faza = Faza.Rynna; kula.isKinematic = true;
                 rynnaV = Mathf.Max(4f, Predkosc(kula).z);
                 rynnaPoz = new Vector3(f.x + Mathf.Sign(v) * (polowaToru + rynna * .5f), f.y - glebRynny + promien, p.z);
+                Dzwiek(Efekt.Metal, .83f);
                 BraxChampionsGry.Pokaz("RYNNA", 1.4f);
             }
             else if (u > koniecPola + .25f || p.y < f.y - .6f) { Schowaj(); Czekaj(2.2f); }
@@ -302,6 +345,11 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
             kula.MovePosition(rynnaPoz);
             if (rynnaPoz.z - f.z > koniecPola + .25f) { Schowaj(); Czekaj(1.6f); }
         }
+        // Kinematic gutter travel has no OnCollisionStay. A free-flying ball makes no rolling sound.
+        if (faza == Faza.Toczy && Slucham && Time.fixedTime <= kontaktDo)
+            dzwieki.Toczenie(this, Efekt.Tor, Predkosc(kula).magnitude);
+        else if (faza == Faza.Rynna && Slucham) dzwieki.Toczenie(this, Efekt.Rynna, rynnaV);
+        else dzwieki.UciszTor();
     }
     void Schowaj() { if (!kula.isKinematic) { Predkosc(kula, Vector3.zero); kula.angularVelocity = Vector3.zero; } kula.isKinematic = true; Pokaz(kula, false); }
     void Czekaj(float s) { faza = Faza.Liczy; czekaj = Time.time + s; }
@@ -329,6 +377,7 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
             if (rb[k] && !rb[k].isKinematic) { Predkosc(rb[k], Vector3.zero); rb[k].angularVelocity = Vector3.zero; rb[k].isKinematic = true; }
         }
         int zbite = przed - po;
+        if (trafienie && zbite > 0 && po == 0) Dzwiek(pelny ? Efekt.Strike : Efekt.Spare, .74f);
         if (g.n < g.rzuty.Length) g.rzuty[g.n++] = zbite;
         Pozycja(g.rzuty, g.n, out int ramka, out int wRamce, out bool nowyKomplet, out bool koniec);
         // flash
@@ -401,6 +450,7 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
                 int k = tor * Pinow + i;
                 if (pelny || stoiPrzed[i]) { kregle[k].SetPositionAndRotation(miejsca[k], obroty[k]); if (rb[k]) { rb[k].position = miejsca[k]; rb[k].rotation = obroty[k]; } }
             }
+            Dzwiek(Efekt.Maszyna, .53f);
             faza = Faza.Powrot; czekaj = Time.time + .6f;
         }
     }
@@ -438,6 +488,7 @@ public sealed class BraxChampionsKregle : MonoBehaviour, IBraxInterakcja, IBraxS
     }
     public void Wstal(int lane)
     {
+        dzwieki.Stop();
         trzymaSila = false; moc = 0f; zasady = false; aiOd = -1f;
         if (lane == tor && faza == Faza.Trzyma) { NaZwrotnice(); faza = Faza.Wolne; }
     }

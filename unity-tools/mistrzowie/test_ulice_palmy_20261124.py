@@ -5,6 +5,7 @@ hotels, the promenade - mixed as on 10.11 08:48).
 legacy_foundation.py: both sides of every XROAD and ZROAD, the owner's thick-trunk palma (variant 0) on the grass 4 m past the
 sidewalk (21 m off the axis), every 20 m, clear of the junctions; not on the towers' forecourts nor the arena's front lawn
 (their own generators plant there); no tree and no thin palm along a street. The far palms of a long row drop sooner."""
+import json
 import re
 import unittest
 from pathlib import Path
@@ -41,10 +42,28 @@ class UlicePalmy(unittest.TestCase):
 
     def test_not_on_the_forecourts_nor_the_arena_lawn(self):
         self.assertIn("if any(inside((x,z),r) for r in STREET_PALM_SKIP):return", SRC)
-        self.assertIn("assert len(STREET_PALM_SKIP)==6,'three north towers, two south towers, the arena'", SRC)
-        self.assertIn("633.022", SRC)                                                    # road Z650's sidewalk edge (the towers' forecourts)
-        self.assertIn("347.012", SRC)                                                    # road Z330's
-        self.assertIn("STREET_PALM_SKIP+=[(600-185,655,370,70)]", SRC)                   # the arena's own street row
+        # Exercise the generator's actual filter without running the full terrain build.
+        buildings = json.loads((TOOLS / "plan_inventory.json").read_text(encoding="utf-8"))["buildings"]
+        planted = []
+        scope = {"buildings": buildings, "plant": lambda x, z, *_: planted.append((x, z))}
+        inside = SRC[SRC.index("def inside(p,r):"):].split("\n\n", 1)[0]
+        start = SRC.index("_TOWERS=")
+        code = SRC[start:SRC.index("for x in XROAD:", start)]
+        exec(inside + "\n" + code, scope)
+        self.assertEqual(len(scope["STREET_PALM_SKIP"]), 9)
+        # Both ends of every entrance plaza must be protected, including the east-facing T16.
+        aprons = [(x - 27.5, x + 27.5, 597.5, 633.022) for x in (495, 610, 725)]
+        aprons += [(x - 27.5, x + 27.5, 347.012, 437.5) for x in (610, 725)]
+        aprons += [(860, 910, 305, 313.022), (1105, 1113.022, 140, 210), (125, 175, 347.012, 360)]
+        aprons.append((415, 785, 655, 725))
+        for x0, x1, z0, z1 in aprons:
+            for x in (x0 + .01, (x0 + x1) / 2, x1 - .01):
+                for z in (z0 + .01, (z0 + z1) / 2, z1 - .01):
+                    scope["street_palm"](x, z)
+        self.assertEqual(planted, [])
+        # A free stretch of the same street still receives its palms.
+        scope["street_palm"](835, 309)
+        self.assertEqual(planted, [(835, 309)])
         # the skip list exists before the rows are planted
         self.assertLess(SRC.index("STREET_PALM_SKIP=["), SRC.index("for x in XROAD:\n for side in (-1,1):\n  for z in range(-70+STREET_PALM_JUNCTION"))
 

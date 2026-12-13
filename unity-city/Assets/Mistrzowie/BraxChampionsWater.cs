@@ -38,12 +38,15 @@ public sealed class BraxChampionsWater : MonoBehaviour
         // Head is a joint on the real animated Brax, near the base of the skull.
         // Follow the sampled pose during the transition between tread and swim.
         float y = head ? head.position.y : transform.position.y + player.body.height * .60f;
-        // In the prone stroke the head joint dips as the arms rotate. Respond faster
-        // on the way up, without adding the stroke correction to deliberate dives.
         float h = player.body.height;
-        float prog = taflaLubCel + h * .055f;
-        if (BraxChampionsPodWoda.Glebokosc <= 0f && y < prog) return Mathf.Min(3.6f,(prog-y)*11f);
-        return Wypor(taflaLubCel, y, h);
+        if (BraxChampionsPodWoda.Glebokosc > 0f) return Wypor(taflaLubCel, y, h);
+        // The head pivot is at the base of the skull. With the prone stroke
+        // Brax looks down and the open-water shader adds up to .10 of swell.
+        float zapas = player.clips.IsPlaying("WaterSwim") ? .115f : .075f;
+        float blad = taflaLubCel + h * zapas - y;
+        float dt = Mathf.Clamp(Time.deltaTime, .001f, .12f);
+        float reakcja = 1f - Mathf.Exp(-(blad > 0f ? 15f : 7f) * dt);
+        return Mathf.Clamp(blad * reakcja / dt, -2.25f, 3.6f);
     }
 
     public static float Wypor(float taflaLubCel, float wysokoscGlowy, float wysokoscPostaci)
@@ -60,7 +63,8 @@ public sealed class BraxChampionsWater : MonoBehaviour
     float elapsed, skok = 1f;              // skok: the dive's length against the clip's 6.13 m (a pool shorter than the dive)
     bool ladder;
     public const float BrzegOd = .9f;      // how far behind a pool's edge the dive is still offered
-    public bool Busy => phase != null;
+    BraxLinaStatku lina;
+    public bool Busy => phase != null || lina;
 
     void Awake() { player = GetComponent<BraxGymPlayer>(); }
     void Start()
@@ -77,7 +81,7 @@ public sealed class BraxChampionsWater : MonoBehaviour
         leftToe = Bone("LeftToeBase"); rightToe = Bone("RightToeBase");
     }
 
-    static BraxChampionsPoolSwimVolume StrefaMorza(Vector3 point)
+    internal static BraxChampionsPoolSwimVolume StrefaMorza(Vector3 point)
     {
         foreach (var zone in BraxChampionsPodWoda.Strefy)
         {
@@ -139,7 +143,7 @@ public sealed class BraxChampionsWater : MonoBehaviour
                 bool deck = d.z >= -.25f && Mathf.Abs(d.y) < .42f && player.body.isGrounded
                     && PodpartaLodz() == v;
                 if (!deck && (!player.Swimming || d.y >= 0f || d.y < -3.2f || d.z > .15f)) continue;
-                if (deck && !DoSteru(v) && !OtwartaWoda(v, anchor, transform.position)) continue;
+                if (deck && !DoSteru(v) && !Pomost(v, out _) && !OtwartaWoda(v, anchor, transform.position)) continue;
                 float score = d.x * d.x + d.z * d.z;
                 if (score >= best) continue;
                 best = score; selected = v; lip = anchor; atLadder = side == 0 && v.waterLadder; aboard = deck;
@@ -168,6 +172,8 @@ public sealed class BraxChampionsWater : MonoBehaviour
 
     public string Prompt()
     {
+        var ratunek = BraxLinaStatku.Znajdz(player);
+        if (ratunek) return player.Swimming ? "WEJDŹ PO LINIE" : "SKOCZ NA GŁÓWKĘ";
         if (!Find(out var przyBurcie, out _, out bool atLadder, out bool deck))
         {
             // (owner 7.12 23:34 "w basenie tak samo") a pool's edge
@@ -175,7 +181,30 @@ public sealed class BraxChampionsWater : MonoBehaviour
             return naBrzegu ? "SKOCZ DO WODY" : brzegBasenu.drabinka ? "WEJDŹ PO DRABINCE" : "WYJDŹ Z WODY";
         }
         if (deck && DoSteru(przyBurcie)) return "STERUJ · " + przyBurcie.label;
-        return deck ? "SKOCZ DO WODY" : atLadder ? "WEJDŹ PO DRABINCE" : "PODCIĄGNIJ SIĘ NA POKŁAD";
+        if (deck && Pomost(przyBurcie, out _)) return "ZEJDŹ NA POMOST";
+        return deck ? "SKOCZ NA GŁÓWKĘ" : atLadder ? "WEJDŹ PO DRABINCE" : "PODCIĄGNIJ SIĘ NA POKŁAD";
+    }
+
+    // Only at the original berth. Never project the quay's coordinates onto
+    // a moving hull or use another vessel as ground. Keep the physical gangway
+    // of the classic yacht and the Riva's original walkable side deck.
+    bool Pomost(BraxVessel v, out Vector3 stopy)
+    {
+        stopy = Vector3.zero;
+        if (!v.sterZRufy || v.wejscieZKei == Vector3.zero ||
+            (v.transform.position - v.moor).sqrMagnitude >= 9f ||
+            Mathf.Abs(Mathf.DeltaAngle(v.transform.eulerAngles.y, v.moorYaw)) > 15f) return false;
+        const int mask = ~((1 << 8) | (1 << 29));
+        var cel = v.wejscieZKei;
+        if (!Physics.Raycast(cel + Vector3.up * .5f, Vector3.down, out var hit, 1f, mask,
+            QueryTriggerInteraction.Ignore) || Mathf.Abs(hit.point.y - cel.y) > .12f ||
+            hit.normal.y < .85f || hit.collider.GetComponentInParent<BraxVessel>()) return false;
+        float r = player.body.radius;
+        var p = hit.point + Vector3.up * (player.body.skinWidth + .04f);
+        if (Physics.CheckCapsule(p + Vector3.up * r, p + Vector3.up * (player.body.height - r),
+            r, mask, QueryTriggerInteraction.Ignore)) return false;
+        stopy = p;
+        return true;
     }
 
     bool DoSteru(BraxVessel v) => v.sterZRufy && Vector3.Dot(transform.forward, v.transform.forward) > .25f;
@@ -184,12 +213,21 @@ public sealed class BraxChampionsWater : MonoBehaviour
     {
         if (Busy) return true;
         if (key != "action" && key != "jump") return false;
-        if (!Find(out var picked, out var lip, out bool atLadder, out bool deck)) return AkcjaBasenu(key);
-        if (deck && DoSteru(picked))
+        var ratunek = BraxLinaStatku.Znajdz(player);
+        if (ratunek)
         {
-            if (key == "action") { picked.Board(player); return true; }
-            if (!OtwartaWoda(picked, lip, transform.position)) return true;
+            if ((!player.Swimming || key == "action") && ratunek.Zacznij(player)) lina = ratunek;
+            return true;
         }
+        if (!Find(out var picked, out var lip, out bool atLadder, out bool deck)) return AkcjaBasenu(key);
+        if (deck && key == "action" && DoSteru(picked)) { picked.Board(player); return true; }
+        if (deck && Pomost(picked, out var stopy))
+        {
+            if (key == "action") player.TravelTo(stopy);
+            return true;
+        }
+        // The separate jump button can also be pressed while facing the helm.
+        if (deck && DoSteru(picked) && !OtwartaWoda(picked, lip, transform.position)) return true;
         if (key == "jump" && !deck) return false;
         if (!deck && !DeckUnderFeet(picked, lip, out landingOnBoat)) return false;
         boat = picked; rama = picked.transform; brzeg = null; edge = lip; ladder = atLadder; skok = 1f;
@@ -260,7 +298,8 @@ public sealed class BraxChampionsWater : MonoBehaviour
                                Mathf.Min(leftToe.position.y, rightToe.position.y));
     public void Cancel()
     {
-        if (!Busy) return;
+        if (lina) { lina.Przerwij(); lina = null; }
+        if (phase == null) return;
         if (phase != "StandOnDeck") player.clips.Stop(phase);
         if (!player.body.enabled) player.body.enabled = true;
         phase = null; boat = null; rama = null; brzeg = null;
@@ -269,6 +308,7 @@ public sealed class BraxChampionsWater : MonoBehaviour
 
     public void Step(float dt)
     {
+        if (lina) { if (!lina.Krok(dt)) lina = null; return; }
         if (!rama || !rama.gameObject.activeInHierarchy || (boat && !boat.isActiveAndEnabled)) { Cancel(); return; }
         if (phase == "StandOnDeck")
         {
@@ -377,7 +417,7 @@ public sealed class BraxChampionsWater : MonoBehaviour
         new Vector2(5.5605f, -1.1379f),
         new Vector2(5.8461f, -1.5780f),
         new Vector2(6.1261f, -2.0554f) };
-    static Vector2 DiveTravel(float t)
+    internal static Vector2 DiveTravel(float t)
     {
         float frame = Mathf.Clamp01(t) * (DivePath.Length - 1);
         int i = Mathf.Min((int)frame, DivePath.Length - 2);

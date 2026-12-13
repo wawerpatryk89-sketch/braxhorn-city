@@ -87,7 +87,17 @@ public sealed class BraxChampionsAutomaty : MonoBehaviour, IBraxInterakcja, IBra
     public const int LicznikW = 192, LicznikH = 24, JackW = 192, JackH = 64, TabW = 256, TabH = 64;
 
     void OnEnable() { BraxInterakcje.Dodaj(this); }
-    void OnDisable() { BraxInterakcje.Usun(this); }
+    void OnDisable()
+    {
+        BraxInterakcje.Usun(this);
+        if (stan == null) return;
+        for (int i = 0; i < stan.Length && i < maszyny.Length; i++)
+        {
+            var m = maszyny[i];
+            if (m != null && m.korpus && stan[i] != null && stan[i].kreci)
+                Dz.Petla(m.korpus, m.ekran ? Dz.P.BebnyEkran : Dz.P.BebnyMech, false);
+        }
+    }
 
     void Start()
     {
@@ -230,10 +240,12 @@ public sealed class BraxChampionsAutomaty : MonoBehaviour, IBraxInterakcja, IBra
         {
             s.przyciskOd = now; int j = 0;
             for (int k = 0; k < 5; k++) if ((s.trzymaj >> k & 1) == 0) { s.karty[k] = s.talia[s.wTalii++]; s.odkryte[k] = false; s.odkryj[k] = now + .12f + .11f * j++; }
+            Dz.Graj(j > 0 ? Dz.D.Karta : Dz.D.Przycisk, m.korpus.position, .78f);
             s.faza = 2; s.kreci = true; Ekran(m, s); return true;
         }
         if (!BraxChampionsKasyno.Wydaj(st)) { BraxChampionsGry.Pokaz("BRAK KREDYTU", 1.6f); return true; }
         Dz.Graj(Dz.D.Przycisk, m.przycisk ? m.przycisk.position : m.korpus.position);
+        Dz.Graj(Dz.D.Karta, m.korpus.position, .82f);
         s.st = st; s.przyciskOd = now; P.Tasuj(los, s.talia); s.wTalii = 0;
         for (int k = 0; k < 5; k++) { s.karty[k] = s.talia[s.wTalii++]; s.odkryte[k] = false; s.odkryj[k] = now + .12f + .11f * k; }
         s.trzymaj = 0; s.uklad = 0; s.wygrana = 0; s.faza = 0; s.kreci = true;
@@ -243,7 +255,7 @@ public sealed class BraxChampionsAutomaty : MonoBehaviour, IBraxInterakcja, IBra
     {
         float now = Time.time; bool zmiana = false, wszystkie = true;
         for (int k = 0; k < 5; k++)
-            if (!s.odkryte[k]) { if (now >= s.odkryj[k]) { s.odkryte[k] = true; zmiana = true; Dz.Graj(Dz.D.Odkryj, m.korpus.position, .6f); } else wszystkie = false; }
+            if (!s.odkryte[k]) { if (now >= s.odkryj[k]) { s.odkryte[k] = true; zmiana = true; Dz.Graj(Dz.D.Odkryj, m.korpus.position, .85f, .94f + .03f * k); } else wszystkie = false; }
         if (wszystkie)
         {
             s.kreci = false; zmiana = true; s.uklad = P.Ocen(s.karty);
@@ -253,6 +265,7 @@ public sealed class BraxChampionsAutomaty : MonoBehaviour, IBraxInterakcja, IBra
             {
                 s.trzymaj = 0; s.faza = 0; s.wygrana = P.Wyplata[s.uklad] * s.st;
                 if (s.wygrana > 0) { BraxChampionsKasyno.Wplac(s.wygrana); s.licz = 0f; Dz.Graj(s.uklad >= P.Kareta ? Dz.D.WygranaDuza : Dz.D.Wygrana, m.korpus.position); BraxChampionsGry.Pokaz(P.Uklady[s.uklad] + " · WYGRANA " + s.wygrana + "!", s.uklad >= P.Kareta ? 4f : 2.2f); }
+                else Dz.Graj(Dz.D.Przegrana, m.korpus.position, .48f);
                 Licznik(m, s);
             }
         }
@@ -396,7 +409,7 @@ public sealed class BraxChampionsAutomaty : MonoBehaviour, IBraxInterakcja, IBra
                         Prostokat(m, (k - 2) * P.Rozstaw, P.KartyY, P.KartaSz, P.KartaWys, out var c0, out var c1, out var c2, out var c3);
                         bool trz = (s.trzymaj >> k & 1) != 0;
                         if (wymiana && trz) ui.Obrys(c0, c1, c2, c3, U.Zloto, ui.s * .008f);
-                        if (wymiana && !s.kreci && ui.Dotyk(c0, c1, c2, c3)) { s.trzymaj ^= 1 << k; Ekran(m, s); }
+                        if (wymiana && !s.kreci && ui.Dotyk(c0, c1, c2, c3)) { s.trzymaj ^= 1 << k; Dz.Ekran(Dz.D.Klik, .8f, (s.trzymaj & (1 << k)) != 0 ? 1.15f : .85f); Ekran(m, s); }
                     }
                 break;
             }
@@ -497,7 +510,17 @@ public sealed class BraxChampionsAutomaty : MonoBehaviour, IBraxInterakcja, IBra
             var s = stan[i]; var m = maszyny[i]; if (m == null || !m.korpus) continue;
             if (s.przyciskOd > 0f) Przycisk(m, s);
             if (s.dzwigniaOd > 0f) Dzwignia(m, s);
-            if (s.kreci) { if (m.gra == G.Poker) PokerKrok(i, m, s); else if (m.gra == G.Keno) KenoKrok(m, s); else Krec(m, s); }
+            if (s.kreci)
+            {
+                if (m.gra == G.Poker) PokerKrok(i, m, s);
+                else if (m.gra == G.Keno) KenoKrok(m, s);
+                else
+                {
+                    // A muted or temporarily unloaded machine may still be spinning when it comes back.
+                    Dz.Petla(m.korpus, m.ekran ? Dz.P.BebnyEkran : Dz.P.BebnyMech, true, m.ekran ? .7f : .85f);
+                    Krec(m, s);
+                }
+            }
             if (s.koloKreci) KoloKrok(m, s);
             if (s.licz < s.wygrana && !s.kreci) Rollup(m, s);
             // the next free spin, or the next AUTO spin (stopped when the credit is short)
@@ -621,6 +644,7 @@ public sealed class BraxChampionsAutomaty : MonoBehaviour, IBraxInterakcja, IBra
             if (!jackpot && !s.wDarmowych && s.auto == 0 && s.darmowe == 0 && BraxChampionsStanowisko.Gra(this, Array.IndexOf(maszyny, m))) s.ryzyko = wygrana;
         }
         else if (s.koloKreci) BraxChampionsGry.Pokaz("KOŁO MISTRZÓW!", 2.2f);
+        else if (!bonus && !s.wDarmowych && s.auto == 0) Dz.Graj(Dz.D.Przegrana, m.korpus.position, .4f);
         if (bonus)
         {
             s.darmowe += Darmowe; s.darmoweRazem += Darmowe; s.auto = 0; s.ryzyko = 0;

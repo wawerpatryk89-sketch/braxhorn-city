@@ -10,13 +10,15 @@ public static class BraxChampionsDrzwiSalonuBuild
         var skrzydla = new List<BraxChampionsDrzwiSalonu.Skrzydlo>();
         foreach (var t in root.GetComponentsInChildren<Transform>(true))
         {
-            if (!t.name.StartsWith("BX_DoorPivot_", StringComparison.Ordinal)) continue;
-            string strona = t.name.Substring("BX_DoorPivot_".Length);
+            string strona;
+            if (t.name == "Door_L" || t.name == "Door_R") strona = t.name == "Door_L" ? "FL" : "FR";
+            else if (t.name.StartsWith("BX_DoorPivot_", StringComparison.Ordinal)) strona = t.name.Substring("BX_DoorPivot_".Length);
+            else continue;
             if (strona != "FL" && strona != "FR" && strona != "RL" && strona != "RR") continue;
             foreach (var part in t.GetComponentsInChildren<Transform>(true))
                 GameObjectUtility.SetStaticEditorFlags(part.gameObject, 0);
             skrzydla.Add(new BraxChampionsDrzwiSalonu.Skrzydlo {
-                zawias = t, zamkniete = t.localRotation, lewe = strona.EndsWith("L", StringComparison.Ordinal), kierowcy = strona == "FL"
+                zawias = t, zamkniete = t.localRotation, lewe = strona.EndsWith("L", StringComparison.Ordinal), kierowcy = strona == (plik == "k88_bx10024" ? "FR" : "FL")
             });
         }
         if (skrzydla.Count == 0)
@@ -32,7 +34,7 @@ public static class BraxChampionsDrzwiSalonuBuild
         if (zawias)
         {
             var miejscowy = root.InverseTransformPoint(zawias.position);
-            rig.przyKlamce = miejscowy + new Vector3(-.60f, 0f, -1.05f) * skala;
+            rig.przyKlamce = miejscowy + new Vector3(plik == "k88_bx10024" ? .60f : -.60f, 0f, -1.05f) * skala;
         }
     }
 }

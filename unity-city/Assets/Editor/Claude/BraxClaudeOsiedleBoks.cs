@@ -14,6 +14,45 @@ using UnityEngine.Rendering;
 // Lampy ForceVertex (nic nie świeci), zasięg kamery w zamkniętej sali (BraxClaudeZasiegWnetrza).
 public static partial class BraxClaudeOsiedle
 {
+    // Ławki i szafki z Osiedla 7c1066f2 (BraxClaudeOsiedleMeble).
+    static void LawkaX(Material deska, float x0, float x1, float zc, float h = .45f, float yF = 0f)
+    {
+        float d = .4f, t = .045f; float[] pas = { -.19f, -.06f, .07f };
+        foreach (float o in pas)
+        {
+            BoxMinMax(deska, x0, x1, yF + h - t, yF + h, zc + o, zc + o + .12f, false, true);
+            BoxMinMax(deska, x0 + .01f, x1 - .01f, yF + h - t - .008f, yF + h - t, zc + o + .01f, zc + o + .11f, false, true);   // faza (węższy spód)
+        }
+        foreach (float x in new[] { x0 + .25f, x1 - .25f })
+        {
+            BoxMinMax(Steel, x - .025f, x + .025f, yF + h - t - .04f, yF + h - t - .008f, zc - d * .5f, zc + d * .5f, false, true);   // wspornik pod deskami
+            foreach (float z in new[] { zc - d * .5f + .02f, zc + d * .5f - .06f }) BoxMinMax(Steel, x - .02f, x + .02f, yF + .02f, yF + h - t - .04f, z, z + .04f, false);
+            BoxMinMax(Steel, x - .035f, x + .035f, yF, yF + .02f, zc - d * .5f, zc + d * .5f, false);                                  // stopka
+        }
+        BoxMinMax(Steel, x0 + .25f, x1 - .25f, yF + .16f, yF + .19f, zc - .015f, zc + .015f, false);                                  // poprzeczka
+        Collider(new Vector3((x0 + x1) * .5f, yF + h * .5f, zc), new Vector3(x1 - x0, h, d));
+    }
+
+    static void SzafkaKlubu(Material korpus, Material drzwi, Vector3 c, Vector3 przod, float w = .4f, float g = .5f, float h = 1.9f, int nr = 0, float yF = 0f)
+    {
+        przod.y = 0; przod.Normalize(); var bok = Vector3.Cross(Vector3.up, przod);
+        void B(Material m, float a0, float a1, float y0, float y1, float f0, float f1, bool bottom = false)
+        {   // a: wzdłuż frontu, f: w głąb (0 = lico frontu, ujemne do tyłu)
+            var p0 = c + bok * a0 + przod * f0; var p1 = c + bok * a1 + przod * f1;
+            BoxMinMax(m, Mathf.Min(p0.x, p1.x), Mathf.Max(p0.x, p1.x), yF + y0, yF + y1, Mathf.Min(p0.z, p1.z), Mathf.Max(p0.z, p1.z), false, bottom);
+        }
+        float hw = w * .5f;
+        B(korpus, -hw + .01f, hw - .01f, 0f, .1f, -g + .03f, -.05f);                      // cokół cofnięty
+        B(korpus, -hw, hw, .1f, h, -g, -.02f);                                             // korpus
+        B(korpus, -hw - .005f, hw + .005f, h, h + .02f, -g - .005f, .005f, true);          // daszek (okap)
+        B(drzwi, -hw + .02f, hw - .02f, .14f, h - .03f, -.014f, 0f);                       // drzwi (fuga 6 mm wokół: korpus cofnięty do −0.02)
+        var ciemny = Plain("szczelina wentylacji", new Color(.05f, .05f, .06f), .1f);
+        for (int k = 0; k < 6; k++) B(ciemny, -hw + .07f, hw - .07f, h - .25f + k * .025f, h - .25f + k * .025f + .008f, -.001f, .001f);
+        B(Plain("tabliczka numeru", new Color(.85f, .85f, .82f), .4f), -.04f, .04f, h - .4f, h - .34f, .0f, .003f);
+        B(Chrom, hw - .09f, hw - .06f, 1.0f, 1.16f, 0f, .025f);                            // uchwyt
+        B(Plain("wkładka zamka", new Color(.7f, .6f, .2f), .7f, .8f), hw - .085f, hw - .065f, 1.19f, 1.21f, 0f, .012f);
+    }
+
     static void SalaBokserska(Transform estate, Transform physics)
     {
         group = "Osiedle A / sala bokserska"; bezCieni.Add(group);
@@ -95,9 +134,16 @@ public static partial class BraxClaudeOsiedle
         // ŁAWKI pod ścianą (zachodnia za workami — nie; przy wejściu z ulicy po bokach, poza strefą drzwi x 84–88)
         foreach (var (b0, b1) in new[] { (70.0f, 76.0f), (92.0f, 98.0f) })
         {
-            BoxMinMax(dab, b0, b1, .42f, .47f, Z1 - .5f, Z1 - .1f, false, true);
-            foreach (float x in new[] { b0 + .3f, b1 - .3f }) BoxMinMax(Steel, x - .03f, x + .03f, 0, .42f, Z1 - .45f, Z1 - .15f, false);
-            Collider(new Vector3((b0 + b1) * .5f, .25f, Z1 - .3f), new Vector3(b1 - b0, .5f, .4f));
+            if (przenosinyDoMiasta)
+            {
+                LawkaX(dab, b0, b1, Z1 - .3f, .47f);   // runda 5: deski z fazą i przerwami, rama w kształcie U, stopki, poprzeczka (bez klocka)
+            }
+            else
+            {
+                BoxMinMax(dab, b0, b1, .42f, .47f, Z1 - .5f, Z1 - .1f, false, true);
+                foreach (float x in new[] { b0 + .3f, b1 - .3f }) BoxMinMax(Steel, x - .03f, x + .03f, 0, .42f, Z1 - .45f, Z1 - .15f, false);
+                Collider(new Vector3((b0 + b1) * .5f, .25f, Z1 - .3f), new Vector3(b1 - b0, .5f, .4f));
+            }
         }
         Sign("grafik", new Vector3(80.0f, 2.2f, Z1 - .05f), 3.2f, .8f, Vector3.back);
         Sign("sala_bokserska", new Vector3(86f, 4.3f, Z0 + .05f), 6.4f, 1.2f, Vector3.forward);
@@ -124,13 +170,25 @@ public static partial class BraxClaudeOsiedle
         Sign("prysznice", new Vector3(98.45f, 2.86f, pz + .06f), 1.1f, .26f, Vector3.forward); Sign("wc", new Vector3(103.4f, 2.86f, pz + .06f), .5f, .26f, Vector3.forward);
         Top(posadzka, sx0 + .06f, X1, pz + .05f, sz1 - .06f, yF + .006f);
         int szafek = 0;
-        for (float z = 57.2f; z < sz1 - .6f; z += .42f) { BoxMinMax(szafkaM, X1 - .53f, X1 - .03f, .1f, 2.0f, z - .2f, z + .2f, false); BoxMinMax(Chrom, X1 - .545f, X1 - .53f, 1.05f, 1.2f, z + .1f, z + .13f, false); szafek++; }
-        Collider(new Vector3(X1 - .28f, 1f, (57.0f + sz1 - .6f) * .5f), new Vector3(.52f, 2f, sz1 - .6f - 57.0f));
-        for (float x = 99.0f; x < X1 - .6f; x += .42f) { BoxMinMax(szafkaM, x - .2f, x + .2f, .1f, 2.0f, sz1 - .56f, sz1 - .06f, false); BoxMinMax(Chrom, x + .1f, x + .13f, 1.05f, 1.2f, sz1 - .575f, sz1 - .56f, false); szafek++; }
-        Collider(new Vector3((98.8f + X1 - .6f) * .5f, 1f, sz1 - .31f), new Vector3(X1 - .6f - 98.8f, 2f, .52f));
-        BoxMinMax(dab, 100.0f, 103.6f, .42f, .47f, 58.1f, 58.5f, false, true);
-        foreach (float x in new[] { 100.3f, 103.3f }) BoxMinMax(Steel, x - .03f, x + .03f, 0, .42f, 58.15f, 58.45f, false);
-        Collider(new Vector3(101.8f, .25f, 58.3f), new Vector3(3.6f, .5f, .4f));
+        if (przenosinyDoMiasta)
+        {
+            var drzwiSzafki = Plain("drzwi szafki (lakier)", new Color(.16f, .28f, .5f), .45f, .3f);   // runda 5: szafki z drzwiami, fugą, żaluzją, numerem, zamkiem, okapem
+            for (float z = 57.2f; z < sz1 - .6f; z += .42f) { SzafkaKlubu(szafkaM, drzwiSzafki, new Vector3(X1 - .53f, 0, z), Vector3.left, .4f, .5f, 2.0f, szafek + 1); szafek++; }
+            Collider(new Vector3(X1 - .28f, 1f, (57.0f + sz1 - .6f) * .5f), new Vector3(.52f, 2f, sz1 - .6f - 57.0f));
+            for (float x = 99.0f; x < X1 - .6f; x += .42f) { SzafkaKlubu(szafkaM, drzwiSzafki, new Vector3(x, 0, sz1 - .56f), Vector3.back, .4f, .5f, 2.0f, szafek + 1); szafek++; }
+            Collider(new Vector3((98.8f + X1 - .6f) * .5f, 1f, sz1 - .31f), new Vector3(X1 - .6f - 98.8f, 2f, .52f));
+            LawkaX(dab, 100.0f, 103.6f, 58.3f, .47f);
+        }
+        else
+        {
+            for (float z = 57.2f; z < sz1 - .6f; z += .42f) { BoxMinMax(szafkaM, X1 - .53f, X1 - .03f, .1f, 2.0f, z - .2f, z + .2f, false); BoxMinMax(Chrom, X1 - .545f, X1 - .53f, 1.05f, 1.2f, z + .1f, z + .13f, false); szafek++; }
+            Collider(new Vector3(X1 - .28f, 1f, (57.0f + sz1 - .6f) * .5f), new Vector3(.52f, 2f, sz1 - .6f - 57.0f));
+            for (float x = 99.0f; x < X1 - .6f; x += .42f) { BoxMinMax(szafkaM, x - .2f, x + .2f, .1f, 2.0f, sz1 - .56f, sz1 - .06f, false); BoxMinMax(Chrom, x + .1f, x + .13f, 1.05f, 1.2f, sz1 - .575f, sz1 - .56f, false); szafek++; }
+            Collider(new Vector3((98.8f + X1 - .6f) * .5f, 1f, sz1 - .31f), new Vector3(X1 - .6f - 98.8f, 2f, .52f));
+            BoxMinMax(dab, 100.0f, 103.6f, .42f, .47f, 58.1f, 58.5f, false, true);
+            foreach (float x in new[] { 100.3f, 103.3f }) BoxMinMax(Steel, x - .03f, x + .03f, 0, .42f, 58.15f, 58.45f, false);
+            Collider(new Vector3(101.8f, .25f, 58.3f), new Vector3(3.6f, .5f, .4f));
+        }
         // prysznice: płytki, 2 deszczownice, szklana ścianka; WC: miska, umywalka, lustro
         Top(plytki, sx0 + .06f, px - .05f, Z0, pz - .05f, yF + .01f); Top(plytki, px + .05f, X1, Z0, pz - .05f, yF + .01f);
         BoxMinMax(plytki, sx0 + .06f, px - .05f, 0, 2.2f, Z0 + .03f, Z0 + .045f, false); BoxMinMax(plytki, px + .05f, X1, 0, 1.6f, Z0 + .03f, Z0 + .045f, false);

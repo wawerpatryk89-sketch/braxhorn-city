@@ -34,7 +34,7 @@ class Wjazd(unittest.TestCase):
         # wholly south of road Z935's centre: the X70 road's own asphalt and sidewalk there (north of it the junction's corner)
         self.assertLessEqual(z + pol + 3.0, 935.0)
         self.assertEqual(const("DrogaX1"), 53.0)
-        self.assertIn('id = "TOR DO KŁADÓW street mouth", alongX = false, edge = 60f, dir = -1f,', TOR)
+        self.assertIn('id = "TOR DO KŁADÓW street mouth", ciagly = true, alongX = false, edge = 60f, dir = -1f,', TOR)
         self.assertIn("u0 = DrogaZ - DrogaPol, u1 = DrogaZ + DrogaPol, R = 3f, depth = 7f, topEnd = DrogaMiasto, unit = K", TOR)
         # flush with the city's paving to the region's edge, up to the paddock (smooth, <= 10 %)
         self.assertEqual(const("DrogaMiasto"), .16)

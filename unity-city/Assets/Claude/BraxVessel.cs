@@ -51,7 +51,7 @@ public sealed class BraxVessel : MonoBehaviour
     public const float PredkoscPostoju = .5f;
     bool hamowanie;
     public string AkcjaSternika => Mathf.Abs(speed) > PredkoscPostoju
-        ? "ZATRZYMAJ ŁÓDŹ" : "ZEJDŹ ZE STERU";
+        ? "ZATRZYMAJ ŁÓDŹ" : waterBoard ? "PUŚĆ STER" : "ZEJDŹ ZE STERU";
     public Vector3 wyjscie;
     public Transform kolo;
     // 10.12 a jet ski's handlebars turn about 30 degrees either way (a boat's wheel 110): BraxChampionsHarbour sets it per craft
@@ -176,6 +176,17 @@ public sealed class BraxVessel : MonoBehaviour
         p.transform.SetParent(null, true);
         if (riderScene.IsValid() && riderScene.isLoaded && p.gameObject.scene != riderScene)
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(p.gameObject, riderScene);
+        // The coasting pitch of a long hull can put the stern metres below
+        // the idle waterline. Settle her before returning the free controller.
+        if (waterBoard && p.waterMotion)
+        {
+            speed = yawVel = side = pitchS = rollS = heave = 0f;
+            hamowanie = false;
+            var pos = transform.position;
+            pos.y = waterY + Wave(pos.x, pos.z, Time.time) * kolysanie - draft;
+            transform.SetPositionAndRotation(pos, Quaternion.Euler(0, transform.eulerAngles.y, 0));
+            p.MoveInput("0,0");   // do not carry the last throttle input over to walking
+        }
         p.transform.position = transform.TransformPoint(wyjscie) + Vector3.up * .05f;
         p.transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y + (sterZRufy ? 180f : 0f), 0);
         p.body.enabled = true;
@@ -238,7 +249,7 @@ public sealed class BraxVessel : MonoBehaviour
         if (riderScene.IsValid() && riderScene.isLoaded && p.gameObject.scene != riderScene)
             UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(p.gameObject, riderScene);
         p.transform.position = best + Vector3.up * .08f;
-        p.transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y + (sterZRufy ? 180f : 0f), 0);
+        p.transform.rotation = Quaternion.Euler(0, transform.eulerAngles.y, 0);
         p.body.enabled = true;
         p.vessel = null;
         rider = null; speed = 0; side = 0;
@@ -321,7 +332,9 @@ public sealed class BraxVessel : MonoBehaviour
         side = Mathf.Lerp(side, -yawVel * Mathf.Deg2Rad * speed * .35f, 1f - Mathf.Exp(-dt * 2.5f));
         var next = transform.position + (fwd * speed + right * side) * dt;
         // ląd / pomost / boje przed dziobem i przy burtach → zatrzymanie
-        var probe = next + fwd * (length * .5f + .6f) * Mathf.Sign(speed == 0 ? 1 : speed);
+        float reach = length * .5f;
+        if (sterZRufy && speed < 0f) reach = Mathf.Max(reach, -waterLip.z + odsuniecieDrabinki);
+        var probe = next + fwd * (reach + .6f) * Mathf.Sign(speed == 0 ? 1 : speed);
         if (BraxAkwen.Prad(next) >= 1f && BraxAkwen.Prad(next) > prad) { speed = 0; side = 0; next = transform.position; }   // twarda granica akwenu
         // pętla wybrzeża (pkt 15b′): w połowie pasa mgły przeniesienie na drugi koniec akwenu — kurs i prędkość bez zmian
         bool przeniesiono = false;

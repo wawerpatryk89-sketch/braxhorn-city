@@ -364,6 +364,8 @@ public static partial class BraxClaudeOsiedle
     }
     static readonly Dictionary<(string, Material), Batch> batches = new Dictionary<(string, Material), Batch>();
     static string group = "osiedle";
+    // Wyłącznie przy kopiowaniu do Miasta Mistrzów. Stan przywraca CzescDlaMiasta, także po błędzie.
+    static bool przenosinyDoMiasta;
 
     static Batch B(Material m)
     {
@@ -1103,7 +1105,12 @@ public static partial class BraxClaudeOsiedle
             Box(Plinth, P(mid, .3f), S(len, .6f, .36f), true);
             Box(Plinth, P(mid, .63f), S(len + .04f, .06f, .42f), false);
             int bays = Mathf.Max(1, Mathf.RoundToInt(len / 3.2f)); float step = len / bays;
-            for (int k = 0; k <= bays; k++) Box(Plinth, P(s0 + k * step, h * .5f), S(.46f, h, .46f), false);
+            for (int k = 0; k <= bays; k++)
+            {
+                // Skrajny słup wchodzi 0,23 jednostki w światło furtki.
+                bool przyOtwarciu = przenosinyDoMiasta && ((k == 0 && s0 > a0) || (k == bays && s1 < a1));
+                Box(Plinth, P(s0 + k * step, h * .5f), S(.46f, h, .46f), przyOtwarciu);
+            }
             for (int sl = 0; sl < 6; sl++)
             {
                 float y = .78f + sl * (h - .95f) / 5f;
@@ -1492,6 +1499,41 @@ public static partial class BraxClaudeOsiedle
     //   1 — parter kamień, piętro biały tynk, dach dwuspadowy z łupka („nowoczesna stodoła”, szczyt do ulicy);
     //   2 — parter klinkier, piętro tynk piaskowy, dach kopertowy z dachówki ceramicznej, komin.
     // Wszystkie: okna z ramami, parapety, drzwi, rynny i rury spustowe, cokół, okna w bocznych ścianach.
+    static void KolizjaPolaci(Vector3 a, Vector3 b, Vector3 c, Vector3 d, float grubosc)
+    {
+        // Osobna wypukła płyta na każdą połać. Te same naroża i spód co w modelu.
+        var rog = c == d ? new[] { a, b, c } : new[] { a, b, c, d };
+        int n = rog.Length;
+        var srodek = (a + b + c + (n == 4 ? d : Vector3.zero)) / n;
+        var v = new Vector3[n * 2];
+        var t = new List<int>(36);
+        for (int i = 0; i < n; i++)
+        {
+            v[i] = rog[i] - srodek;
+            v[n + i] = v[i] - Vector3.up * grubosc;
+        }
+        void Trojkat(int i, int j, int k)
+        {
+            var odSrodka = (v[i] + v[j] + v[k]) / 3f + Vector3.up * (grubosc * .5f);
+            bool naZewnatrz = Vector3.Dot(Vector3.Cross(v[j] - v[i], v[k] - v[i]), odSrodka) > 0f;
+            t.Add(i); t.Add(naZewnatrz ? j : k); t.Add(naZewnatrz ? k : j);
+        }
+        for (int i = 1; i < n - 1; i++) { Trojkat(0, i, i + 1); Trojkat(n, n + i, n + i + 1); }
+        for (int i = 0; i < n; i++)
+        {
+            int j = (i + 1) % n;
+            Trojkat(i, j, n + j); Trojkat(i, n + j, n + i);
+        }
+        var mesh = new Mesh { name = "połać dachu", vertices = v };
+        mesh.SetTriangles(t, 0);
+        string plik = "kolizja_dach_" + (numerPolaci++) + ".asset";
+        BraxZapisAssetu.Utworz(mesh, Out + "/" + plik);
+        var g = new GameObject("kolizja połaci dachu"); g.transform.SetParent(colliders, false);
+        g.transform.position = srodek;
+        var mc = g.AddComponent<MeshCollider>(); mc.convex = true; mc.sharedMesh = mesh;
+    }
+    static int numerPolaci;
+
     static void Villa(int index, float u0, float u1, float front, float dir, bool swap = false, float depthOverride = 0f,
                       bool garageOn = true, bool fencesOn = true, string label = null, bool forSale = false, bool leftFence = true)
     {
@@ -2133,6 +2175,7 @@ public static partial class BraxClaudeOsiedle
         // płyta dachu pochyłego: wierzch (pokrycie), spód (podbitka) i krawędzie (obróbka)
         void Plane(Material top, Vector3 a, Vector3 b, Vector3 c, Vector3 d)
         {
+            if (przenosinyDoMiasta) KolizjaPolaci(a, b, c, d, .16f);
             var n = Normal(a, b, c, Vector3.up); var t = Vector3.down * .16f;
             Quad(top, a, b, c, d, n); Quad(WoodDark, a + t, b + t, c + t, d + t, -n);
             Quad(Frame, a, b, b + t, a + t, Normal(a, b, b + t, ((a + b) * .5f - (a + b + c + d) * .25f)));
@@ -2142,9 +2185,9 @@ public static partial class BraxClaudeOsiedle
         }
         if (variant == 0)
         {
-            BoxL(wallU, uA, uB, yTop, yTop + .25f, e0, e1, false);
-            BoxL(Frame, uA - .55f, uB + .55f, yTop + .25f, yTop + .47f, e0 - .55f, e1 + .55f, false, true);
-            BoxL(Gravel, uA - .4f, uB + .4f, yTop + .47f, yTop + .5f, e0 - .4f, e1 + .4f, false);
+            BoxL(wallU, uA, uB, yTop, yTop + .25f, e0, e1, przenosinyDoMiasta);
+            BoxL(Frame, uA - .55f, uB + .55f, yTop + .25f, yTop + .47f, e0 - .55f, e1 + .55f, przenosinyDoMiasta, true);
+            BoxL(Gravel, uA - .4f, uB + .4f, yTop + .47f, yTop + .5f, e0 - .4f, e1 + .4f, przenosinyDoMiasta);
             Downpipe(Pw(uA - .12f, 0, e1 - .3f), 3.8f, yTop + .25f); Downpipe(Pw(uB + .12f, 0, e1 - .3f), 3.8f, yTop + .25f);
             rep.roofs++;
         }
@@ -2175,8 +2218,8 @@ public static partial class BraxClaudeOsiedle
             Plane(ClayRoof, Pw(aL, yE, wa), Pw(aL, yE, wb), Pw(r0, yR, wm), Pw(r0, yR, wm));
             Plane(ClayRoof, Pw(aR, yE, wa), Pw(aR, yE, wb), Pw(r1, yR, wm), Pw(r1, yR, wm));
             if (r1 > r0) BoxL(Frame, r0, r1, yR - .02f, yR + .1f, wm - .09f, wm + .09f, false);
-            BoxL(Clinker, am + uw * .18f - .35f, am + uw * .18f + .35f, yTop, yR + .8f, wm + .7f, wm + 1.4f, false);
-            BoxL(Frame, am + uw * .18f - .42f, am + uw * .18f + .42f, yR + .8f, yR + .9f, wm + .63f, wm + 1.47f, false);
+            BoxL(Clinker, am + uw * .18f - .35f, am + uw * .18f + .35f, yTop, yR + .8f, wm + .7f, wm + 1.4f, przenosinyDoMiasta);
+            BoxL(Frame, am + uw * .18f - .42f, am + uw * .18f + .42f, yR + .8f, yR + .9f, wm + .63f, wm + 1.47f, przenosinyDoMiasta);
             Gutter(Pw(aL, yE, wa), Pw(aR, yE, wa)); Gutter(Pw(aL, yE, wb), Pw(aR, yE, wb));
             Downpipe(Pw(aL + .1f, 0, wb - .1f), 3.8f, yE); Downpipe(Pw(aR - .1f, 0, wb - .1f), 3.8f, yE);
             rep.roofs++;
@@ -2197,11 +2240,13 @@ public static partial class BraxClaudeOsiedle
             float ph = best ? 6f : 4.8f, p0 = h0 + Wm * .5f - ph, p1 = h0 + Wm * .5f + ph, q0 = f1 + 5.2f, q1 = f1 + (best ? 9.8f : 9.0f);
             BoxL(Slabs, p0 - 1f, p1 + 1f, 0, .2f, q0 - 1f, q0, false); BoxL(Slabs, p0 - 1f, p1 + 1f, 0, .2f, q1, q1 + 1f, false);
             BoxL(Slabs, p0 - 1f, p0, 0, .2f, q0, q1, false); BoxL(Slabs, p1, p1 + 1f, 0, .2f, q0, q1, false);
-            BoxL(PoolTiles, p0, p1, -.02f, .04f, q0, q1, false);
+            bool ogrodMiasta = przenosinyDoMiasta && forSale && !swap;
+            if (!ogrodMiasta) BoxL(PoolTiles, p0, p1, -.02f, .04f, q0, q1, false);
             var wm = Water; Vector3 pp = Pw(p0, 0, q0), qq = Pw(p1, 0, q1);
             float wa = Mathf.Min(pp.x, qq.x), wb = Mathf.Max(pp.x, qq.x), za = Mathf.Min(pp.z, qq.z), zb = Mathf.Max(pp.z, qq.z);
             Top(wm, wa, wb, za, zb, .12f);
-            Collider(new Vector3((wa + wb) * .5f, .4f, (za + zb) * .5f), new Vector3(wb - wa + 2f, .8f, zb - za + 2f));
+            if (ogrodMiasta) BasenOsiedla(index, wa, wb, za, zb, Wax);
+            else Collider(new Vector3((wa + wb) * .5f, .4f, (za + zb) * .5f), new Vector3(wb - wa + 2f, .8f, zb - za + 2f));
             rep.pools++;
             if (forSale)
             {
@@ -2215,7 +2260,8 @@ public static partial class BraxClaudeOsiedle
                 Disc(Water, jc + Vector3.up * .7f, 1.1f, 32);
                 Ring(Stone, jc + Vector3.up * .8f, 1.08f, 1.32f, 32);
                 BoxL(Deck, ja - .45f, ja + .45f, .15f, .4f, jw - 1.7f, jw - 1.25f, false);
-                Collider(jc + Vector3.up * .45f, new Vector3(2.6f, .9f, 2.6f));
+                if (ogrodMiasta) JacuzziOsiedla(jc, Wax);
+                else Collider(jc + Vector3.up * .45f, new Vector3(2.6f, .9f, 2.6f));
                 var white = Plain("biały lakier leżaków", new Color(.92f, .92f, .90f), .5f);
                 var cushion = new[] { Plain("materac leżaka granat", new Color(.12f, .18f, .36f), .1f), Plain("materac leżaka szmaragd", new Color(.07f, .33f, .25f), .1f), Plain("materac leżaka bordo", new Color(.42f, .08f, .12f), .1f) }[(rep.forSale + 2) % 3];   // wnętrze już podbiło licznik (= sn)
                 BoxL(Slabs, p0 - 1f, p1 + 1f, 0, .2f, q1 + 1f, q1 + 3.4f, false);
@@ -2279,7 +2325,12 @@ public static partial class BraxClaudeOsiedle
             var mb = Pw(door1 + .6f, .65f, .75f); Box(Frame, mb, swap ? new Vector3(.32f, 1.3f, .38f) : new Vector3(.38f, 1.3f, .32f), true);    // skrzynka na listy
             // boczne płoty: lewa granica każdej działki (prawa zamyka sąsiad / ostatnia działka). Willa na sprzedaż: płot premium
             // (kamienny murek, słupki, stalowe lamele) 1.8 m z obu stron i z tyłu; sąsiad z prawej nie stawia wtedy swojego lewego
-            if (forSale && !swap) { FenceZ(Z(.6f), Z(depth - .3f), u0 + .25f, 1.8f); FenceZ(Z(.6f), Z(depth - .3f), u1 - .25f, 1.8f); }
+            if (forSale && !swap)
+            {
+                // W mieście działki nakładają się o pół metra. Prawy płot sąsiada już zamyka tę krawędź.
+                if (!przenosinyDoMiasta || leftFence) FenceZ(Z(.6f), Z(depth - .3f), u0 + .25f, 1.8f);
+                FenceZ(Z(.6f), Z(depth - .3f), u1 - .25f, 1.8f);
+            }
             else if (leftFence) { if (!swap) WoodFenceZ(Z(.6f), Z(depth - .3f), u0 + .1f); else WoodFenceX(Z(.6f), Z(depth - .3f), u0 + .1f); }
             // tylny płot (od parku lub od granicy osiedla)
             if (!swap) FenceX(u0, u1, Z(depth - .3f), forSale ? 1.8f : 1.55f); else FenceZ(u0, u1, Z(depth - .3f), 1.55f);
@@ -4141,6 +4192,13 @@ public static partial class BraxClaudeOsiedle
                 BoxMinMax(steel, pc - .08f, pc + .08f, y, y + .38f, a - .05f, a + .05f, false);
                 BoxMinMax(m, p0, p1, y + .38f, y + .46f, a - .23f, a + .23f, false);
                 BoxMinMax(m, bk0, bk1, y + .46f, y + .88f, a - .23f, a + .23f, false);
+            }
+            if (przenosinyDoMiasta && m == leather)
+            {
+                float przod = Mathf.Min(p0, bk0), tyl = Mathf.Max(p1, bk1);
+                var srodek = alongX ? new Vector3(a, y + .44f, (przod + tyl) * .5f) : new Vector3((przod + tyl) * .5f, y + .44f, a);
+                var rozmiar = alongX ? new Vector3(.46f, .88f, tyl - przod) : new Vector3(tyl - przod, .88f, .46f);
+                Collider(srodek, rozmiar);
             }
             rep.arenaSeats++;
         }

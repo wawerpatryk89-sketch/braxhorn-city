@@ -12,6 +12,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     // Hinge axis in the hinge's local space. Up = ordinary swing door; the
     // owner's Revuelto uses scissor doors (lateral axis, set by the builder).
     public Vector3 doorAxis = Vector3.up;
+    public BraxChampionsDrzwiSalonu drzwiModelu;
     public BoxCollider bodyCollider;
     public float maxSpeed = 200f / 3.6f, reverseMaxSpeed = 30f / 3.6f; // owner 10.11 00:43: "samochód ma jeździć 200 jednak"
     // World units per real metre (K). Speeds are stored in world units; the
@@ -389,11 +390,11 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         for (float t = 0; t < duration; t += Time.deltaTime)
         {
             doorAngle = Mathf.Lerp(from, target, Mathf.SmoothStep(0, 1, Mathf.Clamp01(t / duration)));
-            doorHinge.localRotation = doorRest * Quaternion.AngleAxis(doorAngle, doorAxis);
+            if (drzwiModelu) drzwiModelu.UstawKierowcy(-doorAngle / 65f); else doorHinge.localRotation = doorRest * Quaternion.AngleAxis(doorAngle, doorAxis);
             yield return null;
         }
         doorAngle = target;
-        doorHinge.localRotation = doorRest * Quaternion.AngleAxis(doorAngle, doorAxis);
+        if (drzwiModelu) drzwiModelu.UstawKierowcy(-doorAngle / 65f); else doorHinge.localRotation = doorRest * Quaternion.AngleAxis(doorAngle, doorAxis);
     }
 
     // ---------------------------------------------------------------- getting in, driving, getting out (5.12.2026)
@@ -698,7 +699,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         driver = null; speed = 0f; control = Vector2.zero; steerInput = 0f; transition = false;
         revArmed = true;
         if (engineRevSource) engineRevSource.Stop();
-        if (doorHinge) { doorHinge.localRotation = doorRest; doorAngle = 0; }
+        if (doorHinge) { doorHinge.localRotation = doorRest; doorAngle = 0; if (drzwiModelu) drzwiModelu.UstawKierowcy(0f); }
     }
 
     // One tyre contact: the real surface under this probe that is closest to the

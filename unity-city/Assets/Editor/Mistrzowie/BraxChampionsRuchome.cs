@@ -37,6 +37,7 @@ public static class BraxChampionsRuchome
         foreach (var c in All<BraxChampionsLeniwaRzeka>(scene)) A(c.kola);
         foreach (var c in All<BraxChampionsD2Pociag>(scene)) D(c.transform);
         foreach (var c in All<BraxChampionsCar>(scene)) D(c.transform);
+        foreach (var c in All<BraxPatrolMiasta>(scene)) D(c.transform);
         // 5.12 the boats: a yacht carries her stairs, helm, wheel, gangway and salon (built by the mesh batch) while she sails
         // and rocks at her berth; the sliding doors' leaves (the yacht's salon, the region's interiors)
         foreach (var c in All<BraxVessel>(scene)) D(c.transform);

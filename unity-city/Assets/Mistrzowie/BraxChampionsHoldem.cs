@@ -250,6 +250,7 @@ public sealed class BraxChampionsHoldem : MonoBehaviour, IBraxInterakcja, IBraxS
     }
     void Pas(Stol t, Stan s)
     {
+        BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Karta, t.stol.position, .8f, .82f);
         s.wynik = "PAS · ANTE " + s.ante + " DLA KASYNA"; s.wygrana = 0;
         BraxChampionsGry.Pokaz(s.wynik, 2.4f);
         Zeton(t.ante, s.miejsce, false); Zeton(t.calle, s.miejsce, false);
@@ -260,6 +261,8 @@ public sealed class BraxChampionsHoldem : MonoBehaviour, IBraxInterakcja, IBraxS
         var g = new List<int>(s.gracz); g.AddRange(s.plansza); var k = new List<int>(s.krupier); k.AddRange(s.plansza);
         int og = Ocena(g), ok = Ocena(k), wyplata = Wyplata(s.ante, og, ok);
         if (wyplata > 0) { BraxChampionsKasyno.Wplac(wyplata); BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Zetony, t.stol.position); }
+        if (wyplata == 0) BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Przegrana, t.stol.position, .48f);
+        else if (!Kwalifikuje(ok) || og > ok) BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Wygrana, t.stol.position, .71f);
         string w = !Kwalifikuje(ok) ? "KRUPIER NIE GRA (" + Nazwa(ok) + ") · ANTE " + Mnoznik(Uklad(og)) + ":1 · WYGRANA " + wyplata
                  : og > ok ? "TY " + Nazwa(og) + " · KRUPIER " + Nazwa(ok) + " · WYGRANA " + wyplata
                  : og == ok ? "REMIS · " + Nazwa(og) + " · ZWROT " + wyplata

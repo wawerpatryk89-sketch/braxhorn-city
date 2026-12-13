@@ -31,9 +31,9 @@ class BasenSkokWyjscie(unittest.TestCase):
         w = self.woda
         self.assertIn("if (!Find(out var picked, out var lip, out bool atLadder, out bool deck)) return AkcjaBasenu(key);", w)
         self.assertIn("boat = picked; rama = picked.transform; brzeg = null; edge = lip; ladder = atLadder; skok = 1f;", w)
-        self.assertIn('return deck ? "SKOCZ DO WODY" : atLadder ? "WEJDŹ PO DRABINCE" : "PODCIĄGNIJ SIĘ NA POKŁAD";', w)
+        self.assertIn('return deck ? "SKOCZ NA GŁÓWKĘ" : atLadder ? "WEJDŹ PO DRABINCE" : "PODCIĄGNIJ SIĘ NA POKŁAD";', w)
         # steering may face the bow, the dive must still face open water
-        self.assertIn("if (deck && !DoSteru(v) && !OtwartaWoda(v, anchor, transform.position)) continue;", w)
+        self.assertIn("if (deck && !DoSteru(v) && !Pomost(v, out _) && !OtwartaWoda(v, anchor, transform.position)) continue;", w)
         self.assertIn("if (!StrefaMorza(first) || !StrefaMorza(end)) return false;", w)
 
     def test_basen_te_same_klipy_i_fazy(self):
