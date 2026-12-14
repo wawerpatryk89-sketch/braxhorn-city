@@ -4,6 +4,18 @@ using UnityEngine;
 
 namespace Braxhorn.Arena
 {
+    // Shared exercise IDs: editor importer and camp runtime use the same contract.
+    public static class CampMotionContract
+    {
+        public static readonly string[] Exercises = {
+            "OBOZ_DRAZEK","OBOZ_LINA","OBOZ_SKAKANKA","OBOZ_SKOK_TOR","OBOZ_OPONA",
+            "OBOZ_SANIE","OBOZ_BALE","OBOZ_PRZECIAGANIE","OBOZ_PORECZE","OBOZ_FALE",
+            "OBOZ_STOPIEN","OBOZ_ROZGRZEWKA","OBOZ_ROWER","OBOZ_WYCISKANIE","OBOZ_BRZUSZKI",
+            "OBOZ_HANTLE","OBOZ_KETTLEBELL","OBOZ_START_BIEGU","OBOZ_UNIK_LEWY","OBOZ_UNIK_PRAWY",
+            "OBOZ_TARCZE_L_PROSTY","OBOZ_TARCZE_P_PROSTY","OBOZ_TARCZE_P_WYSOKI","OBOZ_TARCZE_P_NISKI"
+        };
+    }
+
     [Serializable]
     public sealed class FighterActionClip
     {

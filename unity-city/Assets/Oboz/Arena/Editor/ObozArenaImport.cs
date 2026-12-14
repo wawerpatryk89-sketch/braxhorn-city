@@ -48,7 +48,7 @@ namespace Braxhorn.Arena.Editor
         }
 
         static readonly string[] CampClips = { "CAMP_REST", "CAMP_GUARD", "CAMP_WALK", "CAMP_RUN" };
-        static readonly string[] AllCampClips = CampClips.Concat(BraxObozRuchLigi.Cwiczenia).ToArray();
+        static readonly string[] AllCampClips = CampClips.Concat(CampMotionContract.Exercises).ToArray();
         static string MotionFile(string id, string clip)
             => "Assets/Source/Prywatne/Oboz/CampMotion/" + id + "/" + clip + ".bytes";
 

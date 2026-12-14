@@ -81,11 +81,20 @@ class GlobalCampMotion(unittest.TestCase):
         cycles=next(n.value for n in tree.body if isinstance(n,ast.Assign) and any(isinstance(t,ast.Name) and t.id=='CYCLES' for t in n.targets))
         expected={ast.literal_eval(k) for k in cycles.keys}|{'DRAZEK','LINA','SKAKANKA','START_BIEGU','UNIK_LEWY','UNIK_PRAWY'}
         self.assertEqual(set(motion.EXERCISES),expected)
-        cs=(TOOLS.parents[1]/'unity-city/Assets/Oboz/BraxObozRuchLigi.cs').read_text()
+        cs=(TOOLS.parents[1]/'unity-city/Assets/Oboz/Arena/Runtime/FighterDefinition.cs').read_text()
         required=set(re.findall(r'"OBOZ_([A-Z_]+)"',cs))
         self.assertEqual(required,expected|{n.removeprefix('OBOZ_') for n in motion.PAD_MOTIONS})
         importer=(TOOLS.parents[1]/'unity-city/Assets/Oboz/Arena/Editor/ObozArenaImport.cs').read_text()
-        self.assertIn('CampClips.Concat(BraxObozRuchLigi.Cwiczenia)',importer)
+        self.assertIn('CampClips.Concat(CampMotionContract.Exercises)',importer)
+        self.assertNotIn('BraxObozRuchLigi.',importer)
+        runtime=(TOOLS.parents[1]/'unity-city/Assets/Oboz/BraxObozRuchLigi.cs').read_text()
+        self.assertIn('Cwiczenia = CampMotionContract.Exercises',runtime)
+        import json
+        arena=TOOLS.parents[1]/'unity-city/Assets/Oboz/Arena'
+        editor=json.loads((arena/'Editor/Oboz.Arena.Editor.asmdef').read_text())
+        shared=json.loads((arena/'Runtime/Oboz.Arena.Runtime.asmdef').read_text())
+        self.assertIn(shared['name'],editor['references'])
+        self.assertTrue(shared['autoReferenced'])
         self.assertIn('AnimationUtility.GetCurveBindings(motion)',importer)
 
     def test_nonparticipant_boss_never_receives_camp_motions(self):
