@@ -118,6 +118,8 @@ jobs:
           test -n "$KS" || { echo 'Brak stałego klucza podpisu APK'; exit 1; }
           test -n "$LIC" || { echo 'Brak licencji Unity'; exit 1; }
           python3 unity-tools/oboz/assets.py preflight
+      - name: Obóz APK — odzyskaj dysk runnera przed pobraniem zasobów
+        run: python3 unity-tools/oboz/runner_resources.py prepare
       - name: Poprzednia tożsamość APK i rosnący versionCode
         env:
           FIRST_INSTALL: ${{ steps.request.outputs.first_install }}
@@ -512,6 +514,8 @@ jobs:
           else
             echo "OBOZ_PREPARED_SCENE=MISSING — pierwszy proces wygeneruje świat, drugi zbuduje APK"
           fi
+      - name: Obóz — rezerwa dysku i swap przed generowaniem świata
+        run: python3 unity-tools/oboz/runner_resources.py enable
       - name: Przygotuj świat obozu i zakończ pierwszy proces Unity
         id: prepare_world
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
@@ -527,6 +531,10 @@ jobs:
           manualExit: true
           versioning: None
           allowDirtyBuild: true
+      - name: Obóz — zwolnij tymczasowy swap po zamknięciu edytora świata
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 unity-tools/oboz/runner_resources.py disable
       - name: Zapisz kompletny zaszyfrowany świat przed kompilacją APK
         id: prepared_world
         env:
@@ -556,6 +564,8 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Obóz — rezerwa dysku i swap przed kompilacją APK
+        run: python3 unity-tools/oboz/runner_resources.py enable
       - name: Kompilacja APK obozu w nowym procesie Unity
         # Generation is complete in prepare_world above; this fresh editor is
         # required to reuse its verified state and cannot generate it again.
@@ -574,6 +584,10 @@ jobs:
           androidExportType: androidPackage
           versioning: None
           allowDirtyBuild: true
+      - name: Obóz — zwolnij tymczasowy swap po kompilacji APK
+        if: ${{ !cancelled() }}
+        continue-on-error: true
+        run: python3 unity-tools/oboz/runner_resources.py disable
       - name: Weryfikacja gotowego podpisu, pakietu i wersji APK
         id: apk_identity
         run: |

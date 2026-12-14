@@ -92,7 +92,9 @@ public static class BraxObozBuild
                     if (requirePrepared)
                         throw new InvalidOperationException("OBÓZ: przygotowany świat nie zgadza się z wejściami; kompilacja APK nie może generować go ponownie w tym samym procesie.");
                     BraxObozEnvironment.Prepare();
+                    ReleaseGenerationMemory();
                     BraxObozActors.Assemble();
+                    ReleaseGenerationMemory();
                     CreateStart();
                 }
             }
@@ -132,6 +134,17 @@ public static class BraxObozBuild
             if (receipt.apkBuilt) BraxObozUpdateRegistry.Export();
             File.WriteAllText(Path.Combine(output, "build-receipt.json"), JsonUtility.ToJson(receipt, true));
         }
+    }
+    // These generation methods save their assets and close the generated scene.
+    // Release only unused editor allocations between the saved phases, not scene content.
+    static void ReleaseGenerationMemory()
+    {
+        if (!Application.isBatchMode) return;
+        GC.Collect();
+        GC.WaitForPendingFinalizers();
+        EditorUtility.UnloadUnusedAssetsImmediate(true);
+        GC.Collect();
+        Debug.Log("BRAX_OBOZ_RESOURCE released unused editor allocations between saved phases");
     }
     static void SaveUntitledBatchScenes()
     {

@@ -28,7 +28,7 @@ public sealed partial class BraxObozTrener
     BraxObozPuchar pucharDnia;
     readonly BraxObozKadr kadrDnia=new BraxObozKadr();
     readonly Dictionary<BraxSeat,bool> rezerwacjeDnia=new Dictionary<BraxSeat,bool>();
-    readonly NavMeshPath sciezkaTrenera=new NavMeshPath();
+    NavMeshPath sciezkaTrenera;
     Vector3[] zakretyTrenera=Array.Empty<Vector3>();
     Vector3 celTrenera;
     int zakretTrenera;
@@ -394,6 +394,7 @@ public sealed partial class BraxObozTrener
         if((cel-celTrenera).sqrMagnitude>.36f*K*K||Time.time>=trasaTreneraPo||zakretyTrenera.Length==0)
         {
             celTrenera=cel;trasaTreneraPo=Time.time+3f;zakretTrenera=0;
+            if(sciezkaTrenera==null)sciezkaTrenera=new NavMeshPath();
             if(NavMesh.SamplePosition(transform.position,out var a,.7f*K,NavMesh.AllAreas)&&NavMesh.SamplePosition(cel,out var b,.7f*K,NavMesh.AllAreas)&&
                 NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,sciezkaTrenera)&&sciezkaTrenera.status==NavMeshPathStatus.PathComplete)
             {zakretyTrenera=sciezkaTrenera.corners;zakretTrenera=zakretyTrenera.Length>1?1:0;}
