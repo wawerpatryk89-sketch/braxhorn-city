@@ -1193,7 +1193,21 @@ jobs:
         GH_TOKEN: ${{ github.token }}
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
+        UNITY_QUIET: ${{ steps.unity_quiet.outputs.quiet }}
       run: |
+        # #211: Unity saved snapshot 6, but the final uploader ran out of disk space.
+        # Release only this runner's temporary swap after confirmed editor shutdown.
+        SWAP_FILE=/swapfile-unity
+        if [ "$UNITY_QUIET" = true ] && [ -f "$SWAP_FILE" ]; then
+          df -h / | tail -1
+          if sudo swapoff "$SWAP_FILE"; then
+            sudo rm -f "$SWAP_FILE"
+            echo 'BRAX_R1_CHECKPOINT_DISK swap_released=true'
+          else
+            echo '::warning::Nie udało się wyłączyć swapu; plik pozostaje aktywny.'
+          fi
+          df -h / | tail -1
+        fi
         mkdir -p "$RUNNER_TEMP/postep"
         touch "$RUNNER_TEMP/postep/postep-koniec"
         pid=$(cat "$RUNNER_TEMP/postep-wysylacz.pid" 2>/dev/null || true)
