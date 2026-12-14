@@ -62,7 +62,7 @@ jobs:
       # No first-install, no automatic source push trigger, no content-only ZIP.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 2
+          fetch-depth: 3
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             .gitignore
@@ -104,11 +104,18 @@ jobs:
               return subprocess.check_output(['git',*args],text=True).strip()
           run=api(f'repos/{repo}/actions/runs/{rid}')
           workflow='.github/workflows/oboz-unity-build.yml'
+          source=run['head_sha']
+          # At most two successive workflow-only repairs; reject any intervening game change.
+          chain=git('rev-list','--first-parent','--max-count=3','HEAD').splitlines()
+          source_ok=source in chain[1:]
+          if source_ok:
+              index=chain.index(source)
+              source_ok=all(git('diff','--name-only','--no-renames',older,newer)==workflow
+                            for newer,older in zip(chain[:index],chain[1:index+1]))
           if (run['id']!=int(rid) or run['status']!='completed' or run['conclusion']!='failure'
                   or run['path']!=workflow or run['head_branch']!=os.environ['GITHUB_REF_NAME']
-                  or run['head_sha']!=git('rev-parse','HEAD^')
-                  or git('rev-parse','HEAD')!=os.environ['GITHUB_SHA']
-                  or git('diff','--name-only','HEAD^','HEAD')!=workflow):
+                  or not source_ok
+                  or git('rev-parse','HEAD')!=os.environ['GITHUB_SHA']):
               raise ValueError('Checkpoint source/branch/workflow mismatch: no regeneration allowed')
           attempt=run['run_attempt']
           name=f'oboz-prepared-world-{rid}-{attempt}'
@@ -393,8 +400,28 @@ jobs:
         run: |
           set -euo pipefail
           test -n "$RUNNER_TEMP"
-          rm -rf -- "$RUNNER_TEMP/oboz-blender"
-          df -h / "$GITHUB_WORKSPACE"
+          rm -rf -- "$RUNNER_TEMP/oboz-blender" "$RUNNER_TEMP/oboz-authorized-forest"
+          df -B1 / "$GITHUB_WORKSPACE"
+      - name: Obóz — odzyskaj nieużywane SDK hosta przed pobraniem Library
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: |
+          set -euo pipefail
+          sdk="${ANDROID_SDK_ROOT:-${ANDROID_HOME:-}}"
+          test "$(realpath -e "$sdk")" = /usr/local/lib/android/sdk
+          for tool in "$AAPT" "$SIGNER"; do
+            test -x "$tool"
+            case "$(realpath -e "$tool")" in /usr/local/lib/android/sdk/build-tools/*) ;; *) exit 1;; esac
+          done
+          # All host source tests and asset exports have finished. GameCI compiles inside its Android image.
+          for path in "$sdk/ndk" "$sdk/platforms" "$sdk/system-images" /usr/share/dotnet/sdk; do
+            if [ -d "$path" ] && [ ! -L "$path" ]; then
+              sudo du -sx -B1 -- "$path"
+              sudo rm -rf -- "$path"
+            fi
+          done
+          "$AAPT" version
+          "$SIGNER" version
+          df -B1 / "$GITHUB_WORKSPACE"
       - name: Profil pamięci obozu
         id: profile
         run: python3 unity-tools/updates/unity_cache.py profile --zone oboz
@@ -659,7 +686,19 @@ jobs:
           set -euo pipefail
           image=unityci/editor:ubuntu-6000.0.58f2-android-3
           docker image inspect "$image" >/dev/null 2>&1 || docker pull "$image"
-          df -h / "$GITHUB_WORKSPACE"
+          df -B1 / "$GITHUB_WORKSPACE"
+          python3 - <<'PY_DISK'
+          import os, shutil, sys
+          sys.path.insert(0,'unity-tools/oboz')
+          from runner_resources import GIB, MIN_SWAP_GIB, RESERVE_GIB, swap_plan
+          free=min(shutil.disk_usage('/').free,shutil.disk_usage(os.environ['GITHUB_WORKSPACE']).free)
+          plan=swap_plan(free)
+          print(f'BRAX_OBOZ_APK_DISK free_bytes={free} required_bytes={(MIN_SWAP_GIB+RESERVE_GIB)*GIB} swap_gib={plan} reserve_after_swap_bytes={free-plan*GIB}',flush=True)
+          if not plan:
+              raise SystemExit('OBÓZ: rzeczywista rezerwa dysku nadal niewystarczająca; checkpoint zachowany')
+          if free < 50*GIB:
+              print('::warning::Oboz: free disk below 50 GiB target, minimum existing gate satisfied')
+          PY_DISK
       - name: Obóz — rezerwa dysku i swap przed kompilacją APK
         run: python3 unity-tools/oboz/runner_resources.py enable
       - name: Kompilacja APK obozu w nowym procesie Unity
