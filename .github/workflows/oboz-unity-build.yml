@@ -12,6 +12,11 @@ on:
         type: string
         required: false
         default: ""
+      resume_prepared_run:
+        description: "ID zakończonego runu z pełnym światem — tylko APK, bez regeneracji; wymagany expected_sha"
+        type: string
+        required: false
+        default: ""
       quality_review:
         description: "Na gałęzi obozu przebudowy: SAM TEST SCENY bez APK (true); false to zwykły tryb APK po osobnym poleceniu"
         type: boolean
@@ -78,7 +83,46 @@ jobs:
           EVENT: ${{ github.event_name }}
           BEFORE_SHA: ${{ github.event.before }}
           FIRST_INSTALL: ${{ inputs.first_install }}
-        run: python3 unity-tools/oboz/build_request.py
+          EXPECTED_SHA: ${{ inputs.expected_sha }}
+          RESUME_RUN: ${{ inputs.resume_prepared_run }}
+        run: |
+          set -euo pipefail
+          python3 unity-tools/oboz/build_request.py
+          if [ -n "$RESUME_RUN" ]; then
+            test "$EVENT" = workflow_dispatch
+            test "$EXPECTED_SHA" = "$GITHUB_SHA"
+            python3 - <<'PY_RESUME'
+          import json, os, re, subprocess
+          from pathlib import Path
+          rid=os.environ['RESUME_RUN']
+          if not re.fullmatch(r'[1-9][0-9]*',rid):
+              raise ValueError('Invalid checkpoint run ID')
+          repo=os.environ['GITHUB_REPOSITORY']
+          def api(path):
+              return json.loads(subprocess.check_output(['gh','api',path],text=True))
+          def git(*args):
+              return subprocess.check_output(['git',*args],text=True).strip()
+          run=api(f'repos/{repo}/actions/runs/{rid}')
+          workflow='.github/workflows/oboz-unity-build.yml'
+          if (run['id']!=int(rid) or run['status']!='completed' or run['conclusion']!='failure'
+                  or run['path']!=workflow or run['head_branch']!=os.environ['GITHUB_REF_NAME']
+                  or run['head_sha']!=git('rev-parse','HEAD^')
+                  or git('rev-parse','HEAD')!=os.environ['GITHUB_SHA']
+                  or git('diff','--name-only','HEAD^','HEAD')!=workflow):
+              raise ValueError('Checkpoint source/branch/workflow mismatch: no regeneration allowed')
+          attempt=run['run_attempt']
+          name=f'oboz-prepared-world-{rid}-{attempt}'
+          artifacts=api(f'repos/{repo}/actions/runs/{rid}/artifacts?per_page=100')['artifacts']
+          matches=[a for a in artifacts if a['name']==name and not a['expired']
+                   and a['workflow_run']['id']==int(rid)
+                   and a['workflow_run']['head_sha']==run['head_sha']]
+          if len(matches)!=1 or matches[0]['size_in_bytes']<=0:
+              raise ValueError('No unexpired exact prepared world artifact')
+          with Path(os.environ['GITHUB_OUTPUT']).open('a') as out:
+              out.write('resume_artifact='+name+'\n')
+          print('BRAXHORN_OBOZ_RESUME source='+run['head_sha']+' artifact='+str(matches[0]['id'])+'; APK only')
+          PY_RESUME
+          fi
       # Fails before downloading Unity cache or importing models when owner
       # has not uploaded both original sources into the private DRAFT release.
       - name: Sprawdź prywatną dostawę modeli i byka przed Unity
@@ -224,6 +268,7 @@ jobs:
           test -x "$PWD/blender-${VERSION}-linux-x64/blender"
           "$PWD/blender-${VERSION}-linux-x64/blender" --version | head -2
           echo "$PWD/blender-${VERSION}-linux-x64" >> "$GITHUB_PATH"
+          rm -f -- "$ARCHIVE"
       - name: Zweryfikowany import nowej prywatnej paczki 30 modeli i byka
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: python3 unity-tools/oboz/owner_release_assets.py restore
@@ -343,6 +388,13 @@ jobs:
         run: python3 unity-tools/oboz/shared_bus.py
       - name: Te same zweryfikowane nagrania Pipera — bez ponownej generacji
         run: python3 unity-tools/oboz/restore_dialogue.py
+      - name: Zwolnij lokalną instalację Blendera po zakończeniu eksportów
+        if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
+        run: |
+          set -euo pipefail
+          test -n "$RUNNER_TEMP"
+          rm -rf -- "$RUNNER_TEMP/oboz-blender"
+          df -h / "$GITHUB_WORKSPACE"
       - name: Profil pamięci obozu
         id: profile
         run: python3 unity-tools/updates/unity_cache.py profile --zone oboz
@@ -379,15 +431,22 @@ jobs:
       - name: Sprawdź i odszyfruj cache
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          RESUME_RUN: ${{ inputs.resume_prepared_run }}
         run: |
-          if [ -f "$RUNNER_TEMP/oboz-library.tar.zst.enc" ]; then
-            if ! python3 unity-tools/updates/unity_cache.py restore --zone oboz --archive "$RUNNER_TEMP/oboz-library.tar.zst.enc"; then
-              echo '::warning::Cache obozu odrzucony; nastąpi pełny import.'
-            fi
+          set -euo pipefail
+          archive="$RUNNER_TEMP/oboz-library.tar.zst.enc"
+          if [ -f "$archive" ] && python3 unity-tools/updates/unity_cache.py restore --zone oboz --archive "$archive"; then
+            # Remote cache remains intact; the verified extracted Library is used.
+            rm -f -- "$archive" "$archive.json"
+            df -h / "$GITHUB_WORKSPACE"
+          elif [ -n "$RESUME_RUN" ]; then
+            echo '::error::OBÓZ: brak zgodnej Library do wznowienia APK'
+            exit 1
           else
-            echo 'BRAXHORN_PAMIEC_LIBRARY oboz=nie — pierwsze uruchomienie lub brak kopii'
+            echo '::warning::Brak zgodnej Library; nastąpi pełny import.'
           fi
       - name: Przywróć trwałe sceny i GUID poprzedniego obozu
+        if: ${{ inputs.resume_prepared_run == '' }}
         continue-on-error: true
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -414,6 +473,7 @@ jobs:
           path=folder/asset
           if digest(path)!=data['worldSha256']: raise ValueError('World checksum mismatch')
           subprocess.run(['python3','unity-tools/oboz/world.py','restore','--archive',str(path)],check=True)
+          path.unlink() # Only the local, already restored release archive.
           PY
       - name: Rzeczywista scena, trasy i rotacja NPC bez APK
         id: life_review
@@ -489,6 +549,7 @@ jobs:
           printf '%s' "$KS" | base64 -d > unity-city/braxhorn.keystore
           printf '%s' "$KP" > unity-city/braxhorn.keystore.pass
       - name: Przywróć zaszyfrowany świat zapisany przed APK
+        if: ${{ inputs.resume_prepared_run == '' }}
         id: prepared_world_cache
         continue-on-error: true
         uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
@@ -501,11 +562,30 @@ jobs:
             oboz-prepared-world-v1-${{ github.ref_name }}-${{ github.sha }}-
             oboz-prepared-world-v1-${{ github.ref_name }}-
       - name: Sprawdź hash i odtwórz checkpoint świata
-        if: ${{ steps.prepared_world_cache.outputs.cache-matched-key != '' }}
+        if: ${{ inputs.resume_prepared_run == '' && steps.prepared_world_cache.outputs.cache-matched-key != '' }}
         continue-on-error: true
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         run: python3 unity-tools/oboz/world.py restore-checked --archive "$RUNNER_TEMP/oboz-prepared-world.tar.gz.enc"
+      - name: Przywróć dokładny zweryfikowany artefakt świata do APK
+        if: ${{ inputs.resume_prepared_run != '' }}
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          RESUME_RUN: ${{ inputs.resume_prepared_run }}
+          RESUME_ARTIFACT: ${{ steps.request.outputs.resume_artifact }}
+        run: |
+          set -euo pipefail
+          test -n "$RESUME_ARTIFACT"
+          folder="$(mktemp -d "$RUNNER_TEMP/oboz-resume.XXXXXX")"
+          gh run download "$RESUME_RUN" --repo "$GITHUB_REPOSITORY" --name "$RESUME_ARTIFACT" --dir "$folder"
+          archive="$folder/oboz-prepared-world.tar.gz.enc"
+          python3 unity-tools/oboz/world.py restore-checked --archive "$archive"
+          test -s unity-city/Assets/PlayableGenerated/Oboz/BraxhornObozReview.unity
+          test -s unity-city/Assets/PlayableGenerated/Oboz/BraxhornObozStart.unity
+          test -s unity-city/Assets/PlayableGenerated/Oboz/build-state.json
+          rm -f -- "$archive" "$archive.json"
+          rmdir "$folder"
+          echo 'BRAXHORN_OBOZ_RESUME checkpoint restored; Unity will verify source and dependency hashes before APK'
       - name: Obóz — szybka kontrola przygotowanej sceny
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: |
@@ -515,8 +595,10 @@ jobs:
             echo "OBOZ_PREPARED_SCENE=MISSING — pierwszy proces wygeneruje świat, drugi zbuduje APK"
           fi
       - name: Obóz — rezerwa dysku i swap przed generowaniem świata
+        if: ${{ inputs.resume_prepared_run == '' }}
         run: python3 unity-tools/oboz/runner_resources.py enable
       - name: Przygotuj świat obozu i zakończ pierwszy proces Unity
+        if: ${{ inputs.resume_prepared_run == '' }}
         id: prepare_world
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:
@@ -532,10 +614,11 @@ jobs:
           versioning: None
           allowDirtyBuild: true
       - name: Obóz — zwolnij tymczasowy swap po zamknięciu edytora świata
-        if: ${{ !cancelled() }}
+        if: ${{ !cancelled() && inputs.resume_prepared_run == '' }}
         continue-on-error: true
         run: python3 unity-tools/oboz/runner_resources.py disable
       - name: Zapisz kompletny zaszyfrowany świat przed kompilacją APK
+        if: ${{ inputs.resume_prepared_run == '' }}
         id: prepared_world
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -547,6 +630,7 @@ jobs:
           mv "$RUNNER_TEMP/oboz-prepared-world-next.tar.gz.enc" "$RUNNER_TEMP/oboz-prepared-world.tar.gz.enc"
           mv "$RUNNER_TEMP/oboz-prepared-world-next.tar.gz.enc.json" "$RUNNER_TEMP/oboz-prepared-world.tar.gz.enc.json"
       - name: Zachowaj checkpoint świata do bezpiecznego wznowienia
+        if: ${{ inputs.resume_prepared_run == '' }}
         continue-on-error: true
         uses: actions/cache/save@0057852bfaa89a56745cba8c7296529d2fc39830
         with:
@@ -555,6 +639,7 @@ jobs:
             ${{ runner.temp }}/oboz-prepared-world.tar.gz.enc.json
           key: oboz-prepared-world-v1-${{ github.ref_name }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Trwały artefakt zaszyfrowanego świata przed APK
+        if: ${{ inputs.resume_prepared_run == '' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: oboz-prepared-world-${{ github.run_id }}-${{ github.run_attempt }}
@@ -564,6 +649,17 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 14
+      - name: Zwolnij lokalną kopię świata po trwałym przesłaniu
+        if: ${{ inputs.resume_prepared_run == '' }}
+        run: |
+          rm -f -- "$RUNNER_TEMP/oboz-prepared-world.tar.gz.enc" "$RUNNER_TEMP/oboz-prepared-world.tar.gz.enc.json"
+          df -h / "$GITHUB_WORKSPACE"
+      - name: Obóz — przygotuj obraz Unity przed pomiarem rezerwy APK
+        run: |
+          set -euo pipefail
+          image=unityci/editor:ubuntu-6000.0.58f2-android-3
+          docker image inspect "$image" >/dev/null 2>&1 || docker pull "$image"
+          df -h / "$GITHUB_WORKSPACE"
       - name: Obóz — rezerwa dysku i swap przed kompilacją APK
         run: python3 unity-tools/oboz/runner_resources.py enable
       - name: Kompilacja APK obozu w nowym procesie Unity
