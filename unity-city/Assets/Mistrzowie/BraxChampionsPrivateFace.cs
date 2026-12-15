@@ -1,16 +1,19 @@
 using UnityEngine;
 
-// Dwa nagrania na osobę. Mimika Osiedla steruje wargami i mruganiem.
+// Powitanie i dwie kwestie na osobę. Mimika Osiedla steruje wargami i mruganiem.
 // Gest głowy jest oddzielną ścieżką zsynchronizowaną z tą samą próbką dźwięku.
 public sealed class BraxChampionsPrivateFace : MonoBehaviour, IBraxInterakcja
 {
     public AudioSource glos;
     public AudioClip[] kwestie;
+    public string[] napisy, pytania;
     public TextAsset[] ruch, gesty;
     public BraxMimikaOsiedla mimika;
     public Transform glowa;
     public int numer;
     public bool rozmowa;
+    public bool Mowi => glos && glos.isPlaying;
+    public bool CzekaNaPowitanie => nastepna == 0;
     public bool pokaz
     {
         get => mimika && mimika.enabled;
@@ -21,6 +24,8 @@ public sealed class BraxChampionsPrivateFace : MonoBehaviour, IBraxInterakcja
     byte[] probki;
     Quaternion przedGestem, poGescie;
     bool gest;
+    int nastepna;
+    string napis;
 
     void OnEnable() => BraxInterakcje.Dodaj(this);
     void OnDisable() { BraxInterakcje.Usun(this); Wycisz(); }
@@ -38,6 +43,8 @@ public sealed class BraxChampionsPrivateFace : MonoBehaviour, IBraxInterakcja
         UsunGest();
         pokaz = rozmowa = false;
         probki = null;
+        nastepna = 0;
+        napis = null;
         if (glos) glos.Stop();
         if (mowi == this) mowi = null;
     }
@@ -47,27 +54,51 @@ public sealed class BraxChampionsPrivateFace : MonoBehaviour, IBraxInterakcja
         if (!pokaz || !glos || kwestie == null || ruch == null || gesty == null || i < 0 ||
             i >= ruch.Length || i >= kwestie.Length || i >= gesty.Length ||
             !kwestie[i] || !ruch[i] || !gesty[i] ||
-            (mowi && mowi.glos && mowi.glos.isPlaying)) return false;
-        probki = gesty[i].bytes;
-        if (probki.Length < 3 || probki.Length % 3 != 0) { probki = null; return false; }
+            (mowi && mowi.Mowi)) return false;
+        // Keep authored head clearances near the pole, cage and hands. Speech and blinks
+        // still run on the facial mesh for every role, independently of head rotation.
+        if (numer == 4)
+        {
+            probki = gesty[i].bytes;
+            if (probki.Length < 3 || probki.Length % 3 != 0) { probki = null; return false; }
+        }
         glos.clip = kwestie[i];
         mimika.Wypowiedz(glos, ruch[i]);
         glos.Play();
         mowi = this;
+        napis = napisy != null && i < napisy.Length ? napisy[i] : null;
+        // The greeting belongs to the arrival, not every third tap.
+        nastepna = i + 1 < kwestie.Length ? i + 1 : 1;
         return true;
     }
 
     public string Kontekst(Vector3 gracz)
     {
-        if (!rozmowa || !glowa || BraxChampionsStanowisko.Aktywne || (mowi && mowi.glos && mowi.glos.isPlaying)) return "";
+        if (!rozmowa || !pokaz || !glowa || BraxChampionsStanowisko.Aktywne || (mowi && mowi.Mowi) ||
+            pytania == null || nastepna >= pytania.Length) return "";
         var d = transform.InverseTransformVector(gracz - glowa.position);
         if (Mathf.Abs(d.y) > 2.15f || d.x * d.x + d.z * d.z > 1.65f * 1.65f) return "";
         // Keep AKCJA clear at the door. Talk from the side of the cage.
         if (numer == 3 && transform.InverseTransformPoint(gracz).z > -.1f) return "";
-        return "POROZMAWIAJ · " + (numer == 1 ? "LOŻA" : numer == 2 ? "SCENA" : "KLATKA");
+        // Approach from the front. Keep adjacent cushions usable from either side.
+        if (numer == 4 && (CzekaNaPowitanie || d.z < .1f || Mathf.Abs(d.x) > .63f)) return "";
+        return pytania[nastepna];
     }
 
-    public bool Wykonaj(Vector3 gracz) => Kontekst(gracz).Length > 0 && Powiedz(1);
+    public bool Wykonaj(Vector3 gracz) => Kontekst(gracz).Length > 0 && Powiedz(nastepna);
+
+    public static void PokazNapis()
+    {
+        if (!mowi || !mowi.Mowi || string.IsNullOrEmpty(mowi.napis) || Event.current.type != EventType.Repaint) return;
+        Rect ekran = BraxGui.BezpiecznyProstokat();
+        float s = Mathf.Min(ekran.width, ekran.height);
+        var styl = BraxGui.Styl(Mathf.RoundToInt(.034f * s), true, TextAnchor.MiddleCenter, true);
+        float w = Mathf.Min(ekran.width * .83f, BraxGui.Szerokosc(mowi.napis, styl) + .05f * s);
+        float h = BraxGui.Wysokosc(mowi.napis, styl, w) + .03f * s;
+        var pole = new Rect(ekran.center.x - w * .5f, ekran.y + ekran.height * .72f - h, w, h);
+        BraxGui.Zaokraglony(pole, .014f * s, BraxGui.SzkloMocne);
+        BraxGui.Napis(pole, mowi.napis, styl, BraxGui.Biel);
+    }
 
     void LateUpdate()
     {

@@ -13,8 +13,8 @@ public static partial class BraxChampionsKasynoSprzet
     const string PrivateShowStageFile = "WAWER_Small_Dance_Stage_Animated.glb";
     const string PrivateShowGiftFile = "BRAXHORN_Prezent_B2_Lid40_OpenHoldClose.glb";
     const string PrivateShowDancer01File = "WAWER_Tancerka_01_Animacje.glb";
-    const string PrivateShowDancer02File = "WAWER_Tancerka_02_Animacje.glb";
     const string PrivateShowDancer03File = "WAWER_Tancerka_03_Animacje.glb";
+    const string PrivateShowBossFile = "WAWER_Boss.glb";
 
     static Vector3 PrivateShowPoint(Vector3 blender, float floor)
     {
@@ -128,7 +128,7 @@ public static partial class BraxChampionsKasynoSprzet
         }
     }
 
-    static void PrivateOwnerShow(Transform room, float floor, GameObject stage)
+    static void PrivateOwnerShow(Transform room, float floor, GameObject stage, BraxSeat miejsceSzefa)
     {
         var showRoot = new GameObject("T11 B2 | prezent i występy");
         showRoot.transform.SetParent(room, false);
@@ -139,7 +139,8 @@ public static partial class BraxChampionsKasynoSprzet
             controller.salaLokalnie = new Bounds(new Vector3(-30.5f, floor + 1.6f, 21.7f), new Vector3(11f, 3.2f, 10f));
             controller.czasBezGosci = 10f;
             controller.klatka = room.GetComponentInChildren<BraxChampionsPrivateCage>(true);
-            controller.tancerki = new Animation[3]; // Keep indices even if a particular source is unavailable.
+            // Keep the original face/voice indices. The gift and pole share one actor in slot 0.
+            controller.tancerki = new Animation[3];
             if (stage)
                 controller.kurtyna = PrivateShowAnimation(stage, PrivateShowStageFile, new[] { "Curtain_Open", "Curtain_Close", "Hold_Open" });
             else BraxBuildQuality.Warn("T11_PRIVATE_CURTAIN_MISSING supplied stage was not imported");
@@ -172,7 +173,8 @@ public static partial class BraxChampionsKasynoSprzet
                         // to the outer holder before starting the in-place dance.
                         controller.koniecPrezentLokalnie = gift.transform.localPosition + new Vector3(0f, 0f, 2.62f);
                         controller.tancerki[0] = PrivateShowAnimation(dancer01, PrivateShowDancer01File,
-                            new[] { "Idle_Club", "Floor_Dance", "Gift_Reveal" });
+                            new[] { "Idle_Club", "Floor_Dance", "Gift_Reveal", BraxChampionsPrivateShow.Dojscie }
+                                .Concat(BraxChampionsPrivateShow.Rura).ToArray());
                         var rig = PrivateShowNamed(dancer01.transform, "WAWER_Tancerka_01_Rig");
                         if (rig && controller.tancerki[0] && controller.tancerki[0].GetClip("Idle_Club"))
                         {
@@ -182,6 +184,10 @@ public static partial class BraxChampionsKasynoSprzet
                             controller.korzenTancerkiPrezent = rig;
                             controller.korzenPozycjaSpoczynkowa = rig.localPosition;
                             controller.korzenRotacjaSpoczynkowa = rig.localRotation;
+                            controller.scenaLokalnie = PrivateShowPoint(new Vector3(0f, -2.495f, .215f), floor);
+                            if (stage) controller.biodraPrezent = PrivateShowNamed(rig, "mixamorig:Hips");
+                            if (!controller.biodraPrezent)
+                                BraxBuildQuality.Warn("T11_PRIVATE_STAGE_UNAVAILABLE missing stage or hips; floor dance only");
                         }
                         else BraxBuildQuality.Warn("T11_PRIVATE_GIFT_RIG_REST_MISSING WAWER_Tancerka_01_Rig / Idle_Club; gift interaction disabled");
                     }
@@ -193,11 +199,6 @@ public static partial class BraxChampionsKasynoSprzet
                 controller.punktPrezent = interaction.transform;
             }
 
-            var dancer02 = PrivateShowAuthored(showRoot.transform, PrivateShowDancer02File, "WAWER tancerka02 | Nora | mała scena",
-                PrivateShowPoint(new Vector3(0f, -2.495f, .215f), floor), 180f);
-            if (dancer02)
-                controller.tancerki[1] = PrivateShowAnimation(dancer02, PrivateShowDancer02File,
-                    new[] { BraxChampionsPrivateShow.Rura });
             var dancer03 = PrivateShowAuthored(showRoot.transform, PrivateShowDancer03File, "WAWER tancerka03 | złota klatka",
                 PrivateShowPoint(new Vector3(3.80f, -1.75f, .152f), floor), -90f);
             if (dancer03)
@@ -207,29 +208,78 @@ public static partial class BraxChampionsKasynoSprzet
             PrivateShowSample(controller.kurtyna, "Curtain_Close", true);
             PrivateShowSample(controller.prezent, "GiftBox_Close", true);
             PrivateShowSample(controller.tancerki[0], "Gift_Reveal", false);
-            PrivateShowSample(controller.tancerki[1], BraxChampionsPrivateShow.Rura, false);
             PrivateShowSample(controller.tancerki[2], BraxChampionsPrivateShow.Wejscie, false);
             if (controller.klatka) controller.klatka.Przygotuj(controller.MaWejscie);
-            var aktorki = new[] { controller.tancerkaPrezent, dancer02 ? dancer02.transform : null, dancer03 ? dancer03.transform : null };
-            for (int i = 0; i < controller.tancerki.Length; i++)
-                if (controller.tancerki[i] && aktorki[i]) controller.twarze[i] = PrivateShowFace(aktorki[i], i + 1);
+            if (controller.tancerki[0]) controller.twarze[0] = PrivateShowFace(controller.tancerkaPrezent, 1,
+                (1, "To ty?", "Niespodzianka! Tego się chyba nie spodziewałeś."),
+                (2, "Będzie bis?", "Dobrze cię widzieć. Zostaniesz na kolejny numer?"),
+                (7, "Słyszysz mnie?", "Chodź bliżej. Przy tej muzyce ledwo cię słyszę."));
+            if (controller.tancerki[2]) controller.twarze[2] = PrivateShowFace(dancer03.transform, 3,
+                (5, "Gotowa?", "Zamknę drzwi i zaczynamy."),
+                (6, "Co za występ!", "Jak ci się podobało?"),
+                (8, "Ile ćwiczyłaś ten obrót?", "Widziałeś ten obrót? Ćwiczyłam go chyba z miesiąc."));
+            var seats = room.GetComponent<BraxChampionsPrivateSeats>();
+            if (miejsceSzefa && seats)
+            {
+                controller.szef = PrivateShowBoss(showRoot.transform, miejsceSzefa, floor);
+                seats.szef = controller.szef;
+                seats.miejsceSzefa = miejsceSzefa;
+                EditorUtility.SetDirty(seats);
+            }
+            else BraxBuildQuality.Warn("T11_PRIVATE_BOSS_SEAT_MISSING left sofa unavailable");
             if (!controller.prezent || !controller.prezent.GetClip("GiftBox_Open") || !controller.prezent.GetClip("GiftBox_Close") ||
                 !controller.prezent.GetClip("GiftBox_Hold_Open") ||
                 !controller.tancerki[0] || !controller.tancerki[0].GetClip("Gift_Reveal") || !controller.tancerki[0].GetClip("Floor_Dance") ||
                 !controller.korzenTancerkiPrezent)
             {
-                // Stage/cage loops can still run; never advertise an incomplete interactive gift sequence.
+                // The cage can still run; never advertise an incomplete interactive gift sequence.
                 controller.punktPrezent = null;
                 BraxBuildQuality.Warn("T11_PRIVATE_GIFT_SHOW_UNAVAILABLE required gift/reveal clips missing; no substitute animation");
             }
             EditorUtility.SetDirty(controller);
             Debug.Log("T11_PRIVATE_SHOW configured authoredOrigins=true noBoundsRecentering=true animationCarriers=" +
-                controller.tancerki.Count(a => a) + "/3 UnityPlaybackReview=pending");
+                controller.tancerki.Count(a => a) + "/2 UnityPlaybackReview=pending");
         }
         catch (Exception ex)
         {
             UnityEngine.Object.DestroyImmediate(showRoot);
             BraxBuildQuality.Warn("T11_PRIVATE_SHOW_FAILED " + ex.Message);
+        }
+    }
+
+    static BraxChampionsPrivateBoss PrivateShowBoss(Transform parent, BraxSeat seat, float floor)
+    {
+        // The seat marker is .12 m from the sofa centre. Feet stand at .675 m, then the
+        // authored sit moves the pelvis .44 m back onto the top of the velvet cushion.
+        var miejsce = parent.InverseTransformPoint(seat.transform.position);
+        miejsce.y = floor;
+        miejsce.x += .675f - .12f;
+        GameObject actor = null;
+        try
+        {
+            actor = PrivateShowAuthored(parent, PrivateShowBossFile, "WAWER | właściciel kasyna",
+                miejsce + BraxChampionsPrivateBoss.DoBaru, 90f);
+            if (!actor) return null;
+            var clips = BraxChampionsPrivateBoss.Klipy;
+            var anim = PrivateShowAnimation(actor, PrivateShowBossFile, clips);
+            if (!anim || clips.Any(name => !anim.GetClip(name) || anim.GetClip(name).length <= 0f))
+                throw new InvalidDataException("Missing owner animation");
+            PrivateShowSample(anim, BraxChampionsPrivateBoss.Stoi, false);
+            var face = PrivateShowFace(actor.transform, 4,
+                (9, "Dobry wieczór.", "Dobry wieczór. Witam cię w moim kasynie."),
+                (10, "Co pijemy?", "Jak lubisz whisky? Z lodem czy bez?"),
+                (11, "Tu zawsze tak cicho?", "W strefie VIP zawsze jest ruch. Tutaj możemy spokojnie pogadać."));
+            var boss = actor.AddComponent<BraxChampionsPrivateBoss>();
+            boss.miejsce = miejsce;
+            boss.ruch = anim;
+            boss.twarz = face;
+            return boss;
+        }
+        catch (Exception ex)
+        {
+            if (actor) UnityEngine.Object.DestroyImmediate(actor);
+            BraxBuildQuality.Warn("T11_PRIVATE_BOSS_UNAVAILABLE " + ex.Message);
+            return null;
         }
     }
 
@@ -242,9 +292,12 @@ public static partial class BraxChampionsKasynoSprzet
 
     static BraxMimikaOsiedla PrivateShowExpression(Transform actor, int number)
     {
+        // Find the face by its channels, including models whose shoes and skin share a mesh.
         var skin = actor.GetComponentsInChildren<SkinnedMeshRenderer>(true)
-            .FirstOrDefault(r => r.sharedMesh && r.sharedMesh.blendShapeCount == 2 &&
-                r.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord1));
+            .FirstOrDefault(r => r.sharedMesh && r.sharedMesh.blendShapeCount >= 2 &&
+                r.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord1) &&
+                Enumerable.Range(0, r.sharedMesh.blendShapeCount).Any(i =>
+                    r.sharedMesh.GetBlendShapeName(i).EndsWith("BraxJaw", StringComparison.OrdinalIgnoreCase)));
         if (!skin || !skin.sharedMaterial) return null;
         Mesh mesh = skin.sharedMesh;
         int jaw = -1, round = -1;
@@ -306,7 +359,7 @@ public static partial class BraxChampionsKasynoSprzet
         return driver;
     }
 
-    static BraxChampionsPrivateFace PrivateShowFace(Transform actor, int number)
+    static BraxChampionsPrivateFace PrivateShowFace(Transform actor, int number, params (int id, string pytanie, string tekst)[] dialog)
     {
         var head = actor.GetComponentsInChildren<Transform>(true).FirstOrDefault(t =>
             t.name == "Head" || t.name.EndsWith(":Head", StringComparison.Ordinal) ||
@@ -316,18 +369,22 @@ public static partial class BraxChampionsKasynoSprzet
         if (!driver) { BraxBuildQuality.Warn("T11 B2 | brak kanałów mimiki lub materiału " + number); return null; }
         var face = actor.gameObject.AddComponent<BraxChampionsPrivateFace>();
         face.mimika = driver;
-        face.gesty = new TextAsset[2];
+        face.gesty = new TextAsset[dialog.Length];
+        face.napisy = new string[dialog.Length];
+        face.pytania = new string[dialog.Length];
         face.numer = number; face.glowa = head;
-        face.kwestie = new AudioClip[2]; face.ruch = new TextAsset[2];
+        face.kwestie = new AudioClip[dialog.Length]; face.ruch = new TextAsset[dialog.Length];
         face.glos = head.gameObject.AddComponent<AudioSource>();
         face.glos.playOnAwake = false; face.glos.loop = false;
         face.glos.spatialBlend = .7f; face.glos.dopplerLevel = 0f;
         face.glos.rolloffMode = AudioRolloffMode.Linear;
         face.glos.minDistance = 2f * BraxClaudeOsiedle.K; face.glos.maxDistance = 11f * BraxClaudeOsiedle.K;
-        for (int i = 0; i < 2; ++i)
+        for (int i = 0; i < dialog.Length; ++i)
         {
             string path = PrivateModels.Substring(0, PrivateModels.LastIndexOf('/')) +
-                "/Voice/B2_" + (number * 2 - 1 + i).ToString("00");
+                "/Voice/B2_" + dialog[i].id.ToString("00");
+            face.napisy[i] = dialog[i].tekst;
+            face.pytania[i] = "POROZMAWIAJ · " + dialog[i].pytanie;
             face.kwestie[i] = AssetDatabase.LoadAssetAtPath<AudioClip>(path + ".ogg");
             face.ruch[i] = AssetDatabase.LoadAssetAtPath<TextAsset>(path + ".bytes");
             face.gesty[i] = AssetDatabase.LoadAssetAtPath<TextAsset>(path + "_Gest.bytes");
@@ -428,15 +485,19 @@ public static partial class BraxChampionsKasynoSprzet
         string key = PrivateShowKey(imported);
         string exact = expected.FirstOrDefault(name => PrivateShowKey(name) == key);
         if (exact != null) return exact;
-        // Some importers add an armature suffix or scene prefix to the actual glTF clip name.
+        // An armature suffix can match both Gift_Pole and Gift_Pole_Hook. Prefer the full
+        // figure name, but still reject ambiguous unrelated prefix/suffix combinations.
         var matches = expected.Where(name => key.StartsWith(PrivateShowKey(name), StringComparison.Ordinal) ||
-            key.EndsWith(PrivateShowKey(name), StringComparison.Ordinal)).ToArray();
-        return matches.Length == 1 ? matches[0] : imported;
+            key.EndsWith(PrivateShowKey(name), StringComparison.Ordinal))
+            .OrderByDescending(name => PrivateShowKey(name).Length).ToArray();
+        if (matches.Length == 0) return imported;
+        string longest = PrivateShowKey(matches[0]);
+        return matches.All(name => longest.StartsWith(PrivateShowKey(name), StringComparison.Ordinal)) ? matches[0] : imported;
     }
 
     static bool PrivateShowLoops(string clipName)
     {
-        return clipName == BraxChampionsPrivateShow.Rura ||
+        return BraxChampionsPrivateBoss.Petla(clipName) ||
                clipName == "Idle_Club" || clipName == "Floor_Dance" ||
                clipName == "Hold_Open" || clipName == "GiftBox_Hold_Open";
     }

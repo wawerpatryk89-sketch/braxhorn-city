@@ -14,6 +14,7 @@ public static partial class BraxChampionsKasynoSprzet
         W.Grupa = room; W.Wnetrze = true;
         int fitted = 0;
         var seats = new List<BraxSeat>();
+        BraxSeat miejsceSzefa = null;
         // The U opens NORTH (+Z); the table is inside it, the stage in front, with an aisle between them.
         var sofas = new[] { new Vector3(-30.5f, floor, 18.1f), new Vector3(-32.6f, floor, 20.3f), new Vector3(-28.4f, floor, 20.3f) };
         float[] yaw = { 0f, 90f, -90f };
@@ -26,6 +27,7 @@ public static partial class BraxChampionsKasynoSprzet
             {
                 var seat = W.Siedzisko(sofas[i] + rot * new Vector3(dx, .46f, .12f), rot * Vector3.forward, "LOŻA VIP");
                 seat.enabled = false; seats.Add(seat);       // never offer the B2 seats from the VIP floor above
+                if (i == 1 && dx == 0f) miejsceSzefa = seat;
             }
         }
         if (seats.Count > 0) room.gameObject.AddComponent<BraxChampionsPrivateSeats>().siedzenia = seats.ToArray();
@@ -36,7 +38,7 @@ public static partial class BraxChampionsKasynoSprzet
         if (table) BraxChampionsAlkohol.Zestaw(room, new Vector3(-30.5f, table.bounds.max.y, 20.35f), Vector3.right, .28f, "T11 B2 | stolik loży");
         bool danceSet = PrivateOwnerDanceSet(room, floor, out var stage);
         PrivateOwnerGallery(room, floor);
-        if (danceSet) PrivateOwnerShow(room, floor, stage);
+        if (danceSet) PrivateOwnerShow(room, floor, stage, miejsceSzefa);
         PrivateOwnerMusic(room, floor);
         Debug.Log("T11_PRIVATE_FURNITURE ownerFurniture=" + fitted + "/4 danceSet=" + danceSet);
     }

@@ -33,22 +33,48 @@ Wymiary poniżej są w nominalnym układzie kasyna; istniejące K = 2,33/1,80 je
 
 ## Ruch i dialog
 
-| Miejsce | Części w pierwszym cyklu | Długość |
-| --- | --- | --- |
-| Scena | Pole_Dolphin, Pole_Chair_Turn, Pole_Side_Hook | 22,7 s |
-| Klatka | Cage_Hair_Wave, Cage_Profile, Cage_Knee_Rise | 25,5 s |
-| Wejście do klatki | Cage_Enter_Close, ruch drzwi od 4,50 do 5,90 s | 7,6 s |
-| Prezent | Gift_Reveal, następnie Floor_Dance | 8 s i 4 s |
+### Ana (01) — prezent i scena
 
-Brunetka z loży zachowuje wygląd oryginalnej postaci 01. Na scenie występuje Nora, nowa postać na bazie siatki i szkieletu 01, z osobno opracowanymi rysami, sylwetką, włosami i materiałem. Zastępuje poprzednią postać 02. W klatce występuje postać 03 z wygładzonymi włosami i skorygowaną powierzchnią twarzy. Wewnętrzny uchwyt ma środek 1,268 m nad podestem. Drzwi i wejście korzystają ze wspólnego czasu.
+Po użyciu **AKCJI przy prezencie** Ana czeka w kucki, wstaje po otwarciu pokrywy i wychodzi przez opuszczoną klapę. Sekwencja `Gift_Reveal` trwa 10,07 s. Następnie Ana tańczy przy loży w pętli `Floor_Dance` trwającej 12,8 s. Pudełko można zamknąć osobną AKCJĄ przy jego boku.
 
-Obie tancerki wykonują trzy układy w kolejności ABC, BAC, ACB. Każda kończy swoje układy w tej samej pozie, z której zaczyna kolejny. Postać w klatce wchodzi tylko raz na początku pokazu. Ruch korzysta z kroków i obrotów z zasobów właściciela oraz autorskiej choreografii z ustalonymi punktami podparcia stóp i chwytu. Filmy właściciela posłużyły jako odniesienie. Układy przy rurze zawierają obroty i uniesienia nóg bez pełnego odwrócenia głową w dół.
+Aby zaprosić Anę na scenę, podejdź przed jej lewy róg i wybierz **SCENA · ZAPROŚ DO TAŃCA NA RURZE**. Zaproszenie działa również po zamknięciu pudełka. Ana kończy bieżący układ, po czym przechodzi na podest. Dojście `Gift_To_Pole` trwa 9,3 s. Jeśli stoisz na trasie lub na podeście, odsuń się, żeby mogła iść dalej. Przez całą sekwencję gra używa jednej postaci z tym samym głosem.
 
-Każda postać ma dwie polskie kwestie z tego samego głosu syntetycznego. Narzędzie mimiki Osiedla generuje osiem faz powiek i warg. Ruch żuchwy i zaokrąglenie ust zmieniają geometrię twarzy. Górne zęby są widoczne w teksturze podczas mowy. Kanały ust mają 50 próbek na sekundę po dwa bajty. Plik gestów głowy zawiera po trzy kąty co 1/30 s. Kąt przed konwersją osi wynosi (wartość − 128) / 12 stopni. Czas obu ścieżek wyznacza odtwarzany dźwięk.
+Pełny cykl przy rurze trwa **37,57 s**. Osiem klipów łączy się w ustalonej kolejności.
+
+| Kolejność | Klip |
+| --- | --- |
+| 1 | `Gift_Pole` |
+| 2 | `Gift_Pole_Hook` |
+| 3 | `Gift_Pole_Fan` |
+| 4 | `Gift_Pole_Slide` |
+| 5 | `Gift_Pole_Line` |
+| 6 | `Gift_Pole_Scissors` |
+| 7 | `Gift_Pole_Double` |
+| 8 | `Gift_Pole_Swan` |
+
+Ostatnia poza każdej części odpowiada pierwszej pozie następnej. Po ósmej części wraca pierwsza. Sterownik przenosi nadwyżkę czasu na kolejny klip, dzięki czemu na granicach nie powtarza ostatniej klatki.
+
+### Tancerka w klatce (03)
+
+Wejście `Cage_Enter_Close` trwa 7,6 s i odbywa się raz na początku pokazu. Tancerka wchodzi, odwraca się i zamyka drzwi od środka między 4,50 a 5,90 s. Drzwi i postać korzystają ze wspólnego zegara. Gdy gracz zasłania przejście, obie animacje zatrzymują się razem. Po wejściu AKCJA przy klamce otwiera i zamyka drzwi. Do rozmowy podejdź z boku klatki.
+
+Układy A (`Cage_Hair_Wave`, 8,2 s), B (`Cage_Profile`, 8,8 s) i C (`Cage_Knee_Rise`, 8,5 s) tworzą trzy serie w kolejności ABC, BAC, ACB. Każda seria trwa 25,5 s.
+
+### Właściciel kasyna (04)
+
+Trzy wypowiedzi właściciela mają obniżony ton, lekko chropowatą barwę i wzmocnione spółgłoski. Czasy głosek, otwarcia ust i gestów dopasowano do gotowego nagrania.
+
+Właściciel wita gracza, gdy ten podejdzie do niego od przodu. Przechodzi między barem a środkowym miejscem na lewej sofie. Gra rezerwuje dla niego to siedzenie. Właściciel zatrzymuje się, gdy gracz blokuje przejście. Może usiąść, wstać, napić się whisky i rozmawiać zarówno na stojąco, jak i na siedząco. Podczas picia trzeba poczekać, aż odsunie szklankę od ust.
+
+### Rozmowy i mimika
+
+Każda z trzech postaci ma powitanie i dwie odpowiedzi. Przycisk **AKCJA** pokazuje kolejną kwestię gracza. Odpowiedzi pojawiają się naprzemiennie, z polskim nagraniem i napisem. W danej chwili mówi jedna postać.
+
+Mimika Osiedla steruje mruganiem oraz kształtem żuchwy i warg. Ścieżka ust zawiera dwie wartości na próbkę przy 50 Hz. Właściciel ma dodatkowe gesty głowy zapisane przy 30 Hz. Czas odtwarzania głosu steruje obiema ścieżkami. Tancerki zachowują pozycje głowy zapisane w choreografii, aby ruch przy mówieniu nie naruszał odstępu od dłoni, rury i prętów.
 
 ## Zasoby i odtworzenie
 
-Paczki `braxhorn-mistrzowie-wawer-b2-20261215` i `braxhorn-mistrzowie-wawer-b2-show-20261215` zawierają odpowiednio 18 i 24 pliki. Istniejący etap `install_owner_media.py` odtwarza je w katalogu `CasinoT11/PrivateClub` przed importem modeli. Repozytorium przechowuje szyfrowane części CMS, manifesty i metadane Unity. Materiały i autorzy są wymienieni w `TEXTURE_SOURCES.md`.
+Paczki `braxhorn-mistrzowie-wawer-b2-20261215` i `braxhorn-mistrzowie-wawer-b2-show-20261215` zawierają odpowiednio 18 i 33 pliki. Istniejący etap `install_owner_media.py` odtwarza je w katalogu `CasinoT11/PrivateClub` przed importem modeli. Repozytorium przechowuje szyfrowane części CMS, manifesty i metadane Unity. Materiały i autorzy są wymienieni w `TEXTURE_SOURCES.md`.
 
 ## Kontrola przed wydaniem
 

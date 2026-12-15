@@ -8,12 +8,17 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
     public Animation kurtyna, prezent;
     public Animation[] tancerki = new Animation[0];
     public Transform tancerkaPrezent, pudlo, punktPrezent;
-    public Transform korzenTancerkiPrezent;
+    public Transform korzenTancerkiPrezent, biodraPrezent;
     public Vector3 korzenPozycjaSpoczynkowa;
     public Quaternion korzenRotacjaSpoczynkowa = Quaternion.identity;
     public Bounds salaLokalnie;
-    public Vector3 startPrezentLokalnie, koniecPrezentLokalnie;
-    public const string Rura = "Pole_Flow", Wejscie = "Cage_Enter_Close", Taniec = "Cage_Hair_Wave";
+    public Vector3 startPrezentLokalnie, koniecPrezentLokalnie, scenaLokalnie;
+    public const string Dojscie = "Gift_To_Pole";
+    public static readonly string[] Rura = {
+        "Gift_Pole", "Gift_Pole_Hook", "Gift_Pole_Fan", "Gift_Pole_Slide",
+        "Gift_Pole_Line", "Gift_Pole_Scissors", "Gift_Pole_Double", "Gift_Pole_Swan"
+    };
+    public const string Wejscie = "Cage_Enter_Close", Taniec = "Cage_Hair_Wave";
     public static readonly string[] Klatka = { Taniec, "Cage_Profile", "Cage_Knee_Rise" };
     // The cage solos share a boundary pose. Alternate their order without consecutive repeats.
     static readonly int[] Kolejnosc = { 0, 1, 2, 1, 0, 2, 0, 2, 1 };
@@ -38,6 +43,7 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
         krok = -1;
     }
     public BraxChampionsPrivateCage klatka;
+    public BraxChampionsPrivateBoss szef;
     public BraxChampionsPrivateFace[] twarze = new BraxChampionsPrivateFace[3];
     public bool MaWejscie => klatka && klatka.zawias && tancerki.Length > 2 &&
         Ma(tancerki[2], Wejscie) && Ma(tancerki[2], Taniec);
@@ -49,14 +55,31 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
     Stan stan;
     bool wSali, kurtynaOtwarta, started;
     float odliczanie, kontrola;
-    Coroutine sekwencja;
+    Coroutine sekwencja, przejscie;
+    bool zaproszona;
+    int figura;
+    float czasFigury;
+    AnimationState ruchRury;
+    bool MaScene
+    {
+        get
+        {
+            if (!biodraPrezent || tancerki.Length == 0 || !Ma(tancerki[0], Dojscie)) return false;
+            foreach (string klip in Rura)
+                if (!Ma(tancerki[0], klip) || tancerki[0].GetClip(klip).length <= 0f) return false;
+            return true;
+        }
+    }
 
-    void OnEnable() { BraxInterakcje.Dodaj(this); if (started) ResetPoWyjsciu(); }
+    void OnEnable() { useGUILayout = false; BraxInterakcje.Dodaj(this); if (started) ResetPoWyjsciu(); }
+    void OnGUI() { if (wSali) BraxChampionsPrivateFace.PokazNapis(); }
     void OnDisable()
     {
         BraxInterakcje.Usun(this);
         if (sekwencja != null) StopCoroutine(sekwencja);
-        sekwencja = null; wSali = false;
+        if (przejscie != null) StopCoroutine(przejscie);
+        sekwencja = przejscie = null; wSali = false;
+        if (szef) szef.Resetuj();
         foreach (var twarz in twarze) if (twarz) twarz.Wycisz();
     }
     void Start() { started = true; ResetPoWyjsciu(); }
@@ -77,9 +100,21 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
     }
     bool Blisko(Vector3 gracz)
     {
-        if (!punktPrezent || !wSali) return false;
-        Vector3 p = punktPrezent.InverseTransformPoint(gracz);
+        if (!punktPrezent || !pudlo) return false;
+        // Seats have priority over AKCJA on the sofa side. Allow the same action by the wall.
+        Vector3 p = pudlo.InverseTransformPoint(gracz);
+        Vector3 punkt = pudlo.InverseTransformPoint(punktPrezent.position);
+        p.x = Mathf.Abs(p.x) - Mathf.Abs(punkt.x);
+        p.z -= punkt.z;
+        p.y -= punkt.y;
         return Mathf.Abs(p.y) < 1.65f && p.x * p.x + p.z * p.z < 1.10f * 1.10f;
+    }
+    bool PrzyScenie(Vector3 gracz)
+    {
+        if (zaproszona || (stan != Stan.Otwarty && stan != Stan.ZamknietyPoPokazie)) return false;
+        // In front of the left corner of the stage, opposite her approach from the gift.
+        Vector3 p = transform.InverseTransformPoint(gracz) - scenaLokalnie - new Vector3(-1f, 0f, -1.55f);
+        return Mathf.Abs(p.y) < 1.65f && p.x * p.x + p.z * p.z < .60f * .60f && MaScene;
     }
     bool GraczWObszarzeRuchu()
     {
@@ -94,7 +129,9 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
     }
     public string Kontekst(Vector3 gracz)
     {
-        if (!Blisko(gracz) || BraxChampionsStanowisko.Aktywne) return "";
+        if (!wSali || BraxChampionsStanowisko.Aktywne) return "";
+        if (PrzyScenie(gracz)) return "SCENA · ZAPROŚ DO TAŃCA NA RURZE";
+        if (!Blisko(gracz)) return "";
         if (stan == Stan.ZamknietyGotowy) return "PREZENT · ROZPOCZNIJ POKAZ";
         if (stan == Stan.Otwarty) return "PREZENT · ZAMKNIJ PUDEŁKO";
         return "";
@@ -102,6 +139,11 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
     public bool Wykonaj(Vector3 gracz)
     {
         if (Kontekst(gracz).Length == 0) return false;
+        if (PrzyScenie(gracz))
+        {
+            przejscie = StartCoroutine(PrzejdzNaScene());
+            return true;
+        }
         if (GraczWObszarzeRuchu())
         {
             BraxChampionsGry.Pokaz("ODEJDŹ OD KLAPY I DROGI WYJŚCIA", 2f); return true;
@@ -138,11 +180,94 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
         if (twarze[0])
         {
             twarze[0].rozmowa = true;
-            // A greeting must not interrupt either of the other performers.
+            // Let the other performer finish her greeting.
             for (float czekaj = 0f; czekaj < 5f && !twarze[0].Powiedz(0); czekaj += Time.deltaTime)
                 yield return null;
         }
         stan = Stan.Otwarty; sekwencja = null;
+        if (MaScene) BraxChampionsGry.Pokaz("TANIEC NA RURZE · AKCJA PRZY LEWYM ROGU SCENY", 4f);
+    }
+
+    bool DrogaZajeta()
+    {
+        var widz = BraxChampionsGry.Gracz;
+        if (!widz) return false;
+        Vector3 p = transform.InverseTransformPoint(widz.transform.position);
+        if (!salaLokalnie.Contains(p)) return false;
+        // The holder stays by the box throughout the walk. Track the sampled skeleton instead.
+        Vector3 odAktorki = p - transform.InverseTransformPoint(biodraPrezent.position);
+        Vector3 odRury = p - scenaLokalnie;
+        // Include the corners of the 2.8656 x 1.50 m deck, centred .125 m behind the pole.
+        bool naScenie = Mathf.Abs(odRury.x) < 1.65f && Mathf.Abs(odRury.z - .125f) < .97f;
+        return naScenie || odAktorki.x * odAktorki.x + odAktorki.z * odAktorki.z < .85f * .85f ||
+               odRury.x * odRury.x + odRury.z * odRury.z < 1.2f * 1.2f;
+    }
+
+    IEnumerator PrzejdzNaScene()
+    {
+        zaproszona = true;
+        var aktorka = tancerki[0];
+        var parkiet = aktorka["Floor_Dance"];
+        // Legacy loop time can exceed the clip length. Finish only the current cycle.
+        parkiet.time = Mathf.Repeat(parkiet.time, parkiet.length);
+        parkiet.wrapMode = WrapMode.ClampForever;
+        BraxChampionsGry.Pokaz("PO TYM UKŁADZIE PRZEJDZIE NA SCENĘ", 3f);
+        while (parkiet.time < parkiet.length - .0001f && aktorka.IsPlaying("Floor_Dance")) yield return null;
+
+        if (twarze[0]) twarze[0].rozmowa = false;
+        Graj(aktorka, Dojscie, false);
+        var krok = aktorka[Dojscie];
+        krok.speed = 0f;
+        aktorka.Sample();
+        float czas = 0f;
+        bool czeka = false;
+        while (czas < krok.length)
+        {
+            bool blokada = DrogaZajeta();
+            if (blokada && !czeka) BraxChampionsGry.Pokaz("ZWOLNIJ SCENĘ I DROGĘ DO NIEJ", 2f);
+            czeka = blokada;
+            if (!blokada)
+            {
+                czas = Mathf.Min(krok.length, czas + Mathf.Min(Time.deltaTime, .05f));
+                krok.time = czas;
+                aktorka.Sample();
+            }
+            if (czas < krok.length) yield return null;
+        }
+
+        // The final authored root offset and yaw now belong to the holder. Swap in one frame.
+        aktorka.Stop();
+        tancerkaPrezent.localPosition = scenaLokalnie;
+        tancerkaPrezent.localRotation = Quaternion.Euler(0f, 180f, 0f);
+        ResetKorzenia();
+        figura = 0;
+        czasFigury = 0f;
+        KrokRury(0f);
+        if (twarze[0]) twarze[0].rozmowa = true;
+        przejscie = null;
+    }
+
+    // Eight consecutive authored segments. Preserve sub-frame overshoot without blending
+    // unlike poses across the pole or showing a clamp frame at every boundary.
+    void KrokRury(float delta)
+    {
+        var aktorka = tancerki[0];
+        czasFigury += delta;
+        while (ruchRury == null || czasFigury >= ruchRury.length)
+        {
+            if (ruchRury != null)
+            {
+                czasFigury -= ruchRury.length;
+                ruchRury.enabled = false;
+                figura = (figura + 1) % Rura.Length;
+            }
+            ruchRury = aktorka[Rura[figura]];
+            ruchRury.enabled = true;
+            ruchRury.weight = 1f;
+            ruchRury.speed = 0f;
+        }
+        ruchRury.time = czasFigury;
+        aktorka.Sample();
     }
     IEnumerator Zamknij()
     {
@@ -175,12 +300,7 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
         Graj(kurtyna, "Curtain_Open", false);
         kurtynaOtwarta = true;
         foreach (var twarz in twarze) if (twarz) twarz.pokaz = true;
-        if (tancerki.Length > 1 && Ma(tancerki[1], Rura))
-        {
-            // All pole figures and grip transfers are baked into a single continuous loop.
-            Graj(tancerki[1], Rura, true);
-        }
-        if (twarze[1]) { twarze[1].rozmowa = true; twarze[1].Powiedz(0); }
+        if (szef) szef.Rozpocznij();
         if (MaWejscie) czasWejscia = 0f;
         else if (tancerki.Length > 2 && Ma(tancerki[2], Taniec)) { krokKlatki = 0; Graj(tancerki[2], Taniec, false); }
     }
@@ -208,6 +328,7 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
 
     void Update()
     {
+        if (ruchRury != null) KrokRury(Time.deltaTime);
         if (tancerki.Length > 2) ZmienUklad(tancerki[2], Klatka, ref krokKlatki);
         if (czasWejscia >= 0f && MaWejscie)
         {
@@ -222,11 +343,12 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
         {
             odliczanie = 0f;
             if (!kurtynaOtwarta) Rozpocznij();
+            if (szef && czasWejscia < 0f) szef.Przywitaj(player.transform.position);
         }
         else if (wSali || odliczanie > 0f)
         {
             odliczanie += .2f;
-            if (odliczanie >= czasBezGosci && sekwencja == null)
+            if (odliczanie >= czasBezGosci && sekwencja == null && przejscie == null)
             {
                 // Reset only after the visitor has left B2 and the visible sequence has completed.
                 ResetPoWyjsciu(); odliczanie = 0f;
@@ -237,15 +359,20 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
     void ResetPoWyjsciu()
     {
         czasWejscia = -1f; powitanie = false; krokKlatki = -1;
+        if (szef) szef.Resetuj();
         foreach (var twarz in twarze) if (twarz) twarz.Wycisz();
         if (klatka) klatka.Przygotuj(MaWejscie);
         Poza(kurtyna, "Curtain_Close", 1f); kurtynaOtwarta = false;
         Poza(prezent, "GiftBox_Close", 1f);
-        if (tancerkaPrezent) tancerkaPrezent.localPosition = startPrezentLokalnie;
+        zaproszona = false;
+        ruchRury = null;
+        if (tancerkaPrezent)
+        {
+            tancerkaPrezent.localPosition = startPrezentLokalnie;
+            tancerkaPrezent.localRotation = Quaternion.identity;
+        }
         ResetKorzenia();
         if (tancerki.Length > 0) Poza(tancerki[0], "Gift_Reveal", 0f);
-        // Start from the first pose of the actual selected loop; stage dancer is already beside the pole.
-        if (tancerki.Length > 1) Poza(tancerki[1], Rura, 0f);
         if (tancerki.Length > 2) Poza(tancerki[2], MaWejscie ? Wejscie : "Idle_Club", 0f);
         stan = Stan.ZamknietyGotowy;
     }

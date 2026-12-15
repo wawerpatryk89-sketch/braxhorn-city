@@ -168,8 +168,16 @@ def stage_wawer_b2(unpacked, out, pack_name):
     if any(len(rel.parts) != 2 or rel.suffix not in allowed.get(rel.parts[0], ()) or
            not (unpacked / rel).is_file() for rel in files):
         raise ValueError("Invalid B2 asset path or missing file")
-    expected = 18 if pack_name == WAWER_B2 else 24
-    if len(files) != expected:
+    if pack_name == WAWER_SHOW:
+        # Two performers, the owner, a face atlas per actor and three conversations each.
+        required = {"Models/WAWER_Boss.glb", "Models/WAWER_Tancerka_01_Animacje.glb",
+                    "Models/WAWER_Tancerka_03_Animacje.glb"}
+        required.update(f"Voice/B2_Face_{n:02d}.png" for n in (1, 3, 4))
+        required.update(f"Voice/B2_{n:02d}{suffix}" for n in (1, 2, 5, 6, 7, 8, 9, 10, 11)
+                        for suffix in (".ogg", ".bytes", "_Gest.bytes"))
+        if set(manifest["files"]) != required:
+            raise ValueError("Unexpected B2 cast or missing dialogue assets")
+    elif pack_name != WAWER_B2 or len(files) != 18:
         raise ValueError("Incomplete B2 pack " + pack_name)
     for rel in files:
         (out / rel.parent).mkdir(parents=True, exist_ok=True)

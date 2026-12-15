@@ -1,82 +1,106 @@
 {
-  "source": "BRAXHORN • Kasyno Wawer, B2 • 2026-12-15. Tancerki B2, dopasowane szpilki, choreografie, mimika i polskie głosy.",
+  "source": "BRAXHORN • Kasyno Wawer, B2 • 2026-12-15. Właściciel kasyna i dwie tancerki. Animacje, mimika i polskie dialogi.",
   "target": "CasinoT11/PrivateClub",
   "staging": "unity-city/Assets/Source/Mistrzowie/CasinoT11/PrivateClub",
   "format": "tar.xz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
-  "tarSha256": "f5757c77143f7a548ceb1b8c43be0a8606736321da84bd445101919036aef635",
-  "cmsSha256": "1cf77a048d20b3e5f97ccb7b15a7c753f40f07629ec42437dc08503550e1edf0",
+  "tarSha256": "36d12a50f6f1403f4f3f74e3e273121ae2ea221c8674b883de2a7d8573a6f1b8",
+  "cmsSha256": "076416f49dd065d94a6f291b26816d78d4ab8c5b1635761ad2b52edf3a15158e",
   "parts": [
     {
       "name": "part-000.cms",
       "bytes": 3145728,
-      "sha256": "6a836ad0673b247b372b5ea5f1e6000ca3e10f59d747dd821b4a6b82541c7880"
+      "sha256": "66be1204484a46f2d54d790c257153623ac1c2b5964a0acf3310b6f0c3913047"
     },
     {
       "name": "part-001.cms",
       "bytes": 3145728,
-      "sha256": "6e80e2b84d97acd2da4c6668e28743f4ddddf7437b22ebc02507caaff67e2f2b"
+      "sha256": "8184014272217f496e74aac94c2e3969157081c12d0ab4a113151046332a4b93"
     },
     {
       "name": "part-002.cms",
       "bytes": 3145728,
-      "sha256": "c86085efc49ee92b8e89d25e6588cf35ca35dd9aeb7fc8cf65438e63fe1b23e6"
+      "sha256": "42e476e6a3e3b75a7951f68a6ec3a94c9cbc383d8847286f7033ba4f8da0dcf6"
     },
     {
       "name": "part-003.cms",
       "bytes": 3145728,
-      "sha256": "82a5b5af5ffb8e94b094138d3bb89d8e2698d27811f33ea35cc210b4418f52e7"
+      "sha256": "83155162960ac13edbcf8f57dd5282a3de51dc0b29b582420c8eaa30ecbda53b"
     },
     {
       "name": "part-004.cms",
       "bytes": 3145728,
-      "sha256": "5b076a9567cce8e92d5f81838655489800cc4f9fbab90ae686a3e22dfe4a0e8f"
+      "sha256": "27aaff400dc9b34587d359eb92c4749ef7dfb315331b9153cbf1f03553a984ca"
     },
     {
       "name": "part-005.cms",
       "bytes": 3145728,
-      "sha256": "bc54ad2536c723b39722f98d85b6e59fa479e7f0d0b7798d321594be3a198646"
+      "sha256": "a1efb4cb9c972723b916de0ab8bf4926abe9dd824c4b6c4c1a1844fb7643a569"
     },
     {
       "name": "part-006.cms",
       "bytes": 3145728,
-      "sha256": "3210d8ee9a574d269e4d7a01272f2b576bb1fc428320eb15fe57740b213941d1"
+      "sha256": "e58ef7acb84504b3c2e8653a225557bb09c4ec44cbd690d689511a75f3c8f96b"
     },
     {
       "name": "part-007.cms",
       "bytes": 3145728,
-      "sha256": "a0247c3bcc88f166f9b21bbd51a3be5da1962e12a181e18eb7489906fd86882d"
+      "sha256": "8e73a6d32ff95f5f53cf4a77e64c277a2caa0bb9fe48f36b340f0c9b77a8998a"
     },
     {
       "name": "part-008.cms",
-      "bytes": 2785557,
-      "sha256": "d4f28e3d707bf034f5d0464028c18a3520bd98a88917f34dcdebd8e7bf1c6bad"
+      "bytes": 3145728,
+      "sha256": "0b9a0c5b80236abf5e68a9705d907e37cefe6662c218ee0769344fafaa25b6d0"
+    },
+    {
+      "name": "part-009.cms",
+      "bytes": 3145728,
+      "sha256": "ac215f3bddb9b1b4f222bf5e5a0f5a17f03151278e75363fef69a1544471c33c"
+    },
+    {
+      "name": "part-010.cms",
+      "bytes": 3145728,
+      "sha256": "983ad76b5e796db10f3eb285ba9730af974b8f18d799b16a675c3e6529cd0ebe"
+    },
+    {
+      "name": "part-011.cms",
+      "bytes": 435525,
+      "sha256": "19b948f13c7e1971997302677b88f866ada5a186a56b39875161e6d08d33cbf8"
     }
   ],
   "files": {
-    "Models/WAWER_Tancerka_01_Animacje.glb": "8af23c04c9a4ba90315c258f95b925fced21c1e3691424858e5dbeab8b50667c",
-    "Models/WAWER_Tancerka_02_Animacje.glb": "f716ddb09311fadfc87713cae1c2d6cabe53d66ee86f223aa3f6099b765ff760",
-    "Models/WAWER_Tancerka_03_Animacje.glb": "fa4d7cf6622bfba07982537f73d173edf0f3070fd6a6e5df33e6fd59ec104c74",
+    "Models/WAWER_Boss.glb": "aaffb78fb562f9a4a1697546d96c98c32c46df7beeaf164a5f22f750ef4f3ce6",
+    "Models/WAWER_Tancerka_01_Animacje.glb": "d468d70484c694540d3928e7ce22c9d51a8127b600f9a198c5e4990c3789ad0a",
+    "Models/WAWER_Tancerka_03_Animacje.glb": "44037a23c233ce659f4d49db65f110eaa7bf5dd28258e0337bf033964e9939ef",
     "Voice/B2_01.bytes": "386613ddb913467784f608f98f19132bfcb8fd751f674e338652713e0ddf46ba",
     "Voice/B2_01.ogg": "77d9c66a0b8dbf24d1c22f672820343d49306a87ad25fcea58cdb7e87082f16d",
     "Voice/B2_01_Gest.bytes": "c51ddfcac8a6626be4d714de03d421efb87f936d1565e81b0ba09445117d2ee8",
     "Voice/B2_02.bytes": "3d07ad276653bd6cfaa587518964ebfbeb3815cd612a2c10237732568d8d3b39",
     "Voice/B2_02.ogg": "630e77b416b8118fc545e50698c4f91750169cfe19794afb5d1f7596e79ee406",
     "Voice/B2_02_Gest.bytes": "509589378577b472afb17959ebf3c9ddb8c14b17b30197bfe955269cc84c2005",
-    "Voice/B2_03.bytes": "73ff022d8cf52d0963de3d732090b60a9074d68e9a7a8ad8b7c2551606164a8b",
-    "Voice/B2_03.ogg": "8e3b378d008c80a314703bbaefa220e479d2434cff9a0725211cffc5bd4fb0a0",
-    "Voice/B2_03_Gest.bytes": "2263d0599b1f902633e8738d15b28cb301524b973a6dc1438d9a213e26345c2f",
-    "Voice/B2_04.bytes": "57200521c8840fa428fc96a21f3042176ec72fb01abd4df6a86a9dc9cf098262",
-    "Voice/B2_04.ogg": "8a2d0dd83091e6d702420842b6b571e26bfed745f71988a7ae1616498278ff06",
-    "Voice/B2_04_Gest.bytes": "8553755f63d3d794340d7254604711d4ca19288ee9bdfcde7f8ae438cd84d55f",
     "Voice/B2_05.bytes": "04f9856134bbc57a203bed1d28f888e914dc8bf1575332e8cb9d02c536486a3f",
     "Voice/B2_05.ogg": "05f1df5d045ae2db2953da11de98c43cbbbdc26197938c6ef615eba0f63d6bd7",
     "Voice/B2_05_Gest.bytes": "e4f316716f196b74e31de97eb86f3ebc6ed49ff9b9293aeaa90ceb805a38ebdd",
     "Voice/B2_06.bytes": "d231748b8924a79a0fc6f56f688e0767160e3e5ad7110d372ef70b9d5bc4e75c",
     "Voice/B2_06.ogg": "bbef62cf491753dd912b76a389855799747b2c58dc5d1e50e6338bbb470969c0",
     "Voice/B2_06_Gest.bytes": "d7818faf4e6ccef97fda30160b79d92fe30cf09e01603720dba3c7deab170b69",
+    "Voice/B2_07.bytes": "c385247e9461568c73105de144af69f8e0852c19c1b8de6d4712535b98915698",
+    "Voice/B2_07.ogg": "1f9cffe9f708d2a0f522f3305d05236d08ece57f8038575b4bc11abf1350aa79",
+    "Voice/B2_07_Gest.bytes": "8347b8781dec6d37976c17a1f5c2897c0569d21571dc6db33990673eee0b9bd7",
+    "Voice/B2_08.bytes": "f360498bdf1706c991c89f6d01acad3f1cbceb609068614fd705fa3c2349cc88",
+    "Voice/B2_08.ogg": "6e33c28babec8e5e8a9fa2c1490d759f9bff1c3f1da86a92673be2be56b39ba8",
+    "Voice/B2_08_Gest.bytes": "8b27e0449e6b0c8d63e1341a6e7c30072f5078f56b66d32ff0976c7ab8cf2fdf",
+    "Voice/B2_09.bytes": "b329deb2cc5e7fa740cd39c21bedd31f4015549f2c93069169c3708204334cbc",
+    "Voice/B2_09.ogg": "faeabb127c4678b6659a1da751f87afb2da6e1aa29e128fbbbe454fc74496cf2",
+    "Voice/B2_09_Gest.bytes": "202cbec6f639eb791314ab49e831f295996103e22169d2dba48eba84b8ed093a",
+    "Voice/B2_10.bytes": "158657379c59f212a706ac2236690bf9e2ce9af271e6aa60c74c03304a2c851a",
+    "Voice/B2_10.ogg": "afadd23c357cc180fe4191191f41a7f455db904e0913d726d930e1938c67c044",
+    "Voice/B2_10_Gest.bytes": "9be0f848341224c2e4dde4995270979b88aab7aec1e2d2aec355602b47edaf4d",
+    "Voice/B2_11.bytes": "1274eae9087dcc3fa6a280e5ecf6f576571f80af73ee9f40d0d63ed1ffd72752",
+    "Voice/B2_11.ogg": "bedb0037bf1ce856dcec414ac7c74dc3a10ae907e989e004ec537faf92dab2ed",
+    "Voice/B2_11_Gest.bytes": "d7eeeef69f9eb69939b449e82be3fc3aa59fd3cecd0cc72c2ade78c3376156b3",
     "Voice/B2_Face_01.png": "69845834be5cf6cc2cf12f8f40f8d2f827723ab8c6d0ffc696a09691556167e3",
-    "Voice/B2_Face_02.png": "90aec878c1f82efb72075f7fc08294abaa2d0ffa6ac2d007261dd5d764707bc2",
-    "Voice/B2_Face_03.png": "e328fbad30949bc4d4e82991a8f0cbf615aa1fdfdd1c265f540248a5c3107263"
+    "Voice/B2_Face_03.png": "25cda4e82413b778f8e65c51897d044c08690247a5c5aa045eee4c87ca1cbbbe",
+    "Voice/B2_Face_04.png": "3b17f1afdaf7470b0c1f7b1f5dc9354c5f220c38df4b8433043c941477e2e900"
   },
   "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
 }

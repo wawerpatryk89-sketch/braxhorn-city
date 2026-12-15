@@ -23,9 +23,10 @@ Licence: CC0 1.0 — https://docs.ambientcg.com/license/
 Source technique: procedural_by_source
 
 Derived maps: source base colours were adjusted to burgundy, black marble with warm veins, gold and polished chrome. Roughness and tangent-space normal strengths were calibrated for these finishes. These surface maps are 2048 × 2048. Velvet source maps were resampled from native 2048 × approximately1971. The source maps are not claimed to be exact photographic matches to the reference image.
+
 ## Wawer performers, 15 December 2026
 
-- The lounge and cage performers use the owner's Tripo models. The cage mesh has a revised hair silhouette and facial surface. The new stage character, Nora, was sculpted on the lounge topology with new hair geometry, hoop earrings and a custom material. The former second model is excluded.
-- Facial animation uses the BRAXHORN Osiedle face tooling with individually calibrated facial atlases, a jaw target and a lip rounding target. The textures depict upper teeth.
-- Room, audio system, posters, two music tracks, shoes, Strut Walking and Rokoko captures were supplied by the project owner. The rendered character clips contain retargeted motion with new IK and transitions. The source FBX files are excluded.
-- Polish dialogue uses Piper pl_PL-gosia-medium, https://huggingface.co/rhasspy/piper-voices/tree/main/pl/pl_PL/gosia/medium . The published dataset licence is CC0. One synthetic voice is used for all three performers, with separate timing and pitch. Phonetic timing was reviewed against Rhubarb Lip Sync and adjusted for the Polish lines.
+- The project owner supplied the original character meshes and textures for Ana (01), the cage dancer (03) and the casino owner (04). The gift and pole sequences use the same Ana model. The owner also supplied the room, stage, cage, audio system, posters, music, footwear and motion references.
+- BRAXHORN prepared the character animation, footwear adjustments and scene transitions. The whisky tumbler and liquid were modelled for the casino owner. The glass follows the right hand and four additional joints control the surface of the drink.
+- The BRAXHORN Osiedle facial animation tools use an individual atlas for each face, with separate jaw and lip-rounding targets. Speech timing is derived from the audio. The dancers retain their choreographed head motion.
+- The Polish dialogue was synthesised with two Piper voices. The dancers use [pl_PL-gosia-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/pl/pl_PL/gosia/medium). The casino owner uses [pl_PL-mc_speech-medium](https://huggingface.co/rhasspy/piper-voices/tree/main/pl/pl_PL/mc_speech/medium).

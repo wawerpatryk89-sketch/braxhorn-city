@@ -5,6 +5,8 @@ using UnityEngine;
 public sealed class BraxChampionsPrivateSeats : MonoBehaviour
 {
     public BraxSeat[] siedzenia = new BraxSeat[0];
+    public BraxSeat miejsceSzefa;
+    public BraxChampionsPrivateBoss szef;
     float nastepne;
     void OnEnable() { Odswiez(); }
     void Update()
@@ -16,13 +18,15 @@ public sealed class BraxChampionsPrivateSeats : MonoBehaviour
     {
         var player = BraxChampionsGry.Gracz;
         float distance = 1.65f * Mathf.Max(.01f, transform.lossyScale.y);
+        // BraxSeat.Nearest runs before IBraxInterakcja. Leave AKCJA free directly in front of the host.
+        bool rozmowa = player && szef && szef.twarz && szef.twarz.Kontekst(player.transform.position).Length != 0;
         foreach (var seat in siedzenia)
         {
             if (!seat) continue;
             // surfaceY is a world-space value; the hall has since received its position and K scale.
             seat.surfaceY = seat.transform.position.y;
             bool near = player && Mathf.Abs(player.transform.position.y - seat.surfaceY) < distance;
-            seat.enabled = seat.Occupied || near;
+            seat.enabled = seat.Occupied || (near && !rozmowa && (!szef || seat != miejsceSzefa));
         }
     }
     void OnDisable()
