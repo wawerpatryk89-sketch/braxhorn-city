@@ -3,8 +3,8 @@ using System.Collections.Generic;
 using UnityEngine;
 
 // Jedna kolejka rozmowy dla odprawy całej Ligi i krótkich rozmów w przerwach.
-// Korzysta wyłącznie z istniejących nagrań; nazwa przydziału nie jest udawanym lektorem.
-// Dodatkowe postaci współdzielą ogólne kwestie banków BRAX/NYXA.
+// Przy stole i ognisku każdy ma własny profil. Dotychczasowe odpowiedzi
+// na przydziały treningowe pozostają w bankach BRAX/NYXA.
 public sealed class BraxObozRozmowy : MonoBehaviour
 {
     const float Odstep = .35f;
@@ -20,6 +20,111 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         "JASNE, TRENERZE!", "ZROZUMIAŁEM!", "LECIMY!", "JUŻ SIĘ ROBI!", "TAK JEST!" };
     public static readonly string[] OdpowiedziKobiet = {
         "TAK JEST, TRENERZE!", "ROBI SIĘ!", "JUŻ BIEGNĘ!", "JASNE!", "JESTEM GOTOWA!" };
+
+    // Fixed seat partners use adjacent Liga slots. The first actor may also
+    // be the odd slot, so questions and answers can change sides.
+    public static readonly (int kto,string poczatek,string odpowiedz)[] DialogiStolu = {
+        // Dzień 1. Śniadanie, obiad i kolacja po trzy wymiany.
+        (0,"Dobrze się spało?","Do piątej. Potem poznałam trenera."),
+        (4,"Wiesz, co mnie obudziło?","Chyba cały obóz cię słyszał."),
+        (6,"Jak wypadłem na zbiórce?","Pół kroku za resztą."),
+        (8,"Kto ostatni na sali, sprząta!","Już raz dzisiaj biegłeś."),
+        (2,"Zawsze tak mało mówisz?","Przy tobie nie muszę."),
+        (1,"Chodź, pokażę ci ten skręt.","Dobra. Zawołam też resztę."),
+        (5,"Jutro policzę ci powtórzenia.","Tylko nie na głos, błagam."),
+        (6,"Mamy tu jakieś życie nocne?","Tak. Chrapiesz od dziewiątej."),
+        (9,"Gdzie ci się tak spieszy?","Chcę zająć miejsce przy ognisku."),
+        // Dzień 2. Śniadanie, obiad i kolacja po trzy wymiany.
+        (3,"Rano też tyle gadasz?","Poczekaj, aż się rozkręcę."),
+        (8,"Dzisiaj narzucam tempo.","Najpierw zawiąż buty."),
+        (0,"Prowadzisz dziś rozgrzewkę?","Jasne. Będziesz żałował."),
+        (4,"Ile jeszcze do przerwy?","To jest przerwa, Misiu."),
+        (2,"Podobno ciężko cię rozśmieszyć.","Prawie ci się udało."),
+        (7,"Przestań zerkać na tablicę.","A jak awansuję i przegapię?"),
+        (9,"Znowu stukasz nogą.","Nawet nie zauważyłem."),
+        (1,"Słyszałeś, jak trener nas pochwalił?","Powiedział tylko, że może być."),
+        (3,"Jutro siadamy tutaj?","O, czyli jednak mnie lubisz."),
+        // Dzień 3. Śniadanie, obiad i kolacja po trzy wymiany.
+        (6,"Śniło mi się, że zaspałem.","Obudziłeś mnie, żeby to sprawdzić."),
+        (5,"Dzisiaj poprawię swój czas.","Ja poprawię sobie humor śniadaniem."),
+        (8,"Po śniadaniu ścigamy się?","Do drzwi masz bliżej."),
+        (0,"Co tak cicho przy tym stole?","Trener wreszcie usiadł."),
+        (2,"Ty się kiedyś męczysz?","Właśnie teraz."),
+        (9,"Zostaw trochę siły na później.","Mam jeszcze zapas. Spokojnie."),
+        (4,"Zjadłbym dzisiaj za dwóch.","Wiem. Patrzysz na mój talerz."),
+        (7,"Co tak ucichłeś?","Już wymyślam, jak to jutro opowiem."),
+        (1,"Jutro bez wymówek, dobra?","Dobra. Ty budzisz nasz domek."),
+        // Dzień 4. Śniadanie, obiad i kolacja po trzy wymiany.
+        (8,"Dzisiaj wstałem przed gwizdkiem!","O trzy sekundy."),
+        (1,"Jak tam nogi po wczoraj?","Do stołówki same mnie niosły."),
+        (2,"Uśmiechnij się. Już połowa obozu.","To jeszcze drugie tyle."),
+        (6,"Widziałeś mój finisz?","Słyszałem. Z daleka."),
+        (5,"Za szybko zaczynam, co?","Trochę. Ledwo cię doganiam."),
+        (9,"Oddychasz już normalnie?","Tak. Ale daj mi jeszcze minutę."),
+        (0,"Zbieramy wszystkich przy ogniu?","Ja idę po resztę. Ty po drewno."),
+        (3,"Co cię tak bawi?","Przypomniała mi się twoja mina rano."),
+        (4,"Jak oceniasz kolację?","Dziesięć na dziesięć. Bez dogrywki."),
+        // Dzień 5. Śniadanie, obiad i kolacja po trzy wymiany.
+        (7,"Dzisiaj obudziłem się sam.","A widzisz? Już nie chrapię."),
+        (8,"Nie patrz tak. Jestem spokojny.","To puść ten stół."),
+        (5,"Mógłbyś dzisiaj trzymać mi tempo?","Mogę. Tylko uprzedź moje kolana."),
+        (2,"Już myślisz o turnieju?","Od pierwszego dnia."),
+        (0,"Pamiętasz nasz pierwszy trening?","Chcesz mi znowu przypomnieć zakwasy?"),
+        (6,"Myślisz, że trener umie się śmiać?","Raz widziałem. Jak wyszedłeś."),
+        (9,"Nie możesz spać przed turniejem?","Aż tak po mnie widać?"),
+        (4,"Jutro trzymasz za mnie kciuki?","Jak skończę liczyć punkty, to oba."),
+        (1,"Denerwujesz się przed jutrem?","Trochę. Chyba każdy z nas."),
+        // Dzień 6. Śniadanie, obiad i kolacja po trzy wymiany.
+        (0,"Dziś turniej. Jak się czujesz?","Lepiej, jak już przestaniesz pytać."),
+        (2,"Powodzenia. Ale bez przesady.","Wzajemnie."),
+        (8,"Dobra, teraz już mogę iść?","Teraz możesz."),
+        (4,"Dziwne. Jakoś cicho dzisiaj.","Każdy liczy, z kim jeszcze walczy."),
+        (6,"No, który profil mam lepszy?","Ten, za którym trzymasz gardę."),
+        (3,"Idziesz zobaczyć resztę walk?","Jasne. Ktoś musi komentować."),
+        (9,"Jutro ostatni dzień.","Dopiero się rozkręcam!"),
+        (1,"Dasz radę jeszcze jeden dzień?","Z wami? Nawet cały tydzień."),
+        (7,"Jak emocje po dzisiaj?","Powiem ci, jak mi przestaną drżeć ręce."),
+        // Dzień 7. Śniadanie, obiad i kolacja po trzy wymiany.
+        (5,"Ostatnia pobudka o piątej.","A jutro obudzę się sam. Z przyzwyczajenia."),
+        (6,"Będzie mi brakowało tego stołu.","Mnie też. Tylko trochę ciszej."),
+        (3,"Dziś wyjątkowo nic nie powiesz?","Nie chcę zapeszyć."),
+        (8,"Coś mi się ściska w brzuchu.","Mnie też. To normalne."),
+        (0,"Po wszystkim robimy wspólne zdjęcie?","Tak. Tylko tym razem stań z tyłu."),
+        (4,"Liczysz jeszcze punkty?","Nie. Teraz chcę zobaczyć finał."),
+        (2,"Założę się, że będziesz tęsknił.","Za ciszą. Już tęsknię."),
+        (7,"No i co teraz powiesz?","Że drugi raz jadę z wami."),
+        (1,"Pamiętasz, jak marudziłeś na pobudkę?","Jutro o piątej zadzwonię ci podziękować."),
+    };
+    public static readonly (string kucharka,string brax)[] ObslugaStolu = {
+        ("Smacznego, kochani!","Dzięki, pachnie świetnie."),
+        ("Uwaga, gorące!","Dzięki, będę uważał."),
+        ("Proszę, ostatni posiłek na dziś.","Dziękujemy!"),
+        ("Mogę już zabrać?","Tak, dziękuję."),
+        ("Dobre było?","Bardzo. Dziękujemy."),
+        ("Zabieram talerze.","Dziękujemy za kolację."),
+    };
+    public static string ProfilStolu(int i)=>"STOL_"+BraxLigaTabela.Id[i];
+    public const string GlosKucharki="STOL_KUCHARKA";
+    public bool PrzyStoleTrwa { get; private set; }
+    bool serwisStolu;
+    public bool PrzyStole(int dzien,int pora,int scena)
+    {
+        if(!liga||!gracz||!gracz.ready||gracz.Paused||odprawa||PrzyStoleTrwa||
+            dzien<1||dzien>7||pora<0||pora>2||scena<0||scena>2||
+            (!serwisStolu&&(Trwa||BraxObozGlosy.MowiKtos)))return false;
+        var d=DialogiStolu[((dzien-1)*3+pora)*3+scena];
+        int a=d.kto,b=a^1;
+        var aa=liga.Aktor(a);var bb=liga.Aktor(b);
+        if(!Slychac(aa)||!Slychac(bb)||(aa.position-bb.position).sqrMagnitude>36f)return false;
+        rozmowcaA=a;rozmowcaB=b;PrzyStoleTrwa=true;
+        Dodaj(a,b,ProfilStolu(a),d.poczatek,"");
+        Dodaj(b,a,ProfilStolu(b),d.odpowiedz,"");
+        return true;
+    }
+    public void ZakonczRozmowePrzyStole()
+    {
+        if(PrzyStoleTrwa||serwisStolu)Przerwij();
+    }
 
     struct Kwestia
     {
@@ -71,16 +176,132 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         for(int i=0;i<BraxObozPlan.Liga.N;i++)Charakter(i,BraxObozCharaktery.Sytuacja.Pobudka);
     }
 
+    // Each sentence has a real clip. Only the figures, variable names
+    // and shared places are supplied by the saved journal at runtime.
+    public const string GlosOgniska="OGNISKO_TRENER";
+    public static readonly string[] MowaWieczorna={
+        "Pierwszy dzień za nami. Teraz słuchajcie.",
+        "Drugi dzień. Zobaczmy, komu dziś starczyło sił do końca.",
+        "Trzeci dzień. Teraz liczy się regularność.",
+        "Siadamy. Pora rozliczyć czwarty dzień.",
+        "To był ostatni dzień treningów przed turniejem.",
+        "Pierwsze walki turniejowe za nami. Słuchajcie uważnie.",
+        "To nasze ostatnie ognisko. Spójrzmy na wyniki.",
+        "Zacznijmy od biegu. Najlepszy czas okrążenia ma dziś",
+        "Teraz sparingi. Najlepszy wynik dnia ma",
+        "Przejdźmy do turnieju. Dzisiaj na prowadzeniu jest",
+        "Na czele całej klasyfikacji jest",
+        "Tu mamy remis. Gratulacje dla całej grupy na pierwszym miejscu.",
+        "Macie dziś pochwalić się pracą, a nie szukać wymówek.",
+        "Jutro turniej. Chcę was widzieć wypoczętych.",
+        "Jutro decydujące walki. Trzymacie nerwy na wodzy.",
+        "Dziękuję wam za ten tydzień. Możecie być z siebie dumni.",
+        "Za dzisiejszy trening wyróżnienie dostaje",
+        "Wyników jeszcze nie ma. Wracamy do tego po sprawdzeniu.",
+        "Teraz krótko. Co zabieracie z tego dnia?",
+        "Do domków. Gasimy światło i spać.",
+    };
+    public static readonly string[] Wyroznieni={
+        "Brax.",
+        "Nyxa.",
+        "Vexa.",
+        "Krov.",
+        "Miś.",
+        "Nina.",
+        "Danny.",
+        "Bokser.",
+        "Pitbull.",
+        "Azrak.",
+    };
+    public static readonly string[] ReakcjeWieczorne={
+        "Nikt nie odpuścił. To mi się podoba.",
+        "Już wiem, nad czym muszę popracować.",
+        "Lubię, jak ktoś dotrzymuje mi kroku.",
+        "Dobra robota.",
+        "Pierwszy raz tak się cieszę, że siedzę.",
+        "Zapisuję swój czas. Mam punkt odniesienia.",
+        "Przy tym ogniu nawet ja chwilę pomilczę.",
+        "Najwięcej daje mi spokój pod presją.",
+        "Muszę lepiej rozłożyć siły.",
+        "Warto było.",
+    };
+    public bool PodsumowanieDniaTrwa { get; private set; }
+    public int PodsumowanyDzien { get; private set; }
+    int wieczor;
+
+    void TrenerWieczorem(int zdanie,string wynik="",int adresat=-1)
+    {
+        Dodaj(-1,adresat,GlosOgniska,MowaWieczorna[zdanie],wynik);
+    }
+    void Wyroznij(int zdanie,string karta,int kto)
+    {
+        if(kto==-1)return;
+        if(kto==-2){TrenerWieczorem(11,karta);return;}
+        TrenerWieczorem(zdanie,karta,kto);
+        var nazwa=BraxObozPlan.Liga.Imie(kto);
+        // A custom name must never be read aloud as a different fighter.
+        bool wlasne=nazwa!=BraxLigaTabela.Imiona[kto];
+        Dodaj(-1,kto,GlosOgniska,wlasne?nazwa+".":Wyroznieni[kto],karta,wlasne);
+    }
+    void WynikWieczoru(BraxLigaTabela.Proba proba,int zdanie,string tytul)
+    {
+        var tabela=BraxObozPlan.Liga;
+        int lider=tabela.LiderJednoznaczny(proba,wieczor);
+        if(lider==-1)return;
+        string karta=tytul+" · DZIEŃ "+wieczor+"\n"+tabela.Lider(proba,wieczor);
+        Wyroznij(zdanie,karta,lider);
+    }
     public void PrzyOgnisku()
     {
         if(!trener||!liga||Trwa)return;
-        Dodaj(-1,-1,"TRENER","WZOROWO. TAK SIĘ TRENUJE.","PODSUMOWANIE DNIA "+BraxObozPlan.Dzien);
-        Personel("TRENER",trener,BraxObozCharaktery.Sytuacja.Ognisko);
-        // New individual lines are subtitles, not fabricated recordings of voices.
-        for(int i=0;i<BraxObozPlan.Liga.N;i++)
-            Dodaj(i,-1,"",BraxObozCharaktery.Tekst(i,BraxObozCharaktery.Sytuacja.Ognisko),"",true);
-        Dodaj(-1,-1,"TRENER","JEST ROBOTA DO ZROBIENIA. NIE ODPUSZCZAJ.","JUTRO POBUDKA O 05:00");
-        Dodaj(-1,-1,"TRENER",KoniecDnia,"");
+        var tabela=BraxObozPlan.Liga;
+        wieczor=BraxObozPlan.Dzien;
+        if(wieczor<1||wieczor>7)return;
+        PodsumowanieDniaTrwa=true;PodsumowanyDzien=0;
+        TrenerWieczorem(wieczor-1,"PODSUMOWANIE DNIA "+wieczor);
+        WynikWieczoru(BraxLigaTabela.Proba.Petla,7,"OKRĄŻENIE");
+        if(wieczor<6)
+        {
+            // Cycle the feature through completed exercises only. Sprint
+            // through the last training station excludes bouts and Plan.
+            int liczba=(int)BraxLigaTabela.Proba.Sparing;
+            for(int j=0;j<liczba;j++)
+            {
+                int k=((wieczor-1)*5+j)%liczba;
+                var proba=(BraxLigaTabela.Proba)k;
+                if(proba==BraxLigaTabela.Proba.Petla||tabela.LiderJednoznaczny(proba,wieczor)==-1)continue;
+                WynikWieczoru(proba,16,BraxLigaTabela.Nazwy[k]);break;
+            }
+            WynikWieczoru(BraxLigaTabela.Proba.Sparing,8,"SPARINGI");
+        }
+        else WynikWieczoru(BraxLigaTabela.Proba.Walki,9,"TURNIEJ");
+
+        int lider=-1,punkty=0;
+        var imiona=new List<string>();
+        for(int i=0;i<tabela.N;i++)
+        {
+            if(tabela.Generalna(i)!=1)continue;
+            lider=imiona.Count==0?i:-2;
+            imiona.Add(tabela.Imie(i));punkty=tabela.Suma(i);
+        }
+        if(punkty>0)
+            Wyroznij(10,"KLASYFIKACJA TYGODNIA · "+punkty+" PKT\n"+string.Join(" / ",imiona),lider);
+        if(kolejka.Count==1)TrenerWieczorem(17);
+        TrenerWieczorem(18);
+        // Introduce all ten on the first evening. Rotate subsequent short
+        // replies instead of repeating the same ten speeches every night.
+        int ilu=wieczor==1?tabela.N:2;
+        for(int j=0;j<ilu;j++)
+        {
+            int i=(j+2*(wieczor-1))%tabela.N;
+            Dodaj(i,-1,ProfilStolu(i),ReakcjeWieczorne[i],"");
+        }
+        if(wieczor==7)TrenerWieczorem(15);
+        else if(wieczor>=5)TrenerWieczorem(wieczor==5?13:14,"JUTRO POBUDKA O 05:00");
+        else if(wieczor%2==0)TrenerWieczorem(12,"JUTRO POBUDKA O 05:00");
+        else Dodaj(-1,-1,"TRENER","JEST ROBOTA DO ZROBIENIA. NIE ODPUSZCZAJ.","JUTRO POBUDKA O 05:00");
+        if(wieczor%2==0||wieczor==7)TrenerWieczorem(19);
+        else Dodaj(-1,-1,"TRENER",KoniecDnia,"");
     }
 
     public void Charakter(int uczestnik,BraxObozCharaktery.Sytuacja sytuacja,int adresat=-1)
@@ -114,11 +335,22 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         var sb=zwyciezca<0?BraxObozCharaktery.Sytuacja.Remis:zwyciezca==1?BraxObozCharaktery.Sytuacja.Wygrana:BraxObozCharaktery.Sytuacja.Porazka;
         Charakter(a,sa,b);Charakter(b,sb,a);return true;
     }
-    public bool Personel(string id,Transform aktor,BraxObozCharaktery.Sytuacja sytuacja,int adresat=-1)
+    public bool Personel(string id,Transform aktor,BraxObozCharaktery.Sytuacja sytuacja,int adresat=-1,int poraStolu=-1)
     {
         if(!liga||!gracz||!gracz.ready||gracz.Paused||!aktor||!aktor.gameObject.activeInHierarchy||
             !BraxObozCharaktery.CzyPersonel(id)||!(id=="TRENER"&&aktor==trener)&&!Slychac(aktor))return false;
         if(rozmowcaA>=0)Przerwij();
+        if(id=="KUCHARKA"&&adresat==0&&poraStolu>=0&&poraStolu<3&&
+            (sytuacja==BraxObozCharaktery.Sytuacja.Podanie||sytuacja==BraxObozCharaktery.Sytuacja.Sprzatanie))
+        {
+            if(Trwa)return false;
+            serwisStolu=true;
+            var d=ObslugaStolu[poraStolu+(sytuacja==BraxObozCharaktery.Sytuacja.Sprzatanie?3:0)];
+            kolejka.Enqueue(new Kwestia{mowi=-2,adresat=0,profil=GlosKucharki,tekst=d.kucharka,
+                przydzial="",aktor=aktor,imie=BraxObozCharaktery.Nazwa(id)});
+            Dodaj(0,-1,ProfilStolu(0),d.brax,"");
+            return true;
+        }
         bool odpowiedz=adresat>=0&&adresat<BraxObozPlan.Liga.N&&
             (sytuacja==BraxObozCharaktery.Sytuacja.Powitanie||sytuacja==BraxObozCharaktery.Sytuacja.Podanie||sytuacja==BraxObozCharaktery.Sytuacja.Sprzatanie);
         if(kolejka.Count>LimitKolejki-(odpowiedz?2:1))return false;
@@ -249,15 +481,16 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         {
             pozostalo = Mathf.Max(0f, pozostalo - dt);
             if (pozostalo > 0f || (grajace && grajace.isPlaying)) return;
-            przerwa = Odstep;
+            przerwa = PrzyStoleTrwa||serwisStolu ? .19f : PodsumowanieDniaTrwa ? .16f : Odstep;
         }
         if (grajace && grajace.isPlaying) return;
         przerwa = Mathf.Max(0f, przerwa - dt);
         if (przerwa > 0f) return;
         if (kolejka.Count == 0)
         {
+            if(PodsumowanieDniaTrwa){PodsumowanyDzien=wieczor;PodsumowanieDniaTrwa=false;}
             odprawa = false; Napis = PrzydzialTeraz = "";
-            rozmowcaA = rozmowcaB = -1;
+            rozmowcaA = rozmowcaB = -1; PrzyStoleTrwa=serwisStolu=false;
             MowiTrener = false; MowiZawodnik = Adresat = -1;
             return;
         }
@@ -289,10 +522,11 @@ public sealed class BraxObozRozmowy : MonoBehaviour
 
     public void Przerwij()
     {
+        PodsumowanieDniaTrwa=false;
         kolejka.Clear();
         if (grajace) grajace.Stop();
         grajace = null; pozostalo = przerwa = 0f; odprawa = false; pauza = false;
-        rozmowcaA = rozmowcaB = -1;
+        rozmowcaA = rozmowcaB = -1; PrzyStoleTrwa=serwisStolu=false;
         Napis = PrzydzialTeraz = ""; MowiTrener = false; MowiZawodnik = Adresat = -1;
     }
     void OnDisable() { Przerwij();if(liga&&liga.Rozmowy==this)liga.Rozmowy=null; }

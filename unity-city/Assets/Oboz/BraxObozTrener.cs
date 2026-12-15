@@ -123,7 +123,7 @@ public sealed partial class BraxObozTrener : MonoBehaviour
             rozmowy.Personel("TRENER",transform,BraxObozCharaktery.Sytuacja.Przydzial);
             for (int i = 0; i < BraxObozPlan.Liga.N; i++)
                 rozmowy.Przydzial(i,BraxObozPlan.WerdyktyCzekaja
-                    ? "PIĘĆ DNI PRÓB ZA NAMI · TABLICA WYNIKÓW: WERDYKTY KATEGORII I PARY WALK · POTWIERDŹ PRZED TURNIEJEM"
+                    ? "PIĘĆ DNI PRÓB ZA NAMI · PO ŚNIADANIU TABLICA WYNIKÓW"
                     : walka.liga.Przydzial(i));
             return;
         }
@@ -251,6 +251,7 @@ public sealed partial class BraxObozTrener : MonoBehaviour
     {
         if (TrybLigi)
         {
+            ZapamietajWynikDnia(rodzaj);
             if (!sedzia) return;
             PrzerwijStareGlosy();
             werdyktLigi = kto < 0 ? "WYNIK WALKI · REMIS" : "WYNIK WALKI · WYGRYWA " + BraxLigaTabela.Imiona[kto == 0 ? walczacyGracz : walczacyRywal];
@@ -688,6 +689,9 @@ public sealed partial class BraxObozTrener : MonoBehaviour
         PrzerwijStareGlosy();
         if (TrybLigi)
         {
+            walkiPrzedWynikiem = WalkiGracza;
+            ostatniWynikDnia = false;
+            czasWynikuDnia = 0f;
             walka.liga.ZakonczZbiorke();
             odprawaLigi = false;
             walczacyGracz = BraxObozPlan.Liga.zawodnik;
@@ -789,11 +793,13 @@ public sealed partial class BraxObozTrener : MonoBehaviour
     }
     void OnGUI()
     {
+        if(scenaDnia==Scena.PokazWynikow)return;
         if (Event.current.type != EventType.Repaint || !gracz || !gracz.ready || BraxEkranStartowy.Czeka || !zawodnicyByli) return;
         bool wWalce = walka && walka.Aktywna;
         if (BraxObozWyscig.Trwa || BraxObozBieznia.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa || BraxMinigra.SeriaTrwa || BraxMinigra.TrasaTrwa) return;
         if (BraxMinigra.Trwa && !(Time.time < odpowiedzDo)) return;
         bool dialog = rozmowy && rozmowy.Trwa && !string.IsNullOrEmpty(rozmowy.Napis);
+        if (!dialog && (scenaDnia == Scena.PrzyStole || scenaDnia == Scena.Ognisko)) return;
         if (!TrybLigi) { if (wWalce && !(sedzia && Time.time < mowaDo)) return; }
         else if (wWalce && !dialog && Time.time >= mowaDo && Time.time >= werdyktDo && Time.time >= odpowiedzDo) return;
         string tekst = dialog ? rozmowy.Napis : Time.time < mowaDo ? mowa : BraxMinigra.Trwa ? "" : Status();

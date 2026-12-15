@@ -32,14 +32,25 @@ public static class BraxObozDayReview
     { public int day, camp; public float time, hour; public string stage, coach, meal; public int arrivals, npcBouts; }
     [Serializable] public sealed class Heat
     { public int day, index; public int[] athletes, lanes; public bool observedActive, completed; }
+    [Serializable] public sealed class MealReview
+    {
+        public string kind;
+        public int served, eaten, cleared;
+        public bool chefServing, chefClearing, completed;
+        public bool[] eating = new bool[10], drinking = new bool[10];
+    }
     [Serializable] public sealed class Day
     {
         public int day;
         public string status = "incomplete";
         public bool morning, board, campfire, nextMorningAtFive, nightObserved, seatedAtFire, wakeVoice, fireVoice;
         public int[] laps = new int[10], tasks = new int[10], sparrings = new int[10], meals = new int[10];
-        public int actualBouts, tournamentBouts;
+        public int actualBouts, tournamentBouts, expectedPages;
+        public List<string> boardPages = new List<string>();
+        public bool fireSpeechCompleted, coachShot, finalResultSeen, automaticResultExit;
+        public List<int> reactionShots = new List<int>();
         public List<Heat> heats = new List<Heat>();
+        public List<MealReview> mealService = new List<MealReview>();
         public BraxLigaTabela.Wpis[] results = Array.Empty<BraxLigaTabela.Wpis>();
     }
     [Serializable] public sealed class ActorView
@@ -127,6 +138,7 @@ public static class BraxObozDayReview
     static BraxObozWalka fight;
     static BraxObozTablica board;
     static BraxObozPosilek meal;
+    static MealReview activeMeal;
     static BraxObozPoraDnia clock;
     static DateTime deadline;
     static int initialCamp, lastCamp, lastDay, transitionDay, lastFrame = -1, readyFrame, qualityIndex = -1, qualityFrame;
@@ -342,7 +354,8 @@ public static class BraxObozDayReview
         ObserveServedMenu();
         d.morning |= BraxObozPlan.PoranekZakonczony; d.board |= BraxObozPlan.TablicaPrzyjeta; d.campfire |= BraxObozPlan.OgniskoZakonczone;
         d.nightObserved |= stage == "Ognisko" && clock.Godzina >= 20.5f;
-        d.seatedAtFire |= stage == "Ognisko" && TenActorsOnFireSeats();
+        if (!d.seatedAtFire && stage == "Ognisko") d.seatedAtFire = TenActorsOnFireSeats();
+        d.automaticResultExit |= d.finalResultSeen && !fight.Aktywna && !fight.WynikNaEkranie;
         if (coach.rozmowy)
         {
             // Match the source actually playing to the authored text/clip bank.
@@ -350,8 +363,10 @@ public static class BraxObozDayReview
             // false during the first wake-up; it is not evidence of playback.
             d.wakeVoice |= (stage == "SenPoranny" || stage == "Wstawanie" || stage == "DoZbiorki") &&
                 CoachVoicePlaying("ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!");
-            d.fireVoice |= stage == "Ognisko" && CoachVoicePlaying("WZOROWO. TAK SIĘ TRENUJE.");
+            d.fireVoice |= stage == "Ognisko" && coach.rozmowy.PodsumowanieDniaTrwa &&
+                CoachVoicePlaying(BraxObozRozmowy.MowaWieczorna[d.day - 1], BraxObozRozmowy.GlosOgniska);
         }
+        ObserveEvening(d, stage);
         for (int i = 0; i < 10; i++)
         {
             d.laps[i] = BraxObozPlan.Liga.UkonczylProbe(i, P.Petla, d.day) ? 1 : d.laps[i];
@@ -390,18 +405,87 @@ public static class BraxObozDayReview
             RequestHud("fight-day-" + d.day);
         }
     }
-    static bool CoachVoicePlaying(string text)
+    static bool CoachVoicePlaying(string text, string profile = "TRENER")
     {
         var source = Read<AudioSource>(coach.rozmowy, "grajace");
         if (!source || !source.isPlaying || !source.clip || !coach.rozmowy.MowiTrener) return false;
         foreach (var bank in scene.GetComponentsInChildren<BraxObozGlosy>(true))
         foreach (var person in bank.postacie ?? Array.Empty<BraxObozGlosy.Postac>())
         {
-            if (person == null || person.kto != "TRENER" || person.teksty == null || person.klipy == null) continue;
+            if (person == null || person.kto != profile || person.teksty == null || person.klipy == null) continue;
             for (int i = 0; i < Math.Min(person.teksty.Length, person.klipy.Length); i++)
                 if ((person.teksty[i] ?? "").Trim() == text && person.klipy[i] == source.clip) return true;
         }
         return false;
+    }
+    static void ObserveEvening(Day d, string stage)
+    {
+        if (stage == "PokazWynikow" && !BraxObozPlan.WerdyktyCzekaja)
+        {
+            if (!BraxObozPlan.TablicaCzeka || !board.PokazDnia || BraxObozTablica.Otwarta || !player.ProwadzonyPrzezLige)
+                throw new InvalidOperationException("Automatic results require the completed day and the physical board");
+            int page = board.PlanszaDnia;
+            if (page < d.boardPages.Count || Read<float>(coach, "czasPlanszy") < .35f) return;
+            var t = BraxObozPlan.Liga;
+            var categories = BraxObozWidokTablicy.KategorieDnia(t, d.day);
+            d.expectedPages = categories.Length + 1;
+            if (page != d.boardPages.Count || page >= d.expectedPages || board.LiczbaPlanszDnia != d.expectedPages)
+                throw new InvalidOperationException("Skipped or unexpected daily results page " + page);
+            var expected = page == 0 ? BraxObozWidokTablicy.Generalna(t, d.day) :
+                BraxObozWidokTablicy.Czytaj(t, categories[page - 1], d.day, 0, true);
+            for (int row = 0; row < 10; row++)
+            for (int col = 0; col < expected.kolumny; col++)
+            {
+                var cell = board.pola[row * 5 + col];
+                if (!cell || !cell.gameObject.activeInHierarchy || cell.text != expected.pola[row, col])
+                    throw new InvalidOperationException("Physical board differs from the journal at page " + page + ", row " + row + ", column " + col);
+            }
+            var size = board.RozmiarEkranu;
+            bool visible = Mathf.Abs(size.x / size.y - 16f / 9f) < .001f &&
+                Vector3.Dot(player.view.transform.forward, board.transform.forward) > 0f;
+            for (int i = 0; i < 4; i++)
+            {
+                var corner = board.SrodekEkranu + board.transform.right * ((i & 1) == 0 ? -.5f : .5f) * size.x +
+                    board.transform.up * ((i & 2) == 0 ? -.5f : .5f) * size.y;
+                visible &= InViewport(player.view.WorldToViewportPoint(corner), player.view.nearClipPlane);
+            }
+            string key = "results-day-" + d.day + "-page-" + page;
+            var shot = Capture(key, expected.zasob, 1280, 720, new[] { board.ekran.transform });
+            Require(visible && shot.targets.Length == 1 && shot.targets[0].visibleRenderer && !shot.nearPlaneBlocked,
+                key, "All four corners of the 16:9 screen and all journal rows checked. Obstacle " + shot.obstacle);
+            if (page == 0) RequestHud(key);
+            d.boardPages.Add(expected.zasob);
+        }
+        if (stage == "Ognisko")
+        {
+            if (!d.board || d.mealService.Count != 3 || !d.mealService[2].completed || !BraxObozPlan.OgniskoCzeka)
+                throw new InvalidOperationException("Campfire must follow the results and full dinner service");
+            if (!coach.rozmowy.PodsumowanieDniaTrwa || Read<float>(coach, "czasUjecia") < .55f) return;
+            int who = Read<int>(coach, "bohaterUjecia");
+            if (who == -1 && !d.coachShot && coach.rozmowy.MowiTrener)
+            {
+                var head = Read<Transform>(coach, "glowaTrenera");
+                ObservePortrait(d, coach.klipy.transform, head ? head.position : coach.transform.position + Vector3.up * (1.65f * K), "coach");
+                d.coachShot = true;
+            }
+            else if (who >= 0 && !d.reactionShots.Contains(who) && (coach.rozmowy.Adresat == who || coach.rozmowy.MowiZawodnik == who))
+            {
+                var head = league.RuchSceny(who).Kosc("Head");
+                if (!head) throw new InvalidOperationException("Missing reaction head " + who);
+                ObservePortrait(d, league.ModelZawodnika(who), head.position, BraxLigaTabela.Id[who]);
+                d.reactionShots.Add(who);
+            }
+        }
+        if (stage == "WstanieOdOgniska")
+            d.fireSpeechCompleted |= d.campfire && !coach.rozmowy.PodsumowanieDniaTrwa && coach.rozmowy.PodsumowanyDzien == d.day;
+    }
+    static void ObservePortrait(Day d, Transform actor, Vector3 head, string name)
+    {
+        string id = "campfire-day-" + d.day + "-" + name;
+        var shot = Capture(id, "speech", 1280, 720, new[] { actor });
+        Require(shot.targets.Length == 1 && shot.targets[0].visibleRenderer && !shot.nearPlaneBlocked &&
+            InViewport(player.view.WorldToViewportPoint(head), player.view.nearClipPlane),
+            id, "Campfire speaker or listener head in frame. Obstacle " + shot.obstacle);
     }
     static bool TenActorsOnFireSeats()
     {
@@ -411,9 +495,31 @@ public static class BraxObozDayReview
         {
             var motion = league.RuchSceny(i); var seat = seats.SingleOrDefault(s => s.numer == i);
             var hips = motion?.Kosc("mixamorigHips");
-            if (!seat || !seat.miejsce || !hips || !motion.MaNocleg) return false;
+            if (!seat || !seat.miejsce || !seat.wyjscie || !hips || !motion.MaNocleg) return false;
             var offset = hips.position - seat.miejsce.transform.position;
-            if (Vector3.ProjectOnPlane(offset, seat.transform.up).magnitude > .8f * K || Mathf.Abs(Vector3.Dot(offset, seat.transform.up)) > .85f * K) return false;
+            // The seated IK places hips directly over the measured mesh,
+            // .11–.22 m above it. A standing actor at the exit must not pass.
+            if (Vector3.ProjectOnPlane(offset, Vector3.up).magnitude > .055f * K ||
+                offset.y < .085f * K || offset.y > .245f * K) return false;
+            var feet = motion.Model.GetComponentInParent<BraxObozIdleFootContact>();
+            for (int side = 0; side < 2; side++)
+            {
+                var ankle = motion.Kosc(side == 0 ? "LeftFoot" : "RightFoot");
+                var toe = motion.Kosc(side == 0 ? "LeftToeBase" : "RightToeBase");
+                if (!ankle || !toe) return false;
+                var forward = seat.miejsce.transform.forward;
+                if (Vector3.Dot(ankle.position - seat.transform.position, forward) < .17f * K ||
+                    Vector3.Dot(toe.position - ankle.position, forward) <= 0f) return false;
+                // A few rigs also expose the lowest weighted sole vertex.
+                // Do not report a bone measurement as mesh contact.
+                Vector3 sole = Vector3.zero;
+                bool measured = feet && feet.visual == motion.Model && feet.TryGetSolePosition(side == 0, out sole);
+                var at = measured ? sole : toe.position;
+                if (!Physics.Raycast(at + Vector3.up * (.32f * K), Vector3.down, out var floor,
+                    .65f * K, ~((1 << 8) | (1 << 29)), QueryTriggerInteraction.Ignore) || floor.normal.y < .82f) return false;
+                float height = (at.y - floor.point.y) / K;
+                if (height < -.035f || height > (measured ? .045f : .16f)) return false;
+            }
         }
         return true;
     }
@@ -442,6 +548,9 @@ public static class BraxObozDayReview
             return;
         }
         if (dayScopeDone || !BraxObozPlan.PoranekZakonczony) { StopNavigation(); return; }
+        // All ten diners, including the selected athlete, must finish without
+        // a menu, button press or any help from the review driver.
+        if (meal.PosilekDniaTrwa || activeMeal != null) { StopNavigation(); ObserveMeal(); return; }
         if (BraxObozInstrukcja.Trwa) { StopNavigation(); Object.FindFirstObjectByType<BraxObozInstrukcja>()?.Zaczynam(); return; }
         if (BraxObozWyscig.Trwa)
         {
@@ -462,7 +571,19 @@ public static class BraxObozDayReview
             StopNavigation();
             if (fight.WynikNaEkranie)
             {
-                if (!HoldForHud("result-day-" + BraxObozPlan.Dzien + "-" + Read<int>(fight, "numerSparingu") + "-" + Read<int>(fight, "przeciwnik"))) return;
+                string resultKey = "result-day-" + BraxObozPlan.Dzien + "-" + Read<int>(fight, "numerSparingu") + "-" + Read<int>(fight, "przeciwnik");
+                var table = BraxObozPlan.Liga;
+                bool last = BraxObozPlan.DzienTurniejowy ? table.rozegrane == table.LimitDnia(BraxObozPlan.Dzien) :
+                    BraxObozPlan.SparingiDzis == BraxObozPlan.WymaganeSparingi;
+                if (last != coach.OstatniWynikDnia) throw new InvalidOperationException("Automatic exit does not match the journal for " + resultKey);
+                if (last)
+                {
+                    var day = CurrentDay();
+                    if (!day.finalResultSeen) RequestHud(resultKey);
+                    day.finalResultSeen = true; activeVenue = null; venueEntryStep = 0;
+                    return; // The director must release the ring without a click.
+                }
+                if (!HoldForHud(resultKey)) return;
                 fight.Zakoncz(); activeVenue = null; venueEntryStep = 0; return;
             }
             if (Time.time >= nextInput) { nextInput = Time.time + .45f; fight.Nacisniety((attackIndex++ % 3) == 0 ? BraxObozPrzyciski.K1 : BraxObozPrzyciski.P1); }
@@ -482,45 +603,8 @@ public static class BraxObozDayReview
             if (!Read<bool>(mini, "fazaRuszyla")) mini.RuchSerii(Read<bool>(mini, "drugaFaza"));
             return;
         }
-        if (meal.PosilekDniaTrwa)
-        {
-            StopNavigation();
-            if (meal.KartaWyboruOtwarta)
-            {
-                // Keep the real photo menu on screen through the screenshot's
-                // end-of-frame write, then press the same order button as UI.
-                // The selected valid dish/drink are left exactly as displayed.
-                if (!HoldForHud("meal-menu-day-" + BraxObozPlan.Dzien + "-" + BraxObozPlan.EtapDnia)) return;
-                if (!meal.PotwierdzZamowienie()) throw new InvalidOperationException("The visible production meal card rejected its valid current order");
-                return;
-            }
-            if (Time.time >= nextInput)
-            {
-                nextInput = Time.time + .25f;
-                if (!meal.SprobujZjesc()) meal.SprobujWypic();
-            }
-            return;
-        }
         if (league.ScenaDnia || league.ZbiorkaTrwa || player.seat) { StopNavigation(); return; }
-        if (BraxObozPlan.TablicaCzeka || BraxObozPlan.WerdyktyCzekaja)
-        {
-            if (!BraxObozTablica.Otwarta)
-            {
-                if (MoveTo(board.transform.position - board.transform.forward * (2.3f * K), 1f)) board.Wykonaj(player.transform.position);
-            }
-            else
-            {
-                StopNavigation();
-                if (!HoldForHud("board-day-" + BraxObozPlan.Dzien + (BraxObozPlan.WerdyktyCzekaja ? "-verdicts" : "-tasks"))) return;
-                bool verdicts = BraxObozPlan.WerdyktyCzekaja;
-                bool accepted = verdicts ? board.PotwierdzWerdykty() : board.PotwierdzDzien();
-                if (!accepted) throw new InvalidOperationException("The opened production board rejected the permitted acknowledgement");
-                // Receiving the verdict keeps the real board open for reading.
-                // Close through the same X-button handler before the next phase.
-                if (verdicts) board.Zamknij();
-            }
-            return;
-        }
+        if (BraxObozPlan.DzienUkonczony || BraxObozPlan.WerdyktyCzekaja || board.PokazDnia) { StopNavigation(); return; }
         if (!BraxObozPlan.WszyscyPoBiegu || !BraxObozPlan.WszyscyPoPosilku(BraxObozPlan.Posilek.Sniadanie)) { StopNavigation(); return; }
         if (BraxObozPlan.DzienTurniejowy || BraxObozPlan.MoznaSparowac)
         {
@@ -571,11 +655,16 @@ public static class BraxObozDayReview
     static void ValidateDay(Day d)
     {
         Require(d.morning && d.board && d.campfire && d.nextMorningAtFive, "day-" + d.day + "-gates", "Morning, actual results, board, fire and sleep in order");
+        Require(d.finalResultSeen && d.automaticResultExit, "day-" + d.day + "-automatic-result-exit", "Last saved player result closed without review input");
         Require(d.laps.All(x => x == 1) && d.heats.All(h => h.observedActive && h.completed) && d.heats.Select(h => h.athletes.Length).SequenceEqual(new[] { 4, 4, 2 }), "day-" + d.day + "-race", "All three real heats and ten finishers");
         Require(d.meals.All(x => x == 7), "day-" + d.day + "-meals", "Thirty persistent meal acknowledgements from the meal adapter");
+        Require(d.mealService.Count == 3 && d.mealService.All(m => m.completed),
+            "day-" + d.day + "-automatic-meals", "Breakfast, lunch and dinner completed in sequence with no player input");
         if (d.day == 1) Require(report.menuModels.Count == 9 && report.menuModels.All(p => p.sourceBound && p.servedActive),
             "menu-nine-real-served-products", "Five named original dishes and four drinks were imported and observed as active, served tray models; no placeholder or template-only pass");
         Require(d.nightObserved && d.seatedAtFire && d.wakeVoice && d.fireVoice, "day-" + d.day + "-presentation", "Night, ten seated actors, wake and campfire audio observed");
+        Require(d.expectedPages > 1 && d.boardPages.Count == d.expectedPages && d.coachShot && d.reactionShots.Count > 0 && d.fireSpeechCompleted,
+            "day-" + d.day + "-evening", "Physical journal pages, coach and reactions, full speech before the walk back to bed");
         if (d.day <= 5) Require(d.tasks.All(x => x == 5) && d.sparrings.All(x => x == 2) && d.actualBouts == 10,
             "day-" + d.day + "-assignments", "Five completed tasks and two real sparrings per athlete");
         else Require(d.tournamentBouts == (d.day == 6 ? 20 : 7), "day-" + d.day + "-tournament", "Actual completed tournament fixtures");
@@ -765,6 +854,62 @@ public static class BraxObozDayReview
         }
         Require(report.chef.bodyMaps && report.chef.headMaps && report.chef.idleClip && report.chef.walkClip,
             "chef-original-maps-and-motion", "Both original body/head color and normal pairs and actual idle/walk clips are assigned; imported map dimensions are recorded separately");
+    }
+    static void ObserveMeal()
+    {
+        var day = CurrentDay();
+        if (activeMeal == null)
+        {
+            var kind = Read<BraxObozPlan.Posilek>(meal, "rodzajPosilku");
+            if ((int)kind != day.mealService.Count || Enumerable.Range(0, 10).Any(i => BraxObozPlan.PosilekZjedzony(i, kind)))
+                throw new InvalidOperationException("Expected a fresh group meal in schedule order: " + kind);
+            activeMeal = new MealReview { kind = kind.ToString() };
+            day.mealService.Add(activeMeal);
+        }
+        var m = activeMeal;
+        string id = "day-" + day.day + "-" + m.kind;
+        // The director can release the seats between two Editor ticks. Read
+        // the retained final totals again on the first frame after release.
+        int served = meal.PodanoDnia, eaten = meal.ZjedzonoDnia, cleared = meal.SprzatnietoDnia;
+        if (served < m.served || eaten < m.eaten || cleared < m.cleared || served > 10 || eaten > served || cleared > eaten)
+            throw new InvalidOperationException(id + " invalid service counts " + served + "/" + eaten + "/" + cleared);
+        m.served = served; m.eaten = eaten; m.cleared = cleared;
+        if (!meal.PosilekDniaTrwa)
+        {
+            m.completed = meal.PosilekDniaSkonczony && meal.obsluga.Wolna && m.chefServing && m.chefClearing &&
+                served == 10 && eaten == 10 && cleared == 10 && m.eating.All(x => x) && m.drinking.All(x => x);
+            Require(m.completed, id + "-service", "Served " + served + ", ate and drank " + eaten + ", cleared " + cleared +
+                ", observed eating " + m.eating.Count(x => x) + ", observed drinking " + m.drinking.Count(x => x) +
+                ", chef serving " + m.chefServing + ", chef clearing " + m.chefClearing);
+            activeMeal = null;
+            return;
+        }
+        if (!meal.PosilekAutomatyczny || Read<bool>(meal, "menu") || !string.IsNullOrEmpty(meal.BladPosilkuDnia))
+            throw new InvalidOperationException(id + " automatic service interrupted: " + meal.BladPosilkuDnia);
+        var chef = meal.obsluga;
+        var guests = Read<Array>(meal, "goscieDnia");
+        if (guests == null || guests.Length != 10) throw new InvalidOperationException(id + " requires ten seated guests");
+        for (int i = 0; i < guests.Length; i++)
+        {
+            if (m.drinking[i] && m.eating[i]) continue;
+            object guest = guests.GetValue(i);
+            if (!Read<bool>(guest, "podano")) continue;
+            bool eating = Read<bool>(guest, "jem"), drinking = Read<bool>(guest, "pije");
+            // Sample the raised fork/glass, not the transition's resting pose.
+            if ((!eating && !drinking) || Read<float>(guest, "czas") < 1.55f) continue;
+            if (day.day == 1 && i == BraxObozPlan.Liga.zawodnik && (eating && !m.eating[i] || drinking && !m.drinking[i]))
+                Capture(id, eating ? "eating" : "drinking", 1280, 720, new[] { league.ModelZawodnika(i), chef.model });
+            m.eating[i] |= eating; m.drinking[i] |= drinking;
+        }
+        bool handingOver = chef.Wydaje && chef.Przejecie > .5f;
+        bool takingBack = chef.Sprzata && Read<bool>(chef, "naczyniaWRekach");
+        if (day.day == 1 && (handingOver && !m.chefServing || takingBack && !m.chefClearing))
+        {
+            string phase = handingOver ? "serving" : "clearing";
+            Capture(id, phase, 1280, 720, DayTargets(phase).Append(chef.model).ToArray());
+            RequestHud(id + "-" + phase);
+        }
+        m.chefServing |= handingOver; m.chefClearing |= takingBack;
     }
     static void ObserveServedMenu()
     {

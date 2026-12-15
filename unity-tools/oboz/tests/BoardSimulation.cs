@@ -45,6 +45,8 @@ namespace UnityEngine
         public void SetParent(Transform t,bool world=true){parent?.children.Remove(this);parent=t;t?.children.Add(this);}
         public void SetPositionAndRotation(Vector3 p,Quaternion q){position=p;rotation=q;}
         public Vector3 InverseTransformPoint(Vector3 p)=>p-position;
+        public Vector3 lossyScale=>localScale;
+        public Vector3 TransformPoint(Vector3 p)=>position+new Vector3(p.x*localScale.x,p.y*localScale.y,p.z*localScale.z);
     }
     public struct Vector2
     {public float x,y;public Vector2(float x,float y){this.x=x;this.y=y;}public static Vector2 zero=>new Vector2();}
@@ -74,8 +76,23 @@ namespace UnityEngine
         public static Color white=>new Color(1,1,1);public static Color operator*(Color a,float b)=>new Color(a.r*b,a.g*b,a.b*b,a.a*b);
     }
     public class Texture:Object {public int width=3840,height=2160;}
+    public struct Color32
+    {
+        public byte r,g,b,a;
+        public Color32(byte r,byte g,byte b,byte a){this.r=r;this.g=g;this.b=b;this.a=a;}
+    }
+    public enum TextureFormat{RGBA32}
     public class Texture2D:Texture
     {
+        public Texture2D(){}
+        public Texture2D(int width,int height,TextureFormat format,bool mipmap)
+        {this.width=width;this.height=height;streamingMipmaps=false;}
+        public bool releasedPixels;
+        public void SetPixels32(Color32[] pixels)
+        {
+            if(pixels.Length!=width*height||pixels.Any(c=>c.a!=255))throw new Exception("incomplete standings backdrop");
+        }
+        public void Apply(bool mips,bool release)=>releasedPixels=release;
         public static readonly Texture2D blackTexture=new Texture2D(),whiteTexture=new Texture2D();
         public bool streamingMipmaps=true;
         public int? requested;
@@ -238,8 +255,8 @@ public static class BoardSimulation
         Test(BraxInterakcje.registry.Contains(b),"enabled board registered");
         Test(!string.IsNullOrEmpty(b.Kontekst(p))&&b.Kontekst(new Vector3(0,0,1))==""&&b.Kontekst(new Vector3(10,0,-1))=="","context only front and near");
         Test(b.pola.Count(x=>x.gameObject.activeInHierarchy)==40,"four-column screen has ten visible rows");
-        Test(b.pola[1].text=="BRAX"&&b.pola[6].text=="NYXA","rank reads existing weekly records");
-        Test(b.pola[2].text.Contains("13.00")&&b.pola[3].text.Contains("11.00"),"day and week values differ correctly");
+        Test(b.pola[1].text=="NYXA"&&b.pola[6].text=="BRAX","physical rank reads selected day");
+        Test(b.pola[7].text.Contains("13.00")&&b.pola[8].text.Contains("11.00"),"day and week values differ correctly");
         Test(b.liderDnia.text.Contains("NYXA")&&b.liderTygodnia.text.Contains("BRAX"),"physical board exposes distinct daily and weekly leaders");
         b.liga.ZbiorkaTrwa=true;Test(!b.Wykonaj(p),"cannot open during assembly");b.liga.ZbiorkaTrwa=false;
         BraxObozInstrukcja.Trwa=true;Test(!b.Wykonaj(p),"cannot cover instruction card");BraxObozInstrukcja.Trwa=false;
@@ -257,7 +274,8 @@ public static class BoardSimulation
             Screen.width=size.Item1;Screen.height=size.Item2;BraxGui.safe=new Rect(0,0,size.Item1,size.Item2);BraxDotyk.buttons.Clear();Call(b,"OnGUI");
             Test(BraxDotyk.buttons.All(r=>r.width>0&&r.height>0&&r.x>=0&&r.y>=0&&r.xMax<=Screen.width&&r.yMax<=Screen.height),"modal buttons inside safe area "+size);
         }
-        Call(b,"Zamknij");Test(!BraxObozTablica.Otwarta&&BraxObozPlan.saves==1,"close releases ownership and saves");
+        b.Zamknij();Test(!BraxObozTablica.Otwarta&&BraxObozPlan.saves==1,"close releases ownership and saves");
+        t.Wynik(2,P.Petla,2200,1);
         var first=Get<Texture2D>(b,"plansza");Time.unscaledTime+=11;Call(b,"Update");
         Test(Get<int>(b,"kategoria")==1&&first.destroyed&&Resources.unloaded.Contains(first),"rotation releases previous disk asset");
         for(int i=0;i<35;i++)t.historia.Add(new BraxLigaTabela.Wpis{proba=P.Sparing,numer=i+10,dzien=1,zawodnik=i%10,partner=(i+1)%10,wynik=0,rundyA=2,rundyB=0});
@@ -265,45 +283,103 @@ public static class BoardSimulation
         Test(b.pola.Count(x=>x.gameObject.activeInHierarchy)==50&&Get<BraxObozWidokTablicy.Widok>(b,"widok").strony==4,"pair mode five columns and four pages");
         Time.unscaledTime+=11;Call(b,"Update");Test(Get<int>(b,"kategoria")==28&&Get<int>(b,"strona")==1,"automatic rotation retains category until every page");
         for(int i=0;i<3;i++){Time.unscaledTime+=11;Call(b,"Update");}
-        Test(Get<int>(b,"kategoria")==29&&Get<int>(b,"strona")==0,"rotation moves to next category after all pages");
+        Test(Get<int>(b,"kategoria")==0&&Get<int>(b,"strona")==0,"rotation skips the empty tournament after all pairing pages");
         b.Wykonaj(p);Call(b,"OnDisable");Test(!BraxObozTablica.Otwarta&&!BraxInterakcje.registry.Contains(b),"disable clears registry and modal ownership");
         Set(b,"brudna",false);BraxObozPlan.Change();Test(!Get<bool>(b,"brudna"),"disable removes change listener");
         var last=Get<Texture2D>(b,"plansza");var material=b.ekran.sharedMaterial;Call(b,"OnDestroy");
         Test(last.destroyed&&material.destroyed&&material.mainTexture==null,"destroy releases active image and cloned material");
         Test(Resources.unloaded.Distinct().Count()==Resources.unloaded.Count,"no asset unloaded twice");
         StreamingLifecycle();
-        DailyAcceptance();
+        EveningPresentation();
+        DailyRanks();
         Console.WriteLine("BOARD_SIMULATION PASS checks="+checks+" (C# stubs, not Unity)");
     }
-    static void DailyAcceptance()
+    static void EveningPresentation()
     {
-        BraxObozPlan.Dzien=3;BraxObozPlan.WerdyktyCzekaja=false;BraxObozPlan.TablicaCzeka=false;
-        BraxObozPlan.Liga=new BraxLigaTabela();BraxObozPlan.Poprzednia=new BraxLigaTabela();
-        BraxObozPlan.accepted=0;
-        var b=Board();var p=new Vector3(0,0,-2);b.Wykonaj(p);Call(b,"Update");
-        bool Confirmation()=>BraxGui.labels.Values.Any(x=>x.StartsWith("POTWIERDŹ WYNIKI DNIA"));
-        void Draw(){BraxGui.labels.Clear();BraxDotyk.buttons.Clear();Call(b,"OnGUI");}
-        Draw();Test(!Confirmation(),"unfinished day cannot be accepted at board");
-        BraxObozPlan.TablicaCzeka=true;
-        Set(b,"dzien",2);Draw();Test(!Confirmation(),"past day does not accept current day");
-        Set(b,"dzien",3);Set(b,"archiwum",true);Draw();Test(!Confirmation(),"archived camp cannot accept current day");
-        Set(b,"archiwum",false);
-        foreach(var size in new[]{(360,640),(640,360),(390,844),(844,390),(1920,1080)})
+        for(int day=1;day<=7;day++)
         {
-            Screen.width=size.Item1;Screen.height=size.Item2;BraxGui.safe=new Rect(0,0,size.Item1,size.Item2);
-            Draw();Test(Confirmation(),"current finished day exposes explicit acceptance "+size);
-            Test(BraxDotyk.buttons.All(r=>r.width>0&&r.height>0&&r.x>=0&&r.y>=0&&r.xMax<=Screen.width&&r.yMax<=Screen.height),"acceptance controls remain inside safe area "+size);
+            BraxObozPlan.Dzien=day;BraxObozPlan.WerdyktyCzekaja=false;BraxObozPlan.TablicaCzeka=false;
+            var t=BraxObozPlan.Liga=new BraxLigaTabela{zawodnik=9,edycja=3};
+            BraxObozPlan.Poprzednia=new BraxLigaTabela();BraxObozPlan.accepted=0;
+            for(int i=0;i<t.N;i++)t.Wynik(i,P.Petla,4400+i*20,day,0,i==5);
+            if(day<=5){t.Wynik(2,P.Kettle,16,day);t.Wynik(3,P.Worki,50,day);}
+            if(day>1)t.Wynik(1,P.Sprint,1200,1);
+            var b=Board();var p=new Vector3(0,0,-2);
+            b.transform.localScale=Vector3.one*1.294f;
+            Test(Mathf.Abs(b.RozmiarEkranu.x-4.8f*1.294f)<.001f&&Mathf.Abs(b.RozmiarEkranu.y-2.7f*1.294f)<.001f&&
+                Mathf.Abs(b.SrodekEkranu.y-2.25f*1.294f)<.001f&&b.SrodekEkranu.z<0,"physical camera bounds in world units");
+            Test(!b.RozpocznijPokazDnia()&&b.Wykonaj(p),"unfinished day only permits reading");
+            Set(b,"archiwum",true);Set(b,"dzien",0);
+            int records=t.historia.Count;
+            BraxObozPlan.TablicaCzeka=true;
+            b.gracz.Paused=true;
+            Test(!b.RozpocznijPokazDnia(),"pause blocks takeover");
+            b.gracz.Paused=false;
+            Test(b.RozpocznijPokazDnia()&&b.PokazDnia&&!BraxObozTablica.Otwarta&&!b.Wykonaj(p),
+                "automatic physical display replaces archive without a modal or another click");
+            Test(b.PlanszaDnia==0&&b.LiczbaPlanszDnia==(day<=5?3:2),"only completed categories for today");
+            Test(b.termin.text=="KLASYFIKACJA TYGODNIA"&&b.pola[29].text.Contains("DZIEŃ "+day+" Z 7"),"weekly heading and current day");
+            var general=(Texture2D)b.ekran.sharedMaterial.mainTexture;
+            Test(general.width>=2048&&general.width*9==general.height*16&&general.releasedPixels,"16:9 backdrop releases CPU data");
+            var names=new HashSet<string>();
+            for(int r=0;r<10;r++)
+            {
+                string name=b.pola[5*r+1].text;int i=Array.IndexOf(BraxLigaTabela.Imiona,name);
+                Test(i>=0&&names.Add(name),"ten different athletes");
+                Test(b.pola[5*r].text==t.Generalna(i).ToString()&&b.pola[5*r+3].text==t.Suma(i)+" pkt"+(i==5?" *":""),
+                    "live weekly rank and points before closing day");
+                Test(b.pola[5*r+2].text==t.Formatuj(P.Petla,4400+i*20)+(i==5?" *":""),"actual day's lap");
+            }
+            BraxGui.labels.Clear();BraxDotyk.buttons.Clear();Call(b,"OnGUI");
+            Test(BraxGui.labels.Count==0&&BraxDotyk.buttons.Count==0,"no manual acceptance or modal during the presentation");
+            Time.unscaledTime+=500;Call(b,"Update");
+            Test(b.PlanszaDnia==0&&!b.PokazPlanszeDnia(-1)&&!b.PokazPlanszeDnia(b.LiczbaPlanszDnia),"director owns rotation");
+            b.gracz.Paused=true;Test(!b.PokazPlanszeDnia(1)&&b.PlanszaDnia==0,"pause holds slide");
+            b.gracz.Paused=false;
+            Test(b.PokazPlanszeDnia(1)&&b.PlanszaDnia==1&&general.destroyed&&!Resources.unloaded.Contains(general),"runtime background is destroyed independently");
+            Test(b.pola[1].text==t.Imie(0)&&b.termin.text.Contains("MIEJSCA DNIA")&&
+                b.pola.Count(x=>x.gameObject.activeInHierarchy)==40,"daily places re-use ten four-column rows");
+            Test(Get<Texture2D>(b,"plansza").requested==0,"show requests full resolution");
+            if(day<=5)
+                Test(b.PokazPlanszeDnia(2)&&b.pola[1].text==t.Imie(2)&&b.pola[2].text=="16"&&
+                    b.pola[5].text=="—"&&b.pola[7].text=="—","optional trial has one real result and no fabricated places");
+            Test(b.PokazPlanszeDnia(0)&&b.termin.text=="KLASYFIKACJA TYGODNIA","return to standings");
+            b.ZakonczPokazDnia();b.ZakonczPokazDnia();
+            Test(!b.PokazDnia&&b.PlanszaDnia==-1&&b.LiczbaPlanszDnia==0&&BraxObozPlan.accepted==0&&
+                BraxObozPlan.TablicaCzeka&&t.historia.Count==records,"board never signs off, awards points or advances a day");
+            BraxObozPlan.TablicaCzeka=false;BraxObozPlan.Poprzednia=null;
+            Test(b.Wykonaj(p),"manual reading available again after the coach finishes");
+            Call(b,"Update");Call(b,"OnDisable");Call(b,"OnDestroy");
         }
-        Test(BraxObozPlan.accepted==0&&BraxObozPlan.TablicaCzeka,"reading and drawing do not accept results");
-        BraxDotyk.click=BraxGui.labels.Single(x=>x.Value.StartsWith("POTWIERDŹ WYNIKI DNIA")).Key;
-        Call(b,"OnGUI");
-        Test(BraxObozPlan.accepted==1&&!BraxObozPlan.TablicaCzeka&&!BraxObozTablica.Otwarta,"explicit acceptance commits once and closes modal");
-        Test(BraxObozPlan.Dzien==3,"board acceptance does not advance the day before dinner and campfire");
-        Call(b,"OnDisable");Call(b,"OnDestroy");BraxObozPlan.Poprzednia=null;
+        BraxObozPlan.Dzien=6;BraxObozPlan.WerdyktyCzekaja=true;
+        var legacy=Board();
+        Test(legacy.RozpocznijPokazDnia()&&legacy.LiczbaPlanszDnia==1&&!legacy.Wykonaj(new Vector3(0,0,-2)),
+            "pending legacy verdicts are presented without a manual gate");
+        legacy.ZakonczPokazDnia();
+        Test(BraxObozPlan.WerdyktyCzekaja,"only the director may acknowledge verdicts");
+        BraxObozPlan.WerdyktyCzekaja=false;Call(legacy,"OnDisable");Call(legacy,"OnDestroy");
+    }
+    static void DailyRanks()
+    {
+        var t=new BraxLigaTabela();
+        Test(t.LiderJednoznaczny(P.Petla,2)==-1&&t.Lider(P.Petla,2)=="BRAK UKOŃCZONEJ PRÓBY","no invented leader");
+        t.Wynik(1,P.Petla,4000,1);t.Wynik(2,P.Petla,4600,2);t.Wynik(1,P.Petla,4800,2);
+        Test(t.LiderJednoznaczny(P.Petla,0)==1&&t.LiderJednoznaczny(P.Petla,2)==2&&t.Lider(P.Petla,2).StartsWith(t.Imie(2)),"weekly and daily leaders differ");
+        t.Wynik(3,P.Petla,4600,2);
+        Test(t.LiderJednoznaczny(P.Petla,2)==-2&&t.Lider(P.Petla,2).Contains("EX AEQUO")&&
+            t.MiejscaDnia(P.Petla,2).Take(4).SequenceEqual(new[]{0,3,1,1}),"shared places skip rank two");
+        t.Wynik(4,P.Drazek,10,2,2100);t.Wynik(5,P.Drazek,10,2,2050);
+        Test(t.LiderJednoznaczny(P.Drazek,2)==5,"equal pull-ups use shorter time");
+        t.historia.Add(new BraxLigaTabela.Wpis{dzien=6,proba=P.Walki,zawodnik=0,partner=1,wynik=0,rundyA=2,rundyB=1});
+        t.historia.Add(new BraxLigaTabela.Wpis{dzien=6,proba=P.Walki,zawodnik=2,partner=3,wynik=1,rundyA=0,rundyB=2});
+        Test(t.LiderJednoznaczny(P.Walki,6)==3&&t.Lider(P.Walki,6).StartsWith(t.Imie(3))&&
+            BraxObozWidokTablicy.Czytaj(t,(int)P.Walki,6,0,true).uczestnicy[0]==3,"daily round balance breaks a tie");
+        Test(t.MiejscaDnia(P.Walki,6)[2]>0,"zero tournament points is still a result");
     }
     static void StreamingLifecycle()
     {
         Time.unscaledTime=0;BraxObozPlan.Dzien=1;BraxObozPlan.Liga=new BraxLigaTabela();
+        BraxObozPlan.Liga.Wynik(0,P.Sprint,1200,1);
         var b=Board();var p=new Vector3(0,0,-2);var first=Get<Texture2D>(b,"plansza");
         Test(first.streamingMipmaps&&!first.requested.HasValue&&first.requests==0,"world-only board leaves mip choice to streaming");
         b.Wykonaj(p);Call(b,"Update");
@@ -311,7 +387,7 @@ public static class BoardSimulation
         Set(b,"kategoria",1);Set(b,"brudna",true);Call(b,"Update");
         var next=Get<Texture2D>(b,"plansza");
         Test(first.destroyed&&!ReferenceEquals(first,next)&&next.requested==0,"changing open page unloads old image and requests full new image");
-        int cleared=next.clears;Call(b,"Zamknij");
+        int cleared=next.clears;b.Zamknij();
         Test(!next.requested.HasValue&&next.clears==cleared+1,"close clears explicit mip request");
         b.Wykonaj(p);Call(b,"Update");
         Test(next.requested==0,"reopening requests full resolution again");
@@ -322,7 +398,7 @@ public static class BoardSimulation
         int requests=fixedTexture.requests;cleared=fixedTexture.clears;
         plain.Wykonaj(p);Call(plain,"Update");
         Test(fixedTexture.requests==requests,"non-streaming texture gets no request");
-        Call(plain,"Zamknij");Call(plain,"OnDisable");
+        plain.Zamknij();Call(plain,"OnDisable");
         Test(fixedTexture.clears==cleared,"non-streaming texture receives no streaming reset");
         Call(plain,"OnDestroy");
     }

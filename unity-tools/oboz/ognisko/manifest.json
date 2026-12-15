@@ -1,0 +1,19 @@
+{
+ "source": "owner 9.12.2026 17:26: his animated campfire (ognisko_animowane_do_gry.gif, 12 frames, 10 fps) - the beach fire's flames",
+ "target": "Assets/Source/Mistrzowie/OgniskoWlasciciel/ogien (install_owner_media.py; BraxChampionsOgnisko)",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "340886e27d8bc9a86e56516f2155971cb347599ce6fa5c6260abc1431561d216",
+ "cmsSha256": "295997b7aad39749a956a318b403da0ceb6fd13cd245fd011f2bb986a08e951a",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 1034816,
+   "sha256": "295997b7aad39749a956a318b403da0ceb6fd13cd245fd011f2bb986a08e951a"
+  }
+ ],
+ "files": {
+  "ogien/ogien_klatki.png": "1d5d18306e1b854645663b84a7f61cd348245dde7763f182548c22d4baef32be",
+  "zrodlo/ognisko_animowane_do_gry.gif": "e9f868f9e4bcd08455d631831ad245eb126d27c831ff8dae63350e7246204117"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

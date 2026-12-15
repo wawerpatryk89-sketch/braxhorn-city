@@ -95,7 +95,9 @@ def restore(data, owner):
         stage = folder/'sources'; stage.mkdir()
         if __name__ == "__main__":
             import dining_assets
+            import campfire_assets
             dining_assets.restore(cert, key, assets.PRIVATE / "Menu")
+            campfire_assets.restore(cert, key, assets.PRIVATE / "Ognisko")
         # Verify BOTH deliveries before replacing any existing source. There is
         # no silent fallback to the old movement if the owner's delivery fails.
         for index, (receipt, cipher) in enumerate(((data, folder/data['package']['name']), (owner, owner_cipher))):

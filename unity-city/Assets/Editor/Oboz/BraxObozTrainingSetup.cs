@@ -55,6 +55,23 @@ public static class BraxObozTrainingSetup
         }
         var bounds=new Bounds(start,Vector3.one*4f*K);
         foreach(var point in destinations)bounds.Encapsulate(point.Value);
+        // Include the entire evening route in the bake even if a training
+        // station moves away from the west side of the grounds.
+        var evening=new List<RouteCheck>();
+        var meal=scene.GetComponentsInChildren<BraxObozMiejscePosilku>(true).FirstOrDefault(m=>m.podejscie);
+        var beds=scene.GetComponentsInChildren<BraxObozLozko>(true);
+        foreach(var seat in scene.GetComponentsInChildren<BraxObozMiejsceOgniska>(true))
+        {
+            if(!seat.wyjscie)continue;
+            var outside=seat.wyjscie.position;
+            string spot="OGNISKO "+seat.numer;
+            if(meal)evening.Add(new RouteCheck{from="PO KOLACJI "+seat.numer,to=spot,
+                start=BraxObozTrener.PunktPoPosilku(meal.podejscie,seat.numer),end=outside});
+            var bed=beds.FirstOrDefault(b=>b.domek*2+b.numer==seat.numer);
+            if(bed&&bed.drzwi)evening.Add(new RouteCheck{from=spot,to="PRZED DOMKIEM "+(bed.domek+1),
+                start=outside,end=bed.drzwi.position});
+        }
+        foreach(var route in evening){bounds.Encapsulate(route.start);bounds.Encapsulate(route.end);}
         foreach(var race in scene.GetComponentsInChildren<BraxObozWyscig>(true))
         {
             for(int n=0;n<=64;n++)
@@ -106,6 +123,25 @@ public static class BraxObozTrainingSetup
                     complete=complete,status=found?path.status.ToString():"NoPath"});
                 report.complete&=complete;
                 if(!complete)BraxBuildQuality.Warn("OBOZ_LIGA_BRAK_TRASY ZBIÓRKA → "+point.Key);
+            }
+            if(evening.Count!=20)
+            {
+                report.complete=false;
+                BraxBuildQuality.Warn("OBOZ_LIGA_NAV: odcinki wieczorne "+evening.Count+"/20");
+            }
+            foreach(var route in evening)
+            {
+                // Match the league walker, including its maximum vertical step
+                // for snapping a route endpoint to the navigation surface.
+                bool begin=NavMesh.SamplePosition(route.start,out var a,.65f*K,NavMesh.AllAreas);
+                bool finish=NavMesh.SamplePosition(route.end,out var b,.65f*K,NavMesh.AllAreas);
+                bool found=begin&&finish&&Mathf.Abs(a.position.y-route.start.y)<.4f*K&&
+                    Mathf.Abs(b.position.y-route.end.y)<.4f*K&&NavMesh.CalculatePath(a.position,b.position,NavMesh.AllAreas,path);
+                route.complete=found&&path.status==NavMeshPathStatus.PathComplete;
+                route.status=found?path.status.ToString():"NoPath";
+                report.routes.Add(route);
+                report.complete&=route.complete;
+                if(!route.complete)BraxBuildQuality.Warn("OBOZ_LIGA_BRAK_TRASY "+route.from+" → "+route.to);
             }
         }
         finally{if(instance.valid)instance.Remove();}

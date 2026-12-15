@@ -92,13 +92,15 @@ public sealed partial class BraxObozLiga
         // path never completes a stage, and is retried without resetting others.
         return true;
     }
-    public bool KrokDojscia(float dt)
+    public bool KrokDojscia(float dt,bool odKonca=false)
     {
         if(!ScenaDnia||celeDnia==null)return false;
         czasDojscia+=dt;bladDojscia=false;
         for(int i=0;i<T.N;i++)
         {
-            if(uCeluDnia[i]||czasDojscia<i*.28f){RuchSceny(i)?.Spoczynek(dt);continue;}
+            // At the canteen exit let the guests nearest the aisle lead.
+            int kolejnosc=odKonca?T.N-1-i:i;
+            if(uCeluDnia[i]||czasDojscia<kolejnosc*(odKonca?.52f:.28f)){RuchSceny(i)?.Spoczynek(dt);continue;}
             var target=drogiDnia[i][odcinekDnia[i]];
             if(!maTraseDnia[i])
             {

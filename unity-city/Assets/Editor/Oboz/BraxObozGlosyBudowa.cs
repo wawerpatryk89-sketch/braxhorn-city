@@ -14,18 +14,26 @@ public static class BraxObozGlosyBudowa
     [Serializable] sealed class Pozycja { public string tekst, plik; }
     [Serializable] sealed class Spis { public string kto; public Pozycja[] pozycje = new Pozycja[0]; }
 
+    static IEnumerable<string> Banki()
+    {
+        foreach (var kto in new[] { "TRENER", "BRAX", "NYXA" }) yield return kto;
+        foreach (var id in BraxLigaTabela.Id) yield return "STOL_"+id;
+        yield return BraxObozRozmowy.GlosKucharki;
+        yield return BraxObozRozmowy.GlosOgniska;
+    }
+
     public static void Podepnij(GameObject scena)
     {
         try
         {
             var postacie = new List<BraxObozGlosy.Postac>();
             int nagran = 0;
-            foreach (var kto in new[] { "TRENER", "BRAX", "NYXA" })
+            foreach (var kto in Banki())
             {
                 string spisPlik = Folder + kto + "/spis.json";
-                if (!File.Exists(spisPlik)) continue;
+                if (!File.Exists(spisPlik)) { BraxBuildQuality.Warn("OBOZ_GLOSY brak spisu " + spisPlik); continue; }
                 var spis = JsonUtility.FromJson<Spis>(File.ReadAllText(spisPlik));
-                if (spis == null || spis.pozycje == null) continue;
+                if (spis == null || spis.kto != kto || spis.pozycje == null) { BraxBuildQuality.Warn("OBOZ_GLOSY błędny spis " + spisPlik); continue; }
                 var teksty = new List<string>(); var klipy = new List<AudioClip>();
                 foreach (var p in spis.pozycje)
                 {

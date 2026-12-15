@@ -183,26 +183,50 @@ public sealed class BraxLigaTabela
         if(NaCzas(p)||p==Proba.Bieznia)return (wartosc/100f).ToString("0.00")+" s";
         return wartosc+(Procent(p)?"%":p==Proba.Sparing||p==Proba.Walki?" pkt":"");
     }
-    public string Lider(Proba p,int dzien=0)
+    // Zero means no finished attempt. Tied scores share a place, with the
+    // same tie-breaks for the spoken verdict and the ten physical rows.
+    public int[] MiejscaDnia(Proba p,int dzien)
     {
-        int best=-1,v=0,tm=0,bd=0,wd=0;var rowni=new List<int>();
+        var wynik=new int[N];var czas=new int[N];var jest=new bool[N];
+        var roznica=new int[N];var zwyciestwa=new int[N];var miejsca=new int[N];
         for(int i=0;i<N;i++)
         {
-            int x=0,t=0,b=0,w=0;bool jest;
-            if(dzien>0)jest=WynikDnia(i,p,dzien,out x,out t);
-            else {jest=Udzial(i,p);x=Surowy(i,p);t=czasy[i];}
-            if(!jest)continue;
-            if(p==Proba.Walki&&dzien>0)BilansWalkDnia(i,dzien,out b,out w);
-            // The weekly leader uses exactly the same tie-breaks as the table.
-            // A selected day uses only bouts recorded on that day.
-            int cmp=best<0?1:p==Proba.Walki&&dzien==0?Porownaj(i,best,p):NaCzas(p)?v.CompareTo(x):x.CompareTo(v);
-            if(cmp==0&&p==Proba.Drazek)cmp=tm.CompareTo(t);
-            if(cmp==0&&p==Proba.Walki&&dzien>0)
-            {cmp=b.CompareTo(bd);if(cmp==0)cmp=w.CompareTo(wd);}
-            if(cmp>0){best=i;v=x;tm=t;bd=b;wd=w;rowni.Clear();rowni.Add(i);}
-            else if(cmp==0)rowni.Add(i);
+            jest[i]=WynikDnia(i,p,dzien,out wynik[i],out czas[i]);
+            if(jest[i]&&p==Proba.Walki)BilansWalkDnia(i,dzien,out roznica[i],out zwyciestwa[i]);
         }
-        if(best<0)return "BRAK UKOŃCZONEJ PRÓBY";
+        bool Lepszy(int a,int b)
+        {
+            if(wynik[a]!=wynik[b])return NaCzas(p)?wynik[a]<wynik[b]:wynik[a]>wynik[b];
+            if(p==Proba.Drazek)return czas[a]<czas[b];
+            return p==Proba.Walki&&(roznica[a]!=roznica[b]?roznica[a]>roznica[b]:zwyciestwa[a]>zwyciestwa[b]);
+        }
+        for(int i=0;i<N;i++)if(jest[i])
+        {
+            miejsca[i]=1;
+            for(int j=0;j<N;j++)if(jest[j]&&Lepszy(j,i))miejsca[i]++;
+        }
+        return miejsca;
+    }
+    List<int> Liderzy(Proba p,int dzien)
+    {
+        var rowni=new List<int>();
+        if(dzien<0||dzien>7||p<Proba.Sprint||p>Proba.Walki)return rowni;
+        var miejsca=dzien==0?null:MiejscaDnia(p,dzien);
+        for(int i=0;i<N;i++)if((miejsca==null?Miejsce(i,p):miejsca[i])==1)rowni.Add(i);
+        return rowni;
+    }
+    public int LiderJednoznaczny(Proba p,int dzien)
+    {
+        var rowni=Liderzy(p,dzien);
+        return rowni.Count==0?-1:rowni.Count==1?rowni[0]:-2;
+    }
+    public string Lider(Proba p,int dzien=0)
+    {
+        var rowni=Liderzy(p,dzien);
+        if(rowni.Count==0)return "BRAK UKOŃCZONEJ PRÓBY";
+        int v,tm;
+        if(dzien>0)WynikDnia(rowni[0],p,dzien,out v,out tm);
+        else {v=Surowy(rowni[0],p);tm=czasy[rowni[0]];}
         var names=new string[rowni.Count];for(int i=0;i<rowni.Count;i++)names[i]=Imie(rowni[i]);
         return string.Join(" / ",names)+(names.Length>1?" · EX AEQUO":"")+"\n"+Formatuj(p,v,tm);
     }

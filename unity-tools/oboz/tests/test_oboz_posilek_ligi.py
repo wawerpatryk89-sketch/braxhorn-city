@@ -59,19 +59,57 @@ class WholeRosterMeal(unittest.TestCase):
         # merely seats the actors and never substitutes for eating a meal.
         self.assertNotRegex(tick, r"(?:czas|timeout|Time\.time)\s*[><]")
         self.assertIn("g.podano=true", body(tick, "if(obsluga.Podano)"))
-        self.assertIn("i!=graczDnia&&g.podano&&!g.Zajety", tick)
+        self.assertIn("wszyscyPrzyStole=PodanoDnia==goscieDnia.Length", tick)
+        self.assertIn("wszyscyPrzyStole&&g.podano&&!g.Zajety", tick)
+        self.assertIn("else if(ZjedzonoDnia==goscieDnia.Length)", tick)
+        self.assertIn("if(!g.zjedzone)g.Jedz();else if(!g.wypite)g.Pij();", tick)
+        self.assertNotIn("i!=graczDnia", tick)
         self.assertIn("czas>=3*CzasKesa", self.guest)
         self.assertIn("czas>=3.42f", self.guest)
 
-    def test_player_input_is_not_auto_eaten_or_forced_to_brax(self):
+    def test_director_owns_all_ten_seats_with_no_manual_meal_controls(self):
         start = body(self.meal, "bool RozpocznijPosilekDnia(")
         self.assertIn("graczDnia=BraxObozPlan.Liga.zawodnik", start)
         self.assertIn("brax=nowi[graczDnia]", start)
         self.assertIn("gracz.seat=miejscaDnia[graczDnia].miejsce", start)
-        ui = body(self.card, "void RysujPosilekDnia(")
-        self.assertIn('"ZJEDZ"', ui)
+        self.assertIn("razem=menu=false", start)
+        ui = body(self.card, "void OnGUI(")
+        self.assertLess(ui.index("if(PosilekDniaTrwa||brax.Gotowy<1)return;"), ui.index("Guzik("))
+        self.assertIn("!PosilekDniaTrwa", body(self.card, "bool WejsciePosilkuGotowe("))
+        self.assertNotIn("wyborGraczaPrzyjety", self.meal)
+        self.assertNotIn("PotwierdzZamowienie", self.card)
+        self.assertIn('"ZJEDZ"', ui)  # standalone free play
         self.assertIn('"WYPIJ"', ui)
-        self.assertNotIn("ZAMÓW PONOWNIE", ui)
+
+    def test_five_facing_pairs_clear_central_aisle_and_counter(self):
+        director = read("BraxObozTrenerDzien")
+        order = [int(i) for i in re.search(r"MiejscaPrzyStolach=\{([0-9,]+)\}", director).group(1).split(',')]
+        slots = [(x+dx, z-.93*face, face) for z in (-1.8, 1.4) for x in (-2.7, 2.7)
+                 for face in (1, -1) for dx in (-1.008, 0., 1.008)]
+        self.assertEqual(len(order), 10)
+        self.assertEqual(len(set(order)), 10)
+        self.assertEqual(sum(slots[i][0] < 0 for i in order), 4)
+        for a,b in zip(order[::2],order[1::2]):
+            x,z,f = slots[a]
+            u,v,g = slots[b]
+            self.assertEqual(f,-g)
+            self.assertAlmostEqual(x,u)
+            self.assertAlmostEqual(z+f*1.86,v)
+            self.assertGreater(abs(x)-.465,.9)
+            self.assertLess(max(z,v),0)
+        self.assertIn("t.forward*(1.86f*K)", director)
+        self.assertIn("KrokDojscia(dt,odKonca:true)", director)
+        self.assertIn("if(typPosilku==BraxObozPlan.Posilek.Obiad)arenaZebrana=false", director)
+
+    def test_only_transit_can_be_compressed_between_camera_cuts(self):
+        self.assertIn("SkrotDrogi=>WTrasie&&stol.PosilekAutomatyczny", self.chef)
+        self.assertIn("stol.SprzatnietoDnia<BraxLigaTabela.Limit-1",self.chef)
+        self.assertIn("stol.PodanoDnia>0",self.chef)
+        self.assertIn("if(obsluga.SkrotDrogi)return;", self.guest)
+        self.assertIn("kamera.Reset();ujecie=id",self.guest)
+        self.assertNotIn("Time.timeScale",self.guest+self.chef)
+        self.assertIn("if(czas>=3.39f)",self.chef)
+        self.assertIn("if(czas>=2.2f)",self.chef)
 
     def test_tray_does_not_move_during_empty_handed_cleanup_approach(self):
         pickup = body(self.chef, "bool Sprzatnij(")

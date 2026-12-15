@@ -1,0 +1,29 @@
+{
+ "kto": "STOL_KUCHARKA",
+ "pozycje": [
+  {
+   "tekst": "Smacznego, kochani!",
+   "plik": "STOL_KUCHARKA/8d72dd788a39.ogg"
+  },
+  {
+   "tekst": "Uwaga, gorące!",
+   "plik": "STOL_KUCHARKA/13b41bdfd30d.ogg"
+  },
+  {
+   "tekst": "Proszę, ostatni posiłek na dziś.",
+   "plik": "STOL_KUCHARKA/5bdf33568bd6.ogg"
+  },
+  {
+   "tekst": "Mogę już zabrać?",
+   "plik": "STOL_KUCHARKA/f4541a561525.ogg"
+  },
+  {
+   "tekst": "Dobre było?",
+   "plik": "STOL_KUCHARKA/765474794c9a.ogg"
+  },
+  {
+   "tekst": "Zabieram talerze.",
+   "plik": "STOL_KUCHARKA/9f3520a5676a.ogg"
+  }
+ ]
+}

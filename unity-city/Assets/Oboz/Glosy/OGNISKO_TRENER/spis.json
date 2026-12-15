@@ -1,0 +1,125 @@
+{
+ "kto": "OGNISKO_TRENER",
+ "pozycje": [
+  {
+   "tekst": "Pierwszy dzień za nami. Teraz słuchajcie.",
+   "plik": "OGNISKO_TRENER/1ed5fbc084d6.ogg"
+  },
+  {
+   "tekst": "Drugi dzień. Zobaczmy, komu dziś starczyło sił do końca.",
+   "plik": "OGNISKO_TRENER/5b63aeb286f1.ogg"
+  },
+  {
+   "tekst": "Trzeci dzień. Teraz liczy się regularność.",
+   "plik": "OGNISKO_TRENER/0f14f1e47629.ogg"
+  },
+  {
+   "tekst": "Siadamy. Pora rozliczyć czwarty dzień.",
+   "plik": "OGNISKO_TRENER/370f923dcee0.ogg"
+  },
+  {
+   "tekst": "To był ostatni dzień treningów przed turniejem.",
+   "plik": "OGNISKO_TRENER/eb428d173826.ogg"
+  },
+  {
+   "tekst": "Pierwsze walki turniejowe za nami. Słuchajcie uważnie.",
+   "plik": "OGNISKO_TRENER/695e14294964.ogg"
+  },
+  {
+   "tekst": "To nasze ostatnie ognisko. Spójrzmy na wyniki.",
+   "plik": "OGNISKO_TRENER/4971161d7cfb.ogg"
+  },
+  {
+   "tekst": "Zacznijmy od biegu. Najlepszy czas okrążenia ma dziś",
+   "plik": "OGNISKO_TRENER/7a6c061d1cc5.ogg"
+  },
+  {
+   "tekst": "Teraz sparingi. Najlepszy wynik dnia ma",
+   "plik": "OGNISKO_TRENER/37b702d9530c.ogg"
+  },
+  {
+   "tekst": "Przejdźmy do turnieju. Dzisiaj na prowadzeniu jest",
+   "plik": "OGNISKO_TRENER/5f15b0d80c8e.ogg"
+  },
+  {
+   "tekst": "Na czele całej klasyfikacji jest",
+   "plik": "OGNISKO_TRENER/eac1cf839f0f.ogg"
+  },
+  {
+   "tekst": "Tu mamy remis. Gratulacje dla całej grupy na pierwszym miejscu.",
+   "plik": "OGNISKO_TRENER/5d64d3763276.ogg"
+  },
+  {
+   "tekst": "Macie dziś pochwalić się pracą, a nie szukać wymówek.",
+   "plik": "OGNISKO_TRENER/bfb9176f320b.ogg"
+  },
+  {
+   "tekst": "Jutro turniej. Chcę was widzieć wypoczętych.",
+   "plik": "OGNISKO_TRENER/0de6aec4ea84.ogg"
+  },
+  {
+   "tekst": "Jutro decydujące walki. Trzymacie nerwy na wodzy.",
+   "plik": "OGNISKO_TRENER/9629e0bc973a.ogg"
+  },
+  {
+   "tekst": "Dziękuję wam za ten tydzień. Możecie być z siebie dumni.",
+   "plik": "OGNISKO_TRENER/1166a5374c13.ogg"
+  },
+  {
+   "tekst": "Za dzisiejszy trening wyróżnienie dostaje",
+   "plik": "OGNISKO_TRENER/d11a31eef19b.ogg"
+  },
+  {
+   "tekst": "Wyników jeszcze nie ma. Wracamy do tego po sprawdzeniu.",
+   "plik": "OGNISKO_TRENER/2567abeed761.ogg"
+  },
+  {
+   "tekst": "Teraz krótko. Co zabieracie z tego dnia?",
+   "plik": "OGNISKO_TRENER/310950cb33dd.ogg"
+  },
+  {
+   "tekst": "Do domków. Gasimy światło i spać.",
+   "plik": "OGNISKO_TRENER/2b8ba4f39303.ogg"
+  },
+  {
+   "tekst": "Brax.",
+   "plik": "OGNISKO_TRENER/40b70c6a00f9.ogg"
+  },
+  {
+   "tekst": "Nyxa.",
+   "plik": "OGNISKO_TRENER/042ae531cca9.ogg"
+  },
+  {
+   "tekst": "Vexa.",
+   "plik": "OGNISKO_TRENER/02db0a7c60ad.ogg"
+  },
+  {
+   "tekst": "Krov.",
+   "plik": "OGNISKO_TRENER/7617bd94afa5.ogg"
+  },
+  {
+   "tekst": "Miś.",
+   "plik": "OGNISKO_TRENER/e57d73ad0c1a.ogg"
+  },
+  {
+   "tekst": "Nina.",
+   "plik": "OGNISKO_TRENER/1578a26b27e7.ogg"
+  },
+  {
+   "tekst": "Danny.",
+   "plik": "OGNISKO_TRENER/17efa5d9c5cd.ogg"
+  },
+  {
+   "tekst": "Bokser.",
+   "plik": "OGNISKO_TRENER/939cddea95cd.ogg"
+  },
+  {
+   "tekst": "Pitbull.",
+   "plik": "OGNISKO_TRENER/5564dc8e1a2a.ogg"
+  },
+  {
+   "tekst": "Azrak.",
+   "plik": "OGNISKO_TRENER/98560c2483a1.ogg"
+  }
+ ]
+}

@@ -141,7 +141,6 @@ public static partial class BraxObozEnvironment
             Optional("10 worków zadaszonych",()=>{ Bags(-23, -40, true,5); });
             Optional("budynki usługowe",()=>{ ServiceBuildings(); });
             Optional("ciągłe dojścia do wejść",()=>{ EntranceApproaches(); });
-            Optional("ognisko",()=>{ CampfireFromOriginalRocks(); });
             Optional("plac apelowy",()=>{ AssemblyGroundWithSchedule(); });
             Optional("oryginalne murale",()=>{ MuralBoards(); // Po budynkach: murale fizycznie na ścianach
             });
@@ -152,6 +151,8 @@ public static partial class BraxObozEnvironment
             // Nie stawiamy fikcyjnych mostow wewnatrz zamknietego obozu.
             // 30.11 (właściciel 23:18–23:31): areny, plac zadań, płot byka, wnętrza domków — unity-tools/oboz/nowe.
             Optional("nowe części obozu 30.11",()=>{ BraxObozNowe.Buduj(root); });
+            // Finalny grunt, także 2 cm błota polany areny 3, wyznacza podparcie bali.
+            Optional("ognisko",()=>{ CampfireFromOriginalRocks(); });
             Optional("oryginalny puchar CAMP",()=>{ BraxObozPucharBudowa.Buduj(root); });
             Optional("las i murawa",()=>{ BraxObozVegetation.Populate(root); });
             var anchors = Group("Kotwice planu R3 — do połączenia z oryginalnymi modelami", root, Vector3.zero);
@@ -968,43 +969,84 @@ public static partial class BraxObozEnvironment
             " — nie twórz zastępczych kostek");
         CampfireWoodStack(camp);
         CampfireLogBenches(camp);
-        var flameObject=Group("Żywy ogień — drobne cząsteczki, bez ciężkich cieni",
-            camp,P(0,.27f,0)).gameObject;
-        var particles=flameObject.AddComponent<ParticleSystem>();
-        var main=particles.main;main.loop=true;main.maxParticles=90;
-        main.startLifetime=new ParticleSystem.MinMaxCurve(.35f,1.1f);
-        main.startSpeed=new ParticleSystem.MinMaxCurve(.4f,1.4f);
-        main.startSize=new ParticleSystem.MinMaxCurve(.10f,.35f);
-        main.startColor=new ParticleSystem.MinMaxGradient(
-            new Color(1f,.34f,.06f,.75f),new Color(1f,.71f,.24f,.85f));
-        var emission=particles.emission;emission.rateOverTime=48f;
-        var shape=particles.shape;shape.shapeType=ParticleSystemShapeType.Cone;
-        shape.angle=16f;shape.radius=.30f*K;
-        var shader=Shader.Find("Particles/Standard Unlit");
-        if(!shader)shader=Shader.Find("Legacy Shaders/Particles/Additive");
-        if(shader)
+        // Identical premultiplied beach flipbook, in the camp's own stone
+        // ring. Anchor on final terrain and keep the two real log layers.
+        if(!CampfireFloor(camp,Vector3.zero,out var hit))return;
+        var frames=AssetDatabase.LoadAssetAtPath<Texture2D>(BraxObozOgniskoImport.Atlas);
+        var shader=AssetDatabase.LoadAssetAtPath<Shader>("Assets/Oboz/ChampionsOgnisko.shader");
+        if(!shader||shader.name!="Braxhorn/Ognisko"||!frames||frames.width!=960||frames.height!=960)
         {
-            var flameMat=new Material(shader){name="Ognisko — płomień"};
-            if(flameMat.HasProperty("_TintColor"))
-                flameMat.SetColor("_TintColor",new Color(1,.47f,.09f,.68f));
-            string destination=Folder+"/ObozCampfireParticles.mat";
-            var existing=AssetDatabase.LoadAssetAtPath<Material>(destination);
-            if(existing)
-            {
-                EditorUtility.CopySerialized(flameMat,existing);
-                Object.DestroyImmediate(flameMat);
-                flameMat=existing;
-            }
-            else AssetDatabase.CreateAsset(flameMat,destination);
-            flameObject.GetComponent<ParticleSystemRenderer>().sharedMaterial=flameMat;
+            BraxBuildQuality.Warn("OBÓZ OGNISKO: brak oryginalnego arkusza 960 × 960 lub shadera plaży");
+            return;
         }
-        else Debug.LogWarning("BRAXHORN_OBOZ_FIRE_SHADER_MISSING: brak mobilnego shadera ognia");
-        var light=Group("Ciepły blask ogniska bez cieni",camp,P(0,1f,0))
-            .gameObject.AddComponent<Light>();
-        light.type=LightType.Point;light.color=new Color(1,.43f,.14f);
-        light.intensity=1.1f;light.range=9f*K;light.shadows=LightShadows.None;
+        const string path=Folder+"/ObozCampfireOwner.mat";
+        var material=AssetDatabase.LoadAssetAtPath<Material>(path);
+        if(!material)
+        {
+            material=new Material(shader){name="Obóz — płomień z plaży"};
+            AssetDatabase.CreateAsset(material,path);
+        }
+        material.shader=shader;
+        material.SetTexture("_Klatki",frames);
+        material.SetFloat("_Kolumny",4f);material.SetFloat("_Wiersze",3f);
+        material.SetFloat("_Klatek",12f);material.SetFloat("_Fps",10f);
+        material.SetFloat("_Moc",1.15f);material.SetFloat("_Krycie",.92f);
+        const float width=1.52f*K,height=1.96f*K;
+        material.SetFloat("_Szer",width);material.SetFloat("_Wys",height);
+        EditorUtility.SetDirty(material);
+
+        var flame=Group("Płomień — animacja właściciela",camp,Vector3.zero);
+        flame.position=hit.point+Vector3.up*(.04f*K);
+        var half=Vector3.right*(.5f*width);var up=Vector3.up*height;
+        var mesh=new Mesh
+        {
+            vertices=new[]{-half,up-half,up+half,half},
+            uv=new[]{Vector2.zero,Vector2.up,Vector2.one,Vector2.right},
+            triangles=new[]{0,1,2,0,2,3}
+        };
+        mesh.RecalculateNormals();
+        // The shader turns the quad around Y. The bounds must cover all
+        // camera angles, even an edge-on view of the unrotated source.
+        mesh.bounds=new Bounds(up*.5f,new Vector3(width,height,width));
+        flame.gameObject.AddComponent<MeshFilter>().sharedMesh=SaveMesh(mesh);
+        var display=flame.gameObject.AddComponent<MeshRenderer>();
+        display.sharedMaterial=material;
+        display.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+        display.receiveShadows=false;
+
+        var glow=Group("Ciepły blask ogniska bez cieni",camp,Vector3.zero);
+        glow.position=hit.point+Vector3.up*(.9f*K);
+        var light=glow.gameObject.AddComponent<Light>();
+        light.type=LightType.Point;light.color=new Color(1f,.58f,.25f);
+        light.intensity=2.2f;light.range=11f;light.shadows=LightShadows.None;
         light.enabled=false;
-        light.gameObject.AddComponent<BraxObozLocalLight>().source=light;
+        glow.gameObject.AddComponent<BraxObozLocalLight>().source=light;
+        var flicker=glow.gameObject.AddComponent<BraxChampionsOgniskoMigotanie>();
+        flicker.moc=light.intensity;flicker.zasieg=light.range;
+    }
+
+    internal static void ValidateCampfire(Transform scene,List<string> errors)
+    {
+        var fires=scene.GetComponentsInChildren<BraxChampionsOgniskoMigotanie>(true);
+        if(fires.Length!=1||!fires[0].transform.parent)
+        {errors.Add("Ognisko wymaga jednego źródła światła z plaży");return;}
+        var light=fires[0].GetComponent<Light>();
+        var gate=fires[0].GetComponent<BraxObozLocalLight>();
+        if(!light||!gate||!gate.player||gate.source!=light||light.shadows!=LightShadows.None)
+            errors.Add("Ognisko wymaga lokalnego światła podłączonego do gracza");
+        var camp=fires[0].transform.parent;
+        var flames=camp.GetComponentsInChildren<MeshRenderer>(true)
+            .Where(r=>r.sharedMaterial&&r.sharedMaterial.shader&&r.sharedMaterial.shader.name=="Braxhorn/Ognisko").ToArray();
+        if(flames.Length!=1||!flames[0].enabled||!flames[0].gameObject.activeSelf)
+        {errors.Add("Ognisko wymaga jednej widocznej animacji z plaży");return;}
+        var mat=flames[0].sharedMaterial;
+        var tex=mat.GetTexture("_Klatki") as Texture2D;
+        var filter=flames[0].GetComponent<MeshFilter>();
+        if(!tex||AssetDatabase.GetAssetPath(tex)!=BraxObozOgniskoImport.Atlas||tex.width!=960||tex.height!=960||
+           tex.mipmapCount<=1||mat.GetFloat("_Kolumny")!=4f||mat.GetFloat("_Wiersze")!=3f||
+           mat.GetFloat("_Klatek")!=12f||mat.GetFloat("_Fps")!=10f||!filter||!filter.sharedMesh||
+           filter.sharedMesh.bounds.size.z<1.51f*K)
+            errors.Add("Ognisko: brak zweryfikowanego arkusza 4 × 3, animacji 10 kl./s lub pełnego kadru");
     }
 
     static void AssemblyGroundWithSchedule()

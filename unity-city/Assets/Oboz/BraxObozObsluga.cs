@@ -74,6 +74,22 @@ public sealed class BraxObozObsluga : MonoBehaviour
     public bool Wydaje=>!sprzata && etap==Etap.Podanie;
     public bool Sprzata=>sprzata && !Wolna;
     public bool Odebrano { get; private set; }
+    internal bool Wraca=>etap==Etap.Powrot;
+    internal bool WTrasie=>etap==Etap.Droga||Wraca;
+    internal bool SkrotDrogi=>WTrasie&&stol.PosilekAutomatyczny&&stol.gracz.view&&
+        (Wraca ? !sprzata||stol.SprzatnietoDnia<BraxLigaTabela.Limit-1 : sprzata||stol.PodanoDnia>0);
+    internal bool PrzyStole=>etap==Etap.Podanie;
+    internal bool PrzyWydawce=>etap==Etap.Odbior||etap==Etap.Odlozenie;
+    internal Vector3 PunktKadru
+    {
+        get
+        {
+            var srodek=transform.position+U*(1.20f*K);
+            // On the way to collect a tray it is still on a distant table.
+            if(!taca || (sprzata && !naczyniaWRekach && !PrzyStole))return srodek;
+            return Vector3.Lerp(srodek,taca.position,.5f);
+        }
+    }
     static bool ParaGotowa(Transform[] para)=>para!=null&&para.Length>=2&&para[0]&&para[1];
     public bool Gotowa
     {
@@ -84,8 +100,9 @@ public sealed class BraxObozObsluga : MonoBehaviour
                 ParaGotowa(lokiec)&&ParaGotowa(dlon)&&ParaGotowa(palec);
         }
     }
-    public string Status=>sprzata?etap==Etap.Powrot?"ODNOSZENIE NACZYŃ":etap==Etap.Odlozenie?"ODKŁADANIE W KUCHNI":"SPRZĄTANIE":
-        etap==Etap.Odbior?"W KUCHNI":etap==Etap.Droga?"W DRODZE":"PODAWANIE";
+    public string Status=>Wolna?"W KUCHNI":
+        sprzata?Wraca?"ODNOSZENIE NACZYŃ":etap==Etap.Odlozenie?"ODKŁADANIE W KUCHNI":"SPRZĄTANIE":
+        Wraca?"POWRÓT DO KUCHNI":etap==Etap.Odbior?"W KUCHNI":etap==Etap.Droga?"W DRODZE":"PODAWANIE";
     void PrzygotujDroge(Transform miejsce,Transform punktPodania)
     {
         var p=sala.InverseTransformPoint(miejsce.position);
@@ -138,7 +155,8 @@ public sealed class BraxObozObsluga : MonoBehaviour
     void Obroc(Vector3 kier,float dt)
     {
         if(kier.sqrMagnitude>.00001f)
-            transform.localRotation=Quaternion.RotateTowards(transform.localRotation,Quaternion.LookRotation(kier),dt*245f);
+            transform.localRotation=Quaternion.RotateTowards(transform.localRotation,Quaternion.LookRotation(kier),
+                dt*(stol.PosilekDniaTrwa?300f:245f));
     }
     void LateUpdate()
     {
@@ -147,28 +165,36 @@ public sealed class BraxObozObsluga : MonoBehaviour
         float dt=Time.deltaTime;
         czas+=dt;
         bool idzie=false;
-        if(etap==Etap.Droga||etap==Etap.Powrot)
+        if(WTrasie)
         {
-            var v=droga[punkt]-transform.localPosition;
-            Obroc(v,dt);
-            bool zgodny=v.sqrMagnitude<.00001f || Vector3.Dot(transform.localRotation*F,v.normalized)>.91f;
-            if(zgodny)
+            // Show the opening walk and the final return in real time.
+            // During an edit, advance only the walk along its original four
+            // segments. Never skip a pickup, hand-off, bite or dish return.
+            bool montaz=SkrotDrogi;
+            for(int segment=0;segment<4&&WTrasie;segment++)
             {
-                var po=Vector3.MoveTowards(transform.localPosition,droga[punkt],1.21f*dt);
+                var v=droga[punkt]-transform.localPosition;
+                if(!montaz)
+                {
+                    Obroc(v,dt);
+                    if(v.sqrMagnitude>=.00001f&&Vector3.Dot(transform.localRotation*F,v.normalized)<=.91f)break;
+                }
+                float predkosc=stol.PosilekDniaTrwa?1.55f:1.21f;
+                var po=Vector3.MoveTowards(transform.localPosition,droga[punkt],montaz?v.magnitude:predkosc*dt);
                 float dystans=(po-transform.localPosition).magnitude;
-                idzie=dystans>.0001f;
+                idzie=!montaz&&dystans>.0001f;
                 faza+=dystans/Mathf.Max(.4f,metryNaSekunde);
                 transform.localPosition=po;
-                if((po-droga[punkt]).sqrMagnitude<.00001f)
-                {
-                    if(etap==Etap.Powrot && punkt==0){etap=sprzata&&taca?Etap.Odlozenie:Etap.Wolna;czas=0;}
-                    else if(etap==Etap.Droga && punkt==4){etap=Etap.Podanie;czas=0;}
-                    else punkt+=etap==Etap.Powrot?-1:1;
-                }
+                if((po-droga[punkt]).sqrMagnitude>=.00001f)break;
+                if(etap==Etap.Powrot && punkt==0){etap=sprzata&&taca?Etap.Odlozenie:Etap.Wolna;czas=0;}
+                else if(etap==Etap.Droga && punkt==4){etap=Etap.Podanie;czas=0;}
+                else punkt+=etap==Etap.Powrot?-1:1;
+                if(!montaz)break;
             }
+            if(montaz)transform.localRotation=Quaternion.LookRotation(PrzyStole?przod:F);
         }
-        if(etap==Etap.Podanie)Obroc(przod,dt);
-        if(etap==Etap.Wolna||etap==Etap.Odbior||etap==Etap.Odlozenie)Obroc(F,dt);
+        if(PrzyStole)Obroc(przod,dt);
+        if(Wolna||PrzyWydawce)Obroc(F,dt);
         var klip=idzie?krok:postoj;
         miednica.localPosition=bazaMiednicy;
         klip.SampleAnimation(model.gameObject,(idzie?faza:Time.time)%Mathf.Max(klip.length,.01f));

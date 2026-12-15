@@ -8,6 +8,8 @@ public sealed class BraxObozPoraDnia : MonoBehaviour
     public string Zegar=>Mathf.FloorToInt(Godzina).ToString("00")+":"+
         Mathf.FloorToInt((Godzina-Mathf.Floor(Godzina))*60f).ToString("00");
     Light slonce;
+    BraxChampionsOgniskoMigotanie blaskOgniska;
+    float mocOgniska;
     Quaternion obrot;
     float jasnosc,ambient,odbicia,cel=5f,szybkosc;
     Color mgla;
@@ -20,6 +22,9 @@ public sealed class BraxObozPoraDnia : MonoBehaviour
     {
         if(gotowe)return;
         gracz=player;slonce=RenderSettings.sun;
+        var oboz=GetComponentInParent<BraxObozSceneInfo>();
+        if(oboz)blaskOgniska=oboz.GetComponentInChildren<BraxChampionsOgniskoMigotanie>(true);
+        if(blaskOgniska)mocOgniska=blaskOgniska.moc;
         if(slonce){obrot=slonce.transform.rotation;jasnosc=slonce.intensity;}
         ambient=RenderSettings.ambientIntensity;odbicia=RenderSettings.reflectionIntensity;mgla=RenderSettings.fogColor;
         oryginalneNiebo=RenderSettings.skybox;
@@ -50,6 +55,14 @@ public sealed class BraxObozPoraDnia : MonoBehaviour
         if(!gotowe)return;
         float dzien=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(4.5f,7f,Godzina))*
             (1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(18f,20.5f,Godzina)));
+        // The flame is visible all day. Only its nearby point light fades
+        // in at dusk and sleeps at full daylight, like the beach light.
+        if(blaskOgniska)
+        {
+            blaskOgniska.moc=mocOgniska*(1f-dzien);
+            bool wieczor=dzien<.999f;
+            if(blaskOgniska.gameObject.activeSelf!=wieczor)blaskOgniska.gameObject.SetActive(wieczor);
+        }
         if(slonce)
         {
             slonce.intensity=jasnosc*Mathf.Lerp(.035f,1f,dzien);

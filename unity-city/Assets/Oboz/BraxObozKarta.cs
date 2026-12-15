@@ -14,7 +14,7 @@ public sealed partial class BraxObozPosilek
         return duze ? new Rect(r.center.x-w*.5f,r.center.y-h*.4f,w,h*.8f)
             : new Rect(r.center.x-w*.5f,r.yMax-h*.17f,w,h*.105f);
     }
-    public static bool Zajmuje(Vector2 p)=>aktywny && BraxDotyk.W(p,Pole(aktywny.menu));
+    public static bool Zajmuje(Vector2 p)=>aktywny && !aktywny.PosilekDniaTrwa && BraxDotyk.W(p,Pole(aktywny.menu));
     static Rect W(Rect r,float x,float y,float w,float h)=>
         new Rect(r.x+r.width*x,r.y+r.height*y,r.width*w,r.height*h);
     static void Tekst(Rect r,string t,float stopien,Color c,bool lewo=false)
@@ -110,10 +110,9 @@ public sealed partial class BraxObozPosilek
     {
         if(aktywny!=this||numer<0||miejsca==null||numer>=miejsca.Length||!gracz||!gracz.ready||gracz.Paused||
             gracz.seat!=miejsca[numer]||brax==null||!brax.zestaw||!brax.podano||brax.Zajety)return false;
-        return PosilekDniaTrwa ? siadanieDnia>=1f&&BladPosilkuDnia.Length==0 : !menu&&brax.Gotowy>=1f;
+        return !PosilekDniaTrwa&&!menu&&brax.Gotowy>=1f;
     }
-    // The card and automated review enter the same eating/drinking action;
-    // only the normal animation and meal controller may credit completion.
+    // Manual controls belong only to a separate, unscheduled visit.
     public bool SprobujZjesc()
     {
         if(!WejsciePosilkuGotowe()||brax.zjedzone)return false;
@@ -128,12 +127,7 @@ public sealed partial class BraxObozPosilek
     {
         if(numer<0||miejsca==null||numer>=miejsca.Length||!gracz||!gracz.ready||gracz.Paused||
             gracz.seat!=miejsca[numer]||brax==null)return;
-        bool dzienny=PosilekDniaTrwa;
-        if(dzienny)
-        {
-            if(!WyborPosilkuDniaGotowy()){RysujPosilekDnia();return;}
-        }
-        else if(brax.Gotowy<1)return;
+        if(PosilekDniaTrwa||brax.Gotowy<1)return;
         var r=Pole(menu);
         float h=r.height;
         if(!obsluga||dania==null||napoje==null||dania.Length==0||napoje.Length==0)return;
@@ -143,15 +137,13 @@ public sealed partial class BraxObozPosilek
         {
             BraxGui.Zaokraglony(r,h*.046f,atrament);
             Tekst(W(r,.039f,.015f,.54f,.092f),"BRAXHORN    /    KARTA",h*.035f,bursztyn,true);
-            string imieGracza=dzienny?BraxObozPlan.Liga.Imie(graczDnia):"BRAX";
+            const string imieGracza="BRAX";
             if(Guzik(W(r,.552f,.022f,.173f,.086f),imieGracza,h*.03f,osoba==0)){osoba=0;Przewin();}
-            if(!dzienny && nyxa && Guzik(W(r,.735f,.022f,.166f,.086f),razem?"NYXA":"+ NYXA",h*.029f,osoba==1))
+            if(nyxa && Guzik(W(r,.735f,.022f,.166f,.086f),razem?"NYXA":"+ NYXA",h*.029f,osoba==1))
             {
                 osoba=1;razem=true;
                 Przewin();
             }
-            if(dzienny)Tekst(W(r,.735f,.022f,.166f,.086f),rodzajPosilku==BraxObozPlan.Posilek.Sniadanie?
-                "ŚNIADANIE":rodzajPosilku==BraxObozPlan.Posilek.Obiad?"OBIAD":"KOLACJA",h*.024f,papier);
             if(Guzik(W(r,.911f,.022f,.07f,.086f),"×",h*.044f)){menu=false;return;}
             if(Guzik(W(r,.032f,.137f,.462f,.091f),"DANIA   ·   "+dania.Length,h*.032f,!napojeWidok))
             {napojeWidok=false;Przewin();}
@@ -162,17 +154,17 @@ public sealed partial class BraxObozPosilek
             else Lista(lista,dania,ref danie[osoba],h);
             for(int i=0;i<(razem?2:1);i++)
             {
-                var zestaw=(dzienny?imieGracza:i==0?"Brax":"Nyxa")+"    /    "+dania[danie[i]].nazwa+"   +   "+napoje[napoj[i]].nazwa;
+                var zestaw=(i==0?"Brax":"Nyxa")+"    /    "+dania[danie[i]].nazwa+"   +   "+napoje[napoj[i]].nazwa;
                 Tekst(W(r,.04f,.737f+i*.055f,.93f,.052f),zestaw,h*.0275f,osoba==i?papier:BraxGui.Szary,true);
             }
             if(razem && Guzik(W(r,.035f,.864f,.32f,.105f),"BEZ NYXY",h*.026f))
             {razem=false;osoba=0;Przewin();}
             if(!razem)Tekst(W(r,.035f,.864f,.30f,.105f),"MIEJSCE "+(numer+1).ToString("00"),h*.029f,BraxGui.Szary,true);
             var zamow=W(r,.375f,.862f,.59f,.11f);
-            if(dzienny||obsluga.Wolna)
+            if(obsluga.Wolna)
             {
                 if(Guzik(zamow,razem?"ZAMÓW DLA DWOJGA":"ZAMÓW DO STOŁU",h*.033f,true))
-                {if(dzienny)PotwierdzZamowienie();else Przyjmij();}
+                    Przyjmij();
             }
             else Tekst(zamow,"OBSŁUGA WRACA",h*.03f,papier);
             return;
@@ -188,28 +180,5 @@ public sealed partial class BraxObozPosilek
         if(!brax.wypite && Guzik(W(r,.515f,0,.485f,1),"WYPIJ",h*.34f))SprobujWypic();
         if(brax.zjedzone && brax.wypite && obsluga.Wolna && (drugi==null || drugi.wypite))
             if(Guzik(r,"ZAMÓW PONOWNIE",h*.31f))Wyczysc();
-    }
-    void RysujPosilekDnia()
-    {
-        var r=Pole(false);float h=r.height;
-        if(BladPosilkuDnia.Length>0)
-        {BraxGui.Pigulka(r,atrament);Tekst(r,"POSIŁEK WSTRZYMANY · "+BladPosilkuDnia,h*.20f,bursztyn);return;}
-        if(siadanieDnia<1f||!brax.podano||brax.Zajety)
-        {
-            BraxGui.Pigulka(r,atrament);
-            string status=siadanieDnia<1f?"ZAJMUJEMY MIEJSCA":!brax.podano?
-                "CZEKAJ NA PODANIE · "+obsluga.Status:brax.pije?"PIJESZ":"KĘS "+brax.Kes+" / 3";
-            Tekst(r,status,h*.29f,papier);return;
-        }
-        if(!brax.zjedzone&&Guzik(W(r,0,0,.485f,1),"ZJEDZ",h*.34f,true))SprobujZjesc();
-        if(!brax.wypite&&Guzik(W(r,.515f,0,.485f,1),"WYPIJ",h*.34f))SprobujWypic();
-        if(brax.zjedzone&&brax.wypite)
-        {
-            int gotowi=0;foreach(bool z in zapisanoDnia)if(z)gotowi++;
-            BraxGui.Pigulka(r,atrament);
-            string status=PosilekDniaSkonczony?"WSZYSCY PO POSIŁKU · NACZYNIA ODNIESIONE":
-                gotowi<goscieDnia.Length?"PO POSIŁKU "+gotowi+" / "+goscieDnia.Length+" · CZEKAJ NA GRUPĘ":"OBSŁUGA ODNOSI NACZYNIA";
-            Tekst(r,status,h*.27f,papier);
-        }
     }
 }

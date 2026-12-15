@@ -1,0 +1,61 @@
+{
+ "kto": "STOL_DEMON",
+ "pozycje": [
+  {
+   "tekst": "Już raz dzisiaj biegłeś.",
+   "plik": "STOL_DEMON/f14144447115.ogg"
+  },
+  {
+   "tekst": "Gdzie ci się tak spieszy?",
+   "plik": "STOL_DEMON/f50f6f5c9edc.ogg"
+  },
+  {
+   "tekst": "Najpierw zawiąż buty.",
+   "plik": "STOL_DEMON/c5e099832076.ogg"
+  },
+  {
+   "tekst": "Znowu stukasz nogą.",
+   "plik": "STOL_DEMON/cb597291ddb2.ogg"
+  },
+  {
+   "tekst": "Do drzwi masz bliżej.",
+   "plik": "STOL_DEMON/be971cc6a1b7.ogg"
+  },
+  {
+   "tekst": "Zostaw trochę siły na później.",
+   "plik": "STOL_DEMON/00013611ab31.ogg"
+  },
+  {
+   "tekst": "O trzy sekundy.",
+   "plik": "STOL_DEMON/aa5b3c9ba89f.ogg"
+  },
+  {
+   "tekst": "Oddychasz już normalnie?",
+   "plik": "STOL_DEMON/cf35b48bb76e.ogg"
+  },
+  {
+   "tekst": "To puść ten stół.",
+   "plik": "STOL_DEMON/facf2d932982.ogg"
+  },
+  {
+   "tekst": "Nie możesz spać przed turniejem?",
+   "plik": "STOL_DEMON/ffe4c3d3ff31.ogg"
+  },
+  {
+   "tekst": "Teraz możesz.",
+   "plik": "STOL_DEMON/1219dd680432.ogg"
+  },
+  {
+   "tekst": "Jutro ostatni dzień.",
+   "plik": "STOL_DEMON/5ef9ac4bf97f.ogg"
+  },
+  {
+   "tekst": "Mnie też. To normalne.",
+   "plik": "STOL_DEMON/1a6bbcbc3675.ogg"
+  },
+  {
+   "tekst": "Warto było.",
+   "plik": "STOL_DEMON/084c7d258361.ogg"
+  }
+ ]
+}

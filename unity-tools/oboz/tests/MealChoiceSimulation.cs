@@ -1,11 +1,9 @@
-// Runs the production daily-meal scheduler and shared card. Unity drawing,
-// authored poses, animation completion, chef travel and persistence are
-// controlled boundaries. This checks ordering/identity/input, not Unity
-// animation, appearance, collisions or the imported private menu assets.
+// Runs the production league scheduler and meal UI. Unity drawing, animation,
+// chef travel, dialogue playback, free-play orders and persistence are controlled boundaries.
+// No visual, asset, physics or real-time performance claims.
 using System;
 using System.Collections.Generic;
 using System.Linq;
-using System.Reflection;
 using UnityEngine;
 
 namespace UnityEngine
@@ -101,8 +99,9 @@ public static class BraxGui
 public static class BraxDotyk
 {
     public static string click;
+    public static int buttons;
     public static bool W(Vector2 p, Rect r) => r.Contains(p);
-    public static bool Klik(Rect r) { if (click == null || click != BraxGui.last) return false; click = null; return true; }
+    public static bool Klik(Rect r) { buttons++; if (click == null || click != BraxGui.last) return false; click = null; return true; }
 }
 public static class BraxSport { public static void Pokaz(string text, float duration) { } }
 public class BraxSeat : MonoBehaviour { public bool lie; }
@@ -119,14 +118,46 @@ public class BraxObozRuchLigi
 public class BraxObozMiejscePosilku : MonoBehaviour
 { public int numer; public BraxSeat miejsce; public Transform wyjscie, podanie, zastawa; }
 public class BraxObozRozmowy
-{ public void Personel(string id, Transform actor, BraxObozCharaktery.Sytuacja context, int receiver) { } public static implicit operator bool(BraxObozRozmowy x) => x != null; }
+{
+    public static implicit operator bool(BraxObozRozmowy x) => x != null;
+    public readonly List<(int day, int meal, int scene)> scenes = new();
+    public readonly List<(string id, Transform actor, BraxObozCharaktery.Sytuacja context, int receiver)> staff = new();
+    public bool PrzyStoleTrwa { get; private set; }
+    public int MowiZawodnik { get; private set; } = -1;
+    public int Adresat { get; private set; } = -1;
+    public bool holdLine;
+    int turns;
+    public void Personel(string id, Transform actor, BraxObozCharaktery.Sytuacja context, int receiver, int meal = -1) =>
+        staff.Add((id, actor, context, receiver));
+    public bool PrzyStole(int dzien, int pora, int scena)
+    {
+        if (dzien < 1 || dzien > 7 || pora < 0 || pora > 2 || scena < 0 || scena > 2 || PrzyStoleTrwa)
+            throw new Exception("invalid or overlapping table conversation");
+        scenes.Add((dzien, pora, scena));
+        // One statement and a reply. The actual script and timing are external.
+        MowiZawodnik = 2 + 2 * scena; Adresat = MowiZawodnik + 1;
+        PrzyStoleTrwa = true; turns = 2;
+        return true;
+    }
+    public void Advance()
+    {
+        if (!PrzyStoleTrwa || holdLine) return;
+        if (--turns == 0) ZakonczRozmowePrzyStole();
+        else (MowiZawodnik, Adresat) = (Adresat, MowiZawodnik);
+    }
+    public void ZakonczRozmowePrzyStole()
+    {
+        PrzyStoleTrwa = false;
+        MowiZawodnik = Adresat = -1;
+    }
+}
 public static class BraxObozCharaktery { public enum Sytuacja { Podanie, Sprzatanie } }
 public class BraxObozLiga : MonoBehaviour
 {
     public bool ScenaDnia = true, GrupaNaMiejscu = true;
     public readonly BraxObozRuchLigi[] motion = Enumerable.Range(0, 10).Select(_ => new BraxObozRuchLigi()).ToArray();
     public readonly Transform[] models = BraxLigaTabela.Id.Select(id => new GameObject(id).transform).ToArray();
-    public BraxObozRozmowy Rozmowy;
+    public BraxObozRozmowy Rozmowy = new();
     public BraxObozRuchLigi RuchSceny(int i) => motion[i];
     public Transform ModelZawodnika(int i) => models[i];
 }
@@ -135,13 +166,13 @@ public static class BraxObozPlan
 {
     public enum Posilek { Sniadanie, Obiad, Kolacja }
     public static BraxLigaTabela Liga = new BraxLigaTabela();
-    public static int Oboz = 3, Dzien = 2, writes;
+    public static int Oboz = 3, Dzien = 2, writes, attempts;
     public static Posilek allowed;
     public static bool[,] saved = new bool[10, 3];
     public static bool MoznaJesc(Posilek p) => p == allowed;
     public static bool PosilekZjedzony(int i, Posilek p) => saved[i, (int)p];
     public static bool ZjedzPosilek(int i, Posilek p)
-    { if (!MoznaJesc(p) || saved[i, (int)p]) return false; saved[i, (int)p] = true; writes++; return true; }
+    { attempts++; if (!MoznaJesc(p) || saved[i, (int)p]) return false; saved[i, (int)p] = true; writes++; return true; }
     public static bool WszyscyPoPosilku(Posilek p) => Enumerable.Range(0, 10).All(i => saved[i, (int)p]);
 }
 public class BraxObozObsluga : MonoBehaviour
@@ -152,13 +183,21 @@ public class BraxObozObsluga : MonoBehaviour
     public float Przejecie => 0;
     public string Status => "SERWIS";
     public readonly List<Transform> deliveries = new List<Transform>(), removals = new List<Transform>();
+    public readonly List<Transform> handed = new List<Transform>(), returned = new List<Transform>();
     int ticks;
     public void Zamow(Transform seat, Transform tray, Transform point)
-    { if (!Wolna || !Gotowa) return; deliveries.Add(seat); Wolna = Podano = Odebrano = Sprzata = false; ticks = 2; }
+    { if (!Wolna || !Gotowa || !tray) return; deliveries.Add(seat); Wolna = Podano = Odebrano = Sprzata = false; ticks = 3; }
     public bool Sprzatnij(Transform seat, Transform tray, Transform point)
     { if (!Wolna || !Gotowa || !tray) return false; removals.Add(seat); Wolna = Podano = Odebrano = false; Sprzata = true; ticks = 2; return true; }
     public void Advance()
-    { if (Wolna || stol.gracz.Paused) return; if (--ticks > 0) return; Wolna = true; Odebrano = Sprzata; Podano = !Sprzata; Sprzata = false; }
+    {
+        if (Wolna || stol.gracz.Paused) return;
+        // Handoff precedes return to the kitchen. Cleanup ends at the counter.
+        if (--ticks == 1 && !Sprzata) { Podano = true; handed.Add(deliveries.Last()); }
+        if (ticks > 0) return;
+        if (Sprzata) returned.Add(removals.Last());
+        Wolna = true; Odebrano = Sprzata; Sprzata = false;
+    }
     public void Anuluj() { Wolna = true; Sprzata = Podano = Odebrano = false; }
 }
 // Physical guest/pose boundary. A completed animation is reported on the next
@@ -176,12 +215,12 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
     public Transform szablon, pustyTalerz, pustaSzklanka;
     public sealed class Produkt { public string nazwa, opis; public Transform model, kes; public Texture2D miniatura; public float wysokosc; }
     public Produkt[] dania, napoje;
-    readonly BraxObozKadr kamera = new BraxObozKadr();
     Gosc brax, drugi, wDrodze;
     readonly int[] danie = { 0, 1 }, napoj = { 0, 1 };
     int osoba;
     bool menu, razem;
-    float kadrPodania, kadrKesa;
+    void KadrPosilkuDnia() { }
+    void WyzerujKadrPosilku() { }
     sealed class Gosc
     {
         internal Transform lawka, zestaw;
@@ -198,16 +237,46 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
         internal void Przygotuj(Transform tray, Produkt f, Produkt d, BraxObozPosilek owner) { zestaw = tray; food = f; drink = d; }
         internal void Jedz() { eats++; jem = true; ticks = 2; }
         internal void Pij() { drinks++; pije = true; ticks = 2; }
-        internal void Pozuj() { if (!Zajety || --ticks > 0) return; if (jem) zjedzone = true; if (pije) wypite = true; jem = pije = false; }
+        internal (bool speaks, bool listens) role, posed;
+        internal void Rozmowa(bool mowi, bool slucha) => role = (mowi, slucha);
+        internal void Pozuj()
+        {
+            posed = role;
+            if (Zajety && (posed.speaks || posed.listens)) throw new Exception("dialogue during food or drink");
+            if (!Zajety || --ticks > 0) return;
+            if (jem) zjedzone = true;
+            if (pije) wypite = true;
+            jem = pije = false;
+        }
         internal void PrzygotujSprzatanie() { }
         internal void Zwolnij() { zestaw = null; }
     }
     void Wyczysc() => ZakonczPosilekDnia();
-    void Przyjmij() => throw new Exception("daily card entered the free-meal ordering path");
-    // Controlled widget input and animation observations, never progress writes.
-    internal void WidgetSelection(int food, int drink) { danie[0] = food; napoj[0] = drink; }
+    internal int FreeOrders;
+    internal bool FreeOrderPending => menu || wDrodze != null;
+    internal void OpenFreeCard()
+    {
+        gracz.ProwadzonyPrzezLige = false;
+        numer = 0; gracz.seat = miejsca[numer]; brax = new Gosc();
+        aktywny = this; menu = true;
+    }
+    void Przyjmij()
+    {
+        if (PosilekDniaTrwa) throw new Exception("league entered free-play ordering");
+        FreeOrders++; menu = false;
+        brax.Przygotuj(szablon, dania[danie[0]], napoje[napoj[0]], this);
+        brax.podano = true;
+    }
+    internal void PoseFreeGuest() => brax.Pozuj();
+    internal int FreeEats => brax.eats;
+    internal int FreeDrinks => brax.drinks;
+    internal void Step() => KrokPosilkuDnia();
+    internal void DrawCard() => OnGUI();
     internal int Eats(int i) => goscieDnia[i].eats;
     internal int Drinks(int i) => goscieDnia[i].drinks;
+    internal (bool speaks, bool listens) Pose(int i) => goscieDnia[i].posed;
+    internal bool Ate(int i) => goscieDnia[i].zjedzone;
+    internal bool Drank(int i) => goscieDnia[i].wypite;
     internal Produkt Food(int i) => goscieDnia[i].food;
     internal Produkt Drink(int i) => goscieDnia[i].drink;
 }
@@ -217,14 +286,13 @@ static class MealChoiceSimulation
     static int checks;
     sealed class Case { public BraxObozPosilek meal; public BraxObozLiga league; public BraxObozMiejscePosilku[] seats; public Transform setting; public int who; public BraxObozPlan.Posilek type; }
     static void Check(bool value, string message) { checks++; if (!value) throw new Exception(message); }
-    static void Call(object obj, string name) => obj.GetType().GetMethod(name, BindingFlags.Instance | BindingFlags.NonPublic).Invoke(obj, null);
     static T Component<T>(string name) where T : UnityEngine.Component, new() => new GameObject(name).AddComponent<T>();
     static BraxObozPosilek.Produkt Product(string name) => new BraxObozPosilek.Produkt { nazwa = name, opis = name + " opis", model = new GameObject(name).transform,
         kes = new GameObject(name + " bite").transform, miniatura = new Texture2D { name = name + " photo" }, wysokosc = .15f };
-    static Case Create(int who, BraxObozPlan.Posilek type, bool savedPlayer = false)
+    static Case Create(int who, BraxObozPlan.Posilek type, bool savedPlayer = false, int day = 2)
     {
         BraxObozPlan.Liga = new BraxLigaTabela { zawodnik = who, partner = (who + 1) % 10 };
-        BraxObozPlan.Oboz = 3; BraxObozPlan.Dzien = 2; BraxObozPlan.allowed = type; BraxObozPlan.writes = 0;
+        BraxObozPlan.Oboz = 3; BraxObozPlan.Dzien = day; BraxObozPlan.allowed = type; BraxObozPlan.writes = BraxObozPlan.attempts = 0;
         BraxObozPlan.saved = new bool[10, 3]; BraxObozPlan.saved[who, (int)type] = savedPlayer;
         var c = new Case { who = who, type = type, meal = Component<BraxObozPosilek>("meal"), league = Component<BraxObozLiga>("league"),
             setting = new GameObject("shared authored settings").transform, seats = new BraxObozMiejscePosilku[10] };
@@ -239,91 +307,252 @@ static class MealChoiceSimulation
             c.meal.sztucce[i] = new GameObject("fork" + i).transform;
             m.wyjscie = new GameObject("exit" + i).transform; m.podanie = new GameObject("serve" + i).transform; m.zastawa = c.setting;
         }
+        // Keep athlete index and seat number different, including the player.
+        c.seats = c.seats.Skip(3).Concat(c.seats.Take(3)).ToArray();
         Check(c.meal.RozpocznijPosilekDnia(c.league, type, c.seats), "start real daily meal adapter"); return c;
     }
     static void Tick(Case c, int frames = 1)
-    { for (int i = 0; i < frames; i++) { c.meal.obsluga.Advance(); Call(c.meal, "KrokPosilkuDnia"); } }
-    static void Draw(Case c, string click = null)
-    { BraxGui.text.Clear(); GUI.textures.Clear(); BraxDotyk.click = click; Call(c.meal, "OnGUI"); }
-    static int Served(Case c, int who) => c.meal.obsluga.deliveries.Count(s => s == c.seats[who].miejsce.transform);
-    static void AllPlayersAndMeals()
     {
-        for (int who = 0; who < 10; who++) foreach (BraxObozPlan.Posilek type in Enum.GetValues<BraxObozPlan.Posilek>())
+        for (int i = 0; i < frames; i++)
         {
-            var c = Create(who, type);
-            Check(!c.meal.KartaWyboruOtwarta && !c.meal.PotwierdzZamowienie(), "no usable card before sitting");
-            Tick(c, 4); Check(c.meal.KartaWyboruOtwarta, "daily card becomes usable after sitting");
-            Draw(c);
-            Check(BraxGui.text.Contains(BraxLigaTabela.Imiona[who]), "card names the selected athlete");
-            Check(!BraxGui.text.Contains("+ NYXA") && !BraxGui.text.Contains("ZAMÓW DLA DWOJGA"), "daily card cannot order for an unrelated partner");
-            Check(GUI.textures.Count > 0 && GUI.textures.All(t => c.meal.dania.Any(p => p.miniatura == t)), "shared card draws existing dish photos");
-            Draw(c, "NAPOJE   ·   4"); Draw(c);
-            Check(GUI.textures.Count > 0 && GUI.textures.All(t => c.meal.napoje.Any(p => p.miniatura == t)), "shared card draws existing drink photos");
-            Tick(c, 100);
-            Check(Served(c, who) == 0 && c.meal.obsluga.deliveries.Count == 9, "all nine NPCs may be served while player chooses");
-            Check(c.meal.obsluga.removals.Count == 9 && BraxObozPlan.writes == 9 && !c.meal.PosilekDniaSkonczony, "NPC service and cleanup do not invent the player's meal");
-            Check(c.meal.Eats(who) == 0 && c.meal.Drinks(who) == 0, "player never automatically eats or drinks");
-            int food = (who + 1) % 5, drink = (who + 2) % 4;
-            c.meal.WidgetSelection(food, drink); Draw(c, "ZAMÓW DO STOŁU");
-            Check(!c.meal.KartaWyboruOtwarta && !c.meal.PotwierdzZamowienie(), "UI confirmation closes card and rejects duplicate click");
-            Check(Served(c, who) == 0, "confirmation itself does not directly deliver a tray");
-            c.meal.WidgetSelection((food + 1) % 5, (drink + 1) % 4); Tick(c);
-            Check(Served(c, who) == 1, "normal service queue delivers player once");
-            Check(c.meal.Food(who) == c.meal.dania[food] && c.meal.Drink(who) == c.meal.napoje[drink], "delivery uses the frozen chosen products for this player");
-            Check(!c.meal.SprobujZjesc() && !c.meal.SprobujWypic(), "cannot consume before physical delivery boundary");
-            Tick(c, 12);
-            Check(c.meal.Eats(who) == 0 && BraxObozPlan.writes == 9, "being served still waits for manual consumption");
-            Draw(c, "ZJEDZ"); Check(c.meal.Eats(who) == 1 && !c.meal.SprobujWypic(), "shared eat button starts only eating");
-            Tick(c, 3); Check(BraxObozPlan.writes == 9, "food alone does not credit a full meal");
-            Draw(c, "WYPIJ"); Check(c.meal.Drinks(who) == 1, "shared drink button starts drinking");
-            Tick(c, 20);
-            Check(c.meal.PosilekDniaSkonczony && BraxObozPlan.writes == 10 && c.meal.obsluga.removals.Count == 10, "all ten finish only after service, both consumptions and cleanup");
-            Tick(c, 5); Check(Served(c, who) == 1 && BraxObozPlan.writes == 10, "later ticks cannot duplicate delivery or credit");
-            c.meal.ZakonczPosilekDnia();
-            Check(c.setting.gameObject.activeSelf && !c.meal.gracz.seat && !c.meal.KartaWyboruOtwarta && c.meal.gracz.ProwadzonyPrzezLige,
-                "meal closes cleanly and leaves scene movement ownership to the director");
+            if (!c.meal.gracz.Paused) c.league.Rozmowy?.Advance();
+            c.meal.obsluga.Advance();
+            c.meal.Step();
+        }
+    }
+    static void Draw(Case c, string click = null)
+    { BraxGui.text.Clear(); GUI.textures.Clear(); BraxDotyk.buttons = 0; BraxDotyk.click = click; c.meal.DrawCard(); }
+    static void CheckDailyUI(Case c)
+    {
+        Draw(c);
+        Check(!c.meal.FreeOrderPending && BraxDotyk.buttons == 0 && GUI.textures.Count == 0 && BraxGui.text.Count == 0,
+            "no league menu, order, eat or drink buttons");
+        Check(!BraxObozPosilek.Zajmuje(new Vector2(640, 635)) && !BraxObozPosilek.Zajmuje(new Vector2(640, 360)),
+            "league leaves both card and action-bar touches free");
+    }
+    static void CheckDialogue(Case c, int saved)
+    {
+        var chef = c.meal.obsluga; var talk = c.league.Rozmowy;
+        int received = saved + chef.handed.Count, cleared = saved + chef.returned.Count;
+        int expected = (received >= 2 ? 1 : 0) + (received >= 6 ? 1 : 0) + (cleared >= 4 ? 1 : 0);
+        Check(talk.scenes.Count == expected, "table conversations start once on handoffs 2 and 6 and return 4");
+        int staff = saved > 0 ? 0 : (received > 0 ? 1 : 0) + (cleared > 0 ? 1 : 0);
+        Check(talk.staff.Count == staff, "only real 0-to-1 transitions trigger the chef");
+        if (received == 10 && c.meal.ZjedzonoDnia < 10)
+            Check(!talk.PrzyStoleTrwa, "the group eats and drinks without conversation");
+        for (int i = 0; i < 10; i++)
+            Check(c.meal.Pose(i) == (talk.MowiZawodnik == i, talk.Adresat == i),
+                "guest pose follows speaker, listener and silence before animation");
+    }
+    static void RunToCompletion(Case c)
+    {
+        var meal = c.meal; var chef = meal.obsluga;
+        int saved = BraxObozPlan.PosilekZjedzony(c.who, c.type) ? 1 : 0;
+        Check(meal.PosilekAutomatyczny && meal.gracz.seat == c.seats[c.who].miejsce && !c.setting.gameObject.activeSelf,
+            "automatic service uses the selected athlete's assigned seat and hides authored settings");
+        Check(meal.PodanoDnia == saved && meal.ZjedzonoDnia == saved && meal.SprzatnietoDnia == saved, "initial progress follows save");
+        CheckDailyUI(c);
+        CheckDialogue(c, saved);
+        int finalHandoff = -1;
+        var firstBites = Enumerable.Repeat(-1, 10).ToArray();
+        for (int frame = 0; frame < 120 && !meal.PosilekDniaSkonczony; frame++)
+        {
+            Tick(c);
+            Check(meal.BladPosilkuDnia.Length == 0, meal.BladPosilkuDnia);
+            CheckDailyUI(c);
+            CheckDialogue(c, saved);
+            if (frame < 3) Check(chef.deliveries.Count == 0, "wait for seating before service");
+            Check(meal.PodanoDnia == saved + chef.handed.Count, "count handoffs, not queued trays");
+            Check(meal.ZjedzonoDnia == saved + BraxObozPlan.writes, "count completed food and drink");
+            Check(meal.SprzatnietoDnia == saved + chef.returned.Count, "count only completed kitchen returns");
+            if (finalHandoff < 0 && chef.handed.Count == 10 - saved) finalHandoff = frame;
+            Check(chef.removals.Count == 0 || BraxObozPlan.WszyscyPoPosilku(c.type),
+                "cleanup waits for all ten meal credits");
+            Check(meal.PosilekDniaSkonczony == (chef.Wolna && chef.returned.Count == 10 - saved &&
+                BraxObozPlan.WszyscyPoPosilku(c.type)), "the final tray must reach the kitchen before completion");
+            for (int i = 0; i < 10; i++)
+            {
+                var seat = c.seats[i].miejsce.transform;
+                bool handed = chef.handed.Contains(seat);
+                if (meal.Eats(i) > 0 && firstBites[i] < 0) firstBites[i] = frame;
+                Check(meal.Eats(i) == 0 || (handed && finalHandoff >= 0), "everyone waits for the final handoff");
+                Check(meal.Drinks(i) == 0 || (handed && meal.Ate(i)), "drinking follows eating");
+                Check(BraxObozPlan.PosilekZjedzony(i, c.type) == (meal.Ate(i) && meal.Drank(i)),
+                    "credit follows completion of both animations for each athlete");
+                Check(!chef.removals.Contains(seat) || BraxObozPlan.PosilekZjedzony(i, c.type), "no early cleanup");
+            }
+        }
+        Check(meal.PosilekDniaSkonczony, $"automatic meal stalled: day {BraxObozPlan.Dzien}, {c.type}, player {c.who}");
+        if (saved == 0)
+        {
+            float spread = (firstBites.Max() - firstBites.Min()) * Time.deltaTime;
+            Check(firstBites.Min() == finalHandoff && firstBites.Distinct().Count() >= 5 &&
+                MathF.Abs(spread - 1.26f) <= Time.deltaTime, "stagger first bites across the 1.26-second window");
+        }
+        Tick(c, 8); CheckDailyUI(c); CheckDialogue(c, saved);
+        var talk = c.league.Rozmowy;
+        for (int scene = 0; scene < 3; scene++)
+            Check(talk.scenes[scene] == (BraxObozPlan.Dzien, (int)c.type, scene), "correct day, meal and conversation order");
+        if (saved == 0)
+        {
+            Check(talk.staff[0] == ("KUCHARKA", chef.transform, BraxObozCharaktery.Sytuacja.Podanie, 0),
+                "chef addresses the first served athlete");
+            Check(talk.staff[1] == ("KUCHARKA", chef.transform, BraxObozCharaktery.Sytuacja.Sprzatanie, 0),
+                "chef addresses the first cleared athlete");
+        }
+        Check(BraxObozPlan.attempts == 10 - saved && BraxObozPlan.writes == 10 - saved, "no repeat credits or duplicate attempts");
+        for (int i = 0; i < 10; i++)
+        {
+            int expected = i == c.who ? 1 - saved : 1;
+            var seat = c.seats[i].miejsce.transform;
+            Check(chef.deliveries.Count(s => s == seat) == expected && chef.removals.Count(s => s == seat) == expected,
+                "one delivery and cleanup per unfinished athlete");
+            Check(meal.Eats(i) == expected && meal.Drinks(i) == expected, "automatic food and drink exactly once");
+            if (expected != 0)
+            {
+                int menuIndex = i + (BraxObozPlan.Dzien - 1) * 3 + (int)c.type;
+                Check(meal.Food(i) == meal.dania[menuIndex % meal.dania.Length] &&
+                    meal.Drink(i) == meal.napoje[menuIndex % meal.napoje.Length], "rotate the same catalog for every athlete");
+            }
+        }
+        meal.ZakonczPosilekDnia();
+        Check(!meal.PosilekAutomatyczny && c.setting.gameObject.activeSelf && !meal.gracz.seat && meal.gracz.ProwadzonyPrzezLige,
+            "restore settings and return scene ownership to director");
+        Check(meal.PosilekDniaSkonczony && meal.PodanoDnia == 10 && meal.ZjedzonoDnia == 10 && meal.SprzatnietoDnia == 10,
+            "final progress remains observable after release");
+    }
+    static void DialogueTransitions()
+    {
+        var c = Create(3, BraxObozPlan.Posilek.Sniadanie);
+        var talk = c.league.Rozmowy;
+        for (int step = 0; step < 60 && !talk.PrzyStoleTrwa; step++) Tick(c);
+        Check(talk.PrzyStoleTrwa && c.meal.PodanoDnia == 2 && c.meal.Pose(2).speaks && c.meal.Pose(3).listens,
+            "opening line sets both roles");
+        c.meal.gracz.Paused = true;
+        Tick(c, 12);
+        Check(talk.scenes.Count == 1 && talk.MowiZawodnik == 2 && talk.Adresat == 3 &&
+            c.meal.Pose(2).speaks && c.meal.Pose(3).listens && c.meal.PodanoDnia == 2,
+            "pause preserves the line, poses and service");
+        c.meal.gracz.Paused = false;
+        Tick(c);
+        Check(c.meal.Pose(3).speaks && c.meal.Pose(2).listens, "roles swap on reply");
+        Tick(c);
+        Check(!talk.PrzyStoleTrwa && c.meal.Pose(2) == (false, false) && c.meal.Pose(3) == (false, false),
+            "both poses clear after the reply");
+        for (int step = 0; step < 60 && !talk.PrzyStoleTrwa; step++) Tick(c);
+        Check(talk.PrzyStoleTrwa && c.meal.PodanoDnia == 6, "interrupt the second conversation");
+        c.meal.ZakonczPosilekDnia();
+        Check(!talk.PrzyStoleTrwa && BraxObozPlan.attempts == 0, "release dialogue without false meal credit");
+
+        // Keep the second line alive until the scheduler itself stops playback.
+        var longLine = Create(4, BraxObozPlan.Posilek.Obiad);
+        var playback = longLine.league.Rozmowy;
+        for (int step = 0; step < 60 && longLine.meal.PodanoDnia < 6; step++) Tick(longLine);
+        playback.holdLine = true;
+        for (int step = 0; step < 60 && longLine.meal.PodanoDnia < 9; step++) Tick(longLine);
+        Check(playback.PrzyStoleTrwa && longLine.meal.Pose(4).speaks, "long line continues while service is underway");
+        for (int step = 0; step < 60 && longLine.meal.PodanoDnia < 10; step++) Tick(longLine);
+        Check(!playback.PrzyStoleTrwa && longLine.meal.Eats(0) == 1 && longLine.meal.Pose(4) == (false, false),
+            "final handoff stops unfinished dialogue before the first bite");
+        longLine.meal.ZakonczPosilekDnia();
+
+        // Restoring counters at an exact threshold must not replay a line.
+        foreach (int saved in new[] { 2, 4, 6 })
+        {
+            var resumed = Create(9, BraxObozPlan.Posilek.Kolacja);
+            resumed.meal.ZakonczPosilekDnia();
+            for (int i = 0; i < saved; i++) BraxObozPlan.saved[i, (int)resumed.type] = true;
+            Check(resumed.meal.RozpocznijPosilekDnia(resumed.league, resumed.type, resumed.seats),
+                "restart a partially saved meal");
+            var audio = resumed.league.Rozmowy;
+            Tick(resumed, 3);
+            Check(audio.scenes.Count == 0 && audio.staff.Count == 0, "no conversation triggered by restored progress");
+            Tick(resumed, 120);
+            int[] expected = saved == 2 ? new[] { 1, 2 } : saved == 4 ? new[] { 1 } : Array.Empty<int>();
+            Check(resumed.meal.PosilekDniaSkonczony && audio.staff.Count == 0 &&
+                audio.scenes.Select(s => s.scene).SequenceEqual(expected), "only remaining service transitions trigger dialogue");
+            resumed.meal.ZakonczPosilekDnia();
         }
     }
     static void GatesAndResume()
     {
-        var c = Create(6, BraxObozPlan.Posilek.Obiad); Tick(c, 4);
-        void Reject(Action change, Action restore, string message)
-        { change(); Check(!c.meal.KartaWyboruOtwarta && !c.meal.PotwierdzZamowienie(), message); restore(); Check(c.meal.KartaWyboruOtwarta, message + " resumes"); }
-        Reject(() => c.meal.gracz.Paused = true, () => c.meal.gracz.Paused = false, "pause blocks ordering");
-        Reject(() => c.meal.gracz.ready = false, () => c.meal.gracz.ready = true, "unready player blocks ordering");
-        Reject(() => c.meal.enabled = false, () => c.meal.enabled = true, "disabled card blocks ordering");
-        Reject(() => c.meal.gracz.seat = null, () => c.meal.gracz.seat = c.seats[6].miejsce, "lost seat blocks ordering");
-        Reject(() => c.meal.gracz.seat = c.seats[0].miejsce, () => c.meal.gracz.seat = c.seats[6].miejsce, "another player's seat blocks ordering");
-        Reject(() => c.league.ScenaDnia = false, () => c.league.ScenaDnia = true, "released scene blocks ordering");
-        Reject(() => BraxObozPlan.Oboz++, () => BraxObozPlan.Oboz--, "changed camp blocks ordering");
-        Reject(() => BraxObozPlan.Dzien++, () => BraxObozPlan.Dzien--, "changed day blocks ordering");
-        Reject(() => BraxObozPlan.Liga.zawodnik = 0, () => BraxObozPlan.Liga.zawodnik = 6, "changed player blocks ordering");
-        Reject(() => BraxObozPlan.allowed = BraxObozPlan.Posilek.Kolacja, () => BraxObozPlan.allowed = BraxObozPlan.Posilek.Obiad, "wrong scheduled meal blocks ordering");
-        var dishes = c.meal.dania; var drinks = c.meal.napoje;
-        Reject(() => c.meal.dania = null, () => c.meal.dania = dishes, "null dish catalog blocks ordering");
-        Reject(() => c.meal.napoje = Array.Empty<BraxObozPosilek.Produkt>(), () => c.meal.napoje = drinks, "empty drink catalog blocks ordering");
-        var model = dishes[0].model;
-        Reject(() => dishes[0].model = null, () => dishes[0].model = model, "missing actual product blocks ordering");
-        c.meal.WidgetSelection(99, 0); Check(!c.meal.PotwierdzZamowienie(), "invalid choice cannot be silently replaced");
-        c.meal.WidgetSelection(1, 2);
-        Draw(c, "×"); Check(!c.meal.KartaWyboruOtwarta && !c.meal.PotwierdzZamowienie(), "closed card cannot be confirmed invisibly");
-        Draw(c, "KARTA POSIŁKÓW"); Check(c.meal.KartaWyboruOtwarta, "same card can be reopened");
-        Check(!c.meal.obsluga.Wolna && c.meal.PotwierdzZamowienie(), "chef may accept queued player choice while serving NPC");
-        c.meal.gracz.Paused = true; int before = c.meal.obsluga.deliveries.Count; Tick(c, 12);
-        Check(c.meal.obsluga.deliveries.Count == before && BraxObozPlan.writes == 0, "pause cannot advance service or meal credit");
-        c.meal.gracz.Paused = false; c.meal.ZakonczPosilekDnia();
-        Check(!c.meal.PotwierdzZamowienie() && !BraxObozPlan.PosilekZjedzony(6, c.type), "interruption never credits the incomplete meal");
-        Check(c.meal.RozpocznijPosilekDnia(c.league, c.type, c.seats), "incomplete meal can start again after interruption");
-        Tick(c, 4); Check(c.meal.KartaWyboruOtwarta, "incomplete order returns to explicit choice after restart");
+        var c = Create(0, BraxObozPlan.Posilek.Obiad);
+        for (int step = 0; step < 60 && c.meal.PodanoDnia == 0; step++) Tick(c);
+        Check(c.meal.PodanoDnia == 1 && c.meal.obsluga.handed.Contains(c.seats[c.who].miejsce.transform) &&
+            !c.meal.SprobujZjesc() && !c.meal.SprobujWypic(), "manual input cannot bypass the wait for the group");
+        for (int step = 0; step < 60 && c.meal.Eats(c.who) == 0; step++) Tick(c);
+        Check(c.meal.Eats(c.who) == 1 && !c.meal.Ate(c.who), "interrupt during the player's first bite");
+        c.meal.gracz.Paused = true;
+        int before = c.meal.obsluga.deliveries.Count;
+        Tick(c, 12);
+        Check(c.meal.obsluga.deliveries.Count == before && !c.meal.Ate(c.who) && BraxObozPlan.writes == 0,
+            "pause cannot advance service, consumption or credit");
+        c.meal.gracz.Paused = false;
+        Tick(c);
+        Check(c.meal.Ate(c.who) && c.meal.Drinks(c.who) == 0 && !c.meal.SprobujWypic() && BraxObozPlan.writes == 0,
+            "cannot manually drink or receive credit after food alone");
         c.meal.ZakonczPosilekDnia();
+        Check(!c.meal.PosilekAutomatyczny && !c.meal.PosilekDniaSkonczony && !BraxObozPlan.PosilekZjedzony(c.who, c.type),
+            "interruption does not credit an incomplete meal");
+        Check(c.meal.RozpocznijPosilekDnia(c.league, c.type, c.seats), "interrupted meal can restart");
+        Tick(c, 120);
+        Check(c.meal.PosilekDniaSkonczony && BraxObozPlan.writes == 10 && BraxObozPlan.attempts == 10,
+            "restart finishes automatically with exactly ten credits");
+        c.meal.ZakonczPosilekDnia();
+        BraxObozPlan.allowed = BraxObozPlan.Posilek.Kolacja;
+        Check(!c.meal.RozpocznijPosilekDnia(c.league, c.type, c.seats), "reject out-of-schedule meal");
+        RunToCompletion(Create(8, BraxObozPlan.Posilek.Kolacja, savedPlayer: true, day: 1));
 
-        var saved = Create(8, BraxObozPlan.Posilek.Kolacja, true); Tick(saved, 120);
-        Check(!saved.meal.KartaWyboruOtwarta && !saved.meal.PotwierdzZamowienie(), "saved completed player's meal does not reopen a new order");
-        Check(Served(saved, 8) == 0 && saved.meal.obsluga.deliveries.Count == 9 && BraxObozPlan.writes == 9,
-            "saved completion survives; only nine unfinished meals are served and credited");
-        Check(saved.meal.PosilekDniaSkonczony, "resumed group can finish without repeating saved player's meal");
-        saved.meal.ZakonczPosilekDnia();
+        void Reject(Action<Case> change, string why)
+        {
+            var bad = Create(6, BraxObozPlan.Posilek.Obiad);
+            change(bad); Tick(bad, 120);
+            Check(bad.meal.BladPosilkuDnia.Length > 0 && !bad.meal.PosilekDniaSkonczony &&
+                bad.meal.obsluga.deliveries.Count == 0 && BraxObozPlan.attempts == 0, why);
+            bad.meal.ZakonczPosilekDnia();
+        }
+        Reject(x => x.meal.gracz.ready = false, "unready player");
+        Reject(x => x.meal.gracz.seat = null, "lost seat");
+        Reject(x => x.meal.gracz.seat = x.seats[0].miejsce, "other athlete's seat");
+        Reject(x => BraxObozPlan.allowed = BraxObozPlan.Posilek.Kolacja, "changed meal");
+        Reject(x => x.league.ScenaDnia = false, "released scene");
+        Reject(x => BraxObozPlan.Oboz++, "changed camp");
+        Reject(x => BraxObozPlan.Dzien++, "changed day");
+        Reject(x => BraxObozPlan.Liga.zawodnik = 0, "changed player");
+        Reject(x => x.meal.dania = null, "missing dishes");
+        Reject(x => x.meal.napoje = Array.Empty<BraxObozPosilek.Produkt>(), "missing drinks");
+        Reject(x => x.meal.dania[0].model = null, "missing actual product");
+    }
+    static void FreePlayCard()
+    {
+        var c = Create(0, BraxObozPlan.Posilek.Sniadanie);
+        c.meal.ZakonczPosilekDnia();
+        c.meal.OpenFreeCard(); Draw(c);
+        Check(!c.meal.PosilekAutomatyczny && BraxObozPosilek.Zajmuje(new Vector2(640, 360)), "free-play card owns input");
+        Check(GUI.textures.Count > 0 && GUI.textures.All(t => c.meal.dania.Any(p => p.miniatura == t)), "free-play dish photos");
+        Draw(c, "NAPOJE   ·   4"); Draw(c);
+        Check(GUI.textures.Count > 0 && GUI.textures.All(t => c.meal.napoje.Any(p => p.miniatura == t)), "free-play drink photos");
+        Draw(c, "ZAMÓW DO STOŁU");
+        Check(c.meal.FreeOrders == 1 && c.meal.FreeEats == 0 && c.meal.FreeDrinks == 0, "free-play order stays manual");
+        Draw(c, "ZJEDZ");
+        Check(c.meal.FreeEats == 1 && !c.meal.SprobujWypic(), "free-play eat button starts only eating");
+        c.meal.PoseFreeGuest(); c.meal.PoseFreeGuest();
+        Draw(c, "WYPIJ");
+        Check(c.meal.FreeDrinks == 1 && BraxObozPlan.attempts == 0, "free-play drink button gives no league credit");
     }
     static void Main()
-    { AllPlayersAndMeals(); GatesAndResume(); Console.WriteLine("MEAL_CHOICE_SIMULATION PASS checks=" + checks); }
+    {
+        int cases = 0;
+        for (int day = 1; day <= 7; day++)
+            for (int who = 0; who < 10; who++)
+                foreach (BraxObozPlan.Posilek type in Enum.GetValues<BraxObozPlan.Posilek>())
+                {
+                    RunToCompletion(Create(who, type, day: day));
+                    cases++;
+                }
+        DialogueTransitions();
+        GatesAndResume();
+        FreePlayCard();
+        Console.WriteLine($"MEAL_CHOICE_SIMULATION PASS automatic={cases} resume=ok free_card=ok checks={checks}");
+    }
 }

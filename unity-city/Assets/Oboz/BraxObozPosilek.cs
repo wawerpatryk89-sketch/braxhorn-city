@@ -146,6 +146,21 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             szklo.gameObject.SetActive(false);
             kubek.gameObject.SetActive(true);
         }
+        float kontakt, potakiwanie, mowaStolu, uwagaStolu;
+        internal void Rozmowa(bool mowi,bool slucha)
+        {
+            // Blend towards the opposite seat, never pull the mouth off
+            // the calibrated fork or cup path. The listener nods once.
+            if(mowi||slucha)
+            {
+                if(slucha&&uwagaStolu==0f)potakiwanie=0f;
+                if(slucha)potakiwanie+=Time.deltaTime;
+            }
+            float krok=Time.deltaTime*4f;
+            mowaStolu=Mathf.MoveTowards(mowaStolu,mowi?1f:0f,krok);
+            uwagaStolu=Mathf.MoveTowards(uwagaStolu,slucha?1f:0f,krok);
+            kontakt=Mathf.MoveTowards(kontakt,mowi||slucha?1f:0f,krok);
+        }
         internal void Pozuj()
         {
             Vector3 przod=lawka.forward,bok=lawka.right,gora=Vector3.up;
@@ -223,6 +238,13 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             Vector3 pysk=glowa.TransformVector(warga);
             var spojrzenie=przod-gora*(.35f+.34f*chwyt*(1+nabieranie)-.17f*lyk
                 -.13f*polknij-.30f*picie+.31f*przejecie);
+            if(kontakt>0f&&!jem&&!pije&&przejecie<=0f)
+            {
+                float ruch=Mathf.Sin(Mathf.Clamp01((potakiwanie-.45f)/.52f)*Mathf.PI);
+                var cel=przod+gora*(.014f-.088f*ruch*uwagaStolu+.023f*Mathf.Sin(oddech*7f)*mowaStolu)
+                    +bok*(.032f*Mathf.Sin(oddech*3.3f)*mowaStolu);
+                spojrzenie=Vector3.Lerp(spojrzenie,cel,kontakt);
+            }
             glowa.rotation=Quaternion.Slerp(Quaternion.identity,Quaternion.FromToRotation(pysk,spojrzenie),siad)*glowa.rotation;
             if(jem)
             {
@@ -287,6 +309,84 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
                 }
                 else {kubek.localPosition=szklanka;kubek.localRotation=Quaternion.identity;}
             }
+        }
+    }
+
+    // A hard cut resets the camera solver. It must never sweep from one
+    // table through other guests, furniture or the serving counter.
+    int ujecie=-1;
+    void WyzerujKadrPosilku()
+    {
+        ujecie=-1;kadrKesa=kadrPodania=0f;kamera.Reset();
+    }
+    void UjeciePosilku(int id,Vector3 srodek,Vector3 rozmiar,Vector3 kierunek,Transform obiekt)
+    {
+        if(ujecie!=id){kamera.Reset();ujecie=id;}
+        kamera.Show(gracz,new Bounds(srodek,rozmiar*K),kierunek,obiekt,.82f,1.05f*K);
+    }
+    void KadrPosilkuDnia()
+    {
+        if(!gracz.view||brax==null||!brax.lawka)return;
+        Vector3 gora=Vector3.up;
+        // A seated pair is the opening shot. Keep the central aisle in
+        // the foreground, looking across the table rather than down a back.
+        if(siadanieDnia<1f)
+        {
+            var start=brax.lawka;
+            UjeciePosilku(0,start.position+K*(gora*.52f+start.forward*.93f),
+                new Vector3(1.45f,1.32f,2.6f),-start.right+gora*.32f,start);
+            return;
+        }
+        // Hold one side of the table across the reply. A reverse cut
+        // on each line would swap both faces left-to-right.
+        var rozmowy=ligaPosilku.Rozmowy;
+        if(rozmowy&&rozmowy.PrzyStoleTrwa&&rozmowy.MowiZawodnik>=0&&rozmowy.Adresat>=0)
+        {
+            int pierwszy=rozmowy.MowiZawodnik&~1;
+            var a=goscieDnia[pierwszy].lawka;var b=goscieDnia[pierwszy+1].lawka;
+            UjeciePosilku(40+pierwszy,(a.position+b.position)*.5f+gora*(.66f*K),
+                new Vector3(1.32f,1.24f,2.64f),-a.right+a.forward*.12f+gora*.18f,a);
+            return;
+        }
+        int adresat=dostawaDnia>=0?dostawaDnia:sprzatanieDnia;
+        if(adresat>=0&&obsluga.PrzyStole)
+        {
+            var miejsce=goscieDnia[adresat].lawka;
+            var cel=miejsce.position+K*(gora*.61f+miejsce.right*.22f+miejsce.forward*.12f);
+            UjeciePosilku(10+adresat+(sprzatanieDnia>=0?10:0),cel,new Vector3(1.58f,1.55f,1.62f),
+                -miejsce.right+miejsce.forward*.48f+gora*.26f,miejsce);
+            return;
+        }
+        if(PodanoDnia==goscieDnia.Length&&ZjedzonoDnia<goscieDnia.Length)
+        {
+            // Show the selected athlete's first bite and sip. Cut away
+            // to a pair at the other table in the middle of the meal.
+            bool para=wspolnyStol>=3.8f&&wspolnyStol<7.5f;
+            var g=brax;
+            if(para||!brax.zestaw)
+            {
+                float daleko=-1f;
+                for(int i=0;i<goscieDnia.Length;i++)
+                {
+                    if(zapisanoDnia[i])continue;
+                    float d=(goscieDnia[i].lawka.position-brax.lawka.position).sqrMagnitude;
+                    if(d>daleko){daleko=d;g=goscieDnia[i];}
+                }
+            }
+            var t=g.lawka;
+            var fokus=t.position+K*(gora*.55f+t.forward*(para?.93f:.31f));
+            var rozmiar=para?new Vector3(1.32f,1.29f,2.58f):new Vector3(1.09f,1.06f,1.04f);
+            UjeciePosilku(para?2:3,fokus,rozmiar,-t.right+t.forward*(para?.09f:.76f)+gora*.24f,t);
+            return;
+        }
+        // Do not insert a single frame of the corridor between cutaways.
+        if(obsluga.SkrotDrogi)return;
+        if(obsluga.PrzyWydawce||obsluga.WTrasie)
+        {
+            var os=obsluga.sala;
+            var bok=os.right*(obsluga.Sprzata?-1f:1f);
+            UjeciePosilku(obsluga.PrzyWydawce?4:5,obsluga.PunktKadru,
+                new Vector3(1.2f,1.56f,1.22f),bok-os.forward*.58f+gora*.24f,obsluga.transform);
         }
     }
 

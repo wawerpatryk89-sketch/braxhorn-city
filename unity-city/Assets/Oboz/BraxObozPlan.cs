@@ -141,7 +141,7 @@ public static class BraxObozPlan
     {
         get
         {
-            if (WerdyktyCzekaja) return "WERDYKTY TRENINGU · PODEJDŹ DO TABLICY";
+            if (WerdyktyCzekaja) return "WERDYKTY TRENINGU · KAMERA POKAŻE TABLICĘ WYNIKÓW";
             if (TurniejRozegrany) return OstatniWynik;
             if (!DzisWalki) return "KONIEC WALK DNIA · TABLICA WYNIKÓW";
             var m = Liga.NastepnyMeczGracza(Dzien);
@@ -250,10 +250,10 @@ public static class BraxObozPlan
     public static bool MoznaWalke(BraxLigaTabela.MeczTurnieju mecz) => mecz != null && DzisWalki && mecz.dzien == Dzien &&
         PoranekZakonczony && WszyscyPoPosilku(mecz.etap == 1 || mecz.etap == 3 ? Posilek.Sniadanie : Posilek.Obiad) && !mecz.rozegrany;
     public static string EtapDnia => !PoranekZakonczony ? "05:00 · POBUDKA I ZBIÓRKA" : !WszyscyPoBiegu ? "PORANNY BIEG · SERIE 4 + 4 + 2" :
-        !WszyscyPoPosilku(Posilek.Sniadanie) ? "ŚNIADANIE" : WerdyktyCzekaja ? "WERDYKTY TRENINGU · POTWIERDŹ TABLICĘ WYNIKÓW" :
+        !WszyscyPoPosilku(Posilek.Sniadanie) ? "ŚNIADANIE" : WerdyktyCzekaja ? "WERDYKTY TRENINGU · KAMERA POKAŻE TABLICĘ WYNIKÓW" :
         !WszyscyPoPierwszychZadaniach ? DzienTurniejowy ? "TURNIEJ · PIERWSZY BLOK" : "PIERWSZE DWA ZADANIA" :
         !WszyscyPoPosilku(Posilek.Obiad) ? "OBIAD" : !DzienUkonczony ? DzienTurniejowy ? "TURNIEJ · DRUGI BLOK" : !WszyscyZadaniaWykonane ? "DWA ZADANIA PO OBIADZIE" : "DWA SPARINGI KAŻDEGO ZAWODNIKA" :
-        !TablicaPrzyjeta ? "ODCZYT I POTWIERDZENIE TABLICY" : !WszyscyPoPosilku(Posilek.Kolacja) ? "KOLACJA" : !OgniskoZakonczone ? "NOCNE OGNISKO · PRZEMOWA TRENERA" : "DOMKI · SEN DO 05:00";
+        !TablicaPrzyjeta ? "WYNIKI DNIA · POKAZ NA TABLICY" : !WszyscyPoPosilku(Posilek.Kolacja) ? "KOLACJA" : !OgniskoZakonczone ? "NOCNE OGNISKO · PRZEMOWA TRENERA" : "DOMKI · SEN DO 05:00";
     public static int Zlote => D.zlote;
     public static int Brazowe=>D.braz;
     public static int Srebrne => D.srebrne;
@@ -382,7 +382,7 @@ public static class BraxObozPlan
     public static string Sen()
     {
         if (!DzienUkonczony) return "ODPOCZYNEK · " + EtapDnia;
-        if (!TablicaPrzyjeta) return "NAJPIERW ODCZYT I POTWIERDZENIE DNIA NA TABLICY";
+        if (!TablicaPrzyjeta) return "NAJPIERW POKAZ WYNIKÓW DNIA NA TABLICY";
         if (!WszyscyPoPosilku(Posilek.Kolacja)) return "NAJPIERW KOLACJA CAŁEJ DZIESIĄTKI";
         if (!OgniskoZakonczone) return "NAJPIERW NOCNE OGNISKO I PRZEMOWA TRENERA";
         string wynik;

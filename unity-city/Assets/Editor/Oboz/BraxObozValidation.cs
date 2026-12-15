@@ -16,6 +16,34 @@ public static class BraxObozValidation
         public string[] structuralErrors, sourceIssues;
         public string[] errors, manualChecks;
     }
+    static void CheckLogBenches(BraxObozMiejsceOgniska[] seats,List<string> errors)
+    {
+        const float scale=BraxObozSceneInfo.WorldScale;
+        const int layers=~((1<<8)|(1<<29));
+        Physics.SyncTransforms();
+        var groups=seats.GroupBy(s=>s.transform.parent).ToArray();
+        if(groups.Length!=8||groups.Count(g=>g.Count()==2)!=2||groups.Any(g=>g.Count()>2))
+            errors.Add("Ognisko wymaga ośmiu ław, z czego dwie są dwuosobowe");
+        foreach(var s in seats)
+        {
+            if(!s.miejsce||!s.wyjscie)continue;
+            var at=s.miejsce.transform.position;
+            var exit=s.wyjscie.position;
+            var toward=Vector3.ProjectOnPlane(s.ogien-at,Vector3.up);
+            var front=Vector3.ProjectOnPlane(exit-at,Vector3.up);
+            if(toward.magnitude<4.95f*scale||toward.magnitude>5.10f*scale||
+                Vector3.Dot(toward.normalized,s.miejsce.transform.forward)<.99f||
+                Vector3.Dot(toward.normalized,front.normalized)<.99f||
+                Mathf.Abs(front.magnitude-.78f*scale)>.02f*scale)
+                errors.Add("Ognisko: ustawienie miejsca lub dojścia "+s.numer);
+            if(Mathf.Abs(s.miejsce.surfaceY-at.y)>.005f*scale||
+                Mathf.Abs(at.y-exit.y-.45f*scale)>.03f*scale)
+                errors.Add("Ognisko: wysokość siedzenia "+s.numer+" względem gruntu");
+            if(Physics.OverlapCapsule(exit+Vector3.up*(.36f*scale),exit+Vector3.up*(1.5f*scale),
+                .29f*scale,layers,QueryTriggerInteraction.Ignore).Any(c=>c.gameObject.scene==s.gameObject.scene))
+                errors.Add("Ognisko: przeszkoda w miejscu wstawania "+s.numer);
+        }
+    }
     public static Report Check(BraxObozSceneInfo scene)
     {
         var errors = new List<string>();
@@ -59,9 +87,11 @@ public static class BraxObozValidation
                     !b.wyjscie||!b.drzwi||!b.przejscie||!b.prog||!b.drzwiSterownik))
                 errors.Add("Zakwaterowanie wymaga pięciu domków po dwa zmierzone łóżka z punktami wyjścia i drzwiami");
             var fireSeats=scene.GetComponentsInChildren<BraxObozMiejsceOgniska>(true);
+            BraxObozEnvironment.ValidateCampfire(scene.transform,errors);
             if(fireSeats.Length!=10 || fireSeats.Select(s=>s.numer).Distinct().Count()!=10 ||
                 fireSeats.Any(s=>s.numer<0||s.numer>=10||!s.miejsce||s.miejsce.lie||!s.wyjscie))
                 errors.Add("Ognisko wymaga dziesięciu różnych miejsc na istniejących balach i zmierzonych punktów wstawania");
+            CheckLogBenches(fireSeats,errors);
             for(int i=0;i<fireSeats.Length;i++)for(int j=i+1;j<fireSeats.Length;j++)
                 if(Vector3.ProjectOnPlane(fireSeats[i].transform.position-fireSeats[j].transform.position,Vector3.up).magnitude<.65f*1.294f)
                     errors.Add("Ognisko: miejsca "+fireSeats[i].numer+" i "+fireSeats[j].numer+" leżą zbyt blisko siebie");
