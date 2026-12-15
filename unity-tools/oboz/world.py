@@ -10,6 +10,7 @@ import subprocess
 import tarfile
 import tempfile
 from assets import OPENSSL, safe, digest
+from checkpoint_inputs import is_sidecar
 
 STATE = 'Assets/PlayableGenerated/Oboz/build-state.json'
 
@@ -59,7 +60,7 @@ def restore_plain(plain, project):
         with tarfile.open(plain, 'r:gz') as tar:
             for member in tar:
                 if (not member.isfile() or member.name in seen
-                        or not (permitted(member.name) or dependency_meta(member.name))):
+                        or not (permitted(member.name) or dependency_meta(member.name) or is_sidecar(member.name))):
                     raise ValueError('Unexpected checkpoint member')
                 dest = safe(stage, member.name); dest.parent.mkdir(parents=True, exist_ok=True)
                 with tar.extractfile(member) as src, dest.open('xb') as out:
@@ -70,6 +71,8 @@ def restore_plain(plain, project):
             raise ValueError('Missing completed camp state')
         records = manifest_records(stage / STATE)
         for name in seen:
+            if is_sidecar(name) and not matches(stage / name, records.get(name)):
+                raise ValueError('Unverified FBX sidecar')
             if not permitted(name) and not matches(stage / name, records.get(name)):
                 raise ValueError('Unverified dependency metadata')
             if safe(project, name).resolve() != project.resolve() / name:
@@ -78,6 +81,10 @@ def restore_plain(plain, project):
         for name in sorted(seen):
             target = safe(project, name); target.parent.mkdir(parents=True, exist_ok=True)
             staged = safe(stage, name)
+            if is_sidecar(name) and target.exists():
+                # An explicit input on the runner always wins. A mismatch is reported
+                # by the complete resume audit and checked again by the Unity editor.
+                continue
             if name.endswith('.meta') and target.exists():
                 if not can_complete_stub(project, name, target, staged, records):
                     continue
@@ -108,7 +115,13 @@ def run(mode, project, archive):
             paths = []
             for path in (project/'Assets').rglob('*'):
                 name = path.relative_to(project).as_posix()
-                if path.is_file() and (permitted(name) or (dependency_meta(name) and name in records)):
+                # Unity can unpack textures from FBX only on the original import.
+                # Transport those bytes with the encrypted checkpoint, never the entire source tree.
+                if is_sidecar(name) and name in records:
+                    if not matches(path, records[name]):
+                        raise ValueError('FBX texture differs from saved camp state')
+                    paths.append(path)
+                elif path.is_file() and (permitted(name) or (dependency_meta(name) and name in records)):
                     paths.append(path)
             with tarfile.open(plain, 'w:gz', compresslevel=3, dereference=True) as tar:
                 for path in sorted(paths):

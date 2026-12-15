@@ -57,6 +57,7 @@ jobs:
     timeout-minutes: 355
     env:
       GH_TOKEN: ${{ github.token }}
+      PIP_NO_CACHE_DIR: "1"
     steps:
       # Explicit manual signed update of Obóz APK #18; same com.braxhorn.oboz and key.
       # No first-install, no automatic source push trigger, no content-only ZIP.
@@ -109,12 +110,24 @@ jobs:
           run=api(f'repos/{repo}/actions/runs/{rid}')
           workflow='.github/workflows/oboz-unity-build.yml'
           source=run['head_sha']
-          # Same revision or at most two workflow-only repairs. Never cross a game change.
+          # At most two parents. Only the workflow or the reviewed transport-only
+          # repair below may differ. No game inputs, scenes or Unity code can change.
+          transport = {
+              'unity-tools/oboz/checkpoint_inputs.py': '4153c97290d8e50a2e1246e1ceb106d61d59c52e',
+              'unity-tools/oboz/world.py': 'fd2b751718154dfc4ce7ef7cd43011e6dc25acf6',
+              'unity-tools/oboz/tests/test_checkpoint_inputs.py': 'd9d6f7bbd4913cda30ae3876c4816eae7760f87f',
+          }
+          def compatible(older, newer):
+              changes=set(git('diff','--name-only','--no-renames',older,newer).splitlines())
+              if changes == {workflow}:
+                  return True
+              return (older=='0f56ed6c3b4fe029d54f7ce9da0ad0d4f3092fc4' and changes==set(transport)|{workflow}
+                      and all(git('rev-parse',newer+':'+path)==blob for path,blob in transport.items()))
           chain=git('rev-list','--first-parent','--max-count=3','HEAD').splitlines()
           source_ok=source in chain
           if source_ok:
               index=chain.index(source)
-              source_ok=all(git('diff','--name-only','--no-renames',older,newer)==workflow
+              source_ok=all(compatible(older,newer)
                             for newer,older in zip(chain[:index],chain[1:index+1]))
           # Run 80 completed the world upload before cancellation during post-build cache transfer.
           verified_cancel=(rid=='49480235050' and run['conclusion']=='cancelled'
@@ -432,6 +445,8 @@ jobs:
           done
           "$AAPT" version
           "$SIGNER" version
+          # Package installers have finished. Reclaim their temporary downloads on the ephemeral runner.
+          sudo apt-get clean
           df -B1 / "$GITHUB_WORKSPACE"
       - name: Profil pamięci obozu
         id: profile
@@ -583,9 +598,22 @@ jobs:
           KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
           KP: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         run: |
+          set -euo pipefail
           umask 077
           printf '%s' "$KS" | base64 -d > unity-city/braxhorn.keystore
           printf '%s' "$KP" > unity-city/braxhorn.keystore.pass
+          # Fail on a rotated or unreadable key before spending time in Unity.
+          fingerprint=$(keytool -exportcert -alias braxhorn -keystore unity-city/braxhorn.keystore -storepass:env KP | sha256sum | cut -d' ' -f1)
+          python3 - "$fingerprint" "$RUNNER_TEMP/previous/release-identity.json" <<'PY_CERT'
+          import json, sys
+          from pathlib import Path
+          sys.path.insert(0,'unity-tools/oboz')
+          from recover_apk import CERTIFICATE
+          old=Path(sys.argv[2])
+          if sys.argv[1]!=CERTIFICATE or (old.is_file() and sys.argv[1]!=json.loads(old.read_text())['signingCertificateSha256']):
+              raise ValueError('Camp keystore certificate mismatch')
+          print('BRAX_OBOZ_SIGNING certificate_matches=true')
+          PY_CERT
       - name: Przywróć zaszyfrowany świat zapisany przed APK
         if: ${{ inputs.resume_prepared_run == '' }}
         id: prepared_world_cache
@@ -629,6 +657,12 @@ jobs:
           rm -f -- "$archive" "$archive.json"
           rmdir "$folder"
           echo 'BRAXHORN_OBOZ_RESUME checkpoint restored; Unity will verify source and dependency hashes before APK'
+      - name: Obóz — porównaj wszystkie wejścia obu scen i odtwórz dokładne tekstury FBX
+        if: ${{ inputs.resume_prepared_run != '' }}
+        run: |
+          set -euo pipefail
+          python3 unity-tools/oboz/checkpoint_inputs.py --report build/ObozAndroid/checkpoint-inputs.json
+          df -B1 / "$GITHUB_WORKSPACE"
       - name: Obóz — szybka kontrola przygotowanej sceny
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: |
@@ -654,6 +688,10 @@ jobs:
                   p.tasks.withType(org.gradle.api.tasks.bundling.Zip).configureEach { archive ->
                       if (archive.name.endsWith('LocalLintAar')) {
                           archive.zip64 = true
+                          archive.doFirst {
+                              if (!archive.zip64) throw new GradleException("ZIP64 disabled for " + archive.path)
+                              archive.logger.lifecycle("BRAX_OBOZ_ZIP64 " + archive.path + " executing")
+                          }
                           archive.logger.lifecycle("BRAX_OBOZ_ZIP64 " + archive.path + " enabled")
                       }
                   }
@@ -747,6 +785,7 @@ jobs:
         run: |
           set -euo pipefail
           df -B1 / "$GITHUB_WORKSPACE"
+          du -sh unity-city/Library/Bee unity-city/Assets/PlayableGenerated/Oboz || true
           python3 - <<'PY_DISK'
           import os, shutil, sys
           sys.path.insert(0,'unity-tools/oboz')
