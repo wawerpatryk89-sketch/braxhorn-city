@@ -11,6 +11,8 @@ import tempfile
 from assets import safe, digest
 
 STATE = "Assets/PlayableGenerated/Oboz/build-state.json"
+LOCK = "Packages/packages-lock.json"
+PACKAGES = "Packages/manifest.json"
 SOURCE = ("Assets/Source/Prywatne/Oboz/", "Assets/Source/Public/Oboz/")
 EXTRA_ROOTS = ("Assets/Editor/Oboz/", "Assets/Oboz/Tablica3D/", "Assets/Resources/Oboz/TablicaPlansze/")
 CODE = {".cs", ".shader", ".cginc", ".hlsl", ".asmdef", ".asmref", ".rsp"}
@@ -125,16 +127,26 @@ def current_inputs(project):
             break
 
 
-def check(project, report=None):
+def check(project, report=None, bootstrap_80=False):
     project = project.resolve()
     data = json.loads(path_for(project, STATE).read_text(encoding="utf-8-sig"))
     items = records_for(data)
     paths = {name: path_for(project, name) for name in items}
     restored, issues = [], []
     names = {r["path"] for r in data["inputFiles"]}
+    pending = None
+    if bootstrap_80 and (not {LOCK, PACKAGES} <= names or not items[LOCK]["bytes"] or not report):
+        raise ValueError("Cannot verify Unity package bootstrap")
     with tempfile.TemporaryDirectory(dir=project.parent) as tmp:
         for name, path in sorted(paths.items()):
             if same(path, items[name]):
+                continue
+            # A clean #80 runner has no lock before Package Manager runs. An
+            # existing different lock always blocks. TryReuse hashes the lock
+            # as part of the original scene fingerprint before Android export.
+            if (bootstrap_80 and name == LOCK and not path.exists()
+                    and same(paths[PACKAGES], items[PACKAGES])):
+                pending = items[LOCK]
                 continue
             if is_sidecar(name) and not path.exists():
                 dest = Path(tmp) / str(len(restored))
@@ -148,11 +160,11 @@ def check(project, report=None):
             issues.append("extra " + name)
         result = dict(inputCount=len(names), dependencyCount=len(data["files"]),
                       checked=len(items), sidecars=sum(is_sidecar(k) for k in items),
-                      recoverable=len(restored), unresolved=len(issues),
+                      recoverable=len(restored), unresolved=len(issues), pendingUPM=int(pending is not None),
                       importerChecks=sum(issue.endswith(".meta") for issue in issues))
         if report:
             report.parent.mkdir(parents=True, exist_ok=True)
-            report.write_text(json.dumps(dict(result, differences=issues), indent=2) + "\n")
+            report.write_text(json.dumps(dict(result, differences=issues, lockRecord=items.get(LOCK)), indent=2) + "\n")
         print("BRAX_OBOZ_INPUT_AUDIT " + json.dumps(result, sort_keys=True), flush=True)
         for issue in issues:
             print("BRAX_OBOZ_REVIEW " + json.dumps(issue, ensure_ascii=True))
@@ -170,9 +182,23 @@ def check(project, report=None):
     return result
 
 
+def verify_lock(project, report):
+    # Use the input captured BEFORE opening Unity, not a rewritten build-state.
+    rec = json.loads(report.read_text())["lockRecord"]
+    if not rec or rec["path"] != LOCK or not same(path_for(project.resolve(), LOCK), rec):
+        raise ValueError("Unity package lock differs from the original scene")
+    print("BRAX_OBOZ_UPM_LOCK verified_sha256=" + rec["sha256"])
+
+
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
     parser.add_argument("--project", type=Path, default=Path("unity-city"))
     parser.add_argument("--report", type=Path)
+    group = parser.add_mutually_exclusive_group()
+    group.add_argument("--bootstrap-80", action="store_true")
+    group.add_argument("--verify-lock", action="store_true")
     args = parser.parse_args()
-    check(args.project, args.report)
+    if args.verify_lock:
+        verify_lock(args.project, args.report)
+    else:
+        check(args.project, args.report, args.bootstrap_80)

@@ -68,6 +68,119 @@ class CleanRunner(unittest.TestCase):
                       "commit", "--no-gpg-sign", "-qm", "clean checkout"]):
             subprocess.run(["git", *args], cwd=self.new.parent, check=True)
 
+    def forest_inputs(self):
+        textures, prototypes = [], []
+        self.state["inputFiles"].append(put(self.old, ci.PACKAGES, b"manifest"))
+        put(self.new, ci.PACKAGES, b"manifest")
+        self.state["inputFiles"].append(put(self.old, ci.LOCK, b"locked"))
+        for index, name in enumerate(sorted(world.ATLASES)):
+            self.importer(name, self.recipe, self.saved)
+            (self.new / name).unlink()
+            saved = self.raw + bytes([index])
+            rec = put(self.old, name, saved)
+            self.state["inputFiles"][-2] = rec
+            copy = "Assets/PlayableGenerated/Oboz/Vegetation/Billboard-" + str(index) + ".png"
+            put(self.old, copy, saved)
+            row = dict(bytes=rec["bytes"], sha256=rec["sha256"])
+            textures.append(dict(row, file=name[len(world.VEG):]))
+            prototypes.append(dict(billboard=dict(row, relativeFile=name[len(world.VEG):])))
+        catalog = dict(textures=textures, prototypes=prototypes, sourceInstallFileBytes=1000)
+        raw = lambda: (json.dumps(catalog, ensure_ascii=False, indent=2) + "\n").encode()
+        self.state["inputFiles"].append(put(self.old, world.CATALOG, raw()))
+        self.checkout()  # .meta files are tracked, renders are not.
+        for index, name in enumerate(sorted(world.ATLASES)):
+            rec = put(self.new, name, self.raw + b"fresh")
+            catalog["sourceInstallFileBytes"] += rec["bytes"] - textures[index]["bytes"]
+            for row in (textures[index], prototypes[index]["billboard"]):
+                row.update(bytes=rec["bytes"], sha256=rec["sha256"])
+        put(self.new, world.CATALOG, raw())
+
+    def old_forest_transfer(self):
+        # Reproduce the absence of generated inputs in the #80 archive.
+        with patch.object(world, "GENERATED", set()), patch.object(world, "is_sidecar", return_value=False):
+            put(self.old, ci.STATE, json.dumps(self.state).encode())
+            world.run("pack", self.old, self.base / "world.enc")
+        with patch.dict(os.environ, GITHUB_ACTIONS="true"):
+            world.run("restore-checked", self.new, self.base / "world.enc", exact_resume=True)
+
+    def test_83_all_six_differences_and_verified_upm_bootstrap(self):
+        self.forest_inputs()
+        self.old_forest_transfer()
+        report = self.base / "report.json"
+        with self.assertRaises(ValueError):
+            ci.check(self.new, report)
+        self.assertEqual(json.loads(report.read_text())["differences"], ["missing " + ci.LOCK])
+        result = ci.check(self.new, report, bootstrap_80=True)
+        self.assertEqual((result["pendingUPM"], result["recoverable"]), (1, 1))
+        with self.assertRaises(ValueError):
+            ci.verify_lock(self.new, report)
+        put(self.new, ci.LOCK, b"edited")
+        with self.assertRaises(ValueError):
+            ci.verify_lock(self.new, report)
+        with self.assertRaises(ValueError):
+            ci.check(self.new, report, bootstrap_80=True)
+        put(self.new, ci.LOCK, b"locked")
+        ci.verify_lock(self.new, report)
+        self.assertEqual(ci.check(self.new)["unresolved"], 0)
+
+    def test_new_world_retains_original_renders_without_unity_copies_and_lock(self):
+        self.forest_inputs()
+        for copy in (self.old / "Assets/PlayableGenerated/Oboz/Vegetation").glob("*.png"):
+            copy.unlink()
+        with patch.dict(os.environ, GITHUB_ACTIONS="true"):
+            self.transfer(exact=True)
+        self.assertEqual(ci.check(self.new)["pendingUPM"], 0)
+        for name in world.GENERATED:
+            self.assertEqual((self.new / name).read_bytes(), (self.old / name).read_bytes())
+
+    def test_unverified_old_copy_does_not_partially_install(self):
+        self.forest_inputs()
+        put(self.old, "Assets/PlayableGenerated/Oboz/Vegetation/Billboard-1.png", self.raw + b"x")
+        with self.assertRaisesRegex(ValueError, "byte-identical"):
+            self.old_forest_transfer()
+        for name in world.ATLASES:
+            self.assertEqual((self.new / name).read_bytes(), self.raw + b"fresh")
+        self.assertFalse((self.new / ci.STATE).exists())
+
+    def test_old_catalog_unrelated_change_rejected(self):
+        self.forest_inputs()
+        file = self.new / world.CATALOG
+        file.write_bytes(file.read_bytes().replace(b"1008", b"1009"))
+        with self.assertRaisesRegex(ValueError, "catalog"):
+            self.old_forest_transfer()
+
+    def test_tracked_render_not_replaced(self):
+        self.forest_inputs()
+        subprocess.run(["git", "add", "-f", sorted(world.ATLASES)[0]], cwd=self.new, check=True)
+        with self.assertRaisesRegex(ValueError, "authored input"):
+            self.old_forest_transfer()
+
+    def test_unsafe_or_changed_packages_rejected(self):
+        self.forest_inputs()
+        put(self.new, ci.PACKAGES, b"changed")
+        with self.assertRaisesRegex(ValueError, "package inputs"):
+            self.old_forest_transfer()
+        self.assertFalse((self.new / ci.LOCK).exists())
+
+    def test_untracked_local_render_preserved(self):
+        self.forest_inputs()
+        with patch.dict(os.environ, GITHUB_ACTIONS="false"):
+            with self.assertRaisesRegex(ValueError, "authored input"):
+                self.transfer(exact=True)
+        self.assertFalse((self.new / ci.LOCK).exists())
+
+    def test_nonexact_restore_leaves_local_render_and_package_files_alone(self):
+        self.forest_inputs()
+        self.transfer()
+        for name in world.ATLASES:
+            self.assertEqual((self.new / name).read_bytes(), self.raw + b"fresh")
+        self.assertFalse((self.new / ci.LOCK).exists())
+
+    def test_bootstrap_not_allowed_without_package_records(self):
+        self.transfer()
+        with self.assertRaisesRegex(ValueError, "bootstrap"):
+            ci.check(self.new, self.base / "report.json", bootstrap_80=True)
+
     def test_exact_resume_restores_verified_importers_and_old_fbx_together(self):
         forest = ci.SOURCE[0] + "environment/vegetation/forest.png"
         for name in (self.screen, forest):

@@ -13,6 +13,82 @@ from assets import OPENSSL, safe, digest
 from checkpoint_inputs import IMAGE, is_sidecar, path_for, records_for
 
 STATE = 'Assets/PlayableGenerated/Oboz/build-state.json'
+VEG = 'Assets/Source/Prywatne/Oboz/environment/vegetation/'
+CATALOG = VEG + 'authorized-tree-catalog.json'
+ATLASES = {VEG + 'billboards/' + tree + '_Billboard_Color.png'
+           for tree in ('pine_tree_01_b', 'tree_small_02')}
+LOCK = 'Packages/packages-lock.json'
+GENERATED = ATLASES | {CATALOG, LOCK}
+
+
+def repair_catalog(content, records):
+    # Old archives contain Unity's byte copies, but not the original render
+    # catalog. Only its two measured billboard entries can be reconstructed.
+    doc = json.loads(content)
+
+    def patch(row, key):
+        name = VEG + row[key]
+        if name not in ATLASES:
+            raise ValueError('Unexpected camp billboard')
+        rec = records[name]
+        delta = rec['bytes'] - row['bytes']
+        row.update(bytes=rec['bytes'], sha256=rec['sha256'])
+        return delta
+
+    for prototype in doc['prototypes']:
+        patch(prototype['billboard'], 'relativeFile')
+    for row in doc['textures']:
+        if row['file'].startswith('billboards/'):
+            doc['sourceInstallFileBytes'] += patch(row, 'file')
+    raw = (json.dumps(doc, ensure_ascii=False, indent=2) + '\n').encode()
+    rec = records[CATALOG]
+    if len(raw) != rec['bytes'] or hashlib.sha256(raw).hexdigest() != rec['sha256']:
+        raise ValueError('Forest catalog does not match the recorded scene')
+    return raw
+
+
+def generated_inputs(project, stage, seen, records):
+    required = GENERATED.intersection(records)
+    archived = GENERATED.intersection(seen)
+    if archived and archived != required:
+        raise ValueError('Partial generated checkpoint')
+    if required.intersection(ATLASES | {CATALOG}) and required != GENERATED:
+        raise ValueError('Incomplete forest checkpoint records')
+    pending = []
+    for name in sorted(required):
+        target = path_for(project, name)
+        if matches(target, records[name]):
+            continue
+        if name == LOCK:
+            manifest = 'Packages/manifest.json'
+            if target.exists() or not matches(path_for(project, manifest), records.get(manifest)):
+                raise ValueError('Changed Unity package inputs')
+            if not archived:
+                continue  # Preflight requires a lock except for #80, which used UPM.
+        if target.exists():
+            # Only untracked forest products on an exact, disposable CI replay.
+            tracked = subprocess.check_output(['git', '-C', str(project), 'ls-files', '--', name])
+            if tracked or os.environ.get('GITHUB_ACTIONS') != 'true':
+                raise ValueError('Cannot replace authored input: ' + name)
+        staged = path_for(stage, name)
+        if not archived:
+            staged.parent.mkdir(parents=True, exist_ok=True)
+            if name == CATALOG:
+                staged.write_bytes(repair_catalog(target.read_bytes(), records))
+            else:
+                copies = (stage / 'Assets/PlayableGenerated/Oboz/Vegetation').glob('Billboard-*.png')
+                original = next((p for p in copies if matches(p, records[name])), None)
+                if original is None:
+                    raise ValueError('No byte-identical original for ' + name)
+                shutil.copyfile(original, staged)
+        if not matches(staged, records[name]):
+            raise ValueError('Incorrect generated input: ' + name)
+        pending.append((staged, target))
+    # Validate the entire set before replacing any render or .meta file.
+    for staged, target in pending:
+        target.parent.mkdir(parents=True, exist_ok=True)
+        os.replace(staged, target)
+    print(f'BRAXHORN_OBOZ_CHECKPOINT generated_inputs_restored={len(pending)}')
 
 
 def matches(path, record):
@@ -98,7 +174,8 @@ def restore_plain(plain, project, exact_resume=False):
         with tarfile.open(plain, 'r:gz') as tar:
             for member in tar:
                 if (not member.isfile() or member.name in seen
-                        or not (permitted(member.name) or dependency_meta(member.name) or is_sidecar(member.name))):
+                        or not (permitted(member.name) or dependency_meta(member.name)
+                                or is_sidecar(member.name) or member.name in GENERATED)):
                     raise ValueError('Unexpected checkpoint member')
                 dest = safe(stage, member.name); dest.parent.mkdir(parents=True, exist_ok=True)
                 with tar.extractfile(member) as src, dest.open('xb') as out:
@@ -116,9 +193,11 @@ def restore_plain(plain, project, exact_resume=False):
                 raise ValueError('Unverified dependency metadata')
             if safe(project, name).resolve() != project.resolve() / name or (project / name).is_symlink():
                 raise ValueError('Refusing linked checkpoint target')
+        if exact_resume:
+            generated_inputs(project, stage, seen, records)
         completed = 0
         allowed = can_resume_importer if exact_resume else can_complete_stub
-        for name in sorted(seen):
+        for name in sorted(seen - GENERATED):
             target = safe(project, name); target.parent.mkdir(parents=True, exist_ok=True)
             staged = safe(stage, name)
             if is_sidecar(name) and target.exists():
@@ -157,6 +236,11 @@ def run(mode, project, archive, exact_resume=False):
                 raise ValueError('No completed camp generation')
             records = manifest_records(state)
             paths = []
+            for name in sorted(GENERATED.intersection(records)):
+                path = path_for(project, name)
+                if not matches(path, records[name]):
+                    raise ValueError('Generated input differs from completed camp state: ' + name)
+                paths.append(path)
             for path in (project/'Assets').rglob('*'):
                 name = path.relative_to(project).as_posix()
                 # Unity can unpack textures from FBX only on the original import.

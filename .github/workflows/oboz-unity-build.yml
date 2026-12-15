@@ -63,7 +63,7 @@ jobs:
       # No first-install, no automatic source push trigger, no content-only ZIP.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 4
+          fetch-depth: 5
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             .gitignore
@@ -110,8 +110,8 @@ jobs:
           run=api(f'repos/{repo}/actions/runs/{rid}')
           workflow='.github/workflows/oboz-unity-build.yml'
           source=run['head_sha']
-          # Only the pinned #80 replay may cross a third parent. Compare every
-          # transition, including the exact blobs for both transport repairs.
+          # Only the pinned #80 replay may cross the extra parents. Compare
+          # every transition, including the exact blobs of transport changes.
           transport = {
               'unity-tools/oboz/checkpoint_inputs.py': '4153c97290d8e50a2e1246e1ceb106d61d59c52e',
               'unity-tools/oboz/world.py': 'fd2b751718154dfc4ce7ef7cd43011e6dc25acf6',
@@ -122,20 +122,28 @@ jobs:
               'unity-tools/oboz/world.py': '3e6fec936953d203b7adbd5678030daea521d1a6',
               'unity-tools/oboz/tests/test_checkpoint_inputs.py': 'b3714c62d96ee1cf914551396fafc3e20d4a3dcf',
           }
+          generated = {
+              'unity-tools/oboz/checkpoint_inputs.py': '64ed8490fa7958a0b3218c77ca0f9faf2588e7c2',
+              'unity-tools/oboz/world.py': '98e274842ec692d93ee98ee1b124d8b90906c4cc',
+              'unity-tools/oboz/tests/test_checkpoint_inputs.py': 'fe1cadb21f38a6dfdd77667f820d823eb6fa43d8',
+          }
           parent81='0f56ed6c3b4fe029d54f7ce9da0ad0d4f3092fc4'
           parent82='27766a28ba278141adfd4dd5c9b3f8a04fce550d'
+          parent83='b89d4d63e34f2d1ee9ef63b1fe2be43953841069'
           def compatible(older, newer):
               changes=set(git('diff','--name-only','--no-renames',older,newer).splitlines())
               if changes == {workflow}:
                   return True
-              approved={parent81:transport, parent82:importers}.get(older)
+              approved={parent81:transport, parent82:importers, parent83:generated}.get(older)
               return (approved is not None and changes==set(approved)|{workflow}
                       and all(git('rev-parse',newer+':'+path)==blob for path,blob in approved.items()))
-          chain=git('rev-list','--first-parent','--max-count=4','HEAD').splitlines()
+          chain=git('rev-list','--first-parent','--max-count=5','HEAD').splitlines()
           source_ok=source in chain
           if source_ok:
               index=chain.index(source)
-              pinned80=(rid=='49480235050' and chain[1:]==[parent82,parent81,'20a5c2bb0e765e8e217f42dc648be1beccf9a384'])
+              lineage=[parent82,parent81,'20a5c2bb0e765e8e217f42dc648be1beccf9a384']
+              pinned80=(rid=='49480235050' and source==lineage[-1]
+                        and chain[1:] in (lineage,[parent83]+lineage))
               source_ok=(index<=2 or pinned80) and all(compatible(older,newer)
                         for newer,older in zip(chain[:index],chain[1:index+1]))
           # Run 80 completed the world upload before cancellation during post-build cache transfer.
@@ -446,6 +454,16 @@ jobs:
             case "$(realpath -e "$tool")" in /usr/local/lib/android/sdk/build-tools/*) ;; *) exit 1;; esac
           done
           # All host source tests and asset exports have finished. GameCI compiles inside its Android image.
+          if [[ "${RUNNER_ENVIRONMENT:-}" == github-hosted && "$(uname -s)" == Linux ]]; then
+            df -B1 / "$GITHUB_WORKSPACE"
+            for path in "$sdk/cmake" "$sdk/extras" /opt/hostedtoolcache/go /opt/hostedtoolcache/PyPy \
+                        /opt/hostedtoolcache/Ruby /usr/share/miniconda /usr/local/share/vcpkg /usr/share/dotnet/packs; do
+              if [[ -d "$path" && ! -L "$path" && "$(realpath -e "$path")" == "$path" ]]; then
+                sudo du -sx -B1 -- "$path"
+                sudo rm -rf --one-file-system -- "$path"
+              fi
+            done
+          fi
           for path in "$sdk/ndk" "$sdk/platforms" "$sdk/system-images" /usr/share/dotnet/sdk; do
             if [ -d "$path" ] && [ ! -L "$path" ]; then
               sudo du -sx -B1 -- "$path"
@@ -668,9 +686,14 @@ jobs:
           echo 'BRAXHORN_OBOZ_RESUME checkpoint restored; Unity will verify source and dependency hashes before APK'
       - name: Obóz — porównaj wszystkie wejścia obu scen i odtwórz dokładne tekstury FBX
         if: ${{ inputs.resume_prepared_run != '' }}
+        env:
+          RESUME_RUN: ${{ inputs.resume_prepared_run }}
         run: |
           set -euo pipefail
-          python3 unity-tools/oboz/checkpoint_inputs.py --report build/ObozAndroid/checkpoint-inputs.json
+          flags=()
+          if [[ "$RESUME_RUN" == 49480235050 ]]; then flags+=(--bootstrap-80); fi
+          python3 unity-tools/oboz/checkpoint_inputs.py --report build/ObozAndroid/checkpoint-inputs.json "${flags[@]}"
+          cp build/ObozAndroid/checkpoint-inputs.json "$RUNNER_TEMP/oboz-verified-inputs.json"
           df -B1 / "$GITHUB_WORKSPACE"
       - name: Obóz — szybka kontrola przygotowanej sceny
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
@@ -762,6 +785,8 @@ jobs:
           set -euo pipefail
           sudo chown -R "$(id -u):$(id -g)" build/ObozAndroid
           cp build/ObozAndroid/build-receipt.json build/ObozAndroid/scene-preparation-receipt.json
+          python3 unity-tools/oboz/checkpoint_inputs.py --report build/ObozAndroid/checkpoint-inputs.json
+          cp build/ObozAndroid/checkpoint-inputs.json "$RUNNER_TEMP/oboz-verified-inputs.json"
           python3 unity-tools/oboz/world.py pack --archive "$RUNNER_TEMP/oboz-prepared-world-next.tar.gz.enc"
           mv "$RUNNER_TEMP/oboz-prepared-world-next.tar.gz.enc" "$RUNNER_TEMP/oboz-prepared-world.tar.gz.enc"
           mv "$RUNNER_TEMP/oboz-prepared-world-next.tar.gz.enc.json" "$RUNNER_TEMP/oboz-prepared-world.tar.gz.enc.json"
@@ -836,6 +861,7 @@ jobs:
         id: apk_identity
         run: |
           set -euo pipefail
+          python3 unity-tools/oboz/checkpoint_inputs.py --verify-lock --report "$RUNNER_TEMP/oboz-verified-inputs.json"
           test -x "$AAPT" && test -x "$SIGNER"
           # Unity's container writes this output as root; the runner owns release verification.
           sudo chown -R "$(id -u):$(id -g)" build/ObozAndroid
