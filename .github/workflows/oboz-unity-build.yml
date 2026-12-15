@@ -63,7 +63,7 @@ jobs:
       # No first-install, no automatic source push trigger, no content-only ZIP.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 5
+          fetch-depth: 6
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             .gitignore
@@ -130,20 +130,25 @@ jobs:
           parent81='0f56ed6c3b4fe029d54f7ce9da0ad0d4f3092fc4'
           parent82='27766a28ba278141adfd4dd5c9b3f8a04fce550d'
           parent83='b89d4d63e34f2d1ee9ef63b1fe2be43953841069'
+          parent84='7a539b4adbbb950396f3cfbc0531aebdff707275'
+          resources = {
+              'unity-tools/updates/unity_runner_budget.py': 'b45b8e5326bf8d521b67f668cd0b3d1c527d5b94',
+              'unity-tools/updates/test_unity_runner_budget.py': 'da5a8bfeafef8642c7c57bb9a82bd3942b7364e0',
+          }
           def compatible(older, newer):
               changes=set(git('diff','--name-only','--no-renames',older,newer).splitlines())
               if changes == {workflow}:
                   return True
-              approved={parent81:transport, parent82:importers, parent83:generated}.get(older)
+              approved={parent81:transport, parent82:importers, parent83:generated, parent84:resources}.get(older)
               return (approved is not None and changes==set(approved)|{workflow}
                       and all(git('rev-parse',newer+':'+path)==blob for path,blob in approved.items()))
-          chain=git('rev-list','--first-parent','--max-count=5','HEAD').splitlines()
+          chain=git('rev-list','--first-parent','--max-count=6','HEAD').splitlines()
           source_ok=source in chain
           if source_ok:
               index=chain.index(source)
               lineage=[parent82,parent81,'20a5c2bb0e765e8e217f42dc648be1beccf9a384']
               pinned80=(rid=='49480235050' and source==lineage[-1]
-                        and chain[1:] in (lineage,[parent83]+lineage))
+                        and chain[1:] in (lineage,[parent83]+lineage,[parent84,parent83]+lineage))
               source_ok=(index<=2 or pinned80) and all(compatible(older,newer)
                         for newer,older in zip(chain[:index],chain[1:index+1]))
           # Run 80 completed the world upload before cancellation during post-build cache transfer.
@@ -189,6 +194,7 @@ jobs:
           python3 -m unittest discover -s unity-tools/validation -p 'test_*.py' -v
           python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
           python3 unity-tools/oboz/run_source_tests_strict.py
+          (cd unity-tools/updates && python3 -m unittest test_unity_runner_budget)
       - name: Sprawdź narzędzia Androida przed kompilacją
         run: |
           set -euo pipefail
@@ -730,8 +736,29 @@ jobs:
               }
           }
           GRADLE
+          # Stream counters into the live step. An abruptly lost runner cannot upload the final artifact.
+          cat > "$ctx/camp-stats.sh" <<'STATS'
+          if [[ "$0" == /entrypoint.sh && -z "${BRAX_STATS_STARTED:-}" ]]; then
+            export BRAX_STATS_STARTED=1
+            unset BASH_ENV
+            (
+              set +eu
+              while true; do
+                counters=$(awk 'FNR==1 {printf " %s=%s", FILENAME,$1}' /sys/fs/cgroup/memory.{current,max,swap.current,swap.max} 2>/dev/null)
+                oom=$(awk '$1=="oom_kill"{print $2}' /sys/fs/cgroup/memory.events 2>/dev/null)
+                host=$(awk '/^(MemAvailable|SwapFree):/{printf " %s%dMB",$1,$2/1024}' /proc/meminfo)
+                disk=$(df -BM --output=avail /github/workspace | tail -1 | tr -d ' M')
+                echo "BRAX_OBOZ_MONITOR utc=$(date -u +%T) disk_free_mb=$disk oom_kill=${oom:-unknown}$host$counters"
+                sleep 30
+              done
+            ) </dev/null &
+          fi
+          STATS
+          bash -n "$ctx/camp-stats.sh"
           cat > "$ctx/Dockerfile" <<'DOCKER'
           FROM unityci/editor:ubuntu-6000.0.58f2-android-3
+          COPY camp-stats.sh /opt/camp-stats.sh
+          ENV BASH_ENV=/opt/camp-stats.sh
           COPY oboz.init.gradle /opt/unity/Editor/Data/PlaybackEngines/AndroidPlayer/Tools/gradle/init.d/oboz.init.gradle
           DOCKER
           docker build --pull=false -t local/braxhorn-oboz:zip64 "$ctx"
@@ -834,6 +861,14 @@ jobs:
           PY_DISK
       - name: Obóz — rezerwa dysku i swap przed kompilacją APK
         run: python3 unity-tools/oboz/runner_resources.py enable
+      - name: Obóz — rezerwa dla łączności z GitHub Actions
+        id: player_budget
+        run: |
+          set -euo pipefail
+          for pid in $(pgrep -x 'Runner.Worker|Runner.Listener' || true); do
+            echo -900 | sudo tee "/proc/$pid/oom_score_adj" >/dev/null || echo '::warning::Nie ustawiono priorytetu usługi Actions'
+          done
+          python3 unity-tools/updates/unity_runner_budget.py oboz
       - name: Kompilacja APK obozu w nowym procesie Unity
         # Generation is complete in prepare_world above; this fresh editor is
         # required to reuse its verified state and cannot generate it again.
@@ -849,6 +884,9 @@ jobs:
           unityVersion: 6000.0.58f2
           targetPlatform: Android
           customImage: local/braxhorn-oboz:zip64
+          dockerCpuLimit: ${{ steps.player_budget.outputs.cpus }}
+          dockerMemoryLimit: ${{ steps.player_budget.outputs.ram }}
+          customParameters: -job-worker-count 2
           buildMethod: BraxObozBuild.BuildAndroidReviewPrepared
           androidExportType: androidPackage
           versioning: None
@@ -856,7 +894,9 @@ jobs:
       - name: Obóz — zwolnij tymczasowy swap po kompilacji APK
         if: ${{ !cancelled() }}
         continue-on-error: true
-        run: python3 unity-tools/oboz/runner_resources.py disable
+        run: |
+          cat "$RUNNER_TEMP/unity-budget.log" || true
+          python3 unity-tools/oboz/runner_resources.py disable
       - name: Weryfikacja gotowego podpisu, pakietu i wersji APK
         id: apk_identity
         run: |
@@ -1012,6 +1052,7 @@ jobs:
             build/ObozAndroid/*.json
             build/CampLifeReview/navigation-review.json
             build/QualityReview/*.json
+            ${{ runner.temp }}/unity-budget.log
             unity-city/Logs/
           if-no-files-found: ignore
           retention-days: 14
