@@ -45,10 +45,34 @@ class PamiecBuildu(unittest.TestCase):
         self.assertIn("BRAXHORN_PAMIEC_RAM szczyt", WF)
 
     def test_limit_pamieci_kontenera_unity(self):
-        # bolid 43165930897: --memory=15183m (domyślne 95 % RAM) → kontener RAM + swap ≈ 30 GB, zabity przy 30 GB
-        i = WF.index("id: unity_android"); j = WF.index("Pamiec RAM i swap w czasie buildu")
-        # #209: R1 potrzebuje 30g; pozostałe rejony zachowują 22g.
-        self.assertIn("dockerMemoryLimit: ${{ steps.rejon.outputs.rejon == 'miasto' && '30g' || '22g' }}", WF[i:j])
+        # #222: guard the actual RAM and swap assigned on a 16 GiB runner.
+        # An unconnected or smaller budget would recreate the old ~30 GiB ceiling.
+        import importlib.util
+        from unittest.mock import patch
+        path = ROOT / "unity-tools/updates/unity_runner_budget.py"
+        spec = importlib.util.spec_from_file_location("r1_budget", path)
+        guard = importlib.util.module_from_spec(spec)
+        spec.loader.exec_module(guard)
+        prepare = WF.index("id: player_budget")
+        start = WF.index("id: unity_android")
+        self.assertLess(prepare, start)
+        self.assertIn("python3 unity-tools/updates/unity_runner_budget.py miasto", WF[prepare:start])
+        step = WF[start:].split("\n    - name:", 1)[0]
+        self.assertRegex(step, r"dockerMemoryLimit:\s*\$\{\{\s*steps\.player_budget\.outputs\.ram\s*\|\|\s*'22g'\s*\}\}")
+        self.assertIn("steps.player_budget.outputs.cpus", step)
+        for swap_mib in (30720, 37887, 44032):
+            with self.subTest(swap_mib=swap_mib):
+                cpus, ram, total = guard.budget(4, 15983 << 20, swap_mib << 20)
+                self.assertTrue(1 <= cpus <= 3)
+                self.assertGreaterEqual(15983 - ram * 1024, 2048)
+                self.assertGreaterEqual(total, 40)
+                self.assertLessEqual(total - ram, swap_mib // 1024 - 2)
+                image = guard.IMAGES["miasto"]
+                replies = ["city", image + " /repo", "city", f"{ram << 30} {total << 30}"]
+                with patch.object(guard, "docker", side_effect=replies) as docker:
+                    self.assertTrue(guard.extend("/repo", image, ram, total))
+                    docker.assert_any_call("update", "--memory", f"{ram}g", "--memory-swap", f"{total}g", "city")
+                    self.assertEqual(docker.call_args.args[0], "inspect")
 
     def test_raport_pamieci_po_kompilacji_takze_przy_awarii(self):
         i = WF.index("id: unity_android"); j = WF.index("Pamiec RAM i swap w czasie buildu")

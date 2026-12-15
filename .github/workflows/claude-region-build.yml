@@ -246,9 +246,7 @@ jobs:
         python3 unity-tools/city-rebuild/check_brand_sources.py
 
 
-        sudo apt-get update -qq
-
-        sudo apt-get install -y --no-install-recommends ffmpeg
+        bash unity-tools/updates/ubuntu_packages.sh ffmpeg
 
         python3 unity-tools/nova-audio/prepare.py
 
@@ -652,9 +650,7 @@ jobs:
         python3 unity-tools/city-rebuild/check_brand_sources.py
 
 
-        sudo apt-get update -qq
-
-        sudo apt-get install -y --no-install-recommends ffmpeg
+        bash unity-tools/updates/ubuntu_packages.sh ffmpeg
 
         python3 unity-tools/nova-audio/prepare.py
 
@@ -1862,9 +1858,7 @@ jobs:
         python3 unity-tools/city-rebuild/check_brand_sources.py
 
 
-        sudo apt-get update -qq
-
-        sudo apt-get install -y --no-install-recommends ffmpeg
+        bash unity-tools/updates/ubuntu_packages.sh ffmpeg
 
         python3 unity-tools/nova-audio/prepare.py
 
