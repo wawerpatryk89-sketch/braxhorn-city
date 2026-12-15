@@ -167,8 +167,18 @@ class KodUnity(unittest.TestCase):
         self.assertRegex(s, r"if \(!BraxPostep\.Wznowienie\)\s*\{\s*Rep = new Report\(\);\s*Rnd = new System\.Random\(20261030\);")
         # przed ogonem rejonu strażnik z zapasem na obróbkę miasta
         self.assertIn("BraxPostep.PrzedKrokiem(\"(po krokach rejonu", s)
-        names = re.findall(r'Step\("([^"]+)"', s)
-        self.assertEqual(len(names), len(set(names)), "nazwy kroków muszą być jednoznaczne (lista gotowych kroków)")
+        variants = [s]
+        if "BraxBydgoszcz.OsiedleGeometria(root)" in s:
+            # #209: te same dwa końcowe kroki są w rozłącznych gałęziach if/else.
+            before, split = s.split("if (BraxPostep.Aktywny)", 1)
+            staged, rest = split.split("\n            else\n            {", 1)
+            single, after = rest.split("\n            }", 1)
+            self.assertIn("BraxBydgoszcz.OsiedleGeometria(root)", staged)
+            self.assertIn("BraxBydgoszcz.Apply(root)", single)
+            variants = [before + branch + after for branch in (staged, single)]
+        for variant in variants:
+            names = re.findall(r'Step\("([^"]+)"', variant)
+            self.assertEqual(len(names), len(set(names)), "nazwy kroków muszą być jednoznaczne w każdym przebiegu")
 
     def test_ogon_renowacji_i_miasta(self):
         r = czytaj("Editor/CityRebuild/BraxCityRebuild.cs")
@@ -198,12 +208,22 @@ class KodUnity(unittest.TestCase):
     def test_wznowienie_przed_siatkami(self):
         g = czytaj("Editor/BraxGymBuild.cs")
         etap = g[g.index("static void BuildZPostepu("):g.index("static void PrzygotujPrzedSiatkami(")]
-        self.assertIn("if(!BraxPostep.Pomin(BraxPostep.PoOprawach)) BraxCityBuild.KontynuujMiasto", etap)
+        after_market = "const string PoMarkecie" in etap
+        guard = " && !BraxPostep.Pomin(PoMarkecie)" if after_market else ""
+        self.assertIn("if(!BraxPostep.Pomin(BraxPostep.PoOprawach)" + guard + ") BraxCityBuild.KontynuujMiasto", etap)
         ogon = g[g.index("static void OgonBuildu("):]
-        granice = ["if(!BraxPostep.Pomin(BraxPostep.PoOprawach))", "PrzygotujPrzedSiatkami(",
-                   "BraxPostep.OddzielSiatki()", "BraxPostep.KoniecPrzebiegu(", "return;", "BraxClaudeSiatki.Apply("]
-        miejsca = [ogon.index(m) for m in granice]
-        self.assertEqual(miejsca, sorted(miejsca))
+        granice = ["if(!BraxPostep.Pomin(BraxPostep.PoOprawach))", "PrzygotujPrzedSiatkami("]
+        if after_market:
+            granice += ["PoKroku(PoMarkecie, true)", "BraxPostep.KoniecPrzebiegu(", "return;",
+                        "KontrolePoMarkecie(scene,fullCity,osiedle)"]
+        if "const string PoSzybachR1" in etap:
+            self.assertIn("if(!BraxPostep.Pomin(PoSzybachR1))", ogon[:ogon.index("KontrolePoMarkecie(")])
+            granice += ["BraxPostep.WolneGB() < BraxPostep.CiezkiKrokGB", "PoKroku(PoSzybachR1, true)",
+                        "BraxPostep.KoniecPrzebiegu(", "return;", "OprawyPoKontrolachR1(scene,fullCity,osiedle)"]
+        granice += ["BraxPostep.OddzielSiatki()", "BraxPostep.KoniecPrzebiegu(", "return;", "BraxClaudeSiatki.Apply("]
+        offset = 0
+        for marker in granice:
+            offset = ogon.index(marker, offset) + len(marker)
         self.assertIn("BraxRejonBuildu.EtapamiR1", g)
         self.assertIn("PoKroku(PoOprawach, true)", czytaj("Editor/Claude/BraxPostep.cs"))
 
@@ -228,7 +248,7 @@ class KodUnity(unittest.TestCase):
         b = czytaj("Editor/Claude/Region/BraxBydgoszcz.cs")
         w = b[b.index("static void Wczytaj(Transform cityRoot"):]
         w = w[:w.index("int barier = Bezpiecznie(")]
-        petla = w[w.index("for (int s = 0; s < ns; s++)"):w.index("AssetDatabase.StartAssetEditing();")]
+        petla = w[w.index("foreach (var r in BraxR1StadionDane.Rekordy(daneBYD, ns, sciezka))"):w.index("AssetDatabase.StartAssetEditing();")]
         self.assertNotIn("BraxZapisAssetu.Utworz(mesh", petla, "siatki Bydgoszczy zapisywane razem po pętli, nie po jednej")
         self.assertIn("doZapisu.Add(new KeyValuePair<Mesh, string>(mesh", petla)
         self.assertLess(w.index("AssetDatabase.StartAssetEditing();"), w.index("BraxZapisAssetu.Utworz(kv.Key, kv.Value)"))
@@ -243,6 +263,42 @@ except ImportError:  # pragma: no cover
 
 @unittest.skipIf(yaml is None, "PyYAML")
 class Workflow(unittest.TestCase):
+    def test_encrypted_world_handoff_requires_exact_bytes(self):
+        handoff = next(s for s in self.steps if s.get("id") == "world_handoff")
+        upload = next(s for s in self.steps if s.get("id") == "world_artifact")
+        self.assertEqual(upload["with"]["compression-level"], 0)
+        self.assertEqual(len(upload["with"]["path"].splitlines()), 2)
+        name = upload["with"]["name"]
+        for pattern, value in (("github.run_id", "220"), ("github.run_attempt", "2"), ("github.sha", "a"*40)):
+            name = name.replace("${{ " + pattern + " }}", value)
+        # Użyj identycznego skryptu pobrania, ale bez dotykania zdalnego repozytorium.
+        fake = """
+gh() {
+    if [ "$1" = api ]; then echo 2; return; fi
+    test "$1 $2 $3" = 'run download 220'
+    test "$7" = "$EXPECTED_NAME"
+    out="$9/city-world.tar.zst.enc"
+    printf '%s' encrypted > "$out"
+    sha256sum "$out" | cut -d' ' -f1 > "$out.sha256"
+    case "$CASE" in
+      corrupt) printf x >> "$out";;
+      missing) rm "$out";;
+      checksum) printf bad > "$out.sha256";;
+      link) mv "$out" "$out.src"; ln -s "$out.src" "$out";;
+    esac
+}
+"""
+        for case in ("exact", "corrupt", "missing", "checksum", "link", "wrong-sha", "wrong-run"):
+            with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
+                env = dict(os.environ, RUNNER_TEMP=folder, GITHUB_OUTPUT=folder+"/out", CASE=case,
+                           GITHUB_REPOSITORY="fixture/repo", EXPECTED_NAME=name,
+                           PREVIOUS="221" if case == "wrong-run" else "220",
+                           GITHUB_SHA=("b" if case == "wrong-sha" else "a")*40)
+                proc = subprocess.run(["bash", "-c", fake + handoff["run"]], cwd=folder, env=env, capture_output=True)
+                self.assertEqual(proc.returncode == 0, case == "exact", proc.stderr)
+                self.assertEqual(Path(folder, "city-world.tar.zst.enc").exists(), case == "exact")
+                self.assertEqual(Path(folder, "out").exists(), case == "exact")
+
     def test_numer_wyslanego_zapisu_w_bash(self):
         step = next(s["run"] for s in self.steps if s.get("id") == "postep_save")
         start = step.index("if [ -f build/Android/etap-postep.txt ]; then")

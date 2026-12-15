@@ -857,9 +857,31 @@ jobs:
         fi
         du -sh unity-city/Library unity-city/Library/Bee 2>/dev/null || true
         df -h / | tail -1
+    - name: R1 — odbierz zaszyfrowany świat z poprzedniej maszyny
+      id: world_handoff
+      if: inputs.wznow == 'swiat' && steps.rejon.outputs.rejon == 'miasto' && inputs.zapis_zrodel != ''
+      continue-on-error: true
+      env:
+        GH_TOKEN: ${{ github.token }}
+        PREVIOUS: ${{ inputs.zapis_zrodel }}
+      run: |
+        set -euo pipefail
+        [[ "$PREVIOUS" =~ ^[1-9][0-9]*$ ]]
+        attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS" --jq '.run_attempt')
+        [[ "$attempt" =~ ^[1-9][0-9]*$ ]]
+        dir=$(mktemp -d "$RUNNER_TEMP/r1-world.XXXXXXXX")
+        trap 'rm -rf -- "$dir"' EXIT
+        gh run download "$PREVIOUS" --repo "$GITHUB_REPOSITORY" --name "r1-world-$PREVIOUS-$attempt-$GITHUB_SHA" --dir "$dir"
+        file=city-world.tar.zst.enc
+        [[ -s "$dir/$file" && ! -L "$dir/$file" && -f "$dir/$file.sha256" && ! -L "$dir/$file.sha256" ]]
+        expected=$(cat "$dir/$file.sha256")
+        [[ "$expected" =~ ^[a-f0-9]{64}$ ]]
+        echo "$expected  $dir/$file" | sha256sum --check --strict
+        mv "$dir/$file" "$RUNNER_TEMP/$file"
+        echo 'verified=true' >> "$GITHUB_OUTPUT"
     - name: Zaszyfrowany checkpoint miasta - odczyt
       id: world_cache
-      if: steps.rejon.outputs.pamiec == 'tak'
+      if: steps.rejon.outputs.pamiec == 'tak' && steps.world_handoff.outputs.verified != 'true'
       continue-on-error: true
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
       with:
@@ -945,11 +967,16 @@ jobs:
         # 12.11 (bolid 43141049997: exit 137 przy 15 GB RAM + 14 GB swap, pełny import Library po zmianie manifestu):
         # 28 GB pliku wymiany (na dysku jest ~108 GB wolne po sprzątaniu), awaryjnie 12 GB jak dotąd.
         if [ "${{ steps.rejon.outputs.rejon }}" = miasto ]; then
+          # Po eksporcie końcowym zwolnij tylko tymczasową instalację z tego zadania.
+          rm -f -- /tmp/blender-4.2.3-linux-x64.tar.xz
+          rm -rf -- /tmp/blender-4.2.3-linux-x64
           # #209: skok swap 12.6 -> 21.5 GB podczas zapisu Bydgoszczy.
           # Rezerwa dysku obejmuje obraz Unity, przyrost Library i migawkę.
           available=$(( $(df -B1 --output=avail / | tail -1) / 1073741824 ))
           swap_gib=$(( available - 24 ))
           if [ "$swap_gib" -gt 40 ]; then swap_gib=40; fi
+          # Gotowy świat nie wymaga już generowania. Zachowaj miejsce na pliki eksportu Gradle.
+          if [ "${{ steps.world_restore.outputs.restored }}" = true ] && [ "$swap_gib" -gt 28 ]; then swap_gib=28; fi
           if [ "$swap_gib" -lt 28 ]; then echo '::error::Za mało dysku na bezpieczne wznowienie R1 (28 GiB swap + 24 GiB rezerwy)'; exit 1; fi
           sudo fallocate -l "${swap_gib}G" /swapfile-unity
           sudo chmod 600 /swapfile-unity
@@ -966,15 +993,18 @@ jobs:
         # procesy runnera chronione przed zabójcą OOM (przy braku pamięci jądro zabija Unity, a runner zostaje i zapisuje postęp)
         for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
         pgrep -fa 'Runner.Listener|Runner.Worker' | cut -c1-120 || true
-        # pomiar pamięci co minutę przez cały build (raport w kroku po kompilacji): czas, RAM użyty, swap użyty, największy proces
+        # pomiar pamięci co 10 sekund przez cały build (raport w kroku po kompilacji): czas, RAM użyty, swap użyty, największy proces
         cat > "$RUNNER_TEMP/pamiec.sh" <<'SH'
         #!/bin/bash
         while true; do
           read -r _ mt mu _ < <(free -m | awk '/^Mem:/{print $1, $2, $3}')
           su=$(free -m | awk '/^Swap:/{print $3}')
           top=$(ps -eo rss=,comm= --sort=-rss | head -1 | awk '{printf "%s %d MB", $2, $1/1024}')
-          echo "$(date -u +%H:%M) RAM ${mu}/${mt} MB, swap ${su} MB, największy: ${top}" >> "$RUNNER_TEMP/pamiec.log"
-          sleep 60
+          poz=$(awk '/^SwapFree:/{print int($2/1024)}' /proc/meminfo)
+          oom=$(awk '$1=="oom_kill"{print $2}' /proc/vmstat)
+          disk=$(df -BM --output=avail / | tail -1 | tr -d ' M')
+          echo "$(date -u +%H:%M:%S) RAM ${mu}/${mt} MB, swap ${su} MB, największy: ${top}, swap_free_mb=$poz oom_kill=$oom disk_free_mb=$disk" >> "$RUNNER_TEMP/pamiec.log"
+          sleep 10
         done
         SH
         chmod +x "$RUNNER_TEMP/pamiec.sh"
@@ -1125,6 +1155,19 @@ jobs:
         test "$(git hash-object 'unity-city/Assets/Editor/Claude/BraxKontrolaZakamarkow.cs')" = '7da8129184ebf7b8ad48c787a8c4179c60aaf7be'
         git apply --check unity-tools/updates/r1-checkpoint-218.patch
         git apply unity-tools/updates/r1-checkpoint-218.patch
+        # #220: kontrole i oprawy na osobnych maszynach przy małej rezerwie pamięci.
+        # Weryfikacja plików po obu poprzednich poprawkach, przed startem edytora.
+        test "$(git hash-object unity-city/Assets/Editor/BraxGymBuild.cs)" = 2f26d891968ea99e4159bb23b84f1b4b135616a4
+        test "$(git hash-object unity-city/Assets/Editor/Claude/BraxPostep.cs)" = 0ec7d3531dc1c6ff2ffbc118fa7c4794ddf8520e
+        test "$(git hash-object unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs)" = 74dfa58ac16f76fad5acd4cd05072cd76c7920fa
+        test "$(git hash-object unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs)" = f58143fa4eb596fba8f1342a6544c4e6ec27f76b
+        test "$(git hash-object unity-city/Assets/Editor/BraxRejonBuildu.cs)" = fd455921efd8fdeab278007f7c7dd23c35ae0551
+        test "$(git hash-object unity-city/Assets/Editor/Claude/BraxBrakujaceSkrypty.cs)" = 1b7f393d8959c2547f66c7d1c5b283866bda8942
+        test "$(git hash-object unity-tools/updates/r1-checkpoint-220.patch)" = e518bf155bed65fdc477cceb963dac1c39b3cef2
+        git apply --check unity-tools/updates/r1-checkpoint-220.patch
+        git apply unity-tools/updates/r1-checkpoint-220.patch
+        (cd unity-tools/updates && python3 -m unittest test_postep_miasta.KodUnity test_world_checkpoint)
+        echo 'BRAX_R1_LIGHTS checkpoint=conditional texture_reference_filter=true'
         python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets/Editor
         echo 'BRAX_R1_CHECKPOINT_MEMORY overlay=applied original_source_verified=true'
         echo 'BRAX_R1_MARKET checkpoint=enabled collider_batch=96'
@@ -1220,7 +1263,8 @@ jobs:
         mkdir -p "$RUNNER_TEMP/postep"
         touch "$RUNNER_TEMP/postep/postep-koniec"
         pid=$(cat "$RUNNER_TEMP/postep-wysylacz.pid" 2>/dev/null || true)
-        if [ -f unity-city/Assets/PlayableGenerated/pamiec-rejonu.json ]; then
+        if [ -f unity-city/Assets/PlayableGenerated/pamiec-rejonu.json ] &&
+           python3 unity-tools/updates/world_checkpoint.py --zone "${{ steps.rejon.outputs.rejon }}" --key "$WORLD_KEY" | grep -q '^BRAXHORN_GENERATION_CHECKPOINT valid=true '; then
           echo 'BRAXHORN_POSTEP_CI świat gotowy (znacznik zapisany) — zapis postępu niepotrzebny'
           [ -z "$pid" ] || kill "$pid" 2>/dev/null || true
         else
@@ -1267,8 +1311,8 @@ jobs:
         [ -f "$f" ] || { echo 'brak pomiaru pamieci'; exit 0; }
         echo "BRAXHORN_PAMIEC_RAM szczyt (RAM + swap):"
         awk '{split($3,a,"/"); s=$6; if (a[1]+s > m) {m=a[1]+s; l=$0}} END {print l}' "$f"
-        echo "co 10 minut:"; awk 'NR % 10 == 1' "$f"
-        echo "ostatnie 15 minut:"; tail -15 "$f"
+        echo "co 10 minut:"; awk 'NR % 60 == 1' "$f"
+        echo "ostatnie 15 minut:"; tail -90 "$f"
     - name: Zachowaj log Unity i pomiary etapow (takze przy awarii)
       if: always()
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -1276,6 +1320,7 @@ jobs:
         name: android-build-diagnostics-${{ github.run_id }}
         path: |
           unity-city/Logs/
+          ${{ runner.temp }}/pamiec.log
           build/Android/*.log
           build/Android/*-validation.json
           ${{ runner.temp }}/wyslane/*-validation.json
@@ -1374,7 +1419,23 @@ jobs:
         [ -n "$KLUCZ" ] || { echo 'Brak klucza: nie zapisano checkpointu'; exit 0; }
         python3 unity-tools/claude/android_build_cache.py pack --world-only --scope "6000.0.58f2-Android-$ZONE" --key "$WORLD_KEY" | zstd -T2 -3 | \
           openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ -out "$RUNNER_TEMP/city-world.tar.zst.enc"
+        file="$RUNNER_TEMP/city-world.tar.zst.enc"
+        test -s "$file"
+        sha256sum "$file" | cut -d' ' -f1 > "$file.sha256"
         echo 'saved=true' >> "$GITHUB_OUTPUT"
+    - name: R1 — zachowaj zaszyfrowany świat niezależnie od pamięci podręcznej
+      id: world_artifact
+      if: ${{ !cancelled() && steps.world_pack.outputs.saved == 'true' && steps.rejon.outputs.rejon == 'miasto' }}
+      continue-on-error: true
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: r1-world-${{ github.run_id }}-${{ github.run_attempt }}-${{ github.sha }}
+        path: |
+          ${{ runner.temp }}/city-world.tar.zst.enc
+          ${{ runner.temp }}/city-world.tar.zst.enc.sha256
+        compression-level: 0
+        retention-days: 7
+        if-no-files-found: error
     - name: Zapisz zaszyfrowany checkpoint miasta
       id: world_save
       if: ${{ !cancelled() && steps.world_pack.outputs.saved == 'true' }}
@@ -1439,7 +1500,8 @@ jobs:
         POSTEP_ODCZYT: ${{ steps.postep_restore.outputs.restored }}
         POSTEP_WYSLANY: ${{ steps.postep_save.outputs.wyslany }}
         POSTEP_WYNIK: ${{ steps.postep_save.outcome }}
-        SWIAT_WYNIK: ${{ steps.world_save.outcome }}
+        SWIAT_WYNIK: ${{ steps.world_artifact.outputs.artifact-id != '' && 'success' || steps.world_save.outcome }}
+        SWIAT_PLIK: ${{ steps.world_artifact.outputs.artifact-id }}
         REJON_ETAPU: ${{ steps.rejon.outputs.rejon }}
       run: |
         {
@@ -1449,6 +1511,7 @@ jobs:
           fi
           echo "- Kontynuacja z zapisu postępu w tym przebiegu: ${POSTEP_ODCZYT:-false}; ostatni wysłany zapis postępu: ${POSTEP_WYSLANY:-brak}"
           [ "$ETAP1" != true ] || echo "### Etap świata bez APK. Wynik zapisu całego świata: $SWIAT_WYNIK"
+          [ -z "$SWIAT_PLIK" ] || echo "- Zaszyfrowany zapis świata R1, identyfikator $SWIAT_PLIK"
           echo '### Pamięć budowania'
           echo "- Przywrócona Library: ${RESTORED:-false}"
           echo "- Gotowy świat z identycznych źródeł: ${WORLD:-false}"
@@ -1473,7 +1536,7 @@ jobs:
         POSTEP: ${{ steps.etap.outputs.postep }}
         WYSLANY_ZAPIS: ${{ steps.postep_save.outputs.wyslany }}
         SWIAT: ${{ steps.etap.outputs.etap1 }}
-        ZAPIS_SWIATA: ${{ steps.world_save.outcome }}
+        ZAPIS_SWIATA: ${{ steps.world_artifact.outputs.artifact-id != '' && 'success' || steps.world_save.outcome }}
         WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
         WZNOW: ${{ inputs.wznow }}
       run: |

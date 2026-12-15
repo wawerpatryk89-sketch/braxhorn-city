@@ -34,6 +34,19 @@ class CheckpointTests(unittest.TestCase):
     def test_complete_generation_accepted_without_apk(self):
         self.assertEqual(checkpoint.validate(self.root, "osiedle", "source-key"), (1, 1))
 
+    def test_city_requires_both_premium_reports_before_apk(self):
+        self.data["rejon"] = "miasto"
+        self.save()
+        for name in ("unity-premium-report.json", "source-refinements.json"):
+            path = "Assets/Source/Premium/" + name
+            for content in (None, ""):
+                if content is not None:
+                    self.write(path, content)
+                with self.assertRaisesRegex(ValueError, name):
+                    checkpoint.validate(self.root, "miasto", "source-key")
+            self.write(path, "{}")
+        self.assertEqual(checkpoint.validate(self.root, "miasto", "source-key"), (1, 1))
+
     def test_stale_and_other_zone_checkpoint_rejected(self):
         for zone, key in (("miasto", "source-key"), ("osiedle", "changed-key")):
             with self.assertRaises(ValueError):

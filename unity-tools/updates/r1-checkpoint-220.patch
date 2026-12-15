@@ -1,0 +1,429 @@
+diff --git a/unity-city/Assets/Editor/BraxGymBuild.cs b/unity-city/Assets/Editor/BraxGymBuild.cs
+index 2f26d89..786531c 100644
+--- a/unity-city/Assets/Editor/BraxGymBuild.cs
++++ b/unity-city/Assets/Editor/BraxGymBuild.cs
+@@ -584,6 +584,7 @@ public static class BraxGymBuild
+     }
+ 
+     const string PoMarkecie = "R1: gotowa siłownia i supermarket przed kontrolą wnętrz";
++    const string PoSzybachR1 = "R1: po kontroli wnętrz, dróg, drzew i szyb";
+ 
+     static void PrzygotujPrzedSiatkami(UnityEngine.SceneManagement.Scene scene,GameObject gym,GameObject solids,BraxGymPlayer runtime,bool fullCity,bool renovation,bool osiedle)
+     {
+@@ -638,6 +639,7 @@ public static class BraxGymBuild
+         if(BraxPostep.Aktywny) BraxPostep.PorzadkiR1("po kontroli supermarketu");
+         if(fullCity&&!osiedle)try{BraxMiastoDrogi.Zastosuj(scene);}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_DROGI_R1: "+e);}
+         if(fullCity&&!osiedle)try{BraxAudytTekstur.Wykonaj(scene);}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_BEZ_TEKSTURY: "+e);}   // 7.12: lista powierzchni bez tekstur (tylko odczyt)
++        if(BraxPostep.Aktywny) BraxPostep.PorzadkiR1("po drogach i audycie tekstur");
+         if(fullCity&&!osiedle)try{BraxKontrola.Wszystko(scene,"miasto");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrole jakości (miasto): "+e);}
+         // MIASTO R1 16.11 13:57 (właściciel: „żadnej farby wiszącej nad powierzchnią. Licznik nakladki=0 przed oddaniem gałęzi”):
+         // licznik po WSZYSTKICH kontrolach (także po rozsuwaniu warstw przez kontrolę migotania) — BRAXHORN_NAKLADKI
+@@ -651,7 +653,14 @@ public static class BraxGymBuild
+         if(fullCity&&!osiedle)try{BraxMisyDrzew.Wykonaj(scene);}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_MISY_DRZEW: "+e);}
+         // C4 (2.11, „szyby globalnie”): szkło bez mleka — przezroczyste z odbiciem nieba, fasady bez wnętrza refleksyjne (BRAXHORN_SZYBY)
+         if(fullCity&&!osiedle)try{BraxSzyby.Wykonaj(scene,"miasto");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: szyby (miasto): "+e);}
+-        if(!osiedle)try{BraxClaudeBezSwiecenia.Apply(scene,fullCity?"miasto":"silownia");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: bez świecenia (miasto): "+e);}
++    }
++
++    static void OprawyPoKontrolachR1(UnityEngine.SceneManagement.Scene scene,bool fullCity,bool osiedle)
++    {
++        if(!osiedle)try{BraxClaudeBezSwiecenia.Apply(scene,fullCity?"miasto":"silownia");}
++        catch(Exception e) when (!BraxPostep.Aktywny || !(e is IOException || e is UnauthorizedAccessException || e is OutOfMemoryException))
++        { Debug.LogWarning("DO POPRAWKI: bez świecenia (miasto): "+e); }
++        BraxPostep.SprawdzZapisyR1();
+         // 9.11 (właściciel: wyspa/arena z buildu 6.11): oprawy areny po globalnej obróbce świateł (metoda nie rzuca; Krok loguje ostrzeżenie).
+         if(fullCity&&!osiedle)BraxWyspaOdbior.Krok("oprawy areny po globalnej obróbce",()=>BraxMiastoWyspa.WykonczOprawy(scene));
+     }
+@@ -674,7 +683,24 @@ public static class BraxGymBuild
+                     return;
+                 }
+             }
+-            KontrolePoMarkecie(scene,fullCity,osiedle);
++            if(!BraxPostep.Pomin(PoSzybachR1))
++            {
++                KontrolePoMarkecie(scene,fullCity,osiedle);
++                if(fullCity && !osiedle && !sceneOnly && BraxPostep.Aktywny)
++                {
++                    // #220: nie wchodź w oprawy bez zapasu pamięci na ich zapis.
++                    BraxPostep.PorzadkiR1("po szybach, przed oprawami");
++                    if(BraxPostep.WolneGB() < BraxPostep.CiezkiKrokGB)
++                    {
++                        BraxPostep.PoKroku(PoSzybachR1, true);
++                        if(!BraxPostep.Zatrzymano) throw new InvalidOperationException("Brak trwałego zapisu po szybach");
++                        BraxPostep.KoniecPrzebiegu(rejon,t0);
++                        return;
++                    }
++                }
++            }
++            else if(BraxPostep.Aktywny) BraxPostep.PorzadkiR1("wznowienie po szybach");
++            OprawyPoKontrolachR1(scene,fullCity,osiedle);
+             if(fullCity&&!osiedle&&!sceneOnly&&BraxPostep.OddzielSiatki())
+             {
+                 BraxPostep.KoniecPrzebiegu(rejon,t0);
+@@ -691,7 +717,8 @@ public static class BraxGymBuild
+         {
+             var tObr=DateTime.UtcNow;
+             try { BraxClaudeSiatki.Apply(scene,fullCity?"miasto":"silownia",wejscieGotowe:fullCity); }
+-            catch(Exception e) { Debug.LogWarning("DO POPRAWKI: siatki bez odczytu: "+e); }
++            catch(Exception e) when (!BraxPostep.Aktywny || !(e is IOException || e is UnauthorizedAccessException || e is OutOfMemoryException))
++            { Debug.LogWarning("DO POPRAWKI: siatki bez odczytu: "+e); }
+             BraxRejonBuildu.Czas("obrobka_siatek",tObr,fullCity?"rejon=miasto":"rejon=silownia");
+             BraxPostep.PoKroku(BraxPostep.PoSiatkach, true);
+             if(BraxPostep.Zatrzymano) { BraxPostep.KoniecPrzebiegu(rejon,t0); return; }
+@@ -801,12 +828,17 @@ public static class BraxGymBuild
+                         // pierścień horyzontu: „Nasza wyspa” (sylwetka w kierunku wyspy) — zastąpiona kopią wyspy na prawdziwym miejscu
+                         if(wyspaZD)foreach(var trZD in korzenZD.GetComponentsInChildren<Transform>(true))if(trZD.name.StartsWith("Nasza wyspa (z daleka")){trZD.gameObject.SetActive(false);swZD++;}
+                     }
+-                    EditorSceneManager.SaveScene(scene);
++                    BraxPostep.RozpocznijZapisR1("scena główna po podziale");
++                    if(!EditorSceneManager.SaveScene(scene) && BraxPostep.Aktywny)
++                        throw new IOException("Zapis sceny głównej po podziale nieudany");
++                    BraxPostep.ZakonczZapisR1();
+                     Debug.Log("BRAXHORN_Z_DALEKA podsumowanie: "+BraxClaudeZDaleka.Podsumowanie()+"; stare sylwetki wyłączone: "+swZD);
+                 }
+             }
+             catch(Exception e){Debug.LogWarning("DO POPRAWKI: kwadraty miasta: "+e);}
+         }
++        BraxPostep.SprawdzZapisyR1();
++        if(BraxPostep.Aktywny) BraxPostep.PorzadkiR1("po podziale miasta, przed kontrolą scen");
+         // C1: to samo na zapisanych plikach wszystkich scen miasta (po podziale na obszary i kwadraty) — odwołania do materiałów.
+         if(fullCity&&!osiedle)try{BraxKontrolaBrakMaterialow.Pliki(ScenyMiasta(scenePath),"pliki_scen_miasta");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrola braku materiałów (pliki scen): "+e);}
+         if(fullCity&&!osiedle)BraxRejonBuildu.Czas("generowanie",tMiasto,"rejon=miasto z_pamięci=nie");   // miasto + remont siłowni + obróbka + obszary
+diff --git a/unity-city/Assets/Editor/BraxRejonBuildu.cs b/unity-city/Assets/Editor/BraxRejonBuildu.cs
+index fd45592..06fa084 100644
+--- a/unity-city/Assets/Editor/BraxRejonBuildu.cs
++++ b/unity-city/Assets/Editor/BraxRejonBuildu.cs
+@@ -319,6 +319,10 @@ public static class BraxRejonBuildu
+         string rejon = Rejon; if (rejon == "oba") return;
+         try
+         {
++            BraxPostep.SprawdzZapisyR1();
++            if (BraxPostep.Aktywny && rejon == "miasto")
++                foreach (var plik in Wymagane)
++                    if (!File.Exists(plik)) throw new IOException("Brak pliku wymaganego do APK: " + plik);
+             AssetDatabase.SaveAssets();   // ProjectSettings (kolor liniowy, cienie…) na dysk — idą do pamięci razem ze światem
+             const string ps = "ProjectSettings/ProjectSettings.asset";
+             bool naDysku = false;
+@@ -334,6 +338,10 @@ public static class BraxRejonBuildu
+             if (naDysku) Debug.Log("BRAXHORN_PAMIEC rejon=" + rejon + " zapisany znacznik świata (klucz " + Klucz + ", scen " + sceny.Length + ") — checkpoint gotowy; wynik APK sprawdzany osobno" + (PamiecWlaczona ? "" : " (ten rejon bez pamięci w CI)"));
+             else Debug.LogWarning("BRAXHORN_PAMIEC UWAGA: ProjectSettings nie zapisały się przy SaveAssets — przy trafieniu liczy się zapis przy wyjściu z Unity (sprawdzane po przestrzeni barw; inaczej świat odrzucony = pełne generowanie)");
+         }
+-        catch (Exception e) { Debug.LogWarning("DO POPRAWKI: znacznik pamięci rejonu: " + e.Message); }
++        catch (Exception e)
++        {
++            if (BraxPostep.Aktywny && rejon == "miasto") throw;
++            Debug.LogWarning("DO POPRAWKI: znacznik pamięci rejonu: " + e.Message);
++        }
+     }
+ }
+diff --git a/unity-city/Assets/Editor/Claude/BraxBrakujaceSkrypty.cs b/unity-city/Assets/Editor/Claude/BraxBrakujaceSkrypty.cs
+index 1b7f393..2fc35ec 100644
+--- a/unity-city/Assets/Editor/Claude/BraxBrakujaceSkrypty.cs
++++ b/unity-city/Assets/Editor/Claude/BraxBrakujaceSkrypty.cs
+@@ -32,7 +32,13 @@ public static class BraxBrakujaceSkrypty
+             System.IO.Path.GetFileNameWithoutExtension(path) == type.Name;
+     }
+ 
+-    public static string BladKomponentu(MonoBehaviour component)
++    static HashSet<string> BibliotekiGraczaR1() => new HashSet<string>(
++        UnityEditor.Compilation.CompilationPipeline.GetAssemblies(UnityEditor.Compilation.AssembliesType.Player)
++            .Select(a => a.name), System.StringComparer.Ordinal);
++
++    public static string BladKomponentu(MonoBehaviour component) => BladKomponentu(component, null);
++
++    static string BladKomponentu(MonoBehaviour component, HashSet<string> biblioteki)
+     {
+         var script = MonoScript.FromMonoBehaviour(component);
+         var actual = component.GetType();
+@@ -47,8 +53,7 @@ public static class BraxBrakujaceSkrypty
+             return actual.FullName + ": brak trwałego pliku MonoScript zgodnego z klasą (" + AssetDatabase.GetAssetPath(script) + ")";
+         var path = AssetDatabase.GetAssetPath(script);
+         if (path.EndsWith(".cs", System.StringComparison.OrdinalIgnoreCase) &&
+-            !UnityEditor.Compilation.CompilationPipeline.GetAssemblies(UnityEditor.Compilation.AssembliesType.Player)
+-                .Any(a => a.name == actual.Assembly.GetName().Name))
++            !(biblioteki ?? BibliotekiGraczaR1()).Contains(actual.Assembly.GetName().Name))
+             return actual.FullName + ": skrypt nie należy do kompilacji gracza";
+         return null;
+     }
+@@ -60,8 +65,10 @@ public static class BraxBrakujaceSkrypty
+         for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++)
+         {
+             var s = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i);
+-            if (s.isLoaded && s.isDirty && !string.IsNullOrEmpty(s.path)) EditorSceneManager.SaveScene(s);
++            if (s.isLoaded && s.isDirty && !string.IsNullOrEmpty(s.path) && !EditorSceneManager.SaveScene(s))
++                throw new System.IO.IOException("Nie zapisano sceny przed kontrolą skryptów: " + s.path);
+         }
++        var biblioteki = BibliotekiGraczaR1();
+         foreach (var path in sceny.Where(p => !string.IsNullOrEmpty(p)).Distinct())
+         {
+             if (!System.IO.File.Exists(path)) throw new System.IO.FileNotFoundException("Brak sceny do kontroli", path);
+@@ -76,7 +83,7 @@ public static class BraxBrakujaceSkrypty
+                     foreach (var component in t.GetComponents<MonoBehaviour>())
+                     {
+                         if (!component) continue; // policzony wyżej
+-                        string blad = BladKomponentu(component);
++                        string blad = BladKomponentu(component, biblioteki);
+                         if (blad == null) continue;
+                         n++;
+                         if (nazwy.Count < 20) nazwy.Add(t.name + ": " + blad);
+diff --git a/unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs b/unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs
+index 74dfa58..8abae5d 100644
+--- a/unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs
++++ b/unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs
+@@ -28,12 +28,18 @@ public static class BraxClaudeBezSwiecenia
+         Directory.CreateDirectory(Out);
+         var rep = new Raport { scena = label };
+         var done = new Dictionary<Material, Material>();
++        bool etapR1 = label == "miasto" && BraxPostep.Aktywny;
++        var pliki = new HashSet<Material>();
++        var mats = new List<Material>();
++        if (etapR1) Debug.Log("BRAX_R1_LAMPY materialy.begin " + BraxPostep.Pamiec());
+         var roots = scene.GetRootGameObjects();
+         foreach (var root in roots)
+         foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+         {
+-            var mats = r.sharedMaterials; bool changed = false;
+-            for (int i = 0; i < mats.Length; i++)
++            mats.Clear();
++            r.GetSharedMaterials(mats);
++            bool changed = false;
++            for (int i = 0; i < mats.Count; i++)
+             {
+                 var m = mats[i]; if (!m) continue;
+                 if (done.TryGetValue(m, out var d)) { if (d != m) { mats[i] = d; changed = true; } continue; }
+@@ -48,6 +54,8 @@ public static class BraxClaudeBezSwiecenia
+                         m.SetColor("_EmissionColor", barwa * (.45f / barwa.maxColorComponent));
+                     m.globalIlluminationFlags = MaterialGlobalIlluminationFlags.EmissiveIsBlack;
+                     EditorUtility.SetDirty(m);
++                    if (etapR1 && EditorUtility.IsPersistent(m) && !AssetDatabase.IsSubAsset(m)
++                        && AssetDatabase.GetAssetPath(m).EndsWith(".mat")) pliki.Add(m);
+                     rep.kloszeR1++;
+                     done[m] = m;
+                     continue;
+@@ -63,14 +71,16 @@ public static class BraxClaudeBezSwiecenia
+                     rep.kopie++;
+                 }
+                 Dim(target);
+-                if (own) EditorUtility.SetDirty(target);
++                if (own || (etapR1 && target != m)) EditorUtility.SetDirty(target);
++                if (etapR1 && (own || target != m)) pliki.Add(target);
+                 rep.zgaszone++;
+                 if (rep.przyklady.Count < 40) rep.przyklady.Add(m.name + " ← " + r.name);
+                 done[m] = target;
+                 if (target != m) { mats[i] = target; changed = true; }
+             }
+-            if (changed) r.sharedMaterials = mats;
++            if (changed) r.SetSharedMaterials(mats);
+         }
++        if (etapR1) Debug.Log("BRAX_R1_LAMPY materialy.done " + rep.materialy + " " + BraxPostep.Pamiec());
+         foreach (var root in roots)
+         foreach (var l in root.GetComponentsInChildren<Light>(true))
+         {
+@@ -79,7 +89,19 @@ public static class BraxClaudeBezSwiecenia
+             if (l.renderMode == LightRenderMode.ForceVertex && l.shadows == LightShadows.None) continue;
+             l.renderMode = LightRenderMode.ForceVertex; l.shadows = LightShadows.None; rep.lampyZmienione++;
+         }
+-        AssetDatabase.SaveAssets();
++        if (etapR1)
++        {
++            // Zapis całego projektu należy do BraxPostep.Zapisz po zwolnieniu buforów.
++            done.Clear();
++            mats.Clear();
++            Debug.Log("BRAX_R1_LAMPY zapis.begin pliki=" + pliki.Count + " " + BraxPostep.Pamiec());
++            BraxPostep.RozpocznijZapisR1("materiały lamp");
++            foreach (var plik in pliki)
++                if (plik && EditorUtility.IsPersistent(plik)) AssetDatabase.SaveAssetIfDirty(plik);
++            BraxPostep.ZakonczZapisR1();
++            Debug.Log("BRAX_R1_LAMPY zapis.done " + BraxPostep.Pamiec());
++        }
++        else AssetDatabase.SaveAssets();
+         File.WriteAllText(Out + "/" + Safe(label) + ".json", JsonUtility.ToJson(rep, true));
+         Debug.Log("BRAXHORN_BEZ_SWIECENIA " + label + ": materiały " + rep.materialy + ", zgaszone " + rep.zgaszone + " (kopie " + rep.kopie + "), lampy " + rep.lampy + " (zmienione na ForceVertex " + rep.lampyZmienione + ")");
+     }
+diff --git a/unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs b/unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs
+index f58143f..df92b74 100644
+--- a/unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs
++++ b/unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs
+@@ -119,6 +119,7 @@ public static class BraxClaudeObszary
+     /// obszar nie jest wczytany (domyślnie 0 = bez kopii; osiedle bez zmian).
+     public static string Wydziel(Scene main, string nazwaSceny, List<Transform> wezly, float wczytaj, float zwolnij, string folder, float zDalekaKomorka = 0f, int zDalekaMaxTris = 100000, bool wnetrze = false)
+     {
++        BraxPostep.SprawdzZapisyR1();
+         wezly = wezly.Where(t => t).ToList();
+         if (wezly.Count == 0) { Debug.LogWarning("DO POPRAWKI: obszar " + nazwaSceny + " — nic do przeniesienia"); return null; }
+         // Build 7: „Cannot create a new scene additively with an untitled scene unsaved” — scena główna musi być już zapisana.
+@@ -146,6 +147,7 @@ public static class BraxClaudeObszary
+                 return null;
+             }
+         }
++        BraxPostep.RozpocznijZapisR1(nazwaSceny);
+         // Drzwi z przenoszonych poddrzew znikają z tablicy świata (działają przez rejestr BraxCityDoor.All)
+         foreach (var world in main.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BraxCityWorld>(true)))
+             world.doors = world.doors.Where(d => d && !wezly.Any(w => d.transform.IsChildOf(w))).ToArray();
+@@ -174,8 +176,10 @@ public static class BraxClaudeObszary
+         bool krzyzMain = EditorSceneManager.DetectCrossSceneReferences(main), krzyzPart = EditorSceneManager.DetectCrossSceneReferences(part);
+         string path = folder + "/" + nazwaSceny + ".unity";
+         if (!EditorSceneManager.SaveScene(part, path)) throw new Exception("Zapis sceny obszaru nieudany: " + path);
+-        EditorSceneManager.CloseScene(part, true);
+-        SceneManager.SetActiveScene(main);
++        if (!EditorSceneManager.CloseScene(part, true) && BraxPostep.Aktywny)
++            throw new InvalidOperationException("Nie zamknięto obszaru " + path);
++        if (!SceneManager.SetActiveScene(main) && BraxPostep.Aktywny)
++            throw new InvalidOperationException("Nie przywrócono sceny " + main.path);
+         // 5) doczytywanie w scenie głównej
+         var holder = main.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BraxObszary>(true)).FirstOrDefault();
+         if (!holder)
+@@ -191,6 +195,9 @@ public static class BraxClaudeObszary
+         holder.obszary = lista.ToArray();
+         EditorUtility.SetDirty(holder);
+         if (!EditorSceneManager.SaveScene(main)) throw new Exception("Ponowny zapis sceny głównej nieudany: " + main.path);
++        BraxPostep.ZakonczZapisR1();
++        if (BraxPostep.Aktywny && holder.obszary.Length % 12 == 0 && BraxPostep.WolneGB() < BraxPostep.CiezkiKrokGB)
++            BraxPostep.PorzadkiR1("po zamknięciu obszaru " + nazwaSceny);
+         Debug.Log("BRAXHORN_OBSZAR " + nazwaSceny + ": poddrzew " + wezly.Count + ", siatek " + rend + ", trójkątów " + tris +
+                   ", granice " + gr.min.ToString("F0") + " … " + gr.max.ToString("F0") + ", wczytaj " + wczytaj + " m / zwolnij " + zwolnij + " m" +
+                   (wnetrze ? ", WNĘTRZE (jedno naraz)" : "") + ", pamięć liczona " + kosztMb + " MB" +
+@@ -245,6 +252,8 @@ public static class BraxClaudeObszary
+ 
+     static int KosztMb(List<Transform> wezly)
+     {
++        var materialy = new HashSet<Material>();
++        var bufor = new List<Material>();
+         long bajty = 0; var siatki = new HashSet<Mesh>(); var tekstury = new HashSet<Texture>();
+         foreach (var w in wezly)
+         {
+@@ -254,9 +263,12 @@ public static class BraxClaudeObszary
+             foreach (var smr in w.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+                 if (smr.sharedMesh && siatki.Add(smr.sharedMesh)) bajty += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(smr.sharedMesh);
+             foreach (var r in w.GetComponentsInChildren<Renderer>(true))
+-                foreach (var m in r.sharedMaterials)
++            {
++                bufor.Clear();
++                r.GetSharedMaterials(bufor);
++                foreach (var m in bufor)
+                 {
+-                    if (!m) continue;
++                    if (!m || !materialy.Add(m)) continue;
+                     foreach (int id in m.GetTexturePropertyNameIDs())
+                     {
+                         var t = m.GetTexture(id);
+@@ -265,6 +277,7 @@ public static class BraxClaudeObszary
+                         bajty += px * 6 / 10 / 2;   // 0,45 B/px × 4/3 ≈ 0,6 B/px; połowa (strumieniowanie mipmap)
+                     }
+                 }
++            }
+         }
+         return (int)Mathf.Max(1, bajty / (1024 * 1024));
+     }
+diff --git a/unity-city/Assets/Editor/Claude/BraxPostep.cs b/unity-city/Assets/Editor/Claude/BraxPostep.cs
+index 0ec7d35..c7a0d63 100644
+--- a/unity-city/Assets/Editor/Claude/BraxPostep.cs
++++ b/unity-city/Assets/Editor/Claude/BraxPostep.cs
+@@ -59,6 +59,20 @@ public static class BraxPostep
+     public static bool Zatrzymano { get; private set; }
+     public static string Powod { get; private set; } = "";
+     public static bool Aktywny => aktywny;
++    // Część wywołujących traktuje błędy jakości jako ostrzeżenia. Po przeniesieniu
++    // obiektów nie wolno jednak oznaczyć świata jako gotowego bez obu zapisów.
++    static string otwartyZapisR1;
++    public static void SprawdzZapisyR1()
++    {
++        if (aktywny && otwartyZapisR1 != null)
++            throw new IOException("Niedokończony zapis R1: " + otwartyZapisR1);
++    }
++    public static void RozpocznijZapisR1(string nazwa)
++    {
++        SprawdzZapisyR1();
++        if (aktywny) otwartyZapisR1 = nazwa;
++    }
++    public static void ZakonczZapisR1() => otwartyZapisR1 = null;
+ 
+     static string Commit => Environment.GetEnvironmentVariable("GITHUB_SHA") ?? "lokalnie";
+     static string Migawki => Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/postep"));
+@@ -88,6 +102,7 @@ public static class BraxPostep
+     public static void Start(bool wlacz)
+     {
+         aktywny = wlacz && BraxRejonBuildu.EtapamiR1;
++        otwartyZapisR1 = null;
+         Zatrzymano = false; Powod = ""; Wznowienie = false; przebieg = 1;
+         ostatniZapis = DateTime.UtcNow;
+         stan = new Stan { klucz = BraxRejonBuildu.Klucz, rejon = "miasto", przebieg = 1 };
+@@ -211,6 +226,7 @@ public static class BraxPostep
+     public static bool Zapisz(string dlaczego)
+     {
+         if (!aktywny) return false;
++        SprawdzZapisyR1();
+         var t = DateTime.UtcNow;
+         try
+         {
+@@ -297,23 +313,67 @@ public static class BraxPostep
+         return siatki.Count;
+     }
+ 
++    static bool DoUtrwaleniaR1(Texture tx)
++    {
++        return tx && (tx is Texture2D || tx is Cubemap) && (tx.hideFlags & HideFlags.DontSave) == 0
++               && !EditorUtility.IsPersistent(tx);
++    }
++
++    // Pobranie tekstury przez Material.GetTexture może wczytać całą mapę.
++    // Najpierw sprawdzamy identyfikatory bez rozwiązywania referencji do plików.
++    // Przy innym formacie materiału nadal wykonujemy pełną kontrolę.
++    static bool SprawdzMapyR1(Material mat, HashSet<int> kandydaci)
++    {
++        // Wariant może dziedziczyć mapy niewidoczne w jego lokalnym m_TexEnvs.
++        if (mat.isVariant) return true;
++        using (var opis = new SerializedObject(mat))
++        using (var mapy = opis.FindProperty("m_SavedProperties.m_TexEnvs"))
++        {
++            if (mapy == null || !mapy.isArray) return true;
++            int liczba = mapy.arraySize;
++            for (int i = 0; i < liczba; i++)
++            using (var wpis = mapy.GetArrayElementAtIndex(i))
++            using (var pole = wpis?.FindPropertyRelative("second.m_Texture"))
++            {
++                if (pole == null || pole.propertyType != SerializedPropertyType.ObjectReference
++                    || kandydaci.Contains(pole.objectReferenceInstanceIDValue)) return true;
++            }
++            return false;
++        }
++    }
++
+     /// <summary>Materiał zapisany jako plik, a jego tekstura tylko w pamięci: plik materiału nie ma tej tekstury (w tym samym
+     /// procesie działa z pamięci, po wczytaniu zapisu — nie). Takie tekstury jako pliki, materiał oznaczony do zapisu.</summary>
+     static int UtrwalTeksturyMaterialow(Scene scene, string przedrostek)
+     {
+         const string kat = "Assets/PlayableGenerated/ClaudeRegion/PostepObiekty";
+         var materialy = new HashSet<Material>(); var tekstury = new List<Texture>(); var widziane = new HashSet<Texture>(); var doOznaczenia = new HashSet<Material>();
++        var kandydaci = new HashSet<int>();
++        foreach (var mapa in Resources.FindObjectsOfTypeAll<Texture>())
++            if (DoUtrwaleniaR1(mapa)) kandydaci.Add(mapa.GetInstanceID());
++        FazaZapisu("textures.loaded=" + kandydaci.Count);
++        if (kandydaci.Count == 0) return 0;
++        var bufor = new List<Material>();
++        int sprawdzone = 0;
+         foreach (var g in scene.GetRootGameObjects())
+             foreach (var r in g.GetComponentsInChildren<Renderer>(true))
+-                foreach (var m in r.sharedMaterials)
+-                    if (m && materialy.Add(m) && EditorUtility.IsPersistent(m))
++            {
++                bufor.Clear();
++                r.GetSharedMaterials(bufor);
++                foreach (var m in bufor)
++                    if (m && materialy.Add(m) && EditorUtility.IsPersistent(m) && SprawdzMapyR1(m, kandydaci))
++                    {
++                        sprawdzone++;
+                         foreach (int id in m.GetTexturePropertyNameIDs())
+                         {
+                             var tx = m.GetTexture(id);
+-                            if (!tx || EditorUtility.IsPersistent(tx) || (tx.hideFlags & HideFlags.DontSave) != 0 || !(tx is Texture2D || tx is Cubemap)) continue;
++                            if (!DoUtrwaleniaR1(tx)) continue;
+                             doOznaczenia.Add(m);
+                             if (widziane.Add(tx)) tekstury.Add(tx);
+                         }
++                    }
++            }
++        FazaZapisu("textures.materials=" + materialy.Count + " checked=" + sprawdzone + " new=" + tekstury.Count);
+         if (tekstury.Count == 0) return 0;
+         Directory.CreateDirectory(kat);
+         AssetDatabase.StartAssetEditing();

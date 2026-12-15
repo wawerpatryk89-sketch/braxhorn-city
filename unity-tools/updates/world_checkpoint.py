@@ -28,6 +28,13 @@ def validate(project, zone, key, platform="Android"):
             raise ValueError("Checkpoint dependency missing or outside project: " + name)
         if not Path(str(target) + ".meta").is_file():
             raise ValueError("Checkpoint dependency has no GUID: " + name)
+    if zone == "miasto":
+        # The Unity reuse path and player packaging both require these reports.
+        for name in ("Assets/Source/Premium/unity-premium-report.json",
+                     "Assets/Source/Premium/source-refinements.json"):
+            path = project / name
+            if path.resolve() != path or not path.is_file() or not path.stat().st_size:
+                raise ValueError("Missing R1 package input: " + name)
     for name in ("ProjectSettings/ProjectSettings.asset", "ProjectSettings/QualitySettings.asset"):
         if not (project / name).is_file():
             raise ValueError("Missing generation settings")
