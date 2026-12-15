@@ -63,7 +63,7 @@ jobs:
       # No first-install, no automatic source push trigger, no content-only ZIP.
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          fetch-depth: 3
+          fetch-depth: 4
           sparse-checkout-cone-mode: false
           sparse-checkout: |
             .gitignore
@@ -110,25 +110,34 @@ jobs:
           run=api(f'repos/{repo}/actions/runs/{rid}')
           workflow='.github/workflows/oboz-unity-build.yml'
           source=run['head_sha']
-          # At most two parents. Only the workflow or the reviewed transport-only
-          # repair below may differ. No game inputs, scenes or Unity code can change.
+          # Only the pinned #80 replay may cross a third parent. Compare every
+          # transition, including the exact blobs for both transport repairs.
           transport = {
               'unity-tools/oboz/checkpoint_inputs.py': '4153c97290d8e50a2e1246e1ceb106d61d59c52e',
               'unity-tools/oboz/world.py': 'fd2b751718154dfc4ce7ef7cd43011e6dc25acf6',
               'unity-tools/oboz/tests/test_checkpoint_inputs.py': 'd9d6f7bbd4913cda30ae3876c4816eae7760f87f',
           }
+          importers = {
+              'unity-tools/oboz/checkpoint_inputs.py': '92a3df9cda45e4ed5e26632295f93dee4960a82d',
+              'unity-tools/oboz/world.py': '3e6fec936953d203b7adbd5678030daea521d1a6',
+              'unity-tools/oboz/tests/test_checkpoint_inputs.py': 'b3714c62d96ee1cf914551396fafc3e20d4a3dcf',
+          }
+          parent81='0f56ed6c3b4fe029d54f7ce9da0ad0d4f3092fc4'
+          parent82='27766a28ba278141adfd4dd5c9b3f8a04fce550d'
           def compatible(older, newer):
               changes=set(git('diff','--name-only','--no-renames',older,newer).splitlines())
               if changes == {workflow}:
                   return True
-              return (older=='0f56ed6c3b4fe029d54f7ce9da0ad0d4f3092fc4' and changes==set(transport)|{workflow}
-                      and all(git('rev-parse',newer+':'+path)==blob for path,blob in transport.items()))
-          chain=git('rev-list','--first-parent','--max-count=3','HEAD').splitlines()
+              approved={parent81:transport, parent82:importers}.get(older)
+              return (approved is not None and changes==set(approved)|{workflow}
+                      and all(git('rev-parse',newer+':'+path)==blob for path,blob in approved.items()))
+          chain=git('rev-list','--first-parent','--max-count=4','HEAD').splitlines()
           source_ok=source in chain
           if source_ok:
               index=chain.index(source)
-              source_ok=all(compatible(older,newer)
-                            for newer,older in zip(chain[:index],chain[1:index+1]))
+              pinned80=(rid=='49480235050' and chain[1:]==[parent82,parent81,'20a5c2bb0e765e8e217f42dc648be1beccf9a384'])
+              source_ok=(index<=2 or pinned80) and all(compatible(older,newer)
+                        for newer,older in zip(chain[:index],chain[1:index+1]))
           # Run 80 completed the world upload before cancellation during post-build cache transfer.
           verified_cancel=(rid=='49480235050' and run['conclusion']=='cancelled'
                            and source=='20a5c2bb0e765e8e217f42dc648be1beccf9a384' and run['run_attempt']==1)
@@ -650,7 +659,7 @@ jobs:
           folder="$(mktemp -d "$RUNNER_TEMP/oboz-resume.XXXXXX")"
           gh run download "$RESUME_RUN" --repo "$GITHUB_REPOSITORY" --name "$RESUME_ARTIFACT" --dir "$folder"
           archive="$folder/oboz-prepared-world.tar.gz.enc"
-          python3 unity-tools/oboz/world.py restore-checked --archive "$archive"
+          python3 unity-tools/oboz/world.py restore-checked --exact-resume --archive "$archive"
           test -s unity-city/Assets/PlayableGenerated/Oboz/BraxhornObozReview.unity
           test -s unity-city/Assets/PlayableGenerated/Oboz/BraxhornObozStart.unity
           test -s unity-city/Assets/PlayableGenerated/Oboz/build-state.json

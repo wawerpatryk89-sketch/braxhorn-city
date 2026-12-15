@@ -10,7 +10,7 @@ import subprocess
 import tarfile
 import tempfile
 from assets import OPENSSL, safe, digest
-from checkpoint_inputs import is_sidecar
+from checkpoint_inputs import IMAGE, is_sidecar, path_for, records_for
 
 STATE = 'Assets/PlayableGenerated/Oboz/build-state.json'
 
@@ -37,6 +37,44 @@ def can_complete_stub(project, name, target, staged, records):
     return matches(safe(project, source), records.get(source))
 
 
+def can_resume_importer(project, name, target, staged, records):
+    # Only for an exact replay on the disposable runner. A normal cache restore
+    # must preserve local importer settings. No source or GUID may be substituted.
+    source = name[:-len('.meta')]
+    if (not name.startswith('Assets/') or source not in records or name not in records
+            or not target.is_file() or target.is_symlink() or matches(target, records[name])
+            or not matches(staged, records[name])
+            or not matches(path_for(project, source), records[source])):
+        return False
+    current, saved = target.read_bytes(), staged.read_bytes()
+    header = rb'fileFormatVersion: 2\r?\nguid: ([0-9a-f]{32})(?:\r?\n|$)'
+    guid = re.match(header, current)
+    if not guid or not re.match(header, saved):
+        return False
+    for data in (current, saved):
+        if re.findall(rb'(?m)^guid:[ \t]*([^\r\n]*)\r?$', data) != [guid[1]]:
+            return False
+    importers = rb'(?m)^([A-Za-z0-9_]+Importer):\r?$'
+    kinds = re.findall(importers, saved)
+    if len(kinds) != 1:
+        return False
+    suffix = Path(source).suffix.lower()
+    if ((suffix in IMAGE and kinds != [b'TextureImporter'])
+            or (suffix == '.fbx' and kinds != [b'ModelImporter'])):
+        return False
+    if re.fullmatch(header, current):
+        # The shop and chef generators also emit two-line GUID stubs, outside Oboz.
+        return (name.startswith(('Assets/Source/Public/Oboz/', 'Assets/Source/Prywatne/Oboz/'))
+                or (name.startswith('Assets/Source/') and (suffix in IMAGE or suffix == '.fbx')))
+    if suffix not in IMAGE or re.findall(importers, current) != kinds:
+        return False
+    # Only replace an untouched checked-in texture recipe (e.g. treadmill or
+    # forest). HEAD has already been pinned to the checkpoint's game tree.
+    result = subprocess.run(['git', '-C', str(project), 'cat-file', 'blob', 'HEAD:./' + name],
+                            stdout=subprocess.PIPE, stderr=subprocess.DEVNULL)
+    return result.returncode == 0 and result.stdout == current
+
+
 def permitted(name):
     return (name.startswith('Assets/PlayableGenerated/Oboz/') or
             name in ('Assets/PlayableGenerated.meta', 'Assets/PlayableGenerated/Oboz.meta') or
@@ -54,7 +92,7 @@ def dependency_meta(name):
     return name.startswith('Assets/') and name.endswith('.meta')
 
 
-def restore_plain(plain, project):
+def restore_plain(plain, project, exact_resume=False):
     with tempfile.TemporaryDirectory(dir=project.parent) as tmp:
         stage = Path(tmp); seen = set()
         with tarfile.open(plain, 'r:gz') as tar:
@@ -69,15 +107,17 @@ def restore_plain(plain, project):
                 seen.add(member.name)
         if STATE not in seen:
             raise ValueError('Missing completed camp state')
-        records = manifest_records(stage / STATE)
+        records = (records_for(json.loads((stage / STATE).read_text(encoding='utf-8-sig')))
+                   if exact_resume else manifest_records(stage / STATE))
         for name in seen:
             if is_sidecar(name) and not matches(stage / name, records.get(name)):
                 raise ValueError('Unverified FBX sidecar')
             if not permitted(name) and not matches(stage / name, records.get(name)):
                 raise ValueError('Unverified dependency metadata')
-            if safe(project, name).resolve() != project.resolve() / name:
+            if safe(project, name).resolve() != project.resolve() / name or (project / name).is_symlink():
                 raise ValueError('Refusing linked checkpoint target')
         completed = 0
+        allowed = can_resume_importer if exact_resume else can_complete_stub
         for name in sorted(seen):
             target = safe(project, name); target.parent.mkdir(parents=True, exist_ok=True)
             staged = safe(stage, name)
@@ -86,14 +126,18 @@ def restore_plain(plain, project):
                 # by the complete resume audit and checked again by the Unity editor.
                 continue
             if name.endswith('.meta') and target.exists():
-                if not can_complete_stub(project, name, target, staged, records):
+                if not allowed(project, name, target, staged, records):
                     continue
                 completed += 1
+                if exact_resume and not re.fullmatch(rb'fileFormatVersion: 2\r?\nguid: [0-9a-f]{32}\r?\n?', target.read_bytes()):
+                    print('BRAX_OBOZ_CHECKPOINT_IMPORTER ' + json.dumps(name))
             os.replace(staged, target)
         print(f'BRAXHORN_OBOZ_CHECKPOINT verified_importers_restored={completed}')
 
 
-def run(mode, project, archive):
+def run(mode, project, archive, exact_resume=False):
+    if exact_resume and mode != 'restore-checked':
+        raise ValueError('Exact resume requires a verified checkpoint')
     if not os.environ.get('KLUCZ'):
         raise ValueError('Missing encryption key binding')
     project = project.resolve(); archive = archive.resolve()
@@ -134,11 +178,12 @@ def run(mode, project, archive):
             archive.with_suffix(archive.suffix+'.json').write_text(json.dumps({'sha256':digest(archive),'bytes':archive.stat().st_size})+'\n')
         else:
             subprocess.run(OPENSSL+['-d', '-in', str(archive), '-out', str(plain), '-pass', 'env:KLUCZ'], check=True)
-            restore_plain(plain, project)
+            restore_plain(plain, project, exact_resume)
     print('BRAXHORN_OBOZ_CHECKPOINT '+mode+'=ok; generation dependencies are checked again in Unity')
 
 
 if __name__ == '__main__':
     p=argparse.ArgumentParser(description=__doc__)
     p.add_argument('mode',choices=['pack','restore','restore-checked']);p.add_argument('--project',type=Path,default=Path('unity-city'));p.add_argument('--archive',type=Path,required=True)
-    a=p.parse_args();run(a.mode,a.project,a.archive)
+    p.add_argument('--exact-resume', action='store_true', help='Replay pinned importers on a disposable CI checkout')
+    a=p.parse_args();run(a.mode,a.project,a.archive,a.exact_resume)

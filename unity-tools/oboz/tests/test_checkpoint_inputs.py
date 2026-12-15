@@ -1,8 +1,9 @@
-"""Clean-runner regression for #81: rebuilt or cached FBX imports have identical inputs."""
+"""Clean-runner regressions for #81 (FBX) and #82 (saved import settings)."""
 import hashlib
 import json
 import os
 from pathlib import Path
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -43,12 +44,113 @@ class CleanRunner(unittest.TestCase):
         key.start()
         self.addCleanup(key.stop)
 
-    def transfer(self, legacy=False):
+    def transfer(self, legacy=False, exact=False):
         put(self.old, ci.STATE, json.dumps(self.state).encode())
         archive = self.base / "world.enc"
         with patch.object(world, "is_sidecar", return_value=False) if legacy else patch.object(world, "is_sidecar", ci.is_sidecar):
             world.run("pack", self.old, archive)
-        world.run("restore-checked", self.new, archive)
+        world.run("restore-checked", self.new, archive, exact_resume=exact)
+
+    screen = "Assets/Oboz/Textures/BraxhornTreadmillScreen.jpg"
+    stub = b"fileFormatVersion: 2\nguid: e9b54b3c23c94b22b606bf663ce51dc9\n"
+    recipe = stub + b"TextureImporter:\n  textureType: 0\n"
+    saved = recipe + b"  npotScale: 0\n"
+
+    def importer(self, name, before, after):
+        group = "inputFiles" if name.startswith(ci.SOURCE) else "files"
+        self.state[group].extend([put(self.old, name, self.raw), put(self.old, name + ".meta", after)])
+        put(self.new, name, self.raw)
+        put(self.new, name + ".meta", before)
+
+    def checkout(self):
+        for args in (["init", "-q"], ["add", "unity-city"],
+                     ["-c", "user.name=Fixture", "-c", "user.email=test@example.invalid",
+                      "commit", "--no-gpg-sign", "-qm", "clean checkout"]):
+            subprocess.run(["git", *args], cwd=self.new.parent, check=True)
+
+    def test_exact_resume_restores_verified_importers_and_old_fbx_together(self):
+        forest = ci.SOURCE[0] + "environment/vegetation/forest.png"
+        for name in (self.screen, forest):
+            self.importer(name, self.recipe, self.saved)
+        self.checkout()
+        shop = "Assets/Source/Prywatne/Miasto/sklep_sprzet_01/_tekstury/color.jpg"
+        chef = "Assets/Source/Rocketbox/Chef.fbx"
+        self.importer(shop, self.stub, self.saved)
+        self.importer(chef, self.stub, self.stub + b"ModelImporter:\n  serializedVersion: 22200\n")
+        self.transfer(legacy=True, exact=True)
+        self.assertEqual(ci.check(self.new)["recoverable"], 1)
+        for name in (self.screen, forest, shop, chef):
+            self.assertEqual((self.new / (name+".meta")).read_bytes(), (self.old / (name+".meta")).read_bytes())
+        world.run("restore-checked", self.new, self.base / "world.enc", exact_resume=True)
+        self.assertEqual(ci.check(self.new)["unresolved"], 0)
+
+    def test_cache_preserves_original_recipe_and_strict_audit_rejects_it(self):
+        self.importer(self.screen, self.recipe, self.saved)
+        self.checkout()
+        self.transfer()
+        self.assertEqual((self.new / (self.screen + ".meta")).read_bytes(), self.recipe)
+        with self.assertRaises(ValueError):
+            ci.check(self.new)
+
+    def test_edited_recipe_and_changed_pixels_are_preserved_and_block(self):
+        forest = ci.SOURCE[0] + "tree.png"
+        for name in (self.screen, forest):
+            self.importer(name, self.recipe, self.saved)
+        self.checkout()
+        custom = self.recipe + b"  isReadable: 1\n"
+        put(self.new, self.screen + ".meta", custom)
+        put(self.new, forest, b"z" * len(self.raw))
+        self.transfer(exact=True)
+        self.assertEqual((self.new / (self.screen + ".meta")).read_bytes(), custom)
+        self.assertEqual((self.new / (forest + ".meta")).read_bytes(), self.recipe)
+        with self.assertRaises(ValueError):
+            ci.check(self.new)
+
+    def test_invalid_or_duplicate_guid_wrong_type_and_untracked_settings_block(self):
+        for i, value in enumerate([self.saved.replace(b"e9b54", b"09b54"), self.saved + self.stub,
+                                   self.saved.replace(b"TextureImporter", b"ModelImporter"),
+                                   self.saved + b"TextureImporter:\n"]):
+            self.importer(self.screen + str(i) + ".png", self.recipe, value)
+        self.checkout()
+        self.importer(self.screen, self.recipe, self.saved)
+        self.transfer(exact=True)
+        report = self.base / "report.json"
+        with self.assertRaises(ValueError):
+            ci.check(self.new, report)
+        self.assertEqual(json.loads(report.read_text())["importerChecks"], 5)
+
+    def test_bad_staged_hash_and_linked_input_do_not_replace_importer(self):
+        name = ci.SOURCE[0] + "test.png"
+        self.importer(name, self.recipe, self.saved)
+        self.checkout()
+        put(self.old, name + ".meta", self.saved.replace(b"Scale: 0", b"Scale: 1"))
+        self.transfer(exact=True)
+        self.assertEqual((self.new / (name + ".meta")).read_bytes(), self.recipe)
+        with self.assertRaises(ValueError):
+            ci.check(self.new)
+        (self.new / name).unlink()
+        (self.new / name).symlink_to(self.old / name)
+        with self.assertRaises(ValueError):
+            ci.check(self.new)
+
+    def test_all_metadata_and_package_lock_errors_reported_before_recovery(self):
+        lock = "Packages/packages-lock.json"
+        self.state["inputFiles"].append(put(self.old, lock, b"locked"))
+        self.transfer(legacy=True)
+        put(self.new, lock, b"edited")
+        (self.new / (self.texture + ".meta")).unlink()
+        for i in range(33):
+            put(self.new, self.folder + str(i) + ".meta", self.stub)
+        report = self.base / "report.json"
+        with self.assertRaises(ValueError):
+            ci.check(self.new, report)
+        result = json.loads(report.read_text())
+        self.assertEqual((result["unresolved"], result["importerChecks"], len(result["differences"])), (35, 34, 35))
+        self.assertFalse((self.new / self.texture).exists())
+
+    def test_exact_resume_requires_checked_mode(self):
+        with self.assertRaisesRegex(ValueError, "verified checkpoint"):
+            world.run("restore", self.new, self.base / "world.enc", exact_resume=True)
 
     def test_old_snapshot_recovers_from_verified_fbx_by_hash(self):
         self.transfer(True)

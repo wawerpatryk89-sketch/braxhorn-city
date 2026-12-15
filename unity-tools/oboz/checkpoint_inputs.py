@@ -130,7 +130,7 @@ def check(project, report=None):
     data = json.loads(path_for(project, STATE).read_text(encoding="utf-8-sig"))
     items = records_for(data)
     paths = {name: path_for(project, name) for name in items}
-    restored, issues, pending = [], [], []
+    restored, issues = [], []
     names = {r["path"] for r in data["inputFiles"]}
     with tempfile.TemporaryDirectory(dir=project.parent) as tmp:
         for name, path in sorted(paths.items()):
@@ -141,23 +141,20 @@ def check(project, report=None):
                 if recover(project, name, items, dest) and same(dest, items[name]):
                     restored.append(name)
                     continue
-            issue = ("changed " if path.exists() else "missing ") + name
-            # Unity finalizes importers and the package lock upon opening the project.
-            # Never accept them as verified until the editor checks its own fingerprint.
-            if name.endswith(".meta") or name == "Packages/packages-lock.json":
-                pending.append(issue)
-            else:
-                issues.append(issue)
+            # Prepared builds do not rerun the authoring steps that set importers.
+            # A different .meta or package lock invalidates the scene as well.
+            issues.append(("changed " if path.exists() else "missing ") + name)
         for name in sorted(set(current_inputs(project)) - names):
-            (pending if name.endswith(".meta") else issues).append("extra " + name)
+            issues.append("extra " + name)
         result = dict(inputCount=len(names), dependencyCount=len(data["files"]),
                       checked=len(items), sidecars=sum(is_sidecar(k) for k in items),
-                      recoverable=len(restored), unresolved=len(issues), importerChecks=len(pending))
+                      recoverable=len(restored), unresolved=len(issues),
+                      importerChecks=sum(issue.endswith(".meta") for issue in issues))
         if report:
             report.parent.mkdir(parents=True, exist_ok=True)
-            report.write_text(json.dumps(result, indent=2) + "\n")
+            report.write_text(json.dumps(dict(result, differences=issues), indent=2) + "\n")
         print("BRAX_OBOZ_INPUT_AUDIT " + json.dumps(result, sort_keys=True), flush=True)
-        for issue in issues[:60] + pending[:12]:
+        for issue in issues:
             print("BRAX_OBOZ_REVIEW " + json.dumps(issue, ensure_ascii=True))
         if issues:
             raise ValueError("Incomplete camp checkpoint. See BRAX_OBOZ_INPUT_AUDIT before Unity")
