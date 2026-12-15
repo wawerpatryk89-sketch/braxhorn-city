@@ -203,6 +203,46 @@ class B2Assets(unittest.TestCase):
         self.assertAlmostEqual(turns / math.tau, 5., places=4)
         self.assertLess(math.dist(points[0], points[-1]), 1e-5)
 
+    def test_gift_waits_in_a_squat_then_stands_before_walking(self):
+        """Evaluate root + hip motion in metres relative to the gift deck."""
+        path = SRC / "Models/WAWER_Tancerka_01_Animacje.glb"
+        if not path.is_file():
+            self.skipTest("decrypted gift performer needed")
+        data = path.read_bytes()
+        size = struct.unpack_from("<I", data, 12)[0]
+        doc = json.loads(data[20:20+size])
+        reveal = next(a for a in doc["animations"] if a["name"] == "Gift_Reveal")
+
+        def read(index, fmt):
+            acc = doc["accessors"][index]
+            view = doc["bufferViews"][acc["bufferView"]]
+            offset = 28 + size + view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+            stride = view.get("byteStride", struct.calcsize(fmt))
+            return [struct.unpack_from(fmt, data, offset+i*stride) for i in range(acc["count"])]
+
+        def motion(node):
+            channel = next(c for c in reveal["channels"] if c["target"] == {"node": node, "path": "translation"})
+            sampler = reveal["samplers"][channel["sampler"]]
+            return read(sampler["input"], "<f"), read(sampler["output"], "<3f")
+
+        rig = next(i for i, n in enumerate(doc["nodes"]) if n["name"] == "WAWER_Tancerka_01_Rig")
+        hip = next(i for i in doc["nodes"][rig]["children"] if doc["nodes"][i]["name"].endswith(":Hips"))
+        times, roots = motion(rig)
+        hip_times, hips = motion(hip)
+        self.assertEqual(times, hip_times)
+        scale = doc["nodes"][rig]["scale"]
+        self.assertEqual(doc["nodes"][rig].get("rotation", [0, 0, 0, 1]), [0, 0, 0, 1])
+        points = [(t, root[1]+p[1]*scale[1], root[2]+p[2]*scale[2])
+                  for (t,), root, p in zip(times, roots, hips)]
+        self.assertGreater(len(points), 145)
+        self.assertLess(max(y for t, y, z in points if t <= 2.81), .43)  # front fully down at 2.8 s
+        self.assertLess(max(abs(z) for t, y, z in points if t < 4.7), .21)
+        standing = [(y, z) for t, y, z in points if 4.4 <= t <= 4.8]
+        self.assertGreater(len(standing), 9)
+        self.assertTrue(all(y > .97 and abs(z) < .05 for y, z in standing))
+        self.assertGreater(points[-1][2], 2.6)
+        self.assertLess(max(abs(a[1]-b[1]) for a, b in zip(points, points[1:])), .035)
+
     def test_dance_loops_and_entries_are_pose_continuous(self):
         if not (SRC / "Models/WAWER_Cage.glb").is_file():
             self.skipTest("decrypted assets needed")
@@ -238,7 +278,7 @@ class B2Assets(unittest.TestCase):
                 # Runtime transfers this displacement to the outer object before Floor_Dance.
                 reveal = pose("Gift_Reveal", True)
                 rig = next(j for j, node in enumerate(glb["nodes"]) if node["name"] == "WAWER_Tancerka_01_Rig")
-                delta = (0., -.106, 2.62)
+                delta = (0., -.059, 2.62)  # 106 mm source deck lowered by 47 mm
                 reveal[rig, "translation"] = tuple(x - y for x, y in zip(reveal[rig, "translation"], delta))
                 boundaries.append(reveal)
             if i == 3:
@@ -250,6 +290,18 @@ class B2Assets(unittest.TestCase):
 
 
 class B2Playback(unittest.TestCase):
+    def test_compact_gift_keeps_hinges_and_actor_unscaled(self):
+        self.assertLess(BUILD.index("PrivateShowCompactGift(gift.transform)"), BUILD.index("PrivateShowGiftColliders(gift)"))
+        self.assertIn("width = .54f, height = .78f", BUILD)
+        self.assertIn("drop = .047f", BUILD)
+        self.assertIn("85f / 40f", BUILD)
+        self.assertIn("gift.transform.localPosition + new Vector3(0f, 0f, 2.62f)", BUILD)
+        self.assertNotIn("gift.transform.localScale =", BUILD)
+        self.assertNotIn("dancer01.transform.localScale =", BUILD)
+        self.assertIn("PrivateShowGiftLid(fresh)", BUILD)
+        self.assertIn("new Vector3(-.92f, 0f, .45f)", BUILD)
+        self.assertIn("p.z > 1.90f ? 1.15f : .87f", RUNTIME)
+
     def test_door_and_entry_use_one_clock(self):
         cage = (RT / "BraxChampionsPrivateCage.cs").read_text()
         self.assertIn("Kat = 92f, Czas = 1.4f", cage)

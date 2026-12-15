@@ -86,9 +86,11 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
         var player = BraxChampionsGry.Gracz;
         if (!player || !pudlo) return false;
         Vector3 p = pudlo.InverseTransformPoint(player.transform.position);
-        // Nominal metres, including the opened front flap and a character-width margin.
-        return p.x > -1.30f && p.x < 1.30f && p.z > -1.35f && p.z < 2.95f &&
-               p.y < 3.10f && p.y + 1.85f > 0f;
+        // The lid sweeps back to -.77 m and the flap reaches +1.59 m.
+        // Keep the side aisle accessible while reserving room for the dancer at +2.62 m.
+        float polSzerokosci = p.z > 1.90f ? 1.15f : .87f;
+        return Mathf.Abs(p.x) < polSzerokosci && p.z > -1.15f && p.z < 3.28f &&
+               p.y < 2.45f && p.y + 1.85f > 0f;
     }
     public string Kontekst(Vector3 gracz)
     {

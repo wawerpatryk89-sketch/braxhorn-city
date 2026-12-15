@@ -146,6 +146,12 @@ public static partial class BraxChampionsKasynoSprzet
 
             var gift = PrivateShowAuthored(showRoot.transform, PrivateShowGiftFile, "BRAXHORN prezent z ruchomą pokrywą",
                 PrivateShowPoint(new Vector3(3.90f, 2.70f, 0f), floor), 0f);
+            if (gift && !PrivateShowCompactGift(gift.transform))
+            {
+                BraxBuildQuality.Warn("T11_PRIVATE_GIFT_LAYOUT_MISSING unexpected gift hierarchy");
+                UnityEngine.Object.DestroyImmediate(gift);
+                gift = null;
+            }
             if (gift)
             {
                 controller.pudlo = gift.transform;
@@ -162,9 +168,9 @@ public static partial class BraxChampionsKasynoSprzet
                     {
                         controller.tancerkaPrezent = dancer01.transform;
                         controller.startPrezentLokalnie = dancer01.transform.localPosition;
-                        // Gift_Reveal ends at Blender (0, -2.62, -.106) relative to DancerAnchor.
-                        // Its authored displacement is moved onto the outer holder before an in-place loop.
-                        controller.koniecPrezentLokalnie = controller.startPrezentLokalnie + new Vector3(0f, -.106f, 2.62f);
+                        // Gift_Reveal ends 2.62 m ahead on the room floor. Transfer this displacement
+                        // to the outer holder before starting the in-place dance.
+                        controller.koniecPrezentLokalnie = gift.transform.localPosition + new Vector3(0f, 0f, 2.62f);
                         controller.tancerki[0] = PrivateShowAnimation(dancer01, PrivateShowDancer01File,
                             new[] { "Idle_Club", "Floor_Dance", "Gift_Reveal" });
                         var rig = PrivateShowNamed(dancer01.transform, "WAWER_Tancerka_01_Rig");
@@ -182,7 +188,8 @@ public static partial class BraxChampionsKasynoSprzet
                 }
                 var interaction = new GameObject("PREZENT | punkt AKCJA z boku poza klapą");
                 interaction.transform.SetParent(showRoot.transform, false);
-                interaction.transform.localPosition = PrivateShowPoint(new Vector3(2.15f, 2.70f, 0f), floor);
+                // Centre of the aisle between the right sofa and the front corner of the gift.
+                interaction.transform.localPosition = gift.transform.localPosition + new Vector3(-.92f, 0f, .45f);
                 controller.punktPrezent = interaction.transform;
             }
 
@@ -340,6 +347,55 @@ public static partial class BraxChampionsKasynoSprzet
         collider.isTrigger = false;
     }
 
+    // Keep the performer and the rotating hinges at full scale. Only scale their surroundings.
+    static bool PrivateShowCompactGift(Transform gift)
+    {
+        var bottom = PrivateShowNamed(gift, "Box_Floor");
+        var lid = PrivateShowNamed(gift, "Lid_Pivot");
+        var front = PrivateShowNamed(gift, "Front_Pivot");
+        var anchor = PrivateShowNamed(gift, "DancerAnchor");
+        if (!bottom || !lid || !front || !anchor || !bottom.parent ||
+            lid.parent != bottom.parent || front.parent != bottom.parent || anchor.parent != bottom.parent) return false;
+
+        const float width = .54f, height = .78f;
+        // In the open pose the trim under the front panel is 47.33 mm above the floor.
+        // Lower the deck and both hinges together, with 0.33 mm clearance to prevent flicker.
+        const float drop = .047f, baseThickness = .10f;
+        var walls = new Vector3(width, height, width);
+        float deck = anchor.localPosition.y;
+        // The front hinge is below the deck. Match the top edge of the walls when closed.
+        float hinge = front.localPosition.y;
+        float frontHeight = (deck + (1.45f - deck) * height - hinge) / (1.45f - hinge);
+        foreach (Transform part in bottom.parent)
+        {
+            if (part == lid || part == front)
+            {
+                var p = part.localPosition;
+                p.z *= width;
+                if (part == lid) p.y = deck + (p.y - deck) * height;
+                part.localPosition = p;
+                var panel = new Vector3(width, part == lid ? width : frontHeight, width);
+                foreach (Transform piece in part)
+                {
+                    piece.localPosition = Vector3.Scale(piece.localPosition, panel);
+                    piece.localScale = Vector3.Scale(piece.localScale, panel);
+                }
+                continue;
+            }
+            if (!part.GetComponentInChildren<MeshFilter>(true)) continue; // DancerAnchor and ExitAnchor
+            var scale = part == bottom ? new Vector3(width, 1f - drop / baseThickness, width) : walls;
+            var origin = part == bottom ? Vector3.zero : anchor.localPosition;
+            part.localPosition = origin + Vector3.Scale(part.localPosition - origin, scale);
+            // The brushed-gold trim is authored with its local X axis pointing vertically.
+            if (Mathf.Abs((part.localRotation * Vector3.right).y) > .99f)
+                scale = new Vector3(scale.y, scale.x, scale.z);
+            part.localScale = Vector3.Scale(part.localScale, scale);
+        }
+        foreach (Transform part in bottom.parent)
+            if (part != bottom) part.localPosition -= Vector3.up * drop;
+        return true;
+    }
+
     static void PrivateShowGiftColliders(GameObject gift)
     {
         foreach (var existing in gift.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(existing);
@@ -467,6 +523,38 @@ public static partial class BraxChampionsKasynoSprzet
         if (!AssetDatabase.IsValidFolder(folder)) throw new IOException("Cannot create asset folder " + folder);
     }
 
+    // The smaller box needs more clearance above the shoulders. All three source clips
+    // use a pure X hinge with LINEAR quaternion samples. Preserve their easing and timing.
+    static bool PrivateShowGiftLid(AnimationClip clip)
+    {
+        var bindings = AnimationUtility.GetCurveBindings(clip)
+            .Where(b => b.type == typeof(Transform) && PrivateShowKey(Path.GetFileName(b.path)) == "lidpivot").ToArray();
+        var bx = bindings.FirstOrDefault(b => b.propertyName.EndsWith("localRotation.x", StringComparison.OrdinalIgnoreCase));
+        var bw = bindings.FirstOrDefault(b => b.propertyName.EndsWith("localRotation.w", StringComparison.OrdinalIgnoreCase));
+        if (string.IsNullOrEmpty(bx.propertyName) || string.IsNullOrEmpty(bw.propertyName)) return false;
+        var sourceX = AnimationUtility.GetEditorCurve(clip, bx);
+        var sourceW = AnimationUtility.GetEditorCurve(clip, bw);
+        if (sourceX == null || sourceW == null || sourceX.length == 0 || sourceW.length == 0) return false;
+        var times = sourceX.keys.Concat(sourceW.keys).Select(k => k.time).Distinct().OrderBy(t => t).ToArray();
+        var x = new Keyframe[times.Length];
+        var w = new Keyframe[times.Length];
+        for (int i = 0; i < times.Length; i++)
+        {
+            float t = times[i], qx = sourceX.Evaluate(t), qw = sourceW.Evaluate(t);
+            float sign = qw < 0f ? -1f : 1f;
+            float halfAngle = Mathf.Atan2(sign * qx, sign * qw) * (85f / 40f);
+            x[i] = new Keyframe(t, Mathf.Sin(halfAngle));
+            w[i] = new Keyframe(t, Mathf.Cos(halfAngle));
+        }
+        foreach (var keys in new[] { x, w })
+            for (int i = 1; i < keys.Length; i++)
+                keys[i].inTangent = keys[i-1].outTangent =
+                    (keys[i].value - keys[i-1].value) / (keys[i].time - keys[i-1].time);
+        AnimationUtility.SetEditorCurve(clip, bx, new AnimationCurve(x));
+        AnimationUtility.SetEditorCurve(clip, bw, new AnimationCurve(w));
+        return true;
+    }
+
     static AnimationClip PrivateShowLegacy(AnimationClip source, string sourceFile, string clipName)
     {
         string folder = Out + "/PrivateShowAnimations";
@@ -476,6 +564,12 @@ public static partial class BraxChampionsKasynoSprzet
         var fresh = new AnimationClip { name = clipName, legacy = true, frameRate = source.frameRate };
         foreach (var binding in AnimationUtility.GetCurveBindings(source))
             AnimationUtility.SetEditorCurve(fresh, binding, AnimationUtility.GetEditorCurve(source, binding));
+        if (sourceFile == PrivateShowGiftFile && !PrivateShowGiftLid(fresh))
+        {
+            BraxBuildQuality.Warn("T11_PRIVATE_GIFT_LID_CURVES_MISSING " + clipName);
+            UnityEngine.Object.DestroyImmediate(fresh);
+            return null;
+        }
         foreach (var reference in AnimationUtility.GetObjectReferenceCurveBindings(source))
             AnimationUtility.SetObjectReferenceCurve(fresh, reference, AnimationUtility.GetObjectReferenceCurve(source, reference));
         AnimationUtility.SetAnimationEvents(fresh, AnimationUtility.GetAnimationEvents(source));
