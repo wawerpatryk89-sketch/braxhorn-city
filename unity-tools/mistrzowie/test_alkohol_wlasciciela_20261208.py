@@ -78,8 +78,11 @@ class Puls(unittest.TestCase):
 class Miejsca(unittest.TestCase):
     def test_kasyno_salon_vip(self):
         s = src("BraxChampionsKasynoSalonVip.cs")
-        self.assertIn('int jego = BraxChampionsAlkohol.Wzdluz(g, new Vector3(bx - 1.68f, y + py, bz - .17f), new Vector3(bx + 1.68f, y + py, bz - .17f), VipButelkaWys, "KASYNO salon VIP | bar");', s)
-        self.assertIn("for (int i = 0; i < 16 && jego == 0; i++)", s)       # the turned ones only without his
+        self.assertIn("BraxChampionsAlkohol.Wzdluz(reg, centre - Vector3.right * 1.70f", s)
+        self.assertIn('BottleHeight(VipButelkaWys), "KASYNO salon VIP | bar"', s)
+        self.assertIn("foreach (float py in DisplayDecks)", s)
+        self.assertIn("reg.SetParent(g, false)", s)
+        self.assertNotIn("i < 16 && jego == 0", s)
         wys = float(re.search(r"VipButelkaWys = ([\d.]+)f", s).group(1))
         self.assertLess(wys, .42 - .012 - .05)                              # under the next glass shelf (42 cm apart)
         self.assertIn("go.transform.localScale = Vector3.one; go.transform.localPosition = at;", s)   # g: nominal metres

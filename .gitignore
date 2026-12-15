@@ -56,3 +56,12 @@ unity-city/Assets/Source/Mistrzowie/Player.meta
 unity-city/Assets/Source/Mistrzowie/Vehicles/car_918.glb*
 unity-city/Assets/Source/Mistrzowie/Vehicles/car_r8.glb*
 unity-city/Assets/Source/Mistrzowie/Vehicles/car_dc.glb*
+
+# Wawer B2. Keep imported originals private and track only their stable Unity GUIDs.
+unity-city/Assets/Source/Mistrzowie/CasinoT11/PrivateClub/Models/*.glb
+unity-city/Assets/Source/Mistrzowie/CasinoT11/PrivateClub/Gallery/*.png
+unity-city/Assets/Source/Mistrzowie/CasinoT11/PrivateClub/Audio/*.ogg
+unity-city/Assets/Source/Mistrzowie/CasinoT11/PrivateClub/Voice/*.ogg
+unity-city/Assets/Source/Mistrzowie/CasinoT11/PrivateClub/Voice/*.bytes
+unity-city/Assets/Source/Mistrzowie/CasinoT11/PrivateClub/WAWER_SOURCES.json*
+/.wawer-source-backups/

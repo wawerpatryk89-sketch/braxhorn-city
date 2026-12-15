@@ -67,9 +67,9 @@ public static partial class BraxChampionsCasinoT11
         motor.punkty = new Transform[0];                // no old AKCJA interaction may bypass the PIN
         motor.komunikat = "";
         var access = go.AddComponent<BraxChampionsPrivateAccess>(); access.drzwi = motor;
-        access.panel = PrivatePoint(go.transform, "Panel PIN", new Vector3(-32.68f, VpY + 1.20f, 25.90f));
-        access.wyjscie = PrivatePoint(go.transform, "Wyjście bez kodu", new Vector3(-31.70f, VpY + 1.20f, 28.80f));
-        access.oko = PrivatePoint(go.transform, "Kamera panelu", new Vector3(-31.80f, VpY + 1.45f, 25.30f));
+        access.panel = PrivatePoint(go.transform, "Panel PIN", new Vector3(-32.7775f, VpY + 1.20f, 25.94f));
+        access.wyjscie = PrivatePoint(go.transform, "Wyjście bez kodu", new Vector3(-31.7775f, VpY + 1.20f, 28.80f));
+        access.oko = PrivatePoint(go.transform, "Kamera panelu", new Vector3(-32.04f, VpY + 1.29f, 25.94f));
         access.celKamery = access.panel;
         var open = closed; open.center += Vector3.right * PrivateSlide; closed.Encapsulate(open);
         access.obszarRuchu = closed;
@@ -88,7 +88,7 @@ public static partial class BraxChampionsCasinoT11
             {
                 var p = centre + new Vector3(.037f, .035f - i / 3 * .048f, -.055f + i % 3 * .055f);
                 keys.RoundedBox(metal, p, new Vector3(.015f, .036f, .042f), .006f, Quaternion.identity, 1);
-                string digit = i < 9 ? (i + 1).ToString() : i == 9 ? "C" : i == 10 ? "0" : "E";
+                string digit = i < 9 ? (i + 1).ToString() : i == 9 ? "C" : i == 10 ? "0" : "X";
                 BraxChampionsLetters3D.Text(keys, black, black, digit, p + new Vector3(.009f, -.009f, 0f), 90f, .019f, .0015f, .10f);
             }
         }

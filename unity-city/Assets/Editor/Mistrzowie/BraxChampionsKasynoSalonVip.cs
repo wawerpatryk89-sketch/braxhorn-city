@@ -18,7 +18,6 @@ public static partial class BraxChampionsKasynoSprzet
 {
     public const int VipBlackjack = 100, VipBakarat = 200;
     public static int SalonVipModele;
-    static Material butelkaBursztyn, butelkaZielona, butelkaBiala;
     public const float VipButelkaWys = .30f;          // his bottles on the bar's shelves (42 cm apart)
 
     /// <summary>The salon's furniture and tables in its inside x0..x1, z0..z1 (the hall's frame, nominal metres) on its floor y;
@@ -28,13 +27,6 @@ public static partial class BraxChampionsKasynoSprzet
     public static void SalonVip(Kasyno k, Transform g, float x0, float x1, float z0, float z1, float y, float drzwiZ0, float drzwiZ1, float fl, float scianaX)
     {
         Przygotuj(); BlackjackMaterialy();
-        if (!butelkaBursztyn)
-        {
-            butelkaBursztyn = BraxChampionsHarbour.Surface("vip_butelka_bursztyn", new Color(.62f, .33f, .08f, .80f), .06f, 0f, null, true);
-            butelkaZielona = BraxChampionsHarbour.Surface("vip_butelka_zielona", new Color(.12f, .36f, .16f, .80f), .06f, 0f, null, true);
-            butelkaBiala = BraxChampionsHarbour.Surface("vip_butelka_biala", new Color(.86f, .90f, .92f, .45f), .04f, 0f, null, true);
-            foreach (var m in new[] { butelkaBursztyn, butelkaZielona, butelkaBiala }) Wnetrze(m);
-        }
         var b = k.body; SalonVipModele = 0;
 
         // ---- the high-limit tables against the west wall, their players to the room; the floor's games at their own stakes
@@ -50,38 +42,23 @@ public static partial class BraxChampionsKasynoSprzet
         var reg = new GameObject("T11 VIP | ruchomy regał z alkoholem").transform;
         reg.SetParent(g, false);                       // closed pivot remains at local zero; vertices use the hall frame
         var rb = new BraxChampionsMeshBatch();
-        rb.RoundedBox(ciemnyOrzech, new Vector3(bx, y + .45f, bz - .225f), new Vector3(3.8f, .90f, .45f), .012f, Quaternion.identity, 2);
-        rb.Box(marmur, new Vector3(bx, y + .915f, bz - .23f), new Vector3(3.84f, .03f, .48f), Quaternion.identity);
-        rb.Box(mosiadz, new Vector3(bx, y + 1.75f, bz - .012f), new Vector3(3.6f, 1.6f, .02f), Quaternion.identity);
-        float[] polki = { 1.30f, 1.72f, 2.14f };
-        var kolory = new[] { butelkaBursztyn, butelkaZielona, butelkaBiala, butelkaBursztyn, butelkaBiala };
+        BottleCabinet(rb, new Vector3(bx, y, bz), Quaternion.identity, VipCabinetWidth, VipCabinetDepth);
         int butelki = 0;
-        foreach (float py in polki)
+        foreach (float py in DisplayDecks)
         {
-            rb.Box(szklo, new Vector3(bx, y + py - .006f, bz - .17f), new Vector3(3.5f, .012f, .26f), Quaternion.identity);
-            foreach (float sx in new[] { -1.70f, 0f, 1.70f }) rb.Box(mosiadz, new Vector3(bx + sx, y + py - .03f, bz - .13f), new Vector3(.02f, .035f, .22f), Quaternion.identity);
-            // 8.12 (owner 20:18 "Alkochol ... wszędzie gdzie jest ma być ten mój prawdziwy"): his bottles along the shelf;
-            // the turned ones only when his pack is not here (and the build says so)
-            int jego = BraxChampionsAlkohol.Wzdluz(reg, new Vector3(bx - 1.68f, y + py, bz - .17f), new Vector3(bx + 1.68f, y + py, bz - .17f), VipButelkaWys, "KASYNO salon VIP | bar");
-            butelki += jego;
-            for (int i = 0; i < 16 && jego == 0; i++)
-            {
-                var p = new Vector3(bx - 1.6f + i * .213f, y + py, bz - .17f + ((i % 2) - .5f) * .05f);
-                var m = kolory[(i + (int)(py * 10f)) % kolory.Length];
-                rb.Cylinder(m, p, .036f, .21f, 12, Quaternion.identity, true);
-                rb.Cylinder(m, p + Vector3.up * .21f, .036f, .05f, 12, Quaternion.identity, false, false, .014f);
-                rb.Cylinder(m, p + Vector3.up * .26f, .014f, .06f, 8, Quaternion.identity, true);
-                rb.Cylinder(czern, p + Vector3.up * .32f, .016f, .02f, 8, Quaternion.identity, true);
-                butelki++;
-            }
+            var centre = new Vector3(bx, y + py, bz - .22f);
+            butelki += BraxChampionsAlkohol.Wzdluz(reg, centre - Vector3.right * 1.70f, centre + Vector3.right * 1.70f,
+                BottleHeight(VipButelkaWys), "KASYNO salon VIP | bar");
         }
+        if (butelki == 0) BraxBuildQuality.Warn("T11 VIP | brak oryginalnych butelek z Osiedla");
         rb.Build(reg, "T11 VIP | ruchome półki i szafka", Out + "/Meshes", false, 1f);
         var regCollider = reg.gameObject.AddComponent<BoxCollider>();
-        regCollider.center = new Vector3(bx, y + 1.3f, bz - .23f);
-        regCollider.size = new Vector3(3.84f, 2.6f, .48f);
+        regCollider.center = new Vector3(bx, y + CabinetHeight / 2, bz - VipCabinetDepth / 2);
+        regCollider.size = new Vector3(VipCabinetWidth, CabinetHeight, VipCabinetDepth);
         foreach (var t in reg.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
-        BraxChampionsCasinoT11.PrivateAccess(g, reg, regCollider.bounds, mosiadz, czern, kasetonLed);
+        BraxChampionsCasinoT11.PrivateAccess(g, reg, new Bounds(regCollider.center, regCollider.size), mosiadz, czern, kasetonLed);
         // the counter: its front to the room, the black marble top, a brass foot rail on brass brackets
+        bx += .16f; // leave a 91 cm aisle at the keypad end of the fixed counter
         float cz = bz - 1.80f;                         // 99 cm working passage behind the fixed counter
         b.RoundedBox(ciemnyOrzech, new Vector3(bx, y + .53f, cz), new Vector3(4.0f, 1.06f, .60f), .015f, Quaternion.identity, 2);
         b.RoundedBox(marmur, new Vector3(bx, y + 1.08f, cz - .03f), new Vector3(4.1f, .04f, .72f), .01f, Quaternion.identity, 2);
@@ -89,7 +66,7 @@ public static partial class BraxChampionsKasynoSprzet
         b.Tube(mosiadz, new Vector3(bx - 1.9f, y + .20f, cz - .42f), new Vector3(bx + 1.9f, y + .20f, cz - .42f), .025f, 12);
         foreach (float sx in new[] { -1.8f, -.6f, .6f, 1.8f }) b.Tube(mosiadz, new Vector3(bx + sx, y + .20f, cz - .42f), new Vector3(bx + sx, y + .20f, cz - .30f), .012f, 8);
         W.Kolizja(new Vector3(bx, y + .55f, cz - .03f), new Vector3(4.1f, 1.1f, .72f), Quaternion.identity);
-        W.Obsada("barman salonu VIP", new Vector3(bx + .4f, y, bz - .78f), 180f);
+        W.Obsada("barman salonu VIP", new Vector3(bx + .4f, y, bz - .98f), 180f);
         // four leather stools before it (their seats AKCJA "HOKER", out of the tables' reach)
         for (int i = 0; i < 4; i++)
         {
@@ -98,7 +75,7 @@ public static partial class BraxChampionsKasynoSprzet
                 W.Siedzisko(p + Vector3.up * .78f, Vector3.forward, "HOKER");
         }
         // his logo over the bar in a brass frame
-        float lw = 1.40f, lh = lw / ArkProporcja(ArkLogo); var lz = new Vector3(bx, y + 3.30f, bz - .03f);
+        float lw = 1.40f, lh = lw / ArkProporcja(ArkLogo); var lz = new Vector3(bx - .16f, y + 3.30f, bz - .03f);
         b.Box(mosiadz, lz + new Vector3(0f, 0f, .012f), new Vector3(lw + .12f, lh + .12f, .03f), Quaternion.identity);
         Obraz(b, szyldyArk[ArkLogo], lz - new Vector3(0f, 0f, .005f + Przed), lw, lh, Quaternion.Euler(0f, 180f, 0f));
 

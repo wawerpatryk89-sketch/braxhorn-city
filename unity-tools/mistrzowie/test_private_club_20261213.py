@@ -16,6 +16,7 @@ SRC = ROOT / "unity-city/Assets/Source/Mistrzowie/CasinoT11/PrivateClub"
 ROOM = (ED / "BraxChampionsCasinoPrivateClub.cs").read_text()
 FURNITURE = (ED / "BraxChampionsKasynoPrivateFurniture.cs").read_text()
 ACCESS = (RT / "BraxChampionsPrivateAccess.cs").read_text()
+OWNER = (ED / "BraxChampionsPrivateOwnerAssets.cs").read_text()
 
 
 def number(name):
@@ -80,13 +81,18 @@ class RouteGeometry(unittest.TestCase):
         back, left, right = sofas
         self.assertLess(left[0], back[0]); self.assertGreater(right[0], back[0])
         self.assertAlmostEqual(left[1], right[1]); self.assertGreater(left[1], back[1])
-        table = re.search(r'"STOLIK.*?new Vector3\((-?[\d.]+)f, floor, (-?[\d.]+)f\)', FURNITURE).groups()
-        stage = re.search(r'"T11 B2 \| scena przed lożą", new Vector3\((-?[\d.]+)f, floor, (-?[\d.]+)f\), ([\d.]+)f', FURNITURE).groups()
-        tx, tz = map(float, table); sx, sz, sr = map(float, stage)
+        table = re.search(r'"STOLIK.*?new Vector3\((-?[\d.]+)f, floor(?: \+ [\d.]+f)?, (-?[\d.]+)f\)', FURNITURE).groups()
+        stage = re.search(r'"WAWER scena z kurtyną", new Vector3\((-?[\d.]+)f, floor, (-?[\d.]+)f\)', OWNER).groups()
+        tx, tz = map(float, table); sx, sz = map(float, stage)
+        # Measured supplied small-stage footprint: 2.8656 by 1.50 m, front toward -Z.
+        # The former circular placeholder's radius is no longer the room's occupied envelope.
+        front = sz - .75
         self.assertAlmostEqual(tx, back[0]); self.assertAlmostEqual(sx, tx)
-        self.assertGreater(sz - sr - max(z + 2.85 / 2 for x, z in sofas[1:]), .9)
-        self.assertGreater(sz - sr - (tz + .75), 1.0)
-        self.assertGreater(math.hypot(sx - -26.70, sz - 23.45) - sr - .87, 1.2)
+        self.assertGreater(front - max(z + 2.85 / 2 for x, z in sofas[1:]), .9)
+        self.assertGreater(front - (tz + .365), 1.0)
+        self.assertGreater((-26.70 - .805) - (sx + 2.8656 / 2), 1.2)
+        self.assertGreater(26.5 - (sz + .75), 1.2)  # real entrance aisle behind the stage
+
 
 
 class AccessSourceContract(unittest.TestCase):

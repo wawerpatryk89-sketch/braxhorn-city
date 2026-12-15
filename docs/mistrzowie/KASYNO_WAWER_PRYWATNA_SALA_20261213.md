@@ -1,22 +1,22 @@
 # MIASTO MISTRZÓW — prywatna sala KASYNA WAWER
 
-## Zlecenie właściciela, 13.12.2026
+## Sala B2, aktualizacja 15.12.2026
 
-Właściciel zlecił budowę w istniejącej grze: wejście z salonu VIP za przesuwanym regałem z alkoholem, panel z ośmiocyfrowym kodem, trzy bordowe sofy ze złotem w U, marmurowy stolik, scena z rurą przed lożą, osobna klatka dla jednej tancerki, alkohol i głośniki. Zapowiedział dostarczenie modeli 3D.
+Projekt obejmuje wejście z salonu VIP za przesuwanym regałem z alkoholem, panel z ośmiocyfrowym kodem, trzy bordowe sofy ze złotem w U, marmurowy stolik, scena z rurą przed lożą, osobna klatka dla jednej tancerki, alkohol i głośniki. Zapowiedział dostarczenie modeli 3D.
 
-Ostatnia zmiana szyldu zastępuje wcześniejszy tekst. Dokładny napis:
+Na ścianie pozostaje szyld
 
 **Braxhorn: heaven on earth**
 
-W modelu są dwie linie: `Braxhorn:` / `heaven on earth`. Wielkość liter i dwukropek są zachowane. To zamknięte bryły ze skosem krawędzi i głębokością 43,6 mm, nie płaska tekstura. Źródło: `HeavenOnEarthSign.bytes`, odtwarzalne skryptem `build_private_club_sign.py` w Blenderze; dołączona licencja fontu DejaVu.
+Tytuł zajmuje dwie linie. Dedykacja Patryka W. na osobnej tablicy ma nowy skład i wypukłe litery.
 
-## Zapisane źródła funkcji
+## Droga gracza
 
-- `BraxChampionsKasynoSalonVip`: osobna ruchoma grupa obejmuje szafkę, blat, panel, półki, butelki i collider. Regał jedzie 1,65 m w prawo. Ruchome obiekty nie uczestniczą w statycznym batchingu. Istniejący frontowy kontuar jest odsunięty o 35 cm, aby zostawić przejście za nim; roślina z jego lewego końca przeniesiona do przedniego narożnika VIP.
-- `BraxChampionsPrivateAccess`: panel 0–9, czyszczenie, cofanie, maskowanie kodu, zatwierdzanie i anulowanie. Błędny kod nie otwiera drzwi. Zapisany jest SHA-256 uzgodnionego kodu; to mechanika lokalnej gry. Wyjście od środka otwiera się bez kodu. Gracz w obszarze ruchu blokuje start zamykania, a wejście w tor zamykającego regału powoduje ponowne otwarcie.
-- `BraxChampionsCasinoPrivateClub`: fizyczny otwór przez wszystkie warstwy ściany, korytarz i schody do B2, podłogi, ściany, sufit, bordowe panele, złote listwy, oświetlenie, szyld. Wycięcia obejmują też północną płytę działki i bazową siatkę terenu w `legacy_foundation.py`.
-- `BraxChampionsKasynoPrivateFurniture`: ustalone miejsca na sofy, stolik i głośniki, bar z istniejącymi modelami alkoholu właściciela, okrągła scena z rurą i oddzielna złota klatka z wejściem. Nie powstaje zastępcza postać tancerki.
-- `BraxChampionsPrivateSeats`: miejsca siedzące aktywują się tylko w pobliżu właściwej wysokości. Ogólny wybór siedziska w grze sprawdza samo X/Z; bez tej osłony można byłoby przeskoczyć z VIP do B2 przez „usiądź”. Wysokości siedzenia są przeliczane po zastosowaniu K.
+1. Wejdź do strefy VIP kasyna i użyj AKCJI przy panelu obok baru. Ósma cyfra zatwierdza kod. Błąd pozostawia regał w miejscu. Dotychczasowy kod pozostaje bez zmian.
+2. Prawidłowy kod przesuwa regał z półkami, butelkami i kolizją o 1,65 m. Kontuar pozostaje na miejscu. Panel powrotny działa od środka bez ponownego wpisywania kodu.
+3. Zejdź schodami do B2. Na wejściu rusza kurtyna i pokaz. Własny barek w B2 i ruchomy regał w VIP korzystają z tych samych modeli butelek co bar na Osiedlu i w klubie PULS.
+4. Zostaw wolne przejście przed otwartą klatką. Postać wchodzi, obraca się i zamyka drzwi dłonią. Przeszkoda wstrzymuje jednocześnie postać i zawias. Po wejściu drzwi reagują na AKCJĘ przy klamce. Do tancerki można zagadać z boku.
+5. AKCJA przy prezencie otwiera pudełko. Przed wyjściem tancerki gracz musi zejść z drogi klapy. Po wyjściu z sali odczekaj 10 sekund po zakończeniu sekwencji, żeby obejrzeć wejście ponownie.
 
 ## Geometria połączenia
 
@@ -31,30 +31,23 @@ Wymiary poniżej są w nominalnym układzie kasyna; istniejące K = 2,33/1,80 je
 | Kolizje z B1 | Klatka za północną ścianą garażu; sufit B2 poniżej płyty garażu; powrotny korytarz pod najniższym spocznikiem ma ponad 2,8 m |
 | Loża | Trzy sofy w U otwartym na +Z; stolik pośrodku; scena przed otwartą stroną; klatka z boku |
 
-## Modele oczekiwane od właściciela
+## Ruch i dialog
 
-Nie dołączono zastępczych sześcianów ani interakcji siedzenia w pustym miejscu. Gdy model nie jest dostępny, pozostaje nazwany punkt w hierarchii edytora i ostrzeżenie `T11_PRIVATE_MODEL_PENDING`.
+| Miejsce | Części w pierwszym cyklu | Długość |
+| --- | --- | --- |
+| Scena | Pole_Pirouette, Pole_Slow_Dip, Pole_Leg_Sweep | 31,6 s |
+| Klatka | Cage_Party, Cage_Sway, Cage_Groove | 33,33 s |
+| Wejście do klatki | Cage_Enter_Close, ruch drzwi od 4,50 do 5,90 s | 7,6 s |
+| Prezent | Gift_Reveal, następnie Floor_Dance | 6,57 s i 12 s |
 
-Folder modeli: `Assets/Source/Mistrzowie/CasinoT11/PrivateClub/Models`.
+Każda z dwóch głównych scen przechodzi kolejno przez trzy układy w porządku ABC, BAC, ACB. Koniec i początek klipów mają wspólną pozę. Sekwencja wejścia nie należy do pętli. Do sterowania służy lokalny czas animacji. Ruchy pochodzą z nagrań właściciela w formacie FBX, z korektami kontaktu, przeniesieniem na nowy szkielet i osobnym opracowaniem figury na rurze.
 
-| Nazwa bazowa pliku | Liczba instancji | Ustawienie / wymiar |
-| --- | ---: | --- |
-| `sofa_burgundy_gold` | 3 | Bordo i złoto, szerokość 2,85 m, front +Z, góra +Y; siedzisko projektowo 46 cm |
-| `table_marble_gold` | 1 | Premium marmur i złoto, szerokość 2,25 m, środek U |
-| `speaker` | 2 | Głośniki przy scenie, szerokość 45 cm |
-| Tancerka i animacja | 1 | Do osobnego osadzenia w klatce po dostarczeniu modelu i klipu |
+Każda postać ma dwie syntetyczne kwestie po polsku. Próbka ruchu co 1/30 s zawiera 16 bajtów wag twarzy oraz trzy kąty gestu głową, po jednym bajcie na oś. Kąt jest równy (wartość − 128) / 12 stopni przed konwersją osi. Klip głosowy wyznacza czas próbek. Powieki i brwi są niezależne. W spoczynku postacie zmieniają kierunek spojrzenia, mrugają i zmieniają wyraz twarzy.
 
-Obsługiwane pliki mebli: `.prefab`, `.glb`, `.gltf`, `.fbx`. Skala dopasowania jest jednorodna; materiały modelu pozostają jego materiałami. Przed przyjęciem konkretnego modelu trzeba sprawdzić orientację, proporcje, rzeczywistą wysokość poduszek, kolizje i tekstury. Model tancerki nie jest automatycznie podmieniany na inną postać.
+## Zasoby i odtworzenie
 
-## Dowód i ograniczenia
+Paczki `braxhorn-mistrzowie-wawer-b2-20261215` i `braxhorn-mistrzowie-wawer-b2-show-20261215` zawierają odpowiednio 18 i 15 plików. Istniejący etap `install_owner_media.py` odtwarza je w katalogu `CasinoT11/PrivateClub` przed importem modeli. Repozytorium przechowuje szyfrowane części CMS, manifesty i metadane Unity. Materiały i autorzy są wymienieni w `TEXTURE_SOURCES.md`.
 
-- Kontrola źródeł C# sprawdza składnię i konflikty zakresów. **Nie zastępuje kompilacji Unity.**
-- Testy tej zmiany razem z istniejącymi testami VIP, garażu T11, materiałów 2K i obsługi kasyna na telefonie: **32/32 zaliczone**. Zgodność zapisanego skrótu z kodem podanym przez właściciela sprawdzona osobno; sam kod nie jest wypisywany w logu.
-- Testy `test_private_club_20261213.py` sprawdzają wymiary trasy, prześwit regału, zgodność otworu w terenie, układ U/sceny, połączenie mechanizmu kodowego oraz zamknięcie, orientację i głębokość rzeczywistej siatki szyldu.
-- Lokalny podgląd szyldu jest renderem modelu Blender, **nie zrzutem uruchomionej gry**.
-- W tej sesji nie ma edytora Unity. Nie przeprowadzono kompilacji projektu, testu Play Mode, testu fizyki na urządzeniu ani budowy nowego APK.
-- Pełny zastany zestaw testów w częściowym checkout miał przed zmianami 1620 testów, 15 niepowodzeń, 161 błędów i 5 pominięć. Część wynika z niepobranych źródeł/assetów; istnieje też niezależna rozbieżność liczby wywołań buildera w CI. Nie deklarujemy zielonego całego projektu.
+## Kontrola przed wydaniem
 
-## Następny etap
-
-Osadzić dostarczone modele, sprawdzić skalę, siedzenie i animację. Ta zmiana dodaje geometrię sceny oraz otwór w terenie, więc kolejne wydanie wymaga regeneracji świata dla nowego SHA. Nie wystarczy sam drugi przebieg APK na starszej zapisanej scenie. Obecne uruchomienia odzyskiwania APK i ich przypięty `SOURCE_SHA` nie zostały zmienione. Nowy workflow / APK uruchamia się wyłącznie na odrębne wyraźne polecenie właściciela zgodnie z AGENTS.md.
+W katalogu `unity-tools/mistrzowie` wykonaj `python -m unittest test_private_club_20261213 test_private_show_20261215`. Testy modeli korzystają z odtworzonych plików. Bez nich testy zawartości są pomijane. W Unity sprawdź powiązania klipów po imporcie, przełączanie kolejności, blokadę drzwi, wejście i wyjście ze strefy, siedzenia, kwestie, głośność oraz zachowanie przy niskiej liczbie klatek. Podglądy 3D powstały z plików GLB poza Unity. Weryfikacja w Unity i na urządzeniu pozostaje do wykonania.

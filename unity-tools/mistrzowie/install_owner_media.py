@@ -154,6 +154,29 @@ def sha256(path):
     return h.hexdigest()
 
 
+# B2 has a separate cast pack so a new performance does not re-encrypt the room.
+WAWER_B2 = "braxhorn-mistrzowie-wawer-b2-20261215"
+WAWER_SHOW = "braxhorn-mistrzowie-wawer-b2-show-20261215"
+WAWER_TARGET = MISTRZOWIE_SRC / "CasinoT11" / "PrivateClub"
+
+
+def stage_wawer_b2(unpacked, out, pack_name):
+    """Stage the checked manifest only. The Unity metadata is versioned independently."""
+    manifest = json.loads((PACKS / pack_name / "manifest.json").read_text(encoding="utf-8"))
+    files = [Path(rel) for rel in manifest["files"]]
+    allowed = {"Models": (".glb",), "Audio": (".ogg",), "Gallery": (".png",), "Voice": (".ogg", ".bytes")}
+    if any(len(rel.parts) != 2 or rel.suffix not in allowed.get(rel.parts[0], ()) or
+           not (unpacked / rel).is_file() for rel in files):
+        raise ValueError("Invalid B2 asset path or missing file")
+    expected = 18 if pack_name == WAWER_B2 else 15
+    if len(files) != expected:
+        raise ValueError("Incomplete B2 pack " + pack_name)
+    for rel in files:
+        (out / rel.parent).mkdir(parents=True, exist_ok=True)
+        shutil.copy2(unpacked / rel, out / rel)
+    return len(files)
+
+
 def private_key(pack, tmp):
     pem = Path(tmp) / "recipient.pem"
     for variant in OPENSSL_VARIANTS:
@@ -235,6 +258,14 @@ def main():
     from drzwi_salonu import install as install_salon_doors
     install_salon_doors(install_sklep_modele.OUT)
     with tempfile.TemporaryDirectory() as tmp:
+        for name in (WAWER_B2, WAWER_SHOW):
+            try:
+                contents = open_pack(name, tmp)
+                if contents:
+                    count = stage_wawer_b2(contents, WAWER_TARGET, name)
+                    print("BRAX_WAWER_B2_OK %s files=%d" % (name, count))
+            except (OSError, tarfile.TarError, KeyError, ValueError) as exc:
+                print("BRAX_WAWER_B2_FAILED %s: %s" % (name, exc))
         films = open_pack("mistrzowie-kino-filmy-20261111", tmp)
         if films:
             (SA / "Kino").mkdir(parents=True, exist_ok=True)

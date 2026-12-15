@@ -29,76 +29,16 @@ public static partial class BraxChampionsKasynoSprzet
             }
         }
         if (seats.Count > 0) room.gameObject.AddComponent<BraxChampionsPrivateSeats>().siedzenia = seats.ToArray();
-        if (PrivateModel(room, "table_marble_gold", "STOLIK | marmur premium", new Vector3(-30.5f, floor, 20.35f), 0f, 2.25f, out var table)) fitted++;
-        foreach (float x in new[] { -35.10f, -25.85f })
-            if (PrivateModel(room, "speaker", "GŁOŚNIK | sala prywatna", new Vector3(x, floor, 25.90f), 180f, .45f, out var speaker)) fitted++;
+        if (PrivateModel(room, "WAWER_Marble_Table", "STOLIK | oryginalny marmur premium", new Vector3(-30.5f, floor + .012f, 20.35f), 0f, 1.25f, out var table)) fitted++;
+        PrivateOwnerAudio(room, floor);
 
-        var b = new BraxChampionsMeshBatch();
-        // Fitted bar against the west wall; original whisky/wine pack, not a row of proxy bottles.
-        var bar = new Vector3(-35.47f, floor, 21.25f);
-        b.RoundedBox(ciemnyOrzech, bar + Vector3.up * .46f, new Vector3(.56f, .92f, 3.25f), .015f, Quaternion.identity, 2);
-        b.RoundedBox(marmur, bar + Vector3.up * .95f, new Vector3(.62f, .06f, 3.35f), .012f, Quaternion.identity, 2);
-        b.Box(mosiadz, bar + new Vector3(.282f, .78f, 0f), new Vector3(.009f, .025f, 3.23f), Quaternion.identity);
-        W.Kolizja(bar + Vector3.up * .49f, new Vector3(.62f, .98f, 3.35f), Quaternion.identity);
-        foreach (float h in new[] { 1.38f, 1.91f, 2.44f })
-        {
-            b.Box(marmur, bar + new Vector3(-.09f, h, 0f), new Vector3(.35f, .035f, 3.10f), Quaternion.identity);
-            b.Box(kasetonLed, bar + new Vector3(.09f, h - .016f, 0f), new Vector3(.012f, .012f, 3.02f), Quaternion.identity);
-            BraxChampionsAlkohol.Wzdluz(room, bar + new Vector3(-.07f, h + .018f, -1.42f),
-                bar + new Vector3(-.07f, h + .018f, 1.42f), .30f, "T11 B2 | bar właściciela");
-        }
-        if (table) BraxChampionsAlkohol.Zestaw(room, new Vector3(-30.5f, table.bounds.max.y + .006f, 20.35f), Vector3.right, .28f, "T11 B2 | stolik loży");
-
-        // Two separate real platforms. Their physics follows the circular mesh, not a bounding cube.
-        PrivatePlatform(room, "T11 B2 | scena przed lożą", new Vector3(-30.5f, floor, 24.30f), 1.50f, .20f);
-        var pole = new Vector3(-30.5f, floor + .20f, 24.30f);
-        b.Cylinder(mosiadz, pole, .0225f, 2.98f, 20, Quaternion.identity, true);
-        b.Cylinder(mosiadz, pole, .105f, .018f, 24, Quaternion.identity, true);
-        b.Cylinder(mosiadz, pole + Vector3.up * 2.96f, .105f, .02f, 24, Quaternion.identity, true);
-        var poleBody = new GameObject("T11 B2 | kolizja rury"); poleBody.transform.SetParent(room, false);
-        poleBody.transform.localPosition = pole + Vector3.up * 1.49f;
-        var poleCollider = poleBody.AddComponent<CapsuleCollider>(); poleCollider.radius = .025f; poleCollider.height = 2.98f;
-
-        var cage = new Vector3(-26.70f, floor, 23.45f);
-        PrivatePlatform(room, "T11 B2 | klatka jednej tancerki", cage, .87f, .16f);
-        // 90-degree entrance faces west. A real clear opening remains between its end posts.
-        const int bars = 24; const float radius = .82f, height = 2.62f;
-        for (int i = 0; i < bars; i++)
-        {
-            float a = i * 360f / bars;
-            if (a > 135f && a < 225f) continue;
-            float rad = a * Mathf.Deg2Rad;
-            var p = cage + new Vector3(radius * Mathf.Cos(rad), .16f, radius * Mathf.Sin(rad));
-            b.Tube(mosiadz, p, p + Vector3.up * height, .014f, 8);
-            // Thin physical bars, never a solid enclosure over the opening.
-            W.Kolizja(p + Vector3.up * height * .5f, new Vector3(.032f, height, .032f), Quaternion.identity);
-        }
-        for (int i = 0; i < 48; i++)
-        {
-            float a = i * 2f * Mathf.PI / 48, c = (i + 1) * 2f * Mathf.PI / 48;
-            foreach (float h in new[] { .18f, 2.78f })
-            {
-                if (h < 1f && i >= 18 && i < 30) continue;
-                b.Tube(mosiadz, cage + new Vector3(radius * Mathf.Cos(a), h, radius * Mathf.Sin(a)),
-                    cage + new Vector3(radius * Mathf.Cos(c), h, radius * Mathf.Sin(c)), .026f, 8);
-            }
-        }
-        // A single reserved performer position. No substitute character or unapproved animation is invented.
-        var dancer = new GameObject("T11 B2 | TANCERKA | model i animacja od właściciela").transform;
-        dancer.SetParent(room, false); dancer.localPosition = cage + Vector3.up * .16f; dancer.localRotation = Quaternion.Euler(0f, -90f, 0f);
-        b.Build(room, "T11 B2 | bar, złota rura i klatka", Out + "/Meshes", false, 1f);
-        Debug.Log("T11_PRIVATE_FURNITURE sofas=3_U table=1_marble stage=1 pole=1 cage=1_person ownerModels=" + fitted + "/6 dancer=awaiting_owner_model_animation");
-    }
-
-    static void PrivatePlatform(Transform room, string name, Vector3 bottom, float r, float h)
-    {
-        var p = new BraxChampionsMeshBatch();
-        p.Cylinder(ciemnyOrzech, bottom, r, h - .025f, 64, Quaternion.identity, true);
-        p.Cylinder(mosiadz, bottom + Vector3.up * (h - .025f), r, .014f, 64, Quaternion.identity, true);
-        p.Cylinder(marmur, bottom + Vector3.up * (h - .011f), r - .035f, .011f, 64, Quaternion.identity, true);
-        var model = p.Build(room, name, Out + "/Meshes", false, 1f);
-        foreach (var filter in model.GetComponentsInChildren<MeshFilter>(true))
-            filter.gameObject.AddComponent<MeshCollider>().sharedMesh = filter.sharedMesh;
+        BraxChampionsFoundation.Optional("T11 B2 | barek", () => PrivateBar(room, floor));
+        if (table) BraxChampionsAlkohol.Zestaw(room, new Vector3(-30.5f, table.bounds.max.y, 20.35f), Vector3.right, .28f, "T11 B2 | stolik loży");
+        bool danceSet = PrivateOwnerDanceSet(room, floor, out var stage);
+        PrivateOwnerGallery(room, floor);
+        if (danceSet) PrivateOwnerShow(room, floor, stage);
+        PrivateOwnerMusic(room, floor);
+        Debug.Log("T11_PRIVATE_FURNITURE ownerFurniture=" + fitted + "/4 danceSet=" + danceSet);
     }
 
     // Input contract: source faces +Z, up +Y. Uniform fit only; preserve the supplied design and materials.
@@ -126,8 +66,9 @@ public static partial class BraxChampionsKasynoSprzet
         if (bounds.size.x < .001f) { Object.DestroyImmediate(model); return false; }
         float scale = width / bounds.size.x;
         var size = bounds.size * scale;
-        float maxHeight = stem.StartsWith("table") ? .70f : 1.40f;
-        float maxDepth = stem.StartsWith("table") ? 1.50f : stem.StartsWith("sofa") ? 1.35f : .65f;
+        bool isTable = stem.IndexOf("Table", System.StringComparison.OrdinalIgnoreCase) >= 0;
+        float maxHeight = isTable ? .70f : 1.40f;
+        float maxDepth = isTable ? 1.50f : stem.StartsWith("sofa") ? 1.35f : .65f;
         if (size.y > maxHeight || size.z > maxDepth)
         {
             Object.DestroyImmediate(model);

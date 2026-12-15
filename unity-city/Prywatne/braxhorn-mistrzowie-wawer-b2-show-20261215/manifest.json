@@ -1,0 +1,73 @@
+{
+  "source": "BRAXHORN • Kasyno Wawer, B2 • 2026-12-15. Tancerki B2, dopasowane szpilki, choreografie, mimika i polskie głosy.",
+  "target": "CasinoT11/PrivateClub",
+  "staging": "unity-city/Assets/Source/Mistrzowie/CasinoT11/PrivateClub",
+  "format": "tar.xz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "tarSha256": "56d4a87a168028f34f9b7abebe70cd8db57c34e99e6a5181d163d8c7cba7ffa6",
+  "cmsSha256": "460a73a572a9c14f11934d932f7c4e220d94484861a3b29051624dae6c2969a6",
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "bytes": 3145728,
+      "sha256": "2de33c9d0ed9bb8b02b6134b200f6096ec97577a968982cce8a055e7896c20e6"
+    },
+    {
+      "name": "part-001.cms",
+      "bytes": 3145728,
+      "sha256": "d3cc60acfc8c5454b0f1867bb22ddd32a3683928fa220d9350150da7ebd71fae"
+    },
+    {
+      "name": "part-002.cms",
+      "bytes": 3145728,
+      "sha256": "4500be68e2028f9d8d60ee104a966e402e2390e0e42871aa31778d224b66b6c0"
+    },
+    {
+      "name": "part-003.cms",
+      "bytes": 3145728,
+      "sha256": "a8d4367674a29df337da8fa81fae0f49e9afad5f6da4f2c5db1adc625285c607"
+    },
+    {
+      "name": "part-004.cms",
+      "bytes": 3145728,
+      "sha256": "b336d55a49c209146cead727d12b9cae6e8126078b7f74179a73c0cddb6e691d"
+    },
+    {
+      "name": "part-005.cms",
+      "bytes": 3145728,
+      "sha256": "b6a91a37d42bb415563b220697337823c4c7e5c267660b62e6ec6ce5aea90887"
+    },
+    {
+      "name": "part-006.cms",
+      "bytes": 3145728,
+      "sha256": "323c2c8d6d9d3beab5dd54d5713a339944bf6c0c81c04aa53d5cfce25317b22f"
+    },
+    {
+      "name": "part-007.cms",
+      "bytes": 3145728,
+      "sha256": "02c15f948fa50496e6ebfd848395e3ee83ef8e25042bbde7043920a0fa4d45c6"
+    },
+    {
+      "name": "part-008.cms",
+      "bytes": 2974293,
+      "sha256": "e1f50fdf7efaf84d786c5a27bddc657caa43bcc42738f334adf44049cfcb2e07"
+    }
+  ],
+  "files": {
+    "Models/WAWER_Tancerka_01_Animacje.glb": "9f647303e0cc6cbf96e93dca6a46a3f8ffa17aed0b3a92919c51b7622830dba7",
+    "Models/WAWER_Tancerka_02_Animacje.glb": "f3873ded9d5534cd4bb9626fdd96226f739d58bd42575fd93ac8cf85827fd785",
+    "Models/WAWER_Tancerka_03_Animacje.glb": "6b3bd02c29c039934ffdf46e3f375539a8d1cf8665b3d89281b1a770fd3f48b3",
+    "Voice/B2_01.bytes": "bd6340df1fac29f2cb661440b8a4e233527291c2569b7030f4bdf00954570f7b",
+    "Voice/B2_01.ogg": "77d9c66a0b8dbf24d1c22f672820343d49306a87ad25fcea58cdb7e87082f16d",
+    "Voice/B2_02.bytes": "1469f36874638c7f96cfc0c1d48e738831a24859ac320d4f4ae0b30a0c401ffb",
+    "Voice/B2_02.ogg": "630e77b416b8118fc545e50698c4f91750169cfe19794afb5d1f7596e79ee406",
+    "Voice/B2_03.bytes": "a6e99b999245f25685e87913cb3cfa08c64d13f02eb70e4a4b2173c059403392",
+    "Voice/B2_03.ogg": "8e3b378d008c80a314703bbaefa220e479d2434cff9a0725211cffc5bd4fb0a0",
+    "Voice/B2_04.bytes": "8d2054d35feacb3820a17607ee882d516a111c6fd89233624c959ea2c2bab517",
+    "Voice/B2_04.ogg": "8a2d0dd83091e6d702420842b6b571e26bfed745f71988a7ae1616498278ff06",
+    "Voice/B2_05.bytes": "2a8adc53d7629d32cece6fb3d5fbc2c60f4515c223d9cf6dd7e3174af91a9a41",
+    "Voice/B2_05.ogg": "05f1df5d045ae2db2953da11de98c43cbbbdc26197938c6ef615eba0f63d6bd7",
+    "Voice/B2_06.bytes": "0aed397193d29ee3ac6f63194a587627a0cbf8d22dd06f367e769b0a00365f30",
+    "Voice/B2_06.ogg": "bbef62cf491753dd912b76a389855799747b2c58dc5d1e50e6338bbb470969c0"
+  },
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

@@ -28,7 +28,7 @@ public sealed class BraxChampionsPrivateAccess : MonoBehaviour, IBraxInterakcja,
     {
         if (!punkt) return false;
         var d = punkt.InverseTransformPoint(pozycja);
-        return Mathf.Abs(d.y) < 1.65f && d.x * d.x + d.z * d.z < .85f * .85f;
+        return d.x > 0f && Mathf.Abs(d.y) < 1.65f && d.x * d.x + d.z * d.z < .85f * .85f;
     }
     public string Kontekst(Vector3 gracz)
     {
@@ -97,12 +97,19 @@ public sealed class BraxChampionsPrivateAccess : MonoBehaviour, IBraxInterakcja,
             BraxChampionsKasynoDzwieki.Ekran(BraxChampionsKasynoDzwieki.D.Blad, .45f);
             return;
         }
-        if (!Zmien(true)) { blad = true; wiadomosc = "ODEJDŹ OD REGAŁU I SPRÓBUJ PONOWNIE"; return; }
+        if (!Zmien(true)) { wpis = ""; blad = true; wiadomosc = "ODEJDŹ OD REGAŁU I SPRÓBUJ PONOWNIE"; return; }
         wpis = "";
         BraxChampionsStanowisko.Wstan();
         BraxChampionsGry.Pokaz("DOSTĘP PRZYZNANY", 2f);
     }
-    void Cyfra(char c) { if (wpis.Length < cyfryKodu) wpis += c; blad = false; wiadomosc = "WPISZ KOD DOSTĘPU"; }
+    void Cyfra(char c)
+    {
+        if (wpis.Length >= cyfryKodu) return;
+        wpis += c;
+        blad = false;
+        wiadomosc = "WPISZ KOD DOSTĘPU";
+        if (wpis.Length == cyfryKodu) Zatwierdz();
+    }
     void Cofnij() { if (wpis.Length > 0) wpis = wpis.Substring(0, wpis.Length - 1); }
     public string Tytul(int i) => "SALON VIP · PANEL DOSTĘPU";
     public bool BezPanelu(int i) => true;
@@ -117,7 +124,7 @@ public sealed class BraxChampionsPrivateAccess : MonoBehaviour, IBraxInterakcja,
         var e = Event.current;
         if (e.type == EventType.KeyDown)
         {
-            if (e.character >= '0' && e.character <= '9') { Cyfra(e.character); e.Use(); }
+            if (e.character >= '0' && e.character <= '9') { Cyfra(e.character); e.Use(); return; }
             else if (e.keyCode == KeyCode.Backspace) { Cofnij(); e.Use(); }
             else if (e.keyCode == KeyCode.Return || e.keyCode == KeyCode.KeypadEnter) { Zatwierdz(); e.Use(); return; }
         }
@@ -136,10 +143,9 @@ public sealed class BraxChampionsPrivateAccess : MonoBehaviour, IBraxInterakcja,
             var key = new Rect(r.x + pad + n % 3 * (kw + gap), y + n / 3 * (kh + gap), kw, kh);
             if (!ui.Przycisk(key, label, U.Szklo, U.Krem, true, false, U.ZlotoCiemne)) continue;
             if (n == 9) wpis = ""; else if (n == 11) Cofnij(); else Cyfra(n == 10 ? '0' : (char)('1' + n));
+            return;
         }
-        var accept = new Rect(r.x + pad + (w - 2f * pad + gap) * .5f, r.yMax - pad - kh, (w - 2f * pad - gap) * .5f, kh);
-        var cancel = new Rect(r.x + pad, accept.y, accept.width, kh);
-        if (ui.Przycisk(cancel, "ANULUJ", U.Szary, U.Krem)) { BraxChampionsStanowisko.Wstan(); return; }
-        if (ui.Przycisk(accept, "OTWÓRZ", U.Czerwien, U.Krem, wpis.Length == cyfryKodu, true)) Zatwierdz();
+        var cancel = new Rect(r.x + pad, r.yMax - pad - kh, w - 2f * pad, kh);
+        if (ui.Przycisk(cancel, "ANULUJ", U.Szary, U.Krem)) BraxChampionsStanowisko.Wstan();
     }
 }
