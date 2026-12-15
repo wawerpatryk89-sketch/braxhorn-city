@@ -1,0 +1,102 @@
+name: Miasto Mistrzów - prywatny podgląd butelek VIP
+on:
+  push:
+    branches: ['codex/wawer-podglad-barek-20261215']
+    paths: ['.github/workflows/wawer-podglad-barek-20261215.yml']
+permissions:
+  contents: read
+jobs:
+  podglad:
+    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Pobierz tylko pakiet wnętrz i instalator z ustalonej rewizji
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 192ef576fe0a5a465eb8583334b1fc3100eb4c65
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-tools/claude/prywatne.py
+            /unity-city/Prywatne/osiedle_wnetrza.tar.gz.enc
+      - name: Pobierz tylko oryginalny model butelek i powiązane mapy
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 - <<'PYCODE'
+          import json, os, struct, sys, zipfile, posixpath
+          from pathlib import Path, PurePosixPath
+          from urllib.parse import unquote
+          sys.path.insert(0, 'unity-tools/claude')
+          from prywatne import odszyfruj
+          folder = Path(os.environ['RUNNER_TEMP'])
+          name = 'bar_butelki_helyeouka.glb'
+          with odszyfruj('osiedle_wnetrza') as z:
+              files = {posixpath.normpath(m.name): m for m in z if m.isfile() and not m.issym() and not m.islnk()}
+              matches = [p for p in files if PurePosixPath(p).name == name]
+              assert len(matches) == 1
+              model = matches[0]
+              data = z.extractfile(files[model]).read()
+              assert data[:4] == b'glTF'
+              g = json.loads(data[20:20+struct.unpack_from('<I',data,12)[0]])
+              with zipfile.ZipFile(folder/'podglad.zip', 'w',zipfile.ZIP_DEFLATED) as out:
+                  out.writestr(name, data)
+                  done=set()
+                  for im in g.get('images',[]):
+                      uri=unquote(im.get('uri',''))
+                      if not uri or uri.startswith('data:') or uri in done: continue
+                      path=PurePosixPath(uri)
+                      assert not path.is_absolute() and '..' not in path.parts
+                      assert path.suffix.lower() in ('.jpg','.jpeg','.png','.webp','.ktx2')
+                      target = str(PurePosixPath(model).parent/path)
+                      assert target in files
+                      out.writestr(str(path),z.extractfile(files[target]).read())
+                      done.add(uri)
+          print('Model i mapy osobno zweryfikowane, prywatny pakiet przygotowany.')
+          PYCODE
+      - name: Zaszyfruj podgląd do jednorazowego odbioru
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          cat > "$RUNNER_TEMP/transport.crt" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEGzCCAoOgAwIBAgIUb9keD2FDU743yQMpE8s45jHRngowDQYJKoZIhvcNAQEL
+          BQAwHTEbMBkGA1UEAwwSQnJheGhvcm4gV2F3ZXIgVklQMB4XDTI2MTIxNTE1MjY0
+          MloXDTI2MTIxNzE1MjY0MlowHTEbMBkGA1UEAwwSQnJheGhvcm4gV2F3ZXIgVklQ
+          MIIBojANBgkqhkiG9w0BAQEFAAOCAY8AMIIBigKCAYEAoPTt+3lnQ/We7vLUIods
+          pCGnmipqOKCXbL8mO1g9ycr/i52NahSg5gBB+3NlLGYwkUoxyonmszpdDrXpupIc
+          h5HCBNJqK1CPVbNraoBA5WRHaBZrmUlZ9kKW/emjCiRDRelZnVGAu1cHs9OLj9Cm
+          zjgJR29YKAp/aUBIBHK5m9pJ/BLGVH8i4lzqqP+L6mwIZaEglKomNPSibvGSGq3l
+          I3QYN/8M0tOynfnv00hf+twNrYvEDKQWe10OraH2Qsv+mjBaMDdG2DsmKVbCEb1F
+          7fWRCUuztnt+67S6xMqn1ZtftsPg1+uwizpgvhmXwanWMMSF2a1Ri5wHJD4R3/kQ
+          ZmiY2X44USH8AVcDdguwy/IFfo4QmPT1JNmHzHOV/T4coWSFA/m0Y7fHd48zmFB8
+          2CYHIwYBKKx5MoZwj0QeynHLNVwpmVfSfWhisyFnTH5qKZvLQqJqYnjMei8jlfrV
+          UpuwOKaF4/DCizkDcpjnL6fh8KOSlGqc40nWe3IuxbWtAgMBAAGjUzBRMB0GA1Ud
+          DgQWBBR8qBeBY5FGhtVMHubhRZGCK9L2CTAfBgNVHSMEGDAWgBR8qBeBY5FGhtVM
+          HubhRZGCK9L2CTAPBgNVHRMBAf8EBTADAQH/MA0GCSqGSIb3DQEBCwUAA4IBgQAk
+          x1qfo+Ur1QNbDFfvY+vEKQPbaI2uJVy0Q+D6jGjZRTc9J8CdL412WKLOfU0BBSSf
+          G9IThy8WWrofTAQRzt/2CdNxXXM2g5rwTRhs5caNoyVikh0XuiBqRBjeairE62or
+          rjxpcj/MPGmy+lamDs2WW7OITr/xemwyY0Aa+rL1RYabgzAV9niBbu/+Lk81Pk9K
+          I02PR1CD6XI3WCDnww5n7uUzIZM/ZfNFyxeFmxQPQ0Bbxe7hLKQz/g1Bdwdr3krf
+          OiFmgPetE7qWWtkGgz1aNHs6AbFMt8/ctg7t0xPXHZLzWUCsJIRTl8vScZmvbH1g
+          /ZtFfP5PD9+xlXgi9EQ1F+F0hJc5eMNiBY+Im3/VHhA+/cD3w88F/Tj6lFjUDPJm
+          l5GbNyaD2EmuU+RJGfn08ME6xPqB1knu59OzTfTz+KeDoDwf1dHxqDEC/4nvzuq+
+          C+QFxt6fDbcEs5bypbNpCWDJxhvFVGR4fsZUXLo8znioeZJuY+E5TVRQGj+Ovs4=
+          -----END CERTIFICATE-----
+          CERT
+          openssl cms -encrypt -binary -aes256 -outform DER -in "$RUNNER_TEMP/podglad.zip" -out "$RUNNER_TEMP/podglad.cms" "$RUNNER_TEMP/transport.crt"
+          rm -f "$RUNNER_TEMP/podglad.zip"
+      - name: Zapisz wyłącznie szyfrogram na jeden dzień
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wawer-butelki-vip
+          path: ${{ runner.temp }}/podglad.cms
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
+
