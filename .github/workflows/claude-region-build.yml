@@ -970,19 +970,28 @@ jobs:
           # Po eksporcie końcowym zwolnij tylko tymczasową instalację z tego zadania.
           rm -f -- /tmp/blender-4.2.3-linux-x64.tar.xz
           rm -rf -- /tmp/blender-4.2.3-linux-x64
-          # #209: skok swap 12.6 -> 21.5 GB podczas zapisu Bydgoszczy.
-          # Rezerwa dysku obejmuje obraz Unity, przyrost Library i migawkę.
+          # #221: po pobraniu obrazu z rezerwy 24 GiB zostało 3199 MiB.
+          # Na tym jednorazowym runnerze SDK Unity jest w obrazie, a te narzędzia nie są używane.
+          if [ "${{ runner.environment }}" = github-hosted ]; then
+            sudo rm -rf -- /opt/hostedtoolcache/go /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/PyPy /usr/local/share/chromium /usr/local/share/boost
+          fi
+          image=unityci/editor:ubuntu-6000.0.58f2-android-3
+          docker image inspect "$image" >/dev/null 2>&1 || docker pull "$image"
           available=$(( $(df -B1 --output=avail / | tail -1) / 1073741824 ))
-          swap_gib=$(( available - 24 ))
+          reserve_gib=9
+          if [ "${{ steps.world_restore.outputs.restored }}" = true ]; then reserve_gib=14; fi
+          swap_gib=$(( available - reserve_gib ))
           if [ "$swap_gib" -gt 40 ]; then swap_gib=40; fi
-          # Gotowy świat nie wymaga już generowania. Zachowaj miejsce na pliki eksportu Gradle.
           if [ "${{ steps.world_restore.outputs.restored }}" = true ] && [ "$swap_gib" -gt 28 ]; then swap_gib=28; fi
-          if [ "$swap_gib" -lt 28 ]; then echo '::error::Za mało dysku na bezpieczne wznowienie R1 (28 GiB swap + 24 GiB rezerwy)'; exit 1; fi
+          if [ "$swap_gib" -lt 28 ]; then
+            echo "::error::R1: po pobraniu obrazu jest ${available} GiB, wymagane 28 GiB swap + ${reserve_gib} GiB na zapis"
+            exit 1
+          fi
           sudo fallocate -l "${swap_gib}G" /swapfile-unity
           sudo chmod 600 /swapfile-unity
           sudo mkswap /swapfile-unity
           sudo swapon /swapfile-unity
-          echo "BRAX_R1_CHECKPOINT_MEMORY swap_gib=$swap_gib reserve_gib=24"
+          echo "BRAX_R1_CHECKPOINT_MEMORY swap_gib=$swap_gib reserve_gib=$reserve_gib after_unity_image=true"
         else
           sudo fallocate -l 28G /swapfile-unity || { sudo rm -f /swapfile-unity; sudo fallocate -l 12G /swapfile-unity; } || true
           [ -f /swapfile-unity ] && sudo chmod 600 /swapfile-unity && sudo mkswap /swapfile-unity && sudo swapon /swapfile-unity || echo 'brak miejsca na swap'
@@ -1166,11 +1175,21 @@ jobs:
         test "$(git hash-object unity-tools/updates/r1-checkpoint-220.patch)" = e518bf155bed65fdc477cceb963dac1c39b3cef2
         git apply --check unity-tools/updates/r1-checkpoint-220.patch
         git apply unity-tools/updates/r1-checkpoint-220.patch
-        (cd unity-tools/updates && python3 -m unittest test_postep_miasta.KodUnity test_world_checkpoint)
-        echo 'BRAX_R1_LIGHTS checkpoint=conditional texture_reference_filter=true'
+        # #221: oddzielny trwały zapis po szybach, przed zmianą materiałów lamp.
+        test "$(git hash-object unity-city/Assets/Editor/BraxGymBuild.cs)" = 786531c8d797a1b0dadf7b2af5115f84e4552c23
+        test "$(git hash-object unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs)" = 8abae5d7adbfb39c561fa4c3ea67d5ed44886be0
+        test "$(git hash-object unity-tools/updates/r1-checkpoint-221.patch)" = de66132f8866d4ef1f70fc61f1928581c939e7ee
+        git apply --check unity-tools/updates/r1-checkpoint-221.patch
+        git apply unity-tools/updates/r1-checkpoint-221.patch
+        (cd unity-tools/updates && python3 -m unittest test_postep_miasta.KodUnity test_world_checkpoint test_unity_runner_budget)
+        echo 'BRAX_R1_LIGHTS checkpoint=required batch=32 texture_reference_filter=true'
         python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets/Editor
         echo 'BRAX_R1_CHECKPOINT_MEMORY overlay=applied original_source_verified=true'
         echo 'BRAX_R1_MARKET checkpoint=enabled collider_batch=96'
+    - name: R1 — zachowaj RAM i CPU dla GitHub Actions
+      if: steps.rejon.outputs.rejon == 'miasto'
+      id: player_budget
+      run: python3 unity-tools/updates/unity_runner_budget.py miasto
     - name: Kompilacja aplikacji Android (APK) z tej samej sceny
       id: unity_android
       # 12.11 (bolid 43195552389: start bez pamięci, 5 h 40 min, ucięty limitem zadania 20 s po starcie Gradle — kroki zapisu
@@ -1193,12 +1212,11 @@ jobs:
         androidExportType: androidPackage
         versioning: None
         allowDirtyBuild: true
-        # 12.11 (bolid 43165930897): domyślnie game-ci daje kontenerowi --memory=95 % RAM (15183m), a Docker bez --memory-swap
-        # pozwala wtedy na RAM + tyle samo swapu = ~30 GB — Unity zabity (137) przy 14,7 GB RAM + 15,5 GB swap, choć na hoście
-        # było 30 GB pliku wymiany. 22g → limit kontenera ~44 GB (RAM 16 GB + swap hosta 30 GB).
-        # Leave a CPU of headroom for Actions, networking and the checkpoint uploader.
-        dockerCpuLimit: ${{ steps.rejon.outputs.rejon == 'miasto' && '3' || '' }}
-        dockerMemoryLimit: ${{ steps.rejon.outputs.rejon == 'miasto' && '30g' || '22g' }}
+        dockerCpuLimit: ${{ steps.player_budget.outputs.cpus }}
+        dockerMemoryLimit: ${{ steps.player_budget.outputs.ram || '22g' }}
+    - name: Wynik ustawień pamięci kontenera R1
+      if: always() && steps.player_budget.outcome == 'success'
+      run: cat "$RUNNER_TEMP/unity-budget.log" || true
     - name: Zatrzymaj kontener Unity po przerwanej kompilacji (zeby nie pisal do Library w czasie zapisu pamieci)
       if: ${{ always() && steps.unity_android.outcome != 'success' }}
       run: |

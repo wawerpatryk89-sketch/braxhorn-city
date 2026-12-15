@@ -218,7 +218,12 @@ class KodUnity(unittest.TestCase):
                         "KontrolePoMarkecie(scene,fullCity,osiedle)"]
         if "const string PoSzybachR1" in etap:
             self.assertIn("if(!BraxPostep.Pomin(PoSzybachR1))", ogon[:ogon.index("KontrolePoMarkecie(")])
-            granice += ["BraxPostep.WolneGB() < BraxPostep.CiezkiKrokGB", "PoKroku(PoSzybachR1, true)",
+            # #221 had 18 GiB headroom and skipped the old 16 GiB gate.
+            region = ogon.split("KontrolePoMarkecie(scene,fullCity,osiedle)", 1)[1].split("PoKroku(PoSzybachR1, true)", 1)[0]
+            self.assertNotIn("WolneGB", region)
+            self.assertEqual(region.count("if("), 1)
+            self.assertIn("if(fullCity && !osiedle && !sceneOnly && BraxPostep.Aktywny)", region)
+            granice += ["PoKroku(PoSzybachR1, true)",
                         "BraxPostep.KoniecPrzebiegu(", "return;", "OprawyPoKontrolachR1(scene,fullCity,osiedle)"]
         granice += ["BraxPostep.OddzielSiatki()", "BraxPostep.KoniecPrzebiegu(", "return;", "BraxClaudeSiatki.Apply("]
         offset = 0
@@ -226,6 +231,22 @@ class KodUnity(unittest.TestCase):
             offset = ogon.index(marker, offset) + len(marker)
         self.assertIn("BraxRejonBuildu.EtapamiR1", g)
         self.assertIn("PoKroku(PoOprawach, true)", czytaj("Editor/Claude/BraxPostep.cs"))
+
+    def test_oddzielne_etapy_szyb_i_lamp(self):
+        g = czytaj("Editor/BraxGymBuild.cs")
+        if "const string PoSzybachR1" not in g:
+            self.assertIn("PoOprawach", g)
+            return
+        ogon = g.split("static void OgonBuildu(", 1)[1]
+        sekcja = ogon.split("if(!BraxPostep.Pomin(PoSzybachR1))", 1)[1].split("OprawyPoKontrolachR1(", 1)[0]
+        self.assertEqual(sekcja.count("PoKroku(PoSzybachR1, true)"), 1)
+        self.assertIn("if(!BraxPostep.Zatrzymano) throw", sekcja)
+        self.assertIn("return;", sekcja)
+        lampy = czytaj("Editor/Claude/BraxClaudeBezSwiecenia.cs")
+        self.assertIn("finally { AssetDatabase.StopAssetEditing(); }", lampy)
+        self.assertIn("if (etapR1) ZapiszKopieR1(kopie);", lampy)
+        self.assertLess(lampy.index("RozpocznijZapisR1"), lampy.index("r.GetSharedMaterials"))
+        self.assertLess(lampy.index("SaveAssetIfDirty"), lampy.index("ZakonczZapisR1"))
 
     def test_zapis_postepu(self):
         p = czytaj("Editor/Claude/BraxPostep.cs")

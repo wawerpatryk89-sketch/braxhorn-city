@@ -1,0 +1,109 @@
+diff --git a/unity-city/Assets/Editor/BraxGymBuild.cs b/unity-city/Assets/Editor/BraxGymBuild.cs
+index 786531c..51b4608 100644
+--- a/unity-city/Assets/Editor/BraxGymBuild.cs
++++ b/unity-city/Assets/Editor/BraxGymBuild.cs
+@@ -688,15 +688,12 @@ public static class BraxGymBuild
+                 KontrolePoMarkecie(scene,fullCity,osiedle);
+                 if(fullCity && !osiedle && !sceneOnly && BraxPostep.Aktywny)
+                 {
+-                    // #220: nie wchodź w oprawy bez zapasu pamięci na ich zapis.
+-                    BraxPostep.PorzadkiR1("po szybach, przed oprawami");
+-                    if(BraxPostep.WolneGB() < BraxPostep.CiezkiKrokGB)
+-                    {
+-                        BraxPostep.PoKroku(PoSzybachR1, true);
+-                        if(!BraxPostep.Zatrzymano) throw new InvalidOperationException("Brak trwałego zapisu po szybach");
+-                        BraxPostep.KoniecPrzebiegu(rejon,t0);
+-                        return;
+-                    }
++                    // #221: nawet przy 18 GB łącznej rezerwy kolejna faza wyczerpała pamięć.
++                    // Granica tylko dla nowego kroku. Po wznowieniu Pomin pomija również zapis.
++                    BraxPostep.PoKroku(PoSzybachR1, true);
++                    if(!BraxPostep.Zatrzymano) throw new InvalidOperationException("Brak trwałego zapisu po szybach");
++                    BraxPostep.KoniecPrzebiegu(rejon,t0);
++                    return;
+                 }
+             }
+             else if(BraxPostep.Aktywny) BraxPostep.PorzadkiR1("wznowienie po szybach");
+diff --git a/unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs b/unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs
+index 8abae5d..8c00595 100644
+--- a/unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs
++++ b/unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs
+@@ -23,6 +23,23 @@ public static class BraxClaudeBezSwiecenia
+         public List<string> przyklady = new List<string>();
+     }
+ 
++    // W R1 nie wymuszaj odświeżenia bazy całego projektu po każdej kopii materiału.
++    static void ZapiszKopieR1(List<KeyValuePair<Material, string>> kopie)
++    {
++        if (kopie.Count == 0) return;
++        AssetDatabase.StartAssetEditing();
++        try
++        {
++            foreach (var para in kopie)
++                BraxZapisAssetu.Utworz(para.Key, AssetDatabase.GenerateUniqueAssetPath(para.Value));
++        }
++        finally { AssetDatabase.StopAssetEditing(); }
++        foreach (var para in kopie)
++            if (!para.Key || !EditorUtility.IsPersistent(para.Key))
++                throw new IOException("R1: brak trwałej kopii materiału " + para.Value);
++        kopie.Clear();
++    }
++
+     public static void Apply(Scene scene, string label)
+     {
+         Directory.CreateDirectory(Out);
+@@ -31,7 +48,13 @@ public static class BraxClaudeBezSwiecenia
+         bool etapR1 = label == "miasto" && BraxPostep.Aktywny;
+         var pliki = new HashSet<Material>();
+         var mats = new List<Material>();
+-        if (etapR1) Debug.Log("BRAX_R1_LAMPY materialy.begin " + BraxPostep.Pamiec());
++        var kopie = new List<KeyValuePair<Material, string>>(32);
++        int renderery = 0;
++        if (etapR1)
++        {
++            BraxPostep.RozpocznijZapisR1("materiały lamp");
++            Debug.Log("BRAX_R1_LAMPY materialy.begin " + BraxPostep.Pamiec());
++        }
+         var roots = scene.GetRootGameObjects();
+         foreach (var root in roots)
+         foreach (var r in root.GetComponentsInChildren<Renderer>(true))
+@@ -67,7 +90,9 @@ public static class BraxClaudeBezSwiecenia
+                 if (!own && !runtime)
+                 {
+                     target = new Material(m) { name = m.name + " (bez świecenia)" };
+-                    BraxZapisAssetu.Utworz(target, AssetDatabase.GenerateUniqueAssetPath(Out + "/" + Safe(m.name) + ".mat"));
++                    string cel = Out + "/" + Safe(m.name) + ".mat";
++                    if (etapR1) kopie.Add(new KeyValuePair<Material, string>(target, cel));
++                    else BraxZapisAssetu.Utworz(target, AssetDatabase.GenerateUniqueAssetPath(cel));
+                     rep.kopie++;
+                 }
+                 Dim(target);
+@@ -79,7 +104,20 @@ public static class BraxClaudeBezSwiecenia
+                 if (target != m) { mats[i] = target; changed = true; }
+             }
+             if (changed) r.SetSharedMaterials(mats);
++            if (!etapR1) continue;
++            renderery++;
++            if (kopie.Count >= 32) ZapiszKopieR1(kopie);
++            if (renderery % 4096 == 0)
++            {
++                ZapiszKopieR1(kopie);
++                mats.Clear();
++                Debug.Log("BRAX_R1_LAMPY renderery=" + renderery + " materialy=" + rep.materialy
++                          + " kopie=" + rep.kopie + " " + BraxPostep.Pamiec());
++                if (BraxPostep.WolneGB() < BraxPostep.CiezkiKrokGB)
++                    BraxPostep.PorzadkiR1("oprawy R1 " + renderery);
++            }
+         }
++        if (etapR1) ZapiszKopieR1(kopie);
+         if (etapR1) Debug.Log("BRAX_R1_LAMPY materialy.done " + rep.materialy + " " + BraxPostep.Pamiec());
+         foreach (var root in roots)
+         foreach (var l in root.GetComponentsInChildren<Light>(true))
+@@ -95,7 +133,6 @@ public static class BraxClaudeBezSwiecenia
+             done.Clear();
+             mats.Clear();
+             Debug.Log("BRAX_R1_LAMPY zapis.begin pliki=" + pliki.Count + " " + BraxPostep.Pamiec());
+-            BraxPostep.RozpocznijZapisR1("materiały lamp");
+             foreach (var plik in pliki)
+                 if (plik && EditorUtility.IsPersistent(plik)) AssetDatabase.SaveAssetIfDirty(plik);
+             BraxPostep.ZakonczZapisR1();
