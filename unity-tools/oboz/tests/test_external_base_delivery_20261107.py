@@ -49,7 +49,10 @@ class SingleApkDelivery(unittest.TestCase):
         generator=BUILD.index('BraxObozEnvironment.Prepare();')
         self.assertLess(guard,generator)
         self.assertIn('throw new InvalidOperationException',BUILD[guard:generator])
-        self.assertIn('saved.inputs != Inputs()',BUILD)
+        self.assertIn('saved.inputs != Inputs(current)',BUILD)
+        self.assertIn('inputFiles = records.ToArray()',BUILD)
+        self.assertIn('if (!saved.files.Any(f => f.path == path))',BUILD)
+        self.assertEqual(BUILD.count('TryReuse();'), 1)
         self.assertIn('Hash(file.path) != file.sha256',BUILD)
 
 if __name__=="__main__":

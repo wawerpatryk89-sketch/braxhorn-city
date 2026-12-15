@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
     inputs:
       expected_sha:
-        description: "Dokładny 40-znakowy SHA do kontroli sceny; sprawdzany przed pobraniem zasobów"
+        description: "Dokładny 40-znakowy SHA dla APK lub kontroli sceny, sprawdzany przed pobraniem zasobów"
         type: string
         required: false
         default: ""
@@ -88,6 +88,10 @@ jobs:
         run: |
           set -euo pipefail
           python3 unity-tools/oboz/build_request.py
+          if [ "$EVENT" = workflow_dispatch ] && [ -n "$EXPECTED_SHA" ]; then
+            test "$EXPECTED_SHA" = "$GITHUB_SHA"
+            test "$EXPECTED_SHA" = "$(git rev-parse HEAD)"
+          fi
           if [ -n "$RESUME_RUN" ]; then
             test "$EVENT" = workflow_dispatch
             test "$EXPECTED_SHA" = "$GITHUB_SHA"
@@ -105,9 +109,9 @@ jobs:
           run=api(f'repos/{repo}/actions/runs/{rid}')
           workflow='.github/workflows/oboz-unity-build.yml'
           source=run['head_sha']
-          # At most two successive workflow-only repairs; reject any intervening game change.
+          # Same revision or at most two workflow-only repairs. Never cross a game change.
           chain=git('rev-list','--first-parent','--max-count=3','HEAD').splitlines()
-          source_ok=source in chain[1:]
+          source_ok=source in chain
           if source_ok:
               index=chain.index(source)
               source_ok=all(git('diff','--name-only','--no-renames',older,newer)==workflow
@@ -593,7 +597,12 @@ jobs:
         continue-on-error: true
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
-        run: python3 unity-tools/oboz/world.py restore-checked --archive "$RUNNER_TEMP/oboz-prepared-world.tar.gz.enc"
+        run: |
+          set -euo pipefail
+          archive="$RUNNER_TEMP/oboz-prepared-world.tar.gz.enc"
+          python3 unity-tools/oboz/world.py restore-checked --archive "$archive"
+          # This runner has extracted the checkpoint. No remote data is removed.
+          rm -f -- "$archive" "$archive.json"
       - name: Przywróć dokładny zweryfikowany artefakt świata do APK
         if: ${{ inputs.resume_prepared_run != '' }}
         env:
@@ -621,6 +630,12 @@ jobs:
           else
             echo "OBOZ_PREPARED_SCENE=MISSING — pierwszy proces wygeneruje świat, drugi zbuduje APK"
           fi
+      - name: Obóz — pobierz obraz Unity przed pierwszym pomiarem miejsca
+        run: |
+          set -euo pipefail
+          image=unityci/editor:ubuntu-6000.0.58f2-android-3
+          docker image inspect "$image" >/dev/null 2>&1 || docker pull "$image"
+          df -B1 / "$GITHUB_WORKSPACE"
       - name: Obóz — rezerwa dysku i swap przed generowaniem świata
         if: ${{ inputs.resume_prepared_run == '' }}
         run: python3 unity-tools/oboz/runner_resources.py enable
@@ -681,11 +696,9 @@ jobs:
         run: |
           rm -f -- "$RUNNER_TEMP/oboz-prepared-world.tar.gz.enc" "$RUNNER_TEMP/oboz-prepared-world.tar.gz.enc.json"
           df -h / "$GITHUB_WORKSPACE"
-      - name: Obóz — przygotuj obraz Unity przed pomiarem rezerwy APK
+      - name: Obóz — sprawdź ponownie miejsce przed kompilacją APK
         run: |
           set -euo pipefail
-          image=unityci/editor:ubuntu-6000.0.58f2-android-3
-          docker image inspect "$image" >/dev/null 2>&1 || docker pull "$image"
           df -B1 / "$GITHUB_WORKSPACE"
           python3 - <<'PY_DISK'
           import os, shutil, sys

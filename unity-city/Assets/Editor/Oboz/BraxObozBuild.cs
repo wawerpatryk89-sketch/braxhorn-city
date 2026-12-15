@@ -21,7 +21,11 @@ public static class BraxObozBuild
     const string StateFile = "Assets/PlayableGenerated/Oboz/build-state.json";
     const string Profile = "oboz/android/arm64/il2cpp/gles3/astc/linear/v1";
     static readonly string[] Scenes = { StartScene, BraxObozActors.ScenePath };
-    [Serializable] sealed class State { public string profile, inputs; public BraxObozUpdateRegistry.FileRecord[] files; }
+    [Serializable] sealed class State
+    {
+        public string profile, inputs;
+        public BraxObozUpdateRegistry.FileRecord[] files, inputFiles;
+    }
     [Serializable] sealed class Receipt
     {
         public string kind = "first-device-review", applicationId = Package, unity, sourceCommit, profile = Profile;
@@ -80,23 +84,19 @@ public static class BraxObozBuild
             // 1.12: przywrócona scena z poprzedniego APK jest użyta TYLKO, gdy wejścia generatora (C#, edytor obozu,
             // prywatne źródła, pakiety) są te same co przy jej zapisie (TryReuse). Inaczej nowy kod — np. Brax i Nyxa
             // z Areny zamiast Moniki — nie trafiłby do APK, bo zbudowałaby się stara scena.
-            receipt.generatedSceneReused = ownerReusePreparedScene &&
-                File.Exists(StartScene) && File.Exists(BraxObozActors.ScenePath) && TryReuse();
-            if (receipt.generatedSceneReused)
+            receipt.generatedSceneReused = File.Exists(StartScene) && File.Exists(BraxObozActors.ScenePath) && TryReuse();
+            if (receipt.generatedSceneReused && ownerReusePreparedScene)
                 Debug.Log("BRAXHORN_OBOZ_SCENA reuse=owner-authorized prepared-world inputs=same");
-            else
+            if (!receipt.generatedSceneReused)
             {
-                receipt.generatedSceneReused = TryReuse();
-                if (!receipt.generatedSceneReused)
-                {
-                    if (requirePrepared)
-                        throw new InvalidOperationException("OBÓZ: przygotowany świat nie zgadza się z wejściami; kompilacja APK nie może generować go ponownie w tym samym procesie.");
-                    BraxObozEnvironment.Prepare();
-                    ReleaseGenerationMemory();
-                    BraxObozActors.Assemble();
-                    ReleaseGenerationMemory();
-                    CreateStart();
-                }
+                foreach (var path in Scenes.Where(p => !File.Exists(p))) Miss("brak_sceny", path);
+                if (requirePrepared)
+                    throw new InvalidOperationException("OBÓZ: przygotowany świat nie zgadza się z wejściami; kompilacja APK nie może generować go ponownie w tym samym procesie.");
+                BraxObozEnvironment.Prepare();
+                ReleaseGenerationMemory();
+                BraxObozActors.Assemble();
+                ReleaseGenerationMemory();
+                CreateStart();
             }
             receipt.generationSeconds = (DateTime.UtcNow - started).TotalSeconds;
             var report = InspectReview();
@@ -117,6 +117,7 @@ public static class BraxObozBuild
             // ZASADA-1 C + właściciel 1.12, 16:49: „wszystko kompresowane, wszystko, bez tracenia na jakości”.
             // BuildOptions.None: dane sceny pakowane bezstratnie przez ZIP samego APK (Miasto R1: 743 MB z None,
             // 1349 MB z LZ4HC — LZ4 dodatkowo nie daje się już skompresować). Tekstury dalej ASTC, mipmapy i streaming.
+            ReleaseGenerationMemory();
             started = DateTime.UtcNow;
             var built = BuildPipeline.BuildPlayer(new BuildPlayerOptions {
                 scenes = Scenes, target = BuildTarget.Android, locationPathName = apk, options = BuildOptions.None });
@@ -287,7 +288,7 @@ public static class BraxObozBuild
     }
     static string Hash(string path)
     { using (var sha = SHA256.Create()) using (var s = File.OpenRead(path)) return BitConverter.ToString(sha.ComputeHash(s)).Replace("-", "").ToLowerInvariant(); }
-    static string Inputs()
+    static string Inputs(List<BraxObozUpdateRegistry.FileRecord> records)
     {
         var data = new StringBuilder(Profile + "|" + Application.unityVersion);
         var paths = Directory.GetFiles("Assets", "*", SearchOption.AllDirectories)
@@ -300,8 +301,32 @@ public static class BraxObozBuild
             .Concat(new[] { "../unity-tools/oboz/nowe/gen", "unity-tools/oboz/nowe/gen" }.Where(Directory.Exists).Take(1)
                 .SelectMany(d => Directory.GetFiles(d, "*", SearchOption.AllDirectories)).Select(p => p.Replace('\\', '/')))
             .OrderBy(p => p, StringComparer.Ordinal);
-        foreach (string p in paths) data.Append('|').Append(p).Append('=').Append(Hash(p));
+        foreach (string p in paths)
+        {
+            string hash = Hash(p);
+            records.Add(new BraxObozUpdateRegistry.FileRecord { path = p, sha256 = hash, bytes = new FileInfo(p).Length });
+            data.Append('|').Append(p).Append('=').Append(hash);
+        }
         return Hash128.Compute(data.ToString()).ToString();
+    }
+    static bool Miss(string reason, string path = "")
+    {
+        Debug.Log("BRAXHORN_OBOZ_SCENA cache=miss powod=" + reason + " plik=" + path);
+        return false;
+    }
+    static bool InputMismatch(State saved, List<BraxObozUpdateRegistry.FileRecord> current)
+    {
+        if (saved.inputFiles == null || saved.inputFiles.Length == 0)
+            return Miss("zmienione_wejscia_stary_format");
+        var previous = saved.inputFiles.ToDictionary(f => f.path, StringComparer.Ordinal);
+        foreach (var file in current)
+        {
+            if (!previous.TryGetValue(file.path, out var old)) return Miss("nowe_wejscie", file.path);
+            if (old.sha256 != file.sha256) return Miss("zmienione_wejscie", file.path);
+            previous.Remove(file.path);
+        }
+        if (previous.Count != 0) return Miss("brak_wejscia", previous.Keys.First());
+        return Miss("inny_skrot_wejsc");
     }
     static bool TryReuse()
     {
@@ -309,11 +334,19 @@ public static class BraxObozBuild
         try
         {
             var saved = JsonUtility.FromJson<State>(File.ReadAllText(StateFile));
-            if (saved.profile != Profile || saved.inputs != Inputs() || saved.files == null || saved.files.Length == 0 || Scenes.Any(p => !File.Exists(p)))
-            { Debug.Log("BRAXHORN_OBOZ_SCENA cache=miss powod=zmienione_wejscia_lub_brak_sceny"); return false; }
+            if (saved.profile != Profile) return Miss("inny_profil");
+            if (saved.files == null || saved.files.Length == 0) return Miss("brak_zaleznosci");
+            foreach (var path in Scenes.SelectMany(p => new[] { p, p + ".meta" }))
+                if (!saved.files.Any(f => f.path == path)) return Miss("brak_w_rejestrze", path);
+            var current = new List<BraxObozUpdateRegistry.FileRecord>();
+            if (saved.inputs != Inputs(current)) return InputMismatch(saved, current);
             foreach (var file in saved.files)
-                if (!file.path.StartsWith("Assets/", StringComparison.Ordinal) || file.path.Contains("..") || !File.Exists(file.path) || Hash(file.path) != file.sha256)
-                { Debug.Log("BRAXHORN_OBOZ_SCENA cache=miss powod=zmieniona_zaleznosc"); return false; }
+            {
+                if (!file.path.StartsWith("Assets/", StringComparison.Ordinal) || file.path.Contains("..") || file.path.Contains("\\"))
+                    return Miss("nieprawidlowa_sciezka");
+                if (!File.Exists(file.path)) return Miss("brak_zaleznosci", file.path);
+                if (Hash(file.path) != file.sha256) return Miss("zmieniona_zaleznosc", file.path);
+            }
             Debug.Log("BRAXHORN_OBOZ_SCENA cache=hit"); return true;
         }
         catch (Exception e) { Debug.LogWarning("BRAXHORN_OBOZ_SCENA cache=miss " + e.GetType().Name); return false; }
@@ -322,9 +355,13 @@ public static class BraxObozBuild
     {
         var registry = JsonUtility.FromJson<BraxObozUpdateRegistry.Registry>(File.ReadAllText(BraxObozUpdateRegistry.Output));
         var files = registry.files.Where(f => f.path.StartsWith("Assets/", StringComparison.Ordinal)).ToList();
-        foreach (var p in new[] { StartScene, StartScene + ".meta" })
-            files.Add(new BraxObozUpdateRegistry.FileRecord { path = p, sha256 = Hash(p), bytes = new FileInfo(p).Length });
-        File.WriteAllText(StateFile, JsonUtility.ToJson(new State { profile = Profile, inputs = Inputs(), files = files.ToArray() }, true));
+        foreach (var p in Scenes.SelectMany(scene => new[] { scene, scene + ".meta" }))
+            if (!files.Any(f => f.path == p))
+                files.Add(new BraxObozUpdateRegistry.FileRecord { path = p, sha256 = Hash(p), bytes = new FileInfo(p).Length });
+        var records = new List<BraxObozUpdateRegistry.FileRecord>();
+        string fingerprint = Inputs(records);
+        File.WriteAllText(StateFile, JsonUtility.ToJson(new State { profile = Profile, inputs = fingerprint,
+            inputFiles = records.ToArray(), files = files.ToArray() }, true));
         AssetDatabase.ImportAsset(StateFile, ImportAssetOptions.ForceSynchronousImport);
     }
 }
