@@ -13,12 +13,11 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
     public Quaternion korzenRotacjaSpoczynkowa = Quaternion.identity;
     public Bounds salaLokalnie;
     public Vector3 startPrezentLokalnie, koniecPrezentLokalnie;
-    public const string Rura = "Pole_Dolphin", Wejscie = "Cage_Enter_Close", Taniec = "Cage_Hair_Wave";
-    public static readonly string[] Scena = { Rura, "Pole_Chair_Turn", "Pole_Side_Hook" };
+    public const string Rura = "Pole_Flow", Wejscie = "Cage_Enter_Close", Taniec = "Cage_Hair_Wave";
     public static readonly string[] Klatka = { Taniec, "Cage_Profile", "Cage_Knee_Rise" };
-    // Each set has the same boundary pose. Alternate permutations with no consecutive duplicates.
+    // The cage solos share a boundary pose. Alternate their order without consecutive repeats.
     static readonly int[] Kolejnosc = { 0, 1, 2, 1, 0, 2, 0, 2, 1 };
-    int krokSceny = -1, krokKlatki = -1;
+    int krokKlatki = -1;
     static void ZmienUklad(Animation aktorka, string[] czesci, ref int krok)
     {
         if (krok < 0 || !aktorka) return;
@@ -176,8 +175,8 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
         foreach (var twarz in twarze) if (twarz) twarz.pokaz = true;
         if (tancerki.Length > 1 && Ma(tancerki[1], Rura))
         {
-            krokSceny = 0;
-            Graj(tancerki[1], Rura, false);
+            // All pole figures and grip transfers are baked into a single continuous loop.
+            Graj(tancerki[1], Rura, true);
         }
         if (twarze[1]) { twarze[1].rozmowa = true; twarze[1].Powiedz(0); }
         if (MaWejscie) czasWejscia = 0f;
@@ -207,7 +206,6 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
 
     void Update()
     {
-        if (tancerki.Length > 1) ZmienUklad(tancerki[1], Scena, ref krokSceny);
         if (tancerki.Length > 2) ZmienUklad(tancerki[2], Klatka, ref krokKlatki);
         if (czasWejscia >= 0f && MaWejscie)
         {
@@ -236,7 +234,7 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
     }
     void ResetPoWyjsciu()
     {
-        czasWejscia = -1f; powitanie = false; krokSceny = krokKlatki = -1;
+        czasWejscia = -1f; powitanie = false; krokKlatki = -1;
         foreach (var twarz in twarze) if (twarz) twarz.Wycisz();
         if (klatka) klatka.Przygotuj(MaWejscie);
         Poza(kurtyna, "Curtain_Close", 1f); kurtynaOtwarta = false;

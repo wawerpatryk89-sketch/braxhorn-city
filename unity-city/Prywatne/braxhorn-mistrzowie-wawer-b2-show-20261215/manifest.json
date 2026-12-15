@@ -3,58 +3,58 @@
   "target": "CasinoT11/PrivateClub",
   "staging": "unity-city/Assets/Source/Mistrzowie/CasinoT11/PrivateClub",
   "format": "tar.xz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
-  "tarSha256": "dae1bc392dc6e2717e62cd7e43a4c34c612fe8c773f8bae21776c5c72edaa302",
-  "cmsSha256": "fc832f2524c244301be26c9d2f2e2cfa07e3f42b612d13e348d68fb2fc83fb31",
+  "tarSha256": "155dbac28c06605ac04a56be38ba9a82f96fd4ce691878b9d983f31eb307e308",
+  "cmsSha256": "2fcaae384816a74b929f112e2304236f46a22507b0af0b297016f0ff705f2f8d",
   "parts": [
     {
       "name": "part-000.cms",
       "bytes": 3145728,
-      "sha256": "ff7b9bd7d6151b92b7587d92474fae535b78bc073d80545d5ec0b38067ce2478"
+      "sha256": "17c216098f0ddb7aa9cc0fa5883ef7410136718539c1fd4f9bbaa0827f51643f"
     },
     {
       "name": "part-001.cms",
       "bytes": 3145728,
-      "sha256": "bb66b38fc95c87850e3f4c2111c31443cc147736d4a5c44f0e8f10203d6723a9"
+      "sha256": "dcd4040127615021d2c19f8a7fa000183c7f05815dc7f4befdf27d0085699774"
     },
     {
       "name": "part-002.cms",
       "bytes": 3145728,
-      "sha256": "1097a25dfef2dc38e4d5736b4a895652c173646143533608dcae3f0b9e2e3095"
+      "sha256": "4b5693b29554874c65a8471fe40276384373533da48e163b7a45ad64cbbacc97"
     },
     {
       "name": "part-003.cms",
       "bytes": 3145728,
-      "sha256": "401842b51e49e64dfd927d7f843c3fbe207bbf960522d324d1079d76ee233f97"
+      "sha256": "0460425c8f4bc9a8758256ac3f88179d98baa870c89e9a33b58f8c8960e67ddf"
     },
     {
       "name": "part-004.cms",
       "bytes": 3145728,
-      "sha256": "2e84fca28462ae0db44e139d86fe5c1c313f3f92cf0325639f4076c083f46b65"
+      "sha256": "469c307dad7e4570d3b9f2560209082d43eb46b89e7a32f042968ce0745b8150"
     },
     {
       "name": "part-005.cms",
       "bytes": 3145728,
-      "sha256": "13c1fca243f6e9f55d58a469d7f1a5af052b77fb65188d1d813960acac2738f6"
+      "sha256": "e96d0e5f572f31686dbb3c3f5a243da5713509ec5b883e93f4e2298ae696ad58"
     },
     {
       "name": "part-006.cms",
       "bytes": 3145728,
-      "sha256": "44f39ed331d6a0b4899acd7224e3f9b77e6e80282ea10b81f26c4b1352456748"
+      "sha256": "8ebe7cf7259763a15118c406a2b00b0c75a444c73f5ad0dfea70c8d688ecb2ab"
     },
     {
       "name": "part-007.cms",
       "bytes": 3145728,
-      "sha256": "cf2193d4a97be728cba47bf67e7a04286bf1d0211fed8dc33ac9f30305852c4b"
+      "sha256": "eb63e7a893d4e21932e931ee60483f70451b724c2c173d7ce53cae2e9c751cc6"
     },
     {
       "name": "part-008.cms",
-      "bytes": 2935669,
-      "sha256": "e43d32ae3fd549c813aa1ff005d386aee98e741d76abf971b5781fa52efe6040"
+      "bytes": 2769061,
+      "sha256": "0b9703985539517d4931a93202407c5942d1d0fe639176469df6be6e951bead6"
     }
   ],
   "files": {
-    "Models/WAWER_Tancerka_01_Animacje.glb": "c6050f26f17e165a60cdad5d488662fea19ececbf2e4e125e90298237ad16149",
-    "Models/WAWER_Tancerka_02_Animacje.glb": "d3ec000db493803502bcaed06d06abf6613ee73f0e24b1d3f70d50353f39549e",
+    "Models/WAWER_Tancerka_01_Animacje.glb": "e234880f14dc1606a1880d06c5b48804c335d9bb4411c942c2ec5a76baa3edc3",
+    "Models/WAWER_Tancerka_02_Animacje.glb": "f716ddb09311fadfc87713cae1c2d6cabe53d66ee86f223aa3f6099b765ff760",
     "Models/WAWER_Tancerka_03_Animacje.glb": "fa4d7cf6622bfba07982537f73d173edf0f3070fd6a6e5df33e6fd59ec104c74",
     "Voice/B2_01.bytes": "386613ddb913467784f608f98f19132bfcb8fd751f674e338652713e0ddf46ba",
     "Voice/B2_01.ogg": "77d9c66a0b8dbf24d1c22f672820343d49306a87ad25fcea58cdb7e87082f16d",

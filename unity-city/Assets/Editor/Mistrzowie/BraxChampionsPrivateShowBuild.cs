@@ -190,7 +190,7 @@ public static partial class BraxChampionsKasynoSprzet
                 PrivateShowPoint(new Vector3(0f, -2.495f, .215f), floor), 180f);
             if (dancer02)
                 controller.tancerki[1] = PrivateShowAnimation(dancer02, PrivateShowDancer02File,
-                    BraxChampionsPrivateShow.Scena);
+                    new[] { BraxChampionsPrivateShow.Rura });
             var dancer03 = PrivateShowAuthored(showRoot.transform, PrivateShowDancer03File, "WAWER tancerka03 | złota klatka",
                 PrivateShowPoint(new Vector3(3.80f, -1.75f, .152f), floor), -90f);
             if (dancer03)
@@ -380,7 +380,8 @@ public static partial class BraxChampionsKasynoSprzet
 
     static bool PrivateShowLoops(string clipName)
     {
-        return clipName == "Idle_Club" || clipName == "Floor_Dance" ||
+        return clipName == BraxChampionsPrivateShow.Rura ||
+               clipName == "Idle_Club" || clipName == "Floor_Dance" ||
                clipName == "Hold_Open" || clipName == "GiftBox_Hold_Open";
     }
 
