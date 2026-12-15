@@ -58,9 +58,22 @@ Ostatnia poza każdej części odpowiada pierwszej pozie następnej. Po ósmej c
 
 Wejście `Cage_Enter_Close` trwa 7,6 s i odbywa się raz na początku pokazu. Tancerka wchodzi, odwraca się i zamyka drzwi od środka między 4,50 a 5,90 s. Drzwi i postać korzystają ze wspólnego zegara. Gdy gracz zasłania przejście, obie animacje zatrzymują się razem. Po wejściu AKCJA przy klamce otwiera i zamyka drzwi. Do rozmowy podejdź z boku klatki.
 
-Układy A (`Cage_Hair_Wave`, 8,2 s), B (`Cage_Profile`, 8,8 s) i C (`Cage_Knee_Rise`, 8,5 s) tworzą trzy serie w kolejności ABC, BAC, ACB. Każda seria trwa 25,5 s.
+Chód do klatki pochodzi z nagrania `Walking (2)`. Kroki dopasowano do progu o wysokości 15,2 cm. Pierwsze trzy tańce wykorzystują ruch z nagrań dostępnych w projekcie. Jedna seria trwa 50,8 s.
+
+| Układ | Klip | Czas |
+| --- | --- | --- |
+| A | `Cage_Rhythm` | 8,00 s |
+| B | `Cage_Sway` | 9,13 s |
+| C | `Cage_Twist` | 8,17 s |
+| D | `Cage_Hair_Wave` | 8,20 s |
+| E | `Cage_Profile` | 8,80 s |
+| F | `Cage_Knee_Rise` | 8,50 s |
+
+Sterownik przeplata serie ABCDEF i CEBFAD. Każdy układ ma wspólną pozę początkową i końcową. Zmiana układu nie otwiera drzwi.
 
 ### Właściciel kasyna (04)
+
+Przy podnoszeniu szklanki lewa dłoń pozostaje przy biodrze lub na udzie. Każdy paznokieć jest związany z ostatnim paliczkiem. Testy sprawdzają kąty nadgarstków w obu klipach picia oraz przypisanie paznokci do kości.
 
 Trzy wypowiedzi właściciela mają obniżony ton, lekko chropowatą barwę i wzmocnione spółgłoski. Czasy głosek, otwarcia ust i gestów dopasowano do gotowego nagrania.
 

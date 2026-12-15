@@ -17,6 +17,7 @@ BUILD = (ED / "BraxChampionsPrivateShowBuild.cs").read_text()
 # Preserve asset numbers across updates, including the existing dialogue IDs.
 CAST = {1: "WAWER_Tancerka_01", 3: "WAWER_Tancerka_03", 4: "WAWER_Boss"}
 POLE = ("Gift_Pole", "Gift_Pole_Hook", "Gift_Pole_Fan", "Gift_Pole_Slide", "Gift_Pole_Line", "Gift_Pole_Scissors", "Gift_Pole_Double", "Gift_Pole_Swan")
+CAGE = ("Cage_Rhythm", "Cage_Sway", "Cage_Twist", "Cage_Hair_Wave", "Cage_Profile", "Cage_Knee_Rise")
 LINES = {1: (1, 2, 7), 3: (5, 6, 8), 4: (9, 10, 11)}
 
 
@@ -74,7 +75,7 @@ class B2Assets(unittest.TestCase):
             self.skipTest("decrypted assets needed")
         clips_by_actor = {
             1: {"Idle_Club", "Gift_Reveal", "Floor_Dance", "Gift_To_Pole", *POLE},
-            3: {"Idle_Club", "Cage_Enter_Close", "Cage_Hair_Wave", "Cage_Profile", "Cage_Knee_Rise"},
+            3: {"Idle_Club", "Cage_Enter_Close", *CAGE},
             4: {"Boss_Idle", "Boss_Walk", "Boss_Sit", "Boss_Seated", "Boss_Turn_90", "Boss_Step",
                 "Boss_Drink_Stand", "Boss_Drink_Sit", "Boss_Talk", "Boss_Talk_Sit"},
         }
@@ -183,6 +184,59 @@ class B2Assets(unittest.TestCase):
                         last = quat
                 self.assertEqual(checked, {"LeftHand", "RightHand", "LeftForeArm", "RightForeArm"})
 
+    def test_whisky_wrist_alignment_and_rigid_nails(self):
+        import math
+        if not actor_path(4).is_file():
+            self.skipTest("decrypted actors needed")
+        data = actor_path(4).read_bytes()
+        length = struct.unpack_from("<I", data, 12)[0]
+        doc = json.loads(data[20:20 + length])
+        nodes = doc["nodes"]
+        ids = {node["name"].split(":")[-1]: i for i, node in enumerate(nodes)}
+
+        def vectors(index):
+            acc = doc["accessors"][index]
+            self.assertEqual(acc["type"], "VEC4")
+            fmt = "<4" + {5121: "B", 5123: "H", 5126: "f"}[acc["componentType"]]
+            view = doc["bufferViews"][acc["bufferView"]]
+            start = 28 + length + view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+            stride = view.get("byteStride", struct.calcsize(fmt))
+            return [struct.unpack_from(fmt, data, start + i*stride) for i in range(acc["count"])]
+
+        nails = nodes[ids["WAWER_Nails"]]
+        self.assertEqual(nails["skin"], nodes[ids["WAWER_Boss_Body"]]["skin"])
+        joints = doc["skins"][nails["skin"]]["joints"]
+        attrs = doc["meshes"][nails["mesh"]]["primitives"][0]["attributes"]
+        bone_ids = {joints[v[0]] for v in vectors(attrs["JOINTS_0"])}
+        self.assertEqual(bone_ids, {ids[side + "Hand" + finger + "3"] for side in ("Left", "Right")
+                                    for finger in ("Thumb", "Index", "Middle", "Ring", "Pinky")})
+        self.assertTrue(all(w == (1., 0., 0., 0.) for w in vectors(attrs["WEIGHTS_0"])))
+
+        # Measure the forearm and the ray to the middle knuckle in forearm space.
+        def cross(a, b):
+            x, y, z = a
+            i, j, k = b
+            return (y*k-z*j, z*i-x*k, x*j-y*i)
+
+        clips = {a["name"]: a for a in doc["animations"]}
+        for clip_name, limit in (("Boss_Drink_Stand", 10), ("Boss_Drink_Sit", 23)):
+            anim = clips[clip_name]
+            for side in ("Left", "Right"):
+                wrist = ids[side + "Hand"]
+                arm = nodes[wrist]["translation"]
+                finger = nodes[ids[side + "HandMiddle1"]]["translation"]
+                channel = next(ch for ch in anim["channels"]
+                               if ch["target"] == {"node": wrist, "path": "rotation"})
+                samples = vectors(anim["samplers"][channel["sampler"]]["output"])
+                self.assertGreater(len(samples), 150)
+                for i, (x, y, z, w) in enumerate(samples):
+                    v = x, y, z
+                    d = cross(v, finger)
+                    palm = [a+2*(w*b+c) for a, b, c in zip(finger, d, cross(v, d))]
+                    dot = sum(a*b for a, b in zip(arm, palm)) / (math.hypot(*arm)*math.hypot(*palm))
+                    bound = limit if side == "Left" else 38
+                    self.assertGreater(dot, math.cos(math.radians(bound)), (clip_name, side, i))
+
     def test_pole_flow_orbits_and_lands_without_a_reset(self):
         import math
         path = actor_path(1)
@@ -267,7 +321,7 @@ class B2Assets(unittest.TestCase):
         if not (SRC / "Models/WAWER_Cage.glb").is_file():
             self.skipTest("decrypted assets needed")
         for i, labels in ((1, ["Floor_Dance"]), (1, POLE),
-                          (3, ["Cage_Hair_Wave", "Cage_Profile", "Cage_Knee_Rise"])):
+                          (3, CAGE)):
             blob = (SRC / f"Models/WAWER_Tancerka_0{i}_Animacje.glb").read_bytes()
             n = struct.unpack_from("<I", blob, 12)[0]
             glb = json.loads(blob[20:20+n])
@@ -360,14 +414,18 @@ class B2Playback(unittest.TestCase):
         self.assertIn(".215f, 24.195f", owner)
         self.assertIn("0f, -2.495f, .215f", BUILD)
 
-    def test_three_cage_variations_without_reentry(self):
+    def test_six_cage_variations_without_reentry(self):
         import re
         indices = re.search(r"Kolejnosc = \{ ([0-9, ]+) \}", RUNTIME)
         order = [int(i) for i in indices.group(1).split(", ")]
         for a, b in zip(order, order[1:] + order[:1]):
             self.assertNotEqual(a, b)
-        for i in range(0, len(order), 3):
-            self.assertEqual(set(order[i:i + 3]), {0, 1, 2})
+        self.assertIn('Taniec = "' + CAGE[0] + '"', RUNTIME)
+        names = RUNTIME.split("string[] Klatka =")[1].split(";")[0]
+        self.assertEqual(re.findall(r'"(Cage_\w+)"', names), list(CAGE[1:]))
+        self.assertEqual(order[:len(CAGE)], list(range(len(CAGE))))
+        for i in range(0, len(order), len(CAGE)):
+            self.assertEqual(sorted(order[i:i + len(CAGE)]), list(range(len(CAGE))))
         self.assertIn("ZmienUklad(tancerki[2], Klatka", RUNTIME)
         self.assertNotIn("Wejscie", RUNTIME.split("string[] Klatka =")[1].split(";")[0])
 

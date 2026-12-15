@@ -3,74 +3,74 @@
   "target": "CasinoT11/PrivateClub",
   "staging": "unity-city/Assets/Source/Mistrzowie/CasinoT11/PrivateClub",
   "format": "tar.xz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
-  "tarSha256": "36d12a50f6f1403f4f3f74e3e273121ae2ea221c8674b883de2a7d8573a6f1b8",
-  "cmsSha256": "076416f49dd065d94a6f291b26816d78d4ab8c5b1635761ad2b52edf3a15158e",
+  "tarSha256": "6c96229445daa2d1427283932b2b61eaedb46ef5abb6cc1b355cbf918b7a9e2e",
+  "cmsSha256": "978828ca9b961efff35da9dd816209fe561643fc03b2b2155b8a14e3ead20028",
   "parts": [
     {
       "name": "part-000.cms",
       "bytes": 3145728,
-      "sha256": "66be1204484a46f2d54d790c257153623ac1c2b5964a0acf3310b6f0c3913047"
+      "sha256": "2f935ad3b8e1724a1ba3b843cc817b9ef559f6960d40823b4ade1bb9c598da3f"
     },
     {
       "name": "part-001.cms",
       "bytes": 3145728,
-      "sha256": "8184014272217f496e74aac94c2e3969157081c12d0ab4a113151046332a4b93"
+      "sha256": "181c74fb9f133c00b3542dafd84e8a0cd36f0ad7bcdb6fcb4317ca1692ee77e1"
     },
     {
       "name": "part-002.cms",
       "bytes": 3145728,
-      "sha256": "42e476e6a3e3b75a7951f68a6ec3a94c9cbc383d8847286f7033ba4f8da0dcf6"
+      "sha256": "2b4eafa72bd5269da5ad08758290edfaa82262afd0dd17de6433f4dda206d437"
     },
     {
       "name": "part-003.cms",
       "bytes": 3145728,
-      "sha256": "83155162960ac13edbcf8f57dd5282a3de51dc0b29b582420c8eaa30ecbda53b"
+      "sha256": "cc81d44f087323bcc49a2e830c3fe87e4ce5c3513b395b36897f467e09bde2e9"
     },
     {
       "name": "part-004.cms",
       "bytes": 3145728,
-      "sha256": "27aaff400dc9b34587d359eb92c4749ef7dfb315331b9153cbf1f03553a984ca"
+      "sha256": "b3f5fb636dacf0c14b576a9ad82ae62fad455d977f8ecc54d2faf8593f1c94d3"
     },
     {
       "name": "part-005.cms",
       "bytes": 3145728,
-      "sha256": "a1efb4cb9c972723b916de0ab8bf4926abe9dd824c4b6c4c1a1844fb7643a569"
+      "sha256": "afa25308b1dd1c6078e7a113337cd62601624fb5363835f0636dbe414bdb681a"
     },
     {
       "name": "part-006.cms",
       "bytes": 3145728,
-      "sha256": "e58ef7acb84504b3c2e8653a225557bb09c4ec44cbd690d689511a75f3c8f96b"
+      "sha256": "048ba41a6f29f8806d489e4c8b85b46c257c23c38bb2c97297e2d4d5685b2847"
     },
     {
       "name": "part-007.cms",
       "bytes": 3145728,
-      "sha256": "8e73a6d32ff95f5f53cf4a77e64c277a2caa0bb9fe48f36b340f0c9b77a8998a"
+      "sha256": "a07dc4795b1324a066e2e571a792969d1c23be0b235d940f35a4d09d3270254f"
     },
     {
       "name": "part-008.cms",
       "bytes": 3145728,
-      "sha256": "0b9a0c5b80236abf5e68a9705d907e37cefe6662c218ee0769344fafaa25b6d0"
+      "sha256": "f661fcbc85523105101099b301a02d2b3546b1251ca8eb7b3e36608cf09a27f3"
     },
     {
       "name": "part-009.cms",
       "bytes": 3145728,
-      "sha256": "ac215f3bddb9b1b4f222bf5e5a0f5a17f03151278e75363fef69a1544471c33c"
+      "sha256": "e57b5785fced3fabbbe36a2b88cd4756204703dfa95f71f1e35bfa7653701736"
     },
     {
       "name": "part-010.cms",
       "bytes": 3145728,
-      "sha256": "983ad76b5e796db10f3eb285ba9730af974b8f18d799b16a675c3e6529cd0ebe"
+      "sha256": "c8d2ee9d54690c33f9bd4ea770ed036faa1ba9cddb33e975785c42baec81fba3"
     },
     {
       "name": "part-011.cms",
-      "bytes": 435525,
-      "sha256": "19b948f13c7e1971997302677b88f866ada5a186a56b39875161e6d08d33cbf8"
+      "bytes": 915461,
+      "sha256": "3464a72fb6b8713e42d74a52227617d81e2c201e17bfffd3d554feb529064053"
     }
   ],
   "files": {
-    "Models/WAWER_Boss.glb": "aaffb78fb562f9a4a1697546d96c98c32c46df7beeaf164a5f22f750ef4f3ce6",
+    "Models/WAWER_Boss.glb": "a515b9beb875baddd26df558bef0528b5c6f4cf066bd2be39c603f67c590021a",
     "Models/WAWER_Tancerka_01_Animacje.glb": "d468d70484c694540d3928e7ce22c9d51a8127b600f9a198c5e4990c3789ad0a",
-    "Models/WAWER_Tancerka_03_Animacje.glb": "44037a23c233ce659f4d49db65f110eaa7bf5dd28258e0337bf033964e9939ef",
+    "Models/WAWER_Tancerka_03_Animacje.glb": "5e05fd2f5b14202e6e5feaf6be965f7db9c10f979764d503e2144ce07845a200",
     "Voice/B2_01.bytes": "386613ddb913467784f608f98f19132bfcb8fd751f674e338652713e0ddf46ba",
     "Voice/B2_01.ogg": "77d9c66a0b8dbf24d1c22f672820343d49306a87ad25fcea58cdb7e87082f16d",
     "Voice/B2_01_Gest.bytes": "c51ddfcac8a6626be4d714de03d421efb87f936d1565e81b0ba09445117d2ee8",

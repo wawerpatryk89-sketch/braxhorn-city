@@ -18,10 +18,12 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
         "Gift_Pole", "Gift_Pole_Hook", "Gift_Pole_Fan", "Gift_Pole_Slide",
         "Gift_Pole_Line", "Gift_Pole_Scissors", "Gift_Pole_Double", "Gift_Pole_Swan"
     };
-    public const string Wejscie = "Cage_Enter_Close", Taniec = "Cage_Hair_Wave";
-    public static readonly string[] Klatka = { Taniec, "Cage_Profile", "Cage_Knee_Rise" };
-    // The cage solos share a boundary pose. Alternate their order without consecutive repeats.
-    static readonly int[] Kolejnosc = { 0, 1, 2, 1, 0, 2, 0, 2, 1 };
+    public const string Wejscie = "Cage_Enter_Close", Taniec = "Cage_Rhythm";
+    public static readonly string[] Klatka = {
+        Taniec, "Cage_Sway", "Cage_Twist", "Cage_Hair_Wave", "Cage_Profile", "Cage_Knee_Rise"
+    };
+    // Play all six solos before repeating one. The door sequence runs only on entry.
+    static readonly int[] Kolejnosc = { 0, 1, 2, 3, 4, 5, 2, 4, 1, 5, 0, 3 };
     int krokKlatki = -1;
     static void ZmienUklad(Animation aktorka, string[] czesci, ref int krok)
     {
