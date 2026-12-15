@@ -1119,8 +1119,15 @@ jobs:
         test "$(git hash-object 'unity-city/Assets/Editor/Claude/BraxPostep.cs')" = 'fc4ee99de0f71fbcf915b91347af4745b3aa38f1'
         git apply --unidiff-zero --check unity-tools/updates/r1-checkpoint-209.patch
         git apply --unidiff-zero unity-tools/updates/r1-checkpoint-209.patch
-        python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets/Editor/Claude
+        # #218 lost contact immediately before the supermarket interior pass.
+        # The new boundary is after all 46 saved steps, keeping the original world key.
+        test "$(git hash-object 'unity-city/Assets/Editor/BraxGymBuild.cs')" = '37a0dad061e330c7264f634f1252e5efb391d444'
+        test "$(git hash-object 'unity-city/Assets/Editor/Claude/BraxKontrolaZakamarkow.cs')" = '7da8129184ebf7b8ad48c787a8c4179c60aaf7be'
+        git apply --check unity-tools/updates/r1-checkpoint-218.patch
+        git apply unity-tools/updates/r1-checkpoint-218.patch
+        python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets/Editor
         echo 'BRAX_R1_CHECKPOINT_MEMORY overlay=applied original_source_verified=true'
+        echo 'BRAX_R1_MARKET checkpoint=enabled collider_batch=96'
     - name: Kompilacja aplikacji Android (APK) z tej samej sceny
       id: unity_android
       # 12.11 (bolid 43195552389: start bez pamięci, 5 h 40 min, ucięty limitem zadania 20 s po starcie Gradle — kroki zapisu
@@ -1146,6 +1153,8 @@ jobs:
         # 12.11 (bolid 43165930897): domyślnie game-ci daje kontenerowi --memory=95 % RAM (15183m), a Docker bez --memory-swap
         # pozwala wtedy na RAM + tyle samo swapu = ~30 GB — Unity zabity (137) przy 14,7 GB RAM + 15,5 GB swap, choć na hoście
         # było 30 GB pliku wymiany. 22g → limit kontenera ~44 GB (RAM 16 GB + swap hosta 30 GB).
+        # Leave a CPU of headroom for Actions, networking and the checkpoint uploader.
+        dockerCpuLimit: ${{ steps.rejon.outputs.rejon == 'miasto' && '3' || '' }}
         dockerMemoryLimit: ${{ steps.rejon.outputs.rejon == 'miasto' && '30g' || '22g' }}
     - name: Zatrzymaj kontener Unity po przerwanej kompilacji (zeby nie pisal do Library w czasie zapisu pamieci)
       if: ${{ always() && steps.unity_android.outcome != 'success' }}

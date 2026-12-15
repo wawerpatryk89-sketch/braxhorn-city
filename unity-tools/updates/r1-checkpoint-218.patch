@@ -1,0 +1,303 @@
+--- a/unity-city/Assets/Editor/BraxGymBuild.cs
++++ b/unity-city/Assets/Editor/BraxGymBuild.cs
+@@ -578,10 +578,12 @@
+         if(!gym||!solids||!runtime)throw new InvalidOperationException("BRAXHORN_POSTEP: w zapisanej scenie brak siłowni / kolizji / gracza ("+(gym?"":"siłownia ")+(solids?"":"kolizje ")+(runtime?"":"gracz")+")");
+         if(renovation)BraxNutritionShopBuild.ValidateSources();
+         var tMiasto=DateTime.UtcNow;
+-        if(!BraxPostep.Pomin(BraxPostep.PoOprawach)) BraxCityBuild.KontynuujMiasto(runtime,renovation);
++        if(!BraxPostep.Pomin(BraxPostep.PoOprawach) && !BraxPostep.Pomin(PoMarkecie)) BraxCityBuild.KontynuujMiasto(runtime,renovation);
+         if(BraxPostep.Zatrzymano){BraxPostep.KoniecPrzebiegu(rejon,t0);return;}
+         OgonBuildu(scene,gym,solids,runtime,true,integrated,renovation,target,false,rejon,false,tMiasto,t0,BraxPostepRefs.GymMeshes,BraxPostepRefs.OriginalClips,BraxPostepRefs.Colliders,BraxPostepRefs.MatteSurfaces,BraxPostepRefs.AnimationNames);
+     }
++
++    const string PoMarkecie = "R1: gotowa siłownia i supermarket przed kontrolą wnętrz";
+ 
+     static void PrzygotujPrzedSiatkami(UnityEngine.SceneManagement.Scene scene,GameObject gym,GameObject solids,BraxGymPlayer runtime,bool fullCity,bool renovation,bool osiedle)
+     {
+@@ -618,7 +620,7 @@
+         // MIASTO (2.11, właściciel: „wszystko do poprawy… migotanie, miasto”): te same kontrole co na osiedlu — skala względem bohatera,
+         // umieszczenie, kolizje, MIGOTANIE (rozsunięcie płaskich warstw), listy pomieszczeń, robot kolizji. Przed BezSwiecenia/Siatki (siatki do odczytu).
+         // 3.11 (właściciel 13:39–13:46): SUPERMARKET BRAXHORN — jeden moduł, 2 kopie w mieście (druga lustrzana), przed kontrolami jakości
+-        if(fullCity&&!osiedle)try{if(BraxBydgoszcz.Wlaczone)BraxSupermarket.WOsiedlu(scene,BraxBydgoszcz.SklepFront,BraxBydgoszcz.SklepYaw);else BraxSupermarket.Wykonaj(scene,2);}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_SUPERMARKET: "+e);}   // 23.11: stare sklepy miasta usunięte, sklep w markecie osiedla (MIASTO R1)
++        if(fullCity&&!osiedle)try{if(BraxBydgoszcz.Wlaczone)BraxSupermarket.WOsiedlu(scene,BraxBydgoszcz.SklepFront,BraxBydgoszcz.SklepYaw);else BraxSupermarket.Wykonaj(scene,2);}catch(Exception e){if(BraxPostep.Aktywny)throw;Debug.LogWarning("DO POPRAWKI: BRAXHORN_SUPERMARKET: "+e);}   // 23.11: stare sklepy miasta usunięte, sklep w markecie osiedla (MIASTO R1)
+         // 9.11: BraxR1StreetLightingAudit (7.11) ZDJĘTY — dublował BraxRegionMiastoB.OdbiorWyposazeniaUlic (krok BraxRegion) z innymi
+         // progami (3,6 m vs 2,4 m) i kasował lampy „na asfalcie” po NaJezdni, którą ten sam dzień zmieniano 2,85 m → 9 m.
+         // Dwa przebiegi na tych samych obiektach = nieprzewidywalny wynik. Zostaje jeden odbiór (manifest nazw, rozmiary, bliskość).
+@@ -626,8 +628,14 @@
+         // jego wnętrza dostają tę samą kontrolę prześwitów ścian (podszycie od środka) co reszta miasta (BraxKontrolaZakamarkow).
+         // 16.11 14:56 (właściciel: bez aut i ludzi): drugie zamiatanie po supermarkecie (powstaje po kroku rejonu)
+         if(fullCity&&!osiedle)try{BraxBezAutILudzi.Usun(scene,"po supermarkecie");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_BEZ_AUT_I_LUDZI: "+e);}
++    }
++
++    static void KontrolePoMarkecie(UnityEngine.SceneManagement.Scene scene,bool fullCity,bool osiedle)
++    {
++        if(BraxPostep.Aktywny) BraxPostep.PorzadkiR1("przed kontrolą supermarketu");
+         if(fullCity&&!osiedle)try{BraxKontrolaZakamarkow.WnetrzaPoBudowie(scene,"supermarket");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_PRZESWITY supermarket: "+e);}
+         // MIASTO R1 7.12 (właściciel: „drogi jezdne z asfaltu, wszystkie… ten sam asfalt”, „pasy… kolizja”): jeden asfalt jezdni, farba bez kolizji
++        if(BraxPostep.Aktywny) BraxPostep.PorzadkiR1("po kontroli supermarketu");
+         if(fullCity&&!osiedle)try{BraxMiastoDrogi.Zastosuj(scene);}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_DROGI_R1: "+e);}
+         if(fullCity&&!osiedle)try{BraxAudytTekstur.Wykonaj(scene);}catch(Exception e){Debug.LogWarning("DO POPRAWKI: BRAXHORN_BEZ_TEKSTURY: "+e);}   // 7.12: lista powierzchni bez tekstur (tylko odczyt)
+         if(fullCity&&!osiedle)try{BraxKontrola.Wszystko(scene,"miasto");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrole jakości (miasto): "+e);}
+@@ -654,7 +662,19 @@
+     {
+         if(!BraxPostep.Pomin(BraxPostep.PoOprawach))
+         {
+-            PrzygotujPrzedSiatkami(scene,gym,solids,runtime,fullCity,renovation,osiedle);
++            if(!BraxPostep.Pomin(PoMarkecie))
++            {
++                if(BraxPostep.Aktywny) BraxPostep.PorzadkiR1("przed siłownią i supermarketem");
++                PrzygotujPrzedSiatkami(scene,gym,solids,runtime,fullCity,renovation,osiedle);
++                if(fullCity && !osiedle && !sceneOnly && BraxPostep.Aktywny)
++                {
++                    BraxPostep.PoKroku(PoMarkecie, true);
++                    if(!BraxPostep.Zatrzymano) throw new InvalidOperationException("Brak trwałego zapisu po supermarkecie");
++                    BraxPostep.KoniecPrzebiegu(rejon,t0);
++                    return;
++                }
++            }
++            KontrolePoMarkecie(scene,fullCity,osiedle);
+             if(fullCity&&!osiedle&&!sceneOnly&&BraxPostep.OddzielSiatki())
+             {
+                 BraxPostep.KoniecPrzebiegu(rejon,t0);
+--- a/unity-city/Assets/Editor/Claude/BraxPostep.cs
++++ b/unity-city/Assets/Editor/Claude/BraxPostep.cs
+@@ -197,6 +197,8 @@
+ 
+     // Unity 6: true zachowuje aktywa wskazywane przez scenę, skrypty i pola statyczne.
+     // Wywołanie na granicy kroków, gdy lokalne bufory generatora zostały już zwolnione.
++    public static void PorzadkiR1(string faza) => OczyscPamiec(faza);
++
+     static void OczyscPamiec(string faza)
+     {
+         FazaZapisu("cleanup.begin " + faza);
+@@ -224,6 +226,7 @@
+             GC.Collect();
+             FazaZapisu("meshes.begin " + nr);
+             int siatki = UtrwalSiatki(scene, "postep" + nr.ToString("D3", CultureInfo.InvariantCulture) + "_");
++            GC.Collect();
+             FazaZapisu("textures.begin " + nr);
+             int tekstury = UtrwalTeksturyMaterialow(scene, "postep" + nr.ToString("D3", CultureInfo.InvariantCulture) + "_");
+             FazaZapisu("assets.begin " + nr);
+--- a/unity-city/Assets/Editor/Claude/BraxKontrolaZakamarkow.cs
++++ b/unity-city/Assets/Editor/Claude/BraxKontrolaZakamarkow.cs
+@@ -303,6 +303,181 @@
+     static string Przodkowie(Transform t) { var s = t.name; for (var p = t.parent; p && s.Length < 300; p = p.parent) s = p.name + "/" + s; return s; }
+ 
+     // filtr == null: wszystkie wnętrza sceny (krok rejonu); filtr: tylko ziarna o pasującej nazwie (runda po budowie supermarketu)
++    // R1 #218: collect hits in bounded batches. Persist the renderer, never a dead collider.
++    sealed class SondaR1
++    {
++        public Vector3 o, dir;
++        public float dystans;
++        public readonly List<(Cel cel, RaycastHit hit)> wyniki = new List<(Cel, RaycastHit)>();
++        public SondaR1(Vector3 p, Vector3 d, float r) { o = p; dir = d; dystans = r; }
++    }
++
++    static void ZmierzR1(List<Cel> kandydaci, List<SondaR1> sondy)
++    {
++        if (sondy.Count == 0) return;
++        const int limit = 96;
++        var kolizje = new Dictionary<Collider, Cel>();
++        var obiekty = new List<GameObject>(limit);
++        bool stare = Physics.queriesHitBackfaces;
++        int partie = 0;
++        void Zwolnij()
++        {
++            foreach (var go in obiekty) if (go) UnityEngine.Object.DestroyImmediate(go);
++            obiekty.Clear();
++            kolizje.Clear();
++        }
++        void Zmierz()
++        {
++            if (obiekty.Count == 0) return;
++            Physics.SyncTransforms();
++            foreach (var s in sondy)
++                foreach (var h in Physics.RaycastAll(s.o, s.dir, s.dystans, 1 << Warstwa, QueryTriggerInteraction.Ignore))
++                    if (h.collider && kolizje.TryGetValue(h.collider, out var cel))
++                        s.wyniki.Add((cel, h));
++            Zwolnij();
++            partie++;
++            if (partie % 32 == 0) Debug.Log("BRAX_R1_MARKET partie=" + partie + " " + BraxPostep.Pamiec());
++        }
++        try
++        {
++            Physics.queriesHitBackfaces = true;
++            foreach (var c in kandydaci)
++            {
++                var box = c.r.bounds;
++                box.Expand(.2f);
++                bool blisko = false;
++                foreach (var s in sondy)
++                {
++                    if (box.Contains(s.o) || (box.IntersectRay(new Ray(s.o, s.dir), out float t) && t <= s.dystans))
++                    { blisko = true; break; }
++                }
++                if (!blisko) continue;
++                var obj = new GameObject("zakamarki: kolizja tymczasowa R1") { layer = Warstwa, hideFlags = HideFlags.DontSave };
++                obiekty.Add(obj);
++                obj.transform.SetParent(c.r.transform, false);
++                try
++                {
++                    var mc = obj.AddComponent<MeshCollider>();
++                    mc.sharedMesh = c.m;
++                    kolizje[mc] = c;
++                }
++                catch (Exception e) { Debug.LogWarning("BRAX_R1_MARKET collider: " + e.Message); }
++                if (obiekty.Count >= limit) Zmierz();
++            }
++            Zmierz();
++            Debug.Log("BRAX_R1_MARKET partie=" + partie + " limit=" + limit + " promienie=" + sondy.Count);
++        }
++        finally
++        {
++            Physics.queriesHitBackfaces = stare;
++            Zwolnij();
++            Physics.SyncTransforms();
++        }
++    }
++
++    static void SprawdzMarket(UnityEngine.SceneManagement.Scene scena, Transform root, List<Ziarno> ziarna)
++    {
++        var pola = ziarna.Select(z => new Bounds(z.p, new Vector3(52f, 24f, 52f))).ToList();
++        var kandydaci = new List<Cel>();
++        foreach (var r in scena.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MeshRenderer>(false)))
++        {
++            if (!r.enabled || r.gameObject.layer == 8 || r.gameObject.layer == BraxKontrola.WarstwaSondy) continue;
++            var rb = r.bounds;
++            bool blisko = false;
++            foreach (var pb in pola) if (pb.Intersects(rb)) { blisko = true; break; }
++            if (!blisko || Pomijaj.Any(N(r.transform).Contains)) continue;
++            var mf = r.GetComponent<MeshFilter>();
++            var m = mf ? mf.sharedMesh : null;
++            if (m && m.vertexCount >= 3) kandydaci.Add(new Cel { r = r, m = m, mats = r.sharedMaterials });
++        }
++        var pion = new List<SondaR1>();
++        var punkty = new List<(Ziarno z, Vector3 k, SondaR1 gora, SondaR1 dol)>();
++        foreach (var z in ziarna)
++        {
++            var kand = new List<Vector3>();
++            if (z.zDrzwi) { kand.Add(z.p - z.drzwiNaZewn * 2.2f); kand.Add(z.p - z.drzwiNaZewn * 4.0f); kand.Add(z.p + z.drzwiNaZewn * 2.2f); }
++            else kand.Add(z.p);
++            foreach (var k in kand)
++            {
++                var g = new SondaR1(k + Vector3.up * 1.2f, Vector3.up, 12f);
++                var d = new SondaR1(g.o, Vector3.down, 3f);
++                pion.Add(g); pion.Add(d); punkty.Add((z, k, g, d));
++            }
++        }
++        ZmierzR1(kandydaci, pion);
++        var poziom = new List<SondaR1>();
++        var wnetrza = new List<(Ziarno z, Vector3 w, int indeks)>();
++        foreach (var z in ziarna)
++        {
++            var wybor = punkty.FirstOrDefault(u => u.z == z && u.gora.wyniki.Count > 0);
++            if (wybor.z == null) { rep.wnetrzaPominiete++; continue; }
++            var w = wybor.k;
++            if (wybor.dol.wyniki.Count > 0) w.y = wybor.dol.wyniki.OrderBy(v => v.hit.distance).First().hit.point.y;
++            wnetrza.Add((z, w, poziom.Count));
++            for (int a = 0; a < 12; a++)
++                poziom.Add(new SondaR1(w + Vector3.up * 1.4f, Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward, 25f));
++            foreach (float hy in new[] { 1.1f, 2.1f })
++                for (int a = 0; a < 36; a++)
++                    poziom.Add(new SondaR1(w + Vector3.up * hy, Quaternion.Euler(0f, a * 10f + 5f, 0f) * Vector3.forward, 40f));
++        }
++        ZmierzR1(kandydaci, poziom);
++        var podszyc = new Dictionary<Cel, List<(Vector3 p, Vector3 n, Vector3 z, float y0)>>();
++        foreach (var pkt in wnetrza)
++        {
++                var z = pkt.z;
++                var w = pkt.w;
++                float posadzka = w.y;
++                int ix = pkt.indeks;
++                int traf = 0;
++                for (int a = 0; a < 12; a++) if (poziom[ix++].wyniki.Count != 0) traf++;
++                if (traf < 9) { rep.wnetrzaPominiete++; continue; }
++                rep.wnetrza++;
++                int przZ = 0, szkZ = 0, pusZ = 0;
++                for (int a = 0; a < 72; a++)
++                    {
++                        var s = poziom[ix++];
++                        var o = s.o; var dir = s.dir; rep.promienie++;
++                        var hits = s.wyniki.Where(v => v.hit.distance > .15f).OrderBy(v => v.hit.distance).ToArray();
++                        if (hits.Length == 0)
++                        {
++                            if (z.zDrzwi && Vector3.Angle(dir, z.drzwiNaZewn) < 35f) continue;   // przez drzwi na ulicę
++                            pusZ++; rep.pustki++; if (pusZ <= 2) Dodaj("PUSTKA (nic w 40 m)", z.nazwa, o + dir * 3f, 0f); continue;
++                        }
++                        var h0 = hits[0].hit; var c0 = hits[0].cel;
++                        var m0 = MatTrojkata(c0, h0.triangleIndex);
++                        if (Przezroczysty(m0))
++                        {
++                            for (int i = 1; i < hits.Length; i++)
++                            {
++                                if (hits[i].hit.distance - h0.distance > 1.2f) break;
++                                var ci = hits[i].cel;
++                                var mi = MatTrojkata(ci, hits[i].hit.triangleIndex);
++                                if (Przezroczysty(mi)) continue;
++                                if (Vector3.Dot(hits[i].hit.normal, dir) > 0f && !Dwustronny(mi) && Sciana(ci, hits[i].hit.normal))
++                                {
++                                    szkZ++; rep.szkloNaMurze++;
++                                    if (!podszyc.TryGetValue(ci, out var l1)) podszyc[ci] = l1 = new List<(Vector3, Vector3, Vector3, float)>();
++                                    l1.Add((hits[i].hit.point, hits[i].hit.normal, w, posadzka));
++                                    if (szkZ <= 2) Dodaj("SZKŁO NA MURZE od środka: " + ci.r.name, z.nazwa, hits[i].hit.point, 0f);
++                                }
++                                break;
++                            }
++                            continue;
++                        }
++                        if (Vector3.Dot(h0.normal, dir) > 0f && !Dwustronny(m0) && Sciana(c0, h0.normal))
++                        {
++                            przZ++; rep.przeswity++;
++                            if (!podszyc.TryGetValue(c0, out var l0)) podszyc[c0] = l0 = new List<(Vector3, Vector3, Vector3, float)>();
++                            l0.Add((h0.point, h0.normal, w, posadzka));
++                            if (przZ <= 2) Dodaj("PRZEŚWIT (ściana widoczna tylko z zewnątrz): " + c0.r.name, z.nazwa, h0.point, 0f);
++                        }
++                    }
++                if (przZ + szkZ + pusZ > 0)
++                    Debug.LogWarning("BRAXHORN_PRZESWITY " + z.nazwa + " @" + w.ToString("F1") + ": prześwity " + przZ + ", szkło na murze " + szkZ + ", pustki " + pusZ + " (na 72 promienie)");
++            }
++        if (podszyc.Count > 0) Podszyj(root, podszyc);
++    }
++
+     static void Przeswity(UnityEngine.SceneManagement.Scene scena, BraxCityWorld world, Transform root, Func<string, bool> filtr)
+     {
+         // --- ziarna: wnętrza za drzwiami, miejsca lad / recepcji / kas i punkty „w środku” sklepów i lokali
+@@ -323,6 +498,11 @@
+                     ziarna.Add(new Ziarno { nazwa = "punkt " + pt.id, p = pt.position });
+             }
+         if (ziarna.Count == 0) { Debug.Log("BRAXHORN_PRZESWITY brak drzwi i punktów wnętrz — nic do sprawdzenia"); return; }
++        if (filtr != null && BraxPostep.Aktywny)
++        {
++            SprawdzMarket(scena, root, ziarna);
++            return;
++        }
+         // --- tymczasowe kolizje siatek widocznych (warstwa 30) w zasięgu 26 m od ziaren
+         var cele = new Dictionary<Collider, Cel>(); var tymczasowe = new List<GameObject>();
+         var pola = ziarna.Select(z => new Bounds(z.p, new Vector3(52f, 24f, 52f))).ToList();
+@@ -418,7 +598,7 @@
+                     Debug.LogWarning("BRAXHORN_PRZESWITY " + z.nazwa + " @" + w.ToString("F1") + ": prześwity " + przZ + ", szkło na murze " + szkZ + ", pustki " + pusZ + " (na 72 promienie)");
+             }
+             // --- podszycie od środka
+-            if (podszyc.Count > 0) Podszyj(root, podszyc, cele);
++            if (podszyc.Count > 0) Podszyj(root, podszyc.ToDictionary(k => cele[k.Key], k => k.Value));
+         }
+         finally
+         {
+@@ -431,7 +611,7 @@
+                   (przerwane ? ", KOLIZJE TYMCZASOWE PRZERWANE LIMITEM CZASU (część wnętrz bez sprawdzenia)" : "") + ", czas " + (DateTime.UtcNow - start).TotalSeconds.ToString("F0") + " s");
+     }
+ 
+-    static void Podszyj(Transform root, Dictionary<Collider, List<(Vector3 p, Vector3 n, Vector3 z, float y0)>> podszyc, Dictionary<Collider, Cel> cele)
++    static void Podszyj(Transform root, Dictionary<Cel, List<(Vector3 p, Vector3 n, Vector3 z, float y0)>> podszyc)
+     {
+         var mat = BraxUliceKit.Tex("wnętrze: tynk ściany (podszycie od środka)", 3.0f, new Color(.96f, .95f, .93f), new Color(.90f, .89f, .86f), .9f, "white_plaster_02", "white_stucco");
+         var rodzic = BraxRegion.Root(root, "CLAUDE kontrola zakamarków: podszycia ścian od środka");
+@@ -439,7 +619,7 @@
+         int lacznie = 0, nr = 0;
+         foreach (var kv in podszyc)
+         {
+-            if (!cele.TryGetValue(kv.Key, out var c) || !c.r) continue;
++            var c = kv.Key; if (!c.r) continue;
+             var m = c.m; var v = m.vertices; var tri = m.triangles; var l2w = c.r.transform.localToWorldMatrix;
+             var s = new UlSiatka(); var uzyte = new HashSet<int>();
+             foreach (var (hp, hn, z, y0) in kv.Value)
