@@ -6,7 +6,7 @@ using UnityEditor;
 using UnityEngine;
 
 // Owner-supplied B2 assets. Coordinates are nominal metres; the hall applies K once later.
-// Only derived Legacy clips are written. Imported meshes, materials and GLB files stay intact.
+// Derived Legacy clips and face materials are separate from the original GLB assets.
 public static partial class BraxChampionsKasynoSprzet
 {
     const string PrivateShowAudioFile = "BRAXHORN_Private_Audio_Full.glb";
@@ -23,7 +23,13 @@ public static partial class BraxChampionsKasynoSprzet
 
     static Transform PrivateShowNamed(Transform model, string name)
     {
-        return model.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.name == name);
+        var nodes = model.GetComponentsInChildren<Transform>(true);
+        var exact = nodes.FirstOrDefault(t => t.name == name);
+        if (exact) return exact;
+        string key = PrivateShowKey(name);
+        // Importers may replace punctuation in Blender names. Never guess between two nodes.
+        var candidates = nodes.Where(t => PrivateShowKey(t.name) == key).Take(2).ToArray();
+        return candidates.Length == 1 ? candidates[0] : null;
     }
 
     static GameObject PrivateShowInstance(Transform parent, string file)
@@ -124,7 +130,7 @@ public static partial class BraxChampionsKasynoSprzet
 
     static void PrivateOwnerShow(Transform room, float floor, GameObject stage)
     {
-        var showRoot = new GameObject("T11 B2 | prezent i oryginalne tancerki");
+        var showRoot = new GameObject("T11 B2 | prezent i występy");
         showRoot.transform.SetParent(room, false);
         try
         {
@@ -180,7 +186,7 @@ public static partial class BraxChampionsKasynoSprzet
                 controller.punktPrezent = interaction.transform;
             }
 
-            var dancer02 = PrivateShowAuthored(showRoot.transform, PrivateShowDancer02File, "WAWER tancerka02 | mała scena",
+            var dancer02 = PrivateShowAuthored(showRoot.transform, PrivateShowDancer02File, "WAWER tancerka02 | Nora | mała scena",
                 PrivateShowPoint(new Vector3(0f, -2.495f, .215f), floor), 180f);
             if (dancer02)
                 controller.tancerki[1] = PrivateShowAnimation(dancer02, PrivateShowDancer02File,
@@ -220,13 +226,90 @@ public static partial class BraxChampionsKasynoSprzet
         }
     }
 
+    static Texture PrivateShowTexture(Material material, params string[] names)
+    {
+        foreach (var key in names)
+            if (material.HasProperty(key) && material.GetTexture(key)) return material.GetTexture(key);
+        return null;
+    }
+
+    static BraxMimikaOsiedla PrivateShowExpression(Transform actor, int number)
+    {
+        var skin = actor.GetComponentsInChildren<SkinnedMeshRenderer>(true)
+            .FirstOrDefault(r => r.sharedMesh && r.sharedMesh.blendShapeCount == 2 &&
+                r.sharedMesh.HasVertexAttribute(UnityEngine.Rendering.VertexAttribute.TexCoord1));
+        if (!skin || !skin.sharedMaterial) return null;
+        Mesh mesh = skin.sharedMesh;
+        int jaw = -1, round = -1;
+        for (int i = 0; i < mesh.blendShapeCount; ++i)
+        {
+            if (mesh.GetBlendShapeFrameCount(i) == 0) return null;
+            string key = mesh.GetBlendShapeName(i);
+            if (key.EndsWith("BraxJaw", StringComparison.OrdinalIgnoreCase)) jaw = i;
+            if (key.EndsWith("BraxRound", StringComparison.OrdinalIgnoreCase)) round = i;
+        }
+        if (jaw < 0 || round < 0) return null;
+        string id = number.ToString("00");
+        string path = PrivateModels.Substring(0, PrivateModels.LastIndexOf('/')) + "/Voice/B2_Face_" + id + ".png";
+        var importer = AssetImporter.GetAtPath(path) as TextureImporter;
+        if (!importer) return null;
+        if (importer.maxTextureSize != 2048 || !importer.sRGBTexture || !importer.mipmapEnabled ||
+            importer.textureCompression != TextureImporterCompression.Uncompressed ||
+            importer.alphaSource != TextureImporterAlphaSource.FromInput ||
+            importer.wrapMode != TextureWrapMode.Clamp || importer.alphaIsTransparency)
+        {
+            importer.maxTextureSize = 2048;
+            importer.sRGBTexture = importer.mipmapEnabled = true;
+            importer.textureCompression = TextureImporterCompression.Uncompressed;
+            importer.alphaSource = TextureImporterAlphaSource.FromInput;
+            importer.alphaIsTransparency = false;
+            importer.wrapMode = TextureWrapMode.Clamp;
+            importer.SaveAndReimport();
+        }
+        var atlas = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        var shader = Shader.Find("Braxhorn/Obsada Osiedla");
+        var source = skin.sharedMaterial;
+        var color = PrivateShowTexture(source, "_BaseColorTexture", "_BaseMap", "_MainTex", "_BaseColorMap");
+        if (!color) color = source.mainTexture;
+        if (!atlas || !shader || !color) return null;
+        var normal = PrivateShowTexture(source, "_NormalTexture", "_BumpMap", "_NormalMap");
+        string folder = Out + "/PrivateShowFaces";
+        PrivateShowAssetFolder(folder);
+        string matPath = folder + "/WAWER_B2_" + id + ".mat";
+        var mat = AssetDatabase.LoadAssetAtPath<Material>(matPath);
+        if (!mat)
+        {
+            mat = new Material(shader) { name = "WAWER_B2_" + id };
+            BraxZapisAssetu.Utworz(mat, matPath);
+        }
+        mat.shader = shader;
+        mat.SetTexture("_MainTex", color);
+        mat.SetTexture("_FaceTex", atlas);
+        mat.SetTexture("_BumpMap", normal);
+        mat.SetFloat("_MetalMnoznik", 0f);
+        mat.SetFloat("_Gladkosc", .19f);
+        EditorUtility.SetDirty(mat);
+        AssetDatabase.SaveAssetIfDirty(mat);
+        skin.sharedMaterial = mat;
+        var driver = actor.gameObject.AddComponent<BraxMimikaOsiedla>();
+        driver.enabled = false;
+        driver.twarz = skin;
+        driver.szczeka = jaw;
+        driver.wargi = round;
+        return driver;
+    }
+
     static BraxChampionsPrivateFace PrivateShowFace(Transform actor, int number)
     {
         var head = actor.GetComponentsInChildren<Transform>(true).FirstOrDefault(t =>
             t.name == "Head" || t.name.EndsWith(":Head", StringComparison.Ordinal) ||
             t.name.EndsWith("_Head", StringComparison.Ordinal));
         if (!head) { BraxBuildQuality.Warn("T11 B2 | brak kości głowy " + number); return null; }
+        var driver = PrivateShowExpression(actor, number);
+        if (!driver) { BraxBuildQuality.Warn("T11 B2 | brak kanałów mimiki lub materiału " + number); return null; }
         var face = actor.gameObject.AddComponent<BraxChampionsPrivateFace>();
+        face.mimika = driver;
+        face.gesty = new TextAsset[2];
         face.numer = number; face.glowa = head;
         face.kwestie = new AudioClip[2]; face.ruch = new TextAsset[2];
         face.glos = head.gameObject.AddComponent<AudioSource>();
@@ -240,7 +323,8 @@ public static partial class BraxChampionsKasynoSprzet
                 "/Voice/B2_" + (number * 2 - 1 + i).ToString("00");
             face.kwestie[i] = AssetDatabase.LoadAssetAtPath<AudioClip>(path + ".ogg");
             face.ruch[i] = AssetDatabase.LoadAssetAtPath<TextAsset>(path + ".bytes");
-            if (!face.kwestie[i] || !face.ruch[i]) BraxBuildQuality.Warn("T11 B2 | brak kwestii " + path);
+            face.gesty[i] = AssetDatabase.LoadAssetAtPath<TextAsset>(path + "_Gest.bytes");
+            if (!face.kwestie[i] || !face.ruch[i] || !face.gesty[i]) BraxBuildQuality.Warn("T11 B2 | brak kwestii " + path);
         }
         return face;
     }

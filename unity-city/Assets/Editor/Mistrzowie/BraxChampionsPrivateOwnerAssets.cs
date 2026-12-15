@@ -60,6 +60,33 @@ public static partial class BraxChampionsKasynoSprzet
             if (f.sharedMesh && filter(n)) f.gameObject.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh;
         }
     }
+    // A second pull on the inside of the curved door. The actor can reach it without
+    // reaching around the hinge. Reuse the same gold hardware, in door space.
+    static void PrivateInsidePull(Transform hinge)
+    {
+        var pull = PrivateShowNamed(hinge, "Door | Vertical pull handle");
+        var post = PrivateShowNamed(hinge, "Door | Inner bar 01");
+        var brackets = hinge.GetComponentsInChildren<Transform>(true)
+            .Where(t => PrivateShowKey(t.name).StartsWith("doorhandlebracket", StringComparison.Ordinal)).ToArray();
+        if (!pull || !post || brackets.Length != 2)
+            throw new InvalidDataException("WAWER_Cage interior hardware missing");
+        Vector3 centre = hinge.InverseTransformPoint(post.position);
+        // The deck is 152 mm above the origin. The right hand closes at 1.268 m above the deck.
+        var handle = UnityEngine.Object.Instantiate(pull.gameObject, hinge, false);
+        handle.name = "WAWER inside pull";
+        handle.transform.localPosition = new Vector3(centre.x, 1.42f, -.057f);
+        // Stretch along the door axis only, irrespective of the bracket's local axes.
+        foreach (var source in brackets)
+        {
+            var link = new GameObject("WAWER inside bracket").transform;
+            link.SetParent(hinge, false);
+            link.localPosition = new Vector3(centre.x, hinge.InverseTransformPoint(source.position).y + .17f, -.0038f);
+            link.localScale = new Vector3(1f, 1f, 1.51f);
+            var part = UnityEngine.Object.Instantiate(source.gameObject, link, false);
+            part.transform.localPosition = Vector3.zero;
+        }
+    }
+
     static bool PrivateOwnerDanceSet(Transform room, float floor, out GameObject stagePlaced)
     {
         stagePlaced = null;
@@ -82,6 +109,7 @@ public static partial class BraxChampionsKasynoSprzet
                 n.Contains("pull handle"));
             var hinge = PrivateShowNamed(c.transform, "WAWER_Cage_Door_Hinge");
             if (!hinge) throw new InvalidDataException("Missing WAWER_Cage_Door_Hinge");
+            PrivateInsidePull(hinge);
             foreach (var t in hinge.GetComponentsInChildren<Transform>(true))
                 GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
             var body = hinge.gameObject.AddComponent<Rigidbody>();

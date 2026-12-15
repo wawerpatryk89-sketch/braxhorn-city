@@ -28,7 +28,7 @@ public sealed class BraxChampionsPrivateCage : MonoBehaviour, IBraxInterakcja
         if (zawias) Ustaw(cel);
     }
 
-    // The actor takes hold of the first inner bar at 4.50 s and releases it at 5.90 s.
+    // The actor takes hold of the inside pull handle at 4.50 s and releases it at 5.90 s.
     // Sample both against the same clock, including any pause caused by the visitor.
     public bool Krok(float czas, Vector3 gracz)
     {

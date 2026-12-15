@@ -24,6 +24,8 @@ class B2Assets(unittest.TestCase):
         expected |= {f"Gallery/Poster_0{i}.png" for i in range(1, 9)}
         expected |= {f"Audio/WAWER_Muzyka_0{i}_Unity.ogg" for i in (1, 2)}
         expected |= {f"Voice/B2_0{i}.{ext}" for i in range(1, 7) for ext in ("ogg", "bytes")}
+        expected |= {f"Voice/B2_0{i}_Gest.bytes" for i in range(1, 7)}
+        expected |= {f"Voice/B2_Face_0{i}.png" for i in range(1, 4)}
         seen, guids = set(), set()
         for name in (media.WAWER_B2, media.WAWER_SHOW):
             pack = media.PACKS / name
@@ -60,8 +62,8 @@ class B2Assets(unittest.TestCase):
     def test_imported_cast_has_facial_targets_and_real_clips(self):
         if not (SRC / "Models/WAWER_Cage.glb").is_file():
             self.skipTest("decrypted assets needed")
-        for n, required in enumerate([{"Gift_Reveal"}, {"Pole_Pirouette", "Pole_Slow_Dip", "Pole_Leg_Sweep"},
-                                      {"Cage_Enter_Close", "Cage_Party", "Cage_Sway", "Cage_Groove"}], 1):
+        for n, required in enumerate([{"Gift_Reveal"}, {"Pole_Dolphin", "Pole_Chair_Turn", "Pole_Side_Hook"},
+                                      {"Cage_Enter_Close", "Cage_Hair_Wave", "Cage_Profile", "Cage_Knee_Rise"}], 1):
             path = SRC / f"Models/WAWER_Tancerka_0{n}_Animacje.glb"
             with path.open("rb") as f:
                 magic, version, _, size, chunk = struct.unpack("<4sIII4s", f.read(20))
@@ -71,27 +73,104 @@ class B2Assets(unittest.TestCase):
             self.assertTrue(required.issubset(clips))
             for clip in required:
                 self.assertGreater(len(clips[clip]["channels"]), 40)
-            targets = {m["name"]: m.get("extras", {}).get("targetNames", []) for m in glb["meshes"]}
-            self.assertEqual(targets["Expression"], ["JawOpen", "Smile", "Round", "Narrow", "Wide", "Upper",
-                                                    "Seal", "BlinkL", "BlinkR", "BrowL", "BrowR", "Squint"])
-            self.assertEqual(targets["Eye"], ["LookLeft", "LookRight", "LookUp", "LookDown"])
-            self.assertIn("JawOpen", targets["Teeth"])
-            self.assertIn("JawOpen", targets["Tongue"])
-            for m in glb["meshes"]:
-                for primitive in m["primitives"]:
-                    self.assertEqual(len(primitive.get("targets", [])), len(targets[m["name"]]))
+            nodes = {node["name"]: node for node in glb["nodes"]}
+            actor = nodes[f"WAWER_Tancerka_0{n}_Body"]
+            mesh = glb["meshes"][actor["mesh"]]
+            self.assertEqual(mesh["extras"]["targetNames"], ["BraxJaw", "BraxRound"])
+            self.assertEqual(mesh["weights"], [0., 0.])
+            self.assertEqual(len(glb["skins"][actor["skin"]]["joints"]), 65)
+            for side in ("Left", "Right"):
+                self.assertTrue(any(side in key and ("Heel" in key or "Szpilka" in key) for key in nodes))
+            for primitive in mesh["primitives"]:
+                attrs = primitive["attributes"]
+                count = glb["accessors"][attrs["POSITION"]]["count"]
+                self.assertEqual(glb["accessors"][attrs["TEXCOORD_1"]]["count"], count)
+                self.assertEqual(len(primitive["targets"]), 2)
+                for target in primitive["targets"]:
+                    acc = glb["accessors"][target["POSITION"]]
+                    self.assertEqual(acc["count"], count)
+                    self.assertTrue(any(a != b for a, b in zip(acc["min"], acc["max"])))
+            atlas = (SRC / f"Voice/B2_Face_{n:02d}.png").read_bytes()
+            self.assertEqual(atlas[:8], bytes.fromhex("89504e470d0a1a0a"))
+            self.assertEqual(struct.unpack_from(">IIBB", atlas, 16), (2048, 1024, 8, 6))
             for j in (2 * n - 1, 2 * n):
                 frames = (SRC / f"Voice/B2_{j:02d}.bytes").read_bytes()
-                self.assertEqual(len(frames) % 19, 0)
-                self.assertGreater(max(frames[::19]), 45)
-                self.assertGreater(max(frames[7::19]), 210)
+                gestures = (SRC / f"Voice/B2_{j:02d}_Gest.bytes").read_bytes()
+                self.assertEqual(len(frames) % 2, 0)
+                self.assertEqual(len(gestures) % 3, 0)
+                self.assertLess(abs(len(frames) / 100 - len(gestures) / 90), .04)
+                self.assertGreater(max(frames[::2]), 45)
+                self.assertGreater(max(frames[1::2]), 10)
+                self.assertNotEqual(min(gestures), max(gestures))
 
+    def test_cast_has_two_owner_albedos_and_new_stage_performer(self):
+        # The lounge and cage retain their albedos. The stage has a distinct mesh and material.
+        expected = (
+            "7ac8f5d7334c9455cded1c3775e05421dceca3a1e3e2e884176f81485e9227be",
+            "af0cc4f6c4012fdb7a0fcb13d54fb48100ebbfc8fed141f315e202d6d4779aae",
+            "9a6560c942f080848b6e5026cba2ab011aa45c11d5b39ec4ba6e0b0d7ae4a9ac",
+        )
+        for i, digest in enumerate(expected, 1):
+            path = SRC / f"Models/WAWER_Tancerka_0{i}_Animacje.glb"
+            if not path.is_file():
+                self.skipTest("decrypted actors needed")
+            data = path.read_bytes()
+            size = struct.unpack_from("<I", data, 12)[0]
+            g = json.loads(data[20:20 + size])
+            node = next(n for n in g["nodes"] if n["name"] == f"WAWER_Tancerka_0{i}_Body")
+            prim = g["meshes"][node["mesh"]]["primitives"][0]
+            pbr = g["materials"][prim["material"]]["pbrMetallicRoughness"]
+            src = g["textures"][pbr["baseColorTexture"]["index"]]["source"]
+            view = g["bufferViews"][g["images"][src]["bufferView"]]
+            offset = size + 28 + view.get("byteOffset", 0)
+            actual = hashlib.sha256(data[offset:offset + view["byteLength"]]).hexdigest()
+            self.assertEqual(actual, digest)
+            self.assertNotEqual(actual, "2c4c83da6201855682057fa4b01efc091c8cda788eacb2c299a39abc1513bec1")
+            if i == 2:
+                self.assertEqual(g["meshes"][node["mesh"]]["name"], "B2_Nora")
+                self.assertEqual(g["materials"][prim["material"]]["name"], "B2_Nora_Emerald")
+
+    def test_no_wrist_or_elbow_flip_during_regrip(self):
+        # q and -q represent the same pose. Check sign-independent local angular steps
+        # on the authored 30 Hz tracks, including the door pull and the pole release.
+        import math
+        for i in [2, 3]:
+            path = SRC / f"Models/WAWER_Tancerka_0{i}_Animacje.glb"
+            if not path.is_file():
+                self.skipTest("decrypted actors needed")
+            blob = path.read_bytes()
+            size = struct.unpack_from("<I", blob, 12)[0]
+            doc = json.loads(blob[20:20+size])
+            for clip in doc["animations"]:
+                if clip["name"] == "Idle_Club":
+                    continue
+                checked = set()
+                for channel in clip["channels"]:
+                    target = channel["target"]
+                    node = doc["nodes"][target["node"]]["name"].split(":")[-1]
+                    if target["path"] != "rotation" or not node.endswith(("ForeArm", "Hand")):
+                        continue
+                    checked.add(node)
+                    sampler = clip["samplers"][channel["sampler"]]
+                    acc = doc["accessors"][sampler["output"]]
+                    self.assertEqual((acc["componentType"], acc["type"]), (5126, "VEC4"))
+                    view = doc["bufferViews"][acc["bufferView"]]
+                    start = 28 + size + view.get("byteOffset", 0) + acc.get("byteOffset", 0)
+                    last = None
+                    for k in range(acc["count"]):
+                        quat = struct.unpack_from("<4f", blob, start + k * view.get("byteStride", 16))
+                        self.assertAlmostEqual(sum(x*x for x in quat), 1., places=4)
+                        if last is not None:
+                            dot = abs(sum(x*y for x, y in zip(last, quat)))
+                            self.assertGreater(dot, math.cos(math.radians(40) / 2), (clip["name"], node, k))
+                        last = quat
+                self.assertEqual(checked, {"LeftHand", "RightHand", "LeftForeArm", "RightForeArm"})
 
     def test_authored_transitions_are_pose_continuous_in_any_order(self):
         if not (SRC / "Models/WAWER_Cage.glb").is_file():
             self.skipTest("decrypted assets needed")
-        for i, labels in ((2, ["Pole_Pirouette", "Pole_Slow_Dip", "Pole_Leg_Sweep"]),
-                          (3, ["Cage_Party", "Cage_Sway", "Cage_Groove"])):
+        for i, labels in ((2, ["Pole_Dolphin", "Pole_Chair_Turn", "Pole_Side_Hook"]),
+                          (3, ["Cage_Hair_Wave", "Cage_Profile", "Cage_Knee_Rise"])):
             blob = (SRC / f"Models/WAWER_Tancerka_0{i}_Animacje.glb").read_bytes()
             n = struct.unpack_from("<I", blob, 12)[0]
             glb = json.loads(blob[20:20+n])
@@ -138,6 +217,8 @@ class B2Playback(unittest.TestCase):
         self.assertLess(entry.index("klatka.Przygotuj(false)"), entry.index("Graj(aktorka, Taniec, false)"))
         owner = (ED / "BraxChampionsPrivateOwnerAssets.cs").read_text()
         self.assertIn('"WAWER_Cage_Door_Hinge"', owner)
+        self.assertIn("PrivateInsidePull(hinge)", owner)
+        self.assertIn("centre.x, 1.42f, -.057f", owner)
         self.assertIn("23.45f), -90f", owner)
         self.assertIn("3.80f, -1.75f, .152f), floor), -90f", BUILD)
         self.assertAlmostEqual(21.7 + 2.495, 24.195)
@@ -157,12 +238,18 @@ class B2Playback(unittest.TestCase):
         self.assertNotIn("Wejscie", RUNTIME.split("string[] Klatka =")[1].split(";")[0])
 
     def test_pole_and_lips(self):
-        self.assertIn('Rura = "Pole_Pirouette"', RUNTIME)
+        self.assertIn('Rura = "Pole_Dolphin"', RUNTIME)
         self.assertNotIn("Library_NPC_DancingParty", RUNTIME)
         self.assertIn("AnimationUtility.SetAnimationClips", BUILD)
         face = (RT / "BraxChampionsPrivateFace.cs").read_text()
-        self.assertIn("GetBlendShapeFrameWeight", face)
-        self.assertIn("glos.time * 30f", face)
+        driver = (ROOT / "unity-city/Assets/Claude/BraxMimikaOsiedla.cs").read_text()
+        self.assertIn("GetBlendShapeFrameWeight", driver)
+        self.assertIn("glos.timeSamples * (50f/glos.clip.frequency)", driver)
+        self.assertIn("mimika.Wypowiedz(glos, ruch[i])", face)
+        self.assertIn("glos.timeSamples * (30f / glos.clip.frequency)", face)
+        self.assertIn("Braxhorn/Obsada Osiedla", BUILD)
+        self.assertIn("B2_Face_", BUILD)
+        self.assertIn("BraxMimikaOsiedla", BUILD)
         self.assertNotIn("wagi[j] * 100f", face)
 
     def test_panel_and_bars(self):

@@ -3,71 +3,80 @@
   "target": "CasinoT11/PrivateClub",
   "staging": "unity-city/Assets/Source/Mistrzowie/CasinoT11/PrivateClub",
   "format": "tar.xz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
-  "tarSha256": "56d4a87a168028f34f9b7abebe70cd8db57c34e99e6a5181d163d8c7cba7ffa6",
-  "cmsSha256": "460a73a572a9c14f11934d932f7c4e220d94484861a3b29051624dae6c2969a6",
+  "tarSha256": "dae1bc392dc6e2717e62cd7e43a4c34c612fe8c773f8bae21776c5c72edaa302",
+  "cmsSha256": "fc832f2524c244301be26c9d2f2e2cfa07e3f42b612d13e348d68fb2fc83fb31",
   "parts": [
     {
       "name": "part-000.cms",
       "bytes": 3145728,
-      "sha256": "2de33c9d0ed9bb8b02b6134b200f6096ec97577a968982cce8a055e7896c20e6"
+      "sha256": "ff7b9bd7d6151b92b7587d92474fae535b78bc073d80545d5ec0b38067ce2478"
     },
     {
       "name": "part-001.cms",
       "bytes": 3145728,
-      "sha256": "d3cc60acfc8c5454b0f1867bb22ddd32a3683928fa220d9350150da7ebd71fae"
+      "sha256": "bb66b38fc95c87850e3f4c2111c31443cc147736d4a5c44f0e8f10203d6723a9"
     },
     {
       "name": "part-002.cms",
       "bytes": 3145728,
-      "sha256": "4500be68e2028f9d8d60ee104a966e402e2390e0e42871aa31778d224b66b6c0"
+      "sha256": "1097a25dfef2dc38e4d5736b4a895652c173646143533608dcae3f0b9e2e3095"
     },
     {
       "name": "part-003.cms",
       "bytes": 3145728,
-      "sha256": "a8d4367674a29df337da8fa81fae0f49e9afad5f6da4f2c5db1adc625285c607"
+      "sha256": "401842b51e49e64dfd927d7f843c3fbe207bbf960522d324d1079d76ee233f97"
     },
     {
       "name": "part-004.cms",
       "bytes": 3145728,
-      "sha256": "b336d55a49c209146cead727d12b9cae6e8126078b7f74179a73c0cddb6e691d"
+      "sha256": "2e84fca28462ae0db44e139d86fe5c1c313f3f92cf0325639f4076c083f46b65"
     },
     {
       "name": "part-005.cms",
       "bytes": 3145728,
-      "sha256": "b6a91a37d42bb415563b220697337823c4c7e5c267660b62e6ec6ce5aea90887"
+      "sha256": "13c1fca243f6e9f55d58a469d7f1a5af052b77fb65188d1d813960acac2738f6"
     },
     {
       "name": "part-006.cms",
       "bytes": 3145728,
-      "sha256": "323c2c8d6d9d3beab5dd54d5713a339944bf6c0c81c04aa53d5cfce25317b22f"
+      "sha256": "44f39ed331d6a0b4899acd7224e3f9b77e6e80282ea10b81f26c4b1352456748"
     },
     {
       "name": "part-007.cms",
       "bytes": 3145728,
-      "sha256": "02c15f948fa50496e6ebfd848395e3ee83ef8e25042bbde7043920a0fa4d45c6"
+      "sha256": "cf2193d4a97be728cba47bf67e7a04286bf1d0211fed8dc33ac9f30305852c4b"
     },
     {
       "name": "part-008.cms",
-      "bytes": 2974293,
-      "sha256": "e1f50fdf7efaf84d786c5a27bddc657caa43bcc42738f334adf44049cfcb2e07"
+      "bytes": 2935669,
+      "sha256": "e43d32ae3fd549c813aa1ff005d386aee98e741d76abf971b5781fa52efe6040"
     }
   ],
   "files": {
-    "Models/WAWER_Tancerka_01_Animacje.glb": "9f647303e0cc6cbf96e93dca6a46a3f8ffa17aed0b3a92919c51b7622830dba7",
-    "Models/WAWER_Tancerka_02_Animacje.glb": "f3873ded9d5534cd4bb9626fdd96226f739d58bd42575fd93ac8cf85827fd785",
-    "Models/WAWER_Tancerka_03_Animacje.glb": "6b3bd02c29c039934ffdf46e3f375539a8d1cf8665b3d89281b1a770fd3f48b3",
-    "Voice/B2_01.bytes": "bd6340df1fac29f2cb661440b8a4e233527291c2569b7030f4bdf00954570f7b",
+    "Models/WAWER_Tancerka_01_Animacje.glb": "c6050f26f17e165a60cdad5d488662fea19ececbf2e4e125e90298237ad16149",
+    "Models/WAWER_Tancerka_02_Animacje.glb": "d3ec000db493803502bcaed06d06abf6613ee73f0e24b1d3f70d50353f39549e",
+    "Models/WAWER_Tancerka_03_Animacje.glb": "fa4d7cf6622bfba07982537f73d173edf0f3070fd6a6e5df33e6fd59ec104c74",
+    "Voice/B2_01.bytes": "386613ddb913467784f608f98f19132bfcb8fd751f674e338652713e0ddf46ba",
     "Voice/B2_01.ogg": "77d9c66a0b8dbf24d1c22f672820343d49306a87ad25fcea58cdb7e87082f16d",
-    "Voice/B2_02.bytes": "1469f36874638c7f96cfc0c1d48e738831a24859ac320d4f4ae0b30a0c401ffb",
+    "Voice/B2_01_Gest.bytes": "c51ddfcac8a6626be4d714de03d421efb87f936d1565e81b0ba09445117d2ee8",
+    "Voice/B2_02.bytes": "3d07ad276653bd6cfaa587518964ebfbeb3815cd612a2c10237732568d8d3b39",
     "Voice/B2_02.ogg": "630e77b416b8118fc545e50698c4f91750169cfe19794afb5d1f7596e79ee406",
-    "Voice/B2_03.bytes": "a6e99b999245f25685e87913cb3cfa08c64d13f02eb70e4a4b2173c059403392",
+    "Voice/B2_02_Gest.bytes": "509589378577b472afb17959ebf3c9ddb8c14b17b30197bfe955269cc84c2005",
+    "Voice/B2_03.bytes": "73ff022d8cf52d0963de3d732090b60a9074d68e9a7a8ad8b7c2551606164a8b",
     "Voice/B2_03.ogg": "8e3b378d008c80a314703bbaefa220e479d2434cff9a0725211cffc5bd4fb0a0",
-    "Voice/B2_04.bytes": "8d2054d35feacb3820a17607ee882d516a111c6fd89233624c959ea2c2bab517",
+    "Voice/B2_03_Gest.bytes": "2263d0599b1f902633e8738d15b28cb301524b973a6dc1438d9a213e26345c2f",
+    "Voice/B2_04.bytes": "57200521c8840fa428fc96a21f3042176ec72fb01abd4df6a86a9dc9cf098262",
     "Voice/B2_04.ogg": "8a2d0dd83091e6d702420842b6b571e26bfed745f71988a7ae1616498278ff06",
-    "Voice/B2_05.bytes": "2a8adc53d7629d32cece6fb3d5fbc2c60f4515c223d9cf6dd7e3174af91a9a41",
+    "Voice/B2_04_Gest.bytes": "8553755f63d3d794340d7254604711d4ca19288ee9bdfcde7f8ae438cd84d55f",
+    "Voice/B2_05.bytes": "04f9856134bbc57a203bed1d28f888e914dc8bf1575332e8cb9d02c536486a3f",
     "Voice/B2_05.ogg": "05f1df5d045ae2db2953da11de98c43cbbbdc26197938c6ef615eba0f63d6bd7",
-    "Voice/B2_06.bytes": "0aed397193d29ee3ac6f63194a587627a0cbf8d22dd06f367e769b0a00365f30",
-    "Voice/B2_06.ogg": "bbef62cf491753dd912b76a389855799747b2c58dc5d1e50e6338bbb470969c0"
+    "Voice/B2_05_Gest.bytes": "e4f316716f196b74e31de97eb86f3ebc6ed49ff9b9293aeaa90ceb805a38ebdd",
+    "Voice/B2_06.bytes": "d231748b8924a79a0fc6f56f688e0767160e3e5ad7110d372ef70b9d5bc4e75c",
+    "Voice/B2_06.ogg": "bbef62cf491753dd912b76a389855799747b2c58dc5d1e50e6338bbb470969c0",
+    "Voice/B2_06_Gest.bytes": "d7818faf4e6ccef97fda30160b79d92fe30cf09e01603720dba3c7deab170b69",
+    "Voice/B2_Face_01.png": "69845834be5cf6cc2cf12f8f40f8d2f827723ab8c6d0ffc696a09691556167e3",
+    "Voice/B2_Face_02.png": "90aec878c1f82efb72075f7fc08294abaa2d0ffa6ac2d007261dd5d764707bc2",
+    "Voice/B2_Face_03.png": "e328fbad30949bc4d4e82991a8f0cbf615aa1fdfdd1c265f540248a5c3107263"
   },
   "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
 }

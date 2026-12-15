@@ -1,13 +1,6 @@
 BRAXHORN CITY • Kasyno Wawer B2
-Modele postaci powstały z wykorzystaniem danych MakeHuman Community i MPFB.
-https://www.makehumancommunity.org/
-Materiały skóry, oczu i włosów przygotowali Margaret Toigo, Bobby 03, Mindfront i joepal.
-
-Stroje autorstwa punkduck
-Brazilian Bikini Bra — http://www.makehumancommunity.org/node/429
-Bikini 02 Slip — http://www.makehumancommunity.org/node/514
-Creative Commons Attribution 3.0 — https://creativecommons.org/licenses/by/3.0/
-Wersja BRAXHORN ma zmienione dopasowanie, wagi szkieletu, kolory i wykończenia.
+Modele bazowe, scena, obuwie, dekoracje, nagrania i muzyka pochodzą z zasobów właściciela projektu.
+Zespół BRAXHORN przygotował postać Nory na bazie siatki tancerki z loży, korekty postaci w klatce, animacje i mimikę Osiedla.
 
 Polski głos syntetyczny — Piper pl_PL-gosia-medium
 https://huggingface.co/rhasspy/piper-voices/tree/main/pl/pl_PL/gosia/medium

@@ -1,7 +1,7 @@
 using System.Collections;
 using UnityEngine;
 
-// KASYNO WAWER B2. Owner's stage with three new rigs and retargeted skeletal animation.
+// KASYNO WAWER B2. Gift reveal, stage and cage performances.
 // Uses the existing AKCJA interaction. This component does not control the PIN door.
 public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
 {
@@ -13,9 +13,9 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
     public Quaternion korzenRotacjaSpoczynkowa = Quaternion.identity;
     public Bounds salaLokalnie;
     public Vector3 startPrezentLokalnie, koniecPrezentLokalnie;
-    public const string Rura = "Pole_Pirouette", Wejscie = "Cage_Enter_Close", Taniec = "Cage_Party";
-    public static readonly string[] Scena = { Rura, "Pole_Slow_Dip", "Pole_Leg_Sweep" };
-    public static readonly string[] Klatka = { Taniec, "Cage_Sway", "Cage_Groove" };
+    public const string Rura = "Pole_Dolphin", Wejscie = "Cage_Enter_Close", Taniec = "Cage_Hair_Wave";
+    public static readonly string[] Scena = { Rura, "Pole_Chair_Turn", "Pole_Side_Hook" };
+    public static readonly string[] Klatka = { Taniec, "Cage_Profile", "Cage_Knee_Rise" };
     // Each set has the same boundary pose. Alternate permutations with no consecutive duplicates.
     static readonly int[] Kolejnosc = { 0, 1, 2, 1, 0, 2, 0, 2, 1 };
     int krokSceny = -1, krokKlatki = -1;
@@ -161,14 +161,8 @@ public sealed class BraxChampionsPrivateShow : MonoBehaviour, IBraxInterakcja
                 prezent.Play("GiftBox_Open"); open.time = Mathf.Clamp(openingTime, .4f, open.length);
                 yield return new WaitForSeconds(Mathf.Max(0f, open.length - open.time));
                 Graj(prezent, "GiftBox_Hold_Open", true);
-                if (twarze[0])
-        {
-            twarze[0].rozmowa = true;
-            // A greeting must not interrupt either of the other performers.
-            for (float czekaj = 0f; czekaj < 5f && !twarze[0].Powiedz(0); czekaj += Time.deltaTime)
-                yield return null;
-        }
-        stan = Stan.Otwarty; sekwencja = null; yield break;
+                // A blocked lid reverses. The performer is already outside the box.
+                stan = Stan.Otwarty; sekwencja = null; yield break;
             }
             elapsed += Time.deltaTime; yield return null;
         }

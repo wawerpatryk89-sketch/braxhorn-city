@@ -164,11 +164,11 @@ def stage_wawer_b2(unpacked, out, pack_name):
     """Stage the checked manifest only. The Unity metadata is versioned independently."""
     manifest = json.loads((PACKS / pack_name / "manifest.json").read_text(encoding="utf-8"))
     files = [Path(rel) for rel in manifest["files"]]
-    allowed = {"Models": (".glb",), "Audio": (".ogg",), "Gallery": (".png",), "Voice": (".ogg", ".bytes")}
+    allowed = {"Models": (".glb",), "Audio": (".ogg",), "Gallery": (".png",), "Voice": (".ogg", ".bytes", ".png")}
     if any(len(rel.parts) != 2 or rel.suffix not in allowed.get(rel.parts[0], ()) or
            not (unpacked / rel).is_file() for rel in files):
         raise ValueError("Invalid B2 asset path or missing file")
-    expected = 18 if pack_name == WAWER_B2 else 15
+    expected = 18 if pack_name == WAWER_B2 else 24
     if len(files) != expected:
         raise ValueError("Incomplete B2 pack " + pack_name)
     for rel in files:

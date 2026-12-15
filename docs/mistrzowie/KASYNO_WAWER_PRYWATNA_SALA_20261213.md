@@ -2,7 +2,7 @@
 
 ## Sala B2, aktualizacja 15.12.2026
 
-Projekt obejmuje wejście z salonu VIP za przesuwanym regałem z alkoholem, panel z ośmiocyfrowym kodem, trzy bordowe sofy ze złotem w U, marmurowy stolik, scena z rurą przed lożą, osobna klatka dla jednej tancerki, alkohol i głośniki. Zapowiedział dostarczenie modeli 3D.
+Projekt obejmuje wejście z salonu VIP za przesuwanym regałem z alkoholem, panel z ośmiocyfrowym kodem, trzy bordowe sofy ze złotem w U, marmurowy stolik, scenę z rurą przed lożą, osobną klatkę, barek i nagłośnienie.
 
 Na ścianie pozostaje szyld
 
@@ -35,18 +35,20 @@ Wymiary poniżej są w nominalnym układzie kasyna; istniejące K = 2,33/1,80 je
 
 | Miejsce | Części w pierwszym cyklu | Długość |
 | --- | --- | --- |
-| Scena | Pole_Pirouette, Pole_Slow_Dip, Pole_Leg_Sweep | 31,6 s |
-| Klatka | Cage_Party, Cage_Sway, Cage_Groove | 33,33 s |
+| Scena | Pole_Dolphin, Pole_Chair_Turn, Pole_Side_Hook | 22,7 s |
+| Klatka | Cage_Hair_Wave, Cage_Profile, Cage_Knee_Rise | 25,5 s |
 | Wejście do klatki | Cage_Enter_Close, ruch drzwi od 4,50 do 5,90 s | 7,6 s |
-| Prezent | Gift_Reveal, następnie Floor_Dance | 6,57 s i 12 s |
+| Prezent | Gift_Reveal, następnie Floor_Dance | 8 s i 4 s |
 
-Każda z dwóch głównych scen przechodzi kolejno przez trzy układy w porządku ABC, BAC, ACB. Koniec i początek klipów mają wspólną pozę. Sekwencja wejścia nie należy do pętli. Do sterowania służy lokalny czas animacji. Ruchy pochodzą z nagrań właściciela w formacie FBX, z korektami kontaktu, przeniesieniem na nowy szkielet i osobnym opracowaniem figury na rurze.
+Brunetka z loży zachowuje wygląd oryginalnej postaci 01. Na scenie występuje Nora, nowa postać na bazie siatki i szkieletu 01, z osobno opracowanymi rysami, sylwetką, włosami i materiałem. Zastępuje poprzednią postać 02. W klatce występuje postać 03 z wygładzonymi włosami i skorygowaną powierzchnią twarzy. Wewnętrzny uchwyt ma środek 1,268 m nad podestem. Drzwi i wejście korzystają ze wspólnego czasu.
 
-Każda postać ma dwie syntetyczne kwestie po polsku. Próbka ruchu co 1/30 s zawiera 16 bajtów wag twarzy oraz trzy kąty gestu głową, po jednym bajcie na oś. Kąt jest równy (wartość − 128) / 12 stopni przed konwersją osi. Klip głosowy wyznacza czas próbek. Powieki i brwi są niezależne. W spoczynku postacie zmieniają kierunek spojrzenia, mrugają i zmieniają wyraz twarzy.
+Obie tancerki wykonują trzy układy w kolejności ABC, BAC, ACB. Każda kończy swoje układy w tej samej pozie, z której zaczyna kolejny. Postać w klatce wchodzi tylko raz na początku pokazu. Ruch korzysta z kroków i obrotów z zasobów właściciela oraz autorskiej choreografii z ustalonymi punktami podparcia stóp i chwytu. Filmy właściciela posłużyły jako odniesienie. Układy przy rurze zawierają obroty i uniesienia nóg bez pełnego odwrócenia głową w dół.
+
+Każda postać ma dwie polskie kwestie z tego samego głosu syntetycznego. Narzędzie mimiki Osiedla generuje osiem faz powiek i warg. Ruch żuchwy i zaokrąglenie ust zmieniają geometrię twarzy. Górne zęby są widoczne w teksturze podczas mowy. Kanały ust mają 50 próbek na sekundę po dwa bajty. Plik gestów głowy zawiera po trzy kąty co 1/30 s. Kąt przed konwersją osi wynosi (wartość − 128) / 12 stopni. Czas obu ścieżek wyznacza odtwarzany dźwięk.
 
 ## Zasoby i odtworzenie
 
-Paczki `braxhorn-mistrzowie-wawer-b2-20261215` i `braxhorn-mistrzowie-wawer-b2-show-20261215` zawierają odpowiednio 18 i 15 plików. Istniejący etap `install_owner_media.py` odtwarza je w katalogu `CasinoT11/PrivateClub` przed importem modeli. Repozytorium przechowuje szyfrowane części CMS, manifesty i metadane Unity. Materiały i autorzy są wymienieni w `TEXTURE_SOURCES.md`.
+Paczki `braxhorn-mistrzowie-wawer-b2-20261215` i `braxhorn-mistrzowie-wawer-b2-show-20261215` zawierają odpowiednio 18 i 24 pliki. Istniejący etap `install_owner_media.py` odtwarza je w katalogu `CasinoT11/PrivateClub` przed importem modeli. Repozytorium przechowuje szyfrowane części CMS, manifesty i metadane Unity. Materiały i autorzy są wymienieni w `TEXTURE_SOURCES.md`.
 
 ## Kontrola przed wydaniem
 
