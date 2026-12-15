@@ -1,0 +1,100 @@
+name: Miasto Mistrzów - prywatny podgląd dwóch postaci
+on:
+  push:
+    branches: ['codex/wawer-podglad-plaza-20261215']
+    paths: ['.github/workflows/wawer-podglad-plaza-20261215.yml']
+permissions:
+  contents: read
+jobs:
+  podglad:
+    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && github.run_attempt == 1
+    runs-on: ubuntu-latest
+    timeout-minutes: 8
+    steps:
+      - name: Pobierz tylko paczkę postaci i instalator z ustalonej rewizji
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 192ef576fe0a5a465eb8583334b1fc3100eb4c65
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-tools/sklep/install_sklep_modele.py
+            /unity-tools/wideo/install_braxhorn_wideo.py
+            /unity-city/Prywatne/braxhorn-sklep-postacie-01/
+      - name: Wykonaj standardowy import postaci w środowisku tymczasowym
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          set -eu
+          umask 077
+          python3 unity-tools/sklep/install_sklep_modele.py
+          test -f unity-city/Assets/Source/Prywatne/Miasto/postacie_01/chodzi_biale_bikini.glb
+      - name: Sprawdź obie postacie i zaszyfruj prywatny podgląd właściciela
+        shell: bash
+        run: |
+          set -euo pipefail
+          umask 077
+          python3 - <<'PY'
+          from pathlib import Path
+          import hashlib, json, struct, zipfile, os
+          manifest = json.loads(Path("unity-city/Prywatne/braxhorn-sklep-postacie-01/manifest.json").read_bytes())
+          src = Path("unity-city/Assets/Source/Prywatne/Miasto/postacie_01")
+          assets = set()
+          maps = {"_tekstury/postacie_01_kolor.jpg","_tekstury/postacie_01_mr.png","_tekstury/postacie_01_normal.png"}
+          for stem in ["chodzi_biale_bikini", "chodzi_czarne_bikini"]:
+              assets.update({stem+".glb", stem+".json"})
+              data = (src/(stem+".glb")).read_bytes()
+              assert data[:4] == b"glTF"
+              model = json.loads(data[20:20+struct.unpack_from("<I",data,12)[0]])
+              for image in model.get("images", []):
+                  uri = image.get("uri", "")
+                  if uri and not uri.startswith("data:"):
+                      name = Path(uri).as_posix()
+                      assert name in maps
+                      assets.add(name)
+          with zipfile.ZipFile(Path(os.environ["RUNNER_TEMP"])/"podglad.zip", "w", compression=zipfile.ZIP_DEFLATED) as z:
+              for name in sorted(assets):
+                  p = src / name
+                  assert p.is_file() and not p.is_symlink()
+                  data = p.read_bytes()
+                  assert hashlib.sha256(data).hexdigest() == manifest["files"]["postacie_01/"+name]
+                  z.writestr(name, data)
+          print("Zweryfikowano oba GLB i ich zależności.")
+          PY
+          cat > "$RUNNER_TEMP/podglad.crt" <<'CERT'
+          -----BEGIN CERTIFICATE-----
+          MIIEOzCCAqOgAwIBAgIUWZTS8bOmPXbGWhxg/htTVHiUzGYwDQYJKoZIhvcNAQEL
+          BQAwLTErMCkGA1UEAwwiV2F3ZXIgcHJpdmF0ZSBtb2RlbCBwcmV2aWV3IDE1IERl
+          YzAeFw0yNjEyMTUxNDU3MDZaFw0yNjEyMTgxNDU3MDZaMC0xKzApBgNVBAMMIldh
+          d2VyIHByaXZhdGUgbW9kZWwgcHJldmlldyAxNSBEZWMwggGiMA0GCSqGSIb3DQEB
+          AQUAA4IBjwAwggGKAoIBgQCosw0lbD9nP/+CdqO6x5Aa8fr4q7GKfV6dQyxv8d+P
+          ULObHuohu7mlrb1sL2WL4QaWni4QYmL7f3iuNZdRhkLCMtMhtfkJ2oUVGnsis+Bp
+          arNS04sDU2/PcXuQrcVFhc732MoRKHlxeQhXUDwOjtvQMr76gSlB5547p3UrB5mF
+          OdCxfbsC3FyFbAGiIfCtOXRPRIilO9PbZAWxeXvz356wxeV+BPgHMUUeupGM5jZX
+          sKRBsdXK1wkUut5mHU4XMK9E1UbNM8ZeMTF1tS4bDL4vI9JgGNB7nx6fPj+dAX5F
+          asKepg0Gyxc23csPHiQEVy1wJZDQphbILaaSKOr8VQgvaCKWuqAOJYHB+Nb679J0
+          sdT3ClsH28En82jHV+bmfPxhHUUzw7yooiSTuy9rw1GdbzHEAj8B+fgwekwmAevt
+          Z2o5bXnd9h/SnfzQYy2H0kYduHYIjAp0DITZC9twmCMI1rDl27/VXETzJEDP/flS
+          sEPG2BtLdP7LOOULxq6jGasCAwEAAaNTMFEwHQYDVR0OBBYEFIiFRdTubcFB0hL9
+          NKw9JCoz0wD9MB8GA1UdIwQYMBaAFIiFRdTubcFB0hL9NKw9JCoz0wD9MA8GA1Ud
+          EwEB/wQFMAMBAf8wDQYJKoZIhvcNAQELBQADggGBAJDxQgALY/nhWDWHb0Wt1N9B
+          D5wCfyob82f/2kv/hrIVd1gIvh4wcj6avT7h72hqfGVSqjpaK52/ye7dz6qANRIv
+          1nxaKUzks6E0OSCjgKbmmA/dMbtecgxQ5dWXkuspTr2J2YOYdQk13ugK4QxRzS/i
+          cNbyPfyIU64IX9yZr+JP7kwVR2t8VfudQLU+i88cG32F41vtKPkDHaT8nVQKEm/l
+          h5nrEdZ2/tmnTQRwGeGVFc5NeLxdvZ8vzTGte6XuAZR6idJBBx7pJ7PHTjs3Fpki
+          ttAmmQLqB0IVBwH8LqsBTR9o81wnYybk16zn9KcuGRDH9W1CrxLnd5iX7bWiujFS
+          EyZrIx3sXCcR+dHlAWrcqQYZQzRzNzEthUwZqpkFcGk7PlND35mnlQSlLYf3dUZW
+          olCwSrCRQS6ejxNdpqh0TC7Pg5HfMNNeon5yWKbEQnx2BDmCH5lJ+9wIXrW85mtu
+          E6JE3Oaqr4Fx0lvl9NSDD31RRM9qnuiCjtQ0WbF0Eg==
+          -----END CERTIFICATE-----
+          CERT
+          openssl cms -encrypt -binary -aes256 -outform DER -in "$RUNNER_TEMP/podglad.zip" -out "$RUNNER_TEMP/podglad.cms" "$RUNNER_TEMP/podglad.crt"
+          rm -f "$RUNNER_TEMP/podglad.zip"
+      - name: Zapisz wyłącznie szyfrogram na jeden dzień
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: wawer-podglad-2
+          path: ${{ runner.temp }}/podglad.cms
+          retention-days: 1
+          compression-level: 0
+          if-no-files-found: error
