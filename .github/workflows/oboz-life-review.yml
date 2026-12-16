@@ -28,8 +28,6 @@ jobs:
     timeout-minutes: 240
     env:
       GH_TOKEN: ${{ github.token }}
-      BRAX_DOTNET: ${{ runner.temp }}/camp-source-dotnet/dotnet
-      DOTNET_ROOT: ${{ runner.temp }}/camp-source-dotnet
       DOTNET_MULTILEVEL_LOOKUP: '0'
       DOTNET_CLI_TELEMETRY_OPTOUT: '1'
       DOTNET_NOLOGO: '1'
@@ -46,6 +44,9 @@ jobs:
         with:
           dotnet-version: '8.0.428'
       - name: Integralność źródeł i szybkie testy przed Unity
+        env:
+          BRAX_DOTNET: ${{ runner.temp }}/camp-source-dotnet/dotnet
+          DOTNET_ROOT: ${{ runner.temp }}/camp-source-dotnet
         run: |
           set -euo pipefail
           python3 - <<'PY_SOURCE'

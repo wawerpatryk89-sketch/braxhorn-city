@@ -187,7 +187,7 @@ jobs:
       - name: Sprawdź prywatną paczkę oryginalnej siłowni 3D i opon PRZED Unity
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: python3 unity-tools/oboz/owner_extra_assets.py preflight
-      - name: Sprawdź paczkę Braxa i Nyxy z Areny PRZED Unity
+      - name: Sprawdź źródła dziesięciu zawodników Ligi przed Unity
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: python3 unity-tools/oboz/arena_fighters.py preflight
       - name: C# syntax and local scopes before Unity (CS0136 regression)
@@ -334,10 +334,10 @@ jobs:
       - name: Przywróć prywatną siłownię 3D z atlasem 2K i opony właściciela
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: python3 unity-tools/oboz/owner_extra_assets.py restore
-      - name: Trener obozu — model i animacje właściciela ze szkicu wydania (brak paczki = obóz bez trenera, bez zatrzymania)
+      - name: Trener V4 — zweryfikuj model i animacje przed importem
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         run: python3 unity-tools/oboz/owner_trainer_assets.py restore
-      - name: Brax i Nyxa z Areny (v271) — tylko te dwie postacie, sumy SHA-256, zaszyfrowana kopia w draft
+      - name: Import 10 zawodników Ligi — oryginalne modele, szkielety i animacje
         if: github.ref == 'refs/heads/codex/oboz-przebudowa-pbr-20261105'
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -549,6 +549,9 @@ jobs:
               print('BRAXHORN_OBOZ_SCENA brak poprzedniego eksportu')
               sys.exit(0)
           data=json.loads(previous.read_text())
+          if data.get('sourceCommit') != os.environ['GITHUB_SHA']:
+              print('BRAXHORN_OBOZ_SCENA zmiana źródeł, nowa generacja świata')
+              sys.exit(0)
           if not data.get('worldSha256'):
               print('BRAXHORN_OBOZ_SCENA brak wcześniejszej kopii scen')
               sys.exit(0)
@@ -661,7 +664,6 @@ jobs:
           key: oboz-prepared-world-v1-${{ github.ref_name }}-${{ github.sha }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: |
             oboz-prepared-world-v1-${{ github.ref_name }}-${{ github.sha }}-
-            oboz-prepared-world-v1-${{ github.ref_name }}-
       - name: Sprawdź hash i odtwórz checkpoint świata
         if: ${{ inputs.resume_prepared_run == '' && steps.prepared_world_cache.outputs.cache-matched-key != '' }}
         continue-on-error: true
