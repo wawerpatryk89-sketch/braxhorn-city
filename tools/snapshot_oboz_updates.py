@@ -9,6 +9,9 @@ import zipfile
 from pathlib import Path, PurePosixPath
 
 
+LEAGUE_IDS = ('BRAX', 'NYXA', 'VEXA', 'KROV', 'BULDOG', 'NINA', 'DANNY', 'BOKSER', 'PITBULL', 'GORYL')
+
+
 def digest(path):
     h = hashlib.sha256()
     with path.open('rb') as stream:
@@ -31,8 +34,30 @@ def local_path(project, name):
     return target
 
 
+def validate_roster(schema, entries):
+    scene = 'oboz/scenes/wejscie'
+    if schema == 1:
+        # The original snapshot format remains readable for historical archives only.
+        ids = ('monika', 'vorn', 'zyro', 'rakk', 'kade', 'gorr', 'mis')
+        if set(entries) != {scene} | {'oboz/characters/' + name for name in ids}:
+            raise ValueError('Wrong camp scene/roster addresses')
+        return
+    if set(entries) != {scene} | {'oboz/characters/' + name.lower() for name in LEAGUE_IDS}:
+        raise ValueError('Wrong camp scene/roster addresses')
+    root = 'Assets/PlayableGenerated/Oboz/'
+    if entries[scene]['path'] != root + 'BraxhornObozReview.unity':
+        raise ValueError('Wrong camp review scene')
+    for fid in LEAGUE_IDS:
+        fighter = entries['oboz/characters/' + fid.lower()]
+        stem = root + 'Arena/' + fid + '/' + fid
+        if (fighter['path'] != stem + '.asset' or stem + '.asset' not in entries[scene]['dependencies']
+                or stem + '.prefab' not in fighter['dependencies']):
+            raise ValueError('Wrong League definition or prefab: ' + fid)
+
+
 def validate(project, registry, previous=None):
-    if (registry.get('schema'), registry.get('zone'), registry.get('kind')) != (1, 'oboz', 'authoring-snapshot'):
+    if (registry.get('schema') not in (1, 2) or
+            (registry.get('zone'), registry.get('kind')) != ('oboz', 'authoring-snapshot')):
         raise ValueError('Unsupported camp authoring registry')
     if registry.get('readyForContentUpdate') is not False or registry.get('runtimeVerified') is not False:
         raise ValueError('Authoring inventory cannot certify runtime/content updates')
@@ -74,7 +99,7 @@ def validate(project, registry, previous=None):
                 not re.fullmatch(r'[a-f0-9]{32}', guid) or guid in guids):
             raise ValueError('Invalid/duplicate address or GUID: ' + address)
         if not name.startswith('Assets/PlayableGenerated/Oboz/') or name not in records or name+'.meta' not in records:
-            raise ValueError('Missing camp scene/prefab: ' + name)
+            raise ValueError('Missing camp scene or character asset: ' + name)
         meta = (project / (name + '.meta')).read_text(encoding='utf-8')
         if not re.search(r'^guid: ' + guid + r'\s*$', meta, re.MULTILINE):
             raise ValueError('GUID differs from .meta: ' + name)
@@ -85,9 +110,7 @@ def validate(project, registry, previous=None):
                 raise ValueError('Missing package dependency: ' + dep)
         entries[address] = entry
         guids.add(guid)
-    expected = {'oboz/scenes/wejscie'} | {'oboz/characters/' + c for c in ('monika', 'vorn', 'zyro', 'rakk', 'kade', 'gorr', 'mis')}
-    if set(entries) != expected:
-        raise ValueError('Wrong camp scene/roster addresses')
+    validate_roster(registry['schema'], entries)
     if previous:
         for before in previous['entries']:
             after = entries.get(before['address'])

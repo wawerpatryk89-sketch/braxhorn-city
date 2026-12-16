@@ -6,8 +6,8 @@ using System.Collections.Generic;
 [Serializable]
 public sealed class BraxLigaTabela
 {
-    public static readonly string[] Id={"BRAX","NYXA","VEXA","KROV","BEAR","NINA","DANNY","BOKSER","PITBULL","DEMON"};
-    public static readonly string[] Imiona={"BRAX","NYXA","VEXA","KROV","MIŚ","NINA","DANNY","BOKSER","PITBULL","AZRAK"};
+    public static readonly string[] Id={"BRAX","NYXA","VEXA","KROV","BULDOG","NINA","DANNY","BOKSER","PITBULL","GORYL"};
+    public static readonly string[] Imiona={"BRAX","NYXA","VEXA","KROV","BULDOG","NINA","DANNY","BOKSER","PITBULL","GORYL"};
     static readonly string[] StarySklad={"BRAX","NYXA","VEXA","KROV","BEAR","NINA","DANNY","BOSS"};
     public string[] sklad=(string[])Id.Clone();
     public enum Proba
@@ -38,8 +38,8 @@ public sealed class BraxLigaTabela
         public Proba proba;
         public bool symulacja;
     }
-    // Completed attempts and every resolved pairing, persisted in the same
-    // transaction as the day/table. Training hit counters are not fake attempts.
+    // Measured attempts include complete repetitions of interrupted sets.
+    // Only the separate day mask grants completion of a scheduled exercise.
     public List<Wpis> historia=new List<Wpis>();
     public int poprzedniDzien;
     public int N=>sklad?.Length??Id.Length;
@@ -90,6 +90,19 @@ public sealed class BraxLigaTabela
         (dni[(int)p*Limit+kto]&(1<<(dzien-1)))!=0;
     public string Imie(int kto)=>sklad!=null&&kto<sklad.Length&&sklad[kto]!=Id[kto]?sklad[kto]:Imiona[kto];
 
+    // In the ten-slot #86 draw both sides of a fixture share the same round.
+    // Substitutes take over those slots together, including pending matches.
+    // Never apply this rule to an unrelated lineup or an archived season.
+    internal bool SkladPrzedZastepstwami
+    {
+        get
+        {
+            if(sklad==null||sklad.Length!=Limit||sklad[4]!="BEAR"||sklad[9]!="DEMON")return false;
+            for(int i=0;i<Limit;i++)if(i!=4&&i!=9&&sklad[i]!=Id[i])return false;
+            return true;
+        }
+    }
+
     // Preserve historical identities and all unaffected training records. A new
     // athlete must never inherit Boss's scores or his already played matches.
     public bool UaktualnijSklad(bool staryZapis,bool archiwum=false)
@@ -99,6 +112,11 @@ public sealed class BraxLigaTabela
         if(staryZapis)sklad=(string[])StarySklad.Clone();
         else if(sklad==null||sklad.Length<2||sklad.Length>Limit)sklad=(string[])Id.Clone();
         if(archiwum)return false;
+        if(SkladPrzedZastepstwami)
+        {
+            sklad=(string[])Id.Clone();
+            return true;
+        }
         bool zmieniony=sklad.Length!=Id.Length;
         if(zmieniony)
         {
@@ -138,7 +156,7 @@ public sealed class BraxLigaTabela
         return Surowy(kto,p)>0||dni[(int)p*Limit+kto]!=0;
     }
     public bool MaWynik(int kto,Proba p)=>kto>=0&&kto<N&&p>=0&&p<=Proba.Walki&&Udzial(kto,p);
-    public bool Wynik(int kto,Proba p,int wartosc,int dzien,int czas=0,bool symulacja=false)
+    public bool Wynik(int kto,Proba p,int wartosc,int dzien,int czas=0,bool symulacja=false,bool ukonczono=true)
     {
         if(kto<0||kto>=N||dzien<1||dzien>(p==Proba.Petla?7:5)||p<0||p>=Proba.Sparing||wartosc<0||(wartosc==0&&p!=Proba.LinaPara)||(p==Proba.Drazek&&czas<=0))return false;
         int i=(int)p*Limit+kto,stary=wyniki[i];
@@ -146,7 +164,7 @@ public sealed class BraxLigaTabela
         if(historia==null)historia=new List<Wpis>();
         if(p!=Proba.Worki&&p!=Proba.Technika||wartosc==100&&!historia.Exists(w=>w.dzien==dzien&&w.zawodnik==kto&&w.proba==p&&w.wartosc==100))
             DodajWpis(new Wpis{dzien=dzien,zawodnik=kto,proba=p,wartosc=wartosc,czas=czas,symulacja=symulacja});
-        if (p != Proba.Worki && p != Proba.Technika || wartosc >= 100) dni[i] |= 1 << (dzien - 1);
+        if (ukonczono && (p != Proba.Worki && p != Proba.Technika || wartosc >= 100)) dni[i] |= 1 << (dzien - 1);
         if(stary>0 && (NaCzas(p)?stary<=wartosc:stary>=wartosc) &&
             !(p==Proba.Drazek&&stary==wartosc&&czas>0&&czas<czasy[kto]))return false;
         if(p==Proba.Drazek)czasy[kto]=czas;

@@ -48,7 +48,7 @@ public static class BraxStatystyki
         new Cios { id = "kombo2", nazwa = "KOMBO 2: UNIK–HAK–KOPNIĘCIE", stat = (int)Stat.Technika, prog = 80 },
         new Cios { id = "finisher", nazwa = "FINISHER: RZUT PRZEZ RAMIĘ", stat = -1, prog = 90 },
     };
-    public const float ProgEgzaminu = 60f;              // egzamin u Misia: wszystkie statystyki ≥ 60 %
+    public const float ProgEgzaminu = 60f;              // egzamin u trenera: wszystkie statystyki ≥ 60 %
 
     public static event Action Zmiana;
     static Dane d; static float ostatniaOdnowa = -1f;
@@ -71,7 +71,7 @@ public static class BraxStatystyki
             }
             if (d.ciosy == null) d.ciosy = new List<string>();
             // energia odnawia się także, gdy gra była zamknięta (najwyżej do pełna)
-            if (d.zapisanoTicks > 0)
+            if (d.zapisanoTicks > 0 && d.zapisanoTicks <= DateTime.MaxValue.Ticks)
             {
                 double min = (DateTime.UtcNow - new DateTime(d.zapisanoTicks, DateTimeKind.Utc)).TotalMinutes;
                 if (min > 0) d.energia = Mathf.Min(EnergiaMax, d.energia + (float)min * OdnowaNaMinute);
@@ -164,9 +164,10 @@ public static class BraxStatystyki
         int i = (int)s; float v = D.stat[i];
         float przyrost = Mathf.Max(0f, punkty) * Mathf.Clamp01(1f - v / 115f);
         D.stat[i] = Mathf.Min(100f, v + przyrost);
+        float przyznano = D.stat[i] - v;
         SprawdzCiosy();
         Zapisz(); Zmiana?.Invoke();
-        return przyrost;
+        return przyznano;
     }
 
     public static void ZuzyjEnergie(float ile) { Odnow(); D.energia = Mathf.Max(0f, D.energia - ile); Zapisz(); Zmiana?.Invoke(); }

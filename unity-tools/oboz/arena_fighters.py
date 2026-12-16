@@ -27,18 +27,14 @@ TARBALL_SHA256 = "dbd956f4e4de9d5b50980c2e0988f80e0fe8157da2f041f000ae1608f61b62
 RELEASE_TAG = "oboz-review-latest"
 ASSET = "oboz-arena-liga-v271.tar.gz.enc"
 OPENSSL = ["openssl", "enc", "-aes-256-cbc", "-pbkdf2", "-iter", "200000", "-md", "sha256"]
-ARENA_FIGHTERS = {"BRAX": 194, "NYXA": 171, "VEXA": 161, "KROV": 161, "BEAR": 203, "NINA": 160, "DANNY": 161, "DEMON": 160}
-# Ten real league participants. BOSS and ZOMBIE are Arena staff, never camp fighters.
-FIGHTERS = {**{key:value for key,value in ARENA_FIGHTERS.items() if key != "DEMON"},
-            "BOKSER": 57, "PITBULL": 47, "DEMON": 160}
+ARENA_FIGHTERS = {"BRAX": 194, "NYXA": 171, "VEXA": 161, "KROV": 161, "NINA": 160, "DANNY": 161}
+# In-game order is shared by the ladder, bed allocation, dialogue and importer.
+FIGHTERS = {"BRAX": 194, "NYXA": 171, "VEXA": 161, "KROV": 161, "BULDOG": 47,
+            "NINA": 160, "DANNY": 161, "BOKSER": 57, "PITBULL": 47, "GORYL": 47}
+T_RIGS = ("PITBULL", "BULDOG", "GORYL")
 FILES = ["fighter.json", "model.bytes", "material.json",
          "color.png", "normal.png", "metallicSmoothness.png"]
 PINNED = {
-    "DEMON/fighter.json": "2d0f313529a287d600454772215dfd1fc715fe98991fd15a97727773b71ed903",
-    "DEMON/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
-    "DEMON/color.png": "7e99cdb7e7226c07b1a0bc1ecbde71702ba2c2bd493eaed6cfaa702fea55914f",
-    "DEMON/normal.png": "68fb792236b5f26733925d17fd397b3c6e780df68ae0e7f6c25df249ce650a31",
-    "DEMON/metallicSmoothness.png": "16799dc2be6e19d8a720eb1f89aba1cea63732daa93d3c1f5aab1eba00ddc16b",
     "BRAX/fighter.json": "b5195e1bc263f1d32978be0d050cf43d4b86bf56473bac9314dfa378b4e40bde",
     "BRAX/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
     "BRAX/color.png": "7f1d2022105179478aa21fda8559c72cda7211927fb978a31dcd60b954ff412c",
@@ -69,21 +65,14 @@ PINNED = {
     "DANNY/normal.png": "fdfd43b540b7947107217e77890c9f3de53e07fe4accdc2d6ca78c3b50a034d0",
     "DANNY/metallicSmoothness.png": "1114885ae6cdb3e8a9c6ad18e20ce7149a66c2df0ac48d808b7260b9493b331d",
     "DANNY/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
-    "BEAR/fighter.json": "eea1ab99b49e80cbc408173909b65946bef1b3ffeec99e38637a4891fb8c20ae",
-    "BEAR/color.png": "fc472991325e7b65e1a3474132c634c0b48dff8606427cd289f03bc7a4a4e0a1",
-    "BEAR/normal.png": "20994540e96a56d87e1c27cb86965e41b09418b7915b58142ea221c7c093b692",
-    "BEAR/metallicSmoothness.png": "1c364b378429bddd76d339340e3f1f66a2f41e679c238068c18852df29578f70",
-    "BEAR/material.json": "7c910efb8664fbda82333263dd0cd911c665ef0fc0d33c7130b987de1c8f2cbb",
 }
 MODELS = {
-    "DEMON": "f97d23fcae8c8f1c0b05e1488dcbad96c07b64d4679346020b1e83c9e9df2ba1",
     "NYXA": "674d89454da316a86c1bc3ceb9f41a911ad6186c407cd95a4a8f43f6b169eb19",
     "BRAX": "0af6b8ac36321d2130ae0dd1649b335ed2e20e68ce4c4d15387a88c10ae5896a",
     "VEXA": "034a81b496936ffe3a2edf1d52e4a8f36dd4d6cdebae427ea7313ff03798bc24",
     "KROV": "17bf86ca0c4ed6dc7c3f304043b52f3578da55dd3a6103e94822a846e8001bf4",
     "NINA": "b09c5ece33ef985cb927b13d78015ffc390f1b93f76083dac1a3d618eb247301",
     "DANNY": "0a8f03e04aaf06014e846afcce470777b726e7013f533b674c0f3cf0c022a2b5",
-    "BEAR": "144653aa7232741464373fc21a75808c075a493b1b23baf36c4f96b2dd1f2cdb",
 }
 
 
@@ -142,7 +131,8 @@ def verify(folder: Path, include_boxer: bool = True) -> int:
     if include_boxer:
         import bokser_fighter, pitbull_fighter
         bokser_fighter.verify(folder/"BOKSER")
-        pitbull_fighter.verify(folder/"PITBULL")
+        for actor in T_RIGS:
+            pitbull_fighter.verify(folder/actor, pitbull_fighter.profile(actor))
     return n
 
 
@@ -254,7 +244,8 @@ def restore(repo: str) -> None:
         prune(stage, include_boxer=False)
         import bokser_fighter, pitbull_fighter
         bokser_fighter.restore(stage/"BOKSER",repo)
-        pitbull_fighter.restore(stage/"PITBULL",repo)
+        for actor in T_RIGS:
+            pitbull_fighter.restore(stage/actor, repo, source=pitbull_fighter.profile(actor))
         n = verify(stage)
         TARGET.parent.mkdir(parents=True, exist_ok=True)
         if TARGET.exists():
@@ -268,7 +259,8 @@ def restore(repo: str) -> None:
 def preflight(repo: str) -> None:
     import bokser_fighter, pitbull_fighter
     bokser_fighter.preflight(repo)
-    pitbull_fighter.preflight(repo)
+    for actor in T_RIGS:
+        pitbull_fighter.preflight(repo, pitbull_fighter.profile(actor))
     view = subprocess.run(["gh", "release", "view", RELEASE_TAG, "--repo", repo, "--json", "assets"], capture_output=True, text=True)
     if view.returncode == 0 and any(a.get("name") == ASSET for a in json.loads(view.stdout).get("assets", [])):
         print("BRAXHORN_OBOZ_ARENA preflight: zaszyfrowana kopia w wydaniu — OK")

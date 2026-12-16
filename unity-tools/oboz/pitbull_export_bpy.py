@@ -1,4 +1,4 @@
-"""Retarget pinned T performances to the real db87aab0 Pitbull rig.
+"""Retarget pinned T performances to a specific native Liga rig.
 
 No Brax combat take or replacement character is used. Camp drills are a
 separate later batch. Recovery uses an explicit compatible Arena sequence;
@@ -21,7 +21,7 @@ from native_fbx_model import export_model,sha
 import camp_motion as motion
 sys.path.insert(0,str(HERE/'tarcze'))
 from arena_rig import Postac,m4
-SOURCE=json.loads((HERE/'pitbull_source.json').read_text())
+from pitbull_fighter import profile
 
 
 def save(path,value):path.write_text(json.dumps(value,ensure_ascii=False,separators=(',',':'),allow_nan=False)+'\n')
@@ -125,8 +125,9 @@ def recovery_contact(output,source,paths,times,poses,item):
             'leg_length_ratio':ratio,'expected_floor_min_m':min(expected),'expected_floor_max_m':max(expected)}
 
 
-def export(file,motions,output,arena):
-    rows,geometry=export_model(file,output,SOURCE)
+def export(file,motions,output,arena,actor="PITBULL"):
+    source_spec = profile(actor)
+    rows,geometry=export_model(file,output,source_spec)
     (output/'actions').mkdir(exist_ok=True)
     entries=[];contacts={}
     def write(name,paths,times,poses,origin):
@@ -134,7 +135,7 @@ def export(file,motions,output,arena):
         entries.append({'id':name,'file':'actions/'+name+'.bytes','duration':float(times[-1]),
                         'frames':len(times),'sha256':sha(target),'source':origin})
         return target
-    for source in SOURCE['actions']:
+    for source in source_spec['actions']:
         name=source['id'];path=motions/(name+'.fbx')
         if sha(path)!=source['sha256']:raise ValueError('Wrong T performance '+name)
         take=motion.samples(path,name)
@@ -148,8 +149,8 @@ def export(file,motions,output,arena):
         write(name,paths,times,poses,source)
         probes,frames=positions(rows,paths,poses)
         contacts[name]={'probes':probes,'times':list(times),'positions':frames}
-        print('PITBULL_OWN_MOTION',name,len(times),round(times[-1],4),flush=True)
-    recovery=SOURCE['recovery_source'];source=arena/recovery['fighter']
+        print(actor+'_OWN_MOTION',name,len(times),round(times[-1],4),flush=True)
+    recovery=source_spec['recovery_source'];source=arena/recovery['fighter']
     if sha(source/'fighter.json')!=recovery['fighter_manifest_sha256']:
         raise ValueError('Wrong Arena recovery manifest')
     model_raw=gzip.decompress((source/'model.bytes').read_bytes())
@@ -184,10 +185,10 @@ def export(file,motions,output,arena):
         target=output/'actions'/(name+'.bytes')
         target.write_bytes(packed(paths,times,poses))
         recovery_ground[name]=recovery_contact(output,source,paths,times,poses,item)
-        write(name,paths,times,poses,dict(item,source_fighter='BRAX',retargeted_to=SOURCE['source_id']))
+        write(name,paths,times,poses,dict(item,source_fighter='BRAX',retargeted_to=source_spec['source_id']))
         probes,frames=positions(rows,paths,poses)
         contacts[name]={'probes':probes,'times':list(times),'positions':frames}
-        print('PITBULL_RECOVERY',name,'source',item['source'],len(times),round(times[-1],4),flush=True)
+        print(actor+'_RECOVERY',name,'source',item['source'],len(times),round(times[-1],4),flush=True)
     aliases={'IDLE':'CombatIdle','BLOCK':'Block','BLOCK_LOW':'BlockAlt','RUN':'Run',
              'WALK_FORWARD':'FootworkAlt','WALK_BACK':'StepBack','LEAN':'Dodge','APPROACH':'FootworkAlt',
              'LIGHT_PUNCH':'Jab','AUTO_JOY':'Victory','AUTO_ANGER':'Taunt','AUTO_TAUNT':'Taunt',
@@ -195,23 +196,25 @@ def export(file,motions,output,arena):
              'LAND':'RECOVERY_LAND','DOWN':'RECOVERY_DOWN','GETUP':'RECOVERY_GETUP','KO':'RECOVERY_FALL','KO_HOLD':'RECOVERY_DOWN',
              'FLY':'RECOVERY_FALL','FLY_LAND':'RECOVERY_LAND','FLY_DOWN':'RECOVERY_DOWN',
              'COMBO':'Combo','ENERGY_SPECIAL':'SuperCombo'}
-    save(output/'fighter.json',{'id':'PITBULL','base':SOURCE['source_id'],'displayName':'PITBULL','npc':False,'complete':True,
+    save(output/'fighter.json',{'id':actor,'base':source_spec['source_id'],'displayName':actor,'npc':False,'complete':True,
         'actions':entries,'aliases':aliases,'headReactions':['HitHead','HitHeadAlt','HitHeavy','ComboFinisherRecoil'],
         'bodyReactions':['HitBody','HeavyHitRecoil']})
     save(output/'contacts.json',contacts)
-    report=dict(geometry,schema=1,id='PITBULL',source_archive_sha256=SOURCE['archive_sha256'],
-                source_model_sha256=SOURCE['model_sha256'],manifest_sha256=sha(HERE/'pitbull_source.json'),
-                exporter_sha256=sha(__file__),model_exporter_sha256=sha(HERE/'native_fbx_model.py'),
+    report=dict(geometry,schema=1,id=actor,source_archive_sha256=source_spec['archive_sha256'],
+                source_model_sha256=source_spec['model_sha256'],manifest_sha256=sha(HERE/'pitbull_source.json'),
+                t_models_sha256=sha(HERE/'league_t_models.json'),exporter_sha256=sha(__file__),model_exporter_sha256=sha(HERE/'native_fbx_model.py'),
                 retarget_sha256=sha(HERE/'animacje/blender/camp_motion.py'),blender=bpy.app.version_string,
-                source_motion_count=len(SOURCE['actions']),actions=len(entries),
+                source_motion_count=len(source_spec['actions']),actions=len(entries),
                 recovery_source_fighter=recovery['fighter'],recovery_actions=len(recovery['actions']),
                 recovery_ground=recovery_ground,
                 unity_sampled=False,phone_verified=False)
     report['files']={p.relative_to(output).as_posix():sha(p) for p in sorted(output.rglob('*')) if p.is_file()}
     save(output/'source.json',report)
-    print('PITBULL_NATIVE_EXPORT '+json.dumps({k:v for k,v in report.items() if k!='files'}),flush=True)
+    print(actor+'_NATIVE_EXPORT '+json.dumps({k:v for k,v in report.items() if k!='files'}),flush=True)
 
 
 if __name__=='__main__':
     args=sys.argv[sys.argv.index('--')+1:]
-    export(*(Path(a).resolve() for a in args))
+    if len(args) not in (4, 5):
+        raise ValueError('Expected FBX, motions, output, Arena and optional athlete ID')
+    export(*(Path(a).resolve() for a in args[:4]), actor=args[4] if len(args)==5 else 'PITBULL')

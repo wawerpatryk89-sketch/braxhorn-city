@@ -403,6 +403,17 @@ def bake_movements(model_root, output, package=None):
                 print('CAMP_MOTION',actor,clip,len(take[1]),len(data))
     for actor,clips in bake_exercises(models,model_root,output).items():
         coverage[actor].update(clips)
+    required = list(MOTIONS)+['OBOZ_'+e for e in EXERCISES]+list(PAD_MOTIONS)
+    if len(roster) != 10 or len(set(roster)) != 10 or set(coverage) != set(roster):
+        raise ValueError('Invalid camp motion participant set')
+    for actor in roster:
+        if set(coverage[actor]) != set(required):
+            raise ValueError('Incomplete camp motions: ' + actor)
+        for clip, meta in coverage[actor].items():
+            if hashlib.sha256((output / actor / (clip+'.bytes')).read_bytes()).hexdigest() != meta['sha256']:
+                raise ValueError('Changed clip after export: ' + actor + '/' + clip)
+    print('OBOZ_MOTION_VERIFIED roster=' + ','.join(roster) +
+          ' per_actor=' + str(len(required)) + ' total=' + str(len(required)*len(roster)))
     (output / 'coverage.json').write_text(json.dumps({
         'schema':1, 'source_idle_sha256':IDLE_SHA, 'source_idle_range':IDLE_RANGE,
         'required_clips':list(MOTIONS)+['OBOZ_'+e for e in EXERCISES]+list(PAD_MOTIONS),

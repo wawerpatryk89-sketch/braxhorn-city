@@ -1,0 +1,30 @@
+{
+  "BULDOG": {
+    "archive": "Buldog.zip",
+    "asset_id": 740157375,
+    "archive_sha256": "22df5b6f06574514d09c1b2ad1cf973f0269a89d6c3d24ff02a994da2fb731b4",
+    "model": "tripo_convert_9862d6a6-9994-482f-ad0a-202a30ca91e1.fbx",
+    "model_sha256": "aa75cdae53147944a2127591119df78d776e3113bff60d38004a383df5156279",
+    "source_vertices": 14730,
+    "texture_prefix": "Buldog",
+    "id": "BULDOG",
+    "displayName": "BULDOG",
+    "source_id": "liga_buldog_9862d6a6",
+    "source_bones": 65,
+    "height_metres": 1.82
+  },
+  "GORYL": {
+    "archive": "gorilla.3d.model.zip",
+    "asset_id": 740154297,
+    "archive_sha256": "791ba5b0a88a8ecb38c5ab78207210b404ffa46b99c72b61217877587f80e87b",
+    "model": "tripo_convert_de4bf3e9-750b-4cfb-8684-704d6dab089b.fbx",
+    "model_sha256": "d7374b62cfc481c75bc19a2ff2a2494cb78a6d2556669eb34c5ab7510d138c3a",
+    "source_vertices": 15006,
+    "texture_prefix": "gorilla_3d_model",
+    "id": "GORYL",
+    "displayName": "GORYL",
+    "source_id": "liga_goryl_de4bf3e9",
+    "source_bones": 65,
+    "height_metres": 1.82
+  }
+}

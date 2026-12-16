@@ -120,7 +120,7 @@ public sealed class BraxPojedynek3D
             if(Player.Style==null || !Player.Style.Complete(Has,other.Has))return false;
             if(Data.id=="BOKSER"&&(Data.headReactions==null||Data.bodyReactions==null||
                 Data.headReactions.Length!=3||Data.bodyReactions.Length!=3))return false;
-            if(Data.id=="PITBULL"&&(Data.headReactions==null||Data.bodyReactions==null||
+            if(BraxAnimacjeWalki.UsesTProfile(Data.id)&&(Data.headReactions==null||Data.bodyReactions==null||
                 Data.headReactions.Length!=4||Data.bodyReactions.Length!=2))return false;
             if(Data.headReactions!=null)foreach(var id in Data.headReactions)if(!Has(id))return false;
             if(Data.bodyReactions!=null)foreach(var id in Data.bodyReactions)if(!Has(id))return false;
@@ -210,7 +210,6 @@ public sealed class BraxPojedynek3D
             if(Player.Attack!=null)
             {
                 float yaw=0f;
-                if(Data.id=="BEAR")yaw=Id=="UPPERCUT"?-41f:Id=="HEAVY_KICK"?-29f:0f;
                 if(Data.id=="KROV")yaw=Id=="HEAVY_PUNCH"?-18f:Id=="ELBOW"?-23f:0f;
                 if(Data.id=="NINA"&&Id=="CRESCENT_KICK")yaw=11f;
                 if(yaw!=0f)
@@ -250,7 +249,7 @@ public sealed class BraxPojedynek3D
         {
             Elapsed+=dt;
             float blendSeconds=Player.Phase==State.Hit?.055f:
-                Data.id=="PITBULL"&&Player.Phase==State.Rising?.22f:.095f;
+                BraxAnimacjeWalki.UsesTProfile(Data.id)&&Player.Phase==State.Rising?.22f:.095f;
             Blend=Mathf.Min(1f,Blend+dt/blendSeconds);
             if(Player.Free && !Gesture && !ExitStep)Elapsed%=Timing.Duration;
             else Elapsed=Mathf.Min(Elapsed,Timing.Duration);
@@ -575,8 +574,8 @@ public sealed class BraxPojedynek3D
             case State.Out:
                 // Pitbull's own recovery includes the landing transition.
                 // Do not skip from its airborne fall to the final down pose.
-                if(r.Data.id=="PITBULL"&&r.Id=="KO"){r.Play("LAND",State.Out);return;}
-                if(r.Data.id=="PITBULL"&&r.Id=="LAND"){r.Play("KO_HOLD",State.Out);return;}
+                if(BraxAnimacjeWalki.UsesTProfile(r.Data.id)&&r.Id=="KO"){r.Play("LAND",State.Out);return;}
+                if(BraxAnimacjeWalki.UsesTProfile(r.Data.id)&&r.Id=="LAND"){r.Play("KO_HOLD",State.Out);return;}
                 if(r.Id=="KO")r.Play("KO_HOLD",State.Out);
                 return;
             case State.Result:return;

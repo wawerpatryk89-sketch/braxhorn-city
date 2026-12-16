@@ -22,6 +22,31 @@ public static class BraxObozGlosyBudowa
         yield return BraxObozRozmowy.GlosOgniska;
     }
 
+    // Existing voice libraries keep their original paths and Unity GUIDs.
+    // Only the clips in the current script are linked to the scene.
+    static string FolderNagran(string profil)
+    {
+        if (profil == "STOL_BULDOG") return "STOL_BEAR";
+        if (profil == "STOL_GORYL") return "STOL_DEMON";
+        return profil;
+    }
+
+    static bool WScenariuszu(string profil, string tekst)
+    {
+        if (profil == BraxObozRozmowy.GlosOgniska)
+            return BraxObozRozmowy.MowaWieczorna.Contains(tekst) || BraxObozRozmowy.Wyroznieni.Contains(tekst);
+        if (!profil.StartsWith("STOL_", StringComparison.Ordinal)) return true;
+        if (profil == BraxObozRozmowy.GlosKucharki)
+            return BraxObozRozmowy.ObslugaStolu.Any(d => d.kucharka == tekst);
+        if (profil == BraxObozRozmowy.ProfilStolu(0) && BraxObozRozmowy.ObslugaStolu.Any(d => d.brax == tekst)) return true;
+        foreach (var d in BraxObozRozmowy.DialogiStolu)
+            if ((d.poczatek == tekst && profil == BraxObozRozmowy.ProfilStolu(d.kto)) ||
+                (d.odpowiedz == tekst && profil == BraxObozRozmowy.ProfilStolu(d.kto ^ 1))) return true;
+        for (int i = 0; i < BraxObozRozmowy.ReakcjeWieczorne.Length; i++)
+            if (tekst == BraxObozRozmowy.ReakcjeWieczorne[i] && profil == BraxObozRozmowy.ProfilStolu(i)) return true;
+        return false;
+    }
+
     public static void Podepnij(GameObject scena)
     {
         try
@@ -30,15 +55,23 @@ public static class BraxObozGlosyBudowa
             int nagran = 0;
             foreach (var kto in Banki())
             {
-                string spisPlik = Folder + kto + "/spis.json";
+                string zrodlo = FolderNagran(kto);
+                string spisPlik = Folder + zrodlo + "/spis.json";
                 if (!File.Exists(spisPlik)) { BraxBuildQuality.Warn("OBOZ_GLOSY brak spisu " + spisPlik); continue; }
                 var spis = JsonUtility.FromJson<Spis>(File.ReadAllText(spisPlik));
-                if (spis == null || spis.kto != kto || spis.pozycje == null) { BraxBuildQuality.Warn("OBOZ_GLOSY błędny spis " + spisPlik); continue; }
+                if (spis == null || spis.kto != zrodlo || spis.pozycje == null) { BraxBuildQuality.Warn("OBOZ_GLOSY błędny spis " + spisPlik); continue; }
                 var teksty = new List<string>(); var klipy = new List<AudioClip>();
                 foreach (var p in spis.pozycje)
                 {
+                    if (!WScenariuszu(kto, p.tekst)) continue;
                     var klip = AssetDatabase.LoadAssetAtPath<AudioClip>(Folder + p.plik);
                     if (!klip) { BraxBuildQuality.Warn("OBOZ_GLOSY brak nagrania " + p.plik); continue; }
+                    int poprzedni = teksty.IndexOf(p.tekst);
+                    if (poprzedni >= 0)
+                    {
+                        if (klipy[poprzedni] != klip) BraxBuildQuality.Warn("OBOZ_GLOSY różne nagrania tej samej kwestii " + p.plik);
+                        continue;
+                    }
                     teksty.Add(p.tekst); klipy.Add(klip); nagran++;
                 }
                 postacie.Add(new BraxObozGlosy.Postac { kto = kto, teksty = teksty.ToArray(), klipy = klipy.ToArray() });

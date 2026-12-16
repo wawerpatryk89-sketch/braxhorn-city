@@ -113,8 +113,8 @@ public static partial class BraxObozPlan
 }
 public sealed partial class BraxLigaTabela
 {
-    public static readonly string[] Id = { "BRAX", "NYXA", "VEXA", "KROV", "BEAR", "NINA", "DANNY", "BOKSER", "PITBULL", "DEMON" };
-    public static readonly string[] Imiona = { "BRAX", "NYXA", "VEXA", "KROV", "MIŚ", "NINA", "DANNY", "BOKSER", "PITBULL", "AZRAK" };
+    public static readonly string[] Id = { "BRAX", "NYXA", "VEXA", "KROV", "BULDOG", "NINA", "DANNY", "BOKSER", "PITBULL", "GORYL" };
+    public static readonly string[] Imiona = { "BRAX", "NYXA", "VEXA", "KROV", "BULDOG", "NINA", "DANNY", "BOKSER", "PITBULL", "GORYL" };
     public int zawodnik;
     public int N => Id.Length;
     public enum Proba { Sprint, Petla, Bieznia, Rower, Drazek, Lina, Sparing, Walki }
@@ -181,7 +181,8 @@ static partial class DialogueSimulation
     {
         var service = BraxObozRozmowy.ObslugaStolu;
         yield return TableBank("STOL_KUCHARKA", service.Select(d => d.kucharka));
-        yield return TableBank("OGNISKO_TRENER", BraxObozRozmowy.MowaWieczorna.Concat(BraxObozRozmowy.Wyroznieni));
+        yield return TableBank("OGNISKO_TRENER", BraxObozRozmowy.MowaWieczorna.Concat(
+            BraxObozRozmowy.Wyroznieni.Where(t => t != "Buldog." && t != "Goryl.")));
         var lines = BraxObozRozmowy.DialogiStolu.SelectMany(d => new[] {
             (speaker: d.kto, text: d.poczatek), (speaker: d.kto ^ 1, text: d.odpowiedz) })
             .Concat(service.Select(d => (speaker: 0, text: d.brax)))
@@ -406,10 +407,16 @@ static partial class DialogueSimulation
             void Award(int introduction, string card, int winner)
             {
                 if (tie) { Coach(speech[11], card); return; }
-                Coach(speech[introduction], card, winner);
                 bool custom = table.Imie(winner) != BraxLigaTabela.Imiona[winner];
                 string name = custom ? table.Imie(winner) + "." : BraxObozRozmowy.Wyroznieni[winner];
                 Test(custom || name.ToUpperInvariant() == table.Imie(winner) + ".", "correct spoken athlete " + label);
+                if (!custom && (winner == 4 || winner == 9))
+                {
+                    Test(card.Contains(table.Imie(winner)), "substitute appears on the result card " + label);
+                    Coach(winner == 4 ? "WZOROWO. TAK SIĘ TRENUJE." : "WIDZĘ POSTĘP. JESTEM ZADOWOLONY.", card, winner, "TRENER");
+                    return;
+                }
+                Coach(speech[introduction], card, winner);
                 Coach(name, card, winner, custom ? null : "OGNISKO_TRENER");
             }
             string Names(int first, int second) => !tie ? table.Imie(first) :
@@ -484,7 +491,9 @@ static partial class DialogueSimulation
             table.Record(BraxLigaTabela.Proba.Rower, day, winner, result);
             // A second completed category must not generate a second mention.
             if (day == 1) table.Record(BraxLigaTabela.Proba.Lina, day, 9, 1532);
-            var expected = new[] { BraxObozRozmowy.MowaWieczorna[16], BraxObozRozmowy.Wyroznieni[winner] };
+            var expected = winner == 4 ? new[] { "WZOROWO. TAK SIĘ TRENUJE." } :
+                new[] { BraxObozRozmowy.MowaWieczorna[16], BraxObozRozmowy.Wyroznieni[winner] };
+            string bank = winner == 4 ? "TRENER" : "OGNISKO_TRENER";
             int mentions = 0, frames = 0;
             string previous = "";
             r.PrzyOgnisku();
@@ -494,15 +503,15 @@ static partial class DialogueSimulation
                 if (previous == r.Napis) continue;
                 previous = r.Napis;
                 if (r.PrzydzialTeraz.Length == 0 || !r.PrzydzialTeraz.Contains(" · DZIEŃ ")) continue;
-                Test(day <= 5 && mentions < 2, "at most one exercise before tournament " + day);
+                Test(day <= 5 && mentions < expected.Length, "at most one exercise before tournament " + day);
                 Test(r.MowiTrener && r.Adresat == winner &&
                      r.PrzydzialTeraz == $"Rower · DZIEŃ {day}\n{table.Imie(winner)}\n{result}" &&
                      r.Napis == "TRENER: " + expected[mentions] &&
-                     AudioSource.starts.Last() == "TRENER:OGNISKO_TRENER|" + expected[mentions],
+                     AudioSource.starts.Last() == "TRENER:" + bank + "|" + expected[mentions],
                      "finished exercise, result and named recipient " + day);
                 mentions++;
             }
-            Test(mentions == (day <= 5 ? 2 : 0) && r.PodsumowanyDzien == day && !r.Trwa,
+            Test(mentions == (day <= 5 ? expected.Length : 0) && r.PodsumowanyDzien == day && !r.Trwa,
                  "training highlight only on days 1–5 " + day);
         }
         Call(c.voices, "OnDestroy");

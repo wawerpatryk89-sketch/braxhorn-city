@@ -5,6 +5,8 @@ using System;
 // poses are never resampled or edited. No world motion, inputs or hit rules.
 internal static class BraxAnimacjeWalki
 {
+    internal static bool UsesTProfile(string id) => id=="PITBULL" || id=="BULDOG" || id=="GORYL";
+
     internal readonly struct Timing
     {
         public readonly float Duration;
@@ -35,7 +37,7 @@ internal static class BraxAnimacjeWalki
     {
         // The City boxer keeps the original 30 fps timing of all his clips.
         // Arena's presentation remaps must not accelerate a different take.
-        if(fighter=="BOKSER"||fighter=="PITBULL")return new Timing(length);
+        if(fighter=="BOKSER"||UsesTProfile(fighter))return new Timing(length);
         if(fighter=="BRAX")
         {
             switch(id)
@@ -132,7 +134,7 @@ internal static class BraxAnimacjeWalki
             foreach(var name in BoxerBody)if(!has(name))return false;
             return true;
         }
-        if(fighter=="PITBULL")
+        if(UsesTProfile(fighter))
         {
             foreach(var name in PitbullHead)if(!has(name))return false;
             foreach(var name in PitbullBody)if(!has(name))return false;

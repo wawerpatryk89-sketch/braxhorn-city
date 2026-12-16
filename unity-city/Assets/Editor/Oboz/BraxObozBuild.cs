@@ -223,7 +223,7 @@ public static class BraxObozBuild
             var camera = new GameObject("Kamera wczytywania").AddComponent<Camera>();
             camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = Color.black;
             camera.cullingMask = 0; camera.allowMSAA = camera.allowHDR = false;
-            new GameObject("Wczytywanie obozu").AddComponent<BraxStart>().regionTitle = "OBÓZ MISIA";
+            new GameObject("Wczytywanie obozu").AddComponent<BraxStart>().regionTitle = "OBÓZ TRENINGOWY";
             if (!EditorSceneManager.SaveScene(scene, StartScene)) throw new IOException("Nie zapisano sceny startowej obozu");
         }
         finally { EditorSceneManager.CloseScene(scene, true); if (previous.IsValid()) SceneManager.SetActiveScene(previous); }

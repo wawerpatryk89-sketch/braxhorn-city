@@ -114,7 +114,7 @@ public static partial class BraxObozEnvironment
         var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive); SceneManager.SetActiveScene(scene);
         try
         {
-            root = Group("Obóz Misia — odbudowa robocza, wymagany odbiór", null, Vector3.zero);
+            root = Group("Obóz treningowy", null, Vector3.zero);
             var info = root.gameObject.AddComponent<BraxObozSceneInfo>();
             CampusMaterials();
             Optional("panorama HDR",()=>{ OwnerPanorama(); });

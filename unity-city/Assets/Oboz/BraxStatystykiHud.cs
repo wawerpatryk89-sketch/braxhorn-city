@@ -2,7 +2,7 @@ using UnityEngine;
 
 /// <summary>
 /// BRAXHORN — panel zawodnika w obozie: pigułka „ZAWODNIK” w lewym górnym rogu (bezpieczny obszar) z paskiem energii;
-/// po dotknięciu cztery paski statystyk, energia, opanowane ciosy, następny cios i warunek egzaminu u Misia.
+/// po dotknięciu cztery paski statystyk, energia, opanowane ciosy, następny cios i warunek egzaminu u trenera.
 /// Słucha też trafień w worki obozu (BraxWorek.TrafionyPrzezGracza): ciosy dają siłę, kopnięcia technikę.
 /// Wygląd z BraxGui, jak reszta HUD-u gry. Stawiany przez BraxObozNowe.Gracz.
 /// </summary>
@@ -55,12 +55,12 @@ public sealed class BraxStatystykiHud : MonoBehaviour
             BraxStatystyki.EnergiaMax.ToString("0") + " · sen w domku = pełna", maly, BraxGui.Szary);
         y += s * .05f;
         int n = BraxStatystyki.Ciosy.Count;
-        BraxGui.Napis(new Rect(x, y, w, s * .045f), n == 0 ? "CIOSY: podstawowe" : "NOWE CIOSY: " + n + " / " + BraxStatystyki.Drzewko.Length, st, BraxGui.Biel);
+        BraxGui.Napis(new Rect(x, y, w, s * .045f), n == 0 ? "CIOSY: podstawowe" : "OPANOWANE CIOSY · " + n + " / " + BraxStatystyki.Drzewko.Length, st, BraxGui.Biel);
         y += s * .05f;
         BraxGui.Napis(new Rect(x, y, w, s * .06f), "NASTĘPNY: " + BraxStatystyki.NastepnyCios(), maly, BraxGui.Szary);
         y += s * .065f;
-        BraxGui.Napis(new Rect(x, y, w, s * .06f), BraxStatystyki.EgzaminOtwarty ? "EGZAMIN U MISIA: OTWARTY" :
-            "EGZAMIN U MISIA: każda statystyka ≥ " + BraxStatystyki.ProgEgzaminu.ToString("0"), maly,
+        BraxGui.Napis(new Rect(x, y, w, s * .06f), BraxStatystyki.EgzaminOtwarty ? "PRÓG EGZAMINU OSIĄGNIĘTY" :
+            "PRÓG EGZAMINU · każda statystyka ≥ " + BraxStatystyki.ProgEgzaminu.ToString("0"), maly,
             BraxStatystyki.EgzaminOtwarty ? BraxGui.Akcent : BraxGui.Szary);
     }
 

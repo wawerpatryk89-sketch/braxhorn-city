@@ -11,6 +11,7 @@
     <Compile Include="../../../unity-city/Assets/Oboz/BraxLigaTabela.cs" />
     <Compile Include="../../../unity-city/Assets/Oboz/BraxObozHarmonogram.cs" />
     <Compile Include="../../../unity-city/Assets/Oboz/BraxObozPlan.cs" />
+    <Compile Include="../../../unity-city/Assets/Oboz/BraxStatystyki.cs" />
     <Compile Include="../../../unity-city/Assets/Oboz/BraxObozTorBiegu.cs" />
     <Compile Include="../../../unity-city/Assets/Oboz/BraxObozRytmKrokow.cs" />
     <Compile Include="../../../unity-city/Assets/Oboz/BraxObozWidokTablicy.cs" />

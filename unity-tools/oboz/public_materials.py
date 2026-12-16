@@ -3,6 +3,7 @@
 import hashlib
 import json
 from pathlib import Path
+import shutil
 import subprocess
 import tempfile
 from urllib.parse import urlparse, parse_qs
@@ -55,6 +56,36 @@ def ensure_meta(target, entry):
         meta.write_text('fileFormatVersion: 2\nguid: '+guid+'\n')
 
 
+def restore_grass_maps(entry, targets, root):
+    """Reassemble the four original CC0 JPEGs outside Unity, verify all before install."""
+    folder = root / 'unity-tools/oboz/cc0/Grass001'
+    if entry['asset'] != 'Grass001' or not folder.is_dir():
+        return False
+    expected = {'Color': 3, 'NormalGL': 4, 'AmbientOcclusion': 2, 'Roughness': 1}
+    if len(targets) != len(expected) or {item['map'] for item in entry['files']} != set(expected):
+        raise ValueError('Invalid Grass001 channel list')
+    with tempfile.TemporaryDirectory(dir=root) as tmp:
+        staged = []
+        for f, target in zip(entry['files'], targets):
+            key = f['map']
+            pending = Path(tmp) / (key + '.jpg')
+            if target.name != pending.name:
+                raise ValueError('Grass001 map destination mismatch')
+            with pending.open('wb') as out:
+                for i in range(expected[key]):
+                    with (folder / f'{key}.jpg.part{i}').open('rb') as part:
+                        shutil.copyfileobj(part, out)
+            if not matches(pending, f):
+                raise ValueError('Grass001 checksum mismatch: ' + key)
+            staged.append((pending, target, f))
+        for pending, target, f in staged:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            pending.replace(target)
+            ensure_meta(target, f)
+    print('OBOZ_GRASS001 source=repository maps=4 sha256=verified')
+    return True
+
+
 def restore_archive(entry, root=ROOT, local_archive=None):
     url = urlparse(entry['url'])
     if (entry.get('license') != 'CC0-1.0' or url.scheme != 'https' or
@@ -68,6 +99,8 @@ def restore_archive(entry, root=ROOT, local_archive=None):
     if all(matches(t, f) for t, f in zip(targets, files)):
         for t, f in zip(targets, files):
             ensure_meta(t, f)
+        return
+    if local_archive is None and restore_grass_maps(entry, targets, root):
         return
     # Verify the archive and every selected member before replacing any map.
     with tempfile.TemporaryDirectory() as tmp:

@@ -38,7 +38,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         (3,"Rano też tyle gadasz?","Poczekaj, aż się rozkręcę."),
         (8,"Dzisiaj narzucam tempo.","Najpierw zawiąż buty."),
         (0,"Prowadzisz dziś rozgrzewkę?","Jasne. Będziesz żałował."),
-        (4,"Ile jeszcze do przerwy?","To jest przerwa, Misiu."),
+        (4,"Liczysz jeszcze punkty?","Każdy liczy, z kim jeszcze walczy."),
         (2,"Podobno ciężko cię rozśmieszyć.","Prawie ci się udało."),
         (7,"Przestań zerkać na tablicę.","A jak awansuję i przegapię?"),
         (9,"Znowu stukasz nogą.","Nawet nie zauważyłem."),
@@ -176,8 +176,8 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         for(int i=0;i<BraxObozPlan.Liga.N;i++)Charakter(i,BraxObozCharaktery.Sytuacja.Pobudka);
     }
 
-    // Each sentence has a real clip. Only the figures, variable names
-    // and shared places are supplied by the saved journal at runtime.
+    // The result card always comes from the saved journal. Announce names
+    // only when the recording belongs to that athlete.
     public const string GlosOgniska="OGNISKO_TRENER";
     public static readonly string[] MowaWieczorna={
         "Pierwszy dzień za nami. Teraz słuchajcie.",
@@ -206,12 +206,12 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         "Nyxa.",
         "Vexa.",
         "Krov.",
-        "Miś.",
+        "Buldog.",
         "Nina.",
         "Danny.",
         "Bokser.",
         "Pitbull.",
-        "Azrak.",
+        "Goryl.",
     };
     public static readonly string[] ReakcjeWieczorne={
         "Nikt nie odpuścił. To mi się podoba.",
@@ -237,10 +237,18 @@ public sealed class BraxObozRozmowy : MonoBehaviour
     {
         if(kto==-1)return;
         if(kto==-2){TrenerWieczorem(11,karta);return;}
-        TrenerWieczorem(zdanie,karta,kto);
         var nazwa=BraxObozPlan.Liga.Imie(kto);
         // A custom name must never be read aloud as a different fighter.
         bool wlasne=nazwa!=BraxLigaTabela.Imiona[kto];
+        // No dedicated name takes for the two new fighters. Use a complete
+        // recorded commendation with their name and score on the same card.
+        if(!wlasne&&(nazwa=="BULDOG"||nazwa=="GORYL")&&!BraxObozGlosy.MaNagranie(GlosOgniska,Wyroznieni[kto]))
+        {
+            string pochwala=nazwa=="BULDOG"?"WZOROWO. TAK SIĘ TRENUJE.":"WIDZĘ POSTĘP. JESTEM ZADOWOLONY.";
+            Dodaj(-1,kto,"TRENER",pochwala,karta);
+            return;
+        }
+        TrenerWieczorem(zdanie,karta,kto);
         Dodaj(-1,kto,GlosOgniska,wlasne?nazwa+".":Wyroznieni[kto],karta,wlasne);
     }
     void WynikWieczoru(BraxLigaTabela.Proba proba,int zdanie,string tytul)

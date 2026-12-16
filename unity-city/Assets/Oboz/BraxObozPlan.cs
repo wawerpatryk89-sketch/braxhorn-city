@@ -14,6 +14,7 @@ public static class BraxObozPlan
     static readonly string[] Dni={"START · TECHNIKA I SPRAWNOŚĆ","TEMPO I SIŁA","WYTRZYMAŁOŚĆ","MOC I KOORDYNACJA","PRZYGOTOWANIE DO TURNIEJU","TURNIEJ · PIERWSZE RUNDY","TURNIEJ · ROZSTRZYGNIĘCIE"};
     public const int DniObozu = 7, DzienTurnieju = 6;
     public const string Klucz = "braxhorn_oboz_plan_v1";
+    internal const string KopiaPrzedZastepstwami = "braxhorn_oboz_plan_przed_zastepstwami_20261216";
     public const float MetryBiegu = 400f;
     public const int WorekTrafien = 30, WorekKopniec = 6, WorekCombo = 3, NyxaTrafien = 15, NyxaObron = 5, Stanowisk = 2;
 
@@ -89,6 +90,19 @@ public static class BraxObozPlan
                                 }
                             }
                         }
+                        bool zastepstwa=z.liga!=null&&z.liga.SkladPrzedZastepstwami;
+                        if(zastepstwa)
+                        {
+                            if(string.IsNullOrEmpty(PlayerPrefs.GetString(KopiaPrzedZastepstwami,"")))
+                            {
+                                PlayerPrefs.SetString(KopiaPrzedZastepstwami,raw);
+                                PlayerPrefs.Save();
+                            }
+                            z.zmianaSkladu="BULDOG I GORYL PRZEJMUJĄ MIEJSCA W LIDZE · WYNIKI ZACHOWANE";
+                            // The day-six verdict cache contains display names. Regenerate
+                            // it from the unchanged scores on the next board read.
+                            z.werdyktyTreningu=null;
+                        }
                         z.liga?.UaktualnijSklad(false);z.poprzednia?.UaktualnijSklad(false,true);
                         if (z.posilki == null || z.posilki.Length != BraxLigaTabela.Limit)
                         {
@@ -112,7 +126,7 @@ public static class BraxObozPlan
                                 }
                         }
                         z.wersja=3;d=z;
-                        if(wersja < 3){PlayerPrefs.SetString(Klucz,JsonUtility.ToJson(d));PlayerPrefs.Save();}
+                        if(wersja < 3||zastepstwa){PlayerPrefs.SetString(Klucz,JsonUtility.ToJson(d));PlayerPrefs.Save();}
                     }
                 }
                 catch (Exception e) { Debug.LogWarning("BRAXHORN_OBOZ_PLAN zapis nieczytelny, nowy obóz: " + e.Message); }
@@ -344,6 +358,17 @@ public static class BraxObozPlan
         Liga.Wynik(kto, proba, wartosc, Dzien, czas, symulacja);
         Zapisz(true); return true;
     }
+    public static bool ZapiszProbeCzesciowa(P proba, int wartosc)
+    {
+        int kto = Liga.zawodnik;
+        if (wartosc <= 0 || !MoznaZapisacProbe(kto, proba) ||
+            (proba != P.Wyciskanie && proba != P.Hantle && proba != P.Kettle &&
+             proba != P.Sanie && proba != P.Rower)) return false;
+        // The score counts only complete cycles. It can improve the record
+        // without opening the next block or undoing an earlier complete set.
+        Liga.Wynik(kto, proba, wartosc, Dzien, ukonczono: false);
+        Zapisz(true); return true;
+    }
     public static void Zmierz(P p, int wartosc, int czas = 0) => ZapiszProbe(Liga.zawodnik, p, wartosc, czas);
     static BraxObozTorBiegu sprint,petla;
     public static void ZarejestrujTor(BraxObozTorBiegu tor)
@@ -354,9 +379,24 @@ public static class BraxObozPlan
     {
         if (bieg == null) return;
         var p = bieg.Tor.Sprint ? P.Sprint : P.Petla;
+        // Sprints are optional player practice. Only the assigned opponent
+        // physically running in lane two can also post a measured time.
+        if (bieg.Tor.Sprint && (!bieg.MaGracza || bieg.IndeksGracza != 0 || bieg.Starterzy.Length != 2 ||
+            bieg.Gracz.Uczestnik != Liga.zawodnik || bieg.Rywal.Uczestnik != Liga.partner ||
+            !MoznaZapisacProbe(Liga.zawodnik, P.Sprint))) return;
         foreach (var starter in bieg.Starterzy)
-            if (!starter.WynikZapisany && starter.Meta > 0 && ZapiszProbe(starter.Uczestnik, p, (int)Math.Round(starter.Meta * 100)))
+        {
+            if (starter.WynikZapisany || !(starter.Meta > 0)) continue;
+            int czas = (int)Math.Round(starter.Meta * 100);
+            if (czas <= 0) continue;
+            if (bieg.Tor.Sprint && starter == bieg.Rywal)
+            {
+                Liga.Wynik(Liga.partner, P.Sprint, czas, Dzien);
+                Zapisz(true);
                 starter.WynikZapisany = true;
+            }
+            else if (ZapiszProbe(starter.Uczestnik, p, czas)) starter.WynikZapisany = true;
+        }
     }
     public static void Stanowisko(float wynik, P proba)
     {

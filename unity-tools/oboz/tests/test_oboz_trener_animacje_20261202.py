@@ -72,12 +72,18 @@ class Paczka(unittest.TestCase):
             self.assertEqual(pierwszy, Path(str(p) + ".meta").read_text())
             self.assertIn(hashlib.md5(b"braxhorn-oboz-trener:animations/trener/a.fbx").hexdigest(), pierwszy)
 
-    def test_prywatne_pliki_poza_gitem_i_brak_paczki_nie_zatrzymuje_buildu(self):
+    def test_prywatne_pliki_poza_gitem_i_trener_wymagany_przed_unity(self):
         n = (R / "unity-tools/oboz/owner_trainer_assets.py").read_text("utf-8")
         self.assertIn("unity-city/Assets/Source/Prywatne/Oboz", n)
         self.assertIn('if not wydanie.get("draft")', n)
         self.assertIn("BRAXHORN_OBOZ_TRENER_BRAK", n)
-        self.assertIn('return 2 if a.command == "lokalnie" else 0', n)
+        from unittest.mock import patch
+        with tempfile.TemporaryDirectory() as folder, patch.object(T, "KOPIA_V4", Path(folder)/"missing.zip"), patch.object(T, "zasob", return_value=None):
+            for mode in ("restore", "preflight"):
+                with patch("sys.argv", ["trainer", mode]):
+                    self.assertEqual(T.main(), 2)
+        with patch.object(T, "zasob", side_effect=AssertionError("network")), patch("sys.argv", ["trainer","preflight"]):
+            self.assertEqual(T.main(), 0)
         ignor = (R / ".gitignore").read_text("utf-8") + (R / "unity-city/.gitignore").read_text("utf-8") if (R / "unity-city/.gitignore").exists() else (R / ".gitignore").read_text("utf-8")
         self.assertIn("Assets/Source/Prywatne", ignor)
 

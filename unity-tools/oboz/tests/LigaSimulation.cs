@@ -1,5 +1,5 @@
 // Console regression. Compile outside Assets with BraxLigaTabela, BraxObozPlan and
-// BraxObozTorBiegu. Only Unity APIs and external stats are substituted.
+// BraxObozTorBiegu. Only Unity APIs and the message display are substituted.
 using System;
 using System.Linq;
 using System.Collections.Generic;
@@ -18,7 +18,11 @@ namespace UnityEngine
         public static int RoundToInt(float n)=>(int)Round(n);
         public static float Min(float a,float b)=>Math.Min(a,b);
         public static int Min(int a,int b)=>Math.Min(a,b);
+        public static int Clamp(int n,int min,int max)=>Math.Clamp(n,min,max);
+        public static float Max(float a,float b)=>Math.Max(a,b);
+        public static int Max(int a,int b)=>Math.Max(a,b);
     }
+    static class Time {public static float unscaledTime;}
     static class Debug {public static void LogWarning(string text)=>throw new Exception(text);}
     static class JsonUtility
     {
@@ -36,12 +40,6 @@ namespace UnityEngine
     }
 }
 static class BraxSport {public static void Pokaz(string t,float s){}}
-static class BraxStatystyki
-{
-    public enum Stat {Kondycja,Technika,Odpornosc,Sila}
-    public static void Dodaj(Stat s,float a){}
-    public static float Wartosc(Stat s)=>50;
-}
 static class LigaSimulation
 {
     static int checks;
@@ -62,6 +60,157 @@ static class LigaSimulation
         var archive=new BraxLigaTabela();archive.UaktualnijSklad(true,true);
         Test(archive.Imie(7)=="BOSS","historical identity is not relabelled");
     }
+    static void Replacements()
+    {
+        string[] expected={"BRAX","NYXA","VEXA","KROV","BULDOG","NINA","DANNY","BOKSER","PITBULL","GORYL"};
+        Test(BraxLigaTabela.Id.SequenceEqual(expected)&&BraxLigaTabela.Imiona.SequenceEqual(expected),"approved lineup");
+        foreach(int day in new[]{1,2,3,6})
+        {
+            UnityEngine.PlayerPrefs.records.Clear();Reload();
+            var previous=new BraxLigaTabela{zawodnik=4,partner=9,edycja=2};
+            previous.sklad[4]="BEAR";previous.sklad[9]="DEMON";
+            if(day!=1)
+            {
+                for(int i=0;i<10;i++)
+                    foreach(var p in BraxObozHarmonogram.Zadania(i,day))
+                        previous.Wynik(i,p,p==P.Petla?11000+i:100,day);
+                previous.Wynik(4,P.Drazek,15,1,1500);
+            }
+            if(day==6)
+            {
+                previous.PrzygotujTurniej();
+                Test(previous.ZapiszWalke(1,2,1)&&previous.ZapiszWalke(8,0,2),"both substitutes have tournament scores");
+            }
+            else
+                foreach(var p in previous.PozostaleSparingi(day).Take((day-1)*5))
+                    Test(previous.ZapiszSparing(p.zawodnikA,p.zawodnikB,day,p.numer,0,2,0),"prior sparring recorded");
+            var oldSave=new Dictionary<string,object>{
+                {"wersja",3},{"oboz",2},{"dzien",day},{"liga",previous},{"poprzednia",previous},
+                {"poranekZakonczony",true},{"posilki",Enumerable.Repeat(day==1?0:3,10).ToArray()},
+                {"werdyktyTreningu",Enumerable.Repeat("OLD",(int)P.Walki).ToArray()},
+                {"werdyktyPrzyjete",day==6},{"zlote",2},{"dzienPrzyjety",day==3}
+            };
+            string raw=UnityEngine.JsonUtility.ToJson(oldSave);
+            UnityEngine.PlayerPrefs.record=raw;
+            var active=Plan.Liga;
+            Test(Plan.Dzien==day&&Plan.PoranekZakonczony&&Plan.TablicaPrzyjeta==(day==3),"day checkpoint preserved");
+            Test(active.sklad.SequenceEqual(expected)&&active.zawodnik==4&&active.partner==9,"substitute slot assignment");
+            Test(Plan.Poprzednia.sklad.SequenceEqual(previous.sklad),"archives retain original identities");
+            Test(Plan.ZmianaSkladu.Contains("BULDOG")&&Plan.ZmianaSkladu.Contains("GORYL"),"substitutions recorded");
+            Test(UnityEngine.PlayerPrefs.GetString(Plan.KopiaPrzedZastepstwami,"")==raw,"unaltered #86 record backed up");
+            Test(active.wyniki.SequenceEqual(previous.wyniki)&&active.dni.SequenceEqual(previous.dni)&&
+                active.czasy.SequenceEqual(previous.czasy)&&active.sparingi.SequenceEqual(previous.sparingi)&&
+                active.sparingiDrugie.SequenceEqual(previous.sparingiDrugie),"both sides of all rounds retained");
+            Test(active.historia.Count==previous.historia.Count&&active.rozegrane==previous.rozegrane&&
+                active.mecze.SequenceEqual(previous.mecze),"journal, tournament and pair matrix retained");
+            if(day==1)Test(!Plan.WszyscyPoBiegu&&Plan.ZapiszProbe(4,P.Petla,10000),"resume after briefing");
+            if(day==2)
+            {
+                foreach(var p in active.PozostaleSparingi(day))
+                    Test(Plan.ZapiszSparing(p.zawodnikA,p.zawodnikB,day,p.numer,0,2,0),"round two playable");
+                Test(Plan.DzienUkonczony,"all second bouts complete");
+            }
+            if(day==3)Test(Plan.DzienUkonczony&&Plan.MoznaJesc(Plan.Posilek.Kolacja),"resume after board");
+            if(day==6)Test(active.terminarzTurnieju.Count==20&&active.terminarzTurnieju[1].rozegrany&&
+                active.terminarzTurnieju[8].rozegrany&&Plan.Werdykt(P.Drazek).StartsWith("BULDOG\n"),"bracket intact and verdict rebuilt");
+            string saved=UnityEngine.PlayerPrefs.record;Reload();
+            Test(Plan.Liga.sklad.SequenceEqual(expected)&&UnityEngine.PlayerPrefs.record==saved&&
+                UnityEngine.PlayerPrefs.GetString(Plan.KopiaPrzedZastepstwami,"")==raw,"reload is idempotent");
+        }
+    }
+    static void InterruptedSet()
+    {
+        UnityEngine.PlayerPrefs.records.Clear();Reload();
+        Test(!Plan.ZapiszProbeCzesciowa(P.Kettle,32),"cannot log repetitions before assembly");
+        Test(Plan.ZakonczPoranek()&&Plan.Liga.zawodnik==0,"day one begins with Brax");
+        for(int i=0;i<10;i++)Test(Plan.ZapiszProbe(i,P.Petla,10000+i),"morning lap");
+        Test(!Plan.ZapiszProbeCzesciowa(P.Kettle,32),"breakfast still required");
+        for(int i=0;i<10;i++)Test(Plan.ZjedzPosilek(i,Plan.Posilek.Sniadanie),"breakfast");
+        Test(!Plan.ZapiszProbeCzesciowa(P.Petla,13)&&!Plan.ZapiszProbeCzesciowa(P.Kettle,0)
+            &&!Plan.ZapiszProbeCzesciowa(P.Rower,5),"no false lap, empty attempt or early afternoon practice");
+        for(int i=0;i<10;i++)for(int j=1;j<=2;j++)
+            if(i!=0||j!=1)Test(Plan.ZapiszProbe(i,BraxObozHarmonogram.Zadanie(i,1,j),100),"other morning tasks");
+        foreach(var p in new[]{P.Wyciskanie,P.Hantle,P.Kettle,P.Sanie})
+        {
+            Test(Plan.ZapiszProbeCzesciowa(p,96),"complete cycles recorded");
+            Reload();
+            Test(!Plan.Liga.UkonczylProbe(0,p,1)&&Plan.Liga.Surowy(0,p)==96&&
+                 Plan.Liga.WynikDnia(0,p,1,out var daily,out _)&&daily==96,"record survives without credit");
+        }
+        Test(Plan.ZajeciaWykonane==2&&!Plan.MoznaJesc(Plan.Posilek.Obiad),"interrupted kettlebell blocks group lunch");
+        Test(Plan.ZapiszProbe(0,P.Kettle,80)&&Plan.MoznaJesc(Plan.Posilek.Obiad),"lighter complete set unlocks lunch");
+        Test(Plan.ZapiszProbeCzesciowa(P.Kettle,120),"improve record after completion");
+        Reload();
+        Test(Plan.Liga.UkonczylProbe(0,P.Kettle,1)&&Plan.Liga.Surowy(0,P.Kettle)==120&&Plan.ZajeciaWykonane==3,
+            "later interruption never undoes completion or grants double credit");
+        for(int i=0;i<10;i++)Test(Plan.ZjedzPosilek(i,Plan.Posilek.Obiad),"lunch");
+        Test(Plan.ZapiszProbeCzesciowa(P.Rower,5)&&!Plan.Liga.UkonczylProbe(0,P.Rower,1),"bike partial result");
+    }
+    static void SprintPair()
+    {
+        UnityEngine.PlayerPrefs.records.Clear();Reload();
+        Plan.Liga.zawodnik=9;Plan.Liga.partner=4;
+        var track=new BraxObozTorBiegu(true,0,100,0,1.2,1);
+        var sprint=new BraxObozProbaBiegowa(track,3,new[]{9,4});
+        sprint.Rywal.Meta=16.47;
+        Plan.Wyscig(sprint);
+        Test(!sprint.Rywal.WynikZapisany&&!Plan.Liga.MaWynik(4,P.Sprint),"breakfast gate before sprint");
+        Plan.ZakonczPoranek();
+        for(int i=0;i<10;i++)Plan.ZapiszProbe(i,P.Petla,10000+i);
+        for(int i=0;i<10;i++)Plan.ZjedzPosilek(i,Plan.Posilek.Sniadanie);
+        int initial=Plan.Liga.historia.Count;
+        Test(!Plan.ZapiszProbe(4,P.Sprint,1000),"unpaired NPC cannot post optional sprint");
+        foreach(var other in new[]{
+            new BraxObozProbaBiegowa(track,3,new[]{9,5}),
+            new BraxObozProbaBiegowa(track,3,new[]{9,4},null,-1),
+            new BraxObozProbaBiegowa(track,3,new[]{9,4,2})})
+        {
+            foreach(var b in other.Starterzy)b.Meta=10.9;
+            Plan.Wyscig(other);
+            Test(Plan.Liga.historia.Count==initial,"reject wrong opponent, AI-only or extra starters");
+        }
+        Plan.Wyscig(sprint);Plan.Wyscig(sprint);Reload();
+        Test(sprint.Rywal.WynikZapisany&&Plan.Liga.Surowy(4,P.Sprint)==1647&&
+            !sprint.Gracz.WynikZapisany&&!Plan.Liga.MaWynik(9,P.Sprint)&&Plan.Liga.historia.Count==initial+1,
+            "only actual finisher scores once after reload");
+        sprint.Gracz.Meta=17.24;
+        Plan.Wyscig(sprint);Plan.Wyscig(sprint);Reload();
+        Test(Plan.Liga.Surowy(9,P.Sprint)==1724&&Plan.Liga.historia.Count==initial+2&&
+             Plan.Liga.historia.Skip(initial).All(w=>!w.symulacja)&&Plan.ZajeciaWykonane==1,
+             "both times retained without creating extra tasks");
+        var slower=new BraxObozProbaBiegowa(track,3,new[]{9,4});
+        slower.Rywal.Meta=18.04;
+        Plan.Wyscig(slower);Plan.Wyscig(slower);
+        Test(slower.Rywal.WynikZapisany&&Plan.Liga.Surowy(4,P.Sprint)==1647&&Plan.Liga.historia.Count==initial+3,
+            "slower partner attempt logged once without overwriting record");
+    }
+    static void Stats()
+    {
+        UnityEngine.PlayerPrefs.records.Clear();
+        void ReloadStats()=>typeof(BraxStatystyki).GetField("d",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,null);
+        UnityEngine.Time.unscaledTime=0;
+        UnityEngine.PlayerPrefs.SetString(BraxStatystyki.Klucz,UnityEngine.JsonUtility.ToJson(new Dictionary<string,object>{
+            {"wersja",1},{"stat",new float[]{99.875f,10,10,10}},{"energia",42f},{"zapisanoTicks",long.MaxValue}
+        }));
+        ReloadStats();
+        const BraxStatystyki.Stat strength=BraxStatystyki.Stat.Sila;
+        Test(BraxStatystyki.Energia==42&&BraxStatystyki.Wartosc(strength)==99.875f,
+             "invalid wall clock cannot invalidate an otherwise readable save");
+        Test(BraxStatystyki.Dodaj(strength,5f)==.125f&&BraxStatystyki.Wartosc(strength)==100,
+             "reported increase limited to remaining space");
+        Test(BraxStatystyki.Dodaj(strength,5f)==0,"no reward claimed at cap");
+        Test(BraxStatystyki.Dodaj(strength,-5f)==0&&BraxStatystyki.Wartosc(strength)==100,
+             "negative award cannot reduce progress");
+        const BraxStatystyki.Stat technique=BraxStatystyki.Stat.Technika;
+        float before=BraxStatystyki.Wartosc(technique),gain=BraxStatystyki.Dodaj(technique,3f);
+        Test(gain>0&&gain<3f&&gain==BraxStatystyki.Wartosc(technique)-before,"uncapped gain matches display");
+        BraxStatystyki.ZuzyjEnergie(12);
+        UnityEngine.Time.unscaledTime=60;
+        Test(BraxStatystyki.Energia==36,"one minute recovers six points");
+        BraxStatystyki.Sen();ReloadStats();
+        Test(BraxStatystyki.Energia==100&&BraxStatystyki.Wartosc(strength)==100,
+             "sleep restores energy without losing the attribute cap on reload");
+    }
     static void Main()
     {
         var t=new BraxLigaTabela();
@@ -78,7 +227,7 @@ static class LigaSimulation
         t.Wynik(2,P.Sprint,1600,2);t.Wynik(2,P.Sprint,1700,3);
         Test(t.WynikDnia(2,P.Sprint,3,out var daily,out _)&&daily==1700&&t.Surowy(2,P.Sprint)==1600,"daily and weekly records are independent");
         t.Wynik(3,P.Sprint,1600,2);Test(t.Lider(P.Sprint).Contains("EX AEQUO"),"ties are not silently discarded");
-        Board();TournamentLeaders();Migration();
+        Board();TournamentLeaders();Migration();Replacements();InterruptedSet();SprintPair();Stats();
         // The full persisted seven-day workflow now lives in CampScheduleSimulation,
         // including every selected athlete, meals, board, fire and placement bouts.
         Console.WriteLine($"LEAGUE_BOARD_CHECKS={checks} OK");
@@ -128,9 +277,9 @@ static class LigaSimulation
         Test(t.Miejsce(0,P.Walki)==1&&t.Lider(P.Walki).StartsWith("BRAX\n"),"weekly leader uses wins after equal round balance");
         t.wygrane[0]=2;t.remisy[0]=3;t.przegrane[0]=1;
         Test(t.Lider(P.Walki).StartsWith("BRAX / NYXA · EX AEQUO"),"true weekly tie retains both leaders");
-        void Bout(int day,int a,int b,int ra,int rb)
+        void Bout(int day,int sideA,int sideB,int ra,int rb)
         {
-            t.historia.Add(new BraxLigaTabela.Wpis{proba=P.Walki,dzien=day,zawodnik=a,partner=b,
+            t.historia.Add(new BraxLigaTabela.Wpis{proba=P.Walki,dzien=day,zawodnik=sideA,partner=sideB,
                 rundyA=ra,rundyB=rb,wynik=ra==rb?-1:ra>rb?0:1});
         }
         Bout(6,0,2,2,1);Bout(6,3,1,0,2);

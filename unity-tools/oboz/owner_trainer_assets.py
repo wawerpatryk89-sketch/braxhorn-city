@@ -2,8 +2,8 @@
 """OBÓZ — trener (właściciel 2.12.2026, 01:08): model i animacje z PRYWATNEGO szkicu wydania.
 WYJĄTEK (właściciel 2.12.2026, ok. 17:25, wybór „Tak, wrzuć publicznie”): sesja wykonawcy nie może wgrać pliku do
 szkicu (bramka GitHuba przepuszcza tylko JSON: 415 / 403), więc paczka V4 z mimiką leży też w repozytorium
-(unity-tools/oboz/trener/BRAXHORN_CAMP_TRENER_MIMIKA_V4.zip, publicznie — za zgodą właściciela). Kolejność: szkic
-wydania, potem kopia w repozytorium; zawsze ten sam plik (rozmiar + SHA-256).
+(unity-tools/oboz/trener/BRAXHORN_CAMP_TRENER_MIMIKA_V4.zip, publicznie — za zgodą właściciela). Najpierw sprawdzamy lokalną kopię V4.
+Jeśli jej brakuje, szukamy tego samego wydania V4 w szkicu (rozmiar i SHA-256).
 
 Paczka właściciela BRAXHORN_CAMP_TRENER_MODEL_ANIMACJE_ODCHUDZONY.zip:
   Model/tripo_convert_….fbx      Tripo, szkielet Mixamo (65 kości), 18 576 trójkątów, tekstury PBR WBUDOWANE w FBX
@@ -19,7 +19,7 @@ Polecenia:
   preflight            czy paczka leży w szkicu wydania i ma właściwy rozmiar (bez pobierania)
   restore              pobierz ze szkicu, sprawdź SHA-256 i spis plików, zainstaluj
   lokalnie <zip>       to samo z pliku na dysku (test bez GitHuba)
-Brak paczki NIE zatrzymuje buildu: obóz powstaje bez trenera, a gra zapisuje ostrzeżenie (kod wyjścia 0).
+Trener V4 jest wymagany do zbudowania sceny i odprawy. Zgłaszamy brak przed importem Unity.
 """
 from __future__ import annotations
 
@@ -208,8 +208,7 @@ def main() -> int:
             plik = Path(a.zip)
             (zainstaluj_v4 if plik.name == NAME_V4 else zainstaluj)(plik, a.target)
             return 0
-        z = zasob(a.repo)
-        if z is None and KOPIA_V4.is_file():
+        if KOPIA_V4.is_file():
             if KOPIA_V4.stat().st_size != BYTES_V4 or hashlib.sha256(KOPIA_V4.read_bytes()).hexdigest() != SHA256_V4:
                 raise ValueError("kopia paczki trenera w repozytorium ma inny rozmiar lub SHA-256")
             if a.command == "preflight":
@@ -218,10 +217,9 @@ def main() -> int:
             print("BRAXHORN_OBOZ_TRENER zrodlo=repozytorium (zgoda właściciela 2.12) paczka=" + NAME_V4)
             zainstaluj_v4(KOPIA_V4, a.target)
             return 0
-        if z is None:
-            print("::warning::BRAXHORN_OBOZ_TRENER_BRAK paczki " + NAME_V4 + " ani " + NAME + " w szkicach " + ", ".join(t for _, t in WYDANIA) +
-                  " — obóz powstanie bez trenera")
-            return 0
+        z = zasob(a.repo)
+        if z is None or z[2] != NAME_V4:
+            raise ValueError("BRAXHORN_OBOZ_TRENER_BRAK wymaganej paczki " + NAME_V4)
         z, tag, nazwa = z
         if a.command == "preflight":
             print("BRAXHORN_OBOZ_TRENER_PREFLIGHT=PASS private_draft=True paczka=" + nazwa)
@@ -231,9 +229,8 @@ def main() -> int:
             (zainstaluj_v4 if nazwa == NAME_V4 else zainstaluj)(Path(tmp) / nazwa, a.target)
         return 0
     except (OSError, ValueError, KeyError, zipfile.BadZipFile, subprocess.CalledProcessError, json.JSONDecodeError) as e:
-        # trener jest dodatkiem: błąd paczki nie może zatrzymać buildu obozu
-        print("::warning::BRAXHORN_OBOZ_TRENER_POMINIETY " + str(e), file=sys.stderr)
-        return 2 if a.command == "lokalnie" else 0
+        print("::error::BRAXHORN_OBOZ_TRENER " + str(e), file=sys.stderr)
+        return 2
 
 
 if __name__ == "__main__":

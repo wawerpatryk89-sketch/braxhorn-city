@@ -186,7 +186,7 @@ class DeliveryAndBuild(unittest.TestCase):
     def test_fighter_package_script(self):
         s = load(ROOT / "unity-tools/oboz/arena_fighters.py")
         self.assertIn('ARENA_FIGHTERS = {"BRAX": 194, "NYXA": 171', s)
-        self.assertIn('"BOKSER": 57, "PITBULL": 47, "DEMON": 160', s)
+        self.assertIn('"BOKSER": 57, "PITBULL": 47, "GORYL": 47', s)
         self.assertIn("TARBALL_SHA256 = \"dbd956f4e4de9d5b50980c2e0988f80e0fe8157da2f041f000ae1608f61b629c\"", s)
         self.assertEqual(len(re.findall(r'"(BRAX|NYXA)/[^"]+": "[0-9a-f]{64}"', s)), 10)
         self.assertIn('"BRAX": "0af6b8ac36321d2130ae0dd1649b335ed2e20e68ce4c4d15387a88c10ae5896a"', s)

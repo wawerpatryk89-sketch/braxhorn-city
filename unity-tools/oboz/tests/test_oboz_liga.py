@@ -34,8 +34,8 @@ class League(unittest.TestCase):
             self.assertEqual(ids, strings(next(s for s in text.splitlines() if pattern in s)))
         self.assertEqual(len(ids), len(set(ids)))
         self.assertEqual(len(ids) % 2, 0)
-        self.assertEqual(ids, ['BRAX','NYXA','VEXA','KROV','BEAR','NINA','DANNY','BOKSER','PITBULL','DEMON'])
-        self.assertEqual(sum(af.FIGHTERS.values()), 1475)
+        self.assertEqual(ids, ['BRAX','NYXA','VEXA','KROV','BULDOG','NINA','DANNY','BOKSER','PITBULL','GORYL'])
+        self.assertEqual(sum(af.FIGHTERS.values()), 1206)
         for fid in ids:
             self.assertIn('case "'+fid+'":',src('BraxWalka25D'))
         for fid in af.ARENA_FIGHTERS:
@@ -60,9 +60,22 @@ class League(unittest.TestCase):
                          '6523822cfaea158fcb7532c69d29b1f99b8c8d611bf70b3d0115ca179245436c')
         self.assertEqual(pitbull.SOURCE['repository'], boxer.SOURCE['repository'])
         self.assertEqual(pitbull.SOURCE['release_id'], boxer.SOURCE['release_id'])
-        self.assertEqual(af.ARENA_FIGHTERS['DEMON'], 160)
-        self.assertEqual(af.PINNED['DEMON/fighter.json'],
-                         '2d0f313529a287d600454772215dfd1fc715fe98991fd15a97727773b71ed903')
+        for removed in ('BEAR','DEMON'):
+            self.assertNotIn(removed,af.FIGHTERS)
+            self.assertNotIn(removed,af.MODELS)
+            self.assertNotIn(removed+'/fighter.json',af.PINNED)
+        for actor, asset, digest in (
+            ('BULDOG',740157375,'22df5b6f06574514d09c1b2ad1cf973f0269a89d6c3d24ff02a994da2fb731b4'),
+            ('GORYL',740154297,'791ba5b0a88a8ecb38c5ab78207210b404ffa46b99c72b61217877587f80e87b')):
+            spec = pitbull.profile(actor)
+            self.assertEqual(spec['id'], actor)
+            self.assertEqual(spec['asset_id'], asset)
+            self.assertEqual(spec['archive_sha256'], digest)
+            self.assertNotEqual(spec['model_sha256'], pitbull.SOURCE['model_sha256'])
+            self.assertEqual(len(spec['actions'])+len(spec['recovery_source']['actions']), af.FIGHTERS[actor])
+            self.assertIn(actor,af.T_RIGS)
+            self.assertIn('NativeT("'+actor+'")',src('BraxWalka25D'))
+            self.assertIn('id=="'+actor+'"',src('BraxAnimacjeWalki'))
         self.assertNotIn('BOSS', af.FIGHTERS)
         self.assertNotIn('ZOMBIE', af.FIGHTERS)
         self.assertNotIn('LWICA', af.FIGHTERS)

@@ -161,18 +161,6 @@ public static class BraxWalka25D
             new Pair("PAIR227_DANNY_GroundSlaps","PAIR227_DANNY_GroundSlaps_React","PAIR227_DANNY_GroundSlaps_React_DOWN235"),
             new Pair("PAIR227_DANNY_FaceSlam","PAIR227_DANNY_FaceSlam_React","PAIR227_DANNY_FaceSlam_React_DOWN235"),
         });
-    static readonly Style BEAR=new Style("BEAR","QUICK_BACK",new[]{
-            new Move("LIGHT_PUNCH",5,0.88f,S(0,0.233f),S(1,0.50f)),
-            new Move("HEAVY_PUNCH",11,0.71f,S(5,0.7f)),
-            new Move("LIGHT_KICK",9,1f,S(3,0.567f)),
-            new Move("HEAVY_KICK",12,0.62f,S(7,0.59f)),
-            new Move("SHOULDER",8,1.02f,S(0,0.28f)),
-            new Move("UPPERCUT",10,0.90f,S(1,0.4f))
-        },new Move("COMBO",4,.82f,S(3,0.415f),S(5,1.246f),S(0,2.076f),S(1,2.56f),S(1,2.97f)),new Pair[]{
-            new Pair("PAIR254_BEAR_BackClimb","PAIR254_BEAR_BackClimb_React","PAIR254_BEAR_BackClimb_React_DOWN"),
-            new Pair("PAIR254_BEAR_HipSweep","PAIR254_BEAR_HipSweep_React","PAIR254_BEAR_HipSweep_React_DOWN"),
-            new Pair("PAIR254_BEAR_KneeOver","PAIR254_BEAR_KneeOver_React","PAIR254_BEAR_KneeOver_React_DOWN"),
-        });
     // Original City Liga boxer. Peaks measured on his own 30 fps skeleton
     // after the same bounded pelvis translation used by the contact solver.
     // The supplied eight-punch Combo and seven-strike Super Combo stay intact.
@@ -187,31 +175,21 @@ public static class BraxWalka25D
             S(0,1.633333f),S(1,1.866667f),S(0,2.133333f),S(1,2.366667f)),
         Array.Empty<Pair>(),new Move("ENERGY_SPECIAL",4,1.05f,S(0,.266667f),S(3,.833333f),
             S(0,1.833333f),S(1,2.066667f),S(3,2.5f),S(0,3.033333f),S(2,3.6f)));
-    // Actual db87aab0 native rig with the separately pinned T motion profile.
+    // Each T-profile athlete has separate clips baked onto its own skeleton.
     // Body Jab Cross contains both punches; the two left kicks remain distinct
     // source takes. No clip is renamed to pretend it is the Brax fighting style.
-    static readonly Style PITBULL=new Style("PITBULL","WALK_BACK",new[]{
+    static Style NativeT(string actor)=>new Style(actor,"WALK_BACK",new[]{
             new Move("Jab",5,.93f,S(0,.4f)),
             new Move("Cross",6,.83f,S(0,.366667f),S(1,.6f)),
             new Move("SideKick",9,1.20f,S(2,.666667f)),
-            new Move("RoundhouseKick",12,1.26f,S(2,1.1f)),
+            new Move("RoundhouseKick",12,1.26f,S(2,actor=="GORYL"?1.066667f:1.1f)),
             new Move("Hook",8,.72f,S(0,.874405f)),
             new Move("Knee",10,.72f,S(7,.860294f))
         },new Move("COMBO",5,.78f,S(0,.628535f),S(1,.860101f),S(0,1.091667f),S(1,1.323232f)),
         Array.Empty<Pair>(),new Move("ENERGY_SPECIAL",10,.94f,S(0,.403448f),S(1,.638793f)));
-    // AZRAK is DEMON, an actual league member in the original v271 roster.
-    // His historical SHOULDER key contains Headbutt: sample the real head,
-    // including the head contact in his original five-group combination.
-    static readonly Style DEMON=new Style("DEMON","QUICK_BACK",new[]{
-            new Move("LIGHT_PUNCH",5,.91f,S(1,.359615f)),
-            new Move("HEAVY_PUNCH",11,.78f,S(1,1.157761f)),
-            new Move("LIGHT_KICK",9,1.08f,S(3,.643229f)),
-            new Move("HEAVY_KICK",12,1.04f,S(2,1.008786f)),
-            new Move("SHOULDER",8,.62f,S(8,.75f)),
-            new Move("UPPERCUT",10,.85f,S(1,.433333f))
-        },new Move("COMBO",4,.82f,S(2,.499319f),S(8,1.081858f),S(1,1.697685f),S(2,2.846118f),S(1,3.445301f)),
-        new[]{new Pair("PAIR227_DEMON_KickStomp","PAIR227_DEMON_KickStomp_React","PAIR227_DEMON_KickStomp_React_DOWN235"),
-              new Pair("PAIR227_DEMON_ChestSlam","PAIR227_DEMON_ChestSlam_React","PAIR227_DEMON_ChestSlam_React_DOWN235")});
+    static readonly Style PITBULL=NativeT("PITBULL");
+    static readonly Style BULDOG=NativeT("BULDOG");
+    static readonly Style GORYL=NativeT("GORYL");
     public static Style For(string id)
     {
         switch(id)
@@ -222,10 +200,10 @@ public static class BraxWalka25D
             case "KROV": return KROV;
             case "NINA": return NINA;
             case "DANNY": return DANNY;
-            case "BEAR": return BEAR;
+            case "BULDOG": return BULDOG;
             case "BOKSER": return BOKSER;
             case "PITBULL": return PITBULL;
-            case "DEMON": return DEMON;
+            case "GORYL": return GORYL;
             default:return null;
         }
     }

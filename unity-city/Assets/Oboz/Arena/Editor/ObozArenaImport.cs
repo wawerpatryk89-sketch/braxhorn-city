@@ -24,7 +24,7 @@ namespace Braxhorn.Arena.Editor
     {
         public const string Source = "Assets/Source/Prywatne/Oboz/Arena/SourceData";
         public const string Imported = "Assets/PlayableGenerated/Oboz/Arena";
-        public static readonly string[] Postacie = { "BRAX", "NYXA", "VEXA", "KROV", "BEAR", "NINA", "DANNY", "BOKSER", "PITBULL", "DEMON" };
+        public static readonly string[] Postacie = { "BRAX", "NYXA", "VEXA", "KROV", "BULDOG", "NINA", "DANNY", "BOKSER", "PITBULL", "GORYL" };
         static readonly Matrix4x4 Reflection = Matrix4x4.Scale(new Vector3(1, 1, -1));
 
         public static bool ZrodloJest => Postacie.All(id => File.Exists(Source + "/" + id + "/fighter.json"));

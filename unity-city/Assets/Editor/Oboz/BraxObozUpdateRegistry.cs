@@ -3,6 +3,7 @@ using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using System.Security.Cryptography;
+using Braxhorn.Arena.Editor;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.SceneManagement;
@@ -21,7 +22,7 @@ public static class BraxObozUpdateRegistry
     }
     [Serializable] public sealed class Registry
     {
-        public int schema = 1;
+        public int schema = 2;
         public string zone = "oboz", kind = "authoring-snapshot", standardCommit = StandardCommit;
         public string unityVersion, buildTarget, androidAbi, androidBackend, colorSpace;
         public string[] androidGraphicsApis;
@@ -36,15 +37,29 @@ public static class BraxObozUpdateRegistry
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode || EditorApplication.isCompiling)
             throw new InvalidOperationException("Eksport wymaga zakończenia Play Mode i kompilacji");
-        BraxObozCharacters.ReadManifest();
         // Never silently save or export a stale disk version of a dirty scene.
         for (int i = 0; i < SceneManager.sceneCount; i++)
             if (SceneManager.GetSceneAt(i).isDirty)
                 throw new InvalidOperationException("Najpierw zapisz zmienione sceny");
         AssetDatabase.SaveAssets();
-        var entries = new List<Entry> { Register("oboz/scenes/wejscie", BraxObozActors.ScenePath) };
-        foreach (string id in new[] { "monika", "vorn", "zyro", "rakk", "kade", "gorr", "mis" })
-            entries.Add(Register("oboz/characters/" + id, BraxObozCharacters.Generated + "/" + id + "/CharacterCached.prefab"));
+        var scene = Register("oboz/scenes/wejscie", BraxObozActors.ScenePath);
+        var entries = new List<Entry> { scene };
+        // Assemble imports FighterDefinition assets. Each definition owns its prefab and clips.
+        // Register the dependencies of the saved scene even on a runner without a previous world.
+        var roster = BraxLigaTabela.Id;
+        if (roster.Length != BraxLigaTabela.Limit || roster.Distinct(StringComparer.Ordinal).Count() != roster.Length ||
+            !roster.SequenceEqual(ObozArenaImport.Postacie, StringComparer.Ordinal))
+            throw new InvalidOperationException("Rejestr obozu wymaga zgodnego składu Ligi i importera.");
+        foreach (string id in roster)
+        {
+            string stem = ObozArenaImport.Imported + "/" + id + "/" + id;
+            var fighter = ObozArenaImport.Definicja(id);
+            if (!fighter || fighter.id != id || !fighter.complete || !fighter.prefab ||
+                AssetDatabase.GetAssetPath(fighter.prefab) != stem + ".prefab" ||
+                !scene.dependencies.Contains(stem + ".asset"))
+                throw new InvalidOperationException("Nieprawidłowa definicja lub prefab zawodnika w scenie obozu: " + id);
+            entries.Add(Register("oboz/characters/" + id.ToLowerInvariant(), stem + ".asset"));
+        }
 
         var paths = new SortedSet<string>(StringComparer.Ordinal);
         var packages = new SortedSet<string>(StringComparer.Ordinal);
@@ -91,7 +106,7 @@ public static class BraxObozUpdateRegistry
     static Entry Register(string address, string path)
     {
         if (!File.Exists(path) || !File.Exists(path + ".meta"))
-            throw new FileNotFoundException("Brak trwałej sceny/prefabu lub jego .meta", path);
+            throw new FileNotFoundException("Brak zapisanej sceny, definicji zawodnika lub pliku .meta", path);
         string guid = AssetDatabase.AssetPathToGUID(path, AssetPathToGUIDOptions.OnlyExistingAssets);
         if (string.IsNullOrEmpty(guid)) throw new InvalidOperationException("Brak GUID: " + path);
         return new Entry { address = address, path = path, guid = guid,
