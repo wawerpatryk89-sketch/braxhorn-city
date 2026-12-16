@@ -36,11 +36,44 @@ class Loads(unittest.TestCase):
         failed, completed = result.split("completedSets++;")
         self.assertIn("if(BraxMinigra.NieudanaProba)", failed)
         self.assertIn("if(pelne>0)", failed)
+        self.assertIn("BraxObozPlan.ZapiszProbeCzesciowa(Konkurencja()", failed)
+        self.assertNotIn("BraxObozPlan.Zmierz", failed)
+        self.assertIn("BraxObozPlan.Zmierz(dyscyplina,punkty)", completed)
         self.assertIn("Wybor.Indeks-1", failed)
         self.assertIn("return;", failed)
         self.assertNotIn("BraxObozPlan.Stanowisko", failed)
         self.assertIn("BraxObozPlan.Stanowisko", completed)
         self.assertNotIn("completedSets", src.split("void PoZakonczeniu", 1)[1].split("void OnDisable",1)[0])
+
+    def test_partial_phases_never_round_up_to_loaded_repetitions(self):
+        src = (runtime / "BraxMinigra.cs").read_text(encoding="utf8")
+        score = src.split("void OcenFaze(", 1)[1].split("void RysujSerie(", 1)[0]
+        for part in ("if(techniczne || obciazenie.Aktywne)", "bezBledu &= trafienie;",
+                     "if(indeksFazy+1==liczbaFaz)", "if(bezBledu)czysteCykle++;"):
+            self.assertIn(part, score)
+        self.assertIn("UkonczoneCykle=>instancja.czysteCykle", src)
+        self.assertIn("hantle ? 4 : 2", src)
+        self.assertIn("(techniczne || obciazenie.Aktywne))wynik=czysteCykle/", src)
+        result = read("TrainingStation").split("void Wynik(", 1)[1]
+        self.assertIn("*BraxMinigra.UkonczoneCykle", result)
+        self.assertNotIn("Mathf.RoundToInt(program.cykle*wynik)", result)
+        self.assertLess(result.index("if(punkty==0 && dyscyplina!=P.LinaPara)"), result.index("completedSets++;"))
+
+    def test_unscored_practice_precedes_costs_and_partner_credit(self):
+        src = read("TrainingStation")
+        self.assertIn("Punktowana => BraxObozPlan.MoznaZapisacProbe", src)
+        start = src.split("bool Zacznij(", 1)[1].split("P Konkurencja()", 1)[0]
+        self.assertIn("punktowana && !BraxStatystyki.MaEnergie", start)
+        self.assertIn("dzienProby=punktowana?BraxObozPlan.Dzien:0", start)
+        self.assertIn("zawodnikProby=BraxObozPlan.Liga.zawodnik", start)
+        result = src.split("void Wynik(", 1)[1]
+        guard = result.index("if(dzienProby!=BraxObozPlan.Dzien")
+        end = result.index("return;", guard)
+        self.assertIn("zawodnikProby!=BraxObozPlan.Liga.zawodnik || !Punktowana", result[guard:end])
+        self.assertLess(result.index("wykonawca.Zakoncz(this)"), guard)
+        for effect in ("BraxStatystyki.ZuzyjEnergie", "BraxStatystyki.Dodaj", "liga.Wynik(liga.partner",
+                       "BraxObozPlan.ZapiszProbeCzesciowa", "BraxObozPlan.Zmierz", "completedSets++;"):
+            self.assertLess(end, result.index(effect))
 
     def test_attachments_and_collisions_are_restored(self):
         src = read("RuchStanowiska")

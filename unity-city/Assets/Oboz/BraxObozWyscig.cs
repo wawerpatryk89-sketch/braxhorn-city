@@ -25,7 +25,9 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     Vector3 powrot;
     Quaternion obrot,osBraxa,osNyxy;
     bool zapis,rekord,czekaNaDotyk;
-    float wynikCzas,gaz;
+    int partnerZObwodu=-1;
+    int odnotowaneMety;
+    float wynikCzas,gaz,potwierdzPrzerwanieDo;
     BraxObozRuchLigi[] ruchyStarterow;
     Transform[] aktorzyStarterow;
     int[] numeryStarterow;
@@ -42,7 +44,8 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     public string Kontekst(Vector3 p)
     {
         if(Trwa || !gracz || !gracz.body || !gracz.ready || gracz.Paused || gracz.seat || gracz.vessel || gracz.autoGracza ||
-           !brax || !brax.Gotowy || brax.Przejete || brax.Zajete || !nyxa || !nyxa.Gotowa || nyxa.Przejeta || nyxa.NaLapach ||
+           !brax || !brax.Gotowy || brax.Przejete || brax.Zajete || !nyxa || !nyxa.isActiveAndEnabled || !nyxa.Gotowa || nyxa.NaLapach ||
+           (sprint && Liga ? !Liga.PartnerDostepnyDoSprintu : nyxa.Przejeta) ||
            sprint&&(!startBraxa || !startNyxy) || !sprint&&(!Liga||Liga.ZbiorkaTrwa) || BraxMinigra.Trwa || BraxObozWalka.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa)return "";
         // Enter from either side of the common line or from any stagger mark.
         var poz=Miejsce(Tor.Pozycja(0,0));
@@ -92,12 +95,29 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         numeryStarterow=uczestnicy;
         if(numeryStarterow==null||numeryStarterow.Length<2||numeryStarterow.Length>BraxObozTorBiegu.Pasy)
         {BraxSport.Pokaz("BRAK KOMPLETU ZAWODNIKÓW Z ANIMACJĄ STARTU",3f);return true;}
-        if(!nyxa.ZajmijBieg())return false;
+        if(sprint && Liga)
+        {
+            if(!Liga.PartnerDostepnyDoSprintu)return false;
+            if(nyxa.ProwadzonyPrzezLige)
+            {
+                partnerZObwodu=numeryStarterow[1];
+                Liga.PrzygotujPartneraDoInterakcji();
+            }
+        }
+        if(!nyxa.ZajmijBieg()){WznowObwodPartnera();return false;}
         powrot=gracz.transform.position;obrot=gracz.transform.rotation;
         seriaPlanu=plan;
         int graczNaStarcie=System.Array.IndexOf(numeryStarterow,BraxObozPlan.Liga.zawodnik);
         proba=new BraxObozProbaBiegowa(Tor,3f,numeryStarterow,pasy,graczNaStarcie);
-        foreach(var biegacz in proba.Starterzy)biegacz.Forma=BraxLigaTabela.Tempo(biegacz.Uczestnik);
+        foreach(var biegacz in proba.Starterzy)
+        {
+            biegacz.Forma=BraxLigaTabela.Tempo(biegacz.Uczestnik);
+            // A resumed 4/4/2 heat keeps the finishers already saved for
+            // today. Only the missing athletes can post another result.
+            if(seriaPlanu && BraxObozPlan.Liga.UkonczylProbe(biegacz.Uczestnik,BraxLigaTabela.Proba.Petla,BraxObozPlan.Dzien))
+                biegacz.WynikZapisany=true;
+        }
+        odnotowaneMety=0;potwierdzPrzerwanieDo=0f;
         kamera.Reset();zapis=rekord=czekaNaDotyk=false;wynikCzas=gaz=czasZbiorki=bladRytmu=0f;naMiejscu=0;
         aktywny=this;brax.WrocDoSwobodnegoRuchu();brax.NaStanowisku=true;gracz.body.enabled=false;
         if(sprint)
@@ -146,7 +166,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     }
     public static void Pauza(BraxGymPlayer kto)
     {
-        if(aktywny&&aktywny.gracz==kto&&aktywny.proba.MaGracza&&aktywny.proba.Gracz.Reakcja>=0&&aktywny.proba.Gracz.Meta<0)
+        if(aktywny&&aktywny.gracz==kto&&aktywny.proba.MaGracza&&!aktywny.proba.Limit&&aktywny.proba.Gracz.Reakcja>=0&&aktywny.proba.Gracz.Meta<0)
         {
             aktywny.czekaNaDotyk=true;
             if(!aktywny.sprint)aktywny.proba.WyzerujRytm();
@@ -216,15 +236,25 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         if(proba.MaGracza&&proba.Gracz.Meta>=0&&!zapis)
         {
             zapis=true;
+            if(!proba.Gracz.WynikZapisany)
+            {
+                rekord=BraxStatystyki.ZapiszCzasObozu(Dyscyplina,(float)proba.Gracz.Meta);
+                BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
+                BraxObozPlan.Bieg((float)Tor.Dystans);
+                BraxStatystyki.Dodaj(BraxStatystyki.Stat.Kondycja,sprint?2f:5f);
+            }
+        }
+        // Persist each measured finish, including NPC-only heats and a
+        // partner who crossed the line before the player.
+        int naMecie=0;
+        foreach(var b in proba.Starterzy)if(b.Meta>0)naMecie++;
+        if(naMecie>odnotowaneMety)
+        {
+            odnotowaneMety=naMecie;
             BraxObozPlan.Wyscig(proba);
-            rekord=BraxStatystyki.ZapiszCzasObozu(Dyscyplina,(float)proba.Gracz.Meta);
-            BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
-            BraxObozPlan.Bieg((float)Tor.Dystans);
-            BraxStatystyki.Dodaj(BraxStatystyki.Stat.Kondycja,sprint?2f:5f);
         }
         if(proba.Koniec||proba.Limit)
         {
-            BraxObozPlan.Wyscig(proba);
             wynikCzas+=dt;
             if(wynikCzas>=4f)Zwolnij(zapis);
         }
@@ -248,6 +278,11 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         Vector3 ujecie=Vector3.Lerp(sprint?przod*.68f-bok:-bok-przod*.18f,-przod-bok*.18f,start);
         kamera.Show(gracz,obrys,ujecie+Vector3.up*.44f,nyxa.transform,.64f,3.8f*K,followHeading:true);
     }
+    void WznowObwodPartnera()
+    {
+        if(partnerZObwodu>=0 && Liga)Liga.WznowPartneraPoSprincie(partnerZObwodu);
+        partnerZObwodu=-1;
+    }
     void Zwolnij(bool meta)
     {
         if(aktywny!=this)return;
@@ -256,6 +291,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         if(!sprint&&Liga&&numeryStarterow!=null)
             for(int i=0;i<numeryStarterow.Length;i++)Liga.OddajPoBiegu(numeryStarterow[i],proba.Starterzy[i].Meta>=0);
         if(nyxa)nyxa.OddajBieg(sprint);
+        WznowObwodPartnera();
         if(brax){brax.NaStanowisku=false;brax.WrocDoSwobodnegoRuchu();}
         zbieranie=false;ruchyStarterow=null;aktorzyStarterow=null;
         if(!gracz||!gracz.body)return;
@@ -279,6 +315,20 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     }
     public static bool Dotyk(Vector2 p)=>Trwa&&(BraxDotyk.W(p,Wyjscie())||
         NaprzemienneSterowanie&&(BraxDotyk.W(p,KrokPrzycisk(0))||BraxDotyk.W(p,KrokPrzycisk(1))));
+    bool CzekamyNaMete=>(zapis||!proba.MaGracza&&odnotowaneMety>0)&&!proba.Koniec&&!proba.Limit;
+    bool Potwierdzenie=>CzekamyNaMete&&Time.unscaledTime<potwierdzPrzerwanieDo;
+    string Oczekiwanie=>Potwierdzenie?"PRZERWAĆ BIEG POZOSTAŁYCH?":
+        "META · CZEKAJ NA POZOSTAŁYCH · "+odnotowaneMety+"/"+proba.Starterzy.Length;
+    void RysujWyjscie(GUIStyle styl)
+    {
+        var wyj=Wyjscie();BraxGui.Pigulka(wyj,BraxGui.Ciemny);
+        string napis=CzekamyNaMete?(Potwierdzenie?"POTWIERDŹ":"AWARYJNIE"):
+            proba.Koniec||proba.Limit?"ZAKOŃCZ":"PRZERWIJ";
+        BraxGui.Napis(wyj,napis,styl,BraxGui.Biel);
+        if(!BraxDotyk.Klik(wyj))return;
+        if(CzekamyNaMete&&!Potwierdzenie){potwierdzPrzerwanieDo=Time.unscaledTime+3f;return;}
+        Zwolnij(zapis);
+    }
     void RysujOkrazenie(Rect safe,float h)
     {
         float width=Mathf.Min(1.12f*h,safe.width-.56f*h);
@@ -290,13 +340,13 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         string stan=proba.MaGracza?"OKRĄŻENIE · TWÓJ PAS "+(player.Pas+1):"SERIA POZOSTAŁYCH ZAWODNIKÓW";
         string rada;
         if(zbieranie)rada="ZAWODNICY IDĄ NA START · "+naMiejscu+" / "+proba.Starterzy.Length;
-        else if(!proba.MaGracza)rada=proba.Koniec?"WSZYSCY NA MECIE":"OBSERWUJ BIEG · KAŻDY TRZYMA SWÓJ PAS";
+        else if(CzekamyNaMete)rada=Oczekiwanie;
+        else if(!proba.MaGracza)rada=proba.Koniec?"WSZYSCY NA MECIE":proba.Limit?"KONIEC CZASU":"OBSERWUJ BIEG · KAŻDY TRZYMA SWÓJ PAS";
         else if(czekaNaDotyk)rada="LEWY · WZNÓW RYTM";
         else if(proba.Koniec||proba.Limit)rada=player.Meta>=0?"META · "+player.Meta.ToString("0.00")+" s"+(rekord?" · REKORD":""):"KONIEC CZASU";
         else if(proba.Falstart&&czas<.65&&czas>=0)rada="FALSTART · 0,65 s KARY";
         else if(czas<0)rada="START ZA "+Mathf.CeilToInt(-(float)czas)+" · CZEKAJ";
         else if(player.Reakcja<0)rada="START! · LEWY, POTEM PRAWY";
-        else if(player.Meta>=0)rada="META · CZEKAJ NA POZOSTAŁYCH";
         else if(Time.unscaledTime<bladRytmu)rada="NAPRZEMIENNIE · TERAZ "+(proba.NastepnaStrona==0?"LEWY":"PRAWY");
         else rada="LEWY ↔ PRAWY · SZYBSZY RYTM = SZYBSZY BIEG";
         BraxGui.Napis(new Rect(r.x,r.y,r.width,.057f*h),stan,styl,BraxGui.Biel);
@@ -307,7 +357,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         var bar=new Rect(r.x+.035f*h,r.y+.169f*h,r.width-.07f*h,.014f*h);
         BraxGui.Prostokat(bar,BraxGui.Ciemny);
         BraxGui.Prostokat(new Rect(bar.x,bar.y,bar.width*Mathf.Clamp01((float)proba.RytmNaSekunde/5f),bar.height),BraxGui.Akcent);
-        for(int strona=0;proba.MaGracza&&strona<2;strona++)
+        for(int strona=0;proba.MaGracza&&!zapis&&!proba.Limit&&strona<2;strona++)
         {
             var button=KrokPrzycisk(strona);
             bool nastepny=!zbieranie&&czas>=0&&player.Meta<0&&proba.NastepnaStrona==strona;
@@ -329,9 +379,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
             BraxGui.Napis(new Rect(lista.x,lista.y+i*.045f*h,lista.width,.045f*h),
                 miejsce+". "+BraxLigaTabela.Imiona[biegacz.Uczestnik]+" · "+wynik,maly,i==proba.IndeksGracza?BraxGui.Akcent:BraxGui.Biel);
         }
-        var wyj=Wyjscie();BraxGui.Pigulka(wyj,BraxGui.Ciemny);
-        BraxGui.Napis(wyj,zapis?"ZAKOŃCZ":"PRZERWIJ",styl,BraxGui.Biel);
-        if(BraxDotyk.Klik(wyj))Zwolnij(zapis);
+        RysujWyjscie(styl);
     }
     void OnGUI()
     {
@@ -356,6 +404,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
             stan=(System.Math.Abs(delta)<.005?"REMIS":delta<0?"WYGRYWA "+BraxObozPlan.Gracz:"WYGRYWA "+BraxObozPlan.Rywal)+(rekord?"  ·  REKORD":"");
             tekst=BraxObozPlan.Gracz+"  "+bieg.Meta.ToString("0.00")+" s    "+BraxObozPlan.Rywal+"  "+drugi.Meta.ToString("0.00")+" s";
         }
+        else if(CzekamyNaMete)tekst=Oczekiwanie;
         else if(proba.Falstart && czas<.65)tekst="FALSTART  ·  0,65 s KARY";
         else if(czas<0)tekst=czas< -1.25?"NA MIEJSCA  ·  PUŚĆ JOYSTICK":"GOTÓW  ·  CZEKAJ";
         else if(bieg.Reakcja<0)tekst="START!  ·  JOYSTICK W GÓRĘ";
@@ -375,8 +424,6 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         BraxGui.Prostokat(new Rect(bar.x,bar.y,bar.width*(float)bieg.Rezerwa,bar.height),
             czas<0 || bieg.Wyczerpany ? BraxGui.Trafienie : BraxGui.Akcent);
         BraxGui.Napis(new Rect(r.x,r.y+.096f*h,r.width,.064f*h),tekst,styl,BraxGui.Biel);
-        var wyj=Wyjscie();BraxGui.Pigulka(wyj,BraxGui.Ciemny);
-        BraxGui.Napis(wyj,zapis?"ZAKOŃCZ":"PRZERWIJ",styl,BraxGui.Biel);
-        if(BraxDotyk.Klik(wyj))Zwolnij(zapis);
+        RysujWyjscie(styl);
     }
 }

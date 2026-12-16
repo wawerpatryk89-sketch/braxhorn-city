@@ -149,6 +149,18 @@ public sealed partial class BraxObozLiga : MonoBehaviour
     }
     public void PrzygotujPartneraDoInterakcji()
     {OddajSamodzielnegoPartnera();partnerWrocPo=Time.time+5f;}
+    // Querying the start line must not take the partner away from a station.
+    // Only an individual circuit can be interrupted for a voluntary sprint.
+    internal bool PartnerDostepnyDoSprintu =>
+        isActiveAndEnabled && rywal>=0 && rywal==T.partner && !ScenaDnia && !ZbiorkaTrwa && !wRingu &&
+        !ZawodyPrzejely(rywal) && !ZawodnikWalczy(rywal) && !Partner.NaLapach &&
+        (!Partner.Przejeta || (zajeciaAktywne && partnerSamodzielny && Partner.ProwadzonyPrzezLige &&
+                               !Partner.NaBiegu && !Partner.PrzyStole && !Partner.PrzyLinie));
+    internal void WznowPartneraPoSprincie(int starter)
+    {
+        if(starter!=rywal || !zajeciaAktywne || !PartnerDostepnyDoSprintu || Partner.Przejeta || Partner.WDrodze)return;
+        RozpocznijSamodzielnegoPartnera();
+    }
     public bool Wybierz(int i,bool gracz)
     {
         if(!Wolni||i<0||i>=T.N||BraxObozPlan.DzienTurniejowy||ZawodnikWalczy(rywal)||ZawodnikWalczy(i))return false;

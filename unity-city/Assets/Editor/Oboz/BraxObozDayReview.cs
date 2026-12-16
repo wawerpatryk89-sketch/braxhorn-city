@@ -169,7 +169,7 @@ public static class BraxObozDayReview
     static bool cameraHasPrevious;
     static BraxObozTrainingStation activeStation;
     static P activeTask;
-    static Vector3 destination, lastNavigationPosition;
+    static Vector3 destination, lastNavigationPosition, assemblyPoint;
     static readonly NavMeshPath navigation = new NavMeshPath();
     static Vector3[] corners = Array.Empty<Vector3>();
     static int corner;
@@ -499,7 +499,10 @@ public static class BraxObozDayReview
         }
         if(stage=="Odprawa"&&league.OsobNaMiejscu==10&&!league.ScenaDnia&&
             !player.BlokadaObozu&&player.body&&player.body.enabled&&!BraxTouchControls.BezJoysticka)
+        {
+            assemblyPoint=player.transform.position;
             d.controlAtAssembly=true;
+        }
         d.morning |= BraxObozPlan.PoranekZakonczony; d.board |= BraxObozPlan.TablicaPrzyjeta; d.campfire |= BraxObozPlan.OgniskoZakonczone;
         d.nightObserved |= stage == "Ognisko" && clock.Godzina >= 20.5f;
         if (!d.seatedAtFire && stage == "Ognisko") d.seatedAtFire = TenActorsOnFireSeats();
@@ -804,7 +807,14 @@ public static class BraxObozDayReview
             { if (!string.IsNullOrEmpty(activeStation.Kontekst(player.transform.position))) activeStation.Wykonaj(player.transform.position); }
             return;
         }
-        activeStation = null; StopNavigation();
+        activeStation = null;
+        // Leaving the test player at a shared bike/bench reserves it forever.
+        // Walk back toward this morning's observed assembly point until the
+        // remaining athletes finish or the director takes control.
+        bool afterLunch = BraxObozPlan.WszyscyPoPosilku(BraxObozPlan.Posilek.Obiad);
+        bool waiting = afterLunch ? !BraxObozPlan.WszyscyZadaniaWykonane : !BraxObozPlan.WszyscyPoPierwszychZadaniach;
+        if (waiting && CurrentDay()?.controlAtAssembly == true) MoveTo(assemblyPoint, .9f * K);
+        else StopNavigation();
     }
     static int inputSide, attackIndex;
     static P TaskFor(BraxObozTrainingStation station)

@@ -88,6 +88,8 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     }
     public bool maPunktSprzetu;
     bool exercising;
+    int dzienProby, zawodnikProby;
+    public bool Punktowana => BraxObozPlan.MoznaZapisacProbe(BraxObozPlan.Liga.zawodnik,Konkurencja());
 
     struct Plan { public BraxMinigra.Rodzaj rodzaj; public BraxStatystyki.Stat stat, drugi; public float punkty; }
 
@@ -219,7 +221,8 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     {
         if(!isActiveAndEnabled || !player || string.IsNullOrEmpty(Kontekst(player.transform.position)))return false;
         if(BraxObozInstrukcja.Przed(this,player,BraxObozInstrukcja.DlaStanowiska(this,opcja),()=>Zacznij(opcja)))return true;
-        if (!BraxStatystyki.MaEnergie(opcja.Koszt))
+        bool punktowana=Punktowana;
+        if (punktowana && !BraxStatystyki.MaEnergie(opcja.Koszt))
         {
             BraxSport.Pokaz("ZA MAŁO ENERGII · ŚPIJ W DOMKU ALBO ODPOCZNIJ",3);
             return true;
@@ -239,6 +242,10 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
             BraxSport.Pokaz("BRAK RUCHU · "+Krotko(label),2f);
             return true;
         }
+        // Próbny trening nie może otworzyć następnego bloku po zmianie etapu.
+        dzienProby=punktowana?BraxObozPlan.Dzien:0;
+        zawodnikProby=BraxObozPlan.Liga.zawodnik;
+        if(!punktowana)BraxSport.Pokaz("TRENING PRÓBNY · BEZ ZAPISU I KOSZTU ENERGII",3f);
         exercising=true;
         if(trasaSkrzyn!=null && trasaSkrzyn.Length>0)
             BraxMinigra.RozpocznijTrase(transform,"SKOKI 30 / 45 / 60",trasaSkrzyn,true,wynik=>Wynik(plan,wynik));
@@ -277,6 +284,11 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     {
         if(wykonawca) wykonawca.Zakoncz(this);
         exercising=false;
+        if(dzienProby!=BraxObozPlan.Dzien || zawodnikProby!=BraxObozPlan.Liga.zawodnik || !Punktowana)
+        {
+            BraxSport.Pokaz("TRENING PRÓBNY · "+Mathf.RoundToInt(wynik*100)+"% · BEZ ZAPISU I KOSZTU ENERGII",3f);
+            return;
+        }
         if(BraxMinigra.NieudanaProba)
         {
             int pelne=BraxMinigra.UkonczoneCykle;
@@ -285,7 +297,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
             BraxStatystyki.ZuzyjEnergie(Mathf.Lerp(3f,Wybor.Koszt,wynik));
             if(pelne>0)
             {
-                BraxObozPlan.Zmierz(Konkurencja(),(Wybor.Wartosc+(Wybor.NaSaniach?20:0))*pelne);
+                BraxObozPlan.ZapiszProbeCzesciowa(Konkurencja(),(Wybor.Wartosc+(Wybor.NaSaniach?20:0))*pelne);
                 BraxStatystyki.Dodaj(plan.stat,plan.punkty*wynik);
                 BraxStatystyki.Dodaj(plan.drugi,plan.punkty*.5f*wynik);
             }
@@ -294,9 +306,15 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
             BraxMinigra.Dobierz(this,program.ruch,Wybor.Indeks-1,wynikProby);
             return;
         }
-        completedSets++;
         P dyscyplina=Konkurencja();
-        int punkty=Wybor.Aktywne?(Wybor.Wartosc+(Wybor.NaSaniach?20:0))*Mathf.RoundToInt(program.cykle*wynik):Mathf.RoundToInt(wynik*100);
+        int punkty=Wybor.Aktywne?(Wybor.Wartosc+(Wybor.NaSaniach?20:0))*BraxMinigra.UkonczoneCykle:Mathf.RoundToInt(wynik*100);
+        if(punkty==0 && dyscyplina!=P.LinaPara)
+        {
+            BraxStatystyki.ZuzyjEnergie(Wybor.Koszt);
+            BraxSport.Pokaz("BRAK ZALICZENIA · SPRÓBUJ PONOWNIE",3f);
+            return;
+        }
+        completedSets++;
         if(dyscyplina==P.LinaPara)
         {
             var liga=BraxObozPlan.Liga;

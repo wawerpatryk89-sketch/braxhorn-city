@@ -236,7 +236,8 @@ public sealed class BraxMinigra : MonoBehaviour
                 wybrany=i;
         }
         bool dostepna=st.Dostepna(opcja);
-        bool energia=BraxStatystyki.MaEnergie(opcja.Koszt);
+        bool punktowana=st.Punktowana;
+        bool energia=!punktowana||BraxStatystyki.MaEnergie(opcja.Koszt);
         string podpowiedz=!dostepna?"Brak tego wariantu sprzętu":!energia?"Za mało energii. Odpocznij.":
             opcja.Rower?"Pedałuj na zmianę. Obserwuj pasek tempa.":
             opcja.Wysilek>1f?"Powyżej obecnej siły. Możesz spróbować.":
@@ -246,7 +247,8 @@ public sealed class BraxMinigra : MonoBehaviour
         Tekst(.446f,.029f,podpowiedz,!dostepna||!energia||(!opcja.Rower&&opcja.Wysilek>1f)?BraxGui.Trafienie:BraxGui.Akcent);
         var stat=opcja.Rower?BraxStatystyki.Stat.Kondycja:BraxStatystyki.Stat.Sila;
         Tekst(.525f,.025f,BraxStatystyki.Nazwy[(int)stat]+" "+(int)BraxStatystyki.Wartosc(stat)+
-            "   ·   ENERGIA "+(int)BraxStatystyki.Energia+"   ·   KOSZT SERII "+(int)opcja.Koszt,BraxGui.Szary);
+            "   ·   ENERGIA "+(int)BraxStatystyki.Energia+
+            (punktowana?"   ·   KOSZT SERII "+(int)opcja.Koszt:"   ·   PRÓBA BEZ ZAPISU I KOSZTU"),BraxGui.Szary);
         if(Przycisk(R(.044f,.619f,.32f,.116f),"WRÓĆ",BraxGui.Ciemny,s,.033f)){ZamknijWybor();return;}
         bool start=dostepna&&energia;
         if(Przycisk(R(.386f,.619f,.666f,.116f),!start?"NIEDOSTĘPNE":opcja.Rower?"ZACZNIJ JAZDĘ":
@@ -262,7 +264,8 @@ public sealed class BraxMinigra : MonoBehaviour
     bool odmowa;
     float czasProby;
     public static bool NieudanaProba=>instancja!=null && instancja.odmowa;
-    public static int UkonczoneCykle=>instancja.proby/instancja.liczbaFaz;
+    // Ruch sprzętu śledzi także nieczyste cykle. Wynik wymaga wszystkich faz.
+    public static int UkonczoneCykle=>instancja.czysteCykle;
     bool OdlozGryf=>obciazenie.Sztanga && proby>=cel;
     public static float Odkladanie=>!SeriaTrwa?0f:NieudanaProba?
         Mathf.SmoothStep(0f,1f,(instancja.czasProby-1.37f)/.38f):
@@ -270,6 +273,11 @@ public sealed class BraxMinigra : MonoBehaviour
     // The released tyre rolls back if the push misses the balance point.
     // Real time (not taps) drives this recovery and the same pose as the tyre.
     bool cofanieOpony;
+    public const float CzasObejsciaOpony=2.8f;
+    float pozostaloObejscia;
+    public static float ObejscieOpony=>SeriaTrwa && instancja.pozostaloObejscia>0f?
+        1f-instancja.pozostaloObejscia/CzasObejsciaOpony:-1f;
+    bool KoniecOpony=>seria.ruch=="OPONA" && proby>=cel;
     float ciezarCiala,zmeczenie,czasCofania;
     int czysteCykle,powrotyOpony;
     public static int PowrotyOpony=>SeriaTrwa?instancja.powrotyOpony:0;
@@ -338,7 +346,8 @@ public sealed class BraxMinigra : MonoBehaviour
     float LimitOdpowiedzi=>lina?DlugoscFazy+OknoSerii:obciazenie.Aktywne?obciazenie.Okno:rytmiczne?.23f:
         transport?.56f:seria.ruch=="OPONA" && drugaFaza?.28f:seria.ruch=="ROZGRZEWKA"?.6f:.36f;
     float OknoNastepnego=>rytmiczne?.105f:seria.ruch=="ROZGRZEWKA"?.08f:.155f;
-    bool MoznaZlecic=>!lina && fazaRuszyla && proby+1<cel && DlugoscFazy-czasFazy<=OknoNastepnego;
+    bool PrzedObejsciem=>seria.ruch=="OPONA" && drugaFaza;
+    bool MoznaZlecic=>!lina && fazaRuszyla && proby+1<cel && !PrzedObejsciem && DlugoscFazy-czasFazy<=OknoNastepnego;
     string CelSerii
     {
         get
@@ -364,6 +373,7 @@ public sealed class BraxMinigra : MonoBehaviour
     public void RuchSerii(bool druga)
     {
         if(!aktywna||rodzaj!=Rodzaj.Seria||(gracz&&gracz.Paused))return;
+        if(cofanieOpony || pozostaloObejscia>0f || odmowa || KoniecLiny || proby>=cel)return;
         if(fazaRuszyla)
         {
             if(!MoznaZlecic || bufor)return;
@@ -382,19 +392,19 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         Rozpocznij(Rodzaj.Seria,nazwa,zakoncz);
         instancja.ciezarCiala=1f-Mathf.Clamp01(rezerwa);
-        instancja.cofanieOpony=false;instancja.czasCofania=instancja.zmeczenie=0f;
+        instancja.cofanieOpony=false;instancja.czasCofania=instancja.zmeczenie=instancja.pozostaloObejscia=0f;
         instancja.czysteCykle=instancja.powrotyOpony=0;instancja.bezBledu=true;
         instancja.obciazenie=wybrane;instancja.odmowa=false;instancja.czasProby=0f;
         instancja.przewaga=0;instancja.rozstrzygniecie=0f;
         instancja.seria=program;instancja.cel=program.cykle*instancja.liczbaFaz;instancja.czasFazy=0f;
         instancja.bufor=false;instancja.czekanieNaRuch=0f;instancja.fazaRuszyla=false;instancja.czystaFaza=true;
     }
-    void OcenFaze(bool trafienie)
+    void OcenFaze(bool trafienie,bool powrotOpony=false)
     {
-        if(techniczne)
+        if(techniczne || obciazenie.Aktywne)
         {
             bezBledu &= trafienie;
-            zmeczenie=Mathf.Clamp01(zmeczenie+(trafienie?-.06f:.22f));
+            if(techniczne)zmeczenie=Mathf.Clamp01(zmeczenie+(trafienie?-.06f:.22f));
             if(indeksFazy+1==liczbaFaz)
             {
                 if(bezBledu)czysteCykle++;
@@ -407,6 +417,9 @@ public sealed class BraxMinigra : MonoBehaviour
         Pokaz(trafienie?"DOBRZE!":"STRATA TEMPA");
         if(KoniecLiny || KoniecSan){rozstrzygniecie=1.25f;return;}
         if(OdlozGryf){rozstrzygniecie=.65f;return;}
+        if(KoniecOpony && !powrotOpony){rozstrzygniecie=.45f;return;}
+        if(seria.ruch=="OPONA" && !drugaFaza && !powrotOpony)
+            pozostaloObejscia=CzasObejsciaOpony;
         if(proby>=cel)Zakoncz();
     }
 
@@ -423,20 +436,22 @@ public sealed class BraxMinigra : MonoBehaviour
         {
             naglowek=(sanie?MetrySan.ToString("0.0")+" / 16 m":obciazenie.Rower?"ROWER":
                 obciazenie.Sztanga?"SZTANGA":obciazenie.Ruch)+"   ·   "+obciazenie.Opis+
-                (sanie?"":"   ·   "+(proby/liczbaFaz)+"/"+seria.cykle);
+                "   ·   CZYSTE "+czysteCykle+"/"+seria.cykle;
             styl=BraxGui.Styl(Mathf.RoundToInt(s*.03f),true,TextAnchor.MiddleCenter);
         }
         if(techniczne)
         {
             naglowek=(transport?"TRANSPORT":seria.ruch=="OPONA"?"OPONA":fale?"FALE":
                 seria.ruch=="STOPIEN"?"STOPNIE":seria.ruch=="PORECZE"?"PORĘCZE":seria.ruch)+
-                "   ·   "+(1+proby/liczbaFaz)+"/"+seria.cykle+"   ·   CZYSTE "+czysteCykle;
+                "   ·   "+Mathf.Min(seria.cykle,1+proby/liczbaFaz)+"/"+seria.cykle+"   ·   CZYSTE "+czysteCykle;
             styl=BraxGui.Styl(Mathf.RoundToInt(s*.028f),true,TextAnchor.MiddleCenter);
         }
         BraxGui.Napis(new Rect(top.x,top.y,top.width,s*.065f),naglowek,styl,BraxGui.Biel);
-        if(cofanieOpony)
+        if(cofanieOpony || pozostaloObejscia>0f || KoniecOpony)
         {
-            BraxGui.Napis(new Rect(top.x,top.y+s*.08f,top.width,s*.09f),CelSerii,styl,BraxGui.Trafienie);
+            string opis=KoniecOpony?"SERIA ZAKOŃCZONA":cofanieOpony?CelSerii:"ZMIANA STRONY · ZACZEKAJ";
+            BraxGui.Napis(new Rect(top.x,top.y+s*.08f,top.width,s*.09f),opis,styl,cofanieOpony?BraxGui.Trafienie:BraxGui.Akcent);
+            if(!KoniecOpony && Przycisk(new Rect(safe.xMax-s*.44f,safe.yMin+s*.02f,s*.25f,s*.08f),"PRZERWIJ",BraxGui.Ciemny,s,.028f))Przerwij();
             return;
         }
         if(odmowa||OdlozGryf)
@@ -484,7 +499,7 @@ public sealed class BraxMinigra : MonoBehaviour
         {
             Rect czas=lina?new Rect(bar.x,top.yMax-.019f*s,bar.width,.009f*s):bar;
             BraxGui.Prostokat(new Rect(czas.x,czas.y,czas.width*postep,czas.height),BraxGui.Akcent);
-            if(!lina && fazaRuszyla && proby+1<cel)
+            if(!lina && fazaRuszyla && proby+1<cel && !PrzedObejsciem)
             {
                 float w=bar.width*OknoNastepnego/DlugoscFazy;
                 BraxGui.Prostokat(new Rect(bar.xMax-w,bar.y,w,bar.height),new Color(.12f,.77f,.39f,.82f));
@@ -547,8 +562,7 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         aktywna = false;
         float wynik = rodzaj == Rodzaj.Sila ? Mathf.Clamp01(trafione / (float)cel) : Mathf.Clamp01(trafione / (float)Mathf.Max(1, cel));
-        if(rodzaj==Rodzaj.Seria && techniczne)wynik=czysteCykle/(float)seria.cykle;
-        if(odmowa)wynik=UkonczoneCykle/(float)seria.cykle;
+        if(rodzaj==Rodzaj.Seria && (techniczne || obciazenie.Aktywne))wynik=czysteCykle/(float)seria.cykle;
         if(rodzaj==Rodzaj.Seria && lina)wynik=Mathf.Clamp01(.5f+.05f*przewaga);
         var k = koniec; koniec = null;
         k?.Invoke(wynik);
@@ -573,10 +587,15 @@ public sealed class BraxMinigra : MonoBehaviour
         if(rodzaj==Rodzaj.Trasa){KrokTrasy();return;}
         if(rodzaj==Rodzaj.Seria)
         {
-            if(KoniecLiny || KoniecSan || OdlozGryf)
+            if(KoniecLiny || KoniecSan || OdlozGryf || KoniecOpony)
             {
                 rozstrzygniecie-=Time.deltaTime;
                 if(rozstrzygniecie<=0f)Zakoncz();
+                return;
+            }
+            if(pozostaloObejscia>0f)
+            {
+                pozostaloObejscia=Mathf.Max(0f,pozostaloObejscia-Time.deltaTime);
                 return;
             }
             if(cofanieOpony)
@@ -585,7 +604,7 @@ public sealed class BraxMinigra : MonoBehaviour
                 if(czasCofania>=.68f)
                 {
                     cofanieOpony=false;czasCofania=0f;powrotyOpony++;
-                    OcenFaze(false);
+                    OcenFaze(false,true);
                 }
                 return;
             }

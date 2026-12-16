@@ -45,6 +45,7 @@ public sealed partial class BraxObozLiga
     readonly List<MiejsceZajec> miejscaZajec=new List<MiejsceZajec>();
     NavMeshDataInstance siatkaZajec;
     bool zajeciaAktywne;
+    float przypomnienieSprzetuPo;
     bool[] wZawodach;
     BraxObozRuchLigi[] ruchZawodow;
     int sprawdzonaKlatka=-1;
@@ -401,18 +402,35 @@ public sealed partial class BraxObozLiga
         P proba=state.plan[state.etap];
         // The oval belongs to the shared 4+4+2 heats, never an invisible solo run.
         if(proba==P.Petla||!BraxObozPlan.MoznaWykonacProbe(i,proba))return false;
+        bool blokujeGracz=false;
         for(int n=0;n<miejscaZajec.Count;n++)
         {
             var slot=miejscaZajec[(n+i*3)%miejscaZajec.Count];
-            if(slot.proba!=(proba==P.Technika?P.Worki:proba)||slot.wlasciciel>=0||!slot.obiekt||!slot.obiekt.gameObject.activeInHierarchy||ZajetePrzezGracza(slot)||!zajecRuch[i].MaKlip(slot.klip))continue;
+            if(slot.proba!=(proba==P.Technika?P.Worki:proba)||slot.wlasciciel>=0||!slot.obiekt||!slot.obiekt.gameObject.activeInHierarchy||!zajecRuch[i].MaKlip(slot.klip))continue;
             bool shared=false;
             foreach(var other in miejscaZajec)if(other.wlasciciel>=0&&(other.obiekt==slot.obiekt&&(slot.proba==P.Fale||slot.proba==P.Rower)))shared=true;
             if(shared)continue;
+            if(ZajetePrzezGracza(slot))
+            {
+                // Only a waiting athlete with a reachable, otherwise free
+                // station can ask the player to move. Try alternatives first.
+                if(!blokujeGracz&&slot.stacja&&slot.stacja.isActiveAndEnabled&&walka&&walka.gracz&&!walka.gracz.Paused&&
+                    !walka.gracz.BlokadaObozu&&!walka.gracz.seat&&!Gracz.Przejete&&!BraxMinigra.Trwa&&
+                    !BraxObozWyscig.Trwa&&!BraxObozCwiczenie.Trwa&&!BraxObozWahadlo.Trwa&&
+                    Time.time>=przypomnienieSprzetuPo&&T.UkonczylProbe(T.zawodnik,proba,dzienZajec)&&
+                    TrasaDo(i,slot.dojscie))blokujeGracz=true;
+                continue;
+            }
             if(slot.worek&&!UstawOdlegloscWorka(i,slot))continue;
             if(!TrasaDo(i,slot.dojscie))continue;
             slot.wlasciciel=i;state.miejsce=slot;state.czas=state.droga=state.bezPostepu=0;state.cykle=state.trafienia=0;state.kontakt=false;state.maPiesc=false;
             state.sprzetPrzygotowany=state.blednaPodpora=false;state.odleglosc=float.PositiveInfinity;state.obciazenieCyklu=0;
             return true;
+        }
+        if(blokujeGracz)
+        {
+            przypomnienieSprzetuPo=Time.time+12f;
+            BraxSport.Pokaz("ODEJDŹ OD SPRZĘTU · "+T.Imie(i)+" CZEKA",3f);
         }
         return false;
     }

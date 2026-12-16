@@ -56,7 +56,7 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
     BraxObozPrzeciaganie para;
     Quaternion obrotLadunku;
     const float DystansPrzenoszenia=1.8f*K;
-    Vector3 pozycjaOpony;
+    Vector3 pozycjaOpony, osOpony;
     Quaternion obrotOpony;
     Mesh rowerOryginal,rowerRuch;
     Vector3[] startPedalow,wierzcholkiPedalow,startNormalnych,normalnePedalow;
@@ -184,6 +184,8 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         {
             if(index<0||obiekt.opony==null||obiekt.obrysyOpon==null||index>=obiekt.obrysyOpon.Length||index>=obiekt.opony.Length||!obiekt.opony[index])return false;
             obiekt.opona=obiekt.opony[index];obiekt.obrysOpony=obiekt.obrysyOpon[index];
+            if(obiekt.obrysOpony.extents.y<=0f || obiekt.obrysOpony.extents.z<=0f ||
+                !udoL || !udoP || !kolanoL || !kolanoP)return false;
         }
         if(nazwa=="FALE"&&!obiekt.liny)return false;
         if(nazwa=="ROWER"&&!obiekt.Naped&&(!obiekt.rower||!obiekt.zrodloPedalow||obiekt.czesciPedalow==null||
@@ -226,6 +228,8 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         if(stacja.opona)
         {
             var b=stacja.obrysOpony;
+            osOpony=przod=przod.normalized;
+            gracz.transform.rotation=Quaternion.LookRotation(przod);
             kotwica=b.center-przod*(b.extents.z+.55f*K);
             kotwica.y=b.min.y;
             OdlaczKolizje(stacja.opona);
@@ -352,8 +356,13 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         if(stacja.opona)
         {
             var b=stacja.obrysOpony;
+            float r=b.extents.z,h=b.extents.y;
+            float skok=2f*(r+h),obejscie=r+.55f*K;
             obszar.Encapsulate(b);
-            obszar.Encapsulate(b.center+Vector3.up*b.extents.z);
+            obszar.Encapsulate(b.center+przod*skok+Vector3.up*(2f*Mathf.Sqrt(r*r+h*h)-h));
+            Include(b.center+przod*(skok+obejscie),.42f);
+            Include(b.center+bok*obejscie,.42f);
+            Include(b.center+przod*skok-bok*obejscie,.42f);
         }
         if(ruch=="BALE")
         {
@@ -447,7 +456,8 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         float faza=BraxMinigra.FazaRuchuSerii;
         bool wraca=(BraxMinigra.PelneCykleSerii&1)!=0;
         bool niesie=ruch=="BALE" && faza>1f/3f && faza<2f/3f;
-        Probkuj(niesie && !wraca ? 1f-faza : faza);
+        if(stacja.opona)PrzetoczOpone(faza);
+        else Probkuj(niesie && !wraca ? 1f-faza : faza);
         if(ruch=="BALE")
         {
             float marsz=Mathf.SmoothStep(0f,1f,Mathf.Clamp01(3f*faza-1f));
@@ -476,16 +486,6 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
             para.Krok(gracz.transform,stopaL,stopaP,chwytL.Srodek(BraxObozPrzeciaganie.LewyChwytBraxa),
                 chwytP.Srodek(BraxObozPrzeciaganie.ChwytBraxa),faza);
         }
-        if(stacja.opona)
-        {
-            var b=stacja.obrysOpony;
-            float kat=180f*(BraxMinigra.PelneCykleSerii-BraxMinigra.PowrotyOpony+faza);
-            float rad=kat*Mathf.Deg2Rad;
-            float wysokosc=b.extents.z*Mathf.Abs(Mathf.Sin(rad))+b.extents.y*Mathf.Abs(Mathf.Cos(rad));
-            var obrot=Quaternion.AngleAxis(kat,Vector3.Cross(Vector3.up,stacja.kierunekSprzetu));
-            Vector3 srodek=b.center+Vector3.up*(wysokosc-b.extents.y);
-            stacja.opona.SetPositionAndRotation(srodek+obrot*(pozycjaOpony-b.center),obrot*obrotOpony);
-        }
         if(ruch=="ROWER" && glowa)
         {
             czasJazdy+=Time.deltaTime;
@@ -506,6 +506,80 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
         frame.Encapsulate(lewa.position);frame.Encapsulate(prawa.position);
         if(glowa)frame.Encapsulate(glowa.position+Vector3.up*.25f*K);
         kadr.Show(gracz,frame,offsetKamery,bazaKadru);
+    }
+
+    // Do pionu punktem podparcia jest bliższa podłożu krawędź bieżnika.
+    // Po przekroczeniu pionu ciężar przechodzi na drugą krawędź.
+    static Vector2 TorOpony(float r,float h,float kat)
+    {
+        float sin=Mathf.Sin(kat),cos=Mathf.Cos(kat);
+        float droga=r*(1f-cos)+h*(kat<=Mathf.PI*.5f ? sin : 2f-sin);
+        return new Vector2(droga,r*Mathf.Abs(sin)+h*Mathf.Abs(cos));
+    }
+
+    void PrzetoczOpone(float faza)
+    {
+        Bounds b=stacja.obrysOpony;
+        float r=b.extents.z,h=b.extents.y,skok=2f*(r+h),odstep=r+.55f*K;
+        // Zawodnik obchodzi leżącą oponę. Cofnięcie nie zmienia strony.
+        int przewroty=BraxMinigra.PelneCykleSerii-BraxMinigra.PowrotyOpony;
+        // Po ostatnim przewrocie zostań po stronie pchającego.
+        if(BraxMinigra.PelneCykleSerii>=stacja.LiczbaCykli){przewroty--;faza=1f;}
+        bool odwrotnie=(przewroty&1)!=0;
+        Vector3 przod=odwrotnie ? -osOpony : osOpony;
+        Vector3 bok=Vector3.Cross(Vector3.up,przod);
+        Vector3 baza=b.center+(odwrotnie?osOpony*skok:Vector3.zero)-Vector3.up*h;
+        float kat=(odwrotnie?1f-faza:faza)*Mathf.PI;
+        Vector2 torOpony=TorOpony(r,h,kat);
+        Vector3 srodek=b.center+osOpony*torOpony.x+Vector3.up*(torOpony.y-h);
+        var obrot=Quaternion.AngleAxis(kat*Mathf.Rad2Deg,Vector3.Cross(Vector3.up,osOpony));
+        stacja.opona.SetPositionAndRotation(srodek+obrot*(pozycjaOpony-b.center),obrot*obrotOpony);
+
+        float obejscie=BraxMinigra.ObejscieOpony;
+        if(obejscie>=0f)
+        {
+            float a=obejscie*Mathf.PI;
+            Vector3 promien=przod*Mathf.Cos(a)+bok*Mathf.Sin(a);
+            Vector3 styczna=bok*Mathf.Cos(a)-przod*Mathf.Sin(a);
+            float zwrot=Mathf.Clamp01(Mathf.Min(obejscie,1f-obejscie)*6f);
+            gracz.transform.SetPositionAndRotation(baza+promien*odstep,Quaternion.LookRotation(Vector3.Slerp(-promien,styczna,zwrot)));
+            brax.KrokBiegowy(Mathf.PI*odstep/(BraxMinigra.CzasObejsciaOpony*K),Time.deltaTime);
+            return;
+        }
+        float przesuniecie=faza<=.5f ? 2f*r*(1f-Mathf.Cos(faza*Mathf.PI)) :
+            2f*r+2f*h*(1f-Mathf.Sin(faza*Mathf.PI));
+        Vector3 punkt=baza+przod*(przesuniecie-odstep);
+        var korekta=odwrotnie?Quaternion.AngleAxis(180f,Vector3.up):Quaternion.identity;
+        gracz.transform.SetPositionAndRotation(punkt+korekta*(polozeniePozy-kotwica),Quaternion.LookRotation(przod));
+        Probkuj(faza);
+        float u=przesuniecie/skok*3f;
+        void Krok(Transform udo,Transform kolano,Transform stopa,float opoznienie)
+        {
+            float t=Mathf.Repeat(u+opoznienie,1f);
+            float ruch=Mathf.Clamp01(t*2f);
+            float wyskok=Mathf.Sin(Mathf.PI*ruch);
+            float krok=(Mathf.SmoothStep(0f,1f,ruch)-t-.25f)*skok/3f;
+            float waga=Mathf.Clamp01(Mathf.Min(u,3f-u)*4f);
+            var rotacja=stopa.rotation;
+            var cel=stopa.position+(przod*krok+Vector3.up*(.10f*K*wyskok*wyskok))*waga;
+            BraxObozPosilek.Ustaw(udo,kolano,stopa,cel,przod);
+            stopa.rotation=rotacja;
+        }
+        Krok(udoL,kolanoL,stopaL,0f);
+        Krok(udoP,kolanoP,stopaP,.5f);
+        // Prowadź dłonie ku bieżnikowi do chwili puszczenia opony.
+        float chwyt=1f-Mathf.SmoothStep(0f,1f,(faza-.57f)/.14f);
+        if(chwyt<=0f)return;
+        void Podeprzyj(Transform ramie,Transform lokiec,Transform dlon,Dlon reka)
+        {
+            Vector3 palce=reka.Srodek(.015f);
+            Vector3 lokalnie=Quaternion.Inverse(obrot)*(palce-srodek);
+            Vector3 doObreczy=Vector3.ProjectOnPlane(lokalnie,Vector3.up).normalized;
+            Vector3 brzeg=doObreczy*r+Vector3.up*Mathf.Clamp(lokalnie.y,-h,h);
+            ProwadzDlon(ramie,lokiec,dlon,(srodek+obrot*brzeg-palce)*chwyt);
+        }
+        Podeprzyj(barkL,przedramieL,lewa,chwytL);
+        Podeprzyj(barkP,przedramieP,prawa,chwytP);
     }
 
     void ObrocPedaly(float faza)
@@ -608,9 +682,10 @@ public sealed class BraxObozRuchStanowiska : MonoBehaviour
                     if(ruchomeKolizje[i])ruchomeKolizje[i].enabled=kolizjeWlaczone[i];
             ruchomeKolizje=null;kolizjeWlaczone=null;kadr.Reset();
             if(brax)brax.NaStanowisku=false;
-            if(gracz && gracz.body && gracz.view)
+            if(gracz && gracz.body)
             {
-                gracz.TravelTo(powrot,obrotPowrotu.eulerAngles.y+180f);
+                if(gracz.view)gracz.TravelTo(powrot,obrotPowrotu.eulerAngles.y+180f);
+                else gracz.transform.SetPositionAndRotation(powrot,obrotPowrotu);
                 gracz.body.enabled=poprzedniKontroler;
             }
             if(stacja.Naped)stacja.UstawKorbe(0f,0);

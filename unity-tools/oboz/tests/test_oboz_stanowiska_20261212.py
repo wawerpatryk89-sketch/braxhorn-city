@@ -21,6 +21,48 @@ def number(pattern, text):
 
 
 class TrainingStations(unittest.TestCase):
+    def test_tire_turns_over_the_ground_edge_and_fits_two_real_lanes(self):
+        src=read("ObozRuchStanowiska")
+        self.assertIn("r*(1f-cos)+h*(kat<=Mathf.PI*.5f ? sin : 2f-sin)",src)
+        self.assertIn("r*Mathf.Abs(sin)+h*Mathf.Abs(cos)",src)
+        self.assertIn("b.center+osOpony*torOpony.x+Vector3.up*(torOpony.y-h)",src)
+        self.assertIn("BraxMinigra.PelneCykleSerii-BraxMinigra.PowrotyOpony",src)
+        self.assertIn("gracz.transform.SetPositionAndRotation(baza+promien*odstep",src)
+        self.assertIn("brax.KrokBiegowy(",src)
+        self.assertIn("stacja.opona.SetPositionAndRotation(pozycjaOpony,obrotOpony)",src)
+        scene=(EDIT / "BraxObozTrainingStations.cs").read_text().split('Station("Opony',1)[1].split('Station("',1)[0]
+        width,length=map(int,re.search(r',([0-9]+),([0-9]+),t=>',scene).groups())
+        diameter,height=map(float,re.search(r'new Vector3\(([0-9.]+)f,([0-9.]+)f,',scene).groups())
+        lane=number(r'new\[\]\{\-([0-9.]+)f,',scene)
+        r,h=diameter/2,height/2
+        distance=2*(r+h)
+        orbit=r+number(r'odstep=r\+([0-9.]+)f\*K',src)
+        self.assertLess(orbit+.4,min(lane,width/2-lane,length/2-distance))
+        for i in range(97):
+            angle=math.pi*i/96
+            s,c=math.sin(angle),math.cos(angle)
+            z=r*(1-c)+h*(s if i<=48 else 2-s)
+            y=r*abs(s)+h*abs(c)
+            corners=[(z+x*c+v*s,y-x*s+v*c) for x in (-r,r) for v in (-h,h)]
+            self.assertAlmostEqual(min(p[1] for p in corners),0)
+            edge=r if i<=48 else r+2*h
+            self.assertLess(min(math.hypot(a-edge,b) for a,b in corners),1e-6)
+            self.assertGreaterEqual(z,0)
+            self.assertLessEqual(z,distance+1e-6)
+            if i==96:self.assertAlmostEqual(z,distance)
+
+    def test_tire_rollback_and_walk_do_not_accept_an_extra_action(self):
+        game=read("Minigra")
+        self.assertIn("if(cofanieOpony || pozostaloObejscia>0f",game)
+        self.assertIn("proby+1<cel && !PrzedObejsciem",game)
+        self.assertIn('if(seria.ruch=="OPONA" && !drugaFaza && !powrotOpony)',game)
+        self.assertIn("OcenFaze(false,true)",game)
+        update=game.split("void Update()",1)[1]
+        walk=update.index("if(pozostaloObejscia>0f)")
+        self.assertLess(update.index("gracz.Paused"),walk)
+        self.assertLess(update.index("return;",walk),update.index("czekanieNaRuch+=Time.deltaTime"))
+        self.assertIn("Przerwij();",game.split('string opis=KoniecOpony?',1)[1].split('return;',1)[0])
+
     def test_pedal_path_and_bar_share_the_rider_coordinate_frame(self):
         model=(EDIT / "BraxObozSilownia.cs").read_text()
         poses=(TOOLS / "animacje/blender/serie_obozu.py").read_text()
