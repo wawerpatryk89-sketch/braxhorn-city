@@ -182,14 +182,15 @@ public static class BraxStatystyki
     /// Trafienie w worek obozu: ciosy dają siłę, kopnięcia technikę, każde trafienie trochę kondycji.
     /// Kosztuje 0,6 energii, bez energii worek już nie podnosi statystyk. Zapis co 10 trafień (nie przy każdym ciosie).
     /// </summary>
-    public static void Worek(bool kop)
+    public static bool Worek(bool kop)
     {
+        if(!BraxObozPlan.MoznaZapisacProbe(BraxObozPlan.Liga.zawodnik,BraxLigaTabela.Proba.Worki))return false;
         const float koszt = .6f;
         Odnow();
         if (D.energia < koszt)
         {
             if (Time.unscaledTime > ostatniKomunikatWorka) { ostatniKomunikatWorka = Time.unscaledTime + 8f; BraxSport.Pokaz("WOREK · ZA MAŁO ENERGII · ŚPIJ W DOMKU", 2.5f); }
-            return;
+            return false;
         }
         D.energia -= koszt;
         int g = kop ? (int)Stat.Technika : (int)Stat.Sila;
@@ -199,6 +200,7 @@ public static class BraxStatystyki
         SprawdzCiosy();
         if (++trafieniaWorka % 10 == 0) Zapisz();
         Zmiana?.Invoke();
+        return true;
     }
     static int trafieniaWorka; static float ostatniKomunikatWorka;
 

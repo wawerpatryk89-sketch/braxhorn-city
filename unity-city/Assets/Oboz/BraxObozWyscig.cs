@@ -21,6 +21,8 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     public BraxObozTorBiegu Tor=>tor??(tor=new BraxObozTorBiegu(sprint,a,b,srodekZ,szerokosc,odcinki));
     BraxObozTorBiegu tor;
     BraxObozProbaBiegowa proba;
+    BraxObozPlan.ProbaTreningowa punktacja;
+    BraxLigaTabela.Proba Konkurencja=>sprint?BraxLigaTabela.Proba.Sprint:BraxLigaTabela.Proba.Petla;
     readonly BraxObozKadr kamera=new BraxObozKadr();
     Vector3 powrot;
     Quaternion obrot,osBraxa,osNyxy;
@@ -73,9 +75,10 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     public bool Wykonaj(Vector3 p)
     {
         if(string.IsNullOrEmpty(Kontekst(p)))return false;
+        bool punktowana=BraxObozPlan.MoznaZapisacProbe(BraxObozPlan.Liga.zawodnik,Konkurencja);
         if(BraxObozInstrukcja.Przed(this,gracz,sprint?BraxObozInstrukcja.Typ.Sprint:BraxObozInstrukcja.Typ.Okrazenie,
-            ()=>Wykonaj(gracz.transform.position)))return true;
-        if(!BraxStatystyki.MaEnergie()){BraxSport.Pokaz("ZA MAŁO ENERGII",2f);return true;}
+            ()=>Wykonaj(gracz.transform.position),punktowana))return true;
+        if(punktowana&&!BraxStatystyki.MaEnergie()){BraxSport.Pokaz("ZA MAŁO ENERGII",2f);return true;}
         var tabela=BraxObozPlan.Liga;
         var uczestnicy=sprint?new[]{tabela.zawodnik,tabela.partner}:Liga.Startujacy(this,BraxObozTorBiegu.Pasy);
         return RozpocznijBieg(uczestnicy,null,false);
@@ -107,6 +110,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         if(!nyxa.ZajmijBieg()){WznowObwodPartnera();return false;}
         powrot=gracz.transform.position;obrot=gracz.transform.rotation;
         seriaPlanu=plan;
+        punktacja=new BraxObozPlan.ProbaTreningowa(Konkurencja);
         int graczNaStarcie=System.Array.IndexOf(numeryStarterow,BraxObozPlan.Liga.zawodnik);
         proba=new BraxObozProbaBiegowa(Tor,3f,numeryStarterow,pasy,graczNaStarcie);
         foreach(var biegacz in proba.Starterzy)
@@ -233,17 +237,6 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
             Ustaw(0,proba.Gracz,gracz.transform,brax.poza.transform,startBraxa,osBraxa,dt);
             Ustaw(1,proba.Rywal,nyxa.transform,nyxa.poza.transform,startNyxy,osNyxy,dt);
         }
-        if(proba.MaGracza&&proba.Gracz.Meta>=0&&!zapis)
-        {
-            zapis=true;
-            if(!proba.Gracz.WynikZapisany)
-            {
-                rekord=BraxStatystyki.ZapiszCzasObozu(Dyscyplina,(float)proba.Gracz.Meta);
-                BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
-                BraxObozPlan.Bieg((float)Tor.Dystans);
-                BraxStatystyki.Dodaj(BraxStatystyki.Stat.Kondycja,sprint?2f:5f);
-            }
-        }
         // Persist each measured finish, including NPC-only heats and a
         // partner who crossed the line before the player.
         int naMecie=0;
@@ -251,7 +244,19 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         if(naMecie>odnotowaneMety)
         {
             odnotowaneMety=naMecie;
-            BraxObozPlan.Wyscig(proba);
+            bool metaGracza=proba.MaGracza&&proba.Gracz.Meta>0&&!zapis;
+            bool nowaMeta=metaGracza&&!proba.Gracz.WynikZapisany;
+            if(metaGracza)zapis=true; // Także w próbie bez punktów czekamy na resztę.
+            if(punktacja.Punktowana)BraxObozPlan.Wyscig(proba);
+            // Plan potwierdza przyjęcie nowej mety, także po sprawdzeniu pary.
+            // Powtórka przerwanej serii zachowuje już opłacone wyniki.
+            if(nowaMeta&&proba.Gracz.WynikZapisany)
+            {
+                rekord=BraxStatystyki.ZapiszCzasObozu(Dyscyplina,(float)proba.Gracz.Meta);
+                BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
+                BraxObozPlan.Bieg((float)Tor.Dystans);
+                BraxStatystyki.Dodaj(BraxStatystyki.Stat.Kondycja,sprint?2f:5f);
+            }
         }
         if(proba.Koniec||proba.Limit)
         {
@@ -287,7 +292,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     {
         if(aktywny!=this)return;
         aktywny=null;
-        if(proba!=null)BraxObozPlan.Wyscig(proba);
+        if(proba!=null&&punktacja.Punktowana)BraxObozPlan.Wyscig(proba);
         if(!sprint&&Liga&&numeryStarterow!=null)
             for(int i=0;i<numeryStarterow.Length;i++)Liga.OddajPoBiegu(numeryStarterow[i],proba.Starterzy[i].Meta>=0);
         if(nyxa)nyxa.OddajBieg(sprint);

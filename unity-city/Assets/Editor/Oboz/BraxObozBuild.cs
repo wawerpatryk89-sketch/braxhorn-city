@@ -228,17 +228,51 @@ public static class BraxObozBuild
         }
         finally { EditorSceneManager.CloseScene(scene, true); if (previous.IsValid()) SceneManager.SetActiveScene(previous); }
     }
+    // A saved scene with an unresolved MonoScript is a serialization
+    // failure, including inactive objects that can be enabled later.
+    static void CheckSavedScripts(Scene scene, GameObject[] roots)
+    {
+        var missing = new List<string>();
+        foreach (var root in roots)
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                int count = GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject);
+                if (count > 0)
+                    missing.Add(AnimationUtility.CalculateTransformPath(t, null) + " (" + count + ")");
+            }
+        if (missing.Count > 0)
+            throw new InvalidOperationException("OBOZ_SCENE_SERIALIZATION: " + scene.path +
+                " brak skryptów na obiektach " + string.Join(", ", missing));
+        Debug.Log("OBOZ_SCENE_SERIALIZATION_OK " + scene.path + " missing_scripts=0");
+    }
+
+    static void InspectStart()
+    {
+        var start = EditorSceneManager.OpenScene(StartScene, OpenSceneMode.Additive);
+        try
+        {
+            var roots = start.GetRootGameObjects();
+            CheckSavedScripts(start, roots);
+            if (!roots.Any(r => r.GetComponentsInChildren<BraxStart>(true)
+                .Any(loader => loader.enabled && loader.gameObject.activeInHierarchy)))
+                throw new InvalidOperationException("OBOZ_SCENE_SERIALIZATION: brak aktywnego BraxStart");
+        }
+        finally { EditorSceneManager.CloseScene(start, true); }
+    }
+
     static BraxObozValidation.Report InspectReview()
     {
+        InspectStart();
         var previous = SceneManager.GetActiveScene();
         var scene = EditorSceneManager.OpenScene(BraxObozActors.ScenePath, OpenSceneMode.Additive);
         try
         {
+            // Validation creates temporary objects for the bike. Keep them off
+            // the previous scene so exporting cannot observe unsaved review data.
+            if (!SceneManager.SetActiveScene(scene))
+                throw new InvalidOperationException("Nie można aktywować sceny kontroli Obozu");
             var roots = scene.GetRootGameObjects();
-            foreach (var root in roots)
-                foreach (var t in root.GetComponentsInChildren<Transform>(true))
-                    if (GameObjectUtility.GetMonoBehavioursWithMissingScriptCount(t.gameObject) != 0)
-                        BraxBuildQuality.Warn("Brak skryptu w scenie testowej: " + t.name);
+            CheckSavedScripts(scene, roots);
             if (roots.SelectMany(r => r.GetComponentsInChildren<BraxGymPlayer>(true)).Count() != 1 ||
                 roots.SelectMany(r => r.GetComponentsInChildren<Camera>(true)).Count() != 1)
                 BraxBuildQuality.Warn("Obóz wymaga jednego gracza i jednej kamery — raport tylko do odbioru");

@@ -13,15 +13,19 @@ from __future__ import annotations
 import hashlib
 import json
 import sys
-import urllib.parse
-import urllib.request
 from pathlib import Path
+
+# Run directly from nowe/ or import as a module in the offline checks.
+sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
+try:
+    from facility_public_materials import fetch_bytes, install_verified, official_bytes
+finally:
+    sys.path.pop(0)
 
 ROOT = Path(__file__).resolve().parents[3]
 BASE = ROOT / "unity-city/Assets/Source/Public/Oboz/nowe"
 PALETA = Path(__file__).resolve().parent / "gen/paleta.json"
 ROLE = {"Color": ("Diffuse", "diffuse", "diff", "coll1", "col_1"), "NormalGL": ("nor_gl",), "Roughness": ("Rough", "rough")}
-HOSTY = ("api.polyhaven.com", "dl.polyhaven.org")
 
 
 def guid(rel):
@@ -41,17 +45,7 @@ def meta_folderu(f: Path):
 
 
 def pobierz(url, limit=40_000_000):
-    u = urllib.parse.urlparse(url)
-    if u.scheme != "https" or u.netloc not in HOSTY:
-        raise ValueError("Niedozwolony adres: " + url)
-    req = urllib.request.Request(url, headers={"User-Agent": "BraxhornUnity6-ObozNowe/1"})
-    with urllib.request.urlopen(req, timeout=120) as r:
-        if urllib.parse.urlparse(r.geturl()).netloc not in HOSTY:
-            raise ValueError("Nieoczekiwane przekierowanie")
-        dane = r.read(limit + 1)
-    if len(dane) > limit:
-        raise ValueError("Plik za duży")
-    return dane
+    return fetch_bytes(url, limit, timeout=120, agent="BraxhornUnity6-ObozNowe/1")
 
 
 def tekstury():
@@ -69,15 +63,17 @@ def main():
         for rola, klucze in ROLE.items():
             cel = folder / (rola + ".jpg")
             meta_pliku(cel)
-            if tylko_meta or cel.exists():
+            if tylko_meta:
                 continue
             wiersz = next((api[k]["2k"]["jpg"] for k in klucze if k in api and "2k" in api[k] and "jpg" in api[k]["2k"]), None)
             if not wiersz:
                 print(f"::warning::OBÓZ nowe: brak mapy {rola} 2K dla {tid} w Poly Haven — materiał bez tej mapy"); continue
+            if cel.is_file() and official_bytes(cel.read_bytes(), wiersz):
+                continue
             dane = pobierz(wiersz["url"])
-            if len(dane) != int(wiersz.get("size", -1)) or hashlib.md5(dane).hexdigest() != wiersz.get("md5"):
+            if not official_bytes(dane, wiersz):
                 raise ValueError(f"Poly Haven: rozmiar/MD5 nie zgadza się: {tid} {rola}")
-            cel.write_bytes(dane)
+            install_verified(cel, dane)
             raport.append({"id": tid, "rola": rola, "url": wiersz["url"], "bajty": len(dane), "sha256": hashlib.sha256(dane).hexdigest()})
     if not tylko_meta:
         (ROOT / "unity-city/oboz-nowe-polyhaven.json").write_text(json.dumps({"licencja": "CC0-1.0", "pliki": raport}, indent=1))

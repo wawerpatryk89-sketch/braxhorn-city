@@ -498,9 +498,9 @@ public sealed class BraxPojedynek3D
         public readonly Zone Region;
         public readonly Move Attack;
         public readonly bool Blocked;
-        public readonly int Limb;
-        public ContactEvent(Zone region,Move attack,bool blocked,int limb)
-        { Region=region; Attack=attack; Blocked=blocked; Limb=limb; }
+        public readonly int Limb,SwingIndex;
+        public ContactEvent(Zone region,Move attack,bool blocked,int limb,int swingIndex)
+        { Region=region; Attack=attack; Blocked=blocked; Limb=limb; SwingIndex=swingIndex; }
     }
     ContactEvent DetectContact(int side)
     {
@@ -533,7 +533,7 @@ public sealed class BraxPojedynek3D
             bool blocked=b.Player.Blocks(zone);
             if(!f.Register(n,blocked))continue;
             a.Touch(k);
-            result=new ContactEvent(zone,attack,blocked,k);
+            result=new ContactEvent(zone,attack,blocked,k,n);
             break;
         }
         a.Remember();
@@ -550,9 +550,14 @@ public sealed class BraxPojedynek3D
         f.Damage(hit.Attack.Damage,practice);
         // Interrupts clear the old move and its pending input on this side only.
         if(f.Hp<=0f){other.Play("KO",State.Out);return;}
-        if(hit.Attack==this[side].Style.Special || (hit.Attack.Damage>=11f && f.Hp<35f && !practice))
+        // Falling makes the receiver untargetable. Launch only on contact with
+        // the final swing, even when an earlier strike missed or was blocked.
+        bool special=hit.Attack==this[side].Style.Special;
+        bool knockdown=special ? hit.SwingIndex==hit.Attack.Swings.Length-1
+                               : hit.Attack.Damage>=11f && f.Hp<35f && !practice;
+        if(knockdown)
         {
-            other.Fly=hit.Attack==this[side].Style.Special;
+            other.Fly=special;
             other.Play(other.Fly?"FLY":"FALL",State.Falling); return;
         }
         bool combo=hit.Attack==this[side].Style.Combo;

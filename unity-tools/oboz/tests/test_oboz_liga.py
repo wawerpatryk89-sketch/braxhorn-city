@@ -80,6 +80,34 @@ class League(unittest.TestCase):
         self.assertNotIn('ZOMBIE', af.FIGHTERS)
         self.assertNotIn('LWICA', af.FIGHTERS)
 
+    def test_selection_releases_spectator_and_never_stacks_a_reserve_on_a_controller(self):
+        league = ''.join(src('BraxObozLiga').split())
+        bouts = ''.join(src('BraxObozLigaWalki').split())
+        manual = league.split('publicboolWybierz(',1)[1].split('voidZachowajPozycje(',1)[0]
+        self.assertLess(manual.index('OddajOczekiwanie(i)'), manual.index('ZachowajPozycje(i,gracz)'))
+        self.assertLess(manual.index('ZachowajPozycje(i,gracz)'), manual.index('Obsada(true)'))
+        transfer = league.split('voidZachowajPozycje(',1)[1].split('publicvoidUstawTurniej(',1)[0]
+        self.assertIn('if(wybrany==gra||wybrany==rywal)return;', transfer)
+        self.assertIn('miejsca[gra]=miejsca[wybrany]', transfer)
+        self.assertIn('kierunki[gra]=kierunki[wybrany]', transfer)
+        self.assertIn('Partner.transform.SetPositionAndRotation(miejsca[wybrany],kierunki[wybrany])', transfer)
+        for change in (league.split('publicvoidUstawTurniej(',1)[1], bouts.split('publicboolUstawSparing(',1)[1]):
+            self.assertLess(change.index('OddajOczekiwanie(next)'), change.index('ZachowajPozycje(next)'))
+            self.assertLess(change.index('ZachowajPozycje(next)'), change.index('T.partner=next'))
+            self.assertLess(change.index('T.partner=next'), change.index('Obsada(true)'))
+
+    def test_fighters_and_spectators_can_pass_at_the_ring(self):
+        routes = ''.join(src('BraxObozLigaZajecia').split())
+        approach = routes.split('publicboolPodejdzDoBiegu(',1)[1].split('boolWolnyKrokDojscia(',1)[0]
+        self.assertIn('!ScenaDnia&&state.bezPostepu>=.2f&&(ZawodnikWalczy(i)||oczekujaNaWalke[i])', approach)
+        self.assertIn('!WolnyKrokDojscia(i,obejscie,', approach)
+        # Passers-by are still subject to the same 64 cm body spacing.
+        self.assertIn('sqrMagnitude<.64f*.64f*K*K', routes)
+        bouts = ''.join(src('BraxObozLigaWalki').split())
+        places = bouts.split('voidPrzygotujOczekiwanie()',1)[1].split('boolZacznijWalkeNpc(',1)[0]
+        self.assertLess(places.index('if(m.wejscie&&m.wejscie.przed)p.y=m.wejscie.przed.position.y'),
+                        places.index('Wolne(refp)'))
+
     def test_every_station_has_a_score(self):
         hooks = src('BraxObozTrainingStation')
         motions = set(re.findall(r'new Seria\(.*?,"([A-Z_]+)"\)', hooks))

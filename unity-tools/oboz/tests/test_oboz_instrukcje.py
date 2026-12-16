@@ -122,6 +122,91 @@ class PerActivityInstructions(unittest.TestCase):
         self.assertIn("nie zapisuje rekordu", bag)
         self.assertIn("niepełna próba nie zalicza całego zadania", card)
 
+    def test_treadmill_minimum_is_elapsed_time_and_score_is_paced_time(self):
+        game = source("BraxObozBieznia")
+        stop = body(game, "void Stop()")
+        seconds = int(re.search(r"if\(seconds>=(\d+)f\)", stop)[1])
+        stage = int(re.search(r"StageSeconds=(\d+)f", game)[1])
+        self.assertIn("100f*matchedSeconds", stop)
+        tick = body(game, "void Tick(")
+        self.assertLess(tick.index("if(czekaNaKrok)"), tick.index("seconds+=step"))
+        self.assertIn("if(InTempo)matchedSeconds+=step", tick)
+        card = source("BraxObozInstrukcja").split("case Typ.Bieznia:",1)[1].split("case Typ.Sprint:",1)[0]
+        self.assertIn(f"co najmniej {seconds} s od pierwszego kroku", card)
+        self.assertIn(f"co {stage} s", card)
+        self.assertIn("czas w zielonym zakresie", card)
+
+    def test_practice_releases_controls_before_returning_without_rewards(self):
+        for component,method,release,effect in (
+            ("BraxObozCwiczenie","void ZjazdLiny(","Zwolnij();","BraxStatystyki.ZapiszCzasObozu"),
+            ("BraxObozCwiczenie","void ZakonczDrazek(","Zwolnij();","BraxStatystyki.ZapiszDrazek"),
+            ("BraxObozCwiczenie","void ZakonczSkakanke(","Zwolnij();","BraxStatystyki.ZapiszSkakanke"),
+            ("BraxObozWahadlo","void RozliczUnik(","ZakonczSerie();","BraxStatystyki.Dodaj"),
+        ):
+            with self.subTest(method=method):
+                src=source(component)
+                start=body(src,"public bool Wykonaj(")
+                self.assertIn("new BraxObozPlan.ProbaTreningowa(",start)
+                self.assertLess(start.index("proba.Punktowana"),start.index("BraxStatystyki.MaEnergie"))
+                settle=body(src,method)
+                guard=settle.index("if(!proba.Punktowana)")
+                first_return=settle.index("return;",guard)
+                self.assertIn(release,settle[guard:first_return])
+                for operation in ("BraxObozPlan.Zmierz","BraxStatystyki.ZuzyjEnergie",effect):
+                    self.assertLess(first_return,settle.index(operation))
+        game=source("BraxObozBieznia")
+        stop=body(game,"void Stop()")
+        self.assertNotIn("BraxObozPlan.Bieg(",body(game,"void Tick("))
+        self.assertIn("proba.Punktowana&&!BraxStatystyki.MaEnergie()",body(game,"public bool Wykonaj("))
+        guard=stop.index("if(!proba.Punktowana)return;")
+        self.assertLess(stop.index("gracz.PrzywrocPoBiezni()"),guard)
+        for operation in ("BraxObozPlan.Bieg(","BraxObozPlan.Zmierz(","BraxStatystyki.ZuzyjEnergie","BraxStatystyki.Dodaj"):
+            self.assertLess(guard,stop.index(operation))
+
+    def test_optional_bag_and_partner_cards_use_their_actual_progress(self):
+        plan = source("BraxObozPlan")
+        circuit = source("BraxObozHarmonogram").split("P[] Obwod",1)[1].split("}",1)[0]
+        card = source("BraxObozInstrukcja")
+        for kind,task,event in (("Worki","Worki","Worek"), ("Techniki","Technika","Nyxa")):
+            with self.subTest(kind=kind):
+                self.assertNotIn("P."+task, circuit)
+                section = card.split("case Typ."+kind+":",1)[1].split("case Typ.",1)[0]
+                self.assertNotIn("planie dnia", section)
+                self.assertIn("BraxObozPlan.Postep(BraxObozPlan.Zadanie."+task+")", section)
+                self.assertIn("case Zadanie."+task+":",body(plan,"static string Postep("))
+                handler = body(plan,"static void "+event+"(")
+                self.assertIn("MoznaZapisacProbe(Liga.zawodnik, P."+task+")",handler)
+                self.assertIn("PostepLigi(P."+task,handler)
+
+    def test_timed_climb_includes_descent_and_pad_exit_discards_score(self):
+        movement = source("BraxObozCwiczenie")
+        rope = body(movement,"void AktualizujLine(")
+        self.assertLess(rope.index("zegarLiny += dt"),rope.index("if (zjazd)"))
+        self.assertIn('ZapiszCzasObozu("LINA",zegarLiny)',body(movement,"void ZjazdLiny("))
+        mini = source("BraxMinigra")
+        self.assertRegex(body(mini,"void RysujTarcze("),r'"ZAKOŃCZ".*?Przerwij\(\)')
+        self.assertIn("instancja.koniec = null",body(mini,"static void Przerwij()"))
+        card = source("BraxObozInstrukcja")
+        self.assertIn("zatrzymuje się na dole po trzecim",card.split("case Typ.Lina:",1)[1].split("case Typ.",1)[0])
+        self.assertIn("ZAKOŃCZ przerywa próbę bez zapisu",card.split("case Typ.Tarcze:",1)[1].split("case Typ.",1)[0])
+
+    def test_station_prompts_and_tournament_draws_match_controls(self):
+        card = source("BraxObozInstrukcja")
+        self.assertIn("DlaProby(typ,st.Punktowana)",body(card,"public static Profil DlaStanowiska"))
+        self.assertIn("Bez zapisu wyniku",body(card,"static Profil DlaProby("))
+        self.assertIn("public bool Punktowana => BraxObozPlan.MoznaZapisacProbe",source("BraxObozTrainingStation"))
+        self.assertIn('Przycisk(SkokTrasyRect(),"SKOCZ"',source("BraxMinigra"))
+        for kind in ("Skrzynie","Plotki"):
+            self.assertIn("SKOCZ",card.split("case Typ."+kind+":",1)[1].split("case Typ.",1)[0])
+        self.assertIn("bala lub worka",card)
+        self.assertIn("drugą stronę",card)
+        duel = source("BraxObozWalka")
+        self.assertIn("dzienMeczu == 7 && BraxObozPlan.Liga.formatTurnieju == 2 && playerWins == opponentWins",duel)
+        final = card.split("case Typ.Turniej:",1)[1].split("default:",1)[0]
+        self.assertIn("BraxObozPlan.Liga.formatTurnieju==2",final)
+        self.assertIn("W dniu 7",final)
+        self.assertIn("dogrywkę",final)
+
     def test_pending_verdicts_do_not_look_like_finished_tournament(self):
         trainer = source("BraxObozTrener")
         day = body(trainer, "void DzienLigi(")

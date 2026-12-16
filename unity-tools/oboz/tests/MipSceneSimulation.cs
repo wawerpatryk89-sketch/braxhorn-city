@@ -50,6 +50,7 @@ namespace UnityEngine
         public static Camera main;
         public Object targetTexture;
         public float farClipPlane, nearClipPlane;
+        public float fieldOfView = 58f, aspect = 16f / 9f;
     }
     public enum FindObjectsSortMode { None }
     public enum RuntimeInitializeLoadType { BeforeSceneLoad }
@@ -85,6 +86,8 @@ namespace UnityEngine
     }
     public static class Mathf
     {
+        public const float Deg2Rad = MathF.PI / 180f;
+        public static float Tan(float angle) => MathF.Tan(angle);
         public static int Clamp(int value, int lo, int hi) => Math.Clamp(value, lo, hi);
         public static int Max(int a, int b) => Math.Max(a, b);
         public static int RoundToInt(float value) => (int)MathF.Round(value);
@@ -92,7 +95,15 @@ namespace UnityEngine
         public static bool Approximately(float a, float b) => MathF.Abs(a - b) < .00001f;
     }
     public static class Physics
-    { public static bool CheckSphere(Vector3 p, float radius, int mask, QueryTriggerInteraction triggers) => false; }
+    {
+        public static float wallDistance = float.PositiveInfinity;
+        public static float lastRadius;
+        public static bool CheckSphere(Vector3 p, float radius, int mask, QueryTriggerInteraction triggers)
+        {
+            lastRadius = radius;
+            return wallDistance <= radius;
+        }
+    }
     public static class QualitySettings
     {
         static int mip;
@@ -154,6 +165,43 @@ static class MipSceneSimulation
         Check(QualitySettings.writes.Count == before + 1 && QualitySettings.writes[^1] == expected, message);
         Mip(expected, message + " (effective value)");
     }
+    static void CameraRadius(BraxObozGrafika camp)
+    {
+        int before = checks;
+        var camera = Camera.main = new GameObject("camp camera").AddComponent<Camera>();
+        foreach (float aspect in new[] { 16f / 9f, 20f / 9f, 21f / 9f })
+        {
+            camera.aspect = aspect;
+            Call(camp, "Kamery");
+            // Independent length of the ray from the camera to a frustum corner.
+            float halfHeight = .3f * MathF.Tan(29f * MathF.PI / 180f);
+            float corner = MathF.Sqrt(.3f * .3f + halfHeight * halfHeight * (1f + aspect * aspect));
+            float expected = MathF.Max(.5f, corner);
+            Check(Mathf.Approximately(Physics.lastRadius, expected), "wide corners and the configured minimum");
+            Check(Mathf.Approximately(camera.nearClipPlane, .3f), "open ground");
+            Physics.wallDistance = expected - .001f;
+            Call(camp, "Kamery");
+            Check(Mathf.Approximately(camera.nearClipPlane, .1f), "obstacle inside the outer corner");
+            Physics.wallDistance = expected + .149f;
+            Call(camp, "Kamery");
+            Check(Mathf.Approximately(Physics.lastRadius, expected + .15f), "release radius still uses open near");
+            Check(Mathf.Approximately(camera.nearClipPlane, .1f), "hysteresis prevents toggling");
+            Physics.wallDistance = expected + .151f;
+            Call(camp, "Kamery");
+            Check(Mathf.Approximately(camera.nearClipPlane, .3f), "return after passing the release radius");
+            Physics.wallDistance = float.PositiveInfinity;
+        }
+        camera.fieldOfView = 90f;
+        Call(camp, "Kamery");
+        Check(Physics.lastRadius > .8f, "a wider field of view increases the radius");
+        BraxObozWalka.Trwa = true;
+        camera.nearClipPlane = .17f;
+        Call(camp, "Kamery");
+        Check(Mathf.Approximately(camera.nearClipPlane, .17f), "fight camera retains its near plane");
+        BraxObozWalka.Trwa = false;
+        Camera.main = null;
+        Console.WriteLine("CAMP_CAMERA_RADIUS PASS checks=" + (checks - before));
+    }
     static void Main()
     {
         Application.isMobilePlatform = true;
@@ -167,6 +215,7 @@ static class MipSceneSimulation
         }
         BraxObozGrafika first = null;
         OneWrite(() => first = AddCamp(), 0, "first camp activation changes 1 to 0 once");
+        CameraRadius(first);
         UnityEngine.SceneManagement.SceneManager.Load(UnityEngine.SceneManagement.LoadSceneMode.Single);
         NoWrites(() => Tick(4), "scene-loaded shared and camp LateUpdates do not oscillate");
         foreach (BraxGrafika.Tryb mode in Enum.GetValues<BraxGrafika.Tryb>())

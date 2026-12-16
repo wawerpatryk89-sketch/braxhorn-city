@@ -79,8 +79,12 @@ class SprintPartner(unittest.TestCase):
         race = source("Wyscig")
         tick = between(race, "void Krok(Vector2", "void LateUpdate()")
         self.assertIn("foreach(varbinproba.Starterzy)if(b.Meta>0)naMecie++;", tick)
-        self.assertIn("if(naMecie>odnotowaneMety){odnotowaneMety=naMecie;"
-                      "BraxObozPlan.Wyscig(proba);}if(proba.Koniec||proba.Limit)", tick)
+        self.assertIn("if(naMecie>odnotowaneMety){odnotowaneMety=naMecie;",tick)
+        save="if(punktacja.Punktowana)BraxObozPlan.Wyscig(proba);"
+        self.assertLess(tick.index("odnotowaneMety=naMecie;"),tick.index(save))
+        self.assertLess(tick.index(save),tick.index("if(proba.Koniec||proba.Limit)"))
+        self.assertIn("if(proba!=null&&punktacja.Punktowana)BraxObozPlan.Wyscig(proba);",
+                      between(race,"void Zwolnij(bool meta)","static Rect Wyjscie"))
         self.assertIn("if(wynikCzas>=4f)Zwolnij(zapis);", tick)
 
     def test_retry_of_a_partial_daily_heat_does_not_charge_a_finisher_twice(self):
@@ -89,7 +93,12 @@ class SprintPartner(unittest.TestCase):
         self.assertIn("if(seriaPlanu&&BraxObozPlan.Liga.UkonczylProbe(biegacz.Uczestnik,"
                       "BraxLigaTabela.Proba.Petla,BraxObozPlan.Dzien))biegacz.WynikZapisany=true;", start)
         self.assertIn("odnotowaneMety=0;potwierdzPrzerwanieDo=0f;", start)
-        finish = between(race, "if(!proba.Gracz.WynikZapisany)", "}")
+        tick = between(race, "void Krok(Vector2", "void LateUpdate()")
+        before="boolnowaMeta=metaGracza&&!proba.Gracz.WynikZapisany;"
+        after="if(nowaMeta&&proba.Gracz.WynikZapisany)"
+        self.assertLess(tick.index(before), tick.index("BraxObozPlan.Wyscig(proba);"))
+        self.assertLess(tick.index("BraxObozPlan.Wyscig(proba);"), tick.index(after))
+        finish = between(tick,after,"}")
         for key in ("ZapiszCzasObozu(", "ZuzyjEnergie(", "BraxObozPlan.Bieg(", "BraxStatystyki.Dodaj("):
             self.assertIn(key, finish)
             self.assertEqual(race.count(key), 1)

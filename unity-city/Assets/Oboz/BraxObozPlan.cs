@@ -215,6 +215,23 @@ public static class BraxObozPlan
     public static bool MoznaZapisacProbe(int kto, P proba) => MoznaWykonacProbe(kto, proba) ||
         kto == Liga.zawodnik && !DzienTurniejowy && PoranekZakonczony && !TablicaPrzyjeta &&
         proba >= P.Sprint && proba < P.Sparing && !ProbaDnia(kto, proba) && WszyscyPoPosilku(Posilek.Sniadanie);
+
+    // Uprawnienie sprawdzamy przy wejściu i wyjściu. Próba rozpoczęta
+    // poza planem nie stanie się punktowana, gdy w międzyczasie minie posiłek.
+    public struct ProbaTreningowa
+    {
+        readonly int oboz,dzien,zawodnik;
+        readonly P konkurencja;
+        public ProbaTreningowa(P proba)
+        {
+            konkurencja=proba;
+            zawodnik=Liga.zawodnik;
+            oboz=Oboz;
+            dzien=MoznaZapisacProbe(zawodnik,proba)?Dzien:0;
+        }
+        public bool Punktowana=>dzien>0 && oboz==Oboz && dzien==Dzien && zawodnik==Liga.zawodnik &&
+            MoznaZapisacProbe(zawodnik,konkurencja);
+    }
     public static int ZajeciaWymagane => BraxObozHarmonogram.LiczbaZadan(Dzien);
     public static int ZajeciaWykonane => ZadaniaWykonane(Liga.zawodnik);
     public static string OpisZajec

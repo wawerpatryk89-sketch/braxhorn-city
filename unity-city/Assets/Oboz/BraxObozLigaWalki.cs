@@ -152,7 +152,7 @@ public sealed partial class BraxObozLiga
         if (wRingu || !BraxObozPlan.MoznaSparowac || next < 0 || ZawodnikWalczy(next) || ZawodnikWalczy(T.partner)) return false;
         OddajOczekiwanie(next);
         if (T.partner == next) return true;
-        PrzygotujPartneraDoInterakcji(); ZachowajPozycje(); ZwolnijZajecia(rywal); ZwolnijZajecia(next);
+        PrzygotujPartneraDoInterakcji(); ZachowajPozycje(next); ZwolnijZajecia(rywal); ZwolnijZajecia(next);
         T.partner = next; Obsada(true); BraxObozPlan.ZapiszTeraz(); return true;
     }
     void OddajOczekiwanie(int i)
@@ -169,6 +169,9 @@ public sealed partial class BraxObozLiga
             // Fixed distinct spectator marks leave the central entry aisle clear.
             float bok = i % 2 == 0 ? -1f : 1f;
             var p = m.transform.position + m.transform.right * bok * (m.obszar.x + 1.8f * K) + m.transform.forward * ((i / 2 - 2) * 1.2f * K);
+            // Spectators stand at the foot of the stairs. Wolne rejects
+            // targets more than 35 cm above the floor, including mat level.
+            if (m.wejscie && m.wejscie.przed) p.y = m.wejscie.przed.position.y;
             if (!Wolne(ref p) || !ZajmijDoBiegu(i, out var actor, out var motion, true)) continue;
             if (!DrogaDoBiegu(i, p)) { OddajPoBiegu(i); continue; }
             oczekiwanieWalk[i] = p; patrzaNaRing[i] = Quaternion.LookRotation(Vector3.ProjectOnPlane(m.transform.position - p, Vector3.up));

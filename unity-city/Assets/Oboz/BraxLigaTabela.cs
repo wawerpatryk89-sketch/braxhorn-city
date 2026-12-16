@@ -153,6 +153,9 @@ public sealed class BraxLigaTabela
     {
         if(p==Proba.Walki)return wygrane[kto]+remisy[kto]+przegrane[kto]>0;
         if(p==Proba.Sparing)return sparingi[kto]!=0||sparingiDrugie[kto]!=0;
+        // These two counters are saved after each hit. Only a completed
+        // session enters the journal and can be ranked for the day or week.
+        if(p==Proba.Worki||p==Proba.Technika)return dni[(int)p*Limit+kto]!=0;
         return Surowy(kto,p)>0||dni[(int)p*Limit+kto]!=0;
     }
     public bool MaWynik(int kto,Proba p)=>kto>=0&&kto<N&&p>=0&&p<=Proba.Walki&&Udzial(kto,p);

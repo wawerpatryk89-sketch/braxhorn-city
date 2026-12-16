@@ -22,8 +22,9 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
         {Rodzaj=rodzaj;Tytul=tytul;Cel=cel;Sterowanie=sterowanie;Zasady=zasady;Proba=proba;Wynik=wynik;}
     }
 
-    static string Liga=>" W dniach 1–5 liga zachowuje najlepszy wynik. Miejsca 1–"+BraxObozPlan.Liga.N+" dają "+BraxObozPlan.Liga.N+"–1 pkt; remis oznacza wspólne miejsce.";
-    const string Procent="Zapis: skuteczność w procentach; więcej znaczy lepiej.";
+    static string Miejsca=>" Miejsca 1–"+BraxObozPlan.Liga.N+" dają "+BraxObozPlan.Liga.N+"–1 pkt. Remis oznacza wspólne miejsce.";
+    static string Liga=>" W dniach 1–5 liga zachowuje najlepszy wynik."+Miejsca;
+    const string Procent="Wynik to procent pełnych cykli wykonanych bez błędu.";
     const string Fazowe="Naciskaj nazwany przycisk na ekranie, gdy kończy się poprzedni ruch. Joystick nie jest potrzebny.";
     const string Rytm="Zła kolejność lub spóźnienie obniża skuteczność. Poczekaj na właściwy ruch; samo szybkie klikanie nie zalicza faz.";
 
@@ -35,34 +36,34 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
         {
             case Typ.Bieznia:return new Profil(typ,"BIEŻNIA · TEMPO",
                 "Biegnij w tempie taśmy i jak najdłużej utrzymuj zielony zakres.",
-                "Po START naciskaj na zmianę LEWY / PRAWY. Wolne dotknięcia = chód, szybszy rytm = bieg. Na komputerze: A / D albo strzałki lewo / prawo.",
-                "Taśma zmienia tempo co 16 s. Obserwuj ZA WOLNO / W TEMPIE / ZA SZYBKO i poprawiaj rytm. Powtórzenie jednej strony, przytrzymanie lub dwa przyciski naraz nie przyspieszają. Długi zły rytm kończy próbę przy krawędzi.",
-                "Bez limitu czasu. Zakończ przyciskiem STOP lub zejdź z taśmy.",
-                "Zapis: czas w zielonym zakresie, nie cały pobyt na bieżni. Dłuższy czas jest lepszy."+Liga);
+                "Naciśnij START, potem LEWY, aby uruchomić zegar. Naciskaj na zmianę LEWY / PRAWY. Na komputerze użyj A / D albo strzałek w lewo i w prawo.",
+                "Taśma zmienia tempo co 16 s. Utrzymuj biały znacznik w zielonym polu. Przy krawędzi próba się kończy. Po pauzie zacznij od LEWY.",
+                "Do zapisu potrzeba co najmniej 10 s od pierwszego kroku. Nie ma górnego limitu czasu. Przycisk STOP kończy próbę.",
+                "Liczy się czas w zielonym zakresie. Im dłużej utrzymasz tempo, tym lepiej. Liga przyjmuje wynik po wspólnym śniadaniu, do zatwierdzenia wyników dnia."+Liga);
             case Typ.Sprint:return new Profil(typ,"SPRINT · 100 M",
                 "Pokonaj 100 m szybciej od rywala.",
                 "Przed sygnałem puść joystick. Po START wychyl go w górę: wyżej = szybszy bieg. Na komputerze: W / strzałka w górę, z Shift pełne tempo.",
                 "Czekaj na sygnał startu. Falstart opóźnia start o 0,65 s. Biegniesz własnym torem; nie musisz skręcać.",
-                "Jedna próba na 100 m, limit 50 s. PRZERWIJ kończy bieg bez ukończonego wyniku.",
+                "Jedna próba na 100 m, limit 50 s. PRZERWIJ przed metą kończy Twój bieg bez wyniku. Po finiszu zaczekaj na rywala.",
                 "Zapis: czas na mecie i rekord 100 m. Krótszy czas wygrywa."+Liga);
             case Typ.Okrazenie:return new Profil(typ,"OKRĄŻENIE · CZTERY TORY",
                 "Ukończ całe okrążenie po swoim torze. W planie dnia startują kolejno grupy 4, 4 i 2 osób.",
                 "Po 3–2–1 i sygnale START naciskaj na zmianę LEWY / PRAWY. Na komputerze: A / D albo strzałki lewo / prawo. Postać sama trzyma swój tor.",
                 "Równe, naprzemienne dotknięcia zwiększają tempo. Przytrzymanie, powtarzanie jednej strony lub dwa przyciski naraz nie przyspieszają. Falstart daje 0,65 s kary.",
-                "Jedno okrążenie 555,50 m, limit 210 s. Każdy uczestnik ma własny czas mety.",
-                "Zapis: czas pełnego okrążenia. Krótszy czas daje lepsze miejsce; przerwanie nie daje ukończonego wyniku."+Liga);
+                "Jedno okrążenie 555,50 m, limit 210 s. Każdy uczestnik ma własny czas mety. Po finiszu zaczekaj na pozostałych.",
+                "W dniach 1–7 liczy się najlepszy czas pełnego okrążenia. Krótszy czas daje lepsze miejsce. Przerwanie przed metą nie zalicza biegu."+Miejsca);
             case Typ.Tarcze:return new Profil(typ,"TARCZE · CZTERY CIOSY",
                 "Wykonuj pokazywany cios i trafiaj w prawdziwą tarczę partnera.",
                 "Wybierz podświetlony przycisk: LEWY PROSTY, PRAWY PROSTY, PRAWY HIGH KICK albo PRAWY LOW KICK. Joystick pozwala poprawić dystans do tarczy.",
                 "Liczy się kontakt właściwej ręki lub nogi z tarczą. Zły cios albo pudło można poprawić w tym samym oknie. Jedno okno daje najwyżej jedno zaliczenie.",
-                "12 poleceń, każde trwa pełne 3 s. Po trafieniu czekaj na następne polecenie.",
+                "12 poleceń, każde trwa pełne 3 s. Po trafieniu czekaj na następne polecenie. Wcześniejsze użycie ZAKOŃCZ przerywa próbę bez zapisu.",
                 "Zapis: procent zaliczonych okien z 12. Więcej trafień daje lepszy wynik."+Liga);
             case Typ.Lina:return new Profil(typ,"LINA · TRZY WEJŚCIA",
                 "Wejdź po linie trzy razy możliwie szybko.",
                 "Naciskaj LEWA ↑ / PRAWA ↑ na zmianę, zaczynając od lewej. Każde naciśnięcie zleca rzeczywisty przechwyt ręki.",
                 "Pomylenie ręki kończy bieżące wejście i wymaga jego powtórzenia. Zegar nadal biegnie. Podczas zjazdu poczekaj na ponowny chwyt.",
-                "Trzy ukończone wejścia. Czas zaczyna pierwszy przechwyt, kończy trzecie wejście.",
-                "Zapis: łączny czas trzech wejść i rekord liny. Krótszy czas jest lepszy; przerwanie nie zapisuje pełnej próby."+Liga);
+                "Zegar rusza przy pierwszym przechwycie. Mierzy też zjazdy i zatrzymuje się na dole po trzecim udanym wejściu.",
+                "Liczy się łączny czas trzech wejść i zjazdów. Krótszy czas jest lepszy. PRZERWIJ kończy próbę bez zapisu."+Liga);
             case Typ.Drazek:return new Profil(typ,"DRĄŻEK · PEŁNE POWTÓRZENIA",
                 "Wykonaj cel aktualnego poziomu: "+BraxStatystyki.CelDrazka+" pełnych podciągnięć.",
                 "Najpierw PODSKOCZ, potem na zmianę PODCIĄGNIJ ↑ i OPUŚĆ ↓. Na komputerze: spacja, następnie strzałki góra / dół.",
@@ -89,7 +90,7 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                 "Licznik pokazuje trafienia tej sesji. To ćwiczenie nie zapisuje rekordu ani osobnych punktów do klasyfikacji.");
             case Typ.Opona:return new Profil(typ,"OPONA · PRZETACZANIE",
                 "Przetocz oponę w 6 pełnych cyklach.",Fazowe,
-                "PODWAŻ, potem PRZETOCZ, zanim opona wróci. Zbyt długie czekanie cofa oponę i obniża wynik.",
+                "PODWAŻ, potem PRZETOCZ, zanim opona wróci. Po przewrocie zawodnik sam przejdzie na drugą stronę. Poczekaj, aż znów pojawi się PODWAŻ.",
                 "6 cykli po dwa ruchy. Bez osobnego limitu całej serii.",Procent+Liga);
             case Typ.Sanie:return new Profil(typ,"SANIE · PCHANIE",
                 "Przepchnij wybrane obciążenie w 12 pełnych cyklach kroków.",
@@ -98,7 +99,7 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                 "12 cykli. Nieudana próba pozwala dobrać lżejszy ciężar i spróbować ponownie.",
                 "Zapis: (wybrany ciężar + 20) × zaliczone cykle. Więcej jest lepiej; niepełna próba nie zalicza całego zadania."+Liga);
             case Typ.Bale:return new Profil(typ,"BALE · PRZENOSZENIE",
-                "Wykonaj 6 pełnych cykli przeniesienia bala.",Fazowe,
+                "Podejdź do bala lub worka. Przenieś bliższy przedmiot 6 razy.",Fazowe,
                 "Zachowaj kolejność PODNIEŚ → PRZENIEŚ → ODŁÓŻ. Zaczekaj na koniec każdej fazy; zły ruch lub spóźnienie psuje cały cykl.",
                 "6 cykli po trzy fazy. Bez osobnego limitu całej serii.",
                 "Zapis: procent czysto wykonanych pełnych cykli."+Liga);
@@ -106,7 +107,7 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                 "Przeciągnij partnera na swoją stronę, budując przewagę.",
                 "W odpowiednim rytmie wybieraj CIĄGNIJ / ZAPRZYJ SIĘ. Obserwuj przesunięcie liny i następny ruch.",
                 "Poprawna faza zwiększa przewagę; pomyłka lub spóźnienie oddaje przewagę partnerowi. Samo przytrzymanie przycisku nie wystarczy.",
-                "Do pełnej przewagi albo maksymalnie 10 cykli.",
+                "Próba kończy się przy przewadze 1,50 m którejkolwiek strony lub po 10 cyklach.",
                 "Zapis: wynik przewagi 0–100%; ponad 50% to wygrana, 50% remis. Partner dostaje wynik dopełniający do 100%."+Liga);
             case Typ.Porecze:return new Profil(typ,"PORĘCZE · PODPORY",
                 "Wykonaj 8 pełnych zejść i wypchnięć.",Fazowe,
@@ -120,13 +121,13 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                 "14 cykli, czyli 28 faz falowania.",Procent+Liga);
             case Typ.Skrzynie:return new Profil(typ,"SKRZYNIE · SKOK I LĄDOWANIE",
                 "Pokonaj wskazane skrzynie i wróć na matę w dwóch obiegach trasy.",
-                "Joystikiem podejdź do zaznaczonego celu, przyciskiem SKOK wybij się na skrzynię. Na komputerze skok to spacja.",
+                "Joystikiem podejdź do zaznaczonego celu. Użyj przycisku SKOCZ, aby wskoczyć na skrzynię. Na komputerze użyj spacji.",
                 "Zaliczenie wymaga skoku i rzeczywistego lądowania na wskazanej skrzyni. Samo podejście albo minięcie znacznika nie wystarczy.",
                 "Dwa obiegi wskazanych punktów, limit 60 s.",
                 "Zapis: procent zaliczonych punktów trasy. Więcej punktów daje lepszy wynik."+Liga);
             case Typ.Plotki:return new Profil(typ,"DRABINKA I PŁOTKI · TRASA",
                 "Przejdź kolejne pola i przeskocz płotki, dwukrotnie pokonując trasę.",
-                "Joystikiem prowadź postać do kolejnego znacznika. Przy płotku użyj SKOK; na komputerze spacja.",
+                "Joystikiem prowadź postać do kolejnego znacznika. Przy płotku użyj przycisku SKOCZ lub spacji na komputerze.",
                 "Pola zaliczaj w podanej kolejności. Płotek wymaga przejścia nad poprzeczką w powietrzu i dotarcia do pola za nim.",
                 "20 punktów do zaliczenia, limit 45 s.",
                 "Zapis: procent zaliczonych punktów. Przebiegnięcie obok płotka nie daje zaliczenia."+Liga);
@@ -142,8 +143,8 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                 "Wykonaj 18 cykli pedałowania na wybranym oporze.",
                 "Naciskaj LEWY PEDAŁ / PRAWY PEDAŁ na zmianę. Wybierz opór 1–5 przed startem; joystick nie służy do pedałowania.",
                 "Dostosuj rytm do rozgrzewki, przyspieszenia, odpoczynku i finiszu. Większy opór zmienia tempo i zwęża czas na poprawną zmianę.",
-                "18 cykli; licznik pokazuje wykonane obroty.",
-                "Zapis: wybrany opór × zaliczone cykle. Więcej punktów daje lepsze miejsce."+Liga);
+                "Licznik roweru pokazuje wszystkie wykonane obroty. Do wyniku zalicza się tylko obroty z obiema fazami w rytmie.",
+                "Wynik to wybrany opór × liczba zaliczonych obrotów."+Liga);
             case Typ.Wyciskanie:return new Profil(typ,"WYCISKANIE · SZTANGA",
                 "Wykonaj 8 powtórzeń z wybranym ciężarem.",
                 "Po wyborze ciężaru naciskaj OPUŚĆ SZTANGĘ / WYCIŚNIJ, kończąc każdy ruch przed następnym.",
@@ -168,17 +169,17 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                 "12 cykli po dwie fazy.",
                 "Zapis: kilogramy × zaliczone cykle. Więcej jest lepiej; po nieudanej próbie dobierz lżejszy odważnik."+Liga);
             case Typ.Worki:return new Profil(typ,"WOREK · TRAFIENIA I KOMBINACJE",
-                "Wykonaj zadanie worka: trafienia, kopnięcia i kombinacje pokazane w planie dnia.",
+                "W dodatkowym treningu na worku zbieraj trafienia, w tym kopnięcia i trafienia w COMBO.",
                 "P1 / P2 to ciosy ręką, K1 / K2 kopnięcia, COMBO to kombinacja. Joystikiem poprawiaj odległość i ustawienie do worka.",
                 "Liczy się rzeczywisty kontakt z workiem. Cios w powietrze nie zalicza trafienia. Karta dotyczy tego podejścia; możesz odejść w każdej chwili.",
-                "Bez zegara. Cel i wykonanie poszczególnych części są widoczne w planie dnia.",
-                "Zapis w dniach 1–5: procent wykonania trzech części zadania. To trening techniki, bez zwycięstwa meczu ani punktów za sparing."+Liga);
+                "Bez limitu czasu. Przy otwarciu karty masz "+BraxObozPlan.Postep(BraxObozPlan.Zadanie.Worki)+".",
+                "Po wspólnym śniadaniu do zatwierdzenia wyników dnia liczy się średnia procentowa realizacji trzech celów."+Liga);
             case Typ.Techniki:return new Profil(typ,"TRENING · TECHNIKI WALKI",
-                "Ćwicz trafienia i obronę z partnerem oraz wykonaj zadanie techniki w planie dnia.",
+                "W dodatkowym treningu z partnerem ćwicz trafienia i bloki.",
                 "P1 / P2: ręce. K1 / K2: nogi. GARDA: blok, U: unik, CHWYT: wejście w chwyt. Strzałki przesuwają w osi walki. Wybierz ćwiczenie w panelu treningu.",
-                "Technikę zaliczają faktyczne trafienia i udane obrony. Pilnuj dystansu i momentu reakcji. Partner zachowuje się według wybranego ćwiczenia.",
-                "Trening bez limitu rundy. WYJDŹ kończy ćwiczenie; po zadaniach dnia możesz przejść do sparingu.",
-                "Plan zapisuje postęp techniki w dniach 1–5. Nie zapisuje zwycięstwa meczu ani punktów sparingowych za samo ćwiczenie.");
+                "Zdobywasz trafienie, gdy partner nie zablokuje ciosu. Do obrony liczy się skuteczny blok. Przycisk TRYB zmienia zachowanie partnera.",
+                "Bez limitu czasu. WYJDŹ kończy ćwiczenie. Przy otwarciu karty masz "+BraxObozPlan.Postep(BraxObozPlan.Zadanie.Technika)+".",
+                "Od wspólnego śniadania do zatwierdzenia wyników dnia liga liczy średni procent realizacji obu celów. Nie zapisuje zwycięstwa ani punktów za sparing."+Liga);
             case Typ.Sparing:return new Profil(typ,"SPARING · MECZ TRENINGOWY",
                 "Po zadaniach dnia rozegraj wymagany sparing z przydzielonym partnerem.",
                 "P1 / P2: ręce. K1 / K2: nogi. GARDA: blok, U: unik, CHWYT: chwyt, strzałki: dystans. COMBO wymaga energii widocznej na pasku.",
@@ -188,9 +189,13 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
             case Typ.Turniej:return new Profil(typ,"TURNIEJ · MECZ KLASYFIKACYJNY",
                 "W dniach 6–7 rozegraj zaplanowany mecz turnieju. Przed pierwszą walką sprawdź werdykty na tablicy.",
                 "P1 / P2: ręce. K1 / K2: nogi. GARDA: blok, U: unik, CHWYT: chwyt, strzałki: dystans. COMBO korzysta z energii.",
-                "Rundę rozstrzyga KO lub zdrowie po czasie. Mecz kończą 2 wygrane rundy albo rozegranie trzech rund. Wynik przypisuje się aktualnej parze.",
-                "Do 3 rund po 90 s; przed każdą rundą odliczanie. Następny przeciwnik wynika z harmonogramu turnieju.",
-                "Tabela walk: wygrana 3 pkt, remis 1, porażka 0; przy remisie decydują bilans rund i wygrane. Miejsca 1–"+BraxObozPlan.Liga.N+" w kategorii walk dają "+(5*BraxObozPlan.Liga.N)+"–5 pkt klasyfikacji.");
+                "Rundę rozstrzyga KO lub stan zdrowia po czasie. Wygrywasz po dwóch zwycięskich rundach lub prowadząc po trzeciej.",
+                "Runda trwa do 90 s. "+(BraxObozPlan.Liga.formatTurnieju==2?
+                    "W grupach możliwy jest remis. W dniu 7 przy remisie po trzech rundach grasz dogrywkę aż do rozstrzygnięcia.":
+                    "Po trzech rundach równy wynik oznacza remis."),
+                "Wygrana daje 3 pkt, remis 1, porażka 0. "+(BraxObozPlan.Liga.formatTurnieju==2?
+                    "W grupie remisy rozstrzygają kolejno bilans rund, wygrane i numer zawodnika. O końcowych miejscach decydują walki dnia 7. ":
+                    "Przy remisie decydują bilans rund i wygrane. ")+"Miejsca 1–"+BraxObozPlan.Liga.N+" w kategorii walk dają "+(5*BraxObozPlan.Liga.N)+"–5 pkt klasyfikacji.");
             default:throw new ArgumentOutOfRangeException(nameof(typ),typ,"Nieznana instrukcja obozu");
         }
     }
@@ -219,9 +224,16 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                 if(!st.tarcze)throw new InvalidOperationException("Stanowisko bez własnej instrukcji: "+st.label);
                 typ=Typ.Tarcze;break;
         }
-        var p=Dla(typ);
+        var p=DlaProby(typ,st.Punktowana);
         if(!obciazenie.Aktywne)return p;
         return new Profil(p.Rodzaj,p.Tytul,p.Cel+" Wybrano: "+obciazenie.Opis+".",p.Sterowanie,p.Zasady,p.Proba,p.Wynik);
+    }
+
+    static Profil DlaProby(Typ typ,bool punktowana)
+    {
+        var p=Dla(typ);
+        return punktowana?p:new Profil(p.Rodzaj,p.Tytul,p.Cel,p.Sterowanie,p.Zasady,p.Proba,
+            "Trening próbny poza bieżącym etapem planu. Bez zapisu wyniku, zmiany statystyk i kosztu energii.");
     }
 
     static BraxObozInstrukcja inst;
@@ -240,8 +252,8 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
     public static bool Blokuje(BraxGymPlayer kto)=>Trwa && inst.gracz==kto;
     public static Profil Aktualna=>Trwa?inst.profil:null;
 
-    public static bool Przed(MonoBehaviour wlasciciel,BraxGymPlayer player,Typ typ,Func<bool> start)
-        =>Przed(wlasciciel,player,Dla(typ),start);
+    public static bool Przed(MonoBehaviour wlasciciel,BraxGymPlayer player,Typ typ,Func<bool> start,bool punktowana=true)
+        =>Przed(wlasciciel,player,DlaProby(typ,punktowana),start);
 
     // true = the request was consumed by the modal (or rejected while blocked).
     // false = this exact owner is executing its confirmed callback right now.

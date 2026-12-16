@@ -6,6 +6,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
 {
     public enum Rodzaj { Lina, Drazek, Skakanka }
     public Rodzaj rodzaj;
+    BraxObozPlan.ProbaTreningowa proba;
     public BraxObozZawodnik brax;
     public BraxGymPlayer gracz;
     public AnimationClip klip;
@@ -152,9 +153,11 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     {
         if (string.IsNullOrEmpty(Kontekst(p))) return false;
         var instrukcja=Lina?BraxObozInstrukcja.Typ.Lina:Skakanka?BraxObozInstrukcja.Typ.Skakanka:BraxObozInstrukcja.Typ.Drazek;
-        if(BraxObozInstrukcja.Przed(this,gracz,instrukcja,()=>Wykonaj(gracz.transform.position)))return true;
+        proba=new BraxObozPlan.ProbaTreningowa(Lina?BraxLigaTabela.Proba.Lina:
+            Skakanka?BraxLigaTabela.Proba.Skakanka:BraxLigaTabela.Proba.Drazek);
+        if(BraxObozInstrukcja.Przed(this,gracz,instrukcja,()=>Wykonaj(gracz.transform.position),proba.Punktowana))return true;
         if(!ZnajdzKosci())return false;
-        if (!BraxStatystyki.MaEnergie())
+        if (proba.Punktowana && !BraxStatystyki.MaEnergie())
         {
             BraxSport.Pokaz("ZA MAŁO ENERGII", 2f);
             return true;
@@ -498,6 +501,11 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         powtorzenia++;
         if (powtorzenia >= SerieLiny)
         {
+            if(!proba.Punktowana)
+            {
+                BraxSport.Pokaz("LINA 3/3 · "+zegarLiny.ToString("0.00")+" s · BEZ ZAPISU",4f);
+                Zwolnij();return;
+            }
             BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
             BraxStatystyki.Dodaj(BraxStatystyki.Stat.Sila, 5f);
             bool rekord=BraxStatystyki.ZapiszCzasObozu("LINA",zegarLiny);
@@ -854,8 +862,14 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
 
     void ZakonczDrazek(bool ukonczono)
     {
+        if(aktywne!=this)return;
         if(ruszylDrazek)
         {
+            if(!proba.Punktowana)
+            {
+                BraxSport.Pokaz("DRĄŻEK · "+powtorzenia+" POWT. · BEZ ZAPISU",4f);
+                Zwolnij();return;
+            }
             BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
             if(powtorzenia>0)BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Drazek,powtorzenia,Mathf.RoundToInt((czasTestuDrazka+karaDrazka)*100));
             if(ukonczono)BraxObozPlan.Stanowisko(1f,BraxLigaTabela.Proba.Drazek);
@@ -1281,6 +1295,11 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     {
         if(aktywne!=this||wynikSkakankiZapisany)return;
         wynikSkakankiZapisany=true;
+        if(!proba.Punktowana)
+        {
+            BraxSport.Pokaz("SKAKANKA · NAJLEPSZA SERIA "+najlepszaSeriaSkakanki+" · BEZ ZAPISU",4f);
+            Zwolnij();return;
+        }
         if(punktySeriiSkakanki>0)
         {
             BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
@@ -1295,17 +1314,6 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     {
         if(skokSkakanki){koniecSkakankiOczekuje=true;skokOczekuje=false;return;}
         ZakonczSkakanke();
-    }
-
-    void Zakoncz(bool ukonczono)
-    {
-        if (ukonczono)
-        {
-            BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
-            BraxStatystyki.Dodaj(Skakanka ? BraxStatystyki.Stat.Kondycja : BraxStatystyki.Stat.Sila, 5f);
-            BraxSport.Pokaz("SERIA UKOŃCZONA", 2f);
-        }
-        Zwolnij();
     }
 
     void Zwolnij()

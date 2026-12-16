@@ -66,12 +66,15 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         return tryb==Tryb.Refleks ? "TRENUJ · GRUSZKA SPRĘŻYNOWA" : "TRENUJ · GRUSZKA "+(numerStanowiska+1);
     }
     public int numerStanowiska;
+    BraxObozPlan.ProbaTreningowa proba;
     public bool Wykonaj(Vector3 p)
     {
         if(string.IsNullOrEmpty(Kontekst(p)))return false;
         var instrukcja=tryb==Tryb.Refleks?BraxObozInstrukcja.Typ.Gruszka:BraxObozInstrukcja.Typ.Uniki;
-        if(BraxObozInstrukcja.Przed(this,gracz,instrukcja,()=>Wykonaj(gracz.transform.position)))return true;
-        if(!BraxStatystyki.MaEnergie()){BraxSport.Pokaz("ZA MAŁO ENERGII",2f);return true;}
+        proba=new BraxObozPlan.ProbaTreningowa(BraxLigaTabela.Proba.Uniki);
+        bool sprawdzEnergie=tryb==Tryb.Refleks||proba.Punktowana;
+        if(BraxObozInstrukcja.Przed(this,gracz,instrukcja,()=>Wykonaj(gracz.transform.position),sprawdzEnergie))return true;
+        if(sprawdzEnergie&&!BraxStatystyki.MaEnergie()){BraxSport.Pokaz("ZA MAŁO ENERGII",2f);return true;}
         if(!ZnajdzRuchy()){BraxSport.Pokaz("BRAK KLIPU CIOSU LUB UNIKU",3f);return true;}
         if(tryb==Tryb.Refleks){predkoscGumy=Vector3.zero;transform.position=punktSpoczynku;UstawGumy();Physics.SyncTransforms();}
         // All three are arranged along Z. Approach from either X side,
@@ -707,6 +710,11 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
                 if (uniki >= CelUnikow)
                 {
                     skonczone=true;
+                    if(!proba.Punktowana)
+                    {
+                        BraxSport.Pokaz("UNIKI "+uniki+" · BŁĘDY "+bledy+" · BEZ ZAPISU",4f);
+                        ZakonczSerie();return;
+                    }
                     BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Uniki,Mathf.RoundToInt(100f*uniki/(uniki+bledy)));
                     BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
                     BraxStatystyki.Dodaj(BraxStatystyki.Stat.Technika,6f);
@@ -842,7 +850,8 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
                 {
                     if (aktywnaSeria != this)
                     {
-                        if (!BraxStatystyki.MaEnergie()) { BraxSport.Pokaz("ZA MAŁO ENERGII",2f); return; }
+                        proba=new BraxObozPlan.ProbaTreningowa(BraxLigaTabela.Proba.Uniki);
+                        if (proba.Punktowana && !BraxStatystyki.MaEnergie()) { BraxSport.Pokaz("ZA MAŁO ENERGII",2f); return; }
                         ZacznijSerie();
                     }
                     rozbujania++; ostatniImpuls=Time.time;

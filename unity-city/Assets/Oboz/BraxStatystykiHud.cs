@@ -3,7 +3,7 @@ using UnityEngine;
 /// <summary>
 /// BRAXHORN — panel zawodnika w obozie: pigułka „ZAWODNIK” w lewym górnym rogu (bezpieczny obszar) z paskiem energii;
 /// po dotknięciu cztery paski statystyk, energia, opanowane ciosy, następny cios i warunek egzaminu u trenera.
-/// Słucha też trafień w worki obozu (BraxWorek.TrafionyPrzezGracza): ciosy dają siłę, kopnięcia technikę.
+/// Trafienie w worek rozlicza jeden odbiorca w BraxObozPlanHud.
 /// Wygląd z BraxGui, jak reszta HUD-u gry. Stawiany przez BraxObozNowe.Gracz.
 /// </summary>
 public sealed class BraxStatystykiHud : MonoBehaviour
@@ -13,12 +13,9 @@ public sealed class BraxStatystykiHud : MonoBehaviour
     public static Rect Obszar, ObszarPanelu;
     static readonly Color[] Kolory = { new Color(.86f, .32f, .24f), new Color(.34f, .74f, .38f), new Color(.38f, .58f, .92f), new Color(.88f, .72f, .3f) };
 
-    void OnEnable() { BraxWorek.TrafionyPrzezGracza += Worek; }
-    void OnDisable() { BraxWorek.TrafionyPrzezGracza -= Worek; BraxStatystyki.ZapiszTeraz(); }
+    void OnDisable() { BraxStatystyki.ZapiszTeraz(); }
     void OnApplicationPause(bool pauza) { if (pauza) BraxStatystyki.ZapiszTeraz(); }
     void OnApplicationQuit() { BraxStatystyki.ZapiszTeraz(); }
-
-    static void Worek(BraxWorek w, bool kop) { if (!BraxMinigra.Trwa) BraxStatystyki.Worek(kop); }
 
     void OnGUI()
     {

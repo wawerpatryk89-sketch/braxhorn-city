@@ -701,6 +701,10 @@ public static class BraxObozSceneAudit
         {
             var group=series.Where(st=>BraxObozTrainingStation.Program(st.label).ruch==id).ToArray();
             Training(group.Length==(id=="SKOK_TOR"?3:1),id+" · liczba stanowisk "+group.Length);
+            if(id=="ROWER")Training(group.Any(st=>st.enabled&&st.gameObject.activeInHierarchy&&st.Naped&&
+                st.pedalL!=st.pedalP&&st.maPunktSprzetu&&st.ruchStanowiska&&st.ruchStanowiska.length>0f&&
+                Vector3.ProjectOnPlane(st.kierunekSprzetu,Vector3.up).sqrMagnitude>.01f),
+                "ROWER · Liga wymaga napędu z osobnymi pedałami i punktu na siodełku");
             foreach(var st in group)
             {
                 Training(st.player && st.wykonawca && st.ruchStanowiska && st.ruchStanowiska.length>0f,st.label+" · animacja");

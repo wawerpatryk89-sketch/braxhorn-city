@@ -14,7 +14,7 @@ public static class BraxObozValidation
         public bool passed, unityRuntimeVerified;
         public bool structuralPassed;
         public string[] structuralErrors, sourceIssues;
-        public string[] errors, manualChecks;
+        public string[] errors, manualChecks, rowerNpc;
     }
     static void CheckLogBenches(BraxObozMiejsceOgniska[] seats,List<string> errors)
     {
@@ -43,6 +43,55 @@ public static class BraxObozValidation
                 .29f*scale,layers,QueryTriggerInteraction.Ignore).Any(c=>c.gameObject.scene==s.gameObject.scene))
                 errors.Add("Ognisko: przeszkoda w miejscu wstawania "+s.numer);
         }
+    }
+    static void SprawdzRower(BraxObozSceneInfo scene,List<string> issues,List<string> wyniki)
+    {
+        var liga=scene.GetComponent<BraxObozLiga>();
+        var rowery=scene.GetComponentsInChildren<BraxObozTrainingStation>(true)
+            .Where(station=>BraxObozTrainingStation.Program(station.label).ruch=="ROWER").ToArray();
+        if(!liga||liga.modele==null||liga.dane==null||liga.modele.Length!=10||liga.dane.Length!=10||rowery.Length!=1)
+        {issues.Add("Rower NPC · wymagany jeden rower oraz 10 modeli Ligi");return;}
+        var st=rowery[0];
+        if(!st.enabled||!st.gameObject.activeInHierarchy||!st.Naped||st.pedalL==st.pedalP||
+           !st.korba.IsChildOf(st.transform)||!st.kolo.IsChildOf(st.transform)||!st.maPunktSprzetu||
+           !st.ruchStanowiska||st.ruchStanowiska.length<=0f||Vector3.ProjectOnPlane(st.kierunekSprzetu,Vector3.up).sqrMagnitude<.01f)
+        {issues.Add("Rower NPC · wymagany aktywny napęd, oba osobne pedały, kierunek, siodełko i animacja");return;}
+        if(Application.isPlaying){wyniki.Add("Pomiar geometrii tylko w trybie edytora");return;}
+        var frame=new GameObject("Tymczasowy pomiar obrotu roweru"){hideFlags=HideFlags.DontSave};
+        try
+        {
+            var kopia=UnityEngine.Object.Instantiate(st,frame.transform,false);
+            kopia.transform.SetPositionAndRotation(st.transform.position,st.transform.rotation);
+            kopia.transform.localScale=st.transform.lossyScale;
+            if(!kopia.Naped||!kopia.korba.IsChildOf(kopia.transform)||!kopia.kolo.IsChildOf(kopia.transform))
+            {issues.Add("Rower NPC · pomiar przerwany, napęd poza kopią");return;}
+            Physics.SyncTransforms();
+            for(int i=0;i<liga.modele.Length;i++)
+            {
+                var id=BraxLigaTabela.Id[i];
+                var rodzic=new GameObject("Pomiar · "+id).transform;
+                rodzic.SetParent(frame.transform,false);rodzic.gameObject.SetActive(false);
+                string blad=null;
+                try
+                {
+                    var zrodlo=liga.modele[i];
+                    if(!liga.dane[i]||liga.dane[i].id!=id||!zrodlo||!zrodlo.transform.parent)blad="brak właściwego modelu";
+                    else
+                    {
+                        rodzic.localScale=zrodlo.transform.parent.lossyScale;
+                        var model=UnityEngine.Object.Instantiate(zrodlo.transform,rodzic,false);
+                        var ruch=new BraxObozRuchLigi(liga.dane[i],model,i);
+                        blad=BraxObozLiga.SprawdzObrotRoweru(kopia,ruch);
+                    }
+                }
+                catch(Exception e){blad=e.Message;}
+                finally{UnityEngine.Object.DestroyImmediate(rodzic.gameObject);}
+                string wpis="Rower NPC · "+id+" · "+(blad??"49 próbek pełnego obrotu z 4 punktami podparcia");
+                wyniki.Add(wpis);
+                if(blad!=null)issues.Add(wpis);
+            }
+        }
+        finally{UnityEngine.Object.DestroyImmediate(frame);}
     }
     public static Report Check(BraxObozSceneInfo scene)
     {
@@ -152,6 +201,12 @@ public static class BraxObozValidation
         }
         var structuralErrors = errors.ToArray();
         var sourceIssues = new List<string>();
+        var rowerNpc=new List<string>();
+        if(scene)
+        {
+            try{SprawdzRower(scene,sourceIssues,rowerNpc);}
+            catch(Exception e){sourceIssues.Add("Rower NPC · pomiar przerwany · "+e.Message);}
+        }
         // Pięć domków z oryginalnymi łóżkami, siłownia i stanowiska opon muszą
         // present independently in the resulting Unity scene. A missing
         // mesh is reported for device review, never hidden behind a green
@@ -214,6 +269,7 @@ public static class BraxObozValidation
         errors.AddRange(sourceIssues);
         return new Report { passed = errors.Count == 0, errors = errors.ToArray(), unityRuntimeVerified = false,
             structuralPassed = structuralErrors.Length == 0, structuralErrors = structuralErrors, sourceIssues = sourceIssues.ToArray(),
+            rowerNpc=rowerNpc.ToArray(),
             manualChecks = new[] { "Brax z Areny: chód, bieg, wszystkie ciosy, trafienia w worki", "Nyxa: trening (7 trybów), sparing, turniej", "Plan dnia: bieg, worki, technika, siła, sparing, sen", "Kamera z boku w ringu / hali / arenie leśnej", "Przyciski walki palcem (wielodotyk)", "Przejście przez każde wejście", "APK na Motoroli, podpis, aktualizacja i zachowanie zapisu", "Wygląd zaakceptowany przez właściciela" } };
     }
     [MenuItem("BRAXHORN/Obóz/Sprawdź przygotowanie sceny (bez APK)")]

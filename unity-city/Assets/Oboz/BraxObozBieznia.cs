@@ -24,7 +24,8 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     float targetBeltSpeed,stageRemaining,matchedSeconds,outsideTempo;
     int stage;
     bool czekaNaKrok,tempoLocked;
-    float czasKrokow,pulsRytmu,bladRytmu,blyskLewy,blyskPrawy;
+    float czasKrokow,pulsRytmu,bladRytmu,blyskLewy,blyskPrawy,metryBiegu;
+    BraxObozPlan.ProbaTreningowa proba;
     const float StageSeconds=16f, BeltAcceleration=.50f, RunnerAcceleration=2.4f, PaceTolerance=.36f;
     const float HoldTolerance=.46f, CorrectionSeconds=.65f, DriftScale=.38f;
     const float StartGraceSeconds=4f, ChangeGraceSeconds=2f;
@@ -105,9 +106,11 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     public bool Wykonaj(Vector3 p)
     {
         if(string.IsNullOrEmpty(Kontekst(p)))return false;
+        proba=new BraxObozPlan.ProbaTreningowa(BraxLigaTabela.Proba.Bieznia);
         if(BraxObozInstrukcja.Przed(this,gracz,BraxObozInstrukcja.Typ.Bieznia,
-            ()=>Wykonaj(gracz.transform.position)))return true;
-        if(!BraxStatystyki.MaEnergie()){BraxSport.Pokaz("ZA MAŁO ENERGII",2f);return true;}
+            ()=>Wykonaj(gracz.transform.position),proba.Punktowana))return true;
+        if(proba.Punktowana&&!BraxStatystyki.MaEnergie()){BraxSport.Pokaz("ZA MAŁO ENERGII",2f);return true;}
+        metryBiegu=0f;
         exit=p;exitRotation=gracz.transform.rotation;kadr.Reset();brax.WrocDoSwobodnegoRuchu();
         gracz.TravelTo(Center+Vector3.up*.015f*K,Quaternion.LookRotation(-Forward).eulerAngles.y);
         active=this;widokMonitora=true;brax.NaBiezni=true;brax.BezPrzesuniecia=true;gracz.body.enabled=false;
@@ -212,7 +215,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         gracz.transform.position=Center+Forward*position+Vector3.up*.015f*K;
         brax.RuchBiezni(runnerSpeed,dt);
         if(beltMat)beltMat.mainTextureOffset=new Vector2(0f,phase);
-        if(runnerSpeed>GaitThreshold)BraxObozPlan.Bieg(runnerSpeed*dt);
+        if(runnerSpeed>GaitThreshold)metryBiegu+=runnerSpeed*dt;
         UpdateMonitor();
     }
     void UpdateMonitor(bool force=false)
@@ -347,6 +350,13 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         active=null;running=false;czekaNaKrok=tempoLocked=false;beltSpeed=runnerSpeed=0f;UpdateMonitor(true);
         if(brax){brax.NaBiezni=false;brax.BezPrzesuniecia=false;brax.WrocDoSwobodnegoRuchu();}
         if(gracz){gracz.transform.rotation=exitRotation;gracz.body.enabled=true;gracz.TravelTo(exit);gracz.PrzywrocPoBiezni();}
-        if(seconds>=10f){BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Bieznia,Mathf.RoundToInt(100f*matchedSeconds));BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);BraxStatystyki.Dodaj(BraxStatystyki.Stat.Kondycja,Mathf.Min(6f,metres/30f)*Mathf.Clamp01(matchedSeconds/seconds));}
+        if(!proba.Punktowana)return;
+        if(seconds>=10f)
+        {
+            BraxObozPlan.Bieg(metryBiegu);
+            BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Bieznia,Mathf.RoundToInt(100f*matchedSeconds));
+            BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
+            BraxStatystyki.Dodaj(BraxStatystyki.Stat.Kondycja,Mathf.Min(6f,metres/30f)*Mathf.Clamp01(matchedSeconds/seconds));
+        }
     }
 }

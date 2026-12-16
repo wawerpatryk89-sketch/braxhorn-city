@@ -146,6 +146,42 @@ static class LigaSimulation
         for(int i=0;i<10;i++)Test(Plan.ZjedzPosilek(i,Plan.Posilek.Obiad),"lunch");
         Test(Plan.ZapiszProbeCzesciowa(P.Rower,5)&&!Plan.Liga.UkonczylProbe(0,P.Rower,1),"bike partial result");
     }
+    static void PracticeWindow()
+    {
+        UnityEngine.PlayerPrefs.records.Clear();Reload();
+        typeof(BraxStatystyki).GetField("d",BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,null);
+        var optional=new[]{P.Bieznia,P.Drazek,P.Lina,P.Skakanka,P.Uniki,P.Sprint,P.Worki};
+        var early=optional.Select(p=>new Plan.ProbaTreningowa(p)).ToArray();
+        Test(!default(Plan.ProbaTreningowa).Punktowana&&early.All(p=>!p.Punktowana),"unstarted trials and pre-assembly practice cannot score");
+        Test(Plan.ZakonczPoranek()&&new Plan.ProbaTreningowa(P.Petla).Punktowana,"morning lap remains available");
+        for(int i=0;i<10;i++)Test(Plan.ZapiszProbe(i,P.Petla,10000+i),"valid lap");
+        var before=optional.Select(p=>new Plan.ProbaTreningowa(p)).ToArray();
+        float energy=BraxStatystyki.Energia,strength=BraxStatystyki.Wartosc(BraxStatystyki.Stat.Sila);
+        Test(!BraxStatystyki.Worek(false)&&BraxStatystyki.Energia==energy&&
+             BraxStatystyki.Wartosc(BraxStatystyki.Stat.Sila)==strength,"practice bag does not consume energy or pay rewards");
+        for(int i=0;i<10;i++)Test(Plan.ZjedzPosilek(i,Plan.Posilek.Sniadanie),"breakfast");
+        Test(early.Concat(before).All(p=>!p.Punktowana),"an activity started too early never becomes payable");
+        var now=optional.Select(p=>new Plan.ProbaTreningowa(p)).ToArray();
+        Test(now.All(p=>p.Punktowana)&&!new Plan.ProbaTreningowa(P.Rower).Punktowana,"optional practice opens, afternoon task still locked");
+        Test(BraxStatystyki.Worek(false)&&Math.Abs(BraxStatystyki.Energia-(energy-.6f))<.0001f&&
+             BraxStatystyki.Wartosc(BraxStatystyki.Stat.Sila)>strength,"one paid bag hit");
+        BraxStatystyki.ZuzyjEnergie(100);
+        Test(!BraxStatystyki.Worek(true)&&BraxStatystyki.Energia==0,"empty energy cannot qualify bag contact");
+        Plan.Liga.zawodnik=2;
+        Test(now.All(p=>!p.Punktowana),"changing player invalidates pending credit");
+        Plan.Liga.zawodnik=0;
+        var save=typeof(Plan).GetField("d",BindingFlags.Static|BindingFlags.NonPublic).GetValue(null);
+        save.GetType().GetField("dzienPrzyjety").SetValue(save,true);
+        Test(now.All(p=>!p.Punktowana),"end of scoring window invalidates pending credit");
+        save.GetType().GetField("dzienPrzyjety").SetValue(save,false);
+        save.GetType().GetField("dzien").SetValue(save,2);
+        Test(now.All(p=>!p.Punktowana),"a new day never inherits pending credit");
+        save.GetType().GetField("dzien").SetValue(save,1);
+        save.GetType().GetField("oboz").SetValue(save,2);
+        Test(now.All(p=>!p.Punktowana),"a new camp never inherits pending credit");
+        save.GetType().GetField("dzien").SetValue(save,6);
+        Test(optional.All(p=>!new Plan.ProbaTreningowa(p).Punktowana),"tournament practice is not scoreable");
+    }
     static void SprintPair()
     {
         UnityEngine.PlayerPrefs.records.Clear();Reload();
@@ -227,7 +263,7 @@ static class LigaSimulation
         t.Wynik(2,P.Sprint,1600,2);t.Wynik(2,P.Sprint,1700,3);
         Test(t.WynikDnia(2,P.Sprint,3,out var daily,out _)&&daily==1700&&t.Surowy(2,P.Sprint)==1600,"daily and weekly records are independent");
         t.Wynik(3,P.Sprint,1600,2);Test(t.Lider(P.Sprint).Contains("EX AEQUO"),"ties are not silently discarded");
-        Board();TournamentLeaders();Migration();Replacements();InterruptedSet();SprintPair();Stats();
+        Board();TournamentLeaders();Migration();Replacements();InterruptedSet();SprintPair();PracticeWindow();Stats();
         // The full persisted seven-day workflow now lives in CampScheduleSimulation,
         // including every selected athlete, meals, board, fire and placement bouts.
         Console.WriteLine($"LEAGUE_BOARD_CHECKS={checks} OK");

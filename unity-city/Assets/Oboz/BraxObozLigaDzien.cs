@@ -16,7 +16,7 @@ public sealed partial class BraxObozLiga
     float czasDojscia;
     bool bladDojscia;
     BraxObozLozko[] wyjscieDnia;
-    bool powrotDoLozek;
+    bool powrotDoLozek,wejscieDoStolowki,wyjscieZeStolowki;
     readonly RaycastHit[] testSkrzydla = new RaycastHit[24];
     // The porch step is climbed by the normal movement solver. Only
     // moving leaves should block this advance check above the ground.
@@ -49,10 +49,11 @@ public sealed partial class BraxObozLiga
         Debug.LogWarning($"OBOZ_POSTOJ zawodnik={BraxLigaTabela.Imiona[i]} odcinek={odcinekDnia[i]} z={Aktor(i).position:F3} cel={cel:F3} przeszkoda={przeszkoda}");
     }
     bool OdcinekDomku(int i)=>wyjscieDnia!=null && (powrotDoLozek?odcinekDnia[i]>0:odcinekDnia[i]<3);
+    bool WStolowce(int i)=>wejscieDoStolowki&&odcinekDnia[i]>1 || wyjscieZeStolowki&&odcinekDnia[i]<5;
     bool WytyczOdcinek(int i)
     {
         var punkt=drogiDnia[i][odcinekDnia[i]];
-        if(!OdcinekDomku(i))return DrogaDoBiegu(i,punkt);
+        if(!OdcinekDomku(i)&&!WStolowce(i))return DrogaDoBiegu(i,punkt);
         // Walk the authored centreline. A navmesh baked against closed
         // leaves can otherwise snap the threshold to the wrong side.
         // Each step still uses the ordinary sweeps, floor and crowd checks.
@@ -117,7 +118,7 @@ public sealed partial class BraxObozLiga
     {
         if(!ScenaDnia)return;
         for(int i=0;i<T.N;i++)OddajPoBiegu(i);
-        ScenaDnia=false;wyjscieDnia=null;powrotDoLozek=false;ZastojDnia=bladDojscia=false;celeDnia=null;obrotyDnia=null;zbiorkaTrwa=false;
+        ScenaDnia=false;wyjscieDnia=null;powrotDoLozek=wejscieDoStolowki=wyjscieZeStolowki=false;ZastojDnia=bladDojscia=false;celeDnia=null;obrotyDnia=null;zbiorkaTrwa=false;
         Gracz.ProwadzonyPrzezLige=false;Partner.ProwadzonyPrzezLige=false;walka.gracz.ProwadzonyPrzezLige=false;
         if(walka.gracz.body)walka.gracz.body.enabled=true;
         walka.gracz.PrzywrocPoBiezni();Obsada();
@@ -129,14 +130,20 @@ public sealed partial class BraxObozLiga
         for(int i=0;i<T.N;i++)paths[i]=new[]{cele[i]};
         return RozpocznijDrogiDnia(paths,kierunkiCelu);
     }
-    public bool RozpocznijDrogiDnia(Vector3[][] drogi,Quaternion[] kierunkiCelu,BraxObozLozko[] domki=null,bool powrot=false)
+    public bool RozpocznijDrogiDnia(Vector3[][] drogi,Quaternion[] kierunkiCelu,BraxObozLozko[] domki=null,bool powrot=false,bool doStolu=false,bool odStolu=false)
     {
         if(drogi==null||kierunkiCelu==null||drogi.Length!=T.N||kierunkiCelu.Length!=T.N)return false;
         for(int i=0;i<T.N;i++)if(drogi[i]==null||drogi[i].Length==0)return false;
         if(powrot&&domki==null)return false;
         if(domki!=null&&(domki.Length!=T.N||T.N%2!=0))return false;
         if(domki!=null)for(int i=0;i<T.N;i++)if(!domki[i]||drogi[i].Length!=4)return false;
+        if(doStolu||odStolu)
+        {
+            if(doStolu&&odStolu||domki!=null)return false;
+            for(int i=0;i<T.N;i++)if(drogi[i].Length!=(doStolu?7:6))return false;
+        }
         if(!PrzejmijSceneDnia())return false;
+        wejscieDoStolowki=doStolu;wyjscieZeStolowki=odStolu;
         wyjscieDnia=domki;powrotDoLozek=powrot;ZastojDnia=false;
         celeDnia=new Vector3[T.N];drogiDnia=new Vector3[T.N][];odcinekDnia=new int[T.N];
         maTraseDnia=new bool[T.N];ponowTrasePo=new float[T.N];
@@ -168,6 +175,12 @@ public sealed partial class BraxObozLiga
                 continue;
             }
             if(uCeluDnia[i]||czasDojscia<kolejnosc*(odKonca?.52f:.28f)){RuchSceny(i)?.Spoczynek(dt);continue;}
+            // Front benches fill outside-in, then empty inside-out. Wait
+            // at the assigned place, not in the 90 cm doorway. Waiting is
+            // not a blocked path; the leader retains its own stall timeout.
+            if(wejscieDoStolowki&&i>0&&odcinekDnia[i]==1&&odcinekDnia[i-1]<4 ||
+               wyjscieZeStolowki&&i+1<T.N&&odcinekDnia[i]==0&&odcinekDnia[i+1]<3)
+            {ostatniPostep[i]=czasDojscia;RuchSceny(i)?.Spoczynek(dt);continue;}
             // The bed list is indexed by cabin*2+bed. Only the first
             // resident enters the aisle until they reach the actual door.
             if(!powrotDoLozek && wyjscieDnia!=null && (i&1)==1 && odcinekDnia[i]==0 && odcinekDnia[i-1]<2)
@@ -199,7 +212,7 @@ public sealed partial class BraxObozLiga
             var d=Vector3.ProjectOnPlane(target-Aktor(i).position,Vector3.up);
             var q=odcinekDnia[i]==drogiDnia[i].Length-1?obrotyDnia[i]:d.sqrMagnitude>.0001f?Quaternion.LookRotation(d):Aktor(i).rotation;
             int poprzedniZakret=obwody[i].zakret;
-            if(PodejdzDoBiegu(i,target,q,dt,OdcinekDomku(i)||powrotDoLozek))
+            if(PodejdzDoBiegu(i,target,q,dt,OdcinekDomku(i)||powrotDoLozek||WStolowce(i)))
             {
                 odcinekDnia[i]++;
                 if(odcinekDnia[i]>=drogiDnia[i].Length)
@@ -231,16 +244,21 @@ public sealed partial class BraxObozLiga
     public void SpoczynekGrupy(float dt)
     {if(ScenaDnia)for(int i=0;i<T.N;i++)RuchSceny(i)?.Spoczynek(dt);}
 
-    public bool MiejscaPrzedTrenerem(Transform trener,out Vector3[] p,out Quaternion[] q)
+    public bool MiejscaPrzedTrenerem(Transform trener,out Vector3[] p,out Quaternion[] q)=>
+        WyznaczSzereg(trener,T.N,out p,out q);
+    // The editor checks the same ten destinations without loading PlayerPrefs.
+    public static bool WyznaczSzereg(Transform trener,int liczba,out Vector3[] p,out Quaternion[] q)
     {
-        p=new Vector3[T.N];q=new Quaternion[T.N];
+        if(liczba<1||liczba>BraxLigaTabela.Limit)
+        {p=Array.Empty<Vector3>();q=Array.Empty<Quaternion>();return false;}
+        p=new Vector3[liczba];q=new Quaternion[liczba];
         if(!trener)return false;
         for(int proba=0;proba<3;proba++)
         {
             bool wolne=true;
-            for(int i=0;i<T.N;i++)
+            for(int i=0;i<liczba;i++)
             {
-                p[i]=trener.position+trener.forward*(4.2f+proba*1.4f)*K+trener.right*((i-(T.N-1)*.5f)*1.1f*K);
+                p[i]=trener.position+trener.forward*(4.2f+proba*1.4f)*K+trener.right*((i-(liczba-1)*.5f)*1.1f*K);
                 if(!Wolne(ref p[i])){wolne=false;break;}
                 q[i]=Quaternion.LookRotation(Vector3.ProjectOnPlane(trener.position-p[i],Vector3.up));
             }

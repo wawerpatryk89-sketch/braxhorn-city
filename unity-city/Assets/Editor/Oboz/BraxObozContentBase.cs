@@ -48,6 +48,10 @@ public static class BraxObozContentBase
         var loaded = EditorSceneManager.OpenScene(BraxObozActors.ScenePath, OpenSceneMode.Additive);
         try
         {
+            // Validation creates temporary objects for the bike. Keep them off
+            // the previous scene so exporting cannot observe unsaved review data.
+            if (!SceneManager.SetActiveScene(loaded))
+                throw new InvalidOperationException("Nie można aktywować sceny kontroli Obozu");
             var info = loaded.GetRootGameObjects()
                 .SelectMany(o => o.GetComponentsInChildren<BraxObozSceneInfo>(true)).Single();
             var report = BraxObozValidation.Check(info);

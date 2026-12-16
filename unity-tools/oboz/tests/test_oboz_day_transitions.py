@@ -1,0 +1,138 @@
+"""Coverage of camp route endpoints and group handoff. Unity still checks actual paths."""
+from pathlib import Path
+import math
+import re
+import unittest
+
+
+ASSETS = Path(__file__).resolve().parents[3] / "unity-city/Assets"
+
+
+def part(src, start, end):
+    return "".join(src.split(start, 1)[1].split(end, 1)[0].split())
+
+
+class CampTransitions(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        def source(path):
+            return (ASSETS / path).read_text(encoding="utf-8")
+        cls.director = source("Oboz/BraxObozTrenerDzien.cs")
+        cls.group = source("Oboz/BraxObozLigaDzien.cs")
+        cls.circuit = source("Oboz/BraxObozLigaZajecia.cs")
+        cls.editor = source("Editor/Oboz/BraxObozTrainingSetup.cs")
+        cls.review = source("Editor/Oboz/BraxObozDayReview.cs")
+
+    def test_meal_and_fire_reservations_follow_whole_group_acquisition(self):
+        for start, end, acquire in (
+            ("bool RozpocznijPodejscieDoPosilku(", "public static Vector3 PunktPoPosilku", "RozpocznijDrogiDnia(paths,q,doStolu:true)"),
+            ("bool PodejdzDoOgniska()", "bool IdzTreneraDoOgniska(", "RozpocznijDojscie(p,q)"),
+        ):
+            block = part(self.director, start, end)
+            taken = block.index("if(!LigaDnia." + acquire + ")returnfalse;")
+            self.assertLess(block.index("!m||!m.miejsce||!m.wyjscie"), taken)
+            self.assertLess(taken, block.index("Rezerwuj("))
+            self.assertLess(taken, block.index("poraDnia.Ustaw("))
+        take = part(self.group, "public bool PrzejmijSceneDnia()", "public void OddajSceneDnia()")
+        self.assertLess(take.index("for(intj=0;j<i;j++)OddajPoBiegu(j)"), take.index("ScenaDnia=true"))
+
+    def test_dining_queue_uses_existing_waiting_positions_and_doorway_order(self):
+        arrival = part(self.director, "bool RozpocznijPodejscieDoPosilku(", "static void SkretDoLawy(")
+        departure = part(self.director, "bool WyjscieZeStolowki()", "void OtwierajDrzwiDlaGrupy(")
+        for route in (arrival, departure):
+            self.assertIn("PunktPoPosilku(m.podejscie,i)", route)
+            self.assertIn("SkretDoLawy(m,outvaros,outvarskret)", route)
+        self.assertIn("miejsce,m.podejscie.position,m.prog.position,m.wewnatrz.position,os,skret,m.wyjscie.position", arrival)
+        self.assertIn("skret,os,m.wewnatrz.position,m.prog.position,m.podejscie.position,koniec", departure)
+        self.assertIn("odStolu:true", departure)
+        walk = part(self.group, "public bool KrokDojscia(", "public void SpoczynekGrupy(")
+        self.assertIn("odcinekDnia[i]==1&&odcinekDnia[i-1]<4", walk)
+        self.assertIn("odcinekDnia[i]==0&&odcinekDnia[i+1]<3", walk)
+        self.assertIn("OdcinekDomku(i)||powrotDoLozek||WStolowce(i)", walk)
+        sidestep = part(self.circuit, "public bool PodejdzDoBiegu(", "bool WolnyKrokDojscia(")
+        self.assertIn("blocked&&blokuje>=0&&step.sqrMagnitude>1e-10f", sidestep)
+        self.assertIn("ScenaDnia&&!OdcinekDomku(i)&&!WStolowce(i)&&state.bezPostepu>=.05f", sidestep)
+        self.assertIn("!WolnyKrokDojscia(i,obejscie,", sidestep)
+
+    def test_front_bench_turn_clears_open_leaf_and_bench_even_with_arrival_tolerance(self):
+        # Coordinates in metres from build_oboz_service_models.py and CanteenPlaces.
+        turn = part(self.director, "static void SkretDoLawy(", "public static Vector3 PunktPoPosilku(")
+        offset = float(re.search(r"Mathf.Max\(0f,([.0-9]+)f\*K-", turn).group(1))
+        corner = float(re.search(r"skret=os\+doLawy\*\(([.0-9]+)f\*K", turn).group(1))
+        step = "".join(self.circuit.split())
+        tolerance = float(re.search(r"promienCelu=pieszo\?([.0-9]+)f", step).group(1))
+        radius = float(re.search(r"floatradius=([.0-9]+)f\*K", step).group(1))
+        margin = radius + tolerance
+        door_tip = -4.50 - .02 + .90
+        bench_front = -1.80 - .93 - .21
+        final_z = -1.80 - .93 - .70
+        self.assertLess(final_z - door_tip, radius)
+        z = max(-4.50 + offset, final_z)
+        for seat_x in (-3.708, -1.692, 1.692, 2.70, 3.708):
+            x = math.copysign(corner, seat_x)
+            self.assertGreater(z - door_tip, margin)
+            self.assertGreater(bench_front - z, margin)
+            self.assertGreater(abs(x) - .50, margin)
+            self.assertGreater(abs(seat_x), abs(x))
+
+    def test_referee_from_arena_two_has_time_to_reach_the_campfire_and_reset_heading(self):
+        src = "".join(self.director.split())
+        speed = float(re.search(r"MarszTrenera=([.0-9]+)f", src).group(1))
+        normal = float(re.search(r"LimitPrzejscia=([.0-9]+)f", src).group(1))
+        # Arena 2 at (44, -74). The referee stands beyond the 5 m mat + 1.4 m.
+        judge = (44, -74 - 5 - 1.4)
+        arch = (-67 + 2.411, -7 + 5.821)
+        finish = (-67 + 1.646, -7 + 3.973)
+        seconds = (math.dist(judge, arch) + math.dist(arch, finish)) / speed
+        self.assertGreater(seconds, normal)
+        self.assertIn("Mathf.Min(d.magnitude,MarszTrenera*K*dt)", src)
+        self.assertIn("Mathf.Max(LimitPrzejscia,droga/(MarszTrenera*K)+9f)", src)
+        self.assertIn("if(limitDoOgniska<=0f)", src)
+        self.assertIn("limitDoOgniska=LimitMarszu(transform.position,zakretyTrenera,zakretTrenera,", src)
+        self.assertIn("scenaDnia==Scena.DoOgniska?Mathf.Max(LimitPrzejscia,limitDoOgniska):LimitPrzejscia", src)
+        self.assertIn("CzyPrzejscie()&&czasSceny>limit", src)
+        night = part(self.director, "case Scena.Zasypianie:", "string wynik=BraxObozPlan.Sen()")
+        self.assertIn("Quaternion.RotateTowards(transform.rotation,domObrot,", night)
+        self.assertIn("wDomu=Quaternion.Angle(transform.rotation,domObrot)", night)
+        self.assertIn("if(!leza||!wDomu", night)
+
+    def test_retries_expire_without_claiming_the_checkpoint(self):
+        free = part(self.director, "void SwobodnyDzien(", "bool DrogaZDomkow()")
+        self.assertIn("if(czasWejscia>0f&&Time.time<ponowienieDnia){OdliczStart(dt);return;}", free)
+        self.assertIn("if(!RozpocznijPodejscieDoPosilku(typ))PonowPrzejscie(dt)", free)
+        self.assertIn("if(!PodejdzDoOgniska())PonowPrzejscie(dt)", free)
+        retry = part(self.director, "void PonowPrzejscie(", "bool MoznaPodjac()")
+        for rule in ("ponowienieDnia=Time.time+.5f", "if(czasWejscia>=5f)OddajPoBledzie()",
+                     "wznowEtap=true"):
+            self.assertIn(rule, retry)
+        self.assertLess(retry.index("ZwolnijDzien();"), retry.index("lozkaDnia=null"))
+        for skip in ("ZjedzPosilek(", "ZakonczOgnisko(", "ZatwierdzDzien(", "BraxObozPlan.Sen("):
+            self.assertNotIn(skip, retry)
+        released = part(self.director, "void OddajMiejscaDnia()", "bool NowyDzien()")
+        self.assertIn("p.Key.enabled=p.Value", released)
+        self.assertIn("LigaDnia.OddajSceneDnia()", released)
+        self.assertIn("OddajMiejscaDnia();", released)
+
+    def test_navigation_uses_the_actual_individual_assembly_endpoints(self):
+        self.assertIn("WyznaczSzereg(trener,T.N,out p,out q)", self.group)
+        self.assertIn("BraxObozLiga.WyznaczSzereg(", self.editor)
+        self.assertIn("int slot=bed.domek*2+bed.numer", self.editor)
+        self.assertIn("assigned.Add(slot)", self.editor)
+        self.assertIn("points.Add(row[slot])", self.editor)
+        self.assertIn("morning.Count!=40", self.editor)
+        self.assertIn("night.Count!=30", self.editor)
+        self.assertIn('Read<Vector3[]>(league, "celeDnia")', self.review)
+        self.assertIn("arrivals[i] - day.assemblyTargets[i]", self.review)
+        self.assertIn("d.assemblyTargets.Length == 10 && d.assemblyArrivals.Length == 10", self.review)
+
+    def test_bag_endpoint_needs_the_same_floor_in_game_and_editor(self):
+        self.assertIn("if(!PodejscieDoWorka(bag,out var at))continue", self.circuit)
+        self.assertIn("BraxObozLiga.PodejscieDoWorka(bag,out var podejscie)", self.editor)
+        self.assertIn("bag.transform.position-Vector3.up*bag.dol+Vector3.back*1.05f*K", self.circuit)
+        self.assertIn("bagRoutes.Count!=14", self.editor)
+        self.assertIn('floor?null:"NoFloor"', self.editor)
+        routes = part(self.editor, "foreach(var route in evening.Concat(morning)", "finally{if(instance.valid)")
+        self.assertIn(".Concat(bagRoutes)", routes)
+        self.assertLess(routes.index("if(route.status!=null)"), routes.index("NavMesh.SamplePosition"))
+        self.assertIn("NavMesh.SamplePosition(route.end,outvarb,.65f*K", routes)
+        self.assertIn("Mathf.Abs(b.position.y-route.end.y)<.4f*K", routes)

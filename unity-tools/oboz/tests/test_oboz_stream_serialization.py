@@ -33,6 +33,20 @@ class CampRiverMonoScriptSerialization(unittest.TestCase):
                 if len(classes)==1:
                     self.assertEqual(classes[0],file.stem)
 
+    def test_both_saved_scenes_check_inactive_objects_and_startup_before_export(self):
+        code = (EDITOR / "BraxObozBuild.cs").read_text(encoding="utf8")
+        guard = code.split("static void CheckSavedScripts(", 1)[1].split("static void InspectStart", 1)[0]
+        self.assertIn("GetComponentsInChildren<Transform>(true)", guard)
+        self.assertIn("GetMonoBehavioursWithMissingScriptCount(t.gameObject)", guard)
+        self.assertRegex(guard, r"if \(missing.Count > 0\)\s+throw new InvalidOperationException")
+        start = code.split("static void InspectStart()", 1)[1].split("static BraxObozValidation.Report InspectReview()", 1)[0]
+        self.assertIn("CheckSavedScripts(start, roots)", start)
+        self.assertIn("loader.enabled && loader.gameObject.activeInHierarchy", start)
+        self.assertIn("finally { EditorSceneManager.CloseScene(start, true); }", start)
+        review = code.split("static BraxObozValidation.Report InspectReview()", 1)[1]
+        self.assertLess(review.index("InspectStart();"), review.index("CheckSavedScripts(scene, roots);"))
+        self.assertLess(code.index("var report = InspectReview();"), code.index("BraxObozUpdateRegistry.Export();"))
+
     def test_editor_validation_prevents_shipping_missing_river_scripts(self):
         code=(EDITOR/"BraxObozBuild.cs").read_text(encoding="utf8")
         self.assertIn("OBOZ_SCENE_SERIALIZATION_RIVER_OK=14",code)

@@ -64,12 +64,14 @@ class Loads(unittest.TestCase):
         self.assertIn("Punktowana => BraxObozPlan.MoznaZapisacProbe", src)
         start = src.split("bool Zacznij(", 1)[1].split("P Konkurencja()", 1)[0]
         self.assertIn("punktowana && !BraxStatystyki.MaEnergie", start)
-        self.assertIn("dzienProby=punktowana?BraxObozPlan.Dzien:0", start)
-        self.assertIn("zawodnikProby=BraxObozPlan.Liga.zawodnik", start)
+        self.assertIn("proba=new BraxObozPlan.ProbaTreningowa(Konkurencja())", start)
+        guard_code=read("Plan").split("public struct ProbaTreningowa",1)[1].split("public static int ZajeciaWymagane",1)[0]
+        for check in ("dzien=MoznaZapisacProbe(zawodnik,proba)?Dzien:0", "oboz==Oboz", "dzien==Dzien",
+                      "zawodnik==Liga.zawodnik", "MoznaZapisacProbe(zawodnik,konkurencja)"):
+            self.assertIn(check,guard_code)
         result = src.split("void Wynik(", 1)[1]
-        guard = result.index("if(dzienProby!=BraxObozPlan.Dzien")
+        guard = result.index("if(!proba.Punktowana)")
         end = result.index("return;", guard)
-        self.assertIn("zawodnikProby!=BraxObozPlan.Liga.zawodnik || !Punktowana", result[guard:end])
         self.assertLess(result.index("wykonawca.Zakoncz(this)"), guard)
         for effect in ("BraxStatystyki.ZuzyjEnergie", "BraxStatystyki.Dodaj", "liga.Wynik(liga.partner",
                        "BraxObozPlan.ZapiszProbeCzesciowa", "BraxObozPlan.Zmierz", "completedSets++;"):

@@ -8,6 +8,15 @@ using UnityEngine;
 public static class BraxObozMaterials
 {
     const string Root = "Assets/Source/Prywatne/Oboz/environment/";
+    // Call only after applying the import profile. A changed profile already
+    // went through SaveAndReimport. Reimport synchronously only on a cache miss.
+    internal static Texture2D LoadImportedTexture(string path)
+    {
+        var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        if (texture) return texture;
+        AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport);
+        return AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+    }
     static Texture2D Map(string path, bool normal, bool color)
     {
         if (string.IsNullOrEmpty(path)) throw new InvalidOperationException("Brak wymaganej mapy PBR obozu");
@@ -18,8 +27,7 @@ public static class BraxObozMaterials
         importer.sRGBTexture = color; importer.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
         if (ConfigureStreaming(importer, path)) changed = true;
         if (changed) importer.SaveAndReimport();
-        AssetDatabase.ImportAsset(path,ImportAssetOptions.ForceSynchronousImport);
-        var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+        var texture = LoadImportedTexture(path);
         if (!texture) throw new InvalidOperationException("Nie zaimportowano mapy PBR jako Texture2D: " + path +
             "; shape=" + importer.textureShape + "; mainAsset=" + AssetDatabase.LoadMainAssetAtPath(path)?.GetType().FullName);
         return texture;

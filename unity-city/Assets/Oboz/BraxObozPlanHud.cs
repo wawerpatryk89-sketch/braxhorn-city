@@ -25,7 +25,9 @@ public sealed class BraxObozPlanHud : MonoBehaviour
 
     void Worek(BraxWorek w, bool kop)
     {
-        if (BraxMinigra.Trwa) return;
+        // Ten sam kontakt płaci za trening i zasila licznik. Brak energii
+        // lub trening próbny nie może przyznać postępu drugim odbiorcą.
+        if (BraxMinigra.Trwa || !BraxStatystyki.Worek(kop)) return;
         BraxObozPlan.Worek(kop, zawodnik && zawodnik.Akcja == "COMBO");
     }
 

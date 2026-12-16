@@ -370,8 +370,7 @@ public static class BraxObozNowe
         var imp = AssetImporter.GetAtPath(sciezka) as TextureImporter;
         if (!imp) return null;
         if (BraxObozMaterials.ConfigurePublicMap(imp, rola)) imp.SaveAndReimport();
-        AssetDatabase.ImportAsset(sciezka, ImportAssetOptions.ForceSynchronousImport);
-        return AssetDatabase.LoadAssetAtPath<Texture2D>(sciezka);
+        return BraxObozMaterials.LoadImportedTexture(sciezka);
     }
 
     /// <summary>Standard: kolor Poly Haven × barwa z palety (tint, sRGB), normalna GL, gładkość = 1 − szorstkość.

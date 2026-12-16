@@ -36,3 +36,17 @@ class SharedStationWait(unittest.TestCase):
         self.assertIn("if (waiting && CurrentDay()?.controlAtAssembly == true) MoveTo(assemblyPoint,", wait)
         self.assertNotIn("ZapiszProbe(", drive)
         self.assertNotIn("TravelTo(", drive)
+
+    def test_npc_yields_the_approach_before_idle_or_the_next_session(self):
+        src = (ASSETS / "Oboz/BraxObozLigaZajecia.cs").read_text(encoding="utf-8")
+        circuit = "".join(src.split())
+        end = circuit.split("caseFazaZajec.Schodzi:", 1)[1].split("default:Odpoczynek", 1)[0]
+        self.assertIn("state.etap++;OddajStanowisko(i,5f)", end)
+        self.assertLess(end.index("IdzTrasa(i,dt)"), end.index("state.skonczyl="))
+        self.assertIn("OddajStanowisko(i,2f)", circuit)
+        exit_step = circuit.split("voidOddajStanowisko(", 1)[1].split("staticreadonlyfloat[]RozstawRoweru", 1)[0]
+        self.assertLess(exit_step.index("ZwolnijSprzet(i)"), exit_step.index("WolnyKrokDojscia("))
+        self.assertIn("inne.dojscie-ziemia", exit_step)
+        self.assertIn("TrasaDo(i,state.poprzednio)", exit_step)
+        for forbidden in ("ZapiszProbe(", "TravelTo(", "SetPositionAndRotation(", "state.etap++"):
+            self.assertNotIn(forbidden, exit_step)

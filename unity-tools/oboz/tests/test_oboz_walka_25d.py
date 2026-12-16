@@ -83,6 +83,28 @@ class CampCombat(unittest.TestCase):
             self.assertNotIn(token,fight)
         self.assertFalse((ACTORS/"BraxObozSeria.cs").exists())
 
+    def test_special_launches_only_on_last_unblocked_swing(self):
+        rules = read('BraxWalka25D')
+        specials = re.findall(r'new Move\("ENERGY_SPECIAL",([^;]+?)\)\)', rules)
+        self.assertEqual([move.count('S(') for move in specials], [1, 7, 2])
+        fight = read('BraxPojedynek3D')
+        detect, apply = fight.split('void ApplyContact(', 1)
+        self.assertIn('SwingIndex=swingIndex;', detect)
+        self.assertIn('new ContactEvent(zone,attack,blocked,k,n)', detect)
+        apply = apply.split('void Finish(', 1)[0]
+        # The strike index survives a simultaneous interruption. Hit counts
+        # cannot identify the final swing after a block or a miss.
+        ordered = [
+            'if(hit.Blocked){f.Charge(4);return;}',
+            'f.Damage(hit.Attack.Damage,practice);',
+            'if(f.Hp<=0f){other.Play("KO",State.Out);return;}',
+            'bool special=hit.Attack==this[side].Style.Special;',
+            'bool knockdown=special ? hit.SwingIndex==hit.Attack.Swings.Length-1',
+            'if(knockdown)', 'other.Fly=special;', 'State.Falling', 'State.Hit'
+        ]
+        positions = [apply.index(step) for step in ordered]
+        self.assertEqual(positions, sorted(positions))
+
     def test_camera_and_avatar_use_same_dead_zone(self):
         camera = read('../BraxGymPlayer')
         self.assertIn('bool joy=mag>=.12f;',camera)

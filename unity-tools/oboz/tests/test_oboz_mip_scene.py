@@ -21,6 +21,7 @@ class SceneMipOwnership(unittest.TestCase):
             self.skipTest("local .NET SDK unavailable; no graphics behavior claim")
         paths = [ROOT / "unity-tools/oboz/tests/MipSceneSimulation.cs",
                  ROOT / "unity-city/Assets/Claude/BraxGrafika.cs",
+                 ROOT / "unity-city/Assets/Oboz/BraxObozKadrGeometria.cs",
                  ROOT / "unity-city/Assets/Oboz/BraxObozGrafika.cs"]
         with tempfile.TemporaryDirectory(prefix="brax-mip-scene-") as name:
             tmp = Path(name)
@@ -39,6 +40,7 @@ class SceneMipOwnership(unittest.TestCase):
                 cwd=tmp, env=env, text=True, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, timeout=60)
             self.assertEqual(run.returncode, 0, run.stdout)
             self.assertIn("MIP_SCENE_SIMULATION PASS", run.stdout)
+            self.assertIn("CAMP_CAMERA_RADIUS PASS", run.stdout)
             print(run.stdout.strip())
 
 

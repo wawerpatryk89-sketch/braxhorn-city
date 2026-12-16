@@ -257,7 +257,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
             controls.worekZInstrukcja=worek;controls.podejscieDoWorka=controls.gracz.transform.position;
             controls.dzienWorka=BraxObozPlan.Dzien;controls.obozWorka=BraxObozPlan.Oboz;
             return rozpocznij();
-        });
+        },BraxObozPlan.MoznaZapisacProbe(BraxObozPlan.Liga.zawodnik,BraxLigaTabela.Proba.Worki));
     }
 
     void Uklad()

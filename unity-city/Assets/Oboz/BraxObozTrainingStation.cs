@@ -88,7 +88,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     }
     public bool maPunktSprzetu;
     bool exercising;
-    int dzienProby, zawodnikProby;
+    BraxObozPlan.ProbaTreningowa proba;
     public bool Punktowana => BraxObozPlan.MoznaZapisacProbe(BraxObozPlan.Liga.zawodnik,Konkurencja());
 
     struct Plan { public BraxMinigra.Rodzaj rodzaj; public BraxStatystyki.Stat stat, drugi; public float punkty; }
@@ -243,8 +243,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
             return true;
         }
         // Próbny trening nie może otworzyć następnego bloku po zmianie etapu.
-        dzienProby=punktowana?BraxObozPlan.Dzien:0;
-        zawodnikProby=BraxObozPlan.Liga.zawodnik;
+        proba=new BraxObozPlan.ProbaTreningowa(Konkurencja());
         if(!punktowana)BraxSport.Pokaz("TRENING PRÓBNY · BEZ ZAPISU I KOSZTU ENERGII",3f);
         exercising=true;
         if(trasaSkrzyn!=null && trasaSkrzyn.Length>0)
@@ -284,7 +283,7 @@ public sealed class BraxObozTrainingStation : MonoBehaviour, IBraxInterakcja
     {
         if(wykonawca) wykonawca.Zakoncz(this);
         exercising=false;
-        if(dzienProby!=BraxObozPlan.Dzien || zawodnikProby!=BraxObozPlan.Liga.zawodnik || !Punktowana)
+        if(!proba.Punktowana)
         {
             BraxSport.Pokaz("TRENING PRÓBNY · "+Mathf.RoundToInt(wynik*100)+"% · BEZ ZAPISU I KOSZTU ENERGII",3f);
             return;

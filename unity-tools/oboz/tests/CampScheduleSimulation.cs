@@ -235,12 +235,30 @@ static class CampScheduleSimulation
         foreach (var m in league.PozostaleWalki(7).Where(m => m.etap == 4).ToArray()) Check(league.ZapiszWalke(m.id, 0, 2), "actual placement upset");
         Check(league.TurniejZakonczony && league.miejscaTurnieju.OrderBy(x => x).SequenceEqual(Enumerable.Range(1, 10)), "drawn groups still produce complete unique final places");
         New(3); Morning();
-        for (int i = 0; i < 29; i++) Plan.Worek(true, true);
+        Plan.Worek(false, false);
+        Check(Plan.Liga.Surowy(3, P.Worki) == 1 && Plan.Liga.Miejsce(3, P.Worki) == 0 &&
+              Plan.Liga.Punkty(3, P.Worki) == 0 && Plan.Liga.LiderJednoznaczny(P.Worki, 0) == -1,
+              "one bag hit keeps progress but cannot win the week");
+        for (int i = 1; i < 29; i++) Plan.Worek(true, true);
+        for (int i = 0; i < 14; i++) Plan.Nyxa(true, i < 5);
+        Check(Plan.Liga.Surowy(3, P.Technika) > 0 && !Plan.Liga.MaWynik(3, P.Technika) &&
+              Plan.Liga.Punkty(3, P.Technika) == 0, "one attack short cannot win technique");
         Check(!Plan.Liga.UkonczylProbe(3, P.Worki, 1), "partial bag counters cannot complete daily task");
         Plan.ZapiszTeraz(); Reload();
         Check(!Plan.Liga.UkonczylProbe(3, P.Worki, 1), "partial bag remains partial across reload");
         Plan.Worek(true, true);
         Check(Plan.Liga.UkonczylProbe(3, P.Worki, 1), "last required hit completes bag task");
+        Check(!Plan.Liga.MaWynik(3, P.Technika) && Plan.Liga.Punkty(3, P.Worki) == 10,
+              "reload preserves earned points and incomplete technique");
+        Plan.Nyxa(true, false);
+        foreach (var p in new[] { P.Worki, P.Technika })
+        {
+            Check(Plan.Liga.UkonczylProbe(3, p, 1) && Plan.Liga.MiejscaDnia(p, 1)[3] == 1 &&
+                  Plan.Liga.Miejsce(3, p) == 1 && Plan.Liga.Punkty(3, p) == 10, "only a finished attempt ranks");
+            Plan.Liga.Wynik(3, p, 1, 2);
+            Check(Plan.Liga.Punkty(3, p) == 10 && Plan.Liga.MiejscaDnia(p, 2)[3] == 0,
+                  "partial next day preserves completed record without new daily rank");
+        }
         Check(Plan.Liga.historia.Count(w => w.proba == P.Worki && w.zawodnik == 3 && w.dzien == 1) == 1, "one completion journal entry");
     }
     static void Main()

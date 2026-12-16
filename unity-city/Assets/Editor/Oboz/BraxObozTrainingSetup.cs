@@ -42,14 +42,12 @@ public static class BraxObozTrainingSetup
             var p=station.maPunktSprzetu?station.punktSprzetu:station.transform.position;
             destinations.Add(new KeyValuePair<string,Vector3>(station.label,p));
         }
+        var bagRoutes=new List<RouteCheck>();
         foreach(var bag in scene.GetComponentsInChildren<BraxWorek>(true))
         {
-            var podejscie=bag.transform.position-Vector3.up*bag.dol+Vector3.back*1.05f*K;
-            if(Physics.Raycast(podejscie+Vector3.up*1.5f*K,Vector3.down,out var ziemia,4f*K,
-                ~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore)&&ziemia.normal.y>=.82f)
-                podejscie.y=ziemia.point.y+.012f*K;
-            else BraxBuildQuality.Warn("OBOZ_LIGA brak podłoża przy worku "+bag.name);
-            destinations.Add(new KeyValuePair<string,Vector3>("WOREK",podejscie));
+            bool floor=BraxObozLiga.PodejscieDoWorka(bag,out var podejscie);
+            bagRoutes.Add(new RouteCheck{from="ZBIÓRKA",to="WOREK "+(bagRoutes.Count+1)+" · "+bag.name,
+                start=start,end=podejscie,status=!bag.isActiveAndEnabled?"InactiveBag":floor?null:"NoFloor"});
         }
         foreach (var ring in scene.GetComponentsInChildren<BraxObozMiejsceWalki>(true))
         {
@@ -62,6 +60,7 @@ public static class BraxObozTrainingSetup
         }
         var bounds=new Bounds(start,Vector3.one*4f*K);
         foreach(var point in destinations)bounds.Encapsulate(point.Value);
+        foreach(var bagRoute in bagRoutes)bounds.Encapsulate(bagRoute.end);
         // Include the entire evening route in the bake even if a training
         // station moves away from the west side of the grounds.
         var evening=new List<RouteCheck>();
@@ -69,13 +68,22 @@ public static class BraxObozTrainingSetup
         var beds=scene.GetComponentsInChildren<BraxObozLozko>(true);
         var morning=new List<RouteCheck>();
         var night=new List<RouteCheck>();
+        var assigned=new HashSet<int>();
+        bool rowReady=BraxObozLiga.WyznaczSzereg(coach?coach.transform:null,BraxObozHarmonogram.Zawodnikow,out var row,out _);
+        if(!rowReady)BraxBuildQuality.Warn("OBOZ_LIGA_NAV brak kompletu miejsc zbiórki");
         foreach(var bed in beds)
         {
             if(!bed.wyjscie||!bed.przejscie||!bed.prog||!bed.drzwi)continue;
             string who="DOMEK "+(bed.domek+1)+" / "+(bed.numer+1);
-            var points=new[]{bed.wyjscie.position,bed.przejscie.position,bed.prog.position,bed.drzwi.position,start};
+            var points=new List<Vector3>{bed.wyjscie.position,bed.przejscie.position,bed.prog.position,bed.drzwi.position};
+            int slot=bed.domek*2+bed.numer;
+            if(rowReady&&bed.numer>=0&&bed.numer<2&&slot>=0&&slot<row.Length&&assigned.Add(slot))
+            {
+                points.Add(row[slot]);
+                bounds.Encapsulate(row[slot]);
+            }
             var labels=new[]{"ŁÓŻKO","KORYTARZ","PRÓG","GANEK","ZBIÓRKA"};
-            for(int j=0;j+1<points.Length;j++)
+            for(int j=0;j+1<points.Count;j++)
             {
                 bounds.Encapsulate(points[j]);
                 morning.Add(new RouteCheck{from=who+" "+labels[j],to=labels[j+1],start=points[j],end=points[j+1]});
@@ -156,7 +164,7 @@ public static class BraxObozTrainingSetup
                 report.complete=false;
                 BraxBuildQuality.Warn("OBOZ_LIGA_NAV: odcinki wieczorne "+evening.Count+"/20");
             }
-            if(morning.Count!=40)
+            if(morning.Count!=40||assigned.Count!=BraxObozHarmonogram.Zawodnikow||beds.Length!=BraxObozHarmonogram.Zawodnikow)
             {
                 report.complete=false;
                 BraxBuildQuality.Warn("OBOZ_LIGA_NAV: odcinki poranne "+morning.Count+"/40");
@@ -166,8 +174,21 @@ public static class BraxObozTrainingSetup
                 report.complete=false;
                 BraxBuildQuality.Warn("OBOZ_LIGA_NAV: odcinki od ganku do łóżka "+night.Count+"/30");
             }
-            foreach(var route in evening.Concat(morning).Concat(night))
+            if(bagRoutes.Count!=14)
             {
+                report.complete=false;
+                BraxBuildQuality.Warn("OBOZ_LIGA_NAV: podejścia do worków "+bagRoutes.Count+"/14");
+            }
+            foreach(var route in evening.Concat(morning).Concat(night).Concat(bagRoutes))
+            {
+                // An absent floor cannot be repaired by snapping to nearby geometry.
+                if(route.status!=null)
+                {
+                    report.complete=false;
+                    report.routes.Add(route);
+                    BraxBuildQuality.Warn("OBOZ_LIGA_BRAK_TRASY "+route.from+" → "+route.to+" "+route.status);
+                    continue;
+                }
                 // Match the league walker, including its maximum vertical step
                 // for snapping a route endpoint to the navigation surface.
                 bool begin=NavMesh.SamplePosition(route.start,out var a,.65f*K,NavMesh.AllAreas);

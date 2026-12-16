@@ -90,6 +90,44 @@ public static class BraxObozTrainingRegression
                 Vector2 after=(Vector2)typeof(BraxWorek).GetField("v",Hidden).GetValue(bag);
                 Check(!far && !backwards && (after-impulse).sqrMagnitude<1e-12f,
                     "out-of-range and backwards strikes do not add an impulse");
+                var candidates=new[]{second,bag};
+                var start=body.center-Vector3.right*K;
+                var finish=second.transform.TransformPoint(second.GetComponent<CapsuleCollider>().center)+Vector3.right*K;
+                BraxWorek.Kontakt Sweep(Vector3 a,Vector3 b,bool kick=false)
+                {
+                    var contact=new BraxWorek.Kontakt();
+                    contact.Sprawdz(candidates,a,b,(kick?.11f:.095f)*K,kick);
+                    return contact;
+                }
+                var above=Vector3.up*(body.extents.y+.2f*K);
+                var side=Vector3.forward*(bag.promien+.2f*K);
+                Check(!Sweep(start+above,finish+above).Worek && !Sweep(start+side,finish+side,true).Worek,
+                    "a fist above both bags and a kick beside both bags miss");
+                var inside=body.center-Vector3.right*(bag.promien+.01f*K);
+                Check(!Sweep(inside,inside).Worek && !Sweep(inside,start).Worek && Sweep(inside,body.center).Worek==bag,
+                    "initial overlap counts only when advancing into the leather");
+                Check(Sweep(body.center+above,body.center).Worek==bag,
+                    "a vertical strike enters the rounded cap");
+                var strike=Sweep(start,finish,true);
+                Check(strike.Worek==bag && Sweep(finish,start).Worek==second,
+                    "a fast crossing selects the first bag in either direction, independent of array order");
+                int events=0;
+                void Record(BraxWorek target,bool kick){if(target==bag&&kick)events++;else events+=10;}
+                BraxWorek.TrafionyPrzezGracza+=Record;
+                try
+                {
+                    bool applied=strike.Zastosuj(Vector3.right);
+                    Check(applied && !strike.Zastosuj(Vector3.right) && events==1 &&
+                        ((Vector2)typeof(BraxWorek).GetField("v",Hidden).GetValue(second)).sqrMagnitude==0f,
+                        "one real kick triggers one player event and no impulse on the second bag");
+                }
+                finally{BraxWorek.TrafionyPrzezGracza-=Record;}
+                var rest=bag.transform.rotation;
+                bag.transform.rotation=Quaternion.Euler(0,0,34)*rest;
+                var centre=bag.transform.TransformPoint(capsule.center);
+                Check(Sweep(centre-Vector3.forward*K,centre+Vector3.forward*K).Worek==bag,
+                    "the target moves with the tilted leather capsule");
+                bag.transform.rotation=rest;
             }
             else BraxBuildQuality.Warn("OBÓZ TEST CIOSU POMINIĘTY: edytor nie aktywował BraxWorek. "+
                 "Wymagany test PlayMode; nie oznaczono niewykonanego ciosu jako PASS.");

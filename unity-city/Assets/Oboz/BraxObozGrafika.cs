@@ -4,8 +4,8 @@ using UnityEngine;
 // źle się rysuje, zamula gra, na najniższej muszę grać”). Pełne tekstury rejestrowane są we wspólnym BraxGrafika
 // tylko na czas aktywności tej sceny. Pozostałe poprawki nakładane są PO nim (kolejność wykonania 10000):
 //  • bliska płaszczyzna kamery 0,1 → 0,3 m na otwartym terenie: bufor głębi 24 bit jest 3× dokładniejszy, więc farba
-//    bieżni, płyty, tablice i łączenia nawierzchni przestają migotać z dystansu; tuż przy ścianie / w domku (kula
-//    0,5 m wokół kamery dotyka przeszkody) wraca 0,1 m, żeby kamera nie zaglądała przez ściany,
+//    bieżni, płyty, tablice i łączenia nawierzchni mniej migoczą z dystansu. Przy ścianie wraca 0,1 m.
+//    Kula o promieniu co najmniej 0,5 jednostki obejmuje również narożniki na szerokich ekranach.
 //  • wagi kości bez limitu: Brax i Nyxa z Areny mają do 8 kości na wierzchołek — tryb TwoBones z BraxGrafika łamał
 //    ich ręce i barki w ruchu (zły rysunek postaci),
 //  • ŚREDNIA: miękkie cienie 2048 do 30 m zamiast twardych 1024 do 35 m — krawędzie cieni nie „pełzają” przy ruchu
@@ -52,7 +52,11 @@ public sealed class BraxObozGrafika : MonoBehaviour
         var helper = kamera.GetComponent<BraxClaudeKamera>();
         if (helper && !helper.enabled) return;
         // Tylko nieruchome przeszkody sceny (ściany, słupy); wyzwalacze się nie liczą.
-        float promien = promienPrzeszkody + (przyScianie ? .15f : 0f);
+        // Badamy docelową płaszczyznę otwartego terenu także przy ścianie.
+        // Użycie bieżącego near po skróceniu do 0,1 mogłoby przełączać widok co klatkę.
+        float tanV = Mathf.Tan(kamera.fieldOfView * .5f * Mathf.Deg2Rad);
+        float promien = BraxObozKadrGeometria.NearPlaneRadius(bliskoOtwarte, tanV, kamera.aspect, promienPrzeszkody);
+        if (przyScianie) promien += .15f;
         przyScianie = Physics.CheckSphere(kamera.transform.position, promien, ~(1 << 8), QueryTriggerInteraction.Ignore);
         float cel = przyScianie ? bliskoPrzyScianie : bliskoOtwarte;
         if (!Mathf.Approximately(kamera.nearClipPlane, cel)) kamera.nearClipPlane = cel;

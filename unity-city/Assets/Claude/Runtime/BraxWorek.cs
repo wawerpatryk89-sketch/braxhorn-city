@@ -5,8 +5,8 @@ using UnityEngine;
 // w nie uderzać, nie reagują nic”). Wahadło 2D: wychylenie s (radiany: x = dół worka w stronę +x świata, y = w stronę +z)
 // i prędkość kątowa; ω² = g / L (L = od haka do środka worka), tłumienie skóry i łańcucha. Obiekt = punkt zawieszenia
 // (hak w belce); łańcuch, okucia i worek są w jednej siatce pod nim, więc obracają się razem z workiem.
-//  • CIOS / KOP Braxa (BraxGymPlayer.OnCios — chwila trafienia z animacji): worek w zasięgu 1.2 m przed Braxem dostaje
-//    impuls w kierunku ciosu (kop mocniej) i głuchy dźwięk uderzenia w skórę (klip liczony w kodzie, bez plików).
+//  • Obóz mierzy tor kończyny względem poruszającego się worka. Poza Obozem zachowujemy
+//    dotychczasowy zasięg 1,2 m i sygnał BraxGymPlayer.OnCios.
 //  • Brax wchodzący w worek ciałem: kolizja kapsuły worka (kinematyczna, rusza się z workiem) zatrzymuje gracza, a kontakt
 //    liczony z promieniem o 8 cm większym popycha worek — gracz napierający lekko go odsuwa.
 //  • Koszt: liczone tylko gdy worek się buja albo Brax jest bliżej niż 6 m; w spoczynku komponent nic nie robi.
@@ -24,6 +24,9 @@ public sealed class BraxWorek : MonoBehaviour
     Vector2 s, v;                    // wychylenie (rad) i prędkość kątowa (rad/s)
     Quaternion spoczynek;
     AudioSource zrodlo;
+    CapsuleCollider korpus;
+    Matrix4x4 przedRuchem;
+    int klatkaRuchu=-1;
     bool audioPaused;
     static AudioClip klip;
     static Transform gracz; static CharacterController cialo; static float szukaj;
@@ -69,7 +72,73 @@ public sealed class BraxWorek : MonoBehaviour
     public static event System.Action<BraxWorek, bool> TrafionyPrzezGracza;
 
     void Cios(Vector3 kto, Vector3 kierunek, bool kop)
-    { if (TryStrike(kto, kierunek, kop)) TrafionyPrzezGracza?.Invoke(this, kop); }
+    {
+        if(pauseWith)return;
+        if (TryStrike(kto, kierunek, kop)) TrafionyPrzezGracza?.Invoke(this, kop);
+    }
+
+    // Pierwsze przecięcie kuli z osią kapsuły poszerzonej o promień pięści
+    // albo stopy. Osobno ściana walca i obie półkule. Próbki w układzie
+    // worka uwzględniają obrót wahadła w trakcie tej samej klatki.
+    static float Wejscie(Vector3 od,Vector3 ruch,float r)
+    {
+        float a=ruch.sqrMagnitude,b=Vector3.Dot(od,ruch),c=od.sqrMagnitude-r*r;
+        if(a<=1e-12f||b>=0f)return float.PositiveInfinity;
+        if(c<=0f)return 0f;
+        float d=b*b-a*c;
+        return d<0f?float.PositiveInfinity:c/(-b+Mathf.Sqrt(d));
+    }
+    float Przeciecie(Vector3 od,Vector3 doPunktu,float promienKonczyny)
+    {
+        if(!korpus)korpus=GetComponent<CapsuleCollider>();
+        if(!korpus||!korpus.enabled||korpus.direction!=1)return float.PositiveInfinity;
+        var skala=transform.lossyScale;
+        if(skala.x<=0f)return float.PositiveInfinity;
+        var a=(klatkaRuchu==Time.frameCount?przedRuchem.MultiplyPoint3x4(od):transform.InverseTransformPoint(od))-korpus.center;
+        var b=transform.InverseTransformPoint(doPunktu)-korpus.center;
+        var ruch=b-a;
+        float r=korpus.radius+promienKonczyny/skala.x,h=Mathf.Max(0f,korpus.height*.5f-korpus.radius);
+        var normalna=a-Vector3.up*Mathf.Clamp(a.y,-h,h);
+        if(normalna.sqrMagnitude<=r*r)
+            return Vector3.Dot(normalna,ruch)<0f?0f:float.PositiveInfinity;
+        float t=Wejscie(new Vector3(a.x,0,a.z),new Vector3(ruch.x,0,ruch.z),r);
+        if(t<=1f&&Mathf.Abs(a.y+t*ruch.y)<=h)return t;
+        return Mathf.Min(Wejscie(a-Vector3.up*h,ruch,r),Wejscie(a+Vector3.up*h,ruch,r));
+    }
+
+    // Jedna decyzja po porównaniu wszystkich worków i czynnych kończyn.
+    public struct Kontakt
+    {
+        public BraxWorek Worek {get;private set;}
+        float pierwszy;
+        bool kop;
+        Vector3 kierunek;
+        public void Sprawdz(BraxWorek[] worki,Vector3 od,Vector3 doPunktu,float promienKonczyny,bool stopa)
+        {
+            var ruch=doPunktu-od;
+            if(ruch.sqrMagnitude<=1e-12f)return;
+            foreach(var worek in worki)
+            {
+                if(!worek||!worek.isActiveAndEnabled||worek.pauseWith&&worek.pauseWith.Paused)continue;
+                float t=worek.Przeciecie(od,doPunktu,promienKonczyny);
+                if(!(t>=0f&&t<=1f)||Worek&&t>=pierwszy)continue;
+                Worek=worek;pierwszy=t;kop=stopa;kierunek=ruch;
+            }
+        }
+        public bool Zastosuj(Vector3 przod)
+        {
+            if(!Worek)return false;
+            var cel=Worek;Worek=null;
+            kierunek.y=0f;
+            cel.Trafienie(kierunek.sqrMagnitude>1e-9f?kierunek.normalized:przod,kop);
+            return true;
+        }
+    }
+    void Trafienie(Vector3 kierunek,bool kop)
+    {
+        Impuls(kierunek,kop);
+        TrafionyPrzezGracza?.Invoke(this,kop);
+    }
 
     public bool StrikeFromNpc(Vector3 from, Vector3 direction) => TryStrike(from, direction, false);
 
@@ -81,10 +150,14 @@ public sealed class BraxWorek : MonoBehaviour
         if (odl > 1.2f || kierunek.sqrMagnitude < .01f) return false;
         kierunek.Normalize();
         if (d.sqrMagnitude > .0001f && Vector3.Dot(kierunek, d.normalized) < .3f) return false;   // worek musi być przed Braxem
+        Impuls(kierunek,kop);
+        return true;
+    }
+    void Impuls(Vector3 kierunek,bool kop)
+    {
         float k = kop ? silaKopu : silaCiosu;
         v += new Vector2(kierunek.x, kierunek.z) * k;
         if (zrodlo && klip) { zrodlo.pitch = kop ? .85f : 1f + Random.Range(-.06f, .06f); zrodlo.PlayOneShot(klip, kop ? 1f : .8f); }
-        return true;
     }
 
     void Update()
@@ -103,6 +176,7 @@ public sealed class BraxWorek : MonoBehaviour
             blisko = g.sqrMagnitude < 36f;
         }
         if (!rusza && !blisko) return;
+        if(pauseWith){przedRuchem=transform.worldToLocalMatrix;klatkaRuchu=Time.frameCount;}
         float w2 = 9.81f / Mathf.Max(.5f, dlugosc);
         var a = -w2 * s - tlumienie * v;
         // kontakt z ciałem Braxa (kapsuła gracza: promień + 8 cm zapasu, na wysokości worka)

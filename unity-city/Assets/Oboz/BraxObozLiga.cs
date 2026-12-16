@@ -166,7 +166,7 @@ public sealed partial class BraxObozLiga : MonoBehaviour
         if(!Wolni||i<0||i>=T.N||BraxObozPlan.DzienTurniejowy||ZawodnikWalczy(rywal)||ZawodnikWalczy(i))return false;
         if(!gracz&&i==T.zawodnik)return false;
         if(gracz&&!BraxObozPlan.MoznaWybrac)return false;
-        OddajSamodzielnegoPartnera();ZachowajPozycje();
+        OddajSamodzielnegoPartnera();OddajOczekiwanie(i);ZachowajPozycje(i,gracz);
         ZwolnijZajecia(gra);ZwolnijZajecia(rywal);ZwolnijZajecia(i);
         if(gracz)
         {
@@ -178,13 +178,28 @@ public sealed partial class BraxObozLiga : MonoBehaviour
         else return false;
         Obsada(true);BraxObozPlan.ZapiszTeraz();return true;
     }
-    void ZachowajPozycje()
+    void ZachowajPozycje(int wybrany,bool gracz=false)
     {
         if(!ustawieni)return;
         for(int i=0;i<T.N;i++)
         {
             var t=Aktor(i);if(!t)continue;
             miejsca[i]=t.position;kierunki[i]=t.rotation;
+        }
+        // Both controller slots stay occupied when the player and partner
+        // swap roles. Only a selection from the reserves vacates a spot.
+        if(wybrany==gra||wybrany==rywal)return;
+        if(gracz)
+        {
+            // Keep the controlled body and camera in place. The former
+            // player takes the selected athlete's now vacant position.
+            miejsca[gra]=miejsca[wybrany];kierunki[gra]=kierunki[wybrany];
+        }
+        else
+        {
+            // Changing a scheduled opponent must not move either athlete.
+            // Transfer the controller to the new opponent's actual spot.
+            Partner.transform.SetPositionAndRotation(miejsca[wybrany],kierunki[wybrany]);
         }
     }
     public void UstawTurniej()
@@ -195,7 +210,7 @@ public sealed partial class BraxObozLiga : MonoBehaviour
         if (next < 0 || ZawodnikWalczy(next) || ZawodnikWalczy(T.partner)) return;
         OddajOczekiwanie(next);
         if (T.partner == next) return;
-        PrzygotujPartneraDoInterakcji(); ZachowajPozycje(); ZwolnijZajecia(rywal); ZwolnijZajecia(next);
+        PrzygotujPartneraDoInterakcji(); ZachowajPozycje(next); ZwolnijZajecia(rywal); ZwolnijZajecia(next);
         T.partner = next; Obsada(true); BraxObozPlan.ZapiszTeraz();
     }
     public FighterPosePlayer Wejdz(int strona,Transform aktor,FighterPosePlayer stary)
@@ -268,6 +283,54 @@ public sealed partial class BraxObozLiga : MonoBehaviour
         p.y=hit.point.y+.005f*K;
         return !Physics.CheckCapsule(p+Vector3.up*.46f*K,p+Vector3.up*1.55f*K,.36f*K,~(1<<8),QueryTriggerInteraction.Ignore);
     }
+    BraxWorek[] workiObozu=Array.Empty<BraxWorek>();
+    Transform modelCiosu;
+    BraxPojedynek3D.ContactBones kosciCiosu;
+    BraxWalka25D.Move poprzedniCios;
+    readonly Vector3[] poprzedniePunkty=new Vector3[6];
+    bool trafionyWorek;
+    float poprzedniCzasCiosu;
+    Transform PunktCiosu(int n)=>n<4?kosciCiosu.Points[n]:kosciCiosu.Body[n+4];
+
+    // Po odwzorowaniu pozy na aktualnie widocznym szkielecie. Jedna akcja,
+    // w tym COMBO, może dać jeden impuls i jedno zgłoszenie do planu i statystyk.
+    void RozliczWorekGracza()
+    {
+        var cios=Gracz.SwobodnyCios;
+        if(cios==null||Gracz.Przejete||Gracz.BezPrzesuniecia||wRingu||walka.gracz.BlokadaObozu||
+            BraxMinigra.Trwa||BraxObozWahadlo.Trwa||ZawodyPrzejely(gra))
+        {poprzedniCios=null;return;}
+        var model=ModelZawodnika(gra);
+        if(!model||!model.gameObject.activeInHierarchy){poprzedniCios=null;return;}
+        if(modelCiosu!=model)
+        {
+            modelCiosu=model;kosciCiosu=new BraxPojedynek3D.ContactBones(model);poprzedniCios=null;
+        }
+        float czas=Gracz.CzasCiosu;
+        if(cios!=poprzedniCios||czas<poprzedniCzasCiosu)trafionyWorek=false;
+        else if(!trafionyWorek&&czas>poprzedniCzasCiosu)
+        {
+            var kontakt=new BraxWorek.Kontakt();
+            foreach(var swing in cios.Swings)
+            {
+                int n=swing.Bone;
+                if(n<0||n>3||!swing.Open(Mathf.Clamp(swing.Peak,poprzedniCzasCiosu,czas)))continue;
+                bool kop=n>=2;
+                var punkt=PunktCiosu(n);
+                if(punkt)kontakt.Sprawdz(workiObozu,poprzedniePunkty[n],punkt.position,(kop?.11f:.095f)*K,kop);
+                if(!kop)continue;
+                var kostka=PunktCiosu(n+2);
+                if(kostka)kontakt.Sprawdz(workiObozu,poprzedniePunkty[n+2],kostka.position,.105f*K,true);
+            }
+            trafionyWorek=kontakt.Zastosuj(walka.gracz.transform.forward);
+        }
+        poprzedniCios=cios;poprzedniCzasCiosu=czas;
+        for(int n=0;n<poprzedniePunkty.Length;n++)
+        {
+            var punkt=PunktCiosu(n);if(punkt)poprzedniePunkty[n]=punkt.position;
+        }
+    }
+
     void LateUpdate()
     {
         if(walka.gracz.Paused||BraxEkranStartowy.Czeka)return;
@@ -294,5 +357,6 @@ public sealed partial class BraxObozLiga : MonoBehaviour
             // camera. Native idle also runs for the whole spoken briefing.
             Zajecia(i,Time.deltaTime);
         }
+        RozliczWorekGracza();
     }
 }

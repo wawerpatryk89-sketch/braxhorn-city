@@ -76,15 +76,20 @@ namespace UnityEngine
 public sealed class BraxGymPlayer : MonoBehaviour
 {public bool ready=true,Paused,briefing;public bool BlokadaObozu=>briefing||BraxObozInstrukcja.Blokuje(this);}
 public static class BraxObozPlan
-{public static int Dzien=1,Oboz=1;public static BraxLigaTabela Liga=new BraxLigaTabela();}
-public sealed class BraxLigaTabela {public int zawodnik;public int N=10;}
+{
+    public static int Dzien=1,Oboz=1;
+    public static BraxLigaTabela Liga=new BraxLigaTabela();
+    public enum Zadanie { Worki, Technika }
+    public static string Postep(Zadanie z)=>z==Zadanie.Worki?"17/30 · kopnięcia 4/6 · combo 1/3":"trafienia 12/15 · obrony 3/5";
+}
+public sealed class BraxLigaTabela {public int zawodnik;public int N=10,formatTurnieju=2;}
 public static class BraxStatystyki {public static int CelDrazka=8;}
 public static class BraxSport {public static int messages;public static void Pokaz(string text,float duration){messages++;}}
 public static class BraxGui
 {public static Rect safe=new Rect(0,0,1280,720);public static Rect BezpiecznyProstokat()=>safe;}
 public sealed class BraxObozTrainingStation : MonoBehaviour
 {
-    public string label;public bool tarcze;
+    public string label;public bool tarcze;public bool Punktowana=true;
     public struct Seria{public string ruch;}
     // The source test separately checks the real station's program-to-card map.
     public static Seria Program(string label)=>new Seria{ruch=label};
@@ -155,8 +160,27 @@ static class InstructionSimulation
         Test(BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Gruszka).Wynik.Contains("nie zapisuje"),"spring bag does not promise nonexistent record");
         Test(BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Tarcze).Proba.Contains("12")&&BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Tarcze).Proba.Contains("3 s"),"pads disclose actual windows");
         Test(BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Techniki).Wynik.Contains("Nie zapisuje zwycięstwa")&&BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Sparing).Wynik.Contains("3 pkt"),"technique practice distinguished from scored sparring");
+        var treadmill=BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Bieznia);
+        Test(treadmill.Proba.Contains("10 s od pierwszego kroku")&&treadmill.Wynik.Contains("czas w zielonym zakresie"),"minimum total duration is separate from scored pace");
+        var bags=BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Worki);
+        var technique=BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Techniki);
+        Test(bags.Proba.Contains(BraxObozPlan.Postep(BraxObozPlan.Zadanie.Worki))&&technique.Proba.Contains(BraxObozPlan.Postep(BraxObozPlan.Zadanie.Technika)),"two optional training cards show their own live counters");
+        Test(new[]{bags,technique}.All(p=>!(p.Cel+p.Sterowanie+p.Zasady+p.Proba+p.Wynik).Contains("planie dnia")),"optional cards never point to a nonexistent daily task");
+        Test(BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Opona).Zasady.Contains("drugą stronę"),"tire card announces the walk around");
+        Test(BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Turniej).Proba.Contains("dogrywkę"),"playoff draws require overtime");
+        BraxObozPlan.Liga.formatTurnieju=1;
+        Test(!BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Turniej).Proba.Contains("dogryw")&&BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Turniej).Proba.Contains("remis"),"historical round robin permits a draw");
+        BraxObozPlan.Liga.formatTurnieju=2;
         var station=new GameObject().AddComponent<BraxObozTrainingStation>();station.label="HANTLE";
         Test(BraxObozInstrukcja.DlaStanowiska(station,new BraxObozObciazenie("12 kg / rękę")).Cel.Contains("12 kg / rękę"),"card shows selected load");
+        station.Punktowana=false;
+        var trial=BraxObozInstrukcja.DlaStanowiska(station,new BraxObozObciazenie("12 kg / rękę"));
+        Test(trial.Cel.Contains("12 kg / rękę")&&trial.Wynik.Contains("Bez zapisu")&&!trial.Wynik.Contains("liga"),"practice card shows selected load without promising points");
+        station.Punktowana=true;
+        Test(BraxObozInstrukcja.Przed(source,player,BraxObozInstrukcja.Typ.Bieznia,()=>true,false)&&
+             BraxObozInstrukcja.Aktualna.Wynik.Contains("Bez zapisu")&&BraxObozInstrukcja.Aktualna.Proba.Contains("10 s"),
+             "free treadmill practice warns before starting without losing the timing rule");
+        card.Wroc();
         bool unknown=false;station.label="NOWE";
         try{BraxObozInstrukcja.DlaStanowiska(station,default);}catch(InvalidOperationException){unknown=true;}
         Test(unknown,"unknown station cannot silently receive unrelated global instructions");

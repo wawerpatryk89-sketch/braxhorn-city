@@ -114,11 +114,17 @@ class StatystykiObozu(unittest.TestCase):
         self.assertIn("if (TryStrike(kto, kierunek, kop)) TrafionyPrzezGracza?.Invoke(this, kop);", worek)
         self.assertNotIn("TrafionyPrzezGracza", worek[worek.index("public bool StrikeFromNpc"):worek.index("bool TryStrike")],
                          "ciosy NPC w worek nie liczą się graczowi")
-        hud = czytaj(OBOZ / "BraxStatystykiHud.cs")
+        hud = czytaj(OBOZ / "BraxObozPlanHud.cs")
         self.assertIn("BraxWorek.TrafionyPrzezGracza += Worek", hud)
         self.assertIn("BraxWorek.TrafionyPrzezGracza -= Worek", hud)
+        self.assertNotIn("BraxWorek.TrafionyPrzezGracza +=", czytaj(OBOZ / "BraxStatystykiHud.cs"))
+        self.assertEqual(hud.count("BraxStatystyki.Worek(kop)"), 1)
+        self.assertLess(hud.index("!BraxStatystyki.Worek(kop)) return;"), hud.index("BraxObozPlan.Worek(kop,"))
         s = czytaj(OBOZ / "BraxStatystyki.cs")
-        w = s[s.index("public static void Worek(bool kop)"):s.index("static int trafieniaWorka")]
+        w = s[s.index("public static bool Worek(bool kop)"):s.index("static int trafieniaWorka")]
+        self.assertLess(w.index("BraxObozPlan.MoznaZapisacProbe"), w.index("D.energia -= koszt"))
+        self.assertLess(w.index("D.energia < koszt"), w.index("D.energia -= koszt"))
+        self.assertEqual(w.count("return false;"), 2)
         self.assertIn("D.energia < koszt", w, "bez energii worek nie podnosi statystyk")
         self.assertIn("% 10 == 0", w, "zapis co 10 trafień, nie przy każdym ciosie")
 

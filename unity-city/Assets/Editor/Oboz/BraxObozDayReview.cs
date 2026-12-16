@@ -44,6 +44,7 @@ public static class BraxObozDayReview
         public int day;
         public string status = "incomplete";
         public bool controlAtAssembly, raceRequested, alarmObserved;
+        public Vector3[] assemblyTargets = Array.Empty<Vector3>(), assemblyArrivals = Array.Empty<Vector3>();
         public int[] morningLegs=new int[10], nightLegs=new int[10];
         public bool tenInBed, fadeSeen, energyRestored, nextAlarm;
         public bool morning, board, campfire, nextMorningAtFive, nightObserved, seatedAtFire, wakeVoice, fireVoice;
@@ -366,6 +367,13 @@ public static class BraxObozDayReview
         if (stage == "DoZbiorki" || stage == "DoDomkow")
         {
             var day = CurrentDay();
+            if (day != null && stage == "DoZbiorki" && day.assemblyTargets.Length == 0)
+            {
+                var targets = Read<Vector3[]>(league, "celeDnia");
+                if (targets == null || targets.Length != 10 || targets.Distinct().Count() != 10)
+                    throw new InvalidOperationException("Ten separate assembly destinations are required");
+                day.assemblyTargets = (Vector3[])targets.Clone();
+            }
             if (day != null)
             for (int i = 0; i < 10; i++)
             {
@@ -373,6 +381,25 @@ public static class BraxObozDayReview
                 if (leg < 0 || leg >= 4) continue;
                 if (stage == "DoZbiorki") day.morningLegs[i] |= 1 << leg;
                 else day.nightLegs[i] |= 1 << leg;
+            }
+        }
+        if (stage == "Odprawa")
+        {
+            var day = CurrentDay();
+            if (day != null && day.assemblyArrivals.Length == 0)
+            {
+                if (day.assemblyTargets.Length != 10) throw new InvalidOperationException("Assembly path targets were not observed");
+                var arrivals = new Vector3[10];
+                for (int i = 0; i < arrivals.Length; i++)
+                {
+                    var actor = league.Aktor(i);
+                    if (!actor) throw new InvalidOperationException("Missing athlete at assembly " + i);
+                    arrivals[i] = actor.position;
+                    var offset = arrivals[i] - day.assemblyTargets[i];
+                    if (!(Vector3.ProjectOnPlane(offset, Vector3.up).magnitude < .12f * K && Mathf.Abs(offset.y) < .12f * K))
+                        throw new InvalidOperationException("Wrong assembly position " + i + " offset=" + offset);
+                }
+                day.assemblyArrivals = arrivals;
             }
         }
         if (stage == "Zasypianie")
@@ -829,6 +856,8 @@ public static class BraxObozDayReview
             "night-sleep-" + d.day, "Four legs each, ten distinct beds, fade, energy recovery, next alarm");
         Require(d.alarmObserved&&d.controlAtAssembly&&d.raceRequested&&d.morningLegs.All(mask=>(mask&15)==15),
             "morning-control-"+d.day,"Observed the alarm, four route legs per athlete, the real controller at assembly and explicit race start");
+        Require(d.assemblyTargets.Length == 10 && d.assemblyArrivals.Length == 10,
+            "morning-places-"+d.day,"All ten athletes reached their own observed places before the briefing");
         Require(d.morning && d.board && d.campfire && d.nextMorningAtFive, "day-" + d.day + "-gates", "Morning, actual results, board, fire and sleep in order");
         Require(d.finalResultSeen && d.automaticResultExit, "day-" + d.day + "-automatic-result-exit", "Last saved player result closed without review input");
         Require(d.laps.All(x => x == 1) && d.heats.All(h => h.observedActive && h.completed) && d.heats.Select(h => h.athletes.Length).SequenceEqual(new[] { 4, 4, 2 }), "day-" + d.day + "-race", "All three real heats and ten finishers");

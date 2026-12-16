@@ -12,6 +12,11 @@ import io
 import json
 from pathlib import Path
 import re
+from http.client import IncompleteRead
+import socket
+import time
+import tempfile
+import urllib.error
 import urllib.parse
 import urllib.request
 
@@ -49,18 +54,52 @@ def official_file(api_data, role):
             if isinstance(jpg, dict): return jpg
     raise ValueError(f"Official Poly Haven API missing 2K JPEG role {role}")
 
-def fetch_bytes(url, limit=28_000_000):
-    u = urllib.parse.urlparse(url)
-    if u.scheme != "https" or u.netloc not in ("api.polyhaven.com", "dl.polyhaven.org"):
-        raise ValueError("Unapproved host")
-    with urllib.request.urlopen(urllib.request.Request(
-            url, headers={"User-Agent":"BraxhornUnity6-OwnerFacility/1"}), timeout=100) as response:
-        final = urllib.parse.urlparse(response.geturl())
-        if final.scheme != "https" or final.netloc not in ("api.polyhaven.com", "dl.polyhaven.org"):
-            raise ValueError("Unexpected redirect")
-        data = response.read(limit+1)
-    if len(data)>limit: raise ValueError("Official asset unexpectedly large")
-    return data
+def check_source(url):
+    parsed = urllib.parse.urlparse(url)
+    if parsed.scheme != "https" or parsed.netloc not in ("api.polyhaven.com", "dl.polyhaven.org"):
+        raise ValueError("Unapproved Poly Haven URL")
+
+
+def fetch_bytes(url, limit=28_000_000, *, timeout=100, agent="BraxhornUnity6-OwnerFacility/1"):
+    """One bounded retry policy for the facilities and the new training areas."""
+    check_source(url)
+    request = urllib.request.Request(url, headers={"User-Agent": agent})
+    for attempt in range(3):
+        try:
+            with urllib.request.urlopen(request, timeout=timeout) as response:
+                check_source(response.geturl())
+                data = response.read(limit + 1)
+                if len(data) > limit:
+                    raise ValueError("Official asset unexpectedly large")
+                expected = response.headers.get("Content-Length")
+                if expected is not None and len(data) < int(expected):
+                    raise IncompleteRead(data, int(expected) - len(data))
+                return data
+        except (urllib.error.URLError, TimeoutError, ConnectionError, IncompleteRead) as exc:
+            cause = getattr(exc, "reason", exc)
+            if isinstance(exc, urllib.error.HTTPError):
+                temporary = exc.code in (408, 429, 500, 502, 503, 504)
+                exc.close()
+            else:
+                temporary = isinstance(cause, (TimeoutError, ConnectionError, IncompleteRead)) or (
+                    isinstance(cause, socket.gaierror) and cause.errno == socket.EAI_AGAIN)
+            if attempt == 2 or not temporary:
+                raise
+            print(f"OBOZ_POLYHAVEN_RETRY {attempt + 1}/2: {url} ({exc})")
+            time.sleep(2 ** (attempt + 1))
+
+
+def official_bytes(data, row):
+    return len(data) == int(row.get("size", -1)) and hashlib.md5(data).hexdigest() == row.get("md5")
+
+
+def install_verified(path, data):
+    # Interrupted downloads must not leave partial JPEGs or touch the Unity GUID.
+    with tempfile.TemporaryDirectory(dir=path.parent) as tmp:
+        ready = Path(tmp) / path.name
+        ready.write_bytes(data)
+        ready.replace(path)
+
 
 def jpeg_size(data):
     if len(data)<10 or data[:2]!=b"\xff\xd8": raise ValueError("Not a JPEG")
@@ -97,15 +136,15 @@ def main():
                 raise ValueError("Invalid official file size")
             dest=BASE/asset/(role+".jpg")
             dest.parent.mkdir(parents=True,exist_ok=True)
-            if dest.is_file():
-                data=dest.read_bytes()
-            else:
-                data=fetch_bytes(url)
-            if len(data)!=expected_size or hashlib.md5(data).hexdigest()!=row["md5"]:
+            data = dest.read_bytes() if dest.is_file() else b""
+            cached = official_bytes(data, row)
+            if not cached:
+                data = fetch_bytes(url)
+            if not official_bytes(data, row):
                 raise ValueError(f"Official map fails MD5/size: {asset} {role}")
             if jpeg_size(data)!=(2048,2048):
                 raise ValueError(f"Official map must be genuine 2048x2048: {asset} {role}")
-            if not dest.exists():dest.write_bytes(data)
+            if not cached:install_verified(dest, data)
             # Same deterministic GUID convention as public_materials.py.
             from public_materials import ensure_meta
             rel=f"unity-city/Assets/Source/Public/Oboz/{asset}/{role}.jpg"
