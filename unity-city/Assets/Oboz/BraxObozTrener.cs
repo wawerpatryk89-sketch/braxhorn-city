@@ -398,9 +398,9 @@ public sealed partial class BraxObozTrener : MonoBehaviour
         int i = rozmowy.MowiTrener ? rozmowy.Adresat : rozmowy.MowiZawodnik;
         Transform doKogo = i >= 0 && TrybLigi ? walka.liga.Aktor(i) : gracz.transform;
         if (doKogo) Obroc(doKogo.position, dt);
-        if (napisGestu != rozmowy.Napis)
+        if (napisGestu != rozmowy.KwestiaGestu)
         {
-            napisGestu = rozmowy.Napis;
+            napisGestu = rozmowy.KwestiaGestu;
             if (rozmowy.MowiTrener) Graj(i < 0 ? "Wave" : i % 2 == 0 ? "Talk" : "Talk2", false);
             else Graj("Idle", true);
         }
@@ -803,13 +803,15 @@ public sealed partial class BraxObozTrener : MonoBehaviour
     void OnGUI()
     {
         if(scenaDnia==Scena.PokazWynikow)return;
-        if(TrybLigi){PrzejscieNocne();PolecenieDnia();}
+        if(TrybLigi)PrzejscieNocne();
+        if(FilmWieczoru || (rozmowy && rozmowy.PodsumowanieDniaTrwa))return;
+        if(TrybLigi)PolecenieDnia();
         if (Event.current.type != EventType.Repaint || !gracz || !gracz.ready || BraxEkranStartowy.Czeka || !zawodnicyByli) return;
         bool wWalce = walka && walka.Aktywna;
         if (BraxObozWyscig.Trwa || BraxObozBieznia.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa || BraxMinigra.SeriaTrwa || BraxMinigra.TrasaTrwa) return;
         if (BraxMinigra.Trwa && !(Time.time < odpowiedzDo)) return;
         bool dialog = rozmowy && rozmowy.Trwa && !string.IsNullOrEmpty(rozmowy.Napis);
-        if (!dialog && (scenaDnia == Scena.PrzyStole || FilmWieczoru)) return;
+        if (!dialog && scenaDnia == Scena.PrzyStole) return;
         if (!TrybLigi) { if (wWalce && !(sedzia && Time.time < mowaDo)) return; }
         else if (wWalce && !dialog && Time.time >= mowaDo && Time.time >= werdyktDo && Time.time >= odpowiedzDo) return;
         string tekst = dialog ? rozmowy.Napis : Time.time < mowaDo ? mowa : BraxMinigra.Trwa ? "" : Status();

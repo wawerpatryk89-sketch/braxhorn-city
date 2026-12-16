@@ -48,8 +48,7 @@ class DailyVoices(unittest.TestCase):
         expected.extend((CHEF if i % 2 == 0 else profile(0), text) for i, text in enumerate(service))
         self.assertEqual([t[:-1].upper() for t in strings("Wyroznieni")], IDS)
         self.assertEqual(len(strings("ReakcjeWieczorne")), 10)
-        expected.extend((COACH, t) for t in strings("MowaWieczorna") + strings("Wyroznieni")
-                        if t not in ("Buldog.", "Goryl."))
+        expected.extend((COACH, t) for t in strings("MowaWieczorna") + strings("Wyroznieni"))
         expected.extend((profile(i), t) for i, t in enumerate(strings("ReakcjeWieczorne")))
         actual, hashes, guids = [], set(), set()
         for bank in sorted({name for name, _ in expected}):
@@ -83,12 +82,12 @@ class DailyVoices(unittest.TestCase):
         # Two neutral lines are used twice, in different exchanges.
         self.assertEqual(set(actual) - set(expected), UNUSED)
         self.assertEqual(set(expected) - set(actual), set())
-        self.assertEqual(len(expected), 176)
-        self.assertEqual(len(set(expected)), 174)
+        self.assertEqual(len(expected), 178)
+        self.assertEqual(len(set(expected)), 176)
         self.assertEqual(len(actual), len(set(actual)))
         self.assertEqual(len(actual), len(hashes))
         self.assertEqual(len(actual), len(guids))
-        self.assertEqual(len(actual), 178)
+        self.assertEqual(len(actual), 180)
 
     def test_current_speakers_have_correct_recorded_lines(self):
         self.assertEqual((IDS[4], IDS[9]), ("BULDOG", "GORYL"))
@@ -99,7 +98,7 @@ class DailyVoices(unittest.TestCase):
         for line, sha in PRAISE.items():
             self.assertIn('"' + line + '"', CODE)
             self.assertEqual(hashlib.sha256(paths[line].read_bytes()).hexdigest(), sha)
-        self.assertIn('Dodaj(-1,kto,"TRENER",pochwala,karta);', CODE)
+        self.assertIn('Dodaj(-1,kto,"TRENER",pochwala,"");', CODE)
         self.assertIn('!BraxObozGlosy.MaNagranie(GlosOgniska,Wyroznieni[kto])', CODE)
 
     def test_editor_includes_the_separate_banks(self):

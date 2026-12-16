@@ -10,6 +10,8 @@ public sealed class BraxSportHud : MonoBehaviour
 
     void OnGUI()
     {
+        var rezyserObozu = BraxObozTrener.Rezyser;
+        if (rezyserObozu && rezyserObozu.FilmWieczoru) return;
         var b = BraxSport.Aktywne;
         bool blysk = Time.unscaledTime < BraxSport.BlyskDo && !string.IsNullOrEmpty(BraxSport.Blysk);
         if (!b && !blysk) return;

@@ -154,6 +154,9 @@ public sealed class BraxObozRozmowy : MonoBehaviour
     public int MowiZawodnik { get; private set; } = -1;
     public string Napis { get; private set; } = "";
     public string PrzydzialTeraz { get; private set; } = "";
+    // The director needs a gesture cue even when there is no subtitle.
+    string gestOgniska = "";
+    public string KwestiaGestu => PodsumowanieDniaTrwa ? gestOgniska : Napis;
     public bool NagraniaDostepne { get; private set; }
     public int BrakujaceNagrania => braki.Count;
 
@@ -176,8 +179,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         for(int i=0;i<BraxObozPlan.Liga.N;i++)Charakter(i,BraxObozCharaktery.Sytuacja.Pobudka);
     }
 
-    // The result card always comes from the saved journal. Announce names
-    // only when the recording belongs to that athlete.
+    // The saved journal selects the speakers. No result card in the film.
     public const string GlosOgniska="OGNISKO_TRENER";
     public static readonly string[] MowaWieczorna={
         "Pierwszy dzień za nami. Teraz słuchajcie.",
@@ -229,35 +231,30 @@ public sealed class BraxObozRozmowy : MonoBehaviour
     public int PodsumowanyDzien { get; private set; }
     int wieczor;
 
-    void TrenerWieczorem(int zdanie,string wynik="",int adresat=-1)
+    void TrenerWieczorem(int zdanie,int adresat=-1)
     {
-        Dodaj(-1,adresat,GlosOgniska,MowaWieczorna[zdanie],wynik);
+        Dodaj(-1,adresat,GlosOgniska,MowaWieczorna[zdanie],"");
     }
-    void Wyroznij(int zdanie,string karta,int kto)
+    void Wyroznij(int zdanie,int kto)
     {
         if(kto==-1)return;
-        if(kto==-2){TrenerWieczorem(11,karta);return;}
-        var nazwa=BraxObozPlan.Liga.Imie(kto);
-        // A custom name must never be read aloud as a different fighter.
-        bool wlasne=nazwa!=BraxLigaTabela.Imiona[kto];
-        // No dedicated name takes for the two new fighters. Use a complete
-        // recorded commendation with their name and score on the same card.
-        if(!wlasne&&(nazwa=="BULDOG"||nazwa=="GORYL")&&!BraxObozGlosy.MaNagranie(GlosOgniska,Wyroznieni[kto]))
+        if(kto==-2){TrenerWieczorem(11);return;}
+        // Never read a previous occupant's name or start a sentence that
+        // cannot be finished. Custom nicknames have no recorded name.
+        if(BraxObozPlan.Liga.Imie(kto)!=BraxLigaTabela.Imiona[kto] ||
+           !BraxObozGlosy.MaNagranie(GlosOgniska,Wyroznieni[kto]) ||
+           !BraxObozGlosy.MaNagranie(GlosOgniska,MowaWieczorna[zdanie]))
         {
-            string pochwala=nazwa=="BULDOG"?"WZOROWO. TAK SIĘ TRENUJE.":"WIDZĘ POSTĘP. JESTEM ZADOWOLONY.";
-            Dodaj(-1,kto,"TRENER",pochwala,karta);
+            string pochwala=(kto&1)==0?"WZOROWO. TAK SIĘ TRENUJE.":"WIDZĘ POSTĘP. JESTEM ZADOWOLONY.";
+            Dodaj(-1,kto,"TRENER",pochwala,"");
             return;
         }
-        TrenerWieczorem(zdanie,karta,kto);
-        Dodaj(-1,kto,GlosOgniska,wlasne?nazwa+".":Wyroznieni[kto],karta,wlasne);
+        TrenerWieczorem(zdanie,kto);
+        Dodaj(-1,kto,GlosOgniska,Wyroznieni[kto],"");
     }
-    void WynikWieczoru(BraxLigaTabela.Proba proba,int zdanie,string tytul)
+    void WynikWieczoru(BraxLigaTabela.Proba proba,int zdanie)
     {
-        var tabela=BraxObozPlan.Liga;
-        int lider=tabela.LiderJednoznaczny(proba,wieczor);
-        if(lider==-1)return;
-        string karta=tytul+" · DZIEŃ "+wieczor+"\n"+tabela.Lider(proba,wieczor);
-        Wyroznij(zdanie,karta,lider);
+        Wyroznij(zdanie,BraxObozPlan.Liga.LiderJednoznaczny(proba,wieczor));
     }
     public void PrzyOgnisku()
     {
@@ -266,8 +263,9 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         wieczor=BraxObozPlan.Dzien;
         if(wieczor<1||wieczor>7)return;
         PodsumowanieDniaTrwa=true;PodsumowanyDzien=0;
-        TrenerWieczorem(wieczor-1,"PODSUMOWANIE DNIA "+wieczor);
-        WynikWieczoru(BraxLigaTabela.Proba.Petla,7,"OKRĄŻENIE");
+        Napis=PrzydzialTeraz=gestOgniska="";
+        TrenerWieczorem(wieczor-1);
+        WynikWieczoru(BraxLigaTabela.Proba.Petla,7);
         if(wieczor<6)
         {
             // Cycle the feature through completed exercises only. Sprint
@@ -278,22 +276,20 @@ public sealed class BraxObozRozmowy : MonoBehaviour
                 int k=((wieczor-1)*5+j)%liczba;
                 var proba=(BraxLigaTabela.Proba)k;
                 if(proba==BraxLigaTabela.Proba.Petla||tabela.LiderJednoznaczny(proba,wieczor)==-1)continue;
-                WynikWieczoru(proba,16,BraxLigaTabela.Nazwy[k]);break;
+                WynikWieczoru(proba,16);break;
             }
-            WynikWieczoru(BraxLigaTabela.Proba.Sparing,8,"SPARINGI");
+            WynikWieczoru(BraxLigaTabela.Proba.Sparing,8);
         }
-        else WynikWieczoru(BraxLigaTabela.Proba.Walki,9,"TURNIEJ");
+        else WynikWieczoru(BraxLigaTabela.Proba.Walki,9);
 
         int lider=-1,punkty=0;
-        var imiona=new List<string>();
         for(int i=0;i<tabela.N;i++)
         {
             if(tabela.Generalna(i)!=1)continue;
-            lider=imiona.Count==0?i:-2;
-            imiona.Add(tabela.Imie(i));punkty=tabela.Suma(i);
+            lider=lider==-1?i:-2;
+            punkty=tabela.Suma(i);
         }
-        if(punkty>0)
-            Wyroznij(10,"KLASYFIKACJA TYGODNIA · "+punkty+" PKT\n"+string.Join(" / ",imiona),lider);
+        if(punkty>0)Wyroznij(10,lider);
         if(kolejka.Count==1)TrenerWieczorem(17);
         TrenerWieczorem(18);
         // Introduce all ten on the first evening. Rotate subsequent short
@@ -305,15 +301,16 @@ public sealed class BraxObozRozmowy : MonoBehaviour
             Dodaj(i,-1,ProfilStolu(i),ReakcjeWieczorne[i],"");
         }
         if(wieczor==7)TrenerWieczorem(15);
-        else if(wieczor>=5)TrenerWieczorem(wieczor==5?13:14,"JUTRO POBUDKA O 05:00");
-        else if(wieczor%2==0)TrenerWieczorem(12,"JUTRO POBUDKA O 05:00");
-        else Dodaj(-1,-1,"TRENER","JEST ROBOTA DO ZROBIENIA. NIE ODPUSZCZAJ.","JUTRO POBUDKA O 05:00");
+        else if(wieczor>=5)TrenerWieczorem(wieczor==5?13:14);
+        else if(wieczor%2==0)TrenerWieczorem(12);
+        else Dodaj(-1,-1,"TRENER","JEST ROBOTA DO ZROBIENIA. NIE ODPUSZCZAJ.","");
         if(wieczor%2==0||wieczor==7)TrenerWieczorem(19);
         else Dodaj(-1,-1,"TRENER",KoniecDnia,"");
     }
 
     public void Charakter(int uczestnik,BraxObozCharaktery.Sytuacja sytuacja,int adresat=-1)
     {
+        if(PodsumowanieDniaTrwa)return;
         if(!liga||uczestnik<0||uczestnik>=BraxObozPlan.Liga.N)return;
         if(sytuacja==BraxObozCharaktery.Sytuacja.Przydzial&&BraxObozPlan.Dzien>=6)
             sytuacja=BraxObozCharaktery.Sytuacja.PrzydzialTurnieju;
@@ -322,6 +319,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
 
     bool ParaZdarzenia(int a,int b)
     {
+        if(PodsumowanieDniaTrwa)return false;
         if(!liga||!gracz||!gracz.ready||gracz.Paused||odprawa||a==b||a<0||b<0||a>=BraxObozPlan.Liga.N||b>=BraxObozPlan.Liga.N)return false;
         var aa=liga.Aktor(a);var bb=liga.Aktor(b);
         if(!aa||!bb||!aa.gameObject.activeInHierarchy||!bb.gameObject.activeInHierarchy||!(Slychac(aa)||Slychac(bb)))return false;
@@ -345,6 +343,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
     }
     public bool Personel(string id,Transform aktor,BraxObozCharaktery.Sytuacja sytuacja,int adresat=-1,int poraStolu=-1)
     {
+        if(PodsumowanieDniaTrwa)return false;
         if(!liga||!gracz||!gracz.ready||gracz.Paused||!aktor||!aktor.gameObject.activeInHierarchy||
             !BraxObozCharaktery.CzyPersonel(id)||!(id=="TRENER"&&aktor==trener)&&!Slychac(aktor))return false;
         if(rozmowcaA>=0)Przerwij();
@@ -497,7 +496,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         if (kolejka.Count == 0)
         {
             if(PodsumowanieDniaTrwa){PodsumowanyDzien=wieczor;PodsumowanieDniaTrwa=false;}
-            odprawa = false; Napis = PrzydzialTeraz = "";
+            odprawa = false; Napis = PrzydzialTeraz = gestOgniska = "";
             rozmowcaA = rozmowcaB = -1; PrzyStoleTrwa=serwisStolu=false;
             MowiTrener = false; MowiZawodnik = Adresat = -1;
             return;
@@ -518,13 +517,29 @@ public sealed class BraxObozRozmowy : MonoBehaviour
                 twarze[aktor] = twarz = aktor.GetComponentInChildren<BraxObozTwarzRuch>(true);
             dlugosc=BraxObozGlosy.Mow(k.profil,k.tekst,zrodlo);Sprawdz(k.profil,k.tekst);
         }
+        if(PodsumowanieDniaTrwa && dlugosc<=0f)
+        {
+            // A missing clip is already logged by Sprawdz. Never substitute
+            // text, silent lip animation or a reading delay in the film.
+            grajace=null;gestOgniska="";MowiTrener=false;MowiZawodnik=Adresat=-1;
+            przerwa=.16f;
+            return;
+        }
         grajace = zrodlo;
         // Uszkodzone/niezaładowane audio ma jawny napis i czas na przeczytanie;
         // nie udajemy wtedy, że zostało odtworzone nagranie.
         pozostalo = dlugosc > 0f ? dlugosc : Mathf.Clamp(k.tekst.Length * .055f, 1.4f, 4f);
         if (twarz) { twarz.glos = zrodlo; if (dlugosc > 0f) twarz.Mow(dlugosc); }
-        Napis = (k.imie??(k.mowi == -1 ? "TRENER" : BraxLigaTabela.Imiona[k.mowi])) + ": " + k.tekst;
-        PrzydzialTeraz = k.przydzial;
+        if(PodsumowanieDniaTrwa)
+        {
+            gestOgniska=k.tekst;
+            Napis=PrzydzialTeraz="";
+        }
+        else
+        {
+            Napis = (k.imie??(k.mowi == -1 ? "TRENER" : BraxLigaTabela.Imiona[k.mowi])) + ": " + k.tekst;
+            PrzydzialTeraz = k.przydzial;
+        }
         MowiTrener = k.mowi == -1; MowiZawodnik = k.mowi>=0?k.mowi:-1; Adresat = k.adresat;
     }
 
@@ -535,7 +550,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         if (grajace) grajace.Stop();
         grajace = null; pozostalo = przerwa = 0f; odprawa = false; pauza = false;
         rozmowcaA = rozmowcaB = -1; PrzyStoleTrwa=serwisStolu=false;
-        Napis = PrzydzialTeraz = ""; MowiTrener = false; MowiZawodnik = Adresat = -1;
+        Napis = PrzydzialTeraz = gestOgniska = ""; MowiTrener = false; MowiZawodnik = Adresat = -1;
     }
     void OnDisable() { Przerwij();if(liga&&liga.Rozmowy==this)liga.Rozmowy=null; }
 }

@@ -374,6 +374,8 @@ public sealed class BraxTouchControls : MonoBehaviour
             Toast();
             return;
         }
+        var rezyserObozu = BraxObozTrener.Rezyser;
+        if (rezyserObozu && rezyserObozu.FilmWieczoru) return;
         GUI.depth = 0;
         if (Event.current.type != EventType.Repaint) return;
         if (trybZdjec || (Qa && podglad == "zdjecia"))

@@ -182,7 +182,7 @@ static partial class DialogueSimulation
         var service = BraxObozRozmowy.ObslugaStolu;
         yield return TableBank("STOL_KUCHARKA", service.Select(d => d.kucharka));
         yield return TableBank("OGNISKO_TRENER", BraxObozRozmowy.MowaWieczorna.Concat(
-            BraxObozRozmowy.Wyroznieni.Where(t => t != "Buldog." && t != "Goryl.")));
+            BraxObozRozmowy.Wyroznieni));
         var lines = BraxObozRozmowy.DialogiStolu.SelectMany(d => new[] {
             (speaker: d.kto, text: d.poczatek), (speaker: d.kto ^ 1, text: d.odpowiedz) })
             .Concat(service.Select(d => (speaker: 0, text: d.brax)))
@@ -392,43 +392,37 @@ static partial class DialogueSimulation
             // Cancel a playing line, wait beyond its duration, then retry.
             r.PrzyOgnisku(); Tick(c);
             Test(r.PodsumowanieDniaTrwa && r.PodsumowanyDzien == 0 && BraxObozGlosy.MowiKtos &&
-                 r.PrzydzialTeraz == "PODSUMOWANIE DNIA " + day, "start and clear previous completion " + label);
+                 r.PrzydzialTeraz == "" && r.Napis == "" && r.KwestiaGestu == speech[day - 1], "voice-only opening with gesture cue " + label);
             int before = AudioSource.starts.Count;
             r.Przerwij(); Tick(c, 100);
             Test(!r.Trwa && !r.PodsumowanieDniaTrwa && r.PodsumowanyDzien == 0 &&
                  r.PrzydzialTeraz == "" && r.Napis == "" && !BraxObozGlosy.MowiKtos &&
                  AudioSource.starts.Count == before, "cancel gives no credit or delayed lines " + label);
 
-            var expected = new List<(int speaker, int target, string text, string card, string clip)>();
-            void Coach(string text, string card = "", int target = -1, string bank = "OGNISKO_TRENER")
+            var expected = new List<(int speaker, int target, string clip)>();
+            void Coach(string text, int target = -1, string bank = "OGNISKO_TRENER")
             {
-                expected.Add((-1, target, "TRENER: " + text, card, bank == null ? null : "TRENER:" + bank + "|" + text));
+                expected.Add((-1, target, "TRENER:" + bank + "|" + text));
             }
-            void Award(int introduction, string card, int winner)
+            void Award(int introduction, int winner)
             {
-                if (tie) { Coach(speech[11], card); return; }
-                bool custom = table.Imie(winner) != BraxLigaTabela.Imiona[winner];
-                string name = custom ? table.Imie(winner) + "." : BraxObozRozmowy.Wyroznieni[winner];
-                Test(custom || name.ToUpperInvariant() == table.Imie(winner) + ".", "correct spoken athlete " + label);
-                if (!custom && (winner == 4 || winner == 9))
+                if (tie) { Coach(speech[11]); return; }
+                if (table.Imie(winner) != BraxLigaTabela.Imiona[winner])
                 {
-                    Test(card.Contains(table.Imie(winner)), "substitute appears on the result card " + label);
-                    Coach(winner == 4 ? "WZOROWO. TAK SIĘ TRENUJE." : "WIDZĘ POSTĘP. JESTEM ZADOWOLONY.", card, winner, "TRENER");
+                    Coach((winner & 1) == 0 ? "WZOROWO. TAK SIĘ TRENUJE." : "WIDZĘ POSTĘP. JESTEM ZADOWOLONY.", winner, "TRENER");
                     return;
                 }
-                Coach(speech[introduction], card, winner);
-                Coach(name, card, winner, custom ? null : "OGNISKO_TRENER");
+                string name = BraxObozRozmowy.Wyroznieni[winner];
+                Test(name.ToUpperInvariant() == table.Imie(winner) + ".", "correct spoken athlete " + label);
+                Coach(speech[introduction], winner);
+                Coach(name, winner);
             }
-            string Names(int first, int second) => !tie ? table.Imie(first) :
-                table.Imie(Math.Min(first, second)) + " / " + table.Imie(Math.Max(first, second));
-            Coach(speech[day - 1], "PODSUMOWANIE DNIA " + day);
+            Coach(speech[day - 1]);
             if (scores != Scores.Empty)
             {
-                string suffix = tie ? " · EX AEQUO" : "";
-                Award(7, $"OKRĄŻENIE · DZIEŃ {day}\n{Names(runner, fighter)}{suffix}\n{time / 100f:0.00} s", runner);
-                string title = day < 6 ? "SPARINGI" : "TURNIEJ";
-                Award(day < 6 ? 8 : 9, $"{title} · DZIEŃ {day}\n{Names(fighter, overall)}{suffix}\n{score} pkt", fighter);
-                Award(10, $"KLASYFIKACJA TYGODNIA · {points} PKT\n{Names(overall, runner)}", overall);
+                Award(7, runner);
+                Award(day < 6 ? 8 : 9, fighter);
+                Award(10, overall);
             }
             else Coach(speech[17]);
             Coach(speech[18]);
@@ -437,12 +431,11 @@ static partial class DialogueSimulation
             foreach (int i in replies)
             {
                 string id = BraxLigaTabela.Id[i], text = BraxObozRozmowy.ReakcjeWieczorne[i];
-                expected.Add((i, -1, BraxLigaTabela.Imiona[i] + ": " + text, "", id + ":STOL_" + id + "|" + text));
+                expected.Add((i, -1, id + ":STOL_" + id + "|" + text));
             }
-            const string wake = "JUTRO POBUDKA O 05:00";
             if (day == 1 || day == 3)
-                Coach("JEST ROBOTA DO ZROBIENIA. NIE ODPUSZCZAJ.", wake, bank: "TRENER");
-            else Coach(speech[day == 2 ? 12 : day + 8], day == 7 ? "" : wake);
+                Coach("JEST ROBOTA DO ZROBIENIA. NIE ODPUSZCZAJ.", bank: "TRENER");
+            else Coach(speech[day == 2 ? 12 : day + 8]);
             if (day == 1 || day == 3 || day == 5)
                 Coach("ODPOCZYNEK TO TEŻ TRENING. DO DOMKU, SPAĆ", bank: "TRENER");
             else Coach(speech[19]);
@@ -450,23 +443,32 @@ static partial class DialogueSimulation
             r.PrzyOgnisku();
             r.PrzyOgnisku(); // duplicate entry must not append another speech
             int index = 0, frames = 0;
-            string subtitle = "", card = "";
+            // A stray line from the open world must not join the film.
+            r.Charakter(0, BraxObozCharaktery.Sytuacja.Zaczepka);
+            Test(!r.Personel("TRENER", c.trainer, BraxObozCharaktery.Sytuacja.Pobudka), "ambient staff blocked");
             while (r.Trwa && frames++ < 2400)
             {
                 if (!r.PodsumowanieDniaTrwa || r.PodsumowanyDzien != 0)
                     throw new Exception("premature completion " + label);
                 Tick(c);
-                if (r.Napis.Length == 0 || (r.Napis == subtitle && r.PrzydzialTeraz == card)) continue;
-                subtitle = r.Napis; card = r.PrzydzialTeraz;
+                if (r.Napis != "" || r.PrzydzialTeraz != "")
+                    throw new Exception("campfire cannot expose subtitles, names or scores " + label);
+                if (AudioSource.starts.Count == before) continue;
                 Test(index < expected.Count, "no duplicate or invented line " + label);
                 var line = expected[index++];
                 Test(r.MowiTrener == (line.speaker < 0) && r.MowiZawodnik == line.speaker &&
-                     r.Adresat == line.target && subtitle == line.text && card == line.card,
-                     $"wrong line {index} {label}: {subtitle} [{card}], expected {line.text} [{line.card}]");
-                if (line.clip != null) before++;
-                Test(AudioSource.starts.Count == before &&
-                     (line.clip == null ? !BraxObozGlosy.MowiKtos : AudioSource.starts.Last() == line.clip),
-                     "clip, actor and score card match " + label + " line " + index);
+                     r.Adresat == line.target && r.KwestiaGestu == line.clip.Split('|')[1],
+                     "wrong gesture or camera target " + label + " line " + index);
+                before++;
+                Test(AudioSource.starts.Count == before && AudioSource.starts.Last() == line.clip,
+                     "recording, actor and score match " + label + " line " + index);
+                if (index == 1)
+                {
+                    c.player.Paused = true; Tick(c, 25);
+                    Test(!BraxObozGlosy.MowiKtos && r.Trwa && r.Napis == "" && r.PrzydzialTeraz == "", "pause is silent");
+                    c.player.Paused = false; Tick(c);
+                    Test(BraxObozGlosy.MowiKtos && AudioSource.starts.Count == before, "resume without repeating line");
+                }
             }
             Test(index == expected.Count && !r.Trwa && !r.PodsumowanieDniaTrwa && r.PodsumowanyDzien == day &&
                  r.Napis == "" && r.PrzydzialTeraz == "" && r.Adresat == -1 && r.MowiZawodnik == -1 &&
@@ -491,24 +493,20 @@ static partial class DialogueSimulation
             table.Record(BraxLigaTabela.Proba.Rower, day, winner, result);
             // A second completed category must not generate a second mention.
             if (day == 1) table.Record(BraxLigaTabela.Proba.Lina, day, 9, 1532);
-            var expected = winner == 4 ? new[] { "WZOROWO. TAK SIĘ TRENUJE." } :
-                new[] { BraxObozRozmowy.MowaWieczorna[16], BraxObozRozmowy.Wyroznieni[winner] };
-            string bank = winner == 4 ? "TRENER" : "OGNISKO_TRENER";
-            int mentions = 0, frames = 0;
-            string previous = "";
+            var expected = new[] { BraxObozRozmowy.MowaWieczorna[16], BraxObozRozmowy.Wyroznieni[winner] };
+            int mentions = 0, frames = 0, started = AudioSource.starts.Count;
             r.PrzyOgnisku();
             while (r.Trwa && frames++ < 2400)
             {
                 Tick(c);
-                if (previous == r.Napis) continue;
-                previous = r.Napis;
-                if (r.PrzydzialTeraz.Length == 0 || !r.PrzydzialTeraz.Contains(" · DZIEŃ ")) continue;
+                if (r.PrzydzialTeraz != "" || r.Napis != "") throw new Exception("result card leaked into film");
+                if (AudioSource.starts.Count == started) continue;
+                started = AudioSource.starts.Count;
+                if (!r.MowiTrener || r.Adresat < 0) continue;
                 Test(day <= 5 && mentions < expected.Length, "at most one exercise before tournament " + day);
-                Test(r.MowiTrener && r.Adresat == winner &&
-                     r.PrzydzialTeraz == $"Rower · DZIEŃ {day}\n{table.Imie(winner)}\n{result}" &&
-                     r.Napis == "TRENER: " + expected[mentions] &&
-                     AudioSource.starts.Last() == "TRENER:" + bank + "|" + expected[mentions],
-                     "finished exercise, result and named recipient " + day);
+                Test(r.Adresat == winner &&
+                     AudioSource.starts.Last() == "TRENER:OGNISKO_TRENER|" + expected[mentions],
+                     "exercise and actual named recipient " + day);
                 mentions++;
             }
             Test(mentions == (day <= 5 ? expected.Length : 0) && r.PodsumowanyDzien == day && !r.Trwa,
@@ -539,9 +537,15 @@ static partial class DialogueSimulation
         Test(AudioSource.starts.Count == 2, "wake-up plays two real recordings");
         Test(AudioSource.starts[0].Contains("ZBIÓRKA!"), "coach wake-up is voiced");
         c.conversation.PrzyOgnisku();
-        var fallback = Lines(c);
-        Test(fallback.Count(line => line.speaker >= 0) == 10 && c.conversation.PodsumowanyDzien == 1 &&
-             c.conversation.BrakujaceNagrania > 0, "evening subtitle fallback reports absent banks");
+        int missingFrames = 0;
+        while(c.conversation.Trwa && missingFrames++ < 600)
+        {
+            Tick(c);
+            if(c.conversation.Napis != "" || c.conversation.PrzydzialTeraz != "")
+                throw new Exception("missing voices must not produce text");
+        }
+        Test(c.conversation.PodsumowanyDzien == 1 && c.conversation.BrakujaceNagrania > 0 &&
+             !c.conversation.Trwa && AudioSource.starts.Count == 4, "missing banks reported, only existing closing audio plays");
         Call(c.voices, "OnDestroy");
         foreach (Scores mode in Enum.GetValues<Scores>()) EveningChecks(mode);
         EveningExerciseChecks();
