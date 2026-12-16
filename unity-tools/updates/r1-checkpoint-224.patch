@@ -1,0 +1,387 @@
+diff --git a/unity-city/Assets/Editor/BraxGymBuild.cs b/unity-city/Assets/Editor/BraxGymBuild.cs
+index 51b4608..adf1a43 100644
+--- a/unity-city/Assets/Editor/BraxGymBuild.cs
++++ b/unity-city/Assets/Editor/BraxGymBuild.cs
+@@ -585,5 +585,5 @@ public static class BraxGymBuild
+
+     const string PoMarkecie = "R1: gotowa siłownia i supermarket przed kontrolą wnętrz";
+-    const string PoSzybachR1 = "R1: po kontroli wnętrz, dróg, drzew i szyb";
++    public const string PoSzybachR1 = "R1: po kontroli wnętrz, dróg, drzew i szyb";
+
+     static void PrzygotujPrzedSiatkami(UnityEngine.SceneManagement.Scene scene,GameObject gym,GameObject solids,BraxGymPlayer runtime,bool fullCity,bool renovation,bool osiedle)
+@@ -658,5 +658,10 @@ public static class BraxGymBuild
+     static void OprawyPoKontrolachR1(UnityEngine.SceneManagement.Scene scene,bool fullCity,bool osiedle)
+     {
+-        if(!osiedle)try{BraxClaudeBezSwiecenia.Apply(scene,fullCity?"miasto":"silownia");}
++        if (BraxPostep.Aktywny && fullCity && !osiedle)
++        {
++            BraxClaudeBezSwiecenia.Apply(scene, "miasto");
++            if (BraxPostep.Zatrzymano) return;
++        }
++        else if(!osiedle)try{BraxClaudeBezSwiecenia.Apply(scene,fullCity?"miasto":"silownia");}
+         catch(Exception e) when (!BraxPostep.Aktywny || !(e is IOException || e is UnauthorizedAccessException || e is OutOfMemoryException))
+         { Debug.LogWarning("DO POPRAWKI: bez świecenia (miasto): "+e); }
+@@ -699,4 +704,5 @@ public static class BraxGymBuild
+             else if(BraxPostep.Aktywny) BraxPostep.PorzadkiR1("wznowienie po szybach");
+             OprawyPoKontrolachR1(scene,fullCity,osiedle);
++            if(BraxPostep.Zatrzymano) { BraxPostep.KoniecPrzebiegu(rejon,t0); return; }
+             if(fullCity&&!osiedle&&!sceneOnly&&BraxPostep.OddzielSiatki())
+             {
+@@ -707,4 +713,5 @@ public static class BraxGymBuild
+         if(fullCity && !osiedle && !BraxPostep.Pomin(BraxPostep.PoWejsciuNova))
+         {
++            BraxPostep.RezerwaR1("NOVA", BraxPostep.ZapasPorcji);
+             BraxClaudeSiatki.WykonczWejscie(scene, "miasto");
+             BraxPostep.PoKroku(BraxPostep.PoWejsciuNova, true);
+@@ -713,4 +720,5 @@ public static class BraxGymBuild
+         if(!osiedle && !BraxPostep.Pomin(BraxPostep.PoSiatkach))
+         {
++            BraxPostep.RezerwaR1("siatki", BraxPostep.ZapasPorcji);
+             var tObr=DateTime.UtcNow;
+             try { BraxClaudeSiatki.Apply(scene,fullCity?"miasto":"silownia",wejscieGotowe:fullCity); }
+@@ -722,4 +730,5 @@ public static class BraxGymBuild
+         }
+         // C1 (2.11, różowe jachty/żurawie/budka): kontrola końcowa — renderery z materiałem NULL / bez shadera (cel 0), przed zapisem.
++        BraxPostep.RezerwaR1("podział scen", BraxPostep.ZapasPorcji);
+         if(fullCity&&!osiedle)try{BraxKontrolaBrakMaterialow.Pamiec(scene,"przed_zapisem_sceny");}catch(Exception e){Debug.LogWarning("DO POPRAWKI: kontrola braku materiałów (pamięć): "+e);}
+         if(fullCity&&!osiedle)BraxWyspaOdbior.SprawdzScene(scene);   // 9.11: odbiór wyspy — tylko ostrzeżenia i JSON, bez throw
+diff --git a/unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs b/unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs
+index 8c00595..14c2f95 100644
+--- a/unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs
++++ b/unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs
+@@ -41,4 +41,50 @@ public static class BraxClaudeBezSwiecenia
+     }
+
++    // Tylko wartości trwałe. InstanceID i ścieżka sceny zmieniają się po zapisaniu kopii.
++    [System.Serializable] sealed class Czesc
++    {
++        public int od;
++        public string plan;
++        public Raport raport;
++        public List<string> zrodla = new List<string>(), cele = new List<string>();
++    }
++
++    static string Klucz(Material m)
++    {
++        if (!EditorUtility.IsPersistent(m) ||
++            !AssetDatabase.TryGetGUIDAndLocalFileIdentifier(m, out string guid, out long id)) return "";
++        return guid + "/" + id.ToString("x");
++    }
++
++    static string Plan(List<Renderer> lista)
++    {
++        // Kolejność i tożsamość komponentów bez odczytu ich materiałów ani tekstur.
++        using var sha = System.Security.Cryptography.SHA256.Create();
++        using var stream = new System.Security.Cryptography.CryptoStream(Stream.Null, sha,
++            System.Security.Cryptography.CryptoStreamMode.Write);
++        using var writer = new BinaryWriter(stream);
++        writer.Write(lista.Count);
++        foreach (var r in lista)
++        {
++            writer.Write(r.GetType().FullName);
++            for (var t = r.transform; t; t = t.parent)
++            {
++                writer.Write(t.GetSiblingIndex());
++                writer.Write(t.name);
++            }
++            writer.Write(-1);
++        }
++        writer.Flush();
++        stream.FlushFinalBlock();
++        return System.BitConverter.ToString(sha.Hash);
++    }
++
++    static void ZapiszPliki(HashSet<Material> pliki)
++    {
++        foreach (var plik in pliki)
++            if (plik && EditorUtility.IsPersistent(plik)) AssetDatabase.SaveAssetIfDirty(plik);
++        pliki.Clear();
++    }
++
+     public static void Apply(Scene scene, string label)
+     {
+@@ -57,7 +103,38 @@ public static class BraxClaudeBezSwiecenia
+         }
+         var roots = scene.GetRootGameObjects();
+-        foreach (var root in roots)
+-        foreach (var r in root.GetComponentsInChildren<Renderer>(true))
++        var lista = new List<Renderer>();
++        foreach (var root in roots) lista.AddRange(root.GetComponentsInChildren<Renderer>(true));
++        var poprzednie = new Dictionary<string, string>();
++        var czesc = new Czesc { raport = rep };
++        if (etapR1 && !string.IsNullOrEmpty(BraxPostep.PoprzedniaCzescOpraw))
+         {
++            czesc = JsonUtility.FromJson<Czesc>(BraxPostep.PoprzedniaCzescOpraw);
++            if (czesc == null || czesc.raport == null || czesc.raport.scena != label ||
++                czesc.od <= 0 || czesc.od >= lista.Count || czesc.od % BraxPostep.PorcjaOpraw != 0 ||
++                czesc.plan != Plan(lista) || czesc.zrodla.Count != czesc.cele.Count)
++                throw new IOException("R1: niezgodna kolejność lub stan opraw");
++            rep = czesc.raport;
++            for (int j = 0; j < czesc.zrodla.Count; j++)
++                poprzednie.Add(czesc.zrodla[j], czesc.cele[j]);
++            renderery = czesc.od;
++        }
++        int start = renderery;
++        bool podziel = false;
++        for (int nr = start; nr < lista.Count; nr++)
++        {
++            if (etapR1 && nr % BraxPostep.PorcjaOpraw == 0 && !BraxPostep.JestZapasR1(BraxPostep.WolneGB(), BraxPostep.ZapasPorcji))
++            {
++                mats.Clear();
++                BraxPostep.PorzadkiR1("przed porcją opraw " + nr);
++                if (!BraxPostep.JestZapasR1(BraxPostep.WolneGB(), BraxPostep.ZapasPorcji))
++                {
++                    // Nie wysyłaj tego samego zapisu ponownie. Następny proces musi ruszyć do przodu.
++                    if (nr == start) throw new IOException("R1: brak zapasu 13 GiB przed porcją opraw " + nr);
++                    BraxPostep.RezerwaR1("część opraw " + nr);
++                    podziel = true;
++                    break;
++                }
++            }
++            var r = lista[nr];
+             mats.Clear();
+             r.GetSharedMaterials(mats);
+@@ -67,4 +144,13 @@ public static class BraxClaudeBezSwiecenia
+                 var m = mats[i]; if (!m) continue;
+                 if (done.TryGetValue(m, out var d)) { if (d != m) { mats[i] = d; changed = true; } continue; }
++                if (poprzednie.Count > 0 && poprzednie.TryGetValue(Klucz(m), out var sciezka))
++                {
++                    // Wspólne materiały, w tym wyjątki marketu i kopie z GLB, obsługujemy tylko raz.
++                    var celPoprzedni = sciezka.Length == 0 ? m : AssetDatabase.LoadAssetAtPath<Material>(sciezka);
++                    if (!celPoprzedni) throw new IOException("R1: brak kopii materiału " + sciezka);
++                    done.Add(m, celPoprzedni);
++                    if (celPoprzedni != m) { mats[i] = celPoprzedni; changed = true; }
++                    continue;
++                }
+                 rep.materialy++;
+                 if (!Glows(m)) { done[m] = m; continue; }
+@@ -108,5 +194,5 @@ public static class BraxClaudeBezSwiecenia
+             renderery++;
+             if (kopie.Count >= 32) ZapiszKopieR1(kopie);
+-            if (renderery % 4096 == 0)
++            if (renderery % 1024 == 0)
+             {
+                 ZapiszKopieR1(kopie);
+@@ -114,9 +200,36 @@ public static class BraxClaudeBezSwiecenia
+                 Debug.Log("BRAX_R1_LAMPY renderery=" + renderery + " materialy=" + rep.materialy
+                           + " kopie=" + rep.kopie + " " + BraxPostep.Pamiec());
+-                if (BraxPostep.WolneGB() < BraxPostep.CiezkiKrokGB)
++                if (renderery % 4096 == 0 && BraxPostep.WolneGB() < BraxPostep.CiezkiKrokGB)
+                     BraxPostep.PorzadkiR1("oprawy R1 " + renderery);
+             }
+         }
+         if (etapR1) ZapiszKopieR1(kopie);
++        if (podziel)
++        {
++            ZapiszPliki(pliki);
++            czesc.plan = Plan(lista);
++            czesc.od = renderery;
++            foreach (var para in done)
++            {
++                string id = Klucz(para.Key);
++                // Materiały utworzone w pamięci nie wymagają mapowania do kopii z GLB.
++                // Ich wyłączenie emisji zapisuje się w scenie. Nie wymyślaj GUID.
++                if (id.Length == 0 && para.Key == para.Value && !Glows(para.Key)) continue;
++                if (id.Length == 0)
++                    throw new IOException("R1: brak stałego GUID materiału przy podziale: " + para.Key.name);
++                if (poprzednie.ContainsKey(id)) continue;
++                string cel = para.Key == para.Value ? "" : AssetDatabase.GetAssetPath(para.Value);
++                if (para.Key != para.Value && !cel.StartsWith(Out + "/", System.StringComparison.Ordinal))
++                    throw new IOException("R1: kopia poza migawką " + cel);
++                czesc.zrodla.Add(id);
++                czesc.cele.Add(cel);
++            }
++            done.Clear();
++            lista.Clear();
++            BraxPostep.ZakonczZapisR1();
++            BraxPostep.ZapiszCzescOpraw(renderery, JsonUtility.ToJson(czesc));
++            return;
++        }
++        if (etapR1) BraxPostep.RezerwaR1("zapis materiałów");
+         if (etapR1) Debug.Log("BRAX_R1_LAMPY materialy.done " + rep.materialy + " " + BraxPostep.Pamiec());
+         foreach (var root in roots)
+@@ -134,6 +247,5 @@ public static class BraxClaudeBezSwiecenia
+             mats.Clear();
+             Debug.Log("BRAX_R1_LAMPY zapis.begin pliki=" + pliki.Count + " " + BraxPostep.Pamiec());
+-            foreach (var plik in pliki)
+-                if (plik && EditorUtility.IsPersistent(plik)) AssetDatabase.SaveAssetIfDirty(plik);
++            ZapiszPliki(pliki);
+             BraxPostep.ZakonczZapisR1();
+             Debug.Log("BRAX_R1_LAMPY zapis.done " + BraxPostep.Pamiec());
+diff --git a/unity-city/Assets/Editor/Claude/BraxPostep.cs b/unity-city/Assets/Editor/Claude/BraxPostep.cs
+index c7a0d63..7519674 100644
+--- a/unity-city/Assets/Editor/Claude/BraxPostep.cs
++++ b/unity-city/Assets/Editor/Claude/BraxPostep.cs
+@@ -48,7 +48,17 @@ public static class BraxPostep
+         public string klucz, rejon, utworzono, commit, katalog, scena, ostatniKrok, powod, ustawienia;
+         public int zapis, przebieg;
++        public string czescOpraw; // brak w zapisach do #223
+         public List<string> kroki = new List<string>();
+     }
+
++    public static string PoprzedniaCzescOpraw => wczytany?.czescOpraw;
++    public static void ZapiszCzescOpraw(int liczba, string opis)
++    {
++        if (!aktywny || Zatrzymano || liczba <= 0 || string.IsNullOrEmpty(opis))
++            throw new IOException("R1: brak postępu materiałów");
++        stan.czescOpraw = opis;
++        PoKroku("R1: materiały opraw do renderera " + liczba.ToString(CultureInfo.InvariantCulture), true);
++    }
++
+     static Stan stan;                  // bieżący (zapisywany) stan
+     static Stan wczytany;              // stan z poprzedniego przebiegu (kontynuacja)
+@@ -118,5 +128,8 @@ public static class BraxPostep
+         var t = DateTime.UtcNow;
+         BraxRejonBuildu.UstawZJson(wczytany.ustawienia, "BRAXHORN_POSTEP");
++        SprawdzProgiR1();
++        Debug.Log("BRAX_R1_RESUME gfx=" + SystemInfo.graphicsDeviceType + " " + Pamiec());
+         var scene = EditorSceneManager.OpenScene(wczytany.scena, OpenSceneMode.Single);
++        FazaZapisu("scene.opened " + wczytany.zapis);
+         SceneManager.SetActiveScene(scene);
+         var tS = DateTime.UtcNow;
+@@ -224,4 +237,33 @@ public static class BraxPostep
+     }
+
++    // #224: 6,1 GiB w jednej starej porcji, #223: udany zapis przy 10 GiB.
++    // 6 GiB minimum na zapis + 6,1 GiB na skok + 0,9 GiB marginesu.
++    // Rezerwę kontrolujemy przed następnym odczytem, także po sprzątaniu.
++    public static bool JestZapasR1(double wolne, double minimum)
++        => wolne >= minimum && wolne < 999 && !double.IsNaN(wolne);
++
++    public const int PorcjaOpraw = 128;
++    public const double ZapasZapisu = 6, ZapasPorcji = 13;
++
++    // Test właściwych progów również w środowisku uruchomieniowym Unity.
++    static void SprawdzProgiR1()
++    {
++        if (!JestZapasR1(15, ZapasPorcji) || JestZapasR1(12.7, ZapasPorcji) ||
++            !JestZapasR1(ZapasPorcji - 6.1, ZapasZapisu) || JestZapasR1(3, ZapasZapisu) ||
++            JestZapasR1(0, ZapasZapisu) || JestZapasR1(999, ZapasPorcji) ||
++            JestZapasR1(double.NaN, ZapasZapisu))
++            throw new IOException("R1: test rezerwy pamięci przed zapisem nieudany");
++    }
++
++    public static void RezerwaR1(string faza, double minimum = ZapasZapisu)
++    {
++        if (!aktywny || !Wznowienie || !Pomin(BraxGymBuild.PoSzybachR1)) return;
++        double wolne = WolneGB();
++        if (!JestZapasR1(wolne, minimum))
++            throw new IOException("BRAX_R1_REZERWA " + faza + ": wymagane " + minimum
++                + " GiB, dostępne " + wolne.ToString("F2", CultureInfo.InvariantCulture)
++                + " GiB (999 = brak pomiaru). Zachowuję poprzednią migawkę.");
++    }
++
+     public static bool Zapisz(string dlaczego)
+     {
+@@ -234,9 +276,10 @@ public static class BraxPostep
+             int nr = stan.zapis + 1;
+             string kat = Katalog + "/z" + nr.ToString("D3", CultureInfo.InvariantCulture);
++            OczyscPamiec("zapis " + nr + " " + dlaczego);
++            RezerwaR1("przed zapisem " + nr);
+             if (Directory.Exists(kat)) AssetDatabase.DeleteAsset(kat);   // pozostałość nieudanego zapisu o tym numerze
+             Directory.CreateDirectory(kat);
+-            OczyscPamiec("zapis " + nr + " " + dlaczego);
+             FazaZapisu("static.begin " + nr);
+-            var migawka = BraxPostepStatyczne.Przygotuj();                 // przed zapisem sceny (obiekty z pamięci → pliki)
++            using var migawka = BraxPostepStatyczne.Przygotuj();                 // przed zapisem sceny (obiekty z pamięci → pliki)
+             FazaZapisu("static.done " + nr);
+             GC.Collect();
+@@ -252,4 +295,5 @@ public static class BraxPostep
+             string sciezka = kat + "/BraxhornCity_postep.unity";
+             // kopia: scena w edytorze zostaje taka jak była (bez nazwy przy pierwszym przebiegu) — generator działa jak dotąd
++            RezerwaR1("przed kopią sceny " + nr, 3);
+             FazaZapisu("scene.begin " + nr);
+             if (!EditorSceneManager.SaveScene(scene, sciezka, true)) throw new Exception("zapis kopii sceny " + sciezka + " nieudany");
+@@ -499,5 +543,5 @@ public static class BraxPostep
+         {
+             double smax = Bajty("/sys/fs/cgroup/memory.swap.max"), scur = Bajty("/sys/fs/cgroup/memory.swap.current");
+-            double zapasSwap = smax < 0 ? 0 : double.IsInfinity(smax) ? Math.Max(0, swap) * 1024 : Math.Max(0, smax - Math.Max(0, scur));
++            double zapasSwap = smax < 0 || scur < 0 ? 0 : double.IsInfinity(smax) ? Math.Max(0, swap) * 1024 : Math.Max(0, smax - Math.Max(0, scur));
+             cg = (max2 - cur2 + zapasSwap) / G;
+         }
+diff --git a/unity-city/Assets/Editor/Claude/BraxPostepStatyczne.cs b/unity-city/Assets/Editor/Claude/BraxPostepStatyczne.cs
+index f14246c..9edfa79 100644
+--- a/unity-city/Assets/Editor/Claude/BraxPostepStatyczne.cs
++++ b/unity-city/Assets/Editor/Claude/BraxPostepStatyczne.cs
+@@ -116,7 +116,11 @@ public static class BraxPostepStatyczne
+     // ------------------------------------------------------------------ zapis
+
+-    public sealed class Migawka
++    public sealed class Migawka : IDisposable
+     {
+-        internal byte[] dane;
++        // BPS1 zachowuje kolejność pól i długość Int32. Dane są kopiowane strumieniowo
++        // dopiero po ustaleniu identyfikatorów sceny. Plik nie wchodzi do Assets ani migawki CI.
++        internal readonly FileStream dane = new FileStream(Path.Combine(Path.GetTempPath(), Path.GetRandomFileName()),
++            FileMode.CreateNew, FileAccess.ReadWrite, FileShare.None, 65536, FileOptions.DeleteOnClose);
++        public void Dispose() => dane.Dispose();
+         internal List<Object> obiekty = new List<Object>();
+         internal int pola, nieobslugiwane, utrwalone;
+@@ -259,8 +263,8 @@ public static class BraxPostepStatyczne
+     {
+         var m = new Migawka();
+-        uklady.Clear();
+-        using (var ms = new MemoryStream())
+-        using (var w = new BinaryWriter(ms))
++        try
+         {
++            uklady.Clear();
++            using var w = new BinaryWriter(m.dane, new UTF8Encoding(false, true), true);
+             var p = new Pisarz(w, m);
+             var pola = Pola();
+@@ -276,8 +280,8 @@ public static class BraxPostepStatyczne
+             }
+             w.Flush();
+-            m.dane = ms.ToArray();
++            m.utrwalone = UtrwalObiektyWPamieci(m.obiekty);
++            return m;
+         }
+-        m.utrwalone = UtrwalObiektyWPamieci(m.obiekty);
+-        return m;
++        catch { m.Dispose(); throw; }
+     }
+
+@@ -345,10 +349,12 @@ public static class BraxPostepStatyczne
+             opisy[i] = "S:" + string.Join("/", sciezka) + "|" + ki + "|" + typ + "|" + (go.name ?? "");
+         }
+-        if (zasoby.Count > 0)
++        for (int start = 0; start < zasoby.Count; start += 1024)
+         {
+-            var obj = zasoby.Select(i => m.obiekty[i]).ToArray();
+-            var gid = new GlobalObjectId[obj.Length];
++            int count = Math.Min(1024, zasoby.Count - start);
++            var obj = new Object[count];
++            for (int k = 0; k < count; k++) obj[k] = m.obiekty[zasoby[start + k]];
++            var gid = new GlobalObjectId[count];
+             GlobalObjectId.GetGlobalObjectIdsSlow(obj, gid);
+-            for (int k = 0; k < zasoby.Count; k++) if (gid[k].identifierType != 0) opisy[zasoby[k]] = "A:" + gid[k];
++            for (int k = 0; k < count; k++) if (gid[k].identifierType != 0) opisy[zasoby[start + k]] = "A:" + gid[k];
+         }
+         string tmp = plik + ".tmp";
+@@ -359,5 +365,8 @@ public static class BraxPostepStatyczne
+             w.Write(Encoding.ASCII.GetBytes(Naglowek));
+             w.Write(opisy.Length); foreach (var s in opisy) w.Write(s);
+-            w.Write(m.dane.Length); w.Write(m.dane);
++            w.Write(checked((int)m.dane.Length));
++            w.Flush();
++            m.dane.Position = 0;
++            m.dane.CopyTo(gz, 65536);
+         }
+         if (File.Exists(plik)) File.Delete(plik);
+@@ -601,9 +610,12 @@ public static class BraxPostepStatyczne
+             wynik[i] = komp.FirstOrDefault(c => c && c.GetType().FullName == cz[2]);
+         }
+-        if (aGid.Count > 0)
++        for (int start = 0; start < aGid.Count; start += 1024)
+         {
+-            var obj = new Object[aGid.Count];
+-            GlobalObjectId.GlobalObjectIdentifiersToObjectsSlow(aGid.ToArray(), obj);
+-            for (int k = 0; k < aIdx.Count; k++) wynik[aIdx[k]] = obj[k];
++            int count = Math.Min(1024, aGid.Count - start);
++            var obj = new Object[count];
++            var gid = new GlobalObjectId[count];
++            aGid.CopyTo(start, gid, 0, count);
++            GlobalObjectId.GlobalObjectIdentifiersToObjectsSlow(gid, obj);
++            for (int k = 0; k < count; k++) wynik[aIdx[start + k]] = obj[k];
+         }
+         return wynik;

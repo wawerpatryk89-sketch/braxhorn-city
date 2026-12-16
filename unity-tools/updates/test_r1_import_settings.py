@@ -105,7 +105,12 @@ class R1ImportSettings(unittest.TestCase):
         bootstrap = next(step for step in steps if step.get("with", {}).get("buildMethod") == "BraxR1ImportSettings.Prepare")
         main = by_id["unity_android"]
         self.assertEqual(bootstrap["with"]["unityVersion"], main["with"]["unityVersion"])
-        self.assertEqual(bootstrap["with"]["customParameters"], main["with"]["customParameters"])
+        # The only permitted difference is the data-only Editor switch. ASTC stays pinned.
+        self.assertEqual(bootstrap["with"]["customParameters"], "-setDefaultPlatformTextureFormat astc")
+        self.assertEqual(main["with"]["customParameters"],
+                         bootstrap["with"]["customParameters"] + " ${{ steps.r1_resume.outputs.editor }}")
+        self.assertLess(positions["r1_resume"], positions["unity_android"])
+        self.assertIn('--profil "$GITHUB_OUTPUT"', by_id["r1_resume"]["run"])
         self.assertEqual(bootstrap["if"], "steps.r1_settings.outputs.bootstrap == 'true'")
         self.assertIn("steps.etap.outputs.import != 'true'", by_id["gradle_pack"]["if"])
 

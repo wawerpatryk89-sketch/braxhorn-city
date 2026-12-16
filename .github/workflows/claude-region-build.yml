@@ -584,6 +584,7 @@ jobs:
         python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
         python3 -m unittest discover -s unity-tools/claude -p 'test_*.py'
         python3 -m unittest discover -s unity-tools/updates -p 'test_r1_zrodla.py'
+        (cd unity-tools/updates && python3 -m unittest test_r1_resume test_r1_import_settings)
     - name: Verify project WebGL bridge providers before the expensive Unity build
       run: |
         python3 unity-tools/check_webgl_bridges.py
@@ -945,6 +946,7 @@ jobs:
         rm -f "$P"
         du -sh unity-city/Assets/PlayableGenerated 2>/dev/null || true
     - name: Sprawdź zapis poprzedniego etapu przed uruchomieniem Unity
+      id: r1_resume
       if: steps.rejon.outputs.rejon == 'miasto' && inputs.wznow != ''
       env:
         WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
@@ -953,7 +955,7 @@ jobs:
         LIBRARY: ${{ steps.library_restore.outputs.restored }}
       run: |
         set -euo pipefail
-        python3 unity-tools/updates/etap_r1.py wznow --klucz "$WORLD_KEY" --start "$WZNOW" --swiat "$SWIAT" --library "$LIBRARY"
+        python3 unity-tools/updates/etap_r1.py wznow --klucz "$WORLD_KEY" --start "$WZNOW" --swiat "$SWIAT" --library "$LIBRARY" --profil "$GITHUB_OUTPUT"
         if [ "$SWIAT" = true ]; then WZNOW=swiat; fi
         printf 'wymagany_etap=%s\n' "$WZNOW" >> unity-city/rejon-ci.txt
     - name: Plik wymiany 10 GB (edytor Unity + kompilacja IL2CPP na 16 GB RAM, exit 137)
@@ -1177,7 +1179,15 @@ jobs:
         test "$(git hash-object unity-tools/updates/r1-checkpoint-221.patch)" = de66132f8866d4ef1f70fc61f1928581c939e7ee
         git apply --check unity-tools/updates/r1-checkpoint-221.patch
         git apply unity-tools/updates/r1-checkpoint-221.patch
-        (cd unity-tools/updates && python3 -m unittest test_postep_miasta.KodUnity test_world_checkpoint test_unity_runner_budget)
+        # #224: ten sam zapis i świat. Tylko przetwarzanie danych po kontroli szyb.
+        test "$(git hash-object unity-city/Assets/Editor/BraxGymBuild.cs)" = 51b4608c3571d60398dc5d296538dd2b8b913e21
+        test "$(git hash-object unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs)" = 8c00595e347e4684a9143234dedbd326a656def2
+        test "$(git hash-object unity-city/Assets/Editor/Claude/BraxPostep.cs)" = c7a0d633649b96fc7e4bf3ea02f8706828875887
+        test "$(git hash-object unity-city/Assets/Editor/Claude/BraxPostepStatyczne.cs)" = f14246c7d3fdf80bed1f25df8e5e04b440911950
+        test "$(git hash-object unity-tools/updates/r1-checkpoint-224.patch)" = 7624f3e530d2c6a41f552846cef789390d57c25a
+        git apply --check unity-tools/updates/r1-checkpoint-224.patch
+        git apply unity-tools/updates/r1-checkpoint-224.patch
+        (cd unity-tools/updates && python3 -m unittest test_postep_miasta.KodUnity test_world_checkpoint test_unity_runner_budget test_r1_resume)
         echo 'BRAX_R1_LIGHTS checkpoint=required batch=32 texture_reference_filter=true'
         python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets/Editor
         echo 'BRAX_R1_CHECKPOINT_MEMORY overlay=applied original_source_verified=true'
@@ -1204,7 +1214,8 @@ jobs:
         targetPlatform: Android
         buildMethod: BraxGymBuild.BuildRenovationAndroid
         # 10.12: format tekstur jak w Miescie Mistrzow (ASTC od startu edytora - bez podwojnego importu tekstur)
-        customParameters: -setDefaultPlatformTextureFormat astc
+        # Parametr dotyczy wyłącznie edytora wznawiającego zapis po szybach.
+        customParameters: -setDefaultPlatformTextureFormat astc ${{ steps.r1_resume.outputs.editor }}
         androidExportType: androidPackage
         versioning: None
         allowDirtyBuild: true
