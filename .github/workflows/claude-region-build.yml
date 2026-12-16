@@ -985,7 +985,7 @@ jobs:
             sudo rm -rf -- /opt/hostedtoolcache/go /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/PyPy /usr/local/share/chromium /usr/local/share/boost
           fi
           image=unityci/editor:ubuntu-6000.0.58f2-android-3
-          docker image inspect "$image" >/dev/null 2>&1 || docker pull "$image"
+          bash unity-tools/claude/gradle/pobierz_obraz_r1.sh "$image"
           available=$(( $(df -B1 --output=avail / | tail -1) / 1073741824 ))
           reserve_gib=9
           if [ "${{ steps.world_restore.outputs.restored }}" = true ]; then reserve_gib=14; fi
@@ -1708,7 +1708,9 @@ jobs:
       id: assemble_r1
       if: inputs.wznow != 'gradle:49014060533'
       timeout-minutes: 175
-      run: bash unity-tools/claude/gradle/zbuduj_r1.sh
+      run: |
+        bash unity-tools/claude/gradle/pobierz_obraz_r1.sh "$ANDROID_IMAGE"
+        bash unity-tools/claude/gradle/zbuduj_r1.sh
     - name: Podpisz i sprawdź pakiet, numer aktualizacji, certyfikat i dane morza
       id: verify_r1
       env:
