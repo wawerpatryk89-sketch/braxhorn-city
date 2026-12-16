@@ -32,12 +32,13 @@ def fetch(url):
             print('retry', proba + 1, url, exc, flush=True); time.sleep(5 * (proba + 1))
 
 
-def save_source(spec, destination, source, author, license_url):
-    data = fetch(spec['url'])
+def save_source(spec, destination, source, author, license_url, *, local=None):
+    data = local.read_bytes() if local is not None else fetch(spec['url'])
     if spec.get('md5') and hashlib.md5(data).hexdigest() != spec['md5']:
         raise RuntimeError('Official source digest mismatch: ' + str(destination))
     if spec.get('sha256') and hashlib.sha256(data).hexdigest() != spec['sha256']:
-        raise RuntimeError('Reviewed source was changed upstream: ' + str(destination))
+        raise RuntimeError(f"Reviewed source mismatch: {destination.name}, expected SHA-256={spec['sha256']}, "
+                           f"received SHA-256={hashlib.sha256(data).hexdigest()}, bytes={len(data)}")
     destination.parent.mkdir(parents=True, exist_ok=True)
     destination.write_bytes(data)
     RECEIPT.append({'file': str(destination.relative_to(ROOT)), 'bytes': len(data),
@@ -55,9 +56,25 @@ def polyhaven_maps(asset_id, label, size, author):
 
 
 def model(asset_id, filename):
-    save_source({'url': 'https://www.innerscene.com/api/library/' + asset_id + '/download'},
+    spec = {'url': 'https://www.innerscene.com/api/library/' + asset_id + '/download'}
+    local = None
+    if (os.environ.get('GITHUB_REF') == 'refs/heads/claude/miasto-opus-20261031'
+            and os.environ.get('BRAXHORN_RESTORE_REVIEWED_BAG') == '1'):
+        # The vendor can return a valid GLB containing only a notice (#225).
+        # Match the pinned review archive before writing anything into Assets.
+        receipt = ROOT / 'reviewed-gym-source/unity-city/Assets/Kickboxing/asset-provenance.json'
+        relative = 'unity-city/Assets/Kickboxing/Models/' + filename
+        matches = [item for item in json.loads(receipt.read_bytes())['assets']
+                   if item.get('file') == relative]
+        if len(matches) != 1 or not matches[0].get('sha256'):
+            raise RuntimeError('Missing or ambiguous R1 reviewed digest: ' + filename)
+        spec['sha256'] = matches[0]['sha256']
+        local = ROOT / 'unity-tools/kickboxing/reviewed' / filename
+        if not local.is_file():
+            local = None
+    save_source(spec,
                 MODELS / filename, 'https://www.innerscene.com/tools/library/3d-parts/' + asset_id,
-                'Innerscene', 'https://www.innerscene.com/tools/library/terms')
+                'Innerscene', 'https://www.innerscene.com/tools/library/terms', local=local)
 
 
 def main():
