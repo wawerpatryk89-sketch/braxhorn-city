@@ -77,13 +77,22 @@ def model(asset_id, filename):
                 'Innerscene', 'https://www.innerscene.com/tools/library/terms', local=local)
 
 
+def fixtures():
+    if os.environ.get('BRAX_R1_CERAMIKA') == 'true':
+        if os.environ.get('GITHUB_REF') != 'refs/heads/claude/miasto-opus-20261031':
+            raise RuntimeError("R1 fixtures outside the Miasto branch")
+        print("BRAX_R1_CERAMIKA local BraxCeramika: WC + umywalka")
+        return
+    model('compact-wc-close-coupled-toilet-84214efd', 'Toilet.glb')
+    model('basin-pedestal-sink-cabinet-81678fc4', 'Sink.glb')
+
+
 def main():
     polyhaven_maps('brick_wall_10', 'Brick', '2k', 'Dimitrios Savva / Poly Haven')
     polyhaven_maps('fabric_leather_01', 'Leather', '1k', 'Rob Tuytel / Poly Haven')
     polyhaven_maps('fine_grained_wood', 'Wood', '1k', 'Rob Tuytel / Poly Haven')
     polyhaven_maps('rubber_tiles', 'Rubber', '1k', 'Amal Kumar / Poly Haven')
-    model('compact-wc-close-coupled-toilet-84214efd', 'Toilet.glb')
-    model('basin-pedestal-sink-cabinet-81678fc4', 'Sink.glb')
+    fixtures()
     if os.environ.get('BRAXHORN_RESTORE_REVIEWED_BAG') == '1':
         blend = ROOT / 'reviewed-gym-source/kickboxing-review/bag-source/bag-refined-before-export.blend'
         if hashlib.sha256(blend.read_bytes()).hexdigest() != '37b70dbd08cd1966e2add2e71b24b96b14e001133f40ce2661648eb608a12e9f':

@@ -62,3 +62,15 @@ class ReviewedFixtures(unittest.TestCase):
             self.receipt.write_text(json.dumps({'assets': records}))
             with self.assertRaisesRegex(RuntimeError, 'Sink.glb'):
                 self.mod.model('fixture', 'Sink.glb')
+
+    def test_city_uses_native_fixtures_offline_only_in_r1(self):
+        with patch.dict(os.environ, BRAX_R1_CERAMIKA="true"), patch.object(self.mod, 'fetch', side_effect=AssertionError):
+            self.mod.fixtures()
+            self.assertFalse(self.mod.MODELS.exists())
+            with patch.dict(os.environ, GITHUB_REF="refs/heads/other"), self.assertRaises(RuntimeError):
+                self.mod.fixtures()
+
+    def test_legacy_path_still_requires_both_reviewed_models(self):
+        with patch.dict(os.environ, BRAX_R1_CERAMIKA="false"), patch.object(self.mod, 'model') as model:
+            self.mod.fixtures()
+            self.assertEqual([x.args[1] for x in model.call_args_list], ['Toilet.glb', 'Sink.glb'])

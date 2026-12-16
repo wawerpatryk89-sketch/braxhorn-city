@@ -518,6 +518,8 @@ jobs:
     if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031') && !startsWith(inputs.wznow, 'gradle:')
     runs-on: ubuntu-latest
     timeout-minutes: 355
+    env:
+      BRAX_R1_CERAMIKA: ${{ github.ref == 'refs/heads/claude/miasto-opus-20261031' && inputs.rejon == 'miasto' }}
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
@@ -672,7 +674,8 @@ jobs:
         /tmp/blender-4.2.3-linux-x64/blender --background --disable-autoexec reviewed-gym-source/kickboxing-review/bag-source/bag-refined-before-export.blend
         --python unity-tools/kickboxing/restore_reviewed_bag.py
 
-        python3 unity-tools/kickboxing/externalize_models.py --remove-source
+        if [ "$BRAX_R1_CERAMIKA" = true ]; then python3 unity-tools/kickboxing/externalize_models.py BagSwing --remove-source;
+        else python3 unity-tools/kickboxing/externalize_models.py --remove-source; fi
 
         git diff --exit-code -- unity-city/Assets/BraxGymPlayer.cs unity-city/Assets/City unity-city/Assets/Editor/BraxCityBuild.cs
         unity-city/Assets/Editor/BraxHeroRefinements.cs unity-tools/prepare_playable.py unity-tools/premium_refinements.py
@@ -763,7 +766,8 @@ jobs:
         PAMIEC_REJONOW: osiedle miasto
       run: |
         t=$(date +%s)
-        python3 -I unity-tools/claude/rejon_buildu.py --platforma android --unity 6000.0.58f2
+        set -o pipefail
+        python3 -I unity-tools/claude/rejon_buildu.py --platforma android --unity 6000.0.58f2 | tee "$RUNNER_TEMP/r1-key.log"
         cat unity-city/rejon-ci.txt
         echo "BRAXHORN_CZAS etap=klucz_rejonu s=$(( $(date +%s) - t ))"
         echo "T_PAMIEC=$(date +%s)" >> "$GITHUB_ENV"
@@ -923,14 +927,21 @@ jobs:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
       run: |
-        set -o pipefail
+        set -eo pipefail
         P="$RUNNER_TEMP/postep.tar.zst.enc"
         [ -n "$KLUCZ" ] || { echo 'Brak klucza: bez zapisu postępu'; exit 0; }
-        python3 unity-tools/updates/postep_miasta.py pobierz --key "$WORLD_KEY" --archive "$P"
+        RESTORE_KEY="$WORLD_KEY"
+        if [ "$BRAX_R1_CERAMIKA" = true ] && [ "${{ inputs.wznow == '13:48' && inputs.zapis_zrodel == '49626501915' }}" = true ]; then
+          RESTORE_KEY=braxhorn-rejon-v1-miasto-android-ea624afa254dba4b920cc008c245679139335afd
+        fi
+        python3 unity-tools/updates/postep_miasta.py pobierz --key "$RESTORE_KEY" --archive "$P"
         [ -f "$P" ] || exit 0
         J="$RUNNER_TEMP/restored-postep-files.txt"; : > "$J"
         if openssl enc -d -aes-256-cbc -pbkdf2 -in "$P" -pass env:KLUCZ | zstd -d -T2 | \
-          python3 unity-tools/claude/android_build_cache.py restore --world-only --scope "6000.0.58f2-Android-miasto-postep" --key "$WORLD_KEY" --journal "$J"; then
+          python3 unity-tools/claude/android_build_cache.py restore --world-only --scope "6000.0.58f2-Android-miasto-postep" --key "$RESTORE_KEY" --journal "$J"; then
+          if [ "$RESTORE_KEY" != "$WORLD_KEY" ]; then
+            python3 unity-tools/updates/r1_ceramika.py "$WORLD_KEY" "$P" "$RUNNER_TEMP/r1-key.log"
+          fi
           python3 unity-tools/updates/postep_miasta.py sprawdz --key "$WORLD_KEY" | tee "$RUNNER_TEMP/postep-restore.txt"
           if grep -q 'valid=true' "$RUNNER_TEMP/postep-restore.txt"; then
             echo 'restored=true' >> "$GITHUB_OUTPUT"
@@ -1187,6 +1198,14 @@ jobs:
         test "$(git hash-object unity-tools/updates/r1-checkpoint-224.patch)" = 7624f3e530d2c6a41f552846cef789390d57c25a
         git apply --check unity-tools/updates/r1-checkpoint-224.patch
         git apply unity-tools/updates/r1-checkpoint-224.patch
+        if [ "$BRAX_R1_CERAMIKA" = true ]; then
+          test "$(git hash-object unity-city/Assets/Editor/Claude/BraxPostep.cs)" = 7519674341765ea2cbeb4e3928c659e6eb8155f3
+          test "$(git hash-object unity-city/Assets/Editor/BraxGymReferenceRebuild.cs)" = 027fa7847d26d885bc8abba0f0c6e2d7dd757f5e
+          test "$(git hash-object unity-city/Assets/Editor/Claude/Region/BraxUliceKit.cs)" = ad7b4e59b228f3990abab293189df46b430d8149
+          test "$(git hash-object unity-tools/updates/r1-checkpoint-225.patch)" = 9a22738eaf61985f3f55eca17af2a987f34b1e17
+          git apply --check unity-tools/updates/r1-checkpoint-225.patch
+          git apply unity-tools/updates/r1-checkpoint-225.patch
+        fi
         (cd unity-tools/updates && python3 -m unittest test_postep_miasta.KodUnity test_world_checkpoint test_unity_runner_budget test_r1_resume)
         echo 'BRAX_R1_LIGHTS checkpoint=required batch=32 texture_reference_filter=true'
         python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets/Editor

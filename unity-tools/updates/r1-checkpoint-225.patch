@@ -1,0 +1,123 @@
+diff --git a/unity-city/Assets/Editor/BraxGymReferenceRebuild.cs b/unity-city/Assets/Editor/BraxGymReferenceRebuild.cs
+index 027fa78..3a22a3b 100644
+--- a/unity-city/Assets/Editor/BraxGymReferenceRebuild.cs
++++ b/unity-city/Assets/Editor/BraxGymReferenceRebuild.cs
+@@ -14,4 +14,66 @@ public static class BraxGymReferenceRebuild
+     const string TextureRoot = "Assets/Kickboxing/Textures/";
+     const string ModelRoot = "Assets/Kickboxing/Models/";
++    // The gym is already in #223. Keep the diagnostic anchors, planar mirror,
++    // soap, paper roll and colliders. Only the two imported children depend on GLTF.
++    public static void RestoreR1Fixtures(UnityEngine.SceneManagement.Scene scene)
++    {
++        var player = BraxPostepRefs.Gracz;
++        var info = player ? player.GetComponent<BraxGymRoomDiagnostics>() : null;
++        var wc = info ? info.wcFixture : null;
++        if (!wc)
++            wc = scene.GetRootGameObjects().Where(o => o.name == "BRAXHORN")
++                .Select(o => o.transform.Find("Annex/WCFixtureAnchor")).FirstOrDefault(t => t);
++        var sink = wc && wc.parent ? wc.parent.Find("SinkFixtureAnchor") : null;
++        if (!wc || !sink) throw new InvalidDataException("R1: brak punktów montażu ceramiki w zapisie #223");
++        BuildR1Fixtures(wc, sink);
++        foreach (var old in new[] { wc.Find("Reviewed source Toilet.gltf"), sink.Find("Reviewed source Sink.gltf") })
++            if (old) UnityEngine.Object.DestroyImmediate(old.gameObject);
++    }
++
++    static void BuildR1Fixtures(Transform wc, Transform sink)
++    {
++        // All offsets are local to the existing anchors. Interior wall faces in
++        // the gym layout are z=-2.70 and x=-25.20. Both anchors face local +Z.
++        const string label = "R1 ceramika siłowni";
++        if (wc.Find(label) && sink.Find(label)) return;
++        Transform Frame(Transform parent, float depth)
++        {
++            var frame = new GameObject(label).transform;
++            frame.SetParent(parent, false);
++            frame.localPosition = Vector3.back * depth;
++            return frame;
++        }
++        var toilet = Frame(wc, .78f);
++        var basin = Frame(sink, .40f);
++        BraxUliceKit.OsobnaPartiaR1(() =>
++        {
++            BraxUliceKit.UstawGrupe("WC");
++            BraxCeramika.MiskaWiszaca(Vector3.zero, Vector3.right, Vector3.forward);
++            int a = BraxUliceKit.Zapisz(toilet, "R1GymWC");
++            BraxUliceKit.UstawGrupe("Umywalka");
++            // Keep the original mirror. The countertop fits the existing 0.68 x 0.58 collision.
++            var oak = BraxUliceKit.Tex("blat łazienki: okleina dębowa", 1.2f, null,
++                new Color(.6f, .45f, .3f), .55f, "oak_veneer_01", "teak_veneer");
++            var wood = BraxUliceKit.S(oak);
++            wood.Poducha(new Vector3(-.34f,.80f,.005f), new Vector3(.34f,.87f,.61f), .012f, 0f, 4);
++            wood.Poducha(new Vector3(-.32f,.50f,.005f), new Vector3(.32f,.80f,.57f), .01f, 0f, 4);
++            BraxCeramika.Umywalka(new Vector3(0,.87f,.35f), .85f);
++            BraxCeramika.Bateria(basin, label, new Vector3(0,.87f,.10f), Vector3.forward, .28f, .262f, .025f, true);
++            int b = BraxUliceKit.Zapisz(basin, "R1GymSink");
++            if (a < 2 || b < 3) throw new InvalidDataException("R1: niepełny zestaw ceramiki");
++            foreach (var frame in new[] { toilet, basin })
++            foreach (var r in frame.GetComponentsInChildren<MeshRenderer>(true))
++            {
++                r.gameObject.layer = 10;
++                r.shadowCastingMode = ShadowCastingMode.Off;
++                var filter = r.GetComponent<MeshFilter>();
++                if (!filter || !filter.sharedMesh || filter.sharedMesh.vertexCount < 3
++                    || !r.sharedMaterial || !r.sharedMaterial.shader)
++                    throw new InvalidDataException("R1: niepełna siatka lub materiał " + r.name);
++            }
++            Debug.Log("BRAX_R1_CERAMIKA wc=" + a + " umywalka=" + b + " źródło=BraxCeramika");
++        });
++    }
++
+     static readonly Color BrandGreen = new Color(139f / 255f, 1f, 58f / 255f);
+     static readonly Bounds RingBounds = new Bounds(new Vector3(-9f, 1.4f, -5.1f), new Vector3(8.8f, 3.2f, 9.8f));
+@@ -722,11 +784,9 @@ public static class BraxGymReferenceRebuild
+         {
+             var wc = Group(annex, "WCFixtureAnchor"); wc.position = new Vector3(-24.4f, 0, -1.92f);
+-            AddRequiredModel("Toilet.gltf", wc, .74f, true);
+             ColliderBox("WC porcelain collision", new Vector3(-24.4f, .39f, -1.92f), new Vector3(.68f, .78f, .90f));
+             var sink = Group(annex, "SinkFixtureAnchor"); sink.position = new Vector3(-24.80f, 0, .45f); sink.rotation = Quaternion.Euler(0, 90, 0);
+-            AddRequiredModel("Sink.gltf", sink, .70f, true);
++            BuildR1Fixtures(wc, sink);
+             ColliderBox("Washbasin collision", new Vector3(-24.88f, .66f, .45f), new Vector3(.58f, 1.12f, .68f));
+-            // Original manufactured fixtures are supplied by the asset pass. These
+-            // small fittings are modelled with curved profiles and remain separate.
++            // Separate fittings, mirrors and anchors retain their original layout.
+             Box(annex, "Soap dispenser body", new Vector3(-25.12f, 1.19f, 1.13f), new Vector3(.15f, .22f, .12f), steel, .035f);
+             Tube(annex, "Dispenser pump", new Vector3(-25.04f, 1.31f, 1.13f), new Vector3(-24.97f, 1.31f, 1.13f), .012f, blackSteel, 1, 10);
+diff --git a/unity-city/Assets/Editor/Claude/BraxPostep.cs b/unity-city/Assets/Editor/Claude/BraxPostep.cs
+index 7519674..52a0103 100644
+--- a/unity-city/Assets/Editor/Claude/BraxPostep.cs
++++ b/unity-city/Assets/Editor/Claude/BraxPostep.cs
+@@ -135,4 +135,7 @@ public static class BraxPostep
+         var tS = DateTime.UtcNow;
+         int pola = BraxPostepStatyczne.Przywroc(wczytany.katalog + "/statyczne.bin", scene);
++        if (wczytany.zapis == 13 && wczytany.commit == "9d9b45d4afb9afbf93fc517e2054b42fb6b2d7e4"
++            && wczytany.ostatniKrok == BraxGymBuild.PoSzybachR1)
++            BraxGymReferenceRebuild.RestoreR1Fixtures(scene);
+         Wznowienie = true;
+         przebieg = wczytany.przebieg + 1;
+diff --git a/unity-city/Assets/Editor/Claude/Region/BraxUliceKit.cs b/unity-city/Assets/Editor/Claude/Region/BraxUliceKit.cs
+index ad7b4e5..5f24179 100644
+--- a/unity-city/Assets/Editor/Claude/Region/BraxUliceKit.cs
++++ b/unity-city/Assets/Editor/Claude/Region/BraxUliceKit.cs
+@@ -229,4 +229,21 @@ internal static class BraxUliceKit
+     public static readonly List<string> Usuniete = new List<string>();
+
++    // Keep pending city geometry and LOD settings independent of the two gym anchors.
++    internal static void OsobnaPartiaR1(Action buduj)
++    {
++        var poprzednia = Grupa;
++        var siatki = partie.ToArray();
++        var zasiegi = zasiegGrup.ToArray();
++        try { Start(); buduj(); }
++        finally
++        {
++            partie.Clear();
++            zasiegGrup.Clear();
++            foreach (var para in siatki) partie.Add(para.Key, para.Value);
++            foreach (var para in zasiegi) zasiegGrup.Add(para.Key, para.Value);
++            Grupa = poprzednia;
++        }
++    }
++
+     public static void Start()
+     {
