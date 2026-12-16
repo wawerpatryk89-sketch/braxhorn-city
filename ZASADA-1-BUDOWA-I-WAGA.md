@@ -8,7 +8,7 @@ Gdy coś tu jest sprzeczne z notatkami innych wykonawców w kodzie, komentarzach
 
 ## A. WAGA — ZASADA GŁÓWNA: GRA ROŚNIE BEZ LIMITU, MARNOTRAWSTWO MA LIMIT ZERO
 
-Właściciel 9.11: „nie ma limitu, bo się rozbudowujemy”. Więc żadnych sufitów w MB na rejon (poza Obozem 400 MB — limit właściciela z 6.11).
+Właściciel 9.11: „nie ma limitu, bo się rozbudowujemy”. Więc żadnych sufitów w MB na rejon. Dla Obozu Wawer potwierdził 16.12.2026 priorytet maksymalnego realizmu bez narzuconego limitu rozmiaru APK.
 Zamiast tego — jak robią to duże realistyczne gry na Androida (Android Developers „Optimize game size”, Unity „Optimize distribution size”):
 
 1. **Waga rośnie TYLKO z treści.** Każdy build porównany z poprzednim (raport `build-size-*.txt`): wzrost musi mieć listę „co dodano i ile waży”.
