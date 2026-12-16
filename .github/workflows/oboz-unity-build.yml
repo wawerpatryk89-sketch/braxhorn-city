@@ -179,6 +179,52 @@ jobs:
           print('BRAXHORN_OBOZ_RESUME source='+run['head_sha']+' artifact='+str(matches[0]['id'])+'; APK only')
           PY_RESUME
           fi
+      - name: Obóz — pobierz i zweryfikuj obraz Unity przed importem zasobów
+        id: oboz_editor
+        shell: bash
+        timeout-minutes: 25
+        run: |
+          set -euo pipefail
+          # Unity 6000.0.58f2 Android from APK #86, OCI index 80a6e7bbb82f7fbc9048c9a09c5acf15e9b32971d033c1efc0c934a3f0bfc3fd.
+          # Pull its immutable linux/amd64 manifest. Both registries must serve the same bytes.
+          image=unityci/editor:ubuntu-6000.0.58f2-android-3
+          manifest=sha256:461e09dd8ed38fd7b23fa6f37377f5a1b3dbe63b8cc59face28b9647c02b7a6e
+          expected='sha256:703617aea530af8512c5c018a3d431df5e39216bc37d84a4ccb65746b7d444a8 linux/amd64'
+          matches_editor() {
+            local identity
+            identity=$(docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' "$1" 2>/dev/null) || return 1
+            [[ "$identity" == "$expected" ]]
+          }
+          if ! matches_editor "$image"; then
+            # This image is public. Never send a hosted runner's Docker Hub login.
+            DOCKER_CONFIG="$(mktemp -d "$RUNNER_TEMP/oboz-public-docker.XXXXXX")"
+            export DOCKER_CONFIG
+            trap 'rm -rf -- "$DOCKER_CONFIG"' EXIT
+            printf '%s\n' '{"auths":{}}' > "$DOCKER_CONFIG/config.json"
+            for delay in 0 60 180; do
+              if (( delay > 0 )); then sleep "$delay"; fi
+              for registry in mirror.gcr.io docker.io; do
+                source_image="$registry/unityci/editor@$manifest"
+                if ! docker pull --platform linux/amd64 "$source_image"; then
+                  echo "::warning::OBOZ_EDITOR_PULL_FAILED registry=$registry"
+                  continue
+                fi
+                if ! matches_editor "$source_image"; then
+                  echo "::error::OBOZ_EDITOR_IDENTITY_MISMATCH registry=$registry"
+                  exit 1
+                fi
+                docker image tag "$source_image" "$image"
+                echo "OBOZ_EDITOR_SOURCE=$registry"
+                break 2
+              done
+            done
+          fi
+          if ! matches_editor "$image"; then
+            echo '::error::OBOZ_EDITOR_UNAVAILABLE — brak potwierdzonego obrazu Unity, przed importem świata'
+            exit 1
+          fi
+          echo "expected_image=$expected" >> "$GITHUB_OUTPUT"
+          echo "OBOZ_EDITOR_VERIFIED $image $expected"
       # Fails before downloading Unity cache or importing models when owner
       # has not uploaded both original sources into the private DRAFT release.
       - name: Sprawdź prywatną dostawę modeli i byka przed Unity
@@ -713,11 +759,17 @@ jobs:
           else
             echo "OBOZ_PREPARED_SCENE=MISSING — pierwszy proces wygeneruje świat, drugi zbuduje APK"
           fi
-      - name: Obóz — pobierz obraz Unity przed pierwszym pomiarem miejsca
+      - name: Obóz — sprawdź lokalny obraz Unity przed pierwszym pomiarem miejsca
+        env:
+          EXPECTED_IMAGE: ${{ steps.oboz_editor.outputs.expected_image }}
         run: |
           set -euo pipefail
           image=unityci/editor:ubuntu-6000.0.58f2-android-3
-          docker image inspect "$image" >/dev/null 2>&1 || docker pull "$image"
+          actual=$(docker image inspect --format '{{.Id}} {{.Os}}/{{.Architecture}}' "$image")
+          test -n "$EXPECTED_IMAGE" && test "$actual" = "$EXPECTED_IMAGE" || {
+            echo '::error::OBOZ_EDITOR_CHANGED — niezgodny obraz Unity przed kompilacją'
+            exit 1
+          }
           df -B1 / "$GITHUB_WORKSPACE"
       - name: Obóz — ZIP64 dla pomocniczego AAR lint i test Gradle przed Unity
         shell: bash
