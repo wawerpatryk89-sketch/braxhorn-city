@@ -236,7 +236,20 @@ public sealed partial class BraxObozLiga : MonoBehaviour
         Partner.Postaw(miejsca[T.partner],trener.position);
         Obsada(true);return true;
     }
-    static bool Wolne(ref Vector3 p)
+    internal bool ZajeteZejscie(Vector3 point)
+    {
+        for (int i = 0; i < T.N; i++)
+        {
+            if (i == T.zawodnik) continue;
+            Transform other = Aktor(i);
+            if (!other || !other.gameObject.activeInHierarchy) continue;
+            var delta = point - other.position;
+            if (Mathf.Abs(delta.y) < K && Vector3.ProjectOnPlane(delta, Vector3.up).sqrMagnitude < .75f * .75f * K * K)
+                return true;
+        }
+        return false;
+    }
+    internal static bool Wolne(ref Vector3 p)
     {
         if(!Physics.Raycast(p+Vector3.up*1.25f*K,Vector3.down,out var hit,2f*K,~(1<<8),QueryTriggerInteraction.Ignore)
             ||hit.normal.y<.89f||Mathf.Abs(hit.point.y-p.y)>.35f*K)return false;

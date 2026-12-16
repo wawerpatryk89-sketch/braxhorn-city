@@ -81,7 +81,7 @@ public sealed partial class BraxObozLiga
     void DodajSiatkeZajec()
     {if(nawigacjaZajec&&!siatkaZajec.valid)siatkaZajec=NavMesh.AddNavMeshData(nawigacjaZajec);}
     void OnEnable(){if(obwody!=null)DodajSiatkeZajec();}
-    void OnDisable(){ZatrzymajWalkiDnia();ZatrzymajZajecia();if(siatkaZajec.valid)siatkaZajec.Remove();}
+    void OnDisable(){if(ScenaDnia&&walka&&walka.gracz)OddajSceneDnia();ZatrzymajWalkiDnia();ZatrzymajZajecia();if(siatkaZajec.valid)siatkaZajec.Remove();}
 
     static bool ProbaStanowiska(string ruch,out P p)
     {
@@ -226,13 +226,16 @@ public sealed partial class BraxObozLiga
         return TrasaDo(obwody[i],Aktor(i).position,cel);
     }
     public bool BiegZablokowany(int i)=>ZawodyPrzejely(i)&&obwody[i].bezPostepu>12f;
-    public bool PodejdzDoBiegu(int i, Vector3 cel, Quaternion obrot, float dt)
+    public bool PodejdzDoBiegu(int i, Vector3 cel, Quaternion obrot, float dt, bool pieszo=false)
     {
         if (!ZawodyPrzejely(i)) return false;
         var state = obwody[i]; var actor = Aktor(i); var motion = ruchZawodow[i];
         var target = state.zakret < state.zakrety.Length ? state.zakrety[state.zakret] : cel;
         var delta = Vector3.ProjectOnPlane(target - actor.position, Vector3.up);
-        if (delta.magnitude < .12f * K && Mathf.Abs(target.y - actor.position.y) < .26f * K)
+        // Complete the descent before accepting the porch waypoint. A
+        // loose radius alone permits turning back into the post/door.
+        float promienCelu=pieszo?.035f:.12f;
+        if (delta.magnitude < promienCelu * K && Mathf.Abs(target.y - actor.position.y) < .26f * K)
         {
             if (state.zakret < state.zakrety.Length) { state.zakret++; state.odleglosc = float.PositiveInfinity; return false; }
             if (Mathf.Abs(cel.y - actor.position.y) < .12f * K)
@@ -242,31 +245,56 @@ public sealed partial class BraxObozLiga
                 return Quaternion.Angle(actor.rotation, obrot) < 2f;
             }
         }
-        float speed = Mathf.Clamp(motion.BiegMs, 2.4f, 3.2f);
+        float speed = pieszo ? Mathf.Clamp(motion.ChodMs, .85f, 1.8f) : Mathf.Clamp(motion.BiegMs, 2.4f, 3.2f);
         var step = delta.normalized * Mathf.Min(delta.magnitude, speed * K * dt, .15f * K);
         var next = actor.position + step;
         bool blocked = !PodlozeZajec(ref next);
+        string powod = blocked ? "podłoże" : null;
         // Sample where the leading foot/capsule reaches the riser. Sampling
         // only at the root leaves a capsule permanently caught before stairs.
         var lead = next + delta.normalized * (.30f * K);
         if (!blocked && PodlozeZajec(ref lead) && lead.y > next.y) next.y = lead.y;
+        // On descent the centre crosses the edge before the rear of the
+        // capsule. Keep the previous floor only while it still supports the
+        // heel. Reject a real drop and never climb onto furniture this way.
+        if (!blocked && next.y < actor.position.y && actor.position.y-next.y <= .25f*K)
+        {
+            float drop = (actor.position.y-next.y)/K;
+            float heelReach = Mathf.Sqrt(Mathf.Max(0f,.29f*.29f-Mathf.Pow(.372f-drop,2)))+.025f;
+            var heel = next-delta.normalized*(heelReach*K);
+            if (drop>.065f && PodlozeZajec(ref heel) && Mathf.Abs(heel.y-actor.position.y)<.01f*K)
+                next.y=heel.y;
+        }
         float rise = next.y - actor.position.y;
-        if (Mathf.Abs(rise) > .25f * K) blocked = true;
+        if (Mathf.Abs(rise) > .25f * K) {blocked = true;powod="wysokość stopnia";}
         float radius = .29f * K;
         Vector3 low = actor.position + Vector3.up * .36f * K, high = actor.position + Vector3.up * 1.5f * K;
         float lift = Mathf.Max(0f, rise);
         if (!blocked && lift > .001f * K)
+        {
             blocked = Physics.CapsuleCast(low, high, radius, Vector3.up, lift, WarstwyZajec, QueryTriggerInteraction.Ignore);
+            if(blocked)powod="brak miejsca nad stopniem";
+        }
         if (!blocked && step.sqrMagnitude > 1e-10f)
+        {
             blocked = Physics.CapsuleCast(low + Vector3.up * lift, high + Vector3.up * lift, radius,
-                step.normalized, step.magnitude, WarstwyZajec, QueryTriggerInteraction.Ignore);
+                step.normalized, out var hitStep, step.magnitude, WarstwyZajec, QueryTriggerInteraction.Ignore);
+            if(blocked)powod=hitStep.collider.name;
+        }
         if (!blocked)
             blocked = Physics.CheckCapsule(next + Vector3.up * .36f * K, next + Vector3.up * 1.5f * K,
                 radius * .98f, WarstwyZajec, QueryTriggerInteraction.Ignore);
+        if(blocked && powod==null && ScenaDnia && state.bezPostepu>=2f && !opisanoPostoj[i])
+        {
+            var overlap=Physics.OverlapCapsule(next+Vector3.up*.36f*K,next+Vector3.up*1.5f*K,
+                radius*.98f,WarstwyZajec,QueryTriggerInteraction.Ignore);
+            if(overlap.Length>0)powod=overlap[0].name;
+        }
         for (int j = 0; j < T.N && !blocked; j++)
         {
             var other = Aktor(j); if (j == i || !other || !other.gameObject.activeInHierarchy) continue;
             blocked = Vector3.ProjectOnPlane(other.position - next, Vector3.up).sqrMagnitude < .64f * .64f * K * K && Mathf.Abs(other.position.y - next.y) < K;
+            if(blocked)powod=BraxLigaTabela.Imiona[j];
         }
         if (!blocked)
         {
@@ -274,7 +302,11 @@ public sealed partial class BraxObozLiga
             UstawDoBiegu(i, next, rotation);
             motion.Ruch(dt > 0f ? step.magnitude / (K * dt) : 0f, dt);
         }
-        else motion.Spoczynek(dt);
+        else
+        {
+            motion.Spoczynek(dt);
+            if(ScenaDnia&&state.bezPostepu>=2f)RaportPostoju(i,powod??"kontakt kapsuły",target);
+        }
         float left = Vector3.ProjectOnPlane(target - Aktor(i).position, Vector3.up).magnitude;
         state.bezPostepu = left < state.odleglosc - .02f * K * dt ? 0f : state.bezPostepu + dt; state.odleglosc = left;
         return false;

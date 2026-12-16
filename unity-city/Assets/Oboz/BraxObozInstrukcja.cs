@@ -46,7 +46,7 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                 "Jedna próba na 100 m, limit 50 s. PRZERWIJ kończy bieg bez ukończonego wyniku.",
                 "Zapis: czas na mecie i rekord 100 m. Krótszy czas wygrywa."+Liga);
             case Typ.Okrazenie:return new Profil(typ,"OKRĄŻENIE · CZTERY TORY",
-                "Ukończ całe okrążenie w wyścigu czterech zawodników.",
+                "Ukończ całe okrążenie po swoim torze. W planie dnia startują kolejno grupy 4, 4 i 2 osób.",
                 "Po 3–2–1 i sygnale START naciskaj na zmianę LEWY / PRAWY. Na komputerze: A / D albo strzałki lewo / prawo. Postać sama trzyma swój tor.",
                 "Równe, naprzemienne dotknięcia zwiększają tempo. Przytrzymanie, powtarzanie jednej strony lub dwa przyciski naraz nie przyspieszają. Falstart daje 0,65 s kary.",
                 "Jedno okrążenie 555,50 m, limit 210 s. Każdy uczestnik ma własny czas mety.",
@@ -83,7 +83,7 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                 "Zapis po ukończeniu: 100 × uniki / (uniki + błędy). Wyższa skuteczność daje lepsze miejsce."+Liga);
             case Typ.Gruszka:return new Profil(typ,"GRUSZKA SPRĘŻYNOWA · KONTAKT",
                 "Trafiaj w poruszającą się gruszkę i wyczuj jej powrót.",
-                "Naciśnij UDERZ, kiedy gruszka jest w zasięgu. Poczekaj na zakończenie ciosu i kolejną dogodną chwilę.",
+                "Wybierz LEWA lub PRAWA, gdy gruszka jest w zasięgu. Poczekaj na powrót pięści. Kreska oznacza brak ciosu w zasięgu tej ręki.",
                 "Punkt na liczniku trafień wymaga rzeczywistego kontaktu pięści z gruszką. Uderzenie poza zasięgiem jest pudłem.",
                 "Swobodne ćwiczenie bez limitu. ZAKOŃCZ pozwala odejść od stanowiska.",
                 "Licznik pokazuje trafienia tej sesji. To ćwiczenie nie zapisuje rekordu ani osobnych punktów do klasyfikacji.");

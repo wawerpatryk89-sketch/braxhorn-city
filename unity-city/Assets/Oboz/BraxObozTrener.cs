@@ -57,8 +57,11 @@ public sealed partial class BraxObozTrener : MonoBehaviour
     AudioSource glosOdpowiedzi;
     bool TrybLigi => walka && walka.liga && walka.liga.enabled;
 
+    static BraxObozTrener rezyser;
+    public static BraxObozTrener Rezyser=>rezyser&&rezyser.TrybLigi?rezyser:null;
     void OnEnable()
     {
+        if(walka&&walka.liga)rezyser=this;
         BraxWorek.TrafionyPrzezGracza += Worek;
         BraxMinigra.Rozpoczeta += MinigraStart; BraxMinigra.Cios += Cios; BraxMinigra.Zakonczona += MinigraKoniec;
         BraxObozWalka.Koniec += WalkaKoniec;
@@ -66,6 +69,7 @@ public sealed partial class BraxObozTrener : MonoBehaviour
     }
     void OnDisable()
     {
+        if(rezyser==this)rezyser=null;
         BraxWorek.TrafionyPrzezGracza -= Worek;
         BraxMinigra.Rozpoczeta -= MinigraStart; BraxMinigra.Cios -= Cios; BraxMinigra.Zakonczona -= MinigraKoniec;
         BraxObozWalka.Koniec -= WalkaKoniec;
@@ -87,6 +91,7 @@ public sealed partial class BraxObozTrener : MonoBehaviour
         brax = gracz ? gracz.GetComponent<BraxObozZawodnik>() : null;
         if (TrybLigi)
         {
+            rezyser=this;
             if (!rozmowy) rozmowy = GetComponent<BraxObozRozmowy>();
             if (!rozmowy) rozmowy = gameObject.AddComponent<BraxObozRozmowy>();
         }
@@ -380,7 +385,7 @@ public sealed partial class BraxObozTrener : MonoBehaviour
         if (rozmowy && rozmowy.Trwa) { GestRozmowy(dt); return; }
         odprawaLigi = false; planLigi = true;
         walka.liga.ZakonczZbiorke();
-        if(!walka.liga.ScenaDnia)walka.liga.RozdzielGrupe();
+        if(!walka.liga.ScenaDnia&&BraxObozPlan.WszyscyPoBiegu)walka.liga.RozdzielGrupe();
         StanTeraz = Stan.Pilnuje;
         start = ostatniRuch = ostatnieWolanie = Time.time;
         Polecen += BraxObozPlan.Liga.N;
@@ -465,6 +470,7 @@ public sealed partial class BraxObozTrener : MonoBehaviour
     {
         if (pauza == gracz.Paused) return;
         pauza = gracz.Paused;
+        PauzaGlosu(budzik);
         if (klipy) foreach (AnimationState s in klipy) s.speed = pauza ? 0f : 1f;
         if (!rozmowy || !rozmowy.Trwa)
         {
@@ -782,6 +788,9 @@ public sealed partial class BraxObozTrener : MonoBehaviour
     {
         if (TrybLigi)
         {
+            if(wznowEtap)return "ETAP PRZERWANY · MOŻESZ PONOWIĆ";
+            if(scenaDnia==Scena.Odprawa)return "ZBIÓRKA · ODPRAWA TRENERA";
+            if(FilmPoranka)return scenaDnia==Scena.SenPoranny?"05:00":"";
             return (poraDnia?poraDnia.Zegar+" · ":"")+BraxObozPlan.EtapDnia;
         }
         if (StanTeraz != Stan.Pilnuje) return "";
@@ -794,12 +803,13 @@ public sealed partial class BraxObozTrener : MonoBehaviour
     void OnGUI()
     {
         if(scenaDnia==Scena.PokazWynikow)return;
+        if(TrybLigi){PrzejscieNocne();PolecenieDnia();}
         if (Event.current.type != EventType.Repaint || !gracz || !gracz.ready || BraxEkranStartowy.Czeka || !zawodnicyByli) return;
         bool wWalce = walka && walka.Aktywna;
         if (BraxObozWyscig.Trwa || BraxObozBieznia.Trwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa || BraxMinigra.SeriaTrwa || BraxMinigra.TrasaTrwa) return;
         if (BraxMinigra.Trwa && !(Time.time < odpowiedzDo)) return;
         bool dialog = rozmowy && rozmowy.Trwa && !string.IsNullOrEmpty(rozmowy.Napis);
-        if (!dialog && (scenaDnia == Scena.PrzyStole || scenaDnia == Scena.Ognisko)) return;
+        if (!dialog && (scenaDnia == Scena.PrzyStole || FilmWieczoru)) return;
         if (!TrybLigi) { if (wWalce && !(sedzia && Time.time < mowaDo)) return; }
         else if (wWalce && !dialog && Time.time >= mowaDo && Time.time >= werdyktDo && Time.time >= odpowiedzDo) return;
         string tekst = dialog ? rozmowy.Napis : Time.time < mowaDo ? mowa : BraxMinigra.Trwa ? "" : Status();

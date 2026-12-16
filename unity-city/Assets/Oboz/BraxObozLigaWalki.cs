@@ -36,6 +36,8 @@ public sealed partial class BraxObozLiga
     BraxObozMiejsceWalki[] miejscaWalk;
     bool obslugaWalk;
     int dzienWalk, edycjaWalk;
+    BraxObozMiejsceWalki niedostepnyRing;
+    float sprobojPonownie;
     float kolejkaZa;
     public IReadOnlyList<WalkaObozu> BiezaceWalki => walkiNpc;
     public bool WalkiDniaAktywne => obslugaWalk;
@@ -56,6 +58,7 @@ public sealed partial class BraxObozLiga
             !(BraxObozPlan.DzienTurniejowy ? BraxObozPlan.DzisWalki : BraxObozPlan.MoznaSparowac)) return false;
         if (obslugaWalk) return true;
         miejscaWalk = FindObjectsByType<BraxObozMiejsceWalki>(FindObjectsSortMode.None);
+        niedostepnyRing = null;
         Array.Sort(miejscaWalk, (a, b) => string.CompareOrdinal(a.nazwa, b.nazwa));
         dzienWalk = BraxObozPlan.Dzien; edycjaWalk = BraxObozPlan.Oboz; kolejkaZa = 0f; obslugaWalk = true;
         return true;
@@ -74,7 +77,12 @@ public sealed partial class BraxObozLiga
         { ZatrzymajWalkiDnia(); return; }
         float dt = Mathf.Min(Time.deltaTime, .15f);
         for (int i = walkiNpc.Count - 1; i >= 0; i--)
-            if (!KrokWalki(walkiNpc[i], dt)) { OddajWalke(walkiNpc[i]); walkiNpc.RemoveAt(i); }
+        {
+            var bout = walkiNpc[i];
+            if (KrokWalki(bout, dt)) continue;
+            if (bout.Stan == StanWalki.Dojscie) ZglosBrakDojscia(bout);
+            OddajWalke(bout); walkiNpc.RemoveAt(i);
+        }
         for (int i = 0; i < T.N; i++) if (oczekujaNaWalke[i])
             PodejdzDoBiegu(i, oczekiwanieWalk[i], patrzaNaRing[i], dt);
         kolejkaZa -= dt;
@@ -106,6 +114,13 @@ public sealed partial class BraxObozLiga
         }
         PrzygotujOczekiwanie();
     }
+    void ZglosBrakDojscia(WalkaObozu bout)
+    {
+        if (!bout.Miejsce) return;
+        niedostepnyRing = bout.Miejsce;
+        sprobojPonownie = Time.time + 12f;
+        Debug.LogWarning($"OBOZ_DOJSCIE niedostępne={bout.Miejsce.nazwa} para={bout.ZawodnikA},{bout.ZawodnikB} odcinki={bout.etapDojscia[0]},{bout.etapDojscia[1]}");
+    }
     BraxObozMiejsceWalki RingGracza()
     {
         if (miejscaWalk == null) return null;
@@ -117,7 +132,9 @@ public sealed partial class BraxObozLiga
         if (miejscaWalk == null) return null;
         var zarezerwowany = !turniej && BraxObozPlan.SparingiDzis < 2 ? RingGracza() : null;
         foreach (var m in miejscaWalk)
-            if (m && m.turniejowa == turniej && m != zarezerwowany && m != walka.MiejsceTeraz && !MiejsceZajetePrzezNpc(m)) return m;
+            if (m && m.turniejowa == turniej && m != zarezerwowany &&
+                (turniej || m != niedostepnyRing || Time.time >= sprobojPonownie) &&
+                m != walka.MiejsceTeraz && !MiejsceZajetePrzezNpc(m)) return m;
         return null;
     }
     public bool KolejGracza(BraxObozMiejsceWalki m)
@@ -160,13 +177,13 @@ public sealed partial class BraxObozLiga
     }
     bool ZacznijWalkeNpc(int a, int b, BraxObozMiejsceWalki m, int numer, int id)
     {
+        if (wRingu && (a == T.partner || b == T.partner)) return false;
         if (a == T.zawodnik || b == T.zawodnik || ZawodnikWalczy(a) || ZawodnikWalczy(b) || MiejsceZajetePrzezNpc(m)) return false;
         OddajOczekiwanie(a); OddajOczekiwanie(b);
         if (!ZajmijDoBiegu(a, out var actorA, out var ruchA, true)) return false;
         if (!ZajmijDoBiegu(b, out var actorB, out var ruchB, true)) { OddajPoBiegu(a); return false; }
         var w = new WalkaObozu { ZawodnikA = a, ZawodnikB = b, Dzien = dzienWalk, Numer = numer, Mecz = id, Miejsce = m };
-        w.korzen = new GameObject("OBÓZ · " + T.Imie(a) + " — " + T.Imie(b)).transform;
-        w.korzen.SetParent(m.transform, false); w.korzen.localScale = Vector3.one * K / Mathf.Max(.001f, m.transform.lossyScale.x);
+        w.korzen = m.RamaWalki("OBÓZ · " + T.Imie(a) + " — " + T.Imie(b));
         for (int side = 0; side < 2; side++)
         {
             w.aktor[side] = new GameObject(side == 0 ? T.Imie(a) : T.Imie(b)).transform;
@@ -175,7 +192,7 @@ public sealed partial class BraxObozLiga
             w.etapDojscia[side] = m.wejscie && m.wejscie.przed && m.wejscie.za ? 0 : 2;
         }
         if (!DrogaDoBiegu(a, CelDojsciaWalki(w, 0)) || !DrogaDoBiegu(b, CelDojsciaWalki(w, 1)))
-        { OddajWalke(w); OstatniBladWalk = "BRAK DROGI DO " + m.nazwa + " · " + T.Imie(a) + " / " + T.Imie(b); kolejkaZa = 5f; Debug.LogWarning("OBÓZ · " + OstatniBladWalk + " · wynik nie został wpisany"); return false; }
+        { ZglosBrakDojscia(w); OddajWalke(w); OstatniBladWalk = "BRAK DROGI DO " + m.nazwa + " · " + T.Imie(a) + " / " + T.Imie(b); kolejkaZa = 5f; Debug.LogWarning("OBÓZ · " + OstatniBladWalk + " · wynik nie został wpisany"); return false; }
         walkiNpc.Add(w); OstatniBladWalk = ""; return true;
     }
     Vector3 CelDojsciaWalki(WalkaObozu w, int side) => w.etapDojscia[side] == 0 ? w.Miejsce.wejscie.przed.position :
@@ -234,7 +251,10 @@ public sealed partial class BraxObozLiga
         }
         if (w.odliczanie > 0f) { w.odliczanie -= dt; w.pojedynek.Step(dt); return true; }
         for (int i = 0; i < 2; i++) BraxObozAiWalki.Krok(w.pojedynek, i, i == 0 ? w.ZawodnikA : w.ZawodnikB, w.ai[i], dt, w.Mecz >= 0);
-        int steps = Mathf.Max(1, Mathf.CeilToInt(dt * 90f));
+        // Same sampling policy as player vs. AI. Contact and paired
+        // moves keep the original 90 Hz substeps for both skeletons.
+        bool exchange = w.pojedynek.InPair || w.pojedynek[0].Attack != null || w.pojedynek[1].Attack != null;
+        int steps = exchange ? Mathf.Max(1, Mathf.CeilToInt(dt * 90f)) : 1;
         for (int j = 0; j < steps; j++) { w.pojedynek.Step(dt / steps); if (w.pojedynek.Knockout) break; }
         for (int i = 0; i < 2; i++) UstawDoBiegu(i == 0 ? w.ZawodnikA : w.ZawodnikB, w.aktor[i].position, w.aktor[i].rotation);
         w.pozostalo -= dt;

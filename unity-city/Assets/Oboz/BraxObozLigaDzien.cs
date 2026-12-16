@@ -15,6 +15,58 @@ public sealed partial class BraxObozLiga
     float[] ponowTrasePo;
     float czasDojscia;
     bool bladDojscia;
+    BraxObozLozko[] wyjscieDnia;
+    bool powrotDoLozek;
+    readonly RaycastHit[] testSkrzydla = new RaycastHit[24];
+    // The porch step is climbed by the normal movement solver. Only
+    // moving leaves should block this advance check above the ground.
+    bool SkrzydloNaDrodze(int i,BraxCityDoor door,Vector3 delta,out RaycastHit leaf)
+    {
+        leaf=default;
+        if(!door||door.leaves==null||delta.sqrMagnitude<=.0001f)return false;
+        var start=Aktor(i).position;
+        int n=Physics.CapsuleCastNonAlloc(start+Vector3.up*.36f*K,start+Vector3.up*1.5f*K,
+            .29f*K,delta.normalized,testSkrzydla,delta.magnitude+.35f*K,WarstwyZajec,QueryTriggerInteraction.Ignore);
+        for(int j=0;j<n;j++)
+        {
+            var hit=testSkrzydla[j];
+            foreach(var t in door.leaves)
+                if(t&&hit.collider&&hit.collider.transform.IsChildOf(t)){leaf=hit;return true;}
+        }
+        return false;
+    }
+    readonly float[] przyLozkuOd=new float[BraxLigaTabela.Limit];
+    public bool PrzyLozku(int i)=>ScenaDnia&&powrotDoLozek&&i>=0&&i<T.N&&uCeluDnia[i];
+    readonly bool[] opisanoPostoj=new bool[BraxLigaTabela.Limit];
+    readonly float[] ostatniPostep=new float[BraxLigaTabela.Limit];
+    readonly float[] najmniejDoZakretu=new float[BraxLigaTabela.Limit];
+    public int OdcinekDnia(int i)=>ScenaDnia&&celeDnia!=null?odcinekDnia[i]:-1;
+    public bool ZastojDnia {get;private set;}
+    void RaportPostoju(int i,string przeszkoda,Vector3 cel)
+    {
+        if(opisanoPostoj[i]||celeDnia==null)return;
+        opisanoPostoj[i]=true;
+        Debug.LogWarning($"OBOZ_POSTOJ zawodnik={BraxLigaTabela.Imiona[i]} odcinek={odcinekDnia[i]} z={Aktor(i).position:F3} cel={cel:F3} przeszkoda={przeszkoda}");
+    }
+    bool OdcinekDomku(int i)=>wyjscieDnia!=null && (powrotDoLozek?odcinekDnia[i]>0:odcinekDnia[i]<3);
+    bool WytyczOdcinek(int i)
+    {
+        var punkt=drogiDnia[i][odcinekDnia[i]];
+        if(!OdcinekDomku(i))return DrogaDoBiegu(i,punkt);
+        // Walk the authored centreline. A navmesh baked against closed
+        // leaves can otherwise snap the threshold to the wrong side.
+        // Each step still uses the ordinary sweeps, floor and crowd checks.
+        var state=obwody[i];
+        state.odleglosc=float.PositiveInfinity;state.bezPostepu=0f;
+        state.zakrety=Array.Empty<Vector3>();state.zakret=0;
+        return ZawodyPrzejely(i);
+    }
+    void NowyOdcinek(int i)
+    {
+        ostatniPostep[i]=czasDojscia;najmniejDoZakretu[i]=float.PositiveInfinity;
+        opisanoPostoj[i]=false;ponowTrasePo[i]=czasDojscia;
+        maTraseDnia[i]=WytyczOdcinek(i);
+    }
     public bool GrupaNaMiejscu
     {
         get {if(!ScenaDnia||celeDnia==null)return false;for(int i=0;i<T.N;i++)if(!uCeluDnia[i])return false;return true;}
@@ -49,6 +101,7 @@ public sealed partial class BraxObozLiga
         {
             if(ZajmijDoBiegu(i,out var actor,out var motion))continue;
             for(int j=0;j<i;j++)OddajPoBiegu(j);
+            Partner.ProwadzonyPrzezLige=false;
             Debug.LogWarning("OBÓZ · nie można przejąć modelu: "+BraxLigaTabela.Imiona[i]);return false;
         }
         ScenaDnia=true;
@@ -56,13 +109,15 @@ public sealed partial class BraxObozLiga
         for(int i=0;i<T.N;i++)RuchSceny(i)?.PrzywrocSpoczynek();
         Gracz.ProwadzonyPrzezLige=true;Partner.ProwadzonyPrzezLige=true;walka.gracz.ProwadzonyPrzezLige=true;
         if(walka.gracz.body)walka.gracz.body.enabled=false;
+        bladDojscia=ZastojDnia=false;
+        Array.Clear(uCeluDnia,0,uCeluDnia.Length);
         return true;
     }
     public void OddajSceneDnia()
     {
         if(!ScenaDnia)return;
         for(int i=0;i<T.N;i++)OddajPoBiegu(i);
-        ScenaDnia=false;celeDnia=null;obrotyDnia=null;zbiorkaTrwa=false;
+        ScenaDnia=false;wyjscieDnia=null;powrotDoLozek=false;ZastojDnia=bladDojscia=false;celeDnia=null;obrotyDnia=null;zbiorkaTrwa=false;
         Gracz.ProwadzonyPrzezLige=false;Partner.ProwadzonyPrzezLige=false;walka.gracz.ProwadzonyPrzezLige=false;
         if(walka.gracz.body)walka.gracz.body.enabled=true;
         walka.gracz.PrzywrocPoBiezni();Obsada();
@@ -74,18 +129,22 @@ public sealed partial class BraxObozLiga
         for(int i=0;i<T.N;i++)paths[i]=new[]{cele[i]};
         return RozpocznijDrogiDnia(paths,kierunkiCelu);
     }
-    public bool RozpocznijDrogiDnia(Vector3[][] drogi,Quaternion[] kierunkiCelu)
+    public bool RozpocznijDrogiDnia(Vector3[][] drogi,Quaternion[] kierunkiCelu,BraxObozLozko[] domki=null,bool powrot=false)
     {
         if(drogi==null||kierunkiCelu==null||drogi.Length!=T.N||kierunkiCelu.Length!=T.N)return false;
         for(int i=0;i<T.N;i++)if(drogi[i]==null||drogi[i].Length==0)return false;
+        if(powrot&&domki==null)return false;
+        if(domki!=null&&(domki.Length!=T.N||T.N%2!=0))return false;
+        if(domki!=null)for(int i=0;i<T.N;i++)if(!domki[i]||drogi[i].Length!=4)return false;
         if(!PrzejmijSceneDnia())return false;
+        wyjscieDnia=domki;powrotDoLozek=powrot;ZastojDnia=false;
         celeDnia=new Vector3[T.N];drogiDnia=new Vector3[T.N][];odcinekDnia=new int[T.N];
         maTraseDnia=new bool[T.N];ponowTrasePo=new float[T.N];
         obrotyDnia=(Quaternion[])kierunkiCelu.Clone();czasDojscia=0f;bladDojscia=false;
         for(int i=0;i<T.N;i++)
         {
             drogiDnia[i]=(Vector3[])drogi[i].Clone();celeDnia[i]=drogi[i][drogi[i].Length-1];
-            uCeluDnia[i]=false;maTraseDnia[i]=DrogaDoBiegu(i,drogiDnia[i][0]);
+            uCeluDnia[i]=false;NowyOdcinek(i);
             if(!maTraseDnia[i])bladDojscia=true;
         }
         // Accepted routes may wait for a door or another athlete. A missing
@@ -100,24 +159,74 @@ public sealed partial class BraxObozLiga
         {
             // At the canteen exit let the guests nearest the aisle lead.
             int kolejnosc=odKonca?T.N-1-i:i;
+            if(PrzyLozku(i))
+            {
+                // An early arrival sits on their own bed while others walk.
+                float sit=.55f*Mathf.SmoothStep(0f,1f,(czasDojscia-przyLozkuOd[i])/1.32f);
+                if(RuchSceny(i)?.PozaOdpoczynku(wyjscieDnia[i].miejsce,sit,dt)!=true)
+                {ZastojDnia=true;RaportPostoju(i,"siad na łóżku",celeDnia[i]);}
+                continue;
+            }
             if(uCeluDnia[i]||czasDojscia<kolejnosc*(odKonca?.52f:.28f)){RuchSceny(i)?.Spoczynek(dt);continue;}
+            // The bed list is indexed by cabin*2+bed. Only the first
+            // resident enters the aisle until they reach the actual door.
+            if(!powrotDoLozek && wyjscieDnia!=null && (i&1)==1 && odcinekDnia[i]==0 && odcinekDnia[i-1]<2)
+            {ostatniPostep[i]=czasDojscia;RuchSceny(i)?.Spoczynek(dt);continue;}
             var target=drogiDnia[i][odcinekDnia[i]];
+            if(czasDojscia-ostatniPostep[i]>=9f)
+            {ZastojDnia=true;RaportPostoju(i,"brak postępu",target);}
+            if(OdcinekDomku(i)&&odcinekDnia[i]==1)
+            {
+                var b=wyjscieDnia[i];
+                if(b.drzwiSterownik)b.drzwiSterownik.PodtrzymajOtwarcie(Aktor(i).position);
+                // IsOpen is a requested angle. Wait for the real opening.
+                var v=b.prog.position-Aktor(i).position;v.y=0;
+                if(SkrzydloNaDrodze(i,b.drzwiSterownik,v,out var leaf))
+                {
+                    if(czasDojscia-ostatniPostep[i]>2f)RaportPostoju(i,leaf.collider.name,target);
+                    RuchSceny(i)?.Spoczynek(dt);continue;
+                }
+            }
             if(!maTraseDnia[i])
             {
-                if(czasDojscia>=ponowTrasePo[i]){maTraseDnia[i]=DrogaDoBiegu(i,target);ponowTrasePo[i]=czasDojscia+1f;}
-                if(!maTraseDnia[i]){bladDojscia=true;RuchSceny(i)?.Spoczynek(dt);continue;}
+                if(czasDojscia>=ponowTrasePo[i]){maTraseDnia[i]=WytyczOdcinek(i);ponowTrasePo[i]=czasDojscia+1f;}
+                if(!maTraseDnia[i])
+                {
+                    if(czasDojscia-ostatniPostep[i]>=2f)RaportPostoju(i,"brak trasy",target);
+                    bladDojscia=true;RuchSceny(i)?.Spoczynek(dt);continue;
+                }
             }
             var d=Vector3.ProjectOnPlane(target-Aktor(i).position,Vector3.up);
             var q=odcinekDnia[i]==drogiDnia[i].Length-1?obrotyDnia[i]:d.sqrMagnitude>.0001f?Quaternion.LookRotation(d):Aktor(i).rotation;
-            if(PodejdzDoBiegu(i,target,q,dt))
+            int poprzedniZakret=obwody[i].zakret;
+            if(PodejdzDoBiegu(i,target,q,dt,OdcinekDomku(i)||powrotDoLozek))
             {
                 odcinekDnia[i]++;
-                if(odcinekDnia[i]>=drogiDnia[i].Length)uCeluDnia[i]=true;
-                else maTraseDnia[i]=DrogaDoBiegu(i,drogiDnia[i][odcinekDnia[i]]);
+                if(odcinekDnia[i]>=drogiDnia[i].Length)
+                {uCeluDnia[i]=true;przyLozkuOd[i]=czasDojscia;}
+                else NowyOdcinek(i);
             }
-            else if(BiegZablokowany(i)){maTraseDnia[i]=false;bladDojscia=true;ponowTrasePo[i]=czasDojscia+1f;}
+            else
+            {
+                var state=obwody[i];
+                if(state.zakret!=poprzedniZakret||state.odleglosc<najmniejDoZakretu[i]-.06f*K)
+                {
+                    ostatniPostep[i]=czasDojscia;najmniejDoZakretu[i]=state.odleglosc;
+                    opisanoPostoj[i]=false;
+                }
+                // One replan cannot restart the independent recovery clock.
+                if(BiegZablokowany(i)||state.bezPostepu>3f)
+                {maTraseDnia[i]=false;bladDojscia=true;ponowTrasePo[i]=czasDojscia+.5f;}
+            }
         }
-        return GrupaNaMiejscu;
+        if(!GrupaNaMiejscu)return false;
+        if(powrotDoLozek)
+        {
+            if(ZastojDnia)return false;
+            for(int i=0;i<T.N;i++)if(czasDojscia-przyLozkuOd[i]<1.32f)return false;
+        }
+        ZastojDnia=false;
+        return true;
     }
     public void SpoczynekGrupy(float dt)
     {if(ScenaDnia)for(int i=0;i<T.N;i++)RuchSceny(i)?.Spoczynek(dt);}

@@ -88,7 +88,11 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         Physics.SyncTransforms();
         gracz.TravelTo(miejsce,Quaternion.LookRotation(-kierunekStanowiska).eulerAngles.y);
         brax.BezPrzesuniecia=true;brax.DoGardy();
-        bool skalibrowana=KalibrujStanowisko(miejsce);
+        // Look for one stance from which BOTH actual hands can reach.
+        // Do not warp the root or mirror a right punch on the left button.
+        profilL=profilP=null;
+        bool skalibrowana=tryb==Tryb.Refleks&&KalibrujObieRece(miejsce);
+        if(!skalibrowana)skalibrowana=KalibrujStanowisko(miejsce);
         while(!skalibrowana && ZnajdzRuchy(indeksKlipu+1))
         {
             gracz.TravelTo(miejsce,Quaternion.LookRotation(-kierunekStanowiska).eulerAngles.y);
@@ -120,9 +124,94 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             brax.BezPrzesuniecia=false;brax.WrocDoSwobodnegoRuchu();gracz.TravelTo(p);
             BraxSport.Pokaz("GRUSZKA · BŁĄD KALIBRACJI ZASIĘGU",3f);return true;
         }
+        if(tryb==Tryb.Refleks && profilL==null && profilP==null)
+        {
+            // Older rigs may have only one reachable strike. Keep its real side.
+            var single=new CiosGruszki { clip=klipCiosu, fist=piesc, first=poczatekTrafienia, last=koniecTrafienia };
+            if(piesc==lewa||piesc.IsChildOf(lewa))profilL=single;
+            else profilP=single;
+        }
         ZacznijSerie();aktywnaKamera=true;
         Debug.Log("BRAXHORN_OBOZ_GRUSZKA start "+numerStanowiska+" clip="+klipCiosu+" collider="+kolizjaGruszki.enabled);
         return true;
+    }
+    sealed class CiosGruszki
+    {
+        public string clip;
+        public Transform fist;
+        public int first,last;
+        public readonly List<Vector3> path=new List<Vector3>(11);
+    }
+    CiosGruszki profilL,profilP;
+
+    bool KalibrujObieRece(Vector3 miejsce)
+    {
+        Transform left=null,right=null;
+        foreach(var bone in brax.poza.GetComponentsInChildren<Transform>(true))
+        {
+            if(bone.name=="mixamorigLeftHandMiddle1")left=bone;
+            if(bone.name=="mixamorigRightHandMiddle1")right=bone;
+        }
+        if(!left||!right)return false;
+        float K=BraxObozZawodnik.K;
+        var root=gracz.transform.position;
+        var moves=new List<CiosGruszki>();
+        foreach(string id in KlipyRozbujania)
+        {
+            if(!brax.HasClip(id)||!brax.ZmierzCios(id,out string side,out int first,out int last))continue;
+            var move=new CiosGruszki { clip=id, fist=side=="LeftHand"?left:right, first=first,last=last };
+            for(int frame=first;frame<=last;frame++)
+                if(brax.ProbkaGruszki(id,frame))move.path.Add(move.fist.position-root);
+            if(move.path.Count>0)moves.Add(move);
+        }
+        brax.DoGardy();brax.ProbkaGruszki("IDLE",0);
+        if(!moves.Exists(m=>m.fist==left)||!moves.Exists(m=>m.fist==right))return false;
+        var cel=SrodekGruszki();
+        var bok=Vector3.Cross(Vector3.up,kierunekStanowiska);
+        float bestCost=float.PositiveInfinity;
+        Vector3 best=root;
+        for(int d=0;d<=24;d++)
+        for(int z=-8;z<=8;z++)
+        {
+            float reach=(.25f+d*.04f)*K;
+            float cost=Mathf.Abs(reach/K-.55f)+Mathf.Abs(z)*.015f;
+            if(cost>=bestCost)continue;
+            var q=cel-kierunekStanowiska*reach+bok*(z*.035f*K);
+            q.y=miejsce.y;
+            if(!ZnajdzPodloze(q+Vector3.up*.45f*K,.9f*K,out var floor))continue;
+            q.y=floor.point.y+.025f;
+            if(ZablokowaneMiejsce(q))continue;
+            CiosGruszki l=null,r=null;
+            float gapL=float.PositiveInfinity,gapR=float.PositiveInfinity;
+            foreach(var move in moves)
+            {
+                float gap=float.PositiveInfinity;
+                foreach(var offset in move.path)gap=Mathf.Min(gap,OdlegloscOdGruszki(q+offset));
+                if(gap>.065f*K)continue;
+                if(move.fist==left && gap<gapL){l=move;gapL=gap;}
+                if(move.fist==right && gap<gapR){r=move;gapR=gap;}
+            }
+            if(l==null||r==null)continue;
+            cost+=4f*Mathf.Max(gapL,gapR)/K;
+            if(cost>=bestCost)continue;
+            best=q;bestCost=cost;profilL=l;profilP=r;
+        }
+        if(profilL==null||profilP==null)return false;
+        gracz.TravelTo(best,Quaternion.LookRotation(-kierunekStanowiska).eulerAngles.y);
+        brax.DoGardy();brax.ProbkaGruszki("IDLE",0);
+        UstawCios(profilL);
+        Debug.Log("OBOZ_GRUSZKA L="+profilL.clip+" P="+profilP.clip);
+        return true;
+    }
+    void UstawCios(CiosGruszki move)
+    {
+        klipCiosu=move.clip;piesc=move.fist;
+        poczatekTrafienia=move.first;koniecTrafienia=move.last;
+    }
+    bool UderzReka(CiosGruszki move)
+    {
+        if(!GotowyDoAkcji||move==null||!move.fist)return false;
+        UstawCios(move);return Uderz();
     }
     bool KalibrujStanowisko(Vector3 miejsce)
     {
@@ -640,8 +729,11 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
                 "GRUSZKA SPRĘŻYNOWA · TRAFIENIA "+trafienia,
                 BraxGui.Styl(Mathf.RoundToInt(h*.032f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
             if(Przycisk(new Rect(r.xMax-h*.43f,r.yMin+h*.03f,h*.24f,h*.08f),"ZAKOŃCZ",h)){ZakonczSerie();return;}
-            bool before=GUI.enabled;GUI.enabled=before&&GotowyDoAkcji;
-            if(Przycisk(new Rect(r.xMin+h*.04f,r.yMax-h*.18f,h*.36f,h*.13f),"UDERZ",h))Uderz();
+            bool before=GUI.enabled;
+            GUI.enabled=before&&GotowyDoAkcji&&profilL!=null;
+            if(Przycisk(new Rect(r.xMin+h*.04f,r.yMax-h*.18f,h*.36f,h*.13f),profilL!=null?"LEWA":"L —",h))UderzReka(profilL);
+            GUI.enabled=before&&GotowyDoAkcji&&profilP!=null;
+            if(Przycisk(new Rect(r.xMax-h*.40f,r.yMax-h*.18f,h*.36f,h*.13f),profilP!=null?"PRAWA":"P —",h))UderzReka(profilP);
             GUI.enabled=before;return;
         }
         BraxGui.Napis(new Rect(r.xMin+h*.03f,r.yMin+h*.06f,r.width*.65f,h*.07f),

@@ -17,6 +17,11 @@ public sealed class BraxObozSen : MonoBehaviour, IBraxInterakcja
         var d = p - transform.position; d.y = 0f;
         if (d.sqrMagnitude > promien * promien) return "";
         // 1.12 plan obozu: sen kończy dzień (BraxObozPlan). W dniu turnieju przed walką — tylko odpoczynek.
+        if(BraxObozTrener.Rezyser)
+        {
+            if(BraxObozPlan.DzienUkonczony||BraxObozTrener.Rezyser.FilmPoranka)return "";
+            return "ODPOCZNIJ · ODNÓW ENERGIĘ";
+        }
         if (BraxObozPlan.DzisWalki) return "ODPOCZNIJ · DZIŚ TURNIEJ";
         if (BraxObozPlan.TurniejRozegrany) return "ŚPIJ · NOWY OBÓZ";
         if(!BraxObozPlan.DzienUkonczony)return "ODPOCZNIJ · DOKOŃCZ PLAN DNIA";
@@ -27,6 +32,8 @@ public sealed class BraxObozSen : MonoBehaviour, IBraxInterakcja
     {
         if (string.IsNullOrEmpty(Kontekst(p))) return false;
         BraxStatystyki.Sen();
+        if(BraxObozTrener.Rezyser)
+        {BraxSport.Pokaz("ENERGIA ODNOWIONA",2f);return true;}
         string plan = BraxObozPlan.DzisWalki
             ? "ODPOCZYNEK · ENERGIA 100 · TURNIEJ NA ARENIE TURNIEJOWEJ" : BraxObozPlan.Sen();
         BraxSport.Pokaz(plan, 4f);   // energia 100 widoczna na pasku pod „ZAWODNIK”

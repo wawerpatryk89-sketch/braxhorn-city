@@ -78,7 +78,13 @@ public sealed class BraxMenuGry
         bool jestMapa = mapa;
         if (Kafel(K(), BraxTeksty.T(jestMapa ? "menu.mapa" : "menu.mapa_wkrotce"), BraxIkony.Mapa, aktywny: jestMapa)) ekran = Ekran.Mapa;
         if (Kafel(K(), BraxTeksty.T("menu.zglos"), BraxIkony.Aparat)) ster.Zglos();
-        if (Kafel(K(), BraxTeksty.T("menu.utknalem"), BraxIkony.Pinezka)) { var msg = BraxUtknalem.Ratuj(g); ster.Pauza(false); ster.Komunikat(msg, 4f); return; }
+        if (Kafel(K(), BraxTeksty.T("menu.utknalem"), BraxIkony.Pinezka))
+        {
+            var trener=BraxObozTrener.Rezyser;
+            if(trener&&trener.PrzerwijPrzejscie(g)){ster.Pauza(false);return;}
+            if(trener&&trener.gracz==g&&g.BlokadaObozu){ster.Pauza(false);ster.Komunikat("ZAKOŃCZ BIEŻĄCĄ AKCJĘ",3f);return;}
+            var msg=BraxUtknalem.Ratuj(g);ster.Pauza(false);ster.Komunikat(msg,4f);return;
+        }
         if (Kafel(K(), BraxTeksty.T("menu.zdjecia"), BraxIkony.Ramka)) { ster.TrybZdjec(); return; }
         if (PokazTest && Kafel(K(), BraxTeksty.T("menu.test"), BraxIkony.Slupki)) ekran = Ekran.Test;
         if (Kafel(K(), BraxTeksty.T("menu.autorzy"), BraxIkony.Info)) { ekran = Ekran.Autorzy; autorzyStrona = 0; }
@@ -133,7 +139,13 @@ public sealed class BraxMenuGry
         y += rh * .5f + gap;
         float kw = (w - gap) * .5f;
         if (Kafel(new Rect(x, y, kw, rh), BraxTeksty.T("test.teleport"), BraxIkony.Pinezka)) { Miejsca(); ekran = Ekran.Teleport; }
-        if (Kafel(new Rect(x + kw + gap, y, kw, rh), BraxTeksty.T("test.odnowa"), BraxIkony.Wroc)) { ster.Pauza(false); g.gameObject.SendMessage("Command", "reset", SendMessageOptions.DontRequireReceiver); ster.Komunikat(BraxTeksty.T("msg.reset"), 3f); return; }
+        if (Kafel(new Rect(x + kw + gap, y, kw, rh), BraxTeksty.T("test.odnowa"), BraxIkony.Wroc)) {
+            var trener=BraxObozTrener.Rezyser;
+            if(trener&&trener.PrzerwijPrzejscie(g)){ster.Pauza(false);return;}
+            if(trener&&trener.gracz==g&&g.BlokadaObozu){ster.Pauza(false);ster.Komunikat("ZAKOŃCZ BIEŻĄCĄ AKCJĘ",3f);return;}
+            ster.Pauza(false);g.gameObject.SendMessage("Command","reset",SendMessageOptions.DontRequireReceiver);
+            ster.Komunikat(BraxTeksty.T("msg.reset"),3f);return;
+        }
         y += rh + gap;
         Kafel(new Rect(x, y, kw, rh), BraxTeksty.T("test.pora"), null, aktywny: false);
         Kafel(new Rect(x + kw + gap, y, kw, rh), BraxTeksty.T("test.pogoda"), null, aktywny: false);

@@ -221,7 +221,7 @@ public sealed class BraxObozRuchLigi
     // udzial: 0 = standing, 1 = seated/lying. A bed passes through sitting at
     // its side before standing. No KO clip, root tilt, changed bone length or
     // model scaling is used as a substitute for resting on the furniture.
-    public bool PozaOdpoczynku(BraxSeat seat,float udzial,float dt)
+    public bool PozaOdpoczynku(BraxSeat seat,float udzial,float dt,float gest=0f,int reka=1,float faza=0f)
     {
         if(!Gotowy || !MaNocleg || !seat || float.IsNaN(udzial) || float.IsInfinity(udzial))return false;
         if(!Spoczynek(dt))return false;
@@ -261,6 +261,8 @@ public sealed class BraxObozRuchLigi
         // slightly forward while seated. This is the same two-bone IK used
         // by the camp's dining guests, with lengths measured on this rig.
         BraxObozPosilek.Celuj(plecy,glowa,Vector3.Lerp(up+face*.06f,-forward,recline));
+        if(seat.lie&&gest>0f)
+            glowa.rotation=Quaternion.AngleAxis(gest*9f,side)*glowa.rotation;
         for(int i=0;i<2;i++)
         {
             float sign=i==0?-1f:1f;
@@ -279,9 +281,26 @@ public sealed class BraxObozRuchLigi
             int arm=i+2;
             Vector3 handSit=seated+up*(leg*.21f)+face*(thighLength*.48f)+side*(sign*(hipWidth*.5f+.09f*K));
             Vector3 handLie=surface-forward*(leg*.13f)+up*(leg*.27f)+right*(sign*(hipWidth*.38f+.035f*K));
-            BraxObozPosilek.Ustaw(konczyny[arm,0],konczyny[arm,1],konczyny[arm,2],
-                Vector3.Lerp(handSit,handLie,recline),Vector3.Lerp(side*(sign*.8f)-up,right*(sign*.8f)-forward*.3f,recline));
-            BraxObozPosilek.Celuj(konczyny[arm,2],konczyny[arm,3],Vector3.Lerp(face-side*(sign*.6f),-forward-right*(sign*.4f),recline));
+            var wrist=konczyny[arm,2];var finger=konczyny[arm,3];
+            Vector3 palm=Vector3.Lerp(face-side*(sign*.6f),-forward-right*(sign*.4f),recline);
+            Vector3 at=Vector3.Lerp(handSit,handLie,recline);
+            if(seat.lie && gest>0f && i==reka)
+            {
+                // Aim the knuckle, not the wrist, at the near brow. Approach
+                // from in front of the face and draw two short lateral strokes.
+                var upHead=(glowa.position-plecy.position).normalized;
+                var front=Vector3.Cross(side,upHead).normalized;
+                float scale=Mathf.Clamp(Vector3.Distance(glowa.position,plecy.position)*.25f,.08f*K,.13f*K);
+                var knuckle=glowa.position+upHead*scale+front*(1.47f*scale)
+                    +sign*side*scale*(.48f+.13f*Mathf.Sin(faza*4f*Mathf.PI));
+                var toward=(upHead*.85f-side*(sign*.5f)-front*.16f).normalized;
+                var aim=knuckle-toward*Vector3.Distance(finger.position,wrist.position);
+                at=Vector3.Lerp(at,aim,gest)+front*(gest*(1f-gest)*.36f*K);
+                palm=Vector3.Slerp(palm,toward,gest);
+            }
+            BraxObozPosilek.Ustaw(konczyny[arm,0],konczyny[arm,1],wrist,
+                at,Vector3.Lerp(side*(sign*.8f)-up,right*(sign*.8f)-forward*.3f,recline));
+            BraxObozPosilek.Celuj(wrist,finger,palm);
         }
         // Blend joint rotations and the pelvis translation only. Child-bone
         // positions/scales keep their authored values, so limbs never stretch.

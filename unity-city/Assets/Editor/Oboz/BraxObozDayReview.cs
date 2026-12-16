@@ -43,6 +43,9 @@ public static class BraxObozDayReview
     {
         public int day;
         public string status = "incomplete";
+        public bool controlAtAssembly, raceRequested, alarmObserved;
+        public int[] morningLegs=new int[10], nightLegs=new int[10];
+        public bool tenInBed, fadeSeen, energyRestored, nextAlarm;
         public bool morning, board, campfire, nextMorningAtFive, nightObserved, seatedAtFire, wakeVoice, fireVoice;
         public int[] laps = new int[10], tasks = new int[10], sparrings = new int[10], meals = new int[10];
         public int actualBouts, tournamentBouts, expectedPages;
@@ -105,6 +108,13 @@ public static class BraxObozDayReview
         public string[] ids = (string[])BraxLigaTabela.Id.Clone();
         public int[] finalPlaces = Array.Empty<int>();
         public float[] idleBoneMotion = new float[10];
+        public int[] fightRigSamples = new int[10], wakeRigSamples = new int[10];
+        public List<string> sampledPlayerVenues = new List<string>(), sampledNpcVenues = new List<string>();
+        public List<string> missingVenues = new List<string>();
+        public long skinVertices;
+        public int skinFrames;
+        public bool allVenueSamples;
+        public string skinMethod = "Real active skins in Editor. Sampled vertex extent and bone lengths only. Does not certify contact, frame rate or appearance.";
         public List<Check> checks = new List<Check>();
         public List<Day> days = new List<Day>();
         public List<EventRecord> events = new List<EventRecord>();
@@ -278,6 +288,12 @@ public static class BraxObozDayReview
                 coach = scene.GetComponentInChildren<BraxObozTrener>(true); board = scene.GetComponentInChildren<BraxObozTablica>(true);
                 meal = scene.GetComponentInChildren<BraxObozPosilek>(true);
                 if (!player || !league || !fight || !coach || !board || !meal) throw new InvalidOperationException("Required production day controller is missing");
+                limbLength.Clear(); nextMeshTime = 0f;
+                everyFrame = Argument("-campEveryFrame", "0") == "1";
+                if (everyFrame) report.skinMethod += " Every observed Play Mode frame of wake and bouts.";
+                var present = scene.GetComponentsInChildren<BraxObozMiejsceWalki>(false).Select(x => x.nazwa).ToArray();
+                Require(RequiredVenues.All(v => present.Count(n => n == v) == 1),
+                    "arena-inventory", "Exactly one active instance for each expected venue. Found " + string.Join(", ", present));
                 initialCamp = lastCamp = BraxObozPlan.Oboz; lastDay = BraxObozPlan.Dzien;
                 Require(lastDay == 1 && !BraxObozPlan.PoranekZakonczony, "fresh-isolated-day", "Day 1 starts before the morning, with no supplied results");
                 started = Time.time; Time.captureDeltaTime = report.simulationStep; originalQuality = BraxGrafika.Aktualny;
@@ -294,6 +310,8 @@ public static class BraxObozDayReview
             clock = coach.GetComponent<BraxObozPoraDnia>();
             if (!menuVerified) { InventoryMenuTextures(); menuVerified = true; Save(); }
             if (Time.frameCount - readyFrame >= 4 && report.quality.Count == 0) RecordQuality("startup-after-four-frames", Time.frameCount - readyFrame);
+            if (mode == "day" && league.enabled && !dayScopeDone)
+                ObserveActiveModels();
             if (Time.time >= nextSample)
             { nextSample = Time.time + .25f; ObserveDay(); }
             if (Time.time >= nextSave) { nextSave = Time.time + 5f; Save(); }
@@ -333,6 +351,128 @@ public static class BraxObozDayReview
         }
         report.days.Add(result); return result;
     }
+    static readonly string[] RequiredVenues = { "RING 1", "RING 2", "OKTAGON", "ARENA 2 · HALA", "ARENA 3 · LEŚNA" };
+    static readonly string[] MeasuredBones = { "LeftForeArm", "RightForeArm", "LeftHand", "RightHand",
+        "LeftLeg", "RightLeg", "LeftFoot", "RightFoot" };
+    static readonly Dictionary<Transform, float> limbLength = new Dictionary<Transform, float>();
+    static readonly List<Vector3> vertices = new List<Vector3>();
+    static Mesh sampleMesh;
+    static bool everyFrame;
+    static float nextMeshTime;
+    static void ObserveActiveModels()
+    {
+        string stage = DirectorStage();
+        // Sample route progression at every observed frame, independently of screenshots.
+        if (stage == "DoZbiorki" || stage == "DoDomkow")
+        {
+            var day = CurrentDay();
+            if (day != null)
+            for (int i = 0; i < 10; i++)
+            {
+                int leg = league.OdcinekDnia(i);
+                if (leg < 0 || leg >= 4) continue;
+                if (stage == "DoZbiorki") day.morningLegs[i] |= 1 << leg;
+                else day.nightLegs[i] |= 1 << leg;
+            }
+        }
+        if (stage == "Zasypianie")
+        {
+            var day = CurrentDay();
+            if (day != null && Read<float>(coach, "zaciemnienie") > .10f && !day.tenInBed)
+            {
+                var beds = Read<BraxObozLozko[]>(coach, "lozkaDnia");
+                if (beds.Length != 10 || beds.Select(b => b.miejsce).Distinct().Count() != 10)
+                    throw new InvalidOperationException("Ten separate beds are required");
+                for (int i = 0; i < 10; i++)
+                {
+                    var bed = beds[i].miejsce;
+                    var hip = league.RuchSceny(i).Kosc("Hips");
+                    var head = league.RuchSceny(i).Kosc("Head");
+                    if (!league.PrzyLozku(i) || !hip || !head || !bed || !bed.lie ||
+                        !(Mathf.Abs(hip.position.y - bed.surfaceY) < .25f * K) ||
+                        !(Mathf.Abs(head.position.y - hip.position.y) < .35f * K) ||
+                        !(Vector3.ProjectOnPlane(hip.position - bed.transform.position, Vector3.up).magnitude < .23f * K))
+                        throw new InvalidOperationException("Missing lying pose " + i);
+                }
+                day.tenInBed = true;
+                day.fadeSeen = true;
+            }
+        }
+        if (!everyFrame && Time.time < nextMeshTime) return;
+        nextMeshTime = Time.time + .50f;
+        if ((stage == "Wstawanie" || stage == "Zasypianie" || stage == "WstanieOdOgniska" || stage == "Siadanie") && league.ScenaDnia)
+        {
+            for (int i = 0; i < 10; i++)
+            {
+                CheckSkin(i, league.ModelZawodnika(i), stage, false);
+                if (stage == "Wstawanie") report.wakeRigSamples[i]++;
+            }
+        }
+        if (fight.Aktywna && fight.MiejsceTeraz)
+            CheckBout(fight.MiejsceTeraz, BraxObozPlan.Liga.zawodnik, BraxObozPlan.Liga.partner, report.sampledPlayerVenues);
+        foreach (var bout in league.BiezaceWalki)
+            if (bout.Stan == BraxObozLiga.StanWalki.Walka && bout.Miejsce)
+                CheckBout(bout.Miejsce, bout.ZawodnikA, bout.ZawodnikB, report.sampledNpcVenues);
+    }
+    static void CheckBout(BraxObozMiejsceWalki venue, int a, int b, List<string> seen)
+    {
+        if (a == b) throw new InvalidOperationException("Duplicate fighter at " + venue.nazwa);
+        CheckSkin(a, league.ModelZawodnika(a), venue.nazwa, true);
+        CheckSkin(b, league.ModelZawodnika(b), venue.nazwa, true);
+        report.fightRigSamples[a]++; report.fightRigSamples[b]++;
+        if (!seen.Contains(venue.nazwa)) seen.Add(venue.nazwa);
+    }
+    static void CheckSkin(int i, Transform model, string where, bool bout)
+    {
+        string source = where + " / " + BraxLigaTabela.Id[i] + " / frame " + Time.frameCount;
+        if (!model || !model.gameObject.activeInHierarchy || !model.parent)
+            throw new InvalidOperationException("Missing active model " + source);
+        var axes = model.parent.lossyScale;
+        if (bout && !((axes - Vector3.one * K).sqrMagnitude < .0001f))
+            throw new InvalidOperationException("Invalid arena scale " + axes + " " + source);
+        var nodes = model.GetComponentsInChildren<Transform>(true);
+        foreach (string name in MeasuredBones)
+        {
+            Transform bone = nodes.FirstOrDefault(x => x.name == "mixamorig" + name);
+            if (!bone || !bone.parent) throw new InvalidOperationException("Missing joint " + name + " " + source);
+            float length = Vector3.Distance(bone.position, bone.parent.position) / K;
+            if (!(length > .015f && length < 1f)) throw new InvalidOperationException("Invalid segment " + name + " " + source);
+            if (!limbLength.TryGetValue(bone, out float reference)) limbLength[bone] = length;
+            else if (Mathf.Abs(length - reference) > Mathf.Max(.01f, reference * .05f))
+                throw new InvalidOperationException($"Segment length {name} {reference:F4} -> {length:F4} {source}");
+        }
+        if (!sampleMesh) sampleMesh = new Mesh { name = "Camp skin test", hideFlags = HideFlags.HideAndDontSave };
+        int vertexCount = 0;
+        foreach (var skin in model.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+        {
+            if (!skin.enabled || skin.forceRenderingOff || !skin.sharedMesh) continue;
+            sampleMesh.Clear(false);
+            skin.BakeMesh(sampleMesh, false);
+            sampleMesh.GetVertices(vertices);
+            if (vertices.Count != skin.sharedMesh.vertexCount || vertices.Count == 0)
+                throw new InvalidOperationException("Incomplete mesh " + skin.name + " " + source);
+            var world = skin.transform.localToWorldMatrix;
+            for (int j = 0; j < vertices.Count; j++)
+            {
+                var offset = world.MultiplyPoint3x4(vertices[j]) - model.parent.position;
+                if (!(offset.sqrMagnitude <= 16f * K * K))
+                    throw new InvalidOperationException($"Non-finite or outlying vertex {skin.name} #{j} {source}");
+            }
+            vertexCount += vertices.Count;
+        }
+        if (vertexCount == 0) throw new InvalidOperationException("No rendered fighter meshes " + source);
+        report.skinVertices += vertexCount;
+        report.skinFrames++;
+    }
+    static void ValidateArenaCoverage()
+    {
+        report.missingVenues = RequiredVenues.Except(report.sampledPlayerVenues.Concat(report.sampledNpcVenues)).ToList();
+        report.allVenueSamples = report.missingVenues.Count == 0;
+        Require(report.wakeRigSamples.All(x => x > 0) && report.fightRigSamples.All(x => x > 0),
+            "ten-actual-rigs", "All ten sampled during wake-up and a bout");
+        Require(report.allVenueSamples, "five-venues", "Missing actual bout samples: " + string.Join(", ", report.missingVenues));
+    }
+
     static string DirectorStage() => Read<object>(coach, "scenaDnia").ToString();
     static void ObserveDay()
     {
@@ -352,6 +492,14 @@ public static class BraxObozDayReview
         var d = CurrentDay();
         if (d == null || dayScopeDone) return;
         ObserveServedMenu();
+        if(stage=="SenPoranny")
+        {
+            var alarm=Read<AudioSource>(coach,"budzik");
+            d.alarmObserved|=alarm&&alarm.isPlaying;
+        }
+        if(stage=="Odprawa"&&league.OsobNaMiejscu==10&&!league.ScenaDnia&&
+            !player.BlokadaObozu&&player.body&&player.body.enabled&&!BraxTouchControls.BezJoysticka)
+            d.controlAtAssembly=true;
         d.morning |= BraxObozPlan.PoranekZakonczony; d.board |= BraxObozPlan.TablicaPrzyjeta; d.campfire |= BraxObozPlan.OgniskoZakonczone;
         d.nightObserved |= stage == "Ognisko" && clock.Godzina >= 20.5f;
         if (!d.seatedAtFire && stage == "Ognisko") d.seatedAtFire = TenActorsOnFireSeats();
@@ -533,12 +681,18 @@ public static class BraxObozDayReview
         }
         if (transitionDay > 0)
         {
-            if (clock && clock.Godzina <= 5.05f && !BraxObozPlan.PoranekZakonczony)
+            var nextAlarm = Read<AudioSource>(coach,"budzik");
+            if (clock && Mathf.Abs(clock.Godzina-5f)<.05f && !BraxObozPlan.PoranekZakonczony &&
+                DirectorStage()=="SenPoranny" && nextAlarm && nextAlarm.isPlaying)
             {
-                var d = report.days.Single(x => x.day == transitionDay); d.nextMorningAtFive = true; ValidateDay(d);
+                var d = report.days.Single(x => x.day == transitionDay);
+                d.energyRestored = Mathf.Abs(BraxStatystyki.Energia - BraxStatystyki.EnergiaMax) < .01f;
+                d.nextAlarm = true;
+                d.nextMorningAtFive = true; ValidateDay(d);
                 report.completedDays = report.days.Count(x => x.status == "pass");
                 report.fullDayCompleted = report.completedDays >= 1;
-                report.fullCampCompleted = report.requestedDays == 7 && report.completedDays == 7;
+                if (report.completedDays == 7) ValidateArenaCoverage();
+                report.fullCampCompleted = report.requestedDays == 7 && report.completedDays == 7 && report.allVenueSamples;
                 Capture("next-morning", "05-00-after-day-" + transitionDay, 1280, 720, DayTargets("SenPoranny"));
                 if (transitionDay == report.requestedDays)
                 { dayScopeDone = true; mode = "wait-camera-morning"; Mark("day-scenario", "pass", "Completed requested days through actual sleep and next 05:00"); }
@@ -548,6 +702,13 @@ public static class BraxObozDayReview
             return;
         }
         if (dayScopeDone || !BraxObozPlan.PoranekZakonczony) { StopNavigation(); return; }
+        if(coach.CzekaNaStart)
+        {
+            StopNavigation();
+            var dzien=CurrentDay();
+            if(dzien!=null&&dzien.controlAtAssembly&&coach.RozpocznijBiegDnia())dzien.raceRequested=true;
+            return;
+        }
         // All ten diners, including the selected athlete, must finish without
         // a menu, button press or any help from the review driver.
         if (meal.PosilekDniaTrwa || activeMeal != null) { StopNavigation(); ObserveMeal(); return; }
@@ -654,6 +815,10 @@ public static class BraxObozDayReview
     }
     static void ValidateDay(Day d)
     {
+        Require(d.tenInBed && d.fadeSeen && d.nextAlarm && d.energyRestored && d.nightLegs.All(mask => mask == 15),
+            "night-sleep-" + d.day, "Four legs each, ten distinct beds, fade, energy recovery, next alarm");
+        Require(d.alarmObserved&&d.controlAtAssembly&&d.raceRequested&&d.morningLegs.All(mask=>(mask&15)==15),
+            "morning-control-"+d.day,"Observed the alarm, four route legs per athlete, the real controller at assembly and explicit race start");
         Require(d.morning && d.board && d.campfire && d.nextMorningAtFive, "day-" + d.day + "-gates", "Morning, actual results, board, fire and sleep in order");
         Require(d.finalResultSeen && d.automaticResultExit, "day-" + d.day + "-automatic-result-exit", "Last saved player result closed without review input");
         Require(d.laps.All(x => x == 1) && d.heats.All(h => h.observedActive && h.completed) && d.heats.Select(h => h.athletes.Length).SequenceEqual(new[] { 4, 4, 2 }), "day-" + d.day + "-race", "All three real heats and ten finishers");
@@ -1224,6 +1389,8 @@ public static class BraxObozDayReview
     }
     static void RestoreAndExit()
     {
+        if (sampleMesh) Object.DestroyImmediate(sampleMesh);
+        sampleMesh = null; vertices.Clear(); limbLength.Clear();
         if (!SessionState.GetBool(Session, false)) return;
         string status = SessionState.GetString(Session + ".result", report != null ? report.status : "incomplete");
         if (report != null) Save();

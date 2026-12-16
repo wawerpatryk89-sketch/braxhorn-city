@@ -47,6 +47,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     bool Zajety(Vector2 p)
     {
         if(gracz && gracz.BlokadaObozu)return true;
+        if (BraxObozTrener.Rezyser&&BraxObozTrener.Rezyser.ZajmujePoleDnia(p))return true;
         if (Zaslona) return true;
         if (BraxMinigra.TarczeTrwaja) return BraxMinigra.DotykTarcz(p);
         if (BraxMinigra.TrasaTrwa) return BraxMinigra.DotykTrasy(p);
@@ -70,6 +71,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     public const float NyxaMaksCzekania = 40f;
     BraxObozNyxa nyxa; bool nyxaSzukana;
     public static bool Wczytuje => inst && inst.Zaslona;
+    bool CzekaNaKadr=>BraxObozTrener.Rezyser&&!BraxObozTrener.Rezyser.PierwszyKadr;
     bool Zaslona
     {
         get
@@ -97,7 +99,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
 
     void Update()
     {
-        if(gracz && gracz.BlokadaObozu)
+        if(CzekaNaKadr||gracz && gracz.BlokadaObozu)
         {
             Puszczone();aktywne=false;
             BraxTouchControls.WlasneCiosy=true;BraxTouchControls.BezJoysticka=true;
@@ -306,7 +308,11 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     void OnGUI()
     {
         if (Event.current.type != EventType.Repaint) return;
+        // Rendering readiness is separate from Wczytuje: the director
+        // must be able to run while the camera is still being prepared.
         if (Zaslona) { RysujZaslone(); return; }
+        if(!BraxEkranStartowy.Czeka&&CzekaNaKadr){RysujZaslone();return;}
+        if(gracz&&gracz.BlokadaObozu)return;
         if (!aktywne) return;
         GUI.depth = 1;
         for (int b = 0; b < Ile; b++)

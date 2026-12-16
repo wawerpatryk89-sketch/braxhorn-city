@@ -129,6 +129,8 @@ public sealed class BraxObozWalka : MonoBehaviour
         { BraxSport.Pokaz("NAJPIERW BIEŻĄCY BLOK DNIA I WCZEŚNIEJSZE PARY TURNIEJU", 3f); return true; }
         if (r == Rodzaj.Sparing && liga && !liga.UstawSparing())
         { BraxSport.Pokaz("CZEKAMY NA ZAPLANOWANEGO RYWALA I ZAKOŃCZENIE ZADAŃ", 3f); return true; }
+        if (liga && liga.ZawodnikWalczy(BraxObozPlan.Liga.partner))
+        { BraxSport.Pokaz("PARTNER JEST W TRAKCIE WALKI", 2.5f); return true; }
         if (liga) liga.PrzygotujPartneraDoInterakcji();
         if(r==Rodzaj.Sparing&&!BraxObozPlan.MoznaSparowac)
         {BraxSport.Pokaz(BraxObozPlan.DzienTurniejowy?"DZIŚ TURNIEJ NA ARENIE":"NAJPIERW ZADANIA DNIA · TECHNIKĘ ĆWICZ W TRYBIE TRENING",4f);return true;}
@@ -147,9 +149,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         if(r==Rodzaj.Turniej)liga.UstawTurniej();
         przeciwnik=BraxObozPlan.Liga.partner;
         miejsce = m; rodzaj = r;
-        ramka = new GameObject("Walka 2.5D Obozu — " + m.nazwa).transform;
-        ramka.SetParent(m.transform, false); ramka.localPosition = Vector3.zero; ramka.localRotation = Quaternion.identity;
-        ramka.localScale = Vector3.one * K / Mathf.Max(.001f, m.transform.lossyScale.x);
+        ramka = m.RamaWalki("Walka 2.5D Obozu — " + m.nazwa);
         for (int i = 0; i < 2; i++) { aktor[i] = new GameObject(i == 0 ? BraxObozPlan.Gracz : BraxObozPlan.Rywal).transform; aktor[i].SetParent(ramka, false); }
         brax.WRingu = true;
         poza[0] = brax.poza; poza[0].transform.SetParent(aktor[0], false);
@@ -278,18 +278,34 @@ public sealed class BraxObozWalka : MonoBehaviour
         ramka = null; aktor[0] = aktor[1] = null; poza[0] = poza[1] = null;
         if (gracz && miejsce)
         {
-            // Wyjście przy krawędzi ringu, przodem do środka; kamera wraca za plecy.
-            var p = miejsce.transform.position - miejsce.transform.forward * (miejsce.polowa * .6f) + Vector3.up * .05f;
-            float yaw = miejsce.transform.eulerAngles.y + 180f;
-            if (miejsce.nazwa == "ARENA 2 · HALA")
+            if (!miejsce.Zejscie(out var p, out float yaw))
             {
-                // 1.12: ring w hali ma liny z kolizją — po walce zawodnik schodzi na chodnik za schodami (nie zostaje
-                // zamknięty w linach), przodem do ringu.
-                p = miejsce.transform.position + miejsce.transform.forward * (miejsce.obszar.y + .6f * K);
-                if (Physics.Raycast(p + Vector3.up * (.5f * K), Vector3.down, out var podloga, 3f * K, ~(1 << 8), QueryTriggerInteraction.Ignore))
-                    p = podloga.point;
-                p += Vector3.up * .05f;
-                yaw = miejsce.transform.eulerAngles.y;
+                // Open mat, or an occupied landing. Keep the gate moving
+                // for a manual exit. Do not place anyone inside the crowd.
+                if (miejsce.wejscie)
+                {
+                    miejsce.wejscie.PodtrzymajOtwarcie();
+                    Debug.LogWarning("OBOZ_WYJSCIE zajęte zejście · " + miejsce.nazwa);
+                }
+                p = miejsce.transform.position + Vector3.up * .05f;
+                yaw = miejsce.transform.eulerAngles.y + 180f;
+                // Older hall scenes had the stairs, but no passage marker.
+                // Keep the verified north landing for those saves only.
+                if (miejsce.nazwa == "ARENA 2 · HALA")
+                {
+                    if (!miejsce.wejscie || !miejsce.wejscie.przed)
+                    {
+                        var oldLanding = miejsce.transform.position + miejsce.transform.forward *
+                            (miejsce.obszar.y + .6f * K) - Vector3.up * K;
+                        if (BraxObozLiga.Wolne(ref oldLanding) && (!liga || !liga.ZajeteZejscie(oldLanding)))
+                        { p = oldLanding + Vector3.up * .04f; yaw = miejsce.transform.eulerAngles.y; }
+                    }
+                }
+                if (miejsce.wejscie && miejsce.wejscie.za)
+                {
+                    var toGate = Vector3.ProjectOnPlane(miejsce.wejscie.za.position - p, Vector3.up);
+                    if (toGate.sqrMagnitude > .001f) yaw = Quaternion.LookRotation(-toGate).eulerAngles.y;
+                }
             }
             gracz.TravelTo(p, yaw);
         }

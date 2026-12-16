@@ -43,7 +43,14 @@ public static class BraxObozTrainingSetup
             destinations.Add(new KeyValuePair<string,Vector3>(station.label,p));
         }
         foreach(var bag in scene.GetComponentsInChildren<BraxWorek>(true))
-            destinations.Add(new KeyValuePair<string,Vector3>("WOREK",bag.transform.position+Vector3.back*1.05f*K));
+        {
+            var podejscie=bag.transform.position-Vector3.up*bag.dol+Vector3.back*1.05f*K;
+            if(Physics.Raycast(podejscie+Vector3.up*1.5f*K,Vector3.down,out var ziemia,4f*K,
+                ~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore)&&ziemia.normal.y>=.82f)
+                podejscie.y=ziemia.point.y+.012f*K;
+            else BraxBuildQuality.Warn("OBOZ_LIGA brak podłoża przy worku "+bag.name);
+            destinations.Add(new KeyValuePair<string,Vector3>("WOREK",podejscie));
+        }
         foreach (var ring in scene.GetComponentsInChildren<BraxObozMiejsceWalki>(true))
         {
             destinations.Add(new KeyValuePair<string,Vector3>(ring.nazwa + " · ŚRODEK MATY", ring.transform.position));
@@ -60,6 +67,21 @@ public static class BraxObozTrainingSetup
         var evening=new List<RouteCheck>();
         var meal=scene.GetComponentsInChildren<BraxObozMiejscePosilku>(true).FirstOrDefault(m=>m.podejscie);
         var beds=scene.GetComponentsInChildren<BraxObozLozko>(true);
+        var morning=new List<RouteCheck>();
+        var night=new List<RouteCheck>();
+        foreach(var bed in beds)
+        {
+            if(!bed.wyjscie||!bed.przejscie||!bed.prog||!bed.drzwi)continue;
+            string who="DOMEK "+(bed.domek+1)+" / "+(bed.numer+1);
+            var points=new[]{bed.wyjscie.position,bed.przejscie.position,bed.prog.position,bed.drzwi.position,start};
+            var labels=new[]{"ŁÓŻKO","KORYTARZ","PRÓG","GANEK","ZBIÓRKA"};
+            for(int j=0;j+1<points.Length;j++)
+            {
+                bounds.Encapsulate(points[j]);
+                morning.Add(new RouteCheck{from=who+" "+labels[j],to=labels[j+1],start=points[j],end=points[j+1]});
+                if(j<3)night.Add(new RouteCheck{from=who+" "+labels[j+1],to=labels[j],start=points[j+1],end=points[j]});
+            }
+        }
         foreach(var seat in scene.GetComponentsInChildren<BraxObozMiejsceOgniska>(true))
         {
             if(!seat.wyjscie)continue;
@@ -85,6 +107,11 @@ public static class BraxObozTrainingSetup
         var ruchomePrzejscia = new List<NavMeshBuildMarkup>();
         foreach (var entry in scene.GetComponentsInChildren<BraxObozWejscieRingu>(true))
             if (entry.skrzydlo) ruchomePrzejscia.Add(new NavMeshBuildMarkup { root = entry.skrzydlo, ignoreFromBuild = true });
+        // Omit only moving leaves, never the door frame, walls or floor.
+        var leaves=new HashSet<Transform>();
+        foreach(var door in scene.GetComponentsInChildren<BraxCityDoor>(true))
+            if(door.leaves!=null)foreach(var leaf in door.leaves)
+                if(leaf&&leaves.Add(leaf))ruchomePrzejscia.Add(new NavMeshBuildMarkup{root=leaf,ignoreFromBuild=true});
         // Navigation sees the openable passage. Runtime sweeps still see the
         // actual moving gate colliders and wait until the visible ropes open.
         NavMeshBuilder.CollectSources(scene.transform,~((1<<8)|(1<<29)),NavMeshCollectGeometry.PhysicsColliders,0,
@@ -129,7 +156,17 @@ public static class BraxObozTrainingSetup
                 report.complete=false;
                 BraxBuildQuality.Warn("OBOZ_LIGA_NAV: odcinki wieczorne "+evening.Count+"/20");
             }
-            foreach(var route in evening)
+            if(morning.Count!=40)
+            {
+                report.complete=false;
+                BraxBuildQuality.Warn("OBOZ_LIGA_NAV: odcinki poranne "+morning.Count+"/40");
+            }
+            if(night.Count!=30)
+            {
+                report.complete=false;
+                BraxBuildQuality.Warn("OBOZ_LIGA_NAV: odcinki od ganku do łóżka "+night.Count+"/30");
+            }
+            foreach(var route in evening.Concat(morning).Concat(night))
             {
                 // Match the league walker, including its maximum vertical step
                 // for snapping a route endpoint to the navigation surface.
