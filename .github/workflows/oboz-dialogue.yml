@@ -1,5 +1,8 @@
-name: Obóz — rozmowy lokalnym Piperem
+name: Obóz — nagrania dialogów bez Unity
 on:
+  push:
+    branches: [codex/oboz-przebudowa-pbr-20261105]
+    paths: [.github/workflows/oboz-dialogue.yml]
   workflow_dispatch:
 permissions:
   contents: read
@@ -8,6 +11,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   dialogue:
+    if: github.event_name == 'workflow_dispatch'
     runs-on: ubuntu-24.04
     timeout-minutes: 20
     steps:
@@ -27,3 +31,98 @@ jobs:
           path: build/CampDialogue/
           if-no-files-found: error
           retention-days: 90
+  trainer-names:
+    if: github.event_name == 'push' && startsWith(github.event.head_commit.message, 'Obóz | nagrania imion')
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    env:
+      HF_HUB_DISABLE_TELEMETRY: "1"
+      HF_HUB_DOWNLOAD_TIMEOUT: "150"
+      PIP_DISABLE_PIP_VERSION_CHECK: "1"
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-tools/oboz/glosy/nagraj.py
+            /unity-tools/oboz/glosy/wybor_glosow_20261202.json
+            /unity-tools/oboz/glosy/wzorce/TRENER_pl_bas.flac
+      - name: Wybrany syntetyczny profil trenera i Chatterbox Multilingual
+        run: |
+          set -euo pipefail
+          echo "cb2c971f449869caed55bc62040fb0da00e694319d6310ffdc8408b096a96765  unity-tools/oboz/glosy/wzorce/TRENER_pl_bas.flac" | sha256sum -c -
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg libsndfile1
+          python3 -m venv "$RUNNER_TEMP/tts"
+          source "$RUNNER_TEMP/tts/bin/activate"
+          python -m pip install -q --upgrade pip 'setuptools<81' wheel
+          python -m pip install -q torch==2.6.0 torchaudio==2.6.0 --index-url https://download.pytorch.org/whl/cpu
+          python -m pip install -q 'git+https://github.com/resemble-ai/chatterbox.git@ab55923c27757c90cfcc407baa57dc25a7d25217' 'setuptools<81'
+      - name: Dwa imiona przy ognisku, polski głos trenera V3
+        run: |
+          set -euo pipefail
+          source "$RUNNER_TEMP/tts/bin/activate"
+          python -u - <<'PY'
+          import hashlib, json, os, random, subprocess, sys
+          from pathlib import Path
+          import numpy as np
+          import soundfile as sf
+          import torch
+          from chatterbox.mtl_tts import ChatterboxMultilingualTTS
+          from huggingface_hub import snapshot_download
+          sys.path.insert(0, 'unity-tools/oboz/glosy')
+          from nagraj import skrot
+          folder = Path('unity-tools/oboz/glosy')
+          g = json.loads((folder/'wybor_glosow_20261202.json').read_text())['TRENER']
+          out = Path("build/CampNames")
+          out.mkdir(parents=True)
+          weights = 't3_mtl23ls_v3.safetensors'
+          root = Path(snapshot_download('ResembleAI/chatterbox', allow_patterns=[
+              've.pt', weights, 's3gen.pt', 'grapheme_mtl_merged_expanded_v1.json', 'conds.pt', 'Cangjie5_TC.json']))
+          with (root/weights).open('rb') as fh:
+              assert hashlib.file_digest(fh, 'sha256').hexdigest() == '5abca8321ede76f8e61f1cc0d19aea6c946b28871017ce8726f8a69203f05953'
+          torch.set_num_threads(max(1, os.cpu_count() or 1))
+          m = ChatterboxMultilingualTTS.from_local(root, device='cpu', t3_model='v3')
+          for text in ('Buldog.', 'Goryl.'):
+              key = skrot('OGNISKO_TRENER',text)
+              valid = 0
+              for k in range(6):
+                  seed = int(key[:6],16) + k*7919
+                  torch.manual_seed(seed)
+                  random.seed(seed)
+                  np.random.seed(seed)
+                  try:
+                      w = m.generate(text,language_id='pl',audio_prompt_path=str(folder/g['wzorzec']),
+                                     exaggeration=g['emocje'],cfg_weight=g['cfg'])
+                  except (RuntimeError, ValueError, IndexError) as ex:
+                      print(text,k,type(ex).__name__)
+                      continue
+                  samples = w.detach().squeeze().cpu().numpy().astype(np.float32)
+                  if not .2 <= len(samples)/m.sr <= 2.6 or not np.isfinite(samples).all():
+                      continue
+                  sf.write('raw.wav',samples,m.sr)
+                  pitch = 2**(g['polton']/12)
+                  chain = [f'asetrate={int(m.sr*pitch)}',f'aresample={m.sr}',f'atempo={g["tempo"]/pitch:.5f}'] + g['filtry']
+                  chain += ['silenceremove=start_periods=1:start_threshold=-45dB','areverse',
+                            'silenceremove=start_periods=1:start_threshold=-45dB','areverse','highpass=f=60',
+                            'loudnorm=I=-16:TP=-1.5:LRA=9']
+                  path = out / f'{key}-{k}.ogg'
+                  subprocess.run(['ffmpeg','-y','-loglevel','error','-i','raw.wav','-af',','.join(chain),
+                                  '-ac','1','-ar','24000','-c:a','libvorbis','-q:a','5',str(path)],check=True)
+                  sig, sr = sf.read(path)
+                  if not .22 <= len(sig)/sr <= 1.45 or sr != 24000 or not .015 < np.mean(sig**2)**.5 < .4:
+                      path.unlink()
+                      continue
+                  print(text,path.name,seed,len(sig)/sr,hashlib.sha256(path.read_bytes()).hexdigest())
+                  valid += 1
+                  if valid == 3: break
+              if not valid: raise RuntimeError(text)
+          PY
+      - name: Tylko nagrania do odsłuchu
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: oboz-trener-imiona-${{ github.run_id }}
+          path: build/CampNames/*.ogg
+          if-no-files-found: error
+          retention-days: 7
