@@ -221,10 +221,14 @@ class Workflow(unittest.TestCase):
         self.assertIn("rm -f unity-city/mistrzowie-swiat-gotowy.txt unity-city/mistrzowie-swiat-przywrocony.txt", restore)
 
     def test_store_never_restores_a_half_world(self):
-        up_parts = STORE.index('--clobber "$work/$name-$run".part*')
-        up_manifest = STORE.index('--clobber "$work/$name.sha256"')
-        self.assertLess(up_parts, up_manifest)
-        self.assertLess(up_manifest, STORE.index("delete-asset"))
+        up_parts = STORE.index('gh release upload "$tag" --repo "$GITHUB_REPOSITORY" "$FILE"')
+        verify = STORE.index("BRAX_WORLD_INCOMPLETE")
+        backup = STORE.index('gh release upload "$tag" --repo "$GITHUB_REPOSITORY" "$work/$name-$run.index"')
+        up_manifest = STORE.index('--clobber "$manifest"')
+        self.assertLess(up_parts, verify)
+        self.assertLess(verify, backup)
+        self.assertLess(backup, up_manifest)
+        self.assertNotIn("delete-asset", STORE)
         self.assertLess(STORE.index("sha256sum -c --quiet"), STORE.index('tar -xf - -C "$work/x"'))
         self.assertLess(STORE.index('tar -xf - -C "$work/x"'), STORE.index('cp -a "$work/x/." "$project/"'))
         self.assertIn("! -path 'Assets/StreamingAssets/*'", STORE)
@@ -243,6 +247,14 @@ class StoreRoundTrip(unittest.TestCase):
                 #!/usr/bin/env bash
                 R={rel}
                 case "$1 $2" in
+                  "api --paginate")
+                    if [[ ${{!#}} = '.[].name' ]]; then ls "$R/tag"; exit 0; fi
+                    if [[ ${{!#}} = '.[] | [.id, .name] | @tsv' ]]; then ls "$R/tag" | nl -ba; exit 0; fi
+                    for f in "$R/tag"/*.part*; do
+                      [ -f "$f" ] || continue
+                      printf '%s\\t%s\\tsha256:%s\\n' "${{f##*/}}" "$(stat -c %s "$f")" "$(sha256sum "$f" | cut -d' ' -f1)"
+                    done ;;
+                  api*) [ -d "$R/tag" ] || exit 1; echo 7 ;;
                   "release view") [ -d "$R/tag" ] || exit 1; if [ "$5" = "--json" ] || [ "$4" = "--json" ]; then ls "$R/tag"; fi ;;
                   "release create") mkdir -p "$R/tag" ;;
                   "release upload") shift 2; for a in "$@"; do [ -f "$a" ] && cp "$a" "$R/tag/"; done ;;
@@ -295,7 +307,9 @@ class StoreRoundTrip(unittest.TestCase):
                                capture_output=True, text=True)
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertIn("BRAX_WORLD_STORE saved key=" + key, r.stdout)
-            self.assertTrue((rel / "tag" / f"mistrzowie-world-{key}.sha256").exists())
+            variant = "-full" if 'name="$name-full"' in STORE else ""
+            pointer = rel / "tag" / f"mistrzowie-world-{key}{variant}.sha256"
+            self.assertEqual(pointer.read_bytes(), next((rel/"tag").glob("*.index")).read_bytes())
             # a fresh checkout of the same commit
             proj2 = tmp / "p2"
             for f in ("Assets/a.txt", "Assets/stary.txt", "Assets/zostaje.txt", "ProjectSettings/x.asset"):
@@ -313,7 +327,7 @@ class StoreRoundTrip(unittest.TestCase):
                 self.assertEqual(image.with_name(image.name + ".meta").read_text(), f"guid: {idx:032x}\n")
             self.assertIn("BRAX_PBR_INTEGRITY checkpoint verified", r.stdout)
             # A missing image with surviving meta must not overwrite the last valid checkpoint.
-            manifest = rel / "tag" / f"mistrzowie-world-{key}.sha256"
+            manifest = pointer
             previous = manifest.read_bytes()
             (proj / maps / "asphalt_color.jpg").unlink()
             r = subprocess.run(["bash", store, "save", str(proj), key], env=dict(env, WORLD_START=str(start), WORLD_BEFORE=str(before)),
@@ -380,7 +394,10 @@ class ZapisBezDrugiejKopii(unittest.TestCase):
 
     def test_the_archive_is_cut_while_it_is_written(self):
         self.assertNotIn("archive.enc", STORE)
-        self.assertIn('openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ |\n      (cd "$work" && split -b "${WORLD_PART_SIZE:-1900m}" -d -a 2 - "$name-$run.part")', STORE)
+        self.assertIn('openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ |\n      (cd "$work" && split -b "${WORLD_PART_SIZE:-1024m}" -d -a 3 --filter=', STORE)
+        stream = STORE[STORE.index("split -b "):STORE.index("count=$(wc -l")]
+        self.assertLess(stream.index('sha256sum "$FILE"'), stream.index('gh release upload'))
+        self.assertLess(stream.index('gh release upload'), stream.index('rm -- "$FILE"'))
         self.assertIn("set -euo pipefail", STORE)                            # a failing stage of the pipe fails the save
 
     def test_the_restored_world_is_moved_not_copied(self):

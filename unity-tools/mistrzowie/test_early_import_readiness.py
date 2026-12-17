@@ -38,7 +38,10 @@ class RealOriginalAssetReadiness(unittest.TestCase):
         self.assertIn("LoadOwnerSign(SignPath)",casino)
         self.assertIn("LoadOwnerSign(source)",casino)
         self.assertIn("VerifyOriginalSigns()",casino)
-        self.assertIn("shrub_03_2k_embedded.glb",casino)
+        self.assertIn("ZielenT11();",casino)
+        flora=read("unity-city/Assets/Editor/Mistrzowie/BraxChampionsWawerFlora.cs")
+        self.assertIn("BraxChampionsWawerFlora.Prepare(output)",flora)
+        self.assertIn("Object.Instantiate(prefabs[key],shell,false)",flora)
 
 
     def test_expensive_unity_starts_only_after_verifying_real_polyhaven_files(self):

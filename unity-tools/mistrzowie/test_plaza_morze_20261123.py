@@ -175,22 +175,18 @@ class Morze(unittest.TestCase):
     def test_run_up_water_reaches_the_sea_edge_and_the_top_20261205(self):
         # the city beach as legacy_foundation lays it (port_layout.shoreline / beach_height): the sea's meshes start at the
         # sand's outer edge, the waterline lies ~3 units in from it, the run-up climbs to the sand at the sea + Wbieganie
-        import math
-        src = (TOOLS / "port_layout.py").read_text(encoding="utf-8")
-        ns = {"math": math}
-        exec(re.search(r"def smoothstep.*?(?=\ndef shoreline)", src, re.S).group(0), ns)
-        exec(re.search(r"def shoreline.*?(?=\ndef pier)", src, re.S).group(0), ns)
-        ns["SHORE_BACK"] = float(re.search(r"SHORE_BACK=(-?[\d.]+)", src).group(1))
-        sea = float(re.search(r"SEA_LEVEL=(-?[\d.]+)", src).group(1))
+        # Use the same height field and V3 platform footprints as the generator.
+        from port_layout import SHORE_BACK, SEA_LEVEL, beach_height, shoreline
+        sea = SEA_LEVEL
         k = 1.2944
         krok, zakl = const(PLAZA, "KrokWbiegania"), const(PLAZA, "ZakladkaWbiegania")
         run_up = const(PLAZA, "Wbieganie")
         self.assertIn("pole.Plycizna(KrokWbiegania, 30f, Wbieganie + .04f, ZakladkaWbiegania, xa, xa + 160f, v, t)", PLAZA)
         for x in (120.0, 300.0, 420.0, 650.0):
-            s = ns["shoreline"](x); back = ns["SHORE_BACK"]
+            s = shoreline(x); back = SHORE_BACK
             zs = [back - (back - s) * i / 4000 for i in range(4001)]
-            wl = next(a for a, b in zip(zs, zs[1:]) if (ns["beach_height"](x, a) - sea) * (ns["beach_height"](x, b) - sea) <= 0)
-            top = next(z for z in zs if ns["beach_height"](x, z) < sea + (run_up + .04) / k)
+            wl = next(a for a, b in zip(zs, zs[1:]) if (beach_height(x, a) - sea) * (beach_height(x, b) - sea) <= 0)
+            top = next(z for z in zs if beach_height(x, z) < sea + (run_up + .04) / k)
             edge_d = (wl - s) * k                                                     # the sea mesh's edge, out from the waterline
             self.assertLess(edge_d + 1.5, zakl, x)                                    # under the sea's own edge: no gap at the seam
             self.assertGreater((top - wl) * k, 6.0, x)                                # the run-up's reach (the old water: 2.6 units)

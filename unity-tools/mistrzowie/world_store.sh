@@ -19,6 +19,7 @@ key=${3:?world key}
 : "${GH_TOKEN:?}" "${GITHUB_REPOSITORY:?}" "${KLUCZ:?}"
 [[ "$key" =~ ^[0-9a-f]{16,64}$ ]] || { echo "BRAX_WORLD_STORE bad key: $key" >&2; exit 2; }
 tag=mistrzowie-world-cache
+assets=""  # PY_RESTORE populates this release listing on the runner.
 name="mistrzowie-world-$key"
 work=${RUNNER_TEMP:-/tmp}/champions-world-store
 export LC_ALL=C
@@ -52,6 +53,22 @@ pbr_inventory() (
     }
   find "$dir" -type f -print0 | sort -z | xargs -0 -r sha256sum
 )
+
+# Both kinds of checkpoint are deltas over a clean checkout. Replay only the
+# generator's recorded deletions, never a directory or a path outside this project.
+apply_removed_files() {
+    removed=0
+    while IFS= read -r f; do
+      case "$f" in Assets/*|ProjectSettings/*) ;; *) continue ;; esac
+      [[ "/$f/" != */../* && -f "$project/$f" ]] || continue
+      case "$(realpath -e -- "$project/$f")" in
+        "$project/Assets/"*|"$project/ProjectSettings/"*)
+          rm -- "$project/$f"
+          removed=$((removed + 1))
+          ;;
+      esac
+    done < "$project/mistrzowie-swiat-usuniete.txt"
+}
 
 case "$mode" in
   save)
@@ -135,6 +152,13 @@ CHECK_WORLD
     echo "BRAX_WORLD_STORE saved key=$key files=$files deleted=$(wc -l < mistrzowie-swiat-usuniete.txt) parts=$count bytes=$bytes"
     ;;
   restore)
+    # On a runner, PY_RESTORE chooses -full only when its mutable pointer exists.
+    # If --clobber lost that pointer, prefer the completed full index over the
+    # earlier part-1 save. Match the entire key and run suffix, never a prefix.
+    if [[ "$name" == "mistrzowie-world-$key" && -n "$assets" ]] &&
+       grep -Eq "^$name-full-(local|[0-9]+)-[0-9]+-[a-f0-9]{8}[.]index$" <<< "$assets"; then
+      name+="-full"
+    fi
     if ! gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$name.sha256" --dir "$work" 2>/dev/null; then
       # Never substitute a different key or a full world for a partial checkpoint.
       # Use the newest completed index only when the stable pointer is missing.
@@ -170,9 +194,11 @@ CHECK_WORLD
     (cd "$work" && rm -f $parts)
     if [[ ! -f "$work/x/mistrzowie-swiat-gotowy.txt" && -f "$work/x/mistrzowie-swiat-czesciowy.txt" && -f "$work/x/mistrzowie-czesc-1.json" ]]; then
       # the partial world: part 1's result and its steps - Unity runs only part 2, from the first step not done
+      mkdir -p "$work/x/Assets" "$work/x/ProjectSettings"
       (cd "$work/x" && find Assets ProjectSettings -type f 2>/dev/null | LC_ALL=C sort) > "$work/pliki.txt"
       restored=$(cd "$work/x" && find . -type f | wc -l)
       if command -v rsync >/dev/null 2>&1; then rsync -a --remove-source-files "$work/x/" "$project/"; else cp -a "$work/x/." "$project/"; fi
+      apply_removed_files
       cp "$work/pliki.txt" "$project/mistrzowie-swiat-pliki.txt"
       cp "$project/mistrzowie-swiat-czesciowy.txt" "$project/mistrzowie-swiat-czesciowy-przywrocony.txt"
       echo "BRAX_WORLD_STORE restored PARTIAL key=$key files=$restored - part 1 done, part 2 continues"
@@ -188,12 +214,7 @@ CHECK_WORLD
     restored=$(cd "$work/x" && find . -type f | wc -l)
     # moved file by file (never the decoded world twice on the disk - build 77 ran out of space on the save side)
     if command -v rsync >/dev/null 2>&1; then rsync -a --remove-source-files "$work/x/" "$project/"; else cp -a "$work/x/." "$project/"; fi
-    removed=0
-    while IFS= read -r f; do
-      [[ -n "$f" && "$f" != *..* ]] || continue
-      case "$f" in Assets/*|ProjectSettings/*) ;; *) continue ;; esac
-      if [[ -e "$project/$f" ]]; then rm -f "$project/$f"; removed=$((removed + 1)); fi
-    done < "$project/mistrzowie-swiat-usuniete.txt"
+    apply_removed_files
     cp "$project/mistrzowie-swiat-gotowy.txt" "$project/mistrzowie-swiat-przywrocony.txt"
     echo "BRAX_WORLD_STORE restored key=$key files=$restored removed=$removed commit=$(cat "$project/mistrzowie-swiat-gotowy.txt")"
     ;;

@@ -20,6 +20,15 @@ class OwnerRoofSkyBull(unittest.TestCase):
         cls.prepare = (TOOLS / "prepare_assets.py").read_text()
         cls.workflow = (ROOT / ".github/workflows/mistrzowie-apk.yml").read_text()
 
+    def test_nested_contours_keep_the_hole_and_centre_island(self):
+        from shapely.geometry import box
+        from build_signs import even_odd
+        a, b, c = box(0, 0, 10, 10), box(1, 1, 9, 9), box(2, 2, 8, 8)
+        self.assertTrue(even_odd([]).is_empty)
+        self.assertTrue(even_odd([a, a]).is_empty)
+        for rings in ([a, b, c], [b, c, a], [c, b, a]):
+            self.assertTrue(even_odd(rings).equals(a.difference(b).union(c)))
+
     def test_no_roof_signs(self):
         # owner 10.11 20:09 (photo of the facade sign): "ten u góry jest niepotrzebny w ogóle, z obu stron"
         for gone in ("roof front", "roof back", "RoofSignLegs", "RoofSignFrames", "SignLeg"):

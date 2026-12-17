@@ -228,7 +228,10 @@ class Paczka(unittest.TestCase):
                            {"pbrMetallicRoughness": {"metallicRoughnessTexture": {"index": 3}}}]}
         SP.PS.zapisz(d / "a_gpt.glb", j, b"\0\0\0\0")
         self.assertEqual(SP.polysk_1k(d), 1)
-        rozm = {n: Image.open(d / "_tekstury/a_gpt" / n).size for n in ("kolor.jpg", "normal__lin.jpg", "orm__lin.jpg", "maly_orm__lin.jpg")}
+        rozm = {}
+        for n in ("kolor.jpg", "normal__lin.jpg", "orm__lin.jpg", "maly_orm__lin.jpg"):
+            with Image.open(d / "_tekstury/a_gpt" / n) as image:
+                rozm[n] = image.size
         self.assertEqual(rozm, {"kolor.jpg": (2048, 2048), "normal__lin.jpg": (2048, 2048), "orm__lin.jpg": (1024, 1024), "maly_orm__lin.jpg": (512, 512)})
 
     def test_the_far_versions_are_light(self):

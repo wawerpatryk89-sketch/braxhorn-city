@@ -67,9 +67,11 @@ def polysk_1k(d, maks=1024):
         for i in sorted(dane - inne):
             f = d / I[i].get("uri", "")
             if not f.is_file(): continue
-            im = Image.open(f)
-            if max(im.size) <= maks: continue
-            im = im.convert("RGB").resize((maks * im.width // max(im.size), maks * im.height // max(im.size)), Image.LANCZOS)
+            with Image.open(f) as source:
+                side = max(source.size)
+                if side <= maks: continue
+                size = (maks * source.width // side, maks * source.height // side)
+                im = source.convert("RGB").resize(size, Image.LANCZOS)
             im.save(f, "JPEG", quality=92, optimize=True) if f.suffix.lower() in (".jpg", ".jpeg") else im.save(f); n += 1
     return n
 

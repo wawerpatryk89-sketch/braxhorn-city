@@ -107,6 +107,7 @@ public static class BraxChampionsExplorer
         BraxChampionsRafaBuild.SprawdzDno(All<BraxChampionsRafa>(scene).FirstOrDefault());
         BraxChampionsFoundation.Optional("MISTRZOWIE_REKIN: model, ruch szczęk i drożny rewir na głębokim morzu",
             () => BraxChampionsRekinBuild.Postaw(rig.transform, runtime));
+        BraxChampionsFoundation.Optional("Fauna miejscowa", () => BraxFaunaBuild.Postaw(rig.transform, camera.transform));
         BraxChampionsRuchome.Odblokuj(scene);                // 23.11: moving parts never static-batched (the money wheel stood still)
         DoorwaysClear(scene);
         FloorsSolid(scene);

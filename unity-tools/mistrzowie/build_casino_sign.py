@@ -19,12 +19,11 @@ import math
 import numpy as np
 from matplotlib.font_manager import FontProperties
 from matplotlib.textpath import TextPath
-from shapely import symmetric_difference_all
 from shapely.affinity import rotate, scale, translate
 from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
-from build_signs import SRC, K, Geometry, polygons, stroke, text_shape
+from build_signs import even_odd, SRC, K, Geometry, polygons, stroke, text_shape
 from build_sobczak_sign import mirror_for_unity
 from build_harbour_signs import FONT_FILES
 
@@ -146,7 +145,7 @@ def heavy_text(s, cap):
     """Montserrat SemiBold (the region's premium face, SIL OFL), set at cap height and made a display weight by
     growing every stroke 3.5 % of the cap with mitred corners (counters stay open)."""
     path = TextPath((0, 0), s, size=100, prop=MONTSERRAT)
-    g = symmetric_difference_all([Polygon(q) for q in path.to_polygons() if len(q) > 3])
+    g = even_odd([Polygon(q) for q in path.to_polygons() if len(q) > 3])
     capref = TextPath((0, 0), 'H', size=100, prop=MONTSERRAT).get_extents()
     f = cap / capref.height
     g = scale(g, f, f, origin=(0, 0))

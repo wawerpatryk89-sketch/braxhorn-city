@@ -103,7 +103,7 @@ class Transfers(unittest.TestCase):
             self.deliver()
         self.assertFalse(self.uploaded)
 
-    def world(self, mode, target, fault=''):
+    def world(self, mode, target, fault='', runner=False):
         gh = self.root/'gh'
         gh.write_text("""#!/bin/bash
 set -eu
@@ -143,7 +143,19 @@ esac
         gh.chmod(0o755)
         before = self.root/'before'
         before.touch()
-        return subprocess.run(['bash', str(HERE/'world_store.sh'), mode, str(target), 'b'*32],
+        store = HERE/'world_store.sh'
+        if runner and 'name="$name-full"' not in store.read_text():
+            # Exercise the actual restore step, in a disposable runner folder.
+            import textwrap
+            workflow = (HERE.parents[1]/'.github/workflows/mistrzowie-apk.yml').read_text()
+            script = workflow.split("<<'PY_RESTORE'\n", 1)[1].split('\n          PY_RESTORE', 1)[0]
+            store_copy = self.root/'unity-tools/mistrzowie/world_store.sh'
+            store_copy.parent.mkdir(parents=True, exist_ok=True)
+            store_copy.write_bytes(store.read_bytes())
+            subprocess.run([sys.executable, '-c', textwrap.dedent(script)], cwd=self.root,
+                           capture_output=True, text=True, check=True)
+            store = store_copy
+        return subprocess.run(['bash', str(store), mode, str(target), 'b'*32],
             cwd=self.root, text=True, capture_output=True, timeout=30,
             env=dict(os.environ, WORLD_BEFORE=str(before), WORLD_START=str(before), FAULT=fault))
 
@@ -205,3 +217,67 @@ esac
         self.assertIn('recovered manifest', result.stdout, result.stderr)
         self.assertIn('restored PARTIAL', result.stdout)
         self.assertEqual((dest/'Assets/PlayableGenerated/ok.unity').read_bytes(), self.raw)
+
+
+    def test_full_index_survives_lost_pointer_on_runner(self):
+        tex = 'Assets/PlayableGenerated/Mistrzowie/Textures/floor.png'
+        (self.project/tex).parent.mkdir(parents=True)
+        (self.project/tex).write_bytes(self.raw[:90000])
+        (self.project/(tex+'.meta')).write_text('guid: ' + 'a'*32 + '\n')
+        (self.project/'mistrzowie-swiat-pbr-expected.txt').write_text(tex+'\n')
+        (self.project/'mistrzowie-swiat-gotowy.txt').write_text('d'*40+'\n')
+        result = self.world('save', self.project, 'lose_manifest', runner=True)
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(list(self.remote.glob('*.sha256')))
+        backup, = self.remote.glob('*-full-*.index')
+        dest = self.root/'restored'
+        dest.mkdir()
+        other = backup.with_name(backup.name.replace('b'*32, 'a'*32))
+        backup.rename(other)
+        self.assertIn('no saved world', self.world('restore', dest, runner=True).stdout)
+        self.assertFalse(list(dest.iterdir()))
+        backup.write_bytes(other.read_bytes())
+        result = self.world('restore', dest, runner=True)
+        self.assertIn('recovered manifest', result.stdout, result.stderr)
+        self.assertIn('BRAX_PBR_INTEGRITY checkpoint verified', result.stdout)
+        self.assertEqual((dest/tex).read_bytes(), self.raw[:90000])
+        self.assertFalse((dest/'mistrzowie-swiat-czesciowy-przywrocony.txt').exists())
+
+    def test_runner_prefers_completed_full_index_to_earlier_partial(self):
+        (self.project/'mistrzowie-czesc-1.json').write_text('{}')
+        initial = self.world('save', self.project, runner=True)
+        self.assertEqual(initial.returncode, 0, initial.stderr)
+        old, = self.remote.glob('*.sha256')
+        saved = old.read_bytes()
+        tex = 'Assets/PlayableGenerated/Mistrzowie/Textures/final.png'
+        (self.project/tex).parent.mkdir(parents=True)
+        (self.project/tex).write_bytes(self.raw[:90000])
+        (self.project/(tex+'.meta')).write_text('guid: ' + 'c'*32 + '\n')
+        (self.project/'mistrzowie-swiat-pbr-expected.txt').write_text(tex+'\n')
+        (self.project/'mistrzowie-swiat-gotowy.txt').write_text('d'*40+'\n')
+        self.assertNotEqual(self.world('save', self.project, 'lose_manifest', runner=True).returncode, 0)
+        dest = self.root/'restored'
+        dest.mkdir()
+        result = self.world('restore', dest, runner=True)
+        self.assertIn('BRAX_PBR_INTEGRITY checkpoint verified', result.stdout, result.stderr)
+        self.assertEqual((dest/tex).read_bytes(), self.raw[:90000])
+        self.assertEqual(old.read_bytes(), saved)
+
+    def test_partial_replays_deletions_without_removing_unrelated_files(self):
+        (self.project/'mistrzowie-czesc-1.json').write_text('{}')
+        (self.root/'before').write_text('Assets/../outside.txt\nAssets/link/preserved.txt\nAssets/old.txt\n')
+        r = self.world('save', self.project, runner=True)
+        self.assertEqual(r.returncode, 0, r.stderr)
+        dest = self.root/'restored'
+        (dest/'Assets').mkdir(parents=True)
+        (dest/'outside.txt').write_text('outside')
+        (self.root/'preserved.txt').write_text('untouched')
+        (dest/'Assets/link').symlink_to(self.root, target_is_directory=True)
+        (dest/'Assets/old.txt').write_text('removed in the first step')
+        (dest/'Assets/keep.txt').write_text('keep')
+        restored = self.world('restore', dest, runner=True)
+        self.assertIn('restored PARTIAL', restored.stdout, restored.stderr)
+        self.assertEqual((dest/'Assets/keep.txt').read_text(), 'keep')
+        self.assertFalse((dest/'Assets/old.txt').exists())
+        self.assertEqual((dest/'outside.txt').read_text(), 'outside')
+        self.assertEqual((self.root/'preserved.txt').read_text(), 'untouched')

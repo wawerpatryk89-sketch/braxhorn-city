@@ -1,0 +1,94 @@
+{
+ "source": "BRAXHORN_Fauna_9_Zwierzat_Dla_Wykonawcow.zip • GLB Lite, otoczenie, audio mono Ogg",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "a5d8d0a073609f7259a60c5e47be227c6f0d25b7840be74f5c6c8344ed1bb900",
+ "cmsSha256": "9d74586bbb122b68c8c159720b4fd280bad8d2a217178006a7a2404b7f2ded71",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 1048576,
+   "sha256": "a0af7253d5f4e1674e308c40be2770ff6470b9aa1c1d5c825c2ed00dbd3bb9f5"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 1048576,
+   "sha256": "4b540d78c9f7276c673209ef22e7571956664e57c16ce9a88e1cda71c6313621"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 1048576,
+   "sha256": "77b9859a05e98d8d8cba95a1645ef774652766e973cdba18df7f096708efc903"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 1048576,
+   "sha256": "e33810376e12dc9398d1e22ec345738f96a2f50567747a8f2ca395545e8a7efd"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 1048576,
+   "sha256": "f39c28eb825ad89c16419ded9c34d171720efac67e3575f45b1527b524fddfdb"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 857997,
+   "sha256": "e032b4c11262d6590c117bfb5bfcd568f560591941b1090ba7d51ae7039d6c5e"
+  }
+ ],
+ "files": {
+  "Assets/Source/Mistrzowie/Fauna/Argo.glb": "44a19731348728d7641febe1aa09c1b696801f550ecd154f7f76adf59ee31c12",
+  "Assets/Source/Mistrzowie/Fauna/Argo_Run.ogg": "26247b62ecd55a145a1da91046b416a1651669c5611d2e62e5a136a59a25a8ec",
+  "Assets/Source/Mistrzowie/Fauna/Argo_Swim.ogg": "e5d1323c470d61c5314f75ba37fc0c26dd92fed665b8cf06ad4b85895fa7818a",
+  "Assets/Source/Mistrzowie/Fauna/Argo_Walk_Look.ogg": "9e6ba353aa4e67cb21e75061719419cf5520546eb98ab870a3c16b11638f0bf2",
+  "Assets/Source/Mistrzowie/Fauna/BH_Gniazdo_Lite.glb": "2b51329861dd627864293dea82c32c6980d03c1866786657ee85ccf1b41d0f23",
+  "Assets/Source/Mistrzowie/Fauna/BH_Komin.glb": "b727bf82d5f898881c230514f16de63303d75c78b8aee8cf967042abe3ec7352",
+  "Assets/Source/Mistrzowie/Fauna/BH_Podstawa_Gniazda.glb": "5fa44990165a49b7e96f05aff0a4b7fc490659ec6dd8408e2b6c309cdc27263a",
+  "Assets/Source/Mistrzowie/Fauna/Bielik.glb": "81bef3a2d51dd695cf338818890fc73054e82e750363a72a4954dce73421e9d8",
+  "Assets/Source/Mistrzowie/Fauna/Bielik_Flight_Glide.ogg": "047ea896adc0ff081d95e12b6cea68f4d52cb6f505a45bef3e8983cbf206e3f8",
+  "Assets/Source/Mistrzowie/Fauna/Bielik_Land.ogg": "d4c63eeb113947580df2479940049a98fff74edc8aef7d204f547a9f3fc18df6",
+  "Assets/Source/Mistrzowie/Fauna/Bielik_Perch.ogg": "3b7b5f4cd34a8727ef7b443b9e9a550d6aae8a16ef80518600abf10ff442d033",
+  "Assets/Source/Mistrzowie/Fauna/Bielik_TakeOff.ogg": "19cce3b58d445d3322b7c342ceff82d2dbf799ec2af11aff3e5e07ae522999ce",
+  "Assets/Source/Mistrzowie/Fauna/Bocian.glb": "e42bdf952c816199f0af2669d86291fc5d00a37e55c48271b41be5a1c9e8c7ad",
+  "Assets/Source/Mistrzowie/Fauna/Bocian_Flight_Glide.ogg": "55b62d674314453cc7b86a58cf9d1318d0b1420d56deed02ceb2bd29c71ce056",
+  "Assets/Source/Mistrzowie/Fauna/Bocian_Land.ogg": "95c405c94b443aec1c99931350f5b1856d0ec68761c5540d346c3a7c1387c8de",
+  "Assets/Source/Mistrzowie/Fauna/Bocian_Nest.ogg": "1972864723eaeb75eb34371b6828fcd9d8520609079235fca15006d54e84cf20",
+  "Assets/Source/Mistrzowie/Fauna/Bocian_TakeOff.ogg": "b5722947e71622dd92212fb16562a39e5d3db0bbbf850a78f844ec2a59f31e3d",
+  "Assets/Source/Mistrzowie/Fauna/Bruno.glb": "f7924c59357d184d3d8bae2a2d56e07c18fbdb6245578c1ce72f4039276a8e9e",
+  "Assets/Source/Mistrzowie/Fauna/Bruno_Run.ogg": "bf59d4410f60c4b6b7b82524c8c9ec4f903bd36fc3f3a90286f769f9040ff9b8",
+  "Assets/Source/Mistrzowie/Fauna/Bruno_Swim.ogg": "1e947e424d28548942f1e1001842e6258dc837d21bae1b6d2e1b09f9e079f2ad",
+  "Assets/Source/Mistrzowie/Fauna/Bruno_Walk_Look.ogg": "464ca44e24f83aa1c7cf4122f9d753215040088c20ae9fc84eb6bf222eaab79d",
+  "Assets/Source/Mistrzowie/Fauna/Byk.glb": "f6654514f4a1dbec95499f2a6440d0eea25570c8802984cbc115a57794644829",
+  "Assets/Source/Mistrzowie/Fauna/Byk_Charge.ogg": "5be2b9c5ab439b8705d4e46b934b6f34dd46cae3c5a44fab30cf665c0b315735",
+  "Assets/Source/Mistrzowie/Fauna/Byk_Charge_Start.ogg": "85ee53defac38930057ec5271ccb1eae5109b8044a660e216b6a0492b607973a",
+  "Assets/Source/Mistrzowie/Fauna/Byk_Charge_Stop.ogg": "41d24f0a3209037fd0e589a60189286df7b10c7f4c65667ce968da1b32442c61",
+  "Assets/Source/Mistrzowie/Fauna/Byk_Graze.ogg": "c773ac838f94262c32177b9fb73f973d04b1cc62532ca50befd8a11c51f5f1d2",
+  "Assets/Source/Mistrzowie/Fauna/Byk_LowerHead.ogg": "610c8d071f765e2d7b54bbdf54fd78b717505f8a3beebc565c32c53390a60eae",
+  "Assets/Source/Mistrzowie/Fauna/Byk_RaiseHead.ogg": "c5da9e31fc34c54c6823fe0cf919639f7225734bd21cc537953b7c1866bd2e51",
+  "Assets/Source/Mistrzowie/Fauna/Byk_Walk_Bellow.ogg": "43a5319adccc5bfa73d66d7173a2db80172a7d93dd9bd30710dcff60a2d83db0",
+  "Assets/Source/Mistrzowie/Fauna/Columba_Walk_Peck_Fly.ogg": "cb8ae9b3e0ccb888d6d76e41fafaa3720e254efc7af54f5f62b463747d664cf1",
+  "Assets/Source/Mistrzowie/Fauna/Cygnus_Swim_Display.ogg": "e41678246e6e1c8f99d430ec2ad8d014fee2e7ca832d8b15b7891506b96e1dd7",
+  "Assets/Source/Mistrzowie/Fauna/Figo.glb": "e581e34207d3c034b3edfbe507e23024e1e6f818be5c025f5a786d395dfc98d1",
+  "Assets/Source/Mistrzowie/Fauna/Figo_Idle.ogg": "85c4b8ebf7ea38296741d385d2017a96147db2caf48f5053ad079104d166dee8",
+  "Assets/Source/Mistrzowie/Fauna/Figo_Jump.ogg": "f74e188143191d0555acf2242cbf67bba5c87fc2a6d1ceedf6a6c6b479dcca08",
+  "Assets/Source/Mistrzowie/Fauna/Figo_Play_Bow.ogg": "d3c550457759533d89f32aee3601b403b5ca444652a538a25c349449a0fa4477",
+  "Assets/Source/Mistrzowie/Fauna/Figo_Run.ogg": "3ce6a1b271bb0c36ad8e222cb7a469ae096417094955a9a408f4966d8cfa4be3",
+  "Assets/Source/Mistrzowie/Fauna/Figo_Sit_Bark.ogg": "0d70db09b0ac443f4e83e1c474d5ef86bef95a6c39d7ff78dfd5e4e16ff0c46d",
+  "Assets/Source/Mistrzowie/Fauna/Figo_Sit_Down.ogg": "073c39ab81d6452821bbdb49b8363e4b1a3c6ab9a5550bb0e8f74f6aaf9a69c0",
+  "Assets/Source/Mistrzowie/Fauna/Figo_Stand_Up.ogg": "34643707c4573c74a86f66ce83ddf899d9adaefd276acb4e3d0aabab072bfb80",
+  "Assets/Source/Mistrzowie/Fauna/Figo_Start_Run.ogg": "18a55b8e7e1ec5ab1b93a2007e79c2f580cb673e27685556e42ea0a423893186",
+  "Assets/Source/Mistrzowie/Fauna/Figo_Swim.ogg": "41805c182ed1c758a98cff8797fea298a3ea0f39eb9d71e7298206415c2ba76e",
+  "Assets/Source/Mistrzowie/Fauna/Figo_Walk.ogg": "2be5f199538e42857b62228ae53ee48af194f383230c76fca78be4d49d22d798",
+  "Assets/Source/Mistrzowie/Fauna/Golab.glb": "716a456873e5c9b4ec8a54011c0f4aae850bd82e2daa2acb60fb9cd40e53fdfd",
+  "Assets/Source/Mistrzowie/Fauna/Labedz.glb": "ef502ae829a15b916c792f8b166978e2e9b25fa85d7885af1b2431a44c776167",
+  "Assets/Source/Mistrzowie/Fauna/Mewa.glb": "988357a42d9d732fdbe8e5333c5c5b9120b237d09bacbb6ab39a83bab3948afc",
+  "Assets/Source/Mistrzowie/Fauna/Mewa_Bank.ogg": "559eb747b7021b4dca36773af54fbe1573cb2a8ef918e469e1a8ea5c512b3585",
+  "Assets/Source/Mistrzowie/Fauna/Mewa_Flight_Glide.ogg": "88dfa38ed07924910be7ac44baa5c25c47a2b5505cc70b18d8f5cfbd1fbfcf72",
+  "Assets/Source/Mistrzowie/Fauna/Mewa_Land_Rail.ogg": "d9c605143621805d92c4f0427230db9e872112a9423af50c4b21d0e4bfb7f169",
+  "Assets/Source/Mistrzowie/Fauna/Mewa_Land_Sea.ogg": "781f5395ad6c924a9e66bf35867df3085d953adc174790ab7aac4bab53738bdd",
+  "Assets/Source/Mistrzowie/Fauna/Mewa_Perch_Call.ogg": "a918ed3e6e45f7c807f6ea717e1be6772cf8641f8781b7251aa435225a4c84bb",
+  "Assets/Source/Mistrzowie/Fauna/Mewa_Swim.ogg": "77693371c01629e17fbfbe4a62b1f9ef41261030303e41ba051bc8c722787b83",
+  "Assets/Source/Mistrzowie/Fauna/Mewa_TakeOff_Rail.ogg": "e15a61274fde60e6c007009887d7e51d51b4d4b1ddcf5d44e2b5411f99ab4c59",
+  "Assets/Source/Mistrzowie/Fauna/Mewa_TakeOff_Sea.ogg": "5557cfd3b267b27a3fe039935422e26733f256ae5f7856c7e6f0c6988e61de28"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

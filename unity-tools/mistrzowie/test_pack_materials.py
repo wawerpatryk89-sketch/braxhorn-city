@@ -14,7 +14,8 @@ class MaterialPackingTests(unittest.TestCase):
         r=self.image('rough.png',91);a=self.image('ao.png',43);m=self.image('metal.png',172)
         out=self.root/'arm.png';pack(r,out,a,m,size=(4,4))
         with Image.open(out) as im:
-            self.assertEqual(im.size,(4,4));self.assertEqual(set(im.getdata()),{(43,91,172)})
+            self.assertEqual(im.size, (4, 4))
+            self.assertEqual(im.getcolors(), [(16, (43, 91, 172))])
     def test_nonmetal_without_ao_is_explicitly_neutral(self):
         r=self.image('rough.png',81);out=self.root/'arm.png';pack(r,out,size=(4,4))
         with Image.open(out) as im:self.assertEqual(im.getpixel((0,0)),(255,81,0))

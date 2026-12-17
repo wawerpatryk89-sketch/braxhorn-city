@@ -71,9 +71,10 @@ def polygon_area(loop):
 
 
 class CasinoIssue29Acceptance(unittest.TestCase):
-    def test_scope_remains_exterior_only_without_tower(self):
-        # Board: tower 120 m is "docelowo" (later, separate building); lobby only.
-        self.assertIn("No casino games, tables or office interiors yet.",CASINO)
+    def test_open_hall_and_private_club_without_office_tower(self):
+        self.assertIn('Optional("kasyno T11: otwarta sala kasyna",CasinoHall);',CASINO)
+        hall=CASINO_PATH.with_name("BraxChampionsCasinoT11Hall.cs").read_text()
+        self.assertIn("()=>PrivateClub(g,marble,wall,gold,led)",hall)
         self.assertNotIn("static void Tower()",CASINO)
         self.assertNotIn("Office tower north/south curtain glass",CASINO)
         self.assertNotIn("SlotMachine",CASINO+FACADE)
@@ -108,18 +109,24 @@ class CasinoIssue29Acceptance(unittest.TestCase):
         self.assertIn("_Metallic\",.98f",CASINO)
     def test_rear_delivery_opening_remains_six_metres_clear(self):
         self.assertIn("rear cream limestone wall LEFT of 6m delivery opening",FACADE)
-        self.assertIn("-30.5f, YAttic * .5f, 27.84f, 15f, YAttic, .32f",FACADE)
+        left=re.search(r'PrivateRearFacade\(shell, "T11 rear cream limestone wall LEFT of 6m delivery opening", cream, (-?[\d.]+)f, (-?[\d.]+)f, 0f, YAttic, 27.68f, 28f, true\)',FACADE)
+        self.assertIsNotNone(left)
+        self.assertEqual(float(left[1]),-38.0)
         self.assertIn("rear cream limestone wall RIGHT of 6m delivery opening",FACADE)
         self.assertIn("10.5f, YAttic * .5f, 27.84f, 55f, YAttic, .32f",FACADE)
         # Left wall ends at x=-23, right wall starts at x=-17: 6 m clear.
-        self.assertAlmostEqual((-30.5+7.5)-(10.5-27.5),-6.0)
+        self.assertAlmostEqual(10.5-27.5-float(left[2]),6.0)
         self.assertIn('Delivery corridor to rear loading door',CASINO)
     def test_rotunda_keeps_34_by_8_plan_and_48_fascia_segments(self):
         curved=method_source("CurvedFoyer")
         self.assertIn("17f*Mathf.Sin(t)",curved)
         self.assertIn("-28f-8f*Mathf.Cos(t)",curved)
         self.assertIn("for(int i=0;i<segments;i++)",curved)
-        self.assertIn("if(i%3==0)",curved) # 16 vertical frames from 48 sectors
+        self.assertIn("if(i%3==0 && Mathf.Abs(pa.x)>3.1f)",curved)
+        self.assertIn("float bottom=Mathf.Abs(centre.x)<3.1f?3.90f:.26f;",curved)
+        self.assertRegex(curved,r"if\(bottom<1f\)\s*pane.AddComponent<BoxCollider>\(\);")
+        pillars=[17*math.sin(math.pi*(i/48-.5)) for i in range(0,48,3)]
+        self.assertEqual(sum(abs(x)>3.1 for x in pillars),15)
         # owner 10.11 13:03: the fascia band is gone; 16:36-16:39 ("to czarne coś ... te jajo, na czym jest szyld"):
         # the slim black roof and its gold edge line are gone too - a thin cream limestone coping, no name on it
         self.assertNotIn("fascia 48_OF_48",curved)

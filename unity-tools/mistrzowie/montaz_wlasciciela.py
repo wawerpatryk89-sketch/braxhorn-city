@@ -7,6 +7,7 @@ import tempfile
 from install_owner_media import PACKS, open_pack, sha256
 
 PACKAGES = {
+    'braxhorn-mistrzowie-fauna-20261217': ('Assets/Source/Mistrzowie/Fauna/',),
     'braxhorn-mistrzowie-wawer-biuro-1712': ('Assets/WawerSalon/',),
     'braxhorn-mistrzowie-areny-tv-1712': ('Assets/Source/Mistrzowie/Sedziowie/', 'Assets/Source/Mistrzowie/KameryAren/'),
     'braxhorn-mistrzowie-wawer-t11-1712': ('Assets/Source/Mistrzowie/CasinoT11/Salon/',),

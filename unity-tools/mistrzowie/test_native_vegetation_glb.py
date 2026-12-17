@@ -71,7 +71,12 @@ class NativeVegetationEmbeddedGlb(unittest.TestCase):
                 pack_embedded_original(source,root/"out.glb")
 
     def test_build_uses_only_lossless_embedded_originals(self):
-        src=(ROOT/"unity-city/Assets/Editor/Mistrzowie/BraxChampionsCasinoT11.cs").read_text()
+        # Source verification is separate from T11's Flora32 planting pass.
+        editor=ROOT/"unity-city/Assets/Editor/Mistrzowie"
+        src=(editor/"BraxChampionsSourceReadiness.cs").read_text()
+        build=(editor/"BraxChampionsBuild.cs").read_text()
+        self.assertLess(build.index("BraxChampionsSourceReadiness.VerifyBeforeScene();"),
+                        build.index("BraxChampionsFoundation.Generate();"))
         prep=(ROOT/"unity-tools/mistrzowie/prepare_casino_vegetation_2k.py").read_text()
         self.assertIn('shrub_03_2k_embedded.glb',src)
         self.assertIn('quiver_tree_02_2k_embedded.glb',src)

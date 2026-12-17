@@ -170,8 +170,7 @@ class Materialy(unittest.TestCase):
         from PIL import Image
         im = Image.radial_gradient('L').resize((256, 256)).convert('RGB')
         out = n.make_bank(im)
-        px = list(out.getdata())
-        self.assertLessEqual(max(max(p) for p in px), n.BANK_VEIN[0] + n.BANK_CLOUD + 1)   # the veins never white
+        self.assertLessEqual(max(high for low, high in out.getextrema()), n.BANK_VEIN[0] + n.BANK_CLOUD + 1)   # the veins never white
         self.assertEqual(n.BANK_OUT, 'nero_bank_diff_4k.jpg')
         self.assertEqual(n.OUT, 'nero_marquina_diff_4k.jpg')       # PULS keeps its own map
         self.assertEqual(n.BLACK, (18, 17, 19))
@@ -180,7 +179,7 @@ class Materialy(unittest.TestCase):
         import bukszpan
         from PIL import Image
         out = bukszpan.make(Image.radial_gradient('L').convert('RGB'))
-        for r, g, b in out.getdata():
+        for _, (r, g, b) in out.getcolors(maxcolors=out.width * out.height):
             self.assertTrue(g >= r and g >= b)                     # every pixel green, dark or light
 
 

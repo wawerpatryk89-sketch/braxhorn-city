@@ -8,7 +8,9 @@ import json, math, shutil, gzip
 import numpy as np
 from matplotlib.textpath import TextPath
 from matplotlib.font_manager import FontProperties
-from shapely import symmetric_difference_all, constrained_delaunay_triangles, segmentize
+from functools import reduce
+from operator import xor
+from shapely import constrained_delaunay_triangles, segmentize
 from shapely.geometry import Polygon, MultiPolygon, LineString, Point
 from shapely.geometry.polygon import orient
 from shapely.affinity import scale, translate
@@ -23,11 +25,15 @@ FP=FontProperties(fname=str(FONT))
 def polygons(g):
  return [g] if g.geom_type=='Polygon' else [p for p in g.geoms if p.geom_type=='Polygon']
 
+def even_odd(rings):
+ # Toggle each closed contour once. Preserve source order, holes and islands.
+ return reduce(xor, rings) if rings else Polygon()
+
 def text_shape(s,height,maxwidth,y=0):
  # Large font size gives curved glyph outlines dense enough for physical bevels.
  path=TextPath((0,0),s,size=100,prop=FP)
  rings=[Polygon(q) for q in path.to_polygons() if len(q)>3]
- g=symmetric_difference_all(rings)
+ g=even_odd(rings)
  assert g.is_valid and not g.is_empty,s
  x0,y0,x1,y1=g.bounds
  f=min(height/(y1-y0),maxwidth/(x1-x0))

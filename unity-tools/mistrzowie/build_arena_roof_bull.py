@@ -17,12 +17,11 @@ import json
 import contourpy
 import numpy as np
 from PIL import Image
-from shapely import symmetric_difference_all
 from shapely.geometry import Polygon
 from shapely.geometry.polygon import orient
 from shapely.ops import unary_union
 
-from build_signs import ROOT, SRC, K, Geometry, polygons
+from build_signs import even_odd, ROOT, SRC, K, Geometry, polygons
 from build_sobczak_sign import mirror_for_unity
 
 MARK = ROOT / 'unity-city/Assets/Source/Claude/Osiedle/signs/byk_braxhorn.png'
@@ -65,7 +64,7 @@ def mark_plates():
             ring = Polygon(pts).buffer(0)
             if not ring.is_empty:
                 rings.append(ring)
-    region = symmetric_difference_all(rings)                         # even-odd: holes are the mark's dark seams
+    region = even_odd(rings)                         # even-odd: holes are the mark's dark seams
     px = s * s
     plates = []
     for part in polygons(region):

@@ -52,21 +52,41 @@ class Salon(unittest.TestCase):
     def test_katalog_i_odbior(self):
         src = (ED / 'BraxChampionsSalonAuto.cs').read_text()
         ids = re.findall(r'new Auto \{ plik = "([^"]+)"', src)
-        self.assertEqual(len(ids), 16)
+        # The special S9 has its own stand. Only catalogue models get a delivery bay.
+        self.assertEqual(set(ids), {
+            'E7', 'roadster_bx10009', 's2_spider_bx10008', 'graphite_bx10014',
+            'metalik_bx10010', 'GT4', 'hypergt_bx10018', 'grancoupe_bx10019',
+            'vanta_bx10020', 'r9_bx10021', 'v77_bx10023', 'k88_bx10024',
+            'b69_bx10022', 's62_bx10025', 'gt_bx10026'})
+        self.assertTrue({'S9', 'Imperial'}.isdisjoint(ids))
         self.assertEqual(len(set(ids)), len(ids))
         self.assertEqual(set(ids[-5:]), {'v77_bx10023', 'k88_bx10024', 'b69_bx10022', 's62_bx10025', 'gt_bx10026'})
         for auto in ids:
             self.assertRegex(src, 'case "' + auto + '": return [1-9][0-9]*;')
         def w(k):
             return float(re.search(r'\b'+k+r' = ([\d.]+)f', src)[1])
-        koniec = w('Z0') + 1.5 + (len(ids) + 2) * w('BayW')
-        self.assertLessEqual(koniec, w('Z1') - 6)
+        self.assertIn('Z0 + 1.5f + (i + 1.5f) * BayW', src)
+        self.assertIn('Z0+1.5f+(n+1)*BayW>Z1-6f', src)
+        # Bay 1 is reserved for the auction. Catalogue entries occupy bays 2..16.
+        start, end, width = w('Z0') + 1.5, w('Z1') - 6, w('BayW')
+        centers = [start + (i + 1.5) * width for i in range(len(ids))]
+        self.assertAlmostEqual(centers[0] - width/2, start + width)
+        self.assertLessEqual(centers[-1] + width/2, end)
+        self.assertEqual(math.floor((end-start)/width), len(ids)+1)
+        for a, b in zip(centers, centers[1:]):
+            self.assertAlmostEqual(b-a, width)
 
     def test_odstepy_na_pietrze(self):
         src = (ED / 'BraxChampionsSalonAuto.cs').read_text()
         auta = re.findall(r'dlugosc = ([\d.]+)f, x = ([\d.]+)f, z = ([\d.]+)f, yaw = (-?[\d.]+)f, pietro = true', src)
-        self.assertEqual(len(auta), 8)
-        obrysy = []
+        self.assertEqual(len(auta), 7)
+        self.assertIn('if (px == S9X && pz == S9Z) continue;', src)
+        # Include the eighth, rotating exhibit with the outer radius of its stage.
+        special = (ED / 'BraxPrestigeMontaz.cs').read_text()
+        sx, sz = map(float, re.search(r'S9X=([\d.]+)f,S9Z=([\d.]+)f', special).groups())
+        radius = float(re.search(r'Cylinder\(marmurCzarny,basePoint,([\d.]+)f', special)[1])
+        self.assertEqual((sx, sz, radius), (1058.6, 282, 3.08))
+        obrysy = [(sx, sz, radius, radius)]
         for row in auta:
             dl, x, z, kat = map(float, row)
             si, co = abs(math.sin(math.radians(kat))), abs(math.cos(math.radians(kat)))
