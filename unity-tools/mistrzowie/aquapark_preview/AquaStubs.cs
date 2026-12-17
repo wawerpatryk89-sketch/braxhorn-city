@@ -27,3 +27,14 @@ public sealed class BraxChampionsLeniwaRzeka : MonoBehaviour
     public Vector3[] petla = new Vector3[0], brzeg = new Vector3[0]; public Transform[] kola = new Transform[0]; public BraxSeat[] siedziska = new BraxSeat[0];
     public float predkosc, zasieg, siedzenie, kolysanie, polSzerokosci, pradGracza;
 }
+
+// The reflection settings match the city's 360° HDR sky. The recorder has no imported bottle prefabs.
+public static class BraxChampionsSky
+{
+    public const string Source = "Assets/Source/Mistrzowie/Sky/sunflowers_puresky_4k.hdr";
+    public const float Rotation = 100.8f, Exposure = .89f;
+}
+public static class BraxChampionsAlkohol
+{
+    public static bool Butelka(Transform parent, Vector3 p, float wys, int ktora, float yaw, string miejsce) => false;
+}

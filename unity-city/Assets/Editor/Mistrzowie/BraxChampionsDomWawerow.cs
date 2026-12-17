@@ -350,10 +350,10 @@ public static partial class BraxClaudeOsiedle
         BoxMinMax(KerbStone, -10.6f, -10.42f, -.25f, .14f, z0, z1, false);
         // Znak P ma własny słupek poza otworem wjazdu. Wszystkie stanowiska zostają wolne.
         var metal = BraxChampionsFoundation.LibraryMetal("wawer_stal_czarna", new Color(.04f, .04f, .045f));
-        if (!metal) metal = Plain("słupek parkingowy", new Color(.14f, .14f, .16f));
+        if (!metal) metal = Plain("słupek parkingowy", new Color(.14f, .14f, .16f), .5f, .4f);
         Box(metal, new Vector3(-4.2f, 1.46f, 71.7f), new Vector3(.09f, 3.05f, .09f));
         Box(Paint, new Vector3(-4.2f, 2.7f, 71.61f), new Vector3(1.12f, 1.12f, .09f), false, true);
-        Box(Plain("parking niebieski", new Color(.035f, .18f, .52f)), new Vector3(-4.2f, 2.7f, 71.555f), new Vector3(1.03f, 1.03f, .02f), false, true);
+        Box(Plain("parking niebieski", new Color(.035f, .18f, .52f), .45f), new Vector3(-4.2f, 2.7f, 71.555f), new Vector3(1.03f, 1.03f, .02f), false, true);
         Napis3D("P", new Vector3(-4.2f, 2.34f, 71.545f), Vector3.back, .72f, .015f, Paint, metal, .10f, .10f, true);
         Debug.Log("MISTRZOWIE_WAWER_PARKING miejsca=" + WawParkIle + " swiatlo=" + (WawParkSkok - WawParkLinia).ToString("F2")
             + " wymagane=" + BraxChampionsStandardParkowania.Minimum(auto).ToString("F3") + " glebokosc=" + (z1 - z0).ToString("F2"));

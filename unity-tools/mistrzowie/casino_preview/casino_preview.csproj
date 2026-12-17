@@ -13,6 +13,9 @@
     <Compile Include="../apartments_preview/RegionStubs.cs" />
     <Compile Include="../apartments_preview/MeshDump.cs" />
     <Compile Include="CasinoStubs.cs" />
+    <Compile Include="CasinoT11Stubs.cs" />
+    <Compile Include="WawerPreview.cs" />
+    <Compile Include="../../../unity-city/Assets/Editor/Mistrzowie/BraxChampionsAlkohol.cs" />
     <Compile Include="../apartments_preview/KatalogStubs.cs" />
     <Compile Include="RuntimeStubs.cs" />
     <Compile Include="CasinoMain.cs" />
@@ -55,5 +58,11 @@
     <Compile Include="../../../unity-city/Assets/Mistrzowie/BraxChampionsMonitoring.cs" />
     <Compile Include="../../../unity-city/Assets/Mistrzowie/BraxChampionsPiksele.cs" />
     <Compile Include="../../../unity-city/Assets/Mistrzowie/BraxChampionsRuletka.cs" />
+    <Compile Include="../../../unity-city/Assets/Editor/Mistrzowie/BraxChampionsFlagi.cs" />
+    <Compile Include="../../../unity-city/Assets/Editor/Mistrzowie/BraxChampionsPrivateBar.cs" />
+    <Compile Include="../../../unity-city/Assets/Editor/Mistrzowie/BraxChampionsT11Plac.cs" />
+    <Compile Include="../../../unity-city/Assets/Editor/Mistrzowie/BraxChampionsT11WawerKasa.cs" />
+    <Compile Include="../../../unity-city/Assets/Editor/Mistrzowie/BraxChampionsCasinoPrivateClub.cs" />
+    <Compile Include="../../../unity-city/Assets/Editor/Mistrzowie/BraxChampionsKasynoPrivateFurniture.cs" />
   </ItemGroup>
 </Project>

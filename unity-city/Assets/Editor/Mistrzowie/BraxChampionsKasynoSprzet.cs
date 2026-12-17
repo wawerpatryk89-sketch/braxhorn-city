@@ -66,7 +66,7 @@ public static partial class BraxChampionsKasynoSprzet
 
     static Material[] lakier, swiatlo, szyld;
     static Material[] pasekBeben, ekranBebny, tabelaMech, tabelaEkran;
-    static Material chrom, stal, czern, plastik, glosnik, szklo, linia, tloEkran,
+    static Material chrom, stal, czern, plastik, plastikSzary, glosnik, szklo, linia, tloEkran,
         licznikMech, licznikEkran, jackpotMat, tablicaMat, kula, pCzerwony, pZielony, pBialy, pZolty, skora, swiecaCzerwona, swiecaBiala;
     static BraxChampionsMeshBatch[,] szablon;
     static Mesh[] bebenSiatki; static Mesh quad; static Mesh[,] kolumnaStart;
@@ -310,6 +310,7 @@ public static partial class BraxChampionsKasynoSprzet
         stal = Metal("stal_szczotkowana", new Color(.72f, .72f, .74f), .38f);
         czern = Metal("czarny_polysk", new Color(.03f, .03f, .035f), .16f, 0f);
         plastik = Metal("czarny_mat", new Color(.045f, .045f, .05f), .60f, 0f);
+        plastikSzary = Metal("szary_mat", new Color(.28f, .28f, .30f), .60f, 0f);
         glosnik = Metal("siatka_glosnika", new Color(.07f, .07f, .08f), .55f, .7f);
         kula = Metal("kula_zywica", new Color(.62f, .03f, .04f), .10f, 0f);
         skora = BraxChampionsFoundation.LibraryLeather("kasyno_skora_czarna", new Color(.30f, .52f, .70f)); Wnetrze(skora);

@@ -18,9 +18,6 @@ public sealed class BraxWinda : MonoBehaviour
 // preview records their configuration fields.
 namespace UnityEngine
 {
-    public enum RigidbodyInterpolation { None, Interpolate, Extrapolate }
-    public enum CollisionDetectionMode { Discrete, Continuous, ContinuousDynamic, ContinuousSpeculative }
-    public sealed class Rigidbody : Component { public float mass = 1f; public bool isKinematic; public RigidbodyInterpolation interpolation; public CollisionDetectionMode collisionDetectionMode; }
     public sealed class SphereCollider : Collider { public float radius = .5f; public Vector3 center; }
 }
 public sealed class BraxChampionsKregle : MonoBehaviour

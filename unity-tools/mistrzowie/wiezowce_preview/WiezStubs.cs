@@ -33,3 +33,10 @@ public sealed class BraxChampionsCar : UnityEngine.MonoBehaviour
 {
     public BraxChampionsHelikopter helikopter;
 }
+
+// The tower generator supplies the customer positions and screens. Live bets run in Unity.
+public sealed class BraxChampionsBukmacher : UnityEngine.MonoBehaviour
+{
+    public UnityEngine.Transform[] kasy;
+    public UnityEngine.Renderer[] ekrany;
+}

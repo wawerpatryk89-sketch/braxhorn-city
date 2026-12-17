@@ -187,7 +187,8 @@ namespace UnityEngine
         static byte B(float v) => (byte)Math.Max(0, Math.Min(255, (int)Math.Round(v * 255f)));
         public static implicit operator Color32(Color c) => new Color32(B(c.r), B(c.g), B(c.b), B(c.a)); } public enum TextureWrapMode { Repeat, Clamp } public enum FilterMode { Point, Bilinear, Trilinear }
     public class Shader : Object { public static Shader Find(string n) => new Shader { name = n }; }
-    public class Material : Object { public Material() { } public Material(Material m) { name = m.name; CopyPropertiesFromMaterial(m); }
+    public enum MaterialGlobalIlluminationFlags { None = 0 }
+    public class Material : Object { public MaterialGlobalIlluminationFlags globalIlluminationFlags; public Material() { } public Material(Material m) { name = m.name; CopyPropertiesFromMaterial(m); }
         public Color GetColor(string n) => n switch {
             "_SkyColor" => sky, "_GroundColor" => ground, "_EmissionColor" => emission,
             "_GlassF0" => glassF0, "_Color" => color, _ => default
@@ -221,6 +222,7 @@ namespace UnityEngine
     public class Component : Object { public GameObject gameObject; public Transform transform => gameObject.transform; public void SendMessage(string m, object v, SendMessageOptions o) { }
         public override string name { get => gameObject.name; set => gameObject.name = value; }
         public T GetComponent<T>() where T : Component => gameObject.GetComponent<T>();
+        public T GetComponentInChildren<T>(bool inactive = false) where T : Component => gameObject.GetComponentInChildren<T>(inactive);
         public T[] GetComponentsInChildren<T>(bool inactive) where T : Component => gameObject.All<T>();
         public T[] GetComponentsInChildren<T>() where T : Component => gameObject.All<T>(); }
     // The wheel bounds are measured in the parent frame, including the entire transform hierarchy.
@@ -233,6 +235,7 @@ namespace UnityEngine
     }
     public class Transform : Component {
         public int childCount => children.Count;
+        public Transform GetChild(int index) => children[index];
         public PreviewMatrix worldToLocalMatrix => new PreviewMatrix(InverseTransformPoint);
         public Transform parent; public readonly List<Transform> children = new List<Transform>();
         public Vector3 localPosition; public Quaternion localRotation = Quaternion.identity; public Vector3 localScale = Vector3.one;
@@ -247,6 +250,7 @@ namespace UnityEngine
         public void Rotate(Vector3 axis, float angle, Space space) { localRotation = localRotation * Quaternion.AngleAxis(angle, axis); }
         public void RotateAround(Vector3 point, Vector3 axis, float angle) { var q = Quaternion.AngleAxis(angle, axis); var p = position; position = point + q * (p - point); rotation = q * rotation; }
         public bool IsChildOf(Transform t) { for (var x = this; x != null; x = x.parent) if (x == t) return true; return false; }
+        public Vector3 InverseTransformDirection(Vector3 d) => Quaternion.Inverse(rotation) * d;
         public Vector3 TransformDirection(Vector3 d) { var l = localRotation * d; return parent == null ? l : parent.TransformDirection(l); }
         public Vector3 TransformPoint(Vector3 v) { var l = localPosition + localRotation * Vector3.Scale(localScale, v); return parent == null ? l : parent.TransformPoint(l); }
         public Vector3 TransformVector(Vector3 v) { var l = localRotation * Vector3.Scale(localScale, v); return parent == null ? l : parent.TransformVector(l); }
@@ -296,6 +300,18 @@ namespace UnityEngine
             return c;
         }
         public T GetComponent<T>() where T : Component => comps.OfType<T>().FirstOrDefault();
+        public T GetComponentInChildren<T>(bool inactive = false) where T : Component
+        {
+            var own = GetComponent<T>();
+            if (own != null) return own;
+            foreach (var child in transform.children)
+            {
+                if (!inactive && !child.gameObject.activeSelf) continue;
+                var found = child.GetComponentInChildren<T>(inactive);
+                if (found != null) return found;
+            }
+            return null;
+        }
         public T[] GetComponentsInChildren<T>(bool inactive) where T : Component => All<T>();
         public T[] GetComponentsInChildren<T>() where T : Component => All<T>();
         public T[] All<T>() where T : Component { var r = new List<T>(); void Walk(Transform t) { r.AddRange(t.gameObject.comps.OfType<T>()); foreach (var c in t.children.ToArray()) Walk(c); } Walk(transform); return r.ToArray(); } }
@@ -339,19 +355,55 @@ namespace UnityEngine
             for (int i = 0; i < normals.Length; i++) normals[i].Normalize();
         } }
     public class MeshFilter : Component { public Mesh sharedMesh; }
-    public class Collider : Component { public bool isTrigger; } public class BoxCollider : Collider { public Vector3 center, size; }
+    public class Collider : Component { public bool isTrigger; }
+    public class BoxCollider : Collider
+    {
+        public Vector3 center, size = Vector3.one;
+        public Bounds bounds
+        {
+            get
+            {
+                var box = new Bounds(transform.TransformPoint(center), Vector3.zero);
+                for (int i = 0; i < 8; ++i)
+                {
+                    var sign = new Vector3((i & 1) == 0 ? -1 : 1, (i & 2) == 0 ? -1 : 1, (i & 4) == 0 ? -1 : 1);
+                    box.Encapsulate(transform.TransformPoint(center + .5f * Vector3.Scale(size, sign)));
+                }
+                return box;
+            }
+        }
+    }
     public class MeshCollider : Collider { public Mesh sharedMesh; public bool convex; } public class CapsuleCollider : Collider { public Vector3 center; public float height, radius; public int direction; }
     public class Font : Object { public Material material = new Material { name = "font" }; } public enum TextAnchor { UpperLeft, UpperCenter, UpperRight, MiddleLeft, MiddleCenter, MiddleRight, LowerLeft, LowerCenter, LowerRight } public enum TextAlignment { Left, Center, Right }
     public static class Resources { public static T GetBuiltinResource<T>(string n) where T : Object, new() => new T { name = n }; public static T Load<T>(string n) where T : Object => null; }
     public class TextMesh : Component { public string text; public Font font; public int fontSize; public float characterSize; public TextAnchor anchor; public TextAlignment alignment; public Color color; }
     public enum LightType { Spot, Directional, Point } public enum LightShadows { None, Hard, Soft } public enum LightRenderMode { Auto, ForcePixel, ForceVertex }
-    public class Light : Behaviour { public float range, intensity; public LightType type; public Color color; public LightShadows shadows; public LightRenderMode renderMode; public float spotAngle; public int cullingMask; }
+    public class Light : Behaviour { public float range, intensity, bounceIntensity; public LightType type; public Color color; public LightShadows shadows; public LightRenderMode renderMode; public float spotAngle; public int cullingMask; }
     public class ReflectionProbe : Behaviour { public Rendering.ReflectionProbeMode mode; public int resolution, importance, cullingMask; public Vector3 size, center; public float intensity, nearClipPlane, farClipPlane; public bool boxProjection; public Texture customBakedTexture, bakedTexture; }
     public struct LOD { public LOD(float h, Renderer[] r) { } }
     public class LODGroup : Component { public void SetLODs(LOD[] l) { } public void RecalculateBounds() { } }
     public struct RaycastHit { public Vector3 point, normal; public Collider collider; public float distance; }
     public enum QueryTriggerInteraction { UseGlobal, Ignore, Collide }
     public static class Physics { public static void SyncTransforms() { }
+        // Preview flagpoles query a vertical capsule. Use the world AABB of each available box, without PhysX.
+        public static bool CheckCapsule(Vector3 a, Vector3 b, float radius, int mask, QueryTriggerInteraction query)
+        {
+            float Gap(float x, float y, float lo, float hi) => Math.Max(0f, Math.Max(lo - Math.Max(x, y), Math.Min(x, y) - hi));
+            foreach (var g in GameObject.Registry)
+            {
+                if (!g.activeSelf || (mask & (1 << g.layer)) == 0) continue;
+                foreach (var c in g.comps)
+                {
+                    if (!(c is BoxCollider box) || (box.isTrigger && query == QueryTriggerInteraction.Ignore)) continue;
+                    var bounds = box.bounds;
+                    var lo = bounds.min;
+                    var hi = bounds.max;
+                    var d = new Vector3(Gap(a.x,b.x,lo.x,hi.x), Gap(a.y,b.y,lo.y,hi.y), Gap(a.z,b.z,lo.z,hi.z));
+                    if (d.sqrMagnitude <= radius * radius) return true;
+                }
+            }
+            return false;
+        }
         public static float PreviewGroundY = -.25f * BraxClaudeOsiedle.K;   // the surface every downward ray finds (apartments: the plot foundation)
         public static bool Raycast(Vector3 o, Vector3 d, out RaycastHit h, float dist, int mask, QueryTriggerInteraction q) { h = new RaycastHit { point = new Vector3(o.x, PreviewGroundY, o.z), normal = Vector3.up }; return true; }
         public static RaycastHit[] RaycastAll(Vector3 o, Vector3 d, float dist, int mask, QueryTriggerInteraction q) => new[] { new RaycastHit { point = new Vector3(o.x, PreviewGroundY, o.z), normal = Vector3.up } }; }
@@ -442,6 +494,8 @@ namespace UnityEditor
     public static class GameObjectUtility { public static void SetStaticEditorFlags(GameObject g, StaticEditorFlags f) { } }
     public static class PrefabUtility
     {
+        // Preview instances retain the modified component in memory. There is no prefab file to save.
+        public static void RecordPrefabInstancePropertyModifications(Object target) { }
         public static GameObject SaveAsPrefabAssetAndConnect(GameObject g, string p, InteractionMode m) => g;
         public static GameObject SaveAsPrefabAsset(GameObject g, string p) { var asset = new GameObject(g.name); GameObject.Registry.Remove(asset); Tree(g.transform, asset.transform, false); return asset; }
         // A prefab instance in the preview is a stand-in with the template's empty transform tree (names + local TRS, no

@@ -17,7 +17,7 @@ public static partial class BraxChampionsFoundation
     [Serializable] public sealed class Building { public string id, name; public float x, z, w, d, height; }
     [Serializable] public sealed class Pavilion { public string id, name, sign, style; public float x, z, w, d, h; public bool walkIn; }
     [Serializable] public sealed class Pier { public string id, role; public float x, z, w, d; }
-    [Serializable] public sealed class Berth { public string id, kind, dock; public float x, z, length, width, accessX, accessZ, yaw; }
+    [Serializable] public sealed class Berth { public string id, kind, dock, model; public float x, z, length, width, accessX, accessZ, yaw; }
     [Serializable] public sealed class PalmBed { public float x, z, w, d; }
     [Serializable] public sealed class Furniture { public string kind; public float x, z; }
     [Serializable] public sealed class Opening { public float x0, x1; }
@@ -80,7 +80,12 @@ public static class BraxRegion
 public sealed class BraxVessel : MonoBehaviour
 {
     public string label; public float waterY, draft, length, width, maxSpeed, turnRate, accel, moorYaw; public bool sit;
-    public Vector3 seat, moor, wejscie;
+    public Vector3 seat, moor, wejscie, waterLip, wejscieZKei, wyjscie;
+    public bool hipsSeat, pokladChodzony, waterBoard, waterLadder, sterZRufy;
+    public float wGlabPlatformy = .5f, odsuniecieDrabinki, kolysanie = 1f, koloKat = 110f;
+    public Transform leftGrip, rightGrip, kolo;
+    public Transform[] sruby = Array.Empty<Transform>();
+    public string kodYachtClub;
 }
 public sealed class BraxCitySignText : MonoBehaviour { }
 namespace UnityEngine { public class DisallowMultipleComponentAttribute : System.Attribute { }

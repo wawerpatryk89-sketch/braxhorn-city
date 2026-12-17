@@ -50,3 +50,20 @@ public static class BraxChampionsHarbour
     public static Material Nakladka(Material m) => m;     // the depth offset of paint: nothing to draw differently in the preview
 }
 public sealed class BraxTelewizor : MonoBehaviour { public bool wlaczony = true, pion, maMiejsce; public float zasieg = 14f, zasiegPrzycisku = 3.2f; public Material obraz, wylaczony; public int start; public Vector3 srodekLokalny, przodLokalny = Vector3.forward; }
+
+public sealed class BraxChampionsHotel : MonoBehaviour
+{
+    public Transform recepcja, korzen;
+    public int pietroOd, pietroDo, pokoiNaPietrze;
+    public float scianaPokoi;
+}
+// The mesh dump includes the basin and counter. Unity adds the jet effects and imported bottles.
+public static class BraxChampionsFontannaWoda
+{
+    public static GameObject Misa(Transform parent, string nazwa, Vector3 c, float unit, float rMisy,
+        float yMisy, float rCzaszy, float yCzaszy, float yDyszy, float wys) => null;
+}
+public static class BraxChampionsAlkohol
+{
+    public static int Wzdluz(Transform parent, Vector3 a, Vector3 e, float wys, string miejsce, int co = 1) => 0;
+}
