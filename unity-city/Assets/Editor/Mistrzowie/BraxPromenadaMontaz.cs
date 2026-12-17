@@ -51,6 +51,31 @@ public static partial class BraxPromenadaMontaz
         t.SetParent(p,false);t.localPosition=point;t.localRotation=Quaternion.Euler(pitch,0,0);
         var box=t.gameObject.AddComponent<BoxCollider>();box.size=size;return box;
     }
+    static void BiuroWawer(Transform city)
+    {
+        // Podest -0,025 m w modelu. Próg na wysokości 0,181 m.
+        var root=Site(city,"PROMENADA | WAWER Nieruchomości Premium",new Vector3(801.5f,.185f,-104.136f));
+        var asset=AssetDatabase.LoadAssetAtPath<GameObject>("Assets/WawerSalon/WAWER_Salon_Premium.glb");
+        if (!asset) throw new InvalidOperationException("Brak modelu WAWER Premium");
+        var model=Object.Instantiate(asset,root,false).transform;
+        model.SetLocalPositionAndRotation(Vector3.zero,Quaternion.Euler(0,180,0));
+        model.localScale=Vector3.one;
+        foreach (var t in model.GetComponentsInChildren<Transform>(true))
+            GameObjectUtility.SetStaticEditorFlags(t.gameObject,0);
+        foreach (var c in model.GetComponentsInChildren<Collider>(true)) Object.DestroyImmediate(c);
+        var salon=WawerSalonEditor.Przygotuj(root,model);
+        if (!salon.ResolveDoors()) throw new InvalidOperationException("Nieprawidłowe drzwi WAWER Premium");
+        var seats=root.Find("Seats");
+        if (!seats || seats.childCount!=15) throw new InvalidOperationException("Niekompletne siedziska WAWER Premium");
+        foreach (Transform t in seats)
+        {
+            var seat=t.gameObject.AddComponent<BraxSeat>();
+            seat.surfaceY=t.position.y;
+            seat.label="WAWER NIERUCHOMOŚCI";
+        }
+        Debug.Log("MM_WAWER_PREMIUM miejsca=15 drzwi=2 Z5 bez ofert");
+    }
+
     public static void Zbuduj(Transform city)
     {
         var all=JsonUtility.FromJson<Points>(Load<TextAsset>("Boxer/Promenada.json").text).positions;
@@ -108,6 +133,7 @@ public static partial class BraxPromenadaMontaz
         if(!service.speedsterMahon || !service.gtHeban)
             throw new InvalidOperationException("Yacht Club – brak oryginałów L04/L09 z motorowki_02");
         office.gameObject.AddComponent<BraxPromenadaKlient>();
+        BraxChampionsFoundation.Optional("WAWER Nieruchomości Premium",()=>BiuroWawer(city));
         Braxhorn.Flora32.Flora32Builder.Posadz(city,10);
         Debug.Log("MM_PROMENADA boxer=3 szafki=40 przebieralnie=8 prysznice=8 riva=1 beachBar=1 miejsca=24 yachtClub=1");
     }

@@ -46,11 +46,7 @@ public static class WawerSalonEditor
             model.transform.localScale = Vector3.one;
             if (model.GetComponentInChildren<Collider>(true))
                 throw new InvalidOperationException("Wyłącz generowanie kolizji przy imporcie GLB i ponów import.");
-            CheckDoor(root.transform, model.transform, "Door_L", -1.15f);
-            CheckDoor(root.transform, model.transform, "Door_R",  1.15f);
-            Geometry(root.transform);
-
-            root.AddComponent<WawerSalon>();
+            Przygotuj(root.transform, model.transform);
             var prefab = PrefabUtility.SaveAsPrefabAsset(root, path, out saved);
             if (!saved) throw new InvalidOperationException("Nie zapisano prefabu.");
             Selection.activeObject = prefab;
@@ -65,6 +61,15 @@ public static class WawerSalonEditor
         {
             EditorSceneManager.ClosePreviewScene(preview);
         }
+    }
+
+    // Wspólna konfiguracja dla budowy miasta i ręcznego zapisu prefabu.
+    public static WawerSalon Przygotuj(Transform root, Transform model)
+    {
+        CheckDoor(root, model, "Door_L", -1.15f);
+        CheckDoor(root, model, "Door_R",  1.15f);
+        Geometry(root);
+        return root.gameObject.AddComponent<WawerSalon>();
     }
 
     static string FreePath(string requested)

@@ -41,6 +41,8 @@ public sealed class WawerSalon : MonoBehaviour
     Transform Actor()
     {
         if (player && player.gameObject.activeInHierarchy) return player;
+        var gracz = BraxChampionsGry.Gracz;
+        if (gracz && gracz.isActiveAndEnabled) return gracz.transform;
         if (taggedPlayer && taggedPlayer.gameObject.activeInHierarchy) return taggedPlayer;
         if (Time.unscaledTime < nextSearch) return null;
         nextSearch = Time.unscaledTime + 4f;

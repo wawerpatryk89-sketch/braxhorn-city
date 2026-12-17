@@ -79,10 +79,14 @@ PROM_BASE=[(138.55,-108,30.5,17.3),(294.5,-108,24,18),(324.83,-105.36,21.34,11.7
            (565,-108,70,18),(913,-108,28,18)]
 PROM_LINKS=[(152.30,-120,3,12),(304.70,-120,3.6,12),(601.75,-120,3.5,12),(926,-120,3,12)]
 PROM_MED=[(326.83,-108.25,17.93,2.89),(341.82,-120,2.94,11.75)]
-PROM_EDGES=PROM_BASE+PROM_LINKS+PROM_MED
+# WAWER na wschód od placu zabaw. Front podestu styka się z promenadą.
+# Rzeczywisty obrys płyt z WawerSalonEditor, bez wycinania trawnika pod okapem.
+WAWER_BASE=[(795.385,-117.261,12.23,26.25),(795.16,-120.0,12.68,2.914)]
+PROM_EDGES=PROM_BASE+PROM_LINKS+PROM_MED+WAWER_BASE
 
 def zone(x,z):
  if -120<z<-90 and 135<x<960:
+  if any(inside((x,z),p) for p in WAWER_BASE):return 'plot_base'
   if any(inside((x,z),p) for p in PROM_LINKS):return None
   if any(inside((x,z),p) for p in PROM_MED):return 'paving'
   if any(inside((x,z),p) for p in DZIALKI_ZA_BUDKAMI):
