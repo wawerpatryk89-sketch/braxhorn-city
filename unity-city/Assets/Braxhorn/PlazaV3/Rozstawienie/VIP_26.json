@@ -1,0 +1,141 @@
+{
+  "nominalMeters": true,
+  "water": "-Z",
+  "capacity": 26,
+  "minimumGapAABB": 1.082,
+  "minimumServiceCenterGap": 0.482,
+  "instances": [
+    {
+      "instanceId": "VIP_Daybed_01",
+      "model": "Daybed",
+      "pos": [
+        -14.7175,
+        0,
+        -3.12
+      ],
+      "yaw": 0,
+      "seats": 2
+    },
+    {
+      "instanceId": "VIP_Daybed_02",
+      "model": "Daybed",
+      "pos": [
+        -8.9675,
+        0,
+        -3.12
+      ],
+      "yaw": 0,
+      "seats": 2
+    },
+    {
+      "instanceId": "VIP_Daybed_03",
+      "model": "Daybed",
+      "pos": [
+        -3.2175,
+        0,
+        -3.12
+      ],
+      "yaw": 0,
+      "seats": 2
+    },
+    {
+      "instanceId": "VIP_Daybed_04",
+      "model": "Daybed",
+      "pos": [
+        2.5325,
+        0,
+        -3.12
+      ],
+      "yaw": 0,
+      "seats": 2
+    },
+    {
+      "instanceId": "VIP_Daybed_05",
+      "model": "Daybed",
+      "pos": [
+        8.2825,
+        0,
+        -3.12
+      ],
+      "yaw": 0,
+      "seats": 2
+    },
+    {
+      "instanceId": "VIP_Daybed_06",
+      "model": "Daybed",
+      "pos": [
+        14.0325,
+        0,
+        -3.12
+      ],
+      "yaw": 0,
+      "seats": 2
+    },
+    {
+      "instanceId": "VIP_Cabana_01",
+      "model": "Cabana",
+      "pos": [
+        -14.375225,
+        0,
+        3.1
+      ],
+      "yaw": 0,
+      "seats": 2
+    },
+    {
+      "instanceId": "VIP_Cabana_02",
+      "model": "Cabana",
+      "pos": [
+        -8.625225,
+        0,
+        3.1
+      ],
+      "yaw": 0,
+      "seats": 2
+    },
+    {
+      "instanceId": "VIP_Royal_01",
+      "model": "Royal",
+      "pos": [
+        -2.76725,
+        0,
+        3.1
+      ],
+      "yaw": 0,
+      "seats": 3
+    },
+    {
+      "instanceId": "VIP_Royal_02",
+      "model": "Royal",
+      "pos": [
+        2.98275,
+        0,
+        3.1
+      ],
+      "yaw": 0,
+      "seats": 3
+    },
+    {
+      "instanceId": "VIP_Cabana_03",
+      "model": "Cabana",
+      "pos": [
+        8.624775,
+        0,
+        3.1
+      ],
+      "yaw": 0,
+      "seats": 2
+    },
+    {
+      "instanceId": "VIP_Cabana_04",
+      "model": "Cabana",
+      "pos": [
+        14.374775,
+        0,
+        3.1
+      ],
+      "yaw": 0,
+      "seats": 2
+    }
+  ]
+}

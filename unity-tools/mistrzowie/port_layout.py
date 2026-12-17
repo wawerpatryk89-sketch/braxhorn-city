@@ -48,6 +48,7 @@ def shoreline(x):
     return -163.0+(deep+163.0)*blend
 
 
+PLAZA_V3=json.loads(Path(__file__).with_name("plaza_v3_podloze.json").read_text())
 def beach_height(x,z):
     """Natural shore gradient: dry golden high beach -> gently wet sand."""
     shore=shoreline(x)
@@ -57,7 +58,11 @@ def beach_height(x,z):
     # x-dependent large-scale dune undulation fades to zero at the seams.
     shore_roll=0.034*math.sin(x*.045)*math.sin(z*.082)*math.sin(math.pi*t)
     # Sand below shallow wash, but without a steep underwater step.
-    return .16+(-2.10-.16)*(t**1.32)+shore_roll
+    y=.16+(-2.10-.16)*(t**1.32)+shore_roll
+    for cx,cz,rx,rz,deck in PLAZA_V3:
+        gap=max(abs(x-cx)-rx,abs(z-cz)-rz)
+        if gap<3: y+= (deck-y)*(1-smoothstep(gap/3))
+    return y
 
 
 def pier(x0,x1,z0,z1,role,name):

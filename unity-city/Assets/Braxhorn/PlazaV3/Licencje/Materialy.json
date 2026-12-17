@@ -1,0 +1,20 @@
+{
+  "textures": {
+    "Teak": "https://polyhaven.com/a/dark_wood",
+    "Walnut": "https://polyhaven.com/a/wood_table_001",
+    "Honey": "https://polyhaven.com/a/bamboo_veneer",
+    "Bark": "https://polyhaven.com/a/palm_tree_bark",
+    "Limestone": "https://polyhaven.com/a/marble_01",
+    "Lime": "BRAXHORN procedural leaf",
+    "Jade": "BRAXHORN procedural leaf",
+    "Emerald": "BRAXHORN procedural leaf",
+    "Sand": "https://polyhaven.com/a/sand_01",
+    "Cegla": "https://polyhaven.com/a/red_brick_03",
+    "Cokol": "https://polyhaven.com/a/beige_wall_001",
+    "Flax": "BRAXHORN_Beach_Bar.glb, warianty barwne z mapy tkaniny",
+    "Cane": "BRAXHORN_Beach_Bar.glb, plecionka"
+  },
+  "notes": "Mapy Poly Haven CC0. Drewno, kamień, tkanina, plecionka i zieleń z modelu BRAXHORN_Beach_Bar.glb. Piasek w scenach demonstracyjnych. Pliki map pobrane z wcześniejszych zasobów BRAXHORN.",
+  "actor": "Model kelner_de8be122 z BRAXHORN_Postacie_plaza_i_nowa_osemka.zip z biblioteki właściciela, zmodyfikowany w Blenderze. Zgodność szkieletu mixamorig według R03 z BRAXHORN_Ratownictwo_V3.zip. Siatki ratowników nie są używane. Nowe akcesoria, mimika i animacje dla sprzedawcy.",
+  "usage": "Materiały do wewnętrznego wykorzystania w BRAXHORN zgodnie z prawami do zasobów źródłowych. Dokumentacja źródłowa zewnętrznych licencji modelu kelnera nie była przedmiotem audytu."
+}

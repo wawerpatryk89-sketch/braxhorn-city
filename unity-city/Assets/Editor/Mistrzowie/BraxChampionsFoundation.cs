@@ -381,6 +381,7 @@ public static class BraxChampionsFoundation
             // Original first-city tower and R1-size loungers. No staff/visitors.
             BraxChampionsBeachFurnishings.Build(root);
             BraxPromenadaMontaz.Zbuduj(root);
+            BraxPromenadaMontaz.PlazaV3(root);
             // Place the ORIGINAL user-library yacht, Riva and jetski models.
             // No fabricated cruise/ferry vessel is allowed without its source.
             int boats=BraxChampionsHarbour.PlaceOriginalFleet(root,d.berths,d.piers,d.openings);

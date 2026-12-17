@@ -1,0 +1,67 @@
+using System;
+using System.Linq;
+using UnityEngine;
+using UnityEditor;
+using Braxhorn.Plaza;
+
+public static partial class BraxPromenadaMontaz
+{
+    [Serializable] sealed class PlazaSite
+    {
+        public string id=null,model=null;
+        public float x=0,y=0,z=0,yaw=0;
+    }
+    [Serializable] sealed class PlanPlazy { public PlazaSite[] instances=null,route=null; }
+    public static void PlazaV3(Transform city)
+    {
+        var data=JsonUtility.FromJson<PlanPlazy>(Load<TextAsset>("PlazaV3/Rozstawienie/Miasto.json").text);
+        if(data.instances.Length!=17 || data.instances.Select(p=>p.id).Distinct().Count()!=17 || data.route.Length!=26)
+            throw new InvalidOperationException("Niepełna plaża V3");
+        var route=new GameObject("PLAŻA | trasa Luki").transform;
+        route.SetParent(city,false);
+        foreach(var p in data.instances)
+        {
+            var t=Site(city,"PLAŻA V3 | "+p.id,new Vector3(p.x,p.y,p.z));
+            t.rotation=Quaternion.Euler(0,p.yaw,0);
+            Model(t,"PlazaV3/Modele/"+p.model);
+            var unit=t.gameObject.AddComponent<BraxPlaza>();
+            unit.layout=Load<TextAsset>("PlazaV3/Dane/"+p.model+".json");
+            unit.instanceId=p.id;
+            var bridge=t.gameObject.AddComponent<BraxPlazaGracz>();
+            if(p.model=="Sunset")
+            {
+                var dj=t.gameObject.AddComponent<AudioSource>();
+                dj.clip=AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsPuls.MuzykaPlik);
+                if(!dj.clip)throw new InvalidOperationException("Sunset – brak muzyki miejskiej.");
+                dj.playOnAwake=false;dj.spatialBlend=1;dj.minDistance=4*K;dj.maxDistance=32*K;
+                dj.rolloffMode=AudioRolloffMode.Linear;dj.volume=.42f;unit.music=dj;
+            }
+            if(p.model!="Wozek")continue;
+            unit.route=data.route.Select((pt,i)=>{
+                var next=new GameObject("Luca "+i).transform;
+                next.SetParent(route,false);next.position=new Vector3(pt.x,p.y,pt.z)*K;
+                return next;
+            }).ToArray();
+            unit.vendor=new GameObject("Luca").transform;
+            unit.vendor.SetParent(t,false);
+            var person=Model(unit.vendor,"PlazaV3/Modele/Sprzedawca");
+            unit.vendorHead=person.GetComponentsInChildren<Transform>(true).Single(q=>q.name.EndsWith(":Head")||q.name=="Head");
+            foreach(var anim in person.GetComponentsInChildren<Animator>(true))anim.enabled=false;
+            foreach(var anim in person.GetComponentsInChildren<Animation>(true))anim.enabled=false;
+            bridge.luca=person.gameObject;
+            var clips=AssetDatabase.LoadAllAssetsAtPath(Root+"PlazaV3/Modele/Sprzedawca.glb").OfType<AnimationClip>().ToArray();
+            bridge.clips=BraxPlazaGracz.Poses.Select(n=>clips.Single(c=>c.name==n || c.name.EndsWith("/"+n,StringComparison.Ordinal))).ToArray();
+            var speech=unit.vendor.gameObject.AddComponent<BraxSprzedawcaGlos>();
+            speech.postac=person;
+            speech.glos=unit.vendorHead.gameObject.AddComponent<AudioSource>();
+            speech.glos.playOnAwake=false;speech.glos.spatialBlend=1;
+            string[] lines={"Wolanie_01","Wolanie_02","Wolanie_03","Wolanie_04","Wolanie_05","Powitanie","Podanie"};
+            for(int i=0;i<lines.Length;i++)
+            {
+                string source="PlazaV3/Audio/Sprzedawca/"+lines[i];
+                speech.nagrania[i]=Load<AudioClip>(source+".wav");speech.czasy[i]=Load<TextAsset>(source+".json");
+            }
+        }
+        Debug.Log("MM_PLAZA V3 VIP 26 miejsc, hamaki 2, Widok 1, Sunset 1, Luca V3 1");
+    }
+}

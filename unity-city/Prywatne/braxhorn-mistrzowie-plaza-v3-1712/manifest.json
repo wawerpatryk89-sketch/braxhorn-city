@@ -1,0 +1,143 @@
+{
+ "source": "Miasto Mistrzów • materiały właściciela 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "29d3bd673cf90d6e2215da64373486a51500c9ca92f115825b3e34d5b6178f88",
+ "cmsSha256": "6561db1acdf203f131f755444e0b5dcb803515314c48aac999bf98976a52cb18",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "28df1243665e299f8019b5fec7c1ed608f3b52bd814ae711aaf4aa7969d0d136"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "039f0f8600cb5f0f98e988e1c57c92c5a9a5cf80fc80c3ba1988aa399ccf0b86"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 3145728,
+   "sha256": "6becbd82671c116324c364ae9d189de8c34ae40475a80e700e7f0ea388284b4f"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 3145728,
+   "sha256": "526787d09275c092df49006c548dcfe162a3596542c0dca6b3bdec0ce5add81b"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 3145728,
+   "sha256": "8cf4a178dd416ff3b73cac3ea8c7ef5ea4ce8db6dcbd822acd5633b82566a74f"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 3145728,
+   "sha256": "ec4cbae1118d420748e67bc508b04b4f684f595ad1ec5c1e698386760e33c2be"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 3145728,
+   "sha256": "6c8bbdb4ed118eca95771092601eccae18433c474fa85c4f3adb87272ded58c0"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 3145728,
+   "sha256": "5391679b3cde272dc05e4f4e0789d8ec0a681e45b4a653c3d7bc3a9a2e1b8437"
+  },
+  {
+   "name": "part-008.cms",
+   "bytes": 3145728,
+   "sha256": "4022adda0fe75b5be132de7be14fd9d6b8f8eb339be495c6e1c220bc66cfaf5a"
+  },
+  {
+   "name": "part-009.cms",
+   "bytes": 3145728,
+   "sha256": "a2c8ccd55640a1b7c47f76c508b071a4b871c3f734764cbff0cc2b30eae499a2"
+  },
+  {
+   "name": "part-010.cms",
+   "bytes": 3145728,
+   "sha256": "0c98eaec31b1c4b9962620eabcfd12553778c9762be22150ba9fda9431bcbbf1"
+  },
+  {
+   "name": "part-011.cms",
+   "bytes": 3145728,
+   "sha256": "25709b5e4491c7e7754dd857cd37a43fa4be7474382746310a0e62fb623f5583"
+  },
+  {
+   "name": "part-012.cms",
+   "bytes": 3145728,
+   "sha256": "88d6c7f4aec7bd81a15f0773bdf542d627ba2b35a32b18bdb8163a7d9e35052d"
+  },
+  {
+   "name": "part-013.cms",
+   "bytes": 3145728,
+   "sha256": "ce243b12843340389d802beb945444645cb1c6a1b7a4671d51a9d7ba0149633c"
+  },
+  {
+   "name": "part-014.cms",
+   "bytes": 3145728,
+   "sha256": "95ad1920399a10c3b4b9dd75280670016e982bee95fac176006a9a009bba35a9"
+  },
+  {
+   "name": "part-015.cms",
+   "bytes": 3145728,
+   "sha256": "3ef69d8462dcaa7e4135fae9533b5f56fac0bb8c02a0ff1099028e6a76c75ca9"
+  },
+  {
+   "name": "part-016.cms",
+   "bytes": 3145728,
+   "sha256": "f2db8a154267d2877311900aafd73b465b29b1eb69c401e1ea6b1880e4174d90"
+  },
+  {
+   "name": "part-017.cms",
+   "bytes": 3145728,
+   "sha256": "cbcaf0316a3ca2bae7806b1d3094121131ae7db10160ea63e5edcedff57517b0"
+  },
+  {
+   "name": "part-018.cms",
+   "bytes": 3145728,
+   "sha256": "029f0a8cbdd066973ecde559a82688ceede0ebaf73909df2104fd9333f90b888"
+  },
+  {
+   "name": "part-019.cms",
+   "bytes": 3145728,
+   "sha256": "43c91290272de86ad324e34e1306f85c361ca8201ac575f823cc00f2e2f874eb"
+  },
+  {
+   "name": "part-020.cms",
+   "bytes": 3145728,
+   "sha256": "adf48a915848cec270d2ddb05aa03e9b3188e12a68930349f0816e280edee676"
+  },
+  {
+   "name": "part-021.cms",
+   "bytes": 2795365,
+   "sha256": "1907b3c6df34cb0b8e6052392371faa6941860608ff9a6947f8d908152b104c7"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/PlazaV3/Audio/Sprzedawca/Podanie.wav": "5b0bf48a0ef9f60ba91d9df6472539b62daa0a5658aae399c944172c20f17f35",
+  "Assets/Braxhorn/PlazaV3/Audio/Sprzedawca/Powitanie.wav": "98fb9bc12e2d8494bc57e47d09fc2bf21e6a96a5e8848aacc8d4ece9fbbaaa5d",
+  "Assets/Braxhorn/PlazaV3/Audio/Sprzedawca/Wolanie_01.wav": "0d0d4cb17179068402dcd38f2f303dfb09e68a2b39e32ee2ed3dc587be840f45",
+  "Assets/Braxhorn/PlazaV3/Audio/Sprzedawca/Wolanie_02.wav": "74129ff221bba8fdf7534952bc5471f7c863d8a1052e5252fb4d822534a76b28",
+  "Assets/Braxhorn/PlazaV3/Audio/Sprzedawca/Wolanie_03.wav": "a1dc3166697177479dbfc3743b500db11f713ab3b3eb1609f009a6da70dbe2ca",
+  "Assets/Braxhorn/PlazaV3/Audio/Sprzedawca/Wolanie_04.wav": "9fcd2c622e4bd817e6f31021b7ea840ef11d79b003a8afed54841f80ba309e85",
+  "Assets/Braxhorn/PlazaV3/Audio/Sprzedawca/Wolanie_05.wav": "89e40e690d4261556e30f1ae4fd0cab3fbd2149a215e5cb125a78b56d0bd3f19",
+  "Assets/Braxhorn/PlazaV3/LOD1/Cabana_LOD1.glb": "a414a36d7afad6fd19cdbb4ff9bbbd8c73d47a4afbf86a342c2209915da42134",
+  "Assets/Braxhorn/PlazaV3/LOD1/Daybed_LOD1.glb": "36f8a4df8e61957bb0ddc61acf4b82727190800135e3bf58319b055879ae4ff2",
+  "Assets/Braxhorn/PlazaV3/LOD1/Hamak_LOD1.glb": "6378639c442f44f16c7232b025512f28f57e3ff705667a80dba6afc77cf9fc00",
+  "Assets/Braxhorn/PlazaV3/LOD1/Royal_LOD1.glb": "5b5c8fe1fd4e852d0fd4ed79eb9ca1890dcf6670379fdfe49af254f4a161a6aa",
+  "Assets/Braxhorn/PlazaV3/LOD1/Sunset_LOD1.glb": "1297bc0fb0f98a9e8c3eb939fc8a3a8f04d33d8cf7334f97a4785fc2b8af8304",
+  "Assets/Braxhorn/PlazaV3/LOD1/Widok_LOD1.glb": "ac7c1350ef8aca984f179d1c2cf6f0020fd75ecfe3418123917673dab083f669",
+  "Assets/Braxhorn/PlazaV3/LOD1/Wozek_LOD1.glb": "e6a4b76519a23631753e31d80736e7c92c38c152a01f7d99d1109bd79da1847a",
+  "Assets/Braxhorn/PlazaV3/Modele/Cabana.glb": "594bf4a07f05e425ef67abf4315609829050f0d6d18747bfeed7bd47a4c7b4d5",
+  "Assets/Braxhorn/PlazaV3/Modele/Daybed.glb": "f0e0306c34fe223b2d12ce602407089617e77a750ccf5756ec29dfb25f87ed66",
+  "Assets/Braxhorn/PlazaV3/Modele/Hamak.glb": "2e8c5944cae249015b34031aa4877752c335e7f904ecd7396bac0615c75b09b0",
+  "Assets/Braxhorn/PlazaV3/Modele/Royal.glb": "a15f869c6a54480a0c0d4ccca74155e9419737283ab18501b485ebf851fad904",
+  "Assets/Braxhorn/PlazaV3/Modele/Sprzedawca.glb": "4666f10e212758e6e9161eac9a105b70ce757ef4608a19614e7be3baf083cc51",
+  "Assets/Braxhorn/PlazaV3/Modele/Sunset.glb": "7413f510b71a64413048a2d4a476ed5c13938688eedcfbfaffb4cc026f0dc84d",
+  "Assets/Braxhorn/PlazaV3/Modele/Widok.glb": "c4fa913a2dcc656f7eb479a91f7497881f01d7feba986144ff5014b79bca6350",
+  "Assets/Braxhorn/PlazaV3/Modele/Wozek.glb": "c5ae54bff26ad93fb1ec1890c884a35d1de5a0cf6a65fec4714e77cf0849339d"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

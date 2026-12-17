@@ -1,0 +1,304 @@
+{
+ "id": "Wozek",
+ "boxes": [
+  {
+   "id": "Szafka",
+   "center": [
+    0,
+    0.666,
+    0
+   ],
+   "size": [
+    2.04,
+    0.815,
+    1.022
+   ],
+   "yaw": 0.0
+  },
+  {
+   "id": "Uchwyt",
+   "center": [
+    1.129,
+    0.875,
+    0
+   ],
+   "size": [
+    0.267,
+    0.199,
+    0.63
+   ],
+   "yaw": 0.0
+  },
+  {
+   "id": "OsGlowna",
+   "center": [
+    -0.563,
+    0.384,
+    0
+   ],
+   "size": [
+    0.762,
+    0.763,
+    1.184
+   ],
+   "yaw": 0.0
+  },
+  {
+   "id": "OsPodpory",
+   "center": [
+    0.726,
+    0.142,
+    0
+   ],
+   "size": [
+    0.275,
+    0.276,
+    0.791
+   ],
+   "yaw": 0.0
+  },
+  {
+   "id": "Witryna",
+   "center": [
+    -0.312,
+    1.304,
+    -0.103
+   ],
+   "size": [
+    1.063,
+    0.471,
+    0.64
+   ],
+   "yaw": 0.0
+  },
+  {
+   "id": "Koszyk",
+   "center": [
+    0.529,
+    1.176,
+    -0.237
+   ],
+   "size": [
+    0.514,
+    0.209,
+    0.362
+   ],
+   "yaw": 0.0
+  },
+  {
+   "id": "Napoje",
+   "center": [
+    0.633,
+    1.239,
+    0.176
+   ],
+   "size": [
+    0.426,
+    0.332,
+    0.352
+   ],
+   "yaw": 0.0
+  },
+  {
+   "id": "Terminal",
+   "center": [
+    0.318,
+    1.194,
+    -0.474
+   ],
+   "size": [
+    0.138,
+    0.245,
+    0.149
+   ],
+   "yaw": 0.0
+  }
+ ],
+ "anchors": [
+  {
+   "id": "Push",
+   "kind": "push",
+   "pos": [
+    1.765,
+    0.0,
+    0.0
+   ],
+   "yaw": -90
+  },
+  {
+   "id": "UchwytL",
+   "kind": "hand",
+   "pos": [
+    1.242,
+    0.964,
+    -0.19
+   ],
+   "yaw": -90
+  },
+  {
+   "id": "UchwytP",
+   "kind": "hand",
+   "pos": [
+    1.242,
+    0.964,
+    0.19
+   ],
+   "yaw": -90
+  },
+  {
+   "id": "Vendor",
+   "kind": "vendor",
+   "pos": [
+    0.27,
+    0.0,
+    0.887
+   ],
+   "yaw": 180
+  },
+  {
+   "id": "Customer",
+   "kind": "customer",
+   "pos": [
+    0.18,
+    0.0,
+    -1.043
+   ],
+   "yaw": 0
+  }
+ ],
+ "motions": [
+  {
+   "name": "KoloGlowne_L",
+   "kind": "wheel",
+   "pos": [
+    -0.563,
+    0.384,
+    -0.549
+   ],
+   "axis": "Y",
+   "amount": 0.384,
+   "seconds": 3
+  },
+  {
+   "name": "KoloGlowne_P",
+   "kind": "wheel",
+   "pos": [
+    -0.563,
+    0.384,
+    0.549
+   ],
+   "axis": "Y",
+   "amount": 0.384,
+   "seconds": 3
+  },
+  {
+   "name": "KoloPodpory_L",
+   "kind": "wheel",
+   "pos": [
+    0.726,
+    0.137,
+    -0.346
+   ],
+   "axis": "Y",
+   "amount": 0.137,
+   "seconds": 3
+  },
+  {
+   "name": "KoloPodpory_P",
+   "kind": "wheel",
+   "pos": [
+    0.726,
+    0.137,
+    0.346
+   ],
+   "axis": "Y",
+   "amount": 0.137,
+   "seconds": 3
+  }
+ ],
+ "limitsBlender": [
+  [
+   -1.1309999227523804,
+   -0.7360000014305115,
+   0.0
+  ],
+  [
+   1.2719999551773071,
+   0.6518365740776062,
+   2.4590001106262207
+  ]
+ ],
+ "lampsBlenderXYZ": [
+  [
+   [
+    0,
+    -0.112,
+    2.114
+   ],
+   17,
+   0.98,
+   [
+    0,
+    0,
+    1.07
+   ]
+  ]
+ ],
+ "signs": [
+  {
+   "text": "LODY",
+   "position": [
+    0.473,
+    -0.491,
+    0.715
+   ],
+   "width": 0.588,
+   "height": 0.155,
+   "face": "serif"
+  },
+  {
+   "text": "NAPOJE • OWOCE",
+   "position": [
+    0.474,
+    -0.489,
+    0.548
+   ],
+   "width": 0.624,
+   "height": 0.051,
+   "face": "sans"
+  },
+  {
+   "text": "LODY",
+   "position": [
+    -1.127,
+    0,
+    2.291
+   ],
+   "width": 0.479,
+   "height": 0.1,
+   "face": "serif"
+  },
+  {
+   "text": "LODY",
+   "position": [
+    1.127,
+    0,
+    2.291
+   ],
+   "width": 0.479,
+   "height": 0.1,
+   "face": "serif"
+  },
+  {
+   "text": "BRAXHORN",
+   "position": [
+    0,
+    -0.727,
+    2.127
+   ],
+   "width": 1.192,
+   "height": 0.142,
+   "face": "serif"
+  }
+ ]
+}
