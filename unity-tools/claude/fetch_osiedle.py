@@ -129,6 +129,57 @@ def save_set(d: pathlib.Path, color: Image.Image, normal: Image.Image, rough: Im
         Image.merge("RGB", (occlusion, r, m)).save(d / "arm.png")
 
 
+def grass004_maps(required_edge: int, downloader=get):
+    """Zwróć Grass004 bez ponownego pobierania, jeśli jest w paczce CC0.
+
+    Job ``cc0-assets`` dostarcza ten sam materiał ambientCG jako 2K PBR w
+    ``PolyHaven/textures/grass004``.  Kontynuacja R1 ma najpierw użyć tej
+    zweryfikowanej paczki.  Sieć jest zapasem wyłącznie wtedy, gdy lokalnego
+    kompletu nie ma albo byłby mniejszy od już istniejącego materiału osiedla.
+    """
+    shared = ROOT.parent / "PolyHaven" / "textures" / "grass004"
+    try:
+        with Image.open(shared / "diffuse.jpg") as source:
+            color = source.convert("RGB")
+        with Image.open(shared / "normal.jpg") as source:
+            normal = source.convert("RGB")
+        with Image.open(shared / "arm.jpg") as source:
+            arm = source.convert("RGB")
+        if color.size != normal.size or color.size != arm.size:
+            raise ValueError("niespójne wymiary map")
+        if max(color.size) < required_edge:
+            raise ValueError(f"{max(color.size)} px < wymagane {required_edge} px")
+        ao, rough, metal = arm.split()
+        print(f"TEX grass004: wspólna paczka CC0 {max(color.size)} px (bez pobierania)")
+        return color, normal, rough, metal, ao
+    except (OSError, ValueError) as exc:
+        print(f"TEX grass004: lokalna paczka CC0 niedostępna: {exc}")
+
+    quality = "4K" if required_edge > 2048 else "2K"
+    data = downloader(f"https://ambientcg.com/get?file=Grass004_{quality}-JPG.zip")
+    with zipfile.ZipFile(io.BytesIO(data)) as archive:
+        names = archive.namelist()
+
+        def member(token):
+            for name in names:
+                if token in name and name.lower().endswith((".jpg", ".png")):
+                    with Image.open(io.BytesIO(archive.read(name))) as source:
+                        return source.convert("RGB")
+            return None
+
+        color = member("_Color")
+        normal = member("_NormalGL")
+        rough = member("_Roughness")
+        ao = member("_AmbientOcclusion")
+    if color is None or normal is None or rough is None:
+        raise RuntimeError("Grass004: brak map: " + ", ".join(names))
+    if (max(color.size) < required_edge
+            or any(image is not None and image.size != color.size
+                   for image in (normal, rough, ao))):
+        raise ValueError("Grass004: niespójne mapy lub spadek jakości")
+    return color, normal, rough, None, ao
+
+
 # Karty kęp w teksturze grass_medium_01 (Poly Haven, 2K): prostokąty x, y, w, h z analizy alfy
 # (składowe spójne po rozmyciu 5 px, bez zabłąkanych źdźbeł i brązowego liścia).
 KARTY = [(399, 1518, 631, 337), (1197, 1547, 463, 225), (1179, 1764, 440, 284), (58, 1782, 357, 266), (487, 1817, 540, 231)]
@@ -330,21 +381,8 @@ def main() -> int:
     grass = ROOT / "textures" / "grass004"
     old = cached_edges(grass, outputs + ("arm.png",)) if r1 else {}
     if not r1 or min(old.values()) < 2048:
-        quality = "4K" if max(old.values(), default=0) > 2048 else "2K"
-        z = zipfile.ZipFile(io.BytesIO(get(f"https://ambientcg.com/get?file=Grass004_{quality}-JPG.zip")))
-        names = z.namelist()
-        def member(token):
-            for n in names:
-                if token in n and n.lower().endswith((".jpg", ".png")):
-                    return img(z.read(n))
-            return None
-        color, normal, rough, ao = member("_Color"), member("_NormalGL"), member("_Roughness"), member("_AmbientOcclusion")
-        if color is None or normal is None or rough is None:
-            raise RuntimeError("Grass004: brak map: " + ", ".join(names))
-        if r1 and (max(color.size) < max(2048, max(old.values())) or any(
-                m is not None and m.size != color.size for m in (normal, rough, ao))):
-            raise ValueError("Grass004: niespójne mapy lub spadek jakości")
-        save_set(grass, color, normal, rough, None, ao)
+        required_edge = max(2048, max(old.values(), default=0)) if r1 else 2048
+        save_set(grass, *grass004_maps(required_edge))
     report["textures"]["grass004"] = "trawniki (ambientCG)"
     print("TEX grass004 OK")
     # Niebo dzienne z chmurami (to samo co w mieście): Poly Haven kloofendal_48d_partly_cloudy_puresky,
