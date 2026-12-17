@@ -891,7 +891,13 @@ jobs:
         trap 'rm -rf -- "$dir"' EXIT
         # Poprawka workflow może zmienić GITHUB_SHA bez zmiany świata. Artefakt
         # jest nazwany SHA przebiegu, który go rzeczywiście wysłał.
-        gh run download "$PREVIOUS" --repo "$GITHUB_REPOSITORY" --name "r1-world-$PREVIOUS-$attempt-$previous_sha" --dir "$dir"
+        artifact_name="r1-world-$PREVIOUS-$attempt-$previous_sha"
+        mapfile -t artifact_meta < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS/artifacts?per_page=100" | \
+          python3 -c 'import json,sys; a=[x for x in json.load(sys.stdin)["artifacts"] if x["name"] == sys.argv[1]]; assert len(a) == 1 and not a[0]["expired"]; print(a[0]["digest"] or ""); print(a[0]["size_in_bytes"])' "$artifact_name")
+        test "${#artifact_meta[@]}" -eq 2
+        [[ "${artifact_meta[0]}" =~ ^sha256:[a-f0-9]{64}$ ]]
+        [[ "${artifact_meta[1]}" =~ ^[1-9][0-9]*$ ]]
+        gh run download "$PREVIOUS" --repo "$GITHUB_REPOSITORY" --name "$artifact_name" --dir "$dir"
         file=city-world.tar.zst.enc
         [[ -s "$dir/$file" && ! -L "$dir/$file" && -f "$dir/$file.sha256" && ! -L "$dir/$file.sha256" ]]
         expected=$(cat "$dir/$file.sha256")
@@ -899,6 +905,8 @@ jobs:
         echo "$expected  $dir/$file" | sha256sum --check --strict
         mv "$dir/$file" "$RUNNER_TEMP/$file"
         echo 'verified=true' >> "$GITHUB_OUTPUT"
+        echo "source_sha=$previous_sha" >> "$GITHUB_OUTPUT"
+        echo "artifact_digest=${artifact_meta[0]}" >> "$GITHUB_OUTPUT"
     - name: Zaszyfrowany checkpoint miasta - odczyt
       id: world_cache
       if: steps.rejon.outputs.pamiec == 'tak' && steps.world_handoff.outputs.verified != 'true'
@@ -914,13 +922,28 @@ jobs:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
         ZONE: ${{ steps.rejon.outputs.rejon }}
+        SOURCE_RUN: ${{ inputs.zapis_zrodel }}
+        SOURCE_SHA: ${{ steps.world_handoff.outputs.source_sha }}
+        ARTIFACT_DIGEST: ${{ steps.world_handoff.outputs.artifact_digest }}
       run: |
         set -o pipefail
         P="$RUNNER_TEMP/city-world.tar.zst.enc"
         if [ -f "$P" ] && [ -n "$KLUCZ" ]; then
           : > "$RUNNER_TEMP/restored-world-files.txt"
+          EXTRA=()
+          MIGRATE_231=false
+          if [ "$SOURCE_RUN" = 49958300342 ]; then
+            test "$SOURCE_SHA" = 648ff94083e3681dbe5058288fc60c358e4ed0b2
+            test "$ARTIFACT_DIGEST" = sha256:08137228ef5f4d1ceb525496f0a4923a06954cd11a99e6dd2157cb0c026e9f92
+            test "$WORLD_KEY" = braxhorn-rejon-v1-miasto-android-1221fc709198c903b5b1392be692c38759e51887
+            EXTRA+=(--accept-world-key braxhorn-rejon-v1-miasto-android-f665b0a7d92de808188888e25f09e19c6bd260b1)
+            MIGRATE_231=true
+          fi
           if openssl enc -d -aes-256-cbc -pbkdf2 -in "$P" -pass env:KLUCZ | zstd -d -T2 | \
-            python3 unity-tools/claude/android_build_cache.py restore --world-only --scope "6000.0.58f2-Android-$ZONE" --key "$WORLD_KEY" --journal "$RUNNER_TEMP/restored-world-files.txt"; then
+            python3 unity-tools/claude/android_build_cache.py restore --world-only --scope "6000.0.58f2-Android-$ZONE" --key "$WORLD_KEY" --journal "$RUNNER_TEMP/restored-world-files.txt" "${EXTRA[@]}"; then
+            if [ "$MIGRATE_231" = true ]; then
+              python3 unity-tools/updates/r1_world_231.py "$WORLD_KEY" "$RUNNER_TEMP/r1-key.log" "$SOURCE_RUN" "$SOURCE_SHA" "$ARTIFACT_DIGEST"
+            fi
             python3 unity-tools/updates/world_checkpoint.py --zone "$ZONE" --key "$WORLD_KEY" >> "$RUNNER_TEMP/world-restore.txt"
             if grep -q 'valid=true' "$RUNNER_TEMP/world-restore.txt"; then
               echo 'restored=true' >> "$GITHUB_OUTPUT"
