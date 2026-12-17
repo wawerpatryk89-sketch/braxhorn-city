@@ -217,6 +217,17 @@ jobs:
           if [ -f "$RUNNER_TEMP/oboz-library.tar.zst.enc" ]; then
             python3 unity-tools/updates/unity_cache.py restore --zone oboz --archive "$RUNNER_TEMP/oboz-library.tar.zst.enc"
           fi
+      - name: Zweryfikowany FFmpeg do czterech ujęć dnia 1
+        if: inputs.review_scope == 'day'
+        run: |
+          set -euo pipefail
+          mkdir -p build/CampLifeReview
+          archive="$RUNNER_TEMP/oboz-ffmpeg.whl"
+          curl -fsSL --retry 3 'https://files.pythonhosted.org/packages/a0/2d/43c8522a2038e9d0e7dbdf3a61195ecc31ca576fb1527a528c877e87d973/imageio_ffmpeg-0.6.0-py3-none-manylinux2014_x86_64.whl' -o "$archive"
+          echo "c7e46fcec401dd990405049d2e2f475e2b397779df2519b544b8aab515195282  $archive" | sha256sum --check
+          unzip -p "$archive" imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2 > build/CampLifeReview/ffmpeg
+          chmod 755 build/CampLifeReview/ffmpeg
+          build/CampLifeReview/ffmpeg -version
       - name: Unity 6 — rzeczywisty dzień i produkcyjne kamery, bez BuildPlayer
         id: unity
         timeout-minutes: 205
@@ -230,7 +241,7 @@ jobs:
           unityVersion: 6000.0.58f2
           targetPlatform: Android
           buildMethod: BraxObozDayReview.Run
-          customParameters: -campReviewScope ${{ inputs.review_scope || 'day' }}
+          customParameters: -campReviewScope ${{ inputs.review_scope || 'day' }} -campSourceSha ${{ github.sha }} -campMovies 1
           manualExit: true
           versioning: None
           allowDirtyBuild: true
@@ -282,8 +293,13 @@ jobs:
           cases=r.get('cameraCases',[])
           need(bool(cases) and all(c.get('status')=='pass' for c in cases),'camera scenario missing/failed')
           need({'Uniki','Refleks','Tarcze','Drazek','Lina','Skakanka'} <= {c.get('kind') for c in cases},'required camera interactions missing')
+          if days==1:
+              need(bool(r.get('movieMethod')) and not r.get('movieFailure'), 'movie capture failed or not enabled')
+              for shot in ('01_Pobudka','02_Odprawa','03_Bieg','04_Ognisko'):
+                  files=list(root.glob('*_D1_'+shot+'.mp4'))
+                  need(len(files)==1 and files[0].stat().st_size>0, 'missing or duplicate recording '+shot)
           if days==7:
-              need(r.get('fullCampCompleted') and r.get('tournamentBouts')==27,'full tournament not observed')
+              need(r.get('fullCampCompleted') and r.get('tournamentBouts')==45,'full tournament not observed')
               need(sorted(r.get('finalPlaces',[]))==list(range(1,11)),'complete final standings missing')
           if errors:raise SystemExit('Obóz Play Mode: '+'; '.join(errors))
           print('OBOZ_PLAYMODE_RUNTIME=PASS scope='+os.environ['REVIEW_SCOPE']+'; phone=false; appearanceApproved=false')
@@ -296,6 +312,7 @@ jobs:
           path: |
             build/CampDayReview/*.json
             build/CampDayReview/*.png
+            build/CampDayReview/*.mp4
             build/CampLifeReview/forest-*.json
             build/CampLifeReview/forest-*.log
             unity-city/Assets/PlayableGenerated/Oboz/league-navigation-review.json
