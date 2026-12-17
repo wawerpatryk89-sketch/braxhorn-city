@@ -62,6 +62,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     // are driven over like real tyres; anything taller still blocks.
     public float climbStep = .38f, climbRate = 3.2f, dropRate = 5.5f;
     public Transform[] rollingWheels = new Transform[0];
+    [System.NonSerialized] public float promienToczenia = .34f; // w metrach, z modelu kupionego w salonie
     public Transform[] steeringWheels = new Transform[0];
 
     // Issue #30 engine audio: real recorded clips only. No procedural fake engine.
@@ -897,8 +898,8 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
 
         physicsBody.MoveRotation(nextRotation);
         physicsBody.MovePosition(grounded);
-        // Real tyre radius .34 m lives in the K-scaled world too (speed is x K).
-        wheelAngle += speed * dt * Mathf.Rad2Deg / (.34f * Mathf.Max(.01f, worldScale));
+        // Prędkość jest podana w skali świata K, promień koła w metrach modelu.
+        wheelAngle += speed * dt * Mathf.Rad2Deg / (promienToczenia * Mathf.Max(.01f, worldScale));
         foreach (var wheel in rollingWheels)
             if (wheel) wheel.localRotation = Quaternion.Euler(wheelAngle, 0, 0);
         foreach (var wheel in steeringWheels)

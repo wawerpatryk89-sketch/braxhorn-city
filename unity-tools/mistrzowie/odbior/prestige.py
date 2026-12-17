@@ -1,6 +1,6 @@
 """Pełne obwiednie po transformacjach, koła oraz zasięg obrotu i miejsc."""
 from pathlib import Path as P
-import math, json, struct, hashlib
+import math, json, struct, hashlib, re
 import numpy as np
 from shapely.geometry import Point, box
 from shapely.affinity import rotate
@@ -51,3 +51,45 @@ for name,L in [('Imperial',8.358),('E7',4.93),('GT4',5.065),('S9',4.669)]:
    for w in ['FL','FR','RL','RR']:
     q=nodes['Wheel_'+w]
     assert abs(q[:,1].min())<.01 and (q[:,2].mean()>0)==(w[0]=='F') and (q[:,0].mean()>0)==(w[1]=='R')
+
+# Po glTFast i obrocie ramy o -90° przód jest w +Z. Oś piasty kierownicy
+# pochodzi z obu dostaw, nie z orientacji nadwozia.
+delivery=(project/'Assets/Mistrzowie/BraxChampionsSalonSprzedaz.cs').read_text(encoding='utf-8')
+column=re.search(r'os.localRotation = Quaternion.LookRotation\(new Vector3\(([^)]+)\)',delivery)
+local_axis=np.array([float(k.strip().rstrip('f')) for k in column.group(1).split(',')])
+# Obrót -90 stopni wokół Y, jak w ZbudujModel.
+axis=local_axis[[2,1,0]]*[-1,1,1]
+axis/=np.linalg.norm(axis)
+for car, paint, radius in [('E7','Argent',.397), ('GT4','Malachite',.358)]:
+ path=src/(car+'.glb')
+ with path.open('rb') as f:
+  data=json.loads(f.read(struct.unpack('<I',f.read(20)[12:16])[0]))
+ parts={node['name']:node for node in data['nodes']}
+ points=dict(geometry(path))
+ def materials(name):
+  mesh=data['meshes'][parts[name]['mesh']]
+  return [data['materials'][x['material']]['name'] for x in mesh['primitives']]
+ assert paint in materials('Body')
+ for w in ['FL','FR','RL','RR']:
+  wheel, brake='Wheel_'+w,'Caliper_'+w
+  assert parts[wheel]['translation']==parts[brake]['translation']
+  assert materials(brake).count('Lacquer')==1
+  assert abs(np.ptp(points[wheel][:,1])/2-radius)<.0001
+  assert abs(np.ptp(points[wheel][:,2])/2-radius)<.0001
+ steering=parts['Steering']
+ assert 'rotation' not in steering and 'matrix' not in steering
+ origin=np.array(steering['translation'])[[2,1,0]]*[-1,1,-1]
+ pts=points['Steering']-origin
+ # Normalna płaszczyzny wierzchołków kierownicy musi pokrywać się z osią
+ # kolumny z dokładnością do trzech stopni (asymetria przycisków i piasty).
+ _,axes=np.linalg.eigh(np.cov(pts.T))
+ assert abs(axis@axes[:,0])>math.cos(math.radians(3)) and axis[2]>0
+ axial=pts@axis
+ rings=pts-axial[:,None]*axis
+ cross=np.cross(axis,rings)
+ for deg in range(-180,180,15):
+  a=math.radians(deg)
+  tilted=axis*axial[:,None]+rings*math.cos(a)+cross*math.sin(a)
+  assert np.max(np.abs(tilted@axis-axial))<1e-6
+  assert np.max(np.abs(np.linalg.norm(tilted,axis=1)-np.linalg.norm(pts,axis=1)))<1e-6
+ print(car,'lakier',paint,'4 koła i zaciski, promień',radius,'m, 24 położenia kierownicy')

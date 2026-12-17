@@ -12,6 +12,60 @@ public static partial class BraxPromenadaMontaz
         public float x=0,y=0,z=0,yaw=0;
     }
     [Serializable] sealed class PlanPlazy { public PlazaSite[] instances=null,route=null; }
+    // Obie siatki korzystają z tych samych osi. Tylko pełny model steruje ruchem i obsługą.
+    static void PoziomPlazy(Transform model, string nazwa, TextAsset dane)
+    {
+        var blisko=model.GetComponentsInChildren<Renderer>(true);
+        var wezly=model.GetComponentsInChildren<Transform>(true);
+        Transform lod=null;
+        Transform[] ruchome=Array.Empty<Transform>();
+        LODGroup grupa=null;
+        try
+        {
+            lod=Model(model,"PlazaV3/LOD1/"+nazwa+"_LOD1");
+            // Model() ustawia obrót importu, który lod już dziedziczy z modelu podstawowego.
+            lod.localRotation=Quaternion.identity;
+            var daleko=lod.GetComponentsInChildren<Renderer>(true);
+            var kopie=lod.GetComponentsInChildren<Transform>(true);
+            var ruchy=JsonUtility.FromJson<BraxPlaza.Layout>(dane.text).motions;
+            if(blisko.Length==0 || daleko.Length==0)
+                throw new InvalidOperationException("Brak siatek");
+            var osie=ruchy.Select(r=>(
+                cel:wezly.Single(t=>t.name==r.name),
+                czesc:kopie.Single(t=>t.name==r.name))).ToArray();
+            foreach(var para in osie)
+            {
+                var a=para.cel.localToWorldMatrix;
+                var b=para.czesc.localToWorldMatrix;
+                for(int i=0;i<16;i++)
+                    if(Mathf.Abs(a[i]-b[i])>.001f)
+                        throw new InvalidOperationException("Niezgodna oś "+para.cel.name);
+            }
+            ruchome=osie.Select(para=>para.czesc).ToArray();
+            // Luca nie należy do grupy. Kolizje, punkty interakcji i kontroler są wspólne.
+            foreach(var para in osie)
+            {
+                var czesc=para.czesc;
+                czesc.name="LOD1 | "+czesc.name;
+                czesc.SetParent(para.cel,false);
+                czesc.localPosition=Vector3.zero;
+                czesc.localRotation=Quaternion.identity;
+                czesc.localScale=Vector3.one;
+            }
+            grupa=model.gameObject.AddComponent<LODGroup>();
+            grupa.SetLODs(new[]{new LOD(.08f,blisko),new LOD(0f,daleko)});
+            grupa.RecalculateBounds();
+        }
+        catch(Exception ex)
+        {
+            if(grupa)UnityEngine.Object.DestroyImmediate(grupa);
+            foreach(var czesc in ruchome)
+                if(czesc && !czesc.IsChildOf(lod))UnityEngine.Object.DestroyImmediate(czesc.gameObject);
+            if(lod)UnityEngine.Object.DestroyImmediate(lod.gameObject);
+            Debug.LogWarning("Plaża V3 | pozostaje pełny model "+nazwa+" | "+ex);
+        }
+    }
+
     public static void PlazaV3(Transform city)
     {
         var data=JsonUtility.FromJson<PlanPlazy>(Load<TextAsset>("PlazaV3/Rozstawienie/Miasto.json").text);
@@ -23,10 +77,11 @@ public static partial class BraxPromenadaMontaz
         {
             var t=Site(city,"PLAŻA V3 | "+p.id,new Vector3(p.x,p.y,p.z));
             t.rotation=Quaternion.Euler(0,p.yaw,0);
-            Model(t,"PlazaV3/Modele/"+p.model);
+            var model=Model(t,"PlazaV3/Modele/"+p.model);
             var unit=t.gameObject.AddComponent<BraxPlaza>();
             unit.layout=Load<TextAsset>("PlazaV3/Dane/"+p.model+".json");
             unit.instanceId=p.id;
+            PoziomPlazy(model,p.model,unit.layout);
             var bridge=t.gameObject.AddComponent<BraxPlazaGracz>();
             if(p.model=="Sunset")
             {

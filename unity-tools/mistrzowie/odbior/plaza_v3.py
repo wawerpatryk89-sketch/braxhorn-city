@@ -17,9 +17,34 @@ assert sum(i['seats'] for i in j('Rozstawienie/VIP_26.json')['instances'])==26
 archive=json.loads((a.parent/'Prywatne/braxhorn-mistrzowie-plaza-v3-1712/manifest.json').read_text())
 for n,sha in archive['files'].items():
  assert hashlib.file_digest((a.parent/n).open('rb'),'sha256').hexdigest()==sha
-def header(name):
- with (base/'Modele'/(name+'.glb')).open('rb') as f:
+def header(name,lod=False):
+ path=base/'LOD1'/(name+'_LOD1.glb') if lod else base/'Modele'/(name+'.glb')
+ with path.open('rb') as f:
   return json.loads(f.read(struct.unpack('<I',f.read(20)[12:16])[0]))
+# LOD1 ma lżejszą geometrię i wykorzystuje osie napędzane przez pełny model.
+def triangles(doc):
+ return sum(doc['accessors'][prim['indices']]['count']//3 for mesh in doc['meshes'] for prim in mesh['primitives'])
+models={item['model'] for item in data}
+assert len(models)==7
+axes=0
+totals=[0,0]
+for model in sorted(models):
+ hi,lo=header(model),header(model,True)
+ assert hi['nodes']==lo['nodes'] and hi['scenes']==lo['scenes'],model
+ assert not lo.get('animations') and not lo.get('skins'),model
+ assert 0<triangles(lo)<triangles(hi),model
+ count=sum(item['model']==model for item in data)
+ for k,doc in enumerate((hi,lo)):
+  totals[k]+=count*triangles(doc)
+ nodes={n['name']:n for n in hi['nodes']}
+ assert len(nodes)==len(hi['nodes'])==len(hi['scenes'][0]['nodes']),model
+ for move in j('Dane/'+model+'.json')['motions']:
+  node=nodes[move['name']]
+  x,y,z=node.get('translation',[0,0,0])
+  assert math.dist((x,y,-z),move['pos'])<.00001,(model,move['name'])
+  axes+=1
+assert axes==23
+print('Plaża V3 • 7 par LOD, 23 osie, trójkąty dla 17 obiektów',*totals)
 d=header('Sprzedawca')
 assert {a['name'] for a in d['animations']}=={'Pchanie','Spacer','Podanie','Postoj','Obsluga'}
 assert sum(n['name'].endswith(':Head') for n in d['nodes'])==1

@@ -37,7 +37,9 @@ public static class BraxPortfel
 
     // Testy Miasta Mistrzów. Nie zmieniamy wspólnego salda ani historii.
     // Dotyczy też zwrotów i wypłat z darmowych żetonów lub kuponów.
+#if UNITY_5_3_OR_NEWER
     static readonly bool TestBezOplat = true;
+#endif
     public static bool Zamrozone
     {
         get

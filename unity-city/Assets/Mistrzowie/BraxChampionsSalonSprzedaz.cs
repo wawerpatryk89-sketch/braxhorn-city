@@ -204,10 +204,26 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         dzwiek.localPosition = new Vector3(0f, b.min.y + b.size.y * .46f, b.max.z - b.size.z * .18f);
         car.engineAudioAnchor = dzwiek; car.engineIdleClip = silnikBieg; car.engineRevClip = silnikNiskie; car.engineHighClip = silnikWysokie;
         car.rollingWheels = kola; car.steeringWheels = kierowane;
+        // Konstrukcja opony utrzymuje średnicę zewnętrzną przy zmianie obręczy 17–21".
+        if (pliki[i] == "E7") car.promienToczenia = .397f;
+        else if (pliki[i] == "GT4") car.promienToczenia = .358f;
         foreach (var t in kopia.GetComponentsInChildren<Transform>(true))           // 9.12: its own steering wheel turns
         {
             if (t.name == "BX_Kierownica") { car.kierownicaModelu = t; break; }
-            if (t.name == "Steering" && t.parent && t.parent.name == pliki[i] + " | GLB") car.kierownicaModelu = t;
+            if (t.name != "Steering" || !t.parent) continue;
+            if (pliki[i] == "E7" || pliki[i] == "GT4")
+            {
+                // GLB ma początek zespołu Steering w piaście. Po odbiciu X przez glTFast
+                // oś kolumny ku przodowi samochodu to (+X, -Y, 0) w układzie rodzica.
+                var os = new GameObject("Oś kolumny kierownicy").transform;
+                os.SetParent(t.parent, false);
+                os.localPosition = t.localPosition;
+                os.localRotation = Quaternion.LookRotation(new Vector3(.9758183f, -.2185833f, 0f), Vector3.up);
+                t.SetParent(os, true);
+                car.kierownicaModelu = os;
+                break;
+            }
+            if (t.parent.name == pliki[i] + " | GLB") car.kierownicaModelu = t;
         }
         kopia.SetActive(true);
         odebrane[id] = kopia;

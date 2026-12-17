@@ -10,6 +10,22 @@ using U = BraxChampionsStanowisko.Ui;
 public sealed class BraxChampionsOgladanie : MonoBehaviour, IBraxStanowisko, IBraxStanowiskoBezKredytu
 {
     static BraxChampionsOgladanie inst;
+    static readonly string[] zwykly = Program(false), licytacja = Program(true);
+    static bool dzienLicytacjiS9;
+
+    static string[] Program(bool zLicytacja)
+    {
+        var filmy = new List<string>(BraxWideo.Tv) { "tv_06_imperial.mp4" };
+        if (zLicytacja) filmy.Add("tv_07_s9_edition_one.mp4");
+        return filmy.ToArray();
+    }
+
+    // Stan przekazuje organizator aukcji. Bez potwierdzonego dnia spot S9 pozostaje wyłączony.
+    public static void UstawDzienLicytacjiS9(bool aktywny)
+    {
+        dzienLicytacjiS9 = aktywny;
+        if (inst) BraxTelewizor.UstawProgramTv(aktywny ? licytacja : zwykly);
+    }
     readonly List<BraxTelewizor> tv = new List<BraxTelewizor>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -19,8 +35,16 @@ public sealed class BraxChampionsOgladanie : MonoBehaviour, IBraxStanowisko, IBr
         var g = new GameObject("TELEWIZORY | oglądanie"); DontDestroyOnLoad(g);
         inst = g.AddComponent<BraxChampionsOgladanie>();
         BraxWideo.Ogladaj = t => inst.Ogladaj(t);
+        UstawDzienLicytacjiS9(dzienLicytacjiS9);
     }
-    void OnDestroy() { if (inst == this) { BraxWideo.Ogladaj = null; inst = null; } }
+    void OnDestroy()
+    {
+        if (inst != this) return;
+        BraxWideo.Ogladaj = null;
+        BraxTelewizor.UstawProgramTv(null);
+        dzienLicytacjiS9 = false;
+        inst = null;
+    }
 
     void Ogladaj(BraxTelewizor t)
     {

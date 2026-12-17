@@ -76,8 +76,29 @@ public sealed class BraxTelewizor : MonoBehaviour, IBraxInterakcja
     sealed class Slot { public VideoPlayer vp; public AudioSource glos; public RenderTexture rt; public Material mat; public BraxTelewizor tv; public int bledy; public bool gotowy; }
     static Slot[] sloty; static GameObject host; static float nastepny;
     static readonly bool[] brak = new bool[2];   // [0] the 16:9 list, [1] the 9:16 list: every file failed - stills only
-    static int Ile(bool pion) => brak[pion ? 1 : 0] ? 0 : (pion ? BraxWideo.Pion.Length : BraxWideo.Tv.Length);
-    string[] Lista => pion ? BraxWideo.Pion : BraxWideo.Tv;
+    static string[] programTv = BraxWideo.Tv;
+    static int Ile(bool pion) => brak[pion ? 1 : 0] ? 0 : (pion ? BraxWideo.Pion.Length : programTv.Length);
+    string[] Lista => pion ? BraxWideo.Pion : programTv;
+
+    // Rozszerzenie regionalne. Zmiana liczby filmów nie może przesunąć
+    // aktualnego indeksu ani pozostawić na ekranie wycofanego spotu.
+    public static void UstawProgramTv(string[] filmy)
+    {
+        var nowy = filmy ?? BraxWideo.Tv;
+        if (nowy == programTv || nowy.Length == 0) return;
+        int poprzednio = programTv.Length;
+        programTv = nowy;
+        brak[0] = false;
+        foreach (var tv in wszystkie)
+        {
+            if (!tv || tv.pion) continue;
+            tv.nr = tv.Biezacy(poprzednio);
+            if (tv.nr < programTv.Length) continue;
+            tv.nr = 0;
+            tv.Zwolnij();
+        }
+        nastepny = 0f;
+    }
     int Biezacy(int n) => n <= 0 ? 0 : ((nr % n) + n) % n;
 
     void Awake() { r = GetComponent<Renderer>(); nr = start; Miejsce(); Pokaz(); }
@@ -208,7 +229,7 @@ public sealed class BraxTelewizor : MonoBehaviour, IBraxInterakcja
             {
                 if (s.tv == null) return;
                 var tv = s.tv; s.bledy++;
-                if (s.bledy >= (tv.pion ? BraxWideo.Pion.Length : BraxWideo.Tv.Length)) { brak[tv.pion ? 1 : 0] = true; s.bledy = 0; tv.Zwolnij(); }
+                if (s.bledy >= tv.Lista.Length) { brak[tv.pion ? 1 : 0] = true; s.bledy = 0; tv.Zwolnij(); }
                 else { tv.nr++; tv.Graj(); }
             };
             sloty[i] = s;
