@@ -37,6 +37,9 @@ KATALOGI = [
     "Source/Claude/Library",
     "Source/CityRebuild/landscape",
     "Source/Mistrzowie",
+    "Braxhorn/WilleNabrzeze",
+    "Braxhorn/Boks1",
+    "Braxhorn/FlotaV6",
     "Source/Prywatne/Miasto",
 ]
 POMIN = ("/oryginal/", "/" + FOLDER + "/", "/_tekstury_glb/")

@@ -28,10 +28,12 @@ class LinerC(unittest.TestCase):
     def test_placed_at_w02(self):
         h = H.read_text(encoding="utf-8")
         self.assertIn('public const string LinerFile="cruise_liner_1900.glb";', h)
-        self.assertIn('if(bay.kind=="cruise_ship"&&bay.id=="W02"){placed+=PlaceLinerC(boats,bay);continue;}', h)
+        self.assertNotIn('if(bay.kind=="cruise_ship"&&bay.id=="W02"){placed+=PlaceLinerC(boats,bay);continue;}', h)
         self.assertIn("public const float LinerHull=118.0f,LinerLengthOverall=123.7f;", h)
         w02 = next(b for b in BERTHS if b["id"] == "W02")
         self.assertAlmostEqual(w02["length"] if "length" in w02 else CRUISE_C_LEN, CRUISE_C_LEN, places=1)
+        self.assertEqual(w02["model"], "PM_AURELIA")
+        self.assertEqual((w02["length"],w02["width"]), (116.83,21.09))
         self.assertLess(w02["x"], CRUISE_QUAY_X0)                        # west face of the cruise pier
 
 

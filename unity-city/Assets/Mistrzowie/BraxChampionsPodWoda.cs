@@ -81,6 +81,7 @@ public sealed class BraxChampionsPodWoda : MonoBehaviour
             foreach (var z in Strefy)
             {
                 if (!z || !z.waterSurface) continue;
+                if (!z.WObrysie(p)) continue;
                 var b = z.Obszar;
                 if (p.y >= z.waterSurface.position.y - .02f || p.y < b.min.y - 1f) continue;
                 if (p.x < b.min.x - .5f || p.x > b.max.x + .5f || p.z < b.min.z - .5f || p.z > b.max.z + .5f) continue;

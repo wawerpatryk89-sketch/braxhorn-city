@@ -1,0 +1,14 @@
+BRAXHORN CITY • Flota V6
+
+Podstawą są modele projektu przekazane w Bibliotece. Dodatkowe materiały PBR pochodzą z Poly Haven, CC0. Szczegóły źródeł i map zawierają dwa dołączone pliki JSON. Część map dopasowano kolorystycznie, połączono kanały oraz dodano podziały desek. Wykaz obejmuje też materiały pomocnicze do renderów.
+
+BRAXHORN_40 — model bazowy „Yacht” autorstwa Sergei
+https://sketchfab.com/sergeif
+https://sketchfab.com/3d-models/yacht-0dd451f295d049cea20c17d3ffa87ee3
+Licencja modelu bazowego CC BY 4.0
+https://creativecommons.org/licenses/by/4.0/
+Zmiany obejmują osadzenie modelu względem poziomu wody, modyfikacje siatki i pokładów, przebudowę rufy, schodów i balustrad, nowe wyposażenie, napisy i sterówkę. Przy dalszym udostępnianiu zachowaj informację o autorze, licencji i zmianach.
+
+Panele nawigacyjne zawierają znaki z kroju Lato. Informacje o prawach do fontu i licencję SIL Open Font License zawiera Lato-OFL.txt.
+
+Wersja V6 obejmuje korekty widoczności i stanowisk sterowych. BRAXHORN 40 i Superjacht 48 zachowują geometrię V5.

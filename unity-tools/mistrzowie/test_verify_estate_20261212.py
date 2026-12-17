@@ -140,20 +140,14 @@ class EstateTests(unittest.TestCase):
         with self.assertRaises(OSError), fetch.source(True, {}, "test"):
             raise OSError(errno.ENOSPC, "disk full")
 
-    def test_r2_uses_only_its_step_token_after_verifying_the_estate(self):
-        before, remaining = WF.split("- &mm_estate_services", 1)
-        estate_step = before.split("- &mm_estate\n", 1)[1]
+    def test_estate_remains_for_other_locations_without_r2_services(self):
+        estate_step = WF.split("- &mm_estate\n", 1)[1].split("- &mm_road_signs", 1)[0]
         self.assertIn("fetch_osiedle.py --mistrzowie", estate_step)
         self.assertIn("verify_estate.py", estate_step)
         self.assertNotIn("GH_TOKEN", estate_step)
-        services = remaining.split("- &mm_road_signs", 1)[0]
-        self.assertIn("GH_TOKEN: ${{ github.token }}", services)
-        self.assertNotIn("KLUCZ", services)
-        command = services.split("run: |", 1)[1].strip()
-        self.assertIn('python3 unity-tools/mistrzowie/osiedle_uslugi.py || echo "::warning::', command)
-        self.assertNotIn("TOKEN", command)
-        self.assertEqual(1, len(command.splitlines()))
-        self.assertIn("- *mm_estate\n      - *mm_estate_services", WF)
+        self.assertNotIn("mm_estate_services", WF)
+        self.assertNotIn("osiedle_uslugi.py", WF)
+        self.assertIn("- *mm_estate", WF)
 
     def test_new_world_uses_local_grass_batches_and_separate_world_key(self):
         start = WF.index("id: swiat_klucz")

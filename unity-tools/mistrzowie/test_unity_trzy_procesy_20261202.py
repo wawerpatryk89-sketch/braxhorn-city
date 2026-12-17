@@ -58,7 +58,9 @@ class Workflow(unittest.TestCase):
                  "Zapisz zbudowany świat", "Save Champions import memory"]
         pos = [WF.index("name: " + n) for n in order]
         self.assertEqual(pos, sorted(pos))
-        self.assertEqual(WF.count("game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00"), 9)  # + player, shadows, grass, photos, updates
+        self.assertEqual(WF.count("game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00"), 10)
+        self.assertIn("Kontynuuj trawę od ostatniej partii w nowym procesie Unity", WF)
+        self.assertIn("dokończ zapisaną część 1 w osobnym procesie", WF)
 
     def test_the_unity_steps_are_the_same_unity(self):
         steps = [step(IMPORT), step(CZESC1), step(CZESC2), step(CIENIE), step(TRAWA)]
@@ -229,11 +231,9 @@ class Docisk(unittest.TestCase):
                     setters.append(f.name)
         # 7.12: the estate's houses north of Z935 (BraxChampionsOsiedlePolnoc in BraxChampionsZOsiedla.cs) add their press too -
         # carried to part 2 the same way (Czesc1.dociskOsiedlePolnoc, test_osiedle_polnoc_20261207.py)
-        # the same day: the second estate, on the coast (BraxChampionsOsiedleMorze, the same file: its second setter;
-        # Czesc1.dociskOsiedleMorze, test_osiedle_morze_20261207.py)
         # and the Wawer family's hill (BraxChampionsDomWawerow.cs; Czesc1.dociskDomWawerow, test_dom_wawerow_20261207.py)
         # 10.12 a world resumed from its checkpoint gets the press back from the saved flags (BraxChampionsPostep.PrzywrocStan)
-        self.assertEqual(sorted(setters), ["BraxChampionsBuild.cs", "BraxChampionsDomWawerow.cs", "BraxChampionsPostep.cs", "BraxChampionsTorKladow.cs", "BraxChampionsWilleDzialki.cs", "BraxChampionsZOsiedla.cs", "BraxChampionsZOsiedla.cs"])
+        self.assertEqual(sorted(setters), ["BraxChampionsBuild.cs", "BraxChampionsDomWawerow.cs", "BraxChampionsPostep.cs", "BraxChampionsTorKladow.cs", "BraxChampionsWilleDzialki.cs", "BraxChampionsZOsiedla.cs"])
 
     def test_flags_right_after_the_press(self):
         self.assertRegex(WILLE, r"BraxChampionsHorizon\.Docisk = Docisk;[^\n]*\n\s*DociskUstawiony = true;")

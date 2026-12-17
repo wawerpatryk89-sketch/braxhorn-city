@@ -79,7 +79,7 @@ public static class BraxChampionsBuild
         // and by the quad track - the horizon itself is made in part 2 (BraxChampionsExplorer)
         public bool dociskWille,dociskTor;
         // 7.12 the estate's houses north of Z935 (BraxChampionsOsiedlePolnoc) press it too
-        public bool dociskOsiedlePolnoc,dociskOsiedleMorze,dociskDomWawerow;
+        public bool dociskOsiedlePolnoc,dociskDomWawerow;
         // 10.12 (BraxChampionsPostep) part 1 stopped early (the memory guard): part 2's process first finishes part 1 from the
         // saved world (mistrzowie-postep.json), then goes on as part 2
         public bool niedokonczona;
@@ -120,7 +120,6 @@ public static class BraxChampionsBuild
         var c=new Czesc1{commit=report.sourceCommit,raport=JsonUtility.ToJson(report),niedokonczona=niedokonczona,
             dociskWille=BraxChampionsWilleDzialki.DociskUstawiony,dociskTor=BraxChampionsTorKladow.DociskUstawiony};
         c.dociskOsiedlePolnoc=BraxChampionsOsiedlePolnoc.DociskUstawiony;
-        c.dociskOsiedleMorze=BraxChampionsOsiedleMorze.DociskUstawiony;
         c.dociskDomWawerow=BraxChampionsDomWawerow.DociskUstawiony;
         // BraxBuildQuality writes its whole list per process: part 1's list kept beside part 2's
         string q=Path.GetFullPath(Path.Combine(Application.dataPath,"../../build/QualityReview/quality-review.json"));
@@ -138,10 +137,9 @@ public static class BraxChampionsBuild
         if(c.dociskWille)d=BraxChampionsWilleDzialki.Docisk;
         if(c.dociskTor){var p=d;d=(x,z)=>Mathf.Min(p!=null?p(x,z):float.PositiveInfinity,BraxChampionsTorKladow.Docisk(x,z));}
         if(c.dociskOsiedlePolnoc){var q=d;d=(x,z)=>Mathf.Min(q!=null?q(x,z):float.PositiveInfinity,BraxChampionsOsiedlePolnoc.Docisk(x,z));}
-        if(c.dociskOsiedleMorze){var q=d;d=(x,z)=>Mathf.Min(q!=null?q(x,z):float.PositiveInfinity,BraxChampionsOsiedleMorze.Docisk(x,z));}
         if(c.dociskDomWawerow){var q=d;d=(x,z)=>Mathf.Min(q!=null?q(x,z):float.PositiveInfinity,BraxChampionsDomWawerow.Docisk(x,z));}
         BraxChampionsHorizon.Docisk=d;
-        Debug.Log("BRAX_CZESC 2 z 2 docisk dalekiego lądu: wille="+c.dociskWille+" tor="+c.dociskTor+" osiedle północ="+c.dociskOsiedlePolnoc+" osiedle nad morzem="+c.dociskOsiedleMorze+" dom Wawerów="+c.dociskDomWawerow);
+        Debug.Log("BRAX_CZESC 2 z 2 docisk dalekiego lądu: wille="+c.dociskWille+" tor="+c.dociskTor+" osiedle północ="+c.dociskOsiedlePolnoc+" dom Wawerów="+c.dociskDomWawerow);
     }
 
     static void BuildInternal(bool apk,bool validationOnly=false,bool skipWalkChecks=false)
@@ -689,10 +687,19 @@ public static class BraxChampionsBuild
         KontrolaJakosci(() => BraxSalonKolekcja.Sprawdz(scene));
         BraxChampionsLasKladow.SprawdzMaterial(scene);
         SprawdzPortITor(scene);
-        foreach(string id in new[]{"T15","T16","T19"})
-            if(!scene.GetRootGameObjects().Any(o=>o.name.StartsWith(id+" | ", StringComparison.Ordinal)
-                && o.GetComponentsInChildren<MeshRenderer>(true).Any(r=>r.enabled && r.bounds.size.y>1.6f)))
-                BraxBuildQuality.Issue(new InvalidOperationException("Brak wieżowca "+id+" po zapisie"));
+        // Sprawdź również starszy zapis świata. Sama nazwa nie wyklucza wieży przy G1 ani duplikatu.
+        var korzenieWiez = scene.GetRootGameObjects();
+        foreach(var (id,x,z,obrot) in new[]{("T15",120f,450f,90f),("T16",120f,555f,90f),("T19",150f,385f,0f)})
+        {
+            var trafienia=korzenieWiez.Where(o=>o.name.StartsWith(id+" | ",StringComparison.Ordinal)).ToArray();
+            float jednostka=BraxClaudeOsiedle.K;
+            if(trafienia.Length!=1 ||
+                Mathf.Abs(trafienia[0].transform.position.x-x*jednostka)>.05f ||
+                Mathf.Abs(trafienia[0].transform.position.z-z*jednostka)>.05f ||
+                Quaternion.Angle(trafienia[0].transform.rotation,Quaternion.Euler(0f,obrot,0f))>.10f ||
+                !trafienia[0].GetComponentsInChildren<MeshRenderer>(true).Any(r=>r.enabled && r.bounds.size.y>1.6f))
+                BraxBuildQuality.Issue(new InvalidOperationException("Sprawdź liczbę, położenie i bryłę "+id+" po zapisie"));
+        }
     }
 
     static void SprawdzPortITor(Scene scene)

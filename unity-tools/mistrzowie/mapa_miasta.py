@@ -24,7 +24,8 @@ from shapely.ops import unary_union
 
 HERE = Path(__file__).resolve().parent
 sys.path.insert(0, str(HERE))
-from layout import X_ROADS, Z_ROADS, METRO, LAS_DWORCA_SITE, SZPITAL_SITE, POLICJA_SITE  # noqa: E402
+from wille_x1130 import POSESJE
+from layout import K, X_ROADS, Z_ROADS, METRO, LAS_DWORCA_SITE, SZPITAL_SITE, POLICJA_SITE  # noqa: E402
 from promenade_layout import PAVILIONS, ZONES, ZONE_RECTS, ZONE_PATHS, PARKING_RECTS, DINING, DINING_W, DINING_D, DZIALKI_ZA_BUDKAMI  # noqa: E402
 
 PLAN = {b["id"]: b for b in json.loads((HERE / "plan_inventory.json").read_text(encoding="utf-8"))["buildings"]}
@@ -36,6 +37,12 @@ def dzialka(i):
 
 
 def miejsce_uslug(site):
+    x, z, w, d = site
+    front = z + d - 3
+    return x, x + 28 / K, front - 17.5 / K, front
+
+
+def teren_uslug(site):
     x, z, w, d = site
     return x, x + w, z, z + d
 
@@ -66,19 +73,19 @@ ZBUDOWANE = [
     ("OSIEDLE PÓŁNOC\n13 domków", (876.5, 1052.6, 1001.5, 1068.0), (876.5, 1052.6, 1001.5, 1068.0), "BraxChampionsOsiedlePolnoc (domki z osiedla)"),
     # 7.12 the Wawer family's house on its hill north of Z935 (BraxChampionsDomWawerow: the hill; the fenced yard as the building)
     ("DOM\nWAWERÓW", (270.6, 329.4, 1061.8, 1103.5), (249.8, 350.2, 1000.0, 1119.7), "BraxChampionsDomWawerow (dom z osiedla, nowa działka)"),
-    # 7.12 13 more east of the region, north of the seafront villa (BraxChampionsOsiedleMorze: its fences; the street in from X1130 at z 212.5)
-    ("OSIEDLE\nNAD MORZEM\n13 domków", (1201.5, 1268.0, 139.9, 316.0), (1201.5, 1268.0, 139.9, 316.0), "BraxChampionsOsiedleMorze (domki z osiedla)"),
+    *[(f"WILLA V{i:02}", (1154.,1199.5,c-38,c+38), (1154.,1199.5,c-38,c+38),
+       "BraxChampionsWilleX1130") for i,(c,_,_) in enumerate(POSESJE,1)],
     # 7.12 the estate's petrol station with its car wash under Arena 2's plot (layout.STACJA_SITE; the plan's plot T20 under it)
     ("STACJA\n+ MYJNIA", (255.7, 294.3, 347.0, 376.8), (255.7, 294.3, 347.0, 376.8), "BraxChampionsStacjaPaliw (stacja z osiedla)"),
-    # Południowa strona Z935, oba budynki z Osiedla lub wariant rezerwowy R1.
-    ("SZPITAL", miejsce_uslug(SZPITAL_SITE), None, "BraxChampionsSzpitalPolicja (Osiedle A / R1)"),
-    ("POLICJA", miejsce_uslug(POLICJA_SITE), None, "BraxChampionsSzpitalPolicja (Osiedle A / R1)"),
+    # Południowa strona Z935, oba budynki R1 z osobnymi parkingami Mistrzów.
+    ("SZPITAL", miejsce_uslug(SZPITAL_SITE), teren_uslug(SZPITAL_SITE), "BraxChampionsSzpitalPolicja (R1, parking Z935)"),
+    ("POLICJA", miejsce_uslug(POLICJA_SITE), teren_uslug(POLICJA_SITE), "BraxChampionsSzpitalPolicja (R1, parking Z935)"),
     # 7.12 the estate's octagon hall as Arena 2 on plot A2 (its paved plot; the avenue from Z330) and its boxing hall twice
     # (layout.HALE_SITES; BraxChampionsHale: the estate's interiors, new shells)
     ("ARENA 2", (199.4, 230.6, 455.0, 478.5), (196.3, 233.7, 447.3, 480.8), "BraxChampionsHale (hala walk z osiedla, nowa bryła)"),
-    ("BOKS 1", (1084.8, 1108.4, 749.4, 780.6), (1082.5, 1113.0, 746.3, 783.7), "BraxChampionsHale (sala bokserska z osiedla, nowa bryła)"),
+    ("BOKS 1", (1066.0, 1108.0, 749.0, 803.0), (1064.0, 1113.0, 746.28927, 806.28927), "BraxBoks1Montaz (sala bokserska, dwa ringi)"),
     ("P", (183.9, 196.3, 447.3, 480.8), None, "BraxChampionsHale (parking Areny 2 + droga od Z330)"), ("", (187.5, 192.7, 347.0, 447.3), None, "BraxChampionsHale (droga do parkingu Areny 2)"),
-    ("P", (1082.5, 1113.0, 733.9, 746.3), None, "BraxChampionsHale (parking sali bokserskiej 1)"), ("P", (253.7, 266.1, 22.5, 53.0), None, "BraxChampionsHale (parking sali bokserskiej 2)"),
+    ("P", (1082.5, 1113.0, 729.28927, 746.28927), None, "BraxChampionsHale (parking sali bokserskiej 1)"), ("P", (253.7, 266.1, 22.5, 53.0), None, "BraxChampionsHale (parking sali bokserskiej 2)"),
     ("BOKS 2", (219.4, 250.6, 24.8, 48.4), (216.3, 253.7, 22.5, 53.0), "BraxChampionsHale (sala bokserska z osiedla, nowa bryła)"),
     ("BANK\n+ KANTOR", (835.0, 850.5, 803.4, 826.6), (825.0, 945.0, 760.0, 870.0), "BraxChampionsBank (działka T01, owner 8.12)"),
 ]

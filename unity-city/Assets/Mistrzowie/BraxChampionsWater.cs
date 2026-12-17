@@ -389,7 +389,7 @@ public sealed class BraxChampionsWater : MonoBehaviour
             // The swim zone ignores clips while Busy. Initialise buoyancy at the
             // real splash immediately, even when the next physics tick is later.
             var zone = basen ? basen : StrefaMorza(transform.position);
-            if (zone && zone.Obszar.Contains(transform.position))
+            if (zone && zone.Obszar.Contains(transform.position) && zone.WObrysie(transform.position))
                 player.EnterSwimmingZone(zone.GetInstanceID(), zone.waterSurface.position.y);
             player.FinishWaterAction(dive);
         }

@@ -161,7 +161,7 @@ class Dzialajace(unittest.TestCase):
         self.assertIn('LampLights(m,root,"Promenada");', PROM)
         self.assertIn('BraxChampionsPromenadeFurniture.LampLights(m,g,p.id);', PARK)
         self.assertIn('BraxChampionsPromenadeFurniture.LampLights(m,g,z.id);', ZONES)
-        for tag in ("PARK_CENTRALNY", "OSIEDLE_POLNOC", "OSIEDLE_MORZE"):
+        for tag in ("PARK_CENTRALNY", "OSIEDLE_POLNOC"):
             self.assertIn('BraxChampionsLatarnieBudowa.ZOsiedla(g, "%s")' % tag, ZOS)
         self.assertIn('t.name == "street_lamp_01"', BUD)
         self.assertIn('m.name.Contains("klosz latarni")', BUD)

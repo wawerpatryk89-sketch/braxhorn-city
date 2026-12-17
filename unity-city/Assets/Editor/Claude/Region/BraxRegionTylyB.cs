@@ -174,7 +174,7 @@ public static class BraxRegionTylyB
         szklo = BraxCityMaterials.Surface("Wieżowiec: szyba przezroczysta", new Color(.70f, .80f, .84f, .22f), .08f, .1f);
         szkloCiemne = BraxCityMaterials.Surface("Wieżowiec: szyba drzwi i witryn", new Color(.60f, .70f, .74f, .30f), .08f, .1f);
         panel = BraxCityMaterials.Surface("Wieżowiec: panel stropowy (szkło emaliowane grafit)", new Color(.16f, .19f, .22f), .35f, .3f);
-        sufit = BraxCityMaterials.Surface("Wnętrza B: sufit podwieszany biały", new Color(.92f, .92f, .90f), .9f);
+        sufit = BraxR1Wykonczenia.Sufit("Wnętrza B: sufit podwieszany biały", new Color(.92f, .92f, .90f), .9f, true);
         tynk = BraxRegionMeble.Tex("Wnętrza B: ściany (farba)", 1.5f, new Color(.93f, .92f, .89f), .9f, "painted_plaster_wall", "white_plaster_02", "white_stucco_02");
         wykladzina = BraxCityMaterials.Surface("Wnętrza B: wykładzina grafitowa", new Color(.22f, .23f, .25f), .97f);
         kamienPos = BraxRegionMeble.Tex("Wnętrza B: posadzka kamienna (lobby)", 1.0f, new Color(.86f, .85f, .83f), .55f, "marble_01", "large_grey_tiles", "granite_tile_02");
@@ -334,6 +334,10 @@ public static class BraxRegionTylyB
             {
                 // narożniki bez nakładania: elementy w warstwie elewacji (n0 < 0) stron ±x kończą się przed warstwą stron ±z
                 if (!wzdX && n0 < -.001f && m != lizenaM) { b0 = Mathf.Max(b0, a0 - n0); b1 = Mathf.Min(b1, a1 + n0); }
+                // 10.11 (właściciel 12:34: „wszystkie migotania wyeliminowałeś?”; skaner APK 9.11: „panel stropowy ↔ lizeny 0.0 cm,
+                // 156 m²”, „szyba ↔ lizeny 0.0 cm”): pasy stropowe i szkło kończą się na licu lizeny narożnej (0.45 m × k), nie w jej
+                // płaszczyźnie bocznej — za narożną lizeną nic nie leży w tej samej płaszczyźnie (attyka i cokół bez zmian)
+                if (n0 < -.001f && m != lizenaM && y1 <= top + .01f && y0 >= YC - .001f) { b0 = Mathf.Max(b0, a0 + .45f * K + .003f); b1 = Mathf.Min(b1, a1 - .45f * K - .003f); }
                 if (b1 - b0 < .003f || y1 - y0 < .003f) return;
                 float c0 = c + zew * n0, c1 = c + zew * n1;
                 var p0 = wzdX ? new Vector3(b0, y0, Mathf.Min(c0, c1)) : new Vector3(Mathf.Min(c0, c1), y0, b0);
@@ -377,9 +381,11 @@ public static class BraxRegionTylyB
             {
                 float aa = Mathf.Min(a, a1);
                 bool przyDrzwiach = s == 0 && Mathf.Abs(aa - d.szyb.x) < 2.4f * K * .5f + .3f;
-                Box(lizenaM, aa - .06f * K, aa + .06f * K, przyDrzwiach ? Y(1) - Pas : YC, top, -.18f * K, .14f * K);
+                // tył lizeny 3 cm przed licem szkła (było: w płaszczyźnie szkła — skaner „szyba ↔ lizeny 0.0 cm”)
+                Box(lizenaM, aa - .06f * K, aa + .06f * K, przyDrzwiach ? Y(1) - Pas : YC, top, -.18f * K + .03f, .14f * K);
             }
-            Box(lizenaM, a0, a0 + .45f * K, YC, top, -.3f, .2f * K); Box(lizenaM, a1 - .45f * K, a1, YC, top, -.3f, .2f * K);
+            // lizeny narożne: lico wewnętrzne 3 cm głębiej niż pasy stropowe (−0.3 m) — bez wspólnej płaszczyzny
+            Box(lizenaM, a0, a0 + .45f * K, YC, top, -.33f, .2f * K); Box(lizenaM, a1 - .45f * K, a1, YC, top, -.33f, .2f * K);
             // korona: attyka 2.4 m × k z pasem lizen, gzyms wieńczący
             Box(panel, a0, a1, top, top + 2.4f * K, -.3f, 0f);
             Box(alu, a0 - (wzdX ? .3f * K : 0f), a1 + (wzdX ? .3f * K : 0f), top + 2.4f * K, top + 2.55f * K, -.3f, .3f * K);
@@ -435,6 +441,11 @@ public static class BraxRegionTylyB
     static readonly Dictionary<string, Material> oknaCache = new Dictionary<string, Material>();
     static Material OknoWiezowca(Def d)
     {
+        // 9.11 (właściciel z tarasu Tower: „czarne bryły budynków”): szyby pięter nieużytkowych — szkło elewacyjne z odbiciem
+        // prawdziwego nieba i pokojami za szybą (Braxhorn/SzkloFasady; siatka = rozstaw lizen × 2 i kondygnacja wieżowca).
+        // Bez shadera — dawny „pokój za szybą” (OsiedleOkno), niżej.
+        var nowe = BraxSzkloFasady.Mat("wieżowiec " + d.nazwa, 1.5f * K * 2f, Hf, YC + Hg, new Color(.22f, .31f, .37f), .6f, .4f);
+        if (nowe) { nowe.SetFloat("_Rama", .02f); nowe.SetFloat("_Pas", 0f); return nowe; }   // lizeny i pasy stropowe są geometrią — w szkle tylko cienka linia, bez pasa
         var sh = Shader.Find("Braxhorn/OsiedleOkno"); const string path = "Assets/Source/Claude/Osiedle/detail/pokoje.png";
         if (!sh || !File.Exists(path)) return BraxCityMaterials.Surface("Wieżowiec: szyba jasna (bez atlasu pokoi)", new Color(.55f, .64f, .70f), .12f, .15f);
         var m = new Material(sh) { name = "Wieżowiec: okna z pokojami " + d.nazwa };
@@ -661,12 +672,13 @@ public static class BraxRegionTylyB
         zn.Obiekt("Znak: wyjście ewakuacyjne", F, zielonyZnak, false, false);
         BraxRegionMeble.Napis(F, "WYJŚCIE EWAKUACYJNE", new Vector3(klD, y0 + dH + .27f, zb + .04f), Vector3.forward, .09f * K, Color.white);
         // WC: miska, umywalka z lustrem (pionowe — nie posadzka), suszarka; klatka: biegi schodów (bez wejścia na inne piętra)
-        var wc = new BraxRegionMeble.Bud(); var bial = BraxCityMaterials.Surface("WC: ceramika biała", new Color(.95f, .95f, .94f), .2f);
+        // 11.11 (właściciel 19:59: „toalety… ceramiczne… poprzynosić”): miska wisząca i zestaw umywalkowy z kodu jak na dworcu (BraxCeramika)
         var cm = new Vector3(wcX0 + .55f * K, y0, iz0 + .45f * K);
-        wc.Cyl(cm, cm + Vector3.up * .4f * K, .2f * K, 16, .17f * K); wc.MinMax(cm + new Vector3(-.2f * K, .4f * K, -.35f * K), cm + new Vector3(.2f * K, .85f * K, -.2f * K));
-        var um = new Vector3(wcX1 - .55f * K, y0, iz0 + .3f * K);
-        wc.MinMax(um + new Vector3(-.3f * K, .78f * K, -.05f), um + new Vector3(.3f * K, .88f * K, .4f * K));
-        wc.Obiekt("WC p." + i + ": ceramika", F, bial, false, true);
+        BraxUliceKit.UstawGrupe("Wieżowiec: WC piętra " + i, 30f);
+        BraxCeramika.MiskaWiszaca(new Vector3(cm.x, y0, iz0), Vector3.right, Vector3.forward);
+        BraxCeramika.ZestawUmywalkowy(F, "wieżowiec WC p." + i, new Vector3(wcX1 - .55f * K, y0, iz0), Vector3.right, Vector3.forward, .62f * K);
+        var cerF = new GameObject("WC p." + i + ": ceramika (świat)").transform; cerF.SetParent(F, false); cerF.position = Vector3.zero; cerF.rotation = Quaternion.identity;   // siatki partii w układzie świata
+        BraxUliceKit.Zapisz(cerF, "wiezowiec_wc_" + d.idDrzwi + "_" + i);
         BraxRegionMeble.Kolizja(F, "WC kolizja", cm + Vector3.up * .4f * K, new Vector3(.45f * K, .85f * K, .75f * K));
         var schody = new BraxRegionMeble.Bud();
         float run = .3f * K, rise = .17f * K; int st = Mathf.Clamp(Mathf.FloorToInt((zb - .2f - iz0 - .3f) / run), 3, 12);
@@ -690,6 +702,14 @@ public static class BraxRegionTylyB
 
     // ---------------- wyposażenie
     static void Model(Transform F, string n, Vector3 p, float yaw, float h, bool kol, params string[] ids) => BraxRegionMeble.Model(F, n, p, yaw, h, kol, ids);
+    // 12.11 01:51 (właściciel: „tobie wysyłam te meble. Uzupełnij, gdzie potrzeba takie meble i daj na repo dla wszystkich”): meble
+    // z Tripo z paczki globalnej meble_01 (fotel relaks, stół okrągły z marmurem, witryna, biurko kreślarskie, konsola), prawdziwe
+    // metry × K, przód +Z; false = brak paczki (klucz w CI) → miejsce zostaje dla zastępstwa
+    static bool Tripo(Transform F, string n, Vector3 p, float yaw, string plik)
+    {
+        var m = BraxMiastoAssety.Model("meble_01", plik);
+        return m && BraxRegion.Put(F, m, n + " (Tripo właściciela)", p, yaw, 1f, true);
+    }
 
     static void Lobby(Transform F, Def d, float y0, bool kawiarnia)
     {
@@ -770,6 +790,10 @@ public static class BraxRegionTylyB
         BraxRegionMeble.Biurko(F, new Vector3(gx + 4.5f, y0, (fz0 + fz1) * .5f), -90f, 2.0f, "Gabinet szefa: biurko");
         BraxRegionMeble.KrzesloBiurowe(F, new Vector3(gx + 5.5f, y0, (fz0 + fz1) * .5f), -90f);
         Model(F, "Gabinet: sofa", new Vector3(gx + 2f, y0, fz1 - .9f * K), 180f, .82f, true, "sofa_02", "sofa_03");
+        // za fotelem szefa przy ścianie wsch.: konsola z czarnym marmurem, po bokach witryny z orzecha (meble właściciela, 12.11)
+        float zm = (fz0 + fz1) * .5f;
+        if (fz1 - fz0 > 9.5f && Tripo(F, "Gabinet: konsola z marmurem", new Vector3(ix1 - .26f * K - .06f, y0, zm), -90f, "konsola_marmur_czarny"))
+            foreach (float s2 in new[] { -1f, 1f }) Tripo(F, "Gabinet: witryna z orzecha", new Vector3(ix1 - .33f * K - .06f, y0, zm + s2 * 1.85f * K), -90f, "witryna_orzech_szklo");
         var sejf = BraxRegionMeble.Sejf(F, new Vector3(ix1 - .6f * K, y0, fz0 + .2f), -90f);
         Model(F, "Gabinet: roślina", new Vector3(ix1 - .8f, y0, fz1 - .6f), 0f, 1.7f, true, "potted_plant_04", "potted_plant_02");
         // biurka asystentów (zachód) i stanowisko ochrony przy windzie

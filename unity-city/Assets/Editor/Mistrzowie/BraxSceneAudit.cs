@@ -243,7 +243,7 @@ public static class BraxSceneAudit
             if (Contains(n, "P1 | BASEN")) return "Basen P1";
             if (Contains(n, "Champion Arena North") || n.StartsWith("A1 |")) return "Arena A1";
             if (Contains(n, "PROMENADA 12 SHOPS") || Regex.IsMatch(n, @"^K(?:[1-9]|1[0-2])\s+\|")) return "Promenada";
-            if (Contains(n, "15 yachts") || Contains(n, "harbour")) return "Port";
+            if (Contains(n, "11 yachts V6") || Contains(n, "harbour")) return "Port";
             if (Contains(n, "LIFEGUARD") || Contains(n, "LOUNGERS")) return "Plaża";
             if (Contains(n, "reused city metro") || Contains(n, "streets and transit")) return "Metro";
             if (Contains(n, "exploration rig")) return "Gracz i samochód";
@@ -264,7 +264,7 @@ public static class BraxSceneAudit
             if (Contains(n, "Champion Arena North")) return "BraxChampionsArena.cs";
             if (Contains(n, "T11 | KASYNO")) return "BraxChampionsCasinoT11.cs";
             if (Contains(n, "PROMENADA 12 SHOPS") || Regex.IsMatch(n, @"^K(?:[1-9]|1[0-2])\s+\|")) return "BraxChampionsPromenade.cs";
-            if (Contains(n, "15 yachts") || Contains(n, "Original user-owned moored")) return "BraxChampionsHarbour.cs";
+            if (Contains(n, "11 yachts V6") || Contains(n, "Original user-owned moored")) return "BraxChampionsHarbour.cs";
             if (Contains(n, "LIFEGUARD") || Contains(n, "LOUNGERS")) return "BraxChampionsBeachFurnishings.cs";
             if (Contains(n, "reused city metro") || Contains(n, "streets and transit")) return "BraxChampionsInfrastructure.cs";
             if (Contains(n, "exploration rig")) return "BraxChampionsExplorer.cs";
@@ -668,7 +668,7 @@ public static class BraxSceneAudit
         var stations = all.Where(t => t.name.EndsWith("| reused city metro", StringComparison.Ordinal)).ToArray();
         Add("Metro: stacje (oczekiwane 5)", stations.FirstOrDefault(),
             "BraxChampionsInfrastructure.cs", "Wykryto " + stations.Length, stations.Length);
-        Add("Port", Find(t => Contains(t.name, "15 yachts") && Contains(t.name, "motorboats")),
+        Add("Port", Find(t => Contains(t.name, "11 yachts V6") && Contains(t.name, "motorboats")),
             "BraxChampionsHarbour.cs");
         // A berth/terminal sign is not a physical ferry.
         Add("Prom: fizyczny model", Find(t => t.GetComponent<Renderer>() &&

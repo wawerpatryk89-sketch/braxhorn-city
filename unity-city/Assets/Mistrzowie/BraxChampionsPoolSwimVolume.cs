@@ -8,6 +8,26 @@ using UnityEngine;
 // the rest. It also tells BraxChampionsPodWoda where the water is (the veil when the camera is under the surface).
 public sealed class BraxChampionsPoolSwimVolume : BraxSwimmingZone
 {
+    // Zero zachowuje prostokątne strefy. Promień podawany w jednostkach świata.
+    public float promienNiecki;
+    public bool WObrysie(Vector3 p, float margines = 0f)
+    {
+        if (promienNiecki <= 0f) return true;
+        var d = p - transform.position;
+        float r = Mathf.Max(0f, promienNiecki + margines);
+        return d.x*d.x + d.z*d.z < r*r;
+    }
+
+    bool PrzyWodzie(Collider other)
+    {
+        if (promienNiecki <= 0f) return true;
+        var gracz = other.GetComponentInParent<BraxGymPlayer>();
+        if (!gracz) return false;
+        if (WObrysie(gracz.transform.position, -.02f)) return true;
+        gracz.ExitSwimmingZone(GetInstanceID());
+        return false;
+    }
+
     BoxCollider pudlo;
     internal Bounds Obszar => pudlo ? pudlo.bounds : new Bounds(transform.position, Vector3.zero);
 
@@ -15,8 +35,8 @@ public sealed class BraxChampionsPoolSwimVolume : BraxSwimmingZone
     void OnEnable() { if (!BraxChampionsPodWoda.Strefy.Contains(this)) BraxChampionsPodWoda.Strefy.Add(this); }
     void OnDisable() { BraxChampionsPodWoda.Strefy.Remove(this); }
 
-    protected override void OnTriggerEnter(Collider other) { base.OnTriggerEnter(other); Nurek(other); }
-    protected override void OnTriggerStay(Collider other) { base.OnTriggerStay(other); Nurek(other); }
+    protected override void OnTriggerEnter(Collider other) { if (!PrzyWodzie(other)) return; base.OnTriggerEnter(other); Nurek(other); }
+    protected override void OnTriggerStay(Collider other) { if (!PrzyWodzie(other)) return; base.OnTriggerStay(other); Nurek(other); }
 
     void Nurek(Collider other)
     {

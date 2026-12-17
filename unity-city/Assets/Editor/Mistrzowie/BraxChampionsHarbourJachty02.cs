@@ -200,13 +200,12 @@ public static partial class BraxChampionsHarbour
 // MIASTO MISTRZÓW - the owner's new jet skis at the ten jet ski berths (10.12.2026 03:43 "Tu masz skuter wodny, ale tak samo, nie?
 // Tekstury"; 03:48 "motorówki i skutery mają mieć konie mechaniczne i prędkość. Nie mają być wolne ... do frajdy, do zabawy,
 // szybkie ... do wyścigów"; 03:50 the RX300 "chyba już ma tekstury ... Jego chyba nie trzeba zmieniać"). RACE X, GTX 370 and
-// RX300 (unity-tools/mistrzowie/skutery/skutery_02.py; the encrypted pack braxhorn-sklep-skutery-02 -> skutery_02), three of
-// each, his first jet ski at one berth, mixed; each its card (horsepower, km/h, seconds to it), its handlebars turning with
-// the helm, the rider astride its saddle. A failure or a missing pack leaves his first jet ski there.
+// RX300 (unity-tools/mistrzowie/skutery/skutery_02.py; the encrypted pack braxhorn-sklep-skutery-02 -> skutery_02), all ten berths, mixed; each its card (horsepower, km/h, seconds to it), its handlebars turning with
+// the helm, the rider astride its saddle. An incomplete set stops the port check.
 public static partial class BraxChampionsHarbour
 {
     public const string PaczkaSkuterow="skutery_02";
-    public static readonly string[] Skutery={"race_x","gtx_370","rx300","stary","race_x","gtx_370","rx300","race_x","gtx_370","rx300"};
+    public static readonly string[] Skutery={"race_x","gtx_370","rx300","gtx_370","race_x","gtx_370","rx300","race_x","gtx_370","rx300"};
     public static readonly Dictionary<string,(string nazwa,int km,int kmh,float doMax)> KartySkuterow=
         new Dictionary<string,(string,int,int,float)>
     {

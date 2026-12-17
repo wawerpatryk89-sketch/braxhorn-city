@@ -31,6 +31,7 @@ public sealed class BraxChampionsBrzegBasenu : MonoBehaviour
         foreach (var z in BraxChampionsPodWoda.Strefy)
         {
             if (!z || !z.allowsSwimming || z.basinId != strefa.basinId || !z.waterSurface || Mathf.Abs(z.waterSurface.position.y - tafla) > .05f) continue;
+            if (!z.WObrysie(p, Mathf.Min(0f,zapas-.35f))) continue;
             var o = z.Obszar;
             if (p.x >= o.min.x - zapas && p.x <= o.max.x + zapas && p.z >= o.min.z - zapas && p.z <= o.max.z + zapas) return z;
         }

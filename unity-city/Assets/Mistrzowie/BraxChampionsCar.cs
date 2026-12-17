@@ -9,6 +9,10 @@ using UnityEngine;
 public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
 {
     public Transform driverSeat, doorApproach, doorHinge;
+    public bool tylkoSPKP;
+    public BraxBusSPKP busSPKP;
+    bool DostepSPKP(BraxGymPlayer p) => !tylkoSPKP || (busSPKP && busSPKP.Gotowy && BraxBusSPKP.Moze(p));
+    bool KierowcaSPKP(BraxGymPlayer p) => DostepSPKP(p) && (!tylkoSPKP || busSPKP.Zamkniete);
     // Hinge axis in the hinge's local space. Up = ordinary swing door; the
     // owner's Revuelto uses scissor doors (lateral axis, set by the builder).
     public Vector3 doorAxis = Vector3.up;
@@ -154,6 +158,15 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
                 : Mathf.Abs(speed) > .25f ? "ZATRZYMAJ AUTO, ABY WYSIĄŚĆ"
                 : "WYSIĄDŹ · AUTO BRAXHORN";
         if (transition || !doorApproach) return "";
+        if (tylkoSPKP)
+        {
+            if ((position-transform.position).sqrMagnitude > 36f * worldScale * worldScale) return "";
+            var p = FindAnyObjectByType<BraxGymPlayer>();
+            if (!DostepSPKP(p) || p.seat || p.vessel || p.championsCar) return "";
+            if (busSPKP.PrzyDrzwiach(p.transform.position))
+                return busSPKP.Zamkniete ? "OTWÓRZ DRZWI BOCZNE" : busSPKP.Otwarte ? "ZAMKNIJ DRZWI BOCZNE" : "ZMIEŃ KIERUNEK DRZWI";
+            if (!busSPKP.Zamkniete || transform.InverseTransformPoint(p.transform.position).x >= 0f) return "";
+        }
         if ((position - doorApproach.position).sqrMagnitude > interactionRadius * interactionRadius) return "";
         // 5.12 the car's own model on the button (the arena's cars are the owner's for driving; the salon's are bought there:
         // BraxChampionsSalonSprzedaz; the classics of the STAJNIA PRL are rented for an hour)
@@ -177,9 +190,16 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
             }
             return true;
         }
-        if (transition || (position - doorApproach.position).sqrMagnitude > interactionRadius * interactionRadius)
-            return false;
+        if (transition || !doorApproach) return false;
         var player = FindAnyObjectByType<BraxGymPlayer>();
+        if (tylkoSPKP)
+        {
+            if (!DostepSPKP(player)) return false;
+            position = player.transform.position;
+            if (busSPKP.PrzyDrzwiach(position)) return busSPKP.Przelacz(player);
+            if (!busSPKP.Zamkniete || transform.InverseTransformPoint(position).x >= 0f) return false;
+        }
+        if ((position - doorApproach.position).sqrMagnitude > interactionRadius * interactionRadius) return false;
         if (!player || !player.body || !player.clips || !player.cityWorld ||
             player.cityWorld.area != "mistrzowie" || player.seat || player.vessel ||
             player.championsCar) return false;
@@ -481,6 +501,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
 
     IEnumerator Board(BraxGymPlayer p)
     {
+        if (!KierowcaSPKP(p)) yield break;
         transition = true;
         driver = p;
         p.championsCar = this;
@@ -822,6 +843,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     void FixedUpdate()
     {
         if (Proxy || !driver || transition || !physicsBody || !bodyCollider) return;
+        if (!KierowcaSPKP(driver)) { speed = 0f; control = Vector2.zero; steerInput = 0f; return; }
         float dt = Time.fixedDeltaTime;
         bool handbrake = HandbrakeOn;
         float deflection = control.magnitude;

@@ -1,6 +1,4 @@
-"""7.12.2026 (owner 18:25-18:26 "Szpital skopiował z miasta R1. Tam jest fajny szpital", "Bierz komisariat i szpital z miasta
-R1. Znaczy ... skopiuj, bo tam zostaw ... Tylko coś tam trochę zmieni, żeby troszeczkę inaczej to było"; 18:56 "Zrób to, co
-masz. Stację, szpital, policję"): Original Osiedle A pair at Z935, keeping the 7.12 R1 generation as a fallback."""
+"""Szpital i komisariat z R1, działki i parkingi Z935 Miasta Mistrzów."""
 import json
 import re
 import sys
@@ -36,50 +34,39 @@ class ZR1(unittest.TestCase):
         self.assertIn("if (!swiat) return;", R1)
         self.assertIn('root = BraxRegion.Root(cityRoot, "CLAUDE miasto B obszar: ul. Zachodnia — komisariat i szpital");', R1)
         self.assertIn('var T = new GameObject("Wieżowiec " + d.nazwa).transform; T.SetParent(root, false);', R1)
-        self.assertIn('t.name.StartsWith("Wieżowiec ")', SRC)
+        self.assertIn('o.name == "Wieżowiec " + nazwa', SRC)
 
-    def test_not_the_same_as_in_r1(self):
-        # R1: both 28 m wide; fins light grey (hospital) and navy (police)
-        self.assertIn("Rect.MinMaxRect(-214f, -1f, -186f, RZ - 12f)", R1B); self.assertIn("Rect.MinMaxRect(-184f, -1f, -156f, RZ - 12f)", R1B)
-        self.assertEqual((const("SzpitalSzer"), const("SzpitalGleb"), const("PolicjaSzer"), const("PolicjaGleb")), (40.0, 22.0, 34.0, 20.0))
-        self.assertNotEqual(const("SzpitalSzer"), 28.0); self.assertNotEqual(const("PolicjaSzer"), 28.0)
-        self.assertIn("lizena = new Color(.86f, .87f, .88f)", R1); self.assertIn("lizena = new Color(.10f, .18f, .36f)", R1)
-        self.assertIn("LizenySzpitala = new Color(.84f, .92f, .88f), LizenyPolicji = new Color(.13f, .15f, .19f);", SRC)
-        self.assertIn('var lizenaM = BraxCityMaterials.Surface("Wieżowiec: lizeny " + d.nazwa, d.lizena, .4f, .7f);', R1)   # a material of the building's own
-        self.assertIn('if (!m || !m.name.Contains("lizeny")) continue;', SRC)
-
-
-class Miejsce(unittest.TestCase):
-    def test_original_sources_are_preserved(self):
-        for name, z in [("szpital", 14), ("komisariat", -42)]:
-            self.assertRegex(SRC, rf'Ustaw\("{name}", \w+, {z}f\);')
-        main = SRC.split("public static Transform Zbuduj(Transform parent)")[1].split("catch (Exception e)")[0]
-        self.assertNotIn("BraxRegionTylyB", main)
-        self.assertIn("BraxClaudeOsiedle.UslugaMistrzow(id, z, ruch, para)", main)
-        self.assertIn("plac.center.x + 86f, ChodnikMiasta * K, plac.yMax - 19f - z", main)
-        self.assertIn("BoxMinMax(stone,-108f,-64f,-.30f,-.008f,cz-17f,cz+19f)", SRC)
-        for call in ["CivicFacades(id)", "SzyldyBudynkowA(estate, physics, id)", "PoliceInterior(estate,physics)",
-                     "AddComponent<BraxCityDoor>", "pivot.SetParent(door.transform,true)", "box.size="]:
-            self.assertIn(call, SRC)
-        self.assertLess(main.index("SprawdzUsluge(t, plac, id)"), main.index("Zbudowane = 2"))
-        self.assertIn("if (problem != null) throw new InvalidDataException(problem)", main)
-        self.assertIn("BraxBuildQuality.Warn(\"MISTRZOWIE_USLUGI_R1", SRC)
-        check = (ED/"BraxChampionsZOsiedla.cs").read_text()
-        self.assertIn('ZOsiedla("szpital", BraxChampionsSzpitalPolicja.PlacSzpital)', check)
-        self.assertIn('ZOsiedla("komisariat", BraxChampionsSzpitalPolicja.PlacPolicja)', check)
-        self.assertIn('BraxBuildQuality.Issue(new InvalidOperationException', check)
+    def test_full_buildings(self):
+        self.assertEqual((const("Szer"),const("Gleb")),(28,17.5))
+        self.assertIn("Rect.MinMaxRect(-214f, -1f, -186f, RZ - 12f)", R1B)
+        self.assertIn("Rect.MinMaxRect(-184f, -1f, -156f, RZ - 12f)", R1B)
+        self.assertIn("lizena = new Color(.86f, .87f, .88f)", R1)
+        self.assertIn("lizena = new Color(.10f, .18f, .36f)", R1)
+        for symbol in ["BraxCeramika.ZestawUmywalkowy", "BraxCeramika.MiskaWiszaca", "BraxSzkloFasady.Mat",
+                       "BraxDrzwiAutomatyczne", "BraxWinda", "DYŻURNY", "REJESTRACJA", "REHABILITACJA", "SALA ODPRAW"]:
+            self.assertIn(symbol,R1)
+        self.assertNotIn("LizenySzpitala", SRC)
+        self.assertNotIn("UslugaMistrzow", SRC)
+        verify=(ED/"BraxChampionsZOsiedla.cs").read_text()
+        for name,floors in [("Szpital","0, 1, 2, 3"),("Policja","0, 1, 3")]:
+            self.assertIn("BraxChampionsSzpitalPolicja."+name+", new[] { "+floors+" }",verify)
+        self.assertIn("plac.Find(",verify)
+        self.assertIn("BraxBuildQuality.Issue",verify)
 
     def test_fronts_face_the_street(self):
-        # R1's buildings front +z: they stand south of an east-west road, their fronts on its south sidewalk's inner edge
-        self.assertIn("Front (wejście) od strony +z = ulica.", R1)
-        self.assertEqual(const("FrontZ"), 935 - 17)
         self.assertEqual(layout.SLUZBY_FRONT_Z, const("FrontZ"))
-        self.assertIn("Rect.MinMaxRect(SzpitalX0 * K, FrontZ * K - SzpitalGleb, SzpitalX0 * K + SzpitalSzer, FrontZ * K);", SRC)
-        self.assertIn("Rect.MinMaxRect(PolicjaX0 * K, FrontZ * K - PolicjaGleb, PolicjaX0 * K + PolicjaSzer, FrontZ * K);", SRC)
+        self.assertIn("FasadaZ = FrontZ - 3f",SRC)
+        self.assertEqual(const("PoziomR1"), .15)
+        self.assertEqual(const("ChodnikMiasta"),layout.PAVING_Y)
+        self.assertLess((layout.PAVING_Y-.15/K)/3,.02)
+        self.assertIn('Pole("Dojście do drzwi",plyty,0f,34f,FasadaZ,FrontZ,ChodnikMiasta)',SRC)
+        self.assertIn('P(a,c,y)',SRC)
+        self.assertIn('srodek - rot * Vector3.up',SRC)
+        self.assertIn('2.4f*K+.2f,.2f,.30f',SRC)
 
     def test_sites_match_the_layout_and_are_free(self):
-        self.assertEqual(layout.SZPITAL_SITE, (const("SzpitalX0"), 918 - const("PlacGleb") / K, const("PlacSzer") / K, const("PlacGleb") / K))
-        self.assertEqual(layout.POLICJA_SITE, (const("PolicjaX0"), 918 - const("PlacGleb") / K, const("PlacSzer") / K, const("PlacGleb") / K))
+        self.assertEqual(layout.SZPITAL_SITE,(const("SzpitalX0"),884,50,34))
+        self.assertEqual(layout.POLICJA_SITE,(const("PolicjaX0"),880,50,38))
         plan = json.loads((ROOT / "unity-tools/mistrzowie/plan_inventory.json").read_text(encoding="utf-8"))["buildings"]
         block = (800 + 17, 650 + 17, (1130 - 17) - (800 + 17), (935 - 17) - (650 + 17))
         for site in layout.SLUZBY_SITES:
@@ -90,29 +77,64 @@ class Miejsce(unittest.TestCase):
             for cut in layout.MOUTH_CUTS:
                 if cut not in layout.SLUZBY_SITES:
                     self.assertFalse(overlap(site, cut), cut)
-            for m in layout.DRIVE_MOUTHS:                                  # no street mouth in the sidewalk before their doors
-                if m[2] == m[4] and abs(m[2] - 925) < 1:
-                    self.assertTrue(m[3] < site[0] - 5 or m[1] > site[0] + site[2] + 5, m)
-        self.assertFalse(overlap(layout.SZPITAL_SITE, layout.POLICJA_SITE))
+        self.assertFalse(overlap(*layout.SLUZBY_SITES))
+        for cut in layout.SLUZBY_STRIPS+layout.SLUZBY_CORNERS:
+            self.assertIn(cut,layout.MOUTH_CUTS)
+            for other in layout.MOUTH_CUTS:
+                if other != cut:
+                    self.assertFalse(overlap(cut,other),other)
 
-    def test_places_fit_original_footprint_and_both_fallback_lawns(self):
-        self.assertEqual((const("PlacSzer"), const("PlacGleb")), (40 + 2 * 2, 30 + 2 + 4))
-        for name in ("Szpital", "Policja"):
-            w, d = const(name + "Szer"), const(name + "Gleb")
-            W, D = const("PlacSzer"), const("PlacGleb")
-            self.assertGreater(W, w)
-            self.assertGreater(D, d)
-            self.assertEqual(w*d + (W-w)*d + W*(D-d), W*D)
-            self.assertIn('UzupelnijPlac(' + name + ', Plac' + name, SRC)
+    def test_two_clear_driveways(self):
+        self.assertEqual(len(layout.SLUZBY_MOUTHS),2)
+        for (x,z,w,d),strip,m in zip(layout.SLUZBY_SITES,layout.SLUZBY_STRIPS,layout.SLUZBY_MOUTHS):
+            self.assertEqual(strip, (x+34,z+d,8,7))
+            self.assertEqual(m[1:],(x+31,925,x+45,925))
+            self.assertIn(m,layout.DRIVE_MOUTHS)
+            for n in layout.DRIVE_MOUTHS:
+                if n!=m and n[2]==n[4]==925:
+                    self.assertTrue(n[3]<m[1] or n[1]>m[3])
+            self.assertGreater(m[1]-(x+28/K),9)
+        self.assertIn("edge = 925f, dir = -1f, u0 = x+34f, u1 = x+42f",SRC)
+        self.assertIn("ciagly = true, depth = 7f, topEnd = ChodnikMiasta",SRC)
 
-    def test_levels_said_plainly_and_never_a_hole(self):
-        self.assertIn("const float YC = .15f;", R1)
-        self.assertEqual(const("PoziomR1"), .15); self.assertEqual(const("ChodnikMiasta"), layout.PAVING_Y)
-        self.assertIn("one steps 5.7 cm down through the doors", SRC)
-        self.assertAlmostEqual(layout.PAVING_Y * K - .15, .057, places=3)
-        self.assertIn('BraxChampionsParkCentralny.TrawnikMiasta(g, "szpital: sam trawnik"', SRC)
-        self.assertIn('BraxChampionsParkCentralny.TrawnikMiasta(g, "komisariat: sam trawnik"', SRC)
-        self.assertIn('if (brak == null && budynki.Count != 2) brak = "generator R1 postawił "', SRC)   # R1 swallows its steps' errors
+    def test_no_holes_no_overlaps_and_parking_dimensions(self):
+        for (x,z,w,d),count in zip(layout.SLUZBY_SITES,[2,4]):
+            self.assertIn(f"X0, {z:.0f}f, {count});",SRC)
+            b=28/K
+            h=17.5/K
+            pieces=[(0,z,b,915-z-h),(0,915-h,b,h),(b,z,25-b,915-z),(25,z,23,915-z),
+                    (48,z,2,915-z),(0,915,34,3),(34,915,8,3),(42,915,8,3)]
+            for i,a in enumerate(pieces):
+                self.assertTrue(a[2]>0 and a[3]>0 and a[0]>=0 and a[0]+a[2]<=w and a[1]>=z and a[1]+a[3]<=918)
+                for o in pieces[:i]:
+                    self.assertFalse(overlap(a,o))
+            self.assertAlmostEqual(sum(a[2]*a[3] for a in pieces),w*d)
+            pitch=4.2 if count==2 else 4.5
+            self.assertIn("koniec = 914.9f;",SRC)
+            self.assertIn('rozstaw = id=="Szpital" ? 4.2f : 4.5f;',SRC)
+            self.assertGreaterEqual((914.9-pitch*count-4-(z+6))/(6-count)-.10,3)
+            self.assertGreaterEqual((914.9-z-6)/8-.10,3)
+            self.assertGreater(25-b,3)
+            self.assertEqual((6-count)+8+1+count,15)
+        self.assertIn('int zachod = 6-sluzbowe;',SRC)
+        self.assertIn('Farba(blekit,28f,34f,dostep+.05f,rezerwa-.05f',SRC)
+
+    def test_vehicles_fit_marked_bays(self):
+        cars=(ED/"BraxChampionsPojazdyMiasta.cs").read_text()
+        dims={"spkp_bx10003":(5.97,2.54),"policja_bx10001":(4.72,2.11),"policja_bx10002":(4.72,2.11),
+              "ambulans_bx10004":(6.21,2.50)}
+        pos=re.findall(r'plik = "(\w+)", nazwa = "[^"]+", x = ([\d.]+)f, z = ([\d.]+)f, yaw = 90f', cars)
+        for (x,z,w,d),num in zip(layout.SLUZBY_SITES,[2,4]):
+            slots=[(key,float(cz)) for key,cx,cz in pos if float(cx)==x+29.5]
+            pitch=4.2 if num==2 else 4.5
+            self.assertEqual(sorted(a for k,a in slots),sorted(round(914.9-pitch*(i+.5),2) for i in range(num)))
+            for key,cz in slots:
+                length,width=dims[key]
+                self.assertGreater((9-length)/2,1.3)
+                self.assertGreater((pitch-width-.10)/2,.78)
+                self.assertLess(cz+width/2+.78,914.9-.05)
+                self.assertGreater(cz-width/2,914.9-pitch*num)
+        self.assertIn('Mathf.Abs(y - BraxChampionsSzpitalPolicja.PoziomR1)',cars)
 
     def test_in_the_build_and_streamed(self):
         b = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")

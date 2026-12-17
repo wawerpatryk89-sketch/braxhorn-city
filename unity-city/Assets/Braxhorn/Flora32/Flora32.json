@@ -1,0 +1,1326 @@
+{
+  "entries": [
+    {
+      "model": "Park01",
+      "label": "Drzewo parkowe",
+      "height": 10.77897,
+      "aboveGround": 10.51001,
+      "levels": [
+        {
+          "file": "Park01_Near.fbx",
+          "slots": [
+            "BH_Bark",
+            "BH_Spray"
+          ],
+          "triangles": [
+            16855,
+            9064
+          ]
+        },
+        {
+          "file": "Park01_Mid.fbx",
+          "slots": [
+            "BH_Bark",
+            "BH_Spray"
+          ],
+          "triangles": [
+            4201,
+            3560
+          ]
+        },
+        {
+          "file": "Park01_Far.fbx",
+          "slots": [
+            "BH_Bark",
+            "BH_Spray"
+          ],
+          "triangles": [
+            1727,
+            868
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Phoenix",
+      "label": "Daktylowiec",
+      "height": 9.383188,
+      "aboveGround": 9.20319,
+      "levels": [
+        {
+          "file": "Phoenix_Near.fbx",
+          "slots": [
+            "TrunkP",
+            "Blades"
+          ],
+          "triangles": [
+            4944,
+            31888
+          ]
+        },
+        {
+          "file": "Phoenix_Mid.fbx",
+          "slots": [
+            "TrunkP",
+            "Phoenix",
+            "Blades"
+          ],
+          "triangles": [
+            2111,
+            3040,
+            2280
+          ]
+        },
+        {
+          "file": "Phoenix_Far.fbx",
+          "slots": [
+            "TrunkP",
+            "Phoenix"
+          ],
+          "triangles": [
+            270,
+            1512
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Salix",
+      "label": "Wierzba płacząca",
+      "height": 10.316283,
+      "aboveGround": 10.02915,
+      "levels": [
+        {
+          "file": "Salix_Near.fbx",
+          "slots": [
+            "TrunkW",
+            "Salix"
+          ],
+          "triangles": [
+            13899,
+            8200
+          ]
+        },
+        {
+          "file": "Salix_Mid.fbx",
+          "slots": [
+            "TrunkW",
+            "Salix"
+          ],
+          "triangles": [
+            3316,
+            3540
+          ]
+        },
+        {
+          "file": "Salix_Far.fbx",
+          "slots": [
+            "TrunkW",
+            "Salix"
+          ],
+          "triangles": [
+            1366,
+            1276
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Delonix",
+      "label": "Płomień Afryki",
+      "height": 6.862521,
+      "aboveGround": 6.50563,
+      "levels": [
+        {
+          "file": "Delonix_Near.fbx",
+          "slots": [
+            "TrunkD",
+            "Delonix"
+          ],
+          "triangles": [
+            14798,
+            6540
+          ]
+        },
+        {
+          "file": "Delonix_Mid.fbx",
+          "slots": [
+            "TrunkD",
+            "Delonix"
+          ],
+          "triangles": [
+            3469,
+            3180
+          ]
+        },
+        {
+          "file": "Delonix_Far.fbx",
+          "slots": [
+            "TrunkD",
+            "Delonix"
+          ],
+          "triangles": [
+            1429,
+            826
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Strelitzia",
+      "label": "Strelicja królewska",
+      "height": 2.121165,
+      "aboveGround": 2.0461,
+      "levels": [
+        {
+          "file": "Strelitzia_Near.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            8080
+          ]
+        },
+        {
+          "file": "Strelitzia_Mid.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            3450
+          ]
+        },
+        {
+          "file": "Strelitzia_Far.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            1268
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Agave",
+      "label": "Agawa",
+      "height": 1.11826,
+      "aboveGround": 1.06394,
+      "levels": [
+        {
+          "file": "Agave_Near.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            3952
+          ]
+        },
+        {
+          "file": "Agave_Mid.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            744
+          ]
+        },
+        {
+          "file": "Agave_Far.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            304
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Guzmania",
+      "label": "Guzmania",
+      "height": 0.571956,
+      "aboveGround": 0.53831,
+      "levels": [
+        {
+          "file": "Guzmania_Near.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            4368
+          ]
+        },
+        {
+          "file": "Guzmania_Mid.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            1944
+          ]
+        },
+        {
+          "file": "Guzmania_Far.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            756
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Cocos",
+      "label": "Palma kokosowa",
+      "height": 9.835321,
+      "aboveGround": 9.57553,
+      "levels": [
+        {
+          "file": "Cocos_Near.fbx",
+          "slots": [
+            "palm_bark",
+            "Blades"
+          ],
+          "triangles": [
+            4045,
+            20300
+          ]
+        },
+        {
+          "file": "Cocos_Mid.fbx",
+          "slots": [
+            "palm_bark",
+            "Blades",
+            "Phoenix"
+          ],
+          "triangles": [
+            1330,
+            1796,
+            1360
+          ]
+        },
+        {
+          "file": "Cocos_Far.fbx",
+          "slots": [
+            "palm_bark",
+            "Blades",
+            "Phoenix"
+          ],
+          "triangles": [
+            182,
+            596,
+            648
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Washingtonia",
+      "label": "Waszyngtonia",
+      "height": 10.881537,
+      "aboveGround": 10.62339,
+      "levels": [
+        {
+          "file": "Washingtonia_Near.fbx",
+          "slots": [
+            "TrunkP",
+            "Blades"
+          ],
+          "triangles": [
+            1972,
+            14094
+          ]
+        },
+        {
+          "file": "Washingtonia_Mid.fbx",
+          "slots": [
+            "TrunkP",
+            "Blades"
+          ],
+          "triangles": [
+            818,
+            4212
+          ]
+        },
+        {
+          "file": "Washingtonia_Far.fbx",
+          "slots": [
+            "TrunkP",
+            "Blades"
+          ],
+          "triangles": [
+            230,
+            1404
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Areca",
+      "label": "Areka",
+      "height": 4.033835,
+      "aboveGround": 3.95594,
+      "levels": [
+        {
+          "file": "Areca_Near.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            14474
+          ]
+        },
+        {
+          "file": "Areca_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Phoenix"
+          ],
+          "triangles": [
+            1414,
+            1848
+          ]
+        },
+        {
+          "file": "Areca_Far.fbx",
+          "slots": [
+            "Blades",
+            "Phoenix"
+          ],
+          "triangles": [
+            126,
+            504
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Betula",
+      "label": "Brzoza",
+      "height": 10.921707,
+      "aboveGround": 10.51629,
+      "levels": [
+        {
+          "file": "Betula_Near.fbx",
+          "slots": [
+            "Birch",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            10790,
+            3400
+          ]
+        },
+        {
+          "file": "Betula_Mid.fbx",
+          "slots": [
+            "Birch",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            3989,
+            1020
+          ]
+        },
+        {
+          "file": "Betula_Far.fbx",
+          "slots": [
+            "Birch",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            1034,
+            680
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Quercus",
+      "label": "Dąb",
+      "height": 12.596885,
+      "aboveGround": 11.55523,
+      "levels": [
+        {
+          "file": "Quercus_Near.fbx",
+          "slots": [
+            "jolcham_oak_bark_01",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            8938,
+            4200
+          ]
+        },
+        {
+          "file": "Quercus_Mid.fbx",
+          "slots": [
+            "jolcham_oak_bark_01",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            3089,
+            1500
+          ]
+        },
+        {
+          "file": "Quercus_Far.fbx",
+          "slots": [
+            "jolcham_oak_bark_01",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            800,
+            900
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Pinus",
+      "label": "Sosna",
+      "height": 14.003854,
+      "aboveGround": 13.38089,
+      "levels": [
+        {
+          "file": "Pinus_Near.fbx",
+          "slots": [
+            "pine_bark",
+            "Needles"
+          ],
+          "triangles": [
+            5062,
+            3518
+          ]
+        },
+        {
+          "file": "Pinus_Mid.fbx",
+          "slots": [
+            "pine_bark",
+            "Needles"
+          ],
+          "triangles": [
+            2255,
+            1044
+          ]
+        },
+        {
+          "file": "Pinus_Far.fbx",
+          "slots": [
+            "pine_bark",
+            "Needles"
+          ],
+          "triangles": [
+            493,
+            482
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Picea",
+      "label": "Świerk",
+      "height": 13.267832,
+      "aboveGround": 12.66424,
+      "levels": [
+        {
+          "file": "Picea_Near.fbx",
+          "slots": [
+            "pine_bark",
+            "Needles"
+          ],
+          "triangles": [
+            10382,
+            7404
+          ]
+        },
+        {
+          "file": "Picea_Mid.fbx",
+          "slots": [
+            "pine_bark",
+            "Needles"
+          ],
+          "triangles": [
+            4635,
+            2118
+          ]
+        },
+        {
+          "file": "Picea_Far.fbx",
+          "slots": [
+            "pine_bark",
+            "Needles"
+          ],
+          "triangles": [
+            983,
+            968
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Sakura",
+      "label": "Wiśnia japońska",
+      "height": 5.950389,
+      "aboveGround": 5.41087,
+      "levels": [
+        {
+          "file": "Sakura_Near.fbx",
+          "slots": [
+            "sakura_bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            7114,
+            3192
+          ]
+        },
+        {
+          "file": "Sakura_Mid.fbx",
+          "slots": [
+            "sakura_bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            2489,
+            1140
+          ]
+        },
+        {
+          "file": "Sakura_Far.fbx",
+          "slots": [
+            "sakura_bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            644,
+            684
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Hedge",
+      "label": "Żywopłot modułowy",
+      "height": 1.518094,
+      "aboveGround": 1.44172,
+      "levels": [
+        {
+          "file": "Hedge_Near.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            114,
+            4096
+          ]
+        },
+        {
+          "file": "Hedge_Mid.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            78,
+            1024
+          ]
+        },
+        {
+          "file": "Hedge_Far.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            42,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Buxus",
+      "label": "Bukszpan kulisty",
+      "height": 1.242525,
+      "aboveGround": 1.21653,
+      "levels": [
+        {
+          "file": "Buxus_Near.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            25,
+            3360
+          ]
+        },
+        {
+          "file": "Buxus_Mid.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            16,
+            840
+          ]
+        },
+        {
+          "file": "Buxus_Far.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            10,
+            336
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Spiral",
+      "label": "Bukszpan spiralny",
+      "height": 2.520745,
+      "aboveGround": 2.49474,
+      "levels": [
+        {
+          "file": "Spiral_Near.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf",
+            "Colors"
+          ],
+          "triangles": [
+            22,
+            4140,
+            264
+          ]
+        },
+        {
+          "file": "Spiral_Mid.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf",
+            "Colors"
+          ],
+          "triangles": [
+            16,
+            1036,
+            198
+          ]
+        },
+        {
+          "file": "Spiral_Far.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            10,
+            414
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Lavandula",
+      "label": "Lawenda",
+      "height": 0.928137,
+      "aboveGround": 0.90527,
+      "levels": [
+        {
+          "file": "Lavandula_Near.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            5096,
+            1104
+          ]
+        },
+        {
+          "file": "Lavandula_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            2128,
+            292
+          ]
+        },
+        {
+          "file": "Lavandula_Far.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            1092,
+            92
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Hydrangea",
+      "label": "Hortensja",
+      "height": 1.365234,
+      "aboveGround": 1.33208,
+      "levels": [
+        {
+          "file": "Hydrangea_Near.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            6000,
+            2600
+          ]
+        },
+        {
+          "file": "Hydrangea_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            1300,
+            300
+          ]
+        },
+        {
+          "file": "Hydrangea_Far.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            700,
+            150
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Monstera",
+      "label": "Monstera",
+      "height": 2.023973,
+      "aboveGround": 1.92868,
+      "levels": [
+        {
+          "file": "Monstera_Near.fbx",
+          "slots": [
+            "Blades",
+            "Jungle"
+          ],
+          "triangles": [
+            532,
+            1368
+          ]
+        },
+        {
+          "file": "Monstera_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Jungle"
+          ],
+          "triangles": [
+            380,
+            304
+          ]
+        },
+        {
+          "file": "Monstera_Far.fbx",
+          "slots": [
+            "Blades",
+            "Jungle"
+          ],
+          "triangles": [
+            144,
+            48
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Musa",
+      "label": "Bananowiec",
+      "height": 5.215946,
+      "aboveGround": 5.12052,
+      "levels": [
+        {
+          "file": "Musa_Near.fbx",
+          "slots": [
+            "Blades",
+            "Colors"
+          ],
+          "triangles": [
+            8100,
+            4956
+          ]
+        },
+        {
+          "file": "Musa_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Colors"
+          ],
+          "triangles": [
+            2448,
+            1232
+          ]
+        },
+        {
+          "file": "Musa_Far.fbx",
+          "slots": [
+            "Blades",
+            "Colors"
+          ],
+          "triangles": [
+            920,
+            460
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Fern",
+      "label": "Paproć",
+      "height": 0.705895,
+      "aboveGround": 0.47701,
+      "levels": [
+        {
+          "file": "Fern_Near.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            672,
+            896
+          ]
+        },
+        {
+          "file": "Fern_Mid.fbx",
+          "slots": [
+            "Flowers"
+          ],
+          "triangles": [
+            280
+          ]
+        },
+        {
+          "file": "Fern_Far.fbx",
+          "slots": [
+            "Flowers"
+          ],
+          "triangles": [
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Cortaderia",
+      "label": "Trawa pampasowa",
+      "height": 2.584218,
+      "aboveGround": 2.56139,
+      "levels": [
+        {
+          "file": "Cortaderia_Near.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            7584,
+            324
+          ]
+        },
+        {
+          "file": "Cortaderia_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            1296,
+            56
+          ]
+        },
+        {
+          "file": "Cortaderia_Far.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            358,
+            18
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Grass",
+      "label": "Kępa trawy",
+      "height": 0.341249,
+      "aboveGround": 0.3251,
+      "levels": [
+        {
+          "file": "Grass_Near.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            1528
+          ]
+        },
+        {
+          "file": "Grass_Mid.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            762
+          ]
+        },
+        {
+          "file": "Grass_Far.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            192
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Meadow",
+      "label": "Kwiaty polne",
+      "height": 0.627483,
+      "aboveGround": 0.60515,
+      "levels": [
+        {
+          "file": "Meadow_Near.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            5624,
+            612
+          ]
+        },
+        {
+          "file": "Meadow_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            1532,
+            80
+          ]
+        },
+        {
+          "file": "Meadow_Far.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            400,
+            52
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Reeds",
+      "label": "Roślinność szuwarowa",
+      "height": 2.156487,
+      "aboveGround": 2.13366,
+      "levels": [
+        {
+          "file": "Reeds_Near.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            2176,
+            300
+          ]
+        },
+        {
+          "file": "Reeds_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            964,
+            80
+          ]
+        },
+        {
+          "file": "Reeds_Far.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            250,
+            26
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Litter",
+      "label": "Ściółka",
+      "height": 0.038581,
+      "aboveGround": 0.03884,
+      "levels": [
+        {
+          "file": "Litter_Near.fbx",
+          "slots": [
+            "BH_Bark",
+            "Flowers"
+          ],
+          "triangles": [
+            363,
+            1056
+          ]
+        },
+        {
+          "file": "Litter_Mid.fbx",
+          "slots": [
+            "BH_Bark",
+            "Flowers"
+          ],
+          "triangles": [
+            126,
+            236
+          ]
+        },
+        {
+          "file": "Litter_Far.fbx",
+          "slots": [
+            "BH_Bark",
+            "Flowers"
+          ],
+          "triangles": [
+            39,
+            58
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Ivy",
+      "label": "Bluszcz",
+      "height": 3.237823,
+      "aboveGround": 3.0159,
+      "levels": [
+        {
+          "file": "Ivy_Near.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            3168,
+            3140
+          ]
+        },
+        {
+          "file": "Ivy_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            396,
+            1064
+          ]
+        },
+        {
+          "file": "Ivy_Far.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            264,
+            504
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Mangifera",
+      "label": "Mango",
+      "height": 5.797693,
+      "aboveGround": 5.65735,
+      "levels": [
+        {
+          "file": "Mangifera_Near.fbx",
+          "slots": [
+            "BH_Bark",
+            "Blades",
+            "Jungle",
+            "Colors"
+          ],
+          "triangles": [
+            5941,
+            7740,
+            2040,
+            9360
+          ]
+        },
+        {
+          "file": "Mangifera_Mid.fbx",
+          "slots": [
+            "BH_Bark",
+            "Blades",
+            "Jungle",
+            "Colors"
+          ],
+          "triangles": [
+            1890,
+            344,
+            680,
+            3440
+          ]
+        },
+        {
+          "file": "Mangifera_Far.fbx",
+          "slots": [
+            "BH_Bark",
+            "Blades",
+            "Jungle",
+            "Colors"
+          ],
+          "triangles": [
+            147,
+            102,
+            340,
+            476
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Papaya",
+      "label": "Papaja",
+      "height": 4.441479,
+      "aboveGround": 4.30553,
+      "levels": [
+        {
+          "file": "Papaya_Near.fbx",
+          "slots": [
+            "Blades",
+            "Jungle",
+            "Colors"
+          ],
+          "triangles": [
+            2608,
+            864,
+            3120
+          ]
+        },
+        {
+          "file": "Papaya_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Jungle",
+            "Colors"
+          ],
+          "triangles": [
+            800,
+            216,
+            1600
+          ]
+        },
+        {
+          "file": "Papaya_Far.fbx",
+          "slots": [
+            "Blades",
+            "Jungle",
+            "Colors"
+          ],
+          "triangles": [
+            284,
+            40,
+            280
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Lemon",
+      "label": "Cytryna",
+      "height": 3.681593,
+      "aboveGround": 3.54264,
+      "levels": [
+        {
+          "file": "Lemon_Near.fbx",
+          "slots": [
+            "BH_Bark",
+            "Blades",
+            "Jungle",
+            "Colors"
+          ],
+          "triangles": [
+            5269,
+            530,
+            1500,
+            8268
+          ]
+        },
+        {
+          "file": "Lemon_Mid.fbx",
+          "slots": [
+            "BH_Bark",
+            "Blades",
+            "Jungle",
+            "Colors"
+          ],
+          "triangles": [
+            1674,
+            304,
+            450,
+            3040
+          ]
+        },
+        {
+          "file": "Lemon_Far.fbx",
+          "slots": [
+            "BH_Bark",
+            "Blades",
+            "Jungle",
+            "Colors"
+          ],
+          "triangles": [
+            133,
+            90,
+            300,
+            420
+          ]
+        }
+      ]
+    }
+  ]
+}

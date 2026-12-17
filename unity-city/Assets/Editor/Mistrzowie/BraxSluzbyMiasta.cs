@@ -29,9 +29,9 @@ public static partial class BraxClaudeOsiedle
         foreach (var rb in patrol.kierowca.GetComponentsInChildren<Rigidbody>(true)) Object.DestroyImmediate(rb);
         var drugi = rbPostacie.First(p => p.nazwa.StartsWith("Police_") && patrol.kierowca.anim.gameObject.name != p.nazwa);
         var chodnik = BraxChampionsSzpitalPolicja.ChodnikMiasta;
-        patrol.dyzurny = NowyMieszkaniec(RolaPolicja, parent, "KOMISARIAT | policjant", new Vector3(1031f, chodnik, 920f) * K,
+        patrol.dyzurny = NowyMieszkaniec(RolaPolicja, parent, "KOMISARIAT | policjant", new Vector3(1024f, chodnik, 920f) * K,
             -20f, rnd, KlipyPostoj, wymus: drugi);
-        patrol.medyk = NowyMieszkaniec(RolaMedyk, parent, "SZPITAL | medyk", new Vector3(861f, chodnik, 920f) * K, 15f, rnd, KlipyPostoj);
+        patrol.medyk = NowyMieszkaniec(RolaMedyk, parent, "SZPITAL | medyk", new Vector3(858f, chodnik, 920f) * K, 15f, rnd, KlipyPostoj);
         if (!patrol.dyzurny || !patrol.medyk) throw new InvalidOperationException("SŁUŻBY: brak obsady przy wejściach");
         patrol.dyzurny.obsluga = patrol.medyk.obsluga = true;
         var audio = car.engineAudioAnchor.gameObject.AddComponent<AudioSource>();
@@ -51,12 +51,26 @@ public static partial class BraxClaudeOsiedle
             throw new InvalidOperationException("SŁUŻBY: niepełna obsada lub wyposażenie");
         var pojazdy = roots.SelectMany(o => o.GetComponentsInChildren<Transform>(true))
             .Where(t => t.name.StartsWith(BraxChampionsPojazdyMiasta.Prefix, StringComparison.Ordinal)).ToArray();
+        var zaparkowane = BraxChampionsPojazdyMiasta.Pojazdy.Where(v => !v.patrol && v.z > 880f && v.z < 918f).ToArray();
+        if (zaparkowane.Count(v => v.plik.StartsWith("policja_")) != 2 || zaparkowane.Count(v => v.plik.StartsWith("spkp_")) != 2
+            || zaparkowane.Count(v => v.plik.StartsWith("ambulans_")) != 2)
+            throw new InvalidOperationException("SŁUŻBY: niepełna flota przy Z935");
         foreach (var v in BraxChampionsPojazdyMiasta.Pojazdy)
         {
             var t = pojazdy.Single(a => a.name.StartsWith(BraxChampionsPojazdyMiasta.Prefix + v.nazwa + " |", StringComparison.Ordinal));
             if (Mathf.Abs(t.position.x / K - v.x) > .1f || Mathf.Abs(t.position.z / K - v.z) > .1f)
                 throw new InvalidOperationException("SŁUŻBY: błędne miejsce " + t.name);
+            if (v.z <= 880f || v.z >= 918f) continue;
+            var car = t.GetComponent<BraxChampionsCar>();
+            var box = t.GetComponent<BoxCollider>();
+            if (v.plik == "spkp_bx10003" && (!car || !car.tylkoSPKP || !car.busSPKP || !car.busSPKP.Gotowy
+                || car.busSPKP.autoSPKP != car || car.busSPKP.drzwi.Any(d => !d || d.childCount != 11)
+                || car.busSPKP.fotele.Any(f => !f || !f.IsChildOf(t))))
+                throw new InvalidOperationException("SŁUŻBY: niepełny bus SPKP " + t.name);
+            if (!car || !car.doorHinge || !car.kierownicaModelu || !box || box.size.z > 9f*K || box.size.x > 3.2f*K
+                || Mathf.Abs(t.position.y - BraxChampionsSzpitalPolicja.PoziomR1) > .02f)
+                throw new InvalidOperationException("SŁUŻBY: wyposażenie lub obrys poza stanowiskiem " + t.name);
         }
-        Debug.Log("MISTRZOWIE_SLUZBY_OK radiowóz, patrol z kierowcą, SPKP, dwie karetki, taxi, policjant i medyk");
+        Debug.Log("MISTRZOWIE_SLUZBY_OK dwa kombi, patrol z kierowcą, dwa SPKP, dwie karetki, taxi, policjant i medyk");
     }
 }

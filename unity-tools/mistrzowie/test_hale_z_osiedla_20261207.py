@@ -141,7 +141,7 @@ class Hale(unittest.TestCase):
         self.assertIn("public static Vector3 PrzesuniecieAreny => new Vector3(ArenaX * K + BraxClaudeOsiedle.HalaSrodekX(true), PoziomY, ArenaFrontZ * K + FrontE);", self.h)
         self.assertIn("public static Vector3 PrzesuniecieBoks1 => new Vector3(Boks1ChodnikX * K - (FrontE + BoksPlac), PoziomY, Boks1Z * K + BraxClaudeOsiedle.HalaSrodekX(false));", self.h)
         self.assertIn("public static Vector3 PrzesuniecieBoks2 => new Vector3(Boks2X * K - BraxClaudeOsiedle.HalaSrodekX(false), PoziomY, Boks2ChodnikZ * K - (FrontE + BoksPlac));", self.h)
-        self.assertIn("PrzesuniecieAreny, 180f, true,", self.h); self.assertIn("PrzesuniecieBoks1, 90f, false,", self.h); self.assertIn("PrzesuniecieBoks2, 0f, false,", self.h)
+        self.assertIn("PrzesuniecieAreny, 180f, true,", self.h); self.assertIn("BraxBoks1Montaz.Wstaw(parent)", self.h); self.assertIn("PrzesuniecieBoks2, 0f, false,", self.h)
         # the plot's paving lies on the city's sidewalk level
         self.assertIn("static float PoziomY => ChodnikMiasta * K - BraxClaudeOsiedle.HalaPlacY;", self.h)
         self.assertEqual(poziom, 0.0)
@@ -157,9 +157,9 @@ class Hale(unittest.TestCase):
         from shapely.geometry import box
         plan = json.loads(text(ROOT / "unity-tools" / "mistrzowie" / "plan_inventory.json"))["buildings"]
         blok = box(87, 667, 383, 918)                                                        # owner 7.12 18:56: T17, T18, H1, H2
-        wlasne = L.HALE_SITES + L.HALE_PARKINGI + L.HALE_STRIPS + L.HALE_CORNERS
+        wlasne = L.HALE_SITES + L.HALE_PARKINGI + L.HALE_STRIPS + L.HALE_CORNERS + L.BOKS1_DODATKI + [L.BOKS1_PAS]
         inne = [c for c in L.MOUTH_CUTS if c not in wlasne]
-        for s in L.HALE_SITES + L.HALE_PARKINGI:
+        for s in L.HALE_SITES + L.HALE_PARKINGI + [L.BOKS1_OBRYS, L.BOKS1_PARK17]:
             p = box(s[0], s[1], s[0] + s[2], s[1] + s[3])
             self.assertFalse(blok.intersects(p))
             for b in plan:
@@ -174,8 +174,18 @@ class Hale(unittest.TestCase):
             for z in L.Z_ROADS:
                 self.assertTrue(s[1] + s[3] <= z - 17 + 1e-6 or s[1] >= z + 17 - 1e-6)
         # the tram stop on X1130 (z 800) is not before the boxing hall's doors
-        b1 = rect(L.BOKS1_SITE)
-        self.assertGreater(800 - b1[3], 10)
+        b1 = rect(L.BOKS1_OBRYS)
+        self.assertEqual(b1[:2], (1064, 1113))
+        self.assertAlmostEqual(b1[2], rect(L.BOKS1_PARKING)[3])
+        self.assertAlmostEqual(b1[3]-b1[2], 60)
+        self.assertGreater(800 - L.BOKS1_Z, 10)
+        for p in L.BOKS1_DODATKI:
+            self.assertIn(p, L.MOUTH_CUTS)
+        adapter = text(ED / "Mistrzowie" / "BraxBoks1Montaz.cs")
+        self.assertIn("H.PrzesuniecieBoks1, 90f,", adapter)
+        self.assertIn("H.Boks1ChodnikX, H.ChodnikMiasta, H.Boks1Z", adapter)
+        self.assertNotIn("DoSali(", adapter)
+        self.assertIn("BraxBoks1Montaz.Komplet(g)", self.z)
         # two boxing halls at the two ends of the city
         self.assertGreater(math.hypot(1113 - L.BOKS2_X, L.BOKS1_Z - 53) * K, 1200)
 
@@ -203,15 +213,20 @@ class Hale(unittest.TestCase):
                      "public static float PolWjazdu => BraxClaudeOsiedle.ParkingJezdnia * .5f / K + ObrzezeWjazdu;"):
             self.assertIn(line, self.h)
         # each car park lies along its hall's plot, the same depth, and its lane ends on the street's sidewalk
-        a, b1, b2 = rect(L.ARENA2_PARKING), rect(L.BOKS1_PARKING), rect(L.BOKS2_PARKING)
+        a, b1, b2 = rect(L.ARENA2_PARKING), rect(L.BOKS1_PARK17), rect(L.BOKS2_PARKING)
         sa, s1, s2 = rect(L.ARENA2_SITE), rect(L.BOKS1_SITE), rect(L.BOKS2_SITE)
         self.assertEqual((a[1], a[2], a[3]), (sa[0], sa[2], sa[3])); self.assertEqual((b1[3], b1[0], b1[1]), (s1[2], s1[0], s1[1])); self.assertEqual((b2[0], b2[2], b2[3]), (s2[1], s2[2], s2[3]))
         self.assertAlmostEqual(b1[1], 1113.0, places=6); self.assertAlmostEqual(b2[3], 53.0, places=6)
         d = rect(L.ARENA2_DROGA)
         self.assertEqual(d[2], 347.0); self.assertAlmostEqual(d[3], a[2], places=6)               # Arena 2: the road from Z330 to the car park
         self.assertTrue(a[0] < d[0] and d[1] < a[1])
-        # bays: at least 2 x 14 by each hall (2.5 m each, 1 m clear at both ends)
-        for st, front in ((sa, L.ARENA2_PLAC), (s1, L.BOKS_PLAC), (s2, L.BOKS_PLAC)):
+        self.assertAlmostEqual(b1[3] - b1[2], 17.)
+        self.assertIn(L.BOKS1_PAS, L.MOUTH_CUTS)
+        adapter = text(ED / "Mistrzowie" / "BraxBoks1Montaz.cs")
+        for value in ("O.HaleMiejsca != 14", "i <= 8", "i <= 6", "2.00f + i * 3.10f", "8.20f + i * 3.10f", "glebokosc = 5.60f", "SzerokoscParkingu = 17f"):
+            self.assertIn(value, adapter)
+        # Oryginalne rzędy w pozostałych halach.
+        for st, front in ((sa, L.ARENA2_PLAC), (s2, L.BOKS_PLAC)):
             glebia = self.tyl + (self.z1 - self.z0) + 2 * self.g + front
             self.assertGreaterEqual(int((glebia - 2) // 2.5), 14)
         self.assertIn("int rzad = Mathf.FloorToInt((pz1 - pz0 - 2f) / ParkingMiejsce);", self.h)

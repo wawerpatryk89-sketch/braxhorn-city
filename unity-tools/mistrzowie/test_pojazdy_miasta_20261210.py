@@ -17,7 +17,7 @@ KLUCZE = ("policja_bx10001", "policja_bx10002", "spkp_bx10003", "ambulans_bx1000
 class Pojazdy(unittest.TestCase):
     def test_lista_wlasciciela(self):
         pliki = re.findall(r'plik = "(\w+)", nazwa = "([^"]+)", x = ([\d.]+)f, z = ([^,]+), yaw = (-?[\d.]+)f', POJ)
-        self.assertEqual([p[0] for p in pliki], ["policja_bx10001", "policja_bx10002", "spkp_bx10003", "ambulans_bx10004",
+        self.assertEqual([p[0] for p in pliki], ["policja_bx10001", "policja_bx10002", "policja_bx10002", "spkp_bx10003", "spkp_bx10003", "ambulans_bx10004",
                                                  "ambulans_bx10004", "taxi_bx10005"])        # two ambulances at least, one taxi
         for k in KLUCZE:
             self.assertIn('"%s": dict(src=' % k, NARZ)
@@ -25,10 +25,15 @@ class Pojazdy(unittest.TestCase):
         self.assertNotIn("Autobus", POJ.split("public static readonly Pojazd[] Pojazdy")[1].split("};")[0])   # "na razie autobusu nie"
 
     def test_miejsca(self):
-        # the police station 1010..1036, the hospital 850..881 (BraxChampionsSzpitalPolicja), on Z935's kerb (z 925)
-        for nazwa, x0, x1 in (("POLICJA", 1010, 1037), ("AMBULANS", 850, 881)):
-            for x, z in re.findall(r'nazwa = "%s[^"]*", x = ([\d.]+)f, z = 925f \+ ([\d.]+)f \+ \.3f' % nazwa, POJ):
-                self.assertTrue(x0 < float(x) < x1, (nazwa, x))
+        parking = re.findall(r'plik = "(\w+)", nazwa = "([^"]+)", x = ([\d.]+)f, z = ([\d.]+)f, yaw = 90f', POJ)
+        self.assertEqual(len(parking), 7)
+        self.assertEqual(len({n for _, n, _, _ in parking}), 7)
+        self.assertEqual(POJ.count("patrol = true"), 1)
+        self.assertIn("if (p.patrol) BraxClaudeOsiedle.ObsadzPatrol", POJ)
+        self.assertEqual({(k, float(x), float(z)) for k,n,x,z in parking}, {
+            ("policja_bx10001",1039.5,912.65), ("policja_bx10002",1039.5,908.15),
+            ("policja_bx10002",1019.6,930), ("spkp_bx10003",1039.5,903.65), ("spkp_bx10003",1039.5,899.15),
+            ("ambulans_bx10004",879.5,912.8), ("ambulans_bx10004",879.5,908.6)})
         self.assertIn('nazwa = "TAXI BX 10005", x = 540.5f, z = -60f + 1.5f, yaw = -90f', POJ)   # E1's taxi lay-by
         sp = (ED / "BraxChampionsSzpitalPolicja.cs").read_text(encoding="utf-8")
         self.assertIn("FrontZ = 918f, SzpitalX0 = 850f, PolicjaX0 = 1010f", sp)

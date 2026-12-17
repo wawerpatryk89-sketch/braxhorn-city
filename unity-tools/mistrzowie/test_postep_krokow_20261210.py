@@ -15,7 +15,7 @@ BUD = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")
 class Postep(unittest.TestCase):
     def test_the_progress_file_and_its_contents(self):
         self.assertIn('public const string Plik = "mistrzowie-postep.json";', POSTEP)
-        for t in ("public string commit", "public List<string> kroki", "public string raport", "dociskWille, dociskTor, dociskOsiedlePolnoc, dociskOsiedleMorze, dociskDomWawerow",
+        for t in ("public string commit", "public List<string> kroki", "public string raport", "dociskWille, dociskTor, dociskOsiedlePolnoc, dociskDomWawerow",
                   "public List<string> klucze", "public List<int> wartosci", "public bool czesc1Gotowa"):
             self.assertIn(t, POSTEP)
         # only this very commit's progress resumes, and never a finished part 1

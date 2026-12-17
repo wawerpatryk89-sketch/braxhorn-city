@@ -195,6 +195,8 @@ public static class BraxChampionsHorizon
         }
         int Keep(Vector3 q) => Inside(q.x, q.z) ? 0 : q.y < SeaLevel - .5f ? -1 : 1;
         var p00 = P(c, ri); var p01 = P(c, ri + 1); var p10 = P(c + 1, ri); var p11 = P(c + 1, ri + 1);
+        if (x < X1-.25f && p00.x>1135f && p00.x<1250f && p00.z>63f && p00.z<961f)
+            return float.NegativeInfinity;
         if (Keep(p00) <= 0 && Keep(p01) <= 0 && Keep(p10) <= 0 && Keep(p11) <= 0) return float.NegativeInfinity;
         // the cell's triangles as Land(): (00, 10, 01) and (01, 10, 11); the one the point is in (the nearer at a rounding edge)
         float best = float.NegativeInfinity, y = float.NegativeInfinity;
@@ -206,6 +208,36 @@ public static class BraxChampionsHorizon
             if (m > best) { best = m; y = l1 * a.y + l2 * b.y + l3 * e.y; }
         }
         return y;
+    }
+
+    // X1130. Pierścień krajobrazu ma komórki szersze od niecek. Przy wschodniej
+    // krawędzi miasta przycinamy tylko trójkąty, które wchodzą pod nowe działki.
+    // Ostatnie 25 cm trawnika zakrywa szew. Bryły po wschodniej stronie są zachowane.
+    static void BrzegX1130(Chunk ch, float k, int a, int b, int c)
+    {
+        float x = (X1 - .25f) * k;
+        var src = new[] {a,b,c};
+        var dst = new List<int>(4);
+        int prev = c;
+        foreach (int curr in src)
+        {
+            var p = ch.v[prev]; var q = ch.v[curr];
+            if ((p.x < x) != (q.x < x))
+            {
+                float t = (x - p.x) / (q.x - p.x);
+                dst.Add(ch.v.Count);
+                ch.v.Add(new Vector3(x, .14f*k, Mathf.Lerp(p.z, q.z, t)));
+                ch.n.Add(Vector3.up);
+                ch.c.Add(Color.Lerp(ch.c[prev], ch.c[curr], t));
+            }
+            if (q.x >= x) dst.Add(curr);
+            prev = curr;
+        }
+        for (int j=2; j<dst.Count; j++)
+        {
+            if (Vector3.Cross(ch.v[dst[j-1]]-ch.v[dst[0]], ch.v[dst[j]]-ch.v[dst[0]]).sqrMagnitude<1e-10f) continue;
+            ch.t.Add(dst[0]); ch.t.Add(dst[j-1]); ch.t.Add(dst[j]);
+        }
     }
 
     // polar grid round the region centre, geometric rings 560 m -> 10 km nominal, 8 chunks of 40 columns (frustum culling)
@@ -236,6 +268,14 @@ public static class BraxChampionsHorizon
                     bool any = keep[a, ri] > 0 || keep[a, ri + 1] > 0 || keep[a + 1, ri] > 0 || keep[a + 1, ri + 1] > 0;
                     if (!any) continue;                                                                // region or open sea only
                     // angle grows anticlockwise seen from above (x east, z north): (r, a) -> (r+1, a) -> (r, a+1) faces up
+                    if (ch.v[i00].x > 1135f*k && ch.v[i00].x < 1250f*k &&
+                        ch.v[i00].z > 63f*k && ch.v[i00].z < 961f*k &&
+                        Mathf.Min(Mathf.Min(ch.v[i00].x,ch.v[i01].x),Mathf.Min(ch.v[i10].x,ch.v[i11].x)) < (X1-.25f)*k)
+                    {
+                        BrzegX1130(ch,k,i00,i10,i01);
+                        BrzegX1130(ch,k,i01,i10,i11);
+                        continue;
+                    }
                     ch.t.Add(i00); ch.t.Add(i10); ch.t.Add(i01);
                     ch.t.Add(i01); ch.t.Add(i10); ch.t.Add(i11);
                 }

@@ -166,9 +166,12 @@ public static class BraxChampionsBuildings
         // "trzeba poprowadzić drogi też do nich", "perfekcyjnie zrób drogi"): 13 villas of the estate on its own street north
         // of road Z935, east of the villa's hill - after the villas' land and the quad track (its press joins theirs)
         BraxChampionsPostep.Krok("osiedle domów PÓŁNOC z osiedla (13 willi, ulica, wjazd z Z935)",()=>BraxChampionsOsiedlePolnoc.Zbuduj(null));
-        // Owner 7.12 18:03 ("zrób wzdłuż jeszcze te domki, wzdłuż tej willi nad morzem ... porób drogi", "więcej domków"): 13 more
-        // on the coast east of the city, north of the seafront villa; the way in from road X1130
-        BraxChampionsPostep.Krok("osiedle domów NAD MORZEM z osiedla (13 willi, ulica, wjazd z X1130)",()=>BraxChampionsOsiedleMorze.Zbuduj(null));
+        BraxChampionsPostep.Krok("X1130 | sześć zjazdów",()=>BraxChampionsWilleX1130.Zjazdy());
+        for (int numerWilli = 1; numerWilli <= 6; numerWilli++)
+        {
+            int nr = numerWilli;
+            BraxChampionsPostep.Krok("X1130 | posesja V"+nr.ToString("00"),()=>BraxChampionsWilleX1130.Wstaw(nr));
+        }
         // Owner 7.12 17:59-20:12 ("dom rodziny Wawer tak samo przenieść ... bez działki ... działkę zaplanować nową", "na wzgórzu",
         // "bez podwórka, bez ogrodzenia?"): the family's house on a hill of its own north of Z935, a fenced yard, a drive
         BraxChampionsPostep.Krok("dom rodziny Wawerów z osiedla na nowej działce (wzgórze za Z935, x 300)",()=>BraxChampionsDomWawerow.Zbuduj(null));
@@ -176,7 +179,7 @@ public static class BraxChampionsBuildings
         // "Zrób to, co masz. Stację ..."): the estate's petrol station with its car wash on Z330's north side, under Arena 2's plot
         BraxChampionsPostep.Krok("stacja paliw z myjnią z osiedla (Z330, pod Areną 2)",()=>BraxChampionsStacjaPaliw.Zbuduj(null));
         // Z935 — obie działki z Osiedla. Poprzedni wariant R1 pozostaje do dyspozycji przy braku źródeł.
-        BraxChampionsPostep.Krok("szpital i komisariat policji z Osiedla (Z935, strona południowa)",()=>BraxChampionsSzpitalPolicja.Zbuduj(null));
+        BraxChampionsPostep.Krok("szpital i komisariat policji R1 z parkingami (Z935, strona południowa)",()=>BraxChampionsSzpitalPolicja.Zbuduj(null));
         // Owner 7.12 ("Na środku tam daje arenę tą drugą", "trochę bardziej premium"; 18:03 "2 salki bokserskie ... Jedną gdzieś
         // w drugim końcu miasta"): the estate's octagon hall as Arena 2 (plot A2) and its boxing hall twice, new shells
         BraxChampionsPostep.Krok("Arena 2 i dwie sale bokserskie z osiedla (A2; X1130; Z70)",()=>BraxChampionsHale.Zbuduj(null));

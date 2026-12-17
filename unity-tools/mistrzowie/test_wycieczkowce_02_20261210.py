@@ -60,9 +60,12 @@ class Paczka(unittest.TestCase):
 class Port(unittest.TestCase):
     def test_miejsca_i_nazwy(self):
         self.assertIn('{"W01",("divina","P&M DIVINA",0,true)},{"W02",("aurelia","P&M AURELIA",1,true)}', W)
-        # tried first at both cruise berths; the ships before them only when it fails
-        i = HARB.index('if(bay.kind=="cruise_ship"&&PlaceWycieczkowiecBezpiecznie(boats,bay)){placed++;continue;}')
-        self.assertLess(i, HARB.index('if(bay.kind=="cruise_ship"&&bay.id=="W01"){placed+=PlaceCruiseShip(boats,bay);continue;}'))
+        self.assertIn("WstawV6(boats,berths)",HARB)
+        self.assertNotIn("PlaceWycieczkowiecBezpiecznie(boats",HARB)
+        v6=(ED/"BraxChampionsFlotaV6.cs").read_text(encoding="utf-8")
+        self.assertIn('var nazwa=div?"P&M DIVINA":"P&M AURELIA";',v6)
+        for fn in ("WejscieNaStatek(","DyskotekaStatku(","UzbrojBasenyStatku(","StolowkaStatku(","LinaRatunkowa("):
+            self.assertIn(fn,v6)
         self.assertIn('FaceText(root,nazwa+": nazwa ("+z.nazwa+")",nazwa,', W)
         self.assertIn('"BRAXHORN",c-Vector3.up*(cap*.75f*K)', W)
         self.assertIn("BraxChampionsFlagi.Bandera(bandera)", W)

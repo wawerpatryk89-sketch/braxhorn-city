@@ -1,0 +1,20 @@
+{
+ "source": "Miasto Mistrzów • modele i dźwięki właściciela z 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "04215e5e530398b6a0b0d877a2fe12f41da103a1c43fa18576995aba5d21c283",
+ "cmsSha256": "7f3cd68a00b144c971dea2d684a6c29106127ba65a56b2ec55372952ca594eeb",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 2783097,
+   "sha256": "7f3cd68a00b144c971dea2d684a6c29106127ba65a56b2ec55372952ca594eeb"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/P01/BRAXHORN_P01.fbx": "43e7ceb40f7be2a890d1d965435650752852dd555f30b9a8783351f59a206353",
+  "Assets/Braxhorn/P01/P01_Motors.wav": "fe0523a88086060374c3535fedf99e5c26d42e8dddf9372abbc94555b57d6467",
+  "Assets/Braxhorn/P01/P01_Motors_Patrol.wav": "11d73a293362a2c653d234e32deb4a3edbf998cca174ab6fa247d4339d77ee4f",
+  "Assets/Braxhorn/P01/P01_Syrena.wav": "9fa0975e5489716f899a6b49f4c85dc3fdd3903795cd3635544acb876d0ef662"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

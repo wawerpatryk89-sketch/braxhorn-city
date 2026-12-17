@@ -159,10 +159,11 @@ public static partial class BraxChampionsHarbour
     }
 
     // ---------------------------------------------------------------- the owner's boats
-    static void PrepareOriginalLibrary(IDictionary<string,GameObject> sources)
+    static void PrepareOriginalLibrary(IDictionary<string,GameObject> sources,bool prywatna=true)
     {
         foreach(var entry in OriginalFiles)
         {
+            if(!prywatna && entry.Key=="yacht")continue;
             string full="Assets/Source/HarborBeach/Models/"+entry.Value;
             if(!File.Exists(full))throw new FileNotFoundException(
                 "Missing original owner harbour GLB; no invented mesh will be substituted",full);
@@ -960,7 +961,7 @@ public static partial class BraxChampionsHarbour
 
     static void BerthFittings(Transform signs,BraxChampionsMeshBatch m,BraxChampionsFoundation.Berth b,BraxChampionsFoundation.Pier dock,float deckY)
     {
-        var bow=Bow(b);float len=Length(b);
+        var bow=Bow(b);float len=b.kind=="yacht"?b.length:Length(b);
         var stern=new Vector3(b.x,0,b.z)-bow*len*.5f;
         if(b.kind=="jetski")
         {
@@ -982,6 +983,19 @@ public static partial class BraxChampionsHarbour
         float tipX=sx>0?dock.x+dock.w:dock.x;
         // pedestal shared by the two boats of a finger: one per berth, offset to its own side of the finger
         Pedestal(signs,m,new Vector3(rootX+sx*1.1f,deckY,fz+side*dock.d*.18f),sx>0?270f:90f,b.id);
+        // Stanowisko gościa ma numer i knagi. Na pomoście nie zostają liny po odpłynięciu jednostki.
+        if(b.kind=="yacht")
+        {
+            foreach(float f in new[]{.15f,.50f,.84f})
+            {
+                float x=rootX+sx*Mathf.Min(len,dock.w-.5f)*f;
+                Cleat(m,new Vector3(x,deckY,edgeZ-side*.18f),0f);
+                var at=new Vector3(x,deckY-.70f,edgeZ+side*.13f);
+                m.Cylinder(Fender,at,.12f,.62f,10,Quaternion.identity,true,true);
+                m.Tube(Rope,at+Vector3.up*.62f,new Vector3(x,deckY+.02f,edgeZ-side*.05f),.008f,4);
+            }
+            return;
+        }
         // cleats: at the root (stern line), mid-boat (spring) and tip (bow line), all on this boat's edge
         float sternX=stern.x;
         var cRoot=new Vector3(sternX+sx*.8f,deckY,edgeZ-side*.18f);
@@ -1288,59 +1302,27 @@ public static partial class BraxChampionsHarbour
         Materials();SignsPlaced=SignsMissing=0;signs=null;signMeshes.Clear();
         LiveriesApplied=YachtNamesBuilt=0;Jachty02=Jachty02Brak=NazwyJachtow02=BanderyJachtow02=Lody02Jachtow=0;Skutery02=Skutery02Brak=Lody02Skuterow=0;Wycieczkowce02=Wycieczkowce02Brak=NazwyWycieczkowcow02=Baseny02=Trapy02=Dyskoteki02=Plytki02=Lody02Wycieczkowcow=Stale02Wycieczkowcow=0;liveryMaterials.Clear();MotorowkiRivy=RivaZnakiZmienione=RivaFlagi=KartyUstawione=NumeryNaBurtach=0;BraxChampionsSilnikiLodzi.Ustawione=BraxChampionsSilnikiLodzi.Brak=0;Motorowki02=Motorowki02Brak=Sruby02=Znaki02=Flagi02=Lody02=0;wariantyMat.Clear();CruiseShips=CruiseLoungers=CruiseNames=0;HarbourLights=0;LinersPlaced=0;
         var sources=new Dictionary<string,GameObject>();
-        PrepareOriginalLibrary(sources);
-        var root=new GameObject("MIASTO MISTRZÓW | PORT 10.11 | 15 yachts | 10 motorboats | 10 jetskis | ferry berth | the owner's ships B (W01) and C (W02)").transform;
+        PrepareOriginalLibrary(sources,false);
+        var root=new GameObject("MIASTO MISTRZÓW | PORT 10.11 | 15 yacht berths | 11 yachts V6 | 10 motorboats | 10 jetskis | P&M DIVINA i P&M AURELIA").transform;
         root.SetParent(foundation,false);
         var boats=new GameObject("Original user-owned moored models; shared meshes").transform;
         boats.SetParent(root,false);
 
-        int placed=0,skisPlaced=0;
+        int placed=WstawV6(boats,berths),skisPlaced=0;
         foreach(var bay in berths)
         {
-            // 10.12 (owner 03:14-03:25 "Tamte wycieczkowce obydwa wypierdalać ... Daj jeszcze nasze"): his P&M DIVINA (W01) and
-            // P&M AURELIA (W02), explorable (BraxChampionsHarbourWycieczkowce02); a failure or a missing pack leaves the ship before
-            if(bay.kind=="cruise_ship"&&PlaceWycieczkowiecBezpiecznie(boats,bay)){placed++;continue;}
-            if(bay.kind=="cruise_ship"&&bay.id=="W01"){placed+=PlaceCruiseShip(boats,bay);continue;}
-            if(bay.kind=="cruise_ship"&&bay.id=="W02"){placed+=PlaceLinerC(boats,bay);continue;}
-            if(bay.kind!="yacht"&&bay.kind!="motorboat"&&bay.kind!="jetski")continue;
-            string file=bay.kind=="yacht"?"yacht":bay.kind=="motorboat"?"motorboat":
-                (++skisPlaced%2==1?"jetski_odd":"jetski_even");
+            if(bay.kind!="motorboat" && bay.kind!="jetski") continue;
+            string file=bay.kind=="motorboat"?"motorboat":(++skisPlaced%2==1?"jetski_odd":"jetski_even");
             var dock=piers.FirstOrDefault(p=>p.id==bay.dock);
             float pierY=dock!=null&&dock.role=="quay_jetski"?SkiPontoonY:PontoonY;
             rivaWariant="";
-            // 10.12 (owner 03:01-03:44): his new yachts at twelve of the fifteen berths, his first yacht at three, mixed
-            // (BraxChampionsHarbourJachty02); one yacht's failure leaves his first yacht there, never the whole fleet
-            if(bay.kind=="yacht")
-            {
-                var (jm,jw)=JachtMiejsca(bay.id);
-                if(jm!="stary")
-                {
-                    var przed=boats.childCount;bool stoi=false;
-                    int jIdx=int.TryParse(bay.id.Substring(1),out int jn)?jn-1:0;
-                    try{stoi=PlaceJacht02(boats,bay,jm,jw,jIdx,pierY);}
-                    catch(Exception e)
-                    {
-                        while(boats.childCount>przed)UnityEngine.Object.DestroyImmediate(boats.GetChild(boats.childCount-1).gameObject);
-                        BraxBuildQuality.Warn("DO POPRAWKI JACHT "+bay.id+": "+jm+" nie postawiony ("+e.GetType().Name+": "+e.Message+") - na tym miejscu jego pierwszy jacht");
-                    }
-                    if(stoi){placed++;continue;}
-                }
-            }
-            // 10.12 (owner 03:43-03:50): his three new jet skis at nine of the ten berths, his first at one, mixed
             if(bay.kind=="jetski")
             {
                 string sm=SkuterMiejsca(bay.id);
-                if(sm!="stary")
-                {
-                    var przed=boats.childCount;bool stoi=false;
-                    try{stoi=PlaceSkuter02(boats,bay,sm,pierY);}
-                    catch(Exception e)
-                    {
-                        while(boats.childCount>przed)UnityEngine.Object.DestroyImmediate(boats.GetChild(boats.childCount-1).gameObject);
-                        BraxBuildQuality.Warn("DO POPRAWKI SKUTER "+bay.id+": "+sm+" nie postawiony ("+e.GetType().Name+": "+e.Message+") - na tym miejscu jego pierwszy skuter");
-                    }
-                    if(stoi){placed++;continue;}
-                }
+                if(!PlaceSkuter02(boats,bay,sm,pierY))
+                    throw new InvalidOperationException("Brak skutera "+sm+" na "+bay.id);
+                placed++;
+                continue;
             }
             if(bay.kind=="motorboat")
             {
@@ -1358,11 +1340,16 @@ public static partial class BraxChampionsHarbour
                     }
                 }
                 if(postawiona){placed++;continue;}
+                if(model!="riva")throw new InvalidOperationException("Brak motorówki "+model+" na "+bay.id);
                 rivaWariant=model=="riva"?wariant:"mahon";                         // the classic in its berth's colour
             }
             placed+=PlaceBoat(boats,bay,sources[file],pierY);
             rivaWariant="";
         }
+        if(placed!=33 || Motorowki02!=8 || Skutery02!=10 || KartyUstawione!=10)
+            throw new InvalidOperationException("Niekompletna flota portu przed montażem P-01.");
+        StanowiskoPolicji(boats,root,piers);
+        placed++;
         BraxChampionsFoundation.Optional("pomosty: wyposażenie i numery",()=>PontoonDressing(root,piers,berths));
         BraxChampionsFoundation.Optional("nabrzeża promu i wycieczkowców",()=>FixedQuays(root,piers));
         BraxChampionsFoundation.Optional("bramy pomostów z nazwami 3D",()=>Gates(root,piers,openings??new BraxChampionsFoundation.Opening[0]));
@@ -1372,15 +1359,8 @@ public static partial class BraxChampionsHarbour
         // 9.12 (owner: "Wypożyczalnie skuterów wodnych i łodzi masz zrobić", "Oba w marinie"): the floating rental office
         BraxChampionsFoundation.Optional("wypożyczalnia skuterów i łodzi",()=>BraxChampionsWypozyczalnia.Zbuduj(root));
         AssetDatabase.SaveAssets();
-        Debug.Log("CHAMPIONS_PORT_10_11 yacht=15 motorboat=10 jetski=10 ferryBerths=1 cruiseBerths=2 boats="+placed
-            +" signs3D="+SignsPlaced+" signsMissing="+SignsMissing+" textMeshLabels=0 originalGLBs yachtLength="+YachtLength
-            +" yachtLiveries="+LiveriesApplied+"/15 yachtNames3D="+YachtNamesBuilt
-            +" cruiseShipB="+CruiseShips+" cruiseNames3D="+CruiseNames+" sunDeckLoungers="+CruiseLoungers+" linerC="+LinersPlaced
-            +" motorboats: rivaRepainted="+MotorowkiRivy+" rivaBraxhorn="+RivaZnakiZmienione+" rivaFlagsWaving="+RivaFlagi+" cards="+KartyUstawione+"/10 hullNumbers="+NumeryNaBurtach+"/20"
-            +" engines="+BraxChampionsSilnikiLodzi.Ustawione+"/10 ownerNew="+Motorowki02+"/8 missing="+Motorowki02Brak+" screws="+Sruby02+"/16 braxhorn="+Znaki02+"/16 flags="+Flagi02+"/8 lod1="+Lody02+"/8"
-            +" yachts02="+Jachty02+"/12 missing="+Jachty02Brak+" names="+NazwyJachtow02+"/36 ensigns="+BanderyJachtow02+"/12 lod1="+Lody02Jachtow+"/12"
-            +" jetskis02="+Skutery02+"/9 missing="+Skutery02Brak+" lod1="+Lody02Skuterow+"/9"
-            +" cruise02="+Wycieczkowce02+"/2 missing="+Wycieczkowce02Brak+" names="+NazwyWycieczkowcow02+"/5 pools="+Baseny02+"/5 gangways="+Trapy02+"/4 disco="+Dyskoteki02+"/2 ledTiles="+Plytki02+"/72 solidParts="+Stale02Wycieczkowcow+" lod="+Lody02Wycieczkowcow+"/2");
+        Debug.Log("CHAMPIONS_PORT_V6 jachty=11 wolne=4 wycieczkowce=2 motorowki=10 skutery=10 policja=1 razem="+placed
+            +" hullNumbers="+NumeryNaBurtach+"/20"+" znaki="+SignsPlaced+" brakujaceZnaki="+SignsMissing+" noweMotorowki="+Motorowki02+" noweSkutery="+Skutery02);
         return placed;
     }
 }

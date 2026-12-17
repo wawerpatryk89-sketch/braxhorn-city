@@ -178,6 +178,13 @@ rects=plots+walks+greens+[p[:4] for p in piers]+PAVILION_PADS+PAVILION_FOOTPRINT
 # owner 10.11 18:12 / 18:31: the promenade's recreation zones, their paths and the two public car parks
 rects+=ZONE_RECTS+ZONE_PATHS+PARKING_RECTS+PARKING_DRIVES+PARKING_PATHS
 rects+=[AQUAPARK_SITE]
+# Lokalna korekta BOKS1. Nie przecinaj wszystkich ulic miasta nową granicą trawnika.
+from layout import BOKS1_DODATKI,BOKS1_OBRYS,BOKS1_PAS
+rects=[r for r in rects if r not in BOKS1_DODATKI+[BOKS1_PAS]]
+_px,_pz,_pw,_pd=BOKS1_PAS
+_px,_pX,_pz,_pZ=(round(v,6) for v in (_px,_px+_pw,_pz,_pz+_pd))
+_bx,_bz,_bw,_bd=BOKS1_OBRYS
+_bz,_bZ=round(_bz,6),round(_bz+_bd,6)
 # rounded: 4.4 / 3.6 m beds gave -219.8+3.6 = -216.20000000000002 next to -216.2 -> zero-length quay-wall edges
 for x,z,w,d in rects:xs.update([round(x,6),round(x+w,6)]);zs.update([round(z,6),round(z+d,6)])
 xs=sorted(x for x in xs if 0<=x<=1200);zs=sorted(z for z in zs if -500<=z<=1000)
@@ -210,6 +217,27 @@ def warped_quad(role,x0,z_lo0,z_hi0,x1,z_lo1,z_hi1,foam=False):
 for i in range(len(xs)-1):
  for j in range(len(zs)-1):
   a,b,c,d=xs[i],zs[j],xs[i+1],zs[j+1]
+  if a<_pX and c>_px and b<_pZ and d>_pz:
+   # Tylko południowa krawędź poszerzenia jest nową linią siatki.
+   assert a>=_px and c<=_pX and d<=_pZ
+   if b<_pz:
+    assert zone((a+c)/2,(b+_pz)/2)=='grass'
+    quad('grass',a,b,c,_pz)
+    cells.append((a,b,c,_pz,'grass'))
+   assert zone((a+c)/2,(max(b,_pz)+d)/2) is None
+   continue
+  if a<_bx+_bw and c>_bx and b<_bZ and d>_bz:
+   # Południe i wschód już należą do siatki. Dzielimy tylko zachodni i północny brzeg placu.
+   xx=[a]+([_bx] if a<_bx<c else [])+[c]
+   zz=[b]+([_bZ] if b<_bZ<d else [])+[d]
+   for x0,x1 in zip(xx,xx[1:]):
+    for z0,z1 in zip(zz,zz[1:]):
+     r=zone((x0+x1)/2,(z0+z1)/2)
+     if r:
+      assert r=='grass', 'BOKS1 zmieniłby inną nawierzchnię'
+      quad(r,x0,z0,x1,z1)
+      cells.append((x0,z0,x1,z1,r))
+   continue
   role=zone((a+c)/2,(b+d)/2)
   if role:
    # Beach relief subdivided at <=5m; the rest is planar.
@@ -382,6 +410,9 @@ plants=[]
 GENERATOR_FRONTAGE=[(1030-16-2.5,710-43.2-2.5,32+5,13.2+5)]
 DESIGNED_BEDS=('promenade_bed','dining_bed','quay_bed')
 def plant(x,z,kind,source,band):
+ # Tylko dwie palmy przy BOKS1. Zachowaj kolejność generatora i sprawdź nowy teren.
+ if band=='street_grass' and (x,z)==(1109,795):z=726
+ if band=='plot_garden' and (x,z)==(1066,746):z=742
  # A genuine grass patch is required, never pavement, never inside a plot generator's own frontage. Free planting: a 2.0 m
  # clear root disk in 8 directions (the thick palm's flared trunk base is ~1.3 m across in game); the designed beds of the
  # promenade and the dining islands keep their own 1.5 m disk (the bed is drawn round the palm).
@@ -418,12 +449,15 @@ STREET_PALM_STEP,STREET_PALM_OFF,STREET_PALM_JUNCTION=20,21,25
 _TOWERS={b['id']:b for b in buildings if b['id'] in ('T08','T09','T10','T12','T13')}
 STREET_PALM_SKIP=[(t['x']-27.5-2,t['z']+27.5,59,633.022-(t['z']+27.5)+2) for k,t in _TOWERS.items() if k in ('T08','T09','T10')]
 STREET_PALM_SKIP+=[(t['x']-27.5-2,347.012-2,59,(t['z']-27.5)-347.012+2) for k,t in _TOWERS.items() if k in ('T12','T13')]
-# T15 and T19 face Z330, T16 faces X1130. Leave the three entrance plazas clear.
-STREET_PALM_SKIP += [(858,303,54,12.1),(1103,138,12.1,74),(123,345,54,17)]
+# T15 i T16 otwierają się na X70. T19 zachowuje dojście od Z330.
+STREET_PALM_SKIP += [(85,423,12,54),(85,518,12,74),(123,345,54,17)]
+# Przy G1 zostaje wolny teren. Zachowaj istniejące przerwy w rzędach palm.
+G1_FREE_EDGE = [(858,303,54,12.1),(1103,138,12.1,74)]
 STREET_PALM_SKIP+=[(600-185,655,370,70)]
 assert len(STREET_PALM_SKIP)==9,'five central towers, three outer towers, the arena'
 def street_palm(x,z):
  if any(inside((x,z),r) for r in STREET_PALM_SKIP):return
+ if any(inside((x,z),r) for r in G1_FREE_EDGE):return
  plant(x,z,'palm',0,'street_grass')
 for x in XROAD:
  for side in (-1,1):
@@ -491,5 +525,5 @@ with (REPORT/'Foundation_geometry.obj').open('w') as f:
   for p in np.asarray(m['positions']).reshape(-1,3):f.write('v '+' '.join(map(str,p))+'\n')
   for face in np.asarray(m['triangles']).reshape(-1,3):f.write('f '+' '.join(str(int(i)+offset) for i in face)+'\n')
   offset+=len(m['positions'])//3
-report=dict(status='STATIC_GEOMETRY_CHECKS_PASSED_UNITY_NOT_RUN',scaleK=K,meshes=len(meshes),triangles=tri,plants=len(plants),palms=sum(p['kind']=='palm' for p in plants),trees=sum(p['kind']=='tree' for p in plants),berths=len(berths),yachts=15,motorboats=10,jetskis=10,cruiseBerths=2,ferryBerths=1,checks=['finite vertices','upward nondegenerate winding','UV cardinality','38 berths with individual dock access and no hull overlap','continuous beach-water boundary with curved shallow shore and foam','existing promenade walk retained with 3m colour-mapped cycle lane and twelve inset kiosks','source-derived beach palms','K applied once','open marine fairways'],unityCompilation='NOT_RUN',visualAcceptance='NOT_RUN',deviceTest='NOT_RUN')
+report=dict(status='STATIC_GEOMETRY_CHECKS_PASSED_UNITY_NOT_RUN',scaleK=K,meshes=len(meshes),triangles=tri,plants=len(plants),palms=sum(p['kind']=='palm' for p in plants),trees=sum(p['kind']=='tree' for p in plants),berths=len(berths),yachtBerths=15,yachts=11,freeYachtBerths=4,motorboats=10,jetskis=10,cruiseBerths=2,ferryBerths=1,checks=['finite vertices','upward nondegenerate winding','UV cardinality','38 berths with individual dock access and no hull overlap','continuous beach-water boundary with curved shallow shore and foam','existing promenade walk retained with 3m colour-mapped cycle lane and twelve inset kiosks','source-derived beach palms','K applied once','open marine fairways'],unityCompilation='NOT_RUN',visualAcceptance='NOT_RUN',deviceTest='NOT_RUN')
 (REPORT/'geometry-checks.json').write_text(json.dumps(report,indent=2));print(json.dumps(report))

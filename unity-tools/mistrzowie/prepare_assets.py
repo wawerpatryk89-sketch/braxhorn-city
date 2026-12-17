@@ -287,6 +287,8 @@ def owner_media():
  except Exception as e:print('BRAX_OWNER_MEDIA_ERROR '+str(e)[:200])
 
 if __name__=='__main__':
+ from montaz_wlasciciela import restore
+ restore()
  main()
  owner_media()
 

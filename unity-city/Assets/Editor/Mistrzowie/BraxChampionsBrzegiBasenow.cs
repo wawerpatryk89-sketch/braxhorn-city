@@ -49,6 +49,29 @@ public static class BraxChampionsBrzegiBasenow
             if (!z.allowsSwimming || !z.waterSurface || z.basinId == "morze" || !z.gameObject.activeInHierarchy) continue;
             var pudlo = z.GetComponent<BoxCollider>(); if (!pudlo) continue;
             var o = pudlo.bounds; float tafla = z.waterSurface.position.y;
+            if (z.promienNiecki > 0f)
+            {
+                // 16 krótkich odcinków stycznych. Odchyłka od łuku poniżej 7 cm.
+                for (int j = 0; j < 16; ++j)
+                {
+                    float kat = Mathf.PI * j / 8f;
+                    var kier = new Vector3(Mathf.Cos(kat),0,Mathf.Sin(kat));
+                    var poczatek = o.center + kier * (z.promienNiecki - .35f);
+                    if (!Krawedz(poczatek, kier, tafla, out float ods, out float poziom)) { pominiete++; continue; }
+                    var chwyt = poczatek + kier * ods;
+                    chwyt.y = poziom;
+                    var segment = new GameObject("Łuk basenu | wyjście " + j);
+                    segment.transform.SetParent(z.transform, true);
+                    segment.transform.SetPositionAndRotation(chwyt, Quaternion.LookRotation(kier));
+                    var brzeg = segment.AddComponent<BraxChampionsBrzegBasenu>();
+                    brzeg.lip = Vector3.zero;
+                    brzeg.polSzer = z.promienNiecki * Mathf.Tan(Mathf.PI / 16f);
+                    brzeg.tafla = tafla; brzeg.strefa = z;
+                    GameObjectUtility.SetStaticEditorFlags(segment, 0);
+                    Brzegow++; baseny.Add(z.basinId);
+                }
+                continue;
+            }
             // the four faces of the zone's box: outward normal, the face's middle, half its length
             foreach (var (n, srodek, pol) in new[] { (Vector3.right, new Vector3(o.max.x, 0f, o.center.z), o.extents.z), (Vector3.left, new Vector3(o.min.x, 0f, o.center.z), o.extents.z),
                                                      (Vector3.forward, new Vector3(o.center.x, 0f, o.max.z), o.extents.x), (Vector3.back, new Vector3(o.center.x, 0f, o.min.z), o.extents.x) })

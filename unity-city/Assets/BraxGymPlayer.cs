@@ -542,6 +542,14 @@ public sealed class BraxGymPlayer : MonoBehaviour
         // przeszkoda znika (minięty pień, róg) — kamera odjeżdża płynnie (3.5 m/s), a nie skokiem; do przeszkody — od razu
         if(snap||camNear<0f||near<camNear)camNear=near;else{camNear=Mathf.MoveTowards(camNear,near,dt*(szerokoscUjecia>0f?14f:3.5f));near=camNear;position=cameraTarget+dir*near;}
         view.transform.position=position;view.transform.LookAt(cameraTarget);
+        // Współrzędne oczu ze sprawdzonej stacji V6, względem poruszającego się kadłuba.
+        if (!Martwy && vessel && vessel.kameraV6>0f)
+        {
+            near=0f;
+            view.transform.SetPositionAndRotation(
+                vessel.transform.TransformPoint(vessel.seat+Vector3.up*vessel.kameraV6),
+                vessel.transform.rotation*Quaternion.Euler(6f,0,0));
+        }
         bool close=!Martwy&&hideWhenCameraClose&&(near<1.1f||OdlegloscOdCiala(view.transform.position)<.55f);
         if(close!=hiddenClose){hiddenClose=close;foreach(var r in visual.GetComponentsInChildren<Renderer>(true))r.shadowCastingMode=close?UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly:UnityEngine.Rendering.ShadowCastingMode.On;}
         if(contactShadow){var p=transform.position;

@@ -60,7 +60,7 @@ class Plac(unittest.TestCase):
         f = cialo(W, "public static List<Vector4> Forecourts()")
         self.assertIn("r.Add(Apron(t));", f)
         cuts = cialo(W, "static Vector4 Apron(Tower t)")
-        for edge in ("SidewalkNorthZ", "SidewalkSouthZ", "313.022f", "1113.022f"):
+        for edge in ("SidewalkNorthZ", "SidewalkSouthZ", "if(t.yaw==90f)return new Vector4(87f,t.x-d,t.z-w,t.z+w);"):
             self.assertIn(edge, cuts)
         fc = cialo(W, "static void Forecourt(Tower t)")
         self.assertIn("W.MM(plaza,-halfX,halfX,PlotBaseY,SiteY,z0,z1,true);", fc)
@@ -75,11 +75,10 @@ class Plac(unittest.TestCase):
         self.assertIn("SiteY=.16f", W)
         walks = eval(re.search(r"TOWER_WALKS=(\[.*?\])\n", lay).group(1))
         for x, z, w, d in walks:                                                    # every walk lies inside a forecourt
-            if x == 1105:
-                self.assertEqual((z,w,d), (172,8,6))
-                continue
-            if z == 305:
-                self.assertEqual((x,w,d), (882,6,8))
+            if x == 87:
+                self.assertEqual((w,d), (8,6))
+                self.assertIn(z, (447,552))
+                self.assertEqual(x+w, 95)
                 continue
             self.assertTrue(597.5 <= z + .01 and z + d <= 633.03 or 347.0 <= z and z + d <= 437.6, (x, z, w, d))
         self.assertIn("mesh.triangles=tri;", F)

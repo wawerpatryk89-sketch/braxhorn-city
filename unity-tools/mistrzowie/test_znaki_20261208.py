@@ -54,7 +54,8 @@ class Znaki(unittest.TestCase):
 
     def test_d18_przy_parkingach(self):
         d18 = [s for s in self.z if s['typy'] == ['D-18']]
-        self.assertEqual(len(d18), len(P.PARKINGS))
+        self.assertEqual(len(d18), len(P.PARKINGS)+2)
+        self.assertEqual([(s["x"],s["z"]) for s in d18[-2:]],[(880,924.4),(1040,924.4)])
         for s, p in zip(d18, P.PARKINGS):
             self.assertLess(s['x'], p['driveX0'])
             self.assertEqual((s['fx'], s['fz']), (-1, 0))

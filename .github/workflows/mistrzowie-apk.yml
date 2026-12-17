@@ -620,12 +620,6 @@ jobs:
           python3 unity-tools/claude/fetch_osiedle.py --mistrzowie
           python3 unity-tools/mistrzowie/verify_estate.py
           python3 unity-tools/mistrzowie/patrol_miasta.py
-      - &mm_estate_services
-        name: Pobierz oryginalny szpital i komisariat R2
-        env:
-          GH_TOKEN: ${{ github.token }}
-        run: |
-          python3 unity-tools/mistrzowie/osiedle_uslugi.py || echo "::warning::Brak źródeł R2, używam istniejących budynków R1"
       - &mm_road_signs
         name: Przygotuj znaki drogowe
         run: |
@@ -2040,7 +2034,6 @@ jobs:
       - *mm_geometry
       - *mm_gym
       - *mm_estate
-      - *mm_estate_services
       - *mm_road_signs
       - *mm_content
       - *mm_picker
@@ -2113,7 +2106,6 @@ jobs:
       - *mm_geometry
       - *mm_gym
       - *mm_estate
-      - *mm_estate_services
       - *mm_road_signs
       - *mm_content
       - *mm_picker
@@ -2137,7 +2129,14 @@ jobs:
       - *mm_unity_import
       - *mm_stop_import
       - *mm_store_import
-      - *mm_part1_ready
+      # W tym zadaniu część 1 może pochodzić tylko z odtworzonego zapisu.
+      - name: Zweryfikuj pobraną część 1 przed przygotowaniem gracza
+        id: part1_ready
+        if: ${{ steps.phases.outcome == 'success' && steps.source.outputs.sha == '3b21b16c199a5ba8517770c68b175808e327173c' }}
+        run: |
+          python3 "$RUNNER_TEMP/mm-checkpoint.py" --project unity-city --source "$SOURCE_SHA" --require-complete
+          test '${{ steps.phases.outputs.czesc1 }}' = true
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
       - *mm_czas_gracz
       - *mm_unity_gracz
       - *mm_persist_gracz

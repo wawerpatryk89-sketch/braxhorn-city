@@ -63,7 +63,7 @@ BUILDING_ACCESS=[(595,667,10,58),(817,805,8,20),(710,790,73,12)]
 # Owner 16.11 14:50 (downtown towers, BraxChampionsWiezowce): a 6 m walk from the sidewalk to every tower door across the
 # city lawn - T08/T09/T10 face road Z650 (sidewalk edge z633, plot edge z597.5), T12/T13 face road Z330 (sidewalk edge
 # z347, plot edge z437.5). T09 has two doors: BRAXHORN BET (world x620.5) and the lobby (x605.5).
-TOWER_WALKS=[(492,597.5,6,35.5),(602.5,597.5,6,35.5),(617.5,597.5,6,35.5),(722,597.5,6,35.5),(607,347,6,90.5),(722,347,6,90.5),(882,305,6,8),(1105,172,8,6),(147,347,6,13)]
+TOWER_WALKS=[(492,597.5,6,35.5),(602.5,597.5,6,35.5),(617.5,597.5,6,35.5),(722,597.5,6,35.5),(607,347,6,90.5),(722,347,6,90.5),(87,447,8,6),(87,552,8,6),(147,347,6,13)]
 BUILDING_ACCESS+=TOWER_WALKS
 # A1 side car parks are centred at world X535/X665. Their 6.4m vehicle lanes
 # must cross ONLY the north sidewalk of Z650 (world z660..667). These two
@@ -197,7 +197,7 @@ D2_PORTAL_X=-185.0
 # main square >= 8000 m2, 600-800 parking spaces, taxi / drop-off, deliveries at the back / side; 16:33-16:36 "kino ...
 # funkcjonalne, żeby leciały nasze filmy ... recepcja ... wybór repertuaru", "galerię na gotowo ... zadbaj o detale"): the
 # gallery (BraxChampionsG1) builds its whole site in the block X800..X1130 / Z70..Z330 round the register's G1 plot
-# (centre 940,175), leaving the tower plots T14 / T15 / T16 to the foundation. The front (main entrances, the square with
+# (centre 940,175), leaving T14 to the showroom and two open lawns to the foundation. The front (main entrances, the square with
 # the M5 metro entrance and the tram stop TR09) faces north to road Z330; car parks west (with a deck) and south, the
 # delivery yard south-east, the taxi / drop-off lay-by north-west. Street mouths: three across the Z70 north sidewalk
 # (road edge z 80; the west and east car-park drives, the delivery drive), two across the X800 east sidewalk (road edge
@@ -295,13 +295,11 @@ MOUTH_CUTS=MOUTH_CUTS+[LAS_DWORCA_SITE]
 
 # Owner 7.12.2026 17:56-18:05 ("te wszystkie domki ... z osiedla przenieść", "z tyłu gdzieś domki ... nie w środku", "trzeba
 # poprowadzić drogi też do nich", "zrób dojazd i teren zrób ... tylko perfekcyjnie zrób drogi"): OSIEDLE PÓŁNOC, the estate's
-# 13 villas on the estate's own street north of road Z935, east of the villa's hill (BraxChampionsOsiedlePolnoc). The way in:
-# a street mouth in Z935's north kerb at x 980 (the estate's 7 m carriageway - world metres, / K here - between the mouth's
-# 0.25 edging stones), then the estate's street (13.4 m with kerbs, green strips and sidewalks) across the city's lawn from
-# the sidewalk's far edge (z 952) to the region's edge (z 1000): the foundation lays nothing in those two strips.
-# Must match the C# (BraxChampionsOsiedlePolnoc.DojazdX / PolWjazdu / KrawedzZ935 / ChodnikZ / RegionZ; test_osiedle_polnoc_20261207.py).
+# Tylko Północ. Każdy z dwóch pasów ma 1,5 szerokości osobówki TAXI BX 10005.
+# Krawężnik, pas zieleni i chodnik mają wymiary świata. Otwór zjazdu ma dodatkowo obrzeża.
 OSIEDLE_POLNOC_X=980.0
-_j=3.5/K+.25;_u=6.7/K
+POLNOC_PAS=1.5*2.13
+_j=POLNOC_PAS+.25;_u=POLNOC_PAS+(.2+.7+2.3)/K
 OSIEDLE_POLNOC_STRIPS=[(OSIEDLE_POLNOC_X-_j,945.0,2*_j,7.0),(OSIEDLE_POLNOC_X-_u,952.0,2*_u,48.0)]
 _m,_c=_mouth('OSIEDLE_POLNOC',OSIEDLE_POLNOC_X-_j,OSIEDLE_POLNOC_X+_j,945.0,1)
 OSIEDLE_POLNOC_MOUTHS=[_m];OSIEDLE_POLNOC_CORNERS=_c
@@ -328,27 +326,20 @@ STACJA_MOUTHS=[_m1,_m2];STACJA_CORNERS=_c1+_c2
 DRIVE_MOUTHS=DRIVE_MOUTHS+STACJA_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+[STACJA_SITE]+STACJA_STRIPS+STACJA_CORNERS
 
-# Osiedle A: 40 x 30 m, 2 m po bokach i z tyłu, 4 m na dojście od Z935.
-# Przy niedostępności źródeł R2 BraxChampionsSzpitalPolicja wypełnia wolne pasy wokół budynków R1.
+# Z935: budynki R1 w skali świata, własne place i zjazdy w metrach planu Mistrzów.
 SLUZBY_FRONT_Z=918.0
-SZPITAL_SITE=(850.0,SLUZBY_FRONT_Z-36.0/K,44.0/K,36.0/K)
-POLICJA_SITE=(1010.0,SLUZBY_FRONT_Z-36.0/K,44.0/K,36.0/K)
+SZPITAL_SITE=(850.0,884.0,50.0,34.0)
+POLICJA_SITE=(1010.0,880.0,50.0,38.0)
 SLUZBY_SITES=[SZPITAL_SITE,POLICJA_SITE]
-MOUTH_CUTS=MOUTH_CUTS+SLUZBY_SITES
+SLUZBY_STRIPS=[(x+34,SLUZBY_FRONT_Z,8.0,7.0) for x,z,w,d in SLUZBY_SITES]
+SLUZBY_MOUTHS=[];SLUZBY_CORNERS=[]
+for _id,(_x,_z,_w,_d) in zip(('SZPITAL_Z935','POLICJA_Z935'),SLUZBY_STRIPS):
+ _m,_c=_mouth(_id,_x,_x+_w,_z+_d,-1)
+ SLUZBY_MOUTHS.append(_m)
+ SLUZBY_CORNERS.extend(_c)
+DRIVE_MOUTHS=DRIVE_MOUTHS+SLUZBY_MOUTHS
+MOUTH_CUTS=MOUTH_CUTS+SLUZBY_SITES+SLUZBY_STRIPS+SLUZBY_CORNERS
 
-# Owner 7.12.2026 18:03 ("zrób wzdłuż jeszcze te domki, wzdłuż tej willi nad morzem ... porób drogi. Kurwa, tylko perfekcyjnie
-# zrób drogi"): OSIEDLE NAD MORZEM, 13 more of the estate's villas east of the region's edge (x 1200), north of the seafront
-# villa (BraxChampionsOsiedleMorze). The way in: a street mouth in the east kerb of road X1130 (x 1140) at z 212.5 - the
-# estate's 7 m carriageway between the mouth's 0.25 edging stones - then the estate's street (13.4 m) across the city's lawn
-# from the sidewalk's far edge (x 1147) to the region's edge: the foundation lays nothing in those two strips.
-# Must match the C# (BraxChampionsOsiedleMorze.DojazdZ / PolWjazdu / KrawedzX1130 / ChodnikX / RegionX; test_osiedle_morze_20261207.py).
-OSIEDLE_MORZE_Z=212.5
-_j=3.5/K+.25;_u=6.7/K
-OSIEDLE_MORZE_STRIPS=[(1140.0,OSIEDLE_MORZE_Z-_j,7.0,2*_j),(1147.0,OSIEDLE_MORZE_Z-_u,53.0,2*_u)]
-OSIEDLE_MORZE_MOUTHS=[('OSIEDLE_MORZE',1140.0,OSIEDLE_MORZE_Z-_j-DRIVE_MOUTH_R,1140.0,OSIEDLE_MORZE_Z+_j+DRIVE_MOUTH_R)]
-OSIEDLE_MORZE_CORNERS=[(1140.0,OSIEDLE_MORZE_Z-_j-DRIVE_MOUTH_R,DRIVE_MOUTH_R,DRIVE_MOUTH_R),(1140.0,OSIEDLE_MORZE_Z+_j,DRIVE_MOUTH_R,DRIVE_MOUTH_R)]
-DRIVE_MOUTHS=DRIVE_MOUTHS+OSIEDLE_MORZE_MOUTHS
-MOUTH_CUTS=MOUTH_CUTS+OSIEDLE_MORZE_STRIPS+OSIEDLE_MORZE_CORNERS
 
 # Owner 7.12.2026 17:59-20:12 ("dom rodziny Wawer tak samo przenieść ... bez działki ... działkę zaplanować nową", "gdzieś tam
 # na wzgórzu", "przy drodze samej, bez podwórka, bez ogrodzenia?"): the family's house on a hill of its own north of road Z935
@@ -406,6 +397,15 @@ HALE_PARKINGI=[ARENA2_PARKING,ARENA2_DROGA,BOKS1_PARKING,BOKS2_PARKING]
 HALE_MOUTHS=[_m1,_m2,_m3];HALE_CORNERS=_c1+_c2+_c3
 DRIVE_MOUTHS=DRIVE_MOUTHS+HALE_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+HALE_PARKINGI+HALE_STRIPS+HALE_CORNERS
+# BOKS1. Oryginalny BOKS1_SITE nadal wyznacza parking i zjazd.
+# Dwa rozłączne pasy dopełniają jego wycięcie do 49 x 60.
+BOKS1_OBRYS=(1064.0,BOKS1_SITE[1],49.0,60.0)
+BOKS1_DODATKI=[(1064.0,BOKS1_SITE[1],BOKS1_SITE[0]-1064.0,60.0),
+               (BOKS1_SITE[0],BOKS1_SITE[1]+BOKS1_SITE[3],BOKS1_SITE[2],60.0-BOKS1_SITE[3])]
+# Oryginalna oś zjazdu pozostaje na miejscu. Nawierzchnia rośnie tylko w stronę -Z.
+BOKS1_PARK17=(BOKS1_SITE[0],BOKS1_SITE[1]-17.,BOKS1_SITE[2],17.)
+BOKS1_PAS=(BOKS1_PARK17[0],BOKS1_PARK17[1],BOKS1_PARK17[2],17.-_pw)
+MOUTH_CUTS=MOUTH_CUTS+BOKS1_DODATKI+[BOKS1_PAS]
 
 # Owner 8.12.2026 22:03-22:10 ("Ten hotel Braxton ... Za dużo tych hoteli", "Usuń hotel", "Bank" with his picture of a bank):
 # THE BANK BRAXHORN WITH ITS EXCHANGE OFFICE on the plot of the removed T01 HOTEL BRAXHORN shell (x 825..945, z 760..870):
@@ -424,3 +424,8 @@ MOUTH_CUTS=MOUTH_CUTS+[BANK_SITE]
 # BraxChampionsPodMostem lays its ground (the city's grass at the edges). Must match the C# (BraxChampionsPodMostem.X0/Z0/X1/Z1).
 POD_MOSTEM_SITE=(25.1,177.0,22.8,19.0)
 MOUTH_CUTS=MOUTH_CUTS+[POD_MOSTEM_SITE]
+
+
+# Sześć niezależnych posesji nad morzem. Droga Nabrzeża i Północ bez zmian.
+from wille_x1130 import wykroje
+DRIVE_MOUTHS, MOUTH_CUTS = wykroje(DRIVE_MOUTHS, MOUTH_CUTS)

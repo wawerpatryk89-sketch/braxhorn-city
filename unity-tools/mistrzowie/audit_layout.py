@@ -3,6 +3,8 @@ import gzip,json,itertools
 from pathlib import Path
 import numpy as np
 from shapely.geometry import box,Point
+from shapely.ops import unary_union
+from layout import ARENA2_REPLACES,ARENA2_SITE,ARENA2_ALEJA,ARENA2_PARKING,ARENA2_DROGA
 from layout import X_ROADS,Z_ROADS,ENTRANCE_HOLES,ENTRANCE_PATHS,METRO,TRAM_STOPS,BUS_STOPS,K
 ROOT=Path(__file__).resolve().parents[2]
 
@@ -10,6 +12,12 @@ ROOT=Path(__file__).resolve().parents[2]
 def audit(buildings):
     errors=[];shapes={b['id']:box(b['x']-b['w']/2,b['z']-b['d']/2,b['x']+b['w']/2,b['z']+b['d']/2) for b in buildings}
     if len(shapes)!=len(buildings):errors.append('Duplicate building IDs')
+    # Generator zastąpił rezerwę o wymiarach 220 × 150 m halą z parkingiem i dojazdem.
+    # Sprawdzamy dokładnie granice czterech fragmentów zajętych w terenie.
+    for ob in buildings:
+        if ob['id']=='A2' and ob['id'] in ARENA2_REPLACES and (ob['x'],ob['z'],ob['w'],ob['d'])==(230,520,220,150):
+            shapes['A2']=unary_union([box(x,z,x+w,z+d) for x,z,w,d in
+                                      (ARENA2_SITE,ARENA2_ALEJA,ARENA2_PARKING,ARENA2_DROGA)])
     for a,b in itertools.combinations(shapes,2):
         if shapes[a].intersection(shapes[b]).area>1e-6:errors.append('Overlapping reservations: '+a+'/'+b)
     for b in buildings:
@@ -47,7 +55,7 @@ def main():
                 reservations=len(buildings),generated=generated,metro=METRO,tramStops=len(TRAM_STOPS),busPlatforms=len(BUS_STOPS)*2,
                 missingBuildings=[b['id'] for b in buildings if b['id'] not in {v['id'] for v in generated}],
                 planDifferences=['A1 hall 192x118 instead of PDF 220x150; reservation 220x150 instead of PDF site approx 320x240',
-                                 'A2 reservation 220x150 instead of PDF site approx 280x230; hall not generated',
+                                 'A2 uses the built hall, parking, entrance road and pedestrian approach in layout.py',
                                  'Metro centres adjusted for existing source model, not literal diagram markers',
                                  'PDF TR01 near M1; code TR01 moved to x460 on east-west track'],
                 runtime='NOT_RUN')

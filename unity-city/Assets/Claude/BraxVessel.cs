@@ -288,6 +288,7 @@ public sealed class BraxVessel : MonoBehaviour
             if (Mathf.Abs(speed)<.01f && move.sqrMagnitude<.01f) hamowanie=false;
             move=Vector2.zero;
         }
+        if (patrolP01) patrolP01.SetHelm(move.x);
         float target = move.y > 0 ? move.y * maxSpeed : move.y * maxSpeed * .3f;
         float a = Mathf.Abs(target) > Mathf.Abs(speed) ? accel : accel * 1.4f;      // zdejmowanie gazu: opór wody hamuje szybciej
         float before = speed;
@@ -411,6 +412,9 @@ public sealed class BraxVessel : MonoBehaviour
     // WŁAŚCICIEL 3.11 11:00: „motorówki, skutery — wszystko ma mieć odgłos”. Silnik syntezowany w grze (bez nagrań i licencji):
     // skuter — wysoki dwusuw, motorówka — V8 niżej, jacht — diesel z dudnieniem; ton i głośność rosną z prędkością.
     // Gra, gdy ktoś płynie; łódź zacumowana — cicho. Pętla 2 s (całe okresy tonu + przenikanie końców).
+    public AudioSource dzwiekV6;
+    public Braxhorn.P01.P01Patrol patrolP01;
+    public float kameraV6;
     AudioSource silnikA;
     // 10.12 (owner 9.12 21:31: "I daje im takie zajebiste dźwięki, nie? Pod te konie. Każda inne"): a motorboat with its own
     // engine - three loops synthesised for its card (silniki_lodzi.py: idle, cruise, full; twin engines), crossfaded and
@@ -463,6 +467,24 @@ public sealed class BraxVessel : MonoBehaviour
     void DzwiekSilnika()
     {
         bool plynie = rider || Mathf.Abs(speed) > .3f;
+        if (patrolP01)
+        {
+            float gas = Mathf.Clamp(speed / Mathf.Max(.1f, maxSpeed), -1f, 1f);
+            patrolP01.SetRPM(plynie ? (gas < 0 ? -1f : 1f) * (48f + 205f * Mathf.Abs(gas)) : 0f);
+            patrolP01.SetBeacons(rider != null);
+            patrolP01.SetSiren(rider != null && Mathf.Abs(gas) >= .35f);
+            if (!rider) patrolP01.SetHelm(0);
+            return;
+        }
+        if (dzwiekV6)
+        {
+            if (!plynie) { if(dzwiekV6.isPlaying) dzwiekV6.Stop(); return; }
+            float gaz=Mathf.Clamp01(Mathf.Abs(speed)/Mathf.Max(.1f,maxSpeed));
+            dzwiekV6.volume=Mathf.Lerp(.28f,.76f,gaz);
+            dzwiekV6.pitch=Mathf.Lerp(.93f,1.10f,gaz);
+            if (!dzwiekV6.isPlaying) dzwiekV6.Play();
+            return;
+        }
         if (silnikBieg && silnikSredni && silnikPelny) { DzwiekWlasny(plynie); return; }
         if (!plynie) { if (silnikA && silnikA.isPlaying) silnikA.Pause(); return; }
         if (!silnikA)

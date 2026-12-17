@@ -51,15 +51,18 @@ class UlicePalmy(unittest.TestCase):
         code = SRC[start:SRC.index("for x in XROAD:", start)]
         exec(inside + "\n" + code, scope)
         self.assertEqual(len(scope["STREET_PALM_SKIP"]), 9)
-        # Both ends of every entrance plaza must be protected, including the east-facing T16.
+        # Both ends of every entrance plaza must be protected, including the two west-facing towers.
         aprons = [(x - 27.5, x + 27.5, 597.5, 633.022) for x in (495, 610, 725)]
         aprons += [(x - 27.5, x + 27.5, 347.012, 437.5) for x in (610, 725)]
-        aprons += [(860, 910, 305, 313.022), (1105, 1113.022, 140, 210), (125, 175, 347.012, 360)]
+        aprons += [(87, 95, 425, 475), (87, 95, 520, 590), (125, 175, 347.012, 360)]
         aprons.append((415, 785, 655, 725))
         for x0, x1, z0, z1 in aprons:
             for x in (x0 + .01, (x0 + x1) / 2, x1 - .01):
                 for z in (z0 + .01, (z0 + z1) / 2, z1 - .01):
                     scope["street_palm"](x, z)
+        self.assertEqual(planted, [])
+        scope["street_palm"](885, 309)
+        scope["street_palm"](1109, 175)
         self.assertEqual(planted, [])
         # A free stretch of the same street still receives its palms.
         scope["street_palm"](835, 309)

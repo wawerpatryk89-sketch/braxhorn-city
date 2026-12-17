@@ -35,13 +35,15 @@ class Skutery(unittest.TestCase):
         blok = J[J.index("Skutery={"):J.index("};", J.index("Skutery={"))]
         modele = re.findall(r'"(\w+)"', blok)
         self.assertEqual(len(modele), 10)
-        self.assertEqual(modele.count("stary"), 1)
+        self.assertEqual(set(modele), {"gtx_370","race_x","rx300"})
+        self.assertEqual(modele[3], "gtx_370")
         self.assertTrue(all(modele[i] != modele[i + 1] for i in range(9)))                       # mixed
         karty = re.findall(r'\{"(\w+)",\("([^"]+)",(\d+),(\d+),([\d.]+)f\)\}', J[J.index("KartySkuterow="):])
         self.assertEqual({k for k, *_ in karty}, {"race_x", "gtx_370", "rx300", "stary"})
         self.assertTrue(all(int(kmh) >= 95 and int(km) >= 230 for _, _, km, kmh, _ in karty))   # fast, for fun and racing
         self.assertIn("if(kolo){vessel.kolo=kolo;vessel.koloKat=30f;}", J)
-        self.assertIn("try{stoi=PlaceSkuter02(boats,bay,sm,pierY);}", HARB)
+        self.assertIn("if(!PlaceSkuter02(boats,bay,sm,pierY))", HARB)
+        self.assertIn("Skutery02!=10", HARB)
         self.assertIn("public float koloKat = 110f;", VES)
         self.assertIn("Quaternion.AngleAxis(-koloSter * koloKat, Vector3.forward)", VES)
 

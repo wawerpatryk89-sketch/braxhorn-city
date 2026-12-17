@@ -36,7 +36,7 @@ public static class BraxChampionsPostep
         public string commit = "";
         public List<string> kroki = new List<string>();
         public string raport = "";
-        public bool dociskWille, dociskTor, dociskOsiedlePolnoc, dociskOsiedleMorze, dociskDomWawerow;
+        public bool dociskWille, dociskTor, dociskOsiedlePolnoc, dociskDomWawerow;
         public List<string> klucze = new List<string>();
         public List<int> wartosci = new List<int>();
         public string przerwano = "";
@@ -85,16 +85,14 @@ public static class BraxChampionsPostep
         BraxChampionsWilleDzialki.DociskUstawiony = stan.dociskWille;
         BraxChampionsTorKladow.DociskUstawiony = stan.dociskTor;
         BraxChampionsOsiedlePolnoc.DociskUstawiony = stan.dociskOsiedlePolnoc;
-        BraxChampionsOsiedleMorze.DociskUstawiony = stan.dociskOsiedleMorze;
         BraxChampionsDomWawerow.DociskUstawiony = stan.dociskDomWawerow;
         Func<float, float, float> d = null;
         if (stan.dociskWille) d = BraxChampionsWilleDzialki.Docisk;
         if (stan.dociskTor) { var p = d; d = (x, z) => Mathf.Min(p != null ? p(x, z) : float.PositiveInfinity, BraxChampionsTorKladow.Docisk(x, z)); }
         if (stan.dociskOsiedlePolnoc) { var q = d; d = (x, z) => Mathf.Min(q != null ? q(x, z) : float.PositiveInfinity, BraxChampionsOsiedlePolnoc.Docisk(x, z)); }
-        if (stan.dociskOsiedleMorze) { var q = d; d = (x, z) => Mathf.Min(q != null ? q(x, z) : float.PositiveInfinity, BraxChampionsOsiedleMorze.Docisk(x, z)); }
         if (stan.dociskDomWawerow) { var q = d; d = (x, z) => Mathf.Min(q != null ? q(x, z) : float.PositiveInfinity, BraxChampionsDomWawerow.Docisk(x, z)); }
         BraxChampionsHorizon.Docisk = d;
-        Debug.Log("BRAX_POSTEP stan przywrócony: docisk wille=" + stan.dociskWille + " tor=" + stan.dociskTor + " północ=" + stan.dociskOsiedlePolnoc + " morze=" + stan.dociskOsiedleMorze + " Wawerowie=" + stan.dociskDomWawerow);
+        Debug.Log("BRAX_POSTEP stan przywrócony: docisk wille=" + stan.dociskWille + " tor=" + stan.dociskTor + " północ=" + stan.dociskOsiedlePolnoc + " Wawerowie=" + stan.dociskDomWawerow);
     }
 
     /// <summary>A big stage of BraxChampionsBuild done (the foundation, the infrastructure, the buildings, T03): its checkpoint is
@@ -157,7 +155,7 @@ public static class BraxChampionsPostep
         licznikiPoZapisie.Clear();
         if (!string.IsNullOrEmpty(raport)) stan.raport = raport;
         stan.dociskWille = BraxChampionsWilleDzialki.DociskUstawiony; stan.dociskTor = BraxChampionsTorKladow.DociskUstawiony;
-        stan.dociskOsiedlePolnoc = BraxChampionsOsiedlePolnoc.DociskUstawiony; stan.dociskOsiedleMorze = BraxChampionsOsiedleMorze.DociskUstawiony;
+        stan.dociskOsiedlePolnoc = BraxChampionsOsiedlePolnoc.DociskUstawiony;
         stan.dociskDomWawerow = BraxChampionsDomWawerow.DociskUstawiony;
         stan.przerwano = powod ?? "";
         File.WriteAllText(Plik + ".tmp", JsonUtility.ToJson(stan, true));

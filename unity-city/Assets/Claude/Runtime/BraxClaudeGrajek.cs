@@ -41,6 +41,13 @@ public class BraxClaudeGrajek : MonoBehaviour
         if (!gra && src.volume <= .001f && src.isPlaying) src.Pause();
     }
 
+    public void ZakonczOgladanieWilli()
+    {
+        if (Blisko == this) Blisko = null;
+        gra = false;
+        if (src) { src.Stop(); src.volume = 0f; }
+    }
+
     public void Przelacz()
     {
         if (!src || !utwor) return;

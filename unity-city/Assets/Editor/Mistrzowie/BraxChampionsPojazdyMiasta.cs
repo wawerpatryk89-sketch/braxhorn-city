@@ -14,9 +14,8 @@ using UnityEngine.Rendering;
 // front +z, real metres, the wheels on "Wheel FL/FR/RL/RR", the steering wheel on BX_Kierownica, the front doors cut on their
 // shut lines onto BX_DoorPivot_FL/FR, LOD1), each a BraxChampionsCar as the salon's bought cars (BraxChampionsSalonSprzedaz.
 // Dostarcz): the driver's door swings as he gets in, the wheels roll, the front ones steer, the steering wheel turns.
-// BX 10002 patrols the city. BX 10001 and the SPKP bus are parked on Z935 in front of the
-// police station, the two ambulances in front of the hospital (both on Z935's south side, BraxChampionsSzpitalPolicja), the
-// taxi in E1's taxi lay-by on road Z-70 across from the promenade and the beach (BraxChampionsE1.TaxiBay, its TAXI sign).
+// BX 10002 patroluje miasto. Cztery wozy policji i dwie karetki stoją przodem do alei na parkingach Z935.
+// Taxi czeka w zatoce E1.
 // Not run in Unity when it was written.
 public static class BraxChampionsPojazdyMiasta
 {
@@ -24,18 +23,18 @@ public static class BraxChampionsPojazdyMiasta
     static float K => BraxClaudeOsiedle.K;
     public struct Pojazd
     {
-        public string plik, nazwa; public float x, z, yaw, kmh, szer;
+        public string plik, nazwa; public float x, z, yaw, kmh, szer; public bool patrol;
     }
-    // plan units (x K = world); the kerb of Z935's south side at z 925 (its sidewalk 918-925 in front of the two buildings),
-    // a car's centre its half width + 0.3 m off it, facing the lane's way (east: right-hand traffic); E1's bay: local z -47..-44
-    // from E1's centre (530, -13) -> z -60..-57, the taxi facing west in the north lane of Z-70, by the TAXI sign (local x 10.5)
+    // Plan × K. Środki kopert przy Z935 są 29,5 m od zachodnich granic działek.
     public static readonly Pojazd[] Pojazdy =
     {
-        new Pojazd { plik = "policja_bx10001", nazwa = "POLICJA BX 10001", x = 1013.5f, z = 925f + 1.06f + .3f, yaw = 90f, kmh = 220f, szer = 2.11f },
-        new Pojazd { plik = "policja_bx10002", nazwa = "POLICJA BX 10002", x = 1019.6f, z = 930f, yaw = 90f, kmh = 220f, szer = 2.11f },
-        new Pojazd { plik = "spkp_bx10003", nazwa = "POLICJA SPKP BX 10003", x = 1027.8f, z = 925f + 1.27f + .3f, yaw = 90f, kmh = 150f, szer = 2.54f },
-        new Pojazd { plik = "ambulans_bx10004", nazwa = "AMBULANS BX 10004", x = 858.5f, z = 925f + 1.25f + .3f, yaw = 90f, kmh = 160f, szer = 2.5f },
-        new Pojazd { plik = "ambulans_bx10004", nazwa = "AMBULANS BX 10004 (2)", x = 866.5f, z = 925f + 1.25f + .3f, yaw = 90f, kmh = 160f, szer = 2.5f },
+        new Pojazd { plik = "policja_bx10001", nazwa = "POLICJA BX 10001", x = 1039.5f, z = 912.65f, yaw = 90f, kmh = 220f, szer = 2.11f },
+        new Pojazd { plik = "policja_bx10002", nazwa = "POLICJA BX 10002", x = 1019.6f, z = 930f, yaw = 90f, kmh = 220f, szer = 2.11f, patrol = true },
+        new Pojazd { plik = "policja_bx10002", nazwa = "POLICJA KOMBI (2)", x = 1039.5f, z = 908.15f, yaw = 90f, kmh = 220f, szer = 2.11f },
+        new Pojazd { plik = "spkp_bx10003", nazwa = "POLICJA SPKP BX 10003", x = 1039.5f, z = 903.65f, yaw = 90f, kmh = 150f, szer = 2.54f },
+        new Pojazd { plik = "spkp_bx10003", nazwa = "POLICJA SPKP (2)", x = 1039.5f, z = 899.15f, yaw = 90f, kmh = 150f, szer = 2.54f },
+        new Pojazd { plik = "ambulans_bx10004", nazwa = "AMBULANS BX 10004", x = 879.5f, z = 912.8f, yaw = 90f, kmh = 160f, szer = 2.5f },
+        new Pojazd { plik = "ambulans_bx10004", nazwa = "AMBULANS BX 10004 (2)", x = 879.5f, z = 908.6f, yaw = 90f, kmh = 160f, szer = 2.5f },
         new Pojazd { plik = "taxi_bx10005", nazwa = "TAXI BX 10005", x = 540.5f, z = -60f + 1.5f, yaw = -90f, kmh = 190f, szer = 2.13f },
     };
     public static int Postawione, Brak, Drzwi, Kierownice, Lody;
@@ -46,11 +45,9 @@ public static class BraxChampionsPojazdyMiasta
         var opis = new List<string>();
         foreach (var p in Pojazdy)
         {
-            GameObject root = null;
-            try { root = Postaw(parent, p, out string o); if (root) { Postawione++; opis.Add(o); } }
+            try { if (Postaw(parent, p, out string o)) { Postawione++; opis.Add(o); } }
             catch (Exception e)
             {
-                if (root) UnityEngine.Object.DestroyImmediate(root);
                 BraxBuildQuality.Warn("DO POPRAWKI POJAZDY_MIASTA " + p.nazwa + ": " + e.Message);
             }
         }
@@ -70,6 +67,12 @@ public static class BraxChampionsPojazdyMiasta
             return null;
         }
         var root = new GameObject(Prefix + p.nazwa + " | WORKING joystick vehicle");
+        try { return Ustaw(root, parent, src, p, out opis); }
+        catch { UnityEngine.Object.DestroyImmediate(root); throw; }
+    }
+
+    static GameObject Ustaw(GameObject root, Transform parent, GameObject src, Pojazd p, out string opis)
+    {
         root.transform.SetParent(parent, false);
         // the road under it: of what a ray from above meets, the upward faces within half a metre of the road's level (not a
         // tree's crown, a lamp or a sign above it); the road's own level (0) if none
@@ -78,6 +81,8 @@ public static class BraxChampionsPojazdyMiasta
         var droga = Physics.RaycastAll(gora, Vector3.down, 80f * K, ~0, QueryTriggerInteraction.Ignore)
             .Where(h => h.normal.y > .7f && Mathf.Abs(h.point.y) < .5f * K).Select(h => h.point.y).ToList();
         float y = droga.Count > 0 ? droga.Max() : 0f;
+        if (p.z < 918f && p.z > 880f && Mathf.Abs(y - BraxChampionsSzpitalPolicja.PoziomR1) > .02f)
+            throw new InvalidOperationException("Brak posadzki parkingu Z935 pod " + p.nazwa);
         root.transform.position = new Vector3(p.x * K, y, p.z * K);
         root.transform.rotation = Quaternion.Euler(0f, p.yaw, 0f);
         var copy = UnityEngine.Object.Instantiate(src, root.transform, false);
@@ -134,6 +139,7 @@ public static class BraxChampionsPojazdyMiasta
         if (kier) { car.kierownicaModelu = kier; Kierownice++; }
         else BraxBuildQuality.Warn("DO POPRAWKI POJAZDY_MIASTA " + p.nazwa + ": bez BX_Kierownica - kierownica się nie kręci");
         // the far LOD (every part to 30 %): LOD0 while it is a fifth of the screen, LOD1 to 1.5 %, then culled
+        car.tylkoSPKP = p.plik == "spkp_bx10003";
         var lodSrc = BraxMiastoAssety.Model(Paczka, p.plik + "_lod1");
         if (lodSrc)
         {
@@ -144,12 +150,63 @@ public static class BraxChampionsPojazdyMiasta
             foreach (var c in lod.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
             var grupa = root.AddComponent<LODGroup>();
             grupa.SetLODs(new[] { new LOD(.2f, copy.GetComponentsInChildren<Renderer>(true)), new LOD(.015f, lod.GetComponentsInChildren<Renderer>(true)) });
+            if (car.tylkoSPKP) PrzygotujSPKP(car, copy, lod);
             grupa.RecalculateBounds();
             Lody++;
         }
+        else if (car.tylkoSPKP) throw new InvalidOperationException("SPKP: brak drugiego wariantu drzwi");
         else BraxBuildQuality.Warn("DO POPRAWKI POJAZDY_MIASTA " + p.nazwa + ": brak " + p.plik + "_lod1 - bez dalekiego LOD");
         opis = p.nazwa + " at (" + p.x + ", " + p.z + ") y=" + y.ToString("F2") + " size=" + b.size.ToString("F2") + " wheelbase=" + car.wheelbase.ToString("F2");
-        if (p.plik == "policja_bx10002") BraxClaudeOsiedle.ObsadzPatrol(parent, car);
+        if (p.patrol) BraxClaudeOsiedle.ObsadzPatrol(parent, car);
         return root;
+    }
+
+    // Eksport floty wypłaszcza hierarchię. Odzyskujemy wyłącznie 11 siatek z SlidingDoor_R
+    // oryginału R5. Oba warianty LOD zachowują te same renderery i materiały.
+    static void PrzygotujSPKP(BraxChampionsCar car, GameObject bliski, GameObject daleki)
+    {
+        string[] czesci = {
+            "Drzwi P | Czarne tworzywo",
+            "Drzwi P | Zderzak | ciemny grafit",
+            "Płaszcz drzwi | Lakier | grafit metalik",
+            "Płaszcz drzwi | Szyby przedziału | przyciemnione",
+            "Płaszcz drzwi | Uszczelki EPDM",
+            "Płaszcz drzwi | Wnęki | czerń",
+            "Tłoczone poszycie 1 434.6",
+            "Listwa ochronna 1 434.7",
+            "Górna ramka szyby 1 453",
+            "Dolna ramka szyby 1 453",
+            "Podział tafli 1 717.6",
+        };
+        Transform Skrzydlo(GameObject model)
+        {
+            var wszystkie = model.GetComponentsInChildren<Transform>(true);
+            var ruch = new GameObject("SlidingDoor_R " + model.name).transform;
+            ruch.SetParent(car.transform, false);
+            foreach (string nazwa in czesci)
+            {
+                var t = wszystkie.SingleOrDefault(o => o.name == nazwa && o.GetComponentInChildren<MeshRenderer>(true));
+                if (!t) throw new InvalidOperationException("SPKP: brak elementu drzwi " + nazwa);
+                foreach (var o in t.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(o.gameObject, 0);
+                t.SetParent(ruch, true);
+            }
+            return ruch;
+        }
+        var bus = car.gameObject.AddComponent<BraxBusSPKP>();
+        car.busSPKP = bus; bus.autoSPKP = car;
+        // Zachowaj listę rendererów obu LOD przed przepięciem elementów.
+        bus.drzwi = new[] { Skrzydlo(bliski), Skrzydlo(daleki) };
+        // Środki tapicerki za kabiną (1+3+3), rzeczywista górna powierzchnia 1,322 m.
+        var miejsca = new[] { new Vector2(-.57f,-.17f),
+            new Vector2(-.57f,-1.14f), new Vector2(.19f,-1.14f), new Vector2(.64f,-1.14f),
+            new Vector2(-.56f,-2.08f), new Vector2(0f,-2.08f), new Vector2(.56f,-2.08f) };
+        bus.fotele = new Transform[miejsca.Length];
+        for (int i = 0; i < miejsca.Length; i++)
+        {
+            var t = new GameObject("SPKP | fotel " + (i+1)).transform;
+            t.SetParent(car.transform, false);
+            t.localPosition = new Vector3(miejsca[i].x,1.322f,miejsca[i].y) * K;
+            bus.fotele[i] = t;
+        }
     }
 }

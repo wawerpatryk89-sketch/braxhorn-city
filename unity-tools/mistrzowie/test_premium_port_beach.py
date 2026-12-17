@@ -63,7 +63,7 @@ class PremiumPortBeach(unittest.TestCase):
         self.assertIn("model.transform.RotateAround(bounds.center,Vector3.up,-90f);",harbour)
         self.assertNotIn("TextMesh",harbour)
         self.assertIn('Letters(signs,"BERTH_"+',harbour)
-        self.assertIn("15 yachts",harbour)            # BraxSceneAudit "Port"
+        self.assertIn("15 yacht berths | 11 yachts V6",harbour)            # BraxSceneAudit "Port"
         self.assertIn("motorboats",harbour)
         self.assertIn("BraxChampionsHarbourSafety.Generate(root,piers,",harbour)
 

@@ -14,7 +14,11 @@ from collections import Counter
 from shapely.geometry import box
 from shapely.ops import unary_union
 
+import json
+from pathlib import Path
+FLOTA={v["id"]:v for v in json.loads((Path(__file__).with_name("flota_v6.json")).read_text(encoding="utf-8"))["ships"]}
 YACHTS=15
+assert len(FLOTA)==13 and len({s["model"] for s in FLOTA.values()})==13
 MOTORBOATS=10
 JETSKIS=10
 CRUISE_BERTHS=2
@@ -87,9 +91,9 @@ def hull(b):
 # main / upper / bridge / flybridge decks 2.1 / 4.8 / 6.8 / 9.8 m above the waterline). Squeezed to 19.5 m its doors and
 # decks were half a person high. It is moored at its REAL size now; the marina is laid out for 40 m yachts.
 YACHT_LEN,YACHT_BEAM=40.33,8.6      # beam 8.21 + fenders
-YACHT_FINGER_LEN,YACHT_FINGER_W,YACHT_PITCH=30.0,2.0,11.6
-CRUISE_B_LEN,CRUISE_B_BEAM=289.4,33.4  # owner's cruise ship B, real size (metres in the GLB)
-CRUISE_C_LEN,CRUISE_C_BEAM=123.7,18.2  # owner's 1900 liner C, real size
+YACHT_FINGER_LEN,YACHT_FINGER_W=30.0,2.0
+CRUISE_B_LEN,CRUISE_B_BEAM=FLOTA["W01"]["length"],FLOTA["W01"]["width"]
+CRUISE_C_LEN,CRUISE_C_BEAM=FLOTA["W02"]["length"],FLOTA["W02"]["width"]
 CRUISE_QUAY_X0,CRUISE_QUAY_X1,CRUISE_QUAY_Z0=1095.0,1120.0,-446.0
 RIVA_LEN,RIVA_BEAM=8.5,2.9
 SKI_LEN,SKI_BEAM=3.25,1.6
@@ -111,27 +115,35 @@ def plan():
     berths.append(berth("F01","ferry",773,-189,56,16,"FERRY_BOARDING_QUAY",755,-189,yaw=180))
     PROMENADE_OPENINGS.append((745.0,755.0))
 
-    # Yacht marina for real 40 m superyachts: 5 m main pontoon (97 m) from a 20 m gangway; 9 west + 8 east finger
-    # pontoons 30 x 2 m every 11.6 m; 8 yachts west (bow west), 7 east (bow east), each alongside its finger 0.5 m off
-    # it, stern 1 m off the main pontoon.
-    fz=lambda i:-173.0-YACHT_PITCH*i
-    spine_end=fz(8)-YACHT_FINGER_W/2
+    # J01–J11 po jednej sztuce V6. J12–J15 pozostają dostępne dla gości.
+    # Szersze kadłuby stoją parami w tych samych rzędach po dwóch stronach pomostu.
+    rzedy=[-173.]
+    miejsca={}
+    for i in range(8):
+        for nr in range(2*i+1,min(2*i+3,16)):
+            key=f"J{nr:02}"
+            spec=FLOTA.get(key,dict(length=28.,width=6.90,model=""))
+            miejsca[nr]=spec
+        szer=max(miejsca[n]["width"] for n in range(2*i+1,min(2*i+3,16)))
+        rzedy.append(round(rzedy[-1]-szer-YACHT_FINGER_W-1.2,3))
+    spine_end=rzedy[-1]-YACHT_FINGER_W/2
     add(827.5,832.5,-170,-150,"quay_ramp","YACHT_ACCESS_FROM_SHORE")
     add(827.5,832.5,spine_end,-170,"quay_wood","YACHT_MAIN_SPINE")
     PROMENADE_OPENINGS.append((827.5,832.5))
     h=YACHT_FINGER_W/2
-    for i in range(9):
-        add(827.5-YACHT_FINGER_LEN,827.5,fz(i)-h,fz(i)+h,"quay_wood",f"YACHT_W_FINGER_{i+1}")
-    for i in range(8):
-        add(832.5,832.5+YACHT_FINGER_LEN,fz(i)-h,fz(i)+h,"quay_wood",f"YACHT_E_FINGER_{i+1}")
-    n=0
-    for i in range(8):
-        z=fz(i)-h-.5-YACHT_BEAM/2
-        n+=1;berths.append(berth(f"J{n:02}","yacht",827.5-1-YACHT_LEN/2,z,YACHT_LEN,YACHT_BEAM,
-                                 f"YACHT_W_FINGER_{i+1}",823.5,fz(i),yaw=270))
-        if i<7:
-            n+=1;berths.append(berth(f"J{n:02}","yacht",832.5+1+YACHT_LEN/2,z,YACHT_LEN,YACHT_BEAM,
-                                     f"YACHT_E_FINGER_{i+1}",836.5,fz(i),yaw=90))
+    for i,z in enumerate(rzedy):
+        add(827.5-YACHT_FINGER_LEN,827.5,z-h,z+h,"quay_wood",f"YACHT_W_FINGER_{i+1}")
+        if i<8:add(832.5,832.5+YACHT_FINGER_LEN,z-h,z+h,"quay_wood",f"YACHT_E_FINGER_{i+1}")
+    for n,spec in miejsca.items():
+        i=(n-1)//2
+        east=n%2==0
+        length,width=spec["length"],spec["width"]
+        x=832.5+1+length/2 if east else 827.5-1-length/2
+        z=rzedy[i]-h-.5-width/2
+        spot=berth(f"J{n:02}","yacht",x,z,length,width,
+                   f"YACHT_{'E' if east else 'W'}_FINGER_{i+1}",836.5 if east else 823.5,rzedy[i],yaw=90 if east else 270)
+        spot["model"]=spec["model"]
+        berths.append(spot)
 
     # Motorboats (Riva): 4 m main pontoon (30 m) from a 20 m gangway, 6 + 6 fingers 9 x 1.2 m every 5 m.
     add(953.5,957.5,-170,-150,"quay_ramp","MOTOR_ACCESS_FROM_SHORE")
@@ -162,15 +174,15 @@ def plan():
         berths.append(berth(f"S{i+1:02}","jetski",x,JETSKI_Z0-.4-SKI_LEN/2,SKI_LEN,SKI_BEAM,
                             "JETSKI_PONTOON",x,-151.5,yaw=180))
 
-    # Cruise ships. Owner 10.11 14:46-14:47 (render of ship B at its real 289 m beside the old 12 x 115 m quay): "jakiś
-    # taki cienki ... mosty też mają swoją grubość" - the passenger quay is now a real cruise terminal pier: 25 m wide,
-    # 296 m long (as long as the ship), a solid concrete edge. W01 east (ship B, real size), W02 west (ship C, the 1900
-    # liner, 123.7 x 18.2 m), both 1.0 m off the quay face (on the fenders), stern 2 m off the promenade, bow to the sea.
+    # Statki V6. Rufa 2 m od promenady, odstęp od lica kei 1 m.
     add(CRUISE_QUAY_X0,CRUISE_QUAY_X1,CRUISE_QUAY_Z0,-150,"quay_cruise","CRUISE_PASSENGER_QUAY")
-    berths.append(berth("W01","cruise_ship",CRUISE_QUAY_X1+1.0+CRUISE_B_BEAM/2,-152.0-CRUISE_B_LEN/2,CRUISE_B_LEN,CRUISE_B_BEAM,
-                        "CRUISE_PASSENGER_QUAY",CRUISE_QUAY_X1,-200,yaw=180))
-    berths.append(berth("W02","cruise_ship",CRUISE_QUAY_X0-1.0-CRUISE_C_BEAM/2,-152.0-CRUISE_C_LEN/2,CRUISE_C_LEN,CRUISE_C_BEAM,
-                        "CRUISE_PASSENGER_QUAY",CRUISE_QUAY_X0,-200,yaw=180))
+    for key,face,side in [("W01",CRUISE_QUAY_X1,1),("W02",CRUISE_QUAY_X0,-1)]:
+        spec=FLOTA[key]
+        length,width=spec["length"],spec["width"]
+        spot=berth(key,"cruise_ship",face+side*(1+width/2),-152.-length/2,length,width,
+                   "CRUISE_PASSENGER_QUAY",face-side*1.5,-200,yaw=180)
+        spot["model"]=spec["model"]
+        berths.append(spot)
     PROMENADE_OPENINGS.append((1108.0,1120.0))
     validate(piers,berths)
     return piers,berths

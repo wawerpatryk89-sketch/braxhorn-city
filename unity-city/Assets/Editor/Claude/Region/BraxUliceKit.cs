@@ -70,6 +70,86 @@ internal sealed class UlSiatka
     public void BoxC(Vector3 srodek, Vector3 rozmiar, int pomin = 0) => Box(srodek - rozmiar * .5f, srodek + rozmiar * .5f, pomin);
 
     // Prostopadłościan obrócony: środek c, osie a (szer.), b (wys.), nn (głęb.) ortonormalne; bezTylu = bez ściany −nn.
+    // PODUCHA OKRĄGŁA (10.11, właściciel 12:19: „krzesła — siedziska za płaskie, zrób to normalnie”): siedzisko hokera jako bryła
+    // obrotowa — p = środek spodu, promień r, grubość h, zaokrąglenie krawędzi górnej rr (dolnej rr/2), kopułka puf na środku.
+    // Normalne gładkie z profilu, UV w metrach (obwód × długość profilu) — tekstura skóry bez rozciągania.
+    public void PoduchaOkragla(Vector3 p, float r, float h, float rr, float puf = .015f, int seg = 28)
+    {
+        rr = Mathf.Clamp(rr, .004f, Mathf.Min(r * .45f, h * .6f)); float rd = rr * .5f;
+        var prof = new List<Vector2>(); var nprof = new List<Vector2>();
+        prof.Add(new Vector2(0f, 0f)); nprof.Add(Vector2.down);
+        prof.Add(new Vector2(r - rd, 0f)); nprof.Add(Vector2.down);
+        for (int i = 1; i <= 4; i++) { float a = -Mathf.PI * .5f + i * Mathf.PI * .125f; prof.Add(new Vector2(r - rd + Mathf.Cos(a) * rd, rd + Mathf.Sin(a) * rd)); nprof.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a))); }
+        for (int i = 0; i <= 6; i++) { float a = i * Mathf.PI / 12f; prof.Add(new Vector2(r - rr + Mathf.Cos(a) * rr, h - rr + Mathf.Sin(a) * rr)); nprof.Add(new Vector2(Mathf.Cos(a), Mathf.Sin(a))); }
+        float rt = r - rr;
+        for (int i = 1; i <= 6; i++)
+        {
+            float x = rt * (1f - i / 6f), t = x / Mathf.Max(rt, .001f);
+            prof.Add(new Vector2(x, h + puf * (1f - t * t)));
+            var nn = new Vector2(2f * puf * t / Mathf.Max(rt, .001f), 1f).normalized; nprof.Add(nn);
+        }
+        var dl = new float[prof.Count]; for (int i = 1; i < prof.Count; i++) dl[i] = dl[i - 1] + Vector2.Distance(prof[i - 1], prof[i]);
+        int k0 = v.Count, P = prof.Count;
+        for (int s = 0; s <= seg; s++)
+        {
+            float a = s * Mathf.PI * 2f / seg; var kier = new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)); var tan = new Vector3(-Mathf.Sin(a), 0f, Mathf.Cos(a));
+            for (int j = 0; j < P; j++)
+            {
+                v.Add(p + kier * prof[j].x + Vector3.up * prof[j].y);
+                n.Add((kier * nprof[j].x + Vector3.up * nprof[j].y).normalized);
+                t.Add(new Vector4(tan.x, tan.y, tan.z, 1f)); c.Add(kolor);
+                uv.Add(new Vector2(a * r, dl[j]));
+            }
+        }
+        for (int s = 0; s < seg; s++)
+            for (int j = 0; j < P - 1; j++)
+            {
+                int a0 = k0 + s * P + j, a1 = a0 + 1, b0 = a0 + P, b1 = b0 + 1;
+                // profil idzie od spodu na zewnątrz, w górę i do środka wierzchu; obrót przeciwnie do wskazówek (widok z góry)
+                i.AddRange(new[] { a0, a1, b1, a0, b1, b0 });
+            }
+    }
+
+    // PODUCHA (10.11, właściciel 10:29: „miękkie, okrągłe poduszki”): bryła osiowa min/max o zaokrąglonych krawędziach i narożach
+    // (promień r) i lekko wypchniętych ścianach (puf — jak wypchana pianką tapicerka). Siatka: sześcian dzielony na ściany N×N, punkty
+    // zagęszczone ku krawędziom, rzutowane na zaokrąglony prostopadłościan; normalne gładkie; UV planarne w metrach jak w Box
+    // (tekstura skóry pikowanej / gładkiej ciągnie się przez zaokrąglenie). Spód (−y) płaski — poducha leży na cokole.
+    public void Poducha(Vector3 a, Vector3 b, float r, float puf = .012f, int N = 10)
+    {
+        var lo = Vector3.Min(a, b); var hi = Vector3.Max(a, b); var sr = (lo + hi) * .5f; var h = (hi - lo) * .5f;
+        r = Mathf.Clamp(r, .002f, Mathf.Min(h.x, Mathf.Min(h.y, h.z)) * .95f);
+        var hin = h - Vector3.one * r;
+        Vector3[] fns = { Vector3.right, Vector3.left, Vector3.up, Vector3.down, Vector3.forward, Vector3.back };
+        foreach (var fn in fns)
+        {
+            Vector3 ua = Mathf.Abs(fn.x) > .5f ? Vector3.forward : Vector3.right, wa = Mathf.Abs(fn.y) > .5f ? Vector3.forward : Vector3.up;
+            float hf = Vector3.Dot(h, new Vector3(Mathf.Abs(fn.x), Mathf.Abs(fn.y), Mathf.Abs(fn.z))), hu = Vector3.Dot(h, ua), hw = Vector3.Dot(h, wa);
+            float pf = fn.y < -.5f ? 0f : Mathf.Min(puf, hf * .3f);
+            Planar(fn, out var pu, out var pw); float sign = Vector3.Dot(Vector3.Cross(fn, pu), pw) >= 0 ? 1f : -1f;
+            int k0 = v.Count;
+            for (int iw = 0; iw <= N; iw++)
+                for (int iu = 0; iu <= N; iu++)
+                {
+                    float su = Mathf.Sin(((float)iu / N - .5f) * Mathf.PI), sw = Mathf.Sin(((float)iw / N - .5f) * Mathf.PI);
+                    var q = fn * hf + ua * su * hu + wa * sw * hw;                                   // punkt na ścianie prostopadłościanu
+                    var wn = new Vector3(Mathf.Clamp(q.x, -hin.x, hin.x), Mathf.Clamp(q.y, -hin.y, hin.y), Mathf.Clamp(q.z, -hin.z, hin.z));
+                    var d = q - wn; var nr = d.sqrMagnitude > 1e-10f ? d.normalized : fn;
+                    float B = (1f - su * su) * (1f - sw * sw);                                      // wypchnięcie środka ściany
+                    var p = sr + wn + nr * r + fn * (pf * B);
+                    var nn = (nr - ua * (pf * -2f * su * (1f - sw * sw) / Mathf.Max(hu, .01f)) - wa * (pf * -2f * sw * (1f - su * su) / Mathf.Max(hw, .01f))).normalized;
+                    v.Add(p); n.Add(nn); t.Add(new Vector4(pu.x, pu.y, pu.z, sign)); c.Add(kolor);
+                    uv.Add(new Vector2(Vector3.Dot(p, pu), Vector3.Dot(p, pw)));
+                }
+            bool zgodnie = Vector3.Dot(Vector3.Cross(ua, wa), fn) >= 0;
+            for (int iw = 0; iw < N; iw++)
+                for (int iu = 0; iu < N; iu++)
+                {
+                    int p00 = k0 + iw * (N + 1) + iu, p10 = p00 + 1, p01 = p00 + N + 1, p11 = p01 + 1;
+                    if (zgodnie) i.AddRange(new[] { p00, p10, p11, p00, p11, p01 }); else i.AddRange(new[] { p00, p11, p10, p00, p01, p11 });   // jak Quad: Cross(p1−p0, p2−p0) ku fn
+                }
+        }
+    }
+
     public void OBox(Vector3 c0, Vector3 a, Vector3 b, Vector3 nn, float sa, float sb, float sn, bool bezTylu = false, bool bezSpodu = false)
     {
         Vector3 A = a * sa * .5f, B = b * sb * .5f, N = nn * sn * .5f;

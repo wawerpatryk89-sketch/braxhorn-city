@@ -121,7 +121,7 @@ class Drzewa(unittest.TestCase):
         self.assertIn('podloga("podłoga osiedla", a, b, c, d);', ogrod)
         self.assertEqual(c("Trawnik"), -.02)
         pol, tyl, brama = 114.0, -236.0, -150.0 + 2.0                         # the estate's fences x +-114, z -236; the lawn ends at z -148
-        for pol_terenu, zapas in ((174.0, 60.0), (159.0, 60.0)):             # Osiedle Północ, Osiedle nad Morzem
+        for pol_terenu, zapas in ((174.0, 60.0),):  # pozostało tylko osiedle północne
             self.assertIn("public const float PolTerenu = %df, ZapasTerenu = %df" % (pol_terenu, zapas), self.osiedla)
             pasy = [(-pol_terenu + c("OdBrzegu"), pol_terenu - c("OdBrzegu"), tyl - zapas + c("OdBrzegu"), tyl - c("OdPlotu")),
                     (-pol_terenu + c("OdBrzegu"), -pol - c("OdPlotu"), tyl - c("OdPlotu"), brama - 10),
@@ -143,7 +143,12 @@ class Drzewa(unittest.TestCase):
         self.assertGreater(c("Rozstaw") - 2 * c("Rozrzut"), 6.5)                 # the crowns (to 7.4 m wide) never grow into each other's trunks
         self.assertAlmostEqual(sum(float(v) for v in re.search(r"Udzial = \{ ([^}]+) \}", self.kod).group(1).replace("f", "").split(", ")), 1.0)
         self.assertIn("BraxChampionsDrzewaWlasciciela.LasOsiedla(g, d, 180f, PolTerenu, ZapasTerenu, 20261207, Nazwa);", self.osiedla)
-        self.assertIn("BraxChampionsDrzewaWlasciciela.LasOsiedla(g, d, Obrot, PolTerenu, ZapasTerenu, 20261208, Nazwa);", self.osiedla)
+        self.assertEqual(self.osiedla.count("BraxChampionsDrzewaWlasciciela.LasOsiedla("), 1)
+        import json
+        from collections import Counter
+        plants = json.loads(text(ED.parents[1] / "Braxhorn/Flora32/Wille.json"))["plants"]
+        self.assertEqual(len(plants),108)
+        self.assertEqual(sorted(Counter(q["group"] for q in plants).values()),[13]*6+[30])
         # no substitutes without the pack
         self.assertIn('BraxBuildQuality.Warn("DO POPRAWKI DRZEWA_WLASCICIELA brak "', self.kod)
         self.assertIn("if (!iglaki && !brzozy) return 0;", self.kod)

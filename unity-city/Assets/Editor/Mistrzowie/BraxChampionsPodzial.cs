@@ -112,21 +112,13 @@ public static class BraxChampionsPodzial
         Strefa("Mistrzowie_Dom_Polnoc_13", "MIASTO MISTRZÓW | DOM PÓŁNOC 13 ", 90f, 170f, 15000),
         // 7.12 the Wawer family's house on its hill north of Z935: the hill, the yard and the house one area
         Strefa("Mistrzowie_Dom_Wawerow", "MIASTO MISTRZÓW | DOM RODZINY WAWERÓW", 150f, 280f, 60000),
-        // 7.12 the second estate of the estate's houses, on the coast east of the city (owner: "więcej domków")
-        Strefa("Mistrzowie_Osiedle_Morze", "MIASTO MISTRZÓW | OSIEDLE NAD MORZEM", 150f, 280f, 60000),
-        Strefa("Mistrzowie_Dom_Morze_01", "MIASTO MISTRZÓW | DOM MORZE 01 ", 90f, 170f, 15000),
-        Strefa("Mistrzowie_Dom_Morze_02", "MIASTO MISTRZÓW | DOM MORZE 02 ", 90f, 170f, 15000),
-        Strefa("Mistrzowie_Dom_Morze_03", "MIASTO MISTRZÓW | DOM MORZE 03 ", 90f, 170f, 15000),
-        Strefa("Mistrzowie_Dom_Morze_04", "MIASTO MISTRZÓW | DOM MORZE 04 ", 90f, 170f, 15000),
-        Strefa("Mistrzowie_Dom_Morze_05", "MIASTO MISTRZÓW | DOM MORZE 05 ", 90f, 170f, 15000),
-        Strefa("Mistrzowie_Dom_Morze_06", "MIASTO MISTRZÓW | DOM MORZE 06 ", 90f, 170f, 15000),
-        Strefa("Mistrzowie_Dom_Morze_07", "MIASTO MISTRZÓW | DOM MORZE 07 ", 90f, 170f, 15000),
-        Strefa("Mistrzowie_Dom_Morze_08", "MIASTO MISTRZÓW | DOM MORZE 08 ", 90f, 170f, 15000),
-        Strefa("Mistrzowie_Dom_Morze_09", "MIASTO MISTRZÓW | DOM MORZE 09 ", 90f, 170f, 15000),
-        Strefa("Mistrzowie_Dom_Morze_10", "MIASTO MISTRZÓW | DOM MORZE 10 ", 90f, 170f, 15000),
-        Strefa("Mistrzowie_Dom_Morze_11", "MIASTO MISTRZÓW | DOM MORZE 11 ", 90f, 170f, 15000),
-        Strefa("Mistrzowie_Dom_Morze_12", "MIASTO MISTRZÓW | DOM MORZE 12 ", 90f, 170f, 15000),
-        Strefa("Mistrzowie_Dom_Morze_13", "MIASTO MISTRZÓW | DOM MORZE 13 ", 90f, 170f, 15000),
+        // Każda posesja ma własny sterownik oraz sektor. Zjazdy zostają na ulicy.
+        Strefa("Mistrzowie_X1130_V01", "MIASTO MISTRZÓW | WILLA X1130 V01", 120f, 220f, 30000),
+        Strefa("Mistrzowie_X1130_V02", "MIASTO MISTRZÓW | WILLA X1130 V02", 120f, 220f, 30000),
+        Strefa("Mistrzowie_X1130_V03", "MIASTO MISTRZÓW | WILLA X1130 V03", 120f, 220f, 30000),
+        Strefa("Mistrzowie_X1130_V04", "MIASTO MISTRZÓW | WILLA X1130 V04", 120f, 220f, 30000),
+        Strefa("Mistrzowie_X1130_V05", "MIASTO MISTRZÓW | WILLA X1130 V05", 120f, 220f, 30000),
+        Strefa("Mistrzowie_X1130_V06", "MIASTO MISTRZÓW | WILLA X1130 V06", 120f, 220f, 30000),
         // downtown towers (16.11): seen from the whole region - the far copy stays, the finished lobby loads on approach
         // 6.12 their finished lobbies (and the SKY KASYNO up in T09) as interiors of their own, read at their doors
         WnetrzeGrup("Mistrzowie_T08_Wiezowiec_Wnetrze", "T08 | ", Lobby),

@@ -1,0 +1,54 @@
+"""Przywróć zatwierdzone modele i audio do dokładnych ścieżek Unity. Błąd zatrzymuje przygotowanie świata."""
+from pathlib import Path
+import json
+import os
+import shutil
+import tempfile
+from install_owner_media import PACKS, open_pack, sha256
+
+PACKAGES = {
+    'braxhorn-mistrzowie-montaz-1712': ('Assets/Braxhorn/FlotaV6/', 'Assets/Braxhorn/Boks1/', 'Assets/Braxhorn/WilleNabrzeze/',
+                                         'Assets/Braxhorn/Flora32/', 'Assets/Source/Mistrzowie/Polnoc/'),
+    'braxhorn-mistrzowie-p01-1712': ('Assets/Braxhorn/P01/',),
+}
+
+
+def restore():
+    project = PACKS.parent
+    seen = set()
+    for pack, folders in PACKAGES.items():
+        manifest = json.loads((PACKS / pack / 'manifest.json').read_text(encoding='utf-8'))
+        files = manifest['files']
+        if not files:
+            raise ValueError('Pusta paczka ' + pack)
+        for name in files:
+            dest = project / name
+            if (name in seen or not name.startswith(folders) or '..' in Path(name).parts
+                    or not dest.resolve().is_relative_to(project.resolve()) or
+                    dest.suffix.lower() not in {'.glb', '.fbx', '.jpg', '.png', '.wav', '.mp3', '.mp4', '.ogg', '.jpeg', '.tga'}):
+                raise ValueError('Nieprawidłowa ścieżka ' + name)
+            seen.add(name)
+            if not Path(str(dest)+'.meta').is_file():
+                raise FileNotFoundError('Brak GUID ' + name)
+        if all((project / n).is_file() and sha256(project / n) == h for n, h in files.items()):
+            print('MM pakiet zgodny', pack, len(files))
+            continue
+        with tempfile.TemporaryDirectory() as tmp:
+            out = open_pack(pack, Path(tmp))
+            if out is None:
+                raise RuntimeError('Nie udało się przywrócić ' + pack)
+            for name, digest in files.items():
+                source, dest = out / name, project / name
+                if source.is_symlink() or sha256(source) != digest:
+                    raise ValueError(name)
+                dest.parent.mkdir(parents=True, exist_ok=True)
+                temp = dest.with_suffix(dest.suffix + '.tmp')
+                shutil.copyfile(source, temp)
+                if sha256(temp) != digest:
+                    raise IOError(name)
+                os.replace(temp, dest)
+        print('MM przywrócono', pack, len(files))
+
+
+if __name__ == '__main__':
+    restore()

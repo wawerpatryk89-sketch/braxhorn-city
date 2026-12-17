@@ -71,8 +71,8 @@ class LozkaDoLezenia(unittest.TestCase):
 
 
 class DomyZOsiedla(unittest.TestCase):
-    def test_wolane_w_obu_osiedlach_po_telewizorach(self):
-        for tag in ("OSIEDLE_POLNOC", "OSIEDLE_MORZE"):
+    def test_polnoc_po_telewizorach(self):
+        for tag in ("OSIEDLE_POLNOC",):
             i = ZO.index('BraxChampionsDomyUzytkowe.Uzbroj(domy, "%s");' % tag)
             self.assertLess(ZO.rindex("TelewizorMiasta(dom,", 0, i), i)     # the TVs (which find the estate's by its colours) first
         self.assertIn('Debug.Log("MISTRZOWIE_DOMY_UZYTKOWE " + tag', DU)

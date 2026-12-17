@@ -1535,9 +1535,55 @@ public static partial class BraxClaudeOsiedle
     static int numerPolaci;
 
     static void Villa(int index, float u0, float u1, float front, float dir, bool swap = false, float depthOverride = 0f,
-                      bool garageOn = true, bool fencesOn = true, string label = null, bool forSale = false, bool leftFence = true)
+                      bool garageOn = true, bool fencesOn = true, string label = null, bool forSale = false, bool leftFence = true,
+                      List<(float strona, float garaz, float furtka)> wjazdyPolnocy = null)
     {
         group = label ?? (forSale ? "Osiedle B / willa na sprzedaż " : "Osiedle B / willa ") + (index + 1);
+        bool polnoc = wjazdyPolnocy != null;
+        var wyk = polnoc ? new WykonczenieP(index) : null;
+        var styl = wyk?.styl;
+        var oferta = polnoc ? Group(group).gameObject.AddComponent<BraxWillaPolnoc>() : null;
+        if (polnoc)
+        {
+            oferta.idDomu = "Mistrzowie_Dom_Polnoc_" + (index + 1).ToString("00");
+            oferta.projekt = styl.nazwa;
+            oferta.srodekDzialki = new Vector3((u0+u1)*.5f, 0f, front + dir*17f);
+            oferta.polowaDzialki = new Vector3((u1-u0)*.5f, 0f, 18f);
+        }
+        // Osobne siatki i kolizje. Nigdy nie wyłączamy zewnętrznej ściany wraz ze skrzydłem.
+        void ElementOferty(bool drzwi, Action wykonaj)
+        {
+            string poprzednia = group;
+            var kol = colliders;
+            try
+            {
+                group = poprzednia + (drzwi ? " | zamknięcia" : " | sprzedaż");
+                var part = Group(group);
+                part.SetParent(oferta.transform, false);
+                colliders = part;
+                if (drzwi) oferta.skrzydla = part.gameObject; else oferta.tabliczka = part.gameObject;
+                wykonaj();
+            }
+            finally { group = poprzednia; colliders = kol; }
+        }
+        // Siatki i bryły kolizji powstają w układzie dzielnicy i poruszają się razem.
+        void Skrzydlo(int nr, Vector3 prog, Vector3 zawias, float kat, Vector3 przesuw, Action buduj)
+        {
+            var korzen = colliders;
+            string etykieta = group;
+            try
+            {
+                group = etykieta + " " + nr;
+                colliders = Group(group);
+                colliders.SetParent(korzen, false);
+                oferta.wejscia[nr] = new BraxWillaPolnoc.Drzwi {
+                    prog = prog, zawias = zawias, kat = kat, przesuw = przesuw, ruch = colliders,
+                    normalna = nr == 2 ? new Vector3(index % 2 == 1 ? -1f : 1f, 0f, 0f) : new Vector3(0f,0f,dir)
+                };
+                buduj();
+            }
+            finally { group = etykieta; colliders = korzen; }
+        }
         float W = u1 - u0, depth = depthOverride > 0 ? depthOverride : dir > 0 ? ParkZ0 - front : front - SouthZ;
         bool mirror = index % 2 == 1; int variant = index % 3; float yawFix = swap ? 90f : 0f;
         float Z(float w) => front + dir * w;                         // głębokość działki -> świat
@@ -1557,10 +1603,12 @@ public static partial class BraxClaudeOsiedle
         // 1 — najlepsza: parter z kamienia, piętro z ciemnego drewna, dach z dachówki (wariant 2), większy basen, boisko do siatkówki;
         // 2 — cała biała: biały tynk, kamienny cokół, dach z łupka (wariant 1); 3 — nowoczesna: antracyt + ciepłe drewno, płaski dach (wariant 0)
         int saleNo = forSale ? rep.forSale % 3 : -1;
+        if (polnoc) saleNo = index % 3;
         if (forSale) variant = new[] { 2, 1, 0 }[saleNo];
         var wallG = variant == 0 ? Stucco : variant == 1 ? Stone : Clinker;
         var wallU = variant == 0 ? Wood : variant == 1 ? Stucco : Sand;
         if (forSale) { wallG = new[] { Stone, Stucco, Anthracite }[saleNo]; wallU = new[] { WoodDark, Stucco, Wood }[saleNo]; }
+        if (polnoc) { wallG = wyk.dol; wallU = wyk.gora; }
 
         // parter + cokół (willa na sprzedaż: ściany z otworami niżej)
         if (!forSale) BoxL(wallG, h0, h1, 0, 3.4f, f0, f1);
@@ -1609,7 +1657,7 @@ public static partial class BraxClaudeOsiedle
         // garaż: płaski dach z obróbką
         if (garageOn)
         {
-            BoxL(Stucco, g0, g1, 0, 3.0f, f0, f0 + 6.5f);
+            BoxL(polnoc ? wallG : Stucco, g0, g1, 0, 3.0f, f0, f0 + 6.5f);
             BoxL(Plinth, g0, g1 + .04f, 0, .35f, f0 - .04f, f0 + 6.54f, false);
             BoxL(Frame, g0, g1 + .05f, 3.0f, 3.12f, f0 - .05f, f0 + 6.55f, false, true);
             BoxL(GarageDoor, g0 + .7f, g1 - .7f, .02f, 2.45f, f0 - .06f, f0 + .02f, false);
@@ -1642,6 +1690,7 @@ public static partial class BraxClaudeOsiedle
         // drzwi: jedna miara dla całej gry (właściciel 16:36) — światło 1.25 × 2.65 m (Brax z rogami ~2.4 m), nadproże na 2.7
         const float dTopG = 2.7f;
         float door0 = garageOn ? h0 + 1.4f : h0 + Wm * .5f - .62f, door1 = door0 + 1.25f;
+        if (polnoc) wjazdyPolnocy.Add((dir, U((g0 + g1) * .5f), U((door0 + door1) * .5f)));
         if (!forSale)
         {
             BoxL(WoodDark, door0, door1, .02f, dTopG, f0 - .06f, f0 + .02f, false);
@@ -1650,10 +1699,10 @@ public static partial class BraxClaudeOsiedle
         }
         else
         {
-            // drzwi otwarte do środka (skrzydło obrócone o 90°), ościeżnica
+            // Ościeżnica. Północ dodaje zamknięte skrzydło z zawiasem poniżej.
             foreach (float a in new[] { door0 - .07f, door1 }) BoxL(Frame, a, a + .07f, .02f, dTopG + .07f, f0 - .04f, f0 + .34f, false);
             BoxL(Frame, door0 - .07f, door1 + .07f, dTopG, dTopG + .07f, f0 - .04f, f0 + .34f, false, true);
-            BoxL(WoodDark, door0 + .02f, door0 + .08f, .05f, dTopG, f0 + .34f, f0 + .34f + (door1 - door0) - .05f, false);
+            if (!polnoc) BoxL(WoodDark, door0 + .02f, door0 + .08f, .05f, dTopG, f0 + .34f, f0 + .34f + (door1 - door0) - .05f, false);
         }
         BoxL(Stucco, door0 - .9f, door1 + 1.2f, 2.95f, 3.15f, f0 - 1.8f, f0, false, true);                   // daszek nad wejściem
         BoxL(Concrete, door0 - .5f, door1 + .5f, 0, .16f, f0 - 1.3f, f0, false);                               // stopień
@@ -1667,12 +1716,12 @@ public static partial class BraxClaudeOsiedle
         for (int k = 0; k < rear; k++) { if (forSale && k == openK) continue; float a = h0 + 1f + k * (Wm - 2f) / rear + .1f, b = h0 + 1f + (k + 1) * (Wm - 2f) / rear - .1f; Pane(a, b, .3f, 3.0f, f1, 1, forSale ? GlassClear : null); }
         // WILLA NA SPRZEDAŻ: parter do wejścia — ściany z otworami (drzwi otwarte, przeszklenia z kolizją,
         // jedno skrzydło drzwi tarasowych otwarte), wnętrze: kuchnia z wyspą, jadalnia, salon z TV, parkiet,
-        // sufit, lampy wiszące; tabliczka NA SPRZEDAŻ przy furtce. Build 5: piętro do wejścia (schody, hol, siłownia,
+        // sufit, lampy wiszące; tabliczka NA SPRZEDAŻ przy furtce. Build 5: piętro do wejścia (schody, hol, część przy oknie,
         // sypialnia, łazienka), taras na dachu, wieża grająca w salonie.
         if (forSale)
         {
             const float wt = .3f, FY = .05f, CH = 3.15f;
-            var paint = InteriorPaint;
+            var paint = polnoc ? wyk.sciana : InteriorPaint;
             void ColL(float a0, float a1, float y0, float y1, float w0, float w1)
             {
                 Vector3 p = Pw(a0, y0, w0), q = Pw(a1, y1, w1);
@@ -1701,6 +1750,33 @@ public static partial class BraxClaudeOsiedle
             BoxL(Frame, h0 + 1f, h1 - 1f, 0, .06f, f1 - wt, f1, false);
             // cokół jako obwód na zewnątrz ścian (front z przerwą na drzwi, tył z przerwą na otwarte skrzydło, boki)
             float ra = h0 + 1f + openK * (Wm - 2f) / rear, rb = ra + (Wm - 2f) / rear;
+            if (polnoc) ElementOferty(true, () =>
+            {
+                Skrzydlo(0, Pw((door0+door1)*.5f, FY, f0), Pw(door0, 0f, f0+.125f),
+                    -90f * Aax.x * Wax.z, Vector3.zero, () =>
+                {
+                    BoxL(wyk.stolarka, door0, door1, .025f, dTopG, f0 + .04f, f0 + .125f);
+                    for (int ryfel = 0; ryfel < 8; ryfel++)
+                    {
+                        float start = door0 + .035f + ryfel * .106f;
+                        BoxL(wyk.stolarka, start, start + .085f, .05f, dTopG - .025f, f0 + .022f, f0 + .04f, false);
+                    }
+                    foreach (float y in new[] { .78f, 1.77f })
+                        BoxL(Steel, door1 - .19f, door1 - .16f, y, y + .032f, f0 - .055f, f0 + .04f, false);
+                    BoxL(Steel, door1 - .19f, door1 - .16f, .74f, 1.85f, f0 - .08f, f0 - .05f, false);
+                });
+                Skrzydlo(1, Pw((ra+rb)*.5f, FY, f1), Vector3.zero, 0f, Aax*(rb-ra), () =>
+                {
+                    Pane(ra + .07f, rb - .07f, .13f, 2.93f, f1 + .09f, 1f, GlassClear);
+                    BoxL(Frame, ra + .10f, ra + .135f, .91f, 1.48f, f1 + .103f, f1 + .145f, false);
+                    ColL(ra, rb, .06f, 3f, f1 + .035f, f1 + .14f);
+                });
+                Skrzydlo(2, Pw(uB, Y2, e0+3.8f), Vector3.zero, 0f, -Wax*1.2f, () =>
+                {
+                    PaneSide(e0 + 3.24f, e0 + 4.35f, Y2 + .06f, 6.10f, uB - .07f, 1f, GlassClear);
+                    ColL(uB - .12f, uB + .05f, Y2, 6.15f, e0 + 3.2f, e0 + 4.4f);
+                });
+            });
             BoxL(Plinth, h0 - .04f, door0 - .07f, 0, .35f, f0 - .04f, f0, false); BoxL(Plinth, door1 + .07f, h1 + .04f, 0, .35f, f0 - .04f, f0, false);
             BoxL(Plinth, h0 - .04f, ra, 0, .35f, f1, f1 + .04f, false); BoxL(Plinth, rb, h1 + .04f, 0, .35f, f1, f1 + .04f, false);
             BoxL(Plinth, h0 - .04f, h0, 0, .35f, f0 - .04f, f1 + .04f, false); BoxL(Plinth, h1, h1 + .04f, 0, .35f, f0 - .04f, f1 + .04f, false);
@@ -1719,7 +1795,7 @@ public static partial class BraxClaudeOsiedle
                 float a = h0 + 1f + k * (Wm - 2f) / rear, b = h0 + 1f + (k + 1) * (Wm - 2f) / rear; ColL(a, b, .06f, 3.0f, f1 - .05f, f1 + .05f);
             }
             // posadzka (parkiet), sufit, cokolik
-            var floorW = Pbr("parkiet dębowy", "wood_floor", 1.8f, new Color(.92f, .88f, .84f), .7f);
+            var floorW = polnoc ? wyk.podloga : Pbr("parkiet dębowy", "wood_floor", 1.8f, new Color(.92f, .88f, .84f), .7f);
             var ceil = Plain("sufit biały", new Color(.93f, .93f, .92f), .1f);
             Vector3 fa = Pw(h0 + wt, 0, f0 + wt), fb = Pw(h1 - wt, 0, f1 - wt);
             Top(floorW, Mathf.Min(fa.x, fb.x), Mathf.Max(fa.x, fb.x), Mathf.Min(fa.z, fb.z), Mathf.Max(fa.z, fb.z), FY);
@@ -1729,51 +1805,140 @@ public static partial class BraxClaudeOsiedle
             BoxL(paint, sa0 - .02f, sa0, CH, Y2 - .005f, sw0, sw1, false); BoxL(paint, sa1, sa1 + .02f, CH, Y2 - .005f, sw0, sw1, false);
             BoxL(paint, sa0, sa1, CH, Y2 - .005f, sw0 - .02f, sw0, false); BoxL(paint, sa0, sa1, CH, Y2 - .005f, sw1, sw1 + .02f, false);
             // kuchnia przy lewej ścianie: szafki dolne z blatem, górne, lodówka, wyspa
-            var front_ = Plain("fronty kuchni grafit mat", new Color(.22f, .23f, .24f), .35f);
+            var front_ = polnoc ? wyk.stolarka : Plain("fronty kuchni grafit mat", new Color(.22f, .23f, .24f), .35f);
             float ka = h0 + wt, kw0 = f0 + 1.6f, kw1 = f0 + 6.4f;
-            BoxL(front_, ka, ka + .6f, FY, .9f, kw0, kw1); BoxL(Concrete, ka, ka + .64f, .9f, .94f, kw0, kw1, false);
+            BoxL(front_, ka, ka + .6f, FY, .9f, kw0, kw1); BoxL(polnoc ? wyk.blat : Concrete, ka, ka + .64f, .9f, .94f, kw0, kw1, false);
             BoxL(front_, ka, ka + .35f, 1.5f, 2.25f, kw0, kw1, false);
             for (float w = kw0 + .6f; w < kw1 - .1f; w += .6f) { BoxL(Steel, ka + .6f, ka + .62f, .2f, .75f, w - .01f, w + .01f, false); BoxL(Steel, ka + .35f, ka + .37f, 1.6f, 2.1f, w - .01f, w + .01f, false); }
             BoxL(Steel, ka, ka + .7f, FY, 2.1f, kw1, kw1 + .75f);
-            int sn = rep.forSale;   // 0, 1, 2 — każda z trzech willi na sprzedaż ma własny zestaw kolorów
-            var marbleTop = Plain("marmur biały blatów", new Color(.90f, .89f, .87f), .78f);
+            int sn = polnoc ? index : rep.forSale;   // 0, 1, 2 — każda z trzech willi na sprzedaż ma własny zestaw kolorów
+            var marbleTop = polnoc ? wyk.blat : Plain("marmur biały blatów", new Color(.90f, .89f, .87f), .78f);
             // wyspa (audyt F06 0:22: stała na wprost drzwi wejściowych): 3 m od lica ściany frontu (strefa 2.5 m za drzwiami wolna,
             // właściciel 17:16), bliżej szafek (przejście 1 m); hokery po stronie salonu, z dala od biegu schodów (a 4.9–6.1)
-            float ia0 = ka + 1.65f, ia1 = ka + 2.65f, iw0 = f0 + 3.3f, iw1 = f0 + 6.1f, iam = (ia0 + ia1) * .5f, iwm = (iw0 + iw1) * .5f;
-            BoxL(WoodDark, ia0, ia1, FY, .9f, iw0, iw1); BoxL(marbleTop, ia0 - .1f, ia1 + .1f, .9f, .95f, iw0 - .1f, iw1 + .1f, false, true);
+            float wyspa_a0 = ka + 1.65f, wyspa_a1 = ka + 2.65f, wyspa_w0 = f0 + 3.3f, wyspa_w1 = f0 + 6.1f, iam = (wyspa_a0 + wyspa_a1) * .5f, iwm = (wyspa_w0 + wyspa_w1) * .5f;
+            BoxL(polnoc ? wyk.stolarka : WoodDark, wyspa_a0, wyspa_a1, FY, .9f, wyspa_w0, wyspa_w1); BoxL(marbleTop, wyspa_a0 - .1f, wyspa_a1 + .1f, .9f, .95f, wyspa_w0 - .1f, wyspa_w1 + .1f, false, true);
+            if (polnoc)
+            {
+                BoxL(wyk.blat, ka + .02f, ka + .046f, .94f, 1.50f, kw0, kw1, false);
+                // Krawędzie kamiennej wyspy, pionowe lamele i wnęka na nogi pod blatem.
+                foreach (float brzeg in new[] { wyspa_w0 - .10f, wyspa_w1 + .055f })
+                    BoxL(wyk.blat, wyspa_a0 - .1f, wyspa_a1 + .1f, FY, .90f, brzeg, brzeg + .045f);
+                for (float l = wyspa_w0 + .03f; l < wyspa_w1 - .07f; l += .09f)
+                    BoxL(wyk.stolarka, wyspa_a0 - .022f, wyspa_a0, .13f, .90f, l, l + .063f, false);
+                var plyta = Plain("szkło indukcja", new Color(.035f,.038f,.04f), .9f);
+                BoxL(plyta, ka + .085f, ka + .57f, .94f, .949f, kw0 + 1f, kw0 + 1.78f, false);
+                foreach (float g in new[] { .21f, .446f }) foreach (float t in new[] { 1.2f, 1.57f })
+                    Ring(Steel, Pw(ka + g, .951f, kw0 + t), .093f, .096f, 24);
+            }
             // jadalnia i salon (meble Poly Haven), dywan, lampy wiszące
             float Yaw(Vector3 dirW) => Mathf.Atan2(dirW.x, dirW.z) * Mathf.Rad2Deg;
             // stół na środku między schodami a salonem (audyt: krzesło szczytowe stało u stóp schodów — teraz 1.2 m od biegu)
-            float da = h0 + Wm * .5f, dw = f1 - 3.2f;
-            var tableGo = diningTable ? Put(diningTable, Pw(da, FY, dw), Yaw(Wax), .03f, true) : null;   // dłuższy bok stołu (x modelu) wzdłuż a, krzesła przy długich bokach
-            CenterCloth(tableGo);
-            // jeden komplet krzeseł (dining_chair_02) przodem do stołu, z kolizją (audyt: Brax przechodził przez krzesła)
-            if (offChair) foreach (var (oa, ow, fdir) in new[] { (-.55f, -.85f, 1f), (.55f, -.85f, 1f), (-.55f, .85f, -1f), (.55f, .85f, -1f) })
+            float da = h0 + (polnoc ? 8.48f : Wm * .5f), dw = f1 - (polnoc ? 2.48f : 3.2f);
+            GameObject tableGo;
+            if (polnoc)
+            {
+                tableGo = ModelWilli(styl.stol.ToString(), Pw(da, FY, dw), Yaw(Wax), wyk);
+                bool bistro = styl.stol == StolP.Bistro;
+                if (styl.stol == StolP.Rosso || bistro)
+                {
+                    int ile = bistro ? 4 : 6;
+                    for (int q = 0; q < ile; q++)
+                    {
+                        float kat = 2f * Mathf.PI * q / ile;
+                        var kier = Aax * Mathf.Cos(kat) + Wax * Mathf.Sin(kat);
+                        var miejsce = Pw(da, FY, dw) + kier * ((bistro ? .51f : .65f) * K + .43f);
+                        MebelP(offChair, miejsce, Yaw(-kier), 1.08f, 1.08f);
+                    }
+                }
+                else
+                {
+                    foreach (float strona in new[] { -1f, 1f })
+                    {
+                        foreach (float oa in new[] { -.54f, .54f })
+                            MebelP(offChair, Pw(da + oa, FY, dw + strona * 1.06f), Yaw(-Wax * strona), .94f, .96f);
+                        MebelP(offChair, Pw(da + strona * 1.54f, FY, dw), Yaw(-Aax * strona), .96f, .94f);
+                    }
+                }
+            }
+            else
+            {
+                tableGo = diningTable ? Put(diningTable, Pw(da, FY, dw), Yaw(Wax), .03f, true) : null;
+                CenterCloth(tableGo);
+                if (offChair) foreach (var (oa, ow, fdir) in new[] { (-.55f, -.85f, 1f), (.55f, -.85f, 1f), (-.55f, .85f, -1f), (.55f, .85f, -1f) })
                     Put(offChair, Pw(da + oa, FY, dw + ow), Yaw(Wax * fdir), .03f, true);
+            }
             var rug = new[] { Plain("dywan salonu granat", new Color(.08f, .12f, .28f), .05f), Plain("dywan salonu szmaragd", new Color(.05f, .24f, .18f), .05f), Plain("dywan salonu bordo", new Color(.32f, .05f, .09f), .05f) }[sn % 3];
-            float la = h1 - wt - 2.6f, lw = f0 + 5.2f;
+            if (polnoc && wyk.dywan) rug = wyk.dywan;
+            float la = h1 - wt - 2.6f, lw = f0 + (polnoc ? 4.82f : 5.2f);
             Vector3 r0 = Pw(la - 1.7f, 0, lw - 1.3f), r1 = Pw(la + 1.7f, 0, lw + 1.3f);
             Top(rug, Mathf.Min(r0.x, r1.x), Mathf.Max(r0.x, r1.x), Mathf.Min(r0.z, r1.z), Mathf.Max(r0.z, r1.z), FY + .01f);
-            var tvCab = tvCabinet ? Put(tvCabinet, Pw(h1 - wt - .3f, FY, lw), Yaw(-Aax), .03f, true) : null;
+            var tvCab = polnoc ? MebelP(tvCabinet, Pw(h1 - wt - .42f, FY, lw), Yaw(-Aax), .72f, 2.95f)
+                : tvCabinet ? Put(tvCabinet, Pw(h1 - wt - .3f, FY, lw), Yaw(-Aax), .03f, true) : null;
             // ściana akcentowa za telewizorem (4.4 m × do sufitu): drewno / kamień / ciemne drewno — każda willa inna
-            var accent = new[] { Wood, Stone, WoodDark }[sn % 3];
+            var accent = polnoc ? wyk.tlo : new[] { Wood, Stone, WoodDark }[sn % 3];
             BoxL(accent, h1 - wt - .04f, h1 - wt - .01f, FY, CH, lw - 2.2f, lw + 2.2f, false);
-            // płaski telewizor 65" na ścianie: ramka 1.64 × 0.94 m (4 cm grubości), ekran szklany ciemny, listwa dźwiękowa pod spodem
-            BoxL(Plain("telewizor ramka", new Color(.02f, .02f, .022f), .6f), h1 - wt - .09f, h1 - wt - .05f, 1.13f, 2.07f, lw - .82f, lw + .82f, false);
-            BoxL(Plain("telewizor ekran", new Color(.012f, .016f, .024f), .95f), h1 - wt - .1f, h1 - wt - .09f, 1.16f, 2.04f, lw - .79f, lw + .79f, false);
+            if (polnoc)
+            {
+                oferta.cale = styl.salon == SalonP.Kino ? 75 : styl.salon == SalonP.Czytelnia ? 55 : 65;
+                oferta.mocowanieTV = new GameObject("Uchwyt TV BRAXHORN").transform;
+                oferta.mocowanieTV.SetParent(Group(group), false);
+                oferta.mocowanieTV.position = Pw(h1 - wt - .043f, 1.78f, lw);
+                oferta.mocowanieTV.rotation = Quaternion.LookRotation(-Aax, Vector3.up);
+            }
+            else
+            {
+                // płaski telewizor 65" na ścianie: ramka 1.64 × 0.94 m (4 cm grubości), ekran szklany ciemny, listwa dźwiękowa pod spodem
+                BoxL(Plain("telewizor ramka", new Color(.02f, .02f, .022f), .6f), h1 - wt - .09f, h1 - wt - .05f, 1.13f, 2.07f, lw - .82f, lw + .82f, false);
+                BoxL(Plain("telewizor ekran", new Color(.012f, .016f, .024f), .95f), h1 - wt - .1f, h1 - wt - .09f, 1.16f, 2.04f, lw - .79f, lw + .79f, false);
+            }
             BoxL(Plain("listwa dźwiękowa", new Color(.04f, .04f, .045f), .4f), h1 - wt - .14f, h1 - wt - .05f, .98f, 1.06f, lw - .55f, lw + .55f, false, true);
-            if (sofaLux || offSofa) ForceOpaque(Put(sofaLux ? sofaLux : offSofa, Pw(la - 2.0f, FY, lw), Yaw(Aax), .03f, true));   // build 4: sofa_03 była przezroczysta (brązowe „szkło”)
-            if (offArm) Put(offArm, Pw(la - .5f, FY, lw + 1.9f), Yaw(-Wax), .03f, true);
-            if (coffeeTable) Put(coffeeTable, Pw(la - .7f, FY, lw), Yaw(Wax), .03f, true);
-            // lampy nowoczesne (kule) nad wyspą i dwie nad stołem zamiast gotyckiej latarni; dół klosza min. 2.55 m nad podłogą
-            if (offLamp) foreach (var (pa, pw2) in new[] { (iam, iwm), (da - .6f, dw), (da + .6f, dw) }) HangLamp(offLamp, Pw(pa, 0, pw2), CH, FY, Y2);
-            // ---- luksus (właściciel 31.10: „trzy wille do kupienia, w środku elegancko, naprawdę luksusowe, z basenem i jacuzzi”) ----
-            // salon: fotel klubowy z podnóżkiem przy oknie, rośliny w donicach, obraz nad jadalnią (abstrakcja w kolorach willi),
-            // trzecia lampa nad salonem; kuchnia: marmurowy blat wyspy i 3 hokery (chrom + skóra); jadalnia: 6 krzeseł
+            if (polnoc)
+            {
+                var typ = styl.salon;
+                var wybrana = typ == SalonP.Klub || typ == SalonP.Kino || typ == SalonP.Czytelnia ? sofaLux : offSofa;
+                if (!wybrana) wybrana = sofaLux ? sofaLux : offSofa;
+                ForceOpaque(MebelP(wybrana, Pw(la - 1.95f, FY, lw), Yaw(Aax), 1.25f, 3.61f));
+                if (typ != SalonP.Kino)
+                    MebelP(coffeeTable, Pw(la - .48f, FY, lw), Yaw(Aax), 1.05f, 1.4f);
+                if (typ == SalonP.Klub || typ == SalonP.Czytelnia)
+                {
+                    MebelP(lounge, Pw(la + .54f, FY, lw - 2.15f), Yaw(Wax - Aax * .32f), 1.2f, 1.2f);
+                    MebelP(ottoman, Pw(la + .32f, FY, lw - 1.24f), Yaw(Wax), .58f, .58f);
+                    if (typ == SalonP.Klub) MebelP(offArm, Pw(la - .2f, FY, lw + 1.75f), Yaw(-Wax), 1.04f, 1.02f);
+                    else MebelP(offShelf, Pw(la - 1.5f, FY, f0 + .73f), Yaw(Wax), 1.75f, .70f);
+                }
+                else if (typ == SalonP.Duet)
+                {
+                    foreach (float od in new[] { -1f, 1f })
+                        MebelP(offArm, Pw(la + .20f, FY, lw + (od < 0f ? -3.32f : 1.95f)), Yaw(-Wax * od - Aax * .4f), 1.2f, 1.2f);
+                }
+                else if (typ == SalonP.Kino)
+                {
+                    foreach (float od in new[] { -1f, 1f })
+                        MebelP(ottoman, Pw(la - .84f, FY, lw + od * .57f), Yaw(Aax), .75f, .82f);
+                    MebelP(offArm, Pw(la - 1.50f, FY, lw - 2.99f), Yaw(Aax + Wax * .44f), 1.2f, 1.2f);
+                }
+                else ForceOpaque(MebelP(offSofa, Pw(la - .06f, FY, lw - 3.42f), Yaw(Wax), 2.48f, 1.08f));
+                if (offLamp) HangLamp(offLamp, Pw(iam, 0, iwm), CH, FY, Y2);
+                if (styl.lampa == LampaP.Para && offLamp)
+                    foreach (float dx in new[] { -.54f, .54f }) HangLamp(offLamp, Pw(da + dx, 0, dw), CH, FY, Y2);
+                else ZawieszP(styl.lampa == LampaP.Krysztal ? crystalChandelier : Model("lantern_chandelier_01"), Pw(da, 0f, dw), CH, FY);
+            }
+            else
+            {
+                if (sofaLux || offSofa) ForceOpaque(Put(sofaLux ? sofaLux : offSofa, Pw(la - 2.0f, FY, lw), Yaw(Aax), .03f, true));   // build 4: sofa_03 była przezroczysta (brązowe „szkło”)
+                if (offArm) Put(offArm, Pw(la - .5f, FY, lw + 1.9f), Yaw(-Wax), .03f, true);
+                if (coffeeTable) Put(coffeeTable, Pw(la - .7f, FY, lw), Yaw(Wax), .03f, true);
+                // lampy nowoczesne (kule) nad wyspą i dwie nad stołem zamiast gotyckiej latarni; dół klosza min. 2.55 m nad podłogą
+                if (offLamp) foreach (var (pa, pw2) in new[] { (iam, iwm), (da - .6f, dw), (da + .6f, dw) }) HangLamp(offLamp, Pw(pa, 0, pw2), CH, FY, Y2);
+                // ---- luksus (właściciel 31.10: „trzy wille do kupienia, w środku elegancko, naprawdę luksusowe, z basenem i jacuzzi”) ----
+                // salon: fotel klubowy z podnóżkiem przy oknie, rośliny w donicach, obraz nad jadalnią (abstrakcja w kolorach willi),
+                // trzecia lampa nad salonem; kuchnia: marmurowy blat wyspy i 3 hokery (chrom + skóra); jadalnia: 6 krzeseł
+            }
             var leather = new[] { Plain("skóra koniak", new Color(.45f, .25f, .12f), .45f), Plain("skóra kremowa", new Color(.85f, .80f, .70f), .45f), Plain("skóra czarna", new Color(.08f, .08f, .09f), .5f) }[sn % 3];
             var chrome = Plain("chrom", new Color(.78f, .79f, .80f), .92f, 1f);
-            if (lounge) Put(lounge, Pw(la + .9f, FY, lw - 1.9f), Yaw(Wax), .03f, true);
-            if (ottoman) Put(ottoman, Pw(la + .9f, FY, lw - .95f), Yaw(Wax), .03f, true);
+            if (!polnoc && lounge) Put(lounge, Pw(la + .9f, FY, lw - 1.9f), Yaw(Wax), .03f, true);
+            if (!polnoc && ottoman) Put(ottoman, Pw(la + .9f, FY, lw - .95f), Yaw(Wax), .03f, true);
             // rośliny: potted_plant_04 ma 27 cm (audyt) — na podłodze ×2.4 (65 cm, duży sukulent w donicy), na blacie kuchni bez skalowania
             GameObject BigPlant(Vector3 at, float yaw)
             {
@@ -1785,13 +1950,14 @@ public static partial class BraxClaudeOsiedle
             Sign("obraz" + (sn % 3 + 1), Pw(h0 + wt + .08f, 1.75f, 16.0f), 2.4f, 1.2f, Aax);
             foreach (float ow in new[] { -.9f, 0f, .9f })
             {
-                var sc = Pw(ia1 + .45f, FY, iwm + ow);
+                var sc = Pw(wyspa_a1 + .45f, FY, iwm + ow);
+                if (polnoc) SiedzeniePolnocy(sc + Vector3.up * .80f, -Aax, "HOKER");
                 Cylinder(chrome, sc, .2f, .03f, 16, true, false);
                 Cylinder(chrome, sc + Vector3.up * .03f, .03f, .7f, 8, false, false);
                 Cylinder(leather, sc + Vector3.up * .73f, .19f, .07f, 16, true, false);
                 Collider(sc + Vector3.up * .4f, new Vector3(.4f, .8f, .4f));
             }
-            if (offChair) { Put(offChair, Pw(da - 1.42f, FY, dw), Yaw(Aax), .03f, true); Put(offChair, Pw(da + 1.42f, FY, dw), Yaw(-Aax), .03f, true); }   // audyt: przy 1.3 wchodziły 12 cm w obrus
+            if (!polnoc && offChair) { Put(offChair, Pw(da - 1.42f, FY, dw), Yaw(Aax), .03f, true); Put(offChair, Pw(da + 1.42f, FY, dw), Yaw(-Aax), .03f, true); }   // audyt: przy 1.3 wchodziły 12 cm w obrus
             if (offLamp) HangLamp(offLamp, Pw(la - .7f, 0, lw), CH, FY, Y2);
             // build 5 (galeria: „ciemne wnętrza”): ciepłe światło pod lampami kuchni, salonu i jadalni (ForceVertex, STANDARD §5)
             foreach (var (pa, pw2) in new[] { (iam, iwm), (la - .7f, lw), (da, dw) }) PointLamp(Pw(pa, CH - .9f, pw2), 7f, .9f, new Color(1f, .88f, .72f));
@@ -1805,7 +1971,37 @@ public static partial class BraxClaudeOsiedle
                     PlantPart(flowerNodes[(q * 7 + sn * 3) % flowerNodes.Count], at + new Vector3(Mathf.Cos(an), 0, Mathf.Sin(an)) * r * (q % 2 == 0 ? .4f : .9f), .7f, q * 60f, .02f);
                 }
             }
-            if (console)
+            if (polnoc && styl.wneka != WnekaP.Galeria)
+            {
+                float wnA = h0 + 1f, wnW = 16f;
+                if (styl.wneka == WnekaP.Gabinet)
+                {
+                    var biurko = MebelP(offDesk, Pw(wnA, FY, wnW), Yaw(Aax), 1.02f, 2.10f);
+                    MebelP(offChair, Pw(wnA + .94f, FY, wnW), Yaw(-Aax), .7f, .68f);
+                    if (biurko)
+                    {
+                        float blatY = SurfaceTop(biurko, Pw(wnA, 0f, wnW), RB(biurko).max.y);
+                        MebelP(offPads, Pw(wnA, blatY, wnW), Yaw(-Aax), .42f, .48f, false);
+                    }
+                }
+                else if (styl.wneka == WnekaP.Herbata)
+                {
+                    MebelP(offArm, Pw(wnA + .15f, FY, wnW), Yaw(Aax), .98f, 1.01f);
+                    MebelP(coffeeTable, Pw(wnA + 1.42f, FY, wnW), Yaw(Aax), .81f, 1.22f);
+                    MebelP(lounge, Pw(wnA + 2.72f, FY, wnW), Yaw(-Aax), 1.04f, 1.1f);
+                }
+                else
+                {
+                    var kredens = MebelP(tvCabinet, Pw(h0 + .75f, FY, wnW), Yaw(Aax), .71f, 2.22f);
+                    if (kredens)
+                    {
+                        var at = Pw(h0 + .75f, 0f, wnW);
+                        float topK = SurfaceTop(kredens, at, RB(kredens).max.y);
+                        MebelP(fruitBowl, Pw(h0 + .75f, topK, wnW), 0f, .36f, .50f, false);
+                    }
+                }
+            }
+            else if (console)
             {
                 const float ca = .32f;   // konsola ma 0.59 m głębokości: środek 0.32 m od ściany (audyt: przy 0.25 tył wchodził 6.5 cm w ścianę)
                 var con = Put(console, Pw(h0 + wt + ca, FY, 16.0f), Yaw(Aax), .03f, true);
@@ -1818,10 +2014,25 @@ public static partial class BraxClaudeOsiedle
             }
             if (tableGo && vase)
             {
-                float tableTop = SurfaceTop(tableGo, Pw(da, 0, dw), RB(tableGo).max.y);   // blat w środku stołu (promień), nie fałda obrusa
+                float tableTop = polnoc ? RB(tableGo).max.y : SurfaceTop(tableGo, Pw(da, 0, dw), RB(tableGo).max.y);   // blat w środku stołu (promień), nie fałda obrusa
                 var v = Put(vase, Pw(da, tableTop, dw), 0f, .02f, false);
                 // willa 1 (właściciel 16:44): bukiet czerwonych róż na stole i karteczka „Kocham cię, Monika” przodem do wejścia z tarasu
-                if (v && sn == 0) { RoseBouquet(Pw(da, RB(v).max.y - .03f, dw), 12, 31); LoveCard(Pw(da, SurfaceTop(tableGo, Pw(da, 0, dw + .35f), tableTop), dw + .35f), Wax); }
+                if (v && sn == 0)
+                {
+                    if (polnoc)
+                    {
+                        v.transform.localScale *= K;
+                        var vb0 = RB(v);
+                        v.transform.position += new Vector3(Pw(da, 0, dw).x - vb0.center.x, tableTop - vb0.min.y, Pw(da, 0, dw).z - vb0.center.z);
+                        ModelWilli("Monika_12_roz", Pw(da, RB(v).max.y, dw), Yaw(-Wax));
+                        LoveCard(Pw(da + .091f * K, tableTop + .001f, dw + .281f * K), Wax);
+                    }
+                    else
+                    {
+                        RoseBouquet(Pw(da, RB(v).max.y - .03f, dw), 12, 31);
+                        LoveCard(Pw(da, SurfaceTop(tableGo, Pw(da, 0, dw + .35f), tableTop), dw + .35f), Wax);
+                    }
+                }
                 else if (v) Bouquet(Pw(da, RB(v).max.y - .06f, dw), .05f);
             }
             if (fruitBowl) Put(fruitBowl, Pw(iam, .95f, iwm), 30f, .02f, false);
@@ -1832,7 +2043,7 @@ public static partial class BraxClaudeOsiedle
             //   łazienka a 0.3–4.75, w 8.45–14.3; siłownia a 6.1–10.86, w 5.7–10.2 (wyjście na taras na dachu);
             //   sypialnia a 6.25–10.86, w 10.35–14.3. Podłoga 3.5, sufit 6.4.
             {
-                var marble = Pbr("marmur łazienki", "marble_01", 2.0f, new Color(.97f, .96f, .95f), .9f);
+                var marble = polnoc ? wyk.blat : Pbr("marmur łazienki", "marble_01", 2.0f, new Color(.97f, .96f, .95f), .9f);
                 var porcelain = Plain("porcelana biała", new Color(.95f, .95f, .94f), .85f);
                 var mirrorM = Plain("lustro", new Color(.80f, .82f, .84f), .97f, 1f);
                 var blackLeather = Plain("skóra czarna ławki", new Color(.05f, .05f, .055f), .45f);
@@ -1892,7 +2103,7 @@ public static partial class BraxClaudeOsiedle
                 TopL(marble, lI, sa0, sw0, bI, Y2);
                 BoxL(ceil, lI, rI, C2, C2 + .05f, fI, bI, false, true);
                 // ścianki: łazienka (drzwi z holu a uA+1.6…2.5), ściana łazienki przy schodach; sypialnia (od w 10.2, drzwi a uA+6.45…7.35)
-                // drzwi wewnętrzne 1.2 × 2.65 m (jedna miara, właściciel 16:36; były 0.9 × 2.1 m): łazienka z holu, sypialnia z siłowni
+                // drzwi wewnętrzne 1.2 × 2.65 m (jedna miara, właściciel 16:36; były 0.9 × 2.1 m): łazienka z holu, sypialnia z holu
                 const float bw = 10.2f, dTop = Y2 + 2.65f;
                 float bd0 = uA + 1.45f, bd1 = uA + 2.65f, sd0 = uA + 6.4f, sd1 = uA + 7.6f;
                 Wall(lI, bd0, sw0, sw0 + .15f); Wall(bd1, sa0, sw0, sw0 + .15f); Wall(bd0, bd1, sw0, sw0 + .15f, dTop, C2, true);
@@ -1904,7 +2115,7 @@ public static partial class BraxClaudeOsiedle
                     BoxL(WoodDark, oa0 - .06f, oa0, Y2, dTop + .06f, ow0 - .02f, ow1 + .02f, false); BoxL(WoodDark, oa1, oa1 + .06f, Y2, dTop + .06f, ow0 - .02f, ow1 + .02f, false);
                     BoxL(WoodDark, oa0 - .06f, oa1 + .06f, dTop, dTop + .06f, ow0 - .02f, ow1 + .02f, false, true);
                 }
-                // balustrady otworu na piętrze: szkło 1.0 m + pochwyt (od strony siłowni do ściany sypialni i na końcu otworu);
+                // balustrady otworu na piętrze: szkło 1.0 m + pochwyt (od holu do ściany sypialni i na końcu otworu);
                 // kolizja 2.1 m — skok Braxa to ~1.1 m (audyt F09 0:24: przeskakiwał przez szkło)
                 BoxL(GlassClear, sa1 - .01f, sa1 + .01f, Y2, Y2 + 1.0f, sw0, bw, false); BoxL(chrome, sa1 - .025f, sa1 + .025f, Y2 + 1.0f, Y2 + 1.05f, sw0, bw, false, true);
                 BoxL(GlassClear, sa0, sa1, Y2, Y2 + 1.0f, sw1 - .01f, sw1 + .01f, false); BoxL(chrome, sa0, sa1, Y2 + 1.0f, Y2 + 1.05f, sw1 - .025f, sw1 + .025f, false, true);
@@ -1938,66 +2149,101 @@ public static partial class BraxClaudeOsiedle
                     if (plantPot) BigPlant(Pw((sa0 + sa1) * .5f, FY, sw0 + .5f), 40f);                          // pod najwyższymi stopniami
                 }
 
-                // SIŁOWNIA DOMOWA: mata gumowa, worek bokserski na łańcuchu, stojak z 10 parami hantli, ławka płaska, lustro
+                if (polnoc)
                 {
-                    var rubber = Plain("mata gumowa siłowni", new Color(.05f, .05f, .055f), .15f);
-                    var bagLeather = Pbr("skóra worka", "leather_red_02", .9f, new Color(.95f, .95f, .95f), .6f);
-                    var hexM = Plain("guma hantli", new Color(.07f, .07f, .075f), .3f);
-                    TopL(rubber, uA + 6.45f, rI - .05f, fI + .1f, 7.6f, Y2 + .012f);
-                    // worek (audyt: wisiał przy wyjściu ze schodów, w przejściu holu) — w głębi siłowni, 0.4 m od ściany z oknami
-                    var bag = Pw(uA + 9.2f, 0, fI + .62f);
-                    Cylinder(bagLeather, new Vector3(bag.x, Y2 + .45f, bag.z), .18f, 1.35f, 20, true, false);
-                    Collider(new Vector3(bag.x, Y2 + 1.1f, bag.z), new Vector3(.36f, 1.35f, .36f));
-                    Cylinder(Steel, new Vector3(bag.x, Y2 + 1.8f, bag.z), .012f, C2 - Y2 - 1.85f, 6, false, false);
-                    Cylinder(Steel, new Vector3(bag.x, C2 - .05f, bag.z), .06f, .05f, 12, false, false);
-                    float ra0 = rI - .6f, rw0 = fI + .2f, rw1 = e0 + 1.85f;
-                    BoxL(Steel, ra0, rI - .02f, Y2, Y2 + .05f, rw0, rw1, false);
-                    foreach (float pw in new[] { rw0 + .03f, rw1 - .03f }) BoxL(Steel, ra0 + .2f, ra0 + .26f, Y2, Y2 + .82f, pw - .03f, pw + .03f, false);
-                    foreach (var (ty, tlo) in new[] { (Y2 + .38f, ra0 + .05f), (Y2 + .78f, ra0 + .2f) })
+                    // Miejsce pod oknem. Wylot schodów i trasa do tarasu pozostają wolne.
+                    float centrum = uA + 7.88f;
+                    if (styl.wneka == WnekaP.Bufet)
                     {
-                        BoxL(Steel, tlo, rI - .05f, ty - .03f, ty, rw0, rw1, false, true);
-                        float ac = (tlo + rI - .05f) * .5f;
-                        for (int k = 0; k < 5; k++)
+                        var praca = MebelP(offDesk, Pw(centrum, Y2, 6.35f), Yaw(Wax), 2.4f, 1.10f);
+                        MebelP(offChair, Pw(centrum, Y2, 7.36f), Yaw(-Wax), .78f, .78f);
+                        if (praca)
                         {
-                            float pw = rw0 + .14f + k * (rw1 - rw0 - .28f) / 4f, pr = .05f + k * .008f + (ty > Y2 + .5f ? 0f : .012f);
-                            BoxL(hexM, ac - .15f, ac - .08f, ty, ty + 2 * pr, pw - pr, pw + pr, false);
-                            BoxL(hexM, ac + .08f, ac + .15f, ty, ty + 2 * pr, pw - pr, pw + pr, false);
-                            Tube(chrome, Pw(ac - .08f, ty + pr, pw), Pw(ac + .08f, ty + pr, pw), .016f, 8);
+                            float goraBiurka = SurfaceTop(praca, Pw(centrum, 0, 6.35f), RB(praca).max.y);
+                            MebelP(offPads, Pw(centrum, goraBiurka, 6.35f), Yaw(-Wax), .55f, .55f, false);
                         }
                     }
-                    ColL(ra0, rI, Y2, Y2 + .85f, rw0, rw1);
-                    BoxL(blackLeather, uA + 6.9f, uA + 8.1f, Y2 + .38f, Y2 + .48f, 6.45f, 6.75f, false);
-                    foreach (float la3 in new[] { uA + 7.05f, uA + 7.95f }) BoxL(Steel, la3 - .03f, la3 + .03f, Y2, Y2 + .38f, 6.5f, 6.7f, false);
-                    BoxL(Steel, uA + 7.0f, uA + 8.0f, Y2, Y2 + .04f, 6.56f, 6.64f, false);
-                    ColL(uA + 6.9f, uA + 8.1f, Y2, Y2 + .48f, 6.45f, 6.75f);
-                    // lustro na ścianie sypialni od strony siłowni (lustro „statystyk” z ZYCIE-PARY §1), obok szerszych drzwi sypialni
-                    BoxL(mirrorM, uA + 7.8f, uA + 10.6f, Y2 + .1f, Y2 + 2.2f, bw - .012f, bw, false);
-                    BoxL(Frame, uA + 7.77f, uA + 10.63f, Y2 + 2.2f, Y2 + 2.23f, bw - .02f, bw, false, true);
-                    BoxL(Frame, uA + 7.77f, uA + 10.63f, Y2 + .07f, Y2 + .1f, bw - .02f, bw, false);
+                    else if (styl.wneka == WnekaP.Gabinet || styl.salon == SalonP.Klub)
+                    {
+                        ForceOpaque(MebelP(offSofa, Pw(centrum, Y2, 6.45f), Yaw(Wax), 2.50f, 1.1f));
+                        MebelP(ottoman, Pw(centrum + .52f, Y2, 7.48f), Yaw(Wax), .80f, .80f);
+                    }
+                    else
+                    {
+                        MebelP(lounge, Pw(centrum - .41f, Y2, 6.48f), Yaw(Wax + Aax * .25f), 1.35f, 1.36f);
+                        MebelP(ottoman, Pw(centrum - .16f, Y2, 7.59f), Yaw(Wax), .81f, .85f);
+                        var pomocnik = MebelP(nightstand, Pw(centrum + .76f, Y2, 6.46f), Yaw(Wax), .91f, .87f);
+                        if (pomocnik && plantPot)
+                            Put(plantPot, Pw(centrum + .76f, RB(pomocnik).max.y, 6.46f), 0f, .03f, false);
+                    }
+                    float srodekObrazu = uA + 3.75f;
+                    BoxL(wyk.stolarka, srodekObrazu - .81f, srodekObrazu + .81f, Y2 + 1.08f, Y2 + 1.95f, sw0 - .045f, sw0, false);
+                    Sign("obraz" + ((sn + 2) % 3 + 1), Pw(srodekObrazu, Y2 + 1.515f, sw0 - .054f), 1.50f, .75f, -Wax, false);
                 }
-
-                // ŚCIANA TROFEÓW (hol, lico ściany łazienki): 3 półki po 4 puchary na czarnych cokołach, nad nimi pas mistrzowski
+                else
                 {
-                    float ta0 = uA + 2.85f, ta1 = sa0 - .25f;
-                    for (int s2 = 0; s2 < 3; s2++)
+                    // SIŁOWNIA DOMOWA: mata gumowa, worek bokserski na łańcuchu, stojak z 10 parami hantli, ławka płaska, lustro
                     {
-                        float sy = Y2 + .95f + s2 * .5f;
-                        BoxL(WoodDark, ta0, ta1, sy - .04f, sy, sw0 - .26f, sw0, false, true);
-                        for (int k = 0; k < 4; k++)
+                        var rubber = Plain("mata gumowa siłowni", new Color(.05f, .05f, .055f), .15f);
+                        var bagLeather = Pbr("skóra worka", "leather_red_02", .9f, new Color(.95f, .95f, .95f), .6f);
+                        var hexM = Plain("guma hantli", new Color(.07f, .07f, .075f), .3f);
+                        TopL(rubber, uA + 6.45f, rI - .05f, fI + .1f, 7.6f, Y2 + .012f);
+                        // worek (audyt: wisiał przy wyjściu ze schodów, w przejściu holu) — w głębi siłowni, 0.4 m od ściany z oknami
+                        var bag = Pw(uA + 9.2f, 0, fI + .62f);
+                        Cylinder(bagLeather, new Vector3(bag.x, Y2 + .45f, bag.z), .18f, 1.35f, 20, true, false);
+                        Collider(new Vector3(bag.x, Y2 + 1.1f, bag.z), new Vector3(.36f, 1.35f, .36f));
+                        Cylinder(Steel, new Vector3(bag.x, Y2 + 1.8f, bag.z), .012f, C2 - Y2 - 1.85f, 6, false, false);
+                        Cylinder(Steel, new Vector3(bag.x, C2 - .05f, bag.z), .06f, .05f, 12, false, false);
+                        float ra0 = rI - .6f, rw0 = fI + .2f, rw1 = e0 + 1.85f;
+                        BoxL(Steel, ra0, rI - .02f, Y2, Y2 + .05f, rw0, rw1, false);
+                        foreach (float pw in new[] { rw0 + .03f, rw1 - .03f }) BoxL(Steel, ra0 + .2f, ra0 + .26f, Y2, Y2 + .82f, pw - .03f, pw + .03f, false);
+                        foreach (var (ty, tlo) in new[] { (Y2 + .38f, ra0 + .05f), (Y2 + .78f, ra0 + .2f) })
                         {
-                            float ca2 = ta0 + .2f + k * (ta1 - ta0 - .4f) / 3f, hgt = .22f + ((k + s2) % 3) * .06f;
-                            var cb = Pw(ca2, sy, sw0 - .13f);
-                            BoxL(blackStone, ca2 - .06f, ca2 + .06f, sy, sy + .06f, sw0 - .19f, sw0 - .07f, false);
-                            Cylinder(gold, cb + Vector3.up * .06f, .02f, hgt * .45f, 10, false, false);
-                            Cylinder(gold, cb + Vector3.up * (.06f + hgt * .45f), .06f, hgt * .55f, 16, true, false);
-                            Tube(gold, cb + Vector3.up * (.06f + hgt * .8f) + Aax * .06f, cb + Vector3.up * (.06f + hgt * .8f) + Aax * .1f, .012f, 6);
-                            Tube(gold, cb + Vector3.up * (.06f + hgt * .8f) - Aax * .06f, cb + Vector3.up * (.06f + hgt * .8f) - Aax * .1f, .012f, 6);
+                            BoxL(Steel, tlo, rI - .05f, ty - .03f, ty, rw0, rw1, false, true);
+                            float ac = (tlo + rI - .05f) * .5f;
+                            for (int k = 0; k < 5; k++)
+                            {
+                                float pw = rw0 + .14f + k * (rw1 - rw0 - .28f) / 4f, pr = .05f + k * .008f + (ty > Y2 + .5f ? 0f : .012f);
+                                BoxL(hexM, ac - .15f, ac - .08f, ty, ty + 2 * pr, pw - pr, pw + pr, false);
+                                BoxL(hexM, ac + .08f, ac + .15f, ty, ty + 2 * pr, pw - pr, pw + pr, false);
+                                Tube(chrome, Pw(ac - .08f, ty + pr, pw), Pw(ac + .08f, ty + pr, pw), .016f, 8);
+                            }
                         }
+                        ColL(ra0, rI, Y2, Y2 + .85f, rw0, rw1);
+                        BoxL(blackLeather, uA + 6.9f, uA + 8.1f, Y2 + .38f, Y2 + .48f, 6.45f, 6.75f, false);
+                        foreach (float la3 in new[] { uA + 7.05f, uA + 7.95f }) BoxL(Steel, la3 - .03f, la3 + .03f, Y2, Y2 + .38f, 6.5f, 6.7f, false);
+                        BoxL(Steel, uA + 7.0f, uA + 8.0f, Y2, Y2 + .04f, 6.56f, 6.64f, false);
+                        ColL(uA + 6.9f, uA + 8.1f, Y2, Y2 + .48f, 6.45f, 6.75f);
+                        // lustro na ścianie sypialni od strony siłowni (lustro „statystyk” z ZYCIE-PARY §1), obok szerszych drzwi sypialni
+                        BoxL(mirrorM, uA + 7.8f, uA + 10.6f, Y2 + .1f, Y2 + 2.2f, bw - .012f, bw, false);
+                        BoxL(Frame, uA + 7.77f, uA + 10.63f, Y2 + 2.2f, Y2 + 2.23f, bw - .02f, bw, false, true);
+                        BoxL(Frame, uA + 7.77f, uA + 10.63f, Y2 + .07f, Y2 + .1f, bw - .02f, bw, false);
                     }
-                    float by = Y2 + 2.45f, bm = (ta0 + ta1) * .5f;
-                    BoxL(blackLeather, bm - .55f, bm + .55f, by - .055f, by + .055f, sw0 - .03f, sw0, false);
-                    BoxL(gold, bm - .17f, bm + .17f, by - .13f, by + .13f, sw0 - .05f, sw0 - .02f, false);
-                    foreach (float off in new[] { -.36f, -.27f, .27f, .36f }) BoxL(gold, bm + off - .035f, bm + off + .035f, by - .05f, by + .05f, sw0 - .04f, sw0 - .02f, false);
+
+                    // ŚCIANA TROFEÓW (hol, lico ściany łazienki): 3 półki po 4 puchary na czarnych cokołach, nad nimi pas mistrzowski
+                    {
+                        float ta0 = uA + 2.85f, ta1 = sa0 - .25f;
+                        for (int s2 = 0; s2 < 3; s2++)
+                        {
+                            float sy = Y2 + .95f + s2 * .5f;
+                            BoxL(WoodDark, ta0, ta1, sy - .04f, sy, sw0 - .26f, sw0, false, true);
+                            for (int k = 0; k < 4; k++)
+                            {
+                                float ca2 = ta0 + .2f + k * (ta1 - ta0 - .4f) / 3f, hgt = .22f + ((k + s2) % 3) * .06f;
+                                var cb = Pw(ca2, sy, sw0 - .13f);
+                                BoxL(blackStone, ca2 - .06f, ca2 + .06f, sy, sy + .06f, sw0 - .19f, sw0 - .07f, false);
+                                Cylinder(gold, cb + Vector3.up * .06f, .02f, hgt * .45f, 10, false, false);
+                                Cylinder(gold, cb + Vector3.up * (.06f + hgt * .45f), .06f, hgt * .55f, 16, true, false);
+                                Tube(gold, cb + Vector3.up * (.06f + hgt * .8f) + Aax * .06f, cb + Vector3.up * (.06f + hgt * .8f) + Aax * .1f, .012f, 6);
+                                Tube(gold, cb + Vector3.up * (.06f + hgt * .8f) - Aax * .06f, cb + Vector3.up * (.06f + hgt * .8f) - Aax * .1f, .012f, 6);
+                            }
+                        }
+                        float by = Y2 + 2.45f, bm = (ta0 + ta1) * .5f;
+                        BoxL(blackLeather, bm - .55f, bm + .55f, by - .055f, by + .055f, sw0 - .03f, sw0, false);
+                        BoxL(gold, bm - .17f, bm + .17f, by - .13f, by + .13f, sw0 - .05f, sw0 - .02f, false);
+                        foreach (float off in new[] { -.36f, -.27f, .27f, .36f }) BoxL(gold, bm + off - .035f, bm + off + .035f, by - .05f, by + .05f, sw0 - .04f, sw0 - .02f, false);
+                    }
+
                 }
 
                 // SYPIALNIA: łóżko 1.8 × 2.1 m wezgłowiem do prawej ściany (pełnej), tapicerowane wezgłowie na ścianie akcentowej,
@@ -2008,6 +2254,12 @@ public static partial class BraxClaudeOsiedle
                     var linen = Plain("pościel biała", new Color(.94f, .94f, .92f), .1f);
                     var throwM = new[] { Plain("pled bordo", new Color(.38f, .06f, .1f), .1f), Plain("pled granat", new Color(.09f, .13f, .3f), .1f), Plain("pled musztarda", new Color(.68f, .48f, .12f), .1f) }[sn % 3];
                     var rug2 = new[] { Plain("dywan sypialni krem", new Color(.80f, .76f, .68f), .05f), Plain("dywan sypialni szary", new Color(.45f, .46f, .48f), .05f), Plain("dywan sypialni piasek", new Color(.72f, .62f, .48f), .05f) }[sn % 3];
+                    if (polnoc)
+                    {
+                        fabric = Plain("tkanina wezgłowia Północ " + styl.tkanina, wyk.kolor, .15f);
+                        if (wyk.pled) throwM = wyk.pled;
+                        if (wyk.dywan) rug2 = wyk.dywan;
+                    }
                     BoxL(accent, rI - .03f, rI, Y2, C2, bc - 1.75f, bc + 1.75f, false);
                     BoxL(fabric, bA, rI - .03f, Y2 + .3f, Y2 + 1.35f, bc - 1.0f, bc + 1.0f, false, true);
                     BoxL(WoodDark, bA - 2.0f, bA, Y2 + .08f, Y2 + .36f, bc - .92f, bc + .92f, true);
@@ -2030,12 +2282,12 @@ public static partial class BraxClaudeOsiedle
                         Cylinder(chrome, lp, .07f, .02f, 16, true, false); Cylinder(chrome, lp, .012f, .32f, 8, false, false);
                         Cylinder(Plain("abażur len", new Color(.90f, .86f, .78f), .1f), lp + Vector3.up * .3f, .14f, .2f, 20, true, false);
                     }
-                    var wardM = new[] { WoodDark, Plain("lakier biały szafy", new Color(.9f, .9f, .88f), .7f), Wood }[sn % 3];
+                    var wardM = polnoc ? wyk.stolarka : new[] { WoodDark, Plain("lakier biały szafy", new Color(.9f, .9f, .88f), .7f), Wood }[sn % 3];
                     float wa0 = sa1 + .15f, wa1 = wa0 + .62f, ww0 = 12.9f, ww1 = bI - .05f;   // szafa za strefą 2.5 m od drzwi sypialni
                     BoxL(wardM, wa0, wa1, Y2, Y2 + 2.45f, ww0, ww1, true);
                     for (int k = 1; k < 4; k++) { float wq = ww0 + k * (ww1 - ww0) / 4f; BoxL(Frame, wa1, wa1 + .005f, Y2 + .05f, Y2 + 2.4f, wq - .004f, wq + .004f, false); }
                     foreach (int k in new[] { 1, 3 }) { float wq = ww0 + k * (ww1 - ww0) / 4f; foreach (float off in new[] { -.07f, .07f }) BoxL(chrome, wa1, wa1 + .03f, Y2 + .9f, Y2 + 1.5f, wq + off - .012f, wq + off + .012f, false); }
-                    BoxL(leather, bA - 2.62f, bA - 2.2f, Y2, Y2 + .45f, bc - .7f, bc + .7f, true);
+                    if (!polnoc || (Wm >= 17.5f && styl.salon != SalonP.Kino)) BoxL(leather, bA - 2.62f, bA - 2.2f, Y2, Y2 + .45f, bc - .7f, bc + .7f, true);
                     Sign("obraz" + ((sn + 1) % 3 + 1), Pw(rI - .045f, Y2 + 1.95f, bc), 1.5f, .75f, -Aax, false);
                 }
 
@@ -2091,21 +2343,53 @@ public static partial class BraxClaudeOsiedle
                          ba1 - .1f, ba1 - .065f, Y2 + .7f, Y2 + 1.36f, 11.25f, 11.75f, false, true);
                     if (plantPot) BigPlant(Pw(ba1 - .4f, Y2, bI - .45f), 15f);
                 }
-                // hol: roślina przy oknie bocznym; lampy sufitowe (hol, siłownia, sypialnia, łazienka)
+                // hol: roślina przy oknie bocznym; lampy sufitowe (hol, część przy oknie, sypialnia, łazienka)
                 if (plantPot) BigPlant(Pw(uA + .75f, Y2, fI + .5f), 200f);
                 // lampy sufitowe piętra: dół kuli min. 2.55 m nad podłogą (audyt F09 0:30–0:32: kule na wysokości głowy), przewód
                 // chowa się w stropodachu (do 6.9 m — pod płytą dachu płaskiego / połacią)
                 if (offLamp) foreach (var (pa, pw) in new[] { (uA + 2.4f, (fI + sw0) * .5f), (uA + 8.4f, 8.9f), (uA + 8.0f, 12.3f), (uA + 2.6f, 11.2f) })
                         HangLamp(offLamp, Pw(pa, 0, pw), C2, Y2, 6.9f);
-                // TARAS NA DACHU (wyjście z siłowni). Audyt F09 0:28: leżaki i sofa z brył = beżowe klocki — prawdziwe modele Poly Haven:
+                // TARAS NA DACHU (wyjście z holu). Audyt F09 0:28: leżaki i sofa z brył = beżowe klocki — prawdziwe modele Poly Haven:
                 // sofa przy prawej krawędzi, przed nią stolik kawowy, dwa fotele wypoczynkowe przodem do stolika; komplet ogrodowy
                 // (stół + krzesła) w głębi; donice. Strefa za drzwiami tarasu (w 8.6–9.8) wolna.
                 {
-                    if (offSofa) Put(offSofa, Pw(h1 - .74f, Y2, 12.2f), Yaw(-Aax), .03f, true);
-                    if (coffeeTable) Put(coffeeTable, Pw(h1 - 2.1f, Y2, 12.2f), Yaw(Aax), .03f, true);
-                    if (lounge) foreach (float lw2 in new[] { 11.5f, 12.9f }) Put(lounge, Pw(h1 - 3.5f, Y2, lw2), Yaw(Aax), .03f, true);
-                    if (outdoorSet) Put(outdoorSet, Pw(h1 - 2.2f, Y2, 15.6f), Yaw(Wax), .03f, true);
-                    if (planterBox) foreach (float pw in new[] { f0 + 1.0f, f1 - 1.1f }) Put(planterBox, Pw(h1 - .9f, Y2, pw), 0f, .03f, true);
+                    if (polnoc)
+                    {
+                        // Wolny korytarz od drzwi do krawędzi w=10,30.
+                        if (styl.taras == TarasP.Sofa)
+                        {
+                            ForceOpaque(MebelP(offSofa, Pw(h1 - 1f, Y2, 12.16f), Yaw(-Aax), 1.12f, 2.78f));
+                            MebelP(coffeeTable, Pw(h1 - 2.43f, Y2, 12.16f), Yaw(Aax), .96f, 1.40f);
+                            foreach (float zt in new[] { 11.47f, 12.85f })
+                                MebelP(lounge, Pw(h1 - 3.85f, Y2, zt), Yaw(Aax), 1.10f, 1.10f);
+                        }
+                        else if (styl.taras == TarasP.Kawiarnia)
+                        {
+                            MebelP(outdoorSet, Pw(h1 - 2.75f, Y2, 12.30f), Yaw(Wax), 3.84f, 3.28f);
+                            MebelP(offSofa, Pw(h1 - 2.75f, Y2, 16.55f), Yaw(-Wax), 2.90f, 1.12f);
+                        }
+                        else
+                        {
+                            foreach (float zt in new[] { 11.58f, 13.08f })
+                            {
+                                MebelP(lounge, Pw(h1 - 3.86f, Y2, zt), Yaw(Aax), 1.09f, 1.09f);
+                                MebelP(ottoman, Pw(h1 - 2.69f, Y2, zt), Yaw(Aax), .73f, .82f);
+                            }
+                            MebelP(plantPot, Pw(h1 - 1.22f, Y2, 12.33f), 0, .84f, .84f);
+                        }
+                        if (styl.taras != TarasP.Kawiarnia)
+                            MebelP(outdoorSet, Pw(h1 - 3.58f, Y2, 15.70f), Yaw(Wax), 3.36f, 3.24f);
+                        foreach (float zt in new[] { 8.32f, 15.25f })
+                            MebelP(planterBox, Pw(h1 - .86f, Y2, zt), Yaw(Aax), .84f, 1.66f);
+                    }
+                    else
+                    {
+                        if (offSofa) Put(offSofa, Pw(h1 - .74f, Y2, 12.2f), Yaw(-Aax), .03f, true);
+                        if (coffeeTable) Put(coffeeTable, Pw(h1 - 2.1f, Y2, 12.2f), Yaw(Aax), .03f, true);
+                        if (lounge) foreach (float lw2 in new[] { 11.5f, 12.9f }) Put(lounge, Pw(h1 - 3.5f, Y2, lw2), Yaw(Aax), .03f, true);
+                        if (outdoorSet) Put(outdoorSet, Pw(h1 - 2.2f, Y2, 15.6f), Yaw(Wax), .03f, true);
+                        if (planterBox) foreach (float pw in new[] { f0 + 1.0f, f1 - 1.1f }) Put(planterBox, Pw(h1 - .9f, Y2, pw), 0f, .03f, true);
+                    }
                     // krawędzie dachu: murek attyki + szklana balustrada (Rail) — kolizja 2.2 m nad deską (skok ~1.1 m; audyt F09 0:24)
                     ColL(uB, h1, Y2, Y2 + 2.2f, f0, f0 + .28f); ColL(h1 - .28f, h1, Y2, Y2 + 2.2f, f0, f1);
                     ColL(h0, h1, Y2, Y2 + 2.2f, f1 - .28f, f1); ColL(h0, h0 + .28f, Y2, Y2 + 2.2f, e1, f1);
@@ -2124,8 +2408,9 @@ public static partial class BraxClaudeOsiedle
                     BoxL(spk, sa2 - .38f, sa2 - .02f, FY + .03f, FY + 1.17f, sw - .16f, sw + .16f, true);
                     Sign("glosnik", Pw(sa2 - .38f, FY + .6f, sw), .26f, 1.04f, -Aax, false);
                 }
-                float cabTop = tvCab ? SurfaceTop(tvCab, Pw(h1 - wt - .3f, 0, lw + .62f), RB(tvCab).max.y) : FY + .5f;
-                float am2 = h1 - wt - .3f, aw = lw + .62f, tw2 = lw - .62f;
+                float polozenieRTV = h1 - wt - (polnoc ? .42f : .30f);
+                float cabTop = tvCab ? SurfaceTop(tvCab, Pw(polozenieRTV, 0, lw + .62f), RB(tvCab).max.y) : FY + .5f;
+                float am2 = polozenieRTV, aw = lw + .62f, tw2 = lw - .62f;
                 BoxL(alu, am2 - .18f, am2 + .18f, cabTop, cabTop + .13f, aw - .22f, aw + .22f, false);
                 Sign("wzmacniacz", Pw(am2 - .18f, cabTop + .065f, aw), .44f, .13f, -Aax, false);
                 BoxL(WoodDark, am2 - .18f, am2 + .18f, cabTop, cabTop + .1f, tw2 - .22f, tw2 + .22f, false);
@@ -2144,10 +2429,14 @@ public static partial class BraxClaudeOsiedle
                 rep.notes.Add("wieża w willi " + (sn + 1) + ": " + (gr.utwor ? gr.utwor.name : "BRAK muzyki"));
             }
             // tabliczka NA SPRZEDAŻ przy furtce, na dwóch słupkach, od strony ulicy
-            var sp = Pw(door1 + 1.9f, 0, .1f);
-            foreach (float off in new[] { -.75f, .75f }) Box(Frame, sp + Aax * off + Vector3.up * .9f, new Vector3(.06f, 1.8f, .06f), false);
-            Sign("sprzedaz", sp + Vector3.up * 1.55f - Wax * .05f, 1.8f, .45f, -Wax);
-            saleDoors.Add(Pw((door0 + door1) * .5f, .1f, f0 + 1.0f));   // 0.7 m za ścianą frontu, 2.2 m przed wyspą (wyspa od f0 + 3.2)
+            void TabliczkaDomu()
+            {
+                var sp = Pw(door1 + 1.9f, 0, .1f);
+                foreach (float off in new[] { -.75f, .75f }) Box(Frame, sp + Aax * off + Vector3.up * .9f, new Vector3(.06f, 1.8f, .06f), false);
+                Sign("sprzedaz", sp + Vector3.up * 1.55f - Wax * .05f, 1.8f, .45f, -Wax);
+            }
+            if (polnoc) ElementOferty(false, TabliczkaDomu); else TabliczkaDomu();
+            if (!polnoc) saleDoors.Add(Pw((door0 + door1) * .5f, .1f, f0 + 1.0f));   // 0.7 m za ścianą frontu, 2.2 m przed wyspą (wyspa od f0 + 3.2)
             rep.forSale++;
         }
 
@@ -2164,7 +2453,7 @@ public static partial class BraxClaudeOsiedle
         Pane(uA + .9f, uA + uw * .45f, 4.1f, 6.15f, e1, 1, gU); Pane(uA + uw * .55f, uB - .9f, 4.1f, 6.15f, e1, 1, gU);
         PaneSide(e0 + 1.6f, e0 + 2.6f, 4.3f, 6.0f, uA, -1, gU); PaneSide(e1 - 3.2f, e1 - 1.4f, 4.3f, 6.0f, uA, -1, gU);
         if (!forSale) PaneSide(e0 + 2.0f, e0 + 4.4f, 3.6f, 6.2f, uB, 1);                                       // drzwi na taras (2.6 m — jedna miara drzwi)
-        else { PaneSide(e0 + 2.0f, e0 + 3.2f, Y2 + .02f, 6.15f, uB, 1, GlassClear); PaneSide(e0 + 2.05f, e0 + 3.25f, Y2 + .02f, 6.15f, uB - .07f, 1, GlassClear); }   // przesuwne: skrzydło za stałym, przejście 1.2 × 2.65 m
+        else { PaneSide(e0 + 2.0f, e0 + 3.2f, Y2 + .02f, 6.15f, uB, 1, GlassClear); if (!polnoc) PaneSide(e0 + 2.05f, e0 + 3.25f, Y2 + .02f, 6.15f, uB - .07f, 1, GlassClear); }   // przesuwne: skrzydło za stałym, przejście 1.2 × 2.65 m
         foreach (float a in new[] { door0 - .35f, door1 + .35f }) BoxL(Frame, a - .07f, a + .07f, 2.05f, 2.35f, f0 - .12f, f0, false);   // kinkiety (bez świecenia)
         Planter(Pw(door1 + .95f, .02f, f0 - .55f), .7f, .7f, index * 13 + 1, 0, 2);
 
@@ -2233,19 +2522,26 @@ public static partial class BraxClaudeOsiedle
         // tarasy i basen
         BoxL(Deck, h0, h1, 0, .18f, f1, f1 + 4.2f);
         if (outdoorSet) Put(outdoorSet, Pw(h0 + Wm * .35f, .18f, f1 + 2.2f), (mirror ? 180 : 0) + yawFix, .03f, true);
-        bool pool = W >= 33f;
+        bool kameralny = polnoc && W < 33f;
+        bool pool = W >= 33f || kameralny;
         if (pool)
         {
-            bool best = forSale && saleNo == 0;   // willa 1: basen 12 × 4.6 m (pozostałe 9.6 × 3.8 m)
-            float ph = best ? 6f : 4.8f, p0 = h0 + Wm * .5f - ph, p1 = h0 + Wm * .5f + ph, q0 = f1 + 5.2f, q1 = f1 + (best ? 9.8f : 9.0f);
+            bool best = forSale && saleNo == 0 && !kameralny;   // willa 1: basen 12 × 4.6 m (pozostałe 9.6 × 3.8 m)
+            bool kolo = polnoc && BasenyPolnocy[index].forma == FormaP.Kolo;
+            float ph = polnoc ? .5f * BasenyPolnocy[index].x : best ? 6f : 4.8f;
+            float p0 = h0 + Wm * .5f - ph, p1 = h0 + Wm * .5f + ph, q0 = f1 + 5.2f;
+            float q1 = polnoc ? q0 + BasenyPolnocy[index].z : f1 + (best ? 9.8f : 9.0f);
             BoxL(Slabs, p0 - 1f, p1 + 1f, 0, .2f, q0 - 1f, q0, false); BoxL(Slabs, p0 - 1f, p1 + 1f, 0, .2f, q1, q1 + 1f, false);
             BoxL(Slabs, p0 - 1f, p0, 0, .2f, q0, q1, false); BoxL(Slabs, p1, p1 + 1f, 0, .2f, q0, q1, false);
             bool ogrodMiasta = przenosinyDoMiasta && forSale && !swap;
             if (!ogrodMiasta) BoxL(PoolTiles, p0, p1, -.02f, .04f, q0, q1, false);
-            var wm = Water; Vector3 pp = Pw(p0, 0, q0), qq = Pw(p1, 0, q1);
+            var wm = polnoc ? WodaP(false, false) : Water; Vector3 pp = Pw(p0, 0, q0), qq = Pw(p1, 0, q1);
             float wa = Mathf.Min(pp.x, qq.x), wb = Mathf.Max(pp.x, qq.x), za = Mathf.Min(pp.z, qq.z), zb = Mathf.Max(pp.z, qq.z);
-            Top(wm, wa, wb, za, zb, .12f);
-            if (ogrodMiasta) BasenOsiedla(index, wa, wb, za, zb, Wax);
+            if (kolo) Disc(wm, Pw((p0+p1)*.5f, LustroOsiedla, (q0+q1)*.5f), ph, 48);
+            else Top(wm, wa, wb, za, zb, .12f);
+            if (polnoc) WarstwaP(new Vector3((wa + wb) * .5f, LustroOsiedla, (za + zb) * .5f),
+                (wb - wa) * .5f - .03f, (zb - za) * .5f - .03f, DnoOsiedla + .03f, false, kolo);
+            if (ogrodMiasta) BasenOsiedla(index, wa, wb, za, zb, Wax, kolo);
             else Collider(new Vector3((wa + wb) * .5f, .4f, (za + zb) * .5f), new Vector3(wb - wa + 2f, .8f, zb - za + 2f));
             rep.pools++;
             if (forSale)
@@ -2257,7 +2553,12 @@ public static partial class BraxClaudeOsiedle
                 Cylinder(Deck, jc + Vector3.up * .15f, 1.25f, .65f, 32, false, false);
                 Cylinder(PoolTiles, jc + Vector3.up * .2f, 1.1f, .6f, 32, false, false, true);
                 Disc(PoolTiles, jc + Vector3.up * .2f, 1.1f, 32);
-                Disc(Water, jc + Vector3.up * .7f, 1.1f, 32);
+                Disc(polnoc ? WodaP(true, false) : Water, jc + Vector3.up * .7f, 1.1f, 32);
+                if (polnoc)
+                {
+                    WarstwaP(jc + Vector3.up * .7f, 1.07f, 1.07f, jc.y + .225f, true);
+                    HydromasazP(jc);
+                }
                 Ring(Stone, jc + Vector3.up * .8f, 1.08f, 1.32f, 32);
                 BoxL(Deck, ja - .45f, ja + .45f, .15f, .4f, jw - 1.7f, jw - 1.25f, false);
                 if (ogrodMiasta) JacuzziOsiedla(jc, Wax);
@@ -2266,10 +2567,13 @@ public static partial class BraxClaudeOsiedle
                 var cushion = new[] { Plain("materac leżaka granat", new Color(.12f, .18f, .36f), .1f), Plain("materac leżaka szmaragd", new Color(.07f, .33f, .25f), .1f), Plain("materac leżaka bordo", new Color(.42f, .08f, .12f), .1f) }[(rep.forSale + 2) % 3];   // wnętrze już podbiło licznik (= sn)
                 BoxL(Slabs, p0 - 1f, p1 + 1f, 0, .2f, q1 + 1f, q1 + 3.4f, false);
                 var whiteQ = Quaternion.LookRotation((Wax + Vector3.up).normalized, Vector3.up);   // oparcie odchylone o 45° w stronę +w
-                for (int li = 0; li < 4; li++)
+                int miejsca = kameralny || (polnoc && ph < 4f) ? 2 : 4;
+                float rozstaw = polnoc ? (p1 - p0) / miejsca : 2.4f;
+                for (int li = 0; li < miejsca; li++)
                 {
                     // leżak (audyt: płaskie klocki): rama na nóżkach, materac, oparcie odchylone z poduszką
-                    float la2 = p0 + 1.2f + li * 2.4f;
+                    float la2 = p0 + (.5f + li) * rozstaw;
+                    if (polnoc) SiedzeniePolnocy(Pw(la2, .47f, q1 + 2.10f), -Wax, "LEŻAK");
                     foreach (float lz in new[] { q1 + 1.3f, q1 + 2.5f }) foreach (float lx in new[] { la2 - .3f, la2 + .3f }) BoxL(white, lx - .03f, lx + .03f, .2f, .32f, lz - .03f, lz + .03f, false);
                     BoxL(white, la2 - .36f, la2 + .36f, .32f, .4f, q1 + 1.2f, q1 + 2.65f);
                     BoxL(cushion, la2 - .33f, la2 + .33f, .4f, .47f, q1 + 1.25f, q1 + 2.6f, false);
@@ -2280,20 +2584,41 @@ public static partial class BraxClaudeOsiedle
                 }
                 // dwa parasole nad parami leżaków (audyt: jeden parasol stał obok, nie nad leżakami); płótno na 2.5 m (Brax 2.4 m)
                 var canvasP = Plain("płótno parasola", new Color(.93f, .90f, .82f), .1f);
-                foreach (float pa in new[] { p0 + 2.4f, p0 + 7.2f })
+                foreach (float pa in miejsca == 2 ? new[] { p0 + rozstaw } : new[] { p0 + rozstaw, p0 + 3f * rozstaw })
                 {
                     var pc = Pw(pa, 0, q1 + 2.1f);
                     Cylinder(white, pc + Vector3.up * .2f, .14f, .05f, 16, true, false);
                     Cylinder(white, pc + Vector3.up * .25f, .03f, 2.35f, 8, false, false);
                     Collider(pc + Vector3.up * 1.4f, new Vector3(.1f, 2.4f, .1f));
-                    BoxL(canvasP, pa - 1.5f, pa + 1.5f, 2.5f, 2.57f, q1 + .8f, q1 + 3.4f, false, true);   // kwadratowy parasol 3 × 2.6 m, widoczny też od spodu
+                    float zasieg = polnoc ? Mathf.Min(rozstaw - .25f, 2.76f) : 1.5f;
+                    if (polnoc && (kolo || styl.taras == TarasP.Kawiarnia))
+                    {
+                        float r = Mathf.Min(2.1f, rozstaw*.67f);
+                        for (int s = 0; s < 12; ++s)
+                        {
+                            float a = s * Mathf.PI / 6f, b = (s+1) * Mathf.PI / 6f;
+                            var piasta = pc + Vector3.up * 2.80f;
+                            var bok1 = pc + new Vector3(r*Mathf.Cos(a),2.52f,r*Mathf.Sin(a));
+                            var bok2 = pc + new Vector3(r*Mathf.Cos(b),2.52f,r*Mathf.Sin(b));
+                            Tri(canvasP, piasta, bok2, bok1, Vector3.up);
+                            Tri(canvasP, piasta, bok1, bok2, Vector3.down);
+                        }
+                        Cylinder(white, pc + Vector3.up*2.6f,.026f,.20f,8,false,false);
+                    }
+                    else BoxL(canvasP, pa - zasieg, pa + zasieg, 2.5f, 2.57f, q1 + .8f, q1 + 3.4f, false, true);   // kwadratowy parasol 3 × 2.6 m, widoczny też od spodu
                 }
                 if (planterBox) foreach (float pa in new[] { h0 + .7f, h1 - .7f }) Put(planterBox, Pw(pa, .18f, f1 + 3.7f), 0f, .03f, true);
                 // kamienne palenisko (bez ognia — nic nie świeci) na kwadracie z płyt obok pasa leżaków; przy basenie 12 m (willa 1)
                 // nie mieściło się przed basenem (wychodziło za płot) — wtedy za basenem, obok jacuzzi
                 float fa0 = p0 - 4.4f >= .8f ? p0 - 4.4f : p1 + 1.2f;
+                if (kameralny && styl.taras != TarasP.Sofa) fa0 = p1 + 1.45f;
                 BoxL(Slabs, fa0, fa0 + 3.2f, 0, .2f, q1 + 1.2f, q1 + 4.4f, false);
                 if (firePit) Put(firePit, Pw(fa0 + 1.6f, .2f, q1 + 2.8f), 0f, .03f, true);
+                if (polnoc)
+                {
+                    Hard(wa - 1.05f, wb + 1.05f, za - 1.05f, zb + 1.05f);
+                    Hard(jc.x - 1.7f, jc.x + 1.7f, jc.z - 1.7f, jc.z + 1.7f);
+                }
                 if (best)
                 {
                     // boisko do siatkówki plażowej (pół boiska: 6 × 11.6 m) za garażem: piasek, linie 5 cm, słupki, siatka 1 m (góra 2.43 m);
@@ -2313,7 +2638,7 @@ public static partial class BraxClaudeOsiedle
         }
         // podjazd (jodełka) i ścieżka (płyty) od chodnika; podjazd przechodzi przez pas zieleni do jezdni
         if (garageOn) BoxL(Herring, g0 + .5f, g1 - .5f, 0, .04f, 0, f0, false);
-        if (garageOn && !swap && depthOverride <= 0) BoxL(Herring, g0 + .5f, g1 - .5f, 0, .15f, -(Walk + Green + .02f), -Walk + .02f, false);
+        if (!polnoc && garageOn && !swap && depthOverride <= 0) BoxL(Herring, g0 + .5f, g1 - .5f, 0, .15f, -(Walk + Green + .02f), -Walk + .02f, false);
         BoxL(Slabs, door0 - .1f, door1 + .1f, 0, .04f, 0, f0 - 1.3f, false);
         if (fencesOn)
         {

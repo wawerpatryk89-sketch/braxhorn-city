@@ -1,0 +1,146 @@
+[
+  {
+    "asset": "teak_veneer",
+    "map": "diff",
+    "file": "teak_veneer_diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/teak_veneer/teak_veneer_diff_2k.jpg",
+    "bytes": 2547317,
+    "source": "https://polyhaven.com/a/teak_veneer",
+    "license": "CC0"
+  },
+  {
+    "asset": "teak_veneer",
+    "map": "nor_gl",
+    "file": "teak_veneer_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/teak_veneer/teak_veneer_nor_gl_2k.jpg",
+    "bytes": 1947991,
+    "source": "https://polyhaven.com/a/teak_veneer",
+    "license": "CC0"
+  },
+  {
+    "asset": "teak_veneer",
+    "map": "rough",
+    "file": "teak_veneer_rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/teak_veneer/teak_veneer_rough_2k.jpg",
+    "bytes": 3122446,
+    "source": "https://polyhaven.com/a/teak_veneer",
+    "license": "CC0"
+  },
+  {
+    "asset": "leather_white",
+    "map": "diff",
+    "file": "leather_white_diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leather_white/leather_white_diff_2k.jpg",
+    "bytes": 3460639,
+    "source": "https://polyhaven.com/a/leather_white",
+    "license": "CC0"
+  },
+  {
+    "asset": "leather_white",
+    "map": "nor_gl",
+    "file": "leather_white_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leather_white/leather_white_nor_gl_2k.jpg",
+    "bytes": 3176928,
+    "source": "https://polyhaven.com/a/leather_white",
+    "license": "CC0"
+  },
+  {
+    "asset": "leather_white",
+    "map": "rough",
+    "file": "leather_white_rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/leather_white/leather_white_rough_2k.jpg",
+    "bytes": 3142711,
+    "source": "https://polyhaven.com/a/leather_white",
+    "license": "CC0"
+  },
+  {
+    "asset": "marble_01",
+    "map": "diff",
+    "file": "marble_01_diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_diff_2k.jpg",
+    "bytes": 1269188,
+    "source": "https://polyhaven.com/a/marble_01",
+    "license": "CC0"
+  },
+  {
+    "asset": "marble_01",
+    "map": "nor_gl",
+    "file": "marble_01_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_nor_gl_2k.jpg",
+    "bytes": 409581,
+    "source": "https://polyhaven.com/a/marble_01",
+    "license": "CC0"
+  },
+  {
+    "asset": "marble_01",
+    "map": "rough",
+    "file": "marble_01_rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/marble_01/marble_01_rough_2k.jpg",
+    "bytes": 281388,
+    "source": "https://polyhaven.com/a/marble_01",
+    "license": "CC0"
+  },
+  {
+    "asset": "smoked_walnut_veneer",
+    "map": "diff",
+    "file": "smoked_walnut_veneer_diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/smoked_walnut_veneer/smoked_walnut_veneer_diff_2k.jpg",
+    "bytes": 2136850,
+    "source": "https://polyhaven.com/a/smoked_walnut_veneer",
+    "license": "CC0"
+  },
+  {
+    "asset": "smoked_walnut_veneer",
+    "map": "nor_gl",
+    "file": "smoked_walnut_veneer_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/smoked_walnut_veneer/smoked_walnut_veneer_nor_gl_2k.jpg",
+    "bytes": 1679452,
+    "source": "https://polyhaven.com/a/smoked_walnut_veneer",
+    "license": "CC0"
+  },
+  {
+    "asset": "smoked_walnut_veneer",
+    "map": "rough",
+    "file": "smoked_walnut_veneer_rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/smoked_walnut_veneer/smoked_walnut_veneer_rough_2k.jpg",
+    "bytes": 1594339,
+    "source": "https://polyhaven.com/a/smoked_walnut_veneer",
+    "license": "CC0"
+  },
+  {
+    "asset": "stretch_poplin",
+    "map": "diff",
+    "file": "stretch_poplin_diff.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stretch_poplin/stretch_poplin_diff_2k.jpg",
+    "bytes": 2645846,
+    "source": "https://polyhaven.com/a/stretch_poplin",
+    "license": "CC0"
+  },
+  {
+    "asset": "stretch_poplin",
+    "map": "nor_gl",
+    "file": "stretch_poplin_nor_gl.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stretch_poplin/stretch_poplin_nor_gl_2k.jpg",
+    "bytes": 3178095,
+    "source": "https://polyhaven.com/a/stretch_poplin",
+    "license": "CC0"
+  },
+  {
+    "asset": "stretch_poplin",
+    "map": "rough",
+    "file": "stretch_poplin_rough.jpg",
+    "url": "https://dl.polyhaven.org/file/ph-assets/Textures/jpg/2k/stretch_poplin/stretch_poplin_rough_2k.jpg",
+    "bytes": 3444869,
+    "source": "https://polyhaven.com/a/stretch_poplin",
+    "license": "CC0"
+  },
+  {
+    "asset": "studio_small_09",
+    "map": "hdr",
+    "file": "studio_small_09_hdr.hdr",
+    "url": "https://dl.polyhaven.org/file/ph-assets/HDRIs/hdr/2k/studio_small_09_2k.hdr",
+    "bytes": 6312947,
+    "source": "https://polyhaven.com/a/studio_small_09",
+    "license": "CC0"
+  }
+]

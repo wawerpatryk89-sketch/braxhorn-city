@@ -377,13 +377,12 @@ public static class BraxChampionsHale
         BraxChampionsFoundation.Optional("zjazdy do hal", () => Zjazdy(parent));
         Jedna(parent, NazwaAreny, " — OKTAGON (wnętrze z osiedla, nowa bryła; owner 7.12) | działka A2, aleja od Z330", PrzesuniecieAreny, 180f, true, ArenaPlac, ArenaAlejaDl, ArenaAlejaPol,
               "ARENA 2 · OKTAGON", "arena2", ArenaStrona, ArenaAlejaDl, PlacAreny, AlejaAreny, ParkingAreny, DrogaAreny);
-        Jedna(parent, NazwaBoks1, " (wnętrze z osiedla, nowa bryła; owner 7.12) | X1130, wschód", PrzesuniecieBoks1, 90f, false, BoksPlac, 0f, 0f, "SALA BOKSERSKA", "boks1",
-              Boks1Strona, 0f, PlacBoks1, null, ParkingBoks1, null);
+        if (BraxBoks1Montaz.Wstaw(parent)) Zbudowane++;
         Jedna(parent, NazwaBoks2, " (wnętrze z osiedla, nowa bryła; owner 7.12) | Z70, nad promenadą", PrzesuniecieBoks2, 0f, false, BoksPlac, 0f, 0f, "SALA BOKSERSKA", "boks2",
               Boks2Strona, 0f, PlacBoks2, null, ParkingBoks2, null);
         Debug.Log("MISTRZOWIE_HALE built=" + Zbudowane + "/3 arena plot " + Opis(PlacAreny) + " avenue " + Opis(AlejaAreny) + " car park " + Opis(ParkingAreny) + " road " + Opis(DrogaAreny)
-                  + " boxing 1 " + Opis(PlacBoks1) + " car park " + Opis(ParkingBoks1) + " boxing 2 " + Opis(PlacBoks2) + " car park " + Opis(ParkingBoks2)
-                  + " camp equipment placed=" + BraxChampionsSprzetObozu.Postawione + "/4 treadmills working=" + BraxChampionsSprzetObozu.Dzialajace + "/2"
+                  + " boxing 1 " + Opis(BraxBoks1Montaz.Plac) + " car park " + Opis(BraxBoks1Montaz.Parking) + " boxing 2 " + Opis(PlacBoks2) + " car park " + Opis(ParkingBoks2)
+                  + " camp equipment placed=" + BraxChampionsSprzetObozu.Postawione + " treadmills working=" + BraxChampionsSprzetObozu.Dzialajace
                   + " mouths: Z330 x " + ArenaWjazdX.ToString("F1") + ", X1130 z " + Boks1WjazdZ.ToString("F1") + ", Z70 x " + Boks2WjazdX.ToString("F1"));
     }
 

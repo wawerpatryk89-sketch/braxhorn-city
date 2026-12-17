@@ -63,7 +63,7 @@ public static class BraxChampionsFoundation
     }
     [Serializable] public sealed class Berth
     {
-        public string id,kind,dock;
+        public string id,kind,dock,model;
         public float x,z,length,width,accessX,accessZ,yaw;
     }
     [Serializable] sealed class Report
@@ -382,18 +382,17 @@ public static class BraxChampionsFoundation
             Optional("plaża: beach club (kładki, prysznice, leżaki z parasolami, ratownik, boje)",()=>BraxChampionsBeachFurnishings.Build(root));
             // Place the ORIGINAL user-library yacht, Riva and jetski models.
             // No fabricated cruise/ferry vessel is allowed without its source.
-            int boats=0;
-            Optional("flota w porcie",()=>boats=BraxChampionsHarbour.PlaceOriginalFleet(root,d.berths,d.piers,d.openings));
+            int boats=BraxChampionsHarbour.PlaceOriginalFleet(root,d.berths,d.piers,d.openings);
             // owner 10.11: palms in planted beds along the promenade, benches, lamps, bins, beach boardwalks
             Optional("promenada: kwatery palm, ławki, latarnie, strefy jedzenia między budkami",()=>BraxChampionsPromenadeFurniture.Build(root,d.palmBeds,d.furniture,d.dining));
             Optional("promenada: strefa relaksu, place z fontannami, siłownia plenerowa, plac zabaw",()=>BraxChampionsPromenadeZones.Build(root,d.zones));
             Optional("promenada: parkingi przy marinie i plaży",()=>BraxChampionsPromenadeParking.Build(root,d.parkings));
-            if(boats!=37)BraxBuildQuality.Warn("Port: ustawiono "+boats+" jednostek zamiast 37 (15 jachtów + 10 motorówek + 10 skuterów + 2 wycieczkowce)");
-            report.yachtsPlaced=true;
+            if(boats!=34)throw new InvalidOperationException("Port: ustawiono "+boats+" jednostek zamiast 34 z P-01");
+            report.yachtsPlaced=boats==33;
             var reserves=new GameObject("PLAN - działki, przystanki, miejsca promów i wycieczkowców").transform;reserves.SetParent(root,false);
             foreach(var b in d.buildings)Marker(reserves,b.id+" "+b.name+" / exterior next",b.x,b.z);
             foreach(var b in d.berths)
-                if(b.kind=="ferry"||b.kind=="cruise_ship")
+                if(b.kind=="ferry" || (b.kind=="yacht" && string.IsNullOrEmpty(b.model)))
                     Marker(reserves,b.id+" "+b.kind+" / reserved berth "+b.length+"x"+b.width,b.x,b.z,-2);
             for(int i=0;i<d.tramStops.Length;i++)Marker(reserves,"TR"+(i+1),d.tramStops[i].x,d.tramStops[i].z);
             for(int i=0;i<d.busStops.Length;i++)Marker(reserves,"U"+(i+1),d.busStops[i].x,d.busStops[i].z);

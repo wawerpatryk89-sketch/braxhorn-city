@@ -39,8 +39,8 @@ public static class BraxChampionsWiezowce
         new Tower{id="T10",name="MEDIA",x=725,z=570,yaw=180f,shape=Shape.Ellipse,floors=34},
         new Tower{id="T12",name="KLUB / BIURA",x=610,z=465,yaw=0f,shape=Shape.Stacked,floors=33},
         new Tower{id="T13",name="USŁUGI / KLUB",x=725,z=465,yaw=0f,shape=Shape.Taper,floors=36},
-        new Tower{id="T15",name="HANDEL / BIURA",x=885,z=280,yaw=180f,shape=Shape.Ellipse,floors=38},
-        new Tower{id="T16",name="RESTAURACJA / BIURA",x=1080,z=175,yaw=270f,shape=Shape.Taper,floors=44},
+        new Tower{id="T15",name="HANDEL / BIURA",x=120,z=450,yaw=90f,shape=Shape.Ellipse,floors=38},
+        new Tower{id="T16",name="RESTAURACJA / BIURA",x=120,z=555,yaw=90f,shape=Shape.Taper,floors=44},
         new Tower{id="T19",name="BIURA / USŁUGI",x=150,z=385,yaw=0f,shape=Shape.Ellipse,floors=35},
     };
     public static readonly string[] Ids={"T08","T09","T10","T12","T13","T15","T16","T19"};
@@ -478,7 +478,7 @@ public static class BraxChampionsWiezowce
     }
 
     // ---------------- the plot: granite plaza over the whole 55 x 55 m, planters, the tower stands on it ----------------
-    // Local -Z faces the entrance. On the eastern plot the 70 m frontage runs along world Z.
+    // Local -Z faces the entrance. T15 i T16 są zwrócone do X70. Front T16 ma 70 m wzdłuż osi Z.
     static float HalfDepth(Tower t)=>t.id=="T15"||t.id=="T16"||t.id=="T19"?25f:PlotHalf;
     static float HalfWidth(Tower t)=>t.id=="T16"?35f:HalfDepth(t);
     static void Site(Tower t)
@@ -510,8 +510,8 @@ public static class BraxChampionsWiezowce
     static Vector4 Apron(Tower t)
     {
         float w=HalfWidth(t),d=HalfDepth(t);
-        if(t.id=="T16")return new Vector4(t.x+d,1113.022f,t.z-w,t.z+w);
-        if(t.id=="T15")return new Vector4(t.x-w,t.x+w,t.z+d,313.022f);
+        // X70, 10 m do krawężnika oraz 7 m chodnika. Zaczynamy dokładnie za chodnikiem.
+        if(t.yaw==90f)return new Vector4(87f,t.x-d,t.z-w,t.z+w);
         return t.yaw==180f?new Vector4(t.x-w,t.x+w,t.z+d,SidewalkNorthZ):new Vector4(t.x-w,t.x+w,SidewalkSouthZ,t.z-d);
     }
     public static List<Vector4> Forecourts()
@@ -526,7 +526,7 @@ public static class BraxChampionsWiezowce
     static void Forecourt(Tower t)
     {
         var a=Apron(t);
-        float depth=t.id=="T16"?a.y-a.x:a.w-a.z;
+        float depth=t.yaw==90f?a.y-a.x:a.w-a.z;
         float halfX=HalfWidth(t),halfZ=HalfDepth(t);
         if(depth<2f)return;
         W.Grupa=outside;W.Wnetrze=false;

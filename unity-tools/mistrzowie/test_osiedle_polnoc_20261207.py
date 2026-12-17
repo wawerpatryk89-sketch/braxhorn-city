@@ -19,7 +19,7 @@ import layout  # noqa: E402
 K = layout.K
 # the estate's own layout (BraxClaudeOsiedle.cs)
 X0, X1, PARK_Z0, SOUTH_Z, AXIS_X, STREET_Z = -114.0, 114.0, -150.0, -236.0, -20.0, -193.0
-CARRIAGE, KERB, GREEN, WALK = 3.5, .2, .7, 2.3
+CARRIAGE, KERB, GREEN, WALK = 1.5*2.13*K, .2, .7, 2.3
 HALF = CARRIAGE + KERB + GREEN + WALK
 
 
@@ -69,14 +69,14 @@ class Plan(unittest.TestCase):
             self.assertIn(r, layout.MOUTH_CUTS)
         self.assertIn(layout.OSIEDLE_POLNOC_MOUTHS[0], layout.DRIVE_MOUTHS)
         self.assertEqual(layout.OSIEDLE_POLNOC_MOUTHS[0][0], "OSIEDLE_POLNOC")
-        self.assertIn("public static float PolWjazdu => BraxClaudeOsiedle.OsiedleJezdnia / K + ObrzezeWjazdu;", CITY)
+        self.assertIn("public static float PolWjazdu => BraxClaudeOsiedle.PasPolnoc / K + ObrzezeWjazdu;", CITY)
         self.assertIn("u0 = DojazdX - PolWjazdu, u1 = DojazdX + PolWjazdu, R = 3f, depth = ChodnikZ - KrawedzZ935, topEnd = AsfaltY / K, unit = K", CITY)
         mouth = (ED / "BraxChampionsDriveMouth.cs").read_text(encoding="utf-8")
         self.assertIn("Edging=.25f", mouth)
         self.assertIn("float trim=s.ciagly?0f:Edging;", mouth)
         self.assertIn("float a=s.u0+trim,b=s.u1-trim;", mouth)
         self.assertNotIn("ciagly = true", CITY.split("id = \"OSIEDLE PÓŁNOC street mouth", 1)[1].split("}, asfalt", 1)[0])
-        self.assertAlmostEqual((mw - 2 * const("ObrzezeWjazdu")) * K, 7.0)
+        self.assertAlmostEqual((mw - 2 * const("ObrzezeWjazdu")) * K, 2*CARRIAGE)
 
     def test_clear_of_the_other_mouths_and_stops_on_z935(self):
         m = layout.OSIEDLE_POLNOC_MOUTHS[0]
@@ -106,7 +106,7 @@ class Plan(unittest.TestCase):
 
 class Domy(unittest.TestCase):
     def test_thirteen_finished_villas_by_the_estates_own_code(self):
-        self.assertIn("Guard(dom, () => Villa(index, u0, u0 + w, front, dir, label: dom, forSale: true, leftFence: k == 0));", BRIDGE)
+        self.assertIn("Guard(dom, () => Villa(index, u0, u0 + w, front, dir, label: dom, forSale: true, leftFence: k == 0, wjazdyPolnocy: wjazdy));", BRIDGE)
         self.assertIn("if (rep.villas == przed + 1) domy.Add(gt);", BRIDGE)
         self.assertLess(CITY.index("domy[i].name = NazwaDomu"), CITY.index("domy.RemoveAll(t => !t)"))
         rows = re.findall(r"Rzad\(([^;]+), (\d), (north|south), (-?1)f\);", BRIDGE)
@@ -170,7 +170,8 @@ class Telewizory(unittest.TestCase):
 class Teren(unittest.TestCase):
     def test_turned_to_face_the_city(self):
         self.assertIn("return CzescDlaMiasta(nazwa, przesuniecie, obrot, () =>", BRIDGE)
-        self.assertIn("float obrot = 180f, int pierwszyDom = 0)", BRIDGE)          # the north estate: the default half turn
+        self.assertIn("float obrot = 180f, int pierwszyDom = 0, bool polnoc = false)", BRIDGE)          # north uses the default half turn and explicitly enables its own houses
+        self.assertIn("BraxClaudeOsiedle.ChodnikPrzystanku, domy, polnoc: true);", CITY)
         # the gate (the estate's north, z -150) is the side nearest the city (the lowest world z)
         _, _, pz = move()
         self.assertLess(pz - PARK_Z0, pz - SOUTH_Z)
@@ -182,7 +183,7 @@ class Teren(unittest.TestCase):
         self.assertGreaterEqual(zapas, 33 + 10)                        # the far land's triangles there are up to ~33 m
         self.assertGreater(const("ZapasTerenu"), zapas)                # the lawn's rim lies under unpressed land (>= 1.9 m)
         self.assertGreater(const("PolTerenu") - X1, zapas)
-        self.assertIn("return (p.y - .02f - 1f) / K;", CITY)
+        self.assertIn("return (p.y + BraxClaudeOsiedle.DnoOsiedla - .4f) / K;", CITY)
         self.assertIn("if (Mathf.Abs(wx - p.x) >= BraxClaudeOsiedle.OsiedlePolX + DociskZapas) return float.PositiveInfinity;", CITY)
         self.assertIn("BraxChampionsHorizon.Docisk = (x, z) => Mathf.Min(poprzedni != null ? poprzedni(x, z) : float.PositiveInfinity, Docisk(x, z));", CITY)
         horizon = (ED / "BraxChampionsHorizon.cs").read_text(encoding="utf-8")
@@ -190,7 +191,7 @@ class Teren(unittest.TestCase):
 
     def test_the_press_reaches_the_builds_second_process(self):
         b = (ED / "BraxChampionsBuild.cs").read_text(encoding="utf-8")
-        self.assertIn("public bool dociskOsiedlePolnoc,dociskOsiedleMorze,dociskDomWawerow;", b)
+        self.assertIn("public bool dociskOsiedlePolnoc,dociskDomWawerow;", b)
         self.assertIn("c.dociskOsiedlePolnoc=BraxChampionsOsiedlePolnoc.DociskUstawiony;", b)
         self.assertIn("if(c.dociskOsiedlePolnoc){var q=d;d=(x,z)=>Mathf.Min(q!=null?q(x,z):float.PositiveInfinity,BraxChampionsOsiedlePolnoc.Docisk(x,z));}", b)
         order = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")

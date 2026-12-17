@@ -1,0 +1,137 @@
+{
+  "FloraLeaves.shader": {
+    "sha256": "261bb9fd61103677872b24f08dff8b03acf8c36ba0d6971f2dcf2f7a27197b52"
+  },
+  "Flora32.json": {
+    "sha256": "3847eae131a97ed6363533c6d30cd877f6945d76a9bfd1c63962e061566d9376"
+  },
+  "Models/Areca_Near.fbx": {
+    "sha256": "157e623d718269ba66b8020b0672ad87fecca8c8f1ee30371ba32ac052456cd6"
+  },
+  "Models/Areca_Mid.fbx": {
+    "sha256": "a7337480ad6ee7a83b886ae59919818cb302048ca60569ab65766495cf3d196d"
+  },
+  "Models/Areca_Far.fbx": {
+    "sha256": "099ffb5c4f623cbecf2f282bbe02769efe2c1e9a7b0d73c0d6342f7e5e6074b3"
+  },
+  "Models/Betula_Near.fbx": {
+    "sha256": "aff0944cd27a7ab484aedd37a3d74240765204c4805574fcb79578b385373c94"
+  },
+  "Models/Betula_Mid.fbx": {
+    "sha256": "f4476f59ecabb41a57b2483cf09317ac54c38b48c0cf616fc812d34dbec57a04"
+  },
+  "Models/Betula_Far.fbx": {
+    "sha256": "1b3b3046f0e3dc573f64ec3f2ba1beb9435699cacd6ce4669e2d8f69f605005c"
+  },
+  "Models/Sakura_Near.fbx": {
+    "sha256": "98e43ec34776a3dccde732fdc8bc8d28162465303db8f7f36cbb2a4d0a30b8e0"
+  },
+  "Models/Sakura_Mid.fbx": {
+    "sha256": "b9850e6f87b93fc56c0c155915e6300d2f2466ade3d132725199d3598010f7b3"
+  },
+  "Models/Sakura_Far.fbx": {
+    "sha256": "de15d88d70e264de4d2c3eaec0902de0c60c75b8e9f074b6c404aca38aa9bf45"
+  },
+  "Models/Lavandula_Near.fbx": {
+    "sha256": "c7a38a1726ec6c7908436a568744f32d1748cd4ab2cb7d9ecbee95685bdd3c3a"
+  },
+  "Models/Lavandula_Mid.fbx": {
+    "sha256": "722036f26fe68ddf5764dec807a65a274805cf64073c7662b2c59fd8a777acc4"
+  },
+  "Models/Lavandula_Far.fbx": {
+    "sha256": "a8e660df95186cad3deffccba89b1c9a14f547be813e2a8f755cfe08bd01cd31"
+  },
+  "Models/Hydrangea_Near.fbx": {
+    "sha256": "722ca14b3feba54c6a9a0105ea7ab71d42fe0bd14f09761a2d093782d1dd573b"
+  },
+  "Models/Hydrangea_Mid.fbx": {
+    "sha256": "b94e02bc5d43dc0660a3f6835d5514e34f27abb80da04485615673676b70e80b"
+  },
+  "Models/Hydrangea_Far.fbx": {
+    "sha256": "ed7f378482c43c46c55e2a63f411b9f8c5c568dd3c95268c9203970573af6fac"
+  },
+  "Textures/Birch.jpg": {
+    "sha256": "3452cb45dde1858fb10b8b46a81590d0299c49b136c2268e9fe5f5a2d0b888f6",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Birch_N.jpg": {
+    "sha256": "494a8d7aa85a6b623f6db262e84aadae3a313a03c23ac2959b95b07d00c505cf",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Blades.jpg": {
+    "sha256": "b4c36f3f5ab1fff15f8d652ab9c6082e658336ae86b9f0f5f3e29690d9328910",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Blades_N.jpg": {
+    "sha256": "04e3d284c48c4460a6b60a01395368620ccd172e28103b8a26597623e1ffbb7f",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Flowers.png": {
+    "sha256": "fde65ef8fdf022521b43652e09466b771af1c9b3630383dc822cbd2c55b79755",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Flowers_N.jpg": {
+    "sha256": "70651c021c6a7c63fb731c061fdb47b056b858dd33201edc148313a3d03241ef",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Phoenix.png": {
+    "sha256": "ae210ed02af09e1179ea1cceb3b6f46f8e789b380c98e7416e5a2cf326f1f3ee",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Phoenix_N.jpg": {
+    "sha256": "22f78947e27255e7b9fc9af4c797ed567f85525147ad61ab7a7dd749c594ec0d",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/TreeLeaf.png": {
+    "sha256": "75a27175c5ed5b17d07c52b6884be79e7a8329c512bdaf70ed8449b2276c246a",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/TreeLeaf_N.jpg": {
+    "sha256": "bbf29f25baff4d65a3d5840fbfd35256cda0c2cff001060c7cd07d067d3c531e",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/sakura_bark.jpg": {
+    "sha256": "b01a0d6ffaca341e5e8806cac2b1594e5d28177be06767d31aa04c1536b8fffe",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/sakura_bark_N.jpg": {
+    "sha256": "d14fb8263319f92a03749cd6e8c12696717c7745077a0f61f58357372f7fbfd8",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  }
+}

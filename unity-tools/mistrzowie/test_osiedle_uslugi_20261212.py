@@ -157,20 +157,14 @@ class EstateServices(unittest.TestCase):
             u.prepare(self.archive, self.out)
         self.assertFalse(list(self.out.glob("*.gltf")))
 
-    def test_import_failure_keeps_existing_r1_generation_and_reports_source(self):
+    def test_legacy_export_is_not_used_by_city(self):
         editor = u.ROOT/"unity-city/Assets/Editor/Mistrzowie"
         cs = (editor/"BraxChampionsSzpitalPolicja.cs").read_text()
-        self.assertLess(cs.index('Ustaw("komisariat"'), cs.index("Zbudowane = 2"))
-        self.assertLess(cs.index("DestroyImmediate(para.gameObject)"), cs.index("return ZbudujR1(parent)"))
         self.assertIn("BraxRegionTylyB.BudynkiZachodu", cs)
-        self.assertIn("PoliceInterior(estate", cs)
-        self.assertIn("SprawdzUsluge(t, plac, id)", cs)
-        self.assertIn("SzyldyBudynkowA(estate, physics, id)", cs)
+        self.assertNotIn("UslugaMistrzow", cs)
         checks = (editor/"BraxChampionsZOsiedla.cs").read_text()
-        self.assertIn("BraxChampionsSzpitalPolicja.SprawdzUsluge", checks)
-        self.assertIn('bool uslugiR2 = uslugi && uslugi.name.Contains(" | Osiedle A,");', checks)
-        self.assertRegex(checks, r'if \(braki.Count == 0 && uslugiR2\)\s+Debug.Log\("MISTRZOWIE_OSIEDLE_OK ')
-        self.assertRegex(checks, r'else if \(braki.Count == 0\)\s+Debug.Log\("MISTRZOWIE_OSIEDLE_ZASTEPCZE_R1 ')
+        self.assertNotIn("uslugiR2", checks)
+        self.assertIn('uslugi.name.Contains(" | R1, Z935")', checks)
         self.assertEqual(checks.count('"MISTRZOWIE_OSIEDLE_OK '), 1)
 
 

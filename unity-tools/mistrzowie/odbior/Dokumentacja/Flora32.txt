@@ -1,0 +1,36 @@
+BRAXHORN CITY • Miasto Mistrzów • Zieleń klubu
+
+Źródłem nasadzeń jest autorski katalog BRAXHORN_Drzewa_i_Rosliny_32.zip w wersji 1.1 z 15 grudnia 2026 r.
+SHA-256 archiwum   59794bc616870c96a6550f4681be449450bdb2d9606bb673fec4727e917a224c
+SHA-256 źródłowego pliku Blender   91d7773cc4e7faef859d56175427fd640a9dfd446b78aca89a32bba915bb8359
+
+Geometria i atlasy powstały dla BRAXHORN CITY. Kora i próbki liści korzystają też z zasobów Poly Haven. Oryginalny wykaz zestawu z odsyłaczami licencyjnymi znajduje się poniżej. Niektóre źródła dotyczą tylko innych gatunków pełnego katalogu lub jego dawnych wizualizacji.
+
+W wariancie dla klubu użyto wybranych siatek i współdzielonych tekstur. Obrazy liści z kanałem alfa i atlas Blades mają do 1024 px, a pozostałe obrazy do 512 px. Materiały dostosowano do eksportu glTF z mapą koloru, mapą normalnych i stałą chropowatością. Dla wycinanych liści zachować dwustronność i próg 0,41. Drzewa i rośliny są statyczne. Nie generować dla liści pełnych kolizji siatkowych.
+
+Nazwy siatek Flora32_Gatunek_LOD0, LOD1 i LOD2 odpowiadają źródłowym wariantom Near, Mid i Far. Numer wskazuje użyty wariant geometrii. Kilka wariantów w katalogu źródłowym nie oznacza automatycznego przełączania poziomów w grze. Jeżeli montaż wymaga wymiany osadzonej siatki na prefab Unity z grupą LOD, zachować jej lokalny punkt u podstawy, skalę i obrót oraz usunąć zdublowaną kopię w tym samym miejscu. Oryginalna paczka zawiera w tym celu trzy warianty FBX na gatunek i skrypt Flora32Builder dla Built-in.
+
+Sprawdzono sumy SHA-256 wszystkich 161 pozycji źródłowego wykazu. W pomocniczym eksporcie glTF potwierdzono współrzędne UV, obwiednie i liczby trójkątów 96 siatek oraz 19 materiałów, 38 map i 8 masek w pełnym katalogu. W modelu klubu liczby wynikają z doboru roślin. Docelowy wygląd i koszt renderowania wymagają kontroli w grze.
+
+BRAXHORN CITY   /   Materiały Poly Haven
+https://polyhaven.com/license
+
+Kora i próbki liści
+https://polyhaven.com/a/bark_brown_02
+https://polyhaven.com/a/island_tree_02
+https://polyhaven.com/a/palm_tree_bark
+https://polyhaven.com/a/bark_willow_02
+https://polyhaven.com/a/japanese_camphor_bark
+https://polyhaven.com/a/palm_bark
+https://polyhaven.com/a/jolcham_oak_bark_01
+https://polyhaven.com/a/pine_bark
+https://polyhaven.com/a/sakura_bark
+
+Tła i otoczenie na renderach
+https://polyhaven.com/a/grass_ground
+https://polyhaven.com/a/hilly_terrain_01
+https://polyhaven.com/a/lake_pier
+https://polyhaven.com/a/coast_sand_02
+https://polyhaven.com/a/concrete_pavers_02
+https://polyhaven.com/a/brick_wall_001
+https://polyhaven.com/a/park_dirt

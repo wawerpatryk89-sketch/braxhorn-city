@@ -250,7 +250,7 @@ class Wiring(unittest.TestCase):
         sys.path.insert(0, str(TOOLS))
         import layout
         self.assertEqual(len(layout.TOWER_WALKS), 9)
-        for tid, walk in {"T15": (882,305,6,8), "T16": (1105,172,8,6), "T19": (147,347,6,13)}.items():
+        for tid, walk in {"T15": (87,447,8,6), "T16": (87,552,8,6), "T19": (147,347,6,13)}.items():
             self.assertIn(walk, layout.TOWER_WALKS)
             t = TOWERS[tid]
             a = math.radians(t["yaw"])

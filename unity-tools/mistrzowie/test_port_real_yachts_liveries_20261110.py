@@ -45,7 +45,14 @@ class RealSizeYachts(unittest.TestCase):
         import port_layout as pl
         yachts = [b for b in pl.BERTHS if b["kind"] == "yacht"]
         self.assertEqual(len(yachts), 15)
-        self.assertTrue(all(b["length"] == pl.YACHT_LEN for b in yachts))
+        occupied=[b for b in yachts if b["model"]]
+        self.assertEqual(len(occupied),11)
+        self.assertEqual(len({b["model"] for b in occupied}),11)
+        self.assertEqual([b["id"] for b in yachts if not b["model"]],["J12","J13","J14","J15"])
+        for b in occupied:
+            self.assertEqual(b["length"], pl.FLOTA[b["id"]]["length"])
+            self.assertEqual(b["width"], pl.FLOTA[b["id"]]["width"])
+        self.assertIn("WstawV6(boats,berths)",(ED/"BraxChampionsHarbour.cs").read_text())
         fingers = [p for p in pl.PIERS if p["id"].startswith("YACHT_") and "_FINGER_" in p["id"]]
         self.assertEqual(len(fingers), 17)
         self.assertTrue(all(abs(p["w"] - 30.0) < 1e-6 and abs(p["d"] - 2.0) < 1e-6 for p in fingers))
@@ -130,7 +137,8 @@ class CruiseShipB(unittest.TestCase):
     def test_berth_real_size_bow_to_sea(self):
         import port_layout as pl
         w = [b for b in pl.BERTHS if b["id"] == "W01"][0]
-        self.assertEqual((w["length"], w["width"], w["yaw"]), (289.4, 33.4, 180.0))
+        self.assertEqual((w["length"], w["width"], w["yaw"]), (174.13, 31.06, 180.0))
+        self.assertEqual(w["model"], "PM_DIVINA")
         x0, z0, x1, z1 = pl.hull(w).bounds
         self.assertAlmostEqual(x0, 1121.0, places=3)     # 1.0 m off the quay's east face (on the fenders)
         self.assertAlmostEqual(z1, -152.0, places=3)     # stern 2 m off the promenade wall
@@ -138,7 +146,7 @@ class CruiseShipB(unittest.TestCase):
     def test_generator(self):
         h = (ED / "BraxChampionsHarbour.cs").read_text(encoding="utf-8")
         self.assertIn('public const string CruiseShipFile="cruise_ship_innerscene.glb";', h)
-        self.assertIn('if(bay.kind=="cruise_ship"&&bay.id=="W01"){placed+=PlaceCruiseShip(boats,bay);continue;}', h)
+        self.assertNotIn('if(bay.kind=="cruise_ship"&&bay.id=="W01"){placed+=PlaceCruiseShip(boats,bay);continue;}', h)
         self.assertIn("root.transform.rotation=Quaternion.Euler(0,bay.yaw,0);           // bow (+z of the root) to the open sea", h)
         self.assertIn('t.name=="Anchors"', h)                       # the bow is found by its anchors, not assumed
         self.assertIn('Cruise ship B is not its real 289.4 m', h)

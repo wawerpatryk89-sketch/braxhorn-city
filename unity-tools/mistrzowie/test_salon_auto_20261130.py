@@ -33,7 +33,7 @@ class Dzialka(unittest.TestCase):
             overlap = min(x1, gx + gw) - max(x0, gx) > 1e-6 and min(z1, gz + gd) - max(z0, gz) > 1e-6
             self.assertFalse(overlap, (gx, gz, gw, gd))
         self.assertGreater(z0, 245)
-        # The gallery leaves T14 to the showroom and T15 / T16 to the tower builder.
+        # Zachowaj wolne pola przy galerii i dotychczasową działkę salonu.
         # Compare the local cut-outs with the registered plots in world coordinates.
         g1 = (ED / "BraxChampionsG1.cs").read_text(encoding="utf-8")
         plots = re.search(r"G1Towers\s*=\s*\{([^}]+)\}", g1).group(1)
@@ -48,9 +48,12 @@ class Dzialka(unittest.TestCase):
             if lot["id"] in ("T14", "T15", "T16"):
                 x, z, w, d = (lot[k] for k in ("x", "z", "w", "d"))
                 expected[lot["id"]] = (x - w / 2, x + w / 2, z - d / 2, z + d / 2)
-        self.assertCountEqual(blocks, expected.values())
-        self.assertEqual(expected["T15"], (860, 910, 255, 305))
-        self.assertEqual(expected["T16"], (1055, 1105, 140, 210))
+        self.assertCountEqual(blocks, [expected["T14"], (860,910,255,305), (1055,1105,140,210)])
+        for tid in ("T15", "T16"):
+            self.assertLess(expected[tid][1], 817)
+            self.assertNotIn(expected[tid], blocks)
+        self.assertEqual(expected["T15"], (95, 145, 425, 475))
+        self.assertEqual(expected["T16"], (95, 145, 520, 590))
         for name, (a, b, c, d) in expected.items():
             if name == "T14":
                 self.assertTrue(x0 <= a < b <= x1 and z0 <= c < d <= z1)

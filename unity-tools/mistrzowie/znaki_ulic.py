@@ -10,7 +10,7 @@ publiczna, pobiera je znaki_pl.py przed Unity):
   - D-18 "parking" przy wjeździe na oba parkingi promenady (z ulicy Z-70), licem do jadących na wschód.
 Znak stoi tylko na chodniku miasta (zone == 'paving'); inaczej go nie ma (raport w teście).
 """
-from layout import Z_ROADS
+from layout import Z_ROADS, SLUZBY_STRIPS
 
 SIGN_BEFORE = 3.2
 SIGN_SIDE = 10.6
@@ -45,4 +45,8 @@ def signs(crossings, signal_junctions, parkings=(), zone=None):
         if zone is not None and zone(x, z) != 'paving':
             continue
         out.append(dict(x=round(x, 3), z=round(z, 3), fx=-1, fz=0, typy=['D-18']))
+    for x0, z0, width, depth in SLUZBY_STRIPS:
+        x, z = x0 - D18_BEFORE, z0 + depth + 10 - SIGN_SIDE
+        if zone is None or zone(x, z) == 'paving':
+            out.append(dict(x=x, z=round(z, 3), fx=-1, fz=0, typy=['D-18']))
     return out
