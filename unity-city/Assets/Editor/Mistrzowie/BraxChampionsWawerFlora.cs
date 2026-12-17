@@ -89,8 +89,7 @@ namespace Braxhorn.Flora32
                 ti.mipMapsPreserveCoverage = true;
                 ti.alphaTestReferenceValue = Threshold;
             }
-            ti.SaveAndReimport();
-            return Load<Texture2D>(path);
+            return Flora32Textures.Import(ti);
         }
 
         static Material MakeMat(string dir, string tag, Shader lit, Shader leaves)

@@ -8,6 +8,31 @@ using Object = UnityEngine.Object;
 
 namespace Braxhorn.Flora32
 {
+    internal static class Flora32Textures
+    {
+        // #122: Unity zaimportowało Blades.jpg, ale odczyt jako Texture2D zwrócił null.
+        // Zapisz profil wybrany dla danej mapy i przebuduj tylko jej artefakt.
+        internal static Texture2D Import(TextureImporter importer)
+        {
+            string path = importer.assetPath;
+            importer.textureShape = TextureImporterShape.Texture2D;
+            AssetDatabase.WriteImportSettingsIfDirty(path);
+            AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport |
+                                            ImportAssetOptions.ForceUpdate);
+            var texture = AssetDatabase.LoadAssetAtPath<Texture2D>(path);
+            if (texture) return texture;
+
+            // Po odtworzeniu Library sprawdź też główny obiekt, jak dla map PBR T11.
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            var main = AssetDatabase.LoadMainAssetAtPath(path);
+            if (main is Texture2D restored && restored) return restored;
+            throw new InvalidOperationException("Flora32: nie można wczytać Texture2D " + path +
+                " guid=" + AssetDatabase.AssetPathToGUID(path) +
+                " mainAsset=" + (main ? main.GetType().FullName : "NULL") +
+                " fileExists=" + System.IO.File.Exists(path));
+        }
+    }
+
     internal static class Flora32Builder
     {
         const string Root = "Assets/Braxhorn/Flora32";
@@ -59,8 +84,7 @@ namespace Braxhorn.Flora32
                 ti.mipMapsPreserveCoverage = true;
                 ti.alphaTestReferenceValue = Threshold;
             }
-            ti.SaveAndReimport();
-            return Load<Texture2D>(path);
+            return Flora32Textures.Import(ti);
         }
 
         static Material MakeMat(string dir, string tag, Shader lit, Shader leaves)
@@ -165,6 +189,12 @@ namespace Braxhorn.Flora32
 
         public static void Posadz(Transform rodzic,int nr)
         {
+            BraxChampionsFoundation.Optional("Flora32 | " + rodzic.name + " | " + nr,
+                () => PosadzGrupe(rodzic, nr));
+        }
+
+        static void PosadzGrupe(Transform rodzic, int nr)
+        {
             var plan = JsonUtility.FromJson<Plan>(Load<TextAsset>(nr==10?"Promenada.json":"Wille.json").text);
             var katalog = JsonUtility.FromJson<Manifest>(Load<TextAsset>("Flora32.json").text);
             var k = BraxClaudeOsiedle.K;
@@ -197,6 +227,7 @@ namespace Braxhorn.Flora32
                 if (grupa.childCount!=(nr==10?28:nr==0?30:13))
                     throw new InvalidOperationException("Niepełna zieleń przy "+rodzic.name);
                 grupa.SetParent(rodzic,true);
+                Debug.Log("MM_FLORA32 group=" + nr + " plants=" + grupa.childCount);
             }
             catch
             {

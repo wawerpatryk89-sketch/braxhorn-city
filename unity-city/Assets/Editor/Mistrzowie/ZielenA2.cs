@@ -65,8 +65,7 @@ namespace Braxhorn.Mistrzowie
                 ti.mipMapsPreserveCoverage = true;
                 ti.alphaTestReferenceValue = Threshold;
             }
-            ti.SaveAndReimport();
-            return Load<Texture2D>(path);
+            return Braxhorn.Flora32.Flora32Textures.Import(ti);
         }
 
         static Material MakeMat(string dir, string tag, Shader lit, Shader leaves)
