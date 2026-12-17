@@ -201,7 +201,7 @@ class Machines(unittest.TestCase):
     def test_github_job_graph_single_full_path(self):
         values={'inputs':dict(etap='apk',pelne_zapisy=True,wznow_po_110=False,commit='f'*40),
                 'github':dict(event_name='workflow_dispatch',ref='refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105'),
-                'needs':{'prepare-part1':{'result':'skipped'},'prepare-player':{'result':'skipped'}}}
+                'needs':{'source-tests': {'result': 'success'}, 'prepare-part1':{'result':'skipped'},'prepare-player':{'result':'skipped'}}}
         self.assertTrue(decision(" ".join(JOBS["mm-import"]["if"].splitlines()),values))
         self.assertFalse(decision(JOBS['exploration-apk']['if'],values))
         for stage in m.STAGES:

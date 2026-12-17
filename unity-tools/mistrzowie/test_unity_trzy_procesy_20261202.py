@@ -122,6 +122,10 @@ class Workflow(unittest.TestCase):
             out = tmp / "out.txt"
             env = dict(os.environ, GITHUB_OUTPUT=str(out), RUNNER_TEMP=str(tmp), LIMIT_ZADANIA_MIN="355",
                        LIMIT_KROKU_MIN="285", ZAPISY_MIN="40", RESZTA_MIN="140", START_ZADANIA=str(int(time.time())))
+            # This tests the deadline, never allocate a real swap file on the test host.
+            (tmp / "df").write_text("#!/bin/sh\necho Avail\necho 21474836480\n")
+            (tmp / "df").chmod(0o755)
+            env["PATH"] = str(tmp) + os.pathsep + env["PATH"]
             (tmp / "unity-city/Assets").mkdir(); (tmp / "unity-city/ProjectSettings").mkdir()
             subprocess.run(["bash", "-euo", "pipefail", "-c", run_block("Termin kroku Unity i reguła etapów")], cwd=tmp, env=env, check=True,
                            capture_output=True)

@@ -113,9 +113,16 @@ concurrency:
   group: mistrzowie-apk${{ (inputs.etap == 'biblioteka' || inputs.etap == 'klasyki') && format('-{0}', inputs.etap) || '' }}
   cancel-in-progress: false
 jobs:
+  source-tests:
+    if: ${{ inputs.etap == 'apk' && inputs.recovery_run == '' && github.event_name != 'push' }}
+    uses: ./.github/workflows/mistrzowie-a1-t11-source-preflight.yml
+    permissions:
+      contents: read
+    secrets:
+      BRAXHORN_KEYSTORE_PASS: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
   exploration-apk:
-    needs: [prepare-part1, prepare-player]
-    if: ${{ !cancelled() && !(inputs.pelne_zapisy && inputs.etap == 'apk' && !inputs.wznow_po_110 && github.event_name == 'workflow_dispatch') && (needs.prepare-part1.result == 'skipped' || needs.prepare-part1.result == 'success') && (needs.prepare-player.result == 'skipped' || needs.prepare-player.result == 'success') && github.event_name != 'push' && inputs.recovery_run == '' && inputs.etap != 'aktualizacja' && inputs.etap != 'biblioteka' && inputs.etap != 'klasyki' }}
+    needs: [source-tests, prepare-part1, prepare-player]
+    if: ${{ !cancelled() && (inputs.etap != 'apk' || needs.source-tests.result == 'success') && !(inputs.pelne_zapisy && inputs.etap == 'apk' && !inputs.wznow_po_110 && github.event_name == 'workflow_dispatch') && (needs.prepare-part1.result == 'skipped' || needs.prepare-part1.result == 'success') && (needs.prepare-player.result == 'skipped' || needs.prepare-player.result == 'success') && github.event_name != 'push' && inputs.recovery_run == '' && inputs.etap != 'aktualizacja' && inputs.etap != 'biblioteka' && inputs.etap != 'klasyki' }}
     # Both #61 attempts on Ubuntu 24.04 landed on a copy-on-write root without a separate swap disk.
     # Use another supported x64 runner image and keep the early swap-disk check.
     runs-on: ubuntu-22.04
@@ -2012,8 +2019,9 @@ jobs:
   # One continuation for the approved repair of #108. Never rerun failed generation.
   # Expensive import and scene generation have a separate six-hour runner.
   prepare-part1:
+    needs: [source-tests]
     if: >-
-      ${{ github.event_name == 'workflow_dispatch' && inputs.wznow_po_110 && inputs.etap == 'apk' &&
+      ${{ needs.source-tests.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.wznow_po_110 && inputs.etap == 'apk' &&
           inputs.commit == github.sha && github.actor != 'github-actions[bot]' && inputs.recovery_run == '' &&
           !inputs.bez_aut_sluzb && !inputs.kontrola_tras && !inputs.zdjecia &&
           github.ref == 'refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105' }}
@@ -2190,8 +2198,9 @@ jobs:
   # Independent machine; retry only failed jobs to reuse the saved export.
   # Fresh worlds only. A single dispatch, independent clocks and authenticated checkpoints.
   mm-import:
+    needs: [source-tests]
     if: >-
-      ${{ github.event_name == 'workflow_dispatch' && inputs.etap == 'apk' && inputs.pelne_zapisy &&
+      ${{ needs.source-tests.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.etap == 'apk' && inputs.pelne_zapisy &&
           !inputs.wznow_po_110 && inputs.recovery_run == '' && github.ref == 'refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360

@@ -1,58 +1,108 @@
-name: Miasto Mistrzow A1 T11 - preflight zrodel, BEZ Unity i APK
+name: Miasto Mistrzów — pełne testy źródeł bez Unity i APK
 
 on:
-  push:
-    branches:
-      - gpt/miasto-mistrzow-kasyno-t11-20261105
-    paths:
-      - .github/workflows/mistrzowie-a1-t11-source-preflight.yml
   workflow_dispatch:
+  workflow_call:
+    secrets:
+      BRAXHORN_KEYSTORE_PASS:
+        required: true
 
 permissions:
   contents: read
 
 jobs:
   static-preflight:
-    if: github.ref == 'refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105'
-    runs-on: ubuntu-latest
-    timeout-minutes: 20
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    env:
+      PYTHONDONTWRITEBYTECODE: "1"
+      DOTNET_CLI_TELEMETRY_OPTOUT: "1"
+      DOTNET_NOLOGO: "1"
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
     steps:
-      - name: Read only checkout without Unity Library or secrets
-        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      - name: Sprawdź gałąź Miasta Mistrzów
+        run: test "$GITHUB_REF" = refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
+          ref: ${{ github.sha }}
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
-            .github/workflows/mistrzowie-apk.yml
-            .github/workflows/mistrzowie-a1-t11-source-preflight.yml
-            unity-city/Assets
-            unity-city/Packages
-            unity-tools/mistrzowie
-            unity-tools/validation
-            unity-tools/updates
-            unity-tools/claude
-            public/assets/cars-src/car_rev.glb
-            public/assets/chars/brax.glb.gz
-            public/assets/tex/brax_color.webp
-            public/assets/tex/brax_normal.webp
-            public/assets/tex/brax_orm.webp
-            public/assets/chars/brax.glb.gz
-            public/assets/tex/brax_color.webp
-            public/assets/tex/brax_normal.webp
-            public/assets/tex/brax_orm.webp
-      - name: Install offline parsing and unit test dependencies
+            /.gitignore
+            /.github/workflows/
+            /docs/zasady/
+            /docs/zlecenia/MISTRZOWIE_PULS_PLAN_20261201.md
+            /docs/zlecenia/plansze/MISTRZOWIE_E1_MURAL_WLASCICIEL_20261110.png
+            /docs/audyty/mistrzowie-apk-90/build-size-90.json
+            /unity-city/Assets/
+            /unity-city/Packages/
+            /unity-city/ProjectSettings/
+            /unity-city/Prywatne/braxhorn-*/
+            /unity-city/Prywatne/mistrzowie-*/
+            /unity-city/Prywatne/miasto_pojazdy.tar.gz.enc
+            /unity-city/Prywatne/osiedle_wnetrza.tar.gz.enc
+            /unity-tools/
+            /public/assets/cars-src/
+            /public/assets/chars/brax.glb.gz
+            /public/assets/tex/brax_*
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: "3.12"
+      - name: Odtwórz zatwierdzone paczki do testów tylko na tej maszynie
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         run: |
-          python3 -m pip install --disable-pip-version-check -r unity-tools/validation/requirements.txt
-          python3 -m pip install --disable-pip-version-check pillow numpy matplotlib shapely
-      - name: Check all C-sharp files syntax, local scopes, names
-        run: python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
-      - name: Run offline Python regression tests
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          test -n "$KLUCZ"
+          python3 unity-tools/mistrzowie/montaz_wlasciciela.py
+          PYTHONPATH=unity-tools/mistrzowie python3 - <<'PY'
+          import tempfile
+          from pathlib import Path
+          import install_owner_media as media
+          for pack in (media.WAWER_B2, media.WAWER_SHOW):
+              with tempfile.TemporaryDirectory() as tmp:
+                  files = media.open_pack(pack, Path(tmp))
+                  if not files:
+                      raise SystemExit('Brak paczki ' + pack)
+                  print(pack, media.stage_wawer_b2(files, media.WAWER_TARGET, pack))
+          PY
+      - name: Przygotuj narzędzia i oryginalną siatkę do testu LOD
+        id: tools
         run: |
-          python3 -m unittest discover -s unity-tools/validation -p 'test_*.py' -v
-          python3 -m unittest discover -s unity-tools/mistrzowie -p 'test_*.py' -v
-          python3 -m unittest discover -s unity-tools/updates -p 'test_content_snapshot.py' -v
-      - name: Check Python syntax
-        run: python3 -m compileall -q unity-tools/mistrzowie unity-tools/validation unity-tools/updates
+          python3 -m pip install -r unity-tools/validation/requirements.txt numpy==2.2.6 shapely==2.1.2 pillow==11.3.0 matplotlib==3.10.7 opencv-python-headless==4.11.0.86 PyYAML==6.0.3 scipy==1.17.0 trimesh==5.2.5 pymeshlab==2025.7.post1
+          if ! command -v ffmpeg; then
+            sudo apt-get update -qq
+            sudo apt-get install -y --no-install-recommends ffmpeg
+          fi
+          dotnet --list-sdks | grep '^8[.]'
+          cd "$RUNNER_TEMP"
+          curl -fsSL --retry 2 https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o lint.tgz
+          echo '8aca8db96f1b94770f1b0d72b6dddcb1ebb8123cb3712530b08cc387b349a3d8  lint.tgz' | sha256sum -c -
+          mkdir -p mm-tools
+          tar xzf lint.tgz -C mm-tools actionlint
+          echo "$RUNNER_TEMP/mm-tools" >> "$GITHUB_PATH"
+          url=https://dl.polyhaven.org/file/ph-assets/Models/gltf
+          curl -fsSL --retry 2 "$url/1k/potted_plant_01/potted_plant_01_1k.gltf" -o potted_plant_01_1k.gltf
+          curl -fsSL --retry 2 "$url/8k/potted_plant_01/potted_plant_01.bin" -o potted_plant_01.bin
+          echo '199e9e3d68f5447142db4066d60ae3f0  potted_plant_01_1k.gltf' | md5sum -c -
+          echo '18377bd8d99b20a8d5fc5cf03cbf94b2  potted_plant_01.bin' | md5sum -c -
+          echo "LZEJSZE_SCAN=$RUNNER_TEMP/potted_plant_01_1k.gltf" >> "$GITHUB_ENV"
+      - name: Kod, GUID, wersja Unity i proces budowy
+        run: |
+          actionlint -shellcheck= -pyflakes= .github/workflows/mistrzowie-{a1-t11-source-preflight,apk}.yml
+          python3 unity-tools/mistrzowie/pipeline.py
+          python3 unity-tools/mistrzowie/verify_estate.py --checkout
+          python3 unity-tools/validation/check_unity_meta_guids.py --champions
+          python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
+          python3 -m compileall -q unity-tools/mistrzowie unity-tools/validation unity-tools/updates
+      - name: Geometria i dostęp do pięciu stacji
+        run: |
+          python3 unity-tools/mistrzowie/build_infrastructure.py
+          python3 unity-tools/mistrzowie/build_exteriors.py
+          python3 unity-tools/mistrzowie/audit_metro.py
+          python3 unity-tools/mistrzowie/audit_metro_network.py
+          python3 unity-tools/mistrzowie/validate_contract.py
+          python3 unity-tools/mistrzowie/audit_layout.py
       - name: Verify original car_rev geometry and unchanged Git hash
         run: python3 unity-tools/mistrzowie/prepare_champion_car.py --dry-run
       - name: Check A1/T11 code and original Mixamo source paths before Unity
@@ -78,17 +128,13 @@ jobs:
           explorer = (assets/'Editor/Mistrzowie/BraxChampionsExplorer.cs').read_text()
           assert 'BraxChampionsCarBuilder.Generate(rig.transform)' in explorer
           showcase = (assets/'Editor/Mistrzowie/BraxChampionsBeltShowcase.cs').read_text()
-          assert 'teak_veneer' in showcase and 'granite_tile' in showcase
+          assert 'LibraryMarble("A1_vitrine_black_marble_veined"' in showcase and 'granite_tile' in showcase
           assert 'BRAXHORN_ARENA_CASE_PLAQUE.jpg' in showcase
           old = Path('unity-tools/mistrzowie/verify_previous_apk.py').read_text()
           assert '316045507' in old
           assert 'f3829d496e1bf4890ec64af78170c7e8b8696d1e49d4122df2b4fc1c80bd5ffe' in old
           print('A1_T11_SOURCE_PREFLIGHT_PASS WITHOUT UNITY APK OR SIGNING')
           PY
-      - name: Only report - no Unity, no APK and no physical collider changes
-        if: always()
-        run: |
-          echo "Miasto Mistrzow A1 T11 - source preflight" >> "$GITHUB_STEP_SUMMARY"
-          echo "Source/static tests were run without Unity Editor or APK signing." >> "$GITHUB_STEP_SUMMARY"
-          echo "All visual, route, physics/collision checks are advisory and require owner device review." >> "$GITHUB_STEP_SUMMARY"
-          echo "The signed Android update identity must be checked before a real build." >> "$GITHUB_STEP_SUMMARY"
+      - name: Wszystkie testy, każdy pominięty test jest błędem
+        if: ${{ !cancelled() && steps.tools.outcome == 'success' }}
+        run: python3 unity-tools/mistrzowie/strict_preflight.py

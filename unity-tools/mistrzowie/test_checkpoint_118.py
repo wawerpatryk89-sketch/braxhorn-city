@@ -133,7 +133,7 @@ class Checkpoint118(unittest.TestCase):
         for part1, player, allowed in [('failure', 'skipped', False), ('cancelled', 'skipped', False),
                                      ('success', 'success', True), ('skipped', 'skipped', True)]:
             with self.subTest(part1=part1, player=player):
-                context = {'needs': {'prepare-part1': {'result': part1}, 'prepare-player': {'result': player}},
+                context = {'needs': {'source-tests': {'result': 'success'}, 'prepare-part1': {'result': part1}, 'prepare-player': {'result': player}},
                            'github': {'event_name': 'workflow_dispatch'}, 'inputs': {'etap': 'apk'}}
                 self.assertEqual(decision(condition, context), allowed)
 
