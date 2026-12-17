@@ -1,0 +1,22 @@
+{
+ "source": "Miasto Mistrzów • materiały właściciela 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "58b6942bdff48d966b0fb798040393265980e1b33e9f8f999c991bbff5cc78bc",
+ "cmsSha256": "86a83f334fe49e4ee927ba9bf5031c00b9ae0ce20e0a14b232f0b054a040fc60",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "722ba7a5c1b84db2bfc0198892385f0388a016ffe31e4d8d99f831988c06d502"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 1768393,
+   "sha256": "b0b37e78074d53222543f5d500012c7ae46634901cf978acf87fc1e2227e8f21"
+  }
+ ],
+ "files": {
+  "Assets/WawerSalon/WAWER_Salon_Premium.glb": "51ece356bdc1c38a54b6b8813c0ffeb439353211cbed64e42e206212f684660b"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}
