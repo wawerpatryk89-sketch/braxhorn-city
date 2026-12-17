@@ -2,6 +2,7 @@
   <PropertyGroup>
     <OutputType>Exe</OutputType>
     <TargetFramework>net8.0</TargetFramework>
+    <DefineConstants>$(DefineConstants);BRAX_PLAY_PREVIEW</DefineConstants>
     <LangVersion>9.0</LangVersion>
     <Nullable>disable</Nullable>
     <ImplicitUsings>disable</ImplicitUsings>
@@ -12,5 +13,6 @@
   <ItemGroup>
     <Compile Include="../../../unity-city/Assets/Mistrzowie/Konsola/BraxPlay*.cs" />
     <Compile Include="Program.cs" />
+    <Compile Include="KontrolaKadru.cs" />
   </ItemGroup>
 </Project>

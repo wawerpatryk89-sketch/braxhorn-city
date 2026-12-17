@@ -26,6 +26,7 @@ static class Program
     }
     static int Main(string[] a)
     {
+        if (a.Length == 2 && a[0] == "--sprawdz-kadr") return KontrolaKadru.Sprawdz(a[1]);
         string dir = a[0], wyj = a[1]; var skrypt = new List<(float t, string b)>();
         foreach (var l in File.ReadAllLines(a[2])) { var t = l.Trim().Split(' '); if (t.Length >= 2 && !l.StartsWith("#")) skrypt.Add((float.Parse(t[0], System.Globalization.CultureInfo.InvariantCulture), t[1])); }
         float koniec = skrypt[skrypt.Count - 1].t;

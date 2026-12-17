@@ -47,6 +47,11 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
     BraxTelewizor tv; Renderer ekranTv; readonly List<BraxSeat> siedziska = new List<BraxSeat>();
     float nastSzukaj; Tryb tryb = Tryb.Pilot; int siedzi = -1;
     Camera kam; float fovBylo = -1f, fovTeraz; Transform glowa; BraxGymPlayer glowaGracza;
+    readonly BraxChampionsStanowisko.Ui ukladTv = new BraxChampionsStanowisko.Ui();
+    Bounds padPochylony;
+    Quaternion widokDocelowy;
+    bool kadrGotowy;
+    Quaternion[] obrotyPrzyciskow = new Quaternion[0];
     Vector3 padPoz; Quaternion padObr; Transform padRodzic; bool padWRekach;
     Transform[] padPrzyciski = new Transform[0]; Vector3[] padSpoczynek = new Vector3[0];
 
@@ -111,8 +116,16 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
     {
         string[] nazwy = { "BX_A", "BX_B", "BX_X", "BX_Y", "BX_START", "BX_Krzyzak", "BX_GalkaL", "BX_GalkaP" };
         padPrzyciski = new Transform[nazwy.Length]; padSpoczynek = new Vector3[nazwy.Length];
+        obrotyPrzyciskow = new Quaternion[nazwy.Length];
         foreach (var t in pad.GetComponentsInChildren<Transform>(true))
-            for (int i = 0; i < nazwy.Length; i++) if (t.name.StartsWith(nazwy[i])) { padPrzyciski[i] = t; padSpoczynek[i] = t.localPosition; }
+            for (int i = 0; i < nazwy.Length; i++)
+            {
+                // Gałka i krzyżak mają dzieci z tym samym przedrostkiem.
+                if (t.name != nazwy[i] && (padPrzyciski[i] || !t.name.StartsWith(nazwy[i], StringComparison.Ordinal))) continue;
+                padPrzyciski[i] = t;
+                padSpoczynek[i] = t.localPosition;
+                obrotyPrzyciskow[i] = t.localRotation;
+            }
     }
 
     // ================================================================ the seat's view (BraxChampionsStanowisko)
@@ -124,8 +137,16 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
         kam = kamera; siedzi = i;
         var cel = tv ? tv.Srodek : tvPunkt;
         oko = Oko(i);
+        // Na wprost środek TV wypada lekko nad środkiem kadru. W fotelu
+        // z boku bliższe górne naroże już jest wyżej przez perspektywę.
+        if (tv && ekranTv)
+        {
+            float naWprost = Vector3.Dot(tv.Przod, (oko - cel).normalized);
+            cel -= Vector3.up * (.09f * ekranTv.bounds.size.y * Mathf.InverseLerp(.65f, .94f, naWprost));
+        }
         var d = cel - oko; if (d.sqrMagnitude < 1e-4f) d = Vector3.forward;
         obrot = Quaternion.LookRotation(d.normalized, Vector3.up);
+        widokDocelowy = obrot;
     }
 
     // his eyes: the seated body's head (it is hidden, its bones still pose), else over the seat
@@ -142,7 +163,7 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
 
     public void Wstal(int i)
     {
-        siedzi = -1;
+        siedzi = -1; kadrGotowy = false;
         tryb = Tryb.Pilot; // next visit can resume via WRÓĆ DO GRY
         if (kam && fovBylo > 0f) kam.fieldOfView = fovBylo;
         fovBylo = -1f;
@@ -204,15 +225,18 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
 
     void PadNaEkranie(BraxChampionsStanowisko.Ui ui)
     {
-        float s = ui.s, m = ui.m, W = Screen.width, H = Screen.height; var e = ui.ekran;
+        float s = ui.s, m = ui.m; var e = ui.ekran;
         krzyzPromien = s * .15f;
         var kc = new Vector2(e.x + m * 1.5f + krzyzPromien, e.yMax - m * 1.5f - krzyzPromien);
         krzyzR = new Rect(kc.x - krzyzPromien, kc.y - krzyzPromien, krzyzPromien * 2f, krzyzPromien * 2f);
         float rb = s * .056f, od = s * .085f; var bc = new Vector2(e.xMax - m * 1.5f - od - rb, e.yMax - m * 1.5f - od - rb);
         Vector2[] poz = { bc + new Vector2(0, od), bc + new Vector2(od, 0), bc + new Vector2(-od, 0), bc + new Vector2(0, -od) };
         for (int k = 0; k < 4; k++) przyR[k] = new Rect(poz[k].x - rb, poz[k].y - rb, rb * 2f, rb * 2f);
-        startR = new Rect(W * .5f - s * .09f, e.yMax - m - s * .07f, s * .18f, s * .06f);
+
         pilotR = new Rect(e.xMax - m - s * .2f, ui.gora.y, s * .2f, ui.gora.height);
+        startR = e.width >= 1.45f * s
+            ? new Rect(pilotR.x - m - s * .18f, ui.gora.y, s * .18f, ui.gora.height)
+            : new Rect(e.center.x - s * .09f, e.yMax - m - s * .07f, s * .18f, s * .06f);
         int b = przyciski;
         // the cross: a dark disc, its four arms, the one pressed lit
         BraxGui.Zaokraglony(krzyzR, krzyzPromien, new Color(0f, 0f, 0f, .32f));
@@ -297,16 +321,44 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
     }
     int zatrzaskWatek; readonly object zamekWej = new object();
 
-    // the pad from the bench into his hands: half of it at the bottom of his view, tilted to him, its buttons pressed
+    static Vector3 Rog(Bounds b, int i)
+    {
+        var e = b.extents;
+        return b.center + new Vector3((i & 1) == 0 ? -e.x : e.x,
+                                     (i & 2) == 0 ? -e.y : e.y,
+                                     (i & 4) == 0 ? -e.z : e.z);
+    }
+
+    // Raz przy podniesieniu, razem z uchwytami i gałkami. Punkt początkowy
+    // zaimportowanego modelu nie musi wypadać na środku obudowy.
+    void ZmierzPad()
+    {
+        bool pierwszy = true;
+        var obrot = Quaternion.Euler(-52f, 0f, 0f);
+        foreach (var r in pad.GetComponentsInChildren<Renderer>(true))
+        {
+            var b = r.localBounds;
+            var doPada = pad.worldToLocalMatrix * r.localToWorldMatrix;
+            for (int i = 0; i < 8; i++)
+            {
+                var v = obrot * Vector3.Scale(doPada.MultiplyPoint3x4(Rog(b, i)), pad.lossyScale);
+                if (pierwszy) { padPochylony = new Bounds(v, Vector3.zero); pierwszy = false; }
+                else padPochylony.Encapsulate(v);
+            }
+        }
+        padPochylony.Expand(.012f * skala);
+    }
+
     void PadWRekach()
     {
         if (!pad || !kam) return;
-        if (!padWRekach) { padWRekach = true; pad.gameObject.SetActive(true); }
-        float d = Mathf.Max(kam.nearClipPlane * 2.2f, .36f * skala);
+        if (!padWRekach) { padWRekach = true; pad.gameObject.SetActive(true); ZmierzPad(); }
         float tanV = Mathf.Tan(kam.fieldOfView * .5f * Mathf.Deg2Rad);
-        var lok = new Vector3(0f, -tanV * d * .9f, d);
+        var e = padPochylony.extents;
+        BraxPlayKadr.Pad(tanV, kam.aspect, kam.nearClipPlane, skala, e.x, e.y, e.z, out float d, out float y);
+        var lok = new Vector3(0f, y, d) - padPochylony.center;
         // the model lies face up (+Y), its shoulders away (+Z): tilted to his eyes
-        pad.SetPositionAndRotation(kam.transform.TransformPoint(lok), kam.transform.rotation * Quaternion.Euler(-52f, 0f, 0f));
+        pad.SetPositionAndRotation(kam.transform.position + kam.transform.rotation * lok, kam.transform.rotation * Quaternion.Euler(-52f, 0f, 0f));
         int b = przyciski;
         for (int k = 0; k < padPrzyciski.Length; k++)
         {
@@ -317,9 +369,9 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
             else if (k == 5)
             {
                 float tx = ((b & BraxPlayWejscie.Prawo) != 0 ? 1f : 0f) - ((b & BraxPlayWejscie.Lewo) != 0 ? 1f : 0f), ty = ((b & BraxPlayWejscie.Gora) != 0 ? 1f : 0f) - ((b & BraxPlayWejscie.Dol) != 0 ? 1f : 0f);
-                t.localRotation = Quaternion.Euler(ty * 7f, 0f, -tx * 7f);                                   // its pressed arm down
+                t.localRotation = obrotyPrzyciskow[k] * Quaternion.Euler(ty * 7f, 0f, -tx * 7f);                                   // its pressed arm down
             }
-            else if (k == 6) t.localRotation = Quaternion.Euler(-osY * 14f, 0f, -osX * 14f);              // the left stick leans
+            else if (k == 6) t.localRotation = obrotyPrzyciskow[k] * Quaternion.Euler(-osY * 14f, 0f, -osX * 14f);              // the left stick leans
         }
     }
     void PadOdloz()
@@ -327,7 +379,7 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
         if (!pad || !padWRekach) return;
         padWRekach = false;
         pad.SetParent(padRodzic, false); pad.localPosition = padPoz; pad.localRotation = padObr;
-        for (int k = 0; k < padPrzyciski.Length; k++) if (padPrzyciski[k]) { padPrzyciski[k].localPosition = padSpoczynek[k]; padPrzyciski[k].localRotation = Quaternion.identity; }
+        for (int k = 0; k < padPrzyciski.Length; k++) if (padPrzyciski[k]) { padPrzyciski[k].localPosition = padSpoczynek[k]; padPrzyciski[k].localRotation = obrotyPrzyciskow[k]; }
     }
 
     // ================================================================ every frame
@@ -399,15 +451,31 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
     {
         bool gra = siedzi >= 0 && BraxChampionsStanowisko.Gra(this, siedzi);
         if (!gra || !kam || !tv) return;
-        // the TV a little over half his view while he plays, less while he watches (his eyes do not move: the view narrows)
         if (fovBylo < 0f) { fovBylo = kam.fieldOfView; fovTeraz = fovBylo; }
-        float szer = 1.6f * skala; if (ekranTv) { var b = ekranTv.bounds.size; szer = Mathf.Max(Mathf.Sqrt(b.x * b.x + b.z * b.z), b.y * 1.6f); }
-        float d = Mathf.Max(.5f, (tv.Srodek - kam.transform.position).magnitude);
-        float kat = 2f * Mathf.Atan(szer * .5f / d), czesc = tryb == Tryb.Konsola ? .60f : .46f;
-        float asp = Screen.height > 0 ? (float)Screen.width / Screen.height : 16f / 9f;
-        float hfov = kat / czesc, vfov = 2f * Mathf.Atan(Mathf.Tan(hfov * .5f) / asp) * Mathf.Rad2Deg;
-        vfov = Mathf.Clamp(vfov, 18f, fovBylo);
-        fovTeraz = Mathf.Lerp(fovTeraz, vfov, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 4f));
+        if (!ekranTv || Screen.width < 1 || Screen.height < 1) return;
+        // Stanowisko obraca kamerę od wcześniejszego widoku gracza. Gdy TV jest
+        // jeszcze za plecami, jego naroża nie wyznaczają kąta widzenia.
+        if (!kadrGotowy && Quaternion.Angle(kam.transform.rotation, widokDocelowy) > 4f) return;
+        kadrGotowy = true;
+        ukladTv.Uklad(kam);
+        var safe = ukladTv.ekran;
+        float w = Screen.width, h = Screen.height, s = ukladTv.s;
+        float bok = Mathf.Max(safe.xMin, w - safe.xMax) / w;
+        var kadr = new BraxPlayKadr();
+        var b = ekranTv.localBounds;
+        var doKamery = kam.transform.worldToLocalMatrix * ekranTv.localToWorldMatrix;
+        for (int i = 0; i < 8; i++)
+        {
+            var p = doKamery.MultiplyPoint3x4(Rog(b, i));
+            kadr.Dodaj(p.x, p.y, p.z);
+        }
+        bool komunikat = Time.unscaledTime < BraxChampionsGry.BlyskDo && !string.IsNullOrEmpty(BraxChampionsGry.Blysk);
+        float gora = ukladTv.gora.yMax + (komunikat ? .112f * s : 0f);
+        float tanV = kadr.Tangens(kam.aspect, bok, gora / h, (h - safe.yMax) / h, s / w, s / h,
+                                  BezPanelu(siedzi), ladowanie || blad.Length > 0);
+        float wymagane = Mathf.Clamp(2f * Mathf.Atan(tanV) * Mathf.Rad2Deg, 18f, 150f);
+        // Po obrocie telefonu poszerzamy od razu. Zbliżenie może być płynne.
+        fovTeraz = Mathf.Max(wymagane, Mathf.Lerp(fovTeraz, wymagane, 1f - Mathf.Exp(-Time.unscaledDeltaTime * 4f)));
         kam.fieldOfView = fovTeraz;
         if (tryb == Tryb.Konsola && wlaczona) PadWRekach(); else PadOdloz();
     }
@@ -480,6 +548,7 @@ public sealed class BraxChampionsKonsolaSalon : MonoBehaviour, IBraxStanowisko, 
     void OnDisable()
     {
         if (siedzi >= 0 && BraxChampionsStanowisko.Gra(this, siedzi)) BraxChampionsStanowisko.Wstan();
+        if (siedzi >= 0) Wstal(siedzi);
         StopAllCoroutines(); ladowanie = false; tryb = Tryb.Pilot;
         WylaczKonsole();
     }
