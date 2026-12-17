@@ -111,6 +111,10 @@ case "$1 $2" in
  'release view') exit 0 ;;
  'release upload')
     file=${!#}
+    if [[ $FAULT = lose_manifest && $file == *.sha256 ]]; then
+        rm -f "$REMOTE/${file##*/}"
+        exit 3
+    fi
     if [[ $file == *.part* ]]; then
         test "$(find . -name '*.part*' | wc -l)" = 1
         test "$(stat -c %s "$file")" -le "$WORLD_PART_SIZE"
@@ -119,6 +123,14 @@ case "$1 $2" in
     cp "$file" "$REMOTE/" ;;
  'release download') cp "$REMOTE/$7" "$9/" ;;
  'api --paginate')
+    if [[ ${!#} == '.[].name' ]]; then
+        find "$REMOTE" -type f -printf '%f\\n'
+        exit 0
+    fi
+    if [[ ${!#} == '.[] | [.id, .name] | @tsv' ]]; then
+        find "$REMOTE" -type f -printf '%f\\n' | nl -ba
+        exit 0
+    fi
     for f in "$REMOTE"/*.part*; do
         sha=$(sha256sum "$f" | cut -d' ' -f1)
         if [[ $FAULT = corrupt ]]; then sha=bad; fi
@@ -175,3 +187,21 @@ esac
         self.assertIn('BRAX_PBR_INTEGRITY checkpoint verified', ok.stdout)
         self.assertEqual((dest/tex).read_bytes(), self.raw[:90000])
         self.assertEqual((dest/'mistrzowie-swiat-przywrocony.txt').read_text().strip(), 'd'*40)
+
+    def test_recovers_lost_pointer_only_from_same_key(self):
+        (self.project/'mistrzowie-czesc-1.json').write_text('{}')
+        result = self.world('save', self.project, 'lose_manifest')
+        self.assertNotEqual(result.returncode, 0)
+        self.assertFalse(list(self.remote.glob('*.sha256')))
+        backup, = self.remote.glob('*.index')
+        other = backup.with_name(backup.name.replace('b'*32, 'a'*32))
+        backup.rename(other)
+        dest = self.root/'restored'
+        dest.mkdir()
+        self.assertIn('no saved world', self.world('restore', dest).stdout)
+        self.assertFalse(list(dest.iterdir()))
+        backup.write_bytes(other.read_bytes())
+        result = self.world('restore', dest)
+        self.assertIn('recovered manifest', result.stdout, result.stderr)
+        self.assertIn('restored PARTIAL', result.stdout)
+        self.assertEqual((dest/'Assets/PlayableGenerated/ok.unity').read_bytes(), self.raw)

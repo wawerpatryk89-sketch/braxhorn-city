@@ -121,9 +121,19 @@ class SwiatCzesciowy(unittest.TestCase):
         krok = WF[i:j]
         self.assertIn("""stare = '(cd "$work" && cat $parts | openssl enc -d'""", krok)
         self.assertIn("""nowe = '(cd "$work" && for p in $parts; do cat "$p"; rm -f "$p"; done | openssl enc -d'""", krok)
-        self.assertIn('(cd "$work" && cat $parts | openssl enc -d', STORE)             # the patch still finds its line
+        # The runner tests its already transformed copy. Verify both versions and
+        # reject a partial transformation instead of patching the same file twice.
+        before = '(cd "$work" && cat $parts | openssl enc -d'
+        after = '(cd "$work" && for p in $parts; do cat "$p"; rm -f "$p"; done | openssl enc -d'
+        self.assertEqual(STORE.count(before) + STORE.count(after), 1)
         self.assertIn("""nowe2 = '(cd "$work/x" && { find Assets ProjectSettings -type f 2>/dev/null || true; } | LC_ALL=C sort)'""", krok)
-        self.assertIn('(cd "$work/x" && find Assets ProjectSettings -type f 2>/dev/null | LC_ALL=C sort)', STORE)
+        if before in STORE:
+            self.assertIn('(cd "$work/x" && find Assets ProjectSettings -type f 2>/dev/null | LC_ALL=C sort)', STORE)
+        else:
+            self.assertIn('(cd "$work/x" && { find Assets ProjectSettings -type f 2>/dev/null || true; } | LC_ALL=C sort)', STORE)
+            self.assertIn('name="$name-full"', STORE)
+            self.assertIn('> "$RUNNER_TEMP/mm-part1-digest"', STORE)
+            self.assertLess(STORE.index('sha256sum -c --quiet'), STORE.index(after))
 
     def test_build_108_editor_patch(self):
         patch = ROOT / "unity-tools/mistrzowie/ci_czesc2.patch"
@@ -137,6 +147,11 @@ class SwiatCzesciowy(unittest.TestCase):
             for name in ("Build", "Explorer", "Postep", "Zasoby", "Trawa3DBuild", "Trawa3DMaska", "TeksturyGlb"):
                 shutil.copy(ROOT / editor / ("BraxChampions" + name + ".cs"), dest)
             grass_file = dest / "BraxChampionsTrawa3DBuild.cs"
+            # Reconstruct the unpatched sources only in this throwaway directory.
+            # Both directions must apply cleanly to all seven files.
+            if 'public static bool Gracz2A =>' in (dest / 'BraxChampionsBuild.cs').read_text():
+                subprocess.run(["git", "apply", "--reverse", "--check", str(patch)], cwd=tmp, check=True)
+                subprocess.run(["git", "apply", "--reverse", str(patch)], cwd=tmp, check=True)
             topology = "topology == MeshTopology.Triangles || topology == MeshTopology.Quads"
             original = grass_file.read_text()
             self.assertIn("var topology = mesh.GetTopology(i);", original)

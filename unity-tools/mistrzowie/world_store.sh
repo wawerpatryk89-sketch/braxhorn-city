@@ -127,12 +127,28 @@ for (sha, name), size in zip(parts, (work/'sizes').read_text().splitlines(), str
     if n != int(size) or digest not in ('-', 'sha256:' + sha):
         raise SystemExit('BRAX_WORLD_INCOMPLETE ' + name)
 CHECK_WORLD
+    # gh --clobber removes the previous file before uploading the replacement.
+    # Keep an immutable, verified parts list in case that last request is lost.
+    cp "$manifest" "$work/$name-$run.index"
+    gh release upload "$tag" --repo "$GITHUB_REPOSITORY" "$work/$name-$run.index"
     gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber "$manifest"
     echo "BRAX_WORLD_STORE saved key=$key files=$files deleted=$(wc -l < mistrzowie-swiat-usuniete.txt) parts=$count bytes=$bytes"
     ;;
   restore)
     if ! gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$name.sha256" --dir "$work" 2>/dev/null; then
-      echo "BRAX_WORLD_STORE miss: no saved world for key $key; full run"; exit 0
+      # Never substitute a different key or a full world for a partial checkpoint.
+      # Use the newest completed index only when the stable pointer is missing.
+      backup=""
+      if rid=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .id 2>/dev/null); then
+        backup=$(gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" \
+          --jq '.[] | [.id, .name] | @tsv' | awk -v name="$name" \
+          '$2 ~ ("^" name "-(local|[0-9]+)-[0-9]+-[a-f0-9]{8}[.]index$") && $1+0 > newest {newest=$1+0; found=$2} END {print found}') || backup=""
+      fi
+      if [[ -z "$backup" ]] || ! gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$backup" --dir "$work"; then
+        echo "BRAX_WORLD_STORE miss: no saved world for key $key; full run"; exit 0
+      fi
+      mv "$work/$backup" "$work/$name.sha256"
+      echo "BRAX_WORLD_STORE recovered manifest $backup"
     fi
     stored=$(sed -n 's/^# key //p' "$work/$name.sha256")
     if [[ "$stored" != "$key" ]]; then echo "BRAX_WORLD_STORE miss: key $stored != $key; full run"; exit 0; fi

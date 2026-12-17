@@ -4,6 +4,7 @@ the log stopped at 07:32:22 in the hotel T03's generation. BRAX_RES 07:32:10: 2.
 The cause is memory at the edge; the fix gives it back between the generation's steps (BraxChampionsZasoby.Zwolnij):
 the managed heap after every heavy step, the unused assets too where no generator runs (after the infrastructure, after the
 buildings - before the hotel)."""
+import re
 import unittest
 from pathlib import Path
 
@@ -28,9 +29,21 @@ class Pamiec(unittest.TestCase):
         self.assertIn('BraxChampionsZasoby.Zwolnij("po infrastrukturze",true);', b[k:i])
         # the full release (assets too) only there; elsewhere in the build (2.12: the ends and starts of the Unity processes)
         # the managed heap only
-        full = [l for l in b.splitlines() if "Zwolnij(" in l and ",true)" in l]
-        self.assertEqual(len(full), 2)
-        self.assertTrue(all(",false)" in l for l in b.splitlines() if "Zwolnij(" in l and l not in full))
+        calls = [l for l in b.splitlines() if "Zwolnij(" in l]
+        full = [l for l in calls if re.search(r",\s*true\s*\)", l)]
+        self.assertTrue(all(re.search(r",\s*false\s*\)", l) for l in calls if l not in full))
+        if "public static bool Gracz2A =>" in b:
+            # Split workers also release assets after closing the generated scene
+            # and every 512 materials in the subsequent inventory, never mid-build.
+            self.assertEqual(len(full), 4)
+            split = b.index("SplitIntoAreas(report);")
+            close = b.index("EditorSceneManager.NewScene(NewSceneSetup.EmptyScene", split)
+            drop = b.index('BraxChampionsZasoby.Zwolnij("po podziale przed PBR", true);')
+            self.assertLess(close, drop)
+            self.assertLess(drop, b.index("VerifyGeneratedPbr();", split))
+            self.assertIn('if ((++checkedMaterials & 511) == 0) BraxChampionsZasoby.Zwolnij("PBR " + checkedMaterials, true);', b)
+        else:
+            self.assertEqual(len(full), 2)
         # inside the buildings only the managed heap (a running generator's locals may hold in-memory objects)
         f = (ED / "BraxChampionsFoundation.cs").read_text(encoding="utf-8")
         o = f[f.index("public static void Optional(string what,Action build)"):f.index("[MenuItem(\"BRAXHORN CITY/Miasto Mistrzow/1 - Verify foundation inputs\")]")]
