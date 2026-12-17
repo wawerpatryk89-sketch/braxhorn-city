@@ -584,7 +584,22 @@ jobs:
         python3 -m pip install --disable-pip-version-check -q -r unity-tools/validation/requirements.txt PyYAML==6.0.2
         python3 -m unittest discover -s unity-tools/validation -p 'test_*.py'
         python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
-        python3 -m unittest discover -s unity-tools/claude -p 'test_*.py'
+        if [ "$BRAX_R1_CERAMIKA" = true ]; then
+          # Pierzeja i Spichrze wymagają matplotlib, test migotania wymaga świeżej geometrii.
+          python3 -m pip install --disable-pip-version-check -q matplotlib==3.10.8
+          bash unity-tools/claude/podglad_aleja/build.sh
+          python3 - <<'PYTEST'
+        import unittest
+        suite = unittest.defaultTestLoader.discover("unity-tools/claude", pattern="test_*.py")
+        result = unittest.TextTestRunner().run(suite)
+        for test, reason in result.skipped:
+            print(f"::error::Pominięty test R1 {test}: {reason}")
+        if not result.wasSuccessful() or result.skipped or not result.testsRun:
+            raise SystemExit(1)
+        PYTEST
+        else
+          python3 -m unittest discover -s unity-tools/claude -p 'test_*.py'
+        fi
         python3 -m unittest discover -s unity-tools/updates -p 'test_r1_zrodla.py'
         (cd unity-tools/updates && python3 -m unittest test_r1_resume test_r1_import_settings)
     - name: Verify project WebGL bridge providers before the expensive Unity build
@@ -1181,7 +1196,7 @@ jobs:
         test "$(git hash-object unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs)" = f58143fa4eb596fba8f1342a6544c4e6ec27f76b
         test "$(git hash-object unity-city/Assets/Editor/BraxRejonBuildu.cs)" = fd455921efd8fdeab278007f7c7dd23c35ae0551
         test "$(git hash-object unity-city/Assets/Editor/Claude/BraxBrakujaceSkrypty.cs)" = 1b7f393d8959c2547f66c7d1c5b283866bda8942
-        test "$(git hash-object unity-tools/updates/r1-checkpoint-220.patch)" = e518bf155bed65fdc477cceb963dac1c39b3cef2
+        test "$(git hash-object unity-tools/updates/r1-checkpoint-220.patch)" = 049f58d7f17b65a81d7982ebe0f9ec2ef1613f0a
         git apply --check unity-tools/updates/r1-checkpoint-220.patch
         git apply unity-tools/updates/r1-checkpoint-220.patch
         # #221: oddzielny trwały zapis po szybach, przed zmianą materiałów lamp.

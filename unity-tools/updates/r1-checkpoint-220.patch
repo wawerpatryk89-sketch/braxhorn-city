@@ -241,7 +241,7 @@ index 74dfa58..8abae5d 100644
          Debug.Log("BRAXHORN_BEZ_SWIECENIA " + label + ": materiały " + rep.materialy + ", zgaszone " + rep.zgaszone + " (kopie " + rep.kopie + "), lampy " + rep.lampy + " (zmienione na ForceVertex " + rep.lampyZmienione + ")");
      }
 diff --git a/unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs b/unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs
-index f58143f..df92b74 100644
+index f58143f..5463119 100644
 --- a/unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs
 +++ b/unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs
 @@ -119,6 +119,7 @@ public static class BraxClaudeObszary
@@ -260,7 +260,7 @@ index f58143f..df92b74 100644
          // Drzwi z przenoszonych poddrzew znikają z tablicy świata (działają przez rejestr BraxCityDoor.All)
          foreach (var world in main.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BraxCityWorld>(true)))
              world.doors = world.doors.Where(d => d && !wezly.Any(w => d.transform.IsChildOf(w))).ToArray();
-@@ -174,8 +176,10 @@ public static class BraxClaudeObszary
+@@ -174,8 +176,17 @@ public static class BraxClaudeObszary
          bool krzyzMain = EditorSceneManager.DetectCrossSceneReferences(main), krzyzPart = EditorSceneManager.DetectCrossSceneReferences(part);
          string path = folder + "/" + nazwaSceny + ".unity";
          if (!EditorSceneManager.SaveScene(part, path)) throw new Exception("Zapis sceny obszaru nieudany: " + path);
@@ -268,12 +268,19 @@ index f58143f..df92b74 100644
 -        SceneManager.SetActiveScene(main);
 +        if (!EditorSceneManager.CloseScene(part, true) && BraxPostep.Aktywny)
 +            throw new InvalidOperationException("Nie zamknięto obszaru " + path);
-+        if (!SceneManager.SetActiveScene(main) && BraxPostep.Aktywny)
-+            throw new InvalidOperationException("Nie przywrócono sceny " + main.path);
++        // #230: po zamknięciu obszaru Unity może już mieć aktywną scenę główną.
++        // O powodzeniu decyduje stan sceny, a nie wynik ponownego przełączenia.
++        if (BraxPostep.Aktywny && (!main.IsValid() || !main.isLoaded))
++            throw new InvalidOperationException("Scena główna niedostępna po zamknięciu " + path);
++        if (SceneManager.GetActiveScene() != main)
++            SceneManager.SetActiveScene(main);
++        if (BraxPostep.Aktywny && SceneManager.GetActiveScene() != main)
++            throw new InvalidOperationException("Nie przywrócono sceny " + main.path + " po " + path
++                + ", aktywna scena: " + SceneManager.GetActiveScene().path);
          // 5) doczytywanie w scenie głównej
          var holder = main.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<BraxObszary>(true)).FirstOrDefault();
          if (!holder)
-@@ -191,6 +195,9 @@ public static class BraxClaudeObszary
+@@ -191,6 +202,9 @@ public static class BraxClaudeObszary
          holder.obszary = lista.ToArray();
          EditorUtility.SetDirty(holder);
          if (!EditorSceneManager.SaveScene(main)) throw new Exception("Ponowny zapis sceny głównej nieudany: " + main.path);
@@ -283,7 +290,7 @@ index f58143f..df92b74 100644
          Debug.Log("BRAXHORN_OBSZAR " + nazwaSceny + ": poddrzew " + wezly.Count + ", siatek " + rend + ", trójkątów " + tris +
                    ", granice " + gr.min.ToString("F0") + " … " + gr.max.ToString("F0") + ", wczytaj " + wczytaj + " m / zwolnij " + zwolnij + " m" +
                    (wnetrze ? ", WNĘTRZE (jedno naraz)" : "") + ", pamięć liczona " + kosztMb + " MB" +
-@@ -245,6 +252,8 @@ public static class BraxClaudeObszary
+@@ -245,6 +259,8 @@ public static class BraxClaudeObszary
  
      static int KosztMb(List<Transform> wezly)
      {
@@ -292,7 +299,7 @@ index f58143f..df92b74 100644
          long bajty = 0; var siatki = new HashSet<Mesh>(); var tekstury = new HashSet<Texture>();
          foreach (var w in wezly)
          {
-@@ -254,9 +263,12 @@ public static class BraxClaudeObszary
+@@ -254,9 +270,12 @@ public static class BraxClaudeObszary
              foreach (var smr in w.GetComponentsInChildren<SkinnedMeshRenderer>(true))
                  if (smr.sharedMesh && siatki.Add(smr.sharedMesh)) bajty += UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(smr.sharedMesh);
              foreach (var r in w.GetComponentsInChildren<Renderer>(true))
@@ -307,7 +314,7 @@ index f58143f..df92b74 100644
                      foreach (int id in m.GetTexturePropertyNameIDs())
                      {
                          var t = m.GetTexture(id);
-@@ -265,6 +277,7 @@ public static class BraxClaudeObszary
+@@ -265,6 +284,7 @@ public static class BraxClaudeObszary
                          bajty += px * 6 / 10 / 2;   // 0,45 B/px × 4/3 ≈ 0,6 B/px; połowa (strumieniowanie mipmap)
                      }
                  }

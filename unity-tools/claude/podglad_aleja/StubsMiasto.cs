@@ -6,6 +6,17 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
+// Podgląd geometrii korzysta z tego samego rejestru materiałów co pozostałe
+// lokale. Kasetony zmieniają parametry shadera, nie geometrię sufitu.
+internal static class BraxR1Wykonczenia
+{
+    internal static Material Skan(string nazwa, float metry, Color kolor, float szorstkosc, params string[] skany)
+        => BraxRegionMeble.Tex(nazwa, metry, kolor, szorstkosc, skany);
+
+    internal static Material Sufit(string nazwa, Color kolor, float szorstkosc, bool podwieszany = false)
+        => Skan(nazwa, 1.20f, kolor, szorstkosc, "white_plaster_02", "white_stucco", "plastered_wall_05");
+}
+
 public static partial class BraxRegionMiastoB
 {
     static float K => BraxClaudeOsiedle.K;
