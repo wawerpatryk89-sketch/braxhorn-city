@@ -143,6 +143,13 @@ class SwiatCzesciowy(unittest.TestCase):
             self.assertIn(topology + " ? mesh.GetTriangles(i) : Array.Empty<int>()", original)
             subprocess.run(["git", "apply", "--check", str(patch)], cwd=tmp, check=True)
             subprocess.run(["git", "apply", str(patch)], cwd=tmp, check=True)
+            # The split job saves its camera blockers in the same pass as the regular scene.
+            explorer = (dest / "BraxChampionsExplorer.cs").read_text()
+            self.assertEqual(explorer.count("BraxChampionsCameraShell.Generate(scene)"), 1)
+            layers = explorer.split("static void SmallThingsLayers(Scene scene)", 1)[1].split("\n    }", 1)[0]
+            self.assertIn("BraxChampionsCameraShell.Generate(scene)", layers)
+            shadows = explorer.split("public static void FinishShadows(Scene scene)", 1)[1].split("\n    }", 1)[0]
+            self.assertLess(shadows.index("SmallThingsLayers(scene);"), shadows.index("SaveExploration(scene);"))
             code = (dest / "BraxChampionsExplorer.cs").read_text()
             self.assertIn("BraxChampionsPojazdyMiasta.Generate(rig.transform);", code)
             self.assertIn("objects.Count >= 16", code)

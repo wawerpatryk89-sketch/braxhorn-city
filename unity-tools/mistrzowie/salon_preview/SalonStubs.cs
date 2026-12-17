@@ -3,6 +3,8 @@ using System;
 using UnityEngine;
 public static class BraxChampionsCarBuilder
 {
+    const string Audio = "Assets/Source/Mistrzowie/Audio/BraxCar/";
+    public const string EngineIdleAudio = Audio + "v8_idle_850.ogg", EngineRevAudio = Audio + "v8_low_2200.ogg", EngineHighAudio = Audio + "v8_high_4800.ogg";
     public const string OwnerCar = "Assets/Source/Mistrzowie/Vehicles/car_rev.glb";
     internal static void ApplyCarPbr(GameObject copy) { }
     internal static void PlaceWheelsDown(GameObject copy, Transform root) { }
@@ -16,7 +18,10 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour
 {
     public string nazwa = "KONFIGURATOR", auto = ""; public float promien = 2.4f, szer = 6.6f, wys = 2.83f; public Transform ekran, samochod;
     public Rect[] pola = new Rect[0]; public string[] nazwy = new string[0]; public Color[] lakiery = new Color[0];
-    public Renderer podglad; public Material[] podglady = new Material[0]; public Renderer[] nadwozie = new Renderer[0]; public int[] gniazda = new int[0];
+    public string[] wykonczenia;
+    public Color[] probkiFelg;
+    public BraxChampionsSalonSprzedaz sprzedaz;
+    public Renderer podglad, podgladMonitor; public Material[] podglady = new Material[0]; public Renderer[] nadwozie = new Renderer[0]; public int[] gniazda = new int[0];
     public Vector3 okoAuta, celAuta; public int wybrany;
     public BraxSeat[] siedziska = new BraxSeat[0]; public string[] felgiNazwy = new string[0]; public GameObject[] felgiGrupy = new GameObject[0];
     public Renderer[] felgaWlasna = new Renderer[0]; public Rect[] polaFelg = new Rect[0]; public int felga;
@@ -49,4 +54,30 @@ public static class BraxSalonKolekcja
     public static GameObject Wczytaj(string id, string folder, Transform rama, bool konfigurator)
         => throw new InvalidOperationException("preview: owner models are placed by renderer");
     public static void Podlacz(Transform root, GameObject copy, string id) { }
+}
+
+public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour
+{
+    public Transform[] auta, kolaKodu, odbior;
+    public string[] nazwy, pliki, opisy, kolaWzor;
+    public long[] ceny;
+    public Vector3[] punkty;
+    public float skala;
+    public BraxChampionsKonfigurator konfigurator;
+    public AudioClip silnikBieg, silnikNiskie, silnikWysokie;
+}
+public static class BraxChampionsDrzwiSalonuBuild
+{
+    public static void Przygotuj(Transform root, string plik, bool ekspozycja, float skala) { }
+}
+// Like the other display cars, record the model positions for the renderer. The real importer lives in Unity.
+public static partial class BraxChampionsSalonAuto
+{
+    const string Prestige = "Assets/Braxhorn/Prestige/";
+    const float S9X = 1058.6f, S9Z = 282f;
+    static void WystawaPrestige(Transform g, BraxChampionsMeshBatch b)
+    {
+        Ekspozycja.Add(("S9", new Vector3(S9X, FFL1 + .26f, S9Z), 0f, 4.669f));
+        Ekspozycja.Add(("Imperial", new Vector3(1080.2f, FFL0 + .003f, 307.9f), -90f, 8.358f));
+    }
 }

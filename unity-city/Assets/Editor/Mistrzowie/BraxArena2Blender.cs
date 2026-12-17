@@ -177,7 +177,10 @@ public static class BraxArena2Blender
                 p.gameObject.AddComponent<BoxCollider>().size=new Vector3(-d.x,d.y,-d.z);
                 if(p.name=="kolizja siatki oktagonu")siatki++;
             }
-            Podest(fizyka,r.ReadSingle(),r.ReadSingle());
+            float promienTV = r.ReadSingle(), mataTV = r.ReadSingle();
+            Podest(fizyka,promienTV,mataTV);
+            BraxChampionsFoundation.Optional("kamery A2", () =>
+                BraxArenaTVMocowanie.Montuj(t,2,Vector3.up*mataTV,promienTV,2.82f-mataTV,7.72f-mataTV,null));
             if(vip!=72 || siatki!=7 || r.BaseStream.Position!=r.BaseStream.Length)throw new InvalidDataException("A2 • kontrola końcowa");
             for (int i=0;i<9;i++)
             {

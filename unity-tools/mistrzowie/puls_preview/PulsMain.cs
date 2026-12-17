@@ -74,6 +74,15 @@ public static class PulsMain
 // The hall's music and the cones that move with it are runtime components (BraxClaudeMuzyka, BraxChampionsMembrany): the
 // preview only records what the generator gives them; the cones themselves are drawn at rest.
 public class BraxClaudeMuzyka : UnityEngine.MonoBehaviour
-{ public AudioClip utwor; public UnityEngine.Bounds wnetrze; public UnityEngine.Vector3[] glosniki = new UnityEngine.Vector3[0]; public float glosnosc = .5f, wygaszenie = 4f, szybkosc = .6f, zasiegZewn = 22f; }
+{ public AudioClip utwor; public UnityEngine.Bounds wnetrze; public UnityEngine.Vector3[] glosniki = new UnityEngine.Vector3[0]; public float przyGlosniku, glosnosc = .5f, wygaszenie = 4f, szybkosc = .6f, zasiegZewn = 22f; }
 public sealed class BraxChampionsMembrany : UnityEngine.MonoBehaviour
 { public UnityEngine.Behaviour muzyka; public UnityEngine.Transform[] membrany = new UnityEngine.Transform[0]; public float[] skok = new float[0]; public int[] pasmo = new int[0]; public float zasieg = 70f; }
+
+public sealed class BraxChampionsPulsPlaylista : UnityEngine.MonoBehaviour
+{
+    public BraxClaudeMuzyka muzyka;
+    public AudioClip[] utwory;
+    public string[] tytuly;
+    public float[] bpm, mapy;
+    public int[] mapaOd, mapaIle;
+}

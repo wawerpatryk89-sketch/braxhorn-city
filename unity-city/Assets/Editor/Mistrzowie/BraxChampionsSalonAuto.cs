@@ -264,8 +264,8 @@ public static partial class BraxChampionsSalonAuto
         W.KolizjaMM(x0 * K, x1 * K, y0 * K, y1 * K, z0 * K, z1 * K);
     }
 
-    /// <summary>The whole showroom with its site, under parent (or the scene's root).</summary>
-    public static Transform Zbuduj(Transform parent)
+    // Shared geometry, before the Unity importer attaches the cars and the runtime configurator.
+    static Transform GeometriaSalonu(Transform parent, out int k0)
     {
         Materialy();
         Directory.CreateDirectory(Folder);
@@ -273,7 +273,7 @@ public static partial class BraxChampionsSalonAuto
         konfigurator = null; konfModele.Clear(); konfSiedziska.Clear(); Lody = 0; Plakaty = 0;
         var g = new GameObject("MIASTO MISTRZÓW | SALON " + Nazwa + " | X1130 / Z330 (owner 30.11)").transform;
         g.SetParent(parent, false); g.position = Vector3.zero;
-        int k0 = W.Kolizje; W.Start(g); W.Grupa = g; W.Wnetrze = false;
+        k0 = W.Kolizje; W.Start(g); W.Grupa = g; W.Wnetrze = false;
         var b = new BraxChampionsMeshBatch();
         korzen = g; Roslin = 0; R.Zeruj();
         kat = new BraxKatalog.Ctx { m = b, root = g, cols = g, unit = K, water = null, inst = g, seat = (pp, ff, ll) => { } };
@@ -286,6 +286,13 @@ public static partial class BraxChampionsSalonAuto
         Szyldy(b);
         b.Build(g, "SALON AUTO | bryła i wnętrze", Folder, true, K);
         Trojkaty = b.Triangles;
+        return g;
+    }
+
+    /// <summary>The whole showroom with its site, under parent (or the scene's root).</summary>
+    public static Transform Zbuduj(Transform parent)
+    {
+        var g = GeometriaSalonu(parent, out int k0);
         KolZKodu = 0; naSprzedaz.Clear(); BraxSalonKolekcja.Wyczysc();
         foreach (var a in Auta)
         {

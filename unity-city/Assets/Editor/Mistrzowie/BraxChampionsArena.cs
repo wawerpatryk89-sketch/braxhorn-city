@@ -57,6 +57,8 @@ public static class BraxChampionsArena
         root.SetParent(building,false);root.localScale=Vector3.one*k;root.localRotation=rot;
         root.localPosition=-(rot*new Vector3(-86,0,63.3f))*k+Vector3.up*(.22f-.055f)*k;
         var visibility=root.gameObject.AddComponent<BraxWidocznoscWnetrza>();visibility.nazwa="Champion Arena North";
+        BraxChampionsFoundation.Optional("kamery A1", () =>
+            BraxArenaTVMocowanie.Montuj(root,1,new Vector3(-86f,.655f,63.3f),4.6f,1.95f,5f-.655f,visibility));
         // Building is temporarily local at zero while saving its reusable prefab.
         var centre=new Vector3(600*k,14*k,800*k);
         visibility.strefy=new[]{new Bounds(centre,new Vector3(180,60,135)*k)};

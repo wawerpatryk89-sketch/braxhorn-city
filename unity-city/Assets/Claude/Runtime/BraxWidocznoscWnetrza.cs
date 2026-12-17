@@ -30,11 +30,19 @@ public sealed class BraxWidocznoscWnetrza : MonoBehaviour
         Sprawdz();
     }
 
+    bool widokTV;
+    public void WidokTV(bool aktywny)
+    {
+        widokTV = aktywny;
+        stan = -1;
+        Sprawdz();
+    }
+
     void Sprawdz()
     {
         if (!kam || !kam.isActiveAndEnabled) kam = Camera.main;
         if (!gracz && Time.unscaledTime >= szukaj) { szukaj = Time.unscaledTime + 1f; var p = FindAnyObjectByType<BraxGymPlayer>(); if (p) gracz = p.transform; }
-        bool w = !kam && !gracz;
+        bool w = widokTV || (!kam && !gracz);
         foreach (var b in strefy)
         {
             if (kam && b.Contains(kam.transform.position)) { w = true; break; }

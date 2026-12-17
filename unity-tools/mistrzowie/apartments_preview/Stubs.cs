@@ -85,7 +85,10 @@ namespace UnityEngine
             a.w * b.x + a.x * b.w + a.y * b.z - a.z * b.y, a.w * b.y - a.x * b.z + a.y * b.w + a.z * b.x,
             a.w * b.z + a.x * b.y - a.y * b.x + a.z * b.w, a.w * b.w - a.x * b.x - a.y * b.y - a.z * b.z);
         public static Vector3 operator *(Quaternion q, Vector3 v) { var u = new Vector3(q.x, q.y, q.z); var t = Vector3.Cross(u, v) * 2f; return v + t * q.w + Vector3.Cross(u, t); } }
-    public struct Color { public float r, g, b, a; public Color(float r, float g, float b, float a = 1) { this.r = r; this.g = g; this.b = b; this.a = a; }
+    public struct Color {
+        static float Linear(float c) => c <= .04045f ? c / 12.92f : MathF.Pow((c + .055f) / 1.055f, 2.4f);
+        public Color linear => new Color(Linear(r), Linear(g), Linear(b), a);
+        public float r, g, b, a; public Color(float r, float g, float b, float a = 1) { this.r = r; this.g = g; this.b = b; this.a = a; }
         public static Color white => new Color(1, 1, 1); public static Color black => new Color(0, 0, 0); public static Color operator *(Color c, float d) => new Color(c.r * d, c.g * d, c.b * d, c.a);
         public static Color Lerp(Color a, Color b, float t) { t = Mathf.Clamp(t, 0, 1); return new Color(a.r + (b.r - a.r) * t, a.g + (b.g - a.g) * t, a.b + (b.b - a.b) * t, a.a + (b.a - a.a) * t); } }
     public struct Ray { public Vector3 origin, direction; public Ray(Vector3 o, Vector3 d) { origin = o; direction = d; } }
@@ -184,7 +187,18 @@ namespace UnityEngine
         static byte B(float v) => (byte)Math.Max(0, Math.Min(255, (int)Math.Round(v * 255f)));
         public static implicit operator Color32(Color c) => new Color32(B(c.r), B(c.g), B(c.b), B(c.a)); } public enum TextureWrapMode { Repeat, Clamp } public enum FilterMode { Point, Bilinear, Trilinear }
     public class Shader : Object { public static Shader Find(string n) => new Shader { name = n }; }
-    public class Material : Object { public Material() { } public Material(Material m) { name = m.name; color = m.color; sky = m.sky; ground = m.ground; ambient = m.ambient; renderQueue = m.renderQueue; metallic = m.metallic; roughness = m.roughness; emission = m.emission; picture = m.picture; textured = m.textured; } public Material(Shader s) { }
+    public class Material : Object { public Material() { } public Material(Material m) { name = m.name; CopyPropertiesFromMaterial(m); }
+        public Color GetColor(string n) => n switch {
+            "_SkyColor" => sky, "_GroundColor" => ground, "_EmissionColor" => emission,
+            "_GlassF0" => glassF0, "_Color" => color, _ => default
+        };
+        public void CopyPropertiesFromMaterial(Material m)
+        {
+            if (m == this) return;
+            floats.Clear();
+            foreach (var f in m.floats) floats.Add(f.Key, f.Value);
+            enableInstancing = m.enableInstancing; main = m.main; glassF0 = m.glassF0; skyGlass = m.skyGlass;
+            color = m.color; sky = m.sky; ground = m.ground; ambient = m.ambient; renderQueue = m.renderQueue; metallic = m.metallic; roughness = m.roughness; emission = m.emission; picture = m.picture; textured = m.textured; } public Material(Shader s) { }
         public bool enableInstancing, textured; public int renderQueue; public Color color = new Color(1, 1, 1);
         Texture main; public Texture mainTexture { get => main; set { main = value; if (value is Texture2D t && t.real) { picture = t.name; textured = true; } } }
         // CityStaticPBR ambient (shader defaults), recorded so the preview lights each material as Unity does
@@ -209,7 +223,18 @@ namespace UnityEngine
         public T GetComponent<T>() where T : Component => gameObject.GetComponent<T>();
         public T[] GetComponentsInChildren<T>(bool inactive) where T : Component => gameObject.All<T>();
         public T[] GetComponentsInChildren<T>() where T : Component => gameObject.All<T>(); }
-    public class Transform : Component { public Transform parent; public readonly List<Transform> children = new List<Transform>();
+    // The wheel bounds are measured in the parent frame, including the entire transform hierarchy.
+    public readonly struct PreviewMatrix
+    {
+        readonly Func<Vector3,Vector3> map;
+        public PreviewMatrix(Func<Vector3,Vector3> map) { this.map = map; }
+        public Vector3 MultiplyPoint3x4(Vector3 p) => map(p);
+        public static PreviewMatrix operator *(PreviewMatrix a, PreviewMatrix b) => new PreviewMatrix(p => a.map(b.map(p)));
+    }
+    public class Transform : Component {
+        public int childCount => children.Count;
+        public PreviewMatrix worldToLocalMatrix => new PreviewMatrix(InverseTransformPoint);
+        public Transform parent; public readonly List<Transform> children = new List<Transform>();
         public Vector3 localPosition; public Quaternion localRotation = Quaternion.identity; public Vector3 localScale = Vector3.one;
         public Vector3 lossyScale { get { var s = localScale; for (var p = parent; p != null; p = p.parent) s = new Vector3(s.x * p.localScale.x, s.y * p.localScale.y, s.z * p.localScale.z); return s; } }
         public Vector3 position { get => parent == null ? localPosition : parent.TransformPoint(localPosition); set => localPosition = parent == null ? value : parent.InverseTransformPoint(value); }
@@ -279,7 +304,9 @@ namespace UnityEngine
     public enum PrimitiveType { Sphere, Capsule, Cylinder, Cube, Plane, Quad }
     public struct Vector3Int : IEquatable<Vector3Int> { public int x, y, z; public Vector3Int(int x, int y, int z) { this.x = x; this.y = y; this.z = z; }
         public bool Equals(Vector3Int o) => x == o.x && y == o.y && z == o.z; public override bool Equals(object o) => o is Vector3Int v && Equals(v); public override int GetHashCode() => (x * 73856093) ^ (y * 19349663) ^ (z * 83492791); }
-    public class Renderer : Component { public Material sharedMaterial; public Material[] sharedMaterials { get => new[] { sharedMaterial }; set { if (value != null && value.Length > 0) sharedMaterial = value[0]; } }
+    public class Renderer : Component {
+        public PreviewMatrix localToWorldMatrix => new PreviewMatrix(transform.TransformPoint);
+        public Material sharedMaterial; public Material[] sharedMaterials { get => new[] { sharedMaterial }; set { if (value != null && value.Length > 0) sharedMaterial = value[0]; } }
         public Rendering.ShadowCastingMode shadowCastingMode; public bool receiveShadows = true, enabled = true;
         // A preview model carries the real glTF bounds (Unity axes): bounds follow its transform exactly like Unity's AABB.
         public Bounds bounds { get {

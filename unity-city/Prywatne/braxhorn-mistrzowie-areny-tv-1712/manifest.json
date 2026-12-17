@@ -1,0 +1,107 @@
+{
+ "source": "Miasto Mistrzów • materiały właściciela 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "941ae2324adc165412a3c773f5aff6db4c37693ec3b0114d16a847c6f3fe0dd6",
+ "cmsSha256": "6e91f0f3053070adccd25ce60427f5f0e07efae31bed1a1caa02d232dd45a2f9",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "82b266c61efd5d5f588ffe36518e87c361e815a24761040308b5ec882669e7f0"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "1b301416e4f8dd7e407cb1c230e76a60a9f2a762f5524c2aa8a95780b12e8905"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 3145728,
+   "sha256": "0e2f7aa2cf35880a30dcaa6b8bf10b670fed0be4de9d38a2e50d68230cac24f3"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 3145728,
+   "sha256": "93bf82f596799162fc8e20caeeb9fe4357e72353ba47b39b37877c40ce69319e"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 3145728,
+   "sha256": "2762bd08c535d51f7f6a98f36fe0a7a3d5ab6fbf0c20347a479b35d155b5e4cd"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 3145728,
+   "sha256": "6dc1f25dc8cbd310a457300d01b09e3b8a3ff345d2361c5ecee78b84c8c96fef"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 3145728,
+   "sha256": "8c571c9967e292cf06fcd705176fe7cbedcdcb56afbbabaa9ce84ed5b032b13b"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 3145728,
+   "sha256": "65a303398984a6701624408338b894b91272124c2b8ece1c007563dcf77f2f92"
+  },
+  {
+   "name": "part-008.cms",
+   "bytes": 3145728,
+   "sha256": "de0421b6c6a38cc103a602386baddb9ef0a9cb244f530fe4e9f97e6784b92042"
+  },
+  {
+   "name": "part-009.cms",
+   "bytes": 3145728,
+   "sha256": "ab9689c5d40180b3a80136410cc551ac95d505f5a8288dcf06ca0cbc7de5c6dd"
+  },
+  {
+   "name": "part-010.cms",
+   "bytes": 143053,
+   "sha256": "301287feb32d792155b3a6464db70c2d7d85b5918739eb580a1aae0a5738ac06"
+  }
+ ],
+ "files": {
+  "Assets/Source/Mistrzowie/KameryAren/TV_PTZ.fbx": "2f90b8517226d6ecbff5b43319da057325b5ed074b2c817a4d39498e4059b796",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Blue.wav": "9f372683b4c20b883c5564f0985fd4bc5b1fbe91340951329ec0491e6c3bf363",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Break.wav": "7361bcf06b2b5bae01a896904001c914e8ff272e8926aa084e0c0984be13e38f",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Center.wav": "b7c75c0c870c93e3c49cbf9b02a4a660d7553d66864b49520c43678aec4eb467",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Color.png": "8f74050191a92ddc74054395ccd8550e4ec703527d0ae7b024c5a20fb0bf379b",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Corners.wav": "f147d12a2b12afb08f02e6109075bdeefacb4c25c912710609b7ae8a8d672a9f",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/End.wav": "1c4e95c781cd44a38bf36fd82d55250d5a620b868fbd6165875ce154a2e8400a",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Fight.wav": "681354959bbc2ce9ea750a543a1b332774da3e561f0c8669301ef419e7469a6f",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/First.wav": "09ca461b7a5fe960c7484e2bdcdcb98d65492c2a2229bca103bdca088893d202",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Normal.png": "ef080cfd25862a09fbc17162c3cf46e1ed3b69b16c2e57f0fb3835338146a50d",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Ready.wav": "98d65c4252549291555ace4d4a1af575b72e916f126d57faa563025a4daaeef7",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/ReadyBlue.wav": "5ed4e7a54db434c7236657277e514e03eaeffdcbfb58acbe84f1858e5b37b698",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Red.wav": "e51ae989a421b751083c7461a3a658cd9ccb74eb76db75b1bf8f488de03efd97",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Resume.wav": "64672446dcaf38d6f76e9d9e9a55b803f8c0130723d7ffd344ae9d19a9e3897b",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Rules.wav": "a714c0b33fa538aaaba66ea0b0dccdc49ed537f6db62b66cb366b28fabe43187",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Second.wav": "9afa173d8e26c07837381183e9f43cba11792378cabd7e6b263805f7ce2829a1",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Sedzia_A1.fbx": "bb5a9faa3e0e5e95be477cd4265d2e69cfbae27c45943f115bd8abc27f80a6ec",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Time.wav": "9a04cd5eb7b56ac79aa8c6b6119330dbb8ffa1348390ef446e12a81f7ee41900",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Warning.wav": "a74bdd416944e2bd88c78d6b1465c52aa654acbaaf5d6e723848d140dfc88bda",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Welcome.wav": "2fa20598dceb2500c69a8c7afa5542728fd3bf04f426ef80d169d2c441b4f1c9",
+  "Assets/Source/Mistrzowie/Sedziowie/A1/Winner.wav": "87b149333738be5376c634ec7b4a4246a4f627574db422bf7e9a88785dfdfdcc",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Blue.wav": "b1e1c5376f21eccc41c5429d19e77e7e80763e63d2a3ef2c3faaf10d333afb51",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Break.wav": "bbe9e3872648eed4d8f7788ca087ea7f475a0ec2234c7661bc36761d221eaa00",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Center.wav": "42ef3e1db8a7738ac426cb3a16e2abc1ee2c25501a9ae67abc1bd1d8ce4ec19d",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Color.png": "3b7f38417dd092634f71d40d268bceda01e2fa0f751673c865128f9d894888d3",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Corners.wav": "1c063a2012342fcd4be5f7e4392f89c6e79aa5ea561e6945419684a9eba95714",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/End.wav": "6e9a917fc102f731c44a5424e91a086c5b030376c22abc054dd50602bdaf9bde",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Fight.wav": "81c3c69b38ea6b326bac386558943cb64d475c6b68da5d8d14d8d47cfe58508e",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/First.wav": "9cce4e07d32d6c7fa28314f17d9bea705dcbef86e4b3b85021b28f0acc41a948",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Normal.png": "94082b271078d181b53a693de87c64a5040013a27dbdb537d5edcdbf75cba755",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Ready.wav": "b2de4ee64d33c7055b6b1e823787967ec4d0842b1905eea4469c132216391f15",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/ReadyBlue.wav": "31d24153f59e6c7e44567266dd1649fbb0c9426c8e9d24dd335a3f956da7b98d",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Red.wav": "ca5d68cc670fefd48b0393512fb7b57e9f8e65da771ec476e92bd84816198661",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Resume.wav": "a7eb93af4eb0f3474f80c2e3d58bc1aa3e01e841aa45cadec8ef35eab9d386ae",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Rules.wav": "c90082686d8a6d028757efbdac740e3bfd7b321a9fd9c8ce83e77f8d7c127cb3",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Second.wav": "002b4746b3ac625fb32e95038e5cecee07cde599ca9dc6925c3f6ee3061bfab9",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Sedzia_A2.fbx": "b5e1d08c058c7474f55bfb42608dec47e6c69f8c7168560e618d50acde8a77b4",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Time.wav": "795e09d9c3860f15650f387e334505b6b35a52d2100ca4f5d3390a7c92ec36df",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Warning.wav": "90ea1ce90a240252a4d89753de70b4d5867b6d41ebd0f7c7ae1c3cf444d150e1",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Welcome.wav": "73ce1af97870ea243e2aa7d28b79604a6a6dff9d5e6f781f1846e185094b5181",
+  "Assets/Source/Mistrzowie/Sedziowie/A2/Winner.wav": "33b8af55b147f955f708bed2b28f0517639aa06ae05009cacb0a445412efbcdc"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

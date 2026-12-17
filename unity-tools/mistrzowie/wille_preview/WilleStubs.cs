@@ -31,6 +31,7 @@ public static class BraxChampionsPromenadeFurniture
 // the preview draws the real .glb (LOD 0, render3d hides liscie_1/2) where the file is, placed as BraxRegion.Put does
 public static class BraxRegion
 {
+    public static Material CityMaterial(Material original) => original;
     public const string PH = "Assets/Source/Claude/PolyHaven/", Lib = "Assets/Source/Claude/Library/";
     public static GameObject Model(params string[] ids)
     {
@@ -76,3 +77,47 @@ public static class BraxChampionsNabrzezeMorze { public static void Zbuduj(Unity
 
 // 23.11 the garage doors' remote (runtime, Assets/Mistrzowie/BraxChampionsBramaPilot.cs): the preview only places it
 public sealed class BraxChampionsBramaPilot : UnityEngine.MonoBehaviour { public BraxChampionsSzafa brama; public UnityEngine.Transform przed, wGarazu; public float zasieg = 14f; }
+
+// Preview only. A single in-memory scene hosts the geometry for each standalone preview.
+namespace UnityEngine.SceneManagement {
+    public sealed class Scene {
+        internal static readonly Scene Current = new Scene();
+        public GameObject[] GetRootGameObjects() => GameObject.Registry.FindAll(o => !o.transform.parent).ToArray();
+    }
+}
+namespace UnityEngine {
+    public partial class GameObject {
+        public SceneManagement.Scene scene => SceneManagement.Scene.Current;
+        public bool activeInHierarchy => activeSelf && (!transform.parent || transform.parent.gameObject.activeInHierarchy);
+    }
+    public static class PreviewTransform {
+        public static Vector3 InverseTransformDirection(this Transform t, Vector3 p) => Quaternion.Inverse(t.rotation) * p;
+    }
+}
+public sealed class BraxChampionsKonsolaSalon : MonoBehaviour
+{
+    public string nazwa;
+    public Vector3 tvLokal;
+    public BraxTelewizor telewizorSalonu;
+    public BraxSeat[] miejscaSalonu;
+    public Vector3[] miejscaLokalne;
+    public Transform pad, obudowa, pilot;
+    public Renderer diodaKonsoli;
+}
+// Isola d’Oro uses a separate model importer in the editor. Fail explicitly outside Unity.
+public static class BraxIsolaMontaz { public static void Zbuduj(Transform root) => throw new System.NotSupportedException("Import Isola d’Oro wymaga Unity."); }
+
+// Sky lighting, bottles and fountain effects are outside the mesh preview.
+public static class BraxChampionsPanorama { public static bool ZeZdjecia => true; }
+public static class BraxChampionsAlkohol {
+    public static bool Zestaw(Transform parent, Vector3 p, Vector3 d, float wys, string miejsce) => false;
+    public static Transform Blisko(Transform parent, string nazwa)
+    {
+        var group = new GameObject(nazwa).transform;
+        group.SetParent(parent, false);
+        return group;
+    }
+    public static void NaBlisko(GameObject o) { }
+    public static int Zamknij(Transform g) => g.childCount;
+    public static int Wzdluz(Transform parent, Vector3 a, Vector3 e, float wys, string miejsce, int co = 1) => 0; }
+public static class BraxChampionsFontannaWoda { public static GameObject Misa(Transform parent, string nazwa, Vector3 c, float unit, float rMisy, float yMisy, float rCzaszy, float yCzaszy, float yDyszy, float wys) => null; }

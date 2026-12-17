@@ -5,3 +5,44 @@ public static partial class BraxChampionsD2 { public static void Generate(string
 public static class BraxChampionsPostacie { public static int Generate() => 0; }
 public static class BraxChampionsPlakaty { public static int Generate() => 0; }
 public static partial class BraxChampionsAquapark { public static int Generate() => 0; }
+public static class BraxChampionsCasinoT11 { public static void Generate(string o) { } }
+public static class BraxChampionsPostep
+{
+    public static bool Wznowienie => false;
+    public static int Wartosc(string id) => 0;
+    public static void Licznik(string id, int n) { }
+    public static void Krok(string id, System.Action build, bool required=false)
+    {
+        // The first regional step generates A1. No other building belongs to this mesh dump.
+        if (id == "budynek A1") build();
+    }
+}
+public static class BraxChampionsFlagi
+{
+    public const string ArenaAtlas="champion_arena_atlas";
+    public static string Wlasna(string nazwa)
+    {
+        string path="Assets/Source/Mistrzowie/FlagiWlasciciel/flagi/"+nazwa+".png";
+        return System.IO.File.Exists(path) ? path : null;
+    }
+}
+public static class BraxChampionsWiezowce
+{
+    public static readonly string[] Ids=System.Array.Empty<string>();
+    public static void Generate(string id, object materials, string output) { }
+}
+public static class BraxChampionsPuls { public static bool WSwiecie => false; public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsWilleX1130 { public static void Zjazdy() { } public static void Wstaw(int n) { } }
+public static class BraxChampionsWilleDzialki { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsTorKladow { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsSalonAuto { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsParkCentralny { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsLasDworca { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsBank { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsPodMostem { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsWiaty { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsOsiedlePolnoc { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsDomWawerow { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsStacjaPaliw { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsSzpitalPolicja { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxChampionsHale { public static void Zbuduj(UnityEngine.Transform t) { } }

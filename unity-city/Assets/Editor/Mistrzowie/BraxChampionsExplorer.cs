@@ -116,8 +116,6 @@ public static class BraxChampionsExplorer
         BraxChampionsFoundation.Optional("alkohol właściciela: podsumowanie", BraxChampionsAlkohol.Podsumuj);
         SunShadows(scene);
         SmallThingsLayers(scene);
-        BraxChampionsFoundation.Optional("Miasto Mistrzów | blokada kamery przy stropach i ścianach",
-            () => BraxChampionsCameraShell.Generate(scene));
         // 23.11 (owner "trawa ... nie płaska", "długa", "to jest dobra trawa"): every lawn grows 3D Bermuda grass near the camera
         BraxChampionsTrawa3DBuild.Generate(scene, rig.transform);
         rig.AddComponent<BraxChampionsWydajnosc>().kamera = camera;
@@ -361,6 +359,9 @@ public static class BraxChampionsExplorer
             else if (m < 4f * K) { g.layer = BraxChampionsWydajnosc.WarstwaMale; small++; }
         }
         Debug.Log("A1_SMALL_LAYERS under4m=" + small + " (to " + BraxChampionsWydajnosc.ZasiegMale + ") under1.2m=" + tiny + " (to " + BraxChampionsWydajnosc.ZasiegDrobne + ")");
+        // This is the shared end of the shadow pass in both single-run and split scene generation.
+        BraxChampionsFoundation.Optional("Miasto Mistrzów | blokada kamery przy stropach i ścianach",
+            () => BraxChampionsCameraShell.Generate(scene));
     }
 
     static void AddDaylight(Transform rig)

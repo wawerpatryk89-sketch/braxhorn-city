@@ -185,7 +185,7 @@ public sealed class BraxTelewizor : MonoBehaviour, IBraxInterakcja
         var cam = Camera.main; if (!cam) return;
         // a live broadcast: every TV that is on shows it, the films stop (and come back after it)
         bool naAntenie = BraxWideo.Transmisja;
-        if (naAntenie != transmisjaNaEkranach)
+        if (naAntenie != transmisjaNaEkranach || (naAntenie && transmisjaByla != BraxWideo.Transmisja))
         {
             transmisjaNaEkranach = naAntenie;
             foreach (var t in wszystkie) if (t) { t.Zwolnij(); t.Pokaz(); }

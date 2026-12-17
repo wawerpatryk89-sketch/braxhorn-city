@@ -40,12 +40,44 @@ public sealed class BraxChampionsGalaTransmisja : MonoBehaviour
     }
     void Przywroc() { for (int i = 0; i < ekrany.Length && i < ekranyBaza.Length; i++) if (ekrany[i] && ekranyBaza[i]) ekrany[i].sharedMaterial = ekranyBaza[i]; }
 
+    bool kameraTV;
     void Update()
     {
         if (Time.unscaledTime < nast) return;
         nast = Time.unscaledTime + .25f;
         var now = DateTime.Now;
         Karta = BraxChampionsGala.Biezaca(now, out int trwa); Trwa = trwa;
+        // Obraz z walki ma pierwszeństwo przed planszą, bez ponownego losowania gali.
+        var obrazTV = BraxArenaTV.Obraz;
+        if (obrazTV)
+        {
+            if (!kameraTV || BraxWideo.Transmisja != obrazTV)
+            {
+                BraxWideo.Transmisja = obrazTV;
+                BraxWideo.TransmisjaTytul = "BRAXHORN • ARENA " + BraxArenaTV.Numer + " NA ŻYWO";
+            }
+            kameraTV = true;
+            if (trwa == 1)
+            {
+                if (!ekranyGala) foreach (var m in ekranyBaza) if (m) { ekranyGala = new Material(m); break; }
+                if (ekranyGala && ekranyGala.mainTexture != obrazTV)
+                {
+                    ekranyGala.mainTexture = obrazTV;
+                    if (ekranyGala.HasProperty("_EmissionMap")) ekranyGala.SetTexture("_EmissionMap", obrazTV);
+                }
+                if (ekranyGala) foreach (var e in ekrany) if (e && e.sharedMaterial != ekranyGala) e.sharedMaterial = ekranyGala;
+            }
+            else Przywroc();
+            return;
+        }
+        if (kameraTV)
+        {
+            kameraTV = false;
+            stan = -2;
+            Przywroc();
+            if (ekranyGala) Destroy(ekranyGala);
+            ekranyGala = null;
+        }
         if (trwa != stan)
         {
             stan = trwa;

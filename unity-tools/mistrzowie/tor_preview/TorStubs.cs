@@ -1,14 +1,10 @@
 using UnityEngine;
 
 // the quad track preview: the quads (an encrypted owner pack) and the runtime lap timer stand in
-public class AudioClip : Object { }
+public class AudioClip : Object { public float length; }
 public class TextAsset : Object { public string text = ""; }
-// (the game's files the track's neighbours reach for, not part of the track: the bunker's car hall, the villa's wine wall and
-// fountain - their packs and effects not in this preview; the far land with the photo panorama, as the game ships it)
+// This preview does not load the bunker's owner-only car models.
 public static class BraxChampionsStajniaAuta { public const string Paczka = "stajnia_auta"; public static bool Jest = false; public static bool Ma(string plik) => false; public static Vector2 Wymiar(string plik) => Vector2.zero; public static GameObject Postaw(Transform parent, string plik, Vector3 p, float yaw) => null; }
-public static class BraxChampionsPanorama { public static bool ZeZdjecia => true; }
-public static class BraxChampionsAlkohol { public static int Wzdluz(Transform parent, Vector3 a, Vector3 e, float wys, string miejsce, int co = 1) => 0; }
-public static class BraxChampionsFontannaWoda { public static GameObject Misa(Transform parent, string nazwa, Vector3 c, float unit, float rMisy, float yMisy, float rCzaszy, float yCzaszy, float yDyszy, float wys) => null; }
 public static class BraxCityMaterials { public const string ShaderName = "Braxhorn/CityStaticPBR"; }
 public sealed class BraxChampionsTorCzas : MonoBehaviour { public Vector3[] punkty = new Vector3[0]; public float polSzerokosci; }
 public sealed class BraxChampionsKladRywal : MonoBehaviour { public string imie, kolor; public int numer; public float umiejetnosc, pas, rozstawOsi; public Vector3 parking; public Quaternion parkingObrot; }
@@ -114,35 +110,10 @@ public static class BraxChampionsKlasyki
     }
 }
 
-// Preview only. A single in-memory scene hosts the tor_preview geometry.
-namespace UnityEngine.SceneManagement {
-    public sealed class Scene {
-        internal static readonly Scene Current = new Scene();
-        public GameObject[] GetRootGameObjects() => GameObject.Registry.FindAll(o => !o.transform.parent).ToArray();
-    }
-}
-namespace UnityEngine {
-    public partial class GameObject {
-        public SceneManagement.Scene scene => SceneManagement.Scene.Current;
-        public bool activeInHierarchy => activeSelf && (!transform.parent || transform.parent.gameObject.activeInHierarchy);
-    }
-    public static class TorTransform {
-        public static Vector3 InverseTransformDirection(this Transform t, Vector3 p) => Quaternion.Inverse(t.rotation) * p;
-    }
-}
-public sealed class BraxChampionsKonsolaSalon : MonoBehaviour
-{
-    public string nazwa;
-    public Vector3 tvLokal;
-    public BraxTelewizor telewizorSalonu;
-    public BraxSeat[] miejscaSalonu;
-    public Vector3[] miejscaLokalne;
-    public Transform pad, obudowa, pilot;
-    public Renderer diodaKonsoli;
-}
 // These dependencies are external to the track profile, not rendered by the headless preview.
-public static class BraxIsolaMontaz { public static void Zbuduj(Transform root) => throw new System.NotSupportedException("Poza profilem toru"); }
 public static class BraxChampionsFlagi {
+    public const string AutoCzerwona="braxhorn_auto_czerwona", AutoZlota="braxhorn_auto_zlota";
+    public const string PulsClub="puls_club", PulsBaner="Assets/Source/Mistrzowie/Flagi/puls_baner.png";
     public const string TorQuadow="tor_quadow",Miasto="miasto_mistrzow",Braxhorn="braxhorn";
     public static GameObject Flaga(Transform g,string label,string name,string fallback,Vector3 top,Vector3 fly,float bok,float unit,float wsp,float h) => null;
 }
