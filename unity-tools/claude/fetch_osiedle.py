@@ -129,7 +129,7 @@ def save_set(d: pathlib.Path, color: Image.Image, normal: Image.Image, rough: Im
         Image.merge("RGB", (occlusion, r, m)).save(d / "arm.png")
 
 
-def grass004_maps(required_edge: int, downloader=get):
+def grass004_maps(required_edge: int, downloader=None):
     """Zwróć Grass004 bez ponownego pobierania, jeśli jest w paczce CC0.
 
     Job ``cc0-assets`` dostarcza ten sam materiał ambientCG jako 2K PBR w
@@ -137,6 +137,12 @@ def grass004_maps(required_edge: int, downloader=get):
     zweryfikowanej paczki.  Sieć jest zapasem wyłącznie wtedy, gdy lokalnego
     kompletu nie ma albo byłby mniejszy od już istniejącego materiału osiedla.
     """
+    # Rozwiąż funkcję pobierania w chwili wywołania. Dzięki temu testy i
+    # kontrolowane uruchomienia mogą bezpiecznie podmienić ``get``; parametr
+    # domyślny ``downloader=get`` zachowywał starą referencję z importu modułu.
+    if downloader is None:
+        downloader = get
+
     shared = ROOT.parent / "PolyHaven" / "textures" / "grass004"
     try:
         with Image.open(shared / "diffuse.jpg") as source:
