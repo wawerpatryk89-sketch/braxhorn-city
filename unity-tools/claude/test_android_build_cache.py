@@ -51,6 +51,22 @@ class CacheTests(unittest.TestCase):
             self.assertFalse((after / 'Assets/PlayableGenerated').exists())
             self.assertFalse((after / 'ProjectSettings').exists())
 
+    def test_only_explicitly_audited_predecessor_key_can_restore_world(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = pathlib.Path(tmp)
+            data = self.prepare(root / 'before')
+            accepted = root / 'accepted'
+            self.assertTrue(cache.restore(accepted, io.BytesIO(data),
+                                           '6000.0.58f2-Android-miasto', 'world-b',
+                                           world_only=True, accept_world_keys=('world-a',)))
+            self.assertTrue((accepted / 'Assets/PlayableGenerated/City.unity').is_file())
+
+            rejected = root / 'rejected'
+            self.assertFalse(cache.restore(rejected, io.BytesIO(data),
+                                            '6000.0.58f2-Android-miasto', 'world-b',
+                                            world_only=True, accept_world_keys=('world-c',)))
+            self.assertFalse((rejected / 'Assets/PlayableGenerated').exists())
+
     def test_checkout_wins_and_force_generation(self):
         with tempfile.TemporaryDirectory() as tmp:
             root = pathlib.Path(tmp)
