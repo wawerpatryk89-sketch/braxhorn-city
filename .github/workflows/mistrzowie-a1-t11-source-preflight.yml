@@ -86,6 +86,29 @@ jobs:
           echo '199e9e3d68f5447142db4066d60ae3f0  potted_plant_01_1k.gltf' | md5sum -c -
           echo '18377bd8d99b20a8d5fc5cf03cbf94b2  potted_plant_01.bin' | md5sum -c -
           echo "LZEJSZE_SCAN=$RUNNER_TEMP/potted_plant_01_1k.gltf" >> "$GITHUB_ENV"
+      - name: Odczytaj oryginalne mapy Flora32, Wawer i A2 przed importem
+        run: |
+          python3 - <<'PYTHON'
+          from pathlib import Path
+          import json
+          from PIL import Image
+          city = Path("unity-city")
+          catalog = json.loads(Path("unity-tools/mistrzowie/odbior/Dokumentacja/Flora32_oryginaly.json").read_text())
+          for pack, directory in (("montaz", "Assets/Braxhorn/Flora32/Textures/"),
+                                  ("rancho10", "Assets/Source/Mistrzowie/WawerFlora/"),
+                                  ("a2-z935", "Assets/Source/Mistrzowie/Arena2Flora/Textures/")):
+              manifest = city / f"Prywatne/braxhorn-mistrzowie-{pack}-1712/manifest.json"
+              maps = [n for n in json.loads(manifest.read_text())["files"]
+                      if n.startswith(directory) and n.lower().endswith((".jpg", ".png"))]
+              assert maps, directory
+              for name in maps:
+                  with Image.open(city / name) as image:
+                      image.load()
+                      assert image.format == ("JPEG" if name.endswith(".jpg") else "PNG"), name
+                      if pack == "montaz":
+                          assert list(image.size) == catalog["Textures/" + Path(name).name]["rozmiar"], name
+              print("MM_FLORA_DECODE", pack, len(maps))
+          PYTHON
       - name: Kod, GUID, wersja Unity i proces budowy
         run: |
           actionlint -shellcheck= -pyflakes= .github/workflows/mistrzowie-{a1-t11-source-preflight,apk}.yml
