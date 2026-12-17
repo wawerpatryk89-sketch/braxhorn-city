@@ -70,10 +70,9 @@ jobs:
         id: tools
         run: |
           python3 -m pip install -r unity-tools/validation/requirements.txt numpy==2.2.6 shapely==2.1.2 pillow==11.3.0 matplotlib==3.10.7 opencv-python-headless==4.11.0.86 PyYAML==6.0.3 scipy==1.17.0 trimesh==5.2.5 pymeshlab==2025.7.post1
-          if ! command -v ffmpeg; then
-            sudo apt-get update -qq
-            sudo apt-get install -y --no-install-recommends ffmpeg
-          fi
+          sudo apt-get update -qq
+          sudo apt-get install -y --no-install-recommends ffmpeg libopengl0 libgl1
+          python3 -c 'import pymeshlab; assert callable(pymeshlab.MeshSet().meshing_decimation_quadric_edge_collapse)'
           dotnet --list-sdks | grep '^8[.]'
           cd "$RUNNER_TEMP"
           curl -fsSL --retry 2 https://github.com/rhysd/actionlint/releases/download/v1.7.12/actionlint_1.7.12_linux_amd64.tar.gz -o lint.tgz
