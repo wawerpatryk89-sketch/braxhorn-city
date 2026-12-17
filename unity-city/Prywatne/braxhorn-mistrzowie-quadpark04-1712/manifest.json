@@ -1,0 +1,141 @@
+{
+ "source": "Miasto Mistrzów • materiały właściciela 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "970f9630929c6200857ea9acc88cec3081436848735fdbda200ac837e92fae70",
+ "cmsSha256": "f681ff89b842bb83c04318c78baec8720cddc42f896fccd758430df64e5b112b",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "87a65892a570dfcdcf68a19a4f5d3b49bf5eb02a0b8c62a3c2676695e0399bc3"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "1a265ba26094672f2fc60fd9235a5612148ff77f1d28431d3cace8b4da3abbb7"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 3145728,
+   "sha256": "cb2d9074e5fca54283eeceea22fb8817829b927300a786578f50ec414fdc78cd"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 3145728,
+   "sha256": "fa9a79d909270387a90d4c155641bf6d47834f357fce1d58128fd2e0abd24b76"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 3145728,
+   "sha256": "f124f247e8ef9295426696367d65871f24378add3f188ae13086b14603eeaf6e"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 3145728,
+   "sha256": "85ea50ccf390818ebe885c248b582ffd972171136cce78b28813eb689f45346a"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 3145728,
+   "sha256": "5d72545126fbef0720bf63eb92ff4d9026d3e072b48e28e3c6f84408b92a82d8"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 3145728,
+   "sha256": "89a9429bfc0f20341416bdb849254c64a16103264e0b83e9373b5d965a9a4633"
+  },
+  {
+   "name": "part-008.cms",
+   "bytes": 3145728,
+   "sha256": "d961e4fd5e6aba14977da55058500ddfce89423775d2188960f1ff5574ad91d9"
+  },
+  {
+   "name": "part-009.cms",
+   "bytes": 3145728,
+   "sha256": "a48c2cf986a2f302178b15887104f4910c59c19ada6defb942fec025450029ed"
+  },
+  {
+   "name": "part-010.cms",
+   "bytes": 2800205,
+   "sha256": "2b43cc240add33012d2e17a9088f9c067fd11e841a91b7831c56f1128341fe93"
+  }
+ ],
+ "files": {
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_01_drive.ogg": "3e194d8ddbf316e453a7e06ca74b29154b0d6a6adb38d5bf696f60b5fa920735",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_01_idle.ogg": "74d7457449d3b811ec205690afc68cc8d359d12f2812a5c54847214f39a7f382",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_02_drive.ogg": "721b331637f1a50cd77fe12e8eeebe93c407721c7e4e399261c195f387c2fd20",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_02_idle.ogg": "0ef770070eb1f2f3f180c612fd13d897b178b56ccf4eca404db87e4b80be3dfc",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_03_drive.ogg": "5857b50871be66260753def33e14b92ae6865d1f41ca14ac9bf649c7fdf0f4ef",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_03_idle.ogg": "ceac3dcb9868051f1eade1b977bcb6d69bbabef95d469db503cfdf439e228367",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_04_drive.ogg": "d0cc70b3896ab5640ab1afe7c3b55b9e1d0a335a8c47444824e07425ea43af4a",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_04_idle.ogg": "05f2a21c49694d4451360d3bb11dcb89ee49b44ef3a6ccf96f2ffc9f69f43f67",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_05_drive.ogg": "ef6a4b0ee65b4964d15bb4226fcff5cbab7dfbddb1ef905aec7b633afc60a5b3",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_05_idle.ogg": "6bfb481dc9deadc0c4135591a58c6165aca5d87210f1a0ad6a4825df2f14571e",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_06_drive.ogg": "3c70d3eb04160c95ff1b922e8f6e42392d8fad862950cafc73a6de44b19f4acc",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_06_idle.ogg": "bba4f036ae698281af41ebc788bb5699e7bd9d1a984f0cc6dcfa7352488d8b1b",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_07_drive.ogg": "a1d539b60f7bf85affc08cf5debc428cb490ef88c6a8cea28bb509781fd8177b",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_07_idle.ogg": "4035baa949a9a7cb64a57c45578eb367f7ab09063c42108fab91102e8c43ad90",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_08_drive.ogg": "e384ce83f771a4931646061a5ebe01434438d29fe49f63e7635fb7a5f6b468c8",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_08_idle.ogg": "5b1e61d5604e1c0c0825de7d8cb208777ce3a55cb1776ebff5ec89172b8da746",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_09_drive.ogg": "7c86823bb5d3de81a2805409441ca26ad53b7e908b39df9927d6a354241adfbf",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_09_idle.ogg": "11b742d7cfae0288ebb6bc3fdd592f1f3d6411676fa9047e7fd0442667ed6b47",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_10_drive.ogg": "3cc358a71e8fdbf7657e9b379dffc642ea0b9034b2b50d290e7eb4ab61ddbdaf",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_10_idle.ogg": "d98d4435795423b02a1304e7e15b278f44ff9429dce73929ba3a6f18c4650d66",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_11_drive.ogg": "fff9d2bba04dea1544d80f0ce51c77af4e811b77d6235a9352953f1e9d78e467",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_11_idle.ogg": "7218846df50f89771aafd250ae985d15070b3753c216d35ebe16d63412f4a77b",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_12_drive.ogg": "229d8f9cb1d7859f80d4306b79a3355774266c1662a651ccaff8130d28a6bcee",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_12_idle.ogg": "3770691ef6d0bdb900f03f940e92f3bd7b9d4d401e8a158dfb9fc1adb4584d0c",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_13_drive.ogg": "91c199d514842c58b3bebb0fd0310afab62531c0dda92e0d9ffb39a1d2a85cff",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_13_idle.ogg": "d999579ea7d2646df22ecd6e3a3208244615952d9900ee8041004588fac4c182",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_14_drive.ogg": "d0aebbb791fc5ddd70356426b1d71eb8431e57e8d4beee22250df97d636a387c",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_14_idle.ogg": "6182f838ddb0cd1f479f60b61b9f996daf3f03d343e36615445269b05270bc86",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_15_drive.ogg": "5150bc36391d629f4882ac8d60a1b9f29ed6c0952ff7f681b6c35a63803d5ee5",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_15_idle.ogg": "5f5d960c71a3ac903b9ed0b16176a03e3272ddc379d5ba390b77e25f75c0fea8",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_16_drive.ogg": "6a917be4c3223e151d52d71800a12c7f1abb7f538902a86d64129660a832c154",
+  "Assets/Source/Mistrzowie/Audio/Klad/qp_16_idle.ogg": "dbf9a877ee6f59bfb347ab36fb8c2a7b0a389e7566a2a5b58394a3e2b56b0762",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_blisko_1.ogg": "0ef2542e52158d6f14fbd90ca65a68d5c17efbdf5ae74ac65e53cb270e723ecb",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_blisko_2.ogg": "23e15496aba10df6172e0f67631e936136732f42bc44be0fcd88958dc315991a",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_klub_1.ogg": "0c84b14488b29c8194f867a2df6279968ee673a1c643b0b754cb9337abe5e65b",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_klub_2.ogg": "3f5789d8708a0a68d0caa0f33de982b25f9a5aa35d44b873b7d5f0f86b0a7acd",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_koniec_1.ogg": "3f7409416a50e0350e88b8f84555c45ed2ae54eded9a8284c6ec490d253093cb",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_koniec_2.ogg": "a2311dc68da520ad9f5c6b57d8a5cdc9bf5803bb59e68ff341ad8dc0f61a36ec",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_lider_1.ogg": "4ada8ea19440af9d9f658d150f1c5ecb4be85ea7f2395a725b73114511a37b90",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_lider_2.ogg": "a168274febb53589dd465eb566e7f6e2db3bdb0d8c3828fc8bd9fac9c3427a64",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_n11_1.ogg": "aa563091890fb570ed035c43db5272396eaedb3a71246b90247162680b3023bc",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_n11_2.ogg": "27a0c2336425af593dedaf49a18dbba5e4c4a7d26d3d577d3780831687ffc778",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_n27_1.ogg": "50e852c1de8d0a3e3cca746e456bed4eb3dea5a37f5eb08da1a12f1270c2daed",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_n27_2.ogg": "b4abacfb99abfdf5e80fc388bce3e6de5a251de513e3a4c78bf831ef194c343d",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_n5_1.ogg": "39424c5b3e369e04d02200d8c550f15988c45c79844309d0b25c42cf6b352829",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_n5_2.ogg": "8f61bf550b3cd76c9bfab6687a5285c0ac365dbd29c1dce07db63cd33476cd1b",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_n63_1.ogg": "d83267663fcea51e5dd06c8cfc363e400dc59519609c6d73633710dcf4ddc40a",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_n63_2.ogg": "1abf71906254dfe997e03d0475533a48754d56036e48536d70fce1901b5aecf8",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_odlicz_1.ogg": "4aa88ca15874436dfbc73af733919709098ada4e6664c3f21c7d7026db30a135",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_odlicz_2.ogg": "d5e1a8983fe3a97ef5cbc03a69d6494288f7d3b7b3bf1f7514134bafbe2a3a61",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_odlicz_3.ogg": "59385e9d989f563737d020ac3fd70c5f00b6d170b2425d8c81d76962d2fdaea2",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_prosta_1.ogg": "0ac525f2a284579f5903d183192d8d633c4c500c4a67147db92f83f6e164a38d",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_skok_1.ogg": "6dc736e857b52cc6ec6ebc81865f9b2c2bd4ed7418450a1c2cd0d360284f630a",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_skok_2.ogg": "1f09f37434372ff2d0c010e4b0ba2b92f287d5afe490a0e5fe3998554a072eb0",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_start_1.ogg": "09bc99154500b1119b1e4f71110d6d0fde74c6d367e8094719bb3431a77e773f",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_start_2.ogg": "14f292aa03c05d9a278f87b0b44403231bc3e5f4497d40a4ddd53a0a2fe4b81f",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_trening_1.ogg": "6df9f1d05f2fe2765640380be2240f55cbcc737562ab0b9974e8d2ad03f7b3c8",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_wolny_1.ogg": "deba876b3c692fba4d35c6274f930f3187b00f9d2439e9cbae651f26a5d45b2e",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_zmiana_1.ogg": "8a6c81a2dc2c77d2d6b9c58ff62d88560554143ef73a63915e0969d5bfe0a68b",
+  "Assets/Source/Mistrzowie/Audio/Komentator/qp_zmiana_2.ogg": "96e6490e31eed24477243ac217ff5dbb6f98f5e661b72e9766cdda8c111ff432",
+  "Assets/Source/Mistrzowie/QuadPark/MX/11.bytes": "b35a6ce9bceee786e064f6f206a61609d4d70c718f05f0e9c997721f8f8cf7ba",
+  "Assets/Source/Mistrzowie/QuadPark/MX/11.jpg": "2163d4203722067299385b59ff5e146f91ddd8c98a18daec9b15b65befd19798",
+  "Assets/Source/Mistrzowie/QuadPark/MX/27.bytes": "da8cd9d70c04b0bcdf7e3980833da471fab691c1cd86226727b4ea1b808de647",
+  "Assets/Source/Mistrzowie/QuadPark/MX/27.jpg": "99276e15024319276122bc927c61d5222239dbcc54f15aef3cd66df49db9b5c8",
+  "Assets/Source/Mistrzowie/QuadPark/MX/5.bytes": "3549244ae5d36289c743bfc7bccd4218c500f0699fb39f0b68f2034a93d0dfba",
+  "Assets/Source/Mistrzowie/QuadPark/MX/5.jpg": "8045cb90eede18b0e30e7b8a3bab68e068408754fb2d8cce4ee565fc439f649d",
+  "Assets/Source/Mistrzowie/QuadPark/MX/63.bytes": "0f8e9210d97a18a4a0e7f6a2f10e06bd432f2c97136987dda8f31ac6221d97f4",
+  "Assets/Source/Mistrzowie/QuadPark/MX/63.jpg": "1b9cb6d09a98db8ec92b74fdbf2c7da00e0acd5cce8f23042dd2b496fa8f20d5",
+  "Assets/Source/Mistrzowie/QuadPark/apex.bytes": "127ec5f863ee833f3a06652fd779c39320713058cb649a110acff2649113cdd6",
+  "Assets/Source/Mistrzowie/QuadPark/arm.bytes": "be47e77c228c1b76f07ef36a893a75fc4ef51d43e35959eb131bd862e1296b99",
+  "Assets/Source/Mistrzowie/QuadPark/atlas.bytes": "1ef8813525341c0429952e75335124b69aac4ec2940538120c64e13da1509c3d",
+  "Assets/Source/Mistrzowie/QuadPark/mxarm.bytes": "c2a4cda174625f89503eec079f40d3c9763863e71b6e8155c451c51737605d0f",
+  "Assets/Source/Mistrzowie/QuadPark/mxnormal.bytes": "29187bd63c2b5c10a833247eac44472bf1ecde3d6f5ef69958f2ab72cdc6a3a5",
+  "Assets/Source/Mistrzowie/QuadPark/normal.bytes": "8915152ba5d6ea1443384d8739a4387006822e802bda27edac514ebf648a5a5f",
+  "Assets/Source/Mistrzowie/QuadPark/trim.bytes": "562bdcf801cc38c57c47fdb87ee756bb6e864ebab39a0ca747f43d85d3483d45"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

@@ -148,12 +148,10 @@ public static class BraxChampionsLasKladow
         return false;
     }
 
-    /// <summary>9.12 the infield before the two screens (the race board and the TOP 10 board beside it, owner 11:18 "przed
-    /// publicznością i na torze ... widok z toru ... dla tych trybun"): from 6 m beyond each to the start straight, no tree
-    /// between them and the grandstand.</summary>
+    // Live picture remains in the infield. The ranking now faces the paved paddock.
     public static bool PrzedEkranami(float x, float z) =>
-        x > Mathf.Min(T.TopX - T.TopW * .5f, T.TablicaX - T.TablicaW * .5f) - 6f && x < Mathf.Max(T.TopX + T.TopW * .5f, T.TablicaX + T.TablicaW * .5f) + 6f
-        && z > T.TablicaZ - 6f && z < 910f;
+        (Mathf.Abs(x - T.TablicaX) < T.TablicaW*.5f+6f && z > T.TablicaZ-6f && z < 910f)
+        || (Mathf.Abs(x - T.TopX) < T.TopW*.5f+2f && z > T.TopZ-.6f && z < T.TopZ+16f);
 
     // ---------------------------------------------------------------- the placing (one seed: the same forest every build)
     public struct Drzewo { public float x, z, y, skala, obrot, odcien; public int karta; }

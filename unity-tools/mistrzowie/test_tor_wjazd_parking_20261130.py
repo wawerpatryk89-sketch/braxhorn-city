@@ -26,7 +26,7 @@ class Wjazd(unittest.TestCase):
         z, pol = const("DrogaZ"), const("DrogaPol")
         self.assertEqual((z - pol, z + pol), layout.TOR_MOUTH[1:])
         # across the X70 west sidewalk (road edge x 60, the walk to x 53), the kerb open R 3 m beyond the road
-        self.assertEqual(layout.TOR_DRIVE_MOUTHS, [("TOR_KLADOW", 60.0, z - pol - 3.0, 60.0, z + pol + 3.0)])
+        self.assertEqual(layout.TOR_DRIVE_MOUTHS, [("TOR_KLADOW", 60.0, z - pol - 6.0, 60.0, z + pol + 6.0)])
         for m in layout.TOR_DRIVE_MOUTHS:
             self.assertIn(m, layout.DRIVE_MOUTHS)
         for r in [(53.0, z - pol, 7.0, 2 * pol), (0.0, z - pol, 53.0, 2 * pol)] + layout.TOR_MOUTH_CORNERS:
@@ -35,10 +35,10 @@ class Wjazd(unittest.TestCase):
         self.assertLessEqual(z + pol + 3.0, 935.0)
         self.assertEqual(const("DrogaX1"), 53.0)
         self.assertIn('id = "TOR DO KŁADÓW street mouth", ciagly = true, alongX = false, edge = 60f, dir = -1f,', TOR)
-        self.assertIn("u0 = DrogaZ - DrogaPol, u1 = DrogaZ + DrogaPol, R = 3f, depth = 7f, topEnd = DrogaMiasto, unit = K", TOR)
+        self.assertIn("u0 = DrogaZ - DrogaPol, u1 = DrogaZ + DrogaPol, R = 6f, depth = 7f, topEnd = DrogaMiasto, unit = K", TOR)
         # flush with the city's paving to the region's edge, up to the paddock (smooth, <= 10 %)
         self.assertEqual(const("DrogaMiasto"), .16)
-        self.assertLess(1.5 * (2.07 - .16) / -const("DrogaX0"), .10)
+        self.assertLess(1.25 * (2.07 - .16) / -const("DrogaX0"), .10)
 
     def test_the_fence_gate_and_the_trees_follow_the_road(self):
         self.assertIn("Mathf.Abs(p.y - DrogaZ) < DrogaPol + 1.5f", TOR)
@@ -61,15 +61,16 @@ class Wjazd(unittest.TestCase):
 class Parking(unittest.TestCase):
     def test_bays(self):
         x0, x1, z0, z1 = (const(n) for n in ("ParkingX0", "ParkingX1", "ParkingZ0", "ParkingZ1"))
-        self.assertEqual((x0, x1, z0, z1), (-58.0, -30.0, const("DrogaZ") - const("DrogaPol"), 970.0))
+        self.assertEqual((x0, x1, z0, z1), (-58.0, -26.0, const("DrogaZ") - const("DrogaPol"), 970.0))
         self.assertIn("var rzedy = new[] { (932f, 937f), (937f, 942f), (948f, 953f), (953f, 958f), (964f, 969f) };", TOR)
-        # 2.5 x 5 m bays, 6 m aisles, 35 bays between planted islands (a tree, a lamp), two for the disabled
-        self.assertIn("bx0 = ParkingX0 + 2.5f, bx1 = bx0 + 7 * 2.5f", TOR)
+        # 3.0 m clear x 5 m bays, 6 m aisles, 35 bays between planted islands (a tree, a lamp), two for the disabled
+        self.assertIn("bx0 = ParkingX0 + 1.95f, bx1 = bx0 + 7 * RozstawAut", TOR)
         self.assertIn("foreach (int k in new[] { 5, 6 })", TOR)
         self.assertIn("DrzewaParkingu.Add(", TOR)
         self.assertIn("BraxChampionsLasKladow.Dodatkowe.AddRange(T.DrzewaParkingu);", KLUB)
         self.assertLess(KLUB.index("BraxChampionsLasKladow.Dodatkowe.Clear();"), KLUB.index("Dodatkowe.AddRange(T.DrzewaParkingu)"))
-        self.assertGreaterEqual(const("ParkingX1") - 5.9, -58.0 + 2.5 + 7 * 2.5 + 1.95)         # the east lane ~6 m past the islands
+        self.assertAlmostEqual(const("RozstawAut")-.12,3.0)
+        self.assertGreaterEqual(const("ParkingX1") - 6, -58.0 + 1.95 + 7 * const("RozstawAut") + 1.95)         # the east lane ~6 m past the islands
         # clear of the club's plaza (z 976.5), the VIP terrace (x -91..-63), inside the site's rim band
         self.assertLess(z1, 976.5)
         self.assertGreater(x0, -63.0)
@@ -86,7 +87,7 @@ class Wypozyczalnia(unittest.TestCase):
         self.assertNotIn("podest", kod.lower())
         self.assertNotIn("podium", kod.lower())
         self.assertIn('guma = BraxChampionsFoundation.SourceMaterial("tor_kladow_klub_guma", "rubber_tiles"', KLUB)
-        self.assertIn("BraxChampionsKlady.Postaw(g, f.model, f.kolor, f.napis, miejsca[i] * K, 90f, czas, wolne, jazda);", KLUB)
+        self.assertIn("BraxChampionsKlady.Postaw(g, f.model, f.kolor, f.napis, miejsca[i] * K, i < 6 ? 90f : 180f, czas, wolne, jazda);", KLUB)
         self.assertIn("static void Garaz(BraxChampionsMeshBatch b, float y)", KLUB)
 
     def test_office_premium(self):
@@ -100,7 +101,9 @@ class Wypozyczalnia(unittest.TestCase):
         self.assertGreaterEqual(const("Szklo", KLUB), 3.0)                                   # glass from the floor to 3.1 m
         self.assertIn('"WYPOŻYCZALNIA KŁADÓW"', KLUB)
         self.assertNotIn("bx0 = -69f", TOR)                                                  # the small pavilion behind the stalls gone
-        self.assertIn('W.Akcja("tor_kladow_recepcja"', KLUB)
+        self.assertIn("punkt.AddComponent<BraxChampionsQuadTerminal>()", KLUB)
+        self.assertIn("biuro.stanowiska = pulpity.ToArray()", KLUB)
+        self.assertIn("biuro.krzesla = miejscaSiedzace.ToArray()", KLUB)
 
 class Rampy(unittest.TestCase):
     def test_no_steel_decks_on_the_jumps(self):

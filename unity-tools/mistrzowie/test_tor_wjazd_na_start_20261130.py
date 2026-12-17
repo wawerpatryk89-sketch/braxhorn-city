@@ -101,10 +101,30 @@ class WjazdNaStart(unittest.TestCase):
 class DzwiekKladow(unittest.TestCase):
     def test_own_voice_per_model(self):
         s = body(KLAD, "void Silnik()", "\n    }\n")
-        self.assertIn("ton = (naprzod4x4 ? .86f : 1.06f)", s)       # the utility 4x4 lower, the sport one higher
-        self.assertIn("foreach (char c in nazwa)", s)               # every quad a few per cent off the next
-        self.assertIn("wolne.pitch = (1f + obroty * .25f) * ton", s)
-        self.assertIn("jazda.pitch = (.78f + obroty * .62f) * ton", s)
+        self.assertIn("GlosSilnika(wolne, jazda, obroty)",s)
+        self.assertIn("idle.pitch = 1f + rpm * .25f",KLAD)
+        self.assertIn("drive.pitch = .78f + rpm * .62f",KLAD)
+        # 16 actual pairs replace the old hash-based pitch variation.
+        builder=(ROOT/"unity-city/Assets/Editor/Mistrzowie/BraxChampionsKlady.cs").read_text(encoding="utf-8")
+        self.assertIn('sciezka + "idle.ogg"',builder)
+        self.assertIn('sciezka + "drive.ogg"',builder)
+        self.assertIn('klad.numerParku = nr;',builder)
+        self.assertNotIn("foreach (char c in nazwa)",s)
+
+    def test_audio_files(self):
+        import hashlib
+        folder=ROOT/'unity-city/Assets/Source/Mistrzowie/Audio/Klad'
+        unique=set()
+        guids=set()
+        for machine in range(1,17):
+            for state in ("idle","drive"):
+                path=folder/f"qp_{machine:02d}_{state}.ogg"
+                data=path.read_bytes()
+                self.assertEqual(data[:4],b'OggS')
+                self.assertGreater(len(data),15000)
+                unique.add(hashlib.sha256(data).hexdigest())
+                guids.add(re.search(r'guid: ([0-9a-f]{32})',Path(str(path)+'.meta').read_text()).group(1))
+        self.assertEqual((len(unique),len(guids)),(32,32))
 
     def test_revs_in_the_air(self):
         s = body(KLAD, "void Silnik()", "\n    }\n")

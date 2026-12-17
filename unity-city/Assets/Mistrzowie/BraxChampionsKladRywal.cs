@@ -32,7 +32,7 @@ public sealed class BraxChampionsKladRywal : MonoBehaviour
 
     BraxChampionsKlad klad;
     public BraxChampionsKlad Klad { get { if (!klad) klad = GetComponent<BraxChampionsKlad>(); return klad; } }
-    float pasTeraz, przewrot, stoi, zgubiony;
+    float pasTeraz, startPas, przewrot, stoi, zgubiony;
 
     /// <summary>Back to the riders' park, the engine off.</summary>
     public void Parkuj()
@@ -48,7 +48,15 @@ public sealed class BraxChampionsKladRywal : MonoBehaviour
     {
         wyscig = w; Idx = 0; Meta = false; Aktywny = false; pasTeraz = pas; przewrot = stoi = zgubiony = 0f;
         if (!Klad) return;
+        startPas = pasTeraz = Vector3.Dot(p-w.punkty[0],w.lewo[0])/w.K;
         Klad.Sam(true); Klad.Trzymaj(true); Klad.Ustaw(p, r, Vector3.zero);
+    }
+
+    public static float PasPoStarcie(float pas,float zBramki,float pol,float faza)
+    {
+        float zewn=Mathf.Min(4.6f,pol-.9f);
+        float docelowy=Mathf.Sign(pas)*(Mathf.Abs(pas)>1.5f?zewn:zewn*.5f);
+        return Mathf.Lerp(zBramki,docelowy,Mathf.SmoothStep(0,1,faza));
     }
 
     void FixedUpdate()
@@ -66,17 +74,44 @@ public sealed class BraxChampionsKladRywal : MonoBehaviour
         zgubiony = d.magnitude / K > w.polSzerokosci + 8f ? zgubiony + dt : 0f;
         if (przewrot > 1.5f || stoi > 3f || zgubiony > 3f) { Wroc(); return; }
 
-        // ---- the lane: its own; round a slower rider close ahead on it
-        float cel = pas;
-        foreach (var inny in w.Kwady())
-        {
-            if (!inny || inny == k) continue;
-            var lp = k.transform.InverseTransformPoint(inny.transform.position) / K;
-            if (lp.z > 0f && lp.z < 9f && Mathf.Abs(lp.x) < 1.6f && inny.PredkoscKmh < k.PredkoscKmh + 3f)
-            { cel = pas + (lp.x > 0f ? -1.8f : 1.8f); break; }
-        }
-        // the lane drawn in on the narrow trail (its lane is for the 8 m start: the woods' 5 m take ~half of it)
+        // Preserve grid spacing through the launch. Pick a smaller offset for a narrow approach.
         float hw = w.szer.Length == n ? w.szer[(Idx + 4) % n] * .5f : 4f, skala = Mathf.Clamp01((hw - .8f) / 3.2f), granica = Mathf.Max(.3f, hw - .9f);
+        float dalej = w.szer.Length==n ? w.szer[(Idx+Mathf.CeilToInt((12f+v*.9f)/w.krok))%n]*.5f : hw;
+        float pol=Mathf.Min(hw,dalej);
+        float dystansOdBramki=Idx*w.krok;
+        float faza = w.CzasTv<10f ? Mathf.InverseLerp(38f,78f,dystansOdBramki) : 1f;
+        float cel=PasPoStarcie(pas,startPas,pol,faza);
+        float limit=float.PositiveInfinity;
+        bool wasko=pol<=4.65f;
+        int numerPasa=Mathf.Abs(pas)>1.5f?1:0;
+        foreach(var inny in w.Kwady())
+        {
+            if(!inny || inny==k)continue;
+            var lp=k.transform.InverseTransformPoint(inny.transform.position)/K;
+            float bok=Mathf.Abs(lp.x);
+            if(lp.z< -1.1f || lp.z>14f+v*.45f || bok>3.2f)continue;
+            // Outer lanes yield to the inner pair when the field funnels into the forest.
+            bool ustap=wasko && numerPasa==1 && Mathf.Sign(pas)*lp.x>0 && lp.z> -1.1f;
+            if(ustap && lp.z<5f)
+                limit=Mathf.Min(limit,Mathf.Max(2f,inny.PredkoscKmh/3.6f-2f));
+            if(lp.z<=0 || bok>1.7f)continue;
+            float vc=Mathf.Max(0,inny.PredkoscKmh/3.6f);
+            if(lp.z<3.3f+v*.44f)
+                limit=Mathf.Min(limit,Mathf.Max(0,vc+(lp.z-3.5f-v*.30f)*.72f));
+            if(!wasko && faza>=1 && lp.z<10 && vc<v && !w.skok[Idx])
+            {
+                float opcja=cel+(lp.x>0 ? 1.8f:-1.8f);
+                bool wolne=Mathf.Abs(opcja)<pol-1f;
+                foreach(var sasiad in w.Kwady())
+                {
+                    if(!sasiad || sasiad==k || sasiad==inny)continue;
+                    var pos=sasiad.transform.position;
+                    float lane=Vector3.Dot(pos-pt,w.lewo[Idx])/K;
+                    if(Mathf.Abs(lane-opcja)<1.7f && (pos-k.transform.position).sqrMagnitude<100f*K*K)wolne=false;
+                }
+                if(wolne)cel=opcja;
+            }
+        }
         pasTeraz = Mathf.MoveTowards(pasTeraz, Mathf.Clamp(cel * skala, -granica, granica), 1.4f * dt);
 
         // ---- the bars: pure pursuit of the lane's point ahead
@@ -93,6 +128,7 @@ public sealed class BraxChampionsKladRywal : MonoBehaviour
         // ---- the speed: the line's own a little ahead (it brakes for what comes)
         int jv = (Idx + Mathf.Max(1, Mathf.RoundToInt((3f + v * .35f) / w.krok))) % n;
         float vT = w.vCel[jv] * (w.skok[jv] ? 1f : umiejetnosc);
+        if(!w.skok[jv] && !w.skok[Idx]) vT=Mathf.Min(limit,vT*w.KorektaTempa(this));
         vT = Mathf.Min(vT, k.vMaxKmh / 3.6f * .97f);
         if (Meta) vT = Mathf.Min(vT, 5f);                                    // over the line: it rolls on and slows
         float e = vT - v;
@@ -108,10 +144,10 @@ public sealed class BraxChampionsKladRywal : MonoBehaviour
         var w = wyscig; var k = Klad; int n = w.punkty.Length;
         int i = Idx, i2 = (Idx + 1) % n;
         var f = w.punkty[i2] - w.punkty[i]; f.y = 0f; if (f.sqrMagnitude < 1e-4f) f = k.transform.forward; f.Normalize();
-        float sk = w.szer.Length == n ? Mathf.Clamp01((w.szer[i] * .5f - .8f) / 3.2f) : 1f;
-        var p = w.punkty[i] + w.lewo[i] * (pas * sk * w.K) + Vector3.up * (.6f * w.K);
+        float szerPowrotu=w.szer.Length==n?w.szer[i]*.5f:4f;
+        var p = w.punkty[i] + w.lewo[i] * (PasPoStarcie(pas,startPas,szerPowrotu,1)*w.K) + Vector3.up * (.6f * w.K);
         k.Ustaw(p, Quaternion.LookRotation(f, Vector3.up), f * Mathf.Min(w.vCel[i] * .5f, 6f) * w.K);
-        przewrot = stoi = zgubiony = 0f; pasTeraz = pas * sk;
+        przewrot = stoi = zgubiony = 0f; pasTeraz = PasPoStarcie(pas,startPas,szerPowrotu,1);
         Debug.Log("BRAX_WYSCIG rywal " + imie + " wraca na tor idx=" + i);
     }
 }

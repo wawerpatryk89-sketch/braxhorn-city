@@ -147,7 +147,9 @@ class SiadNaKladzie(unittest.TestCase):
         self.assertIn("kierTulowia = Vector3.Slerp(kierSiad, kierStojac, stoi);", self.f)
         self.assertIn("hips.position += Vector3.Lerp(biodraSiad - hips.position, ruch + u*korekta, stoi)*w;", self.f)
         # in the air as before (owner 6.12: the standing pose over a jump)
-        self.assertIn("celWyprostu = !NaZiemi && lot > .04f ? 1f : 0f;", KLAD)
+        self.assertIn("Postawa(dt);", KLAD)
+        self.assertIn("if (!ziemia) return 1f;", KLAD)
+        self.assertIn("Mathf.SmoothStep(0f, 1f, najazd)", KLAD)
         self.assertIn("float wLocie = Mathf.Clamp01(wyprostWLocie);", self.f)
 
     def test_the_trunk_leans_until_the_arms_reach_the_bars(self):

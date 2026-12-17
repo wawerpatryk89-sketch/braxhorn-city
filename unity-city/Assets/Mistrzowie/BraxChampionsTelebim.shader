@@ -1,6 +1,6 @@
 Shader "Braxhorn/Mistrzowie/Telebim"
 {
-    Properties { _MainTex ("Transmisja", 2D) = "black" {} }
+    Properties { _MainTex ("Transmisja", 2D) = "black" {} _TV ("Kolejność",2D) = "black" {} }
     SubShader
     {
         Tags { "RenderType"="Opaque" "Queue"="Geometry" }
@@ -12,7 +12,7 @@ Shader "Braxhorn/Mistrzowie/Telebim"
             #pragma vertex vert
             #pragma fragment frag
             #include "UnityCG.cginc"
-            sampler2D _MainTex;
+            sampler2D _MainTex, _TV;
             struct ScreenVertex { float4 pos : SV_POSITION; float2 uv : TEXCOORD0; };
             ScreenVertex vert(appdata_base v)
             {
@@ -23,7 +23,9 @@ Shader "Braxhorn/Mistrzowie/Telebim"
             }
             fixed4 frag(ScreenVertex i) : SV_Target
             {
-                return fixed4(tex2D(_MainTex, i.uv).rgb, 1);
+                fixed3 img = tex2D(_MainTex, i.uv).rgb;
+                fixed3 bar = tex2D(_TV, float2(i.uv.x, saturate((i.uv.y-0.9270833)*13.714286))).rgb;
+                return fixed4(lerp(img,bar,step(.9270833,i.uv.y)),1);
             }
             ENDCG
         }

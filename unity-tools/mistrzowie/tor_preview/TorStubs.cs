@@ -12,7 +12,12 @@ public static class BraxChampionsFontannaWoda { public static GameObject Misa(Tr
 public static class BraxCityMaterials { public const string ShaderName = "Braxhorn/CityStaticPBR"; }
 public sealed class BraxChampionsTorCzas : MonoBehaviour { public Vector3[] punkty = new Vector3[0]; public float polSzerokosci; }
 public sealed class BraxChampionsKladRywal : MonoBehaviour { public string imie, kolor; public int numer; public float umiejetnosc, pas, rozstawOsi; public Vector3 parking; public Quaternion parkingObrot; }
+public sealed class BraxChampionsQuadPark : MonoBehaviour { public Transform obiekt; public Vector3[] bramki; public Material woda; public float skala,poziom; }
 public sealed class BraxChampionsKlad : MonoBehaviour { }
+public sealed class BraxChampionsQuadTerminal : MonoBehaviour
+{
+    public Vector3[] stanowiska; public BraxSeat[] krzesla; public float skala; public Transform obiekt;
+}
 public sealed class BraxChampionsObrotnica : MonoBehaviour { public BraxChampionsKlad klad; public Vector3 srodek; public float promien, stopniNaSekunde; }
 public sealed class BraxChampionsBloto : MonoBehaviour { public Vector3[] srodek, wzdluz; public float[] polDl, polSzer; public Material pyl, grudki; public float K; }
 public sealed class BraxChampionsWyscig : MonoBehaviour
@@ -28,6 +33,8 @@ public static class BraxChampionsKlady
     {
         ("rancher", "czerwony", "KŁAD · CZERWONY"), ("rancher", "niebieski", "KŁAD · NIEBIESKI"), ("rancher", "bialy", "KŁAD · BIAŁY"),
         ("raptor", "limonkowy", "KŁAD · LIMONKOWY"), ("raptor", "pomaranczowy", "KŁAD · POMARAŃCZOWY"), ("raptor", "fioletowy", "KŁAD · FIOLETOWY"),
+        ("apex","amber","APEX · BURSZTYN"), ("apex","frost","APEX · LÓD"), ("apex","red","APEX · KARMIN"),
+        ("atlas","petrol","ATLAS · MORSKI"), ("atlas","sand","ATLAS · PIASKOWY"), ("atlas","slate","ATLAS · INDYGO"),
     };
     public static System.Collections.Generic.List<(string napis, Vector3 p, float yaw)> Miejsca = new System.Collections.Generic.List<(string, Vector3, float)>();
     // with a decrypted copy of the pack beside the run (Assets/Source/Prywatne/Miasto/pojazdy_klady_01): each part's .glb at its
@@ -105,4 +112,40 @@ public static class BraxChampionsKlasyki
         }
         return root;
     }
+}
+
+// Preview only. A single in-memory scene hosts the tor_preview geometry.
+namespace UnityEngine.SceneManagement {
+    public sealed class Scene {
+        internal static readonly Scene Current = new Scene();
+        public GameObject[] GetRootGameObjects() => GameObject.Registry.FindAll(o => !o.transform.parent).ToArray();
+    }
+}
+namespace UnityEngine {
+    public partial class GameObject {
+        public SceneManagement.Scene scene => SceneManagement.Scene.Current;
+        public bool activeInHierarchy => activeSelf && (!transform.parent || transform.parent.gameObject.activeInHierarchy);
+    }
+    public static class TorTransform {
+        public static Vector3 InverseTransformDirection(this Transform t, Vector3 p) => Quaternion.Inverse(t.rotation) * p;
+    }
+}
+public sealed class BraxChampionsKonsolaSalon : MonoBehaviour
+{
+    public string nazwa;
+    public Vector3 tvLokal;
+    public BraxTelewizor telewizorSalonu;
+    public BraxSeat[] miejscaSalonu;
+    public Vector3[] miejscaLokalne;
+    public Transform pad, obudowa, pilot;
+    public Renderer diodaKonsoli;
+}
+// These dependencies are external to the track profile, not rendered by the headless preview.
+public static class BraxIsolaMontaz { public static void Zbuduj(Transform root) => throw new System.NotSupportedException("Poza profilem toru"); }
+public static class BraxChampionsFlagi {
+    public const string TorQuadow="tor_quadow",Miasto="miasto_mistrzow",Braxhorn="braxhorn";
+    public static GameObject Flaga(Transform g,string label,string name,string fallback,Vector3 top,Vector3 fly,float bok,float unit,float wsp,float h) => null;
+}
+public static class BraxChampionsKomentatorToru {
+    public static GameObject Zbuduj(Transform g,BraxChampionsTorCzas t,float y,float x0,float x1,float z,float my,float mz,float h,float mx) => null;
 }

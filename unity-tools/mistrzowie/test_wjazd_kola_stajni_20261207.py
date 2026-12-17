@@ -33,15 +33,15 @@ class PoboczaDrogiZMiasta(unittest.TestCase):
 
     def test_over_the_whole_trench_inside_the_site(self):
         self.assertIn("public const float PoboczeDrogiSzer = 2.4f, PoboczeDrogiX0 = 0f;", TOR)
-        self.assertIn("for (float x = PoboczeDrogiX0; x > ParkingX1 + .01f; x -= 1f) rzedy.Add(x);", self.f)
+        self.assertIn("for (float x = PoboczeDrogiX0; x > ParkingX1 + .01f; x -= .5f) rzedy.Add(x);", self.f)
         # kerb 0.3 m + verge 2.4 m reach past the 2.5 m of cut ground
         self.assertGreater(.3 + 2.4, 2.5)
-        self.assertIn("float yo = Mathf.Clamp(Grunt(x, zo) - .04f, y - .7f, y + .4f);", self.f)
+        self.assertIn("float yo = SkrajSiatki(x);", self.f)
 
     def test_gentle_enough_to_ride(self):
         import math
-        # the steepest the verge can be (its outer edge clamped 0.7 m under the asphalt): under 20 degrees
-        self.assertLess(math.degrees(math.atan((.12 - .02 + .7) / 2.4)), 20)
+        # the steepest the verge can be (3 cm over asphalt plus interpolation tolerance): under 20 degrees
+        self.assertLess(math.degrees(math.atan((.12 - .02 - .03 + .012) / 2.4)), 2)
 
     def test_seen_in_gravel_and_ridden_over_the_kerb(self):
         self.assertIn('"tor_kladow_droga_pobocza", v.ToArray(), n.ToArray(), uv.ToArray(), t, szuter ? szuter : pobocze, false);', self.f)

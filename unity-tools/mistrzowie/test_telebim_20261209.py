@@ -45,7 +45,10 @@ class Telebim(unittest.TestCase):
     def test_lekko_dla_telefonu(self):
         self.assertIn("public int szer = 512, wys = 256;", TEL)
         self.assertIn("public float klatek = 12f, ramka = 7f, ciecie = 2.5f;", TEL)
-        self.assertIn("if (!rt || Time.time < nastepna || !Ogladany()) return;", TEL)
+        self.assertIn("if (!rt || Time.time<nastepna) return;", TEL)
+        self.assertIn("if (!NaTrybunie && !Ogladany()) return;", TEL)
+        self.assertIn("NaTrybunie ? 960 : szer", TEL)
+        self.assertIn("NaTrybunie?24f:klatek", TEL)
         self.assertIn("if (!ekrany[i] || !ekrany[i].isVisible) continue;", TEL)
         self.assertIn("kamery[i].enabled = false; kamery[i].targetTexture = rt;", TEL)
         self.assertEqual(TEL.count("new RenderTexture("), 1)                                       # one picture for both screens
@@ -76,7 +79,7 @@ class MiejsceIBrama(unittest.TestCase):
 
     def test_telebim_obrocony_i_wyzej(self):
         self.assertIn("TablicaNad = 5f, TablicaObrot = 15f;", TOR)
-        self.assertIn("TopNad = 5.1f, TopObrot = 25f;", TOR)                                    # (14:26 the TOP board turned too)
+        self.assertIn("TopNad = 1.3f, TopObrot = 0f;", TOR)                                    # (14:26 the TOP board turned too)
         self.assertIn("var obrot = Quaternion.Euler(0f, TablicaObrot, 0f);", TOR)
         self.assertIn("b.Box(czern, P(0f, (yb + yt) * .5f, -.05f), new Vector3(TablicaW + .6f, TablicaH + .6f, .4f), obrot);", TOR)
         # the banner wraps the beam (0.5 m) instead of hanging 1.1 m under it: below the beam the truss is see-through

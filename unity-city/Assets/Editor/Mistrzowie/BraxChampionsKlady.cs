@@ -31,15 +31,19 @@ public static class BraxChampionsKlady
     }
     [Serializable] sealed class Katalog { public string zrodlo, osie; public Model[] modele; }
 
-    /// <summary>The six quads of the rental booth: the utility Rancher in three paints, the sport Raptor in three.</summary>
+    /// <summary>Twelve rentals. Six in the building and six on the forecourt.</summary>
     public static readonly (string model, string kolor, string napis)[] Flota =
     {
         ("rancher", "czerwony", "KŁAD · CZERWONY"), ("rancher", "niebieski", "KŁAD · NIEBIESKI"), ("rancher", "bialy", "KŁAD · BIAŁY"),
         ("raptor", "limonkowy", "KŁAD · LIMONKOWY"), ("raptor", "pomaranczowy", "KŁAD · POMARAŃCZOWY"), ("raptor", "fioletowy", "KŁAD · FIOLETOWY"),
+        ("apex","amber","APEX · BURSZTYN"), ("apex","frost","APEX · LÓD"), ("apex","red","APEX · KARMIN"),
+        ("atlas","petrol","ATLAS · MORSKI"), ("atlas","sand","ATLAS · PIASKOWY"), ("atlas","slate","ATLAS · INDYGO"),
     };
     // the machines (real): the Rancher 263 kg, ~70 km/h, a calm launch, 4x4; the Raptor 700R 190 kg, ~110 km/h, a hard one.
     // + 90 kg of the rider (hondanews.com 2024 FourTrax Rancher; Yamaha Raptor 700R)
     static (float masa, float vMax, float przysp, bool napedAll, float skok) Osiagi(string model) =>
+        model == "apex" ? (275f,108f,5.65f,false,.285f) :
+        model == "atlas" ? (360f,83f,4.15f,true,.253f) :
         model == "raptor" ? (280f, 105f, 5.2f, false, .26f) : (355f, 75f, 3.4f, true, .21f);
 
     public static bool Jest => BraxMiastoAssety.Jest(Paczka);
@@ -66,15 +70,105 @@ public static class BraxChampionsKlady
     }
     // the city's PBR (CityStaticPBR, the sun of every material): the paint's colour map, Tripo's normal map (RGB, glTF's +Y) and
     // its metallic-roughness map as ARM (R = 1: no AO map; G roughness; B metal); both sides (Tripo's thin parts)
+    // The two Quad Park models exported in Blender. Six local pivots, three LODs each.
+    static bool Parkowy(string id) => id == "apex" || id == "atlas";
+    static readonly Dictionary<string,Model> modeleParku = new Dictionary<string,Model>();
+    static Model ParkModel(string id, string lakier)
+    {
+        string wersja=id+"_"+lakier;
+        int wariant=lakier=="amber" || lakier=="petrol" ? 0 : lakier=="frost" || lakier=="sand" ? 1 :
+                    lakier=="red" || lakier=="slate" ? 2 : throw new InvalidDataException(lakier);
+        if (modeleParku.TryGetValue(wersja, out var old) && siatki.TryGetValue(old.czesci[0].plik,out var first) && first) return old;
+        bool atlas4x4 = id == "atlas";
+        var m = new Model { model=id, wzor="BRAXHORN " + id.ToUpperInvariant(), skala=1f,
+            dlugosc=atlas4x4?2.246f:2.022f, szerokosc=atlas4x4?1.325f:1.200f, rozstaw_osi=atlas4x4?1.414f:1.32f, rozstaw_kol=atlas4x4?1.02f:.926f,
+            siodlo=new[] {0f,.835f,-.145f}, czesci=new Czesc[6] };
+        var names = new[] { "korpus","kierownica","kolo_przod_lewe","kolo_przod_prawe","kolo_tyl_lewe","kolo_tyl_prawe" };
+        Directory.CreateDirectory(Folder);
+        using(var stream = File.OpenRead("Assets/Source/Mistrzowie/QuadPark/" + id + ".bytes"))
+        using(var zip = new System.IO.Compression.DeflateStream(stream,System.IO.Compression.CompressionMode.Decompress))
+        using(var br = new BinaryReader(zip))
+        {
+            if (new string(br.ReadChars(4)) != "BXQ2") throw new InvalidDataException(id);
+            for(int part=0;part<6;part++)
+            {
+                var c = new Czesc { nazwa=names[part], pivot=new[]{br.ReadSingle(),br.ReadSingle(),br.ReadSingle()},
+                    promien=atlas4x4 ? .332f : .299f, os=new[]{0f,.998f,-.06f}, lody=new Lod[2] };
+                m.czesci[part]=c;
+                for(int lod=0;lod<3;lod++)
+                {
+                    string key="bx_"+(part<2?wersja:id)+"_"+names[part]+"_"+lod;
+                    int nv=br.ReadInt32(), ni=br.ReadInt32();
+                    if(nv<3 || nv>65534 || ni<3 || ni>180000 || ni%3!=0) throw new InvalidDataException(key);
+                    var pos=new Vector3[nv];var normals=new Vector3[nv];var uv=new Vector2[nv];
+                    for(int j=0;j<nv;j++)
+                    {
+                        pos[j]=new Vector3(br.ReadSingle(),br.ReadSingle(),br.ReadSingle());
+                        normals[j]=new Vector3(br.ReadInt16()/32767f,br.ReadInt16()/32767f,br.ReadInt16()/32767f);
+                        uv[j]=new Vector2(br.ReadUInt16()/65535f,br.ReadUInt16()/65535f);
+                        if(part<2 && uv[j].x>.5f && uv[j].x<.75f && uv[j].y>.5f && uv[j].y<.75f)
+                            uv[j].x+=wariant/12f;
+                    }
+                    var tr=new int[ni];
+                    for(int j=0;j<ni;j++) { tr[j]=br.ReadUInt16(); if (tr[j]>=nv) throw new InvalidDataException(key); }
+                    if(!siatki.TryGetValue(key,out var wspolna) || !wspolna)
+                    {
+                    var mesh=new Mesh { name=key, vertices=pos, normals=normals, uv=uv, triangles=tr };
+                    mesh.RecalculateBounds();mesh.RecalculateTangents();
+                    BraxZapisAssetu.Utworz(mesh,Folder+"/"+key+".asset");
+                    siatki[key]=mesh;
+                    }
+                    if(lod==0){c.plik=key;c.trojkaty=ni/3;}else c.lody[lod-1]=new Lod{plik=key,trojkaty=ni/3};
+                }
+            }
+            if(zip.ReadByte()!=-1) throw new InvalidDataException(id);
+        }
+        return modeleParku[wersja]=m;
+    }
+
+    static readonly Dictionary<string,Texture2D> mapyParku = new Dictionary<string,Texture2D>();
+
+    // One shared trim set. The six paint colours occupy 3 x 2 cells inside tile ten.
+    // Move only the paint UVs, leaving the wheels and their mesh assets shared.
+    static Texture2D ParkMapa(string plik)
+    {
+        string id="bx_qp04_"+plik;
+        if (mapyParku.TryGetValue(id,out var old) && old) return old;
+        const int n=2048;
+        var bytes=new byte[n*n*3];
+        using(var f=File.OpenRead("Assets/Source/Mistrzowie/QuadPark/"+plik+".bytes"))
+        using(var stream=new System.IO.Compression.DeflateStream(f,System.IO.Compression.CompressionMode.Decompress))
+        {
+            int filled=0;
+            while(filled<bytes.Length)
+            {
+                int count=stream.Read(bytes,filled,bytes.Length-filled);
+                if(count==0) throw new InvalidDataException("QP04 short texture "+id);
+                filled+=count;
+            }
+            if(stream.ReadByte()!=-1)throw new InvalidDataException("QP04 long texture "+id);
+        }
+        var img=new Texture2D(n,n,TextureFormat.RGB24,true,plik!="trim")
+        {name=id,wrapMode=TextureWrapMode.Clamp,filterMode=FilterMode.Trilinear,anisoLevel=4};
+        img.SetPixelData(bytes,0);
+        img.Apply(true,true);
+        Directory.CreateDirectory(Out+"/Materials");
+        BraxZapisAssetu.Utworz(img,Out+"/Materials/"+id+".asset");
+        return mapyParku[id]=img;
+    }
+
     static Material Material(Model m, Wariant w)
     {
         string id = m.model + "_" + w.kolor;
         if (materialy.TryGetValue(id, out var mat) && mat) return mat;
-        var kolor = Tekstura(w.tekstura, ".jpg"); var nrm = Tekstura(m.normal, ".jpg"); var arm = Tekstura(m.mr, ".png");
+        bool bx = Parkowy(m.model);
+        var kolor = bx ? ParkMapa("trim") : Tekstura(w.tekstura, ".jpg");
+        var nrm = bx ? ParkMapa("normal") : Tekstura(m.normal, ".jpg");
+        var arm = bx ? ParkMapa("arm") : Tekstura(m.mr, ".png");
         if (!kolor || !nrm || !arm) throw new InvalidOperationException("quad maps missing: " + id);
         mat = new Material(Shader.Find(BraxCityMaterials.ShaderName)) { name = "Mistrzowie kład " + id, enableInstancing = true };
         mat.SetTexture("_MainTex", kolor); mat.SetTexture("_BumpMap", nrm); mat.SetTexture("_ARM", arm);
-        mat.SetFloat("_NormalEncoding", 0f); mat.SetFloat("_Roughness", 1f); mat.SetFloat("_Metallic", 1f); mat.SetFloat("_UseARMForAO", 0f);
+        mat.SetFloat("_NormalEncoding", 0f); mat.SetFloat("_Roughness", 1f); mat.SetFloat("_Metallic", 1f); mat.SetFloat("_UseARMForAO", bx ? 1f : 0f);
         mat.SetFloat("_VertexTint", 0f); mat.SetFloat("_Cull", 0f); mat.SetColor("_Color", Color.white);
         mat.SetVector("_SunDirection", BraxCityMaterials.SunDirection);
         Directory.CreateDirectory(Out + "/Materials");
@@ -245,11 +339,11 @@ public static class BraxChampionsKlady
             var palce = new[] { Kosc("LeftHandMiddle1"), Kosc("RightHandMiddle1") };
             var biodra = Kosc("Hips");
             var poza = BraxPose.Get(g);
-            foreach (var klad in flota.Where(k => k && !k.tylkoRywal).GroupBy(k => k.naprzod4x4).Select(w => w.First()))
+            foreach (var klad in flota.Where(k => k && !k.tylkoRywal).GroupBy(k => (k.naprzod4x4,k.vMaxKmh)).Select(w => w.First()))
             {
                 var korzen = klad.transform; var podesty = new[] { klad.podestL, klad.podestP };
                 var chwyty = new[] { klad.chwytL, klad.chwytP };
-                var p = new Pomiar { model = klad.naprzod4x4 ? "rancher" : "raptor" };
+                var p = new Pomiar { model = klad.nazwa.StartsWith("APEX") ? "apex" : klad.nazwa.StartsWith("ATLAS") ? "atlas" : klad.naprzod4x4 ? "rancher" : "raptor" };
                 Vector3 Lokalnie(Transform t) => korzen.InverseTransformPoint(t.position) / klad.K;
                 p.podestL = Lokalnie(podesty[0]); p.podestP = Lokalnie(podesty[1]);
                 p.chwytL = Lokalnie(chwyty[0]); p.chwytP = Lokalnie(chwyty[1]);
@@ -311,15 +405,26 @@ public static class BraxChampionsKlady
 
     /// <summary>One quad at p (its wheels on the ground), facing yaw; null without the pack.</summary>
     public static GameObject Postaw(Transform parent, string model, string kolor, string napis, Vector3 p, float yaw,
-                                    BraxChampionsTorCzas tor = null, AudioClip wolne = null, AudioClip jazda = null)
+                                    BraxChampionsTorCzas tor = null, AudioClip wolne = null, AudioClip jazda = null, int numerRywala = 0)
     {
-        if (!Jest) { BraxMiastoAssety.Log("kład " + model + " " + kolor + ": brak paczki " + Paczka + " (KLUCZ w CI) - miejsce zostaje puste"); return null; }
-        var k = Kat(); var m = k?.modele?.FirstOrDefault(x => x.model == model); var w = m?.warianty?.FirstOrDefault(x => x.kolor == kolor);
+        bool bx = Parkowy(model);
+        if (!bx && !Jest) { BraxMiastoAssety.Log("kład " + model + " " + kolor + ": brak paczki " + Paczka + " (KLUCZ w CI) - miejsce zostaje puste"); return null; }
+        var m = bx ? ParkModel(model,kolor) : Kat()?.modele?.FirstOrDefault(x => x.model == model);
+        var w = bx ? new Wariant { kolor=kolor } : m?.warianty?.FirstOrDefault(x => x.kolor == kolor);
         if (m == null || w == null) throw new InvalidOperationException("quad not in the pack's catalogue: " + model + " " + kolor);
+        int nr = numerRywala == 0 ? Array.FindIndex(Flota, f => f.model == model && f.kolor == kolor) + 1
+            : numerRywala == 11 ? 13 : numerRywala == 27 ? 14 : numerRywala == 5 ? 15 : numerRywala == 63 ? 16 : 0;
+        if (nr < 1 || nr > 16) throw new InvalidDataException("QP audio ID: " + napis);
+        string sciezka = "Assets/Source/Mistrzowie/Audio/Klad/qp_" + nr.ToString("D2") + "_";
+        wolne = AssetDatabase.LoadAssetAtPath<AudioClip>(sciezka + "idle.ogg");
+        jazda = AssetDatabase.LoadAssetAtPath<AudioClip>(sciezka + "drive.ogg");
+        if (!wolne || !jazda) throw new InvalidDataException("BRAX_KLAD_AUDIO_BRAK " + sciezka);
         var mat = Material(m, w);
         var root = new GameObject("KŁAD | " + napis + " | " + m.wzor);
         root.transform.SetParent(parent, false); root.transform.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f));
         var klad = root.AddComponent<BraxChampionsKlad>();
+        klad.numerParku = nr;
+        klad.modelParku = model.ToUpperInvariant();
         klad.nazwa = napis; klad.K = K; klad.tor = tor; klad.KonfigurujDzwiek(wolne, jazda);
         int tri = 0;
         string[] kola = { "kolo_przod_lewe", "kolo_przod_prawe", "kolo_tyl_lewe", "kolo_tyl_prawe" };
@@ -352,7 +457,14 @@ public static class BraxChampionsKlady
         }
         var siodlo = new GameObject("siodło").transform; siodlo.SetParent(root.transform, false); siodlo.localPosition = V(m.siodlo) * K;
         klad.siodlo = siodlo;
-        Stanowisko(klad, m);
+        if (bx)
+        {
+            klad.chwytL = Punkt(klad.kierownica,"Chwyt lewy",new Vector3(-.342f,.091f,-.062f));
+            klad.chwytP = Punkt(klad.kierownica,"Chwyt prawy",new Vector3(.342f,.091f,-.062f));
+            klad.podestL = Punkt(klad.transform,"Podest lewy",new Vector3(-.342f,.328f,.013f));
+            klad.podestP = Punkt(klad.transform,"Podest prawy",new Vector3(.342f,.328f,.013f));
+        }
+        else Stanowisko(klad, m);
         // the body's box: between the wheels, from the footrests to the seat (the wheels are the rays)
         var kol = new GameObject("kolizja korpusu"); kol.transform.SetParent(root.transform, false);
         var box = kol.AddComponent<BoxCollider>();
@@ -370,14 +482,71 @@ public static class BraxChampionsKlady
 
     /// <summary>A rival of the race (owner 24.11 12:57: "wyścig z rywalami"): one of the owner's quads in its paint with
     /// the AI's hands (BraxChampionsKladRywal), parked at p; never the player's.</summary>
+    static void Zawodnik(BraxChampionsKlad q,int nr)
+    {
+        string klucz="mx_"+nr, plik="Assets/Source/Mistrzowie/QuadPark/MX/"+nr;
+        if (!File.Exists(plik+".bytes")) throw new FileNotFoundException("Quad Park: brakuje prywatnego modelu "+nr,plik);
+        using var fs=File.OpenRead(plik+".bytes");
+        using var zip=new System.IO.Compression.GZipStream(fs,System.IO.Compression.CompressionMode.Decompress);
+        using var br=new BinaryReader(zip);
+        if(br.ReadInt32()!=0x514d5833)throw new InvalidDataException(plik);
+        int n=br.ReadInt32(),frames=br.ReadInt32(),nv=br.ReadInt32(),ni=br.ReadInt32();
+        if(n!=66 || frames!=85 || nv<1 || nv>65534 || ni<3 || ni>210000 || ni%3!=0)throw new InvalidDataException(plik);
+        Vector3 Vec()=>new Vector3(br.ReadSingle(),br.ReadSingle(),br.ReadSingle());
+        var root=new GameObject("Klub MX #"+nr);
+        root.transform.SetParent(q.transform,false);root.transform.localScale=Vector3.one*q.K;
+        var akt=root.AddComponent<BraxChampionsMX>();akt.maszyna=q;
+        var bones=akt.kosci=new Transform[n];var bp=new Matrix4x4[n];akt.grupa=new int[n];
+        for(int i=0;i<n;i++)
+        {
+            string nazwa=br.ReadString();var t=new GameObject(nazwa).transform;
+            t.SetParent(root.transform,false);t.localPosition=Vec();bones[i]=t;
+            bp[i]=Matrix4x4.Translate(-t.localPosition);
+            if(nazwa=="Head")akt.glowa=i;
+            if(nazwa=="MX_Helmet")akt.kask=i;
+            int znak=nazwa.StartsWith("Left")?-1:1;
+            akt.grupa[i]=znak*(nazwa.Contains("Hand")?1:nazwa.Contains("ForeArm")?2:
+                nazwa.Contains("Foot")||nazwa.Contains("Toe")?3:nazwa.EndsWith("UpLeg")||nazwa=="Hips"?5:nazwa.EndsWith("Leg")?4:0);
+        }
+        var vs=new Vector3[nv];var normals=new Vector3[nv];var uv=new Vector2[nv];var weights=new BoneWeight[nv];var idx=new int[ni];
+        for(int i=0;i<nv;i++)
+        {
+            vs[i]=Vec();normals[i]=Vec();uv[i]=new Vector2(br.ReadSingle(),br.ReadSingle());
+            weights[i]=new BoneWeight { boneIndex0=br.ReadByte(), boneIndex1=br.ReadByte(), boneIndex2=br.ReadByte(),boneIndex3=br.ReadByte(),
+                weight0=br.ReadSingle(), weight1=br.ReadSingle(),weight2=br.ReadSingle(),weight3=br.ReadSingle() };
+        }
+        for(int j=0;j<ni;j++)idx[j]=br.ReadUInt16();
+        akt.pozycje=new Vector3[n*frames];akt.obroty=new Quaternion[n*frames];
+        for(int i=0;i<n*frames;i++)
+        {
+            akt.pozycje[i]=Vec();akt.obroty[i]=new Quaternion(br.ReadSingle(),br.ReadSingle(),br.ReadSingle(),br.ReadSingle());
+        }
+        if(zip.ReadByte()!=-1)throw new InvalidDataException(plik);
+        var mesh=new Mesh{name=klucz,vertices=vs,normals=normals,uv=uv,triangles=idx,boneWeights=weights,bindposes=bp};
+        mesh.RecalculateBounds();mesh.RecalculateTangents();
+        Directory.CreateDirectory(Folder);BraxZapisAssetu.Utworz(mesh,Folder+"/"+klucz+".asset");
+        var tex=AssetDatabase.LoadAssetAtPath<Texture2D>(plik+".jpg");
+        if(!tex) throw new InvalidDataException("Brak tekstury "+plik);
+        var mat=new Material(Shader.Find(BraxCityMaterials.ShaderName)){name=klucz};
+        mat.SetTexture("_MainTex",tex);mat.SetFloat("_VertexTint",0);mat.SetFloat("_Cull",0);
+        mat.SetTexture("_BumpMap",ParkMapa("mxnormal"));mat.SetTexture("_ARM",ParkMapa("mxarm"));
+        mat.SetFloat("_NormalEncoding",0f);mat.SetFloat("_UseARMForAO",1f);
+        mat.SetFloat("_Roughness",1f);mat.SetFloat("_Metallic",1f);mat.SetColor("_Color",Color.white);
+        mat.SetVector("_SunDirection",BraxCityMaterials.SunDirection);
+        BraxZapisAssetu.Utworz(mat,Out+"/Materials/"+klucz+".mat");
+        var skin=akt.siatka=root.AddComponent<SkinnedMeshRenderer>();
+        skin.bones=bones;skin.rootBone=root.transform;skin.sharedMesh=mesh;skin.sharedMaterial=mat;
+        skin.quality=SkinQuality.Bone4;skin.localBounds=new Bounds(new Vector3(0,1.22f,0),new Vector3(1.65f,2.52f,1.84f));
+    }
+
+
     public static BraxChampionsKladRywal PostawRywala(Transform parent, string model, string kolor, string imie, int numer, Vector3 p, float yaw,
                                                      Color stroj, Color akcent, float umiejetnosc, float pas, AudioClip wolne = null, AudioClip jazda = null)
     {
-        var root = Postaw(parent, model, kolor, "RYWAL · " + imie + " #" + numer, p, yaw, null, wolne, jazda);
+        var root = Postaw(parent, model, kolor, "RYWAL · " + imie + " #" + numer, p, yaw, null, wolne, jazda, numer);
         if (!root) return null;
         root.GetComponent<BraxChampionsKlad>().tylkoRywal = true;
-        // (owner 30.11 08:13: the code-made riders gone - "to wypierdolić"; the rivals' quads stand and race without figures
-        // until the owner's own rider model is in)
+        Zawodnik(root.GetComponent<BraxChampionsKlad>(),numer);
         var r = root.AddComponent<BraxChampionsKladRywal>();
         r.imie = imie; r.numer = numer; r.umiejetnosc = umiejetnosc; r.pas = pas;
         var f = Flota.FirstOrDefault(x => x.kolor == kolor);                // the paint's name as the fleet's labels say it

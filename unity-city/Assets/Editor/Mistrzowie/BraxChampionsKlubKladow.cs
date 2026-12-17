@@ -71,7 +71,7 @@ public static class BraxChampionsKlubKladow
     }
 
     public static int Klady, Siedzisk, Roslin, Glazow;
-    static readonly Vector3[] miejsca = new Vector3[6];
+    static readonly Vector3[] miejsca = new Vector3[BraxChampionsKlady.Flota.Length];
     static Transform korzen;
     static BraxKatalog.Ctx kat;
 
@@ -80,7 +80,7 @@ public static class BraxChampionsKlubKladow
     public static void Zbuduj(Transform g, BraxChampionsMeshBatch b, float y, BraxChampionsTorCzas czas, AudioClip wolne, AudioClip jazda)
     {
         Materialy();
-        korzen = g; Roslin = 0; Glazow = 0; R.Zeruj();
+        korzen = g; Siedzisk = 0; miejscaSiedzace.Clear(); pulpity.Clear(); Roslin = 0; Glazow = 0; R.Zeruj();
         kat = new BraxKatalog.Ctx { m = b, root = g, cols = g, unit = K, water = null, inst = g, seat = (pp, ff, ll) => { } };
         BraxChampionsLasKladow.Dodatkowe.Clear();
         BraxChampionsLasKladow.Dodatkowe.AddRange(T.DrzewaParkingu);                // the car park's islands' trees
@@ -100,18 +100,37 @@ public static class BraxChampionsKlubKladow
         foreach (var (z0, z1) in new[] { (985f, 989f), (993f, 997f) }) Lamele(b, true, GX0, -1f, z0, z1, y + .35f, y + GH - .45f);
         Lamele(b, false, GZ1, 1f, GX0 + 2.5f, GX0 + 6.5f, y + .35f, y + GH - .45f);
         Brama(b);
+        Szkolenie(g,b,y);
         // the quads: 1-4 in the garage, 5 and 6 in the rental's open front, all facing the paddock (east)
+        // Six bays north of the visitor parking, two banks with an open aisle.
+        // The booth and garage driveways run east to west and stay clear.
+        for (int j=0; j<6; j++)
+        {
+            float bx = -55f + 3.15f * j + (j >= 3 ? 2.8f : 0f), bz=979.5f;
+            miejsca[j+6]=new Vector3(bx,T.PaddockY+.012f,bz);
+            foreach(float side in new[]{-1f,1f})
+                b.Box(T.biel,new Vector3(bx+side*1.42f,T.PaddockY+.009f,bz),new Vector3(.07f,.008f,3.7f));
+            b.Box(j<3 ? T.zloto : T.biel,new Vector3(bx,T.PaddockY+.009f,bz+1.815f),new Vector3(2.77f,.008f,.07f));
+        }
         Klady = 0;
         for (int i = 0; i < BraxChampionsKlady.Flota.Length && i < miejsca.Length; i++)
         {
             var f = BraxChampionsKlady.Flota[i];
             try
             {
-                var go = BraxChampionsKlady.Postaw(g, f.model, f.kolor, f.napis, miejsca[i] * K, 90f, czas, wolne, jazda);
+                var go = BraxChampionsKlady.Postaw(g, f.model, f.kolor, f.napis, miejsca[i] * K, i < 6 ? 90f : 180f, czas, wolne, jazda);
                 if (go) Klady++;
             }
             catch (System.Exception e) { BraxBuildQuality.Warn("DO POPRAWKI TOR_KLADOW_KLAD " + f.napis + ": " + e.Message); }
         }
+        var punkt = new GameObject("QUAD PARK | obsługa stanowisk");
+        punkt.transform.SetParent(g,false);
+        var biuro = punkt.AddComponent<BraxChampionsQuadTerminal>();
+        biuro.stanowiska = pulpity.ToArray();
+        biuro.krzesla = miejscaSiedzace.ToArray();
+        biuro.skala = K;
+        biuro.obiekt = g;
+        Siedzisk = miejscaSiedzace.Count;
         Debug.Log("MISTRZOWIE_QUAD_PARK klady=" + Klady + " siedzisk=" + Siedzisk + " modeli=" + R.Postawione + " brak=" + R.Brak + " roslin=" + Roslin + " glazow=" + Glazow);
     }
 
@@ -122,8 +141,137 @@ public static class BraxChampionsKlubKladow
         W.KolizjaMM(x0 * K, x1 * K, y0 * K, y1 * K, z0 * K, z1 * K);
     }
 
+    static readonly List<BraxSeat> miejscaSiedzace = new List<BraxSeat>();
+    static readonly List<Vector3> pulpity = new List<Vector3>();
+    static void Szkolenie(Transform g,BraxChampionsMeshBatch b,float y)
+    {
+        var ster=new GameObject("Quad Park | próba techniczna i obsługa").AddComponent<BraxChampionsQuadPark>();
+        ster.transform.SetParent(g,false); ster.obiekt=g; ster.skala=K; ster.poziom=y; ster.woda=T.woda;
+        var tor=new[] { new Vector3(-111,0,992.5f),new Vector3(-118,0,994),new Vector3(-125,0,991.25f),
+            new Vector3(-132,0,993.5f),new Vector3(-139,0,992),new Vector3(-143,0,987),
+            new Vector3(-138,0,981),new Vector3(-131,0,980.4f),new Vector3(-124,0,983) };
+        ster.bramki=tor;
+        void Pas(float x,float z,float a,float d,Material m,float szer=.12f,float h=.047f)
+        {
+            Vector3 p=new Vector3(x,y+h,z),q=new Vector3(a,y+h,d),v=Vector3.Cross(Vector3.up,(q-p).normalized)*(.5f*szer);
+            b.Quad(m,p-v,q-v,q+v,p+v);
+        }
+        void Strzalka(float x,float z,float dx,float dz,Material m)
+        {
+            Pas(x-dx,z-dz,x+dx,z+dz,m,.22f,.058f);
+            for(int j=-1;j<=1;j+=2)Pas(x+dx,z+dz,x+.18f*dx+j*.67f*dz,z+.18f*dz-j*.67f*dx,m,.23f,.058f);
+        }
+        void Stozek(float x,float z,bool start)
+        {
+            var m=start?T.niebieski:T.pomarancz;
+            b.BoxMinMax(guma,x-.21f,x+.21f,y+.015f,y+.066f,z-.21f,z+.21f);
+            for(int j=0;j<5;j++)
+                b.Cylinder(j%2==0?m:T.biel,new Vector3(x,y+.066f+.104f*j,z),.168f-.027f*j,.104f,16,Quaternion.identity,true,false,.141f-.027f*j);
+        }
+        Pas(-147,976,-107,976,T.biel); Pas(-147,998,-107,998,T.biel); Pas(-147,976,-147,998,T.biel);
+        for(int i=0;i<tor.Length;i++)
+        {
+            var p=tor[i]; float dx=i==5?1.92f:0f,dz=i==5?0f:1.92f;
+            foreach(float j in new[]{-1f,1f})Stozek(p.x+j*dx,p.z+j*dz,i==0);
+            Pas(p.x-dx,p.z-dz,p.x+dx,p.z+dz,i==0?T.niebieski:T.biel,i==0?.44f:.095f);
+            if(i>0)
+            {
+                var dir=(p-tor[i-1]).normalized;var mid=(p+tor[i-1])*.5f;
+                Strzalka(mid.x,mid.z,dir.x*.83f,dir.z*.83f,T.zloto);
+            }
+        }
+        for(int j=0;j<20;j++) {
+            float a=j*Mathf.PI/20f,c=(j+1)*Mathf.PI/20f;
+            Pas(-137-8.9f*Mathf.Sin(a),987+8.9f*Mathf.Cos(a),-137-8.9f*Mathf.Sin(c),987+8.9f*Mathf.Cos(c),j%2==0?T.biel:T.czerwien,.48f);
+        }
+        Strzalka(-108.7f,992.5f,-.8f,0,T.niebieski);
+        for(int i=0;i<2;i++)for(int j=0;j<12;j++)
+            Pas(-117+i*.42f,979+j*.46f,-117+i*.42f,979.46f+j*.46f,(i+j)%2==0?T.czern:T.biel,.42f);
+        Pas(-116.5f,979,-110.5f,979,T.czerwien,.28f); Pas(-116.5f,984.5f,-110.5f,984.5f,T.czerwien,.28f);
+        Pas(-110.5f,979,-110.5f,984.5f,T.czerwien,.3f);
+        foreach(float x in new[]{-113f,-114f,-115f})Pas(x,980.2f,x,983.3f,T.biel,.29f);
+        foreach(float x in new[]{-98.6f,-93f,-87.4f})foreach(float z in new[]{980.55f,985,989.45f})
+        {
+            Mur(b,T.stal,x-.14f,x+.14f,y,y+3.59f,z-.14f,z+.14f);
+            b.BoxMinMax(T.czern,x-.22f,x+.22f,y,y+.56f,z-.22f,z+.22f);
+            for(int i=0;i<3;i++)b.BoxMinMax(T.zloto,x-.153f,x+.153f,y+.7f+.21f*i,y+.8f+.21f*i,z-.153f,z+.153f);
+        }
+        Mur(b,T.dachTrybuny,-99,-87,y+3.55f,y+3.8f,980,990);
+        for(int i=0;i<23;i++) b.BoxMinMax(teak,-98.6f+.5f*i,-98.47f+.5f*i,y+3.41f,y+3.56f,980,990);
+        foreach(float x in new[]{-96f,-90f})
+        {
+            Material kolor=x==-96?T.niebieski:T.pomarancz;
+            foreach(float dz in new[]{-1f,1f})
+            {
+                float z=985+dz*4.91f;
+                b.BoxMinMax(T.czern,x-3,x+3,y+2.84f,y+3.83f,z-.12f,z+.12f);
+                b.BoxMinMax(kolor,x-2.97f,x+2.97f,y+2.84f,y+2.94f,z-.138f,z+.138f);
+                BraxChampionsLetters3D.Text(b,T.biel,T.czern,x==-96?"MYJNIA":"SERWIS",new Vector3(x,y+3.37f,z+dz*.15f),dz<0?180:0,.43f,.034f,.19f,4.7f);
+                float sx=x+dz*1.85f;
+                Pas(sx,980,sx,990,kolor,.18f);
+                b.BoxMinMax(T.biel,sx-.055f,sx+.055f,y+3.365f,y+3.415f,980.5f,989.5f);
+                for(int i=0;i<4;i++) Pas(x-.65f,983.25f+i*1.1f,x+.65f,983.25f+i*1.1f,T.czern,.09f);
+                b.BoxMinMax(T.czern,sx-.12f,sx+.12f,y+.02f,y+.04f,981.2f,988.8f);
+                for(int i=0;i<53;i++)b.BoxMinMax(T.stal,sx-.108f,sx+.108f,y+.04f,y+.043f,981.3f+i*.14f,981.345f+i*.14f);
+                if(x==-96)
+                {
+                    b.Cylinder(T.stal,new Vector3(sx,y,985),.066f,3.48f,14);
+                    W.Kolizja(new Vector3(sx,y+1.72f,985)*K,new Vector3(.15f,3.44f,.15f)*K,Quaternion.identity);
+                    for(int i=0;i<4;i++)b.Cylinder(T.niebieski,new Vector3(sx,y+.51f+i*.49f,985),.103f,.13f,12);
+                }
+            }
+            W.Lampa("Quad Park | stanowisko",new Vector3(x,y+3.25f,985)*K,1.15f,6*K,Color.white);
+        }
+        for(int i=0;i<2;i++)
+        {
+            float x=-87.98f,z=982f+5f*i;
+            Mur(b,T.czern,x-.39f,x+.39f,y,y+1.1f,z-.74f,z+.74f);
+            b.BoxMinMax(T.stal,x-.41f,x+.41f,y+1.1f,y+1.17f,z-.76f,z+.76f);
+            for(int j=0;j<5;j++) b.BoxMinMax(T.pomarancz,x-.428f,x-.39f,y+.15f+j*.18f,y+.29f+j*.18f,z-.7f,z+.7f);
+        }
+        foreach(float z in new[]{982f,988f}) { Donica(b,-100.2f,y,z,.65f); Donica(b,-85.9f,y,z,.65f); }
+        foreach(float z in new[]{974.8f,986f,995f})Strzalka(-45.73f,z,0,1.22f,T.zloto);
+        foreach(float x in new[]{-49f,-61f,-73f})Strzalka(x,1004,-1.35f,0,T.zloto);
+        foreach(float z in new[]{999f,991f,978f,968f,958f})Strzalka(-79.5f,z,0,-1.26f,T.zloto);
+        Strzalka(-81.7f,953,-.7f,-1.11f,T.zloto);Strzalka(-84.5f,945,0,-1.33f,T.zloto);
+        for(int i=0;i<6;i++)Pas(-33.42f+i*1.14f,943.8f,-33.42f+i*1.14f,946.2f,T.biel,.49f);
+        foreach(float z in new[]{943.65f,946.35f})Pas(-62.8f,z,-34.5f,z,T.biel,.14f);
+        foreach(float x in new[]{-83.6f,-78.1f})b.Cylinder(T.stal,new Vector3(x,y,1006.5f),.061f,2.82f,12);
+        Mur(b,T.czern,-84,-77.7f,y+1.78f,y+2.86f,1006.4f,1006.6f);
+        BraxChampionsLetters3D.Text(b,T.biel,T.czern,"START",new Vector3(-80.85f,y+2.33f,1006.36f),180,.54f,.038f,.25f,4.9f);
+    }
+
+
+    static void Miejsce(Vector3 p, Vector3 f, string nazwa)
+    {
+        var s = W.Siedzisko(p * K, f, nazwa);
+        if(s) miejscaSiedzace.Add(s);
+    }
+
     static GameObject Model(string sciezka, string nazwa, float x, float y, float z, float yaw, bool kolizja = true, float skala = 1f, bool podSufit = false)
-        => R.Postaw(korzen, sciezka, "TOR DO KŁADÓW | " + nazwa, new Vector3(x, y, z), yaw, kolizja, skala, podSufit);
+    {
+        var p = new Vector3(x,y,z);
+        var o = R.Postaw(korzen, sciezka, "TOR DO KŁADÓW | " + nazwa, p, yaw, kolizja, skala, podSufit);
+        if (!o) return null;
+        var r = Quaternion.Euler(0f,yaw,0f);
+        var f = r * Vector3.forward;
+        if (sciezka == R.Sofa)
+        {
+            foreach (float dx in new[] {-.48f,.48f})
+                Miejsce(p + r*new Vector3(dx,.43f,.10f), f, "SOFA");
+        }
+        else if (sciezka == R.Krzeslo || sciezka == R.Fotel || sciezka == R.FotelKoniak || sciezka == R.Puf)
+        {
+            float h = sciezka == R.Krzeslo ? .46f : sciezka == R.Puf ? .40f : .42f;
+            Miejsce(p + Vector3.up*h + f*.05f,f,sciezka==R.Krzeslo ? "KRZESŁO" : sciezka==R.Puf ? "PUF" : "FOTEL");
+        }
+        else if (sciezka == R.ZestawOgrodowy)
+        {
+            foreach(float strona in new[]{-1f,1f})
+                Miejsce(p + r*new Vector3(.72f*strona,.45f,0f),r*Vector3.right*(-strona),"OGRÓDEK");
+        }
+        return o;
+    }
 
     /// <summary>A glass wall along z at x (its outside to +x when front) from z0 to z1, y0..y1: black mullions every mod, a
     /// head rail; the bays whose middle lies in (o0, o1) left open (no glass, no collider) up to oh.</summary>
@@ -360,8 +508,9 @@ public static class BraxChampionsKlubKladow
         b.BoxMinMax(teak, rx - .42f, rx + .38f, yf + 1f, yf + 1.05f, DrzwiZ - 2.5f, DrzwiZ + 2.5f);
         foreach (float mz in new[] { -1.2f, 1.2f })
         {
-            BraxKatalog.Monitor(kat, new Vector3(rx - .12f, yf + 1.05f, DrzwiZ + mz), Vector3.left, mz < 0f ? 0 : 1, 24f);
-            BraxKatalog.KeyboardMouse(kat, new Vector3(rx - .3f, yf + 1.05f, DrzwiZ + mz), Vector3.left);
+            BraxKatalog.Monitor(kat, new Vector3(rx - .08f, yf + 1.05f, DrzwiZ + mz), Vector3.right, mz < 0f ? 0 : 1, 24f);
+            BraxKatalog.KeyboardMouse(kat, new Vector3(rx + .20f, yf + 1.05f, DrzwiZ + mz), Vector3.right);
+            pulpity.Add(new Vector3(rx+1.20f,yf,DrzwiZ+mz)*K);
         }
         if (Model(R.RoslinaMala, "recepcja: roślina na ladzie", rx + .05f, yf + 1.05f, DrzwiZ + 2.15f, 0f, false)) Roslin++;
         float wx = -72.6f;
@@ -370,8 +519,6 @@ public static class BraxChampionsKlubKladow
         BraxChampionsLetters3D.Text(b, bialy, T.czern, "BRAXHORN", new Vector3(wx + .05f, yf + 1.9f, DrzwiZ), 90f, .34f, .03f, .2f, 0f);
         Znak(b, T.zloto, new Vector3(wx + .06f, yf + 2.35f, DrzwiZ), 90f, .8f);
         Donica(b, wx + .35f, yf, DrzwiZ - 4.1f, .75f, true, 2); Donica(b, wx + .35f, yf, DrzwiZ + 4.1f, .75f, true, 2);
-        W.Akcja("tor_kladow_recepcja", "RECEPCJA QUAD PARKU", "Witamy w BRAXHORN QUAD PARK. Kłady stoją w garażu i w wypożyczalni obok - wsiadaj i jedź na tor. Taras VIP: schodami w drewnianej wieży.",
-                new Vector3(rx + 1.3f, yf, DrzwiZ) * K);
         // the lounge (the hall's north part, by the front glass): two leather sofas facing each other, two leather armchairs,
         // a stone coffee table, on a wool rug; side tables with small plants
         float lz = 955.6f, lx = -67.2f, yr = yf + .012f;
@@ -404,6 +551,7 @@ public static class BraxChampionsKlubKladow
             if (Model(R.Krzeslo, "hala: krzesło przy stole", tx + .82f, yf, tz + sz, -90f, false)) Siedzisk++;
         }
         BraxKatalog.Laptop(kat, new Vector3(tx - .1f, yf + .76f, tz + .5f), Vector3.left, 2);
+        pulpity.Add(new Vector3(tx-1.4f,yf,tz+.5f)*K);
         // a waiting sofa by the north wall; plants in graphite planters at the glass corners and the door
         if (Model(R.Sofa, "hala: sofa pod ścianą", -67.4f, yf, HZ1 - .95f, 180f)) Siedzisk += 2;
         Donica(b, -64f, yf, HZ1 - .85f, .5f, true, 1); Donica(b, -70.2f, yf, HZ1 - .85f, .5f, true);
@@ -464,7 +612,6 @@ public static class BraxChampionsKlubKladow
                 W.Kolizja(new Vector3(cx, yd + 1.45f, cz) * K, new Vector3(.16f, 2.9f, .16f) * K, Quaternion.identity);
             }
         // under it: two lounges - a leather sofa to the track, two leather armchairs facing each other, a stone coffee table
-        Siedzisk = 0;
         foreach (float z in new[] { pz0 + 2.6f, pz1 - 2.4f })
         {
             if (Model(R.Sofa, "taras VIP: sofa", xm, yd, z + 1.35f, 180f)) Siedzisk += 2;
@@ -488,7 +635,7 @@ public static class BraxChampionsKlubKladow
             b.Cylinder(T.czern, new Vector3(x, yd + .03f, z), .045f, 1.0f, 10);
             b.BoxMinMax(marmur, x - .35f, x + .35f, yd + 1.03f, yd + 1.06f, z - .35f, z + .35f);
             W.Kolizja(new Vector3(x, yd + .53f, z) * K, new Vector3(.7f, 1.06f, .7f) * K, Quaternion.identity);
-            foreach (float sx in new[] { -.42f, .42f }) { R.HokerSkorzany(korzen, b, "TOR DO KŁADÓW | taras VIP: hoker", new Vector3(x + sx, yd, z + .68f)); Siedzisk++; }
+            foreach (float sx in new[] { -.42f, .42f }) { R.HokerSkorzany(korzen, b, "TOR DO KŁADÓW | taras VIP: hoker", new Vector3(x + sx, yd, z + .68f)); Miejsce(new Vector3(x + sx, yd + .78f, z + .68f), Vector3.back,"HOKER"); Siedzisk++; }
         }
         // planters with grasses and ferns at the corners over the car park and the track
         Donica(b, BX1 - .7f, yd, HZ0 + 2.6f, .7f); Donica(b, BX1 - .7f, yd, HZ0 + 9.6f, .7f); Donica(b, BX0 + .7f, yd, HZ0 + 2.6f, .7f); Donica(b, BX0 + .7f, yd, HZ0 + 9.6f, .7f);
@@ -564,10 +711,12 @@ public static class BraxChampionsKlubKladow
         b.BoxMinMax(T.czern, -72.96f, -68.54f, yf, yf + .1f, cz - .26f, cz + .26f);
         Mur(b, marmur, -73f, -68.5f, yf + .1f, yf + 1f, cz - .3f, cz + .3f);
         b.BoxMinMax(teak, -73.1f, -68.4f, yf + 1f, yf + 1.05f, cz - .38f, cz + .42f);
-        BraxKatalog.Monitor(kat, new Vector3(-71.6f, yf + 1.05f, cz - .12f), Vector3.back, 1, 24f);
-        BraxKatalog.Laptop(kat, new Vector3(-69.6f, yf + 1.05f, cz - .05f), Vector3.back, 0);
+        BraxKatalog.Monitor(kat, new Vector3(-71.6f, yf + 1.05f, cz - .12f), Vector3.forward, 1, 24f);
+        BraxKatalog.KeyboardMouse(kat, new Vector3(-71.6f,yf+1.05f,cz+.19f),Vector3.forward);
+        BraxKatalog.Laptop(kat, new Vector3(-69.6f, yf + 1.05f, cz - .05f), Vector3.forward, 0);
         BraxKatalog.Tv(kat, new Vector3(-70.75f, yf + 2.05f, RZ0 + .155f), Vector3.forward, 50f, 4, false, "TOR DO KŁADÓW | wypożyczalnia: ekran");
-        W.Akcja("tor_kladow_wypozyczalnia", "WYPOŻYCZALNIA KŁADÓW", "Wybierz kłada i na tor. Kłady 5 i 6 stoją tu w wejściu, 1-4 w garażu obok.", new Vector3(-70.8f, yf, cz + 1.4f) * K);
+        pulpity.Add(new Vector3(-71.6f,yf,cz+1.25f)*K);
+        pulpity.Add(new Vector3(-69.6f,yf,cz+1.25f)*K);
         // a drawer cabinet by the north wall's east end, plants in the glass corners
         Model(R.Komoda, "wypożyczalnia: komoda", BX1 - 1.2f, yf, RZ1 - .62f, 180f);
         Donica(b, BX1 - .6f, yf, RZ0 + .75f, .5f, true, 1); Donica(b, RX0 + .85f, yf, RZ0 + .75f, .6f, true);

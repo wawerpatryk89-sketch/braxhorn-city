@@ -56,9 +56,9 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     // the lean in a quick change of direction under 15 degrees (was 46-58), no spin on the brake or off the throttle in a
     // bend (unity-tools/mistrzowie/klady/symulacja_skretu.py, test_klad_auto_skret_kolizja_20261207.py).
     // Counted, not ridden: to be confirmed on the phone.
-    public float przyczepnosc = 1.25f;           // front tyres' friction on packed dirt (arcade, the way the racing games tune it)
+    public float przyczepnosc = 1.29f;           // front tyres' friction on packed dirt (arcade, the way the racing games tune it)
     public float przyczepnoscTyl = 1.25f;        // the rear tyres hold this many times the front ones' grip
-    public float bocznaNad = .13f;               // the side force's point over the ground, real metres
+    public float bocznaNad = .14f;               // the side force's point over the ground, real metres
     public AudioClip silnikWolne, silnikJazda;   // real recordings (CC0 BigSoundBank #711 / #713, Audio/Klad)
     public BraxChampionsTorCzas tor;             // the lap timer of the track (optional)
     public bool tylkoRywal;                      // a race rival's machine (its rider sits on it), never the player's
@@ -66,7 +66,10 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     // for 30 minutes from the player's wallet (BraxPortfel), paid when he gets on with no time left on it; the time left at AKCJA
     public const int CenaWynajmu = 150; public const float CzasWynajmu = 1800f;
     float wynajetyDo = -1f;
-    bool Wynajety => Time.realtimeSinceStartup < wynajetyDo;
+    public int numerParku;
+    public string modelParku;
+    public float Pozostalo => Mathf.Max(0f, wynajetyDo - Time.realtimeSinceStartup);
+    public bool Wynajety => Time.realtimeSinceStartup < wynajetyDo;
 
     // ---------------------------------------------------------------- state
     public static BraxChampionsKlad Jedzie { get; private set; }      // the quad the player rides (one at a time)
@@ -123,7 +126,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     public int Punkty { get; private set; }                          // this ride's points
     static int rekordSkoku = -1;                                      // the best single jump, kept on the phone
     public static int RekordSkoku { get { if (rekordSkoku < 0) { try { rekordSkoku = PlayerPrefs.GetInt(KluczRekordu, 0); } catch { rekordSkoku = 0; } } return rekordSkoku; } }
-    bool MozeTrik => rb && !rb.isKinematic && lot > .15f && trik == Trik.Brak && !rozbity;
+    bool MozeTrik => rb && !rb.isKinematic && lot > .09f && trik == Trik.Brak && !rozbity;
 
     // ---------------------------------------------------------------- life
     void Awake()
@@ -147,10 +150,11 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         if (Application.isPlaying) Dzwiek();
     }
 
-    void OnEnable() { BraxInterakcje.Dodaj(this); }
+    static readonly System.Collections.Generic.List<BraxChampionsKlad> aktywne = new System.Collections.Generic.List<BraxChampionsKlad>();
+    void OnEnable() { if(!aktywne.Contains(this)) aktywne.Add(this); BraxInterakcje.Dodaj(this); }
     void OnDisable()
     {
-        BraxInterakcje.Usun(this);
+        aktywne.Remove(this); BraxInterakcje.Usun(this);
         if (gracz) Zsiadz(true);
     }
 
@@ -160,6 +164,14 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         if (gracz || Jedzie || tylkoRywal) return "";
         var d = p - transform.position; d.y = 0f;
         if (d.sqrMagnitude > (2.6f * K) * (2.6f * K) || Mathf.Abs(p.y - transform.position.y) > 2.2f * K) return "";
+        // Adjacent bays overlap the interaction radius. The nearest rental wins.
+        for (int i=0; i<aktywne.Count; i++)
+        {
+            var q=aktywne[i];
+            if (!q || q==this || q.tylkoRywal || q.Zajety || q.tor!=tor) continue;
+            var o=p-q.transform.position; if(Mathf.Abs(o.y)>2.2f*q.K) continue; o.y=0;
+            if(o.sqrMagnitude<d.sqrMagnitude || (o.sqrMagnitude==d.sqrMagnitude && q.numerParku<numerParku)) return "";
+        }
         return "WSIĄDŹ · " + nazwa + (Wynajety ? " · ZOSTAŁO " + Mathf.CeilToInt((wynajetyDo - Time.realtimeSinceStartup) / 60f) + " MIN"
                                              : " · WYNAJEM " + CenaWynajmu + " ZŁ / " + Mathf.RoundToInt(CzasWynajmu / 60f) + " MIN");
     }
@@ -168,18 +180,26 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         if (string.IsNullOrEmpty(Kontekst(p))) return false;
         var g = BraxChampionsGry.Gracz;
         if (!g) return false;
+        if (!Oplac()) return true;
+        Wsiadz(g);
+        return true;
+    }
+
+    public bool Oplac()
+    {
+        if (!isActiveAndEnabled || tylkoRywal || Zajety || Jedzie) return false;
         if (!Wynajety)
         {
-            if (!BraxPortfel.Zaplac(CenaWynajmu, "wynajem kłada · " + nazwa + " · 30 min")) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3f); return true; }
+            if (!BraxPortfel.Zaplac(CenaWynajmu, "wynajem kłada · " + nazwa + " · 30 min")) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3f); return false; }
             wynajetyDo = Time.realtimeSinceStartup + CzasWynajmu;
             BraxChampionsGry.Pokaz(nazwa + " WYNAJĘTY NA " + Mathf.RoundToInt(CzasWynajmu / 60f) + " MIN · " + BraxPortfel.Kwota(CenaWynajmu), 2.4f);
         }
-        Wsiadz(g);
         return true;
     }
 
     void Wsiadz(BraxGymPlayer g)
     {
+        PuscPrzyciski();
         gracz = g; Jedzie = this; odWsiadania = Time.time;
         // the seat that tells the player's controller he sits (the walking stops, AKCJA would stand him up): never offered
         // to anyone (its object is not active, so it is not in BraxSeat.All)
@@ -230,7 +250,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     {
         if (!gracz) return false;
         if (!force && Mathf.Abs(PredkoscKmh) > 8f) return false;
-        var g = gracz; gracz = null; if (Jedzie == this) Jedzie = null;
+        var g = gracz; gracz = null; BlokadaToru=false; if (Jedzie == this) Jedzie = null;
         if (tor) tor.Zakoncz(this);
         BraxPose.Get(g).Set(BraxPose.Mode.None, null); pozaKladu = null;
         if (g.clips && g.clips["Idle"] != null) g.clips["Idle"].speed = 1f;
@@ -255,7 +275,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         if (!rb.isKinematic) { Vel = Vector3.zero; rb.angularVelocity = Vector3.zero; }
         rb.isKinematic = true;
         if (wolne) wolne.Stop(); if (jazda) jazda.Stop();
-        gaz = hamulec = skretWej = 0f;
+        PuscPrzyciski();
         trik = Trik.Brak; lot = 0f; Zeruj(); Punkty = 0;
         Debug.Log("BRAX_KLAD zsiada " + nazwa);
         return true;
@@ -268,6 +288,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         if (!rb.isKinematic) { Vel = Vector3.zero; rb.angularVelocity = Vector3.zero; }
         rb.position = transform.position + Vector3.up * .8f * K;
         rb.rotation = Quaternion.LookRotation(f, Vector3.up);
+        PuscPrzyciski();
         doGory = stoi = 0f;
         trik = Trik.Brak; lot = 0f; Zeruj();
         Debug.Log("BRAX_KLAD postawiony " + nazwa);
@@ -276,23 +297,54 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     static Vector3 Flat(Vector3 v) { v.y = 0f; return v.sqrMagnitude > 1e-6f ? v.normalized : Vector3.zero; }
 
     // ---------------------------------------------------------------- input (touch, mouse, keys)
-    int palecSkretu = -99, palecGazu = -99, palecHamulca = -99; float skretX0;
-    Rect rGaz, rHamulec, rZsiadz, rPostaw, rWroc, rSkret, rObrot, rSalto;
-    float jednostka => Mathf.Max(1f, Screen.height / 720f);
-
+    int palecSkretu = -99, palecGazu = -99, palecHamulca = -99;
+    float poczatekSteru, skretX0, gazDotyk, hamDotyk, osY;
+    bool gest, lotStart;
+    Vector2 poczatekLotu;
+    Rect rGaz,rHamulec,rZsiadz,rPostaw,rWroc,rSkret,rObrot,rSalto,obszar;
+    float jednostka => Mathf.Min(obszar.height/720f,obszar.width/1120f);
+    static Rect Kolo(float x,float y,float r) => new Rect(x-r,y-r,r*2f,r*2f);
+    static bool Trafia(Rect r,Vector2 p) => (p-r.center).sqrMagnitude <= r.width*r.width*.25f;
     void Uklad()
     {
-        float u = jednostka, w = Screen.width, h = Screen.height;
-        rGaz = new Rect(w - 210f * u, h - 250f * u, 180f * u, 220f * u);
-        rHamulec = new Rect(w - 400f * u, h - 170f * u, 160f * u, 140f * u);
-        rZsiadz = new Rect(20f * u, 20f * u, 190f * u, 70f * u);
-        rPostaw = new Rect(w * .5f - 130f * u, 110f * u, 260f * u, 70f * u);
-        rWroc = new Rect(20f * u, 100f * u, 260f * u, 70f * u);              // under ZSIĄDŹ (9.12: the way back on the track)
-        rSkret = new Rect(0f, h * .35f, w * .5f, h * .65f);
-        // the tricks over the right thumb's pedals, shown in the air only
-        rSalto = new Rect(w - 210f * u, h - 420f * u, 180f * u, 150f * u);
-        rObrot = new Rect(w - 400f * u, h - 340f * u, 160f * u, 150f * u);
+        var safe=Screen.safeArea;
+        obszar=safe.width > 1f && safe.height > 1f ? new Rect(safe.x,Screen.height-safe.yMax,safe.width,safe.height)
+                                                   : new Rect(0f,0f,Screen.width,Screen.height);
+        float u=jednostka,x=obszar.xMax,y=obszar.yMax,l=obszar.x,t=obszar.y;
+        rGaz=Kolo(x-120*u,y-158*u,93*u);
+        rHamulec=Kolo(x-303*u,y-112*u,72*u);
+        rZsiadz=new Rect(l+21*u,t+18*u,151*u,58*u);
+        rPostaw=new Rect(obszar.center.x-125*u,t+106*u,250*u,58*u);
+        rWroc=new Rect(l+21*u,t+89*u,196*u,58*u);
+        rSkret=new Rect(l,t+obszar.height*.36f,obszar.width*.46f,obszar.height*.64f);
+        rObrot=Kolo(x-291*u,y-288*u,58*u);
+        rSalto=Kolo(x-127*u,y-346*u,58*u);
     }
+
+    // Comfortable centre, short turn-in, identical reach on 16:9 and very wide screens.
+    static float Odpowiedz(float dx,float span)
+    {
+        float x=Mathf.Clamp01((Mathf.Abs(dx)/span-.042f)/.958f);
+        return Mathf.Sign(dx)*x*(.64f+.36f*x);
+    }
+    void PuscPrzyciski()
+    {
+        palecGazu=palecHamulca=palecSkretu=-99;
+        gaz=hamulec=skretWej=skret=gazDotyk=hamDotyk=0f;
+        lotStart=gest=chceSalto=chceObrot=false;
+    }
+    void OnApplicationFocus(bool active){if(!active && gracz) PuscPrzyciski();}
+    void OnApplicationPause(bool paused){if(paused && gracz) PuscPrzyciski();}
+    void GestLotu(Vector2 p)
+    {
+        if (NaZiemi || lot<=0f) { gest=lotStart=false; return; }
+        if (!lotStart) { poczatekLotu=p;lotStart=true; }
+        if (!MozeTrik || gest || lot>.75f) return;
+        Vector2 d=(p-poczatekLotu)/jednostka;
+        if (d.y < -58f && -d.y>Mathf.Abs(d.x)*1.25f) { chceSalto=true;gest=true; }
+        else if(Mathf.Abs(d.x)>64f && Mathf.Abs(d.x)>Mathf.Abs(d.y)*1.25f){chceObrot=true;gest=true;}
+    }
+
     static Vector2 Gui(Vector2 ekran) => new Vector2(ekran.x, Screen.height - ekran.y);
 
     void Sterowanie()
@@ -314,21 +366,31 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
             bool koniec = faza == TouchPhase.Ended || faza == TouchPhase.Canceled;
             if (faza == TouchPhase.Began)
             {
-                if (rZsiadz.Contains(p)) { zsiadz = true; continue; }
+                if (Mathf.Abs(PredkoscKmh)<=8f && rZsiadz.Contains(p)) { zsiadz = true; continue; }
                 if (rPostaw.Contains(p) && Przewrocony) { postaw = true; continue; }
                 if (rWroc.Contains(p) && tor && tor.ProsiPowrotu) { wroc = true; continue; }
-                if (MozeTrik && rSalto.Contains(p)) { chceSalto = true; continue; }
-                if (MozeTrik && rObrot.Contains(p)) { chceObrot = true; continue; }
-                if (rGaz.Contains(p)) palecGazu = id;
-                else if (rHamulec.Contains(p)) palecHamulca = id;
-                else if (rSkret.Contains(p)) { palecSkretu = id; skretX0 = p.x; }
+                if (MozeTrik && Trafia(rSalto,p)) { chceSalto = true; continue; }
+                if (MozeTrik && Trafia(rObrot,p)) { chceObrot = true; continue; }
+                if (Trafia(rGaz,p) && palecGazu==-99) { palecGazu=id; lotStart=false; }
+                else if (Trafia(rHamulec,p) && palecHamulca==-99) palecHamulca=id;
+                else if (rSkret.Contains(p) && palecSkretu==-99)
+                {
+                    palecSkretu=id; poczatekSteru=p.x;
+                    float margin=110f*jednostka;
+                    skretX0=Mathf.Clamp(p.x,obszar.x+margin,rSkret.xMax-margin);
+                    osY=Mathf.Clamp(p.y,rSkret.y+margin,obszar.yMax-margin);
+                }
             }
-            if (id == palecGazu) { if (koniec) palecGazu = -99; else g = 1f; }
+            if (id == palecGazu)
+            {
+                if (koniec) { palecGazu=-99;lotStart=false; }
+                else { g=1f; GestLotu(p); }
+            }
             if (id == palecHamulca) { if (koniec) palecHamulca = -99; else b = 1f; }
             if (id == palecSkretu)
             {
                 if (koniec) palecSkretu = -99;
-                else { s = Mathf.Clamp((p.x - skretX0) / (Screen.width * .11f), -1f, 1f); trzymaSkret = true; }
+                else { s = Odpowiedz(p.x - poczatekSteru,106f*jednostka); trzymaSkret = true; }
             }
         }
         if (Input.GetKey(KeyCode.W) || Input.GetKey(KeyCode.UpArrow)) g = 1f;
@@ -340,10 +402,20 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         if (Input.GetKeyDown(KeyCode.T) && tor && tor.ProsiPowrotu) wroc = true;
         if (MozeTrik && Input.GetKeyDown(KeyCode.Q)) chceObrot = true;
         if (MozeTrik && Input.GetKeyDown(KeyCode.Space)) chceSalto = true;
-        gaz = g; hamulec = b; skretWej = trzymaSkret ? s : 0f;
+        if(g==0f && palecGazu!=-99) { palecGazu=-99;lotStart=false; }
+        if(b==0f) palecHamulca=-99;
+        if(!trzymaSkret) palecSkretu=-99;
+        // No reverse thrust while braking against a held throttle. Release gas
+        // before the normal brake-to-reverse behaviour at walking speed.
+        float dt=Mathf.Min(Time.deltaTime,.06f);
+        gazDotyk=Mathf.MoveTowards(gazDotyk,b>0f ? 0f : g,dt*(g>0f?8f:16f));
+        hamDotyk=Mathf.MoveTowards(hamDotyk,b,dt*(b>0f?14f:20f));
+        gaz=hamDotyk>0f ? 0f : gazDotyk;
+        hamulec=g>0f && PredkoscKmh<=2.9f ? 0f : hamDotyk;
+        skretWej=trzymaSkret?s:0f;
         if (zsiadz && Time.time - odWsiadania > .5f) Zsiadz();
         if (postaw) Postaw();
-        if (wroc) tor.WrocNaTor(this);
+        if (!BlokadaToru) { if (wroc) tor.WrocNaTor(this); }
     }
 
     bool Przewrocony => transform.up.y < .35f && trik == Trik.Brak;
@@ -353,7 +425,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     {
         if (!gracz) { if (Rywal) { Kierownica(); Silnik(); } return; }
         // the player was taken off some other way (the game reset him): the quad lets go of him
-        if (!gracz.transform.IsChildOf(transform) || gracz.seat != miejsce) { var g = gracz; gracz = null; if (Jedzie == this) Jedzie = null; rb.isKinematic = true; if (wolne) wolne.Stop(); if (jazda) jazda.Stop(); if (tc) tc.enabled = true; tc = null; return; }
+        if (!gracz.transform.IsChildOf(transform) || gracz.seat != miejsce) { var g = gracz; gracz = null; BlokadaToru=false; if (Jedzie == this) Jedzie = null; rb.isKinematic = true; if (wolne) wolne.Stop(); if (jazda) jazda.Stop(); if (tc) tc.enabled = true; tc = null; return; }
         if (gracz.clips && gracz.clips["Idle"] != null) gracz.clips["Idle"].speed = 0f;
         Sterowanie();
         Kierownica();
@@ -365,11 +437,17 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
     }
 
     // the bars follow the thumb (full lock in ~.3 s, back in ~.2 s); the lock closes with the speed
-    public float Skret(float v01) => maxSkret * Mathf.Lerp(1f, .45f, Mathf.Clamp01(v01));
+    public float Skret(float v01) => maxSkret * Mathf.Lerp(1f, .48f, Mathf.Clamp01(v01));
     void Kierownica()
     {
         float lockDeg = Skret(Mathf.Abs(PredkoscKmh) / Mathf.Max(1f, vMaxKmh));
-        skret = Mathf.MoveTowards(skret, skretWej * lockDeg, (skretWej == 0f ? 160f : 110f) * Time.deltaTime);
+        float rate=skretWej==0f ? 160f : 110f;
+        if(gracz)
+        {
+            float speed=Mathf.Clamp01(Mathf.Abs(PredkoscKmh)/90f);
+            rate=skretWej==0f ? 190f : skret*skretWej < 0f ? 202f : Mathf.Lerp(161f,113f,speed);
+        }
+        skret=Mathf.MoveTowards(skret,skretWej*lockDeg,rate*Time.deltaTime);
     }
 
     // ---------------------------------------------------------------- the race (BraxChampionsWyscig, BraxChampionsKladRywal)
@@ -398,13 +476,23 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         transform.SetPositionAndRotation(p, r); rb.position = p; rb.rotation = r;
         if (!rb.isKinematic) { Vel = v; rb.angularVelocity = Vector3.zero; }
         for (int i = 0; i < 4; i++) kompresja[i] = 0f;
-        doGory = stoi = lot = 0f; trik = Trik.Brak; kamOk = false; vKol = Vector3.Dot(v, r * Vector3.forward);
+        doGory = stoi = lot = wyprostWLocie = 0f; odbicie = -2f; trik = Trik.Brak; kamOk = false; vKol = Vector3.Dot(v, r * Vector3.forward);
     }
 
     void FixedUpdate()
     {
         float dt = Time.fixedDeltaTime;
         if (rb.isKinematic) { Kola(dt, 0f); return; }
+        if (gracz && BlokadaToru)
+        {
+            var plan=rb.position/K;
+            if (plan.x> -94f && plan.x< -76f && plan.z<946f && plan.z>924f)
+            {
+                var v=Vel;
+                float limit=Mathf.Max(0,plan.z-938f)*2.3f*K;
+                if(v.z< -limit) { v.z=-limit; Vel=v; }
+            }
+        }
         float g = 9.81f * K;
         rb.AddForce(Vector3.down * (g + Physics.gravity.y), ForceMode.Acceleration);   // the world is K x the real one
         float vMax = vMaxKmh / 3.6f * K;
@@ -444,7 +532,8 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
             var wf = Vector3.ProjectOnPlane(st * fwd, n0).normalized; var wr = Vector3.Cross(n0, wf);
             var vp = rb.GetPointVelocity(hit.point);
             float vLat = Vector3.Dot(vp, wr), vLon = Vector3.Dot(vp, wf);
-            bool bl = BraxChampionsBloto.WBlocie(hit.point);                // the mud pit: the tyre holds 55 %
+            bool bl = BraxChampionsBloto.WBlocie(hit.point);
+            if (gracz && Mathf.Abs(vNaprzod) > K) Brud = Mathf.Clamp01(Brud + dt * (bl ? .055f : .0008f));                // the mud pit: the tyre holds 55 %
             float lim = przyczepnosc * (i >= 2 ? przyczepnoscTyl : 1f) * sila * (bl ? .55f : 1f);
             float boczna = Mathf.Clamp(-vLat * masa * .25f / dt * .55f, -lim, lim);
             float wzdluz = 0f;
@@ -493,6 +582,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
             rb.AddTorque(fwd * roll * .02f, ForceMode.Acceleration);
         }
         NaZiemi = ileNaZiemi > 0;
+        Podparcie=ileNaZiemi; Postawa(dt);
         Freestyle(dt, ileNaZiemi);
         // stuck on its belly (a mound between the wheels): it slides on, as a real quad rocks off
         stoi = ileNaZiemi == 0 && trik == Trik.Brak && Vel.sqrMagnitude < .3f * K * K && gaz > 0f ? stoi + dt : 0f;
@@ -528,7 +618,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         {
             if (trik != Trik.Brak) Wywrotka();                 // a wheel down mid-trick
             else if (!rozbity && lot >= .45f) Ladowanie();
-            lot = 0f; rozbity = false;
+            lotStart=gest=false;lot = 0f; rozbity = false;
         }
         chceObrot = chceSalto = false;
         if (trik == Trik.Brak) return;
@@ -645,6 +735,55 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         if (g.body) { g.body.enabled = false; g.body.enabled = true; }
     }
 
+    public float Brud { get; set; }
+    public float Szybkosc => rb ? Vel.magnitude * 3.6f / Mathf.Max(.01f,K) : 0f;
+    public void OddajKlucz() { if (!Zajety && !tylkoRywal) wynajetyDo = -1f; }
+    public bool BlokadaToru { get; set; }
+    public float Wyprost => wyprostWLocie;
+    float odbicie = -2f;
+    public static float CelPostawy(bool ziemia, float najazd, float odLadowania)
+    {
+        if (!ziemia) return 1f;
+        float w = Mathf.SmoothStep(0f, 1f, najazd);
+        if (odLadowania < .12f) w = Mathf.Max(w,Mathf.Lerp(1f,.4f,odLadowania/.12f));
+        else if (odLadowania < .25f) w = Mathf.Max(w,Mathf.Lerp(.4f,.64f,(odLadowania-.12f)/.13f));
+        else if (odLadowania < .75f) w = Mathf.Max(w,Mathf.SmoothStep(.64f,0f,(odLadowania-.25f)*2f));
+        return w;
+    }
+    void Postawa(float dt)
+    {
+        if (lot >= .14f && NaZiemi) odbicie = Time.time;
+        var p = transform.position / K;
+        float najazd = 0f;
+        if (PredkoscKmh > 15f)
+        {
+            najazd = Mathf.InverseLerp(.10f,.22f,transform.forward.y);
+            if (transform.forward.x > .65f)
+            {
+                if (Mathf.Abs(p.z-700f)<6.5f && p.x < -132f) najazd=Mathf.Max(najazd,Mathf.InverseLerp(-152f,-140f,p.x));
+                if (Mathf.Abs(p.z-868f)<6.5f && p.x < -110f) najazd=Mathf.Max(najazd,Mathf.InverseLerp(-133f,-119f,p.x));
+            }
+        }
+        float celWyprostu = CelPostawy(NaZiemi, najazd, Time.time - odbicie);
+        wyprostWLocie = Mathf.MoveTowards(wyprostWLocie, celWyprostu, dt * (celWyprostu > wyprostWLocie ? 8f : 5.5f));
+    }
+
+    public int Podparcie { get; private set; }
+    Renderer[] karoseria;
+    MaterialPropertyBlock blok;
+    public void ZabarwBloto(float w)
+    {
+        if(karoseria==null){karoseria=GetComponentsInChildren<MeshRenderer>(true);blok=new MaterialPropertyBlock();}
+        foreach (var m in karoseria)
+        {
+            if(!m || !m.sharedMaterial || !m.sharedMaterial.HasProperty("_Color"))continue;
+            m.GetPropertyBlock(blok);
+            blok.SetColor("_Color",Color.Lerp(Color.white,new Color(.53f,.35f,.20f,1),w));
+            m.SetPropertyBlock(blok);
+        }
+    }
+
+
     void Pochyl()
     {
         if (!gracz || !pozaKladu || (!naSiodle && !wsiadanie)) return;
@@ -654,11 +793,10 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         // Keep both boots on the ATV footboards through takeoff, flight and landing.
         // 7.12 (owner: "żeby on siedział normalnie, a stać ma przy wyskokach"): seated on the saddle while the wheels are down;
         // off the ground he rises onto the footboards and straightens, then settles back onto the saddle.
-        float celWyprostu = !NaZiemi && lot > .04f ? 1f : 0f;
-        wyprostWLocie = Mathf.MoveTowards(wyprostWLocie, celWyprostu, Time.deltaTime * (celWyprostu > 0f ? 9f : 6f));
         pozaKladu.StojNaKladzie(pochyl, osadzenie, wyprostWLocie);
     }
 
+    float kameraY;
     void LateUpdate()
     {
         Pochyl();
@@ -672,15 +810,22 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         kamKier = kamOk && kamKier.sqrMagnitude > .5f ? Flat(Vector3.Slerp(kamKier, kier, 1f - Mathf.Exp(-dt * 6f))) : kier;
         kier = kamKier;
         float szybko = Mathf.Clamp01(Mathf.Abs(PredkoscKmh) / Mathf.Max(1f, vMaxKmh));
-        var cel = transform.position + Vector3.up * 1.25f * K;
+        // Damp heave independently of heading. Look further down the track in flight.
+        float desiredY=transform.position.y+1.25f*K;
+        kameraY=kamOk?Mathf.Lerp(kameraY,desiredY,1f-Mathf.Exp(-dt*(NaZiemi?14f:9f))):desiredY;
+        var cel=transform.position; cel.y=Mathf.Clamp(kameraY,desiredY-.46f*K,desiredY+.46f*K);
+        float ahead=2.2f+szybko*1.25f+Mathf.Clamp01(lot*2f)*1.05f;
         var chce = cel - kier * (4.6f + 1.6f * szybko) * K + Vector3.up * (1.55f + .3f * szybko) * K;
         // no camera inside a mound or a fence
         var d = chce - cel; float dl = d.magnitude;
         if (dl > .01f && Physics.SphereCast(cel, .25f * K, d / dl, out var hit, dl, ~(1 << WarstwaGracza), QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(transform))
             chce = cel + d / dl * Mathf.Max(.8f * K, hit.distance - .1f * K);
         if (!kamOk) { kamPoz = chce; kamOk = true; }
-        kamPoz = Vector3.Lerp(kamPoz, chce, 1f - Mathf.Exp(-dt * 7f));
-        kam.transform.SetPositionAndRotation(kamPoz, Quaternion.LookRotation(cel + kier * 2.2f * K - kamPoz, Vector3.up));
+        kamPoz = Vector3.Lerp(kamPoz, chce, 1f - Mathf.Exp(-dt * 8.5f));
+        var vcam=kamPoz-cel;
+        if(vcam.sqrMagnitude>.01f && Physics.SphereCast(cel,.23f*K,vcam.normalized,out var obstruction,vcam.magnitude,~(1<<WarstwaGracza),QueryTriggerInteraction.Ignore) && !obstruction.collider.transform.IsChildOf(transform))
+            kamPoz=cel+vcam.normalized*Mathf.Max(.15f*K,obstruction.distance-.08f*K);
+        kam.transform.SetPositionAndRotation(kamPoz, Quaternion.LookRotation(cel + kier * ahead * K - kamPoz, Vector3.up));
     }
 
     // ---------------------------------------------------------------- the engine: the idle and the ride loop, real recordings
@@ -707,7 +852,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
             jazda.dopplerLevel = 0f; jazda.priority = 75;
         }
     }
-    float obroty, ton, glos = 1f;
+    float obroty;
     void Silnik()
     {
         if ((silnikWolne && !wolne) || (silnikJazda && !jazda)) Dzwiek();
@@ -724,82 +869,118 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         float cel = Mathf.Max(gaz * .55f, v);
         if (!NaZiemi && gaz > 0f) cel = Mathf.Max(cel, .6f + .4f * gaz);
         obroty = Mathf.MoveTowards(obroty, cel, Time.deltaTime * (gaz > 0f ? (NaZiemi ? 1.6f : 2.8f) : .9f));
-        // each machine its own voice (owner 30.11 16:21 "żeby te kłady miały swój dźwięk"): the sport quad (the Raptor's 686 cc
-        // single) higher and sharper, the utility one (the Rancher's 420 cc, 4x4) lower and softer; every one of them a few per
-        // cent off the next (from its name), so two never sound the same side by side
-        if (ton <= 0f)
-        {
-            int h = 17; foreach (char c in nazwa) h = h * 31 + c;
-            ton = (naprzod4x4 ? .86f : 1.06f) * (1f + ((h & 255) / 255f - .5f) * .07f);
-            glos = naprzod4x4 ? .85f : 1f;
-        }
-        if (wolne) { wolne.volume = (.5f * (1f - Mathf.Clamp01(obroty * 2.2f)) + .08f) * glos; wolne.pitch = (1f + obroty * .25f) * ton; }
-        if (jazda) { jazda.volume = Mathf.Clamp01(obroty * 2.2f) * .75f * glos; jazda.pitch = (.78f + obroty * .62f) * ton; }
+        // Each vehicle has an independently mastered loop pair. The motor
+        // speed curve is also used at the rental desk for listening tests.
+        GlosSilnika(wolne, jazda, obroty);
     }
 
-    // ---------------------------------------------------------------- the quad's own buttons
-    static GUIStyle styl, stylMaly; static Texture2D biel;
+    public static void GlosSilnika(AudioSource idle, AudioSource drive, float rpm)
+    {
+        rpm = Mathf.Clamp01(rpm);
+        float udzial = Mathf.Clamp01(rpm * 2.2f);
+        if (idle) { idle.volume = .5f * (1f - udzial) + .08f; idle.pitch = 1f + rpm * .25f; }
+        if (drive) { drive.volume = udzial * .75f; drive.pitch = .78f + rpm * .62f; }
+    }
+
+    // Reusable antialiased masks. No new textures, mesh uploads or per-pixel work on touch.
+    static GUIStyle styl,stylMaly,cyfry;
+    static Texture2D[] tarcze;
+    static readonly Color zloto=new Color(1f,.735f,.185f);
+    static readonly Color grafit=new Color(.036f,.055f,.078f,.83f);
+    static readonly Color jasny=new Color(.94f,.96f,1f,.9f);
+    static readonly Color czerwony=new Color(1f,.305f,.21f);
+    static Texture2D Maska(int id)
+    {
+        if (tarcze==null) tarcze=new Texture2D[9];
+        if(tarcze[id])return tarcze[id];
+        int n=id==8 ? 64 : 192;
+        var tex=new Texture2D(n,n,TextureFormat.RGBA32,false){wrapMode=TextureWrapMode.Clamp,hideFlags=HideFlags.HideAndDontSave};
+        var pixels=new Color32[n*n];
+        for(int k=0;k<pixels.Length;k++)
+        {
+            float x=((k%n)+.5f)*2f/n-1f,y=((k/n)+.5f)*2f/n-1f;
+            float r=Mathf.Sqrt(x*x+y*y),a=Mathf.Abs(x),b=Mathf.Abs(y);
+            float f;
+            switch(id)
+            {
+                case 1: f=.011f-Mathf.Abs(r-.938f);break;
+                case 2: f=Mathf.Min(.027f-Mathf.Abs(r-.916f),b-.635f);break;
+                case 3: // throttle
+                    f=Mathf.Min(.38f-a, .067f-Mathf.Abs(Mathf.Abs(y+a*.68f-.12f)-.144f));break;
+                case 4: // brake discs and pads
+                    f=Mathf.Max(.045f-Mathf.Abs(r-.313f),Mathf.Min(.044f-Mathf.Abs(r-.515f),a-.32f));
+                    f=Mathf.Max(f,Mathf.Min(.052f-a,.177f-b));break;
+                case 5: // steering arrows
+                    f=Mathf.Min(.18f-b,.037f-Mathf.Abs(a-.806f+b*.77f));break;
+                case 6: f=Mathf.Min(.012f-Mathf.Abs(r-.977f),a-.54f);break;
+                case 7: f=Mathf.Min(.18f-b,.012f-Mathf.Abs(a-.27f));break;
+                case 8:
+                    float dx=Mathf.Max(0f,a-.75f),dy=Mathf.Max(0f,b-.56f);
+                    f=.435f-Mathf.Sqrt(dx*dx*3.15f+dy*dy);break;
+                default:f=.987f-r;break;
+            }
+            pixels[k]=new Color32(255,255,255,(byte)(255f*Mathf.Clamp01(.5f+f*n*.44f)));
+        }
+        tex.SetPixels32(pixels);tex.Apply(false,true);return tarcze[id]=tex;
+    }
+    static void Ikona(Rect r, int id, Color c)
+    {
+        var prev=GUI.color;GUI.color=c;GUI.DrawTexture(r,Maska(id));GUI.color=prev;
+    }
+    static void Tekst(Rect r,string t,GUIStyle f,Color c)
+    {
+        var prev=GUI.color;GUI.color=c;GUI.Label(r,t,f);GUI.color=prev;
+    }
+    static void Etykieta(Rect r,string label,Color c)
+    {
+        Ikona(r,8,grafit);Tekst(r,label,stylMaly,c);
+    }
+    static void Pedal(Rect r,int pic,bool active,Color color)
+    {
+        Ikona(r,0,active?color:grafit);Ikona(r,1,active?grafit:jasny);
+        Ikona(r,2,active?Color.white:color);Ikona(r,pic,active?grafit:color);
+    }
     void OnGUI()
     {
-        if (!gracz) return;
-        GUI.depth = -25;
-        Uklad();
-        if (!biel) { biel = new Texture2D(1, 1); biel.SetPixel(0, 0, Color.white); biel.Apply(); }
-        float u = jednostka;
-        if (styl == null) { styl = new GUIStyle(GUI.skin.label) { alignment = TextAnchor.MiddleCenter, fontStyle = FontStyle.Bold }; stylMaly = new GUIStyle(styl); }
-        styl.fontSize = Mathf.RoundToInt(26 * u); stylMaly.fontSize = Mathf.RoundToInt(19 * u);
-        var zloto = new Color(.93f, .76f, .36f); var szklo = new Color(0f, 0f, 0f, .45f);
-        Pole(rGaz, palecGazu != -99 ? new Color(.25f, .6f, .25f, .75f) : szklo); Tekst(rGaz, "GAZ", styl, Color.white);
-        Pole(rHamulec, palecHamulca != -99 ? new Color(.7f, .2f, .2f, .75f) : szklo); Tekst(rHamulec, "HAMULEC\nWSTECZ", stylMaly, Color.white);
-        bool moze = Mathf.Abs(PredkoscKmh) <= 8f;
-        Pole(rZsiadz, szklo); Tekst(rZsiadz, moze ? "ZSIĄDŹ" : "ZWOLNIJ", styl, moze ? zloto : new Color(.8f, .8f, .8f));
-        if (Przewrocony) { Pole(rPostaw, new Color(.75f, .45f, .05f, .85f)); Tekst(rPostaw, "POSTAW KŁAD", styl, Color.white); }
-        // 9.12 the way (BraxChampionsTorCzas): against it, a red warning; off the track or against it a while, the way back
-        if (tor && tor.PodPrad)
+        if (!gracz || Event.current.type!=EventType.Repaint) return;
+        GUI.depth=-25;Uklad();float u=jednostka;
+        if(styl==null)
         {
-            var r = new Rect(Screen.width * .5f - 260f * u, Screen.height * .16f, 520f * u, 80f * u);
-            Pole(r, new Color(.75f, .06f, .05f, .85f)); Tekst(r, "POD PRĄD! ZAWRÓĆ", styl, Color.white);
+            styl=new GUIStyle(GUI.skin.label){alignment=TextAnchor.MiddleCenter,fontStyle=FontStyle.Bold,wordWrap=false,padding=new RectOffset(0,0,0,0)};
+            stylMaly=new GUIStyle(styl);cyfry=new GUIStyle(styl){fontStyle=FontStyle.BoldAndItalic};
         }
-        if (tor && tor.ProsiPowrotu) { Pole(rWroc, new Color(.1f, .45f, .2f, .88f)); Tekst(rWroc, "WRÓĆ NA TOR", styl, Color.white); }
-        // the tricks, in the air only
-        if (MozeTrik)
+        styl.fontSize=Mathf.RoundToInt(22*u);stylMaly.fontSize=Mathf.RoundToInt(17*u);cyfry.fontSize=Mathf.RoundToInt(43*u);
+        float l=obszar.x,h=obszar.yMax,top=obszar.y,right=obszar.xMax,cx=obszar.center.x;
+        bool active=palecSkretu!=-99;
+        float sx=active?skretX0:l+160*u,sy=active?osY:h-155*u;
+        var baseR=Kolo(sx,sy,107*u);
+        Ikona(baseR,0,new Color(.035f,.052f,.074f,.58f)); Ikona(baseR,1,new Color(1,1,1,.48f));Ikona(baseR,6,zloto);Ikona(baseR,5,jasny);
+        var thumb=Kolo(sx+skretWej*69*u,sy,38*u);
+        Ikona(thumb,0,active?zloto:grafit);Ikona(thumb,1,active?jasny:zloto);Ikona(thumb,7,active?grafit:jasny);
+        Pedal(rGaz,3,gaz>.08f,zloto);Pedal(rHamulec,4,hamulec>.08f,czerwony);
+        if (Mathf.Abs(PredkoscKmh)<=8f) Etykieta(rZsiadz,"ZSIĄDŹ",jasny);
+        if (PredkoscKmh< -1f) Etykieta(new Rect(cx-72*u,h-72*u,144*u,44*u),"WSTECZ",czerwony);
+        if(tor && tor.ProsiPowrotu && !BlokadaToru) Etykieta(rWroc,"WRÓĆ NA TOR",zloto);
+        if(Przewrocony) Etykieta(rPostaw,"POSTAW QUAD",zloto);
+        else if(tor && tor.PodPrad) Etykieta(new Rect(cx-169*u,top+115*u,338*u,57*u),"POD PRĄD! ZAWRÓĆ",czerwony);
+        if(MozeTrik)
         {
-            Pole(rSalto, new Color(.85f, .35f, .05f, .85f)); Tekst(rSalto, "SALTO\n+" + PunktySalto, styl, Color.white);
-            Pole(rObrot, new Color(.15f, .4f, .8f, .85f)); Tekst(rObrot, "OBRÓT\n+" + PunktyObrot, stylMaly, Color.white);
+            Ikona(rObrot,0,grafit);Ikona(rObrot,1,zloto);Tekst(rObrot,"360°",styl,jasny);
+            Ikona(rSalto,0,grafit);Ikona(rSalto,1,zloto);Tekst(rSalto,"SALTO",stylMaly,jasny);
         }
-        // the steering thumb: where it went down and how far it is pushed
-        if (palecSkretu != -99)
+        float x=right-204*u;
+        Ikona(new Rect(x,top+18*u,184*u,69*u),8,grafit);
+        Tekst(new Rect(x+6*u,top+15*u,105*u,70*u),Mathf.RoundToInt(Mathf.Abs(PredkoscKmh)).ToString(),cyfry,Color.white);
+        Tekst(new Rect(x+101*u,top+23*u,68*u,62*u),"km/h",stylMaly,zloto);
+        if(tor)
         {
-            float y = rSkret.y + rSkret.height * .7f, w = Screen.width * .22f;
-            Pole(new Rect(skretX0 - w * .5f, y - 6f * u, w, 12f * u), new Color(1f, 1f, 1f, .35f));
-            float x = skretX0 + skretWej * Screen.width * .11f;
-            Pole(new Rect(x - 28f * u, y - 28f * u, 56f * u, 56f * u), new Color(zloto.r, zloto.g, zloto.b, .85f));
+            Etykieta(new Rect(right-257*u,top+95*u,237*u,42*u),"OKR.    "+BraxChampionsTorCzas.Czas(tor.Biezace),jasny);
+            if(tor.Najlepsze>0f && Mathf.Abs(PredkoscKmh)<8f) Etykieta(new Rect(right-257*u,top+143*u,237*u,42*u),"REKORD   "+BraxChampionsTorCzas.Czas(tor.Najlepsze),zloto);
         }
-        else Tekst(new Rect(20f * u, Screen.height - 90f * u, Screen.width * .45f, 60f * u), "◀  PRZESUŃ KCIUK  ▶", stylMaly, new Color(1f, 1f, 1f, .7f));
-        // the speed and the lap
-        var info = new Rect(Screen.width - 330f * u, 20f * u, 310f * u, tor ? 190f * u : 110f * u);
-        Pole(info, szklo);
-        Tekst(new Rect(info.x, info.y, info.width, 70f * u), Mathf.RoundToInt(Mathf.Abs(PredkoscKmh)) + " km/h", styl, Color.white);
-        float yi = info.y + 62f * u;
-        if (tor)
-        {
-            Tekst(new Rect(info.x, yi, info.width, 40f * u), "OKRĄŻENIE " + BraxChampionsTorCzas.Czas(tor.Biezace), stylMaly, zloto);
-            Tekst(new Rect(info.x, yi + 38f * u, info.width, 40f * u), "REKORD " + (tor.Najlepsze > 0f ? BraxChampionsTorCzas.Czas(tor.Najlepsze) : "—"), stylMaly, Color.white);
-            yi += 76f * u;
-        }
-        Tekst(new Rect(info.x, yi, info.width, 40f * u), "PUNKTY " + Punkty + " · SKOK MAX " + RekordSkoku, stylMaly, Color.white);
-        if (tor && Time.time < tor.KomunikatDo)
-        {
-            var r = new Rect(Screen.width * .5f - 260f * u, Screen.height * .28f, 520f * u, 80f * u);
-            Pole(r, new Color(0f, 0f, 0f, .6f)); Tekst(r, tor.Komunikat, styl, zloto);
-        }
-        // the jump's score or the crash
-        if (Time.time < napisDo && napis.Length > 0)
-        {
-            var r = new Rect(Screen.width * .5f - 300f * u, Screen.height * .40f, 600f * u, 110f * u);
-            Pole(r, new Color(0f, 0f, 0f, .6f)); Tekst(r, napis, styl, napisKolor);
-        }
+        if(Punkty>0 || (RekordSkoku>0 && Mathf.Abs(PredkoscKmh)<8f))
+            Etykieta(new Rect(l+20*u,top+163*u,246*u,42*u),Punkty+" PKT  /  MAX "+RekordSkoku,jasny);
+        var note=new Rect(cx-254*u,top+189*u,508*u,55*u);
+        if(Time.time<napisDo && napis.Length>0) Etykieta(note,napis,napisKolor);
+        else if(tor && Time.time<tor.KomunikatDo) Etykieta(note,tor.Komunikat,zloto);
     }
-    static void Pole(Rect r, Color c) { var o = GUI.color; GUI.color = c; GUI.DrawTexture(r, biel); GUI.color = o; }
-    static void Tekst(Rect r, string t, GUIStyle s, Color c) { var o = GUI.color; GUI.color = c; GUI.Label(r, t, s); GUI.color = o; }
 }

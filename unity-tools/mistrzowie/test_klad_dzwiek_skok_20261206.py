@@ -37,7 +37,9 @@ class AudioQuada(unittest.TestCase):
         self.assertIn("wolne.Stop(); if (jazda) jazda.Stop()", KLAD)
 
     def test_rider_stands_during_jump_and_landing(self):
-        self.assertIn("float celWyprostu = !NaZiemi && lot > .04f ? 1f : 0f;", KLAD)
+        self.assertIn("Postawa(dt);", KLAD)
+        self.assertIn("if (!ziemia) return 1f;", KLAD)
+        self.assertIn("Mathf.SmoothStep(0f, 1f, najazd)", KLAD)
         self.assertIn("StojNaKladzie(pochyl, osadzenie, wyprostWLocie);", KLAD)
         self.assertIn("StopyNaPodestach(podestL, podestP);", KLAD)
         self.assertIn("float wLocie = Mathf.Clamp01(wyprostWLocie);", POSE)

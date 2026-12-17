@@ -21,12 +21,12 @@ public static class BraxChampionsTelebimTor
     public static readonly (string nazwa, float x, float z, float cx, float cz, float ch)[] Kamery =
     {
         ("start", -92f, 902.5f, -71f, 915f, 1.2f),                       // before the gate, the infield side: the riders coming at it
-        ("duży stół", -108f, 716.5f, -110f, 700f, 2.5f),                // the big table-top on the field's first band
+        ("duży stół", -132f, 718f, -128f, 700f, 5.5f),                // the big table-top on the field's first band
         ("nawrót na polu, wschód", -74f, 721f, -46f, 721f, 1f),         // inside the field's east hairpin
         ("nawrót na polu, zachód", -236f, 763f, -258f, 763f, 1f),      // inside the field's west hairpin
         ("las: błoto i fale", -381f, 723.5f, -390f, 714f, 1f),         // the woods' foot: the mud pit, the rollers out of the woods
         ("las: nawrót", -468f, 880f, -486f, 880f, 1f),                 // inside the woods' hairpin on the hill
-        ("ostatni duży stół", -160f, 879f, -154f, 868f, 2.5f),        // the last big table before the finish
+        ("ostatni duży stół", -99f, 882f, -100f, 868f, 6f),        // the last big table before the finish
     };
     public static int Kamer;
 

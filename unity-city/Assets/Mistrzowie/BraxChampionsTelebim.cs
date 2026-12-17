@@ -92,33 +92,135 @@ public sealed class BraxChampionsTelebim : MonoBehaviour
         return false;
     }
 
+    BraxGymPlayer widz;
+    BraxChampionsKlad celTv;
+    float kontakt, ujecie, szukaj, stan, lotDo;
+    int plan;
+    bool pelny;
+    Texture2D pasek;
+    readonly Color32[] pix = new Color32[384*14];
+    bool NaTrybunie => widz && widz.seat && widz.seat.Occupied && widz.seat.label=="TRYBUNA QUAD";
+    void Wyniki()
+    {
+        if (Time.time<stan) return;
+        stan=Time.time+.25f;
+        if (!pasek)
+        {
+            pasek=new Texture2D(384,14,TextureFormat.RGBA32,false){filterMode=FilterMode.Bilinear,wrapMode=TextureWrapMode.Clamp};
+            foreach(var m in transmisja) if(m && m.HasProperty("_TV")) m.SetTexture("_TV",pasek);
+        }
+        Color32 jasny=new Color32(245,246,239,255), gold=new Color32(255,188,56,255);
+        BraxChampionsPiksele.Wypelnij(pix,new Color32(9,20,28,255));
+        void Napis(int x,string msg,Color32 c) => BraxChampionsPiksele.Tekst(pix,384,14,msg,x,3,1,c);
+        Napis(5,"BRAXHORN",gold);
+        var w=wyscig;
+        if (w && (w.Trwa || w.FazaNr==3))
+        {
+            Napis(61,w.Rodzaj,jasny);
+            Napis(112,w.Odlicza ? (w.Sekunda>3?"START":w.Sekunda.ToString()) : w.FazaNr==3?"META":w.OkrazenieTv+"/"+(w.Klub?1:w.okrazen),gold);
+            Napis(151,BraxChampionsTorCzas.Czas(w.CzasTv),jasny);
+            for(int i=1;i<=w.Ilosc;i++)
+                Napis(208+34*(i-1),i+"."+(w.Numer(i)>0?w.Numer(i).ToString("D2"):"TY"),i==1?gold:jasny);
+        }
+        else Napis(63,"QUAD PARK    /    JAZDA WOLNA",jasny);
+        pasek.SetPixels32(pix);pasek.Apply(false);
+    }
+    void OnGUI()
+    {
+        if(!NaTrybunie || !rt) return;
+        float w=Screen.width,h=Screen.height,u=Mathf.Min(w/1100f,h/620f);
+        int depth=GUI.depth;GUI.depth=-106;
+        if(pelny)
+        {
+            float a=Mathf.Min(w,h*2f),x=(w-a)/2,y=(h-a*.5f)/2;
+            GUI.DrawTexture(new Rect(x,y,a,a*.5f),rt);
+            if(pasek)GUI.DrawTexture(new Rect(x,y,a,a*14/384),pasek);
+        }
+        var g=new GUIStyle(GUI.skin.button){fontSize=Mathf.RoundToInt(u*20)};
+        if(GUI.Button(new Rect(w-275*u,h-100*u,238*u,58*u),pelny?"WRÓĆ NA TRYBUNĘ":"POWIĘKSZ TRANSMISJĘ",g)) pelny=!pelny;
+        GUI.depth=depth;
+    }
+    bool Wolny(Vector3 p,Vector3 celP,BraxChampionsKlad q)
+    {
+        var d=p-celP;
+        if(Physics.CheckSphere(p,.14f*q.K,~0,QueryTriggerInteraction.Ignore)) return false;
+        return !Physics.Linecast(p,celP,out var hit,~0,QueryTriggerInteraction.Ignore)
+            || hit.transform.IsChildOf(q.transform) || (hit.point-celP).sqrMagnitude<.8f*q.K*q.K;
+    }
+    Camera Realizacja(Camera slup,BraxChampionsKlad q)
+    {
+        if (!pokladowa || !q || (wyscig && wyscig.Odlicza)) return slup;
+        float k=q.K;
+        Vector3 f=Vector3.ProjectOnPlane(q.transform.forward,Vector3.up).normalized;
+        if(f.sqrMagnitude<.1f) return slup;
+        var bok=Vector3.Cross(Vector3.up,f);
+        var center=q.transform.position+Vector3.up*(1.05f*k);
+        bool skacze=q.Wyprost>.42f && q.Szybkosc>20f;
+        if(skacze) lotDo=Time.time+.68f;
+        bool skok=Time.time<lotDo;
+        if(!skok && Time.time>=ujecie)
+        { plan=(plan+1)%7; ujecie=Time.time+3.8f; }
+        int tryb=skok?2:plan;
+        if(tryb==0 && slup && (slup.transform.position-center).sqrMagnitude<60f*60f*k*k
+            && Wolny(slup.transform.position+slup.transform.forward*.7f*k,center,q))return slup;
+        var kamera=pokladowa;
+        if(tryb==6 && q.kierownica && q.Szybkosc>6)
+        {
+            var on=q.kierownica.position+Vector3.up*(.42f*k)+f*(.05f*k);
+            kamera.transform.SetPositionAndRotation(on,Quaternion.LookRotation(f-Vector3.up*.13f,Vector3.up));
+            kamera.fieldOfView=60;
+            return kamera;
+        }
+        for(int i=0;i<5;i++)
+        {
+            Vector3 d;
+            if(i>=2) d=i==2 ? -f*4f+Vector3.up*2.1f : i==3?Vector3.up*6.4f-f*1.6f:-f*2.3f+Vector3.up*1.35f;
+            else
+            {
+                float strona=i==0 ? 1f:-1f;
+                d=tryb==1 ? f*7f+bok*(strona*1.35f)+Vector3.up*1.05f :
+                    tryb==2 || tryb==4 ? bok*(strona*(tryb==4?-7:skok?9:7))+f*1.25f+Vector3.up*(skok?1.9f:1.15f) :
+                    tryb==5 ? -f*6.8f+bok*(strona*3.8f)+Vector3.up*4.4f :
+                    -f*5.2f+bok*strona*.8f+Vector3.up*1.6f;
+            }
+            var p=center+d*k;
+            if(!Wolny(p,center,q))continue;
+            var aim=center+f*((tryb==1?-.2f:.62f)*k);
+            kamera.transform.SetPositionAndRotation(p,Quaternion.LookRotation(aim-p,Vector3.up));
+            kamera.fieldOfView=i>=2?53f:skok?34f:31f;
+            return kamera;
+        }
+        return slup;
+    }
     void LateUpdate()
     {
-        if (!rt || Time.time < nastepna || !Ogladany()) return;
-        nastepna = Time.time + 1f / klatek;
-        Rezyseruj();
-        var k = kamery[aktywna];
-        var q = BraxChampionsKlad.Jedzie;
-        if (pokladowa && q && q.kierownica && (!wyscig || !wyscig.Odlicza) && q.PredkoscKmh > 6f)
+        if (!widz && Time.unscaledTime>=szukaj) { widz=FindAnyObjectByType<BraxGymPlayer>(); szukaj=Time.unscaledTime+1; }
+        if (!NaTrybunie) pelny=false;
+        if (!rt || Time.time<nastepna) return;
+        if (!NaTrybunie && !Ogladany()) return;
+        int celX=NaTrybunie ? 960 : szer;
+        if(rt.width!=celX)
         {
-            var celKamery = q.kierownica.position + q.transform.up * (.42f * q.K);
-            bool zasloniety = !k || (Physics.Linecast(k.transform.position, celKamery, out var hit, ~0,
-                QueryTriggerInteraction.Ignore) && !hit.transform.IsChildOf(q.transform) &&
-                (hit.point - celKamery).sqrMagnitude > 4f * q.K * q.K);
-            if (Time.time % 12f >= 9f || zasloniety)
-            {
-                pokladowa.transform.SetPositionAndRotation(celKamery - q.transform.forward * (.34f * q.K),
-                    q.transform.rotation * Quaternion.Euler(12f, 0f, 0f));
-                k = pokladowa;
-            }
+            rt.Release(); rt.width=celX; rt.height=NaTrybunie?480:wys;
+            if(!rt.Create()) { rt.width=szer;rt.height=wys;if(!rt.Create())return; }
         }
-        if (k) Renderuj(k);
+        nastepna=Time.time+1f/(NaTrybunie?24f:klatek);
+        var kandydat=wyscig ? wyscig.Obiektyw():BraxChampionsKlad.Jedzie;
+        if (!celTv || !kandydat || !celTv.Rywal && !celTv.ZGraczem || Time.time>kontakt && Time.time>=lotDo)
+        {
+            if(celTv!=kandydat) { celTv=kandydat; kontakt=Time.time+2.7f; cel=Vector3.zero; }
+        }
+        Rezyseruj();
+        var k=Realizacja(kamery[aktywna],celTv);
+        if(k)Renderuj(k);
+        Wyniki();
     }
+
 
     /// <summary>Which camera, where it looks.</summary>
     void Rezyseruj()
     {
-        var klad = BraxChampionsKlad.Jedzie;
+        var klad = celTv;
         if (!klad || (wyscig && wyscig.Odlicza))
         {
             cel = Vector3.zero;
@@ -154,6 +256,7 @@ public sealed class BraxChampionsTelebim : MonoBehaviour
             if (ekrany[i] && ekrany[i].sharedMaterial == transmisja[i]) ekrany[i].sharedMaterial = oryginal[i];
             if (transmisja[i]) Destroy(transmisja[i]);
         }
+        if(pasek) Destroy(pasek);
         rt.Release(); Destroy(rt);
     }
 }

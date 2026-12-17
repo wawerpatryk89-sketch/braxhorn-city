@@ -67,7 +67,7 @@ class DalekiLadPodDroga(unittest.TestCase):
             x -= 1
         self.assertGreater(najdalej, 36)                                                # (the old 1 m under the ground there was the fault)
         # under the road everywhere: the city's level - 1.5 m against the road at the city's level or higher
-        self.assertIn("return Mathf.Lerp(DrogaMiasto, PaddockY, Smooth(0f, -DrogaX0, -x));", TOR)
+        self.assertIn("return Mathf.Lerp(DrogaMiasto, PaddockY, u);", TOR)
         self.assertIn("if (Inside(x, z)) return z < QuayZ ? SeaLevel - 2f : -.6f;", HOR)
 
     def test_measured_at_the_build(self):

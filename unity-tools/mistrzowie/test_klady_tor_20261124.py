@@ -56,6 +56,9 @@ def floats(name, src=TOR):
     return [float(v) for v in re.search(name + r"\s*=\s*([-\d.f]+)", src).group(1).rstrip("f").split()]
 
 
+from functools import lru_cache
+
+@lru_cache(maxsize=None)
 def const(name, src=TOR):
     return float(re.search(r"\b" + name + r"\s*=\s*(-?[\d.]+)f", src).group(1))
 
@@ -153,7 +156,7 @@ class Kierowanie(unittest.TestCase):
         self.assertIn("obrot += vNaprzod / R * Mathf.Rad2Deg * dt;", KLAD)
         self.assertIn("if (i < 2) piasta.localRotation = Quaternion.Euler(0f, skret, 0f);", KLAD)
         self.assertIn("kierownica.localRotation = Quaternion.AngleAxis(skret * .9f, osKierownicy) * kierownicaSpoczynek;", KLAD)
-        self.assertIn("public float Skret(float v01) => maxSkret * Mathf.Lerp(1f, .45f, Mathf.Clamp01(v01));", KLAD)   # 7.12: 45 % of the lock at top speed (was 30 %)
+        self.assertIn("public float Skret(float v01) => maxSkret * Mathf.Lerp(1f, .48f, Mathf.Clamp01(v01));", KLAD)   # 7.12: 45 % of the lock at top speed (was 30 %)
         self.assertIn("[DefaultExecutionOrder(5100)]", KLAD)
         for f in ("klad_silnik_wolne.ogg", "klad_silnik_jazda.ogg"):
             p = ROOT / "unity-city/Assets/Source/Mistrzowie/Audio/Klad" / f
@@ -169,7 +172,7 @@ class Kierowanie(unittest.TestCase):
         self.assertIn("var lg = t.gameObject.AddComponent<LODGroup>(); lg.SetLODs(lody.ToArray());", KLADY)
         self.assertIn("mat.SetTexture(\"_ARM\", arm);", KLADY)
         self.assertIn("kopia.RecalculateTangents();", KLADY)
-        self.assertIn('if (!Jest) { BraxMiastoAssety.Log("kład "', KLADY)                        # no pack, no quads, the build goes on
+        self.assertIn('if (!bx && !Jest) { BraxMiastoAssety.Log("kład "', KLADY)                        # no pack, no quads, the build goes on
         for f in (ED / "BraxChampionsKlady.cs.meta", ED / "BraxChampionsTorKladow.cs.meta", RT / "BraxChampionsKlad.cs.meta", RT / "BraxChampionsTorCzas.cs.meta"):
             self.assertRegex(f.read_text(encoding="utf-8"), r"guid: [0-9a-f]{32}")
         # the velocity's Unity 6 rename inside the accessors' bodies (the scope check parses both branches)
@@ -205,7 +208,7 @@ class Tor(unittest.TestCase):
         for pr, od, typ, h, n in re.findall(r"new Przeszkoda\((\d+), ([\d.]+)f, Typ\.(\w+), \.?([\d.]+)f(?:, (\d+))?\)", TOR):
             if typ == "Klody": L = (int(n) - 1) * const("KlodaOdstep") + 2
             elif typ == "Bloto": L = int(n)
-            else: L = dlug.get(typ) or (int(n) * (9 if typ == "Fale" else 4.5) if typ in ("Fale", "Muldy") else (35 if float(h) >= 1.8 else 23))
+            else: L = dlug.get(typ) or (int(n) * (9 if typ == "Fale" else 4.5) if typ in ("Fale", "Muldy") else (50.5 if float(h)>=4.5 else 44.5 if float(h)>=4 else 35 if float(h) >= 1.8 else 23))
             self.assertLess(float(od) + L, proste[int(pr)] - 6, (typ, pr))
         self.assertIn('throw new InvalidOperationException("quad track: obstacle " + i + " runs into a turn");', TOR)
 
@@ -238,7 +241,7 @@ class Tor(unittest.TestCase):
         # the paddock and the road inside the fence; the road ends on the city's grass (x 0-53), never on its asphalt (x 60+)
         self.assertGreater(const("PZ1"), const("PZ0")); self.assertLess(const("PZ1"), z1 - inset)
         self.assertLessEqual(const("DrogaX1"), 53.0)
-        self.assertIn("Mathf.Lerp(DrogaMiasto, PaddockY, Smooth(0f, -DrogaX0, -x))", TOR)
+        self.assertIn("Mathf.Lerp(DrogaMiasto, PaddockY, u)", TOR)
         self.assertIn("DrogaMiasto = .16f", TOR)            # 30.11: flush with the city's paving, its street mouth (test_tor_wjazd_parking_20261130)
 
     def test_ground_and_far_land(self):
@@ -257,7 +260,7 @@ class Tor(unittest.TestCase):
         for s in ('"WYPOŻYCZALNIA KŁADÓW"', '"BRAXHORN"', '"BRAXHORN QUAD CROSS"'):
             self.assertIn(s, TOR + KLUB)                       # (30.11: the rental office is the clubhouse, BraxChampionsKlubKladow)
         self.assertIn('"QUAD PARK"', KLUB)
-        self.assertIn("BraxChampionsKlady.Postaw(g, f.model, f.kolor, f.napis, miejsca[i] * K, 90f, czas, wolne, jazda);", KLUB)
+        self.assertIn("BraxChampionsKlady.Postaw(g, f.model, f.kolor, f.napis, miejsca[i] * K, i < 6 ? 90f : 180f, czas, wolne, jazda);", KLUB)
         self.assertIn("BraxChampionsKlubKladow.Zbuduj(g, b, y, czas, wolne, jazda);", TOR)
         self.assertIn("czas.punkty = pkt.ToArray();", TOR)
         self.assertIn("bool przezMete = indeks > n - 8 && i < 8;", CZAS)
@@ -332,7 +335,7 @@ class Freestyle(unittest.TestCase):
         self.assertIn("void OnCollisionEnter(Collision c) { if (gracz && trik != Trik.Brak) Wywrotka(); }", KLAD)
         self.assertIn("else if (!rozbity && lot >= .45f) Ladowanie();", KLAD)
         # the buttons in the air only, the keys Q / Space on a desktop; the best jump kept on the phone
-        self.assertIn("if (MozeTrik && rSalto.Contains(p)) { chceSalto = true; continue; }", KLAD)
+        self.assertIn("if (MozeTrik && Trafia(rSalto,p)) { chceSalto = true; continue; }", KLAD)
         self.assertIn("if (MozeTrik && Input.GetKeyDown(KeyCode.Space)) chceSalto = true;", KLAD)
         self.assertIn('const string KluczRekordu = "BRAX_KLAD_REKORD_SKOKU";', KLAD)
         # the camera keeps the flight's direction in the air (no whip in a backflip)
@@ -404,8 +407,8 @@ class Wyscig(unittest.TestCase):
         self.assertIn("if (!ja.klad || BraxChampionsKlad.Jedzie != ja.klad) { Przerwij(); break; }", WYSCIG)
         self.assertIn('const string KluczRekordu = "BRAX_TOR_WYSCIG_REKORD";', WYSCIG)
         # the gate's places behind the bars: the quad's front tyre (axle 0.67 m + tyre 0.30 m ahead of its root) clear of them
-        self.assertIn("w.sloty[k] = new Vector3(BramkaX + 1.25f, gy + .08f, zc) * K;", TOR)
-        self.assertGreater(1.25 - .09, .67 + .31)
+        self.assertIn("w.sloty[k] = new Vector3(BramkaX + 1.45f, gy + .08f, zc) * K;", TOR)
+        self.assertGreater(1.45 - .09 - .03, 1.158 + .15)
 
     def test_speed_profile_and_doubles(self):
         # a corner: v^2 = g R (mu + tan b) / (1 - mu tan b) with the dirt's 0.7 and the berm's 13 deg; the straights 83 km/h
@@ -737,7 +740,7 @@ class Opony(unittest.TestCase):
         # the start, every hairpin of 150 deg+ in the woods, along the turn's arc only (16:05 "tylko na zakrętach"), on a level
         # ledge at the track's height (16:04 "Skoro trasa jest wyżej?"); five high, the ends four
         # (9.12 the review: the woods' sharp bends of 136 and 130 deg had none - 120 deg+ there now)
-        self.assertIn("public const float MinKatPiramidy = 35f, MinKatSciany = 60f, MinKatLasu = 120f,", OPONY)
+        self.assertIn("public const float MinKatPiramidy = 35f, MinKatSciany = 60f, MinKatLasu = 90f,", OPONY)
         self.assertIn("float s0 = o.s[a], s1 = o.s[b];", OPONY)
         self.assertIn("public const float PolkaSzer = 2.5f;", OPONY)
         # (7.12: the ledge fades beside the road from the city - test_trawa_gorka_wjazd_20261207)
@@ -956,20 +959,18 @@ class TablicaTop(unittest.TestCase):
         self.assertIn("if (!gracz) { lot = ileNaZiemi == 0 ? lot + dt : 0f; trik = Trik.Brak; return; }", KLAD)
 
     def test_where_it_stands(self):
-        # 9.12 11:18 moved out of the paddock (owner: "ona w złym miejscu stała ... przed publicznością i na torze, żeby było
-        # widok z toru ... I dla tych trybun"): in the infield across the start straight from the grandstand (x -152 .. -108),
-        # beside the race board on its line, the finish line (x -130) between the two, facing north as the race board does
-        tx0, tx1 = const("TopX") - const("TopW") / 2, const("TopX") + const("TopW") / 2
-        self.assertIn("public const float TopX = -142f, TopZ = TablicaZ,", TOR)
-        self.assertGreaterEqual(tx0, -152); self.assertLess(tx1, const("MetaX"))                     # before the stand, west of the line
-        self.assertGreater(const("TablicaX") - const("TablicaW") / 2, const("MetaX"))                 # the race board east of it
-        self.assertAlmostEqual(const("MetaX") - const("TopX"), const("TablicaX") - const("MetaX"))   # each 12 m off the line
-        self.assertLess(888 + .15 + 1, 915 - const("Start") / 2 - const("Pobocze"))                 # clear of the straight's shoulder
-        self.assertGreater(888 - .25 - 1, 868 + const("MX") / 2 + const("Pobocze"))                  # and of the field's last straight
-        self.assertAlmostEqual(const("TopNad") + const("TopH") / 2, const("TablicaNad") + const("TablicaH") / 2)   # middles level
-        self.assertIn("float y = Grunt(TopX, TopZ), yb = y + TopNad, yt = yb + TopH, hw = TopW * .5f;", TOR)
-        self.assertIn("t.transform.localRotation = Quaternion.Euler(0f, 180f + TopObrot, 0f);", TOR)   # (14:26 turned 25 deg east)
-        self.assertIn("TopNad = 5.1f, TopObrot = 25f;", TOR)
+        # Rear fascia of the covered stand faces +Z. No intrusion into its roof or race lanes.
+        self.assertGreater(const("TopZ") - .25, 946.10)
+        self.assertLess(const("TopZ") + .25, 948)
+        self.assertGreater(const("TopX") - const("TopW")/2 - .3, -152)
+        self.assertLess(const("TopX") + const("TopW")/2 + .3, -108)
+        self.assertAlmostEqual(const("TopX"), -130)
+        self.assertEqual(const("TopObrot"), 0)
+        self.assertGreaterEqual(const("TopNad") - .30, .99)
+        self.assertLess(const("TopNad")+const("TopH")+.30, 6.50)
+        self.assertGreater(const("TopZ")-const("TablicaZ"), 58)
+        self.assertIn("float y = PaddockY, yb = y + TopNad", TOR)
+        self.assertIn("t.transform.localRotation = Quaternion.Euler(0f, 180f + TopObrot, 0f);", TOR)
         # no tree between the two screens and the grandstand (left out after the draw: the rest of the forest tree for tree)
         las = (ED / "BraxChampionsLasKladow.cs").read_text(encoding="utf-8")
         self.assertEqual(las.count("if (!BraxChampionsZwirownia.Wolne(x, z) && !PrzedEkranami(x, z))"), 2)

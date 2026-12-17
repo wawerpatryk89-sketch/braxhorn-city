@@ -15,7 +15,7 @@ using W = BraxWnetrzaKit;
 ///   - owner 30.11 15:52-15:54 ("Te opony to też jakiś żart … byle jak, byle gdzie i nawet funkcji swojej nie spełniają",
 ///     "opony na zakrętach wysoko dość, minimum 4 … 4-5"): tyre WALLS ROUND THE OUTSIDE OF THE TURNS, where a rider who
 ///     misses his braking or drifts wide goes - every turn of 60 deg+ on the field and at the start, every hairpin and sharp
-///     bend (120 deg+, 9.12; 150 before) in the woods, along the turn's arc only (16:05 "tylko na zakrętach"), at the track's own height on a level ledge 2.5 m
+///     bend (90 deg+, 9.12; 150 before) in the woods, along the turn's arc only (16:05 "tylko na zakrętach"), at the track's own height on a level ledge 2.5 m
 ///     wide past the shoulder behind the tape (16:04 "Skoro trasa jest wyżej?": they stood at the berm's foot). Stacks FIVE high
 ///     (0.83 m), the end stacks of a run four; the stacks touching (0.6 m apart), each tyre turned its own way and a
 ///     centimetre or two off true (stacked by hand); every 3 m a box collider: a quad that hits one stops. (The apex bundles
@@ -39,7 +39,7 @@ public static class BraxChampionsOponyKladow
     public const float OdPobocza = 1.1f;                        // the tyres past the shoulder (the stakes stand at 0.5 m)
     // (MinKatLasu 9.12: 150 -> 120 - the track's review found the woods' two sharp bends at the hill's top, 136 and 130 deg, with
     // no wall; owner 12:15 "rób dalej, rób jak najlepiej")
-    public const float MinKatPiramidy = 35f, MinKatSciany = 60f, MinKatLasu = 120f, MinVWjazdu = 12.5f, MinHamowanie = 4f;
+    public const float MinKatPiramidy = 35f, MinKatSciany = 60f, MinKatLasu = 90f, MinVWjazdu = 12.5f, MinHamowanie = 4f;
     public const float NaGrupe = 28f;
     // the levels: a bundle (a focal point at the apex) the scan close up, the simplified one, the ring; a wall (in bulk) the
     // simplified one up close and the ring beyond ~40 m (x K) - a phone draws the walls' 2000-odd tyres as rings
@@ -156,7 +156,7 @@ public static class BraxChampionsOponyKladow
     public struct Odcinek { public float s0, s1, sg; public int a, b; }
     static List<Odcinek> odcinki;
     /// <summary>The walls' stretches, from the centre line alone (no ground): every turn of 60 deg+ on the field and at the
-    /// start, every hairpin and sharp bend of 120 deg+ in the woods (9.12; 150 before) - its outside, along its arc only. BraxChampionsTorKladow.Grunt lays the
+    /// start, every hairpin and sharp bend of 90 deg+ in the woods (9.12; 150 before) - its outside, along its arc only. BraxChampionsTorKladow.Grunt lays the
     /// ledge they stand on from these.</summary>
     public static List<Odcinek> Odcinki()
     {
@@ -198,6 +198,7 @@ public static class BraxChampionsOponyKladow
     /// <summary>The ledge: the stakes at 0.5 m, the wall's stacks 1.1-1.7 m past the shoulder, 0.8 m behind them.</summary>
     public const float PolkaSzer = 2.5f;
 
+    static BraxChampionsMeshBatch pasy;
     static void Rozmiesc()
     {
         var o = T.Linia(); int N = o.N;
@@ -207,7 +208,7 @@ public static class BraxChampionsOponyKladow
         // spełniają", "Mówiłem opony na zakrętach wysoko dość, minimum 4 … 4-5". The tyres now stand where they do their job:
         // a wall round the OUTSIDE of every turn, five high)
         var zajete = new List<Vector3>(); foreach (var g in Piramidy) foreach (var op in g.opony) zajete.Add(op.p);
-        // ---- the walls round the outside of every turn of 60 deg+ on the field and at the start, of every hairpin and sharp bend (120 deg+, 9.12) in
+        // ---- the walls round the outside of every turn of 60 deg+ on the field and at the start, of every hairpin and sharp bend (90 deg+, 9.12) in
         // the woods; the start's first turn all round (the whole pack arrives there at once)
         // (the stretches: Odcinki - the same list the ground lays the walls' ledge from)
         foreach (var od in Odcinki())
@@ -310,14 +311,37 @@ public static class BraxChampionsOponyKladow
             }
             Sciany.Add(g);
         }
-        float hs = Szer * StosSciany;
-        for (int k = 0; k < stosy.Count; k += 5)
+        // Split boxes at EVERY gap, height change and steep grade. An interrupted
+        // block used to cover one stack then skip four. Pair broad rally bands
+        // with recessed end straps and keep their thickness inside the collision.
+        for (int k = 0; k < stosy.Count;)
         {
-            int e = Mathf.Min(stosy.Count - 1, k + 5); var a = stosy[k].p; var b = stosy[e].p;
-            if (stosy[e].k - stosy[k].k != e - k) { e = k; b = a; }                    // a gap in the row: this stack alone
-            var mid = (a + b) * .5f; float l = new Vector2(b.x - a.x, b.z - a.z).magnitude + R * 2f;
-            float yaw = l > R * 2f + .01f ? Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg : stosy[k].yaw;
-            W.Kolizja(new Vector3(mid.x, mid.y + hs * .5f, mid.z) * K, new Vector3(R * 2f, hs, l) * K, Quaternion.Euler(0f, yaw, 0f));
+            int e = k;
+            bool End(int j) => j == 0 || j == stosy.Count-1 || stosy[j-1].k + 1 != stosy[j].k || stosy[j].k + 1 != stosy[j+1].k;
+            while (e + 1 < stosy.Count && e < k + 3 && stosy[e+1].k == stosy[e].k + 1 &&
+                   End(e+1) == End(k) && Mathf.Abs(stosy[e+1].p.y - stosy[k].p.y) < .12f) e++;
+            Vector3 a = stosy[k].p, b = stosy[e].p;
+            float yaw = e > k ? Mathf.Atan2(b.x - a.x, b.z - a.z) * Mathf.Rad2Deg : stosy[k].yaw;
+            var rot = Quaternion.Euler(0f, yaw, 0f);
+            var mid = (a + b) * .5f;
+            float bottom = a.y, top = a.y, spread = 0f;
+            for (int t = k; t <= e; t++)
+            {
+                bottom = Mathf.Min(bottom, stosy[t].p.y);
+                top = Mathf.Max(top, stosy[t].p.y);
+                spread = Mathf.Max(spread, Mathf.Abs(Vector3.Dot(stosy[t].p - mid, rot * Vector3.right)));
+            }
+            float hs = Szer * (End(k) ? StosKonca : StosSciany);
+            float l = new Vector2(b.x-a.x,b.z-a.z).magnitude + 2f * R;
+            W.Kolizja(new Vector3(mid.x, (bottom + top + hs) * .5f, mid.z) * K,
+                new Vector3(2f * (R + spread + .025f), top - bottom + hs, l) * K, rot);
+            // Wrap the middle of the real tyres. Keep the tread visible at top and bottom.
+            var strip = (stosy[k].k / 4) % 2 == 0 ? T.czerwien : T.biel;
+            float y = mid.y + .39f;
+            var c = new Vector3(mid.x, y, mid.z);
+            pasy.Box(strip, c, new Vector3(.625f, .21f, l - .015f), rot);
+            pasy.Box(T.czern, c + rot * new Vector3(0f, 0f, .5f * l - .064f), new Vector3(.636f, .235f, .062f), rot);
+            k = e + 1;
         }
         foreach (var t in stosy) zajete.Add(t.p);
         return true;
@@ -332,7 +356,14 @@ public static class BraxChampionsOponyKladow
         var opona = BraxChampionsFoundation.SourceMaterial("tor_kladow_opona", "old_tyre", 1f, Color.white);   // the scan's own 4K maps, its own UVs
         var daleka = BraxChampionsHarbour.Surface("tor_kladow_opona_daleka", new Color(.125f, .113f, .1f), .85f, 0f);   // its mean colour
         Directory.CreateDirectory(Folder);
+        pasy = new BraxChampionsMeshBatch();
         Rozmiesc();
+        if (pasy.Triangles > 0)
+        {
+            pasy.Build(g, "QUAD PARK | pasy ochronne na łukach", Folder, false, K);
+            Trojkaty += pasy.Triangles;
+        }
+        pasy = null;
         var grupa = new GameObject("TOR DO KŁADÓW | opony (Poly Haven Old Tyre)").transform; grupa.SetParent(g, false);
         int nr = 0;
         foreach (var gr in Piramidy) Grupuj(grupa, gr, lv, PoziomyPiramidy, ProgiPiramidy, opona, daleka, nr++);

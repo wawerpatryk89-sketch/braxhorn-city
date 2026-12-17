@@ -30,12 +30,12 @@ class PowrotNaTor(unittest.TestCase):
         self.assertIn('Pokaz("Z POWROTEM NA TORZE · JEDŹ ZA STRZAŁKAMI", 2.5f);', CZAS)
 
     def test_ekran(self):
-        self.assertIn("rWroc = new Rect(20f * u, 100f * u, 260f * u, 70f * u);", KLAD)
+        self.assertIn("rWroc=new Rect(l+21*u,t+89*u,196*u,58*u);", KLAD)
         self.assertIn("if (rWroc.Contains(p) && tor && tor.ProsiPowrotu) { wroc = true; continue; }", KLAD)
         self.assertIn("if (Input.GetKeyDown(KeyCode.T) && tor && tor.ProsiPowrotu) wroc = true;", KLAD)
         self.assertIn("if (wroc) tor.WrocNaTor(this);", KLAD)
-        self.assertIn('Tekst(r, "POD PRĄD! ZAWRÓĆ", styl, Color.white);', KLAD)
-        self.assertIn('Tekst(rWroc, "WRÓĆ NA TOR", styl, Color.white);', KLAD)
+        self.assertIn('Etykieta(new Rect(cx-169*u,top+115*u,338*u,57*u),"POD PRĄD! ZAWRÓĆ",czerwony);', KLAD)
+        self.assertIn('Etykieta(rWroc,"WRÓĆ NA TOR",zloto);', KLAD)
 
 
 if __name__ == "__main__":

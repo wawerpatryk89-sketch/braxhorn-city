@@ -29,7 +29,7 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
     public float sMety;                          // the finish line from the gate, nominal metres
     public float polSzerokosci = 5.2f;           // half the track + its shoulder, nominal
     public float K = 1f;
-    public int okrazen = 3;
+    public int okrazen = 2;
     public Vector3[] sloty = new Vector3[5];     // the gate's five places (the quads' roots), world
     public Quaternion kierunekStartu = Quaternion.identity;
     public Transform[] belki = new Transform[0]; // the drop bars' hinges
@@ -52,6 +52,7 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
     string komunikat = ""; float komunikatDo;
     public List<BraxChampionsKlad> Kwady() => kwady;
     public float Dystans => sMety + okrazen * dlugosc;
+    public float CelSesji => Klub ? sMety + dlugosc : Dystans;
     public bool Trwa => faza == Faza.Odliczanie || faza == Faza.Jazda;
     public bool Odlicza => faza == Faza.Odliczanie;                     // (the live big screen shows the start then)
     // (10.12 the track's commentator, BraxKomentatorToru): the phase (0 free, 1 countdown, 2 riding, 3 results), the player's
@@ -65,6 +66,153 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
     const string KluczRekordu = "BRAX_TOR_WYSCIG_REKORD";
     float rekord = -1f;
     public float Rekord { get { if (rekord < 0f) { try { rekord = PlayerPrefs.GetFloat(KluczRekordu, 0f); } catch { rekord = 0f; } } return rekord; } }
+
+    public bool Automat { get; private set; }
+    bool trening, czeka;
+    int wybor, para;
+    float przerwaDo, sprawdz, rezerwacja, zjazd;
+    Transform obserwator;
+    BraxChampionsKlad gosci;
+    public bool Klub => Automat || trening;
+    public static int Licznik(float t) => t < .6f ? 4 : t < 1.6f ? 3 : t < 2.6f ? 2 : t < 3.6f ? 1 : 0;
+    public int Sekunda => Odlicza ? Licznik(Time.time-fazaOd) : 0;
+    public float CzasTv => faza == Faza.Jazda ? Time.time-start : faza==Faza.Wyniki ? wynikCzas : 0;
+    public string Rodzaj => Automat ? "KLUB" : trening ? "TRENING" : "WYŚCIG";
+    public int Ilosc => lista.Count;
+    Uczestnik Pozycja(int i)
+    {
+        foreach (var z in lista) if (Miejsce(z) == i) return z;
+        return null;
+    }
+    public BraxChampionsKlad NaPozycji(int i) => Pozycja(i)?.klad;
+    public string Nazwa(int i) => Pozycja(i)?.imie ?? "";
+    public int Numer(int i) { var z=Pozycja(i); return z!=null && z.rywal ? z.rywal.numer : 0; }
+    public float Roznica => lista.Count<2 ? 999f : (Pozycja(1)?.dystans??999f)-(Pozycja(2)?.dystans??0);
+    public float DoMety => CelSesji-(Pozycja(1)?.dystans??0);
+    public int OkrazenieTv => Klub ? 1 : Pozycja(1) is Uczestnik p ? Okrazenie(p) : 1;
+    public bool KoniecLidera => Pozycja(1)?.meta??false;
+    public BraxChampionsKlad Obiektyw()
+    {
+        if (Odlicza) return null;
+        if (!Trwa) return BraxChampionsKlad.Jedzie;
+        foreach(var z in lista) if(!z.meta && z.klad && z.klad.Wyprost>.42f && z.klad.Szybkosc>20) return z.klad;
+        if (!Automat && ja!=null && !ja.meta && CzasTv%13f>8f && DoMety>90f) return ja.klad;
+        for (int i=1;i<=lista.Count;i++) { var z=Pozycja(i); if(z!=null && !z.meta) return z.klad; }
+        return NaPozycji(1);
+    }
+    public float KorektaTempa(BraxChampionsKladRywal r)
+    {
+        if(!trening || ja==null || ja.meta) return 1f;
+        foreach(var z in lista) if(z.rywal==r)
+            return Mathf.Clamp(1f + (ja.dystans-z.dystans)*.013f,.48f,1.09f);
+        return 1f;
+    }
+    bool BierzeUdzial(BraxChampionsKladRywal r)
+    {
+        if (Automat) return r==rywale[para] || r==rywale[(para+1)%rywale.Length];
+        return !trening || wybor==0 || r==rywale[wybor-1];
+    }
+    bool WPadoku(BraxChampionsKlad q)
+    {
+        var p=q.transform.position/K;
+        return p.z>936f && p.z<1015f && p.x>-165f && p.x<12f;
+    }
+    bool BliskoKlubu()
+    {
+        if (!obserwator && Time.time>=sprawdz)
+        {
+            sprawdz=Time.time+1f;
+            var g=FindAnyObjectByType<BraxGymPlayer>(); if(g) obserwator=g.transform;
+        }
+        return obserwator && (obserwator.position-strefaStartu).sqrMagnitude < (Automat?400f:245f)*(Automat?400f:245f)*K*K;
+    }
+    void Zwolnij()
+    {
+        if(gosci) gosci.BlokadaToru=false;
+        gosci=null;
+    }
+    void OnDisable()
+    {
+        Zwolnij();
+        if(Trwa || faza==Faza.Wyniki) Sprzatnij();
+    }
+    bool ObslugaKlubu()
+    {
+        var q=BraxChampionsKlad.Jedzie;
+        if (!BliskoKlubu())
+        {
+            if (Automat && obserwator) { Sprzatnij(); }
+            czeka=false;
+            return false;
+        }
+        if (Automat)
+        {
+            if (gosci && q!=gosci) Zwolnij();
+            if (q)
+            {
+                gosci=q;
+                q.BlokadaToru=true;
+            }
+            if (DostepnyPanel() && (Dotkniety(Kolejka()) || Input.GetKeyDown(KeyCode.J))) czeka=!czeka;
+        }
+        else if(faza==Faza.Wolny)
+        {
+            if (czeka && Time.time>rezerwacja) czeka=false;
+            if (!czeka && Time.time>=przerwaDo && rywale.Length>=2 && punkty.Length>10 && (!q || WPadoku(q)))
+            { Automat=true; zjazd=0; Zacznij(); return true; }
+        }
+        return false;
+    }
+    void KoniecSesji(float t)
+    {
+        bool wszyscy=true;
+        foreach (var z in lista) if (!z.meta) wszyscy=false;
+        if(!wszyscy && t<Mathf.Max(300f,dlugosc/5f)) return;
+        if(wszyscy && zjazd==0f) zjazd=Time.time+2.2f;
+        if(wszyscy && Time.time<zjazd) return;
+        if(Automat) rezerwacja=Time.time+120f;
+        Pokaz(!wszyscy ? "SESJA PRZERWANA · LIMIT CZASU" : czeka ? "TWOJA KOLEJ · PODJEDŹ NA START" : "TOR WOLNY",4f);
+        Sprzatnij();
+    }
+    Rect Kolejka()=>new Rect(Screen.width*.5f-226*Jedn,92*Jedn,452*Jedn,60*Jedn);
+    Rect Trening(int i)=>new Rect(Screen.width*.5f+(-230+i*234)*Jedn,110*Jedn,226*Jedn,66*Jedn);
+    void Wybor()
+    {
+        if (Dotkniety(Trening(0)) || Input.GetKeyDown(KeyCode.G)) { wybor=(wybor+1)%(rywale.Length+1);return; }
+        trening=Dotkniety(Trening(1)) || Input.GetKeyDown(KeyCode.H);
+        if (trening || Input.GetKeyDown(KeyCode.T) || Dotkniety(PrzyciskStartu()))
+        { czeka=false; zjazd=0; Zacznij(); }
+    }
+    void MenuTreningu()
+    {
+        for(int i=0;i<2;i++) Pole(Trening(i),new Color(.04f,.14f,.17f,.94f));
+        Tekst(Trening(0),(wybor==0?"CAŁA EKIPA":rywale[wybor-1].imie)+"  >",maly,Color.white);
+        Tekst(Trening(1),"TRENING · 1 OKR.",maly,Color.white);
+    }
+    bool DostepnyPanel()
+    {
+        if(!obserwator || (obserwator.position-strefaStartu).sqrMagnitude>125f*125f*K*K) return false;
+        if(!gosci)return true;
+        var p=gosci.transform.position/K;
+        return p.z<956 && p.x<-59 && gosci.Szybkosc<14;
+    }
+    void PanelKlubu()
+    {
+        if(Automat && !DostepnyPanel())return;
+        float u=Jedn;
+        var box=new Rect(Screen.width*.5f-226*u,22*u,452*u,62*u);
+        Pole(box,new Color(.025f,.05f,.07f,.92f));
+        float reszta=0;
+        foreach(var z in lista) reszta=Mathf.Max(reszta,CelSesji-z.dystans);
+        string info=Odlicza ? (Sekunda>=4?"GOTOWI":Sekunda.ToString()) : Mathf.CeilToInt(reszta)+" M";
+        Tekst(box,Rodzaj+"  ·  "+Nazwa(1)+" / "+Nazwa(2)+"  ·  "+info,maly,Color.white);
+        if (Automat)
+        {
+            Pole(Kolejka(),new Color(.04f,.23f,.25f,.95f));
+            Tekst(Kolejka(),czeka?"ZAPISANO  ·  ANULUJ":"ZAPISZ SIĘ NA NASTĘPNĄ RUNDĘ",maly,Color.white);
+        }
+    }
+
 
     void Start()
     {
@@ -84,21 +232,23 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
 
     void Update()
     {
+        if (ObslugaKlubu()) return;
         float t = Time.time - fazaOd;
         switch (faza)
         {
             case Faza.Wolny:
-                if (MozeStart() && (Input.GetKeyDown(KeyCode.T) || Dotkniety(PrzyciskStartu()))) Zacznij();
+                if (MozeStart()) Wybor();
                 break;
             case Faza.Odliczanie:
                 Belki(Mathf.Clamp01(t / .8f));
-                if (!ja.klad || BraxChampionsKlad.Jedzie != ja.klad) { Przerwij(); break; }
+                if (!Automat) { if (!ja.klad || BraxChampionsKlad.Jedzie != ja.klad) { Przerwij(); break; } }
                 if (t >= 3.6f) Puszczaj();
                 break;
             case Faza.Jazda:
                 Belki(1f - Mathf.Clamp01(t / .25f));
-                if (!ja.klad || BraxChampionsKlad.Jedzie != ja.klad) { Przerwij(); break; }
+                if (!Automat) { if (!ja.klad || BraxChampionsKlad.Jedzie != ja.klad) { Przerwij(); break; } }
                 foreach (var z in lista) Postep(z);
+                if (Klub) { KoniecSesji(t); break; }
                 if (ja.meta) { Koniec(); break; }
                 odswiez -= Time.deltaTime; if (odswiez <= 0f) { odswiez = .5f; Tablica(); }
                 break;
@@ -111,20 +261,28 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
 
     void Zacznij()
     {
-        var k = BraxChampionsKlad.Jedzie; if (!k) return;
-        lista.Clear(); kwady.Clear();
-        ja = new Uczestnik { klad = k, imie = R.Gracz }; lista.Add(ja); kwady.Add(k);
-        k.Trzymaj(true); k.Ustaw(sloty[SlotGracza], kierunekStartu, Vector3.zero);
+        var k = BraxChampionsKlad.Jedzie;
+        if (!Automat && !k) return;
+        lista.Clear(); kwady.Clear(); ja = null;
+        if (!Automat)
+        {
+            ja = new Uczestnik { klad = k, imie = R.Gracz }; lista.Add(ja); kwady.Add(k);
+            if (Klub && k.tor) k.tor.Zakoncz(k);
+            k.Trzymaj(true); k.Ustaw(sloty[SlotGracza], kierunekStartu, Vector3.zero);
+        }
         int s = 0;
         foreach (var r in rywale)
         {
-            if (!r || !r.Klad) continue;
+            if (!r || !r.Klad || !BierzeUdzial(r)) continue;
             if (s == SlotGracza) s++;
+            if (Automat) s = lista.Count==0 ? SlotGracza-1 : SlotGracza+1;
+            else if (trening && wybor!=0) s=SlotGracza-1;
             if (s >= sloty.Length) break;
             r.NaStart(this, sloty[s], kierunekStartu);
             lista.Add(new Uczestnik { klad = r.Klad, rywal = r, imie = r.imie }); kwady.Add(r.Klad);
             s++;
         }
+        if (lista.Count < 2) { Sprzatnij(); return; }
         faza = Faza.Odliczanie; fazaOd = Time.time;
         Debug.Log("BRAX_WYSCIG ustawienie rywali=" + (lista.Count - 1));
     }
@@ -138,7 +296,7 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
             if (z.rywal) { z.rywal.Idx = 0; z.rywal.Meta = false; z.rywal.Aktywny = true; }
         }
         start = Time.time; faza = Faza.Jazda; fazaOd = Time.time; odswiez = 0f;
-        Pokaz("START!", 1.2f);
+        if(!Automat) Pokaz("START!", 1.2f);
         Debug.Log("BRAX_WYSCIG start");
     }
 
@@ -157,7 +315,7 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
         int dk = best - z.idx; if (dk < -n / 2) dk += n; else if (dk > n / 2) dk -= n;
         z.idx = best; z.dystans += dk * krok;
         if (z.rywal) z.rywal.Idx = best;
-        if (!z.meta && z.dystans >= Dystans)
+        if (!z.meta && z.dystans >= CelSesji)
         {
             z.meta = true; z.czas = Time.time - start; if (z.rywal) z.rywal.Meta = true;
             Debug.Log("BRAX_WYSCIG meta " + z.imie + " " + z.czas.ToString("F1"));
@@ -165,7 +323,16 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
     }
 
     static bool Przed(Uczestnik a, Uczestnik b) => a.meta ? (!b.meta || a.czas < b.czas) : (!b.meta && a.dystans > b.dystans);
-    int Miejsce(Uczestnik z) { int m = 1; foreach (var o in lista) if (o != z && Przed(o, z)) m++; return m; }
+    int Miejsce(Uczestnik z)
+    {
+        int m=1; bool wczesniej=true;
+        foreach(var o in lista)
+        {
+            if(o==z) { wczesniej=false; continue; }
+            if(Przed(o,z) || (wczesniej && !Przed(z,o)))m++;
+        }
+        return m;
+    }
     int Okrazenie(Uczestnik z) => Mathf.Clamp(Mathf.FloorToInt((z.dystans - sMety) / Mathf.Max(1f, dlugosc)) + 1, 1, okrazen);
 
     void Koniec()
@@ -194,6 +361,10 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
     {
         foreach (var r in rywale) if (r) r.Parkuj();
         if (ja != null && ja.klad && BraxChampionsKlad.Jedzie == ja.klad) ja.klad.Trzymaj(false);
+        if (Klub && ja != null && ja.klad && ja.klad.ZGraczem && ja.klad.tor) ja.klad.tor.Zacznij(ja.klad);
+        Zwolnij();
+        if (Automat) para = (para + 2) % Mathf.Max(1,rywale.Length);
+        Automat = trening = false; przerwaDo = Time.time + 42f;
         lista.Clear(); kwady.Clear(); ja = null;
         faza = Faza.Wolny; fazaOd = Time.time; Belki(0f);
         Tablica();
@@ -254,7 +425,7 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
     }
 
     // ---------------------------------------------------------------- the HUD
-    float Jedn => Mathf.Max(1f, Screen.height / 720f);
+    float Jedn => Mathf.Min(Screen.width / 1040f, Screen.height / 720f);
     Rect PrzyciskStartu() { float u = Jedn; return new Rect(Screen.width * .5f - 230f * u, 18f * u, 460f * u, 84f * u); }
     static bool Dotkniety(Rect r)
     {
@@ -282,11 +453,13 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
         duzy.fontSize = Mathf.RoundToInt(120 * u); sredni.fontSize = Mathf.RoundToInt(28 * u); maly.fontSize = Mathf.RoundToInt(21 * u);
         var zloto = new Color(.93f, .76f, .36f); var szklo = new Color(0f, 0f, 0f, .55f);
         float t = Time.time - fazaOd;
+        if (Automat) { PanelKlubu(); return; }
         switch (faza)
         {
             case Faza.Wolny:
                 if (mozna)
                 {
+                    MenuTreningu();
                     var r = PrzyciskStartu();
                     Pole(r, new Color(.85f, .5f, .05f, .9f));
                     Tekst(r, "WYŚCIG · " + okrazen + " OKRĄŻENIA · " + rywale.Length + " RYWALI", sredni, Color.white);
@@ -301,6 +474,7 @@ public sealed class BraxChampionsWyscig : MonoBehaviour
             }
             case Faza.Jazda:
             {
+                if (trening) { PanelKlubu(); break; }
                 var r = new Rect(W * .5f - 250f * u, 18f * u, 500f * u, 76f * u);
                 Pole(r, szklo);
                 Tekst(new Rect(r.x, r.y, r.width, 44f * u), "POZYCJA " + Miejsce(ja) + "/" + lista.Count + "   OKR. " + Okrazenie(ja) + "/" + okrazen, sredni, zloto);

@@ -104,8 +104,15 @@ class Platne(unittest.TestCase):
     def test_quad_rental(self):
         k = src("Mistrzowie/BraxChampionsKlad.cs")
         self.assertIn("public const int CenaWynajmu = 150; public const float CzasWynajmu = 1800f;", k)
-        body = k[k.index("public bool Wykonaj(Vector3 p)"):]
-        self.assertLess(body.index("BraxPortfel.Zaplac(CenaWynajmu"), body.index("Wsiadz(g);"))
+        action = k[k.index("public bool Wykonaj(Vector3 p)"):k.index("public bool Oplac()")]
+        self.assertLess(action.index("if (!Oplac()) return true;"), action.index("Wsiadz(g);"))
+        payment = k[k.index("public bool Oplac()"):k.index("void Wsiadz(BraxGymPlayer g)")]
+        charge = payment.index("if (!BraxPortfel.Zaplac(CenaWynajmu")
+        activate = payment.index("wynajetyDo = Time.realtimeSinceStartup + CzasWynajmu;")
+        self.assertLess(payment.index("if (!Wynajety)"), charge)
+        self.assertLess(charge, activate)
+        self.assertIn("return false;", payment[charge:activate])
+        self.assertEqual(payment.count("BraxPortfel.Zaplac("), 1)
 
     def test_e1_billiards_and_bowling(self):
         b = src("Mistrzowie/BraxChampionsBilard.cs"); k = src("Mistrzowie/BraxChampionsKregle.cs")
@@ -164,10 +171,10 @@ class AutaIHelikopter(unittest.TestCase):
         sal = src("Editor/Mistrzowie/BraxChampionsSalonAuto.cs")
         self.assertIn("naSprzedaz.Add((a, root, y));", sal)
         self.assertIn("Sprzedawca(g);", sal)
-        for plik, cena in (("coupe_bx10013", "1950000"), ("hyper_bx10017", "4900000"), ("titan_bx10015", "690000")):
+        for plik, cena in (("E7", "1950000"), ("GT4", "1100000"), ("hyper_bx10017", "4900000"), ("titan_bx10015", "690000")):
             self.assertIn('case "' + plik + '": return ' + cena + ';', sal)
         self.assertNotIn('case "car_', sal)                  # 5.12 only BRAXHORN cars in the salon (none of another make for sale)
-        self.assertIn("bay.position = new Vector3((HedgeX1 + .3f + AisleX0) * .5f, Y, Z0 + 1.5f + (i + 2.5f) * BayW) * K;", sal)
+        self.assertIn("bay.position = new Vector3((HedgeX1 + AisleX0) * .5f, Y, Z0 + 1.5f + (i + 1.5f) * BayW) * K;", sal)
         sp = src("Mistrzowie/BraxChampionsSalonSprzedaz.cs")
         self.assertIn("if (!BraxGaraz.Kup(Id(i), nazwy[i], ceny[i])) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3.5f); return true; }", sp)
         self.assertIn("var kopia = Instantiate(src.gameObject, bay.position, bay.rotation);", sp)      # shared meshes, main scene

@@ -233,14 +233,15 @@ MOUTH_CUTS=MOUTH_CUTS+WILLE_DRIVE_STRIPS+WILLE_MOUTH_CORNERS
 
 # Owner 30.11.2026 01:03 / 01:49 (the quad track: "Nie można wjechać, jest blokada … nie jest droga poprowadzona", "Ma być
 # dojazd zrobiony z ulicy, idealny"): the track's asphalt road leaves the city at its north-west junction (road X70 x road
-# Z935) straight on from road Z935 - across the X70 west sidewalk (road edge x 60, the walk to x 53) at z 926..932 by a
-# street mouth like the villas' (city kerb open, R 3 m arcs, BraxChampionsDriveMouth), then through the city's grass to the
+# Z935) straight on from road Z935 - across the X70 west sidewalk (road edge x 60, the walk to x 53) at z 925..932 by a
+# dedicated street mouth (city kerb open, R 6 m arcs, BraxChampionsDriveMouth), then through the city's grass to the
 # region's edge (x 0) and on up into the site (BraxChampionsTorKladow.DrogaZ / DrogaPol / DrogaX1: must match, the test
 # test_tor_wjazd_parking_20261130.py).
+TOR_R=6.0
 TOR_MOUTH=('TOR_KLADOW',925.0,932.0)
 TOR_DRIVE_STRIPS=[(53.0,925.0,7.0,7.0),(0.0,925.0,53.0,7.0)]
-TOR_DRIVE_MOUTHS=[('TOR_KLADOW',60.0,925.0-DRIVE_MOUTH_R,60.0,932.0+DRIVE_MOUTH_R)]
-TOR_MOUTH_CORNERS=[(60.0-DRIVE_MOUTH_R,925.0-DRIVE_MOUTH_R,DRIVE_MOUTH_R,DRIVE_MOUTH_R),(60.0-DRIVE_MOUTH_R,932.0,DRIVE_MOUTH_R,DRIVE_MOUTH_R)]
+TOR_DRIVE_MOUTHS=[('TOR_KLADOW',60.0,925.0-TOR_R,60.0,932.0+TOR_R)]
+TOR_MOUTH_CORNERS=[(60.0-TOR_R,925.0-TOR_R,TOR_R,TOR_R),(60.0-TOR_R,932.0,TOR_R,TOR_R)]
 DRIVE_MOUTHS=DRIVE_MOUTHS+TOR_DRIVE_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+TOR_DRIVE_STRIPS+TOR_MOUTH_CORNERS
 

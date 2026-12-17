@@ -53,33 +53,83 @@ public sealed class BraxKomentatorToru : MonoBehaviour
         return gracz && (gracz.position - srodek).sqrMagnitude < zasieg * zasieg;
     }
 
+    int sekunda, lider, miejsce;
+    bool klub, finisz, ostatniaProsta;
+    float blokada, lot, chwila, blisko, nastepnySkok;
+    void NaZywo()
+    {
+        var w=wyscig;
+        int nr=w.Numer(1), okr=w.OkrazenieTv, poz=w.MiejsceGracza;
+        if (w.KoniecLidera && !finisz)
+        {
+            finisz=true; Powiedz("qp_koniec",4); return;
+        }
+        if (finisz) return;
+        if(okr>byloOkrazenie)
+        {
+            byloOkrazenie=okr;
+            Powiedz(okr>=w.okrazen?"wyscig_ostatnie":"wyscig_okrazenie",3);
+            blokada=Time.time+5f;
+        }
+        if (w.DoMety<95f && !ostatniaProsta)
+        { ostatniaProsta=true; Powiedz("qp_prosta",3); return; }
+        var q=w.Obiektyw();
+        lot=q && !q.NaZiemi && q.Szybkosc>25f ? lot+Time.deltaTime : 0f;
+        blisko=w.Roznica<4.5f ? blisko+Time.deltaTime : 0f;
+        if (Time.time<blokada || Time.time<mowiDo || w.CzasTv<4f) return;
+        string klucz=null;
+        if (nr!=lider)
+        {
+            lider=nr;
+            klucz=nr>0 ? "qp_n"+nr : "wyscig_prowadzi";
+        }
+        else if(lot>.34f && Time.time>nastepnySkok)
+        { klucz="qp_skok"; nastepnySkok=Time.time+13; }
+        else if(miejsce!=0 && poz!=miejsce) klucz="qp_zmiana";
+        else if(blisko>1.25f && Time.time>chwila)
+        { klucz="qp_blisko"; chwila=Time.time+25; }
+        else if(Time.time>=nastepny)
+            klucz=nr>0?(indeks.ContainsKey("qp_n"+nr)?"qp_n"+nr:"wyscig_goni"):"wyscig_prowadzi";
+        miejsce=poz;
+        if(klucz==null) return;
+        Powiedz(klucz,1);
+        blokada=Time.time+5.5f; nastepny=Time.time+Random.Range(18f,28f);
+    }
+
+
     void Update()
     {
-        if (!Blisko()) return;
-        bool jedzie = czas && czas.Jedzie, wyscigTrwa = wyscig && (wyscig.FazaNr == 1 || wyscig.FazaNr == 2);
+        if (!Blisko() && (!wyscig || !wyscig.Trwa)) { if(powietrze) powietrze.volume=0; return; }
+        bool jedzie = czas && czas.Jedzie, wyscigTrwa = wyscig && (wyscig.FazaNr == 1 || wyscig.FazaNr == 2 || wyscig.FazaNr == 3 || Time.time<mowiDo);
         if (powietrze) powietrze.volume = (jedzie || wyscigTrwa) ? glosnoscPowietrza : 0f;
         // ---- the race
         int faza = wyscig ? wyscig.FazaNr : 0;
         if (faza != bylaFaza)
         {
-            if (faza == 1) Powiedz("wyscig_odliczanie", 3);
-            else if (faza == 2) { Powiedz("wyscig_start", 2); nastepny = Time.time + 9f; byloOkrazenie = 1; }
+            if (faza == 1)
+            {
+                sekunda=0; klub=wyscig.Klub;
+                if (!indeks.ContainsKey("qp_odlicz")) Powiedz("wyscig_odliczanie",3); finisz=ostatniaProsta=false;
+                chwila=blokada=nastepnySkok=lot=blisko=0;
+            }
+            else if (faza == 2) { Powiedz(klub ? (wyscig.Automat?"qp_klub":"qp_trening") : indeks.ContainsKey("qp_start")?"qp_start":"wyscig_start", 5);
+                lider=-1; miejsce=0; nastepny = Time.time + 9f; byloOkrazenie = 1; }
             else if (faza == 3)
             {
                 int m = wyscig.WynikMiejsce;
-                Powiedz(m == 1 ? "wyscig_wygrana" : m <= 3 ? "wyscig_podium" : "wyscig_przegrana", 3);
+                Powiedz(m == 1 ? "wyscig_wygrana" : m <= 3 ? "wyscig_podium" : "wyscig_przegrana", 6);
                 if (wyscig.WynikRekord) nastepny = Time.time + 4.6f;           // the record after the result (below)
             }
-            else if (faza == 0) { if (bylaFaza == 1 || bylaFaza == 2) Powiedz("wyscig_przerwany", 3); nastepny = Time.time + 20f; }
+            else if (faza == 0) { if (bylaFaza == 1 || bylaFaza == 2) Powiedz(klub ? "qp_wolny" : "wyscig_przerwany", 4); nastepny = Time.time + 20f; }
             bylaFaza = faza;
         }
-        if (faza == 2)
+        if (faza == 1)
         {
-            int okr = wyscig.OkrazenieGracza;
-            if (okr > byloOkrazenie) { Powiedz(okr >= wyscig.okrazen ? "wyscig_ostatnie" : "wyscig_okrazenie", 2); byloOkrazenie = okr; nastepny = Time.time + 10f; }
-            else if (Time.time >= nastepny) { Powiedz(wyscig.MiejsceGracza == 1 ? "wyscig_prowadzi" : "wyscig_goni", 1); nastepny = Time.time + Random.Range(16f, 24f); }
+            int n=wyscig.Sekunda;
+            if(n>=1 && n<=3 && n!=sekunda) { sekunda=n; Powiedz("qp_odlicz",4,3-n); }
             return;
         }
+        if (faza == 2) { NaZywo(); return; }
         if (faza == 3)
         {
             if (wyscig.WynikRekord && nastepny > 0f && Time.time >= nastepny) { Powiedz("rekord", 2); nastepny = float.MaxValue; }
@@ -109,13 +159,14 @@ public sealed class BraxKomentatorToru : MonoBehaviour
 
     // one of the event's lines (never the last one again), on every speaker and in the air; a more important line cuts a
     // less important one short, never the other way
-    void Powiedz(string zd, int prio)
+    void Powiedz(string zd, int prio, int wymus=-1)
     {
         if (!indeks.TryGetValue(zd, out int e) || e >= ile.Length || ile[e] <= 0) return;
         bool mowi = Time.time < mowiDo;
-        if (mowi && prio <= priorytet) return;
+        if(wymus<0){ if (mowi && prio <= priorytet) return; }
         int n = ile[e], wyb = Random.Range(0, n);
         if (n > 1 && ostatni.TryGetValue(zd, out int byl) && wyb == byl) wyb = (wyb + 1) % n;
+        if(wymus>=0 && wymus<n) wyb=wymus;
         ostatni[zd] = wyb;
         var klip = klipy[od[e] + wyb]; if (!klip) return;
         foreach (var s in glosniki) if (s) { s.clip = klip; s.Play(); }
