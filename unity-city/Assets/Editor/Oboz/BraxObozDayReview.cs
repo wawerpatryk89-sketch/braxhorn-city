@@ -235,6 +235,10 @@ public static class BraxObozDayReview
             Require(validation.structuralPassed, "production-scene-bindings", string.Join("; ", validation.structuralErrors));
             Require(scene.GetComponent<BraxObozLiga>() != null, "league-director", "The ten-athlete production league is present");
             if (!string.IsNullOrEmpty(pendingFailure)) throw new InvalidOperationException(pendingFailure);
+            // The job already bounds the import. Give Play Mode its own
+            // budget starting here, even when character import takes an hour.
+            deadline=DateTime.UtcNow.AddMinutes(scope=="week"?180:120);
+            SessionState.SetString(Session+".deadline",deadline.ToString("o"));
             Save(); scene = null; EditorApplication.EnterPlaymode();
         }
         catch (Exception ex) { Finish("failed", ex.ToString()); }

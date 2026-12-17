@@ -192,6 +192,28 @@ jobs:
           path: build/CampDayReview/menu-stage-inventory.json
           if-no-files-found: warn
           retention-days: 14
+      - name: Miejsce na Unity i filmy po zakończeniu eksportów
+        if: runner.environment == 'github-hosted' && runner.os == 'Linux'
+        shell: bash
+        run: |
+          set -euo pipefail
+          test -n "$RUNNER_TEMP"
+          test "$RUNNER_ENVIRONMENT" = github-hosted
+          # Same disposable tools as in oboz-full-preparation. The Android
+          # editor, JDK and build tools used by Unity live inside GameCI.
+          python3 unity-tools/oboz/runner_resources.py prepare
+          for folder in "$RUNNER_TEMP/oboz-blender" "$RUNNER_TEMP/oboz-authorized-forest" \
+                        "$RUNNER_TEMP/camp-source-dotnet" /usr/local/lib/android/sdk/ndk \
+                        /usr/local/lib/android/sdk/cmake /usr/local/lib/android/sdk/extras \
+                        /usr/local/lib/android/sdk/platforms /usr/local/lib/android/sdk/system-images \
+                        /opt/hostedtoolcache/go /opt/hostedtoolcache/PyPy /opt/hostedtoolcache/Ruby \
+                        /usr/share/miniconda /usr/local/share/vcpkg /usr/share/dotnet/sdk /usr/share/dotnet/packs; do
+            if [[ -d "$folder" && ! -L "$folder" && "$(realpath -e "$folder")" == "$folder" ]]; then
+              sudo rm -rf --one-file-system -- "$folder"
+            fi
+          done
+          sudo apt-get clean
+          df -h / "$GITHUB_WORKSPACE"
       - name: Profil zaszyfrowanego cache Unity obozu
         id: profile
         run: python3 unity-tools/updates/unity_cache.py profile --zone oboz
@@ -214,8 +236,14 @@ jobs:
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         run: |
-          if [ -f "$RUNNER_TEMP/oboz-library.tar.zst.enc" ]; then
-            python3 unity-tools/updates/unity_cache.py restore --zone oboz --archive "$RUNNER_TEMP/oboz-library.tar.zst.enc"
+          set -euo pipefail
+          archive="${RUNNER_TEMP:?}/oboz-library.tar.zst.enc"
+          if [ -f "$archive" ]; then
+            python3 unity-tools/updates/unity_cache.py restore --zone oboz --archive "$archive"
+            # Discard only this runner's copy after a verified extraction.
+            # The remote archive and imported Library stay intact.
+            test -d unity-city/Library
+            rm -f -- "$archive" "$archive.json"
           fi
       - name: Zweryfikowany FFmpeg do czterech ujęć dnia 1
         if: inputs.review_scope == 'day'
@@ -228,6 +256,20 @@ jobs:
           unzip -p "$archive" imageio_ffmpeg/binaries/ffmpeg-linux-x86_64-v7.0.2 > build/CampLifeReview/ffmpeg
           chmod 755 build/CampLifeReview/ffmpeg
           build/CampLifeReview/ffmpeg -version
+      - name: Kontrola zapasu miejsca na edytor, import, raporty i cztery filmy
+        id: reserve
+        run: |
+          set -euo pipefail
+          python3 - <<'PY_DISK'
+          import os, shutil
+          gib = 1024**3
+          free = min(shutil.disk_usage(p).free for p in ('/',os.environ['GITHUB_WORKSPACE'],os.environ['RUNNER_TEMP']))
+          print(f'OBOZ_PLAYMODE_DISK free={free/gib:.1f} GiB')
+          # Image layers, Unity's normal camp reserve, and temporary swap.
+          if free < (24 + 28 + 12) * gib:
+              raise SystemExit('Mniej niż 64 GiB przed pobraniem obrazu Unity. Przerwano przed importem.')
+          PY_DISK
+          python3 unity-tools/oboz/runner_resources.py review
       - name: Unity 6 — rzeczywisty dzień i produkcyjne kamery, bez BuildPlayer
         id: unity
         timeout-minutes: 205
@@ -246,6 +288,9 @@ jobs:
           versioning: None
           allowDirtyBuild: true
           enableGpu: true
+      - name: Sprawdź pamięć i odzyskaj rezerwę przed wysyłką raportu
+        if: always() && steps.reserve.outcome == 'success'
+        run: python3 unity-tools/oboz/runner_resources.py disable
       - name: Jawny wynik zachowania — kompilacja nie jest wynikiem scenariusza
         if: always()
         env:

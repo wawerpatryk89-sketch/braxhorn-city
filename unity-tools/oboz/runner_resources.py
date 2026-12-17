@@ -39,7 +39,7 @@ def prepare():
     report()
 
 
-def enable():
+def enable(review=False):
     if active_swap():
         report()
         return
@@ -50,6 +50,10 @@ def enable():
     amount = swap_plan(free_bytes)
     if not amount:
         raise RuntimeError('Oboz: insufficient disk for 12 GiB swap and 28 GiB reserve')
+    # The review still has to pull its container and record four videos.
+    # Leave the extra free space on disk instead of filling it with swap.
+    if review:
+        amount = MIN_SWAP_GIB
     subprocess.run(['sudo', 'fallocate', '-l', f'{amount}G', str(SWAP)], check=True)
     subprocess.run(['sudo', 'chmod', '600', str(SWAP)], check=True)
     subprocess.run(['sudo', 'mkswap', str(SWAP)], check=True)
@@ -82,5 +86,5 @@ def disable():
 if __name__ == '__main__':
     if os.environ.get('GITHUB_ACTIONS') != 'true' or os.environ.get('RUNNER_OS') != 'Linux':
         raise SystemExit('Camp resource changes are restricted to the Linux Actions runner')
-    commands = {'prepare': prepare, 'enable': enable, 'disable': disable}
+    commands = {'prepare': prepare, 'enable': enable, 'review': lambda: enable(review=True), 'disable': disable}
     commands[sys.argv[1]]()
