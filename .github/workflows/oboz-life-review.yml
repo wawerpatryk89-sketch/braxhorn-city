@@ -358,6 +358,7 @@ jobs:
             build/CampDayReview/*.json
             build/CampDayReview/*.png
             build/CampDayReview/*.mp4
+            build/CampDayReview/Niepelne/*
             build/CampLifeReview/forest-*.json
             build/CampLifeReview/forest-*.log
             unity-city/Assets/PlayableGenerated/Oboz/league-navigation-review.json

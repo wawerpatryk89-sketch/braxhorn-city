@@ -76,6 +76,10 @@ class CampTransitions(unittest.TestCase):
         self.assertIn("apad=whole_len={sampleCount},atrim=end_sample={sampleCount}", src)
         self.assertNotIn("apad -shortest", src)
         self.assertLess(src.index('if(!Successful(mux,'), src.index('File.Move('))
+        self.assertIn('destination=Path.Combine(folder,"Niepelne")', src)
+        self.assertIn('Path.Combine(destination,prefix+".mp4")', src)
+        self.assertIn('if(!offline)offline=AudioRenderer.Start()', src)
+        self.assertIn('BraxObozFilm.PrepareReviewAudio()', self.review)
 
     def test_day_is_stopped_at_alarm_before_a_second_briefing(self):
         transition = part(self.review, "if (transitionDay > 0)", "if (dayScopeDone ||")

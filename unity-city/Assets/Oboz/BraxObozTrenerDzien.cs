@@ -156,8 +156,8 @@ public sealed partial class BraxObozTrener
         lampaDomku.intensity=mocLampy;lampaDomku.enabled=wlaczonaLampa;lampaDomku=null;
     }
     int stronaWnetrza,stronaGanku;
-    bool widokZGanku,widokZPrzejscia,kadrZastepczy;
-    static bool KadrPobudki(Camera kamera,Vector3 oko,Vector3 cel,Vector3 prawo,ref int strona)
+    bool widokZGanku,widokZPrzejscia,kadrZastepczy,brakWidokuDomku;
+    static bool KadrPobudki(Camera kamera,Vector3 oko,Vector3 cel,Vector3 prawo,ref int strona,bool wymagajOsi=true)
     {
         // Centralna oś przejścia, potem dwa miejsca z boku na tej samej wysokości.
         // Belki więźby są dekoracyjne. Nie da się ich wykryć samym rzutem fizycznym.
@@ -175,12 +175,41 @@ public sealed partial class BraxObozTrener
             if(Physics.CheckSphere(punkt,promien,maska,QueryTriggerInteraction.Ignore))continue;
             var kierunek=cel-punkt;
             float odcinek=kierunek.magnitude-.18f*K;
-            if(odcinek<=0f||Physics.Raycast(punkt,kierunek.normalized,odcinek,maska,QueryTriggerInteraction.Ignore))continue;
+            if(odcinek<=0f)continue;
+            // Krawędź posłania może przesłonić sam środek kadru, ale nie twarz.
+            if(wymagajOsi&&Physics.Raycast(punkt,kierunek.normalized,odcinek,maska,QueryTriggerInteraction.Ignore)&&
+                Physics.Linecast(punkt,cel+Vector3.up*.28f*K,maska,QueryTriggerInteraction.Ignore))continue;
             strona=i;
             kamera.transform.SetPositionAndRotation(punkt,Quaternion.LookRotation(kierunek,Vector3.up));
             return true;
         }
         return false;
+    }
+    bool KadrWnetrza(Camera kamera,Vector3 pozycja,Vector3 cel,Vector3 prawo,Vector3 przejscie)
+    {
+        // Dach i wiązary nie mają pełnych kolizji. Wewnątrz domku nie wolno
+        // przechodzić do kamery obiegowej, która szuka wolnego miejsca ponad dachem.
+        if(!kadrZastepczy&&KadrPobudki(kamera,pozycja,cel,prawo,ref stronaWnetrza))return true;
+        kadrZastepczy=true;
+        // Drugie ustawienie w tej samej osi. Przy cięciu w stronę drzwi
+        // zostajemy za aktorem, a nie w drzwiach, do których idzie.
+        var rezerwa=Vector3.Lerp(pozycja,przejscie,.38f);
+        rezerwa.y=przejscie.y+1.64f*K;
+        if(KadrPobudki(kamera,rezerwa,cel,prawo,ref stronaWnetrza))return true;
+        // Nawet gdy wszystkie promienie trafiają w kolizję, zachowaj wolny
+        // obiektyw w przejściu i zgłoś brak potwierdzonej widoczności.
+        if(!brakWidokuDomku)
+        {
+            brakWidokuDomku=true;
+            Debug.LogWarning("OBOZ_KADR_DOMKU zasłonięta oś ujęcia "+scenaDnia+" cel="+cel);
+        }
+        // W tej kolejności szukamy miejsca na całą bliską płaszczyznę.
+        // Jeśli i przejście jest zajęte, pozostań przy ostatnim bezpiecznym ujęciu.
+        var oko=przejscie+Vector3.up*(1.47f*K);
+        if(!KadrPobudki(kamera,pozycja,cel,prawo,ref stronaWnetrza,false)&&
+           !KadrPobudki(kamera,rezerwa,cel,prawo,ref stronaWnetrza,false))
+            KadrPobudki(kamera,oko,cel,prawo,ref stronaWnetrza,false);
+        return true;
     }
     bool UjecieDomku()
     {
@@ -228,11 +257,9 @@ public sealed partial class BraxObozTrener
                 cel=Vector3.Lerp(aktor.position,b.prog.position,.32f)+Vector3.up*.94f*K;
             }
         }
-        // If all three slots are obstructed, keep the collision-safe camera
-        // until the next planned cut. Never alternate between them each frame.
-        if(kadrZastepczy)return false;
-        if(KadrPobudki(kamera,pozycja,cel,prawo,ref stronaWnetrza))return true;
-        kadrZastepczy=true;kadrDnia.Reset();return false;
+        var przejscie=widokZPrzejscia?srodek-os*1.25f*K:podloga;
+        przejscie.y=podloga.y;
+        return KadrWnetrza(kamera,pozycja,cel,prawo,przejscie);
     }
     readonly BraxObozPostoj[] postojPoranny=new BraxObozPostoj[BraxLigaTabela.Limit];
     bool odzyskajSterowanie;
@@ -374,7 +401,7 @@ public sealed partial class BraxObozTrener
         arenaZebrana=ogniskoMowa=trenerPrzeszedlLuk=false;seriaBiegu=0;
         planLigi=BraxObozPlan.PoranekZakonczony;
         czasBezKadru=0f;pozaDomkiem=ujecieMarszu=widokZGanku=widokZPrzejscia=false;wznowEtap=false;
-        stronaWnetrza=stronaGanku=0;kadrZastepczy=false;
+        stronaWnetrza=stronaGanku=0;kadrZastepczy=brakWidokuDomku=false;
         czekaNaBieg=planLigi&&!BraxObozPlan.WszyscyPoBiegu;
         sedzia=wrocDoDomu=false;trafienia=kopniecia=ciosy=dobreCiosy=0;
         ostatniRuch=ostatnieWolanie=Time.time;zakretyTrenera=Array.Empty<Vector3>();
@@ -1266,7 +1293,7 @@ public sealed partial class BraxObozTrener
         }
         int odcinek=LigaDnia.OdcinekDnia(i);
         if(!ujecieWnetrza&&(odcinek>=2||scenaDnia==Scena.Zasypianie))
-        {ujecieWnetrza=true;OswietlDomek();kadrDnia.Reset();}
+        {ujecieWnetrza=true;stronaWnetrza=0;kadrZastepczy=brakWidokuDomku=false;OswietlDomek();kadrDnia.Reset();}
         Vector3 oko,cel;
         if(!ujecieWnetrza)
         {
@@ -1287,6 +1314,13 @@ public sealed partial class BraxObozTrener
             cel=Vector3.Lerp(srodek,b.miejsce.transform.position,.83f*close);
             cel.y=Mathf.Lerp(b.przejscie.position.y+.93f*K,b.miejsce.surfaceY+.17f*K,close);
             if(lampaDomku)lampaDomku.intensity=Mathf.Lerp(Mathf.Max(1.65f,mocLampy),.44f,close);
+        }
+        if(ujecieWnetrza)
+        {
+            gracz.UstawWidocznoscGracza(false);
+            var przejscie=odcinek==2?srodek-przod*1.25f*K:b.przejscie.position;
+            przejscie.y=b.przejscie.position.y;
+            return KadrWnetrza(gracz.view,oko,cel,bok,przejscie);
         }
         if(Physics.CheckSphere(oko,.18f*K,~(1<<8),QueryTriggerInteraction.Ignore))return false;
         gracz.UstawWidocznoscGracza(false);

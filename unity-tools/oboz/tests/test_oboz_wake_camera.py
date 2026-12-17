@@ -47,6 +47,21 @@ class WakeCamera(unittest.TestCase):
             radius = math.sqrt(.30**2 + half**2 + (aspect * half)**2)
             self.assertGreater(low_edge - high_eye - radius / scale, .46)
 
+    def test_rejected_bed_shot_never_switches_to_outdoor_orbit(self):
+        director = source("Oboz/BraxObozTrenerDzien.cs")
+        interior = director.split("boolKadrWnetrza(", 1)[1].split("boolUjecieDomku()", 1)[0]
+        self.assertIn("KadrPobudki(kamera,rezerwa,cel", interior)
+        self.assertNotIn("returnfalse;", interior)
+        self.assertNotIn("kadrDnia.Show(", interior)
+        self.assertEqual(director.count("returnKadrWnetrza("), 2)
+        review = source("Editor/Oboz/BraxObozDayReview.cs")
+        self.assertIn("InsideCabinHeight(cam.transform.position.y,bed.przejscie.position.y,radius,K)", review)
+        self.assertLess(review.index("InsideCabinHeight("), review.index("if(!everyFrame&&Time.time<nextMeshTime)"))
+
+    def test_exit_after_scene_camera_is_destroyed(self):
+        restore = source("BraxGymPlayer.cs").split("voidPrzywrocKamereObozu()", 1)[1]
+        self.assertLess(restore.index("if(!view)return;"), restore.index("view.orthographic="))
+
     def test_lamp_is_local_and_repeated_activation_preserves_its_original_state(self):
         director = source("Oboz/BraxObozTrenerDzien.cs")
         lamp = director.split("voidOswietlDomek()", 1)[1].split("staticboolKadrPobudki(", 1)[0]

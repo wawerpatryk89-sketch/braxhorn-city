@@ -124,9 +124,22 @@ internal static class Program
         var none=G.LargestFree(new G.Window(0,0,10,10),new[]{new G.Window(-1,-1,11,11)});
         Check(none.Left==none.Right,"fully covered screen has no invented free window");
     }
+    static void CabinCases()
+    {
+        const float k=1.294f, floor=.16f*k;
+        foreach(float aspect in new[]{4f/3f,16f/9f,20f/9f,21f/9f})
+        {
+            float radius=G.NearPlaneRadius(.3f,MathF.Tan(29f*MathF.PI/180f),aspect,.18f*k);
+            foreach(float height in new[]{1.28f,1.42f,1.47f,1.52f,1.64f})
+                Check(G.InsideCabinHeight(floor+height*k,floor,radius,k),"checked interior shot inside cabin");
+            // Actual production camera positions from day review #7.
+            foreach(float y in new[]{4.8455563f,5.0678563f,floor+radius*.5f,2.55f*k-radius*.5f})
+                Check(!G.InsideCabinHeight(y,floor,radius,k),"reject roof, beam and floor intersections");
+        }
+    }
     static int Main()
     {
-        ProjectionCases();MotionCases();SafeAreaCases();HudHoleCases();
+        ProjectionCases();MotionCases();SafeAreaCases();HudHoleCases();CabinCases();
         Console.WriteLine($"CAMERA_MATH_PASS checks={checks}; production arithmetic, no Unity Physics/render assertion");return 0;
     }
 }

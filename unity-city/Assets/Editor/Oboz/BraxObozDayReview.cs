@@ -278,6 +278,12 @@ public static class BraxObozDayReview
     }
     static void StateChanged(PlayModeStateChange state)
     {
+        if (state == PlayModeStateChange.EnteredPlayMode && report != null && report.scope == "day" &&
+            !string.IsNullOrEmpty(report.movieMethod) && SessionState.GetBool(Session, false))
+        {
+            try { BraxObozFilm.PrepareReviewAudio(); }
+            catch (Exception ex) { report.movieFailure = ex.ToString(); Save(); }
+        }
         if (state == PlayModeStateChange.EnteredEditMode && SessionState.GetBool(Session, false))
         {
             if (!finishing && report != null && report.status == "incomplete")
@@ -390,6 +396,17 @@ public static class BraxObozDayReview
     static void ObserveActiveModels()
     {
         string stage = DirectorStage();
+        if (stage == "SenPoranny" || stage == "Wstawanie" || stage == "Zasypianie")
+        {
+            // Projection alone also accepts actors entirely hidden under a non-colliding roof.
+            var bed = Read<BraxObozLozko[]>(coach, "lozkaDnia")[BraxObozPlan.Liga.zawodnik];
+            var cam = player.view;
+            float radius = BraxObozKadrGeometria.NearPlaneRadius(cam.nearClipPlane,
+                Mathf.Tan(cam.fieldOfView * Mathf.Deg2Rad * .5f), cam.aspect, .18f * K);
+            if (!BraxObozKadrGeometria.InsideCabinHeight(cam.transform.position.y, bed.przejscie.position.y, radius, K))
+                throw new InvalidOperationException("Cabin camera outside floor/truss clearance at " + stage +
+                    " eye=" + cam.transform.position + " floor=" + bed.przejscie.position.y + " radius=" + radius);
+        }
         // Sample route progression at every observed frame, independently of screenshots.
         if (stage == "DoZbiorki" || stage == "DoDomkow")
         {

@@ -97,6 +97,29 @@ class OswietlenieObozu(unittest.TestCase):
 
 
 class PodparcieRoweru(unittest.TestCase):
+    def test_moving_hips_and_toes_change_maximum_reach(self):
+        code = read('Oboz/BraxObozLigaZajecia.cs')
+        samples = int(re.search(r'const int ProbkiKorby=(\d+);', code)[1])
+        self.assertGreaterEqual(samples, 48)
+        self.assertIn('motion.Odtworz(klip,czas*t)', code)
+        self.assertIn('Mathf.Max(obnizenia[krok],dol)', code)
+        self.assertEqual(code.count('CelKostki('), 3)
+        # The fixed phase-zero leg appears to fit, yet the animation raises
+        # the hip and tilts the shoe as the platform rolls through the bottom.
+        r, length, side, z, h = .217, .82, .12, .30, .58
+        fixed = max(0, h-math.sqrt((math.sqrt((.992*length)**2-side**2)-r)**2-z*z))
+        for foot in (-1, 1):
+            def leg(t):
+                return (side, z + foot*r*math.sin(t) + .04*math.sin(t)**2,
+                        h + foot*r*math.cos(t) + .035*math.sin(t)**2)
+            clearance = math.sqrt((.992*length)**2-side**2) - r*(1-math.cos(math.pi/samples))
+            drop = max(y-math.sqrt(clearance**2-fwd**2)
+                       for _, fwd, y in (leg(2*math.pi*k/samples) for k in range(samples)))
+            self.assertLess(drop, .15)
+            points = [leg(math.radians(deg/10)) for deg in range(3600)]
+            self.assertGreater(max(math.hypot(x, v, y-fixed) for x, v, y in points), .999*length)
+            self.assertLess(max(math.hypot(x, v, y-drop) for x, v, y in points), .999*length)
+
     def test_shorter_rider_requires_fitting_without_stretching(self):
         # Synthetic crank and skeleton dimensions. A fixed seat misses at the
         # bottom even when an upper-pedal sample and both hands could pass.

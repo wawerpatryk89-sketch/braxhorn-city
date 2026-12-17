@@ -818,8 +818,7 @@ public sealed partial class BraxObozLiga
         return ChwytSprzetu(slot,state.chwytL,out var lewy)&&Vector3.Distance(lewy,state.chwytL)<=.03f*K&&
                ChwytSprzetu(slot,state.chwytP,out var prawy)&&Vector3.Distance(prawy,state.chwytP)<=.03f*K;
     }
-    // Maksymalna odległość od biodra do kostki na CAŁYM okręgu korby.
-    // Składowa boczna jest stała, promień dodajemy tylko w płaszczyźnie obrotu.
+    // Rezerwę na ruch korby dodajemy wyłącznie w płaszczyźnie obrotu.
     static float ObnizenieRoweru(float noga,float bok,float przod,float pion,float promien)
     {
         float zasieg=noga*.992f;
@@ -829,20 +828,31 @@ public sealed partial class BraxObozLiga
         if(r<Mathf.Abs(przod))return float.PositiveInfinity;
         return Mathf.Max(0f,pion-Mathf.Sqrt(Mathf.Max(0f,r*r-przod*przod)));
     }
-    static float DopasujNoge(Obwod state,BraxObozRuchLigi motion,string side,Transform pedal,float top)
+    const int ProbkiKorby=48;
+    static bool DopasujNoge(Obwod state,BraxObozRuchLigi motion,string side,Transform pedal,float top,
+        Quaternion faza,float[] obnizenia)
     {
         var a=motion.Kosc(side+"UpLeg");var b=motion.Kosc(side+"Leg");
         var c=motion.Kosc(side+"Foot");var toe=motion.Kosc(side+"ToeBase");
-        if(!a||!b||!c||!toe)return float.PositiveInfinity;
+        if(!a||!b||!c||!toe)return false;
         var st=state.miejsce.stacja;
-        var os=st.transform.right;
-        var delta=pedal.position-st.korba.position;
-        var srodek=st.korba.position+os*Vector3.Dot(delta,os)+pedal.TransformVector(Vector3.up*top)
-            +Vector3.up*state.stopaOdZiemi-Vector3.ProjectOnPlane(toe.position-c.position,Vector3.up);
-        var odleglosc=a.position+state.korekta-srodek;
-        return ObnizenieRoweru(Vector3.Distance(a.position,b.position)+Vector3.Distance(b.position,c.position),
-            Vector3.Dot(odleglosc,os),Vector3.Dot(odleglosc,st.transform.forward),odleglosc.y,
-            Vector3.ProjectOnPlane(delta,os).magnitude);
+        // UstawKorbe obraca ramię i kontruje platformę. Oblicz tę samą pozycję
+        // bez obracania sprzętu ani zmiany licznika w czasie dopasowania.
+        var ramie=Vector3.Scale(st.korba.localScale,pedal.localPosition);
+        var wychylenie=st.korba.parent.TransformVector(faza*ramie);
+        var platforma=st.korba.position+wychylenie+pedal.TransformVector(Vector3.up*top);
+        float luk=Vector3.ProjectOnPlane(wychylenie,st.transform.right).magnitude*(1f-Mathf.Cos(Mathf.PI/ProbkiKorby));
+        var cel=CelKostki(c,toe,platforma,state.stopaOdZiemi);
+        var delta=a.position+state.korekta-cel;
+        float noga=Vector3.Distance(a.position,b.position)+Vector3.Distance(b.position,c.position);
+        float bok=Vector3.Dot(delta,st.transform.right),przod=Vector3.Dot(delta,st.transform.forward);
+        for(int krok=0;krok<obnizenia.Length;krok++)
+        {
+            // Pomiędzy próbkami zostaw zapas na odchylenie łuku od cięciwy.
+            float dol=ObnizenieRoweru(noga,bok,przod+krok*.005f*K,delta.y,luk);
+            obnizenia[krok]=Mathf.Max(obnizenia[krok],dol);
+        }
+        return true;
     }
     static bool DopasujRower(Obwod state,BraxObozRuchLigi motion)
     {
@@ -851,35 +861,53 @@ public sealed partial class BraxObozLiga
         if(!spine)return false;
         var poczatek=state.korekta;
         // Raz na wejście. Nie poruszaj miednicą i plecami w takt kolejnych prób IK.
-        (Vector3 bark,Vector3 dlon,float zasieg) Pomiar(string side,BraxObozRuchStanowiska.Dlon d)
+        (Vector3 srodek,Vector3 odcinek,float zasieg) Pomiar(string side,BraxObozRuchStanowiska.Dlon d)
         {
             var a=motion.Kosc(side+"Arm");var b=motion.Kosc(side+"ForeArm");
             if(!a||!b)return default;
             float dlugosc=Vector3.Distance(a.position,b.position)+Vector3.Distance(b.position,d.nadgarstek.position);
-            return (a.position-spine.position,d.nadgarstek.position-d.Srodek(.024f),dlugosc*.997f);
+            var odcinek=a.position-spine.position-(d.nadgarstek.position-d.Srodek(.024f));
+            return (spine.position,odcinek,dlugosc*.997f);
         }
-        var lewa=Pomiar("Left",state.lewa);var prawa=Pomiar("Right",state.prawa);
-        if(lewa.zasieg<=0f||prawa.zasieg<=0f)return false;
-        var srodek=spine.position;
-        bool Siega((Vector3 bark,Vector3 dlon,float zasieg) reke,Vector3 uchwyt,Quaternion obrot)
+        bool Siega((Vector3 srodek,Vector3 odcinek,float zasieg) reka,Vector3 uchwyt,Quaternion obrot)
         {
-            var bark=srodek+state.korekta+obrot*reke.bark;
-            var cel=uchwyt+obrot*reke.dlon;
-            return Vector3.Distance(bark,cel)<=reke.zasieg;
+            var punkt=reka.srodek+state.korekta+obrot*reka.odcinek;
+            return reka.zasieg>0f&&Vector3.Distance(punkt,uchwyt)<=reka.zasieg;
+        }
+        // Biodra, przodostopie, barki i nadgarstki pracują w oryginalnym
+        // klipie. Sam zasięg przy nieruchomej pozie zerowej zawodził już przy 1/48.
+        var lewa=new (Vector3 srodek,Vector3 odcinek,float zasieg)[ProbkiKorby];
+        var prawa=new (Vector3 srodek,Vector3 odcinek,float zasieg)[ProbkiKorby];
+        var obnizenia=new float[8];
+        string klip=state.miejsce.klip;
+        float czas=motion.Dlugosc(klip);
+        if(!(czas>0f)||!st.korba.parent)return false;
+        // Od końca do początku, żeby zawodnik rozpoczynał w fazie zerowej.
+        for(int k=ProbkiKorby-1;k>=0;k--)
+        {
+            float t=k/(float)ProbkiKorby;
+            if(!motion.Odtworz(klip,czas*t))return false;
+            var faza=Quaternion.AngleAxis(t*360f,Vector3.right);
+            if(!DopasujNoge(state,motion,"Left",st.pedalL,state.podeszwaL,faza,obnizenia)||
+               !DopasujNoge(state,motion,"Right",st.pedalP,state.podeszwaP,faza,obnizenia))return false;
+            lewa[k]=Pomiar("Left",state.lewa);prawa[k]=Pomiar("Right",state.prawa);
         }
         // Nos siodełka biegnie do z=-0,301 m od z=-0,340 m punktu odniesienia.
         // Spróbuj pozycji bardziej z przodu zamiast przecinać siedzisko (wys. 0,840 m).
-        for(int krok=0;krok<=7;krok++)
+        for(int krok=0;krok<obnizenia.Length;krok++)
         {
             state.korekta=poczatek+st.transform.forward*(krok*.005f*K);
-            float dol=Mathf.Max(DopasujNoge(state,motion,"Left",st.pedalL,state.podeszwaL),
-                                DopasujNoge(state,motion,"Right",st.pedalP,state.podeszwaP));
+            float dol=obnizenia[krok];
             if(!(dol>=0f&&dol<=.15f*K))continue;
             state.korekta-=Vector3.up*dol;
             for(int kat=0;kat<=18;kat++)
             {
                 var obrot=Quaternion.AngleAxis(kat,st.transform.right);
-                if(!Siega(lewa,state.chwytL,obrot)||!Siega(prawa,state.chwytP,obrot))continue;
+                bool obie=true;
+                for(int k=0;k<ProbkiKorby;k++)
+                    if(!Siega(lewa[k],state.chwytL,obrot)||!Siega(prawa[k],state.chwytP,obrot))
+                    {obie=false;break;}
+                if(!obie)continue;
                 state.pochylenieRoweru=obrot;
                 return true;
             }
@@ -908,11 +936,10 @@ public sealed partial class BraxObozLiga
     {
         var kostka=motion.Kosc(side+"Foot");var palce=motion.Kosc(side+"ToeBase");
         if(!kostka||!palce)return false;
-        // Nad platformą opiera się przodostopie. Wymaganie kostki w tym
-        // samym miejscu wydłużało odcinek biodro–kostka w dolnej fazie korby.
-        var stopa=Vector3.ProjectOnPlane(palce.position-kostka.position,Vector3.up);
-        return ProwadzKonczyne(motion,side+"UpLeg",side+"Leg",side+"Foot",platforma+Vector3.up*podeszwa-stopa);
+        return ProwadzKonczyne(motion,side+"UpLeg",side+"Leg",side+"Foot",CelKostki(kostka,palce,platforma,podeszwa));
     }
+    static Vector3 CelKostki(Transform kostka,Transform palce,Vector3 platforma,float podeszwa)
+        =>platforma+Vector3.up*podeszwa-Vector3.ProjectOnPlane(palce.position-kostka.position,Vector3.up);
 #if UNITY_EDITOR
     // Wyłącznie dla odizolowanych kopii sprzętu i aktora w edytorze.
     // Weryfikuje tę samą kinematykę, bez planu, nagród i sesji gracza.

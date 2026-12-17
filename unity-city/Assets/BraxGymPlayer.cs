@@ -628,6 +628,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     // Restore all orbit state, not just yaw, after a training camera.
     void PrzywrocKamereObozu()
     {
+        // Przy wyładowaniu sceny trener może oddać sterowanie już po zniszczeniu kamery.
+        if(!view)return;
         // A ring/exercise must never leave an orthographic projection or custom view matrix behind.
         view.orthographic=false;view.ResetProjectionMatrix();view.ResetWorldToCameraMatrix();
         yaw=transform.eulerAngles.y+180f;pitch=19f;distance=BraxKameraStandard.Pieszo;

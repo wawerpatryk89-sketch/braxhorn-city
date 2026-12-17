@@ -119,6 +119,14 @@ public static class BraxObozFilm
         finally{camera.targetTexture=old;RenderTexture.active=previous;}
     }
     internal static void AbortReview()=>Finish(false);
+    // Uruchom zegar audio przed pierwszym Update. Na maszynie renderującej
+    // programowo pierwszy kadr może trwać dłużej niż cały sygnał budzika.
+    internal static void PrepareReviewAudio()
+    {
+        if(!Application.isBatchMode||offline)return;
+        offline=AudioRenderer.Start();
+        if(!offline)throw new InvalidOperationException("Nie uruchomiono nagrywania dźwięku przed pobudką");
+    }
     static bool Successful(Process process,int timeout)
     {
         if(process.WaitForExit(timeout))return process.ExitCode==0;
@@ -151,7 +159,7 @@ public static class BraxObozFilm
         previousFps=Time.captureFramerate;Time.captureFramerate=Fps;
         segment=key;prefix=(++index).ToString("D2")+"_D"+BraxObozPlan.Dzien+"_"+key;
         frames=0;previousFrame=Time.frameCount-1;
-        offline=AudioRenderer.Start();
+        if(!offline)offline=AudioRenderer.Start();
         if(!offline)throw new InvalidOperationException("AudioRenderer nie wystartował");
         if(camera)target=new RenderTexture(width,height,24,RenderTextureFormat.ARGB32);
         image=new Texture2D(width,height,TextureFormat.RGB24,false);
@@ -179,7 +187,11 @@ public static class BraxObozFilm
     }
     static void Finish(bool complete=true)
     {
-        if(segment==null)return;
+        if(segment==null)
+        {
+            if(!complete&&offline){AudioRenderer.Stop();offline=false;}
+            return;
+        }
         if(segment=="03_Bieg"&&heatMask!=7)complete=false;
         segment=null;
         if(target){target.Release();UnityEngine.Object.DestroyImmediate(target);target=null;}
@@ -195,8 +207,23 @@ public static class BraxObozFilm
             if(!Successful(video,30000))throw new IOException("Błąd kodera wideo");
         }
         double drift=Math.Abs(size/(4.0*channels*rate)-frames/(double)Fps);
-        if(!complete||frames==0||size==0||drift>.12)
-        {Debug.LogWarning("OBÓZ · niepełne ujęcie "+prefix+" · pozostawiono ścieżki źródłowe");return;}
+        bool niepelne=!complete||frames==0||size==0||drift>.12;
+        string destination=folder;
+        if(niepelne)
+        {
+            Debug.LogWarning("OBÓZ · niepełne ujęcie "+prefix+" · pozostawiono ścieżki źródłowe");
+            if(!Application.isBatchMode||frames==0)return;
+            // Oddzielnie od czterech wymaganych filmów. Przerwane nagranie
+            // zachowuje się w artefakcie również po wyjściu z Play Mode.
+            destination=Path.Combine(folder,"Niepelne");
+            Directory.CreateDirectory(destination);
+            if(size==0||drift>.12)
+            {
+                File.Copy(Path.Combine(folder,prefix+".video.mkv"),Path.Combine(destination,prefix+".video.mkv"));
+                if(size>0)File.Copy(Path.Combine(folder,prefix+".f32"),Path.Combine(destination,prefix+$".{rate}Hz-{channels}ch.f32"));
+                return;
+            }
+        }
         // FFmpeg 7 can wait forever for end-of-stream with infinite apad
         // and stream-copied video. Bound the mix in samples per channel.
         long sampleCount=((long)rate*frames+Fps/2)/Fps;
@@ -205,8 +232,8 @@ public static class BraxObozFilm
         {
             if(!Successful(mux,60000))throw new IOException("Błąd łączenia obrazu z dźwiękiem");
         }
-        File.Move(Path.Combine(folder,prefix+".partial"),Path.Combine(folder,prefix+".mp4"));
-        Debug.Log($"OBÓZ · {folder}/{prefix}.mp4 · {frames} klatek · {width}x{height}");
+        File.Move(Path.Combine(folder,prefix+".partial"),Path.Combine(destination,prefix+".mp4"));
+        Debug.Log($"OBÓZ · {destination}/{prefix}.mp4 · {frames} klatek · {width}x{height}");
     }
     static void Close()
     {

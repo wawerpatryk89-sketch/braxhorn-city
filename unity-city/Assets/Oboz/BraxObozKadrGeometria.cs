@@ -95,4 +95,9 @@ public static class BraxObozKadrGeometria
         =>Clamp(hitDistance-Math.Max(0f,skin),0f,Math.Max(0f,requested));
     public static float NearPlaneRadius(float near,float tanV,float aspect,float minimum)
         =>Math.Max(minimum,Math.Max(0f,near)*(float)Math.Sqrt(1f+tanV*tanV*(1f+aspect*aspect)));
+
+    // CabinFinish: floor at 0.16 m, bottom of the lowest truss at 2.55 m.
+    public static bool InsideCabinHeight(float eyeY,float floorY,float lensRadius,float scale)
+        =>scale>0f && lensRadius>=0f && eyeY-lensRadius>floorY &&
+            eyeY+lensRadius<floorY+(2.55f-.16f)*scale;
 }
