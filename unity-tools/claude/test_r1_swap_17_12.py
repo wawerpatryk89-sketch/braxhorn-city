@@ -1,4 +1,4 @@
-"""Regresje #232/#233: budowa APK z gotowego świata na darmowym runnerze."""
+"""Regresje #232/#233/#234: APK z gotowego świata na darmowym runnerze."""
 import pathlib
 import re
 import subprocess
@@ -62,6 +62,14 @@ class SwapGotowegoSwiata(unittest.TestCase):
         self.assertIn("min_swap_gib=28", step)
         self.assertIn("min_swap_gib=27", step)
         self.assertIn('if [ "$swap_gib" -lt "$min_swap_gib" ]; then', step)
+
+    def test_234_sprzata_hostowe_jdk_przed_obrazem(self):
+        step = krok("Plik wymiany 10 GB")
+        self.assertIn("host_jdks=/usr/lib/jvm", step)
+        self.assertIn('"$(realpath "$host_jdks")" = /usr/lib/jvm', step)
+        self.assertIn('sudo rm -rf -- "$host_jdks"', step)
+        self.assertLess(step.index('sudo rm -rf -- "$host_jdks"'),
+                        step.index("pobierz_obraz_r1.sh"))
 
     def test_skrypt_kroku_ma_poprawna_skladnie_bash(self):
         step = krok("Plik wymiany 10 GB")

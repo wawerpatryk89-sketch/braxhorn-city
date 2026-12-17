@@ -1022,6 +1022,13 @@ jobs:
               fi
             fi
             sudo rm -rf -- /usr/local/share/chromium /usr/local/share/boost
+            # #234: poprzednie sprzatanie odzyskalo 5 GiB, lecz po obrazie
+            # brakowalo jeszcze dokladnie 1 GiB. Hostowe JDK nie jest uzywane:
+            # Unity, Java i Gradle dla tego zadania dzialaja wewnatrz obrazu.
+            host_jdks=/usr/lib/jvm
+            if [ -d "$host_jdks" ] && [ "$(realpath "$host_jdks")" = /usr/lib/jvm ]; then
+              sudo rm -rf -- "$host_jdks"
+            fi
             hash -r
             python3 -c 'import sys; print("BRAX_R1_PYTHON_OK", sys.executable)'
             after_cleanup=$(( $(df -B1 --output=avail / | tail -1) / 1073741824 ))
