@@ -764,7 +764,8 @@ public static class BraxChampionsZOsiedla
         }
         Sprawdz(uslugi && uslugi.name.Contains(" | R1, Z935"), "budynki z ul. Zachodniej R1");
         Sluzba("SZPITAL MIEJSKI", BraxChampionsSzpitalPolicja.Szpital, new[] { 0, 1, 2, 3 });
-        Sluzba("KOMISARIAT POLICJI", BraxChampionsSzpitalPolicja.Policja, new[] { 0, 1, 3 });
+        Sluzba("KOMISARIAT POLICJI", BraxChampionsSzpitalPolicja.Policja, new[] { 0, 1, 2, 3 });
+        if (uslugi) BraxZ935Import.Sprawdz(uslugi.transform);
         foreach (string id in new[] { "Szpital", "Policja" })
         {
             var plac = uslugi ? uslugi.transform.Find("Parking " + id) : null;

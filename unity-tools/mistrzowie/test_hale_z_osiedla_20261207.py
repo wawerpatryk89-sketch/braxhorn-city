@@ -55,8 +55,13 @@ class Hale(unittest.TestCase):
         self.assertIn("public const float HalaZ0 = 49.18f, HalaZ1 = 78.82f, BoksX0 = 66.18f, BoksX1 = 105.82f, ArenaX0 = -105.82f, ArenaX1 = -66.18f;", self.h)
         self.assertIn("public const float BoksDrzwiA = 84f, BoksDrzwiB = 88f, ArenaDrzwiA = -88.05f, ArenaDrzwiB = -83.95f, HalaDrzwiH = 3.1f;", self.h)
         self.assertIn("(X0, 84f, Z0, 1f), (88f, X1, Z0, 1f), (X0, 84f, Z1, -1f), (88f, X1, Z1, -1f)", self.boks)
-        # the same interior passes, with no legacy model to cut
-        self.assertIn("ArenaInterior(pusty, null)", self.h); self.assertIn("SalaBokserska(pusty, null)", self.h)
+        # Arena 2 uses the dedicated Blender asset. The two boxing halls retain their existing interior.
+        self.assertIn("BraxArena2Blender.Wstaw(root", self.h)
+        self.assertNotIn("ArenaInterior(pusty, null)", self.h)
+        self.assertLess(self.h.index("BraxArena2Blender.Wstaw(root"), self.h.index("HalaSkorupa(arena, napis, front)"))
+        self.assertIn("SalaBokserska(pusty, null)", self.h)
+        self.assertEqual((const(self.h, 'Arena2Szer'),const(self.h, 'Arena2Gleb'),const(self.h,'HalaWysArena')), (80,60,20))
+        self.assertEqual((L.ARENA2_W,L.ARENA2_D),(80,60))
         self.assertIn("UnityEngine.Object.DestroyImmediate(pusty.gameObject);", self.h)
         # the bags' mesh comes from the estate's gym code; the gym's own four bags do not stay in the boxing hall
         gym = text(ED / "Claude" / "BraxClaudeOsiedleSilowniaA.cs")
@@ -127,9 +132,9 @@ class Hale(unittest.TestCase):
             (0.0, (L.BOKS2_X * K - sx(False), 53 * K - (self.front_e + L.BOKS_PLAC)), False, L.BOKS_PLAC, rect(L.BOKS2_SITE), (0, 1)),
         ]
         for obrot, p, arena, front, plan, strona in hale:
-            x0, x1 = (-105.82, -66.18) if arena else (66.18, 105.82)
+            x0, x1 = (-126.0, -46.0) if arena else (66.18, 105.82)
             px0, px1 = x0 - self.g - self.bok, x1 + self.g + self.bok
-            pz0, pz1 = self.z0 - self.g - self.tyl, self.front_e + front
+            pz0, pz1 = (self.z1-60 if arena else self.z0) - self.g - self.tyl, self.front_e + front
             rogi = [na_swiat(x, z, obrot, p) for x in (px0, px1) for z in (pz0, pz1)]
             swiat = (min(r[0] for r in rogi) / K, max(r[0] for r in rogi) / K, min(r[1] for r in rogi) / K, max(r[1] for r in rogi) / K)
             for a, b in zip(swiat, plan):
@@ -198,17 +203,17 @@ class Hale(unittest.TestCase):
         strona = {n: int(re.search(n + r" = (-?\d)", self.h).group(1)) for n in ("ArenaStrona", "Boks1Strona", "Boks2Strona")}
         self.assertEqual(strona, {"ArenaStrona": 1, "Boks1Strona": 1, "Boks2Strona": 1})
         pol = self.g + self.bok
-        os_ = lambda arena, st: (105.82 + pol + 8 if st > 0 else 66.18 - pol - 8) if not arena else (-66.18 + pol + 8 if st > 0 else -105.82 - pol - 8)
+        os_ = lambda arena, st: (105.82 + pol + L.HALA_PARKING/2 if st > 0 else 66.18 - pol - L.HALA_PARKING/2) if not arena else (-46 + pol + L.HALA_PARKING/2 if st > 0 else -126 - pol - L.HALA_PARKING/2)
         self.assertIn("return strona > 0 ? X1 + HalaSciana + HalaBok + ParkingSzer * .5f : X0 - HalaSciana - HalaBok - ParkingSzer * .5f;", self.h)
         # the lane's middle in the world, by the same moves as the halls: where the street mouths are cut
         pa = (L.ARENA2_X * K - 86.0, L.ARENA2_FRONT_Z * K + self.front_e)
         p1 = (1113 * K - (self.front_e + L.BOKS_PLAC), L.BOKS1_Z * K + 86.0)
         p2 = (L.BOKS2_X * K - 86.0, 53 * K - (self.front_e + L.BOKS_PLAC))
         self.assertAlmostEqual(na_swiat(os_(True, 1), 60, 180.0, pa)[0] / K, L.ARENA2_WJAZD_X, places=3)
-        self.assertAlmostEqual(na_swiat(os_(False, 1), 60, 90.0, p1)[1] / K, L.BOKS1_WJAZD_Z, places=3)
+        self.assertAlmostEqual(na_swiat(105.82+pol+8, 60, 90.0, p1)[1] / K, L.BOKS1_WJAZD_Z, places=3)
         self.assertAlmostEqual(na_swiat(os_(False, 1), 60, 0.0, p2)[0] / K, L.BOKS2_WJAZD_X, places=3)
         for line in ("public static float ArenaWjazdX => (PrzesuniecieAreny.x - BraxClaudeOsiedle.HalaParkingOs(true, ArenaStrona)) / K;",
-                     "public static float Boks1WjazdZ => (PrzesuniecieBoks1.z - BraxClaudeOsiedle.HalaParkingOs(false, Boks1Strona)) / K;",
+                     "public static float Boks1WjazdZ => (PrzesuniecieBoks1.z - BraxClaudeOsiedle.OsWjazduBoks1) / K;",
                      "public static float Boks2WjazdX => (PrzesuniecieBoks2.x + BraxClaudeOsiedle.HalaParkingOs(false, Boks2Strona)) / K;",
                      "public static float PolWjazdu => BraxClaudeOsiedle.ParkingJezdnia * .5f / K + ObrzezeWjazdu;"):
             self.assertIn(line, self.h)
@@ -227,8 +232,11 @@ class Hale(unittest.TestCase):
             self.assertIn(value, adapter)
         # Oryginalne rzędy w pozostałych halach.
         for st, front in ((sa, L.ARENA2_PLAC), (s2, L.BOKS_PLAC)):
-            glebia = self.tyl + (self.z1 - self.z0) + 2 * self.g + front
-            self.assertGreaterEqual(int((glebia - 2) // 2.5), 14)
+            glebia = self.tyl + (60 if st == sa else self.z1 - self.z0) + 2 * self.g + front
+            self.assertGreaterEqual((c("ParkingMiejsce") - .10) / K, 1.5 * 1.95003)
+            self.assertGreaterEqual(c("ParkingGleb")/K,5.6)
+            self.assertGreaterEqual(c("ParkingJezdnia")/K,6.6)
+            self.assertEqual(int((glebia-2)//c("ParkingMiejsce")), 17 if st == sa else 9)
         self.assertIn("int rzad = Mathf.FloorToInt((pz1 - pz0 - 2f) / ParkingMiejsce);", self.h)
         # three street mouths, cut in the city's kerb and sidewalk, and built by the city's own mouth builder
         self.assertEqual([m[0] for m in L.HALE_MOUTHS], ["HALA_ARENA2", "HALA_BOKS1", "HALA_BOKS2"])
@@ -236,9 +244,9 @@ class Hale(unittest.TestCase):
             self.assertIn(m, L.DRIVE_MOUTHS)
         for c_ in L.HALE_PARKINGI + L.HALE_STRIPS + L.HALE_CORNERS:
             self.assertIn(c_, L.MOUTH_CUTS)
-        self.assertAlmostEqual(L.HALE_STRIPS[0][2], 2 * (3 / K + .25), places=6)
+        self.assertAlmostEqual(L.HALE_STRIPS[0][2], 2 * (L.HALA_JEZDNIA / 2 / K + .25), places=6)
         self.assertIn("BraxChampionsDriveMouth.Build(g, new BraxChampionsDriveMouth.Spec", self.h)
-        self.assertIn("u0 = srodek - PolWjazdu, u1 = srodek + PolWjazdu, R = 3f, depth = GlebChodnika,", self.h)
+        self.assertIn("u0 = srodek - (wzdluzX ? PolWjazdu : 3f/K+ObrzezeWjazdu), u1 = srodek + (wzdluzX ? PolWjazdu : 3f/K+ObrzezeWjazdu), R = 3f, depth = GlebChodnika,", self.h)
         self.assertIn('("ARENA 2 (Z330 north sidewalk)", true, KrawedzZ330, 1f, ArenaWjazdX)', self.h)
         self.assertIn('("SALA BOKSERSKA 1 (X1130 west sidewalk)", false, KrawedzX1130, -1f, Boks1WjazdZ), ("SALA BOKSERSKA 2 (Z70 south sidewalk)", true, KrawedzZ70, -1f, Boks2WjazdX)', self.h)
         # the mouths stay in the main scene: their root's name starts no streamed area
@@ -271,7 +279,7 @@ class Hale(unittest.TestCase):
             self.assertTrue(re.search(r'Pbr\("[^"]+", "' + tid + '"', wszystko), tid)
             self.assertIn('"' + tid + '":', text(ROOT / "unity-tools" / "claude" / "fetch_osiedle.py"), tid)      # fetched for this region's build
         # made before the interior is built, and never a wrong colour when a scan is missing
-        self.assertLess(self.h.index("HalaTekstury(arena);"), self.h.index("ArenaInterior(pusty, null)"))
+        self.assertLess(self.h.index("HalaTekstury(arena);"), self.h.index("SalaBokserska(pusty, null)"))
         self.assertIn('if (!File.Exists(Tex + id + "/albedo.jpg")) { rep.notes.Add("brak tekstury " + id + " — " + nazwa + " zostaje gładkim kolorem"); return; }', self.h)
 
     def test_the_ring_s_ropes_follow_the_part(self):

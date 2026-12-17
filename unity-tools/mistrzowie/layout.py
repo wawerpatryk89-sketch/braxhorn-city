@@ -356,14 +356,16 @@ MOUTH_CUTS=MOUTH_CUTS+DOM_WAWEROW_STRIPS+DOM_WAWEROW_CORNERS
 
 # Owner 7.12 ("Na środku tam daje arenę tą drugą", "trochę bardziej premium"; 18:03 "Tam są 2 salki bokserskie na osiedlu
 # ... To może 2 weźmiemy ... Jedną gdzieś w drugim końcu miasta"): the estate's fight hall (the octagon) as ARENA 2 on the
-# plan's plot A2 and its boxing hall twice (BraxChampionsHale: the estate's interiors, a new shell each). A hall is
+# plan's plot A2 and its boxing hall twice (BraxChampionsHale: the estate's interiors, a new shell each). A boxing hall is
 # 39.64 x 29.64 m inside, walls 0.4 m; its paved plot: 4 m either side, 3 m behind, a forecourt before the doors. Metres of
 # the world / K here. The plots (and Arena 2's avenue from Z330's north sidewalk) are cut out of the foundation; plot A2
 # gets no sunken base any more (ARENA2_REPLACES). The block the owner keeps free (x 87..383, z 667..918) is not touched.
 HALA_W=105.82-66.18;HALA_D=78.82-49.18;HALA_SCIANA=0.4;HALA_BOK=4.0;HALA_TYL=3.0
 def _hala_plac(front):return (HALA_W+2*HALA_SCIANA+2*HALA_BOK,HALA_TYL+HALA_D+2*HALA_SCIANA+front)
-ARENA2_X=215.0;ARENA2_FRONT_Z=455.0;ARENA2_PLAC=10.0;ARENA2_ALEJA_POL=7.0
-_w,_d=_hala_plac(ARENA2_PLAC)
+ARENA2_W=80.0;ARENA2_D=60.0
+ARENA2_X=244.0;ARENA2_FRONT_Z=455.0;ARENA2_PLAC=10.0;ARENA2_ALEJA_POL=7.0
+_w=ARENA2_W+2*(HALA_SCIANA+HALA_BOK)
+_d=ARENA2_D+HALA_TYL+2*HALA_SCIANA+ARENA2_PLAC
 ARENA2_SITE=(ARENA2_X-_w/2/K,ARENA2_FRONT_Z-ARENA2_PLAC/K,_w/K,_d/K)
 ARENA2_ALEJA=(ARENA2_X-ARENA2_ALEJA_POL/K,347.0,2*ARENA2_ALEJA_POL/K,ARENA2_FRONT_Z-ARENA2_PLAC/K-347.0)
 ARENA2_REPLACES=('A2',)
@@ -375,24 +377,25 @@ HALE_SITES=[ARENA2_SITE,ARENA2_ALEJA,BOKS1_SITE,BOKS2_SITE]
 MOUTH_CUTS=MOUTH_CUTS+HALE_SITES
 
 # Owner 7.12 21:51 ("Dlaczego do hali nie ma podjazdu ani parkingu? To trzeba zrobić."): a car park along one side of each
-# hall (16 m wide: bays 5 m, a 6 m lane, bays 5 m) and a street mouth across the sidewalk into its lane - Arena 2 from
-# Z330's north kerb by a 6 m road west of the avenue (east of plot T19; 60 m from the petrol station's mouths), boxing hall 1 from X1130's
+# A2 and BOKS2 (23.2 Unity units, 8.6 central lane) and a street mouth across the sidewalk into its lane - Arena 2 from
+# Z330's north kerb by a 6 m road west of the avenue (east of plot T19; clear of the petrol station's mouths), boxing hall 1 from X1130's
 # west kerb, boxing hall 2 from Z70's south kerb. Must match the C# (BraxChampionsHale.Parking* / *Wjazd* / DrogaAreny;
 # test_hale_z_osiedla_20261207.py).
-HALA_PARKING=16.0;HALA_JEZDNIA=6.0
+HALA_PARKING=23.2;HALA_JEZDNIA=8.6
+_b1pw=16./K;_b1ph=3./K+.25
 _pw=HALA_PARKING/K;_ph=HALA_JEZDNIA/2/K+.25
 ARENA2_PARKING=(ARENA2_SITE[0]-_pw,ARENA2_SITE[1],_pw,ARENA2_SITE[3])
 ARENA2_WJAZD_X=ARENA2_PARKING[0]+_pw/2
 ARENA2_DROGA=(ARENA2_WJAZD_X-_ph,347.0,2*_ph,ARENA2_SITE[1]-347.0)
-BOKS1_PARKING=(BOKS1_SITE[0],BOKS1_SITE[1]-_pw,BOKS1_SITE[2],_pw)
-BOKS1_WJAZD_Z=BOKS1_PARKING[1]+_pw/2
+BOKS1_PARKING=(BOKS1_SITE[0],BOKS1_SITE[1]-_b1pw,BOKS1_SITE[2],_b1pw)
+BOKS1_WJAZD_Z=BOKS1_PARKING[1]+_b1pw/2
 BOKS2_PARKING=(BOKS2_SITE[0]+BOKS2_SITE[2],BOKS2_SITE[1],_pw,BOKS2_SITE[3])
 BOKS2_WJAZD_X=BOKS2_PARKING[0]+_pw/2
-HALE_STRIPS=[(ARENA2_WJAZD_X-_ph,340.0,2*_ph,7.0),(1113.0,BOKS1_WJAZD_Z-_ph,7.0,2*_ph),(BOKS2_WJAZD_X-_ph,53.0,2*_ph,7.0)]
+HALE_STRIPS=[(ARENA2_WJAZD_X-_ph,340.0,2*_ph,7.0),(1113.0,BOKS1_WJAZD_Z-_b1ph,7.0,2*_b1ph),(BOKS2_WJAZD_X-_ph,53.0,2*_ph,7.0)]
 _m1,_c1=_mouth('HALA_ARENA2',ARENA2_WJAZD_X-_ph,ARENA2_WJAZD_X+_ph,340.0,1)
 _m3,_c3=_mouth('HALA_BOKS2',BOKS2_WJAZD_X-_ph,BOKS2_WJAZD_X+_ph,60.0,-1)
-_m2=('HALA_BOKS1',1120.0,BOKS1_WJAZD_Z-_ph-DRIVE_MOUTH_R,1120.0,BOKS1_WJAZD_Z+_ph+DRIVE_MOUTH_R)
-_c2=[(1120.0-DRIVE_MOUTH_R,BOKS1_WJAZD_Z-_ph-DRIVE_MOUTH_R,DRIVE_MOUTH_R,DRIVE_MOUTH_R),(1120.0-DRIVE_MOUTH_R,BOKS1_WJAZD_Z+_ph,DRIVE_MOUTH_R,DRIVE_MOUTH_R)]
+_m2=('HALA_BOKS1',1120.0,BOKS1_WJAZD_Z-_b1ph-DRIVE_MOUTH_R,1120.0,BOKS1_WJAZD_Z+_b1ph+DRIVE_MOUTH_R)
+_c2=[(1120.0-DRIVE_MOUTH_R,BOKS1_WJAZD_Z-_b1ph-DRIVE_MOUTH_R,DRIVE_MOUTH_R,DRIVE_MOUTH_R),(1120.0-DRIVE_MOUTH_R,BOKS1_WJAZD_Z+_b1ph,DRIVE_MOUTH_R,DRIVE_MOUTH_R)]
 HALE_PARKINGI=[ARENA2_PARKING,ARENA2_DROGA,BOKS1_PARKING,BOKS2_PARKING]
 HALE_MOUTHS=[_m1,_m2,_m3];HALE_CORNERS=_c1+_c2+_c3
 DRIVE_MOUTHS=DRIVE_MOUTHS+HALE_MOUTHS
@@ -404,7 +407,7 @@ BOKS1_DODATKI=[(1064.0,BOKS1_SITE[1],BOKS1_SITE[0]-1064.0,60.0),
                (BOKS1_SITE[0],BOKS1_SITE[1]+BOKS1_SITE[3],BOKS1_SITE[2],60.0-BOKS1_SITE[3])]
 # Oryginalna oś zjazdu pozostaje na miejscu. Nawierzchnia rośnie tylko w stronę -Z.
 BOKS1_PARK17=(BOKS1_SITE[0],BOKS1_SITE[1]-17.,BOKS1_SITE[2],17.)
-BOKS1_PAS=(BOKS1_PARK17[0],BOKS1_PARK17[1],BOKS1_PARK17[2],17.-_pw)
+BOKS1_PAS=(BOKS1_PARK17[0],BOKS1_PARK17[1],BOKS1_PARK17[2],17.-_b1pw)
 MOUTH_CUTS=MOUTH_CUTS+BOKS1_DODATKI+[BOKS1_PAS]
 
 # Owner 8.12.2026 22:03-22:10 ("Ten hotel Braxton ... Za dużo tych hoteli", "Usuń hotel", "Bank" with his picture of a bank):

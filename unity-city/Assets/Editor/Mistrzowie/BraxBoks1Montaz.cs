@@ -27,7 +27,7 @@ public static partial class BraxClaudeOsiedle
         // Wzrost lokalnego X przy obrocie +90° zmniejsza Z miasta. Krawędź przy hali jest stała.
         float szerokosc = BraxBoks1Montaz.SzerokoscParkingu * K;
         float lx1 = lx0 + szerokosc, ya = HalaPlacY - ParkingNizej;
-        float os = HalaParkingOs(false, H.Boks1Strona), pj = ParkingJezdnia * .5f;
+        float os = OsWjazduBoks1, pj = 3f;
         const float e = .12f, e0 = -.35f;
         Top(Asphalt, lx0, lx1, pz0, pz1, ya);
         var pod = new GameObject("podłoże parkingu hali");

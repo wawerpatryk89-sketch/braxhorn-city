@@ -1,0 +1,1187 @@
+{
+  "items": [
+    {
+      "model": "Betula",
+      "x": -12.55,
+      "y": -61,
+      "size": 0.8,
+      "angle": 0.0
+    },
+    {
+      "model": "Sakura",
+      "x": -12.55,
+      "y": -76,
+      "size": 1.06,
+      "angle": 137.55
+    },
+    {
+      "model": "Betula",
+      "x": -12.55,
+      "y": -91,
+      "size": 0.87,
+      "angle": 275.1
+    },
+    {
+      "model": "Betula",
+      "x": -12.55,
+      "y": -106,
+      "size": 0.77,
+      "angle": 52.65
+    },
+    {
+      "model": "Sakura",
+      "x": -12.55,
+      "y": -121,
+      "size": 1.13,
+      "angle": 190.2
+    },
+    {
+      "model": "Quercus",
+      "x": -14,
+      "y": -136,
+      "size": 0.78,
+      "angle": 327.75
+    },
+    {
+      "model": "Betula",
+      "x": -12.55,
+      "y": -151,
+      "size": 0.87,
+      "angle": 105.3
+    },
+    {
+      "model": "Hedge",
+      "x": -10,
+      "y": -42.72,
+      "size": 1,
+      "angle": 0
+    },
+    {
+      "model": "Hydrangea",
+      "x": -10,
+      "y": -44.2,
+      "size": 0.81,
+      "angle": 20.4
+    },
+    {
+      "model": "Grass",
+      "x": -9.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 157.95
+    },
+    {
+      "model": "Hedge",
+      "x": -12,
+      "y": -42.72,
+      "size": 1,
+      "angle": 180
+    },
+    {
+      "model": "Hydrangea",
+      "x": -12,
+      "y": -44.2,
+      "size": 0.85,
+      "angle": 73.05
+    },
+    {
+      "model": "Grass",
+      "x": -11.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 210.6
+    },
+    {
+      "model": "Hedge",
+      "x": -14,
+      "y": -42.72,
+      "size": 1,
+      "angle": 0
+    },
+    {
+      "model": "Hydrangea",
+      "x": -14,
+      "y": -44.2,
+      "size": 0.89,
+      "angle": 125.7
+    },
+    {
+      "model": "Grass",
+      "x": -13.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 263.25
+    },
+    {
+      "model": "Hedge",
+      "x": -16,
+      "y": -42.72,
+      "size": 1,
+      "angle": 180
+    },
+    {
+      "model": "Hydrangea",
+      "x": -16,
+      "y": -44.2,
+      "size": 0.93,
+      "angle": 178.35
+    },
+    {
+      "model": "Grass",
+      "x": -15.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 315.9
+    },
+    {
+      "model": "Hedge",
+      "x": -18,
+      "y": -42.72,
+      "size": 1,
+      "angle": 0
+    },
+    {
+      "model": "Hydrangea",
+      "x": -18,
+      "y": -44.2,
+      "size": 0.81,
+      "angle": 231.0
+    },
+    {
+      "model": "Grass",
+      "x": -17.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 8.55
+    },
+    {
+      "model": "Hedge",
+      "x": -20,
+      "y": -42.72,
+      "size": 1,
+      "angle": 180
+    },
+    {
+      "model": "Hydrangea",
+      "x": -20,
+      "y": -44.2,
+      "size": 0.85,
+      "angle": 283.65
+    },
+    {
+      "model": "Grass",
+      "x": -19.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 61.2
+    },
+    {
+      "model": "Hedge",
+      "x": -22,
+      "y": -42.72,
+      "size": 1,
+      "angle": 0
+    },
+    {
+      "model": "Hydrangea",
+      "x": -22,
+      "y": -44.2,
+      "size": 0.89,
+      "angle": 336.3
+    },
+    {
+      "model": "Grass",
+      "x": -21.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 113.85
+    },
+    {
+      "model": "Hedge",
+      "x": -24,
+      "y": -42.72,
+      "size": 1,
+      "angle": 180
+    },
+    {
+      "model": "Hydrangea",
+      "x": -24,
+      "y": -44.2,
+      "size": 0.93,
+      "angle": 28.95
+    },
+    {
+      "model": "Grass",
+      "x": -23.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 166.5
+    },
+    {
+      "model": "Hedge",
+      "x": -26,
+      "y": -42.72,
+      "size": 1,
+      "angle": 0
+    },
+    {
+      "model": "Hydrangea",
+      "x": -26,
+      "y": -44.2,
+      "size": 0.81,
+      "angle": 81.6
+    },
+    {
+      "model": "Grass",
+      "x": -25.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 219.15
+    },
+    {
+      "model": "Hedge",
+      "x": -28,
+      "y": -42.72,
+      "size": 1,
+      "angle": 180
+    },
+    {
+      "model": "Hydrangea",
+      "x": -28,
+      "y": -44.2,
+      "size": 0.85,
+      "angle": 134.25
+    },
+    {
+      "model": "Grass",
+      "x": -27.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 271.8
+    },
+    {
+      "model": "Hedge",
+      "x": -30,
+      "y": -42.72,
+      "size": 1,
+      "angle": 0
+    },
+    {
+      "model": "Hydrangea",
+      "x": -30,
+      "y": -44.2,
+      "size": 0.89,
+      "angle": 186.9
+    },
+    {
+      "model": "Grass",
+      "x": -29.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 324.45
+    },
+    {
+      "model": "Hedge",
+      "x": -32,
+      "y": -42.72,
+      "size": 1,
+      "angle": 180
+    },
+    {
+      "model": "Hydrangea",
+      "x": -32,
+      "y": -44.2,
+      "size": 0.93,
+      "angle": 239.55
+    },
+    {
+      "model": "Grass",
+      "x": -31.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 17.1
+    },
+    {
+      "model": "Hedge",
+      "x": -8.9,
+      "y": -44.17,
+      "size": 1,
+      "angle": 90
+    },
+    {
+      "model": "Hedge",
+      "x": -8.9,
+      "y": -46.17,
+      "size": 1,
+      "angle": 270
+    },
+    {
+      "model": "Hedge",
+      "x": -8.9,
+      "y": -48.17,
+      "size": 1,
+      "angle": 90
+    },
+    {
+      "model": "Hedge",
+      "x": -8.9,
+      "y": -50.17,
+      "size": 1,
+      "angle": 270
+    },
+    {
+      "model": "Hedge",
+      "x": -8.9,
+      "y": -52.17,
+      "size": 1,
+      "angle": 90
+    },
+    {
+      "model": "Buxus",
+      "x": -8.85,
+      "y": -41.32,
+      "size": 1.17,
+      "angle": 122.4
+    },
+    {
+      "model": "Buxus",
+      "x": -20.15,
+      "y": -41.32,
+      "size": 1.17,
+      "angle": 259.95
+    },
+    {
+      "model": "Buxus",
+      "x": -33.93,
+      "y": -41.32,
+      "size": 1.17,
+      "angle": 37.5
+    },
+    {
+      "model": "Buxus",
+      "x": -9.57,
+      "y": -55.3,
+      "size": 1.15,
+      "angle": 175.05
+    },
+    {
+      "model": "Buxus",
+      "x": -9.57,
+      "y": -66.7,
+      "size": 1.15,
+      "angle": 312.6
+    },
+    {
+      "model": "Buxus",
+      "x": -9.57,
+      "y": -82.3,
+      "size": 1.15,
+      "angle": 90.15
+    },
+    {
+      "model": "Buxus",
+      "x": -9.57,
+      "y": -91.3,
+      "size": 1.15,
+      "angle": 227.7
+    },
+    {
+      "model": "Buxus",
+      "x": -9.57,
+      "y": -112.8,
+      "size": 1.15,
+      "angle": 5.25
+    },
+    {
+      "model": "Buxus",
+      "x": -9.57,
+      "y": -132.4,
+      "size": 1.15,
+      "angle": 142.8
+    },
+    {
+      "model": "Buxus",
+      "x": -9.57,
+      "y": -146.5,
+      "size": 1.15,
+      "angle": 280.35
+    },
+    {
+      "model": "Hydrangea",
+      "x": -9.81,
+      "y": -60,
+      "size": 0.91,
+      "angle": 57.9
+    },
+    {
+      "model": "Hydrangea",
+      "x": -9.81,
+      "y": -76,
+      "size": 0.91,
+      "angle": 195.45
+    },
+    {
+      "model": "Hydrangea",
+      "x": -9.81,
+      "y": -90,
+      "size": 0.91,
+      "angle": 333.0
+    },
+    {
+      "model": "Hydrangea",
+      "x": -9.81,
+      "y": -106,
+      "size": 0.91,
+      "angle": 110.55
+    },
+    {
+      "model": "Hydrangea",
+      "x": -9.81,
+      "y": -121,
+      "size": 0.91,
+      "angle": 248.1
+    },
+    {
+      "model": "Hydrangea",
+      "x": -9.81,
+      "y": -136,
+      "size": 0.91,
+      "angle": 25.65
+    },
+    {
+      "model": "Hydrangea",
+      "x": -9.81,
+      "y": -151,
+      "size": 0.91,
+      "angle": 163.2
+    },
+    {
+      "model": "Sakura",
+      "x": -35.88,
+      "y": -46.91,
+      "size": 1.24,
+      "angle": 300.75
+    },
+    {
+      "model": "Betula",
+      "x": -42,
+      "y": -54,
+      "size": 1.08,
+      "angle": 78.3
+    },
+    {
+      "model": "Picea",
+      "x": -70,
+      "y": -32.5,
+      "size": 0.84,
+      "angle": 215.85
+    },
+    {
+      "model": "Betula",
+      "x": -70,
+      "y": -17.45,
+      "size": 1,
+      "angle": 353.4
+    },
+    {
+      "model": "Quercus",
+      "x": -70,
+      "y": -2.4,
+      "size": 0.94,
+      "angle": 130.95
+    },
+    {
+      "model": "Picea",
+      "x": -70,
+      "y": 12.65,
+      "size": 0.78,
+      "angle": 268.5
+    },
+    {
+      "model": "Betula",
+      "x": -70,
+      "y": 27.7,
+      "size": 1,
+      "angle": 46.05
+    },
+    {
+      "model": "Buxus",
+      "x": -62.8,
+      "y": -34.0,
+      "size": 1.29,
+      "angle": 183.6
+    },
+    {
+      "model": "Buxus",
+      "x": -62.8,
+      "y": -25.45,
+      "size": 1.29,
+      "angle": 321.15
+    },
+    {
+      "model": "Buxus",
+      "x": -62.8,
+      "y": -16.9,
+      "size": 1.29,
+      "angle": 98.7
+    },
+    {
+      "model": "Buxus",
+      "x": -62.8,
+      "y": -8.35,
+      "size": 1.29,
+      "angle": 236.25
+    },
+    {
+      "model": "Buxus",
+      "x": -62.8,
+      "y": 0.2,
+      "size": 1.29,
+      "angle": 13.8
+    },
+    {
+      "model": "Buxus",
+      "x": -62.8,
+      "y": 8.75,
+      "size": 1.29,
+      "angle": 151.35
+    },
+    {
+      "model": "Buxus",
+      "x": -62.8,
+      "y": 17.3,
+      "size": 1.29,
+      "angle": 288.9
+    },
+    {
+      "model": "Buxus",
+      "x": -62.8,
+      "y": 25.85,
+      "size": 1.29,
+      "angle": 66.45
+    },
+    {
+      "model": "Betula",
+      "x": 12.55,
+      "y": -61,
+      "size": 0.8,
+      "angle": 204.0
+    },
+    {
+      "model": "Sakura",
+      "x": 12.55,
+      "y": -76,
+      "size": 1.06,
+      "angle": 341.55
+    },
+    {
+      "model": "Betula",
+      "x": 12.55,
+      "y": -91,
+      "size": 0.87,
+      "angle": 119.1
+    },
+    {
+      "model": "Betula",
+      "x": 12.55,
+      "y": -106,
+      "size": 0.77,
+      "angle": 256.65
+    },
+    {
+      "model": "Sakura",
+      "x": 12.55,
+      "y": -121,
+      "size": 1.13,
+      "angle": 34.2
+    },
+    {
+      "model": "Betula",
+      "x": 11.57,
+      "y": -136,
+      "size": 0.74,
+      "angle": 171.75
+    },
+    {
+      "model": "Betula",
+      "x": 11.57,
+      "y": -151,
+      "size": 0.74,
+      "angle": 309.3
+    },
+    {
+      "model": "Hedge",
+      "x": 10,
+      "y": -42.72,
+      "size": 1,
+      "angle": 0
+    },
+    {
+      "model": "Hydrangea",
+      "x": 10,
+      "y": -44.2,
+      "size": 0.81,
+      "angle": 224.4
+    },
+    {
+      "model": "Grass",
+      "x": 9.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 1.95
+    },
+    {
+      "model": "Hedge",
+      "x": 12,
+      "y": -42.72,
+      "size": 1,
+      "angle": 180
+    },
+    {
+      "model": "Hydrangea",
+      "x": 12,
+      "y": -44.2,
+      "size": 0.85,
+      "angle": 277.05
+    },
+    {
+      "model": "Grass",
+      "x": 11.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 54.6
+    },
+    {
+      "model": "Hedge",
+      "x": 14,
+      "y": -42.72,
+      "size": 1,
+      "angle": 0
+    },
+    {
+      "model": "Hydrangea",
+      "x": 14,
+      "y": -44.2,
+      "size": 0.89,
+      "angle": 329.7
+    },
+    {
+      "model": "Grass",
+      "x": 13.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 107.25
+    },
+    {
+      "model": "Hedge",
+      "x": 16,
+      "y": -42.72,
+      "size": 1,
+      "angle": 180
+    },
+    {
+      "model": "Hydrangea",
+      "x": 16,
+      "y": -44.2,
+      "size": 0.93,
+      "angle": 22.35
+    },
+    {
+      "model": "Grass",
+      "x": 15.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 159.9
+    },
+    {
+      "model": "Hedge",
+      "x": 18,
+      "y": -42.72,
+      "size": 1,
+      "angle": 0
+    },
+    {
+      "model": "Hydrangea",
+      "x": 18,
+      "y": -44.2,
+      "size": 0.81,
+      "angle": 75.0
+    },
+    {
+      "model": "Grass",
+      "x": 17.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 212.55
+    },
+    {
+      "model": "Hedge",
+      "x": 20,
+      "y": -42.72,
+      "size": 1,
+      "angle": 180
+    },
+    {
+      "model": "Hydrangea",
+      "x": 20,
+      "y": -44.2,
+      "size": 0.85,
+      "angle": 127.65
+    },
+    {
+      "model": "Grass",
+      "x": 19.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 265.2
+    },
+    {
+      "model": "Hedge",
+      "x": 22,
+      "y": -42.72,
+      "size": 1,
+      "angle": 0
+    },
+    {
+      "model": "Hydrangea",
+      "x": 22,
+      "y": -44.2,
+      "size": 0.89,
+      "angle": 180.3
+    },
+    {
+      "model": "Grass",
+      "x": 21.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 317.85
+    },
+    {
+      "model": "Hedge",
+      "x": 24,
+      "y": -42.72,
+      "size": 1,
+      "angle": 180
+    },
+    {
+      "model": "Hydrangea",
+      "x": 24,
+      "y": -44.2,
+      "size": 0.93,
+      "angle": 232.95
+    },
+    {
+      "model": "Grass",
+      "x": 23.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 10.5
+    },
+    {
+      "model": "Hedge",
+      "x": 26,
+      "y": -42.72,
+      "size": 1,
+      "angle": 0
+    },
+    {
+      "model": "Hydrangea",
+      "x": 26,
+      "y": -44.2,
+      "size": 0.81,
+      "angle": 285.6
+    },
+    {
+      "model": "Grass",
+      "x": 25.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 63.15
+    },
+    {
+      "model": "Hedge",
+      "x": 28,
+      "y": -42.72,
+      "size": 1,
+      "angle": 180
+    },
+    {
+      "model": "Hydrangea",
+      "x": 28,
+      "y": -44.2,
+      "size": 0.85,
+      "angle": 338.25
+    },
+    {
+      "model": "Grass",
+      "x": 27.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 115.8
+    },
+    {
+      "model": "Hedge",
+      "x": 30,
+      "y": -42.72,
+      "size": 1,
+      "angle": 0
+    },
+    {
+      "model": "Hydrangea",
+      "x": 30,
+      "y": -44.2,
+      "size": 0.89,
+      "angle": 30.9
+    },
+    {
+      "model": "Grass",
+      "x": 29.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 168.45
+    },
+    {
+      "model": "Hedge",
+      "x": 32,
+      "y": -42.72,
+      "size": 1,
+      "angle": 180
+    },
+    {
+      "model": "Hydrangea",
+      "x": 32,
+      "y": -44.2,
+      "size": 0.93,
+      "angle": 83.55
+    },
+    {
+      "model": "Grass",
+      "x": 31.2,
+      "y": -45.255,
+      "size": 0.91,
+      "angle": 221.1
+    },
+    {
+      "model": "Hedge",
+      "x": 8.9,
+      "y": -44.17,
+      "size": 1,
+      "angle": 90
+    },
+    {
+      "model": "Hedge",
+      "x": 8.9,
+      "y": -46.17,
+      "size": 1,
+      "angle": 270
+    },
+    {
+      "model": "Hedge",
+      "x": 8.9,
+      "y": -48.17,
+      "size": 1,
+      "angle": 90
+    },
+    {
+      "model": "Hedge",
+      "x": 8.9,
+      "y": -50.17,
+      "size": 1,
+      "angle": 270
+    },
+    {
+      "model": "Hedge",
+      "x": 8.9,
+      "y": -52.17,
+      "size": 1,
+      "angle": 90
+    },
+    {
+      "model": "Buxus",
+      "x": 8.85,
+      "y": -41.32,
+      "size": 1.17,
+      "angle": 326.4
+    },
+    {
+      "model": "Buxus",
+      "x": 20.15,
+      "y": -41.32,
+      "size": 1.17,
+      "angle": 103.95
+    },
+    {
+      "model": "Buxus",
+      "x": 33.93,
+      "y": -41.32,
+      "size": 1.17,
+      "angle": 241.5
+    },
+    {
+      "model": "Buxus",
+      "x": 9.57,
+      "y": -55.3,
+      "size": 1.15,
+      "angle": 19.05
+    },
+    {
+      "model": "Buxus",
+      "x": 9.57,
+      "y": -66.7,
+      "size": 1.15,
+      "angle": 156.6
+    },
+    {
+      "model": "Buxus",
+      "x": 9.57,
+      "y": -82.3,
+      "size": 1.15,
+      "angle": 294.15
+    },
+    {
+      "model": "Buxus",
+      "x": 9.57,
+      "y": -91.3,
+      "size": 1.15,
+      "angle": 71.7
+    },
+    {
+      "model": "Buxus",
+      "x": 9.57,
+      "y": -112.8,
+      "size": 1.15,
+      "angle": 209.25
+    },
+    {
+      "model": "Buxus",
+      "x": 9.57,
+      "y": -132.4,
+      "size": 1.15,
+      "angle": 346.8
+    },
+    {
+      "model": "Buxus",
+      "x": 9.57,
+      "y": -146.5,
+      "size": 1.15,
+      "angle": 124.35
+    },
+    {
+      "model": "Hydrangea",
+      "x": 9.81,
+      "y": -60,
+      "size": 0.91,
+      "angle": 261.9
+    },
+    {
+      "model": "Hydrangea",
+      "x": 9.81,
+      "y": -76,
+      "size": 0.91,
+      "angle": 39.45
+    },
+    {
+      "model": "Hydrangea",
+      "x": 9.81,
+      "y": -90,
+      "size": 0.91,
+      "angle": 177.0
+    },
+    {
+      "model": "Hydrangea",
+      "x": 9.81,
+      "y": -106,
+      "size": 0.91,
+      "angle": 314.55
+    },
+    {
+      "model": "Hydrangea",
+      "x": 9.81,
+      "y": -121,
+      "size": 0.91,
+      "angle": 92.1
+    },
+    {
+      "model": "Hydrangea",
+      "x": 9.81,
+      "y": -136,
+      "size": 0.91,
+      "angle": 229.65
+    },
+    {
+      "model": "Hydrangea",
+      "x": 9.81,
+      "y": -151,
+      "size": 0.91,
+      "angle": 7.2
+    },
+    {
+      "model": "Sakura",
+      "x": 35.88,
+      "y": -46.91,
+      "size": 1.24,
+      "angle": 144.75
+    },
+    {
+      "model": "Betula",
+      "x": 42,
+      "y": -54,
+      "size": 1.08,
+      "angle": 282.3
+    },
+    {
+      "model": "Picea",
+      "x": 54,
+      "y": -32.5,
+      "size": 0.84,
+      "angle": 59.85
+    },
+    {
+      "model": "Betula",
+      "x": 54,
+      "y": -17.45,
+      "size": 1,
+      "angle": 197.4
+    },
+    {
+      "model": "Quercus",
+      "x": 54,
+      "y": -2.4,
+      "size": 0.94,
+      "angle": 334.95
+    },
+    {
+      "model": "Picea",
+      "x": 54,
+      "y": 12.65,
+      "size": 0.78,
+      "angle": 112.5
+    },
+    {
+      "model": "Betula",
+      "x": 54,
+      "y": 27.7,
+      "size": 1,
+      "angle": 250.05
+    },
+    {
+      "model": "Buxus",
+      "x": 46.6,
+      "y": -34.0,
+      "size": 1.29,
+      "angle": 27.6
+    },
+    {
+      "model": "Buxus",
+      "x": 46.6,
+      "y": -25.45,
+      "size": 1.29,
+      "angle": 165.15
+    },
+    {
+      "model": "Buxus",
+      "x": 46.6,
+      "y": -16.9,
+      "size": 1.29,
+      "angle": 302.7
+    },
+    {
+      "model": "Buxus",
+      "x": 46.6,
+      "y": -8.35,
+      "size": 1.29,
+      "angle": 80.25
+    },
+    {
+      "model": "Buxus",
+      "x": 46.6,
+      "y": 0.2,
+      "size": 1.29,
+      "angle": 217.8
+    },
+    {
+      "model": "Buxus",
+      "x": 46.6,
+      "y": 8.75,
+      "size": 1.29,
+      "angle": 355.35
+    },
+    {
+      "model": "Buxus",
+      "x": 46.6,
+      "y": 17.3,
+      "size": 1.29,
+      "angle": 132.9
+    },
+    {
+      "model": "Buxus",
+      "x": 46.6,
+      "y": 25.85,
+      "size": 1.29,
+      "angle": 270.45
+    },
+    {
+      "model": "Picea",
+      "x": -55,
+      "y": 43.52,
+      "size": 0.92,
+      "angle": 48.0
+    },
+    {
+      "model": "Betula",
+      "x": -40,
+      "y": 45.82,
+      "size": 0.92,
+      "angle": 185.55
+    },
+    {
+      "model": "Quercus",
+      "x": -25,
+      "y": 43.52,
+      "size": 0.92,
+      "angle": 323.1
+    },
+    {
+      "model": "Betula",
+      "x": -10,
+      "y": 45.82,
+      "size": 0.92,
+      "angle": 100.65
+    },
+    {
+      "model": "Picea",
+      "x": 5,
+      "y": 43.52,
+      "size": 0.92,
+      "angle": 238.2
+    },
+    {
+      "model": "Betula",
+      "x": 20,
+      "y": 45.82,
+      "size": 0.92,
+      "angle": 15.75
+    },
+    {
+      "model": "Quercus",
+      "x": 35,
+      "y": 43.52,
+      "size": 0.92,
+      "angle": 153.3
+    },
+    {
+      "model": "Betula",
+      "x": 50,
+      "y": 45.82,
+      "size": 0.92,
+      "angle": 290.85
+    },
+    {
+      "model": "Picea",
+      "x": -65,
+      "y": -54,
+      "size": 0.85,
+      "angle": 68.4
+    }
+  ]
+}

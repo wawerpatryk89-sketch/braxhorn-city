@@ -1,0 +1,149 @@
+{
+ "source": "Miasto Mistrzów • materiały właściciela 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "28b393f341f56ec92b0d9f0ab9d204864eddb7a5af8af83b1a3817bcf8b58c48",
+ "cmsSha256": "8c6fa0072f1404e3af3c7d100db1ecba47b306ee0238781cfba1aa87f06a6ebf",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "cfb80c872a3b167d0df65f888e7ae5294a1c5e08d565091a6de85c7835f7ed92"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "26489edc5c0d3829fefe6d759259c9fe33e712530370c4d8dbac703037dd1d26"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 3145728,
+   "sha256": "d4612baabfa557fe8af270daa9499b83e3187633590950b3f9af1728c59ee1f7"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 3145728,
+   "sha256": "9ea3ea2481224788cba97f777ca7cf7eae14bd08f323e8217813314cbccf0d75"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 3145728,
+   "sha256": "80f471871299fe575fdd38104e1851eef3896b52441fdf13e85545d1cf5b47b3"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 3145728,
+   "sha256": "e2a97bc4758d2373b43baf0c42edc1d7d77e362c39b403f9f564c8407eac98af"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 3145728,
+   "sha256": "a3a2dc5d4b4d8b1b50a5965012a6281f8fb394c6f1027eff200dd2801c5767b5"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 3145728,
+   "sha256": "b8a571689d03c01d50387900385c798fd0d214be00e01c0ae8c8255a168b2a24"
+  },
+  {
+   "name": "part-008.cms",
+   "bytes": 3145728,
+   "sha256": "bd4f0da6f501ca35d23c02c8f272c5ce13418479899d64f659d8c97e8449e0ab"
+  },
+  {
+   "name": "part-009.cms",
+   "bytes": 3145728,
+   "sha256": "eccfc719a64fd81406c3c3eef91c2412b5fd582501488e1fafd197fe1f819cd6"
+  },
+  {
+   "name": "part-010.cms",
+   "bytes": 3145728,
+   "sha256": "90f53451c4414f9e338258b483546d61b98b3ed3c602db2a47fc52b76108c0e6"
+  },
+  {
+   "name": "part-011.cms",
+   "bytes": 1527553,
+   "sha256": "329df8f74d000618328150e2024193dbe96d5410db6dd16b45a4f62225bb4722"
+  }
+ ],
+ "files": {
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Betula_Far.fbx": "1b3b3046f0e3dc573f64ec3f2ba1beb9435699cacd6ce4669e2d8f69f605005c",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Betula_Mid.fbx": "f4476f59ecabb41a57b2483cf09317ac54c38b48c0cf616fc812d34dbec57a04",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Betula_Near.fbx": "aff0944cd27a7ab484aedd37a3d74240765204c4805574fcb79578b385373c94",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Buxus_Far.fbx": "e8d1a3327423952b2a0de560e13ab800f1e17a1ac9892c32093395690abd2067",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Buxus_Mid.fbx": "089bfe6526d8d08c6b29af4093974d89f3d81c3a5773d6c090129f806ca37e2a",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Buxus_Near.fbx": "bf120ff7ac8dbbac856914ecb9e88831eb2ec2beae972b351e2eef32109bf79c",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Grass_Far.fbx": "b22372829100432b69c7796a7b94a5874043bdd7c3561481fadbbb59f79eaca0",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Grass_Mid.fbx": "b246d967d98a9e80c9a437235f30f7cfaf2494dd0ad32e2847d67ca3b1d7062a",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Grass_Near.fbx": "5d4e12e5ed1153ee4f6e9e96930ca8229420ce986b01c41a505c2056a8e39a87",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Hedge_Far.fbx": "3906ddcf89a5b1e97af18d7881683fa5216424b7341f65f71b5f6ff8a896bdd1",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Hedge_Mid.fbx": "52e7b94e6ffad6df1d67da0d6b8083effb74b200a0501a2e9ed9a0faa1e282b9",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Hedge_Near.fbx": "0c56304171f0e0135aa0378bcc53ff5511f6233655ddc0d0213f1ee54e87a8e6",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Hydrangea_Far.fbx": "ed7f378482c43c46c55e2a63f411b9f8c5c568dd3c95268c9203970573af6fac",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Hydrangea_Mid.fbx": "b94e02bc5d43dc0660a3f6835d5514e34f27abb80da04485615673676b70e80b",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Hydrangea_Near.fbx": "722ca14b3feba54c6a9a0105ea7ab71d42fe0bd14f09761a2d093782d1dd573b",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Picea_Far.fbx": "0d81c7c7a1e24b67690dc4c8c3edef0bd01707fd9dc32850666457de313dce53",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Picea_Mid.fbx": "30ebbb6b80bf7755b09c14943ec69d45205a42b8c09710350093c5a9599bd413",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Picea_Near.fbx": "9f2f984ea6592609b8317e510d75d9e8a397f8944832ee7425a960928f8a5f1c",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Quercus_Far.fbx": "30275ad433e924db13164d32b16fffede4e95cbc6e3d2c8d3db372eac555015e",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Quercus_Mid.fbx": "042e53f34d94a44754c00af3400f5be376f418413cc76c4d6c6eb64d0e45acbe",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Quercus_Near.fbx": "5e5b84ceed901d62bc53d9516e7061131f78a2077f78dade7cebe9815191a834",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Sakura_Far.fbx": "de15d88d70e264de4d2c3eaec0902de0c60c75b8e9f074b6c404aca38aa9bf45",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Sakura_Mid.fbx": "b9850e6f87b93fc56c0c155915e6300d2f2466ade3d132725199d3598010f7b3",
+  "Assets/Source/Mistrzowie/Arena2Flora/Models/Sakura_Near.fbx": "98e43ec34776a3dccde732fdc8bc8d28162465303db8f7f36cbb2a4d0a30b8e0",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/BH_Bark.jpg": "80e62c12ca0cde735f4e73e57b55f240590cdbfba72200cc749ee2bd3ccaef7f",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/BH_Bark_N.jpg": "2ec2b2009ebc3d2d808885741eade21bbfb15af88cb8f339357b54828fcc6416",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/Birch.jpg": "47cc80472005d48f49ea2604eb71c86284243986c4deca9a1d56b7ab73368128",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/Birch_N.jpg": "922f0bcd192cff0448fa57ac734923bcfd90da0376a1b33a3606ef6d2e198171",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/Blades.jpg": "64b8e856a392b382eadf496167c96a338239977b17a96ccbf13624333047fd1c",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/Blades_N.jpg": "c3c0c73aa30cc56f2c19c5fed5734438cc2fdc39d9e7aa5385bbca3899b6fb98",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/Flowers.png": "007540ecf2cdec6622a3f6c67a1006702267eb4b8596d703317a751c252b4a93",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/Flowers_N.jpg": "2f0b41715d5b8dc685f4725616e5690255fbb28cffae3fb7c2886190fe3ecaf1",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/Needles.png": "4b079a01afc5d0e949681a363cd87fa89c62fbcc2cda10dc29af651ad912073f",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/Needles_N.jpg": "70e4cb6e8164a1445e51a3988252344732c7a0abed842cd2b1a17b4f40b92e45",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/TreeLeaf.png": "596af326edf8806291368befbfc806f725978e68274bfbd4d9d410983e9371cd",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/TreeLeaf_N.jpg": "34731320bf55090b59bc5540f2811f5fd67e3ea71b96ab96f68f20c3a5e93c5a",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/jolcham_oak_bark_01.jpg": "466d3e2b578b20ae032d7f342f613530dc1eacb843f3e72cb08cb451b32a3730",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/jolcham_oak_bark_01_N.jpg": "1985f28cbb13c8e3852de7afc3c608e1e3e54e0dddbe0b8211237cdfd30bf545",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/pine_bark.jpg": "cf99fb4309a62e79ce96c802e1c34e85fdced0001cb25ec2a060c46f46a9b430",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/pine_bark_N.jpg": "77b9c37601c0882b5413fe2f5785d1590a9919412dd2138a4777ea4595b94956",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/sakura_bark.jpg": "a72e4cdaa6950f4dd486f4e8608c3dc01b2d7471c33eebd565395b1568469f65",
+  "Assets/Source/Mistrzowie/Arena2Flora/Textures/sakura_bark_N.jpg": "0dc78316524fda18c4e6e6a2e6ecd3f1c46539be3ea345efa8528c1f53e5d8ce",
+  "Assets/Source/Mistrzowie/Arena2Premium/A2.bytes": "70dc2285c69cde2526c75c952eda158cef55666e3ab258352a7a7f87a4be39f7",
+  "Assets/Source/Mistrzowie/Arena2Premium/apron.png": "da45dc89b4586b1551a72a5cd1b064fe868181b9ac8ef5e69058566cc463bfcb",
+  "Assets/Source/Mistrzowie/Arena2Premium/brick_Color.jpg": "73eda170566956c86a631b0f2ec11db86e5fe9fdadc835053b073b253721a5ba",
+  "Assets/Source/Mistrzowie/Arena2Premium/brick_Mask.png": "12709304189dd39d2f8a344636ea02ffe593e8bd55acaf177010bf77eea29f4f",
+  "Assets/Source/Mistrzowie/Arena2Premium/brick_NormalGL.jpg": "a7b39fefc6d9fef22c834107b52fa8f753f8696bf5f0c84e6abf0c1d2829cc42",
+  "Assets/Source/Mistrzowie/Arena2Premium/bull.png": "7d7f1c8dec2533ab9fad5602d4a275f13e027494b52110dcf386f143949d6f3b",
+  "Assets/Source/Mistrzowie/Arena2Premium/gold_Color.jpg": "99f046f8bcbdeab53401d018b0ba15c5bad6aa94fc7915cb9fa966c2e85d7990",
+  "Assets/Source/Mistrzowie/Arena2Premium/gold_Mask.png": "2075b8e36b790d22d0ce16fe608ac9453273f0f58c1df4dc4847620169e02e55",
+  "Assets/Source/Mistrzowie/Arena2Premium/gold_NormalGL.jpg": "db78d3651f1485f0e93f096e3686df3bc93120bb551744ce15f88581213d0387",
+  "Assets/Source/Mistrzowie/Arena2Premium/marble_Color.jpg": "16dca6f9fa63d9f39d232406fa089d2f16c6e2124565a6c6d5a66717e59518b8",
+  "Assets/Source/Mistrzowie/Arena2Premium/marble_Mask.png": "a47cbcd1493172df2fe3a1d4140b21070ae55b193601b3fe35556352e2dd5e9e",
+  "Assets/Source/Mistrzowie/Arena2Premium/marble_NormalGL.jpg": "09d3d799eca883c7652496f3145a622e95c9d5cb6706b3e72c291d49c01571f0",
+  "Assets/Source/Mistrzowie/Arena2Premium/mata.png": "4b98c9968212ebf87cff3ccd22a5394674f25ecd7bfc382fc297b852ff049473",
+  "Assets/Source/Mistrzowie/Arena2Premium/silver_Color.jpg": "7cb3726ab739e8b1a489a575c6d516f083b4e149c85542c91dd3dfb631bdba5d",
+  "Assets/Source/Mistrzowie/Arena2Premium/silver_Mask.png": "138f8f2b0345f3e10be28d11a189248d186f57d5c93e49c980c0a9345260a007",
+  "Assets/Source/Mistrzowie/Arena2Premium/silver_NormalGL.jpg": "ad4e9e6c38b64ca5ffe972573c7e86460cc46ae34b7657e532bf2e820443f0b1",
+  "Assets/Source/Mistrzowie/Arena2Premium/stone_Color.jpg": "8603d76f9a69e4b142e7a6b08f0de75f92641bdc018f3e4e08ecb5e0509a0c57",
+  "Assets/Source/Mistrzowie/Arena2Premium/stone_Mask.png": "a6071b7e18719f74ee3d0b40a0a095ce30cdeff4e66b180690e2bab4bcbb95cc",
+  "Assets/Source/Mistrzowie/Arena2Premium/stone_NormalGL.jpg": "f0bc5be4ceb93a3b15b8baa6a5a93a32751bc78c9f0f2a4cb7f469e614fadb57",
+  "Assets/Source/Mistrzowie/Arena2Premium/velvet_Color.jpg": "8387c7ceb49126ae56b8083d68e1dbc89f227b3127aa885f740a166751ece051",
+  "Assets/Source/Mistrzowie/Arena2Premium/velvet_Mask.png": "77e9d812b7ec2871adc5edea9bfd9b40b1a139c5b1ac3e1f06c73d5dcdb0b80f",
+  "Assets/Source/Mistrzowie/Arena2Premium/velvet_NormalGL.jpg": "4a90a74b80c8a9ca256f52cadc608292743278fff5096a86cbc48e41377ef8c1",
+  "Assets/Source/Mistrzowie/Arena2Premium/wire.png": "b4cdcf020bc79aefa9fae554d20fadd8f8e9984529c6fb63e2110695a64168e3",
+  "Assets/Source/Mistrzowie/Z935/H0.bytes": "a7e13fabca43e9400b92c958e9e628884b83d9bcb495c68e6bd71213f8726ced",
+  "Assets/Source/Mistrzowie/Z935/H1.bytes": "98ee095586a8a67e41eb7ad10f0f141b820f197e822c76307609811d20a5e495",
+  "Assets/Source/Mistrzowie/Z935/H2.bytes": "f4ea037264042da893b0e7c8861c025103bdd48493236ea79eba07e579509094",
+  "Assets/Source/Mistrzowie/Z935/H3.bytes": "45221f602b9ba82dade3b1acc25fa340be4a9e2f89f1f2498e31ba7714d8abbd",
+  "Assets/Source/Mistrzowie/Z935/Oak.jpg": "2216c170f33794ff8603e30c9b966d2fd1b2cae781a5fb5004af83eb514d1753",
+  "Assets/Source/Mistrzowie/Z935/P0.bytes": "8a8c405b16ef2f167889b93cc1518ab9bedde5316ff29016d6d2884187ed8307",
+  "Assets/Source/Mistrzowie/Z935/P1.bytes": "433dae36488aa204950aa44d13c9d48f33536597674cb64342e2d034020ed2f0",
+  "Assets/Source/Mistrzowie/Z935/P2.bytes": "fa12661318d27913e6af22d0f32e3ee9127ffe61114794f7f976c3d68c9b165c",
+  "Assets/Source/Mistrzowie/Z935/P3.bytes": "c5c57ef85b8940ba0f67c5fac6819b3862a47cdad03759e3c6ba24a7e3d3cf84",
+  "Assets/Source/Mistrzowie/Z935/ScreenH.png": "7c3f1ee4f09c62d042422d805b658471c4c1b7d9e025877a786e45d5cbaeb85b",
+  "Assets/Source/Mistrzowie/Z935/ScreenP.png": "6042468c288d65a816947a1902c23a8d182105b1373891749848191f8b00213e",
+  "Assets/Source/Mistrzowie/Z935/Signs.png": "e12176d240d9586978dbe2f30059ef66f2c165115f2a7f987dd9170ff2660cf3",
+  "Assets/Source/Mistrzowie/Z935/Weave.jpg": "8973c4d662d9d1e9c2c69251a3d4cc20ed923570c222135a79cd76c4f84d143b"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

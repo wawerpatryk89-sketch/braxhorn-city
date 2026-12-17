@@ -48,7 +48,7 @@ class ZR1(unittest.TestCase):
         self.assertNotIn("LizenySzpitala", SRC)
         self.assertNotIn("UslugaMistrzow", SRC)
         verify=(ED/"BraxChampionsZOsiedla.cs").read_text()
-        for name,floors in [("Szpital","0, 1, 2, 3"),("Policja","0, 1, 3")]:
+        for name,floors in [("Szpital","0, 1, 2, 3"),("Policja","0, 1, 2, 3")]:
             self.assertIn("BraxChampionsSzpitalPolicja."+name+", new[] { "+floors+" }",verify)
         self.assertIn("plac.Find(",verify)
         self.assertIn("BraxBuildQuality.Issue",verify)

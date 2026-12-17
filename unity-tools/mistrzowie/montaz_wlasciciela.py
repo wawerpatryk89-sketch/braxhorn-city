@@ -7,6 +7,7 @@ import tempfile
 from install_owner_media import PACKS, open_pack, sha256
 
 PACKAGES = {
+    'braxhorn-mistrzowie-a2-z935-1712': ('Assets/Source/Mistrzowie/Arena2Flora/', 'Assets/Source/Mistrzowie/Arena2Premium/', 'Assets/Source/Mistrzowie/Z935/'),
     'braxhorn-mistrzowie-prestige-1712': ('Assets/Braxhorn/Prestige/',),
     'braxhorn-mistrzowie-isola-v2-1712': ('Assets/Braxhorn/IsolaV2/',),
     'braxhorn-mistrzowie-plaza-v3-1712': ('Assets/Braxhorn/PlazaV3/',),
@@ -33,7 +34,7 @@ def restore():
             dest = project / name
             if (name in seen or not name.startswith(folders) or '..' in Path(name).parts
                     or not dest.resolve().is_relative_to(project.resolve()) or
-                    dest.suffix.lower() not in {'.glb', '.fbx', '.jpg', '.png', '.wav', '.mp3', '.mp4', '.ogg', '.jpeg', '.tga'}):
+                    dest.suffix.lower() not in {'.bytes', '.glb', '.fbx', '.jpg', '.png', '.wav', '.mp3', '.mp4', '.ogg', '.jpeg', '.tga'}):
                 raise ValueError('Nieprawidłowa ścieżka ' + name)
             seen.add(name)
             if not Path(str(dest)+'.meta').is_file():

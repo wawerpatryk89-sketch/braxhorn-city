@@ -82,10 +82,10 @@ ZBUDOWANE = [
     ("POLICJA", miejsce_uslug(POLICJA_SITE), teren_uslug(POLICJA_SITE), "BraxChampionsSzpitalPolicja (R1, parking Z935)"),
     # 7.12 the estate's octagon hall as Arena 2 on plot A2 (its paved plot; the avenue from Z330) and its boxing hall twice
     # (layout.HALE_SITES; BraxChampionsHale: the estate's interiors, new shells)
-    ("ARENA 2", (199.4, 230.6, 455.0, 478.5), (196.3, 233.7, 447.3, 480.8), "BraxChampionsHale (hala walk z osiedla, nowa bryła)"),
+    ("ARENA 2", (212.79, 275.21, 455, 501.97), (209.7, 278.3, 447.27, 504.29), "BraxChampionsHale (murowana hala z Blendera)"),
     ("BOKS 1", (1066.0, 1108.0, 749.0, 803.0), (1064.0, 1113.0, 746.28927, 806.28927), "BraxBoks1Montaz (sala bokserska, dwa ringi)"),
-    ("P", (183.9, 196.3, 447.3, 480.8), None, "BraxChampionsHale (parking Areny 2 + droga od Z330)"), ("", (187.5, 192.7, 347.0, 447.3), None, "BraxChampionsHale (droga do parkingu Areny 2)"),
-    ("P", (1082.5, 1113.0, 729.28927, 746.28927), None, "BraxChampionsHale (parking sali bokserskiej 1)"), ("P", (253.7, 266.1, 22.5, 53.0), None, "BraxChampionsHale (parking sali bokserskiej 2)"),
+    ("P", (191.7768, 209.6996, 447.2747, 504.2876), None, "BraxChampionsHale (parking Areny 2 + droga od Z330)"), ("", (197.1663, 204.3101, 347.0, 447.2747), None, "BraxChampionsHale (droga do parkingu Areny 2)"),
+    ("P", (1082.5, 1113.0, 729.28927, 746.28927), None, "BraxChampionsHale (parking sali bokserskiej 1)"), ("P", (253.7107, 271.6335, 22.5313, 53.0), None, "BraxChampionsHale (parking sali bokserskiej 2)"),
     ("BOKS 2", (219.4, 250.6, 24.8, 48.4), (216.3, 253.7, 22.5, 53.0), "BraxChampionsHale (sala bokserska z osiedla, nowa bryła)"),
     ("BANK\n+ KANTOR", (835.0, 850.5, 803.4, 826.6), (825.0, 945.0, 760.0, 870.0), "BraxChampionsBank (działka T01, owner 8.12)"),
 ]

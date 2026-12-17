@@ -50,6 +50,8 @@ public static class BraxChampionsSzpitalPolicja
         }
         Dzialka("Szpital", "SZPITAL MIEJSKI", SzpitalX0, 884f, 2);
         Dzialka("Policja", "KOMISARIAT POLICJI", PolicjaX0, 880f, 4);
+        BraxZ935Import.Ogrody(g, K);
+        BraxZ935Import.Sprawdz(g);
         Physics.SyncTransforms();
         Debug.Log("MISTRZOWIE_SZPITAL_POLICJA R1 " + Zbudowane + "/2 | Z935 | dwa parkingi");
         return g;
