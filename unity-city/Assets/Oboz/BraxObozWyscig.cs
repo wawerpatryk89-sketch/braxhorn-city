@@ -31,9 +31,6 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     AudioClip takt,start;
     public int Sygnal=>aktywny==this&&!zbieranie?ostatniSygnal:-1;
     public int NaLinii=>naMiejscu;
-#if UNITY_EDITOR
-    public bool UjecieStartu=>SeriaPlanu&&proba!=null&&proba.Czas<3f;
-#endif
     bool zapis,rekord,czekaNaDotyk;
     int partnerZObwodu=-1;
     int odnotowaneMety;

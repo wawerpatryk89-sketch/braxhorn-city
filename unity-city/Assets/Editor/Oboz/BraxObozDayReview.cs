@@ -169,6 +169,9 @@ public static class BraxObozDayReview
     static Quaternion cameraPreviousRotation;
     static bool cameraHasPrevious;
     static BraxObozTrainingStation activeStation;
+    static IBraxInterakcja activeInput;
+    static Vector3 approachPoint;
+    static float taskStarted, nextStep;
     static P activeTask;
     static Vector3 destination, lastNavigationPosition, assemblyPoint;
     static readonly NavMeshPath navigation = new NavMeshPath();
@@ -721,7 +724,7 @@ public static class BraxObozDayReview
         if (BraxObozPlan.Dzien != lastDay || BraxObozPlan.Oboz != lastCamp)
         {
             transitionDay = lastDay; transitionAt = Time.time; lastDay = BraxObozPlan.Dzien; lastCamp = BraxObozPlan.Oboz;
-            activeStation = null; activeVenue = null; venueEntryStep = 0; StopNavigation();
+            activeInput = null; activeStation = null; activeVenue = null; venueEntryStep = 0; StopNavigation();
         }
         if (transitionDay > 0)
         {
@@ -793,6 +796,22 @@ public static class BraxObozDayReview
             if (Time.time >= nextInput) { nextInput = Time.time + .45f; fight.Nacisniety((attackIndex++ % 3) == 0 ? BraxObozPrzyciski.K1 : BraxObozPrzyciski.P1); }
             return;
         }
+        if (activeInput != null && Time.time - taskStarted > 300f)
+            throw new InvalidOperationException("No completed attempt after 300 simulation seconds at " + activeTask + " on day " + lastDay);
+        if (BraxObozBieznia.Trwa)
+        { StopNavigation(); BraxObozBieznia.KrokKontroli(ref nextStep); return; }
+        if (BraxObozCwiczenie.Trwa)
+        { StopNavigation(); BraxObozCwiczenie.KrokKontroli(); return; }
+        if (BraxObozWahadlo.Trwa)
+        {
+            StopNavigation();
+            var bag = BraxObozWahadlo.Wybrana;
+            if (bag.Rozbujanie < bag.ProgRozbujania) bag.Uderz();
+            else if (bag.KierunekUniku != 0) bag.Unik(bag.KierunekUniku);
+            return;
+        }
+        if (BraxMinigra.TarczeTrwaja)
+        { StopNavigation(); BraxMinigra.CiosKontroli(); return; }
         if (BraxMinigra.Dobiera)
         {
             StopNavigation();
@@ -834,20 +853,18 @@ public static class BraxObozDayReview
         foreach (P task in tasks)
         {
             if (task == P.Petla || BraxObozPlan.Liga.UkonczylProbe(who, task, BraxObozPlan.Dzien) || !BraxObozPlan.MoznaWykonacProbe(who, task)) continue;
-            if (!activeStation || activeTask != task)
+            if (activeInput == null || activeTask != task)
             {
-                activeTask = task;
-                activeStation = scene.GetComponentsInChildren<BraxObozTrainingStation>(true).Where(s => TaskFor(s) == task)
-                    .OrderBy(s => (s.transform.position - player.transform.position).sqrMagnitude).FirstOrDefault();
-                if (!activeStation) throw new InvalidOperationException("No real station for " + task);
+                activeTask = task; taskStarted = Time.time;
+                activeInput = FindInput(task, out approachPoint);
+                activeStation = activeInput as BraxObozTrainingStation;
                 StopNavigation();
             }
-            var at = activeStation.maPunktSprzetu ? activeStation.punktSprzetu : activeStation.transform.position;
-            if (MoveTo(at - activeStation.kierunekSprzetu.normalized * (.95f * K), .9f))
-            { if (!string.IsNullOrEmpty(activeStation.Kontekst(player.transform.position))) activeStation.Wykonaj(player.transform.position); }
+            if (MoveTo(approachPoint, .65f) && !string.IsNullOrEmpty(activeInput.Kontekst(player.transform.position)))
+                activeInput.Wykonaj(player.transform.position);
             return;
         }
-        activeStation = null;
+        activeInput = null; activeStation = null;
         // Leaving the test player at a shared bike/bench reserves it forever.
         // Walk back toward this morning's observed assembly point until the
         // remaining athletes finish or the director takes control.
@@ -856,11 +873,57 @@ public static class BraxObozDayReview
         if (waiting && CurrentDay()?.controlAtAssembly == true) MoveTo(assemblyPoint, .9f * K);
         else StopNavigation();
     }
-    static int inputSide, attackIndex;
+    static int attackIndex;
+    static Vector3 PadApproach(BraxObozTarcze pads)
+    {
+        var spot = (pads.maty ?? Array.Empty<Transform>()).Where(m => m && m.gameObject.activeInHierarchy)
+            .Select(m => m.Find("Zawodnik")).Where(t => t)
+            .OrderBy(t => (t.position - player.transform.position).sqrMagnitude).FirstOrDefault();
+        if (!spot) throw new InvalidOperationException("No active pad mat with a player spot");
+        return spot.position;
+    }
+    static IBraxInterakcja FindInput(P task, out Vector3 approach)
+    {
+        if (task == P.Bieznia)
+        {
+            var belt = scene.GetComponentsInChildren<BraxObozBieznia>().FirstOrDefault(b => b.isActiveAndEnabled);
+            if (!belt) throw new InvalidOperationException("No active treadmill");
+            approach = belt.PodejscieDoProby;
+            return belt;
+        }
+        if (task == P.Uniki)
+        {
+            var bag = scene.GetComponentsInChildren<BraxObozWahadlo>()
+                .Where(b => b.isActiveAndEnabled && b.tryb == BraxObozWahadlo.Tryb.Uniki)
+                .OrderBy(b => (b.transform.position - player.transform.position).sqrMagnitude).FirstOrDefault();
+            if (!bag) throw new InvalidOperationException("No active dodge bag");
+            approach = new Vector3(bag.transform.position.x - K, player.transform.position.y, bag.transform.position.z);
+            return bag;
+        }
+        if (task == P.Lina || task == P.Skakanka || task == P.Drazek)
+        {
+            var kind = task == P.Lina ? BraxObozCwiczenie.Rodzaj.Lina :
+                task == P.Skakanka ? BraxObozCwiczenie.Rodzaj.Skakanka : BraxObozCwiczenie.Rodzaj.Drazek;
+            var e = scene.GetComponentsInChildren<BraxObozCwiczenie>()
+                .Where(c => c.isActiveAndEnabled && c.rodzaj == kind)
+                .OrderBy(c => (c.podejscie - player.transform.position).sqrMagnitude).FirstOrDefault();
+            if (!e) throw new InvalidOperationException("No active exercise for " + task);
+            approach = e.podejscie;
+            return e;
+        }
+        var station = scene.GetComponentsInChildren<BraxObozTrainingStation>()
+            .Where(s => s.isActiveAndEnabled && TaskFor(s) == task)
+            .OrderBy(s => (s.transform.position - player.transform.position).sqrMagnitude).FirstOrDefault();
+        if (!station) throw new InvalidOperationException("No real station for " + task);
+        var at = station.maPunktSprzetu ? station.punktSprzetu : station.transform.position;
+        approach = station.tarcze ? PadApproach(station.tarcze) : at - station.kierunekSprzetu.normalized * (.95f * K);
+        return station;
+    }
     static P TaskFor(BraxObozTrainingStation station)
     {
+        if (station.tarcze) return P.Tarcze;
         switch (BraxObozTrainingStation.Program(station.label).ruch)
-        { case "KETTLEBELL": return P.Kettle; case "PORECZE": return P.Porecze; case "BRZUSZKI": return P.Brzuszki; case "ROWER": return P.Rower;
+        { case "WYCISKANIE": return P.Wyciskanie; case "KETTLEBELL": return P.Kettle; case "PORECZE": return P.Porecze; case "BRZUSZKI": return P.Brzuszki; case "ROWER": return P.Rower;
           case "FALE": return P.Fale; case "STOPIEN": return P.Stopien; case "ROZGRZEWKA": return P.Rozgrzewka; default: return P.Plan; }
     }
     static void ValidateDay(Day d)
@@ -1158,7 +1221,7 @@ public static class BraxObozDayReview
                 approach = new Vector3(bag.transform.position.x - K, player.transform.position.y, bag.transform.position.z) });
         var pads = scene.GetComponentsInChildren<BraxObozTrainingStation>(true).FirstOrDefault(s => s.tarcze);
         if (!pads) throw new InvalidOperationException("No production pad station for camera review");
-        apparatus.Add(new Apparatus { id = "pads", kind = "Tarcze", pads = pads, approach = pads.tarcze.punktBraxa });
+        apparatus.Add(new Apparatus { id = "pads", kind = "Tarcze", pads = pads, approach = PadApproach(pads.tarcze) });
         foreach (BraxObozCwiczenie.Rodzaj kind in Enum.GetValues(typeof(BraxObozCwiczenie.Rodzaj)))
         {
             var exercise = scene.GetComponentsInChildren<BraxObozCwiczenie>(true).FirstOrDefault(e => e.rodzaj == kind);
@@ -1203,10 +1266,10 @@ public static class BraxObozDayReview
                 nextInput = Time.time + .25f; bool accepted = false;
                 if (a.bag)
                 {
-                    accepted = a.bag.tryb == BraxObozWahadlo.Tryb.Uniki && a.bag.Unik((inputSide++ & 1) == 0 ? -1 : 1);
+                    accepted = a.bag.KierunekUniku != 0 && a.bag.Unik(a.bag.KierunekUniku);
                     if (!accepted) accepted = a.bag.Uderz();
                 }
-                else if (a.pads) { for (int i = 0; i < 2; i++) if (a.pads.tarcze.GotowaDoCiosu(i)) { accepted = a.pads.tarcze.Uderz(i); break; } }
+                else if (a.pads) accepted = BraxMinigra.CiosKontroli();
                 else if (a.exercise.rodzaj == BraxObozCwiczenie.Rodzaj.Lina) { if (a.exercise.MozePrzechwycic) accepted = a.exercise.PrzechwytLiny(a.exercise.NastepnaLewa); }
                 else if (a.exercise.rodzaj == BraxObozCwiczenie.Rodzaj.Drazek)
                 {

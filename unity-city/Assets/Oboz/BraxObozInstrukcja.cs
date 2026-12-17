@@ -38,7 +38,7 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                 "Biegnij w tempie taśmy i jak najdłużej utrzymuj zielony zakres.",
                 "Naciśnij START, potem LEWY, aby uruchomić zegar. Naciskaj na zmianę LEWY / PRAWY. Na komputerze użyj A / D albo strzałek w lewo i w prawo.",
                 "Taśma zmienia tempo co 16 s. Utrzymuj biały znacznik w zielonym polu. Przy krawędzi próba się kończy. Po pauzie zacznij od LEWY.",
-                "Do zapisu potrzeba co najmniej 10 s od pierwszego kroku. Nie ma górnego limitu czasu. Przycisk STOP kończy próbę.",
+                "Do zapisu potrzeba co najmniej 10 s od pierwszego kroku. Zadanie dnia wymaga łącznie 10 s w zielonym polu w jednej próbie. STOP kończy próbę.",
                 "Liczy się czas w zielonym zakresie. Im dłużej utrzymasz tempo, tym lepiej. Liga przyjmuje wynik po wspólnym śniadaniu, do zatwierdzenia wyników dnia."+Liga);
             case Typ.Sprint:return new Profil(typ,"SPRINT · 100 M",
                 "Pokonaj 100 m szybciej od rywala.",
@@ -68,17 +68,17 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                 "Wykonaj cel aktualnego poziomu: "+BraxStatystyki.CelDrazka+" pełnych podciągnięć.",
                 "Najpierw PODSKOCZ, potem na zmianę PODCIĄGNIJ ↑ i OPUŚĆ ↓. Na komputerze: spacja, następnie strzałki góra / dół.",
                 "Zmieniaj fazę dopiero po zakończeniu ruchu. Powtórzenie liczy się po podciągnięciu i pełnym opuszczeniu. Przycisk ZEJDŹ kończy próbę.",
-                "Próba na liczbę powtórzeń; zegar mierzy czas ich wykonania.",
+                "Zegar mierzy czas serii. Po zejściu przed osiągnięciem celu zachowasz wynik częściowy, a zadanie pozostanie otwarte.",
                 "Zapis: liczba pełnych powtórzeń i czas. Więcej powtórzeń wygrywa, przy remisie krótszy czas."+Liga);
             case Typ.Skakanka:return new Profil(typ,"SKAKANKA · SERIA BEZ BŁĘDU",
                 "Zbuduj jak najdłuższą serię poprawnych skoków.",
                 "Obserwuj obrót linki i naciskaj SKOCZ w odpowiedniej chwili. Na komputerze: spacja. Jeden przycisk uruchamia jeden skok.",
                 "Linka musi przejść pod obiema stopami. Zaczepienie albo pominięcie skoku zeruje bieżącą serię. Udane skoki stopniowo zwiększają tempo.",
-                "Bez limitu. ZAKOŃCZ zapisuje próbę po bezpiecznym lądowaniu.",
+                "Bez limitu. Zadanie dnia wymaga serii 12 skoków bez błędu. ZAKOŃCZ zapisuje próbę po bezpiecznym lądowaniu.",
                 "Zapis lokalny: suma skoków i najlepsza seria. Liga porównuje najlepszą serię bez błędu; więcej jest lepiej."+Liga);
             case Typ.Uniki:return new Profil(typ,"GRUSZKA · UNIKI",
                 "Zalicz 12 prawidłowych uników przed wracającą gruszką.",
-                "Najpierw UDERZ, aby rozbujać gruszkę ponad czerwoną linię. Potem wybieraj UNIK L / UNIK P zgodnie z następnym poleceniem.",
+                "Najpierw UDERZ, aby rozbujać gruszkę ponad czerwoną linię. Kiedy gruszka wraca, naciśnij podświetloną strzałkę UNIK L / UNIK P.",
                 "Liczą się ruch głowy, właściwa strona i wystarczające rozbujanie. Trafienie gruszką, zła strona albo zbyt słabe rozbujanie to błąd. W razie potrzeby uderz ponownie.",
                 "Do 12 zaliczonych uników. ZAKOŃCZ wcześniej przerywa próbę.",
                 "Zapis po ukończeniu: 100 × uniki / (uniki + błędy). Wyższa skuteczność daje lepsze miejsce."+Liga);

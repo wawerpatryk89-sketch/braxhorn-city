@@ -85,7 +85,7 @@ public sealed class BraxObozPlanHud : MonoBehaviour
             bool znaleziono=false;
             for (int j = 0; j < BraxObozPlan.ZajeciaWymagane; j++)
             {
-                var p = BraxObozHarmonogram.Zadanie(t.zawodnik, BraxObozPlan.Dzien, j);
+                var p = t.ZadanieDnia(t.zawodnik, BraxObozPlan.Dzien, j);
                 bool ok = t.UkonczylProbe(t.zawodnik, p, BraxObozPlan.Dzien);
                 bool teraz=!ok&&!znaleziono&&BraxObozPlan.MoznaZapisacProbe(t.zawodnik,p);
                 if(teraz)znaleziono=true;

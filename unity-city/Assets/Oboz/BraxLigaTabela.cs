@@ -373,11 +373,21 @@ public sealed class BraxLigaTabela
             Wynik(i,p,v,dzien,t,true);
         }
     }
+    // Absent in existing saves (zero). Never rewrite a day already underway.
+    public int stacjeGraczaOdDnia;
+    bool PlanSterowanego(int kto, int dzien) =>
+        kto == zawodnik && stacjeGraczaOdDnia > 0 && dzien >= stacjeGraczaOdDnia;
+    public Proba ZadanieDnia(int kto, int dzien, int indeks) =>
+        BraxObozHarmonogram.Zadanie(kto, dzien, indeks, PlanSterowanego(kto, dzien));
+    public Proba[] ZadaniaDnia(int kto, int dzien) =>
+        BraxObozHarmonogram.Zadania(kto, dzien, PlanSterowanego(kto, dzien));
+    public int IndeksZadania(int kto, int dzien, Proba proba) =>
+        BraxObozHarmonogram.IndeksZadania(kto, dzien, proba, PlanSterowanego(kto, dzien));
     public int ZadaniaWykonane(int kto, int dzien)
     {
         int n = 0;
         for (int j = 0; j < BraxObozHarmonogram.LiczbaZadan(dzien); j++)
-            if (UkonczylProbe(kto, BraxObozHarmonogram.Zadanie(kto, dzien, j), dzien)) n++;
+            if (UkonczylProbe(kto, ZadanieDnia(kto, dzien, j), dzien)) n++;
         return n;
     }
     public bool WszyscyZadaniaWykonane(int dzien)

@@ -124,6 +124,20 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         active.Tick(Mathf.Max(0f,dt));return true;
     }
     public static void Przerwij(BraxGymPlayer player){if(active&&active.gracz==player)active.Stop();}
+#if UNITY_EDITOR
+    // Replay the same START, alternating taps and STOP as the on-screen controls.
+    // Never set the belt speed, the measured time or the journal from a review.
+    public Vector3 PodejscieDoProby => Center-Forward*(beltLength*.5f+.42f*K);
+    public static void KrokKontroli(ref float nastepny)
+    {
+        if(!active || active.gracz.Paused)return;
+        if(!active.running){active.Begin();nastepny=Time.time;}
+        if(active.matchedSeconds>=10f){active.Stop();return;}
+        if(Time.time<nastepny)return;
+        active.NacisnijKrok(active.rytm.NastepnaStrona);
+        nastepny+=1f/Mathf.Max(.5f,active.TempoDla(active.targetBeltSpeed));
+    }
+#endif
     public static void Pauza(BraxGymPlayer player)
     {
         if(active&&active.gracz==player&&active.running)
@@ -355,7 +369,7 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         if(seconds>=10f)
         {
             BraxObozPlan.Bieg(metryBiegu);
-            BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Bieznia,Mathf.RoundToInt(100f*matchedSeconds));
+            BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Bieznia,Mathf.FloorToInt(100f*matchedSeconds));
             BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
             BraxStatystyki.Dodaj(BraxStatystyki.Stat.Kondycja,Mathf.Min(6f,metres/30f)*Mathf.Clamp01(matchedSeconds/seconds));
         }

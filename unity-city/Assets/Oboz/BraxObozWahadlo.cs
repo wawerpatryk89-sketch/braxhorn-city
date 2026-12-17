@@ -404,6 +404,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     }
     bool GotowyDoUniku=>tryb==Tryb.Uniki&&aktywnaSeria==this&&!czekaNaKontakt&&pierwszeRozbujanie&&
         Rozbujanie>=ProgRozbujania&&!brax.CiosWToku&&falaGotowa&&!probaFali&&predkosc< -4f;
+    public int KierunekUniku=>GotowyDoUniku?oczekiwanyUnik:0;
     public bool Unik(int side)
     {
         if(!GotowyDoUniku||(side!=-1&&side!=1))return false;
@@ -760,14 +761,15 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         bool old=GUI.enabled;
         GUI.enabled=old&&GotowyDoAkcji;
         if(Przycisk(new Rect(r.center.x-h*.16f,r.yMax-h*.18f,h*.32f,h*.13f),"UDERZ",h))Uderz();
-        GUI.enabled=old&&GotowyDoUniku;
-        if(Przycisk(new Rect(r.xMin+h*.04f,r.yMax-h*.18f,h*.32f,h*.13f),"UNIK L",h))Unik(-1);
-        if(Przycisk(new Rect(r.xMax-h*.36f,r.yMax-h*.18f,h*.32f,h*.13f),"UNIK P",h))Unik(1);
+        int kierunek=KierunekUniku;
+        GUI.enabled=old&&kierunek!=0;
+        if(Przycisk(new Rect(r.xMin+h*.04f,r.yMax-h*.18f,h*.32f,h*.13f),"UNIK L",h,kierunek<0))Unik(-1);
+        if(Przycisk(new Rect(r.xMax-h*.36f,r.yMax-h*.18f,h*.32f,h*.13f),"UNIK P",h,kierunek>0))Unik(1);
         GUI.enabled=old;
     }
-    static bool Przycisk(Rect r,string napis,float h)
+    static bool Przycisk(Rect r,string napis,float h,bool podswietl=false)
     {
-        BraxGui.Pigulka(r,BraxGui.Ciemny);
+        BraxGui.Pigulka(r,GUI.enabled&&podswietl?BraxGui.AkcentCiemny:BraxGui.Ciemny);
         BraxObozPodpowiedzi.Klawisz(r,napis,BraxGui.Styl(Mathf.RoundToInt(h*.04f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
         return GUI.enabled&&BraxDotyk.Klik(r);
     }

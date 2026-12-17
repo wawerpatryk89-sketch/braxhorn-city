@@ -174,31 +174,34 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         // The alarm belongs to the cabin. The coach speaks only at assembly.
     }
 
-    public void OdprawBieg(int[] pierwsza,int rozgrzewka,int cien)
+    public void OdprawBieg(int[][] grupy)
     {
-        if(!odprawa||!liga||pierwsza==null||pierwsza.Length==0)return;
-        Dodaj(-1,-1,"TRENER","Zacznijmy od biegu.","");
-        foreach(int i in pierwsza)
+        if(!odprawa||!liga)return;
+        if(grupy==null||grupy.Length!=3){Przerwij();return;}
+        var przypisani=new HashSet<int>();
+        for(int g=0;g<grupy.Length;g++)
         {
-            if(BraxObozPlan.Liga.Imie(i)==BraxLigaTabela.Imiona[i]&&
-                BraxObozGlosy.MaNagranie(GlosOgniska,Wyroznieni[i]))
-                Dodaj(-1,i,GlosOgniska,Wyroznieni[i],"");
-            else Dodaj(-1,i,"TRENER",OgolnePolecenia[3],"");
+            if(grupy[g]==null||grupy[g].Length!=(g==2?2:4)){Przerwij();return;}
+            foreach(int i in grupy[g])
+                if(i<0||i>=BraxObozPlan.Liga.N||!przypisani.Add(i)){Przerwij();return;}
         }
-        int lider=pierwsza[0];
-        string profil=ProfilGlosu(lider);
-        Dodaj(lider,-1,profil,profil=="NYXA"?OdpowiedziKobiet[2]:OdpowiedziMezczyzn[2],"");
-        PolecenieGrupy(rozgrzewka,3,0);
-        PolecenieGrupy(cien,4,1);
+        // Names, instruction, then one response from the group. Keep the
+        // address through the whole exchange, including the leader's reply.
+        PolecenieGrupy(grupy[0],"Zacznijmy od biegu.",2);
+        PolecenieGrupy(grupy[1],OgolnePolecenia[3],0);
+        PolecenieGrupy(grupy[2],"BIJ SERIAMI!",1);
     }
-    void PolecenieGrupy(int kto,int polecenie,int odpowiedz)
+    void PolecenieGrupy(int[] grupa,string polecenie,int odpowiedz)
     {
-        if(BraxObozPlan.Liga.Imie(kto)==BraxLigaTabela.Imiona[kto]&&
-            BraxObozGlosy.MaNagranie(GlosOgniska,Wyroznieni[kto]))
-            Dodaj(-1,kto,GlosOgniska,Wyroznieni[kto],"");
-        Dodaj(-1,kto,"TRENER",OgolnePolecenia[polecenie],"");
-        string profil=ProfilGlosu(kto);
-        Dodaj(kto,-1,profil,profil=="NYXA"?OdpowiedziKobiet[odpowiedz]:OdpowiedziMezczyzn[odpowiedz],"");
+        foreach(int i in grupa)
+        {
+            if(BraxObozPlan.Liga.Imie(i)==BraxLigaTabela.Imiona[i])
+                Dodaj(-1,i,GlosOgniska,Wyroznieni[i],"");
+        }
+        int lider=grupa[0];
+        Dodaj(-1,lider,"TRENER",polecenie,"");
+        string profil=ProfilGlosu(lider);
+        Dodaj(lider,-1,profil,profil=="NYXA"?OdpowiedziKobiet[odpowiedz]:OdpowiedziMezczyzn[odpowiedz],"");
     }
 
     // The saved journal selects the speakers. No result card in the film.

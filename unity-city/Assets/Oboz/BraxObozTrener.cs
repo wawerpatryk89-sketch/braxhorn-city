@@ -125,10 +125,14 @@ public sealed partial class BraxObozTrener : MonoBehaviour
             odprawaLigi = true; napisGestu = "";
             StanTeraz = Stan.Mowi;
             rozmowy.RozpocznijZbiorke(transform, walka.liga, gracz);
-            var seria=BraxObozPlan.SeriaBiegu(0);
-            var pierwsza=new int[seria.Length];
-            for(int i=0;i<seria.Length;i++)pierwsza[i]=seria[i].uczestnik;
-            rozmowy.OdprawBieg(pierwsza,BraxObozPlan.SeriaBiegu(1)[0].uczestnik,BraxObozPlan.SeriaBiegu(2)[0].uczestnik);
+            var grupy=new int[BraxObozHarmonogram.SerieBiegu][];
+            for(int g=0;g<grupy.Length;g++)
+            {
+                var seria=BraxObozPlan.SeriaBiegu(g);
+                grupy[g]=new int[seria.Length];
+                for(int i=0;i<seria.Length;i++)grupy[g][i]=seria[i].uczestnik;
+            }
+            rozmowy.OdprawBieg(grupy);
             return;
         }
         bool obok = nyxa && MiejsceObok(out var p) && nyxa.Postaw(p, gracz.transform.position);

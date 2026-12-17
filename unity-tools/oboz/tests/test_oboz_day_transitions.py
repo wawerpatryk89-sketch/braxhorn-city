@@ -23,6 +23,50 @@ class CampTransitions(unittest.TestCase):
         cls.editor = source("Editor/Oboz/BraxObozTrainingSetup.cs")
         cls.review = source("Editor/Oboz/BraxObozDayReview.cs")
 
+    def test_review_can_find_every_prescribed_player_station(self):
+        schedule = (ASSETS / "Oboz/BraxObozHarmonogram.cs").read_text(encoding="utf-8")
+        daily = part(schedule, "P[,] StacjeGracza", "};")
+        tasks = re.findall(r"P\.(\w+)", daily)
+        self.assertEqual(len(tasks), 5 * 4)
+        resolvers = part(self.review, "static IBraxInterakcja FindInput(", "static void ValidateDay(")
+        for task in set(tasks):
+            self.assertRegex(resolvers, r"(?:task==|return)P\." + task + r"\b")
+        drive = part(self.review, "static void DriveDay()", "static void ValidateDay(")
+        for call in ("activeInput.Kontekst(", "activeInput.Wykonaj(", "BraxObozBieznia.KrokKontroli(",
+                     "BraxObozCwiczenie.KrokKontroli(", "BraxMinigra.CiosKontroli(", "bag.Unik(bag.KierunekUniku)"):
+            self.assertIn(call, drive)
+        for bypass in ("TravelTo(", "ZapiszProbe(", ".Wynik(", ".Zmierz(", "oczekiwanyUnik"):
+            self.assertNotIn(bypass, drive)
+
+    def test_review_uses_the_same_taps_and_dodge_cue_as_the_player(self):
+        def src(name):
+            return (ASSETS / ("Oboz/" + name + ".cs")).read_text(encoding="utf-8")
+        pads = part(src("BraxMinigra"), "public static bool CiosKontroli()", "#endif")
+        self.assertIn("instancja.WybierzCios(instancja.kombo[instancja.krok])", pads)
+        self.assertNotIn(".OcenCios(", pads)
+        self.assertNotIn(".Uderz(", pads)
+        bag = "".join(src("BraxObozWahadlo").split())
+        self.assertIn("KierunekUniku=>GotowyDoUniku?oczekiwanyUnik:0", bag)
+        self.assertIn('"UNIKL",h,kierunek<0))Unik(-1)', bag)
+        self.assertIn('"UNIKP",h,kierunek>0))Unik(1)', bag)
+        belt = src("BraxObozBieznia")
+        driver = part(belt, "public static void KrokKontroli(", "#endif")
+        self.assertIn("active.NacisnijKrok(active.rytm.NastepnaStrona)", driver)
+        self.assertIn("active.matchedSeconds>=10f", driver)
+        self.assertIn("Mathf.FloorToInt(100f*matchedSeconds)", belt)
+        exercise = part(src("BraxObozCwiczenie"), "public static void KrokKontroli(", "#endif")
+        for step in ("PrzechwytLiny(e.NastepnaLewa)", "NacisnijDrazek(!e.opuszczaDrazek)",
+                     "SkoczNaSkakance()", "ProsbaKoncaSkakanki()"):
+            self.assertIn(step, exercise)
+
+    def test_race_recording_includes_approach_and_entire_heat(self):
+        shot = part(self.director, "public string UjecieFilmu", "#endif")
+        self.assertIn('if(scenaDnia==Scena.DoBiegu||scenaDnia==Scena.Bieg)return"03_Start_"+(seriaBiegu+1);', shot)
+        self.assertNotIn("UjecieStartu", shot)
+        finish = part(self.director, "case Scena.Bieg:", "case Scena.DoStolu:")
+        self.assertLess(finish.index("if(BraxObozWyscig.Trwa)break;"), finish.index("UkonczylProbe("))
+        self.assertLess(finish.index("UkonczylProbe("), finish.index("Etap(Scena.Swobodnie)"))
+
     def test_meal_and_fire_reservations_follow_whole_group_acquisition(self):
         for start, end, acquire in (
             ("bool RozpocznijPodejscieDoPosilku(", "public static Vector3 PunktPoPosilku", "RozpocznijDrogiDnia(paths,q,doStolu:true)"),

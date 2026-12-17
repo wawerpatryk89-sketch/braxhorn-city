@@ -56,7 +56,9 @@ public sealed partial class BraxObozTrener
         {
             if(FilmPoranka)return "01_Pobudka";
             if(FilmOdprawy)return "02_Odprawa";
-            if(scenaDnia==Scena.DoBiegu||(scenaDnia==Scena.Bieg&&torDnia&&torDnia.UjecieStartu))
+            // Keep the recorder open from the walk to the lanes until the
+            // director has checked every finish, including NPC-only heats.
+            if(scenaDnia==Scena.DoBiegu||scenaDnia==Scena.Bieg)
                 return "03_Start_"+(seriaBiegu+1);
             return FilmWieczoru?"04_Ognisko":null;
         }
@@ -1249,15 +1251,18 @@ public sealed partial class BraxObozTrener
         for(int i=0;i<10;i++)srodek+=LigaDnia.Aktor(i).position*.1f;
         var os=Vector3.ProjectOnPlane(srodek-transform.position,Vector3.up).normalized;
         var bok=Vector3.Cross(Vector3.up,os);
-        int ujecie=czasSceny<2.6f?0:czasSceny<6.4f?1:2;
+        int rozmowca=rozmowy ? (rozmowy.MowiTrener ? rozmowy.Adresat : rozmowy.MowiZawodnik) : -1;
+        var rola=BraxObozHarmonogram.Rola(BraxObozPlan.Dzien,0,rozmowca);
+        int ujecie=(int)rola;
         if(kadrOdprawy!=ujecie){kadrOdprawy=ujecie;kadrDnia.Reset();}
         var b=new Bounds(transform.position+Vector3.up*1.10f*K,new Vector3(.82f,1.95f,.82f)*K);
-        if(ujecie!=1)
+        for(int i=0;i<10;i++)
         {
-            for(int i=0;i<10;i++)b.Encapsulate(new Bounds(LigaDnia.Aktor(i).position+Vector3.up*K,new Vector3(.84f,2f,.84f)*K));
+            if(rola!=BraxObozHarmonogram.RolaSerii.Brak && BraxObozHarmonogram.Rola(BraxObozPlan.Dzien,0,i)!=rola)continue;
+            b.Encapsulate(new Bounds(LigaDnia.Aktor(i).position+Vector3.up*K,new Vector3(.84f,2f,.84f)*K));
         }
         var pref=ujecie==0?os+bok*.49f+Vector3.up*.44f:
-            ujecie==1?os+bok*.31f+Vector3.up*.11f:-os+bok*.80f+Vector3.up*.30f;
+            -os+bok*.80f+Vector3.up*.30f;
         kadrDnia.Show(gracz,b,pref,null,.78f,2.3f*K,usableGui:BraxGui.BezpiecznyProstokat());
     }
     void KameraDnia()

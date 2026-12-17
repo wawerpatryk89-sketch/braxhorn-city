@@ -124,22 +124,37 @@ static class CampScheduleSimulation
         int first = Plan.Liga.historia.Count;
         Check(!Plan.ZapiszProbe(Plan.Liga.zawodnik, P.Petla, 9000, 0, true), "never fabricate player lap");
         Check(Plan.Liga.historia.Count == first, "rejected measurement leaves history intact");
-        if (!Plan.DzienTurniejowy) Check(!Plan.MoznaWykonacProbe(0, BraxObozHarmonogram.Zadanie(0, Plan.Dzien, 1)), "breakfast before first tasks");
+        int player = Plan.Liga.zawodnik;
+        if (!Plan.DzienTurniejowy) Check(!Plan.MoznaWykonacProbe(player, Plan.Zadania(player)[1]), "breakfast before first tasks");
         Eat(Meal.Sniadanie);
     }
     static void TaskBlock(int first, int last)
     {
         for (int who = 0; who < 10; who++) for (int index = first; index <= last; index++)
         {
-            var p = BraxObozHarmonogram.Zadanie(who, Plan.Dzien, index);
-            Check(Plan.ZapiszProbe(who, p, 100), "completed physical task accepted");
+            var p = Plan.Zadania(who)[index];
+            Check(Plan.ZajeciaWymagane==5 && Plan.Liga.IndeksZadania(who,Plan.Dzien,p)==index,"journal and current schedule agree");
+            if (who != Plan.Liga.zawodnik)
+                Check(p == BraxObozHarmonogram.Zadanie(who, Plan.Dzien, index), "NPC only gets a supported controller");
+            if (index < 4) Check(!Plan.MoznaWykonacProbe(who,Plan.Zadania(who)[index+1]), "no skipping the current task");
+            if (p == P.Drazek || p == P.Skakanka || p == P.Bieznia)
+            {
+                Check(p == P.Drazek ? Plan.ZapiszProbeCzesciowa(p, 1, 230) :
+                    Plan.ZapiszProbe(who,p,p == P.Bieznia ? 999 : 11), "partial result recorded");
+                Reload();
+                Check(Plan.ZadaniaWykonane(who)==index && !Plan.Liga.UkonczylProbe(who,p,Plan.Dzien) &&
+                    Plan.Liga.MiejscaDnia(p,Plan.Dzien)[who]==0 && Plan.Liga.historia.Last().nieukonczona,
+                    "partial attempt persists without advancement or daily rank");
+            }
+            Check(Plan.ZapiszProbe(who, p, p==P.Bieznia ? 1000 : p==P.Skakanka ? 12 : p==P.Drazek ? 8 : 100,
+                p==P.Drazek ? 1800 : 0) && Plan.ZadaniaWykonane(who)==index+1, "completed physical task accepted");
         }
     }
     static void Training()
     {
         TaskBlock(1, 2);
         Check(!Plan.MoznaSparowac, "first two tasks do not unlock sparring");
-        Check(!Plan.MoznaWykonacProbe(0, BraxObozHarmonogram.Zadanie(0, Plan.Dzien, 3)), "lunch before second tasks");
+        Check(!Plan.MoznaWykonacProbe(Plan.Liga.zawodnik, Plan.Zadania(Plan.Liga.zawodnik)[3]), "lunch before second tasks");
         Eat(Meal.Obiad); TaskBlock(3, 4);
         Check(Plan.WszyscyZadaniaWykonane && Plan.MoznaSparowac, "all ten complete five tasks before any sparring");
         var pairs = Plan.Liga.PozostaleSparingi(Plan.Dzien);
@@ -187,9 +202,13 @@ static class CampScheduleSimulation
     static void Week(int player, int mode)
     {
         New(player);
+        var weekly = new HashSet<P>();
         for (int day = 1; day <= 7; day++)
         {
             Check(Plan.Dzien == day, "calendar order"); Morning();
+            var tasks = Plan.Zadania(player);
+            Check(tasks[0]==P.Petla && tasks.Distinct().Count()==(day<6?5:1), "selected athlete has a distinct set");
+            weekly.UnionWith(tasks);
             if (day < 6) Training();
             else
             {
@@ -216,6 +235,9 @@ static class CampScheduleSimulation
         }
         Check(Plan.Oboz == 2 && Plan.Liga.zawodnik == player && Plan.Poprzednia.TurniejZakonczony, "archive and selected athlete survive the next camp");
         Check(Plan.Poprzednia.historia.Count(w => w.proba == P.Sparing) == 50, "fifty sparrings over the camp");
+        Check(new[]{P.Tarcze,P.Bieznia,P.Skakanka,P.Lina,P.Drazek,P.Uniki,P.Wyciskanie,P.Rower,P.Porecze}.All(weekly.Contains),
+            "required equipment for every selectable athlete");
+        Check(Plan.Liga.stacjeGraczaOdDnia==1, "new camp retains the full schedule");
     }
     static void Migration()
     {
@@ -230,6 +252,11 @@ static class CampScheduleSimulation
         Check(!Plan.PoranekZakonczony && !Plan.TablicaPrzyjeta && !Plan.OgniskoZakonczone, "migration does not fabricate unseen daily checkpoints");
         Check(!Plan.Liga.UkonczylProbe(3, P.Worki, 3) && Plan.Liga.Surowy(3, P.Worki) == 25, "partial old hit counter retains score without fabricating a completed task");
         Plan.ZakonczPoranek(); Reload(); Check(Plan.PoranekZakonczony && Plan.Liga.Surowy(3, P.Kettle) == 140, "resume does not wipe earlier work");
+        Check(Plan.Zadania(3).SequenceEqual(BraxObozHarmonogram.Zadania(3,3)), "old day keeps assignments");
+        for (int i=0;i<10;i++) Check(Plan.ZapiszProbe(i,P.Petla,10500+i),"legacy lap");
+        Eat(Meal.Sniadanie); Training(); Evening();
+        Check(Plan.Liga.stacjeGraczaOdDnia==4 && Plan.Zadania(3).Contains(P.Wyciskanie) &&
+            Plan.Liga.ZadaniaDnia(3,3).SequenceEqual(BraxObozHarmonogram.Zadania(3,3)), "switch at dawn without rewriting past days");
         New(); previous = new BraxLigaTabela { formatTurnieju = 1 };
         foreach (var m in previous.PozostaleWalki(6).Take(5).ToArray())
             Check(previous.ZapiszWalke(m.id, 2, 0, m.zawodnikA != previous.zawodnik && m.zawodnikB != previous.zawodnik), "legacy tournament fixture");

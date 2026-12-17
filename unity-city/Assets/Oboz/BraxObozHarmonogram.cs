@@ -7,6 +7,16 @@ public static class BraxObozHarmonogram
     public const int Zawodnikow = 10, ZadaniaTreningowe = 5, SerieBiegu = 3;
     static readonly P[] Obwod = { P.Kettle, P.Porecze, P.Brzuszki, P.Rower, P.Fale,
         P.Stopien, P.Rozgrzewka };
+    // Only the controlled athlete has input, a partner for pads and access
+    // to the single measured treadmill. NPCs keep their physical circuits.
+    // Two stations before lunch, two after. The shared lap is always first.
+    static readonly P[,] StacjeGracza = {
+        { P.Kettle, P.Porecze, P.Brzuszki, P.Rower },
+        { P.Bieznia, P.Tarcze, P.Drazek, P.Skakanka },
+        { P.Lina, P.Uniki, P.Rower, P.Fale },
+        { P.Skakanka, P.Wyciskanie, P.Stopien, P.Tarcze },
+        { P.Rozgrzewka, P.Uniki, P.Bieznia, P.Drazek }
+    };
 
     [Serializable] public sealed class StartBiegu
     {
@@ -21,21 +31,23 @@ public static class BraxObozHarmonogram
     }
 
     public static int LiczbaZadan(int dzien) => dzien >= 1 && dzien <= 5 ? 5 : dzien <= 7 && dzien >= 6 ? 1 : 0;
-    public static P Zadanie(int kto, int dzien, int indeks)
+    public static P Zadanie(int kto, int dzien, int indeks, bool sterowany = false)
     {
         if (kto < 0 || kto >= Zawodnikow || indeks < 0 || indeks >= LiczbaZadan(dzien)) return P.Plan;
-        return indeks == 0 ? P.Petla : Obwod[(kto * 2 + (dzien - 1) * 4 + indeks - 1) % Obwod.Length];
+        if (indeks == 0) return P.Petla;
+        if (sterowany) return StacjeGracza[dzien - 1, indeks - 1];
+        return Obwod[(kto * 2 + (dzien - 1) * 4 + indeks - 1) % Obwod.Length];
     }
-    public static P[] Zadania(int kto, int dzien)
+    public static P[] Zadania(int kto, int dzien, bool sterowany = false)
     {
         if (kto < 0 || kto >= Zawodnikow) return new P[0];
         var proby = new P[LiczbaZadan(dzien)];
-        for (int i = 0; i < proby.Length; i++) proby[i] = Zadanie(kto, dzien, i);
+        for (int i = 0; i < proby.Length; i++) proby[i] = Zadanie(kto, dzien, i, sterowany);
         return proby;
     }
-    public static int IndeksZadania(int kto, int dzien, P proba)
+    public static int IndeksZadania(int kto, int dzien, P proba, bool sterowany = false)
     {
-        for (int i = 0; i < LiczbaZadan(dzien); i++) if (Zadanie(kto, dzien, i) == proba) return i;
+        for (int i = 0; i < LiczbaZadan(dzien); i++) if (Zadanie(kto, dzien, i, sterowany) == proba) return i;
         return -1;
     }
     public static StartBiegu[] SeriaBiegu(int dzien, int seria)

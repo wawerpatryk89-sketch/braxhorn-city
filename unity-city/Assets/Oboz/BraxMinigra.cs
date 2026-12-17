@@ -58,6 +58,14 @@ public sealed class BraxMinigra : MonoBehaviour
     int wybranyCios = -1;
     public static bool TarczeTrwaja => Trwa && instancja.rodzaj == Rodzaj.Tarcze;
     public static int ProbaTarcz => TarczeTrwaja ? instancja.proby : -1;
+#if UNITY_EDITOR
+    public static bool CiosKontroli()
+    {
+        if(!TarczeTrwaja||instancja.krok<0||instancja.czekaNaCios||instancja.trafienieOkna)return false;
+        instancja.WybierzCios(instancja.kombo[instancja.krok]);
+        return instancja.czekaNaCios;
+    }
+#endif
 
     public static void PodepnijTarcze(BraxObozTarcze scena)
     {

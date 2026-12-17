@@ -29,7 +29,7 @@ class SharedStationWait(unittest.TestCase):
     def test_review_walks_back_only_while_waiting_for_the_group(self):
         src = (ASSETS / "Editor/Oboz/BraxObozDayReview.cs").read_text(encoding="utf-8")
         self.assertIn("assemblyPoint=player.transform.position;", src)
-        drive = src.split("static void DriveDay()", 1)[1].split("static int inputSide", 1)[0]
+        drive = src.split("static void DriveDay()", 1)[1].split("static int attackIndex", 1)[0]
         wait = drive.split("foreach (P task in tasks)", 1)[1]
         self.assertIn("!BraxObozPlan.WszyscyZadaniaWykonane", wait)
         self.assertIn("!BraxObozPlan.WszyscyPoPierwszychZadaniach", wait)

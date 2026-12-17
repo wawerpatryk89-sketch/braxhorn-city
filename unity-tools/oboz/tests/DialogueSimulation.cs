@@ -533,20 +533,33 @@ static partial class DialogueSimulation
         Test(AudioSource.maximumConcurrent == 1, "no overlapping speech");
         Test(c.conversation.Napis == "" && !c.conversation.OdprawaTrwa, "briefing clears after final reply");
 
+        int[][] Groups(int offset) => new[]{0,4,8}.Select(start=>Enumerable.Range(start,start==8?2:4)
+            .Select(i=>(i+offset)%10).ToArray()).ToArray();
+        for(int day=1;day<=7;day++)
+        {
+            c = Create(tableAudio:true);
+            var groups=Groups(3*(day-1));
+            c.conversation.OdprawBieg(groups); Drain(c);
+            Test(AudioSource.starts.Count==17 && AudioSource.maximumConcurrent==1,"ten names and three exchanges");
+            var commands=new[]{"Zacznijmy od biegu.","PRACA NÓG!","BIJ SERIAMI!"};
+            int line=1;
+            for(int g=0;g<3;g++)
+            {
+                foreach(int i in groups[g])
+                    Test(AudioSource.starts[line++]=="TRENER:OGNISKO_TRENER|"+BraxObozRozmowy.Wyroznieni[i],"all participants addressed in order");
+                Test(AudioSource.starts[line++]=="TRENER:TRENER|"+commands[g],"instruction matches activity");
+                Test(AudioSource.starts[line++].StartsWith(BraxLigaTabela.Id[groups[g][0]]+":"),"actual group leader replies");
+            }
+            Call(c.voices,"OnDestroy");
+            Test(c.conversation.OdprawaZakonczona,"natural end confirms assembly");
+        }
         c = Create(tableAudio:true);
-        c.conversation.OdprawBieg(new[]{0,1,2,3},4,8); Drain(c);
-        Test(AudioSource.starts.Count==13 && AudioSource.starts[1].EndsWith("|Zacznijmy od biegu."),"real opening instruction");
-        for(int i=0;i<4;i++)
-            Test(AudioSource.starts[2+i]=="TRENER:OGNISKO_TRENER|"+BraxObozRozmowy.Wyroznieni[i],"called by name in lane order");
-        Test(AudioSource.starts[6].StartsWith("BRAX:") && AudioSource.starts[7].EndsWith("|"+BraxObozRozmowy.Wyroznieni[4]) &&
-             AudioSource.starts[8].EndsWith("|PRACA NÓG!") && AudioSource.starts[9].StartsWith("BULDOG:") &&
-             AudioSource.starts[10].EndsWith("|"+BraxObozRozmowy.Wyroznieni[8]) &&
-             AudioSource.starts[11].EndsWith("|ODDYCHAJ PRZY CIOSIE!") && AudioSource.starts[12].StartsWith("PITBULL:") &&
-             AudioSource.maximumConcurrent==1,"three groups answer in turn");
+        var duplicate=Groups(0);duplicate[2][1]=0;
+        c.conversation.OdprawBieg(duplicate);Drain(c);
+        Test(!c.conversation.OdprawaZakonczona && AudioSource.starts.Count==0,"duplicate cannot leave one athlete unassigned");
         Call(c.voices,"OnDestroy");
-        Test(c.conversation.OdprawaZakonczona,"natural end confirms assembly");
         c = Create(tableAudio:true);
-        c.conversation.OdprawBieg(new[]{0,1,2,3},4,8);
+        c.conversation.OdprawBieg(Groups(0));
         c.league.actors[4].gameObject.activeInHierarchy=false;
         Drain(c);
         Test(!c.conversation.OdprawaZakonczona,"lost actor cannot finish briefing");

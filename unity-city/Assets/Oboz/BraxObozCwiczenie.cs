@@ -17,6 +17,27 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     public LineRenderer skakanka;
 
     public static bool Trwa => aktywne;
+#if UNITY_EDITOR
+    public static void KrokKontroli()
+    {
+        var e=aktywne;
+        if(!e||e.gracz.Paused)return;
+        if(e.Lina)
+        {
+            if(e.MozePrzechwycic)e.PrzechwytLiny(e.NastepnaLewa);
+        }
+        else if(e.Drazek)
+        {
+            if(!e.PodskoczDoDrazka())e.NacisnijDrazek(!e.opuszczaDrazek);
+        }
+        else if(e.Skakanka)
+        {
+            if(e.NajlepszaSeriaSkakanki>=12){e.ProsbaKoncaSkakanki();return;}
+            float doSkoku=(e.fazaSkokuSkakanki-e.FazaSkakanki)*e.okresSkakanki;
+            if(doSkoku>=0f&&doSkoku<=.10f)e.SkoczNaSkakance();
+        }
+    }
+#endif
     static BraxObozCwiczenie aktywne;
     public static void Przerwij(BraxGymPlayer player){if(aktywne&&aktywne.gracz==player)aktywne.Zwolnij();}
     Transform lewa, prawa, stopaL, stopaP, biodra;
@@ -871,8 +892,14 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
                 Zwolnij();return;
             }
             BraxStatystyki.ZuzyjEnergie(BraxStatystyki.KosztTreningu);
-            if(powtorzenia>0)BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Drazek,powtorzenia,Mathf.RoundToInt((czasTestuDrazka+karaDrazka)*100));
-            if(ukonczono)BraxObozPlan.Stanowisko(1f,BraxLigaTabela.Proba.Drazek);
+            int czasSetne=Mathf.RoundToInt((czasTestuDrazka+karaDrazka)*100);
+            if(ukonczono && powtorzenia>=celDrazka)
+            {
+                BraxObozPlan.Zmierz(BraxLigaTabela.Proba.Drazek,powtorzenia,czasSetne);
+                BraxObozPlan.Stanowisko(1f,BraxLigaTabela.Proba.Drazek);
+            }
+            else if(powtorzenia>0)
+                BraxObozPlan.ZapiszProbeCzesciowa(BraxLigaTabela.Proba.Drazek,powtorzenia,czasSetne);
             string wynik=BraxStatystyki.ZapiszDrazek(powtorzenia,czasTestuDrazka+karaDrazka,poziomDrazka,ukonczono);
             Debug.Log("BRAXHORN_OBOZ_DRAZEK "+wynik);
             BraxSport.Pokaz(wynik,5f);
