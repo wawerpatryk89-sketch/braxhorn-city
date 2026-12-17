@@ -21,7 +21,7 @@ public static class BraxObozDayReview
     const string Session = "Braxhorn.Camp.DayReview";
     const float K = BraxObozZawodnik.K;
     const BindingFlags ReadFlags = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
-    static readonly string[] PrefKeys = { BraxObozPlan.Klucz, BraxStatystyki.Klucz };
+    static readonly string[] PrefKeys = { BraxObozPlan.Klucz, BraxObozPlan.KopiaPlanu, BraxStatystyki.Klucz };
     static string Output => Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/CampDayReview"));
 
     [Serializable] public sealed class Check
@@ -44,6 +44,8 @@ public static class BraxObozDayReview
         public int day;
         public string status = "incomplete";
         public bool controlAtAssembly, raceRequested, alarmObserved;
+        public float dawnCabinIntensity, fireIntensity;
+        public int dawnPathLights, eveningPathLights;
         public Vector3[] assemblyTargets = Array.Empty<Vector3>(), assemblyArrivals = Array.Empty<Vector3>();
         public int[] morningLegs=new int[10], nightLegs=new int[10];
         public bool tenInBed, fadeSeen, energyRestored, nextAlarm;
@@ -101,6 +103,7 @@ public static class BraxObozDayReview
         public bool editorCompiled, playModeTested, fullDayCompleted, fullCampCompleted;
         public bool apkBuilt, phoneTested, appearanceApproved, hudAppearanceApproved;
         public float simulationSeconds, wallSeconds, simulationStep = .05f;
+        public string movieFailure="", movieMethod="";
         public string inputMethod = "Production input handlers; physical joystick navigation; no result injection";
         public string cameraMethod = "Production player.view; targetTexture only during explicit capture after normal LateUpdate";
         public string hudMethod = "ScreenCapture requests recorded separately; RenderTexture does not include or validate IMGUI";
@@ -190,7 +193,8 @@ public static class BraxObozDayReview
     {
         if (!Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)
             throw new InvalidOperationException("Camp day review requires an isolated batch Editor");
-        string sha = Environment.GetEnvironmentVariable("GITHUB_SHA") ?? "";
+        string sha = Environment.GetEnvironmentVariable("GITHUB_SHA");
+        if(string.IsNullOrEmpty(sha))sha=Argument("-campSourceSha","");
         if (sha.Length != 40 || sha.Any(c => !Uri.IsHexDigit(c)))
             throw new InvalidOperationException("Camp review requires the exact CI source SHA");
         string scope = Argument("-campReviewScope", "day");
@@ -199,6 +203,8 @@ public static class BraxObozDayReview
         report = new Report { commit = sha, scope = scope, requestedDays = scope == "week" ? 7 : 1,
             unity = Application.unityVersion, scene = BraxObozActors.ScenePath,
             startedUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture), editorCompiled = true };
+        if(scope=="day"&&Argument("-campMovies","0")=="1")
+            report.movieMethod="Production camera without IMGUI, original mixed sound, 30 fps";
         SessionState.SetString(Session + ".scope", scope);
         SessionState.SetString(Session + ".result", "incomplete");
         SessionState.SetString(Session + ".deadline", DateTime.UtcNow.AddMinutes(scope == "week" ? 180 : 120).ToString("o"));
@@ -312,6 +318,21 @@ public static class BraxObozDayReview
                 return;
             }
             clock = coach.GetComponent<BraxObozPoraDnia>();
+            if(mode=="day"&&!string.IsNullOrEmpty(report.movieMethod)&&string.IsNullOrEmpty(report.movieFailure))
+            {
+                try
+                {
+                    string shot=BraxObozPlan.Oboz==initialCamp&&BraxObozPlan.Dzien==1?coach.UjecieFilmu:null;
+                    BraxObozFilm.ReviewFrame(coach,Output,shot);
+                }
+                catch(Exception ex)
+                {
+                    // Continue to measure the day even if the movie cannot be supplied.
+                    report.movieFailure=ex.ToString();
+                    try{BraxObozFilm.AbortReview();}catch(Exception cleanup){report.movieFailure+="\n"+cleanup;}
+                    Save();
+                }
+            }
             if (!menuVerified) { InventoryMenuTextures(); menuVerified = true; Save(); }
             if (Time.frameCount - readyFrame >= 4 && report.quality.Count == 0) RecordQuality("startup-after-four-frames", Time.frameCount - readyFrame);
             if (mode == "day" && league.enabled && !dayScopeDone)
@@ -320,27 +341,26 @@ public static class BraxObozDayReview
             { nextSample = Time.time + .25f; ObserveDay(); }
             if (Time.time >= nextSave) { nextSave = Time.time + 5f; Save(); }
             if (mode == "day") DriveDay();
-            else if (mode == "wait-camera-morning")
-            {
-                if (BraxObozPlan.PoranekZakonczony)
-                {
-                    // This starts only after the requested day(s) and the next
-                    // 05:00 have been observed. OnDisable normally releases
-                    // the director's scene ownership; no Plan flag is set here.
-                    coach.enabled = false; league.ZatrzymajZajecia(); league.ZatrzymajWalkiDnia();
-                    BraxObozInstrukcja.Przerwij(player);
-                    if (BraxObozWyscig.Trwa) throw new InvalidOperationException("The next day race started before the isolated camera fixture acquired an idle player");
-                    StopNavigation(); mode = "quality"; qualityIndex = -1; qualityFrame = Time.frameCount;
-                    report.events.Add(new EventRecord { day = BraxObozPlan.Dzien, camp = BraxObozPlan.Oboz,
-                        time = Time.time, stage = "Isolated camera checks after natural day completion; director suspended" });
-                }
-            }
             else if (mode == "quality") DriveQuality();
             else if (mode == "cameras") DriveCameras();
         }
         catch (Exception ex) { Finish("failed", ex.ToString()); }
     }
 
+    static void BeginCameraFixture()
+    {
+        // Stop the camp at the observed alarm, before the next briefing.
+        // Only the isolated camera fixture starts at the previous assembly
+        // position. Its movement and results are outside the scored day.
+        coach.enabled = false; league.ZatrzymajZajecia(); league.ZatrzymajWalkiDnia();
+        BraxObozInstrukcja.Przerwij(player);
+        if (BraxObozWyscig.Trwa || league.ScenaDnia || !player.body || !player.body.enabled)
+            throw new InvalidOperationException("Director did not release control at the next alarm");
+        StopNavigation(); player.TravelTo(assemblyPoint);
+        mode = "quality"; qualityIndex = -1; qualityFrame = Time.frameCount;
+        report.events.Add(new EventRecord { day = BraxObozPlan.Dzien, camp = BraxObozPlan.Oboz,
+            time = Time.time, stage = "Isolated camera checks from saved assembly position. Day director suspended at 05:00" });
+    }
     static Day CurrentDay()
     {
         if (BraxObozPlan.Oboz != initialCamp || BraxObozPlan.Dzien > report.requestedDays) return null;
@@ -504,6 +524,12 @@ public static class BraxObozDayReview
     }
 
     static string DirectorStage() => Read<object>(coach, "scenaDnia").ToString();
+    static int CountLitPaths()
+    {
+        return scene.GetComponentsInChildren<BraxObozLocalLight>(false).Count(g =>
+            g.zmierzch && g.isActiveAndEnabled && g.source && g.source.isActiveAndEnabled &&
+            g.source.intensity > .001f && g.source.range > 0f);
+    }
     static void ObserveDay()
     {
         if (!clock || !league.enabled) return;
@@ -526,6 +552,9 @@ public static class BraxObozDayReview
         {
             var alarm=Read<AudioSource>(coach,"budzik");
             d.alarmObserved|=alarm&&alarm.isPlaying;
+            var lamp=Read<Light>(coach,"lampaDomku");
+            if(lamp&&lamp.isActiveAndEnabled&&lamp.range>0f)
+                d.dawnCabinIntensity=Mathf.Max(d.dawnCabinIntensity,lamp.intensity);
         }
         if(stage=="Odprawa"&&league.OsobNaMiejscu==10&&league.ScenaDnia&&
             player.BlokadaObozu&&player.body&&!player.body.enabled)
@@ -534,6 +563,15 @@ public static class BraxObozDayReview
             d.controlAtAssembly=true;
         }
         d.morning |= BraxObozPlan.PoranekZakonczony; d.board |= BraxObozPlan.TablicaPrzyjeta; d.campfire |= BraxObozPlan.OgniskoZakonczone;
+        if(stage=="DoZbiorki"&&d.dawnPathLights==0&&clock.Godzina<6f)d.dawnPathLights=CountLitPaths();
+        if((stage=="DoOgniska"||stage=="Ognisko")&&clock.Godzina>=20.5f)
+        {
+            if(d.eveningPathLights==0)d.eveningPathLights=CountLitPaths();
+            var fire=Read<BraxChampionsOgniskoMigotanie>(clock,"blaskOgniska");
+            var glow=fire?fire.GetComponent<Light>():null;
+            if(glow&&glow.isActiveAndEnabled&&glow.range>0f)
+                d.fireIntensity=Mathf.Max(d.fireIntensity,glow.intensity);
+        }
         d.nightObserved |= stage == "Ognisko" && clock.Godzina >= 20.5f;
         if (!d.seatedAtFire && stage == "Ognisko") d.seatedAtFire = TenActorsOnFireSeats();
         d.automaticResultExit |= d.finalResultSeen && !fight.Aktywna && !fight.WynikNaEkranie;
@@ -742,7 +780,11 @@ public static class BraxObozDayReview
                 report.fullCampCompleted = report.requestedDays == 7 && report.completedDays == 7 && report.allVenueSamples;
                 Capture("next-morning", "05-00-after-day-" + transitionDay, 1280, 720, DayTargets("SenPoranny"));
                 if (transitionDay == report.requestedDays)
-                { dayScopeDone = true; mode = "wait-camera-morning"; Mark("day-scenario", "pass", "Completed requested days through actual sleep and next 05:00"); }
+                {
+                    dayScopeDone = true;
+                    Mark("day-scenario", "pass", "Completed requested days through actual sleep and next 05:00");
+                    BeginCameraFixture();
+                }
                 transitionDay = 0; Save(); return;
             }
             if (Time.time - transitionAt > 30f) Finish("failed", "Day changed without presenting the next 05:00 morning");
@@ -942,13 +984,15 @@ public static class BraxObozDayReview
             "day-" + d.day + "-automatic-meals", "Breakfast, lunch and dinner completed in sequence with no player input");
         if (d.day == 1) Require(report.menuModels.Count == 9 && report.menuModels.All(p => p.sourceBound && p.servedActive),
             "menu-nine-real-served-products", "Five named original dishes and four drinks were imported and observed as active, served tray models; no placeholder or template-only pass");
+        Require(d.dawnCabinIntensity>=1.65f && d.dawnPathLights>0 && d.eveningPathLights>0 && d.fireIntensity>0f,
+            "day-"+d.day+"-lights", "Active point lights at wake, on paths at dawn and after dark, and by the fire");
         Require(d.nightObserved && d.seatedAtFire && !d.wakeVoice && d.fireVoice, "day-" + d.day + "-presentation", "Night, ten seated actors, alarm without dialogue, campfire audio observed");
         Require(d.expectedPages > 1 && d.boardPages.Count == d.expectedPages && d.coachShot && d.reactionShots.Count > 0 && d.fireSpeechCompleted,
             "day-" + d.day + "-evening", "Physical journal pages, coach and reactions, full speech before the walk back to bed");
         if (d.day <= 5) Require(d.tasks.All(x => x == 5) && d.sparrings.All(x => x == 2) && d.actualBouts == 10,
             "day-" + d.day + "-assignments", "Five completed tasks and two real sparrings per athlete");
-        else Require(d.tournamentBouts == (d.day == 6 ? 20 : 7), "day-" + d.day + "-tournament", "Actual completed tournament fixtures");
-        if (d.day == 7) Require(report.tournamentBouts == 27 && report.finalPlaces.OrderBy(x => x).SequenceEqual(Enumerable.Range(1, 10)), "complete-tournament", "27 real bouts and unique places 1–10");
+        else Require(d.tournamentBouts == (d.day == 6 ? 25 : 20), "day-" + d.day + "-tournament", "Actual completed tournament fixtures");
+        if (d.day == 7) Require(report.tournamentBouts == 45 && report.finalPlaces.OrderBy(x => x).SequenceEqual(Enumerable.Range(1, 10)), "complete-tournament", "45 real bouts and unique places 1–10");
         d.status = "pass";
     }
 
@@ -1497,7 +1541,13 @@ public static class BraxObozDayReview
     static void Finish(string status, string detail)
     {
         if (finishing) return; finishing = true;
-        if (report != null) { report.status = status; report.failure = detail; Save(); }
+        if (report != null)
+        {
+            if(status=="pass"&&!string.IsNullOrEmpty(report.movieMethod)&&
+                (!string.IsNullOrEmpty(report.movieFailure)||Directory.GetFiles(Output,"*.mp4").Length!=4))
+            {status="failed";detail="Incomplete camp films. "+report.movieFailure;}
+            report.status = status; report.failure = detail; Save();
+        }
         SessionState.SetString(Session + ".result", status);
         if (player) player.MoveInput("0,0");
         if (EditorApplication.isPlaying) EditorApplication.ExitPlaymode(); else RestoreAndExit();

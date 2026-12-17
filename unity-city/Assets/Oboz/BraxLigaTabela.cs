@@ -44,7 +44,11 @@ public sealed class BraxLigaTabela
     public int poprzedniDzien;
     public int N=>sklad?.Length??Id.Length;
     // Format 1 remains readable for already started historical tournaments.
+    // 2 = historical groups/playoffs. New camps use the full league
+    // schedule with one meeting per pair and a definitive medal order.
+    public const int LigaBezRewanzow = 3;
     public int formatTurnieju = 2;
+    public bool KazdyZKazdym => formatTurnieju == LigaBezRewanzow;
     [Serializable] public sealed class MeczTurnieju
     {
         public int id, zawodnikA, zawodnikB, dzien, etap;
@@ -53,8 +57,8 @@ public sealed class BraxLigaTabela
     }
     public List<MeczTurnieju> terminarzTurnieju = new List<MeczTurnieju>();
     public int[] miejscaTurnieju = new int[Limit];
-    public int LiczbaWalk => formatTurnieju == 1 ? N - 1 : GrupyZakonczone ? 4 + (MiejsceWGrupie(zawodnik) <= 2 ? 2 : 1) : 6;
-    public int LimitDnia(int dzien) => dzien < 6 ? 0 : formatTurnieju == 1 ? (dzien == 6 ? N / 2 : LiczbaWalk) : dzien == 6 ? 4 : LiczbaWalk;
+    public int LiczbaWalk => formatTurnieju == 1 || KazdyZKazdym ? N - 1 : GrupyZakonczone ? 4 + (MiejsceWGrupie(zawodnik) <= 2 ? 2 : 1) : 6;
+    public int LimitDnia(int dzien) => dzien < 6 ? 0 : formatTurnieju == 1 || KazdyZKazdym ? (dzien == 6 ? N / 2 : LiczbaWalk) : dzien == 6 ? 4 : LiczbaWalk;
     public bool DzisKoniec(int dzien)
     {
         if (dzien < 6 || dzien > 7) return false;
@@ -149,6 +153,35 @@ public sealed class BraxLigaTabela
     public static bool NaCzas(Proba p)=>p==Proba.Sprint||p==Proba.Petla||p==Proba.Lina;
     public static bool Procent(Proba p)=>p==Proba.Tarcze||p==Proba.Uniki||p==Proba.Worki||p==Proba.Technika||
         (p>=Proba.Opona&&p<=Proba.Rozgrzewka)||p==Proba.Plan;
+    // Raw personal records include interrupted sets. Only completed attempts
+    // enter the standings. Keep old saves without a journal on their raw scores.
+    [NonSerialized] int liczbaWpisow = -1;
+    [NonSerialized] Wpis[] pelne;
+    [NonSerialized] bool[] przerwane;
+    int WynikTygodnia(int kto,Proba p,out int czas)
+    {
+        czas=p==Proba.Drazek?czasy[kto]:0;
+        if(p>=Proba.Sparing||historia==null)return Surowy(kto,p);
+        if(liczbaWpisow!=historia.Count)
+        {
+            if(pelne==null){pelne=new Wpis[wyniki.Length];przerwane=new bool[wyniki.Length];}
+            Array.Clear(pelne,0,pelne.Length);Array.Clear(przerwane,0,przerwane.Length);
+            foreach(var w in historia)
+            {
+                if(w==null||w.zawodnik<0||w.zawodnik>=N||w.proba<0||w.proba>=Proba.Sparing)continue;
+                int i=(int)w.proba*Limit+w.zawodnik;
+                if(w.nieukonczona){przerwane[i]=true;continue;}
+                var best=pelne[i];
+                if(best==null||(NaCzas(w.proba)?w.wartosc<best.wartosc:w.wartosc>best.wartosc)||
+                   w.proba==Proba.Drazek&&w.wartosc==best.wartosc&&w.czas<best.czas)pelne[i]=w;
+            }
+            liczbaWpisow=historia.Count;
+        }
+        int indeks=(int)p*Limit+kto;
+        if(!przerwane[indeks])return Surowy(kto,p);
+        czas=pelne[indeks]?.czas??0;
+        return pelne[indeks]?.wartosc??0;
+    }
     bool Udzial(int kto,Proba p)
     {
         if(p==Proba.Walki)return wygrane[kto]+remisy[kto]+przegrane[kto]>0;
@@ -156,7 +189,7 @@ public sealed class BraxLigaTabela
         // These two counters are saved after each hit. Only a completed
         // session enters the journal and can be ranked for the day or week.
         if(p==Proba.Worki||p==Proba.Technika)return dni[(int)p*Limit+kto]!=0;
-        return Surowy(kto,p)>0||dni[(int)p*Limit+kto]!=0;
+        return WynikTygodnia(kto,p,out _)>0||dni[(int)p*Limit+kto]!=0;
     }
     public bool MaWynik(int kto,Proba p)=>kto>=0&&kto<N&&p>=0&&p<=Proba.Walki&&Udzial(kto,p);
     public bool Wynik(int kto,Proba p,int wartosc,int dzien,int czas=0,bool symulacja=false,bool ukonczono=true)
@@ -248,7 +281,7 @@ public sealed class BraxLigaTabela
         if(rowni.Count==0)return "BRAK UKOŃCZONEJ PRÓBY";
         int v,tm;
         if(dzien>0)WynikDnia(rowni[0],p,dzien,out v,out tm,true);
-        else {v=Surowy(rowni[0],p);tm=czasy[rowni[0]];}
+        else v=WynikTygodnia(rowni[0],p,out tm);
         var names=new string[rowni.Count];for(int i=0;i<rowni.Count;i++)names[i]=Imie(rowni[i]);
         return string.Join(" / ",names)+(names.Length>1?" · EX AEQUO":"")+"\n"+Formatuj(p,v,tm);
     }
@@ -271,20 +304,20 @@ public sealed class BraxLigaTabela
     }
     public string Opis(int i,Proba p)
     {
-        int x=Surowy(i,p);
+        int x=WynikTygodnia(i,p,out int czas);
         if(!Udzial(i,p))return "—";
         if(p==Proba.Walki)return wygrane[i]+"–"+remisy[i]+"–"+przegrane[i]+"   "+x+" pkt";
-        if(p==Proba.Drazek)return x+" ×   "+(czasy[i]/100f).ToString("0.00")+" s";
+        if(p==Proba.Drazek)return x+" ×   "+(czas/100f).ToString("0.00")+" s";
         if(NaCzas(p)||p==Proba.Bieznia)return (x/100f).ToString("0.00")+" s";
         return x+(Procent(p)?"%":p==Proba.Sparing?" pkt":"");
     }
     public int Porownaj(int a,int b,Proba p)
     {
-        if (p == Proba.Walki && formatTurnieju == 2 && TurniejZakonczony)
+        if (p == Proba.Walki && (formatTurnieju == 2 || KazdyZKazdym) && TurniejZakonczony)
             return miejscaTurnieju[b].CompareTo(miejscaTurnieju[a]);
-        int x=Surowy(a,p),y=Surowy(b,p);
+        int x=WynikTygodnia(a,p,out int ta),y=WynikTygodnia(b,p,out int tb);
         if(x!=y)return NaCzas(p)&&x>0&&y>0?y.CompareTo(x):x.CompareTo(y);
-        if(p==Proba.Drazek)return czasy[b].CompareTo(czasy[a]);
+        if(p==Proba.Drazek)return tb.CompareTo(ta);
         if(p==Proba.Walki)
         {
             int diff=bilans[a].CompareTo(bilans[b]);
@@ -295,7 +328,7 @@ public sealed class BraxLigaTabela
     }
     public int Miejsce(int kto,Proba p)
     {
-        if (p == Proba.Walki && formatTurnieju == 2 && TurniejZakonczony) return miejscaTurnieju[kto];
+        if (p == Proba.Walki && (formatTurnieju == 2 || KazdyZKazdym) && TurniejZakonczony) return miejscaTurnieju[kto];
         if(!Udzial(kto,p))return 0;
         int r=1;
         for(int i=0;i<N;i++)if(i!=kto&&Udzial(i,p)&&Porownaj(i,kto,p)>0)r++;
@@ -473,6 +506,13 @@ public sealed class BraxLigaTabela
                 foreach (var m in terminarzTurnieju) if (!m.rozegrany) return false;
                 return true;
             }
+            if (KazdyZKazdym)
+            {
+                if(terminarzTurnieju==null||terminarzTurnieju.Count!=N*(N-1)/2||miejscaTurnieju?.Length!=N)return false;
+                for(int i=0;i<N;i++)if(miejscaTurnieju[i]<1||miejscaTurnieju[i]>N)return false;
+                foreach(var m in terminarzTurnieju)if(!m.rozegrany)return false;
+                return true;
+            }
             if (!GrupyZakonczone || terminarzTurnieju.Count != 27 || miejscaTurnieju == null || miejscaTurnieju.Length != Limit) return false;
             foreach (var m in terminarzTurnieju) if (!m.rozegrany) return false;
             for (int i = 0; i < N; i++) if (miejscaTurnieju[i] < 1 || miejscaTurnieju[i] > N) return false;
@@ -485,10 +525,10 @@ public sealed class BraxLigaTabela
     }
     public void PrzygotujTurniej()
     {
-        if (formatTurnieju != 1 && formatTurnieju != 2 || formatTurnieju == 2 && N != 10) return;
+        if (formatTurnieju != 1 && (N != Limit || formatTurnieju != 2 && !KazdyZKazdym)) return;
         if (terminarzTurnieju == null) terminarzTurnieju = new List<MeczTurnieju>();
         if (miejscaTurnieju == null || miejscaTurnieju.Length != Limit) miejscaTurnieju = new int[Limit];
-        if (formatTurnieju == 1)
+        if (formatTurnieju == 1 || KazdyZKazdym)
         {
             if (terminarzTurnieju.Count != 0) return;
             for (int r = 0; r < N - 1; r++)
@@ -500,6 +540,7 @@ public sealed class BraxLigaTabela
                     int etap = dzien == 6 ? (r < Math.Max(1, N / 2 - 2) ? 1 : 2) : (r < N / 2 + Math.Max(1, N - 1 - N / 2 - 2) ? 3 : 4);
                     DodajMecz(a, b, dzien, etap);
                     var mecz = terminarzTurnieju[terminarzTurnieju.Count - 1];
+                    if(KazdyZKazdym)continue;
                     // Migrate completed pairings without creating another result.
                     mecz.rozegrany = mecze[a * Limit + b] != 0;
                     if (historia != null) foreach (var w in historia)
@@ -607,7 +648,7 @@ public sealed class BraxLigaTabela
         var m = terminarzTurnieju[id];
         if (m.rozegrany || formatTurnieju == 2 && m.dzien == 7 && (rundyA == rundyB || !GrupyZakonczone) ||
             symulacja && (m.zawodnikA == zawodnik || m.zawodnikB == zawodnik)) return false;
-        if (formatTurnieju == 1 && m.dzien == 7 && !DzisKoniec(6)) return false;
+        if ((formatTurnieju == 1 || KazdyZKazdym) && m.dzien == 7 && !DzisKoniec(6)) return false;
         if (m.etap == 2 && !BlokTurniejuZakonczony(6, 0) || m.etap == 4 && !BlokTurniejuZakonczony(7, 0)) return false;
         m.rundyA = rundyA; m.rundyB = rundyB; m.symulacja = symulacja; m.rozegrany = true;
         ZapiszPare(m.zawodnikA, m.zawodnikB, rundyA, rundyB, m.dzien);
@@ -616,6 +657,18 @@ public sealed class BraxLigaTabela
         int miejsce = formatTurnieju != 2 ? 0 : id == 22 ? 9 : id == 23 ? 7 : id == 24 ? 5 : id == 25 ? 3 : id == 26 ? 1 : 0;
         if (miejsce > 0) { miejscaTurnieju[Zwyciezca(m)] = miejsce; miejscaTurnieju[Przegrany(m)] = miejsce + 1; }
         PrzygotujTurniej();
+        if(KazdyZKazdym && m.dzien==7 && terminarzTurnieju.TrueForAll(w=>w.rozegrany))
+        {
+            // Sort on accumulated points, round difference and wins before
+            // publishing any place. Seed breaks only an exact three-way tie.
+            int[] order=new int[N];
+            for(int i=0;i<N;i++)order[i]=i;
+            Array.Sort(order,(a,b)=>{
+                int c=Porownaj(b,a,Proba.Walki);
+                return c!=0?c:a.CompareTo(b);
+            });
+            for(int i=0;i<N;i++)miejscaTurnieju[order[i]]=i+1;
+        }
         return true;
     }
     void ZapiszPare(int a,int b,int x,int y,int dzien)

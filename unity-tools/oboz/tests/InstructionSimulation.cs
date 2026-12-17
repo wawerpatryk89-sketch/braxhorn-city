@@ -83,7 +83,7 @@ public static class BraxObozPlan
     public enum Zadanie { Worki, Technika }
     public static string Postep(Zadanie z)=>z==Zadanie.Worki?"17/30 · kopnięcia 4/6 · combo 1/3":"trafienia 12/15 · obrony 3/5";
 }
-public sealed class BraxLigaTabela {public int zawodnik;public int N=10,formatTurnieju=2;}
+public sealed class BraxLigaTabela {public int zawodnik;public int N=10,formatTurnieju=2; public bool KazdyZKazdym=>formatTurnieju==3;}
 public static class BraxStatystyki {public static int CelDrazka=8;}
 public static class BraxSport {public static int messages;public static void Pokaz(string text,float duration){messages++;}}
 public static class BraxIkony
@@ -173,6 +173,9 @@ static class InstructionSimulation
         Test(BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Turniej).Proba.Contains("dogrywkę"),"playoff draws require overtime");
         BraxObozPlan.Liga.formatTurnieju=1;
         Test(!BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Turniej).Proba.Contains("dogryw")&&BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Turniej).Proba.Contains("remis"),"historical round robin permits a draw");
+        BraxObozPlan.Liga.formatTurnieju=3;
+        var league=BraxObozInstrukcja.Dla(BraxObozInstrukcja.Typ.Turniej);
+        Test(league.Cel.Contains("bez rewanżów")&&league.Wynik.Contains("numer rozstawienia")&&league.Proba.Contains("remis"),"new tournament explains schedule and tie breakers");
         BraxObozPlan.Liga.formatTurnieju=2;
         var station=new GameObject().AddComponent<BraxObozTrainingStation>();station.label="HANTLE";
         Test(BraxObozInstrukcja.DlaStanowiska(station,new BraxObozObciazenie("12 kg / rękę")).Cel.Contains("12 kg / rękę"),"card shows selected load");

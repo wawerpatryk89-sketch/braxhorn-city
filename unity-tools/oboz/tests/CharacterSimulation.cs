@@ -73,6 +73,7 @@ static partial class DialogueSimulation
         for(int i=0;i<10;i++)
         {
             var p=stable[i];
+            Test(p.ReakcjaNaPolecenie>=.18f&&p.ReakcjaNaPolecenie<=1.5f,"bounded station response "+p.Id);
             Test(p.TempoPodejscia>0&&p.ProgUniku>0&&p.ProgGardy>p.ProgUniku&&p.ProgGardy<1&&
                 p.SzansaRzutu>0&&p.SzansaRzutu<1&&p.SzansaMocnegoCiosu>0&&p.SzansaMocnegoCiosu<1,"valid AI thresholds "+p.Id);
             Test(Math.Abs(p.OpoznienieAtaku(false)-p.OpoznienieAtaku(true)-.12f)<.00001f,"tournament context changes attack cadence "+p.Id);

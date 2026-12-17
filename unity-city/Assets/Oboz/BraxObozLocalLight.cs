@@ -1,6 +1,7 @@
 using UnityEngine;
 
 // Przewodnikiem po obozie może być kamera filmu, odległa od gracza.
+[DefaultExecutionOrder(1100)]
 public sealed class BraxObozLocalLight : MonoBehaviour
 {
     public Light source;
@@ -10,6 +11,7 @@ public sealed class BraxObozLocalLight : MonoBehaviour
     public bool zmierzch;
     public float mocNominalna;
     [System.NonSerialized] public BraxObozPoraDnia zegar;
+    [System.NonSerialized] public bool sterowanieFilmu;
     float emisja=-1f;
     static readonly int Kolor=Shader.PropertyToID("_EmissionColor");
     MaterialPropertyBlock blok;
@@ -27,6 +29,8 @@ public sealed class BraxObozLocalLight : MonoBehaviour
             klosz.SetPropertyBlock(blok,2);
             emisja=moc;
         }
+        // Nie nadpisuj w tej samej klatce światła pobudki ani wygaszenia przed snem.
+        if(sterowanieFilmu)return;
         if(moc<=0f){if(source.enabled)source.enabled=false;return;}
         var p=transform.position;
         float d2=(player.transform.position-p).sqrMagnitude;

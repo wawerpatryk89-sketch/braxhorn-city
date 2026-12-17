@@ -100,7 +100,8 @@ public sealed class BraxObozPlanHud : MonoBehaviour
             y += s * .054f;
         }
         y += s * .01f;
-        BraxGui.Napis(new Rect(x, y, w, s * .045f), "FORMA " + Mathf.RoundToInt(BraxObozPlan.Forma * 100f) + "% · D6: 2 GRUPY PO 5 · D7: FINAŁY I MIEJSCA", maly, BraxGui.Szary);
+        BraxGui.Napis(new Rect(x, y, w, s * .045f), "FORMA " + Mathf.RoundToInt(BraxObozPlan.Forma * 100f) + "% · " +
+            (BraxObozPlan.Liga.KazdyZKazdym ? "KAŻDY Z KAŻDYM · D6 – 5 WALK · D7 – 4 WALKI" : "D6: 2 GRUPY PO 5 · D7: FINAŁY I MIEJSCA"), maly, BraxGui.Szary);
         y += s * .045f;
         BraxGui.Napis(new Rect(x, y, w, s * .045f), "MEDALE: ZŁOTO " + BraxObozPlan.Zlote + " · SREBRO " + BraxObozPlan.Srebrne + " · BRĄZ "+BraxObozPlan.Brazowe+" · UMIEJĘTNOŚCI " + BraxObozPlan.PunktyUmiejetnosci, maly, BraxGui.Szary);
         y += s * .045f;
@@ -117,6 +118,7 @@ public sealed class BraxObozPlanHud : MonoBehaviour
             int j = 0;
             foreach (var mecz in t.terminarzTurnieju)
             {
+                if (t.KazdyZKazdym && mecz.dzien!=BraxObozPlan.Dzien) continue;
                 if (mecz.zawodnikA != t.zawodnik && mecz.zawodnikB != t.zawodnik) continue;
                 int n = mecz.zawodnikA == t.zawodnik ? mecz.zawodnikB : mecz.zawodnikA;
                 int a = mecz.zawodnikA == t.zawodnik ? mecz.rundyA : mecz.rundyB;
@@ -185,7 +187,7 @@ public sealed class BraxObozPlanHud : MonoBehaviour
             Wiersz(.855f,r,.125f,suma[i].ToString(),s,ty||rank[i]==1);
         }
         Wiersz(.035f,.714f,.94f,p==BraxLigaTabela.Proba.Sparing?"Codziennie po zadaniach całej dziesiątki · 2 sparingi":
-            p==BraxLigaTabela.Proba.Walki?"Grupy: punkty, bilans rund, wygrane, numer rozstawienia.":"Najlepsza próba · "+t.N+"–1 pkt za miejsce · turniej ×5",s);
+            p==BraxLigaTabela.Proba.Walki?"Punkty, bilans rund, wygrane, numer rozstawienia.":"Najlepsza próba · "+t.N+"–1 pkt za miejsce · turniej ×5",s);
         Wiersz(.035f,.764f,.67f,"Wynik dopiero po ukończonej próbie lub walce",s);
     }
     void Sklad(float s)

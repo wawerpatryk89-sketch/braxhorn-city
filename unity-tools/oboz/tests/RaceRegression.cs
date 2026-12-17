@@ -213,9 +213,29 @@ static class RaceRegression
         }
         Console.WriteLine("START_SIGNALS PASS: sprint/oval, missing starter, realignment, pause, 3-2-1-start");
     }
+    static void FinishMotion()
+    {
+        var race=Run(5,60);
+        foreach(var b in race.Starterzy)
+        {
+            var line=race.Tor.Pozycja(b.Pas,race.Tor.Dystans);
+            var origin=race.Tor.PoMecie(b.Pas,0);
+            Check(Math.Abs(line.X-origin.X)+Math.Abs(line.Z-origin.Z)<1e-7,"deceleration starts at common line");
+            double time=b.Meta,last=0,speed=b.PredkoscNaMecie;
+            Check(speed>0,"measured crossing speed");
+            for(int i=1;i<=240;i++)
+            {
+                double d=b.Wyhamuj(i/60d,out double v);
+                Check(d>=last && d<=6.41 && v<=speed && v>=0,"bounded lane rollout");
+                last=d;speed=v;
+            }
+            var stop=race.Tor.PoMecie(b.Pas,last);
+            Check(speed<1e-6 && stop.Z>line.Z && b.Meta==time && b.Metry==race.Tor.Dystans,"stop without score drift");
+        }
+    }
     static void Main()
     {
-        Geometry();StartSignals();Sprint();Cadence();InputEdges();TreadmillCadence();DailyHeats();
+        Geometry();FinishMotion();StartSignals();Sprint();Cadence();InputEdges();TreadmillCadence();DailyHeats();
         Console.WriteLine($"RACE_REGRESSION PASS checks={checks}; real geometry/simulation, not Unity scene or phone");
     }
 }

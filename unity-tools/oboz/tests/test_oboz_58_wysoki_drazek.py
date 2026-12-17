@@ -50,7 +50,8 @@ class PullUp(unittest.TestCase):
         # old one-player global record being presented as everybody's result.
         self.assertIn("t.Opis(i,p)",(R/"Oboz/BraxObozPlanHud.cs").read_text("utf8"))
         liga=(R/"Oboz/BraxLigaTabela.cs").read_text("utf8")
-        self.assertIn('if(p==Proba.Drazek)return x+" ×   "+(czasy[i]/100f).ToString("0.00")+" s";',liga)
+        self.assertIn('int x=WynikTygodnia(i,p,out int czas);',liga)
+        self.assertIn('if(p==Proba.Drazek)return x+" ×   "+(czas/100f).ToString("0.00")+" s";',liga)
     def test_full_cycle_and_floor_framing(self):
         s=(R/"Oboz/BraxObozCwiczenie.cs").read_text("utf8")
         for token in ("odstepPodeszwyDrazka=Mathf.Max(0f,NizszaStopa()-DolSiatkiSkakanki())",

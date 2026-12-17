@@ -28,7 +28,10 @@ public sealed class BraxObozPoraDnia : MonoBehaviour
         {
             blaskOgniska=oboz.GetComponentInChildren<BraxChampionsOgniskoMigotanie>(true);
             foreach(var lampa in oboz.GetComponentsInChildren<BraxObozLocalLight>(true))
+            {
+                if(!lampa.player)lampa.player=player;
                 if(lampa.zmierzch)lampa.zegar=this;
+            }
         }
         if(blaskOgniska)mocOgniska=blaskOgniska.moc;
         if(slonce){obrot=slonce.transform.rotation;jasnosc=slonce.intensity;}

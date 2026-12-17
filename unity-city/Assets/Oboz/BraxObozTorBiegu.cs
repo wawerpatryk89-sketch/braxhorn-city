@@ -35,7 +35,16 @@ public sealed class BraxObozTorBiegu
     public double Wyrownanie(int pas)=>droga[pas,n]-Dystans;
     public Punkt Pozycja(int pas,double metry)
     {
-        double s=Wyrownanie(pas)+Math.Max(0,Math.Min(Dystans,metry));
+        return NaPasie(pas,Wyrownanie(pas)+Math.Max(0,Math.Min(Dystans,metry)));
+    }
+    // All lanes meet the same finish line, even though their starts are staggered.
+    public Punkt PoMecie(int pas,double metry)
+    {
+        if(Sprint)return Pozycja(pas,Dystans);
+        return NaPasie(pas,Math.Max(0,Math.Min(metry,droga[pas,n])));
+    }
+    Punkt NaPasie(int pas,double s)
+    {
         int lo=0,hi=n;
         while(hi-lo>1){int k=(lo+hi)/2;if(droga[pas,k]<s)lo=k;else hi=k;}
         double f=(s-droga[pas,lo])/(droga[pas,hi]-droga[pas,lo]);
@@ -57,6 +66,15 @@ public sealed class BraxObozProbaBiegowa
         public readonly int Uczestnik,Pas;
         public double Metry, Predkosc, Rezerwa=1, Meta=-1, Reakcja=-1;
         public bool Wyczerpany,WynikZapisany;
+        public double PredkoscNaMecie;
+        // Presentation only. The stopwatch and measured distance stay locked.
+        public double Wyhamuj(double odMety,out double predkosc)
+        {
+            const double hamowanie=3.2;
+            double t=Math.Max(0,Math.Min(odMety,PredkoscNaMecie/hamowanie));
+            predkosc=Math.Max(0,PredkoscNaMecie-hamowanie*t);
+            return t*(PredkoscNaMecie+predkosc)*.5;
+        }
         public int Forma=90;
         public Biegacz(int uczestnik=-1,int pas=0){Uczestnik=uczestnik;Pas=pas;}
     }
@@ -177,6 +195,7 @@ public sealed class BraxObozProbaBiegowa
         if(b.Metry+ds>=Tor.Dystans&&ds>0)
         {
             b.Meta=Czas+Krok*(Tor.Dystans-b.Metry)/ds;
+            b.PredkoscNaMecie=stara+(b.Predkosc-stara)*(Tor.Dystans-b.Metry)/ds;
             b.Metry=Tor.Dystans;b.Predkosc=0;
         }
         else b.Metry+=ds;

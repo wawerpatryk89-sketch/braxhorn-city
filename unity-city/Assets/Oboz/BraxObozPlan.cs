@@ -14,6 +14,7 @@ public static class BraxObozPlan
     static readonly string[] Dni={"START · TECHNIKA I SPRAWNOŚĆ","TEMPO I SIŁA","WYTRZYMAŁOŚĆ","MOC I KOORDYNACJA","PRZYGOTOWANIE DO TURNIEJU","TURNIEJ · PIERWSZE RUNDY","TURNIEJ · ROZSTRZYGNIĘCIE"};
     public const int DniObozu = 7, DzienTurnieju = 6;
     public const string Klucz = "braxhorn_oboz_plan_v1";
+    public const string KopiaPlanu = Klucz + "_poprzedni_punkt";
     internal const string KopiaPrzedZastepstwami = "braxhorn_oboz_plan_przed_zastepstwami_20261216";
     public const float MetryBiegu = 400f;
     public const int WorekTrafien = 30, WorekKopniec = 6, WorekCombo = 3, NyxaTrafien = 15, NyxaObron = 5, Stanowisk = 2;
@@ -40,6 +41,7 @@ public static class BraxObozPlan
 
     public static event Action Zmiana;
     static Dane d;
+    static bool blokadaZapisu;
     static Dane D
     {
         get
@@ -47,12 +49,22 @@ public static class BraxObozPlan
             if (d != null) return d;
             d = new Dane();
             string raw = PlayerPrefs.GetString(Klucz, "");
-            if (!string.IsNullOrEmpty(raw))
+            // One previous checkpoint. Do not revive a deleted profile, or
+            // replace a save from a newer game with data from this version.
+            string poprzedniPunkt = PlayerPrefs.GetString(KopiaPlanu, "");
+            blokadaZapisu=false;
+            for (int odczyt=0; odczyt<2 && !string.IsNullOrEmpty(raw); odczyt++)
             {
                 try
                 {
                     var z = JsonUtility.FromJson<Dane>(raw);
-                    if(z!=null&&(z.wersja>=1&&z.wersja<=3)&&z.dzien>=1&&z.dzien<=DniObozu)
+                    if(z!=null&&z.wersja>3)
+                    {
+                        blokadaZapisu=true;
+                        Debug.LogWarning("BRAXHORN_OBOZ_PLAN nowsza wersja zapisu, zapis wyłączony");
+                        return d;
+                    }
+                    if(z!=null&&z.wersja>=1&&z.wersja<=3&&z.dzien>=1&&z.dzien<=DniObozu)
                     {
                         int wersja = z.wersja;
                         bool stary=z.wersja==1;
@@ -61,7 +73,7 @@ public static class BraxObozPlan
                             const string kopiaPlanu = "braxhorn_oboz_plan_przed_rytmem_0500_20261213";
                             if (string.IsNullOrEmpty(PlayerPrefs.GetString(kopiaPlanu, ""))) PlayerPrefs.SetString(kopiaPlanu, raw);
                             // A tournament already played under the earlier rules keeps
-                            // its fixtures and standings. The following camp uses groups.
+                            // its fixtures and standings. New camps use one league table.
                             if (z.liga != null) z.liga.formatTurnieju = z.liga.rozegrane > 0 || z.turniejRozegrany ? 1 : 2;
                             if (z.poprzednia != null) z.poprzednia.formatTurnieju = 1;
                         }
@@ -125,11 +137,29 @@ public static class BraxObozPlan
                                     if (pelny) z.liga.dni[indeks] |= maska; else z.liga.dni[indeks] &= ~maska;
                                 }
                         }
+                        // Keep every started draw and the previous camp intact.
+                        if(z.dzien<6 && z.liga!=null && z.liga.formatTurnieju==2 && z.liga.rozegrane==0 &&
+                           !z.liga.historia.Exists(w=>w.proba==P.Walki) && z.liga.terminarzTurnieju?.Exists(m=>m.rozegrany)!=true)
+                        {
+                            z.liga.terminarzTurnieju?.Clear();
+                            z.liga.formatTurnieju=BraxLigaTabela.LigaBezRewanzow;
+                        }
+                        if(z.liga!=null&&!z.liga.Poprawna)throw new FormatException("Niepełne dane ligi");
                         z.wersja=3;d=z;
-                        if(wersja < 3||zastepstwa){PlayerPrefs.SetString(Klucz,JsonUtility.ToJson(d));PlayerPrefs.Save();}
+                        if(wersja < 3||zastepstwa||odczyt>0){PlayerPrefs.SetString(Klucz,JsonUtility.ToJson(d));PlayerPrefs.Save();}
+                        return d;
                     }
                 }
-                catch (Exception e) { Debug.LogWarning("BRAXHORN_OBOZ_PLAN zapis nieczytelny, nowy obóz: " + e.Message); }
+                catch (Exception e) when (e is ArgumentException || e is FormatException)
+                { Debug.LogWarning("BRAXHORN_OBOZ_PLAN błąd odczytu: " + e.Message); }
+                if(odczyt==0&&!string.IsNullOrEmpty(poprzedniPunkt)&&poprzedniPunkt!=raw)
+                {
+                    Debug.LogWarning("BRAXHORN_OBOZ_PLAN próba odtworzenia poprzedniego punktu");
+                    raw=poprzedniPunkt;continue;
+                }
+                blokadaZapisu=true;
+                Debug.LogWarning("BRAXHORN_OBOZ_PLAN nie odczytano planu, ochrona przed nadpisaniem");
+                break;
             }
             return d;
         }
@@ -139,7 +169,7 @@ public static class BraxObozPlan
     {
         get
         {
-            if(D.liga==null || !D.liga.Poprawna)D.liga=new BraxLigaTabela{edycja=D.oboz,stacjeGraczaOdDnia=1};
+            if(D.liga==null || !D.liga.Poprawna)D.liga=new BraxLigaTabela{formatTurnieju=BraxLigaTabela.LigaBezRewanzow,edycja=D.oboz,stacjeGraczaOdDnia=1};
             return D.liga;
         }
     }
@@ -161,7 +191,8 @@ public static class BraxObozPlan
             var m = Liga.NastepnyMeczGracza(Dzien);
             int rywal = m == null ? Liga.formatTurnieju == 1 ? Liga.Nastepny : -1 : m.zawodnikA == Liga.zawodnik ? m.zawodnikB : m.zawodnikA;
             return rywal < 0 ? "ARENA GŁÓWNA · WALKI POZOSTAŁYCH ZAWODNIKÓW" :
-                (Dzien == 6 ? "GRUPA " + (Liga.Grupa(Liga.zawodnik) == 0 ? "A" : "B") : "FAZA FINAŁOWA") + " · " + BraxLigaTabela.Imiona[rywal];
+                (Liga.KazdyZKazdym ? "WALKA " + (Liga.rozegrane+1) + "/" + Liga.LiczbaWalk :
+                 Dzien == 6 ? "GRUPA " + (Liga.Grupa(Liga.zawodnik) == 0 ? "A" : "B") : "FAZA FINAŁOWA") + " · " + BraxLigaTabela.Imiona[rywal];
         }
     }
     public static string Podpis(string t)=>t.Replace("BRAXHORN","{B}").Replace("NYXĄ","{R}").Replace("NYXA","{R}").Replace("BRAX",Gracz).Replace("{R}",Rywal).Replace("{B}","BRAXHORN");
@@ -185,6 +216,13 @@ public static class BraxObozPlan
     public static bool ZadaniaDniaWykonane => ZadaniaWykonane(Liga.zawodnik) == BraxObozHarmonogram.LiczbaZadan(Dzien);
     public static bool WszyscyZadaniaWykonane => Liga.WszyscyZadaniaWykonane(Dzien);
     public static bool WszyscyPoSparingach => Liga.WszyscyPoSparingach(Dzien);
+    public static int PierwszaNiepelnaSeria()
+    {
+        for(int s=0;s<BraxObozHarmonogram.SerieBiegu;s++)
+            foreach(var b in SeriaBiegu(s))
+                if(!Liga.UkonczylProbe(b.uczestnik,P.Petla,Dzien))return s;
+        return -1;
+    }
     public static bool WszyscyPoBiegu
     {
         get { for (int i = 0; i < Liga.N; i++) if (!Liga.UkonczylProbe(i, P.Petla, Dzien)) return false; return true; }
@@ -238,6 +276,17 @@ public static class BraxObozPlan
             MoznaZapisacProbe(zawodnik,konkurencja);
     }
     public static int ZajeciaWymagane => BraxObozHarmonogram.LiczbaZadan(Dzien);
+    // Pierwsza brakująca stacja, o ile nie czekamy na posiłek ani na resztę grupy.
+    public static int ZadanieDoPrzypomnienia(int kto)
+    {
+        if (DzienTurniejowy || kto < 0 || kto >= Liga.N || !WszyscyPoBiegu) return -1;
+        for (int j = 1; j < ZajeciaWymagane; j++)
+        {
+            var p = Liga.ZadanieDnia(kto, Dzien, j);
+            if (!Liga.UkonczylProbe(kto, p, Dzien)) return MoznaWykonacProbe(kto, p) ? j : -1;
+        }
+        return -1;
+    }
     public static int ZajeciaWykonane => ZadaniaWykonane(Liga.zawodnik);
     public static string OpisZajec
     {
@@ -388,7 +437,7 @@ public static class BraxObozPlan
             proba == P.Drazek && czas <= 0 || symulacja && kto == Liga.zawodnik) return false;
         // Short practice remains in the journal, but cannot unlock the next
         // station. Treadmill values count hundredths in the target zone.
-        bool pelna = kto != Liga.zawodnik || !ProbaDnia(kto, proba) ||
+        bool pelna = kto != Liga.zawodnik ||
             ((proba != P.Bieznia || wartosc >= 1000) && (proba != P.Skakanka || wartosc >= 12));
         Liga.Wynik(kto, proba, wartosc, Dzien, czas, symulacja, pelna);
         Zapisz(true); return true;
@@ -464,7 +513,7 @@ public static class BraxObozPlan
         if (Dzien == DniObozu && D.turniejRozegrany)
         {
             var archiwum = Liga;
-            d = new Dane { liga = new BraxLigaTabela { edycja = D.oboz + 1, stacjeGraczaOdDnia = 1, zawodnik = archiwum.zawodnik, partner = (archiwum.zawodnik + 1) % BraxLigaTabela.Limit },
+            d = new Dane { liga = new BraxLigaTabela { formatTurnieju = BraxLigaTabela.LigaBezRewanzow, edycja = D.oboz + 1, stacjeGraczaOdDnia = 1, zawodnik = archiwum.zawodnik, partner = (archiwum.zawodnik + 1) % BraxLigaTabela.Limit },
                 poprzednia = archiwum, oboz = D.oboz + 1, braz = D.braz, zlote = D.zlote, srebrne = D.srebrne,
                 punktyUmiejetnosci = D.punktyUmiejetnosci, ostatniWynik = D.ostatniWynik };
             wynik = "NOWY OBÓZ NR " + D.oboz + " · DZIEŃ 1 · 05:00";
@@ -511,7 +560,8 @@ public static class BraxObozPlan
         var m = t.NastepnyMeczGracza(Dzien);
         if (m == null || (m.zawodnikA == t.zawodnik ? m.zawodnikB : m.zawodnikA) != przeciwnik) return "WYNIK NIEPRZYJĘTY";
         bool zapisano = m.zawodnikA == t.zawodnik ? ZapiszWalke(m.id, gracz, rywal) : ZapiszWalke(m.id, rywal, gracz);
-        return zapisano ? TurniejRozegrany ? OstatniWynik : NastepnaWalka : "WYNIK NIEPRZYJĘTY · FAZA FINAŁOWA WYMAGA ROZSTRZYGNIĘCIA";
+        return zapisano ? TurniejRozegrany ? OstatniWynik : NastepnaWalka :
+            t.formatTurnieju==2 && Dzien==7 && gracz==rywal ? "WYNIK NIEPRZYJĘTY · FAZA FINAŁOWA WYMAGA ROZSTRZYGNIĘCIA" : "WYNIK NIEPRZYJĘTY";
     }
     public static bool ZapiszWalke(int id, int rundyA, int rundyB, bool symulacja = false)
     {
@@ -535,5 +585,20 @@ public static class BraxObozPlan
 
     public static void ZapiszTeraz() { if (d != null) Zapisz(true); }
     // Na dysk tylko przy zaliczeniu, śnie, turnieju i pauzie aplikacji — nie przy każdym ciosie w worek.
-    static void Zapisz(bool dysk = false) { PlayerPrefs.SetString(Klucz, JsonUtility.ToJson(D)); if (dysk) PlayerPrefs.Save(); Zmiana?.Invoke(); }
+    static void Zapisz(bool dysk = false)
+    {
+        var plan=D;
+        if(!blokadaZapisu)
+        {
+            string nowy=JsonUtility.ToJson(plan);
+            if(dysk)
+            {
+                string stary=PlayerPrefs.GetString(Klucz,"");
+                if(!string.IsNullOrEmpty(stary)&&stary!=nowy)PlayerPrefs.SetString(KopiaPlanu,stary);
+            }
+            PlayerPrefs.SetString(Klucz,nowy);
+            if(dysk)PlayerPrefs.Save();
+        }
+        Zmiana?.Invoke();
+    }
 }

@@ -224,6 +224,14 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
     void UstawStartera(int pas,float dt)
     {
         var biegacz=proba.Starterzy[pas];var punkt=Tor.Pozycja(biegacz.Pas,biegacz.Metry);
+        double predkosc=biegacz.Predkosc;
+        if(!sprint&&biegacz.Meta>=0)
+        {
+            // Czas freezes once the last runner finishes. The four-second
+            // result hold continues the same deceleration, including for NPCs.
+            double metry=biegacz.Wyhamuj(proba.Czas-biegacz.Meta+wynikCzas,out predkosc);
+            punkt=Tor.PoMecie(biegacz.Pas,metry);
+        }
         Liga.UstawDoBiegu(numeryStarterow[pas],Miejsce(punkt),Quaternion.Euler(0,(float)punkt.Kat,0));
         var motion=ruchyStarterow[pas];
         float odStartu=biegacz.Reakcja<0?-1f:(float)(proba.Czas-biegacz.Reakcja);
@@ -232,7 +240,7 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
             float czas=22f/30f*Mathf.Clamp01(((float)proba.Czas+2.2f)/1.15f)+Mathf.Max(0,odStartu);
             motion.Odtworz("OBOZ_START_BIEGU",czas,dt,false);
         }
-        else motion.Ruch((float)biegacz.Predkosc,dt);
+        else motion.Ruch((float)predkosc,dt);
     }
     bool ZbierzStarterow(float dt)
     {
@@ -379,6 +387,8 @@ public sealed class BraxObozWyscig : MonoBehaviour, IBraxInterakcja
         // Keep both participants at the real finish (or where they stopped).
         gracz.body.enabled=true;
         gracz.PrzywrocPoBiezni();
+        if(seriaPlanu&&proba!=null&&proba.Koniec&&isActiveAndEnabled&&BraxObozTrener.Rezyser)
+            BraxObozTrener.Rezyser.ZmienGrupeNaTorze(this,numerSerii);
     }
     static Rect Wyjscie()
     {

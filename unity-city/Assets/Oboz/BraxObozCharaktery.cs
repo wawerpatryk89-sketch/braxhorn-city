@@ -22,6 +22,8 @@ public static class BraxObozCharaktery
         public bool PreferujeUnik=>Ryzyko>.65f;
         public bool LubiCombo=>Ryzyko>.4f;
         public float OpoznienieAtaku(bool turniej)=>(turniej?.22f:.34f)+.42f*(1f-Zaczepnosc)+.15f*(1f-Dyscyplina);
+        // Zróżnicowana reakcja na polecenie poza startem na czas i walką.
+        public float ReakcjaNaPolecenie=>.18f+.96f*(1f-Dyscyplina)+.35f*(1f-Zaczepnosc);
         public float OdstepRozmowy=>32f+40f*(1f-Zaczepnosc);
         public Charakter(string id,string opis,float zaczepnosc,float dyscyplina,float ryzyko,params string[] kwestie)
         {Id=id;Opis=opis;Zaczepnosc=zaczepnosc;Dyscyplina=dyscyplina;Ryzyko=ryzyko;this.kwestie=kwestie;}

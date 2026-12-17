@@ -67,6 +67,42 @@ class CampTransitions(unittest.TestCase):
         self.assertLess(finish.index("if(BraxObozWyscig.Trwa)break;"), finish.index("UkonczylProbe("))
         self.assertLess(finish.index("UkonczylProbe("), finish.index("Etap(Scena.Swobodnie)"))
 
+    def test_automatic_recording_keeps_one_race_and_bounded_audio(self):
+        src = (ASSETS / "Editor/Oboz/BraxObozFilm.cs").read_text(encoding="utf-8")
+        batch = part(src, "internal static void ReviewFrame(", "internal static void AbortReview")
+        self.assertIn("camera.Render()", batch)
+        self.assertIn("finally{camera.targetTexture=old;RenderTexture.active=previous;}", batch)
+        self.assertIn('segment=="03_Bieg"&&heatMask!=7', src)
+        self.assertIn("apad=whole_len={sampleCount},atrim=end_sample={sampleCount}", src)
+        self.assertNotIn("apad -shortest", src)
+        self.assertLess(src.index('if(!Successful(mux,'), src.index('File.Move('))
+
+    def test_day_is_stopped_at_alarm_before_a_second_briefing(self):
+        transition = part(self.review, "if (transitionDay > 0)", "if (dayScopeDone ||")
+        self.assertIn('DirectorStage()=="SenPoranny"&&nextAlarm&&nextAlarm.isPlaying', transition)
+        self.assertLess(transition.index("ValidateDay(d)"),transition.index("BeginCameraFixture()"))
+        fixture = part(self.review, "static void BeginCameraFixture()", "static Day CurrentDay()")
+        self.assertLess(fixture.index("coach.enabled=false;"),fixture.index("player.TravelTo(assemblyPoint)"))
+        self.assertNotIn("ZakonczPoranek(", self.review)
+
+    def test_dawn_lamp_is_released_after_camera_ownership(self):
+        src = (ASSETS / "Oboz/BraxObozLocalLight.cs").read_text(encoding="utf-8")
+        self.assertLess(src.index("if(sterowanieFilmu)return;"),src.index("source.intensity=cel"))
+        self.assertIn("punkt.sterowanieFilmu=true;", self.director)
+        self.assertIn("oprawaDomku.sterowanieFilmu=false;", self.director)
+        self.assertIn("d.dawnCabinIntensity>=1.65f", self.review)
+        self.assertIn("d.eveningPathLights>0 && d.fireIntensity>0f", self.review)
+
+    def test_station_arrival_and_avoidance_use_the_actual_body(self):
+        walk = part(self.circuit, "bool IdzTrasa(", "bool PrzygotujCwiczenie(")
+        self.assertIn("Mathf.MoveTowards(state.tempoDojscia", walk)
+        self.assertIn("WolnyKrokDojscia(i,bok", walk)
+        self.assertIn("WolnyKrokDojscia(i,-bok", walk)
+        self.assertIn("body.Move(", walk)
+        self.assertNotIn("ZapiszProbe(", walk)
+        self.assertNotIn("actor.position=", walk)
+        self.assertIn("ZadanieDoPrzypomnienia(", self.director)
+
     def test_meal_and_fire_reservations_follow_whole_group_acquisition(self):
         for start, end, acquire in (
             ("bool RozpocznijPodejscieDoPosilku(", "public static Vector3 PunktPoPosilku", "RozpocznijDrogiDnia(paths,q,doStolu:true)"),

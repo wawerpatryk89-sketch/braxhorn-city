@@ -18,11 +18,23 @@ namespace UnityEngine
         public static float Min(float a,float b)=>Math.Min(a,b);
         public static int Min(int a,int b)=>Math.Min(a,b);
     }
-    static class Debug {public static void LogWarning(string text)=>throw new Exception(text);}
+    static class Debug
+    {
+        public static List<string> expected;
+        public static void LogWarning(string text)
+        {
+            if(expected==null)throw new Exception(text);
+            expected.Add(text);
+        }
+    }
     static class JsonUtility
     {
         static JsonSerializerOptions options=new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true};
-        public static T FromJson<T>(string json)=>JsonSerializer.Deserialize<T>(json,options);
+        public static T FromJson<T>(string json)
+        {
+            try{return JsonSerializer.Deserialize<T>(json,options);}
+            catch(JsonException ex){throw new ArgumentException("Invalid JSON",ex);}
+        }
         public static string ToJson(object o)=>JsonSerializer.Serialize(o,options);
     }
     static class PlayerPrefs
@@ -126,13 +138,29 @@ static class CampScheduleSimulation
         Check(Plan.Liga.historia.Count == first, "rejected measurement leaves history intact");
         int player = Plan.Liga.zawodnik;
         if (!Plan.DzienTurniejowy) Check(!Plan.MoznaWykonacProbe(player, Plan.Zadania(player)[1]), "breakfast before first tasks");
+        Check(Plan.ZadanieDoPrzypomnienia(player)==-1,"coach waits for breakfast");
         Eat(Meal.Sniadanie);
+        if(Plan.DzienTurniejowy)Check(Plan.ZadanieDoPrzypomnienia(player)==-1,"no station reminders during tournament");
+    }
+    static void InterruptedHeats()
+    {
+        New(); Plan.ZakonczPoranek();
+        for(int heat=0;heat<3;heat++)
+        foreach(var runner in Plan.SeriaBiegu(heat))
+        {
+            Reload();
+            Check(Plan.PierwszaNiepelnaSeria()==heat,"resume only missing heat");
+            Check(Plan.ZapiszProbe(runner.uczestnik,P.Petla,10000),"finish restored heat");
+        }
+        Reload();
+        Check(Plan.PierwszaNiepelnaSeria()==-1 && Plan.MoznaJesc(Meal.Sniadanie),"no extra heat after ten finishes");
     }
     static void TaskBlock(int first, int last)
     {
         for (int who = 0; who < 10; who++) for (int index = first; index <= last; index++)
         {
             var p = Plan.Zadania(who)[index];
+            Check(Plan.ZadanieDoPrzypomnienia(who)==index,"coach follows this athlete's first unfinished station");
             Check(Plan.ZajeciaWymagane==5 && Plan.Liga.IndeksZadania(who,Plan.Dzien,p)==index,"journal and current schedule agree");
             if (who != Plan.Liga.zawodnik)
                 Check(p == BraxObozHarmonogram.Zadanie(who, Plan.Dzien, index), "NPC only gets a supported controller");
@@ -155,7 +183,9 @@ static class CampScheduleSimulation
         TaskBlock(1, 2);
         Check(!Plan.MoznaSparowac, "first two tasks do not unlock sparring");
         Check(!Plan.MoznaWykonacProbe(Plan.Liga.zawodnik, Plan.Zadania(Plan.Liga.zawodnik)[3]), "lunch before second tasks");
+        Check(Plan.ZadanieDoPrzypomnienia(Plan.Liga.zawodnik)==-1,"coach waits for lunch");
         Eat(Meal.Obiad); TaskBlock(3, 4);
+        Check(Plan.ZadanieDoPrzypomnienia(Plan.Liga.zawodnik)==-1,"coach stops after fifth task");
         Check(Plan.WszyscyZadaniaWykonane && Plan.MoznaSparowac, "all ten complete five tasks before any sparring");
         var pairs = Plan.Liga.PozostaleSparingi(Plan.Dzien);
         Check(pairs.Count == 10, "ten daily bouts");
@@ -176,7 +206,7 @@ static class CampScheduleSimulation
         foreach (var m in Plan.Liga.PozostaleWalki(Plan.Dzien).Where(m => m.etap == stage).ToArray())
         {
             bool a = mode == 0 ? m.zawodnikA < m.zawodnikB : m.zawodnikA > m.zawodnikB;
-            if (Plan.Dzien == 7) Check(!Plan.ZapiszWalke(m.id, 1, 1), "playoff draws need a real deciding round");
+            if (!Plan.Liga.KazdyZKazdym && Plan.Dzien == 7) Check(!Plan.ZapiszWalke(m.id, 1, 1), "playoff draws need a real deciding round");
             Check(Plan.ZapiszWalke(m.id, a ? 2 : 0, a ? 0 : 2), "one real tournament match accepted");
             Check(!Plan.ZapiszWalke(m.id, a ? 2 : 0, a ? 0 : 2), "tournament result idempotent");
         }
@@ -217,6 +247,44 @@ static class CampScheduleSimulation
                 var pending = Plan.Liga.PozostaleWalki(day).First(m => m.etap == (day == 6 ? 2 : 4));
                 Check(!Plan.ZapiszWalke(pending.id, 2, 0), "lunch gate applies to tournament too");
                 Eat(Meal.Obiad); TournamentBlock(1, mode);
+                Check(Plan.Liga.KazdyZKazdym && Plan.Liga.rozegrane==(day==6?5:9),"five bouts then four");
+                if (day == 6)
+                {
+                    Check(!Plan.TurniejRozegrany && Plan.Liga.PozostaleWalki(7).Count==20,"no premature medal");
+                    for(int i=0;i<10;i++)Check(Plan.Liga.historia.Count(w=>w.dzien==6&&w.proba==P.Walki&&(w.zawodnik==i||w.partner==i))==5,"each athlete fights five times");
+                }
+                else
+                {
+                    var bouts=Plan.Liga.historia.Where(w=>w.proba==P.Walki).ToList();
+                    Check(bouts.Count==45 && bouts.Select(w=>(Math.Min(w.zawodnik,w.partner),Math.Max(w.zawodnik,w.partner))).Distinct().Count()==45,"exactly one meeting per unordered pair");
+                    Check(Plan.TurniejRozegrany && Plan.Liga.TurniejZakonczony && bouts.All(w=>!w.symulacja),"all real callbacks");
+                    for(int i=0;i<10;i++)Check(Plan.Liga.miejscaTurnieju[i]==(mode==0?i+1:10-i),"actual standings");
+                    Check(Plan.WynikTurnieju==Plan.Liga.Miejsce(player,P.Walki),"correct player medal");
+                }
+            }
+            Evening();
+        }
+        Check(Plan.Oboz == 2 && Plan.Liga.KazdyZKazdym && Plan.Liga.zawodnik == player && Plan.Poprzednia.TurniejZakonczony, "archive and selected athlete survive the next camp");
+        Check(Plan.Poprzednia.historia.Count(w => w.proba == P.Sparing) == 50, "fifty sparrings over the camp");
+        Check(new[]{P.Tarcze,P.Bieznia,P.Skakanka,P.Lina,P.Drazek,P.Uniki,P.Wyciskanie,P.Rower,P.Porecze}.All(weekly.Contains),
+            "required equipment for every selectable athlete");
+        Check(Plan.Liga.stacjeGraczaOdDnia==1, "new camp retains the full schedule");
+    }
+    static void ResumeGroups(int player,int mode)
+    {
+        New(player);
+        var old=Plan.Liga;
+        old.formatTurnieju=2;
+        old.PrzygotujTurniej();
+        var fields=new Dictionary<string,object>{{"wersja",3},{"dzien",6},{"liga",old},{"werdyktyPrzyjete",true}};
+        UnityEngine.PlayerPrefs.record=JsonSerializer.Serialize(fields,new JsonSerializerOptions{IncludeFields=true,IgnoreReadOnlyProperties=true});
+        Reload();
+        for(int day=6;day<=7;day++)
+        {
+            Morning();
+            Check(Plan.Liga.formatTurnieju==2,"historical draw stays intact");
+            TournamentBlock(0,mode);Eat(Meal.Obiad);TournamentBlock(1,mode);
+            {
                 if (day == 6)
                 {
                     Check(Plan.Liga.GrupyZakonczone && !Plan.TurniejRozegrany, "group stage is not whole tournament");
@@ -234,10 +302,17 @@ static class CampScheduleSimulation
             Evening();
         }
         Check(Plan.Oboz == 2 && Plan.Liga.zawodnik == player && Plan.Poprzednia.TurniejZakonczony, "archive and selected athlete survive the next camp");
-        Check(Plan.Poprzednia.historia.Count(w => w.proba == P.Sparing) == 50, "fifty sparrings over the camp");
-        Check(new[]{P.Tarcze,P.Bieznia,P.Skakanka,P.Lina,P.Drazek,P.Uniki,P.Wyciskanie,P.Rower,P.Porecze}.All(weekly.Contains),
-            "required equipment for every selectable athlete");
-        Check(Plan.Liga.stacjeGraczaOdDnia==1, "new camp retains the full schedule");
+        Check(Plan.Liga.KazdyZKazdym,"new season switches after group archive");
+    }
+    static void DrawnLeague()
+    {
+        New(); var league=Plan.Liga;
+        Check(!league.ZapiszWalke(25,2,0),"day seven cannot open ahead of day six");
+        foreach(int day in new[]{6,7})
+        foreach(var m in league.PozostaleWalki(day))
+            Check(league.ZapiszWalke(m.id,1,1),"legal draw");
+        Check(league.TurniejZakonczony && league.miejscaTurnieju.SequenceEqual(Enumerable.Range(1,10)),"all drawn seed order");
+        Check(league.remisy.All(r=>r==9) && Enumerable.Range(0,10).All(i=>league.Surowy(i,P.Walki)==9),"draws score one point each");
     }
     static void Migration()
     {
@@ -300,10 +375,31 @@ static class CampScheduleSimulation
         }
         Check(Plan.Liga.historia.Count(w => w.proba == P.Worki && w.zawodnik == 3 && w.dzien == 1) == 1, "one completion journal entry");
     }
+    static void Recovery()
+    {
+        New(4);Check(Plan.ZakonczPoranek(),"first checkpoint");
+        Check(Plan.ZapiszProbe(1,P.Petla,9200),"second checkpoint");
+        Check(Plan.ZapiszProbe(2,P.Petla,9300),"third checkpoint");
+        Plan.ZapiszTeraz();Plan.ZapiszTeraz();
+        UnityEngine.Debug.expected=new List<string>();
+        UnityEngine.PlayerPrefs.record="{broken";Reload();
+        Check(Plan.Liga.zawodnik==4 && Plan.PoranekZakonczony && Plan.Liga.UkonczylProbe(1,P.Petla,1) &&
+              !Plan.Liga.UkonczylProbe(2,P.Petla,1),"restore last intact checkpoint after truncated JSON");
+        Check(UnityEngine.Debug.expected.Count==2,"parse failure and recovery disclosed");
+        UnityEngine.Debug.expected.Clear();Reload();
+        Check(Plan.PoranekZakonczony&&UnityEngine.Debug.expected.Count==0,"repaired save survives restart");
+        string future="{\"wersja\":4,\"dzien\":5}";
+        UnityEngine.PlayerPrefs.record=future;Reload();_ = Plan.Liga;Plan.ZapiszTeraz();
+        Check(UnityEngine.PlayerPrefs.record==future&&UnityEngine.Debug.expected.Count==1,"do not overwrite newer formats with an old checkpoint");
+        New();UnityEngine.PlayerPrefs.record="{";Reload();_ = Plan.Liga;Plan.ZapiszTeraz();
+        Check(UnityEngine.PlayerPrefs.record=="{","never replace unreadable only copy on pause");
+        UnityEngine.Debug.expected=null;
+    }
     static void Main()
     {
-        Calendar(); Migration(); DrawnGroupsAndPartialAttempts();
-        for (int player = 0; player < 10; player++) Week(player, player % 2);
+        Calendar(); InterruptedHeats(); Recovery(); Migration(); DrawnGroupsAndPartialAttempts();
+        for (int player = 0; player < 10; player++) { Week(player, player % 2); ResumeGroups(player,player%2); }
+        DrawnLeague();
         Console.WriteLine("CampScheduleSimulation: " + checks + " behavior checks passed");
     }
 }

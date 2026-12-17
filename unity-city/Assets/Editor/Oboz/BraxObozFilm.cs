@@ -19,6 +19,9 @@ public static class BraxObozFilm
     static int previousFps,width,height,channels,rate,frames,index,previousFrame;
     static bool active,offline;
     static Texture2D image;
+    static RenderTexture target;
+    static int heatMask;
+    static string executable="ffmpeg";
     static FileStream sound;
     static Process encoder;
     static float[] samples;
@@ -36,7 +39,7 @@ public static class BraxObozFilm
         if(EditorApplication.isPlayingOrWillChangePlaymode||Application.isBatchMode)return;
         if(SessionState.GetBool(Key,false)){SessionState.SetBool(Key,false);return;}
         using(var probe=Ffmpeg("-version",false))
-            if(!probe.WaitForExit(5000)||probe.ExitCode!=0)throw new InvalidOperationException("Brak FFmpeg");
+            if(!Successful(probe,5000))throw new InvalidOperationException("Brak FFmpeg");
         SessionState.SetBool(Key,true);
         Debug.Log("OBÓZ · Nagrywanie włączone dla następnej sesji Play. Pozostaw aktywne okno Game.");
     }
@@ -73,32 +76,73 @@ public static class BraxObozFilm
             if(!active||!coach||coach!=director)yield break;
             try
             {
-                string key=coach.UjecieFilmu;
-                if(key!=segment)
-                {
-                    Finish(!coach.PrzerwanyFilm);
-                    if(key!=null)Begin(key);
-                }
-                if(segment==null)continue;
-                if(!coach.gracz||coach.gracz.Paused||Time.frameCount!=previousFrame+1)
-                    throw new InvalidOperationException("Przerwa w nagraniu lub zmiana okna Game");
-                previousFrame=Time.frameCount;
+                if(!Advance(coach,coach.UjecieFilmu,null))continue;
                 Frame();
             }
             catch(Exception ex){Debug.LogException(ex);Close();yield break;}
         }
     }
+    static bool Advance(BraxObozTrener coach,string shot,Camera camera)
+    {
+        // Keep both tracks open over the two handoffs. A recording started
+        // in the middle of a rotation is not a complete three-heat film.
+        int heat=shot=="03_Start_1"?1:shot=="03_Start_2"?2:shot=="03_Start_3"?4:0;
+        string key=heat!=0?"03_Bieg":shot;
+        if(key!=segment)
+        {
+            Finish(!coach.PrzerwanyFilm);
+            if(key!=null)Begin(key,camera);
+        }
+        if(segment==null)return false;
+        heatMask|=heat;
+        if(!coach.gracz||coach.gracz.Paused||Time.frameCount!=previousFrame+1)
+            throw new InvalidOperationException("Przerwa w nagraniu lub zmiana okna Game");
+        previousFrame=Time.frameCount;
+        return true;
+    }
+    // WaitForEndOfFrame does not run in the batch Editor. Use the existing
+    // camera after the game frame, at its actual aspect. No IMGUI or HUD.
+    internal static void ReviewFrame(BraxObozTrener coach,string output,string shot)
+    {
+        if(!Application.isBatchMode)throw new InvalidOperationException("Wymagany izolowany edytor");
+        folder=output;
+        executable=Path.GetFullPath(Path.Combine(output,"..","CampLifeReview","ffmpeg"));
+        var camera=coach.gracz.view;
+        if(!camera)throw new InvalidOperationException("Brak kamery obozu");
+        if(!Advance(coach,shot,camera))return;
+        var old=camera.targetTexture;var previous=RenderTexture.active;
+        try
+        {
+            camera.targetTexture=target;camera.Render();RenderTexture.active=target;
+            Frame();
+        }
+        finally{camera.targetTexture=old;RenderTexture.active=previous;}
+    }
+    internal static void AbortReview()=>Finish(false);
+    static bool Successful(Process process,int timeout)
+    {
+        if(process.WaitForExit(timeout))return process.ExitCode==0;
+        if(!process.HasExited)process.Kill();
+        process.WaitForExit(5000);
+        return false;
+    }
     static Process Ffmpeg(string args,bool pipe)
     {
-        var psi=new ProcessStartInfo("ffmpeg","-hide_banner -loglevel error -nostdin -n "+args)
+        var psi=new ProcessStartInfo(executable,"-hide_banner -loglevel error -nostdin -n "+args)
         {UseShellExecute=false,CreateNoWindow=true,RedirectStandardInput=pipe};
         if(folder!=null&&Directory.Exists(folder))psi.WorkingDirectory=folder;
         return Process.Start(psi);
     }
-    static void Begin(string key)
+    static void Begin(string key,Camera camera)
     {
         Directory.CreateDirectory(folder);
+        heatMask=0;
         width=Screen.width;height=Screen.height;
+        if(camera)
+        {
+            height=Mathf.Min(1080,Mathf.RoundToInt(1920f/camera.aspect));
+            width=Mathf.RoundToInt(height*camera.aspect);
+        }
         if(width<2||height<2)throw new InvalidOperationException("Brak obrazu Game");
         var mode=AudioSettings.GetConfiguration().speakerMode;
         channels=mode==AudioSpeakerMode.Stereo?2:mode==AudioSpeakerMode.Mono?1:0;
@@ -109,6 +153,7 @@ public static class BraxObozFilm
         frames=0;previousFrame=Time.frameCount-1;
         offline=AudioRenderer.Start();
         if(!offline)throw new InvalidOperationException("AudioRenderer nie wystartował");
+        if(camera)target=new RenderTexture(width,height,24,RenderTextureFormat.ARGB32);
         image=new Texture2D(width,height,TextureFormat.RGB24,false);
         sound=new FileStream(Path.Combine(folder,prefix+".f32"),FileMode.CreateNew,FileAccess.Write);
         encoder=Ffmpeg($"-f rawvideo -pixel_format rgb24 -video_size {width}x{height} -framerate {Fps} -i pipe:0 "+
@@ -116,7 +161,7 @@ public static class BraxObozFilm
     }
     static void Frame()
     {
-        if(Screen.width!=width||Screen.height!=height||AudioSettings.outputSampleRate!=rate)
+        if((!target&&(Screen.width!=width||Screen.height!=height))||AudioSettings.outputSampleRate!=rate)
             throw new InvalidOperationException("Zmiana formatu w trakcie ujęcia");
         int n=AudioRenderer.GetSampleCountForCaptureFrame()*channels;
         using(var pcm=new NativeArray<float>(n,Allocator.Temp))
@@ -135,7 +180,9 @@ public static class BraxObozFilm
     static void Finish(bool complete=true)
     {
         if(segment==null)return;
+        if(segment=="03_Bieg"&&heatMask!=7)complete=false;
         segment=null;
+        if(target){target.Release();UnityEngine.Object.DestroyImmediate(target);target=null;}
         Time.captureFramerate=previousFps;
         if(offline){AudioRenderer.Stop();offline=false;}
         if(image)UnityEngine.Object.DestroyImmediate(image);
@@ -145,16 +192,20 @@ public static class BraxObozFilm
         using(video)
         {
             video.StandardInput.Close();
-            if(!video.WaitForExit(30000)||video.ExitCode!=0)throw new IOException("Błąd kodera wideo");
+            if(!Successful(video,30000))throw new IOException("Błąd kodera wideo");
         }
         double drift=Math.Abs(size/(4.0*channels*rate)-frames/(double)Fps);
         if(!complete||frames==0||size==0||drift>.12)
         {Debug.LogWarning("OBÓZ · niepełne ujęcie "+prefix+" · pozostawiono ścieżki źródłowe");return;}
+        // FFmpeg 7 can wait forever for end-of-stream with infinite apad
+        // and stream-copied video. Bound the mix in samples per channel.
+        long sampleCount=((long)rate*frames+Fps/2)/Fps;
         using(var mux=Ffmpeg($"-i {prefix}.video.mkv -f f32le -ar {rate} -ac {channels} -i {prefix}.f32 "+
-            $"-map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -af apad -shortest -movflags +faststart {prefix}.mp4",false))
+            $"-map 0:v -map 1:a -c:v copy -c:a aac -b:a 192k -af apad=whole_len={sampleCount},atrim=end_sample={sampleCount} -movflags +faststart -f mp4 {prefix}.partial",false))
         {
-            if(!mux.WaitForExit(60000)||mux.ExitCode!=0)throw new IOException("Błąd łączenia obrazu z dźwiękiem");
+            if(!Successful(mux,60000))throw new IOException("Błąd łączenia obrazu z dźwiękiem");
         }
+        File.Move(Path.Combine(folder,prefix+".partial"),Path.Combine(folder,prefix+".mp4"));
         Debug.Log($"OBÓZ · {folder}/{prefix}.mp4 · {frames} klatek · {width}x{height}");
     }
     static void Close()

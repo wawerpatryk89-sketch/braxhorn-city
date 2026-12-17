@@ -139,6 +139,7 @@ static class LigaSimulation
         }
         Test(Plan.ZajeciaWykonane==1&&!Plan.MoznaJesc(Plan.Posilek.Obiad),"interrupted kettlebell blocks group lunch");
         Test(!Plan.ZapiszProbe(0,P.Porecze,50),"no skipping preceding station");
+        Test(Plan.Liga.Punkty(0,P.Kettle)==0 && Plan.Liga.Opis(0,P.Kettle)=="—","incomplete set cannot score weekly points");
         Test(Plan.Liga.MiejscaDnia(P.Kettle,1)[0]==0,"partial set is not eligible at the campfire");
         Test(Plan.ZapiszProbe(0,P.Kettle,80)&&!Plan.MoznaJesc(Plan.Posilek.Obiad),"lighter complete set still requires second station");
         Test(Plan.ZapiszProbe(0,P.Porecze,50)&&Plan.MoznaJesc(Plan.Posilek.Obiad),"both stations required before lunch");
@@ -148,6 +149,15 @@ static class LigaSimulation
             "later interruption never undoes completion or grants double credit");
         for(int i=0;i<10;i++)Test(Plan.ZjedzPosilek(i,Plan.Posilek.Obiad),"lunch");
         Test(Plan.Liga.WynikDnia(0,P.Kettle,1,out var complete,out _,true)&&complete==80,"rank only the finished set after reload");
+        Test(Plan.Liga.Opis(0,P.Kettle)=="80" && Plan.Liga.Surowy(0,P.Kettle)==120,"weekly standing separates finished and interrupted records");
+        var ranks=new BraxLigaTabela();
+        ranks.Wynik(0,P.Drazek,8,1,1850);
+        ranks.Wynik(1,P.Drazek,8,1,1900);
+        ranks.Wynik(1,P.Drazek,12,2,1200,ukonczono:false);
+        Test(ranks.Miejsce(1,P.Drazek)==2 && ranks.LiderJednoznaczny(P.Drazek,0)==0,"unfinished pull-ups cannot win by reps or time");
+        Test(ranks.Opis(1,P.Drazek)=="8 ×   "+19f.ToString("0.00")+" s","repetitions and elapsed time from the same completed entry");
+        ranks.Wynik(1,P.Drazek,8,2,1800);
+        Test(ranks.LiderJednoznaczny(P.Drazek,0)==1,"new completed attempt updates time tie-break");
         Test(!Plan.ZapiszProbeCzesciowa(P.Rower,5)&&!Plan.ZapiszProbe(0,P.Rower,8),"cannot bypass third station");
         Test(Plan.ZapiszProbe(0,P.Brzuszki,15),"third station unlocks fourth");
         Test(Plan.ZapiszProbeCzesciowa(P.Rower,5)&&!Plan.Liga.UkonczylProbe(0,P.Rower,1),"bike partial result");
@@ -166,6 +176,8 @@ static class LigaSimulation
         Test(!BraxStatystyki.Worek(false)&&BraxStatystyki.Energia==energy&&
              BraxStatystyki.Wartosc(BraxStatystyki.Stat.Sila)==strength,"practice bag does not consume energy or pay rewards");
         for(int i=0;i<10;i++)Test(Plan.ZjedzPosilek(i,Plan.Posilek.Sniadanie),"breakfast");
+        Test(Plan.ZapiszProbe(0,P.Skakanka,11)&&Plan.ZapiszProbe(0,P.Bieznia,999)&&
+             !Plan.Liga.MaWynik(0,P.Skakanka)&&!Plan.Liga.MaWynik(0,P.Bieznia),"optional short practice has no standing");
         Test(early.Concat(before).All(p=>!p.Punktowana),"an activity started too early never becomes payable");
         var now=optional.Select(p=>new Plan.ProbaTreningowa(p)).ToArray();
         Test(now.All(p=>p.Punktowana)&&!new Plan.ProbaTreningowa(P.Rower).Punktowana,"optional practice opens, afternoon task still locked");

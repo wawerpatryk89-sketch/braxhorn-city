@@ -187,6 +187,7 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                 "Maksymalnie 3 rundy po 90 s, do 2 wygranych rund. Odliczanie rusza dopiero po zamknięciu karty.",
                 "Wymagane sparingi dnia: zwycięstwo 3 pkt, remis 1, przegrana 0. Kolejne rozegrania są towarzyskie i nie mnożą dziennego wyniku.");
             case Typ.Turniej:return new Profil(typ,"TURNIEJ · MECZ KLASYFIKACYJNY",
+                BraxObozPlan.Liga.KazdyZKazdym?"Każdy z każdym bez rewanżów. Dzień 6 – trzy walki przed obiadem i dwie po. Dzień 7 – po dwie.":
                 "W dniach 6–7 rozegraj zaplanowany mecz turnieju. Przed pierwszą walką sprawdź werdykty na tablicy.",
                 "P1 / P2: ręce. K1 / K2: nogi. GARDA: blok, U: unik, CHWYT: chwyt, strzałki: dystans. COMBO korzysta z energii.",
                 "Rundę rozstrzyga KO lub stan zdrowia po czasie. Wygrywasz po dwóch zwycięskich rundach lub prowadząc po trzeciej.",
@@ -195,6 +196,7 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
                     "Po trzech rundach równy wynik oznacza remis."),
                 "Wygrana daje 3 pkt, remis 1, porażka 0. "+(BraxObozPlan.Liga.formatTurnieju==2?
                     "W grupie remisy rozstrzygają kolejno bilans rund, wygrane i numer zawodnika. O końcowych miejscach decydują walki dnia 7. ":
+                    BraxObozPlan.Liga.KazdyZKazdym?"Przy remisie decydują bilans rund, wygrane i numer rozstawienia. ":
                     "Przy remisie decydują bilans rund i wygrane. ")+"Miejsca 1–"+BraxObozPlan.Liga.N+" w kategorii walk dają "+(5*BraxObozPlan.Liga.N)+"–5 pkt klasyfikacji.");
             default:throw new ArgumentOutOfRangeException(nameof(typ),typ,"Nieznana instrukcja obozu");
         }
