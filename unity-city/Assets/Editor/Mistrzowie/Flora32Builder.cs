@@ -165,7 +165,7 @@ namespace Braxhorn.Flora32
 
         public static void Posadz(Transform rodzic,int nr)
         {
-            var plan = JsonUtility.FromJson<Plan>(Load<TextAsset>("Wille.json").text);
+            var plan = JsonUtility.FromJson<Plan>(Load<TextAsset>(nr==10?"Promenada.json":"Wille.json").text);
             var katalog = JsonUtility.FromJson<Manifest>(Load<TextAsset>("Flora32.json").text);
             var k = BraxClaudeOsiedle.K;
             var nazwa = "Flora32 | " + nr.ToString("00");
@@ -194,7 +194,7 @@ namespace Braxhorn.Flora32
                         pien.center = Vector3.up*(pien.height*.5f);
                     }
                 }
-                if (grupa.childCount!=(nr==0?30:13))
+                if (grupa.childCount!=(nr==10?28:nr==0?30:13))
                     throw new InvalidOperationException("Niepełna zieleń przy "+rodzic.name);
                 grupa.SetParent(rodzic,true);
             }

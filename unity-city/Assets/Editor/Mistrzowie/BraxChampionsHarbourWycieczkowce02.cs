@@ -197,6 +197,7 @@ public static partial class BraxChampionsHarbour
         }
         if(!BraxChampionsPromenadeFurniture.Teak) BraxChampionsPromenadeFurniture.Materials();
         var rejs=root.gameObject.AddComponent<BraxRejsStatku>();
+        rejs.kodYachtClub=bay.id;
         rejs.nazwa=nazwa;rejs.port=centre;rejs.metrow=K;
         rejs.polDlugosci=prof.dlugosc*.5f;rejs.polSzerokosci=prof.szerokosc*.5f;
         // The swimming side faces away from the passenger quay.

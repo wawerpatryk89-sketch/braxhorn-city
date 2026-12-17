@@ -1,0 +1,94 @@
+{
+ "source": "Miasto Mistrzów • modele i dźwięki właściciela z 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "ca8d39678f2c768d2f4eb3c33e512f25b18181fea32c537d702b1d20c0099b3d",
+ "cmsSha256": "8ed9c0360de82fbeddcc473082f53cb2131b2daad0faaddea76ead57d967a5c2",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "0fcd99e2415012546db3488f243eb6753bbd7e33d8df2a1947dc690c18024ef7"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "49a0e1c992af888615106cfd8601c7e129d3d23c14d8d96d7f5d0f8b4e73605c"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 3145728,
+   "sha256": "6a133b14aa3a2f979a7689211140dec5047275cf8acfc5504334f6af46a44fe9"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 3145728,
+   "sha256": "21d62ba87b20398b9ff32d9ffa935af578c52b94f8df2a530c0148899188ab45"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 3145728,
+   "sha256": "f662ec70a9c13e0061578bbc4307a0188bbc0516007d655f702fc424fea79186"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 1673185,
+   "sha256": "285de8cfc86975eda140507f9ffede818fc8b5dfe74f9e09fbce6606f8b16d9a"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/YachtClub/BRAXHORN_Yacht_Club.glb": "bdd55f54147289aeac881fb9db3e7158ffd7df6c7be6d2af0225822167713225",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/L01.jpg": "7ec0f361e583dc42de7e264fd02d3b341e1b66064fbaef7b8977ffdfd058138b",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/L02.jpg": "aff7cefbc3dc3081a2728bba1e532907cbb5279933d8608f3cbb9c0500e1d810",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/L03.jpg": "a52b8f4a26285dbe56d57271ad3623f65334ed7e62aa01d1888b0fa35ef2c1cf",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/L04.jpg": "a3b57c1bc3a84bcf350757e0d207bfdf915824666168c27e638a230a3fddd518",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/L05.jpg": "3ff5d984ee8429af3ded6478b56893356d5e4682bfde0f6a9bd7c6fc6678cb9e",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/L06.jpg": "d98a82eb3358abfb91f2ba34178f66b664f0132292826e331feb5ae0857966f5",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/L07.jpg": "a92fe54f1bd2cda326ede9c7f0abf40e142b149ec984720bd6a4aa3a947c7ee1",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/L08.jpg": "0a17ea3d23b23827972c17e46e1f76c705fe9171d4b3fe09ac3b58dfb33b8d58",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/L09.jpg": "2e2c66a753fbcb1a6ebcbebd1d7cdc5fbbccdf0157c1f296f620e569f3c94365",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/L10.jpg": "d3233075e944083920ef9cb1ccb6f41e80bee5a8d2797ee8fcd228a20cef7fcf",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/S01.jpg": "b240f527f594c13f4e005bb07dd784c3390018007cc32cb32818e07f6df804c2",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/S02.jpg": "7f92c638a94244ce7bd79b8a41c4b3de6d2ec6722a845539bb60d15a90d5ac50",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/S03.jpg": "ec225b6e007118ab259de45dfdcaff2cabf687797b9bd75768aeabe183389e78",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/S04.jpg": "798591c4ab66ab7128f8a5546ab9d77e8de8b976a2a840c8c462e1ecbb7babdb",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/W01.jpg": "4b0d8764e139ad0b87ac08b236ebae35b336b18a1059d866eba37ee4c5f4f658",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/W02.jpg": "f73c263bd102f08ec7b45e7adfddc2243b77c9ec9a9df34ac8c937efd98bacbd",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/Y01.jpg": "d82e67ac37cf77aab0bcc84ece84a4b1646ea44f13ad0090dc3ecc95329d520b",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/Y02.jpg": "f939728d2973060b425a5d57a8107e831312e32479dfdd3661be1debb0d96f0c",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/Y03.jpg": "1814266c155a6701b20f81e03ef709ecf9ab2445a0b3407067e20a902af910ca",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/Y04.jpg": "9ce8fccba28594088c22fd4a1bcbb97baaaa5b5988e0ca1a00a7c438e98b6f56",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/Y05.jpg": "38276125ebbaadb4895cce94aa15af6e60ddd92f9a2e5f51a5de7ddc341d0040",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/Y06.jpg": "e6d7c1244f197a73fdb34dc4e5ef3a1cf1681ed5b8f12f39ff76d0663f7b2874",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/Y07.jpg": "f12b77b1c2603e54f1f660cd2c6e96f835ac90e71ac8ce2188c17dc0a875af8b",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/Y08.jpg": "9eb8daeafe957f5946e8c6f6d04077823773cac94e7e563e290d42814a1f821e",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/Y09.jpg": "87cd96e156f0ebb9f7f7fd340436f028057cc0879acf6ead706e35a83d96c560",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/Y10.jpg": "650193568b85c86c4b079d2ff381e9cd800e1c3d1cf569ff6bb142034f191a8a",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany/Y11.jpg": "7c721e7d5463e127a79b0f9492d8f7947a99f0958f037a803fc5ae3ed725d1d0",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/L01.jpg": "edea365fc95e47543e6de68eba07d6711dc4c6366ffa243479eddba9cef98c98",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/L02.jpg": "aae214b30b068da0529c6116ac89db664c3f1fed27e779ae4c47c7f13cab55f6",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/L03.jpg": "88a895dee892bee3c04d42e41738520c66d204a84bface00f2a3eea67ebf3510",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/L05.jpg": "13c74e4a4b4422cde6c150b5e715d6b6f3abc24b8e77bb06feeed7ab4ba7df7d",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/L06.jpg": "176d90e1686588cf10529c1c56efe67b5bd16c9efa1bf814d20275bc703f4f8c",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/L07.jpg": "60c261d1d78ab70077dd467e893fd89c62fae6431d5293f0c9390b83fb4fc081",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/L08.jpg": "e7a5bd4e59dbee7db7b297c65b754f8fd5d203013b7105b4dbad7e04b15b9051",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/L10.jpg": "4569991da7024bd98f351bab9cc2045591a4fa23895a215e336b7f81cf244d34",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/S01.jpg": "5adee79c71f6342c0ab2aa7cb080e93451da64905b184d33d41813dbcc47f5f3",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/S02.jpg": "9fd8aa1a4fefcdde902c45c61e3e229fb6c0994bfee6efcee2f5df339715e1a0",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/S03.jpg": "e0c2a98879e3d06912803d8bc8eec8333353bcbec0a01954785e62fb7ef569ba",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/S04.jpg": "73d31d9159e4fda4c77df792bf68d84d314074f8f9099590ced62208f7fc3792",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/W01.jpg": "07a143cf0c1836b933773725df924b052d550be9bd6b562bae349c5f26c766a7",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/W02.jpg": "352ca0def7f1aa4a5bb59224129493281609b5fdb0d006e29a0b817b773780be",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/Y01.jpg": "a1dabee92ff6ce8effd4aadc13d274aa5ea10c5d654429dd5ff360c7afafc439",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/Y02.jpg": "eb89ffa63fe652c014f67b3f5a360f99d8d19f152f7a852dab22bb419836d793",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/Y03.jpg": "010760e967daa5371976f153291360be9130e0dd39bd5127144835e8672ab750",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/Y04.jpg": "855739cae42dc133226e2191a44f41812a5926e197d69a3cde303c49801c8d46",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/Y05.jpg": "77647b3ea37e04f02ed11ac71304a8f1196ec6b68f6581d9b3ed000afae3155d",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/Y06.jpg": "9da09870d2ae831cdf3dc9742ef85c43e6c8ec3fd65f9dc1fff0b11f1b6c9cf1",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/Y07.jpg": "6de0fff5fe442231b769606aa93960c6b16f84217480bfb521e1f133d9095180",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/Y08.jpg": "c54e9ef45f2687412f5f77a6a2522a8da3c6ce20636e1fdb59a8be4b0a9945e0",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/Y09.jpg": "5993608a692afe258552e983a761da2cba17fd533e38a7c809cd8acb9c040436",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/Y10.jpg": "e30928c8a6b0fa974e7583f9ca005862949de90ef5ca697cc538ddea388b831d",
+  "Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie/Y11.jpg": "919d4e8afacfe47bca6a73eddf6fad2b5bd491d1186e2142e06c8e7df5e6ade9"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

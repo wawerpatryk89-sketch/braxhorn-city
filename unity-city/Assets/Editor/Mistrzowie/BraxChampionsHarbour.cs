@@ -312,6 +312,7 @@ public static partial class BraxChampionsHarbour
         else BraxBuildQuality.Warn("DO POPRAWKI MOTORÓWKA "+bay.id+": "+model+" bez rufy w profilu - bez bandery");
         root.rotation=Quaternion.Euler(0,bay.yaw,0);
         var vessel=root.gameObject.AddComponent<BraxVessel>();
+        vessel.kodYachtClub=bay.id;
         vessel.label="MOTORÓWKA";vessel.waterY=WaterLevel*K;vessel.draft=0f;
         vessel.length=prof.dlugosc*K;vessel.width=prof.szerokosc*K;
         vessel.maxSpeed=13f;vessel.turnRate=45f;vessel.accel=3.5f;vessel.sit=true;
@@ -1356,8 +1357,7 @@ public static partial class BraxChampionsHarbour
         // Railings: the promenade quay edge (glass balustrade with openings at every gate), gangway handrails,
         // the jetski ramp and the heads of the fixed quays.
         BraxChampionsFoundation.Optional("barierki promenady i pomostów",()=>BraxChampionsHarbourSafety.Generate(root,piers,openings??new BraxChampionsFoundation.Opening[0]));
-        // 9.12 (owner: "Wypożyczalnie skuterów wodnych i łodzi masz zrobić", "Oba w marinie"): the floating rental office
-        BraxChampionsFoundation.Optional("wypożyczalnia skuterów i łodzi",()=>BraxChampionsWypozyczalnia.Zbuduj(root));
+        // Z4 – jedno biuro Yacht Club V2 podłączone przez BraxPromenadaMontaz.
         AssetDatabase.SaveAssets();
         Debug.Log("CHAMPIONS_PORT_V6 jachty=11 wolne=4 wycieczkowce=2 motorowki=10 skutery=10 policja=1 razem="+placed
             +" hullNumbers="+NumeryNaBurtach+"/20"+" znaki="+SignsPlaced+" brakujaceZnaki="+SignsMissing+" noweMotorowki="+Motorowki02+" noweSkutery="+Skutery02);

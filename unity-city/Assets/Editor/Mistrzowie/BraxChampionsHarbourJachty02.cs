@@ -137,6 +137,7 @@ public static partial class BraxChampionsHarbour
         // her card, her helm on the flybridge, her decks walked
         var karta=KartyJachtow.TryGetValue(model,out var k0)?k0:KartyJachtow["stary"];
         var vessel=root.gameObject.AddComponent<BraxVessel>();
+        vessel.kodYachtClub=bay.id;
         vessel.label="JACHT";vessel.waterY=WaterLevel*K;vessel.draft=0f;
         vessel.length=prof.dlugosc*K;vessel.width=prof.szerokosc*K;
         vessel.maxSpeed=karta.kmh/3.6f*K;vessel.accel=vessel.maxSpeed/karta.doMax;vessel.turnRate=prof.dlugosc>30f?20f:26f;
@@ -257,6 +258,7 @@ public static partial class BraxChampionsHarbour
         }
         root.rotation=Quaternion.Euler(0,bay.yaw,0);
         var vessel=root.gameObject.AddComponent<BraxVessel>();
+        vessel.kodYachtClub=bay.id;
         vessel.label="SKUTER";vessel.waterY=WaterLevel*K;vessel.draft=0f;
         vessel.length=prof.dlugosc*K;vessel.width=prof.szerokosc*K;
         vessel.maxSpeed=karta.kmh/3.6f*K;vessel.accel=vessel.maxSpeed/karta.doMax;vessel.turnRate=68f;vessel.sit=true;

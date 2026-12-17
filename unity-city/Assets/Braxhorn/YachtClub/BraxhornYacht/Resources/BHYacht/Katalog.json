@@ -1,0 +1,1498 @@
+{
+  "version": "2.1-MM",
+  "fleet": "V6 • jachty i wycieczkowce",
+  "currency": "PLN",
+  "enablePayments": false,
+  "offers": [
+    {
+      "id": "W01",
+      "name": "P&M Divina",
+      "category": "Rejsy",
+      "description": "Dwa dni na morzu. Bilet jest ważny przez 48 godzin od pierwszego wypłynięcia. Powrót do portu w każdej chwili.",
+      "facts": [
+        "Basen",
+        "Klub",
+        "Bufet",
+        "Taras"
+      ],
+      "options": [
+        {
+          "action": "rejs",
+          "label": "Bilet na 2 dni • 1 osoba",
+          "minutes": 2880,
+          "price": 12900
+        }
+      ],
+      "berths": [],
+      "model": "PM_DIVINA.glb",
+      "photo": "Zdjecia/PM_DIVINA.jpg",
+      "unityPhoto": "",
+      "photoSha256": "07a143cf0c1836b933773725df924b052d550be9bd6b562bae349c5f26c766a7",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Wycieczkowce_V6.zip",
+        "entry": "Modele/PM_DIVINA.glb",
+        "sha256": "264bf18294fa92615eafa1f06bdd46d83632b6d0be8c14d226065ad3b5e3812d"
+      },
+      "targetUnits": [
+        "W01-A"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "W01",
+          "name": "P&M Divina",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "W02",
+      "name": "P&M Aurelia",
+      "category": "Rejsy",
+      "description": "Dwa dni na morzu. Bilet jest ważny przez 48 godzin od pierwszego wypłynięcia. Powrót do portu w każdej chwili.",
+      "facts": [
+        "Jacuzzi",
+        "Basen",
+        "Taras",
+        "Klub",
+        "Bufet"
+      ],
+      "options": [
+        {
+          "action": "rejs",
+          "label": "Bilet na 2 dni • 1 osoba",
+          "minutes": 2880,
+          "price": 18900
+        }
+      ],
+      "berths": [],
+      "model": "PM_AURELIA.glb",
+      "photo": "Zdjecia/PM_AURELIA.jpg",
+      "unityPhoto": "",
+      "photoSha256": "352ca0def7f1aa4a5bb59224129493281609b5fdb0d006e29a0b817b773780be",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Wycieczkowce_V6.zip",
+        "entry": "Modele/PM_AURELIA.glb",
+        "sha256": "703405932582cfd1ab050431768d78ed47e583921b28a93f6b407e15dc02fa60"
+      },
+      "targetUnits": [
+        "W02-A"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "W02",
+          "name": "P&M Aurelia",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "Y01",
+      "name": "Imperial 24",
+      "category": "Jachty",
+      "description": "Otwarty górny pokład i stanowisko sternika ponad salonem. Dobry wybór na krótki czarter z widokiem na promenadę.",
+      "facts": [
+        "V6",
+        "Motorowy",
+        "26 węzłów"
+      ],
+      "options": [
+        {
+          "action": "czarter",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 790
+        },
+        {
+          "action": "czarter",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 1420
+        },
+        {
+          "action": "czarter",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 2530
+        },
+        {
+          "action": "zakup",
+          "label": "Kup jacht",
+          "minutes": 0,
+          "price": 6800000
+        }
+      ],
+      "berths": [],
+      "model": "IMPERIAL_24.glb",
+      "photo": "Zdjecia/IMPERIAL_24.jpg",
+      "unityPhoto": "",
+      "photoSha256": "a1dabee92ff6ce8effd4aadc13d274aa5ea10c5d654429dd5ff360c7afafc439",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Jachty_01_V6.zip",
+        "entry": "Modele/IMPERIAL_24.glb",
+        "sha256": "b62aa3c7aec29cbc2a672d268a1e5031bbcefc3f9d9cbc6338a5d320cc6c4d64"
+      },
+      "targetUnits": [
+        "Y01-A",
+        "Y01-B"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "J01",
+          "name": "Imperial 24 • J01",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "Y02",
+      "name": "Obsidian 36",
+      "category": "Jachty",
+      "description": "Ciemny kadłub, długie przeszklenia i niska linia nadbudówki. Wybierz go na wieczorny rejs wzdłuż wybrzeża.",
+      "facts": [
+        "V6",
+        "Motorowy",
+        "23 węzły"
+      ],
+      "options": [
+        {
+          "action": "czarter",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 1190
+        },
+        {
+          "action": "czarter",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 2140
+        },
+        {
+          "action": "czarter",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 3810
+        },
+        {
+          "action": "zakup",
+          "label": "Kup jacht",
+          "minutes": 0,
+          "price": 14900000
+        }
+      ],
+      "berths": [],
+      "model": "OBSIDIAN_36.glb",
+      "photo": "Zdjecia/OBSIDIAN_36.jpg",
+      "unityPhoto": "",
+      "photoSha256": "eb89ffa63fe652c014f67b3f5a360f99d8d19f152f7a852dab22bb419836d793",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Jachty_01_V6.zip",
+        "entry": "Modele/OBSIDIAN_36.glb",
+        "sha256": "590b1513dc481d511635baf57347de562ee08342956bd902f6a50c09c8645dc1"
+      },
+      "targetUnits": [
+        "Y02-A",
+        "Y02-B"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "J05",
+          "name": "Obsidian 36 • J05",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "Y03",
+      "name": "Braxhorn 40",
+      "category": "Jachty",
+      "description": "Klasyczny biały jacht z kilkoma pokładami. Widok na marinę zmienia się z każdym poziomem.",
+      "facts": [
+        "V6",
+        "Motorowy",
+        "20 węzłów"
+      ],
+      "options": [
+        {
+          "action": "czarter",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 1490
+        },
+        {
+          "action": "czarter",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 2680
+        },
+        {
+          "action": "czarter",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 4770
+        },
+        {
+          "action": "zakup",
+          "label": "Kup jacht",
+          "minutes": 0,
+          "price": 18900000
+        }
+      ],
+      "berths": [],
+      "model": "BRAXHORN_40.glb",
+      "photo": "Zdjecia/BRAXHORN_40.jpg",
+      "unityPhoto": "",
+      "photoSha256": "010760e967daa5371976f153291360be9130e0dd39bd5127144835e8672ab750",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Jachty_02_V6.zip",
+        "entry": "Modele/BRAXHORN_40.glb",
+        "sha256": "6fcb2a08683ae24efeb3e979687afc082e9f946793d992c34c4b5fe478c405d0"
+      },
+      "targetUnits": [
+        "Y03-A",
+        "Y03-B"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "J06",
+          "name": "Braxhorn 40 • J06",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "Y04",
+      "name": "Aurora 32",
+      "category": "Jachty",
+      "description": "Jasny kadłub z pasem drewna i osłonięta sterówka. Na dziobie jest przestrzeń do wypoczynku.",
+      "facts": [
+        "V6",
+        "Motorowy",
+        "21 węzłów"
+      ],
+      "options": [
+        {
+          "action": "czarter",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 990
+        },
+        {
+          "action": "czarter",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 1780
+        },
+        {
+          "action": "czarter",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 3170
+        },
+        {
+          "action": "zakup",
+          "label": "Kup jacht",
+          "minutes": 0,
+          "price": 11900000
+        }
+      ],
+      "berths": [],
+      "model": "AURORA_32.glb",
+      "photo": "Zdjecia/AURORA_32.jpg",
+      "unityPhoto": "",
+      "photoSha256": "855739cae42dc133226e2191a44f41812a5926e197d69a3cde303c49801c8d46",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Jachty_01_V6.zip",
+        "entry": "Modele/AURORA_32.glb",
+        "sha256": "2c82bbcc38562dbddd77f314557718f774f50623d9d79e66bede24fa04a5b35a"
+      },
+      "targetUnits": [
+        "Y04-A",
+        "Y04-B"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "J02",
+          "name": "Aurora 32 • J02",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "Y05",
+      "name": "Eclipse Cat 30",
+      "category": "Jachty",
+      "description": "Dwa kadłuby i szeroki, przeszklony salon. Propozycja dla osób, które chcą spędzić więcej czasu na pokładzie.",
+      "facts": [
+        "V6",
+        "Motorowy",
+        "19 węzłów"
+      ],
+      "options": [
+        {
+          "action": "czarter",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 1040
+        },
+        {
+          "action": "czarter",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 1870
+        },
+        {
+          "action": "czarter",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 3330
+        },
+        {
+          "action": "zakup",
+          "label": "Kup jacht",
+          "minutes": 0,
+          "price": 12400000
+        }
+      ],
+      "berths": [],
+      "model": "ECLIPSE_CAT_30.glb",
+      "photo": "Zdjecia/ECLIPSE_CAT_30.jpg",
+      "unityPhoto": "",
+      "photoSha256": "77647b3ea37e04f02ed11ac71304a8f1196ec6b68f6581d9b3ed000afae3155d",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Jachty_01_V6.zip",
+        "entry": "Modele/ECLIPSE_CAT_30.glb",
+        "sha256": "5ee4dd2b62cc6710a0c7cebac3b3e93db997a874717df333d9b3c1d8d164ec57"
+      },
+      "targetUnits": [
+        "Y05-A",
+        "Y05-B"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "J07",
+          "name": "Eclipse Cat 30 • J07",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "Y06",
+      "name": "Titan Explorer 45",
+      "category": "Jachty",
+      "description": "Wysoka sterówka i otwarty pokład rufowy z drewnianym wykończeniem. Wybór na spokojną wyprawę poza port.",
+      "facts": [
+        "V6",
+        "Motorowy",
+        "16 węzłów"
+      ],
+      "options": [
+        {
+          "action": "czarter",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 1690
+        },
+        {
+          "action": "czarter",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 3040
+        },
+        {
+          "action": "czarter",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 5410
+        },
+        {
+          "action": "zakup",
+          "label": "Kup jacht",
+          "minutes": 0,
+          "price": 24500000
+        }
+      ],
+      "berths": [],
+      "model": "TITAN_EXPLORER_45.glb",
+      "photo": "Zdjecia/TITAN_EXPLORER_45.jpg",
+      "unityPhoto": "",
+      "photoSha256": "9da09870d2ae831cdf3dc9742ef85c43e6c8ec3fd65f9dc1fff0b11f1b6c9cf1",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Jachty_01_V6.zip",
+        "entry": "Modele/TITAN_EXPLORER_45.glb",
+        "sha256": "f6d9727c8483c2b4ce9285f47c9798e6fa5aa5e633e724035016317cdbacfe9d"
+      },
+      "targetUnits": [
+        "Y06-A",
+        "Y06-B"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "J09",
+          "name": "Titan Explorer 45 • J09",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "Y07",
+      "name": "Jacht żaglowy 17,5",
+      "category": "Jachty",
+      "description": "Smukły jednokadłubowiec z wysokim masztem. Najwolniejsza jednostka w zestawieniu, do spokojnej żeglugi.",
+      "facts": [
+        "V6",
+        "Żaglowy",
+        "10 węzłów"
+      ],
+      "options": [
+        {
+          "action": "czarter",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 390
+        },
+        {
+          "action": "czarter",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 700
+        },
+        {
+          "action": "czarter",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 1250
+        },
+        {
+          "action": "zakup",
+          "label": "Kup jacht",
+          "minutes": 0,
+          "price": 2950000
+        }
+      ],
+      "berths": [],
+      "model": "ZAGLOWY_17_5.glb",
+      "photo": "Zdjecia/ZAGLOWY_17_5.jpg",
+      "unityPhoto": "",
+      "photoSha256": "6de0fff5fe442231b769606aa93960c6b16f84217480bfb521e1f133d9095180",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Jachty_02_V6.zip",
+        "entry": "Modele/ZAGLOWY_17_5.glb",
+        "sha256": "676978933e9455284992ca5133e1ddb0f15b0e0e3f6ccd11ad9f956d34cf2d4d"
+      },
+      "targetUnits": [
+        "Y07-A",
+        "Y07-B"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "J04",
+          "name": "Jacht żaglowy 17,5 • J04",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "Y08",
+      "name": "Katamaran 18,5",
+      "category": "Jachty",
+      "description": "Żagle, dwa kadłuby i szeroka rufa. Dla tych, którzy wolą spokojne tempo i otwarty pokład.",
+      "facts": [
+        "V6",
+        "Żaglowy",
+        "13 węzłów"
+      ],
+      "options": [
+        {
+          "action": "czarter",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 590
+        },
+        {
+          "action": "czarter",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 1060
+        },
+        {
+          "action": "czarter",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 1890
+        },
+        {
+          "action": "zakup",
+          "label": "Kup jacht",
+          "minutes": 0,
+          "price": 4650000
+        }
+      ],
+      "berths": [],
+      "model": "KATAMARAN_18_5.glb",
+      "photo": "Zdjecia/KATAMARAN_18_5.jpg",
+      "unityPhoto": "",
+      "photoSha256": "c54e9ef45f2687412f5f77a6a2522a8da3c6ce20636e1fdb59a8be4b0a9945e0",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Jachty_02_V6.zip",
+        "entry": "Modele/KATAMARAN_18_5.glb",
+        "sha256": "116fd94059d97351061cddc1af952d56845b3c873ab3a4e7fcbdf94b806ab06e"
+      },
+      "targetUnits": [
+        "Y08-A",
+        "Y08-B"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "J11",
+          "name": "Katamaran 18,5 • J11",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "Y09",
+      "name": "Superjacht 48",
+      "category": "Jachty",
+      "description": "Największy jacht tej kolekcji ma kilka poziomów i rozległe pokłady na rufie.",
+      "facts": [
+        "V6",
+        "Motorowy",
+        "18 węzłów"
+      ],
+      "options": [
+        {
+          "action": "czarter",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 1990
+        },
+        {
+          "action": "czarter",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 3580
+        },
+        {
+          "action": "czarter",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 6370
+        },
+        {
+          "action": "zakup",
+          "label": "Kup jacht",
+          "minutes": 0,
+          "price": 32900000
+        }
+      ],
+      "berths": [],
+      "model": "SUPERJACHT_48.glb",
+      "photo": "Zdjecia/SUPERJACHT_48.jpg",
+      "unityPhoto": "",
+      "photoSha256": "5993608a692afe258552e983a761da2cba17fd533e38a7c809cd8acb9c040436",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Jachty_02_V6.zip",
+        "entry": "Modele/SUPERJACHT_48.glb",
+        "sha256": "901a2ad1a122f1142b9deddb917c4c25c1e900d052f01033f753fc716b2a26e8"
+      },
+      "targetUnits": [
+        "Y09-A",
+        "Y09-B"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "J10",
+          "name": "Superjacht 48 • J10",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "Y10",
+      "name": "Jacht sportowy 16,8",
+      "category": "Jachty",
+      "description": "Niska sylwetka, sportowa sterówka i najwyższa prędkość referencyjna wśród jachtów V6.",
+      "facts": [
+        "V6",
+        "Motorowy",
+        "39 węzłów"
+      ],
+      "options": [
+        {
+          "action": "czarter",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 690
+        },
+        {
+          "action": "czarter",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 1240
+        },
+        {
+          "action": "czarter",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 2210
+        },
+        {
+          "action": "zakup",
+          "label": "Kup jacht",
+          "minutes": 0,
+          "price": 5250000
+        }
+      ],
+      "berths": [],
+      "model": "SPORTOWY_16_8.glb",
+      "photo": "Zdjecia/SPORTOWY_16_8.jpg",
+      "unityPhoto": "",
+      "photoSha256": "e30928c8a6b0fa974e7583f9ca005862949de90ef5ca697cc538ddea388b831d",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Jachty_02_V6.zip",
+        "entry": "Modele/SPORTOWY_16_8.glb",
+        "sha256": "49d301d234d93f7895cf5108b402a88db47a1756c6898fd652c164df118f4db8"
+      },
+      "targetUnits": [
+        "Y10-A",
+        "Y10-B"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "J03",
+          "name": "Jacht sportowy 16,8 • J03",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "Y11",
+      "name": "Aurelis 34",
+      "category": "Jachty",
+      "description": "Turkusowe burty, szeroki dziób i długie pasy szyb. Ten dwukadłubowy jacht wyróżnia się z daleka.",
+      "facts": [
+        "V6",
+        "Motorowy",
+        "25 węzłów"
+      ],
+      "options": [
+        {
+          "action": "czarter",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 1390
+        },
+        {
+          "action": "czarter",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 2500
+        },
+        {
+          "action": "czarter",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 4450
+        },
+        {
+          "action": "zakup",
+          "label": "Kup jacht",
+          "minutes": 0,
+          "price": 13700000
+        }
+      ],
+      "berths": [],
+      "model": "AURELIS_34.glb",
+      "photo": "Zdjecia/AURELIS_34.jpg",
+      "unityPhoto": "",
+      "photoSha256": "919d4e8afacfe47bca6a73eddf6fad2b5bd491d1186e2142e06c8e7df5e6ade9",
+      "requiresNewBerth": null,
+      "source": "Flota V6",
+      "asset": {
+        "file": "BRAXHORN_Jachty_02_V6.zip",
+        "entry": "Modele/AURELIS_34.glb",
+        "sha256": "1701f013ed94f673bf9cb9c80ccee94683ed998f82ed1598d699bedfecac6a2a"
+      },
+      "targetUnits": [
+        "Y11-A",
+        "Y11-B"
+      ],
+      "berthStatus": "unassigned",
+      "selections": [
+        {
+          "code": "J08",
+          "name": "Aurelis 34 • J08",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "L01",
+      "name": "Klasyk Mahoń",
+      "category": "Motorówki",
+      "description": "Drewniany pokład i jasna tapicerka. Klasyczna motorówka na spokojny wypad z mariny.",
+      "facts": [
+        "2 × 320 KM",
+        "82 km/h",
+        "11 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 120
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 215
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 385
+        }
+      ],
+      "berths": [
+        {
+          "code": "L01",
+          "name": "Klasyk Mahoń",
+          "paint": ""
+        }
+      ],
+      "model": "motorowka",
+      "photo": "Zdjecia/L01.jpg",
+      "unityPhoto": "Assets/Source/Mistrzowie/Wypozyczalnia/obrazy/motorowka.jpg",
+      "photoSha256": "edea365fc95e47543e6de68eba07d6711dc4c6366ffa243479eddba9cef98c98",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "L01",
+          "name": "Klasyk Mahoń",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "L02",
+      "name": "Racer Czerwony",
+      "category": "Motorówki",
+      "description": "Czerwony kadłub i głęboki kokpit. Sportowa wersja z dwoma silnikami.",
+      "facts": [
+        "2 × 600 KM",
+        "118 km/h",
+        "8,6 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 210
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 380
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 670
+        }
+      ],
+      "berths": [
+        {
+          "code": "L02",
+          "name": "Racer Czerwony",
+          "paint": ""
+        }
+      ],
+      "model": "racer_czerwony",
+      "photo": "Zdjecia/L02.jpg",
+      "unityPhoto": "Assets/Source/Prywatne/Miasto/motorowki_02/_tekstury/zdjecia/racer_czerwony.jpg",
+      "photoSha256": "aae214b30b068da0529c6116ac89db664c3f1fed27e779ae4c47c7f13cab55f6",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "L02",
+          "name": "Racer Czerwony",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "L03",
+      "name": "Apex X12 Kobalt",
+      "category": "Motorówki",
+      "description": "Kobaltowe wykończenie i dwa kadłuby. Jeden z dwóch najszybszych modeli w porcie.",
+      "facts": [
+        "2 × 1100 KM",
+        "150 km/h",
+        "7,4 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 310
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 560
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 990
+        }
+      ],
+      "berths": [
+        {
+          "code": "L03",
+          "name": "Apex X12 Kobalt",
+          "paint": ""
+        }
+      ],
+      "model": "apex_kobalt",
+      "photo": "Zdjecia/L03.jpg",
+      "unityPhoto": "Assets/Source/Prywatne/Miasto/motorowki_02/_tekstury/zdjecia/apex_kobalt.jpg",
+      "photoSha256": "88a895dee892bee3c04d42e41738520c66d204a84bface00f2a3eea67ebf3510",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "L03",
+          "name": "Apex X12 Kobalt",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "L04",
+      "name": "Speedster Mahoń",
+      "category": "Motorówki",
+      "description": "Wariant z mahoniowym wykończeniem, na pośrednim poziomie osiągów.",
+      "facts": [
+        "2 × 450 KM",
+        "100 km/h",
+        "9,6 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 160
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 290
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 510
+        }
+      ],
+      "berths": [
+        {
+          "code": "L04",
+          "name": "Speedster Mahoń",
+          "paint": ""
+        }
+      ],
+      "model": "speedster_mahon",
+      "photo": "",
+      "unityPhoto": "Assets/Source/Prywatne/Miasto/motorowki_02/_tekstury/zdjecia/speedster_mahon.jpg",
+      "photoSha256": "",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "L04",
+          "name": "Speedster Mahoń",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "L05",
+      "name": "Vortex R12 Kobalt",
+      "category": "Motorówki",
+      "description": "Wersja kobaltowa z parą silników zaburtowych.",
+      "facts": [
+        "2 × 400 KM",
+        "114 km/h",
+        "8,8 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 190
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 340
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 610
+        }
+      ],
+      "berths": [
+        {
+          "code": "L05",
+          "name": "Vortex R12 Kobalt",
+          "paint": ""
+        }
+      ],
+      "model": "vortex_kobalt",
+      "photo": "Zdjecia/L05.jpg",
+      "unityPhoto": "Assets/Source/Prywatne/Miasto/motorowki_02/_tekstury/zdjecia/vortex_kobalt.jpg",
+      "photoSha256": "13c74e4a4b4422cde6c150b5e715d6b6f3abc24b8e77bb06feeed7ab4ba7df7d",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "L05",
+          "name": "Vortex R12 Kobalt",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "L06",
+      "name": "Klasyk Heban",
+      "category": "Motorówki",
+      "description": "Wariant hebanowy klasyka, nieco szybszy od mahoniowego L01.",
+      "facts": [
+        "2 × 360 KM",
+        "88 km/h",
+        "10,7 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 130
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 235
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 415
+        }
+      ],
+      "berths": [
+        {
+          "code": "L06",
+          "name": "Klasyk Heban",
+          "paint": ""
+        }
+      ],
+      "model": "motorowka_heban",
+      "photo": "Zdjecia/L06.jpg",
+      "unityPhoto": "Assets/Source/Mistrzowie/Wypozyczalnia/obrazy/motorowka_heban.jpg",
+      "photoSha256": "176d90e1686588cf10529c1c56efe67b5bd16c9efa1bf814d20275bc703f4f8c",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "L06",
+          "name": "Klasyk Heban",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "L07",
+      "name": "Racer Czarny",
+      "category": "Motorówki",
+      "description": "Czarny lakier i złote detale. Mocniejszy z dwóch Racerów.",
+      "facts": [
+        "2 × 700 KM",
+        "126 km/h",
+        "8,2 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 230
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 415
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 735
+        }
+      ],
+      "berths": [
+        {
+          "code": "L07",
+          "name": "Racer Czarny",
+          "paint": ""
+        }
+      ],
+      "model": "racer_czarny",
+      "photo": "Zdjecia/L07.jpg",
+      "unityPhoto": "Assets/Source/Prywatne/Miasto/motorowki_02/_tekstury/zdjecia/racer_czarny.jpg",
+      "photoSha256": "60c261d1d78ab70077dd467e893fd89c62fae6431d5293f0c9390b83fb4fc081",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "L07",
+          "name": "Racer Czarny",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "L08",
+      "name": "Apex X12 Pomarańcz",
+      "category": "Motorówki",
+      "description": "Pomarańczowy X12 osiąga najwyższą prędkość wśród dziesięciu motorówek.",
+      "facts": [
+        "2 × 1350 KM",
+        "165 km/h",
+        "6,9 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 350
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 630
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 1120
+        }
+      ],
+      "berths": [
+        {
+          "code": "L08",
+          "name": "Apex X12 Pomarańcz",
+          "paint": ""
+        }
+      ],
+      "model": "apex_pomarancz",
+      "photo": "Zdjecia/L08.jpg",
+      "unityPhoto": "Assets/Source/Prywatne/Miasto/motorowki_02/_tekstury/zdjecia/apex_pomarancz.jpg",
+      "photoSha256": "e7a5bd4e59dbee7db7b297c65b754f8fd5d203013b7105b4dbad7e04b15b9051",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "L08",
+          "name": "Apex X12 Pomarańcz",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "L09",
+      "name": "Gran Turismo Heban",
+      "category": "Motorówki",
+      "description": "Wersja Gran Turismo w ciemnym wykończeniu hebanowym.",
+      "facts": [
+        "2 × 500 KM",
+        "106 km/h",
+        "9,3 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 175
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 315
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 560
+        }
+      ],
+      "berths": [
+        {
+          "code": "L09",
+          "name": "Gran Turismo Heban",
+          "paint": ""
+        }
+      ],
+      "model": "gt_heban",
+      "photo": "",
+      "unityPhoto": "Assets/Source/Prywatne/Miasto/motorowki_02/_tekstury/zdjecia/gt_heban.jpg",
+      "photoSha256": "",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "L09",
+          "name": "Gran Turismo Heban",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "L10",
+      "name": "Vortex R12 Grafit",
+      "category": "Motorówki",
+      "description": "Grafitowa wersja z czerwonymi akcentami i mocniejszymi silnikami niż w L05.",
+      "facts": [
+        "2 × 550 KM",
+        "124 km/h",
+        "8,4 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 205
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 370
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 655
+        }
+      ],
+      "berths": [
+        {
+          "code": "L10",
+          "name": "Vortex R12 Grafit",
+          "paint": ""
+        }
+      ],
+      "model": "vortex_grafit",
+      "photo": "Zdjecia/L10.jpg",
+      "unityPhoto": "Assets/Source/Prywatne/Miasto/motorowki_02/_tekstury/zdjecia/vortex_grafit.jpg",
+      "photoSha256": "4569991da7024bd98f351bab9cc2045591a4fa23895a215e336b7f81cf244d34",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "L10",
+          "name": "Vortex R12 Grafit",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "S01",
+      "name": "Race X",
+      "category": "Skutery",
+      "description": "Wybierz skuter i sprawdź czas wynajmu. Jednostki odbiera się przy niskim pomoście obok kiosku K11.",
+      "facts": [
+        "325 KM",
+        "117 km/h",
+        "3,6 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 90
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 160
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 290
+        }
+      ],
+      "berths": [
+        {
+          "code": "S01",
+          "name": "Race X",
+          "paint": ""
+        },
+        {
+          "code": "S05",
+          "name": "Race X",
+          "paint": ""
+        },
+        {
+          "code": "S08",
+          "name": "Race X",
+          "paint": ""
+        }
+      ],
+      "model": "race_x",
+      "photo": "Zdjecia/S01.jpg",
+      "unityPhoto": "",
+      "photoSha256": "5adee79c71f6342c0ab2aa7cb080e93451da64905b184d33d41813dbcc47f5f3",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "S01",
+          "name": "Race X",
+          "paint": ""
+        },
+        {
+          "code": "S05",
+          "name": "Race X",
+          "paint": ""
+        },
+        {
+          "code": "S08",
+          "name": "Race X",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "S02",
+      "name": "GTX 370",
+      "category": "Skutery",
+      "description": "Wybierz skuter i sprawdź czas wynajmu. Jednostki odbiera się przy niskim pomoście obok kiosku K11.",
+      "facts": [
+        "370 KM",
+        "122 km/h",
+        "3,4 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 105
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 190
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 335
+        }
+      ],
+      "berths": [
+        {
+          "code": "S02",
+          "name": "GTX 370",
+          "paint": ""
+        },
+        {
+          "code": "S06",
+          "name": "GTX 370",
+          "paint": ""
+        },
+        {
+          "code": "S09",
+          "name": "GTX 370",
+          "paint": ""
+        }
+      ],
+      "model": "gtx_370",
+      "photo": "Zdjecia/S02.jpg",
+      "unityPhoto": "",
+      "photoSha256": "9fd8aa1a4fefcdde902c45c61e3e229fb6c0994bfee6efcee2f5df339715e1a0",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "S02",
+          "name": "GTX 370",
+          "paint": ""
+        },
+        {
+          "code": "S04",
+          "name": "GTX 370",
+          "paint": ""
+        },
+        {
+          "code": "S06",
+          "name": "GTX 370",
+          "paint": ""
+        },
+        {
+          "code": "S09",
+          "name": "GTX 370",
+          "paint": ""
+        }
+      ]
+    },
+    {
+      "id": "S03",
+      "name": "RX300",
+      "category": "Skutery",
+      "description": "Wybierz skuter i sprawdź czas wynajmu. Jednostki odbiera się przy niskim pomoście obok kiosku K11.",
+      "facts": [
+        "300 KM",
+        "112 km/h",
+        "3,8 s do maks."
+      ],
+      "options": [
+        {
+          "action": "wynajem",
+          "label": "15 min",
+          "minutes": 15,
+          "price": 80
+        },
+        {
+          "action": "wynajem",
+          "label": "30 min",
+          "minutes": 30,
+          "price": 145
+        },
+        {
+          "action": "wynajem",
+          "label": "60 min",
+          "minutes": 60,
+          "price": 255
+        }
+      ],
+      "berths": [
+        {
+          "code": "S03",
+          "name": "RX300",
+          "paint": ""
+        },
+        {
+          "code": "S07",
+          "name": "RX300",
+          "paint": ""
+        },
+        {
+          "code": "S10",
+          "name": "RX300",
+          "paint": ""
+        }
+      ],
+      "model": "rx300",
+      "photo": "Zdjecia/S03.jpg",
+      "unityPhoto": "",
+      "photoSha256": "e0c2a98879e3d06912803d8bc8eec8333353bcbec0a01954785e62fb7ef569ba",
+      "requiresNewBerth": false,
+      "source": "Miasto Mistrzów",
+      "selections": [
+        {
+          "code": "S03",
+          "name": "RX300",
+          "paint": ""
+        },
+        {
+          "code": "S07",
+          "name": "RX300",
+          "paint": ""
+        },
+        {
+          "code": "S10",
+          "name": "RX300",
+          "paint": ""
+        }
+      ]
+    }
+  ],
+  "sourceFleet": "Biblioteka • BRAXHORN – Flota V6 do podmiany",
+  "supplemental": "Motorówki i skutery z projektu Miasta Mistrzów",
+  "supplementalRevision": "8cbdff56df18caaeb9342f9400d23c645f81ba0a",
+  "priceProfile": "MM_test_PLN"
+}

@@ -69,6 +69,7 @@ public static partial class BraxChampionsHarbour
                 statek.dzwiek=sound;
                 var rejs=root.gameObject.AddComponent<BraxRejsStatku>();
                 statek.rejs=rejs;
+                rejs.kodYachtClub=s.id;
                 rejs.nazwa=nazwa; rejs.port=root.position; rejs.metrow=K;
                 rejs.polDlugosci=bay.length*.5f; rejs.polSzerokosci=bay.width*.5f;
                 float znak=div?1f:-1f;
@@ -95,6 +96,7 @@ public static partial class BraxChampionsHarbour
             }
             if(bay.kind!="yacht") throw new InvalidOperationException(s.id);
             var v=root.gameObject.AddComponent<BraxVessel>();
+            v.kodYachtClub=s.id;
             v.label="JACHT"; v.waterY=WaterLevel*K; v.draft=0;
             v.length=bay.length*K; v.width=bay.width*K;
             v.maxSpeed=s.knots*.514444f*K;

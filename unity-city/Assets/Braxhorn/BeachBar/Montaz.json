@@ -1,0 +1,1524 @@
+{
+  "nominalRoot": [
+    603.5,
+    0.5,
+    -99.0
+  ],
+  "unityRoot": [
+    781.197221,
+    0.647222,
+    -128.15
+  ],
+  "worldK": 1.2944444417953491,
+  "frame": "Nominal metres, deck at Y=0, +X east, +Z inland. Orient the front toward -Z first. Apply K only to the parent.",
+  "boxes": [
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "platform",
+      "center": [
+        0,
+        -0.375,
+        1.375
+      ],
+      "size": [
+        20.6,
+        0.75,
+        11.85
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "ramp",
+      "center": [
+        0,
+        -0.2058793965530672,
+        -6.766617281822675
+      ],
+      "size": [
+        2.55,
+        0.095,
+        4.451301944375376
+      ],
+      "rotationX": -4.083782640067598
+    },
+    {
+      "part": "Dojscie",
+      "kind": "bridge",
+      "center": [
+        0,
+        -0.359,
+        -14.995
+      ],
+      "size": [
+        3.5,
+        0.082,
+        12.01
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "Podbudowa",
+      "kind": "infill",
+      "center": [
+        -24.4,
+        -0.545,
+        0.0
+      ],
+      "size": [
+        28.2,
+        0.41,
+        18
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "Podbudowa",
+      "kind": "infill",
+      "center": [
+        20.9,
+        -0.545,
+        0.0
+      ],
+      "size": [
+        21.2,
+        0.41,
+        18
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "Podbudowa",
+      "kind": "infill",
+      "center": [
+        0.0,
+        -0.545,
+        8.15
+      ],
+      "size": [
+        20.6,
+        0.41,
+        1.7000000000000002
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "Podbudowa",
+      "kind": "infill",
+      "center": [
+        0.0,
+        -0.545,
+        -6.775
+      ],
+      "size": [
+        20.6,
+        0.41,
+        4.45
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stairstep",
+      "center": [
+        0,
+        -0.19,
+        7.495
+      ],
+      "size": [
+        3,
+        0.38,
+        0.39
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stairstep",
+      "center": [
+        0,
+        -0.36,
+        7.885
+      ],
+      "size": [
+        3,
+        0.38,
+        0.39
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "roof",
+      "center": [
+        0,
+        3.57,
+        2.83
+      ],
+      "size": [
+        12.35,
+        0.28,
+        8.04
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bar",
+      "center": [
+        0,
+        0.565,
+        0.94
+      ],
+      "size": [
+        7.39,
+        1.13,
+        0.99
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "worktop",
+      "center": [
+        0,
+        0.48,
+        4.156
+      ],
+      "size": [
+        6.79,
+        0.96,
+        0.9
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "wall",
+      "center": [
+        0,
+        1.53,
+        4.705
+      ],
+      "size": [
+        6.7,
+        3.06,
+        0.27
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stool",
+      "center": [
+        -2.7125,
+        0.435,
+        -0.168
+      ],
+      "size": [
+        0.54,
+        0.87,
+        0.54
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stool",
+      "center": [
+        -1.9375,
+        0.435,
+        -0.168
+      ],
+      "size": [
+        0.54,
+        0.87,
+        0.54
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stool",
+      "center": [
+        -1.1625,
+        0.435,
+        -0.168
+      ],
+      "size": [
+        0.54,
+        0.87,
+        0.54
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stool",
+      "center": [
+        -0.3875,
+        0.435,
+        -0.168
+      ],
+      "size": [
+        0.54,
+        0.87,
+        0.54
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stool",
+      "center": [
+        0.3875,
+        0.435,
+        -0.168
+      ],
+      "size": [
+        0.54,
+        0.87,
+        0.54
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stool",
+      "center": [
+        1.1625,
+        0.435,
+        -0.168
+      ],
+      "size": [
+        0.54,
+        0.87,
+        0.54
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stool",
+      "center": [
+        1.9375,
+        0.435,
+        -0.168
+      ],
+      "size": [
+        0.54,
+        0.87,
+        0.54
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stool",
+      "center": [
+        2.7125,
+        0.435,
+        -0.168
+      ],
+      "size": [
+        0.54,
+        0.87,
+        0.54
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        -2.2,
+        0.24,
+        5.06
+      ],
+      "size": [
+        2.114,
+        0.48,
+        0.492
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        0,
+        0.24,
+        5.06
+      ],
+      "size": [
+        2.114,
+        0.48,
+        0.492
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        2.2,
+        0.24,
+        5.06
+      ],
+      "size": [
+        2.114,
+        0.48,
+        0.492
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stairstep",
+      "center": [
+        -2.7,
+        -0.37,
+        -5.15
+      ],
+      "size": [
+        2.85,
+        0.4,
+        0.4
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stairstep",
+      "center": [
+        -2.7,
+        -0.19999999999999998,
+        -4.75
+      ],
+      "size": [
+        2.85,
+        0.4,
+        0.4
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "landing",
+      "center": [
+        -4.46,
+        -0.375,
+        -4.96
+      ],
+      "size": [
+        0.67,
+        0.75,
+        0.82
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        -7.55,
+        -0.165,
+        -5.312
+      ],
+      "size": [
+        5.53,
+        0.55,
+        1.562
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "post",
+      "center": [
+        -4.18,
+        1.74,
+        0
+      ],
+      "size": [
+        0.46,
+        3.48,
+        0.46
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "post",
+      "center": [
+        -4.18,
+        1.74,
+        3.55
+      ],
+      "size": [
+        0.46,
+        3.48,
+        0.46
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "post",
+      "center": [
+        -4.18,
+        1.74,
+        6.05
+      ],
+      "size": [
+        0.46,
+        3.48,
+        0.46
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "post",
+      "center": [
+        -9.32,
+        1.52,
+        0
+      ],
+      "size": [
+        0.28,
+        3.04,
+        0.29
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "post",
+      "center": [
+        -9.32,
+        1.52,
+        3.025
+      ],
+      "size": [
+        0.28,
+        3.04,
+        0.29
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "post",
+      "center": [
+        -9.32,
+        1.52,
+        6.05
+      ],
+      "size": [
+        0.28,
+        3.04,
+        0.29
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "sofa",
+      "center": [
+        -6.73,
+        0.464,
+        4.832
+      ],
+      "size": [
+        3.58,
+        0.93,
+        0.96
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "sofa",
+      "center": [
+        -8.957,
+        0.464,
+        2.598
+      ],
+      "size": [
+        0.96,
+        0.93,
+        3.5
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "table",
+      "center": [
+        -6.96,
+        0.24,
+        2.47
+      ],
+      "size": [
+        1.19,
+        0.48,
+        1.19
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "cooler",
+      "center": [
+        -2.73,
+        0.451,
+        1.655
+      ],
+      "size": [
+        1.536,
+        0.902,
+        0.71
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bin",
+      "center": [
+        -2.088,
+        0.311,
+        3.55
+      ],
+      "size": [
+        0.33,
+        0.622,
+        0.33
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "canopy",
+      "center": [
+        -7,
+        3.16,
+        3
+      ],
+      "size": [
+        5.39,
+        0.2,
+        6.48
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "palm",
+      "center": [
+        -10.21,
+        3.04,
+        1.65
+      ],
+      "size": [
+        0.49,
+        6.09,
+        0.49
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        -10.18,
+        0.24,
+        1.65
+      ],
+      "size": [
+        1.14,
+        0.48,
+        3.86
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        -9.752,
+        0.227,
+        -3.93
+      ],
+      "size": [
+        1.04,
+        0.454,
+        0.906
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        -9.752,
+        0.227,
+        -3.008
+      ],
+      "size": [
+        1.04,
+        0.454,
+        0.906
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        -9.752,
+        0.227,
+        -2.0860000000000003
+      ],
+      "size": [
+        1.04,
+        0.454,
+        0.906
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        -9.752,
+        0.227,
+        -1.1640000000000001
+      ],
+      "size": [
+        1.04,
+        0.454,
+        0.906
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "pot",
+      "center": [
+        -6.03,
+        0.33,
+        5.93
+      ],
+      "size": [
+        0.799,
+        0.66,
+        0.799
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "pot",
+      "center": [
+        -7.565,
+        0.33,
+        5.93
+      ],
+      "size": [
+        0.799,
+        0.66,
+        0.799
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "pot",
+      "center": [
+        -9.1,
+        0.33,
+        5.93
+      ],
+      "size": [
+        0.799,
+        0.66,
+        0.799
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "pot",
+      "center": [
+        -3.99,
+        0.402,
+        1.334
+      ],
+      "size": [
+        0.61,
+        0.804,
+        0.61
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "pot",
+      "center": [
+        -3.116,
+        1.1,
+        4.186
+      ],
+      "size": [
+        0.399,
+        0.29,
+        0.399
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "lantern",
+      "center": [
+        -3.7,
+        0.3876,
+        -4.21
+      ],
+      "size": [
+        0.41723999999999994,
+        0.7752,
+        0.41723999999999994
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "lantern",
+      "center": [
+        -4.285,
+        0.047599999999999976,
+        -5.61
+      ],
+      "size": [
+        0.41723999999999994,
+        0.7752,
+        0.41723999999999994
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "lantern",
+      "center": [
+        -9.53,
+        0.2992,
+        -3.75
+      ],
+      "size": [
+        0.32208,
+        0.5984,
+        0.32208
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "lantern",
+      "center": [
+        -9.43,
+        0.34,
+        6.62
+      ],
+      "size": [
+        0.366,
+        0.68,
+        0.366
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stairstep",
+      "center": [
+        2.7,
+        -0.37,
+        -5.15
+      ],
+      "size": [
+        2.85,
+        0.4,
+        0.4
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "stairstep",
+      "center": [
+        2.7,
+        -0.19999999999999998,
+        -4.75
+      ],
+      "size": [
+        2.85,
+        0.4,
+        0.4
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "landing",
+      "center": [
+        4.46,
+        -0.375,
+        -4.96
+      ],
+      "size": [
+        0.67,
+        0.75,
+        0.82
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        7.55,
+        -0.165,
+        -5.312
+      ],
+      "size": [
+        5.53,
+        0.55,
+        1.562
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "post",
+      "center": [
+        4.18,
+        1.74,
+        0
+      ],
+      "size": [
+        0.46,
+        3.48,
+        0.46
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "post",
+      "center": [
+        4.18,
+        1.74,
+        3.55
+      ],
+      "size": [
+        0.46,
+        3.48,
+        0.46
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "post",
+      "center": [
+        4.18,
+        1.74,
+        6.05
+      ],
+      "size": [
+        0.46,
+        3.48,
+        0.46
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "post",
+      "center": [
+        9.32,
+        1.52,
+        0
+      ],
+      "size": [
+        0.28,
+        3.04,
+        0.29
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "post",
+      "center": [
+        9.32,
+        1.52,
+        3.025
+      ],
+      "size": [
+        0.28,
+        3.04,
+        0.29
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "post",
+      "center": [
+        9.32,
+        1.52,
+        6.05
+      ],
+      "size": [
+        0.28,
+        3.04,
+        0.29
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "sofa",
+      "center": [
+        6.73,
+        0.464,
+        4.832
+      ],
+      "size": [
+        3.58,
+        0.93,
+        0.96
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "sofa",
+      "center": [
+        8.957,
+        0.464,
+        2.598
+      ],
+      "size": [
+        0.96,
+        0.93,
+        3.5
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "table",
+      "center": [
+        6.96,
+        0.24,
+        2.47
+      ],
+      "size": [
+        1.19,
+        0.48,
+        1.19
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "cooler",
+      "center": [
+        2.73,
+        0.451,
+        1.655
+      ],
+      "size": [
+        1.536,
+        0.902,
+        0.71
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bin",
+      "center": [
+        2.088,
+        0.311,
+        3.55
+      ],
+      "size": [
+        0.33,
+        0.622,
+        0.33
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "canopy",
+      "center": [
+        7,
+        3.16,
+        3
+      ],
+      "size": [
+        5.39,
+        0.2,
+        6.48
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "palm",
+      "center": [
+        10.21,
+        3.04,
+        1.65
+      ],
+      "size": [
+        0.49,
+        6.09,
+        0.49
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        10.18,
+        0.24,
+        1.65
+      ],
+      "size": [
+        1.14,
+        0.48,
+        3.86
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        9.752,
+        0.227,
+        -3.93
+      ],
+      "size": [
+        1.04,
+        0.454,
+        0.906
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        9.752,
+        0.227,
+        -3.008
+      ],
+      "size": [
+        1.04,
+        0.454,
+        0.906
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        9.752,
+        0.227,
+        -2.0860000000000003
+      ],
+      "size": [
+        1.04,
+        0.454,
+        0.906
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "bed",
+      "center": [
+        9.752,
+        0.227,
+        -1.1640000000000001
+      ],
+      "size": [
+        1.04,
+        0.454,
+        0.906
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "pot",
+      "center": [
+        6.03,
+        0.33,
+        5.93
+      ],
+      "size": [
+        0.799,
+        0.66,
+        0.799
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "pot",
+      "center": [
+        7.565,
+        0.33,
+        5.93
+      ],
+      "size": [
+        0.799,
+        0.66,
+        0.799
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "pot",
+      "center": [
+        9.1,
+        0.33,
+        5.93
+      ],
+      "size": [
+        0.799,
+        0.66,
+        0.799
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "pot",
+      "center": [
+        3.99,
+        0.402,
+        1.334
+      ],
+      "size": [
+        0.61,
+        0.804,
+        0.61
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "pot",
+      "center": [
+        3.116,
+        1.1,
+        4.186
+      ],
+      "size": [
+        0.399,
+        0.29,
+        0.399
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "lantern",
+      "center": [
+        3.7,
+        0.3876,
+        -4.21
+      ],
+      "size": [
+        0.41723999999999994,
+        0.7752,
+        0.41723999999999994
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "lantern",
+      "center": [
+        4.285,
+        0.047599999999999976,
+        -5.61
+      ],
+      "size": [
+        0.41723999999999994,
+        0.7752,
+        0.41723999999999994
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "lantern",
+      "center": [
+        9.53,
+        0.2992,
+        -3.75
+      ],
+      "size": [
+        0.32208,
+        0.5984,
+        0.32208
+      ],
+      "rotationX": 0
+    },
+    {
+      "part": "BRAXHORN_Beach_Bar",
+      "kind": "lantern",
+      "center": [
+        9.43,
+        0.34,
+        6.62
+      ],
+      "size": [
+        0.366,
+        0.68,
+        0.366
+      ],
+      "rotationX": 0
+    }
+  ],
+  "seats": [
+    {
+      "id": "BAR_1",
+      "point": [
+        -2.7125,
+        0.878,
+        -0.168
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "BAR_2",
+      "point": [
+        -1.9375,
+        0.878,
+        -0.168
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "BAR_3",
+      "point": [
+        -1.1625,
+        0.878,
+        -0.168
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "BAR_4",
+      "point": [
+        -0.3875,
+        0.878,
+        -0.168
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "BAR_5",
+      "point": [
+        0.3875,
+        0.878,
+        -0.168
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "BAR_6",
+      "point": [
+        1.1625,
+        0.878,
+        -0.168
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "BAR_7",
+      "point": [
+        1.9375,
+        0.878,
+        -0.168
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "BAR_8",
+      "point": [
+        2.7125,
+        0.878,
+        -0.168
+      ],
+      "yaw": 0
+    },
+    {
+      "id": "LOUNGE_9",
+      "point": [
+        -8.0725,
+        0.506,
+        4.736
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "LOUNGE_10",
+      "point": [
+        -8.861,
+        0.506,
+        1.2854999999999999
+      ],
+      "yaw": 90
+    },
+    {
+      "id": "LOUNGE_11",
+      "point": [
+        -7.1775,
+        0.506,
+        4.736
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "LOUNGE_12",
+      "point": [
+        -8.861,
+        0.506,
+        2.1605
+      ],
+      "yaw": 90
+    },
+    {
+      "id": "LOUNGE_13",
+      "point": [
+        -6.282500000000001,
+        0.506,
+        4.736
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "LOUNGE_14",
+      "point": [
+        -8.861,
+        0.506,
+        3.0355
+      ],
+      "yaw": 90
+    },
+    {
+      "id": "LOUNGE_15",
+      "point": [
+        -5.3875,
+        0.506,
+        4.736
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "LOUNGE_16",
+      "point": [
+        -8.861,
+        0.506,
+        3.9105
+      ],
+      "yaw": 90
+    },
+    {
+      "id": "LOUNGE_17",
+      "point": [
+        5.3875,
+        0.506,
+        4.736
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "LOUNGE_18",
+      "point": [
+        8.861,
+        0.506,
+        1.2854999999999999
+      ],
+      "yaw": -90
+    },
+    {
+      "id": "LOUNGE_19",
+      "point": [
+        6.282500000000001,
+        0.506,
+        4.736
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "LOUNGE_20",
+      "point": [
+        8.861,
+        0.506,
+        2.1605
+      ],
+      "yaw": -90
+    },
+    {
+      "id": "LOUNGE_21",
+      "point": [
+        7.1775,
+        0.506,
+        4.736
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "LOUNGE_22",
+      "point": [
+        8.861,
+        0.506,
+        3.0355
+      ],
+      "yaw": -90
+    },
+    {
+      "id": "LOUNGE_23",
+      "point": [
+        8.0725,
+        0.506,
+        4.736
+      ],
+      "yaw": 180
+    },
+    {
+      "id": "LOUNGE_24",
+      "point": [
+        8.861,
+        0.506,
+        3.9105
+      ],
+      "yaw": -90
+    }
+  ]
+}

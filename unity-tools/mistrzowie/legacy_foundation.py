@@ -74,7 +74,20 @@ def junction_rect(X,Z,sx,sz):
  x0,x1=sorted((X+sx*10.0,X+sx*(10.0+JUNCTION_R)));z0,z1=sorted((Z+sz*10.0,Z+sz*(10.0+JUNCTION_R)))
  return (x0,z0,x1-x0,z1-z0)
 
+# Podstawy dostarczonych budynków oraz wejścia. Poza nimi odsłonięta działka jest na poziomie trawy.
+PROM_BASE=[(138.55,-108,30.5,17.3),(294.5,-108,24,18),(324.83,-105.36,21.34,11.76),
+           (565,-108,70,18),(913,-108,28,18)]
+PROM_LINKS=[(152.30,-120,3,12),(304.70,-120,3.6,12),(601.75,-120,3.5,12),(926,-120,3,12)]
+PROM_MED=[(326.83,-108.25,17.93,2.89),(341.82,-120,2.94,11.75)]
+PROM_EDGES=PROM_BASE+PROM_LINKS+PROM_MED
+
 def zone(x,z):
+ if -120<z<-90 and 135<x<960:
+  if any(inside((x,z),p) for p in PROM_LINKS):return None
+  if any(inside((x,z),p) for p in PROM_MED):return 'paving'
+  if any(inside((x,z),p) for p in DZIALKI_ZA_BUDKAMI):
+   return 'plot_base' if any(inside((x,z),p) for p in PROM_BASE) else 'grass'
+
  if JUNCTION_CORNERS and any(inside((x,z),c[4]) for c in JUNCTION_CORNERS):return 'asphalt'
  if inside((x,z),T11_GARAGE_RAMP):return None
  if inside((x,z),T11_PRIVATE_STAIRS):return None
@@ -238,6 +251,18 @@ for i in range(len(xs)-1):
       quad(r,x0,z0,x1,z1)
       cells.append((x0,z0,x1,z1,r))
    continue
+  if b < -90 and d > -120 and a < 960 and c > 135:
+   clips=[(x,z,x+w,z+h) for x,z,w,h in PROM_EDGES if a<x+w and c>x and b<z+h and d>z]
+   if clips:
+    xx=sorted({a,c}|{round(v,6) for r in clips for v in (r[0],r[2]) if a<v<c})
+    zz=sorted({b,d}|{round(v,6) for r in clips for v in (r[1],r[3]) if b<v<d})
+    for x0,x1 in zip(xx,xx[1:]):
+     for z0,z1 in zip(zz,zz[1:]):
+      r=zone((x0+x1)/2,(z0+z1)/2)
+      if r:
+       quad(r,x0,z0,x1,z1)
+       cells.append((x0,z0,x1,z1,r))
+    continue
   role=zone((a+c)/2,(b+d)/2)
   if role:
    # Beach relief subdivided at <=5m; the rest is planar.

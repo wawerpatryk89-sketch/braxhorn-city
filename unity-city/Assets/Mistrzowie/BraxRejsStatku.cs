@@ -14,7 +14,12 @@ public sealed class BraxRejsStatku : MonoBehaviour, IBraxStanowisko, IBraxStanow
         public float kierunek;
         public Cel(string k, Vector3 p, float yaw) { klucz=k; punkt=p; kierunek=yaw; }
     }
-    public string nazwa;
+    public string nazwa, kodYachtClub;
+    public static bool WPorcie(string code)
+    {
+        foreach(var s in statki) if(s && s.kodYachtClub==code && s.Zacumowany)return true;
+        return false;
+    }
     public Transform trap;
     public GameObject bramkaKei, bramkaBurty;
     public BraxTrapStatku wejdz, zejdz;
@@ -133,6 +138,7 @@ public sealed class BraxRejsStatku : MonoBehaviour, IBraxStanowisko, IBraxStanow
         if(!trap || !bramkaKei || !bramkaBurty || WTrasie || BraxLinaStatku.Zajeta(transform)) return false;
         bool start=stan==Stan.Port;
         if(!g && start) return false;
+        if(start && !PortMistrzow.SprawdzBilet(kodYachtClub,g))return false;
         if(!TorWolny(odleglosc,start?dystans:0f)) { komunikatDo=Time.unscaledTime+4f; return false; }
         if(g)
         {
@@ -141,6 +147,7 @@ public sealed class BraxRejsStatku : MonoBehaviour, IBraxStanowisko, IBraxStanow
             Odwiedz(g,miejsca[0]);
             g.body.Move(Vector3.down*(.30f*metrow));
             if(!g.body.isGrounded) return false;
+            if(start && !PortMistrzow.Wejdz(kodYachtClub,g,false))return false;
             pozycja=transform.InverseTransformPoint(g.transform.position);
             g.MoveInput("0,0");
         }

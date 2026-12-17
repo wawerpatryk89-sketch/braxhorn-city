@@ -240,7 +240,7 @@ public static class BraxChampionsBeachFurnishings
         float x=TowerX,z=Shore(TowerX)+30f;                          // 30 m from the water (was 65 m on the old desert)
         float seaY=SandY(x,z);
         if(seaY<=-1.5f)throw new InvalidOperationException("Lifeguard steps reach tide zone");
-        var root=new GameObject("ORIGINAL FIRST-CITY R1 LIFEGUARD TOWER COPY - NO NPC").transform;
+        var root=new GameObject("ORIGINAL FIRST-CITY R1 LIFEGUARD TOWER | R01").transform;
         root.SetParent(parent,false);
         var targetHeight=BraxNabrzezeRatownik.WysModelu*BraxNabrzezeRatownik.Skala;
         var tower=BraxHarborBeachBuild.Postaw(root,
@@ -270,7 +270,8 @@ public static class BraxChampionsBeachFurnishings
         Loungers=Parasols=Seats=Buoys=Showers=Boardwalks=0;
         var root=new GameObject("MIASTO MISTRZOW | ORIGINAL R1 LIFEGUARD + BEACH CLUB LOUNGERS + PARASOLS + BOARDWALKS").transform;
         root.SetParent(foundation,false);
-        OriginalLifeguard(root);
+        var tower=OriginalLifeguard(root);
+        BraxPromenadaMontaz.Ratownictwo(root,tower.transform);
         int n=0;
         foreach(float xb in ClubX)Club(root,xb,ref n);
         Public(root,ref n);

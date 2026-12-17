@@ -1,0 +1,54 @@
+{
+  "appliedInGame": false,
+  "K": 1.2944444417953491,
+  "heading": [
+    0,
+    0,
+    -1
+  ],
+  "glTFastChildYaw": 180,
+  "positions": [
+    {
+      "id": "A",
+      "nominalXYZ": [
+        199.2,
+        0.16,
+        -121.15
+      ],
+      "scaledXYZ": [
+        257.853333,
+        0.207111,
+        -156.821944
+      ],
+      "accessClearanceNominal": 1.98
+    },
+    {
+      "id": "B",
+      "nominalXYZ": [
+        612.8,
+        0.16,
+        -121.15
+      ],
+      "scaledXYZ": [
+        793.235554,
+        0.207111,
+        -156.821944
+      ],
+      "accessClearanceNominal": 1.715
+    },
+    {
+      "id": "C",
+      "nominalXYZ": [
+        945.9,
+        0.16,
+        -121.15
+      ],
+      "scaledXYZ": [
+        1224.414997,
+        0.207111,
+        -156.821944
+      ],
+      "accessClearanceNominal": 1.815
+    }
+  ]
+}

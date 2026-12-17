@@ -1,0 +1,14 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <OutputType>Exe</OutputType>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="obj/Portfel.cs" />
+    <Compile Include="../../../../unity-city/Assets/Braxhorn/YachtClub/ClubBook.cs" />
+    <Compile Include="../../../../unity-city/Assets/Mistrzowie/PortMistrzow.cs" />
+    <None Include="../../../../unity-city/Assets/Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Katalog.json" Link="Katalog.json" CopyToOutputDirectory="Always" />
+  </ItemGroup>
+</Project>

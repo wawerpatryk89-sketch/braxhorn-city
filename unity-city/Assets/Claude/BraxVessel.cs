@@ -64,6 +64,7 @@ public sealed class BraxVessel : MonoBehaviour
     public float kolysanie = 1f;
     Quaternion koloBaza; bool koloOk; float koloSter;
 
+    public string kodYachtClub;
     public bool Occupied { get { return rider; } }
     public float Speed { get { return speed; } }
     BraxGymPlayer rider;
@@ -112,6 +113,8 @@ public sealed class BraxVessel : MonoBehaviour
     public void Board(BraxGymPlayer player)
     {
         if (rider || !player) return;
+        if (!string.IsNullOrEmpty(kodYachtClub) && !PortMistrzow.Wejdz(kodYachtClub,player,
+            (transform.position-moor).sqrMagnitude>=9f)) return;
         rider = player;
         riderScene = player.gameObject.scene;   // obszary doczytywane (1.11): po zejściu gracz wraca do swojej sceny
         player.vessel = this;

@@ -1,0 +1,47 @@
+{
+ "model": "Plazowicz",
+ "clips": [
+  {
+   "name": "Wezwanie_Pomocy",
+   "frames": 38,
+   "seconds": 1.5416666666666667,
+   "loop": true,
+   "anchor": "tafla"
+  },
+  {
+   "name": "Oczekiwanie",
+   "frames": 60,
+   "seconds": 2.4583333333333335,
+   "loop": true,
+   "anchor": "tafla"
+  },
+  {
+   "name": "Przyjecie_Pasa",
+   "frames": 73,
+   "seconds": 3.0,
+   "loop": false,
+   "anchor": "tafla"
+  },
+  {
+   "name": "Hol_Na_Plecach",
+   "frames": 49,
+   "seconds": 2.0,
+   "loop": true,
+   "anchor": "tafla"
+  },
+  {
+   "name": "Lezenie",
+   "frames": 49,
+   "seconds": 2.0,
+   "loop": true,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Na_Noszach",
+   "frames": 65,
+   "seconds": 2.6666666666666665,
+   "loop": true,
+   "anchor": "nosze"
+  }
+ ]
+}

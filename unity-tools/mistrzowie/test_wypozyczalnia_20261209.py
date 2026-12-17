@@ -24,7 +24,11 @@ class NaLadzie(unittest.TestCase):
         self.assertIn("m.BoxMinMax(bruk, LX0, LX1, -.32f, Teren, LZ0, LZ1);", WY)                          # flush with the lawn
         self.assertIn('BraxChampionsMeshBatch.Collider(kol, "plac wypożyczalni"', WY)
         self.assertIn("public const float SX0 = 926f, SX1 = 929f, SZ0 = -120f;", WY)                       # the path from the promenade
-        self.assertIn('BraxChampionsFoundation.Optional("wypożyczalnia skuterów i łodzi",()=>BraxChampionsWypozyczalnia.Zbuduj(root));', PORT)
+        self.assertNotIn("BraxChampionsWypozyczalnia.Zbuduj(", PORT)
+        current = (ROOT/"unity-city/Assets/Editor/Mistrzowie/BraxPromenadaMontaz.cs").read_text()
+        self.assertEqual(current.count('Model(office,"YachtClub/BRAXHORN_Yacht_Club")'), 1)
+        self.assertIn('new Vector3(927,0,-96.5f)', current)
+        self.assertIn('AddComponent<BraxYachtOffice>()', current)
 
     def test_nie_na_wodzie(self):
         for slowo in ("SkiPontoonY", "PontoonY", "plywak", "pływający domek"):

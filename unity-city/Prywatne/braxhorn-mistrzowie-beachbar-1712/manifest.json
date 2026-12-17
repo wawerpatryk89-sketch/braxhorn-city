@@ -1,0 +1,29 @@
+{
+ "source": "Miasto Mistrzów • modele i dźwięki właściciela z 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "a489af4fcc32daeca555f205721cb54ea9cb23ef364b1cc17a420ca1e35ba466",
+ "cmsSha256": "311a72578b59b607f41ef3d9f31acb7c56132b851833cb2a6feaf87cffd542cd",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "60e6bb08a67322d04be1bcb5733efb42752dd3d3a0b030c7fb640963491098c4"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "9aa0db674bff5ac66fedc28eca69b86140345e6d15d5a75c06825b855e3a4484"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 2595101,
+   "sha256": "5127dca6d981e69bf9e935617ea08dad189b370d5f593ae510dc58f98d40cfe7"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/BeachBar/BRAXHORN_Beach_Bar.glb": "7e50859b9e1ec6d566bcea7e27974ef6939a6e8cafeb8131bd4944437ff1700b",
+  "Assets/Braxhorn/BeachBar/Dojscie.glb": "7ca7d1dff1d05fc923edd6688c4f95b3fb72c5ab99359d3b3031348d3bf34b43",
+  "Assets/Braxhorn/BeachBar/Podbudowa.glb": "5da7e9f930fb71f0ce30c5cd3f9c253345d189fa17dfe89f69282b0bef19bebd"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

@@ -1,0 +1,312 @@
+[
+  {
+    "id": "X1",
+    "name": "MTB X1",
+    "photo": "BRAXHORN_MTB_X1_preview.png",
+    "file": "BRAXHORN_MTB_X1.glb",
+    "blenderDimensionsXYZ": [
+      0.8019999861717224,
+      1.933000087738037,
+      1.0805000066757202
+    ],
+    "wheelCentersBlender": {
+      "Front_Tire": [
+        0.0,
+        -0.59,
+        0.38
+      ],
+      "Rear_Tire": [
+        0.0,
+        0.59,
+        0.38
+      ]
+    },
+    "frontBlender": "-Y",
+    "rentPLN": {
+      "30": 12,
+      "60": 24,
+      "120": 48
+    },
+    "salePLN": 3200,
+    "glbSha256": "aebe7f4c5946faaa895fb4c83f6d75ced411dd31536c16b2f919ff82298b832a"
+  },
+  {
+    "id": "R7",
+    "name": "Road R7",
+    "photo": "BRAXHORN_ROAD_R7_preview.png",
+    "file": "BRAXHORN_ROAD_R7.glb",
+    "blenderDimensionsXYZ": [
+      0.44975897669792175,
+      1.7400000095367432,
+      1.0329062938690186
+    ],
+    "wheelCentersBlender": {
+      "Front_Tire": [
+        0.0,
+        -0.54,
+        0.34
+      ],
+      "Rear_Tire": [
+        0.0,
+        0.52,
+        0.34
+      ]
+    },
+    "frontBlender": "-Y",
+    "rentPLN": {
+      "30": 14,
+      "60": 28,
+      "120": 56
+    },
+    "salePLN": 4900,
+    "glbSha256": "26555e147b22df5ff99cab59e06389fbb65a06f1f076a0bdb6447378b4d961b2"
+  },
+  {
+    "id": "BMX",
+    "name": "BMX Street",
+    "photo": "BRAXHORN_BMX_STREET_preview.png",
+    "file": "BRAXHORN_BMX_STREET.glb",
+    "blenderDimensionsXYZ": [
+      0.7519999742507935,
+      1.5113999843597412,
+      0.9440659284591675
+    ],
+    "wheelCentersBlender": {
+      "Front_Tire": [
+        -0.0,
+        -0.5,
+        0.26
+      ],
+      "Rear_Tire": [
+        -0.0,
+        0.49,
+        0.26
+      ]
+    },
+    "frontBlender": "-Y",
+    "rentPLN": {
+      "30": 9,
+      "60": 18,
+      "120": 36
+    },
+    "salePLN": 1850,
+    "glbSha256": "b390ad8a471ef21f8034abe17be7bc53d6afb6527a02bb3aa9494423c812c58a"
+  },
+  {
+    "id": "C2",
+    "name": "City C2",
+    "photo": "C2.png",
+    "file": "BRAXHORN_City_C2.glb",
+    "blenderDimensionsXYZ": [
+      0.6468037962913513,
+      1.8358029127120972,
+      1.1278610229492188
+    ],
+    "wheelCentersBlender": {
+      "Front_Tire": [
+        0.0,
+        -0.54,
+        0.35
+      ],
+      "Rear_Tire": [
+        0.0,
+        0.54,
+        0.35
+      ]
+    },
+    "frontBlender": "-Y",
+    "rentPLN": {
+      "30": 11,
+      "60": 22,
+      "120": 44
+    },
+    "salePLN": 2200,
+    "glbSha256": "3cb86c3f1fc69d952af9026d60854baaa019f2b59dad6e8120f0276f06fd06a5"
+  },
+  {
+    "id": "E5",
+    "name": "Fat E5",
+    "photo": "E5.png",
+    "file": "BRAXHORN_Fat_E5.glb",
+    "blenderDimensionsXYZ": [
+      0.7527161240577698,
+      1.9305649995803833,
+      1.1359293460845947
+    ],
+    "wheelCentersBlender": {
+      "Front_Tire": [
+        0.0,
+        -0.58,
+        0.38
+      ],
+      "Rear_Tire": [
+        0.0,
+        0.58,
+        0.38
+      ]
+    },
+    "frontBlender": "-Y",
+    "rentPLN": {
+      "30": 19,
+      "60": 38,
+      "120": 76
+    },
+    "salePLN": 8900,
+    "glbSha256": "e54829d1cb6d0c980eb8239c9b4b1b9e644f04ec730c532cba19670bd2556cf3"
+  },
+  {
+    "id": "S1",
+    "name": "Urban S1",
+    "photo": "Braxhorn_Urban_S1_render.png",
+    "file": "Braxhorn_Urban_S1.glb",
+    "blenderDimensionsXYZ": [
+      0.4762474000453949,
+      1.1795387268066406,
+      1.117185354232788
+    ],
+    "wheelCentersBlender": {
+      "09_Front_Wheel__Tire": [
+        -0.0,
+        0.46,
+        0.13
+      ],
+      "10_Rear_Wheel__Tire": [
+        -0.0,
+        -0.46,
+        0.13
+      ]
+    },
+    "frontBlender": "+Y",
+    "rentPLN": {
+      "30": 10,
+      "60": 20,
+      "120": 40
+    },
+    "salePLN": 1800,
+    "glbSha256": "f28ec38a04e94a483776e7a9559c81e6954833923049994e981c591bb51a5b53"
+  },
+  {
+    "id": "PULSE",
+    "name": "Pulse R",
+    "photo": "Braxhorn_Pulse_R_render.png",
+    "file": "Braxhorn_Pulse_R.glb",
+    "blenderDimensionsXYZ": [
+      0.6155372858047485,
+      1.3710113763809204,
+      1.2142701148986816
+    ],
+    "wheelCentersBlender": {
+      "09_Front_Wheel__Tire": [
+        0.0,
+        0.53,
+        0.15
+      ],
+      "10_Rear_Wheel__Tire": [
+        0.0,
+        -0.53,
+        0.14
+      ]
+    },
+    "frontBlender": "+Y",
+    "rentPLN": {
+      "30": 13,
+      "60": 26,
+      "120": 52
+    },
+    "salePLN": 2900,
+    "glbSha256": "f9429fb1c121d2fb14552567c013cf4f865944a3643d31dc65357b224417fc43"
+  },
+  {
+    "id": "TITAN",
+    "name": "Titan X",
+    "photo": "Braxhorn_Titan_X_render.png",
+    "file": "Braxhorn_Titan_X.glb",
+    "blenderDimensionsXYZ": [
+      0.7139999270439148,
+      1.5894556045532227,
+      1.3077118396759033
+    ],
+    "wheelCentersBlender": {
+      "09_Front_Wheel__Tire": [
+        -0.0,
+        0.6,
+        0.17
+      ],
+      "10_Rear_Wheel__Tire": [
+        -0.0,
+        -0.6,
+        0.17
+      ]
+    },
+    "frontBlender": "+Y",
+    "rentPLN": {
+      "30": 15,
+      "60": 30,
+      "120": 60
+    },
+    "salePLN": 4600,
+    "glbSha256": "558d5ad7df5f1319a0ad37e807d4b0bc302438123eb06d477bfed2679a9948c6"
+  },
+  {
+    "id": "V4",
+    "name": "Vela V4",
+    "photo": "V4.png",
+    "file": "BRAXHORN_Vela_V4.glb",
+    "blenderDimensionsXYZ": [
+      0.6159999966621399,
+      1.2791614532470703,
+      1.2274631261825562
+    ],
+    "wheelCentersBlender": {
+      "Front_Tire": [
+        0.0,
+        0.49,
+        0.14
+      ],
+      "Rear_Tire": [
+        0.0,
+        -0.49,
+        0.14
+      ]
+    },
+    "frontBlender": "+Y",
+    "rentPLN": {
+      "30": 12,
+      "60": 24,
+      "120": 48
+    },
+    "salePLN": 2400,
+    "glbSha256": "2fb7235a68fed0164baedfff62ef4fa8924043e3af6cd0c764b1eae57d7858e5"
+  },
+  {
+    "id": "D9",
+    "name": "Dune D9",
+    "photo": "D9.png",
+    "file": "BRAXHORN_Dune_D9.glb",
+    "blenderDimensionsXYZ": [
+      0.75,
+      1.6159870624542236,
+      1.3676179647445679
+    ],
+    "wheelCentersBlender": {
+      "Front_Tire": [
+        -0.0,
+        0.61,
+        0.18
+      ],
+      "Rear_Tire": [
+        -0.0,
+        -0.61,
+        0.18
+      ]
+    },
+    "frontBlender": "+Y",
+    "rentPLN": {
+      "30": 18,
+      "60": 36,
+      "120": 72
+    },
+    "salePLN": 6900,
+    "glbSha256": "323e8f05dad6d1b8971672981c3d24c2e44733d97f1cbc854a1a5cb6a4ba7573"
+  }
+]

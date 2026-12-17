@@ -1,0 +1,165 @@
+{
+ "source": "Miasto Mistrzów • modele i dźwięki właściciela z 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "4090fa4153f4d8b10bd359c60eab6067ad1cf0d5c83ecd07fd864cd58ae16dce",
+ "cmsSha256": "88d3e391f7f39193d7e5fffe63d1a16eb3c601e8028c6aa98561571a01b597af",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "90ed90351ce9f2c7641402e3e3e2de758744859eb84551a109f431067704f3c6"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "147a6557ea1c3cd6dccf52f44e64d85b1761658bcd957b1d75a741b555a491ad"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 3145728,
+   "sha256": "545c964b8bfdedea68b3953e8858cdc602fe412a3976a542dbcc778541975716"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 3145728,
+   "sha256": "1757d667d684f6dc0840f15295e5fe52becf6259c8bcdb8c6ffa49dc94e6fabc"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 3145728,
+   "sha256": "d4a2db0f27664a59d448576b19ef7c26be1b2d4b946e379c56f4ffdbd6d66bf1"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 3145728,
+   "sha256": "899d0f26b5091a108bf378b926b04c5925d29559a771cbd262645c40e95dd4b8"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 3145728,
+   "sha256": "31297b9f77d8787a6f7c5eefe26cbdc443527a9b9238bcf557b122596bcf30be"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 3145728,
+   "sha256": "43fb3416cdef922c70a5634d27030ce23279ae39c13f78c3a0ce5f63db269aa6"
+  },
+  {
+   "name": "part-008.cms",
+   "bytes": 3145728,
+   "sha256": "f5a9026be5638c5aa95c39fe776133585fd83c3678ed8f2cbd07cb73da38f58d"
+  },
+  {
+   "name": "part-009.cms",
+   "bytes": 3145728,
+   "sha256": "437253775c4ab1bb25e0c8d2406985f0184980cf8872813a48a2656a140a0bc6"
+  },
+  {
+   "name": "part-010.cms",
+   "bytes": 3145728,
+   "sha256": "a99404f3dafe0577bd2168a989c75c08dad20282ef63ad17cdfbb2f7cdaaf7be"
+  },
+  {
+   "name": "part-011.cms",
+   "bytes": 3145728,
+   "sha256": "8dfb8913b02e51324bf7b71e2ef7ec6e4786252ca0a2a64a462fabd62640a0ac"
+  },
+  {
+   "name": "part-012.cms",
+   "bytes": 3145728,
+   "sha256": "2238a8c3342854660a311c89f8468b39af17638ddeebaf4f9e457cf5895230f8"
+  },
+  {
+   "name": "part-013.cms",
+   "bytes": 3145728,
+   "sha256": "54a58f01c543bf3e525449bbca78deea4bb90223ca89d3c941eb4221612ec01e"
+  },
+  {
+   "name": "part-014.cms",
+   "bytes": 3145728,
+   "sha256": "410f559d7021a9ebae0a7120b7f53b844fa0761451ff50cd35dc9b027348c8ab"
+  },
+  {
+   "name": "part-015.cms",
+   "bytes": 3145728,
+   "sha256": "4d1889badb6d85577521c6e78abf745ea573b79e2fb32ca24b4be3423a0c9e59"
+  },
+  {
+   "name": "part-016.cms",
+   "bytes": 3145728,
+   "sha256": "1a4e59ec68f895f6849c459e480237e025b16fc920e001d050261f582d3bdafd"
+  },
+  {
+   "name": "part-017.cms",
+   "bytes": 3145728,
+   "sha256": "9542e2c75a367e2e5c49d078403341c5832d0a6a9e49a6cdbebd6827dc7621ce"
+  },
+  {
+   "name": "part-018.cms",
+   "bytes": 3145728,
+   "sha256": "1655ddd34907b74acfd8f1af40d5ba16d1d258fd03637894620e4b733f540c25"
+  },
+  {
+   "name": "part-019.cms",
+   "bytes": 3145728,
+   "sha256": "86e5406436f49fbb169b0a9ca31166fafb657976ae70211b4171dc84ffebd2dd"
+  },
+  {
+   "name": "part-020.cms",
+   "bytes": 3145728,
+   "sha256": "bab1da3937db5a2443136aeddb13148e70f1586a0b25d9ca3d0e7701b0029448"
+  },
+  {
+   "name": "part-021.cms",
+   "bytes": 3145728,
+   "sha256": "f52820303340dfc92e18f6c4b8da987ec228b37b06fd92e05ab528ec8bed980f"
+  },
+  {
+   "name": "part-022.cms",
+   "bytes": 3145728,
+   "sha256": "eb933cbfb4e9417063974fafc617a33ab2a3df823b1703507427731da3631088"
+  },
+  {
+   "name": "part-023.cms",
+   "bytes": 3145728,
+   "sha256": "268681838b4b76187844d9749fbac9f9580b206f5bb78c7fbede932ebf9472cd"
+  },
+  {
+   "name": "part-024.cms",
+   "bytes": 3145728,
+   "sha256": "71798fa9829a4c44fc8c1209f4dae2cf3a95a5c076dac4e84cef29edd4e2990d"
+  },
+  {
+   "name": "part-025.cms",
+   "bytes": 3015793,
+   "sha256": "769ae91844599aac8caef9367dc697157eeea571b4a81e3e8936ad9586d2aeea"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/Ratownictwo/Baza.glb": "f732a5d25a52f54f90f6ce63fa62a1c2a306dd49953c835192ee492eba091161",
+  "Assets/Braxhorn/Ratownictwo/Boja_SPA.glb": "c71aa020628c547d35d529e15f541a4c0dacdaa21b343b68c0d08da598cb87bb",
+  "Assets/Braxhorn/Ratownictwo/Fotel_K.glb": "08734806e07be39105959394f3b407d8f43cefa0a0ff15c0caec1e522f0f025a",
+  "Assets/Braxhorn/Ratownictwo/Fotel_M.glb": "c7f9e6ccbdd97824f6693029660434b79fa0baa7a1c398c16de1a91e5c4e8e83",
+  "Assets/Braxhorn/Ratownictwo/Mowa/Plazowicz.wav": "753d3b0c095218fd12b4033b6c0316e66287ecda52a28ee09264824e9e53f135",
+  "Assets/Braxhorn/Ratownictwo/Mowa/R03.wav": "10c2450d27f5247ceb6044821e2ae192223fc7cd7c0b624a15bf7eedb3a38252",
+  "Assets/Braxhorn/Ratownictwo/Mowa/R03_2.wav": "f39f4fad92a15b3351f22e6303beec3cafa9e65799c9895211aa756357a79cdb",
+  "Assets/Braxhorn/Ratownictwo/Mowa/R04.wav": "b1df73e971fedabe4ad92511b5a7125b5dc2b0c8dc25ffcb81d398f5e73d9673",
+  "Assets/Braxhorn/Ratownictwo/Mowa/R05.wav": "87b004f89c527a9e462a3ff1fa74b5185e1d5aa726ddab9af468042d29ff4181",
+  "Assets/Braxhorn/Ratownictwo/Mowa/R06.wav": "3cd1a78758233e6163f21022f8ed62ba2d2033e43f6f003e0593f220bb27f144",
+  "Assets/Braxhorn/Ratownictwo/Mowa/Ratowniczka.wav": "57b217554e78e11160d46eb44211e6d7b997c3c2b8560b2a268bac7d107d0ccb",
+  "Assets/Braxhorn/Ratownictwo/Mowa/Ratowniczka_2.wav": "f62881d9d9c2acf6fadacb208541cb4a69aa05d3dab3d5f62ed3778544194ce8",
+  "Assets/Braxhorn/Ratownictwo/Mowa/Ratownik.wav": "e6d1cd97853c05ad8e1d9881f5a3ba5ca932a83853a0ff2e76761b6b02ef8242",
+  "Assets/Braxhorn/Ratownictwo/Mowa/Ratownik_2.wav": "8f858abed7618d67ecc4856b10c1b381d8cd7bdc584b5d2390fa70afbffc55ac",
+  "Assets/Braxhorn/Ratownictwo/Mowa/Scena.wav": "01b0f3c80989cf8f48921a86fe3e44bce1d2e227372630dd6dab9e4e50aa0961",
+  "Assets/Braxhorn/Ratownictwo/Mowa/Zatoka.wav": "cc6201381040d63a684e35675540c18eb681ad5ca27c55801da257adf1eecce7",
+  "Assets/Braxhorn/Ratownictwo/Pas.glb": "c5d2cded48ca446cf8fef199ae06bf6e270dc6b8622159d9a7a4478fb8e5ffb5",
+  "Assets/Braxhorn/Ratownictwo/Plazowicz.glb": "06842015b59ed49b3f6e6c6f2a105a4009949835af75858daa9e6efad126265a",
+  "Assets/Braxhorn/Ratownictwo/R03.glb": "7dac45eafbc6431a92e10c263e955897f3e621edde5a937394c3cfe1e7684d66",
+  "Assets/Braxhorn/Ratownictwo/R04.glb": "9152f6feb2c4c90961ba7ff3f40ee16b382c8c6e872d87825971d91c7f169ebf",
+  "Assets/Braxhorn/Ratownictwo/R05.glb": "97471558fd60041928c2ac0c379717b25b34eb2d8b20d8836ab41465c8861e78",
+  "Assets/Braxhorn/Ratownictwo/R06.glb": "851fdcabc19d62c8289c6cac7fd5e8fc90775116442d12fb4d213a0add6023eb",
+  "Assets/Braxhorn/Ratownictwo/Ratowniczka.glb": "f37372e3cbe13a135a82f624c48402f6cd5dfc392448b8a8bb59395309efd12e",
+  "Assets/Braxhorn/Ratownictwo/Ratownik.glb": "919e758545246d313bbac4127489ce62cecd74c249dc9c6722f0ecc886404906"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

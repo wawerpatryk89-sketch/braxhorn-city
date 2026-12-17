@@ -1,0 +1,38 @@
+{
+ "source": "Miasto Mistrzów • modele i dźwięki właściciela z 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "6c7ddc985c09058a9771355a3faf84c5c4a1b26f4f43c7c11f10d97e2b986117",
+ "cmsSha256": "555c61b7d73d6937d422c131cb08d3745c40b27db7f12777add834405fdbaa06",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "a46339a3ce05384e73df7189987a234ebcf4ee5b23ed8e08b28c5e49452635b2"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "db81953109d6c431b3744b0b265d9b6ba9b338b9726b90c5673a9d781833a8c3"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 3145728,
+   "sha256": "2b9e56afae283f7f5412b3dcaf430333cd92b5fd7bbb97fb451df64ee27bdf93"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 997697,
+   "sha256": "a78bfd147f02c4cc7b1592beaf402bf423b4c8101ef249d7ac41c2967caa28e5"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/Boxer/Boxer.glb": "5df7a7348337dc656fc655c87efe1f59fef9e0693f1c23ac55e213e409ebc8fc",
+  "Assets/Braxhorn/Boxer/Cios.wav": "3d5d08288ad552441ea920635dea19d6c4bd846d01e769ef662def7e5574b7ce",
+  "Assets/Braxhorn/Boxer/Odbicie.wav": "61e403e7894004bce86a68934ce23bf7960c67336212923006caf024d7ef97dd",
+  "Assets/Braxhorn/Boxer/Podstawa.wav": "2afbb5c2e8b22fd4e1581cdf28c6b5f6bd0566e90507765c813af6116b93fce6",
+  "Assets/Braxhorn/Boxer/Rekord.wav": "7fd4591e4cf8c11c866283409b2beaab247d7dc07ffde7d964d79dbed1904531",
+  "Assets/Braxhorn/Boxer/Start.wav": "b0a50d32a5de838efbbffef0ba2eca7f671bc6fb046c5384fc219b284234cc52",
+  "Assets/Braxhorn/Pawilon/Pawilon.glb": "f7084b0507ec83f3833e520ecf72171407d13520d2c9c16768d758c2939deef2"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

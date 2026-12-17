@@ -1,0 +1,208 @@
+{
+ "model": "R03",
+ "clips": [
+  {
+   "name": "Wieza_Obserwacja",
+   "frames": 193,
+   "seconds": 8,
+   "loop": true,
+   "anchor": "fotel + 0.244"
+  },
+  {
+   "name": "Baza_Dyzur",
+   "frames": 193,
+   "seconds": 8,
+   "loop": true,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Wieza_Radio",
+   "frames": 53,
+   "seconds": 2.1666666666666665,
+   "loop": false,
+   "anchor": "fotel + 0.244"
+  },
+  {
+   "name": "Wieza_Wstan",
+   "frames": 39,
+   "seconds": 1.5833333333333333,
+   "loop": false,
+   "anchor": "fotel + 0.244"
+  },
+  {
+   "name": "Wieza_Usiadz",
+   "frames": 50,
+   "seconds": 2.0416666666666665,
+   "loop": false,
+   "anchor": "fotel + 0.244"
+  },
+  {
+   "name": "Patrol_Marsz",
+   "frames": 27,
+   "seconds": 1.0833333333333333,
+   "loop": true,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Schody_W_Dol",
+   "frames": 20,
+   "seconds": 0.7916666666666666,
+   "loop": true,
+   "anchor": "tor schodow"
+  },
+  {
+   "name": "Schody_W_Gore",
+   "frames": 23,
+   "seconds": 0.9166666666666666,
+   "loop": true,
+   "anchor": "tor schodow"
+  },
+  {
+   "name": "Alarm_Wskaz",
+   "frames": 45,
+   "seconds": 1.8333333333333333,
+   "loop": false,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Alarm_Wezwij",
+   "frames": 43,
+   "seconds": 1.75,
+   "loop": false,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Radio_Meldunek",
+   "frames": 65,
+   "seconds": 2.6666666666666665,
+   "loop": false,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Sprzet_Pobierz",
+   "frames": 39,
+   "seconds": 1.5833333333333333,
+   "loop": false,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Bieg",
+   "frames": 18,
+   "seconds": 0.7083333333333334,
+   "loop": true,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Bieg_Z_Boja",
+   "frames": 19,
+   "seconds": 0.75,
+   "loop": true,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Woda_Brodzenie",
+   "frames": 26,
+   "seconds": 1.0416666666666667,
+   "loop": true,
+   "anchor": "dno"
+  },
+  {
+   "name": "Woda_Wejscie",
+   "frames": 32,
+   "seconds": 1.2916666666666667,
+   "loop": false,
+   "anchor": "od dna do tafli"
+  },
+  {
+   "name": "Woda_Plywanie",
+   "frames": 81,
+   "seconds": 3.3333333333333335,
+   "loop": true,
+   "anchor": "tafla"
+  },
+  {
+   "name": "Woda_Doplyniecie",
+   "frames": 92,
+   "seconds": 3.7916666666666665,
+   "loop": true,
+   "anchor": "tafla"
+  },
+  {
+   "name": "Woda_Asekuracja",
+   "frames": 73,
+   "seconds": 3.0,
+   "loop": true,
+   "anchor": "tafla"
+  },
+  {
+   "name": "Woda_Przejecie",
+   "frames": 73,
+   "seconds": 3.0,
+   "loop": false,
+   "anchor": "tafla"
+  },
+  {
+   "name": "Woda_Hol_Grzbiet",
+   "frames": 49,
+   "seconds": 2.0,
+   "loop": true,
+   "anchor": "tafla"
+  },
+  {
+   "name": "Woda_Wyjscie",
+   "frames": 44,
+   "seconds": 1.7916666666666667,
+   "loop": false,
+   "anchor": "od tafli do dna"
+  },
+  {
+   "name": "Brzeg_Wyciaganie",
+   "frames": 32,
+   "seconds": 1.2916666666666667,
+   "loop": true,
+   "anchor": "dno"
+  },
+  {
+   "name": "Brzeg_Kleknij",
+   "frames": 30,
+   "seconds": 1.2083333333333333,
+   "loop": false,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Brzeg_Ocena",
+   "frames": 53,
+   "seconds": 2.1666666666666665,
+   "loop": true,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Brzeg_RKO",
+   "frames": 27,
+   "seconds": 1.0833333333333333,
+   "loop": true,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Brzeg_Powstan",
+   "frames": 35,
+   "seconds": 1.4166666666666667,
+   "loop": false,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Nosze_Niesienie",
+   "frames": 33,
+   "seconds": 1.3333333333333333,
+   "loop": true,
+   "anchor": "podloga"
+  },
+  {
+   "name": "Przekazanie",
+   "frames": 60,
+   "seconds": 2.4583333333333335,
+   "loop": false,
+   "anchor": "podloga"
+  }
+ ]
+}

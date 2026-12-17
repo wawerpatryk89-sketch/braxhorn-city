@@ -1,0 +1,105 @@
+{
+ "revision": "8cbdff56df18caaeb9342f9400d23c645f81ba0a",
+ "nominalWorldK": 1.2944444417953491,
+ "base": {
+  "plot": "02",
+  "X": [
+   285,
+   355
+  ],
+  "Z": [
+   -108,
+   -90
+  ],
+  "origin": [
+   335.5,
+   0,
+   -99
+  ],
+  "unity": [
+   434.28611022233963,
+   0,
+   -128.14999973773956
+  ],
+  "beachDirection": [
+   0,
+   0,
+   -1
+  ],
+  "recommendedAccessX": 343.5,
+  "originY": "estimate, match to local pavement",
+  "mountYawAfterGltfast": 180
+ },
+ "tower": {
+  "existing": "R1 original tower | access to beach",
+  "centerNominal": [
+   331,
+   -0.9762629473486036,
+   -206.50564644976242
+  ],
+  "towerGlbGitSha1": "17346a3f1255f5642175071041535199a3af7e22",
+  "mountToTowerTransform": {
+   "chair": [
+    7.539583333333333,
+    11.0,
+    -6.9575000000000005
+   ],
+   "guard": [
+    7.539583333333333,
+    12.118333333333336,
+    -6.9575000000000005
+   ],
+   "buoy": [
+    8.039166666666667,
+    13.369583333333333,
+    -12.778333333333334
+   ]
+  },
+  "deckHeightNominal": 2.4,
+  "chairLocalNominal": [
+   1.645,
+   2.4,
+   -1.518
+  ],
+  "worldScaleOnSeparateRoot": 1.2944444417953491,
+  "mountYawAfterGltfast": 180
+ },
+ "crew": [
+  {
+   "id": "R01",
+   "model": "Ratownik",
+   "chair": "Fotel_M",
+   "post": "Wieża"
+  },
+  {
+   "id": "R02",
+   "model": "Ratowniczka",
+   "chair": "Fotel_K",
+   "post": "Dyżurka"
+  },
+  {
+   "id": "R03",
+   "model": "R03",
+   "chair": "Fotel_M",
+   "post": "Patrol 1"
+  },
+  {
+   "id": "R04",
+   "model": "R04",
+   "chair": "Fotel_K",
+   "post": "Patrol 2"
+  },
+  {
+   "id": "R05",
+   "model": "R05",
+   "chair": "Fotel_M",
+   "post": "Zespół interwencyjny 1"
+  },
+  {
+   "id": "R06",
+   "model": "R06",
+   "chair": "Fotel_K",
+   "post": "Zespół interwencyjny 2"
+  }
+ ]
+}

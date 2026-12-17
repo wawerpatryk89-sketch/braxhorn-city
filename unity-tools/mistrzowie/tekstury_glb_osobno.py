@@ -40,6 +40,8 @@ KATALOGI = [
     "Braxhorn/WilleNabrzeze",
     "Braxhorn/Boks1",
     "Braxhorn/FlotaV6",
+    "Braxhorn/Boxer", "Braxhorn/Pawilon", "Braxhorn/BeachBar",
+    "Braxhorn/Riva", "Braxhorn/YachtClub", "Braxhorn/Ratownictwo",
     "Source/Prywatne/Miasto",
 ]
 POMIN = ("/oryginal/", "/" + FOLDER + "/", "/_tekstury_glb/")

@@ -1,0 +1,107 @@
+{
+ "source": "Miasto Mistrzów • modele i dźwięki właściciela z 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "b34dc444c4b348898396818d81c17cdb3ba725624598cc08982da47b5f6b0a16",
+ "cmsSha256": "fdb0f8e9ead8dde19da0a83fb8baff43ecbc15a8dff73aabdce67bda40ca57b4",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "03cb6fc36f71f00bb819e310a18f7ee57db8486b4fecc0299f6e1a38ad9f678c"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "4f592088676df4b76723e7ab4cf4585cf3fc082f7eddecb5076fdaf646d2c255"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 3145728,
+   "sha256": "176705c44a3f795c7a1d0ef130630e3694b39d0ee79c2b738b07fbca8a8ab08d"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 3145728,
+   "sha256": "7035e10615f273bfe24e4a54643333ec9d850f409774186fe3ce0ac2ea6f6700"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 3145728,
+   "sha256": "13cecd232b066d10de50322bd063870f031df41b213ca0df299d7048e4512ccd"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 3145728,
+   "sha256": "8fc8c2f96d54ac012e14414f6ddf758e2d7d7af4550f5963ef2207c39980cbd6"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 3145728,
+   "sha256": "59db129696d714992a1b52dee8d1b56a5399db6b8b957b38726b4c692d00bc16"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 3145728,
+   "sha256": "2c130594beeeed14ea44e892c8e30275a1e49262b52e4439aecf87c4cd44d63d"
+  },
+  {
+   "name": "part-008.cms",
+   "bytes": 3145728,
+   "sha256": "0e1397bd9b7889c86ef6494abd9a859911fc7b15e21cdf02c34bf4bb6379ffdd"
+  },
+  {
+   "name": "part-009.cms",
+   "bytes": 3145728,
+   "sha256": "5e4da12ef795c602f797a3292812decdb4eb1e289bbf0e4a0941c4e041093be7"
+  },
+  {
+   "name": "part-010.cms",
+   "bytes": 3145728,
+   "sha256": "dd7219ff2ec19d8eeb9672f397f44caa34942b2388d6f1664c7985303f46b50d"
+  },
+  {
+   "name": "part-011.cms",
+   "bytes": 3145728,
+   "sha256": "5e13af9f3328aca7306fdb5569c1556a7797b10fc49a5015ff625c284fadc159"
+  },
+  {
+   "name": "part-012.cms",
+   "bytes": 2856141,
+   "sha256": "bee6d4a88d30753955c2724519b57f6e5f8152800e201e3aa7e77cea13236752"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/Riva/Flota/BRAXHORN_BMX_STREET.glb": "b390ad8a471ef21f8034abe17be7bc53d6afb6527a02bb3aa9494423c812c58a",
+  "Assets/Braxhorn/Riva/Flota/BRAXHORN_City_C2.glb": "3cb86c3f1fc69d952af9026d60854baaa019f2b59dad6e8120f0276f06fd06a5",
+  "Assets/Braxhorn/Riva/Flota/BRAXHORN_Dune_D9.glb": "323e8f05dad6d1b8971672981c3d24c2e44733d97f1cbc854a1a5cb6a4ba7573",
+  "Assets/Braxhorn/Riva/Flota/BRAXHORN_Fat_E5.glb": "e54829d1cb6d0c980eb8239c9b4b1b9e644f04ec730c532cba19670bd2556cf3",
+  "Assets/Braxhorn/Riva/Flota/BRAXHORN_MTB_X1.glb": "aebe7f4c5946faaa895fb4c83f6d75ced411dd31536c16b2f919ff82298b832a",
+  "Assets/Braxhorn/Riva/Flota/BRAXHORN_ROAD_R7.glb": "26555e147b22df5ff99cab59e06389fbb65a06f1f076a0bdb6447378b4d961b2",
+  "Assets/Braxhorn/Riva/Flota/BRAXHORN_Vela_V4.glb": "2fb7235a68fed0164baedfff62ef4fa8924043e3af6cd0c764b1eae57d7858e5",
+  "Assets/Braxhorn/Riva/Flota/Braxhorn_Pulse_R.glb": "f9429fb1c121d2fb14552567c013cf4f865944a3643d31dc65357b224417fc43",
+  "Assets/Braxhorn/Riva/Flota/Braxhorn_Titan_X.glb": "558d5ad7df5f1319a0ad37e807d4b0bc302438123eb06d477bfed2679a9948c6",
+  "Assets/Braxhorn/Riva/Flota/Braxhorn_Urban_S1.glb": "f28ec38a04e94a483776e7a9559c81e6954833923049994e981c591bb51a5b53",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/BMX.jpg": "8d4a06051c532d6ea71cff93ec51e43b7a63364143981c5c4a34b31013f3f3b6",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/C2.jpg": "2dc6ba95e60e7ecbc17c6c414f16b5f3ca0fd995d9d5346e5e1924d43a09cf96",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/D9.jpg": "2f77068d4e4cd67488a97f6fbbf9aab098bae4d763e12d4027327be107f933e0",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/E5.jpg": "b70e283bdf89c163ae785e59fb1bf07d9189809adeb09c0e8ecb0def237ff3c6",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/PC_BMX.jpg": "293fe8f4d7b335a35b67215503802b04d53e5d25591a48222f785a2f9d30fa90",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/PC_C2.jpg": "ca5d30f4b24f4d3cccf06fbd6c3d33b3326408db12dbacf4ec02875d53655cc6",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/PC_D9.jpg": "916ad2a8474f862febf93f3007ae0895362bea54128454ed6ea6cbaf12b25435",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/PC_E5.jpg": "1c59657e760c9ae89052c9bc425b927719839c27efd26ea267d69d8898a3cde1",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/PC_PULSE.jpg": "7a06c449e7350115a3e5c3af6d4089f75168f424d4af75cf4e5473d9ac39b298",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/PC_R7.jpg": "9c3cab61e96e8de5f738be704531d3d2016afb6d59cf035d85d4dce47ea083df",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/PC_S1.jpg": "34ab53642e2625215f709b23fde4f25e87d7d398ce24a8e74dd7d0ad19d95b24",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/PC_TITAN.jpg": "fe589e729af6be93b39751f68f812c19cc477444a81e7e5b5931caecf2de3879",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/PC_V4.jpg": "756b99e088549ce6fc1543ecc24ec5bb0037d8569a89429e9b170740afcb1e52",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/PC_X1.jpg": "de970cb9ab14b4c1b96288c2427370cbbf4a85ba92ee5b11b0836b2636b5ab34",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/PULSE.jpg": "9bc394c03de653076c6f2db44f01d7c6ad4d5b4ee11d531cc9dafb2576810bbf",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/R7.jpg": "1fa9ce73a907ca65ca7bbcc4ce84276286e5d169ae4cea7e893588c3589a68a0",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/S1.jpg": "908cd3a2071bebd8947716244970c5bead43f2a275437fc95d16c3cb1927844e",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/TITAN.jpg": "42a03bfb175ffdb45f51719520638829bfd9dd4e70a3093bcb1b332b70c80dad",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/V4.jpg": "7560cd90a70cc5eaaa6eea926b7ef035d27718fffeb5c59f43662fbd1a123789",
+  "Assets/Braxhorn/Riva/Unity/Resources/Riva/X1.jpg": "f367bbb4243eaf889964b38d42dcb48d306b9b61575f0c3be6234890193f3fe6",
+  "Assets/Braxhorn/Riva/Wypozyczalnia.glb": "fb83e75b3ab563964cbde927e3949a987f32c6344c23ffd372e7fdbc10e814b7"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

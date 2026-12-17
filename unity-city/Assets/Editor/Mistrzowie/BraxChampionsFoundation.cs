@@ -379,7 +379,8 @@ public static class BraxChampionsFoundation
             // błąd = ostrzeżenie w raporcie, reszta świata buduje się dalej.
             Optional("promenada K1-K12",()=>BraxChampionsPromenade.Build(root,d.promenade));
             // Original first-city tower and R1-size loungers. No staff/visitors.
-            Optional("plaża: beach club (kładki, prysznice, leżaki z parasolami, ratownik, boje)",()=>BraxChampionsBeachFurnishings.Build(root));
+            BraxChampionsBeachFurnishings.Build(root);
+            BraxPromenadaMontaz.Zbuduj(root);
             // Place the ORIGINAL user-library yacht, Riva and jetski models.
             // No fabricated cruise/ferry vessel is allowed without its source.
             int boats=BraxChampionsHarbour.PlaceOriginalFleet(root,d.berths,d.piers,d.openings);

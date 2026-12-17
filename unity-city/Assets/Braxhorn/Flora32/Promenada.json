@@ -1,0 +1,200 @@
+{
+  "plants": [
+    {
+      "model": "Areca",
+      "group": 10,
+      "x": 172.35,
+      "z": -98.0,
+      "yaw": 50
+    },
+    {
+      "model": "Hydrangea",
+      "group": 10,
+      "x": 172.35,
+      "z": -94.6,
+      "yaw": 79
+    },
+    {
+      "model": "Lavandula",
+      "group": 10,
+      "x": 172.35,
+      "z": -101.3,
+      "yaw": 108
+    },
+    {
+      "model": "Areca",
+      "group": 10,
+      "x": 201.65,
+      "z": -98.0,
+      "yaw": 143
+    },
+    {
+      "model": "Hydrangea",
+      "group": 10,
+      "x": 201.65,
+      "z": -94.6,
+      "yaw": 172
+    },
+    {
+      "model": "Lavandula",
+      "group": 10,
+      "x": 201.65,
+      "z": -101.3,
+      "yaw": 201
+    },
+    {
+      "model": "Areca",
+      "group": 10,
+      "x": 289.625,
+      "z": -101.0,
+      "yaw": 91
+    },
+    {
+      "model": "Hydrangea",
+      "group": 10,
+      "x": 289.625,
+      "z": -97.6,
+      "yaw": 120
+    },
+    {
+      "model": "Lavandula",
+      "group": 10,
+      "x": 289.625,
+      "z": -104.3,
+      "yaw": 149
+    },
+    {
+      "model": "Areca",
+      "group": 10,
+      "x": 352.495,
+      "z": -101.0,
+      "yaw": 132
+    },
+    {
+      "model": "Hydrangea",
+      "group": 10,
+      "x": 352.495,
+      "z": -97.6,
+      "yaw": 161
+    },
+    {
+      "model": "Lavandula",
+      "group": 10,
+      "x": 352.495,
+      "z": -104.3,
+      "yaw": 190
+    },
+    {
+      "model": "Hydrangea",
+      "group": 10,
+      "x": 568.35,
+      "z": -109.6,
+      "yaw": 202
+    },
+    {
+      "model": "Lavandula",
+      "group": 10,
+      "x": 568.35,
+      "z": -112.3,
+      "yaw": 231
+    },
+    {
+      "model": "Areca",
+      "group": 10,
+      "x": 581.65,
+      "z": -112.0,
+      "yaw": 266
+    },
+    {
+      "model": "Lavandula",
+      "group": 10,
+      "x": 581.65,
+      "z": -115.3,
+      "yaw": 324
+    },
+    {
+      "model": "Areca",
+      "group": 10,
+      "x": 894.35,
+      "z": -99.0,
+      "yaw": 214
+    },
+    {
+      "model": "Hydrangea",
+      "group": 10,
+      "x": 894.35,
+      "z": -95.6,
+      "yaw": 243
+    },
+    {
+      "model": "Lavandula",
+      "group": 10,
+      "x": 894.35,
+      "z": -102.3,
+      "yaw": 272
+    },
+    {
+      "model": "Areca",
+      "group": 10,
+      "x": 904.65,
+      "z": -99.0,
+      "yaw": 307
+    },
+    {
+      "model": "Hydrangea",
+      "group": 10,
+      "x": 904.65,
+      "z": -95.6,
+      "yaw": 336
+    },
+    {
+      "model": "Lavandula",
+      "group": 10,
+      "x": 904.65,
+      "z": -102.3,
+      "yaw": 5
+    },
+    {
+      "model": "Areca",
+      "group": 10,
+      "x": 944.35,
+      "z": -99.0,
+      "yaw": 255
+    },
+    {
+      "model": "Hydrangea",
+      "group": 10,
+      "x": 944.35,
+      "z": -95.6,
+      "yaw": 284
+    },
+    {
+      "model": "Lavandula",
+      "group": 10,
+      "x": 944.35,
+      "z": -102.3,
+      "yaw": 313
+    },
+    {
+      "model": "Areca",
+      "group": 10,
+      "x": 955.65,
+      "z": -99.0,
+      "yaw": 348
+    },
+    {
+      "model": "Hydrangea",
+      "group": 10,
+      "x": 955.65,
+      "z": -95.6,
+      "yaw": 17
+    },
+    {
+      "model": "Lavandula",
+      "group": 10,
+      "x": 955.65,
+      "z": -102.3,
+      "yaw": 46
+    }
+  ]
+}
