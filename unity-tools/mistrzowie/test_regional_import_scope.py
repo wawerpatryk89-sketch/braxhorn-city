@@ -1,4 +1,4 @@
-"""Champions import diagnostics must never attribute the main City port to A1/T11."""
+"""Import scope and runtime module dependencies for Champions."""
 from pathlib import Path
 import json
 import unittest
@@ -8,6 +8,23 @@ BUILD=ROOT/"unity-city/Assets/Editor/Mistrzowie/BraxChampionsBuild.cs"
 PACKAGES=ROOT/"unity-city/Packages/manifest.json"
 
 class ChampionsSourceScope(unittest.TestCase):
+    def test_marina_and_beach_use_available_unity_modules(self):
+        modules = json.loads(PACKAGES.read_text(encoding="utf-8"))["dependencies"]
+        assets = ROOT / "unity-city/Assets"
+        sails = (assets / "Braxhorn/FlotaV6/BraxZagleV6.cs").read_text(encoding="utf-8")
+        beach = (assets / "Mistrzowie/BraxPlazaGracz.cs").read_text(encoding="utf-8")
+        if "com.unity.modules.wind" not in modules:
+            self.assertNotRegex(sails, r"\bWindZone(?:Mode)?\b")
+        if "com.unity.modules.screencapture" not in modules:
+            self.assertNotRegex(beach, r"\bScreenCapture\b")
+        self.assertIn("com.unity.modules.imageconversion", modules)
+        self.assertIn("wiatrPortu*podmuch", sails)
+        self.assertIn("lodz.Speed/skala", sails)
+        self.assertIn("ProfilZagla.Ruch(", sails)
+        self.assertIn("WaitForEndOfFrame()", beach)
+        self.assertIn("EncodeToPNG()", beach)
+        self.assertLess(beach.index("File.WriteAllBytes("), beach.index('Pokaz("Zdjęcie'))
+
     def test_diagnostics_scope_and_audit_file(self):
         source=BUILD.read_text(encoding="utf-8")
         code=source.split("static int RecordSourceImportDiagnostics(string reports)",1)[1].split("static void BuildExplorationApk()",1)[0]

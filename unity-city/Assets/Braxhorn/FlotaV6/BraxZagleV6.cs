@@ -9,7 +9,7 @@ namespace Braxhorn.Marina
     {
         public bool katamaran;
         public BraxVessel lodz;
-        public WindZone strefa;
+        // Marina korzysta z lokalnego wiatru portowego, w jednostkach świata na sekundę.
         public Vector3 wiatrPortu = new Vector3(-5.5f,0,3.4f);
         public float skala;
         sealed class Plat
@@ -27,9 +27,6 @@ namespace Braxhorn.Marina
 
         void Start()
         {
-            if (!strefa)
-                foreach (var w in FindObjectsByType<WindZone>(FindObjectsSortMode.None))
-                    if (w.mode==WindZoneMode.Directional && w.gameObject.activeInHierarchy) {strefa=w;break;}
             foreach (var mf in GetComponentsInChildren<MeshFilter>(true))
             {
                 bool fok=mf.name.StartsWith("jib_",StringComparison.Ordinal);
@@ -64,11 +61,8 @@ namespace Braxhorn.Marina
             float dt=dystans>150 ? .125f : dystans>60 ? .066f : .033f;
             kolejna=Time.time+dt;
             float t=Time.time;
-            var wiatr=wiatrPortu;
-            if (strefa)
-                wiatr=strefa.gameObject.activeInHierarchy ? strefa.transform.forward*(strefa.windMain*6f) : Vector3.zero;
             float podmuch=1f+.20f*Mathf.Sin(.87f*t)+.12f*Mathf.Sin(2.31f*t+.03f*transform.position.x);
-            var wzgledny=lodz.transform.InverseTransformDirection(wiatr*podmuch)-Vector3.forward*(lodz.Speed/skala);
+            var wzgledny=lodz.transform.InverseTransformDirection(wiatrPortu*podmuch)-Vector3.forward*(lodz.Speed/skala);
             var cel=ProfilZagla.Cisnienie(wzgledny.x,wzgledny.z);
             nacisk=Mathf.SmoothDamp(nacisk,cel,ref predkosc,.32f,5f,dt);
             float sila=Mathf.Clamp01(wzgledny.magnitude/7f);

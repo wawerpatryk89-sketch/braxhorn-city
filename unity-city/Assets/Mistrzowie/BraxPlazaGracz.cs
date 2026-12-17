@@ -1,4 +1,6 @@
 using System;
+using System.Collections;
+using System.IO;
 using UnityEngine;
 using Braxhorn.Plaza;
 
@@ -46,9 +48,32 @@ public sealed class BraxPlazaGracz : MonoBehaviour
     void OnPhoto(BraxPlaza.Guest g,Transform anchor)
     {
         if(g!=guest || !user || !anchor)return;
-        string file="BRAXHORN_Widok_"+DateTime.Now.ToString("yyyyMMdd_HHmmss_fff")+".png";
-        ScreenCapture.CaptureScreenshot(file);
-        BraxChampionsGry.Pokaz("Zdjęcie • "+file);
+        StartCoroutine(ZapiszWidok());
+    }
+    IEnumerator ZapiszWidok()
+    {
+        yield return new WaitForEndOfFrame();
+        Texture2D obraz=null;
+        try
+        {
+            int w=Screen.width,h=Screen.height;
+            obraz=new Texture2D(w,h,TextureFormat.RGB24,false);
+            obraz.ReadPixels(new Rect(0,0,w,h),0,0,false);
+            var png=obraz.EncodeToPNG();
+            if(png==null || png.Length==0)throw new IOException("Pusty obraz");
+            string file="BRAXHORN_Widok_"+DateTime.Now.ToString("yyyyMMdd_HHmmss_fff")+".png";
+            File.WriteAllBytes(Path.Combine(Application.persistentDataPath,file),png);
+            BraxChampionsGry.Pokaz("Zdjęcie • "+file);
+        }
+        catch(Exception e)
+        {
+            Debug.LogWarning("BRAXHORN • błąd zapisu zdjęcia: "+e);
+            BraxChampionsGry.Pokaz("Nie udało się zapisać zdjęcia");
+        }
+        finally
+        {
+            if(obraz)Destroy(obraz);
+        }
     }
     void Update()
     {
