@@ -50,6 +50,10 @@ on:
         default: false
   workflow_dispatch:
     inputs:
+      pelne_zapisy:
+        description: 'APK na osobnych maszynach. Zapisy po każdej fazie dla bieżącej wersji miasta.'
+        type: boolean
+        default: true
       commit:
         description: 'Zostaw puste. Opcjonalnie pełne SHA lub nazwa gałęzi Miasta Mistrzów.'
         type: string
@@ -111,7 +115,7 @@ concurrency:
 jobs:
   exploration-apk:
     needs: [prepare-part1, prepare-player]
-    if: ${{ !cancelled() && (needs.prepare-part1.result == 'skipped' || needs.prepare-part1.result == 'success') && (needs.prepare-player.result == 'skipped' || needs.prepare-player.result == 'success') && github.event_name != 'push' && inputs.recovery_run == '' && inputs.etap != 'aktualizacja' && inputs.etap != 'biblioteka' && inputs.etap != 'klasyki' }}
+    if: ${{ !cancelled() && !(inputs.pelne_zapisy && inputs.etap == 'apk' && !inputs.wznow_po_110 && github.event_name == 'workflow_dispatch') && (needs.prepare-part1.result == 'skipped' || needs.prepare-part1.result == 'success') && (needs.prepare-player.result == 'skipped' || needs.prepare-player.result == 'success') && github.event_name != 'push' && inputs.recovery_run == '' && inputs.etap != 'aktualizacja' && inputs.etap != 'biblioteka' && inputs.etap != 'klasyki' }}
     # Both #61 attempts on Ubuntu 24.04 landed on a copy-on-write root without a separate swap disk.
     # Use another supported x64 runner image and keep the early swap-disk check.
     runs-on: ubuntu-22.04
@@ -1046,7 +1050,7 @@ jobs:
         if: ${{ steps.world_restore.outputs.restored != 'true' && steps.phases.outputs.import != 'true' }}
         continue-on-error: true
         timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
-        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        uses: &mm_ci_runner game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
           UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
@@ -1185,7 +1189,8 @@ jobs:
           # --memory = 95 % of RAM and Docker the same again of swap, not the 24 GiB swap file. Miasto R1 (12.11, the same
           # exit 137): 22g -> the container may use RAM + the host's swap.
           dockerMemoryLimit: 22g
-      - name: Check and encrypt the exported Android project
+      - &mm_gradle_pack
+        name: Check and encrypt the exported Android project
         id: gradle_pack
         if: ${{ steps.gradle_mode.outputs.enabled == 'true' && steps.unity_build.outcome == 'success' }}
         env:
@@ -1219,7 +1224,8 @@ jobs:
           (cd gradle-checkpoint && sha256sum project.tar.zst.enc > SHA256SUMS)
           name="mistrzowie-gradle-export-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}"
           echo "name=$name" >> "$GITHUB_OUTPUT"
-      - name: Persist encrypted Gradle checkpoint before any optional work
+      - &mm_gradle_upload
+        name: Persist encrypted Gradle checkpoint before any optional work
         id: gradle_upload
         if: ${{ steps.gradle_pack.outcome == 'success' }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
@@ -1632,7 +1638,8 @@ jobs:
       # (BraxContentDaneBuild): data files of under 1.9 GB each, which the game unpacks at its first start (BraxContentDane).
       # They are delivered here, right after Unity wrote them - an artifact and a test release, as the APK itself;
       # each file's SHA-256 is checked against the list first. Never stops the build.
-      - name: Pliki danych gry obok APK - kontrola sum
+      - &mm_dane_gry
+        name: Pliki danych gry obok APK - kontrola sum
         id: dane_gry
         if: ${{ always() && !cancelled() && hashFiles('unity-city/BraxContentBuild/dane/spis.json') != '' }}
         continue-on-error: true
@@ -1640,7 +1647,8 @@ jobs:
           sudo chown -R "$(id -u):$(id -g)" unity-city/BraxContentBuild/dane
           python3 unity-tools/updates/dane_poza_apk.py sprawdz unity-city/BraxContentBuild/dane
           ls -la unity-city/BraxContentBuild/dane
-      - name: Pliki danych gry obok APK - artefakt
+      - &mm_dane_artefakt
+        name: Pliki danych gry obok APK - artefakt
         id: dane_artefakt
         if: ${{ always() && !cancelled() && steps.dane_gry.outcome == 'success' }}
         continue-on-error: true
@@ -1651,7 +1659,8 @@ jobs:
           if-no-files-found: error
           compression-level: 0
           retention-days: 30
-      - name: Pliki danych gry obok APK - wydanie testowe
+      - &mm_dane_wydanie
+        name: Pliki danych gry obok APK - wydanie testowe
         id: dane_wydanie
         if: ${{ always() && !cancelled() && steps.dane_gry.outcome == 'success' }}
         continue-on-error: true
@@ -2179,22 +2188,565 @@ jobs:
           echo "BRAX_108_APK_DISPATCHED $GITHUB_SHA"
 
   # Independent machine; retry only failed jobs to reuse the saved export.
+  # Fresh worlds only. A single dispatch, independent clocks and authenticated checkpoints.
+  mm-import:
+    if: >-
+      ${{ github.event_name == 'workflow_dispatch' && inputs.etap == 'apk' && inputs.pelne_zapisy &&
+          !inputs.wznow_po_110 && inputs.recovery_run == '' && github.ref == 'refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_STAGE: import
+    steps:
+      - *mm_disk
+      - *mm_python
+      - name: Sprawdź zakres pełnej budowy przed pobraniem zasobów
+        env:
+          REQUESTED: ${{ inputs.commit }}
+          CHOSEN_TAG: ${{ inputs.arena_assets_tag }}
+        run: |
+          [[ -z "$REQUESTED" || "$REQUESTED" == "$GITHUB_SHA" || "$REQUESTED" == "$GITHUB_REF_NAME" ]]
+          [[ '${{ inputs.bez_aut_sluzb || inputs.zdjecia }}' == false ]]
+          [[ "$CHOSEN_TAG" == champions-a1-20261105 ]]
+      - *mm_selected
+      - *mm_checkout
+      - *mm_source
+      - *mm_preflight
+      - *mm_static
+      - *mm_arena
+      - *mm_murals
+      - *mm_signs
+      - *mm_films
+      - *mm_signing
+      - *mm_swap
+      - *mm_pbr
+      - *mm_pbr_t11
+      - *mm_pbr_promenade
+      - *mm_geometry
+      - *mm_gym
+      - *mm_estate
+      - *mm_road_signs
+      - *mm_content
+      - *mm_picker
+      - *mm_clean
+      - *mm_verify_picker
+      - *mm_uv
+      - *mm_textures
+      - name: Nowy świat wymaga odrębnych zapisów
+        id: world_restore
+        run: |
+          test ! -e unity-city/mistrzowie-swiat-gotowy.txt
+          echo 'restored=false' >> "$GITHUB_OUTPUT"
+          echo 'czesc1_zapisana=false' >> "$GITHUB_OUTPUT"
+      - *mm_library
+      - *mm_library_check
+      - *mm_editor_patch
+      - name: Granice etapów w tymczasowej kopii edytora
+        run: |
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          python3 unity-tools/mistrzowie/ci_stages_editor.py
+          python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
+      - &mm_load
+        name: Sprawdź zapis i odtwórz poprzedni etap
+        id: phases
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          test -n "$KLUCZ"
+          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          python3 -u unity-tools/mistrzowie/ci_machines.py prepare
+          df -h /
+      - &mm_budget
+        name: Policz pozostały czas i zachowaj rezerwę na zapis
+        id: termin
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        run: python3 unity-tools/mistrzowie/ci_machines.py deadline
+      - name: Unity · import
+        id: unity_build
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+        uses: *mm_ci_runner
+        env: *mm_grass_env
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: BraxChampionsBuild.TylkoImport
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc
+          dockerMemoryLimit: 22g
+      - &mm_save
+        name: Sprawdź sceny, zaszyfruj i potwierdź zapis poza maszyną
+        id: saved
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" unity-city
+          python3 -u unity-tools/mistrzowie/ci_machines.py save
+      - &mm_remove_keys
+        name: Usuń tymczasowe kopie kluczy z maszyny
+        if: always()
+        run: rm -f unity-city/braxhorn.keystore unity-city/braxhorn.keystore.pass
+
+  mm-city:
+    needs: mm-import
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_STAGE: city
+    outputs:
+      complete: ${{ steps.saved.outputs.complete || steps.phases.outputs.complete }}
+    steps: &mm_city_steps
+      - *mm_disk
+      - *mm_python
+      - &mm_thin
+        name: Pobierz tylko narzędzia bieżącej wersji
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-tools/mistrzowie/
+            /unity-tools/updates/
+            /unity-tools/validation/
+            /docs/audyty/mistrzowie-apk-90/build-size-90.json
+      - &mm_sha
+        name: Sprawdź wersję narzędzi
+        id: source
+        run: |
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+          echo "SOURCE_SHA=$GITHUB_SHA" >> "$GITHUB_ENV"
+      - *mm_swap
+      - *mm_load
+      - &mm_pinned
+        name: Sprawdź wersję Unity odtworzonego projektu
+        id: preflight
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        run: |
+          PYTHONPATH=unity-tools/mistrzowie python3 - <<'PY' >> "$GITHUB_OUTPUT"
+          import pipeline
+          conf=pipeline.check_launcher()
+          for key in ('unity','androidImage'):
+              print(key+'='+conf[key])
+          PY
+      - *mm_budget
+      - name: Unity · city
+        id: unity_build
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+        uses: *mm_ci_runner
+        env: *mm_grass_env
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: BraxChampionsBuild.BuildAndroid
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 1
+          dockerMemoryLimit: 22g
+      - *mm_save
+
+  mm-city2:
+    needs: mm-city
+    if: ${{ needs.mm-city.outputs.complete == 'false' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_STAGE: city2
+    outputs:
+      complete: ${{ steps.saved.outputs.complete || steps.phases.outputs.complete }}
+    steps: *mm_city_steps
+
+  mm-city3:
+    needs: mm-city2
+    if: ${{ needs.mm-city2.outputs.complete == 'false' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_STAGE: city3
+    outputs:
+      complete: ${{ steps.saved.outputs.complete || steps.phases.outputs.complete }}
+    steps: *mm_city_steps
+
+  mm-city4:
+    needs: mm-city3
+    if: ${{ needs.mm-city3.outputs.complete == 'false' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_STAGE: city4
+    outputs:
+      complete: ${{ steps.saved.outputs.complete || steps.phases.outputs.complete }}
+    steps: *mm_city_steps
+
+  mm-player:
+    needs: [mm-city, mm-city2, mm-city3, mm-city4]
+    if: >-
+      ${{ !cancelled() && !failure() && (needs.mm-city.outputs.complete == 'true' ||
+          needs.mm-city2.outputs.complete == 'true' || needs.mm-city3.outputs.complete == 'true' ||
+          needs.mm-city4.outputs.complete == 'true') }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_STAGE: player
+    steps:
+      - *mm_disk
+      - *mm_python
+      - *mm_thin
+      - *mm_sha
+      - *mm_swap
+      - *mm_load
+      - *mm_pinned
+      - *mm_budget
+      - name: Unity · player
+        id: unity_build
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+        uses: *mm_ci_runner
+        env: *mm_grass_env
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: BraxChampionsBuild.BuildAndroid
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxGracz
+          dockerMemoryLimit: 22g
+      - *mm_save
+
+  mm-shadows:
+    needs: mm-player
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_STAGE: shadows
+    steps:
+      - *mm_disk
+      - *mm_python
+      - *mm_thin
+      - *mm_sha
+      - *mm_swap
+      - *mm_load
+      - *mm_pinned
+      - &mm_extra
+        name: Dodatkowa pamięć wymiany z rezerwą na obraz Unity
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        run: |
+          extra=$(( $(df --output=avail -B1 / | tail -1) / 1073741824 - 34 ))
+          if (( extra > 12 )); then extra=12; fi
+          if (( extra > 0 )); then
+            path=/swapfile-mistrzowie-rozszerzenie
+            sudo install -m 600 /dev/null "$path"
+            sudo fallocate -l "${extra}G" "$path"
+            sudo mkswap "$path"
+            sudo swapon -p 4 "$path"
+          fi
+          swapon --show
+      - name: Przesyłaj ukończone partie cieni poza maszynę
+        id: shadow_watch
+        if: ${{ steps.phases.outcome == 'success' && steps.phases.outputs.saved == 'false' }}
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          nohup bash "$RUNNER_TEMP/mm-phases.sh" watch > "$RUNNER_TEMP/shadow-upload.log" 2>&1 < /dev/null &
+          echo $! > "$RUNNER_TEMP/shadow-upload.pid"
+      - *mm_budget
+      - name: Unity · shadows
+        id: unity_build
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+        uses: *mm_ci_runner
+        env: *mm_grass_env
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: BraxChampionsBuild.BuildAndroid
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxCienie
+          dockerMemoryLimit: 36g
+      - name: Potwierdź wysłanie ostatniej ukończonej partii
+        if: ${{ always() && steps.shadow_watch.outcome == 'success' }}
+        timeout-minutes: 5
+        run: |
+          touch "$RUNNER_TEMP/mm-phases/shadow-stop"
+          while [[ ! -e "$RUNNER_TEMP/mm-phases/shadow-done" ]]; do
+            kill -0 "$(cat "$RUNNER_TEMP/shadow-upload.pid")" 2>/dev/null || { cat "$RUNNER_TEMP/shadow-upload.log"; exit 1; }
+            sleep 2
+          done
+          cat "$RUNNER_TEMP/shadow-upload.log"
+      - *mm_save
+
+  mm-grass:
+    needs: mm-shadows
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_STAGE: grass
+    steps:
+      - *mm_disk
+      - *mm_python
+      - *mm_thin
+      - *mm_sha
+      - *mm_swap
+      - *mm_load
+      - *mm_pinned
+      - *mm_extra
+      - name: Tożsamość sceny i parametrów trawy
+        id: swap_2bc
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        run: |
+          set -euo pipefail
+          sha256sum unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity unity-tools/mistrzowie/ci_czesc2.patch unity-city/mistrzowie.source-commit | cut -d' ' -f1 | sha256sum | cut -d' ' -f1 > unity-city/mistrzowie-grass-key.txt
+          test -s unity-city/mistrzowie-grass-key.txt
+      - *mm_budget
+      - name: Unity · trawa w partiach
+        id: unity_build_2b
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+        uses: *mm_ci_runner
+        env: *mm_grass_env
+        with: *mm_grass_args
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_grass_next
+      - *mm_grass_store
+      - *mm_save
+
+  mm-world:
+    needs: mm-grass
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_STAGE: world
+    steps:
+      - *mm_disk
+      - *mm_python
+      - *mm_thin
+      - *mm_sha
+      - *mm_swap
+      - *mm_load
+      - *mm_pinned
+      - *mm_extra
+      - *mm_budget
+      - name: Unity · world
+        id: unity_build
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+        uses: *mm_ci_runner
+        env: *mm_grass_env
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: BraxChampionsBuild.BuildAndroid
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2
+          dockerMemoryLimit: 36g
+      - *mm_save
+
+  mm-data:
+    needs: mm-world
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_STAGE: data
+    steps:
+      - *mm_disk
+      - *mm_python
+      - *mm_thin
+      - *mm_sha
+      - *mm_swap
+      - *mm_load
+      - *mm_pinned
+      - &mm_keys
+        name: Sprawdź certyfikat z numerem wersji zapisanym przy imporcie
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        env:
+          KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
+          KP: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          umask 077
+          printf '%s' "$KS" | base64 --decode > unity-city/braxhorn.keystore
+          printf '%s' "$KP" > unity-city/braxhorn.keystore.pass
+          python3 unity-tools/mistrzowie/apk_delivery.py preflight
+          python3 unity-tools/mistrzowie/verify_previous_apk.py
+      - *mm_budget
+      - name: Unity · data
+        id: unity_build
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+        uses: *mm_ci_runner
+        env: *mm_grass_env
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: BraxChampionsBuild.BuildAndroid
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 1
+          dockerMemoryLimit: 22g
+      - *mm_save
+      - *mm_remove_keys
+
+  mm-delivery:
+    needs: mm-data
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_STAGE: delivery
+    outputs:
+      ready: ${{ steps.baseline.outputs.ready }}
+    steps:
+      - *mm_disk
+      - *mm_python
+      - *mm_thin
+      - *mm_sha
+      - *mm_swap
+      - *mm_load
+      - *mm_pinned
+      - *mm_dane_gry
+      - *mm_dane_artefakt
+      - *mm_dane_wydanie
+      - name: Wymagaj zweryfikowanych plików danych obok APK
+        env:
+          CHECKED: ${{ steps.dane_gry.outcome }}
+          DELIVERED: ${{ steps.dane_artefakt.outcome == 'success' || steps.dane_wydanie.outcome == 'success' }}
+        run: test "$CHECKED" = success && test "$DELIVERED" = true
+      - name: Zapisz bazę aktualizacji przed eksportem
+        id: baseline
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          python3 unity-tools/mistrzowie/ci_machines.py publish-base
+          echo 'ready=true' >> "$GITHUB_OUTPUT"
+
+  mm-android:
+    needs: mm-delivery
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_STAGE: android
+    outputs:
+      gradle_checkpoint: ${{ steps.gradle_pack.outputs.name }}
+      gradle_uploaded: ${{ steps.gradle_upload.outputs.artifact-id }}
+      gradle_source: ${{ steps.source.outputs.sha }}
+      gradle_image: ${{ steps.preflight.outputs.androidImage }}
+      gradle_base_ready: ${{ needs.mm-delivery.outputs.ready }}
+    steps:
+      - *mm_disk
+      - *mm_python
+      - *mm_thin
+      - *mm_sha
+      - *mm_swap
+      - *mm_load
+      - *mm_pinned
+      - *mm_keys
+      - name: Potwierdź odtworzenie gotowego zestawu danych
+        id: gradle_mode
+        run: |
+          test -s unity-city/mistrzowie-dane-gotowe.txt
+          echo 'enabled=true' >> "$GITHUB_OUTPUT"
+      - *mm_budget
+      - name: Unity · android
+        id: unity_build
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+        uses: *mm_ci_runner
+        env: *mm_grass_env
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: BraxChampionsBuild.ExportSavedAndroid
+          androidExportType: androidStudioProject
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc
+          dockerMemoryLimit: 22g
+      - *mm_gradle_pack
+      - *mm_gradle_upload
+      - name: Potwierdź zapis eksportu przed przekazaniem do podpisu
+        env:
+          ARTIFACT_ID: ${{ steps.gradle_upload.outputs.artifact-id }}
+        run: test -n "$ARTIFACT_ID"
+      - *mm_remove_keys
+
   package-exported-android:
-    needs: exploration-apk
-    if: ${{ !cancelled() && ((inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) || (github.event_name != 'push' && needs.exploration-apk.outputs.gradle_uploaded != '')) }}
+    needs: [exploration-apk, mm-android]
+    if: ${{ !cancelled() && ((inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) || (github.event_name != 'push' && (needs.exploration-apk.outputs.gradle_uploaded != '' || (needs.mm-android.result == 'success' && needs.mm-android.outputs.gradle_uploaded != '')))) }}
     runs-on: ubuntu-22.04
     timeout-minutes: 240
     env:
-      SOURCE_SHA: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && 'b5cba542ba325f4888335fbe044e9bc3a8675663' || needs.exploration-apk.outputs.gradle_source }}
-      ANDROID_IMAGE: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && 'unityci/editor:ubuntu-6000.0.85f2-android-3.2.2' || needs.exploration-apk.outputs.gradle_image }}
-      CHECKPOINT: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && 'mistrzowie-gradle-export-47432832509-1' || needs.exploration-apk.outputs.gradle_checkpoint }}
+      SOURCE_SHA: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && 'b5cba542ba325f4888335fbe044e9bc3a8675663' || needs.mm-android.outputs.gradle_source || needs.exploration-apk.outputs.gradle_source }}
+      ANDROID_IMAGE: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && 'unityci/editor:ubuntu-6000.0.85f2-android-3.2.2' || needs.mm-android.outputs.gradle_image || needs.exploration-apk.outputs.gradle_image }}
+      CHECKPOINT: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && 'mistrzowie-gradle-export-47432832509-1' || needs.mm-android.outputs.gradle_checkpoint || needs.exploration-apk.outputs.gradle_checkpoint }}
       CHECKPOINT_RUN: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && '47432832509' || github.run_id }}
-      CHECKPOINT_ARTIFACT: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && '15899078586' || needs.exploration-apk.outputs.gradle_uploaded }}
+      CHECKPOINT_ARTIFACT: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && '15899078586' || needs.mm-android.outputs.gradle_uploaded || needs.exploration-apk.outputs.gradle_uploaded }}
     steps:
       - name: Checkout signing and delivery tools at exact game source
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
-          ref: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && 'b5cba542ba325f4888335fbe044e9bc3a8675663' || needs.exploration-apk.outputs.gradle_source }}
+          ref: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && 'b5cba542ba325f4888335fbe044e9bc3a8675663' || needs.mm-android.outputs.gradle_source || needs.exploration-apk.outputs.gradle_source }}
           persist-credentials: false
           sparse-checkout-cone-mode: false
           sparse-checkout: |
@@ -2239,6 +2791,8 @@ jobs:
           a=json.loads((Path(os.environ['RUNNER_TEMP'])/'gradle-artifact.json').read_text())
           if a['expired'] or a['name']!=os.environ['CHECKPOINT'] or str(a['workflow_run']['id'])!=os.environ['CHECKPOINT_RUN'] or str(a['id'])!=os.environ['CHECKPOINT_ARTIFACT']:
               raise SystemExit('BRAX_GRADLE_ARTIFACT_PROVENANCE_MISMATCH')
+          if os.environ['CHECKPOINT_RUN']!='47432832509' and a['workflow_run']['head_sha']!=os.environ['GITHUB_SHA']:
+              raise SystemExit('BRAX_GRADLE_WRONG_RUN_SOURCE')
           if os.environ['CHECKPOINT_RUN']=='47432832509':
               if a['workflow_run']['head_sha']!='bbbf0602d582ac1a50000c8ca4a28a327bf2fa11' or a['digest']!='sha256:070cfc7108e939538d81175c13041ebd41f1b20237c295fa041d1b4db64da459':
                   raise SystemExit('BRAX_GRADLE_85_IMMUTABLE_ARTIFACT_MISMATCH')
@@ -2348,7 +2902,7 @@ jobs:
         continue-on-error: true
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
-          name: mistrzowie-apk-${{ github.run_id }}-${{ github.run_attempt }}-${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && 'b5cba542ba325f4888335fbe044e9bc3a8675663' || needs.exploration-apk.outputs.gradle_source }}
+          name: mistrzowie-apk-${{ github.run_id }}-${{ github.run_attempt }}-${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) && 'b5cba542ba325f4888335fbe044e9bc3a8675663' || needs.mm-android.outputs.gradle_source || needs.exploration-apk.outputs.gradle_source }}
           path: mistrzowie-apk/
           if-no-files-found: error
           compression-level: 0
@@ -2369,7 +2923,7 @@ jobs:
           export APK_RELEASE_TAG="mistrzowie-apk-${GITHUB_RUN_ID}-${GITHUB_RUN_ATTEMPT}-${SOURCE_SHA:0:7}"
           python3 unity-tools/mistrzowie/apk_delivery.py verify
       - name: Activate private Addressables baseline only after verified APK
-        if: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) || needs.exploration-apk.outputs.gradle_base_ready == 'true' }}
+        if: ${{ (inputs.recovery_run == 'gradle:47432832509' || (github.event_name == 'push' && github.event.head_commit.message == 'CI recover Gradle checkpoint 85 only - remove duplicate NDK setting')) || needs.mm-android.outputs.gradle_base_ready == 'true' || needs.exploration-apk.outputs.gradle_base_ready == 'true' }}
         continue-on-error: true
         env:
           GH_TOKEN: ${{ github.token }}
