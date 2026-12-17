@@ -20,17 +20,17 @@ public sealed class BraxStatystykiHud : MonoBehaviour
     void OnGUI()
     {
         var trener=BraxObozTrener.Rezyser;
-        if(trener&&(!trener.PierwszyKadr||trener.FilmPoranka||trener.FilmWieczoru))
+        if(trener&&(!trener.PierwszyKadr||trener.FilmDnia))
         {otwarty=false;Obszar=ObszarPanelu=Rect.zero;return;}
         if (BraxMinigra.Trwa || BraxObozWalka.Trwa || BraxObozWyscig.Trwa || BraxObozBieznia.Trwa || BraxObozWahadlo.Trwa || BraxObozCwiczenie.Trwa) { Obszar = ObszarPanelu = new Rect(-1000, -1000, 0, 0); return; }
         var sa = BraxGui.BezpiecznyProstokat();
         float s = Mathf.Min(Screen.width, Screen.height);
-        var b = new Rect(sa.x + s * .03f, sa.y + s * .03f, s * .3f, s * .075f);
+        var b = new Rect(sa.x + s * .03f, sa.y + s * .03f, s * .085f, s * .085f);
         BraxGui.Pigulka(b, otwarty ? BraxGui.Panel : BraxGui.SzkloMocne);
-        BraxGui.Napis(b, otwarty ? "ZAMKNIJ" : "ZAWODNIK", BraxGui.Styl(Mathf.RoundToInt(s * .032f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
+        BraxGui.Kolo(b.center,s*.030f,otwarty?BraxIkony.Wroc:BraxIkony.Slupki,BraxGui.Biel);
         if (BraxDotyk.Klik(b)) otwarty = !otwarty;
         Obszar = b; ObszarPanelu = new Rect(-1000, -1000, 0, 0);
-        Pasek(new Rect(b.x + b.height * .4f, b.yMax + s * .01f, b.width - b.height * .8f, s * .014f),
+        Pasek(new Rect(b.x + b.height * .05f, b.yMax + s * .01f, b.width - b.height * .1f, s * .014f),
               BraxStatystyki.Energia / BraxStatystyki.EnergiaMax, new Color(.95f, .8f, .22f));
         if (!otwarty) return;
 

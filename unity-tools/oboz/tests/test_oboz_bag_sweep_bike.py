@@ -54,13 +54,15 @@ class BagAndBike(unittest.TestCase):
         self.assertLess(scoring.index("if(state.blednaPodpora)return false;"),
                         scoring.index("BraxObozPlan.ZapiszProbe("))
 
-    def test_repeat_requires_new_grip_or_player_return_and_departure(self):
+    def test_retry_excludes_failed_bike_and_respects_player_and_retry_window(self):
         stations = source("Oboz/BraxObozLigaZajecia.cs")
         self.assertEqual(stations.count("BladRoweru(i);"), 2)
         self.assertIn("++state.ustawienieRoweru<RozstawRoweru.Length", stations)
         self.assertIn("state.wstrzymanyRower=state.miejsce", stations)
-        self.assertIn("if(proba==P.Rower&&state.wstrzymanyRower!=null)return false;", stations)
-        self.assertIn("state.wstrzymanyRower!=null&&ZajetePrzezGracza(state.wstrzymanyRower)", stations)
+        self.assertIn("slot.obiekt==state.wstrzymanyRower.obiekt)continue;", stations)
+        self.assertNotIn("if(proba==P.Rower&&state.wstrzymanyRower!=null)return false;", stations)
+        self.assertIn("state.ponowRowerPo=Time.time+25f;", stations)
+        self.assertIn("Time.time>=state.ponowRowerPo||ZajetePrzezGracza(state.wstrzymanyRower)", stations)
         self.assertIn("state.wstrzymanyRower=null;state.ustawienieRoweru=0;", stations)
         self.assertIn("if(ZajetePrzezGracza(slot))", stations)
         failure = stations.split("void BladRoweru(", 1)[1].split("bool WybierzMiejsce(", 1)[0]

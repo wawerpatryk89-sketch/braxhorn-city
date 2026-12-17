@@ -29,9 +29,10 @@ public sealed partial class BraxObozLiga
         public int etap,zakret,cykle,trafienia,obciazenieCyklu;
         public int ustawienieRoweru;
         public MiejsceZajec wstrzymanyRower;
+        public float ponowRowerPo;
         public bool odchodzi;
         public float podeszwaL,podeszwaP;
-        public float czas,czekanie,bezPostepu,droga,stopaOdZiemi,odleglosc;
+        public float czas,czekanie,bezPostepu,droga,stopaOdZiemi,odleglosc,tempoDojscia;
         public Vector3 poprzednio,korekta,chwytL,chwytP,poprzedniaPiesc;
         public bool kontakt,maPiesc,skonczyl,raport,sprzetPrzygotowany,blednaPodpora;
         public MiejsceZajec miejsce;
@@ -168,7 +169,7 @@ public sealed partial class BraxObozLiga
         if(dzienZajec!=BraxObozPlan.Dzien||edycjaZajec!=BraxObozPlan.Oboz){ZatrzymajZajecia();ZaplanujZajecia();}
         if(BraxObozPlan.DzienTurniejowy)return "rozgrzewka i walki turniejowe";
         var state=obwody[i];var names=new List<string>();
-        if(state.wstrzymanyRower!=null)return "ROWER · podejdź do roweru i odejdź, by powtórzyć próbę";
+        if(state.wstrzymanyRower!=null)return "ROWER · zawodnik szuka wolnego stanowiska";
         if(state.skonczyl&&T.SparingiDzis(i,dzienZajec)>0)return "zadania wykonane · "+T.SparingiDzis(i,dzienZajec)+"/"+BraxObozPlan.WymaganeSparingi+" sparingów";
         foreach(var p in state.plan)names.Add(BraxLigaTabela.Nazwy[(int)p]);
         return names.Count>0?string.Join(" → ",names):"brak bezpiecznie podłączonego stanowiska";
@@ -229,7 +230,7 @@ public sealed partial class BraxObozLiga
         ZwolnijZajecia(i);wZawodach[i]=true;aktor=Aktor(i);
         if(i==rywal)Partner.ProwadzonyPrzezLige=true;
         if(rig==modele[i].transform)dom[i].gameObject.SetActive(true);
-        motion.Spoczynek(0f);obwody[i].bezPostepu=0f;return true;
+        motion.Spoczynek(0f);obwody[i].bezPostepu=obwody[i].tempoDojscia=0f;return true;
     }
     public bool DrogaDoBiegu(int i,Vector3 cel)
     {
@@ -246,19 +247,35 @@ public sealed partial class BraxObozLiga
         var delta = Vector3.ProjectOnPlane(target - actor.position, Vector3.up);
         // Complete the descent before accepting the porch waypoint. A
         // loose radius alone permits turning back into the post/door.
-        float promienCelu=pieszo?.035f:.12f;
+        bool naStarcie=!ScenaDnia&&BraxObozWyscig.Trwa&&state.zakret>=state.zakrety.Length;
+        float promienCelu=pieszo?.035f:naStarcie?.018f:.12f;
         if (delta.magnitude < promienCelu * K && Mathf.Abs(target.y - actor.position.y) < .26f * K)
         {
             if (state.zakret < state.zakrety.Length) { state.zakret++; state.odleglosc = float.PositiveInfinity; return false; }
             if (Mathf.Abs(cel.y - actor.position.y) < .12f * K)
             {
-                actor.rotation = Quaternion.RotateTowards(actor.rotation, obrot, 300f * dt);
+                state.tempoDojscia=0f;
+                actor.rotation = Quaternion.RotateTowards(actor.rotation, obrot, 220f * dt);
                 UstawDoBiegu(i, actor.position, actor.rotation); motion.Spoczynek(dt);
                 return Quaternion.Angle(actor.rotation, obrot) < 2f;
             }
         }
         float speed = pieszo ? Mathf.Clamp(motion.ChodMs, .85f, 1.8f) : Mathf.Clamp(motion.BiegMs, 2.4f, 3.2f);
-        var step = delta.normalized * Mathf.Min(delta.magnitude, speed * K * dt, .15f * K);
+        // Let the body face the travel direction before translating. Slow at
+        // a destination, not at every corner returned by NavMesh.
+        var kierunek=delta.sqrMagnitude>1e-10f?Quaternion.LookRotation(delta):actor.rotation;
+        float kat=Quaternion.Angle(actor.rotation,kierunek);
+        if(kat>55f)
+        {
+            state.tempoDojscia=0f;
+            UstawDoBiegu(i,actor.position,Quaternion.RotateTowards(actor.rotation,kierunek,215f*dt));
+            motion.Spoczynek(dt);return false;
+        }
+        if(state.zakret>=state.zakrety.Length)
+            speed=Mathf.Min(speed,Mathf.Sqrt(8f*delta.magnitude/K));
+        speed*=Mathf.Lerp(1f,.25f,kat/55f);
+        state.tempoDojscia=Mathf.MoveTowards(state.tempoDojscia,speed,(pieszo?3.3f:5.4f)*dt);
+        var step = delta.normalized * Mathf.Min(delta.magnitude, state.tempoDojscia * K * dt, .15f * K);
         bool blocked = !WolnyKrokDojscia(i,step,out var next,out int blokuje,out string powod);
         // A replan sees buildings but not the athletes (layer 8). If two
         // routes cross in the open, walk round the blocking person. Inside
@@ -266,7 +283,8 @@ public sealed partial class BraxObozLiga
         // The second fighter may need to pass the first one on the mat.
         if(blocked && blokuje>=0 && step.sqrMagnitude>1e-10f &&
             (ScenaDnia && !OdcinekDomku(i) && !WStolowce(i) && state.bezPostepu>=.05f ||
-             !ScenaDnia && state.bezPostepu>=.2f && (ZawodnikWalczy(i)||oczekujaNaWalke[i])))
+             !ScenaDnia && state.bezPostepu>=.2f && (ZawodnikWalczy(i)||oczekujaNaWalke[i]) ||
+             !ScenaDnia && BraxObozWyscig.Trwa && state.bezPostepu>=.2f))
         {
             var doOsoby=Vector3.ProjectOnPlane(Aktor(blokuje).position-actor.position,Vector3.up).normalized;
             var bok=Vector3.Cross(Vector3.up,doOsoby);
@@ -289,7 +307,7 @@ public sealed partial class BraxObozLiga
         }
         else
         {
-            motion.Spoczynek(dt);
+            state.tempoDojscia=0f;motion.Spoczynek(dt);
             if(ScenaDnia&&state.bezPostepu>=2f)RaportPostoju(i,powod??"kontakt kapsuły",target);
         }
         float left = Vector3.ProjectOnPlane(target - Aktor(i).position, Vector3.up).magnitude;
@@ -364,7 +382,7 @@ public sealed partial class BraxObozLiga
         ruchZawodow[i].Spoczynek(0f);wZawodach[i]=false;
         if(i==rywal&&!ScenaDnia)Partner.ProwadzonyPrzezLige=false;
         var state=obwody[i];
-        if(ukonczyl&&state.etap<state.plan.Count&&state.plan[state.etap]==P.Petla)
+        if(ukonczyl&&T.UkonczylProbe(i,P.Petla,dzienZajec)&&state.etap<state.plan.Count&&state.plan[state.etap]==P.Petla)
         {state.etap++;state.skonczyl=state.etap>=state.plan.Count;}
         ZwolnijZajecia(i);
     }
@@ -393,7 +411,7 @@ public sealed partial class BraxObozLiga
         switch(state.faza)
         {
             case FazaZajec.Czeka:
-                if(state.wstrzymanyRower!=null&&ZajetePrzezGracza(state.wstrzymanyRower))
+                if(state.wstrzymanyRower!=null&&(Time.time>=state.ponowRowerPo||ZajetePrzezGracza(state.wstrzymanyRower)))
                 {
                     // WybierzMiejsce nadal wymaga opuszczenia strefy przez gracza.
                     state.wstrzymanyRower=null;state.ustawienieRoweru=0;
@@ -427,7 +445,11 @@ public sealed partial class BraxObozLiga
             case FazaZajec.Schodzi:
                 state.czas+=dt;Odpoczynek(i,dt);
                 modele[i].transform.localPosition+=actor.InverseTransformVector(state.korekta)*(1f-Mathf.SmoothStep(0,1,Mathf.Clamp01(state.czas/.7f)));
-                if(state.czas>=.7f){state.etap++;OddajStanowisko(i,5f);}
+                if(state.czas>=.7f)
+                {
+                    if(state.etap<state.plan.Count&&T.UkonczylProbe(i,state.plan[state.etap],dzienZajec))state.etap++;
+                    OddajStanowisko(i,5f);
+                }
                 break;
             case FazaZajec.Odpoczywa:
                 if(state.odchodzi)state.odchodzi=!IdzTrasa(i,dt);
@@ -474,8 +496,9 @@ public sealed partial class BraxObozLiga
         var state=obwody[i];
         if(state.miejsce?.proba!=P.Rower||++state.ustawienieRoweru<RozstawRoweru.Length)return;
         state.wstrzymanyRower=state.miejsce;
+        state.ponowRowerPo=Time.time+25f;state.ustawienieRoweru=0;
         Debug.LogWarning("LIGA · brak podparcia na rowerze po zmianach chwytu · "+T.Imie(i),state.miejsce.stacja);
-        BraxSport.Pokaz(T.Imie(i)+" · PODEJDŹ DO ROWERU I ODEJDŹ, ABY PONOWIĆ",5f);
+        BraxSport.Pokaz(T.Imie(i)+" · SZUKA INNEGO ROWERU",5f);
     }
     bool WybierzMiejsce(int i)
     {
@@ -483,7 +506,6 @@ public sealed partial class BraxObozLiga
         while(state.etap<state.plan.Count&&T.UkonczylProbe(i,state.plan[state.etap],dzienZajec))state.etap++;
         if(state.etap>=state.plan.Count){state.skonczyl=true;state.faza=FazaZajec.Koniec;return false;}
         P proba=state.plan[state.etap];
-        if(proba==P.Rower&&state.wstrzymanyRower!=null)return false;
         // The oval belongs to the shared 4+4+2 heats, never an invisible solo run.
         if(proba==P.Petla||!BraxObozPlan.MoznaWykonacProbe(i,proba))return false;
         bool blokujeGracz=false;
@@ -491,6 +513,7 @@ public sealed partial class BraxObozLiga
         {
             var slot=miejscaZajec[(n+i*3)%miejscaZajec.Count];
             if(slot.proba!=(proba==P.Technika?P.Worki:proba)||slot.wlasciciel>=0||!slot.obiekt||!slot.obiekt.gameObject.activeInHierarchy||!zajecRuch[i].MaKlip(slot.klip))continue;
+            if(proba==P.Rower&&state.wstrzymanyRower!=null&&slot.obiekt==state.wstrzymanyRower.obiekt)continue;
             bool shared=false;
             foreach(var other in miejscaZajec)if(other.wlasciciel>=0&&(other.obiekt==slot.obiekt&&(slot.proba==P.Fale||slot.proba==P.Rower)))shared=true;
             if(shared)continue;

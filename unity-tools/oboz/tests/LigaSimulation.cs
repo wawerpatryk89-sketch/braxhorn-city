@@ -129,7 +129,7 @@ static class LigaSimulation
         Test(!Plan.ZapiszProbeCzesciowa(P.Petla,13)&&!Plan.ZapiszProbeCzesciowa(P.Kettle,0)
             &&!Plan.ZapiszProbeCzesciowa(P.Rower,5),"no false lap, empty attempt or early afternoon practice");
         for(int i=0;i<10;i++)for(int j=1;j<=2;j++)
-            if(i!=0||j!=1)Test(Plan.ZapiszProbe(i,BraxObozHarmonogram.Zadanie(i,1,j),100),"other morning tasks");
+            if(i!=0)Test(Plan.ZapiszProbe(i,BraxObozHarmonogram.Zadanie(i,1,j),100),"other morning tasks");
         foreach(var p in new[]{P.Wyciskanie,P.Hantle,P.Kettle,P.Sanie})
         {
             Test(Plan.ZapiszProbeCzesciowa(p,96),"complete cycles recorded");
@@ -137,13 +137,19 @@ static class LigaSimulation
             Test(!Plan.Liga.UkonczylProbe(0,p,1)&&Plan.Liga.Surowy(0,p)==96&&
                  Plan.Liga.WynikDnia(0,p,1,out var daily,out _)&&daily==96,"record survives without credit");
         }
-        Test(Plan.ZajeciaWykonane==2&&!Plan.MoznaJesc(Plan.Posilek.Obiad),"interrupted kettlebell blocks group lunch");
-        Test(Plan.ZapiszProbe(0,P.Kettle,80)&&Plan.MoznaJesc(Plan.Posilek.Obiad),"lighter complete set unlocks lunch");
+        Test(Plan.ZajeciaWykonane==1&&!Plan.MoznaJesc(Plan.Posilek.Obiad),"interrupted kettlebell blocks group lunch");
+        Test(!Plan.ZapiszProbe(0,P.Porecze,50),"no skipping preceding station");
+        Test(Plan.Liga.MiejscaDnia(P.Kettle,1)[0]==0,"partial set is not eligible at the campfire");
+        Test(Plan.ZapiszProbe(0,P.Kettle,80)&&!Plan.MoznaJesc(Plan.Posilek.Obiad),"lighter complete set still requires second station");
+        Test(Plan.ZapiszProbe(0,P.Porecze,50)&&Plan.MoznaJesc(Plan.Posilek.Obiad),"both stations required before lunch");
         Test(Plan.ZapiszProbeCzesciowa(P.Kettle,120),"improve record after completion");
         Reload();
         Test(Plan.Liga.UkonczylProbe(0,P.Kettle,1)&&Plan.Liga.Surowy(0,P.Kettle)==120&&Plan.ZajeciaWykonane==3,
             "later interruption never undoes completion or grants double credit");
         for(int i=0;i<10;i++)Test(Plan.ZjedzPosilek(i,Plan.Posilek.Obiad),"lunch");
+        Test(Plan.Liga.WynikDnia(0,P.Kettle,1,out var complete,out _,true)&&complete==80,"rank only the finished set after reload");
+        Test(!Plan.ZapiszProbeCzesciowa(P.Rower,5)&&!Plan.ZapiszProbe(0,P.Rower,8),"cannot bypass third station");
+        Test(Plan.ZapiszProbe(0,P.Brzuszki,15),"third station unlocks fourth");
         Test(Plan.ZapiszProbeCzesciowa(P.Rower,5)&&!Plan.Liga.UkonczylProbe(0,P.Rower,1),"bike partial result");
     }
     static void PracticeWindow()

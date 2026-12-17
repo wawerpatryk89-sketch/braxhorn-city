@@ -31,7 +31,7 @@ public static class BraxObozDayReview
     [Serializable] public sealed class EventRecord
     { public int day, camp; public float time, hour; public string stage, coach, meal; public int arrivals, npcBouts; }
     [Serializable] public sealed class Heat
-    { public int day, index; public int[] athletes, lanes; public bool observedActive, completed; }
+    { public int day, index; public int[] athletes, lanes; public bool observedActive, completed; public string signals=""; }
     [Serializable] public sealed class MealReview
     {
         public string kind;
@@ -524,8 +524,8 @@ public static class BraxObozDayReview
             var alarm=Read<AudioSource>(coach,"budzik");
             d.alarmObserved|=alarm&&alarm.isPlaying;
         }
-        if(stage=="Odprawa"&&league.OsobNaMiejscu==10&&!league.ScenaDnia&&
-            !player.BlokadaObozu&&player.body&&player.body.enabled&&!BraxTouchControls.BezJoysticka)
+        if(stage=="Odprawa"&&league.OsobNaMiejscu==10&&league.ScenaDnia&&
+            player.BlokadaObozu&&player.body&&!player.body.enabled)
         {
             assemblyPoint=player.transform.position;
             d.controlAtAssembly=true;
@@ -540,7 +540,7 @@ public static class BraxObozDayReview
             // NagraniaDostepne is a separate briefing inventory and is initially
             // false during the first wake-up; it is not evidence of playback.
             d.wakeVoice |= (stage == "SenPoranny" || stage == "Wstawanie" || stage == "DoZbiorki") &&
-                CoachVoicePlaying("ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!");
+                (coach.rozmowy.Trwa || BraxObozGlosy.MowiKtos);
             d.fireVoice |= stage == "Ognisko" && coach.rozmowy.PodsumowanieDniaTrwa &&
                 CoachVoicePlaying(BraxObozRozmowy.MowaWieczorna[d.day - 1], BraxObozRozmowy.GlosOgniska);
         }
@@ -561,7 +561,21 @@ public static class BraxObozDayReview
         if (BraxObozWyscig.Trwa)
         {
             int h = Read<int>(coach, "seriaBiegu");
-            var heat = d.heats.FirstOrDefault(x => x.index == h); if (heat != null) heat.observedActive = true;
+            var heat = d.heats.FirstOrDefault(x => x.index == h);
+            var race=Read<BraxObozWyscig>(coach,"torDnia");
+            if (heat != null && race && race.SeriaPlanu &&
+                race.LiczbaRozgrzewajacych==BraxLigaTabela.Limit-heat.athletes.Length&&
+                race.LiczbaCwiczyCien==BraxObozHarmonogram.SeriaBiegu(d.day,(h+2)%3).Length)
+            {
+                if(race.Sygnal>=0)
+                {
+                    if(race.NaLinii!=heat.athletes.Length)throw new InvalidOperationException("Start before all lanes are ready");
+                    string cue=race.Sygnal.ToString();
+                    if(!heat.signals.EndsWith(cue,StringComparison.Ordinal))heat.signals+=cue;
+                }
+                heat.observedActive=true;
+                if(h==0&&d.controlAtAssembly)d.raceRequested=true;
+            }
         }
         foreach (var heat in d.heats) heat.completed = heat.athletes.All(i => d.laps[i] == 1);
         d.results = BraxObozPlan.Liga.historia.Where(w => w.dzien == d.day).ToArray();
@@ -735,8 +749,7 @@ public static class BraxObozDayReview
         if(coach.CzekaNaStart)
         {
             StopNavigation();
-            var dzien=CurrentDay();
-            if(dzien!=null&&dzien.controlAtAssembly&&coach.RozpocznijBiegDnia())dzien.raceRequested=true;
+            Finish("failed","Automatic heat did not start or a runner failed to finish");
             return;
         }
         // All ten diners, including the selected athlete, must finish without
@@ -855,18 +868,18 @@ public static class BraxObozDayReview
         Require(d.tenInBed && d.fadeSeen && d.nextAlarm && d.energyRestored && d.nightLegs.All(mask => mask == 15),
             "night-sleep-" + d.day, "Four legs each, ten distinct beds, fade, energy recovery, next alarm");
         Require(d.alarmObserved&&d.controlAtAssembly&&d.raceRequested&&d.morningLegs.All(mask=>(mask&15)==15),
-            "morning-control-"+d.day,"Observed the alarm, four route legs per athlete, the real controller at assembly and explicit race start");
+            "morning-control-"+d.day,"Observed the alarm, four route legs per athlete, the director owns assembly until automatic race start");
         Require(d.assemblyTargets.Length == 10 && d.assemblyArrivals.Length == 10,
             "morning-places-"+d.day,"All ten athletes reached their own observed places before the briefing");
         Require(d.morning && d.board && d.campfire && d.nextMorningAtFive, "day-" + d.day + "-gates", "Morning, actual results, board, fire and sleep in order");
         Require(d.finalResultSeen && d.automaticResultExit, "day-" + d.day + "-automatic-result-exit", "Last saved player result closed without review input");
-        Require(d.laps.All(x => x == 1) && d.heats.All(h => h.observedActive && h.completed) && d.heats.Select(h => h.athletes.Length).SequenceEqual(new[] { 4, 4, 2 }), "day-" + d.day + "-race", "All three real heats and ten finishers");
+        Require(d.laps.All(x => x == 1) && d.heats.All(h => h.observedActive && h.signals=="3210" && h.completed) && d.heats.Select(h => h.athletes.Length).SequenceEqual(new[] { 4, 4, 2 }), "day-" + d.day + "-race", "All three real heats and ten finishers");
         Require(d.meals.All(x => x == 7), "day-" + d.day + "-meals", "Thirty persistent meal acknowledgements from the meal adapter");
         Require(d.mealService.Count == 3 && d.mealService.All(m => m.completed),
             "day-" + d.day + "-automatic-meals", "Breakfast, lunch and dinner completed in sequence with no player input");
         if (d.day == 1) Require(report.menuModels.Count == 9 && report.menuModels.All(p => p.sourceBound && p.servedActive),
             "menu-nine-real-served-products", "Five named original dishes and four drinks were imported and observed as active, served tray models; no placeholder or template-only pass");
-        Require(d.nightObserved && d.seatedAtFire && d.wakeVoice && d.fireVoice, "day-" + d.day + "-presentation", "Night, ten seated actors, wake and campfire audio observed");
+        Require(d.nightObserved && d.seatedAtFire && !d.wakeVoice && d.fireVoice, "day-" + d.day + "-presentation", "Night, ten seated actors, alarm without dialogue, campfire audio observed");
         Require(d.expectedPages > 1 && d.boardPages.Count == d.expectedPages && d.coachShot && d.reactionShots.Count > 0 && d.fireSpeechCompleted,
             "day-" + d.day + "-evening", "Physical journal pages, coach and reactions, full speech before the walk back to bed");
         if (d.day <= 5) Require(d.tasks.All(x => x == 5) && d.sparrings.All(x => x == 2) && d.actualBouts == 10,

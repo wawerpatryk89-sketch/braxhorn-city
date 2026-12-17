@@ -14,7 +14,7 @@ public sealed partial class BraxObozTrener
     Scena scenaDnia;
     float czasSceny,ponowienieDnia,przypomnienieDnia;
     int aktywnyDzien=-1,aktywnyOboz=-1,seriaBiegu;
-    bool biegl,poranneWolanie,arenaZebrana,ogniskoMowa;
+    bool arenaZebrana,ogniskoMowa;
     string bladDnia;
     BraxObozLiga LigaDnia=>walka.liga;
     BraxObozLozko[] lozkaDnia;
@@ -48,6 +48,22 @@ public sealed partial class BraxObozTrener
 
     // The camera and audio are owned by this director only until assembly.
     const float SenDo=1.45f, KoniecPobudki=5.1f;
+#if UNITY_EDITOR
+    public bool PrzerwanyFilm=>wznowEtap||CzekaNaStart;
+    public string UjecieFilmu
+    {
+        get
+        {
+            if(FilmPoranka)return "01_Pobudka";
+            if(FilmOdprawy)return "02_Odprawa";
+            if(scenaDnia==Scena.DoBiegu||(scenaDnia==Scena.Bieg&&torDnia&&torDnia.UjecieStartu))
+                return "03_Start_"+(seriaBiegu+1);
+            return FilmWieczoru?"04_Ognisko":null;
+        }
+    }
+#endif
+    public bool FilmOdprawy=>scenaDnia==Scena.Odprawa;
+    public bool FilmDnia=>FilmPoranka||FilmOdprawy||FilmWieczoru||scenaDnia==Scena.DoBiegu;
     public bool FilmPoranka=>scenaDnia==Scena.SenPoranny || scenaDnia==Scena.Wstawanie || scenaDnia==Scena.DoZbiorki;
     public bool FilmWieczoru=>scenaDnia==Scena.DoOgniska||scenaDnia==Scena.Siadanie||
         scenaDnia==Scena.Ognisko||scenaDnia==Scena.WstanieOdOgniska||scenaDnia==Scena.DoDomkow||scenaDnia==Scena.Zasypianie;
@@ -55,7 +71,7 @@ public sealed partial class BraxObozTrener
     bool switPoNocy,ujecieWnetrza;
     public bool PierwszyKadr=>scenaDnia!=Scena.Niegotowa||wznowEtap||switPoNocy;
     public bool CzekaNaStart=>czekaNaBieg&&scenaDnia==Scena.Swobodnie&&!BraxObozPlan.WszyscyPoBiegu;
-    bool czekaNaBieg,wznowEtap,pozaDomkiem,kartaBiegu;
+    bool czekaNaBieg,wznowEtap,pozaDomkiem;
     float czasWejscia,czasBezKadru;
     AudioSource budzik;
     AudioClip sygnal;
@@ -98,11 +114,11 @@ public sealed partial class BraxObozTrener
         for(int i=0;i<lozkaDnia.Length;i++)
         {
             float u=Mathf.Max(0f,t-.35f*(i%2)-.06f*(i/2));
-            float poza=1f-.45f*Mathf.SmoothStep(0f,1f,u/1.35f)
-                          -.55f*Mathf.SmoothStep(0f,1f,(u-3.05f)/1.4f);
-            float gest=Mathf.SmoothStep(0f,1f,(u-1.45f)/.42f)*(1f-Mathf.SmoothStep(0f,1f,(u-2.48f)/.46f));
+            // Head and shoulders lead, pause on the edge, then push up over planted feet.
+            float poza=1f-.45f*Mathf.SmoothStep(0f,1f,u/2.1f)
+                         -.55f*Mathf.SmoothStep(0f,1f,(u-2.76f)/1.68f);
             var ruch=LigaDnia.RuchSceny(i);
-            if(ruch==null||!ruch.PozaOdpoczynku(lozkaDnia[i].miejsce,poza,dt,gest,i%2,Mathf.Clamp01((u-1.87f)/.61f)))
+            if(ruch==null||!ruch.PozaOdpoczynku(lozkaDnia[i].miejsce,poza,dt))
                 return BladDnia("Brak pozy pobudki · "+BraxLigaTabela.Imiona[i]);
         }
         return true;
@@ -132,7 +148,9 @@ public sealed partial class BraxObozTrener
         lampaDomku.renderMode=trybLampy;lampaDomku.range=zasiegLampy;
         lampaDomku.intensity=mocLampy;lampaDomku.enabled=wlaczonaLampa;lampaDomku=null;
     }
-    static bool KadrPobudki(Camera kamera,Vector3 oko,Vector3 cel,Vector3 prawo)
+    int stronaWnetrza,stronaGanku;
+    bool widokZGanku;
+    static bool KadrPobudki(Camera kamera,Vector3 oko,Vector3 cel,Vector3 prawo,ref int strona)
     {
         // Centralna oś przejścia, potem dwa miejsca z boku na tej samej wysokości.
         // Belki więźby są dekoracyjne. Nie da się ich wykryć samym rzutem fizycznym.
@@ -140,14 +158,18 @@ public sealed partial class BraxObozTrener
         float tanV=Mathf.Tan(kamera.fieldOfView*.5f*Mathf.Deg2Rad);
         float promien=BraxObozKadrGeometria.NearPlaneRadius(Mathf.Max(.30f,kamera.nearClipPlane),
             tanV,kamera.aspect,.18f*K);
-        for(int i=0;i<3;i++)
+        for(int proba=0;proba<3;proba++)
         {
+            // Keep the last unobstructed lens slot. A door opening behind
+            // the actor must not yank the camera back onto the centre line.
+            int i=(strona+proba)%3;
             float bok=i==0 ? 0f : i==1 ? .54f : -.54f;
             var punkt=oko+prawo*(bok*K);
             if(Physics.CheckSphere(punkt,promien,maska,QueryTriggerInteraction.Ignore))continue;
             var kierunek=cel-punkt;
             float odcinek=kierunek.magnitude-.18f*K;
             if(odcinek<=0f||Physics.Raycast(punkt,kierunek.normalized,odcinek,maska,QueryTriggerInteraction.Ignore))continue;
+            strona=i;
             kamera.transform.SetPositionAndRotation(punkt,Quaternion.LookRotation(kierunek,Vector3.up));
             return true;
         }
@@ -178,18 +200,17 @@ public sealed partial class BraxObozTrener
         {
             var aktor=LigaDnia.Aktor(indeks);
             float odProgu=Vector3.Dot(b.prog.position-aktor.position,os)/K;
-            if(odProgu<.24f)
+            // The authored porch ends 2.17 m beyond the threshold. At that
+            // waypoint the path may turn sideways instead of crossing 2.35 m.
+            if(LigaDnia.OdcinekDnia(indeks)>=3||odProgu<=-2.35f)
+            {pozaDomkiem=true;kadrDnia.Reset();return false;}
+            if(odProgu<.24f||widokZGanku)
             {
-                // Look back from outside while the door and roof still
-                // surround the athlete. Do not orbit through the lintel.
-                if(odProgu> -2.35f)
-                {
-                    var front=b.prog.position+os*4.4f*K+prawo*.24f*K+Vector3.up*1.45f*K;
-                    var focus=aktor.position+Vector3.up*.97f*K;
-                    if(KadrPobudki(kamera,front,focus,prawo))return true;
-                    // Przed otwarciem drzwi zachowaj widok z wnętrza.
-                }
-                else {pozaDomkiem=true;kadrDnia.Reset();return false;}
+                var front=b.prog.position+os*4.4f*K+prawo*.24f*K+Vector3.up*1.45f*K;
+                var focus=aktor.position+Vector3.up*.97f*K;
+                if(KadrPobudki(kamera,front,focus,prawo,ref stronaGanku))
+                {widokZGanku=true;return true;}
+                if(widokZGanku){pozaDomkiem=true;kadrDnia.Reset();return false;}
             }
             // Reverse shot from the clear aisle, below the light and trusses.
             if(odProgu<4.15f)
@@ -199,7 +220,7 @@ public sealed partial class BraxObozTrener
                 cel=Vector3.Lerp(aktor.position,b.prog.position,.32f)+Vector3.up*.94f*K;
             }
         }
-        return KadrPobudki(kamera,pozycja,cel,prawo);
+        return KadrPobudki(kamera,pozycja,cel,prawo,ref stronaWnetrza);
     }
     readonly BraxObozPostoj[] postojPoranny=new BraxObozPostoj[BraxLigaTabela.Limit];
     bool odzyskajSterowanie;
@@ -210,7 +231,7 @@ public sealed partial class BraxObozTrener
         for(int i=0;i<BraxObozPlan.Liga.N;i++)
         {
             int etap=LigaDnia.OdcinekDnia(i);
-            bool czeka=(i&1)==1 && etap==0 && LigaDnia.OdcinekDnia(i-1)<2;
+            bool czeka=LigaDnia.CzekaWDomku(i);
             var aktor=LigaDnia.Aktor(i);
             if(!aktor){Debug.LogWarning("OBOZ_POSTOJ brak aktora "+i);return true;}
             var p=aktor.position;
@@ -337,9 +358,10 @@ public sealed partial class BraxObozTrener
         aktywnyDzien=BraxObozPlan.Dzien;aktywnyOboz=BraxObozPlan.Oboz;
         dzienZbiorki=aktywnyDzien;obozZbiorki=aktywnyOboz;
         odprawaLigi=tarczeLigi=pochwaloneZadania=zamknietyDzien=false;
-        poranneWolanie=arenaZebrana=ogniskoMowa=biegl=trenerPrzeszedlLuk=false;seriaBiegu=0;
+        arenaZebrana=ogniskoMowa=trenerPrzeszedlLuk=false;seriaBiegu=0;
         planLigi=BraxObozPlan.PoranekZakonczony;
-        czasBezKadru=0f;pozaDomkiem=false;wznowEtap=false;
+        czasBezKadru=0f;pozaDomkiem=ujecieMarszu=widokZGanku=false;wznowEtap=false;
+        stronaWnetrza=stronaGanku=0;
         czekaNaBieg=planLigi&&!BraxObozPlan.WszyscyPoBiegu;
         sedzia=wrocDoDomu=false;trafienia=kopniecia=ciosy=dobreCiosy=0;
         ostatniRuch=ostatnieWolanie=Time.time;zakretyTrenera=Array.Empty<Vector3>();
@@ -371,7 +393,7 @@ public sealed partial class BraxObozTrener
             else czasWejscia=0f;
             return;
         }
-        OtwierajDrzwiDlaGrupy();czasSceny+=dt;Kwestie();
+        OtwierajDrzwiDlaGrupy();czasSceny+=dt;if(!FilmPoranka)Kwestie();
         CofnijReakcje();
         if(grany!="Idle"&&grany!="Walk"&&Time.time>=klipDo)Graj("Idle",true);
         switch(scenaDnia)
@@ -383,7 +405,6 @@ public sealed partial class BraxObozTrener
                 break;
             case Scena.Wstawanie:
                 if(!WstawanieGrupy(czasSceny,dt)){OddajPoBledzie();return;}
-                if(czasSceny>=1.55f&&!poranneWolanie){poranneWolanie=true;rozmowy.Pobudka(transform,LigaDnia,gracz);}
                 if(czasSceny>=KoniecPobudki)
                 {
                     if(DrogaZDomkow())Etap(Scena.DoZbiorki);
@@ -395,19 +416,34 @@ public sealed partial class BraxObozTrener
                 {
                     OddajMiejscaDnia();Zbiorka();
                     if(!odprawaLigi){OddajPoBledzie();return;}
-                    PrzywrocLampe();LigaDnia.OddajSceneDnia();
-                    Etap(Scena.Odprawa);
-                    Debug.Log("OBOZ_ZBIORKA dotarlo=10 sterowanie="+(!gracz.BlokadaObozu&&gracz.body&&gracz.body.enabled));
+                    PrzywrocLampe();Etap(Scena.Odprawa);
+                    Debug.Log("OBOZ_ZBIORKA dotarlo=10 odprawa");
                 }
                 else if(BrakRuchuDoZbiorki()){OddajPoBledzie();return;}
                 break;
             case Scena.Odprawa:
+                LigaDnia.SpoczynekGrupy(dt);
                 if(rozmowy.Trwa)GestRozmowy(dt);
                 else
                 {
+                    if(!rozmowy.OdprawaZakonczona){OddajPoBledzie();return;}
                     OdprawaLigi(dt);BraxObozPlan.ZakonczPoranek();
-                    czekaNaBieg=!BraxObozPlan.WszyscyPoBiegu;
-                    Etap(Scena.Swobodnie);
+                    czekaNaBieg=false;
+                    // No single frame of exploration, camera reset or HUD between shots.
+                    if(!BraxObozPlan.WszyscyPoBiegu)
+                    {
+                        poraDnia.Ustaw(5.5f);
+                        for(seriaBiegu=0;seriaBiegu<BraxObozHarmonogram.SerieBiegu;seriaBiegu++)
+                        {
+                            bool gotowa=true;
+                            foreach(var b in BraxObozPlan.SeriaBiegu(seriaBiegu))
+                                if(!BraxObozPlan.Liga.UkonczylProbe(b.uczestnik,P.Petla,BraxObozPlan.Dzien))gotowa=false;
+                            if(!gotowa)break;
+                        }
+                        if(ParkingBiegu()){Etap(Scena.DoBiegu);break;}
+                        czekaNaBieg=true;
+                    }
+                    LigaDnia.OddajSceneDnia();Etap(Scena.Swobodnie);
                 }
                 break;
             case Scena.Swobodnie:
@@ -415,26 +451,19 @@ public sealed partial class BraxObozTrener
                 break;
             case Scena.DoBiegu:
                 if(LigaDnia.KrokDojscia(dt))
-                {LigaDnia.OddajSceneDnia();biegl=kartaBiegu=false;ponowienieDnia=Time.time;Etap(Scena.Bieg);}
-                break;
-            case Scena.Bieg:
-                if(BraxObozWyscig.Trwa){biegl=true;break;}
-                if(BraxObozInstrukcja.Trwa){kartaBiegu=true;break;}
-                if(biegl||kartaBiegu)
                 {
-                    // Back, failed start or an incomplete heat must not reopen
-                    // the card each frame or auto-recapture the player.
-                    foreach(var b in BraxObozPlan.SeriaBiegu(seriaBiegu))
-                        if(!BraxObozPlan.Liga.UkonczylProbe(b.uczestnik,P.Petla,BraxObozPlan.Dzien))czekaNaBieg=true;
-                    Etap(Scena.Swobodnie);break;
-                }
-                if(Time.time>=ponowienieDnia)
-                {
-                    torDnia.RozpocznijSerieDnia(seriaBiegu);
-                    kartaBiegu=BraxObozInstrukcja.Trwa;
-                    if(!kartaBiegu&&!BraxObozWyscig.Trwa)
+                    LigaDnia.OddajSceneDnia();
+                    Etap(Scena.Bieg);
+                    if(!torDnia.RozpocznijSerieDnia(seriaBiegu)||!BraxObozWyscig.Trwa)
                     {czekaNaBieg=true;Etap(Scena.Swobodnie);}
                 }
+                break;
+            case Scena.Bieg:
+                if(BraxObozWyscig.Trwa)break;
+                // Cancelled or incomplete heats require an explicit retry.
+                foreach(var b in BraxObozPlan.SeriaBiegu(seriaBiegu))
+                    if(!BraxObozPlan.Liga.UkonczylProbe(b.uczestnik,P.Petla,BraxObozPlan.Dzien))czekaNaBieg=true;
+                Etap(Scena.Swobodnie);
                 break;
             case Scena.DoStolu:
                 if(LigaDnia.KrokDojscia(dt)&&Time.time>=ponowienieDnia)
@@ -497,7 +526,7 @@ public sealed partial class BraxObozTrener
                     // An interrupted queue is empty too. Wait for the actual
                     // end of this day's speech before unlocking the cabins.
                     if(rozmowy.PodsumowanyDzien!=aktywnyDzien||!WszyscySiedzaPrzyOgnisku())
-                    {ogniskoMowa=false;Etap(Scena.Siadanie);czasSceny=1.5f;break;}
+                    {ogniskoMowa=false;OddajPoBledzie();return;}
                     if(!BraxObozPlan.ZakonczOgnisko()){OddajPoBledzie();return;}
                     Etap(Scena.WstanieOdOgniska);
                 }
@@ -544,6 +573,7 @@ public sealed partial class BraxObozTrener
             float limit=scenaDnia==Scena.DoOgniska?Mathf.Max(LimitPrzejscia,limitDoOgniska):LimitPrzejscia;
             if(LigaDnia.ZastojDnia || (CzyPrzejscie()&&czasSceny>limit)
                 || (scenaDnia==Scena.Zasypianie&&czasSceny>90f)
+                || (scenaDnia==Scena.Odprawa&&czasSceny>90f)
                 || (scenaDnia==Scena.Ognisko&&czasSceny>180f)
                 || (scenaDnia==Scena.PrzyStole&&czasSceny>240f)
                 || (scenaDnia==Scena.Siadanie&&czasSceny>40f&&!rozmowy.Trwa)
@@ -689,13 +719,36 @@ public sealed partial class BraxObozTrener
     bool ParkingBiegu()
     {
         var p=new Vector3[10];var q=new Quaternion[10];
-        for(int proba=0;proba<3;proba++)
+        var pasy=new int[10];
+        foreach(var zawodnik in BraxObozPlan.SeriaBiegu(seriaBiegu))
+            pasy[zawodnik.uczestnik]=zawodnik.pas+1;
+        // The runners go straight to the staggered starts. Other athletes use
+        // the grass inside the oval. Check each destination before taking control.
+        for(int proba=0;proba<4;proba++)
         {
-            bool ok=true;
+            int nogi=0,cien=0;bool ok=true;
             for(int i=0;i<10;i++)
             {
-                p[i]=new Vector3(torDnia.a-3f-proba*1.6f,torDnia.poziom,torDnia.srodekZ+(i-4.5f)*1.1f)*K;
-                q[i]=Quaternion.LookRotation(Vector3.right);if(!MiejsceNaGruncie(ref p[i])){ok=false;break;}
+                if(pasy[i]>0)
+                {
+                    var start=torDnia.Tor.Pozycja(pasy[i]-1,0);
+                    p[i]=new Vector3((float)start.X,torDnia.poziom,(float)start.Z)*K;
+                    q[i]=Quaternion.Euler(0f,(float)start.Kat,0f);
+                }
+                else
+                {
+                    bool pracaNog=BraxObozHarmonogram.Rola(BraxObozPlan.Dzien,seriaBiegu,i)==BraxObozHarmonogram.RolaSerii.Nogi;
+                    int pozycja=pracaNog?nogi++:cien++;
+                    int grupa=(seriaBiegu+(pracaNog?1:2))%BraxObozHarmonogram.SerieBiegu;
+                    float x=torDnia.a-(pracaNog?3.5f:6.8f)-proba*1.28f;
+                    float z=torDnia.srodekZ+(pozycja-(grupa==2?.5f:1.5f))*2.6f;
+                    float rx=x/torDnia.a,rz=(z-torDnia.srodekZ)/torDnia.b;
+                    if(rx*rx+rz*rz>=1f){ok=false;break;}
+                    p[i]=new Vector3(x,torDnia.poziom,z)*K;
+                    q[i]=Quaternion.LookRotation(pracaNog?Vector3.right:Vector3.left);
+                }
+                if(!MiejsceNaGruncie(ref p[i])||Mathf.Abs(p[i].y/K-torDnia.poziom)>.16f)
+                {ok=false;break;}
             }
             if(ok)return LigaDnia.RozpocznijDojscie(p,q);
         }
@@ -1103,8 +1156,8 @@ public sealed partial class BraxObozTrener
     Rect PoleDnia()
     {
         var safe=BraxGui.BezpiecznyProstokat();
-        float h=Mathf.Min(Screen.width,Screen.height),w=Mathf.Min(safe.width*.5f,.70f*h);
-        return new Rect(safe.center.x-w*.5f,safe.yMax-.245f*h,w,h*.093f);
+        float h=Mathf.Min(Screen.width,Screen.height);
+        return new Rect(safe.xMin+.25f*h,safe.yMin+.03f*h,h*.085f,h*.085f);
     }
     bool MoznaPrzerwacPostoj()=>odzyskajSterowanie&&scenaDnia==Scena.DoZbiorki&&
         gracz&&gracz.ready&&!gracz.Paused&&!BraxEkranStartowy.Czeka&&TrybLigi&&LigaDnia.ScenaDnia;
@@ -1117,7 +1170,7 @@ public sealed partial class BraxObozTrener
         if(Event.current.type==EventType.Repaint)
         {
             BraxGui.Pigulka(r,BraxGui.AkcentCiemny);
-            BraxGui.Napis(r,postoj?"ODZYSKAJ STEROWANIE":wznowEtap?"PONÓW ETAP":"IDŹ NA BIEG",BraxGui.Styl(Mathf.RoundToInt(.33f*r.height),true,TextAnchor.MiddleCenter),BraxGui.Akcent);
+            BraxGui.Tekstura(r,postoj||wznowEtap?BraxIkony.Wroc:BraxIkony.But,BraxGui.Akcent);
         }
         if(BraxDotyk.Klik(r))
         {
@@ -1186,9 +1239,31 @@ public sealed partial class BraxObozTrener
         GUI.DrawTexture(new Rect(0f,0f,Screen.width,Screen.height),Texture2D.whiteTexture);
         GUI.color=kolor;GUI.depth=glebia;
     }
+    // The camera axis comes from the line of athletes, not the coach's
+    // animated head. Hold each shot through a whole exchange.
+    bool ujecieMarszu;
+    int kadrOdprawy=-1;
+    void KameraOdprawy()
+    {
+        Vector3 srodek=Vector3.zero;
+        for(int i=0;i<10;i++)srodek+=LigaDnia.Aktor(i).position*.1f;
+        var os=Vector3.ProjectOnPlane(srodek-transform.position,Vector3.up).normalized;
+        var bok=Vector3.Cross(Vector3.up,os);
+        int ujecie=czasSceny<2.6f?0:czasSceny<6.4f?1:2;
+        if(kadrOdprawy!=ujecie){kadrOdprawy=ujecie;kadrDnia.Reset();}
+        var b=new Bounds(transform.position+Vector3.up*1.10f*K,new Vector3(.82f,1.95f,.82f)*K);
+        if(ujecie!=1)
+        {
+            for(int i=0;i<10;i++)b.Encapsulate(new Bounds(LigaDnia.Aktor(i).position+Vector3.up*K,new Vector3(.84f,2f,.84f)*K));
+        }
+        var pref=ujecie==0?os+bok*.49f+Vector3.up*.44f:
+            ujecie==1?os+bok*.31f+Vector3.up*.11f:-os+bok*.80f+Vector3.up*.30f;
+        kadrDnia.Show(gracz,b,pref,null,.78f,2.3f*K,usableGui:BraxGui.BezpiecznyProstokat());
+    }
     void KameraDnia()
     {
         if(!gracz.view||UjecieDomku())return;
+        if(FilmOdprawy){KameraOdprawy();return;}
         if((scenaDnia==Scena.DoDomkow||scenaDnia==Scena.Zasypianie)&&KameraNocy())return;
         if(scenaDnia==Scena.Ognisko){KameraOgniska();return;}
         var t=LigaDnia.Aktor(BraxObozPlan.Liga.zawodnik);if(!t)return;
@@ -1200,6 +1275,32 @@ public sealed partial class BraxObozTrener
             bounds.Encapsulate(transform.position+Vector3.up*1.8f*K);
         }
         var pref=wspolny?-transform.forward+Vector3.up*.5f:-t.forward+Vector3.up*.4f;
+        if(scenaDnia==Scena.DoZbiorki && pozaDomkiem)
+        {
+            var bed=lozkaDnia[BraxObozPlan.Liga.zawodnik];
+            var outside=Vector3.ProjectOnPlane(bed.drzwi.position-bed.prog.position,Vector3.up).normalized;
+            var travel=Vector3.ProjectOnPlane(t.position-bed.prog.position,Vector3.up).magnitude/K;
+            // Hold the shot on a world axis. No orbit when the actor turns a corner.
+            var droga=Vector3.ProjectOnPlane(transform.position-bed.prog.position,Vector3.up).normalized;
+            if(!ujecieMarszu&&travel>=6f){ujecieMarszu=true;kadrDnia.Reset();}
+            pref=ujecieMarszu?-droga+Vector3.Cross(Vector3.up,droga)*.62f+Vector3.up*.38f:outside+Vector3.up*.28f;
+            var para=LigaDnia.Aktor(BraxObozPlan.Liga.zawodnik^1);
+            if(para&&Vector3.Distance(para.position,t.position)<3.4f*K)
+                bounds.Encapsulate(new Bounds(para.position+Vector3.up*K,new Vector3(.9f,2f,.9f)*K));
+            kadrDnia.Show(gracz,bounds,pref,null,.70f,3.2f*K,usableGui:BraxGui.BezpiecznyProstokat());return;
+        }
+        if(scenaDnia==Scena.DoBiegu)
+        {
+            var grupa=new Bounds(t.position+Vector3.up*K,new Vector3(1f,2f,1f)*K);
+            for(int i=0;i<10;i++)
+            {
+                var kto=LigaDnia.Aktor(i);
+                grupa.Encapsulate(t.position+Vector3.up*K+Vector3.ClampMagnitude(kto.position-t.position,5.8f*K));
+            }
+            var linia=torDnia.Tor.Pozycja(0,0);
+            var os=Vector3.ProjectOnPlane(new Vector3((float)linia.X,0f,(float)linia.Z)*K-transform.position,Vector3.up).normalized;
+            kadrDnia.Show(gracz,grupa,Vector3.up*.52f+Vector3.Cross(Vector3.up,os)-os*.4f,null,.76f,4f*K,usableGui:BraxGui.BezpiecznyProstokat());return;
+        }
         kadrDnia.Show(gracz,bounds,pref,null,.65f,2.4f*K,followHeading:!wspolny);
     }
 }

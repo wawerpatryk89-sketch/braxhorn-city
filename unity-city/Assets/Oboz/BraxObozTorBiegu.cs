@@ -67,6 +67,15 @@ public sealed class BraxObozProbaBiegowa
     public Biegacz Rywal=>Starterzy[1];
     public readonly BraxObozTorBiegu Tor;
     public double Czas {get;private set;}
+    // The light and the audible signal use the same clock as the first legal step.
+    public int FazaStartu=>Czas>=-1e-8?0:Math.Min(3,(int)Math.Ceiling(-Czas-1e-8));
+    double stabilnie;
+    public bool NaLinii(int ustawieni,double dt)
+    {
+        if(ustawieni!=Starterzy.Length){stabilnie=0;return false;}
+        stabilnie+=Math.Max(0,Math.Min(dt,.1));
+        return stabilnie>=.55-1e-8;
+    }
     public bool Falstart {get;private set;}
     public bool Naprzemiennie=>!Tor.Sprint;
     public int PoprawneKroki=>rytm.Kroki;

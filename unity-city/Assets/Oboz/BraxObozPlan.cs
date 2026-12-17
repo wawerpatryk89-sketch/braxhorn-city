@@ -208,7 +208,12 @@ public static class BraxObozPlan
     {
         if (!PoranekZakonczony || kto < 0 || kto >= Liga.N || TablicaPrzyjeta) return false;
         int indeks = BraxObozHarmonogram.IndeksZadania(kto, Dzien, p);
-        return indeks == 0 || indeks > 0 && (indeks < 3 ? WszyscyPoPosilku(Posilek.Sniadanie) : WszyscyPoPosilku(Posilek.Obiad));
+        if(indeks<0)return false;
+        if(indeks==0)return true;
+        if(!WszyscyPoPosilku(indeks<3?Posilek.Sniadanie:Posilek.Obiad))return false;
+        for(int j=0;j<indeks;j++)
+            if(!Liga.UkonczylProbe(kto,BraxObozHarmonogram.Zadanie(kto,Dzien,j),Dzien))return false;
+        return true;
     }
     // Optional measured player practice remains available after breakfast. It
     // cannot satisfy a different assigned task or bypass its lunch checkpoint.

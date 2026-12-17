@@ -62,12 +62,14 @@ class PerActivityInstructions(unittest.TestCase):
                 self.assertLess(start.index("Kontekst("), start.index("BraxObozInstrukcja.Przed"))
         race=source("BraxObozWyscig")
         scheduled=body(race,"public bool RozpocznijSerieDnia(")
-        self.assertIn("graczStartuje&&BraxObozInstrukcja.Przed",scheduled)
-        self.assertLess(scheduled.index("BraxObozInstrukcja.Przed"),scheduled.index("RozpocznijBieg("))
-        # Both entry points show the card before the shared method reserves
-        # actors, stores the return position or takes control of the player.
+        self.assertNotIn("BraxObozInstrukcja.Przed",scheduled)
+        self.assertIn("BraxObozHarmonogram.SeriaBiegu", scheduled)
+        self.assertIn("RozpocznijBieg(ids,pasy,true)",scheduled)
+        # The manual entry point still waits for the player's request.
+        self.assertIn("BraxObozInstrukcja.Przed",body(race,"public bool Wykonaj("))
         start=body(race,"bool RozpocznijBieg(")
-        self.assertIn("powrot=gracz.transform.position",start)
+        self.assertIn("Liga.DrogaDoBiegu",start)
+        self.assertNotIn("gracz.TravelTo(",race)
         self.assertIn("gracz.body.enabled=false",start)
 
     def test_fight_restart_and_mode_change_also_have_cards(self):
@@ -211,8 +213,8 @@ class PerActivityInstructions(unittest.TestCase):
         trainer = source("BraxObozTrener")
         day = body(trainer, "void DzienLigi(")
         self.assertLess(day.index("WerdyktyCzekaja"), day.index("!BraxObozPlan.DzisWalki"))
-        self.assertIn("TABLICA WYNIKÓW", body(trainer, "void Zbiorka()"))
-        self.assertIn("BraxObozPlan.EtapDnia", body(trainer, "string Status()"))
+        self.assertIn("OdprawBieg",body(trainer, "void Zbiorka()"))
+        self.assertIn("BraxObozPlan.EtapDnia", source("BraxObozPlanHud"))
         stage=source("BraxObozPlan").split("public static string EtapDnia",1)[1].split("public static int Zlote",1)[0]
         self.assertIn("TABLICĘ WYNIKÓW",stage)
         self.assertLess(stage.index("WerdyktyCzekaja"),stage.index("TURNIEJ · PIERWSZY BLOK"))

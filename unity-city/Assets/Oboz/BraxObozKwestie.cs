@@ -9,6 +9,7 @@ public static class BraxObozKwestie
 {
     // ---------------- TRENER ----------------
     public static readonly string[] Zbiorka = {
+        "Zacznijmy od biegu.",
         "BRAX, NYXA — DO MNIE! JUŻ!", "ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!", "BRAX! NYXA! DO MNIE, NIE MAM CAŁEGO DNIA!",
         "HEJ, MISTRZOWIE! DO MNIE, ROBOTA CZEKA!", "BRAX, NYXA — RUCHY! ZBIÓRKA PRZY MNIE!", "DOŚĆ ODPOCZYNKU. DO MNIE, OBOJE!" };
     public static readonly string[] Worki = {

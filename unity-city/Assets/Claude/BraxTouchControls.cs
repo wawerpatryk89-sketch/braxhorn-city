@@ -375,7 +375,7 @@ public sealed class BraxTouchControls : MonoBehaviour
             return;
         }
         var rezyserObozu = BraxObozTrener.Rezyser;
-        if (rezyserObozu && rezyserObozu.FilmWieczoru) return;
+        if (rezyserObozu && rezyserObozu.FilmDnia) return;
         GUI.depth = 0;
         if (Event.current.type != EventType.Repaint) return;
         if (trybZdjec || (Qa && podglad == "zdjecia"))
@@ -385,7 +385,7 @@ public sealed class BraxTouchControls : MonoBehaviour
             return;
         }
         Hud();
-        Toast();
+        if(!rezyserObozu)Toast();
     }
 
     Vector2 G(Vector2 ekran) => new Vector2(ekran.x, Screen.height - ekran.y);
@@ -417,9 +417,7 @@ public sealed class BraxTouchControls : MonoBehaviour
         // AKCJA: pigułka z dłonią i nazwą czynności
         if (AkcjaWidoczna) Akcja();
         else akcjaG = new Rect(-1000, -1000, 0, 0);
-        // podpowiedź na start, licznik
-        // OBÓZ (2.12 noc, film IMG_3339): u góry leżą pigułki ZAWODNIK i PLAN — podpowiedź na nie nachodziła. W obozie
-        // (WlasneCiosy) podpowiedź i licznik są na dole, między joystickiem a przyciskami walki. Miasto i osiedle bez zmian.
+        if(BraxObozTrener.Rezyser)return;
         if(BraxObozWyscig.Trwa||BraxObozBieznia.Trwa||BraxMinigra.TrasaTrwa||BraxMinigra.TarczeTrwaja)return;
         bool dol = WlasneCiosy;
         float y = dol ? ukSafe.yMax - m * .5f - s * .046f : ukSafe.y + m * .5f, krok = dol ? -s * .055f : s * .055f;
@@ -436,6 +434,12 @@ public sealed class BraxTouchControls : MonoBehaviour
         float prawy = cSkok.x - rS - gap, lewyMin = ukSafe.x + ukSafe.width * .47f;
         float w = Mathf.Clamp(kontekstSzer + h * 1.45f, h * 2.6f, Mathf.Max(h * 2.6f, prawy - lewyMin));
         float yc = Screen.height - cSkok.y;
+        if(BraxObozTrener.Rezyser)
+        {
+            akcjaG=new Rect(prawy-h,yc-h*.5f,h,h);
+            BraxGui.PrzyciskKolowy(akcjaG.center,h*.5f,BraxIkony.Dlon,Wcis(PAkcja),BraxGui.Akcent);
+            return;
+        }
         akcjaG = new Rect(prawy - w, yc - h * .5f, w, h);
         bool wc = Wcis(PAkcja);
         BraxGui.Zaokraglony(new Rect(akcjaG.x - h * .06f, akcjaG.y + h * .04f, akcjaG.width + h * .12f, akcjaG.height + h * .08f), h * .56f, new Color(0f, 0f, 0f, .2f));

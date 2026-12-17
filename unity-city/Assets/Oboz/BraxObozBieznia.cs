@@ -282,16 +282,17 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
     static void Button(Rect r,string label,float h,bool primary=false)
     {
         BraxGui.Pigulka(r,primary?BraxGui.AkcentCiemny:BraxGui.Panel);
-        BraxGui.Napis(r,label,BraxGui.Styl(Mathf.RoundToInt(h*(primary?.037f:.028f)),true,TextAnchor.MiddleCenter),Color.white);
+        BraxObozPodpowiedzi.Klawisz(r,label,BraxGui.Styl(Mathf.RoundToInt(h*(primary?.037f:.028f)),true,TextAnchor.MiddleCenter),Color.white);
     }
     void OnGUI()
     {
         if(active!=this||!gracz||gracz.Paused)return;
         GUI.depth=-2;
+        BraxObozPodpowiedzi.Rysuj(this);
         var r=BraxGui.BezpiecznyProstokat();
         float h=Mathf.Min(r.width,r.height);
         Rect screen=MonitorRect(r,h);
-        if(Event.current.type==EventType.Repaint)
+        if(BraxObozPodpowiedzi.Widoczne&&Event.current.type==EventType.Repaint)
         {
             BraxGui.Prostokat(screen,Color.black);
             BraxGui.Tekstura(screen,monitor,Color.white);
@@ -306,14 +307,14 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
         if(running&&Time.unscaledTime<bladRytmu)status="NAPRZEMIENNIE · TERAZ "+(rytm.NastepnaStrona==0?"LEWY":"PRAWY");
         if(czekaNaKrok)status=seconds<=0f?"LEWY · ZACZNIJ RYTM":"LEWY · WZNÓW RYTM";
         var panel=PanelRect(r,h);
-        BraxGui.Pigulka(panel,BraxGui.Panel);
+        if(BraxObozPodpowiedzi.Widoczne)BraxGui.Pigulka(panel,BraxGui.Panel);
         var style=BraxGui.Styl(Mathf.RoundToInt(h*.025f),true,TextAnchor.MiddleCenter);
-        BraxGui.Napis(new Rect(panel.x,panel.y+.008f*h,panel.width,.044f*h),status,style,Color.white);
+        BraxObozPodpowiedzi.Tekst(new Rect(panel.x,panel.y+.008f*h,panel.width,.044f*h),status,style,Color.white);
         string speeds=running?(beltSpeed>GaitThreshold?"BIEG ":"CHÓD ")+(beltSpeed*3.6f).ToString("0.0")+" · TY "+(runnerSpeed*3.6f).ToString("0.0")+" km/h":"BIAŁY ZNACZNIK W ZIELONYM POLU";
-        BraxGui.Napis(new Rect(panel.x,panel.y+.051f*h,panel.width,.04f*h),speeds,style,BraxGui.Biel);
+        BraxObozPodpowiedzi.Tekst(new Rect(panel.x,panel.y+.051f*h,panel.width,.04f*h),speeds,style,BraxGui.Biel);
         float celRytmu=TempoDla(running&&!czekaNaKrok?beltSpeed:StageSpeed(stage));
         string rytmy="RYTM "+rytm.Tempo(czasKrokow).ToString("0.0")+" / CEL "+celRytmu.ToString("0.0")+" KROKU/s";
-        BraxGui.Napis(new Rect(panel.x,panel.y+.091f*h,panel.width,.04f*h),rytmy,style,BraxGui.Biel);
+        BraxObozPodpowiedzi.Tekst(new Rect(panel.x,panel.y+.091f*h,panel.width,.04f*h),rytmy,style,BraxGui.Biel);
         Rect bar=new Rect(panel.x+panel.width*.12f,panel.y+.148f*h,panel.width*.76f,.028f*h);
         BraxGui.Prostokat(bar,BraxGui.Ciemny);
         float speed=running?beltSpeed:StageSpeed(0);
@@ -333,9 +334,9 @@ public sealed class BraxObozBieznia : MonoBehaviour, IBraxInterakcja
                 bool blysk=Time.unscaledTime<(strona==0?blyskLewy:blyskPrawy);
                 bool takt=nastepny&&(czekaNaKrok||pulsRytmu<.18f);
                 BraxGui.Pigulka(key,blysk?BraxGui.Akcent:nastepny?BraxGui.AkcentCiemny:BraxGui.Panel);
-                BraxGui.Napis(new Rect(key.x,key.y,key.width,key.height*.63f),strona==0?"LEWY":"PRAWY",
+                BraxObozPodpowiedzi.Klawisz(new Rect(key.x,key.y,key.width,key.height*.63f),strona==0?"LEWY":"PRAWY",
                     BraxGui.Styl(Mathf.RoundToInt(h*.036f),true,TextAnchor.MiddleCenter),Color.white);
-                BraxGui.Napis(new Rect(key.x,key.y+key.height*.60f,key.width,key.height*.34f),
+                BraxObozPodpowiedzi.Tekst(new Rect(key.x,key.y+key.height*.60f,key.width,key.height*.34f),
                     nastepny?(takt?"TERAZ":"TRZYMAJ RYTM"):"PUŚĆ I ZMIEŃ",style,Color.white);
                 if(takt)BraxGui.Prostokat(new Rect(key.x+.025f*h,key.yMax-.012f*h,key.width-.05f*h,.006f*h),BraxGui.Akcent);
                 if(BraxDotyk.Klik(key))NacisnijKrok(strona);

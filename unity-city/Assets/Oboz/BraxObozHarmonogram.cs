@@ -48,6 +48,18 @@ public static class BraxObozHarmonogram
         return start;
     }
 
+    // Each group runs once, works on footwork once and shadowboxes once.
+    // These warmups are never posted as daily scores or equipment results.
+    public enum RolaSerii { Brak, Tor, Nogi, Cien }
+    public static RolaSerii Rola(int dzien,int seria,int kto)
+    {
+        if(dzien<1||dzien>7||seria<0||seria>=SerieBiegu||kto<0||kto>=Zawodnikow)return RolaSerii.Brak;
+        int numer=(kto+Zawodnikow-((dzien-1)*3)%Zawodnikow)%Zawodnikow;
+        int grupa=numer/4;
+        if(grupa==seria)return RolaSerii.Tor;
+        return grupa==(seria+1)%SerieBiegu?RolaSerii.Nogi:RolaSerii.Cien;
+    }
+
     // Nine distinct round-robin rounds, then a repeat of round one. Nobody has
     // two opponents at once or fights the same opponent twice on one day.
     public static Para[] ParySparingu(int dzien, int numer)

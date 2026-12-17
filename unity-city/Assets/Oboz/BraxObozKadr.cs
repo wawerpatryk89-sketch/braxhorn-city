@@ -93,6 +93,14 @@ public sealed class BraxObozKadr
         if(!ClearPosition(focus+ray*free,radius,player))return 0f;
         return free;
     }
+    static bool Sight(Vector3 eye,Bounds bounds)
+    {
+        // A free lens position can still be behind a wall after a constrained move.
+        var chest=bounds.center;
+        var high=chest+Vector3.up*Mathf.Min(.58f*K,bounds.extents.y*.65f);
+        return !Physics.Linecast(eye,chest,CollisionMask,QueryTriggerInteraction.Ignore) ||
+               !Physics.Linecast(eye,high,CollisionMask,QueryTriggerInteraction.Ignore);
+    }
     static Vector3 Turn(Vector3 from,Vector3 to,float dt)
     {
         float yaw=Mathf.Atan2(from.x,from.z)*Mathf.Rad2Deg,goal=Mathf.Atan2(to.x,to.z)*Mathf.Rad2Deg;
@@ -140,7 +148,7 @@ public sealed class BraxObozKadr
             float need=Mathf.Max(minimum/ray.magnitude,Fit(bounds,centre,candidate,cam.fieldOfView,cam.aspect,
                 cam.nearClipPlane+.08f*K,window)+.10f*K);
             float free=FreeDistance(centre,ray,need,radius,player.transform);
-            bool full=free>=need-.0001f;anyFull|=full;
+            bool full=free>=need-.0001f && Sight(centre+ray*need,bounds);anyFull|=full;
             float continuity=Vector3.Angle(reference,candidate)/180f;
             float preference=Vector3.Angle(desired,candidate)/180f;
             float score=full?10f-continuity-(followHeading?.45f:.08f)*preference:
@@ -174,11 +182,22 @@ public sealed class BraxObozKadr
                 position=cam.transform.position+travel.normalized*allowed;
             }
         }
+        if(anyFull&&(!ClearPosition(position,radius,player.transform)||!Sight(position,bounds)||
+            (position-centre).sqrMagnitude<radius*radius))
+        {
+            // An editorial cut to the checked alternative avoids interpolating through the wall.
+            next=selected;
+            nextRay=Ray(next,tan,cam.aspect,window);
+            float cut=Mathf.Max(minimum/nextRay.magnitude,Fit(bounds,centre,next,cam.fieldOfView,cam.aspect,
+                cam.nearClipPlane+.08f*K,window)+.10f*K);
+            position=centre+nextRay*cut;
+            WymaganyDystans=DostepnyDystans=cut*nextRay.magnitude;
+        }
         if(ClearPosition(position,radius,player.transform))
         {
             cam.transform.SetPositionAndRotation(position,Quaternion.LookRotation(-next,Vector3.up));
             direction=next;distance=Mathf.Max(0f,Vector3.Dot(position-centre,next));ready=true;
         }
-        PelnyKadr=Fits(cam,bounds,window)&&ClearPosition(cam.transform.position,radius,player.transform);
+        PelnyKadr=Fits(cam,bounds,window)&&ClearPosition(cam.transform.position,radius,player.transform)&&Sight(cam.transform.position,bounds);
     }
 }

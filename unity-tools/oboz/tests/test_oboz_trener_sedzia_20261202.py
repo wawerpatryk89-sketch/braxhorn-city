@@ -30,8 +30,9 @@ class TrenerSedzia(unittest.TestCase):
         self.assertIn("float z = Mathf.Max(.65f*K,Mathf.Min(2.45f*K,Mathf.Min(m.polowa,m.obszar.y)-.45f*K));", self.t)
         self.assertIn("walka.DystansSedziego(transform.position)<1.55f*K",self.t)
         self.assertIn("m.transform.position + m.transform.forward * z", self.t)
-        # napis sędziego widoczny w walce (niżej niż pasek walki)
-        self.assertIn("if (wWalce && !(sedzia && Time.time < mowaDo)) return;", self.t)
+        # Zachowaj dźwięk sędziego bez drugiej warstwy napisów nad walką.
+        self.assertNotIn("BraxGui.Napis", self.t.split("void OnGUI()", 1)[1])
+        self.assertIn('BraxObozGlosy.Mow("TRENER", ostatniaKwestia, glosTrenera)', self.t)
 
     def test_charakter_i_zbiorka(self):
         for s in ("BRAX, NYXA — DO MNIE! JUŻ!", "ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!", "NIE ZWALNIAJ, BRAX!", "SŁUCHAJ, CO WOŁAM!",

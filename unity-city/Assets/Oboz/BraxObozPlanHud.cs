@@ -1,7 +1,7 @@
 using UnityEngine;
 
 /// <summary>
-/// OBÓZ — pigułka „PLAN · DZIEŃ n/7” obok „ZAWODNIK”; po dotknięciu (palcem albo myszą) lista zadań dnia z postępem,
+/// OBÓZ — po dotknięciu ikony informacji lista zadań dnia z postępem,
 /// forma na turniej, medale i punkty umiejętności. Zadania odhaczają się same (BraxObozPlan).
 /// Liczy też trafienia w worek dla planu (BraxWorek.TrafionyPrzezGracza) — combo rozpoznaje po akcji Braxa z Areny.
 /// </summary>
@@ -34,7 +34,7 @@ public sealed class BraxObozPlanHud : MonoBehaviour
     /// <summary>Dotyk na pigułce / panelu planu (ekran, y w górę) — nie rusza joysticka ani kamery.</summary>
     public bool Zajmuje(Vector2 ekran) => isActiveAndEnabled && Widoczny && (BraxDotyk.W(ekran, pigulka) || otwarty && BraxDotyk.W(ekran, panel));
 
-    bool Widoczny => !BraxObozTablica.Otwarta && !BraxObozInstrukcja.Trwa &&
+    bool Widoczny => !(BraxObozTrener.Rezyser&&BraxObozTrener.Rezyser.FilmDnia) && !BraxObozTablica.Otwarta && !BraxObozInstrukcja.Trwa &&
         !(zawodnik && zawodnik.gracz && (zawodnik.gracz.seat || zawodnik.gracz.ProwadzonyPrzezLige)) &&
         !(zawodnik && zawodnik.NaLinie) && !BraxObozWyscig.Trwa && !BraxObozBieznia.Trwa && !BraxMinigra.Trwa && !BraxObozCwiczenie.Trwa && !BraxObozWahadlo.Trwa && !(walka && walka.Aktywna) && !BraxEkranStartowy.Czeka;
 
@@ -44,13 +44,11 @@ public sealed class BraxObozPlanHud : MonoBehaviour
         GUI.depth = 2;
         var sa = BraxGui.BezpiecznyProstokat();
         float s = Mathf.Min(Screen.width, Screen.height);
-        pigulka = new Rect(sa.x + s * .36f, sa.y + s * .03f, s * .5f, s * .075f);
-        string tytul = BraxObozPlan.DzienTurniejowy ? "TURNIEJ · DZIEŃ " + BraxObozPlan.Dzien + "/" + BraxObozPlan.DniObozu
-            : "PLAN · DZIEŃ " + BraxObozPlan.Dzien + "/" + BraxObozPlan.DniObozu + " · " + BraxObozPlan.ZajeciaWykonane + "/" + BraxObozPlan.ZajeciaWymagane;
+        pigulka = new Rect(sa.x + s * .135f, sa.y + s * .03f, s * .085f, s * .085f);
         if (Event.current.type == EventType.Repaint)
         {
             BraxGui.Pigulka(pigulka, otwarty ? BraxGui.Panel : BraxGui.SzkloMocne);
-            BraxGui.Napis(pigulka, otwarty ? "ZAMKNIJ PLAN" : tytul, BraxGui.Styl(Mathf.RoundToInt(s * .028f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
+            BraxGui.Kolo(pigulka.center,s*.034f,otwarty?BraxIkony.Wroc:BraxIkony.Info,BraxGui.Biel);
         }
         if (BraxDotyk.Klik(pigulka)) otwarty = !otwarty;
         if (!otwarty) { panel = new Rect(-1000, -1000, 0, 0); return; }
@@ -84,14 +82,17 @@ public sealed class BraxObozPlanHud : MonoBehaviour
         else
         {
             var t = BraxObozPlan.Liga;
+            bool znaleziono=false;
             for (int j = 0; j < BraxObozPlan.ZajeciaWymagane; j++)
             {
                 var p = BraxObozHarmonogram.Zadanie(t.zawodnik, BraxObozPlan.Dzien, j);
                 bool ok = t.UkonczylProbe(t.zawodnik, p, BraxObozPlan.Dzien);
+                bool teraz=!ok&&!znaleziono&&BraxObozPlan.MoznaZapisacProbe(t.zawodnik,p);
+                if(teraz)znaleziono=true;
                 float r = s * .016f;
                 BraxGui.Kolo(new Vector2(x + r, y + s * .024f), r, BraxIkony.Kolo, ok ? BraxGui.Akcent : new Color(1f, 1f, 1f, .25f));
                 BraxGui.Napis(new Rect(x + r * 3f, y, w * .51f, s * .048f), (j + 1) + ". " + BraxLigaTabela.Nazwy[(int)p].Split('·')[0].Trim(), st, ok ? BraxGui.Akcent : BraxGui.Biel);
-                BraxGui.Napis(new Rect(x + w * .54f, y, w * .46f, s * .048f), BraxObozPlan.PostepProby(t.zawodnik, p), maly, BraxGui.Szary);
+                BraxGui.Napis(new Rect(x + w * .54f, y, w * .46f, s * .048f), (teraz?"TERAZ · ":"")+BraxObozPlan.PostepProby(t.zawodnik, p), maly, teraz?BraxGui.Akcent:BraxGui.Szary);
                 y += s * .054f;
             }
             BraxGui.Napis(new Rect(x, y, w, s * .048f), "SPARINGI " + BraxObozPlan.SparingiDzis + "/2 · " +
@@ -204,5 +205,61 @@ public sealed class BraxObozPlanHud : MonoBehaviour
         }
         Wiersz(.04f,.722f,.93f,BraxObozPlan.DzienTurniejowy?"Pary turniejowe ustala terminarz.":mozna?"Wybór gracza do pierwszego wyniku.":"Poczekaj na zakończenie aktywności.",s);
         Wiersz(.04f,.771f,.93f,"Pary sparingów i turnieju wynikają z terminarza.",s);
+    }
+}
+
+// Each active exercise keeps its own touch zones. Instruction text is opt-in.
+public static class BraxObozPodpowiedzi
+{
+    static MonoBehaviour zajecie;
+    static int ostatnia;
+    static bool otwarte;
+    public static bool Widoczne=>otwarte||BraxMinigra.Dobiera;
+    static Rect Pole()
+    {
+        var r=BraxGui.BezpiecznyProstokat();
+        float s=Mathf.Min(r.width,r.height);
+        return new Rect(r.xMax-.105f*s,r.yMin+.36f*s,.084f*s,.084f*s);
+    }
+    public static bool Dotyk(Vector2 p)=>zajecie&&Time.frameCount-ostatnia<=1&&BraxDotyk.W(p,Pole());
+    public static void Rysuj(MonoBehaviour kto)
+    {
+        if(zajecie!=kto||Time.frameCount-ostatnia>1)otwarte=false;
+        zajecie=kto;ostatnia=Time.frameCount;
+        var r=Pole();
+        BraxGui.Pigulka(r,BraxGui.Panel);
+        BraxGui.Kolo(r.center,r.height*.40f,otwarte?BraxIkony.Wroc:BraxIkony.Info,BraxGui.Biel);
+        if(BraxDotyk.Klik(r))otwarte=!otwarte;
+    }
+    public static void Tekst(Rect r,string t,GUIStyle styl,Color kolor)
+    {
+        if(Widoczne)BraxGui.Napis(r,t,styl,kolor);
+    }
+    public static void Klawisz(Rect r,string t,GUIStyle styl,Color kolor)
+    {
+        if(Widoczne){BraxGui.Napis(r,t,styl,kolor);return;}
+        float a=Mathf.Min(r.width,r.height)*.34f;
+        if(t=="STOP")
+        {
+            BraxGui.Prostokat(new Rect(r.center.x-a*.6f,r.center.y-a*.6f,a*1.2f,a*1.2f),BraxGui.Trafienie);
+            return;
+        }
+        bool wroc=t=="PRZERWIJ"||t=="WYJDŹ"||t=="ZAKOŃCZ"||t=="WRÓĆ";
+        bool strzalka=t.Contains("SKOCZ")||t.Contains("PODCIĄG")||t.Contains("OPUŚĆ")||t=="DÓŁ"||
+            t=="< LEWO"||t=="PRAWO >"||t.StartsWith("UNIK")||t=="START";
+        bool piesc=t.Contains("PROSTY")||t=="UDERZ"||t=="CIOS";
+        bool but=t.Contains("KICK")||t=="LEWY"||t=="PRAWY";
+        var ikona=wroc?BraxIkony.Wroc:strzalka?BraxIkony.Skok:piesc?BraxIkony.Piesc:but?BraxIkony.But:
+            t=="MONITOR"?BraxIkony.Slupki:t=="ZAWODNIK"?BraxIkony.Aparat:
+            t.StartsWith("TRYB")?BraxIkony.Zebatka:t=="SPARING"?BraxIkony.Piesc:
+            t=="TRENING"?BraxIkony.But:t=="JESZCZE RAZ"?BraxIkony.Pierscien:BraxIkony.Dlon;
+        float kat=t=="< LEWO"||t=="UNIK L"?-90f:t=="PRAWO >"||t=="UNIK P"||t=="START"?90f:
+            t=="DÓŁ"||t.Contains("OPUŚĆ")?180f:0f;
+        var matrix=GUI.matrix;
+        if(kat!=0f)GUIUtility.RotateAroundPivot(kat,r.center);
+        BraxGui.Kolo(r.center,a,ikona,GUI.enabled?kolor:BraxGui.Szary);
+        GUI.matrix=matrix;
+        if(t.Contains("PROSTY")||t.Contains("KICK"))
+            BraxGui.Kolo(r.center+new Vector2(a*1.25f,t.Contains("LOW")||t.Contains("PRAWY PROSTY")?a*.55f:-a*.55f),a*.22f,BraxIkony.Kolo,BraxGui.Akcent);
     }
 }

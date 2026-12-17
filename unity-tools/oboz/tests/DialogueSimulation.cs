@@ -533,9 +533,26 @@ static partial class DialogueSimulation
         Test(AudioSource.maximumConcurrent == 1, "no overlapping speech");
         Test(c.conversation.Napis == "" && !c.conversation.OdprawaTrwa, "briefing clears after final reply");
 
+        c = Create(tableAudio:true);
+        c.conversation.OdprawBieg(new[]{0,1,2,3},4,8); Drain(c);
+        Test(AudioSource.starts.Count==13 && AudioSource.starts[1].EndsWith("|Zacznijmy od biegu."),"real opening instruction");
+        for(int i=0;i<4;i++)
+            Test(AudioSource.starts[2+i]=="TRENER:OGNISKO_TRENER|"+BraxObozRozmowy.Wyroznieni[i],"called by name in lane order");
+        Test(AudioSource.starts[6].StartsWith("BRAX:") && AudioSource.starts[7].EndsWith("|"+BraxObozRozmowy.Wyroznieni[4]) &&
+             AudioSource.starts[8].EndsWith("|PRACA NÓG!") && AudioSource.starts[9].StartsWith("BULDOG:") &&
+             AudioSource.starts[10].EndsWith("|"+BraxObozRozmowy.Wyroznieni[8]) &&
+             AudioSource.starts[11].EndsWith("|ODDYCHAJ PRZY CIOSIE!") && AudioSource.starts[12].StartsWith("PITBULL:") &&
+             AudioSource.maximumConcurrent==1,"three groups answer in turn");
+        Call(c.voices,"OnDestroy");
+        Test(c.conversation.OdprawaZakonczona,"natural end confirms assembly");
+        c = Create(tableAudio:true);
+        c.conversation.OdprawBieg(new[]{0,1,2,3},4,8);
+        c.league.actors[4].gameObject.activeInHierarchy=false;
+        Drain(c);
+        Test(!c.conversation.OdprawaZakonczona,"lost actor cannot finish briefing");
+        Call(c.voices,"OnDestroy");
         c = Create(); c.conversation.Pobudka(c.trainer, c.league, c.player); Drain(c);
-        Test(AudioSource.starts.Count == 2, "wake-up plays two real recordings");
-        Test(AudioSource.starts[0].Contains("ZBIÓRKA!"), "coach wake-up is voiced");
+        Test(AudioSource.starts.Count == 0 && !c.conversation.Trwa,"no voices before assembly");
         c.conversation.PrzyOgnisku();
         int missingFrames = 0;
         while(c.conversation.Trwa && missingFrames++ < 600)
@@ -544,8 +561,8 @@ static partial class DialogueSimulation
             if(c.conversation.Napis != "" || c.conversation.PrzydzialTeraz != "")
                 throw new Exception("missing voices must not produce text");
         }
-        Test(c.conversation.PodsumowanyDzien == 1 && c.conversation.BrakujaceNagrania > 0 &&
-             !c.conversation.Trwa && AudioSource.starts.Count == 4, "missing banks reported, only existing closing audio plays");
+        Test(c.conversation.PodsumowanyDzien == 0 && c.conversation.BrakujaceNagrania > 0 &&
+             !c.conversation.Trwa && AudioSource.starts.Count == 0, "missing opening voice stops speech without promoting the day");
         Call(c.voices, "OnDestroy");
         foreach (Scores mode in Enum.GetValues<Scores>()) EveningChecks(mode);
         EveningExerciseChecks();
@@ -557,7 +574,7 @@ static partial class DialogueSimulation
 
         c = Create(false); c.conversation.Przydzial(2, "TARCZE"); Drain(c);
         Test(!c.conversation.NagraniaDostepne && c.conversation.BrakujaceNagrania > 0, "missing recordings explicitly reported");
-        Test(AudioSource.starts.Count == 0, "missing recording never claimed as playback");
+        Test(AudioSource.starts.Count == 0 && !c.conversation.OdprawaZakonczona, "missing recording never claimed as playback");
         Test(Debug.warnings.Count == c.conversation.BrakujaceNagrania, "one warning per absent recording");
 
         c = Create(); Drain(c);

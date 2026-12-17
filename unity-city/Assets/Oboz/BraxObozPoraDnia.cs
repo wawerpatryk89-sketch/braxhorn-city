@@ -66,14 +66,14 @@ public sealed class BraxObozPoraDnia : MonoBehaviour
         // Lift only dawn, leaving evening, firelight and authored daylight intact.
         float swit=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(4.5f,5f,Godzina))*
                    (1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(5f,7f,Godzina)));
-        float niebosklon=Mathf.Lerp(.035f,1f,dzien)+.16f*swit;
+        float niebosklon=Mathf.Lerp(.035f,1f,dzien)+.30f*swit;
         if(slonce)
         {
-            slonce.intensity=jasnosc*(Mathf.Lerp(.035f,1f,dzien)+.08f*swit);
+            slonce.intensity=jasnosc*(Mathf.Lerp(.035f,1f,dzien)+.26f*swit);
             var e=obrot.eulerAngles;
             slonce.transform.rotation=Quaternion.Euler(Mathf.Lerp(8f,38f,dzien),e.y+(Godzina-13f)*8f,e.z);
         }
-        RenderSettings.ambientIntensity=ambient*(Mathf.Lerp(.16f,1f,dzien)+.25f*swit);
+        RenderSettings.ambientIntensity=ambient*(Mathf.Lerp(.16f,1f,dzien)+.47f*swit);
         RenderSettings.reflectionIntensity=odbicia*Mathf.Lerp(.20f,1f,dzien);
         RenderSettings.fogColor=Color.Lerp(new Color(.025f,.035f,.07f),mgla,dzien);
         if(niebo&&niebo.HasProperty("_Exposure"))niebo.SetFloat("_Exposure",ekspozycja*niebosklon);

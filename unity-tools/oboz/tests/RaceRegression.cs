@@ -186,9 +186,36 @@ static class RaceRegression
         Check(duplicateLane,"two athletes occupied the same assigned lane");
         Console.WriteLine("DAILY_HEATS PASS: 2/4 runners, all player slots, AI-only heats, unique lanes, no completion without taps");
     }
+    static void StartSignals()
+    {
+        foreach(var tor in new[]{Oval(),new BraxObozTorBiegu(true,68,100,-24,1.5,128)})
+        foreach(int fps in new[]{15,24,30,45,60,90,120})
+        {
+            var r=new BraxObozProbaBiegowa(tor,3);
+            int n=r.Starterzy.Length;
+            for(int f=0;f<500;f++)Check(!r.NaLinii(n-1,1d/fps),"late runner");
+            for(int f=0;f<5;f++)Check(!r.NaLinii(n,.10),"settle too short");
+            Check(!r.NaLinii(n-1,.01),"lost alignment must reset hold");
+            for(int f=0;f<5;f++)Check(!r.NaLinii(n,.10),"new hold must be continuous");
+            Check(r.NaLinii(n,.05)&&r.Czas==-3,"hold ran the race clock");
+            int last=4;string signals="";
+            for(int f=0;f<=3*fps;f++)
+            {
+                int phase=r.FazaStartu;
+                if(phase!=last){signals+=phase;last=phase;}
+                Check(Math.Abs(r.Czas-(-3+f/(double)fps))<=BraxObozProbaBiegowa.Krok+1e-7,"start time");
+                foreach(var b in r.Starterzy)Check(b.Metry==0&&b.Meta<0&&b.Reakcja<0,"moved before start");
+                double time=r.Czas;r.Aktualizuj(0,1);
+                Check(time==r.Czas&&phase==r.FazaStartu,"pause counted");
+                r.Aktualizuj(1d/fps,0);
+            }
+            Check(signals=="3210","missing or repeated signal "+signals);
+        }
+        Console.WriteLine("START_SIGNALS PASS: sprint/oval, missing starter, realignment, pause, 3-2-1-start");
+    }
     static void Main()
     {
-        Geometry();Sprint();Cadence();InputEdges();TreadmillCadence();DailyHeats();
+        Geometry();StartSignals();Sprint();Cadence();InputEdges();TreadmillCadence();DailyHeats();
         Console.WriteLine($"RACE_REGRESSION PASS checks={checks}; real geometry/simulation, not Unity scene or phone");
     }
 }

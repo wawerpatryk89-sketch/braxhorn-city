@@ -1333,13 +1333,14 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     void OnGUI()
     {
         if (aktywne != this || !gracz || gracz.Paused) return;
+        BraxObozPodpowiedzi.Rysuj(this);
         var safe = BraxGui.BezpiecznyProstokat();
         float s = Mathf.Min(Screen.height, Screen.width);
         var status = new Rect(safe.xMin + s * .03f, safe.yMin + s * .08f, s * .4f, s * .08f);
         if (Lina)
         {
             status=new Rect(safe.xMin+.03f*s,safe.yMin+.025f*s,Mathf.Min(1.04f*s,safe.width-.53f*s),.176f*s);
-            BraxGui.Pigulka(status,BraxGui.Panel);
+            if(BraxObozPodpowiedzi.Widoczne)BraxGui.Pigulka(status,BraxGui.Panel);
             bool wGorze=wejscieLiny==WejscieLiny.Gotowy && !zjazd;
             float wysokosc=wGorze?Mathf.Clamp01((NajwyzszaDlon()-poczatekZasiegu)/Mathf.Max(.001f,limitLiny-poczatekZasiegu)):0f;
             string stan = wejscieLiny == WejscieLiny.Marsz ? "PODEJŚCIE" :
@@ -1349,12 +1350,12 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
             string tempo=odstepChwytow>0f && zegarLiny-ostatniChwyt<.95f ?
                 (1f/Mathf.Max(.3f,odstepChwytow)).ToString("0.0")+" chw./s" : "L / P";
             var styl=BraxGui.Styl(Mathf.RoundToInt(s*.032f),true,TextAnchor.MiddleCenter);
-            BraxGui.Napis(new Rect(status.x,status.y,status.width,.065f*s),
+            BraxObozPodpowiedzi.Tekst(new Rect(status.x,status.y,status.width,.065f*s),
                 "SERIA "+Mathf.Min(powtorzenia+1,SerieLiny)+"/3  ·  "+zegarLiny.ToString("0.0")+" s  ·  "+stan,styl,BraxGui.Biel);
             var pasek=new Rect(status.x+.05f*s,status.y+.076f*s,status.width-.1f*s,.019f*s);
             BraxGui.Prostokat(pasek,BraxGui.Ciemny);
             BraxGui.Prostokat(new Rect(pasek.x,pasek.y,pasek.width*wysokosc,pasek.height),BraxGui.Akcent);
-            BraxGui.Napis(new Rect(status.x,status.y+.103f*s,status.width,.058f*s),
+            BraxObozPodpowiedzi.Tekst(new Rect(status.x,status.y+.103f*s,status.width,.058f*s),
                 !czasLinyRuszył ? "LEWA / PRAWA   ·   TRZYMAJ RYTM" :
                 tempo+"  ·  BŁĘDY "+pomylkiLiny+(rekord>0f?"  ·  REKORD "+rekord.ToString("0.0")+" s":""),styl,BraxGui.Biel);
             if (Przycisk(new Rect(safe.xMax - s * .46f, safe.yMin + s * .03f, s * .27f, s * .08f), "PRZERWIJ", s))
@@ -1377,7 +1378,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if(Drazek)
         {
             status.width=s*.95f;
-            BraxGui.Napis(status,"POZIOM "+(poziomDrazka+1)+" · "+powtorzenia+"/"+celDrazka+" · "+(czasTestuDrazka+karaDrazka).ToString("0.0")+" s",
+            BraxObozPodpowiedzi.Tekst(status,"POZIOM "+(poziomDrazka+1)+" · "+powtorzenia+"/"+celDrazka+" · "+(czasTestuDrazka+karaDrazka).ToString("0.0")+" s",
                 BraxGui.Styl(Mathf.RoundToInt(s*.035f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
             if(oczekujeNaPodskokDrazka)
             {
@@ -1390,12 +1391,12 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
                 if(Przycisk(new Rect(safe.xMax-s*.46f,safe.yMin+s*.03f,s*.27f,s*.08f),"PRZERWIJ",s))Zwolnij();
                 return;
             }
-            BraxGui.Napis(new Rect(status.x,status.yMax,status.width,s*.06f),"REKORD "+BraxStatystyki.RekordDrazka,
+            BraxObozPodpowiedzi.Tekst(new Rect(status.x,status.yMax,status.width,s*.06f),"REKORD "+BraxStatystyki.RekordDrazka,
                 BraxGui.Styl(Mathf.RoundToInt(s*.03f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
             if(Przycisk(new Rect(safe.xMax-s*.46f,safe.yMin+s*.03f,s*.27f,s*.08f),"ZEJDŹ",s))
             {ZakonczDrazek(false);return;}
             string fazaDrazka = !CzekaDrazek ? "RUCH W TOKU" : opuszczaDrazek ? "OPUŚĆ" : "PODCIĄGNIJ";
-            BraxGui.Napis(new Rect(safe.xMin+s*.04f,safe.yMax-s*.28f,safe.width-s*.08f,s*.06f),fazaDrazka,
+            BraxObozPodpowiedzi.Tekst(new Rect(safe.xMin+s*.04f,safe.yMax-s*.28f,safe.width-s*.08f,s*.06f),fazaDrazka,
                 BraxGui.Styl(Mathf.RoundToInt(s*.03f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
             bool enabled=GUI.enabled;
             GUI.enabled=enabled&&!opuszczaDrazek&&CzekaDrazek;
@@ -1410,9 +1411,9 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
         if(Skakanka)
         {
             status.width=s*.95f;
-            BraxGui.Napis(status,"PUNKTY "+punktySeriiSkakanki+" · SERIA "+powtorzenia+" · "+TempoSkakanki.ToString("0")+" obr/min",
+            BraxObozPodpowiedzi.Tekst(status,"PUNKTY "+punktySeriiSkakanki+" · SERIA "+powtorzenia+" · "+TempoSkakanki.ToString("0")+" obr/min",
                 BraxGui.Styl(Mathf.RoundToInt(s*.035f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
-            BraxGui.Napis(new Rect(status.x,status.yMax,status.width,s*.055f),
+            BraxObozPodpowiedzi.Tekst(new Rect(status.x,status.yMax,status.width,s*.055f),
                 "REKORD "+Mathf.Max(BraxStatystyki.RekordSkakanki,najlepszaSeriaSkakanki)+" · BŁĘDY "+pomylkiSkakanki+" · "+(zaczepienieSkakanki?(kontaktButaSkakanki?"ZACZEPIENIE · COFANIE":"POMINIĘTY SKOK · COFANIE"):koniecSkakankiOczekuje?"LĄDOWANIE":Mathf.Abs(obrotSkakanki-fazaSkokuSkakanki)<.065f&&!skokSkakanki?"SKOCZ TERAZ":"OBSERWUJ LINKĘ"),
                 BraxGui.Styl(Mathf.RoundToInt(s*.028f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
             var rhythm=new Rect(status.x,status.yMax+s*.065f,s*.65f,s*.035f);
@@ -1430,7 +1431,7 @@ public sealed class BraxObozCwiczenie : MonoBehaviour, IBraxInterakcja
     static bool Przycisk(Rect obszar, string napis, float s,bool podswietl=false)
     {
         BraxGui.Pigulka(obszar, GUI.enabled && podswietl ? BraxGui.AkcentCiemny : BraxGui.Ciemny);
-        BraxGui.Napis(obszar, napis, BraxGui.Styl(Mathf.RoundToInt(s * .04f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
+        BraxObozPodpowiedzi.Klawisz(obszar, napis, BraxGui.Styl(Mathf.RoundToInt(s * .04f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
         return GUI.enabled&&BraxDotyk.Klik(obszar);
     }
 }

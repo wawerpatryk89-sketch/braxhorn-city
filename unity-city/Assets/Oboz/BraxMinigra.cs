@@ -159,21 +159,21 @@ public sealed class BraxMinigra : MonoBehaviour
         var safe=BraxGui.BezpiecznyProstokat();
         var styl=BraxGui.Styl(Mathf.RoundToInt(s*.034f),true,TextAnchor.MiddleCenter);
         var naglowek=new Rect(Mathf.Min(safe.center.x-s*.5f,safe.xMax-s*1.46f),safe.yMin+s*.02f,s,s*.1f);
-        BraxGui.Pigulka(naglowek,BraxGui.Panel);
-        BraxGui.Napis(naglowek,tytul+" · "+trafione+"/"+cel+" · "+Mathf.CeilToInt(limitTrasy-czasTrasy)+" s",styl,BraxGui.Biel);
+        if(BraxObozPodpowiedzi.Widoczne)BraxGui.Pigulka(naglowek,BraxGui.Panel);
+        BraxObozPodpowiedzi.Tekst(naglowek,tytul+" · "+trafione+"/"+cel+" · "+Mathf.CeilToInt(limitTrasy-czasTrasy)+" s",styl,BraxGui.Biel);
         int krok=proby%trasa.Length;
         string celKroku=skokiNaSkrzynie ? (trasa[krok].y>.2f?"SKOCZ NA WSKAZANĄ SKRZYNIĘ":"WRÓĆ NA MATĘ") :
             krok<5?"PRZEBIEGNIJ PRZEZ KOLEJNE POLA":"PRZESKOCZ PŁOTEK I TRAF W POLE";
         var opis=new Rect(naglowek.x,naglowek.yMax,naglowek.width,s*.055f);
-        BraxGui.Pigulka(opis,BraxGui.Ciemny);
-        BraxGui.Napis(opis,celKroku,BraxGui.Styl(Mathf.RoundToInt(s*.026f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
+        if(BraxObozPodpowiedzi.Widoczne)BraxGui.Pigulka(opis,BraxGui.Ciemny);
+        BraxObozPodpowiedzi.Tekst(opis,celKroku,BraxGui.Styl(Mathf.RoundToInt(s*.026f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
         Vector3 ekran=gracz.view.WorldToScreenPoint(CelTrasy+Vector3.up*.12f);
         float x=ekran.z>0f?ekran.x:(ekran.x<Screen.width*.5f?safe.xMax:safe.xMin);
         x=Mathf.Clamp(x,safe.xMin+s*.1f,safe.xMax-s*.1f);
         float y=Mathf.Clamp(Screen.height-ekran.y,safe.yMin+s*.22f,safe.yMax-s*.22f);
         var znak=new Rect(x-s*.08f,y-s*.038f,s*.16f,s*.076f);
         BraxGui.Pigulka(znak,BraxGui.AkcentCiemny);
-        BraxGui.Napis(znak,(proby+1).ToString(),styl,Color.white);
+        BraxObozPodpowiedzi.Tekst(znak,(proby+1).ToString(),styl,Color.white);
         if(Przycisk(SkokTrasyRect(),"SKOCZ",BraxGui.Ciemny,s))gracz.SkoczNaTorze();
         if(Przycisk(PrzerwijTraseRect(),"PRZERWIJ",BraxGui.Ciemny,s,.028f))Przerwij();
     }
@@ -216,7 +216,7 @@ public sealed class BraxMinigra : MonoBehaviour
         void Tekst(float y,float font,string text,Color color)
         {
             var styl=BraxGui.Styl(Mathf.RoundToInt(font*s),true,TextAnchor.MiddleCenter);
-            BraxGui.Napis(R(.025f,y,1.05f,font*1.55f),text,styl,color);
+            BraxObozPodpowiedzi.Tekst(R(.025f,y,1.05f,font*1.55f),text,styl,color);
         }
         BraxGui.Prostokat(safe,BraxGui.Ciemny);
         BraxGui.Zaokraglony(R(0,0,1.1f,.80f),.045f*s,BraxGui.Panel);
@@ -427,7 +427,7 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         Rect safe=BraxGui.BezpiecznyProstokat();
         var top=new Rect(Mathf.Min(safe.center.x-s*.46f,safe.xMax-s*1.38f),safe.yMin+s*.02f,s*.92f,s*.2f);
-        BraxGui.Pigulka(top,BraxGui.Panel);
+        if(BraxObozPodpowiedzi.Widoczne)BraxGui.Pigulka(top,BraxGui.Panel);
         var styl=BraxGui.Styl(Mathf.RoundToInt(s*.034f),true,TextAnchor.MiddleCenter);
         string naglowek=lina?BraxObozPlan.Gracz+"     ·     "+Mathf.Abs(PrzewagaLiny).ToString("0.00")+" m     ·     "+BraxObozPlan.Rywal:
             sanie?"PCHANIE SAŃ   ·   "+MetrySan.ToString("0.0")+" / 16 m":
@@ -446,18 +446,18 @@ public sealed class BraxMinigra : MonoBehaviour
                 "   ·   "+Mathf.Min(seria.cykle,1+proby/liczbaFaz)+"/"+seria.cykle+"   ·   CZYSTE "+czysteCykle;
             styl=BraxGui.Styl(Mathf.RoundToInt(s*.028f),true,TextAnchor.MiddleCenter);
         }
-        BraxGui.Napis(new Rect(top.x,top.y,top.width,s*.065f),naglowek,styl,BraxGui.Biel);
+        BraxObozPodpowiedzi.Tekst(new Rect(top.x,top.y,top.width,s*.065f),naglowek,styl,BraxGui.Biel);
         if(cofanieOpony || pozostaloObejscia>0f || KoniecOpony)
         {
             string opis=KoniecOpony?"SERIA ZAKOŃCZONA":cofanieOpony?CelSerii:"ZMIANA STRONY · ZACZEKAJ";
-            BraxGui.Napis(new Rect(top.x,top.y+s*.08f,top.width,s*.09f),opis,styl,cofanieOpony?BraxGui.Trafienie:BraxGui.Akcent);
+            BraxObozPodpowiedzi.Tekst(new Rect(top.x,top.y+s*.08f,top.width,s*.09f),opis,styl,cofanieOpony?BraxGui.Trafienie:BraxGui.Akcent);
             if(!KoniecOpony && Przycisk(new Rect(safe.xMax-s*.44f,safe.yMin+s*.02f,s*.25f,s*.08f),"PRZERWIJ",BraxGui.Ciemny,s,.028f))Przerwij();
             return;
         }
         if(odmowa||OdlozGryf)
         {
             string msg=OdlozGryf?"SERIA ZAKOŃCZONA":czasProby<.9f?"BRAK SIŁY":sanie?"SANIE ZATRZYMANE":"ODKŁADANIE CIĘŻARU";
-            BraxGui.Napis(new Rect(top.x,top.y+s*.08f,top.width,s*.09f),msg,styl,OdlozGryf?BraxGui.Akcent:BraxGui.Trafienie);
+            BraxObozPodpowiedzi.Tekst(new Rect(top.x,top.y+s*.08f,top.width,s*.09f),msg,styl,OdlozGryf?BraxGui.Akcent:BraxGui.Trafienie);
             return;
         }
         var bar=new Rect(top.x+s*.06f,top.y+s*.085f,top.width-s*.12f,s*.038f);
@@ -465,8 +465,8 @@ public sealed class BraxMinigra : MonoBehaviour
         if(!lina && !KoniecSan)
         {
             var celRuchu=new Rect(top.x,top.yMax,top.width,s*.055f);
-            BraxGui.Pigulka(celRuchu,BraxGui.Ciemny);
-            BraxGui.Napis(celRuchu,CelSerii,BraxGui.Styl(Mathf.RoundToInt(s*.026f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
+            if(BraxObozPodpowiedzi.Widoczne)BraxGui.Pigulka(celRuchu,BraxGui.Ciemny);
+            BraxObozPodpowiedzi.Tekst(celRuchu,CelSerii,BraxGui.Styl(Mathf.RoundToInt(s*.026f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
         }
         BraxGui.Prostokat(bar,BraxGui.Ciemny);
         string wskazowka = fazaRuszyla ? "W RUCHU" : NazwaFazy;
@@ -508,7 +508,7 @@ public sealed class BraxMinigra : MonoBehaviour
             if(!fazaRuszyla && !czystaFaza)wskazowka="ZMIEŃ RUCH · "+NazwaFazy;
             else if(!fazaRuszyla && proby>0 && postep<=0f)wskazowka="ZA PÓŹNO · "+NazwaFazy;
         }
-        BraxGui.Napis(new Rect(top.x,top.y+s*.13f,top.width,s*.055f),wskazowka,styl,BraxGui.Biel);
+        BraxObozPodpowiedzi.Tekst(new Rect(top.x,top.y+s*.13f,top.width,s*.055f),wskazowka,styl,BraxGui.Biel);
         if(KoniecLiny||KoniecSan)return;
         if(transport)
         {
@@ -713,11 +713,11 @@ public sealed class BraxMinigra : MonoBehaviour
     {
         var safe = BraxGui.BezpiecznyProstokat();
         var licznik = new Rect(safe.xMin + s * .03f, safe.yMin + s * .03f, s * .35f, s * .07f);
-        BraxGui.Napis(licznik, trafione + " / " + cel, BraxGui.Styl(Mathf.RoundToInt(s * .036f), true, TextAnchor.MiddleLeft), BraxGui.Biel);
+        BraxObozPodpowiedzi.Tekst(licznik, trafione + " / " + cel, BraxGui.Styl(Mathf.RoundToInt(s * .036f), true, TextAnchor.MiddleLeft), BraxGui.Biel);
         if (Przycisk(KoniecTarcz(safe,s),
                      "ZAKOŃCZ", BraxGui.Ciemny, s, .032f)) { Przerwij(); return; }
         if (Time.unscaledTime < komunikatDo)
-            BraxGui.Napis(new Rect(safe.xMin + s * .38f, safe.yMin + s * .03f, s * .44f, s * .07f),
+            BraxObozPodpowiedzi.Tekst(new Rect(safe.xMin + s * .38f, safe.yMin + s * .03f, s * .44f, s * .07f),
                 komunikat, BraxGui.Styl(Mathf.RoundToInt(s * .033f), true, TextAnchor.MiddleLeft),
                 komunikat == "DOBRZE!" ? BraxGui.Akcent : BraxGui.Trafienie);
         if (!tarcze) return;
@@ -725,12 +725,12 @@ public sealed class BraxMinigra : MonoBehaviour
         {
             float zostalo=Mathf.Max(0f,nastepny-Time.unscaledTime);
             string polecenie = NazwyCiosow[kombo[krok]]+" · "+zostalo.ToString("0.0")+" s";
-            BraxGui.Napis(new Rect(safe.xMin+s*.20f,safe.yMin+s*.11f,s*.85f,s*.06f),
+            BraxObozPodpowiedzi.Tekst(new Rect(safe.xMin+s*.20f,safe.yMin+s*.11f,s*.85f,s*.06f),
                 polecenie,BraxGui.Styl(Mathf.RoundToInt(s*.029f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
             var czas=new Rect(safe.xMin+s*.20f,safe.yMin+s*.18f,s*.85f,s*.018f);
             BraxGui.Prostokat(czas,BraxGui.Ciemny);
             BraxGui.Prostokat(new Rect(czas.x,czas.y,czas.width*Mathf.Clamp01(zostalo/SekundyPoleceniaTarcz),czas.height),BraxGui.Akcent);
-            BraxGui.Napis(new Rect(czas.x,czas.yMax+s*.01f,czas.width,s*.045f),
+            BraxObozPodpowiedzi.Tekst(new Rect(czas.x,czas.yMax+s*.01f,czas.width,s*.045f),
                 trafienieOkna?"TRAFIONE · CZEKAJ NA NASTĘPNY":"NACIŚNIJ PODŚWIETLONY PRZYCISK",
                 BraxGui.Styl(Mathf.RoundToInt(s*.024f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
         }
@@ -763,7 +763,7 @@ public sealed class BraxMinigra : MonoBehaviour
     static bool Przycisk(Rect r, string napis, Color kolor, float s, float rozmiar = .042f)
     {
         BraxGui.Pigulka(r, kolor);
-        BraxGui.Napis(r, napis, BraxGui.Styl(Mathf.RoundToInt(s * rozmiar), true, TextAnchor.MiddleCenter), BraxGui.Biel);
+        BraxObozPodpowiedzi.Klawisz(r, napis, BraxGui.Styl(Mathf.RoundToInt(s * rozmiar), true, TextAnchor.MiddleCenter), BraxGui.Biel);
         return BraxDotyk.Klik(r);   // jedno stuknięcie = jedno naciśnięcie (IMGUI dostaje dotyk na Androidzie)
     }
 
@@ -772,6 +772,7 @@ public sealed class BraxMinigra : MonoBehaviour
         if (!aktywna || (gracz && gracz.Paused)) return;
         float s = Mathf.Min(Screen.width, Screen.height);
         if(rodzaj==Rodzaj.Dobor){RysujWybor();return;}
+        BraxObozPodpowiedzi.Rysuj(this);
         if(rodzaj==Rodzaj.Trasa){RysujTrase(s);return;}
         if(rodzaj==Rodzaj.Seria){RysujSerie(s);return;}
         if (rodzaj == Rodzaj.Tarcze) { RysujTarcze(s); return; }
@@ -783,13 +784,13 @@ public sealed class BraxMinigra : MonoBehaviour
         for (int r = Mathf.RoundToInt(s * .05f) - 2; r >= Mathf.RoundToInt(s * .028f) && BraxGui.Szerokosc(tytul, tytulSt) > tytulW; r -= 2)
             tytulSt = BraxGui.Styl(r, true, TextAnchor.MiddleCenter);
         var maly = BraxGui.Styl(Mathf.RoundToInt(s * .032f), false, TextAnchor.MiddleCenter);
-        BraxGui.Zaokraglony(panel, s * .035f, BraxGui.Panel);
-        BraxGui.Napis(new Rect(panel.x + s * .26f, panel.y + s * .015f, tytulW, s * .07f), tytul, tytulSt, BraxGui.Biel);
+        if(BraxObozPodpowiedzi.Widoczne)BraxGui.Zaokraglony(panel, s * .035f, BraxGui.Panel);
+        BraxObozPodpowiedzi.Tekst(new Rect(panel.x + s * .26f, panel.y + s * .015f, tytulW, s * .07f), tytul, tytulSt, BraxGui.Biel);
         string stan = rodzaj == Rodzaj.Sila ? "UDERZENIA " + trafione + " · " + Mathf.Max(0f, 6f - (Time.unscaledTime - poczatek)).ToString("0.0") + " s"
                     : "TRAFIONE " + trafione + " / " + proby + " z " + cel;
-        BraxGui.Napis(new Rect(panel.x, panel.y + s * .085f, panel.width, s * .05f), stan, maly, BraxGui.Szary);
+        BraxObozPodpowiedzi.Tekst(new Rect(panel.x, panel.y + s * .085f, panel.width, s * .05f), stan, maly, BraxGui.Szary);
         if (Time.unscaledTime < komunikatDo)
-            BraxGui.Napis(new Rect(panel.x, panel.y + s * .14f, panel.width, s * .07f), komunikat, duzy,
+            BraxObozPodpowiedzi.Tekst(new Rect(panel.x, panel.y + s * .14f, panel.width, s * .07f), komunikat, duzy,
                 komunikat == "DOBRZE!" ? BraxGui.Akcent : BraxGui.Trafienie);
 
         float by = Kompakt ? Screen.height - s * .19f : panel.y + panel.height - s * .2f;
@@ -819,10 +820,10 @@ public sealed class BraxMinigra : MonoBehaviour
         }
         else
         {
-            if (polecenie >= 0) BraxGui.Napis(new Rect(panel.x, panel.y + s * .21f, panel.width, s * .08f), "TRENER: " + Polecenia[polecenie], duzy, BraxGui.Biel);
+            if (polecenie >= 0) BraxObozPodpowiedzi.Tekst(new Rect(panel.x, panel.y + s * .21f, panel.width, s * .08f), "TRENER: " + Polecenia[polecenie], duzy, BraxGui.Biel);
             float w = (panel.width - s * .1f) / 4f;
             for (int i = 0; i < 4; i++)
-                if (Przycisk(new Rect(panel.x + s * .05f + i * w, by + s * .02f, w - s * .02f, s * .12f), Polecenia[i], BraxGui.SzkloMocne, s, .034f) && polecenie >= 0) Ocen(i);
+                if (Przycisk(new Rect(panel.x + s * .05f + i * w, by + s * .02f, w - s * .02f, s * .12f), Polecenia[i], i==polecenie?BraxGui.AkcentCiemny:BraxGui.SzkloMocne, s, .034f) && polecenie >= 0) Ocen(i);
         }
         if (Przycisk(new Rect(panel.x + panel.width - s * .25f, panel.y + s * .025f, s * .22f, s * .06f), "PRZERWIJ", BraxGui.Ciemny, s, .028f)) Przerwij();
     }

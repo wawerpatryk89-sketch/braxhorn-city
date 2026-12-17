@@ -22,9 +22,9 @@ class CampfireOverlay(unittest.TestCase):
         self.assertIn("if(scenaDnia==Scena.PokazWynikow)return;", before)
         self.assertIn("PrzejscieNocne();", before)
         self.assertNotIn("BraxGui.", before)
-        for token in ("PolecenieDnia();", "rozmowy.Napis", "rozmowy.PrzydzialTeraz", "Status()"):
-            self.assertNotIn(token, before)
-            self.assertIn(token, after)
+        self.assertIn("PolecenieDnia();", after)
+        for token in ("rozmowy.Napis", "rozmowy.PrzydzialTeraz", "Status()", "BraxGui.Napis"):
+            self.assertNotIn(token, gui)
 
     def test_coach_gestures_and_camera_do_not_depend_on_visible_captions(self):
         gesture = source("BraxObozTrener").split("voidGestRozmowy(floatdt)", 1)[1].split("voidDzienLigi(", 1)[0]
@@ -40,11 +40,12 @@ class CampfireOverlay(unittest.TestCase):
     def test_touch_and_sports_hud_hide_during_the_film_but_pause_remains_available(self):
         touch = source("../Claude/BraxTouchControls").split("voidOnGUI(){", 1)[1]
         sports = source("../Claude/Runtime/BraxSportHud").split("voidOnGUI(){", 1)[1]
-        guard = "if(rezyserObozu&&rezyserObozu.FilmWieczoru)return;"
+        guard = "if(rezyserObozu&&rezyserObozu.FilmDnia)return;"
         self.assertLess(touch.index("menu.Rysuj(player);"), touch.index(guard))
         self.assertLess(touch.index(guard), touch.index("Hud();"))
-        self.assertLess(sports.index(guard), sports.index("GUI.Label("))
-        self.assertIn("trener.FilmWieczoru", source("BraxStatystykiHud"))
+        self.assertLess(sports.index("if(rezyserObozu)return;"), sports.index("GUI.Label("))
+        self.assertIn("trener.FilmDnia", source("BraxStatystykiHud"))
+        self.assertIn("FilmDnia=>FilmPoranka||FilmOdprawy||FilmWieczoru", source("BraxObozTrenerDzien"))
         self.assertIn("walka.gracz.ProwadzonyPrzezLige=true;", source("BraxObozLigaDzien"))
         self.assertIn("zawodnik.gracz.ProwadzonyPrzezLige", source("BraxObozPlanHud"))
         self.assertIn("if(gracz&&gracz.BlokadaObozu)return;", source("BraxObozPrzyciski"))

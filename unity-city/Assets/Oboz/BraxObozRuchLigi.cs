@@ -24,6 +24,8 @@ public sealed class BraxObozRuchLigi
     readonly Quaternion[] odpObroty;
     readonly Transform[,] konczyny=new Transform[4,4];
     readonly Transform biodra,plecy,glowa;
+    Vector3 odPrzesuniecia;
+    Quaternion odKierunku;
     const float Blend=.14f;
     string akcja;
     float czas,przejscie=Blend;
@@ -96,6 +98,8 @@ public sealed class BraxObozRuchLigi
 
     void Zapamietaj()
     {
+        odPrzesuniecia=model.localPosition;
+        odKierunku=model.localRotation;
         for(int i=0;i<stawy.Length;i++)
         {
             odPozycji[i]=stawy[i].localPosition;
@@ -135,6 +139,14 @@ public sealed class BraxObozRuchLigi
         bool lokomocja=cykle.TryGetValue(id,out var gait);
         model.localRotation=(lokomocja?gait:cykle[BraxObozCyklKroku.Rest]).Facing;
         model.localPosition=lokomocja?gait.Offset(t/clip.length):Vector3.zero;
+        // Root-motion compensation and the hips must crossfade together.
+        // Dropping the previous offset in one frame made the torso jump.
+        if(przejscie<Blend)
+        {
+            float w=Mathf.SmoothStep(0f,1f,przejscie/Blend);
+            model.localPosition=Vector3.Lerp(odPrzesuniecia,model.localPosition,w);
+            model.localRotation=Quaternion.Slerp(odKierunku,model.localRotation,w);
+        }
         model.localScale=skala;
         return true;
     }
@@ -156,7 +168,9 @@ public sealed class BraxObozRuchLigi
         if(speed<.05f)return Spoczynek(dt);
         if(KrokReakcji(dt))return true;
         gardaDo=Mathf.Max(0f,gardaDo-Mathf.Max(0f,dt));
-        float limit=(Mathf.Max(.5f,ChodMs)+Mathf.Max(2.5f,BiegMs))*.5f;
+        // Match the exploration controller. A long running stride must not
+        // keep a runner walking beyond the walk sampler's 2x ceiling.
+        float limit=Mathf.Min(ChodMs*1.85f,(ChodMs+BiegMs)*.5f);
         string id=speed>limit+(akcja==BraxObozCyklKroku.Run?-.15f:.15f)?BraxObozCyklKroku.Run:BraxObozCyklKroku.Walk;
         if(akcja!=id)
         {
@@ -257,10 +271,17 @@ public sealed class BraxObozRuchLigi
         Vector3 footL=konczyny[0,2].position,footR=konczyny[1,2].position;
         biodra.position=Vector3.Lerp(hipsSit,hipsLie,recline)+up*(.002f*K*Mathf.Sin(oddech*1.6f));
         biodra.rotation=orientation*Quaternion.Inverse(source)*biodra.rotation;
-        // The chest is supported by the mattress while lying and leans only
-        // slightly forward while seated. This is the same two-bone IK used
-        // by the camp's dining guests, with lengths measured on this rig.
-        BraxObozPosilek.Celuj(plecy,glowa,Vector3.Lerp(up+face*.06f,-forward,recline));
+        // During bed exit, lead with the head before unloading the pelvis.
+        // Weight on the edge transfers to the feet before the final lift.
+        float transfer=seat.lie?4f*weight*(1f-weight):0f;
+        float torso=seat.lie?Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.12f,1f,recline)):0f;
+        Vector3 upright=up+face*(.06f+.48f*transfer);
+        BraxObozPosilek.Celuj(plecy,glowa,Vector3.Slerp(upright,-forward,torso));
+        if(seat.lie)
+        {
+            float lead=4f*recline*(1f-recline);
+            glowa.rotation=Quaternion.AngleAxis(lead*10f+transfer*6f,side)*glowa.rotation;
+        }
         if(seat.lie&&gest>0f)
             glowa.rotation=Quaternion.AngleAxis(gest*9f,side)*glowa.rotation;
         for(int i=0;i<2;i++)
@@ -274,7 +295,14 @@ public sealed class BraxObozRuchLigi
             footSit.y=ankleY;
             Vector3 footLie=surface+forward*((thighLength+shinLength)*.96f)+right*(sign*Mathf.Max(hipWidth*.6f,.09f*K));
             footLie.y=surface.y+.09f*K;
-            Vector3 target=Vector3.Lerp(footSit,footLie,recline);
+            // Swing the feet clear of the mattress before lowering them.
+            float swing=seat.lie?Mathf.SmoothStep(0f,1f,Mathf.Clamp01(recline*1.38f-i*.075f)):0f;
+            Vector3 target=Vector3.Lerp(footSit,footLie,swing);
+            if(seat.lie)
+            {
+                target.y=Mathf.Lerp(footSit.y,footLie.y,Mathf.SmoothStep(0f,1f,recline*2.7f));
+                if(weight<1f)target=Vector3.Lerp(i==0?footL:footR,footSit,weight);
+            }
             BraxObozPosilek.Ustaw(thigh,knee,foot,target,
                 Vector3.Lerp(face,up,recline)+side*(sign*.10f));
             BraxObozPosilek.Celuj(foot,konczyny[i,3],Vector3.Lerp(face-up*.12f,forward+up*.35f,recline));
@@ -284,6 +312,15 @@ public sealed class BraxObozRuchLigi
             var wrist=konczyny[arm,2];var finger=konczyny[arm,3];
             Vector3 palm=Vector3.Lerp(face-side*(sign*.6f),-forward-right*(sign*.4f),recline);
             Vector3 at=Vector3.Lerp(handSit,handLie,recline);
+            if(seat.lie)
+            {
+                float support=Mathf.SmoothStep(0f,1f,(1f-recline)*3f)*
+                    Mathf.SmoothStep(0f,1f,(recline+.08f)*2.4f);
+                var brace=Vector3.Lerp(seated,surface,recline)+side*(sign*(hipWidth*.64f+.12f*K))
+                    -face*(.085f*K)+up*.065f*K;
+                at=Vector3.Lerp(at,brace,support);
+                palm=Vector3.Slerp(palm,face,support);
+            }
             if(seat.lie && gest>0f && i==reka)
             {
                 // Aim the knuckle, not the wrist, at the near brow. Approach

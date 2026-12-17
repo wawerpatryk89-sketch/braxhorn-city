@@ -81,6 +81,18 @@ static class CampScheduleSimulation
                 Check(run.Select(x => x.pas).Distinct().Count() == run.Length && run.All(x => x.pas >= 0 && x.pas < 4), "distinct valid lanes");
             }
             Check(all.Select(x => x.uczestnik).OrderBy(x => x).SequenceEqual(Enumerable.Range(0, 10)), "every athlete runs exactly once daily");
+            for(int who=0;who<10;who++)
+            {
+                var roles=Enumerable.Range(0,3).Select(h=>BraxObozHarmonogram.Rola(day,h,who)).ToArray();
+                Check(roles.Distinct().Count()==3&&!roles.Contains(BraxObozHarmonogram.RolaSerii.Brak),"three actual roles, no idle athlete");
+                for(int h=0;h<3;h++)
+                {
+                    bool runs=BraxObozHarmonogram.SeriaBiegu(day,h).Any(x=>x.uczestnik==who);
+                    Check(runs==(roles[h]==BraxObozHarmonogram.RolaSerii.Tor),"exact roster on track");
+                    bool upNext=BraxObozHarmonogram.SeriaBiegu(day,(h+1)%3).Any(x=>x.uczestnik==who);
+                    Check(upNext==(roles[h]==BraxObozHarmonogram.RolaSerii.Nogi),"second group warms up before running");
+                }
+            }
             foreach (var run in all)
             {
                 if (previousLanes.TryGetValue(run.uczestnik, out int lane)) Check(lane != run.pas, "athlete changes lanes each day");

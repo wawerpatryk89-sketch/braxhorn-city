@@ -244,7 +244,7 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
     Func<bool> rozpocznij;
     Profil profil;
     int dzien,oboz,zawodnik,poKlatce;
-    bool czekaNaPuszczenie;
+    bool czekaNaPuszczenie,pokazKarte;
     Vector2 przewiniecie;
     GUIStyle naglowek,tekst,etykieta,przycisk,marka;
     int font=-1;
@@ -265,7 +265,7 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
         if(!inst)inst=player.gameObject.AddComponent<BraxObozInstrukcja>();
         inst.enabled=true;inst.zrodlo=wlasciciel;inst.gracz=player;inst.profil=opis;inst.rozpocznij=start;
         inst.dzien=BraxObozPlan.Dzien;inst.oboz=BraxObozPlan.Oboz;inst.zawodnik=BraxObozPlan.Liga.zawodnik;
-        inst.czekaNaPuszczenie=false;inst.przewiniecie=Vector2.zero;
+        inst.pokazKarte=false;inst.czekaNaPuszczenie=false;inst.przewiniecie=Vector2.zero;
         return true;
     }
 
@@ -331,6 +331,33 @@ public sealed class BraxObozInstrukcja : MonoBehaviour
         if(profil==null || !gracz || gracz.Paused)return;
         int oldDepth=GUI.depth;GUI.depth=-20;
         var safe=BraxGui.BezpiecznyProstokat();var r=Karta(safe);
+        if(!pokazKarte)
+        {
+            float bok=Mathf.Clamp(Mathf.Min(r.width,r.height)*.15f,44f,80f);
+            float krok=Mathf.Min(r.width*.32f,bok*1.55f);
+            int decyzja=-1;
+            for(int i=0;i<3;i++)
+            {
+                var pole=new Rect(r.center.x+(i-1)*krok-bok*.5f,r.yMax-bok,bok,bok);
+                var kolor=GUI.color;
+                GUI.color=i==2?Zloto:Atrament;
+                GUI.DrawTexture(pole,BraxIkony.Kolo);
+                GUI.color=Papier;
+                float marg=bok*.17f;
+                GUI.DrawTexture(new Rect(pole.x+marg,pole.y+marg,bok-2*marg,bok-2*marg),
+                    i==0?BraxIkony.Wroc:i==1?BraxIkony.Info:BraxIkony.Skok);
+                GUI.color=kolor;
+                if(GUI.Button(pole,GUIContent.none,GUIStyle.none))decyzja=i;
+            }
+            GUI.depth=oldDepth;
+            if(!czekaNaPuszczenie)
+            {
+                if(decyzja==0)Wroc();
+                else if(decyzja==1)pokazKarte=true;
+                else if(decyzja==2)Zaczynam();
+            }
+            return;
+        }
         float pad=Mathf.Clamp(r.width*.035f,14f,32f);
         int px=Mathf.Clamp(Mathf.RoundToInt(Mathf.Min(r.width*.038f,r.height*.046f)),13,34);Style(px);
         Prostokat(new Rect(0,0,Screen.width,Screen.height),new Color(.025f,.025f,.02f,.72f));

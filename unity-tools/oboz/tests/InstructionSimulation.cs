@@ -54,8 +54,9 @@ namespace UnityEngine
         public static GUISkin skin=new GUISkin();
         public static readonly List<Rect> buttons=new List<Rect>();
         public static void DrawTexture(Rect r,Texture2D t){}
-        public static void Label(Rect r,string text,GUIStyle style){}
-        public static bool Button(Rect r,GUIContent text,GUIStyle style){buttons.Add(r);return false;}
+        public static int labels,click=-1;
+        public static void Label(Rect r,string text,GUIStyle style){labels++;}
+        public static bool Button(Rect r,GUIContent text,GUIStyle style){buttons.Add(r);return buttons.Count-1==click;}
         public static Vector2 BeginScrollView(Rect r,Vector2 p,Rect area)=>p;
         public static void EndScrollView(){}
     }
@@ -85,6 +86,8 @@ public static class BraxObozPlan
 public sealed class BraxLigaTabela {public int zawodnik;public int N=10,formatTurnieju=2;}
 public static class BraxStatystyki {public static int CelDrazka=8;}
 public static class BraxSport {public static int messages;public static void Pokaz(string text,float duration){messages++;}}
+public static class BraxIkony
+{public static readonly Texture2D Kolo=new Texture2D(),Info=new Texture2D(),Wroc=new Texture2D(),Skok=new Texture2D();}
 public static class BraxGui
 {public static Rect safe=new Rect(0,0,1280,720);public static Rect BezpiecznyProstokat()=>safe;}
 public sealed class BraxObozTrainingStation : MonoBehaviour
@@ -191,7 +194,10 @@ static class InstructionSimulation
             var r=BraxObozInstrukcja.Karta(BraxGui.safe);
             Test(r.x>=BraxGui.safe.x&&r.y>=BraxGui.safe.y&&r.xMax<=BraxGui.safe.xMax&&r.yMax<=BraxGui.safe.yMax,"paper remains inside safe area "+size);
             BraxObozInstrukcja.Przed(source,player,BraxObozInstrukcja.Typ.Worki,()=>true);
-            GUI.buttons.Clear();Call(card,"OnGUI");
+            GUI.buttons.Clear();GUI.labels=0;GUI.click=1;Call(card,"OnGUI");
+            Test(GUI.labels==0&&GUI.buttons.Count==3&&GUI.buttons.All(b=>b.height>=40&&b.x>=r.x&&b.xMax<=r.xMax&&b.y>=r.y&&b.yMax<=r.yMax),"icons only until info tap "+size);
+            GUI.buttons.Clear();GUI.click=-1;Call(card,"OnGUI");
+            Test(GUI.labels>3,"information only on request "+size);
             Test(GUI.buttons.Count==3&&GUI.buttons.All(b=>b.x>=r.x&&b.y>=r.y&&b.xMax<=r.xMax&&b.yMax<=r.yMax&&b.height>=40f),"three readable action buttons inside card "+size);
             card.Wroc();
         }

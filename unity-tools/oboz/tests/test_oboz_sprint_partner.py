@@ -17,7 +17,7 @@ def between(src, start, end):
 class SprintPartner(unittest.TestCase):
     def test_start_line_can_offer_sprint_without_interrupting_the_circuit(self):
         race = source("Wyscig")
-        context = between(race, "public string Kontekst(", "static Quaternion UstawOs")
+        context = between(race, "public string Kontekst(", "public bool Wykonaj(")
         self.assertIn("(sprint&&Liga?!Liga.PartnerDostepnyDoSprintu:nyxa.Przejeta)", context)
         self.assertNotIn("PrzygotujPartneraDoInterakcji", context)
         rule = between(source("Liga"), "internal bool PartnerDostepnyDoSprintu", "internal void WznowPartnera")
@@ -32,7 +32,7 @@ class SprintPartner(unittest.TestCase):
         action = between(race, "public bool Wykonaj(", "public bool RozpocznijSerieDnia")
         for check in ("Kontekst(p)", "BraxObozInstrukcja.Przed(", "MaEnergie()"):
             self.assertLess(action.index(check), action.index("RozpocznijBieg("))
-        start = between(race, "bool RozpocznijBieg(", "void Ustaw(")
+        start = between(race, "bool RozpocznijBieg(", "static AudioClip Ton(")
         self.assertIn("if(sprint&&Liga){if(!Liga.PartnerDostepnyDoSprintu)returnfalse;"
                       "if(nyxa.ProwadzonyPrzezLige){partnerZObwodu=numeryStarterow[1];"
                       "Liga.PrzygotujPartneraDoInterakcji();}}", start)
@@ -43,8 +43,8 @@ class SprintPartner(unittest.TestCase):
         race = source("Wyscig")
         self.assertIn("if(aktywny==this)Zwolnij(false)", race)
         release = between(race, "void Zwolnij(bool meta)", "static Rect Wyjscie")
-        self.assertLess(release.index("BraxObozPlan.Wyscig(proba)"), release.index("nyxa.OddajBieg(sprint)"))
-        self.assertLess(release.index("nyxa.OddajBieg(sprint)"), release.index("WznowObwodPartnera()"))
+        self.assertLess(release.index("BraxObozPlan.Wyscig(proba)"), release.index("nyxa.OddajBieg(false)"))
+        self.assertLess(release.index("nyxa.OddajBieg(false)"), release.index("WznowObwodPartnera()"))
         restore = between(race, "void WznowObwodPartnera()", "void Zwolnij(bool meta)")
         self.assertIn("if(partnerZObwodu>=0&&Liga)Liga.WznowPartneraPoSprincie(partnerZObwodu);", restore)
         self.assertIn("partnerZObwodu=-1;", restore)
@@ -70,7 +70,7 @@ class SprintPartner(unittest.TestCase):
         self.assertIn("else if(CzekamyNaMete)tekst=Oczekiwanie;", race)
         prompt = between(race, "bool CzekamyNaMete", "void RysujOkrazenie(")
         self.assertIn("(zapis||!proba.MaGracza&&odnotowaneMety>0)&&!proba.Koniec&&!proba.Limit", prompt)
-        self.assertIn('proba.Koniec||proba.Limit?"ZAKOŃCZ":"PRZERWIJ"', prompt)
+        self.assertIn("BraxIkony.Wroc,Potwierdzenie?BraxGui.Trafienie", prompt)
         self.assertIn("if(CzekamyNaMete&&!Potwierdzenie){potwierdzPrzerwanieDo="
                       "Time.unscaledTime+3f;return;}Zwolnij(zapis);", prompt)
         self.assertIn("aktywny.Zwolnij(false)", race)
@@ -89,7 +89,7 @@ class SprintPartner(unittest.TestCase):
 
     def test_retry_of_a_partial_daily_heat_does_not_charge_a_finisher_twice(self):
         race = source("Wyscig")
-        start = between(race, "bool RozpocznijBieg(", "void Ustaw(")
+        start = between(race, "bool RozpocznijBieg(", "static AudioClip Ton(")
         self.assertIn("if(seriaPlanu&&BraxObozPlan.Liga.UkonczylProbe(biegacz.Uczestnik,"
                       "BraxLigaTabela.Proba.Petla,BraxObozPlan.Dzien))biegacz.WynikZapisany=true;", start)
         self.assertIn("odnotowaneMety=0;potwierdzPrzerwanieDo=0f;", start)

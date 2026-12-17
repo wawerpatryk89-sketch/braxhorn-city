@@ -88,11 +88,10 @@ static partial class DialogueSimulation
         Test(pit.TempoPodejscia>boxer.TempoPodejscia&&pit.OpoznienieAtaku(true)<boxer.OpoznienieAtaku(true)&&
             pit.PreferujeUnik&&!boxer.PreferujeUnik&&pit.LubiCombo&&!boxer.LubiCombo,"provocateur and controlled professional make different tactical choices");
 
-        var c=Create();Drain(c);Test(c.league.Rozmowy==c.conversation,"explicit league binding");
+        var c=Create();Test(c.league.Rozmowy==c.conversation,"explicit league binding");
         c.conversation.Pobudka(c.trainer,c.league,c.player);
         var wake=Lines(c);
-        Test(wake.Count(x=>x.speaker>=0)==10,"wake-up actually invokes every athlete profile");
-        Test(wake.Any(x=>x.coach&&x.text.Contains("Piąta. Wstawać.")),"coach's own wake-up text follows existing voices");
+        Test(!wake.Any()&&AudioSource.starts.Count==0,"alarm only, no replies in the cabin");
         int voices=AudioSource.starts.Count;c.conversation.Pobudka(c.trainer,c.league,c.player);Tick(c,3);
         c.conversation.RozpocznijZbiorke(c.trainer,c.league,c.player);
         var brief=Lines(c);

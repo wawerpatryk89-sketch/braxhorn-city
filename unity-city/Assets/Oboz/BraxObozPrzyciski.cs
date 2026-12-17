@@ -48,6 +48,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
     {
         if(gracz && gracz.BlokadaObozu)return true;
         if (BraxObozTrener.Rezyser&&BraxObozTrener.Rezyser.ZajmujePoleDnia(p))return true;
+        if (BraxObozPodpowiedzi.Dotyk(p))return true;
         if (Zaslona) return true;
         if (BraxMinigra.TarczeTrwaja) return BraxMinigra.DotykTarcz(p);
         if (BraxMinigra.TrasaTrwa) return BraxMinigra.DotykTrasy(p);
@@ -89,12 +90,8 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         var c0 = GUI.color; GUI.color = new Color(.02f, .03f, .02f, 1f);
         GUI.DrawTexture(new Rect(0f, 0f, W, H), Texture2D.whiteTexture); GUI.color = c0;
         string blad = zawodnik ? zawodnik.Blad : "";
-        string tytul = string.IsNullOrEmpty(blad) ? "WCZYTUJĘ ZAWODNIKÓW" : "BŁĄD DANYCH BRAXA";
-        int kropki = 1 + (int)(Time.unscaledTime * 2.5f) % 3;
-        string opis = !string.IsNullOrEmpty(blad) ? blad
-            : (zawodnik && zawodnik.Gotowy ? BraxObozPlan.Gracz+" ✓ · "+BraxObozPlan.Rywal : BraxObozPlan.Gracz+" · "+BraxObozPlan.Rywal) + new string('.', kropki);
-        BraxGui.Napis(new Rect(0f, H * .40f, W, sk * .08f), tytul, BraxGui.Styl(Mathf.RoundToInt(sk * .052f), true, TextAnchor.MiddleCenter), BraxGui.Akcent);
-        BraxGui.Napis(new Rect(W * .1f, H * .40f + sk * .09f, W * .8f, sk * .07f), opis, BraxGui.Styl(Mathf.RoundToInt(sk * .03f), true, TextAnchor.MiddleCenter, true), BraxGui.Biel);
+        if(!string.IsNullOrEmpty(blad))
+            BraxGui.Napis(new Rect(W*.1f,H*.4f,W*.8f,sk*.12f),blad,BraxGui.Styl(Mathf.RoundToInt(sk*.03f),true,TextAnchor.MiddleCenter,true),BraxGui.Biel);
     }
 
     void Update()
@@ -116,7 +113,7 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
         // 2.12 noc (film IMG_3339): zanim Brax z Areny był gotowy, pokazywały się stare przyciski miasta (pięść, but, skok).
         // Obóz ma tylko własne przyciski walki — stare nigdy.
         BraxTouchControls.WlasneCiosy = true;
-        BraxTouchControls.BezJoysticka = BraxObozBieznia.Trwa || BraxObozWyscig.NaprzemienneSterowanie ||
+        BraxTouchControls.BezJoysticka = BraxObozBieznia.Trwa || BraxObozWyscig.OwalAktywny ||
             !BraxObozWyscig.Trwa && (ring || BraxMinigra.Dobiera || BraxMinigra.SeriaTrwa || BraxObozCwiczenie.Trwa || BraxObozWahadlo.Trwa);
         if (!aktywne) return;
         Uklad();
@@ -331,24 +328,42 @@ public sealed class BraxObozPrzyciski : MonoBehaviour
                 BraxGui.Kolo(c,r,BraxIkony.Kolo,wc||ready?new Color(.04f,.46f,.18f,.94f):new Color(.018f,.074f,.053f,.92f));
                 BraxGui.Kolo(c,r,BraxIkony.PierscienCienki,wc||ready?BraxGui.Akcent:gold);
                 BraxGui.Kolo(c,r*.9f,BraxIkony.PierscienCienki,new Color(.38f,.9f,.46f,.42f));
-                string label=b==Garda&&low?"NISKO":Napisy[b];
-                float size=label.Length>=5?.38f:label.Length==1?.88f:.70f;
-                BraxGui.Napis(new Rect(c.x-r,c.y-r,2f*r,2f*r),label,
-                    BraxGui.Styl(Mathf.RoundToInt(r*size),true,TextAnchor.MiddleCenter),b==Combo&&!ready?BraxGui.Szary:BraxGui.Biel);
+                if(BraxObozPodpowiedzi.Widoczne)
+                {
+                    string label=b==Garda&&low?"NISKO":Napisy[b];
+                    float size=label.Length>=5?.38f:label.Length==1?.88f:.70f;
+                    BraxGui.Napis(new Rect(c.x-r,c.y-r,2f*r,2f*r),label,
+                        BraxGui.Styl(Mathf.RoundToInt(r*size),true,TextAnchor.MiddleCenter),b==Combo&&!ready?BraxGui.Szary:BraxGui.Biel);
+                }
+                else if(b==Lewo||b==Prawo)
+                {
+                    var m=GUI.matrix;GUIUtility.RotateAroundPivot(b==Lewo?-90f:90f,c);
+                    BraxGui.Kolo(c,.54f*r,BraxIkony.Skok,BraxGui.Biel);GUI.matrix=m;
+                }
+                else
+                {
+                    var icon=noga?BraxIkony.But:b==Garda?BraxIkony.Pierscien:b==Chwyt?BraxIkony.Dlon:
+                        b==Unik?BraxIkony.Wroc:BraxIkony.Piesc;
+                    BraxGui.Kolo(c+(b==Garda&&low?Vector2.up*.24f*r:Vector2.zero),r*.47f,icon,b==Combo&&!ready?BraxGui.Szary:BraxGui.Biel);
+                    int count=b==Combo?3:b==P2||b==K2?2:reka||noga?1:0;
+                    for(int j=0;j<count;j++)BraxGui.Kolo(c+new Vector2((j-(count-1)*.5f)*r*.26f,.59f*r),r*.084f,BraxIkony.Kolo,gold);
+                }
                 continue;
             }
             BraxGui.PrzyciskKolowy(c, r, null, wc, akcent, .95f);
             if (reka || noga)
             {
                 BraxGui.Kolo(c + Vector2.up * (.24f*r), .46f*r, reka ? BraxIkony.Piesc : BraxIkony.But, wc ? akcent : BraxGui.Biel);
-                string sila = b == P1 || b == K1 ? "LEKKI" : "MOCNY";
-                BraxGui.Napis(new Rect(c.x-r,c.y+.17f*r,2f*r,.55f*r),sila,
-                    BraxGui.Styl(Mathf.RoundToInt(r*.36f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
+                int n=b==P1||b==K1?1:2;
+                for(int j=0;j<n;j++)
+                    BraxGui.Kolo(c+new Vector2((j-(n-1)*.5f)*.32f*r,.42f*r),.10f*r,BraxIkony.Kolo,BraxGui.Biel);
             }
             else
             {
-                var st = BraxGui.Styl(Mathf.RoundToInt(r * (Napisy[b].Length > 4 ? .33f : .52f)), true, TextAnchor.MiddleCenter);
-                BraxGui.Napis(new Rect(c.x-r,c.y-r,2f*r,2f*r),Napisy[b],st,BraxGui.Biel);
+                var znak=b==Chwyt?BraxIkony.Dlon:b==Garda?BraxIkony.Pierscien:
+                    b==Unik?BraxIkony.Wroc:BraxIkony.Piesc;
+                BraxGui.Kolo(c,.53f*r,znak,wc?akcent:BraxGui.Biel);
+                if(b==Combo)BraxGui.Kolo(c,.74f*r,BraxIkony.PierscienCienki,BraxGui.Akcent);
             }
         }
     }

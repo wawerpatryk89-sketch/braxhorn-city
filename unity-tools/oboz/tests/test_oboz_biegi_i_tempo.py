@@ -34,8 +34,11 @@ class TrackAndRhythm(unittest.TestCase):
         # Ownership contract only; projection and bounded angle transitions
         # execute the production helper in test_oboz_camera_math.py.
         self.assertIn("followHeading?Turn(direction,desired,dt)", src("Oboz/BraxObozKadr"))
-        for token in ["nyxa.ZajmijBieg()", "nyxa.OddajBieg(sprint)",
-                      "Ustaw(0,proba.Gracz", "Ustaw(1,proba.Rywal", "if(gracz.Paused)return;"]:
+        self.assertNotIn("gracz.TravelTo(",race)
+        self.assertEqual(race.count("if(zbieranie){ZbierzStarterow(dt);return;}"),2)
+        self.assertLess(race.index("proba.NaLinii(naMiejscu,dt)"),race.index("zbieranie=false;SygnalStartu()"))
+        for token in ["nyxa.ZajmijBieg()", "nyxa.OddajBieg(false)",
+                      "UstawStartera(i,dt)", "proba.FazaStartu", "syrena.Pause()", "if(gracz.Paused)return;"]:
             self.assertIn(token, race)
         for method in ["Steruj", "Pauza", "Przerwij"]:
             self.assertIn("BraxObozWyscig." + method, src("BraxGymPlayer"))
@@ -53,7 +56,9 @@ class TrackAndRhythm(unittest.TestCase):
         self.assertIn("proba.Aktualizuj(dt,0)",oval)
         self.assertIn("if(zbieranie){ZbierzStarterow(dt);return;}",oval)
         self.assertNotIn("ruch.",oval)
-        self.assertIn("NaprzemienneSterowanie",src("Oboz/BraxObozPrzyciski"))
+        self.assertIn("OwalAktywny",src("Oboz/BraxObozPrzyciski"))
+        self.assertIn("OwalAktywny=>aktywny&&!aktywny.sprint;",race)
+        self.assertIn("NaprzemienneSterowanie=>OwalAktywny&&aktywny.proba!=null&&aktywny.proba.MaGracza",race)
 
     def test_climb_is_driven_by_accepted_hands(self):
         rope = src("Oboz/BraxObozCwiczenie")

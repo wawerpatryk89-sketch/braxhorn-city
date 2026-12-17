@@ -729,11 +729,12 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     void OnGUI()
     {
         if (aktywnaSeria != this || !gracz || gracz.Paused || skonczone) return;
+        BraxObozPodpowiedzi.Rysuj(this);
         var r = BraxGui.BezpiecznyProstokat();
         float h = Mathf.Min(Screen.height,Screen.width);
         if(tryb==Tryb.Refleks)
         {
-            BraxGui.Napis(new Rect(r.xMin+h*.03f,r.yMin+h*.06f,r.width*.65f,h*.07f),
+            BraxObozPodpowiedzi.Tekst(new Rect(r.xMin+h*.03f,r.yMin+h*.06f,r.width*.65f,h*.07f),
                 "GRUSZKA SPRĘŻYNOWA · TRAFIENIA "+trafienia,
                 BraxGui.Styl(Mathf.RoundToInt(h*.032f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
             if(Przycisk(new Rect(r.xMax-h*.43f,r.yMin+h*.03f,h*.24f,h*.08f),"ZAKOŃCZ",h)){ZakonczSerie();return;}
@@ -744,7 +745,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
             if(Przycisk(new Rect(r.xMax-h*.40f,r.yMax-h*.18f,h*.36f,h*.13f),profilP!=null?"PRAWA":"P —",h))UderzReka(profilP);
             GUI.enabled=before;return;
         }
-        BraxGui.Napis(new Rect(r.xMin+h*.03f,r.yMin+h*.06f,r.width*.65f,h*.07f),
+        BraxObozPodpowiedzi.Tekst(new Rect(r.xMin+h*.03f,r.yMin+h*.06f,r.width*.65f,h*.07f),
             "UNIKI "+uniki+"/"+CelUnikow+" · BŁĘDY "+bledy+" · SERIA "+seria+" · ROZBUJANIA "+rozbujania,
             BraxGui.Styl(Mathf.RoundToInt(h*.032f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
         var pasek=new Rect(r.xMin+h*.04f,r.yMin+h*.15f,h*.8f,h*.055f);
@@ -752,7 +753,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
         BraxGui.Prostokat(new Rect(pasek.x,pasek.y,pasek.width*Rozbujanie,pasek.height),
             Rozbujanie<ProgRozbujania?new Color(.72f,.15f,.12f):new Color(.25f,.75f,.35f));
         BraxGui.Prostokat(new Rect(pasek.x+pasek.width*ProgRozbujania-h*.004f,pasek.y-h*.012f,h*.008f,pasek.height+h*.024f),new Color(1f,.18f,.15f));
-        BraxGui.Napis(new Rect(pasek.x,pasek.yMax,h*.95f,h*.055f),
+        BraxObozPodpowiedzi.Tekst(new Rect(pasek.x,pasek.yMax,h*.95f,h*.055f),
             !pierwszeRozbujanie?"UDERZ, ABY ROZBUJAĆ":Rozbujanie<ProgRozbujania?"ROZBUJAJ POWYŻEJ CZERWONEJ LINII":"NASTĘPNY UNIK: "+(oczekiwanyUnik<0?"LEWY":"PRAWY")+" · "+czasSerii.ToString("0.0")+" s",
             BraxGui.Styl(Mathf.RoundToInt(h*.026f),true,TextAnchor.MiddleLeft),BraxGui.Biel);
         if(Przycisk(new Rect(r.xMax-h*.43f,r.yMin+h*.03f,h*.24f,h*.08f),"ZAKOŃCZ",h)){ZakonczSerie();return;}
@@ -767,7 +768,7 @@ public sealed class BraxObozWahadlo : MonoBehaviour, IBraxInterakcja
     static bool Przycisk(Rect r,string napis,float h)
     {
         BraxGui.Pigulka(r,BraxGui.Ciemny);
-        BraxGui.Napis(r,napis,BraxGui.Styl(Mathf.RoundToInt(h*.04f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
+        BraxObozPodpowiedzi.Klawisz(r,napis,BraxGui.Styl(Mathf.RoundToInt(h*.04f),true,TextAnchor.MiddleCenter),BraxGui.Biel);
         return GUI.enabled&&BraxDotyk.Klik(r);
     }
 

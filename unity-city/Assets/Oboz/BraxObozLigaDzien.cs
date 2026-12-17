@@ -41,6 +41,18 @@ public sealed partial class BraxObozLiga
     readonly float[] ostatniPostep=new float[BraxLigaTabela.Limit];
     readonly float[] najmniejDoZakretu=new float[BraxLigaTabela.Limit];
     public int OdcinekDnia(int i)=>ScenaDnia&&celeDnia!=null?odcinekDnia[i]:-1;
+    // Leave a walking gap on the shared aisle. The door and body sweeps
+    // still decide whether either athlete may take the next step.
+    public bool CzekaWDomku(int i)
+    {
+        if(!ScenaDnia||powrotDoLozek||wyjscieDnia==null||i<=0||i>=T.N||(i&1)==0||
+           odcinekDnia[i]!=0||odcinekDnia[i-1]>0)return false;
+        var leader=Aktor(i-1);
+        var start=wyjscieDnia[i-1].wyjscie;
+        if(!leader||!start)return true;
+        Vector3 aisle=Vector3.ProjectOnPlane(wyjscieDnia[i-1].przejscie.position-start.position,Vector3.up);
+        return Vector3.Dot(leader.position-start.position,aisle.normalized)<1.25f*K;
+    }
     public bool ZastojDnia {get;private set;}
     void RaportPostoju(int i,string przeszkoda,Vector3 cel)
     {
@@ -181,9 +193,7 @@ public sealed partial class BraxObozLiga
             if(wejscieDoStolowki&&i>0&&odcinekDnia[i]==1&&odcinekDnia[i-1]<4 ||
                wyjscieZeStolowki&&i+1<T.N&&odcinekDnia[i]==0&&odcinekDnia[i+1]<3)
             {ostatniPostep[i]=czasDojscia;RuchSceny(i)?.Spoczynek(dt);continue;}
-            // The bed list is indexed by cabin*2+bed. Only the first
-            // resident enters the aisle until they reach the actual door.
-            if(!powrotDoLozek && wyjscieDnia!=null && (i&1)==1 && odcinekDnia[i]==0 && odcinekDnia[i-1]<2)
+            if(CzekaWDomku(i))
             {ostatniPostep[i]=czasDojscia;RuchSceny(i)?.Spoczynek(dt);continue;}
             var target=drogiDnia[i][odcinekDnia[i]];
             if(czasDojscia-ostatniPostep[i]>=9f)
@@ -281,7 +291,8 @@ public sealed partial class BraxObozLiga
             if(pierwszyStart)
             {
                 var p=l.wyjscie?l.wyjscie.position:l.miejsce.transform.position;
-                UstawDoBiegu(i,p,l.wyjscie?l.wyjscie.rotation:l.miejsce.transform.rotation);
+                var facing=Vector3.ProjectOnPlane(p-l.miejsce.transform.position,Vector3.up);
+                UstawDoBiegu(i,p,facing.sqrMagnitude>.0001f?Quaternion.LookRotation(facing):l.miejsce.transform.rotation);
             }
             RuchSceny(i)?.PozaOdpoczynku(l.miejsce,udzial,dt);
         }

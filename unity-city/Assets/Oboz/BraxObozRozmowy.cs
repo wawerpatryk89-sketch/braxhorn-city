@@ -149,6 +149,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
 
     public bool Trwa => kolejka.Count > 0 || pozostalo > 0f || przerwa > 0f || (grajace && grajace.isPlaying);
     public bool OdprawaTrwa => odprawa && Trwa;
+    public bool OdprawaZakonczona {get;private set;}
     public bool MowiTrener { get; private set; }
     public int Adresat { get; private set; } = -1;
     public int MowiZawodnik { get; private set; } = -1;
@@ -170,13 +171,34 @@ public sealed class BraxObozRozmowy : MonoBehaviour
     public void Pobudka(Transform prowadzacy,BraxObozLiga uczestnicy,BraxGymPlayer player)
     {
         Przerwij();Przygotuj(prowadzacy,uczestnicy,player);
-        if(!trener||!liga||!gracz)return;
-        Dodaj(-1,-1,"TRENER","ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!","05:00 · POBUDKA · WSZYSCY NA ZBIÓRKĘ");
-        Dodaj(-1,-1,"TRENER","HEJ, MISTRZOWIE! DO MNIE, ROBOTA CZEKA!","");
-        Personel("TRENER",trener,BraxObozCharaktery.Sytuacja.Pobudka);
-        // The day director can interrupt these replies when the real group
-        // reaches assembly. Dialogue never holds up getting out of bed/walking.
-        for(int i=0;i<BraxObozPlan.Liga.N;i++)Charakter(i,BraxObozCharaktery.Sytuacja.Pobudka);
+        // The alarm belongs to the cabin. The coach speaks only at assembly.
+    }
+
+    public void OdprawBieg(int[] pierwsza,int rozgrzewka,int cien)
+    {
+        if(!odprawa||!liga||pierwsza==null||pierwsza.Length==0)return;
+        Dodaj(-1,-1,"TRENER","Zacznijmy od biegu.","");
+        foreach(int i in pierwsza)
+        {
+            if(BraxObozPlan.Liga.Imie(i)==BraxLigaTabela.Imiona[i]&&
+                BraxObozGlosy.MaNagranie(GlosOgniska,Wyroznieni[i]))
+                Dodaj(-1,i,GlosOgniska,Wyroznieni[i],"");
+            else Dodaj(-1,i,"TRENER",OgolnePolecenia[3],"");
+        }
+        int lider=pierwsza[0];
+        string profil=ProfilGlosu(lider);
+        Dodaj(lider,-1,profil,profil=="NYXA"?OdpowiedziKobiet[2]:OdpowiedziMezczyzn[2],"");
+        PolecenieGrupy(rozgrzewka,3,0);
+        PolecenieGrupy(cien,4,1);
+    }
+    void PolecenieGrupy(int kto,int polecenie,int odpowiedz)
+    {
+        if(BraxObozPlan.Liga.Imie(kto)==BraxLigaTabela.Imiona[kto]&&
+            BraxObozGlosy.MaNagranie(GlosOgniska,Wyroznieni[kto]))
+            Dodaj(-1,kto,GlosOgniska,Wyroznieni[kto],"");
+        Dodaj(-1,kto,"TRENER",OgolnePolecenia[polecenie],"");
+        string profil=ProfilGlosu(kto);
+        Dodaj(kto,-1,profil,profil=="NYXA"?OdpowiedziKobiet[odpowiedz]:OdpowiedziMezczyzn[odpowiedz],"");
     }
 
     // The saved journal selects the speakers. No result card in the film.
@@ -384,7 +406,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         Przerwij();
         Przygotuj(trener,liga,gracz);
         if (!trener || !liga || !gracz) return;
-        odprawa = true; wariant = BraxObozPlan.Dzien - 1;
+        OdprawaZakonczona=false;odprawa = true; wariant = BraxObozPlan.Dzien - 1;
         SprawdzNagrania();
         Dodaj(-1, -1, "TRENER", Zbiorka, "");
     }
@@ -496,6 +518,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         if (kolejka.Count == 0)
         {
             if(PodsumowanieDniaTrwa){PodsumowanyDzien=wieczor;PodsumowanieDniaTrwa=false;}
+            if(odprawa)OdprawaZakonczona=true;
             odprawa = false; Napis = PrzydzialTeraz = gestOgniska = "";
             rozmowcaA = rozmowcaB = -1; PrzyStoleTrwa=serwisStolu=false;
             MowiTrener = false; MowiZawodnik = Adresat = -1;
@@ -517,17 +540,13 @@ public sealed class BraxObozRozmowy : MonoBehaviour
                 twarze[aktor] = twarz = aktor.GetComponentInChildren<BraxObozTwarzRuch>(true);
             dlugosc=BraxObozGlosy.Mow(k.profil,k.tekst,zrodlo);Sprawdz(k.profil,k.tekst);
         }
-        if(PodsumowanieDniaTrwa && dlugosc<=0f)
+        if(!k.tekstowa && (odprawa||PodsumowanieDniaTrwa) && dlugosc<=0f)
         {
-            // A missing clip is already logged by Sprawdz. Never substitute
-            // text, silent lip animation or a reading delay in the film.
-            grajace=null;gestOgniska="";MowiTrener=false;MowiZawodnik=Adresat=-1;
-            przerwa=.16f;
-            return;
+            // Missing mandatory speech cannot advance this checkpoint.
+            Przerwij();return;
         }
         grajace = zrodlo;
-        // Uszkodzone/niezaładowane audio ma jawny napis i czas na przeczytanie;
-        // nie udajemy wtedy, że zostało odtworzone nagranie.
+        // Ambient dialogue can carry gesture timing even without audio.
         pozostalo = dlugosc > 0f ? dlugosc : Mathf.Clamp(k.tekst.Length * .055f, 1.4f, 4f);
         if (twarz) { twarz.glos = zrodlo; if (dlugosc > 0f) twarz.Mow(dlugosc); }
         if(PodsumowanieDniaTrwa)
@@ -545,7 +564,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
 
     public void Przerwij()
     {
-        PodsumowanieDniaTrwa=false;
+        OdprawaZakonczona=false;PodsumowanieDniaTrwa=false;
         kolejka.Clear();
         if (grajace) grajace.Stop();
         grajace = null; pozostalo = przerwa = 0f; odprawa = false; pauza = false;

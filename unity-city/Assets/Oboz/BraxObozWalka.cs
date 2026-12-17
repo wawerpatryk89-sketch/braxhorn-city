@@ -638,6 +638,7 @@ public sealed class BraxObozWalka : MonoBehaviour
     void OnGUI()
     {
         if (!Aktywna || gracz.Paused || BraxObozInstrukcja.Blokuje(gracz)) return;
+        BraxObozPodpowiedzi.Rysuj(this);
         GUI.depth = 1;
         var sa = BraxGui.BezpiecznyProstokat();
         float s = Mathf.Min(Screen.width, Screen.height);
@@ -656,29 +657,29 @@ public sealed class BraxObozWalka : MonoBehaviour
             {
                 var bar=i==0?l:p; var f=duel[i]; bool right=i==1;
                 Rect name=new Rect(bar.x,top,pw,s*.044f);
-                BraxGui.Pigulka(name,ink);
+                if(BraxObozPodpowiedzi.Widoczne)BraxGui.Pigulka(name,ink);
                 name.xMin+=s*.018f;name.xMax-=s*.018f;
-                BraxGui.Napis(name,right?BraxObozPlan.Rywal:BraxObozPlan.Gracz,right?stP:st,BraxGui.Biel);
+                BraxObozPodpowiedzi.Tekst(name,right?BraxObozPlan.Rywal:BraxObozPlan.Gracz,right?stP:st,BraxGui.Biel);
                 Pasek(bar,f.Hp*.01f,new Color(.34f,.98f,.20f),right);
                 Rect gauge=new Rect(right?bar.xMax-pw*.52f:bar.x,bar.yMax+s*.006f,pw*.52f,s*.029f);
-                BraxGui.Pigulka(gauge,ink);
-                BraxGui.Napis(gauge,"COMBO "+f.Energy+"%",maly,f.Energy==100?gold:BraxGui.Biel);
+                if(BraxObozPodpowiedzi.Widoczne)BraxGui.Pigulka(gauge,ink);
+                BraxObozPodpowiedzi.Tekst(gauge,"COMBO "+f.Energy+"%",maly,f.Energy==100?gold:BraxGui.Biel);
                 gauge.y+=gauge.height;gauge.height=s*.012f;
                 Pasek(gauge,f.Energy*.01f,f.Energy==100?gold:BraxGui.Akcent,right);
             }
             Rect center=new Rect(l.xMax+s*.015f,top,p.x-l.xMax-s*.03f,s*.119f);
-            BraxGui.Zaokraglony(center,s*.023f,ink);
+            if(BraxObozPodpowiedzi.Widoczne)BraxGui.Zaokraglony(center,s*.023f,ink);
             string mode=rodzaj==Rodzaj.Trening?"TRENING":rodzaj==Rodzaj.Sparing&&!sparingPunktowany?
                 "TOW. "+round+"/3":round > 3 ? "DOGRYWKA " + (round - 3) : "RUNDA "+round+"/3";
-            BraxGui.Napis(new Rect(center.x,top,center.width,s*.037f),mode,maly,BraxGui.Biel);
+            BraxObozPodpowiedzi.Tekst(new Rect(center.x,top,center.width,s*.037f),mode,maly,BraxGui.Biel);
             string clock=rodzaj==Rodzaj.Trening?"∞":Mathf.CeilToInt(remaining).ToString();
-            BraxGui.Napis(new Rect(center.x,top+s*.031f,center.width,s*.052f),clock,BraxGui.Styl(Mathf.RoundToInt(s*.045f),true,TextAnchor.MiddleCenter),BraxGui.Akcent);
-            BraxGui.Napis(new Rect(center.x,top+s*.082f,center.width,s*.029f),playerWins+"    ·    "+opponentWins,maly,gold);
+            BraxObozPodpowiedzi.Tekst(new Rect(center.x,top+s*.031f,center.width,s*.052f),clock,BraxGui.Styl(Mathf.RoundToInt(s*.045f),true,TextAnchor.MiddleCenter),BraxGui.Akcent);
+            BraxObozPodpowiedzi.Tekst(new Rect(center.x,top+s*.082f,center.width,s*.029f),playerWins+"    ·    "+opponentWins,maly,gold);
             bool dialogWalki=liga&&liga.Rozmowy&&liga.Rozmowy.Trwa&&!string.IsNullOrEmpty(liga.Rozmowy.Napis);
             if (Time.unscaledTime < statusDo && !dialogWalki)
             {
                 var duzy = BraxGui.Styl(Mathf.RoundToInt(s * (status.Length <= 6 ? .09f : .04f)), true, TextAnchor.MiddleCenter);
-                BraxGui.Napis(new Rect(sa.x, sa.y + sa.height * .2f, sa.width, s * .12f), status, duzy, BraxGui.Biel);
+                BraxObozPodpowiedzi.Tekst(new Rect(sa.x, sa.y + sa.height * .2f, sa.width, s * .12f), status, duzy, BraxGui.Biel);
             }
         }
         // górne przyciski: WYJDŹ, tryb treningu, ćwiczony cios Nyxy, TRENING ↔ SPARING
@@ -700,8 +701,8 @@ public sealed class BraxObozWalka : MonoBehaviour
             var panel = new Rect(Screen.width * .5f - s * .46f, Screen.height * .5f - s * .22f, s * .92f, s * .44f);
             if (rys)
             {
-                BraxGui.Zaokraglony(panel, s * .03f, BraxGui.Panel);
-                BraxGui.Napis(new Rect(panel.x + s * .03f, panel.y + s * .02f, panel.width - s * .06f, s * .22f), wynik,
+                if(BraxObozPodpowiedzi.Widoczne)BraxGui.Zaokraglony(panel, s * .03f, BraxGui.Panel);
+                BraxObozPodpowiedzi.Tekst(new Rect(panel.x + s * .03f, panel.y + s * .02f, panel.width - s * .06f, s * .22f), wynik,
                     BraxGui.Styl(Mathf.RoundToInt(s * .036f), true, TextAnchor.MiddleCenter, true), BraxGui.Biel);
             }
             rDalej = rodzaj == Rodzaj.Turniej ? Brak : new Rect(panel.x + s * .04f, panel.yMax - s * .14f, panel.width * .5f - s * .06f, s * .1f);
@@ -723,7 +724,7 @@ public sealed class BraxObozWalka : MonoBehaviour
         if (Event.current.type == EventType.Repaint)
         {
             BraxGui.Pigulka(r, kolor);
-            BraxGui.Napis(r, tekst, BraxGui.Styl(Mathf.RoundToInt(s * .026f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
+            BraxObozPodpowiedzi.Klawisz(r, tekst, BraxGui.Styl(Mathf.RoundToInt(s * .026f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
         }
         return BraxDotyk.Klik(r);
     }

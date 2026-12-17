@@ -36,7 +36,7 @@ public sealed class BraxLigaTabela
     {
         public int numer,dzien,zawodnik,partner=-1,wartosc,czas,runda,wynik=-2,rundyA=-1,rundyB=-1;
         public Proba proba;
-        public bool symulacja;
+        public bool symulacja,nieukonczona;
     }
     // Measured attempts include complete repetitions of interrupted sets.
     // Only the separate day mask grants completion of a scheduled exercise.
@@ -166,7 +166,7 @@ public sealed class BraxLigaTabela
         if(Procent(p))wartosc=Math.Min(100,wartosc);
         if(historia==null)historia=new List<Wpis>();
         if(p!=Proba.Worki&&p!=Proba.Technika||wartosc==100&&!historia.Exists(w=>w.dzien==dzien&&w.zawodnik==kto&&w.proba==p&&w.wartosc==100))
-            DodajWpis(new Wpis{dzien=dzien,zawodnik=kto,proba=p,wartosc=wartosc,czas=czas,symulacja=symulacja});
+            DodajWpis(new Wpis{dzien=dzien,zawodnik=kto,proba=p,wartosc=wartosc,czas=czas,symulacja=symulacja,nieukonczona=!ukonczono});
         if (ukonczono && (p != Proba.Worki && p != Proba.Technika || wartosc >= 100)) dni[i] |= 1 << (dzien - 1);
         if(stary>0 && (NaCzas(p)?stary<=wartosc:stary>=wartosc) &&
             !(p==Proba.Drazek&&stary==wartosc&&czas>0&&czas<czasy[kto]))return false;
@@ -180,13 +180,13 @@ public sealed class BraxLigaTabela
         wpis.numer=historia.Count==0?1:historia[historia.Count-1].numer+1;
         historia.Add(wpis);
     }
-    public bool WynikDnia(int kto,Proba p,int dzien,out int wartosc,out int czas)
+    public bool WynikDnia(int kto,Proba p,int dzien,out int wartosc,out int czas,bool tylkoUkonczone=false)
     {
         wartosc=czas=0;bool jest=false;
         if(historia==null)return false;
         foreach(var w in historia)
         {
-            if(w.dzien!=dzien||w.proba!=p)continue;
+            if(w.dzien!=dzien||w.proba!=p||tylkoUkonczone&&w.nieukonczona)continue;
             if(p==Proba.Sparing||p==Proba.Walki)
             {
                 if(w.zawodnik==kto){wartosc+=p==Proba.Sparing?w.wartosc:w.wynik<0?1:w.wynik==0?3:0;jest=true;}
@@ -212,7 +212,8 @@ public sealed class BraxLigaTabela
         var roznica=new int[N];var zwyciestwa=new int[N];var miejsca=new int[N];
         for(int i=0;i<N;i++)
         {
-            jest[i]=WynikDnia(i,p,dzien,out wynik[i],out czas[i]);
+            jest[i]=(p>=Proba.Sparing||UkonczylProbe(i,p,dzien))&&
+                WynikDnia(i,p,dzien,out wynik[i],out czas[i],true);
             if(jest[i]&&p==Proba.Walki)BilansWalkDnia(i,dzien,out roznica[i],out zwyciestwa[i]);
         }
         bool Lepszy(int a,int b)
@@ -246,7 +247,7 @@ public sealed class BraxLigaTabela
         var rowni=Liderzy(p,dzien);
         if(rowni.Count==0)return "BRAK UKOŃCZONEJ PRÓBY";
         int v,tm;
-        if(dzien>0)WynikDnia(rowni[0],p,dzien,out v,out tm);
+        if(dzien>0)WynikDnia(rowni[0],p,dzien,out v,out tm,true);
         else {v=Surowy(rowni[0],p);tm=czasy[rowni[0]];}
         var names=new string[rowni.Count];for(int i=0;i<rowni.Count;i++)names[i]=Imie(rowni[i]);
         return string.Join(" / ",names)+(names.Length>1?" · EX AEQUO":"")+"\n"+Formatuj(p,v,tm);
