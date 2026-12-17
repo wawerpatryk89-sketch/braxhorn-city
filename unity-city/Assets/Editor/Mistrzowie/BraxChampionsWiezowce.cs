@@ -659,6 +659,17 @@ public static class BraxChampionsWiezowce
                 // the door: black portal, two framed clear leaves (BraxCityDoor), the smoked transom over it
                 var mid=a+e*((c0+c1)*.5f);
                 Entrance(mid,o,e,y0);
+                if (towerId == "T12" && Mathf.Abs(mid.x + 12f) < .001f)
+                {
+                    // Domknij naświetle do wysokości sufitu, nie zmieniaj otworu ani zawiasów.
+                    float spod = y0 + DoorH + .16f;
+                    var rot = Quaternion.LookRotation(o, Vector3.up);
+                    foreach (float side in new[] { -1f, 1f })
+                        W.OBox(black, V3(mid + e * (side * (DoorHalf + .05f)), (spod + ceil) * .5f),
+                            new Vector3(.10f, ceil - spod, .18f), rot);
+                    float od = y0 + DoorH;
+                    W.Kolizja(V3(mid, (od + ceil) * .5f), new Vector3(2f * DoorHalf + .20f, ceil - od, .16f), rot);
+                }
                 Glass(c0+.10f,c1-.10f,y0+DoorH+.16f,y1-.02f);   // (its top 2 cm under the curtain wall's first transom)
                 u0=c1;
             }
@@ -764,7 +775,13 @@ public static class BraxChampionsWiezowce
             B(black,l0,l0+st,.01f,DoorH-.005f,-t*.5f,t*.5f);B(black,l1-st,l1,.01f,DoorH-.005f,-t*.5f,t*.5f);
             B(black,l0+st,l1-st,DoorH-railTop,DoorH-.005f,-t*.5f,t*.5f);B(black,l0+st,l1-st,.01f,railBottom,-t*.5f,t*.5f);
             float px=side<0?l1-.13f:l0+.13f;
-            foreach(float f in new[]{-1f,1f})W.Rura(steel,L(px,.45f,f*.085f),L(px,1.85f,f*.085f),.016f,12);
+            foreach(float f in new[]{-1f,1f})
+            {
+                W.Rura(steel,L(px,.45f,f*.085f),L(px,1.85f,f*.085f),.016f,12);
+                if (towerId == "T12" && Mathf.Abs(at.x + 12f) < .001f)
+                    foreach (float wys in new[] { .53f, 1.77f })
+                        W.Rura(steel,L(px,wys,f*.006f),L(px,wys,f*.085f),.012f,10);
+            }
         }
         W.Grupa=outside;
         var door=root.gameObject.AddComponent<BraxCityDoor>();
@@ -812,17 +829,29 @@ public static class BraxChampionsWiezowce
     }
     // a lounge group (Poly Haven, real size): the sofa with its back to the side, two lounge chairs facing it over a round
     // table; three seats on the sofa
-    static void Lounge(Vector2 at,bool facesRight,string what,string seat)
+    static void Lounge(Vector2 at,bool facesRight,string what,string seat,bool biuroT12=false)
     {
         float y0=Fl;W.Grupa=inside;W.Wnetrze=true;
         var f=facesRight?Vector3.right:Vector3.left;var r=new Vector3(-f.z,0,f.x);var c=new Vector3(at.x,y0,at.y);
-        Model("ArenaLobby/sofa_02/sofa_02_2k.gltf",what+" sofa",c-f*1.2f,Mathf.Atan2(f.x,f.z)*Mathf.Rad2Deg);
-        Model("HotelSobczak/coffee_table_round_01/coffee_table_round_01_2k.gltf",what+" table",c,0f);
+        var sofa = Model("ArenaLobby/sofa_02/sofa_02_2k.gltf",what+" sofa",c-f*1.2f,Mathf.Atan2(f.x,f.z)*Mathf.Rad2Deg);
+        var stolik = Model("HotelSobczak/coffee_table_round_01/coffee_table_round_01_2k.gltf",what+" table",c,0f);
+        if (biuroT12)
+        {
+            if (stolik) W.Kolizja(c + Vector3.up * .245f, new Vector3(.92f, .49f, .92f), Quaternion.identity);
+            if (sofa) W.Kolizja(c - f * 1.2f + Vector3.up * .20f, new Vector3(.67f, .40f, 1.73f), Quaternion.identity);
+        }
         foreach(float s in new[]{-1f,1f})
         {
             var p=c+f*1.1f+r*s*1.0f;var face=c-p;face.y=0;
-            Model("HotelSobczak/mid_century_lounge_chair/mid_century_lounge_chair_2k.gltf",what+" lounge chair",p,Mathf.Atan2(face.x,face.z)*Mathf.Rad2Deg);
+            var fotel = Model("HotelSobczak/mid_century_lounge_chair/mid_century_lounge_chair_2k.gltf",what+" lounge chair",p,Mathf.Atan2(face.x,face.z)*Mathf.Rad2Deg);
+            if (biuroT12 && fotel)
+            {
+                W.Kolizja(p + Vector3.up * .194f, new Vector3(.75f, .388f, .79f), Quaternion.LookRotation(face, Vector3.up));
+                W.Siedzisko(p + Vector3.up * .45f, face.normalized, "FOTEL W BIURZE");
+                seats++;
+            }
         }
+        if (biuroT12 && !sofa) return;
         for(int i=-1;i<=1;i++){W.Siedzisko(c+Vector3.up*.45f-f*1.15f+r*i*.6f,f,seat);seats++;}
     }
     // light lines in the ceiling: troughs 30 cm wide (no thin line), 6 cm deep, 2 cm under the ceiling, running along z at
@@ -1687,11 +1716,18 @@ public static class BraxChampionsWiezowce
         // her desk's chairs: two for the clients before it, hers behind it; a lounge at the back; plants
         foreach(float sx in new[]{-.55f,.55f})
         {
-            Model("HotelSobczak/dining_chair_02/dining_chair_02_2k.gltf","WAWER NIERUCHOMOŚCI client chair",new Vector3(-12f+sx,y0,z0+.15f+6.2f-1.05f),0f);
-            W.Grupa=inside;W.Siedzisko(new Vector3(-12f+sx,y0+.46f,z0+.15f+6.2f-1.0f),Vector3.forward,"WAWER NIERUCHOMOŚCI");seats++;
+            var krzeslo = new Vector3(-12f + sx, y0, z0 + .15f + 6.2f - 1.05f);
+            if (!Model("HotelSobczak/dining_chair_02/dining_chair_02_2k.gltf","WAWER NIERUCHOMOŚCI client chair",krzeslo,0f))
+                continue;
+            W.Grupa=inside;
+            W.Kolizja(krzeslo + Vector3.up * .208f, new Vector3(.39f, .416f, .47f), Quaternion.identity);
+            W.Siedzisko(krzeslo + new Vector3(0f, .46f, .05f),Vector3.forward,"WAWER NIERUCHOMOŚCI");
+            seats++;
         }
-        Model("HotelSobczak/dining_chair_02/dining_chair_02_2k.gltf","WAWER NIERUCHOMOŚCI Monika's chair",new Vector3(-12f,y0,z0+.15f+6.2f+.75f),180f);
-        Lounge(new Vector2(-11.5f,7.5f),true,"WAWER NIERUCHOMOŚCI","SOFA W BIURZE");
+        var miejsceMoniki = new Vector3(-12f, y0, z0 + .15f + 6.2f + .75f);
+        if (Model("HotelSobczak/dining_chair_02/dining_chair_02_2k.gltf","WAWER NIERUCHOMOŚCI Monika's chair",miejsceMoniki,180f))
+            W.Kolizja(miejsceMoniki + Vector3.up * .208f, new Vector3(.39f, .416f, .47f), Quaternion.identity);
+        Lounge(new Vector2(-11.5f,7.5f),true,"WAWER NIERUCHOMOŚCI","SOFA W BIURZE",biuroT12:true);
         foreach(var (px,pz) in new[]{(-17.2f,-11.8f),(-7.0f,-11.8f),(-7.0f,11.8f)})Model("ArenaLobby/potted_plant_02/potted_plant_02_1k.gltf","WAWER NIERUCHOMOŚCI plant",new Vector3(px,y0,pz),px*13f);
         float edge=-13f-CanopyOut;
         BraxChampionsLetters3D.Text(letters,ledWhite,black,"WAWER NIERUCHOMOŚCI",new Vector3(-12f,Fl+CanopyTop,edge+.10f),180f,.42f,.10f,.10f,5.6f);
