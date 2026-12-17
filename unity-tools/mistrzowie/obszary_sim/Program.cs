@@ -1,5 +1,6 @@
 using System;
 using System.Reflection;
+using System.Linq;
 using UnityEngine;
 using UnityEngine.Profiling;
 using UnityEngine.SceneManagement;
@@ -57,8 +58,11 @@ static class Program
         BeginTrip(1565, Zone(Gallery, 100, 280));
         Frame(0); Frame(82);
         Check(actions.Count==0, "passing within 8m does not force an over-budget interior");
+        Frame(95);
+        Check(actions.Count==1 && actions[0]=="sweep", "sweep before a mandatory high-cost entry");
         Frame(95); Frame(95);
-        Check(SceneManager.loaded.Contains(Gallery) && MonoBehaviour.player.body.enabled, "actual entry remains possible");
+        Check(actions.Count==2 && SceneManager.loaded.Contains(Gallery) && MonoBehaviour.player.body.enabled,
+            "a sweep that cannot free enough memory does not cause a permanent freeze");
         BeginTrip(2400, Zone(Aqua, 200, 127));
         Frame(0); Application.lowMemory(); Frame(0,200); Frame(0,200);
         Check(actions.Count==1 && actions[0]=="sweep", "Android low memory with a remote camera");
@@ -102,6 +106,87 @@ static class Program
             "frame-time percentiles distinguish rare hitches");
         Application.lowMemory();
         Check(BraxStartLog.lines.Exists(s=>s.Contains("Android lowMemory")), "low memory reaches session log");
+        // A distant neighbour cannot release enough for the gallery, even on paper.
+        // Waiting by the door should not repeatedly unload it and sweep on every tick.
+        BeginTrip(1757, Zone(Gallery, 50, 215), Zone(Salon, 115, 16));
+        Frame(0); Frame(0);
+        Profiler.mb=1821;
+        for (int i=0;i<120;i++) Frame(0);
+        Check(actions.Count==1 && SceneManager.loaded.Contains(Salon), "no eviction for an impossible prefetch");
+        // If the release really can make room, unload, then sweep, then re-measure.
+        BeginTrip(1900, Zone(Gallery,100,125), Zone(Salon,145,40));
+        Frame(0); Frame(0); Profiler.mb=2060;
+        Frame(0,100); Frame(0,100); Profiler.mb=1900; Frame(0,100);
+        Check(string.Join(",",actions)=="+"+Salon+",-"+Salon+",sweep,+"+Gallery,
+            "an affordable exchange sweeps before reading");
+        // Actual memory may exceed the forecast. Do not read the same area again
+        // and again while standing still, even after Android gives memory back.
+        BeginTrip(1900, Zone(Aqua,100,121)); Frame(0); Frame(0);
+        Profiler.mb=2600; Frame(0); Frame(0); Profiler.mb=1900;
+        for (int i=0;i<120;i++) Frame(0);
+        Check(actions.Count==3 && !SceneManager.loaded.Contains(Aqua), "no retry loop on an underestimated area");
+        Frame(80);
+        Check(SceneManager.loaded.Contains(Aqua), "physical approach after eviction");
+        Drive();
         return errors==0 ? 0 : 1;
+    }
+
+    // Nominal lots in the generators, horizontal movement only. The old G1 bundle
+    // was 263 MiB in APK 90. The exterior/interior split below is a stress input,
+    // not a measurement of today's scenes.
+    const float K = 2.33f / 1.8f;
+    static Area Lot(string name, float x1, float x2, float z1, float z2, int size)
+    {
+        var a = Zone(name,0,size);
+        a.granice = new Bounds { center=new Vector3((x1+x2)/2,(z1+z2)/2)*K,
+                                 half=(x2-x1)/2*K, hz=(z2-z1)/2*K };
+        return a;
+    }
+    static void Drive()
+    {
+        Vector3[] route = {
+            new Vector3(380,321), new Vector3(529,321), new Vector3(650,321), new Vector3(650,76),
+            new Vector3(801,76), new Vector3(801,320), new Vector3(1071,320), new Vector3(1071,252),
+            new Vector3(940,252), new Vector3(940,232), new Vector3(940,219)
+        };
+        int frames=0, speculative=0, required=0, blocked=0;
+        foreach (float fps in new float[]{20,30,45,60})
+        foreach (float speed in new float[]{5,18,40})
+        foreach (int resident in new int[]{800,1565,2110})
+        {
+            BeginTrip(resident, Lot(Aqua,426,632,87,313,121), Lot("Mistrzowie_PULS_Dyskoteka",683,783,87,165,39),
+                Lot("Mistrzowie_G1_Galeria",817,1113,87,313,48), Lot(Gallery,855,1025,120,230,215),
+                Lot(Salon,1015,1113,255,313,16));
+            void Step(Vector3 pos, Vector3 eyeOffset)
+            {
+                Time.unscaledDeltaTime=1f/fps;
+                Time.unscaledTime+=Time.unscaledDeltaTime;
+                frames++;
+                MonoBehaviour.player.transform.position=pos*K;
+                Camera.main.transform.position=(pos+eyeOffset)*K;
+                Profiler.mb=resident + SceneManager.loaded.Sum(n=>weights[n]*4);
+                int n=actions.Count;
+                Call(city,"Update");
+                if (actions.Count==n || actions.Last()[0]!='+') return;
+                var a=city.obszary.First(o=>o.scena==actions.Last().Substring(1));
+                if (Profiler.mb+a.KosztMb <= Streamer.BudzetMb || !(a.Ciezki || a.wnetrze)) return;
+                if (a.granice.Contains(pos*K)) required++; else speculative++;
+            }
+            for (int leg=0; leg<6; leg++)
+            {
+                for (int k=0;k<route.Length-1;k++)
+                {
+                    var a=route[k]; var d=route[k+1]-a;
+                    int ticks=(int)Math.Ceiling(d.magnitude*fps/speed);
+                    for (int f=0;f<ticks;f++) Step(a+d*((float)f/ticks),d.normalized*(-6f));
+                }
+                for (int h=0;h<fps*5;h++) Step(route.Last(),Vector3.zero);
+                if (!MonoBehaviour.player.body.enabled || Streamer.Bledy>0 ||
+                    (leg%2==0 && !SceneManager.loaded.Contains(Gallery))) blocked++;
+                Array.Reverse(route);
+            }
+        }
+        Console.WriteLine($"route simulation frames={frames} over-budget prefetch={speculative} required entries={required}");
+        Check(speculative==0 && blocked==0, "36 route scenarios without over-budget heavy prefetch or blocked arrival");
     }
 }

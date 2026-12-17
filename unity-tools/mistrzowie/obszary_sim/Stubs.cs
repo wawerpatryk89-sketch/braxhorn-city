@@ -42,27 +42,29 @@ namespace UnityEngine
     {
         public static object UnloadUnusedAssets() { BraxContent.actions.Add("sweep"); return null; }
     }
-    // All boxes and trajectories in the test lie on X, with y=z=0.
     public struct Vector3
     {
-        readonly float x;
-        public Vector3(float x) { this.x=x; }
-        public float magnitude => Math.Abs(x);
-        public float sqrMagnitude => x*x;
-        public Vector3 normalized => new Vector3(Math.Sign(x));
+        public float x,z;
+        public Vector3(float x,float z=0f) { this.x=x; this.z=z; }
+        public float magnitude => MathF.Sqrt(sqrMagnitude);
+        public float sqrMagnitude => x*x+z*z;
+        public Vector3 normalized => this/magnitude;
         public static Vector3 zero => default;
-        public static Vector3 operator +(Vector3 a, Vector3 b) => new Vector3(a.x+b.x);
-        public static Vector3 operator -(Vector3 a, Vector3 b) => new Vector3(a.x-b.x);
-        public static Vector3 operator *(Vector3 a, float b) => new Vector3(a.x*b);
-        public static Vector3 operator /(Vector3 a, float b) => new Vector3(a.x/b);
-        public static Vector3 Lerp(Vector3 a, Vector3 b, float t) => a+(b-a)*t;
+        public static Vector3 operator +(Vector3 a,Vector3 b)=>new Vector3(a.x+b.x,a.z+b.z);
+        public static Vector3 operator -(Vector3 a,Vector3 b)=>new Vector3(a.x-b.x,a.z-b.z);
+        public static Vector3 operator *(Vector3 a,float b)=>new Vector3(a.x*b,a.z*b);
+        public static Vector3 operator /(Vector3 a,float b)=>new Vector3(a.x/b,a.z/b);
+        public static Vector3 Lerp(Vector3 a,Vector3 b,float t)=>a+(b-a)*t;
     }
     public struct Bounds
     {
         public Vector3 center;
-        public float half;
-        public bool Contains(Vector3 p) => (p-center).magnitude <= half;
-        public float SqrDistance(Vector3 p) { float d=Math.Max(0, (p-center).magnitude-half); return d*d; }
+        public float half, hz;
+        public bool Contains(Vector3 p)=>SqrDistance(p)==0;
+        public float SqrDistance(Vector3 p){
+            var d=p-center;
+            return new Vector3(Math.Max(0, Math.Abs(d.x)-half), Math.Max(0,Math.Abs(d.z)-hz)).sqrMagnitude;
+        }
     }
     public static class Mathf
     {

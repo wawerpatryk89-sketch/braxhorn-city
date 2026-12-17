@@ -41,7 +41,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         public Bounds granice;
         public float wczytaj = 150f, zwolnij = 280f;
         public bool wnetrze;                               // 6.12 a building's interior (BraxChampionsPodzial.Wnetrze): one at a time
-        [NonSerialized] public bool wczytany, blad;
+        [NonSerialized] public bool wczytany, blad, odlozony;
         [NonSerialized] public float odleglosc, odGracza;
         // Prediction is for scheduling. Under pressure only a physical entry can force
         // an interior/heavy scene. Keep a collision margin for light outdoor scenes.
@@ -228,6 +228,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
                 d2 = Mathf.Min(d2, o.granice.SqrDistance(p + naprzod * ((float)i / probki)));
             if (cam) d2 = Mathf.Min(d2, o.granice.SqrDistance(oko));
             o.odleglosc = Wszystko ? 0f : Mathf.Sqrt(d2);
+            if (o.odlozony && o.odleglosc > o.Zwolnij) o.odlozony = false;
             if (o.wczytany && o.odleglosc > o.Zwolnij && !Trzymane.Contains(o.scena) && (doZwolnienia == null || o.odleglosc > doZwolnienia.odleglosc)) doZwolnienia = o;
         }
         if (!Wszystko && pilneSprzatanie) { StartCoroutine(Sprzataj()); return; }
@@ -236,6 +237,10 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         foreach (var o in obszary)
         {
             if (o == null || o.wczytany || string.IsNullOrEmpty(o.scena)) continue;
+            // An estimate can be wrong. Once evicted by the memory guard, do not
+            // request the area on every tick while the camera remains in range.
+            // A physical approach or a new trip restores ordinary scheduling.
+            if (!Wszystko && o.odlozony && o.odGracza > BliskoZawsze) continue;
             float zasieg = start ? Mathf.Min(o.Wczytaj, StartPromien) : o.Wczytaj;
             if (!(o.odleglosc < zasieg) || !Dostepny(o)) continue;
             // Do not evict and reload two heavy neighbours in a loop. A blocked interior
@@ -267,6 +272,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
                     pilneSprzatanie = true;
                     Debug.LogWarning("A1_OBSZARY memory " + mem + "/" + BudzetMb + " MB: letting go " + zbedny.scena + " d=" + zbedny.odGracza.ToString("F0"));
                     BraxStartLog.Etap("8 pamięć " + mem + "/" + BudzetMb + " MB · zwalniam " + zbedny.scena + " (" + zbedny.odGracza.ToString("F0") + " m)", false);
+                    zbedny.odlozony = true;
                     StartCoroutine(Zwolnij(zbedny)); return;
                 }
                 if (doWczytania != null && doWczytania.MozeCzekac)
@@ -284,13 +290,21 @@ public sealed class BraxChampionsObszary : MonoBehaviour
                     if (sprzatac) { StartCoroutine(Sprzataj()); return; }
                     // only what is clearly farther than the area that comes makes room for it (two areas never swap back and forth)
                     Obszar dalszy = null;
+                    long doOdzyskania = 0;
                     foreach (var o in obszary)
                         if (o != null && o != doWczytania && o.wczytany && o.odGracza > BliskoZawsze && !Trzymane.Contains(o.scena) &&
-                            o.odGracza > doWczytania.odGracza + ZapasKolejnosci && (dalszy == null || o.odGracza > dalszy.odGracza)) dalszy = o;
-                    if (dalszy != null)
+                            o.odGracza > doWczytania.odGracza + ZapasKolejnosci)
+                        {
+                            doOdzyskania += o.KosztMb;
+                            if (dalszy == null || o.odGracza > dalszy.odGracza) dalszy = o;
+                        }
+                    // Do not evict a neighbour for a speculative read that still cannot
+                    // fit after all eligible releases. It would just load again next tick.
+                    if (dalszy != null && (!doWczytania.MozeCzekac || mem + koszt - doOdzyskania <= BudzetMb))
                     {
                         pilneSprzatanie = true;
                         BraxStartLog.Etap("8 pamięć " + mem + " + " + koszt + " (" + doWczytania.scena + ") > " + BudzetMb + " MB · najpierw zwalniam " + dalszy.scena + " (" + dalszy.odGracza.ToString("F0") + " m)", false);
+                        dalszy.odlozony = true;
                         StartCoroutine(Zwolnij(dalszy)); return;
                     }
                     if (doWczytania.MozeCzekac)
@@ -321,6 +335,16 @@ public sealed class BraxChampionsObszary : MonoBehaviour
                         BraxStartLog.Etap("8 pamięć · " + doWczytania.scena + " zamiast " + o.scena + " (dwa najcięższe wnętrza naraz)", false);
                         StartCoroutine(Zwolnij(o)); return;
                     }
+            // The player is already at the entrance and needs the scene's collisions.
+            // Give unused assets one chance to leave before a mandatory read. Never
+            // lock the player in a sweep loop if the estimate still exceeds the budget.
+            if (doWczytania != null && (doWczytania.Ciezki || doWczytania.wnetrze) &&
+                doWczytania.granice.Contains(p) && (pelno || mem + doWczytania.KosztMb > BudzetMb) &&
+                Time.unscaledTime - ostatnieSprzatanie > CoIleSprzatanie)
+            {
+                Spokoj = false;
+                StartCoroutine(Sprzataj()); return;
+            }
         }
         Spokoj = doWczytania == null;
         if (start)
@@ -347,6 +371,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         long przed = PamiecMb();
         try
         {
+            o.odlozony = false;
             wczytywana = o.scena;
             if (!Wszystko && (o.Ciezki || o.wnetrze || o.scena == "Mistrzowie_Salon_BraxhornAuto" ||
                 o.scena == "Mistrzowie_Aquapark" || o.scena == "Mistrzowie_G1_Galeria"))
@@ -403,7 +428,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         zajety = true; sprzatac = false; pilneSprzatanie = false; ostatnieSprzatanie = Time.unscaledTime;
         float t0 = Time.realtimeSinceStartup;
         try { yield return Resources.UnloadUnusedAssets(); }
-        finally { zajety = false; }
+        finally { ostatnieSprzatanie = Time.unscaledTime; zajety = false; }
         BraxStartLog.Etap("8 sprzątanie pamięci po obszarach · " + Mathf.RoundToInt((Time.realtimeSinceStartup - t0) * 1000f) + " ms", false);
     }
 
