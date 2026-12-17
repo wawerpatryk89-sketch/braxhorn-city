@@ -18,6 +18,11 @@ public static partial class BraxChampionsAquapark
     const float WellX0 = 25.4f, WellX1 = 29.8f, WellZ0 = 59.4f, WellZ1 = 62.7f;
     static Material redFrp, redIn, yellowFrp, yellowIn, blueFrp, blueIn, antiSlip, flange, bullSteel, bullGlow, signalRed, signalGreen, slideWater, splash;
 
+    // Keep the two outer tube skins and both faces of the three open lanes together.
+    // Their short alternating colour sections must never compete as separate props.
+    internal const string PowlokiZjezdzalni = "aquapark | powłoki pięciu zjeżdżalni";
+    static BraxChampionsMeshBatch powloki;
+
     static void SlideMaterials()
     {
         redFrp = S("slide_red_gelcoat", new Color(.80f, .05f, .06f), .14f, .02f);
@@ -296,7 +301,7 @@ public static partial class BraxChampionsAquapark
                 float a0 = j * 2f * Mathf.PI / sides, a1 = (j + 1) * 2f * Mathf.PI / sides;
                 Vector3 da0 = a.u * Mathf.Cos(a0) + a.r * Mathf.Sin(a0), da1 = a.u * Mathf.Cos(a1) + a.r * Mathf.Sin(a1);
                 Vector3 db0 = b.u * Mathf.Cos(a0) + b.r * Mathf.Sin(a0), db1 = b.u * Mathf.Cos(a1) + b.r * Mathf.Sin(a1);
-                Q(m, shell, a.p + da0 * rout, b.p + db0 * rout, b.p + db1 * rout, a.p + da1 * rout, (da0 + da1 + db0 + db1).normalized);
+                Q(powloki, shell, a.p + da0 * rout, b.p + db0 * rout, b.p + db1 * rout, a.p + da1 * rout, (da0 + da1 + db0 + db1).normalized);
                 Q(m, inside, a.p + da0 * rin, b.p + db0 * rin, b.p + db1 * rin, a.p + da1 * rin, -(da0 + da1 + db0 + db1).normalized);
                 // the camera's own copy of the inside (faces toward the axis), see CameraShell
                 int c0 = camV.Count; camV.Add(a.p + da0 * rin); camV.Add(b.p + db0 * rin); camV.Add(b.p + db1 * rin); camV.Add(a.p + da1 * rin);
@@ -396,8 +401,8 @@ public static partial class BraxChampionsAquapark
                 var q0 = prof[k]; var q1 = prof[k + 1];
                 var nIn = Vector3.Cross(b.p - a.p, (a.r * (q1.x - q0.x) + a.u * (q1.y - q0.y))).normalized;
                 if (Vector3.Dot(nIn, a.u) < 0f && Mathf.Abs(q1.x - q0.x) > .05f) nIn = -nIn;
-                Q(m, inside, A(q0), Bq(q0), Bq(q1), A(q1), nIn);
-                Q(m, shell, A(q0, -.04f), Bq(q0, -.04f), Bq(q1, -.04f), A(q1, -.04f), -nIn);
+                Q(powloki, inside, A(q0), Bq(q0), Bq(q1), A(q1), nIn);
+                Q(powloki, shell, A(q0, -.04f), Bq(q0, -.04f), Bq(q1, -.04f), A(q1, -.04f), -nIn);
             }
             m.Tube(shell, A(prof[0]), Bq(prof[0]), .04f, 8); m.Tube(shell, A(prof[prof.Count - 1]), Bq(prof[prof.Count - 1]), .04f, 8);
             // the running water on the lane's flat floor (8.12: it runs - SlideWater)
@@ -460,6 +465,7 @@ public static partial class BraxChampionsAquapark
 
     static void SlidesAll()
     {
+        powloki = new BraxChampionsMeshBatch();
         float ds = .5f;
         // ---------------- CZERWONY BYK (red tube from 16 m)
         {
@@ -545,5 +551,7 @@ public static partial class BraxChampionsAquapark
             }
             Gate(V(26.2f, L2, 53.25f), Vector3.back, "NIEBIESKI WYŚCIG", 2.45f);
         }
+        powloki.Build(root, PowlokiZjezdzalni, Folder, false);
+        powloki = null;
     }
 }

@@ -22,10 +22,10 @@ using UnityEngine.SceneManagement;
 // heaviest interiors on top of everything still held from the last 280 m - nothing else in the region does that, and
 // Android closes a game that holds more than it lets it (no error: the game just disappears). As the big games stream:
 //   - an area is let go 60 m past where it is read (was 130 m more), the heavy ones (a scene bundle over 100 MB) are read
-//     from 70 m and let go at 130 m, and never two heavy ones at a time unless the player stands in both;
-//   - a budget from the phone's RAM (40 %, 1.2-3.6 GB, Unity's memory + the textures): over it, the farthest area the
-//     player is not in goes first and the memory is swept at once; nothing can go -> only an area the player is in or at
-//     (25 m) is read, the others keep their far copy until there is room;
+//     from 150 m and let go at 210 m, and never two heavy ones at a time unless the player stands in both;
+//   - a budget from the phone's RAM (one third, 1.2-3.6 GB, Unity's memory + the textures): over it, the farthest area the
+//     player is not in goes first and the memory is swept at once; only the player's physical position can force an over-budget read;
+//     approaching with the camera or the predicted path alone never qualifies;
 //   - Android's "low memory" signal (onTrimMemory): for 30 s the same as over the budget;
 //   - every such step in the session log (BraxStartLog "8 pamięć"), so a phone that still closes shows why;
 //   - INTERIORS (owner 6.12: "z zewnątrz widać bryły ... jak się wchodzi do środka to ładuje się wnętrze"; "zawsze wczytuje się
@@ -42,7 +42,10 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         public float wczytaj = 150f, zwolnij = 280f;
         public bool wnetrze;                               // 6.12 a building's interior (BraxChampionsPodzial.Wnetrze): one at a time
         [NonSerialized] public bool wczytany, blad;
-        [NonSerialized] public float odleglosc;
+        [NonSerialized] public float odleglosc, odGracza;
+        // Prediction is for scheduling. Under pressure only a physical entry can force
+        // an interior/heavy scene. Keep a collision margin for light outdoor scenes.
+        public bool MozeCzekac => odGracza > (Ciezki || wnetrze ? 0f : BliskoZawsze);
         [NonSerialized] public long waga;                  // its scene bundle's bytes (the content manifest; 0 = unknown)
         public bool Ciezki => waga >= CiezkiBajty;
         /// <summary>7.12 the memory its reading is expected to take (MB): its scene bundle's size x MnoznikPamieci; 0 = unknown</summary>
@@ -94,7 +97,14 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     GUIStyle styl;
     void OnEnable() { Application.lowMemory += NiskaPamiec; }
     void OnDisable() { Application.lowMemory -= NiskaPamiec; }
-    void NiskaPamiec() { niskaDo = Time.unscaledTime + NiskaPamiecSekund; pilneSprzatanie = true; Debug.LogWarning("A1_OBSZARY low memory (Android): areas let go for " + NiskaPamiecSekund + " s"); }
+    void NiskaPamiec()
+    {
+        if (Time.unscaledTime >= niskaDo)
+            BraxStartLog.Etap("8 Android lowMemory · " + (wczytywana ?? "bez wczytywania") + " · " + PamiecMb() + "/" + BudzetMb + " MB", false);
+        niskaDo = Time.unscaledTime + NiskaPamiecSekund;
+        pilneSprzatanie = true;
+        Debug.LogWarning("A1_OBSZARY low memory (Android): areas let go for " + NiskaPamiecSekund + " s");
+    }
 
     void Awake() { Gotowe = false; Laduje = 0; Wczytane = 0; Bledy = 0; Spokoj = false; Razem = obszary.Length; }
 
@@ -139,8 +149,45 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         return false;
     }
 
+    // One allocation per controller. A 5 s sample includes activation and the first frames
+    // after it. Keep the upper tail from disappearing into a good mean frame rate.
+    readonly int[] rozklad = new int[501];
+    string wczytywana, pomiar;
+    float czasProby, najdluzsza;
+    int klatki, ponadBudzet, przyciecia;
+
+    int Percentyl(int procent)
+    {
+        int prog = (klatki * procent + 99) / 100;
+        for (int i = 0; i < rozklad.Length; i++)
+            if ((prog -= rozklad[i]) <= 0) return i;
+        return rozklad.Length - 1;
+    }
+
+    void MierzKlatke()
+    {
+        if (pomiar == null) return;
+        float dt = Time.unscaledDeltaTime;
+        if (dt <= 0f) return;
+        czasProby += dt;
+        klatki++;
+        najdluzsza = Mathf.Max(najdluzsza, dt);
+        if (dt > 1f / 30f) ponadBudzet++;
+        if (dt > .05f) przyciecia++;
+        rozklad[Mathf.Min(rozklad.Length - 1, Mathf.CeilToInt(dt * 1000f))]++;
+        if (czasProby < 5f || wczytywana == pomiar) return;
+        BraxStartLog.Etap("8 KLATKI · " + pomiar + " · " + (klatki / czasProby).ToString("F1") +
+            " FPS · p95/p99 ms (limit 500) " + Percentyl(95) + "/" + Percentyl(99) +
+            " · max " + Mathf.RoundToInt(najdluzsza * 1000f) + " ms · >33,3 ms " + ponadBudzet + "/" + klatki +
+            " · >50 ms " + przyciecia, false);
+        pomiar = null;
+    }
+
+    void OnApplicationPause(bool pause) { if (pause) pomiar = null; }
+
     void Update()
     {
+        MierzKlatke();
         if (!gracz && Time.unscaledTime >= szukaj) { szukaj = Time.unscaledTime + .5f; gracz = FindAnyObjectByType<BraxGymPlayer>(); }
         Vector3 p = Pozycja();
         if (maPoprzednia && Time.unscaledDeltaTime > 1e-4f)
@@ -154,7 +201,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         // inside an area that is still coming: stand still (released the moment it is in, or if it cannot come)
         bool wSrodku = false;
         foreach (var o in obszary)
-            if (o != null && !o.wczytany && Dostepny(o) && o.granice.Contains(p)) { wSrodku = true; break; }
+            if (o != null && !o.wczytany && o.granice.Contains(p) && Dostepny(o)) { wSrodku = true; break; }
         if (gracz && gracz.body)
         {
             if ((wSrodku || start) && !zamrozony && !gracz.vessel && gracz.body.enabled) { gracz.body.enabled = false; zamrozony = true; nastepne = 0f; }
@@ -166,7 +213,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
 
         // distances: the player, where he will be in 2.5 s, and the camera (a review camera far from the player counts)
         var naprzod = predkosc * Wyprzedzenie; if (naprzod.sqrMagnitude > MaxWyprzedzenie * MaxWyprzedzenie) naprzod = naprzod.normalized * MaxWyprzedzenie;
-        var cam = Camera.main;
+        var cam = Camera.main; var oko = cam ? cam.transform.position : p;
         Obszar doWczytania = null, doZwolnienia = null;
         // First update every distance. Selection must not depend on yesterday's distance
         // for a competing zone later in the list. Sample the route as well as its end.
@@ -174,13 +221,18 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         foreach (var o in obszary)
         {
             if (o == null || string.IsNullOrEmpty(o.scena)) continue;
-            float d2 = Mathf.Min(o.granice.SqrDistance(p), o.granice.SqrDistance(p + naprzod));
+            float odGracza2 = o.granice.SqrDistance(p);
+            o.odGracza = Mathf.Sqrt(odGracza2);
+            float d2 = Mathf.Min(odGracza2, o.granice.SqrDistance(p + naprzod));
             for (int i = 1; i < probki; i++)
                 d2 = Mathf.Min(d2, o.granice.SqrDistance(p + naprzod * ((float)i / probki)));
-            if (cam) d2 = Mathf.Min(d2, o.granice.SqrDistance(cam.transform.position));
+            if (cam) d2 = Mathf.Min(d2, o.granice.SqrDistance(oko));
             o.odleglosc = Wszystko ? 0f : Mathf.Sqrt(d2);
             if (o.wczytany && o.odleglosc > o.Zwolnij && !Trzymane.Contains(o.scena) && (doZwolnienia == null || o.odleglosc > doZwolnienia.odleglosc)) doZwolnienia = o;
         }
+        if (!Wszystko && pilneSprzatanie) { StartCoroutine(Sprzataj()); return; }
+        long mem = Wszystko ? 0 : PamiecMb(); bool pelno = mem > BudzetMb || Time.unscaledTime < niskaDo;
+        int najlepszy = -1;
         foreach (var o in obszary)
         {
             if (o == null || o.wczytany || string.IsNullOrEmpty(o.scena)) continue;
@@ -189,56 +241,61 @@ public sealed class BraxChampionsObszary : MonoBehaviour
             // Do not evict and reload two heavy neighbours in a loop. A blocked interior
             // must not prevent loading a different building or an uncovered entrance.
             if (!Wszystko && (o.wnetrze || o.Ciezki) && ZostawPoprzedni(o, p)) continue;
-            bool tutaj = o.granice.Contains(p);
-            if (doWczytania == null || (tutaj && !doWczytania.granice.Contains(p)) ||
-                (tutaj == doWczytania.granice.Contains(p) && o.odleglosc < doWczytania.odleglosc))
+            // A blocked camera prefetch must not starve a physical entrance or an affordable facade.
+            int priorytet = o.granice.Contains(p) ? 3 : !o.MozeCzekac ? 2 :
+                !pelno && mem + o.KosztMb <= BudzetMb ? 1 : 0;
+            if (doWczytania == null || priorytet > najlepszy ||
+                (priorytet == najlepszy && (o.odleglosc < doWczytania.odleglosc ||
+                    (o.odleglosc == doWczytania.odleglosc && o.odGracza < doWczytania.odGracza))))
+            {
                 doWczytania = o;
+                najlepszy = priorytet;
+            }
         }
         if (!Wszystko)
         {
-            long mem = PamiecMb(); bool pelno = mem > BudzetMb || Time.unscaledTime < niskaDo;
             if (pelno)
             {
                 // the last area let go is swept out before the memory is read again (one area at a time, never all of them)
-                if (pilneSprzatanie) { StartCoroutine(Sprzataj()); return; }
+                if (sprzatac) { StartCoroutine(Sprzataj()); return; }
                 Obszar zbedny = null;
                 foreach (var o in obszary)
-                    if (o != null && o.wczytany && !o.granice.Contains(p) && o.odleglosc > BliskoZawsze && !Trzymane.Contains(o.scena) &&
-                        (zbedny == null || o.odleglosc > zbedny.odleglosc)) zbedny = o;
+                    if (o != null && o.wczytany && o.odGracza > BliskoZawsze && !Trzymane.Contains(o.scena) &&
+                        (zbedny == null || o.odGracza > zbedny.odGracza)) zbedny = o;
                 if (zbedny != null)
                 {
                     pilneSprzatanie = true;
-                    Debug.LogWarning("A1_OBSZARY memory " + mem + "/" + BudzetMb + " MB: letting go " + zbedny.scena + " d=" + zbedny.odleglosc.ToString("F0"));
-                    BraxStartLog.Etap("8 pamięć " + mem + "/" + BudzetMb + " MB · zwalniam " + zbedny.scena + " (" + zbedny.odleglosc.ToString("F0") + " m)", false);
+                    Debug.LogWarning("A1_OBSZARY memory " + mem + "/" + BudzetMb + " MB: letting go " + zbedny.scena + " d=" + zbedny.odGracza.ToString("F0"));
+                    BraxStartLog.Etap("8 pamięć " + mem + "/" + BudzetMb + " MB · zwalniam " + zbedny.scena + " (" + zbedny.odGracza.ToString("F0") + " m)", false);
                     StartCoroutine(Zwolnij(zbedny)); return;
                 }
-                if (doWczytania != null && !doWczytania.granice.Contains(p) && doWczytania.odleglosc > BliskoZawsze)
+                if (doWczytania != null && doWczytania.MozeCzekac)
                 {
-                    if (Time.unscaledTime > czekaLog) { czekaLog = Time.unscaledTime + 10f; BraxStartLog.Etap("8 pamięć " + mem + "/" + BudzetMb + " MB · czeka " + doWczytania.scena + " (" + doWczytania.odleglosc.ToString("F0") + " m, kopia z daleka)", false); }
+                    if (Time.unscaledTime > czekaLog) { czekaLog = Time.unscaledTime + 10f; BraxStartLog.Etap("8 pamięć " + mem + "/" + BudzetMb + " MB · czeka " + doWczytania.scena + " (" + doWczytania.odGracza.ToString("F0") + " m, kopia z daleka)", false); }
                     doWczytania = null;
                 }
             }
             // 7.12 THE COST BEFORE THE READING: what the area will take is counted now, not found out when it is too late
-            if (doWczytania != null && !start && !pelno)
+            if (doWczytania != null && !pelno)
             {
                 long koszt = doWczytania.KosztMb;
                 if (koszt > 0 && mem + koszt > BudzetMb)
                 {
-                    if (pilneSprzatanie) { StartCoroutine(Sprzataj()); return; }
+                    if (sprzatac) { StartCoroutine(Sprzataj()); return; }
                     // only what is clearly farther than the area that comes makes room for it (two areas never swap back and forth)
                     Obszar dalszy = null;
                     foreach (var o in obszary)
-                        if (o != null && o != doWczytania && o.wczytany && !o.granice.Contains(p) && o.odleglosc > BliskoZawsze && !Trzymane.Contains(o.scena) &&
-                            o.odleglosc > doWczytania.odleglosc + ZapasKolejnosci && (dalszy == null || o.odleglosc > dalszy.odleglosc)) dalszy = o;
+                        if (o != null && o != doWczytania && o.wczytany && o.odGracza > BliskoZawsze && !Trzymane.Contains(o.scena) &&
+                            o.odGracza > doWczytania.odGracza + ZapasKolejnosci && (dalszy == null || o.odGracza > dalszy.odGracza)) dalszy = o;
                     if (dalszy != null)
                     {
                         pilneSprzatanie = true;
-                        BraxStartLog.Etap("8 pamięć " + mem + " + " + koszt + " (" + doWczytania.scena + ") > " + BudzetMb + " MB · najpierw zwalniam " + dalszy.scena + " (" + dalszy.odleglosc.ToString("F0") + " m)", false);
+                        BraxStartLog.Etap("8 pamięć " + mem + " + " + koszt + " (" + doWczytania.scena + ") > " + BudzetMb + " MB · najpierw zwalniam " + dalszy.scena + " (" + dalszy.odGracza.ToString("F0") + " m)", false);
                         StartCoroutine(Zwolnij(dalszy)); return;
                     }
-                    if (!doWczytania.granice.Contains(p) && doWczytania.odleglosc > BliskoZawsze)
+                    if (doWczytania.MozeCzekac)
                     {
-                        if (Time.unscaledTime > czekaLog) { czekaLog = Time.unscaledTime + 10f; BraxStartLog.Etap("8 pamięć " + mem + " + " + koszt + " > " + BudzetMb + " MB · czeka " + doWczytania.scena + " (" + doWczytania.odleglosc.ToString("F0") + " m, kopia z daleka)", false); }
+                        if (Time.unscaledTime > czekaLog) { czekaLog = Time.unscaledTime + 10f; BraxStartLog.Etap("8 pamięć " + mem + " + " + koszt + " > " + BudzetMb + " MB · czeka " + doWczytania.scena + " (" + doWczytania.odGracza.ToString("F0") + " m, kopia z daleka)", false); }
                         doWczytania = null;
                     }
                 }
@@ -277,8 +334,6 @@ public sealed class BraxChampionsObszary : MonoBehaviour
                 return;
             }
         }
-        // (a sweep owed after a memory step comes before the next area is read: the freed memory is really free)
-        if (pilneSprzatanie && !start) { StartCoroutine(Sprzataj()); return; }
         if (doWczytania != null) { StartCoroutine(Wczytaj(doWczytania)); return; }
         if (doZwolnienia != null) { StartCoroutine(Zwolnij(doZwolnienia)); return; }
         if (sprzatac && Time.unscaledTime - ostatnieSprzatanie > CoIleSprzatanie) StartCoroutine(Sprzataj());
@@ -292,6 +347,18 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         long przed = PamiecMb();
         try
         {
+            wczytywana = o.scena;
+            if (!Wszystko && (o.Ciezki || o.wnetrze || o.scena == "Mistrzowie_Salon_BraxhornAuto" ||
+                o.scena == "Mistrzowie_Aquapark" || o.scena == "Mistrzowie_G1_Galeria"))
+            {
+                // The previous log only recorded a successful return from Begin.
+                BraxStartLog.Etap("8 przed wczytaniem · " + o.scena + " · " + przed + " + " + o.KosztMb +
+                    "/" + BudzetMb + " MB · gracz " + o.odGracza.ToString("F0") + " m", false);
+                pomiar = o.scena;
+                czasProby = najdluzsza = 0;
+                klatki = ponadBudzet = przyciecia = 0;
+                Array.Clear(rozklad, 0, rozklad.Length);
+            }
             BraxContent.SceneLoad op = null;
             try { op = BraxContent.Begin(o.scena, LoadSceneMode.Additive); }
             catch (Exception e) { Debug.LogError("A1_OBSZAR_LOAD_FAILED " + o.scena + ": " + e.Message); }
@@ -310,7 +377,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
                 if (!start) BraxStartLog.Etap("8 obszar wczytany · " + o.scena + " · " + (Time.realtimeSinceStartup - t0).ToString("F1") + " s · +" + (PamiecMb() - przed) + " MB (liczone " + o.KosztMb + " MB)", false);
             }
         }
-        finally { Laduje = Mathf.Max(0, Laduje - 1); zajety = false; }
+        finally { wczytywana = null; Laduje = Mathf.Max(0, Laduje - 1); zajety = false; }
     }
 
     IEnumerator Zwolnij(Obszar o)

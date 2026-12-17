@@ -448,7 +448,7 @@ public static class BraxChampionsPodzial
     // slats, chairs, goods). A piece = triangles joined by shared corners (positions welded to 1 mm); its size = the
     // longest side of its box, but at most 25x the second side (a 20 m rail 4 cm thick is not big, a façade fin is). The biggest pieces go
     // in first (a heavy one a little later) while the area's triangle budget lasts. Objects with a LODGroup give their last level as it is.
-    struct Zrodlo { public Renderer r; public Mesh m; public Matrix4x4 l2w; public bool dokladne, znak; }
+    struct Zrodlo { public Renderer r; public Mesh m; public Matrix4x4 l2w; public bool dokladne, znak, powloka; }
     sealed class Kubel
     {
         public Material mat;
@@ -599,10 +599,11 @@ public static class BraxChampionsPodzial
                     m.shader.name == "Braxhorn/Mistrzowie/Telebim"))) continue;
                 bool lod = wLod.Contains(r);
                 if (lod && !ostatni.Contains(r)) continue;                       // nearer LOD levels are not seen from far
-                var b = r.bounds; if (Mathf.Max(b.size.x, b.size.y, b.size.z) < MinRozmiar) continue;
+                bool powloka = r.transform.parent && r.transform.parent.name == BraxChampionsAquapark.PowlokiZjezdzalni;
+                var b = r.bounds; if (!powloka && Mathf.Max(b.size.x, b.size.y, b.size.z) < MinRozmiar) continue;
                 bool dokladne = lod || mats.Any(Alfa);
                 if (dokladne && Tris(mf.sharedMesh) > MaxTrisLodNaObiekt) dokladne = false; // rank connected pieces within the same area budget
-                res.Add(new Zrodlo { r = r, m = mf.sharedMesh, l2w = r.transform.localToWorldMatrix, dokladne = dokladne, znak = Znak(r) });
+                res.Add(new Zrodlo { r = r, m = mf.sharedMesh, l2w = r.transform.localToWorldMatrix, dokladne = dokladne || powloka, powloka = powloka, znak = Znak(r) });
             }
         return res;
     }
@@ -710,7 +711,7 @@ public static class BraxChampionsPodzial
             var sz = hi - lo;
             float e1 = Mathf.Max(sz.x, sz.y, sz.z), e3 = Mathf.Min(sz.x, sz.y, sz.z), e2 = sz.x + sz.y + sz.z - e1 - e3;
             k.wynik = Mathf.Min(e1, Smuklosc * e2);
-            if (k.wynik >= MinKawalek * BraxClaudeOsiedle.K) { wynik.Add(k); obrys?.Dodaj(k, d, w); }
+            if (z.powloka || k.wynik >= MinKawalek * BraxClaudeOsiedle.K) { wynik.Add(k); obrys?.Dodaj(k, d, w); }
             return;
         }
         var r = new int[nv]; var spaw = new Dictionary<(int, int, int), int>(nv);
@@ -810,10 +811,26 @@ public static class BraxChampionsPodzial
         var granice = zr[0].r.bounds;
         foreach (var z in zr) granice.Encapsulate(z.r.bounds);
         var obrys = zrodlo > maxTris ? new Obrys(granice) : null;
-        for (int zi = 0; zi < zr.Count; zi++) Kawalki(zr[zi], zi, Czytaj(zr[zi].m, cache), kawalki, obrys);
+        // Reserve complete slide skins within the same budget as walls and roofs.
+        // The remaining details use the existing five-view coverage selection.
+        var powloki = new List<Kawalek>();
+        for (int zi = 0; zi < zr.Count; zi++)
+            Kawalki(zr[zi], zi, Czytaj(zr[zi].m, cache), zr[zi].powloka ? powloki : kawalki, obrys);
         obrys?.Policz();
         // Whole connected pieces only. Keep all original UVs and materials.
-        var wybrane = new List<Kawalek>(); long suma0 = 0; float prog = 0f;
+        long suma0 = powloki.Sum(k => (long)k.tri.Count);
+        if (scena == "Mistrzowie_Aquapark")
+        {
+            Debug.Log("A1_AQUAPARK_POWLOKI triangles=" + suma0 + "/" + maxTris);
+            if (suma0 == 0 || suma0 > maxTris)
+            {
+                BraxBuildQuality.Warn("DO POPRAWKI A1_AQUAPARK_POWLOKI triangles=" + suma0 + "/" + maxTris);
+                kawalki.AddRange(powloki);
+                powloki.Clear();
+                suma0 = 0;
+            }
+        }
+        var wybrane = new List<Kawalek>(powloki); float prog = 0f;
         // the signs first, from their own allowance (7.12): the biggest letters first, a letter is never cut
         long znakiMax = Math.Max((long)(maxTris * ZnakiUdzial), ZnakiMin), znakiTris = 0; int znakow = 0, znakowPoza = 0;
         foreach (var k in kawalki.Where(k => k.znak).OrderByDescending(k => k.wynik))
@@ -833,6 +850,7 @@ public static class BraxChampionsPodzial
             BraxBuildQuality.Warn("DO POPRAWKI A1_OBRYS " + scena + " brak bryły w budżecie, zostawiam budynek w scenie");
             return null;
         }
+        kawalki.AddRange(powloki);
         int pelny = kawalki.Sum(k => k.piksele), zewnetrzny = wybrane.Sum(k => k.piksele);
         if (pelny > 0)
         {

@@ -67,13 +67,15 @@ class KosztPrzedWczytaniem(unittest.TestCase):
 
     def test_farther_areas_go_first_then_it_waits(self):
         g = self.g
-        self.assertIn("if (doWczytania != null && !start && !pelno)", g)
+        self.assertIn("if (doWczytania != null && !pelno)", g)
         self.assertIn("if (koszt > 0 && mem + koszt > BudzetMb)", g)
-        self.assertIn("o.odleglosc > doWczytania.odleglosc + ZapasKolejnosci", g)          # never two areas swapping
-        self.assertIn("!o.granice.Contains(p) && o.odleglosc > BliskoZawsze && !Trzymane.Contains(o.scena)", g)
+        self.assertIn("o.odGracza > doWczytania.odGracza + ZapasKolejnosci", g)          # never two areas swapping
+        self.assertIn("o.odGracza > BliskoZawsze && !Trzymane.Contains(o.scena)", g)
         self.assertLess(g.index("StartCoroutine(Zwolnij(dalszy)); return;"), g.index("doWczytania = null;"))
-        # the area the player stands in or at is read whatever it costs (he must not walk into nothing)
-        self.assertIn("if (!doWczytania.granice.Contains(p) && doWczytania.odleglosc > BliskoZawsze)", g)
+        # Only the real position can force entry, with a margin for light outdoor collisions.
+        self.assertIn("o.odGracza = Mathf.Sqrt(odGracza2);", OBSZ)
+        self.assertIn("MozeCzekac => odGracza > (Ciezki || wnetrze ? 0f : BliskoZawsze);", OBSZ)
+        self.assertIn("if (doWczytania.MozeCzekac)", g)
         # the review player reads everything
         self.assertLess(OBSZ.index("if (!Wszystko)"), OBSZ.index("// 7.12 THE COST BEFORE THE READING"))
 

@@ -31,6 +31,8 @@ public sealed class BraxChampionsWydajnosc : MonoBehaviour
     const int MaxKopii = 40, BudzNaRaz = 2;
     static readonly int TexId = Shader.PropertyToID("_ReflectionTex"), MacId = Shader.PropertyToID("_ReflectionTextureMatrix"),
         GotoweId = Shader.PropertyToID("_ReflectionReady"), PlaszczyznaId = Shader.PropertyToID("_MirrorPlane");
+    Camera kameraWarstw;
+    float nastepneWarstwy;
     float nastepneLampy, nastepneLustra; int kursor;
     static readonly RaycastHit[] trafienia = new RaycastHit[16];
 
@@ -75,6 +77,11 @@ public sealed class BraxChampionsWydajnosc : MonoBehaviour
     // the graphics modes rewrite the camera when they change: keep the two small layers' distances on it
     void Warstwy()
     {
+        // Unity returns a new 32-element array. Check immediately on a new camera,
+        // then periodically for graphics overrides, without allocating every frame.
+        if (kamera == kameraWarstw && kamera.layerCullSpherical && Time.unscaledTime < nastepneWarstwy) return;
+        kameraWarstw = kamera;
+        nastepneWarstwy = Time.unscaledTime + .5f;
         var d = kamera.layerCullDistances;
         if (d[WarstwaMale] == ZasiegMale && d[WarstwaDrobne] == ZasiegDrobne && kamera.layerCullSpherical) return;
         d[WarstwaMale] = ZasiegMale; d[WarstwaDrobne] = ZasiegDrobne;

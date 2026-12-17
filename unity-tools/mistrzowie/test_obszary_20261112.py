@@ -29,7 +29,7 @@ class Loader(unittest.TestCase):
 
     def test_never_locked_never_left_frozen(self):
         s = src('Mistrzowie/BraxChampionsObszary.cs')
-        self.assertEqual(s.count('finally { Laduje = Mathf.Max(0, Laduje - 1); zajety = false; }'), 2)
+        self.assertEqual(len(re.findall(r'finally \{ (?:wczytywana = null; )?Laduje = Mathf.Max\(0, Laduje - 1\); zajety = false; \}', s)), 2)
         self.assertIn('o.blad = true;', s)
         self.assertIn('if (zamrozony && gracz && gracz.body) gracz.body.enabled = true;', s)
         self.assertIn('else if (!wSrodku && !start && zamrozony) { gracz.body.enabled = true; zamrozony = false; }', s)

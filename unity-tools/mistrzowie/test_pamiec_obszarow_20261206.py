@@ -173,10 +173,10 @@ class Straznik(unittest.TestCase):
         self.assertIn("(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() + (long)Texture.currentTextureMemory) / (1024 * 1024)", OBSZ)
         g = OBSZ[OBSZ.index("if (pelno)"):]
         # swept before the memory is read again, then the farthest area the player is not in goes, then a far one waits
-        self.assertLess(g.index("if (pilneSprzatanie) { StartCoroutine(Sprzataj()); return; }"), g.index("Obszar zbedny = null;"))
-        self.assertIn("o.wczytany && !o.granice.Contains(p) && o.odleglosc > BliskoZawsze && !Trzymane.Contains(o.scena)", g)
+        self.assertLess(g.index("if (sprzatac) { StartCoroutine(Sprzataj()); return; }"), g.index("Obszar zbedny = null;"))
+        self.assertIn("o.wczytany && o.odGracza > BliskoZawsze && !Trzymane.Contains(o.scena)", g)
         self.assertLess(g.index("StartCoroutine(Zwolnij(zbedny)); return;"), g.index("doWczytania = null;"))
-        self.assertIn("doWczytania != null && !doWczytania.granice.Contains(p) && doWczytania.odleglosc > BliskoZawsze", g)
+        self.assertIn("doWczytania != null && doWczytania.MozeCzekac", g)
         # never in the review player (every area must load there)
         self.assertIn("if (!Wszystko)", OBSZ)
 

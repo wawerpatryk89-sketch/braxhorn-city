@@ -145,7 +145,7 @@ class GaleriaZDaleka(unittest.TestCase):
         k = cialo(P, "static void Kawalki(")
         self.assertNotIn("wynik = float.MaxValue", k)
         self.assertIn("k.wynik = Mathf.Min(e1, Smuklosc * e2);", k)
-        self.assertIn("if (k.wynik >= MinKawalek * BraxClaudeOsiedle.K) { wynik.Add(k); obrys?.Dodaj(k, d, w); }", k)
+        self.assertIn("if (z.powloka || k.wynik >= MinKawalek * BraxClaudeOsiedle.K) { wynik.Add(k); obrys?.Dodaj(k, d, w); }", k)
         self.assertIn("OrderByDescending(Priorytet)", P)
         self.assertIn("Mathf.Sqrt(k.piksele)", cialo(P, "static float Priorytet("))
 
