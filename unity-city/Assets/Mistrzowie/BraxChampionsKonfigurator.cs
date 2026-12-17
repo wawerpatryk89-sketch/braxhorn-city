@@ -87,18 +87,112 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
     static readonly int MainTex = Shader.PropertyToID("_MainTex");
     int IleRozm => oponyGrupy != null && cale != null ? Mathf.Min(oponyGrupy.Length, cale.Length) : 0;
 
+    // Kolejność wystawy zmienia się między wydaniami. Zapamiętujemy identyfikator modelu.
+    const string ZapisPliku = "brax_salon_plik_v2";
+    static readonly string[] StareModele = { "roadster_bx10009","coupe_bx10013","gt6_bx10007","s2_spider_bx10008",
+        "graphite_bx10014","metalik_bx10010","shooting_bx10012","hypergt_bx10018","grancoupe_bx10019",
+        "vanta_bx10020","r9_bx10021","b69_bx10022","v77_bx10023","k88_bx10024","s62_bx10025","gt_bx10026" };
+    int OstatniModel()
+    {
+        string key=PlayerPrefs.GetString(ZapisPliku,"");
+        int stary=PlayerPrefs.GetInt(ZapisModel,0);
+        if(key=="" && stary>=0 && stary<StareModele.Length)key=StareModele[stary];
+        for(int k=0;k<modele.Length;k++)if(modele[k]!=null && modele[k].plik==key)return k;
+        return 0;
+    }
+
+    public string[] wykonczenia = new string[0];
+    public Color[] probkiFelg = new Color[0];
+    RenderTexture[] miniatury;
+    Camera kameraFelg;
+    int nastepna=1;
+
+    void ZwolnijFelgi()
+    {
+        if(miniatury!=null)foreach(var rt in miniatury)if(rt){rt.Release();Destroy(rt);}
+        miniatury=null;nastepna=1;
+        if(kameraFelg)Destroy(kameraFelg.gameObject);
+        kameraFelg=null;
+    }
+    // Jeden kadr na klatkę podczas obsługi. Klonujemy wyłącznie pojedynczą obręcz, bez opony i auta.
+    void PodgladFelg()
+    {
+        if(IleFelg<2 || !BraxChampionsStanowisko.Gra(this,0))return;
+        if(miniatury==null)miniatury=new RenderTexture[IleFelg];
+        if(nastepna>=miniatury.Length)return;
+        int k=felga>0 && !miniatury[felga]?felga:nastepna;
+        var wzor=felgiGrupy[k].transform.GetChild(0);
+        if(!kameraFelg)
+        {
+            var o=new GameObject("BRAXHORN | podgląd obręczy");
+            o.transform.SetParent(transform,false);
+            o.transform.SetPositionAndRotation(transform.position+Vector3.up*50f,Quaternion.identity);
+            kameraFelg=o.AddComponent<Camera>();
+            kameraFelg.enabled=false;kameraFelg.orthographic=true;kameraFelg.aspect=1;
+            kameraFelg.clearFlags=CameraClearFlags.SolidColor;
+            kameraFelg.backgroundColor=new Color(.19f,.21f,.245f,1);
+            kameraFelg.cullingMask=1<<WarstwaPodgladu;kameraFelg.useOcclusionCulling=false;
+            kameraFelg.allowHDR=false;kameraFelg.allowMSAA=false;
+            kameraFelg.nearClipPlane=.05f;kameraFelg.farClipPlane=5f;
+        }
+        var kopia=Instantiate(wzor.gameObject,kameraFelg.transform,false);
+        try
+        {
+            kopia.transform.localPosition=Vector3.forward*2;
+            kopia.transform.localRotation=Quaternion.Euler(0,180,0);
+            kopia.transform.localScale=Vector3.one;
+            foreach(var n in kopia.GetComponentsInChildren<Transform>(true))n.gameObject.layer=WarstwaPodgladu;
+            kopia.SetActive(true);
+            Bounds b=new Bounds(kopia.transform.position,Vector3.zero);
+            foreach(var r in kopia.GetComponentsInChildren<Renderer>())b.Encapsulate(r.bounds);
+            kameraFelg.orthographicSize=Mathf.Max(b.extents.x,b.extents.y)*1.075f;
+            var rt=new RenderTexture(224,224,16,RenderTextureFormat.ARGB32){name="Felga | "+felgiNazwy[k]};
+            miniatury[k]=rt;kameraFelg.targetTexture=rt;kameraFelg.Render();
+            while(nastepna<miniatury.Length && miniatury[nastepna])nastepna++;
+        }
+        finally
+        {
+            kameraFelg.targetTexture=null;
+            kopia.SetActive(false);Destroy(kopia);
+        }
+    }
+    bool KadrKola(Camera cam,out Vector3 oko,out Quaternion obrot)
+    {
+        oko=Vector3.zero;obrot=Quaternion.identity;
+        if(felga<=0 || felga>=IleFelg || !felgiGrupy[felga])return false;
+        foreach(Transform k in felgiGrupy[felga].transform)
+        {
+            Vector3 poz=samochod.InverseTransformPoint(k.position);
+            if(poz.x>=0 || poz.z<=0)continue;
+            float d=.72f/Mathf.Tan(Mathf.Clamp(cam.fieldOfView,28,85)*Mathf.Deg2Rad*.5f);
+            oko=k.position+(k.forward+samochod.forward*.22f+Vector3.up*.12f).normalized*d;
+            obrot=Quaternion.LookRotation(k.position-oko,Vector3.up);
+            return true;
+        }
+        return false;
+    }
+    void Miniatura(U ui,Vector3 a,Vector3 c,int slot)
+    {
+        int k=slot==0?felga:slot;
+        if(k<=0 || miniatury==null || k>=miniatury.Length || !miniatury[k] ||
+            !ui.Rzut(a,out var l) || !ui.Rzut(c,out var p))return;
+        float w=Mathf.Min(p.x-l.x,p.y-l.y);
+        if(w<=2)return;
+        BraxGui.Tekstura(new Rect((l.x+p.x-w)/2,(l.y+p.y-w)/2,w,w),miniatury[k],Color.white);
+    }
+
     void OnEnable()
     {
         BraxInterakcje.Dodaj(this);
         zacisk = Mathf.Clamp(PlayerPrefs.GetInt(ZapisZacisk, 0), 0, ZaciskiKolory.Length - 1);
-        if (modele != null && modele.Length > 0) UstawModel(Mathf.Clamp(PlayerPrefs.GetInt(ZapisModel, 0), 0, modele.Length - 1), false);
+        if (modele != null && modele.Length > 0) UstawModel(OstatniModel(), false);
         Maluj(Mathf.Clamp(PlayerPrefs.GetInt(Zapis, 0), 0, Ile));
         if (IleRozm > 0) rozmiar = Mathf.Clamp(PlayerPrefs.GetInt(ZapisRozm, 2), 0, IleRozm - 1);
         if (IleFelg > 0) Zaloz(Mathf.Clamp(PlayerPrefs.GetInt(ZapisFelg, 0), 0, IleFelg - 1));
         strona = model / ModeleNaStronie;
         if (siedziska != null) foreach (var s in siedziska) if (s) BraxChampionsStanowisko.Rejestruj(this, s, 0);
     }
-    void OnDisable() { BraxInterakcje.Usun(this); Wstal(0); }
+    void OnDisable() { ZwolnijFelgi(); BraxInterakcje.Usun(this); Wstal(0); }
 
     // ---------------- the model
     /// <summary>The model m at the configurator: its copy on (the others off), its paint, wheels and tyres the screen's;
@@ -134,6 +228,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         if (m == model) return;
         UstawModel(m);
         PlayerPrefs.SetInt(ZapisModel, model);
+        PlayerPrefs.SetString(ZapisPliku,modele[model].plik);
         Debug.Log("BRAXHORN_KONFIGURATOR model=" + auto);
     }
     static string Krotko(string n) => n != null && n.StartsWith("BRAXHORN ") ? n.Substring(9) : n;
@@ -311,6 +406,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
     void LateUpdate()
     {
         if (!podglad || !samochod || Ile <= 0) return;
+        PodgladFelg();
         var kam = Camera.main; if (!kam) return;
         bool blisko = BraxChampionsStanowisko.Gra(this, 0) || (kam.transform.position - podglad.transform.position).sqrMagnitude < PodgladZasieg * PodgladZasieg;
         if (!blisko) return;   // The last live view stays on both screens at a distance.
@@ -374,7 +470,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         podglad.sharedMaterial = podgladMat; if (podgladMonitor) podgladMonitor.sharedMaterial = podgladMat;
         nowyKadr = false;
     }
-    void OnApplicationPause(bool pauza) { if (!pauza) nowyKadr = true; }
+    void OnApplicationPause(bool pauza) { if (pauza) ZwolnijFelgi(); else nowyKadr = true; }
     void OnDestroy() { if (podgladRT) { podgladRT.Release(); Destroy(podgladRT); } if (podgladMat) Destroy(podgladMat); }
 
     // ---------------- the rims
@@ -444,6 +540,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
     {
         if (naAuto && samochod)
         {
+            if ((tryb==TrFelgi || tryb==TrRozmiar) && KadrKola(cam,out oko,out obrot))return;
             if (drzwi && drzwi.pokazSilnik && drzwi.silnik)
             {
                 float znak = drzwi.tylnySilnik ? -1f : 1f;
@@ -495,7 +592,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         switch (tryb)
         {
             case TrModel: return Krotko(modele[k].nazwa);
-            case TrFelgi: return felgiNazwy[k];
+            case TrFelgi: return felgiNazwy[k]+(k>0 && k<wykonczenia.Length?"\n"+wykonczenia[k]:"");
             case TrRozmiar: return cale[k] + "\"";
             case TrZaciski: return ZaciskiNazwy[k];
             default: return NazwaLakieru(k);
@@ -575,7 +672,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         if (IleFelg > 1) tryby.Add(TrFelgi);
         if (IleFelg > 1 && IleRozm > 0) tryby.Add(TrRozmiar);
         if (zaciski.Length > 0) tryby.Add(TrZaciski);
-        if (tablica) tryby.Add(TrTablica);
+        if (tablica && modele!=null && model<modele.Length && modele[model]?.tablice?.Length>0) tryby.Add(TrTablica);
         if (tryby.Count == 0) return;
         if (!tryby.Contains(tryb)) ZmienTryb(tryby[0]);
 
@@ -669,6 +766,12 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
                     var b = new Rect(x + (k - start) * (w + p), y2, w, h);
                     if (ui.Przycisk(b, NazwaOpcji(k), wybrane ? U.Czerwien : Grafit, U.Krem, true, false, wybrane ? Color.white : Ramka))
                         WybierzOpcje(k);
+                    if (tryb == TrFelgi && k>0 && k<probkiFelg.Length)
+                    {
+                        BraxGui.Prostokat(new Rect(b.x+p,b.yMax-p*1.2f,b.width-2*p,p*.7f),probkiFelg[k]);
+                        if(miniatury!=null && k<miniatury.Length && miniatury[k] && b.width>h*3.6f)
+                            BraxGui.Tekstura(new Rect(b.x+p,b.y+p,h*.56f,h*.56f),miniatury[k],Color.white);
+                    }
                     if (tryb == TrLakier || tryb == TrZaciski)
                     {
                         var farba = tryb == TrZaciski ? ZaciskiKolory[k] : k > 0 ? KolorLakieru(k) :
@@ -692,6 +795,7 @@ public sealed class BraxChampionsKonfigurator : MonoBehaviour, IBraxInterakcja, 
         {
             var q = polaFelg[k];
             Vector3 a = Punkt(q.xMin, q.yMin), b = Punkt(q.xMax, q.yMin), c = Punkt(q.xMax, q.yMax), d = Punkt(q.xMin, q.yMax);
+            Miniatura(ui,a,c,k);
             if (ui.Dotyk(a, b, c, d)) { WybierzFelgi(k); ZmienTryb(TrFelgi); }
             if (k == felga) ui.Obrys(a, b, c, d, Color.white, Mathf.Max(2f, ui.s * .005f));
         }

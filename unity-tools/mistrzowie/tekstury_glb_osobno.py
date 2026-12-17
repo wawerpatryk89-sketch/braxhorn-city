@@ -40,6 +40,7 @@ KATALOGI = [
     "Braxhorn/WilleNabrzeze",
     "Braxhorn/Boks1",
     "Braxhorn/FlotaV6",
+    "Braxhorn/Prestige",
     "Braxhorn/IsolaV2",
     "Braxhorn/PlazaV3",
     "Braxhorn/Boxer", "Braxhorn/Pawilon", "Braxhorn/BeachBar",

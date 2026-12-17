@@ -59,14 +59,14 @@ class Paczka(unittest.TestCase):
         self.assertIn('assetPath.Contains("/_tekstury/")', imp); self.assertIn('EndsWith("__lin")', imp)
 
     def test_the_salon_loads_them_from_the_pack(self):
-        self.assertIn('static string Plik(Auto a, string dopisek = "") => !string.IsNullOrEmpty(a.paczka) ? BraxMiastoAssety.Baza + a.paczka + "/" + a.plik + dopisek + ".glb"', SALON)
-        self.assertEqual(len(re.findall(r'paczka = PaczkaAut, nazwa = "BRAXHORN', SALON)), 7)   # 9.12 22:10 the L8 out
+        self.assertIn('!string.IsNullOrEmpty(a.paczka) ? BraxMiastoAssety.Baza + a.paczka + "/" + a.plik + dopisek + ".glb"', SALON)
+        self.assertEqual(len(re.findall(r'paczka = PaczkaAut, nazwa = "BRAXHORN', SALON)), 4)
         for k in KLUCZE:
-            if k == "l8_bx10011":                                                          # 9.12 22:10 out (dented front)
+            if k in {"l8_bx10011","coupe_bx10013","shooting_bx10012","gt6_bx10007"}:                                                          # 9.12 22:10 out (dented front)
                 self.assertNotIn('plik = "%s", paczka = PaczkaAut' % k, SALON); continue
             self.assertIn('plik = "%s", paczka = PaczkaAut' % k, SALON)
-        # the turntable's star: the red coupé (his poster's front car); the configurator's: the garnet roadster
-        self.assertIn('new Auto { plik = "coupe_bx10013", paczka = PaczkaAut, nazwa = "BRAXHORN COUPÉ", dlugosc = 4.73f, x = TurnX, z = TurnZ, yaw = 0f, obrotnica = true,', SALON)
+        # the turntable's star: the silver E7 (his poster's front car); the configurator's: the garnet roadster
+        self.assertIn('new Auto { plik = "E7", paczka = Prestige, nazwa = "BRAXHORN E7", dlugosc = 4.93f, x = TurnX, z = TurnZ, yaw = 0f, obrotnica = true,', SALON)
         # a missing pack never silently: the car's warning names the pack
         self.assertIn('"the owner\'s pack " + a.paczka', SALON)
         self.assertNotIn("car_rev", SALON); self.assertNotIn("car_s4", SALON); self.assertNotIn("car_r8", SALON)
@@ -170,11 +170,11 @@ class TablicaNick(unittest.TestCase):
         # the screen: TABLICA, the phone's keyboard, the plates by a property block
         self.assertIn('TouchScreenKeyboard.Open(wpis, TouchScreenKeyboardType.Default, false, false, false, false, "NICK NA TABLICĘ", BraxTablica.MaxZnakow)', self.KONF)
         self.assertIn("blokT.SetTexture(MainTex, tablicaTex);", self.KONF)
-        self.assertIn("if (tablica) tryby.Add(TrTablica);", self.KONF)
+        self.assertIn("if (tablica && modele!=null && model<modele.Length && modele[model]?.tablice?.Length>0) tryby.Add(TrTablica);", self.KONF)
 
     def test_the_calipers_colour(self):
         # 17:44 "tarcze hamulcowe, kolory … żeby było realnie, to można było zmienić podczas gry"
-        self.assertIn('if (ms[i].name.StartsWith("Zacisk") || ms[i].name.IndexOf("caliper", StringComparison.OrdinalIgnoreCase) >= 0) km.zaciski.Add((r, i));', SALON)
+        self.assertIn('if (prestigeZacisk || ms[i].name.StartsWith("Zacisk") || ms[i].name.IndexOf("caliper", StringComparison.OrdinalIgnoreCase) >= 0) km.zaciski.Add((r, i));', SALON)
         self.assertIn('public static readonly string[] ZaciskiNazwy = { "SERYJNE", "CZERWONE", "CZARNE", "ŻÓŁTE", "NIEBIESKIE", "SREBRNE", "POMARAŃCZOWE" };', self.KONF)
         z = self.KONF.split("public void Zaciski(int k)", 1)[1].split("\n    void WybierzZaciski", 1)[0]
         self.assertIn("blokZ.SetColor(Kolor, zacisk == 0 ? zaciskiWlasne[i] : ZaciskiKolory[zacisk]);", z)

@@ -66,8 +66,9 @@ class Dzialka(unittest.TestCase):
 
     def test_street_mouth_into_the_car_park_aisle(self):
         a0, a1 = const("AisleX0"), const("AisleX1")
-        self.assertEqual(a1 - a0, 6.0)
-        self.assertEqual(layout.SALON_DRIVE_STRIPS, [(a0, 313.0, a1 - a0, 7.0)])
+        self.assertAlmostEqual(a1 - a0, 6.6)
+        self.assertGreaterEqual(const("BayW")-const("linia"),1.95003*1.5)
+        self.assertEqual(layout.SALON_DRIVE_STRIPS, [(a0, 313.0, round(a1 - a0, 5), 7.0)])
         self.assertEqual(layout.SALON_DRIVE_MOUTHS, [("SALON_AUTO", a0 - 3.0, 320.0, a1 + 3.0, 320.0)])
         for m in layout.SALON_DRIVE_MOUTHS:
             self.assertIn(m, layout.DRIVE_MOUTHS)
@@ -200,11 +201,13 @@ class Auta(unittest.TestCase):
         # (owner 30.11 17:37 "w tym salonie mają być wszystkie Braxhorn"; 5.12 "W salonie samochodów ponoć miały być tylko auta
         # Braxhorn"): no car of another make - every car on display is a BRAXHORN
         self.assertEqual(auta, [])
-        nazwy = re.findall(r'new Auto \{ plik = "[a-z0-9_]+", paczka = PaczkaAut[2345]?, nazwa = "([^"]+)"', SRC)
+        nazwy = re.findall(r'new Auto \{ plik = "[A-Za-z0-9_]+", paczka = (?:PaczkaAut[2345]?|Prestige), nazwa = "([^"]+)"', SRC)
         self.assertEqual(len(nazwy), SRC.count("new Auto { plik ="))
         self.assertTrue(all(n.startswith("BRAXHORN ") for n in nazwy), nazwy)
         bx = re.findall(r'new Auto \{ plik = "([a-z0-9_]+)", paczka = PaczkaAut, nazwa = "([^"]+)", dlugosc = ([0-9.]+)f, x = ([0-9.]+|TurnX)f?, z = ([0-9.]+|TurnZ)f?, yaw = (-?[0-9.]+)f', SRC)
-        self.assertEqual(len(bx), 7)                                       # 9.12 22:10: the L8 out (dented front)
+        self.assertEqual(len(bx), 4)
+        self.assertEqual(len(nazwy),15)
+        self.assertEqual(SRC.count("paczka = Prestige,"),2)
         self.assertNotIn('plik = "l8_bx10011"', SRC)
         import json
         kat = None

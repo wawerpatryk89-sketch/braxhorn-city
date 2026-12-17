@@ -65,7 +65,7 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         if (odebrane.TryGetValue(Id(i), out var stare) && stare) Destroy(stare);
         odebrane.Remove(Id(i));
         Dostarcz(i);
-        BraxChampionsGry.Pokaz("KUPIONE · " + nazwy[i] + " W TWOJEJ KONFIGURACJI · " + BraxPortfel.Kwota(ceny[i]) + " · ODBIÓR NA PARKINGU SALONU, MIEJSCE " + (i + 3), 4.5f);
+        BraxChampionsGry.Pokaz("KUPIONE · " + nazwy[i] + " W TWOJEJ KONFIGURACJI · " + BraxPortfel.Kwota(ceny[i]) + " · ODBIÓR NA PARKINGU SALONU, MIEJSCE " + (i + 2), 4.5f);
         Debug.Log("BRAXHORN_SALON konfiguracja " + plik + " lakier=" + lakier + " felgi=" + felga + " rozmiar=" + rozmiar + " zaciski=" + zacisk);
         return true;
     }
@@ -146,10 +146,10 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
     {
         int i = Przy(p); if (i < 0) return false;
         if (!MoznaDostarczyc(i, false)) return true;
-        if (BraxGaraz.Ma(Id(i))) { Dostarcz(i); BraxChampionsGry.Pokaz(nazwy[i] + " CZEKA NA PARKINGU SALONU · MIEJSCE " + (i + 3), 3f); return true; }
+        if (BraxGaraz.Ma(Id(i))) { Dostarcz(i); BraxChampionsGry.Pokaz(nazwy[i] + " CZEKA NA PARKINGU SALONU · MIEJSCE " + (i + 2), 3f); return true; }
         if (!BraxGaraz.Kup(Id(i), nazwy[i], ceny[i])) { BraxChampionsGry.Pokaz(BraxPortfel.Brak, 3.5f); return true; }
         Dostarcz(i);
-        BraxChampionsGry.Pokaz("KUPIONE · " + nazwy[i] + " · " + BraxPortfel.Kwota(ceny[i]) + " · ODBIÓR NA PARKINGU SALONU, MIEJSCE " + (i + 3), 4f);
+        BraxChampionsGry.Pokaz("KUPIONE · " + nazwy[i] + " · " + BraxPortfel.Kwota(ceny[i]) + " · ODBIÓR NA PARKINGU SALONU, MIEJSCE " + (i + 2), 4f);
         return true;
     }
 
@@ -212,7 +212,7 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         kopia.SetActive(true);
         odebrane[id] = kopia;
         BraxChampionsObszary.Trzymane.Add(gameObject.scene.name);
-        Debug.Log("BRAXHORN_SALON odbiór " + nazwy[i] + " na miejscu " + (i + 3) + " · koła " + kola.Length + " · salon trzymany w pamięci");
+        Debug.Log("BRAXHORN_SALON odbiór " + nazwy[i] + " na miejscu " + (i + 2) + " · koła " + kola.Length + " · salon trzymany w pamięci");
     }
 
     // the configured car: the configurator's model copied with everything on it, then the configuration put on the copy - the
@@ -347,7 +347,7 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
                 {
                     string nazwa = i == 0 ? "Brake_FL" : "Brake_FR";
                     foreach (var b in root.GetComponentsInChildren<Transform>(true))
-                        if (b.name == nazwa) { b.SetParent(mocowanie, true); break; }
+                        if (b.name == nazwa || b.name == (i == 0 ? "Caliper_FL" : "Caliper_FR")) { b.SetParent(mocowanie, true); break; }
                 }
                 obrot = new GameObject("Obrót koła").transform;
                 obrot.SetParent(mocowanie, false);

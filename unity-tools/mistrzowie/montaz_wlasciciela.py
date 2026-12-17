@@ -7,6 +7,7 @@ import tempfile
 from install_owner_media import PACKS, open_pack, sha256
 
 PACKAGES = {
+    'braxhorn-mistrzowie-prestige-1712': ('Assets/Braxhorn/Prestige/',),
     'braxhorn-mistrzowie-isola-v2-1712': ('Assets/Braxhorn/IsolaV2/',),
     'braxhorn-mistrzowie-plaza-v3-1712': ('Assets/Braxhorn/PlazaV3/',),
     'braxhorn-mistrzowie-promenada-1712': ('Assets/Braxhorn/Boxer/', 'Assets/Braxhorn/Pawilon/'),
@@ -56,6 +57,9 @@ def restore():
                 os.replace(temp, dest)
         print('MM przywrócono', pack, len(files))
 
+
+    from prestige_animacje import bake
+    bake(project / "Assets/Braxhorn/Prestige")
 
 if __name__ == '__main__':
     restore()

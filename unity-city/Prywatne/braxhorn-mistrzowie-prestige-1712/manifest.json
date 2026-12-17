@@ -1,0 +1,271 @@
+{
+ "source": "Miasto Mistrzów • materiały właściciela 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "5e15a82111d838ef8a3de1e27064227ef4ff2f27b69169e71f5710aa889dd1e5",
+ "cmsSha256": "2ac57cda84b259a884ad81fcee5ace5c6de54dbd2c95fee51dfc8c88b4312ff2",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "1b73aa3e689279359dcf0d3947aaa71872fc79030f9893e6723bb6a3dda47d63"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "110c7bb88f1b6a7848be1cd71e5d05c9f3e5ac910972b9b28166e9db8461be4d"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 3145728,
+   "sha256": "7333d88794d3bcb4ec5ad6777e25bd093caadd74a5f34e773a0d6c57bd06b172"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 3145728,
+   "sha256": "231798b0a349efee9881d7cf73aaaadfa4a6ee880baa34ff5ebabf752968b2c2"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 3145728,
+   "sha256": "10f20ee989490cf8d0fafcd28558cfd864b320152b0c6337eb6da541fa51c909"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 3145728,
+   "sha256": "70cf218b7a8f9161ad663048f68bcb30d63acc7dccc186308e83ae9fa0cd76a9"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 3145728,
+   "sha256": "31eaefe98f4ecc240536b96913a2a81b160d52314286bde89748e7718363780b"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 3145728,
+   "sha256": "3dc65ca1f7d07520354c02e50046faca8a77ae27b57f022119947e82453b4eb1"
+  },
+  {
+   "name": "part-008.cms",
+   "bytes": 3145728,
+   "sha256": "239715118207efaef8a31534419e82dba7f6d54d6a476c0bb479a4a4f1398c65"
+  },
+  {
+   "name": "part-009.cms",
+   "bytes": 3145728,
+   "sha256": "bdda012ec3d098b7ed8ebf466c149899d76205fb856af0207af26485ff3c7edc"
+  },
+  {
+   "name": "part-010.cms",
+   "bytes": 3145728,
+   "sha256": "a443a62ef050fee9a05a99b4cad329908caf6d566abaaee4d825f511cff6ca10"
+  },
+  {
+   "name": "part-011.cms",
+   "bytes": 3145728,
+   "sha256": "023ad11cea921e9416b6a61878f542d5bfafd2877863a6f4cffff372925a29b5"
+  },
+  {
+   "name": "part-012.cms",
+   "bytes": 3145728,
+   "sha256": "27efdb2cd507854e8851acc442b30229f82ae9b7cc194adbfd0050ecb0ca6f50"
+  },
+  {
+   "name": "part-013.cms",
+   "bytes": 3145728,
+   "sha256": "5ad86f670c4860420f439c5c38dfa9aa605c0351b1167341703d6f9124ecc6ea"
+  },
+  {
+   "name": "part-014.cms",
+   "bytes": 3145728,
+   "sha256": "d2b0c6eede1a85c68874902066c893f4f43892f9e7efe23304b608439245b091"
+  },
+  {
+   "name": "part-015.cms",
+   "bytes": 3145728,
+   "sha256": "9838babcf43fb5b646f70800b1f3cf4f1d8c7bb08d8ee1adbb99f962c9bf13ba"
+  },
+  {
+   "name": "part-016.cms",
+   "bytes": 3145728,
+   "sha256": "dda8665844eeb58f3b585317336c5c9178103973833f9a5d9e5f54768bee595c"
+  },
+  {
+   "name": "part-017.cms",
+   "bytes": 3145728,
+   "sha256": "09f50021ca46bc38670b7768aa7988a3973e182c280bddae585aaecac18c9080"
+  },
+  {
+   "name": "part-018.cms",
+   "bytes": 3145728,
+   "sha256": "febe73cb13f38ab35649b796128d6b9afecf3160422d9980d2aadabc1fb2ddc0"
+  },
+  {
+   "name": "part-019.cms",
+   "bytes": 3145728,
+   "sha256": "d85cecb9ab8848c26886cc2fbad8506e71afa90d8dd2dcf00225685818b67f14"
+  },
+  {
+   "name": "part-020.cms",
+   "bytes": 3145728,
+   "sha256": "a9ef95c3e50657c573b86db191c9a6d77774f082fbc280a1ebd18f8b4efced81"
+  },
+  {
+   "name": "part-021.cms",
+   "bytes": 3145728,
+   "sha256": "c68520e8229e157e0c416781d7d30a420844fc3ea74482205be400ccb23579bf"
+  },
+  {
+   "name": "part-022.cms",
+   "bytes": 3145728,
+   "sha256": "33635f10d92cd39103d6e3827c332dba0cc6ca89fe4d4368c2696694eaf0b994"
+  },
+  {
+   "name": "part-023.cms",
+   "bytes": 3145728,
+   "sha256": "d87e50eb48ee68849079d7f7b76774e486ecc3ca411aea0949c531fb08821e71"
+  },
+  {
+   "name": "part-024.cms",
+   "bytes": 3145728,
+   "sha256": "b476b440a62898842eb74c1b24882abbafedf94468f60c2d1d754daa399bfe83"
+  },
+  {
+   "name": "part-025.cms",
+   "bytes": 3145728,
+   "sha256": "ab1e76eb7073e5f77716b79d92e37526ba0d2f34341a6a0971419e201a4230f6"
+  },
+  {
+   "name": "part-026.cms",
+   "bytes": 3145728,
+   "sha256": "c783d1e9d6758dfe41ee5cdf48cd83d246d121a63fa6915df9338ead0f1d19e6"
+  },
+  {
+   "name": "part-027.cms",
+   "bytes": 3145728,
+   "sha256": "10cf9ee800c6b9edde9d9e2918dfb10fb2b03ad94e085d08784a81b09eb7c7c7"
+  },
+  {
+   "name": "part-028.cms",
+   "bytes": 3145728,
+   "sha256": "fcb4939146c9e23926fc91b03abd532dbe5d9e3cc966f8b61c317a95bcd60fde"
+  },
+  {
+   "name": "part-029.cms",
+   "bytes": 3145728,
+   "sha256": "3cc5b0d7b19469cfc8ebafa99d2061bb6015f290cca738925193e8171b60c454"
+  },
+  {
+   "name": "part-030.cms",
+   "bytes": 3145728,
+   "sha256": "6634a3409c8fed017da1e3ec8d83e59287b72d915ac1c8dbed791b0b446847c9"
+  },
+  {
+   "name": "part-031.cms",
+   "bytes": 3145728,
+   "sha256": "2917f42055109b3c7fb92d527a1652f4dc90ef9c771774abef6f551ae188f230"
+  },
+  {
+   "name": "part-032.cms",
+   "bytes": 3145728,
+   "sha256": "a534e5e88fb78aaa7cceb7be1e8939e94b521fb50d11c21f85c21ab2da8c5edb"
+  },
+  {
+   "name": "part-033.cms",
+   "bytes": 3145728,
+   "sha256": "65b8c2d5fd36cd8b5b932e25372a3a07cb1183e0d9c94a59b79845dbd474c6ac"
+  },
+  {
+   "name": "part-034.cms",
+   "bytes": 3145728,
+   "sha256": "e74423ad516f73771f3b7d0516c9b9c9e40a4ce87dd7401e3855f8a91bce4ac9"
+  },
+  {
+   "name": "part-035.cms",
+   "bytes": 3145728,
+   "sha256": "e2566c5a3cd063ab466a121c0b51da1104f8db9a178f10cd1adb4db78d31c2c2"
+  },
+  {
+   "name": "part-036.cms",
+   "bytes": 3145728,
+   "sha256": "43bd0b1f24a77fe8532011c480c7b192fd3fcfc3fcf58d56201f0cc31c93bdcb"
+  },
+  {
+   "name": "part-037.cms",
+   "bytes": 3145728,
+   "sha256": "4502826744ec303c6eb250a5d47c9fa42a8720d784fb18ec843d3a75d178f841"
+  },
+  {
+   "name": "part-038.cms",
+   "bytes": 3145728,
+   "sha256": "94665f821cf9b7fb2a25e021d1c3f39afae4999bfd5d1a35e9330a6c24a33fc0"
+  },
+  {
+   "name": "part-039.cms",
+   "bytes": 3145728,
+   "sha256": "499bf863285556dcc0f843faac64f8443c3dc49cbb978b64cb7efbf5c6d8459b"
+  },
+  {
+   "name": "part-040.cms",
+   "bytes": 3145728,
+   "sha256": "4564fe05f92c75f819704ceae2c684b4204bc38f4feec87d8e3897d2672f1fab"
+  },
+  {
+   "name": "part-041.cms",
+   "bytes": 3145728,
+   "sha256": "e21264e307e3edb7dd54dede3e83ca6c20e7a6d2bf76e27a661815b6d4dc940a"
+  },
+  {
+   "name": "part-042.cms",
+   "bytes": 712137,
+   "sha256": "c2c5aee842e9290e238b13742101aec35f35f671af7d6a7549657000f03b0db9"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/Prestige/Audio/S9_V12.wav": "cd667b49592000f795ded09b0bf9bb4e7831b75de999ce4d391a24ea2367e4d5",
+  "Assets/Braxhorn/Prestige/Drzwi_Otworz.wav": "d23b95917a1e1a98844c4cdcc61a7658e6d633acc69c0afced090e6c263ab8d0",
+  "Assets/Braxhorn/Prestige/Drzwi_Zamknij.wav": "fe304376fe5e0d04415d994c99bf31bf8cdf1566a13e0fd912f7028a743a0590",
+  "Assets/Braxhorn/Prestige/E7.glb": "3be1b18c769b1429e70b32289079dab725d78f51780d5652d71fa373cf8cf0a5",
+  "Assets/Braxhorn/Prestige/E7_LOD1.glb": "31a489a0184c44ca8b4b5799e49926f83479858386628db4e9e406f6a86b2296",
+  "Assets/Braxhorn/Prestige/GT4.glb": "3ed19e26b313ed7d2fe5f1ffc2b71ff165f3920c77c5c37057471bd5c417bc62",
+  "Assets/Braxhorn/Prestige/GT4_LOD1.glb": "cd54174b683b7ca261de66e699deaee425ca3a9facd2f49225bf6d6b8940e977",
+  "Assets/Braxhorn/Prestige/Imperial.glb": "f150339bcd4c23548342160d8847fcb2c3022cf34024d1161f37ddc6fc2d7db3",
+  "Assets/Braxhorn/Prestige/Imperial_LOD1.glb": "d1542f5a51dd2ccdf43e161b86919a624b5a3e8d71c63fb7b237aca19187c6c8",
+  "Assets/Braxhorn/Prestige/Przegroda_Dol.wav": "1ab97980e8e0c1947e02d04d6b8f2393792fe9bc5e07c19418ab25c4a4e1a306",
+  "Assets/Braxhorn/Prestige/Przegroda_Gora.wav": "e379c2612a3753ef8cdb42c60ac13e9c86c0c39aa42df8cdb67a77c8f57d2a71",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Connect.wav": "d3cfae53384407e2c23a1200f879453becc58a5df63152e37ffeaea29ad1f698",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Hangup.wav": "5ea1220223c0a2597509918b8ebde31ff049e94a65109baa3418b28624919f22",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Hash.wav": "bc6553e0071fad3627603deb7bbf516c1f3a5d439966dcce1d664728efe608c3",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Key0.wav": "ac9228970342dbf07b12c98739599e98be5caa90651cbf48c4eeac4fe21b4084",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Key1.wav": "365a089220a7603e631d11f7857772f2dd23dc98baaf684fab4ef71468a7afca",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Key2.wav": "3b48ad12f11576d1c24c6ce1895fc624f71421a56b0557555d2da6512710b45c",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Key3.wav": "75f4a4a2c9167c6586d9d042a85ee7a7e31bf9cb3369089cc3eda6e657d92f0d",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Key4.wav": "69192a652c7d751c40b70d2fa98e33689bbe803605a8b3c63f45bfab8b4460b9",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Key5.wav": "94a75fbd8ceee1e8f99d6dc67ac99f36d5190f795f2e8246972e5b0583d94e1a",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Key6.wav": "cec6e30e83d80c70e12fa25465d97333391d375d57f3114e5616bb23cb76b22e",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Key7.wav": "8f9906f56229c1cfad63f5f2d4550e950d9547225715184067e1e384b376fcee",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Key8.wav": "56e6e64bb78a75f30925012b566677284f19fc24142410daeef8a4e8ce64407f",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Key9.wav": "6f93fa6d0840564edd52313b6e81fb42ac99483af4e22bcfb9d7ed3eb7a03242",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Lift.wav": "972a7d2801b92431ef097f1fa515cc7231129ce64a933a245124db24d127384f",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Ring.wav": "b56fc7a6e77934690bd19fcf621f4ae4177ce73a73b6a9877f6703375f7a4564",
+  "Assets/Braxhorn/Prestige/Resources/ImperialPhone/VIP_Star.wav": "97ee93db198c59decfb63baeea37a77cd36697a92969917e9cdcc647a7e7fba9",
+  "Assets/Braxhorn/Prestige/Resources/ImperialVIP/01_Amber_L.ogg": "69ba7d2f4ea23c22bb688d0dc10ff885c91a66aa8ebe723f876cc154f2e4d8cb",
+  "Assets/Braxhorn/Prestige/Resources/ImperialVIP/01_Amber_R.ogg": "6370127d54f6834c3896f83767e3bb7319f8c72f3a14aa38dd26458047a6f8e7",
+  "Assets/Braxhorn/Prestige/Resources/ImperialVIP/02_Riviera_L.ogg": "b951596da5d7213629480631d87e92643adf500055aaf597ca11b312e8a1102a",
+  "Assets/Braxhorn/Prestige/Resources/ImperialVIP/02_Riviera_R.ogg": "9fe1c2bcee16cf6f4d5cace1437a4f8807cf3b34f400e53d2c7b179684efeb75",
+  "Assets/Braxhorn/Prestige/Resources/ImperialVIP/03_Midnight_L.ogg": "939c8d4ab7c03b10a1a27ac880ffd76ad9f62dc820cd97741a843456746d9168",
+  "Assets/Braxhorn/Prestige/Resources/ImperialVIP/03_Midnight_R.ogg": "6f9dffe78e0fbfc80a257bad1ca5eb0083f054199e85cec7d6a6130beacc7d93",
+  "Assets/Braxhorn/Prestige/Resources/ImperialVIP/Amber.png": "ce8554f222583ffe13b2c39f838ec10c23efd3d9d47db459e32b303f5ac7acd2",
+  "Assets/Braxhorn/Prestige/Resources/ImperialVIP/Lounge.png": "bc45a7dbf1f6cfbefaf4ecaa261b920d041db5dfb3582e564e19a7edea120c6b",
+  "Assets/Braxhorn/Prestige/Resources/ImperialVIP/Midnight.png": "6c026f8c497e6d5f153b13e64efc9b1581d339349ad5648d145b106a1a0b1e27",
+  "Assets/Braxhorn/Prestige/Resources/ImperialVIP/Riviera.png": "3dcfaed17e25717d948d5b35d618277ecba027929885f4c1b7657c5144ec23d3",
+  "Assets/Braxhorn/Prestige/S9.glb": "860d15ccc7d902469e8135e5bd48cdc159e960625139f3d4de65947a29726fe2",
+  "Assets/Braxhorn/Prestige/S9_LOD1.glb": "2e8aa2aea5b1d6c90579daabd28cd6da4708b688af9e1e847f04e4ae4c0c3300",
+  "Assets/Braxhorn/Prestige/TV/Imperial.mp4": "c98cf99391d5fa1c57dc15fc37eed30c98602356f2c2d1c0b2e55981cf07e679",
+  "Assets/Braxhorn/Prestige/TV/S9_V3.mp4": "e11161552266320af98ed463eea94d81161c90deac8761417b907d49c85702e2",
+  "Assets/Braxhorn/Prestige/V12_Komfort/01_Zewnatrz/Petla_0630.wav": "d3ded7316e47cad96ab0979e6de11411476c0980da427cd6e6da97246953c0f4",
+  "Assets/Braxhorn/Prestige/V12_Komfort/01_Zewnatrz/Rozruch.wav": "476c0552f16d3ef437d35a012de063183b10a993e46ec4cbc25c01c3e21fcf96",
+  "Assets/Braxhorn/Prestige/V12_Komfort/02_Salon/Petla_0630.wav": "3e00f9ff33ac3857c27f2af4d4cf4e727e07c117e9d9d7292b43b9144fc34e71",
+  "Assets/Braxhorn/Prestige/V12_Komfort/02_Salon/Rozruch.wav": "79e7e097605e4209b7f0c1cbd847e87565e2feb55f5063061a150369872c684e"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

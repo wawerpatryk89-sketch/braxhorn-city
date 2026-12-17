@@ -102,7 +102,25 @@ public static class BraxChampionsFelgiKod
         // the rims stand in the salon's hall: its interior light (not the street's)
         foreach (var m in new[] { srebro, grafit, czern, braz, tytan, poler, beczka, nakretka, dekiel, czerwien, tarcza, kapsel, guma })
             if (m) BraxChampionsInteriorLight.Apply(m, BraxChampionsInteriorLight.Walls);
+        // Metal048A ma metaliczność z ARM. Odbicie otoczenia jest wtedy głównym źródłem koloru.
+        // Te same materiały są używane na stojakach i w konfiguratorze. Nie zmieniamy opon.
+        foreach(var m in new[] { srebro, grafit, czern, braz, tytan, poler, beczka, nakretka, dekiel, tarcza })
+        {
+            if(!m || !m.HasProperty("_ReflectionStrength") || !m.GetTexture("_ARM"))
+                throw new System.InvalidOperationException("SALON | Brak materiału PBR felgi.");
+            m.SetFloat("_VertexTint",0f);
+            m.SetFloat("_ReflectionStrength",m==poler?1f:.92f);
+            m.SetFloat("_Roughness",m==poler?.42f:.71f);
+            m.SetFloat("_Metallic",m==czern || m==grafit?.52f:.84f);
+            m.SetFloat("_OcclusionStrength",.65f);
+            m.SetColor("_SkyColor",new Color(1f,.99f,.97f));
+            m.SetColor("_GroundColor",new Color(.74f,.75f,.79f));
+            EditorUtility.SetDirty(m);
+        }
+        if(new System.Collections.Generic.HashSet<Color>{srebro.color,grafit.color,czern.color,braz.color,tytan.color}.Count!=5)
+            throw new System.InvalidOperationException("SALON | Błędna paleta wykończeń felg.");
     }
+    public static Color Probka(int k) => Kolor(k).GetColor("_Color");
     static Material Kolor(int k) => k == 1 ? grafit : k == 2 ? czern : k == 3 ? braz : k == 4 ? tytan : srebro;
 
     /// <summary>Each design built once under parent at its origin (inactive: they are only copied), in world units (x unit);
