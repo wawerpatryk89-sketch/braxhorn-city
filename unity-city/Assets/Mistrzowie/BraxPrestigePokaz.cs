@@ -20,7 +20,9 @@ public sealed class BraxPrestigePokaz : MonoBehaviour, IBraxInterakcja
     public ImperialVipPhone telefon;
     public bool imperial;
     public float skala;
-    public Vector3 punkt;
+    public Vector3 punkt,recepcja;
+    BraxGymPlayer rezerwacja,oferta;
+    float odOferty;
     public string film;
     enum Tryb { Postoj, Pokaz, Otwieranie, Salon, Zamykanie }
     Tryb stan;
@@ -78,19 +80,66 @@ public sealed class BraxPrestigePokaz : MonoBehaviour, IBraxInterakcja
     void OnDisable()
     {
         BraxInterakcje.Usun(this);
+        oferta=rezerwacja=null;
         if(siedzenie && siedzenie.Occupied)siedzenie.Leave();
         Resetuj();
     }
+    bool PrzyLadzie(Vector3 p) => imperial && recepcja!=Vector3.zero &&
+        (p-recepcja).sqrMagnitude<=skala*skala*1.21f;
+    bool PrzyDrzwiach(Vector3 p,CharacterController c)
+    {
+        if((p-punkt).sqrMagnitude>skala*skala*3.24f)return false;
+        var v=transform.InverseTransformPoint(p)/skala;
+        // Od osi do otwartych drzwi 1,452 m. Między podstawami słupków zostaje 2,59 m.
+        float r=c.radius/skala+.05f;
+        return v.x>=1.452f+r && Mathf.Abs(v.z+.60f)+r<=1.295f;
+    }
+    bool WaznaOferta(BraxGymPlayer g) => oferta==g && Time.unscaledTime-odOferty<=12f;
     public string Kontekst(Vector3 p)
     {
         var g=BraxChampionsGry.Gracz;
         if(stan!=Tryb.Postoj || !g || g.Wstrzymany || g.Martwy || !g.body || !g.body.enabled ||
-           g.seat || g.championsCar || g.vessel || g.Swimming || (p-punkt).sqrMagnitude>skala*skala*3.24f)return "";
-        return imperial?"IMPERIAL • WYNAJEM Z SZOFEREM • TEST BEZ OPŁAT":"S9 • LICYTACJA 01/01 • POSŁUCHAJ V12";
+           g.seat || g.championsCar || g.vessel || g.Swimming || skala<=0)return "";
+        if(!imperial)return (p-punkt).sqrMagnitude<=skala*skala*3.24f?"S9 • LICYTACJA 01/01 • POSŁUCHAJ V12":"";
+        if(PrzyLadzie(p))
+        {
+            if(!BraxPortfel.Zamrozone)return "IMPERIAL • OFERTA";
+            if(rezerwacja==g)return "IMPERIAL • ANULUJ REZERWACJĘ";
+            return WaznaOferta(g)?"POTWIERDŹ TEST VIP • BEZ OPŁAT":"IMPERIAL • WYNAJEM Z SZOFEREM";
+        }
+        if(!PrzyDrzwiach(p,g.body))return "";
+        return rezerwacja==g?"IMPERIAL • ODBIERZ REZERWACJĘ VIP":"IMPERIAL • OBEJRZYJ WNĘTRZE";
+    }
+    bool Recepcja(BraxGymPlayer g)
+    {
+        // Rezerwacja tylko na czas jednej próby. Brak pobrania pieniędzy i zapisu w profilu.
+        if(rezerwacja==g)
+        {
+            rezerwacja=null;
+            BraxChampionsGry.Pokaz("Anulowano rezerwację Imperial.");
+        }
+        else if(!BraxPortfel.Zamrozone)
+        {
+            oferta=null;
+            BraxChampionsGry.Pokaz("Imperial • czterech gości z szoferem • 25 000 zł/h. Przejazdy niedostępne.",6f);
+        }
+        else if(!WaznaOferta(g))
+        {
+            oferta=g;odOferty=Time.unscaledTime;
+            BraxChampionsGry.Pokaz("Imperial • 4 gości z szoferem • 25 000 zł/h za auto. Test wnętrza bez jazdy i opłat. Potwierdź przyciskiem AKCJA.",10f);
+        }
+        else if(Time.unscaledTime-odOferty>=.35f)
+        {
+            oferta=null;rezerwacja=g;
+            BraxChampionsGry.Pokaz("Zarezerwowano test VIP. Szofer czeka przed salonem, po lewej od wyjścia. Wejdź między słupkami.",8f);
+        }
+        return true;
     }
     public bool Wykonaj(Vector3 p)
     {
         if(Kontekst(p)=="")return false;
+        if(PrzyLadzie(p))return Recepcja(BraxChampionsGry.Gracz);
+        oferta=null;
         czas=0;
         szczegoly.ForceLOD(0);
         dzwiek.loop=false;dzwiek.clip=start;dzwiek.Play();
@@ -153,11 +202,13 @@ public sealed class BraxPrestigePokaz : MonoBehaviour, IBraxInterakcja
         if(stan!=Tryb.Otwieranie || czas<140f/24)return;
         if(!pasazer || pasazer.Martwy || pasazer.Wstrzymany || pasazer.Swimming || pasazer.seat ||
            pasazer.vessel || pasazer.championsCar || !pasazer.body || !pasazer.body.enabled ||
-           (punkt-pasazer.transform.position).sqrMagnitude>3.24f*skala*skala){Zamknij();return;}
+           !PrzyDrzwiach(pasazer.transform.position,pasazer.body)){Zamknij();return;}
         var fotel=miejsca.OrderBy(t=>(t.position-pasazer.transform.position).sqrMagnitude).First();
         siedzenie=fotel.GetComponent<BraxSeat>();
         siedzenie.enabled=true;
         siedzenie.Use(pasazer);
+        if(pasazer.seat!=siedzenie){Zamknij();return;}
+        rezerwacja=null;
         zajete=true;
         telefon.guestCamera=muzyka.guestCamera=pasazer.view;
         telefon.directTaps=true;muzyka.SetDirectTaps(true);

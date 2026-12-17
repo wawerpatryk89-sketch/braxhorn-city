@@ -130,6 +130,8 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         int best = -1; float bd = float.MaxValue, r = 1.6f * skala;
         for (int i = 0; i < punkty.Length; i++)
         {
+            // The configurator swaps display roots. Never sell the hidden car at its old spot.
+            if (i >= auta.Length || !auta[i] || !auta[i].gameObject.activeInHierarchy) continue;
             var d = p - punkty[i]; if (Mathf.Abs(d.y) > 2f * skala) continue; d.y = 0f;
             float m = d.magnitude; if (m < r && m < bd) { bd = m; best = i; }
         }

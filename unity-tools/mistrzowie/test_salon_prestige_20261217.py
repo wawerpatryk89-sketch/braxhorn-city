@@ -60,3 +60,20 @@ class SalonPrestige(unittest.TestCase):
                 self.assertIn(f"Assets/Braxhorn/Prestige/{car}{suffix}.glb", files)
         self.assertIn("Assets/Braxhorn/Prestige/Audio/S9_V12.wav", files)
         self.assertIn('Prestige+a.plik+dopisek.ToUpperInvariant()', salon)
+
+class SalonRezerwacja(unittest.TestCase):
+    def test_recepcja_i_strefa_wsiadania(self):
+        show = (runtime / "BraxPrestigePokaz.cs").read_text(encoding="utf-8")
+        self.assertIn("TurnX+1.2f,FFL0,AZ0+2.9f", stage)
+        self.assertIn("PrzyDrzwiach(p,g.body)", show)
+        self.assertIn("PrzyDrzwiach(pasazer.transform.position,pasazer.body)", show)
+        self.assertIn("BraxPortfel.Zamrozone", show)
+        self.assertNotRegex(show, r"BraxPortfel\.(Zaplac|Dodaj)|PlayerPrefs\.")
+        self.assertIn("1.54f,1.46f,8.358f", stage)
+        self.assertIn("rezerwacja=g", show)
+        self.assertIn("pasazer.seat!=siedzenie", show)
+
+    def test_ukryty_model_nie_jest_w_sprzedazy(self):
+        przy = sale[sale.index("int Przy(Vector3 p)"):sale.index("public string Kontekst")]
+        self.assertIn("!auta[i].gameObject.activeInHierarchy", przy)
+        self.assertLess(przy.index("activeInHierarchy"), przy.index("var d = p - punkty[i]"))

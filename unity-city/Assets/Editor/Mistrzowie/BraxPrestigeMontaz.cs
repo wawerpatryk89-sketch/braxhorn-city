@@ -128,7 +128,13 @@ public static partial class BraxChampionsSalonAuto
         W.Kolizja((basePoint+new Vector3(0,.43f,3.14f))*K,new Vector3(2.55f,.86f,.13f)*K,Quaternion.identity);
         BraxChampionsLetters3D.Text(b,gold,czern,"S9  EDITION ONE",basePoint+new Vector3(0,.6f,3.22f),0,.19f,.012f,.1f,2.34f);
         BraxChampionsLetters3D.Text(b,ledBialy,czern,"01/01   LICYTACJA",basePoint+new Vector3(0,.27f,3.22f),0,.118f,.008f,.1f,2.3f);
-        PostawPrestige(g,"Imperial",new Vector3(ImperialX,FFL0+.003f,ImperialZ),-90);
+        var imperial=PostawPrestige(g,"Imperial",new Vector3(ImperialX,FFL0+.003f,ImperialZ),-90);
+        // Prawy monitor lady recepcyjnej. Drugi punkt zachowuje powitanie salonu.
+        imperial.GetComponent<BraxPrestigePokaz>().recepcja=new Vector3(TurnX+1.2f,FFL0,AZ0+2.9f)*K;
+        // Pełny obrys otwartych skrzydeł po stronie VIP, także gdy gracz idzie w trakcie animacji.
+        var oslona=imperial.gameObject.AddComponent<BoxCollider>();
+        oslona.center=new Vector3(.77f,.73f,0)*K;
+        oslona.size=new Vector3(1.54f,1.46f,8.358f)*K;
         var center=new Vector3(ImperialX,FFL0,ImperialZ);
         b.RoundedBox(blatCzarny,center+Vector3.down*.009f,new Vector3(10.2f,.024f,4.25f),.2f,5);
         // Aksamitne liny z przerwą po stronie drzwi VIP. Wejście główne pozostaje po wschodniej stronie.
