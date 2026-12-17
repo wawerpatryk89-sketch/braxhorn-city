@@ -328,14 +328,24 @@ public static partial class BraxObozEnvironment
         ExactTimber(group,"Słup z bala",Vector3.zero,new Vector3(0,3.8f,0),.16f,bark);
         GroundBuiltStructure(group,group.GetComponentsInChildren<Renderer>(true),
             group.position.y,"słup oświetlenia areny");
-        var lamp=Group("Światło areny 4000 K — oprawa na liście H",group,P(0,3.65f,0));
-        lamp.LookAt(parent.TransformPoint(target*K));
-        var light=lamp.gameObject.AddComponent<Light>();light.type=LightType.Spot;
-        light.useColorTemperature=true;light.colorTemperature=4000f;light.color=Color.white;
-        light.intensity=1.5f;light.range=14f*K;light.spotAngle=95f;
-        light.shadows=LightShadows.None;light.renderMode=LightRenderMode.ForceVertex;
-        lamp.gameObject.AddComponent<BraxObozLocalLight>().source=light;
         BraxObozStructureAuthoring.Capture(group,group.GetComponentsInChildren<MeshFilter>(),group.GetComponentsInChildren<Collider>());
-        BraxBuildQuality.Warn("OBÓZ BRAK MODELU — H: oprawa reflektora areny; istnieje drewniany słup i światło4000K, bez zastępczej kostki");
+        var arm=Group("Ramię nad areną",group,Vector3.zero);
+        arm.localRotation=Quaternion.LookRotation(Vector3.ProjectOnPlane(target-sourcePoint,Vector3.up));
+        Cylinder(arm,"Wysięgnik oprawy",new Vector3(0,3.73f,.10f),new Vector3(0,3.73f,.76f),.045f,campusSteel);
+        try
+        {
+            var mount=Group("Przegub reflektora",arm,P(0,3.685f,.68f));
+            var cel=parent.TransformPoint(target*K);
+            mount.rotation=Quaternion.FromToRotation(Vector3.down,cel-mount.position);
+            var gate=OprawaObozu(mount,Vector3.zero,false,14f,1.5f);
+            var light=gate.source;light.type=LightType.Spot;
+            light.colorTemperature=4000f;light.spotAngle=95f;
+            light.transform.LookAt(cel);
+        }
+        catch(Exception ex)
+        {
+            Object.DestroyImmediate(arm.gameObject);
+            BraxBuildQuality.Warn("OBÓZ BRAK MODELU — H: oprawa reflektora areny · "+ex);
+        }
     }
 }

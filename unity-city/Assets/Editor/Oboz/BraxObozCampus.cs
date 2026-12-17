@@ -15,6 +15,7 @@ public static partial class BraxObozEnvironment
     internal const float CabinMuralGableZ=4.05f,CabinRoofWidth=7.1f,CabinRoofEave=2.85f,CabinRoofRise=1.15f;
     static void CampusMaterials()
     {
+        kloszObozu=null;materialyKlosza=null;
         campusAsphalt = BraxObozMaterials.PublicPbr("clean_asphalt", 2.1f);
         campusPaving = BraxObozMaterials.PublicPbr("concrete_pavers", 1.9f);
         campusSteel = BraxObozMaterials.Plain("campus-antracyt", new Color(.045f,.055f,.06f), .38f, .7f);
@@ -97,6 +98,13 @@ public static partial class BraxObozEnvironment
         BraxObozStructureAuthoring.Capture(gym,gym.GetComponentsInChildren<MeshFilter>(),
             gym.GetComponentsInChildren<Collider>());
         OwnerStrengthEquipment(gym);
+        // Dwa rzędy na dolnych pasach wiązarów. Przedni szyld pozostaje odsłonięty.
+        const float zWiazara=(20.2f-.5f)/14f;
+        foreach(float x in new[]{-9.3f,-3.1f,3.1f,9.3f})
+        {
+            LampaPodDachem(gym,new Vector3(x,5.4f-.30f,-3f*zWiazara),9f,1.55f);
+            LampaPodDachem(gym,new Vector3(x,5.4f-.30f,3f*zWiazara),9f,1.55f);
+        }
     }
 
     static void OwnerStrengthEquipment(Transform gym)
@@ -139,6 +147,9 @@ public static partial class BraxObozEnvironment
         });
         Sign(pavilion,"BRAXHORN · OBÓZ TRENINGOWY",new Vector3(0,4.85f,-7.7f),12);
         OwnerTrainingStations();
+        // Dolne pasy dachu 43 m. Lampy wiszą ponad strefą worków i ringiem.
+        foreach(int i in new[]{2,5,8,10,13})foreach(float x in new[]{-3.3f,3.3f})
+            LampaPodDachem(roofing,new Vector3(x,5.6f-.30f,-21.25f+42.5f*i/15f),9.5f,1.4f);
     }
     static void Station(string label,float x,float z,float width,float depth,Action<Transform> build)
     {
@@ -262,7 +273,7 @@ public static partial class BraxObozEnvironment
         // Owner's 6 November follow-up: remove the unnecessary road stripes
         // beside the entrance. Track lane markings remain part of the track.
         // 1.12 wieczór: tablica PRZYJAZDY = tablica premium z latarniami (część „szyldy”, oboz_nowe.py), w tym samym miejscu.
-        foreach(float z in new[]{-110f,-100f,-90f,-80f})Lamp(t,new Vector3(28,0,z));
+        foreach(float z in new[]{-110f,-100f,-90f,-80f})Lamp(t,new Vector3(28,0,z),Vector3.left);
         // Footpath protection, leaving boarding openings at both coach doors.
         foreach(float z in new[]{-99f,-93f,-86f})
         {
@@ -855,7 +866,50 @@ public static partial class BraxObozEnvironment
         }
         foreach(var f in filters){Object.DestroyImmediate(f.GetComponent<MeshRenderer>());Object.DestroyImmediate(f);}
     }
-    static void Lamp(Transform parent,Vector3 p)
+    // Awaria pojedynczego źródła nie może usuwać całego budynku, sprzętu ani mieszkańców.
+    internal static bool LampaPodDachem(Transform parent,Vector3 mount,float radius,float power)
+    {
+        int before=parent.childCount;
+        try {OprawaObozu(parent,mount,false,radius,power);return true;}
+        catch(Exception ex)
+        {
+            if(parent.childCount>before)Object.DestroyImmediate(parent.GetChild(before).gameObject);
+            BraxBuildQuality.Warn("OBÓZ brak lampy pod dachem "+parent.name+" "+mount+": "+ex);
+            return false;
+        }
+    }
+    static Mesh kloszObozu;
+    static Material[] materialyKlosza;
+    // Ten sam grafit, mosiądz i mleczny dyfuzor co w domkach. Mocowanie podajemy
+    // w metrach od rodzica, również w budynkach o własnej skali K.
+    internal static BraxObozLocalLight OprawaObozu(Transform parent,Vector3 mount,bool outdoor,float radius,float power)
+    {
+        if(!kloszObozu||materialyKlosza==null)
+        {
+            var mleko=BraxObozMaterials.Plain("camp-aleja-opal",new Color(.98f,.85f,.67f),.33f);
+            mleko.EnableKeyword("_EMISSION");mleko.SetColor("_EmissionColor",new Color(1,.78f,.51f)*1.45f);
+            EditorUtility.SetDirty(mleko);
+            materialyKlosza=new[]{
+                BraxObozMaterials.Plain("camp-wnetrze-grafit",new Color(.067f,.081f,.088f),.39f,.5f),
+                BraxObozMaterials.Plain("camp-wnetrze-mosiadz",new Color(.78f,.55f,.28f),.53f,.79f),mleko};
+            kloszObozu=new BraxObozWyposazenie().Oprawa();
+        }
+        float scale=K/parent.lossyScale.y;
+        var t=Group("Oprawa obozowa · mosiądz i szkło",parent,(mount-Vector3.up*.51f)*scale);
+        t.localScale=Vector3.one*scale;
+        t.gameObject.AddComponent<MeshFilter>().sharedMesh=kloszObozu;
+        var klosz=t.gameObject.AddComponent<MeshRenderer>();klosz.sharedMaterials=materialyKlosza;
+        klosz.shadowCastingMode=ShadowCastingMode.Off;
+        var lamp=Group("Światło pod dyfuzorem",t,Vector3.down*.12f).gameObject;
+        var l=lamp.AddComponent<Light>();l.type=LightType.Point;l.enabled=false;
+        l.useColorTemperature=true;l.colorTemperature=outdoor?3850f:3600f;l.color=Color.white;
+        l.intensity=power;l.range=radius*K;l.shadows=LightShadows.None;l.renderMode=LightRenderMode.ForceVertex;
+        var gate=lamp.AddComponent<BraxObozLocalLight>();
+        gate.source=l;gate.klosz=klosz;gate.zmierzch=outdoor;gate.mocNominalna=power;
+        gate.range=(radius+10f)*K;
+        return gate;
+    }
+    static bool Lamp(Transform parent,Vector3 p,Vector3 doTrasy)
     {
         var post=Group("Drewniany słup światła dojścia",parent,p*K);
         try
@@ -866,16 +920,80 @@ public static partial class BraxObozEnvironment
             if(!BraxObozPlacement.OnGround(post,renderers,parent.TransformPoint(p*K),"drewniany słup dojścia"))
                 throw new InvalidOperationException("brak rzeczywistej podpory drewnianego słupa dojścia");
             var record=BraxObozPlacementRecord.For(post);record.contactPoint=post;record.contactRenderers=renderers;
-            // Fixture geometry is an explicit H gap. Do not pretend a box is
-            // the owner's lamp. The existing local light follows the real post.
-            BraxBuildQuality.Warn("BRAXHORN_OBOZ_OWNER_ASSETS_PENDING: oryginalna oprawa lampy dojścia; bez kostki zastępczej");
-            var fixture=Group("Światło dojścia — oprawa oczekuje na model H",post,Vector3.up*(3.35f*K)).gameObject;
-            var light=fixture.AddComponent<Light>();light.type=LightType.Point;
-            light.useColorTemperature=true;light.colorTemperature=4000f;light.color=Color.white;
-            light.intensity=1.5f;light.range=8*K;light.shadows=LightShadows.None;light.renderMode=LightRenderMode.ForceVertex;
-            fixture.AddComponent<BraxObozLocalLight>().source=light;
+            var arm=Group("Wysięgnik stalowy",post,Vector3.zero);
+            arm.localRotation=Quaternion.LookRotation(doTrasy,Vector3.up);
+            Cylinder(arm,"Ramię",new Vector3(0,3.44f,0),new Vector3(0,3.44f,.81f),.045f,campusSteel);
+            Cylinder(arm,"Zastrzał",new Vector3(0,2.95f,.09f),new Vector3(0,3.44f,.51f),.026f,campusSteel);
+            OprawaObozu(arm,new Vector3(0,3.395f,.70f),true,12f,2.3f);
+            return true;
         }
-        catch(Exception ex){Object.DestroyImmediate(post.gameObject);BraxBuildQuality.Warn("OBÓZ słup dojścia pominięty: "+ex);}
+        catch(Exception ex)
+        {
+            Object.DestroyImmediate(post.gameObject);
+            BraxBuildQuality.Warn("OBÓZ brak światła dojścia "+p+": "+ex);
+            return false;
+        }
+    }
+    static void OswietlenieTras()
+    {
+        var alley=Group("Latarnie przy trasach obozu",root,Vector3.zero);
+        var paths=PathRectangles();
+        var posts=new List<Vector3>();
+        foreach(var lampa in root.GetComponentsInChildren<BraxObozLocalLight>(true))
+            if(lampa.zmierzch)posts.Add(Vector3.ProjectOnPlane(root.InverseTransformPoint(lampa.transform.position)/K,Vector3.up));
+        Physics.SyncTransforms();
+        void Dodaj(float x,float z,Vector3 kierunek)
+        {
+            const float m=.55f;
+            if(!BraxObozCampusLayout.InsidePlot(x,z,1f)||IntersectsRunningTrack(x-m,x+m,z-m,z+m)||
+                paths.Any(r=>x>=r.xMin-m&&x<=r.xMax+m&&z>=r.yMin-m&&z<=r.yMax+m))return;
+            // Omijaj nawierzchnie boisk i wiat. Płaska podłoga nie blokuje kapsuły.
+            if(Mathf.Abs(x)<=21.5f&&Mathf.Abs(z-51f)<=8.5f||
+                Mathf.Abs(x-44f)<=12.5f&&Mathf.Abs(z+74f)<=14.5f||
+                Mathf.Abs(x+40f)<=14f&&Mathf.Abs(z-34f)<=10.5f||
+                Mathf.Abs(x-16f)<=14.5f&&Mathf.Abs(z+54f)<=9f||
+                Mathf.Abs(x+23f)<=7f&&Mathf.Abs(z+40f)<=3.4f||
+                Mathf.Abs(x+54f)<=12f&&Mathf.Abs(z-5f)<=12f||
+                x*x+(z+94f)*(z+94f)<18.5f*18.5f)return;
+            var p=new Vector3(x,0,z);
+            if(posts.Any(other=>(other-p).sqrMagnitude<5f*5f))return;
+            // Wolny słup i wysięgnik. Nie koliduj z wejściem, koroną drzewa lub sprzętem.
+            var w=alley.TransformPoint(p*K);
+            if(Physics.CheckCapsule(w+Vector3.up*.80f*K,w+Vector3.up*3.35f*K,.5f*K,~0,QueryTriggerInteraction.Ignore)||
+               Physics.CheckCapsule(w+Vector3.up*3.20f*K,w+(Vector3.up*3.20f+kierunek*.75f)*K,.38f*K,~0,QueryTriggerInteraction.Ignore))return;
+            if(Lamp(alley,p,kierunek))posts.Add(p);
+        }
+        // Zbiórka wokół pozycji trenera (±4,-15), bez słupów w szeregu.
+        foreach(float x in new[]{-10f,10f})
+            foreach(float z in new[]{-20f,-10f})Dodaj(x,z,x<0?Vector3.right:Vector3.left);
+        Dodaj(-64f,-41.85f,Vector3.back);
+        Dodaj(8.7f,-123.2f,Vector3.left);
+        Dodaj(23.25f,-118.65f,Vector3.back);
+        Dodaj(9.1f,14.7f,Vector3.forward);
+        foreach(float z in new[]{-13.7f,-23f,-32f,-41f,-49.5f,-57f})Dodaj(-52.35f,z,Vector3.right);
+        foreach(float x in new[]{-43f,-33f,-23f,-13f,-3f})Dodaj(x,-24.8f,Vector3.back);
+        foreach(float x in new[]{-62f,-53f,-43f,-33f,-23f,-13f,-3f})Dodaj(x,-62.1f,Vector3.forward);
+        foreach(float x in new[]{-45f,-35f,-24f,-14f,-4f,6f,16f})Dodaj(x,-74.6f,Vector3.back);
+        foreach(float z in new[]{-69f,-81f,-88f})Dodaj(-33.45f,z,Vector3.right);
+        foreach(float z in new[]{-69f,-56f,-46f,-36f})Dodaj(-2.15f,z,Vector3.right);
+        foreach(float z in new[]{-14f,-6.5f,5f,16f})Dodaj(20f,z,Vector3.left);
+        foreach(float z in new[]{21f,36f})Dodaj(-2.15f,z,Vector3.right);
+        foreach(float x in new[]{-23f,-13f,10f})Dodaj(x,36.8f,Vector3.forward);
+        foreach(float x in new[]{28f,38f})Dodaj(x,-5.4f,Vector3.forward);
+        foreach(float z in new[]{-49f,-39f,-29f,-19f,-9f,1f,11f,21f,31f,41f})Dodaj(43.35f,z,Vector3.right);
+        foreach(float x in new[]{-59f,-50f,-40f,-30f,-20f})Dodaj(x,-9.5f,Vector3.back);
+        foreach(float x in new[]{7f,17f,27f})Dodaj(x,-64f,Vector3.forward);
+        foreach(float x in new[]{-32f,-22f,-13f})Dodaj(x,-35f,Vector3.back);
+        // Wewnętrzna krawędź owalu, poza czterema torami i prostą 100 m.
+        for(int i=0;i<44;i++)
+        {
+            float a=i*2f*Mathf.PI/44f;
+            var normal=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
+            Dodaj((BraxObozCampusLayout.PlotRadiusX-10.5f)*normal.x,
+                BraxObozCampusLayout.PlotCenterZ+(BraxObozCampusLayout.PlotRadiusZ-10.5f)*normal.z,normal);
+        }
+        foreach(float z in new[]{-61f,-50f,-39f,-28f,-17f,-6f,5f,16f,26f})Dodaj(62.9f,z,Vector3.right);
+        Debug.Log("BRAXHORN_OBOZ_LATARNIE przyTrasach="+posts.Count+" bezCieni=true");
     }
     static void Bench(Transform parent,Vector3 p)
     {

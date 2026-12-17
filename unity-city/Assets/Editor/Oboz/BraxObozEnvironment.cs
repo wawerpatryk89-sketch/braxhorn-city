@@ -155,6 +155,7 @@ public static partial class BraxObozEnvironment
             Optional("ognisko",()=>{ CampfireFromOriginalRocks(); });
             Optional("oryginalny puchar CAMP",()=>{ BraxObozPucharBudowa.Buduj(root); });
             Optional("las i murawa",()=>{ BraxObozVegetation.Populate(root); });
+            Optional("oświetlenie dojść i treningu",OswietlenieTras);
             var anchors = Group("Kotwice planu R3 — do połączenia z oryginalnymi modelami", root, Vector3.zero);
             foreach (var a in new[] { ("Fort 3 na 3",83f,25f), ("Chata leśniczego i sklep",-105f,-103f), ("Tartak",76f,-105f), ("Kojce",39f,-94f) })
                 Group(a.Item1, anchors, P(a.Item2, 0, a.Item3));
@@ -849,6 +850,9 @@ public static partial class BraxObozEnvironment
         // the support of an otherwise floating beam or roof.
         BraxObozStructureAuthoring.Capture(t,t.GetComponentsInChildren<MeshFilter>(),
             t.GetComponentsInChildren<Collider>());
+        if(roof&&roofBase>2.95f&&t.GetComponentsInChildren<Transform>().Any(f=>f.name=="Pas dolny wiązara"))
+            foreach(float xLampy in new[]{-3.3f,3.3f})
+                LampaPodDachem(t,new Vector3(xLampy,roofBase-.30f,0),7f,1.35f);
         for(int row=0;row<2;row++)for(int col=0;col<columns;col++)
         {
             if(!supports[row,col].collider || !beams[row,col])continue;

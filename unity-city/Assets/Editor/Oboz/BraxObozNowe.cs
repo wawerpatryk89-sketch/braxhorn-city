@@ -190,6 +190,25 @@ public static class BraxObozNowe
                 var mr = go.AddComponent<MeshRenderer>();
                 pal.TryGetValue(mat, out var d);
                 mr.sharedMaterial = Material(mat, d);
+                if(nazwa=="arena2"&&mat=="lampa_klosz")
+                {
+                    // Cztery skrajne klosze ramy turniejowej. Potwierdź położenie
+                    // na rzeczywistych narożnikach dyfuzora w archiwum BYD2.
+                    foreach(float x in new[]{41.2f,46.8f})foreach(float z in new[]{-78.667f,-69.333f})
+                    {
+                        var rog=new Vector3(x+.19f,3.555f,z+.14f)*K;
+                        if(!Array.Exists(v,p=>(p-rog).sqrMagnitude<.0001f*K*K))
+                        {BraxBuildQuality.Warn("OBÓZ brak klosza hali przy "+rog);continue;}
+                        var sw=new GameObject("Światło ramy turniejowej").transform;
+                        sw.SetParent(go.transform,false);sw.localPosition=new Vector3(x,3.45f,z)*K;
+                        var lamp=sw.gameObject.AddComponent<Light>();
+                        lamp.type=LightType.Point;lamp.color=Color.white;lamp.enabled=false;
+                        lamp.useColorTemperature=true;lamp.colorTemperature=4000f;lamp.intensity=1.7f;lamp.range=10f*K;
+                        lamp.shadows=LightShadows.None;lamp.renderMode=LightRenderMode.ForceVertex;
+                        var gate=sw.gameObject.AddComponent<BraxObozLocalLight>();
+                        gate.source=lamp;gate.mocNominalna=lamp.intensity;
+                    }
+                }
                 if (mat == "siatka_klatki" || mat == "szyba") mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
                 // sprzęt ruchomy (łapy, które Nyxa bierze ze stojaka): bez kolizji i bez statycznego łączenia siatek
                 bool ruchomy = grupa.StartsWith("sprzet_", StringComparison.Ordinal);

@@ -93,6 +93,39 @@ public static class BraxObozValidation
         }
         finally{UnityEngine.Object.DestroyImmediate(frame);}
     }
+    static void SprawdzOswietlenie(BraxObozSceneInfo scene,List<string> issues)
+    {
+        const float k=BraxObozSceneInfo.WorldScale;
+        var lampy=scene.GetComponentsInChildren<BraxObozLocalLight>(true)
+            .Where(g=>g.mocNominalna>0f&&g.isActiveAndEnabled&&g.source&&g.player&&g.player==scene.player&&
+                g.source.renderMode==LightRenderMode.ForceVertex&&g.source.shadows==LightShadows.None&&
+                g.range>g.source.range&&(!g.zmierzch||g.klosz&&g.klosz.enabled&&g.klosz.sharedMaterials.Length==3))
+            .ToArray();
+        var latarnie=lampy.Where(g=>g.zmierzch).ToArray();
+        // Kontrola zasięgu w gotowej geometrii. Jasność obrazu ocenia się na urządzeniu.
+        bool Obejmuje(Vector3 punkt,bool zewnetrzne)
+        {
+            return lampy.Any(g=>g.zmierzch==zewnetrzne&&g.source.type==LightType.Point&&
+                Vector3.Distance(g.transform.position,punkt)<.87f*g.source.range);
+        }
+        void Punkt(string opis,float x,float z,bool ulica=true)
+        {
+            var p=scene.transform.TransformPoint(new Vector3(x,1.35f,z)*k);
+            if(!Obejmuje(p,ulica))issues.Add("Oświetlenie · poza zasięgiem · "+opis+" ("+x+", "+z+")");
+        }
+        foreach(float z in new[]{-18f,-36f,-53f})Punkt("alejka domków",-50.25f,z);
+        foreach(float x in new[]{-45f,-35f,-25f,-15f,-5f})Punkt("dojście na odprawę",x,-26.8f);
+        var coach=scene.GetComponentInChildren<BraxObozTrener>(true);
+        if(coach&&!Obejmuje(coach.transform.position+Vector3.up*1.35f*k,true))issues.Add("Oświetlenie · zbiórka poza zasięgiem");
+        Punkt("wejście do łaźni",-66f,-44f);Punkt("wejście do stołówki",-40f,-76.5f);
+        Punkt("furtka",6.8f,-124f);Punkt("dojście do przystanku",26f,-121f);
+        Punkt("dojście do ogniska",-59f,-7f);
+        Punkt("siłownia",-40f,34f,false);Punkt("pawilon",12f,51f,false);
+        Punkt("hala turnieju",44f,-74f,false);Punkt("łaźnia",-66f,-52f,false);
+        Punkt("sauna",-47f,-85f,false);Punkt("magazyn",-25f,-67f,false);Punkt("punkt medyczny",-25f,-85f,false);
+        Debug.Log("BRAXHORN_OBOZ_OSWIETLENIE latarnie="+latarnie.Length+" podDachemIAreny="+
+            (lampy.Length-latarnie.Length)+" ocenaNaTelefonie=false");
+    }
     public static Report Check(BraxObozSceneInfo scene)
     {
         var errors = new List<string>();
@@ -204,6 +237,8 @@ public static class BraxObozValidation
         var rowerNpc=new List<string>();
         if(scene)
         {
+            try{SprawdzOswietlenie(scene,sourceIssues);}
+            catch(Exception e){sourceIssues.Add("Oświetlenie · pomiar przerwany · "+e.Message);}
             try{SprawdzRower(scene,sourceIssues,rowerNpc);}
             catch(Exception e){sourceIssues.Add("Rower NPC · pomiar przerwany · "+e.Message);}
         }

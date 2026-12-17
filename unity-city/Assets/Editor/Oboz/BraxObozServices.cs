@@ -220,10 +220,19 @@ public static class BraxObozServices
             light.color=new Color(1,.82f,.60f);light.intensity=f.intensity;light.range=f.range*K;light.shadows=LightShadows.None;
             t.gameObject.AddComponent<BraxObozLocalLight>().source=light;
         }
+        // Dach 6,8 m, trzy przęsła. Środkowe pasy są w z = ±1,05 m.
+        bool oswietlone=id=="canteen";
+        if(!oswietlone&&(data.lights==null||data.lights.Length==0))
+        {
+            oswietlone=true;
+            foreach(float x in new[]{-1.55f,1.55f})
+                oswietlone&=BraxObozEnvironment.LampaPodDachem(group,new Vector3(x,2.94f-.30f,Mathf.Sign(x)*1.05f),5.6f,1.25f);
+        }
         foreach(var missing in data.missingModels ?? Array.Empty<string>())
         {
+            if(missing=="interior-lamps"&&oswietlone)continue;
             if(id=="canteen" && (missing=="canteen-bowls"||missing=="canteen-mugs"||
-               missing=="interior-lamps"||missing=="canteen-chairs"))continue;
+               missing=="canteen-chairs"))continue;
             BraxBuildQuality.Warn("OBÓZ BRAK MODELU — H: "+missing+
                 "; budynek="+label+"; wymagany model i akceptacja właściciela; bez zastępstwa");
         }
@@ -1323,7 +1332,8 @@ public static class BraxObozServices
                 building.InverseTransformPoint(towelAt),new Vector3(.72f,.25f,.43f));
             PlaceOrRemove(foldedTowel,shelf.transform,towelAt,"ręcznik na półce");
         });
-        BraxBuildQuality.Warn("OBÓZ BRAK MODELU — H: interior-lamps; budynek=łaźnia; bez prowizorycznych opraw");
+        foreach(float x in new[]{-3.85f,0f,3.85f})foreach(float z in new[]{-2.45f,2.45f})
+            BraxObozEnvironment.LampaPodDachem(building,new Vector3(x,3.42f-.23f*.5f,z),5.5f,1.1f);
         // A Baked probe includes only ReflectionProbeStatic contributors.
         // These bathroom meshes are fixed; particles are excluded deliberately.
         foreach(var visible in building.GetComponentsInChildren<MeshRenderer>(true))

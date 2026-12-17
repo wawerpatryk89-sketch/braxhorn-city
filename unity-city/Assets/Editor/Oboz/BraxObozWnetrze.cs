@@ -22,7 +22,7 @@ public sealed partial class BraxObozWyposazenie
         foreach(float sign in new[]{-1f,1f})Shaft(1,R*.199f*sign-F*.051f+U*.02f,R*.199f*sign+F*.051f+U*.02f,.004f);
         return Finish("Taca • drewno i stal",2);
     }
-    Mesh Oprawa()
+    internal Mesh Oprawa()
     {
         Turn(0,Vector3.zero,U,32,.16f,0,.162f,.048f,.108f,.124f,.029f,.148f,.024f,.173f,0,.173f);
         Turn(1,Vector3.zero,U,32,.166f,0,.166f,.009f,.16f,.011f,.16f,0,.166f,0);
