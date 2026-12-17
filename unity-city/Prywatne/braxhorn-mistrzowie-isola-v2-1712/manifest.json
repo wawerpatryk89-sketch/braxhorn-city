@@ -1,0 +1,166 @@
+{
+ "source": "Miasto Mistrzów • materiały właściciela 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "3ace9a5fa12ebf86275b0def593d2aaac562263e10f386b9cf9f7313ceb48917",
+ "cmsSha256": "96241066a37bb75d541de10551c8c1ba0b0e0bb40304de881b3e421796896f1d",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "a4b561a11d4f82e0a70d0fd6d01a63e066d9587aa2021a0b71614ac693c10971"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "0962568a37295b18e0e0c981e40b2375294a4409fa7a722ecb9431cdbc856581"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 3145728,
+   "sha256": "d65a09a05d0c6d595ae9ae4f86df56e4b8e4f89d4ae65fff3491bbcf789b583c"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 3145728,
+   "sha256": "9acbd4964ba8eec3807c8a812931dfd07322b3358bd418ec25d679f871c92b8d"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 3145728,
+   "sha256": "c6cc6dce37c57a1178589d1dbc6bd355cef86a7c4c2aca5d7415b3d5d06208bd"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 3145728,
+   "sha256": "ef863bdd68508725a1d27daf9304491c536ae1b6567d73bc04681bf28cc61270"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 3145728,
+   "sha256": "0ab4cb9e3051c6fa7f0512d00555136cf8760f51f13f824bf4494b126010c93f"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 3145728,
+   "sha256": "20935b3b656709664e72251becd7dfd2351870304687dfdd9733b88085008223"
+  },
+  {
+   "name": "part-008.cms",
+   "bytes": 3145728,
+   "sha256": "2fa0bb094ade38694b18c2b19aa76a2e499ce1d57aa054b3e9bfb2e20fe2c1a1"
+  },
+  {
+   "name": "part-009.cms",
+   "bytes": 3145728,
+   "sha256": "54de415d60ddf20bfc773d49431833006af5579dc9e333cf930ba6bcc1570f96"
+  },
+  {
+   "name": "part-010.cms",
+   "bytes": 3145728,
+   "sha256": "22bbe5822821816b5151ebce2aea0aa0c1a729bd3275a74d841b73774ffcb866"
+  },
+  {
+   "name": "part-011.cms",
+   "bytes": 3145728,
+   "sha256": "4d64109413f213d1e56c0378f41707e4ac4c510d410560c8cb72e02db6f84f12"
+  },
+  {
+   "name": "part-012.cms",
+   "bytes": 3145728,
+   "sha256": "fbd14c199e279ee9560e2d6e30d05fadac1afb867b9b82e9eb22f44732b19086"
+  },
+  {
+   "name": "part-013.cms",
+   "bytes": 3145728,
+   "sha256": "8fd2e162d08f0d88370e7bf56379ff45f8975d10876a4821ca26e5c4e55e9760"
+  },
+  {
+   "name": "part-014.cms",
+   "bytes": 3145728,
+   "sha256": "fb5f7933243d262a6b634306f5beccb3f0afe0ebd2f091303885b08744e13c40"
+  },
+  {
+   "name": "part-015.cms",
+   "bytes": 3145728,
+   "sha256": "6d02f5f9e1b43a40cd0e559ca6eda64f33270554f4d75486f7ffd8c486da9357"
+  },
+  {
+   "name": "part-016.cms",
+   "bytes": 3145728,
+   "sha256": "28e51404fa1b90b590b98cf08ac3baf481054f8f1c7253bcf52706ba459bfd36"
+  },
+  {
+   "name": "part-017.cms",
+   "bytes": 3145728,
+   "sha256": "705e1b92850403d4d524b9f34d97715b735e38edcf1b6f6e63facce4fbeb18db"
+  },
+  {
+   "name": "part-018.cms",
+   "bytes": 3145728,
+   "sha256": "7315a3775ecdb01401534a4ea377f96d0a71fcad8deadda77706b229debb417a"
+  },
+  {
+   "name": "part-019.cms",
+   "bytes": 3145728,
+   "sha256": "2d29bc4cb51242bd69ad4a116e9eaac1e94e7f60ca407d30a4b68b30d22f4d19"
+  },
+  {
+   "name": "part-020.cms",
+   "bytes": 3145728,
+   "sha256": "51605caa09a6b0a5e8c4788de078d40aa5ed99c9ab4ef43ae402d770f17356b1"
+  },
+  {
+   "name": "part-021.cms",
+   "bytes": 3145728,
+   "sha256": "b101f3afaac7ada30400566f57a71d803ea2117aa2e7362e91610d2746764151"
+  },
+  {
+   "name": "part-022.cms",
+   "bytes": 3145728,
+   "sha256": "fa09d89fcffb239581f176fd9e9394af8efd8d009d7248e9534f847d807ef74e"
+  },
+  {
+   "name": "part-023.cms",
+   "bytes": 3145728,
+   "sha256": "5d03c647f52a54a79846d5082b7e24c153a031beb9106ab733c673f480b6bcd1"
+  },
+  {
+   "name": "part-024.cms",
+   "bytes": 3145728,
+   "sha256": "d84365f63b9acd4ce580b61d069e2de4299cfb3dbf917fc9f51f586f9b401cf0"
+  },
+  {
+   "name": "part-025.cms",
+   "bytes": 3145728,
+   "sha256": "4ee1dcbabbc266805548558d64ec8b38eca011701c9640531b522ca69395776d"
+  },
+  {
+   "name": "part-026.cms",
+   "bytes": 3145728,
+   "sha256": "3a6ba22b425cab52fb4715e609db9d3589a71bad3821651fa058747f001a0f67"
+  },
+  {
+   "name": "part-027.cms",
+   "bytes": 3145728,
+   "sha256": "34309633f278786bbc2df6722c4e63b94e70ddd4294980aaa0ae081d851bf813"
+  },
+  {
+   "name": "part-028.cms",
+   "bytes": 3145728,
+   "sha256": "c669ba34de361cc44c10056e3da35922c1c22613d911e4282ffc99526bf396e0"
+  },
+  {
+   "name": "part-029.cms",
+   "bytes": 375637,
+   "sha256": "cfe849fff45699cd2496151c84a06703e65cefb42992fb159dd556d601daa0f5"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/IsolaV2/FX/Ambience/Fire.ogg": "5dbcda3ff0246fcd7d14c7be41374ace2ce2f018ce26f82b28a2a54395534387",
+  "Assets/Braxhorn/IsolaV2/FX/Ambience/Fountain.ogg": "9334b3230832d3661506aef78f27246a6e5425eea06cc22ebc00552c7c0f9b2a",
+  "Assets/Braxhorn/IsolaV2/FX/IsolaFire.png": "7926f9067c48382d5e048110275b7a3efed21d790b3365027f9cdd9a3f669503",
+  "Assets/Braxhorn/IsolaV2/Model/BRAXHORN_Isola_dOro.glb": "04058fef56292107990cbb3b8fb8cc11be6398b1a41fdcdbbcbd16a611ab51bb",
+  "Assets/Braxhorn/IsolaV2/Reklama/Isola_dOro_V2_Reklama.mp4": "3d0ec7891e9a17c2dc45f6655c5d6ff4efbf759fd75a86af99d34986da9a2880"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

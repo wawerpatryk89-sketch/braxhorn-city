@@ -12,9 +12,10 @@ public static class BraxWejscieV6
         var p=g.transform.position;
         foreach(var v in BraxVessel.All)
         {
-            if(!v || v.pokladV6==Vector3.zero || v.Occupied || !v.isActiveAndEnabled ||
-               (v.transform.position-v.moor).sqrMagnitude>=9f || Mathf.Abs(v.Speed)>BraxVessel.PredkoscPostoju)continue;
-            var keja=p-v.wejscieZKei;
+            if(!v || v.pokladV6==Vector3.zero || v.Occupied || !v.isActiveAndEnabled || Mathf.Abs(v.Speed)>BraxVessel.PredkoscPostoju)continue;
+            bool wyspa=BraxIsolaDoro.Pomost(v,out var stanowisko);
+            if(!wyspa && (v.transform.position-v.moor).sqrMagnitude>=9f)continue;
+            var keja=p-(wyspa?stanowisko:v.wejscieZKei);
             if(Mathf.Abs(keja.y)<.85f && keja.x*keja.x+keja.z*keja.z<4f)return v;
             var t=p-v.transform.TransformPoint(v.pokladV6);
             if(Mathf.Abs(t.y)<.85f && t.x*t.x+t.z*t.z<.90f*.90f)
@@ -36,7 +37,8 @@ public static class BraxWejscieV6
         if(!v)return false;
         Vector3 deck=v.transform.TransformPoint(v.pokladV6);
         float yaw=wyjscie?v.moorYaw+180f:Quaternion.LookRotation(v.BoardingPoint-deck).eulerAngles.y;
-        Przenies(g,wyjscie?v.wejscieZKei:deck,yaw,wyjscie?null:v.transform);
+        var punkt=BraxIsolaDoro.Pomost(v,out var postoj)?postoj:v.wejscieZKei;
+        Przenies(g,wyjscie?punkt:deck,yaw,wyjscie?null:v.transform);
         return true;
     }
     public static bool Przenies(BraxGymPlayer g,Vector3 cel,float kierunek,Transform statek)

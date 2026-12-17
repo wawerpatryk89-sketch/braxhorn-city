@@ -253,6 +253,7 @@ public static class BraxChampionsWilleDzialki
         root.SetParent(parent, false); root.position = Vector3.zero;
         Zbudowane = Kolizje = Ogrodzenie = 0;
         foreach (var d in Dzialki) Jedna(root, d);
+        BraxIsolaMontaz.Zbuduj(root);
         BraxChampionsHorizon.Docisk = Docisk;                                         // the far land goes under the land patches
         DociskUstawiony = true;                                                       // (2.12) for the build's part 2 in its own process
         Debug.Log("MISTRZOWIE_WILLE_DZIALKI sites=" + Zbudowane + " colliders=" + Kolizje + " fence_m=" + Ogrodzenie + " far_land_pressed=true");

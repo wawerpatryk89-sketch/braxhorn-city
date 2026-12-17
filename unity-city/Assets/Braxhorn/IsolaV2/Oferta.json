@@ -1,0 +1,76 @@
+{
+  "asset": "ISOLA_DORO",
+  "title": "Isola d’Oro",
+  "units": "m",
+  "package": "villa_and_private_island",
+  "vehicles_included": [],
+  "numeric_price": 49000000,
+  "tier_requested": "highest",
+  "port": [
+    {
+      "id": "A",
+      "type_pl": "Jacht",
+      "empty": true,
+      "center_Blender_m": [
+        70.5,
+        -4.0,
+        0
+      ],
+      "size_Length_Beam_m": [
+        56,
+        16.0
+      ],
+      "approach_vector_Blender": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "B",
+      "type_pl": "Motorówka",
+      "empty": true,
+      "center_Blender_m": [
+        54.0,
+        -21.3,
+        0
+      ],
+      "size_Length_Beam_m": [
+        21.0,
+        7.0
+      ],
+      "approach_vector_Blender": [
+        0,
+        1,
+        0
+      ]
+    },
+    {
+      "id": "C",
+      "type_pl": "Skuter wodny",
+      "empty": true,
+      "center_Blender_m": [
+        55.75,
+        -0.5,
+        0
+      ],
+      "size_Length_Beam_m": [
+        7,
+        3.5
+      ],
+      "approach_vector_Blender": [
+        0,
+        -1,
+        0
+      ]
+    }
+  ],
+  "currency": "PLN",
+  "game_price_label": "49 000 000 zł",
+  "version": 2,
+  "listing_office": "WAWER Nieruchomości • T12 • parter",
+  "listing_copy": "Reklama/Isola_dOro_V2_Oferta.txt",
+  "advert": "Reklama/Isola_dOro_V2_Reklama.mp4",
+  "live": false,
+  "deploy_status": "offline_for_integration"
+}

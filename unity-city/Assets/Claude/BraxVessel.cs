@@ -95,9 +95,10 @@ public sealed class BraxVessel : MonoBehaviour
         foreach (var v in All)
         {
             if (!v || v.rider) continue;
-            if (v.pokladV6 == Vector3.zero && v.wejscieZKei != Vector3.zero && (v.transform.position-v.moor).sqrMagnitude<9f)
+            bool wyspa=BraxIsolaDoro.Pomost(v,out var pomost);
+            if (v.pokladV6 == Vector3.zero && (wyspa || (v.wejscieZKei != Vector3.zero && (v.transform.position-v.moor).sqrMagnitude<9f)))
             {
-                var zKei = v.wejscieZKei - p;
+                var zKei = (wyspa ? pomost : v.wejscieZKei) - p;
                 if (Mathf.Abs(zKei.y)<1.8f)
                 {
                     zKei.y=0f;
@@ -223,6 +224,13 @@ public sealed class BraxVessel : MonoBehaviour
     public bool Dismount()
     {
         if (!rider) return false;
+        if (pokladV6==Vector3.zero && BraxIsolaDoro.Pomost(this,out var cel))
+        {
+            var sternik=rider;
+            Wstan();
+            BraxWejscieV6.Przenies(sternik,cel,270f,null);
+            return true;
+        }
         if (pokladChodzony) { Wstan(); return true; }
         Vector3 best = Vector3.zero; bool found = false; float bd = 99f;
         // A 2.11: szukanie wzdłuż całego kadłuba (środek, dziób, rufa) — długi jacht dobity dziobem albo burtą do pomostu
