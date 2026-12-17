@@ -17,12 +17,14 @@ public static partial class BraxChampionsCasinoT11
     public const float FlightZ0 = 30.85f, FlightZ1 = 35.33f, FlightWidth = 1.4f;
     public const int PrivateFlights = 3, PrivateSteps = 16;
     const float PrivateDoorH = 2.4f, PrivateTread = .28f;
+    // Cut wall openings to the underside of each slab. Only marble owns the walking surface.
+    const float PrivateVipSlab = .10f, PrivateLandingSlab = .14f, PrivateStepSlab = .055f;
     const string PrivateSource = "Assets/Source/Mistrzowie/CasinoT11/PrivateClub";
 
     // Split EVERY rear wall finish and collider. Never put a transparent/invisible box across the entrance.
     static void PrivateRearPanel(Material m, float x0, float x1, float y0, float y1, float z0, float z1, bool solid)
     {
-        PrivateOpening(x0, x1, y0, y1, PrivateDoorX0, PrivateDoorX1, VpY, VpY + PrivateDoorH,
+        PrivateOpening(x0, x1, y0, y1, PrivateDoorX0, PrivateDoorX1, VpY - PrivateVipSlab, VpY + PrivateDoorH,
             (a, b, c, d) => W.MM(m, a, b, c, d, z0, z1, solid));
     }
     static void PrivateOpening(float x0, float x1, float y0, float y1, float dx0, float dx1, float dy0, float dy1,
@@ -39,7 +41,7 @@ public static partial class BraxChampionsCasinoT11
         float y0, float y1, float z0, float z1, bool solid)
     {
         int n = 0;
-        PrivateOpening(x0, x1, y0, y1, PrivateDoorX0, PrivateDoorX1, VpY, VpY + PrivateDoorH,
+        PrivateOpening(x0, x1, y0, y1, PrivateDoorX0, PrivateDoorX1, VpY - PrivateVipSlab, VpY + PrivateDoorH,
             (a, b, c, d) => B(parent, name + " | private opening " + (++n), m,
                 (a + b) * .5f, (c + d) * .5f, (z0 + z1) * .5f, b - a, d - c, z1 - z0, solid, true));
     }
@@ -105,23 +107,28 @@ public static partial class BraxChampionsCasinoT11
         W.MM(wall, ShaftX0 + .20f, ShaftX1 - .20f, bottom, top, ShaftZ1 - .20f, ShaftZ1, true);
         W.MM(wall, ShaftX0, ShaftX1, top, top + .16f, ShaftZ0, ShaftZ1, true);
         // South shaft wall has two different openings: VIP at the top, B2 return corridor at the bottom.
-        PrivateOpening(ShaftX0 + .20f, -30.3f, bottom, top, PrivateDoorX0, PrivateDoorX1, VpY, VpY + PrivateDoorH,
+        PrivateOpening(ShaftX0 + .20f, -30.3f, bottom, top, PrivateDoorX0, PrivateDoorX1, VpY - PrivateVipSlab, VpY + PrivateDoorH,
             (a, b, c, d) => W.MM(wall, a, b, c, d, ShaftZ0, ShaftZ0 + .20f, true));
-        PrivateOpening(-30.3f, ShaftX1 - .20f, bottom, top, -30.2f, -28.8f, PrivateFloor, PrivateFloor + 2.75f,
+        PrivateOpening(-30.3f, ShaftX1 - .20f, bottom, top, -30.2f, -28.8f, PrivateFloor - PrivateLandingSlab, PrivateFloor + 2.75f,
             (a, b, c, d) => W.MM(wall, a, b, c, d, ShaftZ0, ShaftZ0 + .20f, true));
         // Divider ends at the landings so the player can make both turns.
         W.MM(wall, -30.4f, -30.2f, bottom, top, FlightZ0, FlightZ1, true);
-        W.MM(marble, PrivateDoorX0, PrivateDoorX1, VpY - .10f, VpY, VpZ1, FlightZ0, true);
+        W.MM(marble, PrivateDoorX0, PrivateDoorX1, VpY - PrivateVipSlab, VpY, VpZ1, FlightZ0, true);
         W.MM(wall, -32f, -31.8f, VpY, top, 27.35f, ShaftZ0, true);
         W.MM(wall, -30.4f, -30.2f, VpY, top, 27.35f, FlightZ0, true);
         W.MM(wall, -32f, -30.2f, top, top + .16f, 27.35f, ShaftZ0, true);
         // B2 passage below the garage slab and the lowest intermediate landing.
-        W.MM(marble, -30.2f, -28.8f, PrivateFloor - .14f, PrivateFloor, PrivateZ1, FlightZ1, true);
+        W.MM(marble, -30.2f, -28.8f, PrivateFloor - PrivateLandingSlab, PrivateFloor, PrivateZ1, FlightZ1, true);
         foreach (float x in new[] { -30.4f, -28.8f })
             W.MM(wall, x, x + .20f, PrivateFloor, PrivateFloor + PrivateHeight, PrivateZ1, ShaftZ0, true);
         W.MM(wall, -30.2f, -28.8f, PrivateFloor + PrivateHeight, PrivateFloor + PrivateHeight + .12f, PrivateZ1, ShaftZ0, true);
 
         float drop = (VpY - PrivateFloor) / PrivateFlights, rise = drop / PrivateSteps;
+        // Close only the side of the B2 return corridor beneath the south landing.
+        // The second turn above this wall and the full 1.40 m return path stay free.
+        float lowerLandingSoffit = VpY - (PrivateFlights - 1) * drop - PrivateLandingSlab;
+        W.MM(wall, -30.4f, -30.2f, PrivateFloor, lowerLandingSoffit,
+            ShaftZ0 + .20f, FlightZ0, true);
         for (int f = 0; f < PrivateFlights; f++)
         {
             bool north = f % 2 == 0; float x = north ? -31.1f : -29.5f;
@@ -132,13 +139,16 @@ public static partial class BraxChampionsCasinoT11
                 float za = startZ + (north ? 1f : -1f) * i * PrivateTread;
                 float zb = za + (north ? 1f : -1f) * PrivateTread;
                 float y = startY - (i + 1) * rise;
-                W.MM(marble, x - .70f, x + .70f, y - .055f, y, Mathf.Min(za, zb), Mathf.Max(za, zb));
-                W.MM(wall, x - .70f, x + .70f, y, y + rise, za - .012f, za + .012f);
+                // A riser ends against the underside of the tread or landing above it.
+                float upperSlab = i == 0 ? (f == 0 ? PrivateVipSlab : PrivateLandingSlab) : PrivateStepSlab;
+                float riserTop = startY - i * rise - upperSlab;
+                W.MM(marble, x - .70f, x + .70f, y - PrivateStepSlab, y, Mathf.Min(za, zb), Mathf.Max(za, zb));
+                W.MM(wall, x - .70f, x + .70f, y, riserTop, za - .012f, za + .012f);
                 W.Rura(metal, new Vector3(x - .66f, y + .003f, za), new Vector3(x + .66f, y + .003f, za), .008f, 6);
             }
             W.Rampa(new Vector3(x, startY, startZ), new Vector3(x, endY, endZ), FlightWidth);
             float lz0 = north ? FlightZ1 : ShaftZ0 + .20f, lz1 = north ? ShaftZ1 - .20f : FlightZ0;
-            W.MM(marble, -31.8f, -28.8f, endY - .14f, endY, lz0, lz1, true);
+            W.MM(marble, -31.8f, -28.8f, endY - PrivateLandingSlab, endY, lz0, lz1, true);
             foreach (float side in new[] { -.64f, .64f })
                 W.Rura(metal, new Vector3(x + side, startY + .92f, startZ), new Vector3(x + side, endY + .92f, endZ), .024f, 10);
             W.Lampa("T11 prywatne schody | światło spocznika", new Vector3(-30.3f, endY + 2.30f, (lz0 + lz1) * .5f), .85f, 4f * K, new Color(1f, .77f, .45f));

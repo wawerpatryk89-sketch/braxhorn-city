@@ -141,6 +141,7 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
     void Zacznij(IBraxStanowisko g, int i, BraxSeat s)
     {
         gra = g; indeks = i; seat = s; aktywne = true; wraca = false; od = Time.unscaledTime;
+        przyOknie = g is BraxChampionsKasynoObsluga.OknoWawer || g is BraxChampionsPrivateAccess;
         stal = gracz.transform.position;
         kam = gracz.view ? gracz.view : Camera.main;
         if (kam) { kPos = kam.transform.position; kRot = kam.transform.rotation; kOk = true; }
@@ -176,6 +177,22 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
 
     void OnDisable() { Koniec(false); }
 
+    readonly BraxChampionsCameraGuard ochrona = new BraxChampionsCameraGuard();
+    bool przyOknie;
+    void UstawWidok()
+    {
+        // Preserve authored table, television, ferry and game views. For the cash
+        // windows and PIN use the same guard during the approach and return.
+        if (przyOknie && gracz)
+        {
+            ochrona.Begin(kam,gracz.transform,null);
+            var eye=gracz.transform.position+Vector3.up*1.65f;
+            var pivot=ochrona.Pivot(eye,eye,gracz.transform.position+Vector3.up*1.12f);
+            kPos=ochrona.Clip(pivot,kPos);
+        }
+        kam.transform.SetPositionAndRotation(kPos, kRot);
+    }
+
     // the camera: eased to the game's view (5.5 a second: there in about a second) and back behind the player after
     void LateUpdate()
     {
@@ -188,7 +205,7 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
             if (!kOk) { kPos = p; kRot = r; kOk = true; }
             float a = 1f - Mathf.Exp(-dt * 5.5f);
             kPos = Vector3.Lerp(kPos, p, a); kRot = Quaternion.Slerp(kRot, r, a);
-            kam.transform.SetPositionAndRotation(kPos, kRot);
+            UstawWidok();
             return;
         }
         if (!wraca) return;
@@ -197,7 +214,7 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         float b = 1f - Mathf.Exp(-dt * 6.5f);
         kPos = Vector3.Lerp(kPos, cp, b); kRot = Quaternion.Slerp(kRot, cr, b);
         if (((kPos - cp).sqrMagnitude < 1e-4f && Quaternion.Angle(kRot, cr) < .5f) || Time.unscaledTime - wracaOd > 1.6f) { wraca = false; kOk = false; return; }
-        kam.transform.SetPositionAndRotation(kPos, kRot);
+        UstawWidok();
     }
 
     void OnGUI()
@@ -208,7 +225,7 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
         bool gotowka = gra is IBraxStanowiskoGotowka;
         ui.bezPanelu = gra is IBraxStanowiskoBezPanelu bp && bp.BezPanelu(indeks);
         ui.Rama(gra.Tytul(indeks), !(gra is IBraxStanowiskoBezKredytu) && !gotowka, gotowka);
-        if (ui.Przycisk(ui.wstan, gra is BraxRejsStatku ? BraxTeksty.T("rejs.zamknij") : gra is BraxChampionsPrivateAccess ? "ZAMKNIJ" : "WSTAŃ", Ui.Szklo, Ui.Krem, true, false, Ui.Zloto)) { Koniec(true); if (Event.current.isMouse) Event.current.Use(); return; }
+        if (ui.Przycisk(ui.wstan, gra is BraxRejsStatku ? BraxTeksty.T("rejs.zamknij") : (gra is BraxChampionsPrivateAccess || gra is BraxChampionsKasynoObsluga.OknoWawer) ? "ZAMKNIJ" : "WSTAŃ", Ui.Szklo, Ui.Krem, true, false, Ui.Zloto)) { Koniec(true); if (Event.current.isMouse) Event.current.Use(); return; }
         try { gra.Panel(indeks, ui); } catch (Exception e) { Debug.LogException(e); }
         ui.Blysk();
         if (Event.current.isMouse) Event.current.Use();                   // every tap belongs to the game

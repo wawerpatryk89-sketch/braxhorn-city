@@ -1,6 +1,6 @@
 BRAXHORN CITY • Kasyno Wawer B2
 
-Właściciel projektu dostarczył oryginalne modele i tekstury obu tancerek oraz właściciela kasyna, a także scenę, klatkę, obuwie, dekoracje, sprzęt audio, muzykę i materiały referencyjne.
+Właściciel projektu dostarczył oryginalne modele i tekstury trzech tancerek oraz właściciela kasyna, a także scenę, klatkę, obuwie, dekoracje, sprzęt audio, muzykę i materiały referencyjne.
 
 Zespół BRAXHORN przygotował animacje postaci, dopasowanie obuwia, mimikę Osiedla oraz szklankę z animowaną powierzchnią whisky.
 
@@ -11,3 +11,8 @@ https://huggingface.co/rhasspy/piper-voices/tree/main/pl/pl_PL/gosia/medium
 
 Właściciel kasyna — pl_PL-mc_speech-medium
 https://huggingface.co/rhasspy/piper-voices/tree/main/pl/pl_PL/mc_speech/medium
+
+Bar with bottles — windupbird
+https://sketchfab.com/3d-models/bar-with-bottles-acdb303e9849401f95a973469e0310c3
+CC BY 4.0 • https://creativecommons.org/licenses/by/4.0/
+Model z pakietu Osiedla. Wydzielenie butelek, skala i rozmieszczenie na regałach VIP i B2, na tacy i stoliku.

@@ -15,10 +15,10 @@ BUILD = (ED / "BraxChampionsPrivateShowBuild.cs").read_text()
 
 
 # Preserve asset numbers across updates, including the existing dialogue IDs.
-CAST = {1: "WAWER_Tancerka_01", 3: "WAWER_Tancerka_03", 4: "WAWER_Boss"}
-POLE = ("Gift_Pole", "Gift_Pole_Hook", "Gift_Pole_Fan", "Gift_Pole_Slide", "Gift_Pole_Line", "Gift_Pole_Scissors", "Gift_Pole_Double", "Gift_Pole_Swan")
-CAGE = ("Cage_Rhythm", "Cage_Sway", "Cage_Twist", "Cage_Hair_Wave", "Cage_Profile", "Cage_Knee_Rise")
-LINES = {1: (1, 2, 7), 3: (5, 6, 8), 4: (9, 10, 11)}
+CAST = {1: "WAWER_Tancerka_01", 2: "WAWER_Tancerka_02", 3: "WAWER_Tancerka_03", 4: "WAWER_Boss"}
+POLE = ("Gift_Pole", "Gift_Pole_Hook", "Gift_Pole_Fan", "Gift_Pole_Slide", "Gift_Pole_HipCircle", "Gift_Pole_Alternating", "Gift_Pole_Straddle", "Gift_Pole_Scissors", "Gift_Pole_Double", "Gift_Pole_Swan")
+CAGE = ("Cage_TripleDip", "Cage_Rhythm", "Cage_Sway", "Cage_Twist", "Cage_Hair_Wave", "Cage_Profile", "Cage_Knee_Rise")
+LINES = {1: (1, 2, 7), 2: (3, 4), 3: (5, 6, 8), 4: (9, 10, 11)}
 
 
 def actor_path(n):
@@ -32,8 +32,8 @@ class B2Assets(unittest.TestCase):
             "BRAXHORN_Tablica_Patryk_W", "WAWER_Cage", "WAWER_Marble_Table", "WAWER_Pole",
             "WAWER_Small_Dance_Stage_Animated", "sofa_burgundy_gold")}
         expected |= {actor_path(n).relative_to(SRC).as_posix() for n in CAST}
-        expected |= {f"Gallery/Poster_0{i}.png" for i in range(1, 9)}
         expected |= {f"Audio/WAWER_Muzyka_0{i}_Unity.ogg" for i in (1, 2)}
+        expected.add("Audio/WAWER_B2_Sub_Unity.ogg")
         expected |= {f"Voice/B2_{i:02d}{ext}" for lines in LINES.values() for i in lines
                      for ext in (".ogg", ".bytes", "_Gest.bytes")}
         expected |= {f"Voice/B2_Face_{n:02d}.png" for n in CAST}
@@ -55,6 +55,36 @@ class B2Assets(unittest.TestCase):
                     self.assertEqual(media.sha256(SRC / rel), digest, rel)
         self.assertEqual(seen, expected)
 
+    def test_no_gallery_and_the_dedication_is_lit(self):
+        source = (ED / "BraxChampionsPrivateOwnerAssets.cs").read_text()
+        room = (ED / "BraxChampionsKasynoPrivateFurniture.cs").read_text()
+        self.assertNotIn("Poster_", source)
+        self.assertNotIn("PrivateOwnerGallery", room)
+        self.assertIn("PrivateOwnerPlaque(room, floor)", room)
+        self.assertIn('PrivateOwnerSource("BRAXHORN_Tablica_Patryk_W")', source)
+        self.assertIn("podświetlenie tablicy Patryk W.", source)
+
+    def test_stage_has_only_original_backdrop_and_keeps_all_curtain_clips(self):
+        path = SRC / "Models/WAWER_Small_Dance_Stage_Animated.glb"
+        if not path.is_file():
+            self.skipTest("decrypted stage needed")
+        data = path.read_bytes()
+        size = struct.unpack_from("<I", data, 12)[0]
+        g = json.loads(data[20:20+size])
+        murals = [node for node in g["nodes"] if node.get("name") == "Stage_Mural__mural"]
+        self.assertEqual(len(murals), 1)
+        primitive = g["meshes"][murals[0]["mesh"]]["primitives"][0]
+        material = g["materials"][primitive["material"]]
+        tex = material["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+        im = g["images"][g["textures"][tex]["source"]]
+        self.assertEqual(im["name"], "BRAXHORN_GO_GO_Plakat_Oryginal")
+        buf = g["bufferViews"][im["bufferView"]]
+        offset = 20 + size + 8 + buf.get("byteOffset", 0)
+        pixels = data[offset:offset + buf["byteLength"]]
+        self.assertEqual(hashlib.sha256(pixels).hexdigest(), "e7d49da7b760f71b4066065ea4e70ca3367f8b614cc2e01daeecd6fb3d16ed6c")
+        self.assertEqual({a["name"] for a in g["animations"]}, {"Curtain_Open", "Curtain_Close", "Hold_Open"})
+        self.assertEqual(len(g["images"]), 10)
+
     def test_encrypted_chunks_are_in_order(self):
         for name in (media.WAWER_B2, media.WAWER_SHOW):
             pack = media.PACKS / name
@@ -75,6 +105,7 @@ class B2Assets(unittest.TestCase):
             self.skipTest("decrypted assets needed")
         clips_by_actor = {
             1: {"Idle_Club", "Gift_Reveal", "Floor_Dance", "Gift_To_Pole", *POLE},
+            2: set(POLE),
             3: {"Idle_Club", "Cage_Enter_Close", *CAGE},
             4: {"Boss_Idle", "Boss_Walk", "Boss_Sit", "Boss_Seated", "Boss_Turn_90", "Boss_Step",
                 "Boss_Drink_Stand", "Boss_Drink_Sit", "Boss_Talk", "Boss_Talk_Sit"},
@@ -98,7 +129,7 @@ class B2Assets(unittest.TestCase):
             mesh = glb["meshes"][actor["mesh"]]
             self.assertEqual(mesh["extras"]["targetNames"], ["BraxJaw", "BraxRound"])
             self.assertEqual(mesh["weights"], [0., 0.])
-            self.assertEqual(len(glb["skins"][actor["skin"]]["joints"]), {1: 65, 3: 52, 4: 69}[n])
+            self.assertEqual(len(glb["skins"][actor["skin"]]["joints"]), {1: 65, 2: 65, 3: 52, 4: 69}[n])
             for side in ("Left", "Right"):
                 self.assertTrue(any(key.endswith(side + "Foot") for key in nodes))
                 if n == 1:  # The supplied Meshy model already includes its shoes.
@@ -129,6 +160,7 @@ class B2Assets(unittest.TestCase):
     def test_performers_and_owner_keep_the_source_albedos(self):
         expected = {
             1: "7ac8f5d7334c9455cded1c3775e05421dceca3a1e3e2e884176f81485e9227be",
+            2: "4999013fe7799eacc7ca50d302920b482f0e8f0626e118f6517438ca4dbcf725",
             3: "0179363f6ff9b7ac3a051272e4f86b9fb9eadde35a22dfa131537076f0f735d9",
             4: "3a574d3ef49365a0b3bdf60476a4f114a65e2ff0b5a6b93fdeaa0a0f6c0d31d1",
         }
@@ -183,6 +215,47 @@ class B2Assets(unittest.TestCase):
                             self.assertGreater(dot, math.cos(math.radians(40) / 2), (clip["name"], node, k))
                         last = quat
                 self.assertEqual(checked, {"LeftHand", "RightHand", "LeftForeArm", "RightForeArm"})
+
+
+    def test_dance_ranges_against_rest_and_duration(self):
+        """Reject wrist reversals, unstable ankle rotations and unintended clip trimming."""
+        import math
+        for n, labels, ticks in ((1, POLE, (400, 280, 248, 340, 498, 554, 278, 218, 252, 322)),
+                                 (3, ("Cage_Enter_Close",) + CAGE, (588, 1052, 480, 548, 490, 492, 528, 510))):
+            path = actor_path(n)
+            if not path.is_file():
+                self.skipTest("decrypted actors needed")
+            blob = path.read_bytes()
+            size = struct.unpack_from("<I", blob, 12)[0]
+            doc = json.loads(blob[20:20+size])
+            def rows(idx, fmt):
+                a = doc["accessors"][idx]
+                v = doc["bufferViews"][a["bufferView"]]
+                off = 28 + size + v.get("byteOffset", 0) + a.get("byteOffset", 0)
+                stride = v.get("byteStride", struct.calcsize(fmt))
+                return [struct.unpack_from(fmt, blob, off + stride*i) for i in range(a["count"])]
+            clips = {c["name"]:c for c in doc["animations"]}
+            self.assertEqual(len(labels), len(ticks))
+            for label, frames in zip(labels, ticks):
+                clip = clips[label]
+                found = set()
+                for ch in clip["channels"]:
+                    target = ch["target"]
+                    node = doc["nodes"][target["node"]]
+                    joint = node["name"].split(":")[-1]
+                    if target["path"] != "rotation" or joint not in ("LeftHand","RightHand","LeftFoot","RightFoot"):
+                        continue
+                    found.add(joint)
+                    sam = clip["samplers"][ch["sampler"]]
+                    self.assertAlmostEqual(rows(sam["input"], "<f")[-1][0], frames/60, places=5)
+                    base = node.get("rotation", [0,0,0,1])
+                    limit = (70 if n == 1 else 61) if joint.endswith("Hand") else (75 if label == "Gift_Pole_Slide" else 45)
+                    if label == "Cage_Sway" and joint.endswith("Hand"):
+                        limit = 40
+                    for k, q in enumerate(rows(sam["output"], "<4f")):
+                        dot = abs(sum(a*b for a,b in zip(q, base)))
+                        self.assertGreater(dot, math.cos(math.radians(limit)/2), (label,joint,k))
+                self.assertEqual(len(found), 4)
 
     def test_whisky_wrist_alignment_and_rigid_nails(self):
         import math
@@ -255,8 +328,12 @@ class B2Assets(unittest.TestCase):
             stride = view.get("byteStride", struct.calcsize(fmt))
             return [struct.unpack_from(fmt, blob, start + i * stride) for i in range(acc["count"])]
 
+        root = next(node for node in doc["nodes"] if hips in node.get("children", ()))
+        scale = root["scale"][0]
+        self.assertEqual(root["scale"], [scale]*3)
+        self.assertEqual(root["translation"][::2], [0.,0.])
         elapsed = 0.
-        for label, orbits in zip(POLE, (1, 1, 0, 0, 1, -1, 2, -1)):
+        for label, orbits in zip(POLE, (1, 1, 0, 0, .074, 0, .936, -1, 2, -1)):
             flow = clips[label]
             track = next(c for c in flow["channels"] if c["target"] == {"node": hips, "path": "translation"})
             sampler = flow["samplers"][track["sampler"]]
@@ -269,13 +346,18 @@ class B2Assets(unittest.TestCase):
             turns = 0.
             for k, (p, q) in enumerate(zip(points, points[1:])):
                 self.assertAlmostEqual(times[k+1] - times[k], 1/60, places=5)
-                self.assertGreater(math.hypot(p[0], p[2]), .16)
+                # Check physical hip-to-axis distance. The alternating lifts
+                # and full split move closer while maintaining shoe clearance.
+                radius = math.hypot(p[0], p[2])
+                self.assertGreater(radius * scale, .24)
+                if label not in ("Gift_Pole_Alternating", "Gift_Pole_Straddle"):
+                    self.assertGreater(radius, .16)
                 self.assertLess(math.dist(p, q), .039)
                 turns += math.atan2(p[0]*q[2] - p[2]*q[0], p[0]*q[0] + p[2]*q[2])
             self.assertAlmostEqual(turns / math.tau, orbits, delta=.030, msg=label)
             if label == "Gift_Pole_Slide":
                 self.assertGreater(max(p[1] for p in points) - min(p[1] for p in points), .22)
-        self.assertAlmostEqual(elapsed, 2254 / 60, delta=1/60)
+        self.assertAlmostEqual(elapsed, 3390 / 60, delta=1/60)
 
     def test_gift_waits_in_a_squat_then_stands_before_walking(self):
         """Evaluate root + hip motion in metres relative to the gift deck."""
@@ -349,7 +431,7 @@ class B2Assets(unittest.TestCase):
             reference = pose(labels[0], False)
             boundaries = [pose(nm, end) for nm in labels for end in (True, False)]
             if labels == POLE:
-                # Pole figures are one continuous phrase, not eight independent loops.
+                # Pole figures are one continuous phrase, not ten independent loops.
                 for left, right in zip(labels, labels[1:]):
                     end = pose(left, True)
                     start = pose(right, False)
@@ -403,7 +485,7 @@ class B2Playback(unittest.TestCase):
         entry = RUNTIME.split("void WejdzDoKlatki")[1].split("void Update")[0]
         self.assertLess(entry.index("if (!klatka.Krok"), entry.index("czasWejscia = czas"))
         self.assertLess(entry.index("if (czas < ruch.length) return;"), entry.index("klatka.Przygotuj(false)"))
-        self.assertLess(entry.index("klatka.Przygotuj(false)"), entry.index("Graj(aktorka, Taniec, false)"))
+        self.assertLess(entry.index("klatka.Przygotuj(false)"), entry.index("KrokKlatki(0f)"))
         owner = (ED / "BraxChampionsPrivateOwnerAssets.cs").read_text()
         self.assertIn('"WAWER_Cage_Door_Hinge"', owner)
         self.assertIn("PrivateInsidePull(hinge)", owner)
@@ -414,7 +496,7 @@ class B2Playback(unittest.TestCase):
         self.assertIn(".215f, 24.195f", owner)
         self.assertIn("0f, -2.495f, .215f", BUILD)
 
-    def test_six_cage_variations_without_reentry(self):
+    def test_seven_cage_variations_without_reentry(self):
         import re
         indices = re.search(r"Kolejnosc = \{ ([0-9, ]+) \}", RUNTIME)
         order = [int(i) for i in indices.group(1).split(", ")]
@@ -426,14 +508,50 @@ class B2Playback(unittest.TestCase):
         self.assertEqual(order[:len(CAGE)], list(range(len(CAGE))))
         for i in range(0, len(order), len(CAGE)):
             self.assertEqual(sorted(order[i:i + len(CAGE)]), list(range(len(CAGE))))
-        self.assertIn("ZmienUklad(tancerki[2], Klatka", RUNTIME)
+        self.assertIn("KrokTanca(tancerki[2], Klatka, Kolejnosc, delta", RUNTIME)
         self.assertNotIn("Wejscie", RUNTIME.split("string[] Klatka =")[1].split(";")[0])
+
+    def test_single_pole_changes_dancers_behind_the_curtain(self):
+        self.assertIn("if (GotowaDruga())", RUNTIME)
+        switch = RUNTIME.split("IEnumerator ZmianaNaScenie()")[1].split("bool MaScene")[0]
+        steps = ("while (twarz && twarz.Mowi)", "oddajScene = true", "while (ruchOtwarcia != null)",
+                 'Graj(kurtyna, "Curtain_Close"', 'Poza(kurtyna, "Curtain_Close", 1f)', "SchowajDruga()",
+                 'Graj(kurtyna, "Curtain_Open"')
+        where = [switch.index(k) for k in steps]
+        self.assertEqual(where, sorted(where))
+        entry = RUNTIME.split("IEnumerator PrzejdzNaScene()")[1]
+        self.assertLess(entry.index("yield return ZmianaNaScenie()"), entry.index("Graj(aktorka, Dojscie, false)"))
+        self.assertIn("SchowajDruga();", RUNTIME.split("void ResetPoWyjsciu()")[1])
+        self.assertIn("tancerkaScena.SetActive(false);", RUNTIME)
+        self.assertIn("PrivateShowFace(controller.tancerkaScena.transform, 2,", BUILD)
+
+    def test_curtain_has_two_return_paths_and_a_delayed_start(self):
+        self.assertIn("WAWER_Curtain_Functional_Left", BUILD)
+        self.assertIn("WAWER_Curtain_Functional_Right", BUILD)
+        self.assertIn("Time.time >= otwarcieDo", RUNTIME)
+        self.assertIn("UstawKurtyne()", RUNTIME)
+        self.assertIn("Mathf.InverseLerp(.109091f, .265f, panel.localScale.x)", RUNTIME)
+        self.assertGreater(1.35 - 1.375 * .265, .883)
+        self.assertGreater(1.285 - .645, .594)
+
+    def test_second_pole_actor_has_all_ten_matching_durations(self):
+        if not actor_path(2).exists():
+            self.skipTest("decrypted actors needed")
+        blob = actor_path(2).read_bytes()
+        j = json.loads(blob[20:20+struct.unpack_from("<I", blob, 12)[0]])
+        self.assertEqual(tuple(a["name"] for a in j["animations"]), POLE)
+        expected = (400, 280, 248, 340, 498, 554, 278, 218, 252, 322)
+        for a, n in zip(j["animations"], expected, strict=True):
+            for s in a["samplers"]:
+                acc = j["accessors"][s["input"]]
+                self.assertEqual(acc["count"], n+1)
+                self.assertAlmostEqual(acc["max"][0], n/60, places=5)
 
     def test_pole_reuses_gift_actor_and_voice(self):
         self.assertIn('Dojscie = "Gift_To_Pole"', RUNTIME)
         self.assertNotIn("Pole_Flow", RUNTIME + BUILD)
-        self.assertNotIn("WAWER_Tancerka_02", BUILD)
-        self.assertNotIn("tancerki[1]", RUNTIME + BUILD)
+        self.assertIn("WAWER_Tancerka_02_Animacje.glb", BUILD)
+        self.assertIn("KrokTanca(tancerki[1], Rura, null, delta", RUNTIME)
         self.assertEqual(BUILD.count("PrivateShowAuthored(showRoot.transform, PrivateShowDancer01File"), 1)
         self.assertIn("PrivateShowFace(controller.tancerkaPrezent, 1,", BUILD)
         self.assertNotIn("twarze[0].numer =", RUNTIME)
@@ -466,15 +584,16 @@ class B2Playback(unittest.TestCase):
                          "localPosition = startPrezentLokalnie", "ruchRury = null", "ResetKorzenia()"):
             self.assertIn(restored, reset)
 
-    def test_eight_pole_sections_share_one_clock(self):
+    def test_ten_pole_sections_share_one_clock(self):
         import re
         sections = RUNTIME.split("string[] Rura =")[1].split(";")[0]
         self.assertEqual(re.findall(r'"(Gift_Pole\w*)"', sections),
-                         ["Gift_Pole", "Gift_Pole_Hook", "Gift_Pole_Fan", "Gift_Pole_Slide", "Gift_Pole_Line", "Gift_Pole_Scissors", "Gift_Pole_Double", "Gift_Pole_Swan"])
-        advance = RUNTIME.split("void KrokRury(")[1].split("IEnumerator Zamknij()")[0]
-        self.assertIn("czasFigury -= ruchRury.length", advance)
-        self.assertIn("figura = (figura + 1) % Rura.Length", advance)
-        self.assertIn("ruchRury.time = czasFigury", advance)
+                         ["Gift_Pole", "Gift_Pole_Hook", "Gift_Pole_Fan", "Gift_Pole_Slide", "Gift_Pole_HipCircle", "Gift_Pole_Alternating", "Gift_Pole_Straddle", "Gift_Pole_Scissors", "Gift_Pole_Double", "Gift_Pole_Swan"])
+        self.assertIn("KrokTanca(tancerki[0], Rura, null, delta", RUNTIME)
+        advance = RUNTIME.split("void KrokTanca(")[1].split("IEnumerator Zamknij()")[0]
+        self.assertIn("czas -= ruch.length", advance)
+        self.assertIn("krok = (krok + 1) % liczba", advance)
+        self.assertIn("ruch.time = czas", advance)
         self.assertNotIn("CrossFade", advance)
         self.assertIn("if (ruchRury != null) KrokRury(Time.deltaTime)", RUNTIME)
 
@@ -513,8 +632,8 @@ class B2Playback(unittest.TestCase):
         import re
         face = (RT / "BraxChampionsPrivateFace.cs").read_text()
         lines = re.findall(r'\((\d+), "([^"]+)", "([^"]+)"\)', BUILD)
-        self.assertEqual([int(i) for i, _, _ in lines], [1, 2, 7, 5, 6, 8, 9, 10, 11])
-        self.assertEqual(len({reply for _, _, reply in lines}), 9)
+        self.assertEqual([int(i) for i, _, _ in lines], [1, 2, 7, 3, 4, 5, 6, 8, 9, 10, 11])
+        self.assertEqual(len({reply for _, _, reply in lines}), 11)
         self.assertIn("Powiedz(nastepna)", face)
         self.assertIn("nastepna = i + 1 < kwestie.Length ? i + 1 : 1", face)
         self.assertIn("return pytania[nastepna]", face)
@@ -552,7 +671,72 @@ class B2Playback(unittest.TestCase):
         access = (RT / "BraxChampionsPrivateAccess.cs").read_text()
         self.assertIn("if (wpis.Length == cyfryKodu) Zatwierdz();", access)
         bar = (ED / "BraxChampionsPrivateBar.cs").read_text()
-        self.assertIn("BraxChampionsAlkohol.Wzdluz(room", bar)
-        self.assertIn("BraxChampionsAlkohol.Butelka(room", bar)
+        self.assertIn("ButelkiOsiedla(room, centre, q, 2.88f", bar)
+        self.assertIn('DiscoShelf = "bar_polki_butelki_windupbird"', bar)
+        self.assertIn('BraxMiastoAssety.Model("osiedle_wnetrza", DiscoShelf)', bar)
+        self.assertIn('bar_polki_butelki_windupbird', (ROOT / "unity-tools/mistrzowie/restore_private.py").read_text())
+        self.assertIn('ButelkiOsiedla(room, new Vector3(-30.5f, table.bounds.max.y', (ED / "BraxChampionsKasynoPrivateFurniture.cs").read_text())
+        self.assertNotIn("BraxChampionsAlkohol.Wzdluz(room", bar)
+        self.assertIn("ButelkiOsiedla(room, tray + Vector3.up", bar)
+        self.assertNotIn("BraxChampionsAlkohol.Butelka(room", bar)
         self.assertIn("1.30f, 1.72f, 2.14f", bar)
         self.assertIn("width = 3.30f, depth = .62f", bar)
+
+class B2MusicTests(unittest.TestCase):
+    def test_three_stems_are_mono_and_have_the_same_number_of_samples(self):
+        files = [SRC / "Audio" / f for f in ("WAWER_Muzyka_01_Unity.ogg", "WAWER_Muzyka_02_Unity.ogg", "WAWER_B2_Sub_Unity.ogg")]
+        if not all(p.exists() for p in files):
+            self.skipTest("Owner audio has not been restored")
+        for path in files:
+            ogg = path.read_bytes()
+            self.assertEqual(ogg[:4], b"OggS")
+            h = ogg.index(b"\x01vorbis")
+            self.assertEqual(struct.unpack_from("<BI", ogg, h + 11), (1, 44100))
+            last = ogg.rfind(b"OggS")
+            self.assertTrue(ogg[last+5] & 4)
+            self.assertEqual(struct.unpack_from("<Q", ogg, last+6)[0], 12474567)
+
+    def test_audio_start_progression_and_pause(self):
+        code = (RT / "BraxChampionsPrivateMusic.cs").read_text()
+        build = (ED / "BraxChampionsPrivateMedia.cs").read_text()
+        self.assertIn("GetComponentInChildren<BraxChampionsPrivateAccess>(true)", build)
+        self.assertIn("show.muzyka = player", build)
+        self.assertIn("dostep.drzwi.Otwarta", code)
+        self.assertIn("inside || (open && vip)", code)
+        self.assertIn("s.loop = true", code)
+        self.assertIn("sources[i].PlayScheduled(scheduled)", code)
+        self.assertIn("AudioSettings.dspTime", code)
+        self.assertIn("BraxGlosnoscKanalu", code)
+        self.assertIn("if (AudioListener.pause) return", code)
+        self.assertIn("s.UnPause()", code)
+        self.assertIn("GetOutputData(waveform", code)
+        self.assertIn("RozmowaTrwa", code)
+        self.assertIn("AudioClipLoadType.Streaming", build)
+        self.assertNotIn("AddComponent<BraxClaudeMuzyka>", build)
+        for s in ("01_Tower_L", "02_Tower_R", "03_Subwoofer"):
+            self.assertIn(s, build)
+            self.assertIn(s, BUILD)
+
+    def test_loop_and_dancers_share_an_increasing_beat_map(self):
+        import re
+        code = (RT / "BraxChampionsPrivateMusic.cs").read_text()
+        def marks(name):
+            return [int(n) for n in code.split(name+" = { ")[1].split(" };")[0].split(",")]
+        s, b = marks("SamplesAtBeat"), marks("BeatNumber")
+        self.assertEqual(len(s), len(b))
+        self.assertEqual((s[0], s[-1], b[0], b[-1]), (0,12474567,0,522))
+        self.assertEqual(s[b.index(174)], 5006320)
+        for j in range(1, len(b)):
+            self.assertGreater(b[j], b[j-1])
+            self.assertGreater(s[j], s[j-1])
+            tempo = 60*44100*(b[j]-b[j-1])/(s[j]-s[j-1])
+            self.assertTrue(91 < tempo < 93 if b[j] <= 174 else 121 < tempo < 125)
+        self.assertIn("TaktMuzyki(clock, 17", RUNTIME)
+        self.assertIn("clock.Planuj(id, clock.koniec, ruch.length)", RUNTIME)
+        rows = re.findall(r"new\[\] \{ ([\d, ]+) \}", RUNTIME.split("int[][] Akcenty")[1].split("};")[0])
+        self.assertEqual(len(rows), 18)
+        self.assertEqual([int(line.split(",")[-1]) for line in rows],
+            [400,280,248,340,498,554,278,218,252,322,1052,480,548,490,492,528,510,768])
+        for row in rows:
+            frames = [int(q) for q in row.split(",")]
+            self.assertEqual(frames, sorted(set(frames)))

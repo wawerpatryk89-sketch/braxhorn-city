@@ -1,0 +1,439 @@
+{
+  "entries": [
+    {
+      "model": "Phoenix",
+      "label": "Daktylowiec",
+      "height": 9.383188,
+      "aboveGround": 9.20319,
+      "levels": [
+        {
+          "file": "Phoenix_Near.fbx",
+          "slots": [
+            "TrunkP",
+            "Blades"
+          ],
+          "triangles": [
+            4944,
+            31888
+          ]
+        },
+        {
+          "file": "Phoenix_Mid.fbx",
+          "slots": [
+            "TrunkP",
+            "Phoenix",
+            "Blades"
+          ],
+          "triangles": [
+            2111,
+            3040,
+            2280
+          ]
+        },
+        {
+          "file": "Phoenix_Far.fbx",
+          "slots": [
+            "TrunkP",
+            "Phoenix"
+          ],
+          "triangles": [
+            270,
+            1512
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Delonix",
+      "label": "Płomień Afryki",
+      "height": 6.862521,
+      "aboveGround": 6.50563,
+      "levels": [
+        {
+          "file": "Delonix_Near.fbx",
+          "slots": [
+            "TrunkD",
+            "Delonix"
+          ],
+          "triangles": [
+            14798,
+            6540
+          ]
+        },
+        {
+          "file": "Delonix_Mid.fbx",
+          "slots": [
+            "TrunkD",
+            "Delonix"
+          ],
+          "triangles": [
+            3469,
+            3180
+          ]
+        },
+        {
+          "file": "Delonix_Far.fbx",
+          "slots": [
+            "TrunkD",
+            "Delonix"
+          ],
+          "triangles": [
+            1429,
+            826
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Strelitzia",
+      "label": "Strelicja królewska",
+      "height": 2.121165,
+      "aboveGround": 2.0461,
+      "levels": [
+        {
+          "file": "Strelitzia_Near.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            8080
+          ]
+        },
+        {
+          "file": "Strelitzia_Mid.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            3450
+          ]
+        },
+        {
+          "file": "Strelitzia_Far.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            1268
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Agave",
+      "label": "Agawa",
+      "height": 1.11826,
+      "aboveGround": 1.06394,
+      "levels": [
+        {
+          "file": "Agave_Near.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            3952
+          ]
+        },
+        {
+          "file": "Agave_Mid.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            744
+          ]
+        },
+        {
+          "file": "Agave_Far.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            304
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Areca",
+      "label": "Areka",
+      "height": 4.033835,
+      "aboveGround": 3.95594,
+      "levels": [
+        {
+          "file": "Areca_Near.fbx",
+          "slots": [
+            "Blades"
+          ],
+          "triangles": [
+            14474
+          ]
+        },
+        {
+          "file": "Areca_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Phoenix"
+          ],
+          "triangles": [
+            1414,
+            1848
+          ]
+        },
+        {
+          "file": "Areca_Far.fbx",
+          "slots": [
+            "Blades",
+            "Phoenix"
+          ],
+          "triangles": [
+            126,
+            504
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Hedge",
+      "label": "Żywopłot modułowy",
+      "height": 1.518094,
+      "aboveGround": 1.44172,
+      "levels": [
+        {
+          "file": "Hedge_Near.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            114,
+            4096
+          ]
+        },
+        {
+          "file": "Hedge_Mid.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            78,
+            1024
+          ]
+        },
+        {
+          "file": "Hedge_Far.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            42,
+            410
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Buxus",
+      "label": "Bukszpan kulisty",
+      "height": 1.242525,
+      "aboveGround": 1.21653,
+      "levels": [
+        {
+          "file": "Buxus_Near.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            25,
+            3360
+          ]
+        },
+        {
+          "file": "Buxus_Mid.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            16,
+            840
+          ]
+        },
+        {
+          "file": "Buxus_Far.fbx",
+          "slots": [
+            "BH_Bark",
+            "TreeLeaf"
+          ],
+          "triangles": [
+            10,
+            336
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Lavandula",
+      "label": "Lawenda",
+      "height": 0.928137,
+      "aboveGround": 0.90527,
+      "levels": [
+        {
+          "file": "Lavandula_Near.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            5096,
+            1104
+          ]
+        },
+        {
+          "file": "Lavandula_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            2128,
+            292
+          ]
+        },
+        {
+          "file": "Lavandula_Far.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            1092,
+            92
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Hydrangea",
+      "label": "Hortensja",
+      "height": 1.365234,
+      "aboveGround": 1.33208,
+      "levels": [
+        {
+          "file": "Hydrangea_Near.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            6000,
+            2600
+          ]
+        },
+        {
+          "file": "Hydrangea_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            1300,
+            300
+          ]
+        },
+        {
+          "file": "Hydrangea_Far.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            700,
+            150
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Fern",
+      "label": "Paproć",
+      "height": 0.705895,
+      "aboveGround": 0.47701,
+      "levels": [
+        {
+          "file": "Fern_Near.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            672,
+            896
+          ]
+        },
+        {
+          "file": "Fern_Mid.fbx",
+          "slots": [
+            "Flowers"
+          ],
+          "triangles": [
+            280
+          ]
+        },
+        {
+          "file": "Fern_Far.fbx",
+          "slots": [
+            "Flowers"
+          ],
+          "triangles": [
+            84
+          ]
+        }
+      ]
+    },
+    {
+      "model": "Meadow",
+      "label": "Kwiaty polne",
+      "height": 0.627483,
+      "aboveGround": 0.60515,
+      "levels": [
+        {
+          "file": "Meadow_Near.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            5624,
+            612
+          ]
+        },
+        {
+          "file": "Meadow_Mid.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            1532,
+            80
+          ]
+        },
+        {
+          "file": "Meadow_Far.fbx",
+          "slots": [
+            "Blades",
+            "Flowers"
+          ],
+          "triangles": [
+            400,
+            52
+          ]
+        }
+      ]
+    }
+  ]
+}

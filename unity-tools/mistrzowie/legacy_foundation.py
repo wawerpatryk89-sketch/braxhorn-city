@@ -497,10 +497,11 @@ for zr in ZROAD:
 for x in [640,670,700,730,760]:
  for z in [115,145,175,205,225]:plant(x,z,'tree',0,'park')
 # Owner 10.11 08:40: "posadź drzewa jeszcze przy apartamentach, przy hotelach, przy kasynie". The owner's city palms
-# straight into the lawn around the finished plots (apartments T04-T07, Hotel Sobczak T03, casino T11): a ring 6 m
+# straight into the lawn around the finished plots (apartments T04-T07, Hotel Sobczak T03): a ring 6 m
 # outside each plot edge, one every ~15 m, only on genuine grass (plant() checks the root disk and 10 m spacing,
-# so roads, sidewalks, driveways, ramps and the existing street palms are left alone). Both palm models, mixed.
-GARDEN_PLOTS=('T03','T04','T05','T06','T07','T11')
+# so roads, sidewalks, driveways, ramps and the existing street palms are left alone). Only the broad-trunked model is loaded in Miasto Mistrzów.
+# T11 owns its perimeter, two driveways and all courtyard planting in BraxChampionsWawerFlora.
+GARDEN_PLOTS=('T03','T04','T05','T06','T07')
 for b in buildings:
  if b['id'] not in GARDEN_PLOTS:continue
  x0,x1,z0,z1=b['x']-b['w']/2-6,b['x']+b['w']/2+6,b['z']-b['d']/2-6,b['z']+b['d']/2+6

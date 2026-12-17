@@ -778,8 +778,8 @@ public static partial class BraxChampionsD2
             RB(benchWood,x-hx+.1f,x+hx-.1f,y+.42f,y+.46f,zs-.21f,zs+.21f,.012f,true,2);
             for(int k=0;k<4;k++)Seat(x-1.2f+k*.8f,y+.46f,zs,new Vector3(0,0,s),"ławka przy palmie "+(k+1));   // four places a side (BraxSeat)
         }
-        if(g1PalmSrc==null)g1PalmSrc=new[]{BraxMiastoAssety.Model("miasto_palmy","palma"),BraxMiastoAssety.Model("miasto_palmy","palma2")};
-        var src=g1PalmSrc[i%2];if(!src)return;
+        if(g1PalmSrc==null)g1PalmSrc=new[]{BraxMiastoAssety.Model("miasto_palmy","palma")};
+        var src=g1PalmSrc[i%g1PalmSrc.Length];if(!src)return;
         var soil=Wld(new Vector3(x,y+h-.02f,z));
         var o=BraxChampionsModel.Postaw(root,src,"G1 pasaż palma "+(i+1),soil,(i*97.3f)%360f,1f,true,true);
         if(!o)return;

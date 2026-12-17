@@ -1,6 +1,6 @@
 using UnityEngine;
 
-// Powitanie i dwie kwestie na osobę. Mimika Osiedla steruje wargami i mruganiem.
+// Kwestie przypisane do poszczególnych osób. Mimika Osiedla steruje wargami i mruganiem.
 // Gest głowy jest oddzielną ścieżką zsynchronizowaną z tą samą próbką dźwięku.
 public sealed class BraxChampionsPrivateFace : MonoBehaviour, IBraxInterakcja
 {
@@ -21,6 +21,7 @@ public sealed class BraxChampionsPrivateFace : MonoBehaviour, IBraxInterakcja
     }
 
     static BraxChampionsPrivateFace mowi;
+    public static bool RozmowaTrwa => mowi && mowi.Mowi;
     byte[] probki;
     Quaternion przedGestem, poGescie;
     bool gest;
@@ -76,6 +77,13 @@ public sealed class BraxChampionsPrivateFace : MonoBehaviour, IBraxInterakcja
     {
         if (!rozmowa || !pokaz || !glowa || BraxChampionsStanowisko.Aktywne || (mowi && mowi.Mowi) ||
             pytania == null || nastepna >= pytania.Length) return "";
+        // Performer 02 turns around the pole. Keep her prompt at the right edge
+        // of the stage, separate from the offer to invite Ana at the left edge.
+        if (numer == 2)
+        {
+            Vector3 p = transform.InverseTransformPoint(gracz) - new Vector3(-.90f, 0f, 1.55f);
+            return Mathf.Abs(p.y) < 1.65f && p.x * p.x + p.z * p.z < .60f * .60f ? pytania[nastepna] : "";
+        }
         var d = transform.InverseTransformVector(gracz - glowa.position);
         if (Mathf.Abs(d.y) > 2.15f || d.x * d.x + d.z * d.z > 1.65f * 1.65f) return "";
         // Keep AKCJA clear at the door. Talk from the side of the cage.

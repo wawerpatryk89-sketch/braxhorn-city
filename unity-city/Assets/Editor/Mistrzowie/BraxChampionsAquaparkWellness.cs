@@ -192,8 +192,8 @@ public static partial class BraxChampionsAquapark
         m.Cylinder(black, b + Vector3.up * .58f, .375f, .025f, 28, Quaternion.identity, true, false, .375f);   // its rim
         m.Cylinder(bark, b + Vector3.up * .545f, .35f, .012f, 28, Quaternion.identity, true, false);      // the bark mulch
         Col(CX + x - .36f, CX + x + .36f, FFL, FFL + .6f, CZ + z - .36f, CZ + z + .36f, "donica palmy");
-        if (palmSrc == null) palmSrc = new[] { BraxMiastoAssety.Model("miasto_palmy", "palma"), BraxMiastoAssety.Model("miasto_palmy", "palma2") };
-        var s = palmSrc[i % 2]; if (!s) { OwnerMissing++; return; }
+        if (palmSrc == null) palmSrc = new[] { BraxMiastoAssety.Model("miasto_palmy", "palma") };
+        var s = palmSrc[i % palmSrc.Length]; if (!s) { OwnerMissing++; return; }
         var soil = (b + Vector3.up * .56f) * K;
         var o = BraxChampionsModel.Postaw(models, s, "palma w donicy " + (i + 1), soil, (i * 97.3f) % 360f, 1f, true, true);
         if (!o) return;

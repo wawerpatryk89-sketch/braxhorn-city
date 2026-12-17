@@ -18,13 +18,16 @@ class PalmsNeverOnPaving(unittest.TestCase):
         # the frontage list is defined before the first plant() call
         self.assertLess(src.index("GENERATOR_FRONTAGE=["), src.index("for x,z in PALM_BEDS:plant("))
 
-    def test_casino_palms_stand_in_their_planters(self):
+    def test_casino_flora_stands_in_its_planters(self):
         casino = (ED / "BraxChampionsCasinoT11.cs").read_text(encoding="utf-8")
-        palms = re.search(r"foreach\(var at in new\[\]\{(.*?)\}\)\s*\{\s*var location=shell", casino, re.S).group(1)
+        flora=(ED / "BraxChampionsWawerFlora.cs").read_text(encoding="utf-8")
+        self.assertNotIn('Model("miasto_palmy"',casino)
+        self.assertIn("ZielenT11();",casino)
+        palms = re.search(r"foreach\(var at in new\[\]\{(.*?)\}\)\s*\{\s*float yaw=", flora, re.S).group(1)
         spots = [(float(a), float(b)) for a, b in re.findall(r"Vector2\((-?[\d.]+)f?,(-?[\d.]+)\)", palms)]
         planters = {(-43, -32), (37.6, -32), (-43, 33), (43, 33), (-26, -33), (26, -33)}
         self.assertEqual(set(spots), planters)
-        self.assertIn("new Vector3(at.x,.818f,at.y)*K", casino)          # on the lawn bed, not the stone apron (.22)
+        self.assertIn('Roslina("Strelitzia",at.x,.818f,at.y,yaw,1.02f)',flora)          # on the lawn bed, not the stone apron (.22)
         self.assertIn('"Planter lawn bed"', casino)
 
     def test_trunk_not_model_origin_on_the_spot(self):
@@ -36,7 +39,7 @@ class PalmsNeverOnPaving(unittest.TestCase):
         sites = {"BraxChampionsFoundation.cs": ("BraxChampionsPalmTrunk.OnSpot(o,at);", 1),
                  "BraxChampionsApartments.cs": ("BraxChampionsPalmTrunk.OnSpot(o,world);", 1),
                  "BraxChampionsArenaFront.cs": ("BraxChampionsPalmTrunk.OnSpot(instance,world);", 2),
-                 "BraxChampionsCasinoT11.cs": ("BraxChampionsPalmTrunk.OnSpot(instance,location);", 1)}
+                 "BraxChampionsCasinoT11.cs": ("BraxChampionsPalmTrunk.OnSpot(instance,location);", 0)}
         for name, (call, n) in sites.items():
             src = (ED / name).read_text(encoding="utf-8")
             self.assertEqual(src.count(call), n, name)

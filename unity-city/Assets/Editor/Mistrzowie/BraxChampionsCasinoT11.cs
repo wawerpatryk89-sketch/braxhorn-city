@@ -11,7 +11,7 @@ using UnityEngine.Rendering;
 // T11 original plan: centre (495,465), property 120 x 100 nominal metres.
 // All geometry uses BraxClaudeOsiedle.K exactly once. Exterior per the owner
 // board 9.11 + the rotunda lobby seen through the glass (chandelier, gallery,
-// violet glow). No casino games, tables or office interiors yet.
+// violet glow). Interiors live in the Hall and PrivateClub partials.
 public static partial class BraxChampionsCasinoT11
 {
     public const string SignPath="Assets/Source/Mistrzowie/CitySigns/01_GLOWNE/C1_KASYNO_KASYNO_WAWER.png";
@@ -63,7 +63,7 @@ public static partial class BraxChampionsCasinoT11
         graphite=BraxChampionsCasinoPbr2K.Create(output,"t11_graphite_facade","rectangular_facade_tiles",2.0f,new Color(.22f,.23f,.25f));
         granite=BraxChampionsCasinoPbr2K.Create(output,"t11_dark_granite","granite_tile",1.2f,new Color(.26f,.28f,.30f));
         paving=BraxChampionsCasinoPbr2K.Create(output,"t11_walkways","concrete_pavement_02",1.8f,new Color(.94f,.93f,.89f));
-        asphalt=BraxChampionsCasinoPbr2K.Create(output,"t11_asphalt","clean_asphalt",2.1f,new Color(.9f,.9f,.9f));
+
         // Issue #29: all visible champagne-gold trim uses the existing Metal048A PBR maps.
         gold=BraxChampionsFoundation.LibraryMetal(
             "T11_champagne_gold_trim",new Color(.93f,.73f,.39f));
@@ -95,10 +95,10 @@ public static partial class BraxChampionsCasinoT11
         // the brightest 1 % kept under .94 linear (the roller marks stay visible); the beams a shade darker
         garageWhite=BraxChampionsCasinoPbr2K.Create(output,"B1_clean_white_wall_and_columns","painted_plaster_wall",2.0f,new Color(1.325f,1.387f,1.394f));
         garageWhiteBeam=BraxChampionsCasinoPbr2K.Create(output,"B1_white_structural_roof_beams","painted_plaster_wall",2.0f,new Color(1.279f,1.346f,1.358f));
-        // Black, real original Poly Haven 2K asphalt. Separate material prevents
-        // the underground surface tint from darkening VIP/TAXI roads outside.
+        // One original Poly Haven 2K asphalt material for the forecourt, B1 and their links.
         garageBlackAsphalt=BraxChampionsCasinoPbr2K.Create(output,"t11_B1_black_asphalt",
             "clean_asphalt",2.1f,new Color(.40f,.40f,.41f));
+        asphalt=garageBlackAsphalt;
         glass=Surface("clear_glass",new Color(.68f,.80f,.88f,.31f),true,false);
         // Front: SLIGHTLY darkened but legible transparent glass, warm gold
         // frame divisions and visible interior. Does not tint side masonry.
@@ -108,7 +108,7 @@ public static partial class BraxChampionsCasinoT11
         // "zakaz szarego ... albo czarne". Rotunda, tall windows and the door transom: black reflective glass.
         blackGlass=Surface("black_architectural_glass",new Color(.025f,.03f,.035f,.92f),true,false);
         blackGlass.SetFloat("_ReflectionStrength",1f);
-        // palms stand in soil beds, never in the stone apron (owner 12:39 "palma w kostce rośnie")
+        // plants stand in soil beds, never in the stone apron (owner 12:39 "palma w kostce rośnie")
         palmBed=AssetDatabase.LoadAssetAtPath<Material>("Assets/PlayableGenerated/Mistrzowie/Materials/grass.mat");
          // The reference drawing has a blue-violet translucent glazed roof lantern.
         skylightGlass=Surface("roof_skylight_glass",new Color(.48f,.56f,.76f,.38f),true,false);
@@ -155,7 +155,10 @@ public static partial class BraxChampionsCasinoT11
                 :Mathf.Abs(n.x)>.7f?new Vector2((p.z+.5f)*metres.z,(p.y+.5f)*metres.y)
                 :new Vector2((p.x+.5f)*metres.x,(p.y+.5f)*metres.y);
         }
-        m.uv=uv;m.name="T11 real metre scaled UV "+serial;
+        var origin=go.transform.localPosition/K;
+        for(int i=0;i<uv.Length;i++) if(Mathf.Abs(normals[i].y)>.7f)
+            uv[i]+=new Vector2(origin.x-metres.x*.5f,origin.z-metres.z*.5f);
+        m.uv=uv;m.RecalculateTangents();m.name="T11 real metre scaled UV "+serial;
         AssetDatabase.CreateAsset(m,output+"/Meshes/T11_tiled_"+(serial++)+".asset");
         f.sharedMesh=m;
     }
@@ -355,12 +358,14 @@ public static partial class BraxChampionsCasinoT11
             Vector3 delta=pb-pa;
             float length=delta.magnitude;
             Quaternion yaw=Quaternion.Euler(0,Mathf.Atan2(-delta.z,delta.x)*Mathf.Rad2Deg,0);
-            float bottom=Mathf.Abs(centre.x)<3.1f?3.9f:.26f;
+            float bottom=Mathf.Abs(centre.x)<3.1f?3.90f:.26f;
             var pane=B(shell,"T11 curved black glass | rotunda only",blackGlass,
                 centre.x,(10.8f+bottom)*.5f,centre.z,length+.045f,10.8f-bottom,.115f,false);
             pane.transform.localRotation=yaw;
+            if(bottom<1f)
+                pane.AddComponent<BoxCollider>(); // solid flanks only. Leave the middle opening clear.
 
-            if(i%3==0)
+            if(i%3==0 && Mathf.Abs(pa.x)>3.1f)
             {
                 // Owner 10.11 00:45: "nie masz wszystkiego robić na złoto, ta gra nie jest ze złota". Gold stays where it
                 // means something (sign, dollar, entrance portal, doors, columns, chandeliers, thin lines); the glass
@@ -382,11 +387,11 @@ public static partial class BraxChampionsCasinoT11
             B(trim,"T11 black frame above the rotunda",windowFrame,k*2.8f,(10.90f+14.25f)*.5f,-28.08f,.12f,3.30f,.16f,false);
         foreach(float side in new[]{-1f,1f})
             for(int j=0;j<3;j++)
-                B(shell,"Entrance side granite stair",paving,side*(7.1f+j*.6f),.22f+j*.03f,-36.3f,5.3f,.14f+j*.07f,1.55f,true,true);
-        B(shell,"Unobstructed accessible middle ramp",paving,0,.22f,-40f,7.2f,.08f,7.7f,true,true);
-        B(shell,"Black fixed door transom glass",blackGlass,0,3.75f,-36.13f,5.7f,.32f,.10f,false);
+                B(shell,"Entrance side granite stair",paving,side*7.85f,.244f+j*.024f,-37.04f+j*.48f,5.3f,.073f+j*.048f,.48f,true,true);
+        B(shell,"Unobstructed accessible middle ramp",paving,0,.228f,-36.85f,7.2f,.041f,1.30f,true,true);
+        B(shell,"Black fixed door transom glass",blackGlass,0,3.998f,-36.13f,5.7f,.166f,.10f,false);
         BeveledBox(trim,"Gold entry transom horizontal frame",gold,
-            0,3.59f,-36.19f,5.95f,.07f,.12f,.025f,false);
+            0,3.951f,-36.19f,5.95f,.07f,.12f,.025f,false);
         Door("T11_CASINO_WAWER_PUBLIC","Public glass main entry",0,-36.28f,180f,5.6f);
         EntrancePortal();
     }
@@ -424,7 +429,7 @@ public static partial class BraxChampionsCasinoT11
     static void Door(string id,string label,float x,float z,float yaw,float width)
     {
         var group=Group(shell,label+" | operable double door");
-        group.localPosition=new Vector3(x,.21f,z)*K;
+        group.localPosition=new Vector3(x,.294f,z)*K;
         group.localRotation=Quaternion.Euler(0,yaw,0);
         var leaves=new Transform[2];
         for(int i=0;i<2;i++)
@@ -433,16 +438,7 @@ public static partial class BraxChampionsCasinoT11
             var hinge=Group(group,"Glass door leaf "+(i+1));
             hinge.localPosition=new Vector3(side*width*.5f,0,0)*K;
             leaves[i]=hinge;
-            B(hinge,"Toughened clear door glass",frontGlass,-side*width*.25f,1.8f,0,width*.5f-.20f,3.30f,.06f,true);   // edges inside the frame
-            // 10.11 00:37 "wejście zlane z szybą": every leaf is a framed gold door, not a bare pane in a glass wall.
-            float lw=width*.5f,lc=-side*width*.25f;
-            // owner 10.11 13:04 (casino doors): one door standard everywhere - black framed leaves, clear glass, gold pulls
-            B(hinge,"Black door leaf top rail",windowFrame,lc,3.51f,0,lw,.18f,.12f,false);
-            B(hinge,"Black door leaf bottom rail",windowFrame,lc,.14f,0,lw,.28f,.12f,false);
-            B(hinge,"Black door leaf hinge stile",windowFrame,-side*.07f,1.8f,0,.14f,3.6f,.12f,false);
-            B(hinge,"Black door leaf meeting stile",windowFrame,-side*(lw-.07f),1.8f,0,.14f,3.6f,.12f,false);
-            foreach(float face in new[]{-1f,1f})
-                B(hinge,"Champagne door pull",gold,-side*(lw-.36f),1.55f,face*.11f,.07f,1.30f,.075f,false);
+            BraxChampionsKasynoSprzet.SkrzydloWawer(hinge,side,K);
         }
         var working=group.gameObject.AddComponent<BraxCityDoor>();
         working.id=id;working.label=label;working.leaves=leaves;working.sides=new[]{1f,-1f};
@@ -633,7 +629,7 @@ public static partial class BraxChampionsCasinoT11
         var mesh=new Mesh{name="T11 B1 continuous eased left-turn ramp"};
         mesh.SetVertices(points);mesh.SetUVs(0,uv);
         mesh.SetTriangles(tris,0);
-        mesh.RecalculateNormals();mesh.RecalculateBounds();
+        mesh.RecalculateNormals();mesh.RecalculateTangents();mesh.RecalculateBounds();
         AssetDatabase.CreateAsset(mesh,output+"/Meshes/T11_B1_EasedRamp.asset");
         var obj=new GameObject("T11 B1 eased real COLLISION ramp | 39m descent");
         obj.transform.SetParent(parent,false);
@@ -806,70 +802,10 @@ public static partial class BraxChampionsCasinoT11
         Debug.Log("T11_B1_UNDERGROUND_32_BAYS columns=6 vertexLights=8 floor=73x53");
     }
 
-    static void PlaceNativePolyHaven(Transform parent,GameObject prefab,
-        string label,float x,float y,float z,float height,float width,int index)
-    {
-        var anchor=Group(parent,label);
-        anchor.localPosition=new Vector3(x,y,z)*K;
-        var planted=PrefabUtility.InstantiatePrefab(prefab) as GameObject;
-        if(!planted)throw new InvalidOperationException("T11 original Poly Haven GLTF did not instantiate: "+label);
-        planted.transform.SetParent(anchor,false);
-        planted.transform.localPosition=Vector3.zero;
-        planted.transform.localRotation=Quaternion.Euler(0,(index*79)%360,0);
-        var renderer=planted.GetComponentsInChildren<Renderer>(true);
-        if(renderer.Length==0)throw new InvalidOperationException("Poly Haven GLTF has zero visible meshes: "+label);
-        Bounds bounds=renderer[0].bounds;
-        foreach(var r in renderer.Skip(1))bounds.Encapsulate(r.bounds);
-        float sourceHeight=bounds.size.y,sourceWidth=Mathf.Max(bounds.size.x,bounds.size.z);
-        if(sourceHeight<.001f||sourceWidth<.001f)
-            throw new InvalidOperationException("Invalid original Poly Haven GLTF bounds: "+label);
-        float factor=Mathf.Min(height*K/sourceHeight,width*K/sourceWidth);
-        planted.transform.localScale*=factor; // uniform; shape and original textures untouched
-        bounds=renderer[0].bounds;
-        foreach(var r in renderer.Skip(1))bounds.Encapsulate(r.bounds);
-        planted.transform.position+=anchor.position-new Vector3(bounds.center.x,bounds.min.y,bounds.center.z);
-        // Reuse one cheap trunk collider, never a collider for each leaf triangle.
-        foreach(var collider in planted.GetComponentsInChildren<Collider>(true))
-            UnityEngine.Object.DestroyImmediate(collider);
-        var trunk=anchor.gameObject.AddComponent<CapsuleCollider>();
-        trunk.center=Vector3.up*(height*K*.45f);
-        trunk.height=height*K*.9f;trunk.radius=width*K*.16f;
-        foreach(var r in renderer)
-            GameObjectUtility.SetStaticEditorFlags(r.gameObject,StaticEditorFlags.OccludeeStatic);
-    }
-
-    static void PolyHavenVegetation2K()
-    {
-        const string basePath="Assets/Source/Mistrzowie/CasinoT11/Vegetation2K/";
-        var shrub=AssetDatabase.LoadAssetAtPath<GameObject>(
-            basePath+"shrub_03/shrub_03_2k_embedded.glb")
-            ?? AssetDatabase.LoadAllAssetsAtPath(basePath+"shrub_03/shrub_03_2k_embedded.glb").OfType<GameObject>().FirstOrDefault();
-        var tree=AssetDatabase.LoadAssetAtPath<GameObject>(
-            basePath+"quiver_tree_02/quiver_tree_02_2k_embedded.glb")
-            ?? AssetDatabase.LoadAllAssetsAtPath(basePath+"quiver_tree_02/quiver_tree_02_2k_embedded.glb").OfType<GameObject>().FirstOrDefault();
-        if(!shrub||!tree)
-            throw new FileNotFoundException("T11 original Poly Haven 2K lossless embedded GLB missing; check prepare_casino_vegetation_2k.py");
-        int count=0;
-        foreach(float side in new[]{-1f,1f})
-        foreach(float z in new[]{-32f,33f})
-        {
-            float x=side>0&&z<0?37.6f:side*43f;
-            // 10.11: one 1.5 m shrub in a 3.4 m planter read as an empty black block; four fill the bed.
-            foreach(var o in new[]{new Vector2(-.80f,-.76f),new Vector2(.80f,-.76f),new Vector2(-.80f,.76f),new Vector2(.80f,.76f)})
-                PlaceNativePolyHaven(shell,shrub,"T11 original Poly Haven Shrub 03 (2K)",
-                    x+o.x,.80f,z+o.y,1.55f,1.75f,count++);
-        }
-        // The two tree trunks are beyond the rear service door and outside
-        // the fire road / delivery bays. Do not replace the approved palms.
-        foreach(float x in new[]{-27f,27f})
-            PlaceNativePolyHaven(shell,tree,"T11 original Poly Haven Quiver Tree 02 (2K)",
-                x,.24f,38f,2.7f,2.9f,count++);
-    }
-
     // 10.12 (owner 02:57 "Kasyno T11 to może być te przy tym wieżowcu, nie? Za chwilę dostaniesz kasyno Wawer", 02:55 "po parę
     // sztuk, tak jak to się robi ... podubluj", 02:56 the city's flag "w paru miejscach"; 03:06 its banner): six masts on the
     // stone apron before the two wings (their faces at z -28.3), in the planters' line z -33, either side of the rotunda
-    // (x +-8.26) and clear of the palms' planters (x +-26): his KASYNO WAWER next to the doors, KASYNO T11, the city's
+    // (x +-8.26) and clear of the planters (x +-26): his KASYNO WAWER next to the doors, KASYNO T11, the city's
     // banner west and its flag east at the ends. 9 m graphite poles with a gold ball, the banners 3 m tall flying away from
     // the doors; a pole whose place is taken by anything solid is not built (BraxChampionsFlagi.Maszt).
     static void Flagi()
@@ -917,8 +853,6 @@ public static partial class BraxChampionsCasinoT11
         // The stone plot base finishes at y=.2075, so the wearing course begins
         // exactly there: physical contact without penetrating the base volume.
         const float roadY=.228f, roadH=.041f, roadTop=.2485f;
-        void ConcreteCurb(string id,float x,float z,float w,float d)
-            => B(trim,id,paving,x,roadTop+.070f,z,w,.14f,d,true,true);
         void Drain(string id,float x,float z,float w,float d)
             => B(trim,id,steel,x,roadTop+.006f,z,w,.012f,d,false,true);
 
@@ -936,7 +870,7 @@ public static partial class BraxChampionsCasinoT11
             foreach(var (px,z) in new[]{(side>0?37.6f:side*43f,-32f),(side*43f,33f),(side*26f,-33f)})
             {
                 B(shell,"Champagne black granite planter",granite,px,.48f,z,3.4f,.6f,3.3f,true);
-                // a planter, not a black block: champagne rim and a lawn bed the palm is planted in
+                // a planter, not a black block: champagne rim and a planted bed
                 B(trim,"Planter champagne gold rim",gold,px,.795f,z,3.48f,.03f,3.38f,false);
                 B(trim,"Planter lawn bed",palmBed?palmBed:roof,px,.812f,z,3.16f,.012f,3.06f,false);
             }
@@ -944,29 +878,7 @@ public static partial class BraxChampionsCasinoT11
         // Front road fills only the clear span between both fire lanes.
         B(shell,"Front VIP/TAXI circulating driveway",asphalt,0,roadY,-42.5f,99f,roadH,10f,true,true);
 
-        // Proper concrete kerbs: low enough to read as road construction,
-        // segmented at the central red-carpet/pedestrian axis and all road junctions.
-        foreach(float side in new[]{-1f,1f})
-        {
-            if(side<0)ConcreteCurb("Front driveway NORTH concrete curb",side*26.85f,-37.41f,45.3f,.18f);
-            else
-            {
-                // 9.11 owner "wjazd do parkingu poprawić": the right kerb ran straight ACROSS the garage driveway mouth
-                // (x 39.55..48.9), a 14 cm step for every car. It now stops at the driveway and turns along both sides.
-                ConcreteCurb("Front driveway NORTH concrete curb",21.875f,-37.41f,35.35f,.18f);
-                ConcreteCurb("Garage driveway WEST concrete curb",39.46f,-30.66f,.18f,13.32f);
-                ConcreteCurb("Garage driveway EAST concrete curb",49.11f,-29.94f,.42f,15.12f);
-            }
-            if(side<0)
-            {
-                // the south kerb opens for the drive from road Z330 (x -23.5..-16.5)
-                ConcreteCurb("Front driveway SOUTH concrete curb west",-36.5f,-47.59f,26f,.18f);
-                ConcreteCurb("Front driveway SOUTH concrete curb middle",-10.35f,-47.59f,12.3f,.18f);
-            }
-            else ConcreteCurb("Front driveway SOUTH concrete curb",side*26.85f,-47.59f,45.3f,.18f);
-            ConcreteCurb("Fire lane INNER concrete curb",side*49.41f,3.25f,.18f,81.5f);
-            ConcreteCurb("Fire lane OUTER concrete curb",side*56.59f,3.25f,.18f,81.5f);
-        }
+        T11Pierscien();
         // The 120x100 plan specifies UNDERGROUND parking, not two large surface
         // parking lots. The east court is reserved for its real accessible ramp.
         // Keep a pedestrian walkway on the WEST facade; east side remains a
@@ -976,12 +888,12 @@ public static partial class BraxChampionsCasinoT11
         // samochodów." The six short white stripes beside the red carpet are removed.
         // both street connections: real mouths with kerb arcs, ramp to the sidewalk, edging (BraxChampionsCasinoT11Street)
         StreetMouths();
-        B(shell,"Casino pedestrian main axis",granite,0,.22f,-46.7f,8.1f,.08f,5.7f,true,true);          // z -49.55..-43.85, the ramp continues (no overlap)
+        B(shell,"Casino pedestrian main axis",granite,0,.228f,-48.625f,8.1f,.041f,2.25f,true,true);          // z -49.75..-47.50, outside the asphalt
         B(trim,"Red carpet leading to the curved casino entrance",redCarpet,
-            0,.279f,-41.45f,5.8f,.016f,10.35f,false,true);
+            0,.255f,-42.975f,5.8f,.013f,13.55f,false,true);
         foreach(float side in new[]{-1f,1f})
             B(trim,"Champagne bronze relief along red carpet",gold,
-                side*2.96f,.290f,-41.45f,.075f,.045f,10.35f,false);
+                side*2.935f,.255f,-42.975f,.07f,.013f,13.55f,false);
         // Rear service road also stops at the fire-lane edges and uses the
         // same asphalt top elevation as every other surface road.
         B(shell,"Rear service and deliveries",asphalt,0,roadY,46.7f,99f,roadH,5.4f,true,true);
@@ -989,34 +901,13 @@ public static partial class BraxChampionsCasinoT11
         // no 1.35m coplanar overlap with the rear service road.
         B(shell,"Delivery corridor to rear loading door",asphalt,-20f,roadY,36f,6.4f,roadH,16f,true,true);
         B(trim,"Rear loading bay white line",parkingPaint,-20f,roadTop+.006f,46.7f,12f,.012f,.11f,false);
-        // Rear-road kerbs, with a 7m opening kept for the loading connector.
-        ConcreteCurb("Rear service SOUTH concrete curb left",-36.5f,43.91f,26f,.18f);
-        ConcreteCurb("Rear service SOUTH concrete curb right",16.5f,43.91f,66f,.18f);
-        ConcreteCurb("Rear service NORTH concrete curb",0f,49.49f,99f,.18f);
-        ConcreteCurb("Delivery corridor WEST concrete curb",-23.29f,35.9f,.18f,15.8f);
-        ConcreteCurb("Delivery corridor EAST concrete curb",-16.71f,35.9f,.18f,15.8f);
         // Flush drainage details: visual only, never a wheel obstacle.
         Drain("Garage approach flush trench drain",44.225f,-22.18f,9.0f,.14f);
         Drain("Rear loading flush trench drain",-20f,28.16f,6.0f,.14f);
         // Real underground garage is generated separately from the empty casino
         // shell. Approach starts off the approved VIP/TAXI loop on the east side.
         UndergroundGarage();
-        // Existing owned palm models (no fabricated vegetation).
-        var palm=BraxMiastoAssety.Model("miasto_palmy","palma");
-        if(!palm)throw new FileNotFoundException("T11 original city palms missing");
-        // owner 10.11 12:39 ("palma w kostce rośnie"): every palm in the centre of its granite planter, in the lawn bed
-        foreach(var at in new[]{
-            new Vector2(-43,-32),new Vector2(37.6f,-32),new Vector2(-43,33),
-            new Vector2(43,33),new Vector2(-26,-33),new Vector2(26,-33)
-        })
-        {
-            var location=shell.TransformPoint(new Vector3(at.x,.818f,at.y)*K);
-            var instance=BraxChampionsModel.Postaw(shell,palm,"T11 approved city palm",location,0f,1f,false,true);
-            BraxMiastoAssety.LodyZWezlow(instance,new[]{.25f,.08f,.012f});
-            BraxChampionsPalmTrunk.OnSpot(instance,location);
-        }
-        // Real original 2K Poly Haven vegetation, with existing palms intact.
-        PolyHavenVegetation2K();
+        ZielenT11();
         foreach(float side in new[]{-1f,1f})
             for(int i=0;i<6;i++)
                 // east: x 48 was on the garage driveway / in the air over the ramp; now on the fire-lane kerb
@@ -1415,7 +1306,7 @@ public static partial class BraxChampionsCasinoT11
         Directory.CreateDirectory(outFolder+"/Materials");
         Directory.CreateDirectory(outFolder+"/Prefabs");
         Setup(outFolder);
-        root=Group(null,"T11 | KASYNO WAWER | 120x100 owner board plot | rotunda lobby, no gaming floor yet");
+        root=Group(null,"T11 | KASYNO WAWER | 120x100 owner board plot | rotunda + sala gier + VIP");
         root.position=new Vector3(LotX,0,LotZ)*K;
         shell=Group(root,"T11 exterior shell, real entrances and site collisions");
         trim=Group(root,"Exterior gold and bronze details (distance LOD)");

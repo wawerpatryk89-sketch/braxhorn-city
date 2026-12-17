@@ -13,6 +13,9 @@ using Dz = BraxChampionsKasynoDzwieki;
 // One component per casino holds its points (the generator places them: BraxChampionsKasynoSprzet).
 public sealed class BraxChampionsKasynoObsluga : MonoBehaviour, IBraxInterakcja
 {
+    // Installed only in Wawer. Other counters keep their own transaction flow.
+    public interface OknoWawer { bool Otworz(Transform punkt); }
+    [NonSerialized] public OknoWawer stanowisko;
     public const int Recepcja = 0, Szatnia = 1, Kasa = 2;
     [Serializable] public sealed class Punkt
     {
@@ -52,6 +55,7 @@ public sealed class BraxChampionsKasynoObsluga : MonoBehaviour, IBraxInterakcja
             case Recepcja: return Klub ? "RECEPCJA · KARTA KLUBU BRAXHORN" : "RECEPCJA · ZAŁÓŻ KARTĘ KLUBU · " + Powitanie + " NA START";
             case Szatnia: return Numerek > 0 ? "SZATNIA · ODBIERZ KURTKĘ · NUMEREK " + Numerek : "SZATNIA · ODDAJ KURTKĘ";
             default:
+                if (stanowisko != null) return "KASA  ·  KUP LUB WYMIEŃ ŻETONY";
                 return BraxChampionsKasyno.Kredyt > 0
                     ? "KASA · WYPŁAĆ ŻETONY · " + BraxChampionsAutomaty.Kwota(BraxChampionsKasyno.Kredyt) + " → " + BraxPortfel.Kwota(BraxChampionsKasyno.Kredyt)
                     : "KASA · KUP " + BraxChampionsAutomaty.Kwota(Wymiana) + " ŻETONÓW · " + BraxPortfel.Kwota(Wymiana);
@@ -87,6 +91,7 @@ public sealed class BraxChampionsKasynoObsluga : MonoBehaviour, IBraxInterakcja
                 foreach (var q in punkty) if (q != null && q.kurtka) q.kurtka.gameObject.SetActive(Numerek > 0);
                 break;
             default:
+                if (stanowisko != null) return stanowisko.Otworz(p.miejsce);
                 int zetony = BraxChampionsKasyno.Kredyt;
                 if (zetony > 0)
                 {

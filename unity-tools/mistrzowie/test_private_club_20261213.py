@@ -51,6 +51,64 @@ class RouteGeometry(unittest.TestCase):
         for landing in (number("FlightZ0") - (number("ShaftZ0") + .2), number("ShaftZ1") - .2 - number("FlightZ1")):
             self.assertGreaterEqual(landing + 1e-6, number("FlightWidth"))
 
+    def test_b2_passage_has_a_solid_side_under_the_south_landing(self):
+        compact = "".join(ROOM.split())
+        self.assertIn("lowerLandingSoffit=VpY-(PrivateFlights-1)*drop-PrivateLandingSlab;", compact)
+        self.assertIn("W.MM(wall,-30.4f,-30.2f,PrivateFloor,lowerLandingSoffit,ShaftZ0+.20f,FlightZ0,true);", compact)
+        self.assertIn("W.MM(marble,-30.2f,-28.8f,PrivateFloor-PrivateLandingSlab,PrivateFloor,PrivateZ1,FlightZ1,true);", compact)
+        self.assertIn("W.MM(wall,-30.4f,-30.2f,bottom,top,FlightZ0,FlightZ1,true);", compact)
+        self.assertIn("W.MM(marble,-31.8f,-28.8f,endY-PrivateLandingSlab,endY,lz0,lz1,true);", compact)
+        y, bottom, flights = .215 + .032, number("PrivateFloor"), int(number("PrivateFlights"))
+        drop = (y - bottom) / flights
+        top = y - (flights - 1) * drop - number("PrivateLandingSlab")
+        self.assertAlmostEqual(top, -5.791)
+        self.assertAlmostEqual(top - bottom, 2.809)
+        self.assertAlmostEqual(number("FlightZ0") - (number("ShaftZ0") + .20), 1.40)
+        self.assertAlmostEqual(-28.8 - (-30.2), number("FlightWidth"))
+        # Same X as the partition, filling the complete side without touching the route.
+        for j in range(141):
+            z = number("ShaftZ0") + .20 + j * .01
+            self.assertLessEqual(z, number("FlightZ0") + 1e-5)
+            self.assertGreaterEqual(-29.50 - .35, -30.20)
+            self.assertLessEqual(-29.50 + .35, -28.80)
+
+    def test_marble_is_the_only_walking_surface_at_both_thresholds(self):
+        code = "".join(ROOM.split())
+        self.assertEqual(code.count("PrivateDoorX0,PrivateDoorX1,VpY-PrivateVipSlab,VpY+PrivateDoorH,"), 3)
+        self.assertIn("W.MM(marble,PrivateDoorX0,PrivateDoorX1,VpY-PrivateVipSlab,VpY,VpZ1,FlightZ0,true);", code)
+        self.assertIn("-30.2f,-28.8f,PrivateFloor-PrivateLandingSlab,PrivateFloor+2.75f,", code)
+        self.assertNotIn("PrivateDoorX0,PrivateDoorX1,VpY,VpY+PrivateDoorH,", code)
+        for walk, thick in ((.247, "PrivateVipSlab"), (number("PrivateFloor"), "PrivateLandingSlab")):
+            underside = walk - number(thick)
+            self.assertGreaterEqual(walk - underside, .09999)
+            self.assertLess(underside, walk)
+        self.assertAlmostEqual(number("PrivateDoorX1") - number("PrivateDoorX0"), 1.40)
+
+    def test_all_risers_stop_below_the_upper_marble(self):
+        code = "".join(ROOM.split())
+        self.assertIn("floatupperSlab=i==0?(f==0?PrivateVipSlab:PrivateLandingSlab):PrivateStepSlab;", code)
+        self.assertIn("floatriserTop=startY-i*rise-upperSlab;", code)
+        self.assertIn("W.MM(wall,x-.70f,x+.70f,y,riserTop,za-.012f,za+.012f);", code)
+        self.assertIn("W.MM(marble,x-.70f,x+.70f,y-PrivateStepSlab,y,Mathf.Min(za,zb),Mathf.Max(za,zb));", code)
+        self.assertIn("W.Rampa(newVector3(x,startY,startZ),newVector3(x,endY,endZ),FlightWidth);", code)
+        flights, steps = int(number("PrivateFlights")), int(number("PrivateSteps"))
+        vip, floor = .247, number("PrivateFloor")
+        drop = (vip - floor) / flights
+        rise = drop / steps
+        previous = vip
+        for f in range(flights):
+            start = vip - drop * f
+            thick = number("PrivateLandingSlab" if f else "PrivateVipSlab")
+            for i in range(steps):
+                bottom = start - (i + 1) * rise
+                top = start - i * rise - thick
+                self.assertAlmostEqual(top, previous - thick)
+                self.assertGreater(top, bottom)
+                self.assertLess(top, previous)
+                previous = bottom
+                thick = number("PrivateStepSlab")
+        self.assertAlmostEqual(previous, floor)
+
     def test_stairwell_and_ceiling_do_not_cut_existing_garage(self):
         self.assertGreater(number("ShaftZ0"), 29.16)  # real B1 retaining wall's rear face
         b2_ceiling_top = number("PrivateFloor") + number("PrivateHeight") + .12
@@ -113,7 +171,8 @@ class AccessSourceContract(unittest.TestCase):
 
     def test_shelf_physics_and_bottles_move_together(self):
         vip = (ED / "BraxChampionsKasynoSalonVip.cs").read_text()
-        self.assertIn("BraxChampionsAlkohol.Wzdluz(reg,", vip)
+        self.assertIn("ButelkiOsiedla(reg, centre, Quaternion.identity, 3.40f", vip)
+        self.assertNotIn("BraxChampionsAlkohol.Wzdluz(reg,", vip)
         self.assertIn("reg.gameObject.AddComponent<BoxCollider>()", vip)
         self.assertIn("reg.GetComponentsInChildren<Transform>(true)", vip)
         self.assertIn("SetStaticEditorFlags(t.gameObject, 0)", vip)

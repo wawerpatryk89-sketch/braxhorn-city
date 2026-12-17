@@ -21,7 +21,7 @@ public static partial class BraxChampionsKasynoSprzet
         { 43, 17, 319, 320 }, { 384, 17, 314, 320 }, { 448, 491, 421, 172 }, { 883, 491, 412, 171 }, { 1309, 491, 414, 171 }, { 1737, 491, 414, 171 } };
     static readonly string[] ArkNazwy = { "RECEPCJA", "SZATNIA", "KASA", "SALON VIP", "BRAXHORN CASINO", "BRAXHORN", "BRAXHORN", "BLACKJACK", "BAKARAT", "POKER", "RULETKA" };
     static Material[] szyldyArk; public static bool SzyldyWlasciciela;
-    static Material marmur, aksamit, mosiadz, ciemnyOrzech, kasetonLed, plastikSzary, ledZielony;
+    static Material marmur, aksamit, mosiadz, ciemnyOrzech, kasetonLed, ledZielony;
     static Material[] plaszcze;
     static List<(Mesh, Material)> czKurtka;
     public static float ArkProporcja(int i) => (float)Arkusz[i, 2] / Arkusz[i, 3];
@@ -45,7 +45,6 @@ public static partial class BraxChampionsKasynoSprzet
         mosiadz = Metal("mosiadz_polerowany", new Color(.96f, .76f, .42f), .18f);
         ciemnyOrzech = BraxChampionsFoundation.SourceMaterial("kasyno_orzech_ciemny", "smoked_walnut_veneer", 1.6f, new Color(.52f, .40f, .32f)); ciemnyOrzech.SetFloat("_Roughness", .40f); Wnetrze(ciemnyOrzech);
         kasetonLed = Swiatlo("led_cieply", new Color(1.6f, 1.15f, .62f));
-        plastikSzary = Metal("bramka_szara", new Color(.30f, .31f, .33f), .45f, 0f);
         ledZielony = Swiatlo("led_zielony", new Color(.2f, 1.6f, .4f));
         // coats: wool in five colours (the photo-scanned cloth, tinted)
         Color[] kol = { new Color(.10f, .10f, .11f), new Color(.24f, .24f, .26f), new Color(.55f, .42f, .28f), new Color(.10f, .13f, .26f), new Color(.34f, .07f, .09f) };
@@ -209,6 +208,7 @@ public static partial class BraxChampionsKasynoSprzet
     public static void Kasa(Kasyno k, Vector3 c, float yaw, int okna)
     {
         var q = Quaternion.Euler(0f, yaw, 0f); var b = k.body; Vector3 P(float x, float y, float z) => c + q * new Vector3(x, y, z);
+        bool wawer = k.nazwa == "KASYNO WAWER" && okna == 3;
         float L = 1.5f * okna;
         Lada(b, c, q, L, .70f, 1.10f);
         // the glass over the counter, brass bars, a brass frame; under the glass the windows' slots
@@ -220,13 +220,18 @@ public static partial class BraxChampionsKasynoSprzet
             for (float x = x0 + .10f; x < x1 - .05f; x += .11f) b.Tube(mosiadz, P(x, g0, gz + .03f), P(x, g1, gz + .03f), .006f, 6);
             b.Tube(mosiadz, P(x0, (g0 + g1) * .5f, gz + .03f), P(x1, (g0 + g1) * .5f, gz + .03f), .006f, 6);
             b.Box(mosiadz, P((x0 + x1) * .5f, g0 - .02f, gz), new Vector3(x1 - x0, .04f, .06f), q);
-            b.Box(czern, P((x0 + x1) * .5f, 1.16f, .30f), new Vector3(.42f, .03f, .30f), q);          // the slot's tray
+            if (!wawer) b.Box(czern, P((x0 + x1) * .5f, 1.16f, .30f), new Vector3(.42f, .03f, .30f), q);          // the slot's tray
         }
         for (int i = 0; i <= okna; i++) b.Box(ciemnyOrzech, P(-L * .5f + i * 1.5f, (g0 + g1) * .5f + .05f, gz), new Vector3(.10f, g1 - g0 + .1f, .12f), q);
         // the fascia and the sign; the back wall closes the cage
         b.RoundedBox(ciemnyOrzech, P(0f, 2.62f, -.25f), new Vector3(L + .2f, .60f, .90f), .02f, q, 2);
         b.Box(zlotoKola, P(0f, 2.33f, .20f), new Vector3(L + .2f, .03f, .03f), q);
         float rw = Mathf.Min(2.0f, L - .2f); Obraz(b, szyldyArk[ArkKasa], P(0f, 2.62f, .20f + Przed), rw, Mathf.Min(.56f, rw / ArkProporcja(ArkKasa)), q);
+        if (wawer)
+        {
+            KasaWawer(k, c, q);
+            return;
+        }
         b.RoundedBox(ciemnyOrzech, P(0f, 1.45f, -1.6f), new Vector3(L + .2f, 2.9f, .14f), .02f, q, 2);
         foreach (float s in new[] { -1f, 1f }) b.RoundedBox(ciemnyOrzech, P(s * (L * .5f + .03f), 1.45f, -.8f), new Vector3(.14f, 2.9f, 1.6f), .02f, q, 2);
         W.Kolizja(P(0f, 1.45f, -.75f), new Vector3(L + .3f, 2.9f, 1.9f), q);
@@ -239,15 +244,8 @@ public static partial class BraxChampionsKasynoSprzet
     public static void Bramka(Kasyno k, Vector3 c, float yaw)
     {
         var q = Quaternion.Euler(0f, yaw, 0f); var b = k.body; Vector3 P(float x, float y, float z) => c + q * new Vector3(x, y, z);
-        foreach (float cx in new[] { -1.15f, 1.15f })
-        {
-            foreach (float s in new[] { -1f, 1f }) b.RoundedBox(plastikSzary, P(cx + s * .45f, 1.06f, 0f), new Vector3(.10f, 2.12f, .58f), .02f, q, 2);
-            b.RoundedBox(plastikSzary, P(cx, 2.20f, 0f), new Vector3(1.00f, .18f, .62f), .03f, q, 2);
-            b.Box(ledZielony, P(cx, 2.20f, .315f), new Vector3(.30f, .04f, .01f), q);
-            b.Box(ledZielony, P(cx, 2.20f, -.315f), new Vector3(.30f, .04f, .01f), q);
-            foreach (float s in new[] { -1f, 1f }) W.Kolizja(P(cx + s * .45f, 1.06f, 0f), new Vector3(.10f, 2.12f, .58f), q);
-        }
-        W.Obsada("ochroniarz kasyna", P(2.4f, 0f, .4f), yaw + 180f);
+        WawerGate(k,c,q);
+        W.Obsada("ochroniarz kasyna", P(2.72f, 0f, .82f), yaw + 180f);
     }
 
     /// <summary>Brass posts with red velvet ropes between them (the rope sags 9 cm), posts at the given floor points.</summary>

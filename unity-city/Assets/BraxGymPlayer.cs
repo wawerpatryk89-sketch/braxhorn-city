@@ -442,7 +442,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     private float lastLook=-99f,camSpeed,camNear=-1f;private Vector3 camPrevPos;private bool camPrevOk;
     private Vector3 bezpieczna;private bool bezpJest;private float bezpNast;   // siatka bezpieczeństwa (pkt 15c)
     private float joyRefYaw,joyStart=-99f;private bool joyHeld;
-    private readonly RaycastHit[] championsCarCameraHits = new RaycastHit[32];
+    private readonly BraxChampionsCameraGuard cameraGuard = new BraxChampionsCameraGuard();
     // Kamera za plecami (E22 z osiedla): wygładzenie powrotu za plecy — stała czasu 0.32 s, martwa strefa 4°, maks. 220°/s.
     public const float ZaPlecamiTau=.32f,ZaPlecamiMartwa=4f,ZaPlecamiMaks=220f;
     public static float KrokZaPlecy(float yaw,float cel,float dt)
@@ -491,7 +491,11 @@ public sealed class BraxGymPlayer : MonoBehaviour
         AutoYaw(dt,snap);
         szerokoscUjecia=Martwy?Mathf.MoveTowards(szerokoscUjecia,trzymanyPrzezRekina?1f:0f,dt*(trzymanyPrzezRekina?3.6f:1.2f)):0f;
         Vector3 want=Martwy?TulowPlywaka-przodAtaku*(1.6f*szerokoscUjecia):championsCar?championsCar.transform.position+Vector3.up*1.75f:transform.position+Vector3.up*1.65f;
-        cameraTarget=Vector3.Lerp(cameraTarget,want,1-Mathf.Exp(-dt*10f));   // build 14: lekkie opóźnienie za postacią (10/s)
+        Transform carrier=championsCar ? championsCar.transform : (vessel ? vessel.transform : null);
+        cameraGuard.Begin(view,transform,carrier);
+        Vector3 eased=snap ? want : Vector3.Lerp(cameraTarget,want,1-Mathf.Exp(-dt*10f));
+        Vector3 core=carrier || Martwy ? want-Vector3.up*.48f : transform.position+Vector3.up*1.12f;
+        cameraTarget=cameraGuard.Pivot(want,eased,core);
         float ya=yaw*Mathf.Deg2Rad,pi=pitch*Mathf.Deg2Rad;
         // właściciel 3.11 10:39: na jachcie „kamera ze środka, za kierownicą” — blisko za głową sternika (najwyżej 2.2 m)
         float dist=championsCar?BraxKameraStandard.Auto(championsCar.Speed):vessel&&vessel.label=="JACHT"?Mathf.Min(distance,2.2f):distance;
@@ -506,43 +510,15 @@ public sealed class BraxGymPlayer : MonoBehaviour
             offset.y=Mathf.Min(offset.y,taflaPoUgryzieniu-.22f-cameraTarget.y);
             dist=offset.magnitude;
         }
-        Vector3 position=cameraTarget+offset;
-        // Kamera (audyt filmów właściciela 1.11): nie wchodzi w ściany, szyby, korony drzew i lampy — kolidują z nią też
-        // przeszkody „tylko dla kamery” (warstwa 29: korony, klosze, szkło balustrad; gracz przez nie przechodzi).
-        // Gdy ściana podsuwa kamerę bliżej niż 1.1 m, Brax znika z obrazu (zostaje jego cień) — pokój widać, a nie plecy.
-        // Build 14: kula 0.26 m (róg bliskiej płaszczyzny 0.15 m przy FOV 55° i 20:9 = 0.24 m od kamery) + dosunięcie, gdy
-        // ściana boczna jest tuż przy kamerze (SphereCast nie widzi przeszkody, w której startuje — wąskie przejścia).
-        const int mask=~(1<<8);Vector3 dir=offset.normalized;
-        float near=dist;
-        if(championsCar)
-        {
-            // Existing chassis has real collision; never let the third-person
-            // camera shorten itself against the SAME car the player is driving.
-            int hits=Physics.SphereCastNonAlloc(cameraTarget,.26f,dir,
-                championsCarCameraHits,dist,mask,QueryTriggerInteraction.Ignore);
-            for(int i=0;i<hits;i++)
-            {
-                var candidate=championsCarCameraHits[i];
-                if(!candidate.collider ||
-                   candidate.collider.transform.IsChildOf(championsCar.transform))continue;
-                near=Mathf.Min(near,Mathf.Max(.35f,candidate.distance-.12f));
-            }
-        }
-        else if(Physics.SphereCast(cameraTarget,.26f,dir,out RaycastHit hit,dist,mask,QueryTriggerInteraction.Ignore))near=Mathf.Max(.35f,hit.distance-.12f);
-        position=cameraTarget+dir*near;
-        if(Physics.Linecast(cameraTarget,position,out RaycastHit line,mask,QueryTriggerInteraction.Ignore)
-            && !(championsCar && line.collider &&
-                 line.collider.transform.IsChildOf(championsCar.transform)))
-        {
-            near=Mathf.Min(near,Mathf.Max(.35f,line.distance-.2f));
-            position=cameraTarget+dir*near;
-        }
-        // The vehicle's own visible collider must not be mistaken for a wall.
-        // Collision for walking/driving is unchanged; this affects the camera only.
-        if(!championsCar)for(int k=0;k<4&&near>.36f&&Physics.CheckSphere(position,.22f,mask,QueryTriggerInteraction.Ignore);k++){near=Mathf.Max(.35f,near*.72f);position=cameraTarget+dir*near;}
-        // przeszkoda znika (minięty pień, róg) — kamera odjeżdża płynnie (3.5 m/s), a nie skokiem; do przeszkody — od razu
-        if(snap||camNear<0f||near<camNear)camNear=near;else{camNear=Mathf.MoveTowards(camNear,near,dt*(szerokoscUjecia>0f?14f:3.5f));near=camNear;position=cameraTarget+dir*near;}
-        view.transform.position=position;view.transform.LookAt(cameraTarget);
+        // Limit the actual damped arm each frame. Retraction is immediate.
+        // No hard minimum that could push the lens through a wall or ceiling.
+        Vector3 dir=offset.normalized;
+        float requested=snap || camNear<0f ? dist : Mathf.Min(dist,camNear+dt*(szerokoscUjecia>0f?14f:3.5f));
+        float near=cameraGuard.Limit(cameraTarget,dir,requested);
+        camNear=near;
+        if (dir.sqrMagnitude>.5f)
+            view.transform.SetPositionAndRotation(cameraTarget+dir*near,Quaternion.LookRotation(-dir,Vector3.up));
+        else view.transform.position=cameraTarget;
         // Współrzędne oczu ze sprawdzonej stacji V6, względem poruszającego się kadłuba.
         if (!Martwy && vessel && vessel.kameraV6>0f)
         {

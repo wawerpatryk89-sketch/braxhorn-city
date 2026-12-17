@@ -460,16 +460,16 @@ public static partial class BraxChampionsArenaArrival
         // Owner 10.11 08:43-08:47: "te grube palmy na grubym pniu są zajebiste wzdłuż drogi ... wzdłuż chodnika szerokiego",
         // "nie powiedziałem tylko grube": the thick-trunk palm (palm_hp_4 -> miasto_palmy/palma) along the street and the
         // entrance walk, both models mixed on the side lawns.
-        var palm=BraxMiastoAssety.Model("miasto_palmy","palma");var palm2=BraxMiastoAssety.Model("miasto_palmy","palma2");
+        var palm=BraxMiastoAssety.Model("miasto_palmy","palma");
         if(!palm){BraxBuildQuality.Warn("A1_LAWN_PALMS_MISSING: miasto_palmy/palma");return;}
         var root=Group(parent,"A1 LAWNS | palms planted in the grass (owner 10.11)",Vector3.zero);
         var led=ArenaLed(exterior);
-        var spots=new List<Vector2>();var thickOnly=new HashSet<Vector2>();
+        var spots=new List<Vector2>();
         foreach(float s in new[]{-1f,1f})
         {
-            foreach(float z in new[]{-88f,-100f,-112f,-124f}){spots.Add(new Vector2(s*21f,z));thickOnly.Add(new Vector2(s*21f,z));}   // walk avenue, 2nd row
+            foreach(float z in new[]{-88f,-100f,-112f,-124f}){spots.Add(new Vector2(s*21f,z));}   // walk avenue, 2nd row
             foreach(float ax in new[]{33f,45f,57f,77f,89f,101f,113f,125f,137f,149f,161f,173f})              // along the street,
-                {spots.Add(new Vector2(s*ax,-128.5f));thickOnly.Add(new Vector2(s*ax,-128.5f));}            // clear of the lanes x+-61.8..68.2
+                {spots.Add(new Vector2(s*ax,-128.5f));}            // clear of the lanes x+-61.8..68.2
             for(float z=-112f;z<=104.1f;z+=16f)
                 if(!(s>0&&z>-13f&&z<5f))spots.Add(new Vector2(s*128f,z));                                     // side lawns, clear of the east walk (z -10..2)
         }
@@ -479,7 +479,7 @@ public static partial class BraxChampionsArenaArrival
             float y=.16f;
             try{y=ActualFloorYNominal(arenaRoot,at.x,at.y);}catch(Exception){}
             Box(root,"A1 LAWNS | warm uplight in the grass at the palm",led,new Vector3(at.x,y+.015f,at.y-1.30f),new Vector3(.26f,.02f,.26f),false);
-            var src=(!thickOnly.Contains(at)&&palm2&&placed%2==1)?palm2:palm;
+            var src=palm;
             var world=arenaRoot.TransformPoint(new Vector3(at.x,y,at.y)*K);
             var instance=BraxChampionsModel.Postaw(root,src,"A1 lawn palm",world,(at.x*11f+at.y*7f)%360f,1f,false,true);
             if(!instance)continue;

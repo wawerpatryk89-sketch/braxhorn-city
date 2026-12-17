@@ -12,6 +12,14 @@ public sealed class BraxCityDoor : MonoBehaviour
     public float[] sides;
     private Quaternion[] rest;
     private float angle,target,swing=1;
+    bool Wawer => id=="T11_CASINO_WAWER_PUBLIC";
+    // Wawer has two 2.8 m leaves. The original 1.7 m centre sphere missed off-axis visitors.
+    bool Wejscie(Vector3 point,float margin)
+    {
+        var d=transform.InverseTransformPoint(point);
+        float half=leaves[0].localPosition.magnitude;
+        return Mathf.Abs(d.x)<half+.12f && Mathf.Abs(d.z)<half+margin && Mathf.Abs(d.y)<2.5f;
+    }
     public bool IsOpen=>target>.5f;
     // DRZWI SAME SIĘ ZAMYKAJĄ (build 14, właściciel 1.11 20:50: „zawsze same się zamykają — otwierają się przy podejściu
     // (lub AKCJĄ), zamykają same po przejściu / gdy gracz odejdzie ok. 3 m, z dźwiękiem zamknięcia; wszystkie drzwi”):
@@ -39,6 +47,7 @@ public sealed class BraxCityDoor : MonoBehaviour
     public void Toggle(Vector3 playerPosition)
     {
         if(target<=.5f&&Zamknieta()){if(Time.time>=zamkInfoDo){zamkInfoDo=Time.time+2.5f;ZamknieteInfo?.Invoke(this);}return;}
+        if(Wawer && target>.5f && Wejscie(playerPosition,.48f))return;
         BraxDzwiekiSwiata.Drzwi(transform.position,target<=.5f);   // 1.11: dźwięk klamki i skrzydła
         if(target>.5f){target=0;pusto=0;blokadaDo=Time.time+4f;blokadaOdejscie=true;ruszaj=true;return;}   // ręczne zamknięcie
         swing=transform.InverseTransformPoint(playerPosition).z>=0?1:-1;
@@ -47,9 +56,12 @@ public sealed class BraxCityDoor : MonoBehaviour
     private void Update()
     {
         if(Time.time>=nastSpr){nastSpr=Time.time+.2f;Samo();}
+        if(Wawer && angle>0f && target==0f && gracz && Wejscie(gracz.position,.55f))
+        {target=1; pusto=0; ruszaj=true;}
         if(!ruszaj)return;
         angle=Mathf.MoveTowards(angle,target,Time.deltaTime*2.2f);
-        for(int i=0;i<leaves.Length;i++)if(leaves[i])leaves[i].localRotation=rest[i]*Quaternion.Euler(0,sides[i]*angle*90f*swing,0);
+        float t=Wawer?Mathf.SmoothStep(0f,1f,angle):angle;
+        for(int i=0;i<leaves.Length;i++)if(leaves[i])leaves[i].localRotation=rest[i]*Quaternion.Euler(0,sides[i]*t*90f*swing,0);
         if(angle==target)ruszaj=false;
     }
     // samo otwieranie i zamykanie (co 0.2 s)
@@ -57,7 +69,7 @@ public sealed class BraxCityDoor : MonoBehaviour
     {
         var g=Gracz();if(!g)return;
         Vector3 v=g.position-transform.position;float dy=Mathf.Abs(v.y);v.y=0;float d=v.magnitude;
-        bool blisko=dy<2.5f&&d<PromienPusto;
+        bool blisko=Wawer?Wejscie(g.position,1.2f):(dy<2.5f&&d<PromienPusto);
         if(blokadaOdejscie&&(d>3f||dy>2.5f))blokadaOdejscie=false;
         if(target>.5f)
         {
@@ -67,12 +79,16 @@ public sealed class BraxCityDoor : MonoBehaviour
             return;
         }
         if(d<4.5f&&dy<2.5f)nastSpr=Time.time+.1f;   // gracz blisko: częściej (bieg 5 m/s = 0.5 m na sprawdzenie)
-        if(blokadaOdejscie||Time.time<blokadaDo||dy>2f||d>PromienOtwarcia)return;
+        if(blokadaOdejscie||Time.time<blokadaDo||dy>2f||(Wawer?!Wejscie(g.position,.80f):d>PromienOtwarcia))return;
         if(Zamknieta()){if(Time.time>=zamkInfoDo){zamkInfoDo=Time.time+2.5f;ZamknieteInfo?.Invoke(this);}return;}   // 5.12 locked: never by itself
         // gracz idzie w stronę drzwi (prędkość w poziomie > 0.4 m/s, kierunek najwyżej ~55° od drzwi — przejście chodnikiem
         // wzdłuż elewacji nie otwiera mijanych drzwi)
         var vel=GraczV();
-        if(vel.sqrMagnitude<.16f||Vector3.Dot(vel,-v)<.57f*vel.magnitude*Mathf.Max(d,.01f))return;
+        if(vel.sqrMagnitude<.16f)return;
+        if(Wawer) {
+            float vz=Vector3.Dot(transform.forward,vel), z=Vector3.Dot(transform.forward,v);
+            if(vz*z>=0f || Mathf.Abs(vz)<.38f*vel.magnitude)return;
+        } else if(Vector3.Dot(vel,-v)<.57f*vel.magnitude*Mathf.Max(d,.01f))return;
         Toggle(g.position);
         Debug.Log("BRAXHORN_DRZWI otwarte przy podejściu: "+label+" "+id);
     }

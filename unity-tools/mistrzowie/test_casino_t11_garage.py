@@ -70,8 +70,8 @@ class CasinoT11UndergroundTests(unittest.TestCase):
         self.assertIn('garageWhite=BraxChampionsCasinoPbr2K.Create(output,"B1_clean_white_wall_and_columns","painted_plaster_wall",2.0f',self.casino)
         self.assertIn("new Color(.99f,.99f,.99f)",self.casino)
         self.assertIn("C1_KASYNO_KASYNO_WAWER.png",self.casino)
-        # 9.11: rotunda lobby exists (owner board); still no gaming floor.
-        self.assertIn("no gaming floor yet",self.casino)
+        # Hall above B1 is now open and connected to the same generator.
+        self.assertIn('BraxChampionsFoundation.Optional("kasyno T11: otwarta sala kasyna",CasinoHall);',self.casino)
 
 
 if __name__=="__main__":

@@ -60,30 +60,63 @@ public static partial class BraxChampionsKasynoSprzet
             if (f.sharedMesh && filter(n)) f.gameObject.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh;
         }
     }
+    // Only scale the cross-section of the placed cylinders. Their centres and
+    // heights, the hinge pivot and the full 1.61 m base stay in the source frame.
+    static void PrivateCageBars(Transform cage)
+    {
+        foreach (var part in cage.GetComponentsInChildren<Transform>(true))
+        {
+            string key = PrivateShowKey(part.name);
+            float ratio;
+            if (key.StartsWith("cageverticalbar", StringComparison.Ordinal)) ratio = 12f / 25f;
+            else if (key.StartsWith("doorinnerbar", StringComparison.Ordinal)) ratio = 12f / 23f;
+            else if (key == "doorleftframe" || key == "doorrightframe") ratio = 30f / 46f;
+            else if (key.StartsWith("cagelowerbarcollar", StringComparison.Ordinal) ||
+                     key.StartsWith("cageupperbarcollar", StringComparison.Ordinal)) ratio = .65f;
+            else continue;
+            var scale = part.localScale;
+            part.localScale = new Vector3(scale.x * ratio, scale.y, scale.z * ratio);
+        }
+    }
+
+    // Each original bracket is 75 mm along its local X axis. Fit its ends to the
+    // post and pull centre lines in hinge space so both fasteners turn with the door.
+    static void PrivateCageBracket(Transform bracket, Vector3 post, Vector3 pull, float y)
+    {
+        post.y = pull.y = y;
+        Vector3 span = pull - post;
+        bracket.localPosition = (post + pull) * .5f;
+        bracket.localRotation = Quaternion.FromToRotation(Vector3.right, span.normalized);
+        var scale = bracket.localScale;
+        scale.x = span.magnitude / .075f;
+        bracket.localScale = scale;
+    }
+
     // A second pull on the inside of the curved door. The actor can reach it without
     // reaching around the hinge. Reuse the same gold hardware, in door space.
     static void PrivateInsidePull(Transform hinge)
     {
         var pull = PrivateShowNamed(hinge, "Door | Vertical pull handle");
         var post = PrivateShowNamed(hinge, "Door | Inner bar 01");
+        var outerPost = PrivateShowNamed(hinge, "Door | Right frame");
         var brackets = hinge.GetComponentsInChildren<Transform>(true)
             .Where(t => PrivateShowKey(t.name).StartsWith("doorhandlebracket", StringComparison.Ordinal)).ToArray();
-        if (!pull || !post || brackets.Length != 2)
+        if (!pull || !post || !outerPost || brackets.Length != 2)
             throw new InvalidDataException("WAWER_Cage interior hardware missing");
         Vector3 centre = hinge.InverseTransformPoint(post.position);
         // The deck is 152 mm above the origin. The right hand closes at 1.268 m above the deck.
         var handle = UnityEngine.Object.Instantiate(pull.gameObject, hinge, false);
         handle.name = "WAWER inside pull";
         handle.transform.localPosition = new Vector3(centre.x, 1.42f, -.057f);
-        // Stretch along the door axis only, irrespective of the bracket's local axes.
+        var frame = hinge.InverseTransformPoint(outerPost.position);
+        var outside = hinge.InverseTransformPoint(pull.position);
         foreach (var source in brackets)
         {
-            var link = new GameObject("WAWER inside bracket").transform;
-            link.SetParent(hinge, false);
-            link.localPosition = new Vector3(centre.x, hinge.InverseTransformPoint(source.position).y + .17f, -.0038f);
-            link.localScale = new Vector3(1f, 1f, 1.51f);
-            var part = UnityEngine.Object.Instantiate(source.gameObject, link, false);
-            part.transform.localPosition = Vector3.zero;
+            float y = hinge.InverseTransformPoint(source.position).y;
+            var inside = UnityEngine.Object.Instantiate(source.gameObject, hinge, false);
+            inside.name = "WAWER inside bracket";
+            PrivateCageBracket(inside.transform, centre, handle.transform.localPosition, y + .17f);
+            PrivateCageBracket(source, frame, outside, y);
         }
     }
 
@@ -103,6 +136,7 @@ public static partial class BraxChampionsKasynoSprzet
             var c = PrivateOwnerPlace(root.transform, cage, "WAWER złota klatka", new Vector3(-26.70f, floor, 23.45f), -90f);
             PrivateOwnerCollider(stagePlaced, n => n.Contains("stage structure") && (n.Contains("marble") || n.Contains("black")));
             PrivateOwnerCollider(p, n => n.Contains("chrome dance pole"));
+            PrivateCageBars(c.transform);
             PrivateOwnerCollider(c, n => n.Contains("gold base") || n.Contains("vertical bar") ||
                 n.Contains("burgundy inner floor") || n.Contains("inner bar") || n.Contains("left frame") ||
                 n.Contains("right frame") || n.Contains("curved lower frame") || n.Contains("curved upper frame") ||
@@ -126,45 +160,15 @@ public static partial class BraxChampionsKasynoSprzet
             BraxBuildQuality.Warn("T11_OWNER_DANCE_ASSETS_IMPORT_FAILED " + ex.Message); return false;
         }
     }
-    static void PrivateOwnerGallery(Transform room,float floor)
+    // The wall display consists of the lit dedication. The original mural is embedded in the stage.
+    static void PrivateOwnerPlaque(Transform room,float floor)
     {
-        string gallery = "Assets/Source/Mistrzowie/CasinoT11/PrivateClub/Gallery";
-        var positions = new[] { new Vector3(-34.35f,1.92f,26.45f), new Vector3(-33.15f,1.92f,16.96f), new Vector3(-27.85f,1.92f,16.96f), new Vector3(-35.75f,1.90f,18.35f), new Vector3(-35.75f,1.90f,25.20f), new Vector3(-25.25f,1.92f,21.50f), new Vector3(-26.70f,1.92f,26.45f), new Vector3(-25.25f,1.92f,25.50f) };
-        float[] yaw={180,0,0,90,90,-90,180,-90};
-        var batch = new BraxChampionsMeshBatch(); int count=0;
-        for (int i=0;i<positions.Length;i++)
-        {
-            string id=(i+1).ToString("00"); string path=gallery+"/Poster_"+id+".png";
-            if (!File.Exists(path)) continue;
-            var importer=AssetImporter.GetAtPath(path) as TextureImporter;
-            if (importer && (importer.npotScale!=TextureImporterNPOTScale.None || importer.maxTextureSize!=2048 || !importer.mipmapEnabled || !importer.sRGBTexture))
-            { importer.npotScale=TextureImporterNPOTScale.None; importer.maxTextureSize=2048; importer.mipmapEnabled=true; importer.sRGBTexture=true; importer.SaveAndReimport(); }
-            var texture=AssetDatabase.LoadAssetAtPath<Texture2D>(path); if(!texture) continue;
-            var shader=Shader.Find(BraxCityMaterials.ShaderName); if(!shader) throw new InvalidOperationException("Original city shader unavailable");
-            string matPath=Out+"/Materials/T11_PrivatePoster_"+id+".mat";
-            Directory.CreateDirectory(Out+"/Materials");
-            var mat=AssetDatabase.LoadAssetAtPath<Material>(matPath);
-            if(!mat){mat=new Material(shader); AssetDatabase.CreateAsset(mat,matPath);}
-            mat.SetTexture("_MainTex",texture); mat.SetColor("_Color",Color.white); mat.SetFloat("_VertexTint",0); mat.SetFloat("_Metallic",0); mat.SetFloat("_Roughness",.8f); Wnetrze(mat); EditorUtility.SetDirty(mat);
-            var p=positions[i]+Vector3.up*floor; var rot=Quaternion.Euler(0,yaw[i],0); var n=rot*Vector3.forward;
-            const float t=.047f;
-            float w=Mathf.Min(.80f,1.20f*texture.width/texture.height),h=w*texture.height/texture.width;
-            batch.Box(czern,p-n*.022f,new Vector3(w+2*t,h+2*t,.04f),rot);
-            foreach(float side in new[]{-1f,1f})
-            {
-                batch.Box(mosiadz,p+rot*new Vector3(side*(w/2+t/2),0,0),new Vector3(t,h,.04f),rot);
-                batch.Box(mosiadz,p+Vector3.up*(side*(h/2+t/2)),new Vector3(w+2*t,t,.04f),rot);
-            }
-            Obraz(batch,mat,p+n*.024f,w,h,rot);
-            count++;
-        }
-        if(count>0) batch.Build(room,"T11 B2 | eight gold poster frames",Out+"/Meshes",false,1f);
         var plate=PrivateOwnerSource("BRAXHORN_Tablica_Patryk_W");
         if (plate) PrivateOwnerPlace(room,plate,"T11 B2 | original Patryk W. plaque",new Vector3(-34.35f,floor+1.125f,16.927f),0);
         if (plate) BraxWnetrzaKit.Lampa("T11 B2 | podświetlenie tablicy Patryk W.",
             new Vector3(-34.35f, floor + 2.55f, 17.55f), .45f, 2.2f * BraxClaudeOsiedle.K, new Color(1f, .90f, .76f));
         BraxWnetrzaKit.Lampa("T11 B2 | ciepłe światło prezentu",
             new Vector3(-27.5f, floor + 2.70f, 21.5f), .65f, 4f * BraxClaudeOsiedle.K, new Color(1f, .88f, .76f));
-        Debug.Log("T11_OWNER_GALLERY originalPosters="+count+"/8 plaque="+(plate?"imported":"pending"));
+        Debug.Log("T11_OWNER_PLAQUE plaque="+(plate?"imported":"pending"));
     }
 }

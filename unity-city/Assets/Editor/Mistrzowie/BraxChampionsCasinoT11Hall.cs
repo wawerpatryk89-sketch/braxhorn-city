@@ -110,7 +110,7 @@ public static partial class BraxChampionsCasinoT11
 
     static void CasinoHall()
     {
-        var g=new GameObject("T11 casino hall | open, finished, unfurnished | marble, red tiles, gold columns, chandeliers").transform;
+        var g=new GameObject("T11 casino hall | open, furnished | marble, red tiles, gold columns, chandeliers").transform;
         g.position=Vector3.zero;g.rotation=Quaternion.identity;g.localScale=Vector3.one;
         W.Start(g);
         try
@@ -243,8 +243,8 @@ public static partial class BraxChampionsCasinoT11
                 // the back wall with the owner's logo) left, the SZATNIA right, the KASA beyond it; his RULETKA sign over the pit
                 BraxChampionsKasynoSprzet.Bramka(kas,new Vector3(0f,fl,-22.4f),0f);
                 foreach(float s in new[]{-1f,1f})
-                    BraxChampionsKasynoSprzet.Liny(kas,new[]{new Vector3(s*2.9f,fl,-23.8f),new Vector3(s*2.35f,fl,-23.1f),new Vector3(s*1.85f,fl,-22.4f)});
-                BraxChampionsKasynoSprzet.Liny(kas,new[]{new Vector3(-.45f,fl,-22.4f),new Vector3(.45f,fl,-22.4f)});
+                    BraxChampionsKasynoSprzet.Liny(kas,new[]{new Vector3(s*2.9f,fl,-23.8f),new Vector3(s*2.35f,fl,-23.1f),new Vector3(s*2.14f,fl,-22.4f)});
+                BraxChampionsKasynoSprzet.Liny(kas,new[]{new Vector3(-.14f,fl,-22.4f),new Vector3(.14f,fl,-22.4f)});
                 BraxChampionsKasynoSprzet.Recepcja(kas,new Vector3(-8.0f,fl,-20.5f),90f,4.0f,true);
                 BraxChampionsKasynoSprzet.Szatnia(kas,new Vector3(8.0f,fl,-20.5f),-90f,3.6f,2,true);
                 BraxChampionsKasynoSprzet.Kasa(kas,new Vector3(13.8f,fl,-21.4f),0f,3);
@@ -300,6 +300,8 @@ public static partial class BraxChampionsCasinoT11
             W.Grupa=g;W.Wnetrze=true;
             BraxChampionsFoundation.Optional("T11 prywatny klub B2",()=>PrivateClub(g,marble,wall,gold,led));
             W.Grupa=g;W.Wnetrze=true;
+            BraxChampionsFoundation.Optional("T11 nagłośnienie narożne",()=>BraxChampionsKasynoSprzet.SalonNaglosnienie(g));
+            BraxChampionsFoundation.Optional("T11 loże gości",()=>BraxChampionsKasynoSprzet.SalonLoze(g,HallFloor));
             if(obsluga!=5)BraxBuildQuality.Warn("DO POPRAWKI T11_CASINO_HALL service points "+obsluga+"/5 (reception, cloakroom, three cashier windows)");
             if(slots!=128||carousels!=4)BraxBuildQuality.Warn("DO POPRAWKI T11_CASINO_HALL slot machines "+slots+"/128 carousels "+carousels+"/4");
             if(roulettes!=4)BraxBuildQuality.Warn("DO POPRAWKI T11_CASINO_HALL roulettes "+roulettes+"/4");

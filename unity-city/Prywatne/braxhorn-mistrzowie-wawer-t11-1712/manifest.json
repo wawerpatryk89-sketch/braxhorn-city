@@ -1,0 +1,146 @@
+{
+ "source": "Miasto Mistrzów • materiały właściciela 17.12.2026",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER (openssl -stream, -inform DER)",
+ "tarSha256": "ad00d45b23fe70abebe4506a1f2fba480b99693cc8f4b108022b901c1c90cb49",
+ "cmsSha256": "a58d9d79aeeae0c7cb41a5c584b87048a7538074900a8922f6a26099679576ef",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "a705f1843fbd8e57df27f8895c16856162204604fa78ab973b81c9648a42b5ca"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "fae1fb348d1bcbbd6bf2ce823938b5d2186b400268c5f427aa6160acdda1f3d2"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 3145728,
+   "sha256": "a44b7929d11cc83db2c872cb082022110ebee2085e3045a6cbfbe42e2dbd41d9"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 3145728,
+   "sha256": "13585094f86ce0d95d2af68d867fd9d77b1fa3debea8a9c6af7ee4c8cf052900"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 3145728,
+   "sha256": "79b275290d8436fb9fca80f0c3eba5eedb10235ab66b725aa34cf74d22204b3d"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 3145728,
+   "sha256": "1f19cedb96dd2bf9bdeee03486e5d2b8495003ddde58f349badb504e127d5a92"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 3145728,
+   "sha256": "33d96f0aec2352095c2263fc648caf4b5cbb82147a2fa8e9e236cf9c047947c1"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 3145728,
+   "sha256": "041c2a7939975d85e9e9f9460fb7b6e5505cd9dd4521b6d39364d36d8737e68c"
+  },
+  {
+   "name": "part-008.cms",
+   "bytes": 3145728,
+   "sha256": "ef4b539a8dbd5c98b8e0a0178b51ec21ff669274072414df81a35177824490bb"
+  },
+  {
+   "name": "part-009.cms",
+   "bytes": 3145728,
+   "sha256": "de8dff4a01fdf20c0dac4656cf2fbfd4d63fa47f2791c7eb713a533561022fc2"
+  },
+  {
+   "name": "part-010.cms",
+   "bytes": 3145728,
+   "sha256": "a9c8eb3fe6f4f63988b1a81eebb59a05bf0a9bdcf5b6663928d5c5a8fb4d921c"
+  },
+  {
+   "name": "part-011.cms",
+   "bytes": 3145728,
+   "sha256": "46afb1323f16556fc40fadfb61175434bedc92ebb87f19c222afb7f6d5c2a008"
+  },
+  {
+   "name": "part-012.cms",
+   "bytes": 3145728,
+   "sha256": "e232e35a131b06f77028b01823ed6097575e95454be0dc49011c2b251b53ba30"
+  },
+  {
+   "name": "part-013.cms",
+   "bytes": 3145728,
+   "sha256": "c55fcb5d5446c6c296b7498a5bf10e14404cb2ed27e9ad128f0a782df8541388"
+  },
+  {
+   "name": "part-014.cms",
+   "bytes": 3145728,
+   "sha256": "35c9db96d822d7d5b2980c7e0ed7b2941e0fbee9b342a1298f4d4b70f90a5399"
+  },
+  {
+   "name": "part-015.cms",
+   "bytes": 3145728,
+   "sha256": "56d00715695243a28acd35f7ab34bbbe94086a63b2402f26483a210aed120f26"
+  },
+  {
+   "name": "part-016.cms",
+   "bytes": 3145728,
+   "sha256": "4ad9abc3fb5692cc85c0ca9ab447769d392773801664090d51f060e69ea0e031"
+  },
+  {
+   "name": "part-017.cms",
+   "bytes": 3145728,
+   "sha256": "c67d97620cdc14d49c947b83da9af018aa2bda551f13a7801b71783e5877d6a0"
+  },
+  {
+   "name": "part-018.cms",
+   "bytes": 3145728,
+   "sha256": "f3895b106b7ed236125359a4b3b7032306296a44028a66a14f7cbf7c7c36e12b"
+  },
+  {
+   "name": "part-019.cms",
+   "bytes": 1907161,
+   "sha256": "1feb40c87a2eb8c5a31d721154ce1092d8478fdc04c8cb6971586b1376fa7fae"
+  }
+ ],
+ "files": {
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Black_Seventeen_Loop.ogg": "956c2b755844b4782e16c434da834ba8aa80e26131ab8ac818bc9f71a39a05c2",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Agave_Far.fbx": "0b14ac266b03dc86c7a62c56ac28e99ce1b684d62738966e2e991438e4266758",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Agave_Mid.fbx": "83eedfd00934de9743118bf921dec3972c68b23dabc4366154adb3dbb0063d77",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Agave_Near.fbx": "c4e3241b0aa841f84f9e7e8ac25bc2abb0bf01cb072e1af4910848c9c5981f61",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Buxus_Far.fbx": "e8d1a3327423952b2a0de560e13ab800f1e17a1ac9892c32093395690abd2067",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Buxus_Mid.fbx": "089bfe6526d8d08c6b29af4093974d89f3d81c3a5773d6c090129f806ca37e2a",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Buxus_Near.fbx": "bf120ff7ac8dbbac856914ecb9e88831eb2ec2beae972b351e2eef32109bf79c",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Delonix_Far.fbx": "163a6913eada8aefd14d82c618d3e281e718faf1caf4d072ca6342e576aceb43",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Delonix_Mid.fbx": "70e66ffdf678fd6fc5e38a48b13154b12b8f74e49782d8f4d603d0e3beeaa882",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Delonix_Near.fbx": "76087f3c650e2b5592cb08a42ead136f95e2a3a00e599174c6e7f556292cc254",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Fern_Far.fbx": "fd566cef0826a1cf2e516ad35a3ea1b515e9e031a9c93bd1d722795f986edb26",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Fern_Mid.fbx": "5e886507afe801c66e79af4bffccc3479ca9dc649f8bca78f8976c252dcc8c37",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Fern_Near.fbx": "646496cdaa58dcf0b36107bbe40b704b28bf636d0f8bf434d3e8d7aeaeb8434c",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Hedge_Far.fbx": "3906ddcf89a5b1e97af18d7881683fa5216424b7341f65f71b5f6ff8a896bdd1",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Hedge_Mid.fbx": "52e7b94e6ffad6df1d67da0d6b8083effb74b200a0501a2e9ed9a0faa1e282b9",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Hedge_Near.fbx": "0c56304171f0e0135aa0378bcc53ff5511f6233655ddc0d0213f1ee54e87a8e6",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Meadow_Far.fbx": "53e0a3131329075ec9a5824a36b648d6b81ea3ab2c638bd53556573d3afcc6d7",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Meadow_Mid.fbx": "7bdbca19c72416d99eb7bea99f2ec9e57fd2ae10817f53a03843df584f09a7ec",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Meadow_Near.fbx": "cc343def26e2140c1b3052f3279d98703584be140062ed25fda62cb267bdf397",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Phoenix_Far.fbx": "5dce332bd3eb28a6746ee63887c595ed5dc16494fc288c23245bdcceb80460a0",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Phoenix_Mid.fbx": "b3b6c78c8f3e6bb739f348e71b5a79a9a50c11c520e35e427496bb98f207b2ad",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Phoenix_Near.fbx": "85b03cdb72af50f55e4373bf67cf371e0ac0711ddd370312d9d67c59d713537f",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Strelitzia_Far.fbx": "bd0023cc5dc9dc288877edfd1386567bcef44776f109ff64336cb4fefc69ab27",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Strelitzia_Mid.fbx": "5f4d0d8d6468880f686f834aceb85620b8595ce862c7f851d6dad8f636bfbb62",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Strelitzia_Near.fbx": "65664083019f648c845e63fb8693cd6b1eafeb2c2ee6194e70efd37716d47086",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/BH_Bark.jpg": "285051e34826ace29f4ab438ad35cc1201b2aae0a6157a5f3c0bf6667bbc539e",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/BH_Bark_N.jpg": "aaba4529c3167a7811b4dbf5b4327d054a166c2fc8ea08ebd249a2692adace41",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/Delonix.png": "08079171a0b9538ce2489b18ea746b7b751103d5b7beff125cb1f5b3b4465740",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/Delonix_N.jpg": "ac5b49aebdcc5f4a900c1d9532538c60ebc4518c6ec50f3b9c43a8d5f33b971e",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/TrunkD.jpg": "a9b2dc4390705054193144699303a87eea29c5a483c26377b2b7a9e81c9969e6",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/TrunkD_N.jpg": "aff753b974e08566b781af80884a2bd5b5f3a52c6e0f76036fdcb8d9e40b0ead",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/TrunkP.jpg": "808b70b2b1f94d292b689e71ca761b99e2c1593706883495c041b6bf36b6bab4",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/TrunkP_N.jpg": "b22e8b4498d7a6db6593a4f93aee33811120f0aaf61313ee3b71897526678d21",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Wawer_Wejscie.glb": "1f1f7746043d5c35e07dce6c48902e91de41e343ad5cd4eebe10998e7fb18698",
+  "Assets/Source/Mistrzowie/CasinoT11/Salon/Wawer_Zaplecze.glb": "1f15546a5692eeb43ea5e79ec806694416c0452fce2afb18f2231c512fb52163"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

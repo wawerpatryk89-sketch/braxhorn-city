@@ -1,6 +1,5 @@
-"""Właściciel 8.12.2026 20:18: "Alkochol w puls i wszędzie gdzie jest ma być ten mój prawdziwy !", "Tak jak chyba w osiedlu
-jest na imprezie". Butelki z jego biblioteki (osiedle_wnetrza / bar_butelki_helyeouka - te z baru dyskoteki Osiedla) stoją
-wszędzie, gdzie region pokazuje alkohol; butelki z kodu i z Poly Haven zostają tylko, gdy jego paczki nie ma - i build to mówi."""
+"""Testy barów Miasta Mistrzów. Wawer korzysta z butelek regału Windupbird z dyskoteki na Osiedlu.
+Pozostałe obiekty zachowują przypisania modeli z poprzedniej rewizji."""
 import math
 import re
 import unittest
@@ -78,8 +77,8 @@ class Puls(unittest.TestCase):
 class Miejsca(unittest.TestCase):
     def test_kasyno_salon_vip(self):
         s = src("BraxChampionsKasynoSalonVip.cs")
-        self.assertIn("BraxChampionsAlkohol.Wzdluz(reg, centre - Vector3.right * 1.70f", s)
-        self.assertIn('BottleHeight(VipButelkaWys), "KASYNO salon VIP | bar"', s)
+        self.assertIn("ButelkiOsiedla(reg, centre, Quaternion.identity, 3.40f", s)
+        self.assertIn('VipButelkaWys, row++, "KASYNO salon VIP | bar"', s)
         self.assertIn("foreach (float py in DisplayDecks)", s)
         self.assertIn("reg.SetParent(g, false)", s)
         self.assertNotIn("i < 16 && jego == 0", s)

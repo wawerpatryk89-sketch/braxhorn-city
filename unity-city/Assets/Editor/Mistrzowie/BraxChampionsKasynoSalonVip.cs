@@ -43,12 +43,12 @@ public static partial class BraxChampionsKasynoSprzet
         reg.SetParent(g, false);                       // closed pivot remains at local zero; vertices use the hall frame
         var rb = new BraxChampionsMeshBatch();
         BottleCabinet(rb, new Vector3(bx, y, bz), Quaternion.identity, VipCabinetWidth, VipCabinetDepth);
-        int butelki = 0;
+        int butelki = 0, row = 0;
         foreach (float py in DisplayDecks)
         {
             var centre = new Vector3(bx, y + py, bz - .22f);
-            butelki += BraxChampionsAlkohol.Wzdluz(reg, centre - Vector3.right * 1.70f, centre + Vector3.right * 1.70f,
-                BottleHeight(VipButelkaWys), "KASYNO salon VIP | bar");
+            butelki += ButelkiOsiedla(reg, centre, Quaternion.identity, 3.40f,
+                VipButelkaWys, row++, "KASYNO salon VIP | bar");
         }
         if (butelki == 0) BraxBuildQuality.Warn("T11 VIP | brak oryginalnych butelek z Osiedla");
         rb.Build(reg, "T11 VIP | ruchome półki i szafka", Out + "/Meshes", false, 1f);

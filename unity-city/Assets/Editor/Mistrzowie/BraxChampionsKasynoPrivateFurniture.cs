@@ -35,9 +35,9 @@ public static partial class BraxChampionsKasynoSprzet
         PrivateOwnerAudio(room, floor);
 
         BraxChampionsFoundation.Optional("T11 B2 | barek", () => PrivateBar(room, floor));
-        if (table) BraxChampionsAlkohol.Zestaw(room, new Vector3(-30.5f, table.bounds.max.y, 20.35f), Vector3.right, .28f, "T11 B2 | stolik loży");
+        if (table) ButelkiOsiedla(room, new Vector3(-30.5f, table.bounds.max.y, 20.35f), Quaternion.identity, .72f, .28f, 4, "T11 B2 | stolik loży", 3);
         bool danceSet = PrivateOwnerDanceSet(room, floor, out var stage);
-        PrivateOwnerGallery(room, floor);
+        PrivateOwnerPlaque(room, floor);
         if (danceSet) PrivateOwnerShow(room, floor, stage, miejsceSzefa);
         PrivateOwnerMusic(room, floor);
         Debug.Log("T11_PRIVATE_FURNITURE ownerFurniture=" + fitted + "/4 danceSet=" + danceSet);

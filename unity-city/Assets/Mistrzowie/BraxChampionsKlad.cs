@@ -796,6 +796,7 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         pozaKladu.StojNaKladzie(pochyl, osadzenie, wyprostWLocie);
     }
 
+    readonly BraxChampionsCameraGuard osloniecie = new BraxChampionsCameraGuard();
     float kameraY;
     void LateUpdate()
     {
@@ -815,16 +816,12 @@ public sealed class BraxChampionsKlad : MonoBehaviour, IBraxInterakcja
         kameraY=kamOk?Mathf.Lerp(kameraY,desiredY,1f-Mathf.Exp(-dt*(NaZiemi?14f:9f))):desiredY;
         var cel=transform.position; cel.y=Mathf.Clamp(kameraY,desiredY-.46f*K,desiredY+.46f*K);
         float ahead=2.2f+szybko*1.25f+Mathf.Clamp01(lot*2f)*1.05f;
+        osloniecie.Begin(kam,gracz.transform,transform,.25f*K);
+        cel=osloniecie.Pivot(transform.position + Vector3.up*1.25f*K,cel,transform.position + Vector3.up*.9f*K);
         var chce = cel - kier * (4.6f + 1.6f * szybko) * K + Vector3.up * (1.55f + .3f * szybko) * K;
-        // no camera inside a mound or a fence
-        var d = chce - cel; float dl = d.magnitude;
-        if (dl > .01f && Physics.SphereCast(cel, .25f * K, d / dl, out var hit, dl, ~(1 << WarstwaGracza), QueryTriggerInteraction.Ignore) && !hit.collider.transform.IsChildOf(transform))
-            chce = cel + d / dl * Mathf.Max(.8f * K, hit.distance - .1f * K);
         if (!kamOk) { kamPoz = chce; kamOk = true; }
-        kamPoz = Vector3.Lerp(kamPoz, chce, 1f - Mathf.Exp(-dt * 8.5f));
-        var vcam=kamPoz-cel;
-        if(vcam.sqrMagnitude>.01f && Physics.SphereCast(cel,.23f*K,vcam.normalized,out var obstruction,vcam.magnitude,~(1<<WarstwaGracza),QueryTriggerInteraction.Ignore) && !obstruction.collider.transform.IsChildOf(transform))
-            kamPoz=cel+vcam.normalized*Mathf.Max(.15f*K,obstruction.distance-.08f*K);
+        // Preserve the Quad Park flight camera. Check the actual interpolated position against the near plane.
+        kamPoz=osloniecie.Clip(cel,Vector3.Lerp(kamPoz,chce,1f-Mathf.Exp(-dt*8.5f)));
         kam.transform.SetPositionAndRotation(kamPoz, Quaternion.LookRotation(cel + kier * ahead * K - kamPoz, Vector3.up));
     }
 

@@ -13,6 +13,7 @@ public static partial class BraxChampionsKasynoSprzet
     const string PrivateShowStageFile = "WAWER_Small_Dance_Stage_Animated.glb";
     const string PrivateShowGiftFile = "BRAXHORN_Prezent_B2_Lid40_OpenHoldClose.glb";
     const string PrivateShowDancer01File = "WAWER_Tancerka_01_Animacje.glb";
+    const string PrivateShowDancer02File = "WAWER_Tancerka_02_Animacje.glb";
     const string PrivateShowDancer03File = "WAWER_Tancerka_03_Animacje.glb";
     const string PrivateShowBossFile = "WAWER_Boss.glb";
 
@@ -184,7 +185,6 @@ public static partial class BraxChampionsKasynoSprzet
                             controller.korzenTancerkiPrezent = rig;
                             controller.korzenPozycjaSpoczynkowa = rig.localPosition;
                             controller.korzenRotacjaSpoczynkowa = rig.localRotation;
-                            controller.scenaLokalnie = PrivateShowPoint(new Vector3(0f, -2.495f, .215f), floor);
                             if (stage) controller.biodraPrezent = PrivateShowNamed(rig, "mixamorig:Hips");
                             if (!controller.biodraPrezent)
                                 BraxBuildQuality.Warn("T11_PRIVATE_STAGE_UNAVAILABLE missing stage or hips; floor dance only");
@@ -199,6 +199,31 @@ public static partial class BraxChampionsKasynoSprzet
                 controller.punktPrezent = interaction.transform;
             }
 
+            controller.scenaLokalnie = PrivateShowPoint(new Vector3(0f, -2.495f, .215f), floor);
+            // The second performer has her own skin, 65-joint animation and dialogue.
+            // One pole. Start the show behind the curtain and leave the gift untouched.
+            if (stage)
+            {
+                var lewa = PrivateShowNamed(stage.transform, "WAWER_Curtain_Functional_Left");
+                var prawa = PrivateShowNamed(stage.transform, "WAWER_Curtain_Functional_Right");
+                if (lewa && prawa)
+                {
+                    controller.polowyKurtyny = new[] { lewa, prawa };
+                    controller.parkowanieKurtyny = new[] { lewa.localPosition, prawa.localPosition };
+                    foreach (var panel in controller.polowyKurtyny)
+                        GameObjectUtility.SetStaticEditorFlags(panel.gameObject, 0);
+                }
+                else BraxBuildQuality.Warn("T11 B2 | brak ruchomych połówek kurtyny");
+                var dancer02 = PrivateShowAuthored(showRoot.transform, PrivateShowDancer02File,
+                    "WAWER tancerka02 | pierwszy występ na rurze", controller.scenaLokalnie, 180f);
+                if (dancer02)
+                {
+                    controller.tancerkaScena = dancer02;
+                    controller.tancerki[1] = PrivateShowAnimation(dancer02, PrivateShowDancer02File,
+                        BraxChampionsPrivateShow.Rura);
+                    PrivateShowSample(controller.tancerki[1], BraxChampionsPrivateShow.Rura[0], false);
+                }
+            }
             var dancer03 = PrivateShowAuthored(showRoot.transform, PrivateShowDancer03File, "WAWER tancerka03 | złota klatka",
                 PrivateShowPoint(new Vector3(3.80f, -1.75f, .152f), floor), -90f);
             if (dancer03)
@@ -206,6 +231,8 @@ public static partial class BraxChampionsKasynoSprzet
 
             // Match runtime's initial closed-room state, including the real crouching reveal pose.
             PrivateShowSample(controller.kurtyna, "Curtain_Close", true);
+            for (int j = 0; j < controller.polowyKurtyny.Length; j++)
+                controller.polowyKurtyny[j].localPosition = controller.parkowanieKurtyny[j] + Vector3.forward * 1.285f;
             PrivateShowSample(controller.prezent, "GiftBox_Close", true);
             PrivateShowSample(controller.tancerki[0], "Gift_Reveal", false);
             PrivateShowSample(controller.tancerki[2], BraxChampionsPrivateShow.Wejscie, false);
@@ -214,6 +241,10 @@ public static partial class BraxChampionsKasynoSprzet
                 (1, "To ty?", "Niespodzianka! Tego się chyba nie spodziewałeś."),
                 (2, "Będzie bis?", "Dobrze cię widzieć. Zostaniesz na kolejny numer?"),
                 (7, "Słyszysz mnie?", "Chodź bliżej. Przy tej muzyce ledwo cię słyszę."));
+            if (controller.tancerki[1]) controller.twarze[1] = PrivateShowFace(controller.tancerkaScena.transform, 2,
+                (3, "Dobry wieczór!", "Dobry wieczór. Rozgość się w loży."),
+                (4, "Co teraz zatańczysz?", "Masz ochotę na jeszcze jeden obrót?"));
+            if (controller.tancerkaScena) controller.tancerkaScena.SetActive(false);
             if (controller.tancerki[2]) controller.twarze[2] = PrivateShowFace(dancer03.transform, 3,
                 (5, "Gotowa?", "Zamknę drzwi i zaczynamy."),
                 (6, "Co za występ!", "Jak ci się podobało?"),
@@ -238,7 +269,7 @@ public static partial class BraxChampionsKasynoSprzet
             }
             EditorUtility.SetDirty(controller);
             Debug.Log("T11_PRIVATE_SHOW configured authoredOrigins=true noBoundsRecentering=true animationCarriers=" +
-                controller.tancerki.Count(a => a) + "/2 UnityPlaybackReview=pending");
+                controller.tancerki.Count(a => a) + "/3 UnityPlaybackReview=pending");
         }
         catch (Exception ex)
         {

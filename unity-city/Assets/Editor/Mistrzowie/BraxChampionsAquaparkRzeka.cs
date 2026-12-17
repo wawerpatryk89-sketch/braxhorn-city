@@ -52,7 +52,7 @@ public static partial class BraxChampionsAquapark
     {
         var isl = river.islands[0];
         // palms: two loose rows along the island, boulders between them, three water arches from the rocks at its shore
-        var palmSrc = new[] { BraxMiastoAssety.Model("miasto_palmy", "palma"), BraxMiastoAssety.Model("miasto_palmy", "palma2") };
+        var palmSrc = new[] { BraxMiastoAssety.Model("miasto_palmy", "palma") };
         int pi = 7;
         float cx = (IX0 + IX1) * .5f;
         for (float z = IZ0 + 5f; z <= IZ1 - 4f; z += 7.5f)

@@ -35,6 +35,7 @@ public static partial class BraxChampionsCasinoT11
 
     static void StreetMouths()
     {
+        mouthCorners=mouthEdgingStones=0;
         var cityPaving=AssetDatabase.LoadAssetAtPath<Material>("Assets/PlayableGenerated/Mistrzowie/Materials/paving.mat");
         var kerbStone=BraxChampionsFoundation.SourceMaterial("infrastructure_kerb","granite_tile",.9f,new Color(.78f,.79f,.80f));
         var walk=cityPaving?cityPaving:paving;
@@ -55,6 +56,25 @@ public static partial class BraxChampionsCasinoT11
         {
             bool edged=i==1||i==2;                                    // across the sidewalk and the lawn
             float a=vs[i],b=vs[i+1],w0=edged?m.u0+MouthEdging:m.u0,w1=edged?m.u1-MouthEdging:i==3?m.plotU1:m.u1;
+            if (!m.alongX && i==2)
+            {
+                // Finish the west approach on exactly the same two edges as the forecourt.
+                var v=new List<Vector3>();
+                var a0=m.P(w0,m.H(a),a)*K;var a1=m.P(w1,m.H(a),a)*K;
+                var b0=m.P(-47.5f,m.H(b),b)*K;var b1=m.P(-37.5f,m.H(b),b)*K;
+                Up(v,a0,b0,b1);Up(v,a0,b1,a1);
+                TriMesh("T11 | zwężenie wjazdu",asphalt,v,true);
+                foreach (float sign in new[]{-1f,1f})
+                {
+                    var e0=m.P(sign<0?m.u0:m.u1,m.H(a),a)*K;
+                    var e1=m.P(sign<0?m.u0:m.u1,m.H(b),b)*K;
+                    var l=sign<0?a0:a1; var r=sign<0?b0:b1;
+                    var t=new List<Vector3>();Up(t,e0,l,r);Up(t,e0,r,e1);
+                    TriMesh("T11 | obrzeże zachód",kerbStone,t,true);
+                }
+                continue;
+            }
+            if (!m.alongX && i==3) w0=-47.5f;
             if(m.alongX)GradedDrive(shell,m.id+"_"+i,asphalt,w0,w1,m.edge+a,m.edge+b,m.H(a),m.H(b),false);
             else GradedDrive(shell,m.id+"_"+i,asphalt,m.edge+a,m.edge+b,w0,w1,m.H(a),m.H(b),true);
         }
@@ -62,6 +82,7 @@ public static partial class BraxChampionsCasinoT11
         foreach(var (e0,e1) in new[]{(m.u0,m.u0+MouthEdging),(m.u1-MouthEdging,m.u1)})
             for(int i=1;i<=2;i++)
             {
+                if(!m.alongX && i==2)continue;
                 float a=vs[i],b=vs[i+1];
                 // stones of at most 1 m with 8 mm joints
                 int n=Mathf.Max(1,Mathf.CeilToInt((b-a)/1f));
@@ -131,7 +152,7 @@ public static partial class BraxChampionsCasinoT11
         var c=(a0+a1+a2+a3+b0+b1+b2+b3)/8f;
         Quad(t,c,b0,b3,b2,b1);Quad(t,c,a0,a1,a2,a3);
         Quad(t,c,a0,b0,b1,a1);Quad(t,c,a1,b1,b2,a2);Quad(t,c,a2,b2,b3,a3);Quad(t,c,a3,b3,b0,a0);
-        TriMesh(name,mat,t,false);
+        TriMesh(name,mat,t,true);
     }
 
     // triangles in casino-local K space, already wound (Up / Out)

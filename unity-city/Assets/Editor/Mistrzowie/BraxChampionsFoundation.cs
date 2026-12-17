@@ -190,8 +190,8 @@ public static class BraxChampionsFoundation
     }
     static GameObject[] Palms()
     {
-        var p=new[]{BraxMiastoAssety.Model("miasto_palmy","palma"),BraxMiastoAssety.Model("miasto_palmy","palma2")};
-        if(p.Any(x=>!x))throw new FileNotFoundException("Restore the existing private miasto_palmy package (palma + palma2). No procedural palm replacement is permitted.");
+        var p=new[]{BraxMiastoAssety.Model("miasto_palmy","palma")};
+        if(p.Any(x=>!x))throw new FileNotFoundException("Restore the existing private miasto_palmy package (palma). No procedural palm replacement is permitted.");
         return p;
     }
     static GameObject Tree()
@@ -390,7 +390,7 @@ public static class BraxChampionsFoundation
             Optional("promenada: strefa relaksu, place z fontannami, siłownia plenerowa, plac zabaw",()=>BraxChampionsPromenadeZones.Build(root,d.zones));
             Optional("promenada: parkingi przy marinie i plaży",()=>BraxChampionsPromenadeParking.Build(root,d.parkings));
             if(boats!=34)throw new InvalidOperationException("Port: ustawiono "+boats+" jednostek zamiast 34 z P-01");
-            report.yachtsPlaced=boats==33;
+            report.yachtsPlaced=boats==34;
             var reserves=new GameObject("PLAN - działki, przystanki, miejsca promów i wycieczkowców").transform;reserves.SetParent(root,false);
             foreach(var b in d.buildings)Marker(reserves,b.id+" "+b.name+" / exterior next",b.x,b.z);
             foreach(var b in d.berths)

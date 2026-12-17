@@ -116,6 +116,8 @@ public static class BraxChampionsExplorer
         BraxChampionsFoundation.Optional("alkohol właściciela: podsumowanie", BraxChampionsAlkohol.Podsumuj);
         SunShadows(scene);
         SmallThingsLayers(scene);
+        BraxChampionsFoundation.Optional("Miasto Mistrzów | blokada kamery przy stropach i ścianach",
+            () => BraxChampionsCameraShell.Generate(scene));
         // 23.11 (owner "trawa ... nie płaska", "długa", "to jest dobra trawa"): every lawn grows 3D Bermuda grass near the camera
         BraxChampionsTrawa3DBuild.Generate(scene, rig.transform);
         rig.AddComponent<BraxChampionsWydajnosc>().kamera = camera;

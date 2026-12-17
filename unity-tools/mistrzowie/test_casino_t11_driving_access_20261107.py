@@ -10,7 +10,7 @@ GROUND=ROOT/"unity-tools/mistrzowie/legacy_foundation.py"
 class CasinoVehicleAccessContract(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        cls.casino=T11.read_text(encoding="utf-8")
+        cls.casino=T11.read_text(encoding="utf-8") + T11.with_name("BraxChampionsT11Plac.cs").read_text()
         cls.ground=GROUND.read_text(encoding="utf-8")
 
     def test_foundation_openings_and_fire_lane_clearance(self):

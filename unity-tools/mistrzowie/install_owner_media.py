@@ -164,20 +164,29 @@ def stage_wawer_b2(unpacked, out, pack_name):
     """Stage the checked manifest only. The Unity metadata is versioned independently."""
     manifest = json.loads((PACKS / pack_name / "manifest.json").read_text(encoding="utf-8"))
     files = [Path(rel) for rel in manifest["files"]]
-    allowed = {"Models": (".glb",), "Audio": (".ogg",), "Gallery": (".png",), "Voice": (".ogg", ".bytes", ".png")}
+    allowed = {"Models": (".glb",), "Audio": (".ogg",), "Voice": (".ogg", ".bytes", ".png")}
     if any(len(rel.parts) != 2 or rel.suffix not in allowed.get(rel.parts[0], ()) or
            not (unpacked / rel).is_file() for rel in files):
         raise ValueError("Invalid B2 asset path or missing file")
     if pack_name == WAWER_SHOW:
-        # Two performers, the owner, a face atlas per actor and three conversations each.
+        # Three performers plus owner. Two restored lines for 02, three for each other character.
         required = {"Models/WAWER_Boss.glb", "Models/WAWER_Tancerka_01_Animacje.glb",
-                    "Models/WAWER_Tancerka_03_Animacje.glb"}
-        required.update(f"Voice/B2_Face_{n:02d}.png" for n in (1, 3, 4))
-        required.update(f"Voice/B2_{n:02d}{suffix}" for n in (1, 2, 5, 6, 7, 8, 9, 10, 11)
+                    "Models/WAWER_Tancerka_02_Animacje.glb", "Models/WAWER_Tancerka_03_Animacje.glb"}
+        required.update(f"Voice/B2_Face_{n:02d}.png" for n in (1, 2, 3, 4))
+        required.update(f"Voice/B2_{n:02d}{suffix}" for n in range(1, 12)
                         for suffix in (".ogg", ".bytes", "_Gest.bytes"))
         if set(manifest["files"]) != required:
             raise ValueError("Unexpected B2 cast or missing dialogue assets")
-    elif pack_name != WAWER_B2 or len(files) != 18:
+    elif pack_name == WAWER_B2:
+        required = {"Models/" + f + ".glb" for f in (
+            "BRAXHORN_Prezent_B2_Lid40_OpenHoldClose", "BRAXHORN_Private_Audio_Full",
+            "BRAXHORN_Tablica_Patryk_W", "WAWER_Cage", "WAWER_Marble_Table", "WAWER_Pole",
+            "WAWER_Small_Dance_Stage_Animated", "sofa_burgundy_gold")}
+        required.update(f"Audio/WAWER_Muzyka_0{n}_Unity.ogg" for n in (1, 2))
+        required.add("Audio/WAWER_B2_Sub_Unity.ogg")
+        if set(manifest["files"]) != required:
+            raise ValueError("Unexpected B2 scenery or missing plaque, furniture or music")
+    else:
         raise ValueError("Incomplete B2 pack " + pack_name)
     for rel in files:
         (out / rel.parent).mkdir(parents=True, exist_ok=True)

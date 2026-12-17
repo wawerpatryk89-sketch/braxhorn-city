@@ -417,7 +417,7 @@ public static partial class BraxChampionsE1
             }
         }
         // palms (the owner's miasto_palmy, as on the promenade) in 1.8 m granite planters
-        var src=new[]{BraxMiastoAssety.Model("miasto_palmy","palma"),BraxMiastoAssety.Model("miasto_palmy","palma2")};
+        var src=new[]{BraxMiastoAssety.Model("miasto_palmy","palma")};
         var palms=Group(root,"E1 palmy przed frontem");int n=0;
         foreach(float x in new[]{-46f,-24f,-9f,19f,36f,57f})
         {
@@ -426,7 +426,7 @@ public static partial class BraxChampionsE1
             B(planterStone,x-.9f,x-.8f,Y0,Y0+.6f,z-.8f,z+.8f);B(planterStone,x+.8f,x+.9f,Y0,Y0+.6f,z-.8f,z+.8f);
             B(plantSoil,x-.8f,x+.8f,Y0,Y0+.52f,z-.8f,z+.8f);
             Col(x-.9f,x+.9f,Y0,Y0+.6f,z-.9f,z+.9f,"donica palmy");
-            var s=src[n%2];n++;
+            var s=src[n%src.Length];n++;
             if(s){var at=root.TransformPoint(new Vector3(x,Y0+.52f,z)*K);var o=BraxChampionsModel.Postaw(palms,s,"E1 palma "+n,at,n*67f,1f,false,true);
                 if(o)BraxChampionsPalmTrunk.OnSpot(o,at);}
             FinishItems++;

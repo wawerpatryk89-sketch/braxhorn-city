@@ -14,6 +14,7 @@ class CasinoExterior20261109(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.casino = (ED / "BraxChampionsCasinoT11.cs").read_text(encoding="utf-8")
+        cls.casino += (ED / "BraxChampionsT11Plac.cs").read_text()
         cls.sign = (ED / "BraxChampionsCasinoT11Sign.cs").read_text(encoding="utf-8")
         cls.script = (TOOLS / "build_casino_sign.py").read_text(encoding="utf-8")
         cls.workflow = (ROOT / ".github/workflows/mistrzowie-apk.yml").read_text(encoding="utf-8")
@@ -63,13 +64,19 @@ class CasinoExterior20261109(unittest.TestCase):
 
     def test_driveway_is_clear_of_kerb_planter_and_bollards(self):
         # the right-hand front kerb ran across the driveway mouth x 39.55..48.9
-        self.assertIn('ConcreteCurb("Front driveway NORTH concrete curb",21.875f,-37.41f,35.35f,.18f)', self.casino)
-        self.assertLessEqual(21.875 + 35.35 / 2, 39.55 + 1e-6)
+        self.assertIn('Kraweznik("Front driveway NORTH concrete curb",4.2f,36.35f,-37.50f,-37.32f)', self.casino)
+        self.assertIn('ZakretT11("B1 west",36.35f,-34.3f,1,-1,3.2f,false)',self.casino)
+        self.assertAlmostEqual(36.35 + 3.2,39.55)
+        self.assertAlmostEqual(-34.3 - 3.2,-37.50)
         self.assertIn('"Garage driveway WEST concrete curb"', self.casino)
         self.assertIn('"Garage driveway EAST concrete curb"', self.casino)
         # planter + shrub 3.4 m wide stood at x 38 = 15 cm inside the asphalt
         self.assertEqual(self.casino.count("side>0?37.6f:side*43f"), 1)          # planter (palm and shrub stand in it)
-        self.assertEqual(self.casino.count("side>0&&z<0?37.6f:side*43f"), 1)   # its shrubs
+        self.assertIn("ZielenT11();",self.casino)
+        flora=(ED/"BraxChampionsWawerFlora.cs").read_text()
+        self.assertIn('new Vector2(37.6f,-32)',flora)
+        self.assertIn('Roslina("Strelitzia",at.x,.818f,at.y,yaw,1.02f)',flora)
+        self.assertNotIn("PolyHavenVegetation2K()",self.casino)
         self.assertLess(37.6 + 3.4 / 2, 39.37)
         # east light bollards stood at x 48 = on the driveway and in the air over the ramp
         self.assertNotIn("led,side*48f,.62f", self.casino)
@@ -95,8 +102,11 @@ class CasinoExterior20261109(unittest.TestCase):
         # "wejście zlane z szybą": gold portal, canopy, framed gold door leaves
         # owner 10.11 13:04: one door standard everywhere - black portal with a gold edge, black framed leaves
         for label in ("T11 entrance portal black jamb", "T11 entrance portal black lintel",
-                      "T11 entrance canopy black body", "Black door leaf top rail", "Black door leaf meeting stile"):
+                      "T11 entrance canopy black body", "SkrzydloWawer(hinge,side,K);", "T11_CASINO_WAWER_PUBLIC"):
             self.assertIn(label, self.casino)
+        parts=(ED/"BraxChampionsWawerWejscie.cs").read_text()
+        self.assertIn('SalonPart("Wawer_Wejscie", "Wawer_ArtDeco_Leaf", hinge, true)',parts)
+        self.assertIn('new Vector3(2.797f,3.59f,.135f)',parts)
         # "A gdzie jest ten dolar złoty" / "na środku" / "jasne złoto, świecące się"
         self.assertIn("const bool RoofDollarOnOwnerBoard = true;", facade)    # 13:03 off; 17:15 "na dachu i się kręcić"
         self.assertIn("const float x=0f,z=-21f,roofY=14.40f,nominalHeight=9.0f;", self.casino)
