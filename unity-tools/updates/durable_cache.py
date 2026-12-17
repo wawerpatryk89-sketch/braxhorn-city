@@ -6,6 +6,7 @@ parts before replacing its JSON index. Keep the previous snapshot for recovery.
 This is CI storage; it is deliberately NOT a game-content download server.
 """
 import argparse
+from concurrent.futures import ThreadPoolExecutor
 import hashlib
 import json
 import os
@@ -131,35 +132,49 @@ def upload(repo, tag, archive, expected):
     identity = f"cache-{run}-{attempt}-{receipt['sha256'][:12]}"
     snapshot = dict(sha256=receipt["sha256"], bytes=receipt["bytes"], parts=[])
     started = time.monotonic()
-    with tempfile.TemporaryDirectory(dir=archive.parent) as tmp, archive.open("rb") as src:
-        number = 0
-        while True:
-            first = src.read(min(1024 * 1024, PART_BYTES))
-            if not first:
-                break
+    with tempfile.TemporaryDirectory(dir=archive.parent) as tmp:
+        # #238: the 22 GB archive exceeded the remaining time when sent serially.
+        # Bound both temporary disk usage and concurrent requests to this R1 branch.
+        r1 = (repo == "wawerpatryk89-sketch/braxhorn-city" and expected.get("zone") == "miasto"
+              and os.environ.get("GITHUB_REF") == "refs/heads/claude/miasto-opus-20261031")
+        workers = 1
+        if r1:
+            workers = max(1, min(3, (shutil.disk_usage(tmp).free - (1 << 30)) // PART_BYTES))
+        count = (snapshot["bytes"] + PART_BYTES - 1) // PART_BYTES
+        if not 1 <= count <= 64 or archive.stat().st_size != snapshot["bytes"]:
+            raise ValueError("Invalid archive length")
+
+        def send(number):
             part = Path(tmp) / f"{identity}-{number:04d}.enc"
-            with part.open("wb") as dst:
-                dst.write(first)
-                remaining = PART_BYTES - len(first)
+            with archive.open("rb") as stream, part.open("wb") as dst:
+                stream.seek(number * PART_BYTES)
+                remaining = min(PART_BYTES, snapshot["bytes"] - stream.tell())
                 while remaining:
-                    block = src.read(min(1024 * 1024, remaining))
+                    block = stream.read(min(1024 * 1024, remaining))
                     if not block:
-                        break
+                        raise ValueError("Truncated archive")
                     dst.write(block)
                     remaining -= len(block)
             entry = dict(name=part.name, bytes=part.stat().st_size, sha256=digest(part))
-            # Names are content-specific. Re-running a failed upload can replace
-            # only the same encrypted bytes, never the last usable snapshot.
-            gh("release", "upload", tag, str(part), "--repo", repo, "--clobber")
-            snapshot["parts"].append(entry)
+            gh("release", "upload", tag, str(part), "--repo", repo, *(() if r1 else ("--clobber",)))
             part.unlink()
-            number += 1
+            if r1:
+                print(f"BRAX_R1_LIBRARY uploaded={number+1}/{count} bytes={entry['bytes']}", flush=True)
+            return entry
+
+        with ThreadPoolExecutor(max_workers=workers) as pool:
+            snapshot["parts"] = list(pool.map(send, range(count)))
         validate_snapshot(snapshot)
         uploaded = view(repo, tag)
         available = {a["name"]: a for a in uploaded["assets"]}
         for part in snapshot["parts"]:
             if part["name"] not in available or available[part["name"]].get("size") != part["bytes"]:
                 raise ValueError("Incomplete remote snapshot; index is unchanged")
+            checksum = available[part["name"]].get("digest")
+            if r1 and checksum and checksum != "sha256:" + part["sha256"]:
+                raise ValueError("Remote checksum mismatch; index is unchanged")
+        if r1 and read_index(uploaded, expected) != index:
+            raise ValueError("Concurrent change to R1 snapshot index")
         new_index = dict(schema=1, profile=expected, current=snapshot, previous=old)
         notes = Path(tmp) / "index.json"
         notes.write_text(json.dumps(new_index, indent=2))
@@ -169,7 +184,7 @@ def upload(repo, tag, archive, expected):
         if verified.get("current") != snapshot:
             raise ValueError("Snapshot index verification failed")
         keep = {p["name"] for s in (snapshot, old) if s for p in s["parts"]}
-        for name in available:
+        for name in (() if r1 else available):
             if PART_NAME.fullmatch(name) and name not in keep:
                 gh("release", "delete-asset", tag, name, "--repo", repo, "--yes")
     print(f"BRAXHORN_CACHE_DURABLE saved=true bytes={receipt['bytes']} seconds={time.monotonic()-started:.1f}")

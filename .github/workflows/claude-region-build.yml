@@ -860,6 +860,10 @@ jobs:
             EXTRA+=(--accept-key "$POPRZEDNI_PROFIL")
             echo '::notice::Library z poprzedniego profilu pakietow (zmieniony tylko manifest) - Unity doimportuje roznice zamiast wszystkiego od zera.'
           fi
+          if [ "$MATCHED_KEY" = library-android-v2-miasto-30deee51ef41bf0b90818095-50026604699-1 ]; then
+            echo "34f414ce998e8ae8ce9930a10e3bcc9c289291a115414ad1f730c03b05d209c2  $P" | sha256sum --check --strict
+            echo 'BRAX_R1_LIBRARY source=238 sha256=verified'
+          fi
           if [[ "$MATCHED_KEY" == library-android-v1-* ]]; then
             EXTRA+=(--legacy)
             echo '::notice::Migracja starej Library bez Bee; pełna pamięć kompilacji zostanie zapisana po buildzie.'
@@ -1069,6 +1073,11 @@ jobs:
             # co najmniej 2 GiB swapu, więc 27 GiB dodatkowego pliku nadal daje
             # więcej pamięci wymiany niż wymagane 28 GiB i zachowuje 14 GiB dysku.
             if [ "$host_swap_gib" -ge 2 ]; then min_swap_gib=27; fi
+            # #238: Library urosła o ~3 GiB, szczyt swapu 2,6 GiB. Tylko gotowy świat #231.
+            if [ "${{ steps.rejon.outputs.rejon }}" = miasto ] && [ "${{ inputs.zapis_zrodel == '49958300342' && inputs.wznow == 'swiat' }}" = true ] && [ "$host_swap_gib" -ge 2 ]; then
+              reserve_gib=16
+              min_swap_gib=20
+            fi
           fi
           swap_gib=$(( available - reserve_gib ))
           if [ "$swap_gib" -gt 40 ]; then swap_gib=40; fi
@@ -1207,13 +1216,25 @@ jobs:
       # miasta Unity pisalo dopiero PO obrobce tekstur (~309. minuta kroku), czyli po limicie kroku 285 min - przerwany build
       # nie zapisalby ani miasta, ani Library. Teraz Unity dostaje termin: gdy po generowaniu zostaje mniej niz RESZTA_MIN,
       # konczy etap 1 normalnym wyjsciem (bez APK), a kroki nizej zapisuja miasto i Library. Kolejny przebieg daje APK.
+      id: czas_unity
       env:
+        R1_WORLD: ${{ steps.world_restore.outputs.restored == 'true' && steps.rejon.outputs.rejon == 'miasto' && inputs.wznow == 'swiat' && inputs.zapis_zrodel == '49958300342' }}
         LIMIT_ZADANIA_MIN: 355
         LIMIT_KROKU_MIN: 285
         ZAPISY_MIN: 40
         RESZTA_MIN: 130
       run: |
         teraz=$(date +%s)
+        # #238: przygotowanie 36 min + 285 min Unity zostawiło tylko 23 min po pakowaniu.
+        if [ "$R1_WORLD" = true ]; then
+          ZAPISY_MIN=55
+          przygotowanie=$(( (teraz - START_ZADANIA + 59) / 60 ))
+          pozostalo=$(( LIMIT_ZADANIA_MIN - przygotowanie - ZAPISY_MIN - 3 ))
+          if [ "$pozostalo" -lt 1 ]; then echo "::error::Brak czasu na Unity i zapis R1"; exit 1; fi
+          if [ "$pozostalo" -lt "$LIMIT_KROKU_MIN" ]; then LIMIT_KROKU_MIN=$pozostalo; fi
+          echo "BRAX_R1_TIME prep=$przygotowanie unity=$LIMIT_KROKU_MIN save=$ZAPISY_MIN"
+        fi
+        echo "minutes=$LIMIT_KROKU_MIN" >> "$GITHUB_OUTPUT"
         a=$(( teraz + (LIMIT_KROKU_MIN - 3) * 60 ))
         b=$(( ${START_ZADANIA:-$teraz} + (LIMIT_ZADANIA_MIN - ZAPISY_MIN) * 60 ))
         termin=$(( a < b ? a : b ))
@@ -1300,9 +1321,8 @@ jobs:
       id: unity_android
       # 12.11 (bolid 43195552389: start bez pamięci, 5 h 40 min, ucięty limitem zadania 20 s po starcie Gradle — kroki zapisu
       # pamięci zostały POMINIĘTE i cały dzień przepadł). Krok ma własny limit krótszy niż zadanie (355 min): gdy zimny build
-      # nie zdąży, krok kończy się błędem po 285 min, a pozostałe ~55 min idzie na zapis checkpointu miasta i Library —
-      # następny przebieg rusza z zapisanego miasta zamiast od zera.
-      timeout-minutes: 285
+      # nie zdąży, kończymy po maksymalnie 285 min. Dla świata #231 liczymy też czas przygotowania.
+      timeout-minutes: ${{ fromJSON(steps.czas_unity.outputs.minutes) }}
       uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
       env:
         UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}

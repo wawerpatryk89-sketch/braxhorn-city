@@ -61,6 +61,50 @@ class DurableCacheTests(unittest.TestCase):
             profile=self.expected, bytes=len(data), sha256=hashlib.sha256(data).hexdigest())))
         return path
 
+    def use_r1(self):
+        self.expected.update(zone="miasto", key="library-android-v2-miasto-example")
+        os.environ["GITHUB_REF"] = "refs/heads/claude/miasto-opus-20261031"
+        return "wawerpatryk89-sketch/braxhorn-city"
+
+    def test_r1_parallel_parts_order_and_retention(self):
+        import threading
+        repo = self.use_r1()
+        gate = threading.Barrier(3, timeout=5)
+        data = bytes(range(110))
+        def concurrent(*args):
+            if args[1] == "upload":
+                self.assertNotIn("--clobber", args)
+                if int(Path(args[3]).stem[-4:]) < 3:
+                    gate.wait()
+            self.assertNotEqual(args[1], "delete-asset")
+            return self.fake(*args)
+        with patch.object(durable, "PART_BYTES", 8), patch.object(durable, "gh", concurrent), \
+                patch.object(durable.shutil, "disk_usage", return_value=type("Disk", (), {"free": 8 << 30})):
+            durable.upload(repo, "tag", self.archive(data), self.expected)
+            self.assertEqual(len(self.fake.body["current"]["parts"]), 14)
+            durable.download(repo, "tag", self.root / "download", self.expected)
+            self.assertEqual((self.root / "download").read_bytes(), data)
+
+    def test_r1_failure_and_wrong_digest_do_not_publish_index(self):
+        repo = self.use_r1()
+        durable.upload(repo, "tag", self.archive(b"old"), self.expected)
+        old = json.dumps(self.fake.body)
+        def corrupt(*args):
+            result = self.fake(*args)
+            if args[1] == "view":
+                data = json.loads(result)
+                for asset in data["assets"]:
+                    asset["digest"] = "sha256:" + "0" * 64
+                return json.dumps(data)
+            return result
+        with patch.object(durable, "PART_BYTES", 8), patch.object(durable, "gh", corrupt):
+            with self.assertRaisesRegex(ValueError, "checksum mismatch"):
+                durable.upload(repo, "tag", self.archive(bytes(range(110))), self.expected)
+            self.fake.fail_upload = True
+            with self.assertRaises(OSError):
+                durable.upload(repo, "tag", self.archive(bytes(range(111))), self.expected)
+        self.assertEqual(json.dumps(self.fake.body), old)
+
     def test_split_round_trip_and_keep_two_snapshots(self):
         with patch.object(durable, "PART_BYTES", 8):
             for value in (b"11111111111111", b"22222222222222", b"33333333333333"):

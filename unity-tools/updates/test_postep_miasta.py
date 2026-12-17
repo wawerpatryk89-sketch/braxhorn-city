@@ -297,6 +297,8 @@ class Workflow(unittest.TestCase):
 gh() {
     if [ "$1" = api ]; then
       case "$*" in
+        *artifacts?per_page=100*)
+          python3 -c 'import json,os; a=dict(name=os.environ["EXPECTED_NAME"], expired=os.environ["CASE"]=="expired", digest="sha256:"+"f"*64, size_in_bytes=9); print(json.dumps(dict(artifacts=[a]*(2 if os.environ["CASE"]=="duplicate" else 1))))';;
         *head_sha*) printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n';;
         *) echo 2;;
       esac
@@ -315,7 +317,7 @@ gh() {
     esac
 }
 """
-        for case in ("exact", "corrupt", "missing", "checksum", "link", "cross-sha", "wrong-run"):
+        for case in ("exact", "corrupt", "missing", "checksum", "link", "cross-sha", "wrong-run", "expired", "duplicate"):
             with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
                 env = dict(os.environ, RUNNER_TEMP=folder, GITHUB_OUTPUT=folder+"/out", CASE=case,
                            GITHUB_REPOSITORY="fixture/repo", EXPECTED_NAME=name,

@@ -21,7 +21,8 @@ def krok(nazwa):
 class ZapisPoPrzerwaniu(unittest.TestCase):
     def test_kompilacja_ma_wlasny_limit_krotszy_niz_zadanie(self):
         k = krok("Kompilacja aplikacji Android (APK) z tej samej sceny")
-        self.assertIn("timeout-minutes: 285", k)
+        self.assertIn("timeout-minutes: ${{ fromJSON(steps.czas_unity.outputs.minutes) }}", k)
+        self.assertIn("LIMIT_KROKU_MIN: 285", krok("Termin kroku Unity i regula etapow"))
         self.assertIn("timeout-minutes: 355", WF)          # limit zadania — zostaje ~55 min na zapis po przerwaniu kroku
 
     def test_kontener_unity_zatrzymany_przed_zapisem(self):

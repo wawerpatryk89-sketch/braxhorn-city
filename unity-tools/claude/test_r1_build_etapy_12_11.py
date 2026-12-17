@@ -69,7 +69,10 @@ class EtapyWorkflow(unittest.TestCase):
         self.assertIn("termin=%s", t)
         self.assertIn("reszta_min=%s", t)
         unity = krok("Kompilacja aplikacji Android (APK) z tej samej sceny")
-        self.assertEqual(liczba(t, "LIMIT_KROKU_MIN"), int(re.search(r"timeout-minutes: (\d+)", unity).group(1)))
+        self.assertEqual(liczba(t, "LIMIT_KROKU_MIN"), 285)
+        self.assertIn("id: czas_unity", t)
+        self.assertIn('echo "minutes=$LIMIT_KROKU_MIN" >> "$GITHUB_OUTPUT"', t)
+        self.assertIn("timeout-minutes: ${{ fromJSON(steps.czas_unity.outputs.minutes) }}", unity)
         self.assertEqual(liczba(t, "LIMIT_ZADANIA_MIN"), int(re.search(r"\n    timeout-minutes: (\d+)", APK).group(1)))
         self.assertGreaterEqual(liczba(t, "ZAPISY_MIN"), 30)
         self.assertIn('echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"', krok("Sprawdz staly podpis i numer aktualizacji PRZED kompilacja"))
@@ -154,6 +157,49 @@ class LibraryPoprzedniegoProfilu(unittest.TestCase):
         self.assertFalse(unity_cache.compatible({**stary, "zone": "osiedle"}, dzis, self.KLUCZ))
         self.assertFalse(unity_cache.compatible({**stary, "unity": "6000.0.59f1"}, dzis, self.KLUCZ))
         self.assertFalse(unity_cache.compatible({**stary, "variant": "x86"}, dzis, self.KLUCZ))
+
+
+class LimitR1Po238(unittest.TestCase):
+    def test_rzeczywisty_budzet_po_przygotowaniu(self):
+        import subprocess
+        import tempfile
+        import textwrap
+        t = krok("Termin kroku Unity i regula etapow")
+        script = textwrap.dedent(t.split("      run: |\n")[1].split("        a=$(( teraz")[0])
+        for restored, prep, limit in (("true", 36, 261), ("true", 1, 285), ("false", 36, 285), ("true", 297, None)):
+            with self.subTest(restored=restored, prep=prep), tempfile.NamedTemporaryFile() as out:
+                run = subprocess.run(["bash", "-ec", 'date() { echo 24000; }\n' + script],
+                    env={"R1_WORLD": restored, "START_ZADANIA": str(24000 - prep*60),
+                         "LIMIT_ZADANIA_MIN": str(liczba(t, "LIMIT_ZADANIA_MIN")),
+                         "LIMIT_KROKU_MIN": str(liczba(t, "LIMIT_KROKU_MIN")),
+                         "GITHUB_OUTPUT": out.name}, capture_output=True, text=True)
+                if limit is None:
+                    self.assertNotEqual(run.returncode, 0)
+                    self.assertEqual(out.read(), b"")
+                else:
+                    self.assertEqual(run.returncode, 0, run.stderr)
+                    self.assertEqual(out.read().decode().strip(), f"minutes={limit}")
+
+    def test_dysk_z_pelna_library_tylko_na_odtworzonym_swiecie(self):
+        import subprocess
+        import textwrap
+        t = krok("Plik wymiany 10 GB")
+        script = textwrap.dedent(t[t.index("          reserve_gib=9"):t.index("          sudo fallocate")])
+        for world, origin, space, host, expected in (
+                ("true", "true", 38, 2, "22 16"), ("true", "true", 35, 2, None),
+                ("true", "true", 38, 0, None), ("true", "false", 41, 2, "27 14"),
+                ("true", "false", 38, 2, None), ("false", "true", 38, 2, "29 9")):
+            with self.subTest(world=world, origin=origin, space=space, host=host):
+                code = script.replace("${{ steps.world_restore.outputs.restored }}", world)
+                code = code.replace("${{ steps.rejon.outputs.rejon }}", "miasto")
+                code = code.replace("${{ inputs.zapis_zrodel == '49958300342' && inputs.wznow == 'swiat' }}", origin)
+                result = subprocess.run(["bash", "-ec", code + '\necho "$swap_gib $reserve_gib"'],
+                    env={"available": str(space), "host_swap_gib": str(host)}, text=True, capture_output=True)
+                if expected is None:
+                    self.assertEqual(result.returncode, 1, result.stderr)
+                else:
+                    self.assertEqual(result.returncode, 0, result.stderr)
+                    self.assertEqual(result.stdout.strip(), expected)
 
 
 if __name__ == "__main__":
