@@ -85,6 +85,10 @@ namespace UnityEngine
     }
     public static class Debug { public static void LogWarning(string message) { } }
 }
+public static class BraxIkony
+{
+    public static readonly Texture2D Dlon=new Texture2D(), Menu=new Texture2D(), Pierscien=new Texture2D();
+}
 public static class BraxGui
 {
     public static Color Szary;
@@ -100,8 +104,15 @@ public static class BraxDotyk
 {
     public static string click;
     public static int buttons;
+    public static Texture2D tap;
     public static bool W(Vector2 p, Rect r) => r.Contains(p);
-    public static bool Klik(Rect r) { buttons++; if (click == null || click != BraxGui.last) return false; click = null; return true; }
+    public static bool Klik(Rect r)
+    {
+        buttons++;
+        if(tap!=null && GUI.textures.LastOrDefault()==tap){tap=null;return true;}
+        if(click==null||click!=BraxGui.last)return false;
+        click=null;return true;
+    }
 }
 public static class BraxSport { public static void Pokaz(string text, float duration) { } }
 public class BraxSeat : MonoBehaviour { public bool lie; }
@@ -534,10 +545,15 @@ static class MealChoiceSimulation
         Check(GUI.textures.Count > 0 && GUI.textures.All(t => c.meal.napoje.Any(p => p.miniatura == t)), "free-play drink photos");
         Draw(c, "ZAMÓW DO STOŁU");
         Check(c.meal.FreeOrders == 1 && c.meal.FreeEats == 0 && c.meal.FreeDrinks == 0, "free-play order stays manual");
-        Draw(c, "ZJEDZ");
+        Draw(c);
+        Check(BraxGui.text.Count==0&&GUI.textures.Count==2&&c.meal.dania.Any(d=>d.miniatura==GUI.textures[0])
+            &&c.meal.napoje.Any(d=>d.miniatura==GUI.textures[1]),"no labels, just ordered dish and drink");
+        BraxDotyk.tap=GUI.textures[0];Draw(c);
         Check(c.meal.FreeEats == 1 && !c.meal.SprobujWypic(), "free-play eat button starts only eating");
         c.meal.PoseFreeGuest(); c.meal.PoseFreeGuest();
-        Draw(c, "WYPIJ");
+        Draw(c);
+        Check(BraxGui.text.Count==0&&GUI.textures.Count==1&&c.meal.napoje.Any(d=>d.miniatura==GUI.textures[0]),"only drink photo after meal");
+        BraxDotyk.tap=GUI.textures[0];Draw(c);
         Check(c.meal.FreeDrinks == 1 && BraxObozPlan.attempts == 0, "free-play drink button gives no league credit");
     }
     static void Main()

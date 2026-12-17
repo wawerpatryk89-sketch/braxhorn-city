@@ -78,8 +78,11 @@ class WholeRosterMeal(unittest.TestCase):
         self.assertIn("!PosilekDniaTrwa", body(self.card, "bool WejsciePosilkuGotowe("))
         self.assertNotIn("wyborGraczaPrzyjety", self.meal)
         self.assertNotIn("PotwierdzZamowienie", self.card)
-        self.assertIn('"ZJEDZ"', ui)  # standalone free play
-        self.assertIn('"WYPIJ"', ui)
+        manual = ui.split("if(!brax.zestaw)",1)[1]
+        self.assertIn("dania[danie[0]].miniatura))SprobujZjesc()", manual)
+        self.assertIn("napoje[napoj[0]].miniatura))SprobujWypic()", manual)
+        self.assertNotIn("Tekst(", manual)
+        self.assertNotIn("Guzik(", manual)
 
     def test_five_facing_pairs_clear_central_aisle_and_counter(self):
         director = read("BraxObozTrenerDzien")

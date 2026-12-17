@@ -28,6 +28,14 @@ public sealed partial class BraxObozPosilek
         Tekst(r,t,px,jasny?atrament:papier);
         return BraxDotyk.Klik(r);
     }
+    static bool IkonaPosilku(Rect pole,Texture2D obraz)
+    {
+        float bok=Mathf.Min(pole.width,pole.height);
+        var r=new Rect(pole.center.x-bok*.66f,pole.center.y-bok*.5f,bok*1.32f,bok);
+        BraxGui.Pigulka(r,karta);
+        GUI.DrawTexture(W(r,.12f,.06f,.76f,.88f),obraz?obraz:BraxIkony.Dlon,ScaleMode.ScaleToFit,true);
+        return BraxDotyk.Klik(r);
+    }
     bool napojeWidok;
     int dotyk=-1;
     float poczatek,przed,scroll,predkosc;
@@ -169,16 +177,11 @@ public sealed partial class BraxObozPosilek
             else Tekst(zamow,"OBSŁUGA WRACA",h*.03f,papier);
             return;
         }
-        if(!brax.zestaw){if(Guzik(r,"KARTA POSIŁKÓW",h*.31f,true))menu=true;return;}
-        if(!brax.podano||brax.Zajety)
-        {
-            BraxGui.Pigulka(r,atrament);
-            Tekst(r,!brax.podano?obsluga.Status:brax.pije?"PIJESZ":"KĘS  "+brax.Kes+" / 3",h*.33f,papier);
-            return;
-        }
-        if(!brax.zjedzone && Guzik(W(r,0,0,.485f,1),"ZJEDZ",h*.34f,true))SprobujZjesc();
-        if(!brax.wypite && Guzik(W(r,.515f,0,.485f,1),"WYPIJ",h*.34f))SprobujWypic();
+        if(!brax.zestaw){if(IkonaPosilku(r,BraxIkony.Menu))menu=true;return;}
+        if(!brax.podano||brax.Zajety)return;
+        if(!brax.zjedzone && IkonaPosilku(W(r,0,0,.485f,1),dania[danie[0]].miniatura))SprobujZjesc();
+        if(!brax.wypite && IkonaPosilku(W(r,.515f,0,.485f,1),napoje[napoj[0]].miniatura))SprobujWypic();
         if(brax.zjedzone && brax.wypite && obsluga.Wolna && (drugi==null || drugi.wypite))
-            if(Guzik(r,"ZAMÓW PONOWNIE",h*.31f))Wyczysc();
+            if(IkonaPosilku(r,BraxIkony.Pierscien))Wyczysc();
     }
 }

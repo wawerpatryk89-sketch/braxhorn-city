@@ -214,7 +214,7 @@ public static class BraxObozPodpowiedzi
     static MonoBehaviour zajecie;
     static int ostatnia;
     static bool otwarte;
-    public static bool Widoczne=>otwarte||BraxMinigra.Dobiera;
+    public static bool Widoczne=>BraxMinigra.Dobiera||(otwarte&&zajecie&&Time.frameCount-ostatnia<=1);
     static Rect Pole()
     {
         var r=BraxGui.BezpiecznyProstokat();

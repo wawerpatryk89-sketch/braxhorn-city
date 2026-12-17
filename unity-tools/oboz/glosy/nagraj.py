@@ -27,7 +27,8 @@ LICZBY = {'1': 'jeden', '2': 'dwa', '3': 'trzy', '4': 'cztery', '5': 'pięć', '
 
 
 def kwestie():
-    src = open(KWESTIE, encoding='utf-8').read()
+    with open(KWESTIE, encoding='utf-8') as source:
+        src = source.read()
     wyn = []
     for nazwa, tresc in re.findall(r'public static readonly string\[\] (\w+) = \{([^}]*)\};', src):
         kto = 'BRAX' if nazwa.startswith('Brax') else 'NYXA' if nazwa.startswith('Nyxa') else 'TRENER'
