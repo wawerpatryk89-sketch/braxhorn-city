@@ -33,7 +33,7 @@ public static partial class BraxClaudeOsiedle
     public const float WawXi0 = WawX0 + WawT, WawXi1 = WawX1 - WawT, WawZi0 = WawZ0 + WawT, WawZi1 = WawZ1 - WawT, WawXm = (WawX0 + WawX1) * .5f;
     public const float WawSciana0 = .4f, WawSciana1 = 5.6f;                  // the outer walls (over the plinth) and their top (the eaves)
     public const float WawPodloga = .412f, WawSufit = 3.20f, WawPoddasze = 3.42f, WawKolanowa = 5.65f;
-    public const float WawDrzwiH = 2.65f, WawOkladzina = .015f, WawPrzegroda = .06f;
+    public const float WawDrzwiH = 2.65f, WawDrzwiSkosH = 2.25f, WawOkladzina = .015f, WawPrzegroda = .06f;
     public const float WawKominX0 = -31.9f, WawKominX1 = -31.2f, WawKominZ0 = 55.2f, WawKominZ1 = 55.9f;   // WawerHouse's chimney
     public const float WawSchodyX0 = -29.6f, WawSchodyZ0 = 53.25f, WawSchodyZ1 = 54.45f, WawStopien = .28f;
     public const int WawStopnie = 16;                                        // 16 treads, 17 risers of 17.7 cm
@@ -82,13 +82,22 @@ public static partial class BraxClaudeOsiedle
         return l;
     }
 
+    // Shared dimensions with the glazed balcony doors on the garden facade. This
+    // opening must not get the window glass collider or a window sill at floor level.
+    static List<Vector4> WawOtworyOgrodu()
+    {
+        var list = Otwory(WawOknaTyl);
+        list.Add(new Vector4(WawBalkonZ0, WawBalkonZ1, WawBalkonY0, WawBalkonY1));
+        return list;
+    }
+
     /// <summary>The house's four walls, hollow (25 cm, the outer finish on the estate's geometry, solid), their openings left
     /// open; a collider in every window (the glass), the threshold under the door.</summary>
     static void ScianyWawerow(Material zew)
     {
         var front = Otwory(WawOknaFront); front.AddRange(Otwory(new[] { WawDrzwiFront }));
         foreach (var r in PelneCzesci(WawZ0, WawZ1, WawSciana0, WawSciana1, front)) BoxMinMax(zew, WawX1 - WawT, WawX1, r.z, r.w, r.x, r.y, true);
-        foreach (var r in PelneCzesci(WawZ0, WawZ1, WawSciana0, WawSciana1, Otwory(WawOknaTyl))) BoxMinMax(zew, WawX0, WawX0 + WawT, r.z, r.w, r.x, r.y, true);
+        foreach (var r in PelneCzesci(WawZ0, WawZ1, WawSciana0, WawSciana1, WawOtworyOgrodu())) BoxMinMax(zew, WawX0, WawX0 + WawT, r.z, r.w, r.x, r.y, true);
         foreach (var r in PelneCzesci(WawXi0, WawXi1, WawSciana0, WawSciana1, Otwory(WawOknaPolnoc))) BoxMinMax(zew, r.x, r.y, r.z, r.w, WawZ1 - WawT, WawZ1, true);
         BoxMinMax(zew, WawXi0, WawXi1, WawSciana0, WawSciana1, WawZ0, WawZ0 + WawT, true);
         foreach (var o in Otwory(WawOknaFront)) Collider(new Vector3(WawX1 - WawT * .5f, (o.z + o.w) * .5f, (o.x + o.y) * .5f), new Vector3(WawT, o.w - o.z, o.y - o.x));
@@ -133,6 +142,7 @@ public static partial class BraxClaudeOsiedle
         Stropy();
         Schody();
         Przegrody();
+        WawDrzwi++;   // Glazed balcony pair. Keep IDs 1–6 stable for the existing interior doors.
         Parter();
         Poddasze();
         SwiatlaWawerow();
@@ -162,7 +172,7 @@ public static partial class BraxClaudeOsiedle
                 }
             foreach (var o in otwory)
             {
-                if (o.z < WawPodloga + .05f) continue;                                  // the door: walnut, below
+                if (o.z < WawPodloga + .05f || Mathf.Abs(o.z - WawBalkonY0) < .001f) continue;                                  // the door: walnut, below
                 // the reveals from the inner face out to the frame (10 cm under the outer face)
                 float g0 = lico - kier * (WawT - .1f), g1 = lico;
                 float q0 = Mathf.Min(g0, g1), q1 = Mathf.Max(g0, g1);
@@ -182,7 +192,15 @@ public static partial class BraxClaudeOsiedle
         }
         var front = Otwory(WawOknaFront); var drzwi = Otwory(new[] { WawDrzwiFront })[0]; front.Add(drzwi);
         Pasy(false, WawXi1, -1f, WawZi0, WawZi1, front);
-        Pasy(false, WawXi0, 1f, WawZi0, WawZi1, Otwory(WawOknaTyl));
+        Pasy(false, WawXi0, 1f, WawZi0, WawZi1, WawOtworyOgrodu());
+        // Thin interior returns start at the mid-plane. A flat sill joins the balcony at floor level.
+        float bx = WawX0 + WawT * .5f, bz0 = WawBalkonZ0, bz1 = WawBalkonZ1, by = WawBalkonY1;
+        W.MM(wOrzech, bx, WawXi0, WawBalkonY0, by, bz0, bz0 + .012f);
+        W.MM(wOrzech, bx, WawXi0, WawBalkonY0, by, bz1 - .012f, bz1);
+        W.MM(wOrzech, bx, WawXi0, by - .012f, by, bz0 + .012f, bz1 - .012f);
+        W.MM(wOrzech, WawXi0, WawXi0 + .02f, WawBalkonY0, by + .06f, bz0 - .06f, bz0);
+        W.MM(wOrzech, WawXi0, WawXi0 + .02f, WawBalkonY0, by + .06f, bz1, bz1 + .06f);
+        W.MM(wOrzech, WawXi0, WawXi0 + .02f, by, by + .06f, bz0, bz1);
         Pasy(true, WawZi1, -1f, WawXi0, WawXi1, Otwory(WawOknaPolnoc));
         Pasy(true, WawZi0, 1f, WawXi0, WawXi1, new Vector4[0]);
         // the front door: its walnut lining through the wall's inner half and an architrave 7 cm on the inside face
@@ -209,7 +227,7 @@ public static partial class BraxClaudeOsiedle
             W.MM(m, WawXi0, sx0, y0, y1, sz0, sz1, kol); W.MM(m, sx1, WawXi1, y0, y1, sz0, sz1, kol);
         }
         Plyta(wSufit, WawSufit, WawPoddasze - .02f, true);
-        Plyta(wDeski, WawPoddasze - .02f, WawPoddasze, false);
+        Plyta(wDeski, WawPoddasze - .02f, WawPoddasze, true);  // match the landing to the last rise
         // the attic's ceiling: the hipped roof's four planes from the knee walls' top to the ridge (seen from below)
         float hw = (WawXi1 - WawXi0) * .5f, yr = WawKolanowa + hw * WawTg;
         Vector3 A = new Vector3(WawXi0, WawKolanowa, WawZi0), B = new Vector3(WawXi1, WawKolanowa, WawZi0), C = new Vector3(WawXi1, WawKolanowa, WawZi1), D = new Vector3(WawXi0, WawKolanowa, WawZi1);
@@ -218,6 +236,17 @@ public static partial class BraxClaudeOsiedle
         QuadN(wSufit, A, D, R1, R0, new Vector3(1f, -1f, 0f));      // the garden's plane
         QuadN(wSufit, A, B, R0, R0, new Vector3(0f, -1f, 1f));      // the south hip
         QuadN(wSufit, D, C, R1, R1, new Vector3(0f, -1f, -1f));     // the north hip
+        // Six inward-facing triangles, coincident with the four ceiling planes.
+        // An upright box here would lower the middle of the loft or leave the eaves unguarded.
+        var shell = new GameObject("DOM WAWERÓW | kolizja skosów");
+        shell.transform.SetParent(W.Grupa, false);
+        var mesh = new Mesh { name = "Wawer | sufit poddasza" };
+        mesh.vertices = new[] { A, B, C, D, R0, R1 };
+        mesh.triangles = new[] { 1,2,5, 1,5,4, 0,5,3, 0,4,5, 0,1,4, 3,5,2 };
+        mesh.RecalculateBounds();
+        BraxZapisAssetu.Utworz(mesh, BraxZapisAssetu.Wolna(BraxChampionsDomWawerow.Meshes + "/sufit_skosy.asset"));
+        shell.AddComponent<MeshCollider>().sharedMesh = mesh;
+        W.Kolizje++;
         // an oak ridge beam under the ridge
         W.MM(wDab, WawXm - .09f, WawXm + .09f, yr - .2f, yr, WawZi0 + hw, WawZi1 - hw);
         // the chimney (WawerHouse: x -31.9..-31.2, z 55.2..55.9 over the roof) comes down through the attic as a brick stack
@@ -231,7 +260,9 @@ public static partial class BraxClaudeOsiedle
     static void QuadN(Material m, Vector3 a, Vector3 b, Vector3 c, Vector3 d, Vector3 n)
     {
         var nn = Vector3.Cross(b - a, c - a); if (nn.sqrMagnitude < 1e-8f) nn = Vector3.Cross(c - a, d - a);
-        if (Vector3.Dot(nn, n) >= 0f) W.Quad(m, a, b, c, d); else W.Quad(m, d, c, b, a);
+        if (Vector3.Dot(nn, n) >= 0f) W.Quad(m, a, b, c, d);
+        else if (c == d) W.Quad(m, c, b, a, a); // first triangle must carry a non-zero normal on the hip
+        else W.Quad(m, d, c, b, a);
     }
 
     // ---------------------------------------------------------------- the stair, the cupboard beside it, the balustrades
@@ -244,7 +275,13 @@ public static partial class BraxClaudeOsiedle
             W.MM(wSciana, xa, xb, WawPodloga, top - .035f, z0, z1);                  // the stair's masonry, painted
             W.MM(wDab, xa, xb + .025f, top - .035f, top, z0, z1 + .02f);              // the oak tread, its nosing 2.5 cm
         }
-        W.Rampa(new Vector3(WawSchodyX1, WawPoddasze, zm), new Vector3(WawSchodyX0, WawPodloga, zm), z1 - z0);
+        // End the supporting plane flush with both floors. The general-purpose
+        // ramp continues beyond the last step and raises the landing at the turn.
+        var hi = new Vector3(WawSchodyX1, WawPoddasze, zm);
+        var low = new Vector3(WawSchodyX0, WawPodloga, zm);
+        var ramp = Quaternion.LookRotation(low - hi, Vector3.up);
+        W.Kolizja((hi + low) * .5f - (ramp * Vector3.up) * .06f,
+            new Vector3(z1 - z0, .12f, Vector3.Distance(hi, low)), ramp);
         // the built-in cupboard between the stair and the south wall: oak doors floor to ceiling, black pulls
         float cx0 = WawSchodyX1, cx1 = WawSchodyX0, cz0 = WawZi0 + WawOkladzina, cz1 = z0;
         W.MM(wDab, cx0, cx1, WawPodloga, WawSufit, cz0, cz1, true);
@@ -253,10 +290,29 @@ public static partial class BraxClaudeOsiedle
         for (int k = 0; k < n; k++) W.MM(wCzern, cx0 + (k + .5f) * dw + (k % 2 == 0 ? .26f : -.26f) - .01f, cx0 + (k + .5f) * dw + (k % 2 == 0 ? .26f : -.26f) + .01f, 1.2f, 1.7f, cz1 + .004f, cz1 + .03f);
         // the stair's open side (to the living room): glass on the pitch, an oak handrail, a collider 2.1 m (Brax jumps 1.1 m)
         float run = WawSchodyX0 - WawSchodyX1, rise = WawPoddasze - WawPodloga, ang = Mathf.Atan2(rise, run) * Mathf.Rad2Deg, len = Mathf.Sqrt(run * run + rise * rise);
-        var q = Quaternion.Euler(0f, 0f, -ang); var srodek = new Vector3((WawSchodyX0 + WawSchodyX1) * .5f, WawPodloga + rise * .5f, z1 + .02f);
-        W.OBox(wSzklo, srodek + Vector3.up * .55f, new Vector3(len, 1.0f, .016f), q);
+        var q = Quaternion.Euler(0f, 0f, -ang);
+        float sz = z1 + .035f;
+        var srodek = new Vector3((WawSchodyX0 + WawSchodyX1) * .5f, WawPodloga + rise * .5f, sz);
+        // Plumb ends on the inclined glass keep its corners off the landing.
+        var a = new Vector3(WawSchodyX0, WawPodloga + .05f, sz - .008f);
+        var b = new Vector3(WawSchodyX1, WawPoddasze + .05f, sz - .008f);
+        var u = Vector3.up;
+        var v = Vector3.forward * .016f;
+        QuadN(wSzklo, a, b, b + u, a + u, Vector3.back);
+        QuadN(wSzklo, a + v, b + v, b + u + v, a + u + v, Vector3.forward);
+        QuadN(wSzklo, a, a + u, a + u + v, a + v, Vector3.right);
+        QuadN(wSzklo, b, b + u, b + u + v, b + v, Vector3.left);
+        QuadN(wSzklo, a, b, b + v, a + v, Vector3.down);
+        QuadN(wSzklo, a + u, b + u, b + u + v, a + u + v, Vector3.up);
         W.OBox(wDab, srodek + Vector3.up * 1.08f, new Vector3(len, .05f, .06f), q);
-        W.Kolizja(srodek + Vector3.up * 1.05f, new Vector3(len, 2.1f, .1f), q);
+        // Vertical strips keep the 2.1 m guard above each tread. Rotating a single
+        // tall box with the handrail pushed its lower corner 58.5 cm into the landing.
+        for (int i = 0; i < WawStopnie; i++)
+        {
+            float xb = WawSchodyX0 - i * WawStopien;
+            float yb = WawPodloga + i * rise / WawStopnie;
+            W.KolizjaMM(xb - WawStopien, xb, yb, yb + rise / WawStopnie + 2.1f, z1 - .03f, z1 + .07f);
+        }
         // the opening on the attic: glass round it (its top end open: the way up), oak handrail
         float y = WawPoddasze;
         void Barierka(float ax0, float ax1, float az0, float az1)
@@ -273,13 +329,17 @@ public static partial class BraxClaudeOsiedle
     // ---------------------------------------------------------------- the partitions and the inner doors
     const float WawP1Z = 63.6f, WawP2X = -29.3f, WawAZ = 59.3f, WawBX = -29.9f, WawCZ = 62.6f;
 
-    /// <summary>a partition 12 cm along x at z (alongX) or along z at x, from a0 to a1, doors (d0, d1) WawDrzwiH tall; on the
+    /// <summary>a partition 12 cm along x at z (alongX) or along z at x, from a0 to a1, doors (d0, d1) fitted under the roof; on the
     /// ground floor up to the ceiling, in the attic up to its hipped ceiling (both faces follow it, piece by piece)</summary>
     static void Przegroda(bool alongX, float plane, float a0, float a1, bool poddasze, params Vector2[] drzwi)
     {
         float t = WawPrzegroda, y0 = poddasze ? WawPoddasze : WawPodloga;
         float Gora(float u) => poddasze ? SufitPoddasza(alongX ? u : plane, alongX ? plane : u) : WawSufit;
         var ciecia = new List<float> { a0, a1 };
+        // Use the same height for the opening, architrave and leaf. Check both outer
+        // edges of the trim and allow 3 cm clearance under the pitched roof.
+        float Swiatlo(Vector2 d) => Mathf.Min(Gora(d.x - .07f), Gora(d.y + .07f)) >= y0 + WawDrzwiH + .10f
+            ? WawDrzwiH : WawDrzwiSkosH;
         foreach (var d in drzwi) { ciecia.Add(d.x); ciecia.Add(d.y); }
         if (poddasze)
         {
@@ -291,8 +351,11 @@ public static partial class BraxClaudeOsiedle
         for (int i = 0; i + 1 < ciecia.Count; i++)
         {
             float u0 = ciecia[i], u1 = ciecia[i + 1]; if (u1 - u0 < .005f) continue;
-            bool otwor = false; foreach (var d in drzwi) if (u0 >= d.x - .001f && u1 <= d.y + .001f) otwor = true;
-            float dol = otwor ? y0 + WawDrzwiH : y0, g0 = Gora(u0), g1 = Gora(u1);
+            float dol = y0;
+            foreach (var d in drzwi)
+                if (u0 >= d.x - .001f && u1 <= d.y + .001f) dol = y0 + Swiatlo(d);
+            bool otwor = dol > y0;
+            float g0 = Gora(u0), g1 = Gora(u1);
             if (g0 <= dol + .005f && g1 <= dol + .005f) continue;
             foreach (float s in new[] { -t, t })
             {
@@ -302,10 +365,11 @@ public static partial class BraxClaudeOsiedle
             var up = Vector3.up; var nn = alongX ? Vector3.forward : Vector3.right;
             QuadN(wSciana, P(u0, g0, -t), P(u0, g0, t), P(u1, g1, t), P(u1, g1, -t), up);                 // the top edge
             if (otwor) QuadN(wSciana, P(u0, dol, -t), P(u0, dol, t), P(u1, dol, t), P(u1, dol, -t), -up);  // the lintel's underside
-            if (!otwor)
+            // Include the lintel above an open leaf and the solid wall above eye level.
+            float top = Mathf.Min(g0, g1);
+            if (top > dol + .02f)
             {
-                float k = Mathf.Min(Mathf.Min(g0, g1), y0 + 2.6f);
-                if (alongX) W.KolizjaMM(u0, u1, y0, k, plane - t, plane + t); else W.KolizjaMM(plane - t, plane + t, y0, k, u0, u1);
+                if (alongX) W.KolizjaMM(u0, u1, dol, top, plane - t, plane + t); else W.KolizjaMM(plane - t, plane + t, dol, top, u0, u1);
             }
         }
         // the ends and the doors' reveals
@@ -316,17 +380,17 @@ public static partial class BraxClaudeOsiedle
         }
         foreach (var d in drzwi)
         {
-            Futryna(alongX, plane, d.x, d.y, y0);
+            Futryna(alongX, plane, d.x, d.y, y0, Swiatlo(d));
             WawDrzwi++;
-            BraxChampionsInteriorDoor.Single("DOM_WAWEROW_DRZWI_" + WawDrzwi, "DOM WAWERÓW | drzwi " + WawDrzwi + " (dąb)", alongX, plane, d.x, d.y, y0, WawDrzwiH, wDab, wChrom, .045f);
+            BraxChampionsInteriorDoor.Single("DOM_WAWEROW_DRZWI_" + WawDrzwi, "DOM WAWERÓW | drzwi " + WawDrzwi + " (dąb)", alongX, plane, d.x, d.y, y0, Swiatlo(d), wDab, wChrom, .045f);
         }
     }
 
     /// <summary>a door's frame in a partition: the lining of its reveal (walnut, the partition's depth) and architraves 7 cm on
     /// both faces</summary>
-    static void Futryna(bool alongX, float plane, float a0, float a1, float y0)
+    static void Futryna(bool alongX, float plane, float a0, float a1, float y0, float h)
     {
-        float t = WawPrzegroda, top = y0 + WawDrzwiH;
+        float t = WawPrzegroda, top = y0 + h;
         void F(float u0, float u1, float yy0, float yy1, float n0, float n1)
         {
             if (alongX) W.MM(wOrzech, u0, u1, yy0, yy1, plane + n0, plane + n1); else W.MM(wOrzech, plane + n0, plane + n1, yy0, yy1, u0, u1);
@@ -345,10 +409,10 @@ public static partial class BraxClaudeOsiedle
         Przegroda(true, WawP1Z, WawP2X - WawPrzegroda, WawXi1, false, new Vector2(-28.6f, -27.4f));
         Przegroda(false, WawP2X, WawP1Z + WawPrzegroda, WawZi1, false);
         // the attic: A across the house (the landing | the bedrooms), B (the parents | the bathroom and the children), C (the
-        // children | the bathroom); every door and its architrave under the hipped ceiling (SufitPoddasza over the architrave's top 6.14: 6.20+)
-        Przegroda(true, WawAZ, WawXi0, WawXi1, true, new Vector2(-34.0f, -32.8f), new Vector2(-29.75f, -28.55f));
+        // children | the bathroom); every door and its architrave under the hipped ceiling (SufitPoddasza over the architrave with its own clearance)
+        Przegroda(true, WawAZ, WawXi0, WawXi1, true, new Vector2(-34.0f, -32.8f), new Vector2(-27.47f, -26.27f));
         Przegroda(false, WawBX, WawAZ + WawPrzegroda, WawZi1, true, new Vector2(62.9f, 64.1f));
-        Przegroda(true, WawCZ, WawBX + WawPrzegroda, WawXi1, true, new Vector2(-28.9f, -27.7f));
+        Przegroda(true, WawCZ, WawBX + WawPrzegroda, WawXi1, true, new Vector2(-27.47f, -26.27f));
     }
 
     // ---------------------------------------------------------------- a Poly Haven model of the city (real size)
@@ -388,6 +452,18 @@ public static partial class BraxClaudeOsiedle
         BraxKatalog.Tv(wCtx, wall, f, cale, obraz, false, "DOM WAWERÓW " + label); WawTelewizory++;
     }
 
+    // BraxKatalog.Place instances the mesh only. Chair and nightstand bodies are
+    // part of a larger template, so they need separate local collision volumes here.
+    static void WawSzafkiNocne(Vector3 nogi, Vector3 kierunek, float szerokosc)
+    {
+        var bok = Vector3.Cross(Vector3.up, kierunek);
+        foreach (int znak in new[] { -1, 1 })
+        {
+            var p = nogi - kierunek * 1.80f + bok * (znak * (.5f * szerokosc + .45f));
+            W.Kolizja(p + Vector3.up * .28f, new Vector3(.5f, .56f, .4f), Quaternion.LookRotation(kierunek));
+        }
+    }
+
     // ---------------------------------------------------------------- the ground floor
     static void Parter()
     {
@@ -398,7 +474,7 @@ public static partial class BraxClaudeOsiedle
         BraxKatalog.MediaUnit(wCtx, new Vector3(x0 + .43f, WawPodloga, 56.65f), Vector3.right, 1.8f, wOrzech, 55f, 1, "DOM WAWERÓW salon szafka RTV"); WawTelewizory++;
         BraxKatalog.Rug(wCtx, new Vector3(-32.4f, WawPodloga, 56.65f), Vector3.forward, 3.0f, 3.4f, true);
         BraxKatalog.Sofa(wCtx, new Vector3(-31.6f, y, 56.65f), Vector3.left, 2.4f, 0, "sofa");
-        BraxKatalog.CoffeeTable(wCtx, new Vector3(-32.65f, y, 56.65f), Vector3.left, 1.1f, .6f);
+        BraxKatalog.CoffeeTable(wCtx, new Vector3(-33.00f, y, 56.65f), Vector3.left, 1.1f, .6f);
         Fotel(new Vector3(-33.3f, y, 58.6f), 220f, "fotel w salonie");
         BraxKatalog.FloorLamp(wCtx, new Vector3(-31.1f, WawPodloga, 58.3f));
         ModelMiasta("ArenaLobby/potted_plant_02/potted_plant_02_1k.gltf", "roślina", new Vector3(x0 + .45f, WawPodloga, 55.3f), 30f);
@@ -406,6 +482,9 @@ public static partial class BraxClaudeOsiedle
         WawPokoje++;
         BraxKatalog.Kitchen(wCtx, new Vector3(x0, WawPodloga, 59.55f), Vector3.forward, Vector3.right, new[] { "lodowka", "zlew", "zmywarka", "plyta" }, wDab, wCzern, wMarmur, "DOM WAWERÓW kuchnia", true);
         BraxKatalog.DiningSet(wCtx, new Vector3(-32.4f, y, 62.55f), Vector3.back, "krzesło");
+        foreach (float xx in new[] { -32.82f, -31.98f })
+            foreach (float zz in new[] { 62.15f, 63.85f })
+                W.Kolizja(new Vector3(xx, y + .465f, zz), new Vector3(.47f, .93f, .50f), Quaternion.identity);
         Obraz(3, new Vector3(-34.4f, WawPodloga + 1.65f, z1), Vector3.back, 1.0f, .7f);
         Lampa(new Vector3(-32.4f, WawSufit, 63.0f), .9f, "nad stołem");
         // ---- the hall: a walnut bench under four hooks by the WC's wall
@@ -421,6 +500,7 @@ public static partial class BraxClaudeOsiedle
         Plytki(true, WawP1Z + WawPrzegroda, 1f, WawP2X + WawPrzegroda, x1, WawPodloga, new Vector2(-28.6f, -27.4f));
         Plytki(false, WawP2X + WawPrzegroda, 1f, WawP1Z + WawPrzegroda, z1, WawPodloga);
         BraxKatalog.WcPan(wCtx, new Vector3(WawP2X + WawPrzegroda + .008f, WawPodloga, 64.9f), Vector3.right);
+        W.KolizjaMM(-26.81f, -26.19f, WawPodloga + .40f, WawPodloga + .84f, WawP1Z + WawPrzegroda + .016f, WawP1Z + WawPrzegroda + .526f);
         BraxKatalog.Place(wCtx, "umywalka 0.6 dąb", cc => BraxKatalog.Vanity(cc, Vector3.zero, Vector3.forward, .6f, wDab, "umywalka"), new Vector3(-26.5f, WawPodloga, WawP1Z + WawPrzegroda + .016f), Vector3.forward, null);
     }
 
@@ -439,45 +519,51 @@ public static partial class BraxClaudeOsiedle
     // ---------------------------------------------------------------- the attic
     static void Poddasze()
     {
-        float y = WawPoddasze, yk = y + .012f, x0 = WawXi0 + WawOkladzina, x1 = WawXi1 - WawOkladzina, z1 = WawZi1 - WawOkladzina, t = WawPrzegroda;
+        float y = WawPoddasze, yk = y + .012f, x1 = WawXi1 - WawOkladzina, z1 = WawZi1 - WawOkladzina, t = WawPrzegroda;
         // ---- the landing and the family corner: a sofa facing the TV on partition A, a table, a rug, an armchair, a chest
         WawPokoje++;
         BraxKatalog.Rug(wCtx, new Vector3(-31.0f, y, 57.5f), Vector3.forward, 3.0f, 2.6f, false);
-        BraxKatalog.Sofa(wCtx, new Vector3(-31.0f, yk, 57.2f), Vector3.forward, 2.4f, 1, "sofa");             // its back clear of the chimney
-        BraxKatalog.CoffeeTable(wCtx, new Vector3(-31.0f, yk, 58.2f), Vector3.forward, 1.1f, .55f);
+        BraxKatalog.Sofa(wCtx, new Vector3(-31.0f, yk, 57.14f), Vector3.forward, 2.4f, 1, "sofa");             // its back clear of the chimney
+        BraxKatalog.CoffeeTable(wCtx, new Vector3(-31.0f, yk, 58.37f), Vector3.forward, 1.1f, .44f);
         Tv(new Vector3(-31.0f, y + 1.35f, WawAZ - t), Vector3.back, 55f, 2, "poddasze TV");
         Fotel(new Vector3(-33.4f, yk, 57.0f), 90f, "fotel na poddaszu");
-        BraxKatalog.Dresser(wCtx, new Vector3(-27.3f, y, WawAZ - t - .47f), Vector3.back, 1.2f, 3, 2, wOrzech, null, true, .82f, true, "komoda");
+        BraxKatalog.Dresser(wCtx, new Vector3(x1 - .47f, y, 56.7f), Vector3.left, 1.2f, 3, 2, wOrzech, null, true, .82f, true, "komoda");
         BraxKatalog.FloorLamp(wCtx, new Vector3(-33.2f, y, 55.6f));
         // ---- the parents' bedroom: the bed's head to the garden wall under its window, a wardrobe, a TV on B, a chest
         WawPokoje++;
         BraxKatalog.Rug(wCtx, new Vector3(-33.6f, y, 62.0f), Vector3.forward, 2.6f, 3.2f, true);
         BraxKatalog.Bed(wCtx, new Vector3(-33.05f, yk, 62.0f), Vector3.right, 1.8f, "łóżko");
+        WawSzafkiNocne(new Vector3(-33.05f, yk, 62.0f), Vector3.right, 1.8f);
         BraxKatalog.Wardrobe(wCtx, new Vector3(-31.7f, y, WawAZ + t + .6f), Vector3.forward, 1.8f, wDab, wOrzech, 2.2f, "szafa");
         Tv(new Vector3(WawBX - t, y + 1.3f, 62.0f), Vector3.left, 50f, 3, "sypialnia TV");
         BraxKatalog.Dresser(wCtx, new Vector3(-32.5f, y, z1 - .47f), Vector3.back, 1.6f, 3, 2, wOrzech, null, true, .82f, true, "komoda");
         Fotel(new Vector3(-31.2f, yk, 64.9f), 230f, "fotel w sypialni");
-        // ---- the children's bedroom: the bed's head to C, a TV on A, a chest on B, a print over the bed
+        // ---- children's bedroom. Leave one continuous corridor along the window
+        // side. The headboard and framed print share the solid wall, clear of both door swings.
         WawPokoje++;
-        BraxKatalog.Rug(wCtx, new Vector3(-27.7f, y, 61.2f), Vector3.forward, 2.4f, 2.4f, false);
-        BraxKatalog.Bed(wCtx, new Vector3(-27.7f, yk, 60.34f), Vector3.back, 1.6f, "łóżko");
-        Tv(new Vector3(-27.7f, y + 1.3f, WawAZ + t), Vector3.forward, 43f, 0, "pokój dzieci TV");
-        BraxKatalog.Dresser(wCtx, new Vector3(WawBX + t + .47f, y, 61.1f), Vector3.right, 1.0f, 3, 2, wDab, null, true, .82f, true, "komoda");
-        Obraz(5, new Vector3(-27.7f, y + 1.8f, WawCZ - t), Vector3.back, 1.2f, .6f);
-        // ---- the bathroom: tiles, a walk-in shower by the north wall, the WC on B, the vanity and a live mirror on C
+        BraxKatalog.Rug(wCtx, new Vector3(-28.50f, y, 60.95f), Vector3.forward, 2.4f, 2.4f, false);
+        BraxKatalog.Bed(wCtx, new Vector3(-27.63f, yk, 60.95f), Vector3.right, 1.6f, "łóżko");
+        WawSzafkiNocne(new Vector3(-27.63f, yk, 60.95f), Vector3.right, 1.6f);
+        Tv(new Vector3(x1, y + 1.3f, 61.10f), Vector3.left, 43f, 0, "pokój dzieci TV");
+        BraxKatalog.Dresser(wCtx, new Vector3(x1 - .47f, y, 60.95f), Vector3.left, 1.0f, 3, 2, wDab, null, true, .82f, true, "komoda");
+        Obraz(5, new Vector3(WawBX + t, y + 1.95f, 60.95f), Vector3.right, 1.2f, .6f);
+        // ---- the bathroom: shower by the north wall, WC on B, washbasin and mirror facing the shower
         WawPokoje++;
         W.MM(wPlytkiP, WawBX + t, x1, y, y + .004f, WawCZ + t, z1);
         Plytki(false, WawBX + t, 1f, WawCZ + t, z1, y, new Vector2(62.9f, 64.1f));
-        Plytki(true, WawCZ + t, 1f, WawBX + t, x1, y, new Vector2(-28.9f, -27.7f));
+        Plytki(true, WawCZ + t, 1f, WawBX + t, x1, y, new Vector2(-27.47f, -26.27f));
         Plytki(true, z1, -1f, WawBX + t, x1, y);
         BraxKatalog.WcPan(wCtx, new Vector3(WawBX + t + .008f, y, 65.0f), Vector3.right);
         W.MM(BraxKatalog.StoneDark, -28.4f, -27.2f, y + .004f, y + .02f, 64.55f, z1);                      // the shower's tray, flush
-        W.MM(wSzklo, -28.4f, -27.2f, y, y + 2.0f, 64.52f, 64.54f, true);
+        W.MM(wSzklo, -28.4f, -27.36f, y, y + 2.0f, 64.52f, 64.54f, true);
         W.MM(wSzklo, -28.43f, -28.41f, y, y + 2.0f, 64.55f, z1, true);
         W.Rura(wChrom, new Vector3(-27.8f, y + 2.1f, z1), new Vector3(-27.8f, y + 2.1f, 65.25f), .012f, 8);
         W.Walec(wChrom, new Vector3(-27.8f, y + 2.08f, 65.25f), .13f, .02f, 24);
-        BraxKatalog.Place(wCtx, "umywalka 0.8 dąb", cc => BraxKatalog.Vanity(cc, Vector3.zero, Vector3.forward, .8f, wDab, "umywalka"), new Vector3(-26.6f, y, WawCZ + t + .016f), Vector3.forward, null);
-        BraxChampionsMirror.Wall("DOM WAWERÓW łazienka lustro", new Vector3(-26.6f, y + 1.55f, WawCZ + t + .012f), Vector3.forward, .8f, .7f, wCzern);
+        // Tiled panel ends before the north window (z 64.4) and outside the door lining.
+        Plytki(false, x1, -1f, 63.30f, 64.35f, y);
+        W.KolizjaMM(x1 - .526f, x1 - .016f, y + .40f, y + .84f, 63.44f, 64.26f);
+        BraxKatalog.Place(wCtx, "umywalka 0.8 dąb", cc => BraxKatalog.Vanity(cc, Vector3.zero, Vector3.forward, .8f, wDab, "umywalka"), new Vector3(x1 - .016f, y, 63.85f), Vector3.left, null);
+        BraxChampionsMirror.Wall("DOM WAWERÓW łazienka lustro", new Vector3(x1 - .016f, y + 1.55f, 63.85f), Vector3.left, .8f, .7f, wCzern);
     }
 
     // ---------------------------------------------------------------- light

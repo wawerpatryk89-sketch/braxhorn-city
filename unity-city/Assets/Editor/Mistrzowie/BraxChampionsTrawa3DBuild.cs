@@ -37,12 +37,59 @@ public static class BraxChampionsTrawa3DBuild
     // a lawn: the lawn shader (not its blade mode), or any material painted with the same grass photo
     static bool Trawnik(Material m, Texture zdjecie)
     {
+        // Test the surface before a shared diffuse photo. The estate hill has its own shader
+        // and a Standard fallback when its local Grass004 maps are unavailable.
+        if (m && WykluczonaNawierzchnia.IsMatch(m.name)) return false;
+        if (m && ((m.shader && m.shader.name == "Braxhorn/OsiedleTrawa") || m.name == "Osiedle: trawnik std")) return true;
         if (!m) return false;
         if (m.shader && m.shader.name == "Braxhorn/ChampionsGrass") return !m.HasProperty("_Blade") || m.GetFloat("_Blade") < .5f;
         if (zdjecie && m.HasProperty("_MainTex") && m.GetTexture("_MainTex") == zdjecie) return true;
         string n = m.name;
         return n.EndsWith("willa_trawnik", StringComparison.Ordinal) || n.EndsWith("prom_planter_lawn", StringComparison.Ordinal) ||
                n.EndsWith("tower_lawn", StringComparison.Ordinal);
+    }
+
+    static readonly System.Text.RegularExpressions.Regex WykluczonaNawierzchnia =
+        new System.Text.RegularExpressions.Regex(
+            @"(?:^|[^\p{L}])(?:boisk|muraw|sport|kort|tenis|tennis|turf|pitch|court|asfalt|asphalt|jezdni|chodnik|podjazd|krawęż|krawez|ścież|sciez|paving|paver|kerb|parking)",
+            System.Text.RegularExpressions.RegexOptions.IgnoreCase | System.Text.RegularExpressions.RegexOptions.CultureInvariant);
+
+    // One shared material per lawn slot in the finished city. Leave the source assets and
+    // non-lawn submeshes alone. In a resumed scan lawnR is restored from the checkpoint.
+    static int WspolnePodloze(List<MeshRenderer> trawniki, Material grass, Texture zdjecie)
+    {
+        int slots = 0;
+        foreach (var r in trawniki)
+        {
+            var mats = r.sharedMaterials; bool changed = false;
+            for (int i = 0; i < mats.Length; i++)
+            {
+                if (mats[i] == grass || !Trawnik(mats[i], zdjecie)) continue;
+                mats[i] = grass; changed = true; slots++;
+            }
+            if (changed) { r.sharedMaterials = mats; EditorUtility.SetDirty(r); }
+        }
+        return slots;
+    }
+
+    // A playable field can be level with its lawn and have no baked floor mesh.
+    // BraxSportBoisko keeps world-space axes and half-extents, including rotated courts.
+    static int WykluczBoiska(Scene scene, BraxChampionsTrawa3DMaska maska)
+    {
+        int count = 0;
+        foreach (var b in All<BraxSportBoisko>(scene))
+        {
+            if (!b.isActiveAndEnabled || b.pol.x <= 0f || b.pol.y <= 0f) continue;
+            var os = new Vector3(b.osX.x, 0f, b.osX.z).normalized;
+            if (os.sqrMagnitude < .5f) os = Vector3.right;
+            var x = os * (b.pol.x + (b.gra == BraxSportBoisko.Gra.Nozna ? b.bramkaGl : 0f));
+            var z = new Vector3(-os.z, 0f, os.x) * b.pol.y;
+            var c = b.srodek + Vector3.up * .05f;
+            maska.Przeszkoda(c - x - z, c + x - z, c + x + z);
+            maska.Przeszkoda(c - x - z, c + x + z, c - x + z);
+            count++;
+        }
+        return count;
     }
 
     public static void Generate(Scene scene, Transform parent)
@@ -152,6 +199,7 @@ public static class BraxChampionsTrawa3DBuild
         }
         // 3. the soil under the trees: the lawn shader's own mask, read the way the shader samples it
         var maskTex = grass.GetTexture("_Mask") as Texture2D; Texture2D gleba = null;
+        int boiska = WykluczBoiska(scene, maska);
         if (maskTex)
         {
             string path = AssetDatabase.GetAssetPath(maskTex);
@@ -164,13 +212,24 @@ public static class BraxChampionsTrawa3DBuild
         if (gleba)
         {
             var rect = grass.GetVector("_MaskRect");
-            maska.Gleba((x, z) => gleba.GetPixelBilinear((x - rect.x) * rect.z, (z - rect.y) * rect.w).r > ZiemiaOd);
+            maska.Gleba((x, z) =>
+            {
+                float u = (x - rect.x) * rect.z, vMaski = (z - rect.y) * rect.w;
+                return u >= 0f && u <= 1f && vMaski >= 0f && vMaski <= 1f &&
+                       gleba.GetPixelBilinear(u, vMaski).r > ZiemiaOd;
+            });
         }
         else BraxBuildQuality.Warn("A1_TRAWA_3D_SOIL_MASK unreadable - grass may grow on the soil rings under the trees");
         maska.Zakoncz();
 
         // 4. the data, the clump, the material
         Directory.CreateDirectory(Output + "Meshes"); Directory.CreateDirectory(Output + "Materials");
+        if (maska.komorekTrawy == 0)
+        {
+            if (gleba) UnityEngine.Object.DestroyImmediate(gleba);
+            BraxBuildQuality.Warn("A1_TRAWA_3D_EMPTY no lawn cell left, previous detail retained");
+            return;
+        }
         var dane = ScriptableObject.CreateInstance<BraxChampionsTrawa3DDane>();
         int latki = maska.Zapisz(dane, out int pelne, out int czesciowe);
         string danePath = Output + "trawa3d_dane.asset"; AssetDatabase.DeleteAsset(danePath); AssetDatabase.CreateAsset(dane, danePath);
@@ -180,6 +239,8 @@ public static class BraxChampionsTrawa3DBuild
         string matPath = Output + "Materials/trawa3d_karta.mat"; AssetDatabase.DeleteAsset(matPath); AssetDatabase.CreateAsset(mat, matPath);
 
         // 5. the old blades go, the new grass comes
+        int podloza = WspolnePodloze(lawnR, grass, zdjecie);
+        Debug.Log("A1_TRAWA_MIASTO sharedGroundSlots=" + podloza + " sportsExcluded=" + boiska);
         int oldTufts = 0, oldObjects = 0;
         foreach (var c in All<BraxClaudeTrawa>(scene).ToList())
         {
@@ -187,9 +248,17 @@ public static class BraxChampionsTrawa3DBuild
             var g = c.gameObject; UnityEngine.Object.DestroyImmediate(c);
             if (g.transform.childCount == 0 && g.GetComponents<Component>().Length == 1) UnityEngine.Object.DestroyImmediate(g);
         }
-        var o = new GameObject("Miasto Mistrzow | trawa 3D (Poly Haven Grass Bermuda 01)");
-        if (parent) o.transform.SetParent(parent, false);
-        var draw = o.AddComponent<BraxChampionsTrawa3D>();
+        // Powtórna generacja w tej samej scenie nie ma zostawić drugiego rysownika.
+        const string nazwaTrawy = "Miasto Mistrzow | trawa 3D (Poly Haven Grass Bermuda 01)";
+        var poprzednie = All<BraxChampionsTrawa3D>(scene).Where(t => t.gameObject.name == nazwaTrawy).ToList();
+        var draw = poprzednie.FirstOrDefault();
+        if (!draw)
+        {
+            var o = new GameObject(nazwaTrawy);
+            if (parent) o.transform.SetParent(parent, false);
+            draw = o.AddComponent<BraxChampionsTrawa3D>();
+        }
+        for (int i = 1; i < poprzednie.Count; i++) UnityEngine.Object.DestroyImmediate(poprzednie[i]);
         draw.dane = dane; draw.siatka = mesh; draw.material = mat;
         draw.krok = Krok * K; draw.zasieg = Zasieg; draw.skalaMin = .85f; draw.skalaMax = 1.2f; draw.naKlatke = 8;
         EditorUtility.SetDirty(draw);

@@ -5,8 +5,7 @@
 // - kolor trawnika: te same plamy, suchsze miejsca i pasy koszenia co płaski trawnik (ChampionsGrass), liczone raz na kępę
 //   z jej nasady, więc z daleka trawa 3D przechodzi w płaski trawnik bez szwu;
 // - cień przy nasadzie (źdźbła zasłaniają się nawzajem), lekki wiatr na czubkach;
-// - z odległością kępy maleją w ziemię, każda na swojej odległości (rzadziej im dalej) — bez przeskoków i bez migotania
-//   (mipmapy karty zachowują pokrycie: BraxChampionsTrawaKartaImport).
+// - każda kępa ma stałą wysokość. Z odległością przerzedza się tylko pokrycie karty.
 Shader "Braxhorn/ChampionsTrawaKarta"
 {
     Properties
@@ -17,8 +16,7 @@ Shader "Braxhorn/ChampionsTrawaKarta"
         _Zasieg ("Zasięg (j. gry)", Float) = 15
         _Blisko ("Pełna gęstość do (j. gry)", Float) = 7
         _Pas ("Pas zaniku (j. gry)", Float) = 3
-        _Od ("Warstwa daleka: od (j. gry, 0 = warstwa gęsta)", Float) = 0
-        _OdDo ("Warstwa horyzontu: wyrasta do (j. gry, 0 = pasem _Pas od _Od)", Float) = 0
+        [HideInInspector] _Gotowosc ("Pokrycie po starcie", Range(0,1)) = 1
         _Nasada ("Cień przy nasadzie", Range(0,1)) = .55
         _NasadaPas ("Wysokość cienia (1 / część karty)", Float) = 1.6
         _Wiatr ("Wiatr: wychylenie czubka (j. gry)", Float) = .025
@@ -49,9 +47,9 @@ Shader "Braxhorn/ChampionsTrawaKarta"
         sampler2D _MainTex, _LawnTex;
         fixed4 _Color; float4 _Dry;
         float4 _GrassDistanceOrigin;
-        float _Zasieg, _Blisko, _Pas, _Od, _OdDo, _Nasada, _NasadaPas, _Wiatr, _Gloss;
+        float _Zasieg, _Blisko, _Pas, _Gotowosc, _Nasada, _NasadaPas, _Wiatr, _Gloss;
         float _MacroTile, _MacroMix, _MacroMean, _DryMix, _DryMean, _DryThr, _DryGain, _Stripe, _StripeMix;
-        struct Input { float2 uv_MainTex; float3 trawnik; };
+        struct Input { float2 uv_MainTex; float3 trawnik; float krycie; };
 
         // stały los kępy z miejsca jej nasady (bez sinusa: ten sam wynik na każdym telefonie)
         float Los(float2 p)
@@ -66,22 +64,17 @@ Shader "Braxhorn/ChampionsTrawaKarta"
             UNITY_INITIALIZE_OUTPUT(Input, o);
             float3 root = mul(unity_ObjectToWorld, float4(0, 0, 0, 1)).xyz;
             float los = Los(root.xz);
-            // zanik: kępa maleje w ziemię między swoim końcem a pasem przed nim; koniec od _Blisko+_Pas (rzadko) do _Zasieg
+            // Pokrycie zależy od jednej nasady dla całej kępy. Nie skaluj wierzchołków.
             float d = distance(root, lerp(_WorldSpaceCameraPos.xyz, _GrassDistanceOrigin.xyz, _GrassDistanceOrigin.w));
-            float koniec = lerp(_Zasieg, _Blisko + _Pas, los);
-            float f = saturate((koniec - d) / _Pas);
-            // 5.12: the sparse far layer (BraxChampionsTrawa3D) grows in past _Od over the same band - no line where it begins
-            // 7.12: the horizon layer grows in clump by clump between _Od and _OdDo (where the far layer thins out), not in one band
-            if (_Od > 0)
-            {
-                float pocz = _OdDo > _Od ? lerp(_Od, max(_Od, _OdDo - _Pas), frac(los * 7.31 + .37)) : _Od;
-                f *= saturate((d - pocz) / _Pas);
-            }
+            float szerokosc = max(.01, _Zasieg - _Blisko);
+            float poczatek = _Blisko + .20 * szerokosc * los;
+            float koniec = _Zasieg - .15 * szerokosc * (1.0 - los);
+            o.krycie = _Gotowosc * (1.0 - smoothstep(poczatek, koniec, d));
             // wiatr: czubki (wysokość^2), każda kępa w swojej fazie
             float t = v.texcoord.y * v.texcoord.y;
             float faza = _Time.y * 1.6 + los * 6.2832 + root.x * .21 + root.z * .17;
             v.vertex.xz += float2(sin(faza), sin(faza * .83 + 1.3)) * _Wiatr * t;
-            v.vertex.xyz *= f;
+
             // ton trawnika pod kępą: plamy, suchsze miejsca, pasy koszenia (jak ChampionsGrass, z mipmapy uśredniającej)
             float2 w = root.xz;
             float lum = dot(tex2Dlod(_LawnTex, float4(w / _MacroTile + float2(.37, .11), 0, 5)).rgb, float3(.3, .59, .11));
@@ -97,7 +90,10 @@ Shader "Braxhorn/ChampionsTrawaKarta"
             fixed4 k = tex2D(_MainTex, IN.uv_MainTex);
             float nasada = lerp(_Nasada, 1, saturate(IN.uv_MainTex.y * _NasadaPas));
             o.Albedo = k.rgb * _Color.rgb * IN.trawnik * nasada;
-            o.Alpha = k.a;
+            // Wzór związany z UV źdźbła, niezależny od klatki i ruchu ekranu.
+            float2 komorka = floor(IN.uv_MainTex * 192.0);
+            float prog = frac(komorka.x * .754877666 + komorka.y * .569840296);
+            o.Alpha = k.a * step(prog + .0001, IN.krycie);
             o.Metallic = 0;
             o.Smoothness = _Gloss;
             o.Occlusion = 1;

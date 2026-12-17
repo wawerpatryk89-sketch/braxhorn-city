@@ -69,15 +69,18 @@ public static partial class BraxKatalog
     public static GameObject Place(Ctx c, string key, System.Action<Ctx> build, Vector3 p, Vector3 f, Material colour, float scale = 1f, bool cloth = false)
     {
         Materials(); if (!Slot) Slot = S("colour_slot", new Color(1f, 0f, 1f), .5f, 0f);
-        if (!wzory.TryGetValue(key, out var parts))
+        // Wymiary są już w wierzchołkach. Wzór w metrach pod rodzicem o skali K
+        // nie może pochodzić z partii z wbudowaną skalą świata ani odwrotnie.
+        string wzor = c.unit == 1f ? key + " [1m]" : key;
+        if (!wzory.TryGetValue(wzor, out var parts))
         {
             var lm = new BraxChampionsMeshBatch();
             build(new Ctx { m = lm, root = c.root, cols = null, unit = c.unit, water = null, seat = null });   // a template: no colliders / seats / water
             var tmp = new GameObject("BraxKatalog wzory (tmp)");
-            var g = lm.Build(tmp.transform, "BraxKatalog wzór " + key, Folder, false, c.unit);
+            var g = lm.Build(tmp.transform, "BraxKatalog wzór " + wzor, Folder, false, c.unit);
             var list = new System.Collections.Generic.List<(Mesh, Material)>();
             foreach (var mf in g.GetComponentsInChildren<MeshFilter>(true)) { var mt = mf.GetComponent<MeshRenderer>().sharedMaterial; if (mt) mt.enableInstancing = true; list.Add((mf.sharedMesh, mt)); }
-            parts = list.ToArray(); wzory[key] = parts;
+            parts = list.ToArray(); wzory[wzor] = parts;
             Object.DestroyImmediate(tmp);
         }
         if (colour) { colour.enableInstancing = true; if (cloth) Cloth(colour); }

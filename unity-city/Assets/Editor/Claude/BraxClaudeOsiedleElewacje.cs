@@ -451,9 +451,91 @@ public static partial class BraxClaudeOsiedle
     }
 
     // ================= DOM RODZINY WAWERÓW (hak na końcu WawerHouse) =================
-    // Bryła i działka bez zmian. Opaski okien (jasny tynk), latarenki przy drzwiach i z tyłu, balkon od ogrodu (płyta na
-    // konsolach, balustrada z prętów jak przęsła płotu, drzwi balkonowe w ramie orzechowej). Szyby: „pokój za szybą”
-    // (WawerHouse — materiał Glass zamiast ciemnej tafli; zdjęcie 23:01: czarne prostokąty okien).
+    // Tylko zamieszkany dom w Mieście Mistrzów ma otwór w ścianie ogrodowej. Osiedle nadal korzysta z dekoracji.
+    const float WawBalkonZ0 = 57.75f, WawBalkonZ1 = 58.95f, WawBalkonY0 = 3.42f, WawBalkonY1 = 5.52f;
+
+    static void BalkonWawerMiasto(float x, float skraj, float z0, float z1, Material orzech, Material stal, Material tynk)
+    {
+        const float a = WawBalkonZ0, b = WawBalkonZ1, dol = WawBalkonY0, gora = WawBalkonY1;
+        const float srodek = (a + b) * .5f, grubosc = .25f, oblicowka = .012f;
+        float os = x + grubosc * .5f;
+
+        // BoxN rysuje płytę i pręty bez kolizji. Posadzka dochodzi do progu bez stopnia. Trzy ciągłe zapory
+        // leżą w obrysie balustrad. Od góry są wyższe od poręczy, jak przy otworze schodów w tym domu.
+        float dl = x - skraj, szer = z1 - z0, xm = (x + skraj) * .5f, zm = (z0 + z1) * .5f;
+        Collider(new Vector3(xm, dol - .085f, zm), new Vector3(dl, .17f, szer));
+        Collider(new Vector3(skraj + .02f, dol + 1.05f, zm), new Vector3(.04f, 2.1f, szer));
+        foreach (float z in new[] { z0, z1 })
+            Collider(new Vector3(xm, dol + 1.05f, z), new Vector3(dl, 2.1f, .04f));
+
+        // Ściana pod otworem ma własną kolizję do poziomu podłogi. Wpuść próg w ścianę i przykryj jej górną
+        // powierzchnię. Górna opaska musi zmieścić się pod podbitką na 5,54 m.
+        BoxN(orzech, x, x + grubosc, dol - .012f, dol + .003f, a, b);
+        BoxN(orzech, x - .044f, x, dol, gora, a - .060f, a);
+        BoxN(orzech, x - .044f, x, dol, gora, b, b + .060f);
+        BoxN(orzech, x, os, dol, gora, a, a + oblicowka);
+        BoxN(orzech, x, os, dol, gora, b - oblicowka, b);
+        BoxN(orzech, x - .044f, os, gora - oblicowka, gora, a + oblicowka, b - oblicowka);
+        foreach (float z in new[] { a - .085f, b + .085f })
+            BoxN(tynk, x - .032f, x, dol, gora, z - .025f, z + .025f);
+        BoxN(tynk, x - .032f, x, gora, gora + .014f, a - .11f, b + .11f);
+
+        // Dwa krótkie skrzydła zostawiają miejsce przy balustradzie również przy otwarciu na zewnątrz.
+        // Oś X drzwi biegnie w +Z domu, a oś Z wskazuje ogród. BraxCityDoor odchyla oba skrzydła od gracza.
+        var drzwi = new GameObject("DOM WAWERÓW | drzwi balkonowe (orzech)").transform;
+        drzwi.SetParent(root, false);
+        drzwi.localPosition = new Vector3(os, dol, srodek);
+        drzwi.localRotation = Quaternion.Euler(0f, -90f, 0f);
+        var szklo = GlassClear;
+        const float zawiasOdBoku = .050f, zaOsia = .028f, polGrubosci = .016f, polSzczeliny = .004f;
+        const float koniec = (b - a) * .5f - zawiasOdBoku - polSzczeliny;
+        const float dolL = dol + .010f, goraL = gora - .020f;
+        Transform Skrzydlo(float znak, string nazwa)
+        {
+            float hz = srodek - znak * ((b - a) * .5f - zawiasOdBoku);
+            var zawias = new GameObject("Zawias " + nazwa).transform;
+            zawias.SetParent(drzwi, false);
+            zawias.localPosition = new Vector3(hz - srodek, 0f, 0f);
+            var k = zawias.gameObject.AddComponent<BoxCollider>();
+            k.center = new Vector3(znak * (koniec - zaOsia) * .5f, (dolL + goraL) * .5f - dol, 0f);
+            k.size = new Vector3(koniec + zaOsia, goraL - dolL, 2f * polGrubosci);
+
+            // Flush zapisuje siatki we współrzędnych domu. Każde skrzydło ma własną partię z zachowanym
+            // początkiem w (0,0,0) pod zawiasem, a nie we wspólnej, nieruchomej partii elewacji.
+            string poprzednia = group;
+            group = "Wawer balkon " + nazwa;
+            try
+            {
+                Group(group).SetParent(zawias, true);
+                float poczatek = hz - znak * zaOsia, brzeg = hz + znak * koniec;
+                float szklo0 = hz + znak * .032f, szklo1 = brzeg - znak * .055f;
+                float front = os - polGrubosci, tyl = os + polGrubosci;
+                BoxN(orzech, front, tyl, dolL, goraL, poczatek, szklo0);
+                BoxN(orzech, front, tyl, dolL, goraL, szklo1, brzeg);
+                BoxN(orzech, front, tyl, dolL, dolL + .09f, szklo0, szklo1);
+                BoxN(orzech, front, tyl, goraL - .06f, goraL, szklo0, szklo1);
+                BoxN(szklo, os - .005f, os + .005f, dolL + .09f, goraL - .06f, szklo0, szklo1);
+                foreach (float strona in new[] { -1f, 1f })
+                {
+                    float baza = os + strona * .055f;
+                    BoxN(stal, os + strona * polGrubosci, baza, dol + 1.012f, dol + 1.032f, brzeg - znak * .039f, brzeg - znak * .019f);
+                    BoxN(stal, baza, os + strona * .075f, dol + 1.010f, dol + 1.034f, brzeg - znak * .146f, brzeg - znak * .017f);
+                }
+                var uchwyt = zawias.gameObject.AddComponent<BoxCollider>();
+                uchwyt.center = new Vector3(znak * (koniec - .0815f), 1.022f, 0f);
+                uchwyt.size = new Vector3(.129f, .024f, .15f);
+            }
+            finally { group = poprzednia; }
+            return zawias;
+        }
+        var skrzydla = new[] { Skrzydlo(1f, "lewe"), Skrzydlo(-1f, "prawe") };
+        var sterowanie = drzwi.gameObject.AddComponent<BraxCityDoor>();
+        sterowanie.id = "DOM_WAWEROW_DRZWI_BALKONOWE";
+        sterowanie.label = "DOM WAWERÓW | balkon od ogrodu";
+        sterowanie.leaves = skrzydla;
+        sterowanie.sides = new[] { 1f, -1f };
+    }
+
     static void ElewacjaWawer()
     {
         var g0 = group; string bud = "A dom Wawerów"; Grupa("Elewacje / " + bud, 140f);
@@ -484,13 +566,18 @@ public static partial class BraxClaudeOsiedle
         foreach (float zz in new[] { bz0, bz1 }) BoxN(bars, bx, x0, by + .96f, by + 1.0f, zz - .02f, zz + .02f, false);
         for (float z = bz0 + .06f; z < bz1 - .03f; z += .12f) BoxN(bars, bx + .008f, bx + .032f, by, by + .96f, z - .012f, z + .012f, false);
         foreach (float zz in new[] { bz0, bz1 }) for (float x = bx + .1f; x < x0 - .05f; x += .12f) BoxN(bars, x - .012f, x + .012f, by, by + .96f, zz - .012f, zz + .012f, false);
-        // drzwi balkonowe: rama orzech, szyba „pokój za szybą”, próg
-        const float dz0 = 58.6f, dz1 = 59.6f, dy0 = by + .02f, dy1 = 5.3f;
-        BoxN(brown, x0 - .05f, x0, dy0, dy1 + .07f, dz0 - .07f, dz0); BoxN(brown, x0 - .05f, x0, dy0, dy1 + .07f, dz1, dz1 + .07f);
-        BoxN(brown, x0 - .05f, x0, dy1, dy1 + .07f, dz0, dz1); BoxN(brown, x0 - .05f, x0, dy0, dy0 + .08f, dz0, dz1);
-        BoxN(Glass, x0 - .03f, x0 - .01f, dy0 + .08f, dy1, dz0, dz1, false);
-        BoxN(brown, x0 - .045f, x0 - .03f, dy0 + .08f, dy1, (dz0 + dz1) * .5f - .03f, (dz0 + dz1) * .5f + .03f, false);
-        Opaska(new Vector3(x0, (dy0 + dy1) * .5f + .03f, (dz0 + dz1) * .5f), L, dz1 - dz0 + .14f, dy1 - dy0 + .07f, opaska);
+        if (przenosinyDoMiasta)
+            BalkonWawerMiasto(x0, bx, bz0, bz1, brown, bars, opaska);
+        else
+        {
+            // Dawna elewacja nieużytkowego domu na Osiedlu.
+            const float dz0 = 58.6f, dz1 = 59.6f, dy0 = by + .02f, dy1 = 5.3f;
+            BoxN(brown, x0 - .05f, x0, dy0, dy1 + .07f, dz0 - .07f, dz0); BoxN(brown, x0 - .05f, x0, dy0, dy1 + .07f, dz1, dz1 + .07f);
+            BoxN(brown, x0 - .05f, x0, dy1, dy1 + .07f, dz0, dz1); BoxN(brown, x0 - .05f, x0, dy0, dy0 + .08f, dz0, dz1);
+            BoxN(Glass, x0 - .03f, x0 - .01f, dy0 + .08f, dy1, dz0, dz1, false);
+            BoxN(brown, x0 - .045f, x0 - .03f, dy0 + .08f, dy1, (dz0 + dz1) * .5f - .03f, (dz0 + dz1) * .5f + .03f, false);
+            Opaska(new Vector3(x0, (dy0 + dy1) * .5f + .03f, (dz0 + dz1) * .5f), L, dz1 - dz0 + .14f, dy1 - dy0 + .07f, opaska);
+        }
         nadGlowa.Add(("balkon domu Wawerów", new Bounds(new Vector3(x0 - .62f, by + .3f, (bz0 + bz1) * .5f), new Vector3(1.3f, 1.4f, bz1 - bz0 + .1f))));
         // latarenki: przy drzwiach (pod daszkiem ganku, nad tabliczką) i z tyłu pod balkonem
         GrupaDrobna(bud, new Vector3(x1, 0, 60.5f));

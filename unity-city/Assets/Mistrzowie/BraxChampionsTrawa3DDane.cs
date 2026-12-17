@@ -45,6 +45,18 @@ public class BraxChampionsTrawa3DDane : ScriptableObject
         float s = kawalek / n;
         uint ziarno = Hash((uint)k * 2654435761u ^ (uint)Mathf.RoundToInt(y * 100f) * 40503u);
         for (int gz = 0; gz < n; gz++)
+        {
+            // Na stoku pojedyncza wysokość zajmuje zwykle jeden wiersz maski.
+            // Sprawdź wszystkie wiersze mogące zawierać losowy punkt tego pasa, także na granicy.
+            int o = latkaBity[latka];
+            if (o >= 0)
+            {
+                int od = Mathf.Max(0, (int)(gz * s / kom) - 1);
+                int doWiersza = Mathf.Min(Komorek - 1, (int)((gz + 1) * s / kom));
+                int a = o + od * 4, b = o + (doWiersza + 1) * 4;
+                while (a < b && bity[a] == 0) a++;
+                if (a == b) continue;
+            }
             for (int gx = 0; gx < n; gx++)
             {
                 uint h = Hash(ziarno + (uint)(gz * n + gx) * 747796405u);
@@ -58,5 +70,6 @@ public class BraxChampionsTrawa3DDane : ScriptableObject
                 float tx = ((h >> 20) & 63u) / 63f * 10f - 5f, tz = ((h2 >> 26) & 63u) / 63f * 10f - 5f;
                 wynik.Add(Matrix4x4.TRS(new Vector3(bx + x, y - .01f, bz + z), Quaternion.Euler(tx, yaw, tz), new Vector3(sc, sc * wys, sc)));
             }
+        }
     }
 }

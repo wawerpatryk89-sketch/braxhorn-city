@@ -82,7 +82,13 @@ public static partial class BraxKatalog
     }
     /// <summary>A coffee table: walnut top, black steel frame, oak shelf (L x Wd, 42 cm).</summary>
     public static void CoffeeTable(Ctx c, Vector3 p, Vector3 f, float L = 1.1f, float Wd = .6f)
-    { HomeMaterials(); Place(c, "stolik kawowy", cc => CoffeeMesh(cc, L, Wd), p, f, null); ColAt(c, p, f, -L * .5f, L * .5f, 0f, Wd, .42f, "stolik"); }
+    {
+        HomeMaterials();
+        // Dwa piętra mogą korzystać z różnych wymiarów. Siatka i kolizja muszą mieć ten sam obrys.
+        string key = "stolik kawowy " + Mathf.RoundToInt(1000f * L) + "x" + Mathf.RoundToInt(1000f * Wd);
+        Place(c, key, cc => CoffeeMesh(cc, L, Wd), p, f, null);
+        ColAt(c, p, f, -L * .5f, L * .5f, 0f, Wd, .42f, "stolik");
+    }
     static void ChairMesh(Ctx c, HF k, Material seat, Material wood)
     {
         c.m.RoundedBox(wood, k.P(0f, .425f, .23f), new Vector3(.46f, .045f, .44f), .012f, k.rot, 1);

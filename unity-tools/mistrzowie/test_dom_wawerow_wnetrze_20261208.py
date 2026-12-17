@@ -33,6 +33,8 @@ X0, X1, Z0, Z1, T = c("WawX0"), c("WawX1"), c("WawZ0"), c("WawZ1"), c("WawT")
 XI0, XI1, ZI0, ZI1, XM = X0 + T, X1 - T, Z0 + T, Z1 - T, (X0 + X1) / 2
 FY, CG, FA, KN = c("WawPodloga"), c("WawSufit"), c("WawPoddasze"), c("WawKolanowa")
 DH = c("WawDrzwiH")
+K = BRAX / 1.80
+DHS = c("WawDrzwiSkosH")
 SX0, SZ0, SZ1, ST = c("WawSchodyX0"), c("WawSchodyZ0"), c("WawSchodyZ1"), c("WawStopien")
 NST = int(re.search(r"public const int WawStopnie = (\d+);", WN).group(1))
 SX1 = SX0 - NST * ST
@@ -96,7 +98,7 @@ class Sciany(unittest.TestCase):
             self.assertIn("%g" % z, HOUSE)
 
     def test_sciany_bez_dziur_i_nakladek(self):
-        for a0, a1, otw in ((Z0, Z1, otwory(vecs("WawOknaFront")) + otwory([(61.55, 1.2, 1.7, 2.6)])), (Z0, Z1, otwory(vecs("WawOknaTyl"))), (XI0, XI1, otwory(vecs("WawOknaPolnoc")))):
+        for a0, a1, otw in ((Z0, Z1, otwory(vecs("WawOknaFront")) + otwory([(61.55, 1.2, 1.7, 2.6)])), (Z0, Z1, otwory(vecs("WawOknaTyl")) + [(57.75, 58.95, 3.42, 5.52)]), (XI0, XI1, otwory(vecs("WawOknaPolnoc")))):
             czesci = pelne(a0, a1, .4, 5.6, otw)
             pole = sum((u1 - u0) * (y1 - y0) for u0, u1, y0, y1 in czesci)
             dziury = sum((o[1] - o[0]) * (o[3] - o[2]) for o in otw)
@@ -105,6 +107,12 @@ class Sciany(unittest.TestCase):
                 for o in otw:
                     self.assertFalse(u0 < o[1] - 1e-6 and u1 > o[0] + 1e-6 and y0 < o[3] - 1e-6 and y1 > o[2] + 1e-6, ((u0, u1, y0, y1), o))
         self.assertIn("ScianyWawerow(peach);", HOUSE)
+        self.assertIn("WawBalkonZ0 = 57.75f, WawBalkonZ1 = 58.95f, WawBalkonY0 = 3.42f, WawBalkonY1 = 5.52f;", ELEW)
+        self.assertIn("WawSciana1, WawOtworyOgrodu()", WN)
+        self.assertIn("Pasy(false, WawXi0, 1f, WawZi0, WawZi1, WawOtworyOgrodu());", WN)
+        self.assertIn("foreach (var o in Otwory(WawOknaTyl)) Collider(", WN)
+        self.assertNotIn("foreach (var o in WawOtworyOgrodu()) Collider(", WN)
+        self.assertGreater((5.52 - 3.42 - .012) * K, BRAX + .30)
         self.assertNotIn("BoxMinMax(peach, x0, x1, yb + .1f, yE, z0, z1, true);", HOUSE)
         # the door's opening: 1.2 x 2.6 m on the threshold (0.4), its middle on the drive's axis
         self.assertIn("public static readonly Vector4 WawDrzwiFront = new Vector4(61.55f, 1.2f, WawSciana0 + 1.3f, 2.6f);", WN)
@@ -141,9 +149,12 @@ class Sciany(unittest.TestCase):
         self.assertGreater(ktop, max(sufit(x, z) for x in (-31.91, -31.19) for z in (55.19, 55.91)))
         self.assertLess(ktop - min(dach(x, z) for x in (-31.9, -31.2) for z in (55.2, 55.9)), .05)
         self.assertGreater(min(dach(x, z) for x in (-31.9, -31.2) for z in (55.2, 55.9)), stopa)
-        # the family corner's sofa (back at z 56.22) clear of the stack (55.91)
-        self.assertIn('BraxKatalog.Sofa(wCtx, new Vector3(-31.0f, yk, 57.2f), Vector3.forward, 2.4f, 1, "sofa");', WN)
-        self.assertGreater(57.2 - .98, 55.91 + .2)
+        # the family corner's sofa (back at z 56.16) clear of the stack (55.91)
+        self.assertIn('BraxKatalog.Sofa(wCtx, new Vector3(-31.0f, yk, 57.14f), Vector3.forward, 2.4f, 1, "sofa");', WN)
+        self.assertGreater(57.14 - .98, 55.91 + .2)
+        self.assertIn('BraxKatalog.CoffeeTable(wCtx, new Vector3(-31.0f, yk, 58.37f), Vector3.forward, 1.1f, .44f);', WN)
+        self.assertGreater(58.37 - .44 - 57.14, .78)
+        self.assertGreater(59.16 - 58.37, .78)
 
     def test_sufit_poddasza_pod_dachem(self):
         for i in range(41):
@@ -168,32 +179,63 @@ class Wnetrze(unittest.TestCase):
         for i in range(NST):                                                # every step's head under the attic's ceiling
             x = SX0 - (i + .5) * ST
             self.assertGreater(sufit(x, (SZ0 + SZ1) / 2), FY + (i + 1) * r + BRAX + .2)
-        self.assertIn("W.Rampa(new Vector3(WawSchodyX1, WawPoddasze, zm), new Vector3(WawSchodyX0, WawPodloga, zm), z1 - z0);", WN)
-        self.assertIn('W.Kolizja(srodek + Vector3.up * 1.05f, new Vector3(len, 2.1f, .1f), q);', WN)      # Brax jumps 1.1 m
+        self.assertIn("new Vector3(z1 - z0, .12f, Vector3.Distance(hi, low)), ramp);", WN)
+        self.assertNotIn("new Vector3(len, 2.1f, .1f), q", WN)
+        self.assertIn("W.KolizjaMM(xb - WawStopien, xb, yb, yb + rise / WawStopnie + 2.1f, z1 - .03f, z1 + .07f);", WN)
+        self.assertIn("Plyta(wDeski, WawPoddasze - .02f, WawPoddasze, true);", WN)
+        self.assertGreater((SX1 - XI0 - .015) * K, 1.40)
+        self.assertLess(math.degrees(math.atan2(FA - FY, SX0 - SX1)), 48)
+        self.assertLess(r * K, .36)
+
+    def test_kolizje_skosow(self):
+        self.assertIn("shell.AddComponent<MeshCollider>().sharedMesh = mesh;", WN)
+        points = [(XI0, ZI0), (XI1, ZI0), (XI1, ZI1), (XI0, ZI1), (XM, ZI0 + 4.75), (XM, ZI1 - 4.75)]
+        self.assertIn("mesh.vertices = new[] { A, B, C, D, R0, R1 };", WN)
+        ii = [int(i) for i in re.search(r"mesh.triangles = new\[\] \{ ([0-9, ]+) \}", WN).group(1).split(",")]
+        self.assertEqual(len(ii),18)
+        area = 0
+        for a,b,c in zip(ii[::3], ii[1::3], ii[2::3]):
+            x,z = points[a]
+            u,v = points[b]
+            m,n = points[c]
+            proj = (u-x)*(n-z) - (m-x)*(v-z)
+            self.assertGreater(proj,0)  # interior-facing downward normal
+            area += .5*proj
+            self.assertAlmostEqual(sufit((x+u+m)/3,(z+v+n)/3), (sufit(x,z)+sufit(u,v)+sufit(m,n))/3)
+        self.assertAlmostEqual(area, (XI1-XI0)*(ZI1-ZI0))
 
     def test_drzwi_poddasza_pod_skosem(self):
         body = WN.split("static void Przegrody()", 1)[1].split("static GameObject ModelMiasta", 1)[0]
         calls = re.findall(r"Przegroda\((true|false), (Waw\w+), [^;]*?, (true|false)((?:, new Vector2\(-?[0-9.]+f, -?[0-9.]+f\))*)\);", body)
         self.assertEqual(len(calls), 5)
         n = 0
+        skosy = 0
         for along_x, plane, attic, doors in calls:
             p = {"WawP1Z": 63.6, "WawP2X": -29.3, "WawAZ": 59.3, "WawBX": -29.9, "WawCZ": 62.6}[plane]
             self.assertIn("const float WawP1Z = 63.6f, WawP2X = -29.3f, WawAZ = 59.3f, WawBX = -29.9f, WawCZ = 62.6f;", WN)
             for d0, d1 in re.findall(r"new Vector2\((-?[0-9.]+)f, (-?[0-9.]+)f\)", doors):
                 d0, d1 = float(d0), float(d1); n += 1
                 self.assertGreaterEqual(d1 - d0, 1.2 - 1e-6)
-                top = (FA if attic == "true" else FY) + DH + .07                # the architrave's top
+                low = (FA if attic == "true" else FY)
+                is_low = (d0,d1)==(-27.47,-26.27)
+                skosy += int(is_low)
+                height = DHS if is_low else DH
+                top = low + height + .07
                 for u in (d0 - .07, d1 + .07):
                     x, z = (u, p) if along_x == "true" else (p, u)
                     ceil = sufit(x, z) if attic == "true" else CG
                     self.assertGreater(ceil, top + .03, (plane, d0, d1))
-                self.assertGreater(DH, BRAX + .3)
+                self.assertGreater((height - .012) * K, BRAX + .3)
         self.assertEqual(n, 5)
+        self.assertEqual(skosy, 2)
+        self.assertIn("Futryna(alongX, plane, d.x, d.y, y0, Swiatlo(d));", WN)
+        self.assertIn("dol = y0 + Swiatlo(d);", WN)
+        self.assertIn("d.y, y0, Swiatlo(d), wDab", WN)
 
     def test_pokoje_i_rzeczy(self):
         for piece in ('BraxKatalog.MediaUnit(wCtx,', 'BraxKatalog.Kitchen(wCtx,', 'BraxKatalog.DiningSet(wCtx,', 'BraxKatalog.WcPan(wCtx,',
                       'BraxKatalog.Bed(wCtx, new Vector3(-33.05f, yk, 62.0f), Vector3.right, 1.8f, "łóżko");',
-                      'BraxKatalog.Bed(wCtx, new Vector3(-27.7f, yk, 60.34f), Vector3.back, 1.6f, "łóżko");',
+                      'BraxKatalog.Bed(wCtx, new Vector3(-27.63f, yk, 60.95f), Vector3.right, 1.6f, "łóżko");',
                       'BraxKatalog.Wardrobe(wCtx,', 'BraxChampionsMirror.Wall("DOM WAWERÓW łazienka lustro"'):
             self.assertIn(piece, WN)
         self.assertEqual(WN.count("WawPokoje++;"), 7)                        # living, kitchen, WC; landing, parents, children, bathroom
@@ -204,13 +246,15 @@ class Wnetrze(unittest.TestCase):
         # beds to lie on, every seat counted
         self.assertIn("seat = (p, f, l) => { W.Siedzisko(p, f, l, BraxKatalog.Lezy(l)); WawSiedziska++; }", WN)
         # the furniture under the hipped ceiling: the parents' wardrobe (2.2 m), the chests by the knee walls (0.82 m)
-        for x0, x1, z0, z1, h in ((-32.6, -30.8, 59.36, 59.96, 2.2), (-33.3, -31.7, 65.265, 65.735, .82), (-27.9, -26.7, 58.77, 59.24, .82), (-29.84, -29.37, 60.6, 61.6, .82)):
+        for x0, x1, z0, z1, h in ((-32.6, -30.8, 59.36, 59.96, 2.2), (-33.3, -31.7, 65.265, 65.735, .82), (-26.235, -25.785, 56.1, 57.3, .82), (-26.235, -25.785, 60.45, 61.45, .82)):
             for x in (x0, x1):
                 for z in (z0, z1):
                     self.assertGreater(sufit(x, z), FA + h + .02, (x, z))
         # the shower's glass (2.0 m) by the north knee wall
         self.assertGreater(sufit(-27.2, ZI1 - .015) - FA, 2.0)
-        self.assertIn("W.MM(wSzklo, -28.4f, -27.2f, y, y + 2.0f, 64.52f, 64.54f, true);", WN)
+        self.assertIn("W.MM(wSzklo, -28.4f, -27.36f, y, y + 2.0f, 64.52f, 64.54f, true);", WN)
+        self.assertGreater((27.36 - 26.87)*K - .385, .20)
+        self.assertGreater(sufit(-27.36, ZI1 - .015) - FA, 2.0)
 
     def test_materialy_wnetrza_prawdziwe(self):
         body = WN.split("static void WMaterialy()", 1)[1].split("static void WnetrzeWawerow()", 1)[0]
@@ -228,17 +272,21 @@ class Wnetrze(unittest.TestCase):
 
 
 class Dzialka(unittest.TestCase):
-    def test_trawa_3d_i_kwiaty_na_plateau(self):
-        self.assertIn('Guard("trawa 3D na wzgórzu Wawerów", () => GrassField(-wW + .4f, wW - .4f, zB + .4f, zD - .4f));', HILL)
+    def test_maska_i_kwiaty_na_plateau(self):
+        self.assertIn('Guard("maska ziemi przy domu Wawerów", () => BuildSoilMask());', HILL)
+        self.assertNotIn("GrassField(", HILL)
         self.assertIn('Guard("kwiaty na wzgórzu Wawerów", () => FlowerPatches(-wW + .4f, wW - .4f, zB + .4f, zD - .4f));', HILL)
         # the house (built as a part of its own, after the hill) is kept clear: its walls in the hill's frame
         drzwi = float(re.search(r"WawerDrzwiZ = ([0-9.]+)f", DOM).group(1)); front = float(re.search(r"DomFrontZ = ([0-9.]+)f", DOM).group(1))
         self.assertAlmostEqual(52 - drzwi, -9.55, places=6); self.assertAlmostEqual(66 - drzwi, 4.45, places=6)
-        self.assertIn("public const float DomX0 = 52f - WawerDrzwiZ - .1f, DomX1 = 66f - WawerDrzwiZ + .1f, DomTylZ = DomFrontZ + 10f;", DOM)
-        self.assertIn("Hard(DomX0, DomX1, GanekZ - .9f, DomTylZ + 1.4f);", HILL)
-        ganek = float(re.search(r"GanekZ = ([0-9.]+)f", DOM).group(1))
-        self.assertLess(ganek - .9, front - 1.9)                             # the porch (estate x -25.5..-23.6) is inside
-        self.assertGreater(front + 10 + 1.4, front + 10 + 1.25)              # and the garden balcony (1.25 m)
+        self.assertIn("public static float DomX0 => (52f - WawerDrzwiZ - .1f) * K;", DOM)
+        self.assertIn("public static float DomX1 => (66f - WawerDrzwiZ + .1f) * K;", DOM)
+        self.assertIn("public static float DomTylZ => DomFrontZ + 10f * K;", DOM)
+        self.assertIn("Hard(DomX0, DomX1, GanekZ - .9f, DomTylZ + 1.4f * K);", HILL)
+        self.assertIn("public static float GanekZ => DomFrontZ - 1.5f * K;", DOM)
+        ganek = front - 1.5*K
+        self.assertLess(ganek - .9, front - 1.9*K)
+        self.assertGreater(front + (10 + 1.4)*K, front + (10 + 1.25)*K)
 
 
 if __name__ == "__main__":

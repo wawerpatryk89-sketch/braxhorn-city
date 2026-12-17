@@ -97,11 +97,13 @@ class Shader(unittest.TestCase):
         self.assertNotIn("addshadow", SHADER)
         self.assertNotIn("o.Normal", SHADER)                                      # the clump's up normal: lit as the lawn
 
-    def test_fades_into_the_ground_without_popping(self):
-        self.assertIn("float koniec = lerp(_Zasieg, _Blisko + _Pas, los);", SHADER)
-        self.assertIn("float f = saturate((koniec - d) / _Pas);", SHADER)
-        self.assertIn("v.vertex.xyz *= f;", SHADER)
-        self.assertNotIn("sin(dot(", SHADER)                                      # a stable hash, the same on every phone
+    def test_grass_keeps_its_full_height(self):
+        self.assertNotIn("v.vertex.xyz *= f;", SHADER)
+        self.assertIn("1.0 - smoothstep(poczatek, koniec, d)", SHADER)
+        self.assertIn("float2 komorka = floor(IN.uv_MainTex", SHADER)
+        self.assertIn("step(prog + .0001, IN.krycie)", SHADER)
+        self.assertNotIn("sin(dot(", SHADER)
+        self.assertNotIn("v.vertex.y *=", SHADER)
 
     def test_the_lawns_own_tone(self):
         for p in ("_MacroTile", "_MacroMix", "_MacroMean", "_DryMix", "_DryMean", "_DryThr", "_DryGain", "_Stripe", "_StripeMix"):
@@ -136,165 +138,137 @@ class Rozmiary(unittest.TestCase):
 class Rysowanie(unittest.TestCase):
     def test_main_camera_only_no_shadows_batches_of_1023(self):
         self.assertIn("[DefaultExecutionOrder(10000)]", DRAW)
-        self.assertIn("Graphics.DrawMeshInstanced(siatka, 0, material, arr, arr.Length, mpb, ShadowCastingMode.Off, true, warstwa, cam, LightProbeUsage.Off);", DRAW)
-        self.assertIn("int n = Mathf.Min(1023, bufor.Count - p * 1023);", DRAW)
+        self.assertIn("Graphics.DrawMeshInstanced(siatka, 0, material, zbior[j], ile[j], mpb[j], ShadowCastingMode.Off, true, gameObject.layer, cam, LightProbeUsage.Off);", DRAW)
+        self.assertIn("zbior[i] = new Matrix4x4[1023];", DRAW)
+        self.assertIn("if (ile[j] == zbior[j].Length) Wyslij(j, cam);", DRAW)
 
-    def test_never_stalls_a_frame(self):
-        self.assertIn("if (nowe >= naKlatke) continue;", DRAW)
-        self.assertIn("draw.naKlatke = 8;", BUILD)
-        self.assertIn("if (dx * dx + dy * dy + dz * dz > zw * zw) { porcje[l] = null; zrobione.RemoveAt(i); }", DRAW)
+    def test_bounded_nearest_first(self):
+        self.assertIn("int nowe = Mathf.Min(braki.Count, Mathf.Max(1, naKlatke));", DRAW)
+        self.assertIn("braki.Sort();", DRAW)
+        self.assertIn("int r = d2.CompareTo(b.d2);", DRAW)
+        self.assertIn("if (wolne.Count < 96) wolne.Push(f);", DRAW)
+        self.assertLess(DRAW.index("Przygotuj(braki[i].klucz, kaw)"), DRAW.index("GeometryUtility.CalculateFrustumPlanes"))
 
-    def test_holds_30_fps(self):
+    def test_one_budget_per_piece_not_per_elevation(self):
+        self.assertIn("mapa[k] = f; gotowe.Add(f);", DRAW)
+        self.assertIn("l < dane.Latek && dane.latkaKawalek[l] == k", DRAW)
+        self.assertEqual(DRAW.count("dane.Kepy("), 1)
+        self.assertIn("if (pierwsza[k] < 0 || mapa[k] != null) continue;", DRAW)
+
+    def test_automatic_density(self):
         self.assertIn("case BraxGrafika.Tryb.Niska: return Mathf.Min(zasieg, 9f);", DRAW)
         self.assertIn("case BraxGrafika.Tryb.Srednia: return Mathf.Min(zasieg, 12f);", DRAW)
         self.assertIn("if (wolno > 2f) { cel = Mathf.Max(zasiegMin, cel - 3f); wolno = 0f; }", DRAW)
-        self.assertIn("biezacyZasieg = Mathf.MoveTowards(biezacyZasieg, cel, 1.5f * Mathf.Min(dt, .1f));", DRAW)   # glides, no pop
-        self.assertIn("mpb.SetFloat(IdZasieg, biezacyZasieg);", DRAW)             # the shared material is never changed
+        self.assertIn("biezacyZasieg = Mathf.MoveTowards(biezacyZasieg, cel, 1.5f * Mathf.Min(dt, .1f));", DRAW)
+        self.assertIn("mpb[j].SetFloat(IdZasieg, koniec);", DRAW)
 
     def test_clumps_are_always_the_same(self):
         self.assertNotIn("Random", DANE)
         self.assertNotIn("Time.", DANE)
         self.assertIn("wynik.Add(Matrix4x4.TRS(new Vector3(bx + x, y - .01f, bz + z), Quaternion.Euler(tx, yaw, tz), new Vector3(sc, sc * wys, sc)));", DANE)
+        self.assertIn("if (a == b) continue;", DANE)
 
+    def test_no_rotated_copies(self):
+        self.assertNotIn("ZrobHoryzont(", DRAW)
+        self.assertNotIn("ZrobDaleki(", DRAW)
+        self.assertNotIn("Matrix4x4.TRS(", DRAW)
+        self.assertIn("f.kepy[indeks[Pula(k, i)]++] = bufor[i]", DRAW)
+        self.assertEqual(DRAW.count("Graphics.DrawMeshInstanced("), 1)
 
-class DalekaWarstwa(unittest.TestCase):
-    """5.12 (owner, APK 88: "trawa to się rysuje parę metrów przede mną"): a sparse, larger far layer past the dense one."""
+    def test_every_root_once(self):
+        self.assertIn("return h < 1u ? 0 : h < 2u ? 1 : h < 4u ? 2 : h < 8u ? 3 : h < 16u ? 4 : 5;", DRAW)
+        self.assertIn("uint)i)) & 31u;", DRAW)
+        buckets = [sum(h>=n for n in (1,2,4,8,16)) for h in range(32)]
+        self.assertEqual([buckets.count(j) for j in range(6)], [1,1,2,4,8,16])
+        for n in (0,1,31,784,2049):
+            groups=np.array([buckets[i%32] for i in range(n)],dtype=int)
+            end=np.cumsum(np.bincount(groups,minlength=6))
+            cursor=np.r_[0,end[:-1]]
+            order=[None]*n
+            for i,j in enumerate(groups):
+                self.assertIsNone(order[cursor[j]])
+                order[cursor[j]]=i
+                cursor[j]+=1
+            self.assertEqual(sorted(order), list(range(n)))
 
-    def mnoznik(self, tryb):
-        body = DRAW[DRAW.index("static float MnoznikDaleki()"):]
-        if tryb == "Wysoka": return float(re.search(r"default: return ([\d.]+)f;", body).group(1))
-        return float(re.search(r"case BraxGrafika\.Tryb\." + tryb + r": return ([\d.]+)f;\n", body).group(1))
-
-    def test_reach_per_mode(self):
-        self.assertEqual(self.mnoznik("Niska"), 0)                               # the low mode keeps the dense layer only
-        self.assertGreaterEqual(self.mnoznik("Srednia"), 2)
-        self.assertGreaterEqual(self.mnoznik("Wysoka"), self.mnoznik("Srednia"))
-        # 7.12 (owner, APK 95: "Trawa się rysuje przede mną"): the far layers stand at the graphics mode's reach - on a phone
-        # under the frame target they had followed the dense layer down to 15 units (11.6 m) from the player
-        self.assertIn("biezacyDaleki = limit * MnoznikDaleki();", DRAW)
-        self.assertNotIn("biezacyZasieg * MnoznikDaleki()", DRAW)
-
-    def test_shader_grows_it_in_past_the_dense_edge(self):
-        self.assertIn('_Od ("', SHADER)
-        self.assertIn("if (_Od > 0)", SHADER)
-        self.assertIn("float pocz = _OdDo > _Od ? lerp(_Od, max(_Od, _OdDo - _Pas), frac(los * 7.31 + .37)) : _Od;", SHADER)
-        self.assertIn("f *= saturate((d - pocz) / _Pas);", SHADER)
-        self.assertIn("mpbDaleki.SetFloat(IdOdDo, 0f);", DRAW)                   # the far layer: in one band past _Od, as before
-        self.assertIn("mpb.SetFloat(IdOd, 0f);", DRAW)                           # the dense layer unchanged
-        self.assertIn("mpbDaleki.SetFloat(IdOd, pelna);", DRAW)
-
-    def test_ground_stays_covered_from_the_player_to_the_far_reach(self):
-        # coverage (clump area) at each distance, both layers, as the shader and the drawer compute it
-        zasieg, blisko0, pas = const(BUILD, "Zasieg"), const(BUILD, "Blisko"), const(BUILD, "Pas")
-        co = int(re.search(r"public int dalekiCo = (\d+);", DRAW).group(1))
-        sk = float(re.search(r"public float dalekiSkala = ([\d.]+)f;", DRAW).group(1))
-        blisko_d = float(re.search(r"mpbDaleki\.SetFloat\(IdBlisko, biezacyDaleki \* ([\d.]+)f\);", DRAW).group(1))
-        los = np.linspace(0, 1, 401)
-
-        def pokrycie(d, zas, bli, od, ile):
-            koniec = zas + (bli + pas - zas) * los
-            f = np.clip((koniec - d) / pas, 0, 1)
-            if od > 0: f = f * np.clip((d - od) / pas, 0, 1)
-            return ile * float(np.mean(f * f))
-
-        for tryb, limit in (("Srednia", 12.0), ("Wysoka", zasieg)):
-            m = self.mnoznik(tryb)
-            pelna = blisko0 * limit / zasieg
-            daleki = limit * m
-            prev = None
-            for d in np.arange(0, daleki * .55, .05):
-                c = pokrycie(d, limit, pelna, 0, 1) + pokrycie(d, daleki, daleki * blisko_d, pelna, sk * sk / co)
-                self.assertGreater(c, .3, (tryb, d))                              # no bare ring between the layers
-                if prev is not None: self.assertLess(abs(c - prev), .05, (tryb, d))   # no visible step
-                prev = c
-            self.assertEqual(pokrycie(daleki + .01, daleki, daleki * blisko_d, pelna, 1), 0)   # gone at its reach, not cut
-
-    def test_far_clumps_never_lie_in_the_dense_clumps_planes(self):
-        # the cards pass through the root: a twin only scaled would flicker against the dense clump where both are seen
-        self.assertIn("Matrix4x4.TRS(Vector3.zero, Quaternion.Euler(0f, 30f, 0f), new Vector3(dalekiSkala, dalekiSkala, dalekiSkala))", DRAW)
-        self.assertIn("for (int i = 0; i < bufor.Count; i += co) rzadkie.Add(bufor[i] * skala);", DRAW)
-        self.assertIn("float a = q * Mathf.PI / 3f;", BUILD)                      # cards every 60 degrees: 30 is halfway
-
-    def test_own_budget_and_freed_beyond_its_reach(self):
-        self.assertIn("noweD < naKlatkeD", DRAW)
-        self.assertIn("naKlatkeD = Mathf.Max(1, naKlatke / 2)", DRAW)
-        self.assertIn("if (mnD <= 0f || dx * dx + dy * dy + dz * dz > zwd * zwd) { porcjeDalekie[l] = null; zrobioneDalekie.RemoveAt(i); }", DRAW)
-        self.assertIn("Graphics.DrawMeshInstanced(siatka, 0, material, arrD, arrD.Length, mpbDaleki, ShadowCastingMode.Off, true, warstwa, cam, LightProbeUsage.Off);", DRAW)
-
-
-class Horyzont(unittest.TestCase):
-    """7.12 (owner, APK 95: "rysowanie to płynność wyskakiwania rzeczy po drodze. Jest tragiczna. Od trawy się zaczyna. Trawa
-    się rysuje przede mną."): a third, sparser layer carries the 3D lawn out to where a clump is a few pixels tall."""
-
-    def mnoznik(self, nazwa, tryb):
-        body = DRAW[DRAW.index("static float " + nazwa + "()"):]
-        if tryb == "Wysoka": return float(re.search(r"default: return ([\d.]+)f;", body).group(1))
-        return float(re.search(r"case BraxGrafika\.Tryb\." + tryb + r": return ([\d.]+)f;\n", body).group(1))
+    def test_monotone_coverage_and_full_height(self):
+        self.assertIn("float koniec = Mathf.Lerp(biezacyZasieg, dal, Udzial[j]);", DRAW)
+        self.assertIn("(.38f - .07f * j)", DRAW)
+        shares = [float(x.strip().rstrip("f")) for x in re.search(r"Udzial = [{]([^}]+)", DRAW).group(1).split(",")]
+        self.assertEqual(len(shares),6)
+        self.assertEqual(shares,sorted(set(shares),reverse=True))
+        for full,far in ((9,36),(7.5,36),(12,60),(15,90),(7.5,90)):
+            d = np.linspace(0,far+1,4097)
+            for los in (0,.3,.7,1):
+                cover=np.zeros_like(d)
+                for j,(u,weight) in enumerate(zip(shares,[1,1,2,4,8,16])):
+                    end=full+(far-full)*u
+                    near=full+(end-full)*(.38-.07*j)
+                    a,b=near+.2*(end-near)*los,end-.15*(end-near)*(1-los)
+                    self.assertTrue(full<=a<b<=far)
+                    t=np.clip((d-a)/(b-a),0,1)
+                    cover+=(1-t*t*(3-2*t))*weight/32
+                self.assertTrue(np.all(cover[d<=full]==1))
+                self.assertTrue(np.all(cover[d>=far]==0))
+                self.assertTrue(np.all(np.diff(cover)<=1e-10))
+                self.assertLess(np.max(-np.diff(cover)),.014)
 
     def test_reach_per_mode(self):
-        self.assertEqual(self.mnoznik("MnoznikHoryzont", "Niska"), 0)
-        for tryb, limit in (("Srednia", 12.0), ("Wysoka", const(BUILD, "Zasieg"))):
-            reach = limit * self.mnoznik("MnoznikHoryzont", tryb) / (2.33 / 1.80)        # real metres
-            self.assertGreaterEqual(reach, 40, tryb)                                      # the lawn's 3D edge 40 m away or more
-            self.assertLessEqual(reach, 80, tryb)
-            self.assertGreater(self.mnoznik("MnoznikHoryzont", tryb), self.mnoznik("MnoznikDaleki", tryb) * 2)
-        self.assertIn("biezacyHoryzont = biezacyDaleki > 0f ? limit * MnoznikHoryzont() : 0f;", DRAW)   # the mode's reach, not the frame rate's
+        self.assertIn("case BraxGrafika.Tryb.Niska: return 36f;", DRAW)
+        self.assertIn("case BraxGrafika.Tryb.Srednia: return 60f;", DRAW)
+        self.assertIn("default: return 90f;", DRAW)
+        self.assertIn("dal = Mathf.MoveTowards(dal, Horyzont(),", DRAW)
+        self.assertIn("x * x + y * y + z * z >= zasieg2[j]", DRAW)
 
-    def test_cover_falls_evenly_from_the_player_to_the_horizon(self):
-        zasieg, blisko0, pas = const(BUILD, "Zasieg"), const(BUILD, "Blisko"), const(BUILD, "Pas")
-        co2 = int(re.search(r"public int dalekiCo = (\d+);", DRAW).group(1)); sk2 = float(re.search(r"public float dalekiSkala = ([\d.]+)f;", DRAW).group(1))
-        co3 = int(re.search(r"public int horyzontCo = (\d+);", DRAW).group(1)); sk3 = float(re.search(r"public float horyzontSkala = ([\d.]+)f;", DRAW).group(1))
-        self.assertIn("mpbHoryzont.SetFloat(IdBlisko, biezacyHoryzont * .6f);", DRAW)
-        self.assertIn("mpbHoryzont.SetFloat(IdOd, Mathf.Max(biezacyDaleki * .6f, .01f));", DRAW)
-        self.assertIn("mpbHoryzont.SetFloat(IdOdDo, biezacyDaleki);", DRAW)
-        los = np.linspace(0, 1, 2000, endpoint=False)
+    def test_reserve_and_hysteresis(self):
+        self.assertIn("float r = dal + margines + 2f * kaw, zw = r + kaw;", DRAW)
+        self.assertIn("mapa[f.klucz] = null;", DRAW)
+        self.assertIn("margines = kaw * .71f;",DRAW)
+        self.assertGreater(.71,2**-.5)
+        self.assertGreater(2*const(BUILD,"Kawalek"),70/15)
+        self.assertIn("start * start * (3f - 2f * start)",DRAW)
 
-        def warstwa(d, zas, bli, od, oddo, ile):
-            f = np.clip((zas + (bli + pas - zas) * los - d) / pas, 0, 1)
-            if od > 0:
-                pocz = od + (max(od, oddo - pas) - od) * np.modf(los * 7.31 + .37)[0] if oddo > od else od
-                f = f * np.clip((d - pocz) / pas, 0, 1)
-            return ile * float(np.mean(f * f))
+    def test_ground_shared_and_playing_fields_clear(self):
+        self.assertIn('m.shader.name == "Braxhorn/OsiedleTrawa"',BUILD)
+        self.assertIn("WspolnePodloze(lawnR, grass, zdjecie);",BUILD)
+        self.assertIn("mats[i] = grass;",BUILD)
+        self.assertIn("WykluczBoiska(scene, maska)",BUILD)
+        self.assertIn("WykluczonaNawierzchnia.IsMatch(m.name)",BUILD)
 
-        # the dense layer at the mode's reach and at its least (a phone under the frame target): the far layers the same
-        for limit, m2, m3 in ((12.0, self.mnoznik("MnoznikDaleki", "Srednia"), self.mnoznik("MnoznikHoryzont", "Srednia")),
-                              (zasieg, self.mnoznik("MnoznikDaleki", "Wysoka"), self.mnoznik("MnoznikHoryzont", "Wysoka"))):
-            for gesta in (limit, 7.5):
-                pelna, dal, hor = blisko0 * gesta / zasieg, limit * m2, limit * m3
-                prev = None
-                for d in np.arange(0, hor + 1, .1):
-                    c = warstwa(d, gesta, pelna, 0, 0, 1) + warstwa(d, dal, dal * .6, pelna, 0, sk2 * sk2 / co2) + \
-                        warstwa(d, hor, hor * .6, dal * .6, dal, sk3 * sk3 / co3)
-                    if d < hor * .6: self.assertGreater(c, .25, (limit, gesta, d))        # no bare ring anywhere before it thins out
-                    if prev is not None:
-                        self.assertLess(abs(c - prev), .08, (limit, gesta, d))            # no visible step
-                        if d > dal * .6 + pas: self.assertLessEqual(c, prev + .01, (limit, gesta, d))   # past the far layer: only thinner
-                    prev = c
-                self.assertEqual(prev, 0)                                                 # gone at its reach, not cut
 
-    def test_never_a_far_clumps_twin(self):
-        # every horyzontCo-th clump from the SECOND on (the far layer: every dalekiCo-th from the first), turned 15 degrees
-        self.assertIn("for (int i = 1, q = 0; i < bufor.Count && q < wynik.Length; i += co) wynik[q++] = bufor[i] * skala;", DRAW)
-        self.assertIn("Quaternion.Euler(0f, 15f, 0f), new Vector3(horyzontSkala, horyzontSkala, horyzontSkala)", DRAW)
-        co2 = int(re.search(r"public int dalekiCo = (\d+);", DRAW).group(1)); co3 = int(re.search(r"public int horyzontCo = (\d+);", DRAW).group(1))
-        self.assertEqual(co3 % co2, 0)                                   # 1 + n x 9 is never a multiple of 3
-        self.assertFalse(any((1 + n * co3) % co2 == 0 for n in range(200)))
+    def test_rescan_reuses_generated_drawer(self):
+        self.assertIn("All<BraxChampionsTrawa3D>(scene).Where(t => t.gameObject.name == nazwaTrawy)",BUILD)
+        self.assertIn("var draw = poprzednie.FirstOrDefault();", BUILD)
+        self.assertIn("for (int i = 1; i < poprzednie.Count; i++) UnityEngine.Object.DestroyImmediate(poprzednie[i]);", BUILD)
 
-    def test_sent_1023_at_a_time_made_a_few_a_frame_freed_beyond(self):
-        self.assertIn("readonly Matrix4x4[] zbior = new Matrix4x4[1023];", DRAW)
-        self.assertIn("if (wZbiorze + arrH.Length > zbior.Length)", DRAW)
-        self.assertEqual(DRAW.count("Graphics.DrawMeshInstanced(siatka, 0, material, zbior, wZbiorze, mpbHoryzont, ShadowCastingMode.Off, true, warstwa, cam, LightProbeUsage.Off);"), 2)
-        self.assertIn("if (porcjeHoryzont[l] == null && noweH < naKlatke)", DRAW)
-        self.assertIn("if (rh <= 0f || dx * dx + dy * dy + dz * dz > zwh * zwh) { porcjeHoryzont[l] = null; zrobioneHoryzont.RemoveAt(i); }", DRAW)
-        self.assertIn("float rMax = Mathf.Max(Mathf.Max(r, rd), rh);", DRAW)
-
+    def test_slope_rows_do_not_skip_filled_cells(self):
+        self.assertIn("int od = Mathf.Max(0, (int)(gz * s / kom) - 1);", DANE)
+        self.assertIn("int doWiersza = Mathf.Min(Komorek - 1, (int)((gz + 1) * s / kom));", DANE)
+        for n in (24,28,32,48):
+            s=np.float32(8/n)
+            for gz in range(n):
+                rows=np.minimum(31,((gz+np.arange(1024,dtype=np.float32)/1024)*s/.25).astype(int))
+                self.assertLessEqual(max(0,int(gz*s/.25)-1),rows.min())
+                self.assertGreaterEqual(min(31,int((gz+1)*s/.25)),rows.max())
 
 class Maska(unittest.TestCase):
     def test_lawns_and_what_stands_on_them(self):
         self.assertIn('if (m.shader && m.shader.name == "Braxhorn/ChampionsGrass") return !m.HasProperty("_Blade") || m.GetFloat("_Blade") < .5f;', BUILD)
-        self.assertIn('if (zdjecie && m.HasProperty("_MainTex") && m.GetTexture("_MainTex") == zdjecie) return true;', BUILD)
+        self.assertIn('m.shader.name == "Braxhorn/OsiedleTrawa"', BUILD)
+        self.assertLess(BUILD.index('WykluczonaNawierzchnia.IsMatch(m.name)'), BUILD.index('m.shader.name == "Braxhorn/ChampionsGrass"'))
+        self.assertIn('mats[i] = grass;', BUILD)
+        self.assertLess(BUILD.index('WspolnePodloze(lawnR, grass, zdjecie)'), BUILD.index('UnityEngine.Object.DestroyImmediate(c);'))
+        self.assertLess(BUILD.index('WykluczBoiska(scene, maska)'), BUILD.index('maska.Zakoncz();'))
+        if "static bool SamePhoto(" in BUILD:  # ci_czesc2.patch scans the same material slots in batches
+            self.assertIn("if (SamePhoto(m, zdjecie)) return true;", BUILD)
+            self.assertIn('return field.objectReferenceInstanceIDValue == photo.GetInstanceID();', BUILD)
+            self.assertIn('return mat.GetTexture("_MainTex") == photo;', BUILD)
+            self.assertIn("lawn = Trawnik(material, zdjecie)", BUILD)
+            self.assertIn("if (lawnSlots != null && lawnSlots.Contains(s)) continue;", BUILD)
+        else:
+            self.assertIn('if (zdjecie && m.HasProperty("_MainTex") && m.GetTexture("_MainTex") == zdjecie) return true;', BUILD)
+            self.assertIn("if (s < mats.Length && Trawnik(mats[s], zdjecie)) continue;", BUILD)
         self.assertIn("if (len < 1e-8f || Mathf.Abs(n.y) / len < .95f) continue;", BUILD)   # the lawn's top only
-        self.assertIn("if (s < mats.Length && Trawnik(mats[s], zdjecie)) continue;", BUILD)  # a lawn is no obstacle to itself
         self.assertIn("players.Any(p => r.transform.IsChildOf(p))", BUILD)          # the player walks through it
         self.assertIn("if (ymax <= minY + .005f || ymin >= maxY + wysokosc) return;", MASKA)
         self.assertIn("if (ymin < l.y + wysokosc && ymax > l.y + .005f) { l.blok[cz] |= maska; any = true; }", MASKA)
@@ -302,7 +276,9 @@ class Maska(unittest.TestCase):
 
     def test_soil_rings_read_as_the_lawn_shader_reads_them(self):
         self.assertIn('var rect = grass.GetVector("_MaskRect");', BUILD)
-        self.assertIn("gleba.GetPixelBilinear((x - rect.x) * rect.z, (z - rect.y) * rect.w).r > ZiemiaOd", BUILD)
+        self.assertIn("gleba.GetPixelBilinear(u, vMaski).r > ZiemiaOd", BUILD)
+        self.assertIn("u >= 0f && u <= 1f && vMaski >= 0f && vMaski <= 1f", BUILD)
+        self.assertIn("all(uvMaski >= 0.0) && all(uvMaski <= 1.0)", (RT / "ChampionsGrass.shader").read_text(encoding="utf-8"))
         self.assertIn("{ wrapMode = TextureWrapMode.Clamp }", BUILD)
 
     def test_edge_margin_across_pieces_and_gentle_slopes(self):
@@ -316,10 +292,18 @@ class Maska(unittest.TestCase):
 
 class Wpiecie(unittest.TestCase):
     def test_built_with_the_exploration_scene_before_it_is_split(self):
-        i = EXPL.index("SmallThingsLayers(scene);\n        // 23.11")
+        i = EXPL.index("SmallThingsLayers(scene);")
         j = EXPL.index("BraxChampionsTrawa3DBuild.Generate(scene, rig.transform);")
         k = EXPL.index("rig.AddComponent<BraxChampionsWydajnosc>().kamera = camera;")
         self.assertLess(i, j); self.assertLess(j, k)
+        if "public static void FinishGrass(Scene scene)" in EXPL:
+            phase = EXPL.split("public static void FinishGrass(Scene scene)", 1)[1].split("\n    }", 1)[0]
+            generate = phase.index("BraxChampionsTrawa3DBuild.Generate(scene, rig);")
+            pause = phase.index("if (BraxChampionsTrawa3DBuild.Paused) return;")
+            check = phase.index("All<BraxChampionsTrawa3D>(scene).Length != 1")
+            self.assertLess(generate, pause)
+            self.assertLess(pause, check)
+            self.assertLess(check, phase.index("EditorSceneManager.SaveScene(scene, ScenePath)"))
 
     def test_replaces_the_old_blades(self):
         self.assertIn("foreach (var c in All<BraxClaudeTrawa>(scene).ToList())", BUILD)

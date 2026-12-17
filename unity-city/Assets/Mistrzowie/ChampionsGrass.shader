@@ -78,7 +78,10 @@ Shader "Braxhorn/ChampionsGrass"
             float3 nGrass = normalize(float3((tex2D(_BumpMap, uv).xy * 2 - 1) * _BumpScale, tex2D(_BumpMap, uv).z * 2 - 1));
             nGrass.xy = float2(.825*nGrass.x+.565*nGrass.y,-.565*nGrass.x+.825*nGrass.y);
             // ziemia: maska (przy ścieżkach, pod drzewami) + plamy z dużej skali, żeby granica nie była gładka
-            float m = tex2D(_Mask, (w - _MaskRect.xy) * _MaskRect.zw).r;
+            // Wzgórze zaczyna się za północnym brzegiem maski. Nie powielaj ostatniego rzędu.
+            float2 uvMaski = (w - _MaskRect.xy) * _MaskRect.zw;
+            float m = tex2D(_Mask, uvMaski).r;
+            m *= all(uvMaski >= 0.0) && all(uvMaski <= 1.0) ? 1.0 : 0.0;
             // plamy z dużej skali tylko tam, gdzie maska > 0 (pierścień pod drzewem) — na otwartym trawniku ziemi nie ma wcale
             float soil = saturate((m * 1.25 + (lum / _MacroMean - 1) * .25 * saturate(m * 4) - .08) * _SoilMix);
             float2 su = r / _SoilTile;

@@ -35,12 +35,31 @@ public static class BraxPortfel
         return long.TryParse(s, NumberStyles.Integer, CultureInfo.InvariantCulture, out long v) && v >= 0 ? v : 0L;
     }
 
-    public static bool Stac(long kwota) => kwota <= Stan;
+    // Testy Miasta Mistrzów. Nie zmieniamy wspólnego salda ani historii.
+    // Dotyczy też zwrotów i wypłat z darmowych żetonów lub kuponów.
+    static readonly bool TestBezOplat = true;
+    public static bool Zamrozone
+    {
+        get
+        {
+#if UNITY_5_3_OR_NEWER
+            if (!TestBezOplat) return false;
+            var scena = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+            return (scena.IsValid() && scena.name.StartsWith("Mistrzowie_", StringComparison.Ordinal))
+                || UnityEngine.SceneManagement.SceneManager.GetSceneByName("Mistrzowie_Explore").isLoaded;
+#else
+            return false;
+#endif
+        }
+    }
+
+    public static bool Stac(long kwota) => Zamrozone || kwota <= Stan;
 
     /// <summary>Pays kwota zł for zaCo; false (and BRAK ŚRODKÓW on the screen) when the wallet has less.</summary>
     public static bool Zaplac(long kwota, string zaCo)
     {
         if (kwota <= 0) return true;
+        if (Zamrozone) { PlayerPrefs.Save(); return true; }
         if (Stan < kwota)
         {
             Brak = "BRAK ŚRODKÓW · " + zaCo + " · " + Kwota(kwota) + " (MASZ " + Kwota(Stan) + ")"; BrakOd = Time.unscaledTime;
@@ -54,6 +73,7 @@ public static class BraxPortfel
     public static void Wplac(long kwota, string skad)
     {
         if (kwota <= 0) return;
+        if (Zamrozone) { PlayerPrefs.Save(); return; }
         Zapisz(Stan > long.MaxValue - kwota ? long.MaxValue : Stan + kwota, kwota, skad);
     }
 
@@ -110,7 +130,7 @@ public static class BraxPortfelHud
         float h = s * .056f, t = Time.unscaledTime;
         var st = BraxGui.Styl(Mathf.RoundToInt(h * .46f), true, TextAnchor.MiddleRight);
         if (BraxPortfel.Stan != stanTekstu) { stanTekstu = BraxPortfel.Stan; tekstStanu = BraxPortfel.Kwota(stanTekstu); }
-        string tekst = tekstStanu;
+        string tekst = BraxPortfel.Zamrozone ? "TEST · BEZ OPŁAT" : tekstStanu;
         float w = BraxGui.Szerokosc(tekst, st) + h * .9f;
         var r = new Rect(menu.x - rMenu - s * .02f - w, menu.y - h * .5f, w, h);
         BraxGui.Pigulka(r, new Color(0f, 0f, 0f, .45f));

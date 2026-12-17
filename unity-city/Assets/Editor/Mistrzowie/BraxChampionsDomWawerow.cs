@@ -29,10 +29,13 @@ public static partial class BraxClaudeOsiedle
     public const float PodjazdPol = 2.5f;                                              // half the drive's asphalt
     public const float DzialkaX = 38f, DzialkaZ0 = 80f, DzialkaZ1 = 134f, BramaPol = 3.3f;   // the yard's fence and its gate
     public const float PlacZ0 = 95f, PlacZ1 = 102.5f, PlacPol = 9f;                     // the forecourt
-    public const float GanekZ = 106.5f, DojsciePol = 2.6f;                             // the walk from it to the porch's steps (the house's thujas beside it)
+    public const float DojsciePol = 2.6f;
+    public static float GanekZ => DomFrontZ - 1.5f * K;                                // przednia krawędź dolnego stopnia
     public const float DomFrontZ = 108f;                                               // the house's front wall
-    // the house in the hill's frame (x = the estate's z - WawerDrzwiZ, z = DomFrontZ + WawerFrontX - the estate's x): its walls
-    public const float DomX0 = 52f - WawerDrzwiZ - .1f, DomX1 = 66f - WawerDrzwiZ + .1f, DomTylZ = DomFrontZ + 10f;
+    // Dom jest powiększony względem progu. Samo wzgórze i oś podjazdu zachowują skalę świata.
+    public static float DomX0 => (52f - WawerDrzwiZ - .1f) * K;
+    public static float DomX1 => (66f - WawerDrzwiZ + .1f) * K;
+    public static float DomTylZ => DomFrontZ + 10f * K;
     // the estate's house: its front wall x -25.5, its door's middle z 61.55 (WawerHouse)
     public const float WawerFrontX = -25.5f, WawerDrzwiZ = 61.55f;
     /// <summary>the hill's surface over the plateau's level (0) at z north of the region's edge</summary>
@@ -160,11 +163,7 @@ public static partial class BraxClaudeOsiedle
         // the footing: the house and its porch stand on the plateau's lawn (2 cm under their own zero)
         BoxMinMax(Concrete, x0 - .05f, x1 + .05f, -.3f, 0f, z0 - .05f, z1 + .05f, false);
         BoxMinMax(Concrete, fx, gx1 + .3f, -.3f, 0f, 59.8f, 63.3f, false);
-        // the plants that stood by the house itself (not the hedge along the old street fence): three thujas, the spruce before
-        // the porch, two trees behind the house
-        Conifer(new Vector3(-23.6f, -.02f, 53.2f), 4.3f, 1.2f, false, 10f); Conifer(new Vector3(-23.9f, -.02f, 57.0f), 3.8f, 1.1f, false, 70f); Conifer(new Vector3(-23.3f, -.02f, 65.9f), 4.6f, 1.3f, false, 130f);
-        Conifer(new Vector3(-21.6f, -.02f, 55.6f), 6.6f, 3.4f, true, 40f);
-        foreach (var (tx, tz, th) in new[] { (-38.6f, 50.6f, 9f), (-38.6f, 61.0f, 8.6f) }) Tree(new Vector3(tx, -.02f, tz), th, tx * 7f + tz);
+        // Rośliny należą do działki, aby ani ich rozmiar, ani wysokość nad ziemią nie zależały od skali domu.
         ElewacjaWawer();
         // 8.12: the house to live in (BraxChampionsDomWawerowWnetrze); a failure leaves the hollow house and says so
         try { WnetrzeWawerow(); }
@@ -223,44 +222,273 @@ public static partial class BraxClaudeOsiedle
             Top(Asphalt, -pP, pP, zUlica, zA, -wH + .03f);
             Quad(Asphalt, new Vector3(-pP, -wH + .03f, zA), new Vector3(pP, -wH + .03f, zA), new Vector3(pP, .03f, zB), new Vector3(-pP, .03f, zB), nSkarpy);
             Top(Asphalt, -pP, pP, zB, PlacZ0, .03f);
+            // Poszerzenie z 5,00 do 7,20 j. u szczytu. Każdy pas przylega do łaty asfaltu
+            // na tej samej wysokości. Zachodni krawężnik ma rzeczywistą przerwę przy parkingu.
+            WawerPoszerzenie(nSkarpy);
             foreach (int s in new[] { -1, 1 })
             {
                 float xa = s < 0 ? -polPasa : pP, xb = s < 0 ? -pP : polPasa;
                 BoxMinMax(KerbStone, xa, xb, -wH - .35f, -wH + .14f, zUlica, zA, false);
-                OBoxQ(KerbStone, new Vector3((xa + xb) * .5f, -wH * .5f, (zA + zB) * .5f) + nSkarpy * (-.105f), new Vector3(kw, .49f, wzdluz.magnitude), qS);
-                BoxMinMax(KerbStone, xa, xb, -.35f, .14f, zB, PlacZ0, false);
+                void Rant(float a, float b, float pocz, float kon)
+                {
+                    Vector3 P(float z, float w, float u, float h) => new Vector3(s * (w + u), WzgorzeY(z) + h, z);
+                    Vector3 i0 = P(a, pocz, 0f, .14f), i1 = P(b, kon, 0f, .14f);
+                    Vector3 o0 = P(a, pocz, kw, .14f), o1 = P(b, kon, kw, .14f);
+                    Vector3 d = Vector3.down * .49f;
+                    Quad(KerbStone, i0, o0, o1, i1, Vector3.up);
+                    Quad(KerbStone, i0 + d, i0, i1, i1 + d, Vector3.left * s);
+                    Quad(KerbStone, o0 + d, o0, o1, o1 + d, Vector3.right * s);
+                    if (s < 0 && b == WawParkZ0) Quad(KerbStone, i1 + d, i1, o1, o1 + d, Vector3.forward);
+                }
+                Rant(zA, 47f, pP, pP);
+                Rant(47f, 56f, pP, WawNajazdPol);
+                Rant(56f, s < 0 ? WawParkZ0 : zB, WawNajazdPol, WawNajazdPol);
+                if (s > 0) Rant(zB, 74f, WawNajazdPol, pP);
+                BoxMinMax(KerbStone, xa, xb, -.35f, .14f, s < 0 ? WawParkRzad : 74f, PlacZ0, false);
             }
             // lamps up the drive (the estate's park lamp), both sides, every 18 m
             for (float z = 6f; z < DzialkaZ0 - 2f; z += 18f)
-                foreach (int s in new[] { -1, 1 }) ParkLamp(new Vector3(s * (polPasa + .9f), WzgorzeY(z) - .02f, z), s < 0 ? 90f : 270f);
+                foreach (int s in new[] { -1, 1 }) ParkLamp(new Vector3(s * (z == 60f ? 5.2f : polPasa + .9f), WzgorzeY(z) - .02f, z), s < 0 ? 90f : 270f);
+            WawerParking(nSkarpy, qS);
             // ---------------- the yard: the estate's stone-and-steel fence, its gate on the drive ----------------
             group = "Dom Wawerów / ogrodzenie";
             FenceX(-DzialkaX, DzialkaX, DzialkaZ0, 1.6f, (-BramaPol, BramaPol)); FenceX(-DzialkaX, DzialkaX, DzialkaZ1, 1.6f);
-            FenceZ(DzialkaZ0, DzialkaZ1, -DzialkaX, 1.6f); FenceZ(DzialkaZ0, DzialkaZ1, DzialkaX, 1.6f);
+            FenceZ(DzialkaZ0, DzialkaZ1, -DzialkaX, 1.6f, (88.85f, 92.15f)); FenceZ(DzialkaZ0, DzialkaZ1, DzialkaX, 1.6f);
             foreach (int s in new[] { -1, 1 }) Box(Plinth, new Vector3(s * BramaPol, 1.15f, DzialkaZ0), new Vector3(.62f, 2.3f, .62f));
             // the forecourt before the porch, a walk round the house to the garden
             group = "Dom Wawerów / plac i ogród";
             Top(Herring, -PlacPol, PlacPol, PlacZ0, PlacZ1, .045f);
             Top(Herring, -DojsciePol, DojsciePol, PlacZ1, GanekZ, .045f);
-            foreach (int s in new[] { -1, 1 }) BoxMinMax(KerbStone, s < 0 ? -PlacPol - .12f : PlacPol, s < 0 ? -PlacPol : PlacPol + .12f, -.2f, .07f, PlacZ0, PlacZ1, false);
-            Top(Pavers, 5.6f, 7.2f, PlacZ1, 122f, .04f);                               // east of the house (its wall at x 4.45)
-            Top(Pavers, -6f, 7.2f, 122f, 126f, .04f);                                  // the terrace behind it
-            // the garden: trees inside the fence, hedges along the front fence, flower beds by the forecourt, benches, a table
-            foreach (var (tx, tz, th) in new[] { (-31f, 87f, 8.5f), (31f, 87f, 9f), (-33f, 104f, 7.5f), (33f, 106f, 8f), (-30f, 124f, 9.5f), (28f, 128f, 8.5f), (-14f, 129f, 7f), (17f, 113f, 6.5f) })
-                Guard("drzewo w ogrodzie Wawerów", () => Tree(new Vector3(tx, -.02f, tz), th, tx * 11f + tz));
+            BoxMinMax(KerbStone, PlacPol, PlacPol + .12f, -.2f, .07f, PlacZ0, PlacZ1, false);
+            BoxMinMax(KerbStone, -PlacPol - .12f, -PlacPol, -.2f, .07f, PlacZ0, 97.7f, false);
+            BoxMinMax(KerbStone, -PlacPol - .12f, -PlacPol, -.2f, .07f, 100.3f, PlacZ1, false);
+            Top(Pavers, 7f, 9f, PlacZ1, 123.5f, .04f);
+            Top(Pavers, -6f, 9f, 123.5f, 127.5f, .04f);
+            WawerAlejka();
+            // Drzewa w grupach. Otwarta strona po zachodniej stronie domu prowadzi ku gospodarstwu.
+            WawerOgrod();
             for (float x = -DzialkaX + 2.5f; x < DzialkaX - 2f; x += 2.6f)
                 if (Mathf.Abs(x) > BramaPol + 1.6f) Guard("żywopłot", () => Bush(new Vector3(x, -.02f, DzialkaZ0 + 1.3f), 1.7f, x * 23f));
-            Guard("rabaty przy placu", () => { FlowerBed(-PlacPol - 3.6f, -PlacPol - .6f, PlacZ0 + .5f, PlacZ1 - .5f, 71, 0, 2, 4); FlowerBed(PlacPol + .6f, PlacPol + 3.6f, PlacZ0 + .5f, PlacZ1 - .5f, 72, 1, 3); });
-            Guard("ławki przy placu", () => { Bench(new Vector3(-PlacPol + 1.2f, .045f, PlacZ0 + 1f), 0f); Bench(new Vector3(PlacPol - 1.2f, .045f, PlacZ0 + 1f), 0f); });
-            if (outdoorSet) Guard("stół ogrodowy na tarasie", () => Put(outdoorSet, new Vector3(1.5f, .04f, 124f), 0f, .03f, true));
-            foreach (var (lx, lz) in new[] { (-PlacPol - 1f, PlacZ0 - 1f), (PlacPol + 1f, PlacZ0 - 1f), (8.2f, 124f) }) Guard("lampa w ogrodzie", () => ParkLamp(new Vector3(lx, -.02f, lz), 0f));
-            // 8.12 (owner 20:35 "zewnątrz trawskiem"): the estate's 3D grass and its flower patches on the plateau's lawns (as round
-            // the estate's houses); the house, its porch, its balcony and its thujas (a part built after this one) kept clear
-            Hard(DomX0, DomX1, GanekZ - .9f, DomTylZ + 1.4f);
-            foreach (var (tx, tz, tr) in new[] { (-8.35f, 105.9f, 1.0f), (-4.55f, 106.2f, .9f), (4.35f, 105.8f, 1.0f), (-5.95f, 104.1f, 1.4f) }) HardRound(new Vector3(tx, 0f, tz), 0f, tr);
-            Guard("trawa 3D na wzgórzu Wawerów", () => GrassField(-wW + .4f, wW - .4f, zB + .4f, zD - .4f));
+            Guard("rabaty przy placu", () => { FlowerBed(-PlacPol - 3.6f, -PlacPol - .6f, PlacZ0 + .5f, 97.35f, 71, 0, 2, 4); FlowerBed(-PlacPol - 3.6f, -PlacPol - .6f, 100.65f, PlacZ1 - .5f, 73, 0, 2, 4); FlowerBed(PlacPol + .6f, PlacPol + 3.6f, PlacZ0 + .5f, PlacZ1 - .5f, 72, 1, 3); });
+            Guard("ławki przy placu", () => { WawerLawka(new Vector3(-PlacPol + 1.2f, .045f, PlacZ0 + 1f), 0f); WawerLawka(new Vector3(PlacPol - 1.2f, .045f, PlacZ0 + 1f), 0f); });
+            if (outdoorSet) Guard("stół ogrodowy na tarasie", () => Put(outdoorSet, new Vector3(1.5f, .04f, 125.5f), 0f, .03f, true));
+            foreach (var (lx, lz) in new[] { (-PlacPol - 1f, PlacZ0 - 1f), (PlacPol + 1f, PlacZ0 - 1f), (10.4f, 126.15f) }) Guard("lampa w ogrodzie", () => ParkLamp(new Vector3(lx, -.02f, lz), 0f));
+            WawerDojscieRodeo();
+            WawerRodeo();
+            WawerTrybuny();
+            WawerParkPrzyDomu();
+            // Osobno budowana bryła, ganek i balkon w skali świata.
+            Hard(DomX0, DomX1, GanekZ - .9f, DomTylZ + 1.4f * K);
+            // Kępy tylko w miejskiej masce 3D. Kwiaty nadal respektują ziemię pod drzewami.
+            Guard("maska ziemi przy domu Wawerów", () => BuildSoilMask());
             Guard("kwiaty na wzgórzu Wawerów", () => FlowerPatches(-wW + .4f, wW - .4f, zB + .4f, zD - .4f));
         });
+    }
+
+    // Goście zjeżdżają w lewo przed prywatną bramą. Górne pole przy płocie jest płaskie,
+    // tylko początek pasa manewrowego schodzi łagodnie z profilem istniejącego podjazdu.
+    const float WawParkZ0 = 61.8f, WawParkRzad = 70.1f, WawParkKoniec = 78.1f;
+    const float WawParkLewo = -38.8f, WawParkOs = -33f, WawParkSkok = 5.12f, WawParkLinia = .12f;
+    const int WawParkIle = 4;
+
+    const float WawNajazdPol = 3.6f;
+    static void WawerPoszerzenie(Vector3 normalna)
+    {
+        // Po obu stronach zachowujemy pierwotny asfalt na osi. Dołożone kliny nie dublują jezdni.
+        foreach (int s in new[] { -1, 1 })
+        {
+            Vector3 P(float x, float z) => new Vector3(s * x, WzgorzeY(z) + .03f, z);
+            Vector3 wew = P(PodjazdPol, 56f), zew = P(WawNajazdPol, 56f);
+            Tri(Asphalt, P(PodjazdPol, 47f), wew, zew, normalna);
+            float koniec = s < 0 ? WawParkZ0 : WzgorzeB;
+            Quad(Asphalt, wew, zew, P(WawNajazdPol, koniec), P(PodjazdPol, koniec), normalna);
+            if (s > 0) Tri(Asphalt, P(PodjazdPol, koniec), P(WawNajazdPol, koniec), P(PodjazdPol, 74f), Vector3.up);
+        }
+    }
+
+    static void WawerParkingPodloze(Vector3 normalna)
+    {
+        const float lewo = WawParkLewo, prawo = -10.6f;
+        float y0 = WzgorzeY(WawParkZ0) + .03f;
+        Quad(Asphalt, new Vector3(lewo, y0, WawParkZ0), new Vector3(-PodjazdPol, y0, WawParkZ0),
+            new Vector3(-PodjazdPol, .03f, WzgorzeB), new Vector3(lewo, .03f, WzgorzeB), normalna);
+        Hard(lewo, -PodjazdPol, WawParkZ0, WzgorzeB);
+        Top(Asphalt, lewo, -PodjazdPol, WzgorzeB, WawParkRzad, .03f);
+        Top(Asphalt, lewo, prawo, WawParkRzad, WawParkKoniec, .03f);
+        // Oddzielne dojście od czół samochodów, poza bramą rodziny, od zachodu ku rodeo.
+        Top(Pavers, -41f, -10.6f, WawParkKoniec, 79.7f, .045f);
+        Top(Pavers, -41f, -39.4f, 79.7f, 91.8f, .045f);
+    }
+
+    static void WawerParking(Vector3 normalna, Quaternion obrotSkarpy)
+    {
+        group = "Dom Wawerów / parking gości rodeo";
+        WawerParkingPodloze(normalna);
+        const float r = WawParkLinia * .5f, a = WawParkOs;
+        const float y = .046f, z0 = WawParkRzad, z1 = WawParkKoniec;
+        const float auto = BraxChampionsStandardParkowania.SzerokoscFlotyUnity;
+        for (int i = 0; i <= WawParkIle; i++)
+        {
+            float x = a + i * WawParkSkok;
+            if (i > 0 && !BraxChampionsStandardParkowania.Pasuje(x - WawParkSkok, WawParkLinia, x, WawParkLinia, auto))
+                throw new InvalidOperationException("Za wąskie miejsce parkingowe przy domu Wawerów");
+            Top(Paint, x - r, x + r, z0, z1, y);
+        }
+        // Koperta z lewej zostawia zapas na wycofanie z ostatniego stanowiska.
+        for (int i = 0; i < 7; i++)
+        {
+            float od = i * 1.6f, p = Mathf.Max(0f, od - 5.1f), q = Mathf.Min(7.4f, od);
+            if (q - p < .15f) continue;
+            Vector3 U(float t, float dx) => new Vector3(WawParkLewo + .22f + od - t + dx, y, z0 + .3f + t);
+            Quad(Paint, U(p, 0f), U(p, .14f), U(q, .14f), U(q, 0f), Vector3.up);
+        }
+        // Brzegi są poza polem manewrowym. Nie przykrywają jezdni ani dojścia.
+        BoxMinMax(KerbStone, WawParkLewo - .18f, WawParkLewo, -.25f, .14f, WzgorzeB, z1, false);
+        float dz = WzgorzeB - WawParkZ0, dh = -WzgorzeY(WawParkZ0);
+        OBoxQ(KerbStone, new Vector3(WawParkLewo - .09f, -dh * .5f, WzgorzeB - dz * .5f) - normalna * .105f,
+            new Vector3(.18f, .49f, Mathf.Sqrt(dz * dz + dh * dh)), obrotSkarpy);
+        BoxMinMax(KerbStone, -10.6f, -10.42f, -.25f, .14f, z0, z1, false);
+        // Znak P ma własny słupek poza otworem wjazdu. Wszystkie stanowiska zostają wolne.
+        var metal = BraxChampionsFoundation.LibraryMetal("wawer_stal_czarna", new Color(.04f, .04f, .045f));
+        if (!metal) metal = Plain("słupek parkingowy", new Color(.14f, .14f, .16f));
+        Box(metal, new Vector3(-4.2f, 1.46f, 71.7f), new Vector3(.09f, 3.05f, .09f));
+        Box(Paint, new Vector3(-4.2f, 2.7f, 71.61f), new Vector3(1.12f, 1.12f, .09f), false, true);
+        Box(Plain("parking niebieski", new Color(.035f, .18f, .52f)), new Vector3(-4.2f, 2.7f, 71.555f), new Vector3(1.03f, 1.03f, .02f), false, true);
+        Napis3D("P", new Vector3(-4.2f, 2.34f, 71.545f), Vector3.back, .72f, .015f, Paint, metal, .10f, .10f, true);
+        Debug.Log("MISTRZOWIE_WAWER_PARKING miejsca=" + WawParkIle + " swiatlo=" + (WawParkSkok - WawParkLinia).ToString("F2")
+            + " wymagane=" + BraxChampionsStandardParkowania.Minimum(auto).ToString("F3") + " glebokosc=" + (z1 - z0).ToString("F2"));
+    }
+
+    // Rozgałęzienie prostej drogi na taras. Wspólne poprzeczne krawędzie kolejnych pól
+    // zapewniają ciągłą nawierzchnię, bez nakładania kostki w łukach. Obydwa końce na x=9.
+    static void WawerAlejka()
+    {
+        const float pol = .8f, y = .04f;
+        var os = new Vector2[]
+        {
+            new Vector2(9f, 104.85f), new Vector2(12.2f, 104.9f), new Vector2(15.8f, 104.8f),
+            new Vector2(20.6f, 103.8f), new Vector2(23.9f, 103.7f), new Vector2(26.8f, 105.6f),
+            new Vector2(28.1f, 109.2f), new Vector2(28.1f, 112.4f), new Vector2(26.7f, 115.3f),
+            new Vector2(23.7f, 117.9f), new Vector2(18.9f, 118.6f), new Vector2(14f, 119.7f),
+            new Vector2(11.8f, 121.4f), new Vector2(9f, 121.95f)
+        };
+        var p = new List<Vector2>();
+        for (int i = 0; i + 1 < os.Length; i++)
+        {
+            // Splajn Hermite'a z końcami prostopadłymi do głównego chodnika.
+            Vector2 a = os[i], b = os[i + 1];
+            Vector2 u = i == 0 ? Vector2.right * (b.x - a.x) : (b - os[i - 1]) * .5f;
+            Vector2 v = i + 2 == os.Length ? Vector2.right * (b.x - a.x) : (os[i + 2] - a) * .5f;
+            int n = Mathf.CeilToInt((b - a).magnitude / .6f);
+            for (int j = 0; j < n; j++)
+            {
+                float t = (float)j / n, t2 = t * t;
+                p.Add(a + (b - a) * (t2 * (3f - 2f * t)) + u * (t * (1f - t) * (1f - t)) - v * (t2 * (1f - t)));
+            }
+        }
+        p.Add(os[os.Length - 1]);
+        Vector3 lewa = default, prawa = default;
+        for (int i = 0; i < p.Count; i++)
+        {
+            Vector2 d = i == 0 ? Vector2.right : i + 1 == p.Count ? Vector2.left : (p[i + 1] - p[i - 1]).normalized;
+            Vector3 bok = new Vector3(-d.y, 0f, d.x) * pol, c = new Vector3(p[i].x, y, p[i].y);
+            Vector3 l = c + bok, r = c - bok;
+            if (i > 0)
+            {
+                Quad(Pavers, lewa, prawa, r, l, Vector3.up);
+                Vector3 min = Vector3.Min(Vector3.Min(lewa, prawa), Vector3.Min(l, r));
+                Vector3 max = Vector3.Max(Vector3.Max(lewa, prawa), Vector3.Max(l, r));
+                Hard(min.x, max.x, min.z, max.z);
+                Paved(min.x, max.x, min.z, max.z);
+            }
+            lewa = l;
+            prawa = r;
+        }
+    }
+
+    static void WawerOgrod()
+    {
+        int lisciaste = 0, iglaki = 0, krzewy = 0;
+        // Wysokość liczona w punkcie sadzenia. Na skarpie zapas na spadek ziemi na szerokości pnia.
+        Vector3 Grunt(float x, float z) => new Vector3(x, WzgorzeY(z) - .02f - (z > WzgorzeA && z < WzgorzeB ? .025f : 0f), z);
+        void WawerIglak(float x, float z, float h, float w, bool swierk, float yaw)
+        {
+            var at = Grunt(x, z);
+            int przed = rep.bushes;
+            Conifer(at, h, w, swierk, yaw);
+            if (rep.bushes <= przed) return;
+            iglaki++;
+            HardRound(at, 0f, w * .5f);
+            if (swierk) Collider(at + Vector3.up * .6f, new Vector3(.32f, 1.2f, .32f));
+        }
+        // Tuje i świerk z dawnego ganku stoją poza powiększonymi stopniami, rabatami i placem.
+        Guard("iglaki przy ganku", () =>
+        {
+            WawerIglak(-10.6f, 105.9f, 4.3f, 1.2f, false, 10f);
+            WawerIglak(-3.75f, 106.1f, 3.8f, 1.1f, false, 70f);
+            WawerIglak(4.6f, 105.95f, 4.6f, 1.3f, false, 130f);
+            WawerIglak(-6.8f, 105f, 6.6f, 3.4f, true, 40f);
+        });
+        foreach (var (tx, tz, th) in new[]
+        {
+            // 8 drzew ogrodu oraz 2 przeniesione z obrysu powiększonego domu.
+            (-31f, 87f, 8.5f), (31f, 87f, 9f), (-33f, 104f, 7.5f), (33f, 106f, 8f),
+            (-30f, 124f, 9.5f), (28f, 128f, 8.5f), (-14f, 129f, 7f), (17f, 113f, 6.5f),
+            (-18.8f, 116.9f, 9f), (-10.5f, 127.25f, 8.6f),
+            // 5 nowych grup w ogrodzie (15 liściastych i 3 świerki poniżej).
+            (-20.2f, 130f, 7.1f), (-17.7f, 124f, 8.4f), (-25f, 119.2f, 6.9f),
+            (-7.8f, 130.4f, 7.2f), (2.4f, 129.6f, 6.2f), (6.9f, 131f, 7.5f),
+            (12.6f, 130.2f, 7.7f), (22.8f, 130.4f, 7.2f), (17f, 125.2f, 6.2f),
+            (33.1f, 124.6f, 7.1f), (29.3f, 119.8f, 6.8f), (34.5f, 115.4f, 6.4f),
+            (29f, 93.8f, 6.4f), (34f, 96.7f, 7.3f), (24.4f, 88.4f, 6.6f),
+            // Dojazd. Naprzemienne kępy po obu stronach, wolna oś widokowa i wszystkie latarnie.
+            (-15.8f, 12.6f, 7.8f), (-10.8f, 17.4f, 6.3f), (-18.9f, 20.1f, 6.8f),
+            (12.2f, 27.9f, 7.3f), (18.1f, 25.2f, 6.4f), (16.3f, 34.1f, 8.1f),
+            (-12.6f, 44.7f, 7.6f), (-18.4f, 48.1f, 8.1f), (-10.8f, 51.3f, 6.3f),
+            (16.6f, 53.2f, 7.5f), (11.6f, 60.1f, 6.8f), (20.3f, 62.4f, 7.7f)
+        })
+            Guard("drzewo przy domu Wawerów", () =>
+            {
+                var at = Grunt(tx, tz);
+                var drzewo = Tree(at, th, tx * 11f + tz);
+                if (!drzewo) return;
+                // Rzeczywiste granice modelu po losowaniu korony i obrocie. Zachowaj zapas przy rynnach.
+                var b = RB(drzewo);
+                float zachod = DomX0 - .8f * K, polnoc = DomTylZ + .9f * K;
+                if (tx < zachod && tz > DomFrontZ - 2f && tz <= polnoc && b.max.x > zachod)
+                    drzewo.transform.localScale *= (zachod - tx) / (b.max.x - tx);
+                else if (tz > polnoc && tx > zachod - 6f && tx < DomX1 + 6f && b.min.z < polnoc)
+                    drzewo.transform.localScale *= (tz - polnoc) / (tz - b.min.z);
+                HardRound(at, 0f, .36f);
+                lisciaste++;
+            });
+        Guard("świerki za tarasem", () =>
+        {
+            WawerIglak(-24f, 126f, 8.1f, 3.8f, true, 211f);
+            WawerIglak(-3.4f, 130.6f, 9.4f, 4f, true, 17f);
+            WawerIglak(17.7f, 129.7f, 7.3f, 3.5f, true, 116f);
+        });
+        foreach (var (bx, bz, bw) in new[]
+        {
+            // Niższe dosadzenia od wewnętrznej strony pętli, za alejką i przy dojeździe.
+            (13.1f, 107.7f, 1.4f), (14.8f, 108.5f, 1.8f), (16.8f, 108.2f, 1.3f),
+            (26f, 99.8f, 1.8f), (27.7f, 99f, 1.5f), (28.9f, 100.4f, 1.2f),
+            (31.4f, 111.9f, 1.6f), (32.6f, 110.6f, 1.4f), (31.8f, 114.1f, 1.3f),
+            (19.1f, 121.3f, 1.6f), (21.3f, 122.1f, 1.9f), (22.9f, 121.8f, 1.1f),
+            (13.2f, 124.6f, 1.4f), (14.3f, 126.1f, 1.6f),
+            (-12.2f, 13.8f, 1.4f), (-13.7f, 14.9f, 1.8f), (13.8f, 30.5f, 1.8f), (12.3f, 31.9f, 1.4f),
+            (-10.2f, 47.5f, 1.5f), (-12f, 48.6f, 1.8f), (14.7f, 58.2f, 1.6f), (15.9f, 59.6f, 1.4f)
+        })
+            Guard("krzewy przy domu Wawerów", () =>
+            {
+                Vector3 at = Grunt(bx, bz);
+                if (!Bush(at, bw, bx * 23f + bz)) return;
+                HardRound(at, 0f, bw * .5f);
+                krzewy++;
+            });
+        Debug.Log($"MISTRZOWIE_WAWER_OGROD lisciaste={lisciaste}/37 iglaki={iglaki}/7 dodatkowe_krzewy={krzewy}/22");
+        if (lisciaste != 37 || iglaki != 7 || krzewy != 22)
+            BraxBuildQuality.Warn("DO POPRAWKI DOM_WAWEROW niepełna zieleń ogrodu i dojazdu");
     }
 }
 
@@ -287,9 +515,9 @@ public static class BraxChampionsDomWawerow
     /// <summary>the hill's frame in the world: x 0 on the drive's axis, z 0 on the region's edge, y 0 the plateau (the lower lawn
     /// 2 cm + 0.14 under the city's sidewalk level, as the estates' lawns)</summary>
     public static Vector3 Wzgorze => new Vector3(DojazdX * K, ChodnikMiasta * K - BraxClaudeOsiedle.ChodnikPrzystanku + BraxClaudeOsiedle.WzgorzeH, RegionZ * K);
-    /// <summary>the house turned a quarter turn (world x = this.x + estate z, world z = this.z - estate x): its door on the drive's
+    /// <summary>the house turned a quarter turn (world x = this.x + K * estate z, world z = this.z - K * estate x): its door on the drive's
     /// axis, its front wall DomFrontZ north of the region's edge, its zero on the plateau</summary>
-    public static Vector3 Dom => new Vector3(Wzgorze.x - BraxClaudeOsiedle.WawerDrzwiZ, Wzgorze.y, Wzgorze.z + BraxClaudeOsiedle.DomFrontZ + BraxClaudeOsiedle.WawerFrontX);
+    public static Vector3 Dom => new Vector3(Wzgorze.x - K * BraxClaudeOsiedle.WawerDrzwiZ, Wzgorze.y, Wzgorze.z + BraxClaudeOsiedle.DomFrontZ + K * BraxClaudeOsiedle.WawerFrontX);
     public static float AsfaltY => Wzgorze.y - BraxClaudeOsiedle.WzgorzeH + BraxClaudeOsiedle.OsiedleAsfalt;
 
     /// <summary>The far land's press (plan units): 1 m under the hill's own surface, inside its rim by DociskRant - the rim itself
@@ -326,6 +554,8 @@ public static class BraxChampionsDomWawerow
                 var g = BraxClaudeOsiedle.WzgorzeWawerowDlaMiasta(Nazwa + " (z osiedla, nowa działka; owner 7.12) | wzgórze, podjazd, ogrodzenie, ogród", Wzgorze,
                     (ChodnikZ - RegionZ) * K, PolWjazdu * K, BraxClaudeOsiedle.ChodnikPrzystanku);
                 if (parent) g.SetParent(parent, true);
+                BraxChampionsFoundation.Optional("Wawer | oryginalne drzewa", () => BraxWawerFloraBuild.Ustaw(g));
+                BraxChampionsFoundation.Optional("Rodeo Wawer | pokaz", () => BraxChampionsPokazWawerBuild.Zbuduj(g));
                 var uwagi = new List<string>(BraxClaudeOsiedle.UwagiCzesci);
                 // the land goes under the hill before anything can fail on the house: the hill must not lie buried
                 var poprzedni = BraxChampionsHorizon.Docisk;
@@ -334,7 +564,14 @@ public static class BraxChampionsDomWawerow
                 try
                 {
                     var dom = BraxClaudeOsiedle.DomWawerowDlaMiasta("dom rodziny Wawerów (bryła z osiedla, tynk malowany)", Dom, ObrotDomu);
+                    // Układ lokalny geometrii, wyposażenia, drzwi i kolizji pozostaje w metrach.
+                    // Wartość Dom już kompensuje skalę względem środka wejścia, nie środka świata.
+                    dom.localScale = Vector3.one * K;
                     dom.SetParent(g, true);
+                    BraxChampionsFoundation.Optional("Wawer | odbicia szyb", () => BraxWawerSzybyBuild.Ustaw(g, dom));
+                    Vector3 prog = dom.TransformPoint(new Vector3(BraxClaudeOsiedle.WawerFrontX, 0f, BraxClaudeOsiedle.WawerDrzwiZ));
+                    if (Vector3.Distance(prog, Wzgorze + Vector3.forward * BraxClaudeOsiedle.DomFrontZ) > .005f)
+                        throw new InvalidOperationException("Próg poza osią podjazdu Domu Wawerów");
                     uwagi.AddRange(BraxClaudeOsiedle.UwagiCzesci);
                     Zbudowane = 1;
                 }

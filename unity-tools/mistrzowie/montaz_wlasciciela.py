@@ -7,6 +7,7 @@ import tempfile
 from install_owner_media import PACKS, open_pack, sha256
 
 PACKAGES = {
+    'braxhorn-mistrzowie-rancho10-1712': ('Assets/Source/Mistrzowie/RodeoByki/', 'Assets/Source/Mistrzowie/WawerFlora/'),
     'braxhorn-mistrzowie-quadpark04-1712': ('Assets/Source/Mistrzowie/QuadPark/', 'Assets/Source/Mistrzowie/Audio/Klad/qp_', 'Assets/Source/Mistrzowie/Audio/Komentator/'),
     'braxhorn-mistrzowie-a2-z935-1712': ('Assets/Source/Mistrzowie/Arena2Flora/', 'Assets/Source/Mistrzowie/Arena2Premium/', 'Assets/Source/Mistrzowie/Z935/'),
     'braxhorn-mistrzowie-prestige-1712': ('Assets/Braxhorn/Prestige/',),

@@ -32,7 +32,7 @@ def hill_y(z):
 
 def house_to_hill(ex, ez):
     """the estate's (x, z) of the house in the hill's frame: a quarter turn, the door on the axis, the front at DomFrontZ"""
-    return (ez - const("WawerDrzwiZ"), const("DomFrontZ") - (ex - const("WawerFrontX")))
+    return (K * (ez - const("WawerDrzwiZ")), const("DomFrontZ") - K * (ex - const("WawerFrontX")))
 
 
 class Dom(unittest.TestCase):
@@ -85,7 +85,16 @@ class Dom(unittest.TestCase):
         self.assertIn("BoxMinMax(brown, fx, fx + .08f, yb + .1f, yb + .1f + 2.68f, 60.87f, 60.95f, false);", HOUSE)    # its casing stays
         self.assertAlmostEqual((60.95 + 62.15) / 2, const("WawerDrzwiZ")); self.assertEqual(const("WawerFrontX"), -25.5)
         self.assertEqual(house_to_hill(-25.5, 61.55), (0.0, const("DomFrontZ")))
-        self.assertIn("public static Vector3 Dom => new Vector3(Wzgorze.x - BraxClaudeOsiedle.WawerDrzwiZ, Wzgorze.y, Wzgorze.z + BraxClaudeOsiedle.DomFrontZ + BraxClaudeOsiedle.WawerFrontX);", CITY)
+        self.assertIn("public static Vector3 Dom => new Vector3(Wzgorze.x - K * BraxClaudeOsiedle.WawerDrzwiZ, Wzgorze.y, Wzgorze.z + BraxClaudeOsiedle.DomFrontZ + K * BraxClaudeOsiedle.WawerFrontX);", CITY)
+
+        self.assertIn("dom.localScale = Vector3.one * K;", CITY)
+        self.assertIn("dom.SetParent(g, true);", CITY)
+        self.assertAlmostEqual(K, 2.33/1.8, places=5)
+        self.assertAlmostEqual((3.20-.412)*K/K, 2.788)
+        self.assertGreater((3.20-.412)*K, 1.65+3.6*math.sin(math.radians(19)))
+        self.assertLess(.15*K, .36)
+        self.assertGreater(1.20*K, 2*(.35+.035))
+        self.assertIn("wzory.TryGetValue(wzor, out var parts)", (ED / "BraxKatalogTowar.cs").read_text(encoding="utf-8"))
 
     def test_the_house_and_its_plants_stand_in_the_yard_not_on_paving(self):
         dx, z0y, z1y = const("DzialkaX"), const("DzialkaZ0"), const("DzialkaZ1")
@@ -93,18 +102,21 @@ class Dom(unittest.TestCase):
         for x, z in corners:
             self.assertTrue(-dx + 8 < x < dx - 8 and z0y + 8 < z < z1y - 8, (x, z))
         # the porch's steps end where the walk from the forecourt ends
-        self.assertAlmostEqual(house_to_hill(-25.5 + 1.5, 61.55)[1], const("GanekZ"))
-        paved = [(-const("PlacPol"), const("PlacPol"), const("PlacZ0"), const("PlacZ1")), (-const("DojsciePol"), const("DojsciePol"), const("PlacZ1"), const("GanekZ")),
-                 (5.6, 7.2, const("PlacZ1"), 122.0), (-6.0, 7.2, 122.0, 126.0)]
-        plants = [(-23.6, 53.2, .6), (-23.9, 57.0, .55), (-23.3, 65.9, .65), (-21.6, 55.6, .3), (-38.6, 50.6, .3), (-38.6, 61.0, .3)]   # estate x, z, the trunk's room
-        for ex, ez, r in plants:
-            self.assertIn("(%sf, -.02f, %sf)" % (("%g" % ex), ("%.1f" % ez)), HOUSE.replace("new Vector3", "")) if ex > -30 else None
-            x, z = house_to_hill(ex, ez)
+        self.assertIn("GanekZ => DomFrontZ - 1.5f * K;", GEN)
+        ganek = const("DomFrontZ") - 1.5*K
+        self.assertAlmostEqual(house_to_hill(-25.5 + 1.5, 61.55)[1], ganek)
+        self.assertLess(max(z for _,z in corners), 123.5)
+        self.assertLess(max(x for x,_ in corners), 7.)
+        paved = [(-const("PlacPol"), const("PlacPol"), const("PlacZ0"), const("PlacZ1")), (-const("DojsciePol"), const("DojsciePol"), const("PlacZ1"), ganek),
+                 (7., 9., const("PlacZ1"), 123.5), (-6., 9., 123.5, 127.5)]
+        plants = [(-10.6,105.9,.6), (-3.75,106.1,.55), (4.6,105.95,.65), (-6.8,105.,1.7), (-18.8,116.9,.3), (-10.5,127.25,.3)]
+        for x, z, r in plants:
+            self.assertIn("(%gf, %gf," % (x,z), HILL)
             for a, b, c, d in paved:
-                self.assertFalse(a - r < x < b + r and c - r < z < d + r, (ex, ez, x, z, (a, b, c, d)))
+                self.assertFalse(a - r < x < b + r and c - r < z < d + r, (x, z, (a, b, c, d)))
         self.assertIn("Top(Herring, -PlacPol, PlacPol, PlacZ0, PlacZ1, .045f);", HILL)
         self.assertIn("Top(Herring, -DojsciePol, DojsciePol, PlacZ1, GanekZ, .045f);", HILL)
-        self.assertIn("Top(Pavers, 5.6f, 7.2f, PlacZ1, 122f, .04f);", HILL); self.assertIn("Top(Pavers, -6f, 7.2f, 122f, 126f, .04f);", HILL)
+        self.assertIn("Top(Pavers, 7f, 9f, PlacZ1, 123.5f, .04f);", HILL); self.assertIn("Top(Pavers, -6f, 9f, 123.5f, 127.5f, .04f);", HILL)
 
 
 class Wzgorze(unittest.TestCase):
@@ -121,7 +133,7 @@ class Wzgorze(unittest.TestCase):
 
     def test_yard_fenced_with_the_estates_fence_gate_on_the_drive(self):
         self.assertIn("FenceX(-DzialkaX, DzialkaX, DzialkaZ0, 1.6f, (-BramaPol, BramaPol)); FenceX(-DzialkaX, DzialkaX, DzialkaZ1, 1.6f);", HILL)
-        self.assertIn("FenceZ(DzialkaZ0, DzialkaZ1, -DzialkaX, 1.6f); FenceZ(DzialkaZ0, DzialkaZ1, DzialkaX, 1.6f);", HILL)
+        self.assertIn("FenceZ(DzialkaZ0, DzialkaZ1, -DzialkaX, 1.6f, (88.85f, 92.15f)); FenceZ(DzialkaZ0, DzialkaZ1, DzialkaX, 1.6f);", HILL)
         self.assertIn("static void FenceX(float x0, float x1, float z, float h, params (float, float)[] gaps) => FenceRun(true, x0, x1, z, h, gaps);", OSIEDLE)
         self.assertGreater(const("BramaPol"), const("PodjazdPol") + .25 * K + .3)   # the drive with its kerbs through the gate
         self.assertGreater(const("DzialkaZ0"), const("WzgorzeB") + 10)             # the whole yard on the plateau
