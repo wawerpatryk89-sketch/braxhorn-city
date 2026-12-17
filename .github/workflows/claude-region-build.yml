@@ -885,9 +885,13 @@ jobs:
         [[ "$PREVIOUS" =~ ^[1-9][0-9]*$ ]]
         attempt=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS" --jq '.run_attempt')
         [[ "$attempt" =~ ^[1-9][0-9]*$ ]]
+        previous_sha=$(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS" --jq '.head_sha')
+        [[ "$previous_sha" =~ ^[0-9a-f]{40}$ ]]
         dir=$(mktemp -d "$RUNNER_TEMP/r1-world.XXXXXXXX")
         trap 'rm -rf -- "$dir"' EXIT
-        gh run download "$PREVIOUS" --repo "$GITHUB_REPOSITORY" --name "r1-world-$PREVIOUS-$attempt-$GITHUB_SHA" --dir "$dir"
+        # Poprawka workflow może zmienić GITHUB_SHA bez zmiany świata. Artefakt
+        # jest nazwany SHA przebiegu, który go rzeczywiście wysłał.
+        gh run download "$PREVIOUS" --repo "$GITHUB_REPOSITORY" --name "r1-world-$PREVIOUS-$attempt-$previous_sha" --dir "$dir"
         file=city-world.tar.zst.enc
         [[ -s "$dir/$file" && ! -L "$dir/$file" && -f "$dir/$file.sha256" && ! -L "$dir/$file.sha256" ]]
         expected=$(cat "$dir/$file.sha256")
@@ -1002,20 +1006,28 @@ jobs:
           image=unityci/editor:ubuntu-6000.0.58f2-android-3
           bash unity-tools/claude/gradle/pobierz_obraz_r1.sh "$image"
           available=$(( $(df -B1 --output=avail / | tail -1) / 1073741824 ))
+          host_swap_gib=$(( $(free -b | awk '/^Swap:/{print $2}') / 1073741824 ))
           reserve_gib=9
-          if [ "${{ steps.world_restore.outputs.restored }}" = true ]; then reserve_gib=14; fi
+          min_swap_gib=28
+          if [ "${{ steps.world_restore.outputs.restored }}" = true ]; then
+            reserve_gib=14
+            # #232: po przywróceniu gotowego świata zostało 41 GiB. Runner ma już
+            # co najmniej 2 GiB swapu, więc 27 GiB dodatkowego pliku nadal daje
+            # więcej pamięci wymiany niż wymagane 28 GiB i zachowuje 14 GiB dysku.
+            if [ "$host_swap_gib" -ge 2 ]; then min_swap_gib=27; fi
+          fi
           swap_gib=$(( available - reserve_gib ))
           if [ "$swap_gib" -gt 40 ]; then swap_gib=40; fi
           if [ "${{ steps.world_restore.outputs.restored }}" = true ] && [ "$swap_gib" -gt 28 ]; then swap_gib=28; fi
-          if [ "$swap_gib" -lt 28 ]; then
-            echo "::error::R1: po pobraniu obrazu jest ${available} GiB, wymagane 28 GiB swap + ${reserve_gib} GiB na zapis"
+          if [ "$swap_gib" -lt "$min_swap_gib" ]; then
+            echo "::error::R1: po pobraniu obrazu jest ${available} GiB, wymagane ${min_swap_gib} GiB dodatkowego swap + ${reserve_gib} GiB na zapis (swap runnera ${host_swap_gib} GiB)"
             exit 1
           fi
           sudo fallocate -l "${swap_gib}G" /swapfile-unity
           sudo chmod 600 /swapfile-unity
           sudo mkswap /swapfile-unity
           sudo swapon /swapfile-unity
-          echo "BRAX_R1_CHECKPOINT_MEMORY swap_gib=$swap_gib reserve_gib=$reserve_gib after_unity_image=true"
+          echo "BRAX_R1_CHECKPOINT_MEMORY swap_gib=$swap_gib host_swap_gib=$host_swap_gib reserve_gib=$reserve_gib after_unity_image=true"
         else
           sudo fallocate -l 28G /swapfile-unity || { sudo rm -f /swapfile-unity; sudo fallocate -l 12G /swapfile-unity; } || true
           [ -f /swapfile-unity ] && sudo chmod 600 /swapfile-unity && sudo mkswap /swapfile-unity && sudo swapon /swapfile-unity || echo 'brak miejsca na swap'

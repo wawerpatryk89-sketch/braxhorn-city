@@ -295,7 +295,13 @@ class Workflow(unittest.TestCase):
         # Użyj identycznego skryptu pobrania, ale bez dotykania zdalnego repozytorium.
         fake = """
 gh() {
-    if [ "$1" = api ]; then echo 2; return; fi
+    if [ "$1" = api ]; then
+      case "$*" in
+        *head_sha*) printf 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa\n';;
+        *) echo 2;;
+      esac
+      return
+    fi
     test "$1 $2 $3" = 'run download 220'
     test "$7" = "$EXPECTED_NAME"
     out="$9/city-world.tar.zst.enc"
@@ -309,16 +315,17 @@ gh() {
     esac
 }
 """
-        for case in ("exact", "corrupt", "missing", "checksum", "link", "wrong-sha", "wrong-run"):
+        for case in ("exact", "corrupt", "missing", "checksum", "link", "cross-sha", "wrong-run"):
             with self.subTest(case=case), tempfile.TemporaryDirectory() as folder:
                 env = dict(os.environ, RUNNER_TEMP=folder, GITHUB_OUTPUT=folder+"/out", CASE=case,
                            GITHUB_REPOSITORY="fixture/repo", EXPECTED_NAME=name,
                            PREVIOUS="221" if case == "wrong-run" else "220",
-                           GITHUB_SHA=("b" if case == "wrong-sha" else "a")*40)
+                           GITHUB_SHA=("b" if case == "cross-sha" else "a")*40)
                 proc = subprocess.run(["bash", "-c", fake + handoff["run"]], cwd=folder, env=env, capture_output=True)
-                self.assertEqual(proc.returncode == 0, case == "exact", proc.stderr)
-                self.assertEqual(Path(folder, "city-world.tar.zst.enc").exists(), case == "exact")
-                self.assertEqual(Path(folder, "out").exists(), case == "exact")
+                accepted = case in ("exact", "cross-sha")
+                self.assertEqual(proc.returncode == 0, accepted, proc.stderr)
+                self.assertEqual(Path(folder, "city-world.tar.zst.enc").exists(), accepted)
+                self.assertEqual(Path(folder, "out").exists(), accepted)
 
     def test_numer_wyslanego_zapisu_w_bash(self):
         step = next(s["run"] for s in self.steps if s.get("id") == "postep_save")
