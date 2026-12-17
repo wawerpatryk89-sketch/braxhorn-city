@@ -57,7 +57,8 @@ def pack(root, stream, scope, key, world_only=False):
     print(f'BRAXHORN_CACHE packed files={count} raw_bytes={total}', file=sys.stderr)
 
 
-def restore(root, stream, scope, key, world_enabled=True, journal=None, world_only=False):
+def restore(root, stream, scope, key, world_enabled=True, journal=None, world_only=False,
+            accept_world_keys=()):
     restored, skipped = 0, 0
     with tarfile.open(fileobj=stream, mode='r|') as archive:
         header = archive.next()
@@ -66,7 +67,8 @@ def restore(root, stream, scope, key, world_enabled=True, journal=None, world_on
         state = json.load(archive.extractfile(header))
         if state.get('format') != FORMAT or state.get('scope') != scope:
             raise ValueError('cache is for another Unity/platform/region')
-        same_world = world_enabled and state.get('world_key') == key
+        source_world_key = state.get('world_key')
+        same_world = world_enabled and (source_world_key == key or source_world_key in accept_world_keys)
         for member in archive:
             if member.name == HEADER:
                 continue
@@ -89,7 +91,8 @@ def restore(root, stream, scope, key, world_enabled=True, journal=None, world_on
             with archive.extractfile(member) as source, target.open('xb') as dest:
                 shutil.copyfileobj(source, dest, 1024 * 1024)
             restored += 1
-    print(f'BRAXHORN_CACHE restored={restored} skipped={skipped} exact_world={same_world}', file=sys.stderr)
+    print(f'BRAXHORN_CACHE restored={restored} skipped={skipped} exact_world={same_world} '
+          f'source_world_key={source_world_key}', file=sys.stderr)
     return same_world
 
 
@@ -122,6 +125,8 @@ def main():
     parser.add_argument('--key')
     parser.add_argument('--no-world', action='store_true')
     parser.add_argument('--world-only', action='store_true', help='City checkpoint only; shared unity_cache.py owns Library')
+    parser.add_argument('--accept-world-key', action='append', default=[],
+                        help='Explicitly audited predecessor key accepted for a one-time world migration')
     parser.add_argument('--journal', type=pathlib.Path)
     args = parser.parse_args()
     if args.mode == 'rollback':
@@ -132,7 +137,8 @@ def main():
     if args.mode == 'pack':
         pack(args.root, sys.stdout.buffer, args.scope, args.key, args.world_only)
     else:
-        restore(args.root, sys.stdin.buffer, args.scope, args.key, not args.no_world, args.journal, args.world_only)
+        restore(args.root, sys.stdin.buffer, args.scope, args.key, not args.no_world, args.journal,
+                args.world_only, tuple(args.accept_world_key))
 
 
 if __name__ == '__main__':
