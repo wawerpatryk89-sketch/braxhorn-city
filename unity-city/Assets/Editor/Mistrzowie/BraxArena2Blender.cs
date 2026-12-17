@@ -179,6 +179,8 @@ public static class BraxArena2Blender
             }
             float promienTV = r.ReadSingle(), mataTV = r.ReadSingle();
             Podest(fizyka,promienTV,mataTV);
+            BraxChampionsFoundation.Optional("sędzia A2", () =>
+                BraxSedziaImport.Montuj(t,2,Vector3.up*mataTV,promienTV));
             BraxChampionsFoundation.Optional("kamery A2", () =>
                 BraxArenaTVMocowanie.Montuj(t,2,Vector3.up*mataTV,promienTV,2.82f-mataTV,7.72f-mataTV,null));
             if(vip!=72 || siatki!=7 || r.BaseStream.Position!=r.BaseStream.Length)throw new InvalidDataException("A2 • kontrola końcowa");

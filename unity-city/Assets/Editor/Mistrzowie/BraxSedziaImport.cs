@@ -36,6 +36,29 @@ public static class BraxSedziaImport
         Debug.Log("BRAXHORN | Dwa modele sędziów, po 18 gestów i 17 kwestii.");
     }
 
+    // Arena buduje własne powiązanie z prefabem. Zachowaj ręcznie przygotowany egzemplarz.
+    public static void Montuj(Transform rodzic, int nr, Vector3 srodek, float promien)
+    {
+        if (!rodzic || (nr != 1 && nr != 2) || promien <= 0f)
+            throw new ArgumentException("Nieprawidłowa mata dla sędziego");
+        string id = "A" + nr, cel = Destination + "/Sedzia_" + id + ".prefab";
+        if (!File.Exists(cel))
+        {
+            Folder(Destination);
+            UtworzJednego(id);
+        }
+        var prefab = Wczytaj<GameObject>(cel).GetComponent<BraxSedzia>();
+        if (!prefab) throw new InvalidDataException("Brak prezentera sędziego " + id);
+        var miejsce = new GameObject("Sędzia gali " + id).transform;
+        miejsce.SetParent(rodzic, false);
+        miejsce.localPosition = srodek;
+        var prowadzacy = miejsce.gameObject.AddComponent<BraxSedziaGali>();
+        prowadzacy.arena = nr;
+        prowadzacy.promien = promien;
+        prowadzacy.prefab = prefab;
+        Debug.Log("BRAXHORN | Sędzia " + id + " na macie " + cel);
+    }
+
     static void Folder(string path)
     {
         if (AssetDatabase.IsValidFolder(path)) return;

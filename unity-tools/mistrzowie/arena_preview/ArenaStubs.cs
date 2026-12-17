@@ -12,3 +12,12 @@ public static class BraxArenaTVMocowanie
             throw new InvalidOperationException("Nieprawidłowe mocowanie kamer A1");
     }
 }
+
+public static class BraxSedziaImport
+{
+    public static void Montuj(Transform rodzic, int nr, Vector3 srodek, float r)
+    {
+        if (!rodzic || nr != 1 || r <= 0 || srodek.y <= 0)
+            throw new InvalidOperationException("Nieprawidłowa pozycja sędziego A1");
+    }
+}
