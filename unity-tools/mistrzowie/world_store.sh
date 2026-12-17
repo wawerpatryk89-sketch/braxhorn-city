@@ -6,7 +6,7 @@
 #            all new or changed files (mtime or ctime), the entire generated Champions world regardless of timestamps,
 #            a verified PBR inventory and the list of deleted files (excluding built bundles), as one archive
 #            encrypted with the repository's key (AES-256) in parts < 2 GiB of the release mistrzowie-world-cache; the
-#            manifest is uploaded LAST, so a half-finished upload is never restored; older worlds go only after it;
+#            manifest is uploaded LAST, so a half-finished upload is never restored; keep earlier checkpoints;
 #   restore: before Unity, only the world of the same key (source commit + Unity + pipeline + packages): every part's
 #            SHA-256 checked first, then extracted over the checkout (times kept), the deleted files removed and
 #            mistrzowie-swiat-przywrocony.txt written - BraxChampionsBuild then builds only the APK. A miss or any mismatch
@@ -85,23 +85,50 @@ case "$mode" in
         printf 'mistrzowie-swiat-gotowy.txt\0mistrzowie-swiat-usuniete.txt\0mistrzowie-swiat-pbr.sha256\0mistrzowie-swiat-pbr-expected.txt\0'
       fi; } | sort -zu > "$work/files"
     files=$(tr -cd '\0' < "$work/files" | wc -c)
-    run="${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}"
-    # Build 77 (3.12.2026): the world was built and then lost - "split: ...part10: No space left on device". The archive
-    # (over 20 GB) was written whole and THEN cut into parts, so it needed its size twice on a disk with 43 GB free. It is
-    # now cut while it is written: one copy on the disk (pipefail: any stage failing fails the save).
-    df -h "$work" | tail -1
-    tar --null -T "$work/files" -cf - | zstd -T0 -3 | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ |
-      (cd "$work" && split -b "${WORLD_PART_SIZE:-1900m}" -d -a 2 - "$name-$run.part")
-    (cd "$work" && { echo "# key $key"; echo "# files $files"; sha256sum "$name-$run".part*; } > "$name.sha256")
     if ! gh release view "$tag" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
       gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title "Miasto Mistrzów — zapisany świat buildu (zaszyfrowany)" \
         --notes "Zaszyfrowany świat Miasta Mistrzów między etapem 1 i 2 buildu. Nie jest grą ani zasobem do pobrania." >/dev/null
     fi
-    old=$(gh release view "$tag" --repo "$GITHUB_REPOSITORY" --json assets -q '.assets[].name' | grep '^mistrzowie-world-' || true)
-    gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber "$work/$name-$run".part*
-    gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber "$work/$name.sha256"
-    for a in $old; do case "$a" in "$name-$run".part*|"$name.sha256") ;; *) gh release delete-asset "$tag" "$a" --repo "$GITHUB_REPOSITORY" -y || true ;; esac; done
-    echo "BRAX_WORLD_STORE saved key=$key files=$files deleted=$(wc -l < mistrzowie-swiat-usuniete.txt) parts=$(ls "$work/$name-$run".part* | wc -l) bytes=$(cat "$work/$name-$run".part* | wc -c)"
+    # The APK workflow replaces the legacy cleanup line when it enables full/partial names.
+    # Keep that anchor compatible, including on a standalone restore. Never prune older worlds.
+    old=""
+    for a in $old; do echo "Retained $a"; done
+    run="${GITHUB_RUN_ID:-local}-${GITHUB_RUN_ATTEMPT:-1}-$(openssl rand -hex 4)"
+    manifest="$work/$name.sha256"
+    printf '# key %s\n# files %s\n' "$key" "$files" > "$manifest"
+    export tag manifest
+    df -h "$work" | tail -1
+    # A full save used to hold the entire encrypted world before the first upload.
+    # Backpressure on split bounds staging disk to one part even on slow connections.
+    tar --null -T "$work/files" -cf - | zstd -T2 -3 | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ |
+      (cd "$work" && split -b "${WORLD_PART_SIZE:-1024m}" -d -a 3 --filter='
+        set -eu
+        cat > "$FILE"
+        test -s "$FILE"
+        sha256sum "$FILE" >> "$manifest"
+        stat -c %s "$FILE" >> sizes
+        gh release upload "$tag" --repo "$GITHUB_REPOSITORY" "$FILE" >&2
+        rm -- "$FILE"
+      ' - "$name-$run.part")
+    count=$(wc -l < "$work/sizes")
+    bytes=$(awk '{n+=$1} END {printf "%.0f", n}' "$work/sizes")
+    [[ "$count" -gt 0 && $(grep -vc '^#' "$manifest") -eq "$count" ]]
+    # Verify the remote sizes and hashes if supplied. Do not publish a partial manifest.
+    rid=$(gh api "repos/$GITHUB_REPOSITORY/releases/tags/$tag" --jq .id)
+    gh api --paginate "repos/$GITHUB_REPOSITORY/releases/$rid/assets?per_page=100" --jq '.[] | [.name, .size, (.digest // "-")] | @tsv' > "$work/remote"
+    python3 - "$manifest" "$work" <<'CHECK_WORLD'
+from pathlib import Path
+import sys
+manifest, work = map(Path, sys.argv[1:])
+remote = {n:(int(s),h) for n,s,h in (line.split('\t') for line in (work/'remote').read_text().splitlines())}
+parts = [line.split() for line in manifest.read_text().splitlines() if not line.startswith('#')]
+for (sha, name), size in zip(parts, (work/'sizes').read_text().splitlines(), strict=True):
+    n, digest = remote.get(name, (0, '-'))
+    if n != int(size) or digest not in ('-', 'sha256:' + sha):
+        raise SystemExit('BRAX_WORLD_INCOMPLETE ' + name)
+CHECK_WORLD
+    gh release upload "$tag" --repo "$GITHUB_REPOSITORY" --clobber "$manifest"
+    echo "BRAX_WORLD_STORE saved key=$key files=$files deleted=$(wc -l < mistrzowie-swiat-usuniete.txt) parts=$count bytes=$bytes"
     ;;
   restore)
     if ! gh release download "$tag" --repo "$GITHUB_REPOSITORY" --pattern "$name.sha256" --dir "$work" 2>/dev/null; then

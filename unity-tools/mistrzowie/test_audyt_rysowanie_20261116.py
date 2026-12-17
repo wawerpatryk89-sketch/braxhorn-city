@@ -19,7 +19,9 @@ class FarCopyTests(unittest.TestCase):
 
     def test_pieces_whole_by_size_within_budget(self):
         self.assertIn("const float MinKawalek = 2.5f, Smuklosc = 25f, Spaw = .001f;", self.src)
-        self.assertIn("OrderByDescending(k => k.wynik / Mathf.Sqrt(Mathf.Max(1f, k.tri.Count / 1500f)))", self.src)
+        self.assertIn("OrderByDescending(Priorytet)", self.src)
+        self.assertIn("Mathf.Sqrt(Mathf.Max(1f, k.tri.Count / 1500f))", self.src)
+        self.assertIn("Mathf.Sqrt(k.piksele)", self.src)
         self.assertIn("suma0 + k.tri.Count > maxTris", self.src)
         # vertices are copied as they are (position, normal, tangent, uv of the source)
         body = self.src[self.src.index("static Dictionary<Material, Kubel> Zloz("):self.src.index("static GameObject ZDaleka(")]

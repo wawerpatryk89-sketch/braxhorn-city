@@ -7,6 +7,8 @@ content-only builds. Neither signing keys nor Library are part of this snapshot.
 """
 import argparse
 import io
+import hashlib
+from concurrent.futures import ThreadPoolExecutor
 import json
 import os
 from pathlib import Path, PurePosixPath
@@ -48,7 +50,7 @@ def allowed(name):
     return name.startswith('BraxContentBuild/base/') or name.startswith('ProjectSettings/') or name == 'Packages/packages-lock.json'
 
 
-def pack(project, archive, expected):
+def write_encrypted(project, expected, dst):
     require_key()
     files = []
     for root in ('Assets', 'ProjectSettings', 'BraxContentBuild/base', 'Packages'):
@@ -65,30 +67,106 @@ def pack(project, archive, expected):
                     files.append((path, rel))
     if not files:
         raise ValueError('Empty snapshot')
-    archive.parent.mkdir(parents=True, exist_ok=True)
-    temporary = archive.with_suffix('.partial')
     encrypt = compress = None
     try:
-        with temporary.open('wb') as dst:
-            encrypt = subprocess.Popen(['openssl','enc','-aes-256-cbc','-pbkdf2','-salt','-pass','env:KLUCZ'], stdin=subprocess.PIPE, stdout=dst)
-            compress = subprocess.Popen(['zstd','-q','-T2','-3','-c'], stdin=subprocess.PIPE, stdout=encrypt.stdin)
-            encrypt.stdin.close()
-            with tarfile.open(fileobj=compress.stdin, mode='w|', dereference=True) as tar:
-                payload = json.dumps(expected, sort_keys=True).encode()
-                header = tarfile.TarInfo(HEADER); header.size = len(payload)
-                tar.addfile(header, io.BytesIO(payload))
-                for path, rel in files:
-                    tar.add(path, arcname=rel, recursive=False)
-            compress.stdin.close()
-            if compress.wait() or encrypt.wait():
-                raise ValueError('Snapshot compression/encryption failed')
-        temporary.replace(archive)
+        encrypt = subprocess.Popen(['openssl','enc','-aes-256-cbc','-pbkdf2','-salt','-pass','env:KLUCZ'], stdin=subprocess.PIPE, stdout=dst)
+        compress = subprocess.Popen(['zstd','-q','-T2','-3','-c'], stdin=subprocess.PIPE, stdout=encrypt.stdin)
+        encrypt.stdin.close()
+        with tarfile.open(fileobj=compress.stdin, mode='w|', dereference=True) as tar:
+            payload = json.dumps(expected, sort_keys=True).encode()
+            header = tarfile.TarInfo(HEADER); header.size = len(payload)
+            tar.addfile(header, io.BytesIO(payload))
+            for path, rel in files:
+                tar.add(path, arcname=rel, recursive=False)
+        compress.stdin.close()
+        if compress.wait() or encrypt.wait():
+            raise ValueError('Snapshot compression/encryption failed')
     finally:
         for proc in (compress, encrypt):
             if proc and proc.poll() is None:
                 proc.kill(); proc.wait()
+
+
+def pack(project, archive, expected):
+    archive.parent.mkdir(parents=True, exist_ok=True)
+    temporary = archive.with_suffix('.partial')
+    try:
+        with temporary.open('wb') as dst:
+            write_encrypted(project, expected, dst)
+        temporary.replace(archive)
+    finally:
         temporary.unlink(missing_ok=True)
     archive.with_name(archive.name+'.json').write_text(json.dumps(dict(profile=expected,sha256=digest(archive),bytes=archive.stat().st_size)))
+
+
+def stream_champions(project, repo, tag, expected, existing, part_bytes=1024**3):
+    """Write one encrypted part at a time. Keep the existing draft/restore format."""
+    from durable_cache import read_index, validate_snapshot, PART_BYTES
+    run, attempt = os.environ['GITHUB_RUN_ID'], os.environ['GITHUB_RUN_ATTEMPT']
+    if (expected['zone'] != 'mistrzowie' or tag != 'content-base-' + expected['base']
+            or not run.isdecimal() or not attempt.isdecimal() or not 0 < part_bytes <= PART_BYTES):
+        raise ValueError('Invalid Champions snapshot target')
+    if existing is None:
+        gh('release', 'create', tag, '--repo', repo, '--draft', '--target', os.environ['GITHUB_SHA'],
+           '--title', 'Braxhorn private content baseline: ' + expected['base'], '--notes',
+           json.dumps(dict(schema=1, profile=expected, current=None, previous=None)))
+    def empty_draft():
+        draft = view(repo, tag)  # rejects public releases
+        index = read_index(draft, expected)
+        if index.get('current') or index.get('previous'):
+            raise ValueError('Refusing to overwrite a committed snapshot')
+        return draft
+
+    empty_draft()
+    parts, total, full = [], 0, hashlib.sha256()
+    with tempfile.TemporaryDirectory(dir=project.parent) as tmp, ThreadPoolExecutor(max_workers=1) as pool:
+        r, w = os.pipe()
+        def produce():
+            with os.fdopen(w, 'wb') as dst:
+                write_encrypted(project, expected, dst)
+        # Close the read end before joining the writer on upload or disk error.
+        with os.fdopen(r, 'rb') as src:
+            producer = pool.submit(produce)
+            while True:
+                block = src.read(min(part_bytes, 1024 * 1024))
+                if not block:
+                    break
+                if len(parts) >= 64:
+                    raise ValueError('Snapshot exceeds the 64-part restore limit')
+                temp = Path(tmp) / 'part.tmp'
+                size, sha = 0, hashlib.sha256()
+                with temp.open('wb') as out:
+                    while block:
+                        out.write(block)
+                        size += len(block)
+                        sha.update(block)
+                        full.update(block)
+                        if size == part_bytes:
+                            break
+                        block = src.read(min(part_bytes - size, 1024 * 1024))
+                part = temp.with_name(f'cache-{run}-{attempt}-{sha.hexdigest()[:12]}-{len(parts):04d}.enc')
+                temp.replace(part)
+                if digest(part) != sha.hexdigest() or part.stat().st_size != size:
+                    raise ValueError('Encrypted part changed before upload')
+                gh('release', 'upload', tag, str(part), '--repo', repo)
+                parts.append(dict(name=part.name, bytes=size, sha256=sha.hexdigest()))
+                total += size
+                part.unlink()
+        producer.result()
+        snapshot = dict(sha256=full.hexdigest(), bytes=total, parts=parts)
+        validate_snapshot(snapshot)
+        assets = {a['name']: a for a in empty_draft()['assets']}
+        for item in parts:
+            asset = assets.get(item['name'], {})
+            if asset.get('size') != item['bytes'] or (asset.get('digest') and
+                    asset['digest'] != 'sha256:' + item['sha256']):
+                raise ValueError('Remote part incomplete. Index unchanged.')
+        notes = Path(tmp) / 'index.json'
+        notes.write_text(json.dumps(dict(schema=1, profile=expected, current=snapshot, previous=None)))
+        gh('release', 'edit', tag, '--repo', repo, '--notes-file', str(notes))
+        if read_index(view(repo, tag), expected).get('current') != snapshot:
+            raise ValueError('Cannot confirm baseline index')
+        print(f'BRAX_MM_SNAPSHOT parts={len(parts)} bytes={total} max_part={part_bytes}')
 
 
 def extract(stream, stage, expected):
@@ -234,12 +312,15 @@ def main():
             index = json.loads(existing['body'])
             if index.get('profile') != expected or index.get('current'):
                 raise ValueError('Immutable base already exists; refusing overwrite')
-        pack(project, archive, expected)
-        upload(repo, tag, archive, expected)
-        gh('release','edit',tag,'--repo',repo,'--title','Braxhorn private content baseline: '+expected['base'])
+        if expected['zone'] == 'mistrzowie':
+            stream_champions(project, repo, tag, expected, existing)
+        else:
+            pack(project, archive, expected)
+            upload(repo, tag, archive, expected)
+            gh('release','edit',tag,'--repo',repo,'--title','Braxhorn private content baseline: '+expected['base'])
+            archive.unlink()
+            archive.with_name(archive.name+'.json').unlink(missing_ok=True)
         output('base', expected['base'])
-        archive.unlink()
-        archive.with_name(archive.name+'.json').unlink(missing_ok=True)
     else:
         if not args.base or not ID.fullmatch(args.base):
             raise ValueError('Explicit base ID required')

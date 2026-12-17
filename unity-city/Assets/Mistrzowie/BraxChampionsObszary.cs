@@ -118,6 +118,27 @@ public sealed class BraxChampionsObszary : MonoBehaviour
 
     Vector3 Pozycja() => gracz ? gracz.transform.position : (Camera.main ? Camera.main.transform.position : transform.position);
 
+    bool ZostawPoprzedni(Obszar cel, Vector3 p)
+    {
+        bool wCelu = cel.granice.Contains(p);
+        foreach (var stary in obszary)
+        {
+            if (stary == null || !stary.wczytany || Trzymane.Contains(stary.scena)) continue;
+            bool obaWnetrza = cel.wnetrze && stary.wnetrze;
+            if (!obaWnetrza && !(cel.Ciezki && stary.Ciezki)) continue;
+            // Real position outranks prediction when we have crossed a threshold.
+            if (stary.granice.Contains(p)) { if (!wCelu) return true; continue; }
+            if (wCelu || stary.odleglosc > stary.Zwolnij) continue;
+            float prog = obaWnetrza ? ZmianaWnetrza : ZapasKolejnosci;
+            // Compare a single score in both directions, even when the player and
+            // predicted position are on opposite sides of the boundary.
+            float staryWynik = Mathf.Lerp(stary.odleglosc, Mathf.Sqrt(stary.granice.SqrDistance(p)), .35f);
+            float nowyWynik = Mathf.Lerp(cel.odleglosc, Mathf.Sqrt(cel.granice.SqrDistance(p)), .35f);
+            if (staryWynik <= nowyWynik + prog) return true;
+        }
+        return false;
+    }
+
     void Update()
     {
         if (!gracz && Time.unscaledTime >= szukaj) { szukaj = Time.unscaledTime + .5f; gracz = FindAnyObjectByType<BraxGymPlayer>(); }
@@ -147,17 +168,32 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         var naprzod = predkosc * Wyprzedzenie; if (naprzod.sqrMagnitude > MaxWyprzedzenie * MaxWyprzedzenie) naprzod = naprzod.normalized * MaxWyprzedzenie;
         var cam = Camera.main;
         Obszar doWczytania = null, doZwolnienia = null;
+        // First update every distance. Selection must not depend on yesterday's distance
+        // for a competing zone later in the list. Sample the route as well as its end.
+        int probki = Mathf.Clamp(Mathf.CeilToInt(naprzod.magnitude / 40f), 1, 4);
         foreach (var o in obszary)
         {
             if (o == null || string.IsNullOrEmpty(o.scena)) continue;
             float d2 = Mathf.Min(o.granice.SqrDistance(p), o.granice.SqrDistance(p + naprzod));
+            for (int i = 1; i < probki; i++)
+                d2 = Mathf.Min(d2, o.granice.SqrDistance(p + naprzod * ((float)i / probki)));
             if (cam) d2 = Mathf.Min(d2, o.granice.SqrDistance(cam.transform.position));
             o.odleglosc = Wszystko ? 0f : Mathf.Sqrt(d2);
-            float zasieg = start ? Mathf.Min(o.Wczytaj, StartPromien) : o.Wczytaj;
-            if (!o.wczytany && o.odleglosc < zasieg && Dostepny(o) && (doWczytania == null || o.odleglosc < doWczytania.odleglosc)) doWczytania = o;
             if (o.wczytany && o.odleglosc > o.Zwolnij && !Trzymane.Contains(o.scena) && (doZwolnienia == null || o.odleglosc > doZwolnienia.odleglosc)) doZwolnienia = o;
         }
-        // the memory guard (the class' note): first make room, never read past the budget what the player is not at
+        foreach (var o in obszary)
+        {
+            if (o == null || o.wczytany || string.IsNullOrEmpty(o.scena)) continue;
+            float zasieg = start ? Mathf.Min(o.Wczytaj, StartPromien) : o.Wczytaj;
+            if (!(o.odleglosc < zasieg) || !Dostepny(o)) continue;
+            // Do not evict and reload two heavy neighbours in a loop. A blocked interior
+            // must not prevent loading a different building or an uncovered entrance.
+            if (!Wszystko && (o.wnetrze || o.Ciezki) && ZostawPoprzedni(o, p)) continue;
+            bool tutaj = o.granice.Contains(p);
+            if (doWczytania == null || (tutaj && !doWczytania.granice.Contains(p)) ||
+                (tutaj == doWczytania.granice.Contains(p) && o.odleglosc < doWczytania.odleglosc))
+                doWczytania = o;
+        }
         if (!Wszystko)
         {
             long mem = PamiecMb(); bool pelno = mem > BudzetMb || Time.unscaledTime < niskaDo;
@@ -214,7 +250,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
                 foreach (var o in obszary)
                     if (o != null && o != doWczytania && o.wczytany && o.wnetrze && !Trzymane.Contains(o.scena))
                     {
-                        if (o.granice.Contains(p) || o.odleglosc <= doWczytania.odleglosc + ZmianaWnetrza) { doWczytania = null; break; }
+                        if (o.granice.Contains(p)) continue;
                         pilneSprzatanie = true;
                         BraxStartLog.Etap("8 wnętrze · " + doWczytania.scena + " zamiast " + o.scena, false);
                         StartCoroutine(Zwolnij(o)); return;

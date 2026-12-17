@@ -50,7 +50,7 @@ class SzyldyWKopiiZDaleka(unittest.TestCase):
         self.assertTrue(.6 <= const("MinZnak") <= 1.0)                      # door numbers and room names (under 0.6 m) stay out
         self.assertLessEqual(const("MinZnakCzesc"), .25)                     # the accent of Ó, the stroke of Ł
         # the walls' rule untouched
-        self.assertIn("if (e.Value.wynik >= MinKawalek * BraxClaudeOsiedle.K) wynik.Add(e.Value);", kaw)
+        self.assertIn("if (e.Value.wynik >= MinKawalek * BraxClaudeOsiedle.K) { wynik.Add(e.Value); obrys?.Dodaj(e.Value, d, w); }", kaw)
 
     def test_their_own_allowance_never_the_walls(self):
         zd = POD[POD.index("static GameObject ZDaleka("):]
@@ -58,8 +58,8 @@ class SzyldyWKopiiZDaleka(unittest.TestCase):
         self.assertIn("foreach (var k in kawalki.Where(k => k.znak).OrderByDescending(k => k.wynik))", zd)
         self.assertIn("if (znakiTris + k.tri.Count > znakiMax) { znakowPoza++; continue; }", zd)
         # the walls still have the whole of the area's budget (the signs' triangles are not counted in suma0)
-        self.assertIn("foreach (var k in kawalki.Where(k => !k.znak).OrderByDescending(k => k.wynik / Mathf.Sqrt(Mathf.Max(1f, k.tri.Count / 1500f))))", zd)
-        self.assertIn("if (suma0 + k.tri.Count > maxTris && zwykle > 0) { prog = Mathf.Max(prog, k.wynik); continue; }", zd)
+        self.assertIn("foreach (var k in kawalki.Where(k => !k.znak).OrderByDescending(Priorytet))", zd)
+        self.assertIn("if (suma0 + k.tri.Count > maxTris) { prog = Mathf.Max(prog, k.wynik); continue; }", zd)
         self.assertLess(zd.index("Where(k => k.znak)"), zd.index("Where(k => !k.znak)"))
         self.assertTrue(.1 <= const("ZnakiUdzial") <= .35)
         self.assertGreaterEqual(int(re.search(r"const int ZnakiMin = (\d+);", POD).group(1)), 16000)   # the gallery's six names

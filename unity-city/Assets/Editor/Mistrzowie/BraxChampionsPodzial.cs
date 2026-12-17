@@ -58,7 +58,11 @@ public static class BraxChampionsPodzial
         // (APK 93, owner: "galeria handlowa z zewnątrz tragedia" - its shop windows empty from 30 m: from 60 m now, let go at 100 m)
         Wnetrze("Mistrzowie_G1_Galeria_Wnetrze", "G1 | GALERIA", "G1 building | structure", new[] { "G1 building |", "G1 site |" }, 60f, 100f),
         Strefa("Mistrzowie_G1_Galeria", "G1 | GALERIA", 150f, 280f, 80000),
+        WnetrzeGrup("Mistrzowie_A1_Arena_Wnetrze", "A1 | BRAXHORN CHAMPION ARENA",
+            new[] { "A1 LOBBY | gallery of champions:", "A1 LOBBY | entrance lounges behind", "UPPER lounge | upright black leather sofa", "UPPER lounge | oak coffee table" }, 60f, 100f),
         Strefa("Mistrzowie_A1_Arena", "A1 | BRAXHORN CHAMPION ARENA", 150f, 280f, 80000),
+        WnetrzeGrup("Mistrzowie_D2_Dworzec_Wnetrze", "D2 | DWORZEC",
+            new[] { "D2 building | interior:" }, 60f, 100f),
         Strefa("Mistrzowie_D2_Dworzec", "D2 | DWORZEC", 150f, 280f, 80000),
         // 6.12 the entertainment centre's interior (bowling, billiards, games, bar - inside its shell) and the casino's (the
         // rotunda lobby and the gaming hall, which its generators hang under the shell by name)
@@ -377,10 +381,16 @@ public static class BraxChampionsPodzial
             return null;
         }
         // 3) the far copy from the same nodes, before they leave
+        var meble = new HashSet<Renderer>();
+        if (!plan.wnetrze)
+        {
+            try { meble = Meble(wezly, plan.scena); }
+            catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI A1_DETALE " + plan.scena + " " + e.Message); }
+        }
         GameObject kopia = null;
         if (!plan.wnetrze)
         {
-            try { kopia = ZDaleka(main, plan.scena, wezly, .5f, plan.maxTris, ref daleko); }
+            try { kopia = ZDaleka(main, plan.scena, wezly, meble, plan.maxTris, ref daleko); }
             catch (Exception e) { Debug.LogWarning("A1_PODZIAL far copy " + plan.scena + ": " + e.Message); }
         }
         // A surface building stays in the main scene when its distant mesh could not be built.
@@ -402,6 +412,7 @@ public static class BraxChampionsPodzial
         {
             foreach (var w in wezly) w.SetParent(null, true);
             foreach (var w in wezly) SceneManager.MoveGameObjectToScene(w.gameObject, part);
+            UstawDetale(part, meble, plan.scena);
             if (EditorSceneManager.DetectCrossSceneReferences(part) || EditorSceneManager.DetectCrossSceneReferences(main)) powod = "Unity found a cross-scene reference";
             else { zapisano = EditorSceneManager.SaveScene(part, path); if (!zapisano) powod = "scene save failed"; }
         }
@@ -486,7 +497,77 @@ public static class BraxChampionsPodzial
     }
     static int Tris(Mesh m) { long s = 0; for (int i = 0; i < m.subMeshCount; i++) s += m.GetIndexCount(i) / 3; return (int)Math.Min(s, int.MaxValue); }
 
-    static List<Zrodlo> Zbierz(List<Transform> wezly)
+    // Nie dzielimy powiązanej logiki domu i nie wyłączamy całego modelu.
+    // Węzły zbiorcze ze ścianami, otwory, elewacja i obiekty ruchome zostają.
+    static readonly HashSet<string> Wyposazenie = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+    {
+        "TV_GAME", "MUSIC_GAME", "metal_office_desk", "dining_chair_02", "modern_arm_chair_01",
+        "sofa_02", "sofa_03", "dining_table", "modern_coffee_table_01", "modern_wooden_cabinet",
+        "mid_century_lounge_chair", "Ottoman_01", "Monika_12_roz", "Arco", "Nord", "Lente", "Bistro", "Rosso"
+    };
+
+    static HashSet<Renderer> Meble(List<Transform> wezly, string scena)
+    {
+        var res = new HashSet<Renderer>();
+        bool wille = scena.StartsWith("Mistrzowie_X1130_", StringComparison.Ordinal);
+        bool domy = scena.StartsWith("Mistrzowie_Dom_Polnoc_", StringComparison.Ordinal);
+        bool wawer = scena == "Mistrzowie_Dom_Wawerow";
+        if (!wille && !domy && !wawer) return res;
+        foreach (var root in wezly)
+        {
+            // Korzystamy z punktów konkretnej willi, w jej rzeczywistej skali i obrocie.
+            var punkty = new List<Vector3>();
+            var dom = wille ? root.GetComponent<Braxhorn.Coast.BraxhornHome>() : null;
+            if (dom && dom.configuration)
+            {
+                var dane = JsonUtility.FromJson<Braxhorn.Coast.BraxhornHome.Definition>(dom.configuration.text);
+                if (dane?.points != null)
+                    foreach (var pt in dane.points)
+                        if (pt != null && pt.id != null && !pt.id.StartsWith("Lounger", StringComparison.Ordinal)
+                            && pt.id != "GardenSeat" && (pt.kind == "Sofa" || pt.kind == "Chair" ||
+                            pt.kind == "Eat" || pt.kind == "Wardrobe" || pt.kind == "Sleep" || pt.kind == "TV"))
+                            punkty.Add(root.TransformPoint(pt.Anchor));
+            }
+            foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+            {
+                if (!r.enabled || r.forceRenderingOff || !r.gameObject.activeInHierarchy) continue;
+                var b = r.bounds; var roz = b.size;
+                bool wskazany = false;
+                for (var t = r.transform; t && t != root; t = t.parent)
+                {
+                    if (Wyposazenie.Contains(t.name) || (wawer && t.name.StartsWith("DOM WAWERÓW | meble", StringComparison.Ordinal)))
+                    { wskazany = true; break; }
+                }
+                // Nie kwalifikuj po samej pozycji. W pobliżu mebla mogą być szyba,
+                // fragment ściany lub drzwi. Wymagaj też nazwy wyposażenia.
+                if (!wskazany && wille && roz.y < 3f * BraxClaudeOsiedle.K && roz.sqrMagnitude < 36f)
+                {
+                    string n = r.name.ToLowerInvariant();
+                    if (n.Contains("chair") || n.Contains("sofa") || n.Contains("couch") || n.Contains("wardrobe") ||
+                        n.Contains("bed_") || n.Contains("table_") || n.Contains("fotel") || n.Contains("kanapa"))
+                        foreach (var pt in punkty)
+                            if (b.SqrDistance(pt) < 2.25f) { wskazany = true; break; }
+                }
+                if (wskazany && !r.GetComponentInParent<Rigidbody>(true) && !r.GetComponentInParent<Animator>(true))
+                    res.Add(r);
+            }
+        }
+        return res;
+    }
+
+    static void UstawDetale(Scene part, HashSet<Renderer> meble, string scena)
+    {
+        if (meble.Count == 0) return;
+        var go = new GameObject("Wyposażenie | " + scena);
+        SceneManager.MoveGameObjectToScene(go, part);
+        var d = go.AddComponent<BraxChampionsDetaleWnetrza>();
+        d.detale = meble.ToArray();
+        d.granice = d.detale.Select(r => r.bounds).ToArray();
+        d.promienie = d.granice.Select(b => Mathf.Clamp(38f + b.size.magnitude * 6f, 40f, 72f)).ToArray();
+        Debug.Log("A1_DETALE " + scena + " renderers=" + d.detale.Length);
+    }
+
+    static List<Zrodlo> Zbierz(List<Transform> wezly, HashSet<Renderer> meble)
     {
         var res = new List<Zrodlo>();
         var wLod = new HashSet<Renderer>(); var ostatni = new HashSet<Renderer>();
@@ -507,6 +588,7 @@ public static class BraxChampionsPodzial
         foreach (var w in wezly)
             foreach (var r in w.GetComponentsInChildren<MeshRenderer>(true))
             {
+                if (meble.Contains(r)) continue;
                 if (!r.enabled || !r.gameObject.activeInHierarchy || Pomin(r, wezly)) continue;
                 var mf = r.GetComponent<MeshFilter>(); if (!mf || !mf.sharedMesh) continue;
                 var mats = r.sharedMaterials;
@@ -534,12 +616,79 @@ public static class BraxChampionsPodzial
         return d;
     }
     const float MinKawalek = 2.5f, Smuklosc = 25f, Spaw = .001f;
-    sealed class Kawalek { public float wynik; public int zrodlo; public bool znak; public readonly List<int> sub = new List<int>(), tri = new List<int>(); }
+    sealed class Kawalek { public float wynik; public int zrodlo, piksele; public bool znak; public readonly List<int> sub = new List<int>(), tri = new List<int>(); }
+
+    // Przy ograniczonym budżecie najpierw trzeba widzieć fasadę i dach.
+    // Rzut dokładnych trójkątów z czterech boków i z góry. Bufory są wspólne
+    // dla jednej strefy i istnieją tylko w edytorze. Głębia identyfikuje
+    // powierzchnie na zewnątrz, nawet gdy meble i ściany dzielą jedną siatkę.
+    sealed class Obrys
+    {
+        const int Bok = 96;
+        readonly float[] glebia = new float[5 * Bok * Bok];
+        readonly Kawalek[] widac = new Kawalek[5 * Bok * Bok];
+        readonly Vector3 min, skala;
+        public Obrys(Bounds b)
+        {
+            min = b.min;
+            var s = b.size;
+            skala = new Vector3(Bok / Mathf.Max(s.x, .01f), Bok / Mathf.Max(s.y, .01f), Bok / Mathf.Max(s.z, .01f));
+        }
+        void Zapisz(int i, float z, Kawalek k)
+        {
+            if (widac[i] != null && glebia[i] >= z) return;
+            glebia[i] = z; widac[i] = k;
+        }
+        void Rzut(Vector3 a, Vector3 b, Vector3 c, int u, int v, int d, int strona, Kawalek k)
+        {
+            float x = a[u], y = a[v], bx = b[u] - x, by = b[v] - y, cx = c[u] - x, cy = c[v] - y;
+            float det = bx * cy - by * cx;
+            if (Mathf.Abs(det) < .00001f) return;
+            int x0 = Mathf.Max(0, Mathf.CeilToInt(x + Mathf.Min(0f, Mathf.Min(bx, cx)) - .5f));
+            int x1 = Mathf.Min(Bok - 1, Mathf.FloorToInt(x + Mathf.Max(0f, Mathf.Max(bx, cx)) - .5f));
+            int y0 = Mathf.Max(0, Mathf.CeilToInt(y + Mathf.Min(0f, Mathf.Min(by, cy)) - .5f));
+            int y1 = Mathf.Min(Bok - 1, Mathf.FloorToInt(y + Mathf.Max(0f, Mathf.Max(by, cy)) - .5f));
+            for (int iy = y0; iy <= y1; iy++)
+                for (int ix = x0; ix <= x1; ix++)
+                {
+                    float dx = ix + .5f - x, dy = iy + .5f - y;
+                    float p = (dx * cy - dy * cx) / det, q = (bx * dy - by * dx) / det;
+                    if (p < 0f || q < 0f || p + q > 1f) continue;
+                    float z = a[d] + p * (b[d] - a[d]) + q * (c[d] - a[d]);
+                    int i = (strona * Bok + iy) * Bok + ix;
+                    Zapisz(i, z, k);
+                    if (strona < 4) Zapisz(i + Bok * Bok, -z, k);
+                }
+        }
+        public void Dodaj(Kawalek k, Dane dane, Vector3[] swiat)
+        {
+            for (int j = 0; j < k.tri.Count; j++)
+            {
+                var t = dane.sub[k.sub[j]]; int n = k.tri[j];
+                var a = Vector3.Scale(swiat[t[n]] - min, skala);
+                var b = Vector3.Scale(swiat[t[n + 1]] - min, skala);
+                var c = Vector3.Scale(swiat[t[n + 2]] - min, skala);
+                Rzut(a,b,c,0,1,2,0,k); Rzut(a,b,c,2,1,0,2,k); Rzut(a,b,c,0,2,1,4,k);
+            }
+        }
+        public void Policz()
+        {
+            foreach (var k in widac) if (k != null) k.piksele++;
+        }
+    }
+
+    static float Priorytet(Kawalek k)
+    {
+        // Widoczna powierzchnia na koszt. Nadal preferuj duże fragmenty i zachowaj
+        // długie, cienkie krawędzie, które mogą trafić pomiędzy próbki.
+        float koszt = Mathf.Sqrt(Mathf.Max(1f, k.tri.Count / 1500f));
+        return (k.wynik + BraxClaudeOsiedle.K * 4f * Mathf.Sqrt(k.piksele)) / koszt;
+    }
 
     static int Korzen(int[] r, int i) { while (r[i] != i) { r[i] = r[r[i]]; i = r[i]; } return i; }
 
     // the pieces of one source (world size of each); LOD last levels and light glass/cut-out objects are one piece kept first
-    static void Kawalki(Zrodlo z, int zi, Dane d, List<Kawalek> wynik)
+    static void Kawalki(Zrodlo z, int zi, Dane d, List<Kawalek> wynik, Obrys obrys)
     {
         int nv = d.v.Length; var l2w = z.l2w;
         var w = new Vector3[nv]; for (int i = 0; i < nv; i++) w[i] = l2w.MultiplyPoint3x4(d.v[i]);
@@ -561,7 +710,7 @@ public static class BraxChampionsPodzial
             var sz = hi - lo;
             float e1 = Mathf.Max(sz.x, sz.y, sz.z), e3 = Mathf.Min(sz.x, sz.y, sz.z), e2 = sz.x + sz.y + sz.z - e1 - e3;
             k.wynik = Mathf.Min(e1, Smuklosc * e2);
-            if (k.wynik >= MinKawalek * BraxClaudeOsiedle.K) wynik.Add(k);
+            if (k.wynik >= MinKawalek * BraxClaudeOsiedle.K) { wynik.Add(k); obrys?.Dodaj(k, d, w); }
             return;
         }
         var r = new int[nv]; var spaw = new Dictionary<(int, int, int), int>(nv);
@@ -613,7 +762,7 @@ public static class BraxChampionsPodzial
             var sz = mx[e.Key] - mn[e.Key];
             float e1 = Mathf.Max(sz.x, sz.y, sz.z), e3 = Mathf.Min(sz.x, sz.y, sz.z), e2 = sz.x + sz.y + sz.z - e1 - e3;
             e.Value.wynik = Mathf.Min(e1, Smuklosc * e2);
-            if (e.Value.wynik >= MinKawalek * BraxClaudeOsiedle.K) wynik.Add(e.Value);
+            if (e.Value.wynik >= MinKawalek * BraxClaudeOsiedle.K) { wynik.Add(e.Value); obrys?.Dodaj(e.Value, d, w); }
         }
     }
 
@@ -651,15 +800,19 @@ public static class BraxChampionsPodzial
         return kub;
     }
 
-    static GameObject ZDaleka(Scene main, string scena, List<Transform> wezly, float komorka, int maxTris, ref long suma)
+    static GameObject ZDaleka(Scene main, string scena, List<Transform> wezly, HashSet<Renderer> meble, int maxTris, ref long suma)
     {
-        var zr = Zbierz(wezly);
+        var zr = Zbierz(wezly, meble);
         if (zr.Count == 0) { Debug.Log("A1_Z_DALEKA " + scena + ": no big surfaces, no copy"); return null; }
         var cache = new Dictionary<Mesh, Dane>();
         long zrodlo = zr.Sum(z => (long)Tris(z.m));
         var kawalki = new List<Kawalek>();
-        for (int zi = 0; zi < zr.Count; zi++) Kawalki(zr[zi], zi, Czytaj(zr[zi].m, cache), kawalki);
-        // the biggest pieces first, until the budget is full (a piece is never cut)
+        var granice = zr[0].r.bounds;
+        foreach (var z in zr) granice.Encapsulate(z.r.bounds);
+        var obrys = zrodlo > maxTris ? new Obrys(granice) : null;
+        for (int zi = 0; zi < zr.Count; zi++) Kawalki(zr[zi], zi, Czytaj(zr[zi].m, cache), kawalki, obrys);
+        obrys?.Policz();
+        // Whole connected pieces only. Keep all original UVs and materials.
         var wybrane = new List<Kawalek>(); long suma0 = 0; float prog = 0f;
         // the signs first, from their own allowance (7.12): the biggest letters first, a letter is never cut
         long znakiMax = Math.Max((long)(maxTris * ZnakiUdzial), ZnakiMin), znakiTris = 0; int znakow = 0, znakowPoza = 0;
@@ -668,12 +821,24 @@ public static class BraxChampionsPodzial
             if (znakiTris + k.tri.Count > znakiMax) { znakowPoza++; continue; }
             wybrane.Add(k); znakiTris += k.tri.Count; znakow++;
         }
-        // order: size, a heavy piece (thousands of triangles, e.g. the inside of a slide tube) a little later than a light one
-        int zwykle = 0;
-        foreach (var k in kawalki.Where(k => !k.znak).OrderByDescending(k => k.wynik / Mathf.Sqrt(Mathf.Max(1f, k.tri.Count / 1500f))))
+        // Projected exterior coverage plus size, penalising triangle cost.
+
+        foreach (var k in kawalki.Where(k => !k.znak).OrderByDescending(Priorytet))
         {
-            if (suma0 + k.tri.Count > maxTris && zwykle > 0) { prog = Mathf.Max(prog, k.wynik); continue; }
-            wybrane.Add(k); suma0 += k.tri.Count; zwykle++;
+            if (suma0 + k.tri.Count > maxTris) { prog = Mathf.Max(prog, k.wynik); continue; }
+            wybrane.Add(k); suma0 += k.tri.Count;
+        }
+        if (suma0 == 0 && !scena.EndsWith("_Metro", StringComparison.Ordinal))
+        {
+            BraxBuildQuality.Warn("DO POPRAWKI A1_OBRYS " + scena + " brak bryły w budżecie, zostawiam budynek w scenie");
+            return null;
+        }
+        int pelny = kawalki.Sum(k => k.piksele), zewnetrzny = wybrane.Sum(k => k.piksele);
+        if (pelny > 0)
+        {
+            Debug.Log("A1_OBRYS " + scena + " zachowane próbki=" + zewnetrzny + "/" + pelny);
+            if (zewnetrzny < .95f * pelny)
+                BraxBuildQuality.Warn("DO POPRAWKI A1_OBRYS " + scena + " zachowane próbki bryły " + zewnetrzny + "/" + pelny);
         }
         float uzyta = prog / BraxClaudeOsiedle.K;
         var kub = Zloz(zr, wybrane, cache, out long tris);
@@ -714,7 +879,7 @@ public static class BraxChampionsPodzial
         var zd = go.AddComponent<BraxChampionsObszarZDaleka>(); zd.scena = scena; zd.renderery = new Renderer[] { mr };
         long koniec = subs.Sum(x => (long)x.Length / 3); suma += koniec;
         Debug.Log("A1_Z_DALEKA " + scena + ": surfaces " + zr.Count + " (source triangles " + zrodlo + ") -> " + koniec + " triangles, vertices " + nv +
-                  ", materials " + kubly.Count + ", pieces " + wybrane.Count + "/" + kawalki.Count + (prog > 0f ? ", smaller than " + uzyta.ToString("0.0") + " m left out" : ", all big pieces in") +
+                  ", materials " + kubly.Count + ", pieces " + wybrane.Count + "/" + kawalki.Count + (prog > 0f ? ", largest omitted " + uzyta.ToString("0.0") + " m" : ", all big pieces in") +
                   ", sign parts " + znakow + " (" + znakiTris + " triangles of " + znakiMax + (znakowPoza > 0 ? ", " + znakowPoza + " left out" : "") + ")");
         if (znakowPoza > 0) BraxBuildQuality.Warn("DO POPRAWKI A1_Z_DALEKA " + scena + ": " + znakowPoza + " sign parts did not fit the copy from far (" + znakiTris + " / " + znakiMax + " triangles)");
         return go;

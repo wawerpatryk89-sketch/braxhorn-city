@@ -29,6 +29,7 @@ public class BraxChampionsTrawa3D : MonoBehaviour
     {
         public int klucz;
         public Vector3 srodek;
+        public float gotowyOd;
         public Bounds obszar;
         public Matrix4x4[] kepy;
         public readonly int[] koniec = new int[Pul];
@@ -51,15 +52,14 @@ public class BraxChampionsTrawa3D : MonoBehaviour
     readonly float[] promien2 = new float[Pul], zasieg2 = new float[Pul];
     readonly Plane[] plaszczyzny = new Plane[6];
     readonly MaterialPropertyBlock[] mpb = new MaterialPropertyBlock[Pul];
+    readonly float[][] pokrycie = new float[Pul][];
     readonly Matrix4x4[][] zbior = new Matrix4x4[Pul][];
     static readonly int IdZasieg = Shader.PropertyToID("_Zasieg"), IdBlisko = Shader.PropertyToID("_Blisko");
     static readonly int IdSrodek = Shader.PropertyToID("_GrassDistanceOrigin"), IdGotowosc = Shader.PropertyToID("_Gotowosc");
     int[] pierwsza;
     Fragment[] mapa;
     Transform gracz;
-    float cel = -1f, wolno, rowno, start, dal;
-    Vector3 poprzedni;
-    bool zaczeto;
+    float cel = -1f, wolno, rowno, dal;
     int wyw, kep;
 
     void Start()
@@ -79,6 +79,7 @@ public class BraxChampionsTrawa3D : MonoBehaviour
         {
             mpb[i] = new MaterialPropertyBlock();
             zbior[i] = new Matrix4x4[1023];
+            pokrycie[i] = new float[zbior[i].Length];
         }
     }
 
@@ -132,6 +133,7 @@ public class BraxChampionsTrawa3D : MonoBehaviour
     {
         var f = wolne.Count > 0 ? wolne.Pop() : new Fragment();
         f.klucz = k;
+        f.gotowyOd = Time.unscaledTime;
         bufor.Clear();
         float lo = dane.latkaY[pierwsza[k]], hi = lo;
         for (int l = pierwsza[k]; l < dane.Latek && dane.latkaKawalek[l] == k; l++)
@@ -156,6 +158,7 @@ public class BraxChampionsTrawa3D : MonoBehaviour
     void Wyslij(int j, Camera cam)
     {
         if (ile[j] == 0) return;
+        mpb[j].SetFloatArray(IdGotowosc, pokrycie[j]);
         Graphics.DrawMeshInstanced(siatka, 0, material, zbior[j], ile[j], mpb[j], ShadowCastingMode.Off, true, gameObject.layer, cam, LightProbeUsage.Off);
         wyw++; kep += ile[j]; ile[j] = 0;
     }
@@ -173,8 +176,6 @@ public class BraxChampionsTrawa3D : MonoBehaviour
             p += delta * Mathf.Clamp01((144f - delta.sqrMagnitude) / 80f);
         }
         float kaw = dane.kawalek, pol = kaw * .5f, margines = kaw * .71f;
-        if (!zaczeto || (poprzedni - p).sqrMagnitude > 4f * kaw * kaw) { start = 0f; zaczeto = true; }
-        poprzedni = p;
         // Zapasy z każdej strony, już przed obrotem kamery. Zachowaj kolejny pas przy zawracaniu.
         float r = dal + margines + 2f * kaw, zw = r + kaw;
         for (int i = gotowe.Count - 1; i >= 0; i--)
@@ -201,9 +202,8 @@ public class BraxChampionsTrawa3D : MonoBehaviour
         if (braki.Count > 1) braki.Sort();
         int nowe = Mathf.Min(braki.Count, Mathf.Max(1, naKlatke));
         for (int i = 0; i < nowe; i++) Przygotuj(braki[i].klucz, kaw);
-        // Po skoku pozycji włącz pokrycie miękko, od najbliższych gotowych kawałków.
-        start = Mathf.Min(1f, start + Mathf.Min(.1f, Time.unscaledDeltaTime) * 2f);
-        float gotowosc = start * start * (3f - 2f * start);
+        // Read the clock once. A camera cut must not blank already prepared tiles.
+        float teraz = Time.unscaledTime;
         for (int j = 0; j < Pul; j++)
         {
             float koniec = Mathf.Lerp(biezacyZasieg, dal, Udzial[j]);
@@ -212,7 +212,6 @@ public class BraxChampionsTrawa3D : MonoBehaviour
             promien2[j] = (koniec + margines) * (koniec + margines);
             mpb[j].SetVector(IdSrodek, new Vector4(p.x, p.y, p.z, 1f));
             mpb[j].SetFloat(IdZasieg, koniec); mpb[j].SetFloat(IdBlisko, poczatek);
-            mpb[j].SetFloat(IdGotowosc, gotowosc);
         }
         GeometryUtility.CalculateFrustumPlanes(cam, plaszczyzny);
         kep = wyw = 0;
@@ -220,6 +219,10 @@ public class BraxChampionsTrawa3D : MonoBehaviour
         {
             float dx = f.srodek.x - p.x, dz = f.srodek.z - p.z, d2 = dx * dx + dz * dz;
             if (d2 > promien2[0] || !GeometryUtility.TestPlanesAABB(plaszczyzny, f.obszar)) continue;
+            // A late tile gets its own 0.5 s fade, including tiles recycled from the pool.
+            float start = Mathf.Clamp01((teraz - f.gotowyOd) * 2f);
+            float gotowosc = start * start * (3f - 2f * start);
+            if (gotowosc <= 0f) continue;
             for (int j = 0; j < Pul && d2 <= promien2[j]; j++)
             {
                 int a = j == 0 ? 0 : f.koniec[j - 1];
@@ -228,6 +231,7 @@ public class BraxChampionsTrawa3D : MonoBehaviour
                 {
                     float x = f.kepy[a].m03 - p.x, y = f.kepy[a].m13 - p.y, z = f.kepy[a].m23 - p.z;
                     if (x * x + y * y + z * z >= zasieg2[j]) continue;
+                    pokrycie[j][ile[j]] = gotowosc;
                     zbior[j][ile[j]++] = f.kepy[a];
                     if (ile[j] == zbior[j].Length) Wyslij(j, cam);
                 }

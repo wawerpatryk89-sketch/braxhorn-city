@@ -132,7 +132,8 @@ class Wnetrza(unittest.TestCase):
         self.assertLess(PODZ.index(w), PODZ.index('Strefa("Mistrzowie_E1_Rozrywka"'))
         hall = (A / "Editor/Mistrzowie/BraxChampionsCasinoT11Hall.cs").read_text(encoding="utf-8")
         fac = (A / "Editor/Mistrzowie/BraxChampionsCasinoT11Facade.cs").read_text(encoding="utf-8")
-        self.assertIn('new GameObject("T11 casino hall | open, finished', hall)
+        # Only the prefix is used by the scene splitter. Keep the real lobby and hall.
+        self.assertRegex(hall, r'new GameObject\("T11 casino hall \| open, [^"]+"\)')
         self.assertIn('new GameObject("T11 rotunda lobby | chandelier', fac)
         w = 'WnetrzeGrup("Mistrzowie_T11_Kasyno_Wnetrze", "T11 | KASYNO WAWER", new[] { "T11 casino hall |", "T11 rotunda lobby |" }),'
         self.assertIn(w, PODZ)
@@ -147,7 +148,9 @@ class Wnetrza(unittest.TestCase):
         g = OBSZ[OBSZ.index("if (doWczytania != null && doWczytania.wnetrze)"):]
         g = g[:g.index("// never two heavy interiors")]
         self.assertIn("if (o != null && o != doWczytania && o.wczytany && o.wnetrze && !Trzymane.Contains(o.scena))", g)
-        self.assertIn("if (o.granice.Contains(p) || o.odleglosc <= doWczytania.odleglosc + ZmianaWnetrza) { doWczytania = null; break; }", g)
+        self.assertIn("if (o.granice.Contains(p)) continue;", g)
+        self.assertIn("obaWnetrza ? ZmianaWnetrza : ZapasKolejnosci", OBSZ)
+        self.assertLess(OBSZ.index("ZostawPoprzedni(o, p)"), OBSZ.index("StartCoroutine(Zwolnij(o))"))
         self.assertIn("StartCoroutine(Zwolnij(o)); return;", g)
         self.assertIn("ZmianaWnetrza = 5f;", OBSZ)
         self.assertIn("public float Wczytaj => Ciezki ? Mathf.Min(wczytaj, CiezkiWczytaj) : wczytaj;", OBSZ)
