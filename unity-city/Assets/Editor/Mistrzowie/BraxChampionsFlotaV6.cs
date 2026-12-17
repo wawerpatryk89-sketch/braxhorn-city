@@ -14,7 +14,7 @@ public static partial class BraxChampionsHarbour
         public string id,model;
         public int screens;
         public bool sail;
-        public float length,width,knots,offsetX,offsetZ,footX,footY,footZ,eye;
+        public float length,width,knots,offsetX,offsetZ,footX,footY,footZ,eye,deckX,deckY,deckZ;
     }
 
     static int WstawV6(Transform boats,BraxChampionsFoundation.Berth[] miejsca)
@@ -121,7 +121,11 @@ public static partial class BraxChampionsHarbour
             var rufa=new GameObject(s.id+" | wejście z wody").transform;
             rufa.SetParent(root,false);
             Platforma02(rufa,bay,v,PontoonY);
-            v.wyjscie=v.seat;
+            // Położenie względem kadłuba mierzone na V6, już z przesunięciem środka modelu.
+            v.pokladV6=new Vector3(s.deckX,s.deckY,s.deckZ)*K;
+            if(s.deckY<=0 || (v.pokladV6-v.seat).magnitude>1.7f*K || v.wejscieZKei==Vector3.zero)
+                throw new InvalidOperationException("Brak przejścia na pokład "+s.id);
+            v.wyjscie=v.pokladV6+Vector3.up*(.06f*K);
         }
         return wpisy.Length;
     }

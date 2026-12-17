@@ -29,12 +29,16 @@ public sealed class BraxTrapStatku : MonoBehaviour, IBraxInterakcja
 
     public bool Wykonaj(Vector3 gracz)
     {
-        var g = FindAnyObjectByType<BraxGymPlayer>();
+        var g = BraxChampionsGry.Gracz;
         if (!g || string.IsNullOrEmpty(Kontekst(gracz)) || g.Swimming || g.Wstrzymany || g.Martwy) return false;
         if (statek && statek.NaKotwicy) return statek.Przywolaj(this);
         if (g.seat) g.seat.Leave();
         if (g.vessel && !g.vessel.Dismount()) g.Command("reset");
-        g.TravelTo(cel, celKierunek - 180f);   // (TravelTo's yaw is the camera's: the player faces it + 180)
+        if(statek && !string.IsNullOrEmpty(statek.kodYachtClub))
+        {
+            if(!BraxWejscieV6.Przenies(g,cel,celKierunek,statek.wejdz==this?statek.transform:null))return true;
+        }
+        else g.TravelTo(cel, celKierunek - 180f);   // (TravelTo's yaw is the camera's: the player faces it + 180)
         Debug.Log("BRAXHORN_TRAP_STATKU " + etykieta + " -> " + cel);
         return true;
     }

@@ -176,6 +176,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(key=="run"){if(!walkOnly)runEnabled=!runEnabled;Report();return;}
         if(key=="sound"){soundEnabled=!soundEnabled;return;}
         if(paused)return;
+        if(key=="action" && BraxWejscieV6.Akcja(this))return;
         if(waterMotion && waterMotion.TryAction(key))return;
         if (waterMotion && Swimming)
         {
@@ -605,6 +606,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
         get
         {
             if(waterMotion && waterMotion.Busy)return "";
+            string wejscieV6=BraxWejscieV6.Opis(this);
+            if(wejscieV6!=null)return wejscieV6;
             string waterPrompt=waterMotion ? waterMotion.Prompt() : null;
             if(waterPrompt!=null)return waterPrompt;
             string context=door&&Vector3.Distance(transform.position,new Vector3(6,transform.position.y,11.4f))<2.6f?(doorOpen?"ZAMKNIJ DRZWI":"OTWÓRZ DRZWI"):transform.position.z>18?"ULICA — KOLEJNY ETAP":"";

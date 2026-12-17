@@ -15,7 +15,10 @@
       "footY": 2.56,
       "footZ": 2.3866,
       "eye": 1.645,
-      "screens": 6
+      "screens": 6,
+      "deckX": -0.65,
+      "deckY": 2.54,
+      "deckZ": 2.5014
     },
     {
       "id": "J02",
@@ -32,7 +35,10 @@
       "footY": 2.16,
       "footZ": 0.4286,
       "eye": 1.78,
-      "screens": 6
+      "screens": 6,
+      "deckX": -0.3,
+      "deckY": 2.105,
+      "deckZ": -0.1339
     },
     {
       "id": "J03",
@@ -49,7 +55,10 @@
       "footY": 1.23,
       "footZ": -0.7294,
       "eye": 1.645,
-      "screens": 3
+      "screens": 3,
+      "deckX": -0.69,
+      "deckY": 1.229,
+      "deckZ": -1.8219
     },
     {
       "id": "J04",
@@ -66,7 +75,10 @@
       "footY": 1.07,
       "footZ": -7.914,
       "eye": 1.645,
-      "screens": 2
+      "screens": 2,
+      "deckX": 0.05,
+      "deckY": 1.055,
+      "deckZ": -8.2115
     },
     {
       "id": "J05",
@@ -83,7 +95,10 @@
       "footY": 3.25,
       "footZ": 3.4246,
       "eye": 1.67,
-      "screens": 3
+      "screens": 3,
+      "deckX": -1.37,
+      "deckY": 3.23,
+      "deckZ": 2.54131
     },
     {
       "id": "J06",
@@ -100,7 +115,10 @@
       "footY": 6.131,
       "footZ": -2.327,
       "eye": 1.645,
-      "screens": 3
+      "screens": 3,
+      "deckX": -0.94988,
+      "deckY": 6.126,
+      "deckZ": -2.08124
     },
     {
       "id": "J07",
@@ -117,7 +135,10 @@
       "footY": 2.36,
       "footZ": 2.1786,
       "eye": 1.645,
-      "screens": 6
+      "screens": 6,
+      "deckX": -0.29999,
+      "deckY": 2.34,
+      "deckZ": 1.52189
     },
     {
       "id": "J08",
@@ -134,7 +155,10 @@
       "footY": 7.504,
       "footZ": 2.3596,
       "eye": 1.645,
-      "screens": 3
+      "screens": 3,
+      "deckX": -0.3,
+      "deckY": 7.5,
+      "deckZ": 1.6571
     },
     {
       "id": "J09",
@@ -151,7 +175,10 @@
       "footY": 5.75,
       "footZ": 1.1286,
       "eye": 1.645,
-      "screens": 3
+      "screens": 3,
+      "deckX": -0.3,
+      "deckY": 5.74,
+      "deckZ": 0.5161
     },
     {
       "id": "J10",
@@ -168,7 +195,10 @@
       "footY": 10.68,
       "footZ": 2.0206,
       "eye": 1.645,
-      "screens": 3
+      "screens": 3,
+      "deckX": -0.57,
+      "deckY": 10.65,
+      "deckZ": 0.9406
     },
     {
       "id": "J11",
@@ -185,7 +215,10 @@
       "footY": 3.89,
       "footZ": -2.73,
       "eye": 1.645,
-      "screens": 2
+      "screens": 2,
+      "deckX": -1.4,
+      "deckY": 3.89,
+      "deckZ": -3.8225
     },
     {
       "id": "W01",

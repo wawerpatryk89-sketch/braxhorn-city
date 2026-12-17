@@ -65,6 +65,7 @@ public sealed class BraxVessel : MonoBehaviour
     Quaternion koloBaza; bool koloOk; float koloSter;
 
     public string kodYachtClub;
+    public Vector3 pokladV6;
     public bool Occupied { get { return rider; } }
     public float Speed { get { return speed; } }
     BraxGymPlayer rider;
@@ -94,7 +95,7 @@ public sealed class BraxVessel : MonoBehaviour
         foreach (var v in All)
         {
             if (!v || v.rider) continue;
-            if (v.wejscieZKei != Vector3.zero && (v.transform.position-v.moor).sqrMagnitude<9f)
+            if (v.pokladV6 == Vector3.zero && v.wejscieZKei != Vector3.zero && (v.transform.position-v.moor).sqrMagnitude<9f)
             {
                 var zKei = v.wejscieZKei - p;
                 if (Mathf.Abs(zKei.y)<1.8f)
