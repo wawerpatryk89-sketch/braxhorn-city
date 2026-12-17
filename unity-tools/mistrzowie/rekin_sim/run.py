@@ -48,6 +48,8 @@ public class BraxGymPlayer : MonoBehaviour {
  public string action; public Vector2 move; public Transform hips,visual;
  public BraxCityWorld cityWorld; public BraxSeat seat; public Camera view;
  public BraxVessel vessel; public BraxChampionsCar championsCar; public BraxChampionsWater waterMotion;
+ static class BraxRejsStatku { public static bool Wiezie(BraxGymPlayer p) => false; }
+ public sealed class Ride : UnityEngine.Object { public void Abort(){} } public Ride rivaRide;
  public int swimmingZoneId; public float swimmingSurfaceY; public CharacterController body; public Animation clips;
  static readonly Vector3 Spawn=new(1,.08f,2);
  void UpdateCamera(float dt){} void Report(){}

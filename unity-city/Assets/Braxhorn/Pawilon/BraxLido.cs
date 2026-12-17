@@ -110,8 +110,21 @@ namespace Braxhorn.Lido
             }
             Ready=true;return true;
         }
+        internal BraxLidoGarderoba Garderoba;
+        internal bool WPrzebieralni(Transform who,string id,out long version)
+        {
+            version=-1;
+            var b=current;
+            if(!Ready||!isActiveAndEnabled||!showPanel||!who||who!=player||activeUser!=userId||
+               b==null||b.Data.id!=id||b.Data.kind!="changing"||b.Motion!=0||
+               Locate(b,transform.InverseTransformPoint(who.position))!=Zone.Inside)return false;
+            var s=Service.Read(userId,id,Now);
+            version=s.Version;
+            return s.Mine&&s.Phase==Phase.Locked&&version==b.State.Version;
+        }
         void Disconnect()
         {
+            if(Garderoba)Garderoba.Zamknij();
             if(activeUser!=null)Service?.Depart(activeUser,Now);
             activeUser=null;manual=current=null;near.Clear();
             foreach(var b in all)if(b.Water)b.Water.SetActive(false);
@@ -256,6 +269,19 @@ namespace Braxhorn.Lido
             if(style==null)style=new GUIStyle(GUI.skin.label){fontStyle=FontStyle.Bold,clipping=TextClipping.Clip,richText=false};
             Fill(new Rect(0,0,518,129),Navy);
             Fill(new Rect(0,0,518,3),Gold);
+            if(Garderoba&&Garderoba.Otwarta())
+            {
+                Text(new Rect(15,7,370,31),"Strój sportowy  /  kolor wstawek",19,Ivory);
+                Text(new Rect(15,35,355,25),"Wybierz wariant stroju Braxa",15,Gold);
+                if(Button(new Rect(372,11,134,47),"Anuluj"))Garderoba.Zamknij();
+                else if(Button(new Rect(12,66,68,51),"‹"))Garderoba.Dalej(-1);
+                else if(Button(new Rect(264,66,68,51),"›"))Garderoba.Dalej(1);
+                else if(Button(new Rect(340,66,166,51),"Załóż",true)&&Garderoba.Zastosuj())
+                {Message="Wstawki stroju • "+Garderoba.Nazwa;hideAt=Now+2.6;}
+                Text(new Rect(84,66,176,51),Garderoba.Nazwa,18,Ivory,TextAnchor.MiddleCenter);
+                GUI.matrix=m;GUI.color=c;
+                return;
+            }
             var b=current;var s=b.State;
             string state=s.Phase==Phase.Free?"Wolne":!s.Mine?"Zajęte":s.Phase==Phase.Locked?"Zamknięte":s.Phase==Phase.Leaving?"Wyjdź z kabiny":"Otwarte";
             Text(new Rect(15,7,355,31),b.Label+"   /   "+state,19,Ivory);

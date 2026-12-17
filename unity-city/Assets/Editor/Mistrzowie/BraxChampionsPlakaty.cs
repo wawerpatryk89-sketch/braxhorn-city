@@ -117,6 +117,35 @@ public static class BraxChampionsPlakaty
         return .16f;
     }
 
+    // Wschodni citylight na plaży. Dwie strony z jednym wyciszonym spotem
+    // 16:9 między nagłówkiem i ofertą. Bez wydarzenia widać pierwotne wydruki.
+    static void EkranS9(Transform root, float x, float z)
+    {
+        var c = new Vector3(x, Grunt(x, z) + 1.62f, z);
+        Renderer Warstwa(string nazwa, float wysokosc, float odsuniecie)
+        {
+            var m = new BraxChampionsMeshBatch();
+            foreach (var f in new[] { Vector3.left, Vector3.right })
+            {
+                var r = Vector3.Cross(Vector3.up, -f);
+                var bl = c + f * odsuniecie - .5f * (PrintW * r + wysokosc * Vector3.up);
+                var tl = bl + Vector3.up * wysokosc;
+                m.QuadUV(prints[0], bl, tl, tl + r * PrintW, bl + r * PrintW,
+                    Vector2.zero, Vector2.up, Vector2.one, Vector2.right);
+            }
+            var t = m.Build(root, "Promenada | S9 " + nazwa, Out, false);
+            var obraz = t.GetComponentInChildren<Renderer>(true);
+            GameObjectUtility.SetStaticEditorFlags(obraz.gameObject, 0);
+            obraz.enabled = false;
+            return obraz;
+        }
+        var panel = Warstwa("licytacja", PrintH, .096f);
+        var ekran = panel.gameObject.AddComponent<BraxEkranS9>();
+        ekran.panel = panel;
+        ekran.spot = Warstwa("spot", PrintW * 9f / 16f, .108f);
+        ekran.zasieg = K * 32f;
+    }
+
     public static int Generate()
     {
         Directory.CreateDirectory(Out); Count = 0;
@@ -144,6 +173,7 @@ public static class BraxChampionsPlakaty
         // between a lamp and a bench (+6.35), facing along the walkway - two, at the 8th and the 44th palm (650 m apart)
         Citylight(m, 62f + 18f * 8 + 6.35f, -143f, Vector3.right, 0);
         Citylight(m, 62f + 18f * 44 + 6.35f, -143f, Vector3.left, 1);
+        EkranS9(root, 62f + 18f * 44 + 6.35f, -143f);
         // the outdoor gym (zone 430 / -101, 22 x 14): one at its west edge, facing the zone path
         Citylight(m, 417.6f, -95.5f, Vector3.right, 0);
         // E1 forecourt (facade z -38, taxi bay x 517..553 at the road): one, west of the bay, facing the street

@@ -8,6 +8,35 @@ namespace Braxhorn.Riva
     public sealed class BraxRiva : MonoBehaviour
     {
         public bool previewOnly=true, showLocalButton=true;
+        public GameObject[] models;
+        BraxRivaRide ride;
+        BraxGymPlayer actor;
+        bool InCity=>models!=null&&models.Length==List.Length;
+        bool Driving=>ride&&ride.Riding;
+        bool CanMount=>ride&&!Driving&&CanDrive&&
+            (ride.transform.position-actor.transform.position).sqrMagnitude<4f*transform.lossyScale.y*transform.lossyScale.y;
+        bool CanDrive=>actor&&actor.ready&&!actor.Wstrzymany&&!actor.Martwy&&!actor.vessel&&!actor.seat&&
+            !actor.championsCar&&!actor.rivaRide&&!actor.Swimming&&actor.body&&actor.body.enabled&&
+            !(actor.cityWorld&&actor.cityWorld.loading);
+        void ClearRide()
+        {
+            if(ride){ride.Abort();ride.gameObject.SetActive(false);Destroy(ride.gameObject);}
+            ride=null;
+        }
+        bool PrepareRide()
+        {
+            if(ride||!CanDrive||!models[selection])return false;
+            var model=List[selection];
+            ride=new GameObject("Riva "+model.Id).AddComponent<BraxRivaRide>();
+            if(ride.Prepare(this,selection,model.Kind))return true;
+            ClearRide();return false;
+        }
+        void MountRide()
+        {
+            Close();
+            if(!ride.Mount(actor)){Note("Podejdź do pojazdu od wolnej strony.");return;}
+            Note("Joystick • w dół hamujesz • AKCJA aby zejść");
+        }
         public Transform player, posLeft, posRight, handover, doorLeft, doorRight;
         public Renderer screenLeft, screenRight;
         public Transform[] exhibits=new Transform[10];
@@ -52,7 +81,7 @@ namespace Braxhorn.Riva
         RivaTrial trial;
         sealed class LocalGarage:IRivaStore
         {
-            static string Key(string user)=>"BRAXHORN.Riva.Demo.v1."+user;
+            static string Key(string user)=>"BRAXHORN.Riva.Test.v1."+user;
             public string Load(string user)=>PlayerPrefs.GetString(Key(user),"");
             public bool Save(string user,string value)
             {
@@ -99,7 +128,7 @@ namespace Braxhorn.Riva
         IRivaService Service => previewOnly ? trial : city;
         string cityUser;
         string User => previewOnly ? "trial" : cityUser;
-        bool Demo => previewOnly && !player;
+        bool Demo => previewOnly && !player && !InCity;
         bool open, initialized, lastMode, chosenScreen;
         int selection, owner=-1, minutes=60, quote=-1;
         double nextPoll;
@@ -117,13 +146,14 @@ namespace Braxhorn.Riva
 
         void Awake()
         {
-            trial=new RivaTrial(List,()=>Time.realtimeSinceStartupAsDouble,new LocalGarage());
+            trial=new RivaTrial(List,()=>Time.realtimeSinceStartupAsDouble,new LocalGarage(),freeze:true);
             lastMode=previewOnly;
             RefreshModel();
             initialized=true;
         }
         void OnEnable(){nextPoll=0;}
-        void OnDisable(){Close();}
+        void OnDisable(){Close();if(ride)ride.Abort();}
+        void OnDestroy(){ClearRide();}
 
         // Preserve hand-assigned references when opening the original 3+3 layout.
         static void SizeCatalog<T>(ref T[] slots)
@@ -179,7 +209,7 @@ namespace Braxhorn.Riva
 
         void Restore()
         {
-            ShowOwned(-1);page=Page.Rental;review=owned=issued=-1;
+            ClearRide();ShowOwned(-1);page=Page.Rental;review=owned=issued=-1;
             for(int i=0;i<List.Length;i++) if(original[i])
             {
                 original[i].localPosition=parked[i];
@@ -195,7 +225,12 @@ namespace Braxhorn.Riva
             owner=-1; nextPoll=0; info="";
             if(initialized && Ready) Poll();
         }
-        public void SetPlayer(Transform actor){Close();player=actor;nextPoll=0;}
+        public void SetPlayer(Transform target)
+        {
+            Close();
+            if(ride&&player!=target)ride.Abort();
+            player=target;actor=target?target.GetComponent<BraxGymPlayer>():null;nextPoll=0;
+        }
         bool Ready=>Service!=null && !(Service is UnityEngine.Object obj && !obj) &&
                     !string.IsNullOrWhiteSpace(User) && (player||Demo);
         bool Near(Vector3 target,float radius)
@@ -206,7 +241,8 @@ namespace Braxhorn.Riva
         }
         bool AtPOS=>Near(Point(posLeft,LocalL),2.25f)||Near(Point(posRight,LocalR),2.25f);
         bool AtPickup=>Near(Point(handover,LocalPickup),2.60f);
-        bool CanStart=>Ready && (AtPOS||((owner>=0||owned>=0)&&AtPickup));
+        bool RemoteReturn=>ride&&(ride.transform.position-HandoverWorld).sqrMagnitude>9f*transform.lossyScale.y*transform.lossyScale.y;
+        bool CanStart=>Ready && !Driving && (!InCity||CanDrive) && (AtPOS||((owner>=0||owned>=0)&&AtPickup));
         public void OpenNearby()
         {
             if(!initialized || !Ready) return;
@@ -278,7 +314,7 @@ namespace Braxhorn.Riva
                 bool outOnLoan=state.Phase==RivaPhase.Riding;
                 // In preview, move a stationary sample to the collection point.
                 // In production the city supplies the actual controlled vehicle instead.
-                if(previewOnly)
+                if(previewOnly&&!InCity)
                 {
                     if(outOnLoan)
                     {
@@ -291,10 +327,10 @@ namespace Braxhorn.Riva
                         t.localRotation=parkedRotation[i];
                     }
                 }
-                bool visible=initialVisible[i]&&(previewOnly||!outOnLoan);
+                bool visible=initialVisible[i]&&((previewOnly&&!InCity)||!outOnLoan);
                 if(t.gameObject.activeSelf!=visible)t.gameObject.SetActive(visible);
             }
-            ShowOwned(previewOnly?issued:-1);
+            ShowOwned(previewOnly&&!InCity?issued:-1);
             if(owner>=0){selection=owner;page=Page.Rental;review=-1;}
             if(old>=0 && owner<0)Note(states[old].Phase==RivaPhase.Offline?"Brak połączenia z wypożyczalnią.":"Rezerwacja wygasła lub została zakończona.");
             quote=Service.Quote(List[selection].Id,minutes);
@@ -311,14 +347,14 @@ namespace Braxhorn.Riva
 
         void Run(RivaAction operation)
         {
-            if(!open||!Ready) return;
+            if(!open||!Ready||(InCity&&!CanDrive)) return;
             if(operation==RivaAction.Reserve&&!AtPOS ||
                (operation==RivaAction.Collect||operation==RivaAction.Return)&&!AtPickup ||
                operation==RivaAction.Cancel&&!AtPOS&&!AtPickup)return;
             if(operation==RivaAction.Buy && (!AtPOS||review<=0||review!=sales[selection].Price))
             {review=-1;Note("Sprawdź aktualną cenę.");return;}
             if((operation==RivaAction.Retrieve||operation==RivaAction.Park)&&!AtPickup)return;
-            if(operation==RivaAction.Retrieve&&previewOnly)
+            if(operation==RivaAction.Retrieve&&previewOnly&&!InCity)
             {
                 var model=exhibits[selection];
                 if(!model||!model.GetComponent<MeshFilter>()||!model.GetComponent<MeshFilter>().sharedMesh||!model.GetComponent<MeshRenderer>())
@@ -344,12 +380,16 @@ namespace Braxhorn.Riva
                 operation==RivaAction.Reserve?quote:operation==RivaAction.Buy?review:st.Amount,
                 operation==RivaAction.Buy);
             review=-1;
+            bool issue=previewOnly&&InCity&&(operation==RivaAction.Collect||operation==RivaAction.Retrieve);
+            if(issue&&!PrepareRide()){Note("Sprawdź wolne miejsce przy stanowisku wydania.");return;}
             bool ok=Service.TryApply(req,out string msg);
+            if((!ok&&issue)||(ok&&(operation==RivaAction.Return||operation==RivaAction.Park)))ClearRide();
             Poll();Note(msg);
             if(ok)
             {
                 if(operation==RivaAction.Buy)page=Page.Garage;
                 if((operation==RivaAction.Collect||operation==RivaAction.Retrieve)&&!Demo)Close();
+                if(issue)MountRide();
                 Applied?.Invoke(req);
             }
         }
@@ -454,14 +494,14 @@ namespace Braxhorn.Riva
                 bool allowed=AtPickup && (issued<0||a.Outside);
                 string hint=issued>=0&&!a.Outside?"Schowaj poprzedni pojazd.":AtPickup?"Stanowisko odbioru i zwrotu.":"Podejdź do stanowiska przed lokalem.";
                 Label(new Rect(430,251,390,42),hint,18,Muted);
-                if(Tap(new Rect(430,323,390,62),a.Outside?"Schowaj w garażu":"Odbierz własny pojazd",allowed?Gold:Active,allowed?Navy:Muted,19,allowed))
+                if(Tap(new Rect(430,323,390,62),a.Outside?(RemoteReturn?"Odzyskaj do garażu":"Schowaj w garażu"):"Odbierz własny pojazd",allowed?Gold:Active,allowed?Navy:Muted,19,allowed))
                     Run(a.Outside?RivaAction.Park:RivaAction.Retrieve);
                 return;
             }
-            Label(new Rect(430,167,390,44),(review>=0?"Zapłacisz   ":"Cena zakupu   ")+Price(review>=0?review:a.Price),23,Paper,TextAnchor.MiddleLeft,true);
+            Label(new Rect(430,167,390,44),(review>=0&&!previewOnly?"Zapłacisz   ":"Cena zakupu   ")+Price(review>=0?review:a.Price),23,Paper,TextAnchor.MiddleLeft,true);
             if(review>=0)
             {
-                Label(new Rect(430,212,390,30),"Po zakupie zostanie "+Price(a.Balance-review),17,Muted);
+                Label(new Rect(430,212,390,30),previewOnly?"Zakup testowy • saldo bez zmian":"Po zakupie zostanie "+Price(a.Balance-review),17,Muted);
                 if(Tap(new Rect(430,252,390,56),"Potwierdzam zakup",Gold,Navy,19))Run(RivaAction.Buy);
                 if(Tap(new Rect(430,323,390,62),"Anuluj",Active,Paper))review=-1;
                 return;
@@ -513,7 +553,7 @@ namespace Braxhorn.Riva
                 Label(new Rect(430,174,390,28),held?"Odbierz w ciągu":late?"Czas przekroczony":"Do końca przejazdu",17,late?Warn:Muted);
                 Label(new Rect(430,200,390,51),Timer(st.Seconds),30,late?Warn:Gold,TextAnchor.MiddleLeft,true);
                 Label(new Rect(430,258,390,44),AtPickup?"Jesteś przy stanowisku wydania.":"Podejdź do stanowiska przed lokalem.",18,Paper);
-                if(Tap(new Rect(430,323,held?214:390,62),held?"Odbierz":"Zwróć pojazd",
+                if(Tap(new Rect(430,323,held?214:390,62),held?"Odbierz":RemoteReturn?"Odzyskaj i zwróć pojazd":"Zwróć pojazd",
                        AtPickup?Gold:Active,AtPickup?Navy:Muted,20,AtPickup))
                     Run(held?RivaAction.Collect:RivaAction.Return);
                 if(held && Tap(new Rect(654,323,166,62),"Anuluj",Active,Paper))Run(RivaAction.Cancel);
@@ -523,8 +563,10 @@ namespace Braxhorn.Riva
         void OnGUI()
         {
             if(!initialized||!Ready)return;
+            if(InCity&&(!actor||actor.Wstrzymany))return;
             bool prompt=showLocalButton && CanStart;
-            if(!open && !prompt && owner<0 && string.IsNullOrEmpty(info))return;
+            bool mount=CanMount;
+            if(!open && !prompt && !mount && owner<0 && string.IsNullOrEmpty(info))return;
             var area=Screen.safeArea;
             if(area.width<=1||area.height<=1)return;
             if(label==null)
@@ -554,7 +596,9 @@ namespace Braxhorn.Riva
                         Fill(new Rect(116,0,628,44),Navy);
                         Label(new Rect(126,0,608,44),status,18,Paper,TextAnchor.MiddleCenter,true);
                     }
-                    if(prompt && Tap(new Rect(265,50,330,66),
+                    if(mount && Tap(new Rect(prompt?136:265,50,prompt?240:330,66),"Wsiądź",Gold,Navy,20))
+                    {MountRide();return;}
+                    if(prompt && Tap(new Rect(mount?390:265,50,330,66),
                        Demo?"Otwórz demo":owner<0?"Wypożyczalnia":AtPickup?"Odbiór i zwrot":"Moja rezerwacja",Gold,Navy,20))
                         OpenNearby();
                     return;
@@ -577,7 +621,7 @@ namespace Braxhorn.Riva
                 if(Tap(new Rect(700,17,140,52),"Zamknij",Active,Paper)){Close();return;}
                 DrawList(); DrawDetail();
                 Label(new Rect(20,409,820,33),info.Length>0?info:previewOnly?
-                    "Tryb próbny. Saldo służy tylko do zakupów w tej symulacji.":"Odbiór i zwrot przed lokalem.",17,info.Length>0?Gold:Muted);
+                    "Testy • opłaty za zakup i przejazd są zamrożone.":"Odbiór i zwrot przed lokalem.",17,info.Length>0?Gold:Muted);
                 if(Event.current.type==EventType.MouseDown||Event.current.type==EventType.MouseUp)
                     Event.current.Use();
             }

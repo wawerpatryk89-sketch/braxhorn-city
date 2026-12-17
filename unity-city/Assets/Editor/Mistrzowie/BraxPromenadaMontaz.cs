@@ -106,11 +106,12 @@ public static partial class BraxPromenadaMontaz
             if(Vector3.Distance(a.InverseTransformPoint(hinges.Single(q=>q.name==s.id).position),V(s.pos))>.05f)
                 throw new InvalidOperationException("Pawilon – zawias "+s.id);
         a.gameObject.AddComponent<BraxPromenadaKlient>();
+        BraxLidoGarderobaMontaz.Podlacz(a.gameObject);
         var b2=Site(city,"PROMENADA | Z2 | RIVA",new Vector3(306.5f,0,-95.7f));
         Model(b2,"Riva/Wypozyczalnia");
         var cols=b2.gameObject.AddComponent<BraxRivaColliders>();
         cols.montaz=Load<TextAsset>("Riva/Montaz.json");
-        b2.gameObject.AddComponent<BraxRiva>();
+        BraxRivaMontaz.Podlacz(b2.gameObject.AddComponent<BraxRiva>());
         b2.gameObject.AddComponent<BraxPromenadaKlient>();
         var c=Site(city,"PROMENADA | Z3 | BEACH BAR",new Vector3(603.50f,.50f,-99));
         foreach(string path in new[]{"BRAXHORN_Beach_Bar","Podbudowa","Dojscie"})Model(c,"BeachBar/"+path);

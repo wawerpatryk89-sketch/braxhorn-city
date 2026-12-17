@@ -13,7 +13,9 @@ public sealed class BraxPrestigePokaz : MonoBehaviour, IBraxInterakcja
     public AudioSource dzwiek,mechanizm;
     public AudioClip start,petla,otworz,zamknij,przegrodaDol,przegrodaGora;
     public Transform model;
-    public Transform[] miejsca;
+    public BoxCollider oslona;
+    public Transform[] miejsca,piasty;
+    public float[] promienie;
     public GameObject kierowca;
     public LODGroup szczegoly;
     public ImperialVipAudio muzyka;
@@ -24,12 +26,16 @@ public sealed class BraxPrestigePokaz : MonoBehaviour, IBraxInterakcja
     BraxGymPlayer rezerwacja,oferta;
     float odOferty;
     public string film;
-    enum Tryb { Postoj, Pokaz, Otwieranie, Salon, Zamykanie }
+    enum Tryb { Postoj, Pokaz, Otwieranie, Salon, Wyjazd, Jazda, Powrot, Zamykanie }
     Tryb stan;
     float czas;
     BraxSeat siedzenie;
     BraxGymPlayer pasazer;
     bool zajete;
+    float droga,predkosc,przeszkoda;
+    Vector3 pozycjaGoscia;
+    Quaternion obrotGoscia;
+    readonly Collider[] ruch=new Collider[32];
     class Tor
     {
         public Transform wezel;
@@ -75,7 +81,13 @@ public sealed class BraxPrestigePokaz : MonoBehaviour, IBraxInterakcja
         Wczytaj();
         if(telefon)telefon.onChauffeurRequested.AddListener(Wezwij);
     }
-    void Wezwij(){if(zajete)BraxChampionsGry.Pokaz("Szofer • Jestem do dyspozycji.");}
+    void Wezwij()
+    {
+        if(!zajete)return;
+        BraxChampionsGry.Pokaz(stan==Tryb.Jazda?
+            "Szofer • Powrót przed salon za "+Mathf.CeilToInt(BraxImperialTrasa.Dlugosc-droga)+" m.":
+            "Szofer • Jestem do dyspozycji.");
+    }
     void OnEnable()=>BraxInterakcje.Dodaj(this);
     void OnDisable()
     {
@@ -126,7 +138,7 @@ public sealed class BraxPrestigePokaz : MonoBehaviour, IBraxInterakcja
         else if(!WaznaOferta(g))
         {
             oferta=g;odOferty=Time.unscaledTime;
-            BraxChampionsGry.Pokaz("Imperial • 4 gości z szoferem • 25 000 zł/h za auto. Test wnętrza bez jazdy i opłat. Potwierdź przyciskiem AKCJA.",10f);
+            BraxChampionsGry.Pokaz("Imperial • 4 gości z szoferem • 25 000 zł/h za auto. Przejazd próbny przed salonem bez opłat. Potwierdź przyciskiem AKCJA.",10f);
         }
         else if(Time.unscaledTime-odOferty>=.35f)
         {
@@ -148,12 +160,14 @@ public sealed class BraxPrestigePokaz : MonoBehaviour, IBraxInterakcja
             pasazer=BraxChampionsGry.Gracz;
             stan=Tryb.Otwieranie;
             mechanizm.PlayOneShot(otworz);
-            BraxChampionsGry.Pokaz("Imperial • 25 000 zł/h z szoferem. Test wnętrza bez opłaty. Zostań przy drzwiach.",5f);
+            BraxChampionsGry.Pokaz(rezerwacja==pasazer?"Imperial • Przejazd próbny z szoferem. Zostań przy drzwiach.":
+                "Imperial • Test wnętrza bez opłaty. Zostań przy drzwiach.",5f);
         }
         else
         {
             stan=Tryb.Pokaz;
             BraxChampionsGry.Pokaz("S9 Edition One • Patryk #Monika • 01/01 • licytacja od 100 000 000 zł",7f);
+            GetComponent<BraxAukcjaS9>()?.Otworz();
         }
         return true;
     }
@@ -161,7 +175,12 @@ public sealed class BraxPrestigePokaz : MonoBehaviour, IBraxInterakcja
     {
         if(tory!=null)foreach(var t in tory)t.Ustaw(0);
         if(szczegoly)szczegoly.ForceLOD(-1);
-        if(dzwiek)dzwiek.Stop();
+        if(dzwiek){dzwiek.Stop();dzwiek.pitch=1f;}
+        if(imperial && stan!=Tryb.Postoj)
+        {
+            if(oslona)oslona.enabled=true;
+            UstawNaTrasie(0f,false);
+        }
         if(mechanizm)mechanizm.Stop();
         if(muzyka){muzyka.SetDirectTaps(false);muzyka.Pause();}
         if(telefon)telefon.directTaps=false;
@@ -177,9 +196,75 @@ public sealed class BraxPrestigePokaz : MonoBehaviour, IBraxInterakcja
         czas=148f/24f;
         mechanizm.PlayOneShot(zamknij);
     }
+    // Sprawdzenie pełnego obrysu przed każdym krokiem. Dolny margines zostawia miejsce
+    // na załamanie niwelety rampy, górny obejmuje dach. Bez alokacji w czasie jazdy.
+    bool UstawNaTrasie(float s,bool sprawdz)
+    {
+        BraxImperialTrasa.Pozycja(s,out float x,out float y,out float z,out float yaw,out float pitch);
+        var pozycja=new Vector3(x,y,z)*skala;
+        var obrot=Quaternion.Euler(pitch,yaw,0);
+        if(sprawdz)
+        {
+            int n=Physics.OverlapBoxNonAlloc(pozycja+obrot*Vector3.up*(.91f*skala),
+                new Vector3(1.25f,.75f,4.24f)*skala,ruch,obrot,~0,QueryTriggerInteraction.Ignore);
+            if(n>=ruch.Length)return false;
+            for(int i=0;i<n;i++)
+            {
+                var t=ruch[i].transform;
+                if(!t.IsChildOf(transform) && !t.IsChildOf(pasazer.transform))return false;
+            }
+        }
+        transform.SetPositionAndRotation(pozycja,obrot);
+        float skret=BraxImperialTrasa.Skret(s);
+        var os=Quaternion.Inverse(model.rotation)*obrot;
+        for(int i=0;i<piasty.Length;i++)
+            piasty[i].localRotation=os*Quaternion.Euler(s*Mathf.Rad2Deg/promienie[i],i<2?skret:0,0);
+        if(pasazer && siedzenie && pasazer.seat==siedzenie)
+            pasazer.transform.SetPositionAndRotation(transform.TransformPoint(pozycjaGoscia),obrot*obrotGoscia);
+        return true;
+    }
+    void Jedz()
+    {
+        float dt=Mathf.Min(.05f,Time.deltaTime);
+        const float a=BraxImperialTrasa.Przyspieszenie,koniec=BraxImperialTrasa.Dlugosc;
+        float cel=Mathf.Min(BraxImperialTrasa.Predkosc,Mathf.Sqrt(2f*a*(koniec-droga)));
+        predkosc=Mathf.MoveTowards(predkosc,cel,a*dt);
+        float nastepny=Mathf.Min(koniec,droga+predkosc*dt);
+        if(!UstawNaTrasie(nastepny,true))
+        {
+            if(przeszkoda==0)BraxChampionsGry.Pokaz("Szofer • Czekamy na wolny przejazd.");
+            predkosc=0;dzwiek.pitch=1;
+            przeszkoda+=dt;
+            if(przeszkoda<8f)return;
+            // Awaryjne zakończenie testu, gdy np. gracz pozostawił własny samochód na trasie.
+            BraxChampionsGry.Pokaz("Przejazd zablokowany • powrót na stanowisko VIP.",5f);
+            UstawNaTrasie(0f,false);
+        }
+        else
+        {
+            przeszkoda=0;
+            droga=nastepny;
+            dzwiek.pitch=1f+.22f*predkosc/BraxImperialTrasa.Predkosc;
+            if(droga<koniec)return;
+        }
+        dzwiek.pitch=1;
+        oslona.enabled=true;
+        stan=Tryb.Powrot;czas=0;
+        mechanizm.PlayOneShot(otworz);
+    }
     void Update()
     {
         if(stan==Tryb.Postoj)return;
+        if(imperial && pasazer && pasazer.Wstrzymany)return;
+        if(stan==Tryb.Wyjazd || stan==Tryb.Jazda || stan==Tryb.Powrot)
+        {
+            if(!pasazer || !siedzenie || pasazer.seat!=siedzenie || pasazer.Martwy)
+            {
+                if(siedzenie && siedzenie.Occupied)siedzenie.Leave();
+                Resetuj();return;
+            }
+            if(stan==Tryb.Jazda){Jedz();return;}
+        }
         if(stan==Tryb.Salon)
         {
             if(!siedzenie || !siedzenie.Occupied)Zamknij();
@@ -196,8 +281,22 @@ public sealed class BraxPrestigePokaz : MonoBehaviour, IBraxInterakcja
         if(!dzwiek.isPlaying && !dzwiek.loop){dzwiek.clip=petla;dzwiek.loop=true;dzwiek.Play();}
         if(przed<4f && czas>=4f)mechanizm.PlayOneShot(przegrodaDol);
         if(przed<166f/24 && czas>=166f/24)mechanizm.PlayOneShot(przegrodaGora);
-        if(stan==Tryb.Otwieranie)czas=Mathf.Min(czas,140f/24);
+        if(stan==Tryb.Otwieranie || stan==Tryb.Powrot)czas=Mathf.Min(czas,140f/24);
         foreach(var t in tory)t.Ustaw(czas);
+        if(stan==Tryb.Wyjazd && czas>=10f)
+        {
+            stan=Tryb.Jazda;
+            oslona.enabled=false;
+            return;
+        }
+        if(stan==Tryb.Powrot && czas>=140f/24)
+        {
+            siedzenie.Leave();
+            pasazer.SnapKamera();
+            Zamknij();
+            BraxChampionsGry.Pokaz("Imperial • Koniec przejazdu. Dziękujemy za wizytę.");
+            return;
+        }
         if(stan==Tryb.Zamykanie && czas>=10f){Resetuj();return;}
         if(stan!=Tryb.Otwieranie || czas<140f/24)return;
         if(!pasazer || pasazer.Martwy || pasazer.Wstrzymany || pasazer.Swimming || pasazer.seat ||
@@ -208,10 +307,23 @@ public sealed class BraxPrestigePokaz : MonoBehaviour, IBraxInterakcja
         siedzenie.enabled=true;
         siedzenie.Use(pasazer);
         if(pasazer.seat!=siedzenie){Zamknij();return;}
+        bool przejazd=rezerwacja==pasazer && BraxPortfel.Zamrozone;
         rezerwacja=null;
         zajete=true;
+        siedzenie.oczy=new Vector3(0,.65f,.12f)*skala;
         telefon.guestCamera=muzyka.guestCamera=pasazer.view;
         telefon.directTaps=true;muzyka.SetDirectTaps(true);
+        if(przejazd)
+        {
+            droga=predkosc=przeszkoda=0;
+            pozycjaGoscia=transform.InverseTransformPoint(pasazer.transform.position);
+            obrotGoscia=Quaternion.Inverse(transform.rotation)*pasazer.transform.rotation;
+            siedzenie.pojazd=transform;
+            stan=Tryb.Wyjazd;czas=148f/24f;
+            mechanizm.PlayOneShot(zamknij);
+            BraxChampionsGry.Pokaz("Szofer • Ruszamy. AKCJA zmienia widok. Wysiądziesz po powrocie.",7f);
+            return;
+        }
         stan=Tryb.Salon;
         BraxChampionsGry.Pokaz("Salon VIP • rusz joystickiem, aby wysiąść.",4f);
     }

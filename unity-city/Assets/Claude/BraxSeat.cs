@@ -89,10 +89,22 @@ public sealed class BraxSeat : MonoBehaviour
         StartCoroutine(Trzymaj());
     }
 
+    // Na czas jazdy pasażer pozostaje w fotelu. Awaryjny reset nadal zawsze wywołuje Leave.
+    [System.NonSerialized] public Transform pojazd;
+    [System.NonSerialized] public Vector3 oczy;
+    public bool WidokZewnetrzny {get;private set;}
+    public string Akcja => pojazd ? (WidokZewnetrzny?"WNĘTRZE":"WIDOK Z ZEWNĄTRZ") : "WSTAŃ";
+    public void UzyjAkcji()
+    {
+        if(pojazd)WidokZewnetrzny=!WidokZewnetrzny;
+        else Leave();
+    }
+
     public void Leave()
     {
         if (!rider) return;
         var p = rider; rider = null;
+        pojazd=null;oczy=Vector3.zero;WidokZewnetrzny=false;
         BraxPose.Get(p).Set(BraxPose.Mode.None, null);
         if (p.clips && p.clips["Idle"] != null) p.clips["Idle"].speed = 1f;
         p.transform.rotation = Quaternion.Euler(0, beforeRot.eulerAngles.y, 0);

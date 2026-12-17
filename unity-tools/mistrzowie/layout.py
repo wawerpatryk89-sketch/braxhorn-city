@@ -256,6 +256,12 @@ _m,_c=_mouth('SALON_AUTO',1021.6,1028.2,320.0,-1)
 SALON_DRIVE_MOUTHS=[_m];SALON_MOUTH_CORNERS=_c
 DRIVE_MOUTHS=DRIVE_MOUTHS+SALON_DRIVE_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+[SALON_SITE]+SALON_DRIVE_STRIPS+SALON_MOUTH_CORNERS
+# Osobny wyjazd i powrót szofera Imperial przez południowy chodnik Z330.
+# Osie i szerokość muszą odpowiadać BraxImperialTrasa i WystawaPrestige.
+for _id,_x in (('IMPERIAL_OUT',1062.9),('IMPERIAL_IN',1095.4)):
+ _m,_c=_mouth(_id,_x-4.2,_x+4.2,320.0,-1)
+ DRIVE_MOUTHS=DRIVE_MOUTHS+[_m]
+ MOUTH_CUTS=MOUTH_CUTS+[(_x-4.2,313.0,8.4,7.0)]+_c
 
 # Owner 1.12.2026 03:56 (his plan PULS_plan_budowy_Unity.pdf and his board; "plan budowy dyskoteki masz ... dyskotekę rób"):
 # the discotheque PULS, a building of its own 60 x 48 m (his plan 40 x 32 units x 1.5 since 04:51 "za mały ten budynek") - on the free land east of the aquapark at the corner of roads Z70

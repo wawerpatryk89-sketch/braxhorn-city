@@ -397,7 +397,7 @@ public static partial class BraxChampionsSalonAuto
             W.Kolizja(new Vector3(lx, y0 + 2.25f, lz) * K, new Vector3(.16f, 4.5f, .16f) * K, Quaternion.identity);
         }
         // the forecourt: four granite planters with the city's palms, the pylon at the corner, three flags (east)
-        foreach (var (px, pz) in new[] { (1046f, 308.5f), (1070.5f, 308.5f), (1108f, 262.5f), (1108f, 278f) })
+        foreach (var (px, pz) in new[] { (1046f, 308.5f), (1053.5f, 308.5f), (1108f, 262.5f), (1108f, 278f) })
         {
             float h = .55f, e = 1.2f;
             KB(b, granit, px - e, px + e, yg, yg + h, pz - e, pz - e + .2f);

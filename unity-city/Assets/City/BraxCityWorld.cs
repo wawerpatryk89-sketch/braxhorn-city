@@ -46,7 +46,7 @@ public sealed class BraxCityWorld : MonoBehaviour
             var p=player.transform.position;
             if(player.vessel && player.vessel.waterBoard)return player.vessel.AkcjaSternika+" · "+player.vessel.label;
             if(player.vessel)return (player.vessel.pokladChodzony?"ZEJDŹ ZE STERU · ":"WYSIĄDŹ · ")+player.vessel.label;   // 2.11: „wsiądź” / „wysiądź” (łódź); 5.12 jacht: ster
-            if(player.seat)return "WSTAŃ";
+            if(player.seat)return player.seat.Akcja;
             var vessel=BraxVessel.Nearest(p,3.2f);
             if(vessel && !(player.waterMotion && player.Swimming && vessel.waterBoard))return (vessel.pokladChodzony?"STERUJ · ":"WSIĄDŹ · ")+vessel.label;
             var seat=BraxSeat.Nearest(p,1.6f);
@@ -103,7 +103,7 @@ public sealed class BraxCityWorld : MonoBehaviour
         if(loading)return true;
         var p=player.transform.position;
         if(player.vessel){player.vessel.AkcjaPrzySterze();return true;}
-        if(player.seat){player.seat.Leave();return true;}
+        if(player.seat){player.seat.UzyjAkcji();return true;}
         var vessel=BraxVessel.Nearest(p,3.2f);
         if(vessel && !(player.waterMotion && player.Swimming && vessel.waterBoard)){vessel.Board(player);return true;}
         var seat2=BraxSeat.Nearest(p,1.6f);

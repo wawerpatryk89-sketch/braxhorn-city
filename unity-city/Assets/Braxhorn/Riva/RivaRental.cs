@@ -121,9 +121,10 @@ namespace Braxhorn.Riva
         double last;
         public const int HoldSeconds=120;
 
-        public RivaTrial(IEnumerable<RivaItem> catalog, Func<double> clock,IRivaStore storage=null)
+        readonly bool freeze;
+        public RivaTrial(IEnumerable<RivaItem> catalog, Func<double> clock,IRivaStore storage=null,bool freeze=false)
         {
-            store=storage;
+            store=storage; this.freeze=freeze;
             seconds=clock ?? throw new ArgumentNullException(nameof(clock));
             if(catalog==null) throw new ArgumentNullException(nameof(catalog));
             foreach(var item in catalog)
@@ -182,8 +183,8 @@ namespace Braxhorn.Riva
                 msg="Ten model jest już Twój.";
                 if(a.Owned.Contains(item.Id))return false;
                 msg="Brakuje środków na zakup.";
-                if(a.Balance<item.SalePrice)return false;
-                int balance=a.Balance-item.SalePrice;
+                if(!freeze&&a.Balance<item.SalePrice)return false;
+                int balance=freeze?a.Balance:a.Balance-item.SalePrice;
                 var next=new List<string>(a.Owned){item.Id};
                 string record="1|"+balance+"|"+string.Join("|",next);
                 msg="Nie udało się zapisać zakupu.";
@@ -234,7 +235,7 @@ namespace Braxhorn.Riva
         {
             if(item==null||!slots.TryGetValue(item,out var s)||(minutes!=30&&minutes!=60&&minutes!=120))
                 return -1;
-            return (int)(((long)s.Item.TestHourly*minutes+59)/60);
+            return freeze?0:(int)(((long)s.Item.TestHourly*minutes+59)/60);
         }
 
         public RivaState Read(string user,string item)

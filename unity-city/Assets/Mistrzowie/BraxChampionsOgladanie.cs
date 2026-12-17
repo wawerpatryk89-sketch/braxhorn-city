@@ -37,6 +37,15 @@ public sealed class BraxChampionsOgladanie : MonoBehaviour, IBraxStanowisko, IBr
         BraxWideo.Ogladaj = t => inst.Ogladaj(t);
         UstawDzienLicytacjiS9(dzienLicytacjiS9);
     }
+    float kontrolaS9;
+    void Update()
+    {
+        if (Time.unscaledTime < kontrolaS9) return;
+        kontrolaS9 = Time.unscaledTime + .5f;
+        bool trwa = BraxAukcjaS9.NaAntenie() != null;
+        if (trwa != dzienLicytacjiS9) UstawDzienLicytacjiS9(trwa);
+    }
+
     void OnDestroy()
     {
         if (inst != this) return;

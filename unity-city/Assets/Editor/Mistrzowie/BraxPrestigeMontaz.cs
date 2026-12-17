@@ -26,7 +26,7 @@ public static partial class BraxClaudeOsiedle
 public static partial class BraxChampionsSalonAuto
 {
     const string Prestige="Assets/Braxhorn/Prestige/";
-    const float S9X=1058.6f,S9Z=282f,ImperialX=1080.2f,ImperialZ=307.9f;
+    const float S9X=1058.6f,S9Z=282f,ImperialX=BraxImperialTrasa.PostojX,ImperialZ=BraxImperialTrasa.PostojZ;
     static T Prest<T>(string file) where T:Object
     {
         T a=AssetDatabase.LoadAssetAtPath<T>(Prestige+file);
@@ -78,7 +78,24 @@ public static partial class BraxChampionsSalonAuto
         {
             atrybut.punkt=new Vector3(S9X,FFL1,S9Z+3.55f)*K;
             atrybut.start=Prest<AudioClip>("Audio/S9_V12.wav");
+            t.gameObject.AddComponent<BraxAukcjaS9>();
             return t;
+        }
+        // Oś każdej piasty wyznacza siatka właściwego koła oryginalnego GLB.
+        atrybut.piasty=new Transform[4];atrybut.promienie=new float[4];
+        var wezly=blisko.GetComponentsInChildren<Transform>(true);
+        int indeks=0;
+        foreach(string nazwa in new[]{"Wheel_FL","Wheel_FR","Wheel_RL","Wheel_RR"})
+        {
+            var kolo=wezly.Single(w=>w.name==nazwa);
+            var obrys=ObwiedniaSiatki(t,kolo.GetComponentsInChildren<Renderer>(true));
+            var piasta=new GameObject("Imperial | piasta "+nazwa).transform;
+            piasta.SetParent(t,false);
+            piasta.localPosition=obrys.center;
+            piasta.SetParent(blisko,true);
+            kolo.SetParent(piasta,true);
+            atrybut.piasty[indeks]=piasta;
+            atrybut.promienie[indeks++]=obrys.extents.y/K;
         }
         atrybut.punkt=t.TransformPoint(new Vector3(2.35f,0,-.62f)*K);
         atrybut.start=Prest<AudioClip>("V12_Komfort/01_Zewnatrz/Rozruch.wav");
@@ -128,19 +145,30 @@ public static partial class BraxChampionsSalonAuto
         W.Kolizja((basePoint+new Vector3(0,.43f,3.14f))*K,new Vector3(2.55f,.86f,.13f)*K,Quaternion.identity);
         BraxChampionsLetters3D.Text(b,gold,czern,"S9  EDITION ONE",basePoint+new Vector3(0,.6f,3.22f),0,.19f,.012f,.1f,2.34f);
         BraxChampionsLetters3D.Text(b,ledBialy,czern,"01/01   LICYTACJA",basePoint+new Vector3(0,.27f,3.22f),0,.118f,.008f,.1f,2.3f);
+        foreach(float x in new[]{BraxImperialTrasa.Wyjazd,BraxImperialTrasa.Powrot})
+        {
+            const float r=BraxImperialTrasa.PolSzerokosciWjazdu;
+            BraxChampionsDriveMouth.Build(g,new BraxChampionsDriveMouth.Spec
+            {
+                id=x==BraxImperialTrasa.Wyjazd?"IMPERIAL_OUT":"IMPERIAL_IN",
+                alongX=true,edge=RoadZEdge,dir=-1f,u0=x-r,u1=x+r,R=3f,depth=7f,
+                topEnd=FFL0,unit=K,assetDir=Folder
+            },asfalt,chodnik,kraweznik);
+        }
         var imperial=PostawPrestige(g,"Imperial",new Vector3(ImperialX,FFL0+.003f,ImperialZ),-90);
         // Prawy monitor lady recepcyjnej. Drugi punkt zachowuje powitanie salonu.
         imperial.GetComponent<BraxPrestigePokaz>().recepcja=new Vector3(TurnX+1.2f,FFL0,AZ0+2.9f)*K;
         // Pełny obrys otwartych skrzydeł po stronie VIP, także gdy gracz idzie w trakcie animacji.
         var oslona=imperial.gameObject.AddComponent<BoxCollider>();
+        imperial.GetComponent<BraxPrestigePokaz>().oslona=oslona;
         oslona.center=new Vector3(.77f,.73f,0)*K;
         oslona.size=new Vector3(1.54f,1.46f,8.358f)*K;
         var center=new Vector3(ImperialX,FFL0,ImperialZ);
         b.RoundedBox(blatCzarny,center+Vector3.down*.009f,new Vector3(10.2f,.024f,4.25f),.2f,5);
         // Aksamitne liny z przerwą po stronie drzwi VIP. Wejście główne pozostaje po wschodniej stronie.
         var posts=new[]{new Vector2(-.85f,2.55f),new Vector2(-3.15f,2.55f),new Vector2(-5.25f,2.55f),
-            new Vector2(-5.25f,0),new Vector2(-5.25f,-2.55f),new Vector2(-2.625f,-2.55f),new Vector2(0,-2.55f),
-            new Vector2(2.625f,-2.55f),new Vector2(5.25f,-2.55f),new Vector2(5.25f,0),new Vector2(5.25f,2.55f),
+            new Vector2(-5.25f,-2.55f),new Vector2(-2.625f,-2.55f),new Vector2(0,-2.55f),
+            new Vector2(2.625f,-2.55f),new Vector2(5.25f,-2.55f),new Vector2(5.25f,2.55f),
             new Vector2(3.6f,2.55f),new Vector2(2.05f,2.55f)};
         var last=Vector3.zero;
         foreach(var xy in posts)
@@ -150,7 +178,7 @@ public static partial class BraxChampionsSalonAuto
             b.Cylinder(gold,p,.033f,.98f,16);
             b.Cylinder(gold,p+Vector3.up*.94f,.06f,.075f,16);
             W.Kolizja((p+Vector3.up*.50f)*K,new Vector3(.14f,1,.14f)*K,Quaternion.identity);
-            if(last!=Vector3.zero)
+            if(last!=Vector3.zero && Mathf.Abs(last.z-p.z)<.1f) // wolne oba końce podjazdu
             {
                 b.Tube(czerwien,last+Vector3.up*.9f,p+Vector3.up*.9f,.032f,10,14,.24f);
                 W.Kolizja(((last+p)*.5f+Vector3.up*.69f)*K,new Vector3(.06f,.47f,(p-last).magnitude)*K,Quaternion.LookRotation(p-last));
