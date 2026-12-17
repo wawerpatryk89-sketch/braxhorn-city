@@ -1,5 +1,7 @@
-"""Regresja #232: budowa APK z gotowego świata i 41 GiB wolnego dysku."""
+"""Regresje #232/#233: budowa APK z gotowego świata na darmowym runnerze."""
 import pathlib
+import re
+import subprocess
 import unittest
 
 
@@ -39,6 +41,37 @@ class SwapGotowegoSwiata(unittest.TestCase):
         available, reserve, minimum = 41, 9, 28
         self.assertGreaterEqual(available - reserve, minimum)
         self.assertIn("reserve_gib=9", krok("Plik wymiany 10 GB"))
+
+    def test_233_sprzata_nieuzywany_toolcache_i_zachowuje_python(self):
+        step = krok("Plik wymiany 10 GB")
+        self.assertIn("toolcache=/opt/hostedtoolcache", step)
+        self.assertIn('"$(realpath "$toolcache")" = /opt/hostedtoolcache', step)
+        self.assertIn('! -name Python -exec rm -rf -- {} +', step)
+        self.assertIn('/opt/hostedtoolcache/Python/*', step)
+        self.assertIn('! -name "$python_version" -exec rm -rf -- {} +', step)
+        self.assertIn("BRAX_R1_PYTHON_OK", step)
+        self.assertIn("hash -r", step)
+        self.assertIn("BRAX_R1_DISK_RECLAIM", step)
+        self.assertLess(step.index("BRAX_R1_DISK_RECLAIM"), step.index("pobierz_obraz_r1.sh"))
+
+    def test_233_nie_obniza_swapu_ani_rezerwy(self):
+        # #233: 37 GiB po obrazie nie wystarcza. Poprawka odzyskuje dysk przed
+        # obrazem; nie omija kontroli i nie zmniejsza wymaganych wartości.
+        step = krok("Plik wymiany 10 GB")
+        self.assertIn("reserve_gib=14", step)
+        self.assertIn("min_swap_gib=28", step)
+        self.assertIn("min_swap_gib=27", step)
+        self.assertIn('if [ "$swap_gib" -lt "$min_swap_gib" ]; then', step)
+
+    def test_skrypt_kroku_ma_poprawna_skladnie_bash(self):
+        step = krok("Plik wymiany 10 GB")
+        script = step.split("      run: |\n", 1)[1]
+        script = "\n".join(line[8:] if line.startswith("        ") else line
+                           for line in script.splitlines())
+        script = re.sub(r"\$\{\{[^}]+\}\}", "true", script)
+        result = subprocess.run(["bash", "-n"], input=script, text=True,
+                                capture_output=True, check=False)
+        self.assertEqual(result.returncode, 0, result.stderr)
 
 
 if __name__ == "__main__":

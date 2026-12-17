@@ -999,9 +999,33 @@ jobs:
           rm -f -- /tmp/blender-4.2.3-linux-x64.tar.xz
           rm -rf -- /tmp/blender-4.2.3-linux-x64
           # #221: po pobraniu obrazu z rezerwy 24 GiB zostało 3199 MiB.
-          # Na tym jednorazowym runnerze SDK Unity jest w obrazie, a te narzędzia nie są używane.
+          # #233: przed obrazem bylo 55 GiB, po obrazie 37 GiB; do bezpiecznego
+          # uruchomienia brakowalo 4 GiB. Na tym jednorazowym runnerze SDK Unity,
+          # Java i Node sa w obrazie albo w samym runnerze. Zachowujemy tylko
+          # hostowy Python, bo dalsze kroki diagnostyczne nadal go uzywaja.
           if [ "${{ runner.environment }}" = github-hosted ]; then
-            sudo rm -rf -- /opt/hostedtoolcache/go /opt/hostedtoolcache/Ruby /opt/hostedtoolcache/PyPy /usr/local/share/chromium /usr/local/share/boost
+            toolcache=/opt/hostedtoolcache
+            before_cleanup=$(( $(df -B1 --output=avail / | tail -1) / 1073741824 ))
+            python_bin=$(readlink -f "$(command -v python3)")
+            python_keep=$(dirname "$(dirname "$(dirname "$python_bin")")")
+            case "$python_keep" in
+              /opt/hostedtoolcache/Python/*) ;;
+              *) python_keep= ;;
+            esac
+            if [ -d "$toolcache" ] && [ "$(realpath "$toolcache")" = /opt/hostedtoolcache ]; then
+              sudo find "$toolcache" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+              if [ -n "$python_keep" ]; then
+                python_version=$(basename "$python_keep")
+                sudo find "$toolcache/Python" -mindepth 1 -maxdepth 1 ! -name "$python_version" -exec rm -rf -- {} +
+              else
+                sudo rm -rf -- "$toolcache/Python"
+              fi
+            fi
+            sudo rm -rf -- /usr/local/share/chromium /usr/local/share/boost
+            hash -r
+            python3 -c 'import sys; print("BRAX_R1_PYTHON_OK", sys.executable)'
+            after_cleanup=$(( $(df -B1 --output=avail / | tail -1) / 1073741824 ))
+            echo "BRAX_R1_DISK_RECLAIM before_gib=$before_cleanup after_gib=$after_cleanup reclaimed_gib=$(( after_cleanup - before_cleanup )) python=$(command -v python3)"
           fi
           image=unityci/editor:ubuntu-6000.0.58f2-android-3
           bash unity-tools/claude/gradle/pobierz_obraz_r1.sh "$image"
