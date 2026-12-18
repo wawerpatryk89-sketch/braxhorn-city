@@ -35,6 +35,7 @@ class RecordingBuilder(RECIPE.Builder):
         self.facilities = []
         self.furniture = []
         self.missing_models = []
+        self.lights = []
         self.geometry = []
         self.roots = []
 
@@ -93,10 +94,33 @@ class ServiceBuildingGeometryTests(unittest.TestCase):
         self.assertEqual(len(model.seats), 24)
         self.assertEqual({tuple(f["position"][::2]) for f in model.furniture if f["kind"] == "Table"},
                          {(-2.7, -1.8), (2.7, -1.8), (-2.7, 1.4), (2.7, 1.4)})
-        self.assertTrue(all(p["parent"] is not None for p in model.geometry))
+        furniture = [p for p in model.geometry if not p["name"].startswith("Kitchen")]
+        self.assertTrue(all(p["parent"] is not None for p in furniture))
         self.assertTrue(all(p["name"] in {"Table board", "Table leg", "Bench slat", "Bench trestle"}
-                            for p in model.geometry))
+                            for p in furniture))
+        # Owner 18.12: a real kitchen annex behind the rear wall, no counter or dishes in the recipe.
+        self.assertIn("rear_door=KITCHEN_DOOR_X if self.name=='canteen' else None", SCRIPT.read_text())
+        annex = [p for p in model.geometry if p["name"].startswith("Kitchen")]
+        self.assertTrue(annex and all(p["parent"] is None for p in annex))
+        x0, x1, z0, z1 = RECIPE.KITCHEN_ANNEX
+        for part in annex:
+            self.assertGreaterEqual(extents(part, 2)[0], z0 - .07)
+            self.assertLessEqual(extents(part, 1)[1], 2.80, "annex stays below the replaced main roof")
         self.assertEqual(set(model.missing_models), {"canteen-bowls", "canteen-mugs", "canteen-chairs", "interior-lamps"})
+
+    def test_kitchen_doorway_is_open_90_by_210_cm_in_the_rear_wall(self):
+        def contains(collider, x, y):
+            return all(abs(v - collider["position"][axis]) < collider["size"][axis] / 2 - 1e-7
+                       for axis, v in [(0, x), (1, y)])
+        model = RecordingBuilder()
+        model.rear_wall(12, 4.5, RECIPE.KITCHEN_DOOR_X)
+        cx = RECIPE.KITCHEN_DOOR_X
+        for x in (cx - .449, cx, cx + .449):
+            for y in (.17, 1.16, 2.259):
+                self.assertFalse(any(contains(c, x, y) for c in model.colliders))
+        self.assertTrue(any(contains(c, cx + .451, 1.16) for c in model.colliders))
+        self.assertTrue(any(contains(c, cx - .451, 1.16) for c in model.colliders))
+        self.assertTrue(any(contains(c, cx, 2.261) for c in model.colliders))
 
     def test_door_geometry_hinge_and_collider_match_real_dimensions(self):
         model = RecordingBuilder()

@@ -74,6 +74,30 @@ public static class BraxObozKuchnia
         if(!old){AssetDatabase.CreateAsset(dst,file);return dst;}
         EditorUtility.CopySerialized(dst,old);EditorUtility.SetDirty(old);Object.DestroyImmediate(dst);return old;
     }
+    // Punkty kucharki z rzeczywistej kuchenki w aneksie (rama sali, metry przed K): stanie przed blatem, taca na
+    // wolnej połowie blatu (z dala od rusztu z garnkiem), środek aneksu, próg drzwi, pierwszy krok w sali.
+    static Vector3[] PunktyAneksu(Transform room)
+    {
+        var blat=room.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name=="Kuchenka z oryginalnym blatem — 0,90 m");
+        if(!blat)return null;
+        var cb=BraxObozPlacement.BoundsInFrame(room,blat.GetComponentsInChildren<Renderer>(true));
+        if(cb.center.z<BraxObozServices.AneksZ.x||cb.center.x<BraxObozServices.AneksX.x||cb.center.x>BraxObozServices.AneksX.y)return null;
+        var stol=blat.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name.StartsWith("CookingTable.001_",StringComparison.Ordinal));
+        var ruszt=blat.GetComponentsInChildren<Transform>(true).FirstOrDefault(t=>t.name.StartsWith("PortableStove_Grate_L_LP.001_",StringComparison.Ordinal));
+        float wierzch=stol?BraxObozPlacement.BoundsInFrame(room,stol.GetComponentsInChildren<Renderer>(true)).max.y:.16f+.874f;
+        float x=cb.center.x;
+        if(ruszt)
+        {
+            float rx=BraxObozPlacement.BoundsInFrame(room,ruszt.GetComponentsInChildren<Renderer>(true)).center.x;
+            x=cb.center.x-Mathf.Sign(rx-cb.center.x)*cb.extents.x*.5f;
+        }
+        float front=cb.min.z;
+        var stoi=new Vector3(x,.16f,front-.47f);
+        var taca=new Vector3(x,wierzch+.03f,front+.18f);
+        float dx=BraxObozServices.DrzwiKuchniX;
+        return new[]{stoi,taca,new Vector3(dx,.16f,Mathf.Min(stoi.z,BraxObozServices.AneksZ.x+.9f)),
+            new Vector3(dx,.16f,3.75f),new Vector3(dx,.16f,3.09f)};
+    }
     public static void Obsluga(Transform room,BraxObozPosilek meal)
     {
         if(meal.obsluga)return;
@@ -84,6 +108,8 @@ public static class BraxObozKuchnia
         try
         {
         root.SetParent(room,false);root.localPosition=new Vector3(-2.14f,.16f,3.09f);
+        var punktyAneksu=PunktyAneksu(room);
+        if(punktyAneksu!=null)root.localPosition=punktyAneksu[0];
         var pod=Object.Instantiate(src,root,false);
         foreach(var anim in pod.GetComponentsInChildren<Animation>(true))Object.DestroyImmediate(anim);
         var smr=pod.GetComponentInChildren<SkinnedMeshRenderer>(true);
@@ -106,6 +132,13 @@ public static class BraxObozKuchnia
         finally{Object.DestroyImmediate(baked);}
         var ob=root.gameObject.AddComponent<BraxObozObsluga>();
         ob.sala=room;ob.model=pod.transform;ob.stol=meal;
+        if(punktyAneksu!=null)
+        {
+            ob.aneks=true;ob.kuchnia=punktyAneksu[0];ob.podajnik=punktyAneksu[1];
+            ob.wAneksie=punktyAneksu[2];ob.drzwiAneksu=punktyAneksu[3];ob.zaDrzwiami=punktyAneksu[4];
+            Debug.Log("BRAXHORN_OBOZ_KUCHNIA aneks kuchnia="+ob.kuchnia+" taca="+ob.podajnik+" drzwi="+ob.drzwiAneksu);
+        }
+        else BraxBuildQuality.Warn("OBÓZ STOŁÓWKA: brak kuchenki w aneksie — kucharka przy dawnej wydawce");
         ob.grzbiet=T("Spine");ob.glowa=T("Head");
         ob.miednica=T("Pelvis");ob.uda=Para("Thigh");ob.kolana=Para("Calf");ob.stopy=Para("Foot");
         ob.bark=Para("UpperArm");ob.lokiec=Para("Forearm");ob.dlon=Para("Hand");ob.palec=Para("Finger2");

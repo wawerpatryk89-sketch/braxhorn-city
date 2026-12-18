@@ -11,10 +11,15 @@ public sealed class BraxObozObsluga : MonoBehaviour
     public float metryNaSekunde;
     public BraxObozPosilek stol;
     const float K=BraxObozZawodnik.K;
-    static readonly Vector3 kuchnia=new Vector3(-2.14f,.16f,3.09f);
-    static readonly Vector3 podajnik=new Vector3(-2.14f,1.064f,3.74f);
+    // Domyślnie dawna wydawka w sali. Gdy stoi aneks kuchni (właściciel 18.12), edytor ustawia punkt przy
+    // kuchence, tacę na jej blacie i drogę przez drzwi aneksu: kucharka wychodzi z kuchni z tacą.
+    public Vector3 kuchnia=new Vector3(-2.14f,.16f,3.09f);
+    public Vector3 podajnik=new Vector3(-2.14f,1.064f,3.74f);
+    public bool aneks;
+    public Vector3 wAneksie, drzwiAneksu, zaDrzwiami;
     static readonly Vector3 U=Vector3.up, F=Vector3.forward, R=Vector3.right;
-    readonly Vector3[] droga=new Vector3[5];
+    Vector3[] droga=new Vector3[5];
+    int Ostatni=>droga.Length-1;
     enum Etap { Wolna, Odbior, Droga, Podanie, Powrot, Odlozenie }
     Etap etap;
     int punkt;
@@ -112,11 +117,19 @@ public sealed class BraxObozObsluga : MonoBehaviour
         // Stand off the diner's shoulder so the serving line clears their back.
         var podloga=new Vector3(p.x,.16f,p.z);
         float z=podloga.z-przod.z*.67f;
-        droga[0]=kuchnia;
-        droga[1]=new Vector3(0,.16f,kuchnia.z);
-        droga[2]=new Vector3(0,.16f,z);
-        droga[3]=new Vector3(p.x+strona.x*.465f,.16f,z);
-        droga[4]=podloga+strona*.465f-przod*.35f;
+        int n=0;
+        if(droga.Length!=(aneks?8:5))droga=new Vector3[aneks?8:5];
+        droga[n++]=kuchnia;
+        if(aneks)
+        {
+            // Od kuchenki do drzwi aneksu, przez drzwi, wzdłuż tylnej ściany sali przed wydawką.
+            droga[n++]=wAneksie;droga[n++]=drzwiAneksu;droga[n++]=zaDrzwiami;
+            droga[n++]=new Vector3(0,.16f,zaDrzwiami.z);
+        }
+        else droga[n++]=new Vector3(0,.16f,kuchnia.z);
+        droga[n++]=new Vector3(0,.16f,z);
+        droga[n++]=new Vector3(p.x+strona.x*.465f,.16f,z);
+        droga[n++]=podloga+strona*.465f-przod*.35f;
         cel=p+przod*.58f+U*.30f;
         if(punktPodania)cel=sala.InverseTransformPoint(punktPodania.position);
     }
@@ -148,7 +161,7 @@ public sealed class BraxObozObsluga : MonoBehaviour
         {taca=null;sprzata=false;naczyniaWRekach=false;Odebrano=false;return;}
         if(etap==Etap.Odbior){etap=Etap.Wolna;ramiona=0;}
         else if(etap==Etap.Odlozenie){etap=Etap.Wolna;ramiona=0;}
-        else {punkt=etap==Etap.Podanie?3:Mathf.Max(0,punkt-1);etap=Etap.Powrot;}
+        else {punkt=etap==Etap.Podanie?Ostatni-1:Mathf.Max(0,punkt-1);etap=Etap.Powrot;}
         taca=null;czas=0;sprzata=false;naczyniaWRekach=false;Odebrano=false;
     }
     static float S(float a,float b,float x)=>Mathf.SmoothStep(0,1,Mathf.InverseLerp(a,b,x));
@@ -171,7 +184,7 @@ public sealed class BraxObozObsluga : MonoBehaviour
             // During an edit, advance only the walk along its original four
             // segments. Never skip a pickup, hand-off, bite or dish return.
             bool montaz=SkrotDrogi;
-            for(int segment=0;segment<4&&WTrasie;segment++)
+            for(int segment=0;segment<Ostatni&&WTrasie;segment++)
             {
                 var v=droga[punkt]-transform.localPosition;
                 if(!montaz)
@@ -187,7 +200,7 @@ public sealed class BraxObozObsluga : MonoBehaviour
                 transform.localPosition=po;
                 if((po-droga[punkt]).sqrMagnitude>=.00001f)break;
                 if(etap==Etap.Powrot && punkt==0){etap=sprzata&&taca?Etap.Odlozenie:Etap.Wolna;czas=0;}
-                else if(etap==Etap.Droga && punkt==4){etap=Etap.Podanie;czas=0;}
+                else if(etap==Etap.Droga && punkt==Ostatni){etap=Etap.Podanie;czas=0;}
                 else punkt+=etap==Etap.Powrot?-1:1;
                 if(!montaz)break;
             }
@@ -214,7 +227,7 @@ public sealed class BraxObozObsluga : MonoBehaviour
             sklon=.68f*S(.04f,.65f,czas)*(1-S(.85f,1.8f,czas));
             brzeg=Vector3.Lerp(odbiorNaczyn,niesiona,S(.72f,1.94f,czas));
             if(czas>=.72f)naczyniaWRekach=true;
-            if(czas>=2.2f){etap=Etap.Powrot;punkt=3;czas=0;}
+            if(czas>=2.2f){etap=Etap.Powrot;punkt=Ostatni-1;czas=0;}
         }
         else if(etap==Etap.Podanie)
         {
@@ -228,7 +241,7 @@ public sealed class BraxObozObsluga : MonoBehaviour
             brzeg=Vector3.Lerp(niesiona,sala.TransformPoint(nadStolem),podaj);
             brzeg=Vector3.Lerp(brzeg,sala.TransformPoint(brzegStolu),odloz);
             brzeg=Vector3.Lerp(brzeg,sala.TransformPoint(cel),S(2.15f,2.95f,czas));
-            if(czas>=3.39f){taca=null;etap=Etap.Powrot;punkt=3;czas=0;}
+            if(czas>=3.39f){taca=null;etap=Etap.Powrot;punkt=Ostatni-1;czas=0;}
         }
         else if(etap==Etap.Odlozenie)
         {

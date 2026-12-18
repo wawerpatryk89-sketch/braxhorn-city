@@ -535,11 +535,16 @@ public static class BraxObozServices
         SourceSurfaceColliders(item.transform);
     }
 
+    // Aneks kuchni za tylną ścianą (tools/build_oboz_service_models.py KITCHEN_ANNEX -5.6..-0.9 × 4.5..7.5,
+    // ściany 12 cm): wnętrze w ramie stołówki, metry przed K.
+    internal static readonly Vector2 AneksX=new Vector2(-5.54f,-.96f), AneksZ=new Vector2(4.56f,7.44f);
+    internal const float DrzwiKuchniX=-3.75f;
     static void CheckInsideCanteen(Transform room,GameObject item)
     {
         var b=BraxObozPlacement.BoundsInFrame(room,item.GetComponentsInChildren<Renderer>(true));
-        if(b.min.x< -5.94f-.005f || b.max.x>5.94f+.005f ||
-           b.min.z< -4.44f-.005f || b.max.z>4.44f+.005f)
+        bool wAneksie=b.min.x>=AneksX.x-.005f && b.max.x<=AneksX.y+.005f && b.min.z>=AneksZ.x-.005f && b.max.z<=AneksZ.y+.005f;
+        if(!wAneksie && (b.min.x< -5.94f-.005f || b.max.x>5.94f+.005f ||
+           b.min.z< -4.44f-.005f || b.max.z>4.44f+.005f))
             throw new InvalidOperationException("Oryginalny model poza ścianami stołówki: "+
                 item.name+" localBounds="+b);
     }
@@ -705,29 +710,31 @@ public static class BraxObozServices
         var source=OwnerPrototype(KitchenFile);
         try
         {
-            var group=Node("Oryginalna kuchnia właściciela — zachodnia ściana",room,Vector3.zero);
-            // Source back -X becomes +X in glTFast. Rotate to put it on the
-            // west wall; controls and sink fronts then face the room (+X).
+            var group=Node("Oryginalna kuchnia właściciela — aneks za stołówką",room,Vector3.zero);
+            // Właściciel 18.12: kucharka wychodzi z prawdziwej kuchni. Sprzęt stoi przy tylnej ścianie aneksu.
+            // Source back -X becomes +X in glTFast. Yaw 270 puts the back on +Z (annex rear wall);
+            // controls and sink fronts face the kitchen door (−Z).
+            var naScianie=room.forward;
             var counter=OwnerAssembly(source,group,"Kuchenka z oryginalnym blatem — 0,90 m",
-                new[]{"CookingTable.001_","CookingTable_Shelf.001_","PortableStove_Base.001_"},180);
+                new[]{"CookingTable.001_","CookingTable_Shelf.001_","PortableStove_Base.001_"},270);
             var counterRenderers=counter.GetComponentsInChildren<Renderer>(true);
             BraxObozPlacement.RealDimension(counter.transform,counterRenderers,.9f,
                 BraxObozPlacement.Axis.Y,"kuchenka stołówki",room);
             BraxObozPlacement.OnGround(counter.transform,counterRenderers,
-                room.TransformPoint(new Vector3(-5.55f,.16f,2.25f)),"kuchenka stołówki na podłodze");
+                room.TransformPoint(new Vector3(-1.75f,.16f,6.9f)),"kuchenka stołówki na podłodze");
             BraxObozPlacement.ToWall(counter.transform,counterRenderers,
-                BraxObozPlacement.Bounds(counterRenderers).center,-room.right,"kuchenka stołówki przy ścianie");
+                BraxObozPlacement.Bounds(counterRenderers).center,naScianie,"kuchenka stołówki przy ścianie");
             ContactBox(counter,counterRenderers);CheckInsideCanteen(room,counter);
 
             var sink=OwnerAssembly(source,group,"Zlew stołówki z oryginalną baterią — 0,85 m",
-                new[]{"Sink.001_"},180);
+                new[]{"Sink.001_"},270);
             var sinkRenderers=sink.GetComponentsInChildren<Renderer>(true);
             BraxObozPlacement.StandingSurfaceHeight(sink.transform,sinkRenderers,
                 SourceBody(sink,"Sink.001_"),.85f,"zlew stołówki");
             BraxObozPlacement.OnGround(sink.transform,sinkRenderers,
-                room.TransformPoint(new Vector3(-5.55f,.16f,3.45f)),"zlew stołówki na podłodze");
+                room.TransformPoint(new Vector3(-4.7f,.16f,6.9f)),"zlew stołówki na podłodze");
             BraxObozPlacement.ToWall(sink.transform,sinkRenderers,
-                BraxObozPlacement.Bounds(sinkRenderers).center,-room.right,"zlew stołówki przy ścianie");
+                BraxObozPlacement.Bounds(sinkRenderers).center,naScianie,"zlew stołówki przy ścianie");
             ContactBox(sink,sinkRenderers);CheckInsideCanteen(room,sink);
 
             var rack=OwnerAssembly(source,group,"Oryginalna półka, garnki i zapasy kuchni",new[]{
@@ -735,20 +742,20 @@ public static class BraxObozServices
                 "CannedFood_Flat.001_","CannedFood_Flat.002_","CannedFood_Flat.003_","CannedFood_Flat.004_",
                 "CannedFood_Tall.001_","CannedFood_Tall.002_","CannedFood_Tall.003_","CannedFood_Tall.004_","CannedFood_Tall.005_",
                 "Food_CardboardPackage_Thick.001_","Package_Smooth.001_","Package_Smooth.002_",
-                "TinCan.001_","GlassJar.001_","FlowerBag.001_"},180);
+                "TinCan.001_","GlassJar.001_","FlowerBag.001_"},270);
             var rackRenderers=rack.GetComponentsInChildren<Renderer>(true);
             BraxObozPlacement.AtHeightAboveGround(rack.transform,rackRenderers,
-                room.TransformPoint(new Vector3(-5.55f,.16f,2.25f)),1.20f,
+                room.TransformPoint(new Vector3(-1.75f,.16f,6.9f)),1.20f,
                 BraxObozPlacement.HeightReference.Bottom,"półka i wiszące garnki stołówki");
             BraxObozPlacement.ToWall(rack.transform,rackRenderers,
-                BraxObozPlacement.Bounds(rackRenderers).center,-room.right,"półka stołówki na ścianie");
+                BraxObozPlacement.Bounds(rackRenderers).center,naScianie,"półka stołówki na ścianie");
             CheckInsideCanteen(room,rack);
 
             var cylinder=OwnerAssembly(source,group,"Oryginalna butla kuchenki stołówki",
                 new[]{"GasCylinder.001_"});
             var cylinderRenderers=cylinder.GetComponentsInChildren<Renderer>(true);
             BraxObozPlacement.OnGround(cylinder.transform,cylinderRenderers,
-                room.TransformPoint(new Vector3(-5.55f,.16f,1.55f)),"butla stołówki na podłodze");
+                room.TransformPoint(new Vector3(-3.25f,.16f,7.15f)),"butla stołówki na podłodze");
             ContactBox(cylinder,cylinderRenderers);CheckInsideCanteen(room,cylinder);
 
             var grate=SourcePart(counter,"PortableStove_Grate_L_LP.001_");

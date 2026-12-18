@@ -93,6 +93,7 @@ class Builder:
   self.box('Door header',(0,top+.035,front-.065),(DOOR_WIDTH+.14,.07,.07),'wood')
  def shell(self,width,depth):
   self.width=width;self.depth=depth;front=-depth/2
+  rear_door=KITCHEN_DOOR_X if self.name=='canteen' else None
   # Deck boards, raised only 16 cm; broad step keeps the entrance accessible.
   count=math.ceil(width/.19)
   for i in range(count):self.box('Floor plank',(-width/2+(i+.5)*width/count,.08,0),(width/count-.007,.16,depth),'floor',bevel=.008)
@@ -112,10 +113,12 @@ class Builder:
    self.colliders.append({'position':[side*width/2,1.55,0],'size':[.06,1.1,2.4],'yaw':0})
    for z in [-1.25,0,1.25]:self.box('Window mullion',(side*width/2,1.55,z),(.19,1.22,.06),'wood')
    for y in [1.0,2.1]:self.box('Window sill',(side*width/2,y,0),(.21,.07,2.6),'wood')
-  for i in range(math.ceil(width/.19)):
-   x=-width/2+(i+.5)*width/math.ceil(width/.19)
-   self.box('Rear cladding',(x,1.53,depth/2),(.182,2.74,.12),'wood',bevel=.008)
-  self.colliders.append({'position':[0,1.53,depth/2],'size':[width,2.74,.14],'yaw':0})
+  if rear_door is None:
+   for i in range(math.ceil(width/.19)):
+    x=-width/2+(i+.5)*width/math.ceil(width/.19)
+    self.box('Rear cladding',(x,1.53,depth/2),(.182,2.74,.12),'wood',bevel=.008)
+   self.colliders.append({'position':[0,1.53,depth/2],'size':[width,2.74,.14],'yaw':0})
+  else:self.rear_wall(width,depth/2,rear_door)
   self.front_wall(width,front)
   # Gable roof made of individual slats, with ridge and exposed rafters.
   slope=.38;roof_half=width/2+.45;rise=roof_half*slope
@@ -140,6 +143,52 @@ class Builder:
   self.door(front)
   # Original lighting fixture models await the owner's H approval.
   self.missing_models.append('interior-lamps')
+ def rear_wall(self,width,z,cx):
+  # Rear wall with an open 0.90 x 2.10 m service doorway into the kitchen annex.
+  count=math.ceil(width/.19);opening=DOOR_WIDTH/2;top=FLOOR_HEIGHT+DOOR_HEIGHT
+  lo_door,hi_door=cx-opening,cx+opening
+  for i in range(count):
+   left=-width/2+i*width/count;right=-width/2+(i+1)*width/count
+   for lo,hi in [(left,min(right,lo_door)),(max(left,hi_door),right)]:
+    if hi>lo:self.box('Rear cladding',((lo+hi)/2,(FLOOR_HEIGHT+2.9)/2,z),(hi-lo-.007,2.9-FLOOR_HEIGHT,.12),'wood',bevel=.008)
+   lo=max(left,lo_door);hi=min(right,hi_door)
+   if hi>lo:self.box('Kitchen door lintel',((lo+hi)/2,(top+2.9)/2,z),(hi-lo,2.9-top,.12),'wood',bevel=.008)
+  for lo,hi in [(-width/2,lo_door),(hi_door,width/2)]:
+   self.colliders.append({'position':[(lo+hi)/2,(FLOOR_HEIGHT+2.9)/2,z],'size':[hi-lo,2.9-FLOOR_HEIGHT,.14],'yaw':0})
+  self.colliders.append({'position':[cx,(top+2.9)/2,z],'size':[DOOR_WIDTH,2.9-top,.14],'yaw':0})
+  for side in [-1,1]:self.box('Kitchen door jamb',(cx+side*(opening+.035),FLOOR_HEIGHT+DOOR_HEIGHT/2,z-.065),(.07,DOOR_HEIGHT,.07),'wood')
+  self.box('Kitchen door header',(cx,top+.035,z-.065),(DOOR_WIDTH+.14,.07,.07),'wood')
+ def kitchen_annex(self,x0,x1,z0,z1):
+  # Owner 18.12: the cook comes out of a real kitchen, not from nowhere.
+  # Plank annex behind the rear wall: floor at 0.16 m, mono-pitch roof whose
+  # top stays below 2.80 m so Unity's service-roof replacement keeps it.
+  w=x1-x0;d=z1-z0;cx=(x0+x1)/2;cz=(z0+z1)/2
+  front,back,over=2.70,2.52,.40
+  slope=(front-back)/d
+  def under(z):return front-slope*(z-z0)
+  n=math.ceil(w/.19)
+  for i in range(n):self.box('Kitchen floor plank',(x0+(i+.5)*w/n,.08,cz),(w/n-.007,.16,d),'floor',bevel=.008)
+  self.colliders.append({'position':[cx,.08,cz],'size':[w,.16,d],'yaw':0})
+  for x in [x0,x1]:
+   m=math.ceil(d/.19)
+   for i in range(m):
+    z=z0+(i+.5)*d/m;top=under(z+.5*d/m)
+    self.box('Kitchen wall cladding',(x,(FLOOR_HEIGHT+top)/2,z),(.12,top-FLOOR_HEIGHT,d/m-.007),'wood',bevel=.008)
+   self.colliders.append({'position':[x,(FLOOR_HEIGHT+back)/2,cz],'size':[.14,back-FLOOR_HEIGHT,d],'yaw':0})
+  for i in range(n):
+   x=x0+(i+.5)*w/n
+   if abs(x-cx)<.62:
+    for lo,hi in [(FLOOR_HEIGHT,1.25),(2.05,back)]:self.box('Kitchen rear cladding',(x,(lo+hi)/2,z1),(w/n-.007,hi-lo,.12),'wood',bevel=.008)
+   else:self.box('Kitchen rear cladding',(x,(FLOOR_HEIGHT+back)/2,z1),(w/n-.007,back-FLOOR_HEIGHT,.12),'wood',bevel=.008)
+  self.colliders.append({'position':[cx,(FLOOR_HEIGHT+back)/2,z1],'size':[w,back-FLOOR_HEIGHT,.14],'yaw':0})
+  self.box('Kitchen window pane',(cx,1.65,z1),(1.2,.8,.025),'glass')
+  for y in [1.25,2.05]:self.box('Kitchen window sill',(cx,y,z1),(1.34,.07,.2),'wood')
+  span=d+over;k=math.ceil((w+.3)/.24);mid=z0+span/2
+  for i in range(k):
+   x=x0-.15+(i+.5)*(w+.3)/k
+   o=self.box('Kitchen roof board',(x,under(mid)+.035,mid),(.23,.07,span*math.sqrt(1+slope*slope)),'wood',bevel=.006)
+   if o is not None:o.rotation_euler.x=math.atan(slope)
+  self.lights.append({'position':[cx,2.35,cz],'intensity':1.1,'range':5.0})
  def door(self,z):
   pivot=self.assembly('DoorPivot',(-DOOR_WIDTH/2,FLOOR_HEIGHT,z-.02))
   for i in range(6):
@@ -171,8 +220,13 @@ class Builder:
   (output/(self.name+'.json')).write_text(json.dumps(data,ensure_ascii=False,indent=2)+'\n')
   print(json.dumps({'model':self.name,'colliders':len(self.colliders),'doors':len(self.doors),'seats':len(self.seats),'facilities':len(self.facilities)}),flush=True)
 
+# Kitchen annex behind the canteen's rear wall (owner 18.12). The service
+# doorway sits west of the serving counter (x -3.15..-1.13), so the cook
+# walks from the stove through the door and round the counter to the tables.
+KITCHEN_DOOR_X=-3.75
+KITCHEN_ANNEX=(-5.6,-.9,4.5,7.5)
 def canteen():
- b=Builder('canteen');b.shell(12,9)
+ b=Builder('canteen');b.shell(12,9);b.kitchen_annex(*KITCHEN_ANNEX)
  for z in [-1.8,1.4]:
   for x in [-2.7,2.7]:
    b.table(x,z,3.6,1.0);b.bench(x,z-.93,3.6,0,'STOŁÓWKA');b.bench(x,z+.93,3.6,180,'STOŁÓWKA')
