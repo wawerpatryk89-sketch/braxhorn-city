@@ -21,12 +21,16 @@ public sealed class BraxStart : MonoBehaviour
     string status = "", podtytul = "", wskazowka = "", urzadzenie = "", diag = "";
     float postep, trzyma, nastDiag;
     bool problem, czekaNaDotyk, pokazDiag;
+    // 18.12 (właściciel: „żadnych dziwnych napisów na ekranie”): w obozie przytrzymanie palca nie włącza diagnostyki.
+    // Dziennik startu zapisuje się dalej; panel pokaże się tylko po nieudanym poprzednim starcie.
+    bool diagNaPrzytrzymanie = true;
     // 3.11 (właściciel 14:56): ekran startowy PRZED grą — muzyka, START, USTAWIENIA, pełny ekran; scena wczytuje się w tle
     bool ekranStartowy, ustawienia; AudioSource muzyka; GUIStyle stPrz, stTyt;
 
     IEnumerator Start()
     {
         Pokazuje = true;
+        diagNaPrzytrzymanie = !SceneManager.GetActiveScene().name.StartsWith("BraxhornOboz");
         Application.targetFrameRate = 30;
         status = BraxTeksty.T("start.przygotowanie");
         urzadzenie = SystemInfo.deviceModel + " · RAM " + SystemInfo.systemMemorySize + " MB · " + SystemInfo.graphicsDeviceType +
@@ -38,6 +42,7 @@ public sealed class BraxStart : MonoBehaviour
         // A compatible BRAXHORN content baseline enables verified patch import.
         yield return BraxContent.Initialize();
         string nazwa = BraxContent.FirstScene;
+        diagNaPrzytrzymanie = !nazwa.StartsWith("BraxhornOboz");
         podtytul = !string.IsNullOrEmpty(regionTitle) ? regionTitle : nazwa.StartsWith("BraxhornEstate") ? BraxTeksty.T("start.osiedle") : nazwa.StartsWith("BraxhornCity") ? BraxTeksty.T("start.miasto") : "";
         Debug.Log("BRAXHORN_UI ekran wczytywania: scena " + nazwa + (problem ? " · poprzedni start NIEUDANY — diagnostyka widoczna, czeka na dotyk" : " · diagnostyka ukryta (przytrzymanie 3 s)") +
                   " · język " + BraxTeksty.Aktualny + " · " + urzadzenie);
@@ -113,6 +118,7 @@ public sealed class BraxStart : MonoBehaviour
         }
         // przytrzymanie palca (albo myszy) 3 s: pokaż / ukryj diagnostykę
         if (pokazDiag && Time.unscaledTime > nastDiag) OdswiezDiag();
+        if (!diagNaPrzytrzymanie) { trzyma = 0f; return; }
         bool dotyk = Input.touchCount > 0 || Input.GetMouseButton(0);
         if (!dotyk) { trzyma = 0f; return; }
         float przed = trzyma; trzyma += Time.unscaledDeltaTime;

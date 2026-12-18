@@ -22,7 +22,15 @@ IDLE_RANGE = (36.657303370786515, 40.65628192032686)
 WALK_FILE = 'TrainerCamp_Walk_a87c79f90322.fbx'
 WALK_SHA = 'a87c79f903222e09fc6b56ef11d7154715cb5d58825432d816f1b6061422cb67'
 GUARD_SHA = '06dc7d7a149bbdaafcecccabc94ddde5542f4027685382e7c137bf956d1372fc'
-MOTIONS = {'CAMP_REST': IDLE_FILE, 'CAMP_GUARD': 'CombatIdle.fbx',
+# Owner 18.12: "everybody stands like robots" - the 4 s slice of Regular_Light
+# above barely moves. CAMP_REST now uses the full Rokoko Regular_Medium take
+# (BA-0087): weight shifts from foot to foot, arms and head move. Source: the
+# owner-reviewed Rokoko test (branch claude/pokoj-prob-postaci, bokser2_rk.fbx,
+# state Idle <- Regular_Medium_mixamo.fbx, rk_przenies.py), armature and that
+# one action only, unchanged samples (24 fps, 196 frames).
+REST_FILE = 'Rokoko_Regular_Medium_idle.fbx'
+REST_SHA = 'a6ba96a15603ed2b11e0885cc7428a11f8258791217284cc46485b1b818bedcf'
+MOTIONS = {'CAMP_REST': REST_FILE, 'CAMP_GUARD': 'CombatIdle.fbx',
            'CAMP_WALK': WALK_FILE, 'CAMP_RUN': 'Run.fbx'}
 # These are the existing production station motions, not substitute gestures.
 # Every participant receives them on their own bind skeleton. The original
@@ -33,6 +41,15 @@ EXERCISES = ('DRAZEK', 'LINA', 'SKAKANKA', 'SKOK_TOR', 'OPONA', 'SANIE', 'BALE',
              'UNIK_LEWY', 'UNIK_PRAWY')
 # The pads have four approved source movements. They are camp drills shared
 # on each native rig, never aliases for a different fighter's own combat style.
+# Fighters whose native model wears closed boxing gloves. Their finger bones
+# sit inside the glove, which is already a fist. Owner 18.12: the young
+# boxer's gloves were deformed. Rendered on his real model (Blender 5.1):
+# the CAMP_GUARD curl (55/130/185 deg per joint) and donor finger rotations
+# crush the glove mesh; the palm twist (Index1 -> Pinky1 is not a real palm
+# in a glove) turns relaxed gloves outward. For these fighters finger bones
+# always keep their bind pose, and relaxed loops keep only the bone-axis swing.
+GLOVED = ('BOKSER',)
+RELAXED = ('CAMP_REST', 'CAMP_WALK', 'CAMP_RUN')
 PAD_MOTIONS = {'OBOZ_TARCZE_L_PROSTY':'LIGHT_PUNCH',
                'OBOZ_TARCZE_P_PROSTY':'DOUBLE_PUNCH',
                'OBOZ_TARCZE_P_WYSOKI':'HEAVY_KICK',
@@ -153,8 +170,14 @@ def sources(folder, package=None):
         raise ValueError('Unexpected city motion package')
     trainer = Path(__file__).resolve().parents[2] / 'trener/BRAXHORN_CAMP_TRENER_MIMIKA_V4.zip'
     hashes = {IDLE_FILE: IDLE_SHA, WALK_FILE: WALK_SHA, MOTIONS['CAMP_GUARD']: GUARD_SHA}
+    rest = Path(__file__).resolve().parents[1] / 'rokoko' / REST_FILE
+    if hashlib.sha256(rest.read_bytes()).hexdigest() != REST_SHA:
+        raise ValueError('Rokoko rest take changed: ' + REST_FILE)
+    (folder / REST_FILE).write_bytes(rest.read_bytes())
     with ZipFile(trainer) as camp, ZipFile(package) as city:
         for name in MOTIONS.values():
+            if name == REST_FILE:
+                continue
             data = camp.read('Animacje/' + name) if name in (IDLE_FILE, WALK_FILE) else city.read(PREFIX + name)
             if name in hashes and hashlib.sha256(data).hexdigest() != hashes[name]:
                 raise ValueError('Studio animation mismatch: ' + name)
@@ -171,7 +194,7 @@ def samples(path, clip):
     action = rig.animation_data.action
     fps = scene.render.fps / scene.render.fps_base
     start, end = (f / fps for f in action.frame_range)
-    if clip == 'CAMP_REST':
+    if clip == 'CAMP_REST' and Path(path).name == IDLE_FILE:
         if end < IDLE_RANGE[1]:
             raise ValueError('Incomplete studio idle take')
         start, end = IDLE_RANGE
@@ -189,7 +212,7 @@ def samples(path, clip):
     return rest, frames, end-start
 
 
-def retarget(rows, take, clip, *, exercise=False):
+def retarget(rows, take, clip, *, exercise=False, palm_twist=True, fingers=True):
     from mathutils import Matrix, Quaternion, Vector
     src, frames, length = take
     local = [Matrix([r['matrix'][i::4] for i in range(4)]) for r in rows]
@@ -221,7 +244,7 @@ def retarget(rows, take, clip, *, exercise=False):
     fixes = {}
     for key, i in index.items():
         if key not in src: continue
-        if not exercise and 'Hand' in key and not key.endswith('Hand'):
+        if (not exercise or not fingers) and 'Hand' in key and not key.endswith('Hand'):
             # Keep glove digits in the local grip of the target rig.
             continue
         tip = 'mixamorig'+children.get(key[len("mixamorig"):], '')
@@ -230,7 +253,7 @@ def retarget(rows, take, clip, *, exercise=False):
             initial = target[tip].translation-target[key].translation
             wanted = align @ (src[tip].translation-src[key].translation)
             delta = initial.rotation_difference(wanted)
-            if key.endswith('Hand') and all(key+d in m for m in (target,src) for d in ('Index1','Pinky1')):
+            if palm_twist and key.endswith('Hand') and all(key+d in m for m in (target,src) for d in ('Index1','Pinky1')):
                 def palm(m):
                     return m[key+'Index1'].translation-m[key+'Pinky1'].translation
                 axis = wanted.normalized()
@@ -244,7 +267,7 @@ def retarget(rows, take, clip, *, exercise=False):
     # The original gloves are open in bind pose. Curl in the local palm
     # plane only for the boxing loops. Do not scale or translate finger bones.
     grip = {}
-    if clip == 'CAMP_GUARD':
+    if clip == 'CAMP_GUARD' and fingers:
         for hand,sign in [('mixamorigLeftHand',1),('mixamorigRightHand',-1)]:
             if not all(hand+k in target for k in ('', 'Middle1','Index1','Pinky1')):
                 continue
@@ -367,7 +390,8 @@ def bake_exercises(models, model_root, output, selected=None):
             elif actor == 'NYXA' and clip in ('OBOZ_PRZECIAGANIE','OBOZ_START_BIEGU'):
                 target.write_bytes(own_partner.read_bytes())
             else:
-                target.write_bytes(retarget(rows, take, clip, exercise=True))
+                target.write_bytes(retarget(rows, take, clip, exercise=True,
+                                            fingers=actor not in GLOVED))
             coverage[actor][clip] = inspect_clip(target, rows)
             print('CAMP_EXERCISE_BINDING',actor,clip,coverage[actor][clip]['bindings'])
     return coverage
@@ -396,7 +420,11 @@ def bake_movements(model_root, output, package=None):
         for clip,file in MOTIONS.items():
             take = samples(Path(temp) / file, clip)
             for actor, rows in models.items():
-                data = retarget(rows, take, clip)
+                gloved = actor in GLOVED
+                twist = not (gloved and clip in RELAXED)
+                data = retarget(rows, take, clip, palm_twist=twist, fingers=not gloved)
+                if gloved:
+                    print('CAMP_MOTION_GLOVES', actor, clip, 'fingers kept in glove, palm twist', twist)
                 target = output / actor / (clip+'.bytes')
                 target.write_bytes(data)
                 coverage[actor][clip] = inspect_clip(target, rows)
@@ -415,7 +443,7 @@ def bake_movements(model_root, output, package=None):
     print('OBOZ_MOTION_VERIFIED roster=' + ','.join(roster) +
           ' per_actor=' + str(len(required)) + ' total=' + str(len(required)*len(roster)))
     (output / 'coverage.json').write_text(json.dumps({
-        'schema':1, 'source_idle_sha256':IDLE_SHA, 'source_idle_range':IDLE_RANGE,
+        'schema':1, 'source_idle_sha256':REST_SHA, 'source_idle_file':REST_FILE,
         'required_clips':list(MOTIONS)+['OBOZ_'+e for e in EXERCISES]+list(PAD_MOTIONS),
         'required_participants':list(roster), 'characters':coverage,
         'unity_sampled':False, 'phone_verified':False}, indent=2)+'\n')
