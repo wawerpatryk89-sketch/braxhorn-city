@@ -54,7 +54,7 @@ class Machines(unittest.TestCase):
         self.r=LocalStore(self.root)
         self.project=self.root/'unity-city'
         self.enterContext(contextlib.chdir(self.root))
-        self.enterContext(patch.dict(os.environ, dict(GITHUB_SHA='f'*40,SOURCE_SHA=SOURCE,
+        self.enterContext(patch.dict(os.environ, dict(GITHUB_SHA='f'*40,SOURCE_SHA=SOURCE,MM_ZAPISY=SOURCE,
             GITHUB_REPOSITORY=self.r.repo,KLUCZ='test-local-transport',GITHUB_RUN_ID='111',
             GITHUB_RUN_ATTEMPT='3',MM_PART_BYTES='384',GITHUB_OUTPUT=str(self.root/'outputs'),
             RUNNER_TEMP=str(self.root))))
@@ -142,7 +142,9 @@ class Machines(unittest.TestCase):
     def test_mixed_source_and_tampered_index_are_rejected(self):
         m.save('import',self.r)
         p=self.r.store/'import.json'
-        with patch.dict(os.environ,dict(SOURCE_SHA='1'*40)), self.assertRaisesRegex(RuntimeError,'wrong index'):
+        with patch.dict(os.environ,dict(SOURCE_SHA='1'*40,MM_ZAPISY='1'*40)), self.assertRaisesRegex(RuntimeError,'wrong index'):
+            m.read_index(p,'import')
+        with patch.dict(os.environ,dict(SOURCE_SHA='1'*40)), self.assertRaisesRegex(RuntimeError,'bad SHA'):
             m.read_index(p,'import')
         doc=json.loads(p.read_text())
         doc['complete']=False
@@ -216,8 +218,8 @@ class Machines(unittest.TestCase):
             self.assertLess(ids.index('phases'),ids.index('termin'))
             if stage!='android':
                 self.assertGreater(ids.index('saved'),ids.index('termin'))
-        self.assertEqual(JOBS['mm-delivery']['needs'],'mm-data')
-        self.assertEqual(JOBS['mm-android']['needs'],'mm-delivery')
+        self.assertEqual(JOBS['mm-delivery']['needs'],['mm-zapisy','mm-data'])
+        self.assertEqual(JOBS['mm-android']['needs'],['mm-zapisy','mm-delivery'])
         package=JOBS['package-exported-android']
         values['needs']['mm-android']={'result':'success','outputs':{'gradle_uploaded':'121'}}
         self.assertTrue(decision(package['if'],values))

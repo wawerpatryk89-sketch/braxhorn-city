@@ -147,11 +147,23 @@ def index_mac(doc):
     return hmac.new(key, b'BRAXHORN-MM-20261217\0'+canon(doc), hashlib.sha256).hexdigest()
 
 
+def chain():
+    # 18.12.2026 (owner: "jak padnie, to od ostatniego zapisanego miejsca, z poprawkami"): the saved
+    # stages belong to the GAME commit chosen once per run by job mm-zapisy (MM_ZAPISY), not to the
+    # commit of the workflow. A fix of the pipeline only (workflow, ci_*.py, tests: tylko_workflow)
+    # continues from the last saved stage; any change of the game starts its own chain, so nothing
+    # new can be missing from the APK.
+    key = os.environ['MM_ZAPISY']
+    require(re.fullmatch('[0-9a-f]{40}', key), 'bad save chain')
+    return key
+
+
 def identity():
     source = os.environ['SOURCE_SHA']
-    workflow = os.environ['GITHUB_SHA']
-    require(re.fullmatch('[0-9a-f]{40}', source) and re.fullmatch('[0-9a-f]{40}', workflow), 'bad SHA')
-    return dict(source=source, workflow=workflow, unity=UNITY, repository=os.environ['GITHUB_REPOSITORY'])
+    key = chain()
+    require(source == key, 'bad SHA')
+    # 'workflow' keeps the field of the saves signed before 18.12 (there it equalled the game commit).
+    return dict(source=source, workflow=key, unity=UNITY, repository=os.environ['GITHUB_REPOSITORY'])
 
 
 def read_index(path, stage):
@@ -169,7 +181,7 @@ def read_index(path, stage):
 class Remote:
     def __init__(self):
         self.repo = os.environ['GITHUB_REPOSITORY']
-        self.sha = os.environ['GITHUB_SHA']
+        self.sha = chain()
         self.tag = 'mistrzowie-etapy-'+self.sha
         self.tmp = Path(os.environ['RUNNER_TEMP'])/'mm-stream'
         self.tmp.mkdir(exist_ok=True)
@@ -326,11 +338,16 @@ def prepare(stage,remote):
         temp=Path(os.environ['RUNNER_TEMP'])
         digest=sha_file(remote.tmp/(prior+'.json'))
         (temp/'mm-part1-digest').write_text(digest+'\n')
-        script=(HERE/'ci_phase_store.sh').read_text().replace('tag=mistrzowie-world-cache','tag='+remote.tag)
+        script=(HERE/'ci_phase_store.sh').read_text()
+        # The pinned script stays byte-identical; only this run's copy keys its batches by the save chain.
+        for before,after in [('tag=mistrzowie-world-cache','tag='+remote.tag),
+                             ('stem="mm-phase-$GITHUB_SHA-$base"','stem="mm-phase-'+chain()+'-$base"')]:
+            require(script.count(before)==1,'phase store mismatch: '+before)
+            script=script.replace(before,after)
         (temp/'mm-phases.sh').write_text(script)
         (temp/'mm-phases').mkdir(exist_ok=True)
         restore_batch(temp,'shadow' if stage=='shadows' else 'grass',names,
-                      'mm-phase-'+os.environ['GITHUB_SHA']+'-'+digest,remote.tag,remote.repo)
+                      'mm-phase-'+chain()+'-'+digest,remote.tag,remote.repo)
     if stage in ('data','android'):
         (PROJECT/'mistrzowie-swiat-przywrocony.txt').write_text(identity()['source']+'\n')
 

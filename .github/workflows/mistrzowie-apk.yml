@@ -216,7 +216,7 @@ jobs:
               pliki = [f['filename'] for f in d.get('files', [])]
               ok = bool(pliki) and len(pliki) < 300 and all(
                   f in ('unity-tools/mistrzowie/ci_czesc2.patch', 'unity-tools/mistrzowie/ci_phase_store.sh',
-                        'unity-tools/mistrzowie/ci_checkpoint.py') or
+                        'unity-tools/mistrzowie/ci_checkpoint.py', 'unity-tools/mistrzowie/ci_machines.py') or
                   f == '.github/workflows/mistrzowie-apk.yml' or re.fullmatch(r'unity-tools/mistrzowie/test_[a-z0-9_]+\.py', f) for f in pliki)
               parents = [x['sha'] for x in d.get('parents', [])]
               # Only the offline scan simulator calls this Editor helper. Keep #112's
@@ -2197,15 +2197,77 @@ jobs:
 
   # Independent machine; retry only failed jobs to reuse the saved export.
   # Fresh worlds only. A single dispatch, independent clocks and authenticated checkpoints.
-  mm-import:
+  mm-zapisy:
+    # 18.12.2026 (owner: "jak padnie, to od ostatniego zapisanego miejsca, z poprawkami"). The saved stages
+    # belong to the GAME commit: tylko_workflow skips commits that changed only the pipeline (workflow,
+    # ci_*.py, tests), so a pipeline fix continues from the last saved stage, while any change of the game
+    # starts its own chain and every stage is built again with nothing left out. Decided once, here.
     needs: [source-tests]
     if: >-
       ${{ needs.source-tests.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.etap == 'apk' && inputs.pelne_zapisy &&
           !inputs.wznow_po_110 && inputs.recovery_run == '' && github.ref == 'refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      baza: ${{ steps.zapisy.outputs.baza }}
+      import: ${{ steps.zapisy.outputs.import }}
+    steps:
+      - *mm_selected
+      - name: Ostatni zapisany etap tej wersji gry
+        id: zapisy
+        env:
+          GH_TOKEN: ${{ github.token }}
+          BAZA: ${{ steps.selected.outputs.ref }}
+        run: |
+          python3 - <<'PY'
+          import json, os, re, subprocess, time
+          baza = os.environ['BAZA']
+          repo = os.environ['GITHUB_REPOSITORY']
+          if not re.fullmatch('[0-9a-f]{40}', baza):
+              raise SystemExit('BRAX_MM_ZAPISY bad game commit: ' + baza)
+          tag = 'mistrzowie-etapy-' + baza
+          names = None
+          # A missing release means no saves yet; any other API error stops here instead of rebuilding blindly.
+          for attempt in range(4):
+              r = subprocess.run(['gh', 'api', f'repos/{repo}/releases/tags/{tag}', '--jq', '.id'],
+                                 capture_output=True, text=True)
+              if r.returncode == 0 and r.stdout.strip().isdigit():
+                  rows = subprocess.run(['gh', 'api', '--paginate', f'repos/{repo}/releases/{r.stdout.strip()}/assets?per_page=100',
+                                         '--jq', '.[] | select(.state=="uploaded") | .name'],
+                                        check=True, capture_output=True, text=True).stdout
+                  names = set(rows.split())
+                  break
+              if 'HTTP 404' in r.stderr:
+                  names = set()
+                  break
+              time.sleep(15 * (attempt + 1))
+          if names is None:
+              raise SystemExit('BRAX_MM_ZAPISY no answer from GitHub about ' + tag)
+          stages = ['import', 'city', 'city2', 'city3', 'city4', 'player', 'shadows', 'grass', 'world', 'data', 'android']
+          saved = [s for s in stages if s + '.json' in names]
+          lines = ['## Miasto Mistrzów — zapisane etapy', '',
+                   f'Gra: `{baza}`, workflow: `{os.environ["GITHUB_SHA"]}`', '',
+                   '| etap | zapis |', '|---|---|'] + [f'| {s} | {"zapisany" if s in saved else "-"} |' for s in stages]
+          print('\n'.join(lines))
+          with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
+              print('\n'.join(lines), file=f)
+          with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
+              print('baza=' + baza, file=f)
+              print('import=' + str('import' in saved).lower(), file=f)
+          print('BRAX_MM_ZAPISY', baza, 'saved', ','.join(saved) or 'none')
+          PY
+
+  mm-import:
+    needs: [source-tests, mm-zapisy]
+    if: >-
+      ${{ needs.source-tests.result == 'success' && github.event_name == 'workflow_dispatch' && inputs.etap == 'apk' && inputs.pelne_zapisy &&
+          !inputs.wznow_po_110 && inputs.recovery_run == '' && github.ref == 'refs/heads/gpt/miasto-mistrzow-kasyno-t11-20261105' &&
+          needs.mm-zapisy.outputs.import != 'true' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_ZAPISY: ${{ needs.mm-zapisy.outputs.baza }}
       MM_STAGE: import
     steps:
       - *mm_disk
@@ -2251,9 +2313,22 @@ jobs:
       - *mm_library
       - *mm_library_check
       - *mm_editor_patch
+      - name: Narzędzia zapisów z commita workflow (gra bez zmian)
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          # The checkout is the game commit of the save chain; later commits changed only the pipeline
+          # (tylko_workflow). Like every later machine, use the save tools of the workflow commit.
+          test "$SOURCE_SHA" = "$MM_ZAPISY"
+          for f in ci_machines.py ci_checkpoint.py ci_phase_store.sh; do
+            gh api -H 'Accept: application/vnd.github.raw+json' "repos/$GITHUB_REPOSITORY/contents/unity-tools/mistrzowie/$f?ref=$GITHUB_SHA" > "$RUNNER_TEMP/$f"
+            test -s "$RUNNER_TEMP/$f"
+            cp "$RUNNER_TEMP/$f" "unity-tools/mistrzowie/$f"
+          done
       - name: Granice etapów w tymczasowej kopii edytora
         run: |
-          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          test "$SOURCE_SHA" = "$MM_ZAPISY"
           python3 unity-tools/mistrzowie/ci_stages_editor.py
           python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
       - &mm_load
@@ -2264,7 +2339,7 @@ jobs:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         run: |
           test -n "$KLUCZ"
-          test "$SOURCE_SHA" = "$GITHUB_SHA"
+          test "$SOURCE_SHA" = "$MM_ZAPISY"
           python3 -u unity-tools/mistrzowie/ci_machines.py prepare
           df -h /
       - &mm_budget
@@ -2305,11 +2380,15 @@ jobs:
         run: rm -f unity-city/braxhorn.keystore unity-city/braxhorn.keystore.pass
 
   mm-city:
-    needs: mm-import
+    needs: [mm-zapisy, mm-import]
+    if: >-
+      ${{ !cancelled() && needs.mm-zapisy.result == 'success' && (needs.mm-import.result == 'success' ||
+          (needs.mm-import.result == 'skipped' && needs.mm-zapisy.outputs.import == 'true')) }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_ZAPISY: ${{ needs.mm-zapisy.outputs.baza }}
       MM_STAGE: city
     outputs:
       complete: ${{ steps.saved.outputs.complete || steps.phases.outputs.complete }}
@@ -2333,8 +2412,9 @@ jobs:
         id: source
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
-          echo "sha=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
-          echo "SOURCE_SHA=$GITHUB_SHA" >> "$GITHUB_ENV"
+          [[ "$MM_ZAPISY" =~ ^[0-9a-f]{40}$ ]]
+          echo "sha=$MM_ZAPISY" >> "$GITHUB_OUTPUT"
+          echo "SOURCE_SHA=$MM_ZAPISY" >> "$GITHUB_ENV"
       - *mm_swap
       - *mm_load
       - &mm_pinned
@@ -2369,43 +2449,46 @@ jobs:
       - *mm_save
 
   mm-city2:
-    needs: mm-city
-    if: ${{ needs.mm-city.outputs.complete == 'false' }}
+    needs: [mm-zapisy, mm-city]
+    if: ${{ !cancelled() && needs.mm-city.result == 'success' && needs.mm-city.outputs.complete == 'false' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_ZAPISY: ${{ needs.mm-zapisy.outputs.baza }}
       MM_STAGE: city2
     outputs:
       complete: ${{ steps.saved.outputs.complete || steps.phases.outputs.complete }}
     steps: *mm_city_steps
 
   mm-city3:
-    needs: mm-city2
-    if: ${{ needs.mm-city2.outputs.complete == 'false' }}
+    needs: [mm-zapisy, mm-city2]
+    if: ${{ !cancelled() && needs.mm-city2.result == 'success' && needs.mm-city2.outputs.complete == 'false' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_ZAPISY: ${{ needs.mm-zapisy.outputs.baza }}
       MM_STAGE: city3
     outputs:
       complete: ${{ steps.saved.outputs.complete || steps.phases.outputs.complete }}
     steps: *mm_city_steps
 
   mm-city4:
-    needs: mm-city3
-    if: ${{ needs.mm-city3.outputs.complete == 'false' }}
+    needs: [mm-zapisy, mm-city3]
+    if: ${{ !cancelled() && needs.mm-city3.result == 'success' && needs.mm-city3.outputs.complete == 'false' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_ZAPISY: ${{ needs.mm-zapisy.outputs.baza }}
       MM_STAGE: city4
     outputs:
       complete: ${{ steps.saved.outputs.complete || steps.phases.outputs.complete }}
     steps: *mm_city_steps
 
   mm-player:
-    needs: [mm-city, mm-city2, mm-city3, mm-city4]
+    needs: [mm-zapisy, mm-city, mm-city2, mm-city3, mm-city4]
     if: >-
       ${{ !cancelled() && !failure() && (needs.mm-city.outputs.complete == 'true' ||
           needs.mm-city2.outputs.complete == 'true' || needs.mm-city3.outputs.complete == 'true' ||
@@ -2414,6 +2497,7 @@ jobs:
     timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_ZAPISY: ${{ needs.mm-zapisy.outputs.baza }}
       MM_STAGE: player
     steps:
       - *mm_disk
@@ -2444,11 +2528,13 @@ jobs:
       - *mm_save
 
   mm-shadows:
-    needs: mm-player
+    needs: [mm-zapisy, mm-player]
+    if: ${{ !cancelled() && needs.mm-player.result == 'success' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_ZAPISY: ${{ needs.mm-zapisy.outputs.baza }}
       MM_STAGE: shadows
     steps:
       - *mm_disk
@@ -2512,11 +2598,13 @@ jobs:
       - *mm_save
 
   mm-grass:
-    needs: mm-shadows
+    needs: [mm-zapisy, mm-shadows]
+    if: ${{ !cancelled() && needs.mm-shadows.result == 'success' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_ZAPISY: ${{ needs.mm-zapisy.outputs.baza }}
       MM_STAGE: grass
     steps:
       - *mm_disk
@@ -2570,11 +2658,13 @@ jobs:
       - *mm_save
 
   mm-world:
-    needs: mm-grass
+    needs: [mm-zapisy, mm-grass]
+    if: ${{ !cancelled() && needs.mm-grass.result == 'success' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_ZAPISY: ${{ needs.mm-zapisy.outputs.baza }}
       MM_STAGE: world
     steps:
       - *mm_disk
@@ -2606,11 +2696,13 @@ jobs:
       - *mm_save
 
   mm-data:
-    needs: mm-world
+    needs: [mm-zapisy, mm-world]
+    if: ${{ !cancelled() && needs.mm-world.result == 'success' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_ZAPISY: ${{ needs.mm-zapisy.outputs.baza }}
       MM_STAGE: data
     steps:
       - *mm_disk
@@ -2654,11 +2746,13 @@ jobs:
       - *mm_remove_keys
 
   mm-delivery:
-    needs: mm-data
+    needs: [mm-zapisy, mm-data]
+    if: ${{ !cancelled() && needs.mm-data.result == 'success' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_ZAPISY: ${{ needs.mm-zapisy.outputs.baza }}
       MM_STAGE: delivery
     outputs:
       ready: ${{ steps.baseline.outputs.ready }}
@@ -2688,11 +2782,13 @@ jobs:
           echo 'ready=true' >> "$GITHUB_OUTPUT"
 
   mm-android:
-    needs: mm-delivery
+    needs: [mm-zapisy, mm-delivery]
+    if: ${{ !cancelled() && needs.mm-delivery.result == 'success' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 360
     env:
       MISTRZOWIE_PIPELINE: "20261105-A1-T11"
+      MM_ZAPISY: ${{ needs.mm-zapisy.outputs.baza }}
       MM_STAGE: android
     outputs:
       gradle_checkpoint: ${{ steps.gradle_pack.outputs.name }}
@@ -2739,6 +2835,22 @@ jobs:
           ARTIFACT_ID: ${{ steps.gradle_upload.outputs.artifact-id }}
         run: test -n "$ARTIFACT_ID"
       - *mm_remove_keys
+
+  mm-wynik:
+    # 18.12.2026: green only when the APK was delivered; a skipped or failed stage turns the run red.
+    needs: [mm-zapisy, mm-android, package-exported-android]
+    if: ${{ !cancelled() && needs.mm-zapisy.result == 'success' }}
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - name: APK dostarczone
+        env:
+          ANDROID: ${{ needs.mm-android.result }}
+          APK: ${{ needs.package-exported-android.result }}
+        run: |
+          echo "mm-android=$ANDROID package-exported-android=$APK"
+          test "$ANDROID" = success
+          test "$APK" = success
 
   package-exported-android:
     needs: [exploration-apk, mm-android]
