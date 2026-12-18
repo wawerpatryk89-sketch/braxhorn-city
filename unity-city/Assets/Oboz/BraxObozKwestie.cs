@@ -8,6 +8,18 @@
 public static class BraxObozKwestie
 {
     // ---------------- TRENER ----------------
+    // Przyjazd autokaru, dzień 1 (właściciel 18.12): trener wita przy autokarze i przydziela domki.
+    // Domki idą parami jak łóżka (domek = indeks/2); kwestia z imionami gra tylko, gdy pasuje do składu.
+    public static readonly string[] PrzyjazdPowitanie = {
+        "WITAJCIE NA OBOZIE BRAXHORN!",
+        "PRZEZ TYDZIEŃ JESTEŚCIE MOI. PIĘĆ DNI TRENINGU, DWA DNI TURNIEJU W HALI.",
+        "POBUDKA CODZIENNIE O PIĄTEJ. KTO SIĘ SPÓŹNI, BIEGA PODWÓJNIE." };
+    public static readonly string[] PrzyjazdDomki = {
+        "DOMEK PIERWSZY: BRAX I NYXA.", "DOMEK DRUGI: VEXA I KROV.", "DOMEK TRZECI: BULDOG I NINA.",
+        "DOMEK CZWARTY: DANNY I BOKSER.", "DOMEK PIĄTY: PITBULL I GORYL." };
+    public static readonly string[] PrzyjazdRozejscie = {
+        "TORBY DO DOMKÓW. ZA KWADRANS ZBIÓRKA!", "ROZPAKOWAĆ SIĘ. ZA KWADRANS WIDZĘ WAS NA ZBIÓRCE!",
+        "RZECZY DO DOMKÓW I WRACACIE. ZA KWADRANS ZBIÓRKA!" };
     public static readonly string[] Zbiorka = {
         "Zacznijmy od biegu.",
         "BRAX, NYXA — DO MNIE! JUŻ!", "ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!", "BRAX! NYXA! DO MNIE, NIE MAM CAŁEGO DNIA!",

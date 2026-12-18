@@ -44,6 +44,8 @@ public static class BraxObozDayReview
         public int day;
         public string status = "incomplete";
         public bool controlAtAssembly, raceRequested, alarmObserved;
+        // Dzień 1 (właściciel 18.12): przyjazd autokaru zamiast pobudki — jazda, powitanie głosem, torby w domkach.
+        public bool arrivalBus, arrivalGreeting, arrivalBags;
         public float dawnCabinIntensity, fireIntensity;
         public int dawnPathLights, eveningPathLights;
         public Vector3[] assemblyTargets = Array.Empty<Vector3>(), assemblyArrivals = Array.Empty<Vector3>();
@@ -577,6 +579,9 @@ public static class BraxObozDayReview
             if(lamp&&lamp.isActiveAndEnabled&&lamp.range>0f)
                 d.dawnCabinIntensity=Mathf.Max(d.dawnCabinIntensity,lamp.intensity);
         }
+        if(stage=="Przyjazd")d.arrivalBus=true;
+        if(stage=="Powitanie"&&league.ScenaDnia)d.arrivalGreeting|=BraxObozGlosy.MowiKtos;
+        if(stage=="WDomkuPoPrzyjezdzie")d.arrivalBags=true;
         if(stage=="Odprawa"&&league.OsobNaMiejscu==10&&league.ScenaDnia&&
             player.BlokadaObozu&&player.body&&!player.body.enabled)
         {
@@ -993,8 +998,10 @@ public static class BraxObozDayReview
     {
         Require(d.tenInBed && d.fadeSeen && d.nextAlarm && d.energyRestored && d.nightLegs.All(mask => mask == 15),
             "night-sleep-" + d.day, "Four legs each, ten distinct beds, fade, energy recovery, next alarm");
-        Require(d.alarmObserved&&d.controlAtAssembly&&d.raceRequested&&d.morningLegs.All(mask=>(mask&15)==15),
-            "morning-control-"+d.day,"Observed the alarm, four route legs per athlete, the director owns assembly until automatic race start");
+        bool przyjazd=d.day==1;
+        Require((przyjazd?d.arrivalBus&&d.arrivalGreeting&&d.arrivalBags:d.alarmObserved)&&d.controlAtAssembly&&d.raceRequested&&d.morningLegs.All(mask=>(mask&15)==15),
+            "morning-control-"+d.day,przyjazd?"Day 1: bus arrival, spoken greeting and cabins, bags in cabins, four route legs per athlete, the director owns assembly until automatic race start"
+                :"Observed the alarm, four route legs per athlete, the director owns assembly until automatic race start");
         Require(d.assemblyTargets.Length == 10 && d.assemblyArrivals.Length == 10,
             "morning-places-"+d.day,"All ten athletes reached their own observed places before the briefing");
         Require(d.morning && d.board && d.campfire && d.nextMorningAtFive, "day-" + d.day + "-gates", "Morning, actual results, board, fire and sleep in order");
@@ -1005,7 +1012,7 @@ public static class BraxObozDayReview
             "day-" + d.day + "-automatic-meals", "Breakfast, lunch and dinner completed in sequence with no player input");
         if (d.day == 1) Require(report.menuModels.Count == 9 && report.menuModels.All(p => p.sourceBound && p.servedActive),
             "menu-nine-real-served-products", "Five named original dishes and four drinks were imported and observed as active, served tray models; no placeholder or template-only pass");
-        Require(d.dawnCabinIntensity>=1.65f && d.dawnPathLights>0 && d.eveningPathLights>0 && d.fireIntensity>0f,
+        Require((przyjazd || d.dawnCabinIntensity>=1.65f && d.dawnPathLights>0) && d.eveningPathLights>0 && d.fireIntensity>0f,
             "day-"+d.day+"-lights", "Active point lights at wake, on paths at dawn and after dark, and by the fire");
         Require(d.nightObserved && d.seatedAtFire && !d.wakeVoice && d.fireVoice, "day-" + d.day + "-presentation", "Night, ten seated actors, alarm without dialogue, campfire audio observed");
         Require(d.expectedPages > 1 && d.boardPages.Count == d.expectedPages && d.coachShot && d.reactionShots.Count > 0 && d.fireSpeechCompleted,

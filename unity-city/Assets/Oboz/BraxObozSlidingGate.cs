@@ -10,6 +10,8 @@ public sealed class BraxObozSlidingGate : MonoBehaviour
     Vector3 closed;
     float lastApproach=-100f;
     void Start() { if(leaf)closed=leaf.localPosition; }
+    // Film przyjazdu: brama otwiera się przed autokarem tym samym ruchem co przed graczem.
+    public void Otworz() { lastApproach=Time.time; }
     void Update()
     {
         if(!leaf||!player)return;

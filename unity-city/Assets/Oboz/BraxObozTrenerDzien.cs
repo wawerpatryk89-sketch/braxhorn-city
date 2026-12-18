@@ -10,7 +10,9 @@ public sealed partial class BraxObozTrener
 {
     enum Scena { Niegotowa, SenPoranny, Wstawanie, DoZbiorki, Odprawa, Swobodnie,
         DoBiegu, Bieg, DoStolu, PrzyStole, WstanieOdStolu, ZeStolowki, DoAreny,
-        PokazWynikow, DoOgniska, Siadanie, Ognisko, WstanieOdOgniska, DoDomkow, Zasypianie }
+        PokazWynikow, DoOgniska, Siadanie, Ognisko, WstanieOdOgniska, DoDomkow, Zasypianie,
+        // Dzień 1: przyjazd autokaru (BraxObozPrzyjazd.cs), potem zwykła zbiórka.
+        Przyjazd, Wysiadanie, Powitanie, DoDomkowZTorbami, WDomkuPoPrzyjezdzie }
     Scena scenaDnia;
     float czasSceny,ponowienieDnia,przypomnienieDnia;
     int aktywnyDzien=-1,aktywnyOboz=-1,seriaBiegu;
@@ -54,6 +56,7 @@ public sealed partial class BraxObozTrener
     {
         get
         {
+            if(FilmPrzyjazdu)return "00_Przyjazd";
             if(FilmPoranka)return "01_Pobudka";
             if(FilmOdprawy)return "02_Odprawa";
             // Keep the recorder open from the walk to the lanes until the
@@ -65,7 +68,7 @@ public sealed partial class BraxObozTrener
     }
 #endif
     public bool FilmOdprawy=>scenaDnia==Scena.Odprawa;
-    public bool FilmDnia=>FilmPoranka||FilmOdprawy||FilmWieczoru||scenaDnia==Scena.DoBiegu;
+    public bool FilmDnia=>FilmPoranka||FilmOdprawy||FilmWieczoru||scenaDnia==Scena.DoBiegu||FilmPrzyjazdu;
     public bool FilmPoranka=>scenaDnia==Scena.SenPoranny || scenaDnia==Scena.Wstawanie || scenaDnia==Scena.DoZbiorki;
     public bool FilmWieczoru=>scenaDnia==Scena.DoOgniska||scenaDnia==Scena.Siadanie||
         scenaDnia==Scena.Ognisko||scenaDnia==Scena.WstanieOdOgniska||scenaDnia==Scena.DoDomkow||scenaDnia==Scena.Zasypianie;
@@ -382,6 +385,7 @@ public sealed partial class BraxObozTrener
     void ZwolnijDzien()
     {
         CofnijReakcje();
+        ZwolnijPrzyjazd();
         if(budzik)budzik.Stop();
         PrzywrocLampe();
         ostatniWynikDnia=false;czasWynikuDnia=0f;
@@ -407,6 +411,8 @@ public sealed partial class BraxObozTrener
         ostatniRuch=ostatnieWolanie=Time.time;zakretyTrenera=Array.Empty<Vector3>();
         if(!BraxObozPlan.PoranekZakonczony)
         {
+            // Dzień 1 obozu zaczyna przyjazd autokaru; dni 2–7 pobudka o 5:00 (właściciel 18.12).
+            if(PrzyjazdPotrzebny&&RozpocznijPrzyjazd()){KameraDnia();return true;}
             if(!LigaDnia.PrzejmijSceneDnia())return false;
             foreach(var b in lozkaDnia)Rezerwuj(b.miejsce);
             LigaDnia.Spij(lozkaDnia,1f,0f,true);poraDnia.Ustaw(5f,0f);Etap(Scena.SenPoranny);
@@ -433,9 +439,10 @@ public sealed partial class BraxObozTrener
             else czasWejscia=0f;
             return;
         }
-        OtwierajDrzwiDlaGrupy();czasSceny+=dt;if(!FilmPoranka)Kwestie();
+        OtwierajDrzwiDlaGrupy();czasSceny+=dt;if(!FilmPoranka&&!FilmPrzyjazdu)Kwestie();
         CofnijReakcje();
         if(grany!="Idle"&&grany!="Walk"&&Time.time>=klipDo)Graj("Idle",true);
+        if(KrokPrzyjazdu(dt)){if(LigaDnia.ScenaDnia&&FilmPrzyjazdu)KameraDnia();return;}
         switch(scenaDnia)
         {
             case Scena.SenPoranny:
@@ -1280,7 +1287,7 @@ public sealed partial class BraxObozTrener
         var przod=Vector3.ProjectOnPlane(b.prog.position-srodek,Vector3.up).normalized;
         var bok=Vector3.Cross(Vector3.up,przod);
         float dystans=Vector3.ProjectOnPlane(bohater.position-b.prog.position,Vector3.up).magnitude/K;
-        if(!ujecieWnetrza&&dystans>4.8f&&scenaDnia==Scena.DoDomkow)
+        if(!ujecieWnetrza&&dystans>4.8f&&(scenaDnia==Scena.DoDomkow||scenaDnia==Scena.DoDomkowZTorbami))
         {
             // Follow the pair from the fire. Do not pull the camera across
             // the map if a roommate is delayed or following another path.
@@ -1362,8 +1369,10 @@ public sealed partial class BraxObozTrener
     void KameraDnia()
     {
         if(!gracz.view||UjecieDomku())return;
+        if(scenaDnia==Scena.Przyjazd||scenaDnia==Scena.Wysiadanie||scenaDnia==Scena.Powitanie){KameraPrzyjazdu();return;}
         if(FilmOdprawy){KameraOdprawy();return;}
-        if((scenaDnia==Scena.DoDomkow||scenaDnia==Scena.Zasypianie)&&KameraNocy())return;
+        if((scenaDnia==Scena.DoDomkow||scenaDnia==Scena.DoDomkowZTorbami||scenaDnia==Scena.WDomkuPoPrzyjezdzie||
+            scenaDnia==Scena.Zasypianie)&&KameraNocy())return;
         if(scenaDnia==Scena.Ognisko){KameraOgniska();return;}
         var t=LigaDnia.Aktor(BraxObozPlan.Liga.zawodnik);if(!t)return;
         var bounds=new Bounds(t.position+Vector3.up*.9f*K,new Vector3(.9f,2f,.9f)*K);
