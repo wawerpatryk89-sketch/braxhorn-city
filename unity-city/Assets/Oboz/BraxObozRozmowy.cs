@@ -153,6 +153,8 @@ public sealed class BraxObozRozmowy : MonoBehaviour
     public bool MowiTrener { get; private set; }
     public int Adresat { get; private set; } = -1;
     public int MowiZawodnik { get; private set; } = -1;
+    // Id zawodnika, którego nagranie właśnie gra (BraxObozRuchLigi: gest TALK). Puste, gdy nikt nie mówi z głosem.
+    public static string MowiacyId { get; private set; }
     public string Napis { get; private set; } = "";
     public string PrzydzialTeraz { get; private set; } = "";
     // The director needs a gesture cue even when there is no subtitle.
@@ -518,7 +520,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         if (grajace && grajace.isPlaying) return;
         przerwa = Mathf.Max(0f, przerwa - dt);
         if (przerwa > 0f) return;
-        BraxObozRuchLigi.MowiId = null;
+        MowiacyId = null;
         if (kolejka.Count == 0)
         {
             if(PodsumowanieDniaTrwa){PodsumowanyDzien=wieczor;PodsumowanieDniaTrwa=false;}
@@ -564,7 +566,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
             PrzydzialTeraz = k.przydzial;
         }
         MowiTrener = k.mowi == -1; MowiZawodnik = k.mowi>=0?k.mowi:-1; Adresat = k.adresat;
-        BraxObozRuchLigi.MowiId = dlugosc > 0f && k.mowi >= 0 && k.mowi < BraxLigaTabela.Id.Length ? BraxLigaTabela.Id[k.mowi] : null;
+        MowiacyId = dlugosc > 0f && k.mowi >= 0 && k.mowi < BraxLigaTabela.Id.Length ? BraxLigaTabela.Id[k.mowi] : null;
     }
 
     public void Przerwij()
@@ -575,7 +577,7 @@ public sealed class BraxObozRozmowy : MonoBehaviour
         grajace = null; pozostalo = przerwa = 0f; odprawa = false; pauza = false;
         rozmowcaA = rozmowcaB = -1; PrzyStoleTrwa=serwisStolu=false;
         Napis = PrzydzialTeraz = gestOgniska = ""; MowiTrener = false; MowiZawodnik = Adresat = -1;
-        BraxObozRuchLigi.MowiId = null;
+        MowiacyId = null;
     }
     void OnDisable() { Przerwij();if(liga&&liga.Rozmowy==this)liga.Rozmowy=null; }
 }

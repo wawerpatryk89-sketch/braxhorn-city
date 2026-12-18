@@ -107,9 +107,10 @@ def zainstaluj_v4(paczka: Path, cel: Path = TARGET) -> dict:
     # Właściciel 18.12: trener ma ten sam spoczynek Rokoko co cała dziesiątka (Regular_Medium, BA-0087).
     # Dawca Humanoid jak pozostałe klipy trenera; plik i suma te same co CAMP_REST w camp_motion.py.
     rokoko = ROOT / "unity-tools/oboz/animacje/rokoko/Rokoko_Regular_Medium_idle.fbx"
-    if not rokoko.is_file() or sha_pliku(rokoko) != ROKOKO_SHA256:
-        raise ValueError("Spoczynek Rokoko trenera: brak pliku albo inna suma SHA-256")
-    pliki["animations/trener/" + IDLE_ROKOKO + ".fbx"] = rokoko.read_bytes()
+    if rokoko.is_file() and sha_pliku(rokoko) == ROKOKO_SHA256:
+        pliki["animations/trener/" + IDLE_ROKOKO + ".fbx"] = rokoko.read_bytes()
+    else:   # trener zostaje na dotychczasowym Idle V4 (BraxObozTrenerBudowa sprawdza obecność pliku)
+        print("BRAXHORN_OBOZ_TRENER_ROKOKO brak pliku albo inna suma — Idle V4 bez zmian")
     for kat in ("characters/trener", "characters/trener/tekstury", "animations/trener"):
         (cel / kat).mkdir(parents=True, exist_ok=True)
         meta(cel / kat, kat, katalog=True)
