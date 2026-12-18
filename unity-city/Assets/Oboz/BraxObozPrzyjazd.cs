@@ -40,7 +40,7 @@ public sealed partial class BraxObozTrener
     readonly bool[] torbaOdlozona = new bool[BraxLigaTabela.Limit];
     readonly List<string> mowaPrzyjazdu = new List<string>();
     int kwestiaPrzyjazdu;
-    float kwestiaPrzyjazduDo, wDomkachOd;
+    float kwestiaPrzyjazduDo;
     BraxObozSlidingGate[] bramyObozu = Array.Empty<BraxObozSlidingGate>();
     Material[] materialyTorby;
 
@@ -171,9 +171,12 @@ public sealed partial class BraxObozTrener
     {
         int rzad = i / 5, kol = i % 5;
         var baza = PunktPrzywitania * K + new Vector3(-.6f + (kol - 2f) * 1.25f, 0f, -1.7f - rzad * 1.25f) * K;
-        for (int proba = 0; proba < 9; proba++)
+        // Najpierw dokładnie miejsce z filmu, potem coraz dalej (do 0,9 m) — sprawdzane z kolizją stojącego autokaru.
+        for (int proba = 0; proba < 25; proba++)
         {
-            p = baza + new Vector3((proba % 3 - 1) * .45f, 0f, (proba / 3 - 1) * .45f) * K;
+            int ix = proba % 5 - 2, iz = proba / 5 - 2;
+            if (proba == 0) { ix = 0; iz = 0; } else if (proba == 12) { ix = -2; iz = -2; }
+            p = baza + new Vector3(ix * .45f, 0f, iz * .45f) * K;
             p.y = wysokoscAutobusu;
             if (BraxObozLiga.Wolne(ref p)) return true;
         }
@@ -188,20 +191,27 @@ public sealed partial class BraxObozTrener
         // Trener czeka przy zatoce, twarzą do drzwi autokaru.
         var pt = PunktPrzywitania * K; pt.y = transform.position.y;
         if (!PodlozeTrenera(ref pt)) { LigaDnia.OddajSceneDnia(); return false; }
-        foreach (var c in kolizjeAutobusu) if (c) c.enabled = false;
+        // Zejście i chodnik sprawdzane, gdy autokar stoi z kolizją (lusterka są w jego bryle kolizji).
         var prog = autobus.TransformPoint(progLokalnie);
         kierunekWyjscia = Vector3.right;
-        zejscieZAutobusu = prog + kierunekWyjscia * .8f * K;
-        wyjscieNaChodnik = prog + kierunekWyjscia * 2.1f * K;
-        zejscieZAutobusu.y = wyjscieNaChodnik.y = wysokoscAutobusu;
-        if (!BraxObozLiga.Wolne(ref zejscieZAutobusu) | !BraxObozLiga.Wolne(ref wyjscieNaChodnik))
-        { ZaparkujAutokar(); LigaDnia.OddajSceneDnia(); Debug.LogWarning("OBOZ_PRZYJAZD brak zejścia z autokaru — dzień bez filmu"); return false; }
+        bool zejscie = false;
+        foreach (float odstep in new[] { .95f, 1.25f, 1.6f })
+        {
+            zejscieZAutobusu = prog + kierunekWyjscia * odstep * K;
+            wyjscieNaChodnik = prog + kierunekWyjscia * (odstep + 1.3f) * K;
+            zejscieZAutobusu.y = wyjscieNaChodnik.y = wysokoscAutobusu;
+            if (BraxObozLiga.Wolne(ref zejscieZAutobusu) && BraxObozLiga.Wolne(ref wyjscieNaChodnik)) { zejscie = true; break; }
+        }
+        if (!zejscie)
+        { LigaDnia.OddajSceneDnia(); Debug.LogWarning("OBOZ_PRZYJAZD brak zejścia z autokaru — dzień bez filmu"); return false; }
         for (int i = 0; i < 10; i++)
         {
             if (!MiejscePrzywitania(i, out var p))
-            { ZaparkujAutokar(); LigaDnia.OddajSceneDnia(); Debug.LogWarning("OBOZ_PRZYJAZD brak miejsca przed trenerem — dzień bez filmu"); return false; }
+            { LigaDnia.OddajSceneDnia(); Debug.LogWarning("OBOZ_PRZYJAZD brak miejsca przed trenerem — dzień bez filmu"); return false; }
             miejscaPrzywitania[i] = p;
         }
+        // Dopiero teraz autokar odjeżdża na początek trasy; w drodze bez kolizji (nikogo nie potrąca, nie blokuje).
+        foreach (var c in kolizjeAutobusu) if (c) c.enabled = false;
         var srodekGrupy = Vector3.zero; for (int i = 0; i < 10; i++) srodekGrupy += miejscaPrzywitania[i]; srodekGrupy /= 10f;
         transform.SetPositionAndRotation(pt, Quaternion.LookRotation(Vector3.ProjectOnPlane(srodekGrupy - pt, Vector3.up)));
         for (int i = 0; i < 10; i++)
@@ -219,7 +229,7 @@ public sealed partial class BraxObozTrener
             etapWysiadania[i] = 0; torbaOdlozona[i] = false;
         }
         Graj("Idle", true);
-        mowaPrzyjazdu.Clear(); kwestiaPrzyjazdu = 0; kwestiaPrzyjazduDo = 0f; wDomkachOd = -1f;
+        mowaPrzyjazdu.Clear(); kwestiaPrzyjazdu = 0; kwestiaPrzyjazduDo = 0f;
         mowaPrzyjazdu.AddRange(BraxObozKwestie.PrzyjazdPowitanie);
         for (int d = 0; d < 5; d++)
         {
