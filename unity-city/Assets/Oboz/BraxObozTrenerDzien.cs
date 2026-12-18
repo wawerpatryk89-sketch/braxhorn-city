@@ -616,7 +616,7 @@ public sealed partial class BraxObozTrener
                 || (scenaDnia==Scena.Zasypianie&&czasSceny>90f)
                 || (scenaDnia==Scena.Odprawa&&czasSceny>90f)
                 || (scenaDnia==Scena.Ognisko&&czasSceny>180f)
-                || (scenaDnia==Scena.PrzyStole&&czasSceny>240f)
+                || (scenaDnia==Scena.PrzyStole&&czasSceny>480f)
                 || (scenaDnia==Scena.Siadanie&&czasSceny>40f&&!rozmowy.Trwa)
                 || (scenaDnia==Scena.WstanieOdStolu&&czasSceny>10f)
                 || (scenaDnia==Scena.WstanieOdOgniska&&czasSceny>10f))

@@ -8,6 +8,9 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
 {
     const float K=BraxObozZawodnik.K;
     const float CzasKesa=2.55f;
+    // Właściciel 18.12: „posiłek powinien trwać dłużej, a nie 2 kęsy”. Osiem kęsów (~20 s), porcja ubywa
+    // równomiernie przez te same kształty dania, widelec nabiera z trzech miejsc miski na zmianę.
+    const int LiczbaKesow=8;
     public BraxGymPlayer gracz;
     public BraxSeat[] miejsca;
     public Transform[] sztucce;
@@ -185,7 +188,7 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             if(jem)
             {
                 czas+=Time.deltaTime;
-                if(czas>=3*CzasKesa){jem=false;czas=0;zjedzone=true;miska.gameObject.SetActive(false);czysty.gameObject.SetActive(true);}
+                if(czas>=LiczbaKesow*CzasKesa){jem=false;czas=0;zjedzone=true;miska.gameObject.SetActive(false);czysty.gameObject.SetActive(true);}
             }
             if(pije)
             {
@@ -207,12 +210,12 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
             if(twarz)twarz.Kęs(.48f*otworz+zucie*(.106f+.071f*Mathf.Cos(31*t))+.098f*picie);
             if(jem && ksztalty>0)
             {
-                float stopien=(int)(czas/CzasKesa)+Przejscie(t,.89f,1.28f);
+                float stopien=((int)(czas/CzasKesa)+Przejscie(t,.89f,1.28f))*ksztalty/(float)LiczbaKesow;
                 for(int i=0;i<ksztalty;i++)
                     porcja.SetBlendShapeWeight(i,100f*Mathf.Clamp01(1-Mathf.Abs(stopien-i-1)));
             }
-            float chwyt=jem?Przejscie(czas,0,.48f)*(1-Przejscie(czas,3*CzasKesa-.29f,3*CzasKesa)):0;
-            float doMiski=Przejscie(czas,.48f,.79f)*(1-Przejscie(czas,3*CzasKesa-.57f,3*CzasKesa-.29f));
+            float chwyt=jem?Przejscie(czas,0,.48f)*(1-Przejscie(czas,LiczbaKesow*CzasKesa-.29f,LiczbaKesow*CzasKesa)):0;
+            float doMiski=Przejscie(czas,.48f,.79f)*(1-Przejscie(czas,LiczbaKesow*CzasKesa-.57f,LiczbaKesow*CzasKesa-.29f));
             float unies=Przejscie(t,.86f,1.58f)*(1-Przejscie(t,1.8f,2.22f));
             float lyk=Przejscie(t,1.42f,1.72f)*(1-Przejscie(t,1.87f,2.17f));
             // Keep the seat and both feet fixed. Lead the fork with the chest,
@@ -252,7 +255,8 @@ public sealed partial class BraxObozPosilek : MonoBehaviour
                 var start=lawka.TransformPoint(odlozona);
                 var ust=glowa.TransformPoint(warga)-gora*(.004f*K);
                 int kes=(int)(czas/CzasKesa);
-                var jedzenie=lawka.position+K*(przod*.58f+gora*(.30f+poziom*(1-.10f*kes))+bok*((kes-1)*.045f));
+                float zjedzono=kes*3f/LiczbaKesow;
+                var jedzenie=lawka.position+K*(przod*.58f+gora*(.30f+poziom*(1-.10f*zjedzono))+bok*((kes%3-1)*.045f));
                 var obrot=Quaternion.Slerp(lawka.rotation*kierunek,lawka.rotation*Quaternion.Euler(32,-47,0),doMiski);
                 obrot=Quaternion.Slerp(obrot,lawka.rotation*Quaternion.Euler(-4,-139,0),unies);
                 var cel=Vector3.Lerp(jedzenie,ust,unies)-obrot*Vector3.forward*(.179f*K);

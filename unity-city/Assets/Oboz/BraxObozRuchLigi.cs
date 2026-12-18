@@ -151,12 +151,16 @@ public sealed class BraxObozRuchLigi
         return true;
     }
 
+    // Kto teraz mówi z nagraniem (BraxObozRozmowy): stojąc gestykuluje własnym klipem TALK, potem wraca do spoczynku.
+    // Właściciel 18.12: „te gesty, jak mówi rękoma”. Brak TALK w paczce zawodnika = zwykły spoczynek.
+    public static string MowiId;
     public bool Spoczynek(float dt)
     {
         if(!Gotowy)return false;
         if(KrokReakcji(dt))return true;
         gardaDo=Mathf.Max(0f,gardaDo-Mathf.Max(0f,dt));
         string id=WPostawie?BraxObozCyklKroku.Guard:BraxObozCyklKroku.Rest;
+        if(!WPostawie&&dane&&MowiId!=null&&MowiId==dane.id&&MaKlip("TALK"))id="TALK";
         if(akcja!=id)czas=fazaSpoczynku*Dlugosc(id);
         czas+=Mathf.Max(0f,dt);
         return Probkuj(id,czas,dt,true);

@@ -64,7 +64,8 @@ class WholeRosterMeal(unittest.TestCase):
         self.assertIn("else if(ZjedzonoDnia==goscieDnia.Length)", tick)
         self.assertIn("if(!g.zjedzone)g.Jedz();else if(!g.wypite)g.Pij();", tick)
         self.assertNotIn("i!=graczDnia", tick)
-        self.assertIn("czas>=3*CzasKesa", self.guest)
+        self.assertIn("czas>=LiczbaKesow*CzasKesa", self.guest)
+        self.assertIn("const int LiczbaKesow=8;", self.guest)   # właściciel 18.12: dłuższy posiłek
         self.assertIn("czas>=3.42f", self.guest)
 
     def test_director_owns_all_ten_seats_with_no_manual_meal_controls(self):

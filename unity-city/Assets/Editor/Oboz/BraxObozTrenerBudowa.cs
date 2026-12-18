@@ -30,7 +30,9 @@ public static class BraxObozTrenerBudowa
     // Walk i PunchDemo są oryginalnymi ujęciami V4 potrzebnymi do obchodu oraz
     // interwencji; wymagają oglądu na modelu. Starszy raport ich nie mierzył.
     public static readonly string[] Klipy = { "Idle", "Talk", "Talk2", "Point", "Point2", "Shout", "Wave", "Wave2", "Walk", "PunchDemo" };
-    static readonly string[] Pliki = { "Idle_fb2ab37c561a", "Talk_1253544b1844", "Talk2_a89bfa49f93e", "Point_3ff1aa0620cf",
+    // Idle: spoczynek Rokoko Regular_Medium jak u całej dziesiątki (właściciel 18.12), instalowany przez
+    // owner_trainer_assets.py obok klipów V4. Bez niego trener stoi na dotychczasowym Idle_fb2ab37c561a.
+    static readonly string[] Pliki = { File.Exists(Animacje + "Idle_RokokoRegularMedium.fbx") ? "Idle_RokokoRegularMedium" : "Idle_fb2ab37c561a", "Talk_1253544b1844", "Talk2_a89bfa49f93e", "Point_3ff1aa0620cf",
         "Point2_4b4287b76924", "Shout_d22b71e5cfb9", "Wave_a461701d1ac0", "Wave2_95561882e402", "Walk_a87c79f90322", "PunchDemo_a5007f3098fb" };
     public static readonly float[] RozstawRamion = { 16f, 12f, 12f, 12f, 12f, 12f, 12f, 12f, 12f, 12f };
     // Miejsca trenera przy starcie gracza (metry obozu, przed mnożeniem przez K): pierwsze wolne od przeszkód.

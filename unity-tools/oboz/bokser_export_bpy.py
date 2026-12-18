@@ -204,6 +204,9 @@ def export(blend, output):
         for p in rig.pose.bones:
             p.matrix_basis = Matrix.Identity(4)
         rig.animation_data.action = action
+        # Blender 5.x does not auto-pick the converted 'Legacy Slot'; without a slot every sample is the bind pose.
+        if getattr(rig.animation_data, 'action_slot', True) is None and len(action.slots) == 1:
+            rig.animation_data.action_slot = action.slots[0]
         count = end-start+1
         sample_rows = rows[:-1]
         raw = bytearray(struct.pack('<4sii',b'BAP1',len(sample_rows),count))

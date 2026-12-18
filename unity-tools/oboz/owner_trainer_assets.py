@@ -74,6 +74,8 @@ NAME_V4 = "BRAXHORN_CAMP_TRENER_MIMIKA_V4.zip"
 BYTES_V4 = 25231629
 SHA256_V4 = "85a399f9edbec96f03d86973035314522337673b7670259a29133d17dd6bbc87"
 MODEL_V4 = "trener_mimika_v4.fbx"
+IDLE_ROKOKO = "TrainerCamp_Idle_RokokoRegularMedium"
+ROKOKO_SHA256 = "a6ba96a15603ed2b11e0885cc7428a11f8258791217284cc46485b1b818bedcf"
 
 
 def spis() -> set[str]:
@@ -102,6 +104,12 @@ def zainstaluj_v4(paczka: Path, cel: Path = TARGET) -> dict:
             pliki["characters/trener/tekstury/" + t] = b
         for k in KLIPY:
             pliki["animations/trener/" + k + ".fbx"] = z.read("Animacje/" + k + ".fbx")
+    # Właściciel 18.12: trener ma ten sam spoczynek Rokoko co cała dziesiątka (Regular_Medium, BA-0087).
+    # Dawca Humanoid jak pozostałe klipy trenera; plik i suma te same co CAMP_REST w camp_motion.py.
+    rokoko = ROOT / "unity-tools/oboz/animacje/rokoko/Rokoko_Regular_Medium_idle.fbx"
+    if not rokoko.is_file() or sha_pliku(rokoko) != ROKOKO_SHA256:
+        raise ValueError("Spoczynek Rokoko trenera: brak pliku albo inna suma SHA-256")
+    pliki["animations/trener/" + IDLE_ROKOKO + ".fbx"] = rokoko.read_bytes()
     for kat in ("characters/trener", "characters/trener/tekstury", "animations/trener"):
         (cel / kat).mkdir(parents=True, exist_ok=True)
         meta(cel / kat, kat, katalog=True)
