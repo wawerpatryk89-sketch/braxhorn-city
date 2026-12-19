@@ -211,5 +211,70 @@ class Chain(unittest.TestCase):
         self.assertIn('tag='+self.r.tag+'\n', copy)
 
 
+class DiskRoom(unittest.TestCase):
+    """19.12.2026: #125 lost its data stage to a full disk (25 GiB free when Unity started)."""
+
+    def steps(self, name):
+        return [s.get('name', '') for s in JOBS[name]['steps']]
+
+    def test_reserve_swap_is_released_after_restore_and_before_work(self):
+        for job, work in [('mm-data', 'Unity · data'), ('mm-android', 'Unity · android'),
+                          ('mm-delivery', 'Pliki danych gry obok APK - kontrola sum')]:
+            names = self.steps(job)
+            room = names.index('Zwolnij rezerwową pamięć wymiany i sprawdź miejsce przed pracą')
+            self.assertEqual(names[room - 1], 'Sprawdź zapis i odtwórz poprzedni etap', job)
+            self.assertLess(room, names.index(work), job)
+        room = next(s for s in JOBS['mm-data']['steps'] if s.get('name', '').startswith('Zwolnij rezerwową'))
+        self.assertEqual(room['if'], "${{ steps.phases.outputs.saved == 'false' }}")
+        script = room['run']
+        # The primary swap is never touched, only the reserve, and only after the primary is confirmed active.
+        self.assertLess(script.index('grep -Fx /swapfile-mistrzowie'), script.index('swapoff /swapfile-mistrzowie-reserve'))
+        self.assertNotIn('swapoff /swapfile-mistrzowie\n', script)
+        self.assertNotIn('swapoff -a', script)
+        self.assertIn('data) need=45', script)
+        self.assertIn('android) need=30', script)
+
+    def test_unity_image_and_caches_go_before_the_save_and_the_export_pack(self):
+        names = self.steps('mm-data')
+        free = names.index('Zwolnij obraz Unity i pamięć podręczną budowania przed zapisem')
+        self.assertEqual(names[free - 1], 'Unity · data')
+        self.assertEqual(names[free + 1], 'Sprawdź sceny, zaszyfruj i potwierdź zapis poza maszyną')
+        names = self.steps('mm-android')
+        free = names.index('Zwolnij obraz Unity i pamięć podręczną budowania przed zapisem')
+        self.assertEqual(names[free - 1], 'Unity · android')
+        self.assertEqual(names[free + 1], 'Check and encrypt the exported Android project')
+        step = next(s for s in JOBS['mm-data']['steps'] if s.get('name', '').startswith('Zwolnij obraz Unity'))
+        self.assertIn("steps.unity_build.outcome == 'success'", step['if'])
+        # Never the project's own data or the imported assets.
+        for kept in ('Library/Artifacts', 'Library/ArtifactDB', 'Library/SourceAssetDB', 'Assets', 'ServerData'):
+            self.assertNotIn(kept, step['run'])
+
+    def test_build_cache_is_never_saved(self):
+        temp = tempfile.TemporaryDirectory()
+        self.addCleanup(temp.cleanup)
+        root = Path(temp.name)
+        store = LocalStore(root)
+        project = root/'unity-city'
+        self.enterContext(contextlib.chdir(root))
+        self.enterContext(patch.dict(os.environ, dict(GITHUB_SHA='f'*40, SOURCE_SHA=SOURCE, MM_ZAPISY=SOURCE,
+            GITHUB_REPOSITORY=store.repo, KLUCZ='test-local-transport', GITHUB_RUN_ID='111', GITHUB_RUN_ATTEMPT='1',
+            MM_PART_BYTES='4096', GITHUB_OUTPUT=str(root/'out'), RUNNER_TEMP=str(root))))
+        for name, value in {'mistrzowie.source-commit': SOURCE, 'mistrzowie-import-gotowy.txt': SOURCE,
+                            'ProjectSettings/ProjectVersion.txt': 'm_EditorVersion: '+m.UNITY, 'Assets/start.cs': '//',
+                            'Packages/manifest.json': '{}', 'Library/SourceAssetDB': '1', 'Library/ArtifactDB': '1',
+                            'Library/Artifacts/a': '1', 'Library/BuildCache/big': 'x'*5000, 'content-mode.txt': '1',
+                            'content-patch.json': '1', 'braxhorn.versioncode': '1'}.items():
+            p = project/name
+            p.parent.mkdir(parents=True, exist_ok=True)
+            p.write_text(value)
+        m.save('import', store)
+        shutil.rmtree(project)
+        shutil.rmtree(store.tmp)
+        store.tmp.mkdir()
+        m.prepare('city', store)
+        self.assertEqual((project/'Library/Artifacts/a').read_text(), '1')
+        self.assertFalse((project/'Library/BuildCache').exists())
+
+
 if __name__ == '__main__':
     unittest.main()

@@ -2711,6 +2711,46 @@ jobs:
       - *mm_sha
       - *mm_swap
       - *mm_load
+      - &mm_room
+        name: Zwolnij rezerwową pamięć wymiany i sprawdź miejsce przed pracą
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        run: |
+          set -euo pipefail
+          # 19.12.2026: #125 lost its data stage to "No space left on device": Unity started with 25 GiB free after
+          # the restored world (~54 GiB), 27 GiB of swap and the Unity image (~15 GiB). The single-machine path
+          # released the 12 GiB reserve after its restore (BRAX_STAGE2_SWAP_RELEASED); #119 built the content and
+          # the APK with 15 GiB of swap (peak Unity rss+swap 25 GiB, here 20 GiB). Primary 12 GiB + system 3 GiB stay.
+          df -h /
+          if [ -f /swapfile-mistrzowie-reserve ]; then
+            if ! swapon --noheadings --raw --show=NAME | grep -Fx /swapfile-mistrzowie >/dev/null; then
+              echo "::error::BRAX_MM_SWAP_INVALID - primary disk swap is not active"
+              exit 1
+            fi
+            if sudo swapoff /swapfile-mistrzowie-reserve; then
+              sudo rm -- /swapfile-mistrzowie-reserve
+              echo "BRAX_MM_SWAP_RELEASED 12GiB; primary 12GiB swap kept"
+            else
+              echo "::warning::BRAX_MM_SWAP_RESERVE_BUSY - reserve kept; the disk check below decides"
+            fi
+          fi
+          # The build pipeline's cache only speeds up a rebuild and is never saved (ci_machines.py): a stale one
+          # would only hold disk.
+          if [ -d unity-city/Library/BuildCache ]; then
+            sudo du -sh unity-city/Library/BuildCache
+            sudo rm -rf unity-city/Library/BuildCache
+          fi
+          sudo du -xsh unity-city/Library/* 2>/dev/null | sort -h | tail -6 || true
+          swapon --show
+          free -h
+          # Needed before Unity: its image (~15 GiB) plus the stage's own work (#119: content ~21 GiB, APK export
+          # ~10 GiB). Too little stops here in minutes, with every saved stage kept, instead of after an hour.
+          case "$MM_STAGE" in data) need=45 ;; android) need=30 ;; *) need=10 ;; esac
+          avail=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+          echo "BRAX_MM_DISK_BEFORE_WORK ${MM_STAGE} ${avail}GiB need ${need}GiB"
+          if [ "$avail" -lt "$need" ]; then
+            echo "::error::BRAX_MM_DISK_LOW ${MM_STAGE}: ${avail} GiB free, ${need} GiB needed"
+            exit 1
+          fi
       - *mm_pinned
       - &mm_keys
         name: Sprawdź certyfikat z numerem wersji zapisanym przy imporcie
@@ -2742,6 +2782,16 @@ jobs:
           allowDirtyBuild: true
           customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 1
           dockerMemoryLimit: 22g
+      - &mm_room_after
+        name: Zwolnij obraz Unity i pamięć podręczną budowania przed zapisem
+        if: ${{ steps.phases.outputs.saved == 'false' && steps.unity_build.outcome == 'success' }}
+        run: |
+          set -euo pipefail
+          # Unity is done on this machine: its image and the build caches (never saved) give the save its room.
+          df -h /
+          sudo docker image prune --all --force > /dev/null
+          sudo rm -rf unity-city/Library/BuildCache unity-city/Library/Bee unity-city/Library/Il2cppBuildCache
+          df -h /
       - *mm_save
       - *mm_remove_keys
 
@@ -2763,6 +2813,7 @@ jobs:
       - *mm_sha
       - *mm_swap
       - *mm_load
+      - *mm_room
       - *mm_pinned
       - *mm_dane_gry
       - *mm_dane_artefakt
@@ -2803,6 +2854,7 @@ jobs:
       - *mm_sha
       - *mm_swap
       - *mm_load
+      - *mm_room
       - *mm_pinned
       - *mm_keys
       - name: Potwierdź odtworzenie gotowego zestawu danych
@@ -2828,6 +2880,7 @@ jobs:
           allowDirtyBuild: true
           customParameters: -setDefaultPlatformTextureFormat astc
           dockerMemoryLimit: 22g
+      - *mm_room_after
       - *mm_gradle_pack
       - *mm_gradle_upload
       - name: Potwierdź zapis eksportu przed przekazaniem do podpisu

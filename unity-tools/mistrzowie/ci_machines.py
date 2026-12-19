@@ -244,8 +244,10 @@ def publish(remote, root, stage, complete):
     require(re.fullmatch(r'[0-9]+-[0-9]+',run_id),'invalid run')
     doc=dict(stage=stage,identity=identity(),complete=complete,run=run_id,parts=[])
     # Pipeline failure must not publish a manifest. Only one encrypted chunk on disk.
+    # 19.12.2026: Library/BuildCache (the content build's cache) only speeds up a rebuild; saved, it made every
+    # later machine restore gigabytes it never reads (DoNotBuildWithPlayer), next to an already full disk (#125).
     cmd=['bash','-eo','pipefail','-c',"""
-    tar --exclude=Library/Bee --exclude=Library/Il2cppBuildCache \
+    tar --exclude=Library/Bee --exclude=Library/Il2cppBuildCache --exclude=Library/BuildCache \
         --exclude='*.keystore' --exclude='*.keystore.pass' --exclude='*.jks' \
         -cf - -- "$@" | zstd -q -T2 -1 | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ
     """,'pack',*paths]
