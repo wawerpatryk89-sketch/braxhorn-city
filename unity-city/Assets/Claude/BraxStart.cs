@@ -21,6 +21,7 @@ public sealed class BraxStart : MonoBehaviour
     bool problem, czekaNaDotyk, pokazDiag;
     // 3.11 (właściciel 14:56): ekran startowy PRZED grą — muzyka, START, USTAWIENIA, pełny ekran; scena wczytuje się w tle
     bool ekranStartowy, ustawienia; AudioSource muzyka; GUIStyle stPrz, stTyt;
+    bool obraz;   // 19.12.2026: obraz ekranu startowego (Resources/BraxStart) jest; bez niego prosty ekran z tymi samymi przyciskami
 
     IEnumerator Start()
     {
@@ -54,12 +55,17 @@ public sealed class BraxStart : MonoBehaviour
         yield return Resources.UnloadUnusedAssets();
         var op = BraxContent.Begin(nazwa, LoadSceneMode.Single, false);
         if (op == null || op.Failed) { status = BraxTeksty.F("start.blad_sceny", nazwa); yield break; }
-        // ekran startowy (APK): obraz na pełny ekran + muzyka; scena gry wczytuje się w tle (bez włączania), START ją włącza
-        if (Application.platform != RuntimePlatform.WebGLPlayer && BraxEkranStartowy.Zaladuj())
+        // ekran startowy (APK): obraz na pełny ekran + muzyka; scena gry wczytuje się w tle (bez włączania), START ją włącza.
+        // 19.12.2026 (właściciel: „ustawienia powinny być też dostępne przed odpaleniem gry”): APK Mistrzów nie ma obrazu
+        // ekranu startowego, więc START / USTAWIENIA nie pokazywały się wcale i gra szła od razu na grafice wybranej
+        // automatycznie. Teraz ekran startowy jest zawsze: z obrazem jak dotąd, bez obrazu prosty (EkranBezObrazu).
+        if (Application.platform != RuntimePlatform.WebGLPlayer)
         {
+            obraz = BraxEkranStartowy.Zaladuj();
             ekranStartowy = true; MuzykaStart();
-            BraxStartLog.Etap("1e ekran startowy (START / USTAWIENIA), scena wczytuje się w tle");
-            Debug.Log("BRAXHORN_START ekran startowy przed grą: pokazany, muzyka=" + (muzyka && muzyka.clip ? muzyka.clip.name : "brak"));
+            BraxStartLog.Etap("1e ekran startowy (START / USTAWIENIA" + (obraz ? "" : ", bez obrazu") + "), grafika " +
+                              BraxGrafika.Nazwy[(int)BraxGrafika.Aktualny] + ", scena wczytuje się w tle");
+            Debug.Log("BRAXHORN_START ekran startowy przed grą: pokazany" + (obraz ? "" : " (bez obrazu)") + ", muzyka=" + (muzyka && muzyka.clip ? muzyka.clip.name : "brak"));
             while (ekranStartowy)
             {
                 if (op.Progress < .9f) postep = op.Progress / .9f * .92f;
@@ -104,7 +110,7 @@ public sealed class BraxStart : MonoBehaviour
         if (ekranStartowy)
         {
             if (ustawienia) return;
-            int w = BraxEkranStartowy.Dotyk();
+            int w = obraz ? BraxEkranStartowy.Dotyk() : 0;   // bez obrazu: przyciski w EkranBezObrazu
             if (w == 1) { ekranStartowy = false; Debug.Log("BRAXHORN_START wybrano: START"); }
             else if (w == 2) { ustawienia = true; Debug.Log("BRAXHORN_START wybrano: USTAWIENIA"); }
             return;
@@ -151,16 +157,40 @@ public sealed class BraxStart : MonoBehaviour
 
     void OnDestroy() { Pokazuje = false; }
 
+    void Style(float bh)
+    {
+        if (stPrz != null) return;
+        stPrz = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(bh * .38f), fontStyle = FontStyle.Bold };
+        stTyt = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(bh * .5f), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
+        stTyt.normal.textColor = Color.white;
+    }
+
+    static string NazwaGrafiki(bool en)
+    {
+        var g = BraxGrafika.Aktualny;
+        return g == BraxGrafika.Tryb.Niska ? (en ? "LOW" : "NISKA") : g == BraxGrafika.Tryb.Srednia ? (en ? "MEDIUM" : "ŚREDNIA") : (en ? "HIGH" : "WYSOKA");
+    }
+
+    // 19.12.2026: ekran startowy bez obrazu — ekran wczytywania (logo, postęp sceny wczytywanej w tle, aktualna grafika),
+    // a pod logo START i USTAWIENIA (ten sam panel co z obrazem: muzyka, efekty, grafika, język)
+    void EkranBezObrazu(bool przyciski)
+    {
+        bool en = BraxTeksty.Aktualny == BraxTeksty.Jezyk.EN;
+        string grafika = (en ? "GRAPHICS: " : "GRAFIKA: ") + NazwaGrafiki(en) + (BraxGrafika.Reczny ? "" : en ? " (auto)" : " (automatycznie)");
+        BraxEkranWczytywania.Rysuj(postep, grafika, podtytul, "", "", false, false);
+        if (!przyciski) return;
+        float H = Screen.height, W = Screen.width, bh = Mathf.Round(H * .1f), bw = Mathf.Min(W * .28f, H * .55f), gap = bh * .4f;
+        Style(bh);
+        float x = (W - (bw * 2f + gap)) * .5f, y = H * .56f;
+        if (GUI.Button(new Rect(x, y, bw, bh), "START", stPrz)) { ekranStartowy = false; Debug.Log("BRAXHORN_START wybrano: START (bez obrazu)"); }
+        if (GUI.Button(new Rect(x + bw + gap, y, bw, bh), en ? "SETTINGS" : "USTAWIENIA", stPrz)) { ustawienia = true; Debug.Log("BRAXHORN_START wybrano: USTAWIENIA (bez obrazu)"); }
+    }
+
     // USTAWIENIA na ekranie startowym: muzyka, efekty, grafika, język, POWRÓT (zapis jak w menu gry)
     void PanelUstawien()
     {
         float H = Screen.height, W = Screen.width, bh = Mathf.Round(H * .1f), bw = Mathf.Min(W * .5f, H * 1.1f), gap = bh * .22f;
-        if (stPrz == null)
-        {
-            stPrz = new GUIStyle(GUI.skin.button) { fontSize = Mathf.RoundToInt(bh * .38f), fontStyle = FontStyle.Bold };
-            stTyt = new GUIStyle(GUI.skin.label) { fontSize = Mathf.RoundToInt(bh * .5f), fontStyle = FontStyle.Bold, alignment = TextAnchor.MiddleCenter };
-            stTyt.normal.textColor = Color.white;
-        }
+        Style(bh);
         bool en = BraxTeksty.Aktualny == BraxTeksty.Jezyk.EN;
         float panH = bh * (BraxContent.Enabled ? 7.8f : 6.6f), x = (W - bw) * .5f, y = (H - panH) * .5f;
         Color c0 = GUI.color; GUI.color = new Color(0f, 0f, 0f, .78f);
@@ -174,8 +204,7 @@ public sealed class BraxStart : MonoBehaviour
         { BraxUstawienia.Efekty = BraxUstawienia.Efekty > .01f ? 0f : 1f; BraxUstawienia.Zapisz(); }
         y += bh + gap;
         var g = BraxGrafika.Aktualny;
-        string gn = g == BraxGrafika.Tryb.Niska ? (en ? "LOW" : "NISKA") : g == BraxGrafika.Tryb.Srednia ? (en ? "MEDIUM" : "ŚREDNIA") : (en ? "HIGH" : "WYSOKA");
-        if (GUI.Button(new Rect(x, y, bw, bh), (en ? "GRAPHICS: " : "GRAFIKA: ") + gn, stPrz))
+        if (GUI.Button(new Rect(x, y, bw, bh), (en ? "GRAPHICS: " : "GRAFIKA: ") + NazwaGrafiki(en), stPrz))
             BraxGrafika.Ustaw((BraxGrafika.Tryb)(((int)g + 1) % 3));
         y += bh + gap;
         if (GUI.Button(new Rect(x, y, bw, bh), (en ? "LANGUAGE: ENGLISH" : "JĘZYK: POLSKI"), stPrz))
@@ -195,7 +224,7 @@ public sealed class BraxStart : MonoBehaviour
         GUI.depth = -20;
         if (ekranStartowy)
         {
-            BraxEkranStartowy.RysujObraz(!ustawienia);
+            if (obraz) BraxEkranStartowy.RysujObraz(!ustawienia); else EkranBezObrazu(!ustawienia);
             if (ustawienia) PanelUstawien();
             if (!string.IsNullOrEmpty(BraxContent.Message)) GUI.Label(new Rect(16, Screen.height - 48, Screen.width - 32, 40), BraxContent.Message);
             return;

@@ -124,8 +124,9 @@ class JobGraph(unittest.TestCase):
         self.assertEqual(flat(JOBS['mm-zapisy']['if']),
                          flat(JOBS['mm-import']['if']).replace(" && needs.mm-zapisy.outputs.import != 'true'", ''))
         # The save tool is pipeline, not game: a fix of it keeps the saved chain.
-        self.assertIn("'unity-tools/mistrzowie/ci_machines.py') or", WORKFLOW)
-        self.assertNotIn('test "$SOURCE_SHA" = "$GITHUB_SHA"', WORKFLOW)
+        self.assertTrue("'unity-tools/mistrzowie/ci_machines.py'," in WORKFLOW)
+        self.assertTrue("'unity-tools/mistrzowie/ci_tylko_apk.py') or" in WORKFLOW)
+        self.assertFalse('test "$SOURCE_SHA" = "$GITHUB_SHA"' in WORKFLOW)
         wynik = JOBS['mm-wynik']['steps'][0]['run']
         self.assertIn('test "$APK" = success', wynik)
 

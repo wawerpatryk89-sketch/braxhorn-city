@@ -54,6 +54,10 @@ on:
         description: 'APK na osobnych maszynach. Zapisy po każdej fazie dla bieżącej wersji miasta.'
         type: boolean
         default: true
+      tylko_apk:
+        description: 'Tylko APK na zapisanych danych ostatniej wersji gry: poprawka skryptów działających na telefonie (Assets/Claude, Assets/Mistrzowie), bez budowania świata. Inne zmiany = zwykły build.'
+        type: boolean
+        default: false
       commit:
         description: 'Zostaw puste. Opcjonalnie pełne SHA lub nazwa gałęzi Miasta Mistrzów.'
         type: string
@@ -216,7 +220,8 @@ jobs:
               pliki = [f['filename'] for f in d.get('files', [])]
               ok = bool(pliki) and len(pliki) < 300 and all(
                   f in ('unity-tools/mistrzowie/ci_czesc2.patch', 'unity-tools/mistrzowie/ci_phase_store.sh',
-                        'unity-tools/mistrzowie/ci_checkpoint.py', 'unity-tools/mistrzowie/ci_machines.py') or
+                        'unity-tools/mistrzowie/ci_checkpoint.py', 'unity-tools/mistrzowie/ci_machines.py',
+                        'unity-tools/mistrzowie/ci_tylko_apk.py') or
                   f == '.github/workflows/mistrzowie-apk.yml' or re.fullmatch(r'unity-tools/mistrzowie/test_[a-z0-9_]+\.py', f) for f in pliki)
               parents = [x['sha'] for x in d.get('parents', [])]
               # Only the offline scan simulator calls this Editor helper. Keep #112's
@@ -2211,6 +2216,7 @@ jobs:
     outputs:
       baza: ${{ steps.zapisy.outputs.baza }}
       import: ${{ steps.zapisy.outputs.import }}
+      poprawki: ${{ steps.zapisy.outputs.poprawki }}
     steps:
       - *mm_selected
       - name: Ostatni zapisany etap tej wersji gry
@@ -2218,7 +2224,18 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
           BAZA: ${{ steps.selected.outputs.ref }}
+          TYLKO_APK: ${{ inputs.tylko_apk }}
         run: |
+          set -euo pipefail
+          if [ "$TYLKO_APK" = true ]; then
+            # 19.12.2026: only the APK on the saved data (ci_tylko_apk.py checks that only phone scripts changed).
+            gh api -H 'Accept: application/vnd.github.raw+json' \
+              "repos/$GITHUB_REPOSITORY/contents/unity-tools/mistrzowie/ci_tylko_apk.py?ref=$GITHUB_SHA" > "$RUNNER_TEMP/ci_tylko_apk.py"
+            BAZA=$(python3 "$RUNNER_TEMP/ci_tylko_apk.py" baza)
+            export BAZA
+            echo "poprawki=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+            printf '## Tylko APK\n\nZapisane dane gry `%s`, poprawka `%s`.\n\n' "$BAZA" "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          fi
           python3 - <<'PY'
           import json, os, re, subprocess, time
           baza = os.environ['BAZA']
@@ -2863,6 +2880,12 @@ jobs:
           test -s unity-city/mistrzowie-dane-gotowe.txt
           echo 'enabled=true' >> "$GITHUB_OUTPUT"
       - *mm_budget
+      - name: Poprawka kodu gry na zapisanych danych (tylko APK)
+        if: ${{ steps.phases.outputs.saved == 'false' && needs.mm-zapisy.outputs.poprawki != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+          POPRAWKI: ${{ needs.mm-zapisy.outputs.poprawki }}
+        run: python3 -u unity-tools/mistrzowie/ci_tylko_apk.py naloz
       - name: Unity · android
         id: unity_build
         if: ${{ steps.phases.outputs.saved == 'false' }}

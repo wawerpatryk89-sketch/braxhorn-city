@@ -66,6 +66,19 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     // areas farther than it go first, and if it still does not fit it waits (its far copy stands) until the player is at it.
     // The budget itself: a third of the phone's memory (was two fifths - above what this phone gave the game).
     public const int MnoznikPamieci = 4, BudzetLicznik = 1, BudzetMianownik = 3;
+    // 19.12.2026 (owner 20:08: "na minimalnych tych ustawieniach ma działać na mojej Motoroli"; APK #126 closed on his
+    // moto g86 - 8 GB, 7393 MB - at the arena near 2.7 GB, starting on ŚREDNIA with a third: 2464 MB). In the lowest graphics
+    // mode (NISKA, BraxGrafika) the areas get a quarter of the phone's memory: 1848 MB there. Higher modes keep a third.
+    public const int BudzetMianownikNiska = 4;
+    static int mianownik = BudzetMianownik;
+    /// <summary>NISKA (true) → a quarter of the phone's memory for the areas, otherwise a third; called by BraxGrafika
+    /// at the start and on every change of the mode</summary>
+    public static void TrybNiski(bool niski)
+    {
+        mianownik = niski ? BudzetMianownikNiska : BudzetMianownik;
+        if (BudzetMb > 0) BudzetMb = Budzet();      // changed while the areas already run: the new budget at once
+    }
+    static int Budzet() => Mathf.Clamp(SystemInfo.systemMemorySize * BudzetLicznik / mianownik, 1200, 3600);
     public const float ZapasKolejnosci = 20f;
     /// <summary>the memory budget (MB): Unity's reserved memory + the textures may take this much before areas are let go</summary>
     public static int BudzetMb { get; private set; }
@@ -112,7 +125,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     {
         foreach (var o in obszary)
             if (o != null && !string.IsNullOrEmpty(o.scena)) { o.wczytany = SceneManager.GetSceneByName(o.scena).isLoaded; o.waga = BraxContent.SceneBytes(o.scena); }
-        BudzetMb = Mathf.Clamp(SystemInfo.systemMemorySize * BudzetLicznik / BudzetMianownik, 1200, 3600);
+        BudzetMb = Budzet();
         Application.backgroundLoadingPriority = ThreadPriority.High;      // the start: as fast as the phone reads
         var ciezkie = new System.Collections.Generic.List<string>();
         foreach (var o in obszary) if (o != null && o.Ciezki) ciezkie.Add(o.scena + " " + (o.waga / 1048576) + " MB");

@@ -168,7 +168,10 @@ class Straznik(unittest.TestCase):
 
     def test_budget_from_the_phone_and_room_made_first(self):
         # 7.12: a third of the phone's memory (two fifths were above what the owner's phone gave the game)
-        self.assertIn("BudzetMb = Mathf.Clamp(SystemInfo.systemMemorySize * BudzetLicznik / BudzetMianownik, 1200, 3600);", OBSZ)
+        # 19.12.2026: the same formula, its denominator a quarter in NISKA (TrybNiski), a third otherwise
+        self.assertIn("static int Budzet() => Mathf.Clamp(SystemInfo.systemMemorySize * BudzetLicznik / mianownik, 1200, 3600);", OBSZ)
+        self.assertIn("static int mianownik = BudzetMianownik;", OBSZ)
+        self.assertIn("BudzetMb = Budzet();", OBSZ)
         self.assertIn("public const int MnoznikPamieci = 4, BudzetLicznik = 1, BudzetMianownik = 3;", OBSZ)
         self.assertIn("(UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() + (long)Texture.currentTextureMemory) / (1024 * 1024)", OBSZ)
         g = OBSZ[OBSZ.index("if (pelno)"):]

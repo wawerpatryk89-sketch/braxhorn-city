@@ -1,12 +1,14 @@
 using UnityEngine;
 
-// AUTOMATYCZNA JAKOŚĆ GRAFIKI WG TELEFONU (build 14; decyzja właściciela 21:42–21:46: Motorola Edge 60 Pro = WYSOKA,
-// moto g86 = telefon testowy, ŚREDNIA). Wynik = domyślny tryb BraxGrafika, dopóki gracz nie wybierze ręcznie w MENU
-// (wybór ręczny zapamiętany w PlayerPrefs i ma pierwszeństwo).
-//  • Edge 60 Pro (Dimensity 8350, Mali-G615 MC6, 12 GB) i inne mocne: Mali G6xx/G7xx z ≥ 6 rdzeniami, Immortalis, Adreno ≥ 725,
-//    Xclipse, Apple — przy ≥ 7.5 GB RAM → WYSOKA;
-//  • moto g86 (Dimensity 7300, Mali-G615 MC2) → ŚREDNIA;
-//  • < 5 GB RAM → NISKA; każdy inny telefon → ŚREDNIA; komputer → WYSOKA.
+// AUTOMATYCZNA JAKOŚĆ GRAFIKI WG TELEFONU. Wynik = domyślny tryb BraxGrafika, dopóki gracz nie wybierze ręcznie
+// (MENU → USTAWIENIA albo USTAWIENIA na ekranie startowym przed grą; wybór ręczny zapamiętany i ma pierwszeństwo).
+// 19.12.2026 (właściciel 20:08, po APK #126, które przy arenie zamknęło się na jego moto g86 z 8 GB, startując na ŚREDNIEJ:
+// „na minimalnych tych ustawieniach ma działać na mojej Motoroli. Potem czym lepszy telefon, tym wyżej”):
+//  • jego Motorole (moto g86, Edge 60 Pro) → NISKA;
+//  • telefon wyraźnie mocniejszy od nich: flagowa grafika (Adreno ≥ 740, Immortalis, Xclipse ≥ 900, Mali-G7xx z ≥ 7
+//    rdzeniami, Apple) i ≥ 12 GB RAM → ŚREDNIA, a z ≥ 16 GB RAM → WYSOKA;
+//  • każdy inny telefon → NISKA; komputer → WYSOKA.
+// (Do 19.12, build 14: Edge 60 Pro i mocna grafika = WYSOKA, moto g86 i reszta = ŚREDNIA, < 5 GB RAM = NISKA.)
 public static class BraxProfilTelefonu
 {
     static bool policzony; static int tryb; static string powod;
@@ -14,31 +16,43 @@ public static class BraxProfilTelefonu
     public static int Domyslny() { Licz(); return tryb; }
     public static string Powod { get { Licz(); return powod; } }
 
+    // systemMemorySize podaje mniej niż pamięć z pudełka: 8 GB ≈ 7393 MB (moto g86), 12 GB ≈ 11 200 MB, 16 GB ≈ 15 000 MB
+    public const int Ram12Gb = 11000, Ram16Gb = 15000;
+
     static void Licz()
     {
         if (policzony) return;
         policzony = true;
         if (!Application.isMobilePlatform) { tryb = 2; powod = "komputer"; return; }
-        string model = (SystemInfo.deviceModel ?? "").ToLowerInvariant();
-        string gpu = (SystemInfo.graphicsDeviceName ?? "").ToLowerInvariant();
-        int ram = SystemInfo.systemMemorySize;
-        if (model.Contains("edge 60 pro") || model.Contains("edge60 pro") || model.Contains("edge 60pro")) { tryb = 2; powod = "Motorola Edge 60 Pro"; return; }
-        if (model.Contains("g86")) { tryb = 1; powod = "moto g86"; return; }
-        if (ram > 0 && ram < 5000) { tryb = 0; powod = "mało pamięci (" + ram + " MB)"; return; }
-        if (ram >= 7500 && MocneGpu(gpu)) { tryb = 2; powod = "mocna grafika: " + SystemInfo.graphicsDeviceName; return; }
-        tryb = 1; powod = SystemInfo.graphicsDeviceName;
+        tryb = Wybierz(SystemInfo.deviceModel, SystemInfo.graphicsDeviceName, SystemInfo.systemMemorySize, out powod);
     }
 
-    // „mali-g615 mc6”, „mali-g715 mc7”, „immortalis-g720 mc12”, „adreno (tm) 740”, „xclipse 940”, „apple a18 gpu”
-    static bool MocneGpu(string g)
+    /// <summary>tryb domyślny telefonu: 0 = NISKA, 1 = ŚREDNIA, 2 = WYSOKA</summary>
+    public static int Wybierz(string deviceModel, string graphicsDeviceName, int ram, out string dlaczego)
     {
-        if (g.Contains("immortalis") || g.Contains("xclipse") || g.Contains("apple")) return true;
+        string model = (deviceModel ?? "").ToLowerInvariant();
+        string gpu = (graphicsDeviceName ?? "").ToLowerInvariant();
+        if (model.Contains("g86") || model.Contains("edge 60 pro") || model.Contains("edge60 pro") || model.Contains("edge 60pro"))
+        { dlaczego = "Motorola właściciela — minimum"; return 0; }
+        if (FlagowaGrafika(gpu) && ram >= Ram16Gb) { dlaczego = "flagowy telefon: " + graphicsDeviceName + " · RAM " + ram + " MB"; return 2; }
+        if (FlagowaGrafika(gpu) && ram >= Ram12Gb) { dlaczego = "mocny telefon: " + graphicsDeviceName + " · RAM " + ram + " MB"; return 1; }
+        dlaczego = "minimum: " + graphicsDeviceName + " · RAM " + ram + " MB";
+        return 0;
+    }
+
+    // „mali-g615 mc6” (Edge 60 Pro) to NIE flagowa; „mali-g715 mc7”, „immortalis-g720 mc12”, „adreno (tm) 740”, „xclipse 940”,
+    // „apple a18 gpu” — flagowe. Xclipse 5xx (Exynos 1480) to średnia półka.
+    public static bool FlagowaGrafika(string g)
+    {
+        g = (g ?? "").ToLowerInvariant();
+        if (g.Contains("immortalis") || g.Contains("apple")) return true;
+        if (g.Contains("xclipse")) return Liczba(g, "xclipse") >= 900;
         if (g.Contains("mali-g"))
         {
             int mc = Liczba(g, "mc"), seria = Liczba(g, "mali-g");
-            return seria >= 610 && mc >= 6;
+            return seria >= 700 && mc >= 7;
         }
-        if (g.Contains("adreno")) return Liczba(g, "adreno") >= 725 || Liczba(g, ")") >= 725;
+        if (g.Contains("adreno")) return Liczba(g, "adreno") >= 740 || Liczba(g, ")") >= 740;
         return false;
     }
 

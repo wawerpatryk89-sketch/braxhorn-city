@@ -3,8 +3,10 @@ using UnityEngine.SceneManagement;
 
 // BRAXHORN — 3 tryby grafiki dla całej gry (decyzja właściciela 31.10, 18:35): NISKA / ŚREDNIA / WYSOKA.
 // Wybór w menu (BraxTouchControls) albo klawisz F1/F2/F3 na komputerze; zapamiętany (PlayerPrefs).
-// Domyślnie (build 14): wg telefonu — BraxProfilTelefonu (Edge 60 Pro / mocna grafika → WYSOKA, moto g86 → ŚREDNIA,
-// < 5 GB RAM → NISKA), komputer → WYSOKA. Wybór ręczny z MENU → USTAWIENIA ma pierwszeństwo (zapamiętany).
+// Domyślnie wg telefonu — BraxProfilTelefonu (19.12.2026, właściciel: „na minimalnych ustawieniach ma działać na mojej
+// Motoroli, potem czym lepszy telefon, tym wyżej”: jego Motorole i zwykłe telefony → NISKA, wyraźnie mocniejsze wyżej),
+// komputer → WYSOKA. Wybór ręczny (MENU → USTAWIENIA albo USTAWIENIA przed grą) ma pierwszeństwo (zapamiętany).
+// NISKA ustawia też ostrzejszy budżet pamięci doczytywanych obszarów Mistrzów (BraxChampionsObszary.TrybNiski).
 // Każdy tryb ustawia naraz: cienie (jakość, zasięg, kaskady), wygładzanie krawędzi, LOD (lodBias = jak daleko
 // modele trzymają pełny detal), tekstury (pełne / połowa), rozdzielczość renderu na telefonie, limit klatek,
 // zasięg kamery, zasięg trawy 3D na osiedlu. Stosowane po każdym wczytaniu sceny (miasto ↔ osiedle), bo gracz
@@ -17,8 +19,9 @@ public sealed class BraxGrafika : MonoBehaviour
     public enum Tryb { Niska = 0, Srednia = 1, Wysoka = 2 }
     public static Tryb Aktualny { get; private set; } = Tryb.Srednia;
     public static readonly string[] Nazwy = { "NISKA", "ŚREDNIA", "WYSOKA" };
-    // build 14: nowy klucz — automatyczny tryb wg telefonu (BraxProfilTelefonu) zaczyna od zera, zapamiętany jest tylko wybór ręczny z MENU
-    const string Klucz = "braxhorn_grafika_b14";
+    // build 14: nowy klucz — automatyczny tryb wg telefonu (BraxProfilTelefonu) zaczyna od zera, zapamiętany jest tylko wybór ręczny z MENU.
+    // 19.12.2026: znowu nowy klucz — wcześniejszy wybór ręczny (np. WYSOKA) nie może przykryć minimum na telefonie właściciela.
+    const string Klucz = "braxhorn_grafika_b19";
     public static bool Reczny { get; private set; }   // true = gracz wybrał w MENU (zapamiętane), false = automatycznie wg telefonu
     static BraxGrafika inst;
     static int natW, natH;
@@ -49,6 +52,7 @@ public sealed class BraxGrafika : MonoBehaviour
         try { t = PlayerPrefs.GetInt(Klucz, -1); } catch { }
         Reczny = t >= 0;
         Aktualny = (Tryb)Mathf.Clamp(Reczny ? t : domyslny, 0, 2);
+        BraxChampionsObszary.TrybNiski(Aktualny == Tryb.Niska);
         Debug.Log("BRAXHORN_UI grafika: " + Nazwy[(int)Aktualny] + (Reczny ? " (wybór ręczny)" : " (automatycznie: " + BraxProfilTelefonu.Powod + ")") +
                   " · " + SystemInfo.deviceModel + " · " + SystemInfo.graphicsDeviceName + " · RAM " + SystemInfo.systemMemorySize + " MB");
         SceneManager.sceneLoaded += (s, m) => doZastosowania = 2;
@@ -58,6 +62,7 @@ public sealed class BraxGrafika : MonoBehaviour
     public static void Ustaw(Tryb t)
     {
         Aktualny = t; Reczny = true;
+        BraxChampionsObszary.TrybNiski(t == Tryb.Niska);
         try { PlayerPrefs.SetInt(Klucz, (int)t); PlayerPrefs.Save(); } catch { }
         rozdzielczoscUstawiona = false;
         if (inst) { inst.doZastosowania = 2; inst.Zastosuj(); }
