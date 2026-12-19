@@ -46,6 +46,21 @@ public sealed partial class BraxObozTrener
 
     string KluczPrzyjazdu => "oboz.przyjazd." + BraxObozPlan.Oboz;
     bool PrzyjazdPotrzebny => BraxObozPlan.Dzien == 1 && !BraxObozPlan.PoranekZakonczony && PlayerPrefs.GetInt(KluczPrzyjazdu, 0) == 0;
+    bool zapisSprawdzony;
+
+    // Tylko przy pierwszym dniu po wczytaniu: zapis dnia 1 sprzed wersji z autokarem (po odprawie,
+    // bez filmu) raz wraca do poranka, żeby właściciel zobaczył przyjazd. Nigdy w trakcie gry.
+    void CofnijDoPrzyjazdu()
+    {
+        if (zapisSprawdzony) return;
+        zapisSprawdzony = true;
+        string klucz = "oboz.przyjazd.cofniety." + BraxObozPlan.Oboz;
+        if (BraxObozPlan.Dzien != 1 || !BraxObozPlan.PoranekZakonczony || BraxObozPlan.TablicaPrzyjeta ||
+            PlayerPrefs.GetInt(KluczPrzyjazdu, 0) != 0 || PlayerPrefs.GetInt(klucz, 0) != 0) return;
+        PlayerPrefs.SetInt(klucz, 1);
+        if (BraxObozPlan.CofnijPoranekDoPrzyjazdu()) Debug.Log("OBOZ_PRZYJAZD zapis dnia 1 wraca do przyjazdu autokaru");
+        PlayerPrefs.Save();
+    }
     public bool FilmPrzyjazdu => scenaDnia == Scena.Przyjazd || scenaDnia == Scena.Wysiadanie || scenaDnia == Scena.Powitanie ||
         scenaDnia == Scena.DoDomkowZTorbami || scenaDnia == Scena.WDomkuPoPrzyjezdzie;
 

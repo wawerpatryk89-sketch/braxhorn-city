@@ -399,6 +399,7 @@ public sealed partial class BraxObozTrener
     {
         ZwolnijDzien();LigaDnia.ZatrzymajZajecia();
         rozmowy.Przerwij();PrzerwijStareGlosy();
+        CofnijDoPrzyjazdu();
         aktywnyDzien=BraxObozPlan.Dzien;aktywnyOboz=BraxObozPlan.Oboz;
         dzienZbiorki=aktywnyDzien;obozZbiorki=aktywnyOboz;
         odprawaLigi=tarczeLigi=pochwaloneZadania=zamknietyDzien=false;

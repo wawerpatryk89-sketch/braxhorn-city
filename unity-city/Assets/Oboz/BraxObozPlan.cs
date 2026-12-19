@@ -321,6 +321,18 @@ public static class BraxObozPlan
         if (PoranekZakonczony) return false;
         D.poranekZakonczony = true; Zapisz(true); return true;
     }
+    // Właściciel 18.12: obóz zaczyna się od przyjazdu autokaru. Zapis dnia 1 z wcześniejszej wersji
+    // (odprawa za nami, dzień nieprzyjęty) raz wraca przed odprawę; wyniki zadań zostają, stan sprzed
+    // zmiany zostaje w osobnej kopii.
+    internal const string KopiaPrzedPrzyjazdem = "braxhorn_oboz_plan_przed_przyjazdem_20261219";
+    public static bool CofnijPoranekDoPrzyjazdu()
+    {
+        if (blokadaZapisu || Dzien != 1 || !PoranekZakonczony || TablicaPrzyjeta) return false;
+        string raw = PlayerPrefs.GetString(Klucz, "");
+        if (!string.IsNullOrEmpty(raw) && string.IsNullOrEmpty(PlayerPrefs.GetString(KopiaPrzedPrzyjazdem, "")))
+            PlayerPrefs.SetString(KopiaPrzedPrzyjazdem, raw);
+        D.poranekZakonczony = false; Zapisz(true); return true;
+    }
     public static bool ZatwierdzDzien()
     {
         if (!TablicaCzeka) return false;
