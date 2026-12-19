@@ -13,11 +13,14 @@ public sealed class BraxObozKadr
     Vector3 direction,centre;
     float distance;
     bool ready,warned;
+    // Właściciel 19.12 (nagrania z APK #94): „trzęsie się obraz”. Środek kadru brał każde podbicie kroku, a kierunek
+    // każde drgnięcie obrotu idącej postaci. Pion środka i żądany kierunek są wygładzane (0,35 s i 0,5 s).
+    Vector3 gladkiKierunek; float gladkiPion; bool maGladkie;
     public bool PelnyKadr {get;private set;}
     public bool BrakMiejsca {get;private set;}
     public float WymaganyDystans {get;private set;}
     public float DostepnyDystans {get;private set;}
-    public void Reset(){ready=false;warned=false;PelnyKadr=false;BrakMiejsca=false;}
+    public void Reset(){ready=false;warned=false;PelnyKadr=false;BrakMiejsca=false;maGladkie=false;}
 
     static Vector3 Corner(Bounds b,int i)=>b.center+new Vector3((i&1)==0?-b.extents.x:b.extents.x,
         (i&2)==0?-b.extents.y:b.extents.y,(i&4)==0?-b.extents.z:b.extents.z);
@@ -132,6 +135,13 @@ public sealed class BraxObozKadr
         var window=ViewportForGui(usableGui??UsableGui(player),cam.pixelRect,Screen.height,fill);
         if(window.width<=0f||window.height<=0f){PelnyKadr=false;BrakMiejsca=true;return;}
         Vector3 focus=bounds.center;
+        if(!ready||!maGladkie){gladkiPion=focus.y;gladkiKierunek=preferred.normalized;maGladkie=true;}
+        else
+        {
+            gladkiPion=Mathf.Lerp(gladkiPion,focus.y,1f-Mathf.Exp(-dt/.35f));
+            gladkiKierunek=Vector3.Slerp(gladkiKierunek,preferred.normalized,1f-Mathf.Exp(-dt/.5f));
+        }
+        focus.y=gladkiPion;preferred=gladkiKierunek;
         centre=ready?focus+Vector3.ClampMagnitude(Vector3.Lerp(centre,focus,1f-Mathf.Exp(-10f*dt))-focus,.13f*K):focus;
         Vector3 desired=preferred.normalized,selected=desired;
         Vector3 reference=ready?direction:desired;

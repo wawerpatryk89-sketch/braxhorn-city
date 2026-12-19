@@ -414,6 +414,8 @@ public sealed partial class BraxObozTrener
         {
             // Dzień 1 obozu zaczyna przyjazd autokaru; dni 2–7 pobudka o 5:00 (właściciel 18.12).
             if(PrzyjazdPotrzebny&&RozpocznijPrzyjazd()){KameraDnia();return true;}
+            // Po przyjeździe (także po wczytaniu albo cięciu filmu) dzień 1 idzie od zbiórki — bez budzika o 5:00.
+            if(BraxObozPlan.Dzien==1&&Przyjechali&&WznowPoPrzyjezdzie()){KameraDnia();return true;}
             if(!LigaDnia.PrzejmijSceneDnia())return false;
             foreach(var b in lozkaDnia)Rezerwuj(b.miejsce);
             LigaDnia.Spij(lozkaDnia,1f,0f,true);poraDnia.Ustaw(5f,0f);Etap(Scena.SenPoranny);
@@ -1370,7 +1372,7 @@ public sealed partial class BraxObozTrener
     void KameraDnia()
     {
         if(!gracz.view||UjecieDomku())return;
-        if(scenaDnia==Scena.Przyjazd||scenaDnia==Scena.Wysiadanie||scenaDnia==Scena.Powitanie){KameraPrzyjazdu();return;}
+        if(KameraPrzyjazduAktywna){KameraPrzyjazdu();return;}
         if(FilmOdprawy){KameraOdprawy();return;}
         if((scenaDnia==Scena.DoDomkow||scenaDnia==Scena.DoDomkowZTorbami||scenaDnia==Scena.WDomkuPoPrzyjezdzie||
             scenaDnia==Scena.Zasypianie)&&KameraNocy())return;

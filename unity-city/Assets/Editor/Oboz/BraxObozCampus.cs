@@ -243,6 +243,7 @@ public static partial class BraxObozEnvironment
     {
         var t=Group("Dojazd i plac autobusowy",root,Vector3.zero);
         TrackClippedRoad(t);
+        DrogaZaBrama(t);
         PerspectiveRoadToPanorama(t);
         // Turning forecourt: outer radius 18 m, island radius 6 m; the design
         // envelope is a 12 x 2.6 m coach, not a claim of a tested driving model.
@@ -293,6 +294,21 @@ public static partial class BraxObozEnvironment
             Group("Łuk "+i,route,P(Mathf.Sin(a)*12,0,-94+Mathf.Cos(a)*12));
         }
     }
+    // Właściciel 19.12 (film przyjazdu): „trzeba zrobić teren … od momentu, gdzie autobus jedzie”. Fizyczna droga
+    // dojazdowa za bramą przez nowy teren dojazdu (BraxObozEnvironment.WzgorzaDojazdu: płaski pas |x| < 13 m):
+    // ten sam asfalt i ta sama wysokość co odcinek przy bramie, 7 m jezdni i po 1,6 m żwirowego pobocza
+    // opadającego do łąki. Gracz nadal nie wychodzi poza ogrodzenie — to tło filmu i widok zza płotu.
+    static void DrogaZaBrama(Transform parent)
+    {
+        const float z0=-340f,z1=-139f;
+        PolygonVolume(parent,"Droga dojazdowa — od lasu do bramy",RectanglePolygon(-3.5f,3.5f,z0,z1),
+            TrackSurfaceY+.0005f,p=>TrackSurfaceY+.0015f,campusAsphalt,true);
+        PolygonVolume(parent,"Lewe żwirowe pobocze drogi dojazdowej",RectanglePolygon(-5.1f,-3.5f,z0,z1),
+            -.05f,p=>Mathf.Lerp(TrackSurfaceY-.004f,.012f,Mathf.InverseLerp(-3.5f,-5.1f,p.x)),gravel,false);
+        PolygonVolume(parent,"Prawe żwirowe pobocze drogi dojazdowej",RectanglePolygon(3.5f,5.1f,z0,z1),
+            -.05f,p=>Mathf.Lerp(TrackSurfaceY-.004f,.012f,Mathf.InverseLerp(3.5f,5.1f,p.x)),gravel,false);
+        Debug.Log("BRAXHORN_OBOZ_DOJAZD droga za bramą z=-340..-139 m, jezdnia 7 m, pobocza 1,6 m, teren dojazdu 200 m");
+    }
     static void PerspectiveRoadToPanorama(Transform parent)
     {
         // WŁAŚCICIEL 7.11: panorama Montorfano zostaje, ale granica terenu nie może
@@ -312,7 +328,8 @@ public static partial class BraxObozEnvironment
             renderer.shadowCastingMode=ShadowCastingMode.Off;renderer.receiveShadows=true;
             return go;
         }
-        const float nearZ=-139f,farZ=-218f;
+        // Od końca terenu dojazdu (z = −340) dalej w panoramę; wcześniej zaczynało się zaraz za bramą.
+        const float nearZ=-340f,farZ=-430f;
         const float nearY=TrackSurfaceY+.0015f,farY=-1.55f;
         Strip("Perspektywa drogi -> panorama — bez collidera",
             new Vector3(-3.5f,nearY,nearZ),new Vector3(3.5f,nearY,nearZ),

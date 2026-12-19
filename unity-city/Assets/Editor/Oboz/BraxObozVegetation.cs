@@ -69,6 +69,8 @@ public static class BraxObozVegetation
             // Nie zmienia gotowych postaci i nie zasłania drogi/dojazdu.
             int fenceTrees=AddFenceWoodland(forest,prototypes);
             placedTrees+=fenceTrees;
+            int approachTrees=AddApproachWoodland(forest,prototypes);
+            placedTrees+=approachTrees;
             placedTrees+=BraxObozAuthorizedTrees.Plant(forest,prototypes,namedTrees);
             // 01.12 (właściciel 20:13, filmy z APK 5e822b1): „te kępy trawy… wypierdol, ich nie chcę”.
             // Kępy Grass Medium WYŁĄCZONE w całym obozie (także na wyspie ronda). Pomiar z CI:
@@ -76,7 +78,7 @@ public static class BraxObozVegetation
             // tysiące kęp naraz to miliony wierzchołków na klatkę (główna przyczyna zamulania przy płocie)
             // i doskakiwanie kęp przy ruchu kamery. Trawnik zostaje jako tekstura: zielony kanał podłoża
             // przy płocie (Terrain, lawn) i PBR Grass001 na wyspie ronda.
-            Debug.Log("BRAXHORN_OBOZ las: drzewa="+placedTrees+" pas_zewnetrzny="+fenceTrees+
+            Debug.Log("BRAXHORN_OBOZ las: drzewa="+placedTrees+" pas_zewnetrzny="+fenceTrees+" las_dojazdu="+approachTrees+
                 " rozsiane_kępy=0 kępy_ronda=0 trawa=tekstura_podłoża");
         }
         finally
@@ -84,6 +86,36 @@ public static class BraxObozVegetation
             foreach(var p in prototypes)if(p)Object.DestroyImmediate(p);
             BraxObozTreePlacement.Write();
         }
+    }
+    // Właściciel 19.12: teren dojazdu za bramą (z −340…−146) — las kępami po obu stronach drogi, gęściej przy drodze
+    // i na grzbiecie zamykającym koniec terenu; polany między kępami. Te same źródłowe jodły i sadzonki co przy płocie.
+    static int AddApproachWoodland(Transform forest,GameObject[] prototypes)
+    {
+        if(prototypes == null || prototypes.Length < BraxObozAuthorizedTrees.LegacyCount)
+            throw new InvalidOperationException("Brak sześciu źródłowych wariantów drzew obozu");
+        int placed=0;
+        for(int i=0;i<520&&placed<150;i++)
+        {
+            uint seed=unchecked((uint)(i+311)*2654435761u);
+            seed^=seed>>15;seed=unchecked(seed*2246822519u);seed^=seed>>13;
+            float r1=(seed&1023u)/1023f,r2=((seed>>10)&1023u)/1023f,r3=((seed>>20)&255u)/255f;
+            float side=(i&1)==0?-1f:1f;
+            float ax=15f+112f*Mathf.Pow(r1,1.35f);
+            float x=side*ax,z=-146f-192f*r2;
+            if(x>118f||Mathf.Abs(x)>134f||z<-338f)continue;   // wschodni strumień i krawędź terenu
+            float kepa=Mathf.PerlinNoise(x*.03f+71f,z*.03f+13f);
+            bool skraj=ax<34f||z<-292f;
+            if(kepa<(skraj?.38f:.5f))continue;
+            int prototypeIndex=(int)((seed>>8)%(uint)BraxObozAuthorizedTrees.LegacyCount);
+            var tree=Object.Instantiate(prototypes[prototypeIndex],forest);
+            tree.name=prototypes[prototypeIndex].name+" — las przy drodze dojazdowej";
+            tree.transform.localPosition=new Vector3(x,0,z)*K;
+            tree.transform.localRotation=Quaternion.Euler(0,(seed%359u),0);
+            tree.transform.localScale=Vector3.one*((.8f+r3*.45f)*K);
+            BraxObozTreePlacement.Place(tree.transform);
+            placed++;
+        }
+        return placed;
     }
     // Istniejący layout lasu pochodził ze starego prostokąta. Po redukcji
     // działki tylko część oryginalnych pozycji leży blisko nowego płotu.

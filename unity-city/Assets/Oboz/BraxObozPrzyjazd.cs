@@ -2,22 +2,26 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// OBÓZ — PRZYJAZD AUTOKARU, dzień 1 (właściciel 18.12.2026): „od filmu ma się zaczynać … autokar wjeżdża na obóz,
-// oni się wypakowują, trener ich wita … każdemu przydział, gdzie idzie do domku … żeby wszystko miało ręce i nogi”.
-// Dni 2–7 zaczynają się pobudką (budzik 5:00), każdy dzień kończy ognisko — bez zmian.
-//
-// Trasa autokaru, czasy i kadry przeniesione z próbnego filmu 13.12 (gałąź preview/oboz-arrival-film-20261213,
-// ArrivalDirector: dojazd −164 → −134, brama, łuki r = 9 m i 10 m, zatoka x = 21). W grze jedzie PRAWDZIWY
-// zaparkowany BX 10006 z tej sceny i staje dokładnie w swojej zatoce (ta sama poza co po wczytaniu).
-// Zawodnicy wysiadają przednimi drzwiami z torbami na plecach, ustawiają się przed trenerem (dwa szeregi po 5,
-// jak w filmie: rzędy co 1,25 m), trener wita i przydziela domki głosem, bez napisów. Potem grupa idzie
-// zwykłą drogą do swoich łóżek (DrogaDoDomkow), zostawia torby i zaczyna się zwykła zbiórka i odprawa.
-// Gdy czegoś brakuje (autokar, drzwi, miejsce przed trenerem), dzień zaczyna się jak dotąd — bez filmu, bez błędu gry.
+// OBÓZ — PRZYJAZD AUTOKARU, dzień 1.
+// Właściciel 18.12.2026: „od filmu ma się zaczynać … autokar wjeżdża na obóz, oni się wypakowują, trener ich wita …
+// każdemu przydział, gdzie idzie do domku … żeby wszystko miało ręce i nogi”. Dni 2–7 zaczynają się pobudką o 5:00.
+// Właściciel 19.12 (nagrania z APK #94): „terenu nie ma … autobus jedzie pusty … wysiadają chuj wie skąd … torby
+// znikają nagle … trzęsie się obraz … żadnych dźwięków”. Dlatego teraz:
+//  • autokar wyjeżdża zza lasu na prawdziwym terenie dojazdu (BraxObozEnvironment.WzgorzaDojazdu) i jedzie do bramy;
+//  • prowadzi go trener (siedzi za kierownicą), zawodnicy stoją w przejściu z torbami i widać ich w oknach;
+//  • na postoju trener wysiada pierwszy i wita każdego przy drzwiach, zawodnicy idą przejściem do drzwi i schodzą;
+//  • torby niosą w ręce, a przy domkach zostawiają pod łóżkiem — zostają tam do końca obozu;
+//  • kamera: ujęcia z góry ustalone, wygładzone, sprawdzane promieniem (słup, wiata, ściana → inny kąt);
+//  • dźwięk: silnik, hamulec, syk drzwi; w całym obozie tło (wiatr i ptaki);
+//  • nic nie przerywa filmu napisem: przy kłopocie cięcie przez czerń i dalej zbiórka; pierwszego dnia po
+//    przyjeździe nigdy nie ma budzika.
 public sealed partial class BraxObozTrener
 {
     const string AutobusNazwa = "BRAXHORN BX 10006 — zatoka obozu";
-    const float JazdaDo = 24f, DrzwiOd = 24.2f, DrzwiCzas = 1.6f, WysiadanieOd = 26.2f, OdstepWysiadania = 1.3f;
+    const float StartZ = -205f, BramaZ = -134f, DojazdDo = 12f, BramaDo = 16f, JazdaDo = 28f;
+    const float DrzwiOd = 28.2f, DrzwiCzas = 1.6f, WstajeOd = 28.7f, OdstepWysiadania = 1.35f;
     const float TrasaDlugosc = 21f + 9f * Mathf.PI * .5f + 2f + 10f * Mathf.PI * .5f + 2f;
+    const float CiecieDomkowPo = 14f, LimitDomkow = 80f;
     static readonly Vector3 PunktPrzywitania = new Vector3(26f, 0f, -81f);
 
     Transform autobus, drzwiA, drzwiB;
@@ -26,26 +30,30 @@ public sealed partial class BraxObozTrener
     readonly List<Quaternion> kolaSpoczynek = new List<Quaternion>();
     readonly List<bool> kolaPrzednie = new List<bool>();
     Collider[] kolizjeAutobusu = Array.Empty<Collider>();
-    Vector3 autobusPostoj, autobusOdSrodka, srodekPostoju, progLokalnie;
+    Vector3 autobusPostoj, autobusOdSrodka, srodekPostoju, srodekLokalnie, progLokalnie;
     Quaternion autobusObrot;
-    float czasFilmuPrzyjazdu, wysokoscAutobusu;
+    float czasFilmuPrzyjazdu, wysokoscAutobusu, podlogaAutobusu, ostatniDystans, predkoscAutokaru;
     bool autobusJedzie;
-    Vector3 zejscieZAutobusu, wyjscieNaChodnik, kierunekWyjscia;
+    Vector3 zejscieZAutobusu, wyjscieNaChodnik, kierunekWyjscia, progPodloga, drzwiWewnatrz, miejscePrzyDrzwiach;
     readonly Vector3[] miejscaPrzywitania = new Vector3[BraxLigaTabela.Limit];
     readonly Quaternion[] obrotyPrzywitania = new Quaternion[BraxLigaTabela.Limit];
-    readonly int[] etapWysiadania = new int[BraxLigaTabela.Limit];  // 0 w autokarze, 1 na chodniku, 2 idzie, 3 stoi
-    Renderer[][] widocznoscAktorow;
-    bool[][] widoczneWczesniej;
+    readonly Vector3[] wAutokarze = new Vector3[BraxLigaTabela.Limit];      // lokalnie w autokarze
+    readonly Quaternion[] obrotWAutokarze = new Quaternion[BraxLigaTabela.Limit];
+    readonly int[] etapWysiadania = new int[BraxLigaTabela.Limit];  // 0 w autokarze, 1..5 kolejne punkty drogi, 6 stoi w szeregu
     readonly GameObject[] torbyPrzyjazdu = new GameObject[BraxLigaTabela.Limit];
     readonly bool[] torbaOdlozona = new bool[BraxLigaTabela.Limit];
     readonly List<string> mowaPrzyjazdu = new List<string>();
-    int kwestiaPrzyjazdu;
+    int kwestiaPrzyjazdu, przywitanych;
     float kwestiaPrzyjazduDo;
     BraxObozSlidingGate[] bramyObozu = Array.Empty<BraxObozSlidingGate>();
     Material[] materialyTorby;
+    bool ciecieDomkow, wDomkuBezDrogi, sprawdzonoTorby;
+    float czasPoCieciu, sprawdzTorbyPo;
+    Action poZaciemnieniu; bool rozjasnij;
 
     string KluczPrzyjazdu => "oboz.przyjazd." + BraxObozPlan.Oboz;
-    bool PrzyjazdPotrzebny => BraxObozPlan.Dzien == 1 && !BraxObozPlan.PoranekZakonczony && PlayerPrefs.GetInt(KluczPrzyjazdu, 0) == 0;
+    bool Przyjechali => PlayerPrefs.GetInt(KluczPrzyjazdu, 0) != 0;
+    bool PrzyjazdPotrzebny => BraxObozPlan.Dzien == 1 && !BraxObozPlan.PoranekZakonczony && !Przyjechali;
     bool zapisSprawdzony;
 
     // Tylko przy pierwszym dniu po wczytaniu: zapis dnia 1 sprzed wersji z autokarem (po odprawie,
@@ -56,21 +64,23 @@ public sealed partial class BraxObozTrener
         zapisSprawdzony = true;
         string klucz = "oboz.przyjazd.cofniety." + BraxObozPlan.Oboz;
         if (BraxObozPlan.Dzien != 1 || !BraxObozPlan.PoranekZakonczony || BraxObozPlan.TablicaPrzyjeta ||
-            PlayerPrefs.GetInt(KluczPrzyjazdu, 0) != 0 || PlayerPrefs.GetInt(klucz, 0) != 0) return;
+            Przyjechali || PlayerPrefs.GetInt(klucz, 0) != 0) return;
         PlayerPrefs.SetInt(klucz, 1);
         if (BraxObozPlan.CofnijPoranekDoPrzyjazdu()) Debug.Log("OBOZ_PRZYJAZD zapis dnia 1 wraca do przyjazdu autokaru");
         PlayerPrefs.Save();
     }
     public bool FilmPrzyjazdu => scenaDnia == Scena.Przyjazd || scenaDnia == Scena.Wysiadanie || scenaDnia == Scena.Powitanie ||
         scenaDnia == Scena.DoDomkowZTorbami || scenaDnia == Scena.WDomkuPoPrzyjezdzie;
+    bool KameraPrzyjazduAktywna => scenaDnia == Scena.Przyjazd || scenaDnia == Scena.Wysiadanie || scenaDnia == Scena.Powitanie ||
+        scenaDnia == Scena.DoDomkowZTorbami && !ciecieDomkow;
 
     static float Gladko(float x) { x = Mathf.Clamp01(x); return x * x * (3f - 2f * x); }
 
-    // Ten sam układ co ArrivalDirector.Route (metry obozu, przed mnożeniem przez K).
+    // Trasa po bramie (metry obozu, przed mnożeniem przez K): łuki r = 9 m i 10 m do zatoki x = 21.
     static void TrasaAutokaru(float d, out Vector3 at, out float yaw, out float krzywizna)
     {
         d = Mathf.Clamp(d, 0f, TrasaDlugosc);
-        at = new Vector3(0f, 0f, -134f); yaw = 0f; krzywizna = 0f;
+        at = new Vector3(0f, 0f, BramaZ); yaw = 0f; krzywizna = 0f;
         if (d <= 21f) { at.z += d; return; }
         d -= 21f;
         float luk1 = 9f * Mathf.PI * .5f;
@@ -94,18 +104,22 @@ public sealed partial class BraxObozTrener
         at = new Vector3(21f, 0f, -94f + Mathf.Min(d, 2f));
     }
 
+    // ---------------- autokar ----------------
     bool ZnajdzAutobus()
     {
         var go = GameObject.Find(AutobusNazwa);
         if (!go) { Debug.LogWarning("OBOZ_PRZYJAZD brak autokaru w scenie — dzień bez filmu"); return false; }
         autobus = go.transform;
         drzwiA = drzwiB = null; kolaAutobusu.Clear(); kolaSpoczynek.Clear(); kolaPrzednie.Clear();
+        Transform fotel = null; var siedzenia = new List<Transform>();
         foreach (var t in autobus.GetComponentsInChildren<Transform>(true))
         {
             if (t.name == "Door Front A") drzwiA = t;
             else if (t.name == "Door Front B") drzwiB = t;
             else if (t.name == "Wheel FL" || t.name == "Wheel FR" || t.name == "Wheel RL" || t.name == "Wheel RR")
             { kolaAutobusu.Add(t); kolaSpoczynek.Add(t.localRotation); kolaPrzednie.Add(t.name[6] == 'F'); }
+            else if (t.name.StartsWith("Driver seat", StringComparison.Ordinal)) fotel = fotel ? fotel : t;
+            else if (t.name.StartsWith("Seat ", StringComparison.Ordinal)) siedzenia.Add(t);
         }
         var rs = autobus.GetComponentsInChildren<Renderer>(true);
         if (!drzwiA || !drzwiB || rs.Length == 0) { Debug.LogWarning("OBOZ_PRZYJAZD autokar bez drzwi — dzień bez filmu"); return false; }
@@ -114,42 +128,106 @@ public sealed partial class BraxObozTrener
         srodekPostoju = b.center; wysokoscAutobusu = b.min.y;
         drzwiAZamkniete = drzwiA.localRotation; drzwiBZamkniete = drzwiB.localRotation;
         var prog = (drzwiA.position + drzwiB.position) * .5f;
-        // Przód autokaru musi patrzeć na +Z (jak w filmie i w BraxObozParkedBus), drzwi po stronie chodnika (+X).
+        // Przód autokaru musi patrzeć na +Z (jak w BraxObozParkedBus), drzwi po stronie chodnika (+X).
         if (prog.z < srodekPostoju.z || prog.x < srodekPostoju.x + .5f * K)
         { Debug.LogWarning("OBOZ_PRZYJAZD nieoczekiwany kierunek autokaru — dzień bez filmu"); return false; }
         autobusOdSrodka = autobusPostoj - srodekPostoju;
+        srodekLokalnie = autobus.InverseTransformPoint(srodekPostoju);
         progLokalnie = autobus.InverseTransformPoint(prog);
         kolizjeAutobusu = autobus.GetComponentsInChildren<Collider>(true);
         bramyObozu = FindObjectsByType<BraxObozSlidingGate>(FindObjectsSortMode.None);
+        UstawPasazerow(siedzenia, fotel, prog);
         return true;
+    }
+
+    // Podłoga i przejście liczone z prawdziwych siedzeń modelu (33 „Seat …”) przy stojącym autokarze.
+    float podlogaKierowcy; Vector3 biodraKierowcy, wstanieKierowcy; bool maFotel;
+    void UstawPasazerow(List<Transform> siedzenia, Transform fotel, Vector3 prog)
+    {
+        var przod = Vector3.forward; var bok = Vector3.right;   // postój: przód +Z, drzwi +X
+        float srodekX = srodekPostoju.x, srodekZ = srodekPostoju.z;
+        var lewe = new List<float>(); var prawe = new List<float>();
+        var dno = new List<Vector2>();   // (wzdłuż, wysokość dna siedzenia)
+        foreach (var s in siedzenia)
+        {
+            var r = s.GetComponentsInChildren<Renderer>(true);
+            Bounds sb; if (r.Length > 0) { sb = r[0].bounds; for (int i = 1; i < r.Length; i++) sb.Encapsulate(r[i].bounds); }
+            else sb = new Bounds(s.position, Vector3.one * .4f * K);
+            float wbok = sb.center.x - srodekX;
+            (wbok < 0f ? lewe : prawe).Add(wbok);
+            dno.Add(new Vector2(sb.center.z - srodekZ, sb.min.y));
+        }
+        float przejscie = 0f;
+        if (lewe.Count > 0 && prawe.Count > 0)
+        {
+            float maxL = float.NegativeInfinity, minP = float.PositiveInfinity;
+            foreach (var v in lewe) maxL = Mathf.Max(maxL, v); foreach (var v in prawe) minP = Mathf.Min(minP, v);
+            przejscie = (maxL + minP) * .5f;
+        }
+        float minDno = float.PositiveInfinity; foreach (var d in dno) minDno = Mathf.Min(minDno, d.y);
+        if (float.IsInfinity(minDno)) minDno = wysokoscAutobusu + .34f * K;
+        podlogaAutobusu = minDno;
+        float drzwiWzdluz = prog.z - srodekZ;
+        float tyl = float.PositiveInfinity; foreach (var d in dno) tyl = Mathf.Min(tyl, d.x);
+        if (float.IsInfinity(tyl)) tyl = -5f * K;
+        for (int i = 0; i < 10; i++)
+        {
+            float wzdluz = Mathf.Max(drzwiWzdluz - (1.15f + .8f * i) * K, tyl + .35f * K);
+            // Podłoga pod stojącym: najniższe dno siedzeń w pobliżu (z tyłu autobusu podłoga jest wyżej).
+            float podloga = float.PositiveInfinity;
+            foreach (var d in dno) if (Mathf.Abs(d.x - wzdluz) < .9f * K) podloga = Mathf.Min(podloga, d.y);
+            if (float.IsInfinity(podloga) || podloga - minDno > .55f * K) podloga = minDno;
+            var w = new Vector3(srodekX + przejscie + ((i & 1) == 0 ? -.06f : .06f) * K, podloga, srodekZ + wzdluz);
+            wAutokarze[i] = autobus.InverseTransformPoint(w);
+            float yaw = (i % 3 == 0 ? 0f : i % 3 == 1 ? 28f : -22f);
+            obrotWAutokarze[i] = Quaternion.Inverse(autobusObrot) * Quaternion.Euler(0f, yaw, 0f);
+        }
+        kierunekWyjscia = bok;
+        progPodloga = new Vector3(prog.x, minDno, prog.z);
+        drzwiWewnatrz = new Vector3(srodekX + przejscie, minDno, prog.z - .25f * K);
+        maFotel = fotel;
+        if (fotel)
+        {
+            var r = fotel.GetComponentsInChildren<Renderer>(true);
+            Bounds fb; if (r.Length > 0) { fb = r[0].bounds; for (int i = 1; i < r.Length; i++) fb.Encapsulate(r[i].bounds); }
+            else fb = new Bounds(fotel.position, Vector3.one * .5f * K);
+            podlogaKierowcy = minDno;
+            biodraKierowcy = autobus.InverseTransformPoint(new Vector3(fb.center.x, minDno + .58f * K, fb.center.z + .06f * K));
+            wstanieKierowcy = autobus.InverseTransformPoint(new Vector3(srodekX + przejscie, minDno, fb.center.z + .15f * K));
+        }
+        Debug.Log("OBOZ_PRZYJAZD autokar: siedzeń " + siedzenia.Count + " fotel kierowcy " + (fotel ? "tak" : "brak") +
+            " podłoga " + ((minDno - wysokoscAutobusu) / K).ToString("0.00") + " m, przejście " + (przejscie / K).ToString("0.00") + " m");
     }
 
     void UstawAutokar(float t)
     {
         float przebyte, krzywizna, yaw; Vector3 m;
-        if (t < 7f)
+        float dojazd = BramaZ - StartZ;
+        if (t < DojazdDo)
         {
-            float q = 1f - Mathf.Pow(1f - Mathf.Clamp01(t / 7f), 2f);
-            m = new Vector3(0f, 0f, Mathf.Lerp(-164f, -134f, q)); przebyte = 30f * q; krzywizna = 0f; yaw = 0f;
+            float q = 1f - Mathf.Pow(1f - Mathf.Clamp01(t / DojazdDo), 2f);
+            m = new Vector3(0f, 0f, Mathf.Lerp(StartZ, BramaZ, q)); przebyte = dojazd * q; krzywizna = 0f; yaw = 0f;
         }
-        else if (t < 12f) { m = new Vector3(0f, 0f, -134f); przebyte = 30f; krzywizna = 0f; yaw = 0f; }
+        else if (t < BramaDo) { m = new Vector3(0f, 0f, BramaZ); przebyte = dojazd; krzywizna = 0f; yaw = 0f; }
         else
         {
-            float d = TrasaDlugosc * Gladko((t - 12f) / (JazdaDo - 12f));
-            TrasaAutokaru(d, out m, out yaw, out krzywizna); przebyte = 30f + d;
+            float d = TrasaDlugosc * Gladko((t - BramaDo) / (JazdaDo - BramaDo));
+            TrasaAutokaru(d, out m, out yaw, out krzywizna); przebyte = dojazd + d;
         }
         var obrot = Quaternion.Euler(0f, yaw, 0f);
         var srodek = new Vector3(m.x * K, srodekPostoju.y, m.z * K);
         // Koniec trasy = dokładnie środek z postoju; po drodze wysokość z podłoża pod autokarem.
-        srodek += new Vector3(srodekPostoju.x - 21f * K, 0f, srodekPostoju.z + 92f * K) * Gladko((t - 18f) / 6f);
+        srodek += new Vector3(srodekPostoju.x - 21f * K, 0f, srodekPostoju.z + 92f * K) * Gladko((t - (JazdaDo - 6f)) / 6f);
         float podloze = srodekPostoju.y;
-        // Promień spod szyldu bramy: tylko nawierzchnia drogi, nigdy belka nad wjazdem.
         var nad = new Vector3(srodek.x, wysokoscAutobusu + 1.2f * K, srodek.z);
-        if (t < JazdaDo && Physics.Raycast(nad, Vector3.down, out var hit, 3f * K, ~(1 << 8), QueryTriggerInteraction.Ignore))
+        if (t < JazdaDo && Physics.Raycast(nad, Vector3.down, out var hit, 4f * K, ~(1 << 8), QueryTriggerInteraction.Ignore))
             podloze = hit.point.y + (srodekPostoju.y - wysokoscAutobusu);
-        srodek.y = Mathf.Lerp(podloze, srodekPostoju.y, Gladko((t - 20f) / 4f));
+        srodek.y = Mathf.Lerp(podloze, srodekPostoju.y, Gladko((t - (JazdaDo - 4f)) / 4f));
         autobus.SetPositionAndRotation(srodek + obrot * autobusOdSrodka, obrot * autobusObrot);
-        float obrotKol = przebyte / .50147f * Mathf.Rad2Deg;
+        float dt = Mathf.Max(Time.deltaTime, 1e-4f);
+        predkoscAutokaru = Mathf.Lerp(predkoscAutokaru, Mathf.Abs(przebyte - ostatniDystans) / dt, .25f);
+        ostatniDystans = przebyte;
+        float obrotKol = przebyte * K / (.50147f * K) * Mathf.Rad2Deg;
         float skret = Mathf.Atan(6.27f * krzywizna) * Mathf.Rad2Deg;
         for (int i = 0; i < kolaAutobusu.Count; i++)
             if (kolaAutobusu[i])
@@ -160,7 +238,7 @@ public sealed partial class BraxObozTrener
         drzwiB.localRotation = drzwiBZamkniete * Quaternion.Euler(0f, 88f * drzwi, 0f);
         // Brama obozu otwiera się przed autokarem (zwykły sterownik bramy, jak przy graczu).
         foreach (var g in bramyObozu)
-            if (g && t > 5f && t < 20f && Vector3.ProjectOnPlane(g.transform.position - autobus.position, Vector3.up).magnitude < 40f * K)
+            if (g && t > DojazdDo - 4f && t < JazdaDo - 6f && Vector3.ProjectOnPlane(g.transform.position - autobus.position, Vector3.up).magnitude < 40f * K)
                 g.Otworz();
     }
 
@@ -172,21 +250,15 @@ public sealed partial class BraxObozTrener
         if (drzwiB) drzwiB.localRotation = drzwiBZamkniete;
         for (int i = 0; i < kolaAutobusu.Count; i++) if (kolaAutobusu[i]) kolaAutobusu[i].localRotation = kolaSpoczynek[i];
         foreach (var c in kolizjeAutobusu) if (c) c.enabled = true;
-        autobusJedzie = false;
-    }
-
-    void PokazAktora(int i, bool widoczny)
-    {
-        if (widocznoscAktorow == null || i < 0 || i >= widocznoscAktorow.Length || widocznoscAktorow[i] == null) return;
-        var rs = widocznoscAktorow[i];
-        for (int k = 0; k < rs.Length; k++) if (rs[k]) rs[k].enabled = widoczny && widoczneWczesniej[i][k];
+        autobusJedzie = false; siadTrenera = 0f;
+        if (silnik) silnik.Stop();
     }
 
     bool MiejscePrzywitania(int i, out Vector3 p)
     {
         int rzad = i / 5, kol = i % 5;
         var baza = PunktPrzywitania * K + new Vector3(-.6f + (kol - 2f) * 1.25f, 0f, -1.7f - rzad * 1.25f) * K;
-        // Najpierw dokładnie miejsce z filmu, potem coraz dalej (do 0,9 m) — sprawdzane z kolizją stojącego autokaru.
+        // Najpierw dokładne miejsce, potem coraz dalej (do 0,9 m) — sprawdzane z kolizją stojącego autokaru.
         for (int proba = 0; proba < 25; proba++)
         {
             int ix = proba % 5 - 2, iz = proba / 5 - 2;
@@ -203,22 +275,27 @@ public sealed partial class BraxObozTrener
     {
         if (!ZnajdzAutobus()) return false;
         if (!LigaDnia.PrzejmijSceneDnia()) return false;
-        // Trener czeka przy zatoce, twarzą do drzwi autokaru.
         var pt = PunktPrzywitania * K; pt.y = transform.position.y;
         if (!PodlozeTrenera(ref pt)) { LigaDnia.OddajSceneDnia(); return false; }
         // Zejście i chodnik sprawdzane, gdy autokar stoi z kolizją (lusterka są w jego bryle kolizji).
-        var prog = autobus.TransformPoint(progLokalnie);
-        kierunekWyjscia = Vector3.right;
         bool zejscie = false;
         foreach (float odstep in new[] { .95f, 1.25f, 1.6f })
         {
-            zejscieZAutobusu = prog + kierunekWyjscia * odstep * K;
-            wyjscieNaChodnik = prog + kierunekWyjscia * (odstep + 1.3f) * K;
+            zejscieZAutobusu = progPodloga + kierunekWyjscia * odstep * K;
+            wyjscieNaChodnik = progPodloga + kierunekWyjscia * (odstep + 1.3f) * K;
             zejscieZAutobusu.y = wyjscieNaChodnik.y = wysokoscAutobusu;
             if (BraxObozLiga.Wolne(ref zejscieZAutobusu) && BraxObozLiga.Wolne(ref wyjscieNaChodnik)) { zejscie = true; break; }
         }
         if (!zejscie)
         { LigaDnia.OddajSceneDnia(); Debug.LogWarning("OBOZ_PRZYJAZD brak zejścia z autokaru — dzień bez filmu"); return false; }
+        // Trener wita przy drzwiach: krok za wyjściem, w stronę tyłu autokaru (zawodnicy idą do przodu, obok niego).
+        bool przyDrzwiach = false;
+        foreach (var o in new[] { new Vector2(-1.25f, .35f), new Vector2(-1.6f, .7f), new Vector2(-.9f, 1.2f), new Vector2(1.6f, 1.4f) })
+        {
+            miejscePrzyDrzwiach = wyjscieNaChodnik + Vector3.forward * o.x * K + kierunekWyjscia * o.y * K;
+            if (BraxObozLiga.Wolne(ref miejscePrzyDrzwiach)) { przyDrzwiach = true; break; }
+        }
+        if (!przyDrzwiach) miejscePrzyDrzwiach = wyjscieNaChodnik + kierunekWyjscia * .8f * K;
         for (int i = 0; i < 10; i++)
         {
             if (!MiejscePrzywitania(i, out var p))
@@ -228,23 +305,14 @@ public sealed partial class BraxObozTrener
         // Dopiero teraz autokar odjeżdża na początek trasy; w drodze bez kolizji (nikogo nie potrąca, nie blokuje).
         foreach (var c in kolizjeAutobusu) if (c) c.enabled = false;
         var srodekGrupy = Vector3.zero; for (int i = 0; i < 10; i++) srodekGrupy += miejscaPrzywitania[i]; srodekGrupy /= 10f;
-        transform.SetPositionAndRotation(pt, Quaternion.LookRotation(Vector3.ProjectOnPlane(srodekGrupy - pt, Vector3.up)));
-        for (int i = 0; i < 10; i++)
-            obrotyPrzywitania[i] = Quaternion.LookRotation(Vector3.ProjectOnPlane(pt - miejscaPrzywitania[i], Vector3.up));
-        // Zawodnicy siedzą w autokarze: niewidoczni, ustawieni przy zejściu (bez wpływu na kolizje — ruch jest skryptowany).
-        widocznoscAktorow = new Renderer[10][]; widoczneWczesniej = new bool[10][];
+        punktTrenera = pt; obrotTrenera = Quaternion.LookRotation(Vector3.ProjectOnPlane(srodekGrupy - pt, Vector3.up));
         for (int i = 0; i < 10; i++)
         {
-            var model = LigaDnia.ModelZawodnika(i) ? LigaDnia.ModelZawodnika(i) : LigaDnia.Aktor(i);
-            widocznoscAktorow[i] = model ? model.GetComponentsInChildren<Renderer>(true) : Array.Empty<Renderer>();
-            widoczneWczesniej[i] = new bool[widocznoscAktorow[i].Length];
-            for (int k = 0; k < widocznoscAktorow[i].Length; k++) widoczneWczesniej[i][k] = widocznoscAktorow[i][k] && widocznoscAktorow[i][k].enabled;
-            PokazAktora(i, false);
-            LigaDnia.UstawDoBiegu(i, zejscieZAutobusu, Quaternion.LookRotation(kierunekWyjscia));
+            obrotyPrzywitania[i] = Quaternion.LookRotation(Vector3.ProjectOnPlane(pt - miejscaPrzywitania[i], Vector3.up));
             etapWysiadania[i] = 0; torbaOdlozona[i] = false;
+            ZalozTorbe(i);
         }
-        Graj("Idle", true);
-        mowaPrzyjazdu.Clear(); kwestiaPrzyjazdu = 0; kwestiaPrzyjazduDo = 0f;
+        mowaPrzyjazdu.Clear(); kwestiaPrzyjazdu = 0; kwestiaPrzyjazduDo = 0f; przywitanych = 0;
         mowaPrzyjazdu.AddRange(BraxObozKwestie.PrzyjazdPowitanie);
         for (int d = 0; d < 5; d++)
         {
@@ -255,53 +323,149 @@ public sealed partial class BraxObozTrener
         }
         mowaPrzyjazdu.Add(BraxObozKwestie.PrzyjazdRozejscie[UnityEngine.Random.Range(0, BraxObozKwestie.PrzyjazdRozejscie.Length)]);
         poraDnia.Ustaw(8f, 0f);
-        czasFilmuPrzyjazdu = 0f; autobusJedzie = true;
+        czasFilmuPrzyjazdu = 0f; autobusJedzie = true; ostatniDystans = 0f; predkoscAutokaru = 0f;
+        ciecieDomkow = wDomkuBezDrogi = false; poZaciemnieniu = null; rozjasnij = false; zaciemnienie = 0f;
+        siadTrenera = maFotel ? 1f : 0f; trenerWDrodze = 0; trenerObchodzi = 0;
+        Graj("Idle", true);
+        // Z drzwi przed szereg trener obchodzi grupę od wschodu (nie przez szeregi, z dala od latarni x = 28).
+        obejscieA = pt + new Vector3(4.2f, 0f, -4f) * K; obejscieB = pt + new Vector3(3.6f, 0f, -.6f) * K;
+        if (!PodlozeTrenera(ref obejscieA) || !PodlozeTrenera(ref obejscieB)) trenerObchodzi = 2;
         UstawAutokar(0f);
+        WAutokarze(0f);
         Etap(Scena.Przyjazd);
-        Debug.Log("OBOZ_PRZYJAZD start autokar=BX10006 zawodnicy=10 kwestie=" + mowaPrzyjazdu.Count);
+        Dzwieki();
+        if (silnik) { silnik.pitch = .9f; silnik.volume = .55f; silnik.Play(); }
+        Debug.Log("OBOZ_PRZYJAZD start autokar=BX10006 kierowca=" + (maFotel ? "trener" : "brak fotela") + " zawodnicy=10 kwestie=" + mowaPrzyjazdu.Count);
         return true;
     }
 
-    void PrzerwijPrzyjazd(string powod)
+    // Pasażerowie jadą razem z autokarem: stoją w przejściu, z torbą w ręce.
+    void WAutokarze(float dt)
     {
-        Debug.LogWarning("OBOZ_PRZYJAZD przerwany: " + powod);
-        PlayerPrefs.SetInt(KluczPrzyjazdu, 1); PlayerPrefs.Save();
-        OddajPoBledzie();
+        if (!autobus) return;
+        for (int i = 0; i < 10; i++)
+        {
+            if (etapWysiadania[i] != 0) continue;
+            LigaDnia.UstawDoBiegu(i, autobus.TransformPoint(wAutokarze[i]), autobus.rotation * obrotWAutokarze[i]);
+            LigaDnia.RuchSceny(i)?.Spoczynek(dt);
+        }
+        if (siadTrenera > 0f && maFotel)
+        {
+            // Pozycja trenera (korzeń) przy fotelu; dokładne usadzenie bioder robi LateUpdate po animacji.
+            transform.SetPositionAndRotation(autobus.TransformPoint(wstanieKierowcy), autobus.rotation * Quaternion.Inverse(autobusObrot));
+        }
     }
 
-    // Sprzątanie z ZwolnijDzien(): autokar wraca na postój, wszyscy widoczni, torby niesione znikają.
+    // ---------------- cięcie przez czerń i bezpieczne zakończenie ----------------
+    void Ciemno(Action po)
+    {
+        if (poZaciemnieniu != null) return;
+        poZaciemnieniu = po; rozjasnij = false;
+    }
+    void Zaciemnienie(float dt)
+    {
+        if (poZaciemnieniu != null)
+        {
+            zaciemnienie = Mathf.MoveTowards(zaciemnienie, 1f, dt / .45f);
+            if (zaciemnienie >= 1f) { var a = poZaciemnieniu; poZaciemnieniu = null; rozjasnij = true; a(); }
+        }
+        else if (rozjasnij)
+        {
+            zaciemnienie = Mathf.MoveTowards(zaciemnienie, 0f, dt / .6f);
+            if (zaciemnienie <= 0f) rozjasnij = false;
+        }
+    }
+
+    // Zamiast napisu „PRZERWANO ETAP”: cięcie, wszyscy przy swoich łóżkach z torbami, dzień idzie dalej od zbiórki.
+    void SkrotPrzyjazdu(string powod)
+    {
+        if (poZaciemnieniu != null) return;
+        Debug.LogWarning("OBOZ_PRZYJAZD przerwany: " + powod + " — cięcie do zbiórki");
+        PlayerPrefs.SetInt(KluczPrzyjazdu, 1); PlayerPrefs.Save();
+        Ciemno(() =>
+        {
+            ZaparkujAutokar(); siadTrenera = 0f;
+            if (lozkaDnia == null || lozkaDnia.Length != 10) { OddajPoBledzie(); return; }
+            for (int i = 0; i < 10; i++) PrzyLozkuStojac(i);
+            for (int i = 0; i < 10; i++) ZostawTorbePrzyLozku(i);
+            transform.SetPositionAndRotation(domTrenera, domObrot); Graj("Idle", true);
+            if (DrogaZDomkow()) { pozaDomkiem = false; Etap(Scena.DoZbiorki); }
+            else OddajPoBledzie();
+        });
+    }
+    void PrzyLozkuStojac(int i)
+    {
+        var l = lozkaDnia[i]; if (!l || !l.miejsce) return;
+        var p = l.wyjscie ? l.wyjscie.position : l.miejsce.transform.position;
+        var twarz = Vector3.ProjectOnPlane((l.przejscie ? l.przejscie.position : p + Vector3.forward) - p, Vector3.up);
+        LigaDnia.UstawDoBiegu(i, p, twarz.sqrMagnitude > 1e-4f ? Quaternion.LookRotation(twarz) : l.miejsce.transform.rotation);
+        LigaDnia.RuchSceny(i)?.PrzywrocSpoczynek();
+    }
+
+    // Dzień 1 po przyjeździe (wczytanie gry, przerwany film): nie ma budzika o 5:00 — wszyscy wychodzą z domków na zbiórkę.
+    bool WznowPoPrzyjezdzie()
+    {
+        if (BraxObozPlan.Dzien != 1 || !Przyjechali || lozkaDnia == null || lozkaDnia.Length != 10) return false;
+        if (!LigaDnia.PrzejmijSceneDnia()) return false;
+        for (int i = 0; i < 10; i++) PrzyLozkuStojac(i);
+        for (int i = 0; i < 10; i++) ZostawTorbePrzyLozku(i);
+        transform.SetPositionAndRotation(domTrenera, domObrot); Graj("Idle", true);
+        poraDnia.Ustaw(8.5f, 0f);
+        if (!DrogaZDomkow()) { LigaDnia.OddajSceneDnia(); return false; }
+        pozaDomkiem = false; Etap(Scena.DoZbiorki);
+        Debug.Log("OBOZ_PRZYJAZD dzień 1 po przyjeździe: zbiórka bez budzika");
+        return true;
+    }
+
+    // Sprzątanie z ZwolnijDzien(): autokar na postój, trener wstaje, torby zostają przy łóżkach (nic nie znika).
     void ZwolnijPrzyjazd()
     {
         if (autobusJedzie) ZaparkujAutokar();
-        if (widocznoscAktorow != null) for (int i = 0; i < widocznoscAktorow.Length; i++) PokazAktora(i, true);
-        widocznoscAktorow = null;
+        siadTrenera = 0f; trenerWDrodze = 0;
+        if (silnik && silnik.isPlaying) silnik.Stop();
         for (int i = 0; i < torbyPrzyjazdu.Length; i++)
-            if (torbyPrzyjazdu[i] && !torbaOdlozona[i]) { Destroy(torbyPrzyjazdu[i]); torbyPrzyjazdu[i] = null; }
+            if (torbyPrzyjazdu[i] && !torbaOdlozona[i])
+            {
+                if (lozkaDnia != null && i < lozkaDnia.Length && lozkaDnia[i]) ZostawTorbePrzyLozku(i);
+                else { Destroy(torbyPrzyjazdu[i]); torbyPrzyjazdu[i] = null; }
+            }
+        poZaciemnieniu = null;
     }
 
+    // ---------------- przebieg filmu ----------------
     // Zwraca true, gdy etap przyjazdu przejął tę klatkę.
     bool KrokPrzyjazdu(float dt)
     {
+        Zaciemnienie(dt);
+        Otoczenie();
         switch (scenaDnia)
         {
             case Scena.Przyjazd:
+            {
                 czasFilmuPrzyjazdu += dt;
-                UstawAutokar(czasFilmuPrzyjazdu);
-                LigaDnia.SpoczynekGrupy(dt);
-                if (czasFilmuPrzyjazdu >= WysiadanieOd - .3f)
+                float t = czasFilmuPrzyjazdu;
+                UstawAutokar(t);
+                WAutokarze(dt);
+                DzwiekJazdy(t);
+                PrzylozTorby();
+                if (t >= WstajeOd && !KrokTreneraZAutokaru(t, dt)) return true;
+                if (t >= WstajeOd && trenerWDrodze >= 9)
                 {
-                    UstawAutokar(JazdaDo + DrzwiCzas + 1f);
-                    foreach (var c in kolizjeAutobusu) if (c) c.enabled = true;
+                    foreach (var c in kolizjeAutobusu) if (c) c.enabled = false;   // zawodnicy jeszcze w środku
                     Etap(Scena.Wysiadanie);
                 }
+                else if (t > WstajeOd + 16f) SkrotPrzyjazdu("trener nie wysiadł");
                 return true;
+            }
             case Scena.Wysiadanie:
+                WAutokarze(dt);
+                PrzywitajPrzyDrzwiach();
                 if (!KrokWysiadania(dt)) return true;
-                widocznoscAktorow = null;   // wszyscy wysiedli i są widoczni; dalej widoczność należy do zwykłych kadrów
-                Graj("Wave", false);
+                foreach (var c in kolizjeAutobusu) if (c) c.enabled = true;
                 Etap(Scena.Powitanie);
                 return true;
             case Scena.Powitanie:
+            {
                 LigaDnia.SpoczynekGrupy(dt); PrzylozTorby();
                 if (autobusJedzie)
                 {
@@ -309,60 +473,216 @@ public sealed partial class BraxObozTrener
                     float zamk = 1f - Gladko(czasSceny / DrzwiCzas);
                     drzwiA.localRotation = drzwiAZamkniete * Quaternion.Euler(0f, -88f * zamk, 0f);
                     drzwiB.localRotation = drzwiBZamkniete * Quaternion.Euler(0f, 88f * zamk, 0f);
+                    if (czasSceny < dt * 1.5f) Efekt(klipDrzwi, .8f);
                     if (czasSceny >= DrzwiCzas) ZaparkujAutokar();
                 }
-                if (Time.time < kwestiaPrzyjazduDo) { if (czasSceny > 75f) PrzerwijPrzyjazd("powitanie za długie"); return true; }
+                // Trener przechodzi spod drzwi przed szereg (obchodząc grupę) i dopiero wtedy mówi.
+                if (trenerObchodzi == 0) { if (IdzTrenerDo(obejscieA, dt) || czasSceny > 12f) trenerObchodzi = 1; return true; }
+                if (trenerObchodzi == 1) { if (IdzTrenerDo(obejscieB, dt) || czasSceny > 20f) trenerObchodzi = 2; return true; }
+                if (!IdzTrenerDo(punktTrenera, dt))
+                {
+                    if (czasSceny > 30f) { transform.SetPositionAndRotation(punktTrenera, obrotTrenera); Graj("Idle", true); }
+                    return true;
+                }
+                transform.rotation = Quaternion.RotateTowards(transform.rotation, obrotTrenera, 220f * dt);
+                if (Quaternion.Angle(transform.rotation, obrotTrenera) > 3f && czasSceny < 30f) return true;
+                if (Time.time < kwestiaPrzyjazduDo) { if (czasSceny > 95f) SkrotPrzyjazdu("powitanie za długie"); return true; }
                 if (kwestiaPrzyjazdu < mowaPrzyjazdu.Count)
                 {
                     string tekst = mowaPrzyjazdu[kwestiaPrzyjazdu++];
                     float s = BraxObozGlosy.Mow("TRENER", tekst, glosTrenera);
                     if (twarz) twarz.Mow(s > 0f ? s : 1.8f);
                     bool domek = tekst.StartsWith("DOMEK", StringComparison.Ordinal);
-                    if (kwestiaPrzyjazdu > 1) Graj(domek ? (kwestiaPrzyjazdu % 2 == 0 ? "Point" : "Point2") : (kwestiaPrzyjazdu % 2 == 0 ? "Talk" : "Talk2"), false);
+                    Graj(domek ? (kwestiaPrzyjazdu % 2 == 0 ? "Point" : "Point2") : (kwestiaPrzyjazdu % 2 == 0 ? "Talk" : "Talk2"), false);
                     kwestiaPrzyjazduDo = Time.time + (s > 0f ? s : 2.2f) + (domek ? .35f : .55f);
                     Debug.Log("OBOZ_PRZYJAZD kwestia " + kwestiaPrzyjazdu + "/" + mowaPrzyjazdu.Count + " nagranie=" + (s > 0f));
                     return true;
                 }
                 // Torby do domków: zwykła droga do łóżek, jak wieczorem.
-                if (!DrogaDoDomkow()) { PrzerwijPrzyjazd("brak drogi do domków"); return true; }
+                if (!DrogaDoDomkow()) { SkrotPrzyjazdu("brak drogi do domków"); return true; }
                 Graj("Idle", true);
                 Etap(Scena.DoDomkowZTorbami);
+                czasPoCieciu = 0f;
                 return true;
+            }
             case Scena.DoDomkowZTorbami:
             {
                 bool wDomkach = LigaDnia.KrokDojscia(dt);
-                IdzTrenerDo(domTrenera, dt);
+                if (!ciecieDomkow) IdzTrenerDo(domTrenera, dt);
                 PrzylozTorby();
-                if (LigaDnia.ZastojDnia || czasSceny > LimitPrzejscia) { PrzerwijPrzyjazd("droga do domków"); return true; }
+                if (ciecieDomkow) czasPoCieciu += dt;
+                if (!ciecieDomkow && czasSceny >= CiecieDomkowPo && poZaciemnieniu == null && !wDomkach)
+                    Ciemno(PrzeniesPodDomki);   // film: kilka chwil marszu przez obóz, cięcie, para przed swoim domkiem
+                if ((LigaDnia.ZastojDnia || czasPoCieciu > LimitDomkow || czasSceny > LimitDomkow + 60f) && poZaciemnieniu == null)
+                {
+                    Debug.LogWarning("OBOZ_PRZYJAZD droga do domków nie doszła (" + (LigaDnia.ZastojDnia ? "zastój" : "czas") + ") — cięcie do łóżek");
+                    Ciemno(() => { for (int i = 0; i < 10; i++) { PrzyLozkuStojac(i); ZostawTorbePrzyLozku(i); } wDomkuBezDrogi = true;
+                        PlayerPrefs.SetInt(KluczPrzyjazdu, 1); PlayerPrefs.Save(); transform.SetPositionAndRotation(domTrenera, domObrot);
+                        Graj("Idle", true); Etap(Scena.WDomkuPoPrzyjezdzie); });
+                    return true;
+                }
                 if (wDomkach) { PlayerPrefs.SetInt(KluczPrzyjazdu, 1); PlayerPrefs.Save(); Etap(Scena.WDomkuPoPrzyjezdzie); }
                 return true;
             }
             case Scena.WDomkuPoPrzyjezdzie:
             {
-                // Chwila na łóżku z torbą, trener wraca na plac zbiórki, potem zwykłe wyjście na zbiórkę.
+                // Chwila na łóżku, trener czeka na placu zbiórki, potem zwykłe wyjście na zbiórkę.
+                if (ciecieDomkow || wDomkuBezDrogi) { if (czasSceny < dt * 1.5f) { transform.SetPositionAndRotation(domTrenera, domObrot); Graj("Idle", true); } }
                 bool trenerNaMiejscu = IdzTrenerDo(domTrenera, dt);
                 if (trenerNaMiejscu) transform.rotation = Quaternion.RotateTowards(transform.rotation, domObrot, 240f * dt);
                 PrzylozTorby();
-                if (czasSceny < 2.2f) LigaDnia.KrokDojscia(dt);
-                else
+                if (!wDomkuBezDrogi)
                 {
-                    // Wstają z łóżek (siad .55 → stanie), dopiero potem wychodzą — bez przeskoku z siadu do chodu.
-                    float siad = .55f * (1f - Gladko((czasSceny - 2.2f) / 1.3f));
-                    for (int i = 0; i < 10; i++)
-                        if (lozkaDnia[i] && lozkaDnia[i].miejsce) LigaDnia.RuchSceny(i)?.PozaOdpoczynku(lozkaDnia[i].miejsce, siad, dt);
+                    if (czasSceny < 2.2f) LigaDnia.KrokDojscia(dt);
+                    else
+                    {
+                        // Wstają z łóżek (siad .55 → stanie), dopiero potem wychodzą — bez przeskoku z siadu do chodu.
+                        float siad = .55f * (1f - Gladko((czasSceny - 2.2f) / 1.3f));
+                        for (int i = 0; i < 10; i++)
+                            if (lozkaDnia[i] && lozkaDnia[i].miejsce) LigaDnia.RuchSceny(i)?.PozaOdpoczynku(lozkaDnia[i].miejsce, siad, dt);
+                    }
+                    if (czasSceny < 3.6f) return true;
                 }
-                if (czasSceny < 3.6f) return true;
+                else { LigaDnia.SpoczynekGrupy(dt); if (czasSceny < 1.2f) return true; }
                 if (!trenerNaMiejscu || Quaternion.Angle(transform.rotation, domObrot) > 2f)
                 {
-                    if (czasSceny < 40f) return true;
+                    if (czasSceny < 30f) return true;
                     transform.SetPositionAndRotation(domTrenera, domObrot); Graj("Idle", true);
                 }
                 if (DrogaZDomkow()) { pozaDomkiem = false; Etap(Scena.DoZbiorki); Debug.Log("OBOZ_PRZYJAZD koniec, torby w domkach, zbiórka"); }
-                else PrzerwijPrzyjazd("brak drogi na zbiórkę");
+                else SkrotPrzyjazdu("brak drogi na zbiórkę");
                 return true;
             }
         }
         return false;
+    }
+
+    // Cięcie w marszu do domków: każda para staje kilka metrów przed swoimi drzwiami i wchodzi sama.
+    void PrzeniesPodDomki()
+    {
+        ciecieDomkow = true; czasPoCieciu = 0f; kadrDnia.Reset();
+        transform.SetPositionAndRotation(domTrenera, domObrot); Graj("Idle", true);
+        for (int i = 0; i < 10; i++)
+        {
+            var b = lozkaDnia[i]; if (!b || !b.drzwi || !b.prog) continue;
+            var na = Vector3.ProjectOnPlane(b.drzwi.position - b.prog.position, Vector3.up);
+            na = na.sqrMagnitude > 1e-4f ? na.normalized : Vector3.forward;
+            var bok = Vector3.Cross(Vector3.up, na);
+            bool ok = false; Vector3 p = b.drzwi.position;
+            foreach (var o in new[] { new Vector2(2.2f + 1.1f * b.numer, 0f), new Vector2(2.6f + 1.1f * b.numer, .7f),
+                                      new Vector2(2.6f + 1.1f * b.numer, -.7f), new Vector2(3.8f + 1.1f * b.numer, 0f) })
+            {
+                p = b.drzwi.position + na * o.x * K + bok * o.y * K;
+                if (BraxObozLiga.Wolne(ref p)) { ok = true; break; }
+            }
+            if (!ok) p = b.drzwi.position + na * 1.6f * K;
+            LigaDnia.UstawDoBiegu(i, p, Quaternion.LookRotation(-na));
+        }
+        if (!DrogaDoDomkow()) { Debug.LogWarning("OBOZ_PRZYJAZD po cięciu brak drogi do domków"); czasPoCieciu = LimitDomkow + 1f; }
+        Debug.Log("OBOZ_PRZYJAZD cięcie: pary przed domkami");
+    }
+
+    // ---------------- trener: kierowca, wysiadanie, powitanie przy drzwiach ----------------
+    float siadTrenera; int trenerWDrodze, trenerObchodzi;
+    Vector3 punktTrenera, obejscieA, obejscieB; Quaternion obrotTrenera;
+    Transform[] koscTrenera;
+    bool KrokTreneraZAutokaru(float t, float dt)
+    {
+        if (!autobus) return true;
+        if (!maFotel && trenerWDrodze == 0)
+        {
+            // Bez fotela w modelu: trener czeka na zewnątrz przy drzwiach (jak dawniej).
+            transform.SetPositionAndRotation(miejscePrzyDrzwiach, Quaternion.LookRotation(-kierunekWyjscia)); trenerWDrodze = 9; return true;
+        }
+        if (trenerWDrodze == 0)
+        {
+            // Wstaje zza kierownicy.
+            siadTrenera = 1f - Gladko((t - WstajeOd) / 1.1f);
+            if (siadTrenera > 0f) return false;
+            trenerWDrodze = 1; Graj("Walk", true);
+        }
+        Vector3[] droga = { autobus.TransformPoint(wstanieKierowcy), drzwiWewnatrz, progPodloga, zejscieZAutobusu, miejscePrzyDrzwiach };
+        if (trenerWDrodze >= 9) return true;
+        int cel = Mathf.Clamp(trenerWDrodze, 1, droga.Length - 1);
+        var c = droga[cel]; var p = transform.position;
+        var d = Vector3.ProjectOnPlane(c - p, Vector3.up);
+        float krok = MarszTrenera * K * dt;
+        if (d.magnitude <= krok + .02f * K)
+        {
+            p = new Vector3(c.x, c.y, c.z);
+            trenerWDrodze++;
+            if (trenerWDrodze >= droga.Length)
+            {
+                trenerWDrodze = 9;
+                transform.SetPositionAndRotation(miejscePrzyDrzwiach, Quaternion.LookRotation(Vector3.ProjectOnPlane(progPodloga - miejscePrzyDrzwiach, Vector3.up)));
+                Graj("Wave", false);
+                return true;
+            }
+        }
+        else
+        {
+            var n = p + d.normalized * krok;
+            // Wysokość: podłoga w autokarze, stopień przy drzwiach, chodnik po zejściu.
+            var a = droga[cel - 1]; float u = Mathf.Clamp01(1f - Vector3.ProjectOnPlane(c - n, Vector3.up).magnitude /
+                Mathf.Max(.01f * K, Vector3.ProjectOnPlane(c - a, Vector3.up).magnitude));
+            n.y = Mathf.Lerp(a.y, c.y, cel == 3 ? Gladko(u) : u);
+            if (cel >= 4 && Physics.Raycast(n + Vector3.up * .7f * K, Vector3.down, out var h, 1.4f * K, ~(1 << 8), QueryTriggerInteraction.Ignore)) n.y = h.point.y;
+            p = n;
+        }
+        if (d.sqrMagnitude > 1e-6f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 360f * dt);
+        transform.position = p;
+        if (grany != "Walk") Graj("Walk", true);
+        return true;
+    }
+
+    void PrzywitajPrzyDrzwiach()
+    {
+        // Machnięcie / gest do każdego wysiadającego, twarzą do drzwi.
+        int wysiedli = 0; for (int i = 0; i < 10; i++) if (etapWysiadania[i] >= 4) wysiedli++;
+        var doDrzwi = Vector3.ProjectOnPlane(progPodloga - transform.position, Vector3.up);
+        if (doDrzwi.sqrMagnitude > 1e-4f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(doDrzwi), 200f * Time.deltaTime);
+        if (wysiedli > przywitanych)
+        {
+            przywitanych = wysiedli;
+            if (grany == "Idle" || Time.time >= klipDo) Graj(przywitanych % 3 == 1 ? "Wave" : przywitanych % 3 == 2 ? "Talk" : "Wave2", false);
+        }
+    }
+
+    // Usadzenie trenera za kierownicą po klatce animacji (Legacy): biodra na fotelu, uda do przodu, łydki w dół,
+    // ręce na kierownicy. Udział siadTrenera 1 → 0 przy wstawaniu.
+    void LateUpdate()
+    {
+        if (siadTrenera <= 0f || !autobus || !maFotel) return;
+        if (koscTrenera == null)
+        {
+            string[] nazwy = { "Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "RightUpLeg", "RightLeg", "RightFoot",
+                               "LeftArm", "LeftForeArm", "LeftHand", "RightArm", "RightForeArm", "RightHand" };
+            koscTrenera = new Transform[nazwy.Length];
+            foreach (var t in GetComponentsInChildren<Transform>(true))
+                for (int k = 0; k < nazwy.Length; k++) if (t.name == "mixamorig" + nazwy[k]) koscTrenera[k] = t;
+        }
+        var biodra = koscTrenera[0]; if (!biodra) return;
+        float w = Gladko(siadTrenera);
+        var przod = autobus.rotation * Quaternion.Inverse(autobusObrot) * Vector3.forward;
+        var gora = Vector3.up; var prawo = Vector3.Cross(gora, przod);
+        var cel = autobus.TransformPoint(biodraKierowcy);
+        transform.position += (cel - biodra.position) * w;
+        void Celuj(int a, int b, Vector3 kier)
+        {
+            var ka = koscTrenera[a]; var kb = koscTrenera[b]; if (!ka || !kb) return;
+            var teraz = kb.position - ka.position; if (teraz.sqrMagnitude < 1e-8f) return;
+            var docel = Quaternion.FromToRotation(teraz, kier.normalized) * ka.rotation;
+            ka.rotation = Quaternion.Slerp(ka.rotation, docel, w);
+        }
+        for (int s = 0; s < 2; s++)
+        {
+            float z = s == 0 ? -1f : 1f; int o = s * 3;
+            Celuj(1 + o, 2 + o, przod * .97f - gora * .1f + prawo * z * .07f);
+            Celuj(2 + o, 3 + o, -gora * .95f + przod * .22f);
+            int r = 7 + s * 3;
+            Celuj(r, r + 1, przod * .55f - gora * .72f + prawo * z * .12f);
+            Celuj(r + 1, r + 2, przod * .93f + gora * .22f - prawo * z * .16f);
+        }
     }
 
     bool KrokWysiadania(float dt)
@@ -373,54 +693,69 @@ public sealed partial class BraxObozTrener
         {
             var ruch = LigaDnia.RuchSceny(i);
             var aktor = LigaDnia.Aktor(i);
-            if (!aktor || ruch == null) { PrzerwijPrzyjazd("brak aktora " + BraxLigaTabela.Imiona[i]); return false; }
+            if (!aktor || ruch == null) { SkrotPrzyjazdu("brak aktora " + BraxLigaTabela.Imiona[i]); return false; }
             if (etapWysiadania[i] == 0)
             {
                 wszyscy = false;
-                if (t < .2f + i * OdstepWysiadania) { ruch.Spoczynek(dt); continue; }
-                LigaDnia.UstawDoBiegu(i, zejscieZAutobusu, Quaternion.LookRotation(kierunekWyjscia));
-                PokazAktora(i, true); ZalozTorbe(i);
+                if (t < .3f + i * OdstepWysiadania) continue;   // stoi dalej w autokarze (WAutokarze)
                 etapWysiadania[i] = 1;
             }
-            if (etapWysiadania[i] == 3) { ruch.Spoczynek(dt); continue; }
+            if (etapWysiadania[i] >= 6) { ruch.Spoczynek(dt); continue; }
             wszyscy = false;
-            var cel = etapWysiadania[i] == 1 ? wyjscieNaChodnik : miejscaPrzywitania[i];
+            // Przejście do drzwi → próg → stopień → chodnik → miejsce w szeregu.
+            Vector3 cel; Vector3 skad;
+            switch (etapWysiadania[i])
+            {
+                case 1: cel = drzwiWewnatrz; skad = autobus.TransformPoint(wAutokarze[i]); break;
+                case 2: cel = progPodloga; skad = drzwiWewnatrz; break;
+                case 3: cel = zejscieZAutobusu; skad = progPodloga; break;
+                case 4: cel = wyjscieNaChodnik; skad = zejscieZAutobusu; break;
+                default: cel = miejscaPrzywitania[i]; skad = wyjscieNaChodnik; break;
+            }
             var d = Vector3.ProjectOnPlane(cel - aktor.position, Vector3.up);
-            float krok = Mathf.Clamp(ruch.ChodMs, .85f, 1.6f) * K * dt;
+            float krok = Mathf.Clamp(ruch.ChodMs, .85f, 1.5f) * K * dt;
             if (d.magnitude <= krok + .02f * K)
             {
-                var p = cel; p.y = aktor.position.y;
-                if (etapWysiadania[i] == 1) { LigaDnia.UstawDoBiegu(i, p, aktor.rotation); etapWysiadania[i] = 2; }
+                var p = cel;
+                if (etapWysiadania[i] < 5) { LigaDnia.UstawDoBiegu(i, p, aktor.rotation); etapWysiadania[i]++; ruch.Ruch(krok / (K * Mathf.Max(dt, 1e-4f)), dt); }
                 else
                 {
                     var q = Quaternion.RotateTowards(aktor.rotation, obrotyPrzywitania[i], 220f * dt);
                     LigaDnia.UstawDoBiegu(i, p, q); ruch.Spoczynek(dt);
-                    if (Quaternion.Angle(q, obrotyPrzywitania[i]) < 2f) etapWysiadania[i] = 3;
+                    if (Quaternion.Angle(q, obrotyPrzywitania[i]) < 2f) etapWysiadania[i] = 6;
                 }
                 continue;
             }
             var nast = aktor.position + d.normalized * krok;
-            if (Physics.Raycast(nast + Vector3.up * .7f * K, Vector3.down, out var h, 1.4f * K, ~(1 << 8), QueryTriggerInteraction.Ignore)) nast.y = h.point.y;
+            if (etapWysiadania[i] <= 3)
+            {
+                // W autokarze i na stopniu: wysokość podłogi i zejście, bez promienia (autokar nie ma kolizji podłogi).
+                float u = Mathf.Clamp01(1f - Vector3.ProjectOnPlane(cel - nast, Vector3.up).magnitude /
+                    Mathf.Max(.01f * K, Vector3.ProjectOnPlane(cel - skad, Vector3.up).magnitude));
+                nast.y = Mathf.Lerp(skad.y, cel.y, etapWysiadania[i] == 3 ? Gladko(u) : u);
+            }
+            else if (Physics.Raycast(nast + Vector3.up * .7f * K, Vector3.down, out var h, 1.4f * K, ~(1 << 8), QueryTriggerInteraction.Ignore)) nast.y = h.point.y;
             LigaDnia.UstawDoBiegu(i, nast, Quaternion.RotateTowards(aktor.rotation, Quaternion.LookRotation(d), 300f * dt));
             ruch.Ruch(krok / (K * Mathf.Max(dt, 1e-4f)), dt);
         }
         PrzylozTorby();
-        if (t > 10f * OdstepWysiadania + 40f) { PrzerwijPrzyjazd("wysiadanie za długie"); return false; }
-        return wszyscy && t > 10f * OdstepWysiadania;
+        if (t > 10f * OdstepWysiadania + 45f) { SkrotPrzyjazdu("wysiadanie za długie"); return false; }
+        return wszyscy;
     }
 
     // ---------------- torby ----------------
-    // Nowy rekwizyt filmu (jak w próbie 13.12): miękka torba sportowa, czarna z czerwoną lamówką. Na plecach
-    // w drodze, po dojściu do łóżka zostaje na podłodze obok łóżka do końca wizyty.
+    // Miękka torba sportowa 50 × 25 × 25 cm (czarna, czerwone denka, dwa uchwyty). W drodze w prawej ręce,
+    // w domku pod łóżkiem od strony przejścia — zostaje tam do końca obozu.
     void ZalozTorbe(int i)
     {
-        if (torbyPrzyjazdu[i]) return;
+        if (torbyPrzyjazdu[i]) { torbaOdlozona[i] = false; return; }
         if (materialyTorby == null)
         {
             // Shader z materiału, który na pewno jest w APK (nieprzezroczysty materiał autokaru), bez tekstur i bez emisji.
             Material wzor = null;
-            if (autobus)
-                foreach (var r in autobus.GetComponentsInChildren<Renderer>(true))
+            var bus = autobus ? autobus : GameObject.Find(AutobusNazwa)?.transform;
+            if (bus)
+                foreach (var r in bus.GetComponentsInChildren<Renderer>(true))
                 {
                     foreach (var m in r.sharedMaterials) if (m && m.shader && m.renderQueue < 2450) { wzor = m; break; }
                     if (wzor) break;
@@ -434,7 +769,7 @@ public sealed partial class BraxObozTrener
         var mf = torba.AddComponent<MeshFilter>(); mf.sharedMesh = SiatkaTorby();
         var mr = torba.AddComponent<MeshRenderer>(); mr.sharedMaterials = materialyTorby;
         torba.transform.localScale = Vector3.one * K;
-        torbyPrzyjazdu[i] = torba;
+        torbyPrzyjazdu[i] = torba; torbaOdlozona[i] = false;
     }
 
     static Material Plotno(Shader sh, Material wzor, string nazwa, Color kolor, float polysk)
@@ -456,24 +791,40 @@ public sealed partial class BraxObozTrener
 
     static Mesh siatkaTorby;
     static float Potega(float v, float p) => Mathf.Sign(v) * Mathf.Pow(Mathf.Abs(v), p);
+    // Środek siatki = środek korpusu; uchwyty sięgają 9 cm nad korpus (punkt chwytu: y = +0,215 m).
     static Mesh SiatkaTorby()
     {
         if (siatkaTorby) return siatkaTorby;
-        const int pierscienie = 16, boki = 32;
+        const int pierscienie = 14, boki = 28;
         var v = new List<Vector3>(); var tPlotno = new List<int>(); var tLamowka = new List<int>();
+        // Korpus: zaokrąglony walec wzdłuż X (długość 50 cm), przekrój 25 × 25 cm.
         for (int j = 0; j <= pierscienie; j++)
         {
             float b = -Mathf.PI * .5f + Mathf.PI * j / pierscienie;
             for (int i = 0; i <= boki; i++)
             {
                 float u = 2f * Mathf.PI * i / boki;
-                float okragly = Mathf.Pow(Mathf.Max(0f, Mathf.Cos(b)), .42f);
-                v.Add(new Vector3(.29f * okragly * Potega(Mathf.Cos(u), .6f), .145f * Potega(Mathf.Sin(b), .54f),
-                    .135f * okragly * Potega(Mathf.Sin(u), .65f)));
+                float okragly = Mathf.Pow(Mathf.Max(0f, Mathf.Cos(b)), .38f);
+                v.Add(new Vector3(.25f * okragly * Potega(Mathf.Cos(u), .55f), .125f * Potega(Mathf.Sin(b), .6f),
+                    .125f * okragly * Potega(Mathf.Sin(u), .7f)));
                 if (j == pierscienie || i == boki) continue;
                 int a = j * (boki + 1) + i, c = a + boki + 1;
-                var lista = Mathf.Abs(Mathf.Cos(u)) > .97f ? tLamowka : tPlotno;   // czerwone denka
+                var lista = Mathf.Abs(Mathf.Cos(u)) > .965f ? tLamowka : tPlotno;
                 lista.AddRange(new[] { a, c, a + 1, a + 1, c, c + 1 });
+            }
+        }
+        // Dwa uchwyty (łuki z taśmy) nad korpusem, przy przedniej i tylnej krawędzi.
+        foreach (float strona in new[] { -.045f, .045f })
+        {
+            int start = v.Count; const int luk = 10;
+            for (int k = 0; k <= luk; k++)
+            {
+                float a = Mathf.PI * k / luk;
+                var srodek = new Vector3(-.11f * Mathf.Cos(a), .118f + .095f * Mathf.Sin(a), strona);
+                v.Add(srodek + new Vector3(0f, 0f, -.012f)); v.Add(srodek + new Vector3(0f, 0f, .012f));
+                if (k == luk) continue;
+                int p = start + k * 2;
+                tLamowka.AddRange(new[] { p, p + 2, p + 1, p + 1, p + 2, p + 3, p, p + 1, p + 2, p + 1, p + 3, p + 2 });
             }
         }
         siatkaTorby = new Mesh { name = "Torba sportowa obozu" };
@@ -492,62 +843,353 @@ public sealed partial class BraxObozTrener
             var ruch = LigaDnia.RuchSceny(i); var aktor = LigaDnia.Aktor(i);
             if (ruch == null || !aktor) continue;
             if (LigaDnia.PrzyLozku(i) && lozkaDnia != null && lozkaDnia[i] && lozkaDnia[i].miejsce)
-            {
-                // Odłożona przy łóżku, od strony przejścia, na podłodze domku.
-                var lozko = lozkaDnia[i].miejsce.transform.position;
-                var p = Vector3.Lerp(lozko, lozkaDnia[i].przejscie.position, .5f);
-                if (Physics.Raycast(p + Vector3.up * .6f * K, Vector3.down, out var h, 1.4f * K, ~(1 << 8), QueryTriggerInteraction.Ignore)) p.y = h.point.y;
-                var wzdluz = Vector3.ProjectOnPlane(lozkaDnia[i].przejscie.position - lozko, Vector3.up);
-                var bok = wzdluz.sqrMagnitude > 1e-6f ? Vector3.Cross(Vector3.up, wzdluz.normalized) : Vector3.right;
-                torba.transform.SetPositionAndRotation(p + Vector3.up * .145f * K, Quaternion.LookRotation(Vector3.Cross(bok, Vector3.up), Vector3.up));
-                torbaOdlozona[i] = true;
-                continue;
-            }
-            var plecy = ruch.Kosc("Spine2") ? ruch.Kosc("Spine2") : ruch.Kosc("Spine");
-            if (!plecy) continue;
+            { ZostawTorbePrzyLozku(i); continue; }
+            var reka = ruch.Kosc("RightHand");
             var przod = Vector3.ProjectOnPlane(aktor.forward, Vector3.up).normalized;
             var prawo = Vector3.Cross(Vector3.up, przod);
-            // Na plecach, w poprzek, lekko skośnie — bez kontaktu z rękami i nogami w chodzie.
-            torba.transform.SetPositionAndRotation(plecy.position - przod * .25f * K + Vector3.up * .02f * K,
-                Quaternion.LookRotation(przod, Vector3.up) * Quaternion.Euler(0f, 0f, 14f));
+            if (!reka)
+            {
+                var plecy = ruch.Kosc("Spine2") ? ruch.Kosc("Spine2") : ruch.Kosc("Spine");
+                if (!plecy) continue;
+                torba.transform.SetPositionAndRotation(plecy.position - przod * .24f * K, Quaternion.LookRotation(przod, Vector3.up));
+                continue;
+            }
+            // Wisi w dłoni: uchwyty w dłoni, korpus pod nią, długą osią wzdłuż kierunku marszu, lekko od uda.
+            var p = reka.position - Vector3.up * .215f * K + prawo * .05f * K;
+            torba.transform.SetPositionAndRotation(p, Quaternion.LookRotation(-prawo, Vector3.up));   // oś długa (X) wzdłuż marszu
+        }
+    }
+
+    // Pod łóżkiem od strony przejścia, od strony głowy — nie stoi na drodze przy wstawaniu i kładzeniu się.
+    void ZostawTorbePrzyLozku(int i)
+    {
+        if (lozkaDnia == null || i >= lozkaDnia.Length || !lozkaDnia[i] || !lozkaDnia[i].miejsce) return;
+        if (!torbyPrzyjazdu[i]) ZalozTorbe(i);
+        var torba = torbyPrzyjazdu[i]; if (!torba) return;
+        var l = lozkaDnia[i];
+        var s = l.miejsce.transform;
+        var nogi = Vector3.ProjectOnPlane(s.forward, Vector3.up).normalized;
+        if (nogi.sqrMagnitude < .5f) nogi = Vector3.forward;
+        var doPrzejscia = Vector3.ProjectOnPlane((l.wyjscie ? l.wyjscie.position : s.position + Vector3.Cross(Vector3.up, nogi)) - s.position, Vector3.up);
+        doPrzejscia = doPrzejscia.sqrMagnitude > 1e-4f ? doPrzejscia.normalized : Vector3.Cross(Vector3.up, nogi);
+        var p = s.position - nogi * .55f * K + doPrzejscia * .40f * K;
+        // Podłoga domku = wysokość punktów, na których stoją zawodnicy (przejście / miejsce przy łóżku), nie rama łóżka.
+        float podloga = l.przejscie ? l.przejscie.position.y : l.wyjscie ? l.wyjscie.position.y : p.y - .45f * K;
+        torba.transform.SetPositionAndRotation(new Vector3(p.x, podloga + .125f * K, p.z), Quaternion.LookRotation(Vector3.Cross(nogi, Vector3.up), Vector3.up));   // wsunięta wzdłuż łóżka
+        torbaOdlozona[i] = true;
+    }
+
+    // Po przyjeździe torby leżą w domkach cały obóz (także po ponownym wczytaniu gry); nowy obóz = nowy przyjazd.
+    void TorbyWDomkach()
+    {
+        if (FilmPrzyjazdu || Time.time < sprawdzTorbyPo) return;
+        sprawdzTorbyPo = Time.time + 2f;
+        if (Przyjechali)
+        {
+            if (sprawdzonoTorby || lozkaDnia == null || lozkaDnia.Length != 10) return;
+            for (int i = 0; i < 10; i++) if (!torbyPrzyjazdu[i] || !torbaOdlozona[i]) ZostawTorbePrzyLozku(i);
+            sprawdzonoTorby = true;
+        }
+        else if (sprawdzonoTorby || torbyPrzyjazdu[0])
+        {
+            for (int i = 0; i < 10; i++) if (torbyPrzyjazdu[i]) { Destroy(torbyPrzyjazdu[i]); torbyPrzyjazdu[i] = null; torbaOdlozona[i] = false; }
+            sprawdzonoTorby = false;
         }
     }
 
     // ---------------- kamera ----------------
+    int ujecieKamery = -1; float katKorekty, wysKorekty, zaslonietyOd = -1f;
+    Vector3 srodekGrupy, predkoscGrupy; bool grupaGotowa;
+    static readonly RaycastHit[] trafieniaKamery = new RaycastHit[32];
+    static readonly Collider[] kolizjeKamery = new Collider[24];
+
+    Vector3 SrodekAutokaru() => autobus ? autobus.TransformPoint(srodekLokalnie) : srodekPostoju;
+
+    Vector3 GrupaGladko(float dt)
+    {
+        var s = Vector3.zero; int n = 0;
+        for (int i = 0; i < 10; i++) { var a = LigaDnia.Aktor(i); if (a) { s += a.position; n++; } }
+        if (n == 0) return transform.position;
+        s /= n;
+        if (!grupaGotowa) { srodekGrupy = s; predkoscGrupy = Vector3.zero; grupaGotowa = true; }
+        srodekGrupy = Vector3.SmoothDamp(srodekGrupy, s, ref predkoscGrupy, .65f, 40f * K, dt);
+        return srodekGrupy;
+    }
+
     void KameraPrzyjazdu()
     {
         var cam = gracz.view; if (!cam || !autobus) return;
-        Vector3 z, cel;
-        float t = scenaDnia == Scena.Przyjazd ? czasFilmuPrzyjazdu : WysiadanieOd + czasSceny;
-        var bus = autobus.position / K;
-        if (scenaDnia == Scena.Przyjazd || scenaDnia == Scena.Wysiadanie && czasSceny < 3f)
+        float dt = Mathf.Min(Time.deltaTime, .1f);
+        int ujecie; Vector3 z, cel;   // metry obozu (przed K)
+        var bus = SrodekAutokaru() / K;
+        var drzwi = progPodloga / K; var wyj = kierunekWyjscia; var przod = Vector3.forward;
+        if (scenaDnia == Scena.Przyjazd)
         {
-            // Kadry 01–06 filmu 13.12 (metry obozu).
-            if (t < 4f) { float u = Gladko(t / 4f); z = bus + Vector3.Lerp(new Vector3(9f, 3.3f, 11f), new Vector3(8f, 3.2f, 10f), u); cel = bus + new Vector3(0f, 1.8f, 1.5f); }
-            else if (t < 8f) { float u = Gladko((t - 4f) / 4f); z = Vector3.Lerp(new Vector3(-9f, 3.2f, -126f), new Vector3(-8f, 3f, -125f), u); cel = bus + new Vector3(0f, 1.8f, 1.8f); }
-            else if (t < 12f) { float u = Gladko((t - 8f) / 4f); z = Vector3.Lerp(new Vector3(10f, 3.8f, -136f), new Vector3(9f, 3.6f, -135f), u); cel = new Vector3(0f, 2.8f, -125f); }
-            else if (t < 17f) { z = new Vector3(7f, 2.5f, -114f); cel = bus + new Vector3(0f, 1.5f, 1f); }
-            else if (t < 24.2f) { float u = Gladko((t - 17f) / 7.2f); z = Vector3.Lerp(new Vector3(35f, 8f, -114f), new Vector3(35f, 7f, -105f), u); cel = bus + new Vector3(-1f, 1.3f, 0f); }
-            else { var drzwi = autobus.TransformPoint(progLokalnie) / K; z = drzwi + new Vector3(5.3f, 1.5f, 2.1f); cel = drzwi + new Vector3(-.25f, .9f, 0f); }
+            float t = czasFilmuPrzyjazdu;
+            if (t < 5.5f) { ujecie = 0; float u = Gladko(t / 5.5f); z = Vector3.Lerp(new Vector3(-27f, 8.5f, -181f), new Vector3(-24f, 7.6f, -176f), u); cel = bus + new Vector3(0f, .4f, 3f); }
+            else if (t < 10.5f) { ujecie = 1; float u = Gladko((t - 5.5f) / 5f); z = Vector3.Lerp(new Vector3(6.4f, 1.55f, -153f), new Vector3(6.1f, 1.5f, -151.5f), u); cel = bus + new Vector3(0f, .5f, 2f); }
+            else if (t < 16.5f) { ujecie = 2; float u = Gladko((t - 10.5f) / 6f); z = Vector3.Lerp(new Vector3(-5.2f, 3.3f, -153f), new Vector3(-4.6f, 3f, -149.5f), u); cel = Vector3.Lerp(bus + new Vector3(0f, 1f, 2f), new Vector3(0f, 3.4f, -124f), .55f); }
+            else if (t < 21.5f) { ujecie = 3; z = new Vector3(7f, 2.4f, -113f); cel = bus + new Vector3(0f, .9f, 1f); }
+            else if (t < DrzwiOd) { ujecie = 4; float u = Gladko((t - 21.5f) / (DrzwiOd - 21.5f)); z = Vector3.Lerp(new Vector3(34f, 7.6f, -113f), new Vector3(34f, 6.8f, -104f), u); cel = bus + new Vector3(-1f, .8f, 0f); }
+            else { ujecie = 5; z = drzwi + wyj * 3.1f + przod * 4.6f + Vector3.up * 3.5f; cel = drzwi + wyj * .7f + Vector3.up * 1.0f; }
         }
         else if (scenaDnia == Scena.Wysiadanie)
         {
-            // 07–09: zawodnicy z torbami idą do trenera.
-            float u = Gladko((czasSceny - 3f) / 14f);
-            z = Vector3.Lerp(new Vector3(30f, 2.3f, -82f), new Vector3(31f, 2.6f, -77f), u);
-            cel = Vector3.Lerp(new Vector3(23.8f, 1.25f, -86f), new Vector3(25f, 1.3f, -83.5f), u);
+            if (czasSceny < 7f) { ujecie = 6; z = drzwi + wyj * 3.4f + przod * 5.2f + Vector3.up * 3.7f; cel = drzwi + wyj * 1.2f + Vector3.up * .9f; }
+            else
+            {
+                ujecie = 7; float u = Gladko((czasSceny - 7f) / 12f);
+                z = Vector3.Lerp(new Vector3(30.5f, 2.4f, -82.5f), new Vector3(31f, 2.6f, -78f), u);
+                cel = GrupaGladko(dt) / K + Vector3.up * 1.1f;
+            }
+        }
+        else if (scenaDnia == Scena.Powitanie)
+        {
+            // Na zmianę zza pleców grupy na trenera i od trenera na grupę.
+            var tr = transform.position / K; var grupa = GrupaGladko(dt) / K;
+            var os = Vector3.ProjectOnPlane(tr - grupa, Vector3.up); os = os.sqrMagnitude > 1e-4f ? os.normalized : Vector3.forward;
+            var bok = Vector3.Cross(Vector3.up, os);
+            if (kwestiaPrzyjazdu % 2 == 1) { ujecie = 8; z = grupa - os * 3.6f + bok * 1.2f + Vector3.up * 2.1f; cel = tr + Vector3.up * 1.55f; }
+            else { ujecie = 9; z = tr + os * 1.8f - bok * 1.5f + Vector3.up * 1.95f; cel = grupa + Vector3.up * 1.2f; }
         }
         else
         {
-            // Powitanie: na zmianę zza pleców grupy na trenera i od trenera na grupę.
-            var tr = transform.position / K; var grupa = Vector3.zero;
-            for (int i = 0; i < 10; i++) grupa += miejscaPrzywitania[i]; grupa = grupa / 10f / K;
-            var os = Vector3.ProjectOnPlane(tr - grupa, Vector3.up).normalized;
-            var bok = Vector3.Cross(Vector3.up, os);
-            if (kwestiaPrzyjazdu % 2 == 1) { z = grupa - os * 3.4f + bok * 1.1f + Vector3.up * 2.1f; cel = tr + Vector3.up * 1.55f; }
-            else { z = tr + os * 1.6f - bok * 1.4f + Vector3.up * 1.9f; cel = grupa + Vector3.up * 1.2f; }
+            // Marsz z torbami przez obóz: szeroko, z boku i z góry, za grupą w stronę domków.
+            ujecie = 10;
+            var grupa = GrupaGladko(dt) / K;
+            var domki = Vector3.zero; int n = 0;
+            if (lozkaDnia != null) foreach (var b in lozkaDnia) if (b && b.drzwi) { domki += b.drzwi.position / K; n++; }
+            var kier = n > 0 ? Vector3.ProjectOnPlane(domki / n - grupa, Vector3.up) : Vector3.forward;
+            kier = kier.sqrMagnitude > 1e-4f ? kier.normalized : Vector3.forward;
+            var bok = Vector3.Cross(Vector3.up, kier);
+            z = grupa - kier * 7.5f + bok * 3.8f + Vector3.up * 3.8f; cel = grupa + kier * 2f + Vector3.up * 1f;
         }
-        var oko = z * K;
-        cam.transform.SetPositionAndRotation(oko, Quaternion.LookRotation(cel * K - oko, Vector3.up));
+        UstawKamere(cam, ujecie, z * K, cel * K, dt);
+    }
+
+    bool Pomijany(Collider c)
+    {
+        if (!c) return true;
+        var t = c.transform;
+        if (autobus && t.IsChildOf(autobus)) return true;
+        if (t.IsChildOf(transform)) return true;
+        for (int i = 0; i < 10; i++) { var a = LigaDnia.Aktor(i); if (a && t.IsChildOf(a)) return true; var m = LigaDnia.ModelZawodnika(i); if (m && t.IsChildOf(m)) return true; }
+        if (gracz && t.IsChildOf(gracz.transform)) return true;
+        return false;
+    }
+    bool Zaslania(Vector3 oko, Vector3 cel)
+    {
+        var d = cel - oko; float l = d.magnitude; if (l < .5f * K) return false;
+        int n = Physics.SphereCastNonAlloc(oko, .12f * K, d / l, trafieniaKamery, l - .35f * K, ~(1 << 8), QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++) if (!Pomijany(trafieniaKamery[i].collider)) return true;
+        int m = Physics.OverlapSphereNonAlloc(oko, .22f * K, kolizjeKamery, ~(1 << 8), QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < m; i++) if (!Pomijany(kolizjeKamery[i])) return true;
+        return false;
+    }
+    Vector3 Korekta(Vector3 oko, Vector3 cel) => cel + Quaternion.AngleAxis(katKorekty, Vector3.up) * (oko - cel) + Vector3.up * wysKorekty * K;
+    void DobierzKorekte(Vector3 oko, Vector3 cel)
+    {
+        float[] katy = { 0f, 18f, -18f, 36f, -36f, 55f, -55f, 80f, -80f };
+        float[] wys = { 0f, 1.2f, 2.6f };
+        foreach (float h in wys)
+            foreach (float k in katy)
+            {
+                katKorekty = k; wysKorekty = h;
+                if (!Zaslania(NadZiemia(Korekta(oko, cel)), cel)) return;
+            }
+        katKorekty = 0f; wysKorekty = 0f;
+    }
+    static Vector3 NadZiemia(Vector3 o)
+    {
+        // Kamera nigdy pod terenem dojazdu ani w ziemi: co najmniej 1,1 m nad podłożem pod nią.
+        if (Physics.Raycast(o + Vector3.up * .5f * K, Vector3.down, out var h, 60f * K, ~(1 << 8), QueryTriggerInteraction.Ignore) &&
+            h.point.y > o.y - 1.1f * K) o.y = h.point.y + 1.1f * K;
+        return o;
+    }
+    void UstawKamere(Camera cam, int ujecie, Vector3 oko, Vector3 cel, float dt)
+    {
+        if (ujecie != ujecieKamery) { ujecieKamery = ujecie; zaslonietyOd = -1f; DobierzKorekte(oko, cel); }
+        var o = NadZiemia(Korekta(oko, cel));
+        if (Zaslania(o, cel))
+        {
+            // Zasłonięte w trakcie ujęcia (ktoś przeszedł przed słupem itp.): nowy kąt dopiero po 0,35 s, bez migania.
+            if (zaslonietyOd < 0f) zaslonietyOd = Time.time;
+            else if (Time.time - zaslonietyOd > .35f) { DobierzKorekte(oko, cel); o = NadZiemia(Korekta(oko, cel)); zaslonietyOd = -1f; }
+        }
+        else zaslonietyOd = -1f;
+        var kierunek = cel - o; if (kierunek.sqrMagnitude < 1e-6f) return;
+        cam.transform.SetPositionAndRotation(o, Quaternion.LookRotation(kierunek, Vector3.up));
+    }
+
+    // ---------------- dźwięk ----------------
+    // Krótkie dźwięki tworzone w grze (jak sygnał pobudki): silnik diesla, syk hamulca, pneumatyczne drzwi, a w całym
+    // obozie tło — wiatr i ptaki (w nocy ciszej i bez ptaków). Bez zewnętrznych plików i bez licencji.
+    AudioSource silnik, efekty, otoczenie, otoczenieNoc;
+    static AudioClip klipSilnika, klipHamulca, klipDrzwi, klipOtoczenia, klipNocy;
+    const int Hz = 22050;
+    bool hamulecBrama, hamulecZatoka, drzwiOtwarte;
+
+    void Dzwieki()
+    {
+        if (!autobus) return;
+        if (!silnik)
+        {
+            var go = new GameObject("Dźwięk silnika BX 10006"); go.transform.SetParent(autobus, false);
+            go.transform.position = SrodekAutokaru() - autobus.rotation * Quaternion.Inverse(autobusObrot) * Vector3.forward * 4.2f * K;
+            silnik = go.AddComponent<AudioSource>(); silnik.clip = klipSilnika ? klipSilnika : (klipSilnika = Silnik());
+            silnik.loop = true; silnik.playOnAwake = false; silnik.spatialBlend = 1f; silnik.rolloffMode = AudioRolloffMode.Linear;
+            silnik.minDistance = 6f * K; silnik.maxDistance = 95f * K; silnik.dopplerLevel = 0f;
+        }
+        if (!efekty)
+        {
+            var go = new GameObject("Dźwięk drzwi i hamulca BX 10006"); go.transform.SetParent(autobus, false);
+            go.transform.position = progPodloga + Vector3.up * 1.2f * K;
+            efekty = go.AddComponent<AudioSource>(); efekty.playOnAwake = false; efekty.spatialBlend = .8f;
+            efekty.rolloffMode = AudioRolloffMode.Linear; efekty.minDistance = 5f * K; efekty.maxDistance = 70f * K; efekty.dopplerLevel = 0f;
+        }
+        if (!klipHamulca) klipHamulca = Hamulec();
+        if (!klipDrzwi) klipDrzwi = Drzwi();
+        hamulecBrama = hamulecZatoka = drzwiOtwarte = false;
+    }
+    void Efekt(AudioClip k, float glosnosc) { if (efekty && k) efekty.PlayOneShot(k, glosnosc); }
+    void DzwiekJazdy(float t)
+    {
+        if (silnik)
+        {
+            // Obroty z prędkości; po zatrzymaniu i otwarciu drzwi trener gasi silnik.
+            float cel = .82f + Mathf.Clamp01(predkoscAutokaru / 12f) * .55f;
+            silnik.pitch = Mathf.Lerp(silnik.pitch, cel, .08f);
+            float g = t < 1.2f ? Gladko(t / 1.2f) : t > WstajeOd ? 1f - Gladko((t - WstajeOd) / 1.2f) : 1f;
+            silnik.volume = .6f * g;
+            if (g <= 0f && silnik.isPlaying) silnik.Stop();
+        }
+        if (!hamulecBrama && t >= DojazdDo - .35f) { hamulecBrama = true; Efekt(klipHamulca, .9f); }
+        if (!hamulecZatoka && t >= JazdaDo - .3f) { hamulecZatoka = true; Efekt(klipHamulca, 1f); }
+        if (!drzwiOtwarte && t >= DrzwiOd) { drzwiOtwarte = true; Efekt(klipDrzwi, .9f); }
+    }
+
+    float otoczenieSprawdz;
+    void Otoczenie()
+    {
+        TorbyWDomkach();
+        if (Time.time < otoczenieSprawdz) return;
+        otoczenieSprawdz = Time.time + .5f;
+        if (!otoczenie)
+        {
+            var go = new GameObject("Tło obozu — wiatr i ptaki"); go.transform.SetParent(transform, false);
+            otoczenie = go.AddComponent<AudioSource>(); otoczenie.clip = klipOtoczenia ? klipOtoczenia : (klipOtoczenia = Tlo(true));
+            otoczenie.loop = true; otoczenie.spatialBlend = 0f; otoczenie.volume = 0f; otoczenie.playOnAwake = false; otoczenie.Play();
+            otoczenieNoc = go.AddComponent<AudioSource>(); otoczenieNoc.clip = klipNocy ? klipNocy : (klipNocy = Tlo(false));
+            otoczenieNoc.loop = true; otoczenieNoc.spatialBlend = 0f; otoczenieNoc.volume = 0f; otoczenieNoc.playOnAwake = false; otoczenieNoc.Play();
+        }
+        float h = poraDnia ? poraDnia.Godzina : 12f;
+        float dzien = Mathf.Clamp01(Mathf.InverseLerp(4.6f, 6f, h)) * (1f - Mathf.Clamp01(Mathf.InverseLerp(20.5f, 21.8f, h)));
+        bool w = pauza;
+        otoczenie.volume = w ? 0f : Mathf.MoveTowards(otoczenie.volume, .30f * dzien, .05f);
+        otoczenieNoc.volume = w ? 0f : Mathf.MoveTowards(otoczenieNoc.volume, .20f * (1f - dzien), .05f);
+    }
+
+    static float[] Szum(int n, int ziarno)
+    {
+        var r = new System.Random(ziarno); var s = new float[n];
+        for (int i = 0; i < n; i++) s[i] = (float)(r.NextDouble() * 2.0 - 1.0);
+        return s;
+    }
+    static AudioClip Klip(string nazwa, float[] s, float szczyt = .82f)
+    {
+        float m = 1e-6f; foreach (var x in s) m = Mathf.Max(m, Mathf.Abs(x));
+        for (int i = 0; i < s.Length; i++) s[i] *= szczyt / m;
+        var c = AudioClip.Create(nazwa, s.Length, 1, Hz, false); c.SetData(s, 0); return c;
+    }
+    // Diesel autobusu: 2 s pętli; zapłon 30 Hz (pełne okresy w pętli), harmoniczne do ~1 kHz, klekot i szum dolotu.
+    static AudioClip Silnik()
+    {
+        int n = Hz * 2; var s = new float[n]; var sz = Szum(n, 11);
+        float f0 = 30f, lp = 0f, bp = 0f;
+        var r = new System.Random(5); var faza = new float[34];
+        for (int h = 0; h < faza.Length; h++) faza[h] = (float)(r.NextDouble() * Math.PI * 2);
+        for (int i = 0; i < n; i++)
+        {
+            float t = i / (float)Hz, v = 0f;
+            for (int h = 1; h < faza.Length; h++) v += Mathf.Sin(2f * Mathf.PI * f0 * h * t + faza[h]) / Mathf.Pow(h, .78f) * (h < 4 ? .55f : 1f);
+            float zaplon = Mathf.Pow(.5f + .5f * Mathf.Sin(2f * Mathf.PI * f0 * t), 6f);
+            lp += (sz[i] - lp) * .08f; bp += (sz[i] - bp) * .45f;
+            float klekot = (bp - lp) * zaplon * 2.4f;
+            s[i] = v * (.75f + .25f * zaplon) + klekot + lp * .9f;
+        }
+        // Szew pętli: 40 ms przenikania końca z początkiem.
+        int x = Hz / 25; for (int i = 0; i < x; i++) { float a = i / (float)x; s[i] = s[i] * a + s[n - x + i] * (1f - a); }
+        var c = new float[n - x]; Array.Copy(s, c, c.Length);
+        return Klip("Autokar · silnik diesla", c, .7f);
+    }
+    // Hamulec pneumatyczny: krótki „puff” i syk 1,1 s.
+    static AudioClip Hamulec()
+    {
+        int n = (int)(Hz * 1.25f); var s = new float[n]; var sz = Szum(n, 23); float lp = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = i / (float)Hz; lp += (sz[i] - lp) * .35f;
+            float syk = (sz[i] - lp) * Mathf.Min(1f, t / .02f) * Mathf.Exp(-t * 2.6f);
+            float puff = lp * Mathf.Exp(-t * 18f) * 1.6f;
+            s[i] = syk + puff;
+        }
+        return Klip("Autokar · hamulec", s, .75f);
+    }
+    // Drzwi pneumatyczne: syk 0,6 s i stuk zamka.
+    static AudioClip Drzwi()
+    {
+        int n = (int)(Hz * .95f); var s = new float[n]; var sz = Szum(n, 41); float lp = 0f;
+        for (int i = 0; i < n; i++)
+        {
+            float t = i / (float)Hz; lp += (sz[i] - lp) * .5f;
+            float syk = (sz[i] - lp) * Mathf.Min(1f, t / .03f) * (t < .6f ? 1f : Mathf.Exp(-(t - .6f) * 18f)) * .7f;
+            float tz = t - .62f, stuk = tz > 0f ? (Mathf.Sin(2f * Mathf.PI * 145f * tz) * .9f + sz[i] * .5f) * Mathf.Exp(-tz * 32f) : 0f;
+            s[i] = syk + stuk;
+        }
+        return Klip("Autokar · drzwi", s, .8f);
+    }
+    // Tło: 16 s pętli. Dzień — wiatr w drzewach i ptaki (świergot, trele); noc — sam wiatr i świerszcze.
+    static AudioClip Tlo(bool dzien)
+    {
+        int n = Hz * 16, x = Hz / 2; var s = new float[n + x]; var sz = Szum(n + x, dzien ? 61 : 67);
+        float b = 0f, lp = 0f;
+        for (int i = 0; i < s.Length; i++)
+        {
+            float t = i / (float)Hz;
+            b = b * .996f + sz[i] * .045f; lp += (b - lp) * .12f;
+            float poryw = .55f + .45f * Mathf.Sin(2f * Mathf.PI * .07f * t) * Mathf.Sin(2f * Mathf.PI * .023f * t + 1.3f);
+            s[i] = lp * poryw * 2.2f;
+        }
+        var r = new System.Random(dzien ? 7 : 9);
+        if (dzien)
+        {
+            for (int k = 0; k < 26; k++)
+            {
+                float start = (float)r.NextDouble() * 15f, f = 2600f + (float)r.NextDouble() * 2000f;
+                int powt = r.Next(1, 6); float odstep = .06f + (float)r.NextDouble() * .07f, dl = .05f + (float)r.NextDouble() * .09f;
+                float zjazd = (float)(r.NextDouble() * 2 - 1) * 900f, g = .08f + (float)r.NextDouble() * .14f;
+                for (int p = 0; p < powt; p++)
+                {
+                    int a = (int)((start + p * odstep) * Hz), m = (int)(dl * Hz); float fz = 0f;
+                    for (int j = 0; j < m && a + j < s.Length; j++)
+                    {
+                        float u = j / (float)m; fz += 2f * Mathf.PI * (f + zjazd * u) / Hz;
+                        s[a + j] += Mathf.Sin(fz) * Mathf.Sin(Mathf.PI * u) * g;
+                    }
+                }
+            }
+        }
+        else
+        {
+            for (int k = 0; k < 60; k++)
+            {
+                float start = (float)r.NextDouble() * 15.5f; int a = (int)(start * Hz), m = (int)(.045f * Hz);
+                for (int j = 0; j < m && a + j < s.Length; j++)
+                { float u = j / (float)m; s[a + j] += Mathf.Sin(2f * Mathf.PI * 4300f * j / Hz) * Mathf.Sin(Mathf.PI * u) * .035f; }
+            }
+        }
+        for (int i = 0; i < x; i++) { float a = i / (float)x; s[i] = s[i] * a + s[n + i] * (1f - a); }
+        var c = new float[n]; Array.Copy(s, c, n);
+        return Klip(dzien ? "Obóz · tło dnia" : "Obóz · tło nocy", c, dzien ? .55f : .4f);
     }
 }

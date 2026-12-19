@@ -460,16 +460,21 @@ public static partial class BraxObozEnvironment
     static void Terrain()
     {
         var paths = PathRectangles();
-        const int n = 112; var vertices = new Vector3[(n + 1) * (n + 1)]; var uv = new Vector2[vertices.Length]; var tris = new int[n * n * 6];
+        // Właściciel 19.12 (film przyjazdu z APK #94): „trzeba zrobić teren … od momentu, gdzie autobus jedzie”.
+        // Ten sam jeden teren (jeden kontrakt gruntu) przedłużony na południe o 200 m: od z = −340 do −140 łąka,
+        // pagórki i las wzdłuż drogi dojazdowej. Wierzchołki obozu (z ≥ −140) mają te same pozycje, wysokości i kolory.
+        const int n = 112, nz = 192; const float z0 = -340f, dlugosc = 480f;
+        var vertices = new Vector3[(n + 1) * (nz + 1)]; var uv = new Vector2[vertices.Length]; var tris = new int[n * nz * 6];
         var colors = new Color[vertices.Length];
-        for (int z = 0; z <= n; z++) for (int x = 0; x <= n; x++)
+        for (int z = 0; z <= nz; z++) for (int x = 0; x <= n; x++)
         {
-            float px = -140 + 280f * x / n, pz = -140 + 280f * z / n;
+            float px = -140 + 280f * x / n, pz = z0 + dlugosc * z / nz;
             // Strumień biegnie tuż poza wschodnim ogrodzeniem. Teren pozostaje
             // niezależny od geometrii ogrodzenia i zachowuje ciągłość podłoża.
             float channel = Mathf.Abs(px - 135);
             float y = channel < 3.5f ? -.9f : channel < 5.5f
                 ? Mathf.Lerp(-.9f, 0, (channel - 3.5f) / 2) : 0;
+            y += WzgorzaDojazdu(px, pz);
             int i = z * (n + 1) + x; vertices[i] = P(px, y, pz); uv[i] = new Vector2(px * K / 3, pz * K / 3);
             float distance = float.PositiveInfinity;
             foreach (var path in paths)
@@ -517,10 +522,22 @@ public static partial class BraxObozEnvironment
             // Kamienne ścieżki zachowują własny tilowany PBR, ich obrzeża
             // pozostają ziemiste; wejścia i bieżnia nie dostają plam.
             float gravel=Mathf.Max(shoulder,bank)*(1f-mud*.70f);
+            if(pz<-140f)
+            {
+                // Dojazd poza obozem: łąka z płatami ściółki pod lasem i żwirowe pobocze przy asfalcie.
+                float ax=Mathf.Abs(px);
+                float pobocze=1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(4.6f,7.2f+noise*1.4f,ax));
+                float lesne=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.45f,.75f,Mathf.PerlinNoise(px*.03f+71f,pz*.03f+13f)))*
+                    Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(16f,30f,ax));
+                float mieszanie=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(-140f,-150f,pz));
+                gravel=Mathf.Lerp(gravel,pobocze,mieszanie);
+                lawn=Mathf.Lerp(lawn,(1f-pobocze)*(1f-.75f*lesne)*(.82f+.18f*noise),mieszanie);
+                mud=Mathf.Lerp(mud,.12f*lesne*(1f-pobocze),mieszanie);
+            }
             colors[i]=new Color(gravel,lawn*(1f-mud),mud,1f);
-            if (x < n && z < n) { int t = (z * n + x) * 6; int j = i + n + 1; tris[t] = i; tris[t + 1] = j; tris[t + 2] = i + 1; tris[t + 3] = i + 1; tris[t + 4] = j; tris[t + 5] = j + 1; }
+            if (x < n && z < nz) { int t = (z * n + x) * 6; int j = i + n + 1; tris[t] = i; tris[t + 1] = j; tris[t + 2] = i + 1; tris[t + 3] = i + 1; tris[t + 4] = j; tris[t + 5] = j + 1; }
         }
-        var mesh = new Mesh { name = "Teren kompaktowy 280 x 280 m; strumien zewnetrzny" }; mesh.vertices = vertices; mesh.uv = uv; mesh.colors = colors; mesh.triangles = tris; mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
+        var mesh = new Mesh { name = "Teren kompaktowy 280 x 280 m z dojazdem 200 m; strumien zewnetrzny" }; mesh.vertices = vertices; mesh.uv = uv; mesh.colors = colors; mesh.triangles = tris; mesh.RecalculateNormals(); mesh.RecalculateTangents(); mesh.RecalculateBounds();
         mesh = SaveMesh(mesh);
         var g = Group("Podłoże — trawnik, ściółka, oryginalne błoto 2K i żwirowe przejścia", root, Vector3.zero).gameObject;
         g.AddComponent<MeshFilter>().sharedMesh = mesh; g.AddComponent<MeshRenderer>().sharedMaterial = BraxObozMaterials.CampGround(ground,gravel);
@@ -528,9 +545,9 @@ public static partial class BraxObozEnvironment
         BraxObozStructureAuthoring.RegisterGround(terrainCollider);
         // Short sections allow transparent sorting/culling along the stream.
         var water=BraxObozMaterials.Stream();
-        for(int section=0;section<14;section++)
+        for(int section=0;section<24;section++)
         {
-            float z=-140+section*20;
+            float z=-340+section*20;
             var surface=new Mesh{name="Odcinek strumienia"};
             surface.vertices=new[]{P(132,-.41f,z),P(132,-.41f,z+20),P(138,-.41f,z),P(138,-.41f,z+20)};
             surface.uv=new[]{Vector2.zero,Vector2.up*20,Vector2.right*6,new Vector2(6,20)};
@@ -544,6 +561,21 @@ public static partial class BraxObozEnvironment
         }
         // The visible perimeter supplies its own collision. No invisible wall
         // is allowed to seal the new vehicle entrance at the south boundary.
+    }
+    // Wysokość terenu dojazdu (metry obozu, przed K). Zero w całym obozie (z ≥ −140) i na płaskim pasie drogi
+    // (|x| < 13 m); po bokach pagórki do ~10 m, przy końcu terenu grzbiet zasłaniający krawędź, a przy
+    // wschodnim strumieniu (x > 112 m) teren zostaje płaski, żeby tafla wody leżała w korycie.
+    internal static float WzgorzaDojazdu(float px,float pz)
+    {
+        if(pz>=-140f)return 0f;
+        float szew=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(-140f,-172f,pz));
+        float ax=Mathf.Abs(px);
+        float dolina=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(13f,58f,ax));
+        float strumien=1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(108f,124f,px));
+        float fbm=Mathf.PerlinNoise(px*.018f+11.3f,pz*.018f+7.1f)*.65f+Mathf.PerlinNoise(px*.045f+3.7f,pz*.045f+19.2f)*.35f;
+        float grzbiet=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(-262f,-338f,pz))*
+            Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(13f,30f,ax));
+        return szew*strumien*(dolina*(2.2f+7.5f*fbm)+grzbiet*6f);
     }
     // Union of paved rectangles: one surface at intersections, flush edges at doors.
     static void Paths()
