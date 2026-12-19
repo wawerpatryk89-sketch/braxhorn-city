@@ -324,7 +324,7 @@ public static class BraxObozPlan
     // Właściciel 18.12: obóz zaczyna się od przyjazdu autokaru. Zapis dnia 1 z wcześniejszej wersji
     // (odprawa za nami, dzień nieprzyjęty) raz wraca przed odprawę; wyniki zadań zostają, stan sprzed
     // zmiany zostaje w osobnej kopii.
-    internal const string KopiaPrzedPrzyjazdem = "braxhorn_oboz_plan_przed_przyjazdem_20261219";
+    public const string KopiaPrzedPrzyjazdem = "braxhorn_oboz_plan_przed_przyjazdem_20261219";
     public static bool CofnijPoranekDoPrzyjazdu()
     {
         if (blokadaZapisu || Dzien != 1 || !PoranekZakonczony || TablicaPrzyjeta) return false;

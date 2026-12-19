@@ -1,0 +1,236 @@
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using Object = UnityEngine.Object;
+
+// OBÓZ — próba samego filmu przyjazdu (dzień 1) w Play Mode, bez APK i bez BuildPlayer (właściciel 19.12.2026:
+// „autobus jedzie pusty … torby znikają … trzęsie się obraz”). Produkcyjna scena, produkcyjny reżyser i kamera;
+// co OdstepKadru sekund symulacji jeden kadr JPG z kamery gracza w proporcjach telefonu (20:9), plus kadr przy
+// każdej zmianie sceny. Bez nagrywania MP4 klatka po klatce, dlatego cały film mieści się w jednym przebiegu CI.
+// Wynik: build/CampDayReview/arrival-review.json + kadry arrival-*.jpg. Status pass tylko wtedy, gdy film przeszedł
+// od autokaru do odprawy na zbiórce bez przerwania przez reżysera.
+public static class BraxObozArrivalReview
+{
+    const string Session = "BraxObozArrivalReview";
+    const float Krok = 1f / 30f, OdstepKadru = 1.5f, LimitSymulacji = 540f, Proporcje = 2340f / 1080f;
+    const int Szerokosc = 1040, Wysokosc = 480;
+    static string Output => Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/CampDayReview"));
+    static readonly string[] SceneFilmu = { "Przyjazd", "Wysiadanie", "Powitanie", "DoDomkowZTorbami", "WDomkuPoPrzyjezdzie", "DoZbiorki", "Odprawa" };
+
+    [Serializable] public sealed class Kadr { public int nr; public float czas; public string scena, plik; public Vector3 kamera; public Vector3 cel; }
+    [Serializable] public sealed class Zdarzenie { public float czas; public string scena; }
+    [Serializable] public sealed class Raport
+    {
+        public int schema = 1;
+        public string status = "incomplete", scope = "arrival", commit, unity, failure, startedUtc, stoppedUtc, ostatniaScena;
+        public bool editorCompiled = true, playModeTested, filmStarted, filmFinished, interrupted, apkBuilt, phoneTested, appearanceApproved;
+        public float simulationSeconds, wallSeconds;
+        public int frames;
+        public List<Zdarzenie> sceny = new List<Zdarzenie>();
+        public List<Kadr> kadry = new List<Kadr>();
+        public List<string> logi = new List<string>();
+    }
+
+    static Raport raport;
+    static BraxObozSceneInfo scena;
+    static BraxObozTrener trener;
+    static FieldInfo poleSceny;
+    static DateTime termin;
+    static float start = -1f, nastepnyKadr, koniecPo = -1f;
+    static int ostatniaKlatka = -1;
+    static bool konczy;
+
+    public static void Run()
+    {
+        if (!Application.isBatchMode || EditorApplication.isPlayingOrWillChangePlaymode)
+            throw new InvalidOperationException("Arrival review requires an isolated batch Editor");
+        string sha = Environment.GetEnvironmentVariable("GITHUB_SHA");
+        if (string.IsNullOrEmpty(sha)) sha = Argument("-campSourceSha", "");
+        if (sha.Length != 40 || sha.Any(c => !Uri.IsHexDigit(c))) throw new InvalidOperationException("Arrival review requires the exact CI source SHA");
+        Directory.CreateDirectory(Output);
+        raport = new Raport { commit = sha, unity = Application.unityVersion, startedUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture) };
+        // Świeży obóz: dzień 1 przed porankiem, bez zapisu przyjazdu z wcześniejszych prób.
+        foreach (string key in new[] { BraxObozPlan.Klucz, BraxObozPlan.KopiaPlanu, BraxStatystyki.Klucz, BraxObozPlan.KopiaPrzedPrzyjazdem,
+                                       "oboz.przyjazd.1", "oboz.przyjazd.cofniety.1" })
+            PlayerPrefs.DeleteKey(key);
+        PlayerPrefs.Save();
+        ResetCachedSave(typeof(BraxObozPlan)); ResetCachedSave(typeof(BraxStatystyki));
+        SessionState.SetBool(Session, true);
+        SessionState.SetString(Session + ".deadline", DateTime.UtcNow.AddMinutes(150).ToString("o"));
+        Subscribe(); Save();
+        try
+        {
+            PlayerSettings.colorSpace = ColorSpace.Linear;
+            var bootstrap = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            Directory.CreateDirectory(BraxObozCharacters.Generated);
+            EditorSceneManager.SaveScene(bootstrap, BraxObozCharacters.Generated + "/ArrivalReviewBootstrap.unity");
+            BraxObozEnvironment.Prepare(); BraxObozActors.Assemble();
+            EditorSceneManager.OpenScene(BraxObozActors.ScenePath, OpenSceneMode.Single);
+            if (!Object.FindFirstObjectByType<BraxObozSceneInfo>()) throw new InvalidOperationException("Production camp scene is missing");
+            // Play Mode dostaje własny budżet od tej chwili, niezależnie od czasu importu postaci.
+            SessionState.SetString(Session + ".deadline", DateTime.UtcNow.AddMinutes(150).ToString("o"));
+            termin = DateTime.UtcNow.AddMinutes(150);
+            Save(); EditorApplication.EnterPlaymode();
+        }
+        catch (Exception ex) { Finish("failed", ex.ToString()); }
+    }
+
+    static void ResetCachedSave(Type type)
+    {
+        var cache = type.GetField("d", BindingFlags.NonPublic | BindingFlags.Static);
+        if (cache != null) cache.SetValue(null, null);
+    }
+    static string Argument(string name, string fallback)
+    {
+        var args = Environment.GetCommandLineArgs();
+        for (int i = 0; i + 1 < args.Length; i++) if (args[i] == name) return args[i + 1];
+        return fallback;
+    }
+    [InitializeOnLoadMethod] static void Resume()
+    {
+        if (!SessionState.GetBool(Session, false)) return;
+        string path = Path.Combine(Output, "arrival-review.json");
+        if (File.Exists(path)) raport = JsonUtility.FromJson<Raport>(File.ReadAllText(path));
+        Subscribe();
+    }
+    static void Subscribe()
+    {
+        termin = DateTime.Parse(SessionState.GetString(Session + ".deadline", DateTime.UtcNow.AddMinutes(150).ToString("o")),
+            CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind);
+        EditorApplication.update -= Tick; EditorApplication.update += Tick;
+        EditorApplication.playModeStateChanged -= Stan; EditorApplication.playModeStateChanged += Stan;
+        Application.logMessageReceived -= Log; Application.logMessageReceived += Log;
+    }
+    static void Log(string message, string stack, LogType type)
+    {
+        if (raport == null) return;
+        bool nasz = message.Contains("OBOZ_") || message.Contains("OBÓZ") || message.Contains("BRAXHORN_OBOZ");
+        if (!nasz && type == LogType.Log) return;
+        if (raport.logi.Count < 600)
+            raport.logi.Add(string.Format(CultureInfo.InvariantCulture, "{0:F2} {1} {2}", start >= 0f ? Time.time - start : -1f, type,
+                type == LogType.Exception ? message + "\n" + stack : message));
+        if (message.Contains("OBOZ_PRZYJAZD przerwany")) { raport.interrupted = true; raport.failure = message; if (koniecPo < 0f) koniecPo = Time.time + 4f; }
+        if (type == LogType.Exception && string.IsNullOrEmpty(raport.failure)) raport.failure = message + "\n" + stack;
+    }
+    static void Stan(PlayModeStateChange s)
+    {
+        if (s == PlayModeStateChange.EnteredEditMode && SessionState.GetBool(Session, false))
+        {
+            if (!konczy && raport != null && raport.status == "incomplete" && string.IsNullOrEmpty(raport.failure))
+                raport.failure = "Play Mode ended before the arrival film completed";
+            Zakoncz();
+        }
+    }
+    static string Etap()
+    {
+        if (!trener) return "";
+        if (poleSceny == null) poleSceny = typeof(BraxObozTrener).GetField("scenaDnia", BindingFlags.NonPublic | BindingFlags.Instance);
+        return poleSceny != null ? poleSceny.GetValue(trener)?.ToString() ?? "" : "";
+    }
+
+    static void Tick()
+    {
+        if (konczy || raport == null) return;
+        try
+        {
+            if (DateTime.UtcNow > termin) { Finish("incomplete", "Wall-clock budget exceeded at " + raport.ostatniaScena); return; }
+            if (!EditorApplication.isPlaying || EditorApplication.isCompiling || ostatniaKlatka == Time.frameCount) return;
+            ostatniaKlatka = Time.frameCount; raport.frames++;
+            if (!scena)
+            {
+                scena = Object.FindFirstObjectByType<BraxObozSceneInfo>();
+                if (!scena) { if (raport.frames > 600) Finish("failed", "Production camp scene is missing in Play Mode"); return; }
+                trener = scena.GetComponentInChildren<BraxObozTrener>(true);
+                if (!trener || !scena.player) { Finish("failed", "Trainer director or player missing"); return; }
+                Time.captureDeltaTime = Krok; start = Time.time; nastepnyKadr = Time.time;
+                raport.playModeTested = true; Save();
+            }
+            var cam = scena.player ? scena.player.view : null;
+            if (cam && Mathf.Abs(cam.aspect - Proporcje) > .001f) cam.aspect = Proporcje;
+            raport.simulationSeconds = Time.time - start;
+            string etap = Etap();
+            bool film = SceneFilmu.Contains(etap) || etap == "SenPoranny" || etap == "Wstawanie" || etap == "Swobodnie";
+            if (etap != raport.ostatniaScena)
+            {
+                raport.sceny.Add(new Zdarzenie { czas = raport.simulationSeconds, scena = etap });
+                raport.ostatniaScena = etap;
+                if (etap == "Przyjazd") raport.filmStarted = true;
+                if (film && cam) Utrwal(cam, etap);
+                if (etap == "Odprawa" && raport.filmStarted && !raport.interrupted) { raport.filmFinished = true; if (koniecPo < 0f) koniecPo = Time.time + 8f; }
+                // Bez filmu albo powrót sterowania przed zbiórką: dalsza próba nie ma czego pokazać.
+                if ((etap == "SenPoranny" || etap == "Swobodnie") && koniecPo < 0f) koniecPo = Time.time + 6f;
+                Save();
+            }
+            if (cam && film && Time.time >= nastepnyKadr) { nastepnyKadr = Time.time + OdstepKadru; Utrwal(cam, etap); }
+            if (koniecPo >= 0f && Time.time >= koniecPo)
+            {
+                bool ok = raport.filmStarted && raport.filmFinished && !raport.interrupted;
+                Finish(ok ? "pass" : "failed", ok ? null : raport.failure ?? ("Film nie doszedł do odprawy; ostatnia scena " + etap));
+                return;
+            }
+            if (raport.simulationSeconds > LimitSymulacji) Finish("incomplete", "Arrival not finished after " + LimitSymulacji + " simulated seconds at " + etap);
+        }
+        catch (Exception ex) { Finish("failed", ex.ToString()); }
+    }
+
+    static void Utrwal(Camera cam, string etap)
+    {
+        int nr = raport.kadry.Count + 1;
+        var kadr = new Kadr { nr = nr, czas = raport.simulationSeconds, scena = etap, kamera = cam.transform.position / BraxObozSceneInfo.WorldScale,
+            cel = (cam.transform.position + cam.transform.forward * 10f) / BraxObozSceneInfo.WorldScale };
+        kadr.plik = string.Format(CultureInfo.InvariantCulture, "arrival-{0:D3}-{1:000.0}s-{2}.jpg", nr, raport.simulationSeconds, etap);
+        var rt = new RenderTexture(Szerokosc, Wysokosc, 24, RenderTextureFormat.ARGB32);
+        var poprzedni = cam.targetTexture; var aktywny = RenderTexture.active; Texture2D px = null;
+        try
+        {
+            cam.targetTexture = rt; cam.Render(); RenderTexture.active = rt;
+            px = new Texture2D(Szerokosc, Wysokosc, TextureFormat.RGB24, false);
+            px.ReadPixels(new Rect(0, 0, Szerokosc, Wysokosc), 0, 0); px.Apply();
+            File.WriteAllBytes(Path.Combine(Output, kadr.plik), px.EncodeToJPG(82));
+        }
+        finally
+        {
+            cam.targetTexture = poprzedni; RenderTexture.active = aktywny;
+            if (px) Object.DestroyImmediate(px);
+            rt.Release(); Object.DestroyImmediate(rt);
+        }
+        raport.kadry.Add(kadr);
+    }
+
+    static void Save()
+    {
+        if (raport == null) return;
+        Directory.CreateDirectory(Output);
+        File.WriteAllText(Path.Combine(Output, "arrival-review.json"), JsonUtility.ToJson(raport, true));
+    }
+    static void Finish(string status, string detail)
+    {
+        if (konczy) return; konczy = true;
+        if (raport != null)
+        {
+            raport.status = status;
+            if (!string.IsNullOrEmpty(detail)) raport.failure = detail;
+            raport.stoppedUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture);
+            raport.wallSeconds = (float)(DateTime.UtcNow - DateTime.Parse(raport.startedUtc, CultureInfo.InvariantCulture, DateTimeStyles.RoundtripKind)).TotalSeconds;
+            Save();
+        }
+        SessionState.SetString(Session + ".result", status);
+        if (EditorApplication.isPlaying) EditorApplication.ExitPlaymode(); else Zakoncz();
+    }
+    static void Zakoncz()
+    {
+        if (!SessionState.GetBool(Session, false)) return;
+        if (raport != null) Save();
+        Time.captureDeltaTime = 0f;
+        SessionState.SetBool(Session, false);
+        EditorApplication.update -= Tick; EditorApplication.playModeStateChanged -= Stan; Application.logMessageReceived -= Log;
+        // Zawsze 0: werdykt ocenia krok workflow z arrival-review.json, a artefakty i pamięć importu zapisują się normalnie.
+        EditorApplication.Exit(0);
+    }
+}

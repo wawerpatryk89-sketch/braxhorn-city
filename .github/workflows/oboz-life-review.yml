@@ -13,6 +13,7 @@ on:
         options:
           - day
           - week
+          - arrival
 permissions:
   # Existing access: private owner source delivery and encrypted import cache.
   contents: write
@@ -282,8 +283,8 @@ jobs:
           projectPath: unity-city
           unityVersion: 6000.0.58f2
           targetPlatform: Android
-          buildMethod: BraxObozDayReview.Run
-          customParameters: -campReviewScope ${{ inputs.review_scope || 'day' }} -campSourceSha ${{ github.sha }} -campMovies 1
+          buildMethod: ${{ inputs.review_scope == 'arrival' && 'BraxObozArrivalReview.Run' || 'BraxObozDayReview.Run' }}
+          customParameters: -campReviewScope ${{ inputs.review_scope || 'day' }} -campSourceSha ${{ github.sha }} -campMovies ${{ inputs.review_scope == 'arrival' && '0' || '1' }}
           manualExit: true
           versioning: None
           allowDirtyBuild: true
@@ -301,6 +302,25 @@ jobs:
           import json,os
           from pathlib import Path
           root=Path('build/CampDayReview');root.mkdir(parents=True,exist_ok=True)
+          if os.environ['REVIEW_SCOPE']=='arrival':
+              # Sam film przyjazdu (dzień 1): kadry JPG z produkcyjnej kamery, bez MP4 i bez APK.
+              ap=root/'arrival-review.json'
+              a=json.loads(ap.read_text(encoding='utf-8')) if ap.exists() else {'status':'incomplete','failure':'Unity harness did not produce arrival evidence'}
+              stills=sorted(root.glob('arrival-*.jpg'))
+              with Path(os.environ['GITHUB_STEP_SUMMARY']).open('a',encoding='utf-8') as f:
+                  f.write('# OBÓZ — film przyjazdu w Play Mode (bez APK)\n\n')
+                  f.write('SHA: '+str(a.get('commit'))+'; status: '+str(a.get('status'))+'; kadrów: '+str(len(stills))+'\n\n')
+                  f.write('Sceny: '+' → '.join(z.get('scena','?')+'@'+str(round(z.get('czas',0),1)) for z in a.get('sceny',[]))+'\n\n')
+                  if a.get('failure'):f.write('Przerwanie: '+str(a['failure'])[:3000]+'\n')
+              errors=[]
+              if a.get('status')!='pass':errors.append('arrival film did not pass')
+              if a.get('commit')!=os.environ['GITHUB_SHA']:errors.append('source SHA mismatch')
+              if os.environ.get('UNITY_OUTCOME')!='success':errors.append('Unity step failed or was not run')
+              if len(stills)<20:errors.append('too few stills')
+              if list(Path('build').rglob('*.apk')):errors.append('unexpected APK output')
+              if errors:raise SystemExit('Obóz przyjazd: '+'; '.join(errors))
+              print('OBOZ_ARRIVAL_RUNTIME=PASS stills='+str(len(stills))+'; phone=false; appearanceApproved=false')
+              raise SystemExit(0)
           path=root/'day-review.json'
           if not path.exists():
               result={'schema':1,'status':'incomplete','commit':os.environ['GITHUB_SHA'],
@@ -357,6 +377,7 @@ jobs:
           path: |
             build/CampDayReview/*.json
             build/CampDayReview/*.png
+            build/CampDayReview/*.jpg
             build/CampDayReview/*.mp4
             build/CampDayReview/Niepelne/*
             build/CampLifeReview/forest-*.json
