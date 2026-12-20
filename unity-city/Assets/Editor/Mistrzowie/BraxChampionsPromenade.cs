@@ -6,18 +6,8 @@ using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
 
-// PROMENADE KIOSKS K1-K12, rebuilt 10.11 for the owner ("te domki, te budki z jedzeniem, porobić lepsze, premium, bo są
-// zjebane ... budki wyposażyć w kebaby, w pizzę ... kebaba musisz stworzyć, tego co się kręci"). The old shells were
-// pastel boxes (pink, green, blue walls), a flat roof, a small sticker and a blank wall to the street.
-// One premium architecture for all twelve (same footprints as promenade_layout.py, front to the sea = -z):
-//   travertine body on a dark granite plinth, graphite steel portal with a lit sign fascia and SOLID 3D letters
-//   (HarbourSigns.bytes, ZASADA-SZYLDY-3D), a cantilevered canopy with teak soffit, downlights and an LED edge;
-//   food kiosks: an open serving hatch over a marble counter with a teak-slat front and LED plinth;
-//   walk-in shops: glass shop front with the door opening; the back (street side) clad in vertical teak slats;
-//   inside: marble back counter, steel/teak shelving, menu boards and fridges from the owner's shop pack.
-// Equipment per kiosk (BraxChampionsPromenadeEquipment): kebab rotisserie made here (rotating meat cone), the owner's
-// pack food (kebab, pizza, burgers, fries, chicken, salmon, fruit, bottles - miasto_sklepy) and Poly Haven props.
-// Outdoor seating (marble bistro tables, teak chairs, parasols) in front of every food kiosk.
+// MM127. Oryginalne GLB zawierają wnętrza, szyldy, wyposażenie i towar.
+// Z planu miasta pochodzą tarasy i lampy. Elementy mebli są używane także poza sklepami.
 public static class BraxChampionsPromenade
 {
     const string Output="Assets/PlayableGenerated/Mistrzowie";
@@ -127,96 +117,6 @@ public static class BraxChampionsPromenade
         }
         var mt=BraxChampionsFoundation.SourceMaterial("prom_kiosk_body_"+(style??"x"),"white_stucco_02",1.2f,c);bodies[style??""]=mt;return mt;
     }
-    static void Shell(BraxChampionsMeshBatch m,Transform col,KioskRecord p)
-    {
-        float w=p.w,d=p.d,h=p.h,hw=w*.5f,hd=d*.5f,t=.18f,y0=FloorTop;
-        var g=BraxChampionsHarbour.Graphite;var led=BraxChampionsHarbour.Led;var steel=BraxChampionsHarbour.Steel;
-        var acc=Accent(p.style);                                // owner (kiosks "różne kolory"): each kiosk its own portal colour
-        float fascia0=h-.78f;                                   // sign fascia band from here to the roof
-        // granite plinth band outside the walls, 5 cm proud of the paving; travertine floor inside. (Owner 10.11 13:05,
-        // zero flicker: the plinth was a slab with its top in the paving plane - now only the visible band is built.)
-        m.BoxMinMax(Plinth,-hw-.04f,hw+.04f,0f,y0+.05f,hd,hd+.04f);
-        m.BoxMinMax(Plinth,-hw-.04f,-hw,0f,y0+.05f,-hd-.04f,hd);
-        m.BoxMinMax(Plinth,hw,hw+.04f,0f,y0+.05f,-hd-.04f,hd);
-        m.BoxMinMax(Floor,-hw+t,hw-t,y0,y0+.012f,-hd+.05f,hd-t);
-        // 5.12 (owner after APK 88: "budki na plaży jak wchodzę do środka spadam w dół"): the foundation has no ground under a
-        // shop (legacy_foundation PAVILION_FOOTPRINTS), and the floor above was drawn only - the shop's floor is solid now, the
-        // whole footprint from 30 cm under the paving up to the floor's top (a step of 17 cm, under the player's step height)
-        BraxChampionsMeshBatch.Collider(col,p.id+" podłoga",new Vector3(0,(y0+.012f-.30f)*.5f,0),new Vector3(w,y0+.012f+.30f,d));
-        // side and back walls: travertine
-        var body=Body(p.style);
-        m.BoxMinMax(body,-hw,-hw+t,y0,h-.20f,-hd,hd);
-        m.BoxMinMax(body,hw-t,hw,y0,h-.20f,-hd,hd);
-        m.BoxMinMax(body,-hw+t,hw-t,y0,h-.20f,hd-t,hd);
-        BraxChampionsMeshBatch.Collider(col,p.id+" ściana lewa",new Vector3(-hw+t*.5f,(y0+h)*.5f,0),new Vector3(t,h,d));
-        BraxChampionsMeshBatch.Collider(col,p.id+" ściana prawa",new Vector3(hw-t*.5f,(y0+h)*.5f,0),new Vector3(t,h,d));
-        BraxChampionsMeshBatch.Collider(col,p.id+" ściana tylna",new Vector3(0,(y0+h)*.5f,hd-t*.5f),new Vector3(w,h,t));
-        // street side: vertical teak slats over the travertine, framed by graphite, a slim LED line under the roof
-        for(float x=-hw+.30f;x<=hw-.30f;x+=.14f)m.BoxMinMax(Slat,x-.035f,x+.035f,y0+.45f,h-.55f,hd,hd+.045f);
-        m.BoxMinMax(g,-hw,hw,y0+.40f,y0+.45f,hd,hd+.06f);
-        m.BoxMinMax(g,-hw,hw,h-.55f,h-.50f,hd,hd+.06f);
-        // roof slab with a graphite edge, a little overhang
-        m.BoxMinMax(Trav,-hw-.10f,hw+.10f,h-.20f,h-.06f,-hd-.10f,hd+.10f);
-        m.BoxMinMax(g,-hw-.12f,hw+.12f,h-.06f,h,-hd-.12f,hd+.12f);
-        // front portal: graphite jambs and the sign fascia
-        m.BoxMinMax(acc,-hw-.06f,-hw+.22f,y0,fascia0,-hd-.06f,-hd+.10f);
-        m.BoxMinMax(acc,hw-.22f,hw+.06f,y0,fascia0,-hd-.06f,-hd+.10f);
-        m.BoxMinMax(acc,-hw-.06f,hw+.06f,fascia0,h-.20f,-hd-.10f,-hd+.10f);
-        m.BoxMinMax(steel,-hw-.07f,hw+.07f,fascia0-.04f,fascia0,-hd-.11f,-hd+.11f);   // 1 cm proud of the pillars all round
-        // cantilevered canopy over the counter (1.6 m to the sea) with a teak soffit, downlights and a warm LED edge
-        float c0=fascia0-.18f,c1=fascia0-.04f,cz0=-hd-1.60f;
-        m.BoxMinMax(acc,-hw-.15f,hw+.15f,c0,c1,cz0,-hd-.10f);
-        m.BoxMinMax(Soffit,-hw-.10f,hw+.10f,c0-.012f,c0,cz0+.05f,-hd-.12f);
-        m.BoxMinMax(led,-hw-.12f,hw+.12f,c0+.02f,c0+.05f,cz0-.006f,cz0);
-        for(float x=-hw+.6f;x<=hw-.5f;x+=1.1f)m.Cylinder(led,new Vector3(x,c0-.022f,cz0+.75f),.07f,.01f,12,Quaternion.identity,false,true);
-        // interior: marble back counter with teak base, three steel/teak shelves above it, marble splash back
-        float bz=BackCounterZ(d);
-        m.BoxMinMax(Slat,-hw+t+.05f,hw-t-.05f,y0,BackCounterTop-.04f,bz-.30f,bz+.30f);
-        m.BoxMinMax(BraxChampionsHarbour.Led,-hw+t+.08f,hw-t-.08f,y0+.05f,y0+.065f,bz-.315f,bz-.30f);
-        m.BoxMinMax(Marble,-hw+t+.02f,hw-t-.02f,BackCounterTop-.04f,BackCounterTop,bz-.32f,bz+.32f);
-        m.BoxMinMax(Marble,-hw+t,hw-t,BackCounterTop,ShelfTops[0]-.10f,hd-t-.02f,hd-t);
-        float sz=ShelfZ(d);
-        foreach(var (sx0,sx1) in ShelfSpans(p))
-            foreach(float top in ShelfTops)
-            {
-                m.BoxMinMax(Marble,sx0,sx1,top-.035f,top,sz-ShelfDepth*.5f,sz+ShelfDepth*.5f);
-                m.BoxMinMax(steel,sx0,sx1,top-.05f,top-.035f,sz-ShelfDepth*.5f,sz-ShelfDepth*.5f+.02f);
-                if(sx1-sx0>.3f)m.BoxMinMax(led,sx0+.05f,sx1-.05f,top-.052f,top-.05f,sz-.05f,sz+.05f);
-            }
-        // ceiling inside
-        m.BoxMinMax(Trav,-hw+t,hw-t,h-.24f,h-.20f,-hd,hd-t);
-        if(p.walkIn)
-        {
-            // glass shop front with a 1.5 m door opening in the middle
-            float door=1.5f,each=(w-.28f*2f-door)*.5f;
-            foreach(float s in new[]{-1f,1f})
-            {
-                float xc=s*(door*.5f+each*.5f);
-                m.BoxMinMax(Glass,xc-each*.5f,xc+each*.5f,y0+.30f,fascia0-.06f,-hd+.02f,-hd+.04f);
-                m.BoxMinMax(g,xc-each*.5f,xc+each*.5f,y0,y0+.30f,-hd,-hd+.08f);
-                m.BoxMinMax(g,s*door*.5f-.04f,s*door*.5f+.04f,y0,fascia0,-hd,-hd+.08f);
-                BraxChampionsMeshBatch.Collider(col,p.id+" witryna "+s,new Vector3(xc,(y0+fascia0)*.5f,-hd+.04f),new Vector3(each,fascia0-y0,.08f));
-            }
-        }
-        else
-        {
-            // open serving hatch over the counter: teak-slat counter front, marble top, LED plinth; roller shutter box
-            float fz=FrontCounterZ(d);
-            m.BoxMinMax(Trav,-hw+t,hw-t,y0,FrontCounterTop-.05f,fz-.24f,fz+.24f);
-            for(float x=-hw+.30f;x<=hw-.30f;x+=.12f)m.BoxMinMax(Slat,x-.03f,x+.03f,y0+.10f,FrontCounterTop-.07f,fz-.27f,fz-.24f);
-            m.BoxMinMax(led,-hw+.25f,hw-.25f,y0+.06f,y0+.08f,fz-.27f,fz-.25f);
-            m.BoxMinMax(Marble,-hw+t-.02f,hw-t+.02f,FrontCounterTop-.05f,FrontCounterTop,fz-.34f,fz+.26f);
-            m.BoxMinMax(g,-hw+.22f,hw-.22f,fascia0-.22f,fascia0,-hd+.02f,-hd+.20f);
-            BraxChampionsMeshBatch.Collider(col,p.id+" lada",new Vector3(0,(y0+FrontCounterTop)*.5f,fz),new Vector3(w-.36f,FrontCounterTop-y0,.6f));
-        }
-        Built++;
-    }
-
-    // ---------------- outdoor dining furniture (kiosk terraces and the dining islands between the kiosks) ----------------
-    // Owner 10.11 10:27: "co ma być drewnem, ma być drewnem ... obite ... materiałem": graphite powder-coated frames,
-    // silver-teak slats, white cotton cushions, white marble table tops, woven white parasol canvas.
-
-    /// <summary>Box given by local min/max in a frame at origin o turned by yaw (nominal metres).</summary>
     static void Lbox(BraxChampionsMeshBatch m,Material mat,Vector3 o,Quaternion r,float x0,float x1,float y0,float y1,float z0,float z1)
         =>m.Box(mat,o+r*new Vector3((x0+x1)*.5f,(y0+y1)*.5f,(z0+z1)*.5f),new Vector3(x1-x0,y1-y0,z1-z0),r);
 
@@ -283,30 +183,36 @@ public static class BraxChampionsPromenade
             throw new InvalidOperationException("Promenade K1..K12 order is inconsistent with owner's reference");
         Directory.CreateDirectory(Output+"/Meshes/Harbour");Directory.CreateDirectory(Output+"/Materials");
         Materials();Built=Letters3D=0;
-        var baseObj=new GameObject("MIASTO MISTRZÓW | PROMENADA 12 SHOPS K1..K12 | premium 10.11").transform;baseObj.SetParent(foundation,false);
-        foreach(var a in approved)
+        var baseObj=BraxPromenada12Montaz.Build(foundation);
+        for(int i=0;i<approved.Length;i++)
         {
+            var a=approved[i];
             var p=new KioskRecord{id=a.id,name=a.name,sign=a.sign,x=a.x,z=a.z,w=a.w,d=a.d,h=a.h,style=a.style,walkIn=a.walkIn};
-            if(p.w<4.9f||p.h<3.2f)throw new InvalidOperationException("Invalid promenade shop dimensions: "+p.id);
-            var root=new GameObject(p.id+" | "+p.name+" | full 2K PBR shop shell").transform;root.SetParent(baseObj,false);
-            root.localPosition=new Vector3(p.x,0f,p.z)*K;
-            var col=new GameObject("kolizje").transform;col.SetParent(root,false);
-            var m=new BraxChampionsMeshBatch();
-            Shell(m,col,p);
-            if(Food(p.style))Terrace(m,col,p);
-            m.Build(root,p.id+" architektura",Output+"/Meshes/Harbour");
-            // solid 3D name letters on the fascia, lit warm white
-            float fascia0=p.h-.78f;
-            if(BraxChampionsHarbour.Letters(root,"KIOSK_"+p.id,new Vector3(0,fascia0+.17f,-p.d*.5f-.105f),180f,1f))Letters3D++;
+            var site=baseObj.GetChild(i);
+            var center=new Vector3(p.x,0,p.z)*K;
+            if(!site.name.StartsWith(p.id+" | ",StringComparison.Ordinal)
+                || Vector3.Distance(site.localPosition,center-Vector3.forward*(p.d*.5f*K))>.01f
+                || Mathf.Abs(site.localScale.x-K)>.0001f)
+                throw new InvalidOperationException("Promenada – położenie lub skala "+p.id);
+            // Tarasy są już przeskalowane do jednostek świata przez MeshBatch.
+            var root=new GameObject("Otoczenie "+p.id).transform;
+            root.SetParent(site,false);
+            root.localPosition=Vector3.forward*(p.d*.5f);
+            root.localScale=Vector3.one/K;
+            if(Food(p.style))
+            {
+                var col=new GameObject("kolizje").transform;
+                col.SetParent(root,false);
+                var m=new BraxChampionsMeshBatch();
+                Terrace(m,col,p);
+                m.Build(root,p.id+" taras",Output+"/Meshes/Harbour");
+            }
+            Built++;
             // interior lamp (vertex light, no shadows)
             var lamp=new GameObject(p.id+" interior soft LED").AddComponent<Light>();lamp.transform.SetParent(root,false);
             lamp.transform.localPosition=new Vector3(0,(p.h-.5f)*K,0);lamp.type=LightType.Point;lamp.range=5.5f*K;lamp.intensity=.6f;
             lamp.shadows=LightShadows.None;lamp.renderMode=LightRenderMode.ForceVertex;lamp.color=new Color(1f,.88f,.74f);
-            BraxChampionsFoundation.Optional("wyposażenie "+p.id,()=>BraxChampionsPromenadeEquipment.Fit(root,p));
         }
-        int products=0;
-        BraxChampionsFoundation.Optional("towar Poly Haven w budkach",()=>products=BraxChampionsPromenadeStock.Populate(baseObj,approved));
-        Debug.Log("CHAMPIONS_PROMENADE_K1_K12_PREMIUM_10_11 built="+Built+" letters3D="+Letters3D+" polyHavenStock="+products
-            +" equipment="+BraxChampionsPromenadeEquipment.Summary());
+        Debug.Log("MM127_PROMENADA_GLB built="+Built);
     }
 }

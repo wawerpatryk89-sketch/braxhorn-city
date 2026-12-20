@@ -1,6 +1,6 @@
 # Miasto Mistrzów • wznowienie MM127
 
-Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od K01–K12. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
+Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od Panoramy V2. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
 
 ## Co jest zapisane w repozytorium
 
@@ -10,11 +10,12 @@ Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj
 
 Na wersji `61379ed9` przeszły 2282 testy źródłowe w 303 modułach. Częściową kompilację przeprowadzono z użyciem zastępników zależności. Wynik dotyczy wyłącznie tej wersji i nie potwierdza działania w Unity ani na telefonie. Po zmianie sprawdź dotknięte moduły i ich zależności. Bez uruchamiania APK.
 
+Pakiet K01–K12 z BRAXHORN_Promenada_3D.zip jest podłączony przez BraxPromenada12Montaz. Zachowano tarasy i lampy. Weryfikacja sceny obejmuje podłogi, 60 podstawowych punktów obsługi i trzy osie obrotu w K10. Montaż obsady po przekazaniu osobnej paczki. Test w Unity i na telefonie pozostaje otwarty.
+
 ## Otwarte wdrożenia oryginałów
 
 | Kolejność | Źródło i miejsce | Co pozostało |
 |---|---|---|
-| 1 | BRAXHORN_Promenada_3D.zip, K01–K12 | Przed przerwaniem wysłano 14 części CMS i zaszyfrowany certyfikat jako obiekty Git. Brak ich w drzewie gałęzi. Odzyskać przygotowany indeks z katalogu roboczego, jeżeli jest dostępny. W przeciwnym razie użyć oryginału z Biblioteki. Podłączyć modele, kolizje i wszystkie 60 punktów obsługi. Usunąć podwójne bryły, szyldy, towar i wyposażenie. Zachować tarasy i oświetlenie. Obsada pawilonów powstaje osobno. |
 | 2 | MM127_V10, 30_Panorama_V2.blend oraz BRAXHORN_Panorama_V2.blend | Wiadukt z widokiem na morze. Użyć transformacji z V10. Zakres w Unity X 620–900, Z od −185 do −159. Sprawdzić dojścia, barierki i ruchome elementy. |
 | 3 | MM127_V10, 31_Aquapark.blend oraz BRAXHORN_Aquapark_Mewy.blend | Działka X426 Z87 w planie. Zastąpić stary generator po zweryfikowaniu pełnego modelu. Zachować wnętrza, baseny, zjeżdżalnie, wodę i animacje. Nie stosować ponownego skalowania współrzędnych sceny V10. |
 | 4 | BRAXHORN_FALA_3D.zip, 29_Promenada_FALA.blend | Lokalny model drugiego baru wraz z LOD i kolizjami. Położenie Unity (318.60, 0.20711, −133). Zachować pierwszy Beach Bar i E1. |

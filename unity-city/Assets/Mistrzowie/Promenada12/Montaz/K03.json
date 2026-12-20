@@ -1,0 +1,268 @@
+{
+ "id": "K3",
+ "name": "RYBY NA WYNOS",
+ "sign": "RYBY NA WYNOS",
+ "x": 252.5,
+ "z": -116.9,
+ "w": 6.0,
+ "d": 4.2,
+ "h": 3.8,
+ "style": "fish",
+ "walkIn": false,
+ "blender": "X, Y w głąb, Z do góry",
+ "K": 1.2944444444444445,
+ "originPlan": [
+  252.5,
+  -119,
+  0
+ ],
+ "slots": {
+  "PRACOWNIK": [
+   0,
+   1.2770000000000001,
+   0.16
+  ],
+  "ODBIOR": [
+   0,
+   0.05500000000000005,
+   1.03
+  ],
+  "KLIENT": [
+   0,
+   -0.57,
+   0.16
+  ],
+  "DOSTAWA": [
+   2.71,
+   2.1,
+   0.16
+  ],
+  "KASA": [
+   -2.3499999999999996,
+   0.4,
+   1.03
+  ],
+  "FRYTOWNICA": [
+   -0.37,
+   2.814,
+   0.16
+  ]
+ },
+ "boxes": [
+  {
+   "name": "podloga",
+   "center": [
+    0,
+    2.1,
+    0.08
+   ],
+   "size": [
+    6.0,
+    4.2,
+    0.16
+   ]
+  },
+  {
+   "name": "sciana",
+   "center": [
+    2.6975,
+    3.8975,
+    1.6299999999999997
+   ],
+   "size": [
+    0.6717514421272199,
+    0.126,
+    2.9399999999999995
+   ],
+   "yaw": 2.3561944901923453
+  },
+  {
+   "name": "sciana",
+   "center": [
+    0.0,
+    4.135,
+    1.6299999999999997
+   ],
+   "size": [
+    4.92,
+    0.126,
+    2.9399999999999995
+   ],
+   "yaw": 3.141592653589793
+  },
+  {
+   "name": "sciana",
+   "center": [
+    -2.6975,
+    3.8975,
+    1.6299999999999997
+   ],
+   "size": [
+    0.6717514421272199,
+    0.126,
+    2.9399999999999995
+   ],
+   "yaw": -2.3561944901923453
+  },
+  {
+   "name": "sciana",
+   "center": [
+    -2.935,
+    2.1,
+    1.6299999999999997
+   ],
+   "size": [
+    3.12,
+    0.126,
+    2.9399999999999995
+   ],
+   "yaw": -1.5707963267948966
+  },
+  {
+   "name": "sciana",
+   "center": [
+    -2.6975,
+    0.3025000000000001,
+    0.542
+   ],
+   "size": [
+    0.6717514421272203,
+    0.129,
+    0.764
+   ],
+   "yaw": -0.7853981633974484
+  },
+  {
+   "name": "sciana",
+   "center": [
+    -2.6975,
+    0.3025000000000001,
+    2.012
+   ],
+   "size": [
+    0.6717514421272203,
+    0.026,
+    2.1759999999999997
+   ],
+   "yaw": -0.7853981633974484
+  },
+  {
+   "name": "sciana",
+   "center": [
+    2.6975,
+    0.3025,
+    0.542
+   ],
+   "size": [
+    0.6717514421272202,
+    0.129,
+    0.764
+   ],
+   "yaw": 0.7853981633974482
+  },
+  {
+   "name": "sciana",
+   "center": [
+    2.6975,
+    0.3025,
+    2.012
+   ],
+   "size": [
+    0.6717514421272202,
+    0.026,
+    2.1759999999999997
+   ],
+   "yaw": 0.7853981633974482
+  },
+  {
+   "name": "sciana",
+   "center": [
+    2.935,
+    1.05,
+    1.6299999999999997
+   ],
+   "size": [
+    1.02,
+    0.114,
+    2.9399999999999995
+   ],
+   "yaw": 1.5707963267948966
+  },
+  {
+   "name": "sciana",
+   "center": [
+    2.935,
+    3.1500000000000004,
+    1.6299999999999997
+   ],
+   "size": [
+    1.02,
+    0.114,
+    2.9399999999999995
+   ],
+   "yaw": 1.5707963267948966
+  },
+  {
+   "name": "blat",
+   "center": [
+    0,
+    3.7,
+    0.54
+   ],
+   "size": [
+    5.32,
+    0.64,
+    0.76
+   ]
+  },
+  {
+   "name": "lada",
+   "center": [
+    0,
+    0.4,
+    0.59
+   ],
+   "size": [
+    5.643999999999999,
+    0.775,
+    0.86
+   ]
+  }
+ ],
+ "sourceMM127": [
+  "24.00500 K3 wyposażenie | harbour_crushed_ice_white",
+  "24.14008 K3 wyposażenie | harbour_marine_stainless_neutral",
+  "24.14818 K3 wyposażenie | harbour_info_screen_glow",
+  "24.24500 K3 wyposażenie | harbour_graphite_powder_coat",
+  "24.01401 K3 | ryba na lodzie (losos)",
+  "24.01401 K3 | ryba na lodzie (losos)",
+  "24.01401 K3 | ryba na lodzie (losos)",
+  "24.01955 K3 | Poly Haven CC0 original wooden_bowl_02 | 2K PBR",
+  "24.30324 K3 | Poly Haven CC0 original wooden_cutting_board | 2",
+  "24.01955 K3 | Poly Haven CC0 original wooden_bowl_02 | 2K PBR",
+  "24.30324 K3 | Poly Haven CC0 original wooden_cutting_board | 2",
+  "24.27033 K3 | frytki (frytki)"
+ ],
+ "materials": [
+  "Biel",
+  "Cytryna",
+  "Dab",
+  "Grafit",
+  "Kobalt",
+  "Kobalt cien",
+  "Kobalt jasny",
+  "Krem",
+  "LCD",
+  "Lod",
+  "Losos",
+  "Marmur",
+  "Mosiadz",
+  "Obsydian",
+  "Opal LED",
+  "Pomidory",
+  "Porcelana",
+  "Stal 304",
+  "Szklo"
+ ],
+ "rotors": []
+}

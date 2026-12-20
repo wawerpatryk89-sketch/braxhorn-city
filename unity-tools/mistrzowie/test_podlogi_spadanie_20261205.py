@@ -1,3 +1,4 @@
+import json
 """Owner after APK 88 (5.12): "budki na plaży jak wchodzę do środka spadam w dół ... wszystko trzeba sprawdzić".
 
 The promenade shops K1-K12 stand in holes of the foundation (legacy_foundation PAVILION_FOOTPRINTS: no ground under a shop
@@ -30,17 +31,28 @@ class SklepyPromenady(unittest.TestCase):
         self.assertIn("if any(inside((x,z),r) for r in PAVILION_FOOTPRINTS):return None", FOUND)
 
     def test_every_shop_floor_is_solid_over_its_whole_footprint(self):
-        shell = body(PROM, "static void Shell(BraxChampionsMeshBatch m,Transform col,KioskRecord p)")
-        m = re.search(r'BraxChampionsMeshBatch\.Collider\(col,p\.id\+" podłoga",new Vector3\(0,\(y0\+\.012f-([\d.]+)f\)\*\.5f,0\),new Vector3\(w,y0\+\.012f\+([\d.]+)f,d\)\);', shell)
-        self.assertIsNotNone(m)
-        self.assertEqual(m.group(1), m.group(2))                                 # from under the paving to the floor's top
-        self.assertGreaterEqual(float(m.group(1)), .2)
-        # outside the walk-in branch: every shop (the food kiosks too)
-        self.assertLess(shell.index('" podłoga"'), shell.index("if(p.walkIn)"))
-        # its top is the drawn floor's top, a step the player takes (BraxChampionsExplorer: stepOffset .36 game units)
-        self.assertIn("m.BoxMinMax(Floor,-hw+t,hw-t,y0,y0+.012f,-hd+.05f,hd-t);", shell)
-        self.assertIn("public const float FloorTop=.16f", PROM)
-        self.assertLess((.16 + .012) * 1.294, .36)
+        from promenade_layout import PAVILION_FOOTPRINTS
+        base = ROOT / "unity-city/Assets/Mistrzowie/Promenada12"
+        loader = (base / "Editor/BraxPromenada12Montaz.cs").read_text(encoding="utf-8")
+        self.assertIn("size.y=top+.25f;", loader)
+        self.assertIn("pos.y=top-size.y*.5f;", loader)
+        self.assertIn("BraxPromenada12Montaz.Build(foundation)", PROM)
+        for n in range(1, 13):
+            d = json.loads((base / f"Montaz/K{n:02d}.json").read_text(encoding="utf-8"))
+            floor, = [b for b in d["boxes"] if b["name"] == "podloga"]
+            self.assertEqual(d["id"], f"K{n}")
+            self.assertIn("size.x=Mathf.Max(size.x,d.w);", loader)
+            self.assertIn("size.z=Mathf.Max(size.z,d.d);", loader)
+            self.assertEqual(max(floor["size"][0],d["w"]), d["w"])
+            self.assertEqual(floor["size"][1], d["d"])
+            self.assertEqual(d["w"], PAVILION_FOOTPRINTS[n-1][2])
+            self.assertEqual(d["d"], PAVILION_FOOTPRINTS[n-1][3])
+            cx, cz, cy = floor["center"]
+            self.assertAlmostEqual(d["originPlan"][0] + cx, d["x"])
+            self.assertAlmostEqual(d["originPlan"][1] + cz, d["z"])
+            top = cy + floor["size"][2] / 2
+            self.assertAlmostEqual(top, .16)
+            self.assertLess(top * d["K"], .36)
 
 
 class PodlogiWCalejScenie(unittest.TestCase):

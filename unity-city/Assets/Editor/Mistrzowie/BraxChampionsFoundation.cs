@@ -372,11 +372,8 @@ public static class BraxChampionsFoundation
             }
             Debug.Log("CHAMPIONS_PALM_TRUNKS_10_11 moved="+BraxChampionsPalmTrunk.Moved+" maxShiftNominal="+BraxChampionsPalmTrunk.MaxShift.ToString("0.00")+
                       " unreadable="+BraxChampionsPalmTrunk.Unreadable+" (trunk foot on the bed centre, not the model origin)");
-            // Instantiate 12 actual 2K-PBR premium shop shells on REMOVED
-            // inland lawn patches, with no duplicate floor under their slab.
-            // Dekoracje (promenada, plaża, flota) nie mogą zatrzymać całego miasta:
-            // błąd = ostrzeżenie w raporcie, reszta świata buduje się dalej.
-            Optional("promenada K1-K12",()=>BraxChampionsPromenade.Build(root,d.promenade));
+            // Podłoże ma otwory pod pawilonami, więc nie można pominąć tego kroku.
+            BraxChampionsPromenade.Build(root,d.promenade);
             // Original first-city tower and R1-size loungers. No staff/visitors.
             BraxChampionsBeachFurnishings.Build(root);
             BraxPromenadaMontaz.Zbuduj(root);

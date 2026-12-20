@@ -1,0 +1,385 @@
+{
+ "id": "K8",
+ "name": "PAMIĄTKI",
+ "sign": "PAMIĄTKI",
+ "x": 627.5,
+ "z": -117.25,
+ "w": 5.0,
+ "d": 3.5,
+ "h": 3.3,
+ "style": "souvenirs",
+ "walkIn": true,
+ "blender": "X, Y w głąb, Z do góry",
+ "K": 1.2944444444444445,
+ "originPlan": [
+  627.5,
+  -119,
+  0
+ ],
+ "slots": {
+  "PRACOWNIK": [
+   0.19,
+   2.142,
+   0.16
+  ],
+  "ODBIOR": [
+   0.0,
+   1.001,
+   1.03
+  ],
+  "KLIENT": [
+   0.0,
+   0.45,
+   0.16
+  ],
+  "WEJSCIE": [
+   0,
+   0.05,
+   0.16
+  ],
+  "DOSTAWA": [
+   2.21,
+   1.75,
+   0.16
+  ],
+  "KASA": [
+   0.782,
+   1.3279999999999998,
+   1.024
+  ]
+ },
+ "boxes": [
+  {
+   "name": "podloga",
+   "center": [
+    0,
+    1.75,
+    0.08
+   ],
+   "size": [
+    5.0,
+    3.5,
+    0.16
+   ]
+  },
+  {
+   "name": "sciana",
+   "center": [
+    2.0375,
+    3.0375,
+    1.3799999999999997
+   ],
+   "size": [
+    1.1242997820866105,
+    0.126,
+    2.4399999999999995
+   ],
+   "yaw": 2.356194490192345
+  },
+  {
+   "name": "sciana",
+   "center": [
+    0.0,
+    3.435,
+    1.3799999999999997
+   ],
+   "size": [
+    3.2800000000000002,
+    0.126,
+    2.4399999999999995
+   ],
+   "yaw": 3.141592653589793
+  },
+  {
+   "name": "sciana",
+   "center": [
+    -2.0375,
+    3.0375,
+    1.3799999999999997
+   ],
+   "size": [
+    1.1242997820866105,
+    0.126,
+    2.4399999999999995
+   ],
+   "yaw": -2.356194490192345
+  },
+  {
+   "name": "sciana",
+   "center": [
+    -2.435,
+    1.75,
+    1.3799999999999997
+   ],
+   "size": [
+    1.7800000000000002,
+    0.126,
+    2.4399999999999995
+   ],
+   "yaw": -1.5707963267948966
+  },
+  {
+   "name": "sciana",
+   "center": [
+    -2.0375,
+    0.46249999999999997,
+    0.542
+   ],
+   "size": [
+    1.1242997820866103,
+    0.129,
+    0.764
+   ],
+   "yaw": -0.7853981633974485
+  },
+  {
+   "name": "sciana",
+   "center": [
+    -2.0375,
+    0.46249999999999997,
+    1.762
+   ],
+   "size": [
+    1.1242997820866103,
+    0.026,
+    1.6759999999999997
+   ],
+   "yaw": -0.7853981633974485
+  },
+  {
+   "name": "sciana",
+   "center": [
+    2.0375,
+    0.4624999999999998,
+    0.542
+   ],
+   "size": [
+    1.1242997820866105,
+    0.129,
+    0.764
+   ],
+   "yaw": 0.7853981633974481
+  },
+  {
+   "name": "sciana",
+   "center": [
+    2.0375,
+    0.4624999999999998,
+    1.762
+   ],
+   "size": [
+    1.1242997820866105,
+    0.026,
+    1.6759999999999997
+   ],
+   "yaw": 0.7853981633974481
+  },
+  {
+   "name": "sciana",
+   "center": [
+    2.435,
+    1.0349999999999997,
+    1.3799999999999997
+   ],
+   "size": [
+    0.3500000000000003,
+    0.114,
+    2.4399999999999995
+   ],
+   "yaw": 1.5707963267948966
+  },
+  {
+   "name": "sciana",
+   "center": [
+    2.435,
+    2.465,
+    1.3799999999999997
+   ],
+   "size": [
+    0.3500000000000001,
+    0.114,
+    2.4399999999999995
+   ],
+   "yaw": 1.5707963267948966
+  },
+  {
+   "name": "blat",
+   "center": [
+    0,
+    3.0,
+    0.54
+   ],
+   "size": [
+    3.54,
+    0.64,
+    0.76
+   ]
+  },
+  {
+   "name": "lada",
+   "center": [
+    0,
+    1.3279999999999998,
+    0.589
+   ],
+   "size": [
+    2.444,
+    0.775,
+    0.858
+   ]
+  },
+  {
+   "name": "sciana",
+   "center": [
+    -1.245,
+    0.062,
+    0.30000000000000004
+   ],
+   "size": [
+    0.7900000000000001,
+    0.128,
+    0.28
+   ],
+   "yaw": 3.141592653589793
+  },
+  {
+   "name": "sciana",
+   "center": [
+    -1.245,
+    0.062,
+    1.5199999999999998
+   ],
+   "size": [
+    0.7900000000000001,
+    0.019,
+    2.1599999999999997
+   ],
+   "yaw": 3.141592653589793
+  },
+  {
+   "name": "sciana",
+   "center": [
+    1.245,
+    0.062,
+    0.30000000000000004
+   ],
+   "size": [
+    0.7900000000000001,
+    0.128,
+    0.28
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "sciana",
+   "center": [
+    1.245,
+    0.062,
+    1.5199999999999998
+   ],
+   "size": [
+    0.7900000000000001,
+    0.019,
+    2.1599999999999997
+   ],
+   "yaw": 0.0
+  },
+  {
+   "name": "ekspozycja",
+   "center": [
+    -1.252,
+    0.285,
+    0.513
+   ],
+   "size": [
+    0.74,
+    0.46,
+    0.724
+   ]
+  },
+  {
+   "name": "ekspozycja",
+   "center": [
+    1.252,
+    0.285,
+    0.513
+   ],
+   "size": [
+    0.74,
+    0.46,
+    0.724
+   ]
+  },
+  {
+   "name": "kartki",
+   "center": [
+    3.05,
+    -0.7,
+    0.935
+   ],
+   "size": [
+    0.424,
+    0.424,
+    1.565
+   ]
+  }
+ ],
+ "sourceMM127": [
+  "24.00436 K8 wyposażenie | harbour_graphite_powder_coat",
+  "24.00803 K8 wyposażenie | harbour_gelato_stracciatella",
+  "24.03476 K8 wyposażenie | harbour_info_screen_glow",
+  "24.05052 K8 wyposażenie | harbour_gelato_truskawka",
+  "24.06242 K8 wyposażenie | harbour_gelato_kawa",
+  "24.06622 K8 wyposażenie | harbour_marine_stainless_neutral",
+  "24.06777 K8 wyposażenie | harbour_gelato_jagoda",
+  "24.11617 K8 wyposażenie | harbour_gelato_wanilia",
+  "24.18152 K8 wyposażenie | harbour_gelato_mięta",
+  "24.22339 K8 wyposażenie | harbour_gelato_pistacja",
+  "24.29374 K8 wyposażenie | harbour_gelato_mango",
+  "24.33904 K8 wyposażenie | harbour_gelato_cytryna",
+  "24.34324 K8 wyposażenie | harbour_gelato_malina",
+  "24.35583 K8 wyposażenie | harbour_gelato_kokos",
+  "24.35619 K8 wyposażenie | harbour_gelato_czekolada"
+ ],
+ "materials": [
+  "alu",
+  "Biel",
+  "Blekit",
+  "Bursztyn",
+  "Cytryna",
+  "Dab",
+  "Grafit",
+  "Granat",
+  "Irys",
+  "Irys cien",
+  "Irys jasny",
+  "Kakao",
+  "Kauczuk",
+  "LCD",
+  "Lilia",
+  "Malina",
+  "Mango",
+  "Marmur",
+  "Mieta",
+  "Mosiadz",
+  "Obsydian",
+  "Opal LED",
+  "Pomidory",
+  "Porcelana",
+  "R1 • s149_1022",
+  "R1 • s149_563",
+  "R1 • s149_573",
+  "R1 • s149_612",
+  "R1 • s149_749",
+  "R1 • s149_817",
+  "R1 • s149_979",
+  "R1 • s3_288",
+  "Salata",
+  "Sliwka",
+  "Stal 304",
+  "Szklo",
+  "Szklo morskie",
+  "Zarnik"
+ ],
+ "rotors": []
+}
