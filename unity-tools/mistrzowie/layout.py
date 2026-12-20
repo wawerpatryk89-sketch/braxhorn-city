@@ -453,3 +453,16 @@ MOUTH_CUTS=MOUTH_CUTS+[POD_MOSTEM_SITE]
 # Sześć niezależnych posesji nad morzem. Droga Nabrzeża i Północ bez zmian.
 from wille_x1130 import wykroje
 DRIVE_MOUTHS, MOUTH_CUTS = wykroje(DRIVE_MOUTHS, MOUTH_CUTS)
+
+# MM127. Chodniki osiedla kończą się na krawędzi ciągów miejskich.
+# Wjazd przecina zachodni chodnik X800 między dwiema palmami.
+RS_DOMY = [('Perla', 676, -15), ('Onice', 723, -15), ('Ravello', 698, 16), ('Sora', 745, 16)]
+# Wycięcia gruntu są rozłączne. Pas X710 kończy się na każdym chodniku
+# poprzecznym. Dojścia do budynków dochodzą do krawędzi pasów Z0 i Z30.
+RS_PASY = [(645, 0, 128, 10), (645, 30, 128, 10), (645, 10, 13, 20),
+           (760, 10, 13, 20), (773, 0, 10, 10), (708.8, -53, 2.4, 53),
+           (708.8, 10, 2.4, 20), (708.8, 40, 2.4, 13)]
+RS_TEREN = RS_PASY + [(x-10, z-5.5, 20, (0 if z < 0 else 30) - (z-5.5)) for _, x, z in RS_DOMY]
+RS_WJAZD = [(783, 1.75, 7, 6.5), (787, -1.25, 3, 3), (787, 8.25, 3, 3)]
+DRIVE_MOUTHS = DRIVE_MOUTHS + [('RS_X800', 790., -1.25, 790., 11.25)]
+MOUTH_CUTS = MOUTH_CUTS + RS_TEREN + RS_WJAZD

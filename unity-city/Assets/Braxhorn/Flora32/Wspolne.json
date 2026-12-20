@@ -1,0 +1,180 @@
+{
+ "sources": [
+  {
+   "key": "Models/Agave_Far.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Agave_Far.fbx"
+  },
+  {
+   "key": "Models/Agave_Mid.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Agave_Mid.fbx"
+  },
+  {
+   "key": "Models/Agave_Near.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Agave_Near.fbx"
+  },
+  {
+   "key": "Models/Buxus_Far.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Buxus_Far.fbx"
+  },
+  {
+   "key": "Models/Buxus_Mid.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Buxus_Mid.fbx"
+  },
+  {
+   "key": "Models/Buxus_Near.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Buxus_Near.fbx"
+  },
+  {
+   "key": "Models/Delonix_Far.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Delonix_Far.fbx"
+  },
+  {
+   "key": "Models/Delonix_Mid.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Delonix_Mid.fbx"
+  },
+  {
+   "key": "Models/Delonix_Near.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Delonix_Near.fbx"
+  },
+  {
+   "key": "Models/Fern_Far.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Fern_Far.fbx"
+  },
+  {
+   "key": "Models/Fern_Mid.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Fern_Mid.fbx"
+  },
+  {
+   "key": "Models/Fern_Near.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Fern_Near.fbx"
+  },
+  {
+   "key": "Models/Grass_Far.fbx",
+   "path": "Assets/Source/Mistrzowie/Arena2Flora/Models/Grass_Far.fbx"
+  },
+  {
+   "key": "Models/Grass_Mid.fbx",
+   "path": "Assets/Source/Mistrzowie/Arena2Flora/Models/Grass_Mid.fbx"
+  },
+  {
+   "key": "Models/Grass_Near.fbx",
+   "path": "Assets/Source/Mistrzowie/Arena2Flora/Models/Grass_Near.fbx"
+  },
+  {
+   "key": "Models/Hedge_Far.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Hedge_Far.fbx"
+  },
+  {
+   "key": "Models/Hedge_Mid.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Hedge_Mid.fbx"
+  },
+  {
+   "key": "Models/Hedge_Near.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Hedge_Near.fbx"
+  },
+  {
+   "key": "Models/Meadow_Far.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Meadow_Far.fbx"
+  },
+  {
+   "key": "Models/Meadow_Mid.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Meadow_Mid.fbx"
+  },
+  {
+   "key": "Models/Meadow_Near.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Meadow_Near.fbx"
+  },
+  {
+   "key": "Models/Phoenix_Far.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Phoenix_Far.fbx"
+  },
+  {
+   "key": "Models/Phoenix_Mid.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Phoenix_Mid.fbx"
+  },
+  {
+   "key": "Models/Phoenix_Near.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Phoenix_Near.fbx"
+  },
+  {
+   "key": "Models/Picea_Far.fbx",
+   "path": "Assets/Source/Mistrzowie/Arena2Flora/Models/Picea_Far.fbx"
+  },
+  {
+   "key": "Models/Picea_Mid.fbx",
+   "path": "Assets/Source/Mistrzowie/Arena2Flora/Models/Picea_Mid.fbx"
+  },
+  {
+   "key": "Models/Picea_Near.fbx",
+   "path": "Assets/Source/Mistrzowie/Arena2Flora/Models/Picea_Near.fbx"
+  },
+  {
+   "key": "Models/Quercus_Far.fbx",
+   "path": "Assets/Source/Mistrzowie/Arena2Flora/Models/Quercus_Far.fbx"
+  },
+  {
+   "key": "Models/Quercus_Mid.fbx",
+   "path": "Assets/Source/Mistrzowie/Arena2Flora/Models/Quercus_Mid.fbx"
+  },
+  {
+   "key": "Models/Quercus_Near.fbx",
+   "path": "Assets/Source/Mistrzowie/Arena2Flora/Models/Quercus_Near.fbx"
+  },
+  {
+   "key": "Models/Strelitzia_Far.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Strelitzia_Far.fbx"
+  },
+  {
+   "key": "Models/Strelitzia_Mid.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Strelitzia_Mid.fbx"
+  },
+  {
+   "key": "Models/Strelitzia_Near.fbx",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Models/Strelitzia_Near.fbx"
+  },
+  {
+   "key": "Textures/BH_Bark.jpg",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/BH_Bark.jpg"
+  },
+  {
+   "key": "Textures/BH_Bark_N.jpg",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/BH_Bark_N.jpg"
+  },
+  {
+   "key": "Textures/Delonix.png",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/Delonix.png"
+  },
+  {
+   "key": "Textures/Delonix_N.jpg",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/Delonix_N.jpg"
+  },
+  {
+   "key": "Textures/Needles.png",
+   "path": "Assets/Source/Mistrzowie/WawerFlora/Needles.png"
+  },
+  {
+   "key": "Textures/TrunkD.jpg",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/TrunkD.jpg"
+  },
+  {
+   "key": "Textures/TrunkD_N.jpg",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/TrunkD_N.jpg"
+  },
+  {
+   "key": "Textures/TrunkP.jpg",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/TrunkP.jpg"
+  },
+  {
+   "key": "Textures/TrunkP_N.jpg",
+   "path": "Assets/Source/Mistrzowie/CasinoT11/Salon/Flora/Textures/TrunkP_N.jpg"
+  },
+  {
+   "key": "Textures/jolcham_oak_bark_01.jpg",
+   "path": "Assets/Source/Mistrzowie/WawerFlora/jolcham_oak_bark_01_Diffuse_2k.jpg"
+  },
+  {
+   "key": "Textures/pine_bark.jpg",
+   "path": "Assets/Source/Mistrzowie/WawerFlora/pine_bark_Diffuse_2k.jpg"
+  }
+ ]
+}

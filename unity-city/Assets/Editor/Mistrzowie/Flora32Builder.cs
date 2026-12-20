@@ -52,9 +52,29 @@ namespace Braxhorn.Flora32
         }
         [Serializable] public class Manifest { public Entry[] entries; }
 
+        [Serializable] class Source { public string key, path; }
+        [Serializable] class Shared { public Source[] sources; }
+        static Dictionary<string,string> shared;
+
+        // Identyczne FBX i mapy dostarcza już T11, A2 lub ranczo. Zachowujemy ich GUID.
+        static string PathFor(string file)
+        {
+            string local = Root + "/" + file;
+            if (System.IO.File.Exists(local)) return local;
+            if (shared == null)
+            {
+                var index = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Wspolne.json");
+                var map = new Dictionary<string,string>();
+                foreach (var entry in JsonUtility.FromJson<Shared>(index.text).sources)
+                    map.Add(entry.key, entry.path);
+                shared = map;
+            }
+            return shared.TryGetValue(file, out string path) ? path : local;
+        }
+
         static T Load<T>(string file) where T : Object
         {
-            T obj = AssetDatabase.LoadAssetAtPath<T>(Root + "/" + file);
+            T obj = AssetDatabase.LoadAssetAtPath<T>(PathFor(file));
             if (!obj) throw new InvalidOperationException("Brak pliku " + file);
             return obj;
         }
@@ -68,7 +88,7 @@ namespace Braxhorn.Flora32
         static Texture2D Map(string tag, bool normal, bool cut)
         {
             var path = "Textures/" + tag + (normal ? "_N.jpg" : (cut ? ".png" : ".jpg"));
-            var ti = AssetImporter.GetAtPath(Root + "/" + path) as TextureImporter;
+            var ti = AssetImporter.GetAtPath(PathFor(path)) as TextureImporter;
             if (!ti) throw new InvalidOperationException("Brak tekstury " + path);
             ti.textureType = normal ? TextureImporterType.NormalMap : TextureImporterType.Default;
             ti.sRGBTexture = !normal;
@@ -161,6 +181,7 @@ namespace Braxhorn.Flora32
             public string model;
             public float x,z,yaw;
             public int group;
+            public string wall;
         }
         [Serializable] class Plan { public Nasadzenie[] plants; }
 
@@ -185,6 +206,73 @@ namespace Braxhorn.Flora32
                     mats.Add(slot, mat ? mat : MakeMat(Dir,slot,lit,shader));
                 }
             return Create(Dir,item,mats);
+        }
+
+        static readonly HashSet<string> Trunks = new HashSet<string> {
+            "Park01","Salix","Betula","Quercus","Pinus","Picea","Delonix","Sakura","Mangifera",
+            "Phoenix","Washingtonia","Cocos","Musa","Lemon","Papaya"
+        };
+
+        static void GardenPlant(Transform parent, Nasadzenie p, GameObject prefab, float k)
+        {
+            GameObject home = null;
+            if (!string.IsNullOrEmpty(p.wall))
+            {
+                home = GameObject.Find("MIASTO MISTRZÓW | APARTAMENTY " + p.wall);
+                if (!home) return;
+            }
+            var plant = Object.Instantiate(prefab, parent, false);
+            plant.name = p.model + "_" + parent.childCount;
+            plant.transform.localPosition = new Vector3(p.x, .16f, p.z);
+            plant.transform.localRotation = Quaternion.Euler(0f, 180f+p.yaw, 0f);
+            if (home)
+            {
+                // Tylko ściana garażu. Bluszcz ma znikać razem z budynkiem.
+                var h = home.GetComponent<Braxhorn.RS.RSHome>();
+                var direction = (h.W(0,5,0)-h.W(-10,5,0)).normalized;
+                var ray = new Ray(h.W(-10,5,1.6f),direction);
+                if (!home.GetComponentInChildren<MeshCollider>().Raycast(ray,out RaycastHit hit,3*k))
+                    throw new InvalidOperationException("Nie odszukano ściany garażu " + p.wall);
+                plant.transform.position = new Vector3(hit.point.x, h.W(Vector3.zero).y, hit.point.z)-.012f*k*direction;
+                plant.transform.rotation = Quaternion.LookRotation(-direction);
+                var first = plant.GetComponent<LODGroup>().GetLODs()[0].renderers[0];
+                if (Vector3.Dot(first.bounds.center-plant.transform.position,direction)>0)
+                    plant.transform.Rotate(0,180,0);
+                plant.transform.SetParent(home.transform,true);
+            }
+            if (Trunks.Contains(p.model))
+            {
+                var c = plant.AddComponent<CapsuleCollider>();
+                c.radius = p.model=="Quercus" || p.model=="Park01" ? .32f : .18f;
+                c.height = 2.35f;
+                c.center = Vector3.up*(c.height*.5f);
+            }
+            if (p.model=="Hedge")
+            {
+                var c = plant.AddComponent<BoxCollider>();
+                c.size = new Vector3(2,1.44f,.83f);
+                c.center = Vector3.up*.72f;
+            }
+        }
+
+        public static void Gardens(Transform parent)
+        {
+            var plan = JsonUtility.FromJson<Plan>(Load<TextAsset>("Osiedle.json").text);
+            var catalog = JsonUtility.FromJson<Manifest>(Load<TextAsset>("Flora32.json").text);
+            BraxChampionsMeshBatch.Folder(Dir);
+            var group = new GameObject("Flora32 | Ogrody przy promenadzie").transform;
+            group.SetParent(parent,false);
+            group.localScale = Vector3.one * BraxClaudeOsiedle.K;
+            foreach (var entry in catalog.entries)
+            {
+                BraxChampionsFoundation.Optional("Flora32 | ogrody | " + entry.model, () =>
+                {
+                    var prefab = Prefab(entry);
+                    foreach (var p in plan.plants)
+                        if (entry.model==p.model) GardenPlant(group,p,prefab,BraxClaudeOsiedle.K);
+                });
+            }
+            Debug.Log("MM_FLORA32 ogrody, nasadzenia wolnostojące " + group.childCount);
         }
 
         public static void Posadz(Transform rodzic,int nr)

@@ -1,0 +1,228 @@
+{
+  "source": "BRAXHORN • MM127, Flora32. Oryginalne modele oraz tekstury dopełniające istniejące zbiory willi, T11, A2 i rancza.",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Braxhorn/Flora32/Models/Cocos_Far.fbx": "417b79856131b6e4b899e31c55df57461a576fc6ca9b36b4b5405065bde43881",
+    "Assets/Braxhorn/Flora32/Models/Cocos_Mid.fbx": "c0a41f65f4070a20274e87ae06a7b88c79dbd1f6c3e1021e39d6b15597e1aa9e",
+    "Assets/Braxhorn/Flora32/Models/Cocos_Near.fbx": "536cb0923fdde955c5541fe3616c1f5343d18b56c19a4194b768ab0e33762460",
+    "Assets/Braxhorn/Flora32/Models/Cortaderia_Far.fbx": "21539983e6fed231991f66e91a0d7c8676be9d2aa852a9fed4141a589e19ba51",
+    "Assets/Braxhorn/Flora32/Models/Cortaderia_Mid.fbx": "4de16150cb69ba4759c94e1155c6eb4a135fc877ef11a41f3712b3581b34d534",
+    "Assets/Braxhorn/Flora32/Models/Cortaderia_Near.fbx": "aa9cb611eadffed90a30738bdef9dbf850a82f28bc772829fe6191e76a43648b",
+    "Assets/Braxhorn/Flora32/Models/Guzmania_Far.fbx": "a230e8f116610d65106e006321d618b798b9f0b23418fa4bffbd8c71cc055aa2",
+    "Assets/Braxhorn/Flora32/Models/Guzmania_Mid.fbx": "8b6c786586e5eb13f6baa377e97cd36d45be0186c8a8e1a491a088c832a81fd5",
+    "Assets/Braxhorn/Flora32/Models/Guzmania_Near.fbx": "7e30d071d131ef0177168c08c5adf3cdeb87088e1a5f1572b084f2d5f934b9a9",
+    "Assets/Braxhorn/Flora32/Models/Ivy_Far.fbx": "d28fea52daab40ce1393a8fda17e0b9946f03901b8e146c07c671b963e6abdcf",
+    "Assets/Braxhorn/Flora32/Models/Ivy_Mid.fbx": "23d547f778b8a68081566a4b35f5893959dff998f8e9ff995f7d97e8074734aa",
+    "Assets/Braxhorn/Flora32/Models/Ivy_Near.fbx": "9e941c7ab9f3859fe4f0566e7b1fc860284813e42f9e6ef86318b4c2f1a41faf",
+    "Assets/Braxhorn/Flora32/Models/Lemon_Far.fbx": "e2f54a15de64801d2c2af46c19b04da289b12804606ff1e0a2f1b0ee63a741a3",
+    "Assets/Braxhorn/Flora32/Models/Lemon_Mid.fbx": "d11e5642268280e62ae9168e216f447814a380c9831e9d68ab31f7ad8a6e7e86",
+    "Assets/Braxhorn/Flora32/Models/Lemon_Near.fbx": "32761f9f4dcb0c19825b95693e516ff9a59fb840949390aefb65bbb844198389",
+    "Assets/Braxhorn/Flora32/Models/Litter_Far.fbx": "78054e30735b74c46ee9e850b3feebc3d8b736f947cd34c5dbf416214c6eaca0",
+    "Assets/Braxhorn/Flora32/Models/Litter_Mid.fbx": "eb7d2d28fbfb429148662a09abd0a41b084050d9dc2552393e4daeec20ba5ab2",
+    "Assets/Braxhorn/Flora32/Models/Litter_Near.fbx": "471465fa508ba841af32cf5fd01651cfb5c2863b5b20b5788dc745609d6f8cf0",
+    "Assets/Braxhorn/Flora32/Models/Mangifera_Far.fbx": "20704516e2503eaee49d36e55c8aaacc9de3e66780abce319d3fad2116b00f59",
+    "Assets/Braxhorn/Flora32/Models/Mangifera_Mid.fbx": "69aa7c9f6239cde9a803de408e3acc3e7c50dfce3692d453e42f23423e2fbfe0",
+    "Assets/Braxhorn/Flora32/Models/Mangifera_Near.fbx": "0f8c93bfa086171692fe4b0cb44699339dcecab845379954dadff2b5c4e1be04",
+    "Assets/Braxhorn/Flora32/Models/Monstera_Far.fbx": "cc392ad5a75fabb88265a1fbc26f167c81cf0ca8a413eef8cc76eee84ebced07",
+    "Assets/Braxhorn/Flora32/Models/Monstera_Mid.fbx": "419d0cb9acdbed74486f1c0799766edf945a4f3d1fe142da4aa8a8a28790eca3",
+    "Assets/Braxhorn/Flora32/Models/Monstera_Near.fbx": "839367b29ae4b9a68ba6ceb705d28fa1710368a221ad96439d88ab216acc4075",
+    "Assets/Braxhorn/Flora32/Models/Musa_Far.fbx": "039e1e11586b5ac22d55f31155e8f7cd8a0ea2a477962233881a6fdc4aa59695",
+    "Assets/Braxhorn/Flora32/Models/Musa_Mid.fbx": "8e1b24701d99ba41b4c6df30407e0ddf90e0ebf604d30b1adb2162051075d7cf",
+    "Assets/Braxhorn/Flora32/Models/Musa_Near.fbx": "4ccc9c7df5787882af32b4d70fc4f1a53c04057925fff531bdd5d23109e3ed6f",
+    "Assets/Braxhorn/Flora32/Models/Papaya_Far.fbx": "03e453ba4dc1bd404a3cd0992d9c8621669ab4c7746126b366bf215ab495eed4",
+    "Assets/Braxhorn/Flora32/Models/Papaya_Mid.fbx": "77cd79fd8c8d2efbf8bb975d0458e350c04502fa8409096ef5f51f03d41e1a81",
+    "Assets/Braxhorn/Flora32/Models/Papaya_Near.fbx": "dee4eaed365d7d4eacec0202ef7e49d5f7e117f6342b84f33ea040f385afa12a",
+    "Assets/Braxhorn/Flora32/Models/Park01_Far.fbx": "7d736d3f52b4eb24ae67c428aa031942d98b6396bfaaf2dd4c4c8f0283755c15",
+    "Assets/Braxhorn/Flora32/Models/Park01_Mid.fbx": "20dec4a4582240b1565c642ffa36b25da20cd377029ac1b18eaac0a2534a6542",
+    "Assets/Braxhorn/Flora32/Models/Park01_Near.fbx": "669bf49a49c473cf5d50ab95ab74ccd34815584e2cfd797b4f5f3da6acb1bff3",
+    "Assets/Braxhorn/Flora32/Models/Pinus_Far.fbx": "aa9de29353602620d45553282fbfdb4679b04a7aaa8c4ba7523ad2216cd64c01",
+    "Assets/Braxhorn/Flora32/Models/Pinus_Mid.fbx": "df9226ce5e1cb558f661620eb01d1ea314e5f47c104e9e19cd882fda2c90de7c",
+    "Assets/Braxhorn/Flora32/Models/Pinus_Near.fbx": "fad482aee65dd31a9b60bb64338449bd053827518914311dc4c15825138c045f",
+    "Assets/Braxhorn/Flora32/Models/Reeds_Far.fbx": "cab03d3d56149bd9798138d783fee07d3c2840299bc4f8be618f92e40d19ea83",
+    "Assets/Braxhorn/Flora32/Models/Reeds_Mid.fbx": "020975a9b8cfc2a61dd0d55095061bd68fe34859aa0f7ccc87afd07465c02475",
+    "Assets/Braxhorn/Flora32/Models/Reeds_Near.fbx": "7821682754935688a06c2317e1495bd2fd198a04f8cd6441dcdc16d6020d7f44",
+    "Assets/Braxhorn/Flora32/Models/Salix_Far.fbx": "8d2519727353d647f9664643ac07bef3c76dd3e92b2f41fcd84bbdcb2ad718a1",
+    "Assets/Braxhorn/Flora32/Models/Salix_Mid.fbx": "d35f5e56238dd40f3e7439b63b9a6ce18e57465efdc1034c7be7ff552efbbcc2",
+    "Assets/Braxhorn/Flora32/Models/Salix_Near.fbx": "2211a13c0c367dd5e33eb0257bfc53e9ce7fa3a10fead3e201e67bf5892b5f60",
+    "Assets/Braxhorn/Flora32/Models/Spiral_Far.fbx": "aa6cd394414b98f0527fffa99781bcb159682d08e449315811192f46adf5df46",
+    "Assets/Braxhorn/Flora32/Models/Spiral_Mid.fbx": "f257e26c606c3b028ecb60a41e4559aab625c419f9d668d90427291a324f9a80",
+    "Assets/Braxhorn/Flora32/Models/Spiral_Near.fbx": "e74e4eedd6237c3723f39390de2f1ae96742b0278c071de49788649776bb530d",
+    "Assets/Braxhorn/Flora32/Models/Washingtonia_Far.fbx": "4c79d53e5e3f9851cbb8f41244f8f9a541d520243f825aaf9b5352e252f9f942",
+    "Assets/Braxhorn/Flora32/Models/Washingtonia_Mid.fbx": "d67ac56afd8f0e2cf1bb4190a90aefb83a7a2d81a0061c8076be46790db35980",
+    "Assets/Braxhorn/Flora32/Models/Washingtonia_Near.fbx": "823862bcdee84f6a02bcf4d835b9321792ac7475a988054a5e56faa8a35876e0",
+    "Assets/Braxhorn/Flora32/Textures/BH_Spray.png": "d1286bfccaabbab8736a87ae8b49b2cc9d49f6be22f6f19fbbaa5a5f39bb53d4",
+    "Assets/Braxhorn/Flora32/Textures/BH_Spray_N.jpg": "03619bed83710030ab0dca0ba1c6f1e03e90fc52270dde26e201ae69bcf0c042",
+    "Assets/Braxhorn/Flora32/Textures/Colors.jpg": "24a4873d29adc7db1d7e11a08bef9915cc7e5c7c10f83f6a21fa8c6724277549",
+    "Assets/Braxhorn/Flora32/Textures/Colors_N.jpg": "63f953927762004a63666a300d7eb61d50675d54fbfad2616f06641fc1d5a61f",
+    "Assets/Braxhorn/Flora32/Textures/Jungle.png": "9b357b8f6ba146ac4000029c14450df83ca54b0e435c6902d2859c1de1b1cd55",
+    "Assets/Braxhorn/Flora32/Textures/Jungle_N.jpg": "28939fd5c0762543379adc861fee5859c006a5a07fc5d0d2fb041cfc6edf0e0b",
+    "Assets/Braxhorn/Flora32/Textures/Needles_N.jpg": "8411e91127057593a9983a0805410c61cb76a0ee05c89ef27e8baf505184dc68",
+    "Assets/Braxhorn/Flora32/Textures/Salix.png": "ddba75a6d0bd39e596104fa458327f683f85475b44eb2a01db4d3138d40c07ca",
+    "Assets/Braxhorn/Flora32/Textures/Salix_N.jpg": "39d6f6df2376e126d2029d61829f7c48c1f8373e5c879a4cc2dd7632b152b804",
+    "Assets/Braxhorn/Flora32/Textures/TrunkW.jpg": "6bec05b58cad3907ba2704010f2d6878152b679e5f5ab5c6c6ff7d449c373a76",
+    "Assets/Braxhorn/Flora32/Textures/TrunkW_N.jpg": "53a852294a3cd51d55579615d33c73a6d439e380c375af627247b8ef39c38936",
+    "Assets/Braxhorn/Flora32/Textures/jolcham_oak_bark_01_N.jpg": "f0c17caeafb7aad681e7a376e754ed1593a6bf61acc0bc71a45d9850f29e2ae3",
+    "Assets/Braxhorn/Flora32/Textures/palm_bark.jpg": "5be19ff60fef0cbddb4381e345a76fdeabcc184d643efbf55f0b34ec687cf480",
+    "Assets/Braxhorn/Flora32/Textures/palm_bark_N.jpg": "03aec0241647d43f3d14a7596bb54ba2d43d1f4cd3a28b5a880b4abd9bf08161",
+    "Assets/Braxhorn/Flora32/Textures/pine_bark_N.jpg": "e91d024441a698523472ef2001be2eade2f73005d798466c7acd3ec5d585667f"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "sha256": "7fc3c0845a697912c9268e275578c9f207a72a7ccf221bdf5fe2f09a12612a64",
+      "size": 2880000
+    },
+    {
+      "name": "part-001.cms",
+      "sha256": "4d39f19ef746f8fe1d8c06398431091f235c66def6885195444d974870ea2a0f",
+      "size": 2880000
+    },
+    {
+      "name": "part-002.cms",
+      "sha256": "7fe3720172c11ce1a33cbb2f60ad9f2ec559f8b88db2a0edb9e5dd7c684ffecf",
+      "size": 2880000
+    },
+    {
+      "name": "part-003.cms",
+      "sha256": "1277c6eaa9cfb421122f79b0d17f6df571a7442c67d4f82b9de7871b7a523369",
+      "size": 2880000
+    },
+    {
+      "name": "part-004.cms",
+      "sha256": "46c501b202e43bdff55826ddeb46de59716f73f8700cf5cbb38cdc1fcb8115cf",
+      "size": 2880000
+    },
+    {
+      "name": "part-005.cms",
+      "sha256": "1bad0262cc8ca8ab69e5db687e09ef840c9cd24c84db7f195c9a15764062c3bc",
+      "size": 2880000
+    },
+    {
+      "name": "part-006.cms",
+      "sha256": "673dec71388244e6cf872cd2a0b71eca52f0c87ab8d634a2d02fcb2b16985fd7",
+      "size": 2880000
+    },
+    {
+      "name": "part-007.cms",
+      "sha256": "799393729edbf4e20b1b9277478aaa8343290a6f603f38985c9b2a128c9d59b7",
+      "size": 2880000
+    },
+    {
+      "name": "part-008.cms",
+      "sha256": "fd7168a029f04880bfcc86d39d5d191ce5d451a7dc257732d203bc692ca726fb",
+      "size": 2880000
+    },
+    {
+      "name": "part-009.cms",
+      "sha256": "19c5ea47159ebc102886532008df8256a3c2a98708f85d1fc404efdf626533a2",
+      "size": 2880000
+    },
+    {
+      "name": "part-010.cms",
+      "sha256": "0e89fee820c31243f8c64be42b0874aed425a3d3caeab3ef32bf3c531ce7485b",
+      "size": 2880000
+    },
+    {
+      "name": "part-011.cms",
+      "sha256": "3e86627d2c139b5e773ae74855ccfc83b3a3f4325c34350d0b25852155812b96",
+      "size": 2880000
+    },
+    {
+      "name": "part-012.cms",
+      "sha256": "67b3d1c7a79575d0f83b2efcc6c498f3b8a25574eebf9d4c7b610be2a2fdab68",
+      "size": 2880000
+    },
+    {
+      "name": "part-013.cms",
+      "sha256": "e7f6ec29d7d36c0decafe9a2169fbf8d1302a0d7b3a882fc514c2f394c4f1124",
+      "size": 2880000
+    },
+    {
+      "name": "part-014.cms",
+      "sha256": "cb985e18e1b145c844e09e2db99262c80f5dba86103523812e4dab2584ace7b3",
+      "size": 2880000
+    },
+    {
+      "name": "part-015.cms",
+      "sha256": "a8c5182a3bd1800a7970b61f290b31d26c190a1646ca06a8d997a5a402c2d638",
+      "size": 2880000
+    },
+    {
+      "name": "part-016.cms",
+      "sha256": "db2761beaeecd4543500dd67012ed4dbe67f8ef325c9d89d7cbe2057a4765061",
+      "size": 2880000
+    },
+    {
+      "name": "part-017.cms",
+      "sha256": "67a352c76fc21cb3409a17a9dd6ccb950425ba38e6c9fb83fc118809ba33496f",
+      "size": 2880000
+    },
+    {
+      "name": "part-018.cms",
+      "sha256": "0dd749aeaa0ca671ff34cd8aca5794bc5f1b572e8328039d356f2dc3f38e6c0e",
+      "size": 2880000
+    },
+    {
+      "name": "part-019.cms",
+      "sha256": "ff9afe3ce398b94376c36d748d4f996a974e88d1630903d699d0397723e6eaef",
+      "size": 2880000
+    },
+    {
+      "name": "part-020.cms",
+      "sha256": "a448a198d15d78600c0c9e584c0c722b1d1188e80cdfcab56eb5282b747a20c7",
+      "size": 2880000
+    },
+    {
+      "name": "part-021.cms",
+      "sha256": "85de4fb7482663b77b03f6a43b6b647987b24f0e2228786513a23bdd21a46244",
+      "size": 2880000
+    },
+    {
+      "name": "part-022.cms",
+      "sha256": "7f4068111facd791dccb36917ff42e60843c03af348f09eb7cc523450608f193",
+      "size": 2880000
+    },
+    {
+      "name": "part-023.cms",
+      "sha256": "a991e80a914d708fb330a2d45d4fb61049184a72384c9d308a33681f14fa99a7",
+      "size": 2880000
+    },
+    {
+      "name": "part-024.cms",
+      "sha256": "23eda9d8cb099c9a3019c308d9f3f124b4499aa94901359a5513363de6e37abf",
+      "size": 2880000
+    },
+    {
+      "name": "part-025.cms",
+      "sha256": "ff4608b76b9ffa21d4aad3db2fde24a661152be8be0af1028bc04b779233da70",
+      "size": 2880000
+    },
+    {
+      "name": "part-026.cms",
+      "sha256": "0c301372e0953b107bc7f4f2bc94d536de79f1ecc1d37c5031431468e5e6f558",
+      "size": 2880000
+    },
+    {
+      "name": "part-027.cms",
+      "sha256": "89f70b8ee5e65daa4ee1db76a23f52276fc2d8ecb38b4d0566e750e59b5a26ea",
+      "size": 2880000
+    },
+    {
+      "name": "part-028.cms",
+      "sha256": "d3a345659f69c78b6f612764030bb3fd73dc00a3feda80312c1b8479327ab44b",
+      "size": 2880000
+    },
+    {
+      "name": "part-029.cms",
+      "sha256": "97169bdda22069b627726030b8184a13cdccd413150bcc9d2baaf650c251bd1d",
+      "size": 2880000
+    },
+    {
+      "name": "part-030.cms",
+      "sha256": "ba0946c80d6de2782d7eeee8eff594f94152dfd0829de562b40c83af8376ee86",
+      "size": 2134565
+    }
+  ],
+  "tarSha256": "ac22a1b9a2fa79ac1eb62f3adb884ba03a5cd30970d316029f90472f6c539f08",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

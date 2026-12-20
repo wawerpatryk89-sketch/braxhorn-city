@@ -1,0 +1,1581 @@
+{
+ "plants": [
+  {
+   "model": "Park01",
+   "x": 635,
+   "z": -12,
+   "yaw": 27,
+   "group": 11
+  },
+  {
+   "model": "Quercus",
+   "x": 634,
+   "z": 11,
+   "yaw": 8,
+   "group": 11
+  },
+  {
+   "model": "Betula",
+   "x": 639,
+   "z": 27,
+   "yaw": 147,
+   "group": 11
+  },
+  {
+   "model": "Pinus",
+   "x": 634,
+   "z": 36,
+   "yaw": 5,
+   "group": 11
+  },
+  {
+   "model": "Picea",
+   "x": 623,
+   "z": 22,
+   "yaw": 19,
+   "group": 11
+  },
+  {
+   "model": "Salix",
+   "x": 645,
+   "z": -29,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Delonix",
+   "x": 697,
+   "z": -27,
+   "yaw": 31,
+   "group": 11
+  },
+  {
+   "model": "Cocos",
+   "x": 662,
+   "z": -32,
+   "yaw": 6,
+   "group": 11
+  },
+  {
+   "model": "Phoenix",
+   "x": 740,
+   "z": -29,
+   "yaw": 40,
+   "group": 11
+  },
+  {
+   "model": "Washingtonia",
+   "x": 761,
+   "z": -18,
+   "yaw": 12,
+   "group": 11
+  },
+  {
+   "model": "Areca",
+   "x": 752,
+   "z": -24,
+   "yaw": 22,
+   "group": 11
+  },
+  {
+   "model": "Sakura",
+   "x": 717,
+   "z": 23,
+   "yaw": 71,
+   "group": 11
+  },
+  {
+   "model": "Betula",
+   "x": 725,
+   "z": 15,
+   "yaw": 29,
+   "group": 11
+  },
+  {
+   "model": "Sakura",
+   "x": 661,
+   "z": 15,
+   "yaw": 11,
+   "group": 11
+  },
+  {
+   "model": "Phoenix",
+   "x": 677,
+   "z": 22,
+   "yaw": 17,
+   "group": 11
+  },
+  {
+   "model": "Mangifera",
+   "x": 658,
+   "z": -14,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Lemon",
+   "x": 649,
+   "z": -9,
+   "yaw": 47,
+   "group": 11
+  },
+  {
+   "model": "Papaya",
+   "x": 661,
+   "z": -6,
+   "yaw": 142,
+   "group": 11
+  },
+  {
+   "model": "Musa",
+   "x": 690,
+   "z": -12,
+   "yaw": 38,
+   "group": 11
+  },
+  {
+   "model": "Sakura",
+   "x": 700,
+   "z": -8,
+   "yaw": 128,
+   "group": 11
+  },
+  {
+   "model": "Areca",
+   "x": 704,
+   "z": -16,
+   "yaw": 58,
+   "group": 11
+  },
+  {
+   "model": "Lemon",
+   "x": 739,
+   "z": -8,
+   "yaw": 94,
+   "group": 11
+  },
+  {
+   "model": "Musa",
+   "x": 745,
+   "z": -14,
+   "yaw": 177,
+   "group": 11
+  },
+  {
+   "model": "Papaya",
+   "x": 752,
+   "z": -8,
+   "yaw": 169,
+   "group": 11
+  },
+  {
+   "model": "Salix",
+   "x": 764,
+   "z": -34,
+   "yaw": 106,
+   "group": 11
+  },
+  {
+   "model": "Betula",
+   "x": 683,
+   "z": -37,
+   "yaw": 12,
+   "group": 11
+  },
+  {
+   "model": "Park01",
+   "x": 721,
+   "z": -36,
+   "yaw": 52,
+   "group": 11
+  },
+  {
+   "model": "Washingtonia",
+   "x": 670,
+   "z": 16,
+   "yaw": 13,
+   "group": 11
+  },
+  {
+   "model": "Areca",
+   "x": 731,
+   "z": 23,
+   "yaw": 40,
+   "group": 11
+  },
+  {
+   "model": "Lemon",
+   "x": 684,
+   "z": 16,
+   "yaw": 167,
+   "group": 11
+  },
+  {
+   "model": "Papaya",
+   "x": 760,
+   "z": 16,
+   "yaw": 84,
+   "group": 11
+  },
+  {
+   "model": "Cortaderia",
+   "x": 759.4,
+   "z": 24,
+   "yaw": 95,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 664.65,
+   "z": -17,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 664.65,
+   "z": -15,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 664.65,
+   "z": -13,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 664.65,
+   "z": -11,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 664.65,
+   "z": -9,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Spiral",
+   "x": 664.65,
+   "z": -7,
+   "yaw": 25,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 664.65,
+   "z": -5.06,
+   "yaw": 57,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 665.45,
+   "z": -19.55,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Hydrangea",
+   "x": 663.93,
+   "z": -19.55,
+   "yaw": 44,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 662.41,
+   "z": -19.55,
+   "yaw": 88,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 687.35,
+   "z": -17,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 687.35,
+   "z": -15,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 687.35,
+   "z": -13,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 687.35,
+   "z": -11,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 687.35,
+   "z": -9,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Spiral",
+   "x": 687.35,
+   "z": -7,
+   "yaw": 145,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 687.35,
+   "z": -5.06,
+   "yaw": 57,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 686.55,
+   "z": -19.55,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Hydrangea",
+   "x": 688.07,
+   "z": -19.55,
+   "yaw": 44,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 689.59,
+   "z": -19.55,
+   "yaw": 88,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 734.35,
+   "z": -17,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 734.35,
+   "z": -15,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 734.35,
+   "z": -13,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 734.35,
+   "z": -11,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 734.35,
+   "z": -9,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Spiral",
+   "x": 734.35,
+   "z": -7,
+   "yaw": 145,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 734.35,
+   "z": -5.06,
+   "yaw": 57,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 733.55,
+   "z": -19.55,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Hydrangea",
+   "x": 735.07,
+   "z": -19.55,
+   "yaw": 44,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 736.59,
+   "z": -19.55,
+   "yaw": 88,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 712.3,
+   "z": -17,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 712.3,
+   "z": -15,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 712.3,
+   "z": -13,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 712.3,
+   "z": -11,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 712.3,
+   "z": -9,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Spiral",
+   "x": 712.3,
+   "z": -7,
+   "yaw": 25,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 712.3,
+   "z": -5.06,
+   "yaw": 57,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 686.65,
+   "z": 14,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 686.65,
+   "z": 16,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 686.65,
+   "z": 18,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 686.65,
+   "z": 20,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 686.65,
+   "z": 22,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Spiral",
+   "x": 686.65,
+   "z": 24,
+   "yaw": 25,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 686.65,
+   "z": 25.94,
+   "yaw": 57,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 687.45,
+   "z": 11.45,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Hydrangea",
+   "x": 685.93,
+   "z": 11.45,
+   "yaw": 44,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 684.41,
+   "z": 11.45,
+   "yaw": 88,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 756.35,
+   "z": 14,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 756.35,
+   "z": 16,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 756.35,
+   "z": 18,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 756.35,
+   "z": 20,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 756.35,
+   "z": 22,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Spiral",
+   "x": 756.35,
+   "z": 24,
+   "yaw": 145,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 756.35,
+   "z": 25.94,
+   "yaw": 57,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 755.55,
+   "z": 11.45,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Hydrangea",
+   "x": 757.07,
+   "z": 11.45,
+   "yaw": 44,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 758.59,
+   "z": 11.45,
+   "yaw": 88,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 733.65,
+   "z": 14,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 733.65,
+   "z": 16,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 733.65,
+   "z": 18,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 733.65,
+   "z": 20,
+   "yaw": 270,
+   "group": 11
+  },
+  {
+   "model": "Hedge",
+   "x": 733.65,
+   "z": 22,
+   "yaw": 90,
+   "group": 11
+  },
+  {
+   "model": "Spiral",
+   "x": 733.65,
+   "z": 24,
+   "yaw": 25,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 733.65,
+   "z": 25.94,
+   "yaw": 57,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 734.45,
+   "z": 11.45,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Hydrangea",
+   "x": 732.93,
+   "z": 11.45,
+   "yaw": 44,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 731.41,
+   "z": 11.45,
+   "yaw": 88,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 667.55,
+   "z": -20.98,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 668.99,
+   "z": -20.98,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 670.43,
+   "z": -20.98,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 666.6,
+   "z": -20.92,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 684.45,
+   "z": -20.98,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 683.01,
+   "z": -20.98,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 681.57,
+   "z": -20.98,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 685.4,
+   "z": -20.92,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 714.55,
+   "z": -20.98,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 715.99,
+   "z": -20.98,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 717.43,
+   "z": -20.98,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 713.6,
+   "z": -20.92,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 731.45,
+   "z": -20.98,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 730.01,
+   "z": -20.98,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 728.57,
+   "z": -20.98,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 732.4,
+   "z": -20.92,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 689.55,
+   "z": 10.51,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 690.99,
+   "z": 10.51,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 692.43,
+   "z": 10.51,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 688.6,
+   "z": 10.6,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 706.45,
+   "z": 10.51,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 705.01,
+   "z": 10.51,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 703.57,
+   "z": 10.51,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 707.4,
+   "z": 10.6,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 736.55,
+   "z": 10.51,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 737.99,
+   "z": 10.51,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 739.43,
+   "z": 10.51,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 735.6,
+   "z": 10.6,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 753.45,
+   "z": 10.51,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Buxus",
+   "x": 752.01,
+   "z": 10.51,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Lavandula",
+   "x": 750.57,
+   "z": 10.51,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 754.4,
+   "z": 10.6,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Strelitzia",
+   "x": 654,
+   "z": -23,
+   "yaw": 48,
+   "group": 11
+  },
+  {
+   "model": "Monstera",
+   "x": 655.96,
+   "z": -22.68,
+   "yaw": 92,
+   "group": 11
+  },
+  {
+   "model": "Guzmania",
+   "x": 655,
+   "z": -24.4,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 653.04,
+   "z": -24.32,
+   "yaw": 140,
+   "group": 11
+  },
+  {
+   "model": "Agave",
+   "x": 651.8,
+   "z": -22.66,
+   "yaw": 133,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 654.15,
+   "z": -24.68,
+   "yaw": 64,
+   "group": 11
+  },
+  {
+   "model": "Strelitzia",
+   "x": 695,
+   "z": -15,
+   "yaw": 48,
+   "group": 11
+  },
+  {
+   "model": "Monstera",
+   "x": 696.96,
+   "z": -14.68,
+   "yaw": 92,
+   "group": 11
+  },
+  {
+   "model": "Guzmania",
+   "x": 696,
+   "z": -16.4,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 694.04,
+   "z": -16.32,
+   "yaw": 140,
+   "group": 11
+  },
+  {
+   "model": "Agave",
+   "x": 692.8,
+   "z": -14.66,
+   "yaw": 133,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 695.15,
+   "z": -16.68,
+   "yaw": 64,
+   "group": 11
+  },
+  {
+   "model": "Strelitzia",
+   "x": 746,
+   "z": -24,
+   "yaw": 48,
+   "group": 11
+  },
+  {
+   "model": "Monstera",
+   "x": 747.96,
+   "z": -23.68,
+   "yaw": 92,
+   "group": 11
+  },
+  {
+   "model": "Guzmania",
+   "x": 747,
+   "z": -25.4,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 745.04,
+   "z": -25.32,
+   "yaw": 140,
+   "group": 11
+  },
+  {
+   "model": "Agave",
+   "x": 743.8,
+   "z": -23.66,
+   "yaw": 133,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 746.15,
+   "z": -25.68,
+   "yaw": 64,
+   "group": 11
+  },
+  {
+   "model": "Strelitzia",
+   "x": 667,
+   "z": 25,
+   "yaw": 48,
+   "group": 11
+  },
+  {
+   "model": "Monstera",
+   "x": 668.96,
+   "z": 25.32,
+   "yaw": 92,
+   "group": 11
+  },
+  {
+   "model": "Guzmania",
+   "x": 668,
+   "z": 23.6,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 666.04,
+   "z": 23.68,
+   "yaw": 140,
+   "group": 11
+  },
+  {
+   "model": "Agave",
+   "x": 664.8,
+   "z": 25.34,
+   "yaw": 133,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 667.15,
+   "z": 23.32,
+   "yaw": 64,
+   "group": 11
+  },
+  {
+   "model": "Strelitzia",
+   "x": 725,
+   "z": 24,
+   "yaw": 48,
+   "group": 11
+  },
+  {
+   "model": "Monstera",
+   "x": 726.96,
+   "z": 24.32,
+   "yaw": 92,
+   "group": 11
+  },
+  {
+   "model": "Guzmania",
+   "x": 726,
+   "z": 22.6,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 724.04,
+   "z": 22.68,
+   "yaw": 140,
+   "group": 11
+  },
+  {
+   "model": "Agave",
+   "x": 722.8,
+   "z": 24.34,
+   "yaw": 133,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 725.15,
+   "z": 22.32,
+   "yaw": 64,
+   "group": 11
+  },
+  {
+   "model": "Strelitzia",
+   "x": 757,
+   "z": -12,
+   "yaw": 48,
+   "group": 11
+  },
+  {
+   "model": "Monstera",
+   "x": 758.96,
+   "z": -11.68,
+   "yaw": 92,
+   "group": 11
+  },
+  {
+   "model": "Guzmania",
+   "x": 758,
+   "z": -13.4,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 756.04,
+   "z": -13.32,
+   "yaw": 140,
+   "group": 11
+  },
+  {
+   "model": "Agave",
+   "x": 754.8,
+   "z": -11.66,
+   "yaw": 133,
+   "group": 11
+  },
+  {
+   "model": "Grass",
+   "x": 757.15,
+   "z": -13.68,
+   "yaw": 64,
+   "group": 11
+  },
+  {
+   "model": "Reeds",
+   "x": 640,
+   "z": -32,
+   "yaw": 17,
+   "group": 11
+  },
+  {
+   "model": "Cortaderia",
+   "x": 641.65,
+   "z": -31.2,
+   "yaw": 100,
+   "group": 11
+  },
+  {
+   "model": "Reeds",
+   "x": 644,
+   "z": -34,
+   "yaw": 17,
+   "group": 11
+  },
+  {
+   "model": "Cortaderia",
+   "x": 645.65,
+   "z": -33.2,
+   "yaw": 100,
+   "group": 11
+  },
+  {
+   "model": "Reeds",
+   "x": 650,
+   "z": -30,
+   "yaw": 17,
+   "group": 11
+  },
+  {
+   "model": "Cortaderia",
+   "x": 651.65,
+   "z": -29.2,
+   "yaw": 100,
+   "group": 11
+  },
+  {
+   "model": "Reeds",
+   "x": 767,
+   "z": -39,
+   "yaw": 17,
+   "group": 11
+  },
+  {
+   "model": "Cortaderia",
+   "x": 768.65,
+   "z": -38.2,
+   "yaw": 100,
+   "group": 11
+  },
+  {
+   "model": "Reeds",
+   "x": 771,
+   "z": -34,
+   "yaw": 17,
+   "group": 11
+  },
+  {
+   "model": "Cortaderia",
+   "x": 772.65,
+   "z": -33.2,
+   "yaw": 100,
+   "group": 11
+  },
+  {
+   "model": "Litter",
+   "x": 635.86,
+   "z": -12.44,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 634.24,
+   "z": -12.44,
+   "yaw": 120,
+   "group": 11
+  },
+  {
+   "model": "Litter",
+   "x": 634.86,
+   "z": 10.56,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 633.24,
+   "z": 10.56,
+   "yaw": 120,
+   "group": 11
+  },
+  {
+   "model": "Litter",
+   "x": 639.86,
+   "z": 26.56,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 638.24,
+   "z": 26.56,
+   "yaw": 120,
+   "group": 11
+  },
+  {
+   "model": "Litter",
+   "x": 623.86,
+   "z": 21.56,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 622.24,
+   "z": 21.56,
+   "yaw": 120,
+   "group": 11
+  },
+  {
+   "model": "Litter",
+   "x": 634.86,
+   "z": 35.56,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 633.24,
+   "z": 35.56,
+   "yaw": 120,
+   "group": 11
+  },
+  {
+   "model": "Litter",
+   "x": 683.86,
+   "z": -37.44,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 682.24,
+   "z": -37.44,
+   "yaw": 120,
+   "group": 11
+  },
+  {
+   "model": "Litter",
+   "x": 721.86,
+   "z": -36.44,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Fern",
+   "x": 720.24,
+   "z": -36.44,
+   "yaw": 120,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 659.0,
+   "z": 19.0,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 660.21,
+   "z": 19.491,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 661.42,
+   "z": 18.591,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 662.63,
+   "z": 18.849,
+   "yaw": 105,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 718.0,
+   "z": 16.0,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 719.21,
+   "z": 16.491,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 720.42,
+   "z": 15.591,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 721.63,
+   "z": 15.849,
+   "yaw": 105,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 675.0,
+   "z": -31.0,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 676.21,
+   "z": -30.509,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 677.42,
+   "z": -31.409,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 678.63,
+   "z": -31.151,
+   "yaw": 105,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 746.0,
+   "z": -33.0,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 747.21,
+   "z": -32.509,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 748.42,
+   "z": -33.409,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 749.63,
+   "z": -33.151,
+   "yaw": 105,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 670.0,
+   "z": 43.0,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 671.21,
+   "z": 43.491,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 672.42,
+   "z": 42.591,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 673.63,
+   "z": 42.849,
+   "yaw": 105,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 700.0,
+   "z": 44.0,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 701.21,
+   "z": 44.491,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 702.42,
+   "z": 43.591,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 703.63,
+   "z": 43.849,
+   "yaw": 105,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 730.0,
+   "z": 44.0,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 731.21,
+   "z": 44.491,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 732.42,
+   "z": 43.591,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 733.63,
+   "z": 43.849,
+   "yaw": 105,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 752.0,
+   "z": 43.0,
+   "yaw": 0,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 753.21,
+   "z": 43.491,
+   "yaw": 35,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 754.42,
+   "z": 42.591,
+   "yaw": 70,
+   "group": 11
+  },
+  {
+   "model": "Meadow",
+   "x": 755.63,
+   "z": 42.849,
+   "yaw": 105,
+   "group": 11
+  },
+  {
+   "model": "Ivy",
+   "x": 667.51,
+   "z": -10,
+   "yaw": 90,
+   "group": 11,
+   "wall": "Perla"
+  },
+  {
+   "model": "Ivy",
+   "x": 731.49,
+   "z": -10,
+   "yaw": -90,
+   "group": 11,
+   "wall": "Onice"
+  }
+ ]
+}

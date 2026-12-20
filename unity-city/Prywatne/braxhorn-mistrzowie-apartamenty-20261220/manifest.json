@@ -1,0 +1,106 @@
+{
+  "source": "BRAXHORN • MM127, apartamenty Perła i Onice V2, Ravello i Sora, mapy i dźwięki.",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Braxhorn/RS_Play/Audio/Fire.wav": "636ab5d00047adcf48e60f11780d7fda8cd68d3a49b259e91e72668dc5f6a8b6",
+    "Assets/Braxhorn/RS_Play/Audio/Motor.wav": "2964f2267b4ba94ca423b6713a3770b50a412bbe1f8179cfb0c08ed17a527516",
+    "Assets/Braxhorn/RS_Play/Audio/Ready.wav": "78bfb83334edca69c31d107701762c88610459bff7fa6bce7326b8d86382509d",
+    "Assets/Braxhorn/RS_Play/Audio/Slide.wav": "7f41cb643ace1f2c678e74c386da22f7238d0d94b14224e27a7882a33bb4a651",
+    "Assets/Braxhorn/RS_Play/Audio/Splash.wav": "26a862902f791e0bc0b5ee785e7c8634e589bb34f9994a5ca02ee50a05fe6bb8",
+    "Assets/Braxhorn/RS_Play/Audio/Stream.wav": "d01e63dbcc24e6ff36c9fe488f8e5d6aa1fae8e8401323ca289cd4dd467c5ee3",
+    "Assets/Braxhorn/RS_Play/Audio/Switch.wav": "c94dcf7eed619e8c5e7d32a07ce4b392c08642edc8b0fad80a0f30915be6ddc5",
+    "Assets/Braxhorn/RS_Play/Models/BRAXHORN_Onice.fbx": "86e7af95dd5a3bbb57022edf8c123332c4387c587ed0e2785b2ee50ef632dea1",
+    "Assets/Braxhorn/RS_Play/Models/BRAXHORN_Onice_COL.fbx": "509592486f3b7201f762ec79ea3858bc5a44fb636a7ef27dcd310f9b8467e223",
+    "Assets/Braxhorn/RS_Play/Models/BRAXHORN_Onice_LOD1.fbx": "5d59db9a96fe46fdf5357c83fc77518a88672ccc6bc0d79f09d1928c2e1e966a",
+    "Assets/Braxhorn/RS_Play/Models/BRAXHORN_Perla.fbx": "e07faf02791354650c830db01e1b43afe08b204ce581673979e93f382e3ddbf9",
+    "Assets/Braxhorn/RS_Play/Models/BRAXHORN_Perla_COL.fbx": "6ae1627e69eef1eded7fada71fdd9409fac18fde69ae38e6dde005ab0630c8b8",
+    "Assets/Braxhorn/RS_Play/Models/BRAXHORN_Perla_LOD1.fbx": "8f36d3823709b0c76bcb2e889b01555bb8ad915738cdb832bf5c5c679484bc5b",
+    "Assets/Braxhorn/RS_Play/Models/BRAXHORN_Ravello.fbx": "9d51eb0cc531e734ad074235cd70ca9c6d21775027d9a4d58bd3bfddbba4f5ca",
+    "Assets/Braxhorn/RS_Play/Models/BRAXHORN_Ravello_COL.fbx": "5ec341f39fe5d9ceb01b3034fd3223a769bdc19547507c04ba90df38e73d325a",
+    "Assets/Braxhorn/RS_Play/Models/BRAXHORN_Ravello_LOD1.fbx": "370da0a677c70686c4cb74b993316e410496a0957be0bec4a0abf26a04fe69f6",
+    "Assets/Braxhorn/RS_Play/Models/BRAXHORN_Sora.fbx": "bccd47feedea0cf4efe2bb1ca595b0fd1719dd2a5317c3be5de6b1edabfcf341",
+    "Assets/Braxhorn/RS_Play/Models/BRAXHORN_Sora_COL.fbx": "3ff73f674ce05d58cdc0eebfe4673dbba37f8e41ea78d8f6611f58a2584f20b6",
+    "Assets/Braxhorn/RS_Play/Models/BRAXHORN_Sora_LOD1.fbx": "0728295738a3baa012bef8a371ebece90927567de40e6004d3c890089ce9380f",
+    "Assets/Braxhorn/RS_Play/maps/aqua_n.png": "a9e2c09b7908b9b925b4653addba7b1aebf87083354304e7324d7a516b5674d0",
+    "Assets/Braxhorn/RS_Play/maps/calacatta.jpg": "c28a7e665b73aab8514ee7414b21eb823f6dd638e3385febce71cdebb600bfb9",
+    "Assets/Braxhorn/RS_Play/maps/cement.jpg": "9a3388ec06eb6510e28555fc6add6d21877a4676170a09ea5e8b33ebbe008836",
+    "Assets/Braxhorn/RS_Play/maps/cloud.jpg": "18542495f215f292153c81c067dce2c466a6c4b0a9f131b617e2c13b48fe1d3a",
+    "Assets/Braxhorn/RS_Play/maps/cognac.jpg": "fc22c6296da050a677aec0335adbdd9ad156dc5a0a950f0fe12c3cf214e8ac08",
+    "Assets/Braxhorn/RS_Play/maps/laguna.jpg": "13637a48175592fbcb13ee49e272e6c065bb11b08a37cfdfc0348444daec1227",
+    "Assets/Braxhorn/RS_Play/maps/linen.jpg": "a4dddb28614a258299eb36d4604efbbdbda852350943090b0359927415a7ed13",
+    "Assets/Braxhorn/RS_Play/maps/moss.jpg": "3ca5736dcd26ae1053757cfaf66832037c910144948324cdc37c869c4b97a3e8",
+    "Assets/Braxhorn/RS_Play/maps/noce.jpg": "5ad3eb65c9acf6942176289fdc79f0f47750c6c69c7672a6ab851bc98e5d7b1e",
+    "Assets/Braxhorn/RS_Play/maps/petrol.jpg": "b061e2af72188e0135bc226c6ce303d9d80b169a693b0afa482ad718d29b2523",
+    "Assets/Braxhorn/RS_Play/maps/pietra.jpg": "2797d0054a8fcb2a9dc762ff6fb864b7df6894bee42ef8b6f3327da583be432b",
+    "Assets/Braxhorn/RS_Play/maps/portoro.jpg": "1048def823b71dd3510ef951e48d8a4b6f6d91e09912ac3e963d32bac29ea8dc",
+    "Assets/Braxhorn/RS_Play/maps/rovere.jpg": "3c923343f8c595e945350ef0215ec4e83ef9de304261de20f4e41fef65ae1431",
+    "Assets/Braxhorn/RS_Play/maps/shell.jpg": "cd49fd9b49b7273b669cfc3bb98aca0567659b79e5a37afb58571160ffac008f",
+    "Assets/Braxhorn/RS_Play/maps/taupe.jpg": "6665ea27ed9353a3a5b483478f7f9f6fe570df4ca6fbce8fd28fe004bed2fd72",
+    "Assets/Braxhorn/RS_Play/maps/teak.jpg": "148f30f343c5715eb2285a8d204b5550b2401b1683ada8c647699044329ec4a0",
+    "Assets/Braxhorn/RS_Play/maps/travertino.jpg": "14bc87f4e78c6b068657083472f047c5d730a8c135b3b1a6933075f35a2ea8ae"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "sha256": "a72beb7434f3b0f18eab8c23c1fe0be9fb491a3f710b1f8ee8edb29953c1b602",
+      "size": 2880000
+    },
+    {
+      "name": "part-001.cms",
+      "sha256": "6bace96d21ab7d182a094bd5630cfdc9bd435367afaed341987bf475febcb833",
+      "size": 2880000
+    },
+    {
+      "name": "part-002.cms",
+      "sha256": "d120e4aaf9809b577fd253ca70e88899ffdc42c891275376f31aa90531778f3b",
+      "size": 2880000
+    },
+    {
+      "name": "part-003.cms",
+      "sha256": "e13c2d4ed6231f30e3c802775d31c12c1425390bd65a73ece952b51b357a37d2",
+      "size": 2880000
+    },
+    {
+      "name": "part-004.cms",
+      "sha256": "dbcca8115a6f38b9f93bd5f5b67cd4030ce954310250488d366109f73b66165d",
+      "size": 2880000
+    },
+    {
+      "name": "part-005.cms",
+      "sha256": "2b827b5bb38b33d0c0dbcc6a28ea0d2c54caa796f4c1c0945558cde7baf40dcb",
+      "size": 2880000
+    },
+    {
+      "name": "part-006.cms",
+      "sha256": "5d74df000a073d03017751f0d16264a4ec2826ed1dd85c30a0311ba88f7baf59",
+      "size": 2880000
+    },
+    {
+      "name": "part-007.cms",
+      "sha256": "eaad95c4534a75a8e578500fce986a89e58416af92f1720801353a4ab64c689e",
+      "size": 2880000
+    },
+    {
+      "name": "part-008.cms",
+      "sha256": "13675530dfbe4e23f8b46b822dc5757b75c084b442361538e05b199f9d07c2f3",
+      "size": 2880000
+    },
+    {
+      "name": "part-009.cms",
+      "sha256": "14a1ed137620856fe2abd8ce7130a673dbb9110b44619b225fcb469bdc7398f7",
+      "size": 2880000
+    },
+    {
+      "name": "part-010.cms",
+      "sha256": "0860bba457b0290a345b96f118f2a8e5ee15759d86eff5c54bf7bf2ce69acd49",
+      "size": 2880000
+    },
+    {
+      "name": "part-011.cms",
+      "sha256": "5c082178f11fa65665718b133c2339eef27278340752a2bfa3c9e251eab2235c",
+      "size": 2632565
+    }
+  ],
+  "tarSha256": "1016f88c0075145ddee0adf837b26920b1453403d9b6c63398eacf1bcd83fa28",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

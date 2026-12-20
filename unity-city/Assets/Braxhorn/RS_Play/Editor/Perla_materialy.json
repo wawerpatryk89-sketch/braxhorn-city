@@ -1,0 +1,786 @@
+{
+ "materials": [
+  {
+   "name": "BH_aqua",
+   "base_linear": [
+    0.0382043719291687,
+    0.5088813304901123,
+    0.637596845626831
+   ],
+   "alpha": 0.6200000047683716,
+   "metallic": 0.3400000035762787,
+   "roughness": 0.125,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "aqua_n.png"
+   ]
+  },
+  {
+   "name": "BH_bark",
+   "base_linear": [
+    0.08650045841932297,
+    0.04817182570695877,
+    0.023153366521000862
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.7400000095367432,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_black",
+   "base_linear": [
+    0.007499032188206911,
+    0.008568125776946545,
+    0.009721217676997185
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.3799999952316284,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_blank",
+   "base_linear": [
+    0.8549926280975342,
+    0.8069522380828857,
+    0.7230551242828369
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.7200000286102295,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_brass",
+   "base_linear": [
+    0.637596845626831,
+    0.38132601976394653,
+    0.1441284716129303
+   ],
+   "alpha": 1.0,
+   "metallic": 0.7900000214576721,
+   "roughness": 0.25999999046325684,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_bronze",
+   "base_linear": [
+    0.09305896610021591,
+    0.05448027700185776,
+    0.03560131415724754
+   ],
+   "alpha": 1.0,
+   "metallic": 0.699999988079071,
+   "roughness": 0.2800000011920929,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_calacatta",
+   "base_linear": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.2199999988079071,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "calacatta.jpg"
+   ]
+  },
+  {
+   "name": "BH_carbon",
+   "base_linear": [
+    0.014443843625485897,
+    0.015208514407277107,
+    0.020288562402129173
+   ],
+   "alpha": 1.0,
+   "metallic": 0.6399999856948853,
+   "roughness": 0.27000001072883606,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_cement",
+   "base_linear": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.6800000071525574,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "cement.jpg"
+   ]
+  },
+  {
+   "name": "BH_cloud",
+   "base_linear": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.7799999713897705,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "cloud.jpg"
+   ]
+  },
+  {
+   "name": "BH_ember",
+   "base_linear": [
+    1.0,
+    0.15292614698410034,
+    0.008568125776946545
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.44999998807907104,
+   "emission": [
+    1.0,
+    0.15292614698410034,
+    0.008568125776946545
+   ],
+   "emission_strength": 4.0,
+   "maps": []
+  },
+  {
+   "name": "BH_emerald",
+   "base_linear": [
+    0.004024717025458813,
+    0.0802198201417923,
+    0.07036009430885315
+   ],
+   "alpha": 1.0,
+   "metallic": 0.20000000298023224,
+   "roughness": 0.20999999344348907,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_espresso",
+   "base_linear": [
+    0.03189603239297867,
+    0.01599629409611225,
+    0.014443843625485897
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_glass",
+   "base_linear": [
+    0.34191441535949707,
+    0.5647115111351013,
+    0.6307571530342102
+   ],
+   "alpha": 0.1599999964237213,
+   "metallic": 0.550000011920929,
+   "roughness": 0.09200000017881393,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_glow",
+   "base_linear": [
+    1.0,
+    0.6172065734863281,
+    0.27049779891967773
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.4000000059604645,
+   "emission": [
+    1.0,
+    0.6172065734863281,
+    0.27049779891967773
+   ],
+   "emission_strength": 4.800000190734863,
+   "maps": []
+  },
+  {
+   "name": "BH_ice",
+   "base_linear": [
+    0.520995557308197,
+    0.8631572127342224,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.3499999940395355,
+   "emission": [
+    0.520995557308197,
+    0.8631572127342224,
+    1.0
+   ],
+   "emission_strength": 2.0,
+   "maps": []
+  },
+  {
+   "name": "BH_laguna",
+   "base_linear": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.20000000298023224,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "laguna.jpg"
+   ]
+  },
+  {
+   "name": "BH_leaf",
+   "base_linear": [
+    0.05612849071621895,
+    0.18447498977184296,
+    0.05612849071621895
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.6299999952316284,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_leaf2",
+   "base_linear": [
+    0.013702083379030228,
+    0.06847816705703735,
+    0.03189603239297867
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_leaf3",
+   "base_linear": [
+    0.2345505803823471,
+    0.31854677200317383,
+    0.06480326503515244
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.6000000238418579,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_leaf4",
+   "base_linear": [
+    0.03433980792760849,
+    0.11953842639923096,
+    0.08865558356046677
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.5400000214576721,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_lemon",
+   "base_linear": [
+    0.9473065137863159,
+    0.5028864741325378,
+    0.01032982300966978
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.3400000035762787,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_linen",
+   "base_linear": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.8600000143051147,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "linen.jpg"
+   ]
+  },
+  {
+   "name": "BH_mirror",
+   "base_linear": [
+    0.637596845626831,
+    0.715693473815918,
+    0.7681511640548706
+   ],
+   "alpha": 1.0,
+   "metallic": 1.0,
+   "roughness": 0.04100000113248825,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_mocha",
+   "base_linear": [
+    0.16513219475746155,
+    0.0802198201417923,
+    0.04666508734226227
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.5,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_moss",
+   "base_linear": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.8799999952316284,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "moss.jpg"
+   ]
+  },
+  {
+   "name": "BH_navy",
+   "base_linear": [
+    0.007499032188206911,
+    0.03433980792760849,
+    0.061246052384376526
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.6499999761581421,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_ochre",
+   "base_linear": [
+    0.6938717365264893,
+    0.2917706370353699,
+    0.02955683507025242
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.4699999988079071,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_petrol",
+   "base_linear": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.7400000095367432,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "petrol.jpg"
+   ]
+  },
+  {
+   "name": "BH_porcelain",
+   "base_linear": [
+    0.8879231214523315,
+    0.8713670969009399,
+    0.8148465752601624
+   ],
+   "alpha": 1.0,
+   "metallic": 0.07999999821186066,
+   "roughness": 0.17000000178813934,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_rovere",
+   "base_linear": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.41999998688697815,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "rovere.jpg"
+   ]
+  },
+  {
+   "name": "BH_sand",
+   "base_linear": [
+    0.7991027235984802,
+    0.5972017645835876,
+    0.34191441535949707
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.8600000143051147,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_shell",
+   "base_linear": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.7300000190734863,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "shell.jpg"
+   ]
+  },
+  {
+   "name": "BH_silk",
+   "base_linear": [
+    0.9473065137863159,
+    0.9046611785888672,
+    0.8148465752601624
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.800000011920929,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_soil",
+   "base_linear": [
+    0.022173885256052017,
+    0.016807375475764275,
+    0.01032982300966978
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.9399999976158142,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_steel",
+   "base_linear": [
+    0.5149176716804504,
+    0.5711248517036438,
+    0.5906188488006592
+   ],
+   "alpha": 1.0,
+   "metallic": 0.8399999737739563,
+   "roughness": 0.23000000417232513,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_taupe",
+   "base_linear": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.800000011920929,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "taupe.jpg"
+   ]
+  },
+  {
+   "name": "BH_teak",
+   "base_linear": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.4300000071525574,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "teak.jpg"
+   ]
+  },
+  {
+   "name": "BH_travertino",
+   "base_linear": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.550000011920929,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": [
+    "travertino.jpg"
+   ]
+  },
+  {
+   "name": "BH_tv",
+   "base_linear": [
+    0.004024717025458813,
+    0.009721217676997185,
+    0.015208514407277107
+   ],
+   "alpha": 1.0,
+   "metallic": 0.41999998688697815,
+   "roughness": 0.11500000208616257,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  },
+  {
+   "name": "BH_warm",
+   "base_linear": [
+    1.0,
+    0.7304607629776001,
+    0.42869049310684204
+   ],
+   "alpha": 1.0,
+   "metallic": 0.0,
+   "roughness": 0.3499999940395355,
+   "emission": [
+    1.0,
+    0.7304607629776001,
+    0.42869049310684204
+   ],
+   "emission_strength": 2.200000047683716,
+   "maps": []
+  },
+  {
+   "name": "BH_wine",
+   "base_linear": [
+    0.1441284716129303,
+    0.017641954123973846,
+    0.015208514407277107
+   ],
+   "alpha": 1.0,
+   "metallic": 0.12999999523162842,
+   "roughness": 0.23999999463558197,
+   "emission": [
+    1.0,
+    1.0,
+    1.0
+   ],
+   "emission_strength": 0.0,
+   "maps": []
+  }
+ ]
+}
