@@ -1,6 +1,6 @@
 # Miasto Mistrzów • wznowienie MM127
 
-Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od aquaparku. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
+Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od obsady K01 i K02. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
 
 ## Co jest zapisane w repozytorium
 
@@ -14,11 +14,13 @@ Pakiet K01–K12 z BRAXHORN_Promenada_3D.zip jest podłączony przez BraxPromena
 
 Wiadukt Panorama V2 z 30_Panorama_V2.blend jest podłączony przez BraxNabrzezeMM127. Zachowano transformację V10 i animację całej sceny. Skrypt kontroluje położenie, schody i szklane elementy. Przejście obu wejść w Unity pozostaje do potwierdzenia.
 
+Aquapark V10 z 31_Aquapark.blend zastępuje wywołania budujące starą wersję. BraxChampionsAquaparkV10 odczytuje niecki, dziesięć osi zjazdów i obieg 24 kół z danych modelu. Sprawdzono położenie każdego końca trasy w odpowiedniej niecce. Do sprawdzenia w Unity pozostają import klipu, kontakt z wodą, otwieranie drzwi i przejazdy. Sterowanie wyposażeniem SPA i szafkami wymaga odrębnej logiki gry.
+
 ## Otwarte wdrożenia oryginałów
 
 | Kolejność | Źródło i miejsce | Co pozostało |
 |---|---|---|
-| 3 | MM127_V10, 31_Aquapark.blend oraz BRAXHORN_Aquapark_Mewy.blend | Działka X426 Z87 w planie. Zastąpić stary generator po zweryfikowaniu pełnego modelu. Zachować wnętrza, baseny, zjeżdżalnie, wodę i animacje. Nie stosować ponownego skalowania współrzędnych sceny V10. |
+| 3a | K01_Maks.blend, MM127_K02_Lena.zip | Tylko Maks w K01 i Lena w K02. Zachować polskie głosy, ciało, twarz, rekwizyty i obsługę. K03–K12 bez obsady. |
 | 4 | BRAXHORN_FALA_3D.zip, 29_Promenada_FALA.blend | Lokalny model drugiego baru wraz z LOD i kolizjami. Położenie Unity (318.60, 0.20711, −133). Zachować pierwszy Beach Bar i E1. |
 | 5 | 35_Stacja_Z330.blend, BRAXHORN_Stacja_V5.blend, BRAXHORN_Stacja_WAV_V3.zip | Sprawdzić zgodność z pakietem Unity stacji, stanowiska obsługi, animacje i głosy, kasę, tankowanie i myjnię. Położenie Unity (330.97222, 0.12211, 449.17221). Zachować oba wjazdy. |
 | 6 | BRAXHORN_Wlewy_16_V3.zip i BRAXHORN_P4_Eksport.zip | Porównać 16 pojazdów z mapowaniem wlewów i sprawdzić wolne miejsca P4 przy X400. Nie zastępować aut innych wykonawców bez porównania wersji. |

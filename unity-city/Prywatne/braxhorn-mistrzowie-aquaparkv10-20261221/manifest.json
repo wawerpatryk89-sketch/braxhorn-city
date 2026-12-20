@@ -1,0 +1,98 @@
+{
+  "source": "MM127 V10 / 31_Aquapark.blend • model, kolizje, niecki, zjazdy i rzeka",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Braxhorn/AquaparkV10/Aquapark.glb": "054e3a6eedc31c47b81a347a57028d85f5d465ee2e149babf20a5a7b3ec2a187",
+    "Assets/Braxhorn/AquaparkV10/solid.bytes": "871175be5e8796e6fd70f098c697facd45c90bb30152b33424dc0b3d22ffbc0c",
+    "Assets/Braxhorn/AquaparkV10/water.bytes": "26ff17550e7ace806af3ca0c589d5eb3d7eccb7e1e92feb8fc4b22a665224978"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "size": 2880000,
+      "sha256": "59cba2775efc86af974c41c80ea3bf230c0b93203bd69751e1febca399d053f8"
+    },
+    {
+      "name": "part-001.cms",
+      "size": 2880000,
+      "sha256": "c8a337b087cfe2059e694b0916c306c4dd1bdf07bdc33513b594f807b42edb6a"
+    },
+    {
+      "name": "part-002.cms",
+      "size": 2880000,
+      "sha256": "575f8b53490176e82d0d8de5bc32aaa5a0b8415f6da0a8661e29bebbd3b64600"
+    },
+    {
+      "name": "part-003.cms",
+      "size": 2880000,
+      "sha256": "abdaf9b450f79ee58ae75ae0d2f1288e8fdb0782b81f580349ecbafcfb20bf8d"
+    },
+    {
+      "name": "part-004.cms",
+      "size": 2880000,
+      "sha256": "25c41b876f8ae59648e9ab69e17521c42c24e947caf01b52c7f132a2dd28e777"
+    },
+    {
+      "name": "part-005.cms",
+      "size": 2880000,
+      "sha256": "7c98d42efd4c6aedebb09e93bb3286278bddcd0fd881fdd371eae73104550865"
+    },
+    {
+      "name": "part-006.cms",
+      "size": 2880000,
+      "sha256": "ebd377961a5dd309501e5d1f6d1b367c03e4b1cded1496a729e219a62f0cbbbe"
+    },
+    {
+      "name": "part-007.cms",
+      "size": 2880000,
+      "sha256": "bef953f36e06e7c40497abc71e04099a64957e677eca8c37e5db502cad981038"
+    },
+    {
+      "name": "part-008.cms",
+      "size": 2880000,
+      "sha256": "f73eb1b74d231b045f14289fe0d3b909032fa50f44e79523f65c423010c2aa56"
+    },
+    {
+      "name": "part-009.cms",
+      "size": 2880000,
+      "sha256": "695fc37473b4b3b4ebbc991dda487a8371af26f416a7573f224d00be30454d7c"
+    },
+    {
+      "name": "part-010.cms",
+      "size": 2880000,
+      "sha256": "da98098b8d1604a1f5711699caa2aeb20a263914fd9ffce6c323de7a50fcaa7b"
+    },
+    {
+      "name": "part-011.cms",
+      "size": 2880000,
+      "sha256": "bc291e89bf3bcc866fd3fd0d2245033b4209f5132d6f7d9880455e424851ce0a"
+    },
+    {
+      "name": "part-012.cms",
+      "size": 2880000,
+      "sha256": "32fd7ba12a7f4c1970c675e0521debc60c0860e1ef76339c66502055a3f43ae4"
+    },
+    {
+      "name": "part-013.cms",
+      "size": 2880000,
+      "sha256": "9cfe59825f82f4d91cd604a305a478621cfb3852a1f6f5a8867f37d245ba287b"
+    },
+    {
+      "name": "part-014.cms",
+      "size": 2880000,
+      "sha256": "0318222713b2b451a7be7c194efc91b92438e5efaef0db505820faed27f0a6fb"
+    },
+    {
+      "name": "part-015.cms",
+      "size": 2880000,
+      "sha256": "47744dc22cbd22345e07fe3d10facda3e6d7a964356cf581bf1f58b0d94985b5"
+    },
+    {
+      "name": "part-016.cms",
+      "size": 1076901,
+      "sha256": "891881bbdd304251d53a2ea09ecd69ae5a39e1b1d37091bc6271d29f02b6cd4f"
+    }
+  ],
+  "tarSha256": "a184f39aae0c7a86bdef65b83d685fc16f1ed3631c79afb9bfb52522431238d2",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

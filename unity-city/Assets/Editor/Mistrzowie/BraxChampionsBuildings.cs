@@ -137,7 +137,7 @@ public static class BraxChampionsBuildings
         BraxChampionsPostep.Krok("plakaty BRAXHORN NUTRITION",()=>BraxChampionsPlakaty.Generate());
         BraxChampionsPostep.Krok("Panorama V2 na promenadzie",BraxNabrzezeMM127.Panorama,true);
         // 12.11 owner (02:47-02:56): AQUAPARK BRAXHORN on the old P1 lot - lagoon, the slide tower with rides, kids, SPA
-        BraxChampionsPostep.Krok("aquapark BRAXHORN",()=>BraxChampionsAquapark.Generate());
+        BraxChampionsPostep.Krok("aquapark BRAXHORN",()=>BraxChampionsAquapark.Generate(),true);
         // Owner 17.11 ("Na wzgórzu jedna, druga mała wyspa z willą. Trzecia gdzieś tam"): the three villas for sale on their own
         // land - the hill north of A1, the island in the bay, the seafront east of the promenade (BraxChampionsWilleDzialki)
         BraxChampionsPostep.Krok("wille na sprzedaż: wzgórze, wyspa, nabrzeże",()=>BraxChampionsWilleDzialki.Zbuduj(null),true);

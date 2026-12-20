@@ -386,37 +386,18 @@ public static partial class BraxChampionsAquapark
     {
         System.IO.Directory.CreateDirectory(Folder);
         Colliders=Loungers=Parasols=Seats=SwimZones=Slides=Palms=Lamps=OwnerModels=OwnerMissing=Pools=Walkers=Rings=Cabanas=WaterBodies=PhModels=PhMissing=Tables=Saunas=IndoorSpas=Pictures=IndoorPalms=0;
-        Materials();
-        var go=new GameObject("AQUAPARK BRAXHORN | laguna, wieża ze zjeżdżalniami, strefa dzieci, SPA, jacuzzi (owner 12.11 02:47)");
-        root=go.transform;root.position=Vector3.zero;
-        go.AddComponent<BraxChampionsPodWoda>().ekran=Ekran();      // NURKUJ + the veil under the water (16.11)
-        cols=Group(root,"kolizje");seats=Group(root,"siedziska (BraxSeat)");models=Group(root,"modele właściciela i rośliny");
-        m=new BraxChampionsMeshBatch();walk=new BraxChampionsMeshBatch();
-        Layout();
-        Pools3();FlushWalk("aquapark | niecki: laguna, brodzik, jacuzzi (kolizje)");Flush("aquapark | niecki: woda, światła, drabinki");
-        Ground();FlushWalk("aquapark | nawierzchnie: posadzka, tek, guma, plac (kolizje)");Flush("aquapark | trawniki, obrzeża, donice");
-        RiverIsland();FlushWalk("aquapark | leniwa rzeka: głazy wyspy (kolizje)");Flush("aquapark | leniwa rzeka: łuki wodne, tablica");
-        RiverRings();
-        Waterfall();FlushWalk("aquapark | wodospad: skały (kolizje)");Flush("aquapark | wodospad: woda, paprocie");
-        Tower();FlushWalk("aquapark | wieża zjeżdżalni: podesty, schody (kolizje)");Flush("aquapark | wieża zjeżdżalni: konstrukcja, szkło, dach, byk");
-        SlidesAll();Flush("aquapark | zjeżdżalnie: rury, tor wyścigowy, podpory");
-        Kids();Flush("aquapark | strefa dzieci: zjeżdżalnie, grzybek, ogrodzenie");
-        Furniture();Flush("aquapark | leżaki, parasole, bar, ratownicy, prysznice, latarnie");
-        VipCabanas();FlushWalk("aquapark | cabany VIP: podesty (kolizje)");Flush("aquapark | cabany VIP: namioty, łóżka");
-        Fence();Flush("aquapark | ogrodzenie szklane, bramy");
-        Building();FlushWalk("aquapark | pawilon wejściowy: posadzki (kolizje)");Flush("aquapark | pawilon wejściowy: bryła");
-        FlushWalk("aquapark | reszta nawierzchni (kolizje)");Flush("aquapark | reszta");
-        // the sound of water (the region's looping water source): the waterfall, the mushroom, the splash pad, the jacuzzi
-        var snd=Group(root,"dźwięk wody (BraxZrodloPetli)");
-        foreach(var (x,y,z,vol,range) in new[]{(17.8f,1.6f,35.2f,.75f,45f),(-76.5f,1.2f,43f,.45f,22f),(-60.8f,.5f,50f,.35f,16f),(68f,.4f,0f,.30f,12f),(82f,.4f,10f,.30f,12f),(27f,1.0f,-80.5f,.30f,16f)})
+        var go=new GameObject("AQUAPARK BRAXHORN | MM127 V10");
+        try
         {
-            var g=new GameObject("woda "+x.ToString("0")+"/"+z.ToString("0"));g.transform.SetParent(snd,false);g.transform.localPosition=V(x,DY+y,z)*K;
-            var z0=g.AddComponent<BraxZrodloPetli>();z0.rodzaj="woda";z0.glosnosc=vol;z0.zasieg=range*K;
+            root=go.transform;
+            go.AddComponent<BraxChampionsPodWoda>().ekran=Ekran();
+            MontazV10(go);
+            return 1;
         }
-        // (no walking girls here any more: owner 12.11 11:56 "mają chodzić tylko w kasynie i na plaży")
-        Debug.Log("MISTRZOWIE_AQUAPARK indoorPalms="+IndoorPalms+" saunas="+Saunas+" indoorSpas="+IndoorSpas+" pictures="+Pictures+" polyHavenFurniture="+PhModels+" missing="+PhMissing+" tables="+Tables+" grassTufts="+GrassTufts+" waterBodies="+WaterBodies+" walkers="+Walkers+" rings="+Rings+" cabanas="+Cabanas+" pools="+Pools+" swimZones="+SwimZones+" slides="+Slides+" loungers="+Loungers+" parasols="+Parasols+
-                  " seats="+Seats+" palms="+Palms+" lamps="+Lamps+" ownerModels="+OwnerModels+" ownerMissing="+OwnerMissing+" colliders="+Colliders+
-                  " site=x"+X0+".."+X1+" z"+Z0+".."+Z1);
-        return 1;
+        catch
+        {
+            UnityEngine.Object.DestroyImmediate(go);
+            throw;
+        }
     }
 }
