@@ -50,6 +50,9 @@ public static class BraxChampionsSzpitalPolicja
         }
         Dzialka("Szpital", "SZPITAL MIEJSKI", SzpitalX0, 884f, 2);
         Dzialka("Policja", "KOMISARIAT POLICJI", PolicjaX0, 880f, 4);
+        // Nie oznaczaj etapu jako gotowy, gdy któryś budynek zastępuje tylko kolizja.
+        if (Zbudowane != 2)
+            throw new InvalidDataException("Z935 | niepełny komisariat lub szpital");
         BraxZ935Import.Ogrody(g, K);
         BraxZ935Import.Sprawdz(g);
         Physics.SyncTransforms();
@@ -118,12 +121,21 @@ public static class BraxChampionsSzpitalPolicja
             Farba(biel,28f,34f,z-.05f,z+.05f);
         }
         Farba(biel,27.9f,28f,start-.05f,rezerwa-.05f);
+        // Długa zatoka H4 obejmuje trzy południowe pola we wschodnim rzędzie policji.
+        int h4 = id=="Policja" ? BraxParkingH4.Pola : 0;
         for (int i=0;i<=8;i++)
         {
+            if (i>0 && i<h4) continue;
             float z=start+(koniec-start)*i/8f;
             Farba(biel,42f,48f,z-.05f,z+.05f);
         }
-        for (int i=0;i<8;i++)
+        if (h4>0)
+        {
+            float z = start + (koniec-start)*h4/8f;
+            Farba(biel,47.90f,48f,start+.05f,z-.05f);
+            Farba(pas,47.35f,47.90f,start+.05f,z-.05f);
+        }
+        for (int i=h4;i<8;i++)
             Farba(biel,47.90f,48f,start+(koniec-start)*i/8f+.05f,start+(koniec-start)*(i+1)/8f-.05f);
         for (int i=0;i<=sluzbowe;i++)
         {

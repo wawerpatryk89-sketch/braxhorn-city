@@ -115,7 +115,9 @@ class ZR1(unittest.TestCase):
             self.assertGreaterEqual((914.9-pitch*count-4-(z+6))/(6-count)-.10,3)
             self.assertGreaterEqual((914.9-z-6)/8-.10,3)
             self.assertGreater(25-b,3)
-            self.assertEqual((6-count)+8+1+count,15)
+            h4=3 if count==4 else 0
+            self.assertEqual((6-count)+(8-h4)+1+count+int(bool(h4)),13 if h4 else 15)
+            self.assertIn('int h4 = id=="Policja" ? BraxParkingH4.Pola : 0;',SRC)
         self.assertIn('int zachod = 6-sluzbowe;',SRC)
         self.assertIn('Farba(blekit,28f,34f,dostep+.05f,rezerwa-.05f',SRC)
 
@@ -138,7 +140,7 @@ class ZR1(unittest.TestCase):
 
     def test_in_the_build_and_streamed(self):
         b = (ED / "BraxChampionsBuildings.cs").read_text(encoding="utf-8")
-        self.assertIn("()=>BraxChampionsSzpitalPolicja.Zbuduj(null));", b)
+        self.assertIn("()=>BraxChampionsSzpitalPolicja.Zbuduj(null), true);", b)
         p = (ED / "BraxChampionsPodzial.cs").read_text(encoding="utf-8")
         self.assertIn('Strefa("Mistrzowie_Szpital_Policja", "MIASTO MISTRZÓW | SZPITAL I KOMISARIAT", 150f, 280f, 60000),', p)
         self.assertIn('public const string Nazwa = "MIASTO MISTRZÓW | SZPITAL I KOMISARIAT";', SRC)

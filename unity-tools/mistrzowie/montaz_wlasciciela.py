@@ -7,6 +7,7 @@ import tempfile
 from install_owner_media import PACKS, open_pack, sha256
 
 PACKAGES = {
+    'braxhorn-mistrzowie-h4-z935-20261220': ('Assets/Braxhorn/H4/Model/', 'Assets/Braxhorn/H4/Audio/'),
     'braxhorn-mistrzowie-poklady-v71-20261220': ('Assets/Braxhorn/FlotaV6/MM127/',),
     'braxhorn-mistrzowie-rosliny-32-20261220': ('Assets/Braxhorn/Flora32/Models/', 'Assets/Braxhorn/Flora32/Textures/'),
     'braxhorn-mistrzowie-apartamenty-20261220': ('Assets/Braxhorn/RS_Play/',),
@@ -52,6 +53,7 @@ def restore():
                     or not dest.resolve().is_relative_to(project.resolve()) or
                     (name not in ('Assets/Mistrzowie/MMA/BRAXHORN.bxmma',
                                   'Assets/Mistrzowie/MMA/Resources/BraxMMA/dialogue.json')
+                     and name != 'Assets/Braxhorn/H4/Model/BRAXHORN_H4.bxh4'
                      and dest.suffix.lower() not in {'.bytes', '.glb', '.fbx', '.jpg', '.png', '.wav', '.mp3', '.mp4', '.ogg', '.jpeg', '.tga'})):
                 raise ValueError('Nieprawidłowa ścieżka ' + name)
             seen.add(name)

@@ -1,0 +1,31 @@
+{
+  "source": "BRAXHORN • MM127 • Holownik H4 • komisariat Z935 • model i dźwięki",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Braxhorn/H4/Audio/DoorClose.wav": "bbfb72c788edebae28a72774f4dafe5e79cb4f93cbc977b8b03de11030fc9e22",
+    "Assets/Braxhorn/H4/Audio/DoorOpen.wav": "87a0856ba5be032f4990a467976043f1ad26a7d01e10d7299ef63aabe17faed0",
+    "Assets/Braxhorn/H4/Audio/H4High.wav": "bb9266eb0a626335d9f3e3c3954496cf21cfeaa1023d654c367fcd62ff471343",
+    "Assets/Braxhorn/H4/Audio/H4Idle.wav": "c08890ffb5294c0c3a7caf77f3e44178af08c7f2390141ae10ee4eb8883bc99a",
+    "Assets/Braxhorn/H4/Audio/H4Mid.wav": "d998d424970ad6399828698b871622330c3f1f8bb9b6555e95a3044f426e5c82",
+    "Assets/Braxhorn/H4/Audio/H4Rev.wav": "7f46ce93d45fe7d1c7ea2f794163fb05173f2203443f8e9ac313e92611219c21",
+    "Assets/Braxhorn/H4/Audio/H4RevLow.wav": "c6b0945d12b2a28ceda38b01ae21d1e9958433cb84160438852b848ef0456778",
+    "Assets/Braxhorn/H4/Audio/H4Start.wav": "0d1e6542bfbc608d66bfe15555f56b211a21fa6f9f944dc9d1cffab883bf6330",
+    "Assets/Braxhorn/H4/Audio/H4Stop.wav": "5a0102fc4086f4e52509c81e0df6adaaf9311dcf65ffdb0960f4ece190bca1cf",
+    "Assets/Braxhorn/H4/Audio/Hydraulic.wav": "5ed37834157a4c9e6f90aebcf17c697a93bddaacdd74362d2aff640ba5a2c3d9",
+    "Assets/Braxhorn/H4/Model/BRAXHORN_H4.bxh4": "721aab16093966f589d04b347ea72218a339ae2b2712a670e0c3f5706a3aa10f"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "sha256": "d9a7706d58aeb642038b9f5d07ee692588db180055f22faf1ae607bd874b34d3",
+      "size": 2880000
+    },
+    {
+      "name": "part-001.cms",
+      "sha256": "030aae63595934e8e237a0f3be11456ebb0deedd6e27a428e0080618b9c4849d",
+      "size": 585872
+    }
+  ],
+  "tarSha256": "683f5d9fbae4f6066121e39d71a205102afd5d84dd873e8259de398c02c44ab0",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}
