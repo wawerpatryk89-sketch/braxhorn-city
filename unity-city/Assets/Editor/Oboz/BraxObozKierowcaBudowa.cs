@@ -112,7 +112,7 @@ public static class BraxObozKierowcaBudowa
             Transform T(string key) => kosci.First(x => x.name == "Bip01 " + key);
             var f = T("L Toe0").position - T("L Foot").position + T("R Toe0").position - T("R Foot").position; f.y = 0;
             pod.transform.rotation = Quaternion.AngleAxis(Vector3.SignedAngle(f, t0.forward, Vector3.up), Vector3.up) * pod.transform.rotation;
-            var baked = new Mesh();
+            var baked = new Mesh(); bool czapka = false;
             try
             {
                 smr.BakeMesh(baked);
@@ -122,6 +122,7 @@ public static class BraxObozKierowcaBudowa
                 // Właściciel 20.12 02:07: „nie rób lipy z tą czapką”. Czapka składana z kształtów w kodzie wygląda sztucznie przy
                 // realistycznej postaci Rocketbox — wyłączona, dopóki nie będzie prawdziwego modelu czapki z teksturą tkaniny.
                 if (CzapkaZKodu) Czapka(smr, baked, T("Head"), t0);
+                else czapka = CzapkaWlasciciela(smr, baked, T("Head"), t0);
             }
             finally { Object.DestroyImmediate(baked); }
 
@@ -143,7 +144,7 @@ public static class BraxObozKierowcaBudowa
             BraxClaudeOsiedle.StreamAudio(Radio);
             k.radio = AssetDatabase.LoadAssetAtPath<AudioClip>(Radio);
             if (!k.radio) BraxBuildQuality.Warn("OBÓZ KIEROWCA: brak muzyki radia " + Radio);
-            Debug.Log("BRAXHORN_OBOZ_KIEROWCA Male_Adult_14 nadruk=BRAXHORN czapka=" + (CzapkaZKodu ? "tak" : "czeka na prawdziwy model") + " kształty=" + mesh.blendShapeCount +
+            Debug.Log("BRAXHORN_OBOZ_KIEROWCA Male_Adult_14 nadruk=BRAXHORN czapka=" + (czapka ? "właściciela (GLB)" : "brak") + " kształty=" + mesh.blendShapeCount +
                 " mrug=" + (k.mrugL >= 0 && k.mrugP >= 0) + " szczęka=" + (k.szczeka >= 0) + " wizemy=" + k.wizemy.Length +
                 " chód=" + k.metryNaSekunde.ToString("0.00") + " m/s radio=" + (k.radio ? k.radio.name : "brak") + " miejsce=" + (miejsce / K));
         }
@@ -321,5 +322,85 @@ public static class BraxObozKierowcaBudowa
             return AssetDatabase.LoadAssetAtPath<Texture2D>(plik);
         }
         finally { Object.DestroyImmediate(src); }
+    }
+    // Czapka od właściciela (20.12.2026, Meshy GLB: czarna, złoty byk, złota lamówka daszka). Plik jest w prywatnych
+    // zasobach właściciela (CI odszyfrowuje go z unity-tools/oboz/kierowca/czapka). Dopasowanie jak w podglądzie
+    // z Blendera zatwierdzanym przez właściciela: skala z szerokości głowy na wysokości opaski + 1 cm tkaniny z każdej
+    // strony, dół tyłu korony 11,2 cm pod czubkiem głowy, przód podniesiony o 3°, tył korony 1 cm za potylicą,
+    // daszek w stronę, w którą patrzy postać. Model i tekstury bez zmian; czapka jest dzieckiem kości głowy.
+    const string CzapkaGlb = "Assets/Source/Prywatne/Oboz/OwnerAssets/Kierowca/BRAXHORN_Black_Bull_Cap.glb";
+    static bool CzapkaWlasciciela(SkinnedMeshRenderer smr, Mesh baked, Transform glowa, Transform postac)
+    {
+        var zrodlo = AssetDatabase.LoadAssetAtPath<GameObject>(CzapkaGlb);
+        if (!zrodlo) { BraxBuildQuality.Warn("OBÓZ KIEROWCA: brak czapki właściciela " + CzapkaGlb + " — kierowca bez czapki"); return false; }
+        const float Zapas = .010f, Opaska = .112f, Przod = 3f;
+        float s = K;
+        var up = Vector3.up; var fwd = Vector3.ProjectOnPlane(postac.forward, up).normalized; var right = Vector3.Cross(up, fwd);
+        var w = baked.vertices;
+        var wszystkie = w.Select(x => smr.transform.TransformPoint(x)).ToList();
+        float top = wszystkie.Max(p => Vector3.Dot(p, up));
+        var pomiar = new GameObject("kierowca-czapka-pomiar") { hideFlags = HideFlags.HideAndDontSave };
+        var siatka = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+        GameObject cap = null;
+        try
+        {
+            siatka.SetVertices(wszystkie); siatka.SetTriangles(baked.triangles, 0); siatka.RecalculateBounds();
+            var mc = pomiar.AddComponent<MeshCollider>(); mc.sharedMesh = siatka;
+            float Promien(Vector3 o, Vector3 k) => mc.Raycast(new Ray(o + k * .3f * s, -k), out var h, .3f * s) ? Vector3.Dot(h.point - o, k) : 0f;
+            var hc = glowa ? glowa.position : wszystkie.OrderByDescending(p => p.y).First();
+            var os = new Vector3(hc.x, top - Opaska * s, hc.z);
+            float rp = 0, rl = 0, rf = 0, rb = 0;
+            for (int it = 0; it < 3; it++)
+            {
+                rp = Promien(os, right); rl = Promien(os, -right); rf = Promien(os, fwd); rb = Promien(os, -fwd);
+                os += right * (rp - rl) * .5f + fwd * (rf - rb) * .5f;
+            }
+            float szerGlowy = rp + rl;
+            if (szerGlowy < .10f * s || szerGlowy > .25f * s) { BraxBuildQuality.Warn("OBÓZ KIEROWCA: zły pomiar głowy " + szerGlowy / s + " m — bez czapki"); return false; }
+
+            cap = PrefabUtility.InstantiatePrefab(zrodlo) as GameObject;
+            if (!cap) { BraxBuildQuality.Warn("OBÓZ KIEROWCA: nie można wstawić czapki GLB — bez czapki"); return false; }
+            cap.name = "Czapka kierowcy BRAXHORN — oryginalny GLB właściciela";
+            cap.transform.SetPositionAndRotation(Vector3.zero, Quaternion.identity); cap.transform.localScale = Vector3.one;
+            var lok = new List<Vector3>();
+            foreach (var mf in cap.GetComponentsInChildren<MeshFilter>(true))
+                if (mf.sharedMesh) foreach (var v in mf.sharedMesh.vertices) lok.Add(cap.transform.InverseTransformPoint(mf.transform.TransformPoint(v)));
+            if (lok.Count < 100) { Object.DestroyImmediate(cap); BraxBuildQuality.Warn("OBÓZ KIEROWCA: czapka GLB bez siatki — bez czapki"); return false; }
+            float yMin = lok.Min(v => v.y), yMax = lok.Max(v => v.y);
+            var gora = lok.Where(v => v.y > yMin + .8f * (yMax - yMin)).ToList();
+            float cx = gora.Average(v => v.x), cz = gora.Average(v => v.z);
+            var odl = lok.Select(v => new Vector2(v.x - cx, v.z - cz).magnitude).ToList();
+            float prog = odl.OrderBy(d => d).ElementAt(Mathf.Clamp(Mathf.FloorToInt(odl.Count * .97f), 0, odl.Count - 1));
+            var dal = lok.Where((v, i) => odl[i] >= prog).ToList();
+            var daszek = new Vector3(dal.Average(v => v.x) - cx, 0f, dal.Average(v => v.z) - cz).normalized;
+            var bokCz = Vector3.Cross(Vector3.up, daszek);
+            var tyl = lok.Where(v => Vector3.Dot(new Vector3(v.x - cx, 0, v.z - cz), daszek) < 0f).ToList();
+            float szerKor = tyl.Max(v => Vector3.Dot(v, bokCz)) - tyl.Min(v => Vector3.Dot(v, bokCz));
+            float dnoTylu = tyl.Min(v => v.y);
+            float skala = (szerGlowy + 2f * Zapas * s) / Mathf.Max(1e-4f, szerKor);
+            var celPrzod = fwd * Mathf.Cos(Przod * Mathf.Deg2Rad) + up * Mathf.Sin(Przod * Mathf.Deg2Rad);
+            var celGora = up * Mathf.Cos(Przod * Mathf.Deg2Rad) - fwd * Mathf.Sin(Przod * Mathf.Deg2Rad);
+            var obrot = Quaternion.LookRotation(celPrzod, celGora) * Quaternion.Inverse(Quaternion.LookRotation(daszek, Vector3.up));
+            var punkt = new Vector3(cx, dnoTylu, cz);
+            cap.transform.localScale = Vector3.one * skala; cap.transform.rotation = obrot;
+            cap.transform.position = os - obrot * (punkt * skala);
+            float tylCzapki = lok.Min(v => Vector3.Dot(cap.transform.TransformPoint(v), fwd));
+            float tylGlowy = Vector3.Dot(os - fwd * rb, fwd) - Zapas * s;
+            cap.transform.position += fwd * (tylGlowy - tylCzapki);
+            cap.transform.SetParent(glowa ? glowa : postac, true);
+            foreach (var r in cap.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.receiveShadows = true; }
+            float dl = (lok.Max(v => Vector3.Dot(v, daszek)) - lok.Min(v => Vector3.Dot(v, daszek))) * skala;
+            Debug.Log("BRAXHORN_OBOZ_KIEROWCA czapka właściciela: szerokość głowy " + (szerGlowy / s).ToString("0.000") + " m, czapka " +
+                (szerKor * skala / s).ToString("0.000") + " × " + (dl / s).ToString("0.000") + " m, korona " + ((yMax - yMin) * skala / s).ToString("0.000") +
+                " m, przód +" + Przod + "°, daszek " + daszek);
+            return true;
+        }
+        catch (Exception ex)
+        {
+            if (cap) Object.DestroyImmediate(cap);
+            BraxBuildQuality.Warn("OBÓZ KIEROWCA: czapka właściciela nie założona — " + ex.Message);
+            return false;
+        }
+        finally { Object.DestroyImmediate(pomiar); Object.DestroyImmediate(siatka); }
     }
 }

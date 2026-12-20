@@ -159,10 +159,10 @@ public sealed class BraxObozKierowca : MonoBehaviour
             mowa = Mathf.Clamp01(Mathf.Sqrt(sum / probki.Length) * 7f);
             if (teraz - wizemaOd > .09f && wizemy.Length > 0) { wizemaOd = teraz; wizema = Random.Range(0, wizemy.Length); }
         }
-        if (szczeka >= 0) twarz.SetBlendShapeWeight(szczeka, Mathf.Lerp(twarz.GetBlendShapeWeight(szczeka), mowa * 55f, 1f - Mathf.Exp(-dt * 25f)));
+        if (szczeka >= 0) twarz.SetBlendShapeWeight(szczeka, Mathf.Lerp(twarz.GetBlendShapeWeight(szczeka), mowa * 35f, 1f - Mathf.Exp(-dt * 25f)));   // test 20.12: przy 55 usta otwierały się w czarną dziurę
         for (int i = 0; i < wizemy.Length; i++)
         {
-            float cel = Mowi && i == wizema ? mowa * 80f : 0f;
+            float cel = Mowi && i == wizema ? mowa * 70f : 0f;
             twarz.SetBlendShapeWeight(wizemy[i], Mathf.Lerp(twarz.GetBlendShapeWeight(wizemy[i]), cel, 1f - Mathf.Exp(-dt * 20f)));
         }
         float usmiech = Mowi ? 10f : 22f;

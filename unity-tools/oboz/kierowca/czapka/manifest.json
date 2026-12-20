@@ -1,0 +1,15 @@
+{
+ "schema": 1,
+ "opis": "Czapka kierowcy od właściciela (Meshy GLB, 20.12.2026). Zaszyfrowana dla odbiorcy CI obozu; jawny GLB nie trafia do publicznego repo.",
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5",
+ "cipher": {
+  "name": "BRAXHORN_Black_Bull_Cap.glb.cms.enc",
+  "bytes": 13466659,
+  "sha256": "3df01cb4256e3ace0d5f62608b2ef9167ec69d55165e2682094faecdd5011096"
+ },
+ "source": {
+  "name": "BRAXHORN_Black_Bull_Cap.glb",
+  "bytes": 13452900,
+  "sha256": "797d6745c4cd281abcc4888d11305e7e034033592c469b4d299d44c18b1dcda1"
+ }
+}

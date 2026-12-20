@@ -98,6 +98,12 @@ def restore(data, owner):
             import campfire_assets
             dining_assets.restore(cert, key, assets.PRIVATE / "Menu")
             campfire_assets.restore(cert, key, assets.PRIVATE / "Ognisko")
+            # Czapka kierowcy od właściciela (20.12): opcjonalna — bez niej kierowca jest bez czapki, build idzie dalej.
+            try:
+                import driver_cap
+                driver_cap.restore(cert, key, assets.PRIVATE / "OwnerAssets" / "Kierowca")
+            except Exception as ex:
+                print("::warning::Czapka kierowcy nie została odtworzona: " + type(ex).__name__ + ": " + str(ex))
         # Verify BOTH deliveries before replacing any existing source. There is
         # no silent fallback to the old movement if the owner's delivery fails.
         for index, (receipt, cipher) in enumerate(((data, folder/data['package']['name']), (owner, owner_cipher))):

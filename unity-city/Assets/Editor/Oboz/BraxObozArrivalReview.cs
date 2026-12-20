@@ -34,6 +34,9 @@ public static class BraxObozArrivalReview
         public string status = "incomplete", scope = "arrival", commit, unity, failure, startedUtc, stoppedUtc, ostatniaScena;
         public bool editorCompiled = true, playModeTested, filmStarted, filmFinished, interrupted, apkBuilt, phoneTested, appearanceApproved;
         public bool sterowanieGracza, gwizdek, kierowcaZameldowal, klakson, odprawaPoDojsciu;
+        // Właściciel 20.12: „gdzie ten kierowca mruga, bo ja nie widzę”. Dowód z gry: liczba mrugnięć (waga kształtu
+        // AK_09 > 50), największe otwarcie szczęki przy mowie i seria zbliżeń twarzy (twarz-*.jpg, każda klatka 6 s).
+        public int kierowcaMrugniecia, twarzKadry; public float kierowcaMaxSzczeka, kierowcaMaxMrug;
         public float simulationSeconds, wallSeconds;
         public int frames;
         public List<Zdarzenie> sceny = new List<Zdarzenie>();
@@ -47,7 +50,10 @@ public static class BraxObozArrivalReview
     static FieldInfo poleSceny;
     static DateTime termin;
     static float start = -1f, nastepnyKadr, koniecPo = -1f, sterowanieOd = -1f;
-    static bool graczPrzeniesiony;
+    static bool graczPrzeniesiony, mrugTrwa;
+    static BraxObozKierowca kierowca;
+    static Camera twarzKamera;
+    static float twarzDo = -1f;
     static int ostatniaKlatka = -1;
     static bool konczy;
 
@@ -179,6 +185,7 @@ public static class BraxObozArrivalReview
                 Save();
             }
             if (cam && film && Time.time >= nastepnyKadr) { nastepnyKadr = Time.time + OdstepKadru; Utrwal(cam, etap); }
+            Twarz();
             // Gracz w domku: po 18 s (gwizdek co 14 s) próba przenosi go 5 m za plecy trenera — trener ma go „zobaczyć”
             // i zacząć odprawę (dojście ostatnich metrów, szereg, przemówienie).
             if (raport.sterowanieGracza && !graczPrzeniesiony && sterowanieOd >= 0f && Time.time >= sterowanieOd + 18f && trener && scena.player)
@@ -200,6 +207,48 @@ public static class BraxObozArrivalReview
             if (raport.simulationSeconds > LimitSymulacji) Finish("incomplete", "Arrival not finished after " + LimitSymulacji + " simulated seconds at " + etap);
         }
         catch (Exception ex) { Finish("failed", ex.ToString()); }
+    }
+
+    static void Twarz()
+    {
+        if (!kierowca) { kierowca = Object.FindFirstObjectByType<BraxObozKierowca>(); if (!kierowca) return; }
+        var t = kierowca.twarz; if (!t || !t.sharedMesh) return;
+        float mrug = kierowca.mrugL >= 0 ? t.GetBlendShapeWeight(kierowca.mrugL) : 0f;
+        float szcz = kierowca.szczeka >= 0 ? t.GetBlendShapeWeight(kierowca.szczeka) : 0f;
+        raport.kierowcaMaxMrug = Mathf.Max(raport.kierowcaMaxMrug, mrug);
+        raport.kierowcaMaxSzczeka = Mathf.Max(raport.kierowcaMaxSzczeka, szcz);
+        if (mrug > 50f && !mrugTrwa) { mrugTrwa = true; raport.kierowcaMrugniecia++; }
+        else if (mrug < 20f) mrugTrwa = false;
+        if (twarzDo < 0f && kierowca.Mowi) twarzDo = Time.time + 6f;
+        if (twarzDo < 0f || Time.time > twarzDo || !kierowca.glowa) return;
+        if (!twarzKamera)
+        {
+            var go = new GameObject("Kamera próby — twarz kierowcy") { hideFlags = HideFlags.HideAndDontSave };
+            twarzKamera = go.AddComponent<Camera>(); twarzKamera.enabled = false; twarzKamera.fieldOfView = 28f;
+            twarzKamera.nearClipPlane = .05f; twarzKamera.farClipPlane = 400f;
+        }
+        float K = BraxObozSceneInfo.WorldScale;
+        var przod = Vector3.ProjectOnPlane(kierowca.transform.forward, Vector3.up).normalized;
+        var twarzPkt = kierowca.glowa.position + Vector3.up * .09f * K + przod * .07f * K;
+        var bok = Vector3.Cross(Vector3.up, przod);
+        twarzKamera.transform.position = twarzPkt + przod * .85f * K + bok * .25f * K + Vector3.up * .03f * K;
+        twarzKamera.transform.rotation = Quaternion.LookRotation(twarzPkt - twarzKamera.transform.position, Vector3.up);
+        const int N = 360;
+        var rt = new RenderTexture(N, N, 24, RenderTextureFormat.ARGB32); var aktywny = RenderTexture.active; Texture2D px = null;
+        try
+        {
+            twarzKamera.targetTexture = rt; twarzKamera.Render(); RenderTexture.active = rt;
+            px = new Texture2D(N, N, TextureFormat.RGB24, false); px.ReadPixels(new Rect(0, 0, N, N), 0, 0); px.Apply();
+            raport.twarzKadry++;
+            File.WriteAllBytes(Path.Combine(Output, string.Format(CultureInfo.InvariantCulture, "twarz-{0:D3}-{1:000.00}s-mrug{2:00}-szczeka{3:00}.jpg",
+                raport.twarzKadry, raport.simulationSeconds, Mathf.Min(99f, mrug), Mathf.Min(99f, szcz))), px.EncodeToJPG(85));
+        }
+        finally
+        {
+            twarzKamera.targetTexture = null; RenderTexture.active = aktywny;
+            if (px) Object.DestroyImmediate(px);
+            rt.Release(); Object.DestroyImmediate(rt);
+        }
     }
 
     static void Utrwal(Camera cam, string etap)
