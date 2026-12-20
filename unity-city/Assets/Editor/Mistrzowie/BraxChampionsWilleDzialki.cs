@@ -244,19 +244,160 @@ public static class BraxChampionsWilleDzialki
         slupek = BraxChampionsHarbour.Surface("wille_ogrodzenie_grafit", new Color(.16f, .17f, .18f), .45f, .6f);
     }
 
-    /// <summary>The three sites (under parent, or at the scene root): ground, roads, walls, fences, jetty and the villa on each.</summary>
+    // Zachowaj oryginalną hierarchię. Granicą wycofania jest pojedyncza posesja,
+    // a po wznowieniu o obecności domu decyduje scena, nie sam znacznik JSON.
+    const string NazwaGrupy = "MIASTO MISTRZÓW | WILLE NA SPRZEDAŻ | wzgórze, wyspa, nabrzeże (owner 17.11)";
+    const string Powtorka = "Wille | ponowienie niepełnego montażu";
+    static string NazwaDzialki(Dzialka d) => "WILLA " + d.nr + " | działka: " + d.nazwa;
+
+    static Transform Grupa(UnityEngine.SceneManagement.Scene scena, Transform parent = null)
+    {
+        if (parent) return Dziecko(parent, NazwaGrupy);
+        Transform wynik = null;
+        foreach (var go in scena.GetRootGameObjects())
+        {
+            if (go.name != NazwaGrupy) continue;
+            if (wynik) throw new InvalidOperationException("WILLE_INTEGRITY powielona grupa willi");
+            wynik = go.transform;
+        }
+        return wynik;
+    }
+
+    static Transform Dziecko(Transform parent, string nazwa)
+    {
+        Transform wynik = null;
+        for (int i = 0; i < parent.childCount; i++)
+        {
+            var t = parent.GetChild(i);
+            if (t.name != nazwa) continue;
+            if (wynik) throw new InvalidOperationException("WILLE_INTEGRITY duplikat " + nazwa);
+            wynik = t;
+        }
+        return wynik;
+    }
+
+    static string Problem(Transform root, Dzialka d)
+    {
+        if (d == null)
+        {
+            var wyspy = root.GetComponentsInChildren<BraxIsolaDoro>(true);
+            if (wyspy.Length != 1) return "Isola V2, liczba wysp " + wyspy.Length;
+            var t = wyspy[0].transform;
+            if (t.parent != root || (t.position - new Vector3(350f, -2f, -388f) * K).sqrMagnitude > .01f)
+                return "Isola V2 poza działką";
+            if (!t.GetComponentInChildren<MeshRenderer>(true) || !t.GetComponentInChildren<MeshCollider>(true))
+                return "Isola V2 bez modelu lub kolizji";
+            return null;
+        }
+        var g = Dziecko(root, NazwaDzialki(d));
+        if (!g) return "brak działki";
+        var dom = Dziecko(g, "MIASTO MISTRZÓW | " + BraxChampionsWille.Nazwy[d.nr - 1] + " na sprzedaż (WAWER NIERUCHOMOŚCI)");
+        if (!dom || !dom.GetComponentInChildren<MeshRenderer>(true)) return "brak domu";
+        var cel = new Vector3(d.srodek.x, d.padY, d.srodek.y) * K;
+        if ((dom.position - cel).sqrMagnitude > .01f) return "dom poza działką";
+        var grunt = Dziecko(g, "WILLA " + d.nr + " | grunt: " + (d.woda ? "piasek" : "trawa") + " | kolizja");
+        var podloze = grunt ? grunt.GetComponent<MeshCollider>() : null;
+        if (!podloze || !podloze.sharedMesh) return "brak podłoża";
+        if (d.woda)
+        {
+            var woda = Dziecko(g, d.rodzaj == Rodzaj.Wyspa ? BraxChampionsWyspaMorze.Nazwa : BraxChampionsNabrzezeMorze.Nazwa);
+            var siatka = woda ? woda.GetComponent<MeshFilter>() : null;
+            if (!siatka || !siatka.sharedMesh) return "brak wody";
+        }
+        return null;
+    }
+
+    public static void SprawdzPoWczytaniu(UnityEngine.SceneManagement.Scene scena)
+    {
+        var root = Grupa(scena);
+        if (!root) throw new InvalidOperationException("WILLE_INTEGRITY brak grupy w " + scena.path);
+        foreach (var d in Dzialki)
+        {
+            var problem = Problem(root, d);
+            if (problem != null) throw new InvalidOperationException("WILLE_INTEGRITY W" + d.nr + " " + problem + " w " + scena.path);
+        }
+        var isola = Problem(root, null);
+        if (isola != null) throw new InvalidOperationException("WILLE_INTEGRITY " + isola + " w " + scena.path);
+        Debug.Log("WILLE_INTEGRITY W1 W2 W3 IsolaV2 4/4 " + scena.path);
+    }
+
     public static void Zbuduj(Transform parent)
     {
-        Materialy();
-        System.IO.Directory.CreateDirectory(Folder);
-        var root = new GameObject("MIASTO MISTRZÓW | WILLE NA SPRZEDAŻ | wzgórze, wyspa, nabrzeże (owner 17.11)").transform;
-        root.SetParent(parent, false); root.position = Vector3.zero;
+        var scena = UnityEngine.SceneManagement.SceneManager.GetActiveScene();
+        var root = Grupa(scena, parent);
+        if (!root)
+        {
+            root = new GameObject(NazwaGrupy).transform;
+            root.SetParent(parent, false);
+            root.position = Vector3.zero;
+        }
         Zbudowane = Kolizje = Ogrodzenie = 0;
-        foreach (var d in Dzialki) Jedna(root, d);
-        BraxIsolaMontaz.Zbuduj(root);
-        BraxChampionsHorizon.Docisk = Docisk;                                         // the far land goes under the land patches
-        DociskUstawiony = true;                                                       // (2.12) for the build's part 2 in its own process
-        Debug.Log("MISTRZOWIE_WILLE_DZIALKI sites=" + Zbudowane + " colliders=" + Kolizje + " fence_m=" + Ogrodzenie + " far_land_pressed=true");
+        DociskUstawiony = false;
+        var braki = new List<string>();
+        bool przygotowano = false;
+        void Montuj(Dzialka d)
+        {
+            string id = d == null ? "IsolaV2" : "W" + d.nr;
+            string klucz = "Wille | " + id;
+            // Nie naprawiaj nieznanej lub powielonej bryły przez nałożenie na nią nowej.
+            bool istnieje = d == null ? root.GetComponentInChildren<BraxIsolaDoro>(true) != null : Dziecko(root, NazwaDzialki(d)) != null;
+            string powod = null;
+            if (!istnieje)
+            {
+                BraxChampionsFoundation.Optional(klucz, () =>
+                {
+                    try
+                    {
+                        if (d == null) BraxIsolaMontaz.Zbuduj(root);
+                        else
+                        {
+                            if (!przygotowano)
+                            {
+                                Materialy();
+                                System.IO.Directory.CreateDirectory(Folder);
+                                przygotowano = true;
+                            }
+                            Jedna(root, d);
+                        }
+                        var blad = Problem(root, d);
+                        if (blad != null) throw new InvalidOperationException(id + " " + blad);
+                    }
+                    catch (Exception e)
+                    {
+                        powod = e.GetType().Name + " " + e.Message;
+                        throw;  // Optional wycofa tylko obiekty właśnie tworzonej posesji.
+                    }
+                });
+            }
+            var problem = Problem(root, d);
+            if (problem == null) BraxChampionsPostep.Oznacz(klucz);
+            else braki.Add(id + " " + (powod ?? problem));
+        }
+        // Jedna dodatkowa próba. Gdy brakuje pamięci, wznowi ją następny proces
+        // Unity. W pozostałych przypadkach nie zatrzymuj etapu dla samego ponowienia.
+        for (int proba = 0; ; proba++)
+        {
+            braki.Clear();
+            foreach (var d in Dzialki) Montuj(d);
+            Zbudowane = Dzialki.Length - braki.Count;
+            if (Zbudowane == Dzialki.Length)
+            {
+                BraxChampionsHorizon.Docisk = Docisk;
+                DociskUstawiony = true;
+            }
+            // Telewizor Isoli korzysta ze wzorca z istniejących domów.
+            Montuj(null);
+            if (braki.Count == 0) break;
+            string opis = "WILLE_INTEGRITY " + string.Join(", ", braki);
+            bool ponow = proba == 0 && BraxChampionsPostep.Wartosc(Powtorka) == 0;
+            BraxChampionsPostep.Licznik(Powtorka, 1);
+            BraxChampionsPostep.Zapisz(null, opis);
+            if (!ponow) throw new InvalidOperationException(opis);
+            if (BraxChampionsPostep.Aktywny && BraxChampionsPostep.MaloPamieci(out var pamiec))
+                throw new BraxChampionsPostep.Przerwij(opis + " " + pamiec);
+            Debug.LogWarning(opis + " • ponawiam tylko brakujące posesje");
+        }
+        Debug.Log("MISTRZOWIE_WILLE_DZIALKI sites=" + Zbudowane + " colliders=" + Kolizje + " fence_m=" + Ogrodzenie + " far_land_pressed=true IsolaV2=true");
     }
     /// <summary>One site: its ground, road, walls, fence or jetty, and its villa (the preview builds them one by one).</summary>
     public static Transform Jedna(Transform root, Dzialka d)

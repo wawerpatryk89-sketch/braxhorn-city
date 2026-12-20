@@ -292,6 +292,7 @@ public static class BraxChampionsBuild
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             scene=EditorSceneManager.OpenScene(BraxChampionsFoundation.ScenePath,OpenSceneMode.Single);
             Physics.SyncTransforms();
+            BraxChampionsWilleDzialki.SprawdzPoWczytaniu(scene);
             var stations=scene.GetRootGameObjects().SelectMany(o=>o.GetComponentsInChildren<Transform>(true)).Where(t=>t.name.EndsWith("| reused city metro")).ToArray();
             if(stations.Length!=6)BraxBuildQuality.Issue(new InvalidOperationException("Six saved metro stations required"));
             report.trafficEnabled=scene.GetRootGameObjects().SelectMany(t=>t.GetComponentsInChildren<BraxLiniaMM>(true)).Count()==2;
@@ -685,6 +686,7 @@ public static class BraxChampionsBuild
 
     static void SprawdzPrzeniesienie(Scene scene)
     {
+        BraxChampionsWilleDzialki.SprawdzPoWczytaniu(scene);
         BraxChampionsZOsiedla.SprawdzOsiedle(scene);
         BraxChampionsWille.SprawdzKonsole(scene);
         KontrolaJakosci(() => BraxSalonKolekcja.Sprawdz(scene));
@@ -743,6 +745,7 @@ public static class BraxChampionsBuild
         var miasto = SceneManager.GetSceneByPath(BraxChampionsExplorer.ScenePath);
         if (!miasto.IsValid() || !miasto.isLoaded)
             miasto = EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath, OpenSceneMode.Single);
+        BraxChampionsWilleDzialki.SprawdzPoWczytaniu(miasto);
         BraxChampionsWille.SprawdzKonsole(miasto);
         KontrolaJakosci(() => BraxClaudeOsiedle.SprawdzSluzby(miasto));
         var salonPath = BraxChampionsPodzial.Sceny().FirstOrDefault(p => Path.GetFileNameWithoutExtension(p) == "Mistrzowie_Salon_BraxhornAuto");

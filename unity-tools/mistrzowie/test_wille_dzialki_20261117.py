@@ -27,7 +27,40 @@ class Sites(unittest.TestCase):
         # its patch wholly in the far sea south of the region's own (z -500); the clearances: test_wyspa_morze_20261123
         self.assertIn("x0 = 572f, x1 = 852f, z0 = -780f, z1 = -510f, woda = true", SITES)
         self.assertGreater(-150 - (-640), 400)
-        self.assertIn('BraxChampionsPostep.Krok("wille na sprzedaż: wzgórze, wyspa, nabrzeże",()=>BraxChampionsWilleDzialki.Zbuduj(null));', BUILDINGS)
+        self.assertIn('BraxChampionsPostep.Krok("wille na sprzedaż: wzgórze, wyspa, nabrzeże",()=>BraxChampionsWilleDzialki.Zbuduj(null),true);', BUILDINGS)
+
+    def test_wille_separate_rollback_and_one_retry(self):
+        step = SITES[SITES.index("    public static void Zbuduj(Transform parent)"):SITES.index("    public static Transform Jedna(")]
+        self.assertNotIn('foreach (var d in Dzialki) Jedna(root, d);', step)
+        self.assertIn('foreach (var d in Dzialki) Montuj(d);', step)
+        self.assertIn('if (!istnieje)', step)
+        guard = step.index('BraxChampionsFoundation.Optional(klucz,')
+        for build in ('Jedna(root, d);', 'BraxIsolaMontaz.Zbuduj(root);'):
+            self.assertLess(guard, step.index(build))
+            self.assertLess(step.index(build), step.index('var blad = Problem(root, d);'))
+        self.assertIn('if (problem == null) BraxChampionsPostep.Oznacz(klucz);', step)
+        self.assertLess(step.index('DociskUstawiony = true;'), step.index('Montuj(null);'))
+        self.assertIn('BraxChampionsPostep.Wartosc(Powtorka) == 0', step)
+        self.assertLess(step.index('Licznik(Powtorka, 1)'), step.index('Zapisz(null, opis)'))
+        self.assertLess(step.index('Zapisz(null, opis)'), step.index('throw new BraxChampionsPostep.Przerwij('))
+        self.assertIn('if (!ponow) throw new InvalidOperationException(opis);', step)
+        self.assertIn('BraxChampionsPostep.MaloPamieci(out var pamiec)', step)
+
+    def test_critical_sites_checked_on_reload_and_before_packaging(self):
+        pipeline = (ED / 'BraxChampionsBuild.cs').read_text(encoding='utf-8')
+        verify = 'BraxChampionsWilleDzialki.SprawdzPoWczytaniu('
+        for start, end in (('scene=EditorSceneManager.OpenScene(BraxChampionsFoundation.ScenePath,OpenSceneMode.Single);\n            Physics.SyncTransforms();', 'BraxChampionsExplorer.Generate('),
+                           ('static void SprawdzPrzeniesienie(Scene scene)', 'static void SprawdzPortITor('),
+                           ('static void BuildExplorationApk()', 'BraxChampionsWille.SprawdzKonsole(miasto);')):
+            a = pipeline.index(start)
+            self.assertIn(verify, pipeline[a:pipeline.index(end, a)])
+        checks = SITES[SITES.index('    static string Problem('):SITES.index('    public static void Zbuduj(Transform parent)')]
+        for marker in ('BraxIsolaDoro', 'wyspy.Length != 1', 'dom.position - cel', 'podloze.sharedMesh',
+                       'BraxChampionsWyspaMorze.Nazwa', 'BraxChampionsNabrzezeMorze.Nazwa', 'siatka.sharedMesh'):
+            self.assertIn(marker, checks)
+        self.assertNotIn('BraxChampionsOsiedleMorze.Zbuduj(', BUILDINGS)
+        self.assertIn('BraxChampionsOsiedlePolnoc.Zbuduj(null)', BUILDINGS)
+        self.assertIn('BraxChampionsWilleX1130.Wstaw(nr)', BUILDINGS)
 
     def test_roads_leave_the_city_by_street_mouths(self):
         self.assertEqual(layout.WILLE_DRIVE_MOUTHS, [("WILLA1", 594.0, 945.0, 607.0, 945.0), ("WILLA3", 1140.0, -3.0, 1140.0, 10.0)])
