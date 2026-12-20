@@ -6,6 +6,15 @@ public static class BraxChampionsPostacie { public static int Generate() => 0; }
 public static class BraxChampionsPlakaty { public static int Generate() => 0; }
 public static partial class BraxChampionsAquapark { public static int Generate() => 0; }
 public static class BraxChampionsCasinoT11 { public static void Generate(string o) { } }
+internal static class BraxMontazMM
+{
+    internal const string T11 = "T11 | KASYNO WAWER";
+    internal static UnityEngine.GameObject Jeden(string id, System.Action wstaw) => null;
+}
+namespace Braxhorn.RS.Editor
+{
+    public static class RSNeighbourhood { public static void Build() { } }
+}
 public static class BraxChampionsPostep
 {
     public static bool Wznowienie => false;
@@ -44,5 +53,6 @@ public static class BraxChampionsWiaty { public static void Zbuduj(UnityEngine.T
 public static class BraxChampionsOsiedlePolnoc { public static void Zbuduj(UnityEngine.Transform t) { } }
 public static class BraxChampionsDomWawerow { public static void Zbuduj(UnityEngine.Transform t) { } }
 public static class BraxChampionsStacjaPaliw { public static void Zbuduj(UnityEngine.Transform t) { } }
-public static class BraxChampionsSzpitalPolicja { public static void Zbuduj(UnityEngine.Transform t) { } }
+public static class BraxSluzbyMM { public static void Montuj(bool szpital) { } }
+public static class BraxParkingH4 { public static void Postaw() { } }
 public static class BraxChampionsHale { public static void Zbuduj(UnityEngine.Transform t) { } }

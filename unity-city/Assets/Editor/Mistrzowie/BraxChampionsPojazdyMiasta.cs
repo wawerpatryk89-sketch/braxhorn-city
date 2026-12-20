@@ -14,7 +14,7 @@ using UnityEngine.Rendering;
 // front +z, real metres, the wheels on "Wheel FL/FR/RL/RR", the steering wheel on BX_Kierownica, the front doors cut on their
 // shut lines onto BX_DoorPivot_FL/FR, LOD1), each a BraxChampionsCar as the salon's bought cars (BraxChampionsSalonSprzedaz.
 // Dostarcz): the driver's door swings as he gets in, the wheels roll, the front ones steer, the steering wheel turns.
-// BX 10002 patroluje miasto. Cztery wozy policji i dwie karetki stoją przodem do alei na parkingach Z935.
+// BX 10002 patroluje miasto. Cztery wozy policji i dwie karetki stoją przodem do alei w X400 i przy SOR Z650.
 // Taxi czeka w zatoce E1.
 // Not run in Unity when it was written.
 public static class BraxChampionsPojazdyMiasta
@@ -25,16 +25,16 @@ public static class BraxChampionsPojazdyMiasta
     {
         public string plik, nazwa; public float x, z, yaw, kmh, szer; public bool patrol;
     }
-    // Plan × K. Środki kopert przy Z935 są 29,5 m od zachodnich granic działek.
+    // Plan × K. S01, S03, S05, S07 przy X400. SOR A01 i A03, środkowa wolna.
     public static readonly Pojazd[] Pojazdy =
     {
-        new Pojazd { plik = "policja_bx10001", nazwa = "POLICJA BX 10001", x = 1039.5f, z = 912.65f, yaw = 90f, kmh = 220f, szer = 2.11f },
+        new Pojazd { plik = "policja_bx10001", nazwa = "POLICJA BX 10001", x = 327.46f, z = 394f, yaw = 0f, kmh = 220f, szer = 2.11f },
         new Pojazd { plik = "policja_bx10002", nazwa = "POLICJA BX 10002", x = 1019.6f, z = 930f, yaw = 90f, kmh = 220f, szer = 2.11f, patrol = true },
-        new Pojazd { plik = "policja_bx10002", nazwa = "POLICJA KOMBI (2)", x = 1039.5f, z = 908.15f, yaw = 90f, kmh = 220f, szer = 2.11f },
-        new Pojazd { plik = "spkp_bx10003", nazwa = "POLICJA SPKP BX 10003", x = 1039.5f, z = 903.65f, yaw = 90f, kmh = 150f, szer = 2.54f },
-        new Pojazd { plik = "spkp_bx10003", nazwa = "POLICJA SPKP (2)", x = 1039.5f, z = 899.15f, yaw = 90f, kmh = 150f, szer = 2.54f },
-        new Pojazd { plik = "ambulans_bx10004", nazwa = "AMBULANS BX 10004", x = 879.5f, z = 912.8f, yaw = 90f, kmh = 160f, szer = 2.5f },
-        new Pojazd { plik = "ambulans_bx10004", nazwa = "AMBULANS BX 10004 (2)", x = 879.5f, z = 908.6f, yaw = 90f, kmh = 160f, szer = 2.5f },
+        new Pojazd { plik = "policja_bx10002", nazwa = "POLICJA KOMBI (2)", x = 320.22f, z = 394f, yaw = 0f, kmh = 220f, szer = 2.11f },
+        new Pojazd { plik = "spkp_bx10003", nazwa = "POLICJA SPKP BX 10003", x = 312.98f, z = 394f, yaw = 0f, kmh = 150f, szer = 2.54f },
+        new Pojazd { plik = "spkp_bx10003", nazwa = "POLICJA SPKP (2)", x = 305.74f, z = 394f, yaw = 0f, kmh = 150f, szer = 2.54f },
+        new Pojazd { plik = "ambulans_bx10004", nazwa = "AMBULANS BX 10004", x = 319.132f, z = 585.006f, yaw = 0f, kmh = 160f, szer = 2.5f },
+        new Pojazd { plik = "ambulans_bx10004", nazwa = "AMBULANS BX 10004 (2)", x = 328.496f, z = 585.006f, yaw = 0f, kmh = 160f, szer = 2.5f },
         new Pojazd { plik = "taxi_bx10005", nazwa = "TAXI BX 10005", x = 540.5f, z = -60f + 1.5f, yaw = -90f, kmh = 190f, szer = 2.13f },
     };
     public static int Postawione, Brak, Drzwi, Kierownice, Lody;
@@ -81,8 +81,15 @@ public static class BraxChampionsPojazdyMiasta
         var droga = Physics.RaycastAll(gora, Vector3.down, 80f * K, ~0, QueryTriggerInteraction.Ignore)
             .Where(h => h.normal.y > .7f && Mathf.Abs(h.point.y) < .5f * K).Select(h => h.point.y).ToList();
         float y = droga.Count > 0 ? droga.Max() : 0f;
-        if (p.z < 918f && p.z > 880f && Mathf.Abs(y - BraxChampionsSzpitalPolicja.PoziomR1) > .02f)
-            throw new InvalidOperationException("Brak posadzki parkingu Z935 pod " + p.nazwa);
+        if (!p.patrol && (p.plik.StartsWith("policja_") || p.plik.StartsWith("spkp_") || p.plik.StartsWith("ambulans_")))
+        {
+            var nazwa = p.plik.StartsWith("ambulans_") ? BraxSluzbyMM.Szpital : BraxSluzbyMM.Policja;
+            var plac = root.scene.GetRootGameObjects().Single(o => o.name == nazwa).transform.Find("Nawierzchnia");
+            if (!plac || !plac.GetComponent<MeshCollider>().Raycast(new Ray(gora, Vector3.down), out var grunt, 80f*K)
+                || grunt.normal.y < .98f || Mathf.Abs(grunt.point.y-.16f*K) > .01f)
+                throw new InvalidOperationException("Brak nawierzchni pod " + p.nazwa);
+            y = grunt.point.y;
+        }
         root.transform.position = new Vector3(p.x * K, y, p.z * K);
         root.transform.rotation = Quaternion.Euler(0f, p.yaw, 0f);
         var copy = UnityEngine.Object.Instantiate(src, root.transform, false);

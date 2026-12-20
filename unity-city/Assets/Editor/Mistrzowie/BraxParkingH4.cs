@@ -7,32 +7,27 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-// Parking komisariatu Z935. Brak aktywnej trasy, zleceń i stref odholowania.
+// Pierwsza z dwóch zatok H4 w depozycie przy X400. Brak aktywnej trasy, zleceń i stref odholowania.
 public static class BraxParkingH4
 {
-    public const int Pola = 3;
     const string Model = "Assets/Braxhorn/H4/Model/BRAXHORN_H4.bxh4";
     const string Nazwa = "BRAXHORN H4 | postój przy komisariacie";
-    const float Tyl = 886f, Koniec = 914.9f;
+    const float X = 344f, Z = 515.534f;
     static float K => BraxClaudeOsiedle.K;
-    static float X => BraxChampionsSzpitalPolicja.PolicjaX0 + 45f;
-    static float Przod => Tyl + (Koniec - Tyl) * Pola / 8f;
-    static float Z => (Tyl + Przod) * .5f;
 
     static Transform Parking(Scene scene)
     {
-        var dzialka = scene.GetRootGameObjects().SingleOrDefault(g =>
-            g.name.StartsWith(BraxChampionsSzpitalPolicja.Nazwa + " |", StringComparison.Ordinal));
-        var plac = dzialka ? dzialka.transform.Find("Parking Policja") : null;
-        if (!plac) throw new InvalidDataException("H4 | brak parkingu policji Z935");
-        return plac;
+        var root = scene.GetRootGameObjects().Single(g => g.name == BraxSluzbyMM.Policja);
+        if (!root.transform.Find("Odbiór i rozładunek • H4"))
+            throw new InvalidDataException("H4 | brak zatok parkingu depozytowego X400");
+        return root.transform;
     }
 
     static float Asfalt(Transform plac, float x, float z)
     {
-        var pole = plac.GetComponentsInChildren<BoxCollider>(true).Single(c => c.name == "Aleja i miejsca");
+        var pole = plac.Find("Nawierzchnia").GetComponent<MeshCollider>();
         if (!pole.Raycast(new Ray(new Vector3(x, 5f, z), Vector3.down), out var hit, 6f) ||
-            hit.normal.y < .99f || Mathf.Abs(hit.point.y - BraxChampionsSzpitalPolicja.PoziomR1) > .005f)
+            hit.normal.y < .99f || Mathf.Abs(hit.point.y - .16f*K) > .005f)
             throw new InvalidDataException("H4 | brak nawierzchni pod kołami");
         return hit.point.y;
     }
@@ -52,8 +47,9 @@ public static class BraxParkingH4
         if (!prefab || !prefab.GetComponent<H4Rig>()) throw new InvalidDataException("H4 | brak importu modelu");
         var g = Object.Instantiate(prefab, plac, false);
         g.name = Nazwa;
-        // Importer H4 już nadał skalę. Przód +Z, w stronę wyjazdu na Z935.
-        g.transform.SetPositionAndRotation(new Vector3(X * K, 0, Z * K), Quaternion.identity);
+        // Posesja ma już skalę K. Przód w stronę X400, bez powtórnego przeskalowania.
+        g.transform.localScale = Vector3.one;
+        g.transform.SetPositionAndRotation(new Vector3(X * K, 0, Z * K), Quaternion.Euler(0f,90f,0f));
         var serwis = g.GetComponent<H4Service>();
         serwis.enabled = false;
         var body = g.GetComponent<Rigidbody>();
@@ -111,7 +107,7 @@ public static class BraxParkingH4
             !h.GetComponent<H4Equipment>() || !h.GetComponent<H4Service>() || h.GetComponent<H4Service>().enabled ||
             !h.GetComponent<Rigidbody>() || !h.GetComponent<Rigidbody>().isKinematic || h.GetComponent<Rigidbody>().useGravity ||
             Mathf.Abs(h.transform.position.x - X * K) > .005f || Mathf.Abs(h.transform.position.z - Z * K) > .005f ||
-            Vector3.Dot(h.transform.forward, Vector3.forward) < .9999f ||
+            Vector3.Dot(h.transform.forward, Vector3.right) < .9999f ||
             (h.transform.lossyScale - Vector3.one * H4Rig.K).sqrMagnitude > .000001f)
             throw new InvalidDataException("H4 | nieprawidłowy postój na parkingu policji");
         Physics.SyncTransforms();
@@ -127,12 +123,13 @@ public static class BraxParkingH4
         }
         void MiesciSie(Bounds b)
         {
-            if (b.min.x < (X - 3f) * K + 1f || b.max.x > (X + 3f) * K - 1f ||
-                b.min.z < (Tyl + .05f) * K + 1f || b.max.z > (Przod - .05f) * K - 1f)
+            // Wewnętrzne krawędzie linii wyznaczone z siatki X400 w Blenderze.
+            if (b.min.x < 334.0595f*K + 1f || b.max.x > 353.9405f*K - 1f ||
+                b.min.z < 511.364f*K + 1f || b.max.z > 519.704f*K - 1f)
                 throw new InvalidDataException("H4 | za mały odstęp od krawędzi zatoki");
         }
         foreach (var r in h.GetComponentsInChildren<MeshRenderer>(true)) MiesciSie(r.bounds);
         foreach (var c in h.GetComponentsInChildren<BoxCollider>()) MiesciSie(c.bounds);
-        Debug.Log("H4_Z935_OK | 6 kół, 3 LOD, postój | " + scene.path);
+        Debug.Log("H4_X400_OK | 6 kół, 3 LOD, postój | " + scene.path);
     }
 }

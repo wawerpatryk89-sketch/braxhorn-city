@@ -458,7 +458,7 @@ public static class BraxChampionsWiaty
     public static readonly (string id, float x, float z, char os)[] Przystanki =
     {
         ("U01", 70, 240, 'z'), ("U02", 70, 500, 'z'), ("U03", 70, 845, 'z'), ("U04", 685, 935, 'x'), ("U05", 1130, 845, 'z'), ("U06", 1130, 555, 'z'),
-        ("U07", 1130, 180, 'z'), ("U08", 650, 70, 'x'), ("U09", 455, 70, 'x'), ("U10", 400, 550, 'z'), ("U11", 855, 650, 'x'), ("U12", 705, 330, 'x'),
+        ("U07", 1130, 180, 'z'), ("U08", 650, 70, 'x'), ("U09", 455, 70, 'x'), ("U10", 400, 594, 'z'), ("U11", 855, 650, 'x'), ("U12", 705, 330, 'x'),
         ("U13", 170, -70, 'x'), ("U14", 470, -70, 'x'), ("U15", 780, -70, 'x'), ("U16", 1080, -70, 'x'),
     };
     public const float OdOsi = 14.6f;                 // build_infrastructure.BUS_STOP_OFF (plan units)
@@ -774,37 +774,6 @@ public static class BraxChampionsZOsiedla
         var stacja = Dzialka(BraxChampionsStacjaPaliw.Nazwa, BraxChampionsStacjaPaliw.Przesuniecie, 180f, 2.4f);
         if (stacja) Sprawdz(stacja.GetComponentsInChildren<BraxChampionsMyjnia>().Any(m => m.portal && m.poziom && m.pion != null && m.pion.Length == 2), "Stacja — myjnia");
 
-        var uslugi = Dzialka(BraxChampionsSzpitalPolicja.Nazwa, Vector3.zero, 0f, 2.4f);
-        void Sluzba(string nazwa, Rect plac, int[] pietra)
-        {
-            if (!uslugi) return;
-            var t = uslugi.GetComponentsInChildren<Transform>().FirstOrDefault(x => x.name == "Wieżowiec " + nazwa);
-            if (!t) { braki.Add(nazwa); return; }
-            var wejscie = t.GetComponentInChildren<BraxDrzwiAutomatyczne>();
-            Sprawdz(wejscie && wejscie.skrzydloL && wejscie.skrzydloP && Mathf.Abs(wejscie.transform.position.x - plac.center.x) < .1f
-                && Mathf.Abs(wejscie.transform.position.z - plac.yMax) < .5f, nazwa + " — wejście od Z935");
-            var winda = t.GetComponentInChildren<BraxWinda>();
-            Sprawdz(winda && winda.kabina && winda.uzytkowe != null && pietra.All(i => i < winda.uzytkowe.Length && winda.uzytkowe[i]), nazwa + " — winda");
-            foreach (int i in pietra)
-            {
-                var p = t.GetComponentsInChildren<Transform>().FirstOrDefault(x => x.name.StartsWith("Kondygnacja " + i + " ", StringComparison.Ordinal));
-                Sprawdz(p && p.GetComponentsInChildren<MeshRenderer>().Any(Widoczny)
-                    && p.GetComponentsInChildren<BoxCollider>().Any(c => c.name == "Posadzka kolizja" && Solidny(c)), nazwa + " — piętro " + i);
-            }
-        }
-        Sprawdz(uslugi && uslugi.name.Contains(" | R1, Z935"), "budynki z ul. Zachodniej R1");
-        Sluzba("SZPITAL MIEJSKI", BraxChampionsSzpitalPolicja.Szpital, new[] { 0, 1, 2, 3 });
-        Sluzba("KOMISARIAT POLICJI", BraxChampionsSzpitalPolicja.Policja, new[] { 0, 1, 2, 3 });
-        if (uslugi) BraxZ935Import.Sprawdz(uslugi.transform);
-        foreach (string id in new[] { "Szpital", "Policja" })
-        {
-            var plac = uslugi ? uslugi.transform.Find("Parking " + id) : null;
-            Sprawdz(plac && plac.GetComponentsInChildren<MeshRenderer>().Any(Widoczny)
-                && plac.GetComponentsInChildren<BoxCollider>().Any(c => c.name == "Aleja i miejsca" && Solidny(c))
-                && plac.GetComponentsInChildren<BoxCollider>().Any(c => c.name == "Dojście do drzwi" && Solidny(c))
-                && plac.Find("Zjazd " + id) && plac.Find("Zjazd " + id).GetComponentsInChildren<MeshCollider>().Any(Solidny), "parking i zjazd Z935 — " + id);
-        }
-
         var arena = Dzialka(BraxChampionsHale.NazwaAreny, BraxChampionsHale.PrzesuniecieAreny, 180f, 7f);
         if (arena)
         {
@@ -837,7 +806,7 @@ public static class BraxChampionsZOsiedla
                 "Akademia MMA — kolizje, plac i parking");
         }
         if (braki.Count == 0)
-            Debug.Log("MISTRZOWIE_OSIEDLE_OK " + scene.name + " domy=13+6, dom Wawerów, park, stacja, szpital i komisariat R1, parkingi Z935, Arena 2, BOKS 1 i Akademia MMA");
+            Debug.Log("MISTRZOWIE_OSIEDLE_OK " + scene.name + " domy=13+6, dom Wawerów, park, stacja, Arena 2, BOKS 1 i Akademia MMA");
         else BraxBuildQuality.Issue(new InvalidOperationException("DO POPRAWKI MISTRZOWIE_OSIEDLE " + scene.name + " | " + string.Join(" | ", braki)));
     }
 }

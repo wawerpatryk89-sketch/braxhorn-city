@@ -1,0 +1,155 @@
+{
+  "source": "BRAXHORN MM127 • komisariat X400 z depozytem i szpital Z650 z SOR",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Braxhorn/Komisariat/Basalt.jpg": "5a68058de69087b9c69f567976ff4c625d73f005b00ea920ed69a2ccf055ab81",
+    "Assets/Braxhorn/Komisariat/Basalt_N.jpg": "e5668385d6b8a43fab89041915c517c76d2dd0b2734d18f3762f788ee9b1d42a",
+    "Assets/Braxhorn/Komisariat/Boucle.jpg": "af47f4c63dd4669b503f4a9fce1136e939e730e9db1df1976ce6d3e87ee171cc",
+    "Assets/Braxhorn/Komisariat/Boucle_N.jpg": "284399c885959afd0919378d08c20a284b1fd30fc43185010d3f136bd0469b8d",
+    "Assets/Braxhorn/Komisariat/Caliza.jpg": "a1824ead7d650b226fe13d79f5c14f58d56cf5ee3debdb9fa33e4b22fc192150",
+    "Assets/Braxhorn/Komisariat/Caliza_N.jpg": "131d5f842061d9486f050905a9b3a9a2ca3ee3e99f5ae53a5a1031ed50cdc91c",
+    "Assets/Braxhorn/Komisariat/Elm.jpg": "9344f2e07a7525801a511f1835d0a9b9dd5a463c21f8b8cb33373690de542467",
+    "Assets/Braxhorn/Komisariat/Elm_N.jpg": "577c1a22128a8f2f763fb7f2d545a2b960f3d6329ca9290b1cd9a1652f45fb97",
+    "Assets/Braxhorn/Komisariat/Felt.jpg": "f84cc54f8553294b8ebf7609141de5729f636270af196d43aa555e76503b6cdd",
+    "Assets/Braxhorn/Komisariat/Felt_N.jpg": "f1295126f18812683d8f418f40c074dad96449005a2377e24e788daa2ee5bc64",
+    "Assets/Braxhorn/Komisariat/InSitu.jpg": "4e1a0171cb139e3551676119d7dca8eb34f58ad4709dbe0dbd1c76bd35d2a920",
+    "Assets/Braxhorn/Komisariat/InSitu_N.jpg": "a4f305a062de41f11466759db8d4b82cfa01fd952484bbbfd3a697d9d6d218b6",
+    "Assets/Braxhorn/Komisariat/Jade.jpg": "82e5ebc7b81a292acfdce89973d4b97f145bdc84b069a414a04e396db0d2ba06",
+    "Assets/Braxhorn/Komisariat/Jade_N.jpg": "b5b27cab4b32495ec738be259f31492f336ce672011539cf823e7b85f934b557",
+    "Assets/Braxhorn/Komisariat/Lucca.jpg": "a8eb069ed3b9296c7cddeabf3e866e96f3f6187cfc101924ec4a07e728695437",
+    "Assets/Braxhorn/Komisariat/Lucca_N.jpg": "8584adf5e697acd7982958671c7cf7a47ccde0d4bd467d4144d65088833cbeca",
+    "Assets/Braxhorn/Komisariat/Model.bytes": "9658d10557389b9d6c047df423cc1ef11073e056444b569cf81c1f85bae8126d",
+    "Assets/Braxhorn/Komisariat/Pitch.jpg": "93b5c4df2723b08abeabef950f50fd403b22bc47d669659f85de7e182ecf6ffa",
+    "Assets/Braxhorn/Komisariat/Pitch_N.jpg": "14a90522cb3f77ed73d17748f72a72dc88c974314d62c5c8f0e01f2203ab352a",
+    "Assets/Braxhorn/Komisariat/Porcelain.jpg": "68e72946f27458896c5fb6dbce57faca1a5ba35dbe9367e0771c4e25e038bdd6",
+    "Assets/Braxhorn/Komisariat/Porcelain_N.jpg": "536e05cd64b46f66582d71f1a1eb0fb3c9b0102b3a5275bd3f61b51738db51af",
+    "Assets/Braxhorn/Komisariat/Setts.jpg": "1d16d628686bd2e106adc65ec948811aacf0077766e53c9d11b1d608a9ca3b69",
+    "Assets/Braxhorn/Komisariat/Setts_N.jpg": "bed413337ef689dfd94dbc0fdb5be9df1c6eb0a135a294a8754563587ddf124b",
+    "Assets/Braxhorn/Komisariat/Steel.jpg": "2a6c2dd721e31453b6a96b9e17e238700c10ba927f9631ec6eb0b9477eedb8c2",
+    "Assets/Braxhorn/Komisariat/Steel_N.jpg": "592dc531247119570e9e0292a6bdaf8f6834767bcb664443a72d07ff1d0318db",
+    "Assets/Braxhorn/Komisariat/Surfaces.json": "4bb645e34be9356ff8bfa601fd0bc3c5d145840ebd6eb56b01763806f9ad377d",
+    "Assets/Braxhorn/Komisariat/Walnut.jpg": "daaea15591f74800b95ca2547a78523f1d01bfc01a740ced63352ae3d11eaa0e",
+    "Assets/Braxhorn/Komisariat/Walnut_N.jpg": "496caf010fe84d42e8c5ba23c93edc2abc0adaab52891fadb3f34ad823e2f901",
+    "Assets/Braxhorn/Szpital/Model.bytes": "c481c3877c828beafbf303f8cd4be9ba8c9baa10af64a5b2a52f7520bd755b2f",
+    "Assets/Braxhorn/Szpital/Surfaces.json": "436589a060e35429534dfc32d2e339ecdd526ad44d8f6181f0052f37e7eeca70"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "sha256": "430e7305f9a4967e0730f3f44bef82d06373fefb507af5dcb75932526cf5f0ea",
+      "size": 2880000
+    },
+    {
+      "name": "part-001.cms",
+      "sha256": "346da3bd65a322e90753cd9aadd3d8fe24a3502fd826444083126d8735eb0b10",
+      "size": 2880000
+    },
+    {
+      "name": "part-002.cms",
+      "sha256": "fee9382b431c66a5b053be9fcff7e4feb4f91c95af90bb48c6bd268f2df49d3c",
+      "size": 2880000
+    },
+    {
+      "name": "part-003.cms",
+      "sha256": "25eb051d507f758df30884a975b6fd005ce14075267216501ca9b6f67f7336ab",
+      "size": 2880000
+    },
+    {
+      "name": "part-004.cms",
+      "sha256": "56043fbca9ffc60d602055339ab15378f0640ccece9bb8e7916f447a008a9046",
+      "size": 2880000
+    },
+    {
+      "name": "part-005.cms",
+      "sha256": "9c6a6b9bf9911e8d4e5c3c5652cbf80f4f1b101c23cd6e0e44b9444f5edc995a",
+      "size": 2880000
+    },
+    {
+      "name": "part-006.cms",
+      "sha256": "6208d8f597bfb6283e3f72ec57470443ac3eae65bedaad432b117950afcea939",
+      "size": 2880000
+    },
+    {
+      "name": "part-007.cms",
+      "sha256": "6e788ce468baa11df8921797a2faa3ec8d24a7ab16e71d87e88a34f15e08ba4b",
+      "size": 2880000
+    },
+    {
+      "name": "part-008.cms",
+      "sha256": "45f1babd2fe356bb4522320420b475e375b80ed72bd3d148416f321924aff33f",
+      "size": 2880000
+    },
+    {
+      "name": "part-009.cms",
+      "sha256": "0c9bd4ce6e174e6c74fb9dda3808fcc10ce97a7c6a56e139bb5fe3226a4788e9",
+      "size": 2880000
+    },
+    {
+      "name": "part-010.cms",
+      "sha256": "4fdc8bf3efc81b44c08ff0cda4a427505380cf3681dd70fb0a971a1153d0f593",
+      "size": 2880000
+    },
+    {
+      "name": "part-011.cms",
+      "sha256": "6632e245e8a9c033cfa3adbd287c6bbbf14790e67d9bd0b005a14e79c5693548",
+      "size": 2880000
+    },
+    {
+      "name": "part-012.cms",
+      "sha256": "4a04ae3f6ddce7f43cc2ceac42b4936d080b4a47f35846b12a8db82ce4e83746",
+      "size": 2880000
+    },
+    {
+      "name": "part-013.cms",
+      "sha256": "0589a5c898306ddd99547432160521fb9ef1676e3cce932f7fc88294c69be7c6",
+      "size": 2880000
+    },
+    {
+      "name": "part-014.cms",
+      "sha256": "222b864ee63da91f1cffc105d3ab40b38d0324bda58330ee285235f0539fb6f1",
+      "size": 2880000
+    },
+    {
+      "name": "part-015.cms",
+      "sha256": "1bfaed1d8147a11f6743ec96efb0671d421516ac5f62b5f62c779b8feb63231a",
+      "size": 2880000
+    },
+    {
+      "name": "part-016.cms",
+      "sha256": "7701005f91ca7887de357603d5ef275f17c2c09fad8400fd429e8f90d49f8604",
+      "size": 2880000
+    },
+    {
+      "name": "part-017.cms",
+      "sha256": "9c22677f470d96526d7b9d0345cb0c35da2d5adfb015d1695d92f7965f65d7fa",
+      "size": 2880000
+    },
+    {
+      "name": "part-018.cms",
+      "sha256": "490406d63e1c2c531fba956e19764f3de14fa3ace4150e41ec31eb3de845b47d",
+      "size": 2880000
+    },
+    {
+      "name": "part-019.cms",
+      "sha256": "a74e918ef4c6f2f95e49cb2a56b0cd1b55fa324ca9d1bdf32ee571e95f94e1f5",
+      "size": 2880000
+    },
+    {
+      "name": "part-020.cms",
+      "sha256": "062648f6f1acdd58751e97332dc88564297d01621ab4e713c65d3f2c2ae0b143",
+      "size": 2880000
+    },
+    {
+      "name": "part-021.cms",
+      "sha256": "20d920f7e37aa0b04521d9b61edb14ff87e94da8ed034f9bea2c76f3d76acec2",
+      "size": 2880000
+    },
+    {
+      "name": "part-022.cms",
+      "sha256": "56a0949da166aef602f375875f7387d1b3269f7c5fff455cbbe823f534fb8407",
+      "size": 2307765
+    }
+  ],
+  "tarSha256": "ffd7b0a63119b5a982f9f473f6106ecd92e0383cbe41c4bbdaad11bfe69debe3",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

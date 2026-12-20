@@ -141,13 +141,13 @@ namespace Braxhorn.Mistrzowie
         [Serializable] public class Plan { public Dane[] items; }
         [Serializable] public class Dane { public string model; public float x,y,size,angle; }
 
-        public static void Wstaw(Transform root,Vector3 srodek, Plan dodatkowy=null)
+        public static void Wstaw(Transform root,Vector3 srodek)
         {
-            string prefix=dodatkowy==null ? "A2" : "Z935";
-            string dir="Assets/PlayableGenerated/Mistrzowie/Meshes/"+(dodatkowy==null ? "Arena2Flora" : "Z935Flora");
+            const string prefix="A2";
+            const string dir="Assets/PlayableGenerated/Mistrzowie/Meshes/Arena2Flora";
             var katalog=JsonUtility.FromJson<Manifest>(Load<TextAsset>("pakiet.json").text);
-            var plan=dodatkowy ?? JsonUtility.FromJson<Plan>(Load<TextAsset>("uklad.json").text);
-            if (katalog?.entries?.Length!=8 || plan?.items==null || (dodatkowy==null && plan.items.Length!=169))
+            var plan=JsonUtility.FromJson<Plan>(Load<TextAsset>("uklad.json").text);
+            if (katalog?.entries?.Length!=8 || plan?.items==null || plan.items.Length!=169)
                 throw new InvalidOperationException("Niepełny układ zieleni A2");
             var lit=Shader.Find("Standard");
             var leaf=Load<Shader>("FloraLeaves.shader");

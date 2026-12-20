@@ -3,7 +3,7 @@ X_ROADS=[70,400,800,1130]
 Z_ROADS=[-70,70,330,650,935]
 TRAM_CORNERS=[(400,330),(1130,330),(1130,935),(70,935),(70,650),(400,650)]
 TRAM_STOPS=[('TR01',460,330,'x'),('TR02',400,500,'z'),('TR03',125,650,'x'),('TR04',70,800,'z'),('TR05',220,935,'x'),('TR06',620,935,'x'),('TR07',1130,800,'z'),('TR08',1130,510,'z'),('TR09',960,330,'x'),('TR10',650,330,'x')]
-BUS_STOPS=[('U01',70,240,'z'),('U02',70,500,'z'),('U03',70,845,'z'),('U04',685,935,'x'),('U05',1130,845,'z'),('U06',1130,555,'z'),('U07',1130,180,'z'),('U08',650,70,'x'),('U09',455,70,'x'),('U10',400,550,'z'),('U11',855,650,'x'),('U12',705,330,'x'),('U13',170,-70,'x'),('U14',470,-70,'x'),('U15',780,-70,'x'),('U16',1080,-70,'x')]
+BUS_STOPS=[('U01',70,240,'z'),('U02',70,500,'z'),('U03',70,845,'z'),('U04',685,935,'x'),('U05',1130,845,'z'),('U06',1130,555,'z'),('U07',1130,180,'z'),('U08',650,70,'x'),('U09',455,70,'x'),('U10',400,594,'z'),('U11',855,650,'x'),('U12',705,330,'x'),('U13',170,-70,'x'),('U14',470,-70,'x'),('U15',780,-70,'x'),('U16',1080,-70,'x')]
 # Existing city station dimensions are already world units; never multiply its root by K.
 import numpy as np
 K=float(np.float32(2.33)/np.float32(1.80))
@@ -347,19 +347,6 @@ STACJA_MOUTHS=[_m1,_m2];STACJA_CORNERS=_c1+_c2
 DRIVE_MOUTHS=DRIVE_MOUTHS+STACJA_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+[STACJA_SITE]+STACJA_STRIPS+STACJA_CORNERS
 
-# Z935: budynki R1 w skali świata, własne place i zjazdy w metrach planu Mistrzów.
-SLUZBY_FRONT_Z=918.0
-SZPITAL_SITE=(850.0,884.0,50.0,34.0)
-POLICJA_SITE=(1010.0,880.0,50.0,38.0)
-SLUZBY_SITES=[SZPITAL_SITE,POLICJA_SITE]
-SLUZBY_STRIPS=[(x+34,SLUZBY_FRONT_Z,8.0,7.0) for x,z,w,d in SLUZBY_SITES]
-SLUZBY_MOUTHS=[];SLUZBY_CORNERS=[]
-for _id,(_x,_z,_w,_d) in zip(('SZPITAL_Z935','POLICJA_Z935'),SLUZBY_STRIPS):
- _m,_c=_mouth(_id,_x,_x+_w,_z+_d,-1)
- SLUZBY_MOUTHS.append(_m)
- SLUZBY_CORNERS.extend(_c)
-DRIVE_MOUTHS=DRIVE_MOUTHS+SLUZBY_MOUTHS
-MOUTH_CUTS=MOUTH_CUTS+SLUZBY_SITES+SLUZBY_STRIPS+SLUZBY_CORNERS
 
 
 # Owner 7.12.2026 17:59-20:12 ("dom rodziny Wawer tak samo przenieść ... bez działki ... działkę zaplanować nową", "gdzieś tam
@@ -469,3 +456,38 @@ RS_TEREN += [(x-1.8, z-7.6, 9.8, 7.6) for x, z in RS_ZATOKI]
 RS_WJAZD = [(783, 1.75, 7, 6.5), (787, -1.25, 3, 3), (787, 8.25, 3, 3)]
 DRIVE_MOUTHS = DRIVE_MOUTHS + [('RS_X800', 790., -1.25, 790., 11.25)]
 MOUTH_CUTS = MOUTH_CUTS + RS_TEREN + RS_WJAZD
+
+# Oryginalny komisariat MM127. X = 358 - y, Z = 425 + x. Model kończy się na
+# X383, czyli na skraju chodnika. Przy dojściu Z422..428 krawężnik zostaje.
+POLICJA_SITE = (287., 387., 88., 136.)
+POL_X400_WALK = (375., 422., 8., 6.)
+POL_X400_DRIVES = [('POL_X400_A', 400., 410.), ('POL_X400_B', 441., 449.),
+                   ('POL_X400_H4_IN', 460., 470.), ('POL_X400_H4_OUT', 500., 510.)]
+POL_X400_CUTS = [POLICJA_SITE, POL_X400_WALK]
+POL_X400_MOUTHS = []
+for _id, _z0, _z1 in POL_X400_DRIVES:
+ # Przedłużenie asfaltu modelu (8 m) i zjazd przez chodnik (7 m).
+ # Kwadraty przy jezdni wypełnia BraxChampionsDriveMouth, promień 3 m.
+ POL_X400_CUTS.extend([(375., _z0, 15., _z1-_z0),
+                       (387., _z0-3., 3., 3.), (387., _z1, 3., 3.)])
+ POL_X400_MOUTHS.append((_id, 390., _z0-3., 390., _z1+3.))
+MOUTH_CUTS += POL_X400_CUTS
+DRIVE_MOUTHS += POL_X400_MOUTHS
+
+# Oryginalny szpital MM127. X = 285 - x, Z = 598 - y. Zjazdy łączą
+# końce jezdni z Blendera z Z650 i X400. U10 stoi za wylotem dla karetek.
+SZPITAL_SITE = (213., 535., 152., 88.)
+SZP_Z650_WALK = (281.2, 623., 7.6, 10.)
+SZP_Z650_DRIVES = [('SZP_Z650_A', 221., 229.), ('SZP_Z650_B', 241., 249.),
+                   ('SZP_Z650_C', 261., 269.), ('SZP_Z650_D', 301., 309.),
+                   ('SZP_Z650_SOR', 340., 350.)]
+SZP_X400_DRIVE = ('SZP_X400_SOR', 560., 570.)
+SZP_CUTS = [SZPITAL_SITE, SZP_Z650_WALK, (365., 560., 25., 10.),
+            (387., 557., 3., 3.), (387., 570., 3., 3.)]
+SZP_MOUTHS = [(SZP_X400_DRIVE[0], 390., 557., 390., 573.)]
+for _id, _x0, _x1 in SZP_Z650_DRIVES:
+ _m, _c = _mouth(_id, _x0, _x1, 640., -1)
+ SZP_CUTS.extend([(_x0, 623., _x1-_x0, 17.)] + _c)
+ SZP_MOUTHS.append(_m)
+MOUTH_CUTS += SZP_CUTS
+DRIVE_MOUTHS += SZP_MOUTHS

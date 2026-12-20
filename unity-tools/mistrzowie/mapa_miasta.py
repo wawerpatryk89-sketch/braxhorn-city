@@ -36,12 +36,6 @@ def dzialka(i):
     return (b["x"] - b["w"] / 2, b["x"] + b["w"] / 2, b["z"] - b["d"] / 2, b["z"] + b["d"] / 2)
 
 
-def miejsce_uslug(site):
-    x, z, w, d = site
-    front = z + d - 3
-    return x, x + 28 / K, front - 17.5 / K, front
-
-
 def teren_uslug(site):
     x, z, w, d = site
     return x, x + w, z, z + d
@@ -77,9 +71,9 @@ ZBUDOWANE = [
        "BraxChampionsWilleX1130") for i,(c,_,_) in enumerate(POSESJE,1)],
     # 7.12 the estate's petrol station with its car wash under Arena 2's plot (layout.STACJA_SITE; the plan's plot T20 under it)
     ("STACJA\n+ MYJNIA", (255.7, 294.3, 347.0, 376.8), (255.7, 294.3, 347.0, 376.8), "BraxChampionsStacjaPaliw (stacja z osiedla)"),
-    # Południowa strona Z935, oba budynki R1 z osobnymi parkingami Mistrzów.
-    ("SZPITAL", miejsce_uslug(SZPITAL_SITE), teren_uslug(SZPITAL_SITE), "BraxChampionsSzpitalPolicja (R1, parking Z935)"),
-    ("POLICJA", miejsce_uslug(POLICJA_SITE), teren_uslug(POLICJA_SITE), "BraxChampionsSzpitalPolicja (R1, parking Z935)"),
+    # Obrysy parteru i pełne działki oryginalnych modeli Miasta Mistrzów.
+    ("SZPITAL", (258, 312, 572, 598), teren_uslug(SZPITAL_SITE), "MM127 szpital Z650 i SOR X400"),
+    ("POLICJA", (338, 358, 407, 443), teren_uslug(POLICJA_SITE), "MM127 komisariat i depozyt X400"),
     # 7.12 the estate's octagon hall as Arena 2 on plot A2 (its paved plot; the avenue from Z330) and its boxing hall twice
     # (layout.HALE_SITES; BraxChampionsHale: the estate's interiors, new shells)
     ("ARENA 2", (212.79, 275.21, 455, 501.97), (209.7, 278.3, 447.27, 504.29), "BraxChampionsHale (murowana hala z Blendera)"),

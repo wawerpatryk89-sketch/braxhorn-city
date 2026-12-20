@@ -7,6 +7,7 @@ import tempfile
 from install_owner_media import PACKS, open_pack, sha256
 
 PACKAGES = {
+    'braxhorn-mistrzowie-x400-z650-20261220': ('Assets/Braxhorn/Komisariat/', 'Assets/Braxhorn/Szpital/'),
     'braxhorn-mistrzowie-h4-z935-20261220': ('Assets/Braxhorn/H4/Model/', 'Assets/Braxhorn/H4/Audio/'),
     'braxhorn-mistrzowie-poklady-v71-20261220': ('Assets/Braxhorn/FlotaV6/MM127/',),
     'braxhorn-mistrzowie-rosliny-32-20261220': ('Assets/Braxhorn/Flora32/Models/', 'Assets/Braxhorn/Flora32/Textures/'),
@@ -24,7 +25,7 @@ PACKAGES = {
     'braxhorn-mistrzowie-wawer-t11-1712': ('Assets/Source/Mistrzowie/CasinoT11/Salon/',),
     'braxhorn-mistrzowie-rancho10-1712': ('Assets/Source/Mistrzowie/RodeoByki/', 'Assets/Source/Mistrzowie/WawerFlora/'),
     'braxhorn-mistrzowie-quadpark04-1712': ('Assets/Source/Mistrzowie/QuadPark/', 'Assets/Source/Mistrzowie/Audio/Klad/qp_', 'Assets/Source/Mistrzowie/Audio/Komentator/'),
-    'braxhorn-mistrzowie-a2-z935-1712': ('Assets/Source/Mistrzowie/Arena2Flora/', 'Assets/Source/Mistrzowie/Arena2Premium/', 'Assets/Source/Mistrzowie/Z935/'),
+    'braxhorn-mistrzowie-a2-z935-1712': ('Assets/Source/Mistrzowie/Arena2Flora/', 'Assets/Source/Mistrzowie/Arena2Premium/'),
     'braxhorn-mistrzowie-prestige-1712': ('Assets/Braxhorn/Prestige/',),
     'braxhorn-mistrzowie-isola-v2-1712': ('Assets/Braxhorn/IsolaV2/',),
     'braxhorn-mistrzowie-plaza-v3-1712': ('Assets/Braxhorn/PlazaV3/',),
@@ -45,13 +46,18 @@ def restore():
     for pack, folders in PACKAGES.items():
         manifest = json.loads((PACKS / pack / 'manifest.json').read_text(encoding='utf-8'))
         files = manifest['files']
+        # Paczka A2 jest wspólna ze starszym eksportem. Do projektu trafia już tylko arena.
+        if pack == 'braxhorn-mistrzowie-a2-z935-1712':
+            files = {n: h for n, h in files.items() if not n.startswith('Assets/Source/Mistrzowie/Z935/')}
         if not files:
             raise ValueError('Pusta paczka ' + pack)
         for name in files:
             dest = project / name
             if (name in seen or not name.startswith(folders) or '..' in Path(name).parts
                     or not dest.resolve().is_relative_to(project.resolve()) or
-                    (name not in ('Assets/Mistrzowie/MMA/BRAXHORN.bxmma',
+                    (name not in ('Assets/Braxhorn/Komisariat/Surfaces.json',
+                                  'Assets/Braxhorn/Szpital/Surfaces.json',
+                                  'Assets/Mistrzowie/MMA/BRAXHORN.bxmma',
                                   'Assets/Mistrzowie/MMA/Resources/BraxMMA/dialogue.json')
                      and name != 'Assets/Braxhorn/H4/Model/BRAXHORN_H4.bxh4'
                      and dest.suffix.lower() not in {'.bytes', '.glb', '.fbx', '.jpg', '.png', '.wav', '.mp3', '.mp4', '.ogg', '.jpeg', '.tga'})):

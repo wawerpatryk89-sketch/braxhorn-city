@@ -25,18 +25,21 @@ class Pojazdy(unittest.TestCase):
         self.assertNotIn("Autobus", POJ.split("public static readonly Pojazd[] Pojazdy")[1].split("};")[0])   # "na razie autobusu nie"
 
     def test_miejsca(self):
-        parking = re.findall(r'plik = "(\w+)", nazwa = "([^"]+)", x = ([\d.]+)f, z = ([\d.]+)f, yaw = 90f', POJ)
+        parking = re.findall(r'plik = "(\w+)", nazwa = "([^"]+)", x = ([\d.]+)f, z = ([\d.]+)f, yaw = (?:90|0)f', POJ)
         self.assertEqual(len(parking), 7)
         self.assertEqual(len({n for _, n, _, _ in parking}), 7)
         self.assertEqual(POJ.count("patrol = true"), 1)
         self.assertIn("if (p.patrol) BraxClaudeOsiedle.ObsadzPatrol", POJ)
         self.assertEqual({(k, float(x), float(z)) for k,n,x,z in parking}, {
-            ("policja_bx10001",1039.5,912.65), ("policja_bx10002",1039.5,908.15),
-            ("policja_bx10002",1019.6,930), ("spkp_bx10003",1039.5,903.65), ("spkp_bx10003",1039.5,899.15),
-            ("ambulans_bx10004",879.5,912.8), ("ambulans_bx10004",879.5,908.6)})
+            ("policja_bx10001",327.46,394), ("policja_bx10002",320.22,394),
+            ("policja_bx10002",1019.6,930), ("spkp_bx10003",312.98,394), ("spkp_bx10003",305.74,394),
+            ("ambulans_bx10004",319.132,585.006), ("ambulans_bx10004",328.496,585.006)})
         self.assertIn('nazwa = "TAXI BX 10005", x = 540.5f, z = -60f + 1.5f, yaw = -90f', POJ)   # E1's taxi lay-by
-        sp = (ED / "BraxChampionsSzpitalPolicja.cs").read_text(encoding="utf-8")
-        self.assertIn("FrontZ = 918f, SzpitalX0 = 850f, PolicjaX0 = 1010f", sp)
+        sp = (ED / "BraxSluzbyMM.cs").read_text(encoding="utf-8")
+        self.assertIn("new Vector3(358f,.16f,425f)", sp)
+        self.assertIn("new Vector3(285f,.16f,598f)", sp)
+        self.assertIn('Find("Nawierzchnia")', POJ)
+        self.assertEqual(POJ.count('yaw = 0f,'), 6)
         e1 = (ED / "BraxChampionsE1.cs").read_text(encoding="utf-8")
         self.assertIn("RoadEdgeS=-47f,BayDepth=3.0f,BayX0=-13f,BayX1=23f", e1)
 

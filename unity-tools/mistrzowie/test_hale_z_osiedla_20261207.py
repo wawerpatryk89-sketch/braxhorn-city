@@ -255,7 +255,7 @@ class Hale(unittest.TestCase):
         self.assertIn("BraxChampionsHale.Zbuduj(null);", bud)
         for name in ("NazwaAreny", "NazwaBoks1", "NazwaMma"):
             self.assertEqual(self.h.count("BraxMontazMM.Jeden(" + name + ","), 1)
-        self.assertLess(bud.index("BraxChampionsSzpitalPolicja.Zbuduj(null)"), bud.index("BraxChampionsHale.Zbuduj(null)"))
+        self.assertLess(bud.index("BraxSluzbyMM.Montuj(true)"), bud.index("BraxChampionsHale.Zbuduj(null)"))
         pod = text(ED / "Mistrzowie" / "BraxChampionsPodzial.cs")
         for scena, nazwa in (("Mistrzowie_Arena_2", "NazwaAreny"), ("Mistrzowie_Sala_Bokserska_1", "NazwaBoks1"), ("Mistrzowie_Akademia_MMA", "NazwaMma")):
             n = re.search(nazwa + r' = "([^"]+)"', self.h).group(1)

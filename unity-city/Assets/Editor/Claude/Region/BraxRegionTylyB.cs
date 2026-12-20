@@ -70,16 +70,6 @@ public static class BraxRegionTylyB
             uzytkowe = new Dictionary<int, Rodzaj> { { 0, Rodzaj.Lobby }, { 1, Rodzaj.Sala }, { 2, Rodzaj.Fitness }, { 3, Rodzaj.Sala } },
             nazwy = new Dictionary<int, string> { { 0, "IZBA PRZYJĘĆ" }, { 1, "ODDZIAŁ — SALA 1" }, { 2, "REHABILITACJA" }, { 3, "ODDZIAŁ — SALA 2" } }
         };
-        if (world == null && cityRoot && cityRoot.name == BraxChampionsSzpitalPolicja.Nazwa + " | R1, Z935")
-        {
-            policja.z935 = szpital.z935 = true;
-            policja.uzytkowe[2] = Rodzaj.Biura;
-            policja.nazwy[2] = "POMIESZCZENIA DLA ZATRZYMANYCH";
-            szpital.nazwy[1] = "ODDZIAŁ A";
-            szpital.nazwy[2] = "GABINETY I REHABILITACJA";
-            szpital.nazwy[3] = "ODDZIAŁ B";
-            BraxZ935Import.Przygotuj();
-        }
         Krok("2. budynki: komisariat policji (ul. Zachodnia)", () => Wiezowiec(policja));
         Krok("2. budynki: szpital miejski (ul. Zachodnia)", () => Wiezowiec(szpital));
         Krok("punkty świata (komisariat, szpital)", ZapiszPunkty);
@@ -303,7 +293,6 @@ public static class BraxRegionTylyB
         public string nazwa, korona, idDrzwi; public float x0, x1, z0, z1; public int pietra; public Vector2 szyb;
         public Dictionary<int, Rodzaj> uzytkowe = new Dictionary<int, Rodzaj>();
         public Color lizena;
-        public bool z935;
         public string recepcja = "RECEPCJA";                                  // napis na ladzie holu (komisariat: DYŻURNY, szpital: REJESTRACJA)
         public Dictionary<int, string> nazwy = new Dictionary<int, string>();  // własne nazwy pięter (panel windy, tablica, punkty)
         public bool krzyz;                                                     // czerwony krzyż na koronie (szpital)
@@ -618,15 +607,6 @@ public static class BraxRegionTylyB
     {
         var F = new GameObject("Kondygnacja " + i + " " + Opis(d, i, r) + " " + d.nazwa).transform; F.SetParent(T, false);
         float y0 = Y(i), y1 = i == 0 ? Y(1) : Y(i) + Hf, yc = y1 - Pas - .05f;   // sufit podwieszany pod pasem stropowym
-        if (d.z935)
-        {
-            var punkt = new Vector3(d.szyb.x, y0, d.z0 + .3f);
-            BraxZ935Import.Wstaw(F, d.idDrzwi == "SZPITAL", i, punkt, K);
-            for (int j = -1; j <= 1; j += 2)
-                BraxRegion.Warm(F, "Oświetlenie Z935 " + i + "/" + j, new Vector3(d.szyb.x + 5.5f*j, yc - .4f, (d.z0+d.z1)*.5f), 1.4f, 14f);
-            ileWnetrz++;
-            return;
-        }
         // posadzka i sufit do pasa stropowego (0.3 m od lica) — styk krawędzią z panelem elewacji, bez nakładania
         float ix0 = d.x0 + .3f, ix1 = d.x1 - .3f, iz0 = d.z0 + .3f, iz1 = d.z1 - .3f;
         float sx = d.szyb.x, sz = d.szyb.y, hw = KabW * .5f + .35f, hd = KabD * .5f + .35f;

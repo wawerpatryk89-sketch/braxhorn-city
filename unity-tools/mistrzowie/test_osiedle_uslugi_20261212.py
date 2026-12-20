@@ -159,12 +159,12 @@ class EstateServices(unittest.TestCase):
 
     def test_legacy_export_is_not_used_by_city(self):
         editor = u.ROOT/"unity-city/Assets/Editor/Mistrzowie"
-        cs = (editor/"BraxChampionsSzpitalPolicja.cs").read_text()
-        self.assertIn("BraxRegionTylyB.BudynkiZachodu", cs)
+        cs = (editor/"BraxSluzbyMM.cs").read_text()
+        self.assertNotIn("BraxRegionTylyB.BudynkiZachodu", cs)
         self.assertNotIn("UslugaMistrzow", cs)
         checks = (editor/"BraxChampionsZOsiedla.cs").read_text()
         self.assertNotIn("uslugiR2", checks)
-        self.assertIn('uslugi.name.Contains(" | R1, Z935")', checks)
+        self.assertNotIn("BraxZ935Import", checks)
         self.assertEqual(checks.count('"MISTRZOWIE_OSIEDLE_OK '), 1)
 
 
