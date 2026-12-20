@@ -469,6 +469,9 @@ public static class BraxChampionsWiezowce
         root.rotation=Quaternion.Euler(0,t.yaw,0);
         root.position=new Vector3(t.x*K,datum,t.z*K);
         foreach(var l in root.GetComponentsInChildren<Light>(true))l.range*=K;
+#if UNITY_EDITOR
+        if(id=="T12") BraxBiuraMM127.Tower(inside,datum);
+#endif
         WireLift(root);
         int palms=Palms(root);
         if(doors<1)BraxBuildQuality.Warn("DO POPRAWKI TOWER_"+id+"_ENTRANCE_DOOR_MISSING");
@@ -1712,23 +1715,7 @@ public static class BraxChampionsWiezowce
         W.MM(walnut,OfficeX-.30f,OfficeX-.15f,y0,ceil,z0+.1f,z1-.1f);
         W.MM(marble,OfficeX-.15f,OfficeX,y0,ceil,z0+.1f,z1-.1f);
         W.KolizjaMM(OfficeX-.30f,OfficeX,y0,ceil,z0+.1f,z1-.1f);
-        BraxChampionsKasynoSprzet.Biuro(inside,kat,x0+.2f,OfficeX-.30f,z0+.15f,z1-.15f,y0,-12f);
-        // her desk's chairs: two for the clients before it, hers behind it; a lounge at the back; plants
-        foreach(float sx in new[]{-.55f,.55f})
-        {
-            var krzeslo = new Vector3(-12f + sx, y0, z0 + .15f + 6.2f - 1.05f);
-            if (!Model("HotelSobczak/dining_chair_02/dining_chair_02_2k.gltf","WAWER NIERUCHOMOŚCI client chair",krzeslo,0f))
-                continue;
-            W.Grupa=inside;
-            W.Kolizja(krzeslo + Vector3.up * .208f, new Vector3(.39f, .416f, .47f), Quaternion.identity);
-            W.Siedzisko(krzeslo + new Vector3(0f, .46f, .05f),Vector3.forward,"WAWER NIERUCHOMOŚCI");
-            seats++;
-        }
-        var miejsceMoniki = new Vector3(-12f, y0, z0 + .15f + 6.2f + .75f);
-        if (Model("HotelSobczak/dining_chair_02/dining_chair_02_2k.gltf","WAWER NIERUCHOMOŚCI Monika's chair",miejsceMoniki,180f))
-            W.Kolizja(miejsceMoniki + Vector3.up * .208f, new Vector3(.39f, .416f, .47f), Quaternion.identity);
-        Lounge(new Vector2(-11.5f,7.5f),true,"WAWER NIERUCHOMOŚCI","SOFA W BIURZE",biuroT12:true);
-        foreach(var (px,pz) in new[]{(-17.2f,-11.8f),(-7.0f,-11.8f),(-7.0f,11.8f)})Model("ArenaLobby/potted_plant_02/potted_plant_02_1k.gltf","WAWER NIERUCHOMOŚCI plant",new Vector3(px,y0,pz),px*13f);
+        // Podział lobby i obrys lokalu zostają. Wnętrze i Ewa są już w przestrzeni świata V10.
         float edge=-13f-CanopyOut;
         BraxChampionsLetters3D.Text(letters,ledWhite,black,"WAWER NIERUCHOMOŚCI",new Vector3(-12f,Fl+CanopyTop,edge+.10f),180f,.42f,.10f,.10f,5.6f);
     }

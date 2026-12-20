@@ -21,15 +21,27 @@ class Office(unittest.TestCase):
         self.assertIn("GroundFloor(A,-13f,new[]{0f,-12f},core);", st)            # its own street door at x -12
         self.assertIn("LobbyFitOut(core,new Vector2(10f,-8f),new Vector2(12.5f,4.5f),false,4,OfficeX);", st)
         self.assertIn("Nieruchomosci(A);", st)
-        self.assertIn("BraxChampionsKasynoSprzet.Biuro(inside,kat,x0+.2f,OfficeX-.30f,z0+.15f,z1-.15f,y0,-12f);", st)
+        self.assertNotIn("BraxChampionsKasynoSprzet.Biuro(inside", st)
+        self.assertIn('if(id=="T12") BraxBiuraMM127.Tower(inside,datum);', TOWER)
+        self.assertLess(TOWER.index('root.position=new Vector3(t.x*K,datum,t.z*K)'), TOWER.index('BraxBiuraMM127.Tower('))
         self.assertIn('BraxChampionsLetters3D.Text(letters,ledWhite,black,"WAWER NIERUCHOMOŚCI"', st)
 
-    def test_monika_her_desk_and_the_villas(self):
-        self.assertIn('W.Obsada("Monika - WAWER NIERUCHOMOŚCI"', KIT)
-        self.assertIn('W.Akcja("nieruchomosci_wille", "WAWER NIERUCHOMOŚCI · ZAPYTAJ O WILLĘ"', KIT)
-        self.assertIn('W.Akcja("nieruchomosci_makieta", "MAKIETA · TRZY WILLE: WZGÓRZE, WYSPA, NABRZEŻE"', KIT)   # owner 17.11: hill, island, seafront
-        wille = next(l for l in KIT.splitlines() if "var wille = new[]" in l)
-        self.assertEqual(wille.count("(new Vector3("), 3)                           # three villas, no more
+    def test_two_branches_have_their_own_agent_and_voice(self):
+        office = (ED / "BraxBiuraMM127.cs").read_text(encoding="utf-8")
+        beach = (ED / "BraxPromenadaMontaz.cs").read_text(encoding="utf-8")
+        self.assertIn("BraxBiuraMM127.Plaza(root,model)",beach)
+        self.assertIn('Wstaw(site,"Monika"',office)
+        self.assertIn('Wstaw(inside,"Ewa"',office)
+        self.assertIn("blendShapeCount>=37",office)
+        self.assertIn("if(photos<3)",office)
+        self.assertIn("all.Length!=2",office)
+        import json
+        packs=ROOT/"unity-city/Prywatne"
+        pack,=packs.glob("braxhorn-mistrzowie-biurawawer-*/manifest.json")
+        payload=json.loads(pack.read_text(encoding="utf-8"))["files"]
+        for name in ("Monika","Ewa"):
+            for path in (name+".wav","Agent"+name+".glb","Biuro"+name+".glb"):
+                self.assertIn("Assets/Braxhorn/BiuraMM127/"+path,payload)
 
     def test_her_poster_only_from_the_pack(self):
         self.assertIn('Wczytaj(NieruchomosciWlasciciel + "/plakaty/wawer_nieruchomosci_monika.png"', KIT)

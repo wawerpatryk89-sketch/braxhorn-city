@@ -1,0 +1,101 @@
+{
+  "source": "Wawer_Promenada.blend • Monika i jej zdjęcia, Wawer_T12.blend • Ewa",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Braxhorn/BiuraMM127/AgentEwa.glb": "38de5208f827f885482f49ade84910795cef5c241bb9156f4d9dbd664c7b2b47",
+    "Assets/Braxhorn/BiuraMM127/AgentMonika.glb": "ea57dba5c113c0443c5aaa8e754e02fe1add65f704d988d4c9bad57362e9fd34",
+    "Assets/Braxhorn/BiuraMM127/BiuroEwa.glb": "619ece6de4f24ce09bedf4e7bbb48901b244d078efee818e56f96256316e6cf7",
+    "Assets/Braxhorn/BiuraMM127/BiuroMonika.glb": "bab411a44e303a2201ab4a2858defa8331663b467175559d56f560e6f0a483e9",
+    "Assets/Braxhorn/BiuraMM127/Ewa.wav": "30ace43cc5db7c282aa0c6d9656b811c61babf25fafc261d25b4fc27433a6fe6",
+    "Assets/Braxhorn/BiuraMM127/Monika.wav": "69a4014967768d5508b9e1639740910b6f470ab431446bf0bb995a7a282328a4"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "size": 2880000,
+      "sha256": "b462b9f183288a6fd87527441c4622035648d904d5456b728f380980a1b5e824"
+    },
+    {
+      "name": "part-001.cms",
+      "size": 2880000,
+      "sha256": "28a0d6fa5609879f70b71b6f96a1ff964b0c37806bfbe6fbe2b65944bf506c21"
+    },
+    {
+      "name": "part-002.cms",
+      "size": 2880000,
+      "sha256": "7081893b5bf5c464a1f962aeb8b18e37d2335840e8bf163d642b0585370e61e7"
+    },
+    {
+      "name": "part-003.cms",
+      "size": 2880000,
+      "sha256": "b81c13b3648817e6dadc65abb077e84fa6845e3aec165dbac105882bc9402361"
+    },
+    {
+      "name": "part-004.cms",
+      "size": 2880000,
+      "sha256": "14c70e54ba8bccc6fe2551d5e3e287a1714826298866c582bcd2b2fd4e5fdc99"
+    },
+    {
+      "name": "part-005.cms",
+      "size": 2880000,
+      "sha256": "65d982fcddbb7bf1c0e586097e60f103331ffb6bb8ebe60124c60fa9f22a2487"
+    },
+    {
+      "name": "part-006.cms",
+      "size": 2880000,
+      "sha256": "cdf8b39b1d394f129cadb578c6c2aa3f0dd55fecda2b7febfa3be21dc5c04fab"
+    },
+    {
+      "name": "part-007.cms",
+      "size": 2880000,
+      "sha256": "e35d8ff8b9193a054022d070262b828c39a0d9d319a703e2108dc33a6229bfdd"
+    },
+    {
+      "name": "part-008.cms",
+      "size": 2880000,
+      "sha256": "5bdb00011b4d29c9f84358de8c3506751fa14e5039e7880c54f131be0c1f8b55"
+    },
+    {
+      "name": "part-009.cms",
+      "size": 2880000,
+      "sha256": "ac949b52e3baf9c630a2c0fc210afd8a8a640fddc333aa56d0bd280459b89d2d"
+    },
+    {
+      "name": "part-010.cms",
+      "size": 2880000,
+      "sha256": "ee51aa3869bd68dd09b2f306c0f3a03242be00fb7e973efb59e717970c197021"
+    },
+    {
+      "name": "part-011.cms",
+      "size": 2880000,
+      "sha256": "f3de5b8280359579de1dce0b6ccf971a66036672e6a7e067c40c79c3a738b894"
+    },
+    {
+      "name": "part-012.cms",
+      "size": 2880000,
+      "sha256": "3e69d59bcee0d69448a8bdc9ca05a2a0b7bf93a44e7fd9ae7be394f2305a6e75"
+    },
+    {
+      "name": "part-013.cms",
+      "size": 2880000,
+      "sha256": "d0d640a0fe7f2b5e3bdaf8adcccfb63b11b6fb39d9b26d4eb133f5b9eb925776"
+    },
+    {
+      "name": "part-014.cms",
+      "size": 2880000,
+      "sha256": "37566fb6ec0f12cf1cd2f42bd6b215bf995721716135f4b011d18896a5f45e12"
+    },
+    {
+      "name": "part-015.cms",
+      "size": 2880000,
+      "sha256": "86d8fe112253c6057ca78a56eee75826bec887c1b865f1fed341bd2c3911c586"
+    },
+    {
+      "name": "part-016.cms",
+      "size": 148549,
+      "sha256": "3d38aa9148b440854d0a76c57548a96a985bd5d7748a18c5557e4b5eb633b672"
+    }
+  ],
+  "tarSha256": "ea3a5d7d4a01c905a553cbc6ff09a531ca5c4f88697592367edfdf57fc0890ba",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

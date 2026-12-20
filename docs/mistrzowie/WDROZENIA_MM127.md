@@ -16,6 +16,8 @@ Wiadukt Panorama V2 z 30_Panorama_V2.blend jest podłączony przez BraxNabrzezeM
 
 Aquapark V10 z 31_Aquapark.blend zastępuje wywołania budujące starą wersję. BraxChampionsAquaparkV10 odczytuje niecki, dziesięć osi zjazdów i obieg 24 kół z danych modelu. Sprawdzono położenie każdego końca trasy w odpowiedniej niecce. Do sprawdzenia w Unity pozostają import klipu, kontakt z wodą, otwieranie drzwi i przejazdy. Sterowanie wyposażeniem SPA i szafkami wymaga odrębnej logiki gry.
 
+Wawer Nieruchomości ma dwa osobne biura. Wawer_Promenada.blend zawiera Monikę, jej zdjęcia i lokal na plaży. Wawer_T12.blend zawiera wnętrze T12 i Ewę. W obu eksportach są szkielet 56 kości, klip z ruchem twarzy i odrębny głos WAV. Stara wizualizacja biura nie powinna nakładać się na nową. Sprawdzić w Unity drzwi plaży, siedzenia, ruch ust i obie rozmowy.
+
 ## Otwarte wdrożenia oryginałów
 
 | Kolejność | Źródło i miejsce | Co pozostało |

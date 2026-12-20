@@ -73,6 +73,7 @@ public static partial class BraxPromenadaMontaz
             seat.surfaceY=t.position.y;
             seat.label="WAWER NIERUCHOMOŚCI";
         }
+        BraxBiuraMM127.Plaza(root,model);
         Debug.Log("MM_WAWER_PREMIUM miejsca=15 drzwi=2 Z5 bez ofert");
     }
 
@@ -134,7 +135,7 @@ public static partial class BraxPromenadaMontaz
         if(!service.speedsterMahon || !service.gtHeban)
             throw new InvalidOperationException("Yacht Club – brak oryginałów L04/L09 z motorowki_02");
         office.gameObject.AddComponent<BraxPromenadaKlient>();
-        BraxChampionsFoundation.Optional("WAWER Nieruchomości Premium",()=>BiuroWawer(city));
+        BiuroWawer(city);
         Braxhorn.Flora32.Flora32Builder.Posadz(city,10);
         Debug.Log("MM_PROMENADA boxer=3 szafki=40 przebieralnie=8 prysznice=8 riva=1 beachBar=1 miejsca=24 yachtClub=1");
     }
