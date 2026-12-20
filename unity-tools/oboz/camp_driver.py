@@ -48,7 +48,29 @@ def read(rel):
             time.sleep(1 + retry)
 
 
-def png(data, nadruk=None):
+def wybiel_zeby(image):
+    """Właściciel 20.12: „zębów mu nie zrobiłeś”. Zęby są w siatce i w teksturze głowy Rocketboxa (wyspa jamy ustnej,
+    lewy dół atlasu), ale ze zgaszonym, szarobrązowym kolorem — przy mówieniu w grze usta wyglądały na puste.
+    Piksele zębów (szare, nie czerwone dziąsła/język) dostają kolor kości słoniowej z zachowanym cieniowaniem
+    i szczelinami między zębami. Reszta tekstury bez zmian."""
+    try:
+        import numpy as np
+        from PIL import Image
+    except ImportError:
+        print('::warning::Kierowca: brak numpy/Pillow — zęby bez rozjaśnienia'); return image
+    a = np.asarray(image.convert('RGB'), dtype=np.float32) / 255.0
+    h, w, _ = a.shape
+    x1, y0, y1 = int(330 * w / 2048), int(1450 * h / 2048), int(1880 * h / 2048)
+    r = a[y0:y1, :x1]
+    lum = .299 * r[..., 0] + .587 * r[..., 1] + .114 * r[..., 2]
+    m = np.clip((r[..., 1] / np.maximum(r[..., 0], 1e-3) - .66) / .14, 0, 1) * np.clip((lum - .07) / .08, 0, 1)
+    nowe = np.array([.94, .91, .84], dtype=np.float32)[None, None, :] * (np.clip(lum / .62, .30, 1.0) ** .65)[..., None]
+    a[y0:y1, :x1] = r * (1 - m[..., None]) + nowe * m[..., None]
+    print('CAMP_DRIVER zęby rozjaśnione udział=' + format(float(m.mean()), '.3f'))
+    return Image.fromarray((np.clip(a, 0, 1) * 255 + .5).astype(np.uint8))
+
+
+def png(data, nadruk=None, zeby=False):
     try:
         from PIL import Image
     except ImportError:
@@ -60,6 +82,8 @@ def png(data, nadruk=None):
             if over.size != image.size:
                 raise ValueError('Nadruk ma inny rozmiar niż tekstura koszuli')
             image = image.convert('RGBA'); image.alpha_composite(over); image = image.convert('RGB')
+        if zeby:
+            image = wybiel_zeby(image)
         out = BytesIO(); image.save(out, 'PNG'); return out.getvalue()
     data = subprocess.check_output(['convert', 'tga:-', 'png:-'], input=data)
     if nadruk is not None:
@@ -86,7 +110,7 @@ def restore(assets=ASSETS):
             continue
         if name.endswith('.tga'):
             target = avatar / 'Textures' / (Path(name).stem + '.png')
-            data = png(data, NADRUK if name == 'm012_body_color.tga' else None)
+            data = png(data, NADRUK if name == 'm012_body_color.tga' else None, zeby=name == 'm012_head_color.tga')
         elif '/Animations/' in key:
             target = dest / 'Animations' / name.replace('.max.fbx', '.fbx')
         else:
