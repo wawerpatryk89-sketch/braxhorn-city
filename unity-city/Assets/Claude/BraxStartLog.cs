@@ -46,6 +46,8 @@ public sealed class BraxStartLog : MonoBehaviour
                     bool wGrze = System.Array.Exists(all, w => w.Contains(" OK"));
                     poprzedni = (wGrze ? "POPRZEDNIA GRA ZAMKNĘŁA SIĘ SAMA. OSTATNIE WPISY:\n" : "POPRZEDNI START SIĘ NIE UDAŁ. OSTATNIE ETAPY:\n") +
                                 string.Join("\n", all, od, all.Length - od);
+                    PowodAndroida = CzytajPowodAndroida();
+                    if (PowodAndroida.Length > 0) poprzedni += "\n" + PowodAndroida;
                 }
             }
             else
@@ -65,6 +67,62 @@ public sealed class BraxStartLog : MonoBehaviour
         Camera.onPreRender += c => { if (!render0 && Ready()) { render0 = true; Etap("4 pierwszy render kamery " + c.name); } };
         Camera.onPostRender += c => { if (render0 && !render1) { render1 = true; Etap("5 po pierwszym renderze"); } };
         Etap("1 start aplikacji · RAM telefonu " + SystemInfo.systemMemorySize + " MB · " + SystemInfo.graphicsDeviceType);
+        if (PowodAndroida.Length > 0) Etap("0 poprzednie zamknięcie: " + PowodAndroida);
+    }
+
+    // 20.12.2026 (właściciel: „Chcę wiedzieć co tam jest nie tak”): dziennik mówi, CO gra robiła, ale nie, CZYM Android ją
+    // zamknął. Android 11+ pamięta powód zamknięcia procesu (ApplicationExitInfo): brak pamięci (system zabił grę), awaria
+    // natywna (silnik / sterownik grafiki), brak odpowiedzi (ANR) — i ile pamięci gra wtedy miała (PSS / RSS). Pomija wpisy
+    // instalacji nowej wersji i zamknięcia przez użytkownika, żeby po aktualizacji było widać awarię sprzed niej.
+    public static string PowodAndroida { get; private set; } = "";
+
+    static string CzytajPowodAndroida()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        try
+        {
+            using (var ver = new AndroidJavaClass("android.os.Build$VERSION"))
+                if (ver.GetStatic<int>("SDK_INT") < 30) return "";
+            using (var up = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+            using (var act = up.GetStatic<AndroidJavaObject>("currentActivity"))
+            using (var am = act.Call<AndroidJavaObject>("getSystemService", "activity"))
+            using (var lista = am.Call<AndroidJavaObject>("getHistoricalProcessExitReasons", act.Call<string>("getPackageName"), 0, 6))
+            {
+                int n = lista == null ? 0 : lista.Call<int>("size");
+                for (int i = 0; i < n; i++)
+                    using (var e = lista.Call<AndroidJavaObject>("get", i))
+                    {
+                        int r = e.Call<int>("getReason");
+                        if (r == 10 || r == 11 || r == 15 || r == 16) continue;   // użytkownik / instalacja nowej wersji
+                        long pss = e.Call<long>("getPss") / 1024, rss = e.Call<long>("getRss") / 1024;
+                        string czas = System.DateTimeOffset.FromUnixTimeMilliseconds(e.Call<long>("getTimestamp")).ToLocalTime().ToString("dd.MM HH:mm:ss");
+                        string opis = e.Call<string>("getDescription") ?? "";
+                        return "ANDROID " + czas + ": " + Powod(r) + " · pamięć gry PSS " + pss + " MB, RSS " + rss + " MB" +
+                               (opis.Length > 0 ? " · " + opis : "");
+                    }
+            }
+        }
+        catch (System.Exception ex) { return "ANDROID: powód nieodczytany (" + ex.GetType().Name + ")"; }
+#endif
+        return "";
+    }
+
+    static string Powod(int r)
+    {
+        switch (r)
+        {
+            case 1: return "gra zamknęła się sama";
+            case 2: return "ZABITA SYGNAŁEM";
+            case 3: return "BRAK PAMIĘCI — system zamknął grę";
+            case 4: return "AWARIA (Java)";
+            case 5: return "AWARIA NATYWNA (silnik albo sterownik grafiki)";
+            case 6: return "BRAK ODPOWIEDZI (ANR)";
+            case 7: return "błąd uruchomienia";
+            case 8: return "ZA DUŻE ZUŻYCIE ZASOBÓW";
+            case 12: return "padła usługa, od której zależy";
+            case 14: return "zamrożona przez system";
+            default: return "powód " + r;
+        }
     }
 
     static bool Ready() => SceneManager.GetActiveScene().name != StartScene && SceneManager.GetActiveScene().name != "";

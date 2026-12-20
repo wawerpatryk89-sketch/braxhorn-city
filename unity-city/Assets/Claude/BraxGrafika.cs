@@ -21,7 +21,9 @@ public sealed class BraxGrafika : MonoBehaviour
     public static readonly string[] Nazwy = { "NISKA", "ŚREDNIA", "WYSOKA" };
     // build 14: nowy klucz — automatyczny tryb wg telefonu (BraxProfilTelefonu) zaczyna od zera, zapamiętany jest tylko wybór ręczny z MENU.
     // 19.12.2026: znowu nowy klucz — wcześniejszy wybór ręczny (np. WYSOKA) nie może przykryć minimum na telefonie właściciela.
-    const string Klucz = "braxhorn_grafika_b19";
+    // 20.12.2026: i jeszcze raz (b20) — w APK #127 gra na g86 szła z budżetem obszarów 1/3, czyli nie na NISKIEJ: wybór ręczny
+    // (np. GRAFIKA przełączona na ekranie startowym) przykrył minimum. Z nową NISKĄ (¼ tekstur) start znowu od minimum.
+    const string Klucz = "braxhorn_grafika_b20";
     public static bool Reczny { get; private set; }   // true = gracz wybrał w MENU (zapamiętane), false = automatycznie wg telefonu
     static BraxGrafika inst;
     static int natW, natH;
@@ -89,10 +91,13 @@ public sealed class BraxGrafika : MonoBehaviour
         {
             case Tryb.Niska:
                 // as Miasto R1: owner 25.11 „Niska bez cieni”; lodBias 0.7 (ZASADA-1 A.8 - with 0.45 the details vanished a few
-                // metres away), anisotropy on (the ground not smeared at a grazing angle); half textures only here
+                // metres away), anisotropy on (the ground not smeared at a grazing angle); half textures only here.
+                // 20.12.2026: on a phone every mode already keeps half textures (Mip ≥ 1), so NISKA saved no texture memory at
+                // all - APK #127 on the owner's moto g86: 526-552 MB of textures in every mode. NISKA on a phone: a quarter
+                // (Mip 2, a quarter of the memory of Mip 1: ~140 MB there) - the minimum that must hold on his phone.
                 QualitySettings.shadows = ShadowQuality.Disable; QualitySettings.shadowResolution = ShadowResolution.Low;
                 QualitySettings.shadowDistance = 0f; QualitySettings.shadowCascades = 1; QualitySettings.shadowProjection = ShadowProjection.StableFit;
-                Msaa(0); QualitySettings.lodBias = .7f; Mip(1);
+                Msaa(0); QualitySettings.lodBias = .7f; Mip(tel ? 2 : 1);
                 QualitySettings.pixelLightCount = 3; QualitySettings.anisotropicFiltering = AnisotropicFiltering.Enable;
                 QualitySettings.realtimeReflectionProbes = false; QualitySettings.softParticles = false; QualitySettings.skinWeights = SkinWeights.TwoBones;
                 Rozdzielczosc(tel ? .65f : .8f); Klatki(30); Zasieg(220f); Trawa(12f, 18f);

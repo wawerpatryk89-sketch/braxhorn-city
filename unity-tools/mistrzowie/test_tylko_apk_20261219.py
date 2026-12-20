@@ -48,8 +48,30 @@ class Ustawienia(unittest.TestCase):
         self.assertIn('if (g.Contains("xclipse")) return Liczba(g, "xclipse") >= 900;', f)
 
     def test_an_older_manual_choice_does_not_cover_the_minimum(self):
-        self.assertIn('const string Klucz = "braxhorn_grafika_b19";', GRAFIKA)
-        self.assertNotIn('"braxhorn_grafika_b14"', GRAFIKA.replace('// build 14', ''))
+        # 20.12: once more (b20) - APK #127 ran on the g86 with a third for the areas, i.e. not on NISKA
+        self.assertIn('const string Klucz = "braxhorn_grafika_b20";', GRAFIKA)
+        for old in ('"braxhorn_grafika_b14"', '"braxhorn_grafika_b19"'):
+            self.assertNotIn(old, GRAFIKA)
+
+    def test_niska_on_a_phone_quarters_the_textures(self):
+        # every mode on a phone keeps Mip >= 1 (APK #127: 526-552 MB in every mode); NISKA goes to Mip 2 there
+        niska = GRAFIKA[GRAFIKA.index('case Tryb.Niska:'):GRAFIKA.index('case Tryb.Srednia:')]
+        self.assertIn('Mip(tel ? 2 : 1);', niska)
+        self.assertIn('if (Application.isMobilePlatform) n = Mathf.Max(n, 1);', GRAFIKA)
+
+    def test_the_diagnosis_says_how_android_closed_the_game(self):
+        log = (A / 'Claude/BraxStartLog.cs').read_text(encoding='utf-8')
+        self.assertIn('"getHistoricalProcessExitReasons"', log)
+        self.assertIn('if (ver.GetStatic<int>("SDK_INT") < 30) return "";', log)
+        self.assertIn('case 3: return "BRAK PAMIĘCI — system zamknął grę";', log)
+        self.assertIn('case 5: return "AWARIA NATYWNA (silnik albo sterownik grafiki)";', log)
+        self.assertIn('case 6: return "BRAK ODPOWIEDZI (ANR)";', log)
+        # an update of the APK or the player closing it never hides the crash before it
+        self.assertIn('if (r == 10 || r == 11 || r == 15 || r == 16) continue;', log)
+        # shown with the previous start's entries, and kept in this start's log
+        self.assertIn('if (PowodAndroida.Length > 0) poprzedni += "\\n" + PowodAndroida;', log)
+        self.assertIn('Etap("0 poprzednie zamknięcie: " + PowodAndroida);', log)
+        self.assertIn('#if UNITY_ANDROID && !UNITY_EDITOR', log)
 
     def test_niska_gives_the_areas_a_quarter_of_the_memory(self):
         self.assertIn('public const int BudzetMianownikNiska = 4;', OBSZ)
