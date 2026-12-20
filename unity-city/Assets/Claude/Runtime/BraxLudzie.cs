@@ -76,6 +76,10 @@ public static class BraxLudzie
 
     public static float OdlKamery2(Vector3 p) { var k = Kamera; return k ? (k.position - p).sqrMagnitude : 0f; }
 
+    // Read the active registry without searching the scene or creating an array.
+    public static int LiczbaOsob => osoby.Count;
+    public static IBraxOsoba Osoba(int indeks) => osoby[indeks];
+
     public static void Dodaj(IBraxOsoba o)
     {
         if (!osoby.Contains(o)) osoby.Add(o);

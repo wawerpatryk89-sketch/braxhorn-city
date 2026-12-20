@@ -165,6 +165,22 @@ public sealed class BraxMieszkaniec : MonoBehaviour, IBraxInterakcja, IBraxOsoba
     }
 
     // ---------------- mowa ----------------
+    // Opt-in conversations initiated by a nearby NPC. Leave pairs and player dialogue alone.
+    public bool MozeSluchac => MozeReagowac && blisko && !rozmowca && !mowiTeraz &&
+        (!glos || !glos.isPlaying) && Time.time >= doKiedyPatrzy;
+    public void SpojrzNaRozmowce(Vector3 punkt, float czas)
+    {
+        patrzNa = punkt;
+        patrzCel = 1f;
+        doKiedyPatrzy = Time.time + czas;
+    }
+    public void OdpowiedzRozmowcy(string tekst)
+    {
+        if (!MozeReagowac || rozmowca || mowiTeraz || (glos && glos.isPlaying)) return;
+        if (!siedzi) Graj(Los(mowi) ?? Los(klipy), .25f);
+        Powiedz(tekst, 2.4f);
+    }
+
     void Powiedz(string tekst, float czas, AudioClip klip = null)
     {
         BraxDymki.Pokaz(transform, tekst, czas, (siedzi ? wzrost * .72f : wzrost) + .4f);

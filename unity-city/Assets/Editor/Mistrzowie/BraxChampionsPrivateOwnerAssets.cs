@@ -167,7 +167,7 @@ public static partial class BraxChampionsKasynoSprzet
         if (plate) PrivateOwnerPlace(room,plate,"T11 B2 | original Patryk W. plaque",new Vector3(-34.35f,floor+1.125f,16.927f),0);
         if (plate) BraxWnetrzaKit.Lampa("T11 B2 | podświetlenie tablicy Patryk W.",
             new Vector3(-34.35f, floor + 2.55f, 17.55f), .45f, 2.2f * BraxClaudeOsiedle.K, new Color(1f, .90f, .76f));
-        BraxWnetrzaKit.Lampa("T11 B2 | ciepłe światło prezentu",
+        BraxWnetrzaKit.Lampa("T11 B2 | ciepłe światło parkietu",
             new Vector3(-27.5f, floor + 2.70f, 21.5f), .65f, 4f * BraxClaudeOsiedle.K, new Color(1f, .88f, .76f));
         Debug.Log("T11_OWNER_PLAQUE plaque="+(plate?"imported":"pending"));
     }

@@ -50,7 +50,7 @@ public sealed class BraxChampionsPrivateFace : MonoBehaviour, IBraxInterakcja
         if (mowi == this) mowi = null;
     }
 
-    public bool Powiedz(int i)
+    public bool Powiedz(int i, bool doGoscia = false)
     {
         if (!pokaz || !glos || kwestie == null || ruch == null || gesty == null || i < 0 ||
             i >= ruch.Length || i >= kwestie.Length || i >= gesty.Length ||
@@ -69,7 +69,7 @@ public sealed class BraxChampionsPrivateFace : MonoBehaviour, IBraxInterakcja
         mowi = this;
         napis = napisy != null && i < napisy.Length ? napisy[i] : null;
         // The greeting belongs to the arrival, not every third tap.
-        nastepna = i + 1 < kwestie.Length ? i + 1 : 1;
+        if (!doGoscia) nastepna = i + 1 < kwestie.Length ? i + 1 : 1;
         return true;
     }
 
@@ -89,7 +89,12 @@ public sealed class BraxChampionsPrivateFace : MonoBehaviour, IBraxInterakcja
         // Keep AKCJA clear at the door. Talk from the side of the cage.
         if (numer == 3 && transform.InverseTransformPoint(gracz).z > -.1f) return "";
         // Approach from the front. Keep adjacent cushions usable from either side.
-        if (numer == 4 && (CzekaNaPowitanie || d.z < .1f || Mathf.Abs(d.x) > .63f)) return "";
+        if (numer == 4)
+        {
+            if (d.z < .1f || Mathf.Abs(d.x) > .90f) return "";
+            var szef = GetComponent<BraxChampionsPrivateBoss>();
+            if (szef && !szef.Widzi(gracz)) return "";
+        }
         return pytania[nastepna];
     }
 

@@ -48,24 +48,77 @@ public sealed class BraxChampionsPrivateAccess : MonoBehaviour, IBraxInterakcja,
         return true;
     }
 
+    [NonSerialized] public BraxChampionsPrivateBoss gospodarz;
+    public bool PrzejscieWolne => drzwi && drzwi.Otwarta && drzwi.zawias &&
+        (drzwi.zawias.localPosition - drzwi.przesuw).sqrMagnitude < .0001f;
+
+    bool NaTorze(Transform kto)
+    {
+        var p = transform.InverseTransformPoint(kto.position);
+        var b = obszarRuchu;
+        b.Expand(new Vector3(.80f, 0f, .90f));
+        return p.y + 1.85f > b.min.y && p.y < b.max.y && p.x >= b.min.x && p.x <= b.max.x && p.z >= b.min.z && p.z <= b.max.z;
+    }
     bool GraczNaTorze()
     {
         var gracz = BraxChampionsGry.Gracz;
-        if (!gracz) return false;
-        // Bounds are in the hall's nominal frame, so the region's K is applied only once.
-        var p = transform.InverseTransformPoint(gracz.transform.position);
-        var b = obszarRuchu;
-        b.Expand(new Vector3(.70f, 0f, .70f));
-        return p.y + 1.85f > b.min.y && p.y < b.max.y && p.x >= b.min.x && p.x <= b.max.x && p.z >= b.min.z && p.z <= b.max.z;
+        return (gracz && NaTorze(gracz.transform)) || (gospodarz && NaTorze(gospodarz.transform));
+    }
+
+    // The player's panel and exit keep their normal controls. A private transit starts
+    // only at the shelf, out of reach of visitors approaching from the public side.
+    public bool PrywatnePrzejscie(BraxChampionsPrivateBoss kto, bool odSrodka)
+    {
+        if (!kto || kto != gospodarz || !drzwi || !drzwi.zawias || drzwi.Otwarta ||
+            drzwi.zawias.localPosition.sqrMagnitude > .0001f || GraczNaTorze()) return false;
+        var punkt = transform.InverseTransformPoint(kto.transform.position);
+        if (Mathf.Abs(punkt.x + 31.1f) > .15f || Mathf.Abs(punkt.y - .247f) > .2f ||
+            Mathf.Abs(punkt.z - (odSrodka ? 28.8f : 26.16f)) > .15f) return false;
+        var gracz = BraxChampionsGry.Gracz;
+        if (gracz)
+        {
+            Vector3 p = transform.InverseTransformPoint(gracz.transform.position);
+            bool zaPanelem = p.y < -6f && p.x > -36f && p.x < -25f && p.z > 16.7f && p.z < 36.93f;
+            // A guest must not be able to follow him in by waiting next to the keypad.
+            // Do not keep him below when the visitor has moved away from the exit.
+            float zasieg = odSrodka ? 16f : 38f;
+            if (!zaPanelem && (p - punkt).sqrMagnitude < zasieg * zasieg) return false;
+        }
+        drzwi.Ustaw(true);
+        zamknijPoPrzejsciu = true;
+        powrot = odSrodka;
+        return true;
+    }
+    bool zamknijPoPrzejsciu, powrot;
+    void DomknijPoPrzejsciu()
+    {
+        if (!zamknijPoPrzejsciu || !drzwi) return;
+        if (!drzwi.Otwarta) { zamknijPoPrzejsciu = false; return; }
+        if (GraczNaTorze()) return;
+        if (gospodarz && gospodarz.isActiveAndEnabled)
+        {
+            float z = transform.InverseTransformPoint(gospodarz.transform.position).z;
+            if (powrot ? z > 26.2f : z < 27.7f) return;
+        }
+        drzwi.Ustaw(false);
+        zamknijPoPrzejsciu = false;
+    }
+    bool GospodarzPrzyRegale()
+    {
+        if (!gospodarz) return false;
+        var p = transform.InverseTransformPoint(gospodarz.transform.position);
+        return Mathf.Abs(p.x + 31.1f) < .45f && Mathf.Abs(p.y - .247f) < .45f &&
+            p.z > 26.1f && p.z < 28.85f;
     }
     bool Zmien(bool otworz)
     {
         if (!drzwi) return false;
-        if (GraczNaTorze())
+        if (GraczNaTorze() || (!otworz && GospodarzPrzyRegale()))
         {
-            BraxChampionsGry.Pokaz("ODEJDŹ OD PRZESUWANEGO REGAŁU", 2f);
+            BraxChampionsGry.Pokaz("PRZEJŚCIE JEST ZAJĘTE", 2f);
             return false;
         }
+        zamknijPoPrzejsciu = false;
         drzwi.Ustaw(otworz);
         BraxChampionsKasynoDzwieki.Graj(BraxChampionsKasynoDzwieki.D.Terminal,
             panel ? panel.position : transform.position, .55f, otworz ? .85f : 1f);
@@ -73,7 +126,8 @@ public sealed class BraxChampionsPrivateAccess : MonoBehaviour, IBraxInterakcja,
     }
     void Update()
     {
-        // Reopen if the player steps into the moving shelf during closing.
+        DomknijPoPrzejsciu();
+        // Do not close on either character.
         if (drzwi && !drzwi.Otwarta && drzwi.zawias &&
             drzwi.zawias.localPosition.sqrMagnitude > .0004f && GraczNaTorze()) drzwi.Ustaw(true);
     }

@@ -464,18 +464,17 @@ class B2Assets(unittest.TestCase):
 
 
 class B2Playback(unittest.TestCase):
-    def test_compact_gift_keeps_hinges_and_actor_unscaled(self):
-        self.assertLess(BUILD.index("PrivateShowCompactGift(gift.transform)"), BUILD.index("PrivateShowGiftColliders(gift)"))
-        self.assertIn("width = .54f, height = .78f", BUILD)
-        self.assertIn("drop = .047f", BUILD)
-        self.assertIn("85f / 40f", BUILD)
-        self.assertIn("gift.transform.localPosition + new Vector3(0f, 0f, 2.62f)", BUILD)
-        self.assertNotIn("gift.transform.localScale =", BUILD)
+    def test_three_performers_without_gift_or_interaction(self):
+        for old in ("PrivateShowGiftFile", "GiftBox_Open", "Gift_Reveal", "PrivateShowGiftColliders"):
+            self.assertNotIn(old, BUILD + RUNTIME)
         self.assertNotIn("dancer01.transform.localScale =", BUILD)
-        self.assertIn("PrivateShowGiftLid(fresh)", BUILD)
-        self.assertIn("new Vector3(-.92f, 0f, .45f)", BUILD)
-        self.assertIn("p.z > 1.90f ? 1.15f : .87f", RUNTIME)
-        self.assertIn("Mathf.Abs(p.x) - Mathf.Abs(punkt.x)", RUNTIME)
+        self.assertIn("PrivateShowPoint(new Vector3(3.90f, .08f, 0f), floor)", BUILD)
+        self.assertIn("if (pudlo) pudlo.gameObject.SetActive(false)", RUNTIME)
+        self.assertIn("if (punktPrezent) punktPrezent.gameObject.SetActive(false)", RUNTIME)
+        start = RUNTIME.split("void Rozpocznij()")[1].split("void WejdzDoKlatki")[0]
+        for s in ("RozpocznijNaParkiecie()", "tancerkaScena.SetActive(true)", "czasWejscia = 0f"):
+            self.assertIn(s, start)
+        self.assertIn('Graj(tancerki[0], "Floor_Dance", true)', RUNTIME)
 
     def test_door_and_entry_use_one_clock(self):
         cage = (RT / "BraxChampionsPrivateCage.cs").read_text()
@@ -557,17 +556,17 @@ class B2Playback(unittest.TestCase):
         self.assertNotIn("twarze[0].numer =", RUNTIME)
         self.assertNotIn("clipName == BraxChampionsPrivateShow.Rura", BUILD)
         self.assertNotIn("clipName == BraxChampionsPrivateShow.Dojscie", BUILD)
-        self.assertIn('"Gift_Reveal", BraxChampionsPrivateShow.Dojscie', BUILD)
+        self.assertIn('"Floor_Dance", BraxChampionsPrivateShow.Dojscie', BUILD)
         self.assertIn("Concat(BraxChampionsPrivateShow.Rura)", BUILD)
         self.assertNotIn("Library_NPC_DancingParty", RUNTIME)
         self.assertIn("AnimationUtility.SetAnimationClips", BUILD)
 
-    def test_stage_queues_after_floor_and_keeps_box_independent(self):
-        self.assertIn("stan != Stan.Otwarty && stan != Stan.ZamknietyPoPokazie", RUNTIME)
+    def test_stage_queues_after_floor_without_gift_trigger(self):
+        self.assertIn("zaproszona || taniecNaParkiecie == null", RUNTIME)
         self.assertIn("przejscie = StartCoroutine(PrzejdzNaScene())", RUNTIME)
-        self.assertIn("sekwencja = StartCoroutine(Zamknij())", RUNTIME)
-        self.assertIn("sekwencja == null && przejscie == null", RUNTIME)
-        sequence = RUNTIME.split("IEnumerator PrzejdzNaScene()")[1].split("IEnumerator Zamknij()")[0]
+        self.assertNotIn("PREZENT ·", RUNTIME)
+        self.assertIn("odliczanie >= czasBezGosci && przejscie == null", RUNTIME)
+        sequence = RUNTIME.split("IEnumerator PrzejdzNaScene()")[1].split("void Rozpocznij()")[0]
         self.assertNotIn("stan =", sequence)
         steps = [
             "zaproszona = true", "var aktorka = tancerki[0]", "Mathf.Repeat(parkiet.time, parkiet.length)",
@@ -581,7 +580,7 @@ class B2Playback(unittest.TestCase):
         self.assertEqual(positions, sorted(positions))
         reset = RUNTIME.split("void ResetPoWyjsciu()")[1]
         for restored in ("zaproszona = false", "localRotation = Quaternion.identity",
-                         "localPosition = startPrezentLokalnie", "ruchRury = null", "ResetKorzenia()"):
+                         "localPosition = koniecPrezentLokalnie", "ruchRury = null", "ResetKorzenia()"):
             self.assertIn(restored, reset)
 
     def test_ten_pole_sections_share_one_clock(self):
@@ -590,7 +589,7 @@ class B2Playback(unittest.TestCase):
         self.assertEqual(re.findall(r'"(Gift_Pole\w*)"', sections),
                          ["Gift_Pole", "Gift_Pole_Hook", "Gift_Pole_Fan", "Gift_Pole_Slide", "Gift_Pole_HipCircle", "Gift_Pole_Alternating", "Gift_Pole_Straddle", "Gift_Pole_Scissors", "Gift_Pole_Double", "Gift_Pole_Swan"])
         self.assertIn("KrokTanca(tancerki[0], Rura, null, delta", RUNTIME)
-        advance = RUNTIME.split("void KrokTanca(")[1].split("IEnumerator Zamknij()")[0]
+        advance = RUNTIME.split("void KrokTanca(")[1].split("void Rozpocznij()")[0]
         self.assertIn("czas -= ruch.length", advance)
         self.assertIn("krok = (krok + 1) % liczba", advance)
         self.assertIn("ruch.time = czas", advance)
@@ -652,7 +651,9 @@ class B2Playback(unittest.TestCase):
         self.assertIn("szef.twarz.Kontekst", seats)
         self.assertIn("if (!blokada) czas = dalej", boss)
         self.assertIn("Przejdz(Siada, miejsce, 90f, true)", boss)
-        self.assertIn("szef.Przywitaj(player.transform.position)", RUNTIME)
+        self.assertNotIn("szef.Resetuj()", RUNTIME)
+        self.assertIn("StartCoroutine(Wieczor())", boss)
+        self.assertIn("yield return Spotkanie(false, -1)", boss)
         self.assertEqual(set(re.findall(r'"Boss_(\w+)"', boss)),
                          {"Idle", "Seated", "Walk", "Step", "Turn_90", "Sit",
                           "Talk", "Talk_Sit", "Drink_Stand", "Drink_Sit"})
@@ -666,6 +667,67 @@ class B2Playback(unittest.TestCase):
         self.assertGreater(corner - (20.3 + 2.85 / 2), .9)
         self.assertGreater(24.32 - .75 - corner, .8)
         self.assertGreater((aisle - 2 * stride) - (-35.756 + .62), 1.)
+
+    def test_owner_route_uses_the_real_three_flights_in_both_directions(self):
+        import re
+        import math
+        owner = (RT / "BraxChampionsPrivateBoss.cs").read_text()
+        room = (ED / "BraxChampionsCasinoPrivateClub.cs").read_text()
+        top, bottom = .247, -8.6
+        levels = dict(Vip=top, Dol=bottom, Spocznik1=top-(top-bottom)/3, Spocznik2=bottom+(top-bottom)/3)
+        path = owner.split("Vector3[] Schody = {")[1].split("};")[0]
+        pts = [(float(x), levels[y], float(z)) for x, y, z in
+               re.findall(r'new Vector3\(([-.\d]+)f, (\w+), ([-.\d]+)f\)', path)]
+        self.assertEqual(pts[0], (-31.1, top, 28.8))
+        self.assertEqual(pts[-1], (-33.54, bottom, 23.15))
+        count = int(re.search(r"PrivateSteps = (\d+)", room).group(1))
+        width = float(re.search(r"PrivateTread = ([.\d]+)f", room).group(1))
+        flights = [(a,b) for a,b in zip(pts,pts[1:]) if a[1] != b[1]]
+        self.assertEqual(len(flights), 3)
+        for i, (a,b) in enumerate(flights):
+            self.assertAlmostEqual(a[0], -29.5 if i == 1 else -31.1)
+            self.assertEqual(a[0], b[0])
+            self.assertAlmostEqual(b[2]-a[2], (-1 if i == 1 else 1)*count*width)
+            self.assertAlmostEqual(a[1]-b[1], (top-bottom)/3)
+        # The rear wall has an opening between -30.2 and -28.8 only at this level.
+        for a,b in zip(pts,pts[1:]):
+            if a[1] == b[1] == bottom and min(a[2],b[2]) < 26.6 < max(a[2],b[2]):
+                self.assertLess(abs(a[0]+29.5), .3)
+                self.assertEqual(a[0],b[0])
+        # Sound rack extends to x=-33.95, z=24.41. Keep a .36 m walking radius.
+        self.assertGreater(min(p[0]+33.95 for p in pts[-2:]), .36)
+        self.assertIn("i = Schody.Length - 1; i >= 0; --i", owner)
+        self.assertIn("yield return IdzDo(Schody[i], false)", owner)
+        self.assertGreater(sum(math.dist(a,b) for a,b in zip(pts,pts[1:])), 38.)
+
+    def test_owner_conversations_are_local_and_independent_of_player_progress(self):
+        owner = (RT / "BraxChampionsPrivateBoss.cs").read_text()
+        face = (RT / "BraxChampionsPrivateFace.cs").read_text()
+        self.assertNotIn("szef.Rozpocznij()", RUNTIME)
+        self.assertIn("twarz.CzekaNaPowitanie ? 0 : temat", owner)
+        self.assertIn("Physics.Linecast", owner)
+        self.assertIn("BraxChampionsPrivateFace.RozmowaTrwa", owner)
+        self.assertIn("gosc.MozeSluchac", owner)
+        self.assertIn("gosc.SpojrzNaRozmowce", owner)
+        self.assertIn("gosc.OdpowiedzRozmowcy", owner)
+        self.assertIn("twarz.Powiedz(temat, true)", owner)
+        self.assertIn("if (!doGoscia) nastepna", face)
+        self.assertIn("while (twarz && twarz.Mowi)", owner)
+        self.assertIn("siedzi ? MowiSiedzac : Mowi", owner)
+        self.assertIn("szef.twarz.Mowi", RUNTIME)
+        self.assertIn("siedzi ? PijeSiedzac : Pije", owner)
+
+    def test_host_cannot_trigger_the_door_from_elsewhere(self):
+        access = (RT / "BraxChampionsPrivateAccess.cs").read_text()
+        private = access.split("bool PrywatnePrzejscie(")[1].split("bool zamknijPoPrzejsciu")[0]
+        self.assertIn("kto != gospodarz", private)
+        self.assertIn("GraczNaTorze()", private)
+        self.assertIn("punkt.z - (odSrodka ? 28.8f : 26.16f)", private)
+        self.assertLess(private.index("!zaPanelem"), private.index("drzwi.Ustaw(true)"))
+        self.assertIn("NaTorze(gospodarz.transform)", access)
+        self.assertIn("drzwi.zawias.localPosition - drzwi.przesuw", access)
+        self.assertIn("if (GraczNaTorze()) return;", access)
+        self.assertIn("DomknijPoPrzejsciu();", access)
 
     def test_panel_and_bars(self):
         access = (RT / "BraxChampionsPrivateAccess.cs").read_text()
