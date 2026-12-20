@@ -29,8 +29,11 @@ class NaszeWylatuja(unittest.TestCase):
         self.assertNotIn("shelter(", loop)
         self.assertIn("mark(id+('A' if side>0 else 'B'),'bus_stop',(x,.16,z))", loop)      # the stop itself stays
         self.assertIn("localbox('paint',x,z,axis,0,.007,side*6.9,32,.012,.13)", loop)       # and its bay's lines
-        # the tram platforms keep theirs (the owner spoke of the bus shelters)
-        self.assertIn(" shelter(id,x,z,axis,1,True)", INFRA)
+        # 20 December. The same authored shelter sits on the tram platforms.
+        self.assertNotIn(" shelter(id,x,z,axis,1,True)", INFRA)
+        self.assertIn("mark(id,'tram_stop',(x,.30,z))", INFRA)
+        self.assertIn("BraxTransportMM.Buses(parent,out Postawione)",WIATY)
+        self.assertIn('Load(t,"Wiata",id)',(ED/"BraxTransportMM.cs").read_text())
         self.assertIn("BUS_STOP_OFF=14.6", INFRA)
         self.assertIn("v=0 if tram_stop else side*14.6", INFRA)                              # the old shelter's place = the new one's
 

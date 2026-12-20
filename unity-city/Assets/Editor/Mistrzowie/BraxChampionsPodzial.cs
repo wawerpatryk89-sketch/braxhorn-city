@@ -146,6 +146,7 @@ public static class BraxChampionsPodzial
         Strefa("Mistrzowie_M3_Metro", "M3 | ", 120f, 250f, 30000, "| reused city metro"),
         Strefa("Mistrzowie_M4_Metro", "M4 | ", 120f, 250f, 30000, "| reused city metro"),
         Strefa("Mistrzowie_M5_Metro", "M5 | ", 120f, 250f, 30000, "| reused city metro"),
+        Strefa("Mistrzowie_M6_Metro", "M6 | ", 120f, 250f, 30000, "| reused city metro"),
     };
 
     // never leave the main scene (the player must not vanish with an area; these move through several areas). The BRAXHORN

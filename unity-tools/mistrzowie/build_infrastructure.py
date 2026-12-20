@@ -288,12 +288,12 @@ for id,x,z,axis in TRAM_STOPS:
   coords=[local(x,z,axis,end*21,.30,-1.6),local(x,z,axis,end*25,.02,-1.6),local(x,z,axis,end*25,.02,1.6),local(x,z,axis,end*21,.30,1.6)]
   if np.cross(np.array(coords[1])-coords[0],np.array(coords[2])-coords[0])[1]<0:coords=coords[::-1]
   mesh.quad('paving',*coords)
- shelter(id,x,z,axis,1,True)
+ mark(id,'tram_stop',(x,.30,z))  # BRAXHORN roof and signage in Unity
 # Owner 7.12.2026 18:00-18:01 (photo of the estate's bus shelter: "te wiaty autobusowe chyba to są lepsze niż u nas ... może
 # byś to zabrał", "wiaty autobusowe to wymień, te nasze wypierdol, daj te ... i też musi dać tam tę ławkę"): the city's own
 # bus shelter (posts, curved glass roof, bench, pole sign, name fascia) is no longer built at the bus stops - the estate's
 # shelter with its bench, bin and sign D-15 stands in the same places (BraxChampionsWiaty: BUS_STOP_OFF plan units off the
-# road's axis, both sides). The stop's mark and the bay's lines stay. The tram platforms keep the city's shelter.
+# road's axis, both sides). The stop's mark and the bay's lines stay. Both types now share the BRAXHORN shelter.
 BUS_STOP_OFF=14.6
 for id,x,z,axis in BUS_STOPS:
  for side in [-1,1]:
@@ -308,9 +308,9 @@ for id,name,x,z in [('WAY_A1','CHAMPION ARENA / PÓŁNOC',777,803),('WAY_A2','CH
  label(id,name,(x,2.95,z-.056),'x',.22)
  label(id+'_B',name,(x,2.95,z+.056),'x',.22,flip=True)                  # both faces of the sign
 
-# Reuse all five existing-city-style stations with original full-size escalators.
+# Reuse all six existing-city-style stations with original full-size escalators.
 # The connected route is a single, non-self-crossing civil alignment, with
-# curves outside platform footprints. No simulated service is advertised.
+# curves outside platform footprints. The Unity controller follows the same surveyed paths.
 metro=rounded_route(METRO_LINE_WAYPOINTS,60,3.0,False)
 station_boxes=[]
 for m in METRO:
@@ -359,7 +359,7 @@ for connection in connections:
   for rail_side in [-1,1]:ribbon(mesh,'metro_rail',path,off+rail_side*GAUGE/2,.16/K,METRO_RAIL_Y-.16/K,.03/K)
   third=off+side*(GAUGE/2+.75/K)
   ribbon(mesh,'metro_third',path,third,.24/K,METRO_RAIL_Y+.1/K,.04/K)
-# Terminal closures only. Never add a wall between ANY of the five stations.
+# Terminal closures only. Never add a wall between any of the six stations.
 for p,n in [(metro[0],path_frames(metro)[0]),(metro[-1],path_frames(metro)[-1])]:
  for side in [-1,1]:
   c=p+n*side*METRO_TRACK_OFFSET
@@ -409,9 +409,11 @@ data=dict(version='2.2-complete-metro-exteriors',scaleK=K,meshes=mesh.export(),l
  tramRoute=tram.tolist(),metroRoute=metro.tolist(),metroStations=METRO,tramStops=TRAM_STOPS,busStops=BUS_STOPS,
  counts=dict(metroStations=len(METRO),metroEntrances=len(ENTRANCE_HOLES),metroTracks=2,tramTracks=2,tramPlatforms=len(TRAM_STOPS),busPlatforms=len(BUS_STOPS)*2,crossings=len(crossings),streetLamps=len(street_lamp_list),signalJunctions=len(signal_list),signalApproaches=len(stop_rects),roadSigns=len(sign_list),curbstones=curb_count,paintLeftOut=paint_skipped))
 (SRC/'Infrastructure.json').write_text(json.dumps(data,ensure_ascii=False,separators=(',',':')))
+from transport_mm import export as export_transport
+export_transport(SRC,metro,tram,METRO,TRAM_STOPS)
 transit={k:data[k] for k in ['version','scaleK','tramRoute','metroRoute','metroStations','tramStops','busStops','counts']}
 transit['metroRouteOrder']=list(METRO_ROUTE_ORDER)
-transit['trafficEnabled']=False
+transit['trafficEnabled']=True
 transit['trainOperationVerified']=False
 transit['routeCoordinates']='nominal metres; apply scaleK once; station source geometry is already world units'
 (SRC/'Transit.json').write_text(json.dumps(transit,ensure_ascii=False,separators=(',',':')))
@@ -425,7 +427,7 @@ for m in METRO:
  assert abs(Point(m['hallX'],m['hallZ']).distance(LineString(metro)))<.01
 assert all(LineString(tram).distance(Point(x,z))<.01 for _,x,z,_ in TRAM_STOPS)
 assert LineString(metro).is_simple, "Metro track cannot cross itself at grade"
-assert len(METRO)==5 and len({m['id'] for m in METRO})==5
-report=dict(status='GEOMETRY_CHECKS_PASS_UNITY_PENDING',counts=data['counts'],infrastructureMeshes=len(data['meshes']),triangles=triangles,tramMetres=round(LineString(tram).length,2),metroMetres=round(LineString(metro).length,2),checks=['continuous closed tram route','connections match existing city station track centres and height','10 tram platforms on track centreline','5 station centres on one connected non-self-crossing metro line','5 terrain openings for actual stairs','paving removed under curb ramps','asphalt cut out for rail grooves','finite nondegenerate meshes and UVs','one shared game scale'],unity='NOT_RUN',visualQuality='PENDING_UNITY_REVIEW')
+assert len(METRO)==6 and len({m['id'] for m in METRO})==6
+report=dict(status='GEOMETRY_CHECKS_PASS_UNITY_PENDING',counts=data['counts'],infrastructureMeshes=len(data['meshes']),triangles=triangles,tramMetres=round(LineString(tram).length,2),metroMetres=round(LineString(metro).length,2),checks=['continuous closed tram route','connections match existing city station track centres and height','10 tram platforms on track centreline','6 station centres on one connected non-self-crossing metro line','6 terrain openings for actual stairs','paving removed under curb ramps','asphalt cut out for rail grooves','finite nondegenerate meshes and UVs','one shared game scale'],unity='NOT_RUN',visualQuality='PENDING_UNITY_REVIEW')
 (REPORT/'infrastructure-checks.json').write_text(json.dumps(report,indent=2))
 print(json.dumps(report))

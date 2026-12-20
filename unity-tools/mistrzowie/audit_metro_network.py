@@ -1,4 +1,4 @@
-"""Geometric proof for full 5-station metro rail route and source portals.
+"""Geometric proof for full 6-station metro rail route and source portals.
 
 Physics, prefab UVs, train movement and Android performance still require Unity.
 No claim about deeper foundations unless their geometry exists in source.
@@ -21,7 +21,7 @@ RAIL_BORE_HALF_WIDTH=(10.4+7.6)/K+0.7   # outer walls + margin, nominal m
 PORTAL_START=-70.0
 PORTAL_END=112.0
 PORTAL_Z=28.5
-EXPECTED_ORDER=("M5","M1","M4","M3","M2")
+EXPECTED_ORDER=("M6","M5","M1","M4","M3","M2")
 
 
 def station_portal_points(station):
@@ -42,8 +42,8 @@ def assess():
         raise ValueError("Metro centre line must be connected, simple and city-spanning")
     if tuple(METRO_ROUTE_ORDER)!=EXPECTED_ORDER:
         raise ValueError("Station timetable order differs from authored geometry")
-    if len(METRO)!=5 or {m["id"] for m in METRO}!={"M1","M2","M3","M4","M5"}:
-        raise ValueError("Five original-size metro stations required")
+    if len(METRO)!=6 or {m["id"] for m in METRO}!={"M1","M2","M3","M4","M5","M6"}:
+        raise ValueError("Six original-size metro stations required")
     records=[]
     occupied=[]
     for station in METRO:
@@ -95,21 +95,21 @@ def assess():
     if safety.intersects(casino) or safety.intersects(parking_b1) or safety.intersects(garage_ramp):
         raise ValueError("Metro tube conflicts with T11 casino underground parking reservation")
 
-    # Core boundaries; no track or tunnel ends outside City Mistrzów.
-    if not box(0,0,1200,1000).covers(safety):
+    # Core plus the underground M6 return under the seafront and east approach.
+    if not box(0,0,1200,1000).union(box(380,-116,1344,269)).covers(safety):
         raise ValueError("Metro twin-rail bore extends past the city bounds")
     # Both tracks and four rails follow the same mathematical centreline.
     # Rail spacing exactly matches the existing scaled city station.
     if abs((METRO_TRACK_OFFSET*2)*K-15.2)>1e-5 or abs(GAUGE*K-1.435*K)>1e-6:
         raise ValueError("Metro track separation differs from original station")
-    # One straight/switch-free two-track system, five copied prefab spans.
+    # One straight/switch-free two-track system, six copied prefab spans.
     station_boxes=[station_box(s) for s in METRO]
     disconnected=line
     for region in station_boxes:
         disconnected=disconnected.difference(region)
     segments=list(disconnected.geoms) if disconnected.geom_type=="MultiLineString" else [disconnected]
-    if len(segments)!=6 or not all(g.geom_type=="LineString" and g.length>8 for g in segments):
-        raise ValueError("Expected six joined civil tunnel segments around five source station prefabs")
+    if len(segments)!=7 or not all(g.geom_type=="LineString" and g.length>8 for g in segments):
+        raise ValueError("Expected seven joined civil tunnel segments around six source station prefabs")
     # Joined length is exact; civil tunnel cuts overlap neither nor leave
     # a gap with the station-local source tracks.
     total=sum(s.length for s in segments)+sum(s.length for s in occupied)

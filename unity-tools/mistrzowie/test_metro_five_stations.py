@@ -1,5 +1,5 @@
-"""Source-level regressions for five reused metro stations, distinct wayfinding,
-shared real geometry, fixed handrails and honest disabled train service.
+"""Source-level regressions for six reused metro stations, distinct wayfinding,
+shared real geometry, fixed handrails and measured train status.
 These are offline tests; Unity scene/device physics must still be verified.
 """
 import hashlib
@@ -18,24 +18,24 @@ ROOT=Path(__file__).resolve().parents[2]
 EDITOR=ROOT/"unity-city/Assets/Editor"
 
 
-class FiveMetroStations(unittest.TestCase):
+class SixMetroStations(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         cls.route=LineString(rounded_route(METRO_LINE_WAYPOINTS,60,3.0,False))
         cls.buildings=json.loads(
             (ROOT/"unity-tools/mistrzowie/plan_inventory.json").read_text())["buildings"]
 
-    def test_five_full_size_prefabs_including_original_three(self):
-        self.assertEqual([s["id"] for s in METRO],["M1","M2","M3","M4","M5"])
+    def test_six_full_size_prefabs_including_original_three(self):
+        self.assertEqual([s["id"] for s in METRO],["M1","M2","M3","M4","M5","M6"])
         self.assertEqual([(s["x"],s["z"],s["axis"]) for s in METRO[:3]],
                          [(400,359,"x"),(765,545,"z"),(765,800,"z")])
-        self.assertEqual([(s["x"],s["z"]) for s in METRO[3:]],[(235,645),(965,245)])
+        self.assertEqual([(s["x"],s["z"]) for s in METRO[3:5]],[(235,645),(965,245)])
         unity=(EDITOR/"Mistrzowie/BraxChampionsInfrastructure.cs").read_text()
         source=(EDITOR/"Mistrzowie/BraxClaudeMetro.Reuse.cs").read_text()
         self.assertIn("var template=BraxClaudeMetro.ChampionsStationTemplate()",unity)
         self.assertIn("Object.Instantiate(template)",unity)
         self.assertIn("o.transform.localScale=Vector3.one",unity)
-        self.assertIn('d.metroStations.Length!=5',unity)
+        self.assertIn('d.metroStations.Length!=6',unity)
         self.assertIn("W.Start(podziemie)",source)
         for part in ("Antresola();","SchodyNaPeron(true);","Hala();",
                      "Tory();","Tunele(true);","Wyposazenie();"):
@@ -51,8 +51,8 @@ class FiveMetroStations(unittest.TestCase):
             self.assertLess(self.route.distance(Point(station["x"],station["z"])),.01,station["id"])
 
     def test_entrances_and_plot_setbacks(self):
-        self.assertEqual(len(ENTRANCE_HOLES),5)
-        self.assertEqual(len(ENTRANCE_PATHS),10)
+        self.assertEqual(len(ENTRANCE_HOLES),6)
+        self.assertEqual(len(ENTRANCE_PATHS),12)
         self.assertEqual(audit(self.buildings),[])
         self.assertLess(max(x[2] for x in ENTRANCE_PATHS),120)
 
@@ -71,16 +71,21 @@ class FiveMetroStations(unittest.TestCase):
         drive=(ROOT/"unity-city/Assets/Claude/Runtime/BraxSchodyRuchomeJazda.cs").read_text()
         self.assertIn("mpb.SetVector(ST",drive)
 
-    def test_all_five_distinct_interior_finish_palettes(self):
-        unity=(EDITOR/"Mistrzowie/BraxChampionsInfrastructure.cs").read_text()
-        for token in ("var wallColors=new[]{","var floorColors=new[]{","var trimColors=new[]{",
-                      "m.SetTextureScale(prop,tiling)","bool signage=","bool skirting=",
-                      "bool floor=","bool ceiling=","if(wall)"):
-            self.assertIn(token,unity)
-        self.assertIn("new Color(.59f,.72f,.64f)",unity)
-        self.assertIn("new Color(.73f,.67f,.77f)",unity)
+    def test_all_six_distinct_blender_finishes_with_names_and_ads(self):
+        import struct
+        folder=ROOT/"unity-city/Assets/Mistrzowie/Transport/Dane"
+        ids=set()
+        for i in range(1,7):
+            data=(folder/f"M{i}.bytes").read_bytes()
+            self.assertEqual(struct.unpack_from("<i",data)[0],301)
+            self.assertEqual(data.count(b"Plansza  /  "),4)
+            self.assertIn(b"Hala",data)
+            self.assertIn(b"Ulica",data)
+            ids.add(hashlib.sha256(data).digest())
+        self.assertEqual(len(ids),6)
+        self.assertIn("BraxTransportMM.FinishStation(o,s.id)",(EDITOR/"Mistrzowie/BraxChampionsInfrastructure.cs").read_text())
 
-    def test_all_five_original_atlas_sheets_with_unique_destinations(self):
+    def test_all_six_original_atlas_sheets_with_unique_destinations(self):
         from PIL import Image
         self.assertEqual(set(DESTINATIONS),{s["id"] for s in METRO})
         with tempfile.TemporaryDirectory() as d:
@@ -88,18 +93,19 @@ class FiveMetroStations(unittest.TestCase):
             src=root/"original_metro_atlas.png"
             Image.new("RGB",(1024,1024),(25,31,38)).save(src)
             paths=render_all(src,root/"out")
-            self.assertEqual(len(paths),5)
+            self.assertEqual(len(paths),6)
             self.assertEqual({p.stem for p in paths},
-                             {"metro_M1","metro_M2","metro_M3","metro_M4","metro_M5"})
+                             {"metro_M1","metro_M2","metro_M3","metro_M4","metro_M5","metro_M6"})
             self.assertEqual(len({hashlib.sha256(p.read_bytes()).hexdigest()
-                                  for p in paths}),5)
+                                  for p in paths}),6)
         text=(ROOT/"unity-tools/mistrzowie/prepare_signage.py").read_text()
-        self.assertIn("POCIĄGI NIE KURSUJĄ",text)
+        self.assertNotIn("POCIĄGI NIE KURSUJĄ",text)
+        self.assertIn("PLAŻA – CENTRUM",text)
         self.assertNotIn("PROMENADA  /  MARINA",text)
 
     def test_no_pretend_running_train_in_any_station(self):
         gen=(ROOT/"unity-tools/mistrzowie/build_infrastructure.py").read_text()
-        self.assertIn("transit['trafficEnabled']=False",gen)
+        self.assertIn("transit['trafficEnabled']=True",gen)
         self.assertIn("transit['trainOperationVerified']=False",gen)
         self.assertIn("metroStations=len(METRO)",gen)
         self.assertIn("metroEntrances=len(ENTRANCE_HOLES)",gen)

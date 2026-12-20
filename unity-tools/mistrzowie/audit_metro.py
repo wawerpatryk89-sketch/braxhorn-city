@@ -207,7 +207,11 @@ def audit():
     assert clearance['newMinimumBelowRampMetres']>=.399
     assert upright[2]>upright[1]*3 and upright[1]>upright[0]
     assert reset[1]>reset[2]*3, 'Original root-reset regression fixture changed'
-    assert 'PociagModel(source,true)' in REUSE.read_text()
+    # Keep the historical GLB axis regression above. M1 now receives the shared mobile consist.
+    builder = (REUSE.parent/'BraxChampionsInfrastructure.cs').read_text()
+    assert 'ChampionsParkedTrain' not in builder and 'PociagModel(' not in REUSE.read_text()
+    assert builder.count('BraxTransportMM.Vehicle(true,Stations)') == 1
+    assert builder.count('BraxTransportMM.Vehicle(false,Stations)') == 1
     assert 'Quaternion.Euler(0f, yaw, 0f) * sourceRotation' in METRO.read_text()
     return dict(status='ANALYTICAL_METRO_REGRESSIONS_PASS_UNITY_PENDING',
                 furnitureBoxes=len(fixtures()),routePoints=len(walking_route()),

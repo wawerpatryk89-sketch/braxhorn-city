@@ -323,6 +323,24 @@ public static partial class BraxClaudeOsiedle
     /// <summary>the estate's sidewalk level in the estate's heights: the shelter's own slab (top 0.12) lies 2 cm under it</summary>
     public const float ChodnikPrzystanku = .14f;
 
+    // Reuse the roadside stop signs and lidded bins without a second shelter or a second bench.
+    public static Transform DodatkiWiatMM(float yChodnika)
+    {
+        return CzescDlaMiasta("MM | D-15 i kosze", new Vector3(0f,yChodnika-ChodnikPrzystanku,0f), () =>
+        {
+            koszeN=0; znakiPostawione=0; jezdnieKontrola.Clear();
+            Physics.SyncTransforms();
+            foreach(var p in BraxChampionsWiaty.Przystanki)
+            foreach(int side in new[]{1,-1})
+            {
+                var m=BraxChampionsWiaty.Miejsce(p.x,p.z,p.os,side);
+                var right=Vector3.Cross(Vector3.up,m.f);
+                KoszZKlapa(m.c+right*3.6f+m.f*.2f+Vector3.up*ChodnikPrzystanku,Mathf.Atan2(m.f.x,m.f.z)*Mathf.Rad2Deg);
+                ZnakPionowy(m.znak,m.lico,"D-15");
+            }
+        });
+    }
+
     /// <summary>The estate's bus shelters (Przystanek(): steel and glass shelter with its roof, bench, lidded bin, timetable
     /// and the sign D-15) at places of the city given in the WORLD's x / z: c = the shelter's middle, f = towards the road,
     /// znak = the sign's foot, lico = the sign's face. yChodnika = the city's sidewalk level in the world. The estate's
@@ -462,6 +480,18 @@ public static class BraxChampionsWiaty
     public static Transform Zbuduj(Transform parent)
     {
         Postawione = 0;
+        if (System.IO.File.Exists("Assets/Mistrzowie/Transport/Dane/Wiata.bytes"))
+        {
+            var komplet = BraxTransportMM.Buses(parent,out Postawione);
+            if(Postawione!=Przystanki.Length*2)BraxBuildQuality.Warn("DO POPRAWKI WIATY postawiono "+Postawione);
+            Debug.Log("MISTRZOWIE_WIATY shelters="+Postawione+" BRAXHORN");
+            if(BraxClaudeOsiedle.ZrodlaOsiedla)
+            {
+                var znaki=BraxClaudeOsiedle.DodatkiWiatMM(ChodnikMiasta*K);
+                if(znaki)znaki.SetParent(komplet,true);
+            }
+            return komplet;
+        }
         if (!BraxClaudeOsiedle.ZrodlaOsiedla)
         {
             BraxBuildQuality.Warn("DO POPRAWKI WIATY brak źródeł osiedla (unity-tools/claude/fetch_osiedle.py) - przystanki autobusowe bez wiat");

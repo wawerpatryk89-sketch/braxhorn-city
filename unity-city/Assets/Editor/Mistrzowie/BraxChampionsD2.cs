@@ -295,6 +295,7 @@ public static partial class BraxChampionsD2
         BuildingSigns();Flush("D2 building | 3D letters DWORZEC KOLEJOWO-AUTOBUSOWY, KOLEJ, AUTOBUSY");
         Interior();Flush("D2 building | interior: hall, ticket offices, waiting rooms, WC, +1");
         StationDeck();Flush("D2 railway | station deck, piers, platforms");
+        BraxTransportMM.Terminal(root);
         Canopies();Flush("D2 railway | platform canopies, catenary");
         Track();Flush("D2 railway | track: ballast, sleepers, rails, buffer stops");
         Access();Flush("D2 railway | stairs, escalators, passage under the tracks");

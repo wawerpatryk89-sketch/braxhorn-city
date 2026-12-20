@@ -7,10 +7,10 @@ from audit_metro_network import assess, station_portal_points
 
 
 class MetroCivilNetworkTests(unittest.TestCase):
-    def test_complete_two_track_network_joins_all_five_original_portals(self):
+    def test_complete_two_track_network_joins_all_six_portals(self):
         r=assess()
-        self.assertEqual(r["stationOrder"],["M5","M1","M4","M3","M2"])
-        self.assertEqual(r["tunnelSegments"],6)
+        self.assertEqual(r["stationOrder"],["M6","M5","M1","M4","M3","M2"])
+        self.assertEqual(r["tunnelSegments"],7)
         self.assertEqual(r["twinTracks"],2)
         self.assertEqual(r["railHeads"],4)
         self.assertGreater(r["lineNominalMetres"],1600)
@@ -29,7 +29,7 @@ class MetroCivilNetworkTests(unittest.TestCase):
 
     def test_all_portals_flush_with_original_city_station_dimensions(self):
         r=assess()
-        self.assertEqual(len(r["stations"]),5)
+        self.assertEqual(len(r["stations"]),6)
         for station in r["stations"]:
             self.assertAlmostEqual(station["originalPortalMetres"],140.6,delta=.4)
 

@@ -12,8 +12,6 @@ public static partial class BraxClaudeMetro
     {
         if (UnityEngine.Object.FindAnyObjectByType<BraxCityWorld>())
             throw new InvalidOperationException("Generate the region in its isolated CI scene, not inside an existing city world.");
-        if (!AssetDatabase.LoadAssetAtPath<GameObject>(ModelPociagu))
-            throw new FileNotFoundException("The existing metro_train.glb is required. No procedural replacement.",ModelPociagu);
         if (!BraxMiastoAssety.Model("miasto_silownia_metro","metro_bramka"))
             throw new FileNotFoundException("Existing metro ticket-gate model is required; no replacement gate.");
         W.Wyczysc(); rep = new Raport(); Materialy();
@@ -47,23 +45,12 @@ public static partial class BraxClaudeMetro
             throw new InvalidOperationException("Existing metro gate model did not produce seven complete original gates");
         if(W.Braki.Count>0)throw new InvalidOperationException(string.Join("; ",W.Braki));
         // Source interactions have city-specific mission IDs and promises of departures.
-        // Keep physical ticket gates; defer passengers, services and moving trains.
+        // The MM generator adds the fare controller and rolling stock separately.
         foreach(var a in root.GetComponentsInChildren<BraxPunktAkcji>(true))UnityEngine.Object.DestroyImmediate(a);
         foreach(var a in root.GetComponentsInChildren<BraxSchodyRuchome>(true))a.enabled=true;
         foreach(var a in root.GetComponentsInChildren<BraxSchodyRuchomeJazda>(true))a.enabled=true;
         return root;
     }
-    public static void ChampionsParkedTrain(Transform station)
-    {
-        var source=AssetDatabase.LoadAssetAtPath<GameObject>(ModelPociagu);
-        if(!source)throw new FileNotFoundException("Original city train missing",ModelPociagu);
-        var underground=station.Find("Existing station and open tunnels");
-        if(!underground)throw new InvalidOperationException("Station template structure changed");
-        var train=new GameObject("Parked metro train | original two-car city model").transform;
-        train.SetParent(underground,false);W.Start(train);
-        if(!PociagModel(source,true))throw new InvalidOperationException("Existing train could not be placed; no procedural substitute");
-    }
-
     static Material Premium(string id,string slug,float tile,Color tint)
         => BraxChampionsFoundation.SourceMaterial("metro_"+id,slug,tile,tint);
 

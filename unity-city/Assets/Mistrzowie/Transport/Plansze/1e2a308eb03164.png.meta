@@ -1,0 +1,32 @@
+fileFormatVersion: 2
+guid: 7e00ffbcdf6e5a00aeb6cb44fd3ca984
+TextureImporter:
+  serializedVersion: 12
+  externalObjects: {}
+  mipmaps:
+    enableMipMap: 1
+    sRGBTexture: 1
+  streamingMipmaps: 1
+  maxTextureSize: 1024
+  nPOTScale: 0
+  textureType: 0
+  textureShape: 1
+  isReadable: 0
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 2
+    aniso: 4
+    wrapU: 0
+    wrapV: 0
+    wrapW: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 1024
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 85
+    overridden: 0
+  userData:
+  assetBundleName:
+  assetBundleVariant:

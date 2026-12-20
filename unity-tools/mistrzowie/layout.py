@@ -8,7 +8,7 @@ BUS_STOPS=[('U01',70,240,'z'),('U02',70,500,'z'),('U03',70,845,'z'),('U04',685,9
 import numpy as np
 K=float(np.float32(2.33)/np.float32(1.80))
 PAVING_Y=.16
-# Five accessible station destinations. Keep the original three stations
+# Six accessible station destinations. Keep the original three stations
 # exactly where the successful Champions APK placed them.
 METRO=[
  dict(id='M1',name='DWORZEC',x=400,z=359,axis='x'),
@@ -16,11 +16,20 @@ METRO=[
  dict(id='M3',name='ARENY / HOTELE',x=765,z=800,axis='z'),
  dict(id='M4',name='SPORT ZACHÓD',x=235,z=645,axis='z'),
  dict(id='M5',name='GALERIA WSCHODNIA',x=965,z=245,axis='x'),
+ dict(id='M6',name='PLAŻA / PROMENADA',x=634.38/K,z=-130.2/K,axis='x',reverse=True),
 ]
 # Physically continuous single route, not a claim of operating train service.
-# Platform tangents match all five reused station prefabs; no level crossings.
-# Order in the line: M5 -> M1 -> M4 -> M3 -> M2.
+# Platform tangents match all six reused station prefabs; no level crossings.
+# Order in the line: M6 -> M5 -> M1 -> M4 -> M3 -> M2.
+# Authored return curve. Centre lines are in plan metres, with the track
+# offset applied once by build_infrastructure. Preserve the tangent at M5.
+_m6_z=-130.2/K
+_mid=(245+_m6_z)*.5
+_radius=(245-_m6_z)*.5
 METRO_LINE_WAYPOINTS=[
+ (396,_m6_z),
+ *((1487/K+_radius*np.cos(t),_mid+_radius*np.sin(t))
+   for t in np.linspace(-np.pi/2,np.pi/2,201)),
  # M5 gallery -> M1 dworzec: cross east-west via X800, outside G2, P1,
  # T11 and their ground/basement reservations. Avoid the prior line through
  # the underground casino garage at T11 (x=495,z=465).
@@ -29,9 +38,10 @@ METRO_LINE_WAYPOINTS=[
  # clearance before each actual source metro portal.
  (235,975),(765,975),(765,380),
 ]
-METRO_ROUTE_ORDER=('M5','M1','M4','M3','M2')
+METRO_ROUTE_ORDER=('M6','M5','M1','M4','M3','M2')
 def station_point(m,x,z):
  u,v=(x-22.5)/K,(z-28.5)/K
+ if m.get('reverse'): u,v=-u,-v
  return (m['x']+u,m['z']+v) if m['axis']=='x' else (m['x']-v,m['z']+u)
 ENTRANCE_HOLES=[];ENTRANCE_PATHS=[]
 for m in METRO:
@@ -43,7 +53,11 @@ for m in METRO:
  ENTRANCE_HOLES.append((a,b,w,d));ENTRANCE_PATHS.append((a-3,b-3,w+6,d+6))
  # Connect the new stations to a nearby real street, not a 500m strip of
  # paving through unrelated property reservations.
- if m['id']=='M4':
+ if m['id']=='M6':
+  # The mirrored M6 entrance has its top landing to the east of the opening.
+  # Connect that side directly to the promenade and sidewalk near U14.
+  ENTRANCE_PATHS.append((a+w,-120,3.,33.))
+ elif m['id']=='M4':
   ENTRANCE_PATHS.append((a-1,667,w+2,b-667+4))  # road Z650, north sidewalk
  elif m['id']=='M5':
   ENTRANCE_PATHS.append((a+w-1,b-.5,1113-(a+w-1),d+1))  # road X1130

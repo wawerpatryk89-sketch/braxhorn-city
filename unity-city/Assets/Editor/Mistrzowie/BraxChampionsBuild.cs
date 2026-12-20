@@ -238,7 +238,7 @@ public static class BraxChampionsBuild
             scene=EditorSceneManager.OpenScene(BraxChampionsFoundation.ScenePath,OpenSceneMode.Single);
             if(!BraxChampionsPostep.Zrobiony("infrastruktura"))
             {
-                var d=BraxChampionsInfrastructure.Generate();report.counts=d.counts;
+                var d=BraxChampionsInfrastructure.Generate();report.counts=d.counts;report.trafficEnabled=true;
                 BraxChampionsZasoby.Zwolnij("po infrastrukturze",true);                                   // (2.12, build 71)
                 Physics.SyncTransforms();
                 CheckStations(BraxChampionsInfrastructure.Stations,report);
@@ -293,7 +293,8 @@ public static class BraxChampionsBuild
             scene=EditorSceneManager.OpenScene(BraxChampionsFoundation.ScenePath,OpenSceneMode.Single);
             Physics.SyncTransforms();
             var stations=scene.GetRootGameObjects().SelectMany(o=>o.GetComponentsInChildren<Transform>(true)).Where(t=>t.name.EndsWith("| reused city metro")).ToArray();
-            if(stations.Length!=5)BraxBuildQuality.Issue(new InvalidOperationException("Five saved metro stations required"));
+            if(stations.Length!=6)BraxBuildQuality.Issue(new InvalidOperationException("Six saved metro stations required"));
+            report.trafficEnabled=scene.GetRootGameObjects().SelectMany(t=>t.GetComponentsInChildren<BraxLiniaMM>(true)).Count()==2;
             CheckStations(stations,report);
             if(!skipWalkChecks)CheckExteriorAccess();report.rendererCount=CheckAssets(scene);report.sceneReloadPassed=true;
             // Scene-only integration gate: Arena A1 and Casino T11 MUST both
@@ -342,13 +343,15 @@ public static class BraxChampionsBuild
             }
             string payload=Path.GetFullPath("../mistrzowie-payload");Directory.CreateDirectory(payload+"/Android");
             string graph="Assets/Source/Mistrzowie/Transit.json";
-            // Split scene and source vehicle assets into separate bundles; gameplay traffic is deferred.
+            // The playable meshes and audio follow the scene dependencies. Export the current routes.
+            const string metroRoute="Assets/Mistrzowie/Transport/Dane/BraxRouteMetro.bytes";
+            const string voltRoute="Assets/Mistrzowie/Transport/Dane/BraxRouteVolt.bytes";
             var builds=new[]{new AssetBundleBuild{assetBundleName="mistrzowie_foundation",assetNames=new[]{BraxChampionsFoundation.ScenePath,BraxChampionsExplorer.ScenePath}},
-                new AssetBundleBuild{assetBundleName="mistrzowie_transit_sources",assetNames=new[]{"Assets/Source/Claude/Metro/metro_train.glb",graph}}};
+                new AssetBundleBuild{assetBundleName="mistrzowie_transit_sources",assetNames=new[]{metroRoute,voltRoute,graph}}};
             var manifest=BuildPipeline.BuildAssetBundles(payload+"/Android",builds,BuildAssetBundleOptions.ChunkBasedCompression|BuildAssetBundleOptions.StrictMode,BuildTarget.Android);
             if(!manifest)throw new InvalidOperationException("Android region bundles failed");
             report.checks.Add("Unity Android scene and transit bundles built");
-            AssetDatabase.ExportPackage(new[]{BraxChampionsFoundation.ScenePath,BraxChampionsExplorer.ScenePath,"Assets/Source/Claude/Metro/metro_train.glb",graph,"Assets/Source/Mistrzowie/SignFont-LICENSE.txt"},payload+"/Mistrzowie_Foundation.unitypackage",ExportPackageOptions.IncludeDependencies);
+            AssetDatabase.ExportPackage(new[]{BraxChampionsFoundation.ScenePath,BraxChampionsExplorer.ScenePath,metroRoute,voltRoute,graph,"Assets/Source/Mistrzowie/SignFont-LICENSE.txt"},payload+"/Mistrzowie_Foundation.unitypackage",ExportPackageOptions.IncludeDependencies);
             File.Copy("Assets/Source/Claude/Metro/CREDITS.md",payload+"/METRO_CREDITS.md",true);
             report.status="UNITY_SCENE_AND_ANDROID_BUNDLES_PASS_VISUAL_REVIEW_PENDING";
         }
@@ -864,18 +867,31 @@ public static class BraxChampionsBuild
             var upper=station.InverseTransformPoint(d.gora);var lower=station.InverseTransformPoint(d.dol);
             if(upper.y<=lower.y||upper.x<40||upper.x>90||lower.x<30||lower.x>90)throw new InvalidOperationException("Escalator world endpoints were not rebased: "+station.name);
         }
+        if(!station.GetComponent<BraxMetroStacja>()||!station.Find("Existing station and open tunnels/Hala"))
+            throw new InvalidOperationException("Metro station finish or ticket controller missing: "+station.name);
         if(station.name.StartsWith("M1 "))
         {
-            var train=station.Find("Existing station and open tunnels/Parked metro train | original two-car city model");
-            if(!train||train.Cast<Transform>().Count(t=>t.name.Contains("(model metro_train,"))!=2)throw new InvalidOperationException("Original two-car train missing at M1");
-            foreach(var car in train.Cast<Transform>().Where(t=>t.name.Contains("(model metro_train,")))
+            if(station.GetComponentsInChildren<Transform>(true).Any(t=>t.name.StartsWith("Parked metro train",StringComparison.Ordinal)))
+                throw new InvalidOperationException("Unexpected static train at M1");
+            var lines=station.gameObject.scene.GetRootGameObjects().SelectMany(t=>t.GetComponentsInChildren<BraxLiniaMM>(true)).ToArray();
+            if(lines.Length!=2 || lines.Count(l=>l.metro)!=1)
+                throw new InvalidOperationException("MM needs one metro and one tram controller");
+            foreach(var l in lines)
             {
-                var renderers=car.GetComponentsInChildren<Renderer>(true);
-                if(renderers.Length==0)throw new InvalidOperationException("Empty train: "+car.name);
-                var bounds=renderers[0].bounds;foreach(var r in renderers.Skip(1))bounds.Encapsulate(r.bounds);
-                var size=bounds.size;
-                if(size.y>8f||size.x<12f||size.z>5f)
-                    throw new InvalidOperationException("Train orientation/clearance invalid: "+car.name+" size="+size);
+                var cars=l.parts.Where(p=>p.passenger).ToArray();
+                if(cars.Length!=(l.metro?2:5)||l.stops.Length!=11||l.leaves.Length!=12 ||
+                   l.line.Length<50||l.cues.Any(q=>!q.clip)||l.metro&&l.cues.Count(q=>q.platform)!=10)
+                    throw new InvalidOperationException("Incomplete line, doors or announcements "+l.name);
+                if(l.metro && (l.stops.Count(p=>p.stacja==1)!=2 || l.stops.Any(p=>p.stacja==1 && p.odjazd<=p.przyjazd)))
+                    throw new InvalidOperationException("M1 requires a stop and departure in each direction");
+                foreach(var car in cars)
+                {
+                    var rr=car.node.GetComponentsInChildren<Renderer>(true);
+                    if(rr.Length==0)throw new InvalidOperationException("Missing vehicle body "+car.node.name);
+                    var bounds=rr[0].bounds;foreach(var r in rr.Skip(1))bounds.Encapsulate(r.bounds);
+                    if(bounds.size.y>8f||bounds.size.y<2f||bounds.size.x<(l.metro?12f:5f)||bounds.size.z>5f)
+                        throw new InvalidOperationException("Vehicle orientation/clearance "+car.node.name+" size="+bounds.size);
+                }
             }
         }
     }

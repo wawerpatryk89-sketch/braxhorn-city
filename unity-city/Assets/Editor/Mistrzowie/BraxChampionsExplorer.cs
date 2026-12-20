@@ -78,7 +78,7 @@ public static class BraxChampionsExplorer
             new BraxCityPoint { id="hotel_braxhorn", label="Hotel BRAXHORN — wejście", position=Ground(new Vector3(828,.16f,815)*K) }
         };
         foreach (var station in All<Transform>(scene).Where(t=>t.name.EndsWith("| reused city metro")))
-            points.Add(new BraxCityPoint { id="metro_"+station.name.Substring(0,2), label=station.name.Split('|')[0].Trim(),
+            points.Add(new BraxCityPoint { id="metro_"+station.name.Substring(0,2), label=station.name.Substring(0,station.name.LastIndexOf('|')).Trim(),
                 position=Ground(station.TransformPoint(BraxClaudeMetro.ChampionsWalkingRoute()[0])) });
         BraxChampionsStacjaPaliw.DodajPunkty(scene, points);
         world.points = points.ToArray();
@@ -519,12 +519,12 @@ public static class BraxChampionsExplorer
         }
         if(p.clips.GetClip("Walk")==p.clips.GetClip("Run")) throw new InvalidOperationException("Run must use the real estate run clip.");
         var points=p.cityWorld.points;
-        var expected = new HashSet<string> { "champion_north", "hotel_braxhorn", "metro_M1", "metro_M2", "metro_M3", "metro_M4", "metro_M5" };
+        var expected = new HashSet<string> { "champion_north", "hotel_braxhorn", "metro_M1", "metro_M2", "metro_M3", "metro_M4", "metro_M5", "metro_M6" };
         var stationPoints = new List<BraxCityPoint>();
         BraxChampionsStacjaPaliw.DodajPunkty(scene, stationPoints);
         foreach (var point in stationPoints) expected.Add(point.id);
         if (points == null || points.Length != expected.Count || points.Any(x => x == null) || !expected.SetEquals(points.Select(x => x.id)))
-            throw new InvalidOperationException("Expected unique destinations for arena, hotel, five metro stations and each available petrol station entrance.");
+            throw new InvalidOperationException("Expected unique destinations for arena, hotel, six metro stations and each available petrol station entrance.");
         foreach(var point in points)ClearCapsule(Ground(point.position),p.body);
         if((p.transform.position-p.worldSpawn).sqrMagnitude>.0001f)throw new InvalidOperationException("Reset spawn differs from initial spawn.");
         for(int i=0;i<=20;i++)ClearCapsule(Ground(new Vector3(600,.16f,700+i*.25f)*K),p.body);

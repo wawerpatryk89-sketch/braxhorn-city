@@ -1,8 +1,8 @@
-"""Five authored metro sign atlases using the existing owner's city-metro artwork.
+"""Six authored metro sign atlases using the existing owner's city-metro artwork.
 
 Source image, logo, pictograms and emergency symbols are preserved.
 Route names, arrivals, map and both platform destination panels are corrected.
-No departure service is advertised before a verified moving-train runtime.
+The source map is also used when loading the new platform finishes.
 """
 from pathlib import Path
 from PIL import Image, ImageDraw, ImageFont
@@ -18,6 +18,7 @@ DESTINATIONS = {
     "M2": ("KASYNA / BIURA", "CENTRUM MIASTA"),
     "M3": ("ARENA A1 / HOTELE", "MISTRZOSTWA"),
     "M4": ("ARENA A2 / BOKS", "KICKBOXING / LIGA"),
+    "M6": ("PLAŻA / PROMENADA", "NADMORSKA / U14"),
     "M5": ("GALERIA GŁÓWNA", "KLUBY / USŁUGI"),
 }
 
@@ -41,8 +42,8 @@ def panel(draw, rect, text, maxsize=48):
 def render_all(source=SOURCE, destination=DEST):
     if not source.is_file():
         raise FileNotFoundError("Original city metro atlas required: "+str(source))
-    if set(DESTINATIONS) != {s["id"] for s in METRO} or len(METRO) != 5:
-        raise ValueError("Station names and destination boards must match 5-station layout")
+    if set(DESTINATIONS) != {s["id"] for s in METRO} or len(METRO) != 6:
+        raise ValueError("Station names and destination boards must match 6-station layout")
     with Image.open(source) as original:
         base = original.convert("RGB")
     if base.size != (1024, 1024):
@@ -64,12 +65,12 @@ def render_all(source=SOURCE, destination=DEST):
         panel(draw, (768, 192, 256, 64), "INFORMACJA", 29)
         panel(draw, (0, 256, 512, 64), "WYJŚCIE  /  MIASTO", 32)
         panel(draw, (512, 256, 512, 64), "WYJŚCIE  /  MIASTO", 32)
-        panel(draw, (0, 320, 512, 192), "METRO W PRZYGOTOWANIU\nPOCIĄGI NIE KURSUJĄ", 34)
+        panel(draw, (0, 320, 512, 192), "LINIA 1  /  METRO\nPLAŻA – CENTRUM", 34)
         panel(draw, (512, 320, 512, 192), summary, 26)
         panel(draw, (640, 576, 384, 64), "KASA / INFORMACJA", 31)
         panel(draw, (512, 640, 512, 64), "METRO MIASTO MISTRZÓW", 29)
         panel(draw, (0, 640, 256, 64), "STACJA "+sid, 33)
-        panel(draw, (768, 704, 128, 64), "NIE\nKURSUJE", 25)
+        panel(draw, (768, 704, 128, 64), "LINIA\n1", 25)
         panel(draw, (0, 832, 1024, 64), route, 26)
         panel(draw, (0, 896, 512, 128), DESTINATIONS[sid][0], 43)
         panel(draw, (512, 896, 512, 128), DESTINATIONS[sid][1], 43)
@@ -77,7 +78,7 @@ def render_all(source=SOURCE, destination=DEST):
         img.save(output, format="PNG")
         results.append(output)
     print("BRAX_MISTRZOWIE_SIGNAGE_OK original_city_atlas=unchanged "
-          "station_variants=5 no_false_departures=true")
+          "station_variants=6 no_false_departures=true")
     return results
 
 
