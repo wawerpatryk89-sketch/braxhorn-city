@@ -25,14 +25,18 @@ public static class BraxChampionsPostacie
         var root = new GameObject("MIASTO MISTRZÓW | postacie (w kasynie)").transform;
         var rnd = new System.Random(1211);
         int kasyno = 0;
-        // KASYNO WAWER T11 (plot centre 495/465, no rotation): the hall x -37.8..37.8, z -27.8..27.6, twelve gold columns at
-        // x +-14.1/+-28.2, z -14/0/14 - four lanes between the column rows, the two girls in blouses twice each
-        float[] salaZ = { -21f, -7f, 7f, 21f };
+        // T11 V15. Clear strips in the measured hall, stopping short of the machines and the VIP walls.
+        float[] salaZ = { -16.65f, -9.65f, 8.75f, 11.05f };
+        float[] halfWidth = { 19f, 18f, 16f, 17f };
         for (int k = 0; k < salaZ.Length; k++)
         {
             int m = k % 2;                                                 // chodzi_czerwona_bluzka / chodzi_niebieska_bluzka
             var trasa = new List<Vector3>();
-            for (int i = 0; i <= 12; i++) trasa.Add(Grunt(new Vector3(495f - 33f + i * 5.5f, 0f, 465f + salaZ[k] + (i % 2 == 0 ? 0f : .5f)), 3f));
+            for (int i = 0; i <= 12; i++)
+            {
+                float localX = Mathf.Lerp(-halfWidth[k], halfWidth[k], i / 12f);
+                trasa.Add(Grunt(new Vector3(495f + localX, 0f, 465f + salaZ[k]), 3f));
+            }
             if (Chodzaca(root, Chodzace[m], Wzrost[m] + (k >= 2 ? .02f : 0f), trasa.ToArray(), rnd, "kasyno")) kasyno++;
         }
         Debug.Log("MISTRZOWIE_POSTACIE kasyno=" + kasyno + " plaża=0 stojące=0 paczka=" + Paczka);

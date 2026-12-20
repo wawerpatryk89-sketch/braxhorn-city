@@ -7,6 +7,12 @@ import tempfile
 from install_owner_media import PACKS, open_pack, sha256
 
 PACKAGES = {
+    'braxhorn-mistrzowie-wawer-obsada-20261220': (
+        'Assets/Editor/Mistrzowie/Wawer/Zespol/', 'Assets/Mistrzowie/Wawer/Zespol/'),
+    'braxhorn-mistrzowie-wawer-v15-20261220': (
+        'Assets/Editor/Mistrzowie/Wawer/Modele/', 'Assets/Editor/Mistrzowie/Apex16/Modele/',
+        'Assets/Editor/Mistrzowie/Wymiana/Model/', 'Assets/Editor/Mistrzowie/BarWawer/Model/',
+        'Assets/Mistrzowie/BarWawer/', 'Assets/Mistrzowie/Wawer/Resources/Wawer/'),
     'braxhorn-mistrzowie-fauna-20261217': ('Assets/Source/Mistrzowie/Fauna/',),
     'braxhorn-mistrzowie-wawer-biuro-1712': ('Assets/WawerSalon/',),
     'braxhorn-mistrzowie-areny-tv-1712': ('Assets/Source/Mistrzowie/Sedziowie/', 'Assets/Source/Mistrzowie/KameryAren/'),

@@ -1,0 +1,151 @@
+{
+  "source": "BRAXHORN • Kasyno Wawer V15, rozmieszczenie MM127. Urządzenia 01–09, K01, Cocktail Bar V3, wystrój i audio.",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Editor/Mistrzowie/Apex16/Modele/09.bytes": "20100ad0a2436d9a98326547b6b51d309a4523fabfea98e87c3581ec279e187d",
+    "Assets/Editor/Mistrzowie/Apex16/Modele/09_00.jpg": "c09d5818659687e8c26b53abdf9aee22f58f78ea55267977141b4796c83dbacc",
+    "Assets/Editor/Mistrzowie/Apex16/Modele/09_01.jpg": "d514ef922175b239b190f36a409de77ee305d1a8559814b58ad9e3a263a5c272",
+    "Assets/Editor/Mistrzowie/BarWawer/Model/BarB01.bytes": "1d1db7d4d8f68b6f0c0da976486ddcc56f2e599442fd89b2ef623b968b7b02a9",
+    "Assets/Editor/Mistrzowie/BarWawer/Model/Bruno.jpg": "4e86f06106c7a1b820df1f179ed03d9aa5517bf22e9a16ffedebc04e03821b20",
+    "Assets/Editor/Mistrzowie/BarWawer/Model/L1.bytes": "d8d5d44f5f7585827988283ea987fc50e4d9e9679aa8d4c997c77533ec3af052",
+    "Assets/Editor/Mistrzowie/BarWawer/Model/L2.bytes": "c5480eb4e0e3c89c1e487cdc83529339e5e44db2f7b8d1c7206198ab6b676f37",
+    "Assets/Editor/Mistrzowie/BarWawer/Model/Leon.jpg": "cc1fb4e34e21249731c7e51f3cb07c4498a7cd84fc7feded30ae78574c4863ff",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/01.bytes": "20395d66edb6b29403a50362470311b01ac53b3ae22352867d7f5ef0619b6766",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/01_00.jpg": "587eb86d9be043d2863bf5a4d47ad8708262b509da651f8c5e29a3ee90d14798",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/01_01.jpg": "f59e93a6450eeebaa0450ef81c9555147f0273283ecbb8d890dae942db0eb6d2",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/02.bytes": "b7b2a51be72933c9191e49ba6ec5db710bbc9f69a6201709b96be78d3845a956",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/02_00.jpg": "937e2888b2b54023cceb9a97ae94eb27e5671025f1ac6d5809993e4f4a73fd1f",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/02_01.jpg": "6a68c0fed50c7374e40e09afb48d141726c71df4d83ce7419f56bd59cead5b25",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/02_02.jpg": "469053eec11f345fed1aa8af840ccb42b5328404ba7e5263a1338c32e4525081",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/02_03.jpg": "f8b006eb6d3b0a586fb2fd2736c314841a002e986e3297c997ca797236b6c1f1",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/03.bytes": "205484429f6ae0fafb523d8fbbcd1369d860fa830342599a72983861afd2a118",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/04.bytes": "d7322f437b63790498e6450b3d5b8f4f07723c5b735f316ab531a9e51518410e",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/04_00.jpg": "278b58e85300abff037acc52129b8582bf9dc7cf7aa3a0db3ad5baa9955505d8",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/04_01.jpg": "1121083bbc8ed1cec9598b0bcbce6f1de6e2f40ec367c16ccef5dcc3b7c789b3",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/05.bytes": "567f927e336ef45564bcc9b7d679d90217ba0ddbde6f4555c92b3545c6b15b4a",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/05_00.jpg": "2e6f1a906e4b7bde256435a138802ed0fd22c571f2e0d2128a5c3df61b62e4fd",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/06.bytes": "e1c4e77367eaecced74b79cd3a79a21accac5bdc6a2421546697af3a9d5cf5c7",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/07.bytes": "aa2925a4cac1c54d9ed7a3d1f2802024c77385f3f502724802c238f9cd3fd4f7",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/08.bytes": "a36c4f847b847a6fcd563a2ed03d33cb863404375423c53a4e481e08457adecf",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/08_00.jpg": "fe177d726389030791f174a59dff54df88284b9a9d8b5e1bc954f3cec29a1f9c",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/08_01.jpg": "a0c495e37fdda9ee4303b65b12157786f319ce5e0369c6b2b364d55c23fec609",
+    "Assets/Editor/Mistrzowie/Wawer/Modele/Sala.bytes": "f9e072e06f996c7343bb33d69d2085480538b92450d05edf5db13df157ada267",
+    "Assets/Editor/Mistrzowie/Wymiana/Model/K01.bytes": "182efe3868bab4b829d8503aa700087c76ad5b60560271c906cbfce9e483231f",
+    "Assets/Editor/Mistrzowie/Wymiana/Model/K01_2.jpg": "c40bcf8ec12e75951fa06ff744c3242b899d96972f145da4ecad8ef7451f1853",
+    "Assets/Editor/Mistrzowie/Wymiana/Model/K01_3.jpg": "a2356b3c176f9138a65936bbb9e52415edaef578671a37c240f6614d3127b87b",
+    "Assets/Editor/Mistrzowie/Wymiana/Model/K01_4.jpg": "fc468e1729ce7f6fc1dbc8d819021683f3b7706c12d1dc3b803593c0b5adca7f",
+    "Assets/Mistrzowie/BarWawer/Bruno.wav": "5322381472f111619220be105c48c1d67cd7bf19c56db06dc0c233ee189b5e62",
+    "Assets/Mistrzowie/BarWawer/Leon.wav": "ad831f5f8cb44ec4d64017737520ba49d14c3d0d749a2debdde94d8f57c68a89",
+    "Assets/Mistrzowie/BarWawer/Szklo.wav": "9f71e7270e0faaf731cbd5b59646cf3fcf706df18e2fb1b572a9c3bcba954da4",
+    "Assets/Mistrzowie/Wawer/Resources/Wawer/GrandDerby.wav": "354d2b345a62b141306ca273c7876b9dce8fe894b54f04c4b903fcacbe671257"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "sha256": "b0642fb92a80e486e079bb4606f5144f98a2af89f0e3ffeed6f3fcda50ea0bf3",
+      "size": 2880000
+    },
+    {
+      "name": "part-001.cms",
+      "sha256": "e459d8b4ad795f35762e778bb22095a510b13107b6cb4000327c4eb3e72a80be",
+      "size": 2880000
+    },
+    {
+      "name": "part-002.cms",
+      "sha256": "08ea08bb1da48e78f0253d88da9254317456f9a0e140bf34882e4601cc0cdbae",
+      "size": 2880000
+    },
+    {
+      "name": "part-003.cms",
+      "sha256": "fed384782ad9d4040dd7f26c8c036f35dc2083ea216afbf98294ca42c349e898",
+      "size": 2880000
+    },
+    {
+      "name": "part-004.cms",
+      "sha256": "a170e47e6e246c30f2ec0a2669f95955b71feb0e6afd9fc3942e6b323c703db7",
+      "size": 2880000
+    },
+    {
+      "name": "part-005.cms",
+      "sha256": "92518fffac89137a1ebd1374a1514acd0faefd922993b8b2b12aa520ca525e57",
+      "size": 2880000
+    },
+    {
+      "name": "part-006.cms",
+      "sha256": "8fa28e7599e0d4c8ee420505714d9b510d95694ec7d112ca88fb05b3f763bdb9",
+      "size": 2880000
+    },
+    {
+      "name": "part-007.cms",
+      "sha256": "132814fcb594736e3ec22500167a1d05ae28d3ce46507d151449d773dec9a061",
+      "size": 2880000
+    },
+    {
+      "name": "part-008.cms",
+      "sha256": "5b5584b667a863f4aa7c4c50f3392c34399e84a707a00c28300175b0d3a4b224",
+      "size": 2880000
+    },
+    {
+      "name": "part-009.cms",
+      "sha256": "3e4bbdeb8edcfa85ffc42ea9c99d2e4e69ea5e3232eb7a2669cb350042310dbe",
+      "size": 2880000
+    },
+    {
+      "name": "part-010.cms",
+      "sha256": "2c43cbc1daff17fd21b46cf1631c7aaee41bedaeb727db993d9225714444ec8b",
+      "size": 2880000
+    },
+    {
+      "name": "part-011.cms",
+      "sha256": "c0340feeb73ab404eae1e0a58e80a148a5c0569a460843378525b1efa9d4f8ee",
+      "size": 2880000
+    },
+    {
+      "name": "part-012.cms",
+      "sha256": "0672fb7e524291f04cd06ef8883d4de817249f8c653212a15b558c59df7533b5",
+      "size": 2880000
+    },
+    {
+      "name": "part-013.cms",
+      "sha256": "5d12918257d144f3dde4492fe6e02b485db5367d08368d0f5e1b70196b6a0ed6",
+      "size": 2880000
+    },
+    {
+      "name": "part-014.cms",
+      "sha256": "fd6a357fbb06bb2ddde56aab11da76954b74c5e8bafb48138b356884c92008d1",
+      "size": 2880000
+    },
+    {
+      "name": "part-015.cms",
+      "sha256": "0718dee57891f0b853d21c23952cd9c85ee6b45cb2e038bc31e4afac0eb79668",
+      "size": 2880000
+    },
+    {
+      "name": "part-016.cms",
+      "sha256": "baba9e949f8d479e2f12b10c897cf7857fae78e06542885043255a5d6b0b86a7",
+      "size": 2880000
+    },
+    {
+      "name": "part-017.cms",
+      "sha256": "2bef24ab22acc1a41ad6a64f4ca2a404e476d5da7b1bd1d87de9fc7a08854831",
+      "size": 2880000
+    },
+    {
+      "name": "part-018.cms",
+      "sha256": "35cd817aa09dfc327b9c8d6b3a47e52225c204c86a10d93cb23d874c400923d7",
+      "size": 2880000
+    },
+    {
+      "name": "part-019.cms",
+      "sha256": "c993d470bf325346a29c2778e73e7193710e16b98c25b9f151ea79cc15d42847",
+      "size": 2880000
+    },
+    {
+      "name": "part-020.cms",
+      "sha256": "e533a79a440465b4b32fea0caf5bda34312034774cb3d0408ae02a87766cf7ba",
+      "size": 250421
+    }
+  ],
+  "tarSha256": "2a80f9dbf88381db030b316d77d3cf0b479b9e0d47c46a9476c2c73748e98713",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

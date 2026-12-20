@@ -98,7 +98,10 @@ public sealed class BraxChampionsStanowisko : MonoBehaviour
             if (!w.seat || !Zywa(w.gra) || w.gra is IBraxStanowiskoBezKredytu || w.gra is IBraxStanowiskoGotowka) continue;
             var d = w.seat.transform.position - p;
             if (d.y >= PietroNad || d.y <= -PietroPod || d.x * d.x + d.z * d.z > r * r) continue;
-            (w.gra is BraxChampionsAutomaty ? automaty : stoly).Add(w.seat.transform.position);
+            if (w.gra is Braxhorn.Wawer.WawerStation station && station.kind <= 2)
+                automaty.Add(w.seat.transform.position);
+            else
+                (w.gra is BraxChampionsAutomaty ? automaty : stoly).Add(w.seat.transform.position);
         }
     }
     /// <summary>WSTAŃ: the player stands up and walks on.</summary>

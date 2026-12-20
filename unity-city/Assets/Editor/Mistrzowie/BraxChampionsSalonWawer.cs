@@ -88,7 +88,7 @@ public static partial class BraxChampionsKasynoSprzet
                 sofa.name = "T11 | loża gości";
                 foreach (float x in new[] { -.78f,0f,.78f })
                     W.Siedzisko(spot + rot * new Vector3(x,.46f,.12f), rot * Vector3.forward,"LOŻA KASYNA");
-                if (!PrivateModel(g,"WAWER_Marble_Table","STOLIK WAWER",spot + rot * new Vector3(0f,Mathf.Abs(spot.x)>30f ? .004f : 0f,1.63f),yaw,1.25f,out var table))
+                if (!PrivateModel(g,"WAWER_Marble_Table","STOLIK WAWER",spot + rot * new Vector3(0f,Mathf.Abs(spot.x)>30f ? .004f : 0f,1.63f + .20f / (2.33f / 1.80f)),yaw,1.25f,out var table))
                     throw new InvalidDataException("T11 | WAWER_Marble_Table");
                 SalonWidok(sofa.transform,.028f);
                 SalonWidok(table.transform,.028f);

@@ -29,6 +29,8 @@ public static partial class BraxChampionsKasynoSprzet
         Przygotuj(); BlackjackMaterialy();
         var b = k.body; SalonVipModele = 0;
 
+        // In Unity this space belongs to V15 River Six 07-03. Only the standalone old preview needs these tables.
+#if !UNITY_EDITOR
         // ---- the high-limit tables against the west wall, their players to the room; the floor's games at their own stakes
         int bj = k.blackjack.Count, bk = k.bakarat.Count;
         Blackjack(k, new Vector3(x0 + 1.2f, y, 21.3f), 90f);
@@ -36,6 +38,7 @@ public static partial class BraxChampionsKasynoSprzet
         if (k.blackjack.Count == bj + 1) { k.blackjack[bj].stawka = VipBlackjack; k.blackjack[bj].nazwa = "BLACKJACK VIP"; Etykiety(k.blackjack[bj].siedziska, "BLACKJACK VIP"); }
         if (k.bakarat.Count == bk + 1) { k.bakarat[bk].stawka = VipBakarat; k.bakarat[bk].nazwa = "BAKARAT VIP"; Etykiety(k.bakarat[bk].siedziska, "BAKARAT VIP"); }
 
+#endif
         // ---- the bar on the rear wall
         float bx = -30.0f, bz = z1;                                                     // the back bar's back on the wall
         // Owner 13.12: the WHOLE liquor cabinet slides; no stationary collision or bottles left in the doorway.
@@ -129,7 +132,7 @@ public static partial class BraxChampionsKasynoSprzet
         Liny(k, new[] { new Vector3(ox, fl, drzwiZ1 + .35f), new Vector3(ox + .9f, fl, drzwiZ1 + .35f), new Vector3(ox + 1.6f, fl, drzwiZ1 - .15f) });
         W.Obsada("hostessa salonu VIP", new Vector3(ox + 1.1f, fl, drzwiZ1 + .85f), 90f);
 
-        Debug.Log("KASYNO_SALON_VIP " + k.nazwa + " tables=BLACKJACK_VIP(" + VipBlackjack + ")+BAKARAT_VIP(" + VipBakarat + ") bar=4_stools bottles=" + butelki +
+        Debug.Log("KASYNO_SALON_VIP " + k.nazwa + " bar=4_stools bottles=" + butelki +
             " lounge=sofa+2_armchairs coins_in_vitrine=" + monety + " sign=" + (SzyldyWlasciciela ? "owner" : "drawn") + " models=" + SalonVipModele);
     }
 

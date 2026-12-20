@@ -1,0 +1,81 @@
+{
+  "team": [
+    {
+      "person": "Marta",
+      "role": "Recepcja",
+      "at": {
+        "x": -8.953613,
+        "y": 0.216309,
+        "z": -20.500397
+      },
+      "question": "Dzień dobry. Gdzie jest szatnia?",
+      "answer": "Dzień dobry. Po prawej stronie, tuż przed kasami."
+    },
+    {
+      "person": "Adam",
+      "role": "Ochrona",
+      "at": {
+        "x": 2.71936,
+        "y": 0.22867,
+        "z": -21.58197
+      },
+      "question": "Którędy do wyjścia?",
+      "answer": "Tędy, przez podwójne drzwi. Miłego wieczoru."
+    },
+    {
+      "person": "Filip",
+      "role": "Szatnia",
+      "at": {
+        "x": 8.841675,
+        "y": 0.216309,
+        "z": -21.396576
+      },
+      "question": "Mogę zostawić płaszcz?",
+      "answer": "Oczywiście. Proszę zachować numerek do odbioru."
+    },
+    {
+      "person": "Iga",
+      "role": "Kasa 1",
+      "at": {
+        "x": 12.298737,
+        "y": 0.22867,
+        "z": -22.331299
+      },
+      "question": "Gdzie wymienię żetony?",
+      "answer": "U mnie albo w jednym z automatów obok."
+    },
+    {
+      "person": "Joanna",
+      "role": "Kasa 2",
+      "at": {
+        "x": 13.797455,
+        "y": 0.22867,
+        "z": -22.331299
+      },
+      "question": "Poproszę o potwierdzenie.",
+      "answer": "Już drukuję. Proszę chwilkę zaczekać."
+    },
+    {
+      "person": "Nadia",
+      "role": "Kasa 3",
+      "at": {
+        "x": 15.296173,
+        "y": 0.22867,
+        "z": -22.331299
+      },
+      "question": "Które okienko jest wolne?",
+      "answer": "Zapraszam tutaj, do trzeciego okienka."
+    },
+    {
+      "person": "Lena",
+      "role": "Salon VIP",
+      "at": {
+        "x": -23.546722,
+        "y": 0.22867,
+        "z": 22.452362
+      },
+      "question": "Czy tu jest salon dla gości?",
+      "answer": "Tak, zapraszam. Stół jest po lewej, a bar w głębi."
+    }
+  ]
+}

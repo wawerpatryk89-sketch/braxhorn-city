@@ -9,8 +9,7 @@ using W = BraxWnetrzaKit;
 // The podium was an EMPTY box: a lobby whose back wall carried a painted "portal", and boards behind every window.
 // Now the lobby opens through a real 6 x 4.5 m portal into the casino hall: one 75 x 52 m room, 12.8 m high: black marble
 // floor with a field of red marble tiles, a cream coffered ceiling with light lines around the roof lantern, twelve polished
-// gold columns, six ring chandeliers, a lit rear wall; since 16.11 128 working machines of five games in banks and on four
-// carousels, four roulettes.
+// gold columns, six ring chandeliers, a lit rear wall; the Wawer V15 public floor and private areas.
 // Every window now looks into this real room. Built in nominal metres with the interior kit, scaled by K once.
 public static partial class BraxChampionsCasinoT11
 {
@@ -210,25 +209,21 @@ public static partial class BraxChampionsCasinoT11
             foreach(float z in new[]{-14f,0f,14f})
                 RingChandelier(gold,led,new Vector3(x,HallCeiling,z),z==0f?1.25f:1.0f);
 
-            // ---- the slot machines, working (owner 16.11 18:22: "tak samo tam to wyposażymy ... kasynowawer - dwie roboty w
-            // jednym"): the SKY KASYNO's machines (BraxChampionsKasynoSprzet / BraxChampionsAutomaty). Two double banks in each
-            // wing, between the column lines (x 14.1 / 28.2) under the chandeliers, eight a row back to back with their stools,
-            // mechanical and screen machines in turn in the six themes of the owner's strips (19:13 "co druga różnego typu"), on
-            // the red marble; the linked jackpot board hangs over each bank. The middle under the lantern stays for the tables.
-            // 16.11 20:28 ("możesz zrobić więcej ... albo lepiej rozstawić ... różne gry w automatach ... pokaż, jak się robi
-            // luksus"): five games (BraxChampionsAutomatyGry) - the classic, the video, VIDEO POKER, KENO, KOŁO MISTRZÓW - every
-            // neighbour another game; in each wing the two long banks, a short bank before and behind them, and under the front
-            // and the back chandelier a CAROUSEL of eight round a lacquered drum with the owner's toppers on its crown (the KOŁO
-            // carousels to the entrance, the poker / keno ones at the back): 128 machines
+            // MM127 V15 only replaces the public gaming floor here. Keep service windows and both private areas.
+            // The standalone legacy preview has no Unity asset importer.
+#if UNITY_EDITOR
+            BraxChampionsFoundation.Optional("T11 Wawer V15",()=>WawerHallV15.Install(g));
+#endif
             int slots=0,roulettes=0,carousels=0,obsluga=0,blackjacks=0,bakarats=0,holdems=0,vipStoly=0;
             BraxChampionsFoundation.Optional("T11 slot machines",()=>
             {
                 var body=new BraxChampionsMeshBatch();
                 var kas=BraxChampionsKasynoSprzet.Zacznij(g,body,"KASYNO WAWER");
+                float fl=HallFloor+.016f;
+#if !UNITY_EDITOR
                 int start=0;const int Mech=BraxChampionsAutomatyGry.Mech,Video=BraxChampionsAutomatyGry.Video,Poker=BraxChampionsAutomatyGry.Poker,
                     Keno=BraxChampionsAutomatyGry.Keno,Kolo=BraxChampionsAutomatyGry.Kolo;
                 var dlugie=new[]{Mech,Video,Kolo,Poker,Mech,Video,Kolo,Keno};var krotkie=new[]{Video,Keno,Kolo,Poker};
-                float fl=HallFloor+.016f;
                 foreach(float x in new[]{-24.5f,-19.5f,19.5f,24.5f})BraxChampionsKasynoSprzet.Bank(kas,new Vector3(x,fl,0f),90f,8,start++,HallCeiling,dlugie);
                 foreach(float x in new[]{-22.0f,22.0f})foreach(float z in new[]{-8.0f,8.0f})
                     BraxChampionsKasynoSprzet.Bank(kas,new Vector3(x,fl,z),0f,4,start++,HallCeiling,krotkie);
@@ -238,6 +233,7 @@ public static partial class BraxChampionsCasinoT11
                     BraxChampionsKasynoSprzet.Karuzela(kas,new Vector3(x,fl,14f),8,new[]{Poker,Keno},x<0f?0:1,2.95f);
                 }
                 carousels=kas.karuzele;
+#endif
                 // the entrance (owner 20:29 "porządna recepcja, konkretna, na maksa ... szatnia"), as the real luxury casinos: the
                 // security arches between brass posts with red velvet ropes in the portal, the RECEPCJA (the players club desk,
                 // the back wall with the owner's logo) left, the SZATNIA right, the KASA beyond it; his RULETKA sign over the pit
@@ -248,8 +244,9 @@ public static partial class BraxChampionsCasinoT11
                 BraxChampionsKasynoSprzet.Recepcja(kas,new Vector3(-8.0f,fl,-20.5f),90f,4.0f,true);
                 BraxChampionsKasynoSprzet.Szatnia(kas,new Vector3(8.0f,fl,-20.5f),-90f,3.6f,2,true);
                 BraxChampionsKasynoSprzet.Kasa(kas,new Vector3(13.8f,fl,-21.4f),0f,3);
-                BraxChampionsKasynoSprzet.SzyldWiszacy(kas,new Vector3(0f,6.0f,0f),BraxChampionsKasynoSprzet.ArkRuletka,2.6f,HallCeiling);
                 obsluga=kas.punkty.Count;
+#if !UNITY_EDITOR
+                BraxChampionsKasynoSprzet.SzyldWiszacy(kas,new Vector3(0f,6.0f,0f),BraxChampionsKasynoSprzet.ArkRuletka,2.6f,HallCeiling);
                 // the roulette pit under the lantern (owner 19:13 "ruletki prawdziwe"): four European tables, the croupiers in the
                 // middle, the players facing out
                 foreach(float rx in new[]{-4.0f,4.0f})foreach(float rz in new[]{-4.5f,4.5f})
@@ -283,6 +280,7 @@ public static partial class BraxChampionsCasinoT11
                     BraxChampionsKasynoSprzet.SzyldWiszacy(kas,new Vector3(px,4.6f,15.1f),BraxChampionsKasynoSprzet.ArkPoker,1.5f,HallCeiling);
                 }
                 holdems=kas.holdem.Count;
+#endif
                 // the SALON VIP in the rear west corner: its walls (SalonVipSciany), then its high-limit tables and furniture
                 BraxChampionsFoundation.Optional("T11 salon VIP",()=>
                 {
@@ -303,19 +301,21 @@ public static partial class BraxChampionsCasinoT11
             BraxChampionsFoundation.Optional("T11 nagłośnienie narożne",()=>BraxChampionsKasynoSprzet.SalonNaglosnienie(g));
             BraxChampionsFoundation.Optional("T11 loże gości",()=>BraxChampionsKasynoSprzet.SalonLoze(g,HallFloor));
             if(obsluga!=5)BraxBuildQuality.Warn("DO POPRAWKI T11_CASINO_HALL service points "+obsluga+"/5 (reception, cloakroom, three cashier windows)");
+#if !UNITY_EDITOR
             if(slots!=128||carousels!=4)BraxBuildQuality.Warn("DO POPRAWKI T11_CASINO_HALL slot machines "+slots+"/128 carousels "+carousels+"/4");
             if(roulettes!=4)BraxBuildQuality.Warn("DO POPRAWKI T11_CASINO_HALL roulettes "+roulettes+"/4");
             if(blackjacks!=2)BraxBuildQuality.Warn("DO POPRAWKI T11_CASINO_HALL blackjack tables "+blackjacks+"/2");
             if(bakarats!=2)BraxBuildQuality.Warn("DO POPRAWKI T11_CASINO_HALL baccarat tables "+bakarats+"/2");
             if(holdems!=2)BraxBuildQuality.Warn("DO POPRAWKI T11_CASINO_HALL Casino Hold'em tables "+holdems+"/2");
             if(vipStoly!=2)BraxBuildQuality.Warn("DO POPRAWKI T11_CASINO_HALL SALON VIP high-limit tables "+vipStoly+"/2 (blackjack, baccarat)");
+#endif
 
             // ---- light: six warm vertex lamps (no shadows) ----
             foreach(float x in new[]{-21.15f,21.15f})
             foreach(float z in new[]{-14f,0f,14f})
                 W.Lampa("T11 hall chandelier warm light",new Vector3(x,9.2f,z),1.5f,24f*K,new Color(1f,.88f,.66f));
             Debug.Log("T11_CASINO_HALL open=true portal=6x4.5 floor=black_marble+red_marble_tiles_3m_gold_joints ceiling=cream_coffered_"+HallCeiling+
-                " columns="+columns+"_polished_gold chandeliers=6 lights=6_vertex slots="+slots+"_working carousels="+carousels+" roulettes="+roulettes+"_working scale=K_once");
+                " columns="+columns+"_polished_gold chandeliers=6 lights=6_vertex scale=K_once");
         }
         catch { W.Wyczysc(); UnityEngine.Object.DestroyImmediate(g.gameObject); throw; }
         W.Zapisz("mistrzowie_t11_casino_hall");

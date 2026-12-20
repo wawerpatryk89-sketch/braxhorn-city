@@ -8,6 +8,8 @@ public sealed class BraxSeat : MonoBehaviour
     public static readonly List<BraxSeat> All = new List<BraxSeat>();
     public string label = "SOFA";
     public bool lie;
+    // Optional, only for seats with a designated approach. Other regions keep their usual seat distance.
+    public Transform approach;
     public float hipsAboveRoot = .95f;    // wysokość bioder nad stopami w pozie stojącej (model Braxa)
     public float surfaceY;                // wysokość siedziska / materaca (świat)
     BraxGymPlayer rider; Vector3 before; Quaternion beforeRot;
@@ -18,7 +20,23 @@ public sealed class BraxSeat : MonoBehaviour
     public static BraxSeat Nearest(Vector3 p, float max)
     {
         BraxSeat best = null; float bd = max;
-        foreach (var s in All) { if (!s || s.rider) continue; var d = s.transform.position - p; d.y = 0; if (d.magnitude < bd) { bd = d.magnitude; best = s; } }
+        foreach (var s in All)
+        {
+            if (!s || s.rider) continue;
+            var d = s.transform.position - p;
+            d.y = 0;
+            float distance = d.magnitude;
+            if (distance >= max) continue;
+            if (s.approach)
+            {
+                var a = s.approach.position - p;
+                if (Mathf.Abs(a.y) > 1.1f) continue;
+                a.y = 0;
+                // At Grand Derby the access aisles are exactly halfway between adjacent seats.
+                if (a.sqrMagnitude < .45f * .45f) distance = a.magnitude - .45f;
+            }
+            if (distance < bd) { bd = distance; best = s; }
+        }
         return best;
     }
 

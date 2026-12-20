@@ -1,0 +1,115 @@
+{
+  "source": "BRAXHORN • Wawer V15, siedem postaci, identyfikatory, ruch, mimika i dialogi demonstracyjne z MM127.",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Editor/Mistrzowie/Wawer/Zespol/Team0.bytes": "dcbd8f1e6a9d6dd00075c83dfab64a33d4b61c44225c13fee66a8b34051bf25a",
+    "Assets/Editor/Mistrzowie/Wawer/Zespol/Team1.bytes": "26f5749263e3cf21f531920c31cdb671e17b59074237d06505a5ae75d9daee0b",
+    "Assets/Editor/Mistrzowie/Wawer/Zespol/Team2.bytes": "5e6deaac34b87409ee989dfffe601aef357971d29e4879a0bcdee5463e2b46d0",
+    "Assets/Editor/Mistrzowie/Wawer/Zespol/Team3.bytes": "d0adb4e728178388baef7bc45c957240f956c19ff45875a5a0bbddb86dd2013f",
+    "Assets/Editor/Mistrzowie/Wawer/Zespol/Team4.bytes": "763fb005d6bd1d0f334f2e27f41b97302a0eca2bc6d8127a178536f309939943",
+    "Assets/Editor/Mistrzowie/Wawer/Zespol/Team5.bytes": "ad5f9ebb5a5cf82b24b091a6140232b80a518aaeadf3e3cd7cb140d81d9df365",
+    "Assets/Editor/Mistrzowie/Wawer/Zespol/Team6.bytes": "fe0ca8dc9172a03ed07ed110edc1290c558736aad8fae8e18ec9c9e9b3ca2a3a",
+    "Assets/Mistrzowie/Wawer/Zespol/A0.wav": "a4d4ab7acdd9ac0837e45a4d3297358bba79926db820205a18ec5c4a48f1e670",
+    "Assets/Mistrzowie/Wawer/Zespol/A1.wav": "a9b6fecf97f667ca7ee953e0b934a8580476b1049bcc345748eae8560fb83443",
+    "Assets/Mistrzowie/Wawer/Zespol/A2.wav": "7cc19db04af17deff4875e5b8e6bcbaca0e66475105fe5372ff3be827c41f447",
+    "Assets/Mistrzowie/Wawer/Zespol/A3.wav": "574bd37e2a9d02a8dec15e87b03d4a7b15089a92d54523df653afb8c38c5bb7c",
+    "Assets/Mistrzowie/Wawer/Zespol/A4.wav": "fe1d843826092fcd1c6de7728306dbf2d19f31eb72253ecc3661e35682388321",
+    "Assets/Mistrzowie/Wawer/Zespol/A5.wav": "6e942fd3eb55d26ba86fa430a3935a47de6cf66f60edd30b96c88074217ef7ce",
+    "Assets/Mistrzowie/Wawer/Zespol/A6.wav": "15aff4d8daa86ebadbe834a3df99d80f4a6d7fc48093c0e9cd7b16ac8e05dee0",
+    "Assets/Mistrzowie/Wawer/Zespol/F0.png": "eef1aa8d9af73126badce693915b2b11d4ae5b075ffc005df582d523190ab045",
+    "Assets/Mistrzowie/Wawer/Zespol/F1.png": "7d60c0c910644a6235282cd55f51956ffc536379e54244f9450eab827875f14e",
+    "Assets/Mistrzowie/Wawer/Zespol/F2.png": "8919df3a68951315eb8c0b79583eecf838713da0a3b707446aac54dfaf7261ec",
+    "Assets/Mistrzowie/Wawer/Zespol/F3.png": "b03b667148c1fb2b3ed8b42a2661c93cebd1d2d8a03de545fd0cb21f879a4887",
+    "Assets/Mistrzowie/Wawer/Zespol/F4.png": "927359c82e602ee274fe64142b2a8e1c7f5877017544dc7ac441ce472992a0fc",
+    "Assets/Mistrzowie/Wawer/Zespol/F5.png": "246db4774eda33041c186307911fc59f067243b3224c44772d1249ea51f9388e",
+    "Assets/Mistrzowie/Wawer/Zespol/F6.png": "f17f70be707a9d03f11732ef925569ad167163a483c2bd7b2ef56254df7cf744",
+    "Assets/Mistrzowie/Wawer/Zespol/Q0.wav": "95575462831f6f066d353212a0f33fc85bc41a50797d29a46a0fee678466083e",
+    "Assets/Mistrzowie/Wawer/Zespol/Q1.wav": "7426f54adbb15ecef2c5ff22ecad6bb4002f32ebf0c5fe655e3f3132de9790f1",
+    "Assets/Mistrzowie/Wawer/Zespol/Q2.wav": "59cdfa23c3b9d04c8a0bb5207684b652a6a4e2db7c5d19f2fed6b2c6544b01a3",
+    "Assets/Mistrzowie/Wawer/Zespol/Q3.wav": "225f90ff91447a33a69886571aa2bc63db19dabb748b5298cfede79bb6ab096b",
+    "Assets/Mistrzowie/Wawer/Zespol/Q4.wav": "7d59a66baf9d44203c1e7e50ab05b7492399b549c7c30b595e20edaa5986e430",
+    "Assets/Mistrzowie/Wawer/Zespol/Q5.wav": "94ce12ead4db411b42cdc34579471dc6888295cfdb9403ce3064c76080284814",
+    "Assets/Mistrzowie/Wawer/Zespol/Q6.wav": "ce7a98c7d15722d747455760d49c6d6397706acb58767b2c990d17763db95403",
+    "Assets/Mistrzowie/Wawer/Zespol/T0.png": "90befba118c998cb7ac6ca9483d47a5ea198dc043707f330bc524c6acf5ab6c6",
+    "Assets/Mistrzowie/Wawer/Zespol/T1.png": "3b7f38417dd092634f71d40d268bceda01e2fa0f751673c865128f9d894888d3",
+    "Assets/Mistrzowie/Wawer/Zespol/T2.png": "dfe899e3791f96b54198c44dedff54cc9ac89724b786ea17122f79579e4b4986",
+    "Assets/Mistrzowie/Wawer/Zespol/T3.png": "b46f16d0ebbe63b6229d14da967c56f1d88a66710cc4791cd2ff2056a57f71ce",
+    "Assets/Mistrzowie/Wawer/Zespol/T4.png": "95e8560233ab1d515818096ce0084c852aeb07787cec99111bed6bf84e78aed2",
+    "Assets/Mistrzowie/Wawer/Zespol/T5.png": "7d98c79c6ca4a1bfee63b8fcfbb10e9f612f1ce50a12c6541b6073aa715e96ef",
+    "Assets/Mistrzowie/Wawer/Zespol/T6.png": "ce1c34a7e64e0cde48266cff365dd1ded2b109294d7832dd7e0d40df85514979"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "sha256": "bba04f76135a49538fe383e5655cc4902824c5741b11c7e5005ab3afeac8acfd",
+      "size": 2880000
+    },
+    {
+      "name": "part-001.cms",
+      "sha256": "8f00dec086dca800bbc1530400cd1d071f3746c9c4571b42c5a95a639f6f1e4c",
+      "size": 2880000
+    },
+    {
+      "name": "part-002.cms",
+      "sha256": "c27262edcba080f9cb019f73ce614c7385ddc7c49c898933200120717306719a",
+      "size": 2880000
+    },
+    {
+      "name": "part-003.cms",
+      "sha256": "db84c2f0a0f18adb45280ac400a68dcc3fd550b864483aeb028403bd44919897",
+      "size": 2880000
+    },
+    {
+      "name": "part-004.cms",
+      "sha256": "345d8313df99f3b55798503ca869cdb9d3daf5dd30d5a51c0a9996960c2f837a",
+      "size": 2880000
+    },
+    {
+      "name": "part-005.cms",
+      "sha256": "b2555cca801f65470b254736aa260834e324937f7d7a6499793916ecc7d647f0",
+      "size": 2880000
+    },
+    {
+      "name": "part-006.cms",
+      "sha256": "7afa53c4b7481126fe7ab88d8a7e278bad44297236c2fee3f56b0f9a54d71a04",
+      "size": 2880000
+    },
+    {
+      "name": "part-007.cms",
+      "sha256": "fd05bcd762beccadecb4a03c93ff73ac8ee0465e219c8aecc4a0ae8ba7b40f33",
+      "size": 2880000
+    },
+    {
+      "name": "part-008.cms",
+      "sha256": "acc96df596a0bb3176362e096c1e445e14e9acf464c1e645792d096024cde183",
+      "size": 2880000
+    },
+    {
+      "name": "part-009.cms",
+      "sha256": "2704763adf38f17ff0209f49c00e021bf03e18ab63d3494a818a301ad45e19cf",
+      "size": 2880000
+    },
+    {
+      "name": "part-010.cms",
+      "sha256": "7e2ff98f81bf7733d46aca02695645a7e224ed9046e30b230d73214d81be5c37",
+      "size": 2880000
+    },
+    {
+      "name": "part-011.cms",
+      "sha256": "f14b05b88e4cf4bdfe8b58dd8f7463d6abce425b46571c24057fa64b9db2989f",
+      "size": 2880000
+    },
+    {
+      "name": "part-012.cms",
+      "sha256": "ac02a2b2f7e800b88ee115a1f9577d3713c9b36e29ceb89dc81659e1dfca22c1",
+      "size": 2880000
+    },
+    {
+      "name": "part-013.cms",
+      "sha256": "caaba047bceb6c3deb44061a147171320b67b55a17d919fb3dc1787f38859723",
+      "size": 1406821
+    }
+  ],
+  "tarSha256": "8269666f6e4733978c287c2eaddf106aee26b936fe7a87ee4fe5cdd925832ade",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}
