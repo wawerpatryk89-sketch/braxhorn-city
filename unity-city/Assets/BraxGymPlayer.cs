@@ -20,6 +20,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     public BraxCityWorld cityWorld;
     public Vector3 worldSpawn=new Vector3(1.5f,.08f,2.8f);
     public int trainingHits;
+    public bool DzwiekMMA => soundEnabled;
     public BraxVessel vessel;   // pojazd wodny, na którym siedzi gracz (BraxVessel.Board)
     public BraxSeat seat;       // sofa / ławka / hoker / łóżko (BraxSeat.Use)
     [NonSerialized] public Braxhorn.Riva.BraxRivaRide rivaRide;

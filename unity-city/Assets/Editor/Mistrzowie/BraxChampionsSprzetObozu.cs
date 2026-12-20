@@ -7,8 +7,7 @@ using UnityEditor;
 using UnityEngine;
 using Object = UnityEngine.Object;
 
-// BIEŻNIA I ROWEREK Z OBOZU w salach bokserskich (właściciel 7.12 22:13: "w obozie jest bieżnia i rowerek tam jeszcze wstaw.
-// Tylko ... ta bieżnia ma funkcjonować, normalnie tablica się wyświetlać, wszystko").
+// Niezależne wyposażenie treningowe bez przypisania do konkretnej sali.
 //
 // To części "treadmill" i "exercise_bike" oryginalnego gym_environment.fbx właściciela z jego atlasem - ten sam plik co w
 // Obozie (SHA-256 sprawdzane), pobierany w CI z prywatnego szkicu wydania (unity-tools/mistrzowie/silownia_wlasciciela.py),
@@ -28,8 +27,6 @@ public static class BraxChampionsSprzetObozu
     public const string Ekran = "Assets/Mistrzowie/BraxhornTreadmillScreen.jpg";                          // zatwierdzona grafika monitora (z Obozu)
     public const string Bieznia = "treadmill", Rower = "exercise_bike";
     const string Mat = "Assets/PlayableGenerated/Mistrzowie/Materials";
-    // sala bokserska, współrzędne Osiedla: wolne pole między ringiem (x do 89) a matą przed lustrem (x od 102.6), przodem do lustra
-    public const float BiezniaX = 97f, BiezniaZ = 65.2f, RowerX = 97f, RowerZ = 68.4f, PodlogaSali = .06f;
     public static int Postawione, Dzialajace;
     static Material atlas, wzorTekstury, wzorKoloru;
     static bool? zgodny;
@@ -180,17 +177,15 @@ public static class BraxChampionsSprzetObozu
         return true;
     }
 
-    /// <summary>Bieżnia i rowerek w sali: sala = korzeń przeniesionej części (obrót wokół pionu, przesunięcie jak NaSwiat).</summary>
-    public static void DoSali(Transform sala, Vector3 przesuniecie, float obrot, string nazwa)
+    /// <summary>Położenie sprzętu i kierunek określa projekt pomieszczenia.</summary>
+    public static void UstawSprzet(Transform sala, Vector3 bieznia, Vector3 rower, Vector3 doLustra, string nazwa)
     {
         if (!Zrodla) { BraxBuildQuality.Warn("DO POPRAWKI SPRZET_OBOZU " + nazwa + ": brak oryginalnego modelu siłowni właściciela (unity-tools/mistrzowie/silownia_wlasciciela.py nie pobrał) - bez bieżni i rowerka, bez zamienników"); return; }
         if (!Oryginal()) { BraxBuildQuality.Warn("DO POPRAWKI SPRZET_OBOZU " + nazwa + ": gym_environment.fbx nie jest zmierzonym oryginałem (SHA-256) - nie stawiam"); return; }
-        Vector3 Swiat(float x, float z) { var w = BraxClaudeOsiedle.NaSwiat(x, z, obrot, przesuniecie); return new Vector3(w.x, przesuniecie.y + PodlogaSali, w.y); }
-        var doLustra = Quaternion.Euler(0f, obrot, 0f) * Vector3.right;                          // +x Osiedla: ściana z lustrem
         float obrotCzesci = 0f;
         try
         {
-            var spod = Swiat(BiezniaX, BiezniaZ);
+            var spod = bieznia;
             var b = Postaw(sala, Bieznia, spod, "Bieżnia (z Obozu)", out var filtry); Postawione++;
             if (!Zmierz(filtry, out var tasma, out var monitor, out var przod))
                 BraxBuildQuality.Warn("DO POPRAWKI SPRZET_OBOZU " + nazwa + ": nie zmierzono " + (tasma == null ? "taśmy" : "monitora") + " bieżni - stoi, ale nie działa");
@@ -206,7 +201,7 @@ public static class BraxChampionsSprzetObozu
         catch (Exception e) { BraxBuildQuality.Warn("DO POPRAWKI SPRZET_OBOZU " + nazwa + " bieżnia: " + e.Message); }
         try
         {
-            var spod = Swiat(RowerX, RowerZ);
+            var spod = rower;
             var r = Postaw(sala, Rower, spod, "Rowerek stacjonarny (z Obozu)", out var filtry); Postawione++;
             r.RotateAround(Obrys(filtry).center, Vector3.up, obrotCzesci); NaPodloge(r, filtry, spod);
         }

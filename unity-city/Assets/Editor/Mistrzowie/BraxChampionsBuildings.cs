@@ -182,7 +182,7 @@ public static class BraxChampionsBuildings
         BraxChampionsPostep.Krok("szpital i komisariat policji R1 z parkingami (Z935, strona południowa)",()=>BraxChampionsSzpitalPolicja.Zbuduj(null));
         // Owner 7.12 ("Na środku tam daje arenę tą drugą", "trochę bardziej premium"; 18:03 "2 salki bokserskie ... Jedną gdzieś
         // w drugim końcu miasta"): the estate's octagon hall as Arena 2 (plot A2) and its boxing hall twice, new shells
-        BraxChampionsPostep.Krok("Arena 2 i dwie sale bokserskie z osiedla (A2; X1130; Z70)",()=>BraxChampionsHale.Zbuduj(null));
+        BraxChampionsPostep.Krok("Arena 2, klub bokserski X1130 i Akademia MMA Z70",()=>BraxChampionsHale.Zbuduj(null));
         // Owner 1.12.2026 03:56 (his plan and board, "dyskotekę rób"): the discotheque PULS, 40 x 32 m on three levels, at the
         // corner of roads Z70 / X800 east of the aquapark (layout.PULS_SITE)
         // (not in the world until it is finished: BraxChampionsPuls.WSwiecie with layout.PULS_W_SWIECIE)

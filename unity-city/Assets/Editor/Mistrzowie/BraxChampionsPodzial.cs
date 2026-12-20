@@ -99,7 +99,7 @@ public static class BraxChampionsPodzial
         // 7.12 the estate's fight hall as Arena 2 and its boxing hall twice (BraxChampionsHale)
         Strefa("Mistrzowie_Arena_2", "MIASTO MISTRZÓW | ARENA 2", 180f, 320f, 90000),
         Strefa("Mistrzowie_Sala_Bokserska_1", "MIASTO MISTRZÓW | SALA BOKSERSKA 1", 150f, 280f, 70000),
-        Strefa("Mistrzowie_Sala_Bokserska_2", "MIASTO MISTRZÓW | SALA BOKSERSKA 2", 150f, 280f, 70000),
+        Strefa("Mistrzowie_Akademia_MMA", "MIASTO MISTRZÓW | AKADEMIA MMA", 150f, 280f, 70000),
         Strefa("Mistrzowie_Osiedle_Polnoc", "MIASTO MISTRZÓW | OSIEDLE PÓŁNOC", 150f, 280f, 60000),
         Strefa("Mistrzowie_Dom_Polnoc_01", "MIASTO MISTRZÓW | DOM PÓŁNOC 01 ", 90f, 170f, 15000),
         Strefa("Mistrzowie_Dom_Polnoc_02", "MIASTO MISTRZÓW | DOM PÓŁNOC 02 ", 90f, 170f, 15000),

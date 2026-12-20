@@ -9,7 +9,7 @@ using O = BraxClaudeOsiedle;
 
 public static partial class BraxClaudeOsiedle
 {
-    // Lokalna geometria HALA_BOKS1. Wspólny HalaParking nadal obsługuje Arenę 2 i BOKS2.
+    // Lokalna geometria HALA_BOKS1. Akademia MMA zawiera własny parking.
     public static Transform ParkingHaliBoks1()
     {
         return CzescDlaMiasta(H.NazwaBoks1 + " | HALA_BOKS1", H.PrzesuniecieBoks1, 90f, () =>

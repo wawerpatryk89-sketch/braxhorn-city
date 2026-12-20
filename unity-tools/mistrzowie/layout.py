@@ -393,12 +393,12 @@ ARENA2_REPLACES=('A2',)
 BOKS_PLAC=6.0
 _w,_d=_hala_plac(BOKS_PLAC)
 BOKS1_Z=765.0;BOKS1_SITE=(1113.0-_d/K,BOKS1_Z-_w/2/K,_d/K,_w/K)          # on X1130's west sidewalk, doors east
-BOKS2_X=235.0;BOKS2_SITE=(BOKS2_X-_w/2/K,53.0-_d/K,_w/K,_d/K)            # on Z70's south sidewalk, doors north
-HALE_SITES=[ARENA2_SITE,ARENA2_ALEJA,BOKS1_SITE,BOKS2_SITE]
+MMA_X=235.0;MMA_SITE=(MMA_X-_w/2/K,53.0-_d/K,_w/K,_d/K)            # on Z70's south sidewalk, doors north
+HALE_SITES=[ARENA2_SITE,ARENA2_ALEJA,BOKS1_SITE,MMA_SITE]
 MOUTH_CUTS=MOUTH_CUTS+HALE_SITES
 
 # Owner 7.12 21:51 ("Dlaczego do hali nie ma podjazdu ani parkingu? To trzeba zrobić."): a car park along one side of each
-# A2 and BOKS2 (23.2 Unity units, 8.6 central lane) and a street mouth across the sidewalk into its lane - Arena 2 from
+# A2 and MMA (23.2 Unity units, 8.6 central lane) and a street mouth across the sidewalk into its lane - Arena 2 from
 # Z330's north kerb by a 6 m road west of the avenue (east of plot T19; clear of the petrol station's mouths), boxing hall 1 from X1130's
 # west kerb, boxing hall 2 from Z70's south kerb. Must match the C# (BraxChampionsHale.Parking* / *Wjazd* / DrogaAreny;
 # test_hale_z_osiedla_20261207.py).
@@ -410,14 +410,14 @@ ARENA2_WJAZD_X=ARENA2_PARKING[0]+_pw/2
 ARENA2_DROGA=(ARENA2_WJAZD_X-_ph,347.0,2*_ph,ARENA2_SITE[1]-347.0)
 BOKS1_PARKING=(BOKS1_SITE[0],BOKS1_SITE[1]-_b1pw,BOKS1_SITE[2],_b1pw)
 BOKS1_WJAZD_Z=BOKS1_PARKING[1]+_b1pw/2
-BOKS2_PARKING=(BOKS2_SITE[0]+BOKS2_SITE[2],BOKS2_SITE[1],_pw,BOKS2_SITE[3])
-BOKS2_WJAZD_X=BOKS2_PARKING[0]+_pw/2
-HALE_STRIPS=[(ARENA2_WJAZD_X-_ph,340.0,2*_ph,7.0),(1113.0,BOKS1_WJAZD_Z-_b1ph,7.0,2*_b1ph),(BOKS2_WJAZD_X-_ph,53.0,2*_ph,7.0)]
+MMA_PARKING=(MMA_SITE[0]+MMA_SITE[2],MMA_SITE[1],_pw,MMA_SITE[3])
+MMA_WJAZD_X=MMA_PARKING[0]+_pw/2
+HALE_STRIPS=[(ARENA2_WJAZD_X-_ph,340.0,2*_ph,7.0),(1113.0,BOKS1_WJAZD_Z-_b1ph,7.0,2*_b1ph),(MMA_WJAZD_X-_ph,53.0,2*_ph,7.0)]
 _m1,_c1=_mouth('HALA_ARENA2',ARENA2_WJAZD_X-_ph,ARENA2_WJAZD_X+_ph,340.0,1)
-_m3,_c3=_mouth('HALA_BOKS2',BOKS2_WJAZD_X-_ph,BOKS2_WJAZD_X+_ph,60.0,-1)
+_m3,_c3=_mouth('HALA_MMA',MMA_WJAZD_X-_ph,MMA_WJAZD_X+_ph,60.0,-1)
 _m2=('HALA_BOKS1',1120.0,BOKS1_WJAZD_Z-_b1ph-DRIVE_MOUTH_R,1120.0,BOKS1_WJAZD_Z+_b1ph+DRIVE_MOUTH_R)
 _c2=[(1120.0-DRIVE_MOUTH_R,BOKS1_WJAZD_Z-_b1ph-DRIVE_MOUTH_R,DRIVE_MOUTH_R,DRIVE_MOUTH_R),(1120.0-DRIVE_MOUTH_R,BOKS1_WJAZD_Z+_b1ph,DRIVE_MOUTH_R,DRIVE_MOUTH_R)]
-HALE_PARKINGI=[ARENA2_PARKING,ARENA2_DROGA,BOKS1_PARKING,BOKS2_PARKING]
+HALE_PARKINGI=[ARENA2_PARKING,ARENA2_DROGA,BOKS1_PARKING,MMA_PARKING]
 HALE_MOUTHS=[_m1,_m2,_m3];HALE_CORNERS=_c1+_c2+_c3
 DRIVE_MOUTHS=DRIVE_MOUTHS+HALE_MOUTHS
 MOUTH_CUTS=MOUTH_CUTS+HALE_PARKINGI+HALE_STRIPS+HALE_CORNERS

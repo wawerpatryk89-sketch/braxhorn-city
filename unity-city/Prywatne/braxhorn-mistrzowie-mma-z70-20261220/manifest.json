@@ -1,0 +1,163 @@
+{
+  "source": "BRAXHORN • Akademia MMA 4.2, Z70, model, obsada, 37 kwestii i 8 efektów.",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Mistrzowie/MMA/BRAXHORN.bxmma": "49f18d9ee4ca90d021b480132ed9ff497010c88591fbd6567ff0cfd86c055ec9",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/00.wav": "821e9ee7a8fd4636a51f0ee157e01e7e7a3169c26e6ac94bba4383f50b8947c3",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/01.wav": "62ce3e3e9caecc23d067c09280cc22d197f2fc3eb5d504011b9828f4bf905847",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/02.wav": "2abc9d458baeab84deeaf962771e31927bec8c6e0a39d064d8eb9c448d3202b0",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/03.wav": "73191d5a0f12e8aa46e91f45a4592398ef84157c1d49a87a047f0e84208dcee4",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/04.wav": "954649b7fa4000c8ca2970489607a3fbc4b1a0ff469be8e055dbc8e4ee8932a4",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/05.wav": "9a2b0111220d997679c314fdb55f4c101c665a481aa34e9d70078b1232655f3f",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/06.wav": "d31733dc43c052c9a18c248168e9d80666df5b756a49dfeba1801a597132193f",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/10.wav": "3b16e64ea3d61d3a300d7d7809ee57bb9165fa172edc241c1a009d767b8fd0ec",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/11.wav": "65fedbbc3350ccc82158e4afb167fe3eb5d7157eba3550a0be7a6896b7590c66",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/12.wav": "ae2e035722939e06e3f66123e5312abff6ed1048e305dfc9b41686e419823c80",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/13.wav": "5ef4c25363e9cf0a24fea10f44c9220c44cc6d733868544d6ef76d37b70c49ed",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/20.wav": "f5362d4593e1825f2bc355f4432a9caa641370495312b5064e60a803a42ed988",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/21.wav": "2b7cf34116e8655b371d981741a75d7a1bbbb56f7ec507ab2b1e0dd2a57d6d36",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/22.wav": "fc5cb18a6e7da91a82ab795b50e247f68e51c1baf76acb4c9c09b570ceb0e807",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/23.wav": "fbb8e04c20593aee2072d1dd6845394fda4860f3e1ae89188896eb0f59955372",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/24.wav": "2ab62fbd5c6fb10bc4c7feff8a4563afd25f78737c43a968bf6bb1075d6b9508",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/30.wav": "802d243cf4044cd85167ac8b4a502422842b50478e59b67db0ac419affbe4926",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/31.wav": "16d4cc12133ccf93e0b7f8c645d5400d05193b00f6eb2eba29d68ff082eea5f1",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/32.wav": "86f1541726c5772e78a4dbcab5d7f8b1c12a894ecc97e88fa45f46559e528e7d",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/40.wav": "61dabdd2c9928815bc5b71e446220a1cfa41c2cedb1f4f0dafb4227dbdb89006",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/41.wav": "0a61d2cdd4084187b783d814ae89ff58b8bb1abc8b5adb5a4ed1bd00b5102cb8",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/42.wav": "17348c0879b4b678615fa651744af085da0be13e4e1294b79c291847416306ba",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/50.wav": "f05bc26a7c7ea19b6b93802a956a1f19f2fc048dba456b27d6407e66d758068a",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/51.wav": "3347ab0f582119f9bcea5988e424104d2233c79860fecedf410cf395be706c26",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/52.wav": "670caf85926e06b9c6aebd71b756e20221e23a93eef5f4bc68973f37e6070bb8",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/60.wav": "aef07b6f7231df58caff8d5b874f3db67acca5e0f4472c3080ade9d4eca87660",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/61.wav": "9d5be1c0ecc64f56adca2c297973a5b0ae580e21d7066301c8997dcd68675d18",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/62.wav": "2d10721e57ade6a483f0a1fa555575b3a8be06fbb5bf44850fe622ebdce6c352",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/70.wav": "9f96c8127387efa58535e21392a03124014bd075ccf481e397622a7040518846",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/71.wav": "9faf2da8fc5dfc4179f54e385da88635d5d9ccbca21b7a1075305cf1c45d0827",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/72.wav": "28973e1673fe9bb0c0c53e16ab510f35250491dba811ed0e7001cb0a6159a127",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/80.wav": "fbafd2fe7bbcf0c578ac62c76d47bea02af3bcd70d7c909d3870a5aef993f74a",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/81.wav": "e6ecc78f8f8284b98be619b87a864abf27554b693362a5c9cbaeb2e4e3b2c75e",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/82.wav": "36b17cd74d69251002887bba377b1f298210e4b5bf24775dc1f7e629f894db96",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/90.wav": "9f0c1ec09530bc22aeb72dd7a391210ee7f2e2ff788d9ea379524678db7a5ed4",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/91.wav": "17153ad0c3d7df942630be1ac4c97bc3d381d87e2a436901bb13ccf5944df633",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/92.wav": "7da0a02a72d54d723b80a6a7592a8e51834fe7012922039b65eebb915d539387",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/body.wav": "9b92e7a0069a3ad30848b666b64f0c6cf021647df08a6e08a0b0de1625d0bc46",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/dialogue.json": "53b583dc9c5b8aeac7812908597d974efd3ec641bb23600d2fb019dcb1e787c9",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/dodge.wav": "0694906721c6a27a351fc6ef9d0711ced73fe3fb0111dd357f523fa044b13398",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/glove.wav": "d3655b5c46ecde9d9d7c0f26b0be741070d9b50118881403ec07b640bd0eda37",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/guard.wav": "9d3d3a6cb0de7932c2ceacf9b0f76c64558fcdc422c05593a2d3b8d967c82bb2",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/jab.wav": "dd7b80e8e1a339373896e0679039df740b022c840f6e235934e542c4cbea6eca",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/kick.wav": "70968a46112dd0f0176471a93d125ef6a86040d91bb879c1eb0ba4bac8530f82",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/leather.wav": "37be4fbf9cd70ac041856f652a58fc6f2a449d664306dc244ac1e84490e0fc4a",
+    "Assets/Mistrzowie/MMA/Resources/BraxMMA/mat.wav": "c1852cae580e7f4ffb532fd1bc7c1b2636e6fd7fea6e8840fa5301a18dcab3b1",
+    "Assets/Mistrzowie/MMA/Zespol.bytes": "eac2bb107607e86e77f2cccfd0bc324d032668880330c47ce60de18a86278ff1"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "sha256": "2e1ca144e6505301ca2242ed0c80e9faa4a13a66d97d129273e5588222c8f609",
+      "size": 2880000
+    },
+    {
+      "name": "part-001.cms",
+      "sha256": "a351d71fd8dfc8990ec343754a5c1690d777e0e441d74caa03b925e44ef71398",
+      "size": 2880000
+    },
+    {
+      "name": "part-002.cms",
+      "sha256": "cd46976b1d5c1fe5757ee284f50f42172360ad15f713b1d2ac3556aa3111ada7",
+      "size": 2880000
+    },
+    {
+      "name": "part-003.cms",
+      "sha256": "01412f975a212de709ce6b3e97c72feb9184895b6791ff5e57217776eec1fc22",
+      "size": 2880000
+    },
+    {
+      "name": "part-004.cms",
+      "sha256": "e832c02d2ef54e9f2ade326d2609026cc374eca706f1e85fb18f392bfb8289fb",
+      "size": 2880000
+    },
+    {
+      "name": "part-005.cms",
+      "sha256": "f43fb053d9711fcf0ad1458de933d1784b19a75b2c051e7332c3c9c73ee0f495",
+      "size": 2880000
+    },
+    {
+      "name": "part-006.cms",
+      "sha256": "77fd4892c287d7ea760bb579655683cd99946cc2b1e3acff7e5b107c6c9fd362",
+      "size": 2880000
+    },
+    {
+      "name": "part-007.cms",
+      "sha256": "fee051a26c777459d2917af7517277a57a57f9bc681278529502b1e24f3f63ae",
+      "size": 2880000
+    },
+    {
+      "name": "part-008.cms",
+      "sha256": "bd82b6b61ec4cedccd2cb5ea16893eaf5e9de3c9620d3113d182d4ef4ab3282c",
+      "size": 2880000
+    },
+    {
+      "name": "part-009.cms",
+      "sha256": "3059d0cc2b3bd22077028d1bbf5a1dc2c9045ed614e4861e8c1cdce2a73f8edb",
+      "size": 2880000
+    },
+    {
+      "name": "part-010.cms",
+      "sha256": "52de324fe42968ade93304125842bfa34163853e2bac5f3c8a76f5dbc71200f6",
+      "size": 2880000
+    },
+    {
+      "name": "part-011.cms",
+      "sha256": "26284a0367f5d2a261792acded1956a70ecc79d70d67aa5bff61fab90a573f16",
+      "size": 2880000
+    },
+    {
+      "name": "part-012.cms",
+      "sha256": "86d98e174148aa5436704b0f3cebc140a90b68e0d46487ced141dc35f287347b",
+      "size": 2880000
+    },
+    {
+      "name": "part-013.cms",
+      "sha256": "89fda5c7c67c43a5cd21d6e3328031dd18e9593cc2af43cba3b2796a68679a2e",
+      "size": 2880000
+    },
+    {
+      "name": "part-014.cms",
+      "sha256": "1a088d885f7daef8956f435f0469fbdc551023bb4e1c771f09a18950c4792187",
+      "size": 2880000
+    },
+    {
+      "name": "part-015.cms",
+      "sha256": "8ba13d67b998ab43ae7bdfc55ee8c60ff7c83f2b58c071221b104972859fd52a",
+      "size": 2880000
+    },
+    {
+      "name": "part-016.cms",
+      "sha256": "37e92a44fcbab376387d089a67d15e97711a15ada826b94aa426ba043dfa67f7",
+      "size": 2880000
+    },
+    {
+      "name": "part-017.cms",
+      "sha256": "545d34bd451050a20306944961eef68474a4dee69b886d7ef15efe06e87f4ecf",
+      "size": 2880000
+    },
+    {
+      "name": "part-018.cms",
+      "sha256": "29a2f8d23ab7401f10d1f2a3ba2022ed8f997844f99fb6dadda3e6408c8a873b",
+      "size": 2880000
+    },
+    {
+      "name": "part-019.cms",
+      "sha256": "34e61823f79034ce54d43e3580bc4e86dc1b5a7a2ad8ebd7edb60ae1b9963469",
+      "size": 2880000
+    },
+    {
+      "name": "part-020.cms",
+      "sha256": "5cd38e28d66c729d4282790aa15f50a35cd35a78be2618bebd41c71c709f1ecf",
+      "size": 547989
+    }
+  ],
+  "tarSha256": "4e5df4dfe2e74e6be45db5c367d530e330972b1cd07d8a6897aff4351a644291",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

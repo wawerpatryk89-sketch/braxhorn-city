@@ -132,25 +132,11 @@ class Bieznia(unittest.TestCase):
         for path in ("Mistrzowie/BraxChampionsBieznia.cs.meta", "Editor/Mistrzowie/BraxChampionsSprzetObozu.cs.meta"):
             self.assertRegex(text(ASSETS / path), r"guid: [0-9a-f]{32}\n")
 
-    def test_both_stand_on_free_floor_in_each_boxing_hall(self):
-        self.assertIn("if (!arena) BraxChampionsSprzetObozu.DoSali(g, przesuniecie, obrot, nazwa);", self.hale)
-        bx, bz, rx, rz = (const(self.bud, n) for n in ("BiezniaX", "BiezniaZ", "RowerX", "RowerZ"))
-        self.assertEqual(const(self.bud, "PodlogaSali"), .06)
-        self.assertIn("const float X0 = 66.18f, X1 = 105.82f, Z0 = 49.18f, Z1 = 78.82f, yF = .06f, yC = 6.8f;", self.boks)
-        self.assertIn("const float rx = 86f, rz = 63f, rh = .9f, h = 3f, hl = 2.7f;", self.boks)   # the ring: x 83..89
-        self.assertIn("const float sx0 = 96f, sz1 = 61f, pz = 54.45f, px = 100.95f, CY = 3.0f;", self.boks)   # the locker room: up to z 61
-        self.assertIn("Top(Plain(\"mata gumowa siłowni\", new Color(.05f, .05f, .055f), .15f), X1 - 3.2f, X1 - .05f, 63.5f, 70.5f, yF + .01f);", self.boks)
-        pol_dl, pol_szer = 1.6, .7                                            # half of a treadmill 2.4 x 1.1 m of the world, to be safe
-        for x, z in ((bx, bz), (rx, rz)):
-            self.assertGreater(x - pol_dl, 89 + 1.5)                           # 1.5 m clear of the ring
-            self.assertLess(x + pol_dl, 105.82 - 3.2)                          # short of the mat before the mirror
-            self.assertGreater(z - pol_szer, 61.06 + 1.2)                      # clear of the locker room's wall
-            self.assertLess(z + pol_szer, 78.82 - 1.5)
-        self.assertGreater(abs(bz - rz), 2 * pol_szer + 1.0)                   # a metre between the two
-        # facing the mirror (the estate's +x), turned with the hall
-        self.assertIn("var doLustra = Quaternion.Euler(0f, obrot, 0f) * Vector3.right;", self.bud)
-        self.assertIn("obrotCzesci = Vector3.SignedAngle(przod, doLustra, Vector3.up);", self.bud)
-
+    def test_no_second_set_of_camp_equipment_in_blender_gyms(self):
+        self.assertIn("BraxBoks1Montaz.Wstaw(parent)", self.hale)
+        self.assertIn("BraxMmaImporter.Postaw(parent, NazwaMma, WejscieMma)", self.hale)
+        self.assertNotIn("BraxChampionsSprzetObozu.DoSali(", self.hale)
+        self.assertNotIn("SalaBokserska(", self.hale)
 
 if __name__ == "__main__":
     unittest.main()

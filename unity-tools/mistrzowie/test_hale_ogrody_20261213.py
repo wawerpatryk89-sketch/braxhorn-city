@@ -69,13 +69,12 @@ def fragment(r, cuts):
 
 class TestHaleOgrody(unittest.TestCase):
     def test_real_maps_not_plain(self):
-        self.assertLess(HALE.index("HalaTekstury(arena);"), HALE.index("HalaSkorupa(arena, napis, front);"))
-        code = HALE.split("static void HalaTekstura(")[1].split("static void HalaTekstury(")[0]
-        for file in ("normal.jpg", "ao.jpg", "mg.png", "albedo.jpg"):
-            self.assertLess(code.index(file), code.index("Pbr(nazwa"))
-        for prop in ("mat.mainTexture", "_BumpMap", "_MetallicGlossMap", "_OcclusionMap"):
-            self.assertLess(code.index(prop), code.index("HaleTekstur++"))
-        self.assertIn('if (skora && skora.GetTexture("_BumpMap")) HaleTekstur++;', HALE)
+        code = (Path(__file__).resolve().parents[2] / "unity-city/Assets/Editor/Mistrzowie/BraxArena2Blender.cs").read_text(encoding="utf-8")
+        self.assertIn("BraxArena2Blender.Wstaw(root", HALE)
+        self.assertIn('m.mainTexture=Mapa(plik+"_Color.jpg")',code)
+        self.assertIn('m.SetTexture("_BumpMap",Mapa(plik+"_NormalGL.jpg"))',code)
+        self.assertIn('m.SetTexture("_MetallicGlossMap",Mapa(plik+"_Mask.png"))',code)
+        self.assertNotIn("HalaSkorupa(",HALE)
 
     def test_original_estate_unchanged(self):
         self.assertIn("bool ogrodMiasta = przenosinyDoMiasta && forSale && !swap;", VILLA)

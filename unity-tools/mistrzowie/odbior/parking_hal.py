@@ -13,7 +13,7 @@ def metry(n):
 pitch = metry("ParkingMiejsce")
 assert pitch-.10/L.K >= 1.5*1.95003
 depth = metry("ParkingGleb")
-for tag,site,expected,approach in [('A2',L.ARENA2_PARKING,34, L.ARENA2_DROGA[3]),('BOKS2',L.BOKS2_PARKING,18,0.)]:
+for tag,site,expected,approach in [('A2',L.ARENA2_PARKING,34, L.ARENA2_DROGA[3]),('MMA',L.MMA_PARKING,18,0.)]:
     W,D = site[2:]
     assert abs(W-2*depth-metry('ParkingJezdnia')) < 1e-5
     n = int((D-2/L.K)//pitch)

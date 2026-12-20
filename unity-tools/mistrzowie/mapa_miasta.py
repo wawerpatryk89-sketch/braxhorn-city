@@ -86,7 +86,7 @@ ZBUDOWANE = [
     ("BOKS 1", (1066.0, 1108.0, 749.0, 803.0), (1064.0, 1113.0, 746.28927, 806.28927), "BraxBoks1Montaz (sala bokserska, dwa ringi)"),
     ("P", (191.7768, 209.6996, 447.2747, 504.2876), None, "BraxChampionsHale (parking Areny 2 + droga od Z330)"), ("", (197.1663, 204.3101, 347.0, 447.2747), None, "BraxChampionsHale (droga do parkingu Areny 2)"),
     ("P", (1082.5, 1113.0, 729.28927, 746.28927), None, "BraxChampionsHale (parking sali bokserskiej 1)"), ("P", (253.7107, 271.6335, 22.5313, 53.0), None, "BraxChampionsHale (parking sali bokserskiej 2)"),
-    ("BOKS 2", (219.4, 250.6, 24.8, 48.4), (216.3, 253.7, 22.5, 53.0), "BraxChampionsHale (sala bokserska z osiedla, nowa bryła)"),
+    ("AKADEMIA MMA", (219.4, 250.6, 24.8, 48.4), (216.3, 253.7, 22.5, 53.0), "BraxMmaImporter (Akademia MMA przy Z70)"),
     ("BANK\n+ KANTOR", (835.0, 850.5, 803.4, 826.6), (825.0, 945.0, 760.0, 870.0), "BraxChampionsBank (działka T01, owner 8.12)"),
 ]
 SKORUPA = []          # owner 8.12 22:10 "Usuń hotel": the T01 HOTEL BRAXHORN shell is gone, its plot is the bank's

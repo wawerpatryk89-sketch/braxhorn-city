@@ -812,24 +812,32 @@ public static class BraxChampionsZOsiedla
             Sprawdz(arena.GetComponentsInChildren<BoxCollider>().Count(c => c.name == "kolizja siatki oktagonu" && Solidny(c)) == 7, "Arena 2 — siatka oktagonu");
             Sprawdz(arena.GetComponentsInChildren<MeshCollider>().Any(c => c.name == "kolizja podestu oktagonu" && Solidny(c)), "Arena 2 — podest");
         }
-        void Klub(string nazwa, Vector3 gdzie, float obrot)
+        var boks = Dzialka(BraxChampionsHale.NazwaBoks1, BraxChampionsHale.PrzesuniecieBoks1, 90f, 7f);
+        if (boks) Sprawdz(BraxBoks1Montaz.Komplet(boks), "BOKS 1 — dwa ringi, 16 przyrządów i parking");
+
+        var mma = Dzialka(BraxChampionsHale.NazwaMma, BraxChampionsHale.WejscieMma, 180f, 7f);
+        if (mma)
         {
-            var g = Dzialka(nazwa, gdzie, obrot, 7f);
-            if (!g) return;
-            if (nazwa == BraxChampionsHale.NazwaBoks1)
-            {
-                Sprawdz(BraxBoks1Montaz.Komplet(g), nazwa + " — dwa ringi, 16 przyrządów i parking");
-                return;
-            }
-            // Pięć odcinków po cztery liny, z przerwą na schodki. Każdy odcinek ma też własną kolizję.
-            Sprawdz(g.GetComponentsInChildren<BraxLina>().Count(l => l.wysokosci != null && l.wysokosci.Length == 4) == 5
-                && g.GetComponentsInChildren<BoxCollider>().Count(c => c.name.StartsWith("kolizja lin ", StringComparison.Ordinal) && Solidny(c)) == 5, nazwa + " — liny ringu");
-            Sprawdz(g.GetComponentsInChildren<BraxWorek>().Count(w => w.GetComponentsInChildren<CapsuleCollider>().Any(Solidny)) == 6, nazwa + " — worki");
+            var klub = mma.GetComponent<BraxMmaAcademy>();
+            Sprawdz(klub && klub.enabled && klub.inside && klub.rig != null && klub.rig.Length == 112
+                && klub.rig.All(t => t) && klub.rig.Select(t => t.name).Distinct().Count() == 112
+                && klub.rig.Count(t => t.name.StartsWith("locker", StringComparison.Ordinal)) == 52
+                && klub.rig.Count(t => t.name.StartsWith("bag", StringComparison.Ordinal)) == 5,
+                "Akademia MMA — interakcje, szafki i worki");
+            Sprawdz(klub && klub.people != null && klub.people.Length == 10
+                && klub.people.All(p => p != null && p.body && p.body.sharedMesh && p.bones != null
+                    && p.bones.Length > 0 && p.bones.All(b => b) && p.clips != null)
+                && klub.people.Select(p => p.body).Distinct().Count() == 10
+                && klub.people[0].clips.Length == 6 && klub.people.Skip(1).Take(2).All(p => p.clips.Length == 1)
+                && klub.people.Skip(3).All(p => p.clips.Length == 27),
+                "Akademia MMA — trzy osoby obsługi i siedmiu zawodników z animacjami");
+            var bryly = mma.GetComponentsInChildren<Collider>(true);
+            Sprawdz(bryly.Length == 166 && bryly.Any(c => c.name.EndsWith("Plac", StringComparison.Ordinal) && Solidny(c))
+                && bryly.Any(c => c.name.EndsWith("Parking", StringComparison.Ordinal) && Solidny(c)),
+                "Akademia MMA — kolizje, plac i parking");
         }
-        Klub(BraxChampionsHale.NazwaBoks1, BraxChampionsHale.PrzesuniecieBoks1, 90f);
-        Klub(BraxChampionsHale.NazwaBoks2, BraxChampionsHale.PrzesuniecieBoks2, 0f);
         if (braki.Count == 0)
-            Debug.Log("MISTRZOWIE_OSIEDLE_OK " + scene.name + " domy=13+6, dom Wawerów, park, stacja, szpital i komisariat R1, parkingi Z935, Arena 2 i obie sale");
+            Debug.Log("MISTRZOWIE_OSIEDLE_OK " + scene.name + " domy=13+6, dom Wawerów, park, stacja, szpital i komisariat R1, parkingi Z935, Arena 2, BOKS 1 i Akademia MMA");
         else BraxBuildQuality.Issue(new InvalidOperationException("DO POPRAWKI MISTRZOWIE_OSIEDLE " + scene.name + " | " + string.Join(" | ", braki)));
     }
 }
