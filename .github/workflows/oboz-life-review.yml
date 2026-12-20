@@ -26,7 +26,7 @@ concurrency:
 jobs:
   camp-life:
     runs-on: ubuntu-24.04
-    timeout-minutes: 240
+    timeout-minutes: 345
     env:
       GH_TOKEN: ${{ github.token }}
       DOTNET_MULTILEVEL_LOOKUP: '0'
@@ -247,7 +247,7 @@ jobs:
             rm -f -- "$archive" "$archive.json"
           fi
       - name: Zweryfikowany FFmpeg do czterech ujęć dnia 1
-        if: inputs.review_scope == 'day'
+        if: inputs.review_scope == 'day' || inputs.review_scope == 'arrival'
         run: |
           set -euo pipefail
           mkdir -p build/CampLifeReview
@@ -273,7 +273,7 @@ jobs:
           python3 unity-tools/oboz/runner_resources.py review
       - name: Unity 6 — rzeczywisty dzień i produkcyjne kamery, bez BuildPlayer
         id: unity
-        timeout-minutes: 205
+        timeout-minutes: 300
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -289,6 +289,21 @@ jobs:
           versioning: None
           allowDirtyBuild: true
           enableGpu: true
+      - name: Film przyjazdu w tempie gry (klatki z próby → MP4)
+        if: always() && inputs.review_scope == 'arrival'
+        run: |
+          set -euo pipefail
+          dir=build/CampDayReview/film
+          if ls "$dir"/f-*.jpg >/dev/null 2>&1; then
+            n=$(ls "$dir"/f-*.jpg | wc -l)
+            build/CampLifeReview/ffmpeg -hide_banner -loglevel error -y -framerate 20 -i "$dir/f-%05d.jpg" \
+              -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart build/CampDayReview/arrival-film.mp4
+            ls -la build/CampDayReview/arrival-film.mp4
+            echo "Film przyjazdu: $n klatek, $((n / 20)) s"
+            rm -rf "$dir"
+          else
+            echo "::warning::Brak klatek filmu przyjazdu"
+          fi
       - name: Sprawdź pamięć i odzyskaj rezerwę przed wysyłką raportu
         if: always() && steps.reserve.outcome == 'success'
         run: python3 unity-tools/oboz/runner_resources.py disable

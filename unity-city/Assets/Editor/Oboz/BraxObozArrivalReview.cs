@@ -36,7 +36,7 @@ public static class BraxObozArrivalReview
         public bool sterowanieGracza, gwizdek, kierowcaZameldowal, klakson, odprawaPoDojsciu;
         // Właściciel 20.12: „gdzie ten kierowca mruga, bo ja nie widzę”. Dowód z gry: liczba mrugnięć (waga kształtu
         // AK_09 > 50), największe otwarcie szczęki przy mowie i seria zbliżeń twarzy (twarz-*.jpg, każda klatka 6 s).
-        public int kierowcaMrugniecia, twarzKadry; public float kierowcaMaxSzczeka, kierowcaMaxMrug;
+        public int kierowcaMrugniecia, twarzKadry, filmKlatki; public float kierowcaMaxSzczeka, kierowcaMaxMrug;
         public float simulationSeconds, wallSeconds;
         public int frames;
         public List<Zdarzenie> sceny = new List<Zdarzenie>();
@@ -85,8 +85,8 @@ public static class BraxObozArrivalReview
             EditorSceneManager.OpenScene(BraxObozActors.ScenePath, OpenSceneMode.Single);
             if (!Object.FindFirstObjectByType<BraxObozSceneInfo>()) throw new InvalidOperationException("Production camp scene is missing");
             // Play Mode dostaje własny budżet od tej chwili, niezależnie od czasu importu postaci.
-            SessionState.SetString(Session + ".deadline", DateTime.UtcNow.AddMinutes(155).ToString("o"));
-            termin = DateTime.UtcNow.AddMinutes(155);
+            SessionState.SetString(Session + ".deadline", DateTime.UtcNow.AddMinutes(265).ToString("o"));
+            termin = DateTime.UtcNow.AddMinutes(265);
             Save(); EditorApplication.EnterPlaymode();
         }
         catch (Exception ex) { Finish("failed", ex.ToString()); }
@@ -185,6 +185,7 @@ public static class BraxObozArrivalReview
                 Save();
             }
             if (cam && film && Time.time >= nastepnyKadr) { nastepnyKadr = Time.time + OdstepKadru; Utrwal(cam, etap); }
+            if (cam && film) Klatka(cam);
             Twarz();
             // Gracz w domku: po 18 s (gwizdek co 14 s) próba przenosi go 5 m za plecy trenera — trener ma go „zobaczyć”
             // i zacząć odprawę (dojście ostatnich metrów, szereg, przemówienie).
@@ -249,6 +250,30 @@ public static class BraxObozArrivalReview
             if (px) Object.DestroyImmediate(px);
             rt.Release(); Object.DestroyImmediate(rt);
         }
+    }
+
+    // Właściciel 20.12 17:01: „z takimi przecinkami trudno cokolwiek stwierdzić … jakość tragiczna”. Cały film klatka
+    // po klatce (20 kl./s czasu gry, 1560 × 720, wygładzanie krawędzi ×4) do film/f-NNNNN.jpg; workflow skleja je
+    // w arrival-film.mp4 w tempie gry. Dźwięku w CI nie ma (brak karty dźwiękowej).
+    const int FilmSzer = 1560, FilmWys = 720;
+    static RenderTexture filmRt; static Texture2D filmPx;
+    static void Klatka(Camera cam)
+    {
+        if (!filmRt)
+        {
+            filmRt = new RenderTexture(FilmSzer, FilmWys, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            filmPx = new Texture2D(FilmSzer, FilmWys, TextureFormat.RGB24, false);
+            Directory.CreateDirectory(Path.Combine(Output, "film"));
+        }
+        var poprzedni = cam.targetTexture; var aktywny = RenderTexture.active;
+        try
+        {
+            cam.targetTexture = filmRt; cam.Render(); RenderTexture.active = filmRt;
+            filmPx.ReadPixels(new Rect(0, 0, FilmSzer, FilmWys), 0, 0); filmPx.Apply(false);
+            raport.filmKlatki++;
+            File.WriteAllBytes(Path.Combine(Output, "film", string.Format(CultureInfo.InvariantCulture, "f-{0:D5}.jpg", raport.filmKlatki)), filmPx.EncodeToJPG(88));
+        }
+        finally { cam.targetTexture = poprzedni; RenderTexture.active = aktywny; }
     }
 
     static void Utrwal(Camera cam, string etap)
