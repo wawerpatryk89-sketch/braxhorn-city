@@ -146,6 +146,7 @@ public static partial class BraxObozEnvironment
             });
             Optional("strefa przyjazdu",()=>{ CampusArrival(); });
             Optional("autobus właściciela",()=>{ BraxObozParkedBus.Add(root); });
+            Optional("kierowca autokaru",()=>{ BraxObozKierowcaBudowa.Dodaj(root); });
             Optional("ogrodzenie i brama",()=>{ CampusPerimeter(); });
             // Strumien lezy ZA ogrodzeniem jako naturalne tlo.
             // Nie stawiamy fikcyjnych mostow wewnatrz zamknietego obozu.
@@ -530,9 +531,11 @@ public static partial class BraxObozEnvironment
                 float lesne=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(.45f,.75f,Mathf.PerlinNoise(px*.03f+71f,pz*.03f+13f)))*
                     Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(16f,30f,ax));
                 float mieszanie=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(-140f,-150f,pz));
+                // Review 50525238239: pod kępami lasu zostawało gołe podłoże bazowe — z daleka jasnoszara, błyszcząca
+                // plama jak woda. Teraz łąka zostaje gęsta, a pod drzewami ciemna ściółka (kanał błota/ściółki).
                 gravel=Mathf.Lerp(gravel,pobocze,mieszanie);
-                lawn=Mathf.Lerp(lawn,(1f-pobocze)*(1f-.75f*lesne)*(.82f+.18f*noise),mieszanie);
-                mud=Mathf.Lerp(mud,.12f*lesne*(1f-pobocze),mieszanie);
+                lawn=Mathf.Lerp(lawn,(1f-pobocze)*(1f-.40f*lesne)*(.90f+.10f*noise),mieszanie);
+                mud=Mathf.Lerp(mud,.48f*lesne*(1f-pobocze),mieszanie);
             }
             colors[i]=new Color(gravel,lawn*(1f-mud),mud,1f);
             if (x < n && z < nz) { int t = (z * n + x) * 6; int j = i + n + 1; tris[t] = i; tris[t + 1] = j; tris[t + 2] = i + 1; tris[t + 3] = i + 1; tris[t + 4] = j; tris[t + 5] = j + 1; }
@@ -734,6 +737,7 @@ public static partial class BraxObozEnvironment
         // Nie zostawiaj pionowej szpary na nadprozu ani pod skrzydlem.
         CabinEntranceTrim(t);
         Door(t,name+" — drzwi",new Vector3(-.45f,.17f,-4.18f),.90f,2.10f);
+        NumerDomku(t,cabinId+1);
         var door=t.GetComponentsInChildren<BraxCityDoor>(true).Single();
         foreach(var marker in t.GetComponentsInChildren<BraxObozLozko>(true))marker.drzwiSterownik=door;
         // Floor top is .16 m. Put the threshold ON that surface instead of
@@ -760,6 +764,30 @@ public static partial class BraxObozEnvironment
         }
     }
     static void ColliderBox(Transform parent,Vector3 pos,Vector3 size){var g=Group("Kolizja zgodna z otworem",parent,pos*K).gameObject;g.AddComponent<BoxCollider>().size=size*K;}
+    // Właściciel 19.12: „każdy domek ma mieć swój numer … żeby oni wiedzieli, do jakiego domku iść”.
+    // Grafitowa tablica nad drzwiami (66 × 46 cm) z napisem DOMEK i dużą cyfrą, widoczna z placu i z drogi do domku.
+    // Ten sam numer, który trener wywołuje w przydziale (DOMEK PIERWSZY … PIĄTY = Domek 1 … 5).
+    static void NumerDomku(Transform cabin,int numer)
+    {
+        var tablica=Box(cabin,"Tablica z numerem domku "+numer,new Vector3(0f,2.60f,-4.15f),new Vector3(.66f,.46f,.045f),dark,false);
+        var ramka=BraxObozMaterials.Plain("numer-domku-ramka",new Color(.30f,.62f,.10f),.25f);
+        foreach(float y in new[]{2.37f,2.83f})
+            Box(cabin,"Listwa tablicy domku "+numer,new Vector3(0f,y,-4.16f),new Vector3(.70f,.025f,.05f),ramka,false);
+        void Napis(string tekst,float y,float wysokosc,Color kolor)
+        {
+            var go=Group("Napis tablicy domku "+numer+" · "+tekst,cabin,new Vector3(0f,y,-4.177f)*K).gameObject;
+            var text=go.AddComponent<TextMesh>();
+            text.font=Resources.GetBuiltinResource<Font>("LegacyRuntime.ttf");
+            text.text=tekst;text.anchor=TextAnchor.MiddleCenter;text.alignment=TextAlignment.Center;
+            text.fontSize=96;text.fontStyle=FontStyle.Bold;text.characterSize=wysokosc*K*10f/96f;text.color=kolor;
+            var r=go.GetComponent<MeshRenderer>();r.sharedMaterial=BraxObozMaterials.SignText(text.font);
+            go.AddComponent<BraxCitySignText>();
+            go.transform.localRotation=Quaternion.identity;
+        }
+        Napis("DOMEK",2.765f,.085f,new Color(.82f,.86f,.80f));
+        Napis(numer.ToString(),2.56f,.30f,new Color(.96f,.96f,.92f));
+        Debug.Log("BRAXHORN_OBOZ_DOMEK numer "+numer+" nad drzwiami");
+    }
     static void Door(Transform parent,string name,Vector3 hinge,float width,float height)
     {
         var pivot=Group(name,parent,hinge*K);

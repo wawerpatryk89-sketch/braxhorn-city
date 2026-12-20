@@ -155,4 +155,11 @@ if __name__ == '__main__':
     # Same pinned Chef as the estate. Only the chef and her walk/idle.
     import camp_chef
     camp_chef.restore()
+    # Kierowca autokaru (Rocketbox Male_Adult_14 z mimiką, nadruk BRAXHORN). Brak sieci/plików nie zatrzymuje
+    # builda: scena powstaje bez kierowcy, a film przyjazdu działa jak wcześniej (ostrzeżenie w logu).
+    try:
+        import camp_driver
+        camp_driver.restore()
+    except Exception as ex:
+        print('::warning::OBOZ_KIEROWCA pominięty: ' + str(ex)[:300])
 

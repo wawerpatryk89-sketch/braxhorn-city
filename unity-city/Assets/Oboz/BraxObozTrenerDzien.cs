@@ -482,7 +482,8 @@ public sealed partial class BraxObozTrener
                     // No single frame of exploration, camera reset or HUD between shots.
                     if(!BraxObozPlan.WszyscyPoBiegu)
                     {
-                        poraDnia.Ustaw(5.5f);
+                        // Dzień 1 zaczyna się przyjazdem ok. 8:00 — bez cofania zegara na 5:30 (niebo nie ciemnieje po odprawie).
+                        poraDnia.Ustaw(BraxObozPlan.Dzien==1&&Przyjechali?Mathf.Max(poraDnia.Godzina,9f):5.5f);
                         seriaBiegu=BraxObozPlan.PierwszaNiepelnaSeria();
                         if(ParkingBiegu()){Etap(Scena.DoBiegu);break;}
                         czekaNaBieg=true;

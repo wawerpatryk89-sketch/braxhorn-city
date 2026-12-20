@@ -20,6 +20,7 @@ public static class BraxObozGlosyBudowa
         foreach (var id in BraxLigaTabela.Id) yield return "STOL_"+id;
         yield return BraxObozRozmowy.GlosKucharki;
         yield return BraxObozRozmowy.GlosOgniska;
+        yield return BraxObozKierowca.Glos;   // kierowca autokaru (przyjazd, 19.12)
     }
 
     // Existing voice libraries keep their original paths and Unity GUIDs.

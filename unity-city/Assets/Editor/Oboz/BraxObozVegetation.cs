@@ -109,7 +109,9 @@ public static class BraxObozVegetation
             int prototypeIndex=(int)((seed>>8)%(uint)BraxObozAuthorizedTrees.LegacyCount);
             var tree=Object.Instantiate(prototypes[prototypeIndex],forest);
             tree.name=prototypes[prototypeIndex].name+" — las przy drodze dojazdowej";
-            tree.transform.localPosition=new Vector3(x,0,z)*K;
+            // Start na wysokości pagórka (review 50525238239: 15 sadzonek na zboczach — promień spod wierzchołka
+            // korony startował pod powierzchnią wzgórza i drzewo zostawało zakopane na y = 0).
+            tree.transform.localPosition=new Vector3(x,BraxObozEnvironment.WzgorzaDojazdu(x,z)+.5f,z)*K;
             tree.transform.localRotation=Quaternion.Euler(0,(seed%359u),0);
             tree.transform.localScale=Vector3.one*((.8f+r3*.45f)*K);
             BraxObozTreePlacement.Place(tree.transform);

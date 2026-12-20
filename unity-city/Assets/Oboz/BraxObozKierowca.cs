@@ -1,0 +1,172 @@
+using UnityEngine;
+
+// OBÓZ — kierowca autokaru BX 10006 (właściciel 19.12.2026: „kierowcę trzeba dać … musi wysiąść … coś go
+// zaprogramuj”, „czapkę z daszkiem”, „mimikę zrobić … i rozmowę”). Rocketbox Male_Adult_14 z mimiką, szara koszula
+// z nadrukiem BRAXHORN, czapka z daszkiem (BraxObozKierowcaBudowa). Klipy jak u kucharki: SampleAnimation co klatkę.
+//  • przyjazd (dzień 1): siedzi za kierownicą (reżyser przyjazdu podaje fotel w autokarze), po postoju wysiada
+//    pierwszy, mówi do zawodników i do trenera, staje przy autokarze;
+//  • potem w dzień stoi przy autokarze: rozmawia przez telefon i rozgląda się na zmianę; w nocy go nie ma;
+//  • mimika: mruganie, lekki uśmiech, usta i szczęka za głosem (kształty twarzy modelu _facial).
+[DefaultExecutionOrder(244)]
+public sealed class BraxObozKierowca : MonoBehaviour
+{
+    public const string Glos = "KIEROWCA";
+    public static readonly string[] Kwestie = { "DOJECHALIŚMY! WYSIADAMY, TORBY ZABIERAMY ZE SOBĄ.",
+                                                "CAŁA DZIESIĄTKA DOWIEZIONA, TRENERZE. CAŁA I ZDROWA." };
+    public Transform model, miednica, glowa;
+    public SkinnedMeshRenderer twarz;
+    public AnimationClip postoj, krok, siad, telefon;
+    public AudioClip radio;
+    public float metryNaSekunde = 1.25f;
+    public Vector3 miejsce;
+    public float kierunek;
+    public int mrugL = -1, mrugP = -1, szczeka = -1, usmiechL = -1, usmiechP = -1;
+    public int[] wizemy = new int[0];
+    const float K = BraxObozZawodnik.K;
+
+    enum Tryb { Stoi, Siedzi, Idzie }
+    Tryb tryb = Tryb.Stoi;
+    bool sterowany, widoczny = true, gotowy;
+    Transform autobus; Vector3 biodraLokalne; Quaternion obrotLokalny;
+    Vector3[] droga; int punkt;
+    float faza, czas, mrugOd, mrugDo = 3f, wizemaOd;
+    int wizema;
+    Vector3 bazaMiednicy;
+    Renderer[] rs;
+    BraxObozPoraDnia pora;
+    AudioSource glos;
+    readonly float[] probki = new float[256];
+
+    public bool Siedzi => tryb == Tryb.Siedzi;
+    public bool PrzyAutokarze => tryb == Tryb.Stoi;
+    public int PunktDrogi => tryb == Tryb.Idzie ? punkt : droga != null ? droga.Length : 0;
+    public bool Mowi => glos && glos.isPlaying;
+
+    void Awake()
+    {
+        if (miednica) bazaMiednicy = miednica.localPosition;
+        rs = GetComponentsInChildren<Renderer>(true);
+    }
+    void Start()
+    {
+        glos = BraxObozGlosy.Zrodlo(gameObject, 40f * K);
+        if (!sterowany) transform.SetPositionAndRotation(miejsce, Quaternion.Euler(0f, kierunek, 0f));
+        gotowy = true;
+    }
+
+    // ---- sterowanie z reżysera przyjazdu ----
+    public void Prowadz(Transform bus, Vector3 biodraWAutokarze, Quaternion obrotWAutokarze)
+    {
+        sterowany = true; autobus = bus; biodraLokalne = biodraWAutokarze; obrotLokalny = obrotWAutokarze;
+        tryb = Tryb.Siedzi; droga = null; Pokaz(true);
+    }
+    public void Wysiadz(Vector3[] punkty)
+    {
+        if (punkty == null || punkty.Length < 2) { Stan(); return; }
+        sterowany = true; droga = punkty; punkt = 0; tryb = Tryb.Idzie; faza = 0f;
+        transform.position = punkty[0];
+    }
+    public float Powiedz(int kwestia)
+    {
+        if (kwestia < 0 || kwestia >= Kwestie.Length || !glos) return 0f;
+        return BraxObozGlosy.Mow(Glos, Kwestie[kwestia], glos);
+    }
+    public void Zwolnij() { sterowany = false; }
+    public void Stan()
+    {
+        sterowany = false; tryb = Tryb.Stoi; droga = null;
+        transform.SetPositionAndRotation(miejsce, Quaternion.Euler(0f, kierunek, 0f));
+    }
+
+    void Pokaz(bool tak)
+    {
+        if (widoczny == tak) return;
+        widoczny = tak;
+        foreach (var r in rs) if (r) r.enabled = tak;
+    }
+
+    void LateUpdate()
+    {
+        if (!gotowy || !model || !postoj) return;
+        float dt = Time.deltaTime; czas += dt;
+        if (!sterowany)
+        {
+            if (!pora) pora = FindFirstObjectByType<BraxObozPoraDnia>();
+            float h = pora ? pora.Godzina : 12f;
+            Pokaz(h >= 6f && h < 21f);
+            if (!widoczny) return;
+        }
+        if (miednica) miednica.localPosition = bazaMiednicy;
+        switch (tryb)
+        {
+            case Tryb.Siedzi:
+                if (!autobus || !siad) { tryb = Tryb.Stoi; break; }
+                transform.rotation = autobus.rotation * obrotLokalny;
+                siad.SampleAnimation(model.gameObject, czas % Mathf.Max(siad.length, .01f));
+                if (miednica) transform.position += autobus.TransformPoint(biodraLokalne) - miednica.position;
+                Twarz(dt);
+                return;
+            case Tryb.Idzie:
+            {
+                if (droga == null || punkt >= droga.Length - 1) { tryb = Tryb.Stoi; break; }
+                var a = droga[punkt]; var b = droga[punkt + 1]; var p = transform.position;
+                var d = new Vector3(b.x - p.x, 0f, b.z - p.z);
+                float dl = Mathf.Clamp(metryNaSekunde, .9f, 1.5f) * K * dt;
+                if (d.magnitude <= dl) { transform.position = b; punkt++; }
+                else
+                {
+                    var n = p + d.normalized * dl;
+                    float caly = Mathf.Max(.01f * K, new Vector3(b.x - a.x, 0f, b.z - a.z).magnitude);
+                    float u = Mathf.Clamp01(1f - new Vector3(b.x - n.x, 0f, b.z - n.z).magnitude / caly);
+                    n.y = Mathf.Lerp(a.y, b.y, u * u * (3f - 2f * u));
+                    transform.position = n;
+                    transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 300f * dt);
+                }
+                faza += dl / K / Mathf.Max(.4f, metryNaSekunde);
+                krok.SampleAnimation(model.gameObject, faza % Mathf.Max(krok.length, .01f));
+                if (punkt >= droga.Length - 1) { tryb = Tryb.Stoi; czas = 0f; }
+                Twarz(dt);
+                return;
+            }
+        }
+        // Stoi przy autokarze: telefon i rozglądanie się na zmianę (po 22 s i 16 s).
+        if (!sterowany)
+        {
+            var cel = Quaternion.Euler(0f, kierunek, 0f);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, cel, 90f * dt);
+        }
+        bool tel = telefon && !Mowi && (czas % 38f) < 22f;
+        var klip = tel ? telefon : postoj;
+        klip.SampleAnimation(model.gameObject, czas % Mathf.Max(klip.length, .01f));
+        Twarz(dt);
+    }
+
+    // Mimika: mrugnięcie co 2,5–6 s, lekki uśmiech w spoczynku, przy mowie szczęka i kształty ust z głośności głosu.
+    void Twarz(float dt)
+    {
+        if (!twarz || !twarz.sharedMesh) return;
+        float mrug = 0f, teraz = Time.time;
+        if (teraz >= mrugDo) { mrugOd = teraz; mrugDo = teraz + Random.Range(2.5f, 6f); }
+        float tm = teraz - mrugOd;
+        if (tm < .16f) mrug = Mathf.Sin(tm / .16f * Mathf.PI) * 100f;
+        if (mrugL >= 0) twarz.SetBlendShapeWeight(mrugL, mrug);
+        if (mrugP >= 0) twarz.SetBlendShapeWeight(mrugP, mrug);
+        float mowa = 0f;
+        if (Mowi)
+        {
+            glos.GetOutputData(probki, 0);
+            float sum = 0f; for (int i = 0; i < probki.Length; i++) sum += probki[i] * probki[i];
+            mowa = Mathf.Clamp01(Mathf.Sqrt(sum / probki.Length) * 7f);
+            if (teraz - wizemaOd > .09f && wizemy.Length > 0) { wizemaOd = teraz; wizema = Random.Range(0, wizemy.Length); }
+        }
+        if (szczeka >= 0) twarz.SetBlendShapeWeight(szczeka, Mathf.Lerp(twarz.GetBlendShapeWeight(szczeka), mowa * 55f, 1f - Mathf.Exp(-dt * 25f)));
+        for (int i = 0; i < wizemy.Length; i++)
+        {
+            float cel = Mowi && i == wizema ? mowa * 80f : 0f;
+            twarz.SetBlendShapeWeight(wizemy[i], Mathf.Lerp(twarz.GetBlendShapeWeight(wizemy[i]), cel, 1f - Mathf.Exp(-dt * 20f)));
+        }
+        float usmiech = Mowi ? 10f : 22f;
+        if (usmiechL >= 0) twarz.SetBlendShapeWeight(usmiechL, usmiech);
+        if (usmiechP >= 0) twarz.SetBlendShapeWeight(usmiechP, usmiech);
+    }
+}

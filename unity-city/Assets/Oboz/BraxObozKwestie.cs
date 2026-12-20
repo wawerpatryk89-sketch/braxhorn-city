@@ -20,6 +20,10 @@ public static class BraxObozKwestie
     public static readonly string[] PrzyjazdRozejscie = {
         "TORBY DO DOMKÓW. ZA KWADRANS ZBIÓRKA!", "ROZPAKOWAĆ SIĘ. ZA KWADRANS WIDZĘ WAS NA ZBIÓRCE!",
         "RZECZY DO DOMKÓW I WRACACIE. ZA KWADRANS ZBIÓRKA!" };
+    // Przyjazd 19.12: kierowca melduje „cała dziesiątka dowieziona”, trener mu dziękuje (nagranie głosem trenera V3).
+    public static readonly string[] PrzyjazdKierowca = {
+        "DZIĘKI, SZEFIE. ODPOCZNIJ SOBIE PRZY AUTOKARZE.", "DZIĘKUJĘ, SZEFIE. ODPOCZNIJ, ZASŁUŻYŁEŚ.",
+        "DZIĘKI ZA KURS, SZEFIE. ODPOCZNIJ SOBIE." };
     public static readonly string[] Zbiorka = {
         "Zacznijmy od biegu.",
         "BRAX, NYXA — DO MNIE! JUŻ!", "ZBIÓRKA! BRAX, NYXA, BIEGIEM DO MNIE!", "BRAX! NYXA! DO MNIE, NIE MAM CAŁEGO DNIA!",

@@ -14,11 +14,14 @@ using Object = UnityEngine.Object;
 // co OdstepKadru sekund symulacji jeden kadr JPG z kamery gracza w proporcjach telefonu (20:9), plus kadr przy
 // każdej zmianie sceny. Bez nagrywania MP4 klatka po klatce, dlatego cały film mieści się w jednym przebiegu CI.
 // Wynik: build/CampDayReview/arrival-review.json + kadry arrival-*.jpg. Status pass tylko wtedy, gdy film przeszedł
-// od autokaru do odprawy na zbiórce bez przerwania przez reżysera.
+// od autokaru do toreb w domkach bez przerwania, gracz dostał sterowanie w domku (właściciel 19.12: „film się urywa
+// i wtedy muszę sam już iść … na zbiórkę”), a po dojściu gracza do trenera zaczęła się odprawa. Próba sama
+// „przenosi” gracza w pobliże trenera po 18 s czekania (w tym czasie musi zabrzmieć gwizdek trenera).
 public static class BraxObozArrivalReview
 {
     const string Session = "BraxObozArrivalReview";
-    const float Krok = 1f / 30f, OdstepKadru = 1.5f, LimitSymulacji = 540f, Proporcje = 2340f / 1080f;
+    // 20 kroków na sekundę symulacji: run 50525238239 przy 30 kl./s potrzebował 139 min na 166 s filmu (limit 150 min).
+    const float Krok = 1f / 20f, OdstepKadru = 1.5f, LimitSymulacji = 540f, Proporcje = 2340f / 1080f;
     const int Szerokosc = 1040, Wysokosc = 480;
     static string Output => Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/CampDayReview"));
     static readonly string[] SceneFilmu = { "Przyjazd", "Wysiadanie", "Powitanie", "DoDomkowZTorbami", "WDomkuPoPrzyjezdzie", "DoZbiorki", "Odprawa" };
@@ -30,6 +33,7 @@ public static class BraxObozArrivalReview
         public int schema = 1;
         public string status = "incomplete", scope = "arrival", commit, unity, failure, startedUtc, stoppedUtc, ostatniaScena;
         public bool editorCompiled = true, playModeTested, filmStarted, filmFinished, interrupted, apkBuilt, phoneTested, appearanceApproved;
+        public bool sterowanieGracza, gwizdek, kierowcaZameldowal, klakson, odprawaPoDojsciu;
         public float simulationSeconds, wallSeconds;
         public int frames;
         public List<Zdarzenie> sceny = new List<Zdarzenie>();
@@ -42,7 +46,8 @@ public static class BraxObozArrivalReview
     static BraxObozTrener trener;
     static FieldInfo poleSceny;
     static DateTime termin;
-    static float start = -1f, nastepnyKadr, koniecPo = -1f;
+    static float start = -1f, nastepnyKadr, koniecPo = -1f, sterowanieOd = -1f;
+    static bool graczPrzeniesiony;
     static int ostatniaKlatka = -1;
     static bool konczy;
 
@@ -74,8 +79,8 @@ public static class BraxObozArrivalReview
             EditorSceneManager.OpenScene(BraxObozActors.ScenePath, OpenSceneMode.Single);
             if (!Object.FindFirstObjectByType<BraxObozSceneInfo>()) throw new InvalidOperationException("Production camp scene is missing");
             // Play Mode dostaje własny budżet od tej chwili, niezależnie od czasu importu postaci.
-            SessionState.SetString(Session + ".deadline", DateTime.UtcNow.AddMinutes(150).ToString("o"));
-            termin = DateTime.UtcNow.AddMinutes(150);
+            SessionState.SetString(Session + ".deadline", DateTime.UtcNow.AddMinutes(155).ToString("o"));
+            termin = DateTime.UtcNow.AddMinutes(155);
             Save(); EditorApplication.EnterPlaymode();
         }
         catch (Exception ex) { Finish("failed", ex.ToString()); }
@@ -116,6 +121,11 @@ public static class BraxObozArrivalReview
             raport.logi.Add(string.Format(CultureInfo.InvariantCulture, "{0:F2} {1} {2}", start >= 0f ? Time.time - start : -1f, type,
                 type == LogType.Exception ? message + "\n" + stack : message));
         if (message.Contains("OBOZ_PRZYJAZD przerwany")) { raport.interrupted = true; raport.failure = message; if (koniecPo < 0f) koniecPo = Time.time + 4f; }
+        if (message.Contains("OBOZ_PRZYJAZD koniec filmu: sterowanie")) { raport.sterowanieGracza = true; sterowanieOd = Time.time; }
+        if (message.Contains("OBOZ_PRZYJAZD kierowca zameldował")) raport.kierowcaZameldowal = true;
+        if (message.Contains("OBOZ_PRZYJAZD klakson")) raport.klakson = true;
+        if (message.Contains("OBOZ_PRZYJAZD gwizdek")) raport.gwizdek = true;
+        if (message.Contains("OBOZ_PRZYJAZD gracz doszedł")) raport.odprawaPoDojsciu = true;
         if (type == LogType.Exception && string.IsNullOrEmpty(raport.failure)) raport.failure = message + "\n" + stack;
     }
     static void Stan(PlayModeStateChange s)
@@ -163,14 +173,27 @@ public static class BraxObozArrivalReview
                 if (etap == "Przyjazd") raport.filmStarted = true;
                 if (film && cam) Utrwal(cam, etap);
                 if (etap == "Odprawa" && raport.filmStarted && !raport.interrupted) { raport.filmFinished = true; if (koniecPo < 0f) koniecPo = Time.time + 8f; }
-                // Bez filmu albo powrót sterowania przed zbiórką: dalsza próba nie ma czego pokazać.
-                if ((etap == "SenPoranny" || etap == "Swobodnie") && koniecPo < 0f) koniecPo = Time.time + 6f;
+                // Bez filmu (pobudka) albo sterowanie bez końca filmu: dalsza próba nie ma czego pokazać.
+                if (etap == "SenPoranny" && koniecPo < 0f) koniecPo = Time.time + 6f;
+                if (etap == "Swobodnie" && !raport.sterowanieGracza && !raport.filmFinished && koniecPo < 0f) koniecPo = Time.time + 6f;
                 Save();
             }
             if (cam && film && Time.time >= nastepnyKadr) { nastepnyKadr = Time.time + OdstepKadru; Utrwal(cam, etap); }
+            // Gracz w domku: po 18 s (gwizdek co 14 s) próba przenosi go 5 m za plecy trenera — trener ma go „zobaczyć”
+            // i zacząć odprawę (dojście ostatnich metrów, szereg, przemówienie).
+            if (raport.sterowanieGracza && !graczPrzeniesiony && sterowanieOd >= 0f && Time.time >= sterowanieOd + 18f && trener && scena.player)
+            {
+                graczPrzeniesiony = true;
+                var t = trener.transform; var p = t.position - t.forward * 5f * BraxObozSceneInfo.WorldScale;
+                if (Physics.Raycast(p + Vector3.up * 3f * BraxObozSceneInfo.WorldScale, Vector3.down, out var h, 8f * BraxObozSceneInfo.WorldScale, ~(1 << 8), QueryTriggerInteraction.Ignore)) p.y = h.point.y;
+                scena.player.TravelTo(p, t.eulerAngles.y);
+                raport.logi.Add(string.Format(CultureInfo.InvariantCulture, "{0:F2} Log REVIEW gracz przeniesiony do trenera", Time.time - start));
+            }
+            if (raport.sterowanieGracza && graczPrzeniesiony && etap == "Swobodnie" && Time.time >= sterowanieOd + 48f && koniecPo < 0f)
+            { raport.failure = "Gracz przy trenerze, a odprawa nie ruszyła"; koniecPo = Time.time + 1f; }
             if (koniecPo >= 0f && Time.time >= koniecPo)
             {
-                bool ok = raport.filmStarted && raport.filmFinished && !raport.interrupted;
+                bool ok = raport.filmStarted && raport.filmFinished && !raport.interrupted && raport.sterowanieGracza && raport.odprawaPoDojsciu;
                 Finish(ok ? "pass" : "failed", ok ? null : raport.failure ?? ("Film nie doszedł do odprawy; ostatnia scena " + etap));
                 return;
             }
