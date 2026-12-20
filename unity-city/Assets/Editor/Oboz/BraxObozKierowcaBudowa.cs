@@ -147,70 +147,131 @@ public static class BraxObozKierowcaBudowa
         catch { Object.DestroyImmediate(go); throw; }
     }
 
-    // Czapka z daszkiem dopasowana do głowy: korona = półelipsoida nad wierzchołkami głowy (ze zapasem 1,2–1,6 cm),
-    // daszek z przodu (7,5 cm, lekko opadający i wygięty), guzik na czubku, z przodu byk BRAXHORN.
+    // Czapka z daszkiem dopasowana do głowy (podgląd w Blenderze 20.12: pierwsza wersja — półelipsoida z obrysu
+    // całej górnej części głowy — wychodziła o 3–4 cm za szeroka, wysoka jak kask i zasłaniała oczy).
+    // Teraz korona jest „obciągnięta” na czaszce: dla każdego kąta wokół głowy i każdej wysokości bierzemy najdalszy
+    // punkt głowy w tym kierunku + 7 mm tkaniny; opaska na środku czoła (8,6 cm pod czubkiem), z tyłu 1 cm niżej,
+    // nad uszami. Przednie panele lekko usztywnione (jak w prawdziwej czapce), daszek 7 cm, opada 14° i wygina się
+    // po bokach, guzik na czubku, z przodu wyszyty byk BRAXHORN.
     static void Czapka(SkinnedMeshRenderer smr, Mesh baked, Transform glowa, Transform postac)
     {
-        var mesh = smr.sharedMesh;
-        int sub = -1;
-        for (int i = 0; i < smr.sharedMaterials.Length; i++) if (smr.sharedMaterials[i] && smr.sharedMaterials[i].name.Contains("head")) sub = i;
-        if (sub < 0 || sub >= mesh.subMeshCount) { BraxBuildQuality.Warn("OBÓZ KIEROWCA: bez materiału głowy — bez czapki"); return; }
-        var idx = new HashSet<int>(mesh.GetIndices(sub));
+        // Cała głowa z całej siatki (podgląd 20.12: materiał „head” Rocketboxa obejmuje twarz i przód skalpu, tył głowy
+        // jest w materiale ciała — korona liczona z samej „head” wchodziła w potylicę).
         var w = baked.vertices;
         var up = Vector3.up; var fwd = Vector3.ProjectOnPlane(postac.forward, up).normalized; var right = Vector3.Cross(up, fwd);
-        var pts = idx.Select(i => smr.transform.TransformPoint(w[i])).ToList();
+        float s = K;   // metry modelu → świat
+        var wszystkie = w.Select(x => smr.transform.TransformPoint(x)).ToList();
+        float top = wszystkie.Max(p => Vector3.Dot(p, up));
+        var oko = glowa ? glowa.position : wszystkie.OrderByDescending(p => Vector3.Dot(p, up)).First();
+        var pts = wszystkie.Where(p => Vector3.Dot(p, up) > top - .2f * s && Vector3.ProjectOnPlane(p - oko, up).magnitude < .17f * s).ToList();
         if (pts.Count < 50) { BraxBuildQuality.Warn("OBÓZ KIEROWCA: za mało wierzchołków głowy — bez czapki"); return; }
-        float top = pts.Max(p => Vector3.Dot(p, up));
-        float s = K;   // metry w świecie
-        float baza = top - .105f * s;
-        var gora = pts.Where(p => Vector3.Dot(p, up) >= baza - .01f * s).ToList();
-        float minR = gora.Min(p => Vector3.Dot(p, right)), maxR = gora.Max(p => Vector3.Dot(p, right));
-        float minF = gora.Min(p => Vector3.Dot(p, fwd)), maxF = gora.Max(p => Vector3.Dot(p, fwd));
-        float rx = (maxR - minR) * .5f + .012f * s, rz = (maxF - minF) * .5f + .015f * s, h = (top - baza) + .016f * s;
-        var srodek = right * ((minR + maxR) * .5f) + fwd * ((minF + maxF) * .5f) + up * (baza - .004f * s);
-        // Lekko przechylona: przód korony 1 cm niżej (czapka zsunięta na czoło, jak się nosi).
-        Vector3 Korona(float teta, float fi)
+        // Oś głowy: środek przekroju na wysokości opaski.
+        var plaster = pts.Where(p => Mathf.Abs(Vector3.Dot(p, up) - (top - .09f * s)) < .012f * s).ToList();
+        if (plaster.Count < 12) { BraxBuildQuality.Warn("OBÓZ KIEROWCA: przekrój głowy pusty — bez czapki"); return; }
+        float cR = (plaster.Min(p => Vector3.Dot(p, right)) + plaster.Max(p => Vector3.Dot(p, right))) * .5f;
+        float cF = (plaster.Min(p => Vector3.Dot(p, fwd)) + plaster.Max(p => Vector3.Dot(p, fwd))) * .5f;
+        Vector3 Os(float y) => right * cR + fwd * cF + up * y;
+        const int pion = 10, obwod = 48;
+        float Baza(float fi) => top - (.086f + .010f * Mathf.Max(0f, -Mathf.Cos(fi))) * s;
+        float Wys(float fi, float j) => Mathf.Lerp(Baza(fi), top + .007f * s, Mathf.Pow(j / pion, .85f));
+        // Promień głowy dla (kąt, wysokość): promień z zewnątrz do osi głowy trafia w zewnętrzną powierzchnię skóry
+        // i włosów (siatka Rocketboxa jest rzadka — co 2–3 cm pierścień wierzchołków — więc same wierzchołki
+        // zostawiały dziury, przez które korona wchodziła w potylicę).
+        var r = new float[pion + 1, obwod];
+        var pomiar = new GameObject("kierowca-czapka-pomiar") { hideFlags = HideFlags.HideAndDontSave };
+        var siatka = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
+        try
         {
-            float c = Mathf.Cos(teta);
-            var p = right * (rx * c * Mathf.Sin(fi)) + fwd * (rz * c * Mathf.Cos(fi)) + up * (h * Mathf.Sin(teta));
-            float przod = Mathf.Max(0f, Mathf.Cos(fi)) * (1f - Mathf.Sin(teta));
-            return srodek + p - up * (.010f * s * przod);
+            siatka.SetVertices(wszystkie); siatka.SetTriangles(baked.triangles, 0); siatka.RecalculateBounds();
+            var mc = pomiar.AddComponent<MeshCollider>(); mc.sharedMesh = siatka;
+            for (int j = 0; j <= pion; j++)
+                for (int i = 0; i < obwod; i++)
+                {
+                    float fi = 2f * Mathf.PI * i / obwod, y = Wys(fi, j);
+                    var kier = right * Mathf.Sin(fi) + fwd * Mathf.Cos(fi);
+                    var start = Os(y) + kier * .3f * s;
+                    r[j, i] = mc.Raycast(new Ray(start, -kier), out var hit, .3f * s) ? Vector3.ProjectOnPlane(hit.point - Os(y), up).magnitude : 0f;
+                }
+        }
+        finally { Object.DestroyImmediate(pomiar); Object.DestroyImmediate(siatka); }
+        for (int j = 1; j <= pion; j++)
+            for (int i = 0; i < obwod; i++)
+            {
+                if (r[j, i] <= 0f) r[j, i] = r[j - 1, i] * .82f;
+                r[j, i] = Mathf.Min(r[j, i], r[j - 1, i]);   // korona zwęża się ku czubkowi
+            }
+        for (int i = 0; i < obwod; i++) r[pion, i] = 0f;
+        for (int pass = 0; pass < 4; pass++)
+        {
+            var t = (float[,])r.Clone();
+            for (int j = 0; j < pion; j++)
+                for (int i = 0; i < obwod; i++)
+                    r[j, i] = (t[j, (i + obwod - 1) % obwod] + 2f * t[j, i] + t[j, (i + 1) % obwod]) * .25f;
+        }
+        for (int pass = 0; pass < 2; pass++)
+        {
+            var t = (float[,])r.Clone();
+            for (int j = 1; j < pion; j++)
+                for (int i = 0; i < obwod; i++)
+                    r[j, i] = (t[j - 1, i] + 2f * t[j, i] + t[j + 1, i]) * .25f;
+        }
+        // Korona w dowolnym punkcie (kąt fi, poziom jf 0…pion): interpolacja dwuliniowa, 1 cm tkaniny nad głową.
+        Vector3 Korona(float fi, float jf, float naddatek = 0f)
+        {
+            float fx = Mathf.Repeat(fi / (2f * Mathf.PI) * obwod, obwod); int i0 = Mathf.FloorToInt(fx) % obwod, i1 = (i0 + 1) % obwod;
+            jf = Mathf.Clamp(jf, 0f, pion); int j0 = Mathf.Min(Mathf.FloorToInt(jf), pion - 1), j1 = j0 + 1;
+            float ai = fx - Mathf.Floor(fx), aj = jf - j0;
+            float rr0 = Mathf.Lerp(r[j0, i0], r[j0, i1], ai), rr1 = Mathf.Lerp(r[j1, i0], r[j1, i1], ai);
+            float u = jf / pion;
+            float panel = .006f * s * Mathf.Max(0f, Mathf.Cos(fi)) * Mathf.Sin(Mathf.PI * u);   // usztywniony przód
+            float rr = Mathf.Lerp(rr0, rr1, aj) + (.010f * s + panel + naddatek) * Mathf.Sqrt(Mathf.Max(0f, 1f - u * u));
+            float y0 = Wys(fi, j0), y1 = Wys(fi, j1);
+            return Os(Mathf.Lerp(y0, y1, aj)) + (right * Mathf.Sin(fi) + fwd * Mathf.Cos(fi)) * rr;
         }
         var v = new List<Vector3>(); var uv = new List<Vector2>(); var tKor = new List<int>(); var tDaszek = new List<int>(); var tLogo = new List<int>();
-        const int pion = 9, obwod = 40;
         for (int j = 0; j <= pion; j++)
             for (int i = 0; i <= obwod; i++)
             {
-                float teta = Mathf.PI * .5f * j / pion, fi = 2f * Mathf.PI * i / obwod;
-                v.Add(Korona(teta, fi)); uv.Add(new Vector2(i / (float)obwod, j / (float)pion));
+                float fi = 2f * Mathf.PI * (i % obwod) / obwod;
+                v.Add(Korona(fi, j)); uv.Add(new Vector2(i / (float)obwod, j / (float)pion));
                 if (j < pion && i < obwod) { int a = j * (obwod + 1) + i, b = a + obwod + 1; tKor.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1 }); }
             }
-        // Daszek: od dolnej krawędzi korony (fi −68°…+68°), 7,5 cm do przodu, opada 12° i zagina się po bokach.
+        // Daszek: od opaski, kąty ±62°, 7 cm do przodu, opada 14°, boki zaginają się w dół.
         int d0 = v.Count; const int luk = 16;
         for (int i = 0; i <= luk; i++)
         {
-            float fi = Mathf.Deg2Rad * (-68f + 136f * i / luk);
-            var wew = Korona(0f, fi);
-            var na = (right * Mathf.Sin(fi) * .55f + fwd * Mathf.Cos(fi)).normalized;
-            float dl = .078f * s * Mathf.Pow(Mathf.Cos(fi), .6f) + .012f * s;
-            var zew = wew + na * dl - up * (dl * Mathf.Tan(12f * Mathf.Deg2Rad) + .006f * s * Mathf.Abs(Mathf.Sin(fi)));
+            float fi = Mathf.Deg2Rad * (-62f + 124f * i / luk);
+            var wew = Korona(fi, 0f);
+            var na = (right * Mathf.Sin(fi) * .45f + fwd * Mathf.Cos(fi)).normalized;
+            float dl = .062f * s * Mathf.Pow(Mathf.Cos(fi), .5f) + .008f * s;
+            var zew = wew + na * dl - up * (dl * Mathf.Tan(14f * Mathf.Deg2Rad) + .010f * s * Mathf.Sin(fi) * Mathf.Sin(fi));
             v.Add(wew); v.Add(zew); uv.Add(new Vector2(i / (float)luk, 0)); uv.Add(new Vector2(i / (float)luk, 1));
             if (i < luk) { int a = d0 + i * 2; tDaszek.AddRange(new[] { a, a + 2, a + 1, a + 1, a + 2, a + 3, a, a + 1, a + 2, a + 1, a + 3, a + 2 }); }
         }
         // Guzik na czubku.
-        int g0 = v.Count; var czubek = srodek + up * (h + .002f * s);
-        v.Add(czubek + up * .006f * s); uv.Add(new Vector2(.5f, .5f));
+        int g0 = v.Count; var czubek = Os(top + .009f * s);
+        v.Add(czubek + up * .005f * s); uv.Add(new Vector2(.5f, .5f));
         for (int i = 0; i <= 10; i++) { float a = 2f * Mathf.PI * i / 10; v.Add(czubek + (right * Mathf.Cos(a) + fwd * Mathf.Sin(a)) * .009f * s); uv.Add(new Vector2(.5f, .5f)); }
         for (int i = 0; i < 10; i++) tDaszek.AddRange(new[] { g0, g0 + 1 + i, g0 + 2 + i });
-        // Byk BRAXHORN na przodzie korony (5,6 × 4,2 cm), 2 mm nad tkaniną.
-        int l0 = v.Count;
-        var przodKor = Korona(Mathf.Deg2Rad * 30f, 0f); var nKor = (przodKor - (srodek + up * h * .3f)).normalized;
-        var lr = Vector3.Cross(nKor, Vector3.ProjectOnPlane(up, nKor).normalized).normalized; var lu = Vector3.Cross(lr, nKor);
-        var o = przodKor + nKor * .002f * s;
-        float bw = .028f * s, bh = .021f * s;
-        v.Add(o - lr * bw - lu * bh); v.Add(o + lr * bw - lu * bh); v.Add(o + lr * bw + lu * bh); v.Add(o - lr * bw + lu * bh);
-        uv.Add(new Vector2(1, 0)); uv.Add(new Vector2(0, 0)); uv.Add(new Vector2(0, 1)); uv.Add(new Vector2(1, 1));
-        tLogo.AddRange(new[] { l0, l0 + 1, l0 + 2, l0, l0 + 2, l0 + 3, l0, l0 + 2, l0 + 1, l0, l0 + 3, l0 + 2 });
+        // Byk BRAXHORN na przednim panelu (5,0 × 3,8 cm), siatka 7 × 5 dopasowana do krzywizny, 1,5 mm nad tkaniną.
+        int l0 = v.Count; const int lx = 6, ly = 4;
+        float rPrzod = Vector3.ProjectOnPlane(Korona(0f, 3.5f) - Os(Wys(0f, 3.5f)), up).magnitude;
+        float katLogo = .025f * s / Mathf.Max(.03f * s, rPrzod), jLogo = 3.5f, dj = .019f * s / Mathf.Max(.001f * s, (Wys(0f, 5) - Wys(0f, 3)) * .5f);
+        for (int y = 0; y <= ly; y++)
+            for (int x = 0; x <= lx; x++)
+            {
+                float ux = x / (float)lx, uy = y / (float)ly;
+                // Prawa strona postaci (fi > 0) jest po lewej stronie widza: u = 1 po stronie fi < 0, byk nie jest lustrzany.
+                v.Add(Korona(Mathf.Lerp(-katLogo, katLogo, ux), jLogo + Mathf.Lerp(-dj, dj, uy), .0015f * s));
+                uv.Add(new Vector2(1f - ux, uy));
+                if (x < lx && y < ly)
+                {
+                    int a = l0 + y * (lx + 1) + x, b = a + lx + 1;
+                    tLogo.AddRange(new[] { a, b, a + 1, a + 1, b, b + 1, a, a + 1, b, a + 1, b + 1, b });
+                }
+            }
+        float rOpaski = 0f; for (int i = 0; i < obwod; i++) rOpaski += r[0, i] + .010f * s; rOpaski /= obwod;
+        float rx = rOpaski, rz = rOpaski, h = top + .007f * s - Baza(0f);
         var czapka = new GameObject("Czapka z daszkiem BRAXHORN");
         czapka.transform.SetParent(glowa, false); czapka.transform.localPosition = Vector3.zero; czapka.transform.localRotation = Quaternion.identity;
         var lok = v.Select(p => czapka.transform.InverseTransformPoint(p)).ToList();
@@ -224,12 +285,38 @@ public static class BraxObozKierowcaBudowa
         czapka.AddComponent<MeshFilter>().sharedMesh = m;
         var tkanina = BraxObozMaterials.Plain("kierowca-czapka-tkanina", new Color(.075f, .08f, .088f), .12f);
         var daszek = BraxObozMaterials.Plain("kierowca-czapka-daszek", new Color(.30f, .62f, .10f), .22f);
-        var logo = BraxObozMaterials.Plain("kierowca-czapka-byk", Color.white, .2f);
-        var bykTex = AssetDatabase.LoadAssetAtPath<Texture2D>(Byk);
+        var logo = BraxObozMaterials.Plain("kierowca-czapka-byk", Color.white, .12f);
+        var bykTex = HaftByka(new Color(.075f, .08f, .088f));
         if (bykTex) { logo.mainTexture = bykTex; EditorUtility.SetDirty(logo); } else BraxBuildQuality.Warn("OBÓZ KIEROWCA: brak byka na czapkę " + Byk);
         var mr = czapka.AddComponent<MeshRenderer>(); mr.sharedMaterials = new[] { tkanina, daszek, logo };
         mr.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
-        Debug.Log("BRAXHORN_OBOZ_KIEROWCA czapka: obwód " + (2f * Mathf.PI * Mathf.Sqrt((rx * rx + rz * rz) * .5f) / K).ToString("0.00") +
+        Debug.Log("BRAXHORN_OBOZ_KIEROWCA czapka obciągnięta na głowie: obwód " + (2f * Mathf.PI * Mathf.Sqrt((rx * rx + rz * rz) * .5f) / K).ToString("0.00") +
             " m, korona " + (h / K).ToString("0.000") + " m, wierzchołków głowy " + pts.Count);
+    }
+    // Byk BRAXHORN „wyszyty” na tkaninie czapki: czarne tło grafiki zamienione na kolor tkaniny (bez prostokąta
+    // wokół byka i bez przezroczystości), 256 px wystarcza na 5 cm haftu.
+    static Texture2D HaftByka(Color tkanina)
+    {
+        if (!File.Exists(Byk)) return null;
+        var src = new Texture2D(2, 2, TextureFormat.RGBA32, false);
+        try
+        {
+            if (!src.LoadImage(File.ReadAllBytes(Byk))) return null;
+            const int N = 256; var px = new Color[N * N];
+            for (int y = 0; y < N; y++)
+                for (int x = 0; x < N; x++)
+                {
+                    var c = src.GetPixelBilinear((x + .5f) / N, (y + .5f) / N);
+                    float m = Mathf.Clamp01(Mathf.Max(c.r, Mathf.Max(c.g, c.b)) * 1.6f);
+                    px[y * N + x] = Color.Lerp(tkanina, c, m);
+                }
+            var outTex = new Texture2D(N, N, TextureFormat.RGB24, true); outTex.SetPixels(px); outTex.Apply();
+            string plik = BraxObozCharacters.Generated + "/kierowca-czapka-byk.png";
+            File.WriteAllBytes(plik, outTex.EncodeToPNG()); Object.DestroyImmediate(outTex);
+            AssetDatabase.ImportAsset(plik, ImportAssetOptions.ForceUpdate);
+            if (AssetImporter.GetAtPath(plik) is TextureImporter ti) { ti.maxTextureSize = 256; ti.sRGBTexture = true; ti.mipmapEnabled = true; ti.SaveAndReimport(); }
+            return AssetDatabase.LoadAssetAtPath<Texture2D>(plik);
+        }
+        finally { Object.DestroyImmediate(src); }
     }
 }
