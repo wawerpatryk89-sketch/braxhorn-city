@@ -37,6 +37,9 @@ public static class BraxObozArrivalReview
         // Właściciel 20.12: „gdzie ten kierowca mruga, bo ja nie widzę”. Dowód z gry: liczba mrugnięć (waga kształtu
         // AK_09 > 50), największe otwarcie szczęki przy mowie i seria zbliżeń twarzy (twarz-*.jpg, każda klatka 6 s).
         public int kierowcaMrugniecia, twarzKadry, filmKlatki; public float kierowcaMaxSzczeka, kierowcaMaxMrug;
+        // Film: ile klatek naprawdę wyrenderowano (reszta to kopia poprzedniej, gdy maszyna nie nadąża), największy
+        // użyty skok i średni koszt jednej klatki w sekundach.
+        public int filmRenderow, filmCoIle = 1; public float filmSekundNaKlatke; public bool filmWylaczony;
         public float simulationSeconds, wallSeconds;
         public int frames;
         public List<Zdarzenie> sceny = new List<Zdarzenie>();
@@ -87,6 +90,12 @@ public static class BraxObozArrivalReview
             // Play Mode dostaje własny budżet od tej chwili, niezależnie od czasu importu postaci.
             SessionState.SetString(Session + ".deadline", DateTime.UtcNow.AddMinutes(265).ToString("o"));
             termin = DateTime.UtcNow.AddMinutes(265);
+            // Run 50655080639: import trwał 76 min, a Play Mode miał 265 min od wejścia — GitHub ubił krok wcześniej
+            // (limit kroku) i nie powstał raport. Workflow podaje bezwzględny termin liczony od startu kroku.
+            if (DateTime.TryParse(Argument("-campDeadline", ""), CultureInfo.InvariantCulture,
+                    DateTimeStyles.AdjustToUniversal | DateTimeStyles.AssumeUniversal, out var zKroku) && zKroku < termin)
+                termin = zKroku;
+            SessionState.SetString(Session + ".deadline", termin.ToString("o"));
             Save(); EditorApplication.EnterPlaymode();
         }
         catch (Exception ex) { Finish("failed", ex.ToString()); }
@@ -253,27 +262,68 @@ public static class BraxObozArrivalReview
     }
 
     // Właściciel 20.12 17:01: „z takimi przecinkami trudno cokolwiek stwierdzić … jakość tragiczna”. Cały film klatka
-    // po klatce (20 kl./s czasu gry, 1560 × 720, wygładzanie krawędzi ×4) do film/f-NNNNN.jpg; workflow skleja je
-    // w arrival-film.mp4 w tempie gry. Dźwięku w CI nie ma (brak karty dźwiękowej).
-    const int FilmSzer = 1560, FilmWys = 720;
-    static RenderTexture filmRt; static Texture2D filmPx;
+    // po klatce (20 kl./s czasu gry) do film/f-NNNNN.jpg; workflow skleja je w arrival-film.mp4 w tempie gry.
+    // Dźwięku w CI nie ma (brak karty dźwiękowej).
+    // Run 50655080639: przy 1560 × 720 z MSAA ×4 programowy renderer GitHuba (bez karty graficznej) liczył jedną klatkę
+    // ok. 7 min — po 4 h było 1,6 s filmu. Teraz bez MSAA, 1300 × 600, a czas każdej klatki jest mierzony: gdy całość
+    // nie zmieści się przed terminem, renderowana jest co n-ta klatka (pozostałe to kopia poprzedniej, więc film
+    // zostaje w tempie gry), a gdy jedna klatka trwa ponad 30 s — film się wyłącza, próba idzie dalej na kadrach.
+    const int FilmSzer = 1300, FilmWys = 600;
+    const float OczekiwanyKoniec = 200f; // run de5f0df: odprawa po dojściu przy 189 s symulacji
+    static RenderTexture filmRt; static Texture2D filmPx; static string filmOstatni;
+    static int filmCo = 1, filmOknoTikow, filmOknoRenderow; static double filmOknoSekund; static DateTime filmOknoOd;
     static void Klatka(Camera cam)
     {
+        if (raport.filmWylaczony) return;
         if (!filmRt)
         {
-            filmRt = new RenderTexture(FilmSzer, FilmWys, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 };
+            filmRt = new RenderTexture(FilmSzer, FilmWys, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 };
             filmPx = new Texture2D(FilmSzer, FilmWys, TextureFormat.RGB24, false);
             Directory.CreateDirectory(Path.Combine(Output, "film"));
+            filmOknoOd = DateTime.UtcNow;
         }
-        var poprzedni = cam.targetTexture; var aktywny = RenderTexture.active;
-        try
+        raport.filmKlatki++;
+        string plik = Path.Combine(Output, "film", string.Format(CultureInfo.InvariantCulture, "f-{0:D5}.jpg", raport.filmKlatki));
+        if (filmOstatni != null && (raport.filmKlatki - 1) % filmCo != 0) File.Copy(filmOstatni, plik, true);
+        else
         {
-            cam.targetTexture = filmRt; cam.Render(); RenderTexture.active = filmRt;
-            filmPx.ReadPixels(new Rect(0, 0, FilmSzer, FilmWys), 0, 0); filmPx.Apply(false);
-            raport.filmKlatki++;
-            File.WriteAllBytes(Path.Combine(Output, "film", string.Format(CultureInfo.InvariantCulture, "f-{0:D5}.jpg", raport.filmKlatki)), filmPx.EncodeToJPG(88));
+            var zegar = System.Diagnostics.Stopwatch.StartNew();
+            var poprzedni = cam.targetTexture; var aktywny = RenderTexture.active;
+            try
+            {
+                cam.targetTexture = filmRt; cam.Render(); RenderTexture.active = filmRt;
+                filmPx.ReadPixels(new Rect(0, 0, FilmSzer, FilmWys), 0, 0); filmPx.Apply(false);
+                File.WriteAllBytes(plik, filmPx.EncodeToJPG(90));
+            }
+            finally { cam.targetTexture = poprzedni; RenderTexture.active = aktywny; }
+            double s = zegar.Elapsed.TotalSeconds;
+            filmOstatni = plik; raport.filmRenderow++; filmOknoRenderow++; filmOknoSekund += s;
+            raport.filmSekundNaKlatke += ((float)s - raport.filmSekundNaKlatke) / raport.filmRenderow;
+            if (s > 30.0)
+            {
+                raport.filmWylaczony = true;
+                raport.logi.Add(string.Format(CultureInfo.InvariantCulture, "{0:F2} Log REVIEW film wyłączony: klatka {1:F0} s", raport.simulationSeconds, s));
+                return;
+            }
         }
-        finally { cam.targetTexture = poprzedni; RenderTexture.active = aktywny; }
+        if (++filmOknoTikow >= 40) DostosujFilm();
+    }
+
+    static void DostosujFilm()
+    {
+        double sciana = (DateTime.UtcNow - filmOknoOd).TotalSeconds;
+        double c = filmOknoSekund / Math.Max(1, filmOknoRenderow);                        // jedna wyrenderowana klatka
+        double b = Math.Max(.05, (sciana - filmOknoSekund) / filmOknoTikow);              // reszta jednego kroku gry
+        double tikow = Math.Max(15.0, OczekiwanyKoniec - raport.simulationSeconds) / Krok;
+        double naFilm = (termin - DateTime.UtcNow).TotalSeconds - 600.0 - tikow * b;      // 10 min zapasu na zakończenie
+        int co = naFilm <= 0 ? 200 : (int)Math.Ceiling(tikow * c / naFilm);
+        co = Mathf.Clamp(co, 1, 200);
+        if (co != filmCo)
+            raport.logi.Add(string.Format(CultureInfo.InvariantCulture, "{0:F2} Log REVIEW film co {1} klatkę (render {2:F2} s, krok {3:F2} s)",
+                raport.simulationSeconds, co, c, b));
+        filmCo = co; raport.filmCoIle = Math.Max(raport.filmCoIle, co);
+        filmOknoTikow = 0; filmOknoRenderow = 0; filmOknoSekund = 0; filmOknoOd = DateTime.UtcNow;
+        Save();
     }
 
     static void Utrwal(Camera cam, string etap)

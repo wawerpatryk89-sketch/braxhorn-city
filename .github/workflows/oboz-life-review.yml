@@ -26,7 +26,7 @@ concurrency:
 jobs:
   camp-life:
     runs-on: ubuntu-24.04
-    timeout-minutes: 345
+    timeout-minutes: 358
     env:
       GH_TOKEN: ${{ github.token }}
       DOTNET_MULTILEVEL_LOOKUP: '0'
@@ -271,9 +271,11 @@ jobs:
               raise SystemExit('Mniej niż 64 GiB przed pobraniem obrazu Unity. Przerwano przed importem.')
           PY_DISK
           python3 unity-tools/oboz/runner_resources.py review
+      - name: Termin próby liczony od startu kroku Unity (raport i film zawsze przed limitem kroku)
+        run: echo "OBOZ_TERMIN=$(date -u -d '+322 minutes' +%Y-%m-%dT%H:%M:%SZ)" >> "$GITHUB_ENV"
       - name: Unity 6 — rzeczywisty dzień i produkcyjne kamery, bez BuildPlayer
         id: unity
-        timeout-minutes: 300
+        timeout-minutes: 335
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:
           UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
@@ -284,7 +286,7 @@ jobs:
           unityVersion: 6000.0.58f2
           targetPlatform: Android
           buildMethod: ${{ inputs.review_scope == 'arrival' && 'BraxObozArrivalReview.Run' || 'BraxObozDayReview.Run' }}
-          customParameters: -campReviewScope ${{ inputs.review_scope || 'day' }} -campSourceSha ${{ github.sha }} -campMovies ${{ inputs.review_scope == 'arrival' && '0' || '1' }}
+          customParameters: -campReviewScope ${{ inputs.review_scope || 'day' }} -campSourceSha ${{ github.sha }} -campMovies ${{ inputs.review_scope == 'arrival' && '0' || '1' }} -campDeadline ${{ env.OBOZ_TERMIN }}
           manualExit: true
           versioning: None
           allowDirtyBuild: true
@@ -300,7 +302,8 @@ jobs:
               -c:v libx264 -preset veryfast -crf 20 -pix_fmt yuv420p -movflags +faststart build/CampDayReview/arrival-film.mp4
             ls -la build/CampDayReview/arrival-film.mp4
             echo "Film przyjazdu: $n klatek, $((n / 20)) s"
-            rm -rf "$dir"
+            # Klatki zapisał kontener Unity jako root.
+            sudo rm -rf --one-file-system -- "$dir"
           else
             echo "::warning::Brak klatek filmu przyjazdu"
           fi
