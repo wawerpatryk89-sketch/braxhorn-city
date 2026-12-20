@@ -94,7 +94,7 @@ class A1T11Preflight(unittest.TestCase):
         self.assertIn("BraxChampionsArena.Generate(root);",buildings)
         self.assertIn("BraxChampionsArenaArrival.Generate(root, materials);",buildings)
         self.assertIn("BraxChampionsArenaSigns.Generate(root, materials);",buildings)
-        self.assertIn("BraxChampionsCasinoT11.Generate(Out);",buildings)
+        self.assertIn("BraxMontazMM.Jeden(BraxMontazMM.T11, () => BraxChampionsCasinoT11.Generate(Out));",buildings)
         self.assertIn("outFolder+\"/Prefabs/T11_Casino_Exterior.prefab\"",casino)
         self.assertIn("report.buildingExteriors=BraxChampionsBuildings.Generate();",build)
         # 12.11 19:32: the checks still run in the scene test, written down (Gate) so the photos are taken before the verdict

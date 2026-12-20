@@ -62,9 +62,11 @@ class Hale(unittest.TestCase):
 
     def test_missing_hall_is_reported_on_scene_validation_and_cannot_leave_a_hole(self):
         placement = self.h.split("static void ZbudujArene(")[1]
-        self.assertLess(placement.index("ArenaDlaMiasta("), placement.index("Zbudowane++;"))
+        self.assertIn("ArenaDlaMiasta(", placement)
+        self.assertNotIn("ZrodlaOsiedla", placement)
+        self.assertIn('Optional("Zieleń A2"',self.h)
         self.assertIn("BraxBuildQuality.Warn(", placement)
-        self.assertEqual(placement.count("BraxChampionsParkCentralny.TrawnikMiasta("), 4)
+        self.assertNotIn("TrawnikMiasta(", placement)
         check = self.z.split("public static void SprawdzOsiedle(")[1]
         self.assertIn('!o.name.Contains("sam trawnik")', check)
         self.assertIn('Dzialka(BraxChampionsHale.NazwaAreny', check)
@@ -250,7 +252,9 @@ class Hale(unittest.TestCase):
 
     def test_the_halls_are_built_streamed_and_on_the_map(self):
         bud = text(ED / "Mistrzowie" / "BraxChampionsBuildings.cs")
-        self.assertIn("()=>BraxChampionsHale.Zbuduj(null));", bud)
+        self.assertIn("BraxChampionsHale.Zbuduj(null);", bud)
+        for name in ("NazwaAreny", "NazwaBoks1", "NazwaMma"):
+            self.assertEqual(self.h.count("BraxMontazMM.Jeden(" + name + ","), 1)
         self.assertLess(bud.index("BraxChampionsSzpitalPolicja.Zbuduj(null)"), bud.index("BraxChampionsHale.Zbuduj(null)"))
         pod = text(ED / "Mistrzowie" / "BraxChampionsPodzial.cs")
         for scena, nazwa in (("Mistrzowie_Arena_2", "NazwaAreny"), ("Mistrzowie_Sala_Bokserska_1", "NazwaBoks1"), ("Mistrzowie_Akademia_MMA", "NazwaMma")):

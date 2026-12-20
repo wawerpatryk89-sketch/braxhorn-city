@@ -58,7 +58,8 @@ public static partial class BraxClaudeOsiedle
             }
             Guard(co + ": parking i dojazd", () => HalaParking(co, strona > 0 ? px1 : px0 - ParkingSzer, pz0, pz1, strona, dojazdDl));
             HaleTekstur = BraxArena2Blender.Wstaw(root, new Vector3(cx, HalaPlacY, HalaZ1 - Arena2Gleb * .5f));
-            Braxhorn.Mistrzowie.ZielenA2.Wstaw(root, new Vector3(cx, HalaPlacY, HalaZ1 - Arena2Gleb * .5f));
+            BraxChampionsFoundation.Optional("Zieleń A2", () =>
+                Braxhorn.Mistrzowie.ZielenA2.Wstaw(root, new Vector3(cx, HalaPlacY, HalaZ1 - Arena2Gleb * .5f)));
             rep.arenaSeats = 1196 + 6;
             rep.notes.Add("Arena 2 • Blender • 1124 + 72 VIP oraz 6 miejsc obsługi");
         });
@@ -172,11 +173,15 @@ public static class BraxChampionsHale
     public static void Zbuduj(Transform parent)
     {
         Zbudowane = 0;
-        BraxChampionsFoundation.Optional("zjazdy do hal", () => Zjazdy(parent));
-        ZbudujArene(parent, NazwaAreny, " — hala murowana 80 × 60, Blender | działka A2, aleja od Z330", PrzesuniecieAreny, 180f, ArenaPlac, ArenaAlejaDl, ArenaAlejaPol,
-              "arena2", ArenaStrona, ArenaAlejaDl, PlacAreny, AlejaAreny, ParkingAreny, DrogaAreny);
-        if (BraxBoks1Montaz.Wstaw(parent)) Zbudowane++;
-        BraxMmaImporter.Postaw(parent, NazwaMma, WejscieMma);
+        BraxChampionsPostep.Krok("zjazdy do hal", () => Zjazdy(parent));
+        BraxMontazMM.Jeden(NazwaAreny, () => ZbudujArene(parent));
+        Zbudowane++;
+        BraxMontazMM.Jeden(NazwaBoks1, () =>
+        {
+            if (!BraxBoks1Montaz.Wstaw(parent)) throw new InvalidDataException("BOKS 1 bez budynku");
+        });
+        Zbudowane++;
+        BraxMontazMM.Jeden(NazwaMma, () => BraxMmaImporter.Postaw(parent, NazwaMma, WejscieMma));
         Zbudowane++;
         Debug.Log("MISTRZOWIE_HALE built=" + Zbudowane + "/3 arena plot " + Opis(PlacAreny) + " avenue " + Opis(AlejaAreny) + " car park " + Opis(ParkingAreny) + " road " + Opis(DrogaAreny)
                   + " boxing 1 " + Opis(BraxBoks1Montaz.Plac) + " car park " + Opis(BraxBoks1Montaz.Parking) + " MMA Z70 " + Opis(PlacMma) + " car park " + Opis(ParkingMma)
@@ -207,27 +212,14 @@ public static class BraxChampionsHale
 
     static string Opis(Vector4 p) => "x " + p.x.ToString("F1") + ".." + (p.x + p.z).ToString("F1") + " z " + p.y.ToString("F1") + ".." + (p.y + p.w).ToString("F1");
 
-    static void ZbudujArene(Transform parent, string nazwa, string dopisek, Vector3 przesuniecie, float obrot, float front, float alejaDl, float alejaPol,
-                      string plik, int strona, float dojazdDl, Vector4 plac, Vector4? aleja, Vector4 parking, Vector4? droga)
+    static void ZbudujArene(Transform parent)
     {
-        string brak = null;
-        if (!BraxClaudeOsiedle.ZrodlaOsiedla) brak = "brak źródeł osiedla (unity-tools/claude/fetch_osiedle.py nie pobrał tekstur i modeli)";
-        else
-            try
-            {
-                var g = BraxClaudeOsiedle.ArenaDlaMiasta(nazwa + dopisek, przesuniecie, obrot, front, alejaDl, alejaPol, strona, dojazdDl);
-                if (parent) g.SetParent(parent, true);
-                Zbudowane++;
-                foreach (var u in BraxClaudeOsiedle.UwagiCzesci)
-                    if (u.StartsWith("BŁĄD") || u.StartsWith("brak") || u.Contains("nie zaimportował")) BraxBuildQuality.Warn("DO POPRAWKI HALE " + nazwa + ": " + u);
-                return;
-            }
-            catch (Exception ex) { brak = ex.GetType().Name + ": " + ex.Message; }
-        // the plots are cut out of the foundation: without the hall the city's lawn closes them
-        BraxBuildQuality.Warn("DO POPRAWKI HALE " + nazwa + ": " + brak + " - hali nie ma, na jej placu sam trawnik miasta");
-        BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | sam trawnik (hali nie zbudowano)", "hala_" + plik + "_trawnik_zastepczy", plac.x, plac.y, plac.z, plac.w);
-        if (aleja is Vector4 a) BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | aleja: sam trawnik", "hala_" + plik + "_aleja_trawnik_zastepczy", a.x, a.y, a.z, a.w);
-        BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | parking: sam trawnik", "hala_" + plik + "_parking_trawnik_zastepczy", parking.x, parking.y, parking.z, parking.w);
-        if (droga is Vector4 d) BraxChampionsParkCentralny.TrawnikMiasta(parent, nazwa + " | droga: sam trawnik", "hala_" + plik + "_droga_trawnik_zastepczy", d.x, d.y, d.z, d.w);
+        // Własny model BA22. Dostępność biurka Osiedla nie określa dostępności areny.
+        var g = BraxClaudeOsiedle.ArenaDlaMiasta(NazwaAreny + " — hala murowana 80 × 60, Blender | działka A2, aleja od Z330",
+            PrzesuniecieAreny, 180f, ArenaPlac, ArenaAlejaDl, ArenaAlejaPol, ArenaStrona, ArenaAlejaDl);
+        if (parent) g.SetParent(parent, true);
+        foreach (var u in BraxClaudeOsiedle.UwagiCzesci)
+            if (u.StartsWith("BŁĄD") || u.StartsWith("brak") || u.Contains("nie zaimportował"))
+                BraxBuildQuality.Warn("DO POPRAWKI HALE " + NazwaAreny + ": " + u);
     }
 }

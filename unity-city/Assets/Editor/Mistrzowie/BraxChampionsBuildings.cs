@@ -98,14 +98,13 @@ public static class BraxChampionsBuildings
         },true);
         // Approved T11/WAWER plot at (495,465) is a third independent exterior.
         // It must NOT change the existing A1 meshes, prefabs or positions.
-        // Kasyno i basen nigdy nie przeszły pełnego Unity w tej gałęzi: błąd = ostrzeżenie
-        // z pełnym wyjątkiem w logu, reszta miasta i APK budują się dalej.
+        // Stan T11 zależy od odtworzenia wyposażenia oraz obsady, nie tylko fasady.
         bool casinoGenerated=BraxChampionsPostep.Wartosc("T11")==1;
         BraxChampionsPostep.Krok("kasyno T11",()=>
         {
-            BraxChampionsCasinoT11.Generate(Out);
+            BraxMontazMM.Jeden(BraxMontazMM.T11, () => BraxChampionsCasinoT11.Generate(Out));
             casinoGenerated=true;BraxChampionsPostep.Licznik("T11",1);
-        });
+        },true);
         // Owner 10.11 19:18-20:12 (board "E1 CENTRUM ROZRYWKI", "rób od podstaw E1 dokładnie, parking podziemny", "na
         // taksówki przed E1"): the entertainment centre by the promenade with its B1 garage, taxi lay-by and site.
         bool e1Generated=BraxChampionsPostep.Wartosc("E1")==1;
@@ -180,10 +179,9 @@ public static class BraxChampionsBuildings
         BraxChampionsPostep.Krok("stacja paliw z myjnią z osiedla (Z330, pod Areną 2)",()=>BraxChampionsStacjaPaliw.Zbuduj(null));
         // Z935 — obie działki z Osiedla. Poprzedni wariant R1 pozostaje do dyspozycji przy braku źródeł.
         BraxChampionsPostep.Krok("szpital i komisariat policji R1 z parkingami (Z935, strona południowa)",()=>BraxChampionsSzpitalPolicja.Zbuduj(null));
-        // Owner 7.12 ("Na środku tam daje arenę tą drugą", "trochę bardziej premium"; 18:03 "2 salki bokserskie ... Jedną gdzieś
-        // w drugim końcu miasta"): the estate's octagon hall as Arena 2 (plot A2) and its boxing hall twice, new shells
-        BraxChampionsPostep.Krok("Arena 2, klub bokserski X1130 i Akademia MMA Z70",()=>BraxChampionsHale.Zbuduj(null));
-        BraxChampionsPostep.Krok("Apartamenty przy promenadzie i dojazd z X800", Braxhorn.RS.Editor.RSNeighbourhood.Build);
+        // Osobne kroki dla A2, pierwszej sali, MMA, drogi i każdego apartamentowca.
+        BraxChampionsHale.Zbuduj(null);
+        Braxhorn.RS.Editor.RSNeighbourhood.Build();
         // Owner 1.12.2026 03:56 (his plan and board, "dyskotekę rób"): the discotheque PULS, 40 x 32 m on three levels, at the
         // corner of roads Z70 / X800 east of the aquapark (layout.PULS_SITE)
         // (not in the world until it is finished: BraxChampionsPuls.WSwiecie with layout.PULS_W_SWIECIE)

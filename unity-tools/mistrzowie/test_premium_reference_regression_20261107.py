@@ -171,7 +171,7 @@ class PremiumReferenceRegressions(unittest.TestCase):
         text = source('BraxChampionsBuildings.cs')
         # 10.12 a resumed world starts from the saved count of a casino that came out before (BraxChampionsPostep), never from true
         self.assertRegex(text, r'bool casinoGenerated=(?:false|BraxChampionsPostep\.Wartosc\("T11"\)==1);')
-        self.assertRegex(text, r'(?:Optional|Krok)\("kasyno T11",\(\)=>\s*\{\s*BraxChampionsCasinoT11.Generate\(Out\);\s*casinoGenerated=true;')
+        self.assertRegex(text, r'(?:Optional|Krok)\("kasyno T11",\(\)=>\s*\{\s*BraxMontazMM\.Jeden\(BraxMontazMM\.T11,\s*\(\)\s*=>\s*BraxChampionsCasinoT11.Generate\(Out\)\);\s*casinoGenerated=true;')
         # 9.11 owner: pool P1 removed completely.
         self.assertNotIn('BraxChampionsPoolP1', text)
         self.assertIn('d.buildings.Length+(casinoGenerated?1:0)', text)

@@ -53,7 +53,7 @@ namespace Braxhorn.RS.Editor
             mesh.RecalculateTangents();
             mesh.RecalculateBounds();
             EditorUtility.SetDirty(mesh);
-            var obj = new GameObject(mesh.name);
+            var obj = new GameObject("Osiedle " + part.role);
             obj.transform.SetParent(site, false);
             obj.AddComponent<MeshRenderer>().sharedMaterial = mat;
             obj.AddComponent<MeshFilter>().sharedMesh = mesh;
@@ -94,7 +94,30 @@ namespace Braxhorn.RS.Editor
             var plan = JsonUtility.FromJson<Site>(Read<TextAsset>(Source + "Editor/Osiedle.json").text);
             if (plan == null || plan.homes.Length != 4 || plan.parts.Length != 9)
                 throw new InvalidDataException("Niepełny plan osiedla przy promenadzie");
-            var road = new GameObject("MIASTO MISTRZÓW | DROGA OSIEDLOWA X800").transform;
+            var expected = new HashSet<string>(BraxMontazMM.Modele);
+            foreach (Home home in plan.homes)
+                if (!expected.Remove(home.model)) throw new InvalidDataException("Błędny model " + home.model);
+            var ulica = BraxMontazMM.Jeden(BraxMontazMM.Droga, () => Droga(plan)).transform;
+            Physics.SyncTransforms();
+            var podjazd = ulica.Find("Osiedle paving").GetComponent<MeshCollider>();
+            foreach (Home home in plan.homes)
+            {
+                BraxMontazMM.Jeden(BraxMontazMM.Dom + home.model, () =>
+                {
+                    RSBuilder.Prepare();
+                    RSBuilder.Build(home.model);
+                    Place(home, podjazd);
+                });
+            }
+            Physics.SyncTransforms();
+            BraxChampionsPostep.Krok("Ogrody przy promenadzie", () =>
+                Braxhorn.Flora32.Flora32Builder.Gardens(ulica));
+            AssetDatabase.SaveAssets();
+        }
+
+        static void Droga(Site plan)
+        {
+            var road = new GameObject(BraxMontazMM.Droga).transform;
             var granite = BraxChampionsPromenadeFurniture.Kerb;
             if (!granite) granite = BraxChampionsFoundation.SourceMaterial("apartamenty_granit", "granite_tile_03", 1.6f, new Color(.80f,.82f,.86f));
             var materials = new Dictionary<string,Material> {
@@ -102,28 +125,11 @@ namespace Braxhorn.RS.Editor
                 {"drive", granite}, {"carport", Surface("cycle_mark")}, {"paint", Surface("cycle_mark")}, {"parking", Surface("asphalt")},
                 {"kerb", granite}, {"grass", Surface("grass")}, {"base", Surface("paving")}
             };
-            var surfaces = new Dictionary<string, MeshCollider>();
-            foreach (var p in plan.parts) surfaces.Add(p.role, Lay(road, p, materials[p.role]));
+            foreach (var p in plan.parts) Lay(road, p, materials[p.role]);
             BraxChampionsDriveMouth.Build(road, new BraxChampionsDriveMouth.Spec {
                 id="RS_X800", alongX=false, edge=790f, dir=-1f, u0=1.75f, u1=8.25f,
                 R=3f, depth=7f, topEnd=.16f, unit=K, assetDir=Meshes
             }, materials["asphalt"], materials["paving"], granite);
-            Physics.SyncTransforms();
-            // Wczytanie modelu i jego położenie to jeden krok. Błąd importu nie usuwa drogi ani pozostałych domów.
-            var expected = new HashSet<string> { "Perla", "Onice", "Ravello", "Sora" };
-            foreach (Home home in plan.homes)
-            {
-                if (!expected.Remove(home.model)) throw new InvalidDataException("Błędny model " + home.model);
-                BraxChampionsFoundation.Optional("Apartamenty " + home.model, () =>
-                {
-                    RSBuilder.Prepare();
-                    RSBuilder.Build(home.model);
-                    Place(home, surfaces["paving"]);
-                });
-            }
-            BraxChampionsFoundation.Optional("Ogrody przy promenadzie", () =>
-                Braxhorn.Flora32.Flora32Builder.Gardens(road));
-            AssetDatabase.SaveAssets();
         }
     }
 }
