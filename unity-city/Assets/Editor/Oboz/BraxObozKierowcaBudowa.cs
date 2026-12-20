@@ -92,6 +92,8 @@ public static class BraxObozKierowcaBudowa
         return wynik;
     }
 
+    [Serializable] class PlikObwiedni { public int hz; public BraxObozKierowca.Obwiednia[] kwestie; }
+
     public static void Dodaj(Transform root)
     {
         if (!File.Exists(Model))
@@ -158,6 +160,10 @@ public static class BraxObozKierowcaBudowa
             k.usmiechL = Ksztalt("AK_44_MouthSmileLeft"); k.usmiechP = Ksztalt("AK_45_MouthSmileRight");
             k.wizemy = new[] { Ksztalt("AA_VI_10_aa"), Ksztalt("AA_VI_13_O"), Ksztalt("AA_VI_11_E"), Ksztalt("AA_VI_07_SS"), Ksztalt("AA_VI_01_PP"), Ksztalt("AA_VI_14_U") }
                 .Where(i => i >= 0).ToArray();
+            var obw = AssetDatabase.LoadAssetAtPath<TextAsset>("Assets/Oboz/Glosy/KIEROWCA/obwiednie.json");
+            var plik = obw ? JsonUtility.FromJson<PlikObwiedni>(obw.text) : null;
+            k.obwiednie = BraxObozKierowca.Kwestie.Select(q => plik?.kwestie?.FirstOrDefault(x => x.tekst == q) ?? new BraxObozKierowca.Obwiednia { tekst = q, v = new float[0] }).ToArray();
+            if (k.obwiednie.Any(x => x.v == null || x.v.Length == 0)) BraxBuildQuality.Warn("OBÓZ KIEROWCA: brak obwiedni głosu dla części kwestii — usta z dźwięku");
             BraxClaudeOsiedle.StreamAudio(Radio);
             k.radio = AssetDatabase.LoadAssetAtPath<AudioClip>(Radio);
             if (!k.radio) BraxBuildQuality.Warn("OBÓZ KIEROWCA: brak muzyki radia " + Radio);
@@ -411,6 +417,31 @@ public static class BraxObozKierowcaBudowa
             Debug.Log("BRAXHORN_OBOZ_KIEROWCA czapka w świecie: środek " + ((kontrola.center - (glowa ? glowa.position : postac.position)) / s).ToString("F3") +
                 " m od kości głowy, rozmiar " + (kontrola.size / s).ToString("F3") + " m, czubek głowy " + ((top - (glowa ? glowa.position.y : 0f)) / s).ToString("0.000") + " m nad kością");
             foreach (var r in cap.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.receiveShadows = true; }
+            // Review 50599436673: materiał glTF (metallic 1 + mapa metal/szorstkość) w Unity świecił jak metal — czarna
+            // tkanina odbijała niebo w szarobiałe plamy („moro”). Ta sama tekstura koloru i normalnych z GLB właściciela,
+            // ale matowa tkanina (bez metalu); złoty byk zostaje złotym haftem z tekstury koloru.
+            foreach (var r in cap.GetComponentsInChildren<Renderer>(true))
+            {
+                var nowe = r.sharedMaterials.Select(m =>
+                {
+                    if (!m) return m;
+                    Texture kolor = null, normalne = null;
+                    foreach (var nazwa in m.GetTexturePropertyNames())
+                    {
+                        var tx = m.GetTexture(nazwa); if (!tx) continue;
+                        var n = nazwa.ToLowerInvariant();
+                        if (!kolor && (n.Contains("basecolor") || n == "_maintex")) kolor = tx;
+                        else if (!normalne && (n.Contains("normal") || n == "_bumpmap")) normalne = tx;
+                    }
+                    var mat = BraxObozMaterials.Plain("kierowca-czapka-tkanina", Color.white, .16f);
+                    if (kolor) mat.mainTexture = kolor;
+                    if (normalne) { mat.SetTexture("_BumpMap", normalne); mat.EnableKeyword("_NORMALMAP"); }
+                    EditorUtility.SetDirty(mat);
+                    Debug.Log("BRAXHORN_OBOZ_KIEROWCA czapka: tkanina matowa, kolor=" + (kolor ? kolor.name : "brak") + " normalne=" + (normalne ? normalne.name : "brak"));
+                    return mat;
+                }).ToArray();
+                r.sharedMaterials = nowe;
+            }
             float dl = (lok.Max(v => Vector3.Dot(v, daszek)) - lok.Min(v => Vector3.Dot(v, daszek))) * skala;
             Debug.Log("BRAXHORN_OBOZ_KIEROWCA czapka właściciela: szerokość głowy " + (szerGlowy / s).ToString("0.000") + " m, czapka " +
                 (szerKor * skala / s).ToString("0.000") + " × " + (dl / s).ToString("0.000") + " m, korona " + ((yMax - yMin) * skala / s).ToString("0.000") +

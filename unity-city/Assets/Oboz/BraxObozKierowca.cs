@@ -22,6 +22,9 @@ public sealed class BraxObozKierowca : MonoBehaviour
     public float kierunek;
     public int mrugL = -1, mrugP = -1, szczeka = -1, usmiechL = -1, usmiechP = -1;
     public int[] wizemy = new int[0];
+    [System.Serializable] public class Obwiednia { public string tekst; public float[] v; }
+    public Obwiednia[] obwiednie = new Obwiednia[0];   // w kolejności Kwestie, RMS co 20 ms
+    int aktywna = -1;
     const float K = BraxObozZawodnik.K;
 
     enum Tryb { Stoi, Siedzi, Idzie }
@@ -71,7 +74,7 @@ public sealed class BraxObozKierowca : MonoBehaviour
     {
         if (kwestia < 0 || kwestia >= Kwestie.Length || !glos) return 0f;
         float d = BraxObozGlosy.Mow(Glos, Kwestie[kwestia], glos);
-        if (d > 0f) { mowaOd = Time.time; mowaDo = Time.time + d; }
+        if (d > 0f) { mowaOd = Time.time; mowaDo = Time.time + d; aktywna = kwestia; }
         return d;
     }
     public void Zwolnij() { sterowany = false; }
@@ -147,13 +150,21 @@ public sealed class BraxObozKierowca : MonoBehaviour
     // Głośność głosu w bieżącej chwili z obwiedni nagrania (RMS co 20 ms, liczona raz na klip). Review 50587177413:
     // GetOutputData w CI (bez karty dźwiękowej) dawało same zera — szczęka stała. Obwiednia z danych klipu działa
     // tak samo na telefonie i w próbie; GetOutputData zostaje tylko, gdy klipu nie da się odczytać.
-    static readonly System.Collections.Generic.Dictionary<AudioClip, float[]> obwiednie = new System.Collections.Generic.Dictionary<AudioClip, float[]>();
+    static readonly System.Collections.Generic.Dictionary<AudioClip, float[]> obwiednieKlipow = new System.Collections.Generic.Dictionary<AudioClip, float[]>();
     float Glosnosc()
     {
+        // Najpierw obwiednia policzona przy nagraniu (Glosy/KIEROWCA/obwiednie.json, wpięta przy budowie sceny):
+        // review 50599436673 — w CI bez karty dźwiękowej klip nie oddaje danych, szczęka stała na zero.
+        if (aktywna >= 0 && obwiednie != null && aktywna < obwiednie.Length && obwiednie[aktywna] != null &&
+            obwiednie[aktywna].v != null && obwiednie[aktywna].v.Length > 0 && mowaOd >= 0f)
+        {
+            var v = obwiednie[aktywna].v;
+            return Mathf.Clamp01(v[Mathf.Clamp((int)((Time.time - mowaOd) * 50f), 0, v.Length - 1)] * 7f);
+        }
         var klip = glos ? glos.clip : null;
         if (klip)
         {
-            if (!obwiednie.TryGetValue(klip, out var ob))
+            if (!obwiednieKlipow.TryGetValue(klip, out var ob))
             {
                 ob = null;
                 if (klip.loadType != AudioClipLoadType.Streaming && (klip.loadState == AudioDataLoadState.Loaded || klip.LoadAudioData()))
@@ -171,7 +182,7 @@ public sealed class BraxObozKierowca : MonoBehaviour
                         }
                     }
                 }
-                obwiednie[klip] = ob;
+                obwiednieKlipow[klip] = ob;
             }
             // Czas z własnego zegara kwestii (bez karty dźwiękowej glos.time potrafi stać w miejscu).
             float t = Mathf.Max(glos.time, mowaOd >= 0f ? Time.time - mowaOd : 0f);
