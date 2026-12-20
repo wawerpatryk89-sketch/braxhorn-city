@@ -44,7 +44,9 @@ public sealed class BraxObozKierowca : MonoBehaviour
     public bool PrzyAutokarze => tryb == Tryb.Stoi;
     public int PunktDrogi => tryb == Tryb.Idzie ? punkt : droga != null ? droga.Length : 0;
     float mowaOd = -1f, mowaDo = -1f;
-    public bool Mowi => glos && glos.isPlaying && (mowaDo < 0f || Time.time < mowaDo + .05f);
+    // Własny zegar kwestii: review 50619000651 — w CI bez karty dźwiękowej isPlaying gasło po ~0,1 s, usta stawały
+    // po pierwszej sylabie. Na telefonie zegar i isPlaying się pokrywają.
+    public bool Mowi => mowaDo >= 0f ? Time.time < mowaDo : glos && glos.isPlaying;
 
     void Awake()
     {
