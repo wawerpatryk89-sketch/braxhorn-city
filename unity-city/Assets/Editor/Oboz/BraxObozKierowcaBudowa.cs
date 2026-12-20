@@ -75,6 +75,23 @@ public static class BraxObozKierowcaBudowa
         EditorUtility.CopySerialized(dst, old); EditorUtility.SetDirty(old); Object.DestroyImmediate(dst); return old;
     }
 
+    // Wierzchołki upieczonej skóry w świecie. Review 50587177413: TransformPoint na wyniku BakeMesh dawał głowę
+    // K razy większą i K razy wyżej (skala korzenia liczona podwójnie) — czapka 24 cm szeroka wisiała ~0,7 m nad głową,
+    // poza kadrem. Wybieramy przeliczenie, przy którym czubek głowy wypada tuż nad kością głowy.
+    static List<Vector3> Swiat(SkinnedMeshRenderer smr, Mesh baked, Transform glowa)
+    {
+        var v = baked.vertices; var t = smr.transform;
+        var zeSkala = v.Select(x => t.TransformPoint(x)).ToList();
+        var bezSkali = v.Select(x => t.position + t.rotation * x).ToList();
+        if (!glowa) return zeSkala;
+        float cel = glowa.position.y + .12f * K;
+        float a = Mathf.Abs(zeSkala.Max(p => p.y) - cel), b = Mathf.Abs(bezSkali.Max(p => p.y) - cel);
+        var wynik = b < a ? bezSkali : zeSkala;
+        Debug.Log("BRAXHORN_OBOZ_KIEROWCA pieczenie skóry: " + (b < a ? "bez skali" : "ze skalą") + ", czubek " +
+            (wynik.Max(p => p.y) - glowa.position.y).ToString("0.000") + " nad kością głowy (świat)");
+        return wynik;
+    }
+
     public static void Dodaj(Transform root)
     {
         if (!File.Exists(Model))
@@ -116,7 +133,7 @@ public static class BraxObozKierowcaBudowa
             try
             {
                 smr.BakeMesh(baked);
-                float dol = baked.vertices.Min(v => t0.InverseTransformPoint(smr.transform.TransformPoint(v)).y);
+                float dol = Swiat(smr, baked, T("Head")).Min(v => t0.InverseTransformPoint(v).y);
                 pod.transform.localPosition -= Vector3.up * dol;
                 baked.Clear(); smr.BakeMesh(baked);
                 // Właściciel 20.12 02:07: „nie rób lipy z tą czapką”. Czapka składana z kształtów w kodzie wygląda sztucznie przy
@@ -161,10 +178,9 @@ public static class BraxObozKierowcaBudowa
     {
         // Cała głowa z całej siatki (podgląd 20.12: materiał „head” Rocketboxa obejmuje twarz i przód skalpu, tył głowy
         // jest w materiale ciała — korona liczona z samej „head” wchodziła w potylicę).
-        var w = baked.vertices;
         var up = Vector3.up; var fwd = Vector3.ProjectOnPlane(postac.forward, up).normalized; var right = Vector3.Cross(up, fwd);
         float s = K;   // metry modelu → świat
-        var wszystkie = w.Select(x => smr.transform.TransformPoint(x)).ToList();
+        var wszystkie = Swiat(smr, baked, glowa);
         float top = wszystkie.Max(p => Vector3.Dot(p, up));
         var oko = glowa ? glowa.position : wszystkie.OrderByDescending(p => Vector3.Dot(p, up)).First();
         var pts = wszystkie.Where(p => Vector3.Dot(p, up) > top - .2f * s && Vector3.ProjectOnPlane(p - oko, up).magnitude < .17f * s).ToList();
@@ -339,8 +355,7 @@ public static class BraxObozKierowcaBudowa
         const float Zapas = .010f, Opaska = .112f, Przod = 3f, Wieksza = 1.08f, Cofnij = .020f;
         float s = K;
         var up = Vector3.up; var fwd = Vector3.ProjectOnPlane(postac.forward, up).normalized; var right = Vector3.Cross(up, fwd);
-        var w = baked.vertices;
-        var wszystkie = w.Select(x => smr.transform.TransformPoint(x)).ToList();
+        var wszystkie = Swiat(smr, baked, glowa);
         float top = wszystkie.Max(p => Vector3.Dot(p, up));
         var pomiar = new GameObject("kierowca-czapka-pomiar") { hideFlags = HideFlags.HideAndDontSave };
         var siatka = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 };
@@ -391,6 +406,10 @@ public static class BraxObozKierowcaBudowa
             float tylGlowy = Vector3.Dot(os - fwd * rb, fwd) - (Zapas + Cofnij) * s;
             cap.transform.position += fwd * (tylGlowy - tylCzapki);
             cap.transform.SetParent(glowa ? glowa : postac, true);
+            if (PrefabUtility.IsPartOfPrefabInstance(cap)) PrefabUtility.UnpackPrefabInstance(cap, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
+            var kontrola = cap.GetComponentsInChildren<Renderer>(true).Select(r => r.bounds).Aggregate((x, y) => { x.Encapsulate(y); return x; });
+            Debug.Log("BRAXHORN_OBOZ_KIEROWCA czapka w świecie: środek " + ((kontrola.center - (glowa ? glowa.position : postac.position)) / s).ToString("F3") +
+                " m od kości głowy, rozmiar " + (kontrola.size / s).ToString("F3") + " m, czubek głowy " + ((top - (glowa ? glowa.position.y : 0f)) / s).ToString("0.000") + " m nad kością");
             foreach (var r in cap.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.receiveShadows = true; }
             float dl = (lok.Max(v => Vector3.Dot(v, daszek)) - lok.Min(v => Vector3.Dot(v, daszek))) * skala;
             Debug.Log("BRAXHORN_OBOZ_KIEROWCA czapka właściciela: szerokość głowy " + (szerGlowy / s).ToString("0.000") + " m, czapka " +

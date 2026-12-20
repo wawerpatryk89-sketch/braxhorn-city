@@ -40,7 +40,8 @@ public sealed class BraxObozKierowca : MonoBehaviour
     public bool Siedzi => tryb == Tryb.Siedzi;
     public bool PrzyAutokarze => tryb == Tryb.Stoi;
     public int PunktDrogi => tryb == Tryb.Idzie ? punkt : droga != null ? droga.Length : 0;
-    public bool Mowi => glos && glos.isPlaying;
+    float mowaOd = -1f, mowaDo = -1f;
+    public bool Mowi => glos && glos.isPlaying && (mowaDo < 0f || Time.time < mowaDo + .05f);
 
     void Awake()
     {
@@ -69,7 +70,9 @@ public sealed class BraxObozKierowca : MonoBehaviour
     public float Powiedz(int kwestia)
     {
         if (kwestia < 0 || kwestia >= Kwestie.Length || !glos) return 0f;
-        return BraxObozGlosy.Mow(Glos, Kwestie[kwestia], glos);
+        float d = BraxObozGlosy.Mow(Glos, Kwestie[kwestia], glos);
+        if (d > 0f) { mowaOd = Time.time; mowaDo = Time.time + d; }
+        return d;
     }
     public void Zwolnij() { sterowany = false; }
     public void Stan()
@@ -141,6 +144,44 @@ public sealed class BraxObozKierowca : MonoBehaviour
         Twarz(dt);
     }
 
+    // Głośność głosu w bieżącej chwili z obwiedni nagrania (RMS co 20 ms, liczona raz na klip). Review 50587177413:
+    // GetOutputData w CI (bez karty dźwiękowej) dawało same zera — szczęka stała. Obwiednia z danych klipu działa
+    // tak samo na telefonie i w próbie; GetOutputData zostaje tylko, gdy klipu nie da się odczytać.
+    static readonly System.Collections.Generic.Dictionary<AudioClip, float[]> obwiednie = new System.Collections.Generic.Dictionary<AudioClip, float[]>();
+    float Glosnosc()
+    {
+        var klip = glos ? glos.clip : null;
+        if (klip)
+        {
+            if (!obwiednie.TryGetValue(klip, out var ob))
+            {
+                ob = null;
+                if (klip.loadType != AudioClipLoadType.Streaming && (klip.loadState == AudioDataLoadState.Loaded || klip.LoadAudioData()))
+                {
+                    var dane = new float[klip.samples * klip.channels];
+                    if (klip.GetData(dane, 0))
+                    {
+                        int okno = Mathf.Max(1, klip.frequency / 50) * klip.channels;
+                        ob = new float[dane.Length / okno + 1];
+                        for (int k = 0; k < ob.Length; k++)
+                        {
+                            float sum = 0f; int a = k * okno, b = Mathf.Min(dane.Length, a + okno);
+                            for (int i = a; i < b; i++) sum += dane[i] * dane[i];
+                            ob[k] = b > a ? Mathf.Sqrt(sum / (b - a)) : 0f;
+                        }
+                    }
+                }
+                obwiednie[klip] = ob;
+            }
+            // Czas z własnego zegara kwestii (bez karty dźwiękowej glos.time potrafi stać w miejscu).
+            float t = Mathf.Max(glos.time, mowaOd >= 0f ? Time.time - mowaOd : 0f);
+            if (ob != null) return Mathf.Clamp01(ob[Mathf.Clamp((int)(t * 50f), 0, ob.Length - 1)] * 7f);
+        }
+        glos.GetOutputData(probki, 0);
+        float s2 = 0f; for (int i = 0; i < probki.Length; i++) s2 += probki[i] * probki[i];
+        return Mathf.Clamp01(Mathf.Sqrt(s2 / probki.Length) * 7f);
+    }
+
     // Mimika: mrugnięcie co 2,5–6 s, lekki uśmiech w spoczynku, przy mowie szczęka i kształty ust z głośności głosu.
     void Twarz(float dt)
     {
@@ -154,9 +195,7 @@ public sealed class BraxObozKierowca : MonoBehaviour
         float mowa = 0f;
         if (Mowi)
         {
-            glos.GetOutputData(probki, 0);
-            float sum = 0f; for (int i = 0; i < probki.Length; i++) sum += probki[i] * probki[i];
-            mowa = Mathf.Clamp01(Mathf.Sqrt(sum / probki.Length) * 7f);
+            mowa = Glosnosc();
             if (teraz - wizemaOd > .09f && wizemy.Length > 0) { wizemaOd = teraz; wizema = Random.Range(0, wizemy.Length); }
         }
         if (szczeka >= 0) twarz.SetBlendShapeWeight(szczeka, Mathf.Lerp(twarz.GetBlendShapeWeight(szczeka), mowa * 40f, 1f - Mathf.Exp(-dt * 25f)));   // test 20.12: przy 55 za szeroko; zęby rozjaśnione w teksturze (camp_driver)
