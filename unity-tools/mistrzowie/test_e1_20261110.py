@@ -5,6 +5,7 @@ import json
 import math
 import re
 import unittest
+from e1_blender.inspect_e1 import vertices
 from pathlib import Path
 
 import layout as L
@@ -39,8 +40,13 @@ class E1(unittest.TestCase):
         for s in ("static void Table(", "static void Bowling()", "static void Billiards()", "static void BackRooms()",
                   "static void Garage()", "static void Lift()", "static void TaxiBay()", "static void Ramp()", "static void Mural()"):
             self.assertIn(s, self.cs)
-        for t in ('"E1"', '"CENTRUM ROZRYWKI"', '("KRĘGLE",', '("BILARD",', '("GRY",', '("BAR",', '("LOUNGE",', '"TAXI"'):
-            self.assertIn(t, self.cs)
+        self.assertIn('"TAXI"', self.cs)
+        # Raised facade lettering spans the entrance and the east wing.
+        letters = list(vertices("10", "S10", "Litery • kreda", 0))
+        self.assertGreater(len(letters), 1000)
+        self.assertTrue(all(-2.5 < x < 12.5 and y > 8 and z < -25 for x, y, z in letters))
+        east = [x for x, y, z in vertices("10", "S10", "Neon • opal", 0) if y > 6 and z < -25]
+        self.assertGreater(max(east)-min(east), 40)
 
     def test_site_and_cuts_match_the_layout(self):
         cx, cz = const(self.cs, "CentreX"), const(self.cs, "CentreZ")

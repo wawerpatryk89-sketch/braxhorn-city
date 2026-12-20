@@ -3,6 +3,7 @@ Pozostałe obiekty zachowują przypisania modeli z poprzedniej rewizji."""
 import math
 import re
 import unittest
+from e1_blender.inspect_e1 import inspect
 from pathlib import Path
 
 A = Path(__file__).resolve().parents[2] / "unity-city/Assets/Editor"
@@ -111,8 +112,11 @@ class Miejsca(unittest.TestCase):
         self.assertIn("m.Lathe(blackGloss, t + Vector3.up * .58f,", v)
 
     def test_bary_ktore_juz_mialy_jego(self):
-        self.assertIn('BraxMiastoAssety.Model(OwnerPack,"bar_polki_butelki_windupbird")', src("BraxChampionsE1Premium.cs"))
-        self.assertIn('"bar_butelki_helyeouka"', src("BraxChampionsE1Premium.cs"))
+        # E1 has a single baked shelf prototype from the new Blender bar.
+        shelves, parts = inspect()["07"]["Zaplecze • podświetlony segment"]
+        self.assertEqual(len(shelves), 12)
+        self.assertTrue(any(level > 0 and len(v) > 18000 for level, _, v, _ in parts))
+        self.assertNotIn('bar_butelki_helyeouka', src("BraxChampionsE1Premium.cs"))
         self.assertIn('BraxMiastoAssety.Model("osiedle_wnetrza","bar_polki_butelki_windupbird")', src("BraxChampionsWiezowce.cs"))
 
 

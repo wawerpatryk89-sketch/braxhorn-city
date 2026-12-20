@@ -33,3 +33,7 @@ public sealed class BraxChampionsE1Ekrany : MonoBehaviour
 {
     public BraxChampionsKregle kregle; public BraxChampionsBilard bilard; public Renderer[] tablice, kioski, automaty, cymbergaj;
 }
+public sealed class BraxChampionsE1Motion : MonoBehaviour
+{
+    public Vector3[] stanowiska;
+}

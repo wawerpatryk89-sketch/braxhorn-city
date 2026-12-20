@@ -7,6 +7,7 @@ import json
 import re
 import struct
 import unittest
+from e1_blender.inspect_e1 import inspect, vertices
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -100,15 +101,19 @@ class Felgi(unittest.TestCase):
 
 class Hokery(unittest.TestCase):
     def test_the_regions_own_leather_stool_everywhere(self):
-        # the E1 bar's stool: the owner's library model, else the E1's code stool - the same file, the same pack
-        self.assertIn('const string OwnerPack="osiedle_wnetrza";', E1); self.assertIn('"bar_hoker_skora_nosteam"', E1)
+        # The E1 bar has its own seats. The salon and club use the previous shared library.
+        poses, _ = inspect()["07"]["Hoker / skóra"]
+        self.assertEqual(len(poses), 25)
+        self.assertIn('Stool(21.792f+1.102f*i,-18.967f,.826f,Vector3.forward)', E1)
+        seat = list(vertices("07", "Hoker / skóra", "Cloth"))
+        self.assertTrue(.8 < max(y for _, y, _ in seat) < 1.)
         self.assertIn('public const string Biblioteka = "osiedle_wnetrza", HokerWlasciciela = "bar_hoker_skora_nosteam";', REK)
         self.assertIn("if (BraxMiastoAssety.Jest(Biblioteka))", REK); self.assertIn("BraxMiastoAssety.Model(Biblioteka, HokerWlasciciela)", REK)
         credits = (ROOT / "unity-city/Assets/Source/Mistrzowie/E1/CREDITS.md").read_text(encoding="utf-8")
         self.assertIn("bar_hoker_skora_nosteam.glb", credits)
-        # the stand-in is the E1's stool, profile for profile (the cushion's lathe)
+        # the shared stand-in keeps its original cushion profile
         cushion = "new Vector2(.178f,0),new Vector2(.196f,.010f),new Vector2(.203f,.035f),new Vector2(.199f,.070f),new Vector2(.186f,.090f)"
-        self.assertIn(cushion, E1); self.assertIn(cushion.replace(",", ", ").replace("f, 0)", "f, 0)"), REK.replace("new Vector2(.178f, 0)", "new Vector2(.178f, 0)"))
+        self.assertIn(cushion.replace(",", ", ").replace("f, 0)", "f, 0)"), REK.replace("new Vector2(.178f, 0)", "new Vector2(.178f, 0)"))
         # no antique stool left in the two buildings
         self.assertNotIn("R.Hoker,", SALON); self.assertNotIn("R.Hoker,", KLUB)
         self.assertEqual(SALON.count("R.HokerSkorzany(korzen, b,"), 3); self.assertEqual(KLUB.count("R.HokerSkorzany(korzen, b,"), 1)

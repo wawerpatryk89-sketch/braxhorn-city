@@ -2,6 +2,7 @@
 linear light slots, seats. Source checks only (no Unity)."""
 import re
 import unittest
+from e1_blender.inspect_e1 import inspect, vertices
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -31,27 +32,21 @@ class E1Premium(unittest.TestCase):
             self.assertIn(m, self.pre)
         self.assertIn('LiveMirror("cloakroom "', self.fin)
 
-    def test_owner_library_in_the_bar(self):
-        for f in ("bar_polki_butelki_windupbird", "bar_butelki_helyeouka", "bar_hoker_skora_nosteam", "bar_lampa_markpeters",
-                  "bar_szklo_saandy"):
-            self.assertIn('"' + f + '"', self.pre)
-        self.assertIn('const string OwnerPack="osiedle_wnetrza";', self.pre)
-        restore = (ROOT / "unity-tools/mistrzowie/restore_private.py").read_text()
-        self.assertIn("p.odszyfruj('osiedle_wnetrza')", restore)
-        wf = (ROOT / ".github/workflows/mistrzowie-apk.yml").read_text()
-        self.assertIn("unity-city/Prywatne/osiedle_wnetrza.tar.gz.enc", wf)
-        self.assertTrue((ROOT / "unity-city/Prywatne/osiedle_wnetrza.tar.gz.enc").exists())
+    def test_blender_bar_and_previous_attribution(self):
+        poses, parts = inspect()["07"]["Zaplecze • podświetlony segment"]
+        self.assertEqual(len(poses), 12)
+        self.assertTrue({"LED • 3050K", "Metal", "Satin"} <= {m for _, m, _, _ in parts})
+        self.assertNotIn("bar_polki_butelki_windupbird", self.pre)
         credits = (ROOT / "unity-city/Assets/Source/Mistrzowie/E1/CREDITS.md").read_text()
         for a in ("windupbird", "Helyeouka", "NosTeam", "Mark Peters", "Saandy", "CC-BY-4.0"):
             self.assertIn(a, credits)
 
-    def test_upholstery_and_no_brown(self):
-        self.assertIn('LibraryAcg("e1_quilted_leather_oxblood","Leather013"', self.pre)
-        self.assertIn('LibraryLeather("e1_leather_black_smooth"', self.pre)
+    def test_upholstery(self):
+        for zone, name in (("07", "Hoker / skóra"), ("01", "Loża / bordo")):
+            poses, parts = inspect()[zone][name]
+            self.assertTrue({"Cloth", "Metal", "Satin"} <= {m for _, m, _, _ in parts})
         self.assertNotIn("Sofa(velvet", self.e1)
-        self.assertIn("Sofa(leatherBlack,", self.e1)
-        self.assertIn("sofa_02/sofa_02_2k.gltf", self.pre)
-        self.assertNotIn("Ottoman_01", self.pre)          # Poly Haven's ottoman is brown leather
+        self.assertNotIn("Ottoman_01", self.pre)
 
     def test_toilets_rebuilt(self):
         t = self.pre[self.pre.index("static void Toilets()"):self.pre.index("static void Slots(")]
@@ -62,11 +57,13 @@ class E1Premium(unittest.TestCase):
         self.assertIn("Toilets();", self.e1)
         self.assertNotIn("static void ToiletFittings(", self.fin)
 
-    def test_ceilings_linear_slots(self):
-        # 23:57 "te na suficie linie co to": the board's dark ceilings - services only, no light lines; lounge light rings
-        self.assertIn("Slots(-HW+.3f,-.15f,-HD+.3f,-14f,Ceiling,2.4f,true,null,false);", self.fin)
-        self.assertIn("Slots(10.15f,HW-.3f,-HD+.3f,14.9f,Ceiling,2.4f,true,clearOfTables,false);", self.fin)
-        self.assertIn("Halo(cx,FFL+3.35f,tz,.95f);", self.pre)
+    def test_table_lights(self):
+        groups = inspect()["02"]
+        lamps, parts = groups["Lampa / potrójna • CLUB"]
+        tables, _ = groups["Stół 9 ft  /  E1 Club"]
+        self.assertEqual([p[:3] for _, p in lamps], [p[:3] for _, p in tables])
+        lights = list(vertices("02", "Lampa / potrójna • CLUB", "LED • 3050K"))
+        self.assertGreater(min(y for _, y, _ in lights), 1.6)
         self.assertNotIn("Downlight(LaneX(l)", self.fin)
         self.assertIn('w.SetColor("_GroundColor",new Color(.96f,.96f,.97f))', self.fin)   # white stays white
 
@@ -74,7 +71,9 @@ class E1Premium(unittest.TestCase):
         # "podłoga ... całkowicie do zmiany": the board's "Drewno (strefy wewn.)" on the billiards / bar / lounge floor,
         # stone tiles in the cloakrooms; no backrests on the bar stools ("coś takiego nie istnieje")
         self.assertIn('woodFloor=Inside(Tex("interior_oak_planks","oak_wood_planks"', self.pre)
-        self.assertIn("B(woodFloor,x0,x1,SlabTop,FFL,z0,14.9f);", self.e1)
+        for zone, paint, span in (("01", "Maple", 41), ("01", "Oak", 59), ("02", "Oak", 49)):
+            xs = [x for x, y, z in vertices(zone, "S"+zone, paint, 0) if abs(y) < .01]
+            self.assertGreater(max(xs) - min(xs), span)
         self.assertNotIn("B(carpetGraphite,x0,x1,SlabTop,FFL,-15.1f,14.9f);", self.e1)
         self.assertIn("B(cloakFloor,-30.1f,-22.6f,SlabTop,FFL,z0,z1);", self.e1)
         self.assertNotIn("B(carpet,x0,x1,SlabTop,FFL,z0,ApproachZ0);", self.e1)          # bowling: the board's oak too
@@ -92,7 +91,9 @@ class E1Premium(unittest.TestCase):
     def test_smooth_lathe(self):
         mb = code(ED / "BraxChampionsMeshBatch.cs")
         self.assertIn("public void Lathe(Material m, Vector3 c, Vector2[] prof, int sides, Quaternion r", mb)
-        self.assertIn("static void Bottle(", self.pre)
+        # Small shelf details are shared by all 12 instances.
+        parts = inspect()["07"]["Zaplecze • podświetlony segment"][1]
+        self.assertGreater(sum(len(v)//18 for level, _, v, _ in parts if level > 0), 10000)
         self.assertIn("static void Stool(", self.pre)
 
 

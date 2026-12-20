@@ -124,8 +124,8 @@ class Wnetrza(unittest.TestCase):
 
     def test_entertainment_centre_and_casino(self):
         e1 = (A / "Editor/Mistrzowie/BraxChampionsE1.cs").read_text(encoding="utf-8")
-        for n in ('Flush("E1 site |', 'Flush("E1 shell | facades, portal, roof', 'Flush("E1 signs |', 'Flush("E1 interior | hall + reception',
-                  'Flush("E1 interior | bowling 24 lanes', 'Flush("E1 B1 | garage', 'new GameObject("E1 | CENTRUM ROZRYWKI'):
+        for n in ('Flush("E1 site |', 'Flush("E1 shell | facades, portal, roof', 'Group(root,"E1 signs |', 'Flush("E1 interior | hall + reception',
+                  'Flush("E1 interior | bowling 24 lanes', 'Flush("E1 B1 | garage', 'const string E1Root="E1 | CENTRUM ROZRYWKI'):
             self.assertIn(n, e1)
         w = 'Wnetrze("Mistrzowie_E1_Rozrywka_Wnetrze", "E1 | CENTRUM ROZRYWKI", "E1 shell |", new[] { "E1 site |", "E1 shell |", "E1 signs |", "E1 B1 |", "kolizje" }, 30f, 70f),'
         self.assertIn(w, PODZ)

@@ -1,9 +1,12 @@
-# E1 Centrum Rozrywki — modele z biblioteki właściciela (bar)
+# E1 Centrum Rozrywki — bar
 
-Właściciel 10.11 22:31: „Asortyment alkoholu oryginał z mojej biblioteki — na osiedlu w dyskotece jest”. Bar E1
-(BraxChampionsE1Premium) bierze te modele z paczki `unity-city/Prywatne/osiedle_wnetrza.tar.gz.enc` (ta sama co dyskoteka
-osiedla i klub NOVA). Odszyfrowywane tylko w CI (`unity-tools/mistrzowie/restore_private.py`). W repozytorium leżą wyłącznie
-w postaci zaszyfrowanej.
+Lada, oświetlenie, podświetlane półki z butelkami i hokery pochodzą z projektu
+BRAXHORN E1 Premium w Blenderze (strefa 07). Generator wczytuje je z eksportu E1Fala.
+
+## Autorzy modeli użytych w poprzedniej wersji
+
+Poniższe modele pochodziły z paczki unity-city/Prywatne/osiedle_wnetrza.tar.gz.enc.
+Pozostają w bibliotece współdzielonej z innymi budynkami. E1 nie umieszcza ich ponownie.
 
 | Model | Tytuł | Autor | Licencja | Źródło | Użycie w E1 |
 |---|---|---|---|---|---|

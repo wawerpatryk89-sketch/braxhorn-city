@@ -3,33 +3,9 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-// Owner 10.11 19:18 (board "E1 CENTRUM ROZRYWKI - KRĘGLE•BILARD•STREFA ROZRYWKI", docs/zlecenia/plansze), 19:40 ("rób od
-// podstaw E1 dokładnie, parking podziemny najlepiej"), 19:40 ("na taksówki przed E1"), 20:06 ("rób e1 dokładnie"). Built 1:1
-// from the board in nominal metres (= real metres, x K once), on the plot by the promenade (x 530, z -13, 120 x 50 x 15 m):
-//
-// * FRONT to the promenade (south, road Z-70): ground band 0-5.4 m of graphite glass between black metal pilasters on the
-//   10 m module, black metal panels above, vertical red LED lines on every pilaster, red light canopy line and parapet line (no gold);
-//   the portal over the hall (15 m) with red 3D "E1" and white "CENTRUM ROZRYWKI", a 6 m canopy with downlights and a red
-//   carpet; the owner's mural (his picture, upscaled 4K) flat on the wall at the west corner; KRĘGLE / BILARD / GRY / BAR /
-//   LOUNGE 3D signs with their pictograms, one per module over the east wing; main entrance (two glass double doors) + two
-//   side / emergency doors.
-// * The games are PLAYED (owner 10.11 20:45-21:31): bowling (BraxChampionsKregle: real pins, gutters, pit, pinsetter, ten-pin
-//   scoring on the lane screens and the scorer consoles), billiards (BraxChampionsBilard: 18 tables, real pockets, cue);
-//   every screen shows something live (BraxChampionsE1Ekrany); furniture rounded, in real materials (velvet, leather,
-//   walnut, marble, porcelain, stainless).
-// * GROUND FLOOR to the board's plan (10 | 50 | 10 | 40 | 10 m across, 10 + 30 + 10 m deep): hall + reception (double height,
-//   12 m) in the middle, BOWLING west (24 lanes in 12 pairs, real lane sizes, pins, pinsetters behind the masking units,
-//   ball returns, settees, scoring screens, shoe counter, ball racks), BILLIARDS east (18 tables 9 ft, pendant lamps, cue
-//   racks), BAR / LOUNGE along the glass to the sea, GAMES / VR at the back (arcades, air hockey, VR pods, claw machines),
-//   offices, cloakrooms M / K, toilets M / K, store, plant rooms. Every door closes and opens on approach (BraxCityDoor).
-// * B1 GARAGE under the whole building (~200 bays 3.1 x 4.95 m on 6.5 m aisles, columns on the 10 m grid, beams, LED
-//   lines, accessible bays), ramp from road Z70 at the back (12 % average, 6 % ends, street mouth with R 3 m arcs), a
-//   stair and a working lift (BraxWinda B1 <-> HOL) up into the hall.
-// * SITE: forecourt in concrete pavers flush with the Z-70 sidewalk, granite planters with flowers, lamps, benches; a TAXI
-//   LAY-BY cut into the Z-70 north sidewalk (3 m bay, 36 m straight, 7.94 m S-tapers of R 6 m, kerb rounded, open city kerb
-//   along it: layout.E1_TAXI_*); the service yard at the back with the loading door and the ramp trench.
-// No brown, no beige (lanes are pale silvered maple), nothing coplanar of two materials, nothing 1-5 mm apart (paint 8 mm,
-// finishes 2 cm), colliders on every floor, wall, stair, ramp and piece of furniture you would walk into.
+// E1, Miasto Mistrzów. Fala replaces the original public areas in the same plot.
+// Unity owns doors, screens, playable pieces, seating, lift, back rooms and garage.
+// The static surfaces, including the tables with real pockets, come from the Blender export.
 public static partial class BraxChampionsE1
 {
     // ---- plan (local nominal metres: origin at the plot centre, +x east, +z north, front = -z) - layout.E1_* must match
@@ -138,21 +114,6 @@ public static partial class BraxChampionsE1
         ScreenMaterials();
         FinishMaterials();
         PremiumMaterials();
-        // plush prizes in the claw machines: velour in four colours
-        var pt=new[]{new Color(1.40f,1.60f,1.80f),new Color(.45f,2.0f,3.0f),new Color(1.45f,4.6f,.90f),new Color(1.40f,5.2f,3.4f)};
-        plush=new Material[pt.Length];for(int i=0;i<pt.Length;i++)plush[i]=Inside(Tex("plush_"+i,"velour_velvet",.25f,pt[i]),.85f);
-        // air hockey field: white laminate with the air holes, red centre line and circles, blue lines, the goal creases
-        var field=Paint("air_hockey_field",256,512,(u,v)=>
-        {
-            float x=(u-.5f)*1.10f,z=(v-.5f)*2.30f;var c=new Color(.93f,.94f,.96f);
-            float hu=u*20f-Mathf.Floor(u*20f)-.5f,hv=v*42f-Mathf.Floor(v*42f)-.5f;if(hu*hu+hv*hv<.035f)c=new Color(.55f,.57f,.62f);
-            float rc=Mathf.Sqrt(x*x+z*z);
-            if(Mathf.Abs(z)<.006f||Mathf.Abs(rc-.20f)<.006f)c=new Color(.82f,.08f,.10f);
-            if(Mathf.Abs(Mathf.Abs(z)-.45f)<.005f)c=new Color(.10f,.25f,.75f);
-            foreach(float e in new[]{-1.15f,1.15f}){float d=Mathf.Sqrt(x*x+(z-e)*(z-e));if(Mathf.Abs(d-.24f)<.006f)c=new Color(.82f,.08f,.10f);}
-            c.a=1f;return c;
-        });
-        airField=Inside(S("air_hockey_field",Color.white,.22f,0f),.9f);airField.SetTexture("_MainTex",field);EditorUtility.SetDirty(airField);
         // the mural: the owner's print, lit a little (a printed aluminium panel on the north facade, always in shade)
         var art=AssetDatabase.LoadAssetAtPath<Texture2D>(MuralPath);
         muralArt=S("mural_owner_print",Color.white,.55f,0f,new Color(.30f,.30f,.30f));
@@ -312,33 +273,6 @@ public static partial class BraxChampionsE1
     }
     // a sofa: rounded frame, seat and back cushions, rolled arms, stainless legs. back = centre of the back edge on the floor,
     // along / face = unit axes (x or z), len along, depth .92
-    static void Sofa(Material up,Vector3 back,Vector3 along,Vector3 face,float len,int seats,bool arms=true,Material backUp=null)
-    {
-        const float d=.92f,armW=.20f;
-        bool ax=Mathf.Abs(along.x)>.5f;
-        void Part(Material mat,float u0,float u1,float v0,float v1,float y0,float y1,float r)
-        {
-            var c=back+along*((u0+u1)*.5f)+face*((v0+v1)*.5f)+Vector3.up*((y0+y1)*.5f);
-            var size=ax?new Vector3(u1-u0,y1-y0,v1-v0):new Vector3(v1-v0,y1-y0,u1-u0);
-            m.RoundedBox(mat,c,size,r,4);
-        }
-        float L=len*.5f,inner=arms?L-armW:L;
-        Part(up,-L+.02f,L-.02f,.02f,d-.02f,FFL+.10f,FFL+.30f,.045f);                                 // frame
-        Part(up,-L,L,0f,.20f,FFL+.12f,FFL+.82f,.07f);                                              // back frame
-        float w=2f*inner/seats;
-        for(int i=0;i<seats;i++)
-        {
-            float u0=-inner+i*w+.006f,u1=-inner+(i+1)*w-.006f;
-            Part(up,u0,u1,.20f,d-.01f,FFL+.29f,FFL+.45f,.06f);                                      // seat cushion
-            Part(backUp??up,u0,u1,.16f,.36f,FFL+.45f,FFL+.86f,.09f);                               // back cushion (quilted)
-        }
-        if(arms)foreach(float sgn in new[]{-1f,1f})Part(up,sgn<0?-L:L-armW,sgn<0?-L+armW:L,0f,d,FFL+.10f,FFL+.62f,.095f);   // rolled arms
-        foreach(float su in new[]{-1f,1f})foreach(float sv in new[]{.08f,d-.08f})
-            m.Cylinder(chrome,back+along*(su*(L-.08f))+face*sv+Vector3.up*FFL,.024f,.10f,12,Quaternion.identity,false,false,.017f);
-        var cc=back+along*0f+face*(d*.5f);var sz=ax?new Vector3(len,.86f,d):new Vector3(d,.86f,len);
-        Col(cc.x-sz.x*.5f,cc.x+sz.x*.5f,FFL,FFL+.86f,cc.z-sz.z*.5f,cc.z+sz.z*.5f,"sofa");
-    }
-    // office chair: 5-star base on castors, gas lift, rounded seat, back and armrests
     static void Chair(float x,float z,Vector3 face)
     {
         var c=new Vector3(x,FFL,z);
@@ -353,19 +287,6 @@ public static partial class BraxChampionsE1
     }
 
     // upholstered bench: stainless feet, black walnut plinth, rounded leather cushion (along = x or z), seat at 45 cm
-    static void Bench(Vector3 c,Vector3 along,float len,float depth=.48f,Material up=null)
-    {
-        up=up??charcoal;bool ax=Mathf.Abs(along.x)>.5f;
-        Vector3 S3(float l,float h,float d)=>ax?new Vector3(l,h,d):new Vector3(d,h,l);
-        m.RoundedBox(lacquer,new Vector3(c.x,FFL+.20f,c.z),S3(len-.08f,.20f,depth-.08f),.03f,3);
-        m.RoundedBox(up,new Vector3(c.x,FFL+.375f,c.z),S3(len,.15f,depth),.06f,4);
-        var side=ax?Vector3.forward:Vector3.right;
-        foreach(float s in new[]{-1f,1f})foreach(float t in new[]{-1f,1f})
-            m.Cylinder(chrome,new Vector3(c.x,FFL,c.z)+along*(s*(len*.5f-.12f))+side*(t*(depth*.5f-.10f)),.022f,.10f,12,Quaternion.identity,false,false,.016f);
-        var sz=S3(len,.45f,depth);
-        Col(c.x-sz.x*.5f,c.x+sz.x*.5f,FFL,FFL+.45f,c.z-sz.z*.5f,c.z+sz.z*.5f,"ławka");
-    }
-    // a curved slab (reception desk, lamp rims): annular sector rIn..rOut about c, angles a0..a1 (rad, 0 = +x, toward +z)
     static void Arc(Material mat,Vector3 c,float rIn,float rOut,float a0,float a1,float y0,float y1,int seg,bool ends=true)
     {
         Vector3 P(float r,float a,float y)=>new Vector3(c.x+Mathf.Cos(a)*r,y,c.z+Mathf.Sin(a)*r);
@@ -449,57 +370,6 @@ public static partial class BraxChampionsE1
         GameObjectUtility.SetStaticEditorFlags(g,StaticEditorFlags.BatchingStatic|StaticEditorFlags.OccludeeStatic);
     }
 
-    // ---- pool table pockets: the rail corner (or the middle of a long rail) as a convex outline with the round pocket
-    // cut out of its top - stainless rim round the hole, black leather beyond, a black leather hole wall down to the pocket
-    // floor; open toward the field where the hole crosses the outline (the mouth between the cushion jaws)
-    static void PocketCasting(float cx,float cz,Vector2 P,float R,Vector2[] poly,float yBase,float yTop,float yHole)
-    {
-        float Hit(float a)
-        {
-            var d=new Vector2(Mathf.Cos(a),Mathf.Sin(a));float best=1e9f;
-            for(int i=0;i<poly.Length;i++)
-            {
-                var p0=poly[i];var e=poly[(i+1)%poly.Length]-p0;float den=d.x*e.y-d.y*e.x;if(Mathf.Abs(den)<1e-9f)continue;
-                var w=p0-P;float t=(w.x*e.y-w.y*e.x)/den,s=(w.x*d.y-w.y*d.x)/den;
-                if(t>0f&&s>=-1e-5f&&s<=1f+1e-5f&&t<best)best=t;
-            }
-            return best;
-        }
-        const float Two=Mathf.PI*2f;
-        var angs=new List<float>();for(int i=0;i<72;i++)angs.Add(i*Two/72);
-        foreach(var v in poly){float a=Mathf.Atan2(v.y-P.y,v.x-P.x);if(a<0)a+=Two;angs.Add(a);}
-        angs.Sort();
-        var extra=new List<float>();
-        for(int i=0;i<angs.Count;i++)
-        {
-            float a0=angs[i],a1=i+1<angs.Count?angs[i+1]:angs[0]+Two;
-            if((Hit(a0)-R)*(Hit(a1)-R)<0f)
-            {
-                float lo=a0,hi=a1;
-                for(int k=0;k<32;k++){float mid=(lo+hi)*.5f;if((Hit(lo)-R)*(Hit(mid)-R)<=0f)hi=mid;else lo=mid;}
-                extra.Add(((lo+hi)*.5f)%Two);
-            }
-        }
-        angs.AddRange(extra);angs.Sort();
-        float rim=R+.016f;
-        Vector3 V(Vector2 p,float y)=>new Vector3(cx+p.x,y,cz+p.y);
-        var pc=new Vector3(cx+P.x,0,cz+P.y);
-        for(int i=0;i<angs.Count;i++)
-        {
-            float a0=angs[i],a1=i+1<angs.Count?angs[i+1]:angs[0]+Two;
-            if(a1-a0<1e-5f||Hit((a0+a1)*.5f)<=R+1e-4f)continue;                                  // the mouth: no top
-            var d0=new Vector2(Mathf.Cos(a0),Mathf.Sin(a0));var d1=new Vector2(Mathf.Cos(a1),Mathf.Sin(a1));
-            float h0=Mathf.Max(Hit(a0),R),h1=Mathf.Max(Hit(a1),R);
-            Vector2 i0=P+d0*R,i1=P+d1*R,r0=P+d0*Mathf.Min(rim,h0),r1=P+d1*Mathf.Min(rim,h1),o0=P+d0*h0,o1=P+d1*h1;
-            Q(chrome,V(i0,yTop),V(i1,yTop),V(r1,yTop),V(r0,yTop),Vector3.up);
-            if(h0>rim+1e-4f||h1>rim+1e-4f)Q(rubber,V(r0,yTop),V(r1,yTop),V(o1,yTop),V(o0,yTop),Vector3.up);
-            Q(rubber,V(i0,yBase),V(i1,yBase),V(o1,yBase),V(o0,yBase),Vector3.down);
-            var inward=pc-(V(i0,0)+V(i1,0))*.5f;
-            Q(rubber,V(i0,yHole),V(i1,yHole),V(i1,yTop),V(i0,yTop),inward);
-            if((o1-o0).sqrMagnitude>1e-10f)Q(rubber,V(o0,yBase),V(o1,yBase),V(o1,yTop),V(o0,yTop),-((V(o0,0)+V(o1,0))*.5f-pc)*-1f);
-        }
-    }
-
     // ---- WC: wall-hung pan with a closed seat lid, on the tiled service duct with a chrome flush plate (back at wallZ, to -z)
     static void Toilet(float x,float wallZ)
     {
@@ -517,109 +387,41 @@ public static partial class BraxChampionsE1
         Col(Mathf.Min(wallX,wallX+dir*.34f),Mathf.Max(wallX,wallX+dir*.34f),FFL+.4f,FFL+1.1f,z-.2f,z+.2f,"pisuar");
     }
 
-    // ---- games (owner 10.11 20:50: everything functional later - built to real sizes now): an upright arcade cabinet,
-    // front at zf facing -z, rounded body, sloped control panel with a joystick and six buttons, screen, lit marquee
+
+    static Renderer Inclined(Transform parent,string label,Material mat,Vector3 origin,float width,float height,float tilt,float offset)
+    {
+        var q=Quaternion.Euler(tilt*Mathf.Rad2Deg,0,0);
+        var r=Screen(parent,label,mat,origin+q*Vector3.back*offset,width,height,0);
+        r.transform.localRotation=q;
+        return r;
+    }
+
     static void Arcade(float x,float zf,int k)
     {
-        float x0=x-.36f,x1=x+.36f,zb=zf+.80f;var led=k%2==0?purpleLed:redLed;
-        RB(black,x0,x1,FFL,FFL+.98f,zf,zb,.03f);
-        RB(black,x0,x1,FFL+.98f,FFL+1.86f,zf+.22f,zb,.03f);
-        var rot=Quaternion.Euler(-14f,0,0);var pc=new Vector3(x,FFL+1.03f,zf+.02f);
-        m.RoundedBox(black,pc,new Vector3(.72f,.07f,.42f),.025f,rot,3);
-        arcadeR.Add(Screen(scrGroup,"automat "+(k+1),scrArcade[k%scrArcade.Length],new Vector3(x,FFL+1.41f,zf+.208f),.60f,.45f,0f));
-        B(led,x-.33f,x+.33f,FFL+1.72f,FFL+1.82f,zf+.208f,zf+.22f);
-        RB(chrome,x-.10f,x+.10f,FFL+.42f,FFL+.66f,zf-.016f,zf+.01f,.008f,false,2);
-        foreach(float sx in new[]{x0-.012f,x1})B(led,sx,sx+.012f,FFL+.08f,FFL+1.80f,zf+.30f,zf+.33f);
-        var up=rot*Vector3.up;var js=pc+rot*new Vector3(-.17f,.035f,0f);
-        m.Cylinder(steelPolished,js,.008f,.075f,10,rot,false,false);
-        Sphere(red,js+up*.095f,.022f,14,10);
-        for(int i=0;i<6;i++){var bp=pc+rot*new Vector3(.02f+(i%3)*.075f,.035f,(i/3)*.07f-.035f);m.Cylinder(i%3==0?red:i%3==1?chrome:purpleLed,bp,.016f,.012f,16,rot,true,false);}
-        Col(x0,x1,FFL,FFL+1.86f,zf-.19f,zb,"automat");
+        arcadeR.Add(Inclined(scrGroup,"automat "+(k+1),scrArcade[k%scrArcade.Length],
+            new Vector3(x,FFL+1.426f,zf+.044f),.612f,.452f,.164f,.024f));
+        Col(x-.418f,x+.418f,FFL,FFL+1.97f,zf-.23f,zf+.70f,"automat");
     }
-    // air hockey 2.4 x 1.2 m: two rounded pedestals, rounded body, rails with goal slots, the painted field, mallets, puck
-    static Material airField;
-    static void AirHockey(Transform parent,float x,float z,int k)
+
+    static void AirHockey(float x,float z,int k)
     {
-        float hx=.62f,hz=1.22f,top=FFL+.80f;
-        foreach(float s in new[]{-1f,1f})RB(black,x-.45f,x+.45f,FFL,FFL+.56f,z+s*.75f-.2f,z+s*.75f+.2f,.05f);
-        RB(black,x-hx,x+hx,FFL+.55f,top-.02f,z-hz,z+hz,.05f);
-        TexQuad(parent,"air hockey field "+k,airField,new Vector3(x,top,z),2*(hx-.07f),2*(hz-.07f),false);
-        RB(black,x-hx,x-hx+.07f,top-.04f,top+.06f,z-hz,z+hz,.03f,false,3);RB(black,x+hx-.07f,x+hx,top-.04f,top+.06f,z-hz,z+hz,.03f,false,3);
-        foreach(float s in new[]{-1f,1f})
-        {
-            float za=s<0?z-hz:z+hz-.07f,zb=s<0?z-hz+.07f:z+hz;
-            RB(black,x-hx+.07f,x-.16f,top-.04f,top+.06f,za,zb,.03f,false,3);RB(black,x+.16f,x+hx-.07f,top-.04f,top+.06f,za,zb,.03f,false,3);
-            // mallet (handle and knob), red
-            var mc=new Vector3(x,top,z+s*(hz-.30f));
-            m.Cylinder(red,mc,.048f,.022f,28,Quaternion.identity,true,false);
-            m.Cylinder(red,mc+Vector3.up*.022f,.022f,.05f,20,Quaternion.identity,false,false);
-            m.Cylinder(red,mc+Vector3.up*.072f,.026f,.02f,20,Quaternion.identity,true,false,.02f);
-        }
-        m.Cylinder(rubber,new Vector3(x+.18f,top,z+.25f),.041f,.008f,24,Quaternion.identity,true,false);
-        foreach(float s in new[]{-1f,1f})B(purpleLed,s<0?x-hx-.012f:x+hx,s<0?x-hx:x+hx+.012f,FFL+.57f,FFL+.60f,z-hz+.08f,z+hz-.08f);
-        hockeyR.Add(Screen(scrGroup,"cymbergaj wynik "+(k+1),scrHockey,new Vector3(x-hx-.026f,FFL+.69f,z),.30f,.11f,90f));
-        Col(x-hx,x+hx,FFL,top+.06f,z-hz,z+hz,"cymbergaj");
+        foreach(int side in new[]{-1,1})
+            hockeyR.Add(Screen(scrGroup,"cymbergaj wynik "+(k+1),scrHockey,
+                new Vector3(x,FFL+1.694f,z+side*.069f),.745f,.207f,side<0?0:180));
+        Col(x-.672f,x+.672f,FFL,FFL+.906f,z-1.263f,z+1.263f,"cymbergaj");
     }
-    // VR pod: round plinth with an anti-slip mat and a LED band, padded safety ring on steel posts (open to -z),
-    // the headset on a ceiling reel
+
     static void VRPod(float x,float z)
     {
-        m.Cylinder(black,new Vector3(x,FFL,z),1.0f,.12f,64,Quaternion.identity,true,false);
-        m.Cylinder(rubber,new Vector3(x,FFL+.12f,z),.90f,.012f,64,Quaternion.identity,true,false);
-        m.Cylinder(purpleLed,new Vector3(x,FFL+.04f,z),1.012f,.04f,64,Quaternion.identity,false,false);
-        float rr=.88f,y=FFL+1.02f;const int n=28;
-        for(int i=0;i<n;i++)
-        {
-            float a0=i*Mathf.PI*2f/n,a1=(i+1)*Mathf.PI*2f/n,am=(a0+a1)*.5f;
-            if(Mathf.Abs(Mathf.DeltaAngle(am*Mathf.Rad2Deg,-90f))<28f)continue;
-            var p0=new Vector3(x+Mathf.Cos(a0)*rr,y,z+Mathf.Sin(a0)*rr);var p1=new Vector3(x+Mathf.Cos(a1)*rr,y,z+Mathf.Sin(a1)*rr);
-            m.Tube(rubber,p0,p1,.035f,12);m.Cylinder(rubber,p1-Vector3.up*.035f,.035f,.07f,12,Quaternion.identity,false,false);
-            if(i%2==0){var cc=(p0+p1)*.5f;BraxChampionsMeshBatch.Collider(cols,"VR barierka",new Vector3(cc.x,(FFL+.12f+y)*.5f,cc.z),
-                new Vector3(Vector3.Distance(p0,p1)*2.05f,y-FFL-.12f,.08f),-Mathf.Atan2(p1.z-p0.z,p1.x-p0.x)*Mathf.Rad2Deg);Colliders++;}
-        }
-        foreach(float a in new[]{-55f,55f,125f,235f}){float r=a*Mathf.Deg2Rad;m.Cylinder(steelPolished,new Vector3(x+Mathf.Cos(r)*rr,FFL+.132f,z+Mathf.Sin(r)*rr),.022f,y-FFL-.132f,14);}
-        m.Cylinder(steelPolished,new Vector3(x,2.55f,z),.004f,Ceiling-.14f-2.55f,6);
-        m.Cylinder(black,new Vector3(x,Ceiling-.14f,z),.10f,.14f,24);
-        m.RoundedBox(black,new Vector3(x,2.48f,z),new Vector3(.20f,.11f,.12f),.045f,3);
-        m.RoundedBox(rubber,new Vector3(x,2.48f,z-.06f),new Vector3(.17f,.08f,.03f),.013f,3);
-        Col(x-1f,x+1f,FFL,FFL+.12f,z-1f,z+1f,"VR podest");
+        Col(x-1.1f,x+1.1f,FFL,FFL+.18f,z-1.1f,z+1.1f,"VR podest");
+        Col(x-.697f,x+.697f,FFL+.18f,FFL+1.95f,z-.75f,z+.76f,"VR barierka");
     }
-    // claw machine (.9 x .9 x 2.15 m): rounded base with the card reader, control ledge with a joystick and a button,
-    // glass case on black posts, plush prizes, the chute, gantry and claw, lit header
-    static Material[] plush;
-    static void ClawMachine(float x,float z,int k)
+
+    static void ClawMachine(float x,float z)
     {
-        const float h=.45f;float yb=FFL+.86f,yt=FFL+1.90f;
-        RB(black,x-h,x+h,FFL,yb,z-h,z+h,.03f);
-        RB(chrome,x-.09f,x+.09f,FFL+.32f,FFL+.50f,z-h-.016f,z-h+.01f,.006f,false,2);
-        RB(black,x-h,x+h,yb-.10f,yb+.04f,z-h-.22f,z-h+.05f,.025f);
-        var js=new Vector3(x-.13f,yb+.04f,z-h-.10f);m.Cylinder(steelPolished,js,.008f,.08f,10);Sphere(red,js+Vector3.up*.10f,.024f,14,10);
-        m.Cylinder(chrome,new Vector3(x+.13f,yb+.04f,z-h-.10f),.032f,.014f,24,Quaternion.identity,true,false);
-        foreach(float sx in new[]{-1f,1f})foreach(float sz in new[]{-1f,1f})
-            RB(black,sx<0?x-h:x+h-.045f,sx<0?x-h+.045f:x+h,yb,yt,sz<0?z-h:z+h-.045f,sz<0?z-h+.045f:z+h,.012f,false,2);
-        B(clearGlass,x-h+.045f,x+h-.045f,yb,yt,z-h+.015f,z-h+.025f);B(clearGlass,x-h+.045f,x+h-.045f,yb,yt,z+h-.025f,z+h-.015f);
-        B(clearGlass,x-h+.015f,x-h+.025f,yb,yt,z-h+.045f,z+h-.045f);B(clearGlass,x+h-.025f,x+h-.015f,yb,yt,z-h+.045f,z+h-.045f);
-        // the chute in the front-left corner (black box, stainless edge), the prize pile
-        RB(black,x-h+.05f,x-h+.27f,yb,yb+.20f,z-h+.05f,z-h+.27f,.012f,false,2);
-        for(int i=0;i<34;i++)
-        {
-            float u=Hash(i,k*31+7),v=Hash(i*3+1,k*17+3),w=Hash(i*7+2,k*5+11);
-            float px=x-h+.10f+u*(2*h-.20f),pz=z-h+.10f+v*(2*h-.20f);
-            if(px<x-h+.33f&&pz<z-h+.33f)continue;
-            float r=.065f+w*.03f;Sphere(plush[(i+k)%plush.Length],new Vector3(px,yb+r*.9f+(i%3)*.06f,pz),r,14,10);
-        }
-        foreach(float sz in new[]{-1f,1f})m.Tube(steelPolished,new Vector3(x-h+.05f,yt-.06f,z+sz*(h-.08f)),new Vector3(x+h-.05f,yt-.06f,z+sz*(h-.08f)),.012f,10);
-        m.Tube(steelPolished,new Vector3(x+.05f,yt-.06f,z-h+.08f),new Vector3(x+.05f,yt-.06f,z+h-.08f),.012f,10);
-        m.RoundedBox(black,new Vector3(x+.05f,yt-.09f,z+.05f),new Vector3(.12f,.06f,.12f),.015f,3);
-        m.Cylinder(steelPolished,new Vector3(x+.05f,yt-.42f,z+.05f),.003f,.30f,6);
-        m.Cylinder(chrome,new Vector3(x+.05f,yt-.50f,z+.05f),.035f,.08f,20,Quaternion.identity,true,true,.025f);
-        for(int i=0;i<3;i++){float a=i*120f*Mathf.Deg2Rad;var o=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));
-            var p0=new Vector3(x+.05f,yt-.50f,z+.05f)+o*.03f;m.Tube(chrome,p0,p0+o*.06f+Vector3.down*.07f,.006f,8);m.Tube(chrome,p0+o*.06f+Vector3.down*.07f,p0+o*.03f+Vector3.down*.14f,.006f,8);}
-        RB(black,x-h,x+h,yt,yt+.26f,z-h,z+h,.03f);
-        B(k%2==0?redLed:purpleLed,x-h+.04f,x+h-.04f,yt+.06f,yt+.20f,z-h-.012f,z-h);
-        Col(x-h,x+h,FFL,yt+.26f,z-h-.22f,z+h,"automat z pluszakami");
+        Col(x-.49f,x+.49f,FFL,FFL+2.49f,z-.67f,z+.48f,"automat z pluszakami");
     }
-    // office desk with steel legs, a modesty panel, a monitor on a stand, keyboard; the person sits on the -z side
+
     static void Desk(float x0,float x1,float zc)
     {
         float z0=zc-.40f,z1=zc+.40f,y=FFL+.72f;
@@ -787,19 +589,49 @@ public static partial class BraxChampionsE1
     }
 
     // ================================================================ GENERATE
+
+    const string E1Root="E1 | CENTRUM ROZRYWKI | kręgle 24 tory, bilard 18 stołów, gry/VR, bar/lounge, parking B1 (owner 10.11 19:18 board)";
     public static int Generate(string outFolder)
     {
-        System.IO.Directory.CreateDirectory(Folder);
-        Doors=Bays=Pins=BilliardTables=Colliders=Signs=0;doorList.Clear();LiveMirrors=OwnerModels=OwnerMissing=Seats=TurnedBottles=0;mirrorGroup=null;
+        // The legacy name contains slashes. Unity treats them as path separators in GameObject.Find.
+#if UNITY_EDITOR
+        var existing=UnityEngine.SceneManagement.SceneManager.GetActiveScene().GetRootGameObjects();
+#else
+        var existing=new[]{GameObject.Find(E1Root)};
+#endif
+        var pending=new GameObject("E1 • montaż");
+        try
+        {
+            int result=BuildE1(pending);
+            if(Pins!=Lanes*10 || BilliardTables!=Tables || !pending.GetComponentInChildren<BraxChampionsE1Motion>(true))
+                throw new InvalidOperationException("E1: incomplete games");
+            foreach(var previous in existing)
+                if(previous && previous.name==E1Root && previous.GetComponentInChildren<BraxChampionsE1Ekrany>(true))
+                    UnityEngine.Object.DestroyImmediate(previous);
+            pending.name=E1Root;
+            return result;
+        }
+        catch
+        {
+            UnityEngine.Object.DestroyImmediate(pending);
+            throw;
+        }
+    }
+
+    static int BuildE1(GameObject go)
+    {
+        byte[] data=ReadE1Source();
+        BraxChampionsMeshBatch.Folder(Folder);
+        Doors=Bays=Pins=BilliardTables=Colliders=Signs=0;doorList.Clear();LiveMirrors=Seats=0;mirrorGroup=null;
         Materials();
-        var go=new GameObject("E1 | CENTRUM ROZRYWKI | kręgle 24 tory, bilard 18 stołów, gry/VR, bar/lounge, parking B1 (owner 10.11 19:18 board)");
         root=go.transform;root.position=new Vector3(CentreX,0,CentreZ)*K;
         cols=Group(root,"kolizje");
         scrGroup=Group(root,"E1 ekrany (BraxChampionsE1Ekrany)");boardR.Clear();kioskR.Clear();arcadeR.Clear();hockeyR.Clear();
         m=new BraxChampionsMeshBatch();
+        InstallBlender(data);
         Site();Flush("E1 site | forecourt, taxi lay-by, yard, ramp");
         Shell();Flush("E1 shell | facades, portal, roof");
-        FrontSigns();Flush("E1 signs | E1, CENTRUM ROZRYWKI, KRĘGLE, BILARD, GRY, BAR, LOUNGE");
+        Mural();
         Hall();Flush("E1 interior | hall + reception");
         Bowling();Flush("E1 interior | bowling 24 lanes");
         Billiards();Flush("E1 interior | billiards 18 tables, bar, lounge");
@@ -812,7 +644,7 @@ public static partial class BraxChampionsE1
         ek.kregle=kk.Length>0?kk[0]:null;ek.bilard=bb.Length>0?bb[0]:null;
         ek.tablice=boardR.ToArray();ek.kioski=kioskR.ToArray();ek.automaty=arcadeR.ToArray();ek.cymbergaj=hockeyR.ToArray();
         Debug.Log("E1_CENTRUM_ROZRYWKI lanes="+Lanes+" pins="+Pins+" billiardTables="+BilliardTables+" garageBays="+Bays+" doors="+Doors+
-                  " colliders="+Colliders+" signs="+Signs+" liveMirrors="+LiveMirrors+" seats="+Seats+" ownerModels="+OwnerModels+" ownerMissing="+OwnerMissing+" lift=B1-HOL taxiBay="+(BayX1-BayX0)+"m");
+                  " colliders="+Colliders+" taxiSigns="+Signs+" liveMirrors="+LiveMirrors+" seats="+Seats+" Blender=Fala"+" lift=B1-HOL taxiBay="+(BayX1-BayX0)+"m");
         return 1;
     }
 
@@ -822,12 +654,22 @@ public static partial class BraxChampionsE1
         // forecourt to the Z-70 sidewalk (local z -40) and the strips beside the building, concrete pavers flush at .16
         B(pavers,SiteX0,SiteX1,-.40f,Y0,SiteZ0,-HD,true);
         foreach(float s in new[]{-1f,1f})B(pavers,s<0?SiteX0:HW,s<0?-HW:SiteX1,-.40f,Y0,-HD,HD,true);
-        // red carpet from the taxi bay to the doors (2 cm)
-        B(carpetRed,2.5f,7.5f,Y0,Y0+.02f,SiteZ0+.4f,-31.0f);
-        // planters with the board's flowers, lamps, benches facing the promenade
-        var models=Group(root,"kwiaty (Poly Haven)");
-        foreach(float x in new[]{-50f,-36f,-22f,-8f,18f,32f,46f,58f})BraxChampionsPromenadeFurniture.Planter(m,cols,models,x,-34.5f);
-        foreach(float x in new[]{-50f,-30f,-10f,20f,40f,59f})BraxChampionsPromenadeFurniture.Lamp(m,cols,x,-38.6f);   // in line with the pilasters: never in front of a sign
+        // Planting, benches, lamps, entrance runner and sculpture are part of the Fala export.
+        foreach(var (x,w) in new[]{(-55.155f,6.08f),(-45.086f,4.82f),(-31.414f,4.49f),(-19.66f,5.44f),(-7.72f,5.678f),
+                    (17.72f,5.678f),(28.144f,4.109f),(39.901f,4.572f),(56.813f,4.096f)})
+            Col(x-w*.5f,x+w*.5f,Y0,.85f,-28.91f,-27.69f,"donica");
+        foreach(float x in new[]{-48.4f,-34.15f,-17.992f,25.182f,41.29f,56.27f})
+        {
+            Col(x-1.54f,x+1.54f,Y0,1.14f,-36.01f,-35.39f,"ławka");
+            foreach(float dx in new[]{-.95f,0,.95f}) Seat(x+dx,FFL+.45f,-35.7f,Vector3.back,"ŁAWKA");
+        }
+        foreach(float x in new[]{-51f,-30f,-10f,20f,40f,59f})Col(x-.09f,x+.09f,Y0,3.5f,-38.69f,-38.51f,"latarnia");
+        for(int i=0;i<12;i++)
+        {
+            float a=(i+.5f)*Mathf.PI/6;
+            float x=-11.52f+3.24f*Mathf.Cos(a), z=-34.07f+3.24f*Mathf.Sin(a);
+            Col(x-.47f,x+.47f,Y0,FFL+.64f,z-.47f,z+.47f,"cokół E1");
+        }
         foreach(float x in new[]{-43f,-15f,25f,52f})BraxChampionsPromenadeFurniture.BenchFramed(m,cols,x,-37.2f,new Vector2(0,-1),"E1 "+x.ToString("0"));
         TaxiBay();
         TaxiSign(10.5f,-41.2f);
@@ -936,16 +778,25 @@ public static partial class BraxChampionsE1
         Slab(StairX0,StairX0+(Risers-1)*StairRun,LiftZ0,StairZ0);
         Slab(StairX0+(Risers-1)*StairRun,LiftX0,LiftZ0,HD);
         Slab(LiftX1,HW,LiftZ0,HD);
-        // structure: perimeter wall boxes (interior face black), glass ground band at the front
-        float zf=-HD,zb=HD;
-        // front wall above the band
-        B(blackMatte,-HW,PortalX0+1.4f,Band,Parapet,zf,zf+.3f,true);B(blackMatte,PortalX1-1.4f,HW,Band,Parapet,zf,zf+.3f,true);
-        B(blackMatte,PortalX0+1.4f,PortalX1-1.4f,7.6f,Parapet,zf,zf+.3f,true);
-        B(black,-HW+.3f,HW-.3f,SlabTop,FFL,zf,zf+.3f);                                            // finish strip behind the glass
-        // sides and back: full height, door / portal openings
-        WallZ(blackMatte,-HW+.15f,-HD,HD,FFL,Parapet,.3f,(-5.4f,-4.2f,2.6f));                         // west: staff door
-        WallZ(blackMatte,HW-.15f,-HD,HD,FFL,Parapet,.3f,(-5.4f,-4.2f,2.6f),(16f,20f,3.6f));          // east: staff door + plant room roller door
-        WallX(blackMatte,HD-.15f,-HW,HW,FFL,Parapet,.3f,(-38f,-32f,4.0f),(-55.6f,-54.4f,2.6f));       // back: loading door, staff door
+        Col(-HW,HW,RoofIn,Roof,-HD,HD,"dach");
+        // Glass band and door openings surveyed in the source scene. Leave the ramp and both approaches free.
+        foreach(var (a,b) in new[]{(-60f,-38.76f),(-36.24f,1.90f),(4.50f,5.50f),(8.1f,50.74f),(53.26f,60f)})
+            Col(a,b,Y0,Parapet,-25.07f,-24.70f,"fasada");
+        foreach(float x in new[]{SideDoorW,SideDoorE})
+            Door(x<0?"E1_SIDE_W":"E1_SIDE_E","E1 wyjście boczne",x,FFL,-25.05f,180f,2.52f,2.678f,true);
+        foreach(float dx in new[]{3.2f,6.8f})
+            Door("E1_MAIN_"+(dx<5f?"W":"E"),"E1 wejście główne",dx,FFL,-25.05f,180f,2.6f,2.72f,true);
+        foreach(float sign in new[]{-1f,1f})
+        {
+            float x=sign*(HW-.15f);
+            Col(x-.15f,x+.15f,FFL,Parapet,-25f,-5.4f);
+            Col(x-.15f,x+.15f,FFL,Parapet,-4.2f,25f);
+            Door(sign<0?"E1_STAFF_W":"E1_STAFF_E","E1 zaplecze",x,FFL,-4.8f,sign<0?90f:-90f,1.2f,2.42f,false);
+        }
+        Col(-60f,-55.6f,FFL,Parapet,24.7f,25f);
+        Col(-54.4f,60f,FFL,Parapet,24.7f,25f);
+        Door("E1_STAFF_N","E1 zaplecze północne",-55f,FFL,24.85f,0f,1.2f,2.42f,false);
+        B(black,-HW,HW,SlabTop,FFL,-25.04f,-24.69f);
         // B1 retaining walls, the ramp portal in the back wall
         WallZ(garageWhite,-HW+.15f,-HD,HD,B1-.30f,SlabBottom,.3f);
         WallZ(garageWhite,HW-.15f,-HD,HD,B1-.30f,SlabBottom,.3f);
@@ -954,16 +805,6 @@ public static partial class BraxChampionsE1
         B(black,RampX0,RampX1,-1.2f,Y0+.2f,HD,HD+.06f);                                      // portal lintel facing the ramp
         BraxChampionsLetters3D.Text(m,whiteLit,black,"PARKING E1",new Vector3((RampX0+RampX1)*.5f,-.95f,HD+.055f),0f,.42f,.04f,.14f,6.4f);
         B1Floor();
-        // roof slab, parapet coping, membrane
-        B(roofMembrane,-HW+.3f,HW-.3f,RoofIn,Roof,-HD+.3f,HD-.3f);
-        Col(-HW,HW,RoofIn,Roof,-HD,HD,"dach");
-        B(black,-HW-.06f,HW+.06f,Parapet,Parapet+.06f,-HD-.06f,-HD+.36f);
-        B(black,-HW-.06f,HW+.06f,Parapet,Parapet+.06f,HD-.36f,HD+.06f);
-        foreach(float s in new[]{-1f,1f})B(black,s<0?-HW-.06f:HW-.36f,s<0?-HW+.36f:HW+.06f,Parapet,Parapet+.06f,-HD+.36f,HD-.36f);
-        RoofEquipment();
-        Facades();
-        Portal();
-        Mural();
     }
 
     static void B1Floor()
@@ -972,306 +813,41 @@ public static partial class BraxChampionsE1
         Col(-HW,HW,B1-.30f,B1,-HD,HD,"posadzka B1");
     }
 
-    static void RoofEquipment()
-    {
-        // board roof plan: AC units at both ends, two skylight boxes over the middle
-        foreach(var (x,z) in new[]{(-52f,-12f),(-52f,6f),(-44f,-12f),(-44f,6f),(46f,-12f),(46f,6f),(54f,-12f),(54f,6f),(-30f,16f),(30f,16f)})
-        {
-            B(hvac,x-1.6f,x+1.6f,Roof,Roof+1.5f,z-1.0f,z+1.0f,true);
-            foreach(float fx in new[]{-.8f,.8f})
-            {
-                m.Cylinder(black,new Vector3(x+fx,Roof+1.5f,z),.55f,.08f,20);
-                m.Cylinder(BraxChampionsHarbour.Steel,new Vector3(x+fx,Roof+1.58f,z),.10f,.06f,12);
-            }
-        }
-        foreach(float x in new[]{-12f,22f})
-        {
-            B(black,x-3.2f,x+3.2f,Roof,Roof+.45f,-6.2f,6.2f,true);
-            B(clearGlass,x-3.0f,x+3.0f,Roof+.45f,Roof+.47f,-6.0f,6.0f);
-            for(float z=-4f;z<=4.01f;z+=2f)B(black,x-3.0f,x+3.0f,Roof+.47f,Roof+.53f,z-.03f,z+.03f);
-        }
-        // ducts between the units
-        B(hvac,-52f,-44f,Roof+.2f,Roof+.75f,-2.5f,-1.5f);B(hvac,46f,54f,Roof+.2f,Roof+.75f,-2.5f,-1.5f);
-    }
-
-    // facades: pilasters on the 10 m module with red LED lines, glass band 0..5.4 at the front, black panels above with joints
     public const float PortalX0=-2.5f,PortalX1=12.5f,SideDoorW=-37.5f,SideDoorE=52f;
-    // glass between black mullions (a, b and evenly at most `pane` apart), z = outer glass plane, colliders on the panes
-    static void GlassRun(float a,float b,float y0,float y1,float z,float pane,bool transom)
-    {
-        if(b-a<.2f)return;
-        int n=Mathf.Max(1,Mathf.CeilToInt((b-a)/pane));float st=(b-a)/n;
-        for(int i=0;i<=n;i++){float x=a+i*st;B(black,x-.05f,x+.05f,y0,y1,z-.10f,z+.06f);}
-        for(int i=0;i<n;i++)
-        {
-            float p0=a+i*st+.05f,p1=a+(i+1)*st-.05f;
-            B(facadeGlass,p0,p1,y0,y1,z-.02f,z,true);
-            if(transom)B(black,p0,p1,2.86f,2.94f,z-.10f,z+.06f);
-        }
-    }
-    // the 10 m module k clipped by the portal (piers x -2.5..-1.1 and 11.1..12.5)
-    static bool Module(int k,out float a,out float b)
-    {
-        a=k*10f+.30f;b=(k+1)*10f-.30f;
-        if(b<=PortalX0||a>=PortalX1)return true;
-        if(a<PortalX0){b=PortalX0;return true;}
-        if(b>PortalX1){a=PortalX1;return true;}
-        return false;
-    }
-    static void Facades()
-    {
-        // ---- FRONT (z -25)
-        float zf=-HD;
-        for(int k=-6;k<=6;k++)
-        {
-            float x=k*10f;
-            if(x>PortalX0-.3f&&x<PortalX1+.3f)continue;                                      // the portal piers stand there
-            B(black,x-.30f,x+.30f,Y0,Parapet,zf-.40f,zf,true);
-            B(redLed,x-.04f,x+.04f,.6f,Parapet-.6f,zf-.412f,zf-.40f);
-        }
-        for(int k=-6;k<6;k++)
-        {
-            if(!Module(k,out float a,out float b))continue;
-            float door=k==-4?SideDoorW:k==5?SideDoorE:float.NaN;
-            if(float.IsNaN(door))GlassRun(a,b,FFL,Band-.12f,zf,2.5f,true);
-            else
-            {
-                GlassRun(a,door-1.25f,FFL,Band-.12f,zf,2.5f,true);
-                GlassRun(door+1.25f,b,FFL,Band-.12f,zf,2.5f,true);
-                B(black,door-1.25f,door+1.25f,2.6f,2.72f,zf-.10f,zf+.06f);
-                GlassRun(door-1.25f,door+1.25f,2.72f,Band-.12f,zf,2.6f,false);
-                Door(door<0?"E1_SIDE_W":"E1_SIDE_E",door<0?"E1 side entrance west (bowling) / emergency exit":"E1 side entrance east (lounge) / emergency exit",
-                     door,FFL,zf-.01f,180f,2.4f,2.6f-FFL,true);
-            }
-            B(black,a,b,Band-.12f,Band,zf-.12f,zf+.06f);                                    // head
-            B(black,a,b,Y0,FFL,zf-.12f,zf);                                                 // sill
-            // upper band: black panels with 2 cm joints, red light canopy line and the LED line under it
-            for(int r=0;r<4;r++)
-            {
-                float y0=Band+.15f+r*1.79f,y1=Mathf.Min(y0+1.77f,Parapet-.05f);
-                int nc=Mathf.Max(1,Mathf.RoundToInt((b-a)/3.1f));
-                for(int c=0;c<nc;c++){float p0=a+c*(b-a)/nc+.01f,p1=a+(c+1)*(b-a)/nc-.01f;B(cladding,p0,p1,y0,y1,zf-.06f,zf);}
-            }
-            B(redLed,a,b,Band,Band+.15f,zf-.10f,zf);
-            B(redLed,a,b,Band-.02f,Band,zf-.30f,zf-.12f);
-        }
-        B(redLed,-HW-.06f,HW+.06f,Parapet-.10f,Parapet-.02f,zf-.42f,zf-.40f);
-        // ---- SIDES: pilasters every 10 m with LED lines, panels with joints, staff doors, the east roller door
-        foreach(float s in new[]{-1f,1f})
-        {
-            float xo=s*HW;
-            foreach(float z in new[]{-24.7f,-10f,0f,10f,24.7f})
-            {
-                B(black,s<0?xo-.40f:xo,s<0?xo:xo+.40f,Y0,Parapet,z-.30f,z+.30f,true);
-                B(redLed,s<0?xo-.412f:xo+.40f,s<0?xo-.40f:xo+.412f,.6f,Parapet-.6f,z-.04f,z+.04f);
-            }
-            foreach(var (a,b) in new[]{(-24.4f,-10.3f),(-9.7f,-.3f),(.3f,9.7f),(10.3f,24.4f)})
-                for(int r=0;r<7;r++)
-                {
-                    float y0=Y0+.3f+r*1.75f,y1=Mathf.Min(y0+1.73f,Parapet-.05f);
-                    int nc=Mathf.Max(1,Mathf.RoundToInt((b-a)/3.1f));
-                    for(int c=0;c<nc;c++)
-                    {
-                        float p0=a+c*(b-a)/nc+.01f,p1=a+(c+1)*(b-a)/nc-.01f;
-                        if(y0<2.8f&&p1>-5.5f&&p0<-4.1f)continue;                                // staff door
-                        if(s>0&&y0<3.8f&&p1>15.9f&&p0<20.1f)continue;                         // roller door
-                        B(cladding,s<0?xo-.06f:xo,s<0?xo:xo+.06f,y0,y1,p0,p1);
-                    }
-                }
-            Door(s<0?"E1_STAFF_W":"E1_STAFF_E","E1 staff door "+(s<0?"west":"east"),s*(HW-.15f),FFL,-4.8f,s<0?90f:-90f,1.2f,2.6f-FFL,false);
-        }
-        for(float y=FFL+.1f;y<3.55f;y+=.12f)B(hvac,HW+.02f,HW+.06f,y,y+.09f,16.05f,19.95f);
-        B(hvac,HW,HW+.02f,FFL,3.6f,16.0f,20.0f,true);
-        // ---- BACK: pilasters, panels, the loading door shutter + dock, staff door, the ramp portal
-        float zb=HD;
-        for(int k=-6;k<=6;k++)
-        {
-            float x=k*10f+(k==-6?.3f:k==6?-.3f:0f);
-            B(black,x-.30f,x+.30f,Y0,Parapet,zb,zb+.40f,true);
-            B(redLed,x-.04f,x+.04f,.6f,Parapet-.6f,zb+.40f,zb+.412f);
-        }
-        for(int k=-6;k<6;k++)
-        {
-            float a=k*10f+.30f,b=(k+1)*10f-.30f;
-            for(int r=0;r<7;r++)
-            {
-                float y0=Y0+.3f+r*1.75f,y1=Mathf.Min(y0+1.73f,Parapet-.05f);
-                for(int c=0;c<3;c++)
-                {
-                    float p0=a+c*(b-a)/3f+.01f,p1=a+(c+1)*(b-a)/3f-.01f;
-                    if(y0<4.2f&&p1>-38.1f&&p0<-31.9f)continue;
-                    if(y0<2.8f&&p1>-55.7f&&p0<-54.3f)continue;
-                    if(y0<1.0f&&p1>RampX0-.4f&&p0<RampX1+.4f)continue;
-                    B(cladding,p0,p1,y0,y1,zb,zb+.06f);
-                }
-            }
-        }
-        for(float y=FFL+.1f;y<3.95f;y+=.12f)B(hvac,-37.95f,-32.05f,y,y+.09f,zb+.02f,zb+.06f);
-        B(hvac,-38f,-32f,FFL,4.0f,zb,zb+.02f,true);
-        B(concrete,-39.4f,-30.6f,Y0,Y0+1.1f,zb+.40f,zb+3.0f,true);                                       // loading dock
-        Door("E1_STAFF_N","E1 staff door north (plant room)",-55f,FFL,HD-.15f,0f,1.2f,2.6f-FFL,false);
-    }
 
-    // portal over the hall: black frame 15 x 15 m projecting 3 m, recessed glass wall, canopy, double doors
-    static void Portal()
-    {
-        float x0=PortalX0,x1=PortalX1,zf=-HD,zp=-HD-3f,g0=x0+1.4f,g1=x1-1.4f;
-        B(black,x0,g0,Y0,PortalTop,zp,zf,true);B(black,g1,x1,Y0,PortalTop,zp,zf,true);
-        B(black,g0,g1,7.6f,PortalTop,zp,zf,true);
-        B(redLed,g0,g0+.08f,FFL,7.6f,zp,zp+.6f);B(redLed,g1-.08f,g1,FFL,7.6f,zp,zp+.6f);
-        B(redLed,g0+.08f,g1-.08f,7.52f,7.6f,zp,zp+.6f);
-        B(redLed,x0,x1,PortalTop-.14f,PortalTop-.04f,zp-.012f,zp+.04f);
-        // the hall's glass wall in the portal (z -25): two double doors 2.6 m, glass to 7.6 m
-        float zg=zf;
-        var doorX=new[]{3.2f,6.8f};
-        GlassRun(g0+.08f,doorX[0]-1.35f,FFL,2.9f,zg,1.2f,false);
-        GlassRun(doorX[0]+1.35f,doorX[1]-1.35f,FFL,2.9f,zg,1.2f,false);
-        GlassRun(doorX[1]+1.35f,g1-.08f,FFL,2.9f,zg,1.2f,false);
-        B(black,g0+.08f,g1-.08f,2.9f,3.0f,zg-.10f,zg+.06f);                                          // transom
-        GlassRun(g0+.08f,g1-.08f,3.0f,7.52f,zg,1.25f,false);
-        foreach(float dx in doorX)
-            Door("E1_MAIN_"+(dx<5f?"W":"E"),"E1 main entrance "+(dx<5f?"west":"east")+" leaf pair",dx,FFL,zg-.01f,180f,2.6f,2.9f-FFL,true);
-        // canopy 6 m out at 5.0 m: black slab, red LED edge, downlights
-        float cz=zp-3f;
-        B(black,x0-1.0f,x1+1.0f,5.0f,5.45f,cz,zp,true);
-        B(redLed,x0-1.0f,x1+1.0f,5.0f,5.45f,cz-.03f,cz);
-        for(float x=x0;x<=x1+.01f;x+=2.5f)for(float z=cz+1f;z<zp-.5f;z+=2f)m.Cylinder(ledCool,new Vector3(x,4.99f,z),.12f,.012f,12,Quaternion.identity,false,true);
-        // granite planters with the board's flowers (Poly Haven) either side of the portal
-        var flowers=Group(root,"kwiaty portalu (Poly Haven)");
-        foreach(float x in new[]{x0-1.8f,x1+1.8f})BraxChampionsPromenadeFurniture.Planter(m,cols,flowers,x,zp-.75f);
-    }
-
-    // the owner's mural (10.11 21:17-21:28: "masz tylko upscale zrób, dobrze to zamontuj na ścianie", "zdjęcie to mural na
-    // ścianę, narożnik jak w projekcie"): his picture, upscaled to 4096 x 1536, printed on an aluminium composite panel
-    // 17.0 x 6.375 m (the picture's own proportion) mounted flat on the front facade at the west corner, over the glass of
-    // the bowling hall: from the building corner (x -60.4, flush with the side pilasters) east, in the upper band
-    // (y 5.85..12.23, under the parapet). The panel stands on a steel subframe on the pilaster faces (z -25.40) and on
-    // standoffs to the panels between them; slim black aluminium edge trim round the print.
     static void Mural()
     {
-        float x0=-60.40f,x1=x0+17.0f,y0=5.85f,y1=y0+17.0f*768f/2048f,zw=-HD-.40f,zb=zw-.01f,zp=zw-.05f;
-        // panel body: top, bottom, the two ends (its back against the subframe, the print is its face)
-        Q(black,new Vector3(x0,y1,zb),new Vector3(x1,y1,zb),new Vector3(x1,y1,zp),new Vector3(x0,y1,zp),Vector3.up);
-        Q(black,new Vector3(x0,y0,zb),new Vector3(x1,y0,zb),new Vector3(x1,y0,zp),new Vector3(x0,y0,zp),Vector3.down);
-        foreach(float x in new[]{x0,x1})Q(black,new Vector3(x,y0,zb),new Vector3(x,y1,zb),new Vector3(x,y1,zp),new Vector3(x,y0,zp),new Vector3(x==x0?-1f:1f,0,0));
-        Q(black,new Vector3(x0,y0,zb),new Vector3(x1,y0,zb),new Vector3(x1,y1,zb),new Vector3(x0,y1,zb),Vector3.forward);
-        TexQuad(root,"E1 mural owner print",muralArt,new Vector3((x0+x1)*.5f,(y0+y1)*.5f,zp),x1-x0,y1-y0,true);
-        // edge trim: 25 mm black aluminium angle round the print, 15 mm proud of it
-        RB(black,x0-.025f,x1+.025f,y1,y1+.025f,zp-.015f,zb,.006f,false,2);RB(black,x0-.025f,x1+.025f,y0-.025f,y0,zp-.015f,zb,.006f,false,2);
-        RB(black,x0-.025f,x0,y0,y1,zp-.015f,zb,.006f,false,2);RB(black,x1,x1+.025f,y0,y1,zp-.015f,zb,.006f,false,2);
-        // standoffs to the recessed panels (the pilaster faces carry the panel directly)
-        foreach(float x in new[]{-57.2f,-54.0f,-46.6f,-44.6f})foreach(float y in new[]{y0+.5f,y1-.5f})
-            m.Cylinder(BraxChampionsHarbour.Steel,new Vector3(x,y,zb),.03f,zb-(-HD-.06f)>0?0f:(-HD-.06f)-zb,12,Quaternion.Euler(90,0,0),false,false);
-        Col(x0,x1,y0,y1,zp,zw,"mural");
+        float x0=-60.40f;
+        var sign=Group(root,"E1 signs | mural");
+        TexQuad(sign,"E1 mural owner print",muralArt,new Vector3(x0+8.5f,FFL+8.8575f,-25.54f),17f,6.375f,true);
+        TexQuad(root,"E1 mural kręgle",muralArt,new Vector3(-7.79f,FFL+1.96f,-21.136f),5.77f,2.164f,true);
+        Col(-10.84f,-4.74f,FFL,FFL+3.63f,-21.14f,-20.77f,"witacz");
     }
 
-    // ================================================================ SIGNS
-    static void FrontSigns()
-    {
-        float zp=-HD-3f;
-        // "E1" red, 3.6 m, and "CENTRUM ROZRYWKI" white on the portal head
-        // the name sign (owner 21:21 "ten szyld też w 3D"): E1 as solid letters 0.9 m deep, CENTRUM ROZRYWKI 0.3 m deep,
-        // a red LED line under the name on the portal head
-        BraxChampionsLetters3D.Text(m,red,black,"E1",new Vector3(5f,10.4f,zp+.01f),180f,3.6f,.90f,.18f,11f);
-        BraxChampionsLetters3D.Text(m,whiteLit,black,"CENTRUM ROZRYWKI",new Vector3(5f,8.55f,zp+.01f),180f,.90f,.30f,.14f,12.2f);
-        B(redLed,-.8f,10.8f,8.20f,8.24f,zp-.012f,zp);
-        Signs+=2;
-        // east wing: five 3D signs with pictograms (board: KRĘGLE•BILARD•GRY•BAR•LOUNGE), centred on the panels
-        // one sign per facade module, between the pilasters (they stand 40 cm proud: a sign across one would be cut)
-        var items=new[]{("KRĘGLE",16.1f),("BILARD",25.0f),("GRY",35.0f),("BAR",45.0f),("LOUNGE",55.0f)};
-        float y=7.35f,zf=-HD-.06f;
-        foreach(var (t,x) in items)
-        {
-            B(black,x-3.5f,x+3.5f,y-.75f,y+1.15f,zf-.12f,zf);
-            B(redLed,x-3.5f,x+3.5f,y-.75f,y-.71f,zf-.132f,zf-.12f);
-            BraxChampionsLetters3D.Text(m,whiteLit,black,t,new Vector3(x+1.0f,y-.30f,zf-.115f),180f,.85f,.12f,.12f,3.9f);
-            Pictogram(t,new Vector3(x-2.5f,y+.20f,zf-.12f));
-            Signs++;
-        }
-        // hall side lettering over the openings
-        BraxChampionsLetters3D.Text(m,chrome,black,"KRĘGLE",new Vector3(.14f,7.6f,-9f),90f,.95f,.10f,.12f,8f);
-        BraxChampionsLetters3D.Text(m,chrome,black,"BILARD • BAR",new Vector3(9.86f,7.6f,-6f),-90f,.95f,.10f,.12f,9f);
-        Signs+=2;
-    }
-    // pictograms in front of a sign panel (face toward -z), centred on c
-    static void Pictogram(string kind,Vector3 c)
-    {
-        var f=new Vector3(0,0,-1);
-        switch(kind)
-        {
-            case "KRĘGLE":
-                Pin(c+new Vector3(-.25f,-.85f,-.25f),4.2f,14);Pin(c+new Vector3(.25f,-.85f,-.25f),4.2f,14);
-                Sphere(muralBall,c+new Vector3(0f,-.62f,-.55f),.24f,14,9);break;
-            case "BILARD":
-                for(int r=0;r<3;r++)for(int i=0;i<=r;i++)
-                    Sphere(i==0&&r==0?whiteLit:(r+i)%2==0?red:chrome,c+new Vector3((i-r*.5f)*.36f,.35f-r*.32f,-.2f),.17f,12,8);break;
-            case "GRY":
-                B(whiteLit,c.x-.55f,c.x+.55f,c.y-.30f,c.y+.20f,c.z-.18f,c.z);
-                foreach(float s in new[]{-1f,1f})m.Cylinder(whiteLit,c+new Vector3(s*.55f,-.05f,-.18f),.25f,.18f,16,Quaternion.Euler(90,0,0),true);
-                Sphere(red,c+new Vector3(.32f,-.02f,-.2f),.07f,10,6);Sphere(chrome,c+new Vector3(.46f,-.14f,-.2f),.07f,10,6);
-                B(black,c.x-.42f,c.x-.18f,c.y-.08f,c.y,c.z-.2f,c.z-.17f);B(black,c.x-.34f,c.x-.26f,c.y-.16f,c.y+.08f,c.z-.2f,c.z-.17f);break;
-            case "BAR":
-                m.Cylinder(whiteLit,c+new Vector3(0,-.75f,-.15f),.24f,.04f,16,Quaternion.identity,true);
-                m.Cylinder(whiteLit,c+new Vector3(0,-.71f,-.15f),.03f,.52f,10,Quaternion.identity,false);
-                m.Cylinder(whiteLit,c+new Vector3(0,-.19f,-.15f),.02f,.55f,16,Quaternion.identity,true,false,.42f);
-                Sphere(red,c+new Vector3(.18f,.30f,-.15f),.08f,10,6);break;
-            default:   // LOUNGE: an armchair
-                B(whiteLit,c.x-.55f,c.x+.55f,c.y-.55f,c.y-.25f,c.z-.45f,c.z-.05f);
-                B(whiteLit,c.x-.55f,c.x+.55f,c.y-.25f,c.y+.35f,c.z-.12f,c.z-.02f);
-                foreach(float s in new[]{-1f,1f})B(whiteLit,c.x+s*.55f-.08f,c.x+s*.55f+.08f,c.y-.55f,c.y+.05f,c.z-.45f,c.z-.02f);break;
-        }
-    }
-
-    // ================================================================ HALL (x 0..10, full depth, 12 m)
     static void Hall()
     {
-        float x0=.15f,x1=9.85f,z0=-HD+.3f,z1=HD-.3f;
-        // floor: black marble (stair hole and lift shaft left open)
-        B(hallFloor,x0,x1,SlabTop,FFL,z0,LiftZ0);
-        B(hallFloor,x0,StairX0,SlabTop,FFL,LiftZ0,z1);
-        B(hallFloor,StairX0,StairX0+(Risers-1)*StairRun,SlabTop,FFL,LiftZ0,StairZ0);
-        B(hallFloor,StairX0+(Risers-1)*StairRun,LiftX0,SlabTop,FFL,LiftZ0,z1);
-        // walls to the zones (x 0 and x 10), openings: bowling (z -14..-4, 4.5 m), corridor (13.1..14.9), lounge, billiards
-        WallZ(blackMatte,0f,z0,z1,FFL,RoofIn,.3f,(-14f,-4f,4.5f),(13.1f,14.9f,3.0f));
-        WallZ(blackMatte,10f,z0,z1,FFL,RoofIn,.3f,(-23.2f,-17.2f,4.0f),(-8f,2f,4.5f));
-        foreach(float x in new[]{.31f,9.69f})
-            for(float z=-22f;z<=22.01f;z+=4f)
-            {
-                if((z>-15f&&z<-3f)||(x>5&&((z>-24f&&z<-16f)||(z>-9f&&z<3f)))||(x<5&&z>12f))continue;
-                B(redLed,x<5?.15f:9.838f,x<5?.162f:9.85f,.6f,10.8f,z-.03f,z+.03f);
-            }
-        // ceiling 11.0: black coffers with a red LED frame and cool downlights
-        B(blackMatte,x0,x1,11.0f,11.1f,z0,z1);
-        for(float z=z0+2f;z<z1-1f;z+=4f){B(redLed,x0+.6f,x1-.6f,10.97f,11.0f,z-.03f,z+.03f);
-            foreach(float x in new[]{2.5f,7.5f})m.Cylinder(ledCool,new Vector3(x,10.985f,z+2f),.14f,.015f,12,Quaternion.identity,false,true);}
-        // reception: curved desk (black lacquered walnut, rounded ends), white marble top with an overhang, red LED kick
-        // line, 140 deg arc facing the doors
-        float rz=-2.0f,ccx=5f,ccz=rz+3.3f,R=3.0f,a0=-160f*Mathf.Deg2Rad,a1=-20f*Mathf.Deg2Rad,top=FFL+1.0f;
-        var cc=new Vector3(ccx,0,ccz);
-        Arc(lacquer,cc,R-.3f,R+.3f,a0,a1,FFL,top,40,false);
-        Arc(marbleWhite,cc,R-.42f,R+.36f,a0,a1,top,top+.05f,40,false);
-        Arc(redLed,cc,R+.30f,R+.312f,a0,a1,FFL+.08f,FFL+.12f,40);
-        foreach(float a in new[]{a0,a1})
+        foreach(var (x,a,b) in new[]{(0f,-24.7f,-14f),(0f,-4f,13.1f),(0f,14.9f,24.7f),
+                     (10f,-24.7f,-23.2f),(10f,-17.2f,-8f),(10f,2f,24.7f)})
+            Col(x-.15f,x+.15f,FFL,RoofIn,a,b,"ściana holu");
+        for(int j=-5;j<=5;j++)
         {
-            var outDir=a==a0?new Vector3(Mathf.Sin(a),0,-Mathf.Cos(a)):new Vector3(-Mathf.Sin(a),0,Mathf.Cos(a));
-            HalfRound(lacquer,cc+new Vector3(Mathf.Cos(a),0,Mathf.Sin(a))*R,.30f,outDir,FFL,top,20);
-            HalfRound(marbleWhite,cc+new Vector3(Mathf.Cos(a),0,Mathf.Sin(a))*(R-.03f),.39f,outDir,top,top+.05f,20);
+            float a=j*12.5f*Mathf.Deg2Rad;
+            float x=5f+Mathf.Sin(a)*3.04f,z=1.3f-Mathf.Cos(a)*3.04f;
+            Col(x-.47f,x+.47f,FFL,FFL+1.04f,z-.47f,z+.47f,"recepcja");
         }
-        Col(2.0f,8.0f,FFL,top+.05f,rz,rz+2.6f,"recepcja");
-        BraxChampionsLetters3D.Text(m,chrome,black,"E1",new Vector3(5f,.55f,rz+.01f),180f,.40f,.03f,.14f,1.2f);
-        // back wall of the reception: black, the live status board of all lanes and tables, stainless lettering under it
-        B(black,2.2f,7.8f,FFL,4.2f,6.0f,6.3f,true);
-        RB(black,2.55f,7.45f,1.80f,4.10f,5.95f,6.0f,.02f,false,2);
-        boardR.Add(Screen(scrGroup,"tablica stanu recepcja",scrBoard,new Vector3(5f,2.95f,5.938f),4.6f,2.1f,0f));
-        BraxChampionsLetters3D.Text(m,chrome,black,"CENTRUM ROZRYWKI",new Vector3(5f,1.30f,6.01f),180f,.32f,.04f,.14f,4.6f);
-        // ticket kiosks (rounded, black, a portrait screen toward the hall) and leather benches
-        foreach(float z in new[]{-18f,-14f})foreach(float x in new[]{1.0f,9.0f})
+        Col(2.17f,7.83f,FFL,FFL+6.35f,5.94f,6.35f,"recepcja");
+        boardR.Add(Screen(scrGroup,"tablica stanu recepcja",scrBoard,new Vector3(5f,FFL+2.677f,5.908f),4.88f,2.23f,0));
+        foreach(float z in new[]{-18f,-14f}) foreach(float x in new[]{1f,9f})
         {
-            RB(black,x-.3f,x+.3f,FFL,1.6f,z-.25f,z+.25f,.06f,true);
-            float fx=x<5?x+.312f:x-.312f;
-            kioskR.Add(Screen(scrGroup,"kiosk "+x+" "+z,scrKiosk,new Vector3(fx,1.18f,z),.36f,.45f,x<5?-90f:90f));
+            Col(x-.23f,x+.23f,FFL,FFL+1.70f,z-.32f,z+.32f,"kiosk");
+            kioskR.Add(Screen(scrGroup,"kiosk "+x+" "+z,scrKiosk,
+                new Vector3(x+(x<5?.25f:-.25f),FFL+1.169f,z),.45f,.80f,x<5?-90f:90f));
         }
-        foreach(float z in new[]{-9f,10f})Bench(new Vector3(5f,0,z),Vector3.right,2.6f,.52f);
+        foreach(float z in new[]{-9f,10f})
+        {
+            Col(3.63f,6.37f,FFL,FFL+.475f,z-.32f,z+.32f,"ławka");
+            foreach(float x in new[]{4.1f,5f,5.9f}) Seat(x,FFL+.475f,z,Vector3.back,"ŁAWKA");
+        }
         // glass guard round the stair hole, the lift head: black box with a stainless frame and its call panel
         float sx1=StairX0+(Risers-1)*StairRun;
         B(clearGlass,StairX0,sx1,FFL,FFL+1.1f,StairZ0-.02f,StairZ0,true);
@@ -1281,126 +857,49 @@ public static partial class BraxChampionsE1
     }
 
     // ================================================================ BOWLING (x -59.7..0) - played (BraxChampionsKregle)
-    public const float LaneEnd=FoulZ+LaneLen+1.4f,PinRow=.264f,PinSpacing=.305f,BallR=.109f,ApproachZ0=-17.6f,ReturnZ=-18.4f,ReturnTop=FFL+.78f;
+    public const float LaneEnd=FoulZ+LaneLen+1.4f,PinRow=.263965f,PinSpacing=.3048f,BallR=.109f,ApproachZ0=-17.6f,ReturnZ=-18.4f,ReturnTop=FFL+.628f;
     static float PairX(int p)=>LaneX0+PairPitch*.5f+p*PairPitch;
     static float LaneX(int l)=>PairX(l/2)+(l%2==0?-.815f:.815f);
     static Vector3 W(float x,float y,float z)=>root.TransformPoint(new Vector3(x,y,z)*K);
     static void Bowling()
     {
-        float x0=-HW+.3f,x1=-.15f,z0=-HD+.3f;
-        float laneEnd=LaneEnd,mask0=laneEnd,machine=13.0f;
-        // floor: woven wool carpet round the lanes, machine room concrete
-        // owner 10.11 23:57 ("od razu lepiej" on the oak, "wszystko w jednym kolorze"): the board's oak round the lanes too
-        B(woodFloor,x0,x1,SlabTop,FFL,z0,ApproachZ0);
-        B(woodFloor,x0,LaneX0,SlabTop,FFL,ApproachZ0,machine);
-        B(woodFloor,LaneX0+12*PairPitch,x1,SlabTop,FFL,ApproachZ0,machine);
-        B(techFloor,LaneX0,LaneX0+12*PairPitch,SlabTop,FFL,mask0+.3f,machine-.1f);
-        B(woodFloor,x0,LaneX0,SlabTop,FFL,machine,14.9f);B(woodFloor,LaneX0+12*PairPitch,x1,SlabTop,FFL,machine,14.9f);
-        B(woodFloor,LaneX0,LaneX0+12*PairPitch,SlabTop,FFL,machine+.1f,14.9f);                       // back corridor
-        B(blackMatte,x0,x1,Ceiling,Ceiling+.1f,z0,14.9f);
-        float hz=FoulZ+LaneLen;
+
+        Col(-57.78f,-36.6f,FFL,Ceiling,12.9f,13.1f);
+        Col(-35.4f,-15.85f,FFL,Ceiling,12.9f,13.1f);
+        Door("E1_MACHINE","E1 zaplecze torów",-36f,FFL,13f,0f,1.2f,2.31f,false);
+        foreach(float x in new[]{-57.7f,-15.94f})Col(x-.085f,x+.085f,FFL,Ceiling,5.06f,12.94f);
+        Col(-14.65f,-8.39f,FFL,FFL+1.11f,3.91f,4.795f,"wypożyczalnia");
+        Col(-15.18f,-7.85f,FFL,FFL+2.49f,7.25f,7.76f,"buty");
+        foreach(float z in new[]{-8.8f,-4.8f,-.8f})Col(-15.34f,-14.69f,FFL,FFL+1.25f,z-1.27f,z+1.27f,"kule");
+        foreach(float z in new[]{-19.209f,-12.73f,-.41f}) foreach(float x in new[]{-9.88f,-4.773f})
+        {
+            Col(x-.53f,x+.53f,FFL,FFL+1.04f,z-.53f,z+.53f,"stolik");
+            for(int j=0;j<3;j++)
+            {
+                var dir=Quaternion.Euler(0,-120f*j,0)*Vector3.right;
+                Stool(x+dir.x*.896f,z+dir.z*.896f,.72f,-dir);
+            }
+        }
         for(int p=0;p<12;p++)
         {
-            float xp=PairX(p);
-            foreach(float s in new[]{-1f,1f})
+            float x=PairX(p);
+            Col(x-.4f,x+.4f,FFL,FFL+.88f,-19.7f,-17.61f,"zwrotnica");
+            Col(x-1.58f,x+1.58f,FFL,FFL+.95f,-22.39f,-21.56f,"loża");
+            for(int i=0;i<4;i++) Seat(x+(i-1.5f)*.79f,FFL+.483f,-21.915f,Vector3.forward,"KANAPA");
+            foreach(float sign in new[]{-1f,1f})
             {
-                float xc=xp+s*.815f;
-                // maple approach (lane + gutters wide), black foul line, maple lane bed, black steel gutters 6 cm deep, the
-                // pin deck to the pit; the approach dots and the 7 target arrows as dark maple inlays FLUSH (cut out of the lane)
-                float a0=ApproachZ0,a1=FoulZ-.02f;
-                B(maple,xc-.775f,xc+.775f,SlabTop,FFL,a0,a1);
-                B(black,xc-.775f,xc+.775f,SlabTop,FFL,FoulZ-.02f,FoulZ+.02f);
-                float ar=FoulZ+4.6f;                                                                  // the arrows 4.6 m past the foul line
-                B(maple,xc-.5335f,xc+.5335f,SlabTop,FFL,FoulZ+.02f,ar-.10f);
-                for(int k=0;k<7;k++)                                                                  // arrows: 7 dark wedges across the lane
-                {
-                    float ax=xc-.4572f+k*.1524f,az=ar+(k<4?k:6-k)*.15f;
-                    B(maple,k==0?xc-.5335f:ax-.1524f+.02f,ax-.02f,SlabTop,FFL,ar-.10f,ar+.70f);
-                    B(lacquer,ax-.02f,ax+.02f,SlabTop,FFL,ar-.10f,az);                                  // dark walnut inlay in the boards (flush)
-                    B(maple,ax-.02f,ax+.02f,SlabTop,FFL,az,ar+.70f);
-                }
-                B(maple,xc+.4572f+.02f,xc+.5335f,SlabTop,FFL,ar-.10f,ar+.70f);
-                B(maple,xc-.5335f,xc+.5335f,SlabTop,FFL,ar+.70f,laneEnd-.3f);
-                foreach(float g in new[]{-1f,1f})B(gutter,g<0?xc-.775f:xc+.5335f,g<0?xc-.5335f:xc+.775f,SlabTop,FFL-.06f,FoulZ+.02f,laneEnd-.3f);
-                // overhead score screen on a ceiling rod (the live screen face is its own object, BraxChampionsKregle paints it)
-                RB(black,xc-.72f,xc+.72f,3.05f,3.95f,-16.95f,-16.82f,.03f,false,3);
-                m.Cylinder(steelPolished,new Vector3(xc,3.95f,-16.885f),.025f,Ceiling-3.95f,10);
+                float side=x+1.1f*sign;
+                Col(side-.4f,side+.4f,FFL,FFL+.95f,-21.54f,-20.6f,"loża");
+                Seat(side,FFL+.483f,-21.07f,Vector3.left*sign,"KANAPA");
             }
-            // capping between the pairs (ball-return track cover, black), divider in the pair, kickbacks at the pin deck
-            float cap=xp+PairPitch*.5f;
-            if(p<11){RB(black,cap-.15f,cap+.15f,SlabTop,FFL+.12f,FoulZ+.02f,laneEnd-.3f,.03f,true,2);B(woodFloor,cap-.15f,cap+.15f,SlabTop,FFL,ApproachZ0,FoulZ+.02f);}
-            RB(black,xp-.04f,xp+.04f,SlabTop,FFL+.25f,FoulZ+.02f,hz0(),.02f,false,2);
-            RB(lacquer,xp-.04f,xp+.04f,FFL,1.3f,hz0(),laneEnd+.3f,.02f,true,2);                     // division kickback between the pin decks
-            B(black,xp-.04f,xp+.04f,SlabTop,FFL,ApproachZ0,FoulZ+.02f);
-            foreach(float s in new[]{-1f,1f})RB(lacquer,xp+s*1.59f-.06f,xp+s*1.59f+.06f,FFL,1.3f,hz0(),laneEnd+.3f,.03f,true,2);
-            // ball return: rounded black hood (78 cm) with polished steel rails on top, purple light line
-            RB(black,xp-.36f,xp+.36f,FFL,ReturnTop,-19.25f,-17.6f,.10f,true);
-            m.Tube(steelPolished,new Vector3(xp-.26f,ReturnTop+.02f,-19.1f),new Vector3(xp-.26f,ReturnTop+.02f,-17.7f),.02f,10);
-            m.Tube(steelPolished,new Vector3(xp+.26f,ReturnTop+.02f,-19.1f),new Vector3(xp+.26f,ReturnTop+.02f,-17.7f),.02f,10);
-            B(purpleLed,xp-.355f,xp+.355f,FFL+.42f,FFL+.45f,-19.262f,-19.25f);
-            // scorer console behind the return: rounded black, two live screens (left lane, right lane) toward the settee
-            RB(black,xp-.48f,xp+.48f,FFL,FFL+.95f,-19.75f,-19.45f,.05f,true,3);
-            // U settee facing the lanes (back sofa + two wings): black leather seats, quilted oxblood leather backs; an oval
-            // marble table on a steel pedestal
-            float sz=-22.5f;
-            Sofa(leatherBlack,new Vector3(xp,0,sz),Vector3.right,Vector3.forward,3.2f,3,false,quiltRed);
-            foreach(float sg in new[]{-1f,1f})Sofa(leatherBlack,new Vector3(xp+sg*1.6f,0,sz+1.71f),Vector3.forward,new Vector3(-sg,0,0),1.56f,2,false,quiltRed);
-            for(int i=-1;i<=1;i++)Seat(xp+i*1.067f,FFL+.45f,sz+.55f,Vector3.forward,"KANAPA");
-            foreach(float sg in new[]{-1f,1f})foreach(float u in new[]{-.39f,.39f})Seat(xp+sg*1.05f,FFL+.45f,sz+1.71f+u,new Vector3(-sg,0,0),"KANAPA");
-            m.Cylinder(steelPolished,new Vector3(xp,FFL,-20.6f),.22f,.02f,28);m.Cylinder(steelPolished,new Vector3(xp,FFL+.02f,-20.6f),.04f,.40f,16);
-            Oval(marbleWhite,new Vector3(xp,FFL+.42f,-20.6f),.32f,.42f,.04f);
-            Col(xp-.32f,xp+.32f,FFL,FFL+.46f,-21.02f,-20.18f,"stolik");
+            Col(x-.36f,x+.36f,FFL,FFL+.5f,-21.33f,-20.60f,"stolik");
         }
-        B(black,LaneX0,LaneX0+12*PairPitch,SlabTop,SlabTop+.02f,laneEnd-.3f,laneEnd+.3f);              // pit behind the pin decks
-        // masking units over the pin decks: black panel, purple LED lines, the lane numbers
-        float mz=mask0-.8f;
-        B(black,LaneX0,LaneX0+12*PairPitch,2.6f,Ceiling,mz-.25f,mz);
-        for(int i=0;i<3;i++)B(purpleLed,LaneX0,LaneX0+12*PairPitch,2.75f+i*.35f,2.79f+i*.35f,mz-.262f,mz-.25f);
-        for(int p=0;p<12;p++)BraxChampionsLetters3D.Text(m,whiteLit,black,(2*p+1).ToString()+"   "+(2*p+2).ToString(),new Vector3(PairX(p),4.3f,mz-.24f),180f,.42f,.03f,.14f,3f);
-        for(int l=0;l<Lanes;l++)
-        {
-            float xc=LaneX(l);
-            B(hvac,xc-.7f,xc+.7f,1.4f,2.55f,mz,mz+2.2f);
-            B(black,xc-.72f,xc+.72f,1.3f,1.4f,mz,mz+2.2f);
-        }
-        WallX(blackMatte,machine,LaneX0,LaneX0+12*PairPitch,FFL,Ceiling,.2f,(-36.6f,-35.4f,2.4f));
-        Door("E1_MACHINE","E1 bowling machine room",-36f,FFL,machine,0f,1.2f,2.4f-FFL,false);
-        B(blackMatte,LaneX0+12*PairPitch,LaneX0+12*PairPitch+.2f,FFL,Ceiling,mz,machine,true);
-        B(blackMatte,LaneX0-.2f,LaneX0,FFL,Ceiling,mz,machine,true);
-        for(float z=-22f;z<12f;z+=3f)B(purpleLed,x0,x0+.012f,.8f,Ceiling-.4f,z-.03f,z+.03f);
-        // side area: shoe counter (rounded, walnut + marble), shoe shelves, ball racks with real house balls, café tables
-        float sx=LaneX0+12*PairPitch+.4f;
-        RB(lacquer,sx+1f,sx+7f,FFL,FFL+1.05f,4.0f,4.7f,.05f,true);
-        RB(marbleWhite,sx+.95f,sx+7.05f,FFL+1.05f,FFL+1.10f,3.95f,4.75f,.02f,false,3);
-        RB(lacquer,sx+1f,sx+7f,FFL,2.4f,7.6f,8.0f,.03f,true);
-        for(int r=0;r<4;r++)for(int i=0;i<8;i++)RB(i%2==0?rubber:charcoal,sx+1.2f+i*.7f,sx+1.75f+i*.7f,.5f+r*.45f,.62f+r*.45f,7.3f,7.6f,.04f,false,3);   // shoes
-        var props=Group(root,"E1 kręgle | kule na stojakach i zwrotnicach");
-        for(int k=0;k<3;k++)
-        {
-            float rz=-10f+k*4f;
-            RB(steelPolished,sx+.2f,sx+.3f,FFL,1.2f,rz,rz+2.4f,.03f,true,2);
-            for(int lv=0;lv<3;lv++)
-            {
-                m.Tube(steelPolished,new Vector3(sx+.36f,.47f+lv*.35f,rz),new Vector3(sx+.36f,.47f+lv*.35f,rz+2.4f),.015f,8);
-                m.Tube(steelPolished,new Vector3(sx+.64f,.47f+lv*.35f,rz),new Vector3(sx+.64f,.47f+lv*.35f,rz+2.4f),.015f,8);
-                for(int i=0;i<9;i++)Ball(props,"kula na stojaku",houseBalls[(i+lv+k)%houseBalls.Length],new Vector3(sx+.5f,.47f+lv*.35f+BallR*.8f,rz+.14f+i*.26f),BallR,0f);
-            }
-        }
-        for(int k=0;k<4;k++)
-        {
-            float tx=sx+4.5f+(k%2)*5f,tz=-8f+(k/2)*6f;
-            m.Cylinder(steelPolished,new Vector3(tx,FFL,tz),.26f,.02f,28);m.Cylinder(steelPolished,new Vector3(tx,FFL+.02f,tz),.04f,1.0f,16);
-            Oval(marbleWhite,new Vector3(tx,FFL+1.02f,tz),.45f,.45f,.04f);
-            Col(tx-.45f,tx+.45f,FFL,FFL+1.06f,tz-.45f,tz+.45f,"stolik");
-            for(int c=0;c<3;c++){float a=c*120f*Mathf.Deg2Rad;var off=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));Stool(tx+off.x*.85f,tz+off.z*.85f,.78f,-off);}
-        }
-        BowlingGame(props);
+        BowlingGame();
     }
-    static float hz0()=>FoulZ+LaneLen-2.6f;
 
     // the played lanes: 240 pins with real mass on their spots, the game ball, house balls on the returns, the 24 live
     // score screens, and BraxChampionsKregle with the lane geometry (world metres)
-    static void BowlingGame(Transform props)
+    static void BowlingGame()
     {
         var game=Group(root,"E1 | KRĘGLE gra (BraxChampionsKregle)");
         // one pin (two meshes: white lacquer, red neck stripes) shared by all 240
@@ -1431,16 +930,15 @@ public static partial class BraxChampionsE1
                 pins[l*10+k]=pg.transform;
             }
         }
-        // house balls on every return (4), the game ball (physics) on the first one
-        for(int p=0;p<12;p++)for(int i=0;i<4;i++)
-            Ball(props,"kula na zwrotnicy",houseBalls[(p+i)%houseBalls.Length],new Vector3(PairX(p)+(i%2==0?-.13f:.13f),ReturnTop+BallR,-19.0f+(i/2)*.26f),BallR,0f);
         var ball=Ball(game,"kula do gry",houseBalls[0],new Vector3(PairX(0),ReturnTop+BallR,-17.85f),BallR,7.3f);
         // live score screens: over every approach (faced to the settees) and on the scorer console of its pair
         var screens=new Renderer[Lanes];var consoles=new Renderer[Lanes];
         for(int l=0;l<Lanes;l++)
         {
-            screens[l]=Screen(game,"ekran wyniku tor "+(l+1),scrLane[l],new Vector3(LaneX(l),3.5f,-16.962f),1.32f,.78f,0f);
-            consoles[l]=Screen(game,"konsola wyniku tor "+(l+1),scrLane[l],new Vector3(PairX(l/2)+(l%2==0?-.235f:.235f),FFL+.74f,-19.762f),.42f,.134f,0f);
+            screens[l]=Inclined(game,"ekran wyniku tor "+(l+1),scrLane[l],
+                new Vector3(LaneX(l),FFL+3.325f,-16.887f),1.418f,.776f,.119f,.079f);
+            consoles[l]=Inclined(game,"konsola wyniku tor "+(l+1),scrLane[l],
+                new Vector3(PairX(l/2)+(l%2==0?-.246f:.246f),FFL+.967f,-19.58f),.4467f,.2444f,.804f,.025f);
         }
         var kg=game.gameObject.AddComponent<BraxChampionsKregle>();
         kg.faul=new Vector3[Lanes];kg.zwrotnica=new Vector3[Lanes];kg.kulaNaZwrotnicy=new Vector3[Lanes];
@@ -1465,30 +963,15 @@ public static partial class BraxChampionsE1
     static readonly float[] PoolPocketR={.070f,.070f,.068f,.068f,.070f,.070f};
     static void Billiards()
     {
-        float x0=10.15f,x1=HW-.3f,z0=-HD+.3f;
-        // the board's "Drewno (strefy wewn.)": oak planks over the whole billiards / bar / lounge hall (owner 10.11 23:20)
-        B(woodFloor,x0,x1,SlabTop,FFL,z0,14.9f);
-        B(blackMatte,x0,x1,Ceiling,Ceiling+.1f,z0,14.9f);
         var game=Group(root,"E1 | BILARD gra (BraxChampionsBilard)");
         var centres=new List<Vector3>();var balls=new List<Rigidbody>();var cushions=new List<Collider>();
-        float cloth=FFL+PoolCloth,shade=cloth+.98f;
+        float cloth=FFL+PoolCloth;
         int t=0;
         for(int i=0;i<6;i++)for(int j=0;j<3;j++,t++)
         {
             float cx=15.8f+i*7.6f,cz=-8f+j*8f;
             Table(game,t,cx,cz,cushions,balls);
             centres.Add(W(cx,cloth,cz));
-            // pendant over the table: black bar on two rods, three black shades with stainless rims and warm diffusers ~1 m
-            // over the cloth
-            RB(black,cx-.07f,cx+.07f,shade+.27f,shade+.39f,cz-1.30f,cz+1.30f,.035f,false,3);
-            for(int k=-1;k<=1;k++)
-            {
-                var lc=new Vector3(cx,shade,cz+k*.85f);
-                m.Cylinder(black,lc,.24f,.30f,40,Quaternion.identity,true,false,.10f);
-                Arc(chrome,lc,.232f,.254f,0f,Mathf.PI*2f,shade-.015f,shade+.015f,40,false);
-                m.Cylinder(lampWarm,lc+Vector3.down*.010f,.233f,.012f,40,Quaternion.identity,false,true);
-            }
-            foreach(float s in new[]{-1f,1f})m.Cylinder(steelPolished,new Vector3(cx,shade+.39f,cz+s*1.0f),.012f,Ceiling-shade-.39f,10);
         }
         // the cue that the player plays with (shown behind the cue ball while aiming): maple shaft, white ferrule,
         // blue chalked tip, stainless joint, black lacquered butt with a rubber cap - tip at the origin, the butt along -z
@@ -1508,79 +991,23 @@ public static partial class BraxChampionsE1
         bil.polX=PoolHX*K;bil.polZ=PoolHZ*K;bil.r=PoolBall*K;bil.promienLuzy=.069f*K;
         bil.luzy=new Vector3[PoolPockets.Length];for(int i=0;i<PoolPockets.Length;i++)bil.luzy[i]=new Vector3(PoolPockets[i].x,0,PoolPockets[i].y)*K;
         bil.sila=2.8f*K;bil.silaMocna=5.2f*K;bil.zasieg=2.1f*K;
-        // cue racks on the east wall: walnut board with clips, a bottom rail, eight maple cues each standing in it
-        for(int k=0;k<6;k++)
+        foreach(float z in new[]{-11.893f,-8.084f,-1.653f,2.662f,6.83f,11.329f})
+            Col(59.18f,59.69f,FFL,FFL+3.08f,z-1.46f,z+1.46f,"stojak kijów");
+        for(int i=0;i<5;i++)for(int j=-1;j<=1;j++)
         {
-            float rz=-12f+k*4.5f;
-            RB(lacquer,x1-.10f,x1,FFL+.95f,FFL+1.60f,rz,rz+1.4f,.02f,true,3);
-            RB(lacquer,x1-.25f,x1,FFL,FFL+.07f,rz,rz+1.4f,.02f,false,3);
-            for(int c=0;c<8;c++)
-            {
-                float cz=rz+.12f+c*.165f,cx=x1-.16f;
-                m.Cylinder(lacquer,new Vector3(cx,FFL+.02f,cz),.0145f,.62f,12,Quaternion.identity,false,false,.0105f);
-                m.Cylinder(chrome,new Vector3(cx,FFL+.64f,cz),.0105f,.022f,12,Quaternion.identity,false,false);
-                m.Cylinder(cue,new Vector3(cx,FFL+.662f,cz),.0098f,.72f,12,Quaternion.identity,true,false,.0065f);
-                RB(chrome,cx-.03f,x1-.10f,FFL+1.40f,FFL+1.43f,cz-.022f,cz+.022f,.008f,false,2);           // clip
-            }
+            float x=19.6f+i*7.6f,z=j*8f;
+            Col(x-.315f,x+.315f,FFL,FFL+.51f,z-.315f,z+.315f,"stolik");
+            foreach(float side in new[]{-1f,1f})Pouf(x,z+.777f*side,.45f,Vector3.back*side,.27f);
         }
-        for(float z=-14f;z<14f;z+=3.5f)if(z<-12.1f||Mathf.Abs(z-10.5f)>1.6f)B(redLed,x1-.012f,x1,.8f,Ceiling-.4f,z-.03f,z+.03f);
-        // the back wall of the bar; the bar and the lounge: BraxChampionsE1Premium (owner 10.11 22:30-22:47)
-        B(blackMatte,20f,50f,FFL,Ceiling,-15.2f,-15.0f,true);
         Bar();
         Lounge();
     }
 
-    // a 9 ft table: turned walnut legs on stainless feet, rounded walnut body, the cloth bed, cloth-covered cushions between
-    // the six pockets, walnut rails, pocket castings (black leather, stainless rim round the hole) and mother-of-pearl
-    // sights; colliders: the cloth bed, six bouncy cushions, the rail frame; 16 numbered balls (cue ball on the head spot)
     static void Table(Transform game,int index,float cx,float cz,List<Collider> cushions,List<Rigidbody> balls)
     {
-        float fx=PoolHX,fz=PoolHZ,c=PoolCushion,hx=fx+c+PoolRail,hz=fz+c+PoolRail,top=FFL+PoolCloth,railTop=top+.05f,cushTop=top+.044f,castTop=railTop+.008f;
-        const float jawC=.08f,jawS=.065f,railC=.03f,railS=.09f;      // cushion ends (corner / side), rail ends
+        float fx=PoolHX,fz=PoolHZ,c=PoolCushion,hx=fx+c+PoolRail,hz=fz+c+PoolRail,top=FFL+PoolCloth,railTop=top+.05f;
+        const float jawC=.08f,jawS=.065f;      // cushion ends (corner / side), rail ends
         var g=Group(game,"stół bilardowy "+(index+1));
-        // six turned legs: stainless foot cup, bulb, taper, collar, column into the body
-        foreach(float s in new[]{-1f,1f})foreach(float t in new[]{-1f,0f,1f})
-        {
-            var b=new Vector3(cx+s*(hx-.24f),FFL,cz+t*(hz-.34f));
-            m.Cylinder(chrome,b,.085f,.035f,24,Quaternion.identity,true,false,.075f);
-            m.Cylinder(lacquer,b+Vector3.up*.035f,.075f,.08f,24,Quaternion.identity,false,false,.105f);
-            m.Cylinder(lacquer,b+Vector3.up*.115f,.105f,.06f,24,Quaternion.identity,false,false,.105f);
-            m.Cylinder(lacquer,b+Vector3.up*.175f,.105f,.14f,24,Quaternion.identity,false,false,.07f);
-            m.Cylinder(lacquer,b+Vector3.up*.315f,.07f,.03f,24,Quaternion.identity,false,false,.085f);
-            m.Cylinder(lacquer,b+Vector3.up*.345f,.085f,top-.20f-(FFL+.345f)+.02f,24,Quaternion.identity,false,false,.085f);
-        }
-        // body (apron) under the bed, the cloth bed over the field and the cushions
-        RB(lacquer,cx-hx+.02f,cx+hx-.02f,top-.20f,top-.03f,cz-hz+.02f,cz+hz-.02f,.03f);
-        B(felt,cx-fx-c,cx+fx+c,top-.03f,top,cz-fz-c,cz+fz+c);
-        foreach(float s in new[]{-1f,1f})
-        {
-            // cushions (cloth-covered rubber, rounded nose): two on each long side, one on each short side
-            foreach(var (z0,z1) in new[]{(-fz+jawC,-jawS),(jawS,fz-jawC)})RB(felt,s<0?cx-fx-c:cx+fx,s<0?cx-fx:cx+fx+c,top-.005f,cushTop,cz+z0,cz+z1,.016f,false,3);
-            RB(felt,cx-fx+jawC,cx+fx-jawC,top-.005f,cushTop,s<0?cz-fz-c:cz+fz,s<0?cz-fz:cz+fz+c,.016f,false,3);
-            // walnut rails between the castings
-            foreach(var (z0,z1) in new[]{(-fz+railC,-railS),(railS,fz-railC)})RB(lacquer,s<0?cx-hx:cx+fx+c,s<0?cx-fx-c:cx+hx,top-.03f,railTop,cz+z0,cz+z1,.025f,false,3);
-            RB(lacquer,cx-fx+railC,cx+fx-railC,top-.03f,railTop,s<0?cz-hz:cz+fz+c,s<0?cz-fz-c:cz+hz,.025f,false,3);
-            // sights: mother-of-pearl dots on the rail tops (6 on a long rail, 3 on a short rail)
-            for(int k=1;k<=7;k++)if(k!=4)m.Cylinder(porcelain,new Vector3(cx+s*(fx+c+PoolRail*.5f),railTop-.002f,cz-fz+k*(2*fz)/8f),.008f,.008f,12);
-            for(int k=1;k<=3;k++)m.Cylinder(porcelain,new Vector3(cx-fx+k*(2*fx)/4f,railTop-.002f,cz+s*(fz+c+PoolRail*.5f)),.008f,.008f,12);
-        }
-        // pocket castings: the corner of the rail frame (cut toward the field along the mouth) and the middle of each long
-        // rail, the hole cut out; the pocket floor a black disc 6 mm over the cloth
-        for(int i=0;i<PoolPockets.Length;i++)
-        {
-            var P=PoolPockets[i];float R=PoolPocketR[i],sx=Mathf.Sign(P.x),sz=Mathf.Abs(P.y)<.01f?0f:Mathf.Sign(P.y);
-            Vector2[] poly;
-            if(sz==0f)poly=new[]{new Vector2(sx*(fx+c),-railS),new Vector2(sx*hx,-railS),new Vector2(sx*hx,railS),new Vector2(sx*(fx+c),railS)};
-            else
-            {
-                var pts=new List<Vector2>{new Vector2(sx*(fx+c),sz*(fz-railC)),new Vector2(sx*hx,sz*(fz-railC))};
-                for(int k=0;k<=6;k++){float a=k*Mathf.PI*.5f/6f;pts.Add(new Vector2(sx*(hx-.06f+Mathf.Cos(a)*.06f),sz*(hz-.06f+Mathf.Sin(a)*.06f)));}
-                pts.Add(new Vector2(sx*(fx-railC),sz*hz));pts.Add(new Vector2(sx*(fx-railC),sz*(fz+c)));
-                poly=pts.ToArray();
-            }
-            PocketCasting(cx,cz,P,R,poly,top-.03f,castTop,top+.006f);
-            m.Cylinder(rubber,new Vector3(cx+P.x,top-.14f,cz+P.y),R+.002f,.146f,40,Quaternion.identity,true,true);
-        }
         // colliders: the cloth bed, the cushions (bouncy rubber), the rail frame (also keeps the player out)
         var kol=Group(g,"kolizje stołu");
         Collider Box(float x0,float x1,float y0,float y1,float z0,float z1,string name)
@@ -1650,21 +1077,26 @@ public static partial class BraxChampionsE1
         // toilets M / K: BraxChampionsE1Premium.Toilets (owner 10.11 22:36 "tu 100 % do zmiany")
         Toilets();
         // east band: games / VR open to the billiards (3 openings), offices, plant
-        WallX(blackMatte,15f,10.15f,HW-.3f,FFL,Ceiling,.2f,(13f,19f,3.0f),(22f,28f,3.0f),(31f,37f,3.0f),(43.4f,44.6f,2.4f),(53.9f,55.1f,2.4f));
+        foreach(var (a,b) in new[]{(10.15f,13f),(19f,22f),(28f,31f),(37f,40f)})Col(a,b,FFL,Ceiling,14.9f,15.1f,"strefa gier");
+        WallX(blackMatte,15f,40f,HW-.3f,FFL,Ceiling,.2f,(43.4f,44.6f,2.4f),(53.9f,55.1f,2.4f));
         Door("E1_OFFICES","E1 offices / biura",44f,FFL,15f,0f,1.2f,2.4f-FFL,false);
         Door("E1_TECH_E","E1 plant room east",54.5f,FFL,15f,0f,1.2f,2.4f-FFL,false);
-        BraxChampionsLetters3D.Text(m,chrome,black,"STREFA GIER • VR",new Vector3(25f,3.4f,14.91f),180f,.38f,.03f,.14f,9f);
         foreach(var (x,t) in new[]{(44f,"BIURA"),(54.5f,"TECH.")})BraxChampionsLetters3D.Text(m,chrome,black,t,new Vector3(x,2.75f,14.91f),180f,.20f,.02f,.14f,2.6f);
-        foreach(float x in new[]{40f,50f})B(blackMatte,x-.1f,x+.1f,FFL,top,z0,z1,true);
+        Col(39.9f,40.1f,FFL,top,z0,z1);B(blackMatte,49.9f,50.1f,FFL,top,z0,z1,true);
         B(ceilWhite,40f,HW-.3f,top,top+.1f,z0,z1);
-        B(blackMatte,10.15f,40f,Ceiling,Ceiling+.1f,z0,z1);
-        B(carpet,10.15f,40f,SlabTop,FFL,z0,z1);B(woodFloor,40.1f,49.9f,SlabTop,FFL,z0,z1);B(techFloor,50.1f,HW-.3f,SlabTop,FFL,z0,z1);
+        B(woodFloor,40.1f,49.9f,SlabTop,FFL,z0,z1);B(techFloor,50.1f,HW-.3f,SlabTop,FFL,z0,z1);
         // games: ten upright arcade cabinets along the back wall, two air hockey tables, four VR pods, two claw machines
-        var gry=Group(root,"E1 strefa gier");
         for(int i=0;i<10;i++)Arcade(11.6f+i*1.1f,23.88f,i);
-        AirHockey(gry,27f,18.2f,0);AirHockey(gry,32.5f,18.2f,1);
-        for(int i=0;i<4;i++)VRPod(26.5f+i*3.2f,22.4f);
-        ClawMachine(36.4f,17.55f,0);ClawMachine(37.8f,17.55f,1);
+        AirHockey(27f,18.2f,0);AirHockey(32.5f,18.2f,1);
+        var vr=Group(root,"E1 VR Motion").gameObject.AddComponent<BraxChampionsE1Motion>();
+        vr.stanowiska=new Vector3[4];
+        for(int i=0;i<4;i++)
+        {
+            float x=26.5f+i*3.2f;
+            VRPod(x,22.4f);
+            vr.stanowiska[i]=W(x,FFL,22.4f);
+        }
+        ClawMachine(36.4f,17.55f);ClawMachine(37.8f,17.55f);
         // offices: two desks with monitors (the live status board) and office chairs, a walnut cabinet
         foreach(float z in new[]{18f,22f}){Desk(41f,45f,z);Chair(43f,z-.75f,Vector3.forward);}
         RB(lacquer,47.6f,49.7f,FFL,FFL+1.2f,15.6f,16.1f,.02f,true,3);

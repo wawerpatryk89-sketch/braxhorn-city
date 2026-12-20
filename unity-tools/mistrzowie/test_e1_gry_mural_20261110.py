@@ -4,6 +4,7 @@ picture is the mural on the wall at the west corner (upscaled, mounted flat) - t
 import re
 import struct
 import unittest
+from e1_blender.inspect_e1 import inspect, vertices
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -43,7 +44,9 @@ class E1Games(unittest.TestCase):
 
     def test_billiards_is_played(self):
         self.assertIn("var bil=game.gameObject.AddComponent<BraxChampionsBilard>();", self.e1)
-        self.assertIn("PocketCasting(cx,cz,P,R,poly,top-.03f,castTop,top+.006f);", self.e1)
+        pockets = self.e1.split("Vector2[] PoolPockets={")[1].split("};")[0]
+        self.assertEqual(pockets.count("new Vector2("), 6)
+        self.assertIn("bil.luzy=new Vector3[PoolPockets.Length]", self.e1)
         self.assertEqual(self.e1.count('"banda"'), 2)
         self.assertIn("ZaStol(k, i)", self.bilard)
         # WPA 9 ft: field 2.54 x 1.27, ball 57.2 mm, cloth 79 cm over the floor
@@ -57,7 +60,10 @@ class E1Games(unittest.TestCase):
             self.assertIn("BraxChampionsPiksele." + f + "(", self.ekrany)
 
     def test_furniture_rounded_and_real(self):
-        for f in ("static void Sofa(", "static void Stool(", "static void Chair(", "static void Bench(", "static void Toilet(",
+        seats, parts = inspect()["01"]["Loża / bordo"]
+        self.assertEqual(len(seats), 12)
+        self.assertGreater(sum(len(v)//18 for _, m, v, _ in parts if m == "Cloth"), 1000)
+        for f in ("static void SlatBench(", "static void Stool(", "static void Chair(", "static void Toilet(",
                   "static void Arcade(", "static void AirHockey(", "static void VRPod(", "static void ClawMachine(", "static void Desk("):
             self.assertIn(f, self.e1)
         self.assertNotIn("BenchFramed(m,cols,5f", self.e1)               # hall benches are leather, not the street bench
@@ -71,11 +77,12 @@ class E1Games(unittest.TestCase):
         self.assertEqual(struct.unpack(">II", head[16:24]), (4096, 1536))
         self.assertTrue(Path(str(png) + ".meta").exists())
         self.assertTrue((ROOT / "docs/zlecenia/plansze/MISTRZOWIE_E1_MURAL_WLASCICIEL_20261110.png").exists())
-        mural = self.e1.split("static void Mural()")[1].split("static void FrontSigns()")[0]
+        mural = self.e1.split("static void Mural()")[1].split("static void Hall()")[0]
         self.assertNotIn("Pin(", mural)                                   # flat, no giant 3D pins
-        self.assertIn('TexQuad(root,"E1 mural owner print",muralArt', mural)
+        self.assertIn('TexQuad(sign,"E1 mural owner print",muralArt', mural)
         self.assertIn("x0=-60.40f", mural)                                # at the west corner
-        self.assertIn('"E1",new Vector3(5f,10.4f,zp+.01f),180f,3.6f,.90f', self.e1)   # the name sign stays 3D
+        depth = [z for x, y, z in vertices("10", "S10", "Litery • kreda", 0)]
+        self.assertGreater(max(depth) - min(depth), .07)   # the name sign stays 3D
 
 
 if __name__ == "__main__":

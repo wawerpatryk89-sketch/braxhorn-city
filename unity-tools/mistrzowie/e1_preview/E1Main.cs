@@ -27,9 +27,96 @@ public static class E1Program
         }
     }
 
+    // Exercise the same Generate() as the production scene builder. Never loads Unity or the private casino.
+    static void CheckE1()
+    {
+        var neighbour = new GameObject("T11 | kontrola sąsiedniego obiektu");
+        float K=BraxClaudeOsiedle.K;
+        for (int run=1;run<=2;run++)
+        {
+            Rec.Clear(); // release the last preview dump, keep the actual scene hierarchy
+            BraxChampionsE1.Generate("out");
+            var buildings=GameObject.Registry.FindAll(g=>g.transform.parent==null && g.name.StartsWith("E1 | CENTRUM ROZRYWKI"));
+            if(buildings.Count!=1 || !neighbour) throw new Exception("Duplicate E1 or modified neighbour");
+            var root=buildings[0];
+            foreach (string prefix in new[]{"E1 shell | Fala 10 S10", "E1 shell | Fala 01B S01B",
+                "E1 site | Fala 10C S10C", "E1 signs | mural", "E1 interior | Fala 01 Moduł",
+                "E1 interior | Fala 01B But", "E1 interior | Fala 02 Stół", "E1 interior | Fala 04M S04M-0"})
+                if(GameObject.Registry.FindAll(g=>g.transform.parent==root.transform &&
+                   g.name.StartsWith(prefix, StringComparison.Ordinal) && g.GetComponentsInChildren<Renderer>(true).Length>0).Count!=1)
+                    throw new Exception("Missing or duplicate scene partition "+prefix);
+            T One<T>() where T:Component
+            {
+                var entries=root.GetComponentsInChildren<T>(true);
+                if(entries.Length!=1)throw new Exception("Expected one "+typeof(T).Name+", found "+entries.Length);
+                return entries[0];
+            }
+            var bowling=One<BraxChampionsKregle>();
+            var pool=One<BraxChampionsBilard>();
+            var vr=One<BraxChampionsE1Motion>();
+            var ui=One<BraxChampionsE1Ekrany>();
+            var lift=One<BraxWinda>();
+            var doors=root.GetComponentsInChildren<BraxCityDoor>(true);
+            int stools=0;
+            foreach(var seat in root.GetComponentsInChildren<BraxSeat>(true))
+                if(seat.label=="HOKER" && seat.transform.position.x>530*K)stools++;
+            Console.WriteLine($"E1 {root.transform.position.x}/{root.transform.position.z} faul={bowling.faul.Length} ekrany={bowling.ekrany.Length} konsole={bowling.konsole.Length} pins={bowling.kregle.Length} ball={!!bowling.kula} tables={pool.stoly.Length} balls={pool.bile.Length} bandy={pool.bandy.Length} kij={!!pool.kij} vr={vr.stanowiska.Length} tab={ui.tablice.Length} arc={ui.automaty.Length} kios={ui.kioski.Length} hockey={ui.cymbergaj.Length} lift={lift.pietraNazwy.Length}");
+            if((root.transform.position-new Vector3(530,0,-13)*K).magnitude>.002f ||
+               bowling.faul.Length!=24 || bowling.ekrany.Length!=24 || bowling.konsole.Length!=24 ||
+               bowling.kregle.Length!=240 || !bowling.kula || pool.stoly.Length!=18 || pool.bile.Length!=288 ||
+               pool.bandy.Length!=180 || Array.FindAll(pool.bandy,b=>b.gameObject.name=="banda").Length!=108 || !pool.kij || vr.stanowiska.Length!=4 || ui.tablice.Length<3 ||
+               ui.automaty.Length!=10 || ui.kioski.Length!=4 || ui.cymbergaj.Length!=4 ||
+               lift.pietraNazwy.Length!=2 || doors.Length<16 || stools!=25)
+                throw new Exception("Missing E1 equipment, stools="+stools+", doors="+doors.Length);
+            int models=0,triangles=0;
+            foreach(var f in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                var mesh=f.sharedMesh;
+                if(!mesh || !mesh.name.StartsWith("E1_"))continue;
+                if(mesh.vertices.Length>65000 || mesh.triangles.Length==0 || !f.GetComponent<MeshRenderer>().sharedMaterial)
+                    throw new Exception("Invalid mesh "+mesh.name);
+                triangles+=mesh.triangles.Length/3;
+                models++;
+            }
+            if(models==0)throw new Exception("Missing Fala");
+            Console.WriteLine("E1 run="+run+" roots=1 pins=240 balls=288 cushions=108 seatsVR=4 stools=25 doors="+doors.Length+
+                " bays="+BraxChampionsE1.Bays+" renderers="+models+" triangles="+triangles);
+        }
+
+        // Rebuild in an isolated working directory with an invalid package.
+        // The last working building and its neighbour must survive.
+        var previous=GameObject.Registry.Find(g=>g.name.StartsWith("E1 | CENTRUM ROZRYWKI"));
+        string cwd=Directory.GetCurrentDirectory();
+        string tmp=Path.Combine(Path.GetTempPath(),"E1-"+Guid.NewGuid().ToString("N"));
+        string path=Path.Combine(tmp,"unity-tools/mistrzowie/e1_blender/E1Fala.bytes");
+        Directory.CreateDirectory(Path.GetDirectoryName(path));
+        File.WriteAllBytes(path,new byte[]{1,2,3,4,5,6,7,8});
+        try
+        {
+            Directory.SetCurrentDirectory(tmp);
+            Rec.Clear(); // release the last preview dump, keep the actual scene hierarchy
+            BraxChampionsE1.Generate("out");
+            throw new Exception("Broken package accepted");
+        }
+        catch(InvalidDataException)
+        {
+            if(!previous || !neighbour || !GameObject.Registry.Contains(previous) ||
+               GameObject.Registry.Exists(g=>g.name=="E1 • montaż"))
+                throw new Exception("Unsafe recovery after invalid E1 import");
+            Console.WriteLine("E1 failed import preserved previous root and neighbour");
+        }
+        finally
+        {
+            Directory.SetCurrentDirectory(cwd);
+            Directory.Delete(tmp,true);
+        }
+    }
+
+
     public static void Main(string[] args)
     {
         Rec.Clear();
+        if(args.Length==1 && args[0]=="--check-e1"){ CheckE1(); return; }
         var d = JsonUtility.FromJson<BraxChampionsFoundation.Foundation>(File.ReadAllText(args[0]));
         float K = BraxClaudeOsiedle.K;
         var root = new GameObject("BRAXHORN | MIASTO MISTRZOW | E1 + surroundings").transform;

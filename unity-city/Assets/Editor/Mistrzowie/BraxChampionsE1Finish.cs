@@ -2,20 +2,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 
-// Owner 10.11 21:57: "Całkowity brak wykończenia" - "masz wykończyć wszystko tak, jak się wykańcza mieszkanie normalnie",
-// "co to za ściany, co to za elewacje". E1 finished like a building handed over for use, every room:
-// * walls: smooth painted plaster (BraxChampionsE1.Materials), walnut slat acoustic panels on felt in the bowling and
-//   billiards halls, ceramic tiles floor to ceiling in the toilets; black metal skirting along every wall, black steel
-//   frames round every door;
-// * ceilings: painted (graphite in the halls, white in the back rooms) with real fittings on a grid - recessed downlights
-//   (LED panels in the back rooms), square air diffusers, sprinkler heads, smoke detectors;
-// * services: exit signs over every door, fire extinguishers with their signs by the exits, hose reel cabinets in the
-//   halls, light switches by the doors, sockets along the walls of the rooms;
-// * toilets: hand dryers, soap dispensers, towel dispensers, the mirror light, hooks, bins;
-// * bar: mirror wall behind the bottles, beer towers, coffee machine, glass-door fridges, pendants over the counter;
-// * plants in pots in the hall, lounge, bowling and offices (Poly Haven CC0 model, real size);
-// * outside (the board): fibre-cement cladding panels, dark granite paving, lit planter beds along the glass, palms in
-//   stone planters before the front.
+// Fala supplies the public room finishes and landscaping. Keep the fittings in the service rooms.
 public static partial class BraxChampionsE1
 {
     static Material wallWhite,cladding,ceilWhite,acousticFelt,fixture,exitGreen,exitWhite,fireRed,grilleDark,wcFloor,terrazzo,planterStone,plantSoil;
@@ -52,7 +39,6 @@ public static partial class BraxChampionsE1
         Services();
         Plants();
         Rooms();
-        Outside();
     }
 
     // ================================================================ walls
@@ -83,13 +69,6 @@ public static partial class BraxChampionsE1
     }
     static void Linings()
     {
-        float y0=FFL+.14f,y1=Ceiling-.35f;
-        // bowling: the west wall (staff door z -5.4..-4.2), the hall wall (openings z -14..-4, 13.1..14.9)
-        Slats(true,-HW+.3f,1f,-24.4f,-5.7f,y0,y1);Slats(true,-HW+.3f,1f,-3.9f,12.6f,y0,y1);
-        Slats(true,-.15f,-1f,-24.4f,-14.3f,y0,y1);Slats(true,-.15f,-1f,-3.7f,12.8f,y0,y1);
-        // billiards: the hall wall (openings -23.2..-17.2, -8..2), the back wall between the openings and the doors
-        Slats(true,10.15f,1f,-16.9f,-8.3f,y0,y1);Slats(true,10.15f,1f,2.3f,14.6f,y0,y1);
-        foreach(var (a,b) in new[]{(10.4f,12.7f),(19.3f,21.7f),(28.3f,30.7f),(37.3f,43.1f),(44.9f,53.6f),(55.4f,59.4f)})Slats(false,14.9f,-1f,a,b,y0,y1);
         // offices, cloakrooms, store: white matte paint over the graphite, from the skirting to the ceiling
         foreach(var (a,b) in new[]{(-49.9f,-30.1f),(-29.9f,-22.6f),(-7.4f,-.15f),(40.1f,49.9f)})
         {
@@ -213,22 +192,6 @@ public static partial class BraxChampionsE1
     }
     static void Ceilings()
     {
-        float lanes0=LaneX0,lanes1=LaneX0+12*PairPitch;
-        // bowling: over the settees and approaches, over the lanes (lane lights along every lane), the side areas
-        // owner 10.11 23:57 ("te na suficie linie co to"): the board's dark ceilings - no light lines, no rows of dots; the
-        // services stay (sprinklers, smoke detectors); light: the pendants, the lounge light rings, the lamps over the bar
-        Slots(-HW+.3f,-.15f,-HD+.3f,-14f,Ceiling,2.4f,true,null,false);
-        Slots(-HW+.3f,lanes0,-14f,14.9f,Ceiling,2.6f,false,null,false);Slots(lanes1,-.15f,-14f,14.9f,Ceiling,2.6f,false,null,false);
-        for(float x=lanes0+1.6f;x<lanes1;x+=6f){Sprinkler(x,Ceiling,-3f,true);Sprinkler(x,Ceiling,3.2f,true);Smoke(x+3f,Ceiling,0f,true);}
-        // billiards / bar / lounge (pendants over the tables: the grid keeps clear of them)
-        System.Func<float,float,bool> clearOfTables=(x,z)=>
-        {
-            for(int i=0;i<6;i++)for(int j=0;j<3;j++){float cx=15.8f+i*7.6f,cz=-8f+j*8f;if(Mathf.Abs(x-cx)<1.2f&&Mathf.Abs(z-cz)<2.0f)return false;}
-            return true;
-        };
-        Slots(10.15f,HW-.3f,-HD+.3f,14.9f,Ceiling,2.4f,true,clearOfTables,false);
-        // games, the hall (high ceiling: services only), back rooms (white, LED panels)
-        Slots(10.15f,39.9f,15.1f,HD-.3f,Ceiling,2.4f,true,null,false);
         for(float z=-20f;z<20f;z+=6f){Sprinkler(2.5f,11f,z);Sprinkler(7.5f,11f,z);Smoke(5f,11f,z+3f);}
         foreach(var (a,b) in new[]{(-HW+.3f,-50.1f),(-49.9f,-30.1f),(-29.9f,-22.6f),(-7.4f,-.15f),(40.1f,49.9f),(50.1f,HW-.3f)})
             Grid(a,b,15.1f,HD-.3f,4.5f,2.4f,true);
@@ -339,10 +302,6 @@ public static partial class BraxChampionsE1
     static void Plants()
     {
         var g=Group(root,"E1 rośliny (Poly Haven CC0)");
-        foreach(var (x,z) in new[]{(.9f,-23.9f),(9.1f,-23.9f),(.9f,12.2f),(9.1f,4.0f),(.9f,-2.5f),(9.1f,10.0f)})Plant(g,x,z);       // hall
-        for(int k=0;k<7;k++)Plant(g,10.9f+k*7.6f,-24.0f);                                                                     // lounge, by the glass
-        foreach(var (x,z) in new[]{(10.9f,-14.6f),(59.0f,-14.6f),(59.0f,14.2f),(10.9f,14.2f)})Plant(g,x,z);                   // billiards corners
-        foreach(var (x,z) in new[]{(-59.0f,-24.0f),(-.9f,-24.0f),(-1.0f,-15.5f),(-.9f,10f)})Plant(g,x,z,false);               // bowling
         foreach(var (x,z) in new[]{(49.2f,24.0f),(40.8f,24.0f),(40.8f,15.7f)})Plant(g,x,z,false);                            // offices
     }
 
@@ -399,37 +358,4 @@ public static partial class BraxChampionsE1
         }
     }
 
-    // ================================================================ outside (the board): lit planter beds along the glass,
-    // palms in stone planters before the front
-    static void Outside()
-    {
-        var models=Group(root,"E1 kwiaty przy elewacji (Poly Haven)");
-        for(int k=-6;k<6;k++)
-        {
-            if(!Module(k,out float a,out float b))continue;
-            for(float x=a+1.3f;x+1.1f<=b;x+=2.3f)
-            {
-                if(Mathf.Abs(x-SideDoorW)<2.4f||Mathf.Abs(x-SideDoorE)<2.4f||(x>PortalX0-1.5f&&x<PortalX1+1.5f))continue;
-                if(x-1.0f<-HW+.6f)continue;
-                BraxChampionsPromenadeFurniture.Planter(m,cols,models,x,-HD-1.25f);
-                B(lampWarm,x-.9f,x+.9f,Y0+.47f,Y0+.50f,-HD-1.712f,-HD-1.70f);                                  // light line on the front of the bed
-                FinishItems++;
-            }
-        }
-        // palms (the owner's miasto_palmy, as on the promenade) in 1.8 m granite planters
-        var src=new[]{BraxMiastoAssety.Model("miasto_palmy","palma")};
-        var palms=Group(root,"E1 palmy przed frontem");int n=0;
-        foreach(float x in new[]{-46f,-24f,-9f,19f,36f,57f})
-        {
-            float z=-30.5f;
-            B(planterStone,x-.9f,x+.9f,Y0,Y0+.6f,z-.9f,z-.8f);B(planterStone,x-.9f,x+.9f,Y0,Y0+.6f,z+.8f,z+.9f);
-            B(planterStone,x-.9f,x-.8f,Y0,Y0+.6f,z-.8f,z+.8f);B(planterStone,x+.8f,x+.9f,Y0,Y0+.6f,z-.8f,z+.8f);
-            B(plantSoil,x-.8f,x+.8f,Y0,Y0+.52f,z-.8f,z+.8f);
-            Col(x-.9f,x+.9f,Y0,Y0+.6f,z-.9f,z+.9f,"donica palmy");
-            var s=src[n%src.Length];n++;
-            if(s){var at=root.TransformPoint(new Vector3(x,Y0+.52f,z)*K);var o=BraxChampionsModel.Postaw(palms,s,"E1 palma "+n,at,n*67f,1f,false,true);
-                if(o)BraxChampionsPalmTrunk.OnSpot(o,at);}
-            FinishItems++;
-        }
-    }
 }
