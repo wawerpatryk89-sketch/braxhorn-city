@@ -19,6 +19,7 @@ public static class BraxObozKierowcaBudowa
     const string Postac = Folder + "Avatars/Male_Adult_14/";
     const string Model = Postac + "Male_Adult_14_facial.fbx";
     const string Radio = "Assets/Claude/Audio/silownia_muzyka.ogg";
+    const bool CzapkaZKodu = false;
     const string Byk = "Assets/Source/Claude/Osiedle/signs/byk_braxhorn.png";
     public const string Nazwa = "Kierowca autokaru BX 10006 — BRAXHORN";
 
@@ -118,7 +119,9 @@ public static class BraxObozKierowcaBudowa
                 float dol = baked.vertices.Min(v => t0.InverseTransformPoint(smr.transform.TransformPoint(v)).y);
                 pod.transform.localPosition -= Vector3.up * dol;
                 baked.Clear(); smr.BakeMesh(baked);
-                Czapka(smr, baked, T("Head"), t0);
+                // Właściciel 20.12 02:07: „nie rób lipy z tą czapką”. Czapka składana z kształtów w kodzie wygląda sztucznie przy
+                // realistycznej postaci Rocketbox — wyłączona, dopóki nie będzie prawdziwego modelu czapki z teksturą tkaniny.
+                if (CzapkaZKodu) Czapka(smr, baked, T("Head"), t0);
             }
             finally { Object.DestroyImmediate(baked); }
 
@@ -140,7 +143,7 @@ public static class BraxObozKierowcaBudowa
             BraxClaudeOsiedle.StreamAudio(Radio);
             k.radio = AssetDatabase.LoadAssetAtPath<AudioClip>(Radio);
             if (!k.radio) BraxBuildQuality.Warn("OBÓZ KIEROWCA: brak muzyki radia " + Radio);
-            Debug.Log("BRAXHORN_OBOZ_KIEROWCA Male_Adult_14 nadruk=BRAXHORN czapka=tak kształty=" + mesh.blendShapeCount +
+            Debug.Log("BRAXHORN_OBOZ_KIEROWCA Male_Adult_14 nadruk=BRAXHORN czapka=" + (CzapkaZKodu ? "tak" : "czeka na prawdziwy model") + " kształty=" + mesh.blendShapeCount +
                 " mrug=" + (k.mrugL >= 0 && k.mrugP >= 0) + " szczęka=" + (k.szczeka >= 0) + " wizemy=" + k.wizemy.Length +
                 " chód=" + k.metryNaSekunde.ToString("0.00") + " m/s radio=" + (k.radio ? k.radio.name : "brak") + " miejsce=" + (miejsce / K));
         }
