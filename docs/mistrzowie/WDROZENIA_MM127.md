@@ -1,6 +1,6 @@
 # Miasto Mistrzów • wznowienie MM127
 
-Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od Panoramy V2. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
+Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od aquaparku. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
 
 ## Co jest zapisane w repozytorium
 
@@ -12,11 +12,12 @@ Na wersji `61379ed9` przeszły 2282 testy źródłowe w 303 modułach. Częścio
 
 Pakiet K01–K12 z BRAXHORN_Promenada_3D.zip jest podłączony przez BraxPromenada12Montaz. Zachowano tarasy i lampy. Weryfikacja sceny obejmuje podłogi, 60 podstawowych punktów obsługi i trzy osie obrotu w K10. Montaż obsady po przekazaniu osobnej paczki. Test w Unity i na telefonie pozostaje otwarty.
 
+Wiadukt Panorama V2 z 30_Panorama_V2.blend jest podłączony przez BraxNabrzezeMM127. Zachowano transformację V10 i animację całej sceny. Skrypt kontroluje położenie, schody i szklane elementy. Przejście obu wejść w Unity pozostaje do potwierdzenia.
+
 ## Otwarte wdrożenia oryginałów
 
 | Kolejność | Źródło i miejsce | Co pozostało |
 |---|---|---|
-| 2 | MM127_V10, 30_Panorama_V2.blend oraz BRAXHORN_Panorama_V2.blend | Wiadukt z widokiem na morze. Użyć transformacji z V10. Zakres w Unity X 620–900, Z od −185 do −159. Sprawdzić dojścia, barierki i ruchome elementy. |
 | 3 | MM127_V10, 31_Aquapark.blend oraz BRAXHORN_Aquapark_Mewy.blend | Działka X426 Z87 w planie. Zastąpić stary generator po zweryfikowaniu pełnego modelu. Zachować wnętrza, baseny, zjeżdżalnie, wodę i animacje. Nie stosować ponownego skalowania współrzędnych sceny V10. |
 | 4 | BRAXHORN_FALA_3D.zip, 29_Promenada_FALA.blend | Lokalny model drugiego baru wraz z LOD i kolizjami. Położenie Unity (318.60, 0.20711, −133). Zachować pierwszy Beach Bar i E1. |
 | 5 | 35_Stacja_Z330.blend, BRAXHORN_Stacja_V5.blend, BRAXHORN_Stacja_WAV_V3.zip | Sprawdzić zgodność z pakietem Unity stacji, stanowiska obsługi, animacje i głosy, kasę, tankowanie i myjnię. Położenie Unity (330.97222, 0.12211, 449.17221). Zachować oba wjazdy. |

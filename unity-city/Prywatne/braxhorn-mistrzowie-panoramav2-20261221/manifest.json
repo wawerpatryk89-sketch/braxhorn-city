@@ -1,0 +1,36 @@
+{
+  "source": "MM127 V10 / 30_Panorama_V2.blend • promenada",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Braxhorn/PanoramaV2/PanoramaV2.glb": "542a704a4866c926a29d185b6f4a0245a5b88883f7853b8cf555d1dba3f893b2"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "size": 2880000,
+      "sha256": "b5cd8bc8f04ed1e9fdb819e03fd26d0664db32c2ffb8a69948af7f1f4d7fa601"
+    },
+    {
+      "name": "part-001.cms",
+      "size": 2880000,
+      "sha256": "7ca41368136dbdd9ef3a22c7c0e771626b2aaa7e9eed125c35836fcdda90625f"
+    },
+    {
+      "name": "part-002.cms",
+      "size": 2880000,
+      "sha256": "5aef8861227b2946f09ac686007a4ae8eb179c0ced1e7ebd9117d8cab8f8fb7e"
+    },
+    {
+      "name": "part-003.cms",
+      "size": 2880000,
+      "sha256": "0a08b384d53b8ae271629d2f56a58ec73160a7df5c00f2d311ea589fa88563d6"
+    },
+    {
+      "name": "part-004.cms",
+      "size": 361664,
+      "sha256": "75f2b376b92632b814867ede47e2695f0341f347e2777e09950697868c0bf84c"
+    }
+  ],
+  "tarSha256": "a2f55c102927cbb6b3aedb999e91c152efb51ddb02cdd7d0df790f4e787892d4",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}
