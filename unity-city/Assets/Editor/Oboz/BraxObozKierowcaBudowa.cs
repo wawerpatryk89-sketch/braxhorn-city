@@ -435,9 +435,10 @@ public static class BraxObozKierowcaBudowa
                     }
                     var mat = BraxObozMaterials.Plain("kierowca-czapka-tkanina", Color.white, .16f);
                     if (kolor) mat.mainTexture = kolor;
-                    if (normalne) { mat.SetTexture("_BumpMap", normalne); mat.EnableKeyword("_NORMALMAP"); }
+                    // Bez mapy normalnych z GLB: review 50639428000 — w słońcu każda wyspa UV świeciła pod innym kątem
+                    // (inna baza stycznych niż w eksporcie Meshy), czapka wyglądała jak moro. Szwy są w teksturze koloru.
                     EditorUtility.SetDirty(mat);
-                    Debug.Log("BRAXHORN_OBOZ_KIEROWCA czapka: tkanina matowa, kolor=" + (kolor ? kolor.name : "brak") + " normalne=" + (normalne ? normalne.name : "brak"));
+                    Debug.Log("BRAXHORN_OBOZ_KIEROWCA czapka: tkanina matowa, kolor=" + (kolor ? kolor.name : "brak") + " normalne=pominięte (" + (normalne ? normalne.name : "brak") + ")");
                     return mat;
                 }).ToArray();
                 r.sharedMaterials = nowe;
