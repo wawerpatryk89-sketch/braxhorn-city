@@ -651,13 +651,17 @@ public sealed partial class BraxObozTrener
             na = na.sqrMagnitude > 1e-4f ? na.normalized : Vector3.forward;
             var bok = Vector3.Cross(Vector3.up, na);
             bool ok = false; Vector3 p = b.drzwi.position;
-            foreach (var o in new[] { new Vector2(2.2f + 1.1f * b.numer, 0f), new Vector2(2.6f + 1.1f * b.numer, .7f),
-                                      new Vector2(2.6f + 1.1f * b.numer, -.7f), new Vector2(3.8f + 1.1f * b.numer, 0f) })
+            // Review 50571813238: pary stawały 2,2 i 3,3 m od drzwi jedna za drugą — przy domkach naprzeciw siebie (5,3 m)
+            // obie pary lądowały na środku ścieżki, przeplecione, i blokowały się w drodze do drzwi. Teraz para stoi
+            // obok siebie tuż przed swoimi drzwiami (1,3 m), bliżej własnego domku niż domku naprzeciwko.
+            float bokPary = (b.numer == 0 ? -.55f : .55f);
+            foreach (var o in new[] { new Vector2(1.3f, bokPary), new Vector2(1.6f, bokPary * 1.3f), new Vector2(1.9f, bokPary),
+                                      new Vector2(1.3f + 1.0f * b.numer, 0f) })
             {
                 p = b.drzwi.position + na * o.x * K + bok * o.y * K;
                 if (BraxObozLiga.Wolne(ref p)) { ok = true; break; }
             }
-            if (!ok) p = b.drzwi.position + na * 1.6f * K;
+            if (!ok) p = b.drzwi.position + na * 1.4f * K + bok * bokPary * K;
             LigaDnia.UstawDoBiegu(i, p, Quaternion.LookRotation(-na));
         }
         if (!DrogaDoDomkow()) { Debug.LogWarning("OBOZ_PRZYJAZD po cięciu brak drogi do domków"); czasPoCieciu = LimitDomkow + 1f; }

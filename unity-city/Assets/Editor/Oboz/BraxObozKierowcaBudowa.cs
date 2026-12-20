@@ -326,14 +326,17 @@ public static class BraxObozKierowcaBudowa
     // Czapka od właściciela (20.12.2026, Meshy GLB: czarna, złoty byk, złota lamówka daszka). Plik jest w prywatnych
     // zasobach właściciela (CI odszyfrowuje go z unity-tools/oboz/kierowca/czapka). Dopasowanie jak w podglądzie
     // z Blendera zatwierdzanym przez właściciela: skala z szerokości głowy na wysokości opaski + 1 cm tkaniny z każdej
-    // strony, dół tyłu korony 11,2 cm pod czubkiem głowy, przód podniesiony o 3°, tył korony 1 cm za potylicą,
-    // daszek w stronę, w którą patrzy postać. Model i tekstury bez zmian; czapka jest dzieckiem kości głowy.
+    // strony, dół tyłu korony 11,2 cm pod czubkiem głowy, przód podniesiony o 3°, daszek w stronę, w którą patrzy
+    // postać. Właściciel 20.12 03:44: „dlaczego tę czapkę tak poucinałeś z tyłu” — przy tej skali potylica
+    // przebijała tył korony do 1,3 cm (poszarpana krawędź). Pomiar promieniami w Blenderze: czapka 8% większa
+    // i 2 cm dalej do tyłu = zero przebić, tył korony cały i okrągły. Model i tekstury bez zmian; czapka jest
+    // dzieckiem kości głowy.
     const string CzapkaGlb = "Assets/Source/Prywatne/Oboz/OwnerAssets/Kierowca/BRAXHORN_Black_Bull_Cap.glb";
     static bool CzapkaWlasciciela(SkinnedMeshRenderer smr, Mesh baked, Transform glowa, Transform postac)
     {
         var zrodlo = AssetDatabase.LoadAssetAtPath<GameObject>(CzapkaGlb);
         if (!zrodlo) { BraxBuildQuality.Warn("OBÓZ KIEROWCA: brak czapki właściciela " + CzapkaGlb + " — kierowca bez czapki"); return false; }
-        const float Zapas = .010f, Opaska = .112f, Przod = 3f;
+        const float Zapas = .010f, Opaska = .112f, Przod = 3f, Wieksza = 1.08f, Cofnij = .020f;
         float s = K;
         var up = Vector3.up; var fwd = Vector3.ProjectOnPlane(postac.forward, up).normalized; var right = Vector3.Cross(up, fwd);
         var w = baked.vertices;
@@ -377,7 +380,7 @@ public static class BraxObozKierowcaBudowa
             var tyl = lok.Where(v => Vector3.Dot(new Vector3(v.x - cx, 0, v.z - cz), daszek) < 0f).ToList();
             float szerKor = tyl.Max(v => Vector3.Dot(v, bokCz)) - tyl.Min(v => Vector3.Dot(v, bokCz));
             float dnoTylu = tyl.Min(v => v.y);
-            float skala = (szerGlowy + 2f * Zapas * s) / Mathf.Max(1e-4f, szerKor);
+            float skala = (szerGlowy + 2f * Zapas * s) / Mathf.Max(1e-4f, szerKor) * Wieksza;
             var celPrzod = fwd * Mathf.Cos(Przod * Mathf.Deg2Rad) + up * Mathf.Sin(Przod * Mathf.Deg2Rad);
             var celGora = up * Mathf.Cos(Przod * Mathf.Deg2Rad) - fwd * Mathf.Sin(Przod * Mathf.Deg2Rad);
             var obrot = Quaternion.LookRotation(celPrzod, celGora) * Quaternion.Inverse(Quaternion.LookRotation(daszek, Vector3.up));
@@ -385,7 +388,7 @@ public static class BraxObozKierowcaBudowa
             cap.transform.localScale = Vector3.one * skala; cap.transform.rotation = obrot;
             cap.transform.position = os - obrot * (punkt * skala);
             float tylCzapki = lok.Min(v => Vector3.Dot(cap.transform.TransformPoint(v), fwd));
-            float tylGlowy = Vector3.Dot(os - fwd * rb, fwd) - Zapas * s;
+            float tylGlowy = Vector3.Dot(os - fwd * rb, fwd) - (Zapas + Cofnij) * s;
             cap.transform.position += fwd * (tylGlowy - tylCzapki);
             cap.transform.SetParent(glowa ? glowa : postac, true);
             foreach (var r in cap.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; r.receiveShadows = true; }
