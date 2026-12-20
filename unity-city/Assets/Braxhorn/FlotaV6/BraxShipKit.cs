@@ -6,6 +6,7 @@ namespace Braxhorn.Marina {
  public sealed class BraxShipKit:MonoBehaviour {
   [Tooltip("Use the GLB file stem if the imported root has a different name.")]
   public string model;
+  public TextAsset planPokladowV7;
   public Transform vessel;
   public Transform waterline;
   public LayerMask seabed;
@@ -42,8 +43,9 @@ namespace Braxhorn.Marina {
     if(!n.StartsWith("MFD_")||n.Length<5||n[4]<'0'||n[4]>'2')continue;
     screens.Add(r);pages.Add(n[4]-'0');
    }
-   if(addSurfaceColliders)AddDecks();
-   if(addStairGuides&&!BraxDeckData.Install(this,model))Debug.LogWarning("BRAXHORN / nieznana jednostka "+model,this);
+   bool fitted=BraxPokladyV7.Install(this);
+   if(!fitted && addSurfaceColliders)AddDecks();
+   if(!fitted && addStairGuides&&!BraxDeckData.Install(this,model))Debug.LogWarning("BRAXHORN / nieznana jednostka "+model,this);
    if(!unlit)unlit=Shader.Find("Universal Render Pipeline/Unlit");
    if(!unlit)unlit=Shader.Find("Unlit/Texture");
    if(!unlit||screens.Count==0){Debug.LogError("BRAXHORN / przypisz shader Unlit i sprawdź obiekty MFD_",this);enabled=false;return;}

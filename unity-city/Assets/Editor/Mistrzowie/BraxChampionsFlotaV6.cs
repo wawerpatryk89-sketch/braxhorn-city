@@ -63,6 +63,10 @@ public static partial class BraxChampionsHarbour
             {
                 var statek=root.gameObject.AddComponent<BraxStatekV6>();
                 bool div=bay.id=="W01";
+                if ((div ? "PM_DIVINA" : "PM_AURELIA") != s.model || (!div && bay.id!="W02"))
+                    throw new InvalidOperationException("MM127 | niezgodny model wycieczkowca " + bay.id);
+                kit.planPokladowV7=AssetDatabase.LoadAssetAtPath<TextAsset>(PortV6+"MM127/"+s.model+".bytes");
+                if(!kit.planPokladowV7) throw new InvalidOperationException("MM127 | brak pokładów V7 " + s.model);
                 var typ=div?"divina":"aurelia";
                 var nazwa=div?"P&M DIVINA":"P&M AURELIA";
                 statek.gry=mdl.AddComponent<BraxDeckGames>(); statek.gry.distance=2.25f*K;

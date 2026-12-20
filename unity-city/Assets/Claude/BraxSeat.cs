@@ -13,9 +13,12 @@ public sealed class BraxSeat : MonoBehaviour
     public float hipsAboveRoot = .95f;    // wysokość bioder nad stopami w pozie stojącej (model Braxa)
     public float surfaceY;                // wysokość siedziska / materaca (świat)
     BraxGymPlayer rider; Vector3 before; Quaternion beforeRot;
+    [System.NonSerialized] public Transform pokladV7;
+    [System.NonSerialized] public Vector3 progV7;
+    Vector3 miejsceV7;
     public bool Occupied { get { return rider; } }
     void OnEnable() { All.Add(this); }
-    void OnDisable() { All.Remove(this); }
+    void OnDisable() { if (pokladV7 && rider) Leave(); All.Remove(this); }
 
     public static BraxSeat Nearest(Vector3 p, float max)
     {
@@ -24,6 +27,15 @@ public sealed class BraxSeat : MonoBehaviour
         {
             if (!s || s.rider) continue;
             var d = s.transform.position - p;
+            if (s.pokladV7)
+            {
+                if (s.lie)
+                {
+                    d = s.transform.parent.TransformPoint(s.progV7) - p;
+                    if (Mathf.Abs(d.y)>.48f || d.sqrMagnitude>1.15f*1.15f) continue;
+                }
+                else if (Mathf.Abs(d.y)>1.38f) continue;
+            }
             d.y = 0;
             float distance = d.magnitude;
             if (distance >= max) continue;
@@ -82,6 +94,7 @@ public sealed class BraxSeat : MonoBehaviour
     {
         if (rider || !p) return;
         rider = p; before = p.transform.position; beforeRot = p.transform.rotation;
+        if(pokladV7)miejsceV7=pokladV7.InverseTransformPoint(before);
         p.seat = this; p.body.enabled = false;
         var fwd = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized;
         if (!lie)
@@ -126,7 +139,7 @@ public sealed class BraxSeat : MonoBehaviour
         BraxPose.Get(p).Set(BraxPose.Mode.None, null);
         if (p.clips && p.clips["Idle"] != null) p.clips["Idle"].speed = 1f;
         p.transform.rotation = Quaternion.Euler(0, beforeRot.eulerAngles.y, 0);
-        p.transform.position = before;
+        p.transform.position = pokladV7 ? pokladV7.TransformPoint(miejsceV7) : before;
         p.body.enabled = true; p.seat = null;
     }
 }

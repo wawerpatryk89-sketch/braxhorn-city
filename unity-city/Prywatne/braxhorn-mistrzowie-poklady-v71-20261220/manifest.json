@@ -1,0 +1,17 @@
+{
+  "source": "BRAXHORN • MM127 • Divina W01 i Aurelia W02 • pokłady 7.1 • dane do statków V6",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Braxhorn/FlotaV6/MM127/PM_AURELIA.bytes": "14dea3432a66df3501ba11d4a1831835e9eb671490ffd7d49df4dff38ab15337",
+    "Assets/Braxhorn/FlotaV6/MM127/PM_DIVINA.bytes": "917da54c9e275cf35efd56ebf2a75faf8a9df7921de3dae9d19ca62a5aa8aae9"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "sha256": "34a290e0d58cee77d8a63a2883f26a7ff6b436581214bff00e85bf6ddad396d8",
+      "size": 2163248
+    }
+  ],
+  "tarSha256": "b2e142ffaabc333d0f4e291d3dc06d2ac5e7fb5ba1eab8e90b7e2e296c517f9b",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

@@ -34,6 +34,9 @@ public sealed class BraxRejsStatku : MonoBehaviour, IBraxStanowisko, IBraxStanow
     static readonly List<BraxRejsStatku> statki = new List<BraxRejsStatku>();
     BraxGymPlayer pasazer;
     Vector3 pozycja;
+    // Leave the normal controller active on fitted ships. Do not detach when the player walks.
+    bool swobodny;
+    bool Zablokowany => !swobodny || stan==Stan.Skladanie || stan==Stan.Rozkladanie;
     Vector3 oko;
     Quaternion obrot;
     bool ostrzezenie;
@@ -42,7 +45,7 @@ public sealed class BraxRejsStatku : MonoBehaviour, IBraxStanowisko, IBraxStanow
     public bool NaKotwicy => stan==Stan.Kotwica && isActiveAndEnabled;
     public static bool Wiezie(BraxGymPlayer g)
     {
-        foreach(var s in statki) if(s && s.WTrasie && s.pasazer==g) return true;
+        foreach(var s in statki) if(s && s.WTrasie && s.Zablokowany && s.pasazer==g) return true;
         return false;
     }
     void OnEnable() { if(!statki.Contains(this)) statki.Add(this); }
@@ -102,17 +105,39 @@ public sealed class BraxRejsStatku : MonoBehaviour, IBraxStanowisko, IBraxStanow
             return;
         }
     }
-    void Odwiedz(BraxGymPlayer g,Cel c)
+    // Also used by the play-mode check. Count the deck itself, ignore the passenger's own controller.
+    public bool LadowanieV7(BraxGymPlayer g, Vector3 cel, out Vector3 stopy)
     {
-        g.TravelTo(transform.TransformPoint(c.punkt)+Vector3.up*(.075f*metrow),
-            transform.eulerAngles.y+c.kierunek-180f);
+        stopy=Vector3.zero;
+        if(!g || !g.body)return false;
+        var body=g.body;
+        if(!Physics.Raycast(cel+Vector3.up*.46f,Vector3.down,out var hit,.96f,~0,QueryTriggerInteraction.Ignore) ||
+           hit.normal.y<.78f || !hit.collider.transform.IsChildOf(transform))return false;
+        stopy=hit.point+Vector3.up*.075f;
+        Vector3 dol=stopy+Vector3.up*body.radius;
+        Vector3 gora=stopy+Vector3.up*(body.height-body.radius);
+        foreach(var c in Physics.OverlapCapsule(dol,gora,body.radius,~0,QueryTriggerInteraction.Ignore))
+            if(c && c!=body && !c.transform.IsChildOf(g.transform))return false;
+        return true;
+    }
+    bool Odwiedz(BraxGymPlayer g,Cel c)
+    {
+        if(!g || !g.body || !g.body.enabled)return false;
+        Physics.SyncTransforms();
+        if(!LadowanieV7(g,transform.TransformPoint(c.punkt),out var stopy))
+        {
+            BraxChampionsGry.Pokaz("Przejście chwilowo zajęte. Spróbuj ponownie.");
+            return false;
+        }
+        g.TravelTo(stopy,transform.eulerAngles.y+c.kierunek-180f);
+        return true;
     }
 
     bool TorWolny(float a,float b)
     {
         // The player may jump in front of a returning empty ship after calling it from the quay.
         var swimmer=BraxChampionsGry.Gracz;
-        if(swimmer && swimmer.Swimming)
+        if(swimmer && swimmer.Swimming && !(swobodny && swimmer==pasazer && transform.InverseTransformPoint(swimmer.transform.position).y>metrow*1.6f))
         {
             Vector3 q=Quaternion.Inverse(transform.rotation)*(swimmer.transform.position-port)/metrow;
             if(Mathf.Abs(q.x)<polSzerokosci+1f && q.z>Mathf.Min(a,b)-polDlugosci-2f &&
@@ -144,13 +169,15 @@ public sealed class BraxRejsStatku : MonoBehaviour, IBraxStanowisko, IBraxStanow
         {
             if(!g.body || !g.body.enabled) return false;
             // Settle the controller on the actual deck before locking its relative position.
-            Odwiedz(g,miejsca[0]);
+            if(miejsca==null || miejsca.Length==0 || !Odwiedz(g,miejsca[0]))return false;
             g.body.Move(Vector3.down*(.30f*metrow));
             if(!g.body.isGrounded) return false;
             if(start && !PortMistrzow.Wejdz(kodYachtClub,g,false))return false;
             pozycja=transform.InverseTransformPoint(g.transform.position);
             g.MoveInput("0,0");
         }
+        var nowy=GetComponent<Braxhorn.Marina.BraxPokladyV7>();
+        swobodny=nowy && nowy.SolidCount==9;
         pasazer=g;
         bramkaBurty.SetActive(true); bramkaKei.SetActive(true);
         odcinek=start?dystans:odleglosc;
@@ -163,8 +190,17 @@ public sealed class BraxRejsStatku : MonoBehaviour, IBraxStanowisko, IBraxStanow
     {
         if(!WTrasie || (pasazer && pasazer.Wstrzymany)) return;
         float dt=Mathf.Min(Time.deltaTime,.10f);
-        if(pasazer && (pasazer.Martwy || pasazer.vessel || pasazer.seat || pasazer.Swimming ||
-           (transform.TransformPoint(pozycja)-pasazer.transform.position).sqrMagnitude>4f)) pasazer=null;
+        if(pasazer)
+        {
+            var p=pasazer.transform.position;
+            Vector3 local=transform.InverseTransformPoint(p)/metrow;
+            bool obceSiedzenie=pasazer.seat && pasazer.seat.pokladV7!=transform;
+            bool zaBurta=Mathf.Abs(local.x)>polSzerokosci+4.25f || Mathf.Abs(local.z)>polDlugosci+1.5f ||
+                         local.y<1.6f || local.y>39f;
+            if(pasazer.Martwy || pasazer.vessel || obceSiedzenie || pasazer.championsCar ||
+               (swobodny ? zaBurta : (transform.TransformPoint(pozycja)-p).sqrMagnitude>4f))pasazer=null;
+            else if(swobodny)pozycja=transform.InverseTransformPoint(p);
+        }
         if(stan==Stan.Skladanie || stan==Stan.Rozkladanie)
         {
             uplyw=Mathf.Min(CzasTrapu,uplyw+dt);
@@ -205,7 +241,7 @@ public sealed class BraxRejsStatku : MonoBehaviour, IBraxStanowisko, IBraxStanow
         if(pasazer)
         {
             var p=transform.TransformPoint(pozycja);
-            pasazer.transform.position=p;
+            if(!pasazer.transform.IsChildOf(transform))pasazer.transform.position=p;
         }
         Physics.SyncTransforms();
         if(uplyw<duration) return;
