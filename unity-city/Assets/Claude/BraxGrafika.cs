@@ -61,8 +61,12 @@ public sealed class BraxGrafika : MonoBehaviour
         Zastosuj();
     }
 
-    public static void Ustaw(Tryb t)
+    public static void Ustaw(Tryb t) => Ustaw(t, "menu gry");
+
+    // 20.12.2026: every change is in the start log with its place, so the diagnosis shows which mode the game really ran
+    public static void Ustaw(Tryb t, string skad)
     {
+        if (t != Aktualny) BraxStartLog.Etap("grafika " + Nazwy[(int)Aktualny] + " → " + Nazwy[(int)t] + " (" + skad + ")");
         Aktualny = t; Reczny = true;
         BraxChampionsObszary.TrybNiski(t == Tryb.Niska);
         try { PlayerPrefs.SetInt(Klucz, (int)t); PlayerPrefs.Save(); } catch { }
@@ -72,9 +76,9 @@ public sealed class BraxGrafika : MonoBehaviour
 
     void Update()
     {
-        if (Input.GetKeyDown(KeyCode.F1)) Ustaw(Tryb.Niska);
-        else if (Input.GetKeyDown(KeyCode.F2)) Ustaw(Tryb.Srednia);
-        else if (Input.GetKeyDown(KeyCode.F3)) Ustaw(Tryb.Wysoka);
+        if (Input.GetKeyDown(KeyCode.F1)) Ustaw(Tryb.Niska, "klawisz F1");
+        else if (Input.GetKeyDown(KeyCode.F2)) Ustaw(Tryb.Srednia, "klawisz F2");
+        else if (Input.GetKeyDown(KeyCode.F3)) Ustaw(Tryb.Wysoka, "klawisz F3");
     }
 
     void LateUpdate()

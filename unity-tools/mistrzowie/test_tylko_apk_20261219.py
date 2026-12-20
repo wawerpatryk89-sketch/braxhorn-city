@@ -59,6 +59,21 @@ class Ustawienia(unittest.TestCase):
         self.assertIn('Mip(tel ? 2 : 1);', niska)
         self.assertIn('if (Application.isMobilePlatform) n = Mathf.Max(n, 1);', GRAFIKA)
 
+    def test_graphics_on_the_start_screen_are_three_plain_choices(self):
+        # 20.12: the single button cycled NISKA -> ŚREDNIA -> WYSOKA on every tap; the owner's NISKA became ŚREDNIA
+        panel = START[START.index('void PanelUstawien('):START.index('void OnGUI(')]
+        self.assertNotIn('% 3', panel)
+        self.assertIn('GUI.Toolbar(', panel)
+        self.assertIn('new[] { "NISKA", "ŚREDNIA", "WYSOKA" }', panel)
+        self.assertIn('if (ng != g) BraxGrafika.Ustaw((BraxGrafika.Tryb)ng, "ekran startowy");', panel)
+
+    def test_every_change_of_the_mode_is_in_the_start_log(self):
+        self.assertIn('if (t != Aktualny) BraxStartLog.Etap("grafika " + Nazwy[(int)Aktualny] + " → " + Nazwy[(int)t] + " (" + skad + ")");', GRAFIKA)
+        self.assertIn('public static void Ustaw(Tryb t) => Ustaw(t, "menu gry");', GRAFIKA)
+        for key in ('F1', 'F2', 'F3'):
+            self.assertIn('"klawisz ' + key + '"', GRAFIKA)
+        self.assertIn('(mianownik == BudzetMianownikNiska ? "NISKA: ¼" : "⅓")', OBSZ)
+
     def test_the_diagnosis_says_how_android_closed_the_game(self):
         log = (A / 'Claude/BraxStartLog.cs').read_text(encoding='utf-8')
         self.assertIn('"getHistoricalProcessExitReasons"', log)

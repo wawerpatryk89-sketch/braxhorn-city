@@ -203,9 +203,14 @@ public sealed class BraxStart : MonoBehaviour
         if (GUI.Button(new Rect(x, y, bw, bh), (en ? "SOUND FX: " : "EFEKTY: ") + (BraxUstawienia.Efekty > .01f ? wl : wyl), stPrz))
         { BraxUstawienia.Efekty = BraxUstawienia.Efekty > .01f ? 0f : 1f; BraxUstawienia.Zapisz(); }
         y += bh + gap;
-        var g = BraxGrafika.Aktualny;
-        if (GUI.Button(new Rect(x, y, bw, bh), (en ? "GRAPHICS: " : "GRAFIKA: ") + NazwaGrafiki(en), stPrz))
-            BraxGrafika.Ustaw((BraxGrafika.Tryb)(((int)g + 1) % 3));
+        // 20.12.2026: three plain choices, the current one selected (as the game's MENU). The single button that cycled
+        // NISKA → ŚREDNIA → WYSOKA on every tap turned the owner's NISKA into ŚREDNIA (APK #127, „na początku była niska,
+        // ale w grze była średnia”) - a tap to look at it changed it, and the choice is remembered.
+        int g = (int)BraxGrafika.Aktualny, lw = Mathf.RoundToInt(bw * .3f);
+        GUI.Label(new Rect(x, y, lw, bh), en ? "GRAPHICS" : "GRAFIKA", stTyt);
+        int ng = GUI.Toolbar(new Rect(x + lw, y, bw - lw, bh), g,
+                             en ? new[] { "LOW", "MEDIUM", "HIGH" } : new[] { "NISKA", "ŚREDNIA", "WYSOKA" }, stPrz);
+        if (ng != g) BraxGrafika.Ustaw((BraxGrafika.Tryb)ng, "ekran startowy");
         y += bh + gap;
         if (GUI.Button(new Rect(x, y, bw, bh), (en ? "LANGUAGE: ENGLISH" : "JĘZYK: POLSKI"), stPrz))
             BraxTeksty.Ustaw(en ? BraxTeksty.Jezyk.PL : BraxTeksty.Jezyk.EN);

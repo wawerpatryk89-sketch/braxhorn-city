@@ -130,7 +130,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         var ciezkie = new System.Collections.Generic.List<string>();
         foreach (var o in obszary) if (o != null && o.Ciezki) ciezkie.Add(o.scena + " " + (o.waga / 1048576) + " MB");
         Debug.Log("A1_OBSZARY areas=" + obszary.Length + " budget=" + BudzetMb + " MB (RAM " + SystemInfo.systemMemorySize + " MB) heavy=" + string.Join(", ", ciezkie));
-        BraxStartLog.Etap("8 pamięć · budżet obszarów " + BudzetMb + " MB · ciężkie: " + (ciezkie.Count > 0 ? string.Join(", ", ciezkie) : "brak danych"), false);
+        BraxStartLog.Etap("8 pamięć · budżet obszarów " + BudzetMb + " MB (" + (mianownik == BudzetMianownikNiska ? "NISKA: ¼" : "⅓") + " RAM) · ciężkie: " + (ciezkie.Count > 0 ? string.Join(", ", ciezkie) : "brak danych"), false);
     }
 
     bool Dostepny(Obszar o)
