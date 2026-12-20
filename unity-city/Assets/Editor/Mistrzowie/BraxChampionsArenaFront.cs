@@ -458,10 +458,10 @@ public static partial class BraxChampionsArenaArrival
     static void LawnPalms(Transform arenaRoot,Transform parent,Dictionary<string,Material> exterior)
     {
         // Owner 10.11 08:43-08:47: "te grube palmy na grubym pniu są zajebiste wzdłuż drogi ... wzdłuż chodnika szerokiego",
-        // "nie powiedziałem tylko grube": the thick-trunk palm (palm_hp_4 -> miasto_palmy/palma) along the street and the
+        // "nie powiedziałem tylko grube": the thick-trunk palm (Flora32 Phoenix) along the street and the
         // entrance walk, both models mixed on the side lawns.
-        var palm=BraxMiastoAssety.Model("miasto_palmy","palma");
-        if(!palm){BraxBuildQuality.Warn("A1_LAWN_PALMS_MISSING: miasto_palmy/palma");return;}
+        var palm=BraxChampionsPalmTrunk.DatePalm;
+        if(!palm){BraxBuildQuality.Warn("A1_LAWN_PALMS_MISSING: Flora32");return;}
         var root=Group(parent,"A1 LAWNS | palms planted in the grass (owner 10.11)",Vector3.zero);
         var led=ArenaLed(exterior);
         var spots=new List<Vector2>();
@@ -481,7 +481,7 @@ public static partial class BraxChampionsArenaArrival
             Box(root,"A1 LAWNS | warm uplight in the grass at the palm",led,new Vector3(at.x,y+.015f,at.y-1.30f),new Vector3(.26f,.02f,.26f),false);
             var src=palm;
             var world=arenaRoot.TransformPoint(new Vector3(at.x,y,at.y)*K);
-            var instance=BraxChampionsModel.Postaw(root,src,"A1 lawn palm",world,(at.x*11f+at.y*7f)%360f,1f,false,true);
+            var instance=BraxChampionsPalmTrunk.Postaw(root,src,"A1 lawn palm",world,(at.x*11f+at.y*7f)%360f);
             if(!instance)continue;
             BraxMiastoAssety.LodyPalmy(instance);
             BraxChampionsPalmTrunk.OnSpot(instance,world);
@@ -702,14 +702,14 @@ public static partial class BraxChampionsArenaArrival
     }
 
     // Owner 9.11: "przed areną prawa lewa palmy mają być". Same owned city palm
-    // as the approved T11 casino (BraxMiastoAssety miasto_palmy/palma), real
+    // as the approved T11 casino (BraxMiastoAssety Flora32), real
     // size, LOD from its own nodes. Avenue outside the bollards (|x|=8.6) and
     // the 6.4 m carpet aisle, inside the central walking axis (car parks start
     // at |x|=30), from the planters down to the street sidewalk (z=-133).
     static void EntrancePalmAvenue(Transform arenaRoot,Transform parent)
     {
-        var palm=BraxMiastoAssety.Model("miasto_palmy","palma");
-        if(!palm){BraxBuildQuality.Warn("A1_ENTRANCE_PALMS_MISSING: miasto_palmy/palma");return;}
+        var palm=BraxChampionsPalmTrunk.DatePalm;
+        if(!palm){BraxBuildQuality.Warn("A1_ENTRANCE_PALMS_MISSING: Flora32");return;}
         var root=Group(parent,"A1 ENTRANCE | palm avenue left and right (owner 9.11)",Vector3.zero);
         var spots=new List<Vector2>();
         foreach(float s in new[]{-1f,1f})
@@ -723,7 +723,7 @@ public static partial class BraxChampionsArenaArrival
             float y=.245f;
             try{y=ActualFloorYNominal(arenaRoot,at.x,at.y);}catch(Exception){}
             var world=arenaRoot.TransformPoint(new Vector3(at.x,y,at.y)*K);
-            var instance=BraxChampionsModel.Postaw(root,palm,"A1 entrance palm",world,(at.x*7f+at.y*3f)%360f,1f,false,true);
+            var instance=BraxChampionsPalmTrunk.Postaw(root,palm,"A1 entrance palm",world,(at.x*7f+at.y*3f)%360f);
             if(!instance)continue;
             BraxMiastoAssety.LodyPalmy(instance);
             BraxChampionsPalmTrunk.OnSpot(instance,world);

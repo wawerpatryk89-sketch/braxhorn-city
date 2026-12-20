@@ -188,11 +188,11 @@ public static class BraxChampionsFoundation
         maps["plot_base"]=maps["paving"];
         return maps;
     }
-    static GameObject[] Palms()
+    // Wyższe liście nad stolikami i nabrzeżem. Przy ulicach i plaży rosną daktylowce.
+    internal static int PalmIndex(string band, int variant)
     {
-        var p=new[]{BraxMiastoAssety.Model("miasto_palmy","palma")};
-        if(p.Any(x=>!x))throw new FileNotFoundException("Restore the existing private miasto_palmy package (palma). No procedural palm replacement is permitted.");
-        return p;
+        return band=="dining_bed" || band=="quay_bed" ||
+            ((band=="promenade_soil" || band=="plot_garden") && variant==1) ? 1 : 0;
     }
     static GameObject Tree()
     {
@@ -229,7 +229,7 @@ public static class BraxChampionsFoundation
     [MenuItem("BRAXHORN CITY/Miasto Mistrzow/1 - Verify foundation inputs")]
     public static void VerifyInputs()
     {
-        var d=Read();Sources();Palms();Tree();
+        var d=Read();Sources();Tree();
         // Source-only verification before creating expensive Unity scenes.
         // Downloaded originals must include full 2K albedo/normal/ARM.
         // 10.11: the kiosk names are solid 3D letters (HarbourSigns.bytes), the provisional 3x4 sign atlas is no longer used.
@@ -254,7 +254,7 @@ public static class BraxChampionsFoundation
                 if(string.IsNullOrEmpty(SceneManager.GetSceneAt(i).path))
                     throw new InvalidOperationException("Save untitled scenes before generating the foundation; existing objects will not be discarded.");
         // All source requirements checked before creating a scene or changing assets.
-        VerifyInputs();var d=Read();var sources=Sources();var palms=Palms();var tree=Tree();
+        VerifyInputs();var d=Read();var sources=Sources();var tree=Tree();
         if(File.Exists(ScenePath))throw new InvalidOperationException("Foundation scene already exists. Keep its GUID and manual edits; use a reviewed update instead of overwriting it.");
         Directory.CreateDirectory(Output+"/Meshes");Directory.CreateDirectory(Output+"/Materials");Directory.CreateDirectory(Output+"/Textures");
         AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
@@ -345,16 +345,15 @@ public static class BraxChampionsFoundation
             BraxChampionsGrass.AddClumps(root,materials["grass"]);
             var vegetation=new GameObject("Zielen - ziemia i trawniki poza chodnikami").transform;vegetation.SetParent(root,false);
             BraxChampionsPalmTrunk.Reset();
+            var palms=new[]{BraxChampionsPalmTrunk.DatePalm,BraxChampionsPalmTrunk.FanPalm};
             foreach(var p in d.plants)
             {
                 Vector3 at=new Vector3(p.x*K,.16f*K,p.z*K);GameObject o;
                 if(p.kind=="palm")
                 {
                     // Source palms are in real metres; Postaw applies the shared K once.
-                    o=BraxChampionsModel.Postaw(vegetation,palms[p.variant%palms.Length],p.id+" Palma "+p.band,at,p.yaw,1f,false,true);
-                    // 24.11 the street rows (every street lined with thick palms, owner 00:50): the far palms of a long row go
-                    // at 1.8 % of the screen (~400 m) instead of 1.2 % - a long straight street shows dozens of them
-                    // 6.12 (APK 93: "palmy łyse rysują się przed postacią"): the full palm kept 2.5x farther (its thin far levels switched at 25 % of the screen, ~60 m)
+                    o=BraxChampionsPalmTrunk.Postaw(vegetation,palms[PalmIndex(p.band,p.variant)],p.id+" Palma "+p.band,at,p.yaw);
+                    if(!o)continue; // Source reports a failed import once per species.
                     BraxMiastoAssety.LodyPalmy(o,p.band=="street_grass");report.palms++;
                     BraxChampionsPalmTrunk.OnSpot(o,at);                    // the trunk, not the model origin, in the bed
                 }
@@ -367,7 +366,7 @@ public static class BraxChampionsFoundation
                 if(o.GetComponentsInChildren<Collider>().Length==0)
                 {
                     var trunk=new GameObject(p.id+" trunk collision");trunk.transform.SetParent(vegetation,false);trunk.transform.position=at+Vector3.up*2*K;
-                    var cc=trunk.AddComponent<CapsuleCollider>();cc.radius=.3f*K;cc.height=4*K;
+                    var cc=trunk.AddComponent<CapsuleCollider>();cc.radius=(p.kind=="palm" ? .46f : .3f)*K;cc.height=4*K;
                 }
                 foreach(var r in o.GetComponentsInChildren<Renderer>(true))GameObjectUtility.SetStaticEditorFlags(r.gameObject,StaticEditorFlags.OccludeeStatic);
             }

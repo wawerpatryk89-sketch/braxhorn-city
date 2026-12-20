@@ -1727,12 +1727,12 @@ public static class BraxChampionsPuls
                                   new Vector2(.246f, .918f), new Vector2(.236f, .905f), new Vector2(.236f, .884f) }, 20, id, false, false);
         b.Cylinder(ziemia, p + Vector3.up * .884f, .237f, .002f, 16, id, true);
         W.Kolizja((p + Vector3.up * .45f) * K, new Vector3(.5f, .9f, .5f) * K, Quaternion.identity);
-        var palm = BraxMiastoAssety.Model("miasto_palmy", "palma"); if (!palm) return;
-        var o = BraxChampionsModel.Postaw(korzen, palm, "PULS | roślina w donicy", (p + Vector3.up * .885f) * K, (p.x * 37f + p.z * 11f) % 360f, 1f, false, false);
+        var palm = BraxChampionsPalmTrunk.Areca; if (!palm) return;
+        var o = BraxChampionsPalmTrunk.Postaw(korzen, palm, "PULS | roślina w donicy", (p + Vector3.up * .885f) * K, (p.x * 37f + p.z * 11f) % 360f, false);
         if (!o) return;
         o.transform.localScale = Vector3.one; float hb = BraxMiastoAssety.Granice(o).size.y;
         if (hb > 1e-3f) o.transform.localScale = Vector3.one * (h * K / hb);
-        BraxMiastoAssety.LodyZWezlow(o, new[] { .25f, .08f, .012f });
+        BraxMiastoAssety.LodyPalmy(o);
         Roslin++;
     }
 
@@ -2501,7 +2501,7 @@ public static class BraxChampionsPuls
         catch (Exception ex) { BraxBuildQuality.Warn("DO POPRAWKI PULS_REGAL_BAR: " + ex.Message); return 0; }
     }
 
-    /// <summary>The forecourt of his board: the region's own palms (the owner's library miasto_palmy, as on the salon's
+    /// <summary>The forecourt of his board: the region's own palms (the owner's library Flora32, as on the salon's
     /// forecourt and the villas' lawns) in the planted beds before the front and along the west walk, and a flag either
     /// side of the carpet - a steel mast 10 m, a violet banner with the white pulse line.</summary>
     static void Zielen(Transform g, BraxChampionsMeshBatch b)
@@ -2542,19 +2542,21 @@ public static class BraxChampionsPuls
             b.BoxMinMax(ledCieply, dn.x - .5f, dn.x + .5f, dn.y + .02f, dn.y + .05f, dn.z - .67f, dn.z - .65f);
             W.KolizjaMM((dn.x - .65f) * K, (dn.x + .65f) * K, dn.y * K, (dn.y + 1.1f) * K, (dn.z - .65f) * K, (dn.z + .65f) * K);
         }
-        var palm = BraxMiastoAssety.Model("miasto_palmy", "palma");
-        if (!palm) { BraxBuildQuality.Warn("DO POPRAWKI PULS_PALMY: miasto_palmy/palma"); return; }
+        var palm = BraxChampionsPalmTrunk.Areca;
+        if (!palm) { BraxBuildQuality.Warn("DO POPRAWKI PULS_PALMY: Flora32"); return; }
         foreach (var dn in donice)
         {
             // a palm in its planter: the region's palm brought to 3.6 m (a potted palm, not a street tree)
             var world = (dn + Vector3.up * 1.05f) * K;
-            var o = BraxChampionsModel.Postaw(g, palm, "PULS | palma w donicy przy wejściu", world, (dn.x * 53f) % 360f, 1f, false, true);
+            var o = BraxChampionsPalmTrunk.Postaw(g, palm, "PULS | palma w donicy przy wejściu", world, (dn.x * 53f) % 360f);
             if (!o) continue;
             o.transform.localScale = Vector3.one; float hb = BraxMiastoAssety.Granice(o).size.y;
             if (hb > 1e-3f) o.transform.localScale = Vector3.one * (3.6f * K / hb);
-            BraxMiastoAssety.LodyZWezlow(o, new[] { .25f, .08f, .012f });
+            BraxMiastoAssety.LodyPalmy(o);
             Palm++;
         }
+        palm = BraxChampionsPalmTrunk.DatePalm;
+        if (!palm) return;
         var miejsca = new List<Vector3>();
         foreach (float dx in new[] { 13f, 21f, 29f }) { miejsca.Add(new Vector3(cx - dx - 2f, yl, Z0 + 3.5f)); miejsca.Add(new Vector3(cx + dx + 2f, yl, Z0 + 3.5f)); }
         for (float z = BZ0 + 8f; z < BZ0 + PD * Skala - 4f; z += 14f) miejsca.Add(new Vector3(X0 + 2.2f, yl, z));
@@ -2562,10 +2564,10 @@ public static class BraxChampionsPuls
         foreach (var s in miejsca)
         {
             var world = s * K;
-            var o = BraxChampionsModel.Postaw(g, palm, "PULS | palma przed frontem", world, (s.x * 31f + s.z * 7f + 3600f) % 360f, 1f, false, true);
+            var o = BraxChampionsPalmTrunk.Postaw(g, palm, "PULS | palma przed frontem", world, (s.x * 31f + s.z * 7f + 3600f) % 360f);
             if (!o) continue;
             o.transform.localScale = Vector3.one;
-            BraxMiastoAssety.LodyZWezlow(o, new[] { .25f, .08f, .012f });
+            BraxMiastoAssety.LodyPalmy(o);
             BraxChampionsPalmTrunk.OnSpot(o, world);
             Palm++;
         }

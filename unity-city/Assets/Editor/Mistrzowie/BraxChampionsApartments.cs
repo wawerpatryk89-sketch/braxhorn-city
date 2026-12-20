@@ -1256,11 +1256,11 @@ public static class BraxChampionsApartments
         models++;return go;
     }
 
-    // Region palms (miasto_palmy) on the front lawn and behind the building.
+    // Region palms (Flora32) on the front lawn and behind the building.
     static int Palms(Transform root,Transform parent)
     {
-        var palm=BraxMiastoAssety.Model("miasto_palmy","palma");
-        if(!palm){BraxBuildQuality.Warn("DO POPRAWKI APT_PALMS_MISSING: miasto_palmy/palma");return 0;}
+        var palm=BraxChampionsPalmTrunk.DatePalm;
+        if(!palm){BraxBuildQuality.Warn("DO POPRAWKI APT_PALMS_MISSING: Flora32");return 0;}
         var spots=new List<Vector2>();
         foreach(float sx in new[]{-1f,1f})
         {
@@ -1271,7 +1271,7 @@ public static class BraxChampionsApartments
         foreach(var p in spots)
         {
             var world=root.TransformPoint(new Vector3(p.x,SiteY,p.y));
-            var o=BraxChampionsModel.Postaw(parent,palm,"apartment garden palm",world,(p.x*11f+p.y*5f)%360f,1f,false,true);
+            var o=BraxChampionsPalmTrunk.Postaw(parent,palm,"apartment garden palm",world,(p.x*11f+p.y*5f)%360f);
             if(!o)continue;
             o.transform.localScale=Vector3.one;                     // the parent already carries K
             BraxMiastoAssety.LodyPalmy(o);

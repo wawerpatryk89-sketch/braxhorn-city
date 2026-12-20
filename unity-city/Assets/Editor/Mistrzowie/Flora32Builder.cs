@@ -208,6 +208,18 @@ namespace Braxhorn.Flora32
             return Create(Dir,item,mats);
         }
 
+        // The same assets are used by streets, gardens and buildings. Keep original
+        // FBX submeshes and alpha coverage even if the first caller is the foundation.
+        internal static GameObject CityPalm(string species)
+        {
+            BraxChampionsMeshBatch.Folder(Dir);
+            var manifest = JsonUtility.FromJson<Manifest>(Load<TextAsset>("Flora32.json").text);
+            var entry = Array.Find(manifest.entries, e => e.model == species);
+            if (entry == null || entry.levels.Length != 3)
+                throw new InvalidOperationException("Niepełny model Flora32 " + species);
+            return Prefab(entry);
+        }
+
         static readonly HashSet<string> Trunks = new HashSet<string> {
             "Park01","Salix","Betula","Quercus","Pinus","Picea","Delonix","Sakura","Mangifera",
             "Phoenix","Washingtonia","Cocos","Musa","Lemon","Papaya"
@@ -243,7 +255,8 @@ namespace Braxhorn.Flora32
             if (Trunks.Contains(p.model))
             {
                 var c = plant.AddComponent<CapsuleCollider>();
-                c.radius = p.model=="Quercus" || p.model=="Park01" ? .32f : .18f;
+                c.radius = p.model=="Phoenix" || p.model=="Washingtonia" ? .46f :
+                    p.model=="Quercus" || p.model=="Park01" ? .32f : .18f;
                 c.height = 2.35f;
                 c.center = Vector3.up*(c.height*.5f);
             }

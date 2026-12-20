@@ -402,7 +402,7 @@ public static partial class BraxChampionsWille
     }
 
     // ================================================================ the garden: as in his photo - palms and trees everywhere
-    // the region's own real greenery: the owner's palms (miasto_palmy) and drzewo_verdant (Poly Haven leaves, LOD); on the
+    // the region's own real greenery: the owner's palms (Flora32) and drzewo_verdant (Poly Haven leaves, LOD); on the
     // terrace's corners, the lawns beside and behind the house and under the cliff (the site plants the hill round it)
     static void KOgrod(string tag)
     {

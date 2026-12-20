@@ -2062,13 +2062,13 @@ public static partial class BraxChampionsSalonAuto
 
     static int PalmyNaPlacu(Transform g)
     {
-        var palm = BraxMiastoAssety.Model("miasto_palmy", "palma");
-        if (!palm) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_PALMY: miasto_palmy/palma"); return 0; }
+        var palm = BraxChampionsPalmTrunk.DatePalm;
+        if (!palm) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_PALMY: Flora32"); return 0; }
         int n = 0;
         foreach (var s in Palmy)
         {
             var world = s * K;
-            var o = BraxChampionsModel.Postaw(g, palm, "SALON AUTO | palma na placu", world, (s.x * 31f + s.z * 7f + 3600f) % 360f, 1f, false, true);
+            var o = BraxChampionsPalmTrunk.Postaw(g, palm, "SALON AUTO | palma na placu", world, (s.x * 31f + s.z * 7f + 3600f) % 360f);
             if (!o) continue;
             o.transform.localScale = Vector3.one;
             // a palm under the atrium's roof: never through it (its crown 0.6 m under the ceiling at most)
@@ -2079,7 +2079,7 @@ public static partial class BraxChampionsSalonAuto
                 float max = (RoofA - SlabR - .6f) * K, h = top - world.y;
                 if (top > max && h > .01f) o.transform.localScale = Vector3.one * ((max - world.y) / h);
             }
-            BraxMiastoAssety.LodyZWezlow(o, new[] { .25f, .08f, .012f });
+            BraxMiastoAssety.LodyPalmy(o);
             BraxChampionsPalmTrunk.OnSpot(o, world);
             n++;
         }

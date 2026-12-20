@@ -463,6 +463,9 @@ RS_PASY = [(645, 0, 128, 10), (645, 30, 128, 10), (645, 10, 13, 20),
            (760, 10, 13, 20), (773, 0, 10, 10), (708.8, -53, 2.4, 53),
            (708.8, 10, 2.4, 20), (708.8, 40, 2.4, 13)]
 RS_TEREN = RS_PASY + [(x-10, z-5.5, 20, (0 if z < 0 else 30) - (z-5.5)) for _, x, z in RS_DOMY]
+# Dwie zatoki po 2 miejsca 3,1 x 5,6 m. Chodnik przechodzi za zaparkowanymi autami.
+RS_ZATOKI = [(690, 0), (674, 30)]
+RS_TEREN += [(x-1.8, z-7.6, 9.8, 7.6) for x, z in RS_ZATOKI]
 RS_WJAZD = [(783, 1.75, 7, 6.5), (787, -1.25, 3, 3), (787, 8.25, 3, 3)]
 DRIVE_MOUTHS = DRIVE_MOUTHS + [('RS_X800', 790., -1.25, 790., 11.25)]
 MOUTH_CUTS = MOUTH_CUTS + RS_TEREN + RS_WJAZD

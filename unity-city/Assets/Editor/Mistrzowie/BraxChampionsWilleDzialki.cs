@@ -487,8 +487,8 @@ public static class BraxChampionsWilleDzialki
         bool hill = d.rodzaj == Rodzaj.Wzgorze, shore = d.rodzaj == Rodzaj.Nabrzeze;
         int maxP = hill ? 26 : shore ? 24 : 22, maxD = hill ? 40 : 8; float maxOd = hill ? 27f : shore ? 30f : 22f;
         var ps = PomostStart(d);
-        var palm = BraxMiastoAssety.Model("miasto_palmy", "palma");
-        if (!palm) BraxBuildQuality.Warn("DO POPRAWKI WILLA_HILL_PALMS_MISSING: miasto_palmy/palma");
+        var palm = BraxChampionsPalmTrunk.DatePalm;
+        if (!palm) BraxBuildQuality.Warn("DO POPRAWKI WILLA_HILL_PALMS_MISSING: Flora32");
         var tree = BraxRegion.Model("drzewo_verdant");
         if (!tree) BraxBuildQuality.Warn("DO POPRAWKI WILLA_HILL_TREES_MISSING: drzewo_verdant");
         var pd = BraxChampionsWille.Pad(d.nr); var rnd = new System.Random(hill ? 1190 : shore ? 770 : 400);
@@ -517,7 +517,7 @@ public static class BraxChampionsWilleDzialki
                         var dl = w - d.srodek; var l = new Vector2(dl.x * cs - dl.y * sn, dl.x * sn + dl.y * cs);
                         if (OdPadu(d, l) < 2f || !WPatchu(d, w, 6f) || Blisko(d, w, off - .3f)) continue;   // the pad, the rim, a bend's other leg
                         var at = new Vector3(w.x, Grunt(d, w.x, w.y), w.y) * K;
-                        var o = BraxChampionsModel.Postaw(g, palm, "WILLA " + d.nr + " | " + d.nazwa + " | palma przy drodze", at, (next * 37f + side * 90f) % 360f, 1f, false, true);
+                        var o = BraxChampionsPalmTrunk.Postaw(g, palm, "WILLA " + d.nr + " | " + d.nazwa + " | palma przy drodze", at, (next * 37f + side * 90f) % 360f);
                         if (!o) continue;
                         BraxMiastoAssety.LodyPalmy(o);
                         BraxChampionsPalmTrunk.OnSpot(o, at);
@@ -547,7 +547,7 @@ public static class BraxChampionsWilleDzialki
             if (palma)
             {
                 palmy++; if (!palm) continue;
-                var o = BraxChampionsModel.Postaw(g, palm, "WILLA " + d.nr + " | " + d.nazwa + " | palma", at, yaw, 1f, false, true);
+                var o = BraxChampionsPalmTrunk.Postaw(g, palm, "WILLA " + d.nr + " | " + d.nazwa + " | palma", at, yaw);
                 if (!o) continue;
                 BraxMiastoAssety.LodyPalmy(o);
                 BraxChampionsPalmTrunk.OnSpot(o, at);

@@ -380,7 +380,7 @@ public static partial class BraxChampionsAquapark
         // (BraxChampionsGrass: mesh + material of the promenade lawns) drawn by the shared instancer near the camera
         LawnGrass(lawns.Concat(lagoon.islands.Select(i => Ccw(Offset(i, -.60f)))).ToList(), DY + .01f);
         // palm planters: granite ring 45 cm, mulch inside, the owner's palm in each
-        var palmSrc = new[] { BraxMiastoAssety.Model("miasto_palmy", "palma") };
+        var palmSrc = new[] { BraxChampionsPalmTrunk.DatePalm };
         int pi = 0;
         foreach (var (c, r) in palmPlanters)
         {
@@ -453,7 +453,7 @@ public static partial class BraxChampionsAquapark
     {
         var s = src[i % src.Length]; if (!s) { OwnerMissing++; return; }
         var w = at * K;
-        var o = BraxChampionsModel.Postaw(models, s, "Palma " + (Palms + 1), w, (i * 137.508f) % 360f, 1f, false, true);
+        var o = BraxChampionsPalmTrunk.Postaw(models, s, "Palma " + (Palms + 1), w, (i * 137.508f) % 360f);
         if (!o) return;
         BraxChampionsPalmTrunk.OnSpot(o, w);
         BraxMiastoAssety.LodyPalmy(o);

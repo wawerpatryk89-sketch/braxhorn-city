@@ -17,7 +17,7 @@ namespace Braxhorn.RS.Editor
 
         [Serializable] sealed class Site { public Home[] homes; public Part[] parts; }
         [Serializable] sealed class Home { public string model; public float x, z; }
-        [Serializable] sealed class Part { public string role; public float[] xz; public int[] triangles; public float y; }
+        [Serializable] sealed class Part { public string role; public float[] xz, lift; public int[] triangles; public float y; }
 
         static T Read<T>(string path) where T : Object
         {
@@ -35,7 +35,8 @@ namespace Braxhorn.RS.Editor
             for (int i = 0; i < points.Length; i++)
             {
                 uv[i] = new Vector2(part.xz[2*i], part.xz[2*i+1]);
-                points[i] = K * new Vector3(uv[i].x, part.y, uv[i].y);
+                float rise = part.lift != null && part.lift.Length == points.Length ? part.lift[i] : 0f;
+                points[i] = K * new Vector3(uv[i].x, part.y + rise, uv[i].y);
             }
             string path = Meshes + "/" + part.role + ".asset";
             var mesh = AssetDatabase.LoadAssetAtPath<Mesh>(path);
@@ -56,6 +57,7 @@ namespace Braxhorn.RS.Editor
             obj.transform.SetParent(site, false);
             obj.AddComponent<MeshRenderer>().sharedMaterial = mat;
             obj.AddComponent<MeshFilter>().sharedMesh = mesh;
+            if (part.role == "carport") return null;
             var ground = obj.AddComponent<MeshCollider>();
             ground.sharedMesh = mesh;
             GameObjectUtility.SetStaticEditorFlags(obj, StaticEditorFlags.OccludeeStatic | StaticEditorFlags.BatchingStatic);
@@ -90,13 +92,14 @@ namespace Braxhorn.RS.Editor
             Directory.CreateDirectory(Meshes);
             AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
             var plan = JsonUtility.FromJson<Site>(Read<TextAsset>(Source + "Editor/Osiedle.json").text);
-            if (plan == null || plan.homes.Length != 4 || plan.parts.Length != 5)
+            if (plan == null || plan.homes.Length != 4 || plan.parts.Length != 9)
                 throw new InvalidDataException("Niepełny plan osiedla przy promenadzie");
             var road = new GameObject("MIASTO MISTRZÓW | DROGA OSIEDLOWA X800").transform;
             var granite = BraxChampionsPromenadeFurniture.Kerb;
             if (!granite) granite = BraxChampionsFoundation.SourceMaterial("apartamenty_granit", "granite_tile_03", 1.6f, new Color(.80f,.82f,.86f));
             var materials = new Dictionary<string,Material> {
                 {"asphalt", Surface("asphalt")}, {"paving", Surface("paving")},
+                {"drive", granite}, {"carport", Surface("cycle_mark")}, {"paint", Surface("cycle_mark")}, {"parking", Surface("asphalt")},
                 {"kerb", granite}, {"grass", Surface("grass")}, {"base", Surface("paving")}
             };
             var surfaces = new Dictionary<string, MeshCollider>();

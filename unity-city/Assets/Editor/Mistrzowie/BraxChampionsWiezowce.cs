@@ -1833,13 +1833,13 @@ public static class BraxChampionsWiezowce
     // the owner's city palms on the plaza, beside the planters
     static int Palms(Transform root)
     {
-        var palm=BraxMiastoAssety.Model("miasto_palmy","palma");
-        if(!palm){BraxBuildQuality.Warn("DO POPRAWKI TOWER_PALMS_MISSING: miasto_palmy/palma");return 0;}
+        var palm=BraxChampionsPalmTrunk.DatePalm;
+        if(!palm){BraxBuildQuality.Warn("DO POPRAWKI TOWER_PALMS_MISSING: Flora32");return 0;}
         int placed=0;
         foreach(var spot in palmSpots)
         {
             var world=root.TransformPoint(spot);
-            var o=BraxChampionsModel.Postaw(outside,palm,"tower plaza palm",world,(spot.x*31f+spot.z*7f+3600f)%360f,1f,false,true);
+            var o=BraxChampionsPalmTrunk.Postaw(outside,palm,"tower plaza palm",world,(spot.x*31f+spot.z*7f+3600f)%360f);
             if(!o)continue;
             o.transform.localScale=Vector3.one;
             BraxMiastoAssety.LodyPalmy(o);

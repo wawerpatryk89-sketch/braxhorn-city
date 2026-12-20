@@ -80,7 +80,7 @@ class UlicePalmy(unittest.TestCase):
         assety = (ROOT / "unity-city/Assets/Editor/Claude/Region/BraxMiastoAssety.cs").read_text(encoding="utf-8")
         self.assertIn("public static readonly float[] ProgiPalmy = { .10f, .035f, .008f }, ProgiPalmySzpaler = { .10f, .035f, .012f };", assety)
         self.assertIn("LodyZWezlow(o, szpalerUlicy ? ProgiPalmySzpaler : ProgiPalmy);", assety)
-        self.assertIn("o=BraxChampionsModel.Postaw(vegetation,palms[p.variant%palms.Length],p.id+\" Palma \"+p.band,at,p.yaw,1f,false,true);", FOUND)
+        self.assertIn("o=BraxChampionsPalmTrunk.Postaw(vegetation,palms[PalmIndex(p.band,p.variant)],p.id+\" Palma \"+p.band,at,p.yaw);", FOUND)
 
 
 if __name__ == "__main__":

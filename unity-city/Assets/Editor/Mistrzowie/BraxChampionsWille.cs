@@ -909,19 +909,19 @@ public static partial class BraxChampionsWille
         }
         Modele++; return go;
     }
-    // palms on the lawns (the region's own miasto_palmy, as the apartments' gardens)
+    // palms on the lawns (the region's own Flora32, as the apartments' gardens)
     static void Palmy_()
     {
-        var palm = BraxMiastoAssety.Model("miasto_palmy", "palma");
-        if (!palm) { BraxBuildQuality.Warn("DO POPRAWKI WILLA_PALMS_MISSING: miasto_palmy/palma"); return; }
+        var palm = BraxChampionsPalmTrunk.DatePalm;
+        if (!palm) { BraxBuildQuality.Warn("DO POPRAWKI WILLA_PALMS_MISSING: Flora32"); return; }
         foreach (var p in new[] { new Vector2(-22.5f, -19f), new Vector2(-22.5f, -9f), new Vector2(-22.5f, 3f), new Vector2(-22.5f, 15f),
                                   new Vector2(25.5f, -19f), new Vector2(25.5f, -9f), new Vector2(25.5f, 3f), new Vector2(25.5f, 15f), new Vector2(-12f, 20f) })
         {
             var at = new Vector3(p.x, 0f, p.y);
-            var o = BraxChampionsModel.Postaw(g, palm, "willa palma", at, (p.x * 11f + p.y * 5f) % 360f, 1f, false, true);
+            var o = BraxChampionsPalmTrunk.Postaw(g, palm, "willa palma", at, (p.x * 11f + p.y * 5f) % 360f);
             if (!o) continue;
             o.transform.localScale = Vector3.one;                 // the group carries K
-            BraxMiastoAssety.LodyZWezlow(o, new[] { .25f, .08f, .012f });
+            BraxMiastoAssety.LodyPalmy(o);
             BraxChampionsPalmTrunk.OnSpot(o, at);
             Palmy++;
         }

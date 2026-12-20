@@ -220,7 +220,7 @@ class Wspornik(unittest.TestCase):
 class Ogrod(unittest.TestCase):
     def test_thick_palms_along_the_house_and_the_drive(self):
         self.assertIn("foreach (float z in new[] { -20f, -14f, -8f, -2f, 4f, 10f, 22f }) { Palma(-21.6f, z); W1Palmy++; }", NOWA)
-        self.assertIn('var palm = BraxMiastoAssety.Model("miasto_palmy", "palma");', SITES)       # the thick one (palm_hp_4)
+        self.assertIn('var palm = BraxChampionsPalmTrunk.DatePalm;', SITES)
         self.assertIn("float next = 10f, s = 0f, off = RoadHalf + 2.4f;", SITES)
         self.assertIn("next += 12f;", SITES)
         self.assertIn("MISTRZOWIE_WILLA_ALEJA palms=", SITES)

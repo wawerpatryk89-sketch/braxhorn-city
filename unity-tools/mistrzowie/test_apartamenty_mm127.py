@@ -10,7 +10,7 @@ from shapely.geometry import Point, Polygon, box
 from shapely.ops import unary_union
 
 from apartamenty_mm127 import CEL, teren
-from layout import DRIVE_MOUTHS, MOUTH_CUTS, RS_TEREN, RS_WJAZD, RS_DOMY, PAVING_Y
+from layout import DRIVE_MOUTHS, MOUTH_CUTS, RS_TEREN, RS_WJAZD, RS_ZATOKI, RS_DOMY, PAVING_Y
 
 CITY = Path(__file__).resolve().parents[2] / 'unity-city'
 R = CITY / 'Assets/Braxhorn/RS_Play'
@@ -38,25 +38,46 @@ class Osiedle(unittest.TestCase):
 
     def test_ground_no_cracks_or_double_surfaces(self):
         expected = teren()
-        combined = unary_union(list(self.layers.values()))
+        combined = unary_union([v for k,v in self.layers.items() if k != 'carport'])
         self.assertLess(combined.symmetric_difference(expected).area, .000001)
-        faces = [face for group in self.tris.values() for face in group]
+        faces = [face for k, group in self.tris.items() if k != 'carport' for face in group]
         self.assertLess(abs(sum(f.area for f in faces)-combined.area), .000001)
         self.assertTrue(all(f.area > .00001 and not f.exterior.is_ccw for f in faces))
         self.assertTrue(all(p in MOUTH_CUTS for p in RS_TEREN + RS_WJAZD))
         for s in self.plan['parts']:
-            self.assertAlmostEqual(s['y'], PAVING_Y-(.035 if s['role']=='base' else 0))
+            self.assertAlmostEqual(s['y'], PAVING_Y+{'base':-.035,'carport':.006}.get(s['role'],0))
 
     def test_street_and_footpaths(self):
         self.assertEqual([m for m in DRIVE_MOUTHS if m[0]=='RS_X800'], [('RS_X800',790.,-1.25,790.,11.25)])
         road = self.layers['asphalt']
         self.assertTrue(road.covers(box(762, 2, 783, 8)))
-        self.assertTrue(self.layers['paving'].union(road).buffer(1e-6).covers(box(708.81,-53,711.19,53)))
+        self.assertTrue(self.layers['paving'].union(road).union(self.layers['paint']).buffer(1e-6).covers(box(708.81,-53,711.19,53)))
         self.assertTrue(all(not road.intersects(box(x-9.6,z-4.8,x+9.6,z+10.95)) for _,x,z in RS_DOMY))
         self.assertEqual(self.plan['homes'], [dict(model=n,x=x,z=z) for n,x,z in RS_DOMY])
         for _,x,z in RS_DOMY:
-            self.assertTrue(self.layers['paving'].covers(box(x-9.58,round(z+10.95,3),x+9.58,(2 if z<0 else 32))))
+            edge = 2 if z < 0 else 32
+            self.assertTrue(self.layers['paving'].covers(box(x-1.34,round(z+10.95,3),x+1.34,edge-.23)))
             self.assertTrue(road.covers(Point(x,5 if z<0 else 35)))
+
+    def test_carports_and_guest_bays(self):
+        layers = self.layers
+        drivable = unary_union([layers[k] for k in ('asphalt','parking','drive','paint','paving','base')]).buffer(.001)
+        for name,x,z in RS_DOMY:
+            sign = -1 if name in ('Perla','Ravello') else 1
+            for offset in (3.4,6.3):
+                cx = x+sign*offset
+                self.assertTrue(drivable.covers(box(cx-1.1,z+3.3,cx+1.1,5 if z<0 else 35)))
+        self.assertTrue(layers['base'].covers(layers['carport']))
+        self.assertEqual(len(layers['carport'].geoms),4)
+        self.assertEqual(len(RS_ZATOKI),2)
+        for x,z in RS_ZATOKI:
+            self.assertTrue(layers['paving'].covers(box(x-1.79,z-7.59,x+7.99,z-5.61)))
+            for cx in (x+1.55,x+4.65):
+                self.assertTrue(layers['parking'].covers(box(cx-1.1,z-5.3,cx+1.1,z-.3)))
+        self.assertGreater(len(self.tris['paint']), 0)
+        kerb = next(p for p in self.plan['parts'] if p['role']=='kerb')
+        self.assertEqual(set(kerb['lift']),{0,.065})
+        self.assertEqual(len(kerb['lift'])*2,len(kerb['xz']))
 
     def test_turns(self):
         # Obrys samochodu 4,8 x 2 m, dwa kierunki i łuk na włączeniu do X800.
@@ -72,14 +93,14 @@ class Osiedle(unittest.TestCase):
     def test_gardens(self):
         self.assertEqual({p['model'] for p in self.plants}, {e['model'] for e in self.catalog})
         self.assertEqual(len(self.plants),len({(p['x'],p['z']) for p in self.plants}))
-        forbidden = unary_union([self.layers[k] for k in ('asphalt','kerb','base','paving')])
+        forbidden = unary_union([self.layers[k] for k in ('asphalt','kerb','base','paving','drive','parking','paint')])
         for p in self.plants:
             if 'wall' in p:
                 self.assertIn(p['wall'], ('Perla','Onice'))
                 self.assertEqual(p['model'],'Ivy')
                 continue
             x,z=p['x'],p['z']
-            shape = box(x-.415,z-1,x+.415,z+1) if p['model']=='Hedge' else Point(x,z).buffer(.32)
+            shape = box(x-.415,z-1,x+.415,z+1) if p['model']=='Hedge' else Point(x,z).buffer(.72 if p['model'] in ('Phoenix','Washingtonia') else .32)
             self.assertFalse(forbidden.intersects(shape), p)
             self.assertLess(x,774)
 

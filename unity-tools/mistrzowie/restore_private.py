@@ -1,6 +1,6 @@
 """Restore the owner's private packages the region uses (encrypted in unity-city/Prywatne, key only in CI).
 
-miasto_palmy + miasto_silownia_metro are required (missing = this build fails: no substitute palms).
+The metro package is required here. Vegetation is restored by montaz_wlasciciela.
 miasto_sklepy (owner 10.11: "budki wyposażyć w kebaby, w pizzę ... tam mamy w katalogu ... wszystko jest") is the city's
 shop pack: only the models the promenade kiosks use are extracted (the whole pack is ~32 MB of supermarket goods); every
 member name is listed in the log. If it cannot be restored the kiosks stay without those models and say so in the log.
@@ -17,8 +17,8 @@ import importlib.util,os
 ROOT=Path(__file__).resolve().parents[2]
 spec=importlib.util.spec_from_file_location('owner_private',ROOT/'unity-tools/claude/prywatne.py')
 p=importlib.util.module_from_spec(spec);spec.loader.exec_module(p)
-if not p.klucz():raise RuntimeError('Missing repository source key; no substitute palms allowed')
-for package in ['miasto_palmy','miasto_silownia_metro']:
+if not p.klucz():raise RuntimeError('Missing repository source key')
+for package in ['miasto_silownia_metro']:
  tar=p.odszyfruj(package)
  if tar is None:raise RuntimeError('Existing '+package+' package cannot be restored')
  with tar:

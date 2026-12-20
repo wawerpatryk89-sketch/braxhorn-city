@@ -19,7 +19,7 @@ using W = BraxWnetrzaKit;
 //  - the windows in real frames (90 mm black profiles, BraxChampionsWille.Szyba), an aluminium sill outside and an oak board
 //    inside each one with a sill;
 //  - the pad on the hill's 9 m rock face (BraxChampionsWilleDzialki.PrzodKlif), the cantilevered pool hanging over it;
-//  - thick palms (the region's "palma", palm_hp_4) in rows along the house: the west lawn, the east lawn, the back.
+//  - thick palms (the region's Flora32 Phoenix) in rows along the house: the west lawn, the east lawn, the back.
 public static partial class BraxChampionsWille
 {
     // the means of the new photo-scans (sRGB 0-255, measured 23.11 on the 1k maps; their brightest 1 %: Foundation.Jasne)

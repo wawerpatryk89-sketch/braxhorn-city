@@ -344,13 +344,13 @@ public static partial class BraxChampionsWille
         W.Kolizja(new Vector3(x, y + 1.5f, z), new Vector3(.5f, 3f, .5f), Quaternion.identity);
         Drzewa++;
     }
-    /// <summary>A palm at (x, z) on the ground at y (the region's miasto_palmy).</summary>
+    /// <summary>A palm at (x, z) on the ground at y (the region's Flora32).</summary>
     static void Palma(float x, float z, float y = 0f)
     {
-        var palm = BraxMiastoAssety.Model("miasto_palmy", "palma");
-        if (!palm) { BraxBuildQuality.Warn("DO POPRAWKI WILLA_PALMS_MISSING: miasto_palmy/palma"); return; }
+        var palm = BraxChampionsPalmTrunk.DatePalm;
+        if (!palm) { BraxBuildQuality.Warn("DO POPRAWKI WILLA_PALMS_MISSING: Flora32"); return; }
         var at = new Vector3(x, y, z);
-        var o = BraxChampionsModel.Postaw(g, palm, "willa palma", at, (x * 11f + z * 5f) % 360f, 1f, false, true);
+        var o = BraxChampionsPalmTrunk.Postaw(g, palm, "willa palma", at, (x * 11f + z * 5f) % 360f);
         if (!o) return;
         o.transform.localScale = Vector3.one;
         BraxMiastoAssety.LodyPalmy(o);

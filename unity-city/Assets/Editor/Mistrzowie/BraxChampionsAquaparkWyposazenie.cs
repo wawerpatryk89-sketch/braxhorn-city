@@ -258,7 +258,7 @@ public static partial class BraxChampionsAquapark
             Lounger(V(x, DY, -12.2f), 180f); Lounger(V(x + 1.1f, DY, -12.2f), 180f); Parasol(V(x + .55f, DY, -13.55f), 0);
             Lounger(V(x, DY, 19.8f), 0f); Lounger(V(x + 1.1f, DY, 19.8f), 0f); Parasol(V(x + .55f, DY, 21.15f), 0);
         }
-        var deckPalms = new[] { BraxMiastoAssety.Model("miasto_palmy", "palma") };
+        var deckPalms = new[] { BraxChampionsPalmTrunk.FanPalm };
         int dp = 0;
         foreach (var (x, z) in new[] { (62f, 4f), (92f, 4f), (75f, -4f), (75f, 15f) })
         {

@@ -106,7 +106,7 @@ class Finishing(unittest.TestCase):
         w = read("BraxChampionsG1Wnetrze.cs")
         self.assertIn("static void G1Planter(float x,float y,float z,int i)", w)
         self.assertIn('Seat(x-1.2f+k*.8f,y+.46f,zs,new Vector3(0,0,s),"ławka przy palmie "+(k+1))', w)
-        self.assertIn('BraxMiastoAssety.Model("miasto_palmy","palma")', w)
+        self.assertIn('BraxChampionsPalmTrunk.Areca', w)
         self.assertIn("o.transform.localScale*=3.0f*K/ph;", w)
 
     def test_cinema_queue_lanes_open_at_both_ends(self):

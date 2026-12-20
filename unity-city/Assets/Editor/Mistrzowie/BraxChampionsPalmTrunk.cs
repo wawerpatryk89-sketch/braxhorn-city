@@ -2,19 +2,58 @@ using System;
 using System.Collections.Generic;
 using UnityEngine;
 
-// Owner 10.11 12:39 ("palma na chodniku", "palma w kostce rośnie") and 15:17-15:18 ("uważaj na te palmy, które sadzasz ...
-// na chodnikach", "na bank tutaj są palmy na chodnikach na 100%"). BraxMiastoAssety.Postaw (R1, unchanged) puts the
-// model's ORIGIN on the planting spot. The owner's palms lean: when the origin of a pack model is not under its trunk,
-// the trunk stands a metre or two beside its bed - on the paving. Every palm of the region is therefore moved after
-// Postaw so the centre of its trunk foot (the LOD0 vertices in the lowest 0.6 m of the model) is exactly on the spot the
-// generator chose (the centre of the bed / lawn / planter). Yaw and height are not changed.
+// Nasadzenia Miasta Mistrzów. Własny prefab z trzema poziomami szczegółowości.
+// Podstawa pnia ma wypadać na środku rabaty niezależnie od punktu obrotu modelu.
 public static class BraxChampionsPalmTrunk
 {
+    static readonly Dictionary<string, GameObject> sources = new Dictionary<string, GameObject>();
+    public static GameObject DatePalm => Source("Phoenix");
+    public static GameObject FanPalm => Source("Washingtonia");
+    public static GameObject Areca => Source("Areca");
+
+    static GameObject Source(string species)
+    {
+        if (sources.TryGetValue(species, out var existing) && existing) return existing;
+#if UNITY_EDITOR
+        if (sources.ContainsKey(species) && ReferenceEquals(existing, null)) return null;
+        try { return sources[species] = Braxhorn.Flora32.Flora32Builder.CityPalm(species); }
+        catch (Exception error)
+        {
+            BraxBuildQuality.Warn("Miasto Mistrzów | Flora32 " + species + " | " + error);
+            return sources[species] = null;
+        }
+#else
+        // Offline layout tests have no Unity AssetDatabase and only measure the anchor.
+        return sources[species] = new GameObject(species);
+#endif
+    }
+
+    public static GameObject Postaw(Transform parent, GameObject source, string name,
+        Vector3 spot, float yaw, bool shadows = true)
+    {
+        if (!source) return null;
+#if UNITY_EDITOR
+        // Imported FBX materials already have the Flora32 shader. A glTF conversion
+        // would discard its two-sided leaves and make the crowns disappear.
+        var o = UnityEngine.Object.Instantiate(source, parent, false);
+        o.name = name;
+        o.transform.position = spot;
+        o.transform.rotation = Quaternion.Euler(0f, 180f + yaw, 0f);
+        o.transform.localScale = source.transform.localScale * BraxClaudeOsiedle.K;
+        if (!shadows)
+            foreach (var r in o.GetComponentsInChildren<Renderer>(true))
+                r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off;
+        return o;
+#else
+        return BraxChampionsModel.Postaw(parent, source, name, spot, yaw, 1f, false, shadows);
+#endif
+    }
+
     static readonly Dictionary<Mesh, Vector3> footCache = new Dictionary<Mesh, Vector3>();
     public static float MaxShift { get; private set; }   // nominal metres
     public static int Moved { get; private set; }
     public static int Unreadable { get; private set; }
-    public static void Reset() { footCache.Clear(); MaxShift = 0f; Moved = 0; Unreadable = 0; }
+    public static void Reset() { sources.Clear(); footCache.Clear(); MaxShift = 0f; Moved = 0; Unreadable = 0; }
 
     public static void OnSpot(GameObject o, Vector3 spot)
     {

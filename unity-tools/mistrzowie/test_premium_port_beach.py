@@ -108,7 +108,7 @@ class PremiumPortBeach(unittest.TestCase):
         # owner 10.11 10:16: along the back edge of the beach only the thick palms
         terrain=(ROOT/"unity-tools/mistrzowie/legacy_foundation.py").read_text()
         self.assertIn("for x in range(65,693,15):plant(x,-155.5,'palm',0,'beach_soil')",terrain)
-        self.assertIn('BraxMiastoAssety.Model("miasto_palmy","palma")',
+        self.assertIn('BraxChampionsPalmTrunk.DatePalm',
                       (EDITOR/"BraxChampionsFoundation.cs").read_text())
         for path in EDITOR.glob("*.cs"):
             self.assertNotRegex(path.read_text(), r'Model\("miasto_palmy",\s*"palma2"\)',path.name)
