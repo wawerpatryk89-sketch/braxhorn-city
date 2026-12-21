@@ -603,6 +603,8 @@ public static class BraxChampionsBunkier
             W.MM(stal, px * K, xk * K, (f + .55f) * K, (f + .75f) * K, (OsZ + sg * (hz - .06f) - .04f) * K, (OsZ + sg * (hz - .06f) + .04f) * K);
         for (float x = px + 2f; x < xk - 1f; x += 5f) W.MM(T.led, (x - 1.2f) * K, (x + 1.2f) * K, (f + TunelH - .06f) * K, (f + TunelH) * K, (OsZ - .12f) * K, (OsZ + .12f) * K);
         // the hall: floor, the four walls (the tunnel's mouth in the west one), the ceiling
+        // Światło przejazdu w murze ma grubość sc. Wcześniej ostatnie 50 cm nie miało podłoża.
+        W.MM(posadzka, xk * K, HallX0 * K, (f - .3f) * K, f * K, (OsZ - hz) * K, (OsZ + hz) * K, true);
         W.MM(posadzka, HallX0 * K, HallX1 * K, (f - .3f) * K, f * K, HallZ0 * K, HallZ1 * K, true);
         Mur(HallX0 - sc, HallX0, HallZ0, OsZ - hz, f, 0f, HallH);
         Mur(HallX0 - sc, HallX0, OsZ + hz, HallZ1, f, 0f, HallH);

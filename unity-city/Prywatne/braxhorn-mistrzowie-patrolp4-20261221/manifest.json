@@ -1,0 +1,31 @@
+{
+ "source": "BRAXHORN P4 M 214 v1.2 | BRAXHORN_P4.blend i BRAXHORN_P4_Eksport.zip",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER",
+ "tarSha256": "40f778fce0313fc1b5b2a05fd6d5bc056fea1ab431ddf983f39063f935f4eeae",
+ "cmsSha256": "b3e7cecbdd78e3776aa7799d51dcc1b00aa3ba97014c1a6cddd58728aa4e2c9a",
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 1048576,
+   "sha256": "65621ba34a21e4bd853f542682a599932fbd0d6f66f604f9ccaf02f2b2a7901a"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 1048576,
+   "sha256": "85977d1fae84990611549d09c772bf79b89262e6ccc7b1d357644ef7e2ad042e"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 316369,
+   "sha256": "b8b3a42e7e8cb7a59056514f291a295e5596c77b2ca405b987868506ae8b0545"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/P4/BRAXHORN_P4.bxp4": "adca32c0451b869cffad0baeaae226fd3c4fb0d6250fa33055e7406cc7f1a77c",
+  "Assets/Braxhorn/P4/DoorClose.wav": "bbfb72c788edebae28a72774f4dafe5e79cb4f93cbc977b8b03de11030fc9e22",
+  "Assets/Braxhorn/P4/DoorOpen.wav": "87a0856ba5be032f4990a467976043f1ad26a7d01e10d7299ef63aabe17faed0",
+  "Assets/Braxhorn/P4/Sygnal1.wav": "c1fa6903b3cd5d60e538af5adb329bd83cdb179dc363246b19ef9bedc7c04671",
+  "Assets/Braxhorn/P4/Sygnal2.wav": "3ba190db3753f8d018ddf0cbaa1696992d9996cef48c6b3073ea620766f0a11d"
+ }
+}

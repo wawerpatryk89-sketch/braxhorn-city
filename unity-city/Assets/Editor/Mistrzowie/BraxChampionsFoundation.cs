@@ -188,11 +188,12 @@ public static class BraxChampionsFoundation
         maps["plot_base"]=maps["paving"];
         return maps;
     }
-    // Wyższe liście nad stolikami i nabrzeżem. Przy ulicach i plaży rosną daktylowce.
+    // Daktylowce zostają przy ulicach. Strefa piesza ma niskie, gęste areki.
     internal static int PalmIndex(string band, int variant)
     {
-        return band=="dining_bed" || band=="quay_bed" ||
-            ((band=="promenade_soil" || band=="plot_garden") && variant==1) ? 1 : 0;
+        // Nabrzeże, plaża i restauracje dostają niską arekę z paczki Flora32.
+        return band=="promenade_bed" || band=="dining_bed" || band=="quay_bed" ||
+               band=="beach_soil" || (band=="plot_garden" && variant==1) ? 1 : 0;
     }
     static GameObject Tree()
     {
@@ -345,16 +346,22 @@ public static class BraxChampionsFoundation
             BraxChampionsGrass.AddClumps(root,materials["grass"]);
             var vegetation=new GameObject("Zielen - ziemia i trawniki poza chodnikami").transform;vegetation.SetParent(root,false);
             BraxChampionsPalmTrunk.Reset();
-            var palms=new[]{BraxChampionsPalmTrunk.DatePalm,BraxChampionsPalmTrunk.FanPalm};
+            var palms=new[]{BraxChampionsPalmTrunk.DatePalm,BraxChampionsPalmTrunk.Areca};
             foreach(var p in d.plants)
             {
+                // Między chodnikiem drogi Z-70 a pawilonami jest jeden plan nasadzeń.
+                // Pomiń również stare pnie i kolizje z danych fundamentu sprzed wymiany.
+                if (p.band=="promenade_soil" ||
+                    (p.band=="street_grass" && p.z < -87 && p.z > -120 && p.x >= 50 && p.x <= 1150)) continue;
                 Vector3 at=new Vector3(p.x*K,.16f*K,p.z*K);GameObject o;
                 if(p.kind=="palm")
                 {
                     // Source palms are in real metres; Postaw applies the shared K once.
                     o=BraxChampionsPalmTrunk.Postaw(vegetation,palms[PalmIndex(p.band,p.variant)],p.id+" Palma "+p.band,at,p.yaw);
                     if(!o)continue; // Source reports a failed import once per species.
-                    BraxMiastoAssety.LodyPalmy(o,p.band=="street_grass");report.palms++;
+                    // Prefab Flora32 ma własne poziomy i przypisania materiałów.
+                    if (!o.GetComponent<LODGroup>()) BraxMiastoAssety.LodyPalmy(o,p.band=="street_grass");
+                    report.palms++;
                     BraxChampionsPalmTrunk.OnSpot(o,at);                    // the trunk, not the model origin, in the bed
                 }
                 else

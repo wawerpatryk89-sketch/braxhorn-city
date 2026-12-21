@@ -4,6 +4,7 @@ using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
 namespace Braxhorn.Flora32
@@ -271,6 +272,8 @@ namespace Braxhorn.Flora32
         public static void Gardens(Transform parent)
         {
             var plan = JsonUtility.FromJson<Plan>(Load<TextAsset>("Osiedle.json").text);
+            foreach (var p in plan.plants)
+                if (p.model=="Cocos" || p.model=="Washingtonia") p.model="Areca";
             var catalog = JsonUtility.FromJson<Manifest>(Load<TextAsset>("Flora32.json").text);
             BraxChampionsMeshBatch.Folder(Dir);
             var group = new GameObject("Flora32 | Ogrody przy promenadzie").transform;
@@ -278,6 +281,7 @@ namespace Braxhorn.Flora32
             group.localScale = Vector3.one * BraxClaudeOsiedle.K;
             foreach (var entry in catalog.entries)
             {
+                if (!Array.Exists(plan.plants, p=>p.model==entry.model)) continue;
                 BraxChampionsFoundation.Optional("Flora32 | ogrody | " + entry.model, () =>
                 {
                     var prefab = Prefab(entry);
@@ -294,6 +298,48 @@ namespace Braxhorn.Flora32
                 () => PosadzGrupe(rodzic, nr));
         }
 
+        // Kontrola po odczycie zapisanej sceny, przed podziałem świata na obszary.
+        // Samo istnienie grupy nie wyklucza wczytania starego planu z 28 roślinami.
+        internal static void SprawdzPromenade(Scene scene)
+        {
+            var plan = JsonUtility.FromJson<Plan>(Load<TextAsset>("Promenada.json").text);
+            Transform grupa = null;
+            foreach (var root in scene.GetRootGameObjects())
+            foreach (var t in root.GetComponentsInChildren<LODGroup>(true))
+            {
+                var g = t.transform.parent;
+                if (!g || g.name != "Flora32 | 10") continue;
+                if (grupa && grupa != g) throw new InvalidOperationException("Podwójna grupa nasadzeń na promenadzie");
+                grupa=g;
+            }
+            if (!grupa || !grupa.gameObject.activeInHierarchy || grupa.childCount != plan.plants.Length || grupa.childCount == 0)
+                throw new InvalidOperationException("Promenada | brak lub niepełna grupa Flora32 po zapisie");
+            var k = BraxClaudeOsiedle.K;
+            for (int i=0; i<plan.plants.Length; i++)
+            {
+                var p=plan.plants[i];
+                var t=grupa.GetChild(i);
+                var cel=new Vector3(p.x,.16f,p.z)*k;
+                var lod=t.GetComponent<LODGroup>();
+                var roznica=t.position-cel;
+                if (p.group!=10 || !t.gameObject.activeSelf || t.name!=p.model+"_"+(i+1) ||
+                    Mathf.Abs(roznica.y)>.081f*k || Mathf.Abs(roznica.x)>.01f || Mathf.Abs(roznica.z)>.01f ||
+                    !lod || !lod.enabled || lod.lodCount!=3 ||
+                    ((Trunks.Contains(p.model) || p.model=="Areca") && !t.GetComponent<CapsuleCollider>()))
+                    throw new InvalidOperationException("Promenada | położenie, model lub pień "+t.name);
+                foreach (var level in lod.GetLODs())
+                {
+                    if (level.renderers.Length!=1 || !level.renderers[0] ||
+                        !level.renderers[0].GetComponent<MeshFilter>() || !level.renderers[0].GetComponent<MeshFilter>().sharedMesh)
+                        throw new InvalidOperationException("Promenada | brak siatki "+t.name);
+                    var mats=level.renderers[0].sharedMaterials;
+                    if (mats.Length==0 || Array.Exists(mats, m=>!m || !m.mainTexture))
+                        throw new InvalidOperationException("Promenada | materiał lub mapa "+t.name);
+                }
+            }
+            Debug.Log("MM_FLORA32 zapis "+scene.name+" | "+grupa.childCount+" nasadzeń");
+        }
+
         static void PosadzGrupe(Transform rodzic, int nr)
         {
             var plan = JsonUtility.FromJson<Plan>(Load<TextAsset>(nr==10?"Promenada.json":"Wille.json").text);
@@ -307,26 +353,43 @@ namespace Braxhorn.Flora32
             {
                 // Rzędne są w układzie planu miasta. Rodzic może mieć własną skalę i obrót.
                 grupa.localScale = Vector3.one*k;
+                var gotowe = new Dictionary<string,GameObject>();
+                int bezGruntu = 0;
+                Vector3 pierwszy = default;
+                if (nr==10) Physics.SyncTransforms();
                 foreach (var p in plan.plants)
                 {
                     if (p.group != nr) continue;
-                    var dane = Array.Find(katalog.entries, e=>e.model==p.model);
-                    if (dane==null || dane.levels.Length!=3)
-                        throw new InvalidOperationException("Brak wariantów " + p.model);
-                    var roslina = Object.Instantiate(Prefab(dane), grupa, false);
+                    if (!gotowe.TryGetValue(p.model,out var wzor))
+                    {
+                        var dane = Array.Find(katalog.entries, e=>e.model==p.model);
+                        if (dane==null || dane.levels.Length!=3) throw new InvalidOperationException("Brak wariantów " + p.model);
+                        gotowe.Add(p.model, wzor = Prefab(dane));
+                    }
+                    var roslina = Object.Instantiate(wzor, grupa, false);
                     roslina.name = p.model + "_" + grupa.childCount;
                     roslina.transform.localPosition = new Vector3(p.x,.16f,p.z);
                     roslina.transform.localRotation = Quaternion.Euler(0f,p.yaw,0f);
-                    if (p.model=="Sakura" || p.model=="Betula")
+                    if (nr==10)
+                    {
+                        var cel=roslina.transform.position;
+                        if (Physics.Raycast(cel+Vector3.up*.22f*k,Vector3.down,out var grunt,.42f*k,~0,QueryTriggerInteraction.Ignore)
+                            && grunt.normal.y>.9f && Mathf.Abs(grunt.point.y-cel.y)<.08f*k)
+                            roslina.transform.position=grunt.point;
+                        else if (++bezGruntu == 1) pierwszy=cel;
+                    }
+                    if (p.model=="Sakura" || p.model=="Betula" || (nr==10 && (Trunks.Contains(p.model) || p.model=="Areca")))
                     {
                         var pien = roslina.AddComponent<CapsuleCollider>();
-                        pien.radius = .18f;
+                        pien.radius = p.model=="Park01" ? .32f : .18f;
                         pien.height = 2.35f;
                         pien.center = Vector3.up*(pien.height*.5f);
                     }
                 }
-                if (grupa.childCount!=(nr==10?28:nr==0?30:13))
+                if (grupa.childCount!=(nr==10?plan.plants.Length:nr==0?30:13))
                     throw new InvalidOperationException("Niepełna zieleń przy "+rodzic.name);
+                if (bezGruntu > 0)
+                    BraxBuildQuality.Warn("DO POPRAWKI Flora32 | brak potwierdzenia podłoża: "+bezGruntu+", pierwszy punkt "+pierwszy);
                 grupa.SetParent(rodzic,true);
                 Debug.Log("MM_FLORA32 group=" + nr + " plants=" + grupa.childCount);
             }

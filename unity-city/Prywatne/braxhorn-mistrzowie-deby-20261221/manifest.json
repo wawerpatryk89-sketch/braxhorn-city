@@ -1,0 +1,59 @@
+{
+ "source": "BRAXHORN_Fauna_Unity_Blender.zip | RedSquirrel oraz dęby z Po_drzewach.blend",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER",
+ "tarSha256": "6e4270e56c47e119901de8c8a5e6bb5690a72503d478e7ce64c16bf660971acf",
+ "cmsSha256": "304da3dd1b00aa09f7920c8bed99f6d8ed23a70ee14b787ce5a84e96705822c0",
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 1048576,
+   "sha256": "d58c77189e9c51d2834dbe18fe45f14483de99233da7018cb888147b03979954"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 1048576,
+   "sha256": "d174e340d0104d7107629a3bdbc1eaae0e9b78b69d71aa5dac26978c82dbec29"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 1048576,
+   "sha256": "9665b3eb2675085817b56671048777fc58c2a58941c196e57c9dd6ca48fb3564"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 1048576,
+   "sha256": "75d294169da2fc2a9e66ba14b7ccd17e9a6a5e1fb97b1deb95af6d6ff98d1539"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 1048576,
+   "sha256": "5e5d0b5f534f049a45f050bdcd462f5c731fa500b0445ab13c9bcac7a1bd9dd9"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 1048576,
+   "sha256": "6517210d6e40cd9e60f2cf725958c8abd82c3be43b729ed77b7cdb24212b47b2"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 1048576,
+   "sha256": "e281736311fcf37755188e654b9a938c2bed1a2a278a51242cbd31fcb9f3538d"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 1048576,
+   "sha256": "445b564a523bf2b76e9c867f6878fc2056d7c95b7ffc374e6aa145c8f43ab52f"
+  },
+  {
+   "name": "part-008.cms",
+   "bytes": 52409,
+   "sha256": "9673e1cd59df4b21322ee520a7b915e505566d0b4dc7c12ecff3d8fc7b2b292d"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/DebyMM/Deby.glb": "77c1357ca55bc7f32256a0d08f01037ca85b4f2fa1803d12f1629b16682bf398",
+  "Assets/Braxhorn/DebyMM/RedSquirrel.fbx": "94052957cb01b8d90908df2dce3fb68e1b206de613fd1dd81adb653d090586b8",
+  "Assets/Braxhorn/DebyMM/textures/Sciurus_vulgaris_Albedo.png": "b5f2c516cb30cc04d50704b39ef2a06e717f74f67e5efda11395963ef2703e46"
+ }
+}

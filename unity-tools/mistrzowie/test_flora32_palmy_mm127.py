@@ -25,9 +25,9 @@ class Palma(unittest.TestCase):
         self.assertNotIn('miasto_palmy', Path(__file__).with_name('restore_private.py').read_text())
         trunk = (ED/'BraxChampionsPalmTrunk.cs').read_text()
         endpoints = dict(re.findall(r'public static GameObject (\w+) => Source\("([^"]+)"\)', trunk))
-        self.assertEqual(endpoints, {'DatePalm':'Phoenix', 'FanPalm':'Washingtonia', 'Areca':'Areca'})
+        self.assertEqual(endpoints, {'DatePalm':'Phoenix', 'Areca':'Areca'})
         used = {name for attr,name in endpoints.items() if 'BraxChampionsPalmTrunk.'+attr in code}
-        self.assertEqual(used, {'Phoenix', 'Washingtonia', 'Areca'})
+        self.assertEqual(used, {'Phoenix', 'Areca'})
         entries = {p['model']: p for p in json.loads((PLANTS/'Flora32.json').read_text())['entries']}
         for species in used:
             levels = entries[species]['levels']
@@ -41,9 +41,12 @@ class Palma(unittest.TestCase):
     def test_same_plan_as_game(self):
         self.assertEqual(json.loads(CEL.read_text()), projekt())
         f = (ED / 'BraxChampionsFoundation.cs').read_text()
-        self.assertIn('BraxChampionsPalmTrunk.DatePalm,BraxChampionsPalmTrunk.FanPalm', f)
+        self.assertIn('BraxChampionsPalmTrunk.DatePalm,BraxChampionsPalmTrunk.Areca', f)
         self.assertIn('palms[PalmIndex(p.band,p.variant)]', f)
-        self.assertIn('band=="dining_bed" || band=="quay_bed"', f)
+        for band in ("promenade_bed", "beach_soil", "dining_bed", "quay_bed"):
+            self.assertIn('band=="'+band+'"', f)
+        self.assertNotIn('Source("Washingtonia")', (ED/'BraxChampionsPalmTrunk.cs').read_text())
+        self.assertNotIn('Source("Cocos")', (ED/'BraxChampionsPalmTrunk.cs').read_text())
 
 
 class Parkowanie(unittest.TestCase):

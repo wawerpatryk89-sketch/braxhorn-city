@@ -90,6 +90,7 @@ public static class BraxChampionsExplorer
         // owner 9.12 22:10-22:11 ("Policję stawiasz koło komisariatu", "Ambulanse koło szpitala", "postój taksówek ... koło
         // plaży", "będę chciał sobie jechać po mieście"): his estate's police, SPKP bus, ambulances and taxi, driveable
         BraxChampionsPojazdyMiasta.Generate(rig.transform);
+        BraxM214.Postaw(rig.transform);
         // Existing Android HUD creates one persistent instance at runtime. Editor/PC uses the same player command API.
         player.AddComponent<BraxChampionsDesktopInput>().player = runtime;
         AddDaylight(rig.transform);

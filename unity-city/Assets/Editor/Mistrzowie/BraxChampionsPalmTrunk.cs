@@ -8,7 +8,7 @@ public static class BraxChampionsPalmTrunk
 {
     static readonly Dictionary<string, GameObject> sources = new Dictionary<string, GameObject>();
     public static GameObject DatePalm => Source("Phoenix");
-    public static GameObject FanPalm => Source("Washingtonia");
+    public static GameObject FanPalm => Areca;
     public static GameObject Areca => Source("Areca");
 
     static GameObject Source(string species)

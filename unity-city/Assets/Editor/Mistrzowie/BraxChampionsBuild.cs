@@ -183,6 +183,8 @@ public static class BraxChampionsBuild
                 VerifyGeneratedPbr(true);
                 PlayerSettings.colorSpace=ColorSpace.Linear;
                 var gotowa=EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath,OpenSceneMode.Single);
+                BraxFaunaBuild.Sprawdz(gotowa);
+                BraxM214.Sprawdz(gotowa);
                 report.playerClips=BraxChampionsExplorer.SprawdzKlipyWodne(gotowa,out report.playerWaterClips);
                 report.rendererCount=gotowa.GetRootGameObjects().Sum(o=>o.GetComponentsInChildren<Renderer>(true).Length);
                 report.explorationSceneReloadPassed=true;
@@ -292,6 +294,7 @@ public static class BraxChampionsBuild
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             scene=EditorSceneManager.OpenScene(BraxChampionsFoundation.ScenePath,OpenSceneMode.Single);
             Physics.SyncTransforms();
+            Gate(report,()=>Braxhorn.Flora32.Flora32Builder.SprawdzPromenade(scene));
             BraxChampionsWilleDzialki.SprawdzPoWczytaniu(scene);
             BraxMontazMM.Sprawdz(scene);
             BraxOdbiorV7.SprawdzZapis(scene);
@@ -320,6 +323,9 @@ public static class BraxChampionsBuild
             EditorSceneManager.NewScene(NewSceneSetup.EmptyScene,NewSceneMode.Single);
             scene=EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath,OpenSceneMode.Single);
             Physics.SyncTransforms();
+            Gate(report,()=>Braxhorn.Flora32.Flora32Builder.SprawdzPromenade(scene));
+            BraxFaunaBuild.Sprawdz(scene);
+            BraxM214.Sprawdz(scene);
             report.playerClips=BraxChampionsExplorer.Validate(scene,out report.playerWaterClips);
             CheckAssets(scene);report.explorationSceneReloadPassed=true;
             if(validationOnly)Gate(report,()=>VerifyArenaCasinoAssembly(scene,report,"exploration-serialized"));

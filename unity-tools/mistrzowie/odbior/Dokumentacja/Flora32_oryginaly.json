@@ -133,5 +133,179 @@
       2048,
       2048
     ]
+  },
+  "Models/Agave_Far.fbx": {
+    "sha256": "0b14ac266b03dc86c7a62c56ac28e99ce1b684d62738966e2e991438e4266758"
+  },
+  "Models/Agave_Mid.fbx": {
+    "sha256": "83eedfd00934de9743118bf921dec3972c68b23dabc4366154adb3dbb0063d77"
+  },
+  "Models/Agave_Near.fbx": {
+    "sha256": "c4e3241b0aa841f84f9e7e8ac25bc2abb0bf01cb072e1af4910848c9c5981f61"
+  },
+  "Models/Buxus_Far.fbx": {
+    "sha256": "e8d1a3327423952b2a0de560e13ab800f1e17a1ac9892c32093395690abd2067"
+  },
+  "Models/Buxus_Mid.fbx": {
+    "sha256": "089bfe6526d8d08c6b29af4093974d89f3d81c3a5773d6c090129f806ca37e2a"
+  },
+  "Models/Buxus_Near.fbx": {
+    "sha256": "bf120ff7ac8dbbac856914ecb9e88831eb2ec2beae972b351e2eef32109bf79c"
+  },
+  "Models/Delonix_Far.fbx": {
+    "sha256": "163a6913eada8aefd14d82c618d3e281e718faf1caf4d072ca6342e576aceb43"
+  },
+  "Models/Delonix_Mid.fbx": {
+    "sha256": "70e66ffdf678fd6fc5e38a48b13154b12b8f74e49782d8f4d603d0e3beeaa882"
+  },
+  "Models/Delonix_Near.fbx": {
+    "sha256": "76087f3c650e2b5592cb08a42ead136f95e2a3a00e599174c6e7f556292cc254"
+  },
+  "Models/Fern_Far.fbx": {
+    "sha256": "fd566cef0826a1cf2e516ad35a3ea1b515e9e031a9c93bd1d722795f986edb26"
+  },
+  "Models/Fern_Mid.fbx": {
+    "sha256": "5e886507afe801c66e79af4bffccc3479ca9dc649f8bca78f8976c252dcc8c37"
+  },
+  "Models/Fern_Near.fbx": {
+    "sha256": "646496cdaa58dcf0b36107bbe40b704b28bf636d0f8bf434d3e8d7aeaeb8434c"
+  },
+  "Models/Guzmania_Far.fbx": {
+    "sha256": "a230e8f116610d65106e006321d618b798b9f0b23418fa4bffbd8c71cc055aa2"
+  },
+  "Models/Guzmania_Mid.fbx": {
+    "sha256": "8b6c786586e5eb13f6baa377e97cd36d45be0186c8a8e1a491a088c832a81fd5"
+  },
+  "Models/Guzmania_Near.fbx": {
+    "sha256": "7e30d071d131ef0177168c08c5adf3cdeb87088e1a5f1572b084f2d5f934b9a9"
+  },
+  "Models/Lemon_Far.fbx": {
+    "sha256": "e2f54a15de64801d2c2af46c19b04da289b12804606ff1e0a2f1b0ee63a741a3"
+  },
+  "Models/Lemon_Mid.fbx": {
+    "sha256": "d11e5642268280e62ae9168e216f447814a380c9831e9d68ab31f7ad8a6e7e86"
+  },
+  "Models/Lemon_Near.fbx": {
+    "sha256": "32761f9f4dcb0c19825b95693e516ff9a59fb840949390aefb65bbb844198389"
+  },
+  "Models/Mangifera_Far.fbx": {
+    "sha256": "20704516e2503eaee49d36e55c8aaacc9de3e66780abce319d3fad2116b00f59"
+  },
+  "Models/Mangifera_Mid.fbx": {
+    "sha256": "69aa7c9f6239cde9a803de408e3acc3e7c50dfce3692d453e42f23423e2fbfe0"
+  },
+  "Models/Mangifera_Near.fbx": {
+    "sha256": "0f8c93bfa086171692fe4b0cb44699339dcecab845379954dadff2b5c4e1be04"
+  },
+  "Models/Monstera_Far.fbx": {
+    "sha256": "cc392ad5a75fabb88265a1fbc26f167c81cf0ca8a413eef8cc76eee84ebced07"
+  },
+  "Models/Monstera_Mid.fbx": {
+    "sha256": "419d0cb9acdbed74486f1c0799766edf945a4f3d1fe142da4aa8a8a28790eca3"
+  },
+  "Models/Monstera_Near.fbx": {
+    "sha256": "839367b29ae4b9a68ba6ceb705d28fa1710368a221ad96439d88ab216acc4075"
+  },
+  "Models/Park01_Far.fbx": {
+    "sha256": "7d736d3f52b4eb24ae67c428aa031942d98b6396bfaaf2dd4c4c8f0283755c15"
+  },
+  "Models/Park01_Mid.fbx": {
+    "sha256": "20dec4a4582240b1565c642ffa36b25da20cd377029ac1b18eaac0a2534a6542"
+  },
+  "Models/Park01_Near.fbx": {
+    "sha256": "669bf49a49c473cf5d50ab95ab74ccd34815584e2cfd797b4f5f3da6acb1bff3"
+  },
+  "Models/Strelitzia_Far.fbx": {
+    "sha256": "bd0023cc5dc9dc288877edfd1386567bcef44776f109ff64336cb4fefc69ab27"
+  },
+  "Models/Strelitzia_Mid.fbx": {
+    "sha256": "5f4d0d8d6468880f686f834aceb85620b8595ce862c7f851d6dad8f636bfbb62"
+  },
+  "Models/Strelitzia_Near.fbx": {
+    "sha256": "65664083019f648c845e63fb8693cd6b1eafeb2c2ee6194e70efd37716d47086"
+  },
+  "Textures/BH_Bark.jpg": {
+    "sha256": "285051e34826ace29f4ab438ad35cc1201b2aae0a6157a5f3c0bf6667bbc539e",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/BH_Bark_N.jpg": {
+    "sha256": "aaba4529c3167a7811b4dbf5b4327d054a166c2fc8ea08ebd249a2692adace41",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/BH_Spray.png": {
+    "sha256": "d1286bfccaabbab8736a87ae8b49b2cc9d49f6be22f6f19fbbaa5a5f39bb53d4",
+    "rozmiar": [
+      4096,
+      4096
+    ]
+  },
+  "Textures/BH_Spray_N.jpg": {
+    "sha256": "03619bed83710030ab0dca0ba1c6f1e03e90fc52270dde26e201ae69bcf0c042",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Colors.jpg": {
+    "sha256": "24a4873d29adc7db1d7e11a08bef9915cc7e5c7c10f83f6a21fa8c6724277549",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Colors_N.jpg": {
+    "sha256": "63f953927762004a63666a300d7eb61d50675d54fbfad2616f06641fc1d5a61f",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Delonix.png": {
+    "sha256": "08079171a0b9538ce2489b18ea746b7b751103d5b7beff125cb1f5b3b4465740",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Delonix_N.jpg": {
+    "sha256": "ac5b49aebdcc5f4a900c1d9532538c60ebc4518c6ec50f3b9c43a8d5f33b971e",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Jungle.png": {
+    "sha256": "9b357b8f6ba146ac4000029c14450df83ca54b0e435c6902d2859c1de1b1cd55",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/Jungle_N.jpg": {
+    "sha256": "28939fd5c0762543379adc861fee5859c006a5a07fc5d0d2fb041cfc6edf0e0b",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/TrunkD.jpg": {
+    "sha256": "a9b2dc4390705054193144699303a87eea29c5a483c26377b2b7a9e81c9969e6",
+    "rozmiar": [
+      2048,
+      2048
+    ]
+  },
+  "Textures/TrunkD_N.jpg": {
+    "sha256": "aff753b974e08566b781af80884a2bd5b5f3a52c6e0f76036fdcb8d9e40b0ead",
+    "rozmiar": [
+      2048,
+      2048
+    ]
   }
 }
