@@ -771,8 +771,8 @@ public static class BraxChampionsZOsiedla
         }
         var park = Dzialka(BraxChampionsParkCentralny.Nazwa, BraxChampionsParkCentralny.Przesuniecie, 0f, 1.5f);
         if (park) Sprawdz(park.GetComponentsInChildren<BoxCollider>().Any(c => Solidny(c) && c.name == "podłoga parku"), "Park — grunt");
-        var stacja = Dzialka(BraxChampionsStacjaPaliw.Nazwa, BraxChampionsStacjaPaliw.Przesuniecie, 180f, 2.4f);
-        if (stacja) Sprawdz(stacja.GetComponentsInChildren<BraxChampionsMyjnia>().Any(m => m.portal && m.poziom && m.pion != null && m.pion.Length == 2), "Stacja — myjnia");
+        var stacja = Dzialka(BraxChampionsStacjaPaliw.Nazwa, BraxChampionsStacjaPaliw.Poczatek, 0f, 2.4f);
+        if (stacja) BraxChampionsStacjaPaliw.Sprawdz(stacja);
 
         var arena = Dzialka(BraxChampionsHale.NazwaAreny, BraxChampionsHale.PrzesuniecieAreny, 180f, 7f);
         if (arena)

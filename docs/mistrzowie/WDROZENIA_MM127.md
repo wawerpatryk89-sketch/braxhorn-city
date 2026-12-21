@@ -1,6 +1,6 @@
 # Miasto Mistrzów • wznowienie MM127
 
-Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od stacji Z330. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
+Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od porównania przekazanych materiałów do wlewów. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
 
 ## Co jest zapisane w repozytorium
 
@@ -18,7 +18,7 @@ Aquapark V10 z 31_Aquapark.blend zastępuje wywołania budujące starą wersję.
 
 Wawer Nieruchomości ma dwa osobne biura. Wawer_Promenada.blend zawiera Monikę, jej zdjęcia i lokal na plaży. Wawer_T12.blend zawiera wnętrze T12 i Ewę. W obu eksportach są szkielet 56 kości, klip z ruchem twarzy i odrębny głos WAV. Stara wizualizacja biura nie powinna nakładać się na nową. Sprawdzić w Unity drzwi plaży, siedzenia, ruch ust i obie rozmowy.
 
-Obsada pawilonów obejmuje tylko Maksa w K01 i Lenę w K02. Klipy i audio pochodzą z K01_Maks.blend oraz MM127_K02_Lena.zip. Cena espresso to 9 zł, cappuccino 12 zł, dwóch gałek 14 zł i gofra z owocami 19 zł według cennika projektu. Wybór wywołuje jedną sekwencję. Opłata z portfela następuje przy odbiorze. Sprawdzić ręce, produkty, synchronizację głosu i mimikę w grze. Eksport glTF nie gwarantuje przeniesienia modyfikatorów Shrinkwrap opuszków Leny.
+Obsada pawilonów obejmuje tylko Maksa w K01 i Lenę w K02. Klipy i audio pochodzą z K01_Maks.blend oraz MM127_K02_Lena.zip. Cena espresso to 9 zł, cappuccino 12 zł, dwóch gałek 14 zł i gofra z owocami 19 zł według cennika projektu. Wybór wywołuje jedną sekwencję. W trybie testowym cena widoczna przy odbiorze nie zmienia salda ani historii. Na logice zamówień i portfela przeszło 12 prób odbioru z saldem 0 zł w symulacji. Sprawdzić ręce, produkty, synchronizację głosu i mimikę w grze. Eksport glTF nie gwarantuje przeniesienia modyfikatorów Shrinkwrap opuszków Leny.
 
 Drugi bar plażowy FALA ma własny model GLB, wersję LOD1 i osobną geometrię COL z BRAXHORN_FALA_3D.zip. Punkt odniesienia (318.6, 0.20711, −133). Pierwszy Beach Bar i lokal E1 pozostają niezależne.
 
@@ -26,11 +26,12 @@ Luca w istniejącym wózku ma pięć zawołań, powitanie i wydanie zamówienia.
 
 BRAXHORN_Zaloga.blend dodaje 10 osób z indywidualnymi nagraniami i animacjami. DJ Leon w Sunset, Bruno i Nina w Beach Barze, Ada i Oskar w FALI, Maja i Robert w Yacht Clubie, Igor i Ola w RIVA, Klara przy szafkach. AKCJA uruchamia rozmowę z najbliższą osobą. Sprawdzić w Unity nagłośnienie Sunset, dostęp do obsługi przez ladę i jednoczesną dostępność zwykłych usług w lokalach. Ewa i Monika są już w dwóch biurach, więc nie montować ich ponownie.
 
+Stacja Z330 V5 pochodzi z 35_Stacja_Z330.blend (SHA-256 cff1e3dd1f0e15ba0218d07060916ae0147cb94c80c6e7c2ee9d4d66d7596340). Zastępuje generator stacji z Osiedla i poprzednie sterowanie myjni. Punkt (330.97222, 0.12211, 449.17221). Zachowano dwa zjazdy i podróż do stacji oraz myjni. Na placu nie ma pokazowego coupé. Model zawiera 39 punktów i 98 brył. W sklepie są dwie zmiany, 20 kwestii w dwóch ścieżkach i osobny przycisk rozmowy przy kasie. Trzecia postać ma ruch tankowania przy stanowisku 03, bez nagranej kwestii. Kasa oblicza rachunek i wydaje towar wyłącznie w symulacji, bez osobnego portfela. Sprawdzenie w Unity pozostaje otwarte, zwłaszcza drzwi, podział na strefy, rozmowy i dopasowanie pistoletu do aut gracza. Stan paliwa i usług dotyczy danego auta w bieżącej sesji, bez podłączenia zużycia w silniku.
+
 ## Otwarte wdrożenia oryginałów
 
 | Kolejność | Źródło i miejsce | Co pozostało |
 |---|---|---|
-| 5 | 35_Stacja_Z330.blend, BRAXHORN_Stacja_V5.blend, BRAXHORN_Stacja_WAV_V3.zip | Sprawdzić zgodność z pakietem Unity stacji, stanowiska obsługi, animacje i głosy, kasę, tankowanie i myjnię. Położenie Unity (330.97222, 0.12211, 449.17221). Zachować oba wjazdy. |
 | 6 | BRAXHORN_Wlewy_16_V3.zip i BRAXHORN_P4_Eksport.zip | Porównać 16 pojazdów z mapowaniem wlewów i sprawdzić wolne miejsca P4 przy X400. Nie zastępować aut innych wykonawców bez porównania wersji. |
 
 Powyższa kolejka obejmuje rozpoznane braki. Dla następnych przekazań porównać nowe paczki z rejestrem w `unity-tools/mistrzowie/montaz_wlasciciela.py` i miejscem wywołania w kodzie. Zachować dostarczone postacie, animacje twarzy i ciała, audio oraz interakcje. Prywatne pliki modeli i nagrań umieszczać wyłącznie w zaszyfrowanych paczkach projektu. Za potwierdzenie przyjąć odczyt wersji z gałęzi, a test w Unity odnotować oddzielnie.

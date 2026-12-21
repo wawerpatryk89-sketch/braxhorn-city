@@ -1,0 +1,65 @@
+{
+  "source": "Stacja przy Z330 • MM127 V5 • sklep, obie zmiany i stanowisko 03",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Braxhorn/StacjaV5/Sklep.glb": "0eb436eced147a0455b16657c10db13a9c74efe5bab0c42b98c6f68b1050e388",
+    "Assets/Braxhorn/StacjaV5/Stacja.glb": "fcc8f3fd748b68f962b8447f6ff57516a27506cfa94306985072124af93b05af",
+    "Assets/Braxhorn/StacjaV5/Tankowanie.glb": "6eeafe468c1f686d6d21dd3ffc4c1ba3e4d5c174727156d4fcd1480324aabf9b",
+    "Assets/Braxhorn/StacjaV5/Zmiana1.wav": "8859bed139358fd2072aa9111dde3ff362254df83cff26f03165f3fa625273d2",
+    "Assets/Braxhorn/StacjaV5/Zmiana2.wav": "70af8df4101c083dbeef2d23ccb78fac1091e50b7cf03f40debff08094c258ac"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "size": 2880000,
+      "sha256": "824330ae1f3631a8c500f184171491a9e742fa02703b4df78b4136e45c54faa0"
+    },
+    {
+      "name": "part-001.cms",
+      "size": 2880000,
+      "sha256": "719f31794314d0772447c48579bd756aff65586dc90905279fa53dd84574cbc3"
+    },
+    {
+      "name": "part-002.cms",
+      "size": 2880000,
+      "sha256": "66517b7f58c436cb8981ead4ca154a28be16d1869e9b7e726c26b7a7ce8652c7"
+    },
+    {
+      "name": "part-003.cms",
+      "size": 2880000,
+      "sha256": "7719e1cc6106660970f6690145d5363f1e30adb941e92d23b3092d36c2ce9583"
+    },
+    {
+      "name": "part-004.cms",
+      "size": 2880000,
+      "sha256": "a78ab39956481ebc8b483bb9ee4dc193f201c6ae9c65a9f54471ffc775dc8bd5"
+    },
+    {
+      "name": "part-005.cms",
+      "size": 2880000,
+      "sha256": "b5908b4a060c5dc4f64b70f0e51a197845c1b5f61f6535be5bacc1eca78d33c8"
+    },
+    {
+      "name": "part-006.cms",
+      "size": 2880000,
+      "sha256": "32af9339d168b5da9f69300632119d393298b2103d1484afe8a4c01fc4303b92"
+    },
+    {
+      "name": "part-007.cms",
+      "size": 2880000,
+      "sha256": "c32dca64b0dc1c79727ca06a6449e4b437411905266c7b777aeb29e7d8555351"
+    },
+    {
+      "name": "part-008.cms",
+      "size": 2880000,
+      "sha256": "bf1f2c50e0405031daf3447d78489721e1e68d68ac0584672ae3a287f39358a5"
+    },
+    {
+      "name": "part-009.cms",
+      "size": 1910101,
+      "sha256": "818ac4852375d0f402f0130e987752a1d24a8e957b82e692e3f9731da6609443"
+    }
+  ],
+  "tarSha256": "c72d0d313e696cc0c900f668767aef9138a53ca0ce0349a0bf44a6769d1751c2",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

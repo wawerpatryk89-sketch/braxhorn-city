@@ -176,9 +176,7 @@ public static class BraxChampionsBuildings
         // Owner 7.12 17:59-20:12 ("dom rodziny Wawer tak samo przenieść ... bez działki ... działkę zaplanować nową", "na wzgórzu",
         // "bez podwórka, bez ogrodzenia?"): the family's house on a hill of its own north of Z935, a fenced yard, a drive
         BraxChampionsPostep.Krok("dom rodziny Wawerów z osiedla na nowej działce (wzgórze za Z935, x 300)",()=>BraxChampionsDomWawerow.Zbuduj(null));
-        // Owner 7.12 17:56-18:56 ("stację benzynową z myjnią trzeba przenieść", "na środku ... stację benzynową daje z myjnią",
-        // "Zrób to, co masz. Stację ..."): the estate's petrol station with its car wash on Z330's north side, under Arena 2's plot
-        BraxChampionsPostep.Krok("stacja paliw z myjnią z osiedla (Z330, pod Areną 2)",()=>BraxChampionsStacjaPaliw.Zbuduj(null));
+        BraxChampionsPostep.Krok("Z330 | stacja V5 i myjnia",()=>BraxChampionsStacjaPaliw.Zbuduj(null),true);
         BraxChampionsPostep.Krok("X400 | komisariat, więzienie i depozyt 80 aut", () => BraxSluzbyMM.Montuj(false), true);
         BraxChampionsPostep.Krok("X400 | postój holownika H4", BraxParkingH4.Postaw, true);
         BraxChampionsPostep.Krok("Z650 | szpital i SOR", () => BraxSluzbyMM.Montuj(true), true);
