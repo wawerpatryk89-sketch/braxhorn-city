@@ -26,11 +26,12 @@ BARWA = ('_Color', '_BaseColor', 'baseColorFactor', '_TintColor')
 
 class Skladacz:
     def __init__(self, zrodlo):
-        self.z = Path(zrodlo)
+        self.z = Path(zrodlo).resolve()   # Blender szuka obrazów względem pliku .blend
         self.s = json.loads((self.z / 'scena.json').read_text(encoding='utf-8'))
         self.k = self.s['k']
         self.bin = np.memmap(self.z / 'siatki.bin', dtype=np.uint8, mode='r')
         self.obrazy, self.mats, self.meshes, self.kolekcje = {}, {}, {}, {}
+        self.podwojne = 0
 
     # ---- tekstury i materiały ----
     def obraz(self, tid, dane=False):
@@ -184,6 +185,11 @@ class Skladacz:
             tri = np.concatenate(tri); mi = np.concatenate(mi)
             dobre = (tri[:, 0] != tri[:, 1]) & (tri[:, 1] != tri[:, 2]) & (tri[:, 0] != tri[:, 2])
             tri, mi = tri[dobre], mi[dobre]
+            # Unity ma ściany dwustronne z dwóch trójkątów plecami do siebie w tym samym miejscu; Blender rysuje obie
+            # strony sam, a taka para zacienia się nawzajem na czarno (szczyty dachów). Zostaje jeden z pary.
+            _, wsp = np.unique(np.round(poz, 4), axis=0, return_inverse=True)
+            _, pierwsze = np.unique(np.sort(wsp.reshape(-1)[tri], axis=1), axis=0, return_index=True)
+            pierwsze.sort(); self.podwojne += len(tri) - len(pierwsze); tri, mi = tri[pierwsze], mi[pierwsze]
             me.vertices.add(n); me.vertices.foreach_set('co', poz[:, [0, 2, 1]].ravel())
             f = len(tri); me.loops.add(f * 3); me.loops.foreach_set('vertex_index', tri.ravel().astype(np.int32))
             me.polygons.add(f); me.polygons.foreach_set('loop_start', np.arange(0, f * 3, 3, dtype=np.int32))
@@ -258,7 +264,7 @@ class Skladacz:
             m = self.macierz(l['m']); kier = (m.to_3x3() @ Vector((0, 1, 0))).normalized()
             ob.matrix_world = Matrix.Translation(m.translation) @ kier.to_track_quat('-Z', 'Y').to_matrix().to_4x4()
         self.niebo()
-        print('OBOZ_BLEND obiekty', len(self.s['obiekty']) - bez, 'spis bez siatki', bez, 'siatki', len(self.meshes), 'materiały', len(self.mats), 'obrazy', len(self.obrazy))
+        print('OBOZ_BLEND obiekty', len(self.s['obiekty']) - bez, 'spis bez siatki', bez, 'siatki', len(self.meshes), 'materiały', len(self.mats), 'obrazy', len(self.obrazy), 'podwójne ściany scalone', self.podwojne)
 
     def niebo(self):
         w = bpy.context.scene.world or bpy.data.worlds.new('Niebo'); bpy.context.scene.world = w; w.use_nodes = True
