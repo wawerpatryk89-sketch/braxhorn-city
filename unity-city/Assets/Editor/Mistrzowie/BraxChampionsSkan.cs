@@ -129,7 +129,10 @@ public static partial class BraxChampionsPodzial
         if (!m) return null;
         suma += Tris(m);
         var go = KorzenSkanu(main, scena, new[] { m });
-        go.GetComponent<BraxChampionsObszarZDaleka>().strefa = strefa;
+        var podglad = go.GetComponent<BraxChampionsObszarZDaleka>();
+        podglad.strefa = strefa;
+        // Wspólna scena budynku ma oddzielny sygnał z konkretnej sali.
+        podglad.osobneWnetrze = string.IsNullOrEmpty(strefa);
         return go;
     }
 

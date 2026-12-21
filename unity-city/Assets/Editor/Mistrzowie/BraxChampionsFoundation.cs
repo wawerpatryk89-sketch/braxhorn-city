@@ -359,9 +359,8 @@ public static class BraxChampionsFoundation
                     // Source palms are in real metres; Postaw applies the shared K once.
                     o=BraxChampionsPalmTrunk.Postaw(vegetation,palms[PalmIndex(p.band,p.variant)],p.id+" Palma "+p.band,at,p.yaw);
                     if(!o)continue; // Source reports a failed import once per species.
-                    // Prefab Flora32 ma własne poziomy i przypisania materiałów.
-                    if (!o.GetComponent<LODGroup>()) BraxMiastoAssety.LodyPalmy(o,p.band=="street_grass");
-                    report.palms++;
+                    // Flora32 ma już LODGroup. Na instancji nadal obowiązują progi MM dla danego pasa.
+                    BraxMiastoAssety.LodyPalmy(o,p.band=="street_grass");report.palms++;
                     BraxChampionsPalmTrunk.OnSpot(o,at);                    // the trunk, not the model origin, in the bed
                 }
                 else

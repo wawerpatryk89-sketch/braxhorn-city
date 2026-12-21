@@ -202,6 +202,7 @@ public static partial class BraxChampionsAquapark
         float h = 0f; if (rs.Length > 0) { var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); h = bb.size.y; }
         if (h < .01f) h = 11f * K;                                                                    // (no bounds: the preview's stand-in)
         o.transform.localScale *= 2.3f * K / h;
+        BraxMiastoAssety.LodyPalmy(o);
         BraxChampionsPalmTrunk.OnSpot(o, soil);
         rs = o.GetComponentsInChildren<Renderer>(true);
         if (rs.Length > 0) { var bb = rs[0].bounds; foreach (var r in rs) bb.Encapsulate(r.bounds); o.transform.position += Vector3.up * (soil.y - bb.min.y); }

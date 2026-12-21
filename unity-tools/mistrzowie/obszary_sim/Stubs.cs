@@ -13,6 +13,14 @@ namespace UnityEngine
     public class GameObject : Object
     {
         public Scene scene;
+        public bool activeInHierarchy = true;
+        public MeshRenderer[] meshes = Array.Empty<MeshRenderer>();
+        public void GetComponentsInChildren(bool includeInactive, List<MeshRenderer> target)
+        {
+            target.Clear();
+            foreach (var mesh in meshes)
+                if (includeInactive || mesh.gameObject.activeInHierarchy) target.Add(mesh);
+        }
         public GameObject(string name="") {}
         public T AddComponent<T>() where T:new() => new T();
     }
@@ -34,6 +42,15 @@ namespace UnityEngine
         }
     }
     public class Renderer : Object { public bool enabled = true, forceRenderingOff; }
+    public class Mesh : Object { public int vertexCount = 3; }
+    public class MeshFilter : Object { public Mesh sharedMesh = new Mesh(); }
+    public class MeshRenderer : Renderer
+    {
+        public GameObject gameObject = new GameObject();
+        public Object sharedMaterial = new Object();
+        public MeshFilter filter = new MeshFilter();
+        public bool TryGetComponent<T>(out T result) where T:class { result = filter as T; return result != null; }
+    }
     public class Camera : MonoBehaviour
     {
         public static Camera main = new Camera();
@@ -143,10 +160,16 @@ namespace UnityEngine.SceneManagement
     {
         public bool isLoaded => SceneManager.loaded.Contains(name);
         public bool IsValid() => isLoaded;
+        public void GetRootGameObjects(List<GameObject> target)
+        {
+            target.Clear();
+            if (SceneManager.roots.TryGetValue(name, out var group)) target.AddRange(group);
+        }
     }
     public static class SceneManager
     {
         public static HashSet<string> loaded = new HashSet<string>();
+        public static Dictionary<string, GameObject[]> roots = new Dictionary<string, GameObject[]>();
         public static Action<Scene, LoadSceneMode> sceneLoaded;
         public static Action<Scene> sceneUnloaded;
         public static Scene GetSceneByName(string name) => new Scene(name);

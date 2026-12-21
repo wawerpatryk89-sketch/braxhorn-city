@@ -38,6 +38,20 @@ class Palma(unittest.TestCase):
         self.assertIn('source.transform.localScale * BraxClaudeOsiedle.K', code)
         self.assertIn('ti.mipMapsPreserveCoverage = true;', code)
 
+    def test_palm_distance_policy_also_covers_prefabs_with_lods(self):
+        # Każdy prefab Flora32 ma trzy poziomy. Samo ich istnienie nie może
+        # zablokować progów ulicy, jak w #130.
+        foundation = (ED/'BraxChampionsFoundation.cs').read_text()
+        branch = foundation.split('if(p.kind=="palm")', 1)[1].split('report.palms++', 1)[0]
+        self.assertNotIn('GetComponent<LODGroup>', branch)
+        self.assertRegex(branch, r'(?m)^\s*BraxMiastoAssety\.LodyPalmy\(o,\s*p.band=="street_grass"\);')
+        flora = (ED/'Flora32Builder.cs').read_text()
+        self.assertIn('WidokPalmy(plant, p.model)', flora)
+        self.assertIn('WidokPalmy(roslina, p.model)', flora)
+        for name in ('BraxChampionsG1Wnetrze', 'BraxChampionsAquaparkWellness'):
+            code = (ED/(name+'.cs')).read_text().split('BraxChampionsPalmTrunk.Postaw(', 1)[1]
+            self.assertIn('BraxMiastoAssety.LodyPalmy(o)', code.split('BraxChampionsPalmTrunk.OnSpot(', 1)[0])
+
     def test_same_plan_as_game(self):
         self.assertEqual(json.loads(CEL.read_text()), projekt())
         f = (ED / 'BraxChampionsFoundation.cs').read_text()

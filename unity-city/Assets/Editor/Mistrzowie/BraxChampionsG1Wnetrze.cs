@@ -786,6 +786,7 @@ public static partial class BraxChampionsD2
         var rs=o.GetComponentsInChildren<Renderer>(true);float ph=0f;if(rs.Length>0){var bb=rs[0].bounds;foreach(var r in rs)bb.Encapsulate(r.bounds);ph=bb.size.y;}
         if(ph<.01f)ph=11f*K;
         o.transform.localScale*=3.0f*K/ph;
+        BraxMiastoAssety.LodyPalmy(o);
         BraxChampionsPalmTrunk.OnSpot(o,soil);
         rs=o.GetComponentsInChildren<Renderer>(true);if(rs.Length>0){var bb=rs[0].bounds;foreach(var r in rs)bb.Encapsulate(r.bounds);o.transform.position+=Vector3.up*(soil.y-bb.min.y);}
         G1Palms++;

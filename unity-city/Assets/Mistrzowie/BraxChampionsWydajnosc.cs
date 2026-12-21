@@ -1,5 +1,6 @@
 using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.SceneManagement;
 
 // Owner 12.11 11:52-12:23: "gra zacina, zamula", "ta gra ma płynnie chodzić ... na średnim", "w mieście R1 ... się nic nie
 // tnie". Measured in APK 39 (the scene bundle): 1 044 point lights and 520 live planar mirrors in one scene, every renderer
@@ -22,7 +23,9 @@ public sealed class BraxChampionsWydajnosc : MonoBehaviour
     public const float ZasiegMale = 260f, ZasiegDrobne = 90f, ZapasLampy = 28f;
     public Camera kamera;
 
-    Light[] lampy; BraxGymPlanarMirror[] lustra; BraxGymPlanarMirror czynne;
+    List<Light> lampy;
+    readonly List<BraxGymPlanarMirror> lustra = new List<BraxGymPlanarMirror>();
+    BraxGymPlanarMirror czynne;
     sealed class Kopia { public RenderTexture rt; public Matrix4x4 mac; public Vector4 plaszczyzna; }
     readonly Dictionary<BraxGymPlanarMirror, Kopia> kopie = new Dictionary<BraxGymPlanarMirror, Kopia>();
     readonly List<BraxGymPlanarMirror> budzone = new List<BraxGymPlanarMirror>();
@@ -37,24 +40,71 @@ public sealed class BraxChampionsWydajnosc : MonoBehaviour
     float nastepneLampy, nastepneLustra; int kursor;
     static readonly RaycastHit[] trafienia = new RaycastHit[16];
 
-    // The region is read in parts (BraxChampionsObszary): the lamps and mirrors of a building arrive with its scene and leave
-    // with it, so the lists are taken again whenever a scene comes or goes.
+    // Pełny spis po włączeniu sterownika. Przy przejeździe przez miasto zbieraj
+    // tylko nowe sceny i usuwaj z list obiekty zniszczone przy wyładowaniu.
+    readonly HashSet<Scene> noweSceny = new HashSet<Scene>();
+    readonly List<GameObject> korzenie = new List<GameObject>();
+    readonly List<Light> noweLampy = new List<Light>();
+    readonly List<BraxGymPlanarMirror> noweLustra = new List<BraxGymPlanarMirror>();
     bool skanuj = true;
-    void OnEnable() { UnityEngine.SceneManagement.SceneManager.sceneLoaded += ScenaDoszla; UnityEngine.SceneManagement.SceneManager.sceneUnloaded += ScenaOdeszla; }
-    void OnDisable() { UnityEngine.SceneManagement.SceneManager.sceneLoaded -= ScenaDoszla; UnityEngine.SceneManagement.SceneManager.sceneUnloaded -= ScenaOdeszla; }
-    void ScenaDoszla(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m) { skanuj = true; }
-    void ScenaOdeszla(UnityEngine.SceneManagement.Scene s) { skanuj = true; }
+    void OnEnable()
+    {
+        lampy = null;
+        noweSceny.Clear();
+        SceneManager.sceneLoaded += ScenaDoszla;
+        SceneManager.sceneUnloaded += ScenaOdeszla;
+    }
+    void OnDisable()
+    {
+        SceneManager.sceneLoaded -= ScenaDoszla;
+        SceneManager.sceneUnloaded -= ScenaOdeszla;
+    }
+    void ScenaDoszla(Scene s, LoadSceneMode m)
+    {
+        if (lampy != null) noweSceny.Add(s);
+        skanuj = true;
+    }
+    void ScenaOdeszla(Scene s)
+    {
+        noweSceny.Remove(s);
+        skanuj = true;
+    }
 
     void Start() { if (!kamera) kamera = Camera.main; }
 
     void Przeskanuj()
     {
         skanuj = false;
-        var wszystkie = FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None);
-        var l = new List<Light>();
-        foreach (var x in wszystkie) if (x && x.type != LightType.Directional) l.Add(x);
-        lampy = l.ToArray(); kursor = 0;
-        lustra = FindObjectsByType<BraxGymPlanarMirror>(FindObjectsInactive.Include, FindObjectsSortMode.None);
+        if (lampy == null)
+        {
+            lampy = new List<Light>();
+            foreach (var x in FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+                if (x && x.type != LightType.Directional) lampy.Add(x);
+            lustra.Clear();
+            lustra.AddRange(FindObjectsByType<BraxGymPlanarMirror>(FindObjectsInactive.Include, FindObjectsSortMode.None));
+        }
+        else
+        {
+            lampy.RemoveAll(x => !x);
+            lustra.RemoveAll(m => !m);
+            foreach (var s in noweSceny)
+            {
+                if (!s.IsValid() || !s.isLoaded) continue;
+                s.GetRootGameObjects(korzenie);
+                foreach (var g in korzenie)
+                {
+                    g.GetComponentsInChildren(true, noweLampy);
+                    foreach (var x in noweLampy) if (x && x.type != LightType.Directional) lampy.Add(x);
+                    g.GetComponentsInChildren(true, noweLustra);
+                    lustra.AddRange(noweLustra);
+                }
+            }
+            korzenie.Clear();
+            noweLampy.Clear();
+            noweLustra.Clear();
+        }
+        noweSceny.Clear();
+        if (kursor >= lampy.Count) kursor = 0;
         // a mirror that is new here sleeps until it is seen; the live one and the ones showing their copy stay as they are
         foreach (var m in lustra) if (m && m != czynne && !kopie.ContainsKey(m) && !budzone.Contains(m)) m.enabled = false;
         // the copies of mirrors that left with their scene
@@ -62,7 +112,7 @@ public sealed class BraxChampionsWydajnosc : MonoBehaviour
         foreach (var para in kopie) if (!para.Key) (martwe ?? (martwe = new List<BraxGymPlanarMirror>())).Add(para.Key);
         if (martwe != null) foreach (var m in martwe) { var k = kopie[m]; kopie.Remove(m); if (k.rt) { k.rt.Release(); Destroy(k.rt); } }
         budzone.RemoveAll(b => !b);
-        Debug.Log("A1_WYDAJNOSC lamps=" + lampy.Length + " (on within range+" + ZapasLampy + ") mirrors=" + lustra.Length + " (one in sight at a time) small layers 20/21 to " + ZasiegMale + "/" + ZasiegDrobne);
+        Debug.Log("A1_WYDAJNOSC lamps=" + lampy.Count + " (on within range+" + ZapasLampy + ") mirrors=" + lustra.Count + " (one in sight at a time) small layers 20/21 to " + ZasiegMale + "/" + ZasiegDrobne);
     }
 
     void LateUpdate()
@@ -99,7 +149,7 @@ public sealed class BraxChampionsWydajnosc : MonoBehaviour
     // a quarter of the lamps each tenth of a second (all of them every 0.4 s)
     void Lampy(Vector3 p)
     {
-        int n = lampy.Length; if (n == 0) return;
+        int n = lampy.Count; if (n == 0) return;
         int ile = Mathf.Min(n, Mathf.Max(64, n / 4));
         for (int i = 0; i < ile; i++)
         {

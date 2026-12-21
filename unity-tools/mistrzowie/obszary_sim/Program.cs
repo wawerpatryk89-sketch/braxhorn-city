@@ -25,7 +25,7 @@ static class Program
     static void BeginTrip(long resident, params Area[] areas)
     {
         actions.Clear(); BraxStartLog.lines.Clear(); fail=null; Time.unscaledTime=0; Profiler.mb=resident;
-        SceneManager.loaded.Clear(); SceneManager.sceneLoaded=null; SceneManager.sceneUnloaded=null;
+        SceneManager.roots.Clear(); SceneManager.loaded.Clear(); SceneManager.sceneLoaded=null; SceneManager.sceneUnloaded=null;
         Streamer.Trzymane.Clear(); Streamer.Wszystko=false; Application.lowMemory=null;
         MonoBehaviour.player = new BraxGymPlayer();
         city = new Streamer { obszary=areas };
@@ -172,7 +172,9 @@ static class Program
         var room=Zone(casino,100,40); room.wnetrze=true; room.wczytaj=30; room.wejscia=new[]{new Vector3(75)};
         BeginTrip(2065,room);
         var proxy=new Renderer();
-        var view=new BraxChampionsObszarZDaleka {scena=casino,renderery=new[]{proxy}};
+        var inside=new MeshRenderer();
+        SceneManager.roots[casino]=new[]{new GameObject { meshes=new[]{inside} }};
+        var view=new BraxChampionsObszarZDaleka {scena=casino,osobneWnetrze=true,renderery=new[]{proxy}};
         Call(view,"OnEnable");
         for(int i=0;i<12;i++) Frame(53);
         Check(proxy.enabled && !room.wczytany, "casino glass has a scan under memory pressure");
@@ -180,7 +182,32 @@ static class Program
         Check(!proxy.enabled && room.wczytany && room.odGracza>30, "door opens load window before the furniture bounds");
         Frame(500); Frame(500);
         Check(proxy.enabled && !room.wczytany, "interior scan returns on unload");
+        var delayed = new MeshRenderer { enabled=false };
+        var disabled = new MeshRenderer { forceRenderingOff=true };
+        SceneManager.roots[casino]=new[]{new GameObject { meshes=new[]{delayed,disabled} }};
+        Frame(100); Frame(100); Frame(100);
+        Check(room.wczytany && proxy.enabled, "loaded scene without drawable meshes keeps scan after re-entry");
+        delayed.enabled=true; delayed.gameObject.activeInHierarchy=false;
+        Call(view,"LateUpdate");
+        Check(proxy.enabled,"inactive mesh cannot replace the scan");
+        delayed.gameObject.activeInHierarchy=true; delayed.sharedMaterial=null;
+        Call(view,"LateUpdate");
+        Check(proxy.enabled,"a missing material cannot replace the scan");
+        delayed.sharedMaterial=new UnityEngine.Object(); delayed.filter.sharedMesh.vertexCount=0;
+        Call(view,"LateUpdate");
+        Check(proxy.enabled,"an empty mesh cannot replace the scan");
+        delayed.filter.sharedMesh.vertexCount=3;
+        Call(view,"LateUpdate");
+        Check(!proxy.enabled,"mesh ready after Start switches in the same frame");
+        delayed.enabled=false; disabled.forceRenderingOff=false;
+        Call(view,"LateUpdate");
+        Check(!proxy.enabled,"another active mesh keeps the full interior");
+        disabled.forceRenderingOff=true;
+        Call(view,"LateUpdate");
+        Check(proxy.enabled,"the last mesh disabled restores the interior scan");
+        Frame(500); Frame(500);
         Call(view,"OnDisable");
+        view.osobneWnetrze=false;
         view.strefa="A1_seats";
         Call(view,"OnEnable");
         Frame(100); Frame(100); Frame(100);

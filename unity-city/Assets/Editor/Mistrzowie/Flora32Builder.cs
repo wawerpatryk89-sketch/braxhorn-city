@@ -226,6 +226,13 @@ namespace Braxhorn.Flora32
             "Phoenix","Washingtonia","Cocos","Musa","Lemon","Papaya"
         };
 
+        // Ogrody i promenada tworzą rośliny poza generatorem ulic. Progi dotyczą
+        // tylko instancji palm, również po odtworzeniu prefabu z poprzedniej fazy.
+        static void WidokPalmy(GameObject roslina, string model)
+        {
+            if (model == "Areca" || model == "Phoenix") BraxMiastoAssety.LodyPalmy(roslina);
+        }
+
         static void GardenPlant(Transform parent, Nasadzenie p, GameObject prefab, float k)
         {
             GameObject home = null;
@@ -236,6 +243,7 @@ namespace Braxhorn.Flora32
             }
             var plant = Object.Instantiate(prefab, parent, false);
             plant.name = p.model + "_" + parent.childCount;
+            WidokPalmy(plant, p.model);
             plant.transform.localPosition = new Vector3(p.x, .16f, p.z);
             plant.transform.localRotation = Quaternion.Euler(0f, 180f+p.yaw, 0f);
             if (home)
@@ -368,6 +376,7 @@ namespace Braxhorn.Flora32
                     }
                     var roslina = Object.Instantiate(wzor, grupa, false);
                     roslina.name = p.model + "_" + grupa.childCount;
+                    WidokPalmy(roslina, p.model);
                     roslina.transform.localPosition = new Vector3(p.x,.16f,p.z);
                     roslina.transform.localRotation = Quaternion.Euler(0f,p.yaw,0f);
                     if (nr==10)
