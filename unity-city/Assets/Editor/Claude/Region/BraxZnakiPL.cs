@@ -193,15 +193,21 @@ public static class BraxZnakiPL
             // obejmy: 2 na tarczę (¼ i ¾ wysokości), od słupka do tyłu tarczy
             foreach (float f in new[] { .25f, .75f })
             {
-                var c = g.transform.TransformPoint(new Vector3(0f, y + wz.h * f, d * .5f));
-                ob.Box(c, new Vector3(.05f * K, .035f * K, d + .01f), g.transform.rotation);
+                var c = new Vector3(0f, y + wz.h * f, d * .5f);
+                ob.Box(c, new Vector3(.05f * K, .035f * K, d + .01f), Quaternion.identity);
             }
             y += wz.h + odstep; Tarcze++;
         }
         var sl = new BraxRegionMeble.Bud();
-        sl.Cyl(stopa, stopa + Vector3.up * (y - odstep + .05f), rS, 12);
-        sl.Obiekt("Znak: słupek ocynkowany Ø 60 mm", g.transform, stalOcynk, false, true);
-        ob.Obiekt("Znak: obejmy", g.transform, obejma, false, false);
+        // Cały znak w układzie lokalnym. Bud.Obiekt ustawia pozycję świata na zero,
+        // więc przywróć początek słupka i obejm w rodzicu. Obraca je tylko rodzic.
+        sl.Cyl(Vector3.zero, Vector3.up * (y - odstep + .05f), rS, 12);
+        var slupek = sl.Obiekt("Znak: słupek ocynkowany Ø 60 mm", g.transform, stalOcynk, false, true);
+        var obejmy = ob.Obiekt("Znak: obejmy", g.transform, obejma, false, false);
+        if (slupek) slupek.transform.localPosition = Vector3.zero;
+        if (obejmy) obejmy.transform.localPosition = Vector3.zero;
+        foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true))
+            r.gameObject.layer = BraxR1Wydajnosc.WarstwaMale;
         BraxRegionMeble.Kolizja(g.transform, "Znak: kolizja słupka", stopa + Vector3.up * (y * .5f), new Vector3(.12f, y, .12f));
         Slupy++;
         return g;

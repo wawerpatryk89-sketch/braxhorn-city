@@ -26,7 +26,8 @@ public class BraxClaudeKamera : MonoBehaviour
     {
         cam = GetComponent<Camera>();
         QualitySettings.shadowProjection = ShadowProjection.StableFit;
-        if (QualitySettings.shadowDistance < cienie) QualitySettings.shadowDistance = cienie;
+        if (QualitySettings.shadows != ShadowQuality.Disable && QualitySettings.shadowDistance < cienie)
+            QualitySettings.shadowDistance = cienie;
     }
 
     void LateUpdate()

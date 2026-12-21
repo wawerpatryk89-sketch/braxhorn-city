@@ -24,7 +24,7 @@ public static class BraxClaudeZDaleka
         public Renderer r;
         public Mesh m;
         public Matrix4x4 l2w;
-        public bool dokladne, szyld, alfa;
+        public bool dokladne, szyld, alfa, front;
         public Transform okna;
         public int tris;
     }
@@ -34,6 +34,7 @@ public static class BraxClaudeZDaleka
     {
         public int zrodlo, tris;
         public float rozmiar;
+        public Vector3 srodek;
         public bool szyld;
         public List<(int sub, int j)> trojkaty;
     }
@@ -65,6 +66,8 @@ public static class BraxClaudeZDaleka
             // rzeczy w ruchu (auta, tramwaj, ludzie, animowane) — w kopii stałyby zamrożone w miejscu startu
             || r.GetComponentInParent<Rigidbody>(true) || r.GetComponentInParent<Animator>(true)
             || r.GetComponentInParent<BraxAuto>(true) || r.GetComponentInParent<BraxRuchAut>(true) || r.GetComponentInParent<BraxTramT1>(true) || r.GetComponentInParent<BraxPieszy>(true)
+            // Nie kopiuj samego słupka po odrzuceniu małej tarczy. Cały znak jest na warstwie 20.
+            || r.name.StartsWith("Znak: słupek", StringComparison.Ordinal) || r.name == "Znak: obejmy"
             || r.GetComponentInParent<BraxMieszkaniec>(true) || r.GetComponentInParent<BraxVessel>(true);
     }
 
@@ -114,6 +117,8 @@ public static class BraxClaudeZDaleka
         int poziom = 0;
         for (var t = r.transform; t && poziom < 3; t = t.parent, poziom++)
             if (t.name.IndexOf("szyld", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                t.name.IndexOf("napis 3D", StringComparison.OrdinalIgnoreCase) >= 0 ||
+                t.name.IndexOf("baner", StringComparison.OrdinalIgnoreCase) >= 0 ||
                 t.name.IndexOf("| 3D letters", StringComparison.Ordinal) >= 0) return true;
         return false;
     }
@@ -153,12 +158,13 @@ public static class BraxClaudeZDaleka
                 int tris = Tris(mf.sharedMesh);
                 var okna = lod && Okno(r) ? r.transform.parent : null;
                 bool szyld = !okna && ((tris <= 64 && mats.Any(Szyld)) || Napis(r));
-                if (!okna && rozmiar < (szyld ? .2f * BraxClaudeOsiedle.K : MinRozmiar)) { pominieteMale++; continue; }
+                bool front = !okna && BraxR1WarstwyDrobne.FrontPortowej(r);
+                if (!okna && rozmiar < (szyld ? .2f * BraxClaudeOsiedle.K : front ? .6f : MinRozmiar)) { pominieteMale++; continue; }
                 // Duży LOD trafia do analizy spójnych części, tak jak w Mieście Mistrzów.
                 bool alfa = mats.Any(Alfa);
-                bool dokladne = okna != null || ((lod || szyld || alfa) && tris <= MaxTrisLodNaObiekt);
+                bool dokladne = okna != null || (front && tris <= 256) || ((lod || szyld || alfa) && tris <= MaxTrisLodNaObiekt);
                 res.Add(new Zrodlo { r = r, m = mf.sharedMesh, l2w = r.transform.localToWorldMatrix,
-                    dokladne = dokladne, szyld = szyld, alfa = alfa, okna = okna, tris = tris });
+                    dokladne = dokladne, front = front, szyld = szyld, alfa = alfa, okna = okna, tris = tris });
             }
         return res;
     }
@@ -198,7 +204,7 @@ public static class BraxClaudeZDaleka
     {
         if (z.dokladne)
         {
-            wynik.Add(new Kawalek { zrodlo = zi, tris = z.tris, rozmiar = Wielkosc(z.r.bounds.size), szyld = z.szyld });
+            wynik.Add(new Kawalek { zrodlo = zi, tris = z.tris, rozmiar = Wielkosc(z.r.bounds.size), srodek = z.r.bounds.center, szyld = z.szyld });
             return;
         }
         var v = z.m.vertices;
@@ -235,8 +241,8 @@ public static class BraxClaudeZDaleka
         foreach (var para in obrys)
         {
             float wymiar = Wielkosc(para.Value.size);
-            if (wymiar < (z.szyld ? .2f * BraxClaudeOsiedle.K : MinRozmiar)) continue;
-            wybrane.Add(para.Key, new Kawalek { zrodlo = zi, rozmiar = wymiar, szyld = z.szyld, trojkaty = new List<(int, int)>() });
+            if (wymiar < (z.szyld ? .2f * BraxClaudeOsiedle.K : z.front ? .6f : MinRozmiar)) continue;
+            wybrane.Add(para.Key, new Kawalek { zrodlo = zi, rozmiar = wymiar, srodek = para.Value.center, szyld = z.szyld, trojkaty = new List<(int, int)>() });
         }
         for (int s = 0; s < sub.Length; s++)
         {
@@ -265,11 +271,17 @@ public static class BraxClaudeZDaleka
         int naAlfe = limit / 3;
         // Przy takim samym rozmiarze pierwszeństwo ma elewacja przed liśćmi.
         float Priorytet(Kawalek k) => (zr[k.zrodlo].alfa ? .5f : 1f) *
-            k.rozmiar / Mathf.Sqrt(Mathf.Max(1f, k.tris / 1500f));
+            (zr[k.zrodlo].front ? 2f : 1f) * k.rozmiar / Mathf.Sqrt(Mathf.Max(1f, k.tris / 1500f));
         var okna = wszystkie.Where(k => zr[k.zrodlo].okna != null).GroupBy(k => zr[k.zrodlo].okna)
             .Select(g => (czesci: g.ToList(), priorytet: g.Max(k => k.rozmiar) * .5f, tris: g.Sum(k => k.tris)));
-        var zwykle = wszystkie.Where(k => !k.szyld && !zr[k.zrodlo].okna)
-            .Select(k => (czesci: new List<Kawalek> { k }, priorytet: Priorytet(k), tris: k.tris));
+        // Najpierw po jednej dużej powierzchni w każdym zabudowanym fragmencie.
+        // Jeden wysoki budynek nie powinien wyczerpać puli, zanim dojdziemy do końca ulicy.
+        var bryly = wszystkie.Where(k => !k.szyld && !zr[k.zrodlo].okna).ToList();
+        var pokrycie = new HashSet<Kawalek>(bryly.Where(k => !zr[k.zrodlo].alfa && k.rozmiar >= MinRozmiar && k.tris <= limit / 20)
+            .GroupBy(k => (Mathf.FloorToInt(k.srodek.x / 25f), Mathf.FloorToInt(k.srodek.z / 25f)))
+            .Select(g => g.OrderByDescending(Priorytet).First()));
+        var zwykle = bryly.Select(k => (czesci: new List<Kawalek> { k },
+            priorytet: pokrycie.Contains(k) ? float.MaxValue : Priorytet(k), tris: k.tris));
         pominieteOkna = 0;
         foreach (var zestaw in zwykle.Concat(okna).OrderByDescending(x => x.priorytet))
         {
@@ -370,6 +382,24 @@ public static class BraxClaudeZDaleka
         return kub;
     }
 
+    // Sprawdź to, co rzeczywiście zostało zapisane. Siatka po imporcie jest tylko na GPU.
+    public static bool PoprawnaKopia(GameObject g, string scena)
+    {
+        var zd = g.GetComponent<BraxObszarZDaleka>();
+        var mf = g.GetComponent<MeshFilter>();
+        var r = g.GetComponent<MeshRenderer>();
+        if (!zd || zd.scena != scena || !zd.enabled || !g.activeInHierarchy ||
+            !mf || !mf.sharedMesh || !r || !r.enabled || r.forceRenderingOff ||
+            zd.renderery == null || !zd.renderery.Contains(r)) return false;
+        Mesh m = mf.sharedMesh;
+        var mat = r.sharedMaterials;
+        if (m.vertexCount < 3 || m.bounds.size.sqrMagnitude <= 0f ||
+            m.subMeshCount == 0 || mat.Length != m.subMeshCount) return false;
+        for (int i = 0; i < m.subMeshCount; i++)
+            if (!mat[i] || m.GetIndexCount(i) < 3) return false;
+        return true;
+    }
+
     /// <summary>Buduje siatkę widoczną przed załadowaniem sceny obszaru. Parametr komorka zachowany dla wywołań R1.</summary>
     public static GameObject Utworz(Scene main, string scena, List<Transform> wezly, float komorka, int maxTris, string folder)
     {
@@ -430,5 +460,33 @@ public static class BraxClaudeZDaleka
                   ", materiałów " + kubly.Count + ", części " + wybrane.Count + "/" + kawalki.Count +
                   ", pominięte drobne " + male + ", limit " + maxTris + ", poza limitem kompletów okien " + bezOkien + ", plik " + path);
         return go;
+    }
+}
+
+// Sprawdź scenę końcową, również kiedy grę pakuje się z wcześniej zapisanego świata.
+// Nigdy nie chowaj ubytku w widoku pod liczbą kopii z innych sektorów.
+internal sealed class BraxR1KontrolaPanoramy : UnityEditor.Build.IProcessSceneWithReport
+{
+    public int callbackOrder => -1000;
+    public void OnProcessScene(Scene scene, UnityEditor.Build.Reporting.BuildReport report)
+    {
+        if (report == null || scene.name != "BraxhornCity") return;
+        var korzenie = scene.GetRootGameObjects();
+        var kopie = korzenie.SelectMany(g => g.GetComponentsInChildren<BraxObszarZDaleka>(true)).ToLookup(z => z.scena);
+        int sprawdzone = 0;
+        var bledy = new List<string>();
+        foreach (var pola in korzenie.SelectMany(g => g.GetComponentsInChildren<BraxObszary>(true)))
+        foreach (var o in pola.obszary)
+        {
+            if (o == null || o.wnetrze || string.IsNullOrEmpty(o.scena) ||
+                !o.scena.StartsWith("BraxhornCity_", StringComparison.Ordinal)) continue;
+            sprawdzone++;
+            var zestaw = kopie[o.scena];
+            if (zestaw.Count() != 1 || !BraxClaudeZDaleka.PoprawnaKopia(zestaw.First().gameObject, o.scena))
+                bledy.Add(o.scena);
+        }
+        if (bledy.Count > 0) throw new UnityEditor.Build.BuildFailedException(
+            "BRAX_R1_PANORAMA brak jednej poprawnej kopii, wymagana ponowna generacja sektora: " + string.Join(", ", bledy));
+        Debug.Log("BRAX_R1_PANORAMA poprawne kopie scen zewnętrznych: " + sprawdzone);
     }
 }

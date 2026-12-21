@@ -102,6 +102,7 @@ public static class BraxTeksty
         { "ust.niska", new[] { "NISKA", "LOW" } },
         { "ust.srednia", new[] { "ŚREDNIA", "MEDIUM" } },
         { "ust.wysoka", new[] { "WYSOKA", "HIGH" } },
+        { "ust.start_r1", new[] { "Po ponownym uruchomieniu gra wraca do niskiej jakości.", "Graphics return to Low when the game restarts." } },
         { "ust.auto", new[] { "automatycznie dla tego telefonu: {0} ({1})", "automatic for this phone: {0} ({1})" } },
         { "ust.reczny", new[] { "wybrane ręcznie (zapamiętane) · automatycznie byłoby: {0}", "chosen manually (saved) · automatic would be: {0}" } },
         { "ust.jezyk", new[] { "JĘZYK", "LANGUAGE" } },

@@ -11,6 +11,20 @@ public static class BraxR1WarstwyDrobne
     const float K = 1.2944f;
     public const float ZasiegWSali = 60f;
 
+    // Pas ulicy i lica sklepów. Żadnych produktów z wnętrz ani ruchomych obiektów.
+    public static bool FrontPortowej(Renderer r)
+    {
+        Bounds b = r.bounds;
+        if (b.center.x < -105f || b.center.x > 67f || b.center.z < 19f || b.center.z > 37.5f ||
+            b.max.y < .1f || b.min.y > 80f) return false;
+        string n = r.name;
+        foreach (string slowo in ElementyFrontu)
+            if (n.IndexOf(slowo, System.StringComparison.OrdinalIgnoreCase) >= 0) return true;
+        return false;
+    }
+    static readonly string[] ElementyFrontu = { "szyld", "kaseton", "baner", "napis 3D", "3D letters",
+        "tabliczka adresowa", "tabliczka_adresowa", "witryna", "opaska", "okno", "window", "facade", "markiza" };
+
     public static void Zastosuj(Transform root)
     {
         Scene scena = root.gameObject.scene; int male = 0, drobne = 0, bezZmian = 0;
@@ -22,7 +36,8 @@ public static class BraxR1WarstwyDrobne
                     || g.GetComponent<BraxGymPlanarMirror>() || g.GetComponent<BraxLustro>()) { bezZmian++; continue; }
                 var size = r.bounds.size; float m = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
                 if (m <= 0f) continue;
-                if (m < 1.2f * K) { g.layer = BraxR1Wydajnosc.WarstwaDrobne; drobne++; }
+                if (m >= .25f && m < 1.2f * K && FrontPortowej(r)) { g.layer = BraxR1Wydajnosc.WarstwaMale; male++; }
+                else if (m < 1.2f * K) { g.layer = BraxR1Wydajnosc.WarstwaDrobne; drobne++; }
                 else if (m < 4f * K) { g.layer = BraxR1Wydajnosc.WarstwaMale; male++; }
                 else bezZmian++;
             }

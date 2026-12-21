@@ -91,7 +91,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     private void Start()
     {
         if (!visual || !clips || !view || !body) throw new InvalidOperationException("Missing original player or controls");
-        Application.targetFrameRate = 60;
+        // W R1 od pierwszej klatki obowiązuje limit z BraxGrafika.
+        if (!BraxGrafika.StartR1) Application.targetFrameRate = 60;
         QualitySettings.vSyncCount = 0;
         clips.playAutomatically = false;
         clips.cullingType = AnimationCullingType.AlwaysAnimate;

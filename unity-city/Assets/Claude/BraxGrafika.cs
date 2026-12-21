@@ -2,9 +2,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 
 // BRAXHORN — 3 tryby grafiki dla całej gry (decyzja właściciela 31.10, 18:35): NISKA / ŚREDNIA / WYSOKA.
-// Wybór w menu (BraxTouchControls) albo klawisz F1/F2/F3 na komputerze; zapamiętany (PlayerPrefs).
-// Domyślnie (build 14): wg telefonu — BraxProfilTelefonu (Edge 60 Pro / mocna grafika → WYSOKA, moto g86 → ŚREDNIA,
-// < 5 GB RAM → NISKA), komputer → WYSOKA. Wybór ręczny z MENU → USTAWIENIA ma pierwszeństwo (zapamiętany).
+// R1 rozpoczyna każdą sesję na NISKIEJ. Menu i F1/F2/F3 zmieniają tryb do zamknięcia gry.
+// Pozostałe rejony używają zapisanego wyboru gracza lub profilu telefonu.
 // Każdy tryb ustawia naraz: cienie (jakość, zasięg, kaskady), wygładzanie krawędzi, LOD (lodBias = jak daleko
 // modele trzymają pełny detal), tekstury (pełne / połowa), rozdzielczość renderu na telefonie, limit klatek,
 // zasięg kamery, zasięg trawy 3D na osiedlu. Stosowane po każdym wczytaniu sceny (miasto ↔ osiedle), bo gracz
@@ -15,11 +14,13 @@ using UnityEngine.SceneManagement;
 public sealed class BraxGrafika : MonoBehaviour
 {
     public enum Tryb { Niska = 0, Srednia = 1, Wysoka = 2 }
-    public static Tryb Aktualny { get; private set; } = Tryb.Srednia;
+    public static Tryb Aktualny { get; private set; } = Tryb.Niska;
+    public static bool StartR1 { get; private set; }
+    public static string Powod => Reczny ? "ręcznie" : StartR1 ? "start R1" : BraxProfilTelefonu.Powod;
     public static readonly string[] Nazwy = { "NISKA", "ŚREDNIA", "WYSOKA" };
     // build 14: nowy klucz — automatyczny tryb wg telefonu (BraxProfilTelefonu) zaczyna od zera, zapamiętany jest tylko wybór ręczny z MENU
     const string Klucz = "braxhorn_grafika_b14";
-    public static bool Reczny { get; private set; }   // true = gracz wybrał w MENU (zapamiętane), false = automatycznie wg telefonu
+    public static bool Reczny { get; private set; }
     static BraxGrafika inst;
     static int natW, natH;
     int doZastosowania = 2;          // ile klatek po wczytaniu sceny jeszcze raz nadpisać (gracz w Start ustawia 60 kl./s)
@@ -35,30 +36,59 @@ public sealed class BraxGrafika : MonoBehaviour
         inst = g.AddComponent<BraxGrafika>();
     }
 
+    // Android ma lekki ekran w scenie 0. Bez niego (np. WebGL) miasto jest pierwszą sceną.
+    static bool UruchamiamyR1()
+    {
+        int n = SceneManager.sceneCountInBuildSettings;
+        string pierwsza = n > 0 ? System.IO.Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(0)) : "";
+        if (pierwsza == "BraxhornStart" && n > 1)
+            pierwsza = System.IO.Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(1));
+        if (string.IsNullOrEmpty(pierwsza)) pierwsza = SceneManager.GetActiveScene().name;
+        return pierwsza == "BraxhornCity";
+    }
+
     void Awake()
     {
         natW = Display.main.systemWidth > 0 ? Display.main.systemWidth : Screen.width;
         natH = Display.main.systemHeight > 0 ? Display.main.systemHeight : Screen.height;
-        // Telefon: domyślnie NISKA (audyt 31.10: 1.1 GB tekstur, część z .glb nieskompresowana — limit mip ½ przed pierwszą
-        // sceną = ¼ pamięci tekstur; bez cieni w czasie rzeczywistym). ŚREDNIA / WYSOKA do wybrania w MENU i zapamiętane,
-        // ale na telefonie żaden tryb nie zdejmuje limitu tekstur (Mip) — zapamiętany wybór nie może już zamknąć gry na starcie.
-        // build 14 (właściciel 21:42–21:46): domyślnie wg telefonu — Edge 60 Pro / mocna grafika = WYSOKA, moto g86 = ŚREDNIA,
-        // < 5 GB RAM = NISKA (BraxProfilTelefonu).
-        int domyslny = BraxProfilTelefonu.Domyslny();
-        int t = -1;
-        try { t = PlayerPrefs.GetInt(Klucz, -1); } catch { }
-        Reczny = t >= 0;
-        Aktualny = (Tryb)Mathf.Clamp(Reczny ? t : domyslny, 0, 2);
-        Debug.Log("BRAXHORN_UI grafika: " + Nazwy[(int)Aktualny] + (Reczny ? " (wybór ręczny)" : " (automatycznie: " + BraxProfilTelefonu.Powod + ")") +
+        StartR1 = UruchamiamyR1();
+        Reczny = false;
+        Aktualny = Tryb.Niska;
+        rozdzielczoscUstawiona = false;
+        if (!StartR1)
+        {
+            int t = -1;
+            try { t = PlayerPrefs.GetInt(Klucz, -1); } catch { }
+            Reczny = t >= 0;
+            Aktualny = (Tryb)Mathf.Clamp(Reczny ? t : BraxProfilTelefonu.Domyslny(), 0, 2);
+        }
+        Debug.Log("BRAXHORN_UI grafika: " + Nazwy[(int)Aktualny] + " (" + Powod + ")" +
                   " · " + SystemInfo.deviceModel + " · " + SystemInfo.graphicsDeviceName + " · RAM " + SystemInfo.systemMemorySize + " MB");
-        SceneManager.sceneLoaded += (s, m) => doZastosowania = 2;
+        SceneManager.sceneLoaded += WczytanoScene;
         Zastosuj();
+    }
+
+    void WczytanoScene(Scene s, LoadSceneMode m)
+    {
+        // Doczytanie ulicy nie tworzy nowej kamery gracza. Nie przeszukuj wtedy całego miasta
+        // w poszukiwaniu trawy osiedla i nie resetuj limitu klatek wybranego przez strażnika FPS.
+        if (m == LoadSceneMode.Additive && s.name.StartsWith("BraxhornCity_", System.StringComparison.Ordinal)) return;
+        doZastosowania = 2;
+    }
+
+    void OnDestroy()
+    {
+        SceneManager.sceneLoaded -= WczytanoScene;
+        if (inst == this) inst = null;
     }
 
     public static void Ustaw(Tryb t)
     {
         Aktualny = t; Reczny = true;
-        try { PlayerPrefs.SetInt(Klucz, (int)t); PlayerPrefs.Save(); } catch { }
+        if (!StartR1)
+        {
+            try { PlayerPrefs.SetInt(Klucz, (int)t); PlayerPrefs.Save(); } catch { }
+        }
         rozdzielczoscUstawiona = false;
         if (inst) { inst.doZastosowania = 2; inst.Zastosuj(); }
     }
@@ -173,12 +203,20 @@ public sealed class BraxGrafika : MonoBehaviour
     static void Zasieg(float far)
     {
         foreach (var c in Camera.allCameras)
-            if (c && c.targetTexture == null) c.farClipPlane = far;
+        {
+            if (!c || c.targetTexture) continue;
+            // R1 ma osobny sterownik panoramy i zamkniętej sali. Zmiana trybu nie może
+            // nadpisać jego wyniku, nawet na jedną klatkę po wczytaniu dzielnicy.
+            var panorama = c.GetComponent<BraxChampionsZasiegWidzenia>();
+            if (panorama && panorama.isActiveAndEnabled) continue;
+            c.farClipPlane = far;
+        }
     }
 
     // Trawa 3D osiedla (BraxClaudeTrawa) — zasięg murawy i łąki; w mieście komponentu nie ma (pętla nic nie robi).
     static void Trawa(float murawa, float laka)
     {
+        if (StartR1 && SceneManager.GetActiveScene().name == "BraxhornCity") return;
         foreach (var mb in FindObjectsByType<MonoBehaviour>(FindObjectsSortMode.None))
         {
             if (!mb || mb.GetType().Name != "BraxClaudeTrawa") continue;

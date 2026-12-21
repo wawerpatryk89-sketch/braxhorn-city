@@ -108,6 +108,8 @@ public static class BraxClaudeObszary
             // odwołania Renderer/Transform między scenami gasły. Całe poddrzewo w kwadracie → przenosi się razem (warunek wyżej),
             // inaczej zostaje w całości w scenie głównej. Zwykłe siatki dzielą się jak dotąd.
             if (t.GetComponent<LODGroup>() || t.GetComponent<MonoBehaviour>()) return;
+            // Cały znak po jednej stronie podziału. Na granicy zostaw go w scenie głównej.
+            if (t.Find("Znak: kolizja słupka")) return;
             foreach (Transform c in t) Zbierz(c);
         }
         foreach (var root in scene.GetRootGameObjects()) Zbierz(root.transform);
@@ -133,16 +135,32 @@ public static class BraxClaudeObszary
                     if (t == w) { wezly.Remove(w); continue; }
                     t.SetParent(null, true); zostawione++;
                 }
-        // 2) Budynek nad ziemią zostaje w scenie, gdy nie uda się utworzyć kopii.
+        // 2) Każda zewnętrzna scena R1 wymaga kopii w scenie głównej.
+        bool zewnetrzeR1 = !wnetrze && nazwaSceny.StartsWith("BraxhornCity_", StringComparison.Ordinal);
+        if (zewnetrzeR1 && zDalekaKomorka <= 0f)
+        {
+            Debug.LogWarning("BRAXHORN_R1_ZOSTAJE " + nazwaSceny + ": bez kopii nie wydzielam geometrii");
+            return null;
+        }
         // Sprawdź to przed zmianą listy drzwi świata. Wnętrza z założenia nie mają kopii.
         if (zDalekaKomorka > 0f)
         {
             GameObject kopia = null;
             try { kopia = BraxClaudeZDaleka.Utworz(main, nazwaSceny, wezly, zDalekaKomorka, zDalekaMaxTris, folder); }
             catch (Exception e) { Debug.LogWarning("DO POPRAWKI: kopia z daleka " + nazwaSceny + ": " + e); }
+            if (kopia && !BraxClaudeZDaleka.PoprawnaKopia(kopia, nazwaSceny))
+            {
+                UnityEngine.Object.DestroyImmediate(kopia);
+                kopia = null;
+            }
             if (!kopia && nazwaSceny.StartsWith(BraxCityZoneRegistry.BuildingPrefix, StringComparison.Ordinal))
             {
                 Debug.LogWarning("BRAXHORN_BUDYNEK_ZOSTAJE " + nazwaSceny + ": brak kopii z daleka");
+                return null;
+            }
+            if (!kopia && zewnetrzeR1)
+            {
+                Debug.LogWarning("BRAXHORN_R1_ZOSTAJE " + nazwaSceny + ": brak prawidłowej siatki tła, zachowuję oryginał");
                 return null;
             }
         }
@@ -184,7 +202,7 @@ public static class BraxClaudeObszary
             SceneManager.MoveGameObjectToScene(g, main);
             holder = g.AddComponent<BraxObszary>();
         }
-        if (BraxRegionBraxFlat.Zbudowane)                                 // 9.12: start w mieszkaniu Braxa — czytanie rusza na klatce
+        if (BraxRegionBraxFlat.Zbudowane)                                 // 21.12: widok Portowej już z mieszkania Braxa
         { holder.startWnetrze = BraxRegionBraxFlat.MieszkanieObszar; holder.startKlatka = BraxRegionBraxFlat.KlatkaObszar; }
         var lista = holder.obszary.ToList();
         lista.Add(new BraxObszary.Obszar { scena = nazwaSceny, granice = gr, wczytaj = wczytaj, zwolnij = zwolnij, wnetrze = wnetrze, kosztMb = kosztMb });

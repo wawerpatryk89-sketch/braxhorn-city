@@ -40,6 +40,7 @@ public sealed class BraxR1Wydajnosc : MonoBehaviour
     void ScenaDoszla(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode m) { skanuj = true; }
     void ScenaOdeszla(UnityEngine.SceneManagement.Scene s) { skanuj = true; }
 
+    Camera kameraZWarstwami;
     void Start() { if (!kamera) kamera = Camera.main; }
 
     void Przeskanuj()
@@ -70,15 +71,16 @@ public sealed class BraxR1Wydajnosc : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!kamera) { kamera = Camera.main; if (!kamera) return; }
+        if (!kamera || !kamera.isActiveAndEnabled) { kamera = Camera.main; if (!kamera) return; }
         if (skanuj || lampy == null) Przeskanuj();
-        Warstwy();
+        // Odczyt layerCullDistances tworzy tablicę. Tylko ten skrypt ustawia te warstwy.
+        if (kameraZWarstwami != kamera) { Warstwy(); kameraZWarstwami = kamera; }
         float t = Time.unscaledTime; var p = kamera.transform.position;
         if (t >= nastepneLampy) { nastepneLampy = t + .1f; Lampy(p); }
         if (t >= nastepneLustra) { nastepneLustra = t + .25f; Lustra(p); }
     }
 
-    // the graphics modes rewrite the camera when they change: keep the two small layers' distances on it
+    // Zasięg małych obiektów jest niezależny od trybu i zasięgu panoramy.
     void Warstwy()
     {
         var d = kamera.layerCullDistances;

@@ -12,11 +12,30 @@ public sealed class BraxClaudeZasiegWnetrza : MonoBehaviour
     public float zasieg = 60f;
     Camera kam; bool wSrodku; float stary, staraMurawa, staraLaka; BraxClaudeTrawa trawa; float szukaj;
 
+    BraxChampionsZasiegWidzenia panorama;
+
+    internal bool Zawiera(Vector3 p)
+    {
+        foreach (var b in sale) if (b.Contains(p)) return true;
+        return false;
+    }
+
     void LateUpdate()
     {
-        if (!kam || !kam.isActiveAndEnabled) { kam = Camera.main; if (!kam) return; }
-        var p = kam.transform.position; bool w = false;
-        foreach (var b in sale) if (b.Contains(p)) { w = true; break; }
+        if (!kam || !kam.isActiveAndEnabled)
+        {
+            if (panorama && panorama.salaR1 == this) panorama.salaR1 = null;
+            kam = Camera.main;
+            if (!kam) return;
+            panorama = kam.GetComponent<BraxChampionsZasiegWidzenia>();
+        }
+        // W R1 tylko jedna kamera rozstrzyga o widoczności po końcowym ustawieniu jej pozycji.
+        if (panorama && panorama.isActiveAndEnabled)
+        {
+            panorama.salaR1 = this;
+            return;
+        }
+        bool w = Zawiera(kam.transform.position);
         if (!trawa && Time.unscaledTime > szukaj) { szukaj = Time.unscaledTime + 2f; trawa = FindAnyObjectByType<BraxClaudeTrawa>(); }
         if (w)
         {

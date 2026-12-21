@@ -6,7 +6,7 @@ using UnityEngine;
 //  • GŁÓWNE: WRÓĆ, USTAWIENIA, MAPA, ZGŁOŚ (zrzut + pozycja), UTKNĄŁEM (najbliższy chodnik), TRYB ZDJĘĆ (bez interfejsu
 //    do dotknięcia), TEST, AUTORZY (licencje CC BY — musi zostać dostępne);
 //  • USTAWIENIA: głośność muzyki i efektów osobno, czułość kamery, rozmiar przycisków (małe / średnie / duże), jakość grafiki
-//    (niska / średnia / wysoka — domyślnie automatycznie wg telefonu, wybór ręczny zapamiętany), język (polski / English);
+//    (niska / średnia / wysoka — R1 zaczyna na niskiej, w innych rejonach działa profil telefonu), język (polski / English);
 //  • TEST: licznik kl./s i pamięci, teleport do miejsc (BraxMiejscaTestowe), pora dnia i pogoda — „wkrótce” (bez logiki),
 //    start rejonu od nowa. W wersji „do ludzi” ukryć: PokazTest = false.
 //  • MAPA i AUTORZY — przeniesione z dawnego menu (bez zmian działania).
@@ -353,6 +353,7 @@ public sealed class BraxMenuGry
     }
     string NotaGrafiki()
     {
+        if (BraxGrafika.StartR1) return BraxTeksty.T("ust.start_r1");
         int klucz = (int)BraxGrafika.Aktualny * 100 + (BraxGrafika.Reczny ? 10 : 0) + BraxTeksty.Wersja % 10;
         if (klucz != notaKlucz)
         {

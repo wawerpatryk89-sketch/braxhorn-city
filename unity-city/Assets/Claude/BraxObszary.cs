@@ -42,6 +42,21 @@ public sealed class BraxObszary : MonoBehaviour
         [NonSerialized] public float doGracza2; // prognoza ruchu nie jest wyjątkiem od limitu pamięci
         public bool BliskoGracza => doGracza2 <= BliskoZawsze * BliskoZawsze;
         [NonSerialized] public int dostepny;             // 0 = nie sprawdzono, 1 = scena jest w paczce, −1 = nie ma
+        // Wyznacz raz dla scen z generatora i dla wcześniej zapisanych światów R1.
+        // Pełny odcinek Portowej ma 166,5 jednostki. Nie zmieniamy granic ani kolizji.
+        public bool Portowa { get; private set; }
+        public void PrzygotujWidok()
+        {
+            if (wnetrze || OdRazu || string.IsNullOrEmpty(scena)) return;
+            bool kwadrat = scena.StartsWith("BraxhornCity_K_x", StringComparison.Ordinal);
+            bool budynek = scena.StartsWith("BraxhornCity_KB_", StringComparison.Ordinal);
+            if (!kwadrat && !budynek && scena != "BraxhornCity_Nabrzeze") return;
+            Portowa = scena == "BraxhornCity_K_x0_z0" || scena == "BraxhornCity_K_x-1_z0" ||
+                      scena == "BraxhornCity_Nabrzeze" || (budynek &&
+                      granice.min.x <= 67f && granice.max.x >= -105f && granice.min.z <= 37.5f && granice.max.z >= 19f);
+            wczytaj = Mathf.Max(wczytaj, Portowa ? 200f : 150f);
+            zwolnij = Mathf.Max(zwolnij, wczytaj + ZapasZwolnienia);
+        }
         public bool OdRazu => wczytaj >= OdStartu;
         public bool NaStale => zwolnij >= Nigdy;
         public bool Ciezki => kosztMb >= CiezkiMb;
@@ -60,7 +75,7 @@ public sealed class BraxObszary : MonoBehaviour
 
     public Obszar[] obszary = Array.Empty<Obszar>();
     // 9.12 (właściciel 22:18–22:19: „najpierw się ładuje mieszkanie Braxa z klatką… przed wyjściem część znowu”): start gry
-    // w mieszkaniu (scena główna). W mieszkaniu nic się nie doczytuje; na klatce schodowej rusza czytanie ulicy i okolicy.
+    // w mieszkaniu (scena główna). Widok Portowej ma osobny priorytet, wnętrza sklepów czekają na podejście.
     public Bounds startWnetrze, startKlatka;
     public static int Laduje { get; private set; }
     /// <summary>true, gdy okolica startu jest wczytana (czarna plansza zdjęta)</summary>
@@ -89,7 +104,10 @@ public sealed class BraxObszary : MonoBehaviour
     {
         foreach (var o in obszary)
             if (o != null && !string.IsNullOrEmpty(o.scena))
+            {
+                o.PrzygotujWidok();
                 o.wczytany = SceneManager.GetSceneByName(o.scena).isLoaded;
+            }
         BudzetMb = Mathf.Clamp(SystemInfo.systemMemorySize * BudzetLicznik / BudzetMianownik, 1200, 3600);
         startOd = Time.realtimeSinceStartup;
         if (BraxStartTest.Wylaczony("obszary")) { start = false; Gotowe = true; return; }
@@ -178,6 +196,18 @@ public sealed class BraxObszary : MonoBehaviour
         return d2;
     }
 
+    // Przed odsłonięciem mieszkania: własny kwadrat i najbliższe fasady po drugiej stronie
+    // ulicy. Port i dalsza część ulicy doczytują się już w tle. Pod presją pamięci
+    // od początku widać kopię, bez blokowania startu i bez wyjątku od budżetu dla widoku.
+    float ZasiegWidoku(Obszar o, bool wMieszkaniu, bool pelno, long mem)
+    {
+        float zasieg = wMieszkaniu ? (start ? -1f : .01f) : start ? Mathf.Min(o.Wczytaj, StartPromien) : o.Wczytaj;
+        if (!wMieszkaniu || !o.Portowa) return zasieg;
+        if (pelno || mem + o.kosztMb > BudzetMb) return -1f;
+        if (!start) return o.Wczytaj;
+        return o.Ciezki || o.scena == "BraxhornCity_Nabrzeze" ? -1f : Mathf.Min(o.Wczytaj, StartPromien);
+    }
+
     void Update()
     {
         if (BraxStartTest.Wylaczony("obszary")) return;   // test miasta (ekran startowy): bez doczytywania
@@ -230,13 +260,7 @@ public sealed class BraxObszary : MonoBehaviour
             if (!o.wnetrze) d2 = DystansNaTrasie(o.granice, trasa, dlugoscTrasy, d2);
             if (cam) d2 = Mathf.Min(d2, o.granice.SqrDistance(cam.transform.position));
             o.odleglosc = Mathf.Sqrt(d2);
-            // obszar „od startu” (Osiedle): zawsze potrzebny, ale w tle — za planszą tylko wtedy, gdy gracz jest tuż przy nim
-            // 10.12 (właściciel 21:27: mieszkanie „rozjebane… nie można z niego wyjść”; pomiar APK 0a912b9): w mieszkaniu nie czytało
-            // się NIC, więc za oknami stała kopia z daleka własnego budynku i ulicy (bryły w komórkach ok. 1 m — z 2 m wyglądają jak
-            // gruz), a przy wyjściu gracz stał, aż wczyta się cały kwadrat. Start zostaje szybki (za planszą nadal nic), ale zaraz po
-            // nim obszary, W KTÓRYCH gracz stoi (budynek mieszkania i jego kwadrat), czytają się w tle — podłoga mieszkania jest
-            // w scenie głównej, więc gracz chodzi normalnie. Zanim zejdzie po klatce, ulica już jest.
-            float zasieg = wMieszkaniu ? (start ? -1f : .01f) : start ? Mathf.Min(o.Wczytaj, StartPromien) : o.Wczytaj;
+            float zasieg = ZasiegWidoku(o, wMieszkaniu, pelno, mem);
             if (!o.wczytany && o.odleglosc < zasieg && Dostepny(o) && !WstrzymajWnetrze(o, p)
                 && !WstrzymajCiezki(o, p))
             {
@@ -323,7 +347,7 @@ public sealed class BraxObszary : MonoBehaviour
 
         if (start)
         {
-            if (startRazem == 0) foreach (var o in obszary) if (o != null && !o.wczytany && o.odleglosc < Mathf.Min(o.Wczytaj, StartPromien) && Dostepny(o)) startRazem++;
+            if (startRazem == 0) foreach (var o in obszary) if (o != null && !o.wczytany && o.odleglosc < ZasiegWidoku(o, wMieszkaniu, pelno, mem) && Dostepny(o)) startRazem++;
             if (doWczytania == null) { KoniecStartu("okolica wczytana"); return; }
         }
         // sprzątanie należne po kroku pamięci idzie przed następnym wczytaniem: zwolniona pamięć jest naprawdę wolna
