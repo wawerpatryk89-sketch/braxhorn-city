@@ -1,0 +1,23 @@
+{
+  "source": "BRAXHORN_FALA_3D.zip • drugi Beach Bar, COL oraz LOD1",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Braxhorn/BarFala/COL.glb": "acac526c008ed01130222e087df144995dcf9ec45716a4389b3160eb5170b99e",
+    "Assets/Braxhorn/BarFala/Fala.glb": "3330e928c975adf36d5b86296d35e7f69c20464d596321c866c61c972c0d1cea",
+    "Assets/Braxhorn/BarFala/LOD1.glb": "537cd23a0f8ad2d13215c629cee12a1852d5f6ad4ad6a3257e6650c38bd48239"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "size": 2880000,
+      "sha256": "dc2bde4bcf731f12b6509ba9581ee6abc5a13df68b4ef926d6819f33c90d8d45"
+    },
+    {
+      "name": "part-001.cms",
+      "size": 1008304,
+      "sha256": "d0e5a65b8087a7df61d7e8cc02fe60077f7694d91321654c5eb76ceeffbad3b2"
+    }
+  ],
+  "tarSha256": "31022b89105ffc59ec4b72e3340a999a0b090c27c2bbf0aaed880da38f27e62e",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

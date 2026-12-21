@@ -135,6 +135,7 @@ public static class BraxChampionsBuildings
         BraxChampionsPostep.Krok("postacie: chodzące po promenadzie",()=>BraxChampionsPostacie.Generate());
         // Owner 12.11 02:25-02:37: BRAXHORN NUTRITION posters with his two friends - G1 SPORT ARENA, promenade, E1
         BraxChampionsPostep.Krok("plakaty BRAXHORN NUTRITION",()=>BraxChampionsPlakaty.Generate());
+        BraxChampionsPostep.Krok("FALA – drugi beach bar",BraxBarFala.Zbuduj,true);
         BraxChampionsPostep.Krok("Panorama V2 na promenadzie",BraxNabrzezeMM127.Panorama,true);
         // 12.11 owner (02:47-02:56): AQUAPARK BRAXHORN on the old P1 lot - lagoon, the slide tower with rides, kids, SPA
         BraxChampionsPostep.Krok("aquapark BRAXHORN",()=>BraxChampionsAquapark.Generate(),true);

@@ -1,6 +1,6 @@
 # Miasto Mistrzów • wznowienie MM127
 
-Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od drugiego baru FALA. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
+Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od głosu Luki i obsady promenady. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
 
 ## Co jest zapisane w repozytorium
 
@@ -20,11 +20,12 @@ Wawer Nieruchomości ma dwa osobne biura. Wawer_Promenada.blend zawiera Monikę,
 
 Obsada pawilonów obejmuje tylko Maksa w K01 i Lenę w K02. Klipy i audio pochodzą z K01_Maks.blend oraz MM127_K02_Lena.zip. Cena espresso to 9 zł, cappuccino 12 zł, dwóch gałek 14 zł i gofra z owocami 19 zł według cennika projektu. Wybór wywołuje jedną sekwencję. Opłata z portfela następuje przy odbiorze. Sprawdzić ręce, produkty, synchronizację głosu i mimikę w grze. Eksport glTF nie gwarantuje przeniesienia modyfikatorów Shrinkwrap opuszków Leny.
 
+Drugi bar plażowy FALA ma własny model GLB, wersję LOD1 i osobną geometrię COL z BRAXHORN_FALA_3D.zip. Punkt odniesienia (318.6, 0.20711, −133). Pierwszy Beach Bar i lokal E1 pozostają niezależne.
+
 ## Otwarte wdrożenia oryginałów
 
 | Kolejność | Źródło i miejsce | Co pozostało |
 |---|---|---|
-| 4 | BRAXHORN_FALA_3D.zip, 29_Promenada_FALA.blend | Lokalny model drugiego baru wraz z LOD i kolizjami. Położenie Unity (318.60, 0.20711, −133). Zachować pierwszy Beach Bar i E1. |
 | 5 | 35_Stacja_Z330.blend, BRAXHORN_Stacja_V5.blend, BRAXHORN_Stacja_WAV_V3.zip | Sprawdzić zgodność z pakietem Unity stacji, stanowiska obsługi, animacje i głosy, kasę, tankowanie i myjnię. Położenie Unity (330.97222, 0.12211, 449.17221). Zachować oba wjazdy. |
 | 6 | BRAXHORN_Wlewy_16_V3.zip i BRAXHORN_P4_Eksport.zip | Porównać 16 pojazdów z mapowaniem wlewów i sprawdzić wolne miejsca P4 przy X400. Nie zastępować aut innych wykonawców bez porównania wersji. |
 
