@@ -1,0 +1,22 @@
+{
+ "source": "MM127 V10 • 31_Aquapark.blend • widok z dala, hala i grupy zieleni",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER",
+ "tarSha256": "273483b573b74e00777d20694344caf472e7955d5086816558a89caf46ef8c25",
+ "cmsSha256": "1cf7dcf14fb0bf960f01514e9874d7a14d2d56347159aaa3477c950eb9671070",
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "fc82a8a836f5f09038cb588a192e6b5f4dd0d2bcd536432b5ede33103f9273ef"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 7697,
+   "sha256": "442ad4e1aa472f53b918dadb680e5d780494e2ee793206467144ac33f233ce9a"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/AquaWidok/Widok.bytes": "41b0309b328aebb9133519401ad05e4a529166ff304fa3caf0a920d7ed2b5d74"
+ }
+}

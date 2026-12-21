@@ -10,28 +10,49 @@ namespace UnityEngine
 {
     public class Object { public static implicit operator bool(Object o) => o != null; }
     public class Transform : Object { public Vector3 position; public Transform parent; }
-    public class GameObject : Object { public Scene scene; }
+    public class GameObject : Object
+    {
+        public Scene scene;
+        public GameObject(string name="") {}
+        public T AddComponent<T>() where T:new() => new T();
+    }
     public class MonoBehaviour : Object
     {
         public Transform transform = new Transform();
         public GameObject gameObject = new GameObject();
         public static BraxGymPlayer player;
+        public bool isActiveAndEnabled = true;
+        public object component;
+        public T GetComponent<T>() where T:class => component as T;
+        public bool TryGetComponent<T>(out T target) where T:class { target=component as T; return target!=null; }
+        protected static T[] FindObjectsByType<T>(FindObjectsSortMode mode) => Array.Empty<T>();
+        protected static void DontDestroyOnLoad(GameObject g) {}
         protected static T FindAnyObjectByType<T>() where T : class => player as T;
         protected static void StartCoroutine(IEnumerator it)
         {
             while (it.MoveNext()) if (it.Current is IEnumerator next) StartCoroutine(next);
         }
     }
-    public class Renderer : Object { public bool enabled = true; }
-    public class Camera : MonoBehaviour { public static Camera main = new Camera(); }
+    public class Renderer : Object { public bool enabled = true, forceRenderingOff; }
+    public class Camera : MonoBehaviour
+    {
+        public static Camera main = new Camera();
+        public static Camera[] allCameras = new[]{main};
+        public object targetTexture;
+        public float fieldOfView=55f, farClipPlane=220f;
+        public int pixelHeight=1080;
+    }
     public class Texture { public static ulong currentTextureMemory; }
     public class Texture2D { public static Texture2D whiteTexture; }
-    public static class SystemInfo { public static int systemMemorySize = 7393; }
+    public static class SystemInfo { public static int systemMemorySize = 7393; public static string deviceModel="g86",graphicsDeviceName=""; }
     public enum ThreadPriority { High, BelowNormal }
     public static class Application
     {
         public static ThreadPriority backgroundLoadingPriority;
         public static Action lowMemory;
+        public static int targetFrameRate;
+        public static bool isMobilePlatform = true;
+        public static string identifier;
     }
     public static class Time
     {
@@ -54,12 +75,14 @@ namespace UnityEngine
         public static Vector3 operator -(Vector3 a,Vector3 b)=>new Vector3(a.x-b.x,a.z-b.z);
         public static Vector3 operator *(Vector3 a,float b)=>new Vector3(a.x*b,a.z*b);
         public static Vector3 operator /(Vector3 a,float b)=>new Vector3(a.x/b,a.z/b);
+        public static float Dot(Vector3 a,Vector3 b)=>a.x*b.x+a.z*b.z;
         public static Vector3 Lerp(Vector3 a,Vector3 b,float t)=>a+(b-a)*t;
     }
     public struct Bounds
     {
         public Vector3 center;
         public float half, hz;
+        public Vector3 size=>new Vector3(2*half,2*hz);
         public bool Contains(Vector3 p)=>SqrDistance(p)==0;
         public float SqrDistance(Vector3 p){
             var d=p-center;
@@ -68,6 +91,8 @@ namespace UnityEngine
     }
     public static class Mathf
     {
+        public static int Abs(int x)=>Math.Abs(x);
+        public static float Clamp01(float a) => Math.Clamp(a,0f,1f);
         public static int Clamp(int n,int a,int b) => Math.Clamp(n,a,b);
         public static float Min(float a,float b) => Math.Min(a,b);
         public static int Min(int a,int b) => Math.Min(a,b);
@@ -91,7 +116,7 @@ namespace UnityEngine
     public enum FontStyle { Bold }
     public class Color { public static Color black, white; }
     public class Rect { public Rect(float a,float b,float c,float d) {} }
-    public static class Screen { public static int width,height; }
+    public static class Screen { public static int width,height; public static void SetResolution(int w,int h,bool full){width=w;height=h;} }
     public class GUI
     {
         public static int depth;
@@ -129,7 +154,7 @@ namespace UnityEngine.SceneManagement
     }
 }
 public class BraxGymPlayer : MonoBehaviour { public Renderer body = new Renderer(); public bool vessel; }
-public static class BraxStartLog { public static List<string> lines = new List<string>(); public static void Etap(string s,bool b) { lines.Add(s); } }
+public static class BraxStartLog { public static List<string> lines = new List<string>(); public static void Etap(string s,bool b=true) { lines.Add(s); } }
 public static class BraxContent
 {
     public static List<string> actions = new List<string>();

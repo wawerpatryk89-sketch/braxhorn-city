@@ -432,7 +432,7 @@ public sealed class BraxChampionsMeshBatch
                 if (mn.TryGetValue(k, out var lo)) { mn[k] = Vector3.Min(lo, p.v[i]); mx[k] = Vector3.Max(mx[k], p.v[i]); }
                 else { mn[k] = p.v[i]; mx[k] = p.v[i]; }
             }
-            var duze = new List<int>(); var grupy = new Dictionary<(int cls, int cx, int cz), List<int>>();
+            var duze = new List<int>(); var grupy = new Dictionary<(int cls, int cx, int cz, int cy), List<int>>();
             var policzone = new HashSet<int>();
             for (int j = 0; j + 2 < p.t.Count; j += 3)
             {
@@ -440,7 +440,7 @@ public sealed class BraxChampionsMeshBatch
                 if (e >= Maly) { duze.Add(j); continue; }
                 int cls = e < Drobny ? 2 : 1; float cell = cls == 2 ? KomorkaDrobna : KomorkaMala;
                 var c0 = (mn[k] + mx[k]) * .5f;
-                var key = (cls, Mathf.FloorToInt(c0.x / cell), Mathf.FloorToInt(c0.z / cell));
+                var key = (cls, Mathf.FloorToInt(c0.x / cell), Mathf.FloorToInt(c0.z / cell), Mathf.FloorToInt(c0.y / cell));
                 if (!grupy.TryGetValue(key, out var l)) { l = new List<int>(); grupy[key] = l; }
                 l.Add(j); if (policzone.Add(k)) SplitPieces++;
             }
@@ -448,7 +448,7 @@ public sealed class BraxChampionsMeshBatch
             foreach (var e in grupy)
             {
                 int layer = e.Key.cls == 2 ? BraxChampionsWydajnosc.WarstwaDrobne : BraxChampionsWydajnosc.WarstwaMale;
-                Emit(g, name + " | " + m.name + (e.Key.cls == 2 ? " | drobne " : " | małe ") + e.Key.cx + "_" + e.Key.cz, m, p, e.Value, u,
+                Emit(g, name + " | " + m.name + (e.Key.cls == 2 ? " | drobne " : " | małe ") + e.Key.cx + "_" + e.Key.cz + "_" + e.Key.cy, m, p, e.Value, u,
                      shadows && e.Key.cls == 1, assetFolder, layer);
                 SplitRenderers++;
             }
@@ -477,6 +477,7 @@ public sealed class BraxChampionsMeshBatch
         var v = new Vector3[V.Count]; for (int i = 0; i < v.Length; i++) v[i] = V[i] * u;
         var mesh = new Mesh { name = name, indexFormat = v.Length > 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
         mesh.vertices = v; mesh.uv = U.ToArray(); mesh.triangles = T.ToArray();
+        mesh.RecalculateUVDistributionMetrics();
         mesh.normals = N.ToArray(); mesh.RecalculateTangents(); mesh.RecalculateBounds();       // smooth on rounded parts
         mesh = Save(mesh, assetFolder + "/batch_" + (saved++).ToString("D4") + ".asset");
         var o = new GameObject(name); o.transform.SetParent(g, false);

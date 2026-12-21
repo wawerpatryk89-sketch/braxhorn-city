@@ -176,7 +176,7 @@ public sealed class BraxStart : MonoBehaviour
     void EkranBezObrazu(bool przyciski)
     {
         bool en = BraxTeksty.Aktualny == BraxTeksty.Jezyk.EN;
-        string grafika = (en ? "GRAPHICS: " : "GRAFIKA: ") + NazwaGrafiki(en) + (BraxGrafika.Reczny ? "" : en ? " (auto)" : " (automatycznie)");
+        string grafika = (en ? "GRAPHICS: " : "GRAFIKA: ") + NazwaGrafiki(en) + (BraxGrafika.Reczny || BraxGrafika.Mistrzowie ? "" : en ? " (auto)" : " (automatycznie)");
         BraxEkranWczytywania.Rysuj(postep, grafika, podtytul, "", "", false, false);
         if (!przyciski) return;
         float H = Screen.height, W = Screen.width, bh = Mathf.Round(H * .1f), bw = Mathf.Min(W * .28f, H * .55f), gap = bh * .4f;

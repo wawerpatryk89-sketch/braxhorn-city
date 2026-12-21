@@ -11,6 +11,14 @@ public sealed class BraxWidocznoscWnetrza : MonoBehaviour
 {
     public Bounds[] strefy = new Bounds[0];
     public string nazwa = "wnętrze";
+    // Ustawiane tylko przez podział scen MM. Identyfikator nie wiąże dwóch scen.
+    public string skanMM;
+    void OnDisable()
+    {
+        if (string.IsNullOrEmpty(skanMM)) return;
+        stan = -1;
+        BraxChampionsObszarZDaleka.Strefa(skanMM, false);
+    }
 
     readonly List<Renderer> rendery = new List<Renderer>();
     readonly List<Light> lampy = new List<Light>();
@@ -53,6 +61,7 @@ public sealed class BraxWidocznoscWnetrza : MonoBehaviour
         stan = s;
         foreach (var r in rendery) if (r) r.enabled = w;
         foreach (var l in lampy) if (l) l.enabled = w;
+        if (!string.IsNullOrEmpty(skanMM)) BraxChampionsObszarZDaleka.Strefa(skanMM, w);
         Debug.Log("BRAXHORN_WNETRZE " + nazwa + (w ? " rysowane" : " ukryte (kamera daleko)"));
     }
 }

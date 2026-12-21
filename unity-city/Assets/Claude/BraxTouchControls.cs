@@ -131,7 +131,7 @@ public sealed class BraxTouchControls : MonoBehaviour
                   " · ekran " + Screen.width + "×" + Screen.height + " (bezpieczny " + Mathf.RoundToInt(sa.x) + "," + Mathf.RoundToInt(sa.y) + " " + Mathf.RoundToInt(sa.width) + "×" + Mathf.RoundToInt(sa.height) + ")" +
                   " · język " + BraxTeksty.Aktualny + " · przyciski " + BraxUstawienia.NazwaPrzyciskow + " ×" + BraxUstawienia.SkalaPrzyciskow.ToString("0.00") +
                   " · czułość " + BraxUstawienia.Czulosc.ToString("0.0") + " · muzyka " + Mathf.RoundToInt(BraxUstawienia.Muzyka * 100) + "% · efekty " + Mathf.RoundToInt(BraxUstawienia.Efekty * 100) + "%" +
-                  " · grafika " + BraxGrafika.Nazwy[(int)BraxGrafika.Aktualny] + (BraxGrafika.Reczny ? " (ręcznie)" : " (auto: " + BraxProfilTelefonu.Powod + ")") +
+                  " · grafika " + BraxGrafika.Nazwy[(int)BraxGrafika.Aktualny] + (BraxGrafika.Reczny ? " (ręcznie)" : " (" + BraxGrafika.PowodStartu + ")") +
                   " · kamera: za plecami po " + BraxGymPlayer.AutoCameraDelay + " s, near ≥ " + BraxClaudeKamera.MinBlisko +
                   " · drzwi " + BraxCityDoor.All.Count + " (same się zamykają po " + BraxCityDoor.ZamykanieS + " s)" +
                   " · miejsca teleportu " + miejsc + " · menu: WRÓĆ, USTAWIENIA, MAPA, ZGŁOŚ, UTKNĄŁEM, TRYB ZDJĘĆ, TEST, AUTORZY");

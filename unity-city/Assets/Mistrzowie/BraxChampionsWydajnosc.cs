@@ -14,7 +14,7 @@ using UnityEngine;
 //    salon wall of mirrors shows the room in every one of them, not the dark backing. A mirror in view that has never
 //    rendered is woken for a quarter of a second (two at a time) to take its picture. At most 40 copies (the farthest let go).
 //  - SMALL THINGS: layers 20 / 21 (set at build time on objects under 4 m / 1.2 m, BraxChampionsExplorer) are drawn to
-//    260 / 90 world units, a sphere round the camera; buildings, ground, trees and the horizon keep the full view.
+//    at least 260 / 90 world units, a sphere round the camera; buildings, ground, trees and the horizon keep the full view.
 [DisallowMultipleComponent]
 public sealed class BraxChampionsWydajnosc : MonoBehaviour
 {
@@ -32,7 +32,8 @@ public sealed class BraxChampionsWydajnosc : MonoBehaviour
     static readonly int TexId = Shader.PropertyToID("_ReflectionTex"), MacId = Shader.PropertyToID("_ReflectionTextureMatrix"),
         GotoweId = Shader.PropertyToID("_ReflectionReady"), PlaszczyznaId = Shader.PropertyToID("_MirrorPlane");
     Camera kameraWarstw;
-    float nastepneWarstwy;
+    float nastepneWarstwy, ostatniKat;
+    int ostatniePiksele;
     float nastepneLampy, nastepneLustra; int kursor;
     static readonly RaycastHit[] trafienia = new RaycastHit[16];
 
@@ -79,12 +80,19 @@ public sealed class BraxChampionsWydajnosc : MonoBehaviour
     {
         // Unity returns a new 32-element array. Check immediately on a new camera,
         // then periodically for graphics overrides, without allocating every frame.
-        if (kamera == kameraWarstw && kamera.layerCullSpherical && Time.unscaledTime < nastepneWarstwy) return;
+        int piksele = kamera.pixelHeight;
+        float kat = kamera.orthographic ? 0f : kamera.fieldOfView;
+        if (kamera == kameraWarstw && kamera.layerCullSpherical && Time.unscaledTime < nastepneWarstwy
+            && piksele == ostatniePiksele && kat == ostatniKat) return;
         kameraWarstw = kamera;
+        ostatniKat = kat; ostatniePiksele = piksele;
         nastepneWarstwy = Time.unscaledTime + .5f;
+        float skala = BraxChampionsZasiegWidzenia.SkalaDetalu(piksele, kat);
+        float male = kat == 0f ? 0f : Mathf.Min(kamera.farClipPlane, ZasiegMale * skala);
+        float drobne = kat == 0f ? 0f : Mathf.Min(kamera.farClipPlane, ZasiegDrobne * skala);
         var d = kamera.layerCullDistances;
-        if (d[WarstwaMale] == ZasiegMale && d[WarstwaDrobne] == ZasiegDrobne && kamera.layerCullSpherical) return;
-        d[WarstwaMale] = ZasiegMale; d[WarstwaDrobne] = ZasiegDrobne;
+        if (d[WarstwaMale] == male && d[WarstwaDrobne] == drobne && kamera.layerCullSpherical) return;
+        d[WarstwaMale] = male; d[WarstwaDrobne] = drobne;
         kamera.layerCullDistances = d; kamera.layerCullSpherical = true;
     }
 

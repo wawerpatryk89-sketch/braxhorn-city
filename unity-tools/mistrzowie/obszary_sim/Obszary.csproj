@@ -8,5 +8,9 @@
   <ItemGroup>
     <Compile Include="../../../unity-city/Assets/Mistrzowie/BraxChampionsObszary.cs" />
     <Compile Include="../../../unity-city/Assets/Mistrzowie/BraxChampionsObszarZDaleka.cs" />
+    <Compile Include="../../../unity-city/Assets/Mistrzowie/BraxChampionsWidokStref.cs" />
+    <Compile Include="../../../unity-city/Assets/Mistrzowie/BraxChampionsZasiegWidzenia.cs" />
+    <Compile Include="../../../unity-city/Assets/Claude/BraxGrafika.cs" />
+    <Compile Include="../../../unity-city/Assets/Claude/BraxProfilTelefonu.cs" />
   </ItemGroup>
 </Project>

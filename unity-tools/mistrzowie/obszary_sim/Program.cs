@@ -128,7 +128,87 @@ static class Program
         Frame(80);
         Check(SceneManager.loaded.Contains(Aqua), "physical approach after eviction");
         Drive();
+        Graphics();
+        Streamer.TrybNiski(true);
+        Drive();
         return errors==0 ? 0 : 1;
+    }
+
+    static void Graphics()
+    {
+        var camera = Camera.main;
+        var marker = new BraxChampionsZasiegWidzenia { component=camera };
+        camera.component=marker;
+        var mirror = new Camera { targetTexture=new object(), farClipPlane=77 };
+        Camera.allCameras=new[]{camera,mirror};
+        Application.identifier="com.braxhorn.mistrzowie";
+        foreach (int previous in new[]{-1,0,1,2})
+        {
+            PlayerPrefs.saved=previous;
+            var graphics=new BraxGrafika();
+            typeof(BraxGrafika).GetField("inst", BindingFlags.Static|BindingFlags.NonPublic).SetValue(null,graphics);
+            Call(graphics,"Awake");
+            Check(BraxGrafika.Aktualny==BraxGrafika.Tryb.Niska && !BraxGrafika.Reczny && Streamer.BudzetMb==1848 &&
+                QualitySettings.globalTextureMipmapLimit==0 && QualitySettings.lodBias==1f &&
+                Application.targetFrameRate==30 && camera.farClipPlane==18000 && mirror.farClipPlane==77,
+                "MM cold start and horizon with preference "+previous);
+            BraxGrafika.Ustaw(BraxGrafika.Tryb.Wysoka);
+            SceneManager.sceneLoaded?.Invoke(new Scene(Gallery),LoadSceneMode.Additive);
+            Call(graphics,"LateUpdate");
+            Check(BraxGrafika.Aktualny==BraxGrafika.Tryb.Wysoka && PlayerPrefs.saved==previous &&
+                camera.farClipPlane==18000 && Streamer.BudzetMb==7393/3, "manual session selection "+previous);
+            Call(graphics,"OnDestroy");
+        }
+        Application.identifier="inny";
+        var other=new BraxGrafika(); Call(other,"Awake");
+        Check(BraxGrafika.Aktualny==BraxGrafika.Tryb.Wysoka && BraxGrafika.Reczny,"other apps keep saved profile");
+        Call(other,"OnDestroy");
+        Check(BraxChampionsZasiegWidzenia.SkalaDetalu(1080,55)==1 &&
+            BraxChampionsZasiegWidzenia.SkalaDetalu(720,70)==1 &&
+            BraxChampionsZasiegWidzenia.SkalaDetalu(2160,55)==2 &&
+            BraxChampionsZasiegWidzenia.SkalaDetalu(1080,25)>2, "projection and minimum cut distances");
+        Streamer.TrybNiski(true);
+        const string casino="Mistrzowie_T11_Kasyno_Wnetrze";
+        var room=Zone(casino,100,40); room.wnetrze=true; room.wczytaj=30; room.wejscia=new[]{new Vector3(75)};
+        BeginTrip(2065,room);
+        var proxy=new Renderer();
+        var view=new BraxChampionsObszarZDaleka {scena=casino,renderery=new[]{proxy}};
+        Call(view,"OnEnable");
+        for(int i=0;i<12;i++) Frame(53);
+        Check(proxy.enabled && !room.wczytany, "casino glass has a scan under memory pressure");
+        Profiler.mb=900; Frame(53); Frame(53);
+        Check(!proxy.enabled && room.wczytany && room.odGracza>30, "door opens load window before the furniture bounds");
+        Frame(500); Frame(500);
+        Check(proxy.enabled && !room.wczytany, "interior scan returns on unload");
+        Call(view,"OnDisable");
+        view.strefa="A1_seats";
+        Call(view,"OnEnable");
+        Frame(100); Frame(100); Frame(100);
+        Check(room.wczytany && proxy.enabled,"loaded building with hidden stands retains scan");
+        BraxChampionsObszarZDaleka.Strefa(view.strefa,true);
+        Check(!proxy.enabled,"visible seats replace the scan");
+        BraxChampionsObszarZDaleka.Strefa(view.strefa,false);
+        Check(proxy.enabled,"scan comes back in same tick when the stands hide");
+        Call(view,"OnDisable");
+        var hall = new BraxChampionsWidokStref.Grupa { hala=true, skan=new Renderer(),
+            oryginal=new[]{new Renderer()}, granice=new Bounds{center=new Vector3(100),half=10} };
+        var aqua = new BraxChampionsWidokStref { grupy=new[]{hall}, drzwi=new[]{new Vector3(78)} };
+        void Step(float x)
+        {
+            Time.unscaledTime+=.2f;
+            camera.transform.position=MonoBehaviour.player.transform.position=new Vector3(x);
+            Call(aqua,"LateUpdate");
+        }
+        Step(0);
+        Check(hall.oryginal[0].forceRenderingOff && !hall.skan.forceRenderingOff,"distant aquatic hall scan");
+        Step(50);
+        Check(!hall.oryginal[0].forceRenderingOff && hall.skan.forceRenderingOff,"full hall before door");
+        Step(42);
+        Check(hall.skan.forceRenderingOff,"hysteresis across threshold");
+        Step(30);
+        Check(!hall.skan.forceRenderingOff && hall.oryginal[0].forceRenderingOff,"return to scan after exit");
+        Call(aqua,"OnDisable");
+        Check(!hall.oryginal[0].forceRenderingOff && hall.skan.forceRenderingOff,"controller release restores original");
     }
 
     // Nominal lots in the generators, horizontal movement only. The old G1 bundle

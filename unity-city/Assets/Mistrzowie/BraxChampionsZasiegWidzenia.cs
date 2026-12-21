@@ -1,11 +1,6 @@
 using UnityEngine;
 
-// Owner 10.11 09:06-09:07: "nie poprawiłeś tego, jak te budynki się pokazują, jak się do nich zbliżasz ... stały problem".
-// Cause: BraxGrafika (the game's three graphics modes, shared by every region) cuts each camera's view at 220 / 420 / 700
-// world units on a phone (~170 / 325 / 540 m). Miasto Mistrzów is 1.2 x 1.5 km: the arena, towers, hotels, apartments and
-// palms further away than that were simply not drawn and appeared at once while coming closer. The LOD changes could not
-// fix it. This keeps the REGION camera's view over the whole region (2500 units ~ 1.93 km = the region diagonal); distant
-// buildings are drawn with their own low LOD. Only on the region camera: other regions keep BraxGrafika's distance.
+// Tylko kamera gracza MM. Warstwy małych przedmiotów mają osobne zasięgi.
 [DisallowMultipleComponent]
 [RequireComponent(typeof(Camera))]
 public sealed class BraxChampionsZasiegWidzenia : MonoBehaviour
@@ -16,16 +11,36 @@ public sealed class BraxChampionsZasiegWidzenia : MonoBehaviour
     Camera kamera;
     bool zgloszone;
 
-    void Awake() { kamera = GetComponent<Camera>(); }
-
-    // LateUpdate: after BraxGrafika applies a mode (scene load, MENU change), before the frame is drawn.
-    void LateUpdate()
+    // Zachowaj minimalne zasięgi projektu. Przy powiększeniu albo większym ekranie
+    // zachowaj liczbę pikseli przy odcięciu jak przy kamerze 55° i obrazie 1080p.
+    public static float SkalaDetalu(int wysokosc, float kat)
     {
+        if (wysokosc <= 0 || !(kat > 0f && kat < 180f)) return 1f;
+        double rad = System.Math.PI / 360.0;
+        return Mathf.Max(1f, (float)(wysokosc / 1080.0 * System.Math.Tan(55 * rad) / System.Math.Tan(kat * rad)));
+    }
+
+    public static void TeksturyNaStart()
+    {
+        // Parametry bazowe projektu, również gdy Android uruchomi inny poziom jakości Unity.
+        QualitySettings.streamingMipmapsActive = true;
+        QualitySettings.streamingMipmapsMaxLevelReduction = 2;
+        QualitySettings.streamingMipmapsMemoryBudget = SystemInfo.systemMemorySize >= 6000 ? 768 : 640;
+        QualitySettings.maximumLODLevel = 0;
+    }
+
+    void Awake() { kamera = GetComponent<Camera>(); Zastosuj(); }
+    void LateUpdate() => Zastosuj();
+    void OnPreCull() => Zastosuj();
+
+    public void Zastosuj()
+    {
+        if (!kamera) kamera = GetComponent<Camera>();
         if (!kamera || kamera.farClipPlane >= zasieg) return;
         if (!zgloszone)
         {
             zgloszone = true;
-            Debug.Log("A1_VIEW_DISTANCE region keeps " + zasieg.ToString("F0") + " (graphics mode set " + kamera.farClipPlane.ToString("F0") + ")");
+            Debug.Log("A1_VIEW_DISTANCE " + kamera.farClipPlane.ToString("F0") + " -> " + zasieg.ToString("F0"));
         }
         kamera.farClipPlane = zasieg;
     }

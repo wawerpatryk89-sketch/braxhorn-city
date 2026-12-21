@@ -7,6 +7,7 @@ import tempfile
 from install_owner_media import PACKS, open_pack, sha256
 
 PACKAGES = {
+    'braxhorn-mistrzowie-aquawidok-20261221': ('Assets/Braxhorn/AquaWidok/',),
     'braxhorn-mistrzowie-wlewyv3-20261221': ('Assets/Braxhorn/WlewyV3/',),
     'braxhorn-mistrzowie-wiezev10-20261221': ('Assets/Braxhorn/WiezeV10/',),
     'braxhorn-mistrzowie-deby-20261221': ('Assets/Braxhorn/DebyMM/',),

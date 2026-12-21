@@ -354,7 +354,10 @@ public static class BraxChampionsExplorer
         foreach (var r in All<MeshRenderer>(scene))
         {
             var g = r.gameObject;
-            if (g.layer != 0 || g.GetComponent<Collider>() || g.GetComponentInParent<Rigidbody>() || g.GetComponentInParent<LODGroup>()) continue;
+            if (g.GetComponent<Collider>() || g.GetComponentInParent<Rigidbody>() || g.GetComponentInParent<LODGroup>()) continue;
+            if (g.layer != 0 && g.layer != BraxChampionsWydajnosc.WarstwaDrobne && g.layer != BraxChampionsWydajnosc.WarstwaMale) continue;
+            if (BraxChampionsPodzial.Znak(r)) { g.layer = 0; continue; }
+            if (g.layer != 0 || g.GetComponentInParent<Animator>() || g.GetComponentInParent<Animation>()) continue;
             var size = r.bounds.size; float m = Mathf.Max(size.x, Mathf.Max(size.y, size.z));
             if (m <= 0f) continue;
             if (m < 1.2f * K) { g.layer = BraxChampionsWydajnosc.WarstwaDrobne; tiny++; }

@@ -75,6 +75,7 @@ public static partial class BraxChampionsE1
             if(triangles[i]>=nv) throw new InvalidDataException("E1: invalid index "+key);
         }
         var mesh=new Mesh { name=key, vertices=vertices, normals=normals, colors=colours, uv=uv, triangles=triangles };
+        mesh.RecalculateUVDistributionMetrics();
         mesh.RecalculateTangents();
         mesh.RecalculateBounds();
 #if UNITY_EDITOR

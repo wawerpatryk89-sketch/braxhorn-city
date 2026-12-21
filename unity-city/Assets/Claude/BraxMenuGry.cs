@@ -378,6 +378,7 @@ public sealed class BraxMenuGry
         if (klucz != notaKlucz)
         {
             notaKlucz = klucz;
+            if (BraxGrafika.Mistrzowie) return notaGrafiki = BraxTeksty.T("ust.startMM");
             string auto = BraxTeksty.T(BraxProfilTelefonu.Domyslny() == 0 ? "ust.niska" : BraxProfilTelefonu.Domyslny() == 2 ? "ust.wysoka" : "ust.srednia");
             notaGrafiki = BraxGrafika.Reczny ? BraxTeksty.F("ust.reczny", auto) : BraxTeksty.F("ust.auto", auto, BraxProfilTelefonu.Powod);
         }

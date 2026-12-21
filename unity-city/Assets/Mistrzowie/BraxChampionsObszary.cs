@@ -39,6 +39,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     {
         public string scena;
         public Bounds granice;
+        public Vector3[] wejscia = Array.Empty<Vector3>();
         public float wczytaj = 150f, zwolnij = 280f;
         public bool wnetrze;                               // 6.12 a building's interior (BraxChampionsPodzial.Wnetrze): one at a time
         [NonSerialized] public bool wczytany, blad, odlozony;
@@ -167,7 +168,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     readonly int[] rozklad = new int[501];
     string wczytywana, pomiar;
     float czasProby, najdluzsza;
-    int klatki, ponadBudzet, przyciecia;
+    int klatki, ponadBudzet, ponad40, przyciecia;
 
     int Percentyl(int procent)
     {
@@ -186,17 +187,22 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         klatki++;
         najdluzsza = Mathf.Max(najdluzsza, dt);
         if (dt > 1f / 30f) ponadBudzet++;
+        if (dt > .04f) ponad40++;
         if (dt > .05f) przyciecia++;
         rozklad[Mathf.Min(rozklad.Length - 1, Mathf.CeilToInt(dt * 1000f))]++;
         if (czasProby < 5f || wczytywana == pomiar) return;
         BraxStartLog.Etap("8 KLATKI · " + pomiar + " · " + (klatki / czasProby).ToString("F1") +
             " FPS · p95/p99 ms (limit 500) " + Percentyl(95) + "/" + Percentyl(99) +
             " · max " + Mathf.RoundToInt(najdluzsza * 1000f) + " ms · >33,3 ms " + ponadBudzet + "/" + klatki +
-            " · >50 ms " + przyciecia, false);
+            " · >40 ms " + ponad40 + " · >50 ms " + przyciecia, false);
         pomiar = null;
     }
 
-    void OnApplicationPause(bool pause) { if (pause) pomiar = null; }
+    void OnApplicationPause(bool pause)
+    {
+        if (pause) pomiar = null;
+        maPoprzednia = false; predkosc = Vector3.zero; nastepne = 0f;
+    }
 
     void Update()
     {
@@ -206,8 +212,9 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         if (maPoprzednia && Time.unscaledDeltaTime > 1e-4f)
         {
             var v = (p - poprzednia) / Time.unscaledDeltaTime;
-            if (v.sqrMagnitude > 400f * 400f) v = Vector3.zero;             // a teleport, not a speed
-            predkosc = Vector3.Lerp(predkosc, v, .2f);
+            // Ten sam filtr co przy 30 kl./s, niezależnie od tempa renderowania.
+            if (v.sqrMagnitude > 400f * 400f) { predkosc = Vector3.zero; nastepne = 0f; }
+            else predkosc = Vector3.Lerp(predkosc, v, 1f - (float)Math.Pow(.8, 30 * Time.unscaledDeltaTime));
         }
         poprzednia = p; maPoprzednia = true;
 
@@ -240,6 +247,19 @@ public sealed class BraxChampionsObszary : MonoBehaviour
             for (int i = 1; i < probki; i++)
                 d2 = Mathf.Min(d2, o.granice.SqrDistance(p + naprzod * ((float)i / probki)));
             if (cam) d2 = Mathf.Min(d2, o.granice.SqrDistance(oko));
+            if (o.wnetrze && o.wejscia != null)
+            {
+                // Drzwi mogą leżeć przed pierwszym rzędem mebli. Najkrótsza
+                // odległość do całego odcinka ruchu, a nie do wybranej klatki.
+                float len2 = naprzod.sqrMagnitude;
+                foreach (var wejscie in o.wejscia)
+                {
+                    var delta = wejscie - p;
+                    float u = len2 > 0f ? Mathf.Clamp01(Vector3.Dot(delta, naprzod) / len2) : 0f;
+                    d2 = Mathf.Min(d2, (delta - naprzod * u).sqrMagnitude);
+                    if (cam) d2 = Mathf.Min(d2, (wejscie - oko).sqrMagnitude);
+                }
+            }
             o.odleglosc = Wszystko ? 0f : Mathf.Sqrt(d2);
             if (o.odlozony && o.odleglosc > o.Zwolnij) o.odlozony = false;
             if (o.wczytany && o.odleglosc > o.Zwolnij && !Trzymane.Contains(o.scena) && (doZwolnienia == null || o.odleglosc > doZwolnienia.odleglosc)) doZwolnienia = o;
@@ -394,7 +414,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
                     "/" + BudzetMb + " MB · gracz " + o.odGracza.ToString("F0") + " m", false);
                 pomiar = o.scena;
                 czasProby = najdluzsza = 0;
-                klatki = ponadBudzet = przyciecia = 0;
+                klatki = ponadBudzet = ponad40 = przyciecia = 0;
                 Array.Clear(rozklad, 0, rozklad.Length);
             }
             BraxContent.SceneLoad op = null;
