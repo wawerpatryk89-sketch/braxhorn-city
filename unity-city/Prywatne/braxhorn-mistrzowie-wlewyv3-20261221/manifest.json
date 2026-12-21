@@ -1,0 +1,29 @@
+{
+ "source": "BRAXHORN_Wlewy_16_V3.zip • E7, GT4, S9 Edition One, B69, V77, K88, S62, GT V5. Zakres i sumy w odbior/Dokumentacja/WlewyV3.json",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER",
+ "tarSha256": "a3169c7cbc5dad153fe19dd19702f96807aeaa6e2a575920f049057c04e11dd8",
+ "cmsSha256": "c93a13d07e60008e28dbc0e7f61945673524559cdf54d25b71f77ccac067530a",
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "38dc80b01664824cb580386fda523c06baead93289c22626f3cd51b2d514fb45"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 1807629,
+   "sha256": "6170175a10f627b31bfd6602d745d24a9227dbf99e307d12d4e6b2e8e6643bca"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/WlewyV3/E7.bytes": "d7f67fb73df08311fc220fc5aa17e3909467a37f655763760aa5aba0f88e795e",
+  "Assets/Braxhorn/WlewyV3/GT4.bytes": "7b19cc64b825a5dd901f7781e581494690cf419218616a3224b6b3794bde3e24",
+  "Assets/Braxhorn/WlewyV3/S9.bytes": "7ec7f9bc53614cade5a48b1ef1b14c0208f4d37a9d93e51885fd39323179aac1",
+  "Assets/Braxhorn/WlewyV3/b69_bx10022.bytes": "e6cb7607c8c98f723d369c64befbfd7f6235d58dc3812e710c0dd725d2ce47a4",
+  "Assets/Braxhorn/WlewyV3/gt_bx10026.bytes": "c52fa5afdf10bab9d1a495c56268b6607d5dee0134c62ec11e81db2359d48ea2",
+  "Assets/Braxhorn/WlewyV3/k88_bx10024.bytes": "6ae6b1a89f990af8e16830a80d481f3e7600fc1eeb3c1e4e98a91ddc7bf6b1c1",
+  "Assets/Braxhorn/WlewyV3/s62_bx10025.bytes": "e1b1079ee414d7bdf91d9668dc942d11ce64338e373f483ea14c7b2fcfd835f1",
+  "Assets/Braxhorn/WlewyV3/v77_bx10023.bytes": "115352e78235b98266d89e6ffb44c8496033628242a2f12764bad68e43da0c9e"
+ }
+}

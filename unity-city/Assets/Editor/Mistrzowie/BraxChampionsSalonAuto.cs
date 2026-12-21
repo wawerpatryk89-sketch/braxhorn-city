@@ -1861,6 +1861,7 @@ public static partial class BraxChampionsSalonAuto
     }
 
     // ================================================================ the cars, the palms, the lights
+    public static bool WlewPrestige(Auto a) => a.paczka == Prestige && (a.plik == "E7" || a.plik == "GT4");
     static string Plik(Auto a, string dopisek = "") => a.paczka == Prestige ? Prestige+a.plik+dopisek.ToUpperInvariant()+".glb"
                                                      : !string.IsNullOrEmpty(a.paczka) ? BraxMiastoAssety.Baza + a.paczka + "/" + a.plik + dopisek + ".glb"
                                                      : BraxChampionsKolekcjaAut.Folder + a.plik + ".glb";
@@ -1870,7 +1871,7 @@ public static partial class BraxChampionsSalonAuto
     {
         float y = a.pietro ? FFL1 + Podest : a.obrotnica ? FFL0 + TurnH : FFL0 + Podest;
         if (!konfModel) Ekspozycja.Add((a.plik, new Vector3(a.x, y + a.przeswit, a.z), a.yaw, a.dlugosc));   // (a body on code wheels: lifted by its clearance)
-        string path = Plik(a);
+        string path = WlewPrestige(a) ? BraxSalonKolekcja.Wlewy + a.plik + ".glb" : Plik(a);
         var source = a.paczka == PaczkaAut5 ? null : AssetDatabase.LoadAssetAtPath<GameObject>(path) ?? AssetDatabase.LoadAllAssetsAtPath(path).OfType<GameObject>().FirstOrDefault();
         if (a.paczka != PaczkaAut5 && !source) throw new InvalidOperationException((string.IsNullOrEmpty(a.paczka) ? "the collection GLB" : "the owner's pack " + a.paczka) + " is not imported: " + path);
         // the turntable's disc turns with the car on it (BraxChampionsObrot: only while the camera is near, never static-batched)
@@ -1938,6 +1939,7 @@ public static partial class BraxChampionsSalonAuto
         var copy = a.paczka == PaczkaAut5 ? BraxSalonKolekcja.Wczytaj(a.plik, Folder, ramaModelu, konfModel)
             : UnityEngine.Object.Instantiate(source, ramaModelu, false);
         copy.name = a.plik + " | GLB";
+        if (WlewPrestige(a)) BraxSalonKolekcja.WlewGLB(copy);
         // a configurator's model (the car standing there, or a hidden copy for MODEL): its paint = the GLB's material of
         // that name (read before the PBR conversion replaces the materials; the renderers and their slots stay)
         KonfModel km = null;

@@ -7,6 +7,7 @@ import tempfile
 from install_owner_media import PACKS, open_pack, sha256
 
 PACKAGES = {
+    'braxhorn-mistrzowie-wlewyv3-20261221': ('Assets/Braxhorn/WlewyV3/',),
     'braxhorn-mistrzowie-wiezev10-20261221': ('Assets/Braxhorn/WiezeV10/',),
     'braxhorn-mistrzowie-deby-20261221': ('Assets/Braxhorn/DebyMM/',),
     'braxhorn-mistrzowie-patrolp4-20261221': ('Assets/Braxhorn/P4/',),
@@ -99,6 +100,8 @@ def restore():
 
     from prestige_animacje import bake
     bake(project / "Assets/Braxhorn/Prestige")
+    from wlewy_v3 import prepare
+    prepare(project)
 
 if __name__ == '__main__':
     restore()

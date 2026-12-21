@@ -21,6 +21,18 @@ namespace Braxhorn.Paliwa
         readonly Dictionary<string,Transform> parts=new Dictionary<string,Transform>();
         readonly Dictionary<Transform,Vector3> rest=new Dictionary<Transform,Vector3>();
         Transform root,chair;
+        BraxWlewV3 wlew;
+        Transform tankowaneAuto;
+        void ZakonczTankowanie(bool przerwane)
+        {
+            if(wlew)wlew.Zamknij();
+            wlew=null;
+            tankowaneAuto=null;
+            if(selected=="Tankowanie_03" && obsluga && pompa)obsluga.SampleAnimation(pompa,0);
+            if(!przerwane)return;
+            finish=null;busy=false;running="";Progress=0;
+            Message="Tankowanie przerwane";
+        }
         float sx,sz,sliding,wc,stock,time,length;
         int pendingUnits,pendingGrade;
         bool wcOpen,stockOpen,busy;
@@ -91,7 +103,7 @@ namespace Braxhorn.Paliwa
                 if(t>=18f){glos.Stop();rozmowa=false;zmiana=1-zmiana;zmiany.SampleAnimation(sklep,zmiana*18f);}
             }
             if(busy && running=="fuel" && selected=="Tankowanie_03")
-                obsluga.SampleAnimation(pompa,Progress*obsluga.length);
+                obsluga.SampleAnimation(pompa,Mathf.Clamp(time-(wlew?BraxWlewV3.Czas:0f),0,obsluga.length));
             if(szum && !busy && szum.isPlaying)szum.Stop();
         }
         void DzwiekMyjni()
@@ -199,6 +211,15 @@ namespace Braxhorn.Paliwa
             CurrentPoint=Near();
             if(busy){
                 time+=Time.deltaTime;Progress=Mathf.Clamp01(time/length);
+                if(running=="fuel"){
+                    if(!simulateVehicle && (!vehicle || vehicle!=tankowaneAuto || !vehicle.gameObject.activeInHierarchy ||
+                        D(Find(selected),vehicle)>4.2f || (p && (p.Martwy || (p.championsCar && p.championsCar.transform!=vehicle))))){
+                        ZakonczTankowanie(true);
+                        return;
+                    }
+                    if(wlew)wlew.Ustaw(time,length);
+                    if(Progress>=1)ZakonczTankowanie(false);
+                }
                 if(Progress>=1){
                     busy=false;var action=finish;finish=null;running="";action?.Invoke();
                 }
@@ -251,7 +272,7 @@ namespace Braxhorn.Paliwa
                 }
             }
         }
-        void OnDisable(){if(glos)glos.Stop();if(szum)szum.Stop();rozmowa=false;foreach(var line in jets)if(line)line.enabled=false;}
+        void OnDisable(){if(busy && running=="fuel")ZakonczTankowanie(true);if(glos)glos.Stop();if(szum)szum.Stop();rozmowa=false;foreach(var line in jets)if(line)line.enabled=false;}
         void OnDestroy(){if(woda)Destroy(woda);if(fallback)Destroy(fallback);foreach(var line in jets)if(line)Destroy(line.gameObject);}
         void LateUpdate()
         {
@@ -295,8 +316,10 @@ namespace Braxhorn.Paliwa
                     Reply(type,false,"");return false;
                 }
                 pendingUnits=amount;pendingGrade=grade;
-                Begin(type,id=="Tankowanie_03"?obsluga.length:Mathf.Max(1,amount/600f),()=>{
-                    if(id=="Tankowanie_03")obsluga.SampleAnimation(pompa,0);
+                tankowaneAuto=vehicle;
+                wlew=vehicle?vehicle.GetComponentInChildren<BraxWlewV3>(true):null;
+                float czasTankowania=id=="Tankowanie_03"?obsluga.length:Mathf.Max(1,amount/600f);
+                Begin(type,czasTankowania+(wlew?2f*BraxWlewV3.Czas:0f),()=>{
                     if(!simulateVehicle&&D(Find(id),vehicle)>4.2f){Message="Auto odjechało";return;}
                     int quantity=till.Fill(grade,amount);
                     Reply(type,quantity>0,"Wlano "+(quantity/100f).ToString("0.00")+" l. Zapłać w kasie.");
@@ -349,7 +372,9 @@ namespace Braxhorn.Paliwa
             GUI.Box(new Rect(x,y,490,182),choices>0?"BRAXHORN   /   "+Z330Layout.Label(CurrentPoint,false)+"   •   ceny testowe":"BRAXHORN   /   "+CurrentPoint);
             GUI.Label(new Rect(x+12,y+22,470,24),"Test bez opłat      Do zapłaty  "+PLN(till.Total)+"      Bak  "+(till.tank/100f)+" l");
             if(busy){
-                int u=Mathf.RoundToInt(Progress*pendingUnits);
+                float nalewanie=running=="fuel" && wlew
+                    ? Mathf.Clamp01((time-BraxWlewV3.Czas)/(length-2f*BraxWlewV3.Czas)) : Progress;
+                int u=Mathf.RoundToInt(nalewanie*pendingUnits);
                 string caption=running=="fuel" ? (u/100f).ToString("0.00")+" l     "+PLN(BraxhornTill.Cost(u,till.prices[pendingGrade])):Z330Layout.Label(selected,false);
                 GUI.Box(new Rect(x+12,y+64,465,46),caption+"   "+Mathf.RoundToInt(Progress*100)+"%");
             }

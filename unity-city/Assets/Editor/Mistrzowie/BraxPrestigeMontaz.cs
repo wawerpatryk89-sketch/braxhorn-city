@@ -29,7 +29,7 @@ public static partial class BraxChampionsSalonAuto
     const float S9X=1058.6f,S9Z=282f,ImperialX=BraxImperialTrasa.PostojX,ImperialZ=BraxImperialTrasa.PostojZ;
     static T Prest<T>(string file) where T:Object
     {
-        T a=AssetDatabase.LoadAssetAtPath<T>(Prestige+file);
+        T a=AssetDatabase.LoadAssetAtPath<T>((file=="S9.glb"?BraxSalonKolekcja.Wlewy:Prestige)+file);
         if(!a)throw new InvalidOperationException("SALON | Brak "+file);
         return a;
     }
@@ -52,6 +52,7 @@ public static partial class BraxChampionsSalonAuto
             return go.transform;
         }
         var blisko=ModelAuta("");
+        if(id=="S9")BraxSalonKolekcja.WlewGLB(blisko.gameObject);
         var daleko=ModelAuta("_LOD1");
         var grupa=t.gameObject.AddComponent<LODGroup>();
         grupa.SetLODs(new[]{new LOD(.12f,blisko.GetComponentsInChildren<Renderer>(true)),new LOD(.009f,daleko.GetComponentsInChildren<Renderer>(true))});

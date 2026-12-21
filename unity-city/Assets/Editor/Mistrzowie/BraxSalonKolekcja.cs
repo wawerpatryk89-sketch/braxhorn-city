@@ -7,6 +7,7 @@ using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.SceneManagement;
 using UnityEditor;
+using Braxhorn.Paliwa;
 
 // The owner's Unity6 mesh streams are already in metres, y up and +z forward.
 // Share the display meshes and materials with the configurator and purchased cars.
@@ -18,6 +19,30 @@ public static class BraxSalonKolekcja
     static string Baza => BraxMiastoAssety.Baza + BraxChampionsSalonAuto.PaczkaAut5 + "/";
     public static void Wyczysc() => wzory.Clear();
     static Vector3 V(BinaryReader r) => new Vector3(r.ReadSingle(), r.ReadSingle(), r.ReadSingle());
+
+    public const string Wlewy = "Assets/Braxhorn/WlewyV3/";
+
+    static void Wlew(GameObject auto, Vector3 os)
+    {
+        var wezly = auto.GetComponentsInChildren<Transform>(true);
+        var klapka = wezly.Single(t => t.name == "BX_FuelFlap");
+        var gniazdo = wezly.Single(t => t.name == "BX_FuelSocket");
+        var pistolet = wezly.Single(t => t.name == "BX_NozzleSeat");
+        if (Mathf.Abs(os.sqrMagnitude - 1f) > .002f ||
+            !klapka.GetComponentInChildren<Renderer>(true) || !gniazdo.GetComponentInChildren<Renderer>(true))
+            throw new InvalidDataException("Wlew V3 " + auto.name);
+        foreach (var t in klapka.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(t.gameObject, 0);
+        var w = auto.AddComponent<BraxWlewV3>();
+        w.klapka = klapka; w.gniazdo = gniazdo; w.pistolet = pistolet;
+        w.zamknieta = klapka.localRotation; w.os = os.normalized;
+    }
+
+    public static void WlewGLB(GameObject auto)
+    {
+        foreach (var a in auto.GetComponentsInChildren<Animation>(true)) a.enabled = false;
+        foreach (var a in auto.GetComponentsInChildren<Animator>(true)) a.enabled = false;
+        Wlew(auto, Vector3.up);
+    }
 
     static Material WczytajMaterial(BinaryReader r, Dictionary<string, Texture2D> tekstury)
     {
@@ -53,7 +78,8 @@ public static class BraxSalonKolekcja
         return mat;
     }
 
-    static Renderer Siatka(BinaryReader r, int level, GameObject root, Dictionary<string, Material> materials, string folder)
+    static Renderer Siatka(BinaryReader r, int level, GameObject root, Dictionary<string, Material> materials, string folder,
+        BinaryReader port = null, int expected = 0)
     {
         string id = r.ReadString(); var pivot = V(r);
         string part = id.Split(new[] { "__" }, StringSplitOptions.None)[0];
@@ -69,14 +95,25 @@ public static class BraxSalonKolekcja
         var ms = new Material[count]; var sub = new int[count][];
         for (int i = 0; i < count; i++)
         {
-            ms[i] = materials[r.ReadString()];
+            string key = r.ReadString();
+            ms[i] = materials[key];
             int nv = r.ReadInt32(), ni = r.ReadInt32(), start = verts.Count;
+            var data = r;
+            // W LOD0 zastępujemy poszycie elementem z otworem. Pokrywa korzysta z tego samego lakieru.
+            if (port != null && level == 0 && id == "Shell" && key == "Paint")
+            {
+                int bytes = checked(nv * 32 + ni * 4);
+                if (nv != expected || port.ReadString() != key || r.ReadBytes(bytes).Length != bytes)
+                    throw new InvalidDataException("Niezgodne poszycie " + root.name);
+                data = port;
+                nv = data.ReadInt32(); ni = data.ReadInt32();
+            }
             for (int j = 0; j < nv; j++)
             {
-                verts.Add(V(r)); normals.Add(V(r)); uv.Add(new Vector2(r.ReadSingle(), r.ReadSingle()));
+                verts.Add(V(data)); normals.Add(V(data)); uv.Add(new Vector2(data.ReadSingle(), data.ReadSingle()));
             }
             sub[i] = new int[ni];
-            for (int j = 0; j < ni; j++) sub[i][j] = start + r.ReadInt32();
+            for (int j = 0; j < ni; j++) sub[i][j] = start + data.ReadInt32();
         }
         var mesh = new Mesh { name = go.name, indexFormat = verts.Count >= 65535 ? IndexFormat.UInt32 : IndexFormat.UInt16 };
         mesh.SetVertices(verts); mesh.SetNormals(normals); mesh.SetUVs(0, uv); mesh.subMeshCount = count;
@@ -120,11 +157,36 @@ public static class BraxSalonKolekcja
             BraxZapisAssetu.Utworz(mat, folder + "/" + mat.name + ".mat");
             materiały.Add(mat.name, mat);
         }
+        using var port = new BinaryReader(new GZipStream(File.OpenRead(Wlewy + id + ".bytes"), CompressionMode.Decompress));
+        if (port.ReadUInt32() != 0x33465842) throw new InvalidDataException("Wlew " + id);
+        int expected = port.ReadInt32();
+        var os = V(port);
+        var znacznik = new GameObject("BX_FuelPort").transform;
+        znacznik.SetParent(auto.transform, false); znacznik.localPosition = V(port);
+        var cel = new GameObject("BX_NozzleSeat").transform;
+        cel.SetParent(znacznik, false); cel.localPosition = V(port) - znacznik.localPosition;
+        cel.localRotation = Quaternion.LookRotation(V(port), V(port));
+        int finish = port.ReadInt32();
+        for (int i = 0; i < finish; i++)
+        {
+            var mat = WczytajMaterial(port, mapy);
+            BraxZapisAssetu.Utworz(mat, folder + "/" + mat.name + ".mat");
+            materiały.Add(mat.name, mat);
+        }
         var lods = new LOD[3]; float[] progi = { .57f, .22f, .012f };
         for (int j = 0; j < lods.Length; j++)
         {
             var rr = new Renderer[r.ReadInt32()];
-            for (int i = 0; i < rr.Length; i++) rr[i] = Siatka(r, j, auto, materiały, folder);
+            for (int i = 0; i < rr.Length; i++) rr[i] = Siatka(r, j, auto, materiały, folder, port, expected);
+            if (j == 0)
+            {
+                int original = rr.Length;
+                Array.Resize(ref rr, original + 2);
+                rr[original] = Siatka(port, 0, auto, materiały, folder);
+                rr[original + 1] = Siatka(port, 0, auto, materiały, folder);
+                if (port.BaseStream.ReadByte() != -1) throw new InvalidDataException("Nadmiar danych " + id);
+                Wlew(auto, os);
+            }
             lods[j] = new LOD(progi[j], rr);
         }
         var lod = auto.AddComponent<LODGroup>(); lod.SetLODs(lods); lod.RecalculateBounds();
@@ -186,6 +248,16 @@ public static class BraxSalonKolekcja
                 throw new InvalidOperationException("Salon: brak auta lub odbioru " + a.plik);
             var m = sprzedaz.konfigurator.modele.Single(x => x.plik == a.plik);
             if (!m.korzen) throw new InvalidOperationException("Salon: brak modelu " + a.plik);
+            if (a.paczka == BraxChampionsSalonAuto.PaczkaAut5 || BraxChampionsSalonAuto.WlewPrestige(a))
+            {
+                foreach (var model in new[] { sprzedaz.auta[i], m.korzen.transform })
+                {
+                    var w = model.GetComponentsInChildren<BraxWlewV3>(true).Single();
+                    if (!w.klapka || !w.gniazdo || !w.pistolet ||
+                        (model == m.korzen.transform && !m.nadwozie.Any(r => r && r.transform.IsChildOf(w.klapka))))
+                        throw new InvalidOperationException("Salon: wlew lub lakier klapki " + a.plik);
+                }
+            }
             if (a.paczka != BraxChampionsSalonAuto.PaczkaAut5) continue;
             foreach (var korzen in new[] { sprzedaz.auta[i], m.korzen.transform })
             {
