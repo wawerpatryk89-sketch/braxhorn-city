@@ -43,7 +43,27 @@ namespace Braxhorn.Plaza
         }
         readonly List<MeshPart> face=new List<MeshPart>();
         readonly System.Random rng=new System.Random();
-        bool walking,serving,queued,paused;
+        [NonSerialized] public Transform sluchacz;
+        bool walking,serving,queued,paused,blisko;
+        float sila=1f;
+
+        // Kamera w trzeciej osobie może być za zasięgiem mimo gracza przy ladzie.
+        // Tłumienie liczymy raz od gracza. Przy braku gracza wraca dźwięk przestrzenny.
+        void Odleglosc()
+        {
+            bool gracz=sluchacz;
+            glos.spatialBlend=gracz ? 0f : 1f;
+            float r=Mathf.Max(3f,zasieg);
+            float d=gracz ? Vector3.Distance(sluchacz.position,transform.position) : r;
+            sila=gracz ? 1f-Mathf.InverseLerp(3.5f,Mathf.Max(4f,r),d) : 1f;
+            if(gracz && d<r*.8f && !blisko)
+            {
+                blisko=true;
+                if(!serving && current<0) nextCall=Now+.6;
+            }
+            else if(!gracz || d>r) blisko=false;
+            if(current>=0) glos.volume=Mathf.Clamp01(glosnosc)*sila*(current<Greeting ? 1f : .95f);
+        }
         int current=-1,previous=-1;
         double nextCall,blinkAt;
         static double Now=>Time.timeAsDouble;
@@ -73,6 +93,7 @@ namespace Braxhorn.Plaza
             if(!glos) glos=gameObject.AddComponent<AudioSource>();
             glos.playOnAwake=false;
             glos.loop=false;
+            glos.priority=32;
             glos.spatialBlend=1;
             glos.dopplerLevel=0;
             glos.rolloffMode=AudioRolloffMode.Linear;
@@ -92,6 +113,8 @@ namespace Braxhorn.Plaza
                 try {track=JsonUtility.FromJson<Timing>(json.text);}
                 catch(ArgumentException){return Fail(j);}
                 if(!Valid(track,clip.length))return Fail(j);
+                if(Application.isPlaying && clip.loadState==AudioDataLoadState.Unloaded)
+                    clip.LoadAudioData();
                 clips[j]=clip;
                 lines[j]=track;
             }
@@ -169,15 +192,15 @@ namespace Braxhorn.Plaza
             if(current>=0)Silence();
             current=id;
             glos.clip=clips[id];glos.pitch=1;
-            glos.volume=Mathf.Clamp01(glosnosc)*(id<Greeting ? 1f : .84f);
+            Odleglosc();
             glos.Play();
         }
         public void Chodzi(bool aktywny)
         {
             if(walking==aktywny)return;
             walking=aktywny;
-            if(!walking && current>=0 && current<Greeting){ Silence(); Schedule(); }
-            if(walking && !serving && current<0) nextCall=Math.Max(nextCall,Now+Delay(3,5.5));
+            // Krótki postój na zakręcie nie może urywać słowa.
+            if(walking && !serving && current<0 && !blisko && nextCall<=0) nextCall=Now+Delay(3,5.5);
         }
         public void RozpocznijObsluge()
         {
@@ -200,14 +223,15 @@ namespace Braxhorn.Plaza
         }
         public void StopVoice()
         {
-            walking=serving=false;nextCall=0;
+            walking=serving=blisko=false;nextCall=0;
             Silence();
         }
         void OnDisable()=>StopVoice();
         void Update()
         {
             if(!Gotowy || !glos)return;
-            if(Time.timeScale<=0)
+            Odleglosc();
+            if(Time.timeScale<=0 || AudioListener.pause)
             {
                 if(!paused && glos.isPlaying){glos.Pause();paused=true;}
                 return;
@@ -215,12 +239,12 @@ namespace Braxhorn.Plaza
             if(paused){glos.UnPause();paused=false;}
             if(current>=0)
             {
-                if(glos.isPlaying || AudioListener.pause)return;
+                if(glos.isPlaying || AudioListener.pause || glos.clip.loadState==AudioDataLoadState.Loading)return;
                 current=-1;
                 if(queued){queued=false;Play(Serving);return;}
                 Schedule();
             }
-            if(walking && !serving && Now>=nextCall)
+            if((sluchacz ? blisko : walking) && !serving && Now>=nextCall)
             {
                 int choice=rng.Next(previous<0 ? Greeting : Greeting-1);
                 if(previous>=0 && choice>=previous)choice++;

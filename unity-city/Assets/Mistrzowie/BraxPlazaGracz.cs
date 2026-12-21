@@ -12,6 +12,7 @@ public sealed class BraxPlazaGracz : MonoBehaviour
     public AnimationClip[] clips;
     BraxPlaza place;
     BraxGymPlayer user;
+    BraxSprzedawcaGlos glosLuki;
     BraxPlaza.Guest guest;
     Transform seat;
     string mode;
@@ -20,6 +21,7 @@ public sealed class BraxPlazaGracz : MonoBehaviour
     void Awake()
     {
         place=GetComponent<BraxPlaza>();
+        glosLuki=GetComponentInChildren<BraxSprzedawcaGlos>(true);
         guest=new BraxPlaza.Guest{id="MM_local",local=true};
         place.guests=new[]{guest};
     }
@@ -78,6 +80,7 @@ public sealed class BraxPlazaGracz : MonoBehaviour
     void Update()
     {
         var p=BraxChampionsGry.Gracz;
+        if(glosLuki)glosLuki.sluchacz=p?p.transform:null;
         if(p && (p.Martwy || p.Swimming || p.championsCar || p.seat || p.vessel))p=null;
         if(!ReferenceEquals(user,p))
         {

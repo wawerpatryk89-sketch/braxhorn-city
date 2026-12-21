@@ -1,6 +1,6 @@
 # Miasto Mistrzów • wznowienie MM127
 
-Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od głosu Luki i obsady promenady. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
+Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od obsady promenady. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
 
 ## Co jest zapisane w repozytorium
 
@@ -21,6 +21,8 @@ Wawer Nieruchomości ma dwa osobne biura. Wawer_Promenada.blend zawiera Monikę,
 Obsada pawilonów obejmuje tylko Maksa w K01 i Lenę w K02. Klipy i audio pochodzą z K01_Maks.blend oraz MM127_K02_Lena.zip. Cena espresso to 9 zł, cappuccino 12 zł, dwóch gałek 14 zł i gofra z owocami 19 zł według cennika projektu. Wybór wywołuje jedną sekwencję. Opłata z portfela następuje przy odbiorze. Sprawdzić ręce, produkty, synchronizację głosu i mimikę w grze. Eksport glTF nie gwarantuje przeniesienia modyfikatorów Shrinkwrap opuszków Leny.
 
 Drugi bar plażowy FALA ma własny model GLB, wersję LOD1 i osobną geometrię COL z BRAXHORN_FALA_3D.zip. Punkt odniesienia (318.6, 0.20711, −133). Pierwszy Beach Bar i lokal E1 pozostają niezależne.
+
+Luca w istniejącym wózku ma pięć zawołań, powitanie i wydanie zamówienia. Sprawdzić słyszalność w znacznej odległości kamery od gracza, podczas skrętu, na postoju, w czasie obsługi oraz po pauzie. Głośność zależy od dystansu do gracza. Sprawdzanie po zapisie wymaga siedmiu par WAV i JSON.
 
 ## Otwarte wdrożenia oryginałów
 

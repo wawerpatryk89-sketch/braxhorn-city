@@ -108,7 +108,7 @@ public static partial class BraxPromenadaMontaz
             bridge.clips=BraxPlazaGracz.Poses.Select(n=>clips.Single(c=>c.name==n || c.name.EndsWith("/"+n,StringComparison.Ordinal))).ToArray();
             var speech=unit.vendor.gameObject.AddComponent<BraxSprzedawcaGlos>();
             speech.postac=person;
-            speech.glos=unit.vendorHead.gameObject.AddComponent<AudioSource>();
+            speech.glos=unit.vendor.gameObject.AddComponent<AudioSource>();
             speech.glos.playOnAwake=false;speech.glos.spatialBlend=1;
             string[] lines={"Wolanie_01","Wolanie_02","Wolanie_03","Wolanie_04","Wolanie_05","Powitanie","Podanie"};
             for(int i=0;i<lines.Length;i++)
@@ -118,5 +118,15 @@ public static partial class BraxPromenadaMontaz
             }
         }
         Debug.Log("MM_PLAZA V3 VIP 26 miejsc, hamaki 2, Widok 1, Sunset 1, Luca V3 1");
+    }
+
+    public static void SprawdzGlosLuki(UnityEngine.SceneManagement.Scene scene)
+    {
+        var mowa=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<BraxSprzedawcaGlos>(true)).Single();
+        if(!mowa.enabled || !mowa.glos || !mowa.glos.enabled || mowa.glos.mute || !mowa.postac ||
+            mowa.nagrania.Length!=7 || mowa.czasy.Length!=7 || !mowa.Odswiez())
+            throw new InvalidOperationException("Luca – niekompletna ścieżka głosu lub synchronizacja ust.");
+        if(mowa.nagrania.Any(a=>!a || a.samples<=0 || a.frequency<=0))
+            throw new InvalidOperationException("Luca – brak próbek dźwięku.");
     }
 }
