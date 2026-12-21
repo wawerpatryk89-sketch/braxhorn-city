@@ -188,6 +188,11 @@ public sealed partial class BraxMmaAcademy
         float turn=face.sqrMagnitude>.001f?Quaternion.Angle(a.node.localRotation,Quaternion.LookRotation(face*(-1))):0;
         float alignment=Mathf.Clamp01((83-turn)/62);
         routeSpeed=Mathf.MoveTowards(routeSpeed,maxSpeed*alignment,dt*(routeSpeed>maxSpeed?5.8f:4.36f));
+        // Chód i bieg siedmiu zawodników są nagrane w stronę lokalnego -Z.
+        // Przy nagłym odwrocie wyzeruj bezwładność, zanim MoveAthlete obróci postać.
+        var flat=direction;flat.y=0;
+        if(flat.sqrMagnitude>.000001f && Vector3.Dot(a.node.localRotation*Vector3.back,flat.normalized)<.1f)
+            routeSpeed=0;
         float amount=dt*routeSpeed;
         var next=Vector3.MoveTowards(before,goal,amount);
         if(D(next,p)<.64f&&D(next,p)<D(before,p)&&Mathf.Abs(next.y-p.y)<1.6f)

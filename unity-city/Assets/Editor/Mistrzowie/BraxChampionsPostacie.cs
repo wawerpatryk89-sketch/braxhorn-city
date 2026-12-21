@@ -101,6 +101,7 @@ public static class BraxChampionsPostacie
         }
         float world = s * K;
         var p2 = o.AddComponent<BraxPieszy>();
+        p2.skretPrzedKrokiem = true;
         p2.trasa = trasa; p2.przejscie = new bool[trasa.Length]; p2.a = trasa[0]; p2.b = trasa[trasa.Length - 1];
         p2.anim = anim; p2.chod = chod; p2.stoi = stoi; p2.bieg = bieg;
         p2.postoje = new[] { stoi, Kl("Warming Up") }.Where(x => x != null).ToArray();

@@ -116,7 +116,7 @@ namespace Braxhorn.Plaza
             foreach(var p in points)if(p.guest!=null)Restore(p,true);
             focus=manual=null;selected=serving=ignored=null;
             Walking=false;voice?.StopVoice();
-            walkOffset=0;deliverUntil=0;menuOpen=false;
+            walkOffset=0;changingPost=false;deliverUntil=0;menuOpen=false;
             if(IsCart){AlignVendor();VendorPose("Postoj");}
             SetMusic(false);
         }
@@ -235,9 +235,9 @@ namespace Braxhorn.Plaza
         readonly Vector3[] path=new Vector3[WalkSamples+1];
         readonly float[] length=new float[WalkSamples+1];
         float walkOffset;
-        bool outbound;
+        bool outbound,changingPost;
         float WalkLength=>length[WalkSamples];
-        public bool AtCounter=>!vendor||counter==null||walkOffset>=WalkLength;
+        public bool AtCounter=>!vendor||counter==null||(!changingPost&&walkOffset>=WalkLength);
         void BuildWalk()
         {
             if(push==null||counter==null)return;
@@ -251,9 +251,46 @@ namespace Braxhorn.Plaza
                 if(i!=0)length[i]=length[i-1]+Vector3.Distance(path[i-1],path[i]);
             }
         }
+        Vector3 WalkPosition(float distance)
+        {
+            int i=1;
+            while(i<WalkSamples&&length[i]<distance)i++;
+            float u=(distance-length[i-1])/Math.Max(.00001f,length[i]-length[i-1]);
+            return Vector3.Lerp(path[i-1],path[i],u);
+        }
+        // Zmiana klienta może odwrócić kierunek w połowie drogi. Najpierw zwrot,
+        // potem krok. Odwrócenie postaci do lady lub uchwytu następuje po dojściu.
+        bool StepVendor()
+        {
+            if(!vendor||push==null||counter==null||WalkLength<=0)return false;
+            if(Time.deltaTime<=0)return false;
+            float target=outbound?WalkLength:0;
+            float next=Mathf.MoveTowards(walkOffset,target,Time.deltaTime*1.05f);
+            bool step=next!=walkOffset;
+            Quaternion heading;
+            if(step)
+            {
+                var delta=WalkPosition(next)-WalkPosition(walkOffset);
+                if(delta.sqrMagnitude<1e-12f){walkOffset=next;changingPost=true;return false;}
+                heading=transform.rotation*Quaternion.LookRotation(delta);
+            }
+            else heading=(outbound?counter:push).node.rotation;
+            var goal=heading*Quaternion.Euler(0,vendorYaw,0);
+            vendor.rotation=Quaternion.RotateTowards(vendor.rotation,goal,Time.deltaTime*420);
+            changingPost=true;
+            if(Quaternion.Angle(vendor.rotation,goal)>4f)return false;
+            changingPost=step;
+            walkOffset=next;
+            return step;
+        }
         void AlignVendor()
         {
             if(!vendor||push==null)return;
+            if(changingPost)
+            {
+                vendor.position=transform.TransformPoint(WalkPosition(walkOffset));
+                return;
+            }
             var offset=Quaternion.Euler(0,vendorYaw,0);
             if(walkOffset<=0)
             {
@@ -262,19 +299,6 @@ namespace Braxhorn.Plaza
             }
             else if(AtCounter)
                 vendor.SetPositionAndRotation(counter.node.position,counter.node.rotation*offset);
-            else
-            {
-                int i=1;while(i<WalkSamples&&length[i]<walkOffset)i++;
-                float u=(walkOffset-length[i-1])/Math.Max(.00001f,length[i]-length[i-1]);
-                var pos=path[i-1]*(1-u)+path[i]*u;
-                var dir=(path[i]-path[i-1])*(outbound?1f:-1f);
-                var heading=transform.rotation*Quaternion.LookRotation(dir);
-                float left=outbound?WalkLength-walkOffset:walkOffset;
-                if(left<.41f)
-                    heading=Quaternion.Slerp(heading,(outbound?counter:push).node.rotation,1-left/.41f);
-                var rotation=Quaternion.RotateTowards(vendor.rotation,heading*offset,Time.deltaTime*420);
-                vendor.SetPositionAndRotation(transform.TransformPoint(pos),rotation);
-            }
         }
         float Distance(Guest g,Point p)
         {
@@ -332,14 +356,14 @@ namespace Braxhorn.Plaza
             if(changed&&serving!=null){voice?.ZakonczObsluge();CancelPending();menuOpen=false;}
             serving=who;
             outbound=who!=null||deliverUntil>Now;
-            if(vendor)walkOffset=Mathf.MoveTowards(walkOffset,outbound?WalkLength:0,Time.deltaTime*1.05f);
+            bool stepping=StepVendor();
             bool blocked=false;
             foreach(var g in guests)if(Valid(g))
             {
                 var v=transform.InverseTransformPoint(g.root.position);
                 if(v.x<0&&v.x>-2f&&Math.Abs(v.z)<.87f&&Math.Abs(v.y)<1.8f){blocked=true;break;}
             }
-            float metres=outbound||walkOffset>0||blocked?0:Roll();
+            float metres=outbound||changingPost||walkOffset>0||blocked?0:Roll();
             bool moving=metres>0;
             if(moving!=Walking)
             {
@@ -348,7 +372,7 @@ namespace Braxhorn.Plaza
             }
             if(changed&&who!=null)voice?.RozpocznijObsluge();
             if(deliverUntil<=Now)
-                VendorPose(moving?"Pchanie":outbound&&AtCounter?"Obsluga":walkOffset>0?"Spacer":"Postoj");
+                VendorPose(moving?"Pchanie":outbound&&AtCounter?"Obsluga":stepping?"Spacer":"Postoj");
             return metres;
         }
         void Drive(float metres)

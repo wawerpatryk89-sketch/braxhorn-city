@@ -24,6 +24,7 @@ public sealed class BraxPieszy : MonoBehaviour, IBraxInterakcja, IBraxOsoba
     public bool[] przejscie = new bool[0];      // odcinek i → i+1 przez jezdnię (po zebrze)
     public float bok = .35f;                    // odsunięcie w prawo od osi chodnika (m)
     public float predkosc = 1.25f;
+    public bool skretPrzedKrokiem; // aktywne dla pieszych T11 w Mieście Mistrzów
     // --- animacje (Legacy) ---
     public Animation anim;
     public string chod = "Walking", stoi = "Idle", bieg = "";
@@ -181,8 +182,18 @@ public sealed class BraxPieszy : MonoBehaviour, IBraxInterakcja, IBraxOsoba
             else zablokowany = 0;
         }
         float v = predkosc * (wraca ? 1.05f : 1f) * (NaPrzejsciu() ? 1.15f : 1f);
+        if (skretPrzedKrokiem)
+        {
+            var celObrotu = Quaternion.LookRotation(dir);
+            transform.rotation = Quaternion.RotateTowards(transform.rotation, celObrotu, 300f * dt);
+            if (Quaternion.Angle(transform.rotation, celObrotu) > 4f)
+            {
+                Graj(stoi, .12f);
+                return;
+            }
+        }
+        else Obroc(dir, dt, 6f);
         Graj(chod, .25f, v / Mathf.Max(.3f, predkoscKlipu));
-        Obroc(dir, dt, 6f);
         float krok = Mathf.Min(v * dt, d.magnitude);
         var p = transform.position + dir * krok;
         if (wraca && Time.time > nastGrunt) { nastGrunt = Time.time + .3f; p.y = Grunt(p, p.y); }
