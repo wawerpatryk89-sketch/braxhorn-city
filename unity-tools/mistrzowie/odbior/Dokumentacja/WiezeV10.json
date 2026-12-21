@@ -1,0 +1,67 @@
+{
+  "T15": {
+    "source": "2ec0b91a59df39e82ae6a17747a50e1ec63024b6e0dc85aef06de1452dc8dbef",
+    "levels": {
+      "T15": 49
+    },
+    "bridges": 0,
+    "colliders": 150,
+    "stairs": [
+      [
+        -5.68334,
+        0.0
+      ]
+    ],
+    "meshes": 80,
+    "objects": 200,
+    "triangles": 364040,
+    "collisionTriangles": 34836,
+    "sha256": "acc9a6209ec26dee0310c9b3d84b481ad9f16d449950cabbae082d0643263f78",
+    "bytes": 1899059
+  },
+  "T16": {
+    "source": "2ec0b91a59df39e82ae6a17747a50e1ec63024b6e0dc85aef06de1452dc8dbef",
+    "levels": {
+      "T16": 56
+    },
+    "bridges": 0,
+    "colliders": 171,
+    "stairs": [
+      [
+        -6.00004,
+        2e-05
+      ]
+    ],
+    "meshes": 187,
+    "objects": 228,
+    "triangles": 418656,
+    "collisionTriangles": 43408,
+    "sha256": "104f1aba518996e879f3e8770f0839837bc5110fb928ff6cd693bd3c9bceafe9",
+    "bytes": 3555335
+  },
+  "T19": {
+    "source": "2ec0b91a59df39e82ae6a17747a50e1ec63024b6e0dc85aef06de1452dc8dbef",
+    "levels": {
+      "T19E": 35,
+      "T19W": 44
+    },
+    "bridges": 2,
+    "colliders": 245,
+    "stairs": [
+      [
+        14.94004,
+        1.66889
+      ],
+      [
+        -10.43997,
+        -1.03112
+      ]
+    ],
+    "meshes": 104,
+    "objects": 325,
+    "triangles": 473232,
+    "collisionTriangles": 49056,
+    "sha256": "cca0033241a22808837c2db0fbac9ee2efe2f2a8896e816468dcf0e62de6a5f8",
+    "bytes": 2854060
+  }
+}

@@ -30,7 +30,7 @@ public static class BraxChampionsWiezowce
     public const float SiteY=.16f, PlotBaseY=-.25f, Fl=.18f, Lobby=8.0f, Storey=4.0f, Band=.90f, Proud=.10f, PlotHalf=27.5f;
     public const float DoorHalf=1.0f, DoorH=2.70f, Ceiling=.30f, CanopyTop=4.90f, CanopyOut=3.02f, Turn=3f;
     public static float Shaft=>Fl+Lobby;                   // the first office floor (the lobby ceiling hangs .30 under it)
-    enum Shape{Twist,Setback,Ellipse,Stacked,Taper}
+    enum Shape{Twist,Setback,Ellipse,Stacked,Taper,BlenderV10}
     struct Tower{public string id,name;public float x,z,yaw;public Shape shape;public int floors;}
     // front = local -Z, turned to the road it faces: T08-T10 road Z650 (north), T12/T13 road Z330 (south)
     static readonly Tower[] Towers={
@@ -39,9 +39,9 @@ public static class BraxChampionsWiezowce
         new Tower{id="T10",name="MEDIA",x=725,z=570,yaw=180f,shape=Shape.Ellipse,floors=34},
         new Tower{id="T12",name="KLUB / BIURA",x=610,z=465,yaw=0f,shape=Shape.Stacked,floors=33},
         new Tower{id="T13",name="USŁUGI / KLUB",x=725,z=465,yaw=0f,shape=Shape.Taper,floors=36},
-        new Tower{id="T15",name="HANDEL / BIURA",x=120,z=450,yaw=90f,shape=Shape.Ellipse,floors=38},
-        new Tower{id="T16",name="RESTAURACJA / BIURA",x=120,z=555,yaw=90f,shape=Shape.Taper,floors=44},
-        new Tower{id="T19",name="BIURA / USŁUGI",x=150,z=385,yaw=0f,shape=Shape.Ellipse,floors=35},
+        new Tower{id="T15",name="HANDEL / BIURA",x=120,z=450,yaw=90f,shape=Shape.BlenderV10,floors=49},
+        new Tower{id="T16",name="RESTAURACJA / BIURA",x=120,z=555,yaw=90f,shape=Shape.BlenderV10,floors=56},
+        new Tower{id="T19",name="BIURA / USŁUGI",x=150,z=385,yaw=0f,shape=Shape.BlenderV10,floors=44},
     };
     public static readonly string[] Ids={"T08","T09","T10","T12","T13","T15","T16","T19"};
     // the lift core in plan: x from x0, z from z0, w wide, d deep (local metres)
@@ -49,6 +49,10 @@ public static class BraxChampionsWiezowce
         public Core(float x0,float z0,float w,float d){xMin=x0;yMin=z0;width=w;height=d;}}
     public static float Height(string id)
     {
+        // W T19 liczba pięter i wysokość odnoszą się do wyższego, zachodniego skrzydła.
+        if(id=="T15")return 214.32855f/K;
+        if(id=="T16")return 252.22041f/K;
+        if(id=="T19")return 198.10355f/K;
         foreach(var t in Towers)if(t.id==id)return Shaft+t.floors*Storey+(t.shape==Shape.Setback?14f:0f);
         return 0f;
     }
@@ -418,6 +422,7 @@ public static class BraxChampionsWiezowce
         podium=t.shape==Shape.Ellipse||t.shape==Shape.Stacked?bandWhite:steel;
         // 30.11 (owner 01:05 "mają być większe filary, szersze na dole. Grubsze ... żeby wyglądało premium"): 1.0 x 0.8 m every
         // 6 m (the BRAXHORN TOWER 0.6 x 0.8 m on its blades' lines, every 3 m) - the piers of a premium tower's base
+        if(t.id=="T15"||t.id=="T19")podium=bandWhite;
         podiumEvery=t.shape==Shape.Setback?2:4;podiumW=t.shape==Shape.Setback?.60f:1.0f;podiumD=.80f;
         palmSpots.Clear();
         Site(t);
@@ -425,6 +430,14 @@ public static class BraxChampionsWiezowce
         float roof;
         switch(t.shape)
         {
+            case Shape.BlenderV10:
+                // Keep the finished MM127 podium, reception, door and forecourt only.
+                if(t.id=="T16")TaperLobby();else EllipseLobby();
+#if UNITY_EDITOR
+                BraxWiezeV10.Montuj(t.id,t.yaw,K,outside,inside,folder);
+#endif
+                roof=Height(t.id);
+                break;
             case Shape.Twist:roof=Twist(t);break;
             case Shape.Setback:roof=Setback(t);break;
             case Shape.Ellipse:roof=EllipseTower(t);break;
@@ -614,7 +627,11 @@ public static class BraxChampionsWiezowce
         var parts=new List<(List<Vector2> poly,Material floor,Material ceil)>();
         if(float.IsNaN(split))parts.Add((F,marble,ceilingWhite));
         else{parts.Add((ClipX(F,split,true),granite,ceilingBlack));parts.Add((ClipX(F,split,false),marble,ceilingWhite));}
-        foreach(var (poly,fm,cm) in parts){Prism(fm,null,fm,poly,SiteY,y0);Cap(cm,poly,ceil,false);}
+        foreach(var (poly,fm,cm) in parts)
+        {
+            Prism(fm,null,fm,poly,SiteY,y0);
+            foreach(var panel in CeilingPanels(poly))Cap(cm,panel,ceil,false);
+        }
         {
             float x0=float.MaxValue,x1=float.MinValue,z0=float.MaxValue,z1=float.MinValue;
             foreach(var v in F){x0=Mathf.Min(x0,v.x);x1=Mathf.Max(x1,v.x);z0=Mathf.Min(z0,v.y);z1=Mathf.Max(z1,v.y);}
@@ -734,6 +751,37 @@ public static class BraxChampionsWiezowce
             }
         }
     }
+    // Footprints of the first flights from MM127_Wieze_V10.blend. Base geometry
+    // uses nominal metres and local -Z at the entrance. The export is in world metres.
+    static IEnumerable<Vector4> StairOpenings()
+    {
+        const float half=1.70f,run=3.30f;
+        if(towerId=="T15" || towerId=="T16")
+        {
+            float z=towerId=="T15"?-5.68334f:-6.00004f;
+            yield return new Vector4(-run/K,run/K,(z-half)/K,(z+half)/K);
+        }
+        if(towerId=="T19")
+        {
+            foreach(var c in new[]{new Vector2(-10.43997f,-1.03112f),new Vector2(14.94004f,1.66889f)})
+                yield return new Vector4((c.x-half)/K,(c.x+half)/K,(c.y-run)/K,(c.y+run)/K);
+        }
+    }
+    static IEnumerable<List<Vector2>> CeilingPanels(List<Vector2> p)
+    {
+        // Openings are ordered, disjoint along X, and completely inside the lobby.
+        foreach(var h in StairOpenings())
+        {
+            yield return ClipX(p,h.x,true);
+            var strip=ClipX(ClipX(p,h.x,false),h.y,true);
+            var swapped=strip.ConvertAll(v=>new Vector2(v.y,v.x));
+            yield return ClipX(swapped,h.z,true).ConvertAll(v=>new Vector2(v.y,v.x));
+            yield return ClipX(swapped,h.w,false).ConvertAll(v=>new Vector2(v.y,v.x));
+            p=ClipX(p,h.y,false);
+        }
+        yield return p;
+    }
+
     static List<Vector2> ClipX(List<Vector2> p,float x,bool keepLess)
     {
         var r=new List<Vector2>();
@@ -874,6 +922,8 @@ public static class BraxChampionsWiezowce
             z0+=1.2f;z1=Mathf.Min(z1-1.2f,zMax);
             var segs=new List<(float a,float b)>{(z0,z1)};
             if(core.HasValue&&x>core.Value.xMin-.6f&&x<core.Value.xMax+.6f)segs=Cut(segs,core.Value.yMin-.6f,core.Value.yMax+.6f);
+            foreach(var h in StairOpenings())
+                if(x>h.x-.16f && x<h.y+.16f)segs=Cut(segs,h.z-.16f,h.w+.16f);
             // never through a pendant hanging from the ceiling (they are placed first)
             foreach(var h in hung)if(Mathf.Abs(h.x-x)<.75f)segs=Cut(segs,h.y-.75f,h.y+.75f);
             foreach(var (a,b) in segs)if(b-a>1.5f)W.MM(ledWhite,x-.15f,x+.15f,ceil-.08f,ceil-.02f,a,b);
@@ -1657,7 +1707,7 @@ public static class BraxChampionsWiezowce
     }
 
     // ---------------- T10: elliptical ----------------
-    static float EllipseTower(Tower t)
+    static List<Vector2> EllipseLobby()
     {
         var F=Ellipse(21f,15f,5.5f);float front=F[0].y;
         foreach(var p in F)if(p.y<front)front=p.y;
@@ -1665,6 +1715,12 @@ public static class BraxChampionsWiezowce
         GroundFloor(F,front,new[]{0f},core);
         LobbyFitOut(core,new Vector2(9.5f,-7.5f),new Vector2(-11.5f,-4.5f),true);
         LightLines(F,-21f,21f,4f,core);
+        return F;
+    }
+
+    static float EllipseTower(Tower t)
+    {
+        var F=EllipseLobby();
         W.Grupa=outside;W.Wnetrze=false;
         float y=Shaft;
         // as the Absolute World towers: white slab edges standing .60 m out round the whole ellipse, the glass set back
@@ -1740,14 +1796,21 @@ public static class BraxChampionsWiezowce
     }
 
     // ---------------- T13: tapering under a diagrid ----------------
-    static float Taper(Tower t)
+    static List<Vector2> TaperLobby()
     {
-        const float h0=20f,h1=13f;
+        const float h0=20f;
         var F=Box4(h0,h0);
         var core=new Core(-6f,-2f,12f,12f);
         GroundFloor(F,-h0,new[]{0f},core);
         LobbyFitOut(core,new Vector2(11f,-10f),new Vector2(-12.5f,-9.5f),true);
         LightLines(F,-h0,h0,4f,core);
+        return F;
+    }
+
+    static float Taper(Tower t)
+    {
+        const float h0=20f,h1=13f;
+        var F=TaperLobby();
         W.Grupa=outside;W.Wnetrze=false;
         float top=Shaft+t.floors*Storey;
         float Half(float yy)=>Mathf.Lerp(h0,h1,(yy-Shaft)/(top-Shaft));

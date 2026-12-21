@@ -137,6 +137,8 @@ internal static class BraxMontazMM
         var braki = obiekty.Where(id => !Komplet(Znajdz(scena, id), id)).ToArray();
         if (braki.Length > 0)
             throw new InvalidDataException("MM_MONTAZ niepełna scena " + scena.path + " | " + string.Join(", ", braki));
+        foreach(string id in new[]{"T15","T16","T19"})
+            BraxWiezeV10.Sprawdz(id,Znajdz(scena,id+" |"));
         Debug.Log("MM_MONTAZ 9/9 T11 V15, A2, BOKS1, MMA, droga X800 i cztery apartamentowce | " + scena.path);
     }
 }

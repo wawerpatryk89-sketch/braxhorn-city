@@ -1,0 +1,33 @@
+{
+ "source": "MM127_Wieze_V10.blend | T15 T16 T19 | 184 kondygnacje, 2 łączniki",
+ "format": "tar.gz -> OpenSSL CMS aes256 BER",
+ "tarSha256": "8303b1bc83963458a12750d94617ce1214ee39252d946dbbc340d99bd1b9e3bc",
+ "cmsSha256": "19e4d5a6e78f58595a5507b97f80f5a2a1c6f81371eb94d2f57801792de84256",
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 3145728,
+   "sha256": "93cc127694d8e1144b51984d5a2b21d61c1a34f00cfe49381375e51c69c97075"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 3145728,
+   "sha256": "59c9a4d7eb39bce917a85f869d625b8bebc52439c1df064a1fa4fee92ba775dc"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 3117801,
+   "sha256": "b72da0ad5e95848d90db4a1d3878e2477235b415c13674cbe8c150c5a47042b9"
+  }
+ ],
+ "files": {
+  "Assets/Braxhorn/WiezeV10/T15.bytes": "acc9a6209ec26dee0310c9b3d84b481ad9f16d449950cabbae082d0643263f78",
+  "Assets/Braxhorn/WiezeV10/T15_DIFFUSE.png": "af93449a33023b6a849463759c16ad380714a014df2f2604ed99f9a066507e06",
+  "Assets/Braxhorn/WiezeV10/T15_NORMAL.png": "b31bdf9e590115da25d6d8f67268eb2e8a278768dfd86e96bb2936e017ab5536",
+  "Assets/Braxhorn/WiezeV10/T16.bytes": "104f1aba518996e879f3e8770f0839837bc5110fb928ff6cd693bd3c9bceafe9",
+  "Assets/Braxhorn/WiezeV10/T19.bytes": "cca0033241a22808837c2db0fbac9ee2efe2f2a8896e816468dcf0e62de6a5f8",
+  "Assets/Braxhorn/WiezeV10/T19_DIFFUSE.png": "3fe1b43fdbe0069b141f9afc8b594c9cc5692707f15ab305d9d277483517319a",
+  "Assets/Braxhorn/WiezeV10/T19_NORMAL.png": "5a1436b65dea8b02d14b94dad461169d6fe0ef69ea7db7368fed664d9a507fcd"
+ }
+}
