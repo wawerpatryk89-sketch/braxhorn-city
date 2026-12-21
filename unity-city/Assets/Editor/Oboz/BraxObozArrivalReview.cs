@@ -267,7 +267,7 @@ public static class BraxObozArrivalReview
     // Run 50655080639: przy 1560 × 720 z MSAA ×4 programowy renderer GitHuba (bez karty graficznej) liczył jedną klatkę
     // ok. 7 min — po 4 h było 1,6 s filmu. Teraz bez MSAA, 1300 × 600, a czas każdej klatki jest mierzony: gdy całość
     // nie zmieści się przed terminem, renderowana jest co n-ta klatka (pozostałe to kopia poprzedniej, więc film
-    // zostaje w tempie gry), a gdy jedna klatka trwa ponad 30 s — film się wyłącza, próba idzie dalej na kadrach.
+    // zostaje w tempie gry), a gdy średnia z 40 kroków przekracza 30 s na klatkę — film się wyłącza, próba idzie dalej.
     const int FilmSzer = 1300, FilmWys = 600;
     const float OczekiwanyKoniec = 200f; // run de5f0df: odprawa po dojściu przy 189 s symulacji
     static RenderTexture filmRt; static Texture2D filmPx; static string filmOstatni;
@@ -299,12 +299,8 @@ public static class BraxObozArrivalReview
             double s = zegar.Elapsed.TotalSeconds;
             filmOstatni = plik; raport.filmRenderow++; filmOknoRenderow++; filmOknoSekund += s;
             raport.filmSekundNaKlatke += ((float)s - raport.filmSekundNaKlatke) / raport.filmRenderow;
-            if (s > 30.0)
-            {
-                raport.filmWylaczony = true;
-                raport.logi.Add(string.Format(CultureInfo.InvariantCulture, "{0:F2} Log REVIEW film wyłączony: klatka {1:F0} s", raport.simulationSeconds, s));
-                return;
-            }
+            if (s > 20.0)
+                raport.logi.Add(string.Format(CultureInfo.InvariantCulture, "{0:F2} Log REVIEW film: pojedyncza klatka {1:F0} s", raport.simulationSeconds, s));
         }
         if (++filmOknoTikow >= 40) DostosujFilm();
     }
@@ -316,6 +312,14 @@ public static class BraxObozArrivalReview
         double b = Math.Max(.05, (sciana - filmOknoSekund) / filmOknoTikow);              // reszta jednego kroku gry
         double tikow = Math.Max(15.0, OczekiwanyKoniec - raport.simulationSeconds) / Krok;
         double naFilm = (termin - DateTime.UtcNow).TotalSeconds - 600.0 - tikow * b;      // 10 min zapasu na zakończenie
+        // Run 50689014733: klatki po ok. 2,3 s, jedna 62 s (pierwszy kadr nowego ujęcia kompiluje shadery) — pojedynczy
+        // skok nie wyłącza filmu; wyłącza go dopiero średnia z okna powyżej 30 s.
+        if (c > 30.0)
+        {
+            raport.filmWylaczony = true;
+            raport.logi.Add(string.Format(CultureInfo.InvariantCulture, "{0:F2} Log REVIEW film wyłączony: średnio {1:F0} s na klatkę", raport.simulationSeconds, c));
+            Save(); return;
+        }
         int co = naFilm <= 0 ? 200 : (int)Math.Ceiling(tikow * c / naFilm);
         co = Mathf.Clamp(co, 1, 200);
         if (co != filmCo)
