@@ -33,5 +33,6 @@ Stacja Z330 V5 pochodzi z 35_Stacja_Z330.blend (SHA-256 cff1e3dd1f0e15ba0218d070
 | Kolejność | Źródło i miejsce | Co pozostało |
 |---|---|---|
 | 6 | BRAXHORN_Wlewy_16_V3.zip i BRAXHORN_P4_Eksport.zip | Porównać 16 pojazdów z mapowaniem wlewów i sprawdzić wolne miejsca P4 przy X400. Nie zastępować aut innych wykonawców bez porównania wersji. |
+| 7 | `BRAXHORN_H4_V3_Unity.zip` • centrum fitness H4 V3 • działka H4 „SIŁA / RUCH”, 90 × 40 m, środek planu X 1030, Z 380, naprzeciw salonu aut przy Z330 | **Do następnej budowy po #133.** Przed montażem potwierdzić miejsce, poziom posadzki i dojście. Wstawić raz oryginał V3 zgodnie z `START.md` i `Spasowanie.md`, zachować wygląd. Podłączyć 119 stanowisk w 27 kategoriach i sklep Nutrition z R1. Sprawdzić `Assets/BraxhornFitnessH4/` w imporcie oraz obecność jednej instancji w scenie, przejścia i kolizje. Holownik H4 przy X400 to osobny obiekt. |
 
 Powyższa kolejka obejmuje rozpoznane braki. Dla następnych przekazań porównać nowe paczki z rejestrem w `unity-tools/mistrzowie/montaz_wlasciciela.py` i miejscem wywołania w kodzie. Zachować dostarczone postacie, animacje twarzy i ciała, audio oraz interakcje. Prywatne pliki modeli i nagrań umieszczać wyłącznie w zaszyfrowanych paczkach projektu. Za potwierdzenie przyjąć odczyt wersji z gałęzi, a test w Unity odnotować oddzielnie.
