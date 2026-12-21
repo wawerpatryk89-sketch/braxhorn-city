@@ -14,6 +14,7 @@ on:
           - day
           - week
           - arrival
+          - blender
 permissions:
   # Existing access: private owner source delivery and encrypted import cache.
   contents: write
@@ -285,12 +286,29 @@ jobs:
           projectPath: unity-city
           unityVersion: 6000.0.58f2
           targetPlatform: Android
-          buildMethod: ${{ inputs.review_scope == 'arrival' && 'BraxObozArrivalReview.Run' || 'BraxObozDayReview.Run' }}
+          buildMethod: ${{ inputs.review_scope == 'blender' && 'BraxObozEksportBlender.Run' || inputs.review_scope == 'arrival' && 'BraxObozArrivalReview.Run' || 'BraxObozDayReview.Run' }}
           customParameters: -campReviewScope ${{ inputs.review_scope || 'day' }} -campSourceSha ${{ github.sha }} -campMovies ${{ inputs.review_scope == 'arrival' && '0' || '1' }} -campDeadline ${{ env.OBOZ_TERMIN }}
           manualExit: true
           versioning: None
           allowDirtyBuild: true
           enableGpu: true
+      - name: Eksport sceny do Blendera — tylko szyfrogram (repo jest publiczne)
+        if: always() && inputs.review_scope == 'blender'
+        run: |
+          set -euo pipefail
+          du -sh build/ObozBlender
+          python3 unity-tools/oboz/blender/pakuj.py pakuj build/ObozBlender "$RUNNER_TEMP/oboz-blender-export"
+      - name: Zaszyfrowana scena obozu do Blendera
+        if: always() && inputs.review_scope == 'blender'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: oboz-blender-${{ github.run_id }}-${{ github.run_attempt }}
+          path: |
+            ${{ runner.temp }}/oboz-blender-export/*.cms
+            ${{ runner.temp }}/oboz-blender-export/manifest.json
+          if-no-files-found: warn
+          compression-level: 0
+          retention-days: 5
       - name: Film przyjazdu w tempie gry (klatki z próby → MP4)
         if: always() && inputs.review_scope == 'arrival'
         run: |
@@ -320,6 +338,14 @@ jobs:
           import json,os
           from pathlib import Path
           root=Path('build/CampDayReview');root.mkdir(parents=True,exist_ok=True)
+          if os.environ['REVIEW_SCOPE']=='blender':
+              # Eksport sceny do Blendera: bez Play Mode i bez APK; liczby obiektów, bez nazw i plików właściciela.
+              bp=Path('build/ObozBlender/scena.json')
+              b=json.loads(bp.read_text(encoding='utf-8')) if bp.exists() else {'status':'incomplete','blad':'brak scena.json'}
+              if b.get('commit')!=os.environ['GITHUB_SHA'] or b.get('status')!='pass' or list(Path('build').rglob('*.apk')):
+                  raise SystemExit('Obóz → Blender: status='+str(b.get('status'))+' '+str(b.get('blad'))[:3000])
+              print('OBOZ_BLENDER_EKSPORT=PASS obiekty='+str(len(b['obiekty']))+' siatki='+str(len(b['siatki']))+' tekstury='+str(len(b['tekstury'])))
+              raise SystemExit(0)
           if os.environ['REVIEW_SCOPE']=='arrival':
               # Sam film przyjazdu (dzień 1): kadry JPG z produkcyjnej kamery, bez MP4 i bez APK.
               ap=root/'arrival-review.json'
