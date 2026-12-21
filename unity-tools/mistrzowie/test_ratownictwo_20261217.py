@@ -67,6 +67,77 @@ class Ratownictwo(unittest.TestCase):
         self.assertIn('para.Probkuj(CzasEtapu())', AKCJA)
         self.assertNotIn('para.StartAkcji()', AKCJA)
 
+    def test_dyzur_na_wiezy_i_obsada(self):
+        stanowisko = (BAZA / 'BraxStanowisko.cs').read_text()
+        self.assertIn('station.Montuj();', MONTAZ)
+        self.assertIn('Quaternion.Euler(0,180,0)', stanowisko)
+        self.assertIn('radio.SampleAnimation(osoba.gameObject', stanowisko)
+        for model, oczekiwane in {
+            'Ratownik': {'Wieza_Obserwacja', 'Wieza_Radio'},
+            'Ratowniczka': {'Baza_Dyzur', 'Radio_Meldunek'},
+            'R03': {'Patrol_Marsz', 'Bieg_Z_Boja'}, 'R04': {'Patrol_Marsz', 'Radio_Meldunek'},
+            'R05': {'Baza_Dyzur', 'Radio_Meldunek'}, 'R06': {'Baza_Dyzur', 'Radio_Meldunek'}
+        }.items():
+            dane = json.loads((BAZA / (model + '_klipy.json')).read_text())
+            self.assertLessEqual(oczekiwane, {k['name'] for k in dane['clips'] if k['seconds'] > 0})
+        y = [float(re.search(r'Ustaw\('+n+r',1.645f,([.\d]+)f,-1.518f', stanowisko)[1])
+             for n in ['fotel', 'osoba']]
+        self.assertAlmostEqual(y[1]-y[0], .244)
+        build = (PROJEKT / 'Assets/Editor/Mistrzowie/BraxChampionsBuild.cs').read_text()
+        self.assertEqual(build.count('BraxPromenadaMontaz.SprawdzRatownikow(scene);'), 2)
+
+    def test_stanowiska_poza_scianami_i_drzwiami(self):
+        dane = json.loads((BAZA / 'Stanowiska.json').read_text())
+        def punkt(wzor):
+            return [float(s.strip().rstrip('f')) for s in re.search(wzor+r'new Vector3\(([^)]+)\)', MONTAZ)[1].split(',')]
+        bx, by, bz = punkt(r'var dyzur=Site\(city,"[^"]+",')
+        for nr in ['02', '05', '06']:
+            px, py, pz = punkt(r'var r'+nr+r'=Person\(city,"R'+nr+r'","\w+",')
+            x, y, z = px-bx, py-by, pz-bz
+            self.assertAlmostEqual(y, .18)
+            if nr == '02':
+                self.assertLess(math.dist((x, z), (-.10, -.14)), .01)
+            for b in dane['boxes']:
+                a, h, c = b['center']
+                w, wys, d = b['size']
+                if h+wys/2 > y+.01 and h-wys/2 < y+1.92:
+                    self.assertGreater(max(abs(x-a)-w/2, abs(z-c)-d/2), .35, (nr, b['name']))
+            for b in dane['doors']:
+                for i in range(21):
+                    a, h, c = (k+(v-k)*i/20 for k, v in zip(b['closed'], b['open']))
+                    self.assertGreater(max(abs(x-a)-b['box'][0]/2, abs(z-c)-b['box'][2]/2), .35)
+
+    def test_kierunek_przed_krokiem_i_po_akcji(self):
+        ruch = (PROJEKT / 'Assets/Mistrzowie/BraxPromenadaRatownicy.cs').read_text()
+        self.assertIn('patrol.UstawPatrol();', MONTAZ)
+        self.assertIn('actor.localRotation=Quaternion.identity;', ruch)
+        self.assertIn('Quaternion.LookRotation(d)', ruch)
+        self.assertLess(ruch.index('Quaternion.Angle(target,transform.rotation)>.5f)return;'),
+                        ruch.index('Vector3.MoveTowards(before,route[next]'))
+        self.assertIn('R.localRotation=Kierunek(start-Ocena);', AKCJA)
+        self.assertIn('patrol.transform.rotation=transform.rotation*Kierunek(start-Ocena);', AKCJA)
+        self.assertIn('p.actor.forward', MONTAZ)
+        self.assertIn('BraxChampionsBeachFurnishings.SandY(x,z)', MONTAZ)
+
+    def test_lacznosc_i_synchronizacja_ust(self):
+        radio = (BAZA / 'BraxRadioRatownikow.cs').read_text()
+        pliki = json.loads((PROJEKT / 'Prywatne/braxhorn-mistrzowie-ratownictwo-1712/manifest.json').read_text())['files']
+        for model in ['Ratownik_2', 'Ratowniczka', 'Ratowniczka_2', 'R03', 'R03_2', 'R04', 'R05', 'R06', 'Plazowicz']:
+            self.assertIn('Assets/Braxhorn/Ratownictwo/Mowa/'+model+'.wav', pliki)
+            dane = json.loads((BAZA / 'Mowa' / (model+'.json')).read_text())
+            self.assertTrue(dane['cues'])
+            for cue in dane['cues']:
+                self.assertTrue(0 <= cue['t'] <= cue['end'] <= dane['length']+.01)
+        for fragment in ['Nadaj(baza,patrol,Meldunek.Patrol)', 'Nadaj(patrol,baza)',
+                         'Nadaj(zespolA,zespolB,Meldunek.Brzeg)', 'Nadaj(zespolB,zespolA)',
+                         'Nadaj(wieza,baza,Meldunek.Cisza,alarm,ustaAlarm)',
+                         'Nadaj(baza,wieza,Meldunek.Cisza,przyjecie,ustaPrzyjecie)']:
+            self.assertIn(fragment, radio)
+        self.assertIn('!akcja.TrwaAkcja', radio)
+        self.assertIn('radio.Wezwanie(pomocy.kwestia.length)', AKCJA)
+        self.assertIn('radio.Wyjazd(alarm.length)', AKCJA)
+        self.assertIn('DefaultExecutionOrder(100)', (BAZA / 'BraxMowa.cs').read_text())
+
 
 if __name__ == '__main__':
     unittest.main()

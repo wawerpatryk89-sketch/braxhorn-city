@@ -5,6 +5,7 @@ using UnityEngine;
 namespace Braxhorn.Ratownictwo
 {
     // Jeden komponent na postać. Odtwarzanie kwestii albo obserwowanie własnego AudioSource.
+    [DefaultExecutionOrder(100)] // Usta po próbkowaniu ciała i obserwacji z wieży.
     [DisallowMultipleComponent]
     public sealed class BraxMowa : MonoBehaviour
     {

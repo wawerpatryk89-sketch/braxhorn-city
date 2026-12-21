@@ -7,6 +7,8 @@ namespace Braxhorn.Ratownictwo
     public sealed class BraxAkcjaWodna : MonoBehaviour, IBraxInterakcja
     {
         public BraxParaWoda para;
+        public BraxRadioRatownikow radio;
+        public bool TrwaAkcja => etap!=Etap.Patrol && etap!=Etap.Odpoczynek;
         public BraxPromenadaRatownicy patrol;
         public Transform wieza;
         public Vector3 brzeg;
@@ -44,7 +46,7 @@ namespace Braxhorn.Ratownictwo
 
         void Start()
         {
-            if(!patrol || !para || !R || !P || !Pas || !wieza || !glos || !pomocy || !patrol.clip ||
+            if(!patrol || !para || !R || !P || !Pas || !wieza || !glos || !pomocy || !pomocy.kwestia || !alarm || !znaczniki || !patrol.clip ||
                !para.przejecie || !para.holGrzbiet || !para.przyjeciePasa || !para.naPlecach ||
                !bieg || !wejscie || !plywanie || !doplyniecie || !wyjscie || !wyciaganie ||
                !kleknij || !ocena || !powstan || !wezwanie || !oczekiwanie || !lezenie)
@@ -65,6 +67,8 @@ namespace Braxhorn.Ratownictwo
         void OnDisable()
         {
             BraxInterakcje.Usun(this);
+            if(radio)radio.Przerwij();
+            if(pomocy && pomocy.glos)pomocy.glos.Stop();
             OddajPatrol();
             Schowaj();
         }
@@ -113,6 +117,8 @@ namespace Braxhorn.Ratownictwo
                 aktualizacja[i]=skora[i].updateWhenOffscreen;
                 skora[i].updateWhenOffscreen=true;
             }
+            if(pomocy.glos)pomocy.glos.Stop();
+            if(radio)radio.Wyjazd(alarm.length);
             glos.Odtworz(alarm,znaczniki);
             Pas.gameObject.SetActive(true);
             etap=Etap.Bieg;
@@ -130,6 +136,8 @@ namespace Braxhorn.Ratownictwo
             R.SetParent(patrol.transform,false);
             R.localPosition=pozycjaPatrolu;
             R.localRotation=obrotPatrolu;
+            if(etap==Etap.Powrot)
+                patrol.transform.rotation=transform.rotation*Kierunek(start-Ocena);
             patrol.enabled=true;
         }
 
@@ -143,6 +151,7 @@ namespace Braxhorn.Ratownictwo
                    !WZasiegu(g.transform.position))return;
                 P.gameObject.SetActive(true);
                 pomocy.Mow();
+                if(radio)radio.Wezwanie(pomocy.kwestia.length);
                 etap=Etap.Alarm;
                 czas=odAlarmu=0;
             }
@@ -221,7 +230,7 @@ namespace Braxhorn.Ratownictwo
         static Quaternion Kierunek(Vector3 v)
         {
             v.y=0;
-            return Quaternion.LookRotation(v);
+            return v.sqrMagnitude>.000001f ? Quaternion.LookRotation(v) : Quaternion.identity;
         }
         void DoWody(float t)
         {
@@ -286,8 +295,8 @@ namespace Braxhorn.Ratownictwo
             {
                 Petla(patrol.clip,R,czas);
                 R.localPosition=Vector3.Lerp(Ocena,start,t);
-                var powrot=Quaternion.Slerp(Kierunek(Vector3.left),Kierunek(start-Ocena),Mathf.InverseLerp(0,.14f,t));
-                R.localRotation=Quaternion.Slerp(powrot,Quaternion.Inverse(transform.rotation)*patrol.transform.rotation*obrotPatrolu,Mathf.InverseLerp(.85f,1,t));
+                // Trzymaj azymut przez cały marsz. Po dojściu patrol obraca się w miejscu.
+                R.localRotation=Kierunek(start-Ocena);
             }
             else
             {
@@ -296,6 +305,8 @@ namespace Braxhorn.Ratownictwo
                 float bok=etap==Etap.Kleknij?Mathf.SmoothStep(0,1,t):1;
                 R.localPosition=Vector3.Lerp(brzeg+Vector3.forward*1.08f,Ocena,bok);
                 R.localRotation=Quaternion.Slerp(Korekta,Kierunek(Vector3.left),bok);
+                if(etap==Etap.Wstan)
+                    R.localRotation=Quaternion.Slerp(R.localRotation,Kierunek(start-Ocena),Mathf.SmoothStep(0,1,t));
             }
             float odlozenie=wyjscieZWody?Mathf.SmoothStep(0,1,t):1;
             // Po wyjściu z wody pas zostaje przy linii brzegowej.

@@ -5,7 +5,8 @@ namespace Braxhorn.Ratownictwo
     public sealed class BraxStanowisko : MonoBehaviour
     {
         public Transform wieza, fotel, osoba, boja;
-        public AnimationClip obserwacja;
+        public AnimationClip obserwacja, radio;
+        public AudioSource glos;
         [Min(.01f)] public float skalaMiasta=1.29444444f;
         bool siedzi;
         float czas;
@@ -34,6 +35,13 @@ namespace Braxhorn.Ratownictwo
         void LateUpdate()
         {
             if(!siedzi || !osoba || !obserwacja || obserwacja.length<=0) return;
+            var g=BraxChampionsGry.Gracz;
+            if(Time.deltaTime<=0 || (g && g.Wstrzymany))return;
+            if(radio && glos && glos.isPlaying && glos.clip)
+            {
+                radio.SampleAnimation(osoba.gameObject,radio.length*Mathf.Clamp01(glos.time/glos.clip.length));
+                return;
+            }
             czas=Mathf.Repeat(czas+Time.deltaTime,obserwacja.length);
             obserwacja.SampleAnimation(osoba.gameObject,czas);
         }
