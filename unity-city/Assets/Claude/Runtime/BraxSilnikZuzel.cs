@@ -33,7 +33,9 @@ public sealed class BraxSilnikZuzel : MonoBehaviour
     void Update()
     {
         if (!v) return;
-        bool gra = v.Occupied || Mathf.Abs(v.Speed) > .3f;
+        var relacja = R1Transmisja.Biezaca;
+        bool dojazdCzworki = relacja && relacja.PodTasma(v);
+        bool gra = v.Occupied || dojazdCzworki || Mathf.Abs(v.Speed) > .3f;
         if (!gra) { if (src && src.isPlaying) src.Pause(); return; }
         if (!src) Utworz();
         float v01 = Mathf.Clamp01(Mathf.Abs(v.Speed) / Mathf.Max(.1f, v.maxSpeed));
@@ -44,7 +46,7 @@ public sealed class BraxSilnikZuzel : MonoBehaviour
         if (v01 < .1f) rpm = Mathf.Max(rpm, obrotyWolne + gaz * 8500f);  // na postoju: wkręcanie na sprzęgle
         else rpm += gaz * 600f;
         var bieg = BraxZuzelBieg.Bieg;
-        if (bieg && bieg.Motor == v && (bieg.Stan == BraxZuzelBieg.Faza.PodTasma || bieg.Stan == BraxZuzelBieg.Faza.Zielone || bieg.Stan == BraxZuzelBieg.Faza.Dojazd) && v01 < .1f)
+        if ((dojazdCzworki || (bieg && bieg.Motor == v && (bieg.Stan == BraxZuzelBieg.Faza.PodTasma || bieg.Stan == BraxZuzelBieg.Faza.Zielone || bieg.Stan == BraxZuzelBieg.Faza.Dojazd))) && v01 < .1f)
         {   // pod taśmą: serie wysokich obrotów (sprzęgło wciśnięte)
             if (Time.time > nastSeria)
             {

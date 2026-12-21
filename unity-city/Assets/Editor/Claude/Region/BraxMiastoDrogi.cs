@@ -4,8 +4,8 @@
 //   „Pasy wszystkie na drogach kolizję… posprawdzaj wszędzie, czy nie ma blokad na drogach”
 // Jeden przebieg po gotowej scenie (przed kontrolami i podziałem na kwadraty):
 //   1) każdy materiał jezdni (nazwa z „asfalt” / „asphalt” / „jezdni”), poza wyjątkami (linie wypalone w teksturze, czerwony asfalt
-//      rowerowy, chodniki, boiska, fawela) → JEDEN wspólny materiał „R1: asfalt jezdni” — skan Poly Haven asphalt_track, 2 m na
-//      powtórzenie (UV jezdni w metrach), barwa skanu bez rozjaśniania (ciemnografitowy asfalt), matowy;
+//      rowerowy, chodniki, boiska, fawela) → JEDEN wspólny materiał „R1: asfalt jezdni” — skan Poly Haven clean_asphalt, 3,65 m na
+//      powtórzenie (UV jezdni w metrach), wspólna czerń asfaltu, matowy;
 //   2) cienkie obiekty farby drogowej (pasy, zebry, linie, strzałki; wysokość < 4,5 cm) bez kolizji — jezdnia pod spodem ma własną;
 //   3) raport: ile podmienionych, jakie materiały zostały (do kontroli w logu), ile kolizji farby zdjętych, lista nazw.
 using System;
@@ -49,26 +49,26 @@ public static class BraxMiastoDrogi
     }
 
     internal static Material Chodnik() => chodnik ? chodnik :
-        (chodnik = Skan("chodnik osiedla", "concrete_pavement_02", 1.8f, Color.white));
+        (chodnik = Skan("chodnik osiedla", "concrete_pavers", 1.8f, Color.white) ?? Skan("chodnik osiedla", "concrete_pavement_02", 1.8f, Color.white));
     internal static Material Kraweznik() => kraweznik ? kraweznik :
         (kraweznik = Skan("krawężnik betonowy", "concrete_wall_001", 2f, Color.white));
     internal static Material Rowerowy() => rowerowy ? rowerowy :
         (rowerowy = Skan("czerwony asfalt rowerowy", "clean_asphalt", 2f, new Color(.74f, .12f, .16f, 1f)));
 
-    // Normalizację jasności stosujemy wyłącznie do skanu awaryjnego.
-    public const float PrzyciemnijDo = .27f;
+    // Czerń asfaltu z drobnym ziarnem. Wartość średnia sRGB.
+    public const float PrzyciemnijDo = 33f / 255f;
 
     internal static Material Wspolny()
     {
         if (wspolny) return wspolny;
-        wspolny = Skan("asfalt jezdni", "asphalt_track", 2f, Color.white);
-        if (wspolny) return wspolny;
+        wspolny = Skan("asfalt jezdni", "clean_asphalt", 3.65f, Color.white);
+        if (!wspolny) wspolny = Skan("asfalt jezdni", "asphalt_track", 3.65f, Color.white);
         // Brak danych podczas importu nie może pozostawić pustych ulic.
-        try { wspolny = BraxCityArchitecture.SurfaceTexture("R1: asfalt jezdni (jak ulica główna Miasta B)", "clean_asphalt", "clean_asphalt_diff_2k.jpg", 2.1f); }
+        if (!wspolny) try { wspolny = BraxCityArchitecture.SurfaceTexture("R1: asfalt jezdni (jak ulica główna Miasta B)", "clean_asphalt", "clean_asphalt_diff_2k.jpg", 3.65f); }
         catch (Exception) { wspolny = null; }
         if (!wspolny && BraxRegion.HasTexture("clean_asphalt"))
         {
-            try { wspolny = BraxRegion.Pbr("R1: asfalt jezdni", 2.1f, null, "clean_asphalt"); }
+            try { wspolny = BraxRegion.Pbr("R1: asfalt jezdni", 3.65f, null, "clean_asphalt"); }
             catch (Exception ex) { BraxRegion.Note("R1: brak pełnego skanu asfaltu — " + ex.Message); }
         }
         if (!wspolny)
@@ -78,12 +78,11 @@ public static class BraxMiastoDrogi
             catch (Exception) { wspolny = null; }
         }
         if (wspolny && wspolny.HasProperty("_Roughness")) wspolny.SetFloat("_Roughness", Mathf.Max(.8f, wspolny.GetFloat("_Roughness")));
-        // „asfalt ma być czarny”: barwa materiału tak, żeby średnia skanu × barwa = 0,27 sRGB (ok. 69/255, ciemnografitowy asfalt
-        // na zdjęciach), niezależnie od jasności pliku (na zrzutach z gry jezdnie wychodziły jasnoszare, „lawendowe”)
+        // Ten sam cel dla skanu podstawowego i wariantów zapasowych.
         if (wspolny && PrzyciemnijDo > 0f)
         {
-            float sr = SredniaSrgb(wspolny.mainTexture), k = sr > .02f ? Mathf.Clamp(PrzyciemnijDo / sr, .25f, 1.5f) : 1f;
-            var c = new Color(k, k, k * 1.01f, 1f);
+            float sr = SredniaSrgb(wspolny.mainTexture), k = sr > .02f ? Mathf.Clamp(PrzyciemnijDo / sr, .13f, 1.5f) : .46f;
+            var c = new Color(k * 32f / 33f, k, k * 35f / 33f, 1f);
             if (wspolny.HasProperty("_Color")) wspolny.SetColor("_Color", c);
             if (wspolny.HasProperty("_BaseColor")) wspolny.SetColor("_BaseColor", c);
             Debug.Log("BRAXHORN_DROGI_R1 asfalt: średnia skanu sRGB " + sr.ToString("F3") + " → barwa " + k.ToString("F3"));

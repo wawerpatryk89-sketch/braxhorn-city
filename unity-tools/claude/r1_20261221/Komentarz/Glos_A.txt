@@ -1,0 +1,9 @@
+BRAXHORN R1 · Sportowa
+Głos komentatora A
+Synteza lokalna w języku polskim, Supertonic 3, głos M5.
+Źródło modelu   https://huggingface.co/Supertone/supertonic-3
+Licencja modelu   https://huggingface.co/Supertone/supertonic-3/blob/main/LICENSE
+W paczce są gotowe nagrania w formacie Ogg Vorbis mono 22 050 Hz.
+Do odtwarzania tych plików w Unity nie potrzeba modelu ani połączenia z siecią.
+Scena Blendera zawiera 45 wspólnych wypowiedzi i 3 dodatkowe zapowiedzi.
+Wypowiedź revenge10 wykorzystuje dźwięk próbki R1_Spiker_A.wav po konwersji do formatu gry.

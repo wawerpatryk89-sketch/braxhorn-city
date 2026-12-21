@@ -72,6 +72,7 @@ public sealed class BraxZuzelBieg : MonoBehaviour
 
     bool Mow(string klucz, bool przerwij = true)
     {
+        if (R1Transmisja.Aktywna) return false;
         if (!kwestie.TryGetValue(klucz, out var lista) || lista.Count == 0) return false;
         if (!przerwij && glos && glos.isPlaying) return false;           // komentarz poboczny nie przerywa ważnego
         var c = lista[Random.Range(0, lista.Count)];
@@ -248,6 +249,7 @@ public sealed class BraxZuzelBieg : MonoBehaviour
     // ------------------------------------------------------------------ przebieg
     void Update()
     {
+        if (R1Transmisja.Aktywna && glos && glos.isPlaying) glos.Stop();
         if (!torOk) return;
         float t = Time.time;
         if (glos && glos.isPlaying) glos.volume = glosnosc * Slyszalnosc();

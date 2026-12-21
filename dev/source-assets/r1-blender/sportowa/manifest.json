@@ -1,0 +1,345 @@
+{
+ "source": "Bydgoszcz – stadion przy Sportowej i żużlowcy. Głos A, bieg i próba upadku.",
+ "target": "R1/Blender",
+ "format": "tar / OpenSSL CMS AES-256 DER / recipient.crt",
+ "tarSha256": "dc525f6264aee8a9f6f1aad9b6c48ca37cab7f6e1b90b903fedd82c2cc1a71ee",
+ "cmsSha256": "f696d296ac37cdc2b12b2468538a8ec1b2273d6a56e78e8e0d5614ca86cb3e67",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 7020000,
+   "sha256": "c5f1b7d2b3f426aa9bbde3908085475f47ee2db43053d4f7ee6d37ea5bd8b590"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 7020000,
+   "sha256": "c8d6fb8787fe78bff79f45ac137710c19bc15be0eb438f89de9b9bb981a2a96b"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 7020000,
+   "sha256": "f4ada13915ce69dc73dc761f713ac97151810cb29d70ca8f03f3a4e708f0ca6a"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 7020000,
+   "sha256": "b48e78a2967b4404e66414cc6d38a1cb4384cba7f547c50bfc185070c3621ffb"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 7020000,
+   "sha256": "e6ee5f50f160e64f85717b6533d7318a12f9abb5be20e1cca9851f169b3f002b"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 7020000,
+   "sha256": "bd26e86695c7f0d3d1dcc2386e678ad6f98958bc257abc3aa8cf9816abed3f15"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 7020000,
+   "sha256": "630e2e42c3838cf5fbecb84d566ceef8c4c3b9dd7b6dbdd8a65ab83d7078fe8f"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 7020000,
+   "sha256": "1d2c404f41233b04e5237b96919efb823541efff11e12c275b52ee5bfddb4bc8"
+  },
+  {
+   "name": "part-008.cms",
+   "bytes": 7020000,
+   "sha256": "a9871c6aa98d6fe5f18162eda715091d638deeb78ec718d45a750d750522022b"
+  },
+  {
+   "name": "part-009.cms",
+   "bytes": 7020000,
+   "sha256": "255cf5a8b18244712dc3e188aa7d5e55f1c250343007f650fa49ccfe21a3e5cf"
+  },
+  {
+   "name": "part-010.cms",
+   "bytes": 7020000,
+   "sha256": "7bf301342892f01b9734bbe356bb06a89ee2b3a8c566739fcf9774c9112c5b15"
+  },
+  {
+   "name": "part-011.cms",
+   "bytes": 7020000,
+   "sha256": "aa7d1daf7ade6bb48c3e8612523b35094bf15c30cf89bd46bb37d0f0618b9698"
+  },
+  {
+   "name": "part-012.cms",
+   "bytes": 7020000,
+   "sha256": "5129b6698f30fe9311c1601473ede2cbd446fb629df25a8ce646e0e3167d6dcb"
+  },
+  {
+   "name": "part-013.cms",
+   "bytes": 7020000,
+   "sha256": "da8d10b1ad9c8494aaab3fe4ba1ead00122f89cec0d39e27a65bbca960d087dd"
+  },
+  {
+   "name": "part-014.cms",
+   "bytes": 7020000,
+   "sha256": "87c943c319ec83f2957e12cb1e6e5b18392adb37c7887bcb46c28ceeb25d7c6e"
+  },
+  {
+   "name": "part-015.cms",
+   "bytes": 7020000,
+   "sha256": "c88f52d8f4d653a936dc22a8531e3f17bdfa0e4dead3b1eb32b9baf0588ba45c"
+  },
+  {
+   "name": "part-016.cms",
+   "bytes": 7020000,
+   "sha256": "e5cb5723850c8a0caee26a2feefac02a2ad21f7e44a68294b4ab0284298974bf"
+  },
+  {
+   "name": "part-017.cms",
+   "bytes": 7020000,
+   "sha256": "b318bc49dcf8de1fcc735b155d461c0800a7c2f8f31de4f2b6f3290b04ef84eb"
+  },
+  {
+   "name": "part-018.cms",
+   "bytes": 7020000,
+   "sha256": "3323bab46ecbdd09101b900f48c18000363a1bd1dfc9e9f0b0586ab7a9cce902"
+  },
+  {
+   "name": "part-019.cms",
+   "bytes": 7020000,
+   "sha256": "5302eaecada1fbcaea04662d59cc563ead3f4b0e62b616604a2e1a41c84581ab"
+  },
+  {
+   "name": "part-020.cms",
+   "bytes": 7020000,
+   "sha256": "71cc6b65ca6d7ce0deed9074283ca8ba7e5358e292c8e53517cb7d2be5cc18cd"
+  },
+  {
+   "name": "part-021.cms",
+   "bytes": 7020000,
+   "sha256": "5baea1c6e762ea123cd19fc4bc6f73afebf313a6ec060875577b587e0a407ac2"
+  },
+  {
+   "name": "part-022.cms",
+   "bytes": 7020000,
+   "sha256": "4d3e83198c5407135929ff8879013b4707693c80d11f9a80e66e87e6355a2055"
+  },
+  {
+   "name": "part-023.cms",
+   "bytes": 7020000,
+   "sha256": "5f7de38b4068c01482cbcb30c9fde63c8a566793dcdc5e67f36cff0fc8fd17bd"
+  },
+  {
+   "name": "part-024.cms",
+   "bytes": 7020000,
+   "sha256": "c77d55a5404ce733c28f6030afa45203489b45919c7ff7aab14fb42982f57862"
+  },
+  {
+   "name": "part-025.cms",
+   "bytes": 7020000,
+   "sha256": "9e1681ff046fc50fb1ed7da6a252486eb7b51ab348f18d3882bdc7076cd937cd"
+  },
+  {
+   "name": "part-026.cms",
+   "bytes": 7020000,
+   "sha256": "ef754ce27eaeb2b525837b7bf233752aefd230f62b31a8b9e00f48112526224d"
+  },
+  {
+   "name": "part-027.cms",
+   "bytes": 7020000,
+   "sha256": "d01b06c9977e98795a639ec3363fb2dc7c6fc0baac510b6ab55724c1aa5eb069"
+  },
+  {
+   "name": "part-028.cms",
+   "bytes": 7020000,
+   "sha256": "edd72885e1ae221ab8e5bbaf64646c914f8e20acb395e4d7770c1899c9873de4"
+  },
+  {
+   "name": "part-029.cms",
+   "bytes": 7020000,
+   "sha256": "daa0620b67048c1a786327d19aee9008f8a4a8d024ed3e1b09497105e1468791"
+  },
+  {
+   "name": "part-030.cms",
+   "bytes": 7020000,
+   "sha256": "ec57098ff6872a81f58c209219c4fb26a3a72753c7b559f7b47b0b337a40a0e2"
+  },
+  {
+   "name": "part-031.cms",
+   "bytes": 7020000,
+   "sha256": "24ae6e3979b77b76eb301863a5d3f949028abdefca157f3e7b7d04e8c3eeb378"
+  },
+  {
+   "name": "part-032.cms",
+   "bytes": 7020000,
+   "sha256": "c5ac4fa49f25519e3abb3bdce248e06b2c449059791b4eebcc00667a8304aec1"
+  },
+  {
+   "name": "part-033.cms",
+   "bytes": 7020000,
+   "sha256": "7b0bf2415ec9af1bed2196626b0ac546d57eaf771953f2aad27ffdcdd9283b60"
+  },
+  {
+   "name": "part-034.cms",
+   "bytes": 7020000,
+   "sha256": "d845fc6e602902f0a4b070f7a93b36414e0a68b164b3ad9711768cb7e3ae3b7e"
+  },
+  {
+   "name": "part-035.cms",
+   "bytes": 7020000,
+   "sha256": "7605357306bfbb8ba2da29c27fb46222a11abcf3a3300be29c712c2be36724dc"
+  },
+  {
+   "name": "part-036.cms",
+   "bytes": 7020000,
+   "sha256": "7fbb9208d2613bc621f6808f31b013d424c41fc59bec678c4c2c971e481e300d"
+  },
+  {
+   "name": "part-037.cms",
+   "bytes": 7020000,
+   "sha256": "3794b8d20660760fa76aa0b79c6a19870950735b16fade91c2e380e3806791e5"
+  },
+  {
+   "name": "part-038.cms",
+   "bytes": 7020000,
+   "sha256": "0c45c1b38dc6ac0a1fa798e136906049c11a99c1155c8053ce93c9ddd446eb84"
+  },
+  {
+   "name": "part-039.cms",
+   "bytes": 7020000,
+   "sha256": "5bc13b9d612284e8f5d5a6fc04f4d530be92ebbd987a75aeed1982c10578c0a8"
+  },
+  {
+   "name": "part-040.cms",
+   "bytes": 7020000,
+   "sha256": "a8fa6a8d489a999fe60798bd68ef3df4562bc8e77b32dee085af119fb3c63bed"
+  },
+  {
+   "name": "part-041.cms",
+   "bytes": 7020000,
+   "sha256": "22e2e22e72a4963c29ea979533676f910a563d062c28c7dbdac674a5f076e2d6"
+  },
+  {
+   "name": "part-042.cms",
+   "bytes": 7020000,
+   "sha256": "b120b1a9192c3d1fd3e421ff7e54d206d7dfb7e1e12c5d63069aa78b2cb64bbd"
+  },
+  {
+   "name": "part-043.cms",
+   "bytes": 7020000,
+   "sha256": "7070c18cccf0ec748ed4309d4f102bcb1ad0d8685c15a21c90ba214270df2542"
+  },
+  {
+   "name": "part-044.cms",
+   "bytes": 7020000,
+   "sha256": "581a46c5843de8f0cf2b3109aa6eee617930684498f88b0541ec748e62044f98"
+  },
+  {
+   "name": "part-045.cms",
+   "bytes": 7020000,
+   "sha256": "9506ca04632095ca12471a40bd26faa608ba4f72e708748f3fa130272fa0bfe1"
+  },
+  {
+   "name": "part-046.cms",
+   "bytes": 7020000,
+   "sha256": "e7a6398eb08643024f377a9a030a00d21b1c733660b71d0c66cc01d8be6a3754"
+  },
+  {
+   "name": "part-047.cms",
+   "bytes": 7020000,
+   "sha256": "dd63331d1efe1a16f47356539491a74d33f1723eab711f44107cea3ea8ebb112"
+  },
+  {
+   "name": "part-048.cms",
+   "bytes": 7020000,
+   "sha256": "c45af115549e57a08ee9f253a4d04013abaff07e0b9694d84ba34a74ba4bb329"
+  },
+  {
+   "name": "part-049.cms",
+   "bytes": 7020000,
+   "sha256": "25ece53495415d65928273740a58e326c322854eebbe8311a4b9a13819451b67"
+  },
+  {
+   "name": "part-050.cms",
+   "bytes": 7020000,
+   "sha256": "4463a35ddc12337e12f1306a13c285278af48af14f558aedb370f0725b9d3dee"
+  },
+  {
+   "name": "part-051.cms",
+   "bytes": 7020000,
+   "sha256": "d6476f772b28247c6de6f39b4fc395bfc47ceae527908ec8906167af596a4878"
+  },
+  {
+   "name": "part-052.cms",
+   "bytes": 7020000,
+   "sha256": "09c42bca8304fc25559e8f0401c56eae2be6d8c85a77a121dbf91d3fd41ae1c7"
+  },
+  {
+   "name": "part-053.cms",
+   "bytes": 7020000,
+   "sha256": "6dac686d649c22f73a19a6b5b506ce6f33f02eb98a75edbfedff41de7d68c6b4"
+  },
+  {
+   "name": "part-054.cms",
+   "bytes": 7020000,
+   "sha256": "9496f66c929329f7029c7a1b09cce12e323a5fc88d583cff7f1c9bb47253a724"
+  },
+  {
+   "name": "part-055.cms",
+   "bytes": 7020000,
+   "sha256": "90abad53e433299b9c29d5423b3c25d876e165ae17c54cb22bd02948d46be397"
+  },
+  {
+   "name": "part-056.cms",
+   "bytes": 7020000,
+   "sha256": "315e0e34154c7f8bb220d18eaec66c58dfc6ecf977397540481235afc887e731"
+  },
+  {
+   "name": "part-057.cms",
+   "bytes": 7020000,
+   "sha256": "33ecd7c4c1d33c200ee0adebac50558f9a97280e14d631faddf3e8c6a4fb1f08"
+  },
+  {
+   "name": "part-058.cms",
+   "bytes": 7020000,
+   "sha256": "eeab71e702e4476cad4cd2ebd0f716622117e551eb814f00d1c3da5cd6243916"
+  },
+  {
+   "name": "part-059.cms",
+   "bytes": 7020000,
+   "sha256": "1fbad010737e4f1732f225a54dccd751d08b4c186786c782e1ec3c69c8c3ba56"
+  },
+  {
+   "name": "part-060.cms",
+   "bytes": 7020000,
+   "sha256": "22f7b7e1743c5429411939ddbc90dc2cafed1d2604094a1cc50432342cf9fdf0"
+  },
+  {
+   "name": "part-061.cms",
+   "bytes": 7020000,
+   "sha256": "642461d81807d0e4c9670f167eb91242c078c0e19d75a915c5138f546754d691"
+  },
+  {
+   "name": "part-062.cms",
+   "bytes": 7020000,
+   "sha256": "2921389a1cb9214db03ecee184dbe6544631530a5e7912a958b62efda79482fe"
+  },
+  {
+   "name": "part-063.cms",
+   "bytes": 7020000,
+   "sha256": "566554d2a5b8ace0d96e5854f0d263a036c6176e9fbc61b94bfe7011b4fe74a3"
+  },
+  {
+   "name": "part-064.cms",
+   "bytes": 7020000,
+   "sha256": "4c5d4d23dc1bc2df6a0a8d8b66c4995fe2c52f379b8e8726eca67a11de8749b3"
+  },
+  {
+   "name": "part-065.cms",
+   "bytes": 6538341,
+   "sha256": "f70d0e2272dd7fe5cfd259e4fc87a3adfc51e182ea1df1f0f5e1a43c3e5ec15d"
+  }
+ ],
+ "files": {
+  "R1_BDG_Stadion.blend": "0205500a8a25ca33ea47774078059a52d1907cee6705a2a5f2b843164d511e42",
+  "R1_Zuzlowcy.blend": "4253e706ce108465c70cfbe8730c59ef4a38bc8507ad2d8d493cbab7869bf99a",
+  "R1_Spiker_A.wav": "0955f5cfd448f7c5d703a6899ff0c9651aa4dbaca72b775a692e5741b0687895"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

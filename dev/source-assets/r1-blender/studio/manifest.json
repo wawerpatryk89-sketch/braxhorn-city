@@ -1,0 +1,255 @@
+{
+ "source": "R1 – scena zbiorcza, pomiary, odczyt mieszkań i kontrola dziewięciu bibliotek",
+ "target": "R1/Blender",
+ "format": "tar / OpenSSL CMS AES-256 DER / recipient.crt",
+ "tarSha256": "a43dbb1c8986788b84090d0a6aaa776d6c70906a39d673aed5c3708d6a506174",
+ "cmsSha256": "90ab106451228075aae59d775f3af8b4b10956d8c64e8b372ac5f413a707f15d",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 7020000,
+   "sha256": "ae2e82325cbb543d01420bf980bfa6d44aa13a909af869c2dfe53637562663dc"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 7020000,
+   "sha256": "d925221d0aee6b56fc83869c011396e4bb98f1a0ebddd15e96ec9ab7110edafe"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 7020000,
+   "sha256": "4e45078c4f9a622057cb924b11693b932abf580d1e25010640d77686da2b4f2d"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 7020000,
+   "sha256": "a4fe71ed7726b08bb2406f6d73fdbec75d33246c808b9e7dfac16559df828ce7"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 7020000,
+   "sha256": "51164a7d6e22f5b2675a6b6d02d8b69cdf1c7cff80ca351d944c78d0ae74fae5"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 7020000,
+   "sha256": "2082c122dbe555c858447028e38ce901a59200e0965e201067fa924fedbfa61d"
+  },
+  {
+   "name": "part-006.cms",
+   "bytes": 7020000,
+   "sha256": "ab1bb5146f0f780a7e1382fddd8ac63dfa8a75c97355552872d9ef0b74a97a90"
+  },
+  {
+   "name": "part-007.cms",
+   "bytes": 7020000,
+   "sha256": "8df6dc7e66df9f986307e72f49b2b5edf9acc98713f460c1e160d0a52d972cc8"
+  },
+  {
+   "name": "part-008.cms",
+   "bytes": 7020000,
+   "sha256": "fb21056fffbbd84a09bfdb8733e578201a1a1cfd7a8d8d435f0d7aa51ade730f"
+  },
+  {
+   "name": "part-009.cms",
+   "bytes": 7020000,
+   "sha256": "44e88632cc19437e8db74ca184ce6735cd8d7e32b2556996522f5cdc6cbebbec"
+  },
+  {
+   "name": "part-010.cms",
+   "bytes": 7020000,
+   "sha256": "4bd3faf4236d072f5f1d6c0f2ed56283d8fff09dd739facffb9fabd17dbcb522"
+  },
+  {
+   "name": "part-011.cms",
+   "bytes": 7020000,
+   "sha256": "396493a8c9983d5fa1237831e56bf62afcaa78e966d8f7c24346e9c9564cff17"
+  },
+  {
+   "name": "part-012.cms",
+   "bytes": 7020000,
+   "sha256": "e5c4f16fbea016e54ff3c4f4a7790ed3bda3d6f08b7f79b0a3e9759be92228c4"
+  },
+  {
+   "name": "part-013.cms",
+   "bytes": 7020000,
+   "sha256": "38845e3b2c41c371eacd8fe19c69a783484174fae6c5333fefd3d8050aebbf12"
+  },
+  {
+   "name": "part-014.cms",
+   "bytes": 7020000,
+   "sha256": "ffd6c00b54acc2320156bfa25e21e889d6e6f32e31f998eabbfbe096f44fef72"
+  },
+  {
+   "name": "part-015.cms",
+   "bytes": 7020000,
+   "sha256": "36770e7f2e15712ddd4a2d1af41b171531cdfd3bc87badde05c7f4a34e941054"
+  },
+  {
+   "name": "part-016.cms",
+   "bytes": 7020000,
+   "sha256": "5743b4fb77b4f7620df14e7a38a4df0a424f3047d993c688542b1090137a34f2"
+  },
+  {
+   "name": "part-017.cms",
+   "bytes": 7020000,
+   "sha256": "a44959433993cca74cc17257f0ddfdb1c93ba30f35b7315639cb38de9d481f0b"
+  },
+  {
+   "name": "part-018.cms",
+   "bytes": 7020000,
+   "sha256": "86abf0a0993b3b1483ec16d98b9d23a249d786254cc4008503ecaa61dd38e4cd"
+  },
+  {
+   "name": "part-019.cms",
+   "bytes": 7020000,
+   "sha256": "2859b5f8c3f621376d3f6c8c5ae163765a300518ccb7483baefb85eac2de16aa"
+  },
+  {
+   "name": "part-020.cms",
+   "bytes": 7020000,
+   "sha256": "5e54493e64c15471abded2251351050aace69a21eaa0047ae606a4425055771f"
+  },
+  {
+   "name": "part-021.cms",
+   "bytes": 7020000,
+   "sha256": "7f645decc958dbea72b71c7569824c8b0e9bd777de70070f5deffe49446e5dd4"
+  },
+  {
+   "name": "part-022.cms",
+   "bytes": 7020000,
+   "sha256": "696a99b6c43bf2874d86940ffa99dfaa85ab6ac8f84cbb972f07ac38f42103b2"
+  },
+  {
+   "name": "part-023.cms",
+   "bytes": 7020000,
+   "sha256": "294201c9d65093910c242d8e0e68797effb68a8453638df3cf4f2cb1229e08d2"
+  },
+  {
+   "name": "part-024.cms",
+   "bytes": 7020000,
+   "sha256": "990b09b8eba40e7810c27007bd121a227020c3e649280e43630276d582a6cd95"
+  },
+  {
+   "name": "part-025.cms",
+   "bytes": 7020000,
+   "sha256": "aa61d17af0e91c28c74219c945f3eb4a5c0cb55daf11354e103604054eed9923"
+  },
+  {
+   "name": "part-026.cms",
+   "bytes": 7020000,
+   "sha256": "2df12ae82eb82c0b4ff67efbdac9851e22146b30f865ec9d1b0f6e7a62029bb0"
+  },
+  {
+   "name": "part-027.cms",
+   "bytes": 7020000,
+   "sha256": "9bc2587f30a92ff4bd0e35b56ebc665c8ef258b4d087a975393690331109fd82"
+  },
+  {
+   "name": "part-028.cms",
+   "bytes": 7020000,
+   "sha256": "2d40eaa2484fd4bd03783b072721a4882f25dc6f7e4b3ec2fad377497af070bd"
+  },
+  {
+   "name": "part-029.cms",
+   "bytes": 7020000,
+   "sha256": "9bfd9c312bc8fba49c68fc5f8a0756158b187bf91d05accbdce49564989c2ad2"
+  },
+  {
+   "name": "part-030.cms",
+   "bytes": 7020000,
+   "sha256": "5514e4e02c8ffb631adae59d9149828c9c33d083ed3c70c6574b0400340cfb07"
+  },
+  {
+   "name": "part-031.cms",
+   "bytes": 7020000,
+   "sha256": "f15a9a91ac3deae9b395bb9f80c817ad332a123b79a290f615f9bd8b41ceee85"
+  },
+  {
+   "name": "part-032.cms",
+   "bytes": 7020000,
+   "sha256": "678f488a86e1dd417fa2ae692a73c8d2431664992c6e13f0024f6ea6fa2c999f"
+  },
+  {
+   "name": "part-033.cms",
+   "bytes": 7020000,
+   "sha256": "dab4ca08b7a62984427ab23cb47984ebeee0c74cfbf10458d5d7d1ce8f9b40be"
+  },
+  {
+   "name": "part-034.cms",
+   "bytes": 7020000,
+   "sha256": "f383954e525dc0e3d6bdd1fe1ba923c96c4b76362f1f1a25c76f4e10088a53f4"
+  },
+  {
+   "name": "part-035.cms",
+   "bytes": 7020000,
+   "sha256": "5250e92c174e39fd3e1c97a0e8973580ba44ece2390f5dcb633ba0b834ac458d"
+  },
+  {
+   "name": "part-036.cms",
+   "bytes": 7020000,
+   "sha256": "a05951a6c0f3989d0abd7f754aa44deb41e8d83644d5245be1c1db6f54fdc089"
+  },
+  {
+   "name": "part-037.cms",
+   "bytes": 7020000,
+   "sha256": "ee825d709de6556e63168566a646de3d0f527e70597a6baccab7d4dfbdf56e43"
+  },
+  {
+   "name": "part-038.cms",
+   "bytes": 1979141,
+   "sha256": "c493469902d5c7340c6e2aa701d5966f6f193405b3f8b50b451e4d8e6bd9f086"
+  }
+ ],
+ "files": {
+  "R1_Studio.blend": "e1e439d919f645da33016ae26d5ae2c7d3e26cfd7fc40b146e35a60575a195f4",
+  "SHA256.txt": "c02073bb34c01998c4596c374b34c4b88b80c837aa3cc016f3b39f16b98faea4",
+  "Sceny.csv": "df56e2d62c5201e9e26884fec54e4baf1a0867cbb21a624e5084c4b22a699caf",
+  "Kontrola_184.csv": "d66410dcc047d7fb2b8390d49cf21b081b70603544854e183e3403b4d8a9a7bf",
+  "Bloki.csv": "7dfd357158d94f092e536420a16bff217fafd922084536b52678fe8b54f8a2e8",
+  "Sprawdz_R1.py": "5b733fca2e07fcf45a21a3ff28fa4314ebfe08f07a9fa0e9678022ee50ea4802",
+  "Kontrola_T-R1.csv": "3cbc0e2206e2270137603bbe573f8f46b1397cedd8934f825cb3480494944ddd",
+  "Przejscia.csv": "b1e1e23f6c101e6f7a30208835e585406b89fa792c4f71f1d85c6102740b844c",
+  "R1_Rozmowy.html": "8f8d4a6c3a167839547c7177a58f32cf0bd60cc364676c384b32a8b35727354f",
+  "Kontrola_T2.csv": "3bf6bf40db033b68167c59f2f0b4215d17291eb9568dabc4f618b4f724f29873",
+  "Mieszkania.csv": "4c25951e859b2f94ec2f47a568068a13786819e3ad6a2a59dcead083b0288b5f",
+  "Paleta.csv": "2b5a502b6f6597b0fccb9fa9f2d37b42e7e13d4a9e52a4f9f44e76257d39b9af",
+  "Kontrola.csv": "0253c2f4ac07f94684ac2aeb6d2de6be385f73cece451f11f18f51f7f509bdcf",
+  "Obiekty.csv": "b4105302480df9599ae54d428f04df62f92ad708f5463b2659579b2612b047e1",
+  "Wyjatki_20.csv": "8a19593007817987815bd60bfb0d05a381a9bd278c2f5cb0768028cb890b8d90",
+  "Pomiary_granic.csv": "a8ee3a17f1019785535bdc1ef4db9fcd0117ab7166494b8f4f674a0744caea51",
+  "Tramwaj_T2.csv": "002a229cf2b12f7cab19568f6b7771b901d511303e6ae988921dd9de9869e4d2",
+  "R1_Podglad.html": "cd3d6047afa17bf4724961384143bc81cf853fc68abbdeaae48673767fb38c64",
+  "Przebieg_ulic.csv": "ab3ba13d48d767c03e93c8a1aafe145db2c99d8eedca97c1b0b35db1f4bf3690",
+  "R1_Kontrola.html": "f7b70c039e10450f40e773b64b740dc7369eb170daa5f88d643bfd3587ffa395",
+  "Nawierzchnie.csv": "39be10896d5a0bcc8fddccbf6be59422fba0bee86e674f4c407cc9651a7248fc",
+  "Kolekcje_R1.csv": "8656b4f4849236b94395ad1ba795f880d234f5cc86b2a8ec69c5949cecbb4a9d",
+  "Dachy.csv": "e48840edb2a129bfab8fa8fbe4822ebee46e4fa7ed2828e0a9ac1b96f9aca6f2",
+  "CZYTAJ.txt": "b8344b36bef79d623f4f2b12d096a4f308d82149f8dae11a693962bfe72f7fd1",
+  "Zrodlo_239/Opis_pierwotny.txt": "43460ba2f93bbb428183dfdc902dfb570104802278efb9c5bf98c507cda48298",
+  "Podglady/14_Wyjscie.jpg": "01269475d7c769458a99648edfd3a3c3519287930004ef911080b05e1eec0551",
+  "Podglady/16_Arena.jpg": "58f8360b11fc6c9776eec1844dc7ae5bc6de91c63b1b26ba74e429bf309b90f3",
+  "Podglady/19_Wyspa.jpg": "8a22749184f2a44c41e2e78d2240a22467dff19505eb086e7e8531976b2306a8",
+  "Podglady/08_Korytarz.jpg": "9b6642f633ef848189c903ec7e20292d9358296e7eed272bd7115bb05b0729e1",
+  "Podglady/10_Sypialnia.jpg": "ac23baae83e1547782a17ce7b36664121e0cae9af18fbb6c27b7ddf402bcf918",
+  "Podglady/13_Dach_34a.jpg": "0516dc763707eb5b98c2218ce83436dd98edf58b290eec567f07d0bef0cc9ea8",
+  "Podglady/09_Salon.jpg": "bde131ce1a89ca1caeb513cd8257b927e8d8601518f77179afaf0de890ab8f66",
+  "Podglady/04_Stary_Rynek.jpg": "f78eba0cee26f452b19f394db172bb088573340f8411f09fa0395075703debd2",
+  "Podglady/06_Dojazd.jpg": "bed6a6b39450f3fe7a8ec271766b2ab760a7c83d44d5c566ab0d2414a567bfed",
+  "Podglady/12_Bloki_pietro_5.jpg": "8b8a6d93e49e4c6ac6775f2383deb474ce93032069f78eadc7df46dbd76615b8",
+  "Podglady/05_Bartodzieje.jpg": "70b7022caafe8773daf9e519e6dfc413ef24e7e028c62e1aad7c2c2ca55807ca",
+  "Podglady/15_Z_klatki.jpg": "8a374808b22d0a6a1732cd851f696c9e8387f4541ae57e04b0634dd0fb6fc639",
+  "Podglady/01_Mostowa.jpg": "350a700f57ef6e20358c22d94b38841525a47c82b58e3076e3c9f32bc3bb240e",
+  "Podglady/21_Parking_32a.jpg": "dea9a5d3c1aba62e93e53302aaa57c2d0794965a8c81c909783b0456e380e080",
+  "Podglady/17_Fasada.jpg": "22f1fb00e34e3a23ed454e1ae62da197a7962be15f338f2b8ea58ba1398ea29b",
+  "Podglady/22_Przy_szlabanie.jpg": "719243759180afb1fe63afc753823305878feccfe0845c8fb1a80055d0bafcbb",
+  "Podglady/23_Widok_od_wjazdu.jpg": "d6be92be9bbef2098a7e7d863ca68ff11ebdc71ed65dc050a26fe1f5754e76e7",
+  "Podglady/02_Mostowa.jpg": "8e701b83f93b0f0549e92ceadd3a2aae4356431f45d05ab344041669c8977ac9",
+  "Podglady/11_Lazienka.jpg": "2a3ceb25e4c4d2f9fe5c4b5869406f4157e91b9f9805933680b4420392160ea9",
+  "Podglady/03_Mostowa.jpg": "5e65975aa23839bdcbc222f6d2a3a1b718205c93d85fee39b9604464e070bc89",
+  "Podglady/18_Oktagon.jpg": "5cae57fe032f7dd0e71be0ca96502eb7f605585d7b830760d262b83bb1663834",
+  "Podglady/07_Drzwi_34a.jpg": "e25319240b6dc92058b19d0f257295dc43c98065779ccf1a0dfa8b7c4010d0a8",
+  "Podglady/20_Bartodzieje_34a_32a.jpg": "9e45b41b8d78f7919c008b9737204859251b38f4c410c1a0fb6a05906b7453e8"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

@@ -76,7 +76,13 @@ class Materialy(unittest.TestCase):
             for n in nazwy:
                 self.assertIn(n, m)
                 self.assertIn('mn == "' + n + '"', importer)
-        for p in ('"concrete_pavement_02", 1.8f', '"asphalt_track", 2f', '"concrete_wall_001", 2f'):
+        # Oba skany asfaltu mają to samo powtórzenie w metrach. Zmiana skanu
+        # nie może zmieniać skali ziarna na połączeniu dzielnic.
+        jezdnia = re.findall(r'Skan\("asfalt jezdni", "([^"]+)", ([0-9.]+)f', drogi)
+        self.assertEqual([n for n, _ in jezdnia], ["clean_asphalt", "asphalt_track"])
+        self.assertEqual({float(m) for _, m in jezdnia}, {3.65})
+        self.assertIn("33f / 255f", drogi)
+        for p in ('"concrete_pavers", 1.8f', '"concrete_pavement_02", 1.8f', '"concrete_wall_001", 2f'):
             self.assertIn(p, drogi)
         for k in ('_MainTex', '_BumpMap', '_ARM'):
             self.assertIn('m.GetTexture("' + k + '")', drogi)

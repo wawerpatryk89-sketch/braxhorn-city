@@ -41,7 +41,53 @@ public sealed class BraxZuzelStart : MonoBehaviour
 
     void OnEnable() { BraxZuzelBieg.Podlacz(this); }
 
-    void OnDisable() { Swiatla(false, false, false, -1); stanSwiatel = -1; }
+    R1Transmisja relacja;
+    float nastepnaKontrola;
+    static readonly int[] Obsada = { 1, 5, 9, 16 };
+
+    void OnDisable()
+    {
+        if (relacja) relacja.Wylacz();
+        Swiatla(false, false, false, -1);
+        stanSwiatel = -1;
+    }
+
+    // Nie wystarczy sama obecność motocykli w parku maszyn.
+    // Czwórka musi wspólnie podjeżdżać pod taśmę po stronie prostej startowej.
+    void KontrolaObsady(BraxZuzelBieg b)
+    {
+        if (relacja && R1Transmisja.Biezaca == relacja)
+        {
+            if (!b.Motor || !relacja.WObsadzie(b.Motor) || b.Stan == BraxZuzelBieg.Faza.Brak)
+                relacja.Wylacz();
+            return;
+        }
+        if (R1Transmisja.Aktywna || !b.Motor || skala <= 0f || Time.time < nastepnaKontrola ||
+            (b.Stan != BraxZuzelBieg.Faza.Dojazd && b.Stan != BraxZuzelBieg.Faza.PodTasma)) return;
+        nastepnaKontrola = Time.time + .4f;
+        if (System.Array.IndexOf(Obsada, b.Motor.zuzelNumer) < 0) return;
+        var motory = new BraxVessel[4];
+        foreach (var m in FindObjectsByType<BraxVessel>(FindObjectsInactive.Exclude, FindObjectsSortMode.None))
+        {
+            if (!m || !m.zuzel || !m.isActiveAndEnabled) continue;
+            int i = System.Array.IndexOf(Obsada, m.zuzelNumer);
+            if (i < 0) continue;
+            var d = m.transform.position - srodek;
+            float doTasmy = (startV - Vector3.Dot(d, osA.normalized)) / skala;
+            float odWewnetrznej = (-Vector3.Dot(d, osB.normalized) - bw) / skala;
+            if (doTasmy < 0 || doTasmy > 33f || odWewnetrznej < 0 || odWewnetrznej > szProsta / skala ||
+                Vector3.Dot(m.transform.forward, osA.normalized) < .8f) continue;
+            if (motory[i]) return;
+            motory[i] = m;
+        }
+        if (System.Array.IndexOf(motory, b.Motor) < 0) return;
+        foreach (var motor in motory) if (!motor) return;
+        if (!relacja) relacja = GetComponent<R1Transmisja>();
+        if (!relacja) relacja = gameObject.AddComponent<R1Transmisja>();
+        relacja.tor = this;
+        relacja.motory = motory;
+        relacja.NowyBieg();
+    }
 
     public int IndeksKoloru(string kolor)
     {
@@ -53,6 +99,7 @@ public sealed class BraxZuzelStart : MonoBehaviour
     {
         var b = BraxZuzelBieg.Bieg;
         if (!b) return;
+        KontrolaObsady(b);
         if (tasma)
         {
             if (!tasmaOk) { tasmaDol = tasma.localPosition; tasmaOk = true; tasmaY = b.TasmaWGorze ? podniesienie : 0f; }

@@ -576,6 +576,9 @@ public static class BraxBydgoszcz
     {
         string sciezka = Sciezka(plikBin);
         if (sciezka == null) { BraxRegion.Note("Bydgoszcz: brak pliku " + plikBin + " — " + przedrostek + " pominięte"); return; }
+        bool mieszkania = przedrostek == "osiedle" && BraxR1BlokiDane.Dostepne(sciezka);
+        if (przedrostek == "osiedle" && !mieszkania)
+            Debug.LogWarning("DO POPRAWKI R1 – brak zgodnych danych Bartodziejów. Wczytano bazowe osiedle.");
         if (plikBin == PlikRynku)
         {
             // Pasuje wyłącznie geometria opracowana z bieżącego źródła.
@@ -626,12 +629,14 @@ public static class BraxBydgoszcz
                 string naglowek = Encoding.UTF8.GetString(daneBYD.ReadBytes(daneBYD.ReadInt32()));
                 var paleta = Paleta(naglowek);
                 int ns = daneBYD.ReadInt32();
-                foreach (var r in BraxR1StadionDane.Rekordy(daneBYD, ns, sciezka))
+                var rekordy = BraxR1StadionDane.Rekordy(daneBYD, ns, sciezka);
+                if (mieszkania) rekordy = BraxR1BlokiDane.Polacz(rekordy, sciezka);
+                foreach (var r in rekordy)
                 {
                     string g = Tekst(r), mn = Tekst(r);
-                    bool asfaltSieci = (mn == "asfalt" || mn == "asfalt_parking") && !g.StartsWith("teren_plac_chroniony");
+                    bool asfaltSieci = (mn == "asfalt" || mn == "asfalt_parking" || mn == "sor_jezdnia") && !g.StartsWith("teren_plac_chroniony");
                     // Dwa słowniki BYD2. Chroniony plac, Długa i kostka na jezdniach zachowują własne materiały.
-                    bool piesze = g.StartsWith("teren#", StringComparison.Ordinal) &&
+                    bool piesze = mn == "dl_chodnik" || mn == "pw_chodnik" || g.StartsWith("teren#", StringComparison.Ordinal) &&
                         ((przedrostek == "osiedle" && (mn == "kostka" || mn == "kraweznik" || mn == "asfalt_czerwony")) ||
                          (przedrostek == "rynek" && (mn == "kostka" || mn == "krawoznik" || mn == "droga_rowerowa")));
                     string kluczMatu = asfaltSieci || piesze ? "R1/" + mn : mn;
@@ -665,7 +670,7 @@ public static class BraxBydgoszcz
                         paleta.TryGetValue(mn, out var d);
                         mat = asfaltSieci ? BraxMiastoDrogi.Wspolny() : null;
                         if (piesze)
-                            mat = mn == "kostka" ? BraxMiastoDrogi.Chodnik() :
+                            mat = (mn == "kostka" || mn == "dl_chodnik" || mn == "pw_chodnik") ? BraxMiastoDrogi.Chodnik() :
                                   (mn == "kraweznik" || mn == "krawoznik") ? BraxMiastoDrogi.Kraweznik() : BraxMiastoDrogi.Rowerowy();
                         if (!mat) mat = Material(mn, d ?? new Mat { kol = new[] { 200f, 200f, 200f }, szorst = .9f }, przedrostek == "osiedle");
                         maty[kluczMatu] = mat;
@@ -715,6 +720,17 @@ public static class BraxBydgoszcz
             }
         }
         if (przedrostek == "osiedle") BraxMiastoDrogi.ProgiOsiedla(root);
+        if (mieszkania)
+        {
+            var domy = new GameObject("R1 Mieszkania i wyjścia na dach");
+            domy.transform.SetParent(root, false);
+            domy.transform.localPosition = new Vector3(zero.x, 0f, zero.y);
+            domy.transform.localScale = Vector3.one * K;
+            var katalog = domy.AddComponent<BraxDomyR1>();
+            katalog.shaderLokali = UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline
+                ? Shader.Find("Universal Render Pipeline/Lit") : Shader.Find("Standard");
+            if (!katalog.shaderLokali) Debug.LogError("BRAX R1 brak shadera dla mieszkań");
+        }
         var tZapis = DateTime.UtcNow;
         AssetDatabase.StartAssetEditing();
         try
@@ -762,6 +778,19 @@ public static class BraxBydgoszcz
         });
         int akcji = Bezpiecznie(przedrostek + " akcje", () => Akcje(root, Swiat, Obok(sciezka, przedrostek, "akcje.json")));
         Bezpiecznie(przedrostek + " maska trawy", () => { TrawaMaska(root, Obok(sciezka, przedrostek, "trawa_maska.bin"), katalogSiatek); return 1; });
+        int Remont(string id) => Bezpiecznie("R1 Blender " + id,
+            () => BraxR1Remont.Dodaj(id, root, katalogSiatek, grupy, maty));
+        if (przedrostek == "rynek")
+        {
+            Remont("rynek");
+            Remont("brzegi");
+        }
+        if (mieszkania)
+        {
+            Remont("osiedle");
+            Remont("pawilon");
+            Remont("piwnice");
+        }
         int lodow = Bezpiecznie(przedrostek + " LOD", () => Zasiegi(root, napisy));
         Debug.Log("BRAXHORN_BYDGOSZCZ_" + przedrostek.ToUpperInvariant() + " siatek=" + siatek + " trojkatow=" + trojkatow + " kolizji=" + kolizji + " materialow=" + maty.Count +
                   " drzew=" + drzew + " modeli_wlasciciela=" + modeli + " muzyki=" + muzyk + " lamp_noca=" + lamp + " akcji=" + akcji + " barier=" + barier + " lod=" + lodow + " bledow_zapisu=" + bledowZapisu + " punkt_zerowy=(" + zero.x + "; " + zero.y + ")");
@@ -867,6 +896,43 @@ public static class BraxBydgoszcz
         return wynik;
     }
 
+    // plac_rynku.py definiuje 8 m łącznie z osobnym cokołem 1,448 m oraz 3,6 m dla studzienki.
+    // Po odcięciu podstawy w modelu zostały niewykorzystane wierzchołki. Ich granice zaniżają podstawę.
+    static bool UstawFigureRynku(GameObject o, bool pomnik, float poziomRynku, float metr)
+    {
+        Bounds bryla = new Bounds();
+        bool pierwszy = true;
+        foreach (var mf in o.GetComponentsInChildren<MeshFilter>())
+        {
+            var siatka = mf.sharedMesh;
+            if (!siatka) continue;
+            var doModelu = o.transform.worldToLocalMatrix * mf.transform.localToWorldMatrix;
+            var v = siatka.vertices;
+            for (int i = 0; i < siatka.subMeshCount; i++)
+            {
+                if (siatka.GetTopology(i) != MeshTopology.Triangles) continue;
+                foreach (int indeks in siatka.GetIndices(i))
+                {
+                    var punkt = doModelu.MultiplyPoint3x4(v[indeks]);
+                    if (pierwszy) { bryla = new Bounds(punkt, Vector3.zero); pierwszy = false; }
+                    else bryla.Encapsulate(punkt);
+                }
+            }
+        }
+        float wysokosc = Mathf.Abs(o.transform.TransformVector(Vector3.up * bryla.size.y).y);
+        if (pierwszy || wysokosc < .0001f) return false;
+        float cokol = pomnik ? 1.448f : 0f;
+        float rozmiar = (pomnik ? 8f : 3.6f) - cokol;
+        o.transform.localScale *= rozmiar * metr / wysokosc;
+        float spod = o.transform.TransformPoint(Vector3.up * bryla.min.y).y;
+        o.transform.position += Vector3.up * (poziomRynku + cokol * metr - spod);
+        var kolizja = o.AddComponent<BoxCollider>();
+        kolizja.center = bryla.center;
+        kolizja.size = bryla.size;
+        Debug.Log("BRAXHORN_R1_FIGURA " + o.name + " wysokosc_m=" + rozmiar + " cokol_m=" + cokol);
+        return true;
+    }
+
     /// <summary>Modele właściciela z paczek szyfrowanych (osiedle_punkty.json → "modele": [paczka, plik, x, z, kier_x, kier_z],
     /// metry osiedla). 23.11, 22:44: bus z bosną (jego model Tripo, bez logo firm) na parkingu przed marketem przy zapiekankach.
     /// Model w metrach (BraxMiastoAssety.Postaw skaluje × K); glTFast odbija x, więc kabina (−x w glTF) jest lokalnie +x:
@@ -898,6 +964,15 @@ public static class BraxBydgoszcz
             float yaw = Mathf.Atan2(-kz, kx) * Mathf.Rad2Deg;
             var o = BraxMiastoAssety.Postaw(root, m, "Bydgoszcz: model właściciela · " + plik, swiat(x, y, z), yaw, skalaM, true, true);
             if (!o) continue;
+            if (paczka == "bydgoszcz_rynek_figury" && (plik == "pomnik_walki" || plik == "studzienka"))
+            {
+                if (UstawFigureRynku(o, plik == "pomnik_walki", swiat(x, .12f, z).y, K))
+                {
+                    licz++;
+                    continue;
+                }
+                Debug.LogWarning("BRAXHORN_R1_FIGURA brak geometrii trójkątów w " + plik);
+            }
             if (y > 0f)                       // 2.12 (właściciel 01:56: „wisi za wysoko”): stopy figury na linie, bez względu na punkt zerowy modelu
             {
                 var bb = BraxRegion.Bounds(o); float dy = swiat(x, y, z).y - bb.min.y;

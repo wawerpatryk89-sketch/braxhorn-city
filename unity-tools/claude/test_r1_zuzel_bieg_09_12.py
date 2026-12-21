@@ -202,7 +202,13 @@ class Bieg(unittest.TestCase):
         self.assertIn("void OnEnable() { BraxZuzelBieg.Podlacz(this); }", s)
         # taśma idzie w górę szybko (guma), opada wolno; światła emisją materiałów, zgaszone przy wyłączeniu
         self.assertIn("tasmaY = Mathf.MoveTowards(tasmaY, cel, Time.deltaTime * podniesienie / (b.TasmaWGorze ? .2f : 1.6f));", s)
-        self.assertIn("void OnDisable() { Swiatla(false, false, false, -1); stanSwiatel = -1; }", s)
+        # Przy wyłączaniu toru musi też zamilknąć relacja. Sprawdzamy całą treść, niezależnie od wcięć.
+        wylaczenie = re.search(r"void OnDisable\(\)\s*\{([^{}]*)\}", s)
+        self.assertIsNotNone(wylaczenie)
+        self.assertEqual(" ".join(wylaczenie.group(1).split()),
+                         "if (relacja) relacja.Wylacz(); Swiatla(false, false, false, -1); stanSwiatel = -1;")
+        self.assertIn("KontrolaObsady(b);", s)
+        self.assertLess(s.index("foreach (var motor in motory) if (!motor) return;"), s.index("relacja.NowyBieg();"))
         # edytor: dane toru w jednostkach gry, taśmy ruchome i bez kolizji, materiały świateł z grupy stadion_sygnaly
         self.assertIn("s.hs = f[4] * K; s.ae = f[5] * K; s.bw = f[6] * K; s.szProsta = f[7] * K; s.szLuk = f[8] * K; s.startV = f[10] * K;", z)
         self.assertIn("s.osA = new Vector3(f[2], 0f, f[3]).normalized; s.osB = new Vector3(-f[3], 0f, f[2]).normalized;", z)

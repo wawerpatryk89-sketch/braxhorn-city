@@ -275,10 +275,10 @@ def zbuduj(S, g="gd_sala"):
     # 1,00 / 1,30 m nad matą ringu, słupki narożne 1,55 m z poduszkami (czerwony, niebieski, dwa białe), rozpórki lin pośrodku
     # boków, schodki od wejścia; nad ringiem rama świateł jak dotąd
     rs, rw = RING; RL, RA, HP = 2.5, .5, F + .9; gr = g + "_c"
-    a0, a1, b0, b1 = rs - RL - RA, rs + RL + RA, rw - RL - RA, rw + RL + RA
-    skrzynka(S, gr, "gd_ring_fartuch", a0, a1, b0, b1, F, HP - .05)
-    skrzynka(S, gr, "gd_ring_mata", a0, a1, b0, b1, HP - .05, HP, bez=("-y",))
-    for (u0, u1, v0, v1) in ((a0, a1, b0, b0 + .06), (a0, a1, b1 - .06, b1), (a0, a0 + .06, b0, b1), (a1 - .06, a1, b0, b1)):   # złota lamówka
+    ring_a0, ring_a1, ring_b0, ring_b1 = rs - RL - RA, rs + RL + RA, rw - RL - RA, rw + RL + RA
+    skrzynka(S, gr, "gd_ring_fartuch", ring_a0, ring_a1, ring_b0, ring_b1, F, HP - .05)
+    skrzynka(S, gr, "gd_ring_mata", ring_a0, ring_a1, ring_b0, ring_b1, HP - .05, HP, bez=("-y",))
+    for (u0, u1, v0, v1) in ((ring_a0, ring_a1, ring_b0, ring_b0 + .06), (ring_a0, ring_a1, ring_b1 - .06, ring_b1), (ring_a0, ring_a0 + .06, ring_b0, ring_b1), (ring_a1 - .06, ring_a1, ring_b0, ring_b1)):   # złota lamówka
         skrzynka(S, gr, "gd_zloto", u0, u1, v0, v1, HP, HP + .005, bez=("-y",))
     rogi = ((rs - RL, rw - RL, "gd_poducha_czerw"), (rs + RL, rw - RL, "gd_poducha_biala"), (rs + RL, rw + RL, "gd_poducha_nieb"), (rs - RL, rw + RL, "gd_poducha_biala"))
     for (ss, ww, mp) in rogi:
@@ -293,7 +293,7 @@ def zbuduj(S, g="gd_sala"):
         (sa, wa, _), (sb, wb, _) = rogi[k], rogi[(k + 1) % 4]; sm, wm = (sa + sb) / 2, (wa + wb) / 2
         S.rura(gr, "gd_ring_lina", P3(sm, HP + .38, wm), P3(sm, HP + 1.32, wm), .015, seg=4)
     for k, y in enumerate((.3, .6)):                                             # schodki od strony wejścia (prawy przedni róg)
-        skrzynka(S, gr, "gd_ring_fartuch", rs + .9, rs + 2.1, b0 - .6 + k * .3, b0, F, F + y + .3)
+        skrzynka(S, gr, "gd_ring_fartuch", rs + .9, rs + 2.1, ring_b0 - .6 + k * .3, ring_b0, F, F + y + .3)
     yr = RAMA_SWIATEL
     for (sa, wa, sb, wb) in ((rs - 2.6, rw - 2.6, rs + 2.6, rw - 2.6), (rs + 2.6, rw - 2.6, rs + 2.6, rw + 2.6), (rs + 2.6, rw + 2.6, rs - 2.6, rw + 2.6), (rs - 2.6, rw + 2.6, rs - 2.6, rw - 2.6)):
         S.rura(g, "r14_kute", P3(sa, yr, wa), P3(sb, yr, wb), .04, seg=6)
