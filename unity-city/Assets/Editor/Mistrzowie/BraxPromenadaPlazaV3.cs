@@ -89,8 +89,10 @@ public static partial class BraxPromenadaMontaz
                 var dj=t.gameObject.AddComponent<AudioSource>();
                 dj.clip=AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsPuls.MuzykaPlik);
                 if(!dj.clip)throw new InvalidOperationException("Sunset – brak muzyki miejskiej.");
-                dj.playOnAwake=false;dj.spatialBlend=1;dj.minDistance=4*K;dj.maxDistance=32*K;
-                dj.rolloffMode=AudioRolloffMode.Linear;dj.volume=.42f;unit.music=dj;
+                dj.playOnAwake=false;dj.loop=true;dj.priority=36;dj.dopplerLevel=0;
+                dj.spatialBlend=1;dj.minDistance=7*K;dj.maxDistance=60*K;
+                dj.rolloffMode=AudioRolloffMode.Linear;dj.volume=.65f;unit.music=dj;
+                unit.dziennySet=true;unit.startMusic=false;
             }
             if(p.model!="Wozek")continue;
             unit.route=data.route.Select((pt,i)=>{
@@ -123,6 +125,14 @@ public static partial class BraxPromenadaMontaz
 
     public static void SprawdzGlosLuki(UnityEngine.SceneManagement.Scene scene)
     {
+        var sunset=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<BraxPlaza>(true))
+            .Single(p=>p.instanceId=="Sunset622");
+        var dj=sunset.music;
+        if(!sunset.enabled || !sunset.dziennySet || !dj || !dj.enabled || dj.mute || !dj.clip ||
+           dj.clip.samples<=0 || dj.clip.frequency<=0 || dj.volume<=0 || !dj.loop ||
+           dj.maxDistance<59f*K || AssetDatabase.GetAssetPath(dj.clip)!=BraxChampionsPuls.MuzykaPlik ||
+           !sunset.GetComponentsInChildren<BraxRozmowaMM127>(true).Any(a=>a.imie=="Leon"))
+            throw new InvalidOperationException("Sunset – sprawdź Leona i dzienny zestaw muzyczny PULS.");
         var mowa=scene.GetRootGameObjects().SelectMany(r=>r.GetComponentsInChildren<BraxSprzedawcaGlos>(true)).Single();
         if(!mowa.enabled || !mowa.glos || !mowa.glos.enabled || mowa.glos.mute || !mowa.postac ||
             mowa.nagrania.Length!=7 || mowa.czasy.Length!=7 || !mowa.Odswiez())

@@ -39,9 +39,9 @@ public static class BraxChampionsPanorama
     // measured in the .hdr: a clear disc 0.65 deg across, not behind a cloud) stood east-south-east while the region's light
     // (BraxCityMaterials.SunDirection) comes from the south-west. The sky shader now draws the sun where the light comes
     // from; a cloud over it dims the disc by SloZaChmura. The clouds drift round the sky (Chmury degrees a second: once
-    // round in 75 minutes) from a start set by the real clock (BraxChampionsNiebo). The photo's own sun and its glow do
+    // round in 120 minutes) from a start set by the real clock (BraxChampionsNiebo). The photo's own sun and its glow do
     // not travel with them: within SlonceZamiana degrees of it the shader shows the photo's opposite side.
-    public const float Chmury = .08f, SlonceU = .6005f, SlonceElewacja = 43f, SlonceZamiana = 50f;
+    public const float Chmury = .05f, SlonceU = .6005f, SlonceElewacja = 43f, SlonceZamiana = 50f;
     public const float SloRozmiar = 1.1f, SloPoswiata = .55f, SloZaChmura = .85f;
     public static readonly Color SloKolor = new Color(1f, .97f, .88f);
 

@@ -27,7 +27,7 @@ Shader "Braxhorn/MistrzowieHorizonSource"
             #pragma target 3.0
             #include "UnityCG.cginc"
 
-            float4 _SunDirection;
+            float4 _SunDirection, _MM127Slonce, _MM127Doba;
             half4 _SunColor, _SkyAmbient, _GroundAmbient;
             half _SunStrength;
 
@@ -62,9 +62,15 @@ Shader "Braxhorn/MistrzowieHorizonSource"
             half4 frag (v2f i) : SV_Target
             {
                 half3 n = normalize(i.n);
-                half ndl = saturate(dot(n, normalize(_SunDirection.xyz)));
+                half ndl = saturate(dot(n, _MM127Slonce.w > .5 ? _MM127Slonce.xyz : normalize(_SunDirection.xyz)));
                 half3 ambient = lerp(Linear(_GroundAmbient.rgb), Linear(_SkyAmbient.rgb), n.y * .5h + .5h);
-                half3 col = i.albedo * (Linear(_SunColor.rgb) * ndl * _SunStrength + ambient);
+                half3 swiatlo = Linear(_SunColor.rgb) * ndl * _SunStrength;
+                if (_MM127Slonce.w > .5)
+                {
+                    swiatlo *= _MM127Doba.x * lerp(half3(1,1,1),half3(1,.40,.13),_MM127Doba.z);
+                    ambient *= _MM127Doba.y;
+                }
+                half3 col = i.albedo * (swiatlo + ambient);
                 UNITY_APPLY_FOG(i.fogCoord, col);
                 return half4(col, 1);
             }

@@ -69,6 +69,9 @@ namespace Braxhorn.Plaza
         public float vendorYaw=180,walkSpeed=1.05f,cartReach=2.7f;
         public AudioSource music;
         public bool startMusic=true;
+        public bool dziennySet;
+        bool wyciszony,przerwa,bladKlipu;
+        float kolejnaProba,poziom=-1;
         public event Action<PlazaRequest> Requested;
         public event Action<PlazaRequest> Cancelled;
         public event Action<Guest,string,Transform,bool> PoseChanged;
@@ -107,7 +110,7 @@ namespace Braxhorn.Plaza
         void OnEnable()
         {
             if(!views.Contains(this))views.Add(this);
-            if(Ready&&startMusic)SetMusic(true);
+            if(Ready&&startMusic&&!dziennySet)SetMusic(true);
         }
         void OnDisable()
         {
@@ -118,7 +121,7 @@ namespace Braxhorn.Plaza
             Walking=false;voice?.StopVoice();
             walkOffset=0;changingPost=false;deliverUntil=0;menuOpen=false;
             if(IsCart){AlignVendor();VendorPose("Postoj");}
-            SetMusic(false);
+            if(dziennySet)ZatrzymajSet();else SetMusic(false);
         }
         void OnDestroy()
         {
@@ -198,16 +201,66 @@ namespace Braxhorn.Plaza
                 BuildWalk();AlignVendor();CalibrateGlance();VendorPose("Postoj");
             }
             Ready=true;
-            if(startMusic)SetMusic(true);
+            if(startMusic&&!dziennySet)SetMusic(true);
             return true;
         }
         public void SetMusic(bool enabled)
         {
             if(Model!="Sunset")return;
-            Playing=enabled;
-            if(!music||!music.clip)return;
+            if(dziennySet)
+            {
+                if(!BraxChampionsNiebo.Dzien)return;
+                wyciszony=!enabled;
+                if(wyciszony)ZatrzymajSet();
+                else kolejnaProba=0;
+                return;
+            }
+            if(!music||!music.clip){Playing=false;return;}
             if(enabled){music.loop=true;if(!music.isPlaying)music.Play();}
             else music.Stop();
+            Playing=enabled&&music.isPlaying;
+        }
+        void ZatrzymajSet()
+        {
+            if(music&&(przerwa||Playing||music.isPlaying))music.Stop();
+            Playing=przerwa=false;
+            kolejnaProba=0;
+        }
+        // Jedno źródło na scenie. Poza plażą zwalnia kanał, po powrocie wznawia odtwarzanie.
+        void GrajSunset()
+        {
+            if(!BraxChampionsNiebo.Dzien){wyciszony=false;ZatrzymajSet();return;}
+            if(wyciszony||!music||!music.clip||!music.isActiveAndEnabled){ZatrzymajSet();return;}
+            var p=BraxChampionsGry.Gracz;
+            if(!p){ZatrzymajSet();return;}
+            var ucho=p.view?p.view.transform.position:p.transform.position;
+            float zasieg=music.maxDistance*(Playing||przerwa?1.06f:1);
+            if((ucho-music.transform.position).sqrMagnitude>zasieg*zasieg){ZatrzymajSet();return;}
+            if(p.Wstrzymany||Time.timeScale==0||AudioListener.pause)
+            {
+                if(!przerwa && (music.isPlaying||Playing)){music.Pause();przerwa=true;}
+                Playing=false;
+                return;
+            }
+            if(poziom<0)poziom=music.volume;
+            music.volume=p.DzwiekMMA?poziom*BraxChampionsNiebo.GlosnoscDJ:0f;
+            if(przerwa){music.UnPause();przerwa=false;}
+            Playing=music.isPlaying;
+            if(Playing||Time.unscaledTime<kolejnaProba)return;
+            var clip=music.clip;
+            if(clip.loadState==AudioDataLoadState.Loading)return;
+            kolejnaProba=Time.unscaledTime+1.5f;
+            if(clip.loadState==AudioDataLoadState.Failed)
+            {
+                if(!bladKlipu)Debug.LogWarning("MM_SUNSET – błąd odczytu "+clip.name,this);
+                bladKlipu=true;
+                clip.LoadAudioData();
+                return;
+            }
+            bladKlipu=false;
+            music.loop=true;
+            music.Play();
+            Playing=music.isPlaying;
         }
         static void Animate(Animator a,string state)
         {
@@ -570,6 +623,8 @@ namespace Braxhorn.Plaza
         }
         void Update()
         {
+            // Muzyka działa także podczas inicjalizacji ruchomych membran i punktów interakcji.
+            if(dziennySet)GrajSunset();
             if(!Ready)return;
             if(IsCart)UnapplyGlance();
             if(Now>=hideAt)Message="";

@@ -96,6 +96,8 @@ Shader "Braxhorn/ChampionsPBR"
             sampler2D _MainTex, _BumpMap, _ARM, _OcclusionMap, _EmissionMap;
             sampler2D _SkyPanorama;
             float _SkyRotation, _SkyExposure;
+            #define MM127_ODBICIE
+            #include "MM127Doba.cginc"
             float4 _GlassF0;
             float4 _MainTex_ST, _BumpMap_ST, _ARM_ST, _OcclusionMap_ST, _EmissionMap_ST;
             float4 _MainTex_Rotation, _BumpMap_Rotation, _ARM_Rotation;
@@ -265,7 +267,7 @@ Shader "Braxhorn/ChampionsPBR"
                 half textureAO = lerp(1, lerp(aoMap,arm.r,_UseARMForAO), _OcclusionStrength);
                 half ambientAO = lerp(.4,1,saturate(i.baked.y)) * textureAO;
                 float3 view = normalize(_WorldSpaceCameraPos.xyz - i.worldPos);
-                half3 light = normalize(_SunDirection.xyz);
+                half3 light = _MM127Slonce.w > .5 ? _MM127Slonce.xyz : normalize(_SunDirection.xyz);
                 half3 h = normalize(view + light);
                 half nl = saturate(dot(n,light)), nv = max(saturate(dot(n,view)), .001);
                 half nh = saturate(dot(n,h)), vh = saturate(dot(view,h));
@@ -289,7 +291,8 @@ Shader "Braxhorn/ChampionsPBR"
                 sunShadow = saturate(sunShadow + UnityComputeShadowFade(UnityComputeShadowFadeDistance(i.worldPos, shadowZ)));
                 #endif
                 half2 swiatlo = _ChampionsSwiatlo.x > 0 ? (half2)_ChampionsSwiatlo.xy : half2(1,1);
-                half3 direct = (diffuse+specular) * WorkingColour(_SunColor.rgb)
+                if (_MM127Slonce.w > .5) swiatlo *= _MM127Doba.xy;
+                half3 direct = (diffuse+specular) * WorkingColour(_SunColor.rgb) * MM127Barwa()
                              * (_SunIntensity * swiatlo.x * nl * saturate(i.baked.x) * sunShadow);
                 half3 sky = WorkingColour(_SkyColor.rgb) * swiatlo.y, ground = WorkingColour(_GroundColor.rgb) * swiatlo.y;
                 half3 ambient = lerp(ground,sky,n.y*.5+.5) * _AmbientIntensity;
@@ -327,10 +330,11 @@ Shader "Braxhorn/ChampionsPBR"
                     // as Unity's Skybox/Panoramic: the direction turned round Y by the sky's rotation, then latitude-longitude;
                     // an explicit mip (roughness) so the u seam never picks a wrong mip
                     float3 rd = normalize((float3)reflected);
-                    float sa, ca; sincos(radians(_SkyRotation), sa, ca);
+                    float sa, ca; sincos(radians(_SkyRotation - _MM127Faza), sa, ca);
                     float3 rr = float3(ca*rd.x - sa*rd.z, rd.y, sa*rd.x + ca*rd.z);
                     float2 pano = float2(.5 - atan2(rr.z, rr.x) * (.5/UNITY_PI), 1 - acos(clamp(rr.y,-1,1)) / UNITY_PI);
-                    half3 panorama = min(tex2Dlod(_SkyPanorama, float4(pano, 0, roughness*6)).rgb * _SkyExposure, 16);
+                    half3 panorama = _MM127Slonce.w > .5 ? MM127Odbicie(rd,rr,pano,roughness*6,16)
+                        : min(tex2Dlod(_SkyPanorama, float4(pano, 0, roughness*6)).rgb * _SkyExposure, 16);
                     // the panorama is sky only: under the horizon the city's ground, blended over a few degrees
                     environment = lerp(panorama, ground*_AmbientIntensity*1.4, saturate(-rr.y*12));
                 }

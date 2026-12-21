@@ -61,6 +61,7 @@ Shader "Braxhorn/ChampionsNieboPanorama"
             #pragma fragment frag
             #pragma target 3.0
             #include "UnityCG.cginc"
+            #include "MM127Doba.cginc"
             sampler2D _MainTex, _Gory;
             half4 _MainTex_HDR, _Tint, _MglaKolor, _SloKolor;
             half _Exposure, _GoryJasnosc, _GoryNasycenie, _MglaHoryzont, _MglaDal, _SloPoswiata, _SloZaChmura;
@@ -93,6 +94,8 @@ Shader "Braxhorn/ChampionsNieboPanorama"
                 o.vertex = UnityObjectToClipPos(rotated);
                 // kierunek w zdjęciu nieba: jak Skybox/Panoramic (wierzchołek), obrócony o drogę chmur
                 o.texcoord = RotateAroundYInDegrees(v.vertex.xyz, -(_ChmuryFaza + fmod(_Time.y * _Chmury, 360.0)));
+                if (_MM127Slonce.w > .5)
+                    o.texcoord = RotateAroundYInDegrees(v.vertex.xyz, -_MM127Faza);
                 o.kierunek = rotated;                    // kierunek w świecie: obraz nieba obrócony o _Rotation
                 return o;
             }
@@ -116,12 +119,18 @@ Shader "Braxhorn/ChampionsNieboPanorama"
                     c = lerp(c, Niebo(float3(-d.x, d.y, -d.z)), zamiana);
                     // słońce gry: tam, skąd pada światło dzienne; chmura (biel i szarość: małe nasycenie) przygasza tarczę
                     float cs = dot(normalize(i.kierunek), normalize(_WorldSpaceLightPos0.xyz));
+                    float3 ray = normalize(i.kierunek);
+                    if (_MM127Slonce.w > .5) cs = dot(ray, _MM127Slonce.xyz);
                     half mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
                     half chmura = (1 - smoothstep(.20, .40, (mx - mn) / max(mx, 1e-3))) * _SloZaChmura;
                     float rr = radians(_SloRozmiar);
                     half tarcza = smoothstep(cos(rr * 1.35), cos(rr), cs) * (1 - chmura);
                     float blask = (pow(saturate(cs), 48.0) * .22 + pow(saturate(cs), 700.0) * .65) * _SloPoswiata * (1 - .5 * chmura);
-                    c = lerp(c, _SloKolor.rgb * 1.5, tarcza) + _SloKolor.rgb * blask;
+                    // Ta sama tarcza chowa się od dołu za linią morza. Bez drugiego słońca w HDR.
+                    half widok = smoothstep(0.0,.00022,ray.y);
+                    half3 kolor = _SloKolor.rgb * MM127Barwa();
+                    c = MM127Niebo(c,ray);
+                    c = lerp(c, kolor * 1.5, tarcza * widok) + kolor * blask * widok * (1 - _MM127Doba.w);
                 }
                 if (_GoryJest > .5)
                 {
@@ -146,12 +155,13 @@ Shader "Braxhorn/ChampionsNieboPanorama"
                         // powietrze: przy horyzoncie do koloru mgły sceny, wyżej lekka mgiełka odległości
                         half mgla = _MglaDal + (_MglaHoryzont - _MglaDal) * (1 - smoothstep(0.0, _MglaZasieg, el));
                         mgla = lerp(1, mgla, smoothstep(0.0, 0.8, el));
-                        g.rgb = lerp(g.rgb, _MglaKolor.rgb, mgla);
+                        if (_MM127Slonce.w > .5) g.rgb *= _MM127Doba.y;
+                        g.rgb = lerp(g.rgb, _MM127Slonce.w > .5 ? unity_FogColor.rgb : _MglaKolor.rgb, mgla);
                         // poniżej horyzontu zawsze „ziemia” w kolorze mgły (za końcem dalekiego lądu i morza)
                         g.a = max(g.a, 1 - smoothstep(-0.12, 0.0, el));
                         c = lerp(c, g.rgb, g.a);
                     }
-                    else if (dir.y < 0) c = _MglaKolor.rgb;
+                    else if (dir.y < 0) c = _MM127Slonce.w > .5 ? unity_FogColor.rgb : _MglaKolor.rgb;
                 }
                 return half4(c, 1);
             }

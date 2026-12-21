@@ -79,6 +79,9 @@ Shader "Braxhorn/ChampionsMorze"
             half4 _SkyHorizon, _SkyZenith;
             sampler2D _SkyPanorama; float _SkyRotation, _SkyExposure, _HasSky;
 
+            #define MM127_ODBICIE
+            #include "MM127Doba.cginc"
+
             struct appdata { float4 vertex : POSITION; };
             struct v2f
             {
@@ -154,9 +157,10 @@ Shader "Braxhorn/ChampionsMorze"
                 if (_HasSky > .5)
                 {
                     float3 rd = normalize(r); rd.y = max(rd.y, .02);
-                    float sa, ca; sincos(radians(_SkyRotation), sa, ca);
+                    float sa, ca; sincos(radians(_SkyRotation - _MM127Faza), sa, ca);
                     float3 rr = float3(ca * rd.x - sa * rd.z, rd.y, sa * rd.x + ca * rd.z);
                     float2 pano = float2(.5 - atan2(rr.z, rr.x) * (.5 / UNITY_PI), 1 - acos(clamp(rr.y, -1, 1)) / UNITY_PI);
+                    if (_MM127Slonce.w > .5) return MM127Odbicie(rd,rr,pano,lod,8);
                     return min(tex2Dlod(_SkyPanorama, float4(pano, 0, lod)).rgb * _SkyExposure, 8);
                 }
                 half4 enc = UNITY_SAMPLE_TEXCUBE_LOD(unity_SpecCube0, r, 2.5);
@@ -182,7 +186,7 @@ Shader "Braxhorn/ChampionsMorze"
                     float cz = saturate(-V.y);
                     float rip = tex2D(_Szum, w / 9 + _Time.y * float2(.013, .008)).g;
                     float okno = smoothstep(.62, .70, cz + (rip - .5) * .06);
-                    float3 amb0 = ShadeSH9(float4(0, 1, 0, 1)), sun0 = _LightColor0.rgb * saturate(normalize(_WorldSpaceLightPos0.xyz).y);
+                    float3 amb0 = ShadeSH9(float4(0, 1, 0, 1)), sun0 = _LightColor0.rgb * saturate(_MM127Slonce.w > .5 ? _MM127Slonce.y : normalize(_WorldSpaceLightPos0.xyz).y);
                     float3 spod = _Gleboka.rgb * (sun0 + amb0) * .55;
                     float3 okienko = Niebo(float3(-V.x * .35, 1, -V.z * .35), 2) * float3(.75, .92, .98);
                     half4 u = half4(lerp(spod, okienko, okno), 1);
@@ -198,7 +202,7 @@ Shader "Braxhorn/ChampionsMorze"
                 clip(lvl - f.y);                       // the sand stands higher than the wave here: the sand
                 #endif
                 float depth = max(lvl - f.y, 0);
-                float3 L = normalize(_WorldSpaceLightPos0.xyz);
+                float3 L = _MM127Slonce.w > .5 ? _MM127Slonce.xyz : normalize(_WorldSpaceLightPos0.xyz);
                 float3 sun = _LightColor0.rgb, amb = ShadeSH9(float4(0, 1, 0, 1));
                 float ndl = saturate(L.y);
                 // toward the open sea: the field's slope (the waves' fronts are across it)

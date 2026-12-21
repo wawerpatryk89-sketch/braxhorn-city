@@ -110,6 +110,8 @@ namespace Braxhorn.Plaza
                         if(Button(264,64,292,focus.moving.enabled?"Zatrzymaj kołysanie":"Wznów kołysanie"))
                             focus.moving.enabled=!focus.moving.enabled;
                     }
+                    else if(k=="dj"&&dziennySet&&!BraxChampionsNiebo.Dzien)
+                        Text(new Rect(264,64,292,47),"Muzyka od świtu",18,Ivory);
                     else if(k=="dj"&&Button(264,64,292,Playing?"Wyłącz muzykę":"Włącz muzykę"))SetMusic(!Playing);
                 }
                 else if(!Service.Available(instanceId,focus.data.id))Text(new Rect(14,64,535,47),"Miejsce zajęte",18,Ivory);
