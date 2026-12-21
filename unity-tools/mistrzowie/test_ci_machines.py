@@ -113,6 +113,75 @@ class Machines(unittest.TestCase):
         for name in ['BraxContentBuild/dane/spis.json','Assets/Resources/BraxContentDane.json']:
             self.write(name,json.dumps(index))
 
+    def test_fala_only_for_exact_editor_change(self):
+        repo='wawerpatryk89-sketch/braxhorn-city'
+        files=['unity-city/'+m.FALA_EDITOR.as_posix(), 'unity-tools/mistrzowie/ci_machines.py',
+               'unity-tools/mistrzowie/test_ci_machines.py']
+        commit=dict(sha=SOURCE, parents=[dict(sha=m.FALA_PARENT)],
+                    files=[dict(filename=f,status='modified') for f in files])
+        fix='// isolated FALA fix'
+        with patch.object(m,'FALA_FIX',m.hashlib.sha256(fix.encode()).hexdigest()), \
+             patch.object(m,'gh',side_effect=[json.dumps(commit),fix]):
+            self.assertEqual(m.fala_fix(repo),fix.encode())
+        with patch.object(m,'gh',side_effect=[json.dumps(commit),'// other']):
+            with self.assertRaisesRegex(RuntimeError,'unexpected FALA patch'):
+                m.fala_fix(repo)
+        for change in (dict(parents=[dict(sha=SOURCE)]),
+                       dict(files=commit['files']+[dict(filename='Assets/Other.glb',status='added')])):
+            with patch.object(m,'gh',return_value=json.dumps(dict(commit,**change))) as api:
+                self.assertIsNone(m.fala_fix(repo))
+                self.assertEqual(api.call_count,1)
+
+    def fala_import(self):
+        self.write(m.FALA_EDITOR,'old')
+        self.write('Assets/Braxhorn/BarFala/COL.glb','mesh')
+        for name,data in [('FALA_OLD',b'old'), ('FALA_FIX',b'new'), ('FALA_COL',b'mesh')]:
+            self.enterContext(patch.object(m,name,m.hashlib.sha256(data).hexdigest()))
+        with patch.dict(os.environ, SOURCE_SHA=m.IMPORT_132, MM_ZAPISY=m.IMPORT_132):
+            for name in ('mistrzowie.source-commit','mistrzowie-import-gotowy.txt'):
+                self.write(name,m.IMPORT_132)
+            m.save('import',self.r)
+        self.fresh()
+        self.enterContext(patch.object(m,'Remote',return_value=self.r))
+        self.enterContext(patch.object(m,'fala_fix',return_value=b'new'))
+        new=self.root/'new'
+        new.mkdir()
+        return LocalStore(new)
+
+    def test_fala_encrypted_import_reused_without_overwriting_or_publishing_it(self):
+        new=self.fala_import()
+        old=(self.r.store/'import.json').read_bytes()
+        with self.assertRaisesRegex(RuntimeError,'wrong index'):
+            m.read_index(self.r.store/'import.json','import')
+        m.prepare('import',new)
+        self.assertIn('saved=true',Path(os.environ['GITHUB_OUTPUT']).read_text())
+        self.assertFalse(self.project.exists())
+        m.prepare('city',new)
+        self.assertTrue(m.verify(self.project,'import',SOURCE))
+        self.assertEqual((self.project/m.FALA_EDITOR).read_bytes(),b'new')
+        self.assertEqual((self.r.store/'import.json').read_bytes(),old)
+        self.assertFalse(new.list())
+        fixture(self.project,False)
+        m.save('city',new)
+        self.fresh()
+        m.prepare('city2',new)
+        self.assertEqual((self.project/m.FALA_EDITOR).read_bytes(),b'new')
+        self.assertNotIn('import.json',new.list())
+        self.assertNotIn('city.json',self.r.list())
+
+    def test_fala_rejects_stale_world_and_wrong_model(self):
+        self.write('mistrzowie-postep.json','{}')
+        new=self.fala_import()
+        with self.assertRaisesRegex(RuntimeError,'not a clean import'):
+            m.prepare('city',new)
+        self.assertTrue(m.verify(self.project,'import',m.IMPORT_132))
+        (self.project/'mistrzowie-postep.json').unlink()
+        with patch.object(m,'FALA_COL','0'*64), patch.object(m,'restore'):
+            with self.assertRaisesRegex(RuntimeError,'wrong FALA collision mesh'):
+                m.resume_import_132('city',b'new')
+        self.assertEqual((self.project/m.FALA_EDITOR).read_text(),'old')
+        self.assertTrue(m.verify(self.project,'import',m.IMPORT_132))
+
     def test_end_to_end_each_machine_restarts_empty(self):
         source = (ROOT/'unity-city'/m.CITY_EDITOR).read_bytes()
         self.write(m.CITY_EDITOR, source.decode())

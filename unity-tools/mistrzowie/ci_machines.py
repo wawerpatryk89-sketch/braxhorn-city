@@ -166,12 +166,27 @@ def identity():
     return dict(source=source, workflow=key, unity=UNITY, repository=os.environ['GITHUB_REPOSITORY'])
 
 
-def read_index(path, stage):
+# #132 imported the same assets. #133 changed only CI, then a planning
+# document was added. The one permitted Editor delta is applied BEFORE the
+# first city process. Never mix the two chains' city, data or APK checkpoints.
+IMPORT_132 = '4d90c466059b1e8c91ce069a6c3f06a55493159d'
+FALA_PARENT = '9fe1605d10087739d9ba26c7569a7825ff825c11'
+FALA_EDITOR = Path('Assets/Editor/Mistrzowie/BraxBarFala.cs')
+FALA_OLD = 'd523a9a3dd944849b0cb1ff89b6a3d81b0e94226cc2bb4d9f5e1e2d15139204e'
+FALA_FIX = '05e4e2627aba0d9ea16c9c6a04422200c2d991887b2128828527b18f95a8fc58'
+FALA_COL = 'acac526c008ed01130222e087df144995dcf9ec45716a4389b3160eb5170b99e'
+
+
+def read_index(path, stage, *, from_132=False):
     body = json.loads(path.read_text())
     sig = body.pop('signature')
     require(hmac.compare_digest(sig,index_mac(body)), 'index signature')
     require(type(body['complete']) is bool and re.fullmatch(r'[0-9]+-[0-9]+',body['run']),'invalid state')
-    require(body['identity'] == identity() and body['stage'] == stage and body['parts'], 'wrong index')
+    expected = identity()
+    if from_132:
+        require(stage == 'import', 'only an import can be reused')
+        expected.update(source=IMPORT_132, workflow=IMPORT_132)
+    require(body['identity'] == expected and body['stage'] == stage and body['parts'], 'wrong index')
     for i, p in enumerate(body['parts']):
         require(p['name'] == f"{stage}-{body['run']}-{i:04d}.enc" and re.fullmatch('[0-9a-f]{64}',p['hash'])
                 and int(p['size'])>0, 'wrong part')
@@ -179,11 +194,11 @@ def read_index(path, stage):
 
 
 class Remote:
-    def __init__(self):
+    def __init__(self, *, from_132=False):
         self.repo = os.environ['GITHUB_REPOSITORY']
-        self.sha = chain()
+        self.sha = IMPORT_132 if from_132 else chain()
         self.tag = 'mistrzowie-etapy-'+self.sha
-        self.tmp = Path(os.environ['RUNNER_TEMP'])/'mm-stream'
+        self.tmp = Path(os.environ['RUNNER_TEMP']) / ('mm-import-132' if from_132 else 'mm-stream')
         self.tmp.mkdir(exist_ok=True)
 
     def list(self, create=False):
@@ -286,8 +301,8 @@ def publish(remote, root, stage, complete):
     print('BRAX_MM_SAVED',stage,'bytes',sum(p['size'] for p in doc['parts']), 'complete',complete)
 
 
-def restore(remote,root,stage):
-    doc=read_index(remote.download(stage+'.json'),stage)
+def restore(remote,root,stage,*,from_132=False):
+    doc=read_index(remote.download(stage+'.json'),stage,from_132=from_132)
     for name in ('Assets','ProjectSettings','Packages','Library','BraxContentBuild'):
         require(not (root/name).exists(), 'restore requires empty project: '+name)
     root.mkdir(exist_ok=True)
@@ -302,7 +317,7 @@ def restore(remote,root,stage):
                     shutil.copyfileobj(src,stream,4*1024*1024)
                 p.unlink()
         require(pipe.wait()==0,'restore pipeline')
-    require(verify(root,stage,identity()['source']) == doc['complete'], 'wrong completion state')
+    require(verify(root,stage,doc['identity']['source']) == doc['complete'], 'wrong completion state')
     print('BRAX_MM_RESTORED',stage,doc['complete'],flush=True)
     return doc
 
@@ -314,6 +329,53 @@ def previous(stage,names):
                 return item
         raise RuntimeError('missing city')
     return STAGES[STAGES.index(stage)-1]
+
+
+def fala_fix(repo):
+    if repo != 'wawerpatryk89-sketch/braxhorn-city':
+        return None
+    source = identity()['source']
+    commit = json.loads(gh('api', f'repos/{repo}/commits/{source}'))
+    require(commit['sha'] == source, 'unexpected commit')
+    if [p['sha'] for p in commit['parents']] != [FALA_PARENT]:
+        return None
+    path = 'unity-city/' + FALA_EDITOR.as_posix()
+    allowed = {path, 'unity-tools/mistrzowie/ci_machines.py', 'unity-tools/mistrzowie/test_ci_machines.py'}
+    files = commit['files']
+    if {f['filename'] for f in files} != allowed or any(f['status']!='modified' for f in files):
+        return None
+    fix = gh('api', '-H', 'Accept: application/vnd.github.raw+json',
+             f'repos/{repo}/contents/{path}?ref={source}').encode()
+    require(hashlib.sha256(fix).hexdigest() == FALA_FIX, 'unexpected FALA patch')
+    return fix
+
+
+def resume_import_132(stage, fix):
+    old = Remote(from_132=True)
+    if stage == 'import':
+        # Setup on this machine has already checked the current sources.
+        # Verify all signed parts in place, without publishing a fictitious import.
+        doc = read_index(old.download('import.json'), 'import', from_132=True)
+        require(doc['complete'], 'unfinished import #132')
+        old.check(doc['parts'])
+        out('saved','true')
+        out('complete','true')
+        print('BRAX_MM_VERIFIED_IMPORT_132', len(doc['parts']), flush=True)
+        return
+    require(stage == 'city', 'wrong stage for import #132')
+    restore(old, PROJECT, 'import', from_132=True)
+    for name in ('mistrzowie-postep.json', 'mistrzowie-czesc-1.json', 'mistrzowie-swiat-gotowy.txt'):
+        require(not (PROJECT/name).exists(), 'not a clean import: '+name)
+    editor = PROJECT/FALA_EDITOR
+    require(sha_file(editor) == FALA_OLD and hashlib.sha256(fix).hexdigest() == FALA_FIX, 'wrong FALA editor')
+    require(sha_file(PROJECT/'Assets/Braxhorn/BarFala/COL.glb') == FALA_COL, 'wrong FALA collision mesh')
+    editor.write_bytes(fix)
+    require(sha_file(editor) == FALA_FIX, 'failed to install FALA editor')
+    for marker in ('mistrzowie.source-commit','mistrzowie-import-gotowy.txt'):
+        (PROJECT/marker).write_text(chain()+'\n')
+    verify(PROJECT,'import',chain())
+    out('saved','false')
+    print('BRAX_MM_FALA_EDITOR_APPLIED', IMPORT_132, '->', chain(), flush=True)
 
 
 def prepare(stage,remote):
@@ -330,6 +392,10 @@ def prepare(stage,remote):
         out('complete',str(doc['complete']).lower())
         print('BRAX_MM_ALREADY_SAVED',stage)
         return
+    if stage in ('import','city') and 'import.json' not in names:
+        fix = fala_fix(remote.repo)
+        if fix is not None:
+            return resume_import_132(stage, fix)
     out('saved','false')
     if stage != 'import':
         prior=previous(stage,names)
