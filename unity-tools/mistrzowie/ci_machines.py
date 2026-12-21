@@ -354,6 +354,129 @@ def prepare(stage,remote):
         (PROJECT/'mistrzowie-swiat-przywrocony.txt').write_text(identity()['source']+'\n')
 
 
+# The import checkpoint contains both the original images and the previous
+# editor's Library. Verifying the archive cannot tell us what LoadAssetAtPath
+# will return after Unity opens that Library on a different machine (#132).
+# Limit the check to the city's 2D maps. Never touch panoramas or cubemaps.
+CITY_MAP_DIRS = (
+    'Mistrzowie/Wawer/Zespol',
+    'Source/Mistrzowie/CasinoT11/PrivateClub/Voice',
+    'Source/Mistrzowie/Sedziowie/A1', 'Source/Mistrzowie/Sedziowie/A2',
+    'Source/Mistrzowie/Arena2Premium', 'Source/Mistrzowie/QuadPark/MX',
+    'Braxhorn/Komisariat', 'Braxhorn/WiezeV10', 'Braxhorn/IsolaV2/FX',
+    'Braxhorn/DebyMM/textures', 'Braxhorn/Prestige/Resources/ImperialVIP',
+    'Braxhorn/Riva/Unity/Resources/Riva',
+    'Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany',
+    'Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie',
+)
+CITY_ENTRY = '    public static void BuildAndroid() => BuildInternal(true);'
+CITY_EDITOR = Path('Assets/Editor/Mistrzowie/BraxChampionsBuild.cs')
+CITY_LIST = 'mm-restored-maps.lst'
+CITY_OK = 'mm-restored-maps.ok'
+
+
+def city_maps(project):
+    # Include the required cast maps even if a transfer lost an entire folder.
+    paths = {f'Assets/Mistrzowie/Wawer/Zespol/{key}{i}.png' for key in 'TF' for i in range(7)}
+    paths.update(f'Assets/Source/Mistrzowie/Sedziowie/A{i}/{key}.png'
+                 for i in (1, 2) for key in ('Color', 'Normal'))
+    paths.update(f'Assets/Source/Mistrzowie/CasinoT11/PrivateClub/Voice/B2_Face_{i:02d}.png'
+                 for i in range(1, 5))
+    for folder in CITY_MAP_DIRS:
+        for file in (project/'Assets'/folder).glob('*'):
+            if file.suffix == '.meta':
+                file = file.with_suffix('')
+            if file.suffix.lower() in ('.jpg', '.jpeg', '.png', '.tga'):
+                paths.add(file.relative_to(project).as_posix())
+    return sorted(paths)
+
+
+# As in ci_stages_editor, instrument only the disposable runner copy. This
+# runs in the actual Android editor, before BuildInternal generates anything.
+# Keep valid imports untouched. Rebuild a bad artifact once from its original
+# bytes, preserving the GUID, normal maps, colour space and platform settings.
+CITY_CHECK = r'''    static void CheckRestoredMaps()
+    {
+        var errors = new List<string>();
+        int checkedMaps = 0, repaired = 0, warnings = 0;
+        foreach (string path in File.ReadAllLines("mm-restored-maps.lst"))
+        {
+            ++checkedMaps;
+            // Kasyno() requires all seven actors. Other assets retain their own
+            // generator's validation rules. A changed GUID is never safe to save.
+            bool required = path.StartsWith("Assets/Mistrzowie/Wawer/Zespol/", StringComparison.Ordinal);
+            try
+            {
+                if (!File.Exists(path) || !File.Exists(path + ".meta"))
+                    throw new FileNotFoundException("source or metadata missing");
+                var guid = File.ReadLines(path + ".meta").FirstOrDefault(s => s.StartsWith("guid: "))?.Substring(6).Trim();
+                if (guid == null || guid.Length != 32) throw new InvalidDataException("invalid metadata GUID");
+                var imp = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (imp && AssetDatabase.AssetPathToGUID(path) == guid && imp.textureShape == TextureImporterShape.Texture2D &&
+                    AssetDatabase.LoadAssetAtPath<Texture2D>(path)) continue;
+
+                var before = AssetDatabase.GetMainAssetTypeAtPath(path);
+                Debug.Log("BRAX_MM_MAP_REIMPORT " + path + " main=" + (before?.Name ?? "null")
+                    + " importer=" + (imp ? imp.textureType + "/" + imp.textureShape : "null")
+                    + " bytes=" + new FileInfo(path).Length);
+                if (imp)
+                {
+                    if (imp.textureType != TextureImporterType.NormalMap)
+                        imp.textureType = TextureImporterType.Default;
+                    imp.textureShape = TextureImporterShape.Texture2D;
+                    AssetDatabase.WriteImportSettingsIfDirty(path);
+                }
+                AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+                imp = AssetImporter.GetAtPath(path) as TextureImporter;
+                if (AssetDatabase.AssetPathToGUID(path) != guid)
+                {
+                    required = true;
+                    throw new InvalidDataException("GUID changed");
+                }
+                if (!imp || imp.textureShape != TextureImporterShape.Texture2D ||
+                    !AssetDatabase.LoadAssetAtPath<Texture2D>(path))
+                    throw new InvalidDataException("expected Texture2D, got " +
+                        (AssetDatabase.GetMainAssetTypeAtPath(path)?.Name ?? "null"));
+                ++repaired;
+            }
+            catch (Exception ex)
+            {
+                string issue = path + " | " + ex.Message;
+                if (required) errors.Add(issue);
+                else { ++warnings; BraxBuildQuality.Warn("BRAX_MM_MAP DO POPRAWKI " + issue); }
+            }
+        }
+        Debug.Log("BRAX_MM_MAPS checked=" + checkedMaps + " repaired=" + repaired
+            + " warnings=" + warnings + " errors=" + errors.Count);
+        if (checkedMaps == 0 || errors.Count != 0)
+            throw new InvalidDataException("BRAX_MM_MAPS " + string.Join("\n", errors));
+        File.WriteAllText("mm-restored-maps.ok", checkedMaps.ToString());
+    }
+    public static void BuildAndroid() { CheckRestoredMaps(); BuildInternal(true); }'''
+
+
+def city_check(project, install):
+    editor = project / CITY_EDITOR
+    listing = project / CITY_LIST
+    receipt = project / CITY_OK
+    original, probe = CITY_ENTRY.encode(), CITY_CHECK.encode()
+    data = editor.read_bytes()
+    before, after = (original, probe) if install else (probe, original)
+    require(data.count(before) == 1 and after not in data, 'unexpected city entry point')
+    if install:
+        require(not listing.exists() and not receipt.exists(), 'stale city map check')
+        paths = city_maps(project)
+        listing.write_text('\n'.join(paths) + '\n', encoding='utf-8')
+        print('BRAX_MM_RESTORED_MAPS', len(paths))
+    else:
+        require(receipt.is_file() and listing.is_file() and
+                receipt.read_text() == str(len(listing.read_text(encoding='utf-8').splitlines())),
+                'missing or incomplete Unity map check')
+        receipt.unlink()
+        listing.unlink()
+    editor.write_bytes(data.replace(before, after, 1))
+
+
 def deadline(stage):
     now=int(time.time())
     elapsed=now-int(os.environ['START_ZADANIA'])
@@ -363,6 +486,8 @@ def deadline(stage):
     floor={'import':48,'city':40,'data':38,'android':32}.get(stage,26)
     print('BRAX_MM_DISK',stage,'free_GiB',available,'floor_GiB',floor,flush=True)
     require(available>=floor,'insufficient free space for '+stage)
+    if stage == 'city':
+        city_check(PROJECT, install=True)
     end=now+60*mins
     # World job must stop before baseline/export, even on an exceptionally fast runner.
     (PROJECT/'mistrzowie-ci.txt').write_text(f'termin={end-180}\nreszta_min=360\nkoniec={end}\n')
@@ -373,6 +498,8 @@ def deadline(stage):
 
 
 def save(stage,remote):
+    if stage == 'city' and any((PROJECT / name).exists() for name in (CITY_EDITOR, CITY_LIST, CITY_OK, 'mistrzowie-ci.txt')):
+        city_check(PROJECT, install=False)
     complete=verify(PROJECT,stage,identity()['source'])
     if stage=='world':
         require(Path('build/Android/etap-1.txt').is_file(), 'missing stop before export')

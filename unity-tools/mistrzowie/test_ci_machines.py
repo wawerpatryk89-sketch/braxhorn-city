@@ -6,6 +6,7 @@ from pathlib import Path
 import shutil
 import subprocess
 import tempfile
+import time
 import unittest
 from unittest.mock import patch
 import zipfile
@@ -113,17 +114,30 @@ class Machines(unittest.TestCase):
             self.write(name,json.dumps(index))
 
     def test_end_to_end_each_machine_restarts_empty(self):
+        source = (ROOT/'unity-city'/m.CITY_EDITOR).read_bytes()
+        self.write(m.CITY_EDITOR, source.decode())
         m.save('import',self.r)
         self.fresh()
         m.prepare('city',self.r)
         for name in ['braxhorn.keystore','braxhorn.keystore.pass','Assets/Extra.keystore',
                      'Library/Bee/ignore','mistrzowie-limit-miasta.txt']:
             self.assertFalse((self.project/name).exists())
+        with patch.dict(os.environ, START_ZADANIA=str(int(time.time()))), patch.object(shutil, 'disk_usage') as disk:
+            disk.return_value.free = 64 * 1024**3
+            m.deadline('city')
         fixture(self.project,False)
+        self.assertNotEqual((self.project/m.CITY_EDITOR).read_bytes(), source)
+        with self.assertRaisesRegex(RuntimeError, 'incomplete Unity map check'):
+            m.save('city',self.r)
+        self.assertNotIn('city.json', self.r.list())
+        self.write(m.CITY_OK, '22')
         m.save('city',self.r)
         self.assertFalse(m.read_index(self.r.store/'city.json','city')['complete'])
         self.fresh()
         m.prepare('city2',self.r)
+        self.assertEqual((self.project/m.CITY_EDITOR).read_bytes(), source)
+        for name in (m.CITY_LIST, m.CITY_OK):
+            self.assertFalse((self.project/name).exists())
         fixture(self.project,True)
         m.save('city2',self.r)
         for step in ('player','shadows','grass','world','data','delivery','android'):
@@ -226,6 +240,19 @@ class Machines(unittest.TestCase):
         values['needs']['mm-android']['result']='failure'
         self.assertFalse(decision(package['if'],values))
 
+    def test_city_map_inventory_handles_missing_data_and_stays_local(self):
+        required = m.city_maps(self.project)
+        self.assertEqual(len(required), 22)
+        for path in ('Mistrzowie/Wawer/Zespol/T0.png', 'Mistrzowie/Wawer/Zespol/F6.png',
+                     'Source/Mistrzowie/Sedziowie/A1/Color.png', 'Source/Mistrzowie/Sedziowie/A2/Normal.png',
+                     'Source/Mistrzowie/CasinoT11/PrivateClub/Voice/B2_Face_04.png'):
+            self.assertIn('Assets/' + path, required)
+        base = 'Assets/Braxhorn/Komisariat/'
+        for path in ('wall.PNG', 'wall.PNG.meta', 'floor.jpg.meta', 'model.fbx', 'other/sky.png'):
+            self.write(base + path, 'fixture')
+        self.write('Assets/Other/sky.png', 'fixture')
+        self.assertEqual(m.city_maps(self.project), sorted(required + [base+'wall.PNG', base+'floor.jpg']))
+
     def test_editor_patch_on_real_sources(self):
         folder=Path('unity-city/Assets/Editor/Mistrzowie')
         folder.mkdir(parents=True)
@@ -239,6 +266,16 @@ class Machines(unittest.TestCase):
         self.assertLess(s.index('File.WriteAllText(DataReady'),s.index('subtarget=(int)MobileTextureSubtarget.ASTC'))
         self.assertIn('ExportSavedAndroid()',s)
         self.assertIn('mistrzowie-limit-miasta.txt',(folder/'BraxChampionsPostep.cs').read_text())
+        before = (self.project/m.CITY_EDITOR).read_bytes()
+        m.city_check(self.project, True)
+        with self.assertRaisesRegex(RuntimeError, 'unexpected city entry point'):
+            m.city_check(self.project, True)
+        self.write(m.CITY_OK, '21')
+        with self.assertRaisesRegex(RuntimeError, 'incomplete Unity map check'):
+            m.city_check(self.project, False)
+        self.write(m.CITY_OK, '22')
+        m.city_check(self.project, False)
+        self.assertEqual((self.project/m.CITY_EDITOR).read_bytes(), before)
         with self.assertRaisesRegex(RuntimeError,'source mismatch'):
             editor.patch(folder)
 
