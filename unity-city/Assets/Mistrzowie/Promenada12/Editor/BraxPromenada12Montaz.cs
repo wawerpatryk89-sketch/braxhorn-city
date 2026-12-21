@@ -103,6 +103,7 @@ public static class BraxPromenada12Montaz
                     }
                     t.gameObject.AddComponent<BoxCollider>().size=size;
                 }
+                BraxPawilonyObsluga.Podlacz(site,k);
                 if (index!=10) continue;
                 if(d.rotors==null||d.rotors.Length!=3) throw new InvalidOperationException("Brakuje osi rożna.");
                 foreach(var animator in model.GetComponentsInChildren<Animator>(true)) animator.enabled=false;
@@ -134,6 +135,7 @@ public static class BraxPromenada12Montaz
             .Where(t=>t.name.Contains("PROMENADA 12 SHOPS")).ToArray();
         if(groups.Length!=1 || groups[0].name!=Title || groups[0].childCount!=12)
             throw new InvalidOperationException("MM127: brak pełnego zestawu K01–K12 albo duplikat.");
+        BraxPawilonyObsluga.Sprawdz(groups[0]);
         for(int n=1;n<=12;n++)
         {
             string k="K"+n.ToString("00");

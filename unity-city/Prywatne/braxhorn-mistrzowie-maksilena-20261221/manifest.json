@@ -1,0 +1,98 @@
+{
+  "source": "K01_Maks.blend + MM127_K02_Lena.zip • głosy, twarze, gesty, zamówienia i wydanie produktów",
+  "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+  "files": {
+    "Assets/Braxhorn/ObslugaK01K02/ICE.wav": "15ea503f9568a61e8087e505594b378212c93f54f0a52c6839fe9ad5a0804cc5",
+    "Assets/Braxhorn/ObslugaK01K02/INTRO.wav": "4bc0b1d0aad08ffd7c75366202d95239c72aa736fa2c0721d2292acee53ee8b2",
+    "Assets/Braxhorn/ObslugaK01K02/K01.glb": "70b626ff23d3e1b9e94f6210c4133089773e4140262b7af1271566e8fa4b24f0",
+    "Assets/Braxhorn/ObslugaK01K02/K02.glb": "f83c5a33671205d41d93a612ca3114fa5f2ac81779cfaf7da2b1ba74889c6194",
+    "Assets/Braxhorn/ObslugaK01K02/Maks0.wav": "ab2025b159c846c2668c2500916e3918ed7cf4a8ba33192a7788e6b5e00ea32b",
+    "Assets/Braxhorn/ObslugaK01K02/Maks1.wav": "6ac7577a70a20e15b8a6c81d41a0e19ac15a18aa4cbb9c08b000b30ac57bb206",
+    "Assets/Braxhorn/ObslugaK01K02/WAFFLE.wav": "ff98bdbee65bcaf53e6854ab25a64445d5220350b3079a2c427ea08e973ed482",
+    "Assets/Braxhorn/ObslugaK01K02/WAIT.wav": "6ad433e4b3b6b8a99d7abcee3e30247ba72405f02102e8fcbe8e4284ecc74d65"
+  },
+  "parts": [
+    {
+      "name": "part-000.cms",
+      "size": 2880000,
+      "sha256": "216af9a232bff9e1b1fe05102fb9a92351c8e9aeac9eb18759356d2ff0ec3b10"
+    },
+    {
+      "name": "part-001.cms",
+      "size": 2880000,
+      "sha256": "ddfe5b639209669d7a9b585b3e9e4533446c6eae0db884d019f77c933675fc07"
+    },
+    {
+      "name": "part-002.cms",
+      "size": 2880000,
+      "sha256": "036cf4f511172d7109ff8afe5ef1cd1311aaf698c90e7b85c8c03d0e4990469c"
+    },
+    {
+      "name": "part-003.cms",
+      "size": 2880000,
+      "sha256": "a6642ccced214c8ad16c8038364e020d851b4b713b5b830490e52845b796d07d"
+    },
+    {
+      "name": "part-004.cms",
+      "size": 2880000,
+      "sha256": "7367f9d53135e24f13650ad753bdbb7a6b9368d4f9c253f43b5e654659c294d1"
+    },
+    {
+      "name": "part-005.cms",
+      "size": 2880000,
+      "sha256": "5307169781aa1a264d06d8c382d1f69b54b109f0a55a1301b887236015a5fbf1"
+    },
+    {
+      "name": "part-006.cms",
+      "size": 2880000,
+      "sha256": "663c48e1a75f2ce363891408e92be531d76f77ab3a4f82d61d14163b00c47fe4"
+    },
+    {
+      "name": "part-007.cms",
+      "size": 2880000,
+      "sha256": "eeffb962a77861a38a243b98c8cac4df5a733ac5a7f5fca39d010fe5d4e0a3ba"
+    },
+    {
+      "name": "part-008.cms",
+      "size": 2880000,
+      "sha256": "e77666770f4b7f8656ff9dd2a274f784392aceaadd8a38facdbab237008a9f8f"
+    },
+    {
+      "name": "part-009.cms",
+      "size": 2880000,
+      "sha256": "8faa8ac478217f2f957a18d1ad34518231ca739ce6f0e21a3b25770f0e9254fa"
+    },
+    {
+      "name": "part-010.cms",
+      "size": 2880000,
+      "sha256": "f6f7818eac7e82df881f6610840ad6bfc10d790589ecbe85178d0160fe342ba4"
+    },
+    {
+      "name": "part-011.cms",
+      "size": 2880000,
+      "sha256": "cd396db71df3261796c479047f37d1c7446b0c51d4a6b336922f844bfb57d988"
+    },
+    {
+      "name": "part-012.cms",
+      "size": 2880000,
+      "sha256": "aaa6d3e81695886a5598459f77bd0cb21bd1c8486ff79dcb87f1fdcf3d87a1a1"
+    },
+    {
+      "name": "part-013.cms",
+      "size": 2880000,
+      "sha256": "ad605fec5522beeca905c9a62b53537b128ea0a793078ea96bcd159a6db76aa5"
+    },
+    {
+      "name": "part-014.cms",
+      "size": 2880000,
+      "sha256": "409673cf09d4f39dd704a151bf030cb6703aed82b6e18f10ddbe4549f79d3e0b"
+    },
+    {
+      "name": "part-015.cms",
+      "size": 672757,
+      "sha256": "a7c9248e3ebfaac097946c9750b1c72abf44539d5c22ab96de0401b8e5672637"
+    }
+  ],
+  "tarSha256": "72fd0d487d383e3022f4c0da587fb770cd319c7c90eb91fc595daec4e7b2fc11",
+  "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

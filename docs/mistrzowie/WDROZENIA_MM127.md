@@ -1,6 +1,6 @@
 # Miasto Mistrzów • wznowienie MM127
 
-Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od obsady K01 i K02. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
+Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od drugiego baru FALA. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
 
 ## Co jest zapisane w repozytorium
 
@@ -10,7 +10,7 @@ Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj
 
 Na wersji `61379ed9` przeszły 2282 testy źródłowe w 303 modułach. Częściową kompilację przeprowadzono z użyciem zastępników zależności. Wynik dotyczy wyłącznie tej wersji i nie potwierdza działania w Unity ani na telefonie. Po zmianie sprawdź dotknięte moduły i ich zależności. Bez uruchamiania APK.
 
-Pakiet K01–K12 z BRAXHORN_Promenada_3D.zip jest podłączony przez BraxPromenada12Montaz. Zachowano tarasy i lampy. Weryfikacja sceny obejmuje podłogi, 60 podstawowych punktów obsługi i trzy osie obrotu w K10. Montaż obsady po przekazaniu osobnej paczki. Test w Unity i na telefonie pozostaje otwarty.
+Pakiet K01–K12 z BRAXHORN_Promenada_3D.zip jest podłączony przez BraxPromenada12Montaz. Zachowano tarasy i lampy. Weryfikacja sceny obejmuje podłogi, 60 podstawowych punktów obsługi i trzy osie obrotu w K10. W K01 i K02 działanie obsługi podlega osobnemu sprawdzeniu. Test w Unity i na telefonie pozostaje otwarty.
 
 Wiadukt Panorama V2 z 30_Panorama_V2.blend jest podłączony przez BraxNabrzezeMM127. Zachowano transformację V10 i animację całej sceny. Skrypt kontroluje położenie, schody i szklane elementy. Przejście obu wejść w Unity pozostaje do potwierdzenia.
 
@@ -18,11 +18,12 @@ Aquapark V10 z 31_Aquapark.blend zastępuje wywołania budujące starą wersję.
 
 Wawer Nieruchomości ma dwa osobne biura. Wawer_Promenada.blend zawiera Monikę, jej zdjęcia i lokal na plaży. Wawer_T12.blend zawiera wnętrze T12 i Ewę. W obu eksportach są szkielet 56 kości, klip z ruchem twarzy i odrębny głos WAV. Stara wizualizacja biura nie powinna nakładać się na nową. Sprawdzić w Unity drzwi plaży, siedzenia, ruch ust i obie rozmowy.
 
+Obsada pawilonów obejmuje tylko Maksa w K01 i Lenę w K02. Klipy i audio pochodzą z K01_Maks.blend oraz MM127_K02_Lena.zip. Cena espresso to 9 zł, cappuccino 12 zł, dwóch gałek 14 zł i gofra z owocami 19 zł według cennika projektu. Wybór wywołuje jedną sekwencję. Opłata z portfela następuje przy odbiorze. Sprawdzić ręce, produkty, synchronizację głosu i mimikę w grze. Eksport glTF nie gwarantuje przeniesienia modyfikatorów Shrinkwrap opuszków Leny.
+
 ## Otwarte wdrożenia oryginałów
 
 | Kolejność | Źródło i miejsce | Co pozostało |
 |---|---|---|
-| 3a | K01_Maks.blend, MM127_K02_Lena.zip | Tylko Maks w K01 i Lena w K02. Zachować polskie głosy, ciało, twarz, rekwizyty i obsługę. K03–K12 bez obsady. |
 | 4 | BRAXHORN_FALA_3D.zip, 29_Promenada_FALA.blend | Lokalny model drugiego baru wraz z LOD i kolizjami. Położenie Unity (318.60, 0.20711, −133). Zachować pierwszy Beach Bar i E1. |
 | 5 | 35_Stacja_Z330.blend, BRAXHORN_Stacja_V5.blend, BRAXHORN_Stacja_WAV_V3.zip | Sprawdzić zgodność z pakietem Unity stacji, stanowiska obsługi, animacje i głosy, kasę, tankowanie i myjnię. Położenie Unity (330.97222, 0.12211, 449.17221). Zachować oba wjazdy. |
 | 6 | BRAXHORN_Wlewy_16_V3.zip i BRAXHORN_P4_Eksport.zip | Porównać 16 pojazdów z mapowaniem wlewów i sprawdzić wolne miejsca P4 przy X400. Nie zastępować aut innych wykonawców bez porównania wersji. |
