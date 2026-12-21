@@ -20,8 +20,23 @@ namespace Braxhorn.H4
         bool armed;
         int taps;
         float fadeAfter;
-        ParticleSystem[] clouds;
-        float[] flow;
+        // One dynamic mesh for the vehicle. A parked H4 allocates no smoke buffers.
+        struct Puff
+        {
+            public Vector3 origin, velocity;
+            public float born, lifetime, diameter, opacity, cos, sin;
+        }
+        const int PerPipe = 55;
+        Puff[] puffs;
+        int live;
+        float flow;
+        Mesh plumeMesh;
+        MeshRenderer plumeRenderer;
+        Vector3[] vertices;
+        Vector2[] uv;
+        Color32[] colors;
+        int[] triangles;
+        Camera eye;
         readonly Collider[] near=new Collider[32];
         bool automatic;
         float requested;
@@ -36,28 +51,29 @@ namespace Braxhorn.H4
             ch.minDistance=5.8f;ch.maxDistance=62f;ch.volume=repeat?0:.91f;
             return ch;
         }
-        ParticleSystem Outlet(int sign)
+        void PreparePlumes()
         {
-            var tr=new GameObject("Wydech "+sign).transform;tr.SetParent(transform,false);
-            tr.localPosition=sedan?new Vector3(sign*.592f,.244f,-2.36f):new Vector3(-.987f,.193f,-4.43f);
-            var ps=tr.gameObject.AddComponent<ParticleSystem>();
-            ps.Stop(true,ParticleSystemStopBehavior.StopEmittingAndClear);
-            var main=ps.main;main.playOnAwake=false;main.loop=true;main.maxParticles=55;
-            main.simulationSpace=ParticleSystemSimulationSpace.World;main.scalingMode=ParticleSystemScalingMode.Shape;
-            main.startSpeed=0;main.gravityModifier=0;main.startLifetime=1.37f;
-            var emission=ps.emission;emission.enabled=false;
-            var shape=ps.shape;shape.enabled=false;
-            var size=ps.sizeOverLifetime;size.enabled=true;
-            size.size=new ParticleSystem.MinMaxCurve(1,AnimationCurve.Linear(0,.15f,1,1));
-            var fade=ps.colorOverLifetime;fade.enabled=true;
-            var gradient=new Gradient();
-            gradient.SetKeys(new[]{new GradientColorKey(Color.white,0),new GradientColorKey(Color.white,1)},
-                new[]{new GradientAlphaKey(.61f,0),new GradientAlphaKey(.95f,.055f),new GradientAlphaKey(.24f,.44f),new GradientAlphaKey(0,1)});
-            fade.color=new ParticleSystem.MinMaxGradient(gradient);
-            var renderer=tr.GetComponent<ParticleSystemRenderer>();
-            renderer.sharedMaterial=exhaustMaterial;renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
-            renderer.receiveShadows=false;renderer.renderMode=ParticleSystemRenderMode.Billboard;
-            return ps;
+            int n=sedan ? 2*PerPipe : PerPipe;
+            puffs=new Puff[n];
+            vertices=new Vector3[4*n]; uv=new Vector2[4*n];
+            colors=new Color32[4*n]; triangles=new int[6*n];
+            for(int i=0;i<n;i++)
+            {
+                int v=4*i,t=6*i;
+                uv[v]=Vector2.zero;uv[v+1]=Vector2.up;uv[v+2]=Vector2.one;uv[v+3]=Vector2.right;
+                triangles[t]=v;triangles[t+1]=v+1;triangles[t+2]=v+2;
+                triangles[t+3]=v;triangles[t+4]=v+2;triangles[t+5]=v+3;
+            }
+            var outlet=new GameObject("Wydech H4");
+            outlet.transform.SetParent(transform,false);
+            plumeMesh=new Mesh { name="H4 • spaliny" };
+            plumeMesh.MarkDynamic();
+            outlet.AddComponent<MeshFilter>().sharedMesh=plumeMesh;
+            plumeRenderer=outlet.AddComponent<MeshRenderer>();
+            plumeRenderer.enabled=false;
+            plumeRenderer.sharedMaterial=exhaustMaterial;
+            plumeRenderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;
+            plumeRenderer.receiveShadows=false;
         }
         void Awake()
         {
@@ -72,8 +88,7 @@ namespace Braxhorn.H4
                 latch=Channel("Zamki",new Vector3(0,1.71f,3.156f),null,false);
                 pump=Channel("Pompa",new Vector3(0,1.38f,1.83f),hydraulic,true);
             }
-            clouds=sedan?new[]{Outlet(-1),Outlet(1)}:new[]{Outlet(0)};
-            flow=new float[clouds.Length];last=transform.position;
+            last=transform.position;
         }
         public bool StartMotor()=>Switch(true);
         public bool StopMotor()=>Switch(false);
@@ -135,33 +150,89 @@ namespace Braxhorn.H4
         }
         void StopPlumes(bool clear)
         {
-            for(int i=0;i<clouds.Length;i++)
-            {
-                if(clouds[i])clouds[i].Stop(false,clear?ParticleSystemStopBehavior.StopEmittingAndClear:ParticleSystemStopBehavior.StopEmitting);
-                flow[i]=0;
-            }
+            flow=0;
+            if(!clear)return; // On ignition off let the last clouds drift and fade.
+            live=0;
+            if(plumeRenderer)plumeRenderer.enabled=false;
         }
+
         void Plumes(float dt)
         {
-            float h=power.Exhaust;if(h<=0)return;
+            float h=power.Exhaust;
+            if(h<=0 || !exhaustMaterial)return;
+            flow+=dt*(16+9*h);
+            int count=Mathf.FloorToInt(flow);
+            if(count==0)return;
+            flow-=count;
+            if(puffs==null)PreparePlumes();
             float k=transform.lossyScale.x;
-            for(int i=0;i<clouds.Length;i++)
+            for(int pipe=0;pipe<(sedan?2:1);pipe++)
             {
-                ParticleSystem ps=clouds[i];
-                if(!ps.isPlaying)ps.Play(false);
-                flow[i]+=dt*(16+9*h);
-                while(flow[i]>=1)
+                var at=transform.TransformPoint(sedan
+                    ? new Vector3(pipe==0?-.592f:.592f,.244f,-2.36f)
+                    : new Vector3(-.987f,.193f,-4.43f));
+                for(int i=0;i<count && live<puffs.Length;i++)
                 {
-                    flow[i]-=1;
                     Vector3 velocity=new Vector3(Random.Range(-.106f,.14f),Random.Range(.13f,.256f),-.53f-h*.49f);
-                    var p=new ParticleSystem.EmitParams {
-                        position=ps.transform.position,velocity=transform.rotation*velocity*k,
-                        startSize=k*Random.Range(.71f,1.11f),startLifetime=Random.Range(1.09f,1.57f),
-                        startColor=new Color(.83f,.874f,.911f,.245f*h),rotation=Random.Range(0f,360f)
+                    float diameter=k*Random.Range(.71f,1.11f), lifetime=Random.Range(1.09f,1.57f);
+                    float angle=Random.Range(0f,2f*Mathf.PI);
+                    puffs[live++]=new Puff {
+                        origin=at,velocity=transform.rotation*velocity*k,
+                        born=Time.time,lifetime=lifetime,diameter=diameter,opacity=.245f*h,
+                        sin=Mathf.Sin(angle),cos=Mathf.Cos(angle)
                     };
-                    ps.Emit(p,1);
                 }
             }
+        }
+
+        static float Fade(float t)
+        {
+            if(t<.055f)return Mathf.Lerp(.61f,.95f,t/.055f);
+            if(t<.44f)return Mathf.Lerp(.95f,.24f,(t-.055f)/.385f);
+            return Mathf.Lerp(.24f,0,(t-.44f)/.56f);
+        }
+
+        void LateUpdate()
+        {
+            if(live==0)return;
+            float now=Time.time;
+            int keep=0;
+            for(int i=0;i<live;i++)
+                if(now-puffs[i].born<puffs[i].lifetime)puffs[keep++]=puffs[i];
+            live=keep;
+            if(!eye || !eye.isActiveAndEnabled)eye=Camera.main;
+            if(live==0 || !eye){plumeRenderer.enabled=false;return;}
+
+            // The smoke stays in world space when the truck moves or turns.
+            var local=transform.worldToLocalMatrix;
+            var right=local.MultiplyVector(eye.transform.right);
+            var up=local.MultiplyVector(eye.transform.up);
+            for(int i=0;i<live;i++)
+            {
+                var p=puffs[i];
+                float age=now-p.born,t=age/p.lifetime;
+                float radius=.5f*p.diameter*Mathf.Lerp(.15f,1f,t);
+                var center=local.MultiplyPoint3x4(p.origin+p.velocity*age);
+                var x=(right*p.cos+up*p.sin)*radius;
+                var y=(up*p.cos-right*p.sin)*radius;
+                int v=4*i;
+                vertices[v]=center-x-y;vertices[v+1]=center-x+y;
+                vertices[v+2]=center+x+y;vertices[v+3]=center+x-y;
+                Color32 c=new Color(.83f,.874f,.911f,p.opacity*Fade(t));
+                colors[v]=colors[v+1]=colors[v+2]=colors[v+3]=c;
+            }
+            plumeMesh.Clear();
+            plumeMesh.SetVertices(vertices,0,4*live);
+            plumeMesh.SetColors(colors,0,4*live);
+            plumeMesh.SetUVs(0,uv,0,4*live);
+            plumeMesh.SetTriangles(triangles,0,6*live,0,true);
+            plumeRenderer.enabled=true;
+        }
+
+        void OnDestroy()
+        {
+            if(plumeMesh)Destroy(plumeMesh);
+            if(plumeRenderer)Destroy(plumeRenderer.gameObject);
         }
         // Each pedal press plays one recorded attack. Sustained throttle uses the RPM loops.
         float DieselBed(float demand)
