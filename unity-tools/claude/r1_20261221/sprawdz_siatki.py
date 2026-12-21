@@ -10,7 +10,11 @@ EXPECTED = {'rynek': (509,6), 'osiedle': (164,5), 'pawilon': (172,4),
             'piwnice': (26,4), 'brzegi': (2,0)}
 
 
-def check(folder, name):
+STUDIO = {'zaulek': (91, 2, ['k242','pierzeja_z1']), 'jurasza': (617, 13, ['o97']),
+          'pasaz': (1646, 20, []), 'start': (124, 0, ['stadion_tasma']), 'kasy': (932, 28, [])}
+
+
+def check(folder, name, shared=None):
     stream = io.BytesIO(gzip.decompress((folder / (name+'.bytes')).read_bytes()))
     def integer():
         return struct.unpack('<i', stream.read(4))[0]
@@ -22,14 +26,14 @@ def check(folder, name):
         a=np.frombuffer(stream.read(4*n),'<f4')
         assert a.size==n and np.isfinite(a).all()
         return a
-    assert stream.read(4)==b'R1B1'
+    assert stream.read(4)==(b'R1B2' if name in STUDIO else b'R1B1')
     replaces=[string() for _ in range(integer())]
     assert len(set(replaces))==len(replaces)
     mats=[]
     for _ in range(integer()):
         label,base,image=string(),string(),string()
         if image:
-            assert Path(image).name==image and (folder/image).stat().st_size>0
+            assert Path(image).name==image and any((p/image).is_file() and (p/image).stat().st_size>0 for p in (folder,shared) if p)
         mats.append((label,base,image,floats(7)))
     models=[]
     faces=0
@@ -68,13 +72,20 @@ def check(folder, name):
         if tr[10]!=0:
             assert abs(tr[10])<=180
             doors+=1
+    if name in STUDIO:
+        obj,lights,old = STUDIO[name]
+        assert (records,doors,replaces,integer())==(obj,0,old,lights)
+        for _ in range(lights):
+            assert string() and min(floats(8)[-2:])>0
+        if name=='start':assert 'stadion_tasma' in groups
+        if name=='kasy':assert {'Kasa 01','Kasa 02','Kasa 03'}<=groups
     assert stream.read()==b''
     if name=='rynek':
         assert len([g for g in groups if 'Ogródek' in g])==24
         for part in ('Pizzeria','Retro Bar','Kawiarnia','Cukiernia','Bar azjatycki'):
             assert any(part in g for g in groups)
     print(name, 'zastąpione',replaces,'obiekty',records,'drzwi',doors,'siatki',len(models),'trójkąty',faces,'największa',max(n for _,n in models))
-    assert (records,doors)==EXPECTED[name], (name,records,doors)
+    if name in EXPECTED:assert (records,doors)==EXPECTED[name], (name,records,doors)
 
 
 if __name__=='__main__':
@@ -82,3 +93,6 @@ if __name__=='__main__':
         raise SystemExit('Kontrola wymaga aktywnych instrukcji assert.')
     for part in EXPECTED:
         check(Path(sys.argv[1]), part)
+    if len(sys.argv)>2:
+        for part in STUDIO:
+            check(Path(sys.argv[2]), part, Path(sys.argv[1]))

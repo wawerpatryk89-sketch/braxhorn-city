@@ -752,6 +752,10 @@ public static class BraxBydgoszcz
         int modeli = Bezpiecznie(przedrostek + " modele właściciela", () => ModeleWlasciciela(root, Swiat, punkty));
         // 9.12: motory żużlowe właściciela w boksach parku maszyn (punkty „zuzel_motory” — tylko plik osiedla ze stadionem)
         Bezpiecznie(przedrostek + " żużel", () => BraxR1Zuzel.Postaw(root, Swiat, punkty));
+        int Remont(string id) => Bezpiecznie("R1 Blender " + id,
+            () => BraxR1Remont.Dodaj(id, root, katalogSiatek, grupy, maty));
+        // Przed podpięciem napędu. Tylko kompletna belka zastępuje bazową grupę.
+        if (przedrostek == "osiedle") Remont("start");
         // 9.12: linia startu — taśmy maszyny startowej, światła i wymiary toru dla biegu (punkty „zuzel_tor”)
         Bezpiecznie(przedrostek + " żużel start", () => BraxR1Zuzel.Start(root, Swiat, punkty));
         Bezpiecznie(przedrostek + " żużel kaski", () => BraxR1Zuzel.Kaski(root, Swiat, punkty));
@@ -778,12 +782,16 @@ public static class BraxBydgoszcz
         });
         int akcji = Bezpiecznie(przedrostek + " akcje", () => Akcje(root, Swiat, Obok(sciezka, przedrostek, "akcje.json")));
         Bezpiecznie(przedrostek + " maska trawy", () => { TrawaMaska(root, Obok(sciezka, przedrostek, "trawa_maska.bin"), katalogSiatek); return 1; });
-        int Remont(string id) => Bezpiecznie("R1 Blender " + id,
-            () => BraxR1Remont.Dodaj(id, root, katalogSiatek, grupy, maty));
         if (przedrostek == "rynek")
         {
             Remont("rynek");
             Remont("brzegi");
+            Remont("zaulek");
+        }
+        if (przedrostek == "osiedle")
+        {
+            Remont("jurasza");
+            Remont("pasaz");
         }
         if (mieszkania)
         {

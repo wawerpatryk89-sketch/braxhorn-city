@@ -11,7 +11,7 @@ import tempfile
 ROOT = Path(__file__).resolve().parents[3]
 SOURCE = ROOT / 'dev/source-assets/r1-blender'
 SETS = ('bydgoszcz', 'centrum', 'lokale', 'sportowa', 'studio',
-        'ulice', 'warsztat', 'wyspa', 'kontrola')
+        'ulice', 'warsztat', 'wyspa', 'kontrola', 'proby')
 
 
 def sha(path):

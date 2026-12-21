@@ -11,6 +11,7 @@ using UnityEngine;
 internal static class BraxR1Remont
 {
     const string Baza = "Assets/Source/Prywatne/Miasto/r1_remont/";
+    const string Studio = "Assets/Source/Prywatne/Miasto/r1_studio/";
     static string Tekst(BinaryReader r)
     {
         int n = r.ReadInt32();
@@ -36,7 +37,8 @@ internal static class BraxR1Remont
         Material m;
         if (obraz.Length > 0)
         {
-            var t = AssetDatabase.LoadAssetAtPath<Texture2D>(Baza + obraz);
+            // Takie same mapy z dwóch plików .blend mają wspólny identyfikator z treści.
+            var t = AssetDatabase.LoadAssetAtPath<Texture2D>((File.Exists(Baza + obraz) ? Baza : Studio) + obraz);
             if (!t) throw new InvalidDataException("Brak mapy " + obraz);
             m = BraxCityMaterials.Textured(id, t, null, null);
             m.SetColor("_Color", barwa);
@@ -82,14 +84,55 @@ internal static class BraxR1Remont
         mesh.RecalculateBounds();
         mesh.RecalculateTangents();
         BraxZapisAssetu.Utworz(mesh, sciezka);
-        if (!AssetDatabase.Contains(mesh)) throw new IOException("Zapis " + sciezka);
         return new Czesc { siatka = mesh, materialy = materialy };
+    }
+
+    // Kolizje w metrach. Bez osobnego fizycznego korpusu dla etykiet, ramek, klawiszy i biżuterii.
+    static bool Kolizja(string id, string grupa, Vector3 rozmiar, Vector3 skala, float k)
+    {
+        if (grupa == "stadion_tasma") return false;
+        if (id == "zaulek" || id == "jurasza") return true;
+        var d = Vector3.Scale(rozmiar, skala) / k;
+        float x = Mathf.Abs(d.x), y = Mathf.Abs(d.y), z = Mathf.Abs(d.z);
+        return y >= .20f && Mathf.Max(x, z) >= .25f && x * y * z > .006f;
+    }
+
+    // Oświetlenie punktowe liczone w wierzchołkach, zgodnie ze światłami wnętrz w BraxBydgoszcz.
+    // Pozycje i kolory z oryginału, moc i zasięg przeliczone z lamp powierzchniowych Blendera.
+    static void Oprawa(BinaryReader r, Transform parent, float k)
+    {
+        var l = new GameObject(Tekst(r)).AddComponent<Light>();
+        l.transform.SetParent(parent, false);
+        l.transform.localPosition = V(r) * k;
+        var c = V(r);
+        float moc = r.ReadSingle(), bok = r.ReadSingle();
+        l.type = LightType.Point;
+        l.color = new Color(c.x, c.y, c.z);
+        l.intensity = Mathf.Clamp(moc * .008f, .1f, 2f);
+        l.range = Mathf.Clamp(2.5f + bok, 3f, 7f) * k;
+        l.shadows = LightShadows.None;
+        l.renderMode = LightRenderMode.ForceVertex;
+    }
+
+    internal static bool Kasy(Transform root)
+    {
+        try
+        {
+            return Dodaj("kasy", root, BraxRegion.Out + "/Bydgoszcz",
+                         new Dictionary<string, Transform>(), new Dictionary<string, Material>()) > 0;
+        }
+        catch (Exception e)
+        {
+            Debug.LogWarning("DO POPRAWKI R1 – przywrócono bazowy komplet kas: " + e);
+            return false;
+        }
     }
 
     internal static int Dodaj(string id, Transform root, string folder,
         Dictionary<string, Transform> grupy, Dictionary<string, Material> maty)
     {
-        string plik = Baza + id + ".bytes";
+        bool studio = id == "zaulek" || id == "jurasza" || id == "start" || id == "pasaz" || id == "kasy";
+        string plik = (studio ? Studio : Baza) + id + ".bytes";
         if (!File.Exists(plik))
         {
             Debug.LogWarning("DO POPRAWKI R1 – brak danych " + plik + ". Pozostaje baza.");
@@ -104,7 +147,7 @@ internal static class BraxR1Remont
             using (var zip = new GZipStream(raw, CompressionMode.Decompress))
             using (var r = new BinaryReader(new BufferedStream(zip, 262144)))
             {
-                if (Encoding.ASCII.GetString(r.ReadBytes(4)) != "R1B1") throw new InvalidDataException(id);
+                if (Encoding.ASCII.GetString(r.ReadBytes(4)) != (studio ? "R1B2" : "R1B1")) throw new InvalidDataException(id);
                 int ile = r.ReadInt32();
                 for (int i = 0; i < ile; i++)
                 {
@@ -113,20 +156,32 @@ internal static class BraxR1Remont
                         throw new InvalidDataException("Brak grupy do wymiany " + z);
                     usuwane.Add(stary);
                 }
+                if (id == "start" && (usuwane.Count != 1 || usuwane[0].name != "stadion_tasma"))
+                    throw new InvalidDataException("Brak oryginalnego podzespołu startowego");
                 var paleta = new Material[r.ReadInt32()];
                 for (int i = 0; i < paleta.Length; i++)
                     paleta[i] = OdczytajMaterial(r, maty, id + "_" + i);
                 var modele = new Czesc[r.ReadInt32()][];
                 string katalog = folder + "/R1_" + id;
                 BraxBydgoszcz.Folder(katalog);
-                for (int i = 0; i < modele.Length; i++)
+                // Jeden import na segment, tak jak w głównym czytniku BYD2.
+                AssetDatabase.StartAssetEditing();
+                try
                 {
-                    string nazwa = Tekst(r);
-                    var model = new Czesc[r.ReadInt32()];
-                    for (int j = 0; j < model.Length; j++)
-                        model[j] = Siatka(r, nazwa, paleta, katalog + "/m" + i + "_" + j + ".asset");
-                    modele[i] = model;
+                    for (int i = 0; i < modele.Length; i++)
+                    {
+                        string nazwa = Tekst(r);
+                        var model = new Czesc[r.ReadInt32()];
+                        for (int j = 0; j < model.Length; j++)
+                            model[j] = Siatka(r, nazwa, paleta, katalog + "/m" + i + "_" + j + ".asset");
+                        modele[i] = model;
+                    }
                 }
+                finally { AssetDatabase.StopAssetEditing(); }
+                foreach (var model in modele)
+                    foreach (var czesc in model)
+                        if (!AssetDatabase.Contains(czesc.siatka))
+                            throw new IOException("Brak zapisanej siatki " + czesc.siatka.name);
                 liczba = r.ReadInt32();
                 float k = BraxClaudeOsiedle.K;
                 for (int i = 0; i < liczba; i++)
@@ -135,7 +190,9 @@ internal static class BraxR1Remont
                     var model = modele[r.ReadInt32()];
                     if (!nowe.TryGetValue(grupa, out var parent))
                     {
-                        parent = new GameObject("R1 " + grupa.Replace('/', ' ')).transform;
+                        // Jedynie belka z taśmami przechodzi pod ruchomy mechanizm. Słupy zostają na gruncie.
+                        string klucz = id == "start" && grupa == "stadion_tasma" ? grupa : "R1 " + grupa.Replace('/', ' ');
+                        parent = new GameObject(klucz).transform;
                         parent.SetParent(root, false);
                         nowe[grupa] = parent;
                     }
@@ -159,7 +216,8 @@ internal static class BraxR1Remont
                             c.center = mesh.bounds.center;
                             c.size = mesh.bounds.size;
                         }
-                        else o.AddComponent<MeshCollider>().sharedMesh = mesh;
+                        else if (!studio || Kolizja(id, grupa, mesh.bounds.size, t.localScale, k))
+                            o.AddComponent<MeshCollider>().sharedMesh = mesh;
                     }
                     if (kat != 0f)
                     {
@@ -167,6 +225,22 @@ internal static class BraxR1Remont
                         drzwi.kat = kat;
                         drzwi.metr = k;
                         drzwi.srodek = parent.InverseTransformPoint(t.TransformPoint(model[0].siatka.bounds.center));
+                    }
+                }
+                if (studio)
+                {
+                    if (id == "start" && (!nowe.TryGetValue("stadion_tasma", out var belka) || belka.childCount != 1))
+                        throw new InvalidDataException("Niepełna taśma");
+                    if (id == "kasy" && (!nowe.ContainsKey("Kasa 01") || !nowe.ContainsKey("Kasa 02") || !nowe.ContainsKey("Kasa 03")))
+                        throw new InvalidDataException("Niepełna linia kas");
+                    int lampy = r.ReadInt32();
+                    if (lampy < 0 || lampy > 64) throw new InvalidDataException("Liczba lamp " + id);
+                    if (lampy > 0)
+                    {
+                        var oswietlenie = new GameObject("R1 oprawy " + id).transform;
+                        nowe.Add("oswietlenie", oswietlenie);
+                        oswietlenie.SetParent(root, false);
+                        for (int i = 0; i < lampy; i++) Oprawa(r, oswietlenie, k);
                     }
                 }
                 if (liczba == 0 || r.BaseStream.ReadByte() != -1) throw new InvalidDataException("Koniec " + id);

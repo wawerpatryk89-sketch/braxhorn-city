@@ -108,17 +108,25 @@ def model(mesh,ids,proj):
     split([(mid,rev.ravel()[idx]) for mid,idx in slots])
     return string(mesh.name)+ints(len(blocks))+b''.join(blocks)
 
-def export(name,selection,replace):
+def export(name,selection,replace,studio=False):
     selection=sorted(selection,key=lambda x:x.name)
     deps=bpy.context.evaluated_depsgraph_get()
-    meshes={};objects=[]
+    meshes={};objects=[];lights=[]
     for obj in selection:
-        if obj.type!='MESH' or obj.hide_render:continue
+        if obj.hide_render:continue
+        if studio and obj.type=='LIGHT':
+            l=obj.data
+            if l.type!='AREA': raise ValueError(obj.name)
+            pos=(B@obj.matrix_world@B).translation
+            lights.append(string(obj.name)+floats(*pos,*l.color,l.energy,l.size))
+        if obj.type!='MESH':continue
         if any(m.type=='ARMATURE' for m in obj.modifiers):raise ValueError(obj.name)
         mesh=bpy.data.meshes.new_from_object(obj.evaluated_get(deps),depsgraph=deps) if obj.modifiers else obj.data
         if not mesh.polygons:continue
         if mesh not in meshes:meshes[mesh]=len(meshes)
         group=next((c.name for c in obj.users_collection if c.name!='Scene Collection'),name)
+        if studio and obj.get('Grupa BYD2')=='stadion_tasma':
+            group='stadion_tasma'
         matrix=B@obj.matrix_world@B
         p,q,s=matrix.decompose()
         restored=Matrix.LocRotScale(p,q,s)
@@ -135,7 +143,7 @@ def export(name,selection,replace):
     mats=sorted({m for mesh in meshes for m in mesh.materials if m},key=lambda m:m.name)
     ids={m:i for i,m in enumerate(mats)};proj={}
     with gzip.GzipFile(str(out/(name+'.bytes')),'wb',compresslevel=5,mtime=0)as f:
-        f.write(b'R1B1'+ints(len(replace)))
+        f.write((b'R1B2' if studio else b'R1B1')+ints(len(replace)))
         for group in replace:f.write(string(group))
         f.write(ints(len(mats)))
         for m in mats:
@@ -144,9 +152,14 @@ def export(name,selection,replace):
         for mesh in meshes:f.write(model(mesh,ids,proj))
         f.write(ints(len(objects)))
         f.writelines(objects)
+        if studio:
+            f.write(ints(len(lights)))
+            f.writelines(lights)
     print('R1',name,len(meshes),len(objects),len(mats),flush=True)
 
-if Path(D.filepath).stem=='R1_Korekty':
+if __name__!='__main__':
+    pass
+elif Path(D.filepath).stem=='R1_Korekty':
     export('brzegi',bpy.context.scene.objects,[])
 else:
     scene=D.scenes['R1  /  Bydgoszcz']

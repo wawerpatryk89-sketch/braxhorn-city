@@ -23,3 +23,5 @@ mcs -optimize+ -out:Test.exe "$runtime/R1Relacja.cs" "$runtime/R1Tor.cs" "$src/K
 mono Test.exe
 mcs -optimize+ -out:Smoke.exe "$runtime/"*.cs "$src/Komentarz/Smoke.cs"
 mono Smoke.exe
+mcs -optimize+ -out:Trigger.exe "$runtime/"*.cs "$runtime/../BraxZuzelStart.cs" "$src/Komentarz/Trigger.cs"
+mono Trigger.exe

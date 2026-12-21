@@ -1,0 +1,47 @@
+{
+ "source": "R1 – lokalna kolekcja 11 z R1_Studio.blend i kasy K01–K03 z R1_sklepy.blend. Mapy wspólne z r1_remont są zapisane raz.",
+ "target": "r1_studio",
+ "format": "tar / OpenSSL CMS AES-256 DER / recipient.crt",
+ "tarSha256": "1002f69e6f37cf460229707594136074a71cf044b62045a783fbe4152b7a13ed",
+ "cmsSha256": "a58dec93badb9bc5040061342b89f10701fdaba6ddf49fad1e4c6b2aacecb33d",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 7020000,
+   "sha256": "18e317ad383fc26d17db9800efc3a69020fe0101548d38e4a077fa4d53683a91"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 7020000,
+   "sha256": "d95e1cd707ac7b57fb23fd46872df588c1d56b710b591db14bc06d785d1938b1"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 1433216,
+   "sha256": "f0871301cdaa9317122bb2db95052f45b646d8de4b19a31b5d783430a0052f39"
+  }
+ ],
+ "files": {
+  "r1_studio/0a316ffd3f953a902325c06a.jpg": "0a316ffd3f953a902325c06afb5a5863bbf71d13a353f9d85378562adca79603",
+  "r1_studio/0a316ffd3f953a902325c06a.jpg.meta": "3c292c8cbffc9c944425292282fdfd6e14df3d7f8ad877e7d7ad6b9d604d597c",
+  "r1_studio/3865ed2510bad61c7c62fe9f.jpg": "3865ed2510bad61c7c62fe9f854d5af57f1bc37e4b6d8931f03b12d033f9e17c",
+  "r1_studio/3865ed2510bad61c7c62fe9f.jpg.meta": "fcf5bc18d49858168c8da5ca4ecab4b8844c374fe98dda68d2778b31be105ade",
+  "r1_studio/b9398f9d9a2b0aa66cb869bb.jpg": "b9398f9d9a2b0aa66cb869bbcff4582a686f90aaefb1b03dea872db15369de61",
+  "r1_studio/b9398f9d9a2b0aa66cb869bb.jpg.meta": "e5aa7c986752b4a2721ed4f6294bdc89cc5734ed4fb7b91dd07cbe2b8fa7262b",
+  "r1_studio/bdb28bea17413f1a05b0498b.jpg": "bdb28bea17413f1a05b0498b43e9f61f253bb72d753d3bf6b555cbf5f3c9b1b4",
+  "r1_studio/bdb28bea17413f1a05b0498b.jpg.meta": "e07a0868f29174f311899f5d35f4e0ddb154a8c75ea48733a20935e884de14c8",
+  "r1_studio/c3c936da86d57997d9fc4022.jpg": "c3c936da86d57997d9fc4022371c3798c8d438aeecb8f41546104da6d3947c02",
+  "r1_studio/c3c936da86d57997d9fc4022.jpg.meta": "e21d6673efa88b6ed285c8a687fe3c8ad24959061a11818bd1eb66c4f68ca2ab",
+  "r1_studio/jurasza.bytes": "d940478a9ad0278e502b97d866c047548d68e8c93a5a99aeadd51179d8a6f4ae",
+  "r1_studio/jurasza.bytes.meta": "0f3771f879df9db9dbbb51b2e7e08ec726145590a1f4702c79b7f552810e11a2",
+  "r1_studio/kasy.bytes": "8b18803e856c1775409f1e754a3f620b3d96f148e1751cc081fec35a950344d5",
+  "r1_studio/kasy.bytes.meta": "0c85e5f6bb7e64880d39242f0211ddf04530539ab46a53093e23c15ac6f6d0fb",
+  "r1_studio/pasaz.bytes": "596e38500a38610c7642f1d13baad03ed628088bc0b4fa4bd749a09ffd915074",
+  "r1_studio/pasaz.bytes.meta": "0a38a7dd4a7eac0befdacad3386bd6b98c227184169af437526b692e160e5aa9",
+  "r1_studio/start.bytes": "b80cba206e3f834302a099b2a52df6f1266ff6f19fd49271b51b4f74101a1b2c",
+  "r1_studio/start.bytes.meta": "4ddcfbb930e8315cef7f52fd13829f3b859f485171c2765a5660e1b21f49908e",
+  "r1_studio/zaulek.bytes": "374f45a96aebe1c29b00d6e71927c8fab594a34163746724641c9a83110341fd",
+  "r1_studio/zaulek.bytes.meta": "907870544593ede676edb48fb1d78c96a8a0ae6da73c9090fa2dc6edd6ba4e7c"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

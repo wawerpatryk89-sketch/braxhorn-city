@@ -848,12 +848,16 @@ static int Zbuduj(Transform t, bool lustro, int nr)
         // 8.12: kasy rzędem od ściany bocznej do wejścia (co 4,4 m, 3 m wolne przy wejściu na wejście bez kas); moduł: 3
         var kasa = BraxMiastoAssety.Model("miasto_sklepy", "kasa");
         int nKas = 0;
+        // Zestaw K01–K03 z R1_sklepy ma współrzędne świata. Rodzic hali nie jest obrócony.
+        // Zachowujemy oryginalne regały, towar, wejście i system sklepu.
+        bool kasyZBlendera = bok && BraxR1Remont.Kasy(t.parent);
         Transform wzorKasy = null;
         for (float xk = -hw + 4f * K; (bok || kasa) && xk < (W > 30f * K ? Mathf.Abs(xe) - 3.5f * K : -hw + 4f * K + 2.5f * 4.4f * K); xk += 4.4f * K)
         {
             nKas++;
             if (bok)
             {
+                if (kasyZBlendera) continue;
                 var punkt = new Vector3(L(xk), Podloga, 4.9845f * K);
                 if (!wzorKasy) wzorKasy = KasaR1(wyp, punkt);
                 else
