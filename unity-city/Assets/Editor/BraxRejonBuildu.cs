@@ -74,6 +74,7 @@ public static class BraxRejonBuildu
 
     // Dzielimy tylko przebiegi R1 w CI z włączonym przenoszeniem stanu.
     public static string WymaganyEtapR1 => Wartosc("wymagany_etap") ?? "";
+    public static bool TylkoTeksturyR1 => EtapamiR1 && Wartosc("przygotuj_tekstury") == "tak";
     public static bool EksportGradleR1 => Rejon == "miasto" && Wartosc("gradle_osobno") == "tak";
     public static bool EtapamiR1 => Rejon == "miasto" && PamiecWlaczona && MinutDoTerminu() < 100000;
 

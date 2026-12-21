@@ -12,6 +12,17 @@ internal static class BraxR1Remont
 {
     const string Baza = "Assets/Source/Prywatne/Miasto/r1_remont/";
     const string Studio = "Assets/Source/Prywatne/Miasto/r1_studio/";
+    // BraxPostepStatyczne przenosi ten zbiór między maszynami. Wpis powstaje dopiero
+    // po ukończeniu podmiany, a nie przy samym znalezieniu pliku w katalogu wejściowym.
+    static HashSet<string> wstawione = new HashSet<string>();
+    internal static void SprawdzKomplet()
+    {
+        foreach (string id in new[] { "rynek", "brzegi", "zaulek", "osiedle", "pawilon", "piwnice", "jurasza", "pasaz", "start", "kasy" })
+            if (!wstawione.Contains(id))
+                throw new InvalidDataException("BRAX_R1_BLENDER brakuje podmiany " + id + ". Nie przekazuję niepełnego miasta.");
+        Debug.Log("BRAX_R1_BLENDER podmiany 10/10");
+    }
+
     static string Tekst(BinaryReader r)
     {
         int n = r.ReadInt32();
@@ -123,7 +134,7 @@ internal static class BraxR1Remont
         }
         catch (Exception e)
         {
-            Debug.LogWarning("DO POPRAWKI R1 – przywrócono bazowy komplet kas: " + e);
+            Debug.LogWarning("DO POPRAWKI R1 – nie udało się wstawić kas R1: " + e);
             return false;
         }
     }
@@ -135,7 +146,7 @@ internal static class BraxR1Remont
         string plik = (studio ? Studio : Baza) + id + ".bytes";
         if (!File.Exists(plik))
         {
-            Debug.LogWarning("DO POPRAWKI R1 – brak danych " + plik + ". Pozostaje baza.");
+            Debug.LogWarning("DO POPRAWKI R1 – brak danych " + plik);
             return 0;
         }
         var nowe = new Dictionary<string, Transform>();
@@ -253,6 +264,7 @@ internal static class BraxR1Remont
         }
         // Zastępujemy grupy tylko w aktualnie generowanej scenie, po odczycie całego segmentu.
         foreach (var t in usuwane) UnityEngine.Object.DestroyImmediate(t.gameObject);
+        wstawione.Add(id);
         Debug.Log("BRAXHORN_R1_BLENDER " + id + " obiekty=" + liczba + " zastąpione=" + usuwane.Count);
         return liczba;
     }

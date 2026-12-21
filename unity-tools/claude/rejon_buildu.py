@@ -246,6 +246,13 @@ def klucz(uc: pathlib.Path, rejon: str, platforma: str, unity: str):
     calosc, grupy = hashlib.sha256(), {}
     for s in (f'wersja={WERSJA}', f'rejon={rejon}', f'platforma={platforma}', f'unity={unity}'):
         calosc.update((s + '\n').encode())
+    # Zapis świata/pośredni jest własnością jednego przebiegu i jednej wersji kodu.
+    # Nowe uruchomienie z tym samym SHA też zaczyna od bieżących źródeł.
+    if rejon == "miasto" and platforma == "android" and os.environ.get("R1_SERIA"):
+        seria, commit = os.environ["R1_SERIA"], os.environ["GITHUB_SHA"]
+        if not re.fullmatch(r"[1-9][0-9]*", seria) or not re.fullmatch(r"[0-9a-f]{40}", commit):
+            raise ValueError("Nieprawidłowe wydanie R1")
+        calosc.update(f"r1={seria}:{commit}\n".encode())
     skrypt = pathlib.Path(__file__).resolve()
     calosc.update(('skrypt=' + sha(skrypt) + '\n').encode())
     # BYD2 jest czytane bezpośrednio z repo, poza Assets. Zmiana np. samego
@@ -291,6 +298,9 @@ def main() -> int:
     z_pamiecia = (os.environ.get('PAMIEC_REJONOW') or 'osiedle').lower().split()
     k = klucz(uc, rejon, a.platforma, a.unity) if rejon != 'oba' else ''
     uzyj = 'tak' if rejon != 'oba' and pamiec and rejon in z_pamiecia else 'nie'
+    if rejon == "miasto" and a.platforma == "android" and os.environ.get("R1_SERIA"):
+        # Nawet przy wymuszeniu pełnego startu przekazuj nowe wyniki między maszynami.
+        uzyj = 'tak'
     (uc / 'rejon-ci.txt').write_text(f'rejon={rejon}\npamiec={uzyj}\nklucz={k}\n', encoding='utf-8')
     log(f'BRAXHORN_REJON {rejon} (źródło: {zrodlo}), platforma {a.platforma}, pamięć rejonu: {uzyj}'
         + ('' if rejon in z_pamiecia or rejon == 'oba' else f' (rejon spoza PAMIEC_REJONOW={" ".join(z_pamiecia)})')

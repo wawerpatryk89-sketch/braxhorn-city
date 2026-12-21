@@ -19,11 +19,15 @@ name: Miasto R1 — APK Unity 6 (bez długiego testu wstępnego)
         type: string
         required: false
       wznow:
-        description: 'Etap R1, gradle:49000438112 dla eksportu lub gradle:49014060533 dla podpisania wyniku #199'
+        description: 'Kontynuacja R1 (automatyczna) — import, numer:kroki, swiat lub eksport'
         type: string
         required: false
       zapis_zrodel:
         description: 'ID poprzedniego przebiegu R1 z dokładnymi paczkami źródeł; wymagane przy kontynuacji Unity'
+        type: string
+        required: false
+      seria_r1:
+        description: 'ID pierwszego przebiegu R1. Zostaw puste przy nowej budowie'
         type: string
         required: false
 permissions:
@@ -38,7 +42,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   source-imports:
-    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031') && !startsWith(inputs.wznow, 'gradle:')
+    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -80,7 +84,7 @@ jobs:
         retention-days: 3
         if-no-files-found: error
   cc0-assets:
-    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031') && !startsWith(inputs.wznow, 'gradle:')
+    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -515,12 +519,14 @@ jobs:
       actions: read
     # Właściciel 08.11.2026: ten workflow służy wyłącznie do właściwego APK R1.
     # Zakaz osobnego długiego scene-only przed APK; szybki preflight ma być częścią jednego przebiegu buildu.
-    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031') && !startsWith(inputs.wznow, 'gradle:')
+    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031')
     runs-on: ubuntu-latest
     timeout-minutes: 355
     env:
       BRAX_R1_CERAMIKA: ${{ github.ref == 'refs/heads/claude/miasto-opus-20261031' && inputs.rejon == 'miasto' }}
     steps:
+    - name: Początek pomiaru czasu maszyny przed pobraniem projektu
+      run: echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
         sparse-checkout: 'unity-city
@@ -558,7 +564,18 @@ jobs:
         SOURCE_SHA: ${{ inputs.zrodlo }}
         WZNOW: ${{ inputs.wznow }}
         SOURCE_RUN: ${{ inputs.zapis_zrodel }}
+        SERIA_INPUT: ${{ inputs.seria_r1 }}
       run: |
+        set -euo pipefail
+        if [ "$BRAX_R1_CERAMIKA" = true ]; then
+          if [ -z "$WZNOW" ]; then
+            test -z "$SOURCE_RUN"
+            test -z "$SERIA_INPUT"
+          else
+            [[ "$WZNOW" =~ ^(import|swiat|eksport|[1-9][0-9]*:[1-9][0-9]*)$ ]]
+            [[ "$SOURCE_RUN" =~ ^[1-9][0-9]*$ && "$SERIA_INPUT" =~ ^[1-9][0-9]*$ ]]
+          fi
+        fi
         test -z "$SOURCE_SHA" || test "$SOURCE_SHA" = "$GITHUB_SHA"
         test -z "$WZNOW" || test "$SOURCE_SHA" = "$GITHUB_SHA"
         test -z "$WZNOW" || test -n "$SOURCE_RUN"
@@ -569,7 +586,7 @@ jobs:
       run: |
         set -euo pipefail
         # poczatek zadania (do terminu kroku Unity i reguly etapow nizej)
-        echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"
+        [ -n "${START_ZADANIA:-}" ] || echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"
         [ -n "$KS" ] && [ -n "$KP" ] || { echo '::error::Brak stalego klucza podpisu. Nie budujemy niezgodnego APK debug.'; exit 1; }
         umask 077
         printf '%s' "$KS" | base64 -d > unity-city/braxhorn.keystore
@@ -601,7 +618,7 @@ jobs:
           python3 -m unittest discover -s unity-tools/claude -p 'test_*.py'
         fi
         python3 -m unittest discover -s unity-tools/updates -p 'test_r1_zrodla.py'
-        (cd unity-tools/updates && python3 -m unittest test_r1_resume test_r1_import_settings)
+        (cd unity-tools/updates && python3 -m unittest test_r1_resume test_r1_import_settings test_r1_wydanie)
     - name: Verify project WebGL bridge providers before the expensive Unity build
       run: |
         python3 unity-tools/check_webgl_bridges.py
@@ -768,11 +785,24 @@ jobs:
       if: github.event.inputs.rejon != 'osiedle'
       run: |
         python3 unity-tools/claude/r1_panorama_hdr.py || echo "::warning::R1 — nie udało się przygotować HDR"
-        if python3 -m pip install --disable-pip-version-check shapely==2.1.2; then
-          python3 unity-tools/claude/rynek_bdg/dziedzince.py || echo "::warning::R1 — zachowano źródłową siatkę Rynku"
-        else
-          echo "::warning::R1 — brak Shapely do otwarcia dziedzińców"
+        if ! python3 -m pip install --disable-pip-version-check shapely==2.1.2 ||
+           ! python3 unity-tools/claude/rynek_bdg/dziedzince.py; then
+          if [ "$BRAX_R1_CERAMIKA" = true ]; then
+            echo "::error::R1 wymaga aktualnej siatki otwartych dziedzińców"
+            exit 1
+          fi
+          echo "::warning::Zachowano źródłową siatkę Rynku"
         fi
+    - name: Bieżące modele i numer wydania R1
+      if: env.BRAX_R1_CERAMIKA == 'true'
+      env:
+        SERIA: ${{ inputs.seria_r1 || github.run_id }}
+      run: |
+        set -euo pipefail
+        [[ "$SERIA" =~ ^[1-9][0-9]*$ ]]
+        echo "R1_SERIA=$SERIA" >> "$GITHUB_ENV"
+        miasto=unity-city/Assets/Source/Prywatne/Miasto
+        python3 unity-tools/claude/r1_20261221/sprawdz_siatki.py "$miasto/r1_remont" "$miasto/r1_studio"
     - name: Rejon buildu i klucz pamieci rejonu (PO wszystkich krokach przygotowujacych zasoby, PRZED Unity)
       id: rejon
       env:
@@ -806,6 +836,7 @@ jobs:
       run: python3 unity-tools/updates/unity_cache.py profile --zone "$ZONE"
     - name: Pamiec Library Unity dla Androida - odczyt
       id: bibl_and
+      if: env.R1_SERIA == '' || (inputs.wznow != '' && inputs.wznow != 'eksport')
       continue-on-error: true
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
       with:
@@ -815,7 +846,7 @@ jobs:
           ${{ steps.library_profile.outputs.prefix }}
     - name: Trwala kopia Library gdy Actions usunelo cache
       id: durable_download
-      if: ${{ success() && steps.bibl_and.outputs.cache-matched-key == '' }}
+      if: ${{ success() && (env.R1_SERIA == '' || inputs.wznow != '') && steps.bibl_and.outputs.cache-matched-key == '' }}
       continue-on-error: true
       env:
         GH_TOKEN: ${{ github.token }}
@@ -828,7 +859,7 @@ jobs:
       # od 12.11 ruszal od zera (5 h 40 min, ponad limit zadania). Roznice pakietow Unity doimportuje samo; rejon, wersja
       # Unity, platforma i wariant musza sie zgadzac (unity_cache.compatible). Po udanym buildzie Library zapisuje sie juz
       # pod nowym profilem i ten krok przestaje byc potrzebny.
-      if: ${{ !cancelled() && steps.rejon.outputs.rejon == 'miasto' && steps.bibl_and.outputs.cache-matched-key == '' && steps.durable_download.outputs.downloaded != 'true' }}
+      if: ${{ !cancelled() && env.R1_SERIA == '' && steps.rejon.outputs.rejon == 'miasto' && steps.bibl_and.outputs.cache-matched-key == '' && steps.durable_download.outputs.downloaded != 'true' }}
       continue-on-error: true
       env:
         GH_TOKEN: ${{ github.token }}
@@ -837,7 +868,7 @@ jobs:
       run: python3 unity-tools/updates/durable_cache.py download --zone "$ZONE" --archive "$RUNNER_TEMP/library-android.tar.zst.enc" --from-key "$POPRZEDNI_PROFIL"
     - name: Migracja starej pamieci tylko gdy nie ma nowej kopii
       id: legacy_cache
-      if: ${{ !cancelled() && steps.bibl_and.outputs.cache-matched-key == '' && steps.durable_download.outputs.downloaded != 'true' && steps.durable_migracja.outputs.downloaded != 'true' }}
+      if: ${{ !cancelled() && env.R1_SERIA == '' && steps.bibl_and.outputs.cache-matched-key == '' && steps.durable_download.outputs.downloaded != 'true' && steps.durable_migracja.outputs.downloaded != 'true' }}
       continue-on-error: true
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
       with:
@@ -860,10 +891,6 @@ jobs:
             EXTRA+=(--accept-key "$POPRZEDNI_PROFIL")
             echo '::notice::Library z poprzedniego profilu pakietow (zmieniony tylko manifest) - Unity doimportuje roznice zamiast wszystkiego od zera.'
           fi
-          if [ "$MATCHED_KEY" = library-android-v2-miasto-30deee51ef41bf0b90818095-50026604699-1 ]; then
-            echo "34f414ce998e8ae8ce9930a10e3bcc9c289291a115414ad1f730c03b05d209c2  $P" | sha256sum --check --strict
-            echo 'BRAX_R1_LIBRARY source=238 sha256=verified'
-          fi
           if [[ "$MATCHED_KEY" == library-android-v1-* ]]; then
             EXTRA+=(--legacy)
             echo '::notice::Migracja starej Library bez Bee; pełna pamięć kompilacji zostanie zapisana po buildzie.'
@@ -879,7 +906,7 @@ jobs:
         df -h / | tail -1
     - name: R1 — odbierz zaszyfrowany świat z poprzedniej maszyny
       id: world_handoff
-      if: inputs.wznow == 'swiat' && steps.rejon.outputs.rejon == 'miasto' && inputs.zapis_zrodel != ''
+      if: (inputs.wznow == 'swiat' || inputs.wznow == 'eksport') && steps.rejon.outputs.rejon == 'miasto' && inputs.zapis_zrodel != ''
       continue-on-error: true
       env:
         GH_TOKEN: ${{ github.token }}
@@ -893,8 +920,7 @@ jobs:
         [[ "$previous_sha" =~ ^[0-9a-f]{40}$ ]]
         dir=$(mktemp -d "$RUNNER_TEMP/r1-world.XXXXXXXX")
         trap 'rm -rf -- "$dir"' EXIT
-        # Poprawka workflow może zmienić GITHUB_SHA bez zmiany świata. Artefakt
-        # jest nazwany SHA przebiegu, który go rzeczywiście wysłał.
+        test "$previous_sha" = "$GITHUB_SHA"
         artifact_name="r1-world-$PREVIOUS-$attempt-$previous_sha"
         mapfile -t artifact_meta < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS/artifacts?per_page=100" | \
           python3 -c 'import json,sys; a=[x for x in json.load(sys.stdin)["artifacts"] if x["name"] == sys.argv[1]]; assert len(a) == 1 and not a[0]["expired"]; print(a[0]["digest"] or ""); print(a[0]["size_in_bytes"])' "$artifact_name")
@@ -913,7 +939,7 @@ jobs:
         echo "artifact_digest=${artifact_meta[0]}" >> "$GITHUB_OUTPUT"
     - name: Zaszyfrowany checkpoint miasta - odczyt
       id: world_cache
-      if: steps.rejon.outputs.pamiec == 'tak' && steps.world_handoff.outputs.verified != 'true'
+      if: (env.R1_SERIA == '' || inputs.wznow == 'swiat' || inputs.wznow == 'eksport') && steps.rejon.outputs.pamiec == 'tak' && steps.world_handoff.outputs.verified != 'true'
       continue-on-error: true
       uses: actions/cache/restore@0057852bfaa89a56745cba8c7296529d2fc39830
       with:
@@ -926,28 +952,13 @@ jobs:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
         ZONE: ${{ steps.rejon.outputs.rejon }}
-        SOURCE_RUN: ${{ inputs.zapis_zrodel }}
-        SOURCE_SHA: ${{ steps.world_handoff.outputs.source_sha }}
-        ARTIFACT_DIGEST: ${{ steps.world_handoff.outputs.artifact_digest }}
       run: |
         set -o pipefail
         P="$RUNNER_TEMP/city-world.tar.zst.enc"
         if [ -f "$P" ] && [ -n "$KLUCZ" ]; then
           : > "$RUNNER_TEMP/restored-world-files.txt"
-          EXTRA=()
-          MIGRATE_231=false
-          if [ "$SOURCE_RUN" = 49958300342 ]; then
-            test "$SOURCE_SHA" = 648ff94083e3681dbe5058288fc60c358e4ed0b2
-            test "$ARTIFACT_DIGEST" = sha256:08137228ef5f4d1ceb525496f0a4923a06954cd11a99e6dd2157cb0c026e9f92
-            test "$WORLD_KEY" = braxhorn-rejon-v1-miasto-android-1221fc709198c903b5b1392be692c38759e51887
-            EXTRA+=(--accept-world-key braxhorn-rejon-v1-miasto-android-f665b0a7d92de808188888e25f09e19c6bd260b1)
-            MIGRATE_231=true
-          fi
           if openssl enc -d -aes-256-cbc -pbkdf2 -in "$P" -pass env:KLUCZ | zstd -d -T2 | \
-            python3 unity-tools/claude/android_build_cache.py restore --world-only --scope "6000.0.58f2-Android-$ZONE" --key "$WORLD_KEY" --journal "$RUNNER_TEMP/restored-world-files.txt" "${EXTRA[@]}"; then
-            if [ "$MIGRATE_231" = true ]; then
-              python3 unity-tools/updates/r1_world_231.py "$WORLD_KEY" "$RUNNER_TEMP/r1-key.log" "$SOURCE_RUN" "$SOURCE_SHA" "$ARTIFACT_DIGEST"
-            fi
+            python3 unity-tools/claude/android_build_cache.py restore --world-only --scope "6000.0.58f2-Android-$ZONE" --key "$WORLD_KEY" --journal "$RUNNER_TEMP/restored-world-files.txt"; then
             python3 unity-tools/updates/world_checkpoint.py --zone "$ZONE" --key "$WORLD_KEY" >> "$RUNNER_TEMP/world-restore.txt"
             if grep -q 'valid=true' "$RUNNER_TEMP/world-restore.txt"; then
               echo 'restored=true' >> "$GITHUB_OUTPUT"
@@ -966,7 +977,7 @@ jobs:
       # (BraxPostep), wysyłacz w tle wysyła każdy zapis do ukrytego wydania. Tu: zapis z tym samym kluczem świata (ten sam kod
       # i źródła) wraca do projektu, a Unity otwiera go i robi tylko niezrobione kroki. Inny klucz = generowanie od początku.
       id: postep_restore
-      if: steps.rejon.outputs.pamiec == 'tak' && steps.rejon.outputs.rejon == 'miasto' && steps.world_restore.outputs.restored != 'true'
+      if: (env.R1_SERIA == '' || contains(inputs.wznow, ':')) && steps.rejon.outputs.pamiec == 'tak' && steps.rejon.outputs.rejon == 'miasto' && steps.world_restore.outputs.restored != 'true'
       continue-on-error: true
       env:
         GH_TOKEN: ${{ github.token }}
@@ -976,18 +987,11 @@ jobs:
         set -eo pipefail
         P="$RUNNER_TEMP/postep.tar.zst.enc"
         [ -n "$KLUCZ" ] || { echo 'Brak klucza: bez zapisu postępu'; exit 0; }
-        RESTORE_KEY="$WORLD_KEY"
-        if [ "$BRAX_R1_CERAMIKA" = true ] && [ "${{ inputs.wznow == '13:48' && inputs.zapis_zrodel == '49626501915' }}" = true ]; then
-          RESTORE_KEY=braxhorn-rejon-v1-miasto-android-ea624afa254dba4b920cc008c245679139335afd
-        fi
-        python3 unity-tools/updates/postep_miasta.py pobierz --key "$RESTORE_KEY" --archive "$P"
+        python3 unity-tools/updates/postep_miasta.py pobierz --key "$WORLD_KEY" --archive "$P"
         [ -f "$P" ] || exit 0
         J="$RUNNER_TEMP/restored-postep-files.txt"; : > "$J"
         if openssl enc -d -aes-256-cbc -pbkdf2 -in "$P" -pass env:KLUCZ | zstd -d -T2 | \
-          python3 unity-tools/claude/android_build_cache.py restore --world-only --scope "6000.0.58f2-Android-miasto-postep" --key "$RESTORE_KEY" --journal "$J"; then
-          if [ "$RESTORE_KEY" != "$WORLD_KEY" ]; then
-            python3 unity-tools/updates/r1_ceramika.py "$WORLD_KEY" "$P" "$RUNNER_TEMP/r1-key.log"
-          fi
+          python3 unity-tools/claude/android_build_cache.py restore --world-only --scope "6000.0.58f2-Android-miasto-postep" --key "$WORLD_KEY" --journal "$J"; then
           python3 unity-tools/updates/postep_miasta.py sprawdz --key "$WORLD_KEY" | tee "$RUNNER_TEMP/postep-restore.txt"
           if grep -q 'valid=true' "$RUNNER_TEMP/postep-restore.txt"; then
             echo 'restored=true' >> "$GITHUB_OUTPUT"
@@ -1013,6 +1017,10 @@ jobs:
       run: |
         set -euo pipefail
         python3 unity-tools/updates/etap_r1.py wznow --klucz "$WORLD_KEY" --start "$WZNOW" --swiat "$SWIAT" --library "$LIBRARY" --profil "$GITHUB_OUTPUT"
+        if [ "$WZNOW" = swiat ]; then
+          test "$SWIAT" = true
+          echo 'przygotuj_tekstury=tak' >> unity-city/rejon-ci.txt
+        fi
         if [ "$SWIAT" = true ]; then WZNOW=swiat; fi
         printf 'wymagany_etap=%s\n' "$WZNOW" >> unity-city/rejon-ci.txt
     - name: Plik wymiany 10 GB (edytor Unity + kompilacja IL2CPP na 16 GB RAM, exit 137)
@@ -1073,10 +1081,10 @@ jobs:
             # co najmniej 2 GiB swapu, więc 27 GiB dodatkowego pliku nadal daje
             # więcej pamięci wymiany niż wymagane 28 GiB i zachowuje 14 GiB dysku.
             if [ "$host_swap_gib" -ge 2 ]; then min_swap_gib=27; fi
-            # #238: Library urosła o ~3 GiB, szczyt swapu 2,6 GiB. Tylko gotowy świat #231.
-            if [ "${{ steps.rejon.outputs.rejon }}" = miasto ] && [ "${{ inputs.zapis_zrodel == '49958300342' && inputs.wznow == 'swiat' }}" = true ] && [ "$host_swap_gib" -ge 2 ]; then
+            # Po przywróceniu miasta i pełnej Library zostaw miejsce na tekstury i eksport.
+            if [ "${{ steps.rejon.outputs.rejon }}" = miasto ] && [ "${{ inputs.wznow == 'swiat' || inputs.wznow == 'eksport' }}" = true ] && [ "$host_swap_gib" -ge 2 ]; then
               reserve_gib=16
-              min_swap_gib=20
+              min_swap_gib=22
             fi
           fi
           swap_gib=$(( available - reserve_gib ))
@@ -1212,34 +1220,37 @@ jobs:
       if: steps.rejon.outputs.rejon == 'miasto'
       run: python3 unity-tools/updates/r1_import_settings.py finish
     - name: Termin kroku Unity i regula etapow (zimny start - etap 1 konczy sie czysto po generowaniu, zapis miasta i Library)
-      # 12.11 (bolidy 43195552389 i 43287609038): zimny start (bez Library) trwa dluzej niz limit zadania. Znacznik gotowego
-      # miasta Unity pisalo dopiero PO obrobce tekstur (~309. minuta kroku), czyli po limicie kroku 285 min - przerwany build
-      # nie zapisalby ani miasta, ani Library. Teraz Unity dostaje termin: gdy po generowaniu zostaje mniej niz RESZTA_MIN,
-      # konczy etap 1 normalnym wyjsciem (bez APK), a kroki nizej zapisuja miasto i Library. Kolejny przebieg daje APK.
+      # Osobno licz koszt przygotowania, czas Unity i zapas na przesłanie wyniku.
       id: czas_unity
       env:
-        R1_WORLD: ${{ steps.world_restore.outputs.restored == 'true' && steps.rejon.outputs.rejon == 'miasto' && inputs.wznow == 'swiat' && inputs.zapis_zrodel == '49958300342' }}
+        R1_MIASTO: ${{ steps.rejon.outputs.rejon == 'miasto' }}
+        R1_EKSPORT: ${{ inputs.wznow == 'eksport' }}
         LIMIT_ZADANIA_MIN: 355
         LIMIT_KROKU_MIN: 285
         ZAPISY_MIN: 40
         RESZTA_MIN: 130
       run: |
         teraz=$(date +%s)
-        # #238: przygotowanie 36 min + 285 min Unity zostawiło tylko 23 min po pakowaniu.
-        if [ "$R1_WORLD" = true ]; then
-          ZAPISY_MIN=55
+        if [ "$R1_MIASTO" = true ]; then
+          # Generowanie wymaga kopii świata i Library. Eksport przekazuje tylko paczkę Gradle.
+          ZAPISY_MIN=70
+          LIMIT_KROKU_MIN=230
+          if [ "$R1_EKSPORT" = true ]; then
+            ZAPISY_MIN=18
+            LIMIT_KROKU_MIN=310
+          fi
           przygotowanie=$(( (teraz - START_ZADANIA + 59) / 60 ))
-          pozostalo=$(( LIMIT_ZADANIA_MIN - przygotowanie - ZAPISY_MIN - 3 ))
-          if [ "$pozostalo" -lt 1 ]; then echo "::error::Brak czasu na Unity i zapis R1"; exit 1; fi
+          pozostalo=$(( LIMIT_ZADANIA_MIN - przygotowanie - ZAPISY_MIN - 5 ))
+          if [ "$pozostalo" -lt 60 ]; then echo "::error::Brak czasu na Unity i zapis R1"; exit 1; fi
           if [ "$pozostalo" -lt "$LIMIT_KROKU_MIN" ]; then LIMIT_KROKU_MIN=$pozostalo; fi
-          echo "BRAX_R1_TIME prep=$przygotowanie unity=$LIMIT_KROKU_MIN save=$ZAPISY_MIN"
+          echo "BRAX_R1_TIME prep=$przygotowanie unity=$LIMIT_KROKU_MIN save=$ZAPISY_MIN margin=5"
         fi
         echo "minutes=$LIMIT_KROKU_MIN" >> "$GITHUB_OUTPUT"
         a=$(( teraz + (LIMIT_KROKU_MIN - 3) * 60 ))
         b=$(( ${START_ZADANIA:-$teraz} + (LIMIT_ZADANIA_MIN - ZAPISY_MIN) * 60 ))
         termin=$(( a < b ? a : b ))
         printf 'termin=%s\nreszta_min=%s\n' "$termin" "$RESZTA_MIN" >> unity-city/rejon-ci.txt
-        echo "BRAXHORN_ETAP termin Unity $(date -u -d "@$termin" +%H:%M:%SZ) (za $(( (termin - teraz) / 60 )) min); po generowaniu potrzeba $RESZTA_MIN min na tekstury i APK, inaczej etap 1 konczy sie zapisem"
+        echo "BRAXHORN_ETAP termin Unity $(date -u -d "@$termin" +%H:%M:%SZ) (za $(( (termin - teraz) / 60 )) min)"
         if [ "${{ steps.rejon.outputs.rejon }}" = miasto ]; then echo 'gradle_osobno=tak' >> unity-city/rejon-ci.txt; fi
         grep -v '^klucz=' unity-city/rejon-ci.txt
     # 10.12 (run 48534521833, „Archive's size exceeds the limit of 4GByte” w :unityLibrary:bundleReleaseLocalLintAar):
@@ -1250,50 +1261,43 @@ jobs:
         cel=unity-city/Assets/Editor/Claude/BraxGradleBezLintu.cs
         if [ -f "$cel" ]; then echo "BRAXHORN_GRADLE poprawka już w Assets"; else cp unity-tools/claude/gradle/BraxGradleBezLintu.cs "$cel"; echo "BRAXHORN_GRADLE poprawka skopiowana: $cel"; fi
         grep -q "checkReleaseBuilds false" "$cel"
-    # #209: nie unieważniaj klucza 22 gotowych kroków. Nakładka dotyczy
-    # wyłącznie niezrobionych etapów i zapisu, po normalnej walidacji checkpointu.
+    # Wszystkie maszyny nakładają identyczne poprawki z przypiętego SHA.
     - name: R1 — podział Bydgoszczy i pomiary pamięci zapisu (po kluczu świata)
       if: steps.rejon.outputs.rejon == 'miasto' && github.ref == 'refs/heads/claude/miasto-opus-20261031'
-      env:
-        WORLD_KEY: ${{ steps.rejon.outputs.klucz }}
-        WZNOW: ${{ inputs.wznow }}
-        SOURCE_RUN: ${{ inputs.zapis_zrodel }}
       run: |
         set -euo pipefail
-        if [ "$WZNOW" = '5:22' ] && [ "$SOURCE_RUN" = '49162567096' ]; then
-          test "$WORLD_KEY" = 'braxhorn-rejon-v1-miasto-android-ea624afa254dba4b920cc008c245679139335afd'
-          python3 unity-tools/updates/etap_r1.py wznow --klucz "$WORLD_KEY" --start "$WZNOW"
-        fi
-        test "$(git hash-object 'unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs')" = 'e092fb8a5be55a92f5b57ed47940a0524154394d'
+        test "$(git hash-object 'unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs')" = '878861c530517718e78baf2042a747b83a4edf89'
         test "$(git hash-object 'unity-city/Assets/Editor/Claude/Region/BraxRegion.cs')" = 'e933035f51596d951fe062784774d2a61b927700'
         test "$(git hash-object 'unity-city/Assets/Editor/Claude/BraxPostep.cs')" = 'fc4ee99de0f71fbcf915b91347af4745b3aa38f1'
+        test "$(git hash-object unity-tools/updates/r1-checkpoint-209.patch)" = b39011f5b63038f7b9695f8c07ed28e220aca82b
         git apply --unidiff-zero --check unity-tools/updates/r1-checkpoint-209.patch
         git apply --unidiff-zero unity-tools/updates/r1-checkpoint-209.patch
         # #218 lost contact immediately before the supermarket interior pass.
         # The new boundary is after all 46 saved steps, keeping the original world key.
-        test "$(git hash-object 'unity-city/Assets/Editor/BraxGymBuild.cs')" = '37a0dad061e330c7264f634f1252e5efb391d444'
+        test "$(git hash-object 'unity-city/Assets/Editor/BraxGymBuild.cs')" = '6dd68b740a2700482a8da3ace27d869253738544'
         test "$(git hash-object 'unity-city/Assets/Editor/Claude/BraxKontrolaZakamarkow.cs')" = '7da8129184ebf7b8ad48c787a8c4179c60aaf7be'
+        test "$(git hash-object unity-tools/updates/r1-checkpoint-218.patch)" = 67cf84b08dcb9e22d61bd07a0dd57691a2773c8e
         git apply --check unity-tools/updates/r1-checkpoint-218.patch
         git apply unity-tools/updates/r1-checkpoint-218.patch
         # #220: kontrole i oprawy na osobnych maszynach przy małej rezerwie pamięci.
         # Weryfikacja plików po obu poprzednich poprawkach, przed startem edytora.
-        test "$(git hash-object unity-city/Assets/Editor/BraxGymBuild.cs)" = 2f26d891968ea99e4159bb23b84f1b4b135616a4
+        test "$(git hash-object unity-city/Assets/Editor/BraxGymBuild.cs)" = b4c3dbbce5a7d6589d3fde0a94871b09ae625146
         test "$(git hash-object unity-city/Assets/Editor/Claude/BraxPostep.cs)" = 0ec7d3531dc1c6ff2ffbc118fa7c4794ddf8520e
         test "$(git hash-object unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs)" = 74dfa58ac16f76fad5acd4cd05072cd76c7920fa
-        test "$(git hash-object unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs)" = f58143fa4eb596fba8f1342a6544c4e6ec27f76b
-        test "$(git hash-object unity-city/Assets/Editor/BraxRejonBuildu.cs)" = fd455921efd8fdeab278007f7c7dd23c35ae0551
+        test "$(git hash-object unity-city/Assets/Editor/Claude/BraxClaudeObszary.cs)" = 6298426999372bdf67917c05c80919b0ea069907
+        test "$(git hash-object unity-city/Assets/Editor/BraxRejonBuildu.cs)" = f7331d51af0b025aa6e53c2efe6ea51bb60b48ff
         test "$(git hash-object unity-city/Assets/Editor/Claude/BraxBrakujaceSkrypty.cs)" = 1b7f393d8959c2547f66c7d1c5b283866bda8942
         test "$(git hash-object unity-tools/updates/r1-checkpoint-220.patch)" = 049f58d7f17b65a81d7982ebe0f9ec2ef1613f0a
         git apply --check unity-tools/updates/r1-checkpoint-220.patch
         git apply unity-tools/updates/r1-checkpoint-220.patch
         # #221: oddzielny trwały zapis po szybach, przed zmianą materiałów lamp.
-        test "$(git hash-object unity-city/Assets/Editor/BraxGymBuild.cs)" = 786531c8d797a1b0dadf7b2af5115f84e4552c23
+        test "$(git hash-object unity-city/Assets/Editor/BraxGymBuild.cs)" = 476a5551fe4c1f8603ce3d3aee4fccb250b9c2c7
         test "$(git hash-object unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs)" = 8abae5d7adbfb39c561fa4c3ea67d5ed44886be0
         test "$(git hash-object unity-tools/updates/r1-checkpoint-221.patch)" = de66132f8866d4ef1f70fc61f1928581c939e7ee
         git apply --check unity-tools/updates/r1-checkpoint-221.patch
         git apply unity-tools/updates/r1-checkpoint-221.patch
         # #224: ten sam zapis i świat. Tylko przetwarzanie danych po kontroli szyb.
-        test "$(git hash-object unity-city/Assets/Editor/BraxGymBuild.cs)" = 51b4608c3571d60398dc5d296538dd2b8b913e21
+        test "$(git hash-object unity-city/Assets/Editor/BraxGymBuild.cs)" = 17d68d8cf6b75242d574f43475cc698a2a29023c
         test "$(git hash-object unity-city/Assets/Editor/Claude/BraxClaudeBezSwiecenia.cs)" = 8c00595e347e4684a9143234dedbd326a656def2
         test "$(git hash-object unity-city/Assets/Editor/Claude/BraxPostep.cs)" = c7a0d633649b96fc7e4bf3ea02f8706828875887
         test "$(git hash-object unity-city/Assets/Editor/Claude/BraxPostepStatyczne.cs)" = f14246c7d3fdf80bed1f25df8e5e04b440911950
@@ -1319,9 +1323,7 @@ jobs:
       run: python3 unity-tools/updates/unity_runner_budget.py miasto
     - name: Kompilacja aplikacji Android (APK) z tej samej sceny
       id: unity_android
-      # 12.11 (bolid 43195552389: start bez pamięci, 5 h 40 min, ucięty limitem zadania 20 s po starcie Gradle — kroki zapisu
-      # pamięci zostały POMINIĘTE i cały dzień przepadł). Krok ma własny limit krótszy niż zadanie (355 min): gdy zimny build
-      # nie zdąży, kończymy po maksymalnie 285 min. Dla świata #231 liczymy też czas przygotowania.
+      # Czas do odcięcia jest obliczany dla każdej maszyny po przygotowaniu projektu.
       timeout-minutes: ${{ fromJSON(steps.czas_unity.outputs.minutes) }}
       uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
       env:
@@ -1376,6 +1378,9 @@ jobs:
           cat build/Android/etap-postep.txt
           echo 'postep=true' >> "$GITHUB_OUTPUT"
           echo '::notice::ETAP Z ZAPISEM POSTĘPU: Unity zakończyło część generowania. Trwa potwierdzanie wysyłki zapisu. Ten przebieg nie tworzy APK.'
+        elif [ -f build/Android/etap-tekstury.txt ]; then
+          echo 'tekstury=true' >> "$GITHUB_OUTPUT"
+          echo '::notice::Tekstury R1 gotowe. Przekazanie świata i Library przed eksportem Android.'
         elif [ -f build/Android/etap-1.txt ]; then
           cat build/Android/etap-1.txt
           echo 'etap1=true' >> "$GITHUB_OUTPUT"
@@ -1435,7 +1440,7 @@ jobs:
         sudo rm -rf build/postep || true
     - name: Zaszyfruj gotowy eksport Gradle R1
       id: gradle_pack
-      if: steps.rejon.outputs.rejon == 'miasto' && steps.unity_android.outcome == 'success' && steps.etap.outputs.postep != 'true' && steps.etap.outputs.etap1 != 'true' && steps.etap.outputs.import != 'true'
+      if: steps.rejon.outputs.rejon == 'miasto' && steps.unity_android.outcome == 'success' && steps.etap.outputs.postep != 'true' && steps.etap.outputs.etap1 != 'true' && steps.etap.outputs.import != 'true' && steps.etap.outputs.tekstury != 'true' && (env.R1_SERIA == '' || inputs.wznow == 'eksport')
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
       run: bash unity-tools/claude/gradle/eksport_r1.sh pack
@@ -1553,7 +1558,7 @@ jobs:
       run: python3 unity-tools/updates/world_checkpoint.py --zone "$ZONE" --key "$WORLD_KEY"
     - name: Zaszyfruj kompletny checkpoint miasta
       id: world_pack
-      if: ${{ !cancelled() && steps.generation_checkpoint.outputs.valid == 'true' && steps.world_restore.outputs.restored != 'true' }}
+      if: ${{ !cancelled() && steps.generation_checkpoint.outputs.valid == 'true' && (steps.world_restore.outputs.restored != 'true' || steps.etap.outputs.tekstury == 'true') }}
       continue-on-error: true
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -1595,7 +1600,7 @@ jobs:
       # (checkpoint ważny) ALBO gdy przebieg ruszał bez Library (zimny start: nawet częściowy import jest lepszy niż
       # kolejne 4 godziny od zera). Po #203 zachowujemy też zakończony import bieżących źródeł,
       # nawet z przywróconą Library. Najpierw potwierdzamy, że żaden proces Unity już do niej nie pisze.
-      if: ${{ !cancelled() && steps.unity_quiet.outputs.quiet == 'true' && (steps.unity_android.outcome == 'success' || (steps.unity_android.outcome == 'failure' && (steps.generation_checkpoint.outputs.valid == 'true' || steps.library_restore.outputs.restored != 'true')) || (steps.unity_android.outcome == 'failure' && steps.unity_quiet.outputs.imported == 'true')) }}
+      if: ${{ !cancelled() && inputs.wznow != 'eksport' && steps.unity_quiet.outputs.quiet == 'true' && (steps.unity_android.outcome == 'success' || (steps.unity_android.outcome == 'failure' && (steps.generation_checkpoint.outputs.valid == 'true' || steps.library_restore.outputs.restored != 'true')) || (steps.unity_android.outcome == 'failure' && steps.unity_quiet.outputs.imported == 'true')) }}
       continue-on-error: true
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -1604,6 +1609,10 @@ jobs:
         sudo swapoff /swapfile-unity 2>/dev/null || true
         sudo rm -f /swapfile-unity || true
         sudo docker image prune --all --force >/dev/null 2>&1 || true
+        if [ -n "${{ steps.world_artifact.outputs.artifact-id }}" ]; then
+          # Potwierdzono przesłanie świata. Zwolnij lokalną kopię archiwum przed pakowaniem Library.
+          rm -f "$RUNNER_TEMP/city-world.tar.zst.enc"
+        fi
         # APK is retained if its upload failed. Cache cannot destroy the only copy.
         if [ -d "$RUNNER_TEMP/wyslane" ] && compgen -G "$RUNNER_TEMP/wyslane/*" > /dev/null; then
           while IFS= read -r marker; do
@@ -1676,6 +1685,7 @@ jobs:
       if: success() && steps.rejon.outputs.rejon == 'miasto'
       env:
         IMPORT: ${{ steps.etap.outputs.import }}
+        TEKSTURY: ${{ steps.etap.outputs.tekstury }}
         LIBRARY_PACK: ${{ steps.library_pack.outputs.saved }}
         LIBRARY_DURABLE: ${{ steps.durable_upload.outputs.saved }}
         POSTEP: ${{ steps.etap.outputs.postep }}
@@ -1692,9 +1702,20 @@ jobs:
           echo 'nastepny=import' >> "$GITHUB_OUTPUT"
         elif [ "$POSTEP" = true ]; then
           python3 unity-tools/updates/etap_r1.py nastepny --klucz "$WORLD_KEY" --start "$WZNOW" --wyslany "$WYSLANY_ZAPIS" >> "$GITHUB_OUTPUT"
+        elif [ "$TEKSTURY" = true ]; then
+          test "$WZNOW" = swiat
+          test "$ZAPIS_SWIATA" = success
+          test "$LIBRARY_PACK" = true
+          test "$LIBRARY_DURABLE" = true
+          test "$(cat build/Android/etap-tekstury.txt)" = "$WORLD_KEY"
+          echo 'nastepny=eksport' >> "$GITHUB_OUTPUT"
         elif [ "$SWIAT" = true ]; then
+          test "$WZNOW" != eksport
           test "$ZAPIS_SWIATA" = success && test "$WZNOW" != swiat || exit 1
           echo 'nastepny=swiat' >> "$GITHUB_OUTPUT"
+        elif [ -n "${R1_SERIA:-}" ]; then
+          test "$WZNOW" = eksport
+          test -n "${{ steps.gradle_upload.outputs.artifact-id }}"
         fi
     needs: [source-imports, cc0-assets]
 
@@ -1711,30 +1732,26 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
         WZNOW: ${{ needs.android-apk.outputs.nastepny }}
+        SERIA: ${{ inputs.seria_r1 || github.run_id }}
       run: |
         set -euo pipefail
         test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq '.object.sha')" = "$GITHUB_SHA"
         next=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/claude-region-build.yml/runs" -f branch="$GITHUB_REF_NAME" -f head_sha="$GITHUB_SHA" -f per_page=100 --jq "[.workflow_runs[] | select(.id > $GITHUB_RUN_ID)] | length")
         if [ "$next" -eq 0 ]; then
-          gh workflow run claude-region-build.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f rejon=miasto -f pamiec=true -f zrodlo="$GITHUB_SHA" -f wznow="$WZNOW" -f zapis_zrodel="$GITHUB_RUN_ID"
+          gh workflow run claude-region-build.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f rejon=miasto -f pamiec=true -f zrodlo="$GITHUB_SHA" -f wznow="$WZNOW" -f zapis_zrodel="$GITHUB_RUN_ID" -f seria_r1="$SERIA"
         fi
 
   gradle-r1:
     needs: android-apk
-    if: >-
-      !cancelled() && (needs.android-apk.outputs.eksport != '' ||
-      (github.repository == 'wawerpatryk89-sketch/braxhorn-city' && github.ref == 'refs/heads/claude/miasto-opus-20261031' &&
-      inputs.rejon == 'miasto' && (inputs.wznow == 'gradle:49000438112' || inputs.wznow == 'gradle:49014060533') &&
-      inputs.zrodlo == 'e9105cd7d5d4163746652c9aad0cb89c7dc5a188'))
+    if: ${{ !cancelled() && needs.android-apk.result == 'success' && needs.android-apk.outputs.eksport != '' }}
     runs-on: ubuntu-22.04
     timeout-minutes: 240
     permissions:
       contents: write
       actions: read
     env:
-      # Numer aktualizacji i SHA pochodzą z eksportu, niezależnie od numeru zadania pakującego.
-      R1_SOURCE: ${{ startsWith(inputs.wznow, 'gradle:') && 'e9105cd7d5d4163746652c9aad0cb89c7dc5a188' || github.sha }}
-      R1_VERSION: ${{ startsWith(inputs.wznow, 'gradle:') && '197' || github.run_number }}
+      R1_SOURCE: ${{ github.sha }}
+      R1_VERSION: ${{ github.run_number }}
       ANDROID_IMAGE: unityci/editor@sha256:80a6e7bbb82f7fbc9048c9a09c5acf15e9b32971d033c1efc0c934a3f0bfc3fd
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -1774,40 +1791,12 @@ jobs:
         artifact-ids: ${{ needs.android-apk.outputs.eksport }}
         merge-multiple: true
         path: ${{ runner.temp }}/r1-gradle
-    - name: Pobierz i zweryfikuj zaszyfrowany eksport R1 z przebiegu 197
-      if: inputs.wznow == 'gradle:49000438112'
-      env:
-        GH_TOKEN: ${{ github.token }}
-      run: |
-        set -euo pipefail
-        cd "$RUNNER_TEMP"
-        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16629709229/zip" > r1-export.zip
-        echo '3835b0ef03508c5f3e300e4d420021b0c4a61036a7a03788c0724964a6e60a25  r1-export.zip' | sha256sum -c -
-        unzip -q r1-export.zip -d r1-gradle
-        rm r1-export.zip
-    - name: Odtwórz sprawdzony wynik Gradle z przebiegu 199
-      if: inputs.wznow == 'gradle:49014060533'
-      env:
-        GH_TOKEN: ${{ github.token }}
-        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
-      run: |
-        set -euo pipefail
-        cd "$RUNNER_TEMP"
-        gh api "repos/$GITHUB_REPOSITORY/actions/artifacts/16635000427/zip" > r1-apk.zip
-        echo '3f04d7f351c6c3299c1635366d58c2fcfbb45fba8133ea90f0bb9ec7bf0602ff  r1-apk.zip' | sha256sum --check --strict
-        apk="$GITHUB_WORKSPACE/build/Android/gradle-export/launcher/build/outputs/apk/release/launcher-release.apk"
-        mkdir -p "$(dirname "$apk")"
-        unzip -p r1-apk.zip r1-gradle-output.enc | openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KLUCZ -out "$apk"
-        printf '%s  %s\n' 1979421072460148a8b23f1f4ba4566668fdb7e652711843b740ffaf929d6b13 "$apk" | sha256sum --check --strict
-        rm r1-apk.zip
     - name: Sprawdź sumę oraz SHA eksportu
-      if: inputs.wznow != 'gradle:49014060533'
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
       run: GITHUB_SHA="$R1_SOURCE" GITHUB_RUN_NUMBER="$R1_VERSION" bash unity-tools/claude/gradle/eksport_r1.sh restore
     - name: Zbuduj release na osobnej maszynie bez uruchamiania edytora Unity
       id: assemble_r1
-      if: inputs.wznow != 'gradle:49014060533'
       timeout-minutes: 175
       run: |
         bash unity-tools/claude/gradle/pobierz_obraz_r1.sh "$ANDROID_IMAGE"

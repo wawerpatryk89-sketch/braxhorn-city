@@ -144,7 +144,11 @@ class TestImport
         int[] counts={509,164,172,26,2,91,617,1646,124};
         for(int i=0;i<ids.Length;i++)
             Check(BraxR1Remont.Dodaj(ids[i],root,"Gen",grupy,maty)==counts[i],ids[i]);
+        bool brakKas = false;
+        try { BraxR1Remont.SprawdzKomplet(); } catch (InvalidDataException) { brakKas = true; }
+        Check(brakKas, "nie wolno zaakceptować 9/10");
         Check(BraxR1Remont.Kasy(root),"kasy");
+        BraxR1Remont.SprawdzKomplet();
         Check(grupy.Values.All(t=>t.parent==null),"pozostała stara geometria");
         var tape=root.children.Single(t=>t.name=="stadion_tasma");
         Check(tape.childCount==1 && tape.children[0].gameObject.components.All(c=>!(c is MeshCollider)),"taśma");

@@ -11,7 +11,7 @@ Przegląd całej ścieżki zapisu po bolidach 43195552389 (ucięty limitem zadan
 3. Zimny przebieg przerwany PRZED końcem generowania też zapisuje Library (inaczej kolejny znów od zera).
 4. PRZYCZYNA zimnych przebiegów od 12.11: klucz profilu Library zawiera skrót Packages/manifest.json — dopisanie modułu Video
    (7f337c70) unieważniło całą zapisaną Library miasta (11 GB w wydaniu unity-ci-cache-miasto-2a1cb92d…, ta sama, z którą
-   bolid 42865354389 dał APK w 2 h 33 min). Teraz workflow bierze tę kopię jawnie wskazanym kluczem poprzedniego profilu.
+   bolid 42865354389 dał APK w 2 h 33 min). Dla R1 wyłączono tę migrację. Inne rejony zachowują swoje dotychczasowe reguły.
 """
 import pathlib
 import re
@@ -166,10 +166,14 @@ class LimitR1Po238(unittest.TestCase):
         import textwrap
         t = krok("Termin kroku Unity i regula etapow")
         script = textwrap.dedent(t.split("      run: |\n")[1].split("        a=$(( teraz")[0])
-        for restored, prep, limit in (("true", 36, 261), ("true", 1, 285), ("false", 36, 285), ("true", 297, None)):
-            with self.subTest(restored=restored, prep=prep), tempfile.NamedTemporaryFile() as out:
+        for city, export, prep, limit in (
+                ("true", "false", 36, 230), ("true", "false", 55, 225),
+                ("true", "true", 36, 296), ("true", "true", 55, 277),
+                ("true", "true", 1, 310), ("true", "true", 297, None),
+                ("true", "false", 221, None), ("false", "false", 36, 285)):
+            with self.subTest(city=city, export=export, prep=prep), tempfile.NamedTemporaryFile() as out:
                 run = subprocess.run(["bash", "-ec", 'date() { echo 24000; }\n' + script],
-                    env={"R1_WORLD": restored, "START_ZADANIA": str(24000 - prep*60),
+                    env={"R1_MIASTO": city, "R1_EKSPORT": export, "START_ZADANIA": str(24000 - prep*60),
                          "LIMIT_ZADANIA_MIN": str(liczba(t, "LIMIT_ZADANIA_MIN")),
                          "LIMIT_KROKU_MIN": str(liczba(t, "LIMIT_KROKU_MIN")),
                          "GITHUB_OUTPUT": out.name}, capture_output=True, text=True)
@@ -192,7 +196,7 @@ class LimitR1Po238(unittest.TestCase):
             with self.subTest(world=world, origin=origin, space=space, host=host):
                 code = script.replace("${{ steps.world_restore.outputs.restored }}", world)
                 code = code.replace("${{ steps.rejon.outputs.rejon }}", "miasto")
-                code = code.replace("${{ inputs.zapis_zrodel == '49958300342' && inputs.wznow == 'swiat' }}", origin)
+                code = code.replace("${{ inputs.wznow == 'swiat' || inputs.wznow == 'eksport' }}", origin)
                 result = subprocess.run(["bash", "-ec", code + '\necho "$swap_gib $reserve_gib"'],
                     env={"available": str(space), "host_swap_gib": str(host)}, text=True, capture_output=True)
                 if expected is None:

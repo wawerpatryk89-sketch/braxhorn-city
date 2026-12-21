@@ -269,7 +269,14 @@ class KodUnity(unittest.TestCase):
         b = czytaj("Editor/Claude/Region/BraxBydgoszcz.cs")
         w = b[b.index("static void Wczytaj(Transform cityRoot"):]
         w = w[:w.index("int barier = Bezpiecznie(")]
-        petla = w[w.index("foreach (var r in BraxR1StadionDane.Rekordy(daneBYD, ns, sciezka))"):w.index("AssetDatabase.StartAssetEditing();")]
+        kolejnosc = [w.index(x) for x in ("var rekordy = BraxR1StadionDane.Rekordy(daneBYD, ns, sciezka)",
+            "if (mieszkania) rekordy = BraxR1BlokiDane.Polacz(rekordy, sciezka)",
+            "foreach (var r in rekordy)", "AssetDatabase.StartAssetEditing();")]
+        self.assertEqual(kolejnosc, sorted(kolejnosc))
+        if "sealed class EtapBydgoszczy" in b:
+            self.assertIn("grupy = grupy, mieszkania = mieszkania", w)
+            self.assertIn("var grupy = etap.grupy; bool mieszkania = etap.mieszkania;", w)
+        petla = w[kolejnosc[2]:kolejnosc[3]]
         self.assertNotIn("BraxZapisAssetu.Utworz(mesh", petla, "siatki Bydgoszczy zapisywane razem po pętli, nie po jednej")
         self.assertIn("doZapisu.Add(new KeyValuePair<Mesh, string>(mesh", petla)
         self.assertLess(w.index("AssetDatabase.StartAssetEditing();"), w.index("BraxZapisAssetu.Utworz(kv.Key, kv.Value)"))
@@ -324,7 +331,7 @@ gh() {
                            PREVIOUS="221" if case == "wrong-run" else "220",
                            GITHUB_SHA=("b" if case == "cross-sha" else "a")*40)
                 proc = subprocess.run(["bash", "-c", fake + handoff["run"]], cwd=folder, env=env, capture_output=True)
-                accepted = case in ("exact", "cross-sha")
+                accepted = case == "exact"
                 self.assertEqual(proc.returncode == 0, accepted, proc.stderr)
                 self.assertEqual(Path(folder, "city-world.tar.zst.enc").exists(), accepted)
                 self.assertEqual(Path(folder, "out").exists(), accepted)

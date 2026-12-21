@@ -1,7 +1,7 @@
 diff --git a/unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs b/unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs
 --- a/unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs
 +++ b/unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs
-@@ -575,1 +575,60 @@
+@@ -575,1 +575,62 @@
 -    static void Wczytaj(Transform cityRoot, string plikBin, Vector2 zero, string nazwaKorzenia, string przedrostek, string katalogSiatek)
 +    // Stan wyłącznie przejściowy: serializator BPS1 zachowuje referencje
 +    // sceny i materiałów, bez ponownego tworzenia siatek ani zmiany wyglądu.
@@ -12,6 +12,8 @@ diff --git a/unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs b/unity-cit
 +        public Vector2 zero;
 +        public Dictionary<string, Material> maty;
 +        public HashSet<Material> napisy;
++        public Dictionary<string, Transform> grupy;
++        public bool mieszkania;
 +        public int siatek, trojkatow, kolizji, bledowZapisu;
 +    }
 +    static EtapBydgoszczy etapOsiedla, etapRynku;
@@ -19,7 +21,7 @@ diff --git a/unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs b/unity-cit
 +    static EtapBydgoszczy SprawdzEtap(EtapBydgoszczy etap, Transform cityRoot)
 +    {
 +        if (etap == null || !etap.root || etap.root.parent != cityRoot ||
-+            etap.maty == null || etap.napisy == null || !File.Exists(etap.sciezka) ||
++            etap.maty == null || etap.napisy == null || etap.grupy == null || !File.Exists(etap.sciezka) ||
 +            etap.siatek <= 0 || etap.bledowZapisu != 0)
 +            throw new InvalidOperationException("BRAX_R1_BDG brak kompletnego etapu geometrii — nie wolno oznaczać jako ukończonego");
 +        return etap;
@@ -63,17 +65,18 @@ diff --git a/unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs b/unity-cit
 +    }
 +
 +    static EtapBydgoszczy WczytajGeometrie(Transform cityRoot, string plikBin, Vector2 zero, string nazwaKorzenia, string przedrostek, string katalogSiatek)
-@@ -578,1 +637,1 @@
+@@ -578,1 +639,1 @@
 -        if (sciezka == null) { BraxRegion.Note("Bydgoszcz: brak pliku " + plikBin + " — " + przedrostek + " pominięte"); return; }
 +        if (sciezka == null) { BraxRegion.Note("Bydgoszcz: brak pliku " + plikBin + " — " + przedrostek + " pominięte"); return null; }
-@@ -625,1 +684,1 @@
+@@ -625,1 +686,1 @@
 -                if (Encoding.ASCII.GetString(daneBYD.ReadBytes(4)) != "BYD2") { BraxRegion.Note("Bydgoszcz: inny format pliku " + plikBin + " — pominięty"); return; }
 +                if (Encoding.ASCII.GetString(daneBYD.ReadBytes(4)) != "BYD2") { BraxRegion.Note("Bydgoszcz: inny format pliku " + plikBin + " — pominięty"); return null; }
-@@ -733,1 +792,14 @@
+@@ -733,1 +794,16 @@
 -        string punkty = Obok(sciezka, przedrostek, "punkty.json");
 +        // Nie przechowuj buforów BYD2 ani listy doZapisu między procesami.
 +        return new EtapBydgoszczy { root = root, sciezka = sciezka, zero = zero,
 +            przedrostek = przedrostek, katalogSiatek = katalogSiatek, maty = maty, napisy = napisy,
++            grupy = grupy, mieszkania = mieszkania,
 +            siatek = siatek, trojkatow = trojkatow, kolizji = kolizji, bledowZapisu = bledowZapisu };
 +    }
 +
@@ -82,6 +85,7 @@ diff --git a/unity-city/Assets/Editor/Claude/Region/BraxBydgoszcz.cs b/unity-cit
 +        var root = etap.root; var sciezka = etap.sciezka; var zero = etap.zero;
 +        var przedrostek = etap.przedrostek; var katalogSiatek = etap.katalogSiatek;
 +        var maty = etap.maty; var napisy = etap.napisy;
++        var grupy = etap.grupy; bool mieszkania = etap.mieszkania;
 +        int siatek = etap.siatek, trojkatow = etap.trojkatow, kolizji = etap.kolizji, bledowZapisu = etap.bledowZapisu;
 +        Vector3 Swiat(float x, float y, float z) => new Vector3(zero.x + x * K, y * K, zero.y + z * K);
 +        string punkty = Obok(sciezka, przedrostek, "punkty.json");

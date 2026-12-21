@@ -9,6 +9,7 @@ import subprocess
 import tempfile
 import unittest
 import zipfile
+from unittest.mock import patch
 
 import yaml
 
@@ -143,6 +144,18 @@ class WorkflowHandoff(unittest.TestCase):
     def setUpClass(cls):
         cls.workflow = yaml.safe_load((ROOT / sources.WORKFLOW).read_text())
 
+    def test_cli_rejects_previous_commit_before_writing_outputs(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "outputs"
+            with patch.dict(os.environ, GITHUB_REPOSITORY=sources.REPOSITORY,
+                            GITHUB_REF_NAME=sources.BRANCH, GITHUB_RUN_ID=str(RUN+1),
+                            GITHUB_SHA="b"*40, GITHUB_OUTPUT=str(out)), \
+                    patch.object(sources, "select", return_value=select(fixture())), \
+                    patch("sys.argv", ["r1_zrodla.py", "--run", str(RUN)]):
+                with self.assertRaisesRegex(ValueError, "innej wersji"):
+                    sources.main()
+                self.assertFalse(out.exists())
+
     def test_continuation_uses_artifacts_and_skips_refetch_and_shared_cache(self):
         for job_name, artifact in (("source-imports", "imports"), ("cc0-assets", "cc0")):
             steps = self.workflow["jobs"][job_name]["steps"]
@@ -166,9 +179,13 @@ class WorkflowHandoff(unittest.TestCase):
         steps = self.workflow["jobs"]["android-apk"]["steps"]
         check = next(step["run"] for step in steps if step.get("name") == "Potwierdź źródła kontynuacji R1")
         for resume, sha, source_run, success in (("", "", "", True), ("import", SHA, str(RUN), True),
-                                               ("import", SHA, "", False), ("import", "b" * 40, str(RUN), False)):
+                                               ("import", SHA, "", False), ("import", "b" * 40, str(RUN), False),
+                                               ("eksport", SHA, str(RUN), True), ("3:9", SHA, str(RUN), True),
+                                               ("gradle:49014060533", SHA, str(RUN), False),
+                                               ("", SHA, str(RUN), False)):
             with self.subTest(resume=resume, sha=sha, source_run=source_run):
-                env = dict(os.environ, WZNOW=resume, SOURCE_SHA=sha, SOURCE_RUN=source_run, GITHUB_SHA=SHA)
+                env = dict(os.environ, WZNOW=resume, SOURCE_SHA=sha, SOURCE_RUN=source_run, GITHUB_SHA=SHA,
+                           BRAX_R1_CERAMIKA="true", SERIA_INPUT=str(RUN-1) if resume else "")
                 result = subprocess.run(["bash", "-e", "-c", check], env=env, capture_output=True)
                 self.assertEqual(result.returncode == 0, success)
 
@@ -187,12 +204,13 @@ class WorkflowHandoff(unittest.TestCase):
             out = directory / "args.json"
             env = dict(os.environ, PATH=tmp + os.pathsep + os.environ["PATH"], ARGS_FILE=str(out),
                        GITHUB_REPOSITORY=sources.REPOSITORY, GITHUB_REF_NAME=sources.BRANCH,
-                       GITHUB_SHA=SHA, GITHUB_RUN_ID=str(RUN + 1), WZNOW="1:3")
+                       GITHUB_SHA=SHA, GITHUB_RUN_ID=str(RUN + 1), WZNOW="1:3", SERIA=str(RUN))
             subprocess.run(["bash", "-e", "-c", step], env=env, check=True, capture_output=True)
             args = json.loads(out.read_text())
             self.assertIn("zapis_zrodel=" + str(RUN + 1), args)
             self.assertIn("zrodlo=" + SHA, args)
             self.assertIn("wznow=1:3", args)
+            self.assertIn("seria_r1=" + str(RUN), args)
 
 
 if __name__ == "__main__":

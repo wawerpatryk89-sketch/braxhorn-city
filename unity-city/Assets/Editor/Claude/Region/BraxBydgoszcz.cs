@@ -577,6 +577,8 @@ public static class BraxBydgoszcz
         string sciezka = Sciezka(plikBin);
         if (sciezka == null) { BraxRegion.Note("Bydgoszcz: brak pliku " + plikBin + " — " + przedrostek + " pominięte"); return; }
         bool mieszkania = przedrostek == "osiedle" && BraxR1BlokiDane.Dostepne(sciezka);
+        if (przedrostek == "osiedle" && !mieszkania && BraxRejonBuildu.EtapamiR1)
+            throw new InvalidDataException("R1: wymagane bieżące pliki Bartodziejów i stadionu");
         if (przedrostek == "osiedle" && !mieszkania)
             Debug.LogWarning("DO POPRAWKI R1 – brak zgodnych danych Bartodziejów. Wczytano bazowe osiedle.");
         if (plikBin == PlikRynku)
@@ -599,6 +601,8 @@ public static class BraxBydgoszcz
                 }
             }
             catch (Exception e) { BraxRegion.Note("Kontrola podwórzy " + e.Message); }
+            if (sciezka != nowy && BraxRejonBuildu.EtapamiR1)
+                throw new InvalidDataException("R1: wymagany Rynek z nowymi dziedzińcami");
             if (sciezka != nowy) Debug.LogWarning("DO POPRAWKI R1 brak aktualnej siatki podwórzy, użyto bazy Rynku");
             else Debug.Log("BRAX_R1_RYNEK otwarte dziedzińce BYD2");
         }
@@ -629,6 +633,8 @@ public static class BraxBydgoszcz
                 string naglowek = Encoding.UTF8.GetString(daneBYD.ReadBytes(daneBYD.ReadInt32()));
                 var paleta = Paleta(naglowek);
                 int ns = daneBYD.ReadInt32();
+                if (mieszkania && ns != 2551 && BraxRejonBuildu.EtapamiR1)
+                    throw new InvalidDataException("R1: podmiana stadionu wymaga właściwej bazy Sportowej");
                 var rekordy = BraxR1StadionDane.Rekordy(daneBYD, ns, sciezka);
                 if (mieszkania) rekordy = BraxR1BlokiDane.Polacz(rekordy, sciezka);
                 foreach (var r in rekordy)
@@ -752,8 +758,13 @@ public static class BraxBydgoszcz
         int modeli = Bezpiecznie(przedrostek + " modele właściciela", () => ModeleWlasciciela(root, Swiat, punkty));
         // 9.12: motory żużlowe właściciela w boksach parku maszyn (punkty „zuzel_motory” — tylko plik osiedla ze stadionem)
         Bezpiecznie(przedrostek + " żużel", () => BraxR1Zuzel.Postaw(root, Swiat, punkty));
-        int Remont(string id) => Bezpiecznie("R1 Blender " + id,
-            () => BraxR1Remont.Dodaj(id, root, katalogSiatek, grupy, maty));
+        void Remont(string id)
+        {
+            int Wstaw() => BraxR1Remont.Dodaj(id, root, katalogSiatek, grupy, maty);
+            if (!BraxRejonBuildu.EtapamiR1) { Bezpiecznie("R1 Blender " + id, Wstaw); return; }
+            // Nie pozwól zapisać jako ukończonego etapu bez wymaganej podmiany.
+            if (Wstaw() <= 0) throw new InvalidDataException("R1: brak bieżącego modelu " + id);
+        }
         // Przed podpięciem napędu. Tylko kompletna belka zastępuje bazową grupę.
         if (przedrostek == "osiedle") Remont("start");
         // 9.12: linia startu — taśmy maszyny startowej, światła i wymiary toru dla biegu (punkty „zuzel_tor”)

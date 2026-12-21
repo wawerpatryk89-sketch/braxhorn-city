@@ -80,6 +80,8 @@ def main():
     if args.run == os.environ.get("GITHUB_RUN_ID"):
         raise ValueError("Źródła muszą pochodzić z poprzedniego przebiegu")
     result = select(args.run)
+    if result["sha"] != os.environ["GITHUB_SHA"]:
+        raise ValueError("Paczka źródeł R1 pochodzi z innej wersji kodu")
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with Path(output).open("a", encoding="utf-8") as stream:

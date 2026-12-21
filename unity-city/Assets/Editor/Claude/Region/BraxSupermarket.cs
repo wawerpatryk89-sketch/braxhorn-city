@@ -851,6 +851,8 @@ static int Zbuduj(Transform t, bool lustro, int nr)
         // Zestaw K01–K03 z R1_sklepy ma współrzędne świata. Rodzic hali nie jest obrócony.
         // Zachowujemy oryginalne regały, towar, wejście i system sklepu.
         bool kasyZBlendera = bok && BraxR1Remont.Kasy(t.parent);
+        if (bok && !kasyZBlendera && BraxRejonBuildu.EtapamiR1)
+            throw new InvalidOperationException("R1: nie można przekazać etapu marketu bez nowych kas");
         Transform wzorKasy = null;
         for (float xk = -hw + 4f * K; (bok || kasa) && xk < (W > 30f * K ? Mathf.Abs(xe) - 3.5f * K : -hw + 4f * K + 2.5f * 4.4f * K); xk += 4.4f * K)
         {

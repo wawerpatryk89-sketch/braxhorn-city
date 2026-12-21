@@ -15,6 +15,15 @@ def numer(etap):
 
 
 def wznow(projekt, klucz, wymagany, swiat, library=False):
+    if wymagany == "eksport":
+        if not swiat or not library:
+            raise ValueError("Eksport R1 wymaga świata i Library po obróbce tekstur")
+        sprawdz_swiat(projekt, "miasto", klucz)
+        for rel in ("Library/BraxR1TexturesReady.txt", "Assets/PlayableGenerated/r1-tekstury.txt"):
+            p = Path(projekt) / rel
+            if not p.is_file() or p.read_text(encoding="utf-8-sig").strip() != klucz:
+                raise ValueError("Brak potwierdzenia tekstur bieżącego wydania: " + rel)
+        return
     if wymagany == "swiat" or swiat:
         sprawdz_swiat(projekt, "miasto", klucz)
         return
@@ -39,7 +48,7 @@ CZESC = "R1: materiały opraw do renderera "
 
 def profil(projekt, klucz, wymagany, swiat):
     """Null graphics tylko w fazie danych. Bez zmian importu, generowania i eksportu Android."""
-    if swiat or wymagany in ("", "import", "swiat"):
+    if swiat or wymagany in ("", "import", "swiat", "eksport"):
         return ""
     zapis, kroki = sprawdz_postep(projekt, klucz)
     if (zapis, kroki) != numer(wymagany):
@@ -70,7 +79,7 @@ def nastepny(projekt, klucz, start, wyslany, plik):
     zapis, kroki = sprawdz_postep(projekt, klucz)
     if zapis != int(wyslany) or zapis != int(plik.read_text().strip()):
         raise ValueError("Numer opublikowanego zapisu nie odpowiada zakończonemu etapowi")
-    if start == "swiat" or (start and start != "import" and (zapis <= numer(start)[0] or kroki <= numer(start)[1])):
+    if start in ("swiat", "eksport") or (start and start != "import" and (zapis <= numer(start)[0] or kroki <= numer(start)[1])):
         raise ValueError("Etap nie ukończył żadnego nowego kroku")
     return f"{zapis}:{kroki}"
 

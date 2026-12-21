@@ -36,6 +36,10 @@ def profile(project, zone, unity, platform="android", variant="arm64-il2cpp"):
     for name in ("Packages/manifest.json", "apk-warianty.txt"):
         p = project / name
         inputs[name] = digest(p) if p.is_file() else None
+    # Bez przenoszenia Library ani metadanych z poprzedniej wersji R1.
+    if zone == "miasto" and os.environ.get("R1_SERIA"):
+        inputs["R1_SERIA"] = os.environ["R1_SERIA"]
+        inputs["R1_SHA"] = os.environ["GITHUB_SHA"]
     data = dict(schema=SCHEMA, zone=zone, unity=unity, platform=platform,
                 variant=variant, inputs=inputs)
     identity = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:24]
@@ -56,6 +60,8 @@ def compatible(found, expected, accept_key=None):
     """
     if found == expected:
         return True
+    if "R1_SERIA" in expected.get("inputs", {}):
+        return False
     if not accept_key or not isinstance(found, dict) or found.get("key") != accept_key:
         return False
     if not MIGRATION_KEY.fullmatch(accept_key):
@@ -147,6 +153,8 @@ def pack(project, archive, expected):
 
 def extract(stream, stage, expected, legacy=False, accept_key=None):
     """Validate every entry before installing any of it into the project."""
+    if legacy and "R1_SERIA" in expected.get("inputs", {}):
+        raise ValueError("R1 nie przyjmuje Library bez profilu bieżącego wydania")
     header = None
     seen = set()
     with tarfile.open(fileobj=stream, mode="r|") as tar:

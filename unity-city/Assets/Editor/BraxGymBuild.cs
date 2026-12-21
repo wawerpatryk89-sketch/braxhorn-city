@@ -906,6 +906,7 @@ public static class BraxGymBuild
         // i Library, a kolejny przebieg startuje z nich. Reguła i liczby: BraxRejonBuildu.KoniecEtapu (termin z workflow).
         if(!zPamieci&&rejon!="oba"&&target==BuildTarget.Android&&BraxRejonBuildu.KoniecEtapu(out string etapOpis))
         {
+            if (BraxRejonBuildu.EtapamiR1) BraxR1Remont.SprawdzKomplet();
             BraxRejonBuildu.ZapiszZnacznik(target,scenePaths,sourceCommit,t0);
             BraxPostep.Sprzatnij();   // świat gotowy i oznaczony — zapisy postępu niepotrzebne
             File.WriteAllText(Path.Combine(output,"etap-1.txt"),"ETAP 1 z 2: rejon "+rejon+" wygenerowany w commicie "+sourceCommit+", APK nie powstało w tym przebiegu — "+etapOpis+"\n");
@@ -916,10 +917,32 @@ public static class BraxGymBuild
         // Sprawdź również kopie powstałe podczas generowania i po odtworzeniu gotowego świata.
         EditorUserBuildSettings.overrideMaxTextureSize=0;
         EditorUserBuildSettings.overrideTextureCompression=UnityEditor.Build.OverrideTextureCompression.NoOverride;
+        // Przygotuj ten sam wariant co eksport miastogl, zanim Unity odświeży importy.
+        if (target == BuildTarget.Android && BraxRejonBuildu.EtapamiR1 && BraxRejonBuildu.EksportGradleR1)
+        {
+            PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false);
+            PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.OpenGLES3 });
+        }
         var tTex=DateTime.UtcNow;
         CapFacadeTextures(target);
         if (rejon == "miasto" && target == BuildTarget.Android) ModeleAndroidR1("pakowanie");
         BraxRejonBuildu.Czas("obrobka_tekstur",tTex);
+        if (target == BuildTarget.Android && zPamieci && BraxRejonBuildu.TylkoTeksturyR1)
+        {
+            // Czyste wyjście przed nieprzerywalnym BuildPlayer. Przekaż razem świat
+            // z nowymi ustawieniami importerów i Library, bez eksportu i danych podpisu.
+            PlayerSettings.Android.useCustomKeystore = false;
+            PlayerSettings.Android.keystoreName = PlayerSettings.Android.keyaliasName = "";
+            PlayerSettings.Android.keystorePass = PlayerSettings.Android.keyaliasPass = "";
+            AssetDatabase.SaveAssets();
+            AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport);
+            AssetDatabase.SaveAssets();
+            File.WriteAllText("Library/BraxR1TexturesReady.txt", BraxRejonBuildu.Klucz);
+            File.WriteAllText(Path.Combine(Generated,"r1-tekstury.txt"), BraxRejonBuildu.Klucz);
+            File.WriteAllText(Path.Combine(output,"etap-tekstury.txt"), BraxRejonBuildu.Klucz);
+            BraxRejonBuildu.Czas("unity_razem", t0, "rejon=miasto etap=tekstury");
+            return;
+        }
         // Shared checkpoint contract 1d83c1a: validated generation survives a later APK failure.
         if(!zPamieci&&rejon!="oba"){BraxRejonBuildu.ZapiszZnacznik(target,scenePaths,sourceCommit,t0);BraxPostep.Sprzatnij();}
         BuildReport result;
