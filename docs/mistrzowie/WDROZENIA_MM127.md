@@ -1,6 +1,6 @@
 # Miasto Mistrzów • wznowienie MM127
 
-Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od obsady promenady. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
+Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od stacji Z330. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
 
 ## Co jest zapisane w repozytorium
 
@@ -23,6 +23,8 @@ Obsada pawilonów obejmuje tylko Maksa w K01 i Lenę w K02. Klipy i audio pochod
 Drugi bar plażowy FALA ma własny model GLB, wersję LOD1 i osobną geometrię COL z BRAXHORN_FALA_3D.zip. Punkt odniesienia (318.6, 0.20711, −133). Pierwszy Beach Bar i lokal E1 pozostają niezależne.
 
 Luca w istniejącym wózku ma pięć zawołań, powitanie i wydanie zamówienia. Sprawdzić słyszalność w znacznej odległości kamery od gracza, podczas skrętu, na postoju, w czasie obsługi oraz po pauzie. Głośność zależy od dystansu do gracza. Sprawdzanie po zapisie wymaga siedmiu par WAV i JSON.
+
+BRAXHORN_Zaloga.blend dodaje 10 osób z indywidualnymi nagraniami i animacjami. DJ Leon w Sunset, Bruno i Nina w Beach Barze, Ada i Oskar w FALI, Maja i Robert w Yacht Clubie, Igor i Ola w RIVA, Klara przy szafkach. AKCJA uruchamia rozmowę z najbliższą osobą. Sprawdzić w Unity nagłośnienie Sunset, dostęp do obsługi przez ladę i jednoczesną dostępność zwykłych usług w lokalach. Ewa i Monika są już w dwóch biurach, więc nie montować ich ponownie.
 
 ## Otwarte wdrożenia oryginałów
 

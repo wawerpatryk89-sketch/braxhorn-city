@@ -85,6 +85,7 @@ public static partial class BraxPromenadaMontaz
             var bridge=t.gameObject.AddComponent<BraxPlazaGracz>();
             if(p.model=="Sunset")
             {
+                BraxZalogaMM127.Podlacz(t,"Leon");
                 var dj=t.gameObject.AddComponent<AudioSource>();
                 dj.clip=AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsPuls.MuzykaPlik);
                 if(!dj.clip)throw new InvalidOperationException("Sunset – brak muzyki miejskiej.");

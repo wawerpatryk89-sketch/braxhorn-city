@@ -35,6 +35,7 @@ internal static class BraxBarFala
             var lod=root.AddComponent<LODGroup>();
             lod.SetLODs(new[]{new LOD(.20f,near),new LOD(.001f,far)});
             lod.RecalculateBounds();
+            BraxZalogaMM127.Podlacz(root.transform,"Ada","Oskar");
             Kontrola(root);
         }
         catch

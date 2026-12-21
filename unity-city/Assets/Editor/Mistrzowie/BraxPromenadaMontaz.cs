@@ -135,6 +135,10 @@ public static partial class BraxPromenadaMontaz
         if(!service.speedsterMahon || !service.gtHeban)
             throw new InvalidOperationException("Yacht Club – brak oryginałów L04/L09 z motorowki_02");
         office.gameObject.AddComponent<BraxPromenadaKlient>();
+        BraxZalogaMM127.Podlacz(a,"Klara");
+        BraxZalogaMM127.Podlacz(b2,"Igor","Ola");
+        BraxZalogaMM127.Podlacz(c,"Bruno","Nina");
+        BraxZalogaMM127.Podlacz(office,"Maja","Robert");
         BiuroWawer(city);
         Braxhorn.Flora32.Flora32Builder.Posadz(city,10);
         Debug.Log("MM_PROMENADA boxer=3 szafki=40 przebieralnie=8 prysznice=8 riva=1 beachBar=1 miejsca=24 yachtClub=1");

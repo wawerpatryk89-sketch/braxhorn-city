@@ -303,6 +303,7 @@ public static class BraxChampionsBuild
             BraxChampionsAquapark.SprawdzV10(scene);
             BraxBiuraMM127.Sprawdz(scene);
             BraxBarFala.Sprawdz(scene);
+            BraxZalogaMM127.Sprawdz(scene);
             BraxPromenadaMontaz.SprawdzGlosLuki(scene);
             var stations=scene.GetRootGameObjects().SelectMany(o=>o.GetComponentsInChildren<Transform>(true)).Where(t=>t.name.EndsWith("| reused city metro")).ToArray();
             if(stations.Length!=6)BraxBuildQuality.Issue(new InvalidOperationException("Six saved metro stations required"));
@@ -708,6 +709,7 @@ public static class BraxChampionsBuild
         BraxChampionsAquapark.SprawdzV10(scene);
         BraxBiuraMM127.Sprawdz(scene);
         BraxBarFala.Sprawdz(scene);
+        BraxZalogaMM127.Sprawdz(scene);
         BraxPromenadaMontaz.SprawdzGlosLuki(scene);
         BraxChampionsZOsiedla.SprawdzOsiedle(scene);
         BraxChampionsWille.SprawdzKonsole(scene);
