@@ -1333,6 +1333,11 @@ jobs:
           git apply --check unity-tools/updates/r1-checkpoint-225.patch
           git apply unity-tools/updates/r1-checkpoint-225.patch
         fi
+        # #257: jedna ponowna próba eksportu po awarii programu UnityLinker. Świat i jego klucz bez zmian.
+        test "$(git hash-object unity-city/Assets/Editor/BraxGymBuild.cs)" = 29693c568977456eef5dbfbe696a9f3cbf846222
+        test "$(git hash-object unity-tools/updates/r1-checkpoint-257.patch)" = 50282ac63478df323888d779d6f68f3035cffd86
+        git apply --check unity-tools/updates/r1-checkpoint-257.patch
+        git apply unity-tools/updates/r1-checkpoint-257.patch
         (cd unity-tools/updates && python3 -m unittest test_postep_miasta.KodUnity test_world_checkpoint test_unity_runner_budget test_r1_resume)
         echo 'BRAX_R1_LIGHTS checkpoint=required batch=32 texture_reference_filter=true'
         python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets/Editor
@@ -1370,10 +1375,14 @@ jobs:
     - name: Zatrzymaj kontener Unity po przerwanej kompilacji (zeby nie pisal do Library w czasie zapisu pamieci)
       id: kontener
       if: ${{ always() && steps.unity_android.outcome != 'success' }}
+      env:
+        MINUTY: ${{ steps.czas_unity.outputs.minutes }}
       run: |
-        # Odróżnij limit czasu od błędu kompilacji: tylko po limicie wolno zapisać Library eksportu i dokończyć go dalej.
+        # limit: tylko po limicie czasu eksport dokańcza się sam. zapis: po ≥ 60 min pracy zachowaj skompresowane
+        # tekstury także po awarii (#257 stracił je, bo UnityLinker padł przed limitem).
         termin=$(sed -n 's/^termin=//p' unity-city/rejon-ci.txt 2>/dev/null | tail -n 1 || true)
         if [[ "$termin" =~ ^[0-9]+$ ]] && [ "$(date +%s)" -ge "$termin" ]; then echo 'limit=true' >> "$GITHUB_OUTPUT"; echo 'BRAX_R1_EKSPORT krok Unity zakończony limitem czasu'; fi
+        if [[ "$termin" =~ ^[0-9]+$ && "${MINUTY:-}" =~ ^[0-9]+$ ]] && [ $(( $(date +%s) - termin + (MINUTY - 3) * 60 )) -ge 3600 ]; then echo 'zapis=true' >> "$GITHUB_OUTPUT"; echo 'BRAX_R1_EKSPORT zapis Library po przerwanym eksporcie'; fi
         ids=$(docker ps -q || true)
         # najpierw lagodnie (SIGTERM, 45 s na domkniecie bazy importu Library), dopiero potem docker kill
         if [ -n "$ids" ]; then echo "BRAXHORN_KONTENER zatrzymuje: $ids"; docker stop -t 45 $ids || docker kill $ids || true; sleep 5; else echo "BRAXHORN_KONTENER brak dzialajacych"; fi
@@ -1625,8 +1634,8 @@ jobs:
       # (checkpoint ważny) ALBO gdy przebieg ruszał bez Library (zimny start: nawet częściowy import jest lepszy niż
       # kolejne 4 godziny od zera). Po #203 zachowujemy też zakończony import bieżących źródeł,
       # nawet z przywróconą Library. Najpierw potwierdzamy, że żaden proces Unity już do niej nie pisze.
-      # 22.12: eksport ucięty limitem też zapisuje Library — inaczej ~4 h kompresji tekstur przepada (#255).
-      if: ${{ !cancelled() && (inputs.wznow != 'eksport' || steps.kontener.outputs.limit == 'true') && steps.unity_quiet.outputs.quiet == 'true' && (steps.unity_android.outcome == 'success' || (steps.unity_android.outcome == 'failure' && (steps.generation_checkpoint.outputs.valid == 'true' || steps.library_restore.outputs.restored != 'true')) || (steps.unity_android.outcome == 'failure' && steps.unity_quiet.outputs.imported == 'true')) }}
+      # 22.12: eksport przerwany limitem albo awarią też zapisuje Library — inaczej ~4 h kompresji tekstur przepada (#255, #257).
+      if: ${{ !cancelled() && (inputs.wznow != 'eksport' || steps.kontener.outputs.zapis == 'true') && steps.unity_quiet.outputs.quiet == 'true' && (steps.unity_android.outcome == 'success' || (steps.unity_android.outcome == 'failure' && (steps.generation_checkpoint.outputs.valid == 'true' || steps.library_restore.outputs.restored != 'true')) || (steps.unity_android.outcome == 'failure' && steps.unity_quiet.outputs.imported == 'true')) }}
       continue-on-error: true
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}

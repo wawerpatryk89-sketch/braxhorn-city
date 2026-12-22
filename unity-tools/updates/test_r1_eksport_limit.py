@@ -68,7 +68,9 @@ class LimitEksportu(unittest.TestCase):
                               env=dict(os.environ, PATH=str(tmp) + os.pathsep + os.environ["PATH"], **env))
 
     def test_tylko_limit_czasu_a_nie_blad_kompilacji_pozwala_zapisac_eksport(self):
-        for termin, limit in ((int(time.time()) - 60, True), (int(time.time()) + 3600, False), (None, False)):
+        teraz = int(time.time())
+        for termin, limit, zapis in ((teraz - 60, True, True), (teraz + 3600, False, True),   # #255, #257
+                                     (teraz + 268 * 60, False, False), (None, False, False)):  # szybki błąd
             with self.subTest(termin=termin), tempfile.TemporaryDirectory() as tmp:
                 (Path(tmp) / "unity-city").mkdir()
                 if termin:
@@ -76,18 +78,27 @@ class LimitEksportu(unittest.TestCase):
                 wynik = Path(tmp) / "out"
                 wynik.touch()
                 self.uruchom(self.kroki["kontener"]["run"], tmp, {"docker": "#!/bin/sh\nexit 0\n"},
-                             GITHUB_OUTPUT=str(wynik))
+                             GITHUB_OUTPUT=str(wynik), MINUTY="274")
                 self.assertEqual("limit=true" in wynik.read_text(), limit)
+                self.assertEqual("zapis=true" in wynik.read_text(), zapis)
 
     def test_zapis_library_poprzedza_jedno_dokonczenie(self):
         pack, dalej = self.kroki["library_pack"]["if"], self.kroki["eksport_limit"]["if"]
-        self.assertIn("(inputs.wznow != 'eksport' || steps.kontener.outputs.limit == 'true')", pack)
+        self.assertIn("(inputs.wznow != 'eksport' || steps.kontener.outputs.zapis == 'true')", pack)
         for warunek in ("inputs.ponowienie != 'tak'", "steps.kontener.outputs.limit == 'true'",
                         "steps.library_pack.outputs.saved == 'true'", "steps.durable_upload.outputs.saved == 'true'"):
             self.assertIn(warunek, dalej)
         kolejnosc = [s.get("id") for s in self.lista]
         self.assertEqual(sorted(("kontener", "library_pack", "durable_upload", "eksport_limit"), key=kolejnosc.index),
                          ["kontener", "library_pack", "durable_upload", "eksport_limit"])
+
+    def test_ponowna_proba_tylko_po_awarii_narzedzia(self):
+        kod = (ROOT / "unity-tools/updates/r1-checkpoint-257.patch").read_text(encoding="utf-8")
+        self.assertEqual(kod.count("+                r=BuildPipeline.BuildPlayer(opcje);"), 1)
+        for warunek in ("osobnyGradle&&", "BuildResult.Failed", "MinutDoTerminu()>=35", 'Contains("Segmentation fault")'):
+            self.assertIn(warunek, kod)
+        self.assertEqual([l for l in kod.splitlines() if l.startswith("+++ ")],
+                         ["+++ b/unity-city/Assets/Editor/BraxGymBuild.cs"])
 
     def test_czas_na_zapis_po_limicie(self):
         with tempfile.TemporaryDirectory() as tmp:

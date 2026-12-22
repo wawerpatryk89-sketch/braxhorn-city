@@ -1,0 +1,22 @@
+diff --git a/unity-city/Assets/Editor/BraxGymBuild.cs b/unity-city/Assets/Editor/BraxGymBuild.cs
+index 29693c5..d70adc7 100644
+--- a/unity-city/Assets/Editor/BraxGymBuild.cs
++++ b/unity-city/Assets/Editor/BraxGymBuild.cs
+@@ -123,5 +123,16 @@ public static class BraxGymBuild
+             AssetDatabase.SaveAssets();
+             var tApk=DateTime.UtcNow;
+-            var r=BuildPipeline.BuildPlayer(new BuildPlayerOptions{scenes=v.scenes,target=BuildTarget.Android,locationPathName=Path.Combine(output,osobnyGradle?"gradle-export":"braxhorn-"+v.tag+".apk"),options=BuildOptions.None});
++            var opcje=new BuildPlayerOptions{scenes=v.scenes,target=BuildTarget.Android,locationPathName=Path.Combine(output,osobnyGradle?"gradle-export":"braxhorn-"+v.tag+".apk"),options=BuildOptions.None};
++            var r=BuildPipeline.BuildPlayer(opcje);
++            // #257: UnityLinker wysypał się sam (Segmentation fault) po 3,5 h pracy; te same dane w #255 przeszły.
++            // Jedna ponowna próba w tym samym edytorze, z gotowymi teksturami. Zwykły błąd kompilacji nie jest powtarzany.
++            if(osobnyGradle&&r.summary.result==BuildResult.Failed&&BraxRejonBuildu.MinutDoTerminu()>=35
++                &&r.steps.Any(s=>s.messages.Any(m=>m.content!=null&&m.content.Contains("Segmentation fault"))))
++            {
++                Debug.LogWarning("BRAX_R1_EKSPORT narzędzie Unity zakończyło się awarią (Segmentation fault) — druga i ostatnia próba");
++                if(Directory.Exists(opcje.locationPathName))Directory.Delete(opcje.locationPathName,true);
++                r=BuildPipeline.BuildPlayer(opcje);
++                Debug.Log("BRAX_R1_EKSPORT druga próba: "+r.summary.result);
++            }
+             BraxRejonBuildu.Czas("apk_"+v.tag,tApk);
+             SizeReport(r);

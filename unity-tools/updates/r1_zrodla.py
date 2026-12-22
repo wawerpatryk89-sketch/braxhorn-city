@@ -19,7 +19,8 @@ WORKFLOW = ".github/workflows/claude-region-build.yml"
 SOURCES = {"imports": "unity6-original-imports-", "cc0": "claude-cc0-"}
 
 # 22.12.2026: #254 zapisał ukończony świat i tekstury serii #240, a #255 eksportuje je bez zapisu Library.
-# Poprawka zmienia tylko poniższe pliki. Żaden z nich nie tworzy świata ani nie trafia do gry, więc eksport
+# Poprawka zmienia tylko poniższe pliki. Żaden z nich nie tworzy świata ani nie trafia do gry (nakładka 257
+# zmienia wyłącznie wywołanie eksportu w edytorze, po obliczeniu klucza świata), więc eksport
 # może wznowić świat z tego jednego przebiegu. Każda inna para commitów wymaga identycznego SHA.
 BAZA_RUN = "51016267275"
 BAZA_SHA = "c9c48aabe7cfd1d83c0f76b895cb40ec448bfe4e"
@@ -30,6 +31,7 @@ PLIKI_POPRAWKI = frozenset((
     "unity-tools/updates/test_r1_zrodla.py",
     "unity-tools/updates/test_r1_wydanie.py",
     "unity-tools/updates/test_r1_eksport_limit.py",
+    "unity-tools/updates/r1-checkpoint-257.patch",
     "unity-tools/claude/test_r1_build_etapy_12_11.py",
 ))
 
