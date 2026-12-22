@@ -587,16 +587,6 @@ jobs:
         test -z "$SOURCE_SHA" || test "$SOURCE_SHA" = "$GITHUB_SHA"
         test -z "$WZNOW" || test "$SOURCE_SHA" = "$GITHUB_SHA"
         test -z "$WZNOW" || test -n "$SOURCE_RUN"
-    # Klucz świata i profil Library zawierają SHA. Poprawka samego workflow nie zmienia świata, więc eksport
-    # może użyć gotowego świata z wcześniejszego SHA — tylko tego wpisanego w r1_zrodla.py i tylko gdy różnica
-    # między commitami to wyłącznie pliki z listy (sprawdzane przez API GitHuba). W pozostałych etapach: to samo SHA.
-    - name: Wersja kodu, z której pochodzi świat R1
-      if: inputs.zapis_zrodel != ''
-      env:
-        GH_TOKEN: ${{ github.token }}
-        SOURCE_RUN: ${{ inputs.zapis_zrodel }}
-        WZNOW: ${{ inputs.wznow }}
-      run: python3 unity-tools/updates/r1_zrodla.py --run "$SOURCE_RUN" --wznow "$WZNOW" --srodowisko
     - name: Sprawdz staly podpis i numer aktualizacji PRZED kompilacja
       env:
         KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
@@ -637,6 +627,17 @@ jobs:
         fi
         python3 -m unittest discover -s unity-tools/updates -p 'test_r1_zrodla.py'
         (cd unity-tools/updates && python3 -m unittest test_r1_resume test_r1_import_settings test_r1_wydanie test_r1_eksport_limit)
+    # Klucz świata i profil Library zawierają SHA. Poprawka samego workflow nie zmienia świata, więc eksport
+    # może użyć gotowego świata z wcześniejszego SHA — tylko tego wpisanego w r1_zrodla.py i tylko gdy różnica
+    # między commitami to wyłącznie pliki z listy (sprawdzane przez API GitHuba). W pozostałych etapach: to samo SHA.
+    # Po testach, bo R1_SHA_BAZY nie może wpływać na ich własne, podstawione SHA (#256).
+    - name: Wersja kodu, z której pochodzi świat R1
+      if: inputs.zapis_zrodel != ''
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SOURCE_RUN: ${{ inputs.zapis_zrodel }}
+        WZNOW: ${{ inputs.wznow }}
+      run: python3 unity-tools/updates/r1_zrodla.py --run "$SOURCE_RUN" --wznow "$WZNOW" --srodowisko
     - name: Verify project WebGL bridge providers before the expensive Unity build
       run: |
         python3 unity-tools/check_webgl_bridges.py

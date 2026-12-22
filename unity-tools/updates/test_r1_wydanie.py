@@ -29,8 +29,9 @@ class Wydanie(unittest.TestCase):
         self.projekt = self.root / "unity-city"
         self.projekt.mkdir()
         self.write("Assets/Source/test.bin", "baza")
+        # R1_SHA_BAZY ustawia prawdziwy przebieg eksportu. Test podaje własne SHA (#256).
         env = patch.dict(os.environ, R1_SERIA="41", GITHUB_SHA="b"*40, GITHUB_OUTPUT="",
-                         KLUCZ="synthetic-test-password")
+                         R1_SHA_BAZY="", KLUCZ="synthetic-test-password")
         env.start()
         self.addCleanup(env.stop)
         self.jobs = yaml.safe_load((ROOT / r1_zrodla.WORKFLOW).read_text())["jobs"]
