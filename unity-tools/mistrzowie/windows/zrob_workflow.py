@@ -100,6 +100,7 @@ nalozyc = {'name': 'Nałóż sterowanie PC i własne pliki na odtworzone miasto'
 sudo chown -R "$(id -u):$(id -g)" unity-city
 python3 nasze/unity-tools/mistrzowie/windows/naloz_windows.py unity-city
 python3 nasze/unity-tools/mistrzowie/windows/paczka_windows.py rozpakuj unity-city
+python3 -m pip install --disable-pip-version-check -r unity-tools/validation/requirements.txt
 python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
 '''}
 WYSLIJ = next(s['uses'] for j in J.values() for s in j.get('steps', []) if s.get('uses', '').startswith('actions/upload-artifact@'))

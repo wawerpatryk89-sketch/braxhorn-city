@@ -1693,6 +1693,7 @@ jobs:
         sudo chown -R "$(id -u):$(id -g)" unity-city
         python3 nasze/unity-tools/mistrzowie/windows/naloz_windows.py unity-city
         python3 nasze/unity-tools/mistrzowie/windows/paczka_windows.py rozpakuj unity-city
+        python3 -m pip install --disable-pip-version-check -r unity-tools/validation/requirements.txt
         python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
     - name: Sprawdź wersję Unity odtworzonego projektu
       id: preflight
@@ -1930,6 +1931,7 @@ jobs:
         sudo chown -R "$(id -u):$(id -g)" unity-city
         python3 nasze/unity-tools/mistrzowie/windows/naloz_windows.py unity-city
         python3 nasze/unity-tools/mistrzowie/windows/paczka_windows.py rozpakuj unity-city
+        python3 -m pip install --disable-pip-version-check -r unity-tools/validation/requirements.txt
         python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
     - name: Sprawdź wersję Unity odtworzonego projektu
       id: preflight
