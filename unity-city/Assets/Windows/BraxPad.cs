@@ -3,9 +3,9 @@ using System;
 using System.Runtime.InteropServices;
 using UnityEngine;
 
-// PAD NA PC (wersja Windows, właściciel 22.12.2026: „on robi pod Android, ty na Windows”).
-// 1) Pad zgodny z Xboxem (także przekazany do komputera w chmurze) czytany wprost z Windows (XInput) — bez ustawień w projekcie.
-// 2) Inny pad: osie i przyciski Unity (stary Input). Osie 3–10 dopisuje BraxWindowsBuild do InputManagera.
+// PAD NA PC (wersja Windows, właściciel 22.12.2026: „on robi pod Android, ty na Windows”, „zrób pod wszystkie pady”).
+// 1) Wszystkie pady przez SDL2 (BraxPadSdl): Xbox, PlayStation, Nintendo, zwykłe, telefon jako pad, także przekazane do komputera w chmurze.
+// 2) Zapas, gdy biblioteki SDL2 nie da się wczytać: XInput wprost z Windows, a dla innych padów stary Input Unity (osie dopisuje BraxWindowsBuild).
 // Odczyt raz na klatkę (BraxPC.Update, przed wszystkimi skryptami gry).
 public static class BraxPad
 {
@@ -48,9 +48,75 @@ public static class BraxPad
         return false;
     }
 
+    // ---- nazwy przycisków takie, jak na padzie gracza ----
+    public static BraxPadSdl.Rodzaj Rodzaj => BraxPadSdl.Aktywny != null ? BraxPadSdl.Aktywny.rodzaj : BraxPadSdl.Rodzaj.Xbox;
+    /// <summary>nazwa z pada Xbox (A, B, X, Y, LB, RB, LT, RT, WSTECZ, START) → napis na padzie, którego używa gracz</summary>
+    public static string Znak(string xbox) => Znak(xbox, Rodzaj);
+    public static string Znak(string xbox, BraxPadSdl.Rodzaj r)
+    {
+        if (r == BraxPadSdl.Rodzaj.PlayStation)
+            switch (xbox)
+            {
+                case "A": return "×"; case "B": return "○"; case "X": return "□"; case "Y": return "▲"; case "LB": return "L1"; case "RB": return "R1";
+                case "LT": return "L2"; case "RT": return "R2"; case "WSTECZ": return "SHARE"; case "START": return "OPTIONS";
+            }
+        else if (r == BraxPadSdl.Rodzaj.Nintendo)            // to samo miejsce na padzie, inne litery
+            switch (xbox)
+            {
+                case "A": return "B"; case "B": return "A"; case "X": return "Y"; case "Y": return "X"; case "LB": return "L"; case "RB": return "R";
+                case "LT": return "ZL"; case "RT": return "ZR"; case "WSTECZ": return "−"; case "START": return "+";
+            }
+        return xbox == "WSTECZ" && BraxTeksty.Aktualny == BraxTeksty.Jezyk.EN ? "BACK" : xbox;
+    }
+    /// <summary>„{A} skok · {RT} cios” → znaki z pada gracza</summary>
+    public static string Podpisz(string t)
+    {
+        foreach (var n in new[] { "A", "B", "X", "Y", "LB", "RB", "LT", "RT", "WSTECZ", "START" }) t = t.Replace("{" + n + "}", Znak(n));
+        return t;
+    }
+
+    // ---- SDL2 ----
+    static bool wystartowal, sdl; static readonly System.Collections.Generic.HashSet<string> zapytane = new System.Collections.Generic.HashSet<string>();
+    static string PlikPadow => System.IO.Path.Combine(Application.persistentDataPath, "pady.txt");
+    static void WlaczSdl()
+    {
+        wystartowal = true; BraxPadSdl.Dziennik = t => Debug.Log(t);
+        string wlasne = ""; try { if (System.IO.File.Exists(PlikPadow)) wlasne = System.IO.File.ReadAllText(PlikPadow); } catch (Exception e) { Debug.LogWarning("BRAX_PC pady.txt: " + e.Message); }
+        var baza = Resources.Load<TextAsset>("BraxPady");
+        try { sdl = BraxPadSdl.Start(baza ? baza.text : "", wlasne); } catch (Exception e) { Debug.LogWarning("BRAX_PC pady: " + e); }
+        if (baza) Resources.UnloadAsset(baza);
+    }
+    /// <summary>układ ustawiony przez gracza: działa od razu i zostaje na tym komputerze</summary>
+    public static bool Zapisz(BraxPadSdl.Pad p, string uklad)
+    {
+        string wpis = BraxPadSdl.Ustaw(p, uklad); if (wpis == null) return false;
+        try
+        {
+            var linie = new System.Collections.Generic.List<string>();
+            if (System.IO.File.Exists(PlikPadow)) foreach (var l in System.IO.File.ReadAllLines(PlikPadow)) if (!l.StartsWith(p.guid, StringComparison.Ordinal)) linie.Add(l);
+            linie.Add(wpis); System.IO.File.WriteAllLines(PlikPadow, linie);
+        }
+        catch (Exception e) { Debug.LogWarning("BRAX_PC pady.txt: " + e.Message); }
+        return true;
+    }
+    public static void Stop() { if (sdl) { sdl = false; BraxPadSdl.Stop(); } }
+
     public static void Odczytaj(bool okno)
     {
         przed = teraz;
+        if (!wystartowal) WlaczSdl();
+        if (sdl)
+        {
+            BraxPadSdl.Odswiez(Time.unscaledTimeAsDouble);
+            var p = BraxPadSdl.Aktywny; Jest = p != null;
+            // nieznany pad (np. telefon z rzadką aplikacją): przy pierwszym użyciu gra sama pyta o przyciski
+            if (okno && Jest && !p.rozpoznany && !BraxPadKreator.Otwarty && zapytane.Add(p.guid)) BraxPadKreator.Otworz(p);
+            if (!okno || !Jest || BraxPadKreator.Otwarty) { teraz = 0; L = R = Vector2.zero; LT = RT = 0f; return; }
+            teraz = (P)p.przyciski;
+            L = Strefa(new Vector2(p.lx, p.ly), .20f); R = Strefa(new Vector2(p.rx, p.ry), .16f);
+            LT = Spust(p.lt); RT = Spust(p.rt);
+            return;
+        }
         if (!okno) { Zeruj(); return; }
         if (numer >= 0)
         {

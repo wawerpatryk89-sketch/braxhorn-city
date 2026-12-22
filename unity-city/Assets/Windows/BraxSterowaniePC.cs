@@ -18,6 +18,7 @@ public sealed partial class BraxTouchControls
 
     void PC()
     {
+        if (BraxPadKreator.Otwarty) { Stoj(); kupon = Time.frameCount; return; }
         // kupon i zdrapka mają własne ESC; w tej samej klatce nie otwieraj i nie zamykaj menu drugi raz
         if (BraxChampionsLototoKupon.Otwarty || BraxChampionsZdrapka.Otwarta) { kupon = Time.frameCount; return; }
         if (Time.frameCount - kupon < 2) return;
@@ -116,15 +117,15 @@ public sealed partial class BraxTouchControls
     string Legenda()
     {
         int tryb = Helikopter ? 3 : player.championsCar ? 1 : player.vessel || player.rivaRide ? 2 : player.Swimming ? 4 : 0;
-        int klucz = tryb * 4 + (BraxPC.Pad ? 2 : 0) + (En ? 1 : 0);
+        int klucz = tryb * 16 + (BraxPC.Pad ? 2 + 4 * (int)BraxPad.Rodzaj : 0) + (En ? 1 : 0);
         if (klucz == legendaKlucz) return legenda;
         legendaKlucz = klucz;
         if (BraxPC.Pad)
-            legenda = tryb == 1 ? (En ? "RT gas  ·  LT brake  ·  A handbrake  ·  X get out" : "RT gaz  ·  LT hamulec  ·  A ręczny  ·  X wysiądź")
-                : tryb == 2 ? (En ? "RT throttle  ·  LT reverse  ·  A brake  ·  X get off" : "RT gaz  ·  LT wstecz  ·  A hamuj  ·  X zejdź")
-                : tryb == 3 ? (En ? "RT up  ·  LT down  ·  left stick fly  ·  X get out" : "RT w górę  ·  LT w dół  ·  lewa gałka lot  ·  X wysiądź")
-                : tryb == 4 ? (En ? "RT fast  ·  B slow  ·  LT dive" : "RT szybko  ·  B wolno  ·  LT nurkuj")
-                : (En ? "sticks move / camera  ·  A jump  ·  X action  ·  RT punch  ·  B kick  ·  BACK map  ·  START menu" : "gałki ruch / kamera  ·  A skok  ·  X akcja  ·  RT cios  ·  B kop  ·  WSTECZ mapa  ·  START menu");
+            legenda = BraxPad.Podpisz(tryb == 1 ? (En ? "{RT} gas  ·  {LT} brake  ·  {A} handbrake  ·  {X} get out" : "{RT} gaz  ·  {LT} hamulec  ·  {A} ręczny  ·  {X} wysiądź")
+                : tryb == 2 ? (En ? "{RT} throttle  ·  {LT} reverse  ·  {A} brake  ·  {X} get off" : "{RT} gaz  ·  {LT} wstecz  ·  {A} hamuj  ·  {X} zejdź")
+                : tryb == 3 ? (En ? "{RT} up  ·  {LT} down  ·  left stick fly  ·  {X} get out" : "{RT} w górę  ·  {LT} w dół  ·  lewa gałka lot  ·  {X} wysiądź")
+                : tryb == 4 ? (En ? "{RT} fast  ·  {B} slow  ·  {LT} dive" : "{RT} szybko  ·  {B} wolno  ·  {LT} nurkuj")
+                : (En ? "sticks move / camera  ·  {A} jump  ·  {X} action  ·  {RT} punch  ·  {B} kick  ·  {WSTECZ} map  ·  {START} menu" : "gałki ruch / kamera  ·  {A} skok  ·  {X} akcja  ·  {RT} cios  ·  {B} kop  ·  {WSTECZ} mapa  ·  {START} menu"));
         else
             legenda = tryb == 1 ? (En ? "W gas  ·  S brake  ·  SPACE handbrake  ·  E get out" : "W gaz  ·  S hamulec  ·  SPACJA ręczny  ·  E wysiądź")
                 : tryb == 2 ? (En ? "W throttle  ·  S reverse  ·  SPACE brake  ·  E get off" : "W gaz  ·  S wstecz  ·  SPACJA hamuj  ·  E zejdź")
@@ -158,7 +159,7 @@ public sealed partial class BraxTouchControls
         BraxGui.ObrysZaokraglony(akcjaG, h * .5f, new Color(BraxGui.Akcent.r, BraxGui.Akcent.g, BraxGui.Akcent.b, wc ? 1f : .75f));
         var kl = new Rect(akcjaG.x + h * .28f, akcjaG.y + h * .17f, h * .66f, h * .66f);
         BraxGui.Zaokraglony(kl, BraxPC.Pad ? kl.height * .5f : kl.height * .22f, BraxGui.Biel);
-        BraxGui.Napis(kl, BraxPC.Pad ? "X" : Helikopter ? "F" : "E", BraxGui.Styl(Mathf.RoundToInt(h * .44f), true, TextAnchor.MiddleCenter), new Color(.05f, .07f, .05f, 1f), false);
+        BraxGui.Napis(kl, BraxPC.Pad ? BraxPad.Znak("X") : Helikopter ? "F" : "E", BraxGui.Styl(Mathf.RoundToInt(h * .44f), true, TextAnchor.MiddleCenter), new Color(.05f, .07f, .05f, 1f), false);
         BraxGui.Napis(new Rect(kl.xMax + h * .26f, akcjaG.y, akcjaG.xMax - kl.xMax - h * .5f, h), kontekstEkran, BraxGui.Styl(Mathf.RoundToInt(h * .42f), true, TextAnchor.MiddleLeft), BraxGui.Biel);
     }
 
@@ -172,6 +173,11 @@ public sealed partial class BraxTouchControls
         BraxGui.Pigulka(r, pewne ? new Color(.62f, .1f, .06f, .95f) : new Color(.16f, .17f, .17f, .95f));
         BraxGui.ObrysZaokraglony(r, h * .5f, new Color(1f, 1f, 1f, .4f));
         BraxGui.Napis(r, pewne ? (En ? "CLICK AGAIN TO QUIT" : "KLIKNIJ JESZCZE RAZ") : (En ? "QUIT GAME" : "WYJDŹ Z GRY"), BraxGui.Styl(Mathf.RoundToInt(h * .42f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
+        // ustawienie dowolnego pada: pod „WYJDŹ Z GRY”
+        var u = new Rect(r.x, r.yMax + h * .3f, w, h);
+        BraxGui.Pigulka(u, new Color(.16f, .17f, .17f, .95f)); BraxGui.ObrysZaokraglony(u, h * .5f, new Color(1f, 1f, 1f, .4f));
+        BraxGui.Napis(u, En ? "SET UP CONTROLLER" : "USTAW PADA", BraxGui.Styl(Mathf.RoundToInt(h * .42f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
+        if (GUI.Button(u, GUIContent.none, GUIStyle.none)) { BraxPadKreator.Otworz(null); return; }
         if (!GUI.Button(r, GUIContent.none, GUIStyle.none)) return;
         if (!pewne) { wyjscieDo = Time.unscaledTime + 3f; return; }
         BraxUstawienia.Zapisz();

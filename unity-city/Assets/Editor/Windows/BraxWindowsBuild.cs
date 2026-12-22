@@ -74,6 +74,7 @@ public static class BraxWindowsBuild
         // LZ4: szybkie wczytywanie dzielnic, mniejszy folder
         var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = sceny, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, locationPathName = wyjscie + "/Miasto Mistrzow.exe", options = BuildOptions.CompressWithLz4 });
         if (r.summary.result != BuildResult.Succeeded) throw new InvalidOperationException("Gra na Windows: " + r.summary.result + ", błędów " + r.summary.totalErrors);
+        if (!File.Exists(wyjscie + "/Miasto Mistrzow_Data/Plugins/x86_64/SDL2.dll")) Debug.LogWarning("BRAX_WINDOWS SDL2.dll nie trafiło do gry: pady PlayStation i Nintendo mogą nie działać");
         File.WriteAllText("../build/Windows/gotowe.txt", Commit + "\n" + PlayerSettings.bundleVersion + "\n" + r.summary.totalSize + "\n");
         Debug.Log("BRAX_WINDOWS_GRA wersja " + PlayerSettings.bundleVersion + " bajtów " + r.summary.totalSize + " czas " + r.summary.totalTime);
     }
@@ -81,6 +82,13 @@ public static class BraxWindowsBuild
     // osie zwykłego pada (bez XInput) w starym InputManagerze: 1–2 lewa gałka, 3–4 prawa (osie 3 i 6), 5–6 krzyżak (osie 7 i 8), 7 = oś 4 (zapasowa prawa pion)
     static void Pad()
     {
+        // SDL2: tylko gra na Windows x64
+        const string dll = "Assets/Windows/Plugins/x86_64/SDL2.dll";
+        if (AssetImporter.GetAtPath(dll) is PluginImporter pi)
+        {
+            pi.SetCompatibleWithAnyPlatform(false); pi.SetCompatibleWithEditor(false); pi.SetCompatibleWithPlatform(BuildTarget.StandaloneWindows64, true); pi.SetPlatformData(BuildTarget.StandaloneWindows64, "CPU", "x86_64"); pi.SaveAndReimport();
+        }
+        else Debug.LogWarning("BRAX_WINDOWS brak SDL2.dll: zostają pady Xbox i zwykłe");
         var im = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/InputManager.asset").FirstOrDefault(); if (!im) { Debug.LogWarning("BRAX_WINDOWS brak InputManagera: zwykły pad bez prawej gałki"); return; }
         var so = new SerializedObject(im); var osie = so.FindProperty("m_Axes");
         for (int i = osie.arraySize - 1; i >= 0; i--) if (osie.GetArrayElementAtIndex(i).FindPropertyRelative("m_Name").stringValue.StartsWith("BraxOs", StringComparison.Ordinal)) osie.DeleteArrayElementAtIndex(i);

@@ -36,6 +36,8 @@ POPRAWKI = [
      'ekran gry bez kół pod kciuki'),
     (STER, '            menu.Rysuj(player);\n            Toast();', '            menu.Rysuj(player);\n            if (BraxPC.Aktywny) MenuPC();\n            Toast();', 1,
      'WYJDŹ Z GRY w menu'),
+    (STER, '        if (ukryty) return;\n        if (Qa && podglad == "wczytywanie")', '        if (ukryty || BraxPC.Aktywny && BraxPadKreator.Otwarty) return;\n        if (Qa && podglad == "wczytywanie")', 1,
+     'ekran USTAW PADA zakrywa menu'),
     # na telefonie wyłączone, żeby przyciski gry nie dostawały myszki z dotyku; na PC okna gry czekają na myszkę
     (STER, 'Input.simulateMouseWithTouches = false;', 'Input.simulateMouseWithTouches = BraxPC.Aktywny;', 2, 'myszka w oknach gry'),
     ('Assets/Mistrzowie/BraxChampionsStanowisko.cs', 'if (tc) { tc.enabled = true; Input.simulateMouseWithTouches = false; }',
@@ -66,9 +68,9 @@ POPRAWKI = [
     (KLAD, '        var baseR=Kolo(sx,sy,107*u);', '        if (!BraxPC.Aktywny) {\n        var baseR=Kolo(sx,sy,107*u);', 1, 'quad bez kół pod kciuki'),
     (KLAD, '        Pedal(rGaz,3,gaz>.08f,zloto);Pedal(rHamulec,4,hamulec>.08f,czerwony);\n',
      '        Pedal(rGaz,3,gaz>.08f,zloto);Pedal(rHamulec,4,hamulec>.08f,czerwony);\n        }\n', 1, 'quad bez kół pod kciuki'),
-    (KLAD, 'Etykieta(rZsiadz,"ZSIĄDŹ",jasny);', 'Etykieta(rZsiadz,BraxPC.Pad?"B · ZSIĄDŹ":"E · ZSIĄDŹ",jasny);', 1, 'klawisz na ekranie'),
-    (KLAD, 'Tekst(rObrot,"360°",styl,jasny);', 'Tekst(rObrot,BraxPC.Pad?"X 360°":"Q 360°",stylMaly,jasny);', 1, 'klawisz na ekranie'),
-    (KLAD, 'Tekst(rSalto,"SALTO",stylMaly,jasny);', 'Tekst(rSalto,BraxPC.Pad?"A SALTO":"SPACJA",stylMaly,jasny);', 1, 'klawisz na ekranie'),
+    (KLAD, 'Etykieta(rZsiadz,"ZSIĄDŹ",jasny);', 'Etykieta(rZsiadz,BraxPC.Pad?BraxPad.Znak("B")+" · ZSIĄDŹ":"E · ZSIĄDŹ",jasny);', 1, 'klawisz na ekranie'),
+    (KLAD, 'Tekst(rObrot,"360°",styl,jasny);', 'Tekst(rObrot,BraxPC.Pad?BraxPad.Znak("X")+" 360°":"Q 360°",stylMaly,jasny);', 1, 'klawisz na ekranie'),
+    (KLAD, 'Tekst(rSalto,"SALTO",stylMaly,jasny);', 'Tekst(rSalto,BraxPC.Pad?BraxPad.Znak("A")+" SALTO":"SPACJA",stylMaly,jasny);', 1, 'klawisz na ekranie'),
 
     (HELI, 'else if (Input.GetKey(KeyCode.Q)) col = -1f;\n', 'else if (Input.GetKey(KeyCode.Q)) col = -1f;\n            col = BraxPC.Kolektyw(col);\n', 1, 'helikopter na padzie'),
     (HELI, 'if (!Active || Event.current.type != EventType.Repaint) return;', 'if (BraxPC.Aktywny || !Active || Event.current.type != EventType.Repaint) return;', 1,

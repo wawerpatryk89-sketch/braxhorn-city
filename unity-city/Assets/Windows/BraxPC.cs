@@ -24,7 +24,7 @@ public sealed class BraxPC : MonoBehaviour
     {
         if (inst) return;
         var g = new GameObject("BRAXHORN komputer"); DontDestroyOnLoad(g);
-        inst = g.AddComponent<BraxPC>();
+        inst = g.AddComponent<BraxPC>(); g.AddComponent<BraxPadKreator>();
         Debug.Log("BRAX_PC start · " + SystemInfo.operatingSystem + " · " + SystemInfo.graphicsDeviceName + " " + SystemInfo.graphicsMemorySize +
                   " MB · RAM " + SystemInfo.systemMemorySize + " MB · ekran " + Screen.width + "×" + Screen.height);
     }
@@ -100,7 +100,7 @@ public sealed class BraxPC : MonoBehaviour
         bool quad = BraxChampionsKlad.Jedzie, stol = BraxChampionsStanowisko.Aktywne;
         bool gramy = ster && ster.Gracz && !BraxStart.Pokazuje && !BraxEkranStartowy.Czeka;
         // menu, kupon, winda i okna rejonu (wyłączają chodzenie) = kursor; ALT albo LB na padzie = kursor w dowolnej chwili, TAB przełącza
-        bool okienko = gramy && (ster.WPauzie || ster.Gracz.Martwy || stol || BraxWinda.OtwartyPanel || !quad && !ster.isActiveAndEnabled);
+        bool okienko = BraxPadKreator.Otwarty || gramy && (ster.WPauzie || ster.Gracz.Martwy || stol || BraxWinda.OtwartyPanel || !quad && !ster.isActiveAndEnabled);
         bool alt = Input.GetKey(KeyCode.LeftAlt) || BraxPad.Trzyma(BraxPad.P.LB) && !quad;
         if (gramy && !okienko && Input.GetKeyDown(KeyCode.Tab)) przelacznik = !przelacznik;
         if (okienko || !gramy) przelacznik = false;
@@ -147,6 +147,6 @@ public sealed class BraxPC : MonoBehaviour
     }
     void Pusc() { kursorPada = false; if (!klika) return; klika = false; mouse_event(LewyGora, 0, 0, 0, System.UIntPtr.Zero); }
     void OnApplicationFocus(bool f) { if (!f) { Pusc(); PuscKlawisze(true); } }
-    void OnApplicationQuit() { Pusc(); PuscKlawisze(true); BraxUstawienia.Zapisz(); }
+    void OnApplicationQuit() { BraxPad.Stop(); Pusc(); PuscKlawisze(true); BraxUstawienia.Zapisz(); }
 }
 #endif
