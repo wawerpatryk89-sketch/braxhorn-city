@@ -23,23 +23,13 @@ for c,p in plan.items():
     if p['K'] is not None: K=np.maximum(K,p['K'])
 a.data.foreach_set('color',K.astype(np.float32).ravel()); baz=lambda n:re.sub(r'\.\d{3}$','',n)
 for c,p in plan.items():
-    mat0={m.name:m for m in bpy.data.materials}; ima0={}; [ima0.setdefault(bpy.path.abspath(i.filepath),i) for i in bpy.data.images if i.filepath]; ng0={n.name:n for n in bpy.data.node_groups}
-    with bpy.data.libraries.load(B+c+'.blend',link=False) as (z,do): do.collections=[k for k in z.collections if k in p['ko']]; do.objects=[o for o in z.objects if o in p['cal']]
-    for k in do.collections: sc.collection.children.link(k); [bpy.data.objects.remove(o) for o in list(k.all_objects) if o.type=='CAMERA']
-    if p['cal']:
-        kd=bpy.data.collections.new('PREMIUM · domek 3 oryginalne części'); sc.collection.children.link(kd)
-        for o in do.objects:
-            i=o.get('unity_id'); 
-            if i in ob: bpy.data.objects.remove(ob.pop(i))
-            kd.objects.link(o); ob[i]=o
-    for m in list(bpy.data.materials):
-        if m.name not in mat0 and baz(m.name) in mat0: m.user_remap(mat0[baz(m.name)]); bpy.data.materials.remove(m)
-    for i in list(bpy.data.images):
-        f=bpy.path.abspath(i.filepath) if i.filepath else ''
-        if f in ima0 and i!=ima0[f]: i.user_remap(ima0[f]); bpy.data.images.remove(i)
+    with bpy.data.libraries.load(B+'lekkie/'+c+'.blend',link=True) as (z,do): do.collections=[k for k in z.collections if k.startswith(('PREMIUM','PRÓBKA'))]
+    for k in do.collections: sc.collection.children.link(k)
+    if p['cal']: [bpy.data.objects.remove(ob.pop(i)) for i in [i for i,o in ob.items() if '/Domek 3/' in o['unity_sciezka']]]
     print('dołączone',c,len(bpy.data.objects),'obiektów',len(bpy.data.materials),'mat.',len(bpy.data.images),'obrazów',round(time.time()-t0),'s',flush=True)
 # pięć jednakowych domków: kopia trójki na miejsca 1, 2, 4 i 5
 if 'premium_domek' in plan:
+    bpy.context.view_layer.update()
     src=[o for k in bpy.data.collections if 'domek 3 oryginalne' in k.name or k.name.startswith('PRÓBKA') for o in k.all_objects]; mn=Vector((-43.0,-18.0,0)); gr=[o for o in src if -48.9<o.matrix_world.translation.x<-37 and -22.2<o.matrix_world.translation.y<-13.8]; print('części domku',len(gr))
     for nr,(cx,cy,r) in {1:(-59.0,-18.0,3.14159265),2:(-59.0,-36.0,3.14159265),4:(-43.0,-36.0,0),5:(-43.0,-53.0,0)}.items():
         st=[o for o in list(bpy.data.objects) if f'/Domek {nr}/' in o.get('unity_sciezka','')]; tab=[o for o in st if 'numerem' in o['unity_sciezka'] or 'Listwa tablicy' in o['unity_sciezka']]; [bpy.data.objects.remove(o) for o in st if o not in tab]; k=bpy.data.collections.new(f'PREMIUM · domek {nr}'); sc.collection.children.link(k); T=Matrix.Translation((cx,cy,0))@Matrix.Rotation(r,4,'Z')@Matrix.Translation(-mn)

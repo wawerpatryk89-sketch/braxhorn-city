@@ -184,7 +184,7 @@ def render(plik,p,q,kat,szer,spp,prop=.5,eksp=None):
     sc=bpy.context.scene
     if eksp is not None: sc.view_settings.view_transform='AgX'; sc.view_settings.look='AgX - Medium High Contrast'; sc.view_settings.exposure=eksp
     c=bpy.data.cameras.new('k'); o=bpy.data.objects.new('k',c); sc.collection.objects.link(o); sc.camera=o; c.sensor_fit='VERTICAL'; c.clip_start=.03; c.clip_end=2500; c.angle=math.radians(kat); p,q=Vector(p),Vector(q); o.location=p; o.rotation_euler=(q-p).to_track_quat('-Z','Y').to_euler()
-    r=sc.render; r.engine='CYCLES'; cy=sc.cycles; cy.samples=spp; cy.use_denoising=True; cy.max_bounces=6; cy.transparent_max_bounces=12; r.use_persistent_data=True; r.resolution_x=szer; r.resolution_y=round(szer*prop); r.image_settings.file_format='JPEG'; r.image_settings.quality=93; r.filepath=plik; t=time.time(); bpy.ops.render.render(write_still=True); print('KADR',plik.split('/')[-1],round(time.time()-t,1),'s',flush=True)
+    r=sc.render; r.engine='CYCLES'; cy=sc.cycles; cy.samples=spp; cy.use_denoising=True; cy.max_bounces=6; cy.transparent_max_bounces=12; r.use_persistent_data=not getattr(bpy,'_bez_pamieci',False); r.resolution_x=szer; r.resolution_y=round(szer*prop); r.image_settings.file_format='JPEG'; r.image_settings.quality=93; r.filepath=plik; t=time.time(); bpy.ops.render.render(write_still=True); print('KADR',plik.split('/')[-1],round(time.time()-t,1),'s',flush=True)
 # ---- budynki z bali ----
 def sciana_bali(p0,p1,z0,z1,r=.12,otwory=(),wyst=.30,faza=0,ma=None,krok=None):
     """Ściana z poziomych bali z ostatkami w narożach. otwory: (od,do,z_dół,z_góra) wzdłuż ściany. Zwraca górę ściany."""
