@@ -17,7 +17,7 @@ public sealed class BraxRestauracjaDrzwi : MonoBehaviour
     {
         for (int i = 0; i < moc.Length; i++) if (ogien[i]) ogien[i].intensity = moc[i] * (.82f + .3f * Mathf.PerlinNoise(Time.time * 5.3f, i * 7.1f));
         var g = BraxChampionsGry.Gracz; if (!g) return;
-        float k = Mathf.Max(.01f, transform.lossyScale.x); var d = g.transform.position - srodek; bool blisko = Mathf.Abs(d.y) < 3f * k && d.x * d.x + d.z * d.z < 11f * k * k;
+        float k = Mathf.Max(.01f, transform.lossyScale.x); var d = g.transform.position - srodek; bool blisko = Mathf.Abs(d.y) < 3f * k && d.x * d.x + d.z * d.z < 11f * k * k; if (blisko && BraxGodzinyMM.Zamkniety("MARINA", g.transform.position)) { blisko = false; BraxGodzinyMM.Powiedz("MARINA"); } if (!blisko) blisko = BraxGodzinyMM.Ktos(srodek, 2.6f * k);
         float cel = blisko ? 1f : 0f; if (stan == cel) return;
         stan = Mathf.MoveTowards(stan, cel, Time.deltaTime * 1.5f); float s = Mathf.SmoothStep(0f, 1f, stan);
         lewe.localPosition = l0 + otwarcieLewe * s; prawe.localPosition = p0 + otwarciePrawe * s;

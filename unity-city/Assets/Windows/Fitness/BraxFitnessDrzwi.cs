@@ -54,7 +54,8 @@ public sealed class BraxFitnessDrzwi : MonoBehaviour
             if (gracz)
             {
                 var p = korzen.InverseTransformPoint(gracz.transform.position);
-                for (int i = 0; i < lista.Length; i++) { var d = p - lista[i].srodek; blisko[i] = Mathf.Abs(d.y) < 2f && d.x * d.x + d.z * d.z < lista[i].zasieg2; }
+                bool zamk = BraxGodzinyMM.Zamkniety("SILOWNIA", gracz.transform.position);
+                for (int i = 0; i < lista.Length; i++) { var d = p - lista[i].srodek; bool wej = lista[i].t.name.Contains("Entrance"); if (wej && zamk) { if (d.x * d.x + d.z * d.z < 9f && Mathf.Abs(d.y) < 2f) BraxGodzinyMM.Powiedz("SILOWNIA"); blisko[i] = false; continue; } blisko[i] = BraxGodzinyMM.Ktos(korzen.TransformPoint(lista[i].srodek), 2.2f) || Mathf.Abs(d.y) < 2f && d.x * d.x + d.z * d.z < lista[i].zasieg2; }
             }
         }
         for (int i = 0; i < lista.Length; i++)

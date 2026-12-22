@@ -47,7 +47,7 @@ POPRAWKI = [
 
     (GRAF, 'Mistrzowie = Application.identifier == "com.braxhorn.mistrzowie";', 'Mistrzowie = true;   // Windows: ten program to tylko Miasto Mistrzów', 1,
      'rozpoznanie gry bez identyfikatora Androida'),
-    (GRAF, 'int domyslny = (int)Tryb.Niska, t = -1;', 'int domyslny = (int)Tryb.Wysoka, t = BraxPC.ZapisanaGrafika(Klucz);', 1, 'start od WYSOKIEJ, wybór zapamiętany'),
+    (GRAF, 'int domyslny = (int)Tryb.Niska, t = -1;', 'int domyslny = (int)Tryb.Niska, t = BraxPC.ZapisanaGrafika(Klucz);', 1, 'start od NISKIEJ, wybór zapamiętany'),
     (GRAF, '''        if (!Mistrzowie)
         {
             try { PlayerPrefs.SetInt(Klucz, (int)t); PlayerPrefs.Save(); } catch { }
@@ -92,6 +92,10 @@ POPRAWKI = [
 
     # siatka chodzenia mieszkańców (wbudowany moduł Unity, bez pobierania)
     ('Packages/manifest.json', '"com.unity.modules.imgui": "1.0.0",', '"com.unity.modules.imgui": "1.0.0",\n    "com.unity.modules.ai": "1.0.0",', 1, 'siatka chodzenia'),
+
+    # godziny otwarcia: zamknięty lokal nie otwiera wejścia, a drzwi rozsuwają się też przed mieszkańcami
+    ('Assets/Claude/Runtime/BraxDrzwiAutomatyczne.cs', '            if (blisko) { cel = 1f; pusto = 0f; }', '            if (blisko && !BraxGodzinyMM.Zamek(this) || BraxGodzinyMM.Ktos(transform.position, zasieg * .8f)) { cel = 1f; pusto = 0f; }', 1, 'godziny otwarcia'),
+    ('Assets/Claude/Runtime/BraxDrzwiPrzesuwne.cs', 'float nowy = Blisko() ? 1f : 0f;', 'float nowy = Blisko() && !BraxGodzinyMM.Zamek(this) || BraxGodzinyMM.Ktos(transform.position, promien * .8f) ? 1f : 0f;', 1, 'godziny otwarcia'),
 
     # zegar doby dla przelotu samolotu z banerem
     (NIEBO, '    public static bool Dzien { get; private set; } = true;', '    public static bool Dzien { get; private set; } = true;\n    /// <summary>sekunda doby gry: 0 = wschód</summary>\n    public static float Zegar { get; private set; }\n    /// <summary>przestawienie zegara (sen Braxa); poniżej zera nic nie zmienia</summary>\n    public static float UstawZegar = -1f;', 1, 'zegar doby'),

@@ -153,9 +153,9 @@ os_('martyna', 'Martyna', 'martyna', 'wesoła', 'szef', 'RANCZO_DOM', [
 os_('kamil', 'Kamil', 'kamil', 'spokojny', 'obsluga', 'P1', [
     '6 P1 dom; 7.5 STACJA praca_sprzedaz; 12 BURGER je; 13 STACJA praca_sprzedaz; 16 SILOWNIA trening; 18.5 P1 dom; 20 KASYNO automaty; 23 P1 spi', '6 P1 dom; 9 STACJA praca_sprzedaz; 13 KEBAB je; 14 STACJA praca_sprzedaz; 17.5 BAR piwo; 20 P1 spi',
     '6 P1 dom; 7 STACJA praca_sprzedaz; 11.5 PARK rozmawia; 12.5 STACJA praca_sprzedaz; 15 MOTOROWKA motorowka; 17 GALERIA zakupy; 19 P1 dom; 22 PULS_BAR piwo; 25 P1 spi'], wz=1.82, glos='m1', ton=1., auto='metalik_bx10010', chod='Chod2', opis='Prowadzi stację paliw z myjnią.')
-zad('mateusz', 'Mateusz', 'mateusz', 'cwany', 'T07', [
-    '6 T07 dom; 8 SILOWNIA trening; 10.5 KAWIARNIA kawa; 12.5 RYNEK zaczepia; 15 PORT zaczepia; 17 PROMENADA_S zaczepia; 19 BAR piwo; 22 PRZED_PULS zaczepia; 25 T07 spi', '6 T07 dom; 9.5 STACJA zaczepia; 11.5 PARK zaczepia; 13.5 KEBAB je; 15.5 DWORZEC zaczepia; 18 T07 dom; 20.5 KASYNO automaty; 24 T07 spi',
-    '6 T07 dom; 7.5 PROMENADA_Z biega; 9.5 T07 dom; 12 GALERIA zakupy; 14 BAR piwo; 16 MOST rozmawia; 19 PROMENADA_W zaczepia; 21.5 T07 spi'], wz=1.80, glos='m2', ton=1.03, auto='roadster_bx10009', chod='ChodMlody', opis='WARUNEK rozmowa|Więcej gada, niż bije. Pogadaj z nim dziś i innego dnia.')
+zad('mateusz', 'Mateusz', 'mateusz', 'cwany', 'P4', [
+    '6 P4 dom; 8 SILOWNIA trening; 10.5 KAWIARNIA kawa; 12.5 RYNEK zaczepia; 15 PORT zaczepia; 17 PROMENADA_S zaczepia; 19 BAR piwo; 22 PRZED_PULS zaczepia; 25 P4 spi', '6 P4 dom; 9.5 STACJA zaczepia; 11.5 PARK zaczepia; 13.5 KEBAB je; 15.5 DWORZEC zaczepia; 18 P4 dom; 20.5 KASYNO automaty; 24 P4 spi',
+    '6 P4 dom; 7.5 PROMENADA_Z biega; 9.5 P4 dom; 12 GALERIA zakupy; 14 BAR piwo; 16 MOST rozmawia; 19 PROMENADA_W zaczepia; 21.5 P4 spi'], wz=1.80, glos='m2', ton=1.03, auto='roadster_bx10009', chod='ChodMlody', opis='WARUNEK rozmowa|Więcej gada, niż bije. Mieszka z Kilerem. Pogadaj z nim dziś i innego dnia.')
 zad('kiler', 'Kiler', 'kiler', 'agresywny', 'P4', [
     '6 P4 dom; 8 SILOWNIA trening; 11 STACJA zaczepia; 13.5 BURGER je; 15.5 AKADEMIA worek; 18 PROMENADA_S zaczepia; 20.5 P4 dom; 22 PRZED_PULS zaczepia; 25 P4 spi', '6 P4 dom; 9 AKADEMIA worek; 12 RYNEK zaczepia; 14 KEBAB je; 16.5 POLANA rozmawia; 19 BAR piwo; 21 PRZED_PULS stoi; 24 P4 spi',
     '6 P4 dom; 7 PARK biega; 9 BOKS worek; 12 PIZZA je; 14.5 PORT zaczepia; 17 MOST zaczepia; 19.5 P4 dom; 21.5 PULS_BAR piwo; 25 P4 spi'], wz=1.83, glos='m1', ton=.88, chod='ChodTwardy', opis='WARUNEK ustawka|Najlepszy na ustawkach. Pójdzie tylko za kimś, kto jedną już wygrał.')
@@ -287,6 +287,39 @@ def dzien(t):
         f = s.split(); w.append((float(f[0]), f[1], f[2]))
     return w
 
+# godziny otwarcia, te same co w BraxGodzinyMM.cs
+CZYNNE = dict(SALON=(9, 20), BIURO=(9, 18), BIURO_T12=(8.5, 13), BANK=(8, 18), GALERIA=(9, 21), MARINA=(10, 22), SILOWNIA=(6, 23), AKADEMIA=(8, 21), BOKS=(7, 21), KASYNO=(11, 26), PULS=(21.5, 29), PULS_BAR=(21.5, 29))
+WIECZOR = [('PULS tanczy', 22, 25), ('PROMENADA_S spacer', 19.75, 21.75), ('PULS_BAR piwo', 22, 24.5), ('PROMENADA_W spacer', 20, 22), ('BAR piwo', 20, 22.5), ('PROMENADA_Z spacer', 20.25, 22), ('PULS rozmawia', 22.25, 24.75)]
+
+def godziny():
+    """gość wychodzi przed zamknięciem lokalu i wtedy idzie na promenadę albo do domu; po pracy większość jeszcze gdzieś wychodzi"""
+    nr = 0
+    for o in OSOBY:
+        for k, t in enumerate(o['dni']):
+            d = dzien(t); w = []
+            for i, (h, m, a) in enumerate(d):
+                e = d[i + 1][0] if i + 1 < len(d) else 30.
+                if m in CZYNNE and not a.startswith('praca') and a not in ('trener',):
+                    od, do = CZYNNE[m]
+                    if h < od: w.append((h, 'RYNEK', 'spacer') if h < 9 else (h, 'PROMENADA_S', 'spacer')); h = od if od < e else None
+                    if h is not None and h < do: w.append((h, m, a))
+                    if e > do + .01: w.append((max(do, h or do), *(('PROMENADA_S', 'spacer') if do < 21.5 else (o['dom'], 'dom'))))
+                else: w.append((h, m, a))
+            if o['rola'] in ('mieszkaniec', 'obsluga', 'szef', 'trener', 'ratownik') and o['model'] and not any(a in ('taxi', 'autobus') for _, _, a in w):
+                n = len(w)
+                while n and w[n - 1][1] == o['dom']: n -= 1
+                wraca = w[n][0] if n < len(w) else 30.
+                nr += 1; gdzie, od, do = WIECZOR[(nr * 3 + k) % 7]
+                if wraca <= 21 and nr % 4 and w[0][2] != 'spi' and not (gdzie.startswith('PULS') and w[1][0] < 7.5):
+                    od = max(od, wraca + .75); m, a = gdzie.split()
+                    if od < do - .7 and (m, a) not in [(x[1], x[2]) for x in w]: w = w[:n] + [(wraca, o['dom'], 'dom'), (od, m, a), (do, o['dom'], 'spi')]
+            z = []
+            for x in w:
+                if z and z[-1][0] >= x[0] - 1e-6: z.pop()
+                if z and z[-1][1:] == x[1:]: continue
+                z.append(x)
+            o['dni'][k] = '; '.join(f'{h:.4g} {m} {a}' for h, m, a in z)
+
 def strojZa(o, m, a):
     """jaki strój w tym miejscu: P plażowy, T treningowy, M na miasto"""
     if m in ('PLAZA', 'PLAZA2', 'MORZE', 'SIATKA', 'DJ_PLAZA') and o['plaza']: return 'P'
@@ -335,7 +368,7 @@ def tekst():
     return '\n'.join(L) + '\n'
 
 if __name__ == '__main__':
-    b = sprawdz(); [print('BŁĄD', x) for x in b]
+    godziny(); b = sprawdz(); [print('BŁĄD', x) for x in b]
     if '--sprawdz' not in sys.argv: open(WYNIK, 'w', encoding='utf-8').write(tekst())
     z = zageszczenie(); print(len(OSOBY), 'osób,', sum(len(dzien(t)) for o in OSOBY for t in o['dni']), 'pozycji w planach, błędów', len(b))
     if '-v' in sys.argv:
