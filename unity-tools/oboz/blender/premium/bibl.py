@@ -1,3 +1,4 @@
+import os
 """Wspólne klocki do przebudowy obozu w Blenderze: materiały, deski, walce, kamienie, trawa, światła, kamera."""
 import bpy,bmesh,math,random,time
 import numpy as np
@@ -13,6 +14,17 @@ def otworz(plik,nazwa,ziarno=5):
     gr=next(o for o in bpy.data.objects if 'Podłoże — trawnik' in o.get('unity_sciezka','')); bvh=BVHTree.FromPolygons([gr.matrix_world@v.co for v in gr.data.vertices],[tuple(p.vertices) for p in gr.data.polygons])
     return bpy.context.scene
 def ziemia(x,y): h=bvh.ray_cast(Vector((x,y,20)),Vector((0,0,-1)))[0]; return h.z if h else 0
+SCIEZKI=('Ciągłe dojścia','Leśne dojścia','BIEZNIA','Dojazd i plac','Plac apelowy')
+sbvh=None
+def na_sciezce(x,y):
+    """Czy nad gruntem leży tu istniejąca ścieżka, bieżnia albo plac (tam trawa nie rośnie)."""
+    global sbvh
+    if sbvh is None:
+        V,Fc=[],[]
+        for o in bpy.data.objects:
+            if o.type=='MESH' and any(('/'+k) in o.get('unity_sciezka','') for k in SCIEZKI): n=len(V); V+=[o.matrix_world@v.co for v in o.data.vertices]; Fc+=[tuple(n+i for i in f.vertices) for f in o.data.polygons]
+        sbvh=BVHTree.FromPolygons(V,Fc)
+    h=sbvh.ray_cast(Vector((x,y,1.2)),Vector((0,0,-1)),1.5)[0]; return bool(h) and h.z>ziemia(x,y)-.03
 def usun(warunek):
     n=0
     for o in list(ob.values()):
@@ -90,15 +102,44 @@ def kulka(p,r,ma,sk=(1,1,1),seg=18):
     bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=seg,v_segments=max(6,seg*2//3),radius=r,matrix=Matrix.Translation(p)@Matrix.Diagonal((*sk,1))); return kon(bm,'kulka',ma,True)
 def swiatlo(p,moc,barwa=(1,.72,.45),r=.06):
     l=bpy.data.lights.new('światło premium','POINT'); l.energy=moc; l.color=barwa; l.shadow_soft_size=r; o=bpy.data.objects.new('światło premium',l); o.location=p; kol.objects.link(o); return o
+def ogien_mat(n,barwa,sila,ost):
+    """Miękki język ognia: przezroczysty na brzegach i u góry, bez ostrej krawędzi."""
+    if n in M: return M[n]
+    a=bpy.data.materials.new(n); a.use_nodes=True; nt=a.node_tree; nt.nodes.clear(); L=nt.links.new; N=nt.nodes.new; o=N('ShaderNodeOutputMaterial'); mx=N('ShaderNodeMixShader'); tr=N('ShaderNodeBsdfTransparent'); em=N('ShaderNodeEmission'); em.inputs[0].default_value=(*barwa,1); em.inputs[1].default_value=sila
+    lw=N('ShaderNodeLayerWeight'); lw.inputs[0].default_value=.5; m1=N('ShaderNodeMath'); m1.operation='SUBTRACT'; m1.inputs[0].default_value=1; L(lw.outputs['Facing'],m1.inputs[1]); m2=N('ShaderNodeMath'); m2.operation='POWER'; m2.inputs[1].default_value=ost; L(m1.outputs[0],m2.inputs[0])
+    at=N('ShaderNodeAttribute'); at.attribute_name='wys'; m3=N('ShaderNodeMath'); m3.operation='SUBTRACT'; m3.inputs[0].default_value=1; L(at.outputs['Fac'],m3.inputs[1]); m4=N('ShaderNodeMath'); m4.operation='POWER'; m4.inputs[1].default_value=.75; L(m3.outputs[0],m4.inputs[0])
+    tc=N('ShaderNodeTexCoord'); mp=N('ShaderNodeMapping'); mp.inputs['Scale'].default_value=(16,16,5); nz=N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=1; nz.inputs['Detail'].default_value=3; L(tc.outputs['Object'],mp.inputs[0]); L(mp.outputs[0],nz.inputs['Vector']); mr=N('ShaderNodeMapRange'); mr.inputs[1].default_value=.34; mr.inputs[2].default_value=.60; mr.inputs[3].default_value=.25; L(nz.outputs[0],mr.inputs[0])
+    m5=N('ShaderNodeMath'); m5.operation='MULTIPLY'; L(m2.outputs[0],m5.inputs[0]); L(m4.outputs[0],m5.inputs[1]); m6=N('ShaderNodeMath'); m6.operation='MULTIPLY'; m6.use_clamp=True; L(m5.outputs[0],m6.inputs[0]); L(mr.outputs[0],m6.inputs[1])
+    L(m6.outputs[0],mx.inputs[0]); L(tr.outputs[0],mx.inputs[1]); L(em.outputs[0],mx.inputs[2]); L(mx.outputs[0],o.inputs[0]); M[n]=a; return a
 def plomien(p,h,moc=60):
-    """Ogień: kilka warstw języków z emisją + światło."""
-    for i,(c,s,k) in enumerate((('#FF7C00',.16,1.0),('#FFAE00',.42,.74),('#FFDD60',1.1,.42))):
-        bm=bmesh.new()
-        for j in range(7):
-            a=j*2.4+i; ro=.16*h*k*(j>0); g=bmesh.ops.create_uvsphere(bm,u_segments=12,v_segments=12,radius=1); hh=h*k*random.uniform(.55,1.0)*(1.15 if j==0 else .8); q=Vector((ro*math.cos(a),ro*math.sin(a),0))
-            for v in g['verts']: z=(v.co.z+1)/2; w=.17*h*k*math.sin(math.pi*min(1,z**.62))*(1-.25*z); v.co=q*(1-.6*z)+Vector((v.co.x*w+.05*h*math.sin(z*5+j)*z,v.co.y*w+.05*h*math.cos(z*4+j)*z,z*hh))+Vector(p)
-        ma=mat(f'płomień {i}','#000000',1,0,c,s); bsdf(ma).inputs['Specular IOR Level'].default_value=0; kon(bm,'Płomień',ma,True)
+    """Ogień: poskręcane, miękkie języki (pomarańcz → żółty środek) i ciepłe światło."""
+    f0=random.random()*9
+    for i,(c,s,ost,k,n) in enumerate((((1,.20,.012),1.5,1.1,1.0,9),((1,.36,.03),2.6,1.2,.76,7),((1,.62,.16),4.5,1.4,.48,5))):
+        bm=bmesh.new(); wy=bm.verts.layers.float.new('wys')
+        for j in range(n):
+            a=j*2.4+i+f0; ro=.15*h*k*math.sqrt(j/n); hh=h*k*random.uniform(.6,1.05)*(1.25 if j==0 else .9-.35*j/n); w0=h*k*random.uniform(.075,.115); q=Vector(p)+Vector((ro*math.cos(a),ro*math.sin(a),0)); f1,f2=random.random()*6,random.random()*6; R=[]
+            for t in np.linspace(0,1,15):
+                w=w0*(math.sin(math.pi*min(1,(t*.92+.08)**.55))**.9)*(1-.35*t)+.0015; cx=q.x*(1-.0)-(q.x-p[0])*.75*t+.075*h*k*math.sin(t*5.2+f1)*t; cy=q.y-(q.y-p[1])*.75*t+.075*h*k*math.cos(t*4.6+f2)*t
+                ring=[bm.verts.new((cx+w*math.cos(u*math.pi/6),cy+w*math.sin(u*math.pi/6),q.z+t*hh)) for u in range(12)]
+                for v in ring: v[wy]=float(t)
+                R.append(ring)
+            for A,B in zip(R,R[1:]):
+                for u in range(12): bm.faces.new((A[u],A[(u+1)%12],B[(u+1)%12],B[u]))
+        o=kon(bm,'Płomień',ogien_mat(f'język ognia {i}',c,s,ost),True); o.visible_shadow=False
     swiatlo(Vector(p)+Vector((0,0,h*.75)),moc,(1,.52,.2),.12*h/.4)
+def przekroj(n='przekrój pnia',jasny=(.52,.33,.16),ciemny=(.24,.13,.06)):
+    """Ścięte czoło bala ze słojami i pęknięciami (UV: środek pnia = 0,0; brzeg = 1)."""
+    if n in M: return M[n]
+    a=bpy.data.materials.new(n); a.use_nodes=True; b=bsdf(a); nt=a.node_tree; L=nt.links.new; N=nt.nodes.new; uv=N('ShaderNodeUVMap'); nz=N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=2.2; nz.inputs['Detail'].default_value=4; L(uv.outputs[0],nz.inputs['Vector']); vl=N('ShaderNodeVectorMath'); vl.operation='LENGTH'; L(uv.outputs[0],vl.inputs[0]); ad=N('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; ad.inputs[1].default_value=.22; L(nz.outputs[0],ad.inputs[0]); L(vl.outputs['Value'],ad.inputs[2]); mu=N('ShaderNodeMath'); mu.operation='MULTIPLY'; mu.inputs[1].default_value=74; L(ad.outputs[0],mu.inputs[0]); si=N('ShaderNodeMath'); si.operation='SINE'; L(mu.outputs[0],si.inputs[0])
+    cr=N('ShaderNodeValToRGB'); e=cr.color_ramp.elements; e[0].position=0; e[1].position=.85; e[0].color=(*ciemny,1); e[1].color=(*jasny,1); mr=N('ShaderNodeMapRange'); mr.inputs[1].default_value=-1; L(si.outputs[0],mr.inputs[0]); L(mr.outputs[0],cr.inputs[0])
+    c2=N('ShaderNodeValToRGB'); e=c2.color_ramp.elements; e[0].position=.80; e[1].position=1.0; e[0].color=(1,1,1,1); e[1].color=(.35,.27,.22,1); L(vl.outputs['Value'],c2.inputs[0]); mx=N('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs['Factor'].default_value=1; L(cr.outputs[0],mx.inputs[6]); L(c2.outputs[0],mx.inputs[7]); L(mx.outputs[2],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.86; bu=N('ShaderNodeBump'); bu.inputs['Strength'].default_value=.5; bu.inputs['Distance'].default_value=.004; L(si.outputs[0],bu.inputs['Height']); L(bu.outputs[0],b.inputs['Normal']); M[n]=a; return a
+def czola(bm,mi=1):
+    """Czoła bali: numer materiału + UV od środka, żeby słoje układały się w kręgi."""
+    uv=bm.loops.layers.uv.verify(); bm.normal_update()
+    for f in bm.faces:
+        if len(f.verts)<=4: continue
+        f.material_index=mi; f.smooth=False; c=f.calc_center_median(); a=f.normal.orthogonal().normalized(); b=f.normal.cross(a); r=max((v.co-c).length for v in f.verts) or 1
+        for l in f.loops: d=l.vert.co-c; l[uv].uv=(d.dot(a)/r,d.dot(b)/r)
 def napis(t,p,rot,wys,ma,gr=.0015,font=F):
     c=bpy.data.curves.new('napis','FONT'); c.body=t; c.font=bpy.data.fonts.load(font,check_existing=True); c.size=wys; c.align_x='CENTER'; c.align_y='CENTER'; c.extrude=gr; c.materials.append(ma); o=bpy.data.objects.new('napis',c); o.location=p; o.rotation_euler=rot; kol.objects.link(o); return o
 def kamienie(n=8,kolory=('#7B7A74','#8C877C','#6A6B69','#97907F')):
@@ -127,7 +168,7 @@ def trawnik(ile,obszar,szansa,wys=(.17,.33),kolory=('#7D9A45','#5F8236','#8FA552
     K=[kepka(38,wys[0],.36,.005) for _ in range(4)]+[kepka(22,wys[1],.3,.0055) for _ in range(3)]; n=0
     for _ in range(ile):
         x,y=random.uniform(obszar[0],obszar[1]),random.uniform(obszar[2],obszar[3])
-        if random.random()<szansa(x,y): o=dodaj('Trawa',random.choice(K[:4] if random.random()<.8 else K[4:])); s=random.uniform(.65,1.25); o.location=(x,y,ziemia(x,y)-.01); o.rotation_euler=(random.uniform(-.1,.1),random.uniform(-.1,.1),random.uniform(0,6.28)); o.scale=(s,s,s*random.uniform(.8,1.15)); n+=1
+        if random.random()<szansa(x,y) and not na_sciezce(x,y): o=dodaj('Trawa',random.choice(K[:4] if random.random()<.8 else K[4:])); s=random.uniform(.65,1.25); o.location=(x,y,ziemia(x,y)-.01); o.rotation_euler=(random.uniform(-.1,.1),random.uniform(-.1,.1),random.uniform(0,6.28)); o.scale=(s,s,s*random.uniform(.8,1.15)); n+=1
     return n
 def maska(f):
     """Zmiana kolorów wierzchołków podłoża: R żwir, G trawa, B błoto."""
@@ -195,11 +236,17 @@ def dach(x0,x1,y0,y1,eave,ridge,rodzaj='darń',okap=.45,os='y',krokwie=True):
             for j in range(int(dl/1.6)+1): y=-dl/2+.3+j*(dl-.6)/max(1,int(dl/1.6)); deska(bm,Vector((s*(peln-.05),y,-.03)),(.32,.07,.09),None,.01)
             o=kon(bm,'Bal okapowy',ciemne); o.matrix_world=P; kepy.append((P,s,peln,dl))
         else:
-            bm=bmesh.new(); rz=int(peln/.17)
+            # gont: tysiące klepek jako gotowe pudełka (bez operacji bmesh, które przy dużej siatce stają)
+            V,Fc,U=[],[],[]; rz=int(peln/.17)
             for i in range(rz):
                 x=peln-.10-i*(peln-.1)/rz; y=-dl/2-.03
-                while y<dl/2+.02: w=random.uniform(.085,.16); deska(bm,Vector((s*x,y+w/2,.026+random.uniform(0,.006))),(.30,w-.006,.016),Matrix.Rotation(s*-.055+random.uniform(-.01,.01),4,'Y'),.003); y+=w
-            o=kon(bm,'Gont',mat('gont',**GONT)); o.matrix_world=P
+                while y<dl/2+.02:
+                    w=random.uniform(.085,.16); m=Matrix.Translation((s*x,y+w/2,.026+random.uniform(0,.007)))@Matrix.Rotation(s*-.055+random.uniform(-.012,.012),4,'Y'); n=len(V); u=random.random()
+                    for dx in (-.15,.15):
+                        for dy in (-w/2+.003,w/2-.003):
+                            for dz in (-.008,.008): V.append(m@Vector((dx,dy+random.uniform(-.002,.002),dz)))
+                    Fc+=[tuple(n+k for k in q) for q in ((0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3))]; y+=w
+            me=bpy.data.meshes.new('Gont'); me.from_pydata(V,[],Fc); me.materials.append(mat('gont',**GONT)); me.update(); o=dodaj('Gont',me); o.matrix_world=P
         bm=bmesh.new()
         for y in (-dl/2-.02,dl/2+.02): deska(bm,Vector((s*peln/2,y,-.02)),(peln+.03,.045,.24),None,.01)
         o=kon(bm,'Wiatrownica',ciemne); o.matrix_world=P
@@ -280,3 +327,148 @@ def sag(x,y,z,kat,dl,rzedy,gl=.42):
 def pole(p,moc,rozm=2.4,barwa=(1,.82,.63)):
     """Miękkie światło dopełniające pod sufitem (w grze: światło otoczenia wnętrza)."""
     l=bpy.data.lights.new('dopełnienie','AREA'); l.energy=moc; l.color=barwa; l.size=rozm; o=bpy.data.objects.new('dopełnienie',l); o.location=p; kol.objects.link(o)
+def klosz(q,cel,moc,kat=78,sk=1.0):
+    """Czarna emaliowana lampa warsztatowa świecąca z q w stronę celu."""
+    q,cel=Vector(q),Vector(cel); O=Matrix.Translation(q)@(cel-q).normalized().to_track_quat('-Z','Y').to_matrix().to_4x4()@Matrix.Scale(sk,4); b=bmesh.new(); prof=((.05,.20),(.075,.17),(.10,.10),(.19,.05),(.29,-.04),(.325,-.13),(.33,-.15)); G=[[b.verts.new(O@Vector((r*math.cos(t*2*math.pi/28),r*math.sin(t*2*math.pi/28),zz))) for t in range(28)] for r,zz in prof]
+    for a_,c_ in zip(G,G[1:]):
+        for t in range(28): f=b.faces.new((a_[t],a_[(t+1)%28],c_[(t+1)%28],c_[t])); f.smooth=True
+    o=kon(b,'Klosz blaszany',mat('emalia czarna','#1D211E',.35,.2,szum=.15,skala=40)); md=o.modifiers.new('g','SOLIDIFY'); md.thickness=.008; b=bmesh.new(); bmesh.ops.create_uvsphere(b,u_segments=16,v_segments=10,radius=.085,matrix=O@Matrix.Translation((0,0,-.06))); kon(b,'Szkło lampy',mat('szkło lampy','#000000',1,0,'#FFD9A0',9),True)
+    l=bpy.data.lights.new('lampa','SPOT'); l.energy=moc; l.color=(1,.80,.56); l.spot_size=math.radians(kat); l.spot_blend=.45; l.shadow_soft_size=.16*sk; lo=bpy.data.objects.new('lampa',l); lo.matrix_world=(O@Matrix.Translation((0,0,-.18))).normalized(); kol.objects.link(lo)
+def maszt(p,cel,h=5.0,moc=900,wys_celu=.6,lampy=1,rozst=.9,kat=78):
+    """Maszt z bala z dużą blaszaną lampą skierowaną na matę/ring — światło do wieczornych sparingów."""
+    p,cel=Vector((p[0],p[1],0)),Vector((cel[0],cel[1],0)); z=ziemia(p.x,p.y); d=(cel-p).normalized(); bok=Vector((-d.y,d.x,0)); bal=[drewno('bal ciemny',(.40,.29,.21)),przekroj()]; zel=mat('kute żelazo','#141415',.48,.85,szum=.45,skala=70)
+    bm=bmesh.new(); walec(bm,p+Vector((0,0,z-.2)),p+Vector((0,0,z+h)),.145,18,.115); ko=p+d*1.55+Vector((0,0,z+h-.28)); walec(bm,p-d*.35+Vector((0,0,z+h-.32)),ko,.075,14); walec(bm,p+Vector((0,0,z+h-1.25)),p+d*.95+Vector((0,0,z+h-.36)),.055,12)
+    if lampy>1: walec(bm,ko-bok*rozst*.8,ko+bok*rozst*.8,.06,14)
+    czola(bm); kon(bm,'Maszt z bala',bal); bm=bmesh.new()
+    for i in range(5): rura(bm,okrag(p+Vector((0,0,z+h-.36+i*.026)),.128,16),.014,6,True)
+    kon(bm,'Wiązanie liną',mat('lina','#A98A5A',.9,szum=.8,skala=120)); bm=bmesh.new(); cegla=kamienie(4); 
+    for i in range(7): a=i*.9; o=dodaj('Kamień masztu',random.choice(cegla)); o.location=p+Vector((.24*math.cos(a),.24*math.sin(a),z+.06)); s=random.uniform(.24,.36); o.scale=(s,s,s*.8); o.rotation_euler=(0,0,a*3)
+    for i in range(lampy):
+        q=ko+bok*(0 if lampy==1 else (i/(lampy-1)*2-1)*rozst*.7)-Vector((0,0,.34)); klosz(q,cel+Vector((0,0,wys_celu)),moc,kat); b=bmesh.new(); rura(b,[q+Vector((0,0,.33)),q+(q-cel-Vector((0,0,wys_celu))).normalized()*.20],.012,8); kon(b,'Zawieszenie',zel)
+def bele(p,q,r,r2=None,ma=None,seg=18):
+    bm=bmesh.new(); walec(bm,p,q,r,seg,r2); czola(bm); return kon(bm,'Bal',ma or [drewno('bal ciemny',(.40,.29,.21)),przekroj()])
+def wiazanie(p,os,r,n=6):
+    """Oplot liną na balu: os — kierunek bala."""
+    os=Vector(os).normalized(); a=os.orthogonal().normalized(); b=os.cross(a); bm=bmesh.new()
+    for i in range(n): rura(bm,okrag(Vector(p)+os*(i-(n-1)/2)*.028,r+.012,16,(a,b)),.015,6,True)
+    kon(bm,'Wiązanie liną',mat('lina','#A98A5A',.9,szum=.8,skala=120))
+def misa(q,s=1.0,moc=150):
+    """Żelazna misa z ogniem na czapie filaru lub głazie."""
+    q=Vector(q); zel=mat('kute żelazo','#141415',.48,.85,szum=.45,skala=70); bm=bmesh.new(); [rura(bm,okrag(q+Vector((0,0,z_*s)),r_*s,22),.014,6,True) for z_,r_ in ((.05,.17),(.17,.25),(.29,.29))]
+    for j in range(12): t=j*math.pi/6; d=Vector((math.cos(t),math.sin(t),0)); rura(bm,[q+d*.15*s,q+d*.24*s+Vector((0,0,.14*s)),q+d*.30*s+Vector((0,0,.33*s))],.010,5)
+    kon(bm,'Misa ogniowa',zel); b2=bmesh.new()
+    for j in range(7): t=j*2.4; v=q+Vector((.10*math.cos(t),.10*math.sin(t),.07+.02*j))*1; v=q+(v-q)*s; walec(b2,v-Vector((.12*math.cos(t+1),.12*math.sin(t+1),0))*s,v+Vector((.12*math.cos(t+1),.12*math.sin(t+1),.03))*s,.03*s,8)
+    kon(b2,'Żar',mat('polano w ogniu','#1E120B',.95,0,'#FF7000',.07)); plomien(q+Vector((0,0,.1*s)),.62*s,moc)
+def czaszka_byka(p,kier,s=1.0):
+    """Rzeźbiona głowa byka (kość i rogi) — godło na bramie."""
+    k=Vector(kier).normalized(); O=Matrix.Translation(p)@k.to_track_quat('-Y','Z').to_matrix().to_4x4()@Matrix.Scale(s,4); kosc=mat('kość','#CFC4A8',.75,plamy=.35,plskala=7,szum=.6,skala=30); rog=mat('róg','#3A2E24',.4,plamy=.6,plskala=6)
+    bm=bmesh.new(); bmesh.ops.create_icosphere(bm,subdivisions=4,radius=1)
+    for v in bm.verts:
+        c=v.co.copy(); t=(1-c.z)/2; w=.23*(1-.62*t**1.1)+.05*math.exp(-((t-.28)/.12)**2); v.co=Vector((c.x*w,c.y*(.15-.05*t)-.02*t,.20-t*.62)); 
+        for sx in (-1,1): d=(v.co-Vector((sx*.135,-.11,.02))).length; v.co.y+=.075*math.exp(-(d/.055)**2); d=(v.co-Vector((sx*.03,-.10,-.33))).length; v.co.y+=.05*math.exp(-(d/.028)**2)
+        v.co.y-=.018*math.exp(-(v.co.x/.05)**2)*(t<.8)
+    o=kon(bm,'Czaszka byka',kosc,True); o.matrix_world=O; bm=bmesh.new()
+    for sx in (-1,1):
+        P=[Vector((sx*(.17+.50*math.sin(t*1.5)),-.02-.10*t,.10+.02*math.sin(t*3)+.42*t**2.1)) for t in np.linspace(0,1,16)]
+        for i in range(15): walec(bm,P[i],P[i+1],.062*(1-i/16)**.8+.006,12,.062*(1-(i+1)/16)**.8+.006)
+        bmesh.ops.create_uvsphere(bm,u_segments=12,v_segments=8,radius=.036,matrix=Matrix.Translation((sx*.135,-.055,.02)))
+    o=kon(bm,'Rogi',rog,True); o.matrix_world=O
+def choragiew(p,kat,szer_,dl,plik=None):
+    O=Matrix.Rotation(kat,4,'Z').to_3x3(); p=Vector(p); bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); f0=random.random()*6; G=[[bm.verts.new(p+O@Vector((szer_*(i/10-.5),-.02-.03*math.sin(t*5+f0)*t-.012*math.sin(i*1.2+t*4),0))+Vector((0,0,-dl*t-(0 if t<1 else .16*(1-abs(i/5-1)))))) for i in range(11)] for t in np.linspace(0,1,26)]
+    for j in range(25):
+        for i in range(10):
+            f=bm.faces.new((G[j][i],G[j][i+1],G[j+1][i+1],G[j+1][i])); f.smooth=True
+            for l,(jj,ii) in zip(f.loops,((j,i),(j,i+1),(j+1,i+1),(j+1,i))): l[uv].uv=(ii/10,1-jj/25)
+    kon(bm,'Chorągiew',mat('chorągiew',r=.9,img=plik or T+'choragiew.png',szum=.7,skala=240,sheen=.3),True); bm=bmesh.new(); walec(bm,p-O@Vector((szer_/2+.07,0,0)),p+O@Vector((szer_/2+.07,0,0)),.016,8); kon(bm,'Drążek',mat('kute żelazo','#141415',.48,.85,szum=.45,skala=70))
+def noc(eks=1.0):
+    sc=bpy.context.scene; slonce(-150,20,.10,(.55,.70,1.0),1.8); niebo(.012); nt=sc.world.node_tree; bg=next(n for n in nt.nodes if n.type=='BACKGROUND'); mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs['Factor'].default_value=1; mx.inputs[7].default_value=(.30,.48,1.0,1); nt.links.new(bg.inputs['Color'].links[0].from_socket,mx.inputs[6]); nt.links.new(mx.outputs[2],bg.inputs['Color']); return eks
+
+def przestaw(nowe,p,kat):
+    """Obrót i przesunięcie wszystkiego, co powstało wokół (0,0,0)."""
+    bpy.context.view_layer.update(); W_=Matrix.Translation(p)@Matrix.Rotation(kat,4,'Z')
+    for o in nowe: o.matrix_world=W_@o.matrix_world
+def przesun_obozowe(frag,xy,prom,wek):
+    """Przesuwa gotowy przedmiot z obozu (np. całą latarnię) i zapisuje ruch dla Unity."""
+    bpy.context.view_layer.update(); n=0
+    for o in bpy.data.objects:
+        if frag in o.get('unity_sciezka','') or (o.type=='LIGHT' and o.data.type!='SUN' and frag=='światła dojścia'):
+            c=o.matrix_world.translation if o.type!='MESH' else sum((o.matrix_world@Vector(c) for c in o.bound_box),Vector())/8
+            if math.hypot(c.x-xy[0],c.y-xy[1])<prom: o.matrix_world=Matrix.Translation(wek)@o.matrix_world; n+=1
+    import json as js; f=BAZA+'premium/przesuniecia.json'; d=js.load(open(f)) if os.path.exists(f) else {}; d[f'{frag} @ {xy[0]},{xy[1]}']=dict(prom=prom,o=list(wek)); js.dump(d,open(f,'w'),ensure_ascii=False,indent=1); return n
+def futro(nazwa,V,F_,N_,kolor,gest,dl,ile,L0,plyw,ma,lok=None,seg=6,los=7):
+    """Krótka sierść jako krzywe: układa się po skórze w kierunku plyw(P)."""
+    rg=np.random.default_rng(los); a,b,c=(V[F_[:,i]] for i in range(3)); pole=np.linalg.norm(np.cross(b-a,c-a),axis=1)*np.maximum(gest[F_].mean(1),0); f=F_[rg.choice(len(F_),ile,p=pole/pole.sum())]; r1,r2=np.sqrt(rg.random(ile)),rg.random(ile); w=np.c_[1-r1,r1*(1-r2),r1*r2]; mx=lambda A:(A[f]*w[...,None]).sum(1); P=mx(V); N=mx(N_); N/=np.linalg.norm(N,axis=1,keepdims=True)+1e-9; K_=mx(kolor); D=(dl[f]*w).sum(1); lk=lok(P) if lok else np.zeros(ile)
+    t=plyw(P,N)+rg.normal(0,.16,(ile,3)); t-=N*(t*N).sum(1,keepdims=True); t/=np.linalg.norm(t,axis=1,keepdims=True)+1e-9; bk=np.cross(N,t); L=(L0*D*rg.uniform(.6,1.15,ile))[:,None]; fz=(np.floor(P*55)*[12.9,78.2,37.7]).sum(1)%6.283; Q=np.zeros((ile,seg,3),np.float32)
+    for i in range(seg):
+        u=i/(seg-1); kr=lk[:,None]*L*.40*u**.8; Q[:,i]=P-N*.0008+t*L*u*(1-.35*lk[:,None])+N*L*(.42*u-.30*u*u+.35*lk[:,None]*u)+bk*(kr*np.sin(fz+u*5.5)[:,None])+N*(kr*.6*np.cos(fz+u*5.5)[:,None])
+    from scipy.spatial import cKDTree   # kosmyki: końce włosów zbiegają się do sąsiada
+    ce=rg.choice(ile,max(20,ile//26),replace=False); ix=ce[cKDTree(P[ce]).query(P)[1]]; roz=Q[ix]-Q; dal=np.linalg.norm(P[ix]-P,axis=1)<.03
+    for i in range(seg): Q[:,i]+=roz[:,i]*(.72*(i/(seg-1))**1.4*dal)[:,None]
+    K_=K_*rg.uniform(.65,1.6,(ile,1))[ix]; h=bpy.data.hair_curves.new(nazwa); h.add_curves([seg]*ile); h.attributes['position'].data.foreach_set('vector',Q.ravel()); ra=h.attributes.get('radius') or h.attributes.new('radius','FLOAT','POINT'); ra.data.foreach_set('value',np.tile(np.linspace(1,.25,seg)*.0009,ile).astype(np.float32)); at=h.attributes.new('sierść','FLOAT_COLOR','CURVE'); at.data.foreach_set('color',np.c_[np.clip(K_*rg.uniform(.7,1.5,(ile,1)),0,1),np.ones(ile)].astype(np.float32).ravel()); h.materials.append(ma); return h
+def glowa_byka(p,kier,s=1.0,tarcza=True,wlosy=120000):
+    """Prawdziwa głowa byka na dębowej tarczy: sierść, rogi, wilgotny nos. kier — dokąd patrzy."""
+    d=np.load(BAZA+'premium/byk_glowa.npz'); k=Vector(kier).normalized(); O=Matrix.Translation(p)@k.to_track_quat('-Y','Z').to_matrix().to_4x4()@Matrix.Scale(s,4); V,Fc=d['V'],d['F']; nowe=[]
+    if 'byk skóra' in bpy.data.meshes: me=bpy.data.meshes['byk skóra']
+    else:
+        me=bpy.data.meshes.new('byk skóra'); me.from_pydata(V.tolist(),[],Fc.tolist()); me.polygons.foreach_set('use_smooth',[True]*len(Fc)); x,y,z=np.abs(V[:,0]),V[:,1],V[:,2]
+        st=lambda a,b,t:np.clip((t-a)/(b-a),0,1)**2*(3-2*np.clip((t-a)/(b-a),0,1)); el=lambda c,r:np.sqrt(((x-c[0])/r[0])**2+((y-c[1])/r[1])**2+((z-c[2])/r[2])**2)
+        nos=1-st(.86,1.12,el((0,-.385,-.325),(.105,.050,.062))); pier=(1-st(.95,1.45,el((0,-.315,-.345),(.125,.10,.10))))*(1-nos); oko=1-st(.9,1.5,el((.137,-.113,-.034),(.032,.046,.040))); czolo=1-st(.6,1.25,el((0,-.05,.09),(.125,.13,.13)))
+        sz=np.array([noise.noise(Vector(v)*5.5) for v in V[::1]])*.5+.5; c=np.array([.019,.0125,.0095])*(.75+.6*sz[:,None]); br=np.array([.085,.040,.019]); c=c*(1-.55*czolo[:,None])+br*.55*czolo[:,None]; sio=st(.10,.42,y)[:,None]*.35; c=c*(1-sio)+br*.5*sio; ja=np.array([.30,.225,.155]); c=c*(1-pier[:,None]*.85)+ja*pier[:,None]*.85; cz=np.array([.010,.009,.009]); c=c*(1-nos[:,None])+cz*nos[:,None]; c=c*(1-oko[:,None]*.8)+cz*oko[:,None]*.8
+        a=me.color_attributes.new('sierść','FLOAT_COLOR','POINT'); a.data.foreach_set('color',np.c_[c,np.ones(len(c))].astype(np.float32).ravel()); a=me.attributes.new('nos','FLOAT','POINT'); a.data.foreach_set('value',nos.astype(np.float32)); me['maski']=1; gl=np.clip(1-nos*1.6-oko*1.4,0,1)*(1-.0*pier); gl[y>.493]=0; dl=np.clip(.50+1.15*czolo+.70*st(.02,.35,y)-.32*pier-.25*st(-.15,-.30,y)*(z<-.02),.22,1.7); bpy.app.driver_namespace['byk']=(gl,dl)
+    sk=bpy.data.materials.get('byk · skóra')
+    if not sk:
+        sk=bpy.data.materials.new('byk · skóra'); sk.use_nodes=True; nt=sk.node_tree; b=bsdf(sk); L=nt.links.new; N=nt.nodes.new; at=N('ShaderNodeAttribute'); at.attribute_name='sierść'; L(at.outputs[0],b.inputs['Base Color']); an=N('ShaderNodeAttribute'); an.attribute_name='nos'; mr=N('ShaderNodeMapRange'); mr.inputs[3].default_value=.72; mr.inputs[4].default_value=.20; L(an.outputs['Fac'],mr.inputs[0]); L(mr.outputs[0],b.inputs['Roughness']); tc=N('ShaderNodeTexCoord'); vo=N('ShaderNodeTexVoronoi'); vo.inputs['Scale'].default_value=150; L(tc.outputs['Object'],vo.inputs['Vector']); bu=N('ShaderNodeBump'); bu.inputs['Distance'].default_value=.0016; bu.inputs['Strength'].default_value=.55; L(vo.outputs['Distance'],bu.inputs['Height']); L(bu.outputs[0],b.inputs['Normal'])
+        wl=bpy.data.materials.new('byk · włos'); wl.use_nodes=True; nt=wl.node_tree; b=bsdf(wl); at=nt.nodes.new('ShaderNodeAttribute'); at.attribute_name='sierść'; g=nt.nodes.new('ShaderNodeMix'); g.data_type='RGBA'; g.blend_type='MULTIPLY'; g.inputs['Factor'].default_value=1; hi=nt.nodes.new('ShaderNodeHairInfo'); cr=nt.nodes.new('ShaderNodeMapRange'); cr.inputs[3].default_value=.75; cr.inputs[4].default_value=1.9; nt.links.new(hi.outputs['Random'],cr.inputs[0]); nt.links.new(at.outputs[0],g.inputs[6]); nt.links.new(cr.outputs[0],g.inputs[7]); nt.links.new(g.outputs[2],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.42; b.inputs['Specular IOR Level'].default_value=.45
+    wl=bpy.data.materials['byk · włos']
+    if not me.materials: me.materials.append(sk); me.materials.append(wl)
+    o=bpy.data.objects.new(f'Głowa byka {licz[0]}',me); licz[0]+=1; kol.objects.link(o); o.matrix_world=O
+    if wlosy:
+        if 'byk futro' not in bpy.data.hair_curves:
+            gl,dl=bpy.app.driver_namespace['byk']; kc=np.zeros(len(V)*4,np.float32); me.color_attributes['sierść'].data.foreach_get('color',kc); kc=kc.reshape(-1,4)[:,:3]; Nn=np.zeros(len(V)*3,np.float32); me.vertices.foreach_get('normal',Nn); Nn=Nn.reshape(-1,3)
+            def plyw(P,N_):
+                x,y,z=P.T; st=lambda a,b,t:np.clip((t-a)/(b-a),0,1); twarz=(1-st(-.06,.05,y))[:,None]; gora=(st(-.01,.05,z)*(1-st(.02,.12,y)))[:,None]; f=np.c_[x*1.5,np.full(len(x),-.6),np.full(len(x),-.75)]*twarz+np.c_[x*.4,np.full(len(x),.62),np.full(len(x),-.62)]*(1-twarz); g=np.c_[x*7+.25*np.sin(z*60),-.2+0*x,.7+.3*np.sin(x*50)]; return f*(1-gora)+g*gora
+            futro('byk futro',V,Fc,Nn,kc,gl,dl,wlosy,.030,plyw,wl,lok=lambda P:np.clip(1-np.linalg.norm((P-[0,-.05,.09])/[.13,.14,.12],axis=1),0,1)**.5)
+        h=bpy.data.objects.new(f'Sierść byka {licz[0]}',bpy.data.hair_curves['byk futro']); licz[0]+=1; kol.objects.link(h); h.matrix_world=O; nowe.append(h)
+    # oczy
+    for sx in (-1,1):
+        b=bmesh.new(); bmesh.ops.create_uvsphere(b,u_segments=28,v_segments=18,radius=.0325,matrix=Matrix.Translation((sx*.1185,-.110,-.034))); e=kon(b,'Oko byka',mat('oko byka','#120A06',.04,0,plamy=.0),True); bsdf(M['oko byka']).inputs['Coat Weight'].default_value=1; e.matrix_world=O; nowe.append(e)
+    # uszy: liść z wgłębieniem
+    for sx in (-1,1):
+        b=bmesh.new(); A=Vector((sx*.150,.045,.040)); osi=Vector((sx*.93,-.10,-.30)).normalized(); przod=Vector((sx*.10,-.93,.10)); przod=(przod-osi*przod.dot(osi)).normalized(); gora=osi.cross(przod); G=[]
+        for i in range(15):
+            t=i/14; w=.064*math.sin(math.pi*min(1,.18+.82*t)**.82)*(1-.10*t)+.002; G.append([b.verts.new(A+osi*(.205*t)+gora*(w*math.sin(a)*1.0)+przod*(.030*math.cos(a)*(1 if math.cos(a)<0 else -.55)*(w/.064))-Vector((0,0,.02*t*t))) for a in np.linspace(0,2*math.pi,21)[:-1]])
+        for A_,B_ in zip(G,G[1:]):
+            for u in range(20): b.faces.new((A_[u],A_[(u+1)%20],B_[(u+1)%20],B_[u]))
+        b.faces.new(G[-1]); bmesh.ops.recalc_face_normals(b,faces=b.faces); e=kon(b,'Ucho byka',[mat('ucho byka','#3A251A',.85,plamy=.5,plskala=12,szum=.8,skala=160)],True); e.matrix_world=O; nowe.append(e)
+        if wlosy:
+            nm=f'byk futro ucha {sx}'
+            if nm not in bpy.data.hair_curves:
+                m=e.data; m.calc_loop_triangles(); Vu=np.array([v.co for v in m.vertices]); Fu=np.array([t.vertices for t in m.loop_triangles]); Nu=np.array([v.normal for v in m.vertices]); futro(nm,Vu,Fu,Nu,np.tile([.040,.024,.015],(len(Vu),1)),np.ones(len(Vu)),np.ones(len(Vu)),wlosy//9,.036,lambda P,N_:np.tile([sx*.8,-.05,-.55],(len(P),1)),wl)
+            h=bpy.data.objects.new(f'Sierść ucha {licz[0]}',bpy.data.hair_curves[nm]); licz[0]+=1; kol.objects.link(h); h.matrix_world=O; nowe.append(h)
+    # rogi: grube, wygięte do przodu i w górę, z pierścieniami i ciemnym czubem
+    rg=bpy.data.materials.get('róg byka')
+    if not rg:
+        rg=bpy.data.materials.new('róg byka'); rg.use_nodes=True; nt=rg.node_tree; b=bsdf(rg); L=nt.links.new; N=nt.nodes.new; at=N('ShaderNodeAttribute'); at.attribute_name='t'; cr=N('ShaderNodeValToRGB'); e=cr.color_ramp.elements; e[0].position=0; e[0].color=(.12,.085,.055,1); e[1].position=1; e[1].color=(.012,.010,.009,1); q=cr.color_ramp.elements.new(.16); q.color=(.42,.33,.21,1); q=cr.color_ramp.elements.new(.55); q.color=(.33,.25,.155,1); q=cr.color_ramp.elements.new(.80); q.color=(.035,.027,.02,1); nz=N('ShaderNodeTexNoise'); nz.inputs['Scale'].default_value=9; nz.inputs['Detail'].default_value=8; tc=N('ShaderNodeTexCoord'); L(tc.outputs['Object'],nz.inputs['Vector']); ad=N('ShaderNodeMath'); ad.operation='MULTIPLY_ADD'; ad.inputs[1].default_value=.16; L(nz.outputs[0],ad.inputs[0]); su=N('ShaderNodeMath'); su.operation='SUBTRACT'; su.inputs[1].default_value=.08; L(at.outputs['Fac'],su.inputs[0]); L(su.outputs[0],ad.inputs[2]); L(ad.outputs[0],cr.inputs[0]); L(cr.outputs[0],b.inputs['Base Color']); b.inputs['Roughness'].default_value=.34; bu=N('ShaderNodeBump'); bu.inputs['Strength'].default_value=.35; bu.inputs['Distance'].default_value=.003; n2=N('ShaderNodeTexNoise'); n2.inputs['Scale'].default_value=60; L(tc.outputs['Object'],n2.inputs['Vector']); L(n2.outputs[0],bu.inputs['Height']); L(bu.outputs[0],b.inputs['Normal'])
+    for sx in (-1,1):
+        K=[Vector(v) for v in ((.090,.010,.120),(.190,.000,.140),(.300,-.035,.150),(.385,-.095,.195),(.420,-.150,.285),(.410,-.185,.385),(.375,-.200,.455))]; b=bmesh.new(); ly=b.verts.layers.float.new('t'); G=[]; nn=72
+        def kr(t):
+            u=t*(len(K)-1); i=min(int(u),len(K)-2); f=u-i; p0,p1,p2,p3=K[max(i-1,0)],K[i],K[i+1],K[min(i+2,len(K)-1)]; return .5*((2*p1)+(p2-p0)*f+(2*p0-5*p1+4*p2-p3)*f*f+(3*p1-p0-3*p2+p3)*f**3)
+        ref=Vector((0,0,1))
+        for i in range(nn+1):
+            t=i/nn; c=kr(t); ta=(kr(min(1,t+.01))-kr(max(0,t-.01))).normalized(); u=(ref-ta*ref.dot(ta)).normalized(); ref=u; w=ta.cross(u); r=.067*(1-t)**.74+.0025; r*=1+.045*math.sin(i*1.55+math.sin(i*.7))*max(0,1-t/.42)*(t>.03)+(.10*max(0,1-t/.05)); R=[]
+            for j in range(24): a=j*math.pi/12; v=c+u*r*math.cos(a)+w*r*1.08*math.sin(a); vv=b.verts.new((sx*v.x,v.y,v.z)); vv[ly]=t; R.append(vv)
+            G.append(R)
+        for A_,B_ in zip(G,G[1:]):
+            for j in range(24): b.faces.new((A_[j],A_[(j+1)%24],B_[(j+1)%24],B_[j]))
+        b.faces.new(G[-1]); bmesh.ops.recalc_face_normals(b,faces=b.faces); e=kon(b,'Róg byka',rg,True); e.matrix_world=O; nowe.append(e)
+    if tarcza:   # dębowa tarcza trofeum
+        obr=[(0,.40),(.16,.36),(.30,.40),(.40,.30),(.41,.05),(.36,-.22),(.22,-.47),(0,-.66)]; PK=[]
+        L_=obr+[(-x,z) for x,z in obr[-2:0:-1]]; m_=len(L_)
+        for i in range(m_):
+            for f in np.linspace(0,1,7)[:-1]: p0,p1,p2,p3=[np.array(L_[(i+q)%m_],float) for q in (-1,0,1,2)]; PK.append(tuple(.5*((2*p1)+(p2-p0)*f+(2*p0-5*p1+4*p2-p3)*f*f+(3*p1-p0-3*p2+p3)*f**3)))
+        for sk_,y0,gr_,ma_ in ((1.10,.535,.04,drewno('tarcza dąb',(.50,.33,.21))),(.98,.500,.04,drewno('tarcza dąb jasna',(.74,.52,.34)))):
+            b=bmesh.new(); uv=b.loops.layers.uv.verify(); f=b.faces.new([b.verts.new((x*sk_,y0+gr_,z*sk_-.06)) for x,z in PK]); e=bmesh.ops.extrude_face_region(b,geom=[f]); [setattr(v.co,'y',y0) for v in e['geom'] if isinstance(v,bmesh.types.BMVert)]; bmesh.ops.recalc_face_normals(b,faces=b.faces); bmesh.ops.bevel(b,geom=[q for q in b.edges if all(abs(v.co.y-y0)<1e-5 for v in q.verts)],offset=.014,segments=3,affect='EDGES')
+            for f in b.faces:
+                for l in f.loops: l[uv].uv=(l.vert.co.z*.8,l.vert.co.x*.8+l.vert.co.y)
+            e=kon(b,'Tarcza trofeum',ma_); e.matrix_world=O; nowe.append(e)
+    return [o]+nowe

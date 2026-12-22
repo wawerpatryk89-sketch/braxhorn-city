@@ -12,7 +12,7 @@ if tryb=='po':
     im=Image.fromarray(ch.clip(0,255).astype('uint8')); d=ImageDraw.Draw(im); zl=(190,146,70)
     for o_,g in ((16,8),(34,3)): d.rectangle((o_,o_,511-o_,1535-o_),outline=zl,width=g)
     for cy_ in (180,980,1180): d.polygon([(256,cy_-46),(286,cy_),(256,cy_+46),(226,cy_)],outline=zl,width=5)
-    im.save(T+'choragiew.png')
+    im=im.point(lambda v:int(v*.72)); im.save(T+'choragiew.png')
     N=2048; m=tlo(N,N,(92,20,22)); yy,xx=np.mgrid[0:N,0:N]; pl=np.asarray(Image.fromarray(np.random.randint(0,255,(24,24),'uint8')).resize((N,N),Image.BICUBIC)).astype(np.float32)/255; m*=(.74+.42*pl)[...,None]; im=Image.fromarray(m.clip(0,255).astype('uint8')); d=ImageDraw.Draw(im); P=lambda r:[(N/2+r*math.cos(math.radians(45*k)),N/2-r*math.sin(math.radians(45*k))) for k in range(8)]
     d.polygon(P(985),outline=(18,16,16),width=70); d.polygon(P(905),outline=zl,width=9); d.ellipse((N/2-430,N/2-430,N/2+430,N/2+430),fill=(24,20,20),outline=zl,width=12); d.ellipse((N/2-395,N/2-395,N/2+395,N/2+395),outline=zl,width=4)
     b2=byk.resize((700,int(700*A.shape[0]/A.shape[1])),Image.LANCZOS); ms=Image.fromarray((np.clip((np.asarray(b2).astype(np.float32).max(2)-40)/60,0,1)*np.asarray(Image.fromarray((e*255).astype('uint8')).resize(b2.size))).astype('uint8')); im.paste(b2,(N//2-350,N//2-b2.height//2-30),ms)
@@ -30,60 +30,51 @@ if tryb=='po':
     bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); f=bm.faces.new([bm.verts.new(C+rd(k)[0]*(R+.18)+Vector((0,0,.305))) for k in range(8)])
     for l in f.loops: q=(l.vert.co-C)/(R+.18)/2.08; l[uv].uv=(q.x+.5,q.y+.5)
     kon(bm,'Mata',mat('mata oktagonu',r=.8,img=T+'mata.png',szum=.5,skala=160))
-    # 2. filary: kamienne przypory z żelaznym narożnikiem, sterczyny i kwiaton
+    # 2. filary: masywny kamień, płaska czapa, ogień na co drugim; bez sterczyn, kopuły i żyrandola (właściciel 22.12, 01:27)
+    bal=[drewno('bal ciemny',(.46,.31,.21)),mat('czoło bala ciemne','#7A5A3A',.88,plamy=.4,plskala=9,szum=.5,skala=40)]
+    def bele(p,q,r):
+        bm=bmesh.new(); walec(bm,p,q,r,20); [setattr(f,'material_index',1 if len(f.verts)>4 else 0) for f in bm.faces]; kon(bm,'Bal',bal)
+    top={}
     for k in range(8):
-        n,a=rd(k); O=Matrix.Rotation(a,4,'Z'); p=C+n*(R+.34); bm=bmesh.new(); z=.0
-        for i,(sz,gl,hh) in enumerate([(.72,.74,.3)]+[(.56,.56,.27)]*4+[(.62,.62,.09)]+[(.46,.46,.27)]*4+[(.56,.56,.1)]):
-            if sz in (.56,.46) and hh>.2:
-                q=.5 if i%2 else 0
-                for s in (-1,1): ciosana(bm,p+O.to_3x3()@Vector((0,s*sz*.25,0) if i%2 else (s*gl*.25,0,0))+Vector((0,0,z+hh/2)),((gl-.006,sz/2-.006,hh-.008) if i%2 else (gl/2-.006,sz-.006,hh-.008)),O,.016,.005)
-            else: ciosana(bm,p+Vector((0,0,z+hh/2)),(gl,sz,hh-.004),O,.03,.004)
-            z+=hh
-        kon(bm,'Filar kamienny',kam if k%2 else kam2); top=z; bm=bmesh.new(); v0=[]
-        # sterczyna: cztery szczyciki i ostrosłup z żabkami
-        g=bmesh.ops.create_cone(bm,cap_ends=True,segments=4,radius1=.30,radius2=.025,depth=1.05,matrix=Matrix.Translation(p+Vector((0,0,top+.62)))@O@Matrix.Rotation(math.pi/4,4,'Z')); ciosana(bm,p+Vector((0,0,top+.06)),(.42,.42,.12),O,.02,.003)
-        for s in range(4): d=O.to_3x3()@Vector((math.cos(s*math.pi/2),math.sin(s*math.pi/2),0)); bmesh.ops.create_cone(bm,cap_ends=True,segments=3,radius1=.17,radius2=.0,depth=.3,matrix=Matrix.Translation(p+d*.17+Vector((0,0,top+.25)))@Matrix.Rotation(math.atan2(d.y,d.x),4,'Z')@Matrix.Diagonal((.45,1,1,1)))
-        for s in range(4):
-            d=O.to_3x3()@Vector((math.cos(s*math.pi/2+math.pi/4),math.sin(s*math.pi/2+math.pi/4),0))
-            for j in range(4): t=(j+.7)/5; bmesh.ops.create_icosphere(bm,subdivisions=1,radius=.034*(1.1-t*.5),matrix=Matrix.Translation(p+d*(.30*(1-t)+.03)+Vector((0,0,top+.1+1.05*t))))
-        kon(bm,'Sterczyna',kam2 if k%2 else kam); kulka(p+Vector((0,0,top+1.2)),.06,zlo); bm=bmesh.new(); bmesh.ops.create_cone(bm,cap_ends=True,segments=8,radius1=.035,radius2=0,depth=.2,matrix=Matrix.Translation(p+Vector((0,0,top+1.33)))); kon(bm,'Kwiaton',zlo)
-        # miękka osłona od środka klatki
-        bm=bmesh.new(); deska(bm,C+n*(R+.03)+Vector((0,0,1.36)),(.17,.34,1.9),O,.06,1,0,4); kon(bm,'Osłona narożnika',obic,True)
-    # 3. żelazo: profile klatki, ostrołuki z maswerkiem nad siatką; wejście między filarami 6 i 7
-    def ostroluk(a,b,z,wy,n=14):
-        # ostrołuk: pionowo u nasady, wyraźny szpic pośrodku także przy łuku niższym niż połowa rozpiętości
-        e=(b-a); w=math.radians(62); f=lambda u:wy*(.30*(1-(1-u)**4)+.70*math.sin(u*w)/math.sin(w))
-        L=[(i/n/2,f(i/n)) for i in range(n+1)]
-        return [a+e*u+Vector((0,0,z+h)) for u,h in L]+[a+e*(1-u)+Vector((0,0,z+h)) for u,h in L[:-1][::-1]]
+        n,a=rd(k); O=Matrix.Rotation(a,4,'Z'); p=C+n*(R+.40); bm=bmesh.new(); z=0; brama=k in (6,7); wys_=3.15 if brama else 2.35; sz=.74 if brama else .64
+        ciosana(bm,p+Vector((0,0,.16)),(sz+.22,sz+.22,.34),O,.05,.014); z=.33; w=0
+        while z<wys_-.05:
+            hh=min(random.uniform(.24,.33),wys_-z); q=random.uniform(.36,.62); l=sz*.985
+            if w%2: ciosana(bm,p+O.to_3x3()@Vector((0,-l/2+l*q/2,0))+Vector((0,0,z+hh/2)),(l,l*q-.012,hh-.012),O,.035,.012); ciosana(bm,p+O.to_3x3()@Vector((0,l/2-l*(1-q)/2,0))+Vector((0,0,z+hh/2)),(l,l*(1-q)-.012,hh-.012),O,.035,.012)
+            else: ciosana(bm,p+O.to_3x3()@Vector((-l/2+l*q/2,0,0))+Vector((0,0,z+hh/2)),(l*q-.012,l,hh-.012),O,.035,.012); ciosana(bm,p+O.to_3x3()@Vector((l/2-l*(1-q)/2,0,0))+Vector((0,0,z+hh/2)),(l*(1-q)-.012,l,hh-.012),O,.035,.012)
+            z+=hh; w+=1
+        ciosana(bm,p+Vector((0,0,wys_+.09)),(sz+.20,sz+.20,.2),O,.05,.01); 
+        for f in bm.faces: c=f.calc_center_median(); f.material_index=int(abs(math.floor(c.z*3.7)+math.floor(c.x*3)))%3
+        kon(bm,'Filar z głazów',[kam,kam2,kam]); top[k]=p+Vector((0,0,wys_+.19))
+        bm=bmesh.new(); deska(bm,C+n*(R+.03)+Vector((0,0,1.33)),(.17,.36,1.95),O,.06,1,0,4); kon(bm,'Osłona narożnika',obic,True)
+        if k%2==0 or brama:
+            bm=bmesh.new(); q=top[k]; [rura(bm,okrag(q+Vector((0,0,z_)),r_,22),.014,6,True) for z_,r_ in ((.05,.17),(.17,.25),(.29,.29))]
+            for j in range(12): t=j*math.pi/6; d=Vector((math.cos(t),math.sin(t),0)); rura(bm,[q+d*.15,q+d*.24+Vector((0,0,.14)),q+d*.30+Vector((0,0,.33))],.010,5)
+            kon(bm,'Misa ogniowa',zel); b2=bmesh.new()
+            for j in range(7): t=j*2.4; v=q+Vector((.10*math.cos(t),.10*math.sin(t),.07+.02*j)); walec(b2,v-Vector((.12*math.cos(t+1),.12*math.sin(t+1),0)),v+Vector((.12*math.cos(t+1),.12*math.sin(t+1),.03)),.03,8)
+            kon(b2,'Żar',mat('polano w ogniu','#1E120B',.95,0,'#FF7000',.07)); plomien(q+Vector((0,0,.1)),.62,150)
+    # 3. klatka: grube bale góra–dół, ciemna rama i siatka; nad wejściem belka z godłem
     for k in range(8):
-        a,b=[C+rd(k+j)[0]*(R+.12) for j in (0,1)]; e=(b-a).normalized(); a,b=a+e*.18,b-e*.18; bm=bmesh.new(); L=(b-a).length; we=(k==6)
-        rura(bm,ostroluk(a,b,2.42,1.28),.042,8); rura(bm,ostroluk(a+e*.13,b-e*.13,2.42,1.10),.016,6)
-        if not we:
-            for z,r in ((.38,.035),(2.42,.038)): rura(bm,[a+Vector((0,0,z)),b+Vector((0,0,z))],r,8)
-            m=(a+b)/2
-            for p,q in ((a+e*.15,m-e*.04),(m+e*.04,b-e*.15)):
-                rura(bm,ostroluk(p,q,2.44,.62),.022,6); s=(p+q)/2; o1=s+Vector((0,0,2.66)); rura(bm,okrag(o1,.13,18,(e,Vector((0,0,1)))),.012,6,True)
-                for j in range(4): d=e*math.cos(j*math.pi/2)+Vector((0,0,math.sin(j*math.pi/2))); rura(bm,okrag(o1+d*.075,.055,10,(e,Vector((0,0,1)))),.008,5,True)
-            o1=m+Vector((0,0,3.13)); rura(bm,okrag(o1,.27,28,(e,Vector((0,0,1)))),.022,6,True)
-            for j in range(6): d=e*math.cos(j*math.pi/3)+Vector((0,0,math.sin(j*math.pi/3))); rura(bm,okrag(o1+d*.15,.085,12,(e,Vector((0,0,1)))),.010,5,True)
-            for i in range(1,8): p=a.lerp(b,i/8); walec(bm,p+Vector((0,0,.38)),p+Vector((0,0,2.42)),.011,6)
-        kon(bm,'Maswerk z kutego żelaza',zel)
-    # 4. korona z żeber i żyrandol
-    bm=bmesh.new(); Zt=5.65; r0=.75
-    for k in range(8):
-        n,_=rd(k); P=[]
-        for i in range(19): t=i/18; P.append(C+n*((R+.32)*(1-t)+r0*t+.55*math.sin(math.pi*t)*(1-t))+Vector((0,0,3.42+(Zt-3.42)*math.sin(t*math.pi/2)**.9)))
-        rura(bm,P,.055,8)
-        for i in range(3,17,3): kulka(P[i]+Vector((0,0,.075)),.03,zlo,(1,1,1.4),8)
-    rura(bm,okrag(C+Vector((0,0,Zt)),r0,36),.06,8,True); rura(bm,okrag(C+Vector((0,0,Zt+.3)),r0*.55,28),.035,8,True)
-    for k in range(8): n,_=rd(k); rura(bm,[C+n*r0+Vector((0,0,Zt)),C+n*r0*.55+Vector((0,0,Zt+.3)),C+n*.05+Vector((0,0,Zt+1.0))],.025,6)
-    for r_,z_,ile in ((1.15,4.15,16),(.62,4.62,8)):
-        rura(bm,okrag(C+Vector((0,0,z_)),r_,40),.035,8,True); rura(bm,okrag(C+Vector((0,0,z_-.09)),r_,40),.014,6,True)
-        for j in range(4): a=j*math.pi/2+.4; d=Vector((math.cos(a),math.sin(a),0)); rura(bm,[C+d*r_+Vector((0,0,z_)),C+d*.3+Vector((0,0,Zt))],.009,5); rura(bm,[C-d*r_*0+Vector((0,0,z_)),C+d*r_+Vector((0,0,z_))],.016,6)
-        for j in range(ile):
-            a=j*2*math.pi/ile; p=C+Vector((math.cos(a),math.sin(a),0))*r_+Vector((0,0,z_)); walec(bm,p,p+Vector((0,0,.05)),.045,10,.055); b2=bmesh.new(); walec(b2,p+Vector((0,0,.05)),p+Vector((0,0,.19)),.022,10); kon(b2,'Świeca',mat('wosk','#E6D9B8',.5)); kulka(p+Vector((0,0,.23)),.017,mat('płomyk','#FFD890',.4,0,'#FFB049',60),(1,1,2),10)
-        for j in range(4): a=j*math.pi/2; swiatlo(C+Vector((math.cos(a)*r_,math.sin(a)*r_,z_+.3)),42,(1,.66,.34),.12)
-    kon(bm,'Korona i żyrandol',zel)
+        a,b=[C+rd(k+j)[0]*(R+.16) for j in (0,1)]; e=(b-a).normalized(); a,b=a+e*.22,b-e*.22; no=((a+b)/2-C); no.z=0; no.normalize()
+        if k==6: continue
+        bele(a-e*.10+Vector((0,0,2.18)),b+e*.10+Vector((0,0,2.18)),.105); bele(a-e*.05+Vector((0,0,.42)),b+e*.05+Vector((0,0,.42)),.085); bm=bmesh.new()
+        for i in range(1,4): p=a.lerp(b,i/4); walec(bm,p+Vector((0,0,.42)),p+Vector((0,0,2.18)),.024,10); [walec(bm,p+Vector((0,0,z_-.05)),p+Vector((0,0,z_+.05)),.12*0+.034,10) for z_ in (.56,1.98)]
+        for z_ in (.56,1.30,2.02): rura(bm,[a+Vector((0,0,z_)),b+Vector((0,0,z_))],.018,8)
+        # oplot liną na końcach bali
+        kon(bm,'Rama klatki',zel); bm=bmesh.new()
+        for p in (a+e*.05,b-e*.05):
+            for i in range(6): t=p+e*(i-2.5)*.026; rura(bm,okrag(t+Vector((0,0,2.18)),.118,14,(no,Vector((0,0,1)))),.014,6,True)
+        kon(bm,'Wiązanie liną',mat('lina','#A98A5A',.9,szum=.8,skala=120))
+    a,b=[C+rd(k)[0]*(R+.40) for k in (6,7)]; e=(b-a).normalized(); no=((a+b)/2-C); no.z=0; no.normalize(); m=(a+b)/2
+    for z_,r_ in ((2.98,.14),(2.40,.10)): bele(a-e*.25+Vector((0,0,z_)),b+e*.25+Vector((0,0,z_)),r_)
+    # godło: deska z bykiem z muralu właściciela
+    OB=Matrix.Rotation(math.atan2(e.y,e.x),4,'Z'); bm=bmesh.new(); deska(bm,m+no*.13+Vector((0,0,2.70)),(2.5,.08,.62),OB,.02); kon(bm,'Deska godła',drewno('bal ciemny',(.46,.31,.21)))
+    gd=Image.open(BAZA+'exp/tekstury/t0235.jpg').convert('RGB'); w,h=gd.size; g1=np.asarray(Image.open(T+'nadruk.png').convert('RGB').resize((1000,248))).astype(np.float32); pl=np.asarray(Image.open(BAZA+'exp/tekstury/t0063.jpg').convert('RGB').resize((1024,1024)).crop((0,0,1000,248))).astype(np.float32)*np.array([.42,.33,.27]); ms=np.clip((g1.max(2,keepdims=True)-60)/60,0,1); Image.fromarray((pl*(1-ms)+g1*ms).clip(0,255).astype('uint8')).save(T+'godlo.png')
+    bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); q=m+no*.175+Vector((0,0,2.70)); f=bm.faces.new([bm.verts.new(q+e*x+Vector((0,0,z_))) for x,z_ in ((-1.2,-.29),(1.2,-.29),(1.2,.29),(-1.2,.29))])
+    for l,u in zip(f.loops,((0,0),(1,0),(1,1),(0,1))): l[uv].uv=u
+    kon(bm,'Godło',mat('godło',r=.75,img=T+'godlo.png'))
+    for sx in (-.72,.72):
+        w0=m+e*sx; bm=bmesh.new(); rura(bm,[w0+no*.10+Vector((0,0,3.20)),w0+no*.55+Vector((0,0,3.50)),w0+no*.95+Vector((0,0,3.46)),w0+no*1.02+Vector((0,0,3.30))],.016,8); kon(bm,'Wysięgnik lampy',mat('kute żelazo','#141415',.48,.85,szum=.45,skala=70)); klosz(w0+no*1.02+Vector((0,0,3.18)),w0+no*.17+Vector((0,0,2.62)),95,105,.55)
     # 5. schody i kosze ogniowe przy wejściu
     n,a=rd(6,22.5); O=Matrix.Rotation(a,4,'Z'); ap=R*math.cos(math.radians(22.5)); bm=bmesh.new()
     for i,(z,s) in enumerate(((.20,.0),(.10,.36))):
@@ -97,17 +88,16 @@ if tryb=='po':
         rura(bm,okrag(p+Vector((0,0,h*.5)),.12,16),.012,6,True); kon(bm,'Kosz ogniowy',zel); b2=bmesh.new()
         for j in range(7): t=j*2.4; q=p+Vector((.12*math.cos(t),.12*math.sin(t),h+.08+.02*j)); walec(b2,q-Vector((.13*math.cos(t+1),.13*math.sin(t+1),0)),q+Vector((.13*math.cos(t+1),.13*math.sin(t+1),.03)),.032,8)
         kon(b2,'Żar',mat('polano w ogniu','#1E120B',.95,0,'#FF7000',.07)); plomien(p+Vector((0,0,h+.1)),.62,170)
-    for s in (-1,1): p=C+n*(ap+1.75)+O.to_3x3()@Vector((0,s*1.75,0)); kosz(Vector((p.x,p.y,ziemia(p.x,p.y))))
     # 6. chorągwie na filarach (od zewnątrz)
-    for k in (0,1,2,3,4,5,6,7):
-        n,a=rd(k); O=Matrix.Rotation(a,4,'Z').to_3x3(); p=C+n*(R+.34+.40); bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); G=[]
+    for k in range(8):
+        n,a=rd(k); O=Matrix.Rotation(a,4,'Z').to_3x3(); p=C+n*(R+.40+(.47 if k in (6,7) else .42)); H0=2.72 if k in (6,7) else 2.02; DL=1.75 if k in (6,7) else 1.25; SZ=.30 if k in (6,7) else .26; bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); G=[]
         for j in range(29):
-            t=j/28; zz=2.62-1.62*t; G.append([bm.verts.new(p+O@Vector((.03*math.sin(t*5+k)*t+.012*math.sin(i*1.2+t*4),-.27+.54*i/10,0))+Vector((0,0,zz-(.0 if t<1 else .16*(1-abs(i/10*2-1)))))) for i in range(11)])
+            t=j/28; zz=H0-DL*t; G.append([bm.verts.new(p+O@Vector((.03*math.sin(t*5+k)*t+.012*math.sin(i*1.2+t*4),-SZ+2*SZ*i/10,0))+Vector((0,0,zz-(.0 if t<1 else .16*(1-abs(i/10*2-1)))))) for i in range(11)])
         for j in range(28):
             for i in range(10):
                 f=bm.faces.new((G[j][i],G[j][i+1],G[j+1][i+1],G[j+1][i])); f.smooth=True
                 for l,(jj,ii) in zip(f.loops,((j,i),(j,i+1),(j+1,i+1),(j+1,i))): l[uv].uv=(ii/10,1-jj/28)
-        kon(bm,'Chorągiew',mat('chorągiew',r=.9,img=T+'choragiew.png',szum=.7,skala=240,sheen=.3),True); bm=bmesh.new(); q=Vector((0,0,2.63)); walec(bm,p+O@Vector((0,-.33,0))+q,p+O@Vector((0,.33,0))+q,.016,8); walec(bm,p-n*.14+q,p+q,.014,8); kon(bm,'Drążek chorągwi',zel); [kulka(p+O@Vector((0,s*.34,0))+q,.028,zlo,seg=10) for s in (-1,1)]
+        kon(bm,'Chorągiew',mat('chorągiew',r=.9,img=T+'choragiew.png',szum=.7,skala=240,sheen=.3),True); bm=bmesh.new(); q=Vector((0,0,H0+.01)); walec(bm,p+O@Vector((0,-.33,0))+q,p+O@Vector((0,.33,0))+q,.016,8); walec(bm,p-n*.14+q,p+q,.014,8); kon(bm,'Drążek chorągwi',zel); [kulka(p+O@Vector((0,s*.34,0))+q,.028,zlo,seg=10) for s in (-1,1)]
     # 7. bruk dookoła i ławy z dębu na kamiennych nogach
     def wolno(p): d=p-C; return (d.length>R+.95)
     bm=[bmesh.new() for _ in range(3)]; r=R+1.02
@@ -127,6 +117,7 @@ if tryb=='po':
         n,a=rd(k,22.5); O=Matrix.Rotation(a,4,'Z'); p=C+n*(R*.924+2.35); z=ziemia(p.x,p.y); bm=bmesh.new()
         for s in (-1,1): ciosana(bm,p+O.to_3x3()@Vector((0,s*.95,0))+Vector((0,0,z+.19)),(.36,.24,.38),O,.03,.008)
         kon(bm,'Noga ławy',kam); bm=bmesh.new(); [deska(bm,p+O.to_3x3()@Vector((dx,0,0))+Vector((0,0,z+.42)),(.19,2.5,.075),O,.014) for dx in (-.1,.1)]; kon(bm,'Ława dębowa',dab)
+    for k in (0,2,4,5): n,_=rd(k); q=C+n*(R+2.05); maszt(q,C,5.3,1500,.5,2,.95,80)
     # 8. zieleń dookoła bruku i trawa w szczelinach
     def sz(x,y):
         d=math.hypot(x-C.x,y-C.y); g=noise.noise(Vector((x*.3,y*.3,9)))*.5+.5; a_=math.degrees(math.atan2(y-C.y,x-C.x))
@@ -138,9 +129,10 @@ if tryb=='po':
     for _ in range(26):
         t=random.uniform(0,6.28); d=R+3.1+random.uniform(0,2.5); q=C+Vector((math.cos(t)*d,math.sin(t)*d,0)); o=dodaj('Kamień',random.choice(S)); s=random.uniform(.14,.42); o.location=(q.x,q.y,ziemia(q.x,q.y)+.02); o.rotation_euler=(0,0,t*3); o.scale=(s,s*.8,s*.6)
     bpy.ops.wm.save_as_mainfile(filepath=BAZA+'premium_oktagon.blend',compress=True)
-KAM={'glowny':((9.4,-17.6,2.15),(-.3,-5.2,1.95),52),'blisko':((3.9,-14.2,1.55),(-.2,-5,2.3),58)}
+KAM={'glowny':((9.4,-17.6,2.15),(-.3,-5.2,1.95),52),'blisko':((3.9,-14.2,1.55),(-.1,-5,1.75),58)}
 if tryb=='po':
     if 'wieczor' in sys.argv: slonce(-150,5,1.1,(1,.50,.26),1.8); niebo(.085); eks=2.15; bg=next(n for n in sc.world.node_tree.nodes if n.type=='BACKGROUND'); nt=sc.world.node_tree; mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs['Factor'].default_value=1; mx.inputs[7].default_value=(.55,.72,1.15,1); nt.links.new(bg.inputs['Color'].links[0].from_socket,mx.inputs[6]); nt.links.new(mx.outputs[2],bg.inputs['Color'])
+    elif 'noc' in sys.argv: slonce(-150,20,.10,(.55,.70,1.0),1.8); niebo(.012); eks=1.0; bg=next(n for n in sc.world.node_tree.nodes if n.type=='BACKGROUND'); nt=sc.world.node_tree; mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs['Factor'].default_value=1; mx.inputs[7].default_value=(.30,.48,1.0,1); nt.links.new(bg.inputs['Color'].links[0].from_socket,mx.inputs[6]); nt.links.new(mx.outputs[2],bg.inputs['Color'])
     else: slonce(-120,24,4.0,(1,.84,.64)); eks=.3
 else: eks=None
-for w_ in widoki: render(BAZA+f"v/ok_{tryb}_{w_}{'_wieczor' if 'wieczor' in sys.argv else ''}.jpg",*KAM[w_],szer,spp,.56,eks)
+for w_ in widoki: render(BAZA+f"v/ok_{tryb}_{w_}{'_wieczor' if 'wieczor' in sys.argv else '_noc' if 'noc' in sys.argv else ''}.jpg",*KAM[w_],szer,spp,.56,eks)
