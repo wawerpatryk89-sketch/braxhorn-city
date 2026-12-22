@@ -13,7 +13,7 @@ def posciel(x,y,kat):
         yy=-.93+1.30*j/18; G.append([bm.verts.new(O@Vector((xx,yy,zz+.006*noise.noise(Vector((xx*5+x,yy*5,2)))))) for xx,zz in ((-.475,ZF+.36),(-.47,ZF+.56),(-.44,ZF+.625),(-.22,ZF+.635),(0,ZF+.64),(.22,ZF+.635),(.44,ZF+.625),(.47,ZF+.56),(.475,ZF+.36))])
     for a,b in zip(G,G[1:]):
         for c in range(8): bm.faces.new((a[c],a[c+1],b[c+1],b[c])).smooth=True
-    kon(bm,'Koc',mat('koc zielony','#26382A',.96,szum=.9,skala=200,sheen=.3),True); bm=bmesh.new(); [deska(bm,O@Vector((0,-.25,ZF+.648)),q,R3,.002) for q in ((.09,.30,.006),(.30,.09,.006))]; kon(bm,'Krzyż',mat('płótno białe'))
+    kon(bm,'Koc',mat('koc zielony','#26382A',.96,szum=.9,skala=200,sheen=.3),True); bm=bmesh.new(); [deska(bm,O@Vector((0,-.25,ZF+.648)),q,R3,.002) for q in ((.09,.30,.006),(.30,.09,.0075))]; kon(bm,'Krzyż',mat('płótno białe'))
 def sloje(x,y,z,n,krok,kat=0):
     e=Vector((math.cos(kat),math.sin(kat),0)); sz_=mat('szkło bursztynowe','#4A2208',.08); zi=mat('szkło zielone','#1B3322',.08)
     for i in range(n): p=Vector((x,y,z))+e*krok*i; r=random.uniform(.035,.055); h=random.uniform(.10,.19); S.tocz(p,[(r*.9,0),(r,.012),(r,h*.70),(r*.55,h*.86),(r*.5,h),(r*.62,h+.004),(r*.62,h+.03),(.006,h+.034)],random.choice((sz_,zi,mat('emalia kubek','#D8D2C2',.3,szum=.1,skala=40))),18); 
@@ -21,7 +21,7 @@ def sloje(x,y,z,n,krok,kat=0):
 def medyczny(noc_=False):
     m=S.m_; czysc(('Punkt medyczny',),-30,-20,-89.5,-81); X0,X1,Y0,Y1=-29.2,-20.8,-88.0,-81.9; ok=[(1.0,2.5,1.3,2.35)]
     chata(X0,X1,Y0,Y1,2.95,5.0,-25,1.05,[(1.0,2.5,1.3,2.35),(5.95,7.45,1.3,2.35)],[(2.3,3.9,1.3,2.35)],[(1.2,2.6,1.4,2.35),(5.8,7.2,1.4,2.35)],noc_,szyld='PUNKT MEDYCZNY',kolor=(.13,.24,.15))
-    s=(-23.0,Y0-1.62,2.70); bm=bmesh.new(); deska(bm,(-22.55,Y0-1.60,2.70),(.62,.06,.62),None,.02); kon(bm,'Tabliczka krzyża',mat('emalia zielona','#1C5A36',.35,szum=.1,skala=40)); bm=bmesh.new(); [deska(bm,(-22.55,Y0-1.637,2.70),q,None,.006) for q in ((.13,.012,.42),(.42,.012,.13))]; kon(bm,'Biały krzyż',mat('emalia biała','#E4E0D4',.35,szum=.1,skala=40))
+    s=(-23.0,Y0-1.62,2.70); bm=bmesh.new(); deska(bm,(-22.55,Y0-1.60,2.70),(.62,.06,.62),None,.02); kon(bm,'Tabliczka krzyża',mat('emalia zielona','#1C5A36',.35,szum=.1,skala=40)); bm=bmesh.new(); [deska(bm,(-22.55,Y0-1.637,2.70),q,None,.006) for q in ((.13,.012,.42),(.42,.0135,.13))]; kon(bm,'Biały krzyż',mat('emalia biała','#E4E0D4',.35,szum=.1,skala=40))
     [posciel(x,Y1-1.25,0) for x in (-27.9,-25.0,-22.1)]
     for x in (-26.45,-23.55):   # parawany z płótna
         bm=bmesh.new(); G=[[bm.verts.new((x+.05*math.sin(j*1.35),Y1-.35-2.0*j/26,z)) for z in np.linspace(.30,2.05,8)] for j in range(27)]

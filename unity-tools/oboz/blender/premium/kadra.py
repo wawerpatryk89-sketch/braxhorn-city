@@ -1,0 +1,75 @@
+"""Dom kadry (biuro trenera + pokój kierowcy) i strażówka ochrony przy bramie."""
+import sys; sys.path.insert(0,'/home/claude/blend/premium')
+from chata import *
+from PIL import Image,ImageDraw,ImageFont
+DOM=(-30.3,-98.0,math.pi/2); STRAZ=(15.4,-109.95,0)
+def stolik(x,y,w,g,h=.80):
+    m=S.m_; bm=bmesh.new(); ciosana(bm,(x,y,ZF+h-.035),(w,g,.07),None,.018,.005); kon(bm,'Blat',drewno('blat karczmy',(.58,.41,.28))); [bele((x+a*(w/2-.10),y+b*(g/2-.09),ZF),(x+a*(w/2-.10),y+b*(g/2-.09),ZF+h-.05),.045) for a in (-1,1) for b in (-1,1)]
+def krzeslo(x,y,kat):
+    m=S.m_; O=Matrix.Translation((x,y,ZF))@Matrix.Rotation(kat,4,'Z'); R3=O.to_3x3().to_4x4(); [bele(O@Vector((a*.19,b*.19,0)),O@Vector((a*.19,b*.19,.46 if b<0 else 1.02)),.027) for a in (-1,1) for b in (-1,1)]; bm=bmesh.new(); deska(bm,O@Vector((0,0,.455)),(.46,.46,.04),R3,.010); [deska(bm,O@Vector((0,.19,q)),(.36,.028,.10),R3,.008) for q in (.68,.88)]; kon(bm,'Krzesło',m['sied']); bm=bmesh.new(); deska(bm,O@Vector((0,-.01,.485)),(.40,.40,.045),R3,.02,seg=4); kon(bm,'Obicie krzesła',m['sk'],True)
+def kartka(p,kat,w,h,plik,rob):
+    q=T+plik
+    if not os.path.exists(q): im=Image.new('RGB',(512,int(512*h/w)),(214,202,172)); rob(ImageDraw.Draw(im),im.size); a=np.asarray(im).astype(np.float32); a*=np.random.uniform(.95,1.03,a.shape[:2]+(1,)); Image.fromarray(a.clip(0,255).astype('uint8')).save(q)
+    O=Matrix.Translation(p)@Matrix.Rotation(kat,4,'Z'); bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); f=bm.faces.new([bm.verts.new(O@Vector(v)) for v in ((-w/2,0,-h/2),(w/2,0,-h/2),(w/2,0,h/2),(-w/2,0,h/2))]); [setattr(l[uv],'uv',u) for l,u in zip(f.loops,((0,0),(1,0),(1,1),(0,1)))]; kon(bm,'Kartka',mat('kartka '+plik,r=.92,img=q)); [kulka(O@Vector((s*w*.42,-.008,h*.44)),.009,S.m_['mosi'],seg=8) for s in (-1,1)]
+FT=lambda r:ImageFont.truetype(F,r)
+def plan_t(d,wh):
+    d.text((24,16),'PLAN TYGODNIA',font=FT(40),fill=(60,20,16))
+    for i,t in enumerate(('PN','WT','ŚR','CZ','PT','SO','ND')): y=84+i*(wh[1]-100)//7; d.text((24,y),t,font=FT(30),fill=(30,26,24)); [d.rectangle((110+j*96,y+4,190+j*96,y+34),outline=(90,70,50),width=3,fill=(176,120,70) if (i*3+j*5)%7<3 else None) for j in range(4)]
+def ring_t(d,wh):
+    d.rectangle((60,60,452,wh[1]-60),outline=(60,20,16),width=7); d.rectangle((90,90,422,wh[1]-90),outline=(90,70,50),width=3); [d.ellipse((x-22,y-22,x+22,y+22),outline=c,width=6) for x,y,c in ((190,200,(150,30,24)),(330,280,(30,50,110)))]; d.line((210,215,300,265),fill=(40,34,30),width=5); d.arc((150,150,390,340),200,330,fill=(40,34,30),width=5); d.text((70,12),'USTAWIENIE',font=FT(32),fill=(60,20,16))
+def trasa(d,wh):
+    d.text((24,14),'TRASA: MIASTO – OBÓZ',font=FT(30),fill=(60,20,16)); P=[(50,wh[1]-50),(120,wh[1]-110),(180,wh[1]-90),(250,wh[1]//2+40),(330,wh[1]//2+60),(380,wh[1]//2-40),(450,100)]; d.line(P,fill=(150,30,24),width=8); [d.ellipse((x-9,y-9,x+9,y+9),fill=(40,34,30)) for x,y in P]; [d.polygon([(x,y),(x+26,y-46),(x+52,y)],outline=(70,90,60),width=4) for x,y in ((60,170),(110,150),(300,190),(400,wh[1]-70),(260,wh[1]-40))]
+def medale(x,y,z,n,kat):
+    e=Vector((math.cos(kat),math.sin(kat),0)); no=Vector((e.y,-e.x,0)); met=[mat('złoto','#D6A02C',.28,1,szum=.15,skala=50),mat('srebro','#B9BBBE',.30,1,szum=.15,skala=50),mat('brąz','#A35F2C',.34,1,szum=.15,skala=50)]
+    for i in range(n): p=Vector((x,y,z))+e*.13*i; bm=bmesh.new(); [deska(bm,p+e*s*.014+Vector((0,0,-.10)),(.022,.004,.20),Matrix.Rotation(kat,4,'Z')@Matrix.Rotation(s*.10,4,'Y'),.001,seg=1) for s in (-1,1)]; kon(bm,'Wstążka',(S.m_['skc'],S.m_['bordo'])[i%2]); bm=bmesh.new(); walec(bm,p+Vector((0,0,-.235))-no*.004,p+Vector((0,0,-.235))+no*.008,.040,24); kon(bm,'Medal',met[i%3])
+def wieszak(x,y,kat,rzeczy):
+    m=S.m_; O=Matrix.Translation((x,y,ZF+1.72))@Matrix.Rotation(kat,4,'Z'); R3=O.to_3x3().to_4x4(); bm=bmesh.new(); deska(bm,O@Vector((0,0,0)),(1.2,.035,.13),R3,.01); kon(bm,'Deska wieszaka',m['des'])
+    for i,ma in enumerate(rzeczy):
+        u=-.42+.42*i; bele(O@Vector((u,0,0)),O@Vector((u,-.12,.03)),.014,ma=m['jasny'])
+        if ma: bm=bmesh.new(); G=[[bm.verts.new(O@Vector((u+math.sin(a)*w*(1+.10*math.sin(a*6+i)),-.09-.055*math.cos(a)*(w/.17),z))) for a in np.linspace(0,2*math.pi,23)[:-1]] for z,w in ((.0,.03),(-.05,.10),(-.12,.17),(-.35,.175),(-.70,.19),(-.92,.20))]; [setattr(bm.faces.new((a[j],a[(j+1)%22],b[(j+1)%22],b[j])),'smooth',True) for a,b in zip(G,G[1:]) for j in range(22)]; kon(bm,'Kurtka',ma,True)
+def dom_kadry(noc_=False):
+    m=S.m_; k=bibl.kol; st=set(k.objects); X0,X1,Y0,Y1=-4.5,4.5,-3.0,3.0; mx=.35; DX,DK=-1.55,2.70
+    chata(X0,X1,Y0,Y1,2.95,4.95,DX,1.0,[(.55,1.95,1.3,2.35),(5.15,6.25,1.3,2.35)],[(1.6,3.0,1.3,2.35)],[(1.6,3.0,1.3,2.35),(6.3,7.5,1.3,2.35)],noc_,szyld='BIURO TRENERA',drugie=DK,szyld2='KIEROWCA',kolor=(.42,.20,.12)); hal=[drewno('bal hali',(.66,.46,.31)),przekroj()]; sciana_bali((mx,Y0+.1),(mx,Y1-.1),.12,2.95,.11,wyst=0,ma=hal); szczyt=bmesh.new(); [deska(szczyt,(mx,-2.9+.29*(i+.5),(2.95+4.6)/2),(.05,.284,1.7),None,.006) for i in range(20)]; kon(szczyt,'Ścianka szczytu',m['des'])
+    # biuro trenera
+    stolik(-2.55,.55,1.9,.86); krzeslo(-2.55,1.30,math.pi); [krzeslo(x,-.35,.1*(1 if x<-2.5 else -1)) for x in (-3.0,-2.1)]; lampa_naft((-1.80,.75,ZF+.80),13); z=ZF+.802; bm=bmesh.new(); [deska(bm,(-2.55+.03*i,.62-.02*i,z+.004*i),(.42,.30,.004),Matrix.Rotation(.07*i-.1,4,'Z'),.001,seg=1) for i in range(5)]; kon(bm,'Papiery',mat('papier','#D6CBAE',.9)); bm=bmesh.new(); deska(bm,(-3.15,.60,z+.03),(.26,.34,.055),Matrix.Rotation(.25,4,'Z'),.008); kon(bm,'Dziennik treningów',m['skc'],True); S.tocz((-3.32,.28,z),[(.032,0),(.038,.006),(.038,.082),(.034,.086)],mat('emalia kubek','#D8D2C2',.3,szum=.1,skala=40),20); bm=bmesh.new(); walec(bm,(-2.05,.35,z),(-2.05,.35,z+.018),.032,26); walec(bm,(-2.05,.385,z+.009),(-2.05,.405,z+.009),.007,8); kon(bm,'Stoper',m['mosi']); bm=bmesh.new(); walec(bm,(-2.35,.22,z+.014),(-2.31,.25,z+.014),.013,12); rura(bm,okrag((-2.45,.20,z+.006),.07,24),.003,5,True); kon(bm,'Gwizdek',m['mosi'])
+    lozko(-3.82,-1.85+.35,0,m['bordo']) if False else lozko(-3.35,2.30,math.pi/2,m['bordo']); y=Y1-.17
+    bm=bmesh.new(); [deska(bm,(mx-.17,-1.05,ZF+1.10+.25*i),(.05,2.5,.243),None,.008) for i in range(5)]; kon(bm,'Tablica treningów',m['des']); bm=bmesh.new(); [deska(bm,(mx-.20,-1.05+s*1.22,ZF+1.6),(.05,.08,1.34),None,.008) for s in (-1,1)]; [deska(bm,(mx-.20,-1.05,ZF+1.6+s*.65),(.05,2.52,.08),None,.008) for s in (-1,1)]; kon(bm,'Rama tablicy',m['bal'][0]); kartka((mx-.205,-1.70,ZF+1.62),-math.pi/2,.80,1.0,'plan_tygodnia.png',plan_t); kartka((mx-.205,-.62,ZF+1.66),-math.pi/2,.78,.78,'ustawienie.png',ring_t); napis('BRAXHORN',(mx-.205,-.62,ZF+1.15),(math.pi/2,0,-math.pi/2),.20,m['krem'],.004,ANT)
+    for q in (ZF+1.50,ZF+1.98): bm=bmesh.new(); deska(bm,(mx-.27,1.55,q),(.30,1.9,.04),None,.008); [deska(bm,(mx-.20,1.55+s*.75,q-.09),(.16,.05,.14),None,.008) for s in (-1,1)]; kon(bm,'Półka trenera',m['des'])
+    zl=mat('złoto','#D6A02C',.28,1,szum=.15,skala=50)
+    for i,(h,r) in enumerate(((.30,.075),(.38,.09),(.26,.07),(.33,.08))): S.tocz((mx-.28,.85+.44*i,ZF+2.0),[(r*.75,0),(r*.75,h*.10),(r*.25,h*.16),(r*.18,h*.42),(r*.6,h*.52),(r,h*.80),(r*1.06,h),(r*.98,h)],zl if i%2==0 else mat('srebro','#B9BBBE',.30,1,szum=.15,skala=50),26)
+    x=.72
+    for i in range(17): g=random.uniform(.028,.05); h=random.uniform(.20,.27); bm=bmesh.new(); deska(bm,(mx-.27,x+g/2,ZF+1.52+h/2),(.19,g-.003,h),None,.004); kon(bm,'Książka',(m['skc'],m['sk'],m['skz'],mat('koc zielony','#26382A',.96,szum=.9,skala=200,sheen=.3),mat('len','#B7A888',.97,szum=.9,skala=260))[random.randrange(5)]); x+=g
+    [S.pilka((mx-.28,2.0+.24*i,ZF+1.52+.095),.095,(m['skc'],m['skz'])[i]) for i in range(2)]; medale(X0+.20,-2.55,ZF+1.95,7,math.pi/2) if False else medale(-4.28,-.95,ZF+2.0,1,math.pi/2) if False else None
+    piecyk(-3.9,-2.25 if False else -.95,zr=5.0); bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); f=bm.faces.new([bm.verts.new(v) for v in ((-3.5,-2.2,ZF+.006),(-.4,-2.2,ZF+.006),(-.4,.0,ZF+.006),(-3.5,.0,ZF+.006))]); [setattr(l[uv],'uv',u) for l,u in zip(f.loops,((0,0),(1,0),(1,1),(0,1)))]; kon(bm,'Dywan',mat('dywan',r=.97,img=T+'dywan.png',szum=1,skala=240)); glowa_byka((-1.35,Y1-.55,2.28),(0,-1,-.03),.72); wieszak(-.55,Y1-.16,0,(m['bordo'],mat('dres trenera','#23262B',.9,szum=.6,skala=220),None)); S.worek((-4.05,1.0,ZF+.13),1.4,.7); 
+    # pokój kierowcy
+    lozko(3.35,2.32,math.pi/2,mat('koc zielony','#26382A',.96,szum=.9,skala=200,sheen=.3)); stolik(1.05,-.55,.75,1.15,.78); krzeslo(1.75,-.45,-math.pi/2-.15 if False else math.pi/2+.0); lampa_naft((.90,-.85,ZF+.78),12); S.tocz((1.12,-.35,ZF+.78),[(.032,0),(.038,.006),(.038,.082),(.034,.086)],mat('emalia kubek'),20); kartka((mx+.155,-.55,ZF+1.62),math.pi/2,.95,.75,'trasa.png',trasa); piecyk(3.95,-.55,zr=4.7); wieszak(1.35,Y1-.16,0,(mat('szara koszula','#6E6F70',.9,szum=.6,skala=230),mat('dres trenera'),None))
+    O=Matrix.Translation((X1-.17,.9 if False else 1.0,2.62)); bm=bmesh.new(); rura(bm,okrag((mx+.17,1.15,ZF+1.78),.24,40,(Vector((0,1,0)),Vector((0,0,1)))),.017,10,True); [rura(bm,[(mx+.17,1.15,ZF+1.78),(mx+.17,1.15+.23*math.cos(a),ZF+1.78+.23*math.sin(a))],.014,7) for a in (math.pi/2,math.pi*7/6,-math.pi/6)]; walec(bm,(mx+.13,1.15,ZF+1.78),(mx+.21,1.15,ZF+1.78),.05,20); kon(bm,'Kierownica na ścianie',m['skz'],True)
+    bm=bmesh.new(); deska(bm,(2.0,2.62,ZF+.17),(.62,.24,.34),None,.03,seg=3); kon(bm,'Walizka',m['sk'],True); bm=bmesh.new(); [deska(bm,(2.0+s*.17,2.62,ZF+.17),(.035,.248,.348),None,.004) for s in (-1,1)]; rura(bm,[(1.90,2.62,ZF+.34),(1.92,2.62,ZF+.39),(2.08,2.62,ZF+.39),(2.10,2.62,ZF+.34)],.010,7); kon(bm,'Pasy walizki',m['skz'])
+    bm=bmesh.new(); deska(bm,(1.20,-.95 if False else -.93,ZF+.78+.055),(.13,.34,.085),None,.02,seg=3); kon(bm,'Drewniany autobus',mat('farba morska','#1F6B66',.5,szum=.2,skala=60)); [kulka((1.20+a*.062,-.93+b*.10,ZF+.78+.022),.022,m['skz'],(.5,1,1),12) for a in (-1,1) for b in (-1,1)]; bm=bmesh.new(); [deska(bm,(1.20+a*.066,-1.04+.055*i,ZF+.78+.073),(.004,.042,.028),None,.001,seg=1) for a in (-1,1) for i in range(5)]; kon(bm,'Okna autobusu',mat('emalia biała','#E4E0D4',.35,szum=.1,skala=40))
+    for q,mo in (((-2.5,.3),54),((-1.6,-1.7),30),((2.6,.2),46)): bm=bmesh.new(); rura(bm,[(*q,3.0),(*q,2.45)],.007,6); kon(bm,'Zawieszenie',m['zel']); klosz((*q,2.34),(*q,.8),mo,116,.48)
+    wt=drewno('poręcz gładka',(.95,.70,.46)); [bele((x,Y0-.62,.50),(x+1.7,Y0-.62,.50),.10,ma=[m['sied'],przekroj()]) for x in ()]; przestaw([o for o in k.objects if o not in st],(DOM[0],DOM[1],0),DOM[2])
+def strazowka(noc_=False):
+    m=S.m_; k=bibl.kol; st=set(k.objects); X0,X1,Y0,Y1=-2.25,2.25,-1.35,2.15
+    chata(X0,X1,Y0,Y1,2.85,4.30,-1.05,.95,[(2.35,4.05,1.05,2.2)],[(1.2,2.3,1.35,2.3)],[],noc_,ganek=1.15,szyld='OCHRONA',kolor=(.20,.22,.20))
+    for z in (0,1.12): lozko(1.15,1.62,math.pi/2,(m['bordo'],mat('koc zielony','#26382A',.96,szum=.9,skala=200,sheen=.3))[z>0],z)
+    [bele((1.15+a*.98,1.62+b*.46,ZF),(1.15+a*.98,1.62+b*.46,2.42),.058) for a in (-1,1) for b in (-1,1)]; [bele((.02,1.14,.4+.32*i),(.38,1.14,.4+.32*i),.018,ma=m['jasny']) for i in range(5)]; [bele((x,1.14,ZF),(x,1.14,2.25),.026,ma=m['jasny']) for x in (.02,.38)]
+    bm=bmesh.new(); ciosana(bm,(.95,Y0+.52,ZF+.80),(1.9,.62,.065),None,.018,.005); kon(bm,'Pulpit strażnika',drewno('blat karczmy',(.58,.41,.28))); [bele((.95+a*.80,Y0+.52+b*.20,ZF),(.95+a*.80,Y0+.52+b*.20,ZF+.78),.042) for a in (-1,1) for b in (-1,1)]; [krzeslo(x,Y0+1.10,math.pi+(.15 if x<1 else -.12) if False else 0 if False else math.pi*0) for x in (.55,1.40)]; z=ZF+.834; bm=bmesh.new(); [deska(bm,(.95+s*.155,Y0+.50,z+.012),(.30,.40,.018),Matrix.Rotation(s*.05,4,'Y'),.003) for s in (-1,1)]; kon(bm,'Księga wejść',mat('papier','#D6CBAE',.9)); [napis('· · · · · ·',(.95+s*.155,Y0+.62-.05*i,z+.024),(0,0,0),.05,m['wyp'],.0004) for s in (-1,1) for i in range(5)]; lampa_naft((1.65,Y0+.42,z-.002),13); S.tocz((.30,Y0+.46,z),[(.032,0),(.038,.006),(.038,.082),(.034,.086)],mat('emalia kubek','#D8D2C2',.3,szum=.1,skala=40),20); lampa_naft((.45,Y0+.72,z-.002),0)
+    piecyk(-1.72,1.50,zr=4.4); wieszak(X0+.17,.15,math.pi/2,(m['skz'],m['skz'],None)); bm=bmesh.new(); deska(bm,(-.35,Y1-.17,1.75),(.62,.06,.50),None,.012); kon(bm,'Szafka na klucze',m['des']); bm=bmesh.new()
+    for i in range(8): px,pz=-.56+.14*(i%4),1.86-.20*(i//4); rura(bm,okrag((px,Y1-.215,pz),.018,12,(Vector((1,0,0)),Vector((0,0,1)))),.004,5,True); rura(bm,[(px,Y1-.215,pz-.018),(px,Y1-.215,pz-.085)],.004,5); deska(bm,(px+.010,Y1-.215,pz-.078),(.020,.004,.014),None,.001,seg=1)
+    kon(bm,'Klucze',m['mosi']); q=(.2,.3); bm=bmesh.new(); rura(bm,[(*q,2.75),(*q,2.42)],.007,6); kon(bm,'Zawieszenie',m['zel']); klosz((*q,2.32),(*q,.8),44,118,.46); S.beczka(1.75,Y0-.45,.24,.66); przestaw([o for o in k.objects if o not in st],(STRAZ[0],STRAZ[1],0),STRAZ[2])
+def buduj(noc_=False):
+    S.materialy(); dom_kadry(noc_); strazowka(noc_); bm=bmesh.new(); kam=S.m_['kam']
+    for (ax,ay),(bx,by) in (((DOM[0]+4.6,DOM[1]-1.55),(-19.4,-99.4)),((DOM[0]+4.6,DOM[1]+2.7),(-19.4,-96.2)),((STRAZ[0]-1.05,STRAZ[1]-2.75),(11.0,-108.6 if False else -112.2))):
+        a,b=Vector((ax,ay)),Vector((bx,by)); L=(b-a).length; e=(b-a)/L; u=Vector((-e.y,e.x)); s=0
+        while s<L: d=random.uniform(.42,.58); [ciosana(bm,(*(a+e*(s+d/2)+u*(t*.36+random.uniform(-.03,.03))),.01+random.uniform(-.006,.006)),(d-.05,.66,.09),Matrix.Rotation(math.atan2(e.y,e.x)+random.uniform(-.06,.06),4,'Z'),.05,.02) for t in (-1,1)]; s+=d
+    for f in bm.faces: c=f.calc_center_median(); f.material_index=int(abs(math.floor(c.x*2.3)+math.floor(c.y*2.1)))%3
+    kon(bm,'Dojście z płaskich kamieni',kam); trawa_wokol([(-34.0,-25.2,-103.0,-93.0),(12.6,18.2,-113.3,-107.4),(-25.3,-19,-100.4,-95.2)],22000,(-42,24,-116,-88),517)
+if __name__=='__main__':
+    szer,spp,widoki=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3].split(','); pora=sys.argv[4] if len(sys.argv)>4 else 'dzien'; t0=time.time(); otworz(BAZA+'oboz.blend','PREMIUM · dom kadry i strażówka'); buduj(pora=='noc'); print('budowa',round(time.time()-t0),'s',flush=True); bpy.ops.wm.save_as_mainfile(filepath=BAZA+'premium_kadra.blend',compress=True)
+    G=Matrix.Translation((DOM[0],DOM[1],0))@Matrix.Rotation(DOM[2],4,'Z'); H=Matrix.Translation((STRAZ[0],STRAZ[1],0)); g=lambda M_,p:tuple(M_@Vector(p))
+    KAM={'dom':(g(G,(4.6,-10.6,1.95)),g(G,(-.2,-3.2,1.9)),58),'trener':(g(G,(-.35,-2.55,1.85)),g(G,(-2.7,1.2,1.0)),84),'kierowca':(g(G,(2.1,-2.6,1.85)),g(G,(2.6,1.4,1.0)),84),'straz':(g(H,(-5.2,-8.4,1.9)),g(H,(.1,-.9,1.7)),52),'straz_srodek':(g(H,(-1.85,-1.0,1.85)),g(H,(.75,1.05,1.0)),92)}
+    if pora=='noc': noc(1.0); e=.9
+    else: slonce(-40,32,3.6,(1,.86,.68)); e=.75
+    for w in widoki:
+        if w in ('trener','kierowca','straz_srodek') and not any(o.name.startswith('dopełnienie') for o in bibl.kol.objects): pole(g(G,(-2.4,0,3.9)),24,2.6,(1,.86,.68)); pole(g(G,(2.5,0,3.9)),18,2.2,(1,.86,.68)); pole(g(H,(0,.3,3.3)),12,1.8,(1,.86,.68))
+        render(BAZA+f"v/ka_{w}{'_noc' if pora=='noc' else ''}.jpg",*KAM[w],szer,spp,.56,e if w not in ('dom','straz') else (-.15 if pora!='noc' else 1.0))

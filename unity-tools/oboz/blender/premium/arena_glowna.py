@@ -47,7 +47,7 @@ def buduj(noc_=False,zewn=True):
         while y<Y1: l=random.uniform(3.6,5.6); a,b=max(y,Y0),min(y+l,Y1); b-a>.1 and pk[random.randrange(3)].append((x+w/2,(a+b)/2,w-.006,b-a-.006)); y+=l
         x+=w
     for i in range(3): grupa('Podłoga hali',pk[i],lambda bm,p:deska(bm,(p[0],p[1],ZP-.03),(p[2],p[3],.06),None,.005,seg=1),pod[i],30)
-    cegly_kamienne((CX,CY,-.05),12.28,14.28,.66,kamM,.22,.46)
+    cegly_kamienne((CX,CY,-.05),12.28,14.28,.66,kamM,.22,.46,bez=[(41.5,46.5,Y1-.8,Y1+.8)])
     # 2. ściany z bali: brama od północy, pas okien z obu stron
     BR=(41.55,46.45); ok_b=[(1.55+3.86*i,3.35+3.86*i,2.75,4.0) for i in range(7)]
     sciana_bali((X0,Y1),(X1,Y1),.55,4.6,.15,[(BR[0]-X0,BR[1]-X0,0,3.75)],ma=sc_); sciana_bali((X0,Y0),(X1,Y0),.55,4.6,.15,ma=sc_); [sciana_bali((x,Y0),(x,Y1),.55,4.6,.15,ok_b,faza=1,ma=sc_) for x in (X0,X1)]

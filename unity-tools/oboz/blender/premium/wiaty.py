@@ -40,9 +40,9 @@ def pawilon(noc_=False):
         bele((x,43.1,5.62),(x,58.9,5.62),.17); bele((x,51,5.6),(x,51,7.55),.12); [bele((x,51+s*7.4,5.75),(x,51+s*.1,7.6),.13) for s in (-1,1)]; [bele((x,51+s*3.6,5.65),(x,51+s*.15,6.9),.085) for s in (-1,1)]
     dach(X0-.6,X1+.6,Y0-.5,Y1+.5,5.72,8.0,'gont',.5,os='x')
     for x in (X0+.92,X1-.92):   # ściany pod muralami właściciela
-        d=1 if x<0 else -1; bm=bmesh.new(); [deska(bm,(x-d*.12 if x<0 else x-d*.12,45.8+.26*i,2.95),(.07,.252,5.5),None,.010) for i in range(41)]; kon(bm,'Ściana pod muralem',m['des']); [bele((x-d*.24,y,0),(x-d*.24,y,5.7),.13) for y in (45.7,51,56.3)]
+        d=1 if x<0 else -1; bm=bmesh.new(); [deska(bm,(-20.16 if x<0 else 19.96,45.8+.26*i,2.95),(.07,.252,5.5),None,.010) for i in range(41)]; kon(bm,'Ściana pod muralem',m['des']); [bele((-20.34 if x<0 else 19.79,y,0),(-20.34 if x<0 else 19.79,y,5.7),.13) for y in (45.7,51,56.3)]
     bm=bmesh.new(); [deska(bm,(0,43.12,4.40+.262*i),(12.4-.05*(i%2),.08,.255),None,.012) for i in range(4)]; kon(bm,'Szyld pawilonu',m['des']); bm=bmesh.new(); [deska(bm,(s*4.9,43.07,4.8),(.09,.014,1.06),None,.004) for s in (-1,1)]; kon(bm,'Okucie szyldu',m['zel']); napis('BRAXHORN · OBÓZ TRENINGOWY',(0,43.07,4.78),ROT,.86,mat('litery szyldu','#D8C79C',.8,szum=.3,skala=90),.012,ANT); [klosz((x,42.0,5.05),(x*.95,43.1,4.7),60,112,.6) for x in (-4,0,4)]; bm=bmesh.new(); [rura(bm,[(x,43.2,5.2),(x,42.4,5.35),(x,42.0,5.2)],.016,8) for x in (-4,0,4)]; kon(bm,'Wysięgnik lampy',m['zel'])
-    glowa_byka((0,42.95,6.55),(0,-1,-.06),1.5)
+    [glowa_byka((x,42.80,3.55),(0,-1,-.05),.92) for x in (-2.6,2.6)]
     ring_w(-12,51,.03,math.pi/2,.0); rama_workow(9.1,14.9,49,2.55,(10.9,13.1)); rama_workow(9.1,14.9,53,2.55,(10.9,13.1)); [bele((x,49,2.72),(x,53,2.72),.12) for x in (9.1,14.9)]
     for x in (-18.2,-5.6): [lawa(x,y,math.pi/2,2.6) for y in (47.6,54.4)]
     lawa(3.2,56.6,0,3.0); S.beczka(5.2,56.9); S.beczka(-19.2,57.2); [S.pilka((6.6+.42*i,56.9,.12+.17),.17) for i in range(3)]
@@ -66,7 +66,7 @@ def buduj(noc_=False):
     S.materialy(); ring1(noc_); pawilon(noc_); worki10(noc_); trawa_wokol([(-28.8,-17.2,9.2,20.8),(-21.3,21.3,42.7,59.3),(-30,-16,-43.4,-36.6)],52000,(-36,26,-50,64),211)
 if __name__=='__main__':
     szer,spp,widoki=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3].split(','); pora=sys.argv[4] if len(sys.argv)>4 else 'dzien'; t0=time.time(); otworz(BAZA+'oboz.blend','PREMIUM · ringi i worki'); buduj(pora=='noc'); print('budowa',round(time.time()-t0),'s',flush=True); bpy.ops.wm.save_as_mainfile(filepath=BAZA+'premium_wiaty.blend',compress=True)
-    KAM={'ring1':((-31.2,6.4,2.5),(-22.8,15.2,1.35),60),'pawilon':((8.6,33.2,2.1),(-1.5,46,3.0),64),'pawilon_srodek':((1.6,45.2,2.1),(-11,52,1.9),70),'worki4':((6.6,46.0,1.9),(12.6,51.8,1.7),62),'worki10':((-31.8,-46.6,2.0),(-22.6,-40,1.6),58)}
+    KAM={'ring1':((-32.6,9.6,2.6),(-22.8,15.0,1.35),60),'pawilon':((8.6,33.2,2.1),(-1.5,46,3.0),64),'pawilon_srodek':((1.6,45.2,2.1),(-11,52,1.9),70),'worki4':((6.6,46.0,1.9),(12.6,51.8,1.7),62),'worki10':((-31.8,-46.6,2.0),(-22.6,-40,1.6),58)}
     if pora=='noc': noc(1.0); e=.9
     else: slonce(-125,32,3.6,(1,.87,.70)); e=-.1
-    for w in widoki: render(BAZA+f"v/wi_{w}{'_noc' if pora=='noc' else ''}.jpg",*KAM[w],szer,spp,.56,e+(.5 if w in ('pawilon_srodek','worki4') and pora!='noc' else 0))
+    for w in widoki: render(BAZA+f"v/wi_{w}{'_noc' if pora=='noc' else ''}.jpg",*KAM[w],szer,spp,.56,e+(1.1 if w in ('pawilon_srodek','worki4') and pora!='noc' else 0))

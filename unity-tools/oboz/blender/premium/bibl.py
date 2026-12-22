@@ -262,15 +262,19 @@ def dach(x0,x1,y0,y1,eave,ridge,rodzaj='darń',okap=.45,os='y',krokwie=True):
             for _ in range(int(peln*dl*1.6)):
                 t,y=random.random(),random.uniform(-dl/2+.1,dl/2-.1); p=P@Vector((s*peln*t*.98,y,.12)); bm=bmesh.new(); h=random.uniform(.16,.26); walec(bm,p,p+Vector((0,0,h)),.003,5); kon(bm,'Łodyga',mat('łodyga','#5F8236',.7)); kulka(p+Vector((0,0,h)),random.uniform(.013,.02),mat(*random.choice((('kwiat żółty','#E3B23A',.6),('kwiat biały','#EDE9DC',.6)))),(1,1,.55),8)
 GONT=dict(h='#6E5B48',r=.92,plamy=.6,plskala=4,szum=.7,skala=40)
-def cegly_kamienne(c,rx,ry,h,ma,wys=.19,rozm=.34,nier=.02):
-    """Blok muru z kamieni polnych (komin, piec, podmurówka)."""
+def cegly_kamienne(c,rx,ry,h,ma,wys=.19,rozm=.34,nier=.02,bez=()):
+    """Blok muru z kamieni polnych (komin, piec, podmurówka). bez: (x0,x1,y0,y1) — przerwy na drzwi."""
     bm=bmesh.new(); z=0; w=0
     while z<h-.02:
         hh=min(wys*random.uniform(.85,1.15),h-z)
         for (ax,L,odl) in (((1,0),rx*2,ry),((-1,0),rx*2,ry),((0,1),ry*2,rx),((0,-1),ry*2,rx)):
             n=max(1,round(L/rozm)); s=-L/2
             for i in range(n):
-                d=L/n; t=s+d*(i+.5)+(random.uniform(-.03,.03) if 0<i<n-1 else 0); v=Vector((ax[0],ax[1],0)); no=Vector((ax[1],-ax[0],0)); ciosana(bm,Vector(c)+v*t*(1 if w%2 else .98)+no*(odl-.07+random.uniform(-.012,.012))+Vector((0,0,z+hh/2)),(d-.014,.18,hh-.014),Matrix.Rotation(math.atan2(v.y,v.x),4,'Z'),.035,nier)
+                d=L/n; t=s+d*(i+.5)+(random.uniform(-.03,.03) if 0<i<n-1 else 0); v=Vector((ax[0],ax[1],0)); no=Vector((ax[1],-ax[0],0)); ka=[(t*(1 if w%2 else .98)-d/2,t*(1 if w%2 else .98)+d/2)]
+                for x0_,x1_,y0_,y1_ in bez:
+                    q=Vector(c)+no*odl; i_=0 if ax[0] else 1
+                    if (y0_<q.y<y1_) if i_==0 else (x0_<q.x<x1_): g_=sorted(((lo-c[i_])*ax[i_]) for lo in ((x0_,x1_) if i_==0 else (y0_,y1_))); ka=[k_ for a_,b_ in ka for k_ in ((a_,min(b_,g_[0])),(max(a_,g_[1]),b_)) if k_[1]-k_[0]>.07]
+                for a_,b_ in ka: ciosana(bm,Vector(c)+v*(a_+b_)/2+no*(odl-.07+random.uniform(-.012,.012))+Vector((0,0,z+hh/2)),(b_-a_-.014,.18,hh-.014),Matrix.Rotation(math.atan2(v.y,v.x),4,'Z'),.035,nier)
         z+=hh; w+=1
     for f in bm.faces: f.material_index=(int(abs(f.calc_center_median().x*7)+abs(f.calc_center_median().y*5)+f.calc_center_median().z*6))%len(ma) if isinstance(ma,list) else 0
     return kon(bm,'Mur z kamienia',ma)

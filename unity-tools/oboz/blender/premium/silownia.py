@@ -26,10 +26,10 @@ def buduj(noc_=False):
         bele((X0-.2,y,5.14),(-40.03,y,5.14),.20); bele((-39.97,y,5.14),(X1+.2,y,5.14),.20); wiazanie((-40,y,5.14),(1,0,0),.205,12)
     for x in (-52.4,-49.3,-46.2,-43.1,-40,-36.9,-33.8,-30.7,-27.6): bele((x,25.6,5.30),(x,42.4,5.30),.15); bele((x,34,5.3),(x,34,6.95),.105); [bele((x,34+s*7.6,5.42),(x,34+s*.1,7.0),.115) for s in (-1,1)]; [bele((x,34+s*3.8,5.35),(x,34+s*.15,6.45),.075) for s in (-1,1)]
     dach(X0-.6,X1+.6,24.9,43.1,5.40,7.35,'gont',.5,os='x')
-    bm=bmesh.new(); [deska(bm,(-26.42,29.4+.26*i,2.72),(.07,.252,5.0),None,.010) for i in range(36)]; kon(bm,'Ściana pod muralem',m['des']); [bele((-26.27,y,0),(-26.27,y,5.2),.12) for y in (29.3,34,38.7)]
+    bm=bmesh.new(); [deska(bm,(-26.42,29.4+.26*i,2.72),(.07,.252,5.0),None,.010) for i in range(36)]; kon(bm,'Ściana pod muralem',m['des']); [bele((-26.58,y,0),(-26.58,y,5.2),.12) for y in (29.3,34,38.7)]
     for o in bpy.data.objects:
         if 'SIŁOWNIA' in o.get('unity_sciezka','') and 'mural' in o['unity_sciezka']: o.matrix_world=Matrix.Translation((-.40 if False else 0,0,0))@o.matrix_world
-    bm=bmesh.new(); [deska(bm,(-40,25.72,4.12+.262*i),(11.6-.05*(i%2),.08,.255),None,.012) for i in range(3)]; kon(bm,'Szyld siłowni',m['des']); bm=bmesh.new(); [deska(bm,(-40+s*4.6,25.67,4.38),(.09,.014,.80),None,.004) for s in (-1,1)]; kon(bm,'Okucie szyldu',m['zel']); napis('BRAXHORN GYM · OBÓZ',(-40,25.67,4.37),ROT,.70,mat('litery szyldu','#D8C79C',.8,szum=.3,skala=90),.012,ANT); [klosz((x,24.6,4.72),(x,25.7,4.35),44,112,.55) for x in (-43.4,-40,-36.6)]; bm=bmesh.new(); [rura(bm,[(x,25.8,4.85),(x,25.0,5.0),(x,24.6,4.86)],.014,8) for x in (-43.4,-40,-36.6)]; kon(bm,'Wysięgnik lampy',m['zel']); glowa_byka((-40,25.5,6.25),(0,-1,-.06),1.35)
+    bm=bmesh.new(); [deska(bm,(-40,25.72,4.12+.262*i),(11.6-.05*(i%2),.08,.255),None,.012) for i in range(3)]; kon(bm,'Szyld siłowni',m['des']); bm=bmesh.new(); [deska(bm,(-40+s*4.6,25.67,4.38),(.09,.014,.80),None,.004) for s in (-1,1)]; kon(bm,'Okucie szyldu',m['zel']); napis('BRAXHORN GYM · OBÓZ',(-40,25.67,4.37),ROT,.70,mat('litery szyldu','#D8C79C',.8,szum=.3,skala=90),.012,ANT); [klosz((x,24.6,4.72),(x,25.7,4.35),44,112,.55) for x in (-43.4,-40,-36.6)]; bm=bmesh.new(); [rura(bm,[(x,25.8,4.85),(x,25.0,5.0),(x,24.6,4.86)],.014,8) for x in (-43.4,-40,-36.6)]; kon(bm,'Wysięgnik lampy',m['zel']); glowa_byka((-40,25.36,3.35),(0,-1,-.05),1.0)
     # odważniki i hantle siłaczy na dębowych podestach
     for x0,x1 in ((-46.55,-40.45),(-38.1,-33.9)): bm=bmesh.new(); [deska(bm,((x0+x1)/2,27.5-.24+.16*i,ZP+.02),(x1-x0,.152,.045),None,.008) for i in range(4)]; kon(bm,'Podest odważników',m['jas2'])
     [kettle(x,27.5,r,ZP+.043) for x,r in zip((-46,-45,-44,-43,-42,-41),(.085,.092,.10,.106,.114,.122))]; [hantla((x,27.5,ZP+.043+r),r,.12*i) for i,(x,r) in enumerate(((-37.5,.078),(-36,.090),(-34.5,.104)))]
@@ -71,4 +71,4 @@ if __name__=='__main__':
     KAM={'zewn':((-32.5,15.2,2.2),(-41.2,30,2.9),64),'srodek':((-51.6,26.2,2.15),(-39.5,35,1.0),68),'sprzet':((-36.2,33.9,1.75),(-32.2,34.2,.85),92),'wyciskanie':((-44.2,32.9,1.6),(-47.3,30.4,.9),56)}
     if pora=='noc': noc(1.0); e=.9
     else: slonce(-125,32,3.6,(1,.87,.70)); e=-.05
-    for w in widoki: render(BAZA+f"v/si_{w}{'_noc' if pora=='noc' else ''}.jpg",*KAM[w],szer,spp,.56,e+(.55 if w!='zewn' and pora!='noc' else 0))
+    for w in widoki: render(BAZA+f"v/si_{w}{'_noc' if pora=='noc' else ''}.jpg",*KAM[w],szer,spp,.56,e+(1.0 if w!='zewn' and pora!='noc' else 0))

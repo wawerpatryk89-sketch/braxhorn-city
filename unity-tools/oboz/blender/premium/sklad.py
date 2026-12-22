@@ -2,7 +2,7 @@
 import bpy,sys,os,time,re
 import numpy as np
 from mathutils import Matrix,Vector
-B='/home/claude/blend/'; CZ=['premium_oktagon','premium_sauna','premium_laznia','premium_arena_lesna','premium_tablica','premium_arena_glowna','premium_stanowiska','premium_stolowka','premium_budynki','premium_wiaty','premium_silownia','premium_brama','premium_domek']
+B='/home/claude/blend/'; CZ=['premium_oktagon','premium_sauna','premium_laznia','premium_arena_lesna','premium_tablica','premium_arena_glowna','premium_stanowiska','premium_stolowka','premium_budynki','premium_wiaty','premium_silownia','premium_brama','premium_kadra','premium_domek']
 def spis():
     bpy.context.view_layer.update(); return {o['unity_id']:np.array(o.matrix_world) for o in bpy.data.objects if 'unity_id' in o}
 def kolory():

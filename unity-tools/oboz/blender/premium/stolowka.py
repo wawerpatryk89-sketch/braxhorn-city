@@ -17,6 +17,7 @@ def buduj(noc_=False):
         if 'Kolekcja BRAXHORN • 3' in p: o.matrix_world=Matrix.Translation((.02,-.16,.42))@o.matrix_world
         if 'Kolekcja BRAXHORN • 4' in p: o.matrix_world=Matrix.Translation((.28,-.55,.15))@o.matrix_world
     # 1. podłoga, cokół, ściany z oknami, dach
+    BEZ=[(-40.66,-39.34,Y0-.7,Y0+.7),(X0+1.32,X0+2.98,Y1-.7,Y1+.7)]
     pod=[drewno(f'podłoga hali {i}',q) for i,q in enumerate(((.60,.44,.31),(.52,.38,.27),(.67,.49,.34)))]
     for xa,xb,ya,yb in ((X0,X1,Y0,Y1),(X0+.1,AX1,Y1,AY1)):
         x=xa
@@ -24,7 +25,7 @@ def buduj(noc_=False):
             w=min(random.uniform(.2,.28),xb-x); y=ya-random.uniform(0,2); bm=bmesh.new()
             while y<yb: l=random.uniform(2.4,4.2); a,b=max(y,ya),min(y+l,yb); b-a>.1 and deska(bm,(x+w/2,(a+b)/2,ZF-.03),(w-.006,b-a-.006,.06),None,.005,seg=1,mi=random.randrange(3)); y+=l
             kon(bm,'Podłoga',pod); x+=w
-    cegly_kamienne(((X0+X1)/2,(Y0+Y1)/2,-.05),(X1-X0)/2+.2,(Y1-Y0)/2+.2,.62,kam,.2,.42); cegly_kamienne(((X0+AX1)/2+.05,(Y1+AY1)/2+.1,-.05),(AX1-X0)/2+.12,(AY1-Y1)/2+.1,.55,kam,.2,.42)
+    cegly_kamienne(((X0+X1)/2,(Y0+Y1)/2,-.05),(X1-X0)/2+.2,(Y1-Y0)/2+.2,.62,kam,.2,.42,bez=BEZ); cegly_kamienne(((X0+AX1)/2+.05,(Y1+AY1)/2+.1,-.05),(AX1-X0)/2+.12,(AY1-Y1)/2+.1,.55,kam,.2,.42,bez=BEZ)
     ow=[(1.0,2.6,1.35,2.45),(6.5,8.1,1.35,2.45)]; sciana_bali((X0,Y0),(X0,Y1),.5,EA,.13,ow,faza=1,ma=hal); sciana_bali((X1,Y0),(X1,Y1),.5,EA,.13,ow,faza=1,ma=hal); sciana_bali((X0,Y0),(X1,Y0),.5,EA,.13,[(5.95,7.05,0,2.28),(1.3,2.9,1.35,2.35),(10.1,11.7,1.35,2.35)],ma=hal)
     sciana_bali((X0,Y1),(X1,Y1),.5,EA,.13,[(1.35,2.95,0,2.25),(3.35,5.45,1.05,2.15)],ma=hal)
     for y in (Y0,Y1): szczyt_bali((X0-.3,y),(X1+.3,y),EA,RI-.12,.13,ma=hal[0])
