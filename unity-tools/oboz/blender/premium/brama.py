@@ -10,8 +10,10 @@ def wieza(x,y,kat):
     for i in range(4):
         O=Matrix.Rotation(i*math.pi/2,4,'Z'); bele(O@Vector((-1.02,-1.03,.55)),O@Vector((1.0,-.98,2.95)),.06); i%2 and bele(O@Vector((1.02,-1.03,.55)),O@Vector((-1.0,-.98,2.95)),.06); bele(O@Vector((-1.35,-.97,h-.12)),O@Vector((1.35,-.97,h-.12)),.105)
         bm=bmesh.new(); [deska(bm,O@Vector((-1.12+.187*j,-1.22,h+.52)),(.17,.045,.98),O.to_3x3().to_4x4(),.010) for j in range(13)]; kon(bm,'Balustrada wieży',m['des']); bele(O@Vector((-1.3,-1.22,h+1.05)),O@Vector((1.3,-1.22,h+1.05)),.055,ma=m['jasny'])
-    bm=bmesh.new(); [deska(bm,(-1.2+.20*j,0,h),(.193,2.6,.06),None,.008) for j in range(13)]; kon(bm,'Podest wieży',m['des']); dach(-1.55,1.55,-1.55,1.55,h+2.1,h+3.0,'gont',.22,os='x'); [bele((s*.24,1.28,0),(s*.24,1.42,h+1.0),.035,ma=m['jasny']) for s in (-1,1)]; [bele((-.26,1.28+.0036*q*10,q*.33+.3),(.26,1.28+.0036*q*10,q*.33+.3),.022,ma=m['jasny']) for q in range(12)]
-    klosz((0,-1.55,h+1.75),(0,-9,0),900,64,.9); bm=bmesh.new(); rura(bm,[(0,-1.0,h+2.05),(0,-1.4,h+2.0),(0,-1.52,h+1.92)],.02,8); kon(bm,'Uchwyt reflektora',m['zel']); lampa_naft((.5,.4,h+.03),10); choragiew((0,-1.28,h-.18),0,.95,2.3); przestaw([o for o in k.objects if o not in st],(x,y,ziemia(x,y)),kat)
+    bm=bmesh.new(); [deska(bm,(-1.2+.20*j,0,h),(.193,2.6,.06),None,.008) for j in range(13)]; kon(bm,'Podest wieży',m['des']); dach(-1.55,1.55,-1.55,1.55,h+2.1,h+3.0,'gont',.22,os='x'); [bele((1.30,s*.24,0),(1.34,s*.24,h+1.0),.035,ma=m['jasny']) for s in (-1,1)]; [bele((1.30+.003*q,-.26,q*.33+.3),(1.30+.003*q,.26,q*.33+.3),.022,ma=m['jasny']) for q in range(12)]
+    klosz((0,-1.55,h+1.75),(0,-9,0),900,64,.9); bm=bmesh.new(); rura(bm,[(0,-1.0,h+2.05),(0,-1.4,h+2.0),(0,-1.52,h+1.92)],.02,8); kon(bm,'Uchwyt reflektora',m['zel']); lampa_naft((.5,.4,h+.03),10); choragiew((0,-1.28,h-.18),0,.95,2.3); nowe=[o for o in k.objects if o not in st]; bpy.context.view_layer.update()
+    for o in nowe: o.matrix_world=Matrix.Scale(.84,4)@o.matrix_world
+    przestaw(nowe,(x,y,ziemia(x,y)),kat)
 def brama():
     m=S.m_; W.czysc(lambda p:p[16:].startswith('Brama przesuwna') and 'oryginalny szyld' not in p,-1,-1,0,0)
     for o in bpy.data.objects:
@@ -27,7 +29,10 @@ def brama():
     for b in (-1,1): bele((-5.9,-124.7+b*.25,4.80),(5.9,-124.7+b*.25,4.80),.26,seg=22)
     [wiazanie((s*4.75,-124.7+b*.25,4.80),(1,0,0),.265,12) for s in (-1,1) for b in (-1,1)]
     bm=bmesh.new(); n=36; [deska(bm,(-4.02+8.05*(i+.5)/n,-125.05,1.16),(8.05/n-.008,.07,2.16),None,.012) for i in range(n)]; kon(bm,'Skrzydło bramy',m['des']); bm=bmesh.new(); [deska(bm,(0,-125.05+s*.05,z),(8.15,.03,.16),None,.010) for z in (.45,1.16,1.95) for s in (-1,1)]; [walec(bm,(-3.8+.69*i,-125.13,z),(-3.8+.69*i,-124.97,z),.026,10) for i in range(12) for z in (.45,1.16,1.95)]; [walec(bm,(a,-125.09,.09),(a,-125.01,.09),.10,20) for a in (-3.4,0,3.4)]; kon(bm,'Okucie bramy',m['zel']); znak_=S.znak_byka((0,-124.955,1.18),math.pi,1.55,m['zel'],.03); S.znak_byka((0,-125.145,1.18),0,1.55,m['zel'],.03)
-    wieza(-9.3,-121.6,math.pi+.0 if False else 0); wieza(11.6,-121.6,0)
+    wieza(-9.4,-123.45,0); wieza(10.4,-123.63,0)
+    for s in (-1,1):   # lampy na belce: jedne w górę na szyld, drugie w dół na skrzydło, z obu stron bramy
+        for x in (-2.7,0,2.7): bm=bmesh.new(); rura(bm,[(x,-124.7+s*.35,4.95),(x,-124.7+s*1.1,4.85),(x,-124.7+s*1.55,4.70)],.022,8); kon(bm,'Wysięgnik lampy',m['zel']); klosz((x,-124.7+s*1.55,4.62),(x*.9,-124.7+s*.15,5.95),170,100,.55)
+        for x in (-2.0,2.0): bm=bmesh.new(); rura(bm,[(x,-124.7+s*.35,4.62),(x,-124.7+s*1.2,4.60),(x,-124.7+s*1.6,4.42)],.022,8); kon(bm,'Wysięgnik lampy',m['zel']); klosz((x,-124.7+s*1.6,4.28),(x*.8,-124.7+s*.6,.6),420,96,.62)
 def przystanek():
     m=S.m_; W.czysc(lambda p:'Wlascicielska wiata 3D' in p or (p[16:].startswith('Dojazd') and 'Słupek ochronny' in p) or 'OBÓZ NOWE · szyldy' in p,24.5,29.5,-95.5,-83); x0,x1,y0,y1=25.7,28.3,-94.7,-89.3
     bm=bmesh.new(); [deska(bm,((x0+x1)/2,y0+.27*(i+.5),.10),(x1-x0,.262,.07),None,.008) for i in range(20)]; kon(bm,'Podest przystanku',m['des'])
@@ -65,8 +70,8 @@ def ognisko(noc_=False):
     for ro,n,sk in ((1.18,17,.44),(1.42,20,.30)):
         for i in range(n): a=2*math.pi*(i+.5*(ro>1.3))/n; o=dodaj('Głaz ogniska',random.choice(S_)); q=sk*random.uniform(.85,1.15); o.location=(x+ro*math.cos(a),y+ro*math.sin(a),.10 if ro<1.3 else .05); o.scale=(q,q*.85,q*.8); o.rotation_euler=(0,0,a*3)
     bm=bmesh.new(); bmesh.ops.create_circle(bm,cap_ends=True,segments=40,radius=1.08,matrix=Matrix.Translation((x,y,.055))); kon(bm,'Popiół',mat('popiół','#26221F',.98,plamy=.6,plskala=9,szum=1,skala=40))
-    for i in range(9): a=2*math.pi*i/9; bele((x+.78*math.cos(a),y+.78*math.sin(a),.10),(x+.05*math.cos(a+.5),y+.05*math.sin(a+.5),1.02+.05*(i%3)),.075,.055,ma=[mat('polano w ogniu','#1E120B',.95,0,'#FF7000',.07),przekroj()])
-    [bele((x-.6+.3*i,y-.55,.10),(x-.55+.28*i,y+.6,.13),.085,ma=[mat('polano w ogniu'),przekroj()]) for i in range(5)]; plomien((x,y,.18),1.75,900 if noc_ else 420); plomien((x+.22,y-.18,.15),1.05,60); plomien((x-.24,y+.16,.15),1.1,60)
+    for i in range(9): a=2*math.pi*i/9; bele((x+.78*math.cos(a),y+.78*math.sin(a),.10),(x+.05*math.cos(a+.5),y+.05*math.sin(a+.5),1.02+.05*(i%3)),.075,.055,ma=[mat('polano w ognisku','#0E0805',.98,0,'#FF5A00',.03,szum=.8,skala=30),przekroj()])
+    [bele((x-.6+.3*i,y-.55,.10),(x-.55+.28*i,y+.6,.13),.085,ma=[mat('polano w ognisku'),przekroj()]) for i in range(5)]; plomien((x,y,.18),1.75,800 if noc_ else 260); plomien((x+.22,y-.18,.15),1.05,60); plomien((x-.24,y+.16,.15),1.1,60)
     for i in range(3): a=.5+i*2.094; bele((x+1.55*math.cos(a),y+1.55*math.sin(a),0),(x+.03*math.cos(a+3.1),y+.03*math.sin(a+3.1),2.75),.05,.04)
     wiazanie((x,y,2.62),(0,0,1),.10,7); bm=bmesh.new(); rura(bm,[(x,y,2.55),(x,y,2.02)],.008,6); kon(bm,'Łańcuch kotła',m['zel'])
     for i in range(8):   # ciosane ławy z oparciem w tych samych miejscach
@@ -83,7 +88,7 @@ def buduj(noc_=False):
     print('trawa',trawnik(26000,(-80,-54,-20,6),sz,(.13,.30)),trawnik(9000,(-22,0,-78,-62),sz,(.13,.28)),trawnik(9000,(-20,22,-127,-117),sz,(.13,.30)))
 if __name__=='__main__':
     szer,spp,widoki=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3].split(','); pora=sys.argv[4] if len(sys.argv)>4 else 'dzien'; t0=time.time(); otworz(BAZA+'oboz.blend','PREMIUM · brama, plac, ognisko'); buduj(pora=='noc'); print('budowa',round(time.time()-t0),'s',flush=True); bpy.ops.wm.save_as_mainfile(filepath=BAZA+'premium_brama.blend',compress=True)
-    KAM={'brama':((-3.4,-108.6,2.2),(.4,-124.5,3.6),62),'brama_zewn':((3.0,-141.5,2.2),(-.2,-124.7,3.4),58),'przystanek':((20.6,-99.2,2.1),(27,-91.6,1.5),56),'plan':((-13.6,-75.2,2.0),(-9.4,-68,2.6),58),'ognisko':((-59.8,-13.6,2.1),(-67.2,-6.6,.8),60)}
+    KAM={'brama':((-3.4,-108.6,2.2),(.4,-124.5,3.6),62),'brama_zewn':((3.0,-141.5,2.2),(-.2,-124.7,3.4),58),'przystanek':((23.5,-84.4,2.1),(26.6,-91.6,1.35),62),'plan':((-13.6,-75.2,2.0),(-9.4,-68,2.6),58),'ognisko':((-59.8,-13.6,2.1),(-67.2,-6.6,.8),60)}
     if pora=='noc': noc(1.0); e=.9
     else: slonce(-125,30,3.6,(1,.87,.70)); e=-.1
     for w in widoki: render(BAZA+f"v/br_{w}{'_noc' if pora=='noc' else ''}.jpg",*KAM[w],szer,spp,.56,e)
