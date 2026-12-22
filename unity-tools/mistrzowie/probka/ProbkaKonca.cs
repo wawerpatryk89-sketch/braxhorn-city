@@ -87,6 +87,13 @@ public static class ProbkaKonca
             imp.SaveAndReimport();
         }
 
+        // To samo robi pierwsza maszyna miasta (BRAX_MM_MODEL_REIMPORT): radiowóz czytany jest przed swoimi dźwiękami.
+        AssetDatabase.ImportAsset("Assets/Braxhorn/P4/BRAXHORN_P4.bxp4", ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport);
+        // Materiały ulic daje fundament miasta, którego tu nie ma.
+        Directory.CreateDirectory("Assets/PlayableGenerated/Mistrzowie/Materials");
+        foreach (string m in new[] { "asphalt", "paving", "granit" })
+            AssetDatabase.CreateAsset(new Material(Shader.Find("Standard")), "Assets/PlayableGenerated/Mistrzowie/Materials/" + m + ".mat");
+
         // 1. Scena taka jak w zapisie: wieża z obróconym korzeniem i ratownicy postawieni na niej.
         Pusta();
         Test("stary zapis: ustawienie", () =>
@@ -148,6 +155,7 @@ public static class ProbkaKonca
         plaza.transform.SetPositionAndRotation(new Vector3(330, .16f, -170) * K, Quaternion.Euler(90, 0, 0));
         plaza.transform.localScale = new Vector3(900, 160, 1) * K;
         Physics.SyncTransforms();
+        BraxChampionsPromenadeFurniture.Kerb = AssetDatabase.LoadAssetAtPath<Material>("Assets/PlayableGenerated/Mistrzowie/Materials/granit.mat");
         Test("komisariat X400", () => { BraxSluzbyMM.Montuj(false); BraxSluzbyMM.Sprawdz(SceneManager.GetActiveScene(), false); });
         Test("radiowóz P4", () => BraxM214.Postaw(rig));
         Test("zwierzęta", () => BraxFaunaBuild.Postaw(rig, widz));
