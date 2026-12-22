@@ -1,6 +1,6 @@
 """Maluje mapę gruntu całego obozu w wysokiej rozdzielczości: R trawa, G ubita ziemia, B żwir, A mokre błoto; reszta to ściółka leśna. Bliska: 8 cm/px, daleka 25 cm/px."""
 import numpy as np,cv2,math
-B='/home/claude/blend/'; z=np.load(B+'mapa.npz'); S=12.5; x0,x1,y0,y1=-82,82,-160,85; W=int((x1-x0)*S); H=int((y1-y0)*S); rng=np.random.default_rng(7)
+B='/home/claude/blend/'; import sys; sys.path.insert(0,B+'premium'); import sciezki; z=dict(np.load(B+'mapa.npz')); z['sciezka'],z['obrzeze']=sciezki.popraw(z); S=12.5; x0,x1,y0,y1=-82,82,-160,85; W=int((x1-x0)*S); H=int((y1-y0)*S); rng=np.random.default_rng(7)
 def P(T): return np.stack([(T[...,0]-x0)*S,(y1-T[...,1])*S],-1)
 def maska(*k):
     m=np.zeros((H,W),np.uint8)
@@ -29,7 +29,7 @@ zwir=np.maximum(ss(.62,.30,dN+(n4-.5)*.32)*ss(.30,.62,n3*.5+.35),ss(.75,.30,dP+(
 mok=ss(.80,.93,n2*.55+n3*.25+.22*(wyd>.5))*ss(.35,.8,ziem)
 for (px_,py_,r) in ((-50.7,-90.6,1.9),(-57,-44.4,1.7),(44.7,-20.5,1.8),(45.4,-37,1.7),(-23,-6,1.5),(-52.2,-11.9,1.0),(5.4,-19.6,.8),(38,-3.4,1.2)): mok=np.maximum(mok,ss(r,r*.35,np.hypot(X-px_,(Y-py_)*1.25)+(n2-.5)*1.5))
 ziem=np.maximum(ziem,mok); traw=(1-las)*(1-.93*sl)*(1-ss(.35,.75,np.maximum(ziem,zwir*.98))); traw*=.80+.20*n3
-zewn=(Y<-124); I=np.dstack([traw,ziem*(1-.6*las),zwir,mok]); np.save(B+'grunt_bliska.npy',(np.clip(I,0,1)*255).astype(np.uint8))
+np.save(B+'grunt_zajete.npy',cv2.dilate(np.maximum.reduce([sc,ni,bi,pl]),np.ones((3,3),np.uint8))>0); zewn=(Y<-124); I=np.dstack([traw,ziem*(1-.6*las),zwir,mok]); np.save(B+'grunt_bliska.npy',(np.clip(I,0,1)*255).astype(np.uint8))
 A=(np.clip(I,0,1)*255).astype(np.uint8); cv2.imwrite(B+'tex_grunt/mapa_a.png',A[...,[2,1,0]]); cv2.imwrite(B+'tex_grunt/mapa_mokre.png',A[...,3]); cv2.imwrite(B+'tex_grunt/mapa_ruch.png',(np.dstack([sl,ruch,n3])*255).astype(np.uint8))
 pod=np.zeros((H,W,3),np.float32); pod[:]=(38,40,48); 
 for k,c in ((0,(50,130,80)),(1,(90,125,165)),(2,(150,160,165)),(3,(30,45,70))): pod=pod*(1-I[...,k:k+1])+np.array(c,np.float32)*I[...,k:k+1]

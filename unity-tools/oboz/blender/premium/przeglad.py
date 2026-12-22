@@ -5,7 +5,7 @@ from mathutils import Vector
 import math
 W=int(sys.argv[1]); SPP=int(sys.argv[2]); w=sys.argv[3]; pora=sys.argv[4] if len(sys.argv)>4 else 'dzien'; T0=time.time()
 def ile(t): print('ETAP',t,round(time.time()-T0),'s',resource.getrusage(resource.RUSAGE_SELF).ru_maxrss//1024,'MB',flush=True)
-KAM={'lot_brama':((18,-168,46),(-4,-60,0),50),'lot_polnoc':((-72,74,44),(-8,-18,0),52),'lot_zadania':((92,-30,26),(30,-12,0),50),'lot_domki':((-92,-62,24),(-46,-34,0),52),'aleja':((-2.4,-60,1.8),(-8,-20,2.2),62)}
+KAM={'lot_tor':((100,-104,50),(56,-24,0),50),'lot_brama':((18,-168,46),(-4,-60,0),50),'lot_polnoc':((-72,74,44),(-8,-18,0),52),'lot_zadania':((92,-30,26),(30,-12,0),50),'lot_domki':((-92,-62,24),(-46,-34,0),52),'aleja':((-2.4,-60,1.8),(-8,-20,2.2),62)}
 bpy.ops.wm.open_mainfile(filepath=BAZA+'oboz_premium.blend'); ile('otwarte')
 p,c,fov=KAM[w]; p=Vector(p); c=Vector(c); f=(c-p).normalized(); lot=w.startswith('lot'); pol=math.atan(math.tan(math.radians(fov)/2)*math.hypot(1,1/.56))+.03; px=2*math.tan(math.radians(fov)/2)/W; MIN=2.0 if lot else 1.0
 out=[]; zost=0; pr={}

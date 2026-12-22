@@ -56,7 +56,7 @@ for r,zz in ((6.35,.34),(7.65,.67),(8.90,1.0)):
 a=S0+POL(10.5)+.03; bmP=bmesh.new()
 while a<S0+2*math.pi-POL(10.5)-.02:
     r=random.uniform(.085,.115); h=random.uniform(1.75,2.05); q=W(a,10.5+random.uniform(-.02,.02)); walec(bmP,q-Vector((0,0,.1)),q+Vector((0,0,h)),r,11,r*.95); walec(bmP,q+Vector((0,0,h)),q+Vector((0,0,h+.26)),r*.95,11,.012); a+=(2*r+.004)/10.5
-kon(bmP,'Palisada',drewno('pal palisady',(.44,.36,.29)))
+kon(bmP,'Palisada',kloda('bal palisady ciemny',(.44,.36,.29)))
 for z in (.55,1.45): bm=bmesh.new(); rura(bm,[W(S0+POL(10.5)+(2*math.pi-2*POL(10.5))*i/90,10.375,z) for i in range(91)],.05,8); kon(bm,'Żerdź palisady',bal[0])
 # 5. brama: dwa ostrołuki z krzyżujących się bali, godło byka, chorągwie i ogień
 for y,rr,h,sp in ((-10.75,.21,5.1,2.35),(-9.3,.15,4.2,2.05)):

@@ -2,7 +2,7 @@
 import bpy,sys,time,math
 from mathutils import Vector
 B='/home/claude/blend/'; t0=time.time(); W=1300
-KAM={'aleja':((.7,-63,1.7),(-.5,-24,1.5),58),'domki':((-31.5,-22.6,1.75),(-47,-21.5,1.3),60),'polana':((-41.5,-10,1.75),(-56,0,1.4),62),'stanowiska':((44.6,-50,1.75),(45.4,-10,1.2),60),'wjazd':((7.6,-141,1.8),(1.5,-112,2.4),62),'kadra':((-17,-90.5,1.75),(-34,-83,1.6),62)}
+sys.path.insert(0,B+'premium'); from kamery import KAM
 bpy.ops.wm.open_mainfile(filepath=B+'oboz_premium.blend'); print('otwarte',round(time.time()-t0),'s',flush=True)
 O=[(o,[o.matrix_world@Vector(b) for b in o.bound_box]) for o in bpy.data.objects if o.type not in ('CAMERA','EMPTY') and not o.hide_render]; O=[(o,sum(b,Vector())/8,b) for o,b in O]; O=[(o,s,max((x-s).length for x in b)) for o,s,b in O]; ze={}
 for w in (sys.argv[1].split(',') if len(sys.argv)>1 else KAM):

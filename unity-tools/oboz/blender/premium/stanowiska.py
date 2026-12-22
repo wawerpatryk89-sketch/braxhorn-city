@@ -6,7 +6,11 @@ ANT='/usr/share/fonts/truetype/google-fonts/ofl/anton/Anton-Regular.ttf'; ARCH='
 def materialy():
     m_.update(zel=mat('kute żelazo','#141415',.48,.85,szum=.45,skala=70),bal=[drewno('bal ciemny',(.40,.29,.21)),przekroj()],jasny=[drewno('bal jasny',(.74,.54,.37)),przekroj()],des=drewno('deska nagłówka',(.52,.36,.24)),jas=drewno('deszczułka 0',(1.02,.84,.60)),jas2=drewno('deszczułka 1',(.88,.71,.50)),sied=drewno('siedzisko ciosane',(.62,.47,.34)),wyp=mat('wypalone','#1C100A',.95),krem=mat('farba kremowa','#EADFC2',.75,szum=.3,skala=90),mosi=mat('mosiądz','#B08A3C',.32,1,szum=.2,skala=60),lina=mat('lina','#A98A5A',.9,szum=.8,skala=120),
         sk=mat('skóra brązowa','#4A2415',.45,plamy=.35,plskala=7,szum=.5,skala=110),skc=mat('skóra czerwona','#6E1114',.42,szum=.35,skala=90),skz=mat('skóra czarna','#191513',.45,szum=.45,skala=100),plo=mat('płótno workowe','#8E7C5B',.96,plamy=.3,plskala=5,szum=1,skala=260),gum=mat('guma opony','#1A1A1A',.88,plamy=.35,plskala=6,szum=.6,skala=60),zr=mat('zrębki','#6B4E33',.97,plamy=.8,plskala=26,szum=1,skala=55,glebia=.02),pia=mat('piasek areny','#8A6E49',.97,plamy=.4,plskala=2.2,szum=1,skala=130,glebia=.012),zie=mat('ubita ziemia','#4B3C2C',.96,plamy=.45,plskala=2.5,szum=.9,skala=45,glebia=.015),
-        kam=[mat('głaz ciemny','#5B5954',.88,plamy=.55,plskala=6,szum=.75,skala=24,glebia=.012),mat('głaz jasny','#7D776C',.88,plamy=.5,plskala=6,szum=.7,skala=24,glebia=.012),mat('głaz z mchem','#605F52',.93,plamy=.6,plskala=6,szum=.8,skala=30,glebia=.012)],bordo=mat('koc bordo','#5C1518',.96,szum=.9,skala=200,sheen=.6))
+        kam=[mat('głaz ciemny','#5B5954',.88,plamy=.55,plskala=6,szum=.75,skala=24,glebia=.012),mat('głaz jasny','#7D776C',.88,plamy=.5,plskala=6,szum=.7,skala=24,glebia=.012),mat('głaz z mchem','#605F52',.93,plamy=.6,plskala=6,szum=.8,skala=30,glebia=.012)],bordo=mat('koc bordo','#5C1518',.96,szum=.9,skala=200,sheen=.6)); m_['pia']=mat_pole('piasek ćwiczebny','piasek',3.2,(.92,.90,.88),.045); m_['zie']=mat_pole('ziemia ćwiczebna','ziemia',3.0,(.80,.76,.72),.026); m_['kora']=[z_obozu('polyhaven-bark_brown_01','kora ciepła',(1.0,.80,.66)),przekroj()]
+def mat_pole(n,tex,bok,ton,gl_):
+    """Piasek i ubita ziemia pól ćwiczeń z własnych tekstur 2K, bez widocznego powtarzania."""
+    import podloze as Pd
+    a=bpy.data.materials.new(n); a.use_nodes=True; w=Pd.W(a.node_tree); b=bsdf(a); p=w.pos(); c,h=w.warstwa(p,tex+'_kolor.jpg',tex+'_wys.png',bok,.4); c=w.mix(1.0,c,(*ton,1),'MULTIPLY'); c=w.mix(w.mr(w.szum(p,.33,4),.42,.70,0,.5),c,w.mix(1.0,c,(.70,.66,.62,1),'MULTIPLY')); w.l(c,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.94; b.inputs['Specular IOR Level'].default_value=.2; bu=w.n('ShaderNodeBump'); bu.inputs['Strength'].default_value=1; bu.inputs['Distance'].default_value=gl_; w.l(h,bu.inputs['Height']); w.l(bu.outputs[0],b.inputs['Normal']); return a
 def tocz(p,prof,ma,seg=28,O=None,n='Toczone'):
     """Bryła obrotowa z profilu (r,z)."""
     O=O or Matrix.Translation(p); bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); G=[[bm.verts.new(O@Vector((r*math.cos(2*math.pi*j/seg),r*math.sin(2*math.pi*j/seg),z))) for j in range(seg)] for r,z in prof]
@@ -28,8 +32,8 @@ def szyld(p,kat,nr,tekst):
     walce=bmesh.new(); walec(walce,(-.80 if nr else -.80,-.05,2.52),(-.80,-.115,2.52),.40,34); czola(walce); [setattr(f,'material_index',0) for f in walce.faces if len(f.verts)==4]; kon(walce,'Plaster drewna',[bpy.data.materials['polyhaven-bark_brown_01'],przekroj('przekrój jasny',(.70,.50,.29),(.42,.26,.13))])
     if nr: napis('ZADANIE',(-.80,-.118,2.76),ROT,.095,m_['wyp'],.003,ARCH); napis(str(nr),(-.80,-.118,2.46),ROT,.52,m_['wyp'],.004,ANT)
     else: znak_byka((-.80,-.122,2.52),0,.62,m_['zel'])
-    L=tekst.split('\n'); roz=min(.66 if len(L)==1 else .47,1.60/(max(len(t) for t in L)*.415))
-    for i,t in enumerate(L): napis(t,(.36,-.066,2.52+(len(L)-1)*.5*roz*1.08-i*roz*1.08-.01),ROT,roz,mat('litery szyldu','#D8C79C',.8,szum=.3,skala=90),.006,ANT)
+    L=tekst.split('\n'); roz=min(.66 if len(L)==1 else .47,1.60/(max(len(t) for t in L)*.455))
+    for i,t in enumerate(L): napis(t,(.36,-.066,2.52+(len(L)-1)*.5*roz*1.08-i*roz*1.08-.01),ROT,roz,mat('litery szyldu','#D8C79C',.8,szum=.3,skala=90),.004,ANT).data.space_character=1.10
     for s in (-.55,.55): bm=bmesh.new(); rura(bm,[(s,-.30,3.34),(s,-.62,3.42),(s,-.78,3.34)],.011,7); kon(bm,'Wysięgnik lampy',m_['zel']); klosz((s,-.78,3.24),(s*.9,0,2.45),15,108,.40)
     przestaw([o for o in k.objects if o not in stare],(p[0],p[1],0),kat)
 CH={}
@@ -50,7 +54,7 @@ def plac(x0,x1,y0,y1,rodzaj='zrębki'):
             n=int(sx*sy*150); rg=np.random.default_rng(3); X=np.c_[rg.uniform(-sx/2+.1,sx/2-.1,n),rg.uniform(-sy/2+.1,sy/2-.1,n),rg.uniform(.055,.085,n)]; a=rg.uniform(0,6.28,n); b=rg.uniform(-.35,.35,n); W=np.c_[rg.uniform(.015,.045,n),rg.uniform(.006,.014,n),rg.uniform(.0015,.004,n)]; K=np.array([[i,j,k] for i in (-1,1) for j in (-1,1) for k in (-1,1)],float); P=K[None]*W[:,None]; P[...,2]+=P[...,0]*np.tan(b)[:,None]; c,s=np.cos(a)[:,None],np.sin(a)[:,None]; V=np.stack([P[...,0]*c-P[...,1]*s,P[...,0]*s+P[...,1]*c,P[...,2]],-1)+X[:,None]; F_=np.array([(0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)]); me=bpy.data.meshes.new('Zrębki'); me.from_pydata(V.reshape(-1,3).tolist(),[],(F_[None]+np.arange(n)[:,None,None]*8).reshape(-1,4).tolist()); [me.materials.append(drewno(f'zrębek {i}',q)) for i,q in enumerate(((.95,.72,.48),(.60,.42,.28),(.36,.25,.17)))]; me.polygons.foreach_set('material_index',np.repeat(rg.choice(3,n,p=(.35,.4,.25)),6)); CH[key]=me
         o=dodaj('Zrębki',CH[key]); o.location=(cx,cy,0)
 def lawka(x,y,koc_=True):
-    bm=bmesh.new(); ciosana(bm,(x,y,.50),(1.5,.36,.10),None,.025,.007); kon(bm,'Ławka',m_['sied']); [bele((x+s*.52,y-.17,.30),(x+s*.52,y+.17,.30),.16) for s in (-1,1)]
+    bm=bmesh.new(); ciosana(bm,(x,y,.50),(1.5,.36,.10),None,.025,.007); kon(bm,'Ławka',m_['sied']); [bele((x+s*.52,y-.17,.262),(x+s*.52,y+.17,.262),.192) for s in (-1,1)]
     if koc_: bm=bmesh.new(); prof=[(-.20,.20),(-.19,.54),(-.17,.562),(0,.566),(.17,.562),(.19,.53),(.198,.30)]; G=[[bm.verts.new((x+.36+.34*(j/6-.5),y+a,b+.003*math.sin(j*2+a*30))) for a,b in prof] for j in range(7)]; [setattr(bm.faces.new((G[j][c],G[j][c+1],G[j+1][c+1],G[j+1][c])),'smooth',True) for j in range(6) for c in range(6)]; kon(bm,'Ręcznik',random.choice((m_['bordo'],m_['plo'])),True)
     tocz((x-.42,y,.55),[(.055,0),(.062,.02),(.062,.16),(.05,.19),(.02,.205),(.02,.235)],mat('bukłak','#5B3A22',.6,szum=.5,skala=80)); 
 def beczka(x,y,r=.28,h=.82):
@@ -85,7 +89,7 @@ def opona(p,R=.52,r=.15,os_=(0,0,1),kloc=26):
     kon(bm,'Bieżnik',m_['gum'])
 def slup_kam(x,y,r=.27): cegly_kamienne((x,y,0),r,r,.34,m_['kam'],.17,.26)
 def wspolne(cx,yc,nr,txt,rodz='zrębki'):
-    plac(cx-4.88,cx+4.88,yc-3.88,yc+3.88,rodz); szyld((46.25,yc),-math.pi/2,nr,txt); lawka(55.55,yc-3.05); beczka(56.45,yc-3.1); maszt((cx+5.35,yc+4.2),(cx,yc),5.0,620,.7,2,.9,96)
+    plac(cx-4.88,cx+4.88,yc-3.88,yc+3.88,rodz); szyld((46.78,yc),-math.pi/2,nr,txt); lawka(55.55,yc-3.05); beczka(56.45,yc-3.1); maszt((cx+5.35,yc+4.2),(cx,yc),5.0,620,.7,2,.9,96)
 # ---- zadania ----
 def skoki():
     wspolne(52,24,1,'SKOKI NA\nSKRZYNIE')
@@ -96,7 +100,7 @@ def drabinka():
     for i in range(4):
         x=48.38+1.8*i; h=.36+.055*i; [bele((x,y,-.05),(x,y,h+.07),.045,.04) for y in (16.92,17.88)]; bele((x,16.82,h),(x,17.98,h),.035,ma=m_['jasny']); [wiazanie((x,y,h),(0,1,0),.045,3) for y in (16.92,17.88)]
 def skakanka():
-    wspolne(52,6,3,'SKAKANKA'); [bele((54.6,y,0),(54.6,y,2.30),.085) for y in (4.6,7.4)]; bele((54.6,4.3,2.18),(54.6,7.7,2.18),.075); bm=bmesh.new(); [deska(bm,(54.6,6,z),(.05,3.0,.22),None,.01) for z in (1.55,1.80)]; kon(bm,'Deska na skakanki',m_['des']); napis('SKAKANKI',(54.57,6,1.68),(math.pi/2,0,-math.pi/2),.20,m_['krem'],.004,ANT)
+    wspolne(52,6,3,'SKAKANKA'); [bele((54.6,y,0),(54.6,y,2.30),.085) for y in (4.6,7.4)]; bele((54.6,4.3,2.18),(54.6,7.7,2.18),.075); bm=bmesh.new(); [deska(bm,(54.6,6,z),(.05,3.0,.22),None,.01) for z in (1.55,1.80)]; kon(bm,'Deska na skakanki',m_['des']); napis('SKAKANKI',(54.570,6,1.80),(math.pi/2,0,-math.pi/2),.185,m_['krem'],.004,ANT)
     for i in range(6):
         y=4.85+.46*i; bele((54.62,y,1.42),(54.42,y,1.46),.016,ma=m_['jasny']); bm=bmesh.new(); [rura(bm,[(54.47-.02*k,y+(.10+.012*k)*math.sin(a),1.12+(.33+.02*k)*math.cos(a)) for a in np.linspace(0,2*math.pi,33)[:-1]],.0055,6,True) for k in range(3)]; kon(bm,'Skakanka',random.choice((m_['lina'],m_['skz'],m_['skc']))); [bele((54.44,y+s*.05,.86),(54.44,y+s*.07,.70),.013,ma=m_['jasny']) for s in (-1,1)]
     bm=bmesh.new(); ciosana(bm,(49.0,6.0,.27),(.42,2.6,.40),None,.03,.01); kon(bm,'Belka',m_['sied']); [bele((50.2,y,.02),(50.2,y,.13),.30,seg=26,ma=m_['jasny']) for y in (3.6,5.2,6.8,8.4)]
@@ -120,12 +124,21 @@ def lina():
         kon(bm,'Lina do wspinania',m_['lina'],True); wiazanie((x,-30,8.2),(1,0,0),.155,4); [kulka((x+.015*math.sin(z*1.7+x),-30,z),.052,m_['lina'],(1,1,.85),14) for z in (.42,)+((1.2,1.9,2.6,3.3,4.0,4.7,5.4,6.1,6.8) if x>52 else ())]
     tocz((52,-30,7.62),[(.15,0),(.145,.02),(.115,.08),(.10,.16),(.075,.21),(.02,.235),(.02,.42)],m_['mosi'],30); kulka((52,-30,7.60),.03,m_['zel']); bm=bmesh.new(); vs=deska(bm,(52,-30,.19),(3.3,2.3,.26),None,.09,seg=5); bmesh.ops.subdivide_edges(bm,edges=bm.edges[:],cuts=3,use_grid_fill=True); [setattr(v.co,'z',v.co.z+(.03*noise.noise(v.co*2.6) if v.co.z>.1 else 0)) for v in bm.verts]; kon(bm,'Siennik',m_['plo'],True); bm=bmesh.new(); [rura(bm,[(52+a*1.62,-31.08+2.16*t,.30) for t in np.linspace(0,1,12)],.012,6) for a in (-1,1)]; [rura(bm,[(50.38+3.24*t,-30+b*1.12,.30) for t in np.linspace(0,1,14)],.012,6) for b in (-1,1)]; kon(bm,'Obszycie siennika',m_['lina'])
 def worek(p,a=0,s=1.0):
-    bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=28,v_segments=18,radius=1); O=Matrix.Translation(p)@Matrix.Rotation(a,4,'Z')
-    for v in bm.verts: c=v.co; e=.62; q=Vector((math.copysign(abs(c.x)**e,c.x)*.36,math.copysign(abs(c.y)**.8,c.y)*.21,math.copysign(abs(c.z)**.75,c.z)*.17)); q+=Vector((0,0,1))*.03*noise.noise(q*6+Vector(p)); q.z=max(q.z,-.13); v.co=O@(q*s)
-    kon(bm,'Worek z piaskiem',m_['plo'],True); bm=bmesh.new(); rura(bm,[O@(Vector((-.30*s*math.cos(t),.0,.17*s+.06*math.sin(t)))) for t in np.linspace(.6,math.pi-.6,9)],.012,6); kon(bm,'Uchwyt worka',m_['lina'])
+    """Worek z grubego płótna: ciężki, spłaszczony, z marszczeniem przy związanej szyjce, szwem i napisem 25 KG."""
+    O=Matrix.Translation(p)@Matrix.Rotation(a,4,'Z')@Matrix.Scale(s,4); z0=random.uniform(0,50); bm=bmesh.new(); prof=((-.375,.02),(-.372,.42),(-.35,.74),(-.30,.93),(-.20,1.0),(-.06,1.03),(.08,1.0),(.19,.90),(.27,.70),(.315,.46),(.340,.27),(.352,.235),(.366,.25),(.39,.34),(.42,.44),(.435,.46)); m=44; G=[]
+    for x,k in prof:
+        R=[]
+        for j in range(m):
+            t=2*math.pi*j/m; c_,s_=math.cos(t),math.sin(t); fa=max(0,(x-.10)/.30); f=1+.05*fa*math.sin(t*11+z0)+.09*fa*fa*math.sin(t*7+2*z0); y=math.copysign(abs(c_)**.86,c_)*.235*k*f; z=math.copysign(abs(s_)**.80,s_)*.150*k*f; pg=noise.noise((x*5+z0,y*6,z*6))*.020*(1-.4*fa); z=max(z+pg*.8,-.128+.004*noise.noise((x*20,y*20,z0))); z+=(-.03 if x>.30 else 0)*min(1,(x-.30)/.1) if x>.30 else 0; R.append(bm.verts.new(O@Vector((x+pg*.3,y+pg*.5,z))))
+        G.append(R)
+    for A,B_ in zip(G,G[1:]):
+        for j in range(m): bm.faces.new((A[j],A[(j+1)%m],B_[(j+1)%m],B_[j])).smooth=True
+    bm.faces.new(G[0][::-1]); o=kon(bm,'Worek z piaskiem',m_['plo']); md=o.modifiers.new('g','SUBSURF'); md.levels=md.render_levels=1
+    bm=bmesh.new(); [rura(bm,[O@Vector((.352+.012*(i-1),.066*math.cos(t),.045*math.sin(t)-.016)) for t in np.linspace(0,2*math.pi,17)[:-1]],.009,6,True) for i in range(3)]; rura(bm,[O@Vector((.352,.05,.03)),O@Vector((.37,.10,.06)),O@Vector((.36,.16,-.02)),O@Vector((.38,.19,-.11))],.007,6); [rura(bm,[O@Vector((-.374,-.10+.20*i/9+.004*math.sin(i*3),.02*math.sin(i*2.1))) for i in range(10)],.006,6)]; kon(bm,'Wiązanie worka',m_['lina'])
+    for sg in (-1,1): q=napis('25 KG',(0,0,0),(0,0,0),.105,m_['wyp'],.0004,ANT); q.matrix_world=O@Matrix.Translation((-.07,sg*.02,.162))@Matrix.Rotation(0 if sg<0 else 0,4,'Z') if sg<0 else O@Matrix.Translation((-.07,0,-2))
 def bale():
     wspolne(52,-39,8,'NOSZENIE BALI\nI WORKÓW','ziemia')
-    for dy in (-.19,.19): bele((50,-41.64+dy,.86),(54,-41.64+dy,.86),.165,.15,ma=[bpy.data.materials['polyhaven-bark_brown_01'],przekroj()],seg=22); [wiazanie((x,-41.64+dy,.86),(1,0,0),.165,4) for x in (50.8,53.2)]
+    for dy in (-.19,.19): bele((50,-41.64+dy,.86),(54,-41.64+dy,.86),.165,.15,ma=m_['kora'],seg=22); [wiazanie((x,-41.64+dy,.86),(1,0,0),.165,4) for x in (50.8,53.2)]
     for x in (50.7,53.3): [bele((x+s*.03,-41.64-s*.42,.0),(x+s*.03,-41.64+s*.36,1.04),.055) for s in (-1,1)]; wiazanie((x,-41.64,.55),(1,0,0),.075,5)
     for x in (50.8,51.55,53.05,53.8): worek((x,-36.45+.1*math.sin(x*9),.20),x*3)
     worek((51.18,-36.45,.44),1.2,.92); [opona((48.95,-39.8,.22+.31*i),.52,.15) for i in range(3)]; opona((54.9,-39.6,.24),.76,.21)
@@ -143,7 +156,7 @@ def tarcze():
         bm=bmesh.new(); [deska(bm,(x+a*3.08,y,.10),(.16,6.32,.16),None,.02) for a in (-1,1)]; [deska(bm,(x,y+a*3.08,.10),(6.0,.16,.16),None,.02) for a in (-1,1)]; kon(bm,'Rama maty',m_['des']); bm=bmesh.new(); [deska(bm,(x-2.25+1.5*a,y-2.25+1.5*b,.125),(1.485,1.485,.12),None,.02,seg=3,mi=(a+b)%2) for a in range(4) for b in range(4)]; kon(bm,'Mata z płótna',[mat('mata bordo','#5A1719',.9,szum=.6,skala=260,plamy=.2,plskala=2),mat('mata grafit','#2C2A28',.9,szum=.6,skala=260,plamy=.2,plskala=2)]); znak_byka((x,y,.193),0,1.5,mat('nadruk maty','#C9BFA6',.9)).matrix_world=Matrix.Translation((x,y,.194))@Matrix.Scale(1.5,4)@Matrix.Rotation(-math.pi/2,4,'Z')
     for y in (-55.3,-52.7): bele((27.5,y,0),(27.5,y,1.85),.085)
     [bele((27.5,-55.55,z),(27.5,-52.45,z),.05,ma=m_['jasny']) for z in (1.0,1.7)]
-    for i,y in enumerate((-55.0,-54.5,-54.0,-53.5,-53.0)): bm=bmesh.new(); vs=deska(bm,(27.36,y,1.38 if i%2 else 1.33),(.11,.24 if i%2 else .30,.42 if i%2 else .30),None,.05,seg=5); kon(bm,'Tarcza skórzana',(m_['skc'],m_['skz'])[i%2],True); bm=bmesh.new(); rura(bm,[(27.42,y,1.52),(27.5,y,1.72)],.008,6); kon(bm,'Rzemień',m_['lina'])
+    for i,y in enumerate((-55.0,-54.5,-54.0,-53.5,-53.0)): bm=bmesh.new(); vs=deska(bm,(27.36,y,1.38 if i%2 else 1.37),(.11,.24 if i%2 else .30,.42 if i%2 else .34),None,.05,seg=5); kon(bm,'Tarcza skórzana',(m_['skc'],m_['skz'])[i%2],True); bm=bmesh.new(); rura(bm,[(27.40,y,1.50),(27.44,y,1.60),(27.5,y,1.765),(27.56,y,1.70),(27.46,y,1.55),(27.40,y,1.50)],.008,6); kon(bm,'Rzemień',m_['lina'])
     lawka(26.6,-59.9); beczka(27.6,-59.9); [maszt(q,(16,-54),5.4,1300,.6,2,1.0,94) for q in ((4.6,-46.0),(27.6,-46.0),(16,-62.1))]
 # ---- stanowiska sprzętowe ----
 def sprz(cx,cy,sx,sy,txt,rodz='zrębki'):
@@ -162,7 +175,7 @@ def stopnie():
     sprz(35,4,12,10,'STOPNIE\nTRENINGOWE')
     for x,h,t in ((31.8,.30,'30'),(35,.45,'45'),(38.2,.60,'60')): skrzynia((x,6.4),1.08,.80,h,t)
     for x in (31.8,35,38.2): bm=bmesh.new(); ciosana(bm,(x,4,.18),(.42,1.0,.22),None,.03,.01); kon(bm,'Stopień ciosany',m_['sied'])
-    for i in range(7): x=30.6+1.45*i; h=(.16,.28,.40,.52,.40,.28,.16)[i]; bele((x,1.4,-.05),(x,1.4,.06+h),.21,seg=24,ma=[bpy.data.materials['polyhaven-bark_brown_01'],przekroj()])
+    for i in range(7): x=30.6+1.45*i; h=(.16,.28,.40,.52,.40,.28,.16)[i]; bele((x,1.4,-.05),(x,1.4,.06+h),.21,seg=24,ma=m_['kora'])
 def san(x,y):
     for s in (-1,1):
         bm=bmesh.new(); P=[(x+s*.26,y-.66,.12)]+[(x+s*.26,y-.6+1.1*t,.12) for t in np.linspace(0,1,6)]+[(x+s*.26,y+.62,.17),(x+s*.26,y+.72,.28)]; [deska(bm,(Vector(a)+Vector(b))/2,(.075,(Vector(b)-Vector(a)).length+.02,.10),(Vector(b)-Vector(a)).to_track_quat('Y','Z').to_matrix().to_4x4(),.01) for a,b in zip(P,P[1:]) if (Vector(b)-Vector(a)).length>.01]; kon(bm,'Płoza',m_['des']); bm=bmesh.new(); rura(bm,[Vector(p)-Vector((0,0,.058)) for p in P],.016,7); kon(bm,'Okucie płozy',m_['zel']); bele((x+s*.24,y-.42,.15),(x+s*.27,y-.52,1.24),.042,.036); wiazanie((x+s*.255,y-.47,.72),(0,0,1),.040,4); bele((x+s*.24,y+.35,.15),(x+s*.255,y-.46,.80),.032)
@@ -191,7 +204,7 @@ def rozgrzewka():
             for b in range(20): f=bm.faces.new((G[a][b],G[a+1][b],G[a+1][b+1],G[a][b+1])); f.smooth=True; [setattr(l[uv],'uv',u) for l,u in zip(f.loops,((a/8,b/20),((a+1)/8,b/20),((a+1)/8,(b+1)/20),(a/8,(b+1)/20)))]
         o=kon(bm,'Mata tkana',mat(f'mata tkana {i%3}',r=.97,img=q,szum=1,skala=240),True); md=o.modifiers.new('g','SOLIDIFY'); md.thickness=.014; bm=bmesh.new(); [walec(bm,(x-.41+.82*k/22,30+s*.95,.095),(x-.41+.82*k/22+random.uniform(-.01,.01),30+s*1.02,.082),.004,5) for k in range(23) for s in (-1,1)]; kon(bm,'Frędzle',m_['lina'])
     for a in (-1,1): [bele((-7.9+a*.62,32.55+b,0),(-7.9+a*.62,32.7,1.35),.05) for b in (-.32,.32)]
-    for j,z in enumerate((.35,.72,1.08)): [bele((-8.65,32.70+b*(.30-.08*j),z),(-7.15,32.70+b*(.30-.08*j),z),.03,ma=m_['jasny']) for b in (-1,1)]; [pilka((-8.35+.45*i,32.70,z+.03+r*.75),r,random.choice((m_['sk'],m_['skz'],m_['sk']))) for i in range(3) for r in ((.17,.155,.135)[j],)]
+    for j,z in enumerate((.35,.72,1.08)): [bele((-8.70,32.70+(-.15 if b<0 else 0)*0+b*(.27-.21*z),z),(-7.10,32.70+b*(.27-.21*z),z),.03,ma=m_['jasny']) for b in (-1,1)]; [pilka((-8.35+.45*i,32.70,z+.03+r*.75),r,random.choice((m_['sk'],m_['skz'],m_['sk']))) for i in range(3) for r in ((.17,.155,.135)[j],)]
 def liny():
     sprz(12,28,12,10,'LINY\nTRENINGOWE','piasek')
     for x in (9,15):
@@ -203,6 +216,7 @@ def liny():
     lawka(8.4,24.2); beczka(6.9,24.3)
 ST=dict(skoki=(skoki,52,24),drabinka=(drabinka,52,15),skakanka=(skakanka,52,6),wahadlo=(wahadlo,52,-3),gruszki=(gruszki,52,-12),lina=(lina,52,-30),bale=(bale,52,-39),przeciaganie=(przeciaganie,52,-48),tarcze=(tarcze,16,-54),drazki=(drazki,35,34),porecze=(porecze,35,19),stopnie=(stopnie,35,4),sanie=(sanie,35,-18),opony=(opony,35,-45),rozgrzewka=(rozgrzewka,-12,30),liny=(liny,12,28))
 def buduj(ktore=None):
+    print('latarnia przed wejściem do hali',przesun_obozowe('światła dojścia',(43.6,-49.0),1.1,(-2.5,-2.8,0)))
     materialy(); print('stare',usun(lambda p:'OBÓZ NOWE · zadania' in p or '/Stanowisko · ' in p or 'OBÓZ NOWE · szyldy' in p)); 
     for o in [o for o in bpy.data.objects if o.name.startswith('Napis · ') and any(abs(o.matrix_world.translation.x-a)<w and abs(o.matrix_world.translation.y-b)<h for a,b,w,h in ((46,-13,2,45),(35,-1,3,44),(12,33,3,1.5),(-12,34,3,1.5),(3,-54,2,3)))]: bpy.data.objects.remove(o)
     for k in (ktore or ST): t=time.time(); random.seed(hash(k)%999 if False else sum(map(ord,k))); ST[k][0](); print(' ',k,round(time.time()-t,1),'s',flush=True)

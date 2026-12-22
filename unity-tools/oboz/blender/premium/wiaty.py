@@ -41,13 +41,13 @@ def pawilon(noc_=False):
     dach(X0-.6,X1+.6,Y0-.5,Y1+.5,5.72,8.0,'gont',.5,os='x')
     for x in (X0+.92,X1-.92):   # ściany pod muralami właściciela
         d=1 if x<0 else -1; bm=bmesh.new(); [deska(bm,(-20.16 if x<0 else 19.96,45.8+.26*i,2.95),(.07,.252,5.5),None,.010) for i in range(41)]; kon(bm,'Ściana pod muralem',m['des']); [bele((-20.34 if x<0 else 19.79,y,0),(-20.34 if x<0 else 19.79,y,5.7),.13) for y in (45.7,51,56.3)]
-    bm=bmesh.new(); [deska(bm,(0,43.12,4.40+.262*i),(12.4-.05*(i%2),.08,.255),None,.012) for i in range(4)]; kon(bm,'Szyld pawilonu',m['des']); bm=bmesh.new(); [deska(bm,(s*4.9,43.07,4.8),(.09,.014,1.06),None,.004) for s in (-1,1)]; kon(bm,'Okucie szyldu',m['zel']); napis('BRAXHORN · OBÓZ TRENINGOWY',(0,43.07,4.78),ROT,.86,mat('litery szyldu','#D8C79C',.8,szum=.3,skala=90),.012,ANT); [klosz((x,42.0,5.05),(x*.95,43.1,4.7),60,112,.6) for x in (-4,0,4)]; bm=bmesh.new(); [rura(bm,[(x,43.2,5.2),(x,42.4,5.35),(x,42.0,5.2)],.016,8) for x in (-4,0,4)]; kon(bm,'Wysięgnik lampy',m['zel'])
+    bm=bmesh.new(); [deska(bm,(0,43.19,4.40+.262*i),(12.4-.05*(i%2),.08,.255),None,.012) for i in range(4)]; kon(bm,'Szyld pawilonu',m['des']); bm=bmesh.new(); [deska(bm,(s*4.9,43.07,4.8),(.09,.014,1.06),None,.004) for s in (-1,1)]; kon(bm,'Okucie szyldu',m['zel']); napis('BRAXHORN · OBÓZ TRENINGOWY',(0,43.07,4.78),ROT,.86,mat('litery szyldu','#D8C79C',.8,szum=.3,skala=90),.012,ANT); [klosz((x,42.0,5.05),(x*.95,43.1,4.7),60,112,.6) for x in (-4,0,4)]; bm=bmesh.new(); [rura(bm,[(x,43.2,5.2),(x,42.4,5.35),(x,42.0,5.2)],.016,8) for x in (-4,0,4)]; kon(bm,'Wysięgnik lampy',m['zel'])
     [glowa_byka((x,42.80,3.55),(0,-1,-.05),.92) for x in (-2.6,2.6)]
     ring_w(-12,51,.03,math.pi/2,.0); rama_workow(9.1,14.9,49,2.55,(10.9,13.1)); rama_workow(9.1,14.9,53,2.55,(10.9,13.1)); [bele((x,49,2.72),(x,53,2.72),.12) for x in (9.1,14.9)]
     for x in (-18.2,-5.6): [lawa(x,y,math.pi/2,2.6) for y in (47.6,54.4)]
     lawa(3.2,56.6,0,3.0); S.beczka(5.2,56.9); S.beczka(-19.2,57.2); [S.pilka((6.6+.42*i,56.9,.12+.17),.17) for i in range(3)]
     for x,y,mo in ((-14.5,48.6,1),(-9.5,48.6,1),(-14.5,53.4,1),(-9.5,53.4,1),(12,47.4,.6),(12,54.6,.6),(3,51,.5),(17.5,51,.5)): bm=bmesh.new(); rura(bm,[(x,y,6.2),(x,y,4.55)],.010,6); kon(bm,'Zawieszenie',m['zel']); klosz((x,y,4.42),(x+(-12-x)*.35 if x<0 else x,y+(51-y)*.35,1.0),(520 if noc_ else 300)*mo,104,.85)
-    [choragiew((x,43.18,4.05),0,.85,2.1) for x in (-15,15,-7.6,7.6)]
+    [choragiew((x,43.27,4.05),0,.85,2.1,liny=5.25) for x in (-15,15,-7.6,7.6)]
 def podl(X0,X1,Y0,Y1,os_='x'):
     pod=[drewno(f'podłoga hali {i}',q) for i,q in enumerate(((.60,.44,.31),(.52,.38,.27),(.67,.49,.34)))]; pk=[[],[],[]]; y=Y0
     while y<Y1-.01:
@@ -56,7 +56,7 @@ def podl(X0,X1,Y0,Y1,os_='x'):
         y+=w
     for i in range(3): A.grupa('Podłoga pawilonu',pk[i],lambda bm,p:deska(bm,(p[0],p[1],.09),(p[2],p[3],.06),None,.005,seg=1),pod[i],30)
     for a,b in (((X0,Y0),(X1,Y0)),((X0,Y1),(X1,Y1)),((X0,Y0),(X0,Y1)),((X1,Y0),(X1,Y1))):
-        a,b=Vector((*a,.03)),Vector((*b,.03)); L=(b-a).length; n=round(L/3); [bele(a.lerp(b,i/n),a.lerp(b,(i+1)/n-.004),.13) for i in range(n)]
+        a,b=Vector((*a,.03)),Vector((*b,.03)); e_=(b-a).normalized()*(.128 if a.y==b.y else -.10); a,b=a-e_,b+e_; L=(b-a).length; n=round(L/3); [bele(a.lerp(b,i/n),a.lerp(b,(i+1)/n-.004),.13) for i in range(n)]
 def worki10(noc_=False):
     m=S.m_; czysc(lambda p:p[16:].startswith('10 worków'),-31,-14,-44.5,-35.5); X0,X1=-29.2,-16.8; plac(X0-.7,X1+.7,-43.2,-36.8); xs=(-27.4,-25.2,-23.0,-20.8,-18.6)
     for y in (-42,-38): rama_workow(X0,X1,y,2.35,xs); bele((-23,y,0),(-23,y,2.4),.15) if False else None

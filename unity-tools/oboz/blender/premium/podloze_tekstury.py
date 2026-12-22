@@ -32,7 +32,7 @@ def plama(im,h,ile,dl,sz,barwy,wys,ciemno):
             for j in range(3):
                 A,B=o[j],o[j+1]; P=np.array([[A[0]-ox,A[1]-oy],[B[0]-ox,B[1]-oy],[B[2]-ox,B[3]-oy],[A[2]-ox,A[3]-oy]],np.float32); Pi=(P*16).astype(np.int32); jas=ciemno+(1-ciemno)*(j+1)/3
                 cv2.fillConvexPoly(im,Pi,tuple(float(v) for v in kc[i]*jas),cv2.LINE_AA,4); cv2.fillConvexPoly(h,Pi,float(wys*(j+1.2)/3),cv2.LINE_AA,4)
-co=sys.argv[1:] or ['trawa','ziemia','zwir','plyty']
+co=sys.argv[1:] or ['trawa','ziemia','zwir','plyty','piasek']
 # ---- trawa: ok. 3 m na kafel, źdźbła od ciemnych przy ziemi do jasnych na wierzchu, trochę suchych i koniczyny ----
 if 'trawa' in co:
     M=2.6; PX=M/N; im=np.zeros((N,N,3),np.uint8); im[:]=np.clip(mix(kol('#2b2417'),kol('#3d3422'),szum(1.4)),0,255); h=np.zeros((N,N),np.uint8)
@@ -52,6 +52,12 @@ if 'ziemia' in co:
     kamyki(h,c,5200,1.6,11,np.array([kol(x) for x in ('#8d8375','#a39a8b','#75695b','#93806a','#6b655e','#b3aa99')]),.55,.45)
     im=np.clip(c,0,255).astype(np.uint8); hu=np.zeros((N,N),np.uint8); Sg=np.array([kol(x) for x in ('#7a4f2c','#8f6236','#5f3f26','#a07a48')]); plama(im,hu,2600,(26,60),(1.5,2.4),Sg,255,.8); plama(im,hu,1200,(10,26),(1.4,2.4),np.array([kol('#5f6b2c'),kol('#7a7a3a')]),255,.7); c=im.astype(np.float32); h+=hu/255*.0016
     ao=np.clip(1+(h-gl(h,7))*46,.70,1.14); zapisz('ziemia',c*ao[...,None],h,.90-.06*b,M,1.0)
+# ---- piasek ćwiczebny: przekopany stopami, ziarno, drobne kamyki ----
+if 'piasek' in co:
+    M=3.2; PX=M/N; a=szum(2.4,1,40); b=szum(1.7,8,300); g=szum(.5,200,1000); h=.020*a+.006*b+.0009*g
+    for _ in range(46):
+        x,y=rng.integers(0,N,2); an=rng.uniform(0,6.28); Lb=.28/PX; q=int(Lb*.75); gr=np.arange(-q,q+1); X,Y=np.meshgrid(gr,gr); u=(X*math.cos(an)+Y*math.sin(an))/Lb; v=(-X*math.sin(an)+Y*math.cos(an))/Lb; rr=(abs(u)/.52)**2.6+(abs(v)/(.18+.04*np.sin(u*5)))**2.6; m=ss(1.25,.35,rr); rant=ss(2.6,1.5,rr)*ss(.8,1.4,rr); si=rng.uniform(.4,1); I=np.ix_((y+gr)%N,(x+gr)%N); h[I]+=-.011*m*si+.0022*rant*si
+    h=gl(h,6.5)+.0024*(szum(1.2,30,500)-.5)+.0011*g; c=mix(kol('#9c8059'),kol('#c9ad80'),np.clip(.5*a+.35*b+.15*g,0,1)); c*=(.86+.28*g)[...,None]; kamyki(h,c,1500,1.3,5,np.array([kol(x) for x in ('#8d8375','#b9a88a','#7a6a55')]),.5,.4); ao=np.clip(1+(h-gl(h,14))*30,.72,1.12); zapisz('piasek',c*ao[...,None],h,.93-.05*g,M,1.0)
 # ---- żwir ----
 if 'zwir' in co:
     M=2.0; PX=M/N; h=.010*szum(1.8,2,60)+.003*szum(.9,50,700); c=mix(kol('#5d5345'),kol('#7d715f'),szum(1.3))

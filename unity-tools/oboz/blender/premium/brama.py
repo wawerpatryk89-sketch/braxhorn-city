@@ -33,8 +33,9 @@ def brama():
     for s in (-1,1):   # lampy na belce: jedne w górę na szyld, drugie w dół na skrzydło, z obu stron bramy
         for x in (-2.7,0,2.7): bm=bmesh.new(); rura(bm,[(x,-124.7+s*.35,4.95),(x,-124.7+s*1.1,4.85),(x,-124.7+s*1.55,4.70)],.022,8); kon(bm,'Wysięgnik lampy',m['zel']); klosz((x,-124.7+s*1.55,4.62),(x*.9,-124.7+s*.15,5.95),170,100,.55)
         for x in (-2.0,2.0): bm=bmesh.new(); rura(bm,[(x,-124.7+s*.35,4.62),(x,-124.7+s*1.2,4.60),(x,-124.7+s*1.6,4.42)],.022,8); kon(bm,'Wysięgnik lampy',m['zel']); klosz((x,-124.7+s*1.6,4.28),(x*.8,-124.7+s*.6,.6),420,96,.62)
+def walec_hak(p,q,ma): bm=bmesh.new(); walec(bm,p,q,.012,8); kon(bm,'Hak lampy',ma)
 def przystanek():
-    m=S.m_; W.czysc(lambda p:'Wlascicielska wiata 3D' in p or (p[16:].startswith('Dojazd') and 'Słupek ochronny' in p) or 'OBÓZ NOWE · szyldy' in p,24.5,29.5,-95.5,-83); x0,x1,y0,y1=25.7,28.3,-94.7,-89.3
+    m=S.m_; W.czysc(lambda p:'Wlascicielska wiata 3D' in p or (p[16:].startswith('Dojazd') and 'Słupek ochronny' in p) or 'OBÓZ NOWE · szyldy' in p,24.5,29.5,-95.5,-83); x0,x1,y0,y1=27.75,30.35,-94.7,-89.3
     bm=bmesh.new(); [deska(bm,((x0+x1)/2,y0+.27*(i+.5),.10),(x1-x0,.262,.07),None,.008) for i in range(20)]; kon(bm,'Podest przystanku',m['des'])
     for x,h in ((x0+.1,2.75),(x1-.1,2.45)):
         for y in (y0+.15,(y0+y1)/2,y1-.15): bele((x,y,0),(x,y,h),.105); cegly_kamienne((x,y,0),.21,.21,.36,m['kam'],.16,.24)
@@ -77,9 +78,11 @@ def ognisko(noc_=False):
     for i in range(8):   # ciosane ławy z oparciem w tych samych miejscach
         a=math.pi/4*i; px,py=x+5.0*math.cos(a),y+5.0*math.sin(a); O=Matrix.Translation((px,py,0))@Matrix.Rotation(a+math.pi/2,4,'Z'); R3=O.to_3x3().to_4x4(); bm=bmesh.new(); ciosana(bm,O@Vector((0,0,.45)),(2.25,.42,.10),R3,.025,.007); kon(bm,'Ława ogniska',m['sied']); [bele(O@Vector((s*.75,-.2,.23)),O@Vector((s*.75,.2,.23)),.19,seg=22,ma=[bpy.data.materials['polyhaven-bark_brown_01'],przekroj()]) for s in (-1,1)]
         if i%2==0: bm=bmesh.new(); prof=[(-.225,.28),(-.215,.47),(-.19,.505),(0,.512),(.19,.505),(.215,.47),(.222,.22)]; G=[[bm.verts.new(O@Vector((.55+.6*(j/7-.5),q,z+.004*math.sin(j*2+q*20)))) for q,z in prof] for j in range(8)]; [setattr(bm.faces.new((G[j][c],G[j][c+1],G[j+1][c+1],G[j+1][c])),'smooth',True) for j in range(7) for c in range(6)]; kon(bm,'Koc przy ognisku',random.choice((m['bordo'],mat('koc zielony','#26382A',.96,szum=.9,skala=200,sheen=.3))),True)
-    sag(x-5.6,y+3.6,0,.8,2.4,5); S.beczka(x+3.4,y+4.9); [bele((x+5.9*math.cos(a),y+5.9*math.sin(a),0),(x+5.9*math.cos(a),y+5.9*math.sin(a),2.35),.07) for a in (.39,1.96,3.53,5.1)]; [(lampa_naft((x+5.72*math.cos(a),y+5.72*math.sin(a),1.75),26,.1)) for a in (.39,1.96,3.53,5.1)]
+    sag(x-5.6,y+3.6,0,.8,2.4,5); S.beczka(x+3.4,y+4.9); [bele((x+5.9*math.cos(a),y+5.9*math.sin(a),0),(x+5.9*math.cos(a),y+5.9*math.sin(a),2.35),.07) for a in (.39,1.96,3.53,5.1)]; [(lampa_naft((x+5.72*math.cos(a),y+5.72*math.sin(a),1.75),26,.1),walec_hak((x+5.92*math.cos(a),y+5.92*math.sin(a),2.19),(x+5.70*math.cos(a),y+5.70*math.sin(a),2.19),S.m_['zel'])) for a in (.39,1.96,3.53,5.1)]
 def przesuniecia():
-    for f,xy,pr,w in (('światła dojścia',(0,-114.5),1.4,(5.3,0,0)),('Las — ',(-31.06,-27.07),2.2,(0,3.4,-.05)),('światła dojścia',(28,-110),1.4,(.7,0,0)),('światła dojścia',(28,-100),1.4,(.7,0,0)),('światła dojścia',(28,-90),1.4,(1.1,0,0)),('światła dojścia',(28,-80),1.4,(.7,0,0))): print('przesunięte',f,xy,przesun_obozowe(f,xy,pr,w))
+    W_=[o for o in bpy.data.objects if 'światła dojścia' in o.get('unity_sciezka','') and o.type=='MESH']; W_=[o for o in W_ if (lambda c:math.hypot(c.x-9.3,c.y+123.2)<1.6)(sum((o.matrix_world@Vector(b) for b in o.bound_box),Vector())/8)]; print('latarnia w wieży — usunięta',len(W_))
+    for o in W_: ob.pop(o['unity_id'],None); bpy.data.objects.remove(o)
+    for f,xy,pr,w in (('światła dojścia',(0,-114.5),1.4,(5.3,0,0)),('Las — ',(-31.06,-27.07),2.2,(0,3.4,-.05)),('światła dojścia',(28,-110),1.4,(1.5,3.4,0)),('światła dojścia',(28,-100),1.4,(.7,0,0)),('światła dojścia',(28,-90),1.4,(.7,4.0-.6+1.8,0)),('światła dojścia',(28,-80),1.4,(.7,0,0)),('światła dojścia',(-4,-74.6),1.3,(0,2.7,0)),('światła dojścia',(6,-74.6),1.3,(0,2.7,0))): print('przesunięte',f,xy,przesun_obozowe(f,xy,pr,w))
 def buduj(noc_=False):
     S.materialy(); przesuniecia(); brama(); przystanek(); plac_apelowy(); ognisko(noc_)
     def sz(x,y):

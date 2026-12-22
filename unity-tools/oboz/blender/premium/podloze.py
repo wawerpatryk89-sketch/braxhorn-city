@@ -1,7 +1,7 @@
 """Nowe trawniki, ścieżki, ziemia i błoto całego obozu. Działa na dowolnej wczytanej scenie (cały obóz albo wycinek w_*.blend).
 podloze.py <widok> <szerokość> <próbki> po|przed [noc]"""
 import sys; sys.path.insert(0,'/home/claude/blend/premium')
-import bibl; from bibl import *
+import bibl,os; from bibl import *
 G=BAZA+'tex_grunt/'; X0,X1,Y0,Y1=-82,82,-160,85
 class W:   # krótszy zapis węzłów materiału
     def __init__(s,nt): s.nt=nt
@@ -53,6 +53,21 @@ def mat_zerdz():
     a=bpy.data.materials.new('żerdź z resztkami kory'); a.use_nodes=True; w=W(a.node_tree); b=bsdf(a); u=w.n('ShaderNodeUVMap').outputs[0]; m=w.n('ShaderNodeMapping'); w.l(u,m.inputs[0]); m.inputs['Scale'].default_value=(26,2.2,1); wl=w.szum(m.outputs[0],1.0,6,.62); p=w.pos(); n1,n2=w.szum(p,2.6,5,.6),w.szum(p,.35,3); ko=w.mr(w.szum(p,4.2,5,.68),.50,.56)
     c=w.mix(w.mr(wl,.30,.70),(*lin('#4a3d2f'),1),(*lin('#95836a'),1)); c=w.mix(w.mr(n2,.38,.62,0,.6),c,(*lin('#8c8578'),1)); c=w.mix(ko,c,w.mix(w.mr(n1,.35,.65),(*lin('#2e241b'),1),(*lin('#54432f'),1))); xyz=w.n('ShaderNodeSeparateXYZ'); w.l(w.n('ShaderNodeNewGeometry').outputs['Normal'],xyz.inputs[0]); c=w.mix(w.m('MULTIPLY',w.mr(w.szum(p,1.3,4),.52,.68),w.mr(xyz.outputs[2],.1,.8,0,.7)),c,(*lin('#5a6130'),1)); w.l(c,b.inputs['Base Color']); b.inputs['Roughness'].default_value=.92; b.inputs['Specular IOR Level'].default_value=.2
     bu=w.n('ShaderNodeBump'); bu.inputs['Strength'].default_value=1; bu.inputs['Distance'].default_value=1; w.l(w.m('ADD',w.m('MULTIPLY',wl,.007),w.m('MULTIPLY',ko,.006)),bu.inputs['Height']); w.l(bu.outputs[0],b.inputs['Normal']); return a
+def bez_poprzecznych(z,os,s,a,b,krok=.2):
+    """Na skrzyżowaniach ścieżek żerdź nie może leżeć w poprzek przejścia: wycina odcinki, które mają chodnik po obu stronach."""
+    import cv2
+    if not hasattr(bez_poprzecznych,'m'):
+        S=16; T=z['sciezka']; m=np.zeros((int((Y1-Y0)*S),int((X1-X0)*S)),np.uint8)
+        for t in np.round(np.stack([(T[:,:,0]-X0)*S,(Y1-T[:,:,1])*S],-1)).astype(np.int32): cv2.fillConvexPoly(m,t,1)
+        bez_poprzecznych.m=(m,S)
+    m,S=bez_poprzecznych.m; jest=lambda x,y: 0<=int((Y1-y)*S)<m.shape[0] and 0<=int((x-X0)*S)<m.shape[1] and m[int((Y1-y)*S),int((x-X0)*S)]>0
+    n=max(1,round((b-a)/krok)); W_=[]
+    for i in range(n):
+        p,q=a+(b-a)*i/n,a+(b-a)*(i+1)/n; c=(p+q)/2; o=all(jest(*((s+d,c) if os=='y' else (c,s+d))) for d in (-.32,.32))
+        if o: continue
+        if W_ and abs(W_[-1][1]-p)<1e-6: W_[-1][1]=q
+        else: W_.append([p,q])
+    return [tuple(k) for k in W_ if k[1]-k[0]>.35]
 def obrzeza(z,gdzie=None):
     """Zamiast płaskich listewek: okorowane żerdzie wkopane do połowy, przytrzymane kołkami."""
     T=z['obrzeze']; T=T[T[:,:,2].max(1)<.075]; T=T[T[:,:,2].min(1)>.05]; pion,poz={}, {}
@@ -67,7 +82,7 @@ def obrzeza(z,gdzie=None):
             for a,b in L[1:]:
                 if a<=B_+.12: B_=max(B_,b)
                 else: C.append((A,B_)); A,B_=a,b
-            C.append((A,B_))
+            C.append((A,B_)); C=[k for a,b in C for k in bez_poprzecznych(z,os,s,a,b)]
             for a,b in C:
                 n=max(1,round((b-a)/2.6)); c=[a]+[a+(b-a)*(i+r.uniform(-.16,.16))/n for i in range(1,n)]+[b]; od+=[(os,s,c[i],c[i+1]) for i in range(n)]
     dr=mat_zerdz(); cz=przekroj(); bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); ile=0
@@ -86,8 +101,15 @@ def obrzeza(z,gdzie=None):
         g=ziemia(*m); d=r.uniform(-.018,.018); f=lambda t,o,hh: Vector((s+o,t,g+hh)) if os=='y' else Vector((t,s+o,g+hh)); q=r.uniform(.060,.084); k=(f(a+.015,d,.022+r.uniform(-.012,.012)),f(b-.015,-d,.022+r.uniform(-.012,.012))); zerdz(*(k if r.random()<.5 else k[::-1]),q); ile+=1
         for t in (a+.22,b-.22):
             if b-a>1 and r.random()<.6: k=r.choice((-1,1))*.098; zerdz(f(t,k,-.05),f(t+r.uniform(-.02,.02),k*1.08,r.uniform(.075,.115)),.022,7,.1)
+    import sciezki
+    for a,b in sciezki.nowe_obrzeza():
+        if gdzie and not gdzie(*a): continue
+        zerdz(Vector((*a,ziemia(*a)+.024)),Vector((*b,ziemia(*b)+.024)),r.uniform(.062,.080)); ile+=1
     czola(bm); kon(bm,'Obrzeże z żerdzi',[dr,cz]); return ile
 def mapa_px(): return np.load(BAZA+'grunt_bliska.npy')
+def zajete(x,y):
+    if not hasattr(zajete,'Z'): zajete.Z=np.load(BAZA+'grunt_zajete.npy')
+    Z=zajete.Z; return Z[((Y1-y)*12.5).astype(int).clip(0,Z.shape[0]-1),((x-X0)*12.5).astype(int).clip(0,Z.shape[1]-1)]
 def probka(I,x,y,k): i=((Y1-y)*12.5).astype(int).clip(0,I.shape[0]-1); j=((x-X0)*12.5).astype(int).clip(0,I.shape[1]-1); return I[i,j,k]/255
 def siew(nazwa,P,siatki,skala,odch=.12):
     """Tysiące źdźbeł/liści jako punkty z kopiami (węzły geometrii) — lekkie dla pamięci."""
@@ -119,21 +141,22 @@ def zasiej(kam,cel,zasieg=34,pol=50,gest=58):
     """Trawnik 3D tam, gdzie patrzy kamera; gęstość z mapy gruntu, wyższa trawa przy ścianach, słupkach i drzewach."""
     I=mapa_px(); rg=np.random.default_rng(4); a0=math.atan2(cel[1]-kam[1],cel[0]-kam[0]); K,Wy=kepki(mat_zdzbla()); dl=bibl.bvh
     n=int(math.radians(2*pol)*zasieg**2/2*gest); d=zasieg*rg.random(n)**.72; a=a0+np.radians(rg.uniform(-pol,pol,n)); x,y=kam[0]+np.cos(a)*d,kam[1]+np.sin(a)*d; w=probka(I,x,y,0); ob=(abs(x)<X1-1)&(y>Y0+1)&(y<Y1-1)
-    ok=ob&(rg.random(n)<np.clip((w-.32)*1.7,0,1)*np.clip((zasieg-d)/14,0,1)); x,y,w=x[ok],y[ok],w[ok]; Z_=np.array([ziemia(a_,b_) for a_,b_ in zip(x,y)]); siew('Trawa niska',np.column_stack([x,y,Z_]).tolist(),K,(.62+.75*w*rg.random(len(x))+.12))
-    m=n//5; d=zasieg*rg.random(m)**.72; a=a0+np.radians(rg.uniform(-pol,pol,m)); x,y=kam[0]+np.cos(a)*d,kam[1]+np.sin(a)*d; w=probka(I,x,y,0); sr=sum(probka(I,x+u,y+v,0) for u,v in ((.35,0),(-.35,0),(0,.35),(0,-.35)))/4; br=np.clip(1-abs(sr-.42)*3,0,1); ok=(abs(x)<X1-1)&(y>Y0+1)&(y<Y1-1)&(rg.random(m)<np.where(w>.1,br*.36+.012,br*.05)); x,y=x[ok],y[ok]; siew('Trawa wysoka',np.column_stack([x,y,[ziemia(a_,b_) for a_,b_ in zip(x,y)]]).tolist(),Wy,rg.uniform(.5,1.1,len(x)))
+    ok=ob&(rg.random(n)<np.clip((w-.32)*1.7,0,1)*np.clip((zasieg-d)/14,0,1))&~zajete(x,y); x,y,w=x[ok],y[ok],w[ok]; Z_=np.array([ziemia(a_,b_) for a_,b_ in zip(x,y)]); siew('Trawa niska',np.column_stack([x,y,Z_]).tolist(),K,(.62+.75*w*rg.random(len(x))+.12))
+    m=n//5; d=zasieg*rg.random(m)**.72; a=a0+np.radians(rg.uniform(-pol,pol,m)); x,y=kam[0]+np.cos(a)*d,kam[1]+np.sin(a)*d; w=probka(I,x,y,0); sr=sum(probka(I,x+u,y+v,0) for u,v in ((.35,0),(-.35,0),(0,.35),(0,-.35)))/4; br=np.clip(1-abs(sr-.42)*3,0,1); ok=(abs(x)<X1-1)&(y>Y0+1)&(y<Y1-1)&(rg.random(m)<np.where(w>.1,br*.36+.012,br*.05))&~zajete(x,y); x,y=x[ok],y[ok]; siew('Trawa wysoka',np.column_stack([x,y,[ziemia(a_,b_) for a_,b_ in zip(x,y)]]).tolist(),Wy,rg.uniform(.5,1.1,len(x)))
     m=int(zasieg*zasieg*1.6); d=zasieg*rg.random(m)**.6; a=a0+np.radians(rg.uniform(-pol,pol,m)); x,y=kam[0]+np.cos(a)*d,kam[1]+np.sin(a)*d; ok=rg.random(m)<.22+.6*np.array([noise.noise((u*.35,v*.35,3))>.12 for u,v in zip(x,y)]); x,y=x[ok],y[ok]; hs=[]
     dg=bpy.context.evaluated_depsgraph_get(); sciezka=[o for o in bpy.data.objects if 'owner-slab-tiles' in o.name or 'Geometria · owner-slab' in o.get('unity_sciezka','')]; sb=[BVHTree.FromPolygons([o.matrix_world@v.co for v in o.data.vertices],[tuple(p.vertices) for p in o.data.polygons]) for o in sciezka]
     for u,v in zip(x,y):
         q=[t.ray_cast(Vector((u,v,2)),Vector((0,0,-1)),3)[0] for t in sb]; q=[k.z for k in q if k]; hs.append(max(q+[ziemia(u,v)+.012]) if 1 else 0)
     siew('Liście',np.column_stack([x,y,np.array(hs)+.004]).tolist(),liscie(),rg.uniform(.7,1.35,len(x)),.35); print('kępek',n,'liści',len(x),flush=True)
 def nowy_grunt(kam=None,cel=None):
-    z=np.load(BAZA+'mapa.npz'); gg=[o for o in bpy.data.objects if 'Podłoże — trawnik' in o.get('unity_sciezka','')]
+    import sciezki; z=dict(np.load(BAZA+'mapa.npz')); z['sciezka'],z['obrzeze']=sciezki.popraw(z); gg=[o for o in bpy.data.objects if 'Podłoże — trawnik' in o.get('unity_sciezka','')]
     for o in gg: o.data=o.data.copy(); o.data.materials.clear(); o.data.materials.append(mat_grunt())
     pl=mat_plyty(); n=0
     for o in list(bpy.data.objects):
         s=o.get('unity_sciezka','')
-        if '/Leśne dojścia' in s and 'owner-slab' in s: o.data=o.data.copy(); o.data.materials.clear(); o.data.materials.append(pl); n+=1
+        if '/Leśne dojścia' in s and 'owner-slab' in s: o.data=o.data.copy(); o.data.materials.clear(); o.data.materials.append(pl); n+=1; bm=bmesh.new(); bm.from_mesh(o.data); mw=o.matrix_world; bmesh.ops.delete(bm,geom=[f for f in bm.faces if any(a<c.x<b and d<c.y<e for c in (mw@f.calc_center_median(),) for a,b,d,e in sciezki.USUN_PL)],context='FACES'); bm.to_mesh(o.data); bm.free()
         elif ('/Leśne dojścia' in s and s.endswith('wood')) or o.name.startswith(('Trawa','Paproć')): bpy.data.objects.remove(o)
+    T=sciezki.nowe(); me=bpy.data.meshes.new('nowe kawałki ścieżki'); me.from_pydata(T.reshape(-1,3).tolist(),[],[(i,i+1,i+2) for i in range(0,len(T)*3,3)]); me.materials.append(pl); dodaj('Nowe kawałki ścieżki',me)
     k=obrzeza(z,(lambda x,y:math.hypot(x-kam[0],y-kam[1])<75) if kam else None); print('ścieżek',n,'żerdzi',k,flush=True)
     zd=mat_zerdz()   # stare żółte słupy latarni: to samo surowe drewno co obrzeża
     for o in bpy.data.objects:
@@ -159,9 +182,9 @@ def wczytaj(w):
     if not any(o.type=='LIGHT' and o.data.type=='SUN' for o in bpy.data.objects): q=bpy.data.objects.new('Słońce',bpy.data.lights.new('Słońce','SUN')); sc.collection.objects.link(q)
     bibl.gr=next(o for o in bpy.data.objects if 'Podłoże — trawnik' in o.get('unity_sciezka','')); bibl.bvh=BVHTree.FromPolygons([bibl.gr.matrix_world@v.co for v in bibl.gr.data.vertices],[tuple(p.vertices) for p in bibl.gr.data.polygons]); return sc
 if __name__=='__main__':
-    from importlib import util; src=open(BAZA+'premium/wytnij.py').read(); KAM=eval(src[src.index('KAM=')+4:src.index('\n',src.index('KAM='))]); w,sz,sp,tr=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; t0=time.time(); bpy._bez_pamieci=True; sc=wczytaj(w); print('wczytane',len(bpy.data.objects),round(time.time()-t0),'s',flush=True)
+    from kamery import KAM; w,sz,sp,tr=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; t0=time.time(); bpy._bez_pamieci=True; sc=wczytaj(w); print('wczytane',len(bpy.data.objects),round(time.time()-t0),'s',flush=True)
     if tr=='po': nowy_grunt(KAM[w][0],KAM[w][1]); print('grunt',round(time.time()-t0),'s',flush=True)
-    sc.render.use_simplify=True; sc.cycles.texture_limit_render='2048'
+    sc.render.use_simplify=True; sc.cycles.texture_limit_render='1024' if os.environ.get('LEKKO') else '2048'
     if 'noc' in sys.argv: noc(1.0); niebo(1.8); e=1.35
     else: slonce(-125,34,3.8,(1,.86,.68)); e=-.1
-    render(BAZA+f"v/gr_{w}_{tr}{'_noc' if 'noc' in sys.argv else ''}.jpg",*KAM[w],sz,sp,.56,e)
+    render(BAZA+f"v/gr_{w}_{tr}{'_noc' if 'noc' in sys.argv else ''}.jpg",*KAM[w],sz,sp,.62,e)

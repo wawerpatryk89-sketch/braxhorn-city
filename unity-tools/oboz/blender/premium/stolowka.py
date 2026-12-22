@@ -5,6 +5,7 @@ import bibl, stanowiska as S
 ANT=S.ANT; ROT=(math.pi/2,0,0); PS=(math.pi/2,0,math.pi)
 X0,X1,Y0,Y1=-46.5,-33.5,-74.6,-65.45; AX1,AY1=-41.0,-62.15; ZF=.12; EA,RI=3.1,5.75; ST=.875   # ST: blat stołu
 JEDZ=('Tomato','Saffron','Roast','Muffin','salad','Meatballs','Doughnuts','Croissants','drumsticks','Food pans','Bakery trays')
+def sznur(p,q,ma): bm=bmesh.new(); rura(bm,[p,q],.007,6); kon(bm,'Zawieszenie',ma)
 def buduj(noc_=False):
     S.materialy(); m=S.m_; kam=m['kam']; zel=m['zel']; bal=m['bal']; hal=[drewno('bal hali',(.66,.46,.31)),przekroj()]; stol=drewno('blat karczmy',(.58,.41,.28)); mied=mat('miedź','#A8562C',.26,1,szum=.12,skala=40); emal=mat('emalia kubek','#D8D2C2',.3,szum=.1,skala=40); glin=mat('glina','#7A4326',.62,plamy=.3,plskala=8,szum=.4,skala=70); chl=mat('skórka chleba','#8A4F1E',.8,plamy=.55,plskala=9,szum=.8,skala=60); len_=mat('len','#B7A888',.97,szum=.9,skala=260)
     def zostaje(p): return 'Kucharka' in p or 'Talerz właściciela' in p or 'Sztućce właściciela' in p or 'Kolekcja BRAXHORN' in p or ('glass-food-display' in p and any(k in p.split('/')[-1] for k in JEDZ))
@@ -101,7 +102,7 @@ def buduj(noc_=False):
         if i%2: S.tocz((x,Y1+.45,2.0),[(.025,0),(.06,.04),(.075,.11),(.052,.19),(.025,.26),(.016,.30)],mat('szynka','#6A2A1A',.55,plamy=.5,plskala=9,szum=.5,skala=50),22)
         else: [kulka((x+.045*math.cos(k*2.4),Y1+.45+.045*math.sin(k*2.4),2.62-.065*k),.040,mat('cebula'),(1,1,.9),12) for k in range(9)]
     bele((-46.2,Y1+.45,2.72),(-41.2,Y1+.45,2.72),.06)
-    for q in ((-43.8,-63.9,2.5),(-42.2,-63.2,2.5)): klosz((q[0],q[1],2.42),(q[0],q[1],.8),40,115,.45)
+    for q in ((-43.8,-63.9,2.5),(-42.2,-63.2,2.5)): (klosz((q[0],q[1],2.42),(q[0],q[1],.8),40,115,.45),sznur((q[0],q[1],2.50),(q[0],q[1],3.4),zel))
     lampa_naft((AX1-.35,wy+.2,ST+.075),8)
     # 6. ganek, szyld, gong, drewno
     for x in (X0+.2,-41.9,-38.1,X1-.2): bele((x,Y0-1.45,0),(x,Y0-1.45,EA+.1),.13); cegly_kamienne((x,Y0-1.45,-.02),.26,.26,.42,kam,.18,.26); wiazanie((x,Y0-1.45,EA-.25),(0,0,1),.13,5)

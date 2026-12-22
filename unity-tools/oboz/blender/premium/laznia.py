@@ -57,12 +57,12 @@ else:
     plyty(X0-.2,X1+.2,Y1+.2,Y1+1.95,.10); bm=bmesh.new(); deska(bm,Vector((DX,Y1+1.80,EA-.12)),(2.3,.055,.42),None,.02); kon(bm,'Szyld',drewno('szyld jasny',(1.0,.74,.5))); napis('ŁAŹNIA',(DX,Y1+1.832,EA-.125),(math.pi/2,0,math.pi),.32,mat('wypalone','#1C100A',.95))
     for x in (DX-1.55,DX+1.55,X0+1.4,X1-1.4): lampa_naft((x,Y1+1.62,EA-.56),16,.3)
     # zbiornik na wodę na palach + komin kotła
-    cx,cy=X1+1.7,Y0+2.4; zb=ziemia(cx,cy); bm=bmesh.new()
+    cx,cy=X0-1.75,Y0+2.4; zb=ziemia(cx,cy); bm=bmesh.new()
     for a in range(4): t=a*math.pi/2+math.pi/4; d=Vector((math.cos(t),math.sin(t),0)); walec(bm,Vector((cx,cy,zb))+d*1.15,Vector((cx,cy,3.5))+d*.85,.09,12); d2=Vector((math.cos(t+math.pi/2),math.sin(t+math.pi/2),0)); walec(bm,Vector((cx,cy,1.0))+d*1.06,Vector((cx,cy,2.7))+d2*.93,.045,8); walec(bm,Vector((cx,cy,2.7))+d*.93,Vector((cx,cy,1.0))+d2*1.06,.045,8)
     for i in range(9): deska(bm,Vector((cx-.96+i*.24,cy,3.54)),(.23,2.0,.07),None,.01)
     kon(bm,'Pale zbiornika',ciemne); bm=bmesh.new()
     for i in range(30): a=i*2*math.pi/30; deska(bm,Vector((cx+.9*math.cos(a),cy+.9*math.sin(a),4.38)),(.05,2*math.pi*.9/30-.005,1.6),Matrix.Rotation(a,4,'Z'),.01)
-    bmesh.ops.create_cone(bm,cap_ends=True,segments=30,radius1=1.08,radius2=.05,depth=.62,matrix=Matrix.Translation((cx,cy,5.5))); kon(bm,'Zbiornik',drewno('klepka',(.78,.50,.32))); bm=bmesh.new(); [rura(bm,okrag((cx,cy,z),.94,40),.016,6,True) for z in (3.75,4.2,4.65,5.05)]; kon(bm,'Obręcze',zel); bm=bmesh.new(); rura(bm,[Vector((cx,cy,3.5)),Vector((cx,cy,2.75)),Vector((cx-.1,cy,2.68)),Vector((X1-.1,cy,2.68))],.045,10); kon(bm,'Rura',miedz)
+    bmesh.ops.create_cone(bm,cap_ends=True,segments=30,radius1=1.08,radius2=.05,depth=.62,matrix=Matrix.Translation((cx,cy,5.5))); kon(bm,'Zbiornik',drewno('klepka',(.78,.50,.32))); bm=bmesh.new(); [rura(bm,okrag((cx,cy,z),.94,40),.016,6,True) for z in (3.75,4.2,4.65,5.05)]; kon(bm,'Obręcze',zel); bm=bmesh.new(); rura(bm,[Vector((cx,cy,3.5)),Vector((cx,cy,2.75)),Vector((cx+.1,cy,2.68)),Vector((X0+.1,cy,2.68))],.045,10); kon(bm,'Rura',miedz)
     cegly_kamienne((DX,-51.0,4.6),.36,.36,1.9,kamM); para((DX,-51.0,6.4),1.3,2.4,KAM['zewn'][0],.45,3)
     # ---- ŚRODEK ----
     plyty(X0+.05,X1-.05,Y0+.05,Y1+.2,ZF-.03); bm=bmesh.new(); deska(bm,Vector(((X0+X1)/2,(Y0+Y1)/2,.05)),(W,H,.2),None,.01); kon(bm,'Fuga',mat('zaprawa'))

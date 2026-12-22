@@ -54,7 +54,34 @@ def z_obozu(nazwa,n,mn):
     if w.is_linked: nt.links.new(w.links[0].from_socket,mx.inputs[6])
     else: mx.inputs[6].default_value=w.default_value
     nt.links.new(mx.outputs[2],w); M[n]=a; return a
-drewno=lambda n,mn: z_obozu('Obóz / wood',n,mn)
+def kloda(n,ton):
+    """Prawdziwy bal zamiast gładkiej rury: słoje wzdłuż, pęknięcia, sęki, poszarzałe miejsca i resztki kory. UV: x wzdłuż bala, y po obwodzie (w metrach)."""
+    if n in M: return M[n]
+    P={'ciemny':('#47372a','#705a46','#867b6d','#2b2018',.50),'jasny':('#8d6a45','#c09a6c','#b7a68c','#6b4e33',.14),'miodowy':('#80552e','#b07f4b','#a08a6b','#5a3c23',.22)}[next((k for k in ('jasny','miodowy') if k in n),'ciemny')]
+    a=bpy.data.materials.new(n); a.use_nodes=True; b=bsdf(a); nt=a.node_tree; N=nt.nodes.new; L=nt.links.new; uv=N('ShaderNodeUVMap').outputs[0]
+    def szu(sx,sy,det=5,ro=.6,zn=0):
+        m=N('ShaderNodeMapping'); L(uv,m.inputs[0]); m.inputs['Scale'].default_value=(sx,sy,1); m.inputs['Location'].default_value=(zn*3.7,zn*1.3,0); q=N('ShaderNodeTexNoise'); L(m.outputs[0],q.inputs['Vector']); q.inputs['Scale'].default_value=1; q.inputs['Detail'].default_value=det; q.inputs['Roughness'].default_value=ro; return q.outputs[0]
+    def mr(v,x,y,c=0,d=1): q=N('ShaderNodeMapRange'); q.interpolation_type='SMOOTHSTEP'; L(v,q.inputs[0]); [setattr(q.inputs[i+1],'default_value',w) for i,w in enumerate((x,y,c,d))]; return q.outputs[0]
+    def mx(f,x,y):
+        q=N('ShaderNodeMix'); q.data_type='RGBA'; L(f,q.inputs[0]); [L(v,q.inputs[i]) if hasattr(v,'is_output') else setattr(q.inputs[i],'default_value',(*lin(v),1)) for i,v in ((6,x),(7,y))]; return q.outputs[2]
+    def ma(op,x,y): q=N('ShaderNodeMath'); q.operation=op; [L(v,q.inputs[i]) if hasattr(v,'is_output') else setattr(q.inputs[i],'default_value',v) for i,v in enumerate((x,y))]; return q.outputs[0]
+    gr=szu(2.2,46,6,.65); wl=szu(9,210,3,.5,1); du=szu(.8,3.2,4,.6,2); sz=szu(.55,2.0,3,.5,3); c=mx(mr(gr,.30,.70),P[0],P[1]); c=mx(ma('MULTIPLY',mr(sz,.50,.72),.55),c,P[2]); pe=ma('MULTIPLY',mr(ma('ABSOLUTE',ma('SUBTRACT',szu(1.1,30,3,.45,4),.5),0),.012,.0),mr(szu(.7,5,2,.5,5),.46,.60))   # pęknięcia wzdłuż
+    vm=N('ShaderNodeMapping'); L(uv,vm.inputs[0]); vm.inputs['Scale'].default_value=(2.3,4.4,1); vo=N('ShaderNodeTexVoronoi'); L(vm.outputs[0],vo.inputs['Vector']); vo.inputs['Scale'].default_value=1; se=mr(vo.outputs['Distance'],.115,.055); c=mx(ma('MULTIPLY',se,.85),c,P[3]); ko=mr(szu(1.5,7.5,6,.7,6),.5+.22*(1-P[4]),.56+.22*(1-P[4])); c=mx(ma('MULTIPLY',ko,.9),c,P[3]); c=mx(ma('MULTIPLY',mr(du,.35,.62),.30),c,P[0]); c=mx(ma('MULTIPLY',pe,.92),c,'#150d08'); L(c,b.inputs['Base Color'])
+    b.inputs['Roughness'].default_value=.86; b.inputs['Specular IOR Level'].default_value=.22; h=ma('ADD',ma('ADD',ma('MULTIPLY',gr,.0045),ma('MULTIPLY',wl,.0012)),ma('SUBTRACT',ma('MULTIPLY',ko,.0045),ma('ADD',ma('MULTIPLY',pe,.010),ma('MULTIPLY',se,-.004)))); bu=N('ShaderNodeBump'); bu.inputs['Strength'].default_value=1; bu.inputs['Distance'].default_value=1; L(h,bu.inputs['Height']); L(bu.outputs[0],b.inputs['Normal']); M[n]=a; return a
+drewno=lambda n,mn: kloda(n,mn) if n.startswith('bal ') else z_obozu('Obóz / wood',n,mn)
+def pien(bm,p,q,r,r2=None,seg=18,mi=0):
+    """Nierówny pień: lekko krzywy, zgrubienia przy sękach, zwężenie."""
+    p,q=Vector(p),Vector(q); r2=r if r2 is None else r2; d=q-p; L_=d.length
+    if L_<.05: return walec(bm,p,q,r,seg,r2,mi)
+    uv=bm.loops.layers.uv.verify(); d.normalize(); u=d.orthogonal().normalized(); v=d.cross(u); n=max(2,min(28,int(L_/max(.16,r*2.2)))); o1=random.uniform(0,99); am=.055 if r>.045 else .03; wy=min(.10*r,.010*L_)*random.uniform(.4,1); du=random.uniform(0,40); dv=random.uniform(0,20); R=[]
+    for i in range(n+1):
+        t=i/n; c=p+d*L_*t+u*wy*math.sin(t*math.pi)+v*wy*.5*math.sin(t*math.pi*2+o1); ra=(r+(r2-r)*t)*(.965 if i in (0,n) else 1)
+        R.append([bm.verts.new(c+(u*math.cos(a)+v*math.sin(a))*ra*(1+am*noise.noise((math.cos(a)*1.1+o1,math.sin(a)*1.1,t*L_*1.5))+am*.9*max(0,noise.noise((math.cos(a)*2.3,math.sin(a)*2.3+o1,t*L_*2.6))-.25))) for a in (2*math.pi*j/seg for j in range(seg))])
+    for i in range(n):
+        for j in range(seg):
+            f=bm.faces.new((R[i][j],R[i][(j+1)%seg],R[i+1][(j+1)%seg],R[i+1][j])); f.smooth=True; f.material_index=mi
+            for l,(jj,ii) in zip(f.loops,((j,i),(j+1,i),(j+1,i+1),(j,i+1))): l[uv].uv=(ii*L_/n*.8+du,jj/seg*2*math.pi*r*1.2+dv)
+    for K in (R[0][::-1],R[-1]): f=bm.faces.new(K); f.material_index=mi
 def kon(bm,n,ma,gladko=False):
     me=bpy.data.meshes.new(n); bm.normal_update(); bm.to_mesh(me); bm.free()
     for x in (ma if isinstance(ma,(list,tuple)) else [ma]): me.materials.append(x)
@@ -351,7 +378,7 @@ def maszt(p,cel,h=5.0,moc=900,wys_celu=.6,lampy=1,rozst=.9,kat=78):
     for i in range(lampy):
         q=ko+bok*(0 if lampy==1 else (i/(lampy-1)*2-1)*rozst*.7)-Vector((0,0,.34)); klosz(q,cel+Vector((0,0,wys_celu)),moc,kat); b=bmesh.new(); rura(b,[q+Vector((0,0,.33)),q+(q-cel-Vector((0,0,wys_celu))).normalized()*.20],.012,8); kon(b,'Zawieszenie',zel)
 def bele(p,q,r,r2=None,ma=None,seg=18):
-    bm=bmesh.new(); walec(bm,p,q,r,seg,r2); czola(bm); return kon(bm,'Bal',ma or [drewno('bal ciemny',(.40,.29,.21)),przekroj()])
+    bm=bmesh.new(); pien(bm,p,q,r,r2,seg); czola(bm); return kon(bm,'Bal',ma or [drewno('bal ciemny',(.40,.29,.21)),przekroj()])
 def wiazanie(p,os,r,n=6):
     """Oplot liną na balu: os — kierunek bala."""
     os=Vector(os).normalized(); a=os.orthogonal().normalized(); b=os.cross(a); bm=bmesh.new()
@@ -378,13 +405,14 @@ def czaszka_byka(p,kier,s=1.0):
         for i in range(15): walec(bm,P[i],P[i+1],.062*(1-i/16)**.8+.006,12,.062*(1-(i+1)/16)**.8+.006)
         bmesh.ops.create_uvsphere(bm,u_segments=12,v_segments=8,radius=.036,matrix=Matrix.Translation((sx*.135,-.055,.02)))
     o=kon(bm,'Rogi',rog,True); o.matrix_world=O
-def choragiew(p,kat,szer_,dl,plik=None):
+def choragiew(p,kat,szer_,dl,plik=None,liny=None):
     O=Matrix.Rotation(kat,4,'Z').to_3x3(); p=Vector(p); bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); f0=random.random()*6; G=[[bm.verts.new(p+O@Vector((szer_*(i/10-.5),-.02-.03*math.sin(t*5+f0)*t-.012*math.sin(i*1.2+t*4),0))+Vector((0,0,-dl*t-(0 if t<1 else .16*(1-abs(i/5-1)))))) for i in range(11)] for t in np.linspace(0,1,26)]
     for j in range(25):
         for i in range(10):
             f=bm.faces.new((G[j][i],G[j][i+1],G[j+1][i+1],G[j+1][i])); f.smooth=True
             for l,(jj,ii) in zip(f.loops,((j,i),(j,i+1),(j+1,i+1),(j+1,i))): l[uv].uv=(ii/10,1-jj/25)
-    kon(bm,'Chorągiew',mat('chorągiew',r=.9,img=plik or T+'choragiew.png',szum=.7,skala=240,sheen=.3),True); bm=bmesh.new(); walec(bm,p-O@Vector((szer_/2+.07,0,0)),p+O@Vector((szer_/2+.07,0,0)),.016,8); kon(bm,'Drążek',mat('kute żelazo','#141415',.48,.85,szum=.45,skala=70))
+    kon(bm,'Chorągiew',mat('chorągiew',r=.9,img=plik or T+'choragiew.png',szum=.7,skala=240,sheen=.3),True); bm=bmesh.new(); walec(bm,p-O@Vector((szer_/2+.07,0,0)),p+O@Vector((szer_/2+.07,0,0)),.016,8); [walec(bm,p+O@Vector((s*(szer_/2+.03),0,0)),p+O@Vector((s*(szer_/2+.03),.16,.0)),.011,7) for s in (-1,1)] if not liny else None; kon(bm,'Drążek',mat('kute żelazo','#141415',.48,.85,szum=.45,skala=70))
+    if liny: bm=bmesh.new(); [rura(bm,[p+O@Vector((s*(szer_/2-.02),0,.01)),p+O@Vector((s*(szer_/2-.02),0,liny-p.z))],.009,6) for s in (-1,1)]; kon(bm,'Lina chorągwi',mat('lina','#A98A5A',.9,szum=.8,skala=120))
 def noc(eks=1.0):
     sc=bpy.context.scene; slonce(-150,20,.10,(.55,.70,1.0),1.8); niebo(.012); nt=sc.world.node_tree; bg=next(n for n in nt.nodes if n.type=='BACKGROUND'); mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; mx.blend_type='MULTIPLY'; mx.inputs['Factor'].default_value=1; mx.inputs[7].default_value=(.30,.48,1.0,1); nt.links.new(bg.inputs['Color'].links[0].from_socket,mx.inputs[6]); nt.links.new(mx.outputs[2],bg.inputs['Color']); return eks
 
