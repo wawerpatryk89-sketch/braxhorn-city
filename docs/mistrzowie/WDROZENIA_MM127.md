@@ -2,6 +2,8 @@
 
 Gałąź `gpt/miasto-mistrzow-kasyno-t11-20261105`. Stan z 21.12.2026. Kontynuuj od porównania przekazanych materiałów do wlewów. Najpierw porównaj zmiany od ostatniego zapisu z listą poniżej. Zachowaj pracę innych wykonawców. Po każdym wdrożeniu aktualizuj odpowiedni wiersz razem z kodem i paczką.
 
+Jak oddać model, sprawdzić go w Unity i puścić build: [MODELE_I_BUILD_KROK_PO_KROKU.md](MODELE_I_BUILD_KROK_PO_KROKU.md).
+
 ## Co jest zapisane w repozytorium
 
 - `61379ed9` zastępuje lokalizację Z935 z `a787f6d2`. Własny komisariat X400, więzienie, depozyt 80 aut, dwie zatoki, H4 przy wyjeździe i szpital Z650. Nie dokładać kolejnego holownika ani starego komisariatu.

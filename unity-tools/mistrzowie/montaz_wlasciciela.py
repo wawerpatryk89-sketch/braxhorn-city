@@ -103,6 +103,8 @@ def restore():
     bake(project / "Assets/Braxhorn/Prestige")
     from wlewy_v3 import prepare
     prepare(project)
+    import modele_mm127
+    modele_mm127.prepare(project)
 
 if __name__ == '__main__':
     restore()

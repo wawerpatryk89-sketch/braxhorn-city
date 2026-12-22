@@ -113,24 +113,57 @@ class Machines(unittest.TestCase):
         for name in ['BraxContentBuild/dane/spis.json','Assets/Resources/BraxContentDane.json']:
             self.write(name,json.dumps(index))
 
-    def test_fala_only_for_exact_editor_change(self):
+    def test_import_132_only_for_the_exact_differences(self):
         repo='wawerpatryk89-sketch/braxhorn-city'
-        files=['unity-city/'+m.FALA_EDITOR.as_posix(), 'unity-tools/mistrzowie/ci_machines.py',
-               'unity-tools/mistrzowie/test_ci_machines.py']
-        commit=dict(sha=SOURCE, parents=[dict(sha=m.FALA_PARENT)],
-                    files=[dict(filename=f,status='modified') for f in files])
-        fix='// isolated FALA fix'
-        with patch.object(m,'FALA_FIX',m.hashlib.sha256(fix.encode()).hexdigest()), \
-             patch.object(m,'gh',side_effect=[json.dumps(commit),fix]):
-            self.assertEqual(m.fala_fix(repo),fix.encode())
-        with patch.object(m,'gh',side_effect=[json.dumps(commit),'// other']):
-            with self.assertRaisesRegex(RuntimeError,'unexpected FALA patch'):
+        editor='unity-city/'+m.FALA_EDITOR.as_posix()
+        files=[(m.MODELE,'added'),(m.MONTAZ,'modified'),(editor,'modified')]+[(f,'modified') for f in m.SINCE_132]
+        diff=dict(status='ahead', base_commit=dict(sha=m.IMPORT_132), merge_base_commit=dict(sha=m.IMPORT_132),
+                  files=[dict(filename=f,status=s) for f,s in files])
+        text={m.MODELE:'# models', m.MONTAZ:'# owner packs', editor:'// isolated FALA fix'}
+        asked=[]
+        def api(changed=None, other=None):
+            def gh(*args):
+                asked.append(args[-1])
+                if '/compare/' in args[-1]:
+                    self.assertTrue(args[-1].endswith(f'/compare/{m.IMPORT_132}...{SOURCE}'))
+                    return json.dumps(dict(diff, **(changed or {})))
+                name=args[-1].split('/contents/')[1].removesuffix('?ref='+SOURCE)
+                return '// other' if name==other else text[name]
+            return patch.object(m,'gh',side_effect=gh)
+        pins=dict(MODELE_SHA=text[m.MODELE], MONTAZ_SHA=text[m.MONTAZ], FALA_FIX=text[editor])
+        with patch.multiple(m, **{k: m.hashlib.sha256(v.encode()).hexdigest() for k,v in pins.items()}):
+            with api():
+                self.assertEqual(m.fala_fix(repo),text[editor].encode())
+            for name in text:
+                with api(other=name), self.assertRaisesRegex(RuntimeError,'unexpected '):
+                    m.fala_fix(repo)
+            asked.clear()
+            for change in (dict(status='diverged'), dict(files=diff['files'][1:]),
+                           dict(files=diff['files']+[dict(filename='unity-city/Assets/Other.glb',status='added')]),
+                           dict(files=diff['files']+[dict(filename='unity-tools/mistrzowie/prepare_assets.py',status='modified')])):
+                with api(change):
+                    self.assertIsNone(m.fala_fix(repo))
+            self.assertEqual(len(asked),4)
+            with api(dict(merge_base_commit=dict(sha=SOURCE))), self.assertRaisesRegex(RuntimeError,'unexpected comparison'):
                 m.fala_fix(repo)
-        for change in (dict(parents=[dict(sha=SOURCE)]),
-                       dict(files=commit['files']+[dict(filename='Assets/Other.glb',status='added')])):
-            with patch.object(m,'gh',return_value=json.dumps(dict(commit,**change))) as api:
-                self.assertIsNone(m.fala_fix(repo))
-                self.assertEqual(api.call_count,1)
+        self.assertIsNone(m.fala_fix('someone/fork'))
+
+    def test_import_132_pins_match_this_tree(self):
+        for name,digest in ((m.MODELE,m.MODELE_SHA),(m.MONTAZ,m.MONTAZ_SHA),('unity-city/'+m.FALA_EDITOR.as_posix(),m.FALA_FIX)):
+            self.assertEqual(m.sha_file(ROOT/name),digest,name)
+
+    def test_models_of_import_132_are_repaired_exactly_as_tested(self):
+        import modele_mm127
+        paths={Path(p).name:p for p in modele_mm127.PLIKI}
+        self.assertEqual(set(paths),set(m.MODELE_132))
+        good={paths[k]:v for k,v in m.MODELE_132.items()}
+        self.enterContext(patch.object(m,'run'))          # never pip from a test
+        with patch.object(modele_mm127,'prepare',return_value=good) as prepare:
+            m.models_fix()
+            prepare.assert_called_once_with(m.PROJECT)
+        bad={**good, paths['Fala.glb']:dict(webp=0,mapy=0,uv=0,korzen=0)}
+        with patch.object(modele_mm127,'prepare',return_value=bad), self.assertRaisesRegex(RuntimeError,'not repaired as tested'):
+            m.models_fix()
 
     def fala_import(self):
         self.write(m.FALA_EDITOR,'old')
@@ -144,6 +177,7 @@ class Machines(unittest.TestCase):
         self.fresh()
         self.enterContext(patch.object(m,'Remote',return_value=self.r))
         self.enterContext(patch.object(m,'fala_fix',return_value=b'new'))
+        self.models=self.enterContext(patch.object(m,'models_fix'))
         new=self.root/'new'
         new.mkdir()
         return LocalStore(new)
@@ -156,8 +190,10 @@ class Machines(unittest.TestCase):
         m.prepare('import',new)
         self.assertIn('saved=true',Path(os.environ['GITHUB_OUTPUT']).read_text())
         self.assertFalse(self.project.exists())
+        self.models.assert_not_called()
         m.prepare('city',new)
         self.assertTrue(m.verify(self.project,'import',SOURCE))
+        self.models.assert_called_once_with()
         self.assertEqual((self.project/m.FALA_EDITOR).read_bytes(),b'new')
         self.assertEqual((self.r.store/'import.json').read_bytes(),old)
         self.assertFalse(new.list())
@@ -348,7 +384,8 @@ class Machines(unittest.TestCase):
         self.assertLess(code.index('CheckRestoredModels(errors);'), code.index('if (checkedMaps == 0 || errors.Count != 0)'))
         self.assertIn('{ CheckRestoredMaps(); BuildInternal(true); }', code)
         for path in ('H4/Model/BRAXHORN_H4.bxh4', 'P4/BRAXHORN_P4.bxp4', 'MMA/BRAXHORN.bxmma', 'PanoramaV2/PanoramaV2.glb',
-                     'AquaparkV10/Aquapark.glb', 'BRAX_MM_MODEL_REIMPORT', 'BraxBarFala.Zbuduj'):
+                     'AquaparkV10/Aquapark.glb', 'BRAX_MM_MODEL_REIMPORT', 'BraxBarFala.Zbuduj',
+                     'BarFala/Fala.glb', 'FindProperty("reportItems")'):
             self.assertIn(path, code)
         # Only the check's own temporary objects may be destroyed, no file of the game may be deleted or written.
         self.assertEqual(code.count('DestroyImmediate('), 1)

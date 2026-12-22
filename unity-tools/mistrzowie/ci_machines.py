@@ -167,14 +167,28 @@ def identity():
 
 
 # #132 imported the same assets. #133 changed only CI, then a planning
-# document was added. The one permitted Editor delta is applied BEFORE the
+# document was added. The permitted deltas are applied BEFORE the
 # first city process. Never mix the two chains' city, data or APK checkpoints.
 IMPORT_132 = '4d90c466059b1e8c91ce069a6c3f06a55493159d'
-FALA_PARENT = '9fe1605d10087739d9ba26c7569a7825ff825c11'
 FALA_EDITOR = Path('Assets/Editor/Mistrzowie/BraxBarFala.cs')
 FALA_OLD = 'd523a9a3dd944849b0cb1ff89b6a3d81b0e94226cc2bb4d9f5e1e2d15139204e'
 FALA_FIX = '05e4e2627aba0d9ea16c9c6a04422200c2d991887b2128828527b18f95a8fc58'
 FALA_COL = 'acac526c008ed01130222e087df144995dcf9ec45716a4389b3160eb5170b99e'
+# 22.12.2026 (#136): glTFast could not read five models of that import. modele_mm127 rewrites only those files; Unity then
+# imports them again by itself. The script and its one call are pinned, so the reused import equals a fresh one.
+MODELE = 'unity-tools/mistrzowie/modele_mm127.py'
+MODELE_SHA = 'ea6705ef75e7be073f4f975b155dd6d0cd767bc323a5b20d21d7724156e6bd6d'
+MONTAZ = 'unity-tools/mistrzowie/montaz_wlasciciela.py'
+MONTAZ_SHA = 'b7aaafdd760cfb7c7ab3ea297ffe66c9fd828b435798bf9bb44f3a19b4828fab'
+MODELE_132 = {
+    'Aquapark.glb': dict(webp=6, mapy=0, uv=0, korzen=0), 'Fala.glb': dict(webp=0, mapy=7, uv=0, korzen=0),
+    'Stacja.glb': dict(webp=0, mapy=0, uv=0, korzen=1), 'Sklep.glb': dict(webp=0, mapy=0, uv=2, korzen=0),
+    'Tankowanie.glb': dict(webp=0, mapy=0, uv=1, korzen=0)}
+# Files that never reach Unity.
+SINCE_132 = {'.github/workflows/mistrzowie-apk.yml', 'docs/mistrzowie/WDROZENIA_MM127.md',
+             'docs/mistrzowie/MODELE_I_BUILD_KROK_PO_KROKU.md',
+             'unity-tools/mistrzowie/ci_machines.py', 'unity-tools/mistrzowie/test_ci_machines.py',
+             'unity-tools/mistrzowie/test_modele_mm127.py'}
 
 
 def read_index(path, stage, *, from_132=False):
@@ -338,19 +352,34 @@ def fala_fix(repo):
     if repo != 'wawerpatryk89-sketch/braxhorn-city':
         return None
     source = identity()['source']
-    commit = json.loads(gh('api', f'repos/{repo}/commits/{source}'))
-    require(commit['sha'] == source, 'unexpected commit')
-    if [p['sha'] for p in commit['parents']] != [FALA_PARENT]:
-        return None
+    # Everything that differs from the imported commit, not only the last commit. One other file = a fresh import.
+    diff = json.loads(gh('api', f'repos/{repo}/compare/{IMPORT_132}...{source}'))
+    require(diff['merge_base_commit']['sha'] == diff['base_commit']['sha'], 'unexpected comparison')
+    files = {f['filename']: f['status'] for f in diff['files']}
     path = 'unity-city/' + FALA_EDITOR.as_posix()
-    allowed = {path, 'unity-tools/mistrzowie/ci_machines.py', 'unity-tools/mistrzowie/test_ci_machines.py'}
-    files = commit['files']
-    if {f['filename'] for f in files} != allowed or any(f['status']!='modified' for f in files):
+    game = {path: 'modified', MODELE: 'added', MONTAZ: 'modified'}
+    if diff['status'] != 'ahead' or {k: v for k, v in files.items() if k not in SINCE_132} != game:
         return None
-    fix = gh('api', '-H', 'Accept: application/vnd.github.raw+json',
-             f'repos/{repo}/contents/{path}?ref={source}').encode()
+    def at_source(name):
+        return gh('api', '-H', 'Accept: application/vnd.github.raw+json',
+                  f'repos/{repo}/contents/{name}?ref={source}').encode()
+    for name, digest in ((MODELE, MODELE_SHA), (MONTAZ, MONTAZ_SHA)):
+        require(hashlib.sha256(at_source(name)).hexdigest() == digest, 'unexpected '+name)
+    fix = at_source(path)
     require(hashlib.sha256(fix).hexdigest() == FALA_FIX, 'unexpected FALA patch')
     return fix
+
+
+def models_fix():
+    """The five MM127 models of import #132, rewritten as a fresh import gets them from montaz_wlasciciela."""
+    require(sha_file(HERE/Path(MODELE).name) == MODELE_SHA, 'wrong model script')
+    try:
+        import PIL  # noqa: F401
+    except ImportError:
+        run(sys.executable, '-m', 'pip', 'install', '--disable-pip-version-check', '--retries', '10', 'pillow==11.3.0')
+    import modele_mm127
+    done = {Path(k).name: v for k, v in modele_mm127.prepare(PROJECT).items()}
+    require(done == MODELE_132, 'models of #132 not repaired as tested: '+json.dumps(done))
 
 
 def resume_import_132(stage, fix):
@@ -374,6 +403,7 @@ def resume_import_132(stage, fix):
     require(sha_file(PROJECT/'Assets/Braxhorn/BarFala/COL.glb') == FALA_COL, 'wrong FALA collision mesh')
     editor.write_bytes(fix)
     require(sha_file(editor) == FALA_FIX, 'failed to install FALA editor')
+    models_fix()
     for marker in ('mistrzowie.source-commit','mistrzowie-import-gotowy.txt'):
         (PROJECT/marker).write_text(chain()+'\n')
     verify(PROJECT,'import',chain())
@@ -558,6 +588,23 @@ CITY_CHECK = r'''    static void CheckRestoredMaps()
             }
             catch (Exception ex) { errors.Add(path + " | " + ex.Message); }
         }
+        // glTFast keeps a model with errors (a lost texture, a wrong UV set) and says only "see inspector". Read them here.
+        const string Bar = "Assets/Braxhorn/BarFala/Fala.glb";
+        foreach (string path in new[] { Bar, Pano, Aqua, Fuel + "Stacja.glb", Fuel + "Sklep.glb", Fuel + "Tankowanie.glb",
+            Office + "BiuroEwa.glb", Office + "AgentEwa.glb" })
+        {
+            var importer = AssetImporter.GetAtPath(path);
+            var report = importer ? new SerializedObject(importer).FindProperty("reportItems") : null;
+            if (report == null) { errors.Add(path + " | no import report"); continue; }
+            for (int i = 0; i < report.arraySize; i++)
+            {
+                var item = report.GetArrayElementAtIndex(i);
+                if (item.FindPropertyRelative("type").intValue != (int)LogType.Error) continue;
+                var words = item.FindPropertyRelative("messages");
+                errors.Add(path + " | glTF error " + item.FindPropertyRelative("code").intValue + " " +
+                    string.Join(" ", Enumerable.Range(0, words.arraySize).Select(k => words.GetArrayElementAtIndex(k).stringValue)));
+            }
+        }
         void Check(string id, Action test)
         {
             var known = new HashSet<GameObject>(EditorSceneManager.GetActiveScene().GetRootGameObjects());
@@ -585,6 +632,8 @@ CITY_CHECK = r'''    static void CheckRestoredMaps()
         });
         if (loaded.Contains(Mma)) Check("MMA", () => Need(Prefab(Mma).GetComponent<BraxMmaAcademy>(), "no BraxMmaAcademy"));
         Check("FALA", BraxBarFala.Zbuduj);
+        Check("FALA textures", () => Need(Prefab(Bar).GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials)
+            .Where(m => m).SelectMany(m => m.GetTexturePropertyNames().Select(n => m.GetTexture(n))).Where(t => t).Distinct().Count() >= 7, "fewer than 7"));
         if (loaded.Contains(Pano)) Check("Panorama V2", () =>
         {
             Clip(Pano, 0f);
@@ -600,6 +649,7 @@ CITY_CHECK = r'''    static void CheckRestoredMaps()
             Clip(Aqua, 0f);
             foreach (string data in new[] { "solid.bytes", "water.bytes" })
                 Need(AssetDatabase.LoadAssetAtPath<TextAsset>(Path.GetDirectoryName(Aqua) + "/" + data), data);
+            Need(BitConverter.ToInt32(AssetDatabase.LoadAssetAtPath<TextAsset>(Path.GetDirectoryName(Aqua) + "/solid.bytes").bytes, 0) >= 447, "447 solids");
             var site = new GameObject("MM check");
             Stand(Aqua, site.transform);
             var b = BraxNabrzezeMM127.Obrys(site);
