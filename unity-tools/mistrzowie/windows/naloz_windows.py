@@ -24,6 +24,7 @@ KLAD, HELI, WODA = ('Assets/Mistrzowie/BraxChampionsKlad.cs', 'Assets/Mistrzowie
                     'Assets/Mistrzowie/BraxChampionsPodWoda.cs')
 AUTO, OBSZARY = 'Assets/Mistrzowie/BraxChampionsCarHud.cs', 'Assets/Mistrzowie/BraxChampionsObszary.cs'
 ZASIEG, WINDA = 'Assets/Mistrzowie/BraxChampionsZasiegWidzenia.cs', 'Assets/Claude/Runtime/BraxWinda.cs'
+NIEBO, TRAWA = 'Assets/Mistrzowie/BraxChampionsNiebo.cs', 'Assets/Mistrzowie/BraxChampionsTrawa3D.cs'
 
 # (plik, stary tekst, nowy tekst, ile razy, co daje)
 POPRAWKI = [
@@ -83,24 +84,22 @@ POPRAWKI = [
     (WINDA, '    static Texture2D Bialy()', '    /// <summary>otwarty panel pięter: na PC pokazuje się kursor</summary>\n    public static bool OtwartyPanel => Time.unscaledTime - panelOd < .25f;\n'
      '    static float panelOd = -9f;\n    static Texture2D Bialy()', 1, 'kursor w windzie'),
     (WINDA, '    void Dotyk()\n    {\n', '    void Dotyk()\n    {\n        panelOd = Time.unscaledTime;\n', 1, 'kursor w windzie'),
+
+    # zegar doby dla przelotu samolotu z banerem
+    (NIEBO, '    public static bool Dzien { get; private set; } = true;', '    public static bool Dzien { get; private set; } = true;\n    /// <summary>sekunda doby gry: 0 = wschód</summary>\n    public static float Zegar { get; private set; }', 1, 'zegar doby'),
+    (NIEBO, '        float t = (float)czas;\n        Dzien = t < DlugoscDnia;', '        float t = (float)czas;\n        Zegar = t;\n        Dzien = t < DlugoscDnia;', 1, 'zegar doby na bieżąco'),
+
+    # najwyższa jakość: tylko tryb WYSOKA (F3) na komputerze; NISKA i ŚREDNIA zostają jak na telefonie, do porównania
+    (GRAF, """                QualitySettings.shadowDistance = 150f; QualitySettings.shadowCascades = 4; QualitySettings.shadowProjection = ShadowProjection.StableFit;
+                Msaa(4); QualitySettings.lodBias = 2.2f; Mip(0);
+                QualitySettings.pixelLightCount = 6;""", """                QualitySettings.shadowDistance = 220f; QualitySettings.shadowCascades = 4; QualitySettings.shadowProjection = ShadowProjection.StableFit;
+                Msaa(4); QualitySettings.lodBias = 3.4f; Mip(0);
+                QualitySettings.pixelLightCount = 8;""", 1, 'cienie i drzewa dalej'),
+    (TRAWA, '            default: return zasieg;', '            default: return BraxObrazPC.TrawaGesta(zasieg);', 1, 'gęsta trawa dalej'),
+    (TRAWA, '            default: return 90f;', '            default: return BraxObrazPC.TrawaKoniec;', 1, 'trawa w oddali'),
+    (TRAWA, 'dane.Kepy(l, krok, skalaMin, skalaMax, bufor);', 'dane.Kepy(l, BraxObrazPC.Pelny ? krok * BraxObrazPC.KrokTrawy : krok, skalaMin, skalaMax, bufor);', 1, 'gęstsza trawa'),
+    (ZASIEG, 'return Mathf.Max(1f, (float)(wysokosc / 1080.0', 'return BraxObrazPC.Dalej * Mathf.Max(1f, (float)(wysokosc / 1080.0', 1, 'drobne przedmioty dalej'),
 ]
-
-
-# Ostatnie w całości zbudowane miasto (d467ceb, 17.12) ma te miejsca napisane inaczej. Na nim można wypróbować Windows, zanim
-# wykonawca skończy nowe.
-STARSZE = {
-    (GRAF, 'rozpoznanie gry bez identyfikatora Androida'): None,
-    (GRAF, 'start od WYSOKIEJ, wybór zapamiętany'): None,          # komputer dostawał tam WYSOKĄ i zapis wyboru od razu
-    (GRAF, 'zapis wyboru grafiki'): None,
-    (GRAF, 'opis w ustawieniach'): None,
-    (ZASIEG, 'ostrzejsze tekstury'): ('    void Awake() { kamera = GetComponent<Camera>(); }',
-        '    void Awake() { kamera = GetComponent<Camera>(); QualitySettings.streamingMipmapsActive = true; '
-        'QualitySettings.streamingMipmapsMemoryBudget = BraxPC.BudzetTekstur(); }'),
-    (OBSZARY, 'więcej dzielnic naraz'): ('BudzetMb = Mathf.Clamp(SystemInfo.systemMemorySize * BudzetLicznik / BudzetMianownik, 1200, 3600);',
-        'BudzetMb = BraxPC.BudzetDzielnic();'),
-    (START, 'START klawiszem ENTER albo A'): ('            int w = BraxEkranStartowy.Dotyk();', '            int w = BraxPC.Potwierdz ? 1 : BraxEkranStartowy.Dotyk();'),
-}
-STARSZE_MIASTO = 'd467ceb10ad217b479491b2661e42a7338286374'
 
 
 def bez_cr(b):
@@ -110,14 +109,7 @@ def bez_cr(b):
 def naloz(projekt, zapisz=True):
     projekt = Path(projekt)
     teksty, braki, juz = {}, [], 0
-    znacznik = projekt / 'mistrzowie.source-commit'
-    starsze = znacznik.is_file() and znacznik.read_text(encoding='utf-8-sig').strip() == STARSZE_MIASTO
     for plik, stary, nowy, ile, opis in POPRAWKI:
-        if starsze and (plik, opis) in STARSZE:
-            inny = STARSZE[plik, opis]
-            if inny is None:
-                continue
-            stary, nowy = inny
         p = projekt / plik
         if plik not in teksty:
             if not p.is_file():

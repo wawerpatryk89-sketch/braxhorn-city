@@ -1,0 +1,19 @@
+{
+ "source": "wersja Windows, braxhorn-windows-samolot-20261222",
+ "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+ "files": {
+  "Assets/Windows/Modele/Samolot/Baner.glb": "b887765ea869c9308d26866f6f6b9414941dc43092929a9b0722c2fdef746e18",
+  "Assets/Windows/Modele/Samolot/Samolot.glb": "f0147688d7c2405aa9d22d83269c8f13dc52c2794db15309df72db564c992e17",
+  "Assets/Windows/Modele/Samolot/_tekstury_glb_m/Baner/Baner_00.png": "1f53ce054488629b881ca8d03555ade10f5f412dc14a264a00314f2cae5861e3",
+  "Assets/Windows/Modele/Samolot/_tekstury_glb_m/Samolot/Samolot_00.png": "2523af44102f5c13ec9bee638b1ff46edf1e7b21ab31ed399d85459f5ba299f7",
+  "Assets/Windows/Modele/Samolot/_tekstury_glb_m/Samolot/Samolot_01__lin.png": "75c14f6edf0de3731ea56fe43f1d95499752535fbd8487401ffae7c390f7f164"
+ },
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "size": 5855184,
+   "sha256": "3ec84c792b04ad5c0a62b0d6d491e8f2cc66f3ea20b3a4d07e76973a4f49734d"
+  }
+ ],
+ "tarSha256": "99b8f7df5ea532292cfd8bb3b58a29c9d5e88cbf1df5c2e07500465bffca8330"
+}

@@ -71,6 +71,22 @@ class Zapisy(unittest.TestCase):
         self.g.wyd[JEGO]['mm-phase-x-grass-000000001-1-1-' + 'a' * 64 + '.enc'] = b'1'
         self.g.wyd[JEGO]['data.json'] = b'{}'
 
+    def test_wszystko_zapisane_w_repozytorium(self):
+        """git w okrojonej kopii potrafi po cichu pominąć nowe pliki: wtedy na maszynie budującej brakuje paczki z budynkiem"""
+        import subprocess
+        repo = Path(__file__).resolve().parents[3]
+        def git(*a): return subprocess.run(['git', *a], cwd=repo, check=True, capture_output=True, text=True).stdout.split('\n')
+        w_git = set(git('ls-files', 'unity-city/Assets/Windows', 'unity-city/Assets/Editor/Windows', 'unity-city/Prywatne'))
+        for p in ('fitness-v5', 'restauracja-marina-v3', 'samolot'):
+            k = f'unity-city/Prywatne/braxhorn-windows-{p}-20261222/'
+            self.assertIn(k + 'manifest.json', w_git)
+            self.assertIn(k + 'part-000.cms', w_git)
+        for f in w_git:
+            if f.startswith('unity-city/Assets/') and not f.endswith('.meta'):
+                self.assertIn(f + '.meta', w_git)
+        nowe = git('ls-files', '--others', '--exclude-standard', 'unity-city/Assets/Windows', 'unity-city/Assets/Editor/Windows', 'unity-city/Prywatne')
+        self.assertEqual([n for n in nowe if n], [])
+
     def test_czyta_wykonawce_pisze_do_siebie(self):
         przed = dict(self.g.wyd[JEGO])
         r = w.Zapisy()
