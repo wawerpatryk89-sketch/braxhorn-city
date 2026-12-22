@@ -4,8 +4,8 @@ using UnityEngine;
 // STEROWANIE NA PC — druga część BraxTouchControls (naloz_windows.py dopisuje tam „partial” i trzy wywołania). Ta sama postać, menu,
 // portfel, mapa i teleport co na telefonie; zamiast kciuków klawiatura z myszką albo pad:
 //   klawiatura: WASD ruch, SHIFT bieg, myszka kamera, lewy przycisk cios, prawy kop, SPACJA skok (auto: ręczny), E akcja,
-//               M mapa, P plan statku, C nurkowanie, ALT / TAB kursor, ESC menu, F1–F3 grafika, ALT+ENTER okno.
-//   pad: lewa gałka ruch (mocniej = bieg), prawa kamera, A skok (auto: ręczny), X akcja, RT cios, B kop, LB kursor, WSTECZ mapa,
+//               M mapa, P plan statku, V zbliżenie na samolot, F8 przelot od razu, C nurkowanie, ALT / TAB kursor, ESC menu, F1–F3 grafika, ALT+ENTER okno.
+//   pad: lewa gałka ruch (mocniej = bieg), prawa kamera, A skok (auto: ręczny), X akcja, RT cios, B kop, LB kursor, RB zbliżenie na samolot, WSTECZ mapa,
 //        START menu; pojazdy: RT gaz, LT hamulec / wstecz; helikopter: RT w górę, LT w dół; woda: RT szybko, B wolno, LT nurkowanie.
 public sealed partial class BraxTouchControls
 {
@@ -142,6 +142,8 @@ public sealed partial class BraxTouchControls
         float y = ukSafe.y + m * .5f;
         if (BraxUstawienia.Licznik && LicznikTekst.Length > 0) { Pasek(LicznikTekst, y, 1f); y += s * .055f; }
         if (player.Swimming && !string.IsNullOrEmpty(kierunekLiny)) { Pasek(kierunekLiny, y, .95f); y += s * .055f; }
+        // samolot z banerem w pobliżu: podpowiedź o zbliżeniu kamery
+        if (BraxSamolot.Podpowiedz) { Pasek(BraxPC.Pad ? BraxPad.Podpisz(En ? "hold {RB}: zoom in on the plane" : "przytrzymaj {RB}: zbliżenie na samolot") : En ? "hold V: zoom in on the plane" : "przytrzymaj V: zbliżenie na samolot", y, 1f); y += s * .055f; }
         string l = Legenda();
         float a = Mathf.Clamp01(podpowiedzPC - Time.unscaledTime);
         if (a > 0f) Pasek(l, ukSafe.yMax - s * .075f, a);

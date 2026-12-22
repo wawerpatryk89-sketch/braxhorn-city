@@ -37,6 +37,7 @@ public static class BraxWindowsNowosci
         ("Arena A1", "Mistrzowie_A1_Arena", new[] { "A1 | BRAXHORN CHAMPION ARENA" }, 20),
         ("Centrum Fitness V5", BraxWindowsFitness.Scena, new[] { BraxWindowsFitness.Nazwa }, 400),
         ("Restauracja Marina z załogą", BraxWindowsRestauracja.Scena, new[] { BraxWindowsRestauracja.Nazwa }, 200),
+        ("Samolot z banerem", "", new[] { BraxWindowsSamolot.Nazwa }, 8),
     };
     // osoby z obsadą: liczone po skryptach w całym mieście
     public static List<string> Sprawdz()

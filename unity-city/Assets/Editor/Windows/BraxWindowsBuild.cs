@@ -27,6 +27,7 @@ public static class BraxWindowsBuild
         var main = EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath, OpenSceneMode.Single);
         BraxWindowsFitness.Wstaw(main);
         BraxWindowsRestauracja.Wstaw(main);
+        BraxWindowsSamolot.Wstaw(main);
         if (EditorSceneManager.DetectCrossSceneReferences(main)) throw new InvalidOperationException("Odwołanie między scenami po wstawieniu budynków");
         AssetDatabase.SaveAssets();
         if (!EditorSceneManager.SaveScene(main)) throw new IOException("Miasto nie zostało zapisane");
