@@ -177,7 +177,7 @@ FALA_COL = 'acac526c008ed01130222e087df144995dcf9ec45716a4389b3160eb5170b99e'
 # 22.12.2026 (#136): glTFast could not read five models of that import. modele_mm127 rewrites only those files; Unity then
 # imports them again by itself. The script and its one call are pinned, so the reused import equals a fresh one.
 MODELE = 'unity-tools/mistrzowie/modele_mm127.py'
-MODELE_SHA = 'ea6705ef75e7be073f4f975b155dd6d0cd767bc323a5b20d21d7724156e6bd6d'
+MODELE_SHA = 'f3975a7a46d098556b5d3537db194967827b2df9ef89b03b3ec675734f970d42'
 MONTAZ = 'unity-tools/mistrzowie/montaz_wlasciciela.py'
 MONTAZ_SHA = 'b7aaafdd760cfb7c7ab3ea297ffe66c9fd828b435798bf9bb44f3a19b4828fab'
 MODELE_132 = {
@@ -373,10 +373,6 @@ def fala_fix(repo):
 def models_fix():
     """The five MM127 models of import #132, rewritten as a fresh import gets them from montaz_wlasciciela."""
     require(sha_file(HERE/Path(MODELE).name) == MODELE_SHA, 'wrong model script')
-    try:
-        import PIL  # noqa: F401
-    except ImportError:
-        run(sys.executable, '-m', 'pip', 'install', '--disable-pip-version-check', '--retries', '10', 'pillow==11.3.0')
     import modele_mm127
     done = {Path(k).name: v for k, v in modele_mm127.prepare(PROJECT).items()}
     require(done == MODELE_132, 'models of #132 not repaired as tested: '+json.dumps(done))

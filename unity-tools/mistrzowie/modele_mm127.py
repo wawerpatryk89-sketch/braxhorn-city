@@ -7,9 +7,11 @@ siatki, animacje i obrazy zostają te same, oryginały w zaszyfrowanych paczkach
   Fala.glb        siedem obrazów to zaślepki 1x1, prawdziwe mapy są w grze w RS_Play/maps. Bar był bez tekstur.
   Sklep.glb, Tankowanie.glb   tekstury postaci w zestawie UV 3 i 4, glTFast czyta 0 i 1. Zamiana numerów zestawów.
 """
+import importlib
 import io
 import json
 import struct
+import subprocess
 import sys
 from pathlib import Path
 
@@ -19,6 +21,7 @@ PLIKI = ['Assets/Braxhorn/AquaparkV10/Aquapark.glb', 'Assets/Braxhorn/BarFala/Fa
 STACJA, KORZEN = PLIKI[2], 'BRAXHORN_Z330'
 MAPY = '../RS_Play/maps/'
 WEBP = 'EXT_texture_webp'
+PILLOW = 'pillow==11.3.0'          # ta sama wersja co w mistrzowie-apk.yml
 
 
 def czytaj(path):
@@ -45,6 +48,16 @@ def zapisz(path, js, dane):
     tmp.replace(path)
 
 
+def pillow():
+    # #137: maszyna testów i maszyna etapu miasta odtwarzają modele, zanim ktokolwiek zainstaluje tam Pillow.
+    try:
+        return importlib.import_module('PIL.Image')
+    except ImportError:
+        subprocess.run([sys.executable, '-m', 'pip', 'install', '--disable-pip-version-check', '--retries', '10', PILLOW], check=True)
+        importlib.invalidate_caches()
+        return importlib.import_module('PIL.Image')
+
+
 def obrazy_webp(js, dane):
     ile = 0
     for t in js.get('textures', []):
@@ -56,7 +69,7 @@ def obrazy_webp(js, dane):
     for obraz in js.get('images', []):
         if obraz.get('mimeType') != 'image/webp':
             continue
-        from PIL import Image
+        Image = pillow()
         view = js['bufferViews'][obraz['bufferView']]
         start = view.get('byteOffset', 0)
         with Image.open(io.BytesIO(bytes(dane[start:start+view['byteLength']]))) as im:
@@ -83,7 +96,7 @@ def obrazy_webp(js, dane):
 
 
 def srednia(dane):
-    from PIL import Image
+    Image = pillow()
     with Image.open(io.BytesIO(dane)) as im:
         return im.size, im.convert('RGB').resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
 

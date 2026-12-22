@@ -4,6 +4,7 @@ import io
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import modele_mm127 as m
 
@@ -106,6 +107,22 @@ class Modele(unittest.TestCase):
         wynik, js, _ = self.dwa_razy(m.STACJA)
         self.assertEqual((wynik['korzen'], js['scenes'][0]['nodes'], js['nodes'][2]), (1, [2], {'name': 'Stacja', 'children': [0]}))
         self.assertEqual(js['nodes'][:2], js0['nodes'])
+
+    def test_image_library_is_installed_once_when_the_machine_has_none(self):
+        # #137 stopped in source-tests: the packs are restored there before any pip step.
+        obraz, brak = object(), [ImportError('No module named PIL')]
+        def wczytaj(nazwa):
+            self.assertEqual(nazwa, 'PIL.Image')
+            if brak:
+                raise brak.pop()
+            return obraz
+        with patch.object(m.importlib, 'import_module', side_effect=wczytaj), patch.object(m.subprocess, 'run') as pip:
+            self.assertIs(m.pillow(), obraz)
+            self.assertIs(m.pillow(), obraz)
+        self.assertEqual(pip.call_count, 1)
+        self.assertEqual(pip.call_args.args[0][-1], 'pillow==11.3.0')
+        self.assertTrue(pip.call_args.kwargs['check'])
+        self.assertIn(m.PILLOW, (ROOT/'.github/workflows/mistrzowie-apk.yml').read_text(encoding='utf-8'))
 
     def test_the_owner_packs_are_prepared_on_every_way_into_unity(self):
         self.assertIn('modele_mm127.prepare(project)', (ROOT/'unity-tools/mistrzowie/montaz_wlasciciela.py').read_text(encoding='utf-8'))

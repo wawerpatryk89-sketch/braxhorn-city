@@ -157,7 +157,6 @@ class Machines(unittest.TestCase):
         paths={Path(p).name:p for p in modele_mm127.PLIKI}
         self.assertEqual(set(paths),set(m.MODELE_132))
         good={paths[k]:v for k,v in m.MODELE_132.items()}
-        self.enterContext(patch.object(m,'run'))          # never pip from a test
         with patch.object(modele_mm127,'prepare',return_value=good) as prepare:
             m.models_fix()
             prepare.assert_called_once_with(m.PROJECT)
