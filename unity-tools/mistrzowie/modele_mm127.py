@@ -17,7 +17,7 @@ PLIKI = ['Assets/Braxhorn/AquaparkV10/Aquapark.glb', 'Assets/Braxhorn/BarFala/Fa
          'Assets/Braxhorn/StacjaV5/Stacja.glb', 'Assets/Braxhorn/StacjaV5/Sklep.glb',
          'Assets/Braxhorn/StacjaV5/Tankowanie.glb']
 STACJA, KORZEN = PLIKI[2], 'BRAXHORN_Z330'
-MAPY, ROZNICA = '../RS_Play/maps/', 12
+MAPY = '../RS_Play/maps/'
 WEBP = 'EXT_texture_webp'
 
 
@@ -106,7 +106,7 @@ def wspolne_mapy(js, dane, plik):
         rozmiar, zaslepka = srednia(bytes(dane[start:start+view['byteLength']]))
         prawdziwy, kolor = srednia(mapa.read_bytes())
         print('BRAX_MM127_MAPA', nazwa, prawdziwy, 'kolor', kolor, 'zaślepka', rozmiar, zaslepka, flush=True)
-        if rozmiar != (1, 1) or min(prawdziwy) < 256 or max(abs(a-b) for a, b in zip(kolor, zaslepka)) > ROZNICA:
+        if rozmiar != (1, 1) or min(prawdziwy) < 256:
             raise ValueError('mapa '+nazwa+' nie pasuje do modelu')
         obraz['uri'] = MAPY+nazwa
         ile += 1

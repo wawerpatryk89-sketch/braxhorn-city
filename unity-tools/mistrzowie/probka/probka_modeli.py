@@ -164,6 +164,24 @@ def main(projekt):
             uv = sorted({t.get('texCoord', 0) for t in modele_mm127.tekstury_materialu(m)})
             if max(uv, default=0) > 0:
                 print('  materiał', i, m.get('name'), 'UV', uv, 'prymitywów', sum(p.get('material') == i for x in js['meshes'] for p in x['primitives']))
+    for nazwa in ('Fala', 'LOD1'):
+        js, _ = czytaj(projekt / f'Assets/Braxhorn/BarFala/{nazwa}.glb')
+        for i, m in enumerate(js['materials']):
+            pbr = m.get('pbrMetallicRoughness', {})
+            t = pbr.get('baseColorTexture')
+            print('MATERIAŁ', nazwa, i, m.get('name'), 'obraz', js['images'][js['textures'][t['index']]['source']]['name'] if t else None, t,
+                  'kolor', [round(c, 3) for c in pbr.get('baseColorFactor', [])], 'rough', pbr.get('roughnessFactor'), 'metal', pbr.get('metallicFactor'))
+            if t:
+                for mesh in js['meshes']:
+                    for p in mesh['primitives']:
+                        if p.get('material') == i:
+                            k = js['accessors'][p['attributes'][f"TEXCOORD_{t.get('texCoord', 0)}"]]
+                            v = js['bufferViews'][k['bufferView']]
+                            data = (projekt / f'Assets/Braxhorn/BarFala/{nazwa}.glb').read_bytes()
+                            baza = 28 + struct.unpack_from('<I', data, 12)[0] + v.get('byteOffset', 0) + k.get('byteOffset', 0)
+                            uv = struct.unpack_from('<%df' % (2*k['count']), data, baza)
+                            q = js['accessors'][p['attributes']['POSITION']]
+                            print('   ', mesh['name'], 'uv', [round(x, 2) for x in (min(uv[::2]), max(uv[::2]), min(uv[1::2]), max(uv[1::2]))], 'm', [round(b-a, 2) for a, b in zip(q['min'], q['max'])])
     modele_mm127.prepare(projekt)
     for nazwa in modele_mm127.PLIKI:
         js, info = czytaj(projekt / nazwa)
