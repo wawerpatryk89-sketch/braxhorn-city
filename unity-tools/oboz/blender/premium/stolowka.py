@@ -14,7 +14,7 @@ def buduj(noc_=False):
         p=o.get('unity_sciezka','')
         if 'Talerz właściciela' in p or 'Sztućce właściciela' in p: o.matrix_world=Matrix.Translation((0,0,-.004))@o.matrix_world
         if 'Kolekcja BRAXHORN • 1' in p or 'Kolekcja BRAXHORN • 2' in p: o.matrix_world=Matrix.Translation((0,.07,.12))@o.matrix_world
-        if 'Kolekcja BRAXHORN • 3' in p: o.matrix_world=Matrix.Translation((.0,-.16,.42))@o.matrix_world
+        if 'Kolekcja BRAXHORN • 3' in p: o.matrix_world=Matrix.Translation((.02,-.16,.42))@o.matrix_world
         if 'Kolekcja BRAXHORN • 4' in p: o.matrix_world=Matrix.Translation((.28,-.55,.15))@o.matrix_world
     # 1. podłoga, cokół, ściany z oknami, dach
     pod=[drewno(f'podłoga hali {i}',q) for i,q in enumerate(((.60,.44,.31),(.52,.38,.27),(.67,.49,.34)))]
@@ -30,12 +30,19 @@ def buduj(noc_=False):
     for y in (Y0,Y1): szczyt_bali((X0-.3,y),(X1+.3,y),EA,RI-.12,.13,ma=hal[0])
     sciana_bali((X0,Y1),(X0,AY1),.5,2.75,.12,[(1.1,2.4,1.35,2.25)],faza=1,ma=hal); sciana_bali((AX1,Y1),(AX1,AY1),.5,2.75,.12,faza=1,ma=hal); sciana_bali((X0,AY1),(AX1,AY1),.5,2.75,.12,[(3.55,4.75,1.35,2.25)],ma=hal)
     sw=.5 if not noc_ else 1.6
+    def obram(xa,xb,za,zb,y,prog=True):   # deskowanie otworu: zakrywa czoła bali
+        bm=bmesh.new(); [deska(bm,(x,y,(za+zb)/2),(.06,.40,zb-za+.06),None,.008) for x in (xa,xb)]; deska(bm,((xa+xb)/2,y,zb),(xb-xa+.12,.40,.06),None,.008); prog and deska(bm,((xa+xb)/2,y,za),(xb-xa+.12,.44,.07),None,.010)
+        for sy in (-1,1): [deska(bm,(x+k*.07,y+sy*.20,(za+zb)/2+.03),(.16,.04,zb-za+.24),None,.010) for x,k in ((xa,-1),(xb,1))]; deska(bm,((xa+xb)/2,y+sy*.205,zb+.09),(xb-xa+.44,.045,.17),None,.012)
+        kon(bm,'Obramowanie',m['des'])
+    obram(X0+1.40,X0+2.90,ZF,2.22,Y1,False); obram(X0+3.40,X0+5.40,1.08,2.12,Y1)
+    for x in (X0,AX1): bm=bmesh.new(); deska(bm,(x,(Y1+AY1)/2+.1,2.72),(.10,AY1-Y1+.2,.42),Matrix.Rotation(-.09,4,'X'),.008); kon(bm,'Podbitka kuchni',bal[0])
+    bm=bmesh.new(); deska(bm,((X0+AX1)/2,AY1,2.66),(AX1-X0+.3,.10,.20),None,.008); kon(bm,'Podbitka kuchni',bal[0])
     for x,k in ((X0,-math.pi/2),(X1,math.pi/2)):
         for a,b,za,zb in ow: okno((x,Y0+(a+b)/2,(za+zb)/2),k,b-a-.1,zb-za,sw,.32,(3,2))
     for a in (2.1,10.9): okno((X0+a,Y0,1.85),0,1.5,1.0,sw,.32,(3,2))
     okno((X0,Y1+1.75,1.8),-math.pi/2,1.2,.9,sw,.32,(2,2)); okno((X0+4.15,AY1,1.8),0,1.1,.9,sw,.32,(2,2)); drzwi((-40,Y0-.06,ZF-.02),0,1.05,2.18,(.36,.22,.13),True,0)
     if not noc_:
-        for x,y,vx,vy in [(x+(.3 if x<-40 else -.3),Y0+a,1 if x<-40 else -1,0) for x in (X0,X1) for a in (1.8,7.3)]+[(X0+a,Y0+.3,0,1) for a in (2.1,10.9)]+[(X0+.3,Y1+1.75,1,0)]: l=bpy.data.lights.new('dzień z okna','AREA'); l.shape='RECTANGLE'; l.size=1.5; l.size_y=1.0; l.energy=42; l.color=(1,.90,.76); lo=bpy.data.objects.new('dzień z okna',l); lo.location=(x,y,1.95); lo.rotation_euler=Vector((vx,vy,-.35)).to_track_quat('-Z','Y').to_euler(); bibl.kol.objects.link(lo)
+        for x,y,vx,vy in [(x+(.3 if x<-40 else -.3),Y0+a,1 if x<-40 else -1,0) for x in (X0,X1) for a in (1.8,7.3)]+[(X0+a,Y0+.3,0,1) for a in (2.1,10.9)]+[(X0+.3,Y1+1.75,1,0)]: l=bpy.data.lights.new('dzień z okna','AREA'); l.shape='RECTANGLE'; l.size=1.5; l.size_y=1.0; l.energy=70; l.color=(1,.90,.76); lo=bpy.data.objects.new('dzień z okna',l); lo.location=(x,y,1.95); lo.rotation_euler=Vector((vx,vy,-.35)).to_track_quat('-Z','Y').to_euler(); bibl.kol.objects.link(lo)
     dach(X0-.45,X1+.45,Y0-1.7,Y1+.35,EA+.02,RI,'gont',.3,os='y'); bm=bmesh.new(); sp=lambda y:2.95-.0*(y)
     for i in range(24): deska(bm,(X0+(AX1-X0+.5)*(i+.5)/24-.2,(Y1+AY1)/2+.2,2.86),(.235,AY1-Y1+.8,.05),Matrix.Rotation(-.09,4,'X'),.006)
     kon(bm,'Dach kuchni',bal[0]); bm=bmesh.new(); [deska(bm,(X0+(AX1-X0+.6)*(i+.5)/26-.25,(Y1+AY1)/2+.25+.95*(j-1),2.94-.085*(j-1)+random.uniform(0,.01)),(.215,1.05,.03),Matrix.Rotation(-.11,4,'X'),.006) for i in range(26) for j in range(3)]; kon(bm,'Gont kuchni',mat('gont',**GONT))
@@ -58,7 +65,7 @@ def buduj(noc_=False):
             for s in (-1,1): bm=bmesh.new(); ciosana(bm,(tx,ty+s*.90,.53),(3.6,.36,.09),None,.022,.006); kon(bm,'Ława',m['sied']); [bele((tx+t*1.3,ty+s*.90-.15,ZF+.17),(tx+t*1.3,ty+s*.90+.15,ZF+.17),.165) for t in (-1,1)]
             bm=bmesh.new(); deska(bm,(tx,ty,ST+.012),(.62,.26,.024),None,.01); kon(bm,'Deska do chleba',m['jas']); 
             for q in range(2): b=bmesh.new(); bmesh.ops.create_uvsphere(b,u_segments=24,v_segments=14,radius=1,matrix=Matrix.Translation((tx-.14+.28*q,ty+.01,ST+.075))@Matrix.Rotation(.3*q,4,'Z')@Matrix.Diagonal((.125,.085,.062,1))); kon(b,'Bochenek',chl,True); b=bmesh.new(); [deska(b,(tx-.14+.28*q+.045*(c-1),ty+.01,ST+.134-.006*abs(c-1)),(.010,.10,.006),Matrix.Rotation(.35,4,'Z'),.002,seg=1) for c in range(3)]; kon(b,'Nacięcie',mat('mąka','#D9C6A0',.95))
-            S.tocz((tx+.62,ty+.08,ST),[(.05,0),(.075,.03),(.088,.11),(.06,.20),(.052,.25),(.062,.27)],glin,26); bm=bmesh.new(); rura(bm,[(tx+.62+.055+.06*math.sin(t),ty+.08,ST+.15+.085*math.cos(t)) for t in np.linspace(0,math.pi,11)],.010,7); kon(bm,'Ucho dzbana',glin,True); lampa_naft((tx-.72,ty,ST),14 if noc_ else 7)
+            S.tocz((tx+.52,ty+.05,ST),[(.05,0),(.075,.03),(.088,.11),(.06,.20),(.052,.25),(.062,.27)],glin,26); bm=bmesh.new(); rura(bm,[(tx+.52+.055+.06*math.sin(t),ty+.05,ST+.15+.085*math.cos(t)) for t in np.linspace(0,math.pi,11)],.010,7); kon(bm,'Ucho dzbana',glin,True); lampa_naft((tx-.72,ty,ST),14 if noc_ else 7)
             S.tocz((tx+1.05,ty,ST),[(.06,0),(.115,.02),(.15,.07),(.155,.085),(.14,.08)],stol,28); [kulka((tx+1.05+.065*math.cos(a),ty+.065*math.sin(a),ST+.09),.043,mat('jabłko','#8E1B14',.35,plamy=.5,plskala=14),seg=16) for a in np.linspace(0,6.28,6)[:-1]]; kulka((tx+1.05,ty,ST+.13),.043,mat('jabłko'),seg=16)
             for i in range(6): x=tx-1.35+.54*i; sd=-1 if i%2 else 1; S.tocz((x,ty+sd*.17,ST),[(.032,0),(.038,.006),(.038,.082),(.034,.086)],emal,20); bm=bmesh.new(); rura(bm,[(x+.037+.026*math.sin(t),ty+sd*.17,ST+.043+.027*math.cos(t)) for t in np.linspace(0,math.pi,9)],.0045,6); kon(bm,'Uszko kubka',emal,True)
             for xx in (tx-1.0,tx+1.0): bm=bmesh.new(); rura(bm,[(xx,ty,EA-.1),(xx,ty,2.42)],.007,6); kon(bm,'Zawieszenie',zel); klosz((xx,ty,2.30),(xx,ty,.8),55 if noc_ else 34,112,.52)
@@ -69,12 +76,13 @@ def buduj(noc_=False):
     for o in J:   # dwa rzędy z witryny stawiamy na blacie: przód niżej, wypieki na podeście
         zz=min((o.matrix_world@Vector(c)).z for c in o.bound_box); gorny=zz>1.2; o.matrix_world=Matrix.Translation((0,(-.02 if not gorny else .10),(1.10-1.02 if not gorny else -.02)*0+(0.0 if not gorny else 0)))@o.matrix_world
     zmin=min((o.matrix_world@Vector(c)).z for o in J for c in o.bound_box); [setattr(o,'matrix_world',Matrix.Translation((0,0,1.078-zmin))@o.matrix_world) for o in J]; print('jedzenie od',round(zmin,3),[(o['unity_sciezka'].split('/')[-1],round(min((o.matrix_world@Vector(c)).z for c in o.bound_box),2)) for o in J])
+    bm=bmesh.new(); jx=[(o.matrix_world@Vector(c)) for o in J if 'Bakery' in o['unity_sciezka'] for c in o.bound_box]; xa,xb,ya,yb,zd=min(v.x for v in jx),max(v.x for v in jx),min(v.y for v in jx),max(v.y for v in jx),min(v.z for v in jx); deska(bm,((xa+xb)/2,(ya+yb)/2,zd-.015),(xb-xa+.06,yb-ya+.04,.03),None,.006); [deska(bm,(x,(ya+yb)/2,(zd+1.05)/2),(.035,yb-ya,zd-1.07),None,.005) for x in (xa+.03,(xa+xb)/2,xb-.03)]; kon(bm,'Podest na wypieki',m['jas'])
     S.tocz((-42.55,-66.12,1.075),[(.10,0),(.155,.02),(.17,.10),(.165,.24),(.175,.255),(.16,.25)],mied,32); bm=bmesh.new(); walec(bm,(-42.55,-66.12,1.29),(-42.55,-66.12,1.295),.155,28); kon(bm,'Zupa',mat('zupa','#8A5A1E',.3,plamy=.5,plskala=26,szum=.4,skala=50)); para((-42.55,-66.12,1.33),.4,.6,(-40.4,-74,1.8),.3,3); bm=bmesh.new(); rura(bm,[(-42.47,-66.16,1.22),(-42.36,-66.22,1.46),(-42.33,-66.25,1.54),(-42.36,-66.27,1.55)],.008,7); kon(bm,'Chochla',zel)
     for i in range(9): b=bmesh.new(); bmesh.ops.create_uvsphere(b,u_segments=20,v_segments=12,radius=1,matrix=Matrix.Translation((-41.85+.19*(i%4)+.09*(i//4%2),-66.10+.10*(i%2),1.13+.085*(i//4)))@Matrix.Rotation(i*.8,4,'Z')@Matrix.Diagonal((.11,.075,.055,1))); kon(b,'Bułka',chl,True)
     for i in range(3): S.tocz((-38.75+.34*i,-66.05,1.075),[(.055,0),(.082,.03),(.09,.14),(.06,.22),(.052,.25),(.06,.265)],(glin,emal,glin)[i],24)
     for i in range(10): S.tocz((-35.35+.10*(i%5),-66.28+.11*(i//5),1.075),[(.032,0),(.038,.006),(.038,.082),(.034,.086)],emal,18)
-    b=Vector((-38.05,Y1-.17,2.02)); bm=bmesh.new(); [deska(bm,b+Vector((0,0,.24*(i-2))),(2.05,.05,.235),None,.01) for i in range(5)]; kon(bm,'Tablica menu',m['des']); bm=bmesh.new(); [deska(bm,b+Vector((s*1.0,-.03,0)),(.08,.05,1.28),None,.01) for s in (-1,1)]; kon(bm,'Listwy menu',bal[0]); [napis(t,b+Vector((0,-.031,z)),ROT,r,ma,.003,ANT) for t,z,r,ma in (('DZIŚ W KOTLE',.43,.24,m['krem']),('RANO · JAJECZNICA, CHLEB, MIÓD',.16,.125,m['krem']),('OBIAD · GULASZ, KASZA, SURÓWKA',-.10,.125,m['krem']),('WIECZÓR · PIECZEŃ Z OGNISKA',-.36,.125,m['krem']))]
-    [klosz((x,-66.75,2.62),(x,-66.1,1.0),46 if noc_ else 34,100,.5) for x in (-42.1,-38.0,-35.6)]; bm=bmesh.new(); [rura(bm,[(x,-65.62,2.8),(x,-66.4,2.95),(x,-66.75,2.75)],.013,7) for x in (-42.1,-38.0,-35.6)]; kon(bm,'Wysięgnik lampy',zel)
+    b=Vector((-37.30,Y1-.17,2.05)); bm=bmesh.new(); [deska(bm,b+Vector((0,0,.24*(i-2))),(2.30,.05,.235),None,.01) for i in range(5)]; kon(bm,'Tablica menu',m['des']); bm=bmesh.new(); [deska(bm,b+Vector((s*1.12,-.03,0)),(.08,.05,1.28),None,.01) for s in (-1,1)]; kon(bm,'Listwy menu',bal[0]); [napis(t,b+Vector((0,-.031,z)),ROT,r,ma,.003,ANT) for t,z,r,ma in (('DZIŚ W KOTLE',.43,.24,m['krem']),('RANO · JAJECZNICA, CHLEB, MIÓD',.17,.165,m['krem']),('OBIAD · GULASZ, KASZA, SURÓWKA',-.10,.165,m['krem']),('WIECZÓR · PIECZEŃ Z OGNISKA',-.37,.165,m['krem']))]
+    [klosz((x,-66.75,2.62),(x,-66.1,1.0),46 if noc_ else 34,100,.5) for x in (-42.1,-38.9,-35.7)]; bm=bmesh.new(); [rura(bm,[(x,-65.62,2.8),(x,-66.4,2.95),(x,-66.75,2.75)],.013,7) for x in (-42.1,-38.9,-35.7)]; kon(bm,'Wysięgnik lampy',zel)
     # 5. kuchnia: kamienny piec z płytą, okap, miedź, półki, zlew, worki
     px,py=-44.55,AY1-.62; cegly_kamienne((px,py,ZF),.86,.42,.78,kam,.19,.3); bm=bmesh.new(); deska(bm,(px,py,ZF+.40),(1.5,.70,.76),None,.02); kon(bm,'Wnętrze pieca',mat('kamień osmolony')); bm=bmesh.new(); deska(bm,(px,py,ZF+.83),(1.98,1.06,.07),None,.012); [rura(bm,okrag((px+a,py-.05,ZF+.868),.15,30),.008,6,True) for a in (-.55,0,.55)]; kon(bm,'Płyta żeliwna',mat('żeliwo','#1B1A1A',.42,.8,szum=.4,skala=80)); bm=bmesh.new(); deska(bm,(px-.35,py-.535,ZF+.42),(.42,.04,.34),None,.01); kon(bm,'Drzwiczki pieca',zel); bm=bmesh.new(); [deska(bm,(px-.35+.075*(i-2),py-.562,ZF+.42),(.022,.012,.20),None,.003) for i in range(5)]; kon(bm,'Żar za kratką',mat('żar kratki','#000000',1,0,'#FF7A18',3.2)); swiatlo((px-.35,py-.75,ZF+.45),14,(1,.5,.2),.08)
     bm=bmesh.new(); V=[bm.verts.new(v) for v in ((px-1.0,AY1-1.2,1.95),(px+1.0,AY1-1.2,1.95),(px+1.0,AY1-.14,1.95),(px-1.0,AY1-.14,1.95),(px-.3,AY1-.62,2.72),(px+.3,AY1-.62,2.72),(px+.3,AY1-.14,2.72),(px-.3,AY1-.14,2.72))]; [bm.faces.new([V[i] for i in q]) for q in ((0,1,5,4),(1,2,6,5),(3,0,4,7),(2,3,7,6))]; kon(bm,'Okap',mied); bm=bmesh.new(); deska(bm,(px,AY1-1.2,1.93),(2.08,.06,.12),None,.012); [deska(bm,(px+s*1.0,AY1-.68,1.93),(.06,1.08,.12),None,.012) for s in (-1,1)]; kon(bm,'Rama okapu',m['des']); cegly_kamienne((px,AY1-.36,2.7),.36,.26,2.3,kam,.2,.3)
@@ -89,7 +97,7 @@ def buduj(noc_=False):
     [S.worek((X0+.75+.55*(i%2),AY1-.5-.1*(i%2) if False else Y1+2.35+.05*i,ZF+.15+.30*(i//2)),1.2+i*.4,.8) for i in range(3)]; S.beczka(AX1-.45,AY1-.45,.25,.72)
     for i in range(5): # warkocze cebuli i czosnku, szynki na belce
         x=-43.9+.62*i; bm=bmesh.new(); rura(bm,[(x,Y1+.45,2.72),(x,Y1+.45,2.2)],.009,6); kon(bm,'Sznur',m['lina'])
-        if i%2: S.tocz((x,Y1+.45,1.92),[(.03,0),(.085,.05),(.105,.14),(.07,.25),(.03,.32),(.02,.36)],mat('szynka','#6A2A1A',.55,plamy=.5,plskala=9,szum=.5,skala=50),22)
+        if i%2: S.tocz((x,Y1+.45,2.0),[(.025,0),(.06,.04),(.075,.11),(.052,.19),(.025,.26),(.016,.30)],mat('szynka','#6A2A1A',.55,plamy=.5,plskala=9,szum=.5,skala=50),22)
         else: [kulka((x+.045*math.cos(k*2.4),Y1+.45+.045*math.sin(k*2.4),2.62-.065*k),.040,mat('cebula'),(1,1,.9),12) for k in range(9)]
     bele((-46.2,Y1+.45,2.72),(-41.2,Y1+.45,2.72),.06)
     for q in ((-43.8,-63.9,2.5),(-42.2,-63.2,2.5)): klosz((q[0],q[1],2.42),(q[0],q[1],.8),40,115,.45)
@@ -107,9 +115,9 @@ def buduj(noc_=False):
     print('trawa',trawnik(16000,(-55,-26,-84,-54),sz,(.13,.30)))
 if __name__=='__main__':
     szer,spp,widoki=int(sys.argv[1]),int(sys.argv[2]),sys.argv[3].split(','); pora=sys.argv[4] if len(sys.argv)>4 else 'dzien'; t0=time.time(); sc=otworz(BAZA+'oboz.blend','PREMIUM · stołówka'); buduj(pora=='noc'); print('budowa',round(time.time()-t0),'s',flush=True); bpy.ops.wm.save_as_mainfile(filepath=BAZA+'premium_stolowka.blend',compress=True)
-    KAM={'zewn':((-34.6,-83.2,1.95),(-40.3,-73.5,2.2),56),'srodek':((-41.6,-74.1,1.85),(-38.6,-67.4,1.35),78),'lada':((-39.9,-69.9,1.75),(-39.2,-65.8,1.35),72),'kuchnia':((-41.65,-65.15,1.85),(-44.6,-62.6,1.25),82)}
+    KAM={'zewn':((-34.6,-83.2,1.95),(-40.3,-73.5,2.2),56),'srodek':((-41.6,-74.1,1.85),(-38.6,-67.4,1.35),78),'lada':((-39.9,-69.9,1.75),(-39.2,-65.8,1.35),72),'kuchnia':((-42.35,-64.75,1.8),(-44.9,-62.5,1.2),84)}
     if pora=='noc': noc(1.0); e=.9
-    else: slonce(-60,32,3.6,(1,.86,.68)); e=.55
+    else: slonce(-60,32,3.6,(1,.86,.68)); e=.95
     for w in widoki:
         if w!='zewn' and not any(o.name.startswith('dopełnienie') for o in bibl.kol.objects): pole((-40,-70,4.6),60,5.0,(1,.82,.60)); pole((-43.7,-63.8,2.7),18,2.0,(1,.82,.60))
         render(BAZA+f"v/so_po_{w}{'_noc' if pora=='noc' else ''}.jpg",*KAM[w],szer,spp,.56,e if w!='zewn' else (-.15 if pora!='noc' else 1.0))

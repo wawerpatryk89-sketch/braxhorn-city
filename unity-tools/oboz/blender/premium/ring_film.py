@@ -8,9 +8,9 @@ for o in list(bpy.data.objects):
     if o.name.split(' 0')[0] in ('Lina ringu','Owijka liny','Ściągacz liny','Spinka lin','Lina furtki','Listwa furtki','Hak mosiężny') or 'tripo' in o.get('unity_sciezka',''): bpy.data.objects.remove(o)
 for o in bpy.data.objects:
     if 'bali' in o.name: o.shadow_terminator_geometry_offset=0; o.shadow_terminator_shading_offset=0
-slonce(-38,30,3.6,(1,.82,.60)); FPS=20; od,do_=int(sys.argv[1]),int(sys.argv[2]); szer,spp=int(sys.argv[3]),int(sys.argv[4])
+slonce(-38,30,3.6,(1,.82,.60)); FPS=15; od,do_=int(sys.argv[1]),int(sys.argv[2]); szer,spp=int(sys.argv[3]),int(sys.argv[4])
 g=lambda t:max(0,min(1,t)); ea=lambda t:g(t)**2*(3-2*g(t)); C=Vector((A.CX,A.CY,0)); pil=[]
-import stanowiska as ST_; ST_.materialy(); ST_.pilka((0,0,-5),.21); pil=[o for o in k.objects]; N=120
+import stanowiska as ST_; ST_.materialy(); ST_.pilka((0,0,-5),.21); pil=[o for o in k.objects]; N=84
 def stan(f):
     """Zwraca (otwarcie furtki, ugięcia, pozycja piłki, kamera)."""
     t=f/FPS
