@@ -19,6 +19,8 @@ public static class BraxPad
     public static bool Jest { get; private set; }
     public static Vector2 L { get; private set; }          // lewa gałka po martwej strefie, −1…1
     public static Vector2 R { get; private set; }          // prawa gałka
+    /// <summary>krzyżak jako kierunek: tani pad bez dobrych gałek też prowadzi postać i kursor</summary>
+    public static Vector2 Krzyzak => Vector2.ClampMagnitude(new Vector2((Trzyma(P.Prawo) ? 1f : 0f) - (Trzyma(P.Lewo) ? 1f : 0f), (Trzyma(P.Gora) ? 1f : 0f) - (Trzyma(P.Dol) ? 1f : 0f)), 1f);
     public static float LT { get; private set; }
     public static float RT { get; private set; }
     static P teraz, przed;

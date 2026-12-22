@@ -96,7 +96,7 @@ public sealed partial class BraxTouchControls
             if (!pojazd) v = Vector2.ClampMagnitude(v, 1f) * (bieg ? 1f : .65f);
             if (v == Vector2.zero && !kursor && BraxPad.Jest)
             {
-                v = BraxPad.L;
+                v = BraxPad.L; if (v == Vector2.zero) v = BraxPad.Krzyzak;
                 if (pojazd && !Helikopter) v.y = BraxPad.RT > .03f || BraxPad.LT > .03f ? BraxPad.RT - BraxPad.LT : 0f;
             }
             if (pojazd && !Helikopter) v = new Vector2(Mathf.Clamp(v.x, -1f, 1f), Mathf.Clamp(v.y, -1f, 1f));

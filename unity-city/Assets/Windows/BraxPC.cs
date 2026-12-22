@@ -134,6 +134,7 @@ public sealed class BraxPC : MonoBehaviour
     void KursorPadem()
     {
         var g = BraxPad.L.sqrMagnitude > BraxPad.R.sqrMagnitude ? BraxPad.L : BraxPad.R;
+        if (g == Vector2.zero && !BraxChampionsStanowisko.Aktywne) g = BraxPad.Krzyzak * .7f;      // przy stole krzyżak to strzałki
         kursorPada = g != Vector2.zero;
         if (kursorPada && GetCursorPos(out var p))
         {
