@@ -1,0 +1,108 @@
+#if BRAX_WINDOWS
+using System;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.Build;
+using UnityEditor.Build.Reporting;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+
+// MIASTO MISTRZÓW NA WINDOWS. Dwa osobne uruchomienia Unity (workflow mistrzowie-windows.yml):
+//   Przygotuj — gotowe miasto otwarte na platformie Windows (Unity sam przerabia tekstury z ASTC na format kart PC), wstawiona siłownia
+//               (i restauracja, gdy jej plik jest w paczce), kontrola wszystkich nowości, zapis;
+//   Buduj     — gra: jeden folder z programem, bez Addressables i bez plików danych obok (na PC nie ma limitu 4 GB).
+public static class BraxWindowsBuild
+{
+    public const string Gotowe = "mistrzowie-windows-gotowe.txt";
+    static string Commit => File.ReadAllText("mistrzowie.source-commit").Trim();
+
+    public static void Przygotuj()
+    {
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.StandaloneWindows64) throw new InvalidOperationException("Zła platforma " + EditorUserBuildSettings.activeBuildTarget);
+        if (!File.Exists("mistrzowie-swiat-gotowy.txt") || File.ReadAllText("mistrzowie-swiat-gotowy.txt").Trim() != Commit) throw new InvalidOperationException("Miasto nie jest dokończone");
+        PlayerSettings.colorSpace = ColorSpace.Linear;
+        var main = EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath, OpenSceneMode.Single);
+        BraxWindowsFitness.Wstaw(main);
+        BraxWindowsRestauracja.Wstaw(main);
+        if (EditorSceneManager.DetectCrossSceneReferences(main)) throw new InvalidOperationException("Odwołanie między scenami po wstawieniu budynków");
+        AssetDatabase.SaveAssets();
+        if (!EditorSceneManager.SaveScene(main)) throw new IOException("Miasto nie zostało zapisane");
+        var braki = BraxWindowsNowosci.Sprawdz();
+        if (braki.Count > 0) throw new InvalidDataException("BRAX_WINDOWS w mieście brakuje: " + string.Join(", ", braki));
+        File.WriteAllText(Gotowe, Commit + "\n");
+        Debug.Log("BRAX_WINDOWS_PRZYGOTOWANE " + Commit);
+    }
+
+    public static void Buduj()
+    {
+        if (!File.Exists(Gotowe) || File.ReadAllText(Gotowe).Trim() != Commit) throw new InvalidOperationException("Najpierw Przygotuj");
+        // wykonawca zostawia w projekcie bazę danych APK; na PC sceny idą zwykłą drogą (SceneManager)
+        foreach (var f in new[] { "Assets/Resources/BraxContentBase.json", "Assets/Resources/BraxContentDane.json", "Assets/StreamingAssets/BraxContent" }) if (AssetDatabase.AssetPathExists(f)) AssetDatabase.DeleteAsset(f);
+        Pad();
+        PlayerSettings.companyName = "Braxhorn"; PlayerSettings.productName = "Braxhorn Miasto Mistrzow";
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Standalone, "com.braxhorn.mistrzowie");
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x);
+        PlayerSettings.SetManagedStrippingLevel(NamedBuildTarget.Standalone, ManagedStrippingLevel.Minimal);
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneWindows64, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneWindows64, new[] { GraphicsDeviceType.Direct3D11 });
+        PlayerSettings.fullScreenMode = FullScreenMode.FullScreenWindow; PlayerSettings.defaultIsNativeResolution = true; PlayerSettings.resizableWindow = true; PlayerSettings.allowFullscreenSwitch = true;
+        PlayerSettings.runInBackground = false; PlayerSettings.captureSingleScreen = false; PlayerSettings.usePlayerLog = true; PlayerSettings.forceSingleInstance = true;
+        PlayerSettings.bakeCollisionMeshes = true; PlayerSettings.colorSpace = ColorSpace.Linear;
+        if (int.TryParse(File.Exists("braxhorn.versioncode") ? File.ReadAllText("braxhorn.versioncode").Trim() : "", out int w)) PlayerSettings.bundleVersion = "1.0." + w;
+
+        int q0 = QualitySettings.GetQualityLevel();
+        for (int i = 0; i < QualitySettings.names.Length; i++)
+        {
+            QualitySettings.SetQualityLevel(i, false);
+            QualitySettings.streamingMipmapsActive = true; QualitySettings.streamingMipmapsMemoryBudget = 3072; QualitySettings.streamingMipmapsMaxLevelReduction = 2; QualitySettings.streamingMipmapsAddAllCameras = true;
+            QualitySettings.lodBias = 2f; QualitySettings.antiAliasing = 4;
+        }
+        QualitySettings.SetQualityLevel(q0, false);
+
+        var start = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var cam = new GameObject("Kamera ekranu startowego").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.cullingMask = 0; cam.allowHDR = false; cam.allowMSAA = false;
+        new GameObject("BRAXHORN ekran startowy").AddComponent<BraxStart>();
+        const string startPath = "Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Start.unity";
+        if (!EditorSceneManager.SaveScene(start, startPath)) throw new IOException("Nie zapisano ekranu startowego");
+        var sceny = new[] { startPath, BraxChampionsExplorer.ScenePath }.Concat(BraxChampionsPodzial.Sceny()).ToArray();
+        EditorBuildSettings.scenes = sceny.Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
+        AssetDatabase.SaveAssets();
+        string wyjscie = Path.GetFullPath("../build/Windows/BRAXHORN Miasto Mistrzow"); if (Directory.Exists(wyjscie)) Directory.Delete(wyjscie, true); Directory.CreateDirectory(wyjscie);
+        Debug.Log("BRAX_WINDOWS buduję " + sceny.Length + " scen");
+        // LZ4: szybkie wczytywanie dzielnic, mniejszy folder
+        var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = sceny, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, locationPathName = wyjscie + "/Miasto Mistrzow.exe", options = BuildOptions.CompressWithLz4 });
+        if (r.summary.result != BuildResult.Succeeded) throw new InvalidOperationException("Gra na Windows: " + r.summary.result + ", błędów " + r.summary.totalErrors);
+        File.WriteAllText("../build/Windows/gotowe.txt", Commit + "\n" + PlayerSettings.bundleVersion + "\n" + r.summary.totalSize + "\n");
+        Debug.Log("BRAX_WINDOWS_GRA wersja " + PlayerSettings.bundleVersion + " bajtów " + r.summary.totalSize + " czas " + r.summary.totalTime);
+    }
+
+    // osie zwykłego pada (bez XInput) w starym InputManagerze: 1–2 lewa gałka, 3–4 prawa (osie 3 i 6), 5–6 krzyżak (osie 7 i 8), 7 = oś 4 (zapasowa prawa pion)
+    static void Pad()
+    {
+        var im = AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/InputManager.asset").FirstOrDefault(); if (!im) { Debug.LogWarning("BRAX_WINDOWS brak InputManagera: zwykły pad bez prawej gałki"); return; }
+        var so = new SerializedObject(im); var osie = so.FindProperty("m_Axes");
+        for (int i = osie.arraySize - 1; i >= 0; i--) if (osie.GetArrayElementAtIndex(i).FindPropertyRelative("m_Name").stringValue.StartsWith("BraxOs", StringComparison.Ordinal)) osie.DeleteArrayElementAtIndex(i);
+        foreach (var (nr, os) in new[] { (1, 0), (2, 1), (3, 2), (4, 5), (5, 6), (6, 7), (7, 3) })
+        {
+            osie.InsertArrayElementAtIndex(osie.arraySize); var a = osie.GetArrayElementAtIndex(osie.arraySize - 1);
+            foreach (var t in new[] { "descriptiveName", "descriptiveNegativeName", "negativeButton", "positiveButton", "altNegativeButton", "altPositiveButton" }) a.FindPropertyRelative(t).stringValue = "";
+            a.FindPropertyRelative("m_Name").stringValue = "BraxOs" + nr; a.FindPropertyRelative("gravity").floatValue = 0f; a.FindPropertyRelative("dead").floatValue = .05f; a.FindPropertyRelative("sensitivity").floatValue = 1f;
+            a.FindPropertyRelative("snap").boolValue = false; a.FindPropertyRelative("invert").boolValue = false; a.FindPropertyRelative("type").intValue = 2; a.FindPropertyRelative("axis").intValue = os; a.FindPropertyRelative("joyNum").intValue = 0;
+        }
+        so.ApplyModifiedPropertiesWithoutUndo();
+    }
+}
+
+// RESTAURACJA MARINA V3 (model kolegi) — miejsce w kolejce montażu. Wchodzi razem z plikiem: bez niego build mówi o tym wprost.
+public static class BraxWindowsRestauracja
+{
+    public const string Folder = "Assets/Windows/Modele/Restauracja/";
+    public static void Wstaw(Scene main)
+    {
+        if (!Directory.Exists(Folder)) { Debug.LogWarning("BRAX_WINDOWS RESTAURACJA POMINIĘTA: nie ma jeszcze pliku od kolegi"); return; }
+        throw new NotSupportedException("Restauracja: plik jest, montaż jeszcze nieopisany");
+    }
+}
+#endif

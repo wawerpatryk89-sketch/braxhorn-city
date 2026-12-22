@@ -1,0 +1,182 @@
+#if BRAX_WINDOWS
+using UnityEngine;
+
+// STEROWANIE NA PC — druga część BraxTouchControls (naloz_windows.py dopisuje tam „partial” i trzy wywołania). Ta sama postać, menu,
+// portfel, mapa i teleport co na telefonie; zamiast kciuków klawiatura z myszką albo pad:
+//   klawiatura: WASD ruch, SHIFT bieg, myszka kamera, lewy przycisk cios, prawy kop, SPACJA skok (auto: ręczny), E akcja,
+//               M mapa, P plan statku, C nurkowanie, ALT / TAB kursor, ESC menu, F1–F3 grafika, ALT+ENTER okno.
+//   pad: lewa gałka ruch (mocniej = bieg), prawa kamera, A skok (auto: ręczny), X akcja, RT cios, B kop, LB kursor, WSTECZ mapa,
+//        START menu; pojazdy: RT gaz, LT hamulec / wstecz; helikopter: RT w górę, LT w dół; woda: RT szybko, B wolno, LT nurkowanie.
+public sealed partial class BraxTouchControls
+{
+    public bool WPauzie => paused;
+    float wyjscieDo, nastRuch, podpowiedzPC = -1f;
+    string legenda; int legendaKlucz = -1;
+
+    bool Pojazd => player.championsCar || player.vessel || player.rivaRide;
+    bool Helikopter => player.championsCar && player.championsCar.helikopter;
+
+    void PC()
+    {
+        // kupon i zdrapka mają własne ESC; w tej samej klatce nie otwieraj i nie zamykaj menu drugi raz
+        if (BraxChampionsLototoKupon.Otwarty || BraxChampionsZdrapka.Otwarta) { kupon = Time.frameCount; return; }
+        if (Time.frameCount - kupon < 2) return;
+        bool esc = Input.GetKeyDown(KeyCode.Escape), start = BraxPad.Wcisnal(BraxPad.P.Start), wstecz = BraxPad.Wcisnal(BraxPad.P.B);
+        if (trybZdjec)
+        {
+            Kamera();
+            if (Time.unscaledTime > trybZdjecOd + .3f && (esc || start || wstecz || Input.GetMouseButtonDown(0))) { trybZdjec = false; Debug.Log("BRAXHORN_UI tryb zdjęć: koniec"); }
+            return;
+        }
+        if (paused)
+        {
+            if (start || (esc || wstecz) && menu.Wstecz()) Pauza(false);
+            return;
+        }
+        if (esc || start) { Stoj(); Pauza(true); return; }
+        if (podpowiedzPC < 0f) podpowiedzPC = Time.unscaledTime + 14f;
+        if (Input.GetKeyDown(KeyCode.M) || BraxPad.Wcisnal(BraxPad.P.Wstecz)) { Stoj(); OtworzEkran(BraxMenuGry.Ekran.Mapa); return; }
+        bool kursor = BraxPC.KursorWolny, pasazer = Pasazer;
+        if (kursor && Input.GetMouseButtonDown(0) && W(Input.mousePosition, cMenu, rMenu * 1.6f)) { Stoj(); Pauza(true); return; }
+        if (PlanWidoczny && (Input.GetKeyDown(KeyCode.P) || BraxPad.Wcisnal(BraxPad.P.Y) || kursor && Input.GetMouseButtonDown(0) && planG.Contains(G(Input.mousePosition))))
+        {
+            var rejs = BraxRejsStatku.Dostepny(player);
+            if (rejs && rejs == planStatku) { Stoj(); rejs.OtworzPlan(); return; }
+        }
+        Kamera();
+        Ruch(pasazer, kursor);
+        if (pasazer) return;
+        // E w helikopterze podnosi maszynę (tak liczy ją jej skrypt), wysiada się F; poza nim obie działają tak samo
+        bool akcja = Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.E) && !Helikopter || !kursor && BraxPad.Wcisnal(BraxPad.P.X);
+        if (akcja) { Polecenie("action", PAkcja); return; }
+        if (kursor) return;                                   // kursor na ekranie: kliknięcie nie bije
+        if (player.championsCar)
+        {
+            if (!Helikopter && (Input.GetKey(KeyCode.Space) || BraxPad.Trzyma(BraxPad.P.A))) player.championsCar.HoldHandbrake(.15f);
+            return;
+        }
+        if (Input.GetKeyDown(KeyCode.Space) || BraxPad.Wcisnal(BraxPad.P.A)) Polecenie("jump", PSkok);
+        if (!OnFoot) return;
+        if (Input.GetMouseButtonDown(0) || BraxPad.RT > .5f && !spust) Polecenie("punch", PCios);
+        if (Input.GetMouseButtonDown(1) || BraxPad.Wcisnal(BraxPad.P.B)) Polecenie("kick", PKop);
+        spust = BraxPad.RT > .5f;
+    }
+    int kupon = -9; bool spust;
+
+    void Stoj() { Stop(); nastRuch = 0f; }
+
+    void Kamera()
+    {
+        float c = BraxUstawienia.Czulosc, dt = Mathf.Min(Time.unscaledDeltaTime, .05f);
+        if (!BraxPC.KursorWolny)
+        {
+            var d = Input.mousePositionDelta;
+            if (d.x != 0f || d.y != 0f) player.LookDelta(d.x * .085f * c, -d.y * .07f * c);
+            // myszka prowadzi widok sama; „kamera za plecami” wraca tylko w pojeździe i na padzie
+            else if (!BraxPC.Pad && !Pojazd) player.LookDelta(0f, 0f);
+        }
+        var g = BraxPad.R;
+        if (g == Vector2.zero || BraxPC.KursorWolny) return;
+        float m = g.magnitude; g *= m;                          // kwadrat wychylenia: dokładnie przy małym, szybko przy pełnym
+        player.LookDelta(g.x * 190f * dt * c, -g.y * 125f * dt * c);
+    }
+
+    static float Osk(KeyCode a, KeyCode a2, KeyCode b, KeyCode b2) => (Input.GetKey(b) || Input.GetKey(b2) ? 1f : 0f) - (Input.GetKey(a) || Input.GetKey(a2) ? 1f : 0f);
+
+    void Ruch(bool pasazer, bool kursor)
+    {
+        var v = Vector2.zero;
+        if (!pasazer)
+        {
+            bool pojazd = Pojazd;
+            v = new Vector2(Osk(KeyCode.A, KeyCode.LeftArrow, KeyCode.D, KeyCode.RightArrow), Osk(KeyCode.S, KeyCode.DownArrow, KeyCode.W, KeyCode.UpArrow));
+            bool bieg = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+            // chód .65 wychylenia, bieg pełne — jak kciuk na telefonie; w pojeździe zawsze pełny gaz i skręt
+            if (!pojazd) v = Vector2.ClampMagnitude(v, 1f) * (bieg ? 1f : .65f);
+            if (v == Vector2.zero && !kursor && BraxPad.Jest)
+            {
+                v = BraxPad.L;
+                if (pojazd && !Helikopter) v.y = BraxPad.RT > .03f || BraxPad.LT > .03f ? BraxPad.RT - BraxPad.LT : 0f;
+            }
+            if (pojazd && !Helikopter) v = new Vector2(Mathf.Clamp(v.x, -1f, 1f), Mathf.Clamp(v.y, -1f, 1f));
+        }
+        int qx = Mathf.RoundToInt(v.x * 50f), qy = Mathf.RoundToInt(v.y * 50f);
+        // po powrocie okna albo zdarzeniu w świecie gra zeruje ruch sama: trzymany klawisz odnawiaj 5 razy na sekundę
+        if (qx == ruchX && qy == ruchY && (qx == 0 && qy == 0 || Time.unscaledTime < nastRuch)) return;
+        nastRuch = Time.unscaledTime + .2f;
+        ruchX = qx; ruchY = qy;
+        int klucz = (qx + 50) * 101 + (qy + 50);
+        if (!ruchTeksty.TryGetValue(klucz, out var tekst)) ruchTeksty[klucz] = tekst = F(qx / 50f) + "," + F(qy / 50f);
+        player.MoveInput(tekst);
+    }
+
+    // ---------------- ekran gry na PC: bez kół pod kciuki, akcja z klawiszem na dole pośrodku ----------------
+    static bool En => BraxTeksty.Aktualny == BraxTeksty.Jezyk.EN;
+
+    string Legenda()
+    {
+        int tryb = Helikopter ? 3 : player.championsCar ? 1 : player.vessel || player.rivaRide ? 2 : player.Swimming ? 4 : 0;
+        int klucz = tryb * 4 + (BraxPC.Pad ? 2 : 0) + (En ? 1 : 0);
+        if (klucz == legendaKlucz) return legenda;
+        legendaKlucz = klucz;
+        if (BraxPC.Pad)
+            legenda = tryb == 1 ? (En ? "RT gas  ·  LT brake  ·  A handbrake  ·  X get out" : "RT gaz  ·  LT hamulec  ·  A ręczny  ·  X wysiądź")
+                : tryb == 2 ? (En ? "RT throttle  ·  LT reverse  ·  A brake  ·  X get off" : "RT gaz  ·  LT wstecz  ·  A hamuj  ·  X zejdź")
+                : tryb == 3 ? (En ? "RT up  ·  LT down  ·  left stick fly  ·  X get out" : "RT w górę  ·  LT w dół  ·  lewa gałka lot  ·  X wysiądź")
+                : tryb == 4 ? (En ? "RT fast  ·  B slow  ·  LT dive" : "RT szybko  ·  B wolno  ·  LT nurkuj")
+                : (En ? "sticks move / camera  ·  A jump  ·  X action  ·  RT punch  ·  B kick  ·  BACK map  ·  START menu" : "gałki ruch / kamera  ·  A skok  ·  X akcja  ·  RT cios  ·  B kop  ·  WSTECZ mapa  ·  START menu");
+        else
+            legenda = tryb == 1 ? (En ? "W gas  ·  S brake  ·  SPACE handbrake  ·  E get out" : "W gaz  ·  S hamulec  ·  SPACJA ręczny  ·  E wysiądź")
+                : tryb == 2 ? (En ? "W throttle  ·  S reverse  ·  SPACE brake  ·  E get off" : "W gaz  ·  S wstecz  ·  SPACJA hamuj  ·  E zejdź")
+                : tryb == 3 ? (En ? "E up  ·  Q down  ·  WASD fly  ·  F get out" : "E w górę  ·  Q w dół  ·  WASD lot  ·  F wysiądź")
+                : tryb == 4 ? (En ? "left click fast  ·  right click slow  ·  C dive" : "lewy przycisk szybko  ·  prawy wolno  ·  C nurkuj")
+                : (En ? "WASD move  ·  SHIFT run  ·  mouse camera / punch / kick  ·  SPACE jump  ·  E action  ·  M map  ·  ALT cursor  ·  ESC menu" : "WASD ruch  ·  SHIFT bieg  ·  myszka kamera / cios / kop  ·  SPACJA skok  ·  E akcja  ·  M mapa  ·  ALT kursor  ·  ESC menu");
+        podpowiedzPC = Time.unscaledTime + (tryb == 0 ? 8f : 10f);
+        return legenda;
+    }
+
+    void HudPC()
+    {
+        if (AkcjaWidoczna) AkcjaPC(); else akcjaG = new Rect(-1000, -1000, 0, 0);
+        float y = ukSafe.y + m * .5f;
+        if (BraxUstawienia.Licznik && LicznikTekst.Length > 0) { Pasek(LicznikTekst, y, 1f); y += s * .055f; }
+        if (player.Swimming && !string.IsNullOrEmpty(kierunekLiny)) { Pasek(kierunekLiny, y, .95f); y += s * .055f; }
+        string l = Legenda();
+        float a = Mathf.Clamp01(podpowiedzPC - Time.unscaledTime);
+        if (a > 0f) Pasek(l, ukSafe.yMax - s * .075f, a);
+    }
+
+    void AkcjaPC()
+    {
+        float h = s * .062f;
+        var st = BraxGui.Styl(Mathf.RoundToInt(h * .42f), true, TextAnchor.MiddleLeft);
+        if (kontekstZmierzony != kontekstEkran) { kontekstZmierzony = kontekstEkran; kontekstSzer = BraxGui.Szerokosc(kontekstEkran, st); }
+        float w = Mathf.Min(kontekstSzer + h * 1.75f, ukSafe.width * .8f);
+        akcjaG = new Rect(ukSafe.center.x - w * .5f, ukSafe.yMax - s * .17f, w, h);
+        bool wc = Wcis(PAkcja);
+        BraxGui.Pigulka(akcjaG, wc ? new Color(BraxGui.Akcent.r, BraxGui.Akcent.g, BraxGui.Akcent.b, .75f) : new Color(.04f, .06f, .05f, .72f));
+        BraxGui.ObrysZaokraglony(akcjaG, h * .5f, new Color(BraxGui.Akcent.r, BraxGui.Akcent.g, BraxGui.Akcent.b, wc ? 1f : .75f));
+        var kl = new Rect(akcjaG.x + h * .28f, akcjaG.y + h * .17f, h * .66f, h * .66f);
+        BraxGui.Zaokraglony(kl, BraxPC.Pad ? kl.height * .5f : kl.height * .22f, BraxGui.Biel);
+        BraxGui.Napis(kl, BraxPC.Pad ? "X" : Helikopter ? "F" : "E", BraxGui.Styl(Mathf.RoundToInt(h * .44f), true, TextAnchor.MiddleCenter), new Color(.05f, .07f, .05f, 1f), false);
+        BraxGui.Napis(new Rect(kl.xMax + h * .26f, akcjaG.y, akcjaG.xMax - kl.xMax - h * .5f, h), kontekstEkran, BraxGui.Styl(Mathf.RoundToInt(h * .42f), true, TextAnchor.MiddleLeft), BraxGui.Biel);
+    }
+
+    // menu na PC: wyjście do Windows (telefon zamyka grę przyciskiem systemu). Dwa kliknięcia, żeby nie wyjść przypadkiem.
+    void MenuPC()
+    {
+        if (menu.ekran != BraxMenuGry.Ekran.Glowne) { wyjscieDo = 0f; return; }
+        float h = s * .062f, w = s * .46f;
+        var r = new Rect(ukSafe.xMax - s * .05f - w, ukSafe.y + s * .05f, w, h);
+        bool pewne = Time.unscaledTime < wyjscieDo;
+        BraxGui.Pigulka(r, pewne ? new Color(.62f, .1f, .06f, .95f) : new Color(.16f, .17f, .17f, .95f));
+        BraxGui.ObrysZaokraglony(r, h * .5f, new Color(1f, 1f, 1f, .4f));
+        BraxGui.Napis(r, pewne ? (En ? "CLICK AGAIN TO QUIT" : "KLIKNIJ JESZCZE RAZ") : (En ? "QUIT GAME" : "WYJDŹ Z GRY"), BraxGui.Styl(Mathf.RoundToInt(h * .42f), true, TextAnchor.MiddleCenter), BraxGui.Biel);
+        if (!GUI.Button(r, GUIContent.none, GUIStyle.none)) return;
+        if (!pewne) { wyjscieDo = Time.unscaledTime + 3f; return; }
+        BraxUstawienia.Zapisz();
+        Debug.Log("BRAX_PC wyjście z menu");
+        Application.Quit();
+    }
+}
+#endif

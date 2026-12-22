@@ -1,0 +1,1983 @@
+# MIASTO MISTRZÓW NA WINDOWS. Plik tworzy unity-tools/mistrzowie/windows/zrob_workflow.py (tam opis nazwy). Start tylko ręczny.
+name: Miasto Mistrzów — Windows
+run-name: Miasto Mistrzów — Windows — ${{ github.run_number }}
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+  actions: read
+concurrency:
+  group: mistrzowie-windows
+  cancel-in-progress: false
+jobs:
+  start:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 15
+    outputs:
+      baza: ${{ steps.zgoda.outputs.baza }}
+      montaz: ${{ steps.zgoda.outputs.montaz }}
+      miasto_pelne: ${{ steps.stan.outputs.miasto_pelne }}
+    steps:
+    - name: Pobierz tylko narzędzia bieżącej wersji
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /unity-tools/mistrzowie/
+          /unity-tools/updates/
+          /unity-tools/validation/
+          /docs/audyty/mistrzowie-apk-90/build-size-90.json
+    - name: Która wersja miasta (USTAWIENIA.txt)
+      id: zgoda
+      run: |
+        set -euo pipefail
+        f=unity-tools/mistrzowie/windows/USTAWIENIA.txt
+        test "$GITHUB_REF" = refs/heads/claude/mm-windows-20261222
+        czytaj() { sed -n "s/^$1=//p" "$f"; }
+        miasto=$(czytaj miasto); montaz=$(czytaj montaz)
+        [[ "$miasto" =~ ^[0-9a-f]{40}$ && "$montaz" =~ ^[0-9]{1,3}$ ]]
+        { echo "baza=$miasto"; echo "montaz=$montaz"; } >> "$GITHUB_OUTPUT"
+        echo "BRAX_WINDOWS miasto=$miasto montaz=$montaz"
+    - name: Co już jest zapisane
+      id: stan
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        MM_ZAPISY: ${{ steps.zgoda.outputs.baza }}
+        SOURCE_SHA: ${{ steps.zgoda.outputs.baza }}
+        BRAX_MONTAZ: ${{ steps.zgoda.outputs.montaz }}
+      run: python3 -u unity-tools/mistrzowie/windows/ci_windows.py stan
+  mm-city3:
+    needs:
+    - start
+    if: ${{ needs.start.outputs.miasto_pelne != 'true' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: 20261105-A1-T11
+      MM_ZAPISY: ${{ needs.start.outputs.baza }}
+      MM_STAGE: city3
+      BRAX_MONTAZ: ${{ needs.start.outputs.montaz }}
+    outputs:
+      complete: ${{ steps.saved.outputs.complete || steps.phases.outputs.complete }}
+    steps:
+    - name: Runner disk check - a copy-on-write root stops the build in two minutes, not after three hours
+      run: |
+        # #47 (17.11), #49 and #50 (18.11) ran on runners whose / is /dev/mapper/cow-root (a dm-snapshot of the image on
+        # nvme0n1 with its overlay on nvme1n1, 220 GB - #50 had 218 GB of it free, so the overlay was not what ran out) and
+        # all three lost the runner mid-generation with no error. #50's BRAX_RES lines: Unity's memory rose from 4.6 GB at
+        # 15:53 to 10.2 GB at 16:09, 3.9 GB left, swap starting - and the machine died at 16:10. The 12 GiB swap file sits
+        # on the dm-snapshot root there: swapping onto a snapshot under memory pressure hangs the machine. #43 (the last
+        # APK), #46 and #48 ran on /dev/root, where the swap file is on a plain disk (#48 passed generation and reached
+        # Gradle). So this build runs only on a /dev/root runner; on a copy-on-write root it stops here and is dispatched
+        # again (GitHub hands out runners at random; owner 18.11 15:28: "Puść tak, żeby poszedł").
+        # 25.11: the job's start, for the Unity step's deadline (two runs as Miasto R1, BraxChampionsEtapy)
+        echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"
+        src=$(findmnt -no SOURCE / || true); echo "BRAX_ROOT_DEVICE $src"
+        lsblk -o NAME,SIZE,TYPE,MOUNTPOINT 2>/dev/null || true
+        df -h 2>/dev/null || true
+        st=$(sudo dmsetup status 2>/dev/null || true); echo "$st"; sudo dmsetup table 2>/dev/null || true
+        case "$src" in
+          *cow*)
+            cow=$(echo "$st" | awk '{for(i=1;i<NF;i++) if($i=="snapshot"){split($(i+1),a,"/"); if(a[2]>0) print int((a[2]-a[1])*512/1073741824)}}' | head -1)
+            echo "BRAX_COW_FREE_GB ${cow:-unknown}"
+            echo "::error title=Maszyna z dyskiem copy-on-write::/ to $src. Swap na takim dysku zawiesza maszynę przy pełnej pamięci (#47, #49, #50 padły w połowie). Build zatrzymany po 2 minutach - uruchom go ponownie, GitHub przydziela maszynę losowo."
+            exit 1 ;;
+        esac
+    - name: Set up Python 3.12 for Champions asset preparation
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.12'
+    - name: Pobierz tylko narzędzia bieżącej wersji
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /unity-tools/mistrzowie/
+          /unity-tools/updates/
+          /unity-tools/validation/
+          /docs/audyty/mistrzowie-apk-90/build-size-90.json
+    - name: Sprawdź wersję narzędzi
+      id: source
+      run: |
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        [[ "$MM_ZAPISY" =~ ^[0-9a-f]{40}$ ]]
+        echo "sha=$MM_ZAPISY" >> "$GITHUB_OUTPUT"
+        echo "SOURCE_SHA=$MM_ZAPISY" >> "$GITHUB_ENV"
+    - name: Prepare runner disk and 24 GiB Unity swap
+      run: |
+        # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
+        # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
+        for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+        # Keep the host Android SDK's build-tools, platforms and platform-tools: APK certificate/identity verification
+        # needs aapt, apksigner and android.jar. #46 (17.11) died of "No space left on device" in Unity's import, so
+        # everything else the host never uses goes too: the SDK's NDKs, CMake and emulator (Unity builds in its own
+        # image, the picker compiles with its JDK), unused tool caches, browsers,
+        # Azure CLI, Boost, Julia, Miniconda, Homebrew.
+        sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+        df -h /
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+          "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" \
+          /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+          /usr/local/julia* /home/linuxbrew \
+          /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg /usr/lib/firefox /usr/local/aws-cli \
+          /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo "$sdk/extras"
+        test -d "$sdk/build-tools" && test -d "$sdk/platforms"
+        # The configured Python lives in the hosted tool cache and is needed after cleanup.
+        sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+        python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+        sudo apt-get clean
+        sudo docker image prune --all --force
+        # the swap on the runner's temporary disk when it has one with room, else on /. 24 GiB since 24.11: #52 finished
+        # with 200 kB of its 14 GiB swap left (unity_rss 13 GB) and #54, with more of the world, was killed (exit 137) at
+        # 09:04 with 2.2 GB of RAM and 1 GB of swap free; the root keeps 54 GB+ free for the clean import (#43 used 54 GB)
+        swap=/swapfile-mistrzowie
+        if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 32 ]; then swap=/mnt/swapfile-mistrzowie; fi
+        make_swap() {
+          local file="$1" size="$2" priority="$3"
+          sudo fallocate -l "$size" "$file"
+          sudo chmod 600 "$file"
+          sudo mkswap "$file"
+          sudo swapon -p "$priority" "$file"
+        }
+        # APK mode on a root-only runner: keep 24 GiB during world/cache restore.
+        # The lower-priority half can be released without disabling the main swap.
+        # No dependency on zram, extra kernel modules or a second disk.
+        if [ "$swap" = /swapfile-mistrzowie ] && [ '${{ 'apk' }}' = apk ]; then
+          make_swap "$swap" 12G 10
+          make_swap /swapfile-mistrzowie-reserve 12G 5
+        else
+          make_swap "$swap" 24G 10
+        fi
+        echo "BRAX_SWAP $swap"
+        swapon --show
+        df -h / /mnt 2>/dev/null || df -h /
+        free -h
+    - name: Sprawdź zapis i odtwórz poprzedni etap
+      id: phases
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        test -n "$KLUCZ"
+        test "$SOURCE_SHA" = "$MM_ZAPISY"
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py prepare
+        df -h /
+    - name: Sprawdź wersję Unity odtworzonego projektu
+      id: preflight
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        PYTHONPATH=unity-tools/mistrzowie python3 - <<'PY' >> "$GITHUB_OUTPUT"
+        import pipeline
+        conf=pipeline.check_launcher()
+        for key in ('unity','androidImage'):
+            print(key+'='+conf[key])
+        PY
+    - name: Policz pozostały czas i zachowaj rezerwę na zapis
+      id: termin
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: python3 unity-tools/mistrzowie/windows/ci_windows.py deadline
+    - name: Unity · city
+      id: unity_build
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: BraxChampionsBuild.BuildAndroid
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 1
+        dockerMemoryLimit: 22g
+    - name: Sprawdź sceny, zaszyfruj i potwierdź zapis poza maszyną
+      id: saved
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        sudo chown -R "$(id -u):$(id -g)" unity-city
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py save
+  mm-city4:
+    needs:
+    - start
+    - mm-city3
+    if: ${{ !cancelled() && needs.mm-city3.result == 'success' && needs.mm-city3.outputs.complete == 'false' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: 20261105-A1-T11
+      MM_ZAPISY: ${{ needs.start.outputs.baza }}
+      MM_STAGE: city4
+      BRAX_MONTAZ: ${{ needs.start.outputs.montaz }}
+    outputs:
+      complete: ${{ steps.saved.outputs.complete || steps.phases.outputs.complete }}
+    steps:
+    - name: Runner disk check - a copy-on-write root stops the build in two minutes, not after three hours
+      run: |
+        # #47 (17.11), #49 and #50 (18.11) ran on runners whose / is /dev/mapper/cow-root (a dm-snapshot of the image on
+        # nvme0n1 with its overlay on nvme1n1, 220 GB - #50 had 218 GB of it free, so the overlay was not what ran out) and
+        # all three lost the runner mid-generation with no error. #50's BRAX_RES lines: Unity's memory rose from 4.6 GB at
+        # 15:53 to 10.2 GB at 16:09, 3.9 GB left, swap starting - and the machine died at 16:10. The 12 GiB swap file sits
+        # on the dm-snapshot root there: swapping onto a snapshot under memory pressure hangs the machine. #43 (the last
+        # APK), #46 and #48 ran on /dev/root, where the swap file is on a plain disk (#48 passed generation and reached
+        # Gradle). So this build runs only on a /dev/root runner; on a copy-on-write root it stops here and is dispatched
+        # again (GitHub hands out runners at random; owner 18.11 15:28: "Puść tak, żeby poszedł").
+        # 25.11: the job's start, for the Unity step's deadline (two runs as Miasto R1, BraxChampionsEtapy)
+        echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"
+        src=$(findmnt -no SOURCE / || true); echo "BRAX_ROOT_DEVICE $src"
+        lsblk -o NAME,SIZE,TYPE,MOUNTPOINT 2>/dev/null || true
+        df -h 2>/dev/null || true
+        st=$(sudo dmsetup status 2>/dev/null || true); echo "$st"; sudo dmsetup table 2>/dev/null || true
+        case "$src" in
+          *cow*)
+            cow=$(echo "$st" | awk '{for(i=1;i<NF;i++) if($i=="snapshot"){split($(i+1),a,"/"); if(a[2]>0) print int((a[2]-a[1])*512/1073741824)}}' | head -1)
+            echo "BRAX_COW_FREE_GB ${cow:-unknown}"
+            echo "::error title=Maszyna z dyskiem copy-on-write::/ to $src. Swap na takim dysku zawiesza maszynę przy pełnej pamięci (#47, #49, #50 padły w połowie). Build zatrzymany po 2 minutach - uruchom go ponownie, GitHub przydziela maszynę losowo."
+            exit 1 ;;
+        esac
+    - name: Set up Python 3.12 for Champions asset preparation
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.12'
+    - name: Pobierz tylko narzędzia bieżącej wersji
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /unity-tools/mistrzowie/
+          /unity-tools/updates/
+          /unity-tools/validation/
+          /docs/audyty/mistrzowie-apk-90/build-size-90.json
+    - name: Sprawdź wersję narzędzi
+      id: source
+      run: |
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        [[ "$MM_ZAPISY" =~ ^[0-9a-f]{40}$ ]]
+        echo "sha=$MM_ZAPISY" >> "$GITHUB_OUTPUT"
+        echo "SOURCE_SHA=$MM_ZAPISY" >> "$GITHUB_ENV"
+    - name: Prepare runner disk and 24 GiB Unity swap
+      run: |
+        # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
+        # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
+        for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+        # Keep the host Android SDK's build-tools, platforms and platform-tools: APK certificate/identity verification
+        # needs aapt, apksigner and android.jar. #46 (17.11) died of "No space left on device" in Unity's import, so
+        # everything else the host never uses goes too: the SDK's NDKs, CMake and emulator (Unity builds in its own
+        # image, the picker compiles with its JDK), unused tool caches, browsers,
+        # Azure CLI, Boost, Julia, Miniconda, Homebrew.
+        sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+        df -h /
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+          "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" \
+          /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+          /usr/local/julia* /home/linuxbrew \
+          /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg /usr/lib/firefox /usr/local/aws-cli \
+          /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo "$sdk/extras"
+        test -d "$sdk/build-tools" && test -d "$sdk/platforms"
+        # The configured Python lives in the hosted tool cache and is needed after cleanup.
+        sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+        python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+        sudo apt-get clean
+        sudo docker image prune --all --force
+        # the swap on the runner's temporary disk when it has one with room, else on /. 24 GiB since 24.11: #52 finished
+        # with 200 kB of its 14 GiB swap left (unity_rss 13 GB) and #54, with more of the world, was killed (exit 137) at
+        # 09:04 with 2.2 GB of RAM and 1 GB of swap free; the root keeps 54 GB+ free for the clean import (#43 used 54 GB)
+        swap=/swapfile-mistrzowie
+        if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 32 ]; then swap=/mnt/swapfile-mistrzowie; fi
+        make_swap() {
+          local file="$1" size="$2" priority="$3"
+          sudo fallocate -l "$size" "$file"
+          sudo chmod 600 "$file"
+          sudo mkswap "$file"
+          sudo swapon -p "$priority" "$file"
+        }
+        # APK mode on a root-only runner: keep 24 GiB during world/cache restore.
+        # The lower-priority half can be released without disabling the main swap.
+        # No dependency on zram, extra kernel modules or a second disk.
+        if [ "$swap" = /swapfile-mistrzowie ] && [ '${{ 'apk' }}' = apk ]; then
+          make_swap "$swap" 12G 10
+          make_swap /swapfile-mistrzowie-reserve 12G 5
+        else
+          make_swap "$swap" 24G 10
+        fi
+        echo "BRAX_SWAP $swap"
+        swapon --show
+        df -h / /mnt 2>/dev/null || df -h /
+        free -h
+    - name: Sprawdź zapis i odtwórz poprzedni etap
+      id: phases
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        test -n "$KLUCZ"
+        test "$SOURCE_SHA" = "$MM_ZAPISY"
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py prepare
+        df -h /
+    - name: Sprawdź wersję Unity odtworzonego projektu
+      id: preflight
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        PYTHONPATH=unity-tools/mistrzowie python3 - <<'PY' >> "$GITHUB_OUTPUT"
+        import pipeline
+        conf=pipeline.check_launcher()
+        for key in ('unity','androidImage'):
+            print(key+'='+conf[key])
+        PY
+    - name: Policz pozostały czas i zachowaj rezerwę na zapis
+      id: termin
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: python3 unity-tools/mistrzowie/windows/ci_windows.py deadline
+    - name: Unity · city
+      id: unity_build
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: BraxChampionsBuild.BuildAndroid
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 1
+        dockerMemoryLimit: 22g
+    - name: Sprawdź sceny, zaszyfruj i potwierdź zapis poza maszyną
+      id: saved
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        sudo chown -R "$(id -u):$(id -g)" unity-city
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py save
+  mm-player:
+    needs:
+    - start
+    - mm-city3
+    - mm-city4
+    if: ${{ !cancelled() && !failure() && (needs.start.outputs.miasto_pelne == 'true' || needs.mm-city3.outputs.complete == 'true' || needs.mm-city4.outputs.complete == 'true') }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: 20261105-A1-T11
+      MM_ZAPISY: ${{ needs.start.outputs.baza }}
+      MM_STAGE: player
+      BRAX_MONTAZ: ${{ needs.start.outputs.montaz }}
+    steps:
+    - name: Runner disk check - a copy-on-write root stops the build in two minutes, not after three hours
+      run: |
+        # #47 (17.11), #49 and #50 (18.11) ran on runners whose / is /dev/mapper/cow-root (a dm-snapshot of the image on
+        # nvme0n1 with its overlay on nvme1n1, 220 GB - #50 had 218 GB of it free, so the overlay was not what ran out) and
+        # all three lost the runner mid-generation with no error. #50's BRAX_RES lines: Unity's memory rose from 4.6 GB at
+        # 15:53 to 10.2 GB at 16:09, 3.9 GB left, swap starting - and the machine died at 16:10. The 12 GiB swap file sits
+        # on the dm-snapshot root there: swapping onto a snapshot under memory pressure hangs the machine. #43 (the last
+        # APK), #46 and #48 ran on /dev/root, where the swap file is on a plain disk (#48 passed generation and reached
+        # Gradle). So this build runs only on a /dev/root runner; on a copy-on-write root it stops here and is dispatched
+        # again (GitHub hands out runners at random; owner 18.11 15:28: "Puść tak, żeby poszedł").
+        # 25.11: the job's start, for the Unity step's deadline (two runs as Miasto R1, BraxChampionsEtapy)
+        echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"
+        src=$(findmnt -no SOURCE / || true); echo "BRAX_ROOT_DEVICE $src"
+        lsblk -o NAME,SIZE,TYPE,MOUNTPOINT 2>/dev/null || true
+        df -h 2>/dev/null || true
+        st=$(sudo dmsetup status 2>/dev/null || true); echo "$st"; sudo dmsetup table 2>/dev/null || true
+        case "$src" in
+          *cow*)
+            cow=$(echo "$st" | awk '{for(i=1;i<NF;i++) if($i=="snapshot"){split($(i+1),a,"/"); if(a[2]>0) print int((a[2]-a[1])*512/1073741824)}}' | head -1)
+            echo "BRAX_COW_FREE_GB ${cow:-unknown}"
+            echo "::error title=Maszyna z dyskiem copy-on-write::/ to $src. Swap na takim dysku zawiesza maszynę przy pełnej pamięci (#47, #49, #50 padły w połowie). Build zatrzymany po 2 minutach - uruchom go ponownie, GitHub przydziela maszynę losowo."
+            exit 1 ;;
+        esac
+    - name: Set up Python 3.12 for Champions asset preparation
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.12'
+    - name: Pobierz tylko narzędzia bieżącej wersji
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /unity-tools/mistrzowie/
+          /unity-tools/updates/
+          /unity-tools/validation/
+          /docs/audyty/mistrzowie-apk-90/build-size-90.json
+    - name: Sprawdź wersję narzędzi
+      id: source
+      run: |
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        [[ "$MM_ZAPISY" =~ ^[0-9a-f]{40}$ ]]
+        echo "sha=$MM_ZAPISY" >> "$GITHUB_OUTPUT"
+        echo "SOURCE_SHA=$MM_ZAPISY" >> "$GITHUB_ENV"
+    - name: Prepare runner disk and 24 GiB Unity swap
+      run: |
+        # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
+        # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
+        for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+        # Keep the host Android SDK's build-tools, platforms and platform-tools: APK certificate/identity verification
+        # needs aapt, apksigner and android.jar. #46 (17.11) died of "No space left on device" in Unity's import, so
+        # everything else the host never uses goes too: the SDK's NDKs, CMake and emulator (Unity builds in its own
+        # image, the picker compiles with its JDK), unused tool caches, browsers,
+        # Azure CLI, Boost, Julia, Miniconda, Homebrew.
+        sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+        df -h /
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+          "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" \
+          /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+          /usr/local/julia* /home/linuxbrew \
+          /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg /usr/lib/firefox /usr/local/aws-cli \
+          /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo "$sdk/extras"
+        test -d "$sdk/build-tools" && test -d "$sdk/platforms"
+        # The configured Python lives in the hosted tool cache and is needed after cleanup.
+        sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+        python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+        sudo apt-get clean
+        sudo docker image prune --all --force
+        # the swap on the runner's temporary disk when it has one with room, else on /. 24 GiB since 24.11: #52 finished
+        # with 200 kB of its 14 GiB swap left (unity_rss 13 GB) and #54, with more of the world, was killed (exit 137) at
+        # 09:04 with 2.2 GB of RAM and 1 GB of swap free; the root keeps 54 GB+ free for the clean import (#43 used 54 GB)
+        swap=/swapfile-mistrzowie
+        if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 32 ]; then swap=/mnt/swapfile-mistrzowie; fi
+        make_swap() {
+          local file="$1" size="$2" priority="$3"
+          sudo fallocate -l "$size" "$file"
+          sudo chmod 600 "$file"
+          sudo mkswap "$file"
+          sudo swapon -p "$priority" "$file"
+        }
+        # APK mode on a root-only runner: keep 24 GiB during world/cache restore.
+        # The lower-priority half can be released without disabling the main swap.
+        # No dependency on zram, extra kernel modules or a second disk.
+        if [ "$swap" = /swapfile-mistrzowie ] && [ '${{ 'apk' }}' = apk ]; then
+          make_swap "$swap" 12G 10
+          make_swap /swapfile-mistrzowie-reserve 12G 5
+        else
+          make_swap "$swap" 24G 10
+        fi
+        echo "BRAX_SWAP $swap"
+        swapon --show
+        df -h / /mnt 2>/dev/null || df -h /
+        free -h
+    - name: Sprawdź zapis i odtwórz poprzedni etap
+      id: phases
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        test -n "$KLUCZ"
+        test "$SOURCE_SHA" = "$MM_ZAPISY"
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py prepare
+        df -h /
+    - name: Sprawdź wersję Unity odtworzonego projektu
+      id: preflight
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        PYTHONPATH=unity-tools/mistrzowie python3 - <<'PY' >> "$GITHUB_OUTPUT"
+        import pipeline
+        conf=pipeline.check_launcher()
+        for key in ('unity','androidImage'):
+            print(key+'='+conf[key])
+        PY
+    - name: Policz pozostały czas i zachowaj rezerwę na zapis
+      id: termin
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: python3 unity-tools/mistrzowie/windows/ci_windows.py deadline
+    - name: Unity · player
+      id: unity_build
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: BraxChampionsBuild.BuildAndroid
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxGracz
+        dockerMemoryLimit: 22g
+    - name: Sprawdź sceny, zaszyfruj i potwierdź zapis poza maszyną
+      id: saved
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        sudo chown -R "$(id -u):$(id -g)" unity-city
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py save
+  mm-shadows:
+    needs:
+    - start
+    - mm-player
+    if: ${{ !cancelled() && needs.mm-player.result == 'success' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: 20261105-A1-T11
+      MM_ZAPISY: ${{ needs.start.outputs.baza }}
+      MM_STAGE: shadows
+      BRAX_MONTAZ: ${{ needs.start.outputs.montaz }}
+    steps:
+    - name: Runner disk check - a copy-on-write root stops the build in two minutes, not after three hours
+      run: |
+        # #47 (17.11), #49 and #50 (18.11) ran on runners whose / is /dev/mapper/cow-root (a dm-snapshot of the image on
+        # nvme0n1 with its overlay on nvme1n1, 220 GB - #50 had 218 GB of it free, so the overlay was not what ran out) and
+        # all three lost the runner mid-generation with no error. #50's BRAX_RES lines: Unity's memory rose from 4.6 GB at
+        # 15:53 to 10.2 GB at 16:09, 3.9 GB left, swap starting - and the machine died at 16:10. The 12 GiB swap file sits
+        # on the dm-snapshot root there: swapping onto a snapshot under memory pressure hangs the machine. #43 (the last
+        # APK), #46 and #48 ran on /dev/root, where the swap file is on a plain disk (#48 passed generation and reached
+        # Gradle). So this build runs only on a /dev/root runner; on a copy-on-write root it stops here and is dispatched
+        # again (GitHub hands out runners at random; owner 18.11 15:28: "Puść tak, żeby poszedł").
+        # 25.11: the job's start, for the Unity step's deadline (two runs as Miasto R1, BraxChampionsEtapy)
+        echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"
+        src=$(findmnt -no SOURCE / || true); echo "BRAX_ROOT_DEVICE $src"
+        lsblk -o NAME,SIZE,TYPE,MOUNTPOINT 2>/dev/null || true
+        df -h 2>/dev/null || true
+        st=$(sudo dmsetup status 2>/dev/null || true); echo "$st"; sudo dmsetup table 2>/dev/null || true
+        case "$src" in
+          *cow*)
+            cow=$(echo "$st" | awk '{for(i=1;i<NF;i++) if($i=="snapshot"){split($(i+1),a,"/"); if(a[2]>0) print int((a[2]-a[1])*512/1073741824)}}' | head -1)
+            echo "BRAX_COW_FREE_GB ${cow:-unknown}"
+            echo "::error title=Maszyna z dyskiem copy-on-write::/ to $src. Swap na takim dysku zawiesza maszynę przy pełnej pamięci (#47, #49, #50 padły w połowie). Build zatrzymany po 2 minutach - uruchom go ponownie, GitHub przydziela maszynę losowo."
+            exit 1 ;;
+        esac
+    - name: Set up Python 3.12 for Champions asset preparation
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.12'
+    - name: Pobierz tylko narzędzia bieżącej wersji
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /unity-tools/mistrzowie/
+          /unity-tools/updates/
+          /unity-tools/validation/
+          /docs/audyty/mistrzowie-apk-90/build-size-90.json
+    - name: Sprawdź wersję narzędzi
+      id: source
+      run: |
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        [[ "$MM_ZAPISY" =~ ^[0-9a-f]{40}$ ]]
+        echo "sha=$MM_ZAPISY" >> "$GITHUB_OUTPUT"
+        echo "SOURCE_SHA=$MM_ZAPISY" >> "$GITHUB_ENV"
+    - name: Prepare runner disk and 24 GiB Unity swap
+      run: |
+        # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
+        # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
+        for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+        # Keep the host Android SDK's build-tools, platforms and platform-tools: APK certificate/identity verification
+        # needs aapt, apksigner and android.jar. #46 (17.11) died of "No space left on device" in Unity's import, so
+        # everything else the host never uses goes too: the SDK's NDKs, CMake and emulator (Unity builds in its own
+        # image, the picker compiles with its JDK), unused tool caches, browsers,
+        # Azure CLI, Boost, Julia, Miniconda, Homebrew.
+        sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+        df -h /
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+          "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" \
+          /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+          /usr/local/julia* /home/linuxbrew \
+          /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg /usr/lib/firefox /usr/local/aws-cli \
+          /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo "$sdk/extras"
+        test -d "$sdk/build-tools" && test -d "$sdk/platforms"
+        # The configured Python lives in the hosted tool cache and is needed after cleanup.
+        sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+        python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+        sudo apt-get clean
+        sudo docker image prune --all --force
+        # the swap on the runner's temporary disk when it has one with room, else on /. 24 GiB since 24.11: #52 finished
+        # with 200 kB of its 14 GiB swap left (unity_rss 13 GB) and #54, with more of the world, was killed (exit 137) at
+        # 09:04 with 2.2 GB of RAM and 1 GB of swap free; the root keeps 54 GB+ free for the clean import (#43 used 54 GB)
+        swap=/swapfile-mistrzowie
+        if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 32 ]; then swap=/mnt/swapfile-mistrzowie; fi
+        make_swap() {
+          local file="$1" size="$2" priority="$3"
+          sudo fallocate -l "$size" "$file"
+          sudo chmod 600 "$file"
+          sudo mkswap "$file"
+          sudo swapon -p "$priority" "$file"
+        }
+        # APK mode on a root-only runner: keep 24 GiB during world/cache restore.
+        # The lower-priority half can be released without disabling the main swap.
+        # No dependency on zram, extra kernel modules or a second disk.
+        if [ "$swap" = /swapfile-mistrzowie ] && [ '${{ 'apk' }}' = apk ]; then
+          make_swap "$swap" 12G 10
+          make_swap /swapfile-mistrzowie-reserve 12G 5
+        else
+          make_swap "$swap" 24G 10
+        fi
+        echo "BRAX_SWAP $swap"
+        swapon --show
+        df -h / /mnt 2>/dev/null || df -h /
+        free -h
+    - name: Sprawdź zapis i odtwórz poprzedni etap
+      id: phases
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        test -n "$KLUCZ"
+        test "$SOURCE_SHA" = "$MM_ZAPISY"
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py prepare
+        df -h /
+    - name: Sprawdź wersję Unity odtworzonego projektu
+      id: preflight
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        PYTHONPATH=unity-tools/mistrzowie python3 - <<'PY' >> "$GITHUB_OUTPUT"
+        import pipeline
+        conf=pipeline.check_launcher()
+        for key in ('unity','androidImage'):
+            print(key+'='+conf[key])
+        PY
+    - name: Dodatkowa pamięć wymiany z rezerwą na obraz Unity
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        extra=$(( $(df --output=avail -B1 / | tail -1) / 1073741824 - 34 ))
+        if (( extra > 12 )); then extra=12; fi
+        if (( extra > 0 )); then
+          path=/swapfile-mistrzowie-rozszerzenie
+          sudo install -m 600 /dev/null "$path"
+          sudo fallocate -l "${extra}G" "$path"
+          sudo mkswap "$path"
+          sudo swapon -p 4 "$path"
+        fi
+        swapon --show
+    - name: Przesyłaj ukończone partie cieni poza maszynę
+      id: shadow_watch
+      if: ${{ steps.phases.outcome == 'success' && steps.phases.outputs.saved == 'false' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        nohup bash "$RUNNER_TEMP/mm-phases.sh" watch > "$RUNNER_TEMP/shadow-upload.log" 2>&1 < /dev/null &
+        echo $! > "$RUNNER_TEMP/shadow-upload.pid"
+    - name: Policz pozostały czas i zachowaj rezerwę na zapis
+      id: termin
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: python3 unity-tools/mistrzowie/windows/ci_windows.py deadline
+    - name: Unity · shadows
+      id: unity_build
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: BraxChampionsBuild.BuildAndroid
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxCienie
+        dockerMemoryLimit: 36g
+    - name: Potwierdź wysłanie ostatniej ukończonej partii
+      if: ${{ always() && steps.shadow_watch.outcome == 'success' }}
+      timeout-minutes: 5
+      run: |
+        touch "$RUNNER_TEMP/mm-phases/shadow-stop"
+        while [[ ! -e "$RUNNER_TEMP/mm-phases/shadow-done" ]]; do
+          kill -0 "$(cat "$RUNNER_TEMP/shadow-upload.pid")" 2>/dev/null || { cat "$RUNNER_TEMP/shadow-upload.log"; exit 1; }
+          sleep 2
+        done
+        cat "$RUNNER_TEMP/shadow-upload.log"
+    - name: Sprawdź sceny, zaszyfruj i potwierdź zapis poza maszyną
+      id: saved
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        sudo chown -R "$(id -u):$(id -g)" unity-city
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py save
+  mm-grass:
+    needs:
+    - start
+    - mm-shadows
+    if: ${{ !cancelled() && needs.mm-shadows.result == 'success' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: 20261105-A1-T11
+      MM_ZAPISY: ${{ needs.start.outputs.baza }}
+      MM_STAGE: grass
+      BRAX_MONTAZ: ${{ needs.start.outputs.montaz }}
+    steps:
+    - name: Runner disk check - a copy-on-write root stops the build in two minutes, not after three hours
+      run: |
+        # #47 (17.11), #49 and #50 (18.11) ran on runners whose / is /dev/mapper/cow-root (a dm-snapshot of the image on
+        # nvme0n1 with its overlay on nvme1n1, 220 GB - #50 had 218 GB of it free, so the overlay was not what ran out) and
+        # all three lost the runner mid-generation with no error. #50's BRAX_RES lines: Unity's memory rose from 4.6 GB at
+        # 15:53 to 10.2 GB at 16:09, 3.9 GB left, swap starting - and the machine died at 16:10. The 12 GiB swap file sits
+        # on the dm-snapshot root there: swapping onto a snapshot under memory pressure hangs the machine. #43 (the last
+        # APK), #46 and #48 ran on /dev/root, where the swap file is on a plain disk (#48 passed generation and reached
+        # Gradle). So this build runs only on a /dev/root runner; on a copy-on-write root it stops here and is dispatched
+        # again (GitHub hands out runners at random; owner 18.11 15:28: "Puść tak, żeby poszedł").
+        # 25.11: the job's start, for the Unity step's deadline (two runs as Miasto R1, BraxChampionsEtapy)
+        echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"
+        src=$(findmnt -no SOURCE / || true); echo "BRAX_ROOT_DEVICE $src"
+        lsblk -o NAME,SIZE,TYPE,MOUNTPOINT 2>/dev/null || true
+        df -h 2>/dev/null || true
+        st=$(sudo dmsetup status 2>/dev/null || true); echo "$st"; sudo dmsetup table 2>/dev/null || true
+        case "$src" in
+          *cow*)
+            cow=$(echo "$st" | awk '{for(i=1;i<NF;i++) if($i=="snapshot"){split($(i+1),a,"/"); if(a[2]>0) print int((a[2]-a[1])*512/1073741824)}}' | head -1)
+            echo "BRAX_COW_FREE_GB ${cow:-unknown}"
+            echo "::error title=Maszyna z dyskiem copy-on-write::/ to $src. Swap na takim dysku zawiesza maszynę przy pełnej pamięci (#47, #49, #50 padły w połowie). Build zatrzymany po 2 minutach - uruchom go ponownie, GitHub przydziela maszynę losowo."
+            exit 1 ;;
+        esac
+    - name: Set up Python 3.12 for Champions asset preparation
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.12'
+    - name: Pobierz tylko narzędzia bieżącej wersji
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /unity-tools/mistrzowie/
+          /unity-tools/updates/
+          /unity-tools/validation/
+          /docs/audyty/mistrzowie-apk-90/build-size-90.json
+    - name: Sprawdź wersję narzędzi
+      id: source
+      run: |
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        [[ "$MM_ZAPISY" =~ ^[0-9a-f]{40}$ ]]
+        echo "sha=$MM_ZAPISY" >> "$GITHUB_OUTPUT"
+        echo "SOURCE_SHA=$MM_ZAPISY" >> "$GITHUB_ENV"
+    - name: Prepare runner disk and 24 GiB Unity swap
+      run: |
+        # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
+        # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
+        for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+        # Keep the host Android SDK's build-tools, platforms and platform-tools: APK certificate/identity verification
+        # needs aapt, apksigner and android.jar. #46 (17.11) died of "No space left on device" in Unity's import, so
+        # everything else the host never uses goes too: the SDK's NDKs, CMake and emulator (Unity builds in its own
+        # image, the picker compiles with its JDK), unused tool caches, browsers,
+        # Azure CLI, Boost, Julia, Miniconda, Homebrew.
+        sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+        df -h /
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+          "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" \
+          /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+          /usr/local/julia* /home/linuxbrew \
+          /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg /usr/lib/firefox /usr/local/aws-cli \
+          /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo "$sdk/extras"
+        test -d "$sdk/build-tools" && test -d "$sdk/platforms"
+        # The configured Python lives in the hosted tool cache and is needed after cleanup.
+        sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+        python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+        sudo apt-get clean
+        sudo docker image prune --all --force
+        # the swap on the runner's temporary disk when it has one with room, else on /. 24 GiB since 24.11: #52 finished
+        # with 200 kB of its 14 GiB swap left (unity_rss 13 GB) and #54, with more of the world, was killed (exit 137) at
+        # 09:04 with 2.2 GB of RAM and 1 GB of swap free; the root keeps 54 GB+ free for the clean import (#43 used 54 GB)
+        swap=/swapfile-mistrzowie
+        if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 32 ]; then swap=/mnt/swapfile-mistrzowie; fi
+        make_swap() {
+          local file="$1" size="$2" priority="$3"
+          sudo fallocate -l "$size" "$file"
+          sudo chmod 600 "$file"
+          sudo mkswap "$file"
+          sudo swapon -p "$priority" "$file"
+        }
+        # APK mode on a root-only runner: keep 24 GiB during world/cache restore.
+        # The lower-priority half can be released without disabling the main swap.
+        # No dependency on zram, extra kernel modules or a second disk.
+        if [ "$swap" = /swapfile-mistrzowie ] && [ '${{ 'apk' }}' = apk ]; then
+          make_swap "$swap" 12G 10
+          make_swap /swapfile-mistrzowie-reserve 12G 5
+        else
+          make_swap "$swap" 24G 10
+        fi
+        echo "BRAX_SWAP $swap"
+        swapon --show
+        df -h / /mnt 2>/dev/null || df -h /
+        free -h
+    - name: Sprawdź zapis i odtwórz poprzedni etap
+      id: phases
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        test -n "$KLUCZ"
+        test "$SOURCE_SHA" = "$MM_ZAPISY"
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py prepare
+        df -h /
+    - name: Sprawdź wersję Unity odtworzonego projektu
+      id: preflight
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        PYTHONPATH=unity-tools/mistrzowie python3 - <<'PY' >> "$GITHUB_OUTPUT"
+        import pipeline
+        conf=pipeline.check_launcher()
+        for key in ('unity','androidImage'):
+            print(key+'='+conf[key])
+        PY
+    - name: Dodatkowa pamięć wymiany z rezerwą na obraz Unity
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        extra=$(( $(df --output=avail -B1 / | tail -1) / 1073741824 - 34 ))
+        if (( extra > 12 )); then extra=12; fi
+        if (( extra > 0 )); then
+          path=/swapfile-mistrzowie-rozszerzenie
+          sudo install -m 600 /dev/null "$path"
+          sudo fallocate -l "${extra}G" "$path"
+          sudo mkswap "$path"
+          sudo swapon -p 4 "$path"
+        fi
+        swapon --show
+    - name: Tożsamość sceny i parametrów trawy
+      id: swap_2bc
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        set -euo pipefail
+        sha256sum unity-city/Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Explore.unity unity-tools/mistrzowie/ci_czesc2.patch unity-city/mistrzowie.source-commit | cut -d' ' -f1 | sha256sum | cut -d' ' -f1 > unity-city/mistrzowie-grass-key.txt
+        test -s unity-city/mistrzowie-grass-key.txt
+    - name: Policz pozostały czas i zachowaj rezerwę na zapis
+      id: termin
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: python3 unity-tools/mistrzowie/windows/ci_windows.py deadline
+    - name: Unity · trawa w partiach
+      id: unity_build_2b
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+      if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+      timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+      if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+      timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+      if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+      timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+      if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+      timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+      if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+      timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+      if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+      timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+      if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+      timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+      if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+      timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+      if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+      timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+      if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+      timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+      if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+      timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Kontynuuj trawę od ostatniej partii w nowym procesie Unity
+      if: ${{ success() && steps.unity_build_2b.outcome == 'success' && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' }}
+      timeout-minutes: ${{ fromJSON(env.GRASS_MIN || '5') }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: ${{ 'apk' == 'sceny' && 'BraxChampionsBuild.ValidateScenes' || (false == false && 'BraxChampionsBuild.BuildAndroidWithoutWalkChecks' || 'BraxChampionsBuild.BuildAndroid') }}
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2 -braxTrawa ${{ steps.swap_2bc.outcome == 'success' && '-braxGrassBatches' || '' }}
+        dockerMemoryLimit: 36g
+    - name: Sprawdź czas po partii trawy i zapisz postęp wznowionej sesji
+      if: ${{ always() && !cancelled() && steps.swap_2bc.outcome == 'success' && hashFiles('unity-city/mistrzowie-2b.json') == '' && hashFiles('unity-city/mistrzowie-grass-progress/*.bin') != '' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        # Tylko zweryfikowane wznowienie używa zewnętrznych archiwów faz.
+        if [[ '${{ steps.phases.outcome }}' == success ]]; then
+          bash "$RUNNER_TEMP/mm-phases.sh" grass-save
+        fi
+        end=$(sed -n 's/^koniec=//p' unity-city/mistrzowie-ci.txt)
+        minutes=$(( (end - $(date +%s)) / 60 ))
+        if (( minutes < 4 )); then echo "::error::BRAX_GRASS_TIME Brak czasu na kolejną partię"; exit 1; fi
+        echo "GRASS_MIN=$minutes" >> "$GITHUB_ENV"
+        df -h /; free -h
+    - name: Sprawdź sceny, zaszyfruj i potwierdź zapis poza maszyną
+      id: saved
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        sudo chown -R "$(id -u):$(id -g)" unity-city
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py save
+  mm-world:
+    needs:
+    - start
+    - mm-grass
+    if: ${{ !cancelled() && needs.mm-grass.result == 'success' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: 20261105-A1-T11
+      MM_ZAPISY: ${{ needs.start.outputs.baza }}
+      MM_STAGE: world
+      BRAX_MONTAZ: ${{ needs.start.outputs.montaz }}
+    steps:
+    - name: Runner disk check - a copy-on-write root stops the build in two minutes, not after three hours
+      run: |
+        # #47 (17.11), #49 and #50 (18.11) ran on runners whose / is /dev/mapper/cow-root (a dm-snapshot of the image on
+        # nvme0n1 with its overlay on nvme1n1, 220 GB - #50 had 218 GB of it free, so the overlay was not what ran out) and
+        # all three lost the runner mid-generation with no error. #50's BRAX_RES lines: Unity's memory rose from 4.6 GB at
+        # 15:53 to 10.2 GB at 16:09, 3.9 GB left, swap starting - and the machine died at 16:10. The 12 GiB swap file sits
+        # on the dm-snapshot root there: swapping onto a snapshot under memory pressure hangs the machine. #43 (the last
+        # APK), #46 and #48 ran on /dev/root, where the swap file is on a plain disk (#48 passed generation and reached
+        # Gradle). So this build runs only on a /dev/root runner; on a copy-on-write root it stops here and is dispatched
+        # again (GitHub hands out runners at random; owner 18.11 15:28: "Puść tak, żeby poszedł").
+        # 25.11: the job's start, for the Unity step's deadline (two runs as Miasto R1, BraxChampionsEtapy)
+        echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"
+        src=$(findmnt -no SOURCE / || true); echo "BRAX_ROOT_DEVICE $src"
+        lsblk -o NAME,SIZE,TYPE,MOUNTPOINT 2>/dev/null || true
+        df -h 2>/dev/null || true
+        st=$(sudo dmsetup status 2>/dev/null || true); echo "$st"; sudo dmsetup table 2>/dev/null || true
+        case "$src" in
+          *cow*)
+            cow=$(echo "$st" | awk '{for(i=1;i<NF;i++) if($i=="snapshot"){split($(i+1),a,"/"); if(a[2]>0) print int((a[2]-a[1])*512/1073741824)}}' | head -1)
+            echo "BRAX_COW_FREE_GB ${cow:-unknown}"
+            echo "::error title=Maszyna z dyskiem copy-on-write::/ to $src. Swap na takim dysku zawiesza maszynę przy pełnej pamięci (#47, #49, #50 padły w połowie). Build zatrzymany po 2 minutach - uruchom go ponownie, GitHub przydziela maszynę losowo."
+            exit 1 ;;
+        esac
+    - name: Set up Python 3.12 for Champions asset preparation
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.12'
+    - name: Pobierz tylko narzędzia bieżącej wersji
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /unity-tools/mistrzowie/
+          /unity-tools/updates/
+          /unity-tools/validation/
+          /docs/audyty/mistrzowie-apk-90/build-size-90.json
+    - name: Sprawdź wersję narzędzi
+      id: source
+      run: |
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        [[ "$MM_ZAPISY" =~ ^[0-9a-f]{40}$ ]]
+        echo "sha=$MM_ZAPISY" >> "$GITHUB_OUTPUT"
+        echo "SOURCE_SHA=$MM_ZAPISY" >> "$GITHUB_ENV"
+    - name: Prepare runner disk and 24 GiB Unity swap
+      run: |
+        # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
+        # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
+        for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+        # Keep the host Android SDK's build-tools, platforms and platform-tools: APK certificate/identity verification
+        # needs aapt, apksigner and android.jar. #46 (17.11) died of "No space left on device" in Unity's import, so
+        # everything else the host never uses goes too: the SDK's NDKs, CMake and emulator (Unity builds in its own
+        # image, the picker compiles with its JDK), unused tool caches, browsers,
+        # Azure CLI, Boost, Julia, Miniconda, Homebrew.
+        sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+        df -h /
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+          "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" \
+          /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+          /usr/local/julia* /home/linuxbrew \
+          /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg /usr/lib/firefox /usr/local/aws-cli \
+          /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo "$sdk/extras"
+        test -d "$sdk/build-tools" && test -d "$sdk/platforms"
+        # The configured Python lives in the hosted tool cache and is needed after cleanup.
+        sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+        python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+        sudo apt-get clean
+        sudo docker image prune --all --force
+        # the swap on the runner's temporary disk when it has one with room, else on /. 24 GiB since 24.11: #52 finished
+        # with 200 kB of its 14 GiB swap left (unity_rss 13 GB) and #54, with more of the world, was killed (exit 137) at
+        # 09:04 with 2.2 GB of RAM and 1 GB of swap free; the root keeps 54 GB+ free for the clean import (#43 used 54 GB)
+        swap=/swapfile-mistrzowie
+        if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 32 ]; then swap=/mnt/swapfile-mistrzowie; fi
+        make_swap() {
+          local file="$1" size="$2" priority="$3"
+          sudo fallocate -l "$size" "$file"
+          sudo chmod 600 "$file"
+          sudo mkswap "$file"
+          sudo swapon -p "$priority" "$file"
+        }
+        # APK mode on a root-only runner: keep 24 GiB during world/cache restore.
+        # The lower-priority half can be released without disabling the main swap.
+        # No dependency on zram, extra kernel modules or a second disk.
+        if [ "$swap" = /swapfile-mistrzowie ] && [ '${{ 'apk' }}' = apk ]; then
+          make_swap "$swap" 12G 10
+          make_swap /swapfile-mistrzowie-reserve 12G 5
+        else
+          make_swap "$swap" 24G 10
+        fi
+        echo "BRAX_SWAP $swap"
+        swapon --show
+        df -h / /mnt 2>/dev/null || df -h /
+        free -h
+    - name: Sprawdź zapis i odtwórz poprzedni etap
+      id: phases
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        test -n "$KLUCZ"
+        test "$SOURCE_SHA" = "$MM_ZAPISY"
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py prepare
+        df -h /
+    - name: Sprawdź wersję Unity odtworzonego projektu
+      id: preflight
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        PYTHONPATH=unity-tools/mistrzowie python3 - <<'PY' >> "$GITHUB_OUTPUT"
+        import pipeline
+        conf=pipeline.check_launcher()
+        for key in ('unity','androidImage'):
+            print(key+'='+conf[key])
+        PY
+    - name: Dodatkowa pamięć wymiany z rezerwą na obraz Unity
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        extra=$(( $(df --output=avail -B1 / | tail -1) / 1073741824 - 34 ))
+        if (( extra > 12 )); then extra=12; fi
+        if (( extra > 0 )); then
+          path=/swapfile-mistrzowie-rozszerzenie
+          sudo install -m 600 /dev/null "$path"
+          sudo fallocate -l "${extra}G" "$path"
+          sudo mkswap "$path"
+          sudo swapon -p 4 "$path"
+        fi
+        swapon --show
+    - name: Policz pozostały czas i zachowaj rezerwę na zapis
+      id: termin
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: python3 unity-tools/mistrzowie/windows/ci_windows.py deadline
+    - name: Unity · world
+      id: unity_build
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: ${{ steps.preflight.outputs.androidImage }}
+        targetPlatform: Android
+        buildMethod: BraxChampionsBuild.BuildAndroid
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+        customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 2
+        dockerMemoryLimit: 36g
+    - name: Sprawdź sceny, zaszyfruj i potwierdź zapis poza maszyną
+      id: saved
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        sudo chown -R "$(id -u):$(id -g)" unity-city
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py save
+  win-miasto:
+    needs:
+    - start
+    - mm-world
+    if: ${{ !cancelled() && needs.mm-world.result == 'success' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: 20261105-A1-T11
+      MM_ZAPISY: ${{ needs.start.outputs.baza }}
+      MM_STAGE: winmiasto
+      BRAX_MONTAZ: ${{ needs.start.outputs.montaz }}
+    steps:
+    - name: Runner disk check - a copy-on-write root stops the build in two minutes, not after three hours
+      run: |
+        # #47 (17.11), #49 and #50 (18.11) ran on runners whose / is /dev/mapper/cow-root (a dm-snapshot of the image on
+        # nvme0n1 with its overlay on nvme1n1, 220 GB - #50 had 218 GB of it free, so the overlay was not what ran out) and
+        # all three lost the runner mid-generation with no error. #50's BRAX_RES lines: Unity's memory rose from 4.6 GB at
+        # 15:53 to 10.2 GB at 16:09, 3.9 GB left, swap starting - and the machine died at 16:10. The 12 GiB swap file sits
+        # on the dm-snapshot root there: swapping onto a snapshot under memory pressure hangs the machine. #43 (the last
+        # APK), #46 and #48 ran on /dev/root, where the swap file is on a plain disk (#48 passed generation and reached
+        # Gradle). So this build runs only on a /dev/root runner; on a copy-on-write root it stops here and is dispatched
+        # again (GitHub hands out runners at random; owner 18.11 15:28: "Puść tak, żeby poszedł").
+        # 25.11: the job's start, for the Unity step's deadline (two runs as Miasto R1, BraxChampionsEtapy)
+        echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"
+        src=$(findmnt -no SOURCE / || true); echo "BRAX_ROOT_DEVICE $src"
+        lsblk -o NAME,SIZE,TYPE,MOUNTPOINT 2>/dev/null || true
+        df -h 2>/dev/null || true
+        st=$(sudo dmsetup status 2>/dev/null || true); echo "$st"; sudo dmsetup table 2>/dev/null || true
+        case "$src" in
+          *cow*)
+            cow=$(echo "$st" | awk '{for(i=1;i<NF;i++) if($i=="snapshot"){split($(i+1),a,"/"); if(a[2]>0) print int((a[2]-a[1])*512/1073741824)}}' | head -1)
+            echo "BRAX_COW_FREE_GB ${cow:-unknown}"
+            echo "::error title=Maszyna z dyskiem copy-on-write::/ to $src. Swap na takim dysku zawiesza maszynę przy pełnej pamięci (#47, #49, #50 padły w połowie). Build zatrzymany po 2 minutach - uruchom go ponownie, GitHub przydziela maszynę losowo."
+            exit 1 ;;
+        esac
+    - name: Set up Python 3.12 for Champions asset preparation
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.12'
+    - name: Pobierz tylko narzędzia bieżącej wersji
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /unity-tools/mistrzowie/
+          /unity-tools/updates/
+          /unity-tools/validation/
+          /docs/audyty/mistrzowie-apk-90/build-size-90.json
+    - name: Sprawdź wersję narzędzi
+      id: source
+      run: |
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        [[ "$MM_ZAPISY" =~ ^[0-9a-f]{40}$ ]]
+        echo "sha=$MM_ZAPISY" >> "$GITHUB_OUTPUT"
+        echo "SOURCE_SHA=$MM_ZAPISY" >> "$GITHUB_ENV"
+    - name: Prepare runner disk and 24 GiB Unity swap
+      run: |
+        # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
+        # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
+        for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+        # Keep the host Android SDK's build-tools, platforms and platform-tools: APK certificate/identity verification
+        # needs aapt, apksigner and android.jar. #46 (17.11) died of "No space left on device" in Unity's import, so
+        # everything else the host never uses goes too: the SDK's NDKs, CMake and emulator (Unity builds in its own
+        # image, the picker compiles with its JDK), unused tool caches, browsers,
+        # Azure CLI, Boost, Julia, Miniconda, Homebrew.
+        sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+        df -h /
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+          "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" \
+          /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+          /usr/local/julia* /home/linuxbrew \
+          /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg /usr/lib/firefox /usr/local/aws-cli \
+          /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo "$sdk/extras"
+        test -d "$sdk/build-tools" && test -d "$sdk/platforms"
+        # The configured Python lives in the hosted tool cache and is needed after cleanup.
+        sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+        python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+        sudo apt-get clean
+        sudo docker image prune --all --force
+        # the swap on the runner's temporary disk when it has one with room, else on /. 24 GiB since 24.11: #52 finished
+        # with 200 kB of its 14 GiB swap left (unity_rss 13 GB) and #54, with more of the world, was killed (exit 137) at
+        # 09:04 with 2.2 GB of RAM and 1 GB of swap free; the root keeps 54 GB+ free for the clean import (#43 used 54 GB)
+        swap=/swapfile-mistrzowie
+        if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 32 ]; then swap=/mnt/swapfile-mistrzowie; fi
+        make_swap() {
+          local file="$1" size="$2" priority="$3"
+          sudo fallocate -l "$size" "$file"
+          sudo chmod 600 "$file"
+          sudo mkswap "$file"
+          sudo swapon -p "$priority" "$file"
+        }
+        # APK mode on a root-only runner: keep 24 GiB during world/cache restore.
+        # The lower-priority half can be released without disabling the main swap.
+        # No dependency on zram, extra kernel modules or a second disk.
+        if [ "$swap" = /swapfile-mistrzowie ] && [ '${{ 'apk' }}' = apk ]; then
+          make_swap "$swap" 12G 10
+          make_swap /swapfile-mistrzowie-reserve 12G 5
+        else
+          make_swap "$swap" 24G 10
+        fi
+        echo "BRAX_SWAP $swap"
+        swapon --show
+        df -h / /mnt 2>/dev/null || df -h /
+        free -h
+    - name: Sprawdź zapis i odtwórz poprzedni etap
+      id: phases
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        test -n "$KLUCZ"
+        test "$SOURCE_SHA" = "$MM_ZAPISY"
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py prepare
+        df -h /
+    - name: Zwolnij rezerwową pamięć wymiany i sprawdź miejsce przed pracą
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        set -euo pipefail
+        # 19.12.2026: #125 lost its data stage to "No space left on device": Unity started with 25 GiB free after
+        # the restored world (~54 GiB), 27 GiB of swap and the Unity image (~15 GiB). The single-machine path
+        # released the 12 GiB reserve after its restore (BRAX_STAGE2_SWAP_RELEASED); #119 built the content and
+        # the APK with 15 GiB of swap (peak Unity rss+swap 25 GiB, here 20 GiB). Primary 12 GiB + system 3 GiB stay.
+        df -h /
+        if [ -f /swapfile-mistrzowie-reserve ]; then
+          if ! swapon --noheadings --raw --show=NAME | grep -Fx /swapfile-mistrzowie >/dev/null; then
+            echo "::error::BRAX_MM_SWAP_INVALID - primary disk swap is not active"
+            exit 1
+          fi
+          if sudo swapoff /swapfile-mistrzowie-reserve; then
+            sudo rm -- /swapfile-mistrzowie-reserve
+            echo "BRAX_MM_SWAP_RELEASED 12GiB; primary 12GiB swap kept"
+          else
+            echo "::warning::BRAX_MM_SWAP_RESERVE_BUSY - reserve kept; the disk check below decides"
+          fi
+        fi
+        # The build pipeline's cache only speeds up a rebuild and is never saved (ci_machines.py): a stale one
+        # would only hold disk.
+        if [ -d unity-city/Library/BuildCache ]; then
+          sudo du -sh unity-city/Library/BuildCache
+          sudo rm -rf unity-city/Library/BuildCache
+        fi
+        sudo du -xsh unity-city/Library/* 2>/dev/null | sort -h | tail -6 || true
+        swapon --show
+        free -h
+        # Needed before Unity: its image (~15 GiB) plus the stage's own work (#119: content ~21 GiB, APK export
+        # ~10 GiB). Too little stops here in minutes, with every saved stage kept, instead of after an hour.
+        need=42
+        avail=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+        echo "BRAX_MM_DISK_BEFORE_WORK ${MM_STAGE} ${avail}GiB need ${need}GiB"
+        if [ "$avail" -lt "$need" ]; then
+          echo "::error::BRAX_MM_DISK_LOW ${MM_STAGE}: ${avail} GiB free, ${need} GiB needed"
+          exit 1
+        fi
+    - name: Pobierz pliki wersji Windows (osobny katalog)
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /unity-tools/mistrzowie/
+          /unity-city/Assets/Windows/
+          /unity-city/Assets/Windows.meta
+          /unity-city/Assets/Editor/Windows/
+          /unity-city/Assets/Editor/Windows.meta
+          /unity-city/Prywatne/braxhorn-windows-*/
+        path: nasze
+    - name: Nałóż sterowanie PC i własne pliki na odtworzone miasto
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        set -euo pipefail
+        sudo chown -R "$(id -u):$(id -g)" unity-city
+        python3 nasze/unity-tools/mistrzowie/windows/naloz_windows.py unity-city
+        python3 nasze/unity-tools/mistrzowie/windows/paczka_windows.py rozpakuj unity-city
+        python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
+    - name: Sprawdź wersję Unity odtworzonego projektu
+      id: preflight
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        PYTHONPATH=unity-tools/mistrzowie python3 - <<'PY' >> "$GITHUB_OUTPUT"
+        import pipeline
+        conf=pipeline.check_launcher()
+        for key in ('unity','androidImage'):
+            print(key+'='+conf[key])
+        PY
+    - name: Policz pozostały czas i zachowaj rezerwę na zapis
+      id: termin
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: python3 unity-tools/mistrzowie/windows/ci_windows.py deadline
+    - name: Unity · Przygotuj
+      id: unity_build
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: unityci/editor:ubuntu-6000.0.85f2-windows-mono-3@sha256:54a1114bdde19651d990ba8eb06f84f8df2603e8e95af772628ab71400c5a720
+        targetPlatform: StandaloneWindows64
+        buildMethod: BraxWindowsBuild.Przygotuj
+        versioning: None
+        allowDirtyBuild: true
+        dockerMemoryLimit: 30g
+    - name: 'Raport: działka i lista nowości'
+      if: ${{ always() && steps.unity_build.outcome != 'skipped' }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: raport-winmiasto-${{ github.run_number }}
+        path: mistrzowie-evidence/
+        if-no-files-found: ignore
+    - name: Zwolnij obraz Unity i pamięć podręczną budowania przed zapisem
+      if: ${{ steps.phases.outputs.saved == 'false' && steps.unity_build.outcome == 'success' }}
+      run: |
+        set -euo pipefail
+        # Unity is done on this machine: its image and the build caches (never saved) give the save its room.
+        df -h /
+        sudo docker image prune --all --force > /dev/null
+        sudo rm -rf unity-city/Library/BuildCache unity-city/Library/Bee unity-city/Library/Il2cppBuildCache
+        df -h /
+    - name: Sprawdź sceny, zaszyfruj i potwierdź zapis poza maszyną
+      id: saved
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        sudo chown -R "$(id -u):$(id -g)" unity-city
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py save
+  win-gra:
+    needs:
+    - start
+    - win-miasto
+    if: ${{ !cancelled() && needs.win-miasto.result == 'success' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 360
+    env:
+      MISTRZOWIE_PIPELINE: 20261105-A1-T11
+      MM_ZAPISY: ${{ needs.start.outputs.baza }}
+      MM_STAGE: wingra
+      BRAX_MONTAZ: ${{ needs.start.outputs.montaz }}
+    steps:
+    - name: Runner disk check - a copy-on-write root stops the build in two minutes, not after three hours
+      run: |
+        # #47 (17.11), #49 and #50 (18.11) ran on runners whose / is /dev/mapper/cow-root (a dm-snapshot of the image on
+        # nvme0n1 with its overlay on nvme1n1, 220 GB - #50 had 218 GB of it free, so the overlay was not what ran out) and
+        # all three lost the runner mid-generation with no error. #50's BRAX_RES lines: Unity's memory rose from 4.6 GB at
+        # 15:53 to 10.2 GB at 16:09, 3.9 GB left, swap starting - and the machine died at 16:10. The 12 GiB swap file sits
+        # on the dm-snapshot root there: swapping onto a snapshot under memory pressure hangs the machine. #43 (the last
+        # APK), #46 and #48 ran on /dev/root, where the swap file is on a plain disk (#48 passed generation and reached
+        # Gradle). So this build runs only on a /dev/root runner; on a copy-on-write root it stops here and is dispatched
+        # again (GitHub hands out runners at random; owner 18.11 15:28: "Puść tak, żeby poszedł").
+        # 25.11: the job's start, for the Unity step's deadline (two runs as Miasto R1, BraxChampionsEtapy)
+        echo "START_ZADANIA=$(date +%s)" >> "$GITHUB_ENV"
+        src=$(findmnt -no SOURCE / || true); echo "BRAX_ROOT_DEVICE $src"
+        lsblk -o NAME,SIZE,TYPE,MOUNTPOINT 2>/dev/null || true
+        df -h 2>/dev/null || true
+        st=$(sudo dmsetup status 2>/dev/null || true); echo "$st"; sudo dmsetup table 2>/dev/null || true
+        case "$src" in
+          *cow*)
+            cow=$(echo "$st" | awk '{for(i=1;i<NF;i++) if($i=="snapshot"){split($(i+1),a,"/"); if(a[2]>0) print int((a[2]-a[1])*512/1073741824)}}' | head -1)
+            echo "BRAX_COW_FREE_GB ${cow:-unknown}"
+            echo "::error title=Maszyna z dyskiem copy-on-write::/ to $src. Swap na takim dysku zawiesza maszynę przy pełnej pamięci (#47, #49, #50 padły w połowie). Build zatrzymany po 2 minutach - uruchom go ponownie, GitHub przydziela maszynę losowo."
+            exit 1 ;;
+        esac
+    - name: Set up Python 3.12 for Champions asset preparation
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.12'
+    - name: Pobierz tylko narzędzia bieżącej wersji
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /unity-tools/mistrzowie/
+          /unity-tools/updates/
+          /unity-tools/validation/
+          /docs/audyty/mistrzowie-apk-90/build-size-90.json
+    - name: Sprawdź wersję narzędzi
+      id: source
+      run: |
+        test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+        [[ "$MM_ZAPISY" =~ ^[0-9a-f]{40}$ ]]
+        echo "sha=$MM_ZAPISY" >> "$GITHUB_OUTPUT"
+        echo "SOURCE_SHA=$MM_ZAPISY" >> "$GITHUB_ENV"
+    - name: Prepare runner disk and 24 GiB Unity swap
+      run: |
+        # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
+        # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
+        for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+        # Keep the host Android SDK's build-tools, platforms and platform-tools: APK certificate/identity verification
+        # needs aapt, apksigner and android.jar. #46 (17.11) died of "No space left on device" in Unity's import, so
+        # everything else the host never uses goes too: the SDK's NDKs, CMake and emulator (Unity builds in its own
+        # image, the picker compiles with its JDK), unused tool caches, browsers,
+        # Azure CLI, Boost, Julia, Miniconda, Homebrew.
+        sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+        df -h /
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+          "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" \
+          /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+          /usr/local/julia* /home/linuxbrew \
+          /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg /usr/lib/firefox /usr/local/aws-cli \
+          /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo "$sdk/extras"
+        test -d "$sdk/build-tools" && test -d "$sdk/platforms"
+        # The configured Python lives in the hosted tool cache and is needed after cleanup.
+        sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+        python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+        sudo apt-get clean
+        sudo docker image prune --all --force
+        # the swap on the runner's temporary disk when it has one with room, else on /. 24 GiB since 24.11: #52 finished
+        # with 200 kB of its 14 GiB swap left (unity_rss 13 GB) and #54, with more of the world, was killed (exit 137) at
+        # 09:04 with 2.2 GB of RAM and 1 GB of swap free; the root keeps 54 GB+ free for the clean import (#43 used 54 GB)
+        swap=/swapfile-mistrzowie
+        if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 32 ]; then swap=/mnt/swapfile-mistrzowie; fi
+        make_swap() {
+          local file="$1" size="$2" priority="$3"
+          sudo fallocate -l "$size" "$file"
+          sudo chmod 600 "$file"
+          sudo mkswap "$file"
+          sudo swapon -p "$priority" "$file"
+        }
+        # APK mode on a root-only runner: keep 24 GiB during world/cache restore.
+        # The lower-priority half can be released without disabling the main swap.
+        # No dependency on zram, extra kernel modules or a second disk.
+        if [ "$swap" = /swapfile-mistrzowie ] && [ '${{ 'apk' }}' = apk ]; then
+          make_swap "$swap" 12G 10
+          make_swap /swapfile-mistrzowie-reserve 12G 5
+        else
+          make_swap "$swap" 24G 10
+        fi
+        echo "BRAX_SWAP $swap"
+        swapon --show
+        df -h / /mnt 2>/dev/null || df -h /
+        free -h
+    - name: Sprawdź zapis i odtwórz poprzedni etap
+      id: phases
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        test -n "$KLUCZ"
+        test "$SOURCE_SHA" = "$MM_ZAPISY"
+        python3 -u unity-tools/mistrzowie/windows/ci_windows.py prepare
+        df -h /
+    - name: Zwolnij rezerwową pamięć wymiany i sprawdź miejsce przed pracą
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        set -euo pipefail
+        # 19.12.2026: #125 lost its data stage to "No space left on device": Unity started with 25 GiB free after
+        # the restored world (~54 GiB), 27 GiB of swap and the Unity image (~15 GiB). The single-machine path
+        # released the 12 GiB reserve after its restore (BRAX_STAGE2_SWAP_RELEASED); #119 built the content and
+        # the APK with 15 GiB of swap (peak Unity rss+swap 25 GiB, here 20 GiB). Primary 12 GiB + system 3 GiB stay.
+        df -h /
+        if [ -f /swapfile-mistrzowie-reserve ]; then
+          if ! swapon --noheadings --raw --show=NAME | grep -Fx /swapfile-mistrzowie >/dev/null; then
+            echo "::error::BRAX_MM_SWAP_INVALID - primary disk swap is not active"
+            exit 1
+          fi
+          if sudo swapoff /swapfile-mistrzowie-reserve; then
+            sudo rm -- /swapfile-mistrzowie-reserve
+            echo "BRAX_MM_SWAP_RELEASED 12GiB; primary 12GiB swap kept"
+          else
+            echo "::warning::BRAX_MM_SWAP_RESERVE_BUSY - reserve kept; the disk check below decides"
+          fi
+        fi
+        # The build pipeline's cache only speeds up a rebuild and is never saved (ci_machines.py): a stale one
+        # would only hold disk.
+        if [ -d unity-city/Library/BuildCache ]; then
+          sudo du -sh unity-city/Library/BuildCache
+          sudo rm -rf unity-city/Library/BuildCache
+        fi
+        sudo du -xsh unity-city/Library/* 2>/dev/null | sort -h | tail -6 || true
+        swapon --show
+        free -h
+        # Needed before Unity: its image (~15 GiB) plus the stage's own work (#119: content ~21 GiB, APK export
+        # ~10 GiB). Too little stops here in minutes, with every saved stage kept, instead of after an hour.
+        need=42
+        avail=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+        echo "BRAX_MM_DISK_BEFORE_WORK ${MM_STAGE} ${avail}GiB need ${need}GiB"
+        if [ "$avail" -lt "$need" ]; then
+          echo "::error::BRAX_MM_DISK_LOW ${MM_STAGE}: ${avail} GiB free, ${need} GiB needed"
+          exit 1
+        fi
+    - name: Pobierz pliki wersji Windows (osobny katalog)
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /unity-tools/mistrzowie/
+          /unity-city/Assets/Windows/
+          /unity-city/Assets/Windows.meta
+          /unity-city/Assets/Editor/Windows/
+          /unity-city/Assets/Editor/Windows.meta
+          /unity-city/Prywatne/braxhorn-windows-*/
+        path: nasze
+    - name: Nałóż sterowanie PC i własne pliki na odtworzone miasto
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        set -euo pipefail
+        sudo chown -R "$(id -u):$(id -g)" unity-city
+        python3 nasze/unity-tools/mistrzowie/windows/naloz_windows.py unity-city
+        python3 nasze/unity-tools/mistrzowie/windows/paczka_windows.py rozpakuj unity-city
+        python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
+    - name: Sprawdź wersję Unity odtworzonego projektu
+      id: preflight
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: |
+        PYTHONPATH=unity-tools/mistrzowie python3 - <<'PY' >> "$GITHUB_OUTPUT"
+        import pipeline
+        conf=pipeline.check_launcher()
+        for key in ('unity','androidImage'):
+            print(key+'='+conf[key])
+        PY
+    - name: Policz pozostały czas i zachowaj rezerwę na zapis
+      id: termin
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      run: python3 unity-tools/mistrzowie/windows/ci_windows.py deadline
+    - name: Unity · Buduj
+      id: unity_build
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: ${{ steps.preflight.outputs.unity }}
+        customImage: unityci/editor:ubuntu-6000.0.85f2-windows-mono-3@sha256:54a1114bdde19651d990ba8eb06f84f8df2603e8e95af772628ab71400c5a720
+        targetPlatform: StandaloneWindows64
+        buildMethod: BraxWindowsBuild.Buduj
+        versioning: None
+        allowDirtyBuild: true
+        dockerMemoryLimit: 30g
+    - name: 'Raport: działka i lista nowości'
+      if: ${{ always() && steps.unity_build.outcome != 'skipped' }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: raport-wingra-${{ github.run_number }}
+        path: mistrzowie-evidence/
+        if-no-files-found: ignore
+    - name: Spakuj grę i plik do pobrania
+      run: |
+        sudo chown -R "$(id -u):$(id -g)" build
+        sudo docker image prune --all --force > /dev/null
+        bash nasze/unity-tools/mistrzowie/windows/pakuj_gre.sh
+    - name: Wydaj grę na Windows
+      env:
+        GH_TOKEN: ${{ github.token }}
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        SOURCE_SHA: ${{ needs.start.outputs.baza }}
+      run: python3 -u unity-tools/mistrzowie/windows/ci_windows.py wydaj build/Windows/wydanie/*
