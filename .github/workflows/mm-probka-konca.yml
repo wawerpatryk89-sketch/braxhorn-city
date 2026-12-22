@@ -1,0 +1,60 @@
+name: Miasto Mistrzów - próbka wieży R01 i obiektów etapu gracza (nie APK)
+# Naprawa wieży ratownika, komisariat X400, radiowóz P4 i 23 zwierzęta w małym, osobnym projekcie Unity. Nie buduje APK, niczego nie zapisuje.
+on:
+  push:
+    branches: [claude/mm-probka-konca]
+permissions:
+  contents: read
+concurrency:
+  group: mm-probka-modeli
+  cancel-in-progress: false
+jobs:
+  probka:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-tools/mistrzowie/
+            /unity-city/Packages/
+            /unity-city/ProjectSettings/
+            /unity-city/Assets/**/*.cs
+            /unity-city/Assets/**/*.shader
+            /unity-city/Assets/**/*.cginc
+            /unity-city/Assets/**/*.hlsl
+            /unity-city/Assets/**/*.compute
+            /unity-city/Assets/**/*.asmdef
+            /unity-city/Assets/**/*.asmref
+            /unity-city/Assets/**/*.json
+            /unity-city/Assets/**/*.rsp
+            /unity-city/Assets/**/*.meta
+            /unity-city/Assets/Source/HarborBeach/Models/lifeguard_tower.glb
+            /unity-city/Prywatne/braxhorn-mistrzowie-ratownictwo-1712/
+            /unity-city/Prywatne/braxhorn-mistrzowie-fauna-20261217/
+            /unity-city/Prywatne/braxhorn-mistrzowie-deby-20261221/
+            /unity-city/Prywatne/braxhorn-mistrzowie-patrolp4-20261221/
+            /unity-city/Prywatne/braxhorn-mistrzowie-x400-z650-20261220/
+      - name: Miejsce na dysku
+        run: (sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc > /dev/null 2>&1 &); df -h /
+      - name: Złóż mały projekt
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 unity-tools/mistrzowie/probka/konca_projekt.py koniec
+      - name: Unity - postaw te obiekty
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: koniec
+          unityVersion: 6000.0.85f2
+          customImage: unityci/editor:ubuntu-6000.0.85f2-android-3.2.2
+          targetPlatform: Android
+          buildMethod: ProbkaKonca.Sprawdz
+          versioning: None
+          allowDirtyBuild: true
