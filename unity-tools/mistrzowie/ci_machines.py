@@ -206,7 +206,10 @@ class Remote:
             try:
                 gh('release','view',self.tag,'--repo',self.repo,'--json','tagName')
             except sp.CalledProcessError:
-                gh('release','create',self.tag,'--repo',self.repo,'--target',self.sha,'--prerelease',
+                # #135, 22.12.2026: with --target on the game commit GitHub answers 403 as soon as a later commit is the
+                # branch head and the two differ in a workflow file (the job's token has no 'workflows' permission). The
+                # tag's name holds the game commit; the tag itself stands on the default branch, as mistrzowie-world-cache.
+                gh('release','create',self.tag,'--repo',self.repo,'--prerelease',
                    '--title','Miasto Mistrzów · zaszyfrowane etapy '+self.sha[:7],
                    '--notes','Zaszyfrowane zapisy do wznowienia. Pliki techniczne, nie instalator.')
         rid=gh('api',f'repos/{self.repo}/releases/tags/{self.tag}','--jq','.id').strip()

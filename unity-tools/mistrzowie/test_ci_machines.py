@@ -399,6 +399,25 @@ class Machines(unittest.TestCase):
         source = (ROOT/'unity-city/Assets/Editor/Mistrzowie/BraxChampionsFoundation.cs').read_text(encoding='utf-8-sig')
         self.assertIn('BraxBuildQuality.Warn("Miasto Mistrzów: pominięto "+what', source)
 
+    def test_release_for_the_stages_never_targets_an_older_commit(self):
+        calls = []
+        def fake(*args):
+            calls.append(args)
+            if args[:2] == ('release', 'view'):
+                raise subprocess.CalledProcessError(1, args)
+            return '77' if args[-1] == '.id' else ''
+        with patch.object(m, 'gh', side_effect=fake):
+            self.assertEqual(m.Remote().list(create=True), set())
+        create = [c for c in calls if c[:2] == ('release', 'create')]
+        self.assertEqual(len(create), 1)
+        self.assertEqual(create[0][2], 'mistrzowie-etapy-'+SOURCE)
+        self.assertNotIn('--target', create[0])
+        # An existing release is used as it is.
+        calls.clear()
+        with patch.object(m, 'gh', side_effect=lambda *a: calls.append(a) or ('77' if a[-1] == '.id' else '')):
+            m.Remote().list(create=True)
+        self.assertFalse([c for c in calls if c[:2] == ('release', 'create')])
+
     def test_failed_download_is_repeated_and_a_real_failure_still_stops(self):
         run = next(s['run'] for s in JOBS['mm-import']['steps'] if s.get('name') == 'Geometry and source preparation')
         ponow = run[run.index('ponow() {'):run.index('python3 -m pip install')]
