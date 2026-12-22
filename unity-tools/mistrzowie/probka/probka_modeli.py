@@ -144,8 +144,12 @@ def main(projekt):
                 for i in js.get('images', []):
                     if 'bufferView' in i:
                         v = js['bufferViews'][i['bufferView']]
-                        with Image.open(io.BytesIO(data[baza+v.get('byteOffset', 0):][:v['byteLength']])) as im:
-                            obrazy.append((im.size, im.format, i.get('uri')))
+                        kawalek = data[baza+v.get('byteOffset', 0):][:v['byteLength']]
+                        try:
+                            with Image.open(io.BytesIO(kawalek)) as im:
+                                obrazy.append((im.size, im.format, i.get('uri')))
+                        except Exception:
+                            obrazy.append((None, i.get('mimeType'), i.get('name'), kawalek[:12].hex(), len(kawalek)))
                     else:
                         obrazy.append((None, None, i.get('uri')))
                 male = [o for o in obrazy if o[0] is None or min(o[0]) < 16 or o[2] or o[1] == 'WEBP']
