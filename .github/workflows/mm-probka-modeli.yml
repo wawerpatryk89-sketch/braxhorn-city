@@ -33,7 +33,9 @@ jobs:
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
           GH_TOKEN: ${{ github.token }}
-        run: python3 unity-tools/mistrzowie/probka/probka_modeli.py probka
+        run: |
+          python3 -m pip install --disable-pip-version-check pillow==11.3.0
+          python3 unity-tools/mistrzowie/probka/probka_modeli.py probka
       - name: Unity - wczytaj te modele
         uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
         env:

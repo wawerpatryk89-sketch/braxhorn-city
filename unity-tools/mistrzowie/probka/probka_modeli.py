@@ -116,6 +116,23 @@ def main(projekt):
                 shutil.copy2(src, dest)
                 shutil.copy2(unity / (str(rel) + '.meta'), str(dest) + '.meta')
                 nazwy[src.stem] = opis(src)
+    for paczka in PACZKI[:1]:
+        with tempfile.TemporaryDirectory() as tmp:
+            for src in open_pack(paczka, Path(tmp)).rglob('*.bytes'):
+                shutil.copy2(src, projekt / src.relative_to(Path(tmp) / paczka))
+    # Szczegóły tego, co poprawia modele_mm127, potem sama poprawka i drugi opis.
+    import modele_mm127
+    for nazwa in modele_mm127.PLIKI:
+        js, _ = czytaj(projekt / nazwa)
+        print('\nPRZED', nazwa, 'obrazy', [(i.get('name'), i.get('uri'), 'bufferView' in i) for i in js.get('images', [])])
+        for i, m in enumerate(js.get('materials', [])):
+            uv = sorted({t.get('texCoord', 0) for t in modele_mm127.tekstury_materialu(m)})
+            if max(uv, default=0) > 0:
+                print('  materiał', i, m.get('name'), 'UV', uv, 'prymitywów', sum(p.get('material') == i for x in js['meshes'] for p in x['primitives']))
+    modele_mm127.prepare(projekt)
+    for nazwa in modele_mm127.PLIKI:
+        js, info = czytaj(projekt / nazwa)
+        print('PO', nazwa, info, js.get('extensionsRequired'), collections.Counter(i['mimeType'] for i in js.get('images', [])))
     import re
     dane = (unity / 'Assets/Mistrzowie/Z330/Z330Layout.cs').read_text(encoding='utf-8')
     trzeba = set(re.findall(r'new Zone\("([^"]+)"', dane)) | set(re.findall(r'Moving=\{(.*?)\}', dane)[0].strip('"').split('","'))
