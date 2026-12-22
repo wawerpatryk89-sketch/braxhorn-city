@@ -40,13 +40,15 @@ public sealed class BraxObrazPC : MonoBehaviour
     }
 }
 
-// pilnuje, żeby kamera gracza miała efekty w trybie WYSOKA, a słońce cień 8K na karcie z dużą pamięcią
+// pilnuje, żeby kamera gracza miała efekty w trybie WYSOKA, bohater prawdziwy cień, a słońce cień 8K na karcie z dużą pamięcią
 public sealed class BraxObrazStraznik : MonoBehaviour
 {
-    float nast; bool bylPelny;
+    float nast; bool bylPelny; BraxGymPlayer bohater;
     void Update()
     {
         if (Time.unscaledTime < nast && bylPelny == BraxObrazPC.Pelny) return; nast = Time.unscaledTime + 1f; bylPelny = BraxObrazPC.Pelny;
+        // główna postać rzuca prawdziwy cień od pierwszej chwili (na telefonie miała na początku tylko plamkę pod stopami)
+        var g = BraxChampionsGry.Gracz; if (g && g != bohater) { bohater = g; foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.shadowCastingMode == UnityEngine.Rendering.ShadowCastingMode.Off) r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.On; }
         var k = Camera.main; if (!k || k.targetTexture) return;
         var o = k.GetComponent<BraxObrazPC>(); if (!o && bylPelny) o = k.gameObject.AddComponent<BraxObrazPC>(); if (o && o.enabled != bylPelny) o.enabled = bylPelny;
         var s = RenderSettings.sun; if (s) { int r = bylPelny && SystemInfo.graphicsMemorySize >= 7500 ? 8192 : -1; if (s.shadowCustomResolution != r) s.shadowCustomResolution = r; }

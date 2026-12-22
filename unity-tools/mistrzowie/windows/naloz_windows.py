@@ -24,7 +24,7 @@ KLAD, HELI, WODA = ('Assets/Mistrzowie/BraxChampionsKlad.cs', 'Assets/Mistrzowie
                     'Assets/Mistrzowie/BraxChampionsPodWoda.cs')
 AUTO, OBSZARY = 'Assets/Mistrzowie/BraxChampionsCarHud.cs', 'Assets/Mistrzowie/BraxChampionsObszary.cs'
 ZASIEG, WINDA = 'Assets/Mistrzowie/BraxChampionsZasiegWidzenia.cs', 'Assets/Claude/Runtime/BraxWinda.cs'
-NIEBO, TRAWA = 'Assets/Mistrzowie/BraxChampionsNiebo.cs', 'Assets/Mistrzowie/BraxChampionsTrawa3D.cs'
+NIEBO, TRAWA, LUDZIE = 'Assets/Mistrzowie/BraxChampionsNiebo.cs', 'Assets/Mistrzowie/BraxChampionsTrawa3D.cs', 'Assets/Claude/Runtime/BraxLudzie.cs'
 
 # (plik, stary tekst, nowy tekst, ile razy, co daje)
 POPRAWKI = [
@@ -99,6 +99,11 @@ POPRAWKI = [
     (TRAWA, '            default: return 90f;', '            default: return BraxObrazPC.TrawaKoniec;', 1, 'trawa w oddali'),
     (TRAWA, 'dane.Kepy(l, krok, skalaMin, skalaMax, bufor);', 'dane.Kepy(l, BraxObrazPC.Pelny ? krok * BraxObrazPC.KrokTrawy : krok, skalaMin, skalaMax, bufor);', 1, 'gęstsza trawa'),
     (ZASIEG, 'return Mathf.Max(1f, (float)(wysokosc / 1080.0', 'return BraxObrazPC.Dalej * Mathf.Max(1f, (float)(wysokosc / 1080.0', 1, 'drobne przedmioty dalej'),
+
+    # postacie (właściciel 22.12: „jak mamy postacie, to jak największa jakość”): telefon oszczędzał na ludziach dalej od kamery
+    (LUDZIE, 'public const float PromienMax = 60f;', 'public const float PromienMax = 120f;', 1, 'ludzie ruszają się dalej'),
+    (LUDZIE, 'public static int Limit = 52;', 'public static int Limit = 130;', 1, 'więcej ruszających się ludzi'),
+    (LUDZIE, 'CienOdl = 20f * 1.294f, DwieKosciOdl = 32f * 1.294f;', 'CienOdl = 80f * 1.294f, DwieKosciOdl = 140f * 1.294f;', 1, 'cień i pełny ruch stawów dalej'),
 ]
 
 
