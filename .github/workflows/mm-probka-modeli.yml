@@ -1,0 +1,50 @@
+name: Miasto Mistrzów - próbka dwóch modeli (nie APK)
+# Czyta aquapark i stację w małym, osobnym projekcie Unity. Nie buduje APK, niczego nie zapisuje w wydaniach.
+on:
+  push:
+    branches: [claude/mm-probka-modeli]
+permissions:
+  contents: read
+concurrency:
+  group: mm-probka-modeli
+  cancel-in-progress: false
+jobs:
+  probka:
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout: |
+            unity-tools/mistrzowie
+            unity-city/Packages
+            unity-city/ProjectSettings
+            unity-city/Assets/Mistrzowie/Z330
+            unity-city/Assets/Braxhorn/AquaparkV10
+            unity-city/Assets/Braxhorn/StacjaV5
+            unity-city/Assets/Braxhorn/BarFala
+            unity-city/Prywatne/braxhorn-mistrzowie-aquaparkv10-20261221
+            unity-city/Prywatne/braxhorn-mistrzowie-stacjav5-20261221
+            unity-city/Prywatne/braxhorn-mistrzowie-falabar-20261221
+      - name: Miejsce na dysku
+        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL; df -h /
+      - name: Otwórz paczki i opisz budowę plików
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 unity-tools/mistrzowie/probka/probka_modeli.py probka
+      - name: Unity - wczytaj te modele
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: probka
+          unityVersion: 6000.0.85f2
+          customImage: unityci/editor:ubuntu-6000.0.85f2-android-3.2.2
+          targetPlatform: Android
+          buildMethod: ProbkaModeli.Sprawdz
+          versioning: None
+          allowDirtyBuild: true
