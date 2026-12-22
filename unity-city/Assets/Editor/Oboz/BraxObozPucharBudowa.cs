@@ -68,7 +68,9 @@ public static class BraxObozPucharBudowa
             {
                 var forward=head.bounds.center-BraxObozPlacement.Bounds(visible).center;forward.y=0;
                 if(forward.sqrMagnitude>.000001f)trophy.transform.rotation=
-                    Quaternion.FromToRotation(forward,Vector3.back)*trophy.transform.rotation;
+                    // Tylko obrót wokół pionu: FromToRotation przy dokładnie przeciwnym
+                    // kierunku wybiera dowolną oś i stawiał puchar do góry nogami.
+                    Quaternion.AngleAxis(Vector3.SignedAngle(forward,Vector3.back,Vector3.up),Vector3.up)*trophy.transform.rotation;
             }
             else BraxBuildQuality.Warn("OBÓZ PUCHAR: nie odczytano osi rzeźby byka; sprawdź przód po imporcie");
             BraxObozPlacement.VerifyDimension(visible,.7082f,BraxObozPlacement.Axis.Y,"wysokość oryginalnego pucharu",.005f);
