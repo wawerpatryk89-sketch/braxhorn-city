@@ -18,6 +18,10 @@ UMIE = {'KHR_texture_basisu', 'EXT_meshopt_compression', 'KHR_materials_pbrSpecu
         'KHR_materials_variants', 'KHR_texture_transform', 'KHR_mesh_quantization', 'KHR_materials_transmission',
         'EXT_mesh_gpu_instancing', 'KHR_lights_punctual', 'KHR_materials_clearcoat'}
 
+MAPY = 'braxhorn-mistrzowie-apartamenty-20261220'
+PRZEGLAD = [MAPY] + ['braxhorn-mistrzowie-'+n+'-20261221' for n in (
+    'promenada12', 'biurawawer', 'maksilena', 'panoramav2', 'ekipaplaza', 'wiezev10', 'deby', 'aquawidok', 'wlewyv3')]
+
 
 def czytaj(path):
     data = path.read_bytes()
@@ -121,6 +125,33 @@ def main(projekt):
             for src in open_pack(paczka, Path(tmp)).rglob('*.bytes'):
                 shutil.copy2(src, projekt / src.relative_to(Path(tmp) / paczka))
     # Szczegóły tego, co poprawia modele_mm127, potem sama poprawka i drugi opis.
+    from PIL import Image
+    import io
+    for paczka in PRZEGLAD:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = open_pack(paczka, Path(tmp))
+            if out is None:
+                raise SystemExit('nie otwarto ' + paczka)
+            if paczka == MAPY:
+                shutil.copytree(out / 'Assets/Braxhorn/RS_Play/maps', projekt / 'Assets/Braxhorn/RS_Play/maps')
+                for meta in (unity / 'Assets/Braxhorn/RS_Play/maps').glob('*.meta'):
+                    shutil.copy2(meta, projekt / 'Assets/Braxhorn/RS_Play/maps' / meta.name)
+            for src in sorted(out.rglob('*.glb')):
+                js, _ = czytaj(src)
+                data = src.read_bytes()
+                baza = 28 + struct.unpack_from('<I', data, 12)[0]
+                obrazy = []
+                for i in js.get('images', []):
+                    if 'bufferView' in i:
+                        v = js['bufferViews'][i['bufferView']]
+                        with Image.open(io.BytesIO(data[baza+v.get('byteOffset', 0):][:v['byteLength']])) as im:
+                            obrazy.append((im.size, im.format, i.get('uri')))
+                    else:
+                        obrazy.append((None, None, i.get('uri')))
+                male = [o for o in obrazy if o[0] is None or min(o[0]) < 16 or o[2] or o[1] == 'WEBP']
+                uv = sum(t.get('texCoord', 0) > 1 for m in js.get('materials', []) for t in __import__('modele_mm127').tekstury_materialu(m))
+                zle = [e for e in js.get('extensionsRequired', []) if e not in UMIE]
+                print('PRZEGLĄD', paczka[21:-9], src.name, 'obrazów', len(obrazy), 'UWAGA' if male or uv or zle else 'ok', male[:8], 'uv', uv, zle)
     import modele_mm127
     for nazwa in modele_mm127.PLIKI:
         js, _ = czytaj(projekt / nazwa)

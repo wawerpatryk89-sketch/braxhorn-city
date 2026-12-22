@@ -24,11 +24,22 @@ jobs:
             unity-city/Assets/Braxhorn/AquaparkV10
             unity-city/Assets/Braxhorn/StacjaV5
             unity-city/Assets/Braxhorn/BarFala
+            unity-city/Assets/Braxhorn/RS_Play
+            unity-city/Prywatne/braxhorn-mistrzowie-apartamenty-20261220
+            unity-city/Prywatne/braxhorn-mistrzowie-promenada12-20261221
+            unity-city/Prywatne/braxhorn-mistrzowie-biurawawer-20261221
+            unity-city/Prywatne/braxhorn-mistrzowie-maksilena-20261221
+            unity-city/Prywatne/braxhorn-mistrzowie-panoramav2-20261221
+            unity-city/Prywatne/braxhorn-mistrzowie-ekipaplaza-20261221
+            unity-city/Prywatne/braxhorn-mistrzowie-wiezev10-20261221
+            unity-city/Prywatne/braxhorn-mistrzowie-deby-20261221
+            unity-city/Prywatne/braxhorn-mistrzowie-aquawidok-20261221
+            unity-city/Prywatne/braxhorn-mistrzowie-wlewyv3-20261221
             unity-city/Prywatne/braxhorn-mistrzowie-aquaparkv10-20261221
             unity-city/Prywatne/braxhorn-mistrzowie-stacjav5-20261221
             unity-city/Prywatne/braxhorn-mistrzowie-falabar-20261221
       - name: Miejsce na dysku
-        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/lib/android /opt/hostedtoolcache/CodeQL; df -h /
+        run: (sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc > /dev/null 2>&1 &); df -h /
       - name: Otwórz paczki i opisz budowę plików
         env:
           KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}

@@ -58,6 +58,12 @@ public static class ProbkaModeli
             t.localPosition = Vector3.zero; t.localRotation = Quaternion.Euler(0, 180, 0); t.localScale = Vector3.one;
             return t;
         }
+        Test("tekstury FALI", () =>
+        {
+            var tex = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Braxhorn/BarFala/Fala.glb").GetComponentsInChildren<Renderer>(true)
+                .SelectMany(r => r.sharedMaterials).Where(m => m).SelectMany(m => m.GetTexturePropertyNames().Select(n => m.GetTexture(n))).Where(t => t).Distinct().ToArray();
+            Need(tex.Length == 7 && tex.All(t => t.width >= 256 && AssetDatabase.GetAssetPath(t).StartsWith("Assets/Braxhorn/RS_Play/maps/")), string.Join(", ", tex.Select(t => t.name + t.width)));
+        });
         Test("stacja", () =>
         {
             var start = new Vector3(330.97222f, .12211f, 449.17221f);

@@ -4,7 +4,7 @@ siatki, animacje i obrazy zostają te same, oryginały w zaszyfrowanych paczkach
 22.12.2026, próbka w Unity po #136:
   Aquapark.glb    sześć obrazów WebP. glTFast nie zna EXT_texture_webp i odrzuca cały model. Te same piksele jako PNG.
   Stacja.glb      jeden węzeł główny bez animacji. Unity nadaje mu nazwę pliku i znika BRAXHORN_Z330. Węzeł nad nim.
-  Fala.glb        obrazy są w pliku, ale mają też odnośnik do maps/, którego w grze nie ma. Bar był bez siedmiu tekstur.
+  Fala.glb        siedem obrazów to zaślepki 1x1, prawdziwe mapy są w grze w RS_Play/maps. Bar był bez tekstur.
   Sklep.glb, Tankowanie.glb   tekstury postaci w zestawie UV 3 i 4, glTFast czyta 0 i 1. Zamiana numerów zestawów.
 """
 import io
@@ -17,6 +17,7 @@ PLIKI = ['Assets/Braxhorn/AquaparkV10/Aquapark.glb', 'Assets/Braxhorn/BarFala/Fa
          'Assets/Braxhorn/StacjaV5/Stacja.glb', 'Assets/Braxhorn/StacjaV5/Sklep.glb',
          'Assets/Braxhorn/StacjaV5/Tankowanie.glb']
 STACJA, KORZEN = PLIKI[2], 'BRAXHORN_Z330'
+MAPY, ROZNICA = '../RS_Play/maps/', 12
 WEBP = 'EXT_texture_webp'
 
 
@@ -81,14 +82,34 @@ def obrazy_webp(js, dane):
     return ile
 
 
-def odnosniki(js):
+def srednia(dane):
+    from PIL import Image
+    with Image.open(io.BytesIO(dane)) as im:
+        return im.size, im.convert('RGB').resize((1, 1), Image.Resampling.BOX).getpixel((0, 0))
+
+
+def wspolne_mapy(js, dane, plik):
+    """W pliku zostały zaślepki 1x1 i odnośnik do wspólnego folderu map autora, w grze to RS_Play/maps."""
     ile = 0
     for obraz in js.get('images', []):
-        if 'uri' in obraz:
-            if 'bufferView' not in obraz:
-                raise ValueError('obraz tylko na zewnątrz pliku: ' + obraz['uri'][:80])
-            del obraz['uri']
-            ile += 1
+        uri = obraz.get('uri')
+        if uri is None:
+            continue
+        nazwa = uri.rsplit('/', 1)[-1]
+        mapa = plik.parent/MAPY/nazwa
+        if uri not in ('../../maps/'+nazwa, MAPY+nazwa) or not mapa.is_file():
+            raise ValueError('brak wspólnej mapy ' + uri[:80])
+        if uri == MAPY+nazwa:
+            continue
+        view = js['bufferViews'][obraz.pop('bufferView')]
+        start = view.get('byteOffset', 0)
+        rozmiar, zaslepka = srednia(bytes(dane[start:start+view['byteLength']]))
+        prawdziwy, kolor = srednia(mapa.read_bytes())
+        print('BRAX_MM127_MAPA', nazwa, prawdziwy, 'kolor', kolor, 'zaślepka', rozmiar, zaslepka, flush=True)
+        if rozmiar != (1, 1) or min(prawdziwy) < 256 or max(abs(a-b) for a, b in zip(kolor, zaslepka)) > ROZNICA:
+            raise ValueError('mapa '+nazwa+' nie pasuje do modelu')
+        obraz['uri'] = MAPY+nazwa
+        ile += 1
     return ile
 
 
@@ -136,7 +157,7 @@ def popraw(path, nazwa):
     js, dane = czytaj(path)
     if len(js['buffers']) != 1 or 'uri' in js['buffers'][0]:
         raise ValueError('dane poza plikiem ' + nazwa)
-    wynik = dict(webp=obrazy_webp(js, dane), odnosniki=odnosniki(js), uv=zestawy_uv(js),
+    wynik = dict(webp=obrazy_webp(js, dane), mapy=wspolne_mapy(js, dane, path), uv=zestawy_uv(js),
                  korzen=wezel_glowny(js) if nazwa == STACJA else 0)
     if any(wynik.values()):
         zapisz(path, js, dane)
