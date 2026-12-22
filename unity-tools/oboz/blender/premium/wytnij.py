@@ -1,7 +1,7 @@
 """Wycina z całego obozu małe sceny do szybkich zdjęć z poziomu człowieka: lekkie/w_<widok>.blend"""
 import bpy,sys,time,math
 from mathutils import Vector
-B='/home/claude/blend/'; t0=time.time(); W=1300
+B='/home/claude/blend/'; t0=time.time(); W=1300; BLISKO=14
 sys.path.insert(0,B+'premium'); from kamery import KAM
 bpy.ops.wm.open_mainfile(filepath=B+'oboz_premium.blend'); print('otwarte',round(time.time()-t0),'s',flush=True)
 O=[(o,[o.matrix_world@Vector(b) for b in o.bound_box]) for o in bpy.data.objects if o.type not in ('CAMERA','EMPTY') and not o.hide_render]; O=[(o,sum(b,Vector())/8,b) for o,b in O]; O=[(o,s,max((x-s).length for x in b)) for o,s,b in O]; ze={}
@@ -24,11 +24,20 @@ skl={}
 for o,q in lok.items():
     m=re.match(r'(premium_\w+) · (reszta|bale)',o.name)
     if m: skl.setdefault(m[1],{}).setdefault(m[0],[]).append(q)
+PEL={}
 for c,d in skl.items():   # sklejone bryły w pełnej jakości
     n=list(d)
     with bpy.data.libraries.load(B+f'lekkie_pelne/{c}.blend',link=True) as (z,do): do.objects=[x for x in n if x in z.objects]
     for x in do.objects:
-        for q in d[x.name]: q.data=x.data
-for l in bpy.data.libraries: l.filepath=l.filepath.replace('/lekkie/','/lekkie_pelne/')
+        for q in d[x.name]: PEL[q]=x.data
 print('sklejone',{c:len(d) for c,d in skl.items()},flush=True)
-for w,Z in ze.items(): L={lok[o] for o in Z if o in lok}|{bpy.context.scene.world}; bpy.data.libraries.write(B+f'lekkie/w_{w}.blend',L,compress=True); print('zapisane',w,round(time.time()-t0),'s',flush=True)
+for w,Z in ze.items():
+    p=Vector(KAM[w][0]); L={bpy.context.scene.world}; bl=0
+    for o in Z:
+        if o not in lok: continue
+        q=lok[o]
+        if q in PEL:   # pełna siatka tylko dla tego, co stoi blisko kamery; dalekie miejsca w wersji lżejszej
+            b=[q.matrix_world@Vector(x) for x in q.bound_box]; d=math.dist(p,[min(max(p[k],min(v[k] for v in b)),max(v[k] for v in b)) for k in range(3)])
+            if d<BLISKO: q=q.copy(); q.data=PEL[lok[o]]; bl+=1
+        L.add(q)
+    bpy.data.libraries.write(B+f'lekkie/w_{w}.blend',L,compress=True); print('zapisane',w,'pełnych',bl,round(time.time()-t0),'s',flush=True)

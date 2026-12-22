@@ -37,4 +37,5 @@ if 'premium_domek' in plan:
             if 'numer' in o.name.lower() or 'numerem' in o.get('unity_sciezka','') or 'Listwa tablicy' in o.get('unity_sciezka',''): continue
             q=o.copy(); k.objects.link(q); q.matrix_world=T@o.matrix_world
 bpy.ops.outliner.orphans_purge(do_recursive=True) if False else None
+sieroty=[o for o in bpy.data.objects if o.name.startswith('Napis · ') and not(-57<o.matrix_world.translation.x<-45 and -54<o.matrix_world.translation.y<-17)]; print('stare napisy bez tablic usunięte:',[o.name for o in sieroty]); [bpy.data.objects.remove(o) for o in sieroty]
 bpy.ops.wm.save_as_mainfile(filepath=B+'oboz_premium.blend',compress=True); print('GOTOWE',round(time.time()-t0),'s, obiektów',len(bpy.data.objects))

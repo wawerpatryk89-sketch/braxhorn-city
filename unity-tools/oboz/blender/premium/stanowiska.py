@@ -28,6 +28,10 @@ def szyld(p,kat,nr,tekst):
     k=bibl.kol; stare=set(k.objects); w=2.5
     for s in (-1,1): bele((s*1.32,0,.1),(s*1.32,0,3.42),.115,.10); cegly_kamienne((s*1.32,0,0),.26,.26,.55,m_['kam'],.18,.26); wiazanie((s*1.32,0,3.05),(0,0,1),.103,6); bele((s*1.32,-.42,3.30),(s*1.32,.42,3.30),.065)
     bele((-1.6,0,3.42),(1.6,0,3.42),.085); dach(-1.72,1.72,-.44,.44,3.36,3.70,'gont',.14,os='x',krokwie=False)
+    bm=bmesh.new()
+    for x in (-1.66,1.66):   # zamknięty szczyt daszku
+        q=[bm.verts.new((x+d,y,z)) for d in (-.012,.012) for y,z in ((-.40,3.37),(.40,3.37),(0,3.68))]; bm.faces.new((q[2],q[1],q[0])); bm.faces.new((q[3],q[4],q[5])); [bm.faces.new((q[a_],q[b_],q[b_+3],q[a_+3])) for a_,b_ in ((0,1),(1,2),(2,0))]
+    kon(bm,'Szczyt szyldu',m_['des'])
     bm=bmesh.new(); [deska(bm,(0,-.02,1.98+.262*i),(w-.04-.03*(i%2),.075,.255),None,.012) for i in range(5)]; kon(bm,'Szyld z desek',m_['des']); bm=bmesh.new(); [deska(bm,(s*.98,-.064,2.5),(.07,.012,1.22),None,.004) for s in (-1,1)]; [walec(bm,(s*.98,-.066,z),(s*.98,-.08,z),.018,10) for s in (-1,1) for z in (2.02,2.5,2.98)]; kon(bm,'Okucie szyldu',m_['zel'])
     walce=bmesh.new(); walec(walce,(-.80 if nr else -.80,-.05,2.52),(-.80,-.115,2.52),.40,34); czola(walce); [setattr(f,'material_index',0) for f in walce.faces if len(f.verts)==4]; kon(walce,'Plaster drewna',[bpy.data.materials['polyhaven-bark_brown_01'],przekroj('przekrój jasny',(.70,.50,.29),(.42,.26,.13))])
     if nr: napis('ZADANIE',(-.80,-.118,2.76),ROT,.095,m_['wyp'],.003,ARCH); napis(str(nr),(-.80,-.118,2.46),ROT,.52,m_['wyp'],.004,ANT)
@@ -100,7 +104,7 @@ def drabinka():
     for i in range(4):
         x=48.38+1.8*i; h=.36+.055*i; [bele((x,y,-.05),(x,y,h+.07),.045,.04) for y in (16.92,17.88)]; bele((x,16.82,h),(x,17.98,h),.035,ma=m_['jasny']); [wiazanie((x,y,h),(0,1,0),.045,3) for y in (16.92,17.88)]
 def skakanka():
-    wspolne(52,6,3,'SKAKANKA'); [bele((54.6,y,0),(54.6,y,2.30),.085) for y in (4.6,7.4)]; bele((54.6,4.3,2.18),(54.6,7.7,2.18),.075); bm=bmesh.new(); [deska(bm,(54.6,6,z),(.05,3.0,.22),None,.01) for z in (1.55,1.80)]; kon(bm,'Deska na skakanki',m_['des']); napis('SKAKANKI',(54.570,6,1.80),(math.pi/2,0,-math.pi/2),.185,m_['krem'],.004,ANT)
+    wspolne(52,6,3,'SKAKANKA'); [bele((54.6,y,0),(54.6,y,2.30),.085) for y in (4.6,7.4)]; bele((54.6,4.3,2.18),(54.6,7.7,2.18),.075); bm=bmesh.new(); [deska(bm,(54.6,6,z),(.05,3.0,.22),None,.01) for z in (1.55,1.80)]; kon(bm,'Deska na skakanki',m_['des']); napis('SKAKANKI',(54.570,6,1.80),(math.pi/2,0,-math.pi/2),.19,m_['krem'],.002,ARCH)
     for i in range(6):
         y=4.85+.46*i; bele((54.62,y,1.42),(54.42,y,1.46),.016,ma=m_['jasny']); bm=bmesh.new(); [rura(bm,[(54.47-.02*k,y+(.10+.012*k)*math.sin(a),1.12+(.33+.02*k)*math.cos(a)) for a in np.linspace(0,2*math.pi,33)[:-1]],.0055,6,True) for k in range(3)]; kon(bm,'Skakanka',random.choice((m_['lina'],m_['skz'],m_['skc']))); [bele((54.44,y+s*.05,.86),(54.44,y+s*.07,.70),.013,ma=m_['jasny']) for s in (-1,1)]
     bm=bmesh.new(); ciosana(bm,(49.0,6.0,.27),(.42,2.6,.40),None,.03,.01); kon(bm,'Belka',m_['sied']); [bele((50.2,y,.02),(50.2,y,.13),.30,seg=26,ma=m_['jasny']) for y in (3.6,5.2,6.8,8.4)]
