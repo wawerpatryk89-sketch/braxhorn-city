@@ -150,7 +150,7 @@ class Machines(unittest.TestCase):
 
     def test_editor_edits_go_in_and_out_of_the_real_scripts(self):
         import shutil
-        paths=(m.ARENA2_EDITOR,m.MONTAZ_EDITOR,m.CITY_EDITOR)
+        paths=(m.ARENA2_EDITOR,m.MONTAZ_EDITOR,m.CITY_EDITOR,m.RESCUE_EDITOR,m.BEACH_EDITOR)
         for p in paths:
             (self.project/p).parent.mkdir(parents=True,exist_ok=True)
             shutil.copy(ROOT/'unity-city'/p,self.project/p)
@@ -161,16 +161,25 @@ class Machines(unittest.TestCase):
         arena=fixed[m.ARENA2_EDITOR].decode()
         self.assertNotIn('mesh.name',arena)
         self.assertIn('if(nazwa!=new[]{"Model_Welur","Model_Wino","Model_FotelVIP"}[i])',arena)
-        self.assertEqual({p for p in paths if source[p]!=fixed[p]} - {m.ARENA2_EDITOR},set())
+        self.assertEqual({p for p in paths if source[p]!=fixed[p]},set(paths)-{m.MONTAZ_EDITOR})
+        # The saved city is put right before its first check and before it is written (#139: R01 lay beside his deck).
+        city=fixed[m.CITY_EDITOR].decode()
+        self.assertLess(city.index('BraxPromenadaMontaz.NaprawWieze(scene);'),city.index('            SprawdzPrzeniesienie(scene);'))
+        self.assertIn('tower=BraxPromenadaMontaz.WiezaPion(tower.transform).gameObject;',fixed[m.BEACH_EDITOR].decode())
         m.edit(self.project,m.FIXES)                      # a save that already holds the fix
         self.assertEqual(read(),fixed)
         m.edit(self.project,m.COLLECT)
         inside=read()
         city=inside[m.CITY_EDITOR].decode()
         for check in m.CHECKS:
-            self.assertIn('()=>'+check+');',city)
-        self.assertEqual(city.count('BraxMontazMM.Koniec();'),2)
-        self.assertLess(city.index('BraxMontazMM.Koniec();'),city.index('BraxChampionsPostep.Oznacz("budynki")'))
+            self.assertEqual(city.count('()=>'+check+');'),2,check)
+        body=city.split('static void SprawdzPrzeniesienie(Scene scene)')[1].split('// Sprawdź również starszy zapis')[0]
+        self.assertEqual([x.strip()[:20] for x in body.split('{',1)[1].strip().splitlines()],['BraxMontazMM.Zbierz(']*19)
+        self.assertEqual(city.count('BraxMontazMM.Koniec();'),1)
+        self.assertIn('if(!BraxMontazMM.SaBraki)BraxChampionsPostep.Oznacz("budynki");',city)
+        self.assertLess(city.index('            SprawdzPrzeniesienie(scene);'),city.index('BraxMontazMM.Lista();'))
+        self.assertLess(city.index('BraxMontazMM.Lista();'),city.index('if(!EditorSceneManager.SaveScene(scene))throw new IOException("Scene save failed");'))
+        self.assertIn(m.CITY_BROKEN,inside[m.MONTAZ_EDITOR].decode())
         self.assertIn('Brak(id, powod);',inside[m.MONTAZ_EDITOR].decode())
         with self.assertRaisesRegex(RuntimeError,'unexpected text'):
             m.edit(self.project,m.COLLECT)
@@ -187,6 +196,48 @@ class Machines(unittest.TestCase):
         m.edit(self.project,m.COLLECT)                    # without its mark: never saved as it is
         with self.assertRaisesRegex(RuntimeError,'must not be saved'):
             m.collect(self.project,'city3',install=False)
+
+    def test_a_city_that_fails_its_last_check_is_saved_before_the_build_stops(self):
+        path=self.project/'mistrzowie-postep.json'
+        steps=['fundament','las','MM127 | A2','budynki','hotel T03']
+        def city(broken='',skipped=''):
+            fixture(self.project,True)
+            doc=json.loads(path.read_text())
+            path.write_text(json.dumps(doc|dict(kroki=steps)))
+            (self.project/m.CITY_BROKEN).unlink(missing_ok=True)
+            (self.project/m.SKIPPED).unlink(missing_ok=True)
+            if broken:
+                self.write(m.CITY_BROKEN,broken)
+            if skipped:
+                self.write(m.SKIPPED,skipped)
+        city('Ratownictwo – sprawdź kierunek dyżuru R01\n')
+        with self.assertRaisesRegex(RuntimeError,'city saved, but the build stops here: Ratownictwo'):
+            m.save('city3',self.r)
+        self.assertFalse(m.read_index(self.r.store/'city3.json','city3')['complete'])
+        self.fresh()
+        m.prepare('city4',self.r)                         # the next build goes on from it, nothing has to be placed again
+        self.assertEqual(json.loads(path.read_text())['kroki'],steps)
+        self.assertFalse((self.project/m.CITY_BROKEN).exists())
+        self.assertFalse((self.project/m.SKIPPED).exists())
+        with self.assertRaisesRegex(RuntimeError,'prior state'):
+            shutil.rmtree(self.project); self.r.tmp.joinpath('x').touch(); m.prepare('player',self.r)
+        self.project.mkdir(exist_ok=True)
+        self.fresh()
+        m.prepare('city4',self.r)
+        city('x\n')                                       # no machine after city4: its save would close the way
+        with self.assertRaisesRegex(RuntimeError,'objects missing from the city: x'):
+            m.save('city4',self.r)
+        self.assertNotIn('city4.json',self.r.list())
+        city()
+        m.save('city4',self.r)
+        self.assertTrue(m.read_index(self.r.store/'city4.json','city4')['complete'])
+        # a skipped step is taken off the done ones and is placed again; what no step answers for stays on the list
+        inner='plaża: ognisko: IOException: y'
+        city('',f'las: IOException: x\n{inner}\nPARK — aktywnych obiektów 0/1\n')
+        m.unfinished(self.project,m.skipped(self.project))
+        self.assertFalse(m.verify(self.project,'city2',SOURCE))
+        self.assertEqual(json.loads(path.read_text())['kroki'],['fundament','MM127 | A2','hotel T03'])
+        self.assertEqual((self.project/m.SKIPPED).read_text(encoding='utf-8'),inner+'\n')
 
     def test_saved_city_does_not_prepare_the_import_again(self):
         text=(ROOT/'.github/workflows/mistrzowie-apk.yml').read_text(encoding='utf-8')
@@ -264,7 +315,7 @@ class Machines(unittest.TestCase):
     def test_end_to_end_each_machine_restarts_empty(self):
         source = (ROOT/'unity-city'/m.CITY_EDITOR).read_bytes()
         self.write(m.CITY_EDITOR, source.decode())
-        for path in (m.ARENA2_EDITOR, m.MONTAZ_EDITOR):
+        for path in (m.ARENA2_EDITOR, m.MONTAZ_EDITOR, m.RESCUE_EDITOR, m.BEACH_EDITOR):
             self.write(path, (ROOT/'unity-city'/path).read_text(encoding='utf-8'))
         m.save('import',self.r)
         self.fresh()
@@ -285,7 +336,7 @@ class Machines(unittest.TestCase):
         self.assertFalse(m.read_index(self.r.store/'city.json','city')['complete'])
         self.fresh()
         m.prepare('city2',self.r)
-        self.assertEqual((self.project/m.CITY_EDITOR).read_bytes(), source)
+        self.assertEqual((self.project/m.CITY_EDITOR).read_bytes().replace(b'            BraxPromenadaMontaz.NaprawWieze(scene);\n', b''), source)
         for name in (m.CITY_LIST, m.CITY_OK):
             self.assertFalse((self.project/name).exists())
         fixture(self.project,True)
@@ -471,7 +522,7 @@ class Machines(unittest.TestCase):
         report()
         self.assertEqual(m.skipped(self.project), found)
         with patch.object(m, 'verify', return_value=True), patch.object(m, 'publish') as publish:
-            for stage in ('city3', 'player'):
+            for stage in ('city4', 'player'):
                 with self.assertRaisesRegex(RuntimeError, 'objects missing from the city: dyskoteka PULS'):
                     m.save(stage, self.r)
             publish.assert_not_called()

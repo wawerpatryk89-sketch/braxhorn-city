@@ -38,6 +38,7 @@ public static class BraxWindowsNowosci
         ("Centrum Fitness V5", BraxWindowsFitness.Scena, new[] { BraxWindowsFitness.Nazwa }, 400),
         ("Restauracja Marina z załogą", BraxWindowsRestauracja.Scena, new[] { BraxWindowsRestauracja.Nazwa }, 200),
         ("Samolot z banerem", "", new[] { BraxWindowsSamolot.Nazwa }, 8),
+        ("Życie miasta: mieszkańcy i auta", "", new[] { BraxWindowsZycie.Nazwa }, 150),
     };
     // osoby z obsadą: liczone po skryptach w całym mieście
     public static List<string> Sprawdz()

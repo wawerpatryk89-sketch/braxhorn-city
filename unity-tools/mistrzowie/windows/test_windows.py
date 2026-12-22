@@ -112,7 +112,7 @@ class Reszta(unittest.TestCase):
         repo = Path(__file__).resolve().parents[3]
         def git(*a): return subprocess.run(['git', *a], cwd=repo, check=True, capture_output=True, text=True).stdout.split('\n')
         w_git = set(git('ls-files', 'unity-city/Assets/Windows', 'unity-city/Assets/Editor/Windows', 'unity-city/Prywatne'))
-        for p in ('fitness-v5', 'restauracja-marina-v3', 'samolot'):
+        for p in ('fitness-v5', 'restauracja-marina-v3', 'samolot', 'zycie'):
             k = f'unity-city/Prywatne/braxhorn-windows-{p}-20261222/'
             self.assertIn(k + 'manifest.json', w_git)
             self.assertIn(k + 'part-000.cms', w_git)

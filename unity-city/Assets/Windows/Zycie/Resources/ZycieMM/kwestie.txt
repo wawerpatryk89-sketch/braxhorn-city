@@ -1,0 +1,247 @@
+# KWESTIE, zapisuje unity-tools/mistrzowie/windows/zycie/kwestie.py
+K|hej|mk|93c50141|No cześć.
+K|hej|mk|802dfac8|Dzień dobry.
+K|hej|mk|db2420ca|O, Brax. Miło cię widzieć.
+K|hej|mk|78bd65af|Siema.
+K|hej|mk|6516b54f|Hej, co słychać?
+K|hej|mk|f3edefb0|Widziałem twoją ostatnią walkę.
+K|hej|mk|51c08600|Ładny dzień dzisiaj.
+K|hej|mk|0145ed72|Spieszę się, pogadamy później.
+K|hej_zly|m|7fc30206|Czego chcesz?
+K|hej_zly|m|0a7a5b5c|No, słucham.
+K|hej_zly|m|3de42ac8|Tylko krótko.
+K|hej_zly|m|74b1b7f6|Nie mam czasu na głupoty.
+K|zaczepka|m|17905882|Te, ty! Co się gapisz?
+K|zaczepka|m|2a4d302d|Masz jakiś problem?
+K|zaczepka|m|177d14db|Zgubiłeś się, byczku?
+K|zaczepka|m|b2be8905|To jest nasza dzielnica.
+K|zaczepka|m|6741c7c5|No chodź tu, jak jesteś taki kozak.
+K|zaczepka|m|f5613059|Rogi ci przeszkadzają?
+K|zaczepka|m|fc42c5ad|Patrzcie, jaka gwiazda przyszła.
+K|zaczepka|m|55e85e6b|Przejście kosztuje.
+K|zaczepka|m|d9267a90|Boisz się, co?
+K|zaczepka|m|3b754ca6|Na ringu to każdy mądry.
+K|grozba|m|2b6bcd2a|Zaraz się policzymy.
+K|grozba|m|7e789648|Sam tego chciałeś.
+K|grozba|m|8df76367|No to dawaj.
+K|grozba|m|ddeb81b6|Teraz ci pokażę.
+K|grozba|m|fea03d54|Koniec gadania.
+K|odpuszcza|m|0e527853|Dobra, idź już.
+K|odpuszcza|m|dda7428b|Tym razem ci daruję.
+K|odpuszcza|m|c4952cbb|Jeszcze się spotkamy.
+K|odpuszcza|m|2013ab77|I tyle z ciebie.
+K|przegrany|m|085e27c4|Dobra, dobra. Starczy.
+K|przegrany|m|3526f831|Mocny jesteś, przyznaję.
+K|przegrany|m|e7b25155|Już, koniec. Wygrałeś.
+K|przegrany|m|5306eeb5|Tego się nie spodziewałem.
+K|wygrany|m|a2eff575|I co teraz?
+K|wygrany|m|562879c6|Leż i nie wstawaj.
+K|wygrany|m|59a83a74|Następnym razem uważaj, do kogo mówisz.
+K|dolacza|m|74904356|Masz moje słowo. Idę z tobą.
+K|dolacza|m|56e7334f|Szacunek. Od dzisiaj jesteśmy ekipą.
+K|dolacza|m|090cc00f|Dobra, wchodzę w to.
+K|dolacza|m|7bbe3fb3|Zadzwoń, jak będzie się działo.
+K|jeszcze_nie|m|bd76c2f6|Jeszcze cię nie znam.
+K|jeszcze_nie|m|0a8e1a90|Pogadamy jutro.
+K|jeszcze_nie|m|da8ce94b|Najpierw pokaż, co umiesz.
+K|jeszcze_nie|m|a56189c2|Może innym razem.
+K|ekipa|m|2836d3a3|Jestem za tobą.
+K|ekipa|m|7f28f4f4|Prowadź.
+K|ekipa|m|1c6b4f3b|Dokąd idziemy?
+K|ekipa|m|dc9f119c|Spokojnie, pilnuję pleców.
+K|ustawka|m|b1a5445c|Czterech na czterech. Bez sprzętu.
+K|ustawka|m|75466484|Przyszliście. Szacunek.
+K|ustawka|m|66aab00c|No to lecimy.
+K|ustawka|m|04f40a17|Leżącego nie ruszamy.
+K|bojowe|m|c92763ee|Dawaj!
+K|bojowe|m|7e3f864a|Chodź!
+K|bojowe|m|2c1725e8|Teraz!
+K|bojowe|m|aa1431f5|Na nich!
+K|sparing_tak|mk|b9657279|Dawaj, robimy sparing.
+K|sparing_tak|mk|344d8372|Dobra, pokaż, co masz.
+K|sparing_tak|mk|e1fd7ff2|Rozgrzany? To wchodzimy.
+K|sparing_tak|mk|219c6954|Tylko na serio, bez głaskania.
+K|sparing_nie|mk|01050639|Teraz nie, mam przerwę.
+K|sparing_nie|mk|ea749cd5|Przyjdź, jak będę trenować.
+K|sparing_nie|mk|3407bcaf|Złap mnie na sali.
+K|sparing_koniec|mk|e9396bc8|Dobra robota.
+K|sparing_koniec|mk|a1db0af4|Niezły jesteś.
+K|sparing_koniec|mk|41c299aa|Dzięki, dużo mi to dało.
+K|sparing_koniec|mk|277662b8|Jutro powtórka.
+K|liga|mk|3b4aa9ce|Widzimy się w klatce.
+K|liga|mk|3859d0fc|Dzisiaj wieczorem walka. Przyjdź.
+K|liga|mk|7f6b729b|Mam formę życia.
+K|liga|mk|3c8570ed|W tej lidze nie ma słabych.
+K|ochrona|m|44d9a31f|Spokojnie, tu ma być porządek.
+K|ochrona|m|dd95ab70|Proszę wchodzić po kolei.
+K|ochrona|m|13861fe7|Dzisiaj nie wejdziesz.
+K|ochrona|m|723ecac0|Dobry wieczór, zapraszam.
+K|ochrona|m|7645099c|Koniec imprezy, idziesz do domu.
+K|ochrona|m|23f10704|Rozejść się.
+K|policja|m|f36457fb|Proszę zachować spokój.
+K|policja|m|d9677994|Wszystko w porządku?
+K|policja|m|8164f49a|Miłego dnia.
+K|policja|m|a2a8ba29|Rozchodzimy się, nie ma tu nic do oglądania.
+K|policja_stoj|m|4426f13b|Stój! Policja!
+K|policja_stoj|m|3d0751f2|Nie uciekaj!
+K|policja_stoj|m|a35909ba|Zatrzymaj się!
+K|policja_stoj|m|dd9f5d5a|Ręce na widoku!
+K|policja_mam|m|e5573518|Mam cię. Jesteś zatrzymany.
+K|policja_mam|m|e2a3fc32|Koniec biegania. Idziesz z nami.
+K|policja_uciekl|m|1715f666|Uciekł nam.
+K|policja_uciekl|m|8b9e44cd|Zgubiliśmy go. Wracamy.
+K|areszt|m|b43118f3|Posiedzisz i ochłoniesz.
+K|areszt|m|eb8b1cff|Jesteś wolny. Nie chcę cię tu więcej widzieć.
+K|swiadek|mk|a792ff5f|Halo, policja? Biją się tutaj!
+K|swiadek|mk|e99ce0c6|Proszę szybko przyjechać, jest bójka.
+K|swiadek|mk|871bc52f|Dzwonię na policję!
+K|swiadek|mk|cd9940bf|Policja? Tu jest jakaś ustawka.
+K|w_nogi|m|dda20d81|Policja! W nogi!
+K|w_nogi|m|6af85a38|Spadamy, jadą!
+K|w_nogi|m|c7077ccf|Uciekaj, radiowóz!
+K|ranczo|mk|7dd2b2d1|Konie nakarmione, można odpocząć.
+K|ranczo|mk|8fbb7583|Na ranczu zawsze jest robota.
+K|ranczo|mk|9e5a7c0c|Wpadnij do nas na ranczo.
+K|bilety|m|5a513707|Bilety na dzisiejszą galę!
+K|bilety|m|f3948e89|Trzy walki dziennie, kto nie był, niech żałuje!
+K|bilety|m|bb3d0f44|Ostatnie miejsca przy klatce!
+K|byki|mk|2ac47399|Zaraz zaczyna się pokaz byków!
+K|byki|mk|b6410896|Chodź bliżej, będzie lepiej widać.
+K|byki|mk|fcacce16|Ale wielki!
+K|byki|mk|5b1066d8|Codziennie przychodzę i dalej robi wrażenie.
+K|obsluga|mk|1b776e34|Dzień dobry, w czym mogę pomóc?
+K|obsluga|mk|25a10e4b|Zapraszam, proszę się rozejrzeć.
+K|obsluga|mk|4d53d219|Już do pana podchodzę.
+K|obsluga|mk|8164f49a|Miłego dnia.
+K|kelner|m|cb0d8542|Dobry wieczór, stolik czeka.
+K|kelner|m|02cd4412|Polecam dzisiaj rybę.
+K|kelner|m|67bf78c7|Zaraz przyniosę kartę.
+K|bar|mk|bf28ecf0|Co podać?
+K|bar|mk|d4531dc0|Dla ciebie to samo co zwykle?
+K|bar|mk|ad27134c|Na zdrowie.
+K|lekarz|mk|8c5f5383|Proszę usiąść, zaraz zbadam.
+K|lekarz|mk|9fcf260e|Trzeba trochę odpocząć.
+K|lekarz|mk|861fcd25|Następny, proszę.
+K|salon|mk|d7b914a5|Ten model ma sześćset koni.
+K|salon|mk|87137b9f|Zapraszam na jazdę próbną.
+K|salon|mk|73c6bfd9|Lakier na zamówienie, skóra też.
+K|trener|m|e0044fdc|Ręce wyżej!
+K|trener|m|60478912|Pracuj na nogach.
+K|trener|m|7c7f3f26|Oddychaj!
+K|trener|m|20b17547|Jeszcze jedna runda.
+K|trener|m|437ebdc4|Dobrze, właśnie tak.
+K|plaza|mk|8202551d|Woda jest super.
+K|plaza|mk|02b50bf5|Podaj krem.
+K|plaza|mk|1d5fb983|Ale dzisiaj grzeje.
+K|plaza|mk|7afdddc8|Kto idzie pływać?
+K|plaza|mk|8a2d41b4|Zostajemy do wieczora.
+K|siatka|mk|8c9ae708|Moja!
+K|siatka|mk|c56c8553|Dobra!
+K|siatka|mk|42d57d69|Podaj!
+K|siatka|mk|2f0f878c|Mam!
+K|siatka|mk|82ae50e6|Aut!
+K|siatka|mk|bce85114|Piękna piłka!
+K|dj|mk|f0afeea4|Głośniej!
+K|dj|mk|e76fdbb9|Uwielbiam ten numer.
+K|dj|mk|c9a6de13|Chodź tańczyć!
+K|dj|mk|ef587ba6|Ale jest klimat.
+K|pijany|m|c8b53f6a|Ja jestem zupełnie trzeźwy.
+K|pijany|m|4374bb9d|Gdzie ja zaparkowałem?
+K|pijany|m|53cabb51|Kocham was wszystkich.
+K|pijany|m|14f89a31|Jeszcze jeden i idę.
+K|kibic|mk|25db4cfb|Dawaj, dawaj!
+K|kibic|mk|7a0e5bae|Brawo!
+K|kibic|mk|b5f3c808|Kończ go!
+K|kibic|mk|2e17656f|Jeszcze, jeszcze!
+K|kibic|mk|9f7101f2|Ale cios!
+K|kibic|mk|47f591c0|Brax! Brax! Brax!
+K|strach|mk|a9c2d56d|Co ty robisz?
+K|strach|mk|c70d72a1|Zostaw mnie!
+K|strach|mk|14e476ac|Pomocy!
+K|strach|mk|a4a020ab|Zwariowałeś?
+K|taxi|m|4e259780|Dokąd jedziemy?
+K|taxi|m|1ffaf5c7|Zapraszam do środka.
+K|taxi|m|36acf630|Jesteśmy na miejscu.
+K|taxi|m|460583eb|Szybko dojedziemy, dzisiaj luźno.
+K|telefon|mk|c06233cf|Tak, już idę.
+K|telefon|mk|dc5b1088|Nie, jeszcze nie jadłem.
+K|telefon|mk|b5018bd4|Dobrze, to do wieczora.
+K|telefon|mk|44cf893a|Zadzwonię za godzinę.
+K|telefon|mk|1ea3e07e|Co ty mówisz? Naprawdę?
+K|nyxa|k|466f33b2|No, jesteś wreszcie.
+K|nyxa|k|0f45109a|Idę na trening, idziesz ze mną?
+K|nyxa|k|0b20b929|Kolacja o ósmej, pamiętaj.
+K|nyxa|k|f032f3b2|Uważaj na siebie, Brax.
+K|nyxa|k|b9acd3b5|Dzisiaj ty gotujesz.
+R|0|d8fb2c23|Idziesz dzisiaj na walki?
+R|0|f92982b6|Pewnie. Krov ma walczyć.
+R|0|d9c7dc02|On jest nie do zatrzymania.
+R|0|20bd9771|Zobaczymy. Brax też jest w formie.
+R|1|00e73716|Byłeś już w nowej siłowni?
+R|1|107e3a75|Tak, wczoraj. Sprzęt jest pierwsza klasa.
+R|1|1fc48473|I ile kosztuje karnet?
+R|1|3cab996a|Warto. Trenują tam zawodnicy z ligi.
+R|2|4b3d9ed2|Widziałeś ten samolot nad miastem?
+R|2|06840622|Ten z banerem? Widziałem.
+R|2|6ebb73f6|Ktoś musi ją bardzo kochać.
+R|2|e4efa148|Też bym tak chciała.
+R|3|168d32d9|Wczoraj pod dyskoteką znowu była awantura.
+R|3|460b3de4|Kto tym razem?
+R|3|c9cf55aa|Ci sami co zawsze. Ochrona ich pogoniła.
+R|3|d04b0a8e|Lepiej omijać to miejsce po północy.
+R|4|3b0e4fff|Jadłeś w tej restauracji przy porcie?
+R|4|2aa5fa1d|W Marinie? Ryba była świetna.
+R|4|c3c08c29|To zarezerwuję stolik na jutro.
+R|4|1ec9e68a|Weź taras, jest widok na morze.
+R|5|6f51d5a4|Kupuję nowy samochód.
+R|5|3949f733|Znowu? Dopiero co miałeś nowy.
+R|5|35927b0d|Ale ten ma sześćset koni.
+R|5|d8bae04f|I gdzie ty nim pojedziesz, na plażę?
+R|6|98ddc0ea|Gdzie teraz mieszkasz?
+R|6|06dba11e|W apartamentowcu, dziesiąte piętro.
+R|6|080e9a9d|Ładny widok pewnie.
+R|6|1562ddb0|Najlepszy w mieście.
+R|7|65c61ab9|Znowu przegrałem w kasynie.
+R|7|253d5cf4|Mówiłem ci, nie graj na automatach.
+R|7|a1de070f|Jeszcze się odegram.
+R|7|70074991|Każdy tak mówi.
+R|8|6db81dec|Jak tam w pracy?
+R|8|2d7e33b5|Dużo roboty, ale nie narzekam.
+R|8|e9e4a3e2|To chodź wieczorem na promenadę.
+R|8|505d380a|Dobra, będę o siódmej.
+R|9|890c8c2a|Podobno w lesie przy dworcu się biją.
+R|9|fd24a601|Ustawki. Lepiej tam nie chodzić.
+R|9|aafd6375|Policja nic nie robi?
+R|9|6c5eb97e|Zanim przyjadą, nikogo już nie ma.
+R|10|3f62619b|Ale dzisiaj ciepło.
+R|10|872a6a5b|Idealnie na plażę.
+R|10|a72a50b1|DJ gra od rana.
+R|10|44ab3d23|To bierz ręcznik i idziemy.
+R|11|c8bf8754|Kto według ciebie wygra ligę?
+R|11|929c23c8|Stawiam na Goryla.
+R|11|5e5e068a|Za wolny. Vexa go wypunktuje.
+R|11|058f496b|Zakład?
+R|12|fd6d6d83|Zgubiłam klucze do mieszkania.
+R|12|d8e1371a|Znowu? Zapytaj w recepcji.
+R|12|328bab86|Już pytałam, nie ma.
+R|12|f445d4e6|To zostały u mnie, wczoraj leżały na stole.
+R|13|727587ff|Autobus znowu stał w korku.
+R|13|7caf5016|Weź taksówkę, szybciej będzie.
+R|13|bb19152d|Heniek jeździ jak wariat.
+R|13|12856642|Ale zawsze dojeżdża.
+R|14|65655d46|Pływałeś dzisiaj?
+R|14|bd5f2ef9|Rano, przed śniadaniem.
+R|14|e51711f1|Zimna była?
+R|14|691184c2|Tylko na początku.
+R|15|a3cb303a|Moja córka chce trenować boks.
+R|15|be53f8e2|To dobrze. Zapisz ją do Mazura.
+R|15|34457b76|On nie jest za surowy?
+R|15|c05e0ff7|Surowy, ale dobry.
+R|16|d4377e7b|Wiesz, że Brax i Nyxa mieszkają razem?
+R|16|41ca66eb|Wszyscy to wiedzą.
+R|16|31ab4f25|Ładna z nich para.
+R|16|334562f4|Tylko nikt im tego nie powie w twarz.
+R|17|8de4e488|Idziemy potem na lody?
+R|17|e39af958|Dopiero co jadłeś obiad.
+R|17|7cdac43e|Na lody zawsze jest miejsce.
+R|17|00a1dd82|Dobra, ale ty stawiasz.

@@ -707,10 +707,14 @@ def city_check(project, install):
 #  name with the model's own, which stopped #138. The source file gets the same change with the next change of the game;
 #  there the text is already new and nothing is done.
 #  COLLECT is taken out before a save. A hard object that failed twice (BraxMontazMM.Jeden, its half already removed) no
-#  longer hides the ones after it: the city goes on, the step stays undone, and the build still fails at the end of the
-#  buildings with every missing object by name. The same for the checks of the reopened scene.
+#  longer hides the ones after it: the city goes on, the step stays undone and the build still stops with every missing
+#  object by name. The same for the checks at the end of the city and of the reopened scene.
+#  #139 stood complete and its two hours were lost to one of those checks, so save() now keeps such a city (as unfinished)
+#  before it stops the build: the next one goes on from it.
 ARENA2_EDITOR = Path('Assets/Editor/Mistrzowie/BraxArena2Blender.cs')
 MONTAZ_EDITOR = Path('Assets/Editor/Mistrzowie/BraxMontazMM.cs')
+RESCUE_EDITOR = Path('Assets/Editor/Mistrzowie/BraxPromenadaRatownictwo.cs')
+BEACH_EDITOR = Path('Assets/Editor/Mistrzowie/BraxChampionsBeachFurnishings.cs')
 FIXES = [
     (ARENA2_EDITOR, '''Material[] paleta, int nr, out Material[] materialy)
     {
@@ -724,17 +728,73 @@ FIXES = [
     (ARENA2_EDITOR, 'var mesh=Czytaj(r,paleta,i,out var mats);', 'var mesh=Czytaj(r,paleta,i,out string nazwa,out var mats);'),
     (ARENA2_EDITOR, 'if(mesh.name!=new[]{"Model_Welur"', 'if(nazwa!=new[]{"Model_Welur"'),
     (ARENA2_EDITOR, 'var go=Nowy(t,mesh.name).gameObject;', 'var go=Nowy(t,nazwa).gameObject;'),
+    # #139: the lifeguard R01 lay 1.5 m off his deck. A new city gets the upright tower, a saved one is put right in place.
+    (RESCUE_EDITOR, '''    public static void Ratownictwo(Transform city,Transform wieza)
+    {
+''', '''    // lifeguard_tower.glb ma jeden korzeń obrócony o 90° wokół X, a glTFast oddaje go jako korzeń modelu. TransformPoint
+    // liczył więc fotel R01 i schody w przewróconych osiach. Prosty rodzic w tym samym miejscu i skali, wieża się nie rusza.
+    internal static Transform WiezaPion(Transform wieza)
+    {
+        if(Vector3.Dot(wieza.up,Vector3.up)>.999f)return wieza;
+        var t=new GameObject(wieza.name).transform;
+        t.SetParent(wieza.parent,false);
+        t.SetPositionAndRotation(wieza.position,Quaternion.identity);
+        t.localScale=wieza.localScale;
+        wieza.SetParent(t,true);
+        return t;
+    }
+    // Miasto zapisane przed tą poprawką: przestawia samo stanowisko R01 i dokłada kolizje schodów. Drugi raz nic nie robi.
+    internal static void NaprawWieze(UnityEngine.SceneManagement.Scene scena)
+    {
+        var roots=scena.GetRootGameObjects();
+        foreach(var s in roots.SelectMany(o=>o.GetComponentsInChildren<BraxStanowisko>(true)).Where(s=>s.wieza).ToArray())
+        {
+            var stara=s.wieza;
+            var nowa=WiezaPion(stara);
+            if(nowa==stara)continue;
+            foreach(var a in roots.SelectMany(o=>o.GetComponentsInChildren<BraxAkcjaWodna>(true)))
+                if(a.wieza==stara)a.wieza=nowa;
+            s.wieza=nowa;
+            s.Montuj();
+            var kol=roots.SelectMany(o=>o.GetComponentsInChildren<Transform>(true))
+                .FirstOrDefault(t=>t.name=="R1 original lifeguard entrance and stair collisions");
+            int n=kol && kol.childCount==0?BraxNabrzezeRatownik.Wejscie(nowa.gameObject,kol,out _):0;
+            Debug.Log("MM_RATOWNICTWO wieża R01 w pionie, kolizje schodów "+n);
+        }
+    }
+    public static void Ratownictwo(Transform city,Transform wieza)
+    {
+'''),
+    (BEACH_EDITOR, '''        if(!tower)throw new InvalidOperationException("Cannot import original existing R1 lifeguard tower");
+''', '''        if(!tower)throw new InvalidOperationException("Cannot import original existing R1 lifeguard tower");
+        tower=BraxPromenadaMontaz.WiezaPion(tower.transform).gameObject;
+'''),
+    (CITY_EDITOR, '''            SprawdzPrzeniesienie(scene);
+            if(!EditorSceneManager.SaveScene(scene))''', '''            BraxPromenadaMontaz.NaprawWieze(scene);
+            SprawdzPrzeniesienie(scene);
+            if(!EditorSceneManager.SaveScene(scene))'''),
 ]
 CHECKS = ['BraxChampionsWilleDzialki.SprawdzPoWczytaniu(scene)', 'BraxMontazMM.Sprawdz(scene)', 'BraxOdbiorV7.SprawdzZapis(scene)',
           'BraxSluzbyMM.Sprawdz(scene,false)', 'BraxSluzbyMM.Sprawdz(scene,true)', 'BraxParkingH4.Sprawdz(scene)',
           'BraxPromenada12Montaz.Sprawdz(scene)', 'BraxNabrzezeMM127.Sprawdz(scene)', 'BraxChampionsAquapark.SprawdzV10(scene)',
           'BraxBiuraMM127.Sprawdz(scene)', 'BraxBarFala.Sprawdz(scene)', 'BraxZalogaMM127.Sprawdz(scene)',
           'BraxPromenadaMontaz.SprawdzGlosLuki(scene)', 'BraxPromenadaMontaz.SprawdzRatownikow(scene)']
+CHECKS_CITY = CHECKS + ['BraxChampionsZOsiedla.SprawdzOsiedle(scene)', 'BraxChampionsWille.SprawdzKonsole(scene)',
+                        'KontrolaJakosci(() => BraxSalonKolekcja.Sprawdz(scene))',
+                        'BraxChampionsLasKladow.SprawdzMaterial(scene)', 'SprawdzPortITor(scene)']
+
+
+def calls(names, indent, collected=False):
+    return ''.join(indent+(f'BraxMontazMM.Zbierz("{c.split("(")[0]}",()=>{c});' if collected else c+';')+'\n' for c in names)
+
+
+CITY_BROKEN = 'mm-braki.txt'               # written by Lista() below, read by save(); like the mark never in a save
 COLLECT = [
     (MONTAZ_EDITOR, '''    internal static GameObject Jeden(string id, Action wstaw)
     {
-''', '''    static readonly List<string> braki = new List<string>();
-    static void Brak(string id, string powod) { braki.Add(id); Debug.LogError("BRAX_MM_BLAD " + powod); }
+''', '''    static readonly List<string> braki = new List<string>(), powody = new List<string>();
+    internal static bool SaBraki => braki.Count > 0;
+    static void Brak(string id, string powod) { braki.Add(id); powody.Add(powod); Debug.LogError("BRAX_MM_BLAD " + powod); }
     internal static void Zbierz(string co, Action kontrola)
     {
         try { kontrola(); }
@@ -742,7 +802,11 @@ COLLECT = [
     }
     internal static void Koniec()
     {
-        if (braki.Count > 0) throw new InvalidDataException("BRAX_MM_BLAD " + braki.Count + " | " + string.Join(" | ", braki));
+        if (SaBraki) throw new InvalidDataException("BRAX_MM_BLAD " + braki.Count + " | " + string.Join(" | ", braki));
+    }
+    internal static void Lista()
+    {
+        if (SaBraki) File.WriteAllLines("mm-braki.txt", powody.Select(p => p.Replace('\\r', ' ').Replace('\\n', ' ')));
     }
 
     internal static GameObject Jeden(string id, Action wstaw)
@@ -762,12 +826,19 @@ COLLECT = [
         var wynik''', '''        }, true); }
         catch (InvalidDataException) when (braki.Contains(id) && id != T11) { return null; }
         var wynik'''),
-    (CITY_EDITOR, '''                report.buildingExteriors=BraxChampionsBuildings.Generate();
-''', '''                report.buildingExteriors=BraxChampionsBuildings.Generate();
-                BraxMontazMM.Koniec();
+    (CITY_EDITOR, '''                BraxChampionsPostep.Oznacz("budynki");
+''', '''                if(!BraxMontazMM.SaBraki)BraxChampionsPostep.Oznacz("budynki");
 '''),
-    (CITY_EDITOR, ''.join(f'            {c};\n' for c in CHECKS),
-     ''.join(f'            BraxMontazMM.Zbierz("{c.split("(")[0]}",()=>{c});\n' for c in CHECKS)+'            BraxMontazMM.Koniec();\n'),
+    (CITY_EDITOR, '''            SprawdzPrzeniesienie(scene);
+            if(!EditorSceneManager.SaveScene(scene))''', '''            SprawdzPrzeniesienie(scene);
+            BraxMontazMM.Lista();
+            if(!EditorSceneManager.SaveScene(scene))'''),
+    (CITY_EDITOR, '''    static void SprawdzPrzeniesienie(Scene scene)
+    {
+'''+calls(CHECKS_CITY, ' '*8), '''    static void SprawdzPrzeniesienie(Scene scene)
+    {
+'''+calls(CHECKS_CITY, ' '*8, True)),
+    (CITY_EDITOR, calls(CHECKS, ' '*12), calls(CHECKS, ' '*12, True)+'            BraxMontazMM.Koniec();\n'),
 ]
 
 
@@ -856,19 +927,52 @@ def skipped(root, report=Path('build/QualityReview/quality-review.json')):
     return found
 
 
+def unfinished(root, missing):
+    """A city that stands but failed its checks: saved as the memory guard would have left it, skipped steps to do again."""
+    from ci_checkpoint import COMPLETE, PARTIAL
+    part, steps = root/'mistrzowie-czesc-1.json', root/'mistrzowie-postep.json'
+    doc = json.loads(part.read_text(encoding='utf-8-sig'))
+    require(doc['raport'].count(COMPLETE) == 1, 'unexpected city report')
+    doc.update(niedokonczona=True, raport=doc['raport'].replace(COMPLETE, PARTIAL))
+    part.write_text(json.dumps(doc, ensure_ascii=False, indent=4), encoding='utf-8')
+    doc = json.loads(steps.read_text(encoding='utf-8-sig'))
+    again = [k for k in doc['kroki'] if any(m == k or m.startswith(k+':') for m in missing)]
+    doc.update(czesc1Gotowa=False, kroki=[k for k in doc['kroki'] if k not in again and not (again and k == 'budynki')])
+    steps.write_text(json.dumps(doc, ensure_ascii=False, indent=4), encoding='utf-8')
+    # The rest stays on the list: a piece inside a step that is done would otherwise be forgotten.
+    left = [m for m in missing if not any(m == k or m.startswith(k+':') for k in again) and not m.endswith('aktywnych obiektów 0/1')]
+    (root/SKIPPED).unlink(missing_ok=True)
+    if left:
+        (root/SKIPPED).write_text('\n'.join(left)+'\n', encoding='utf-8')
+    print('BRAX_MM_UNFINISHED', len(missing), 'again', again, flush=True)
+
+
 def save(stage,remote):
     if stage == 'city' and any((PROJECT / name).exists() for name in (CITY_EDITOR, CITY_LIST, CITY_OK, 'mistrzowie-ci.txt')):
         city_check(PROJECT, install=False)
     collect(PROJECT, stage, install=False)
+    listing = PROJECT/CITY_BROKEN
+    broken = listing.read_text(encoding='utf-8').splitlines() if listing.is_file() else []
+    listing.unlink(missing_ok=True)
     complete=verify(PROJECT,stage,identity()['source'])
     if stage=='world':
         require(Path('build/Android/etap-1.txt').is_file(), 'missing stop before export')
     if stage.startswith('city') or stage=='player':
         missing = skipped(PROJECT)
         # An unfinished city is saved with its list; the machine that finishes it reports everything at once.
-        require(not (complete and missing), 'objects missing from the city: '+' | '.join(missing))
+        broken = broken+missing if complete else []
+        # Nothing follows city4: its own save would close the way for the repair, and city3 holds the same buildings.
+        require(not broken or stage in ('city','city2','city3'), 'objects missing from the city: '+' | '.join(broken))
+        if broken:
+            unfinished(PROJECT, missing)
+            complete = verify(PROJECT,stage,identity()['source'])
+            require(not complete, 'unfinished city still marked complete')
     publish(remote,PROJECT,stage,complete)
     out('complete',str(complete).lower())
+    if stage.startswith('city') and broken:
+        for text in broken:
+            print('::error::BRAX_MM_BLAD '+text[:600], flush=True)
+        raise RuntimeError('city saved, but the build stops here: '+' | '.join(broken)[:2000])
     if stage=='city4':
         require(complete,'part 1 still partial, preserved for continuation')
 

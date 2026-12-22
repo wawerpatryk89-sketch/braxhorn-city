@@ -20,7 +20,7 @@ from install_owner_media import PACKS, open_pack, sha256  # noqa: E402
 
 WZOR = 'braxhorn-mistrzowie-falabar-20261221'      # stąd certyfikat odbiorcy i jego zaszyfrowany klucz (te same we wszystkich paczkach)
 CZESC = 45 * 1024 * 1024
-ROZSZERZENIA = {'.glb', '.json', '.jpg', '.jpeg', '.png', '.wav', '.ogg', '.mp3', '.bytes'}
+ROZSZERZENIA = {'.glb', '.json', '.jpg', '.jpeg', '.png', '.wav', '.ogg', '.mp3', '.bytes', '.fbx'}
 
 
 def meta(sciezka):

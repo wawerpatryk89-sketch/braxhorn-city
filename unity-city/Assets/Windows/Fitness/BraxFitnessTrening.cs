@@ -30,6 +30,8 @@ public sealed class BraxFitnessTrening : MonoBehaviour, IBraxInterakcja
     };
 
     public H4Fitness sprzet;
+    /// <summary>Brax właśnie ćwiczy na sprzęcie (zadanie ligi)</summary>
+    public static bool Cwiczy => Time.time < cwiczyDo; static float cwiczyDo;
     BraxGymPlayer gracz; BraxSeat miejsce; H4Driver st; R rodzaj; float t0, nast; H4Driver bliski; bool trwa;
     int powt; string napis = ""; int napisKlucz = -1; GUIStyle styl; float skala = 1f, biodraNad = 1.25f;
     Transform hips, spine, chest, head, lUp, lLeg, lFoot, rUp, rLeg, rFoot, lArm, lFore, lHand, rArm, rFore, rHand;
@@ -117,7 +119,7 @@ public sealed class BraxFitnessTrening : MonoBehaviour, IBraxInterakcja
 
     void LateUpdate()
     {
-        if (!trwa) return;
+        if (!trwa) return; cwiczyDo = Time.time + .3f;
         if (!gracz || gracz.seat != miejsce || st == null || !st.Root) { Koniec(); return; }
         float k = skala, t = (Time.time - t0) / rodzaj.okres, faza = Mathf.Repeat(t, 1f), p = .5f - .5f * Mathf.Cos(t * Mathf.PI * 2f);
         string kind = st.Spec.kind; powt = Mathf.FloorToInt(t);

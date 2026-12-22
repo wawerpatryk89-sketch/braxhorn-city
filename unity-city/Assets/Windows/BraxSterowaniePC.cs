@@ -34,9 +34,13 @@ public sealed partial class BraxTouchControls
             if (start || (esc || wstecz) && menu.Wstecz()) Pauza(false);
             return;
         }
+        // życie miasta: mapa i dziennik, panel wyboru, walka
+        if (BraxMapaMM.Otwarta) { Stoj(); BraxMapaMM.Klawisze(); return; }
+        if (BraxWyborMM.Klawisze()) { Stoj(); return; }
         if (esc || start) { Stoj(); Pauza(true); return; }
         if (podpowiedzPC < 0f) podpowiedzPC = Time.unscaledTime + 14f;
-        if (Input.GetKeyDown(KeyCode.M) || BraxPad.Wcisnal(BraxPad.P.Wstecz)) { Stoj(); OtworzEkran(BraxMenuGry.Ekran.Mapa); return; }
+        if (Input.GetKeyDown(KeyCode.M) || BraxPad.Wcisnal(BraxPad.P.Wstecz)) { Stoj(); if (!BraxMapaMM.Otworz(0)) OtworzEkran(BraxMenuGry.Ekran.Mapa); return; }
+        if (!BraxWalkaMM.Aktywna && Input.GetKeyDown(KeyCode.J) && !BraxChampionsKlad.Jedzie && BraxMapaMM.Otworz(1)) { Stoj(); return; }
         bool kursor = BraxPC.KursorWolny, pasazer = Pasazer;
         if (kursor && Input.GetMouseButtonDown(0) && W(Input.mousePosition, cMenu, rMenu * 1.6f)) { Stoj(); Pauza(true); return; }
         if (PlanWidoczny && (Input.GetKeyDown(KeyCode.P) || BraxPad.Wcisnal(BraxPad.P.Y) || kursor && Input.GetMouseButtonDown(0) && planG.Contains(G(Input.mousePosition))))
@@ -45,6 +49,9 @@ public sealed partial class BraxTouchControls
             if (rejs && rejs == planStatku) { Stoj(); rejs.OtworzPlan(); return; }
         }
         Kamera();
+        if (BraxWalkaMM.GraczLezy) { Stoj(); return; }
+        if (BraxWalkaMM.Aktywna) { Walka(kursor); return; }
+        if (BraxWyborMM.Otwarty != null && BraxPC.Pad) { Stoj(); return; }      // na padzie krzyżak i A wybierają odpowiedź
         Ruch(pasazer, kursor);
         if (pasazer) return;
         // E w helikopterze podnosi maszynę (tak liczy ją jej skrypt), wysiada się F; poza nim obie działają tak samo
@@ -64,6 +71,16 @@ public sealed partial class BraxTouchControls
     }
     int kupon = -9; bool spust;
 
+    // walka: lewy przycisk / RT ręce, prawy / B nogi, Q albo CTRL / LT garda, SPACJA / A unik
+    void Walka(bool kursor)
+    {
+        Stoj(); var v = new Vector2(Osk(KeyCode.A, KeyCode.LeftArrow, KeyCode.D, KeyCode.RightArrow), Osk(KeyCode.S, KeyCode.DownArrow, KeyCode.W, KeyCode.UpArrow)); if (v == Vector2.zero && BraxPad.Jest) v = BraxPad.L;
+        bool rt = BraxPad.RT > .5f, cios = !kursor && Input.GetMouseButtonDown(0) || rt && !spust, kop = !kursor && Input.GetMouseButtonDown(1) || BraxPad.Wcisnal(BraxPad.P.B); spust = rt;
+        BraxWalkaMM.Jest.Wejscie(Vector2.ClampMagnitude(v, 1f), cios, kop, Input.GetKey(KeyCode.Q) || Input.GetKey(KeyCode.LeftControl) || BraxPad.LT > .4f, Input.GetKeyDown(KeyCode.Space) || BraxPad.Wcisnal(BraxPad.P.A));
+        if (podpowiedzPC < Time.unscaledTime && !walkaOpisana) { walkaOpisana = true; podpowiedzPC = Time.unscaledTime + 9f; }
+    }
+    bool walkaOpisana;
+
     void Stoj() { Stop(); nastRuch = 0f; }
 
     void Kamera()
@@ -72,13 +89,14 @@ public sealed partial class BraxTouchControls
         if (!BraxPC.KursorWolny)
         {
             var d = Input.mousePositionDelta;
+            if (Mathf.Abs(d.x) + Mathf.Abs(d.y) > 2f) BraxPC.OstatniObrot = Time.unscaledTime;
             if (d.x != 0f || d.y != 0f) player.LookDelta(d.x * .085f * c, -d.y * .07f * c);
             // myszka prowadzi widok sama; „kamera za plecami” wraca tylko w pojeździe i na padzie
             else if (!BraxPC.Pad && !Pojazd) player.LookDelta(0f, 0f);
         }
         var g = BraxPad.R;
         if (g == Vector2.zero || BraxPC.KursorWolny) return;
-        float m = g.magnitude; g *= m;                          // kwadrat wychylenia: dokładnie przy małym, szybko przy pełnym
+        BraxPC.OstatniObrot = Time.unscaledTime; float m = g.magnitude; g *= m;                          // kwadrat wychylenia: dokładnie przy małym, szybko przy pełnym
         player.LookDelta(g.x * 190f * dt * c, -g.y * 125f * dt * c);
     }
 
@@ -116,7 +134,7 @@ public sealed partial class BraxTouchControls
 
     string Legenda()
     {
-        int tryb = Helikopter ? 3 : player.championsCar ? 1 : player.vessel || player.rivaRide ? 2 : player.Swimming ? 4 : 0;
+        int tryb = BraxWalkaMM.Aktywna ? 5 : Helikopter ? 3 : player.championsCar ? 1 : player.vessel || player.rivaRide ? 2 : player.Swimming ? 4 : 0;
         int klucz = tryb * 16 + (BraxPC.Pad ? 2 + 4 * (int)BraxPad.Rodzaj : 0) + (En ? 1 : 0);
         if (klucz == legendaKlucz) return legenda;
         legendaKlucz = klucz;
@@ -124,14 +142,16 @@ public sealed partial class BraxTouchControls
             legenda = BraxPad.Podpisz(tryb == 1 ? (En ? "{RT} gas  ·  {LT} brake  ·  {A} handbrake  ·  {X} get out" : "{RT} gaz  ·  {LT} hamulec  ·  {A} ręczny  ·  {X} wysiądź")
                 : tryb == 2 ? (En ? "{RT} throttle  ·  {LT} reverse  ·  {A} brake  ·  {X} get off" : "{RT} gaz  ·  {LT} wstecz  ·  {A} hamuj  ·  {X} zejdź")
                 : tryb == 3 ? (En ? "{RT} up  ·  {LT} down  ·  left stick fly  ·  {X} get out" : "{RT} w górę  ·  {LT} w dół  ·  lewa gałka lot  ·  {X} wysiądź")
+                : tryb == 5 ? (En ? "{RT} punches  ·  {B} kicks  ·  {LT} guard  ·  {A} dodge" : "{RT} ręce  ·  {B} nogi  ·  {LT} garda  ·  {A} unik")
                 : tryb == 4 ? (En ? "{RT} fast  ·  {B} slow  ·  {LT} dive" : "{RT} szybko  ·  {B} wolno  ·  {LT} nurkuj")
                 : (En ? "sticks move / camera  ·  {A} jump  ·  {X} action  ·  {RT} punch  ·  {B} kick  ·  {WSTECZ} map  ·  {START} menu" : "gałki ruch / kamera  ·  {A} skok  ·  {X} akcja  ·  {RT} cios  ·  {B} kop  ·  {WSTECZ} mapa  ·  {START} menu"));
         else
             legenda = tryb == 1 ? (En ? "W gas  ·  S brake  ·  SPACE handbrake  ·  E get out" : "W gaz  ·  S hamulec  ·  SPACJA ręczny  ·  E wysiądź")
                 : tryb == 2 ? (En ? "W throttle  ·  S reverse  ·  SPACE brake  ·  E get off" : "W gaz  ·  S wstecz  ·  SPACJA hamuj  ·  E zejdź")
                 : tryb == 3 ? (En ? "E up  ·  Q down  ·  WASD fly  ·  F get out" : "E w górę  ·  Q w dół  ·  WASD lot  ·  F wysiądź")
+                : tryb == 5 ? (En ? "left click punches  ·  right click kicks  ·  Q guard  ·  SPACE dodge" : "lewy przycisk ręce  ·  prawy nogi  ·  Q garda  ·  SPACJA unik")
                 : tryb == 4 ? (En ? "left click fast  ·  right click slow  ·  C dive" : "lewy przycisk szybko  ·  prawy wolno  ·  C nurkuj")
-                : (En ? "WASD move  ·  SHIFT run  ·  mouse camera / punch / kick  ·  SPACE jump  ·  E action  ·  M map  ·  ALT cursor  ·  ESC menu" : "WASD ruch  ·  SHIFT bieg  ·  myszka kamera / cios / kop  ·  SPACJA skok  ·  E akcja  ·  M mapa  ·  ALT kursor  ·  ESC menu");
+                : (En ? "WASD move  ·  SHIFT run  ·  mouse camera / punch / kick  ·  SPACE jump  ·  E action / talk  ·  M map  ·  J league  ·  T taxi  ·  ALT cursor  ·  ESC menu" : "WASD ruch  ·  SHIFT bieg  ·  myszka kamera / cios / kop  ·  SPACJA skok  ·  E akcja / rozmowa  ·  M mapa  ·  J liga  ·  T taxi  ·  ALT kursor  ·  ESC menu");
         podpowiedzPC = Time.unscaledTime + (tryb == 0 ? 8f : 10f);
         return legenda;
     }

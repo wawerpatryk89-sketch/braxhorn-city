@@ -14,6 +14,8 @@ public sealed class BraxPC : MonoBehaviour
     public static bool KursorWolny { get; private set; } = true;
     /// <summary>ENTER albo A na padzie w tej klatce (START na ekranie startowym)</summary>
     public static bool Potwierdz => Input.GetKeyDown(KeyCode.Return) || Input.GetKeyDown(KeyCode.KeypadEnter) || BraxPad.Wcisnal(BraxPad.P.A);
+    /// <summary>kiedy gracz ostatnio sam obracał kamerę (walka nie przejmuje jej wtedy)</summary>
+    public static float OstatniObrot = -9f;
     static bool przelacznik;
     static BraxPC inst;
     BraxTouchControls ster; BraxChampionsKonsolaSalon[] konsole = System.Array.Empty<BraxChampionsKonsolaSalon>();
@@ -100,7 +102,7 @@ public sealed class BraxPC : MonoBehaviour
         bool quad = BraxChampionsKlad.Jedzie, stol = BraxChampionsStanowisko.Aktywne;
         bool gramy = ster && ster.Gracz && !BraxStart.Pokazuje && !BraxEkranStartowy.Czeka;
         // menu, kupon, winda i okna rejonu (wyłączają chodzenie) = kursor; ALT albo LB na padzie = kursor w dowolnej chwili, TAB przełącza
-        bool okienko = BraxPadKreator.Otwarty || gramy && (ster.WPauzie || ster.Gracz.Martwy || stol || BraxWinda.OtwartyPanel || !quad && !ster.isActiveAndEnabled);
+        bool okienko = BraxPadKreator.Otwarty || gramy && (ster.WPauzie || ster.Gracz.Martwy || stol || BraxWinda.OtwartyPanel || BraxMapaMM.Otwarta || !quad && !ster.isActiveAndEnabled);
         bool alt = Input.GetKey(KeyCode.LeftAlt) || BraxPad.Trzyma(BraxPad.P.LB) && !quad;
         if (gramy && !okienko && Input.GetKeyDown(KeyCode.Tab)) przelacznik = !przelacznik;
         if (okienko || !gramy) przelacznik = false;

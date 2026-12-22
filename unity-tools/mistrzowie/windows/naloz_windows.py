@@ -20,6 +20,7 @@ RSP = Path('Assets/csc.rsp')
 RSP_TEKST = '-define:BRAX_WINDOWS\n'
 
 STER, GRAF, START = 'Assets/Claude/BraxTouchControls.cs', 'Assets/Claude/BraxGrafika.cs', 'Assets/Claude/BraxStart.cs'
+EKRAN = 'Assets/Claude/BraxEkranStartowy.cs'
 KLAD, HELI, WODA = ('Assets/Mistrzowie/BraxChampionsKlad.cs', 'Assets/Mistrzowie/BraxChampionsHelikopter.cs',
                     'Assets/Mistrzowie/BraxChampionsPodWoda.cs')
 AUTO, OBSZARY = 'Assets/Mistrzowie/BraxChampionsCarHud.cs', 'Assets/Mistrzowie/BraxChampionsObszary.cs'
@@ -61,7 +62,11 @@ POPRAWKI = [
     (OBSZARY, 'static int Budzet() => Mathf.Clamp(SystemInfo.systemMemorySize * BudzetLicznik / mianownik, 1200, 3600);',
      'static int Budzet() => BraxPC.BudzetDzielnic();', 1, 'więcej dzielnic naraz'),
 
-    (START, '            int w = obraz ? BraxEkranStartowy.Dotyk() : 0;', '            int w = BraxPC.Potwierdz ? 1 : obraz ? BraxEkranStartowy.Dotyk() : 0;', 1, 'START klawiszem ENTER albo A'),
+    (EKRAN, 'if (!tex) tex = Resources.Load<Texture2D>("BraxStart");', 'if (!tex) tex = BraxMenuStart.Tlo();', 1, 'ekran startowy: Brax i Nyxa'),
+    (EKRAN, '        Rect o = Obraz(Screen.width, Screen.height), st = Pole(o, StartPx), us = Pole(o, UstawieniaPx);\n',
+     '        if (BraxPC.Aktywny) return BraxMenuStart.Wybor();\n        Rect o = Obraz(Screen.width, Screen.height), st = Pole(o, StartPx), us = Pole(o, UstawieniaPx);\n', 1, 'menu startowe: myszka, klawiatura, pad'),
+    (EKRAN, '        if (!tex || Event.current.type != EventType.Repaint) return;\n        float W = Screen.width, H = Screen.height;',
+     '        if (BraxPC.Aktywny) { BraxMenuStart.Rysuj(tex, przyciski); return; }\n        if (!tex || Event.current.type != EventType.Repaint) return;\n        float W = Screen.width, H = Screen.height;', 1, 'menu startowe: rysowanie'),
 
     (KLAD, '        if(g==0f && palecGazu!=-99) { palecGazu=-99;lotStart=false; }',
      '        BraxPC.Quad(ref g, ref b, ref s, ref trzymaSkret, ref zsiadz, ref postaw, ref wroc, ref chceObrot, ref chceSalto, MozeTrik, tor && tor.ProsiPowrotu);\n'
@@ -85,9 +90,12 @@ POPRAWKI = [
      '    static float panelOd = -9f;\n    static Texture2D Bialy()', 1, 'kursor w windzie'),
     (WINDA, '    void Dotyk()\n    {\n', '    void Dotyk()\n    {\n        panelOd = Time.unscaledTime;\n', 1, 'kursor w windzie'),
 
+    # siatka chodzenia mieszkańców (wbudowany moduł Unity, bez pobierania)
+    ('Packages/manifest.json', '"com.unity.modules.imgui": "1.0.0",', '"com.unity.modules.imgui": "1.0.0",\n    "com.unity.modules.ai": "1.0.0",', 1, 'siatka chodzenia'),
+
     # zegar doby dla przelotu samolotu z banerem
-    (NIEBO, '    public static bool Dzien { get; private set; } = true;', '    public static bool Dzien { get; private set; } = true;\n    /// <summary>sekunda doby gry: 0 = wschód</summary>\n    public static float Zegar { get; private set; }', 1, 'zegar doby'),
-    (NIEBO, '        float t = (float)czas;\n        Dzien = t < DlugoscDnia;', '        float t = (float)czas;\n        Zegar = t;\n        Dzien = t < DlugoscDnia;', 1, 'zegar doby na bieżąco'),
+    (NIEBO, '    public static bool Dzien { get; private set; } = true;', '    public static bool Dzien { get; private set; } = true;\n    /// <summary>sekunda doby gry: 0 = wschód</summary>\n    public static float Zegar { get; private set; }\n    /// <summary>przestawienie zegara (sen Braxa); poniżej zera nic nie zmienia</summary>\n    public static float UstawZegar = -1f;', 1, 'zegar doby'),
+    (NIEBO, '        float t = (float)czas;\n        Dzien = t < DlugoscDnia;', '        if (UstawZegar >= 0f) { czas = UstawZegar; UstawZegar = -1f; }\n        float t = (float)czas;\n        Zegar = t;\n        Dzien = t < DlugoscDnia;', 1, 'zegar doby na bieżąco'),
 
     # najwyższa jakość: tylko tryb WYSOKA (F3) na komputerze; NISKA i ŚREDNIA zostają jak na telefonie, do porównania
     (GRAF, """                QualitySettings.shadowDistance = 150f; QualitySettings.shadowCascades = 4; QualitySettings.shadowProjection = ShadowProjection.StableFit;
