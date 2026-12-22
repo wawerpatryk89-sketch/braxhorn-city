@@ -148,6 +148,50 @@ class Machines(unittest.TestCase):
                 m.fala_fix(repo)
         self.assertIsNone(m.fala_fix('someone/fork'))
 
+    def test_editor_edits_go_in_and_out_of_the_real_scripts(self):
+        import shutil
+        paths=(m.ARENA2_EDITOR,m.MONTAZ_EDITOR,m.CITY_EDITOR)
+        for p in paths:
+            (self.project/p).parent.mkdir(parents=True,exist_ok=True)
+            shutil.copy(ROOT/'unity-city'/p,self.project/p)
+        read=lambda: {p:(self.project/p).read_bytes() for p in paths}
+        source=read()
+        m.edit(self.project,m.FIXES)
+        fixed=read()
+        arena=fixed[m.ARENA2_EDITOR].decode()
+        self.assertNotIn('mesh.name',arena)
+        self.assertIn('if(nazwa!=new[]{"Model_Welur","Model_Wino","Model_FotelVIP"}[i])',arena)
+        self.assertEqual({p for p in paths if source[p]!=fixed[p]} - {m.ARENA2_EDITOR},set())
+        m.edit(self.project,m.FIXES)                      # a save that already holds the fix
+        self.assertEqual(read(),fixed)
+        m.edit(self.project,m.COLLECT)
+        inside=read()
+        city=inside[m.CITY_EDITOR].decode()
+        for check in m.CHECKS:
+            self.assertIn('()=>'+check+');',city)
+        self.assertEqual(city.count('BraxMontazMM.Koniec();'),2)
+        self.assertLess(city.index('BraxMontazMM.Koniec();'),city.index('BraxChampionsPostep.Oznacz("budynki")'))
+        self.assertIn('Brak(id, powod);',inside[m.MONTAZ_EDITOR].decode())
+        with self.assertRaisesRegex(RuntimeError,'unexpected text'):
+            m.edit(self.project,m.COLLECT)
+        m.edit(self.project,m.COLLECT,back=True)
+        self.assertEqual(read(),fixed)
+        for stage in m.STAGES:
+            m.collect(self.project,stage,install=True)
+            here=stage in ('city','city2','city3','city4','player')
+            self.assertEqual((self.project/m.COLLECT_MARK).is_file(),here,stage)
+            self.assertEqual(read(),inside if here else fixed,stage)
+            self.assertNotIn(m.COLLECT_MARK,m.inputs(self.project,'city'))
+            m.collect(self.project,stage,install=False)
+            self.assertEqual(read(),fixed,stage)
+        m.edit(self.project,m.COLLECT)                    # without its mark: never saved as it is
+        with self.assertRaisesRegex(RuntimeError,'must not be saved'):
+            m.collect(self.project,'city3',install=False)
+
+    def test_saved_city_does_not_prepare_the_import_again(self):
+        text=(ROOT/'.github/workflows/mistrzowie-apk.yml').read_text(encoding='utf-8')
+        self.assertEqual(text.count("print('import=' + str('import' in saved or 'city' in saved).lower(), file=f)"),1)
+
     def test_import_132_pins_match_this_tree(self):
         for name,digest in ((m.MODELE,m.MODELE_SHA),(m.MONTAZ,m.MONTAZ_SHA),('unity-city/'+m.FALA_EDITOR.as_posix(),m.FALA_FIX)):
             self.assertEqual(m.sha_file(ROOT/name),digest,name)
@@ -220,6 +264,8 @@ class Machines(unittest.TestCase):
     def test_end_to_end_each_machine_restarts_empty(self):
         source = (ROOT/'unity-city'/m.CITY_EDITOR).read_bytes()
         self.write(m.CITY_EDITOR, source.decode())
+        for path in (m.ARENA2_EDITOR, m.MONTAZ_EDITOR):
+            self.write(path, (ROOT/'unity-city'/path).read_text(encoding='utf-8'))
         m.save('import',self.r)
         self.fresh()
         m.prepare('city',self.r)

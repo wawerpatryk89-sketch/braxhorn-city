@@ -2280,7 +2280,8 @@ jobs:
               print('\n'.join(lines), file=f)
           with open(os.environ['GITHUB_OUTPUT'], 'a') as f:
               print('baza=' + baza, file=f)
-              print('import=' + str('import' in saved).lower(), file=f)
+              # The import is only the base of the first city stage: with the city saved, preparing it again costs 30 minutes.
+              print('import=' + str('import' in saved or 'city' in saved).lower(), file=f)
           print('BRAX_MM_ZAPISY', baza, 'saved', ','.join(saved) or 'none')
           PY
 

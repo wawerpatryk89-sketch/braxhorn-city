@@ -701,6 +701,111 @@ def city_check(project, install):
     editor.write_bytes(data.replace(before, after, 1))
 
 
+# 22.12.2026 (#138). Two kinds of edits of the runner's copy of the editor scripts, each only on the exact text it was
+# written for:
+#  FIXES stay in the saves. AssetDatabase.CreateAsset renames the object to its file, and Arena 2 then compared the new
+#  name with the model's own, which stopped #138. The source file gets the same change with the next change of the game;
+#  there the text is already new and nothing is done.
+#  COLLECT is taken out before a save. A hard object that failed twice (BraxMontazMM.Jeden, its half already removed) no
+#  longer hides the ones after it: the city goes on, the step stays undone, and the build still fails at the end of the
+#  buildings with every missing object by name. The same for the checks of the reopened scene.
+ARENA2_EDITOR = Path('Assets/Editor/Mistrzowie/BraxArena2Blender.cs')
+MONTAZ_EDITOR = Path('Assets/Editor/Mistrzowie/BraxMontazMM.cs')
+FIXES = [
+    (ARENA2_EDITOR, '''Material[] paleta, int nr, out Material[] materialy)
+    {
+        var m=new Mesh{name=Tekst(r)};
+''', '''Material[] paleta, int nr, out string nazwa, out Material[] materialy)
+    {
+        // CreateAsset zmienia nazwę siatki na nazwę pliku, dlatego nazwa z modelu wraca osobno.
+        nazwa=Tekst(r);
+        var m=new Mesh{name=nazwa};
+'''),
+    (ARENA2_EDITOR, 'var mesh=Czytaj(r,paleta,i,out var mats);', 'var mesh=Czytaj(r,paleta,i,out string nazwa,out var mats);'),
+    (ARENA2_EDITOR, 'if(mesh.name!=new[]{"Model_Welur"', 'if(nazwa!=new[]{"Model_Welur"'),
+    (ARENA2_EDITOR, 'var go=Nowy(t,mesh.name).gameObject;', 'var go=Nowy(t,nazwa).gameObject;'),
+]
+CHECKS = ['BraxChampionsWilleDzialki.SprawdzPoWczytaniu(scene)', 'BraxMontazMM.Sprawdz(scene)', 'BraxOdbiorV7.SprawdzZapis(scene)',
+          'BraxSluzbyMM.Sprawdz(scene,false)', 'BraxSluzbyMM.Sprawdz(scene,true)', 'BraxParkingH4.Sprawdz(scene)',
+          'BraxPromenada12Montaz.Sprawdz(scene)', 'BraxNabrzezeMM127.Sprawdz(scene)', 'BraxChampionsAquapark.SprawdzV10(scene)',
+          'BraxBiuraMM127.Sprawdz(scene)', 'BraxBarFala.Sprawdz(scene)', 'BraxZalogaMM127.Sprawdz(scene)',
+          'BraxPromenadaMontaz.SprawdzGlosLuki(scene)', 'BraxPromenadaMontaz.SprawdzRatownikow(scene)']
+COLLECT = [
+    (MONTAZ_EDITOR, '''    internal static GameObject Jeden(string id, Action wstaw)
+    {
+''', '''    static readonly List<string> braki = new List<string>();
+    static void Brak(string id, string powod) { braki.Add(id); Debug.LogError("BRAX_MM_BLAD " + powod); }
+    internal static void Zbierz(string co, Action kontrola)
+    {
+        try { kontrola(); }
+        catch (Exception e) { Debug.LogException(e); Brak(co, co + " | " + e.GetType().Name + " " + e.Message); }
+    }
+    internal static void Koniec()
+    {
+        if (braki.Count > 0) throw new InvalidDataException("BRAX_MM_BLAD " + braki.Count + " | " + string.Join(" | ", braki));
+    }
+
+    internal static GameObject Jeden(string id, Action wstaw)
+    {
+'''),
+    (MONTAZ_EDITOR, '''        BraxChampionsPostep.Krok(klucz, () =>
+''', '''        try { BraxChampionsPostep.Krok(klucz, () =>
+'''),
+    (MONTAZ_EDITOR, '''                {
+                    BraxChampionsPostep.Zapisz(null, powod);
+                    throw new InvalidDataException(powod);
+''', '''                {
+                    Brak(id, powod);
+                    throw new InvalidDataException(powod);
+'''),
+    (MONTAZ_EDITOR, '''        }, true);
+        var wynik''', '''        }, true); }
+        catch (InvalidDataException) when (braki.Contains(id) && id != T11) { return null; }
+        var wynik'''),
+    (CITY_EDITOR, '''                report.buildingExteriors=BraxChampionsBuildings.Generate();
+''', '''                report.buildingExteriors=BraxChampionsBuildings.Generate();
+                BraxMontazMM.Koniec();
+'''),
+    (CITY_EDITOR, ''.join(f'            {c};\n' for c in CHECKS),
+     ''.join(f'            BraxMontazMM.Zbierz("{c.split("(")[0]}",()=>{c});\n' for c in CHECKS)+'            BraxMontazMM.Koniec();\n'),
+]
+
+
+def edit(project, rules, back=False):
+    for path in dict.fromkeys(p for p, _, _ in rules):
+        file = project/path
+        text = file.read_bytes().decode('utf-8')
+        eol = '\r\n' if '\r\n' in text else '\n'
+        pairs = [(a.replace('\n', eol), b.replace('\n', eol)) for p, a, b in rules if p == path]
+        if rules is FIXES and all(text.count(b) == 1 for _, b in pairs):
+            print('BRAX_MM_EDIT already fixed', path.name, flush=True)
+            continue
+        for a, b in ([(b, a) for a, b in reversed(pairs)] if back else pairs):
+            require(text.count(a) == 1, f'unexpected text of {path.name}: {a.strip()[:60]}')
+            text = text.replace(a, b)
+        file.write_bytes(text.encode('utf-8'))
+        print('BRAX_MM_EDIT', 'out' if back else 'in', path.name, len(pairs), flush=True)
+
+
+COLLECT_MARK = 'mm-zbieranie.txt'          # not among inputs(): it can never travel with a save
+
+
+def collect(project, stage, install):
+    if not (stage.startswith('city') or stage == 'player'):
+        return
+    mark = project/COLLECT_MARK
+    if install:
+        edit(project, FIXES)
+        edit(project, COLLECT)
+        mark.write_text(stage)
+        return
+    if mark.is_file():
+        edit(project, COLLECT, back=True)
+        mark.unlink()
+    script = project/MONTAZ_EDITOR
+    require(not script.is_file() or b'BRAX_MM_BLAD' not in script.read_bytes(), 'collecting scripts must not be saved')
+
+
 def deadline(stage):
     now=int(time.time())
     elapsed=now-int(os.environ['START_ZADANIA'])
@@ -712,6 +817,7 @@ def deadline(stage):
     require(available>=floor,'insufficient free space for '+stage)
     if stage == 'city':
         city_check(PROJECT, install=True)
+    collect(PROJECT, stage, install=True)
     end=now+60*mins
     # World job must stop before baseline/export, even on an exceptionally fast runner.
     (PROJECT/'mistrzowie-ci.txt').write_text(f'termin={end-180}\nreszta_min=360\nkoniec={end}\n')
@@ -753,6 +859,7 @@ def skipped(root, report=Path('build/QualityReview/quality-review.json')):
 def save(stage,remote):
     if stage == 'city' and any((PROJECT / name).exists() for name in (CITY_EDITOR, CITY_LIST, CITY_OK, 'mistrzowie-ci.txt')):
         city_check(PROJECT, install=False)
+    collect(PROJECT, stage, install=False)
     complete=verify(PROJECT,stage,identity()['source'])
     if stage=='world':
         require(Path('build/Android/etap-1.txt').is_file(), 'missing stop before export')
