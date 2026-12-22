@@ -322,6 +322,95 @@ class Machines(unittest.TestCase):
         self.write('Assets/Other/sky.png', 'fixture')
         self.assertEqual(m.city_maps(self.project), sorted(required + [base+'wall.PNG', base+'floor.jpg']))
 
+    def test_no_bare_meta_is_left_out(self):
+        # Every picture of this region whose .meta holds only a GUID must be on the list of the city stage.
+        for file in m.CITY_MAP_FILES:
+            self.write('Assets/' + file, 'fixture')
+        self.assertTrue({'Assets/' + f for f in m.CITY_MAP_FILES} <= set(m.city_maps(self.project)))
+        assets, bare = ROOT/'unity-city/Assets', 0
+        for meta in assets.rglob('*.meta'):
+            path = meta.with_suffix('')
+            if path.suffix.lower() not in ('.jpg', '.jpeg', '.png', '.tga'):
+                continue
+            text, name = meta.read_text(encoding='utf-8-sig'), path.relative_to(assets).as_posix()
+            # Editor: copied before use. StreamingAssets: not imported. Nutrition and the R1 sky: not in this region.
+            if name.startswith(('StreamingAssets/', 'Nutrition/', 'CityRebuild/')) or '/Editor/' in '/' + name:
+                continue
+            if '\n  serializedVersion:' not in text:
+                bare += 1
+                self.assertTrue(name in m.CITY_MAP_FILES or name.rsplit('/', 1)[0] in m.CITY_MAP_DIRS, name)
+            elif name.rsplit('/', 1)[0] in m.CITY_MAP_DIRS:
+                self.assertNotRegex(text, r'textureShape: [^1]', name)          # a real cubemap must never be on the list
+        self.assertGreater(bare, 190)
+
+    def test_models_of_the_coming_steps_are_checked_together_before_generation(self):
+        code = m.CITY_CHECK
+        self.assertLess(code.index('CheckRestoredModels(errors);'), code.index('if (checkedMaps == 0 || errors.Count != 0)'))
+        self.assertIn('{ CheckRestoredMaps(); BuildInternal(true); }', code)
+        for path in ('H4/Model/BRAXHORN_H4.bxh4', 'P4/BRAXHORN_P4.bxp4', 'MMA/BRAXHORN.bxmma', 'PanoramaV2/PanoramaV2.glb',
+                     'AquaparkV10/Aquapark.glb', 'BRAX_MM_MODEL_REIMPORT', 'BraxBarFala.Zbuduj'):
+            self.assertIn(path, code)
+        # Only the check's own temporary objects may be destroyed, no file of the game may be deleted or written.
+        self.assertEqual(code.count('DestroyImmediate('), 1)
+        self.assertIn('if (!known.Contains(left)) UnityEngine.Object.DestroyImmediate(left);', code)
+        for banned in ('DeleteAsset', 'File.Delete', 'MoveAsset', 'CreateAsset', 'SaveScene'):
+            self.assertNotIn(banned, code)
+        ed = ROOT/'unity-city/Assets/Editor/Mistrzowie'
+        # The same limits as the real steps: a changed step must change its early check too.
+        aqua, pano, fuel = ((ed/f).read_text(encoding='utf-8-sig') for f in
+                            ('BraxChampionsAquaparkV10.cs', 'BraxNabrzezeMM127.cs', 'BraxChampionsStacjaPaliw.cs'))
+        self.assertIn('b.min.x>552 || b.max.x<818 || b.min.z>113 || b.max.z<405 || b.max.y<30', aqua)
+        self.assertIn('b.min.z < -186f || b.max.z > -158f || b.max.y < 14f', pano)
+        for limit in ('st.zmiany.length<35.8f', 'st.obsluga.length<17.8f', '!=98', 'blendShapeCount>=14)<3'):
+            self.assertIn(limit, fuel)
+
+    def test_nothing_missing_from_the_city_can_reach_the_apk(self):
+        def report(*warnings):
+            path = Path('build/QualityReview/quality-review.json')
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(json.dumps(dict(warnings=warnings), ensure_ascii=False), encoding='utf-8')
+        # The exact texts of BraxChampionsFoundation.Optional and SprawdzOsiedle in the log of #124 and in the sources.
+        report('Miasto Mistrzów: pominięto MM127 | T11 | KASYNO WAWER: InvalidDataException: x | usunięto pół-ustawione obiekty: 1',
+               'DO POPRAWKI PÓŁNOC DOM 01 obrys Ottoman_01 (1.15, 0.81, 0.80) strefa 0.58 x 0.58')
+        self.assertEqual(m.skipped(self.project), [])
+        self.assertFalse((self.project/m.SKIPPED).exists())
+        report('Miasto Mistrzów: pominięto dyskoteka PULS (Z70 / X800): IOException: a\nb | usunięto pół-ustawione obiekty: 3',
+               'System.InvalidOperationException: DO POPRAWKI MISTRZOWIE_OSIEDLE X | MIASTO MISTRZÓW | PARK CENTRALNY — aktywnych obiektów 0/1')
+        found = m.skipped(self.project)
+        self.assertEqual(len(found), 2)
+        self.assertTrue(found[0].startswith('dyskoteka PULS (Z70 / X800): IOException'))
+        self.assertIn('PARK CENTRALNY — aktywnych obiektów 0/1', found[1])
+        self.write(m.SKIPPED, '')
+        report('DO POPRAWKI SALON_AUTO_AUTO GT4 (GT4.glb): brak', 'DO POPRAWKI SALON_AUTO_KONFIGURATOR_LAKIER no material')
+        self.assertEqual(m.skipped(self.project), ['SALON_AUTO_AUTO GT4 (GT4.glb): brak'])
+        self.write(m.SKIPPED, '\n'.join(found))
+        # The list is part of a partial save and survives a machine whose own process has nothing to report.
+        self.assertIn(m.SKIPPED, m.inputs(self.project, 'city2'))
+        report()
+        self.assertEqual(m.skipped(self.project), found)
+        with patch.object(m, 'verify', return_value=True), patch.object(m, 'publish') as publish:
+            for stage in ('city3', 'player'):
+                with self.assertRaisesRegex(RuntimeError, 'objects missing from the city: dyskoteka PULS'):
+                    m.save(stage, self.r)
+            publish.assert_not_called()
+        with patch.object(m, 'verify', return_value=False), patch.object(m, 'publish') as publish:
+            m.save('city2', self.r)
+            publish.assert_called_once()
+        source = (ROOT/'unity-city/Assets/Editor/Mistrzowie/BraxChampionsFoundation.cs').read_text(encoding='utf-8-sig')
+        self.assertIn('BraxBuildQuality.Warn("Miasto Mistrzów: pominięto "+what', source)
+
+    def test_failed_download_is_repeated_and_a_real_failure_still_stops(self):
+        run = next(s['run'] for s in JOBS['mm-import']['steps'] if s.get('name') == 'Geometry and source preparation')
+        ponow = run[run.index('ponow() {'):run.index('python3 -m pip install')]
+        self.assertEqual(run.count('ponow python3 unity-tools/mistrzowie/prepare_'), 7)
+        script = 'sleep() { echo "sleep $1"; }\n' + ponow + 'proba() { n=$((n+1)); echo "proba $n"; [ "$n" -ge "$ile" ]; }\nn=0; ile=%s\nponow proba\necho dalej\n'
+        ok = subprocess.run(['bash', '-e', '-c', script % 3], capture_output=True, text=True)
+        self.assertEqual((ok.returncode, ok.stdout.count('proba '), ok.stdout.splitlines()[-1]), (0, 3, 'dalej'))
+        bad = subprocess.run(['bash', '-e', '-c', script % 99], capture_output=True, text=True)
+        self.assertNotEqual(bad.returncode, 0)
+        self.assertEqual(bad.stdout.count('proba '), 6)
+        self.assertNotIn('dalej', bad.stdout)
+
     def test_editor_patch_on_real_sources(self):
         folder=Path('unity-city/Assets/Editor/Mistrzowie')
         folder.mkdir(parents=True)

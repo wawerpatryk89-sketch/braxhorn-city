@@ -434,7 +434,13 @@ CITY_MAP_DIRS = (
     'Braxhorn/Riva/Unity/Resources/Riva',
     'Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Ekrany',
     'Braxhorn/YachtClub/BraxhornYacht/Resources/BHYacht/Fotografie',
+    # 22.12.2026: a .meta with nothing but its GUID is imported as a Cubemap (#133: all 152 such maps listed above), so
+    # LoadAssetAtPath<Texture2D> returns null. test_no_bare_meta_is_left_out compares this list with the repository.
+    'Braxhorn/Flora32/Textures', 'Source/Mistrzowie/Arena2Flora/Textures',
+    'Source/Mistrzowie/CasinoT11/Salon/Flora/Textures', 'Source/Mistrzowie/WawerFlora', 'Source/Mistrzowie/Flagi',
 )
+# The treadmill stood switched off in #124 only because its screen came back as a Cubemap.
+CITY_MAP_FILES = ('Mistrzowie/BraxhornTreadmillScreen.jpg', 'Kickboxing/Textures/MuralPaint.jpg')
 CITY_ENTRY = '    public static void BuildAndroid() => BuildInternal(true);'
 CITY_EDITOR = Path('Assets/Editor/Mistrzowie/BraxChampionsBuild.cs')
 CITY_LIST = 'mm-restored-maps.lst'
@@ -454,6 +460,7 @@ def city_maps(project):
                 file = file.with_suffix('')
             if file.suffix.lower() in ('.jpg', '.jpeg', '.png', '.tga'):
                 paths.add(file.relative_to(project).as_posix())
+    paths.update('Assets/'+file for file in CITY_MAP_FILES if (project/'Assets'/file).exists())
     return sorted(paths)
 
 
@@ -514,9 +521,111 @@ CITY_CHECK = r'''    static void CheckRestoredMaps()
         }
         Debug.Log("BRAX_MM_MAPS checked=" + checkedMaps + " repaired=" + repaired
             + " warnings=" + warnings + " errors=" + errors.Count);
+        CheckRestoredModels(errors);
         if (checkedMaps == 0 || errors.Count != 0)
             throw new InvalidDataException("BRAX_MM_MAPS " + string.Join("\n", errors));
         File.WriteAllText("mm-restored-maps.ok", checkedMaps.ToString());
+    }
+
+    // The models of the hard steps that follow (FALA ... hospital, MMA, patrol): their own conditions, read in the first
+    // minutes and reported all at once. Nothing is skipped, replaced or removed here; the steps keep their checks.
+    static void CheckRestoredModels(List<string> errors)
+    {
+        const string H4 = "Assets/Braxhorn/H4/Model/BRAXHORN_H4.bxh4", P4 = "Assets/Braxhorn/P4/BRAXHORN_P4.bxp4",
+            Mma = "Assets/Mistrzowie/MMA/BRAXHORN.bxmma", Pano = "Assets/Braxhorn/PanoramaV2/PanoramaV2.glb",
+            Aqua = "Assets/Braxhorn/AquaparkV10/Aquapark.glb", Fuel = "Assets/Braxhorn/StacjaV5/", Office = "Assets/Braxhorn/BiuraMM127/";
+        int before = errors.Count, repaired = 0;
+        var loaded = new HashSet<string>();
+        foreach (string path in new[] { H4, P4, Mma, Pano, Aqua, Fuel + "Stacja.glb", Fuel + "Sklep.glb", Fuel + "Tankowanie.glb",
+            Office + "BiuroEwa.glb", Office + "AgentEwa.glb" })
+        {
+            try
+            {
+                if (!File.Exists(path)) throw new FileNotFoundException("source missing");
+                if (!AssetDatabase.LoadAssetAtPath<GameObject>(path))
+                {
+                    // #132 imported H4 and P4 before their .wav files. Both importers then store an empty asset and no later
+                    // process imports it again. The sounds are in the Library now: import the same file once more.
+                    Debug.Log("BRAX_MM_MODEL_REIMPORT " + path);
+                    AssetDatabase.ImportAsset(path, ImportAssetOptions.ForceSynchronousImport | ImportAssetOptions.ForceUpdate);
+                    if (!AssetDatabase.LoadAssetAtPath<GameObject>(path)) throw new InvalidDataException("no model after a second import");
+                    ++repaired;
+                }
+                loaded.Add(path);
+            }
+            catch (Exception ex) { errors.Add(path + " | " + ex.Message); }
+        }
+        void Check(string id, Action test)
+        {
+            var known = new HashSet<GameObject>(EditorSceneManager.GetActiveScene().GetRootGameObjects());
+            try { test(); }
+            catch (Exception ex) { errors.Add(id + " | " + ex.Message); }
+            foreach (var left in EditorSceneManager.GetActiveScene().GetRootGameObjects())
+                if (!known.Contains(left)) UnityEngine.Object.DestroyImmediate(left);
+        }
+        void Need(bool ok, string what) { if (!ok) throw new InvalidDataException(what); }
+        AnimationClip[] Clips(string path) => AssetDatabase.LoadAllAssetsAtPath(path).OfType<AnimationClip>()
+            .Where(c => c.length > 0 && !c.name.StartsWith("__preview__", StringComparison.Ordinal)).ToArray();
+        void Clip(string path, float seconds)
+        {
+            var clips = Clips(path);
+            Need(clips.Length == 1 && clips[0].length >= seconds, "clips " + string.Join(", ", clips.Select(c => c.length)) + ", need one of " + seconds + " s");
+        }
+        GameObject Prefab(string path) => AssetDatabase.LoadAssetAtPath<GameObject>(path);
+        Transform Stand(string path, Transform site) => BraxNabrzezeMM127.Model(path, site);
+
+        if (loaded.Contains(H4)) Check("H4", () => Need(Prefab(H4).GetComponent<Braxhorn.H4.H4Rig>() && Prefab(H4).GetComponent<Braxhorn.H4.H4Service>(), "no H4Rig / H4Service"));
+        if (loaded.Contains(P4)) Check("P4", () =>
+        {
+            var p = Prefab(P4).GetComponent<Braxhorn.P4.P4Patrol>();
+            Need(p && p.wail && p.yelp && p.unlatch && p.latch && p.wheels.Length == 4 && p.doors.Length == 4, "sounds, wheels or doors");
+        });
+        if (loaded.Contains(Mma)) Check("MMA", () => Need(Prefab(Mma).GetComponent<BraxMmaAcademy>(), "no BraxMmaAcademy"));
+        Check("FALA", BraxBarFala.Zbuduj);
+        if (loaded.Contains(Pano)) Check("Panorama V2", () =>
+        {
+            Clip(Pano, 0f);
+            var site = new GameObject("MM check");
+            var names = Stand(Pano, site.transform).GetComponentsInChildren<MeshFilter>(true).Where(f => f.sharedMesh).Select(f => f.name).ToArray();
+            var b = BraxNabrzezeMM127.Obrys(site);
+            Need(Mathf.Abs(b.min.x - 620f) <= 1f && Mathf.Abs(b.max.x - 900f) <= 1f && b.min.z >= -186f && b.max.z <= -158f && b.max.y >= 14f, "position " + b);
+            Need(names.Any(n => n.Contains("Tafle barierek")) && names.Any(n => n.Contains("Podłoga")) &&
+                names.Any(n => n.StartsWith("06 ") && n.Contains("Deski")), "glass, floors or stairs");
+        });
+        if (loaded.Contains(Aqua)) Check("Aquapark V10", () =>
+        {
+            Clip(Aqua, 0f);
+            foreach (string data in new[] { "solid.bytes", "water.bytes" })
+                Need(AssetDatabase.LoadAssetAtPath<TextAsset>(Path.GetDirectoryName(Aqua) + "/" + data), data);
+            var site = new GameObject("MM check");
+            Stand(Aqua, site.transform);
+            var b = BraxNabrzezeMM127.Obrys(site);
+            Need(b.min.x <= 552 && b.max.x >= 818 && b.min.z <= 113 && b.max.z >= 405 && b.max.y >= 30, "position " + b);
+        });
+        if (new[] { "Stacja", "Sklep", "Tankowanie" }.All(n => loaded.Contains(Fuel + n + ".glb"))) Check("Z330 V5", () =>
+        {
+            Clip(Fuel + "Sklep.glb", 35.8f);
+            Clip(Fuel + "Tankowanie.glb", 17.8f);
+            var site = new GameObject("MM check");
+            site.transform.position = BraxChampionsStacjaPaliw.Poczatek;
+            var st = site.AddComponent<Braxhorn.Paliwa.BraxhornStation>();
+            st.budynek = Stand(Fuel + "Stacja.glb", site.transform);
+            Stand(Fuel + "Sklep.glb", site.transform);
+            Stand(Fuel + "Tankowanie.glb", site.transform);
+            st.Przygotuj();
+            Need(st.enabled && st.Komplet(), "points, scale or axes");
+            Need(Vector3.Distance(st.Punkt("Wjazd").position, BraxChampionsStacjaPaliw.Poczatek + Vector3.right * 39.25f) <= .03f &&
+                Vector3.Distance(st.Punkt("Wyjazd").position, BraxChampionsStacjaPaliw.Poczatek + Vector3.right * 5.25f) <= .03f, "driveways");
+            Need(st.budynek.GetComponentsInChildren<BoxCollider>(true).Count(c => c.enabled && c.name.StartsWith("COL_")) == 98, "98 solids");
+            Need(site.GetComponentsInChildren<SkinnedMeshRenderer>(true).Count(s => s.sharedMesh && s.sharedMesh.blendShapeCount >= 14) >= 3, "staff faces");
+        });
+        if (loaded.Contains(Office + "AgentEwa.glb")) Check("T12 Ewa", () =>
+        {
+            Clip(Office + "AgentEwa.glb", 0f);
+            Need(Prefab(Office + "AgentEwa.glb").GetComponentsInChildren<SkinnedMeshRenderer>(true).Any(s => s.sharedMesh && s.sharedMesh.blendShapeCount >= 37), "face");
+        });
+        Debug.Log("BRAX_MM_MODELS repaired=" + repaired + " errors=" + (errors.Count - before));
+        EditorUtility.UnloadUnusedAssetsImmediate();
     }
     public static void BuildAndroid() { CheckRestoredMaps(); BuildInternal(true); }'''
 
@@ -563,12 +672,45 @@ def deadline(stage):
     print('BRAX_MM_BUDGET',stage,'elapsed_sec',elapsed,'unity_min',mins,'reserve_min',RESERVE[stage])
 
 
+# 22.12.2026 (owner: "Wszystko, co tam jest, wszystko ma być"): BraxChampionsFoundation.Optional removes an object that
+# failed and only warns, so #124 was green without the villas and the hospital. The city's list travels with its saves;
+# a finished city or player stage with anything on it stops here, by name, before hours of shadows, grass and the APK.
+SKIPPED = 'mistrzowie-pominiete.txt'
+# Tried twice by their own hard steps, which stop the build themselves when the object is still missing.
+RETRIED = ('MM127 | ', 'Wille | ', 'H4 | ')
+
+
+def skipped(root, report=Path('build/QualityReview/quality-review.json')):
+    listing = root/SKIPPED
+    found = listing.read_text(encoding='utf-8').splitlines() if listing.is_file() else []
+    warnings = json.loads(report.read_text(encoding='utf-8-sig'))['warnings'] if report.is_file() else []
+    for text in warnings:
+        text = ' '.join(text.split())
+        match = re.search(r'Miasto Mistrzów: pominięto (.+)', text)
+        if match and not match[1].startswith(RETRIED):
+            found.append(match[1][:300])
+        found += re.findall(r'([^|]+ — aktywnych obiektów 0/1)', text)
+        found += [x[:300] for x in re.findall(r'DO POPRAWKI (SALON_AUTO_AUTO .+)', text)]     # one car of the showroom
+    found = list(dict.fromkeys(x.strip() for x in found))
+    listing.unlink(missing_ok=True)
+    if found:
+        listing.write_text('\n'.join(found)+'\n', encoding='utf-8')
+    print('BRAX_MM_SKIPPED', len(found), 'report', report.is_file(), flush=True)
+    for name in found:
+        print('::error::BRAX_MM_SKIPPED '+name, flush=True)
+    return found
+
+
 def save(stage,remote):
     if stage == 'city' and any((PROJECT / name).exists() for name in (CITY_EDITOR, CITY_LIST, CITY_OK, 'mistrzowie-ci.txt')):
         city_check(PROJECT, install=False)
     complete=verify(PROJECT,stage,identity()['source'])
     if stage=='world':
         require(Path('build/Android/etap-1.txt').is_file(), 'missing stop before export')
+    if stage.startswith('city') or stage=='player':
+        missing = skipped(PROJECT)
+        # An unfinished city is saved with its list; the machine that finishes it reports everything at once.
+        require(not (complete and missing), 'objects missing from the city: '+' | '.join(missing))
     publish(remote,PROJECT,stage,complete)
     out('complete',str(complete).lower())
     if stage=='city4':
