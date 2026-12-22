@@ -70,23 +70,38 @@ def buduj(noc_=False,zewn=True):
     bele((CX,Y0-.8,7.72),(CX,Y1+.8,7.72),.14); dach(X0-.75,X1+.75,Y0-.8,Y1+.8,4.62,8.06,'gont' if zewn else 'gont',.35,os='y')
     # 4. ring: kamienny fundament, fartuch, płótno, słupy z bali, liny w skórze
     R=3.65; zt=1.12; bm=bmesh.new(); deska(bm,(CX,CY,.64),(2*R-.12,2*R-.12,.94),None,.02); kon(bm,'Korpus ringu',drewno('tło tablicy',(.26,.19,.14)))
-    bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); f=bm.faces.new([bm.verts.new((CX+a*R,CY+b*R,zt+.012)) for a,b in ((-1,-1),(1,-1),(1,1),(-1,1))]); [setattr(l[uv],'uv',u) for l,u in zip(f.loops,((1,1),(0,1),(0,0),(1,0)))]; kon(bm,'Płótno ringu',mat('płótno ringu',r=.86,img=T+'ring.png',szum=.35,skala=300))
+    bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); ng=72; Gp=[[bm.verts.new((CX+R*(2*a/ng-1),CY+R*(2*b/ng-1),zt+.012+(.010*noise.noise(Vector((a*.16,b*.16,3)))+.006*abs(noise.noise(Vector((a*.35+b*.12,b*.05,8)))))*min(1,min(a,ng-a,b,ng-b)/5))) for b in range(ng+1)] for a in range(ng+1)]
+    for a in range(ng):
+        for b in range(ng): f=bm.faces.new((Gp[a][b],Gp[a+1][b],Gp[a+1][b+1],Gp[a][b+1])); f.smooth=True; [setattr(l[uv],'uv',(1-u,1-v)) for l,(u,v) in zip(f.loops,((a/ng,b/ng),((a+1)/ng,b/ng),((a+1)/ng,(b+1)/ng),(a/ng,(b+1)/ng)))]
+    kon(bm,'Płótno ringu',mat('płótno ringu',r=.86,img=T+'ring.png',szum=.35,skala=300)); bm=bmesh.new(); r_=R-.05; [walec(bm,(CX+a*r_*x0,CY+b*r_*x1,zt+.02),(CX+c*r_*x0,CY+d_*r_*x1,zt+.02),.055,14) for a,b,c,d_,x0,x1 in ((-1,-1,1,-1,1,1),(-1,1,1,1,1,1),(-1,-1,-1,1,1,1),(1,-1,1,1,1,1))]; kon(bm,'Wałek krawędzi',skcz,True); bm=bmesh.new()
+    for t in np.linspace(-.97,.97,34):
+        for q in ((t*R,-R+.05),(t*R,R-.05)): rura(bm,okrag((CX+q[0],CY+q[1],zt+.02),.058,12,(Vector((0,1,0)),Vector((0,0,1)))),.006,5,True)
+        for q in ((-R+.05,t*R),(R-.05,t*R)): rura(bm,okrag((CX+q[0],CY+q[1],zt+.02),.058,12,(Vector((1,0,0)),Vector((0,0,1)))),.006,5,True)
+    kon(bm,'Sznurowanie krawędzi',lina)
     for i in range(4):
         O=Matrix.Translation((CX,CY,0))@Matrix.Rotation(i*math.pi/2,4,'Z'); bm=bmesh.new(); uv=bm.loops.layers.uv.verify(); f=bm.faces.new([bm.verts.new(O@Vector(v)) for v in ((-R,-R-.005,.30),(R,-R-.005,.30),(R,-R-.005,1.0),(-R,-R-.005,1.0))]); [setattr(l[uv],'uv',u) for l,u in zip(f.loops,((0,0),(1,0),(1,1),(0,1)))]; kon(bm,'Fartuch ringu',mat('fartuch ringu',r=.88,img=T+'fartuch.png',szum=.6,skala=240,sheen=.3))
         rm=O.to_3x3(); bm=bmesh.new(); deska(bm,O@Vector((0,-R-.02,1.06)),(2*R+.20,.20,.15),rm.to_4x4(),.02); kon(bm,'Krawędź ringu',zeb); bm=bmesh.new(); q=-R-.1
         while q<R+.05: d=min(random.uniform(.34,.6),R+.1-q); ciosana(bm,O@Vector((q+d/2,-R-.02,.21)),(d-.015,.26,.24),rm.to_4x4(),.03,.012); q+=d
         for f in bm.faces: f.material_index=int(abs(math.floor(f.calc_center_median().x*3)+math.floor(f.calc_center_median().y*3)))%3
         kon(bm,'Fundament ringu',kamM); [kulka(O@Vector((xx,-R-.125,1.06)),.022,mosi,seg=10) for xx in np.linspace(-R+.25,R-.25,13)]
-    S=3.01; naroz={(-1,-1):skcz,(1,1):skni,(1,-1):skbi,(-1,1):skbi}
+    S=3.10; naroz={(-1,-1):skcz,(1,1):skni,(1,-1):skbi,(-1,1):skbi}
     for (a,b),ma in naroz.items():
-        p=Vector((CX+a*(S+.10),CY+b*(S+.10),0)); bele(p+Vector((0,0,.95)),p+Vector((0,0,2.86)),.105,.10); bm=bmesh.new(); walec(bm,p+Vector((0,0,2.80)),p+Vector((0,0,2.88)),.125,20); [walec(bm,p+Vector((0,0,z)),p+Vector((0,0,z+.05)),.114,20) for z in (1.2,2.72)]; kon(bm,'Okucie słupa',zel); kulka(p+Vector((0,0,2.92)),.07,mosi,(1,1,.8))
-        dd=Vector((-a,-b,0)).normalized(); o=[]; bm=bmesh.new(); vs=deska(bm,p+dd*.20+Vector((0,0,2.02)),(.17,.34,1.22),Matrix.Rotation(math.atan2(dd.y,dd.x),4,'Z'),.06,seg=5); kon(bm,'Poduszka narożnika',ma,True); bm=bmesh.new(); [deska(bm,p+dd*.292+Vector((0,0,z)),(.012,.30,.02),Matrix.Rotation(math.atan2(dd.y,dd.x),4,'Z'),.004) for z in (1.62,2.02,2.42)]; kon(bm,'Przeszycie',zel)
-    for z,ma in ((1.55,skcz),(1.90,skbi),(2.25,skbi),(2.60,skcz)):
-        for i in range(4): O=Matrix.Translation((CX,CY,0))@Matrix.Rotation(i*math.pi/2,4,'Z'); bm=bmesh.new(); rura(bm,[O@Vector((xx,-S,z-.022*(1-(xx/S)**2))) for xx in np.linspace(-S+.10,S-.10,17)],.024,10); kon(bm,'Lina ringu',ma,True); bm=bmesh.new(); [rura(bm,[O@Vector((s*(S-.26),-S,z)),O@Vector((s*(S+.06),-S-.06,z))],.013,8) for s in (-1,1)]; kon(bm,'Ściągacz liny',zel)
-    for i in range(4): O=Matrix.Translation((CX,CY,0))@Matrix.Rotation(i*math.pi/2,4,'Z'); bm=bmesh.new(); [rura(bm,[O@Vector((xx,-S,z)) for z in (1.53,1.88,2.23,2.62)],.010,6) for xx in (-1.0,1.0)]; kon(bm,'Spinka lin',lina)
+        p=Vector((CX+a*(S+.10),CY+b*(S+.10),0)); bele(p+Vector((0,0,.95)),p+Vector((0,0,2.92)),.105,.10); bm=bmesh.new(); walec(bm,p+Vector((0,0,2.86)),p+Vector((0,0,2.95)),.125,20); [walec(bm,p+Vector((0,0,z)),p+Vector((0,0,z+.05)),.114,20) for z in (1.2,2.78)]; kon(bm,'Okucie słupa',zel); kulka(p+Vector((0,0,2.99)),.07,mosi,(1,1,.8)); tocz_=bmesh.new(); walec(tocz_,p+Vector((0,0,1.30)),p+Vector((0,0,1.46)),.110,24); kon(tocz_,'Barwa narożnika',ma)
+        dd=Vector((-a,-b,0)).normalized(); obr=Matrix.Rotation(math.atan2(dd.y,dd.x),4,'Z')
+        for z in ZL:   # osobna poduszka na każdym ściągaczu, jak w prawdziwym ringu
+            bm=bmesh.new(); deska(bm,p+dd*.215+Vector((0,0,z)),(.15,.30,.255),obr,.055,seg=5); kon(bm,'Poduszka ściągacza',ma,True); bm=bmesh.new(); [deska(bm,p+dd*.292+obr.to_3x3()@Vector((0,sy*.105,0))+Vector((0,0,z)),(.008,.006,.20),obr,.002) for sy in (-1,1)]; [deska(bm,p+dd*.13+obr.to_3x3()@Vector((0,sy*.155,0))+Vector((0,0,z)),(.16,.012,.05),obr,.004) for sy in (-1,1)]; kon(bm,'Pasek poduszki',zel)
+        q=p+dd*.62   # taboret sekundanta
+        if (a,b) in ((-1,-1),(1,1)):
+            bm=bmesh.new(); [walec(bm,q+Vector((.15*math.cos(t),.15*math.sin(t),zt+.015)),q+Vector((.09*math.cos(t),.09*math.sin(t),zt+.44)),.018,10,.016) for t in (0,2.094,4.189)]; kon(bm,'Nogi taboretu',bal[0]); bm=bmesh.new(); walec(bm,q+Vector((0,0,zt+.43)),q+Vector((0,0,zt+.47)),.165,30); kon(bm,'Siedzisko taboretu',sied); bm=bmesh.new(); bmesh.ops.create_uvsphere(bm,u_segments=28,v_segments=12,radius=.158,matrix=Matrix.Translation(q+Vector((0,0,zt+.47)))@Matrix.Diagonal((1,1,.24,1))); kon(bm,'Poducha taboretu',ma,True)
+            w_=p-dd*.62; w_.z=ZP; bm=bmesh.new(); n=16
+            for t in range(n): an=2*math.pi*t/n; deska(bm,w_+Vector((.155*math.cos(an),.155*math.sin(an),.16)),(.018,.058,.32),Matrix.Rotation(an,4,'Z'),.004,seg=1)
+            walec(bm,w_+Vector((0,0,.01)),w_+Vector((0,0,.03)),.15,24); kon(bm,'Wiadro',drewno('klepka',(.62,.42,.28))); bm=bmesh.new(); [rura(bm,okrag(w_+Vector((0,0,z)),.168,30),.008,6,True) for z in (.07,.26)]; rura(bm,[w_+Vector((.165*math.cos(t),0,.30+.16*math.sin(t))) for t in np.linspace(0,math.pi,13)],.007,6); kon(bm,'Obręcz wiadra',zel); bm=bmesh.new(); walec(bm,w_+Vector((0,0,.26)),w_+Vector((0,0,.262)),.148,24); kon(bm,'Woda',mat('woda beczki','#0E1A1C',.04))
+    for sx in (-1,1):   # słupki wejścia po obu stronach schodów
+        p=Vector((CX+sx*.65,CY+S,0)); bele(p+Vector((0,0,1.0)),p+Vector((0,0,2.86)),.058,.052); bm=bmesh.new(); walec(bm,p+Vector((0,0,2.82)),p+Vector((0,0,2.88)),.068,18); walec(bm,p+Vector((0,0,1.10)),p+Vector((0,0,1.18)),.075,18); [walec(bm,p+Vector((0,0,z-.03)),p+Vector((0,0,z+.03)),.064,18) for z in ZL]; kon(bm,'Okucie słupka wejścia',zel); kulka(p+Vector((0,0,2.92)),.045,mosi,(1,1,.85))
+    liny_ringu(1.0)
     for (x,y,s) in ((CX,CY+R,1),(41.7,CY-R,-1)):   # schody do ringu
-        bm=bmesh.new(); [ciosana(bm,(x,y+s*(.92-.30*i),ZP+.10+.2*i),(1.30,.34,.21),None,.03,.01) for i in range(3)]; [ciosana(bm,(x,y+s*(.92-.30*i)-s*.0,ZP+.04+.1*i),(1.22,.30,.10+.2*i),None,.02,.008) for i in range(1,3)]; kon(bm,'Schody ringu',sied)
-        for t in (-.72,.72): bele((x+t,y+s*1.05,ZP),(x+t,y+s*1.05,1.30),.055); bm=bmesh.new(); rura(bm,[(x+t,y+s*1.05,1.22),(x+t,y+s*.6,1.50),(x+t,y+s*.10,2.0)],.02,8); kon(bm,'Poręcz z liny',lina)
+        bm=bmesh.new(); [ciosana(bm,(x,y+s*(.92-.30*i),ZP+.10+.2*i),(1.62,.36,.21),None,.03,.01) for i in range(3)]; [ciosana(bm,(x,y+s*(.92-.30*i)-s*.0,ZP+.04+.1*i),(1.54,.32,.10+.2*i),None,.02,.008) for i in range(1,3)]; kon(bm,'Schody ringu',sied)
+        for t in (-.90,.90): bele((x+t,y+s*1.12,ZP),(x+t,y+s*1.12,1.20),.06); kulka((x+t,y+s*1.12,1.23),.055,mosi,(1,1,.8)); bm=bmesh.new(); rura(bm,[(x+t,y+s*1.12,1.05),(x+t*.93,y+s*.62,1.22),(x+t*.80,y+s*.02,1.62),(x+t*.72,y-s*.52,1.92)],.024,10); kon(bm,'Poręcz z liny',lina)
     # 5. rama z lampami nad ringiem
     Z=5.35; q=4.15
     for a in (-1,1): bele((CX-q-.5,CY+a*q,Z),(CX+q+.5,CY+a*q,Z),.14); bele((CX+a*q,CY-q-.5,Z+.24),(CX+a*q,CY+q+.5,Z+.24),.14); [wiazanie((CX+a*q,CY+b*q,Z+.12),(0,0,1),.24,8) for b in (-1,1)]
@@ -168,6 +183,33 @@ def buduj(noc_=False,zewn=True):
             g=noise.noise(Vector((x*.24,y*.24,61)))*.5+.5; kr=max(X0-.5-x,x-X1-.5,Y0-.5-y,y-Y1-.5); return min(1,.85*math.exp(-max(0,kr)/.6)+max(0,(g-.34)*2.0)*max(0,1-kr/16))
         print('trawa',trawnik(30000,(24,64,-66,-44),sz,(.14,.32)))
         maska(lambda x,y,k:(k[0],max(k[1],min(.8,1.5*max(0,noise.noise(Vector((x*.24,y*.24,61)))*.5+.16))),k[2]) if 24<x<64 and -96<y<-44 else None)
+ZL=(1.60,1.95,2.30,2.65); FURTKA=.65
+def liny_ringu(otw=0.0,ug=()):
+    """Sprężyste liny jak w grze (BraxLina): ug = [(strona 0–3, miejsce, wychylenie 0–0.2 m, wysokość)], otw 0–1: furtka lin nad schodami."""
+    S=3.10; zel=mat('kute żelazo','#141415',.48,.85,szum=.45,skala=70); bi,cz=mat('skóra jasna','#B9AE98',.48,szum=.35,skala=90),mat('skóra czerwona','#6E1114',.42,szum=.35,skala=90); mosi=mat('mosiądz','#B08A3C',.32,1,szum=.2,skala=60); wyn=[]
+    def lin(P,ma,n='Lina ringu'):
+        bm=bmesh.new(); rura(bm,P,.028,12); wyn.append(kon(bm,n,ma,True)); bm=bmesh.new(); dl=0   # szew skórzanej owijki
+        for a,b in zip(P,P[1:]):
+            dl+=(b-a).length
+            if dl>.16: dl=0; t=(b-a).normalized(); u=t.orthogonal().normalized(); w=t.cross(u); rura(bm,okrag(a,.0285,12,(u,w)),.0028,4,True)
+        wyn.append(kon(bm,'Owijka liny',mat('szew owijki','#2A1A12',.8)))
+    for i in range(4):
+        O=Matrix.Translation((CX,CY,0))@Matrix.Rotation(i*math.pi/2,4,'Z'); od=[(-S+.02,S-.02)] if i!=2 else [(-S+.02,-FURTKA),(FURTKA,S-.02)]
+        def pt(x,z):
+            y=-S; dz=-.018*(1-(x/S)**2)
+            for st,x0,w,zz in ug:
+                if st==i: k=w*math.exp(-((x-x0)/.85)**2)*(1-(abs(x)/S)**4)*math.exp(-((z-zz)/.55)**2); y-=k; dz-=.12*k
+            return O@Vector((x,y,z+dz))
+        for k,z in enumerate(ZL):
+            for a,b in od: lin([pt(float(x),z) for x in np.linspace(a,b,max(8,int((b-a)/.11)))],cz if k==3 else bi)
+            bm=bmesh.new(); [walec(bm,O@Vector((s*(S-.20),-S,z)),O@Vector((s*(S+.04),-S-.02,z)),.019,10) for s in (-1,1)]; [walec(bm,O@Vector((s*(S-.13),-S,z-.028)),O@Vector((s*(S-.13),-S,z+.028)),.012,8) for s in (-1,1)]; wyn.append(kon(bm,'Ściągacz liny',zel))
+        for x in ((-1.05,1.05) if i!=2 else (-1.85,1.85)): bm=bmesh.new(); rura(bm,[pt(x,z) for z in (1.56,1.72,1.95,2.12,2.30,2.48,2.69)],.013,7); wyn.append(kon(bm,'Spinka lin',cz))
+    # furtka: cztery krótkie liny na wspólnej skórzanej listwie, obrót na lewym słupku
+    H=Vector((CX-FURTKA,CY+S,0)); kat=-math.radians(82)*otw; R_=Matrix.Rotation(kat,3,'Z'); dl=2*FURTKA-.06
+    for k,z in enumerate(ZL): lin([H+R_@Vector((x,0,0))+Vector((0,0,z-.05*otw*math.sin(math.pi*x/dl)-.012*math.sin(math.pi*x/dl))) for x in np.linspace(.04,dl,12)],cz if k==3 else bi,'Lina furtki')
+    e=H+R_@Vector((dl,0,0)); bm=bmesh.new(); deska(bm,e+Vector((0,0,2.125)),(.07,.05,1.20),R_.to_4x4(),.018); wyn.append(kon(bm,'Listwa furtki',cz,True)); bm=bmesh.new()
+    for z in ZL: rura(bm,[e+R_@Vector((.03,0,0))+Vector((0,0,z)),e+R_@Vector((.075,.03,0))+Vector((0,0,z+.02)),e+R_@Vector((.10,0,0))+Vector((0,0,z)),e+R_@Vector((.075,-.02,0))+Vector((0,0,z-.02))],.008,6)
+    wyn.append(kon(bm,'Hak mosiężny',mosi)); return wyn
 def ogniwo(bm):
     n=len(bm.verts); g=[bm.verts.new((.030*math.cos(a)*1.0+.010*math.cos(b)*math.cos(a),.010*math.sin(b),.055*math.sin(a)+.010*math.cos(b)*math.sin(a))) for a in np.linspace(0,2*math.pi,13)[:-1] for b in np.linspace(0,2*math.pi,7)[:-1]]
     for i in range(12):
@@ -176,7 +218,7 @@ def ogniwo(bm):
 if __name__=='__main__':
     tryb,szer,spp,widoki=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4].split(','); pora=sys.argv[5] if len(sys.argv)>5 else 'dzien'; t0=time.time(); sc=otworz(BAZA+'oboz.blend','PREMIUM · hala turniejowa'); buduj(pora=='noc','zewn' in widoki); print('budowa',round(time.time()-t0),'s, trójkątów',sum(len(o.data.polygons) for o in bibl.kol.objects if o.type=='MESH'),flush=True)
     bpy.ops.wm.save_as_mainfile(filepath=BAZA+'premium_arena_glowna.blend',compress=True)
-    KAM={'zewn':((36.6,-46.6,2.0),(44.4,-60,3.5),62),'srodek':((46.3,-61.6,2.2),(43.6,-76,2.75),72),'ring':((38.4,-67.4,2.5),(44.6,-75.2,1.9),62),'puchar':((49.5,-65.3,1.75),(50.35,-62.3,1.62),44),'drabinka':((38.3,-64.6,1.75),(37.6,-61,1.85),50),'podium':((45.2,-80.7,2.0),(44,-87.5,3.15),70)}
+    KAM={'zewn':((36.6,-46.6,2.0),(44.4,-60,3.5),62),'srodek':((46.3,-61.6,2.2),(43.6,-76,2.75),72),'ring':((38.4,-67.4,2.5),(44.6,-75.2,1.9),62),'puchar':((49.5,-65.3,1.75),(50.35,-62.3,1.62),44),'drabinka':((38.3,-64.6,1.75),(37.6,-61,1.85),50),'wejscie':((46.1,-66.2,2.45),(43.9,-71.4,1.62),56),'podium':((45.2,-80.7,2.0),(44,-87.5,3.15),70)}
     if pora=='noc': noc(1.0); e=.55
     else: slonce(-38,30,3.6,(1,.82,.60)); e=.0 if widoki==['zewn'] else .30
     if any(w!='zewn' for w in widoki):

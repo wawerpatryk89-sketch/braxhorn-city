@@ -30,7 +30,7 @@ def usun(warunek):
     for o in list(ob.values()):
         if warunek(o['unity_sciezka']): ob.pop(o['unity_id']); bpy.data.objects.remove(o); n+=1
     return n
-def dodaj(n,me): licz[0]+=1; o=bpy.data.objects.new(f'{n} {licz[0]:05d}',me); kol.objects.link(o); return o
+def dodaj(n,me): licz[0]+=1; o=bpy.data.objects.new(f'{n} {licz[0]:05d}',me); kol.objects.link(o); ('bali' in n) and (setattr(o,'shadow_terminator_geometry_offset',0),setattr(o,'shadow_terminator_shading_offset',0)); return o
 def kan(v): v/=255; return v/12.92 if v<=.04045 else ((v+.055)/1.055)**2.4
 def lin(h): h=h.lstrip('#'); return [kan(int(h[i:i+2],16)) for i in (0,2,4)]
 def bsdf(a): return next(x for x in a.node_tree.nodes if x.type=='BSDF_PRINCIPLED')
@@ -218,6 +218,7 @@ def dach(x0,x1,y0,y1,eave,ridge,rodzaj='darń',okap=.45,os='y',krokwie=True):
         P=O@Matrix.Translation((0,0,ridge))@Matrix.Rotation(s*kat,4,'Y'); bm=bmesh.new(); n=int(dl/.17)
         for i in range(n): deska(bm,Vector((s*peln/2,-dl/2+(i+.5)*dl/n,-.02)),(peln,dl/n-.005,.03),None,.004)
         o=kon(bm,'Deskowanie dachu',deski); o.matrix_world=P
+        bm=bmesh.new(); deska(bm,Vector((s*peln/2,0,.004)),(peln-.02,dl-.02,.008),None,.001); o=kon(bm,'Papa pod dachem',mat('papa','#17130F',.95)); o.matrix_world=P
         if krokwie:
             bm=bmesh.new(); m=max(2,int(dl/1.1))
             for i in range(m+1): deska(bm,Vector((s*peln/2,-dl/2+.08+(dl-.16)*i/m,-.105)),(peln-.05,.10,.14),None,.012)
