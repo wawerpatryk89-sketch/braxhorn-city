@@ -15,6 +15,7 @@ on:
           - week
           - arrival
           - blender
+          - nagranie
 permissions:
   # Existing access: private owner source delivery and encrypted import cache.
   contents: write
@@ -248,7 +249,7 @@ jobs:
             rm -f -- "$archive" "$archive.json"
           fi
       - name: Zweryfikowany FFmpeg do czterech ujęć dnia 1
-        if: inputs.review_scope == 'day' || inputs.review_scope == 'arrival'
+        if: inputs.review_scope == 'day' || inputs.review_scope == 'arrival' || inputs.review_scope == 'nagranie'
         run: |
           set -euo pipefail
           mkdir -p build/CampLifeReview
@@ -293,13 +294,19 @@ jobs:
           allowDirtyBuild: true
           enableGpu: true
       - name: Eksport sceny do Blendera — tylko szyfrogram (repo jest publiczne)
-        if: always() && inputs.review_scope == 'blender'
+        if: always() && (inputs.review_scope == 'blender' || inputs.review_scope == 'nagranie')
         run: |
           set -euo pipefail
+          sudo chown -R "$(id -u):$(id -g)" build/ObozBlender
+          if [ -s build/ObozBlender/dzwiek.s16 ]; then
+            read -r HZ KAN < <(python3 -c "import json;o=json.load(open('build/ObozBlender/nagranie.json'));print(o['rate'],o['kanaly'])")
+            build/CampLifeReview/ffmpeg -hide_banner -loglevel error -y -f s16le -ar "$HZ" -ac "$KAN" -i build/ObozBlender/dzwiek.s16 -c:a aac -b:a 160k build/ObozBlender/dzwiek.m4a
+            rm build/ObozBlender/dzwiek.s16
+          fi
           du -sh build/ObozBlender
           python3 unity-tools/oboz/blender/pakuj.py pakuj build/ObozBlender "$RUNNER_TEMP/oboz-blender-export"
       - name: Zaszyfrowana scena obozu do Blendera
-        if: always() && inputs.review_scope == 'blender'
+        if: always() && (inputs.review_scope == 'blender' || inputs.review_scope == 'nagranie')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: oboz-blender-${{ github.run_id }}-${{ github.run_attempt }}
@@ -338,6 +345,19 @@ jobs:
           import json,os
           from pathlib import Path
           root=Path('build/CampDayReview');root.mkdir(parents=True,exist_ok=True)
+          if os.environ['REVIEW_SCOPE']=='nagranie':
+              # Sam ruch dnia 1 dla filmu w Blenderze: bez obrazu, bez APK; do dziennika idą tylko liczby.
+              np_=Path('build/ObozBlender/nagranie.json')
+              n=json.loads(np_.read_text(encoding='utf-8')) if np_.exists() else {'status':'incomplete','koniec':'brak nagranie.json','klatki':0,'krok':0}
+              sek=n['klatki']*n['krok'];etapy=[]
+              for z in n.get('zdarzenia',[]):
+                  if not etapy or etapy[-1][0]!=z['etap']:etapy.append((z['etap'],round(z['czas'])))
+              print('OBOZ_NAGRANIE status='+str(n['status'])+' sekund='+str(round(sek))+' skóry='+str(len(n.get('skory',[])))+' rzeczy='+str(len(n.get('rzeczy',[])))+' koniec='+str(n.get('koniec'))[:1500])
+              print('Etapy dnia: '+' → '.join(a+'@'+str(b) for a,b in etapy))
+              print('Uwagi: '+' | '.join(n.get('uwagi',[]))[:3000])
+              if list(Path('build').rglob('*.apk')) or sek<60:raise SystemExit('Nagranie ruchu niekompletne')
+              if n['status']!='pass':raise SystemExit('Nagranie przerwane przed końcem dnia — zapisany ruch jest w paczce')
+              raise SystemExit(0)
           if os.environ['REVIEW_SCOPE']=='blender':
               # Eksport sceny do Blendera: bez Play Mode i bez APK; liczby obiektów, bez nazw i plików właściciela.
               bp=Path('build/ObozBlender/scena.json')

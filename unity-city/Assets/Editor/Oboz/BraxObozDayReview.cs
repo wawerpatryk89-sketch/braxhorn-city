@@ -200,12 +200,14 @@ public static class BraxObozDayReview
         if (sha.Length != 40 || sha.Any(c => !Uri.IsHexDigit(c)))
             throw new InvalidOperationException("Camp review requires the exact CI source SHA");
         string scope = Argument("-campReviewScope", "day");
+        // „nagranie”: ten sam autopilot dnia 1, ale zamiast zdjęć i filmów zapisuje ruch dla Blendera.
+        bool nagranie = scope == "nagranie"; if (nagranie) scope = "day"; BraxObozNagranie.Ustaw(nagranie);
         if (scope != "day" && scope != "week") throw new InvalidOperationException("Unknown camp review scope: " + scope);
         Directory.CreateDirectory(Output);
         report = new Report { commit = sha, scope = scope, requestedDays = scope == "week" ? 7 : 1,
             unity = Application.unityVersion, scene = BraxObozActors.ScenePath,
             startedUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture), editorCompiled = true };
-        if(scope=="day"&&Argument("-campMovies","0")=="1")
+        if(!nagranie&&scope=="day"&&Argument("-campMovies","0")=="1")
             report.movieMethod="Production camera without IMGUI, original mixed sound, 30 fps";
         SessionState.SetString(Session + ".scope", scope);
         SessionState.SetString(Session + ".result", "incomplete");
@@ -239,7 +241,7 @@ public static class BraxObozDayReview
             if (!string.IsNullOrEmpty(pendingFailure)) throw new InvalidOperationException(pendingFailure);
             // The job already bounds the import. Give Play Mode its own
             // budget starting here, even when character import takes an hour.
-            deadline=DateTime.UtcNow.AddMinutes(scope=="week"?180:120);
+            deadline=DateTime.UtcNow.AddMinutes(scope=="week"||nagranie?180:120);
             SessionState.SetString(Session+".deadline",deadline.ToString("o"));
             Save(); scene = null; EditorApplication.EnterPlaymode();
         }
@@ -299,6 +301,8 @@ public static class BraxObozDayReview
         try
         {
             if (DateTime.UtcNow > deadline) { Finish("incomplete", "Wall-clock budget exceeded at " + lastStage); return; }
+            // Przy nagrywaniu ruchu pojedynczy błąd konsoli zostaje w raporcie, ale nie kasuje całego dnia.
+            if (!string.IsNullOrEmpty(pendingFailure) && BraxObozNagranie.Wlaczone && EditorApplication.isPlaying) pendingFailure = null;
             if (!string.IsNullOrEmpty(pendingFailure)) { Finish("failed", pendingFailure); return; }
             if (!EditorApplication.isPlaying || EditorApplication.isCompiling || lastFrame == Time.frameCount) return;
             lastFrame = Time.frameCount; report.frames++;
@@ -330,6 +334,7 @@ public static class BraxObozDayReview
                 return;
             }
             clock = coach.GetComponent<BraxObozPoraDnia>();
+            if (BraxObozNagranie.Wlaczone) BraxObozNagranie.Klatka(DirectorStage(), coach.UjecieFilmu, clock ? clock.Godzina : 0f);
             if(mode=="day"&&!string.IsNullOrEmpty(report.movieMethod)&&string.IsNullOrEmpty(report.movieFailure))
             {
                 try
@@ -345,9 +350,9 @@ public static class BraxObozDayReview
                     Save();
                 }
             }
-            if (!menuVerified) { InventoryMenuTextures(); menuVerified = true; Save(); }
+            if (!menuVerified && !BraxObozNagranie.Wlaczone) { InventoryMenuTextures(); menuVerified = true; Save(); }
             if (Time.frameCount - readyFrame >= 4 && report.quality.Count == 0) RecordQuality("startup-after-four-frames", Time.frameCount - readyFrame);
-            if (mode == "day" && league.enabled && !dayScopeDone)
+            if (mode == "day" && league.enabled && !dayScopeDone && !BraxObozNagranie.Wlaczone)
                 ObserveActiveModels();
             if (Time.time >= nextSample)
             { nextSample = Time.time + .25f; ObserveDay(); }
@@ -808,6 +813,7 @@ public static class BraxObozDayReview
                 if (transitionDay == report.requestedDays)
                 {
                     dayScopeDone = true;
+                    if (BraxObozNagranie.Wlaczone) { Finish("pass", "Nagrany cały dzień 1 do 05:00 dnia 2"); return; }
                     Mark("day-scenario", "pass", "Completed requested days through actual sleep and next 05:00");
                     BeginCameraFixture();
                 }
@@ -1569,6 +1575,7 @@ public static class BraxObozDayReview
     static void Finish(string status, string detail)
     {
         if (finishing) return; finishing = true;
+        if (BraxObozNagranie.Wlaczone) BraxObozNagranie.Zakoncz(status, detail);
         if (report != null)
         {
             if(status=="pass"&&!string.IsNullOrEmpty(report.movieMethod)&&

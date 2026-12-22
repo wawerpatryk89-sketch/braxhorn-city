@@ -55,7 +55,7 @@ public static class BraxObozEksportBlender
         public List<Zdjecie> zdjecia = new List<Zdjecie>(); public List<string> ostrzezenia = new List<string>(); public int niebo = -1;
     }
 
-    static string Wyjscie => Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/ObozBlender"));
+    internal static string Wyjscie => Path.GetFullPath(Path.Combine(Application.dataPath, "../../build/ObozBlender"));
     static Scena s; static FileStream bin; static DateTime termin;
     static readonly Dictionary<Mesh, int> siatki = new Dictionary<Mesh, int>();
     static readonly Dictionary<Material, int> materialy = new Dictionary<Material, int>();
@@ -92,7 +92,18 @@ public static class BraxObozEksportBlender
         EditorApplication.Exit(kod);
     }
 
-    static void Json() => File.WriteAllText(Path.Combine(Wyjscie, "scena.json"), JsonUtility.ToJson(s));
+    internal static void Json() => File.WriteAllText(Path.Combine(Wyjscie, "scena.json"), JsonUtility.ToJson(s));
+
+    // Nagranie ruchu dnia (BraxObozNagranie): te same bloki siatek, materiałów i tekstur, tylko dla postaci i poruszanych rzeczy.
+    internal static void OtworzNagranie()
+    {
+        Directory.CreateDirectory(Path.Combine(Wyjscie, "tekstury")); siatki.Clear(); materialy.Clear(); tekstury.Clear();
+        s = new Scena { commit = Argument("-campSourceSha", ""), unity = Application.unityVersion, k = BraxObozSceneInfo.WorldScale };
+        bin = new FileStream(Path.Combine(Wyjscie, "siatki.bin"), FileMode.Create, FileAccess.Write);
+    }
+    internal static int SiatkaNagrania(Mesh mesh) => Geometria(mesh, false);
+    internal static int MaterialNagrania(Material m) => Material(m);
+    internal static void ZamknijNagranie(bool sa) { bin.Dispose(); s.status = sa ? "pass" : "incomplete"; Json(); }
     static string Argument(string name, string fallback)
     {
         var args = Environment.GetCommandLineArgs();
@@ -239,7 +250,7 @@ public static class BraxObozEksportBlender
         string baza = "tekstury/t" + w.id.ToString("D4"), roz = Path.GetExtension(plik).ToLowerInvariant();
         if ((roz == ".hdr" || roz == ".exr") && plik.Contains("/Panoramy/")) { File.Copy(plik, Path.Combine(Wyjscie, baza + roz), true); return baza + roz; }
         // 1K wystarcza do oglądania z bliska w Blenderze; murale, tablice i koszula kierowcy 2K, żeby napisy były czytelne.
-        int limit = plik.Contains("/Murale/") || plik.Contains("/Male_Adult_14/") || plik.Contains("Tablica") ? 2048 : 1024;
+        int limit = Application.isPlaying || plik.Contains("/Murale/") || plik.Contains("/Male_Adult_14/") || plik.Contains("Tablica") ? 2048 : 1024;
         float q = Mathf.Min(1f, limit / (float)Mathf.Max(tex.width, tex.height));
         int sz = Mathf.Max(1, Mathf.RoundToInt(tex.width * q)), wy = Mathf.Max(1, Mathf.RoundToInt(tex.height * q));
         var rt = RenderTexture.GetTemporary(sz, wy, 0, RenderTextureFormat.ARGB32, w.srgb ? RenderTextureReadWrite.sRGB : RenderTextureReadWrite.Linear);
