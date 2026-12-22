@@ -39,7 +39,8 @@ def profile(project, zone, unity, platform="android", variant="arm64-il2cpp"):
     # Bez przenoszenia Library ani metadanych z poprzedniej wersji R1.
     if zone == "miasto" and os.environ.get("R1_SERIA"):
         inputs["R1_SERIA"] = os.environ["R1_SERIA"]
-        inputs["R1_SHA"] = os.environ["GITHUB_SHA"]
+        # R1_SHA_BAZY: SHA gotowego świata, potwierdzone przez r1_zrodla.py (eksport po poprawce samego workflow).
+        inputs["R1_SHA"] = os.environ.get("R1_SHA_BAZY") or os.environ["GITHUB_SHA"]
     data = dict(schema=SCHEMA, zone=zone, unity=unity, platform=platform,
                 variant=variant, inputs=inputs)
     identity = hashlib.sha256(json.dumps(data, sort_keys=True).encode()).hexdigest()[:24]

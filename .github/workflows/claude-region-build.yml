@@ -30,6 +30,11 @@ name: Miasto R1 — APK Unity 6 (bez długiego testu wstępnego)
         description: 'ID pierwszego przebiegu R1. Zostaw puste przy nowej budowie'
         type: string
         required: false
+      ponowienie:
+        description: 'Automatyczne dokończenie eksportu po limicie czasu (tak = to już drugie podejście, kolejnego nie będzie)'
+        type: string
+        required: false
+        default: 'nie'
 permissions:
   contents: read
   actions: read
@@ -61,7 +66,8 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
         SOURCE_RUN: ${{ inputs.zapis_zrodel }}
-      run: python3 unity-tools/updates/r1_zrodla.py --run "$SOURCE_RUN"
+        WZNOW: ${{ inputs.wznow }}
+      run: python3 unity-tools/updates/r1_zrodla.py --run "$SOURCE_RUN" --wznow "$WZNOW"
     - name: Przywróć dokładne oryginalne importy poprzedniego etapu
       if: inputs.zapis_zrodel != ''
       uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
@@ -103,7 +109,8 @@ jobs:
       env:
         GH_TOKEN: ${{ github.token }}
         SOURCE_RUN: ${{ inputs.zapis_zrodel }}
-      run: python3 unity-tools/updates/r1_zrodla.py --run "$SOURCE_RUN"
+        WZNOW: ${{ inputs.wznow }}
+      run: python3 unity-tools/updates/r1_zrodla.py --run "$SOURCE_RUN" --wznow "$WZNOW"
     - name: Przywróć dokładną paczkę CC0 poprzedniego etapu
       if: inputs.zapis_zrodel != ''
       uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
@@ -512,7 +519,8 @@ jobs:
 
   android-apk:
     outputs:
-      nastepny: ${{ steps.etap_r1.outputs.nastepny }}
+      nastepny: ${{ steps.etap_r1.outputs.nastepny || steps.eksport_limit.outputs.nastepny }}
+      ponowienie: ${{ steps.eksport_limit.outputs.nastepny == 'eksport' && 'tak' || 'nie' }}
       eksport: ${{ steps.gradle_upload.outputs.artifact-id }}
     permissions:
       contents: write
@@ -579,6 +587,16 @@ jobs:
         test -z "$SOURCE_SHA" || test "$SOURCE_SHA" = "$GITHUB_SHA"
         test -z "$WZNOW" || test "$SOURCE_SHA" = "$GITHUB_SHA"
         test -z "$WZNOW" || test -n "$SOURCE_RUN"
+    # Klucz świata i profil Library zawierają SHA. Poprawka samego workflow nie zmienia świata, więc eksport
+    # może użyć gotowego świata z wcześniejszego SHA — tylko tego wpisanego w r1_zrodla.py i tylko gdy różnica
+    # między commitami to wyłącznie pliki z listy (sprawdzane przez API GitHuba). W pozostałych etapach: to samo SHA.
+    - name: Wersja kodu, z której pochodzi świat R1
+      if: inputs.zapis_zrodel != ''
+      env:
+        GH_TOKEN: ${{ github.token }}
+        SOURCE_RUN: ${{ inputs.zapis_zrodel }}
+        WZNOW: ${{ inputs.wznow }}
+      run: python3 unity-tools/updates/r1_zrodla.py --run "$SOURCE_RUN" --wznow "$WZNOW" --srodowisko
     - name: Sprawdz staly podpis i numer aktualizacji PRZED kompilacja
       env:
         KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
@@ -618,7 +636,7 @@ jobs:
           python3 -m unittest discover -s unity-tools/claude -p 'test_*.py'
         fi
         python3 -m unittest discover -s unity-tools/updates -p 'test_r1_zrodla.py'
-        (cd unity-tools/updates && python3 -m unittest test_r1_resume test_r1_import_settings test_r1_wydanie)
+        (cd unity-tools/updates && python3 -m unittest test_r1_resume test_r1_import_settings test_r1_wydanie test_r1_eksport_limit)
     - name: Verify project WebGL bridge providers before the expensive Unity build
       run: |
         python3 unity-tools/check_webgl_bridges.py
@@ -812,7 +830,7 @@ jobs:
       run: |
         t=$(date +%s)
         set -o pipefail
-        python3 -I unity-tools/claude/rejon_buildu.py --platforma android --unity 6000.0.58f2 | tee "$RUNNER_TEMP/r1-key.log"
+        GITHUB_SHA="${R1_SHA_BAZY:-$GITHUB_SHA}" python3 -I unity-tools/claude/rejon_buildu.py --platforma android --unity 6000.0.58f2 | tee "$RUNNER_TEMP/r1-key.log"
         cat unity-city/rejon-ci.txt
         echo "BRAXHORN_CZAS etap=klucz_rejonu s=$(( $(date +%s) - t ))"
         echo "T_PAMIEC=$(date +%s)" >> "$GITHUB_ENV"
@@ -920,7 +938,7 @@ jobs:
         [[ "$previous_sha" =~ ^[0-9a-f]{40}$ ]]
         dir=$(mktemp -d "$RUNNER_TEMP/r1-world.XXXXXXXX")
         trap 'rm -rf -- "$dir"' EXIT
-        test "$previous_sha" = "$GITHUB_SHA"
+        test "$previous_sha" = "${R1_SHA_BAZY:-$GITHUB_SHA}"
         artifact_name="r1-world-$PREVIOUS-$attempt-$previous_sha"
         mapfile -t artifact_meta < <(gh api "repos/$GITHUB_REPOSITORY/actions/runs/$PREVIOUS/artifacts?per_page=100" | \
           python3 -c 'import json,sys; a=[x for x in json.load(sys.stdin)["artifacts"] if x["name"] == sys.argv[1]]; assert len(a) == 1 and not a[0]["expired"]; print(a[0]["digest"] or ""); print(a[0]["size_in_bytes"])' "$artifact_name")
@@ -1236,7 +1254,9 @@ jobs:
           ZAPISY_MIN=70
           LIMIT_KROKU_MIN=230
           if [ "$R1_EKSPORT" = true ]; then
-            ZAPISY_MIN=18
+            # 22.12 (#238, #255): BuildPlayer kompresuje tekstury drugi raz (~4 h). Gdy krok Unity zostanie ucięty,
+            # Library z gotowymi teksturami musi zdążyć się zapisać (#238: pakowanie i wysyłka > 30 min).
+            ZAPISY_MIN=45
             LIMIT_KROKU_MIN=310
           fi
           przygotowanie=$(( (teraz - START_ZADANIA + 59) / 60 ))
@@ -1347,8 +1367,12 @@ jobs:
       if: always() && steps.player_budget.outcome == 'success'
       run: cat "$RUNNER_TEMP/unity-budget.log" || true
     - name: Zatrzymaj kontener Unity po przerwanej kompilacji (zeby nie pisal do Library w czasie zapisu pamieci)
+      id: kontener
       if: ${{ always() && steps.unity_android.outcome != 'success' }}
       run: |
+        # Odróżnij limit czasu od błędu kompilacji: tylko po limicie wolno zapisać Library eksportu i dokończyć go dalej.
+        termin=$(sed -n 's/^termin=//p' unity-city/rejon-ci.txt 2>/dev/null | tail -n 1 || true)
+        if [[ "$termin" =~ ^[0-9]+$ ]] && [ "$(date +%s)" -ge "$termin" ]; then echo 'limit=true' >> "$GITHUB_OUTPUT"; echo 'BRAX_R1_EKSPORT krok Unity zakończony limitem czasu'; fi
         ids=$(docker ps -q || true)
         # najpierw lagodnie (SIGTERM, 45 s na domkniecie bazy importu Library), dopiero potem docker kill
         if [ -n "$ids" ]; then echo "BRAXHORN_KONTENER zatrzymuje: $ids"; docker stop -t 45 $ids || docker kill $ids || true; sleep 5; else echo "BRAXHORN_KONTENER brak dzialajacych"; fi
@@ -1600,7 +1624,8 @@ jobs:
       # (checkpoint ważny) ALBO gdy przebieg ruszał bez Library (zimny start: nawet częściowy import jest lepszy niż
       # kolejne 4 godziny od zera). Po #203 zachowujemy też zakończony import bieżących źródeł,
       # nawet z przywróconą Library. Najpierw potwierdzamy, że żaden proces Unity już do niej nie pisze.
-      if: ${{ !cancelled() && inputs.wznow != 'eksport' && steps.unity_quiet.outputs.quiet == 'true' && (steps.unity_android.outcome == 'success' || (steps.unity_android.outcome == 'failure' && (steps.generation_checkpoint.outputs.valid == 'true' || steps.library_restore.outputs.restored != 'true')) || (steps.unity_android.outcome == 'failure' && steps.unity_quiet.outputs.imported == 'true')) }}
+      # 22.12: eksport ucięty limitem też zapisuje Library — inaczej ~4 h kompresji tekstur przepada (#255).
+      if: ${{ !cancelled() && (inputs.wznow != 'eksport' || steps.kontener.outputs.limit == 'true') && steps.unity_quiet.outputs.quiet == 'true' && (steps.unity_android.outcome == 'success' || (steps.unity_android.outcome == 'failure' && (steps.generation_checkpoint.outputs.valid == 'true' || steps.library_restore.outputs.restored != 'true')) || (steps.unity_android.outcome == 'failure' && steps.unity_quiet.outputs.imported == 'true')) }}
       continue-on-error: true
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -1680,6 +1705,12 @@ jobs:
           echo '::error::Nie potwierdzono zapisu gotowego świata R1 przed etapem APK.'
           exit 1
         fi
+    # Tak samo jak #238 → #239: świat bez zmian, tekstury z zapisanej Library, eksport kończy się w ok. godzinę.
+    # Jedno podejście: po drugim limicie albo po zwykłym błędzie łańcuch staje i czeka na decyzję właściciela.
+    - name: Eksport ucięty limitem — dokończ na świeżej maszynie z zapisanej Library
+      id: eksport_limit
+      if: ${{ !cancelled() && inputs.wznow == 'eksport' && inputs.ponowienie != 'tak' && steps.kontener.outputs.limit == 'true' && steps.library_pack.outputs.saved == 'true' && steps.durable_upload.outputs.saved == 'true' }}
+      run: echo 'nastepny=eksport' >> "$GITHUB_OUTPUT"
     - name: Wyznacz kolejny etap dopiero po potwierdzeniu zapisu
       id: etap_r1
       if: success() && steps.rejon.outputs.rejon == 'miasto'
@@ -1721,7 +1752,7 @@ jobs:
 
   kontynuacja-r1:
     needs: android-apk
-    if: success() && needs.android-apk.outputs.nastepny != '' && github.ref == 'refs/heads/claude/miasto-opus-20261031'
+    if: ${{ !cancelled() && needs.android-apk.outputs.nastepny != '' && (needs.android-apk.result == 'success' || needs.android-apk.outputs.ponowienie == 'tak') && github.ref == 'refs/heads/claude/miasto-opus-20261031' }}
     runs-on: ubuntu-latest
     timeout-minutes: 5
     permissions:
@@ -1733,12 +1764,15 @@ jobs:
         GH_TOKEN: ${{ github.token }}
         WZNOW: ${{ needs.android-apk.outputs.nastepny }}
         SERIA: ${{ inputs.seria_r1 || github.run_id }}
+        # Przebieg eksportu nie wysyła świata. Dokończenie bierze go z tego samego przebiegu co pierwsze podejście.
+        ZRODLA: ${{ needs.android-apk.outputs.ponowienie == 'tak' && inputs.zapis_zrodel || github.run_id }}
+        PONOWIENIE: ${{ needs.android-apk.outputs.ponowienie }}
       run: |
         set -euo pipefail
         test "$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$GITHUB_REF_NAME" --jq '.object.sha')" = "$GITHUB_SHA"
         next=$(gh api --method GET "repos/$GITHUB_REPOSITORY/actions/workflows/claude-region-build.yml/runs" -f branch="$GITHUB_REF_NAME" -f head_sha="$GITHUB_SHA" -f per_page=100 --jq "[.workflow_runs[] | select(.id > $GITHUB_RUN_ID)] | length")
         if [ "$next" -eq 0 ]; then
-          gh workflow run claude-region-build.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f rejon=miasto -f pamiec=true -f zrodlo="$GITHUB_SHA" -f wznow="$WZNOW" -f zapis_zrodel="$GITHUB_RUN_ID" -f seria_r1="$SERIA"
+          gh workflow run claude-region-build.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f rejon=miasto -f pamiec=true -f zrodlo="$GITHUB_SHA" -f wznow="$WZNOW" -f zapis_zrodel="${ZRODLA:-$GITHUB_RUN_ID}" -f seria_r1="$SERIA" -f ponowienie="${PONOWIENIE:-nie}"
         fi
 
   gradle-r1:

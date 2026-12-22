@@ -18,6 +18,21 @@ BRANCH = "claude/miasto-opus-20261031"
 WORKFLOW = ".github/workflows/claude-region-build.yml"
 SOURCES = {"imports": "unity6-original-imports-", "cc0": "claude-cc0-"}
 
+# 22.12.2026: #254 zapisał ukończony świat i tekstury serii #240, a #255 eksportuje je bez zapisu Library.
+# Poprawka zmienia tylko poniższe pliki. Żaden z nich nie tworzy świata ani nie trafia do gry, więc eksport
+# może wznowić świat z tego jednego przebiegu. Każda inna para commitów wymaga identycznego SHA.
+BAZA_RUN = "51016267275"
+BAZA_SHA = "c9c48aabe7cfd1d83c0f76b895cb40ec448bfe4e"
+PLIKI_POPRAWKI = frozenset((
+    WORKFLOW,
+    "unity-tools/updates/r1_zrodla.py",
+    "unity-tools/updates/unity_cache.py",
+    "unity-tools/updates/test_r1_zrodla.py",
+    "unity-tools/updates/test_r1_wydanie.py",
+    "unity-tools/updates/test_r1_eksport_limit.py",
+    "unity-tools/claude/test_r1_build_etapy_12_11.py",
+))
+
 
 def api(path):
     return json.loads(subprocess.run(
@@ -70,9 +85,29 @@ def select(run_id, fetch=api):
     return result
 
 
+def potwierdz_sha(result, sha, wznow, fetch=api):
+    """To samo SHA albo eksport świata #254 po poprawce ograniczonej do PLIKI_POPRAWKI."""
+    if result["sha"] == sha:
+        return
+    if wznow != "eksport" or (result["run_id"], result["sha"]) != (BAZA_RUN, BAZA_SHA):
+        raise ValueError("Paczka źródeł R1 pochodzi z innej wersji kodu")
+    diff = fetch(f"repos/{REPOSITORY}/compare/{BAZA_SHA}...{sha}")
+    files = diff.get("files") or []
+    changed = {f.get("filename") for f in files} | {
+        f["previous_filename"] for f in files if f.get("previous_filename")}
+    if (diff.get("status") != "ahead"
+            or (diff.get("merge_base_commit") or {}).get("sha") != BAZA_SHA
+            or not changed or not changed <= PLIKI_POPRAWKI):
+        raise ValueError("Zmiany od świata #254 wykraczają poza poprawkę eksportu: "
+                         + str(sorted(map(str, changed - PLIKI_POPRAWKI))))
+
+
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--run", required=True)
+    parser.add_argument("--wznow", default="")
+    parser.add_argument("--srodowisko", action="store_true",
+                        help="Zapisz SHA świata do GITHUB_ENV jako R1_SHA_BAZY")
     args = parser.parse_args()
     if (os.environ.get("GITHUB_REPOSITORY") != REPOSITORY
             or os.environ.get("GITHUB_REF_NAME") != BRANCH):
@@ -80,8 +115,10 @@ def main():
     if args.run == os.environ.get("GITHUB_RUN_ID"):
         raise ValueError("Źródła muszą pochodzić z poprzedniego przebiegu")
     result = select(args.run)
-    if result["sha"] != os.environ["GITHUB_SHA"]:
-        raise ValueError("Paczka źródeł R1 pochodzi z innej wersji kodu")
+    potwierdz_sha(result, os.environ["GITHUB_SHA"], args.wznow)
+    if args.srodowisko:
+        with Path(os.environ["GITHUB_ENV"]).open("a", encoding="utf-8") as stream:
+            stream.write(f"R1_SHA_BAZY={result['sha']}\n")
     output = os.environ.get("GITHUB_OUTPUT")
     if output:
         with Path(output).open("a", encoding="utf-8") as stream:

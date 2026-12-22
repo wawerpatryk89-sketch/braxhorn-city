@@ -168,8 +168,8 @@ class LimitR1Po238(unittest.TestCase):
         script = textwrap.dedent(t.split("      run: |\n")[1].split("        a=$(( teraz")[0])
         for city, export, prep, limit in (
                 ("true", "false", 36, 230), ("true", "false", 55, 225),
-                ("true", "true", 36, 296), ("true", "true", 55, 277),
-                ("true", "true", 1, 310), ("true", "true", 297, None),
+                ("true", "true", 36, 269), ("true", "true", 55, 250),
+                ("true", "true", 1, 304), ("true", "true", 297, None),
                 ("true", "false", 221, None), ("false", "false", 36, 285)):
             with self.subTest(city=city, export=export, prep=prep), tempfile.NamedTemporaryFile() as out:
                 run = subprocess.run(["bash", "-ec", 'date() { echo 24000; }\n' + script],
