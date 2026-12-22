@@ -10,7 +10,7 @@ Osobna ścieżka obok wersji na Androida (właściciel 22.12.2026: „On robi po
 - Kod gry pod Windows: `unity-city/Assets/Windows` (cały pod `BRAX_WINDOWS`, na Androidzie nieobecny). Montaż: `unity-city/Assets/Editor/Windows`.
 - Centrum fitness H4 V5 wchodzi tylko tutaj. Wersja V3 z listy wdrożeń Androida zostaje sprawą wykonawcy; nie wstawiać obu naraz.
 - Pady: `BraxPadSdl` (SDL2 2.32.10, licencja zlib, plik producenta) + `Resources/BraxPady.txt` (SDL_GameControllerDB, 874 pady). Nieznany pad ustawia gracz na ekranie „USTAW PADA” (`BraxPadKreator`), układ zostaje w `pady.txt` na komputerze.
-- Restauracja Marina V3: plik odebrany 22.12 (`odbior/wyslij.sh`, gałąź `claude/mm-przekaz-restauracja-marina-v3`), w przygotowaniu do gry; bez paczki build daje ostrzeżenie i idzie dalej.
+- Restauracja Marina V3 z załogą: `BraxWindowsRestauracja` (montaż), `Assets/Windows/Restauracja` (materiały, załoga, drzwi), paczka `braxhorn-windows-restauracja-marina-v3-20261222`. Z modelu kolegi do gry: `restauracja/` (kafle → materialy → wyciag → zloz → glowy → postacie → kolizje → pakuj_rest); lampy wypalone w wierzchołkach programem `swiatlo.c`.
 
 Testy bez Unity: `python3 unity-tools/mistrzowie/windows/test_windows.py`.
 Sprawdzone 22.12: kod kompiluje się, testy ścieżki przechodzą, obsługa padów i kreator działają na wirtualnych padach SDL, biblioteka Windows wczytuje całą bazę. Niesprawdzone: scena w Unity, gra na Windows, prawdziwy pad.

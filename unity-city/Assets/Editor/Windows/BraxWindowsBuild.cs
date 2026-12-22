@@ -102,15 +102,4 @@ public static class BraxWindowsBuild
         so.ApplyModifiedPropertiesWithoutUndo();
     }
 }
-
-// RESTAURACJA MARINA V3 (model kolegi) — miejsce w kolejce montażu. Wchodzi razem z plikiem: bez niego build mówi o tym wprost.
-public static class BraxWindowsRestauracja
-{
-    public const string Folder = "Assets/Windows/Modele/Restauracja/";
-    public static void Wstaw(Scene main)
-    {
-        if (!Directory.Exists(Folder)) { Debug.LogWarning("BRAX_WINDOWS RESTAURACJA POMINIĘTA: nie ma jeszcze pliku od kolegi"); return; }
-        throw new NotSupportedException("Restauracja: plik jest, montaż jeszcze nieopisany");
-    }
-}
 #endif
