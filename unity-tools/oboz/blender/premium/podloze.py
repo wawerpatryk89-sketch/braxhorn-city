@@ -19,7 +19,11 @@ class W:   # krótszy zapis węzłów materiału
     def pos(s): return s.n('ShaderNodeNewGeometry').outputs['Position']
     def map(s,v,sk,ob=0,prz=(0,0,0)): q=s.n('ShaderNodeMapping'); s.l(v,q.inputs[0]); q.inputs['Scale'].default_value=(sk,sk,1); q.inputs['Rotation'].default_value=(0,0,ob); q.inputs['Location'].default_value=prz; return q.outputs[0]
     def obr(s,f,v,dane=False,ext='REPEAT'):
-        q=s.n('ShaderNodeTexImage',extension=ext); q.image=bpy.data.images.load(f if '/' in f else G+f,check_existing=True); dane and setattr(q.image.colorspace_settings,'name','Non-Color'); s.l(v,q.inputs[0]); return q.outputs[0]
+        q=s.n('ShaderNodeTexImage',extension=ext); q.image=s.plik(f if '/' in f else G+f,dane); s.l(v,q.inputs[0]); return q.outputs[0]
+    def plik(s,f,dane):   # ta sama grafika jako kolor i jako wysokość to dwa osobne wczytania
+        n=('dane · ' if dane else 'kolor · ')+f[-50:]
+        if n not in bpy.data.images: i=bpy.data.images.load(f,check_existing=False); i.name=n; dane and setattr(i.colorspace_settings,'name','Non-Color'); return i
+        return bpy.data.images[n]
     def szum(s,v,sk,det=4,ro=.55): q=s.n('ShaderNodeTexNoise'); s.l(v,q.inputs['Vector']); q.inputs['Scale'].default_value=sk; q.inputs['Detail'].default_value=det; q.inputs['Roughness'].default_value=ro; return q.outputs[0]
     def rozdz(s,c): q=s.n('ShaderNodeSeparateColor'); s.l(c,q.inputs[0]); return q.outputs
     def warstwa(s,p,f,h,bok,z):
@@ -134,7 +138,20 @@ def nowy_grunt(kam=None,cel=None):
     zd=mat_zerdz()   # stare żółte słupy latarni: to samo surowe drewno co obrzeża
     for o in bpy.data.objects:
         if '/Latarnie przy trasach' in o.get('unity_sciezka','') and 'słup z drewna' in o.name: o.data=o.data.copy(); o.data.materials.clear(); o.data.materials.append(zd)
+    oswietlenie(kam)
     if kam: zasiej(kam,cel)
+def oswietlenie(kam=None):
+    """Wieczorem świecą też stare latarnie przy ścieżkach i bieżni; plac zawracania dostaje cztery maszty."""
+    n=0
+    for o in list(bpy.data.objects):
+        if '/Latarnie przy trasach' not in o.get('unity_sciezka','') or not o.name.startswith('Oprawa obozowa'): continue
+        c=sum((o.matrix_world@Vector(b) for b in o.bound_box),Vector())/8
+        if kam and math.hypot(c.x-kam[0],c.y-kam[1])>75: continue
+        l=bpy.data.lights.new('latarnia','SPOT'); l.energy=210; l.color=(1,.74,.46); l.spot_size=math.radians(138); l.spot_blend=.8; l.shadow_soft_size=.07; q=bpy.data.objects.new('latarnia',l); q.location=c-Vector((0,0,.31)); bibl.kol.objects.link(q); n+=1
+        b=bmesh.new(); bmesh.ops.create_uvsphere(b,u_segments=12,v_segments=8,radius=.055,matrix=Matrix.Translation(c-Vector((0,0,.235)))); kon(b,'Żarówka latarni',mat('szkło lampy','#000000',1,0,'#FFD9A0',9),True)
+    for p,cel in (((-15.8,-81.2),(-7,-89)),((-15.0,-107.3),(-7,-99.5)),((8.6,-112.9),(3.5,-103)),((21.2,-79.9),(17,-90))):
+        if not kam or math.hypot(p[0]-kam[0],p[1]-kam[1])<90: maszt(p,cel,5.2,750,.4,2,1.0,92)
+    print('latarni',n,flush=True)
 def wczytaj(w):
     bpy.ops.wm.read_factory_settings(use_empty=True)
     with bpy.data.libraries.load(BAZA+f'lekkie/w_{w}.blend') as (zz,do): do.objects=zz.objects; do.worlds=zz.worlds
@@ -145,6 +162,6 @@ if __name__=='__main__':
     from importlib import util; src=open(BAZA+'premium/wytnij.py').read(); KAM=eval(src[src.index('KAM=')+4:src.index('\n',src.index('KAM='))]); w,sz,sp,tr=sys.argv[1],int(sys.argv[2]),int(sys.argv[3]),sys.argv[4]; t0=time.time(); bpy._bez_pamieci=True; sc=wczytaj(w); print('wczytane',len(bpy.data.objects),round(time.time()-t0),'s',flush=True)
     if tr=='po': nowy_grunt(KAM[w][0],KAM[w][1]); print('grunt',round(time.time()-t0),'s',flush=True)
     sc.render.use_simplify=True; sc.cycles.texture_limit_render='2048'
-    if 'noc' in sys.argv: e=noc(1.0)
+    if 'noc' in sys.argv: noc(1.0); niebo(1.8); e=1.35
     else: slonce(-125,34,3.8,(1,.86,.68)); e=-.1
     render(BAZA+f"v/gr_{w}_{tr}{'_noc' if 'noc' in sys.argv else ''}.jpg",*KAM[w],sz,sp,.56,e)

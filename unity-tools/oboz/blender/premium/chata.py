@@ -17,7 +17,7 @@ def podloga(xa,xb,ya,yb):
         kon(bm,'Podłoga',pod); x+=w
 def chata(X0,X1,Y0,Y1,EA,RI,dx,dw,okna_pd,okna_boki,okna_pn,noc_=False,ganek=1.45,szyld=None,kolor=(.36,.22,.13),byk=False,drugie=None,szyld2=None):
     """Drzwi i ganek od południa (y=Y0). Okna: listy (od,do,z0,z1) mierzone od lewego narożnika / od Y0."""
-    DD=[dx]+([drugie] if drugie is not None else []); m=S.m_; hal=[drewno('bal hali',(.66,.46,.31)),przekroj()]; bal=m['bal']; podloga(X0,X1,Y0,Y1); cegly_kamienne(((X0+X1)/2,(Y0+Y1)/2,-.05),(X1-X0)/2+.2,(Y1-Y0)/2+.2,.62,m['kam'],.2,.42,bez=[(q-dw/2-.12,q+dw/2+.12,Y0-.7,Y0+.7) for q in DD]); cx=(X0+X1)/2
+    DD=[dx]+([drugie] if drugie is not None else []); m=S.m_; hal=[drewno('bal hali',(.66,.46,.31)),przekroj()]; bal=m['bal']; podloga(X0,X1,Y0,Y1); cegly_kamienne(((X0+X1)/2,(Y0+Y1)/2,-.05),(X1-X0)/2+.2,(Y1-Y0)/2+.2,.73,m['kam'],.2,.42,bez=[(q-dw/2-.12,q+dw/2+.12,Y0-.7,Y0+.7) for q in DD]); cx=(X0+X1)/2
     sciana_bali((X0,Y0),(X1,Y0),.5,EA,.13,[(q-X0-dw/2-.03,q-X0+dw/2+.03,0,2.28) for q in DD]+okna_pd,ma=hal); sciana_bali((X0,Y1),(X1,Y1),.5,EA,.13,okna_pn,ma=hal); [sciana_bali((x,Y0),(x,Y1),.5,EA,.13,okna_boki,faza=1,ma=hal) for x in (X0,X1)]; [szczyt_bali((X0-.3,y),(X1+.3,y),EA,RI-.12,.13,ma=hal[0]) for y in (Y0,Y1)]
     sw=.5 if not noc_ else 1.6
     for a,b,za,zb in okna_pd: okno((X0+(a+b)/2,Y0,(za+zb)/2),0,b-a-.1,zb-za,sw,.32,(2,2)); noc_ or dzien(X0+(a+b)/2,Y0+.3,(za+zb)/2,(0,1),b-a,zb-za)

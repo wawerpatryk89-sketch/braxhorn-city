@@ -6,7 +6,7 @@ KAM={'aleja':((.7,-63,1.7),(-.5,-24,1.5),58),'domki':((-31.5,-22.6,1.75),(-47,-2
 bpy.ops.wm.open_mainfile(filepath=B+'oboz_premium.blend'); print('otwarte',round(time.time()-t0),'s',flush=True)
 O=[(o,[o.matrix_world@Vector(b) for b in o.bound_box]) for o in bpy.data.objects if o.type not in ('CAMERA','EMPTY') and not o.hide_render]; O=[(o,sum(b,Vector())/8,b) for o,b in O]; O=[(o,s,max((x-s).length for x in b)) for o,s,b in O]; ze={}
 for w in (sys.argv[1].split(',') if len(sys.argv)>1 else KAM):
-    p,c,fov=KAM[w]; p=Vector(p); f=(Vector(c)-p).normalized(); pol=math.radians(fov)*.62; px=2*math.tan(math.radians(fov)/2)/W; Z=set()
+    p,c,fov=KAM[w]; p=Vector(p); f=(Vector(c)-p).normalized(); pol=math.atan(math.tan(math.radians(fov)/2)*math.hypot(1,1/.56))+.03; px=2*math.tan(math.radians(fov)/2)/W; Z=set()
     for o,s,r in O:
         d=(s-p).length
         if d<=r+(9 if o.name.startswith('Trawa') else 16) or (o.type=='LIGHT' and (d<60 or o.data.type=='SUN')): Z.add(o); continue
