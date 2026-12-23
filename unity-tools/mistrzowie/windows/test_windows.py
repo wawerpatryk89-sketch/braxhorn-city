@@ -148,8 +148,14 @@ class Reszta(unittest.TestCase):
         import yaml
         t = (TU.parents[2] / '.github/workflows/mistrzowie-backup-after14.yml').read_text(encoding='utf-8')
         y = yaml.safe_load(t)
-        self.assertEqual(y[True], {'workflow_dispatch': {}})
-        self.assertEqual(y['concurrency']['group'], 'mistrzowie-windows')
+        self.assertEqual(list(y[True]), ['workflow_dispatch'])                      # tylko ręczny
+        w = y[True]['workflow_dispatch']['inputs']
+        self.assertEqual((list(w), w['calosc']['default']), (['calosc'], False))      # samo uruchomienie = próba, bez miasta i gry
+        self.assertEqual(y['jobs']['start']['if'], '${{ inputs.calosc }}')
+        for n, j in y['jobs'].items():
+            if n not in ('start', 'win-proba'):
+                self.assertIn('start', j['needs'], n)
+        self.assertEqual(y['concurrency']['group'], 'mistrzowie-windows-nastepna')     # nie czeka na bieżący build Windows
         for zle in ('ci_machines.py save', 'ci_machines.py prepare', 'mistrzowie-etapy', 'publish-base', 'braxhorn.keystore\n'):
             self.assertNotIn(zle, t)
 
