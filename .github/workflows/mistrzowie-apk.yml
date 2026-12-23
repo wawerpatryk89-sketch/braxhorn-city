@@ -2768,11 +2768,26 @@ jobs:
             sudo rm -rf unity-city/Library/BuildCache
           fi
           sudo du -xsh unity-city/Library/* 2>/dev/null | sort -h | tail -6 || true
+          # 23.12.2026: #141 (194 groups of data, #126 had 143) had 32 GiB left beside the Unity image and used all of it while
+          # packing. These parts of the runner's system belong to no step of this build. Java, the Android SDK, Docker, gh,
+          # zstd, openssl, apt and the Python of this job stay.
+          sudo rm -rf /usr/share/az_* /usr/lib/heroku /usr/lib/llvm-13 /usr/lib/llvm-14 /usr/lib/llvm-15 /usr/lib/mono \
+            /usr/share/gradle-* /usr/share/sbt /usr/share/kotlinc /usr/local/sqlpackage /usr/lib/R /usr/src /var/lib/mysql \
+            /etc/skel/.rustup /etc/skel/.cargo /etc/skel/.dotnet /home/packer/.rustup /home/packer/.cargo /home/packer/.dotnet \
+            /home/runner/.dotnet /opt/actionarchivecache /usr/local/n
+          sudo find /usr/local/bin -maxdepth 1 -type f -size +20M ! -name 'python*' ! -name 'zstd*' ! -name 'gh' -delete
+          python_dir=$(dirname "$(dirname "$(python3 -c 'import os, sys; print(os.path.realpath(sys.executable))')")")
+          case "$python_dir" in
+            "${RUNNER_TOOL_CACHE:?}"/Python/3.*/*)
+              sudo find "$RUNNER_TOOL_CACHE/Python" -mindepth 1 -maxdepth 1 ! -path "$(dirname "$python_dir")" -exec rm -rf -- {} + ;;
+          esac
+          python3 -c 'import hashlib, json, ssl; assert callable(hashlib.file_digest)'
+          for tool in gh git docker zstd openssl tar java; do command -v "$tool" > /dev/null || { echo "::error::BRAX_MM_TOOL_LOST $tool"; exit 1; }; done
           swapon --show
           free -h
-          # Needed before Unity: its image (~15 GiB) plus the stage's own work (#119: content ~21 GiB, APK export
-          # ~10 GiB). Too little stops here in minutes, with every saved stage kept, instead of after an hour.
-          case "$MM_STAGE" in data) need=45 ;; android) need=30 ;; *) need=10 ;; esac
+          # Needed before Unity: its image (~15 GiB) plus the stage's own work (#119: content ~21 GiB, #141 ~32 GiB; APK
+          # export ~10 GiB). Too little stops here in minutes, with every saved stage kept, instead of after an hour.
+          case "$MM_STAGE" in data) need=50 ;; android) need=30 ;; *) need=10 ;; esac
           avail=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
           echo "BRAX_MM_DISK_BEFORE_WORK ${MM_STAGE} ${avail}GiB need ${need}GiB"
           if [ "$avail" -lt "$need" ]; then

@@ -232,7 +232,12 @@ class DiskRoom(unittest.TestCase):
         self.assertLess(script.index('grep -Fx /swapfile-mistrzowie'), script.index('swapoff /swapfile-mistrzowie-reserve'))
         self.assertNotIn('swapoff /swapfile-mistrzowie\n', script)
         self.assertNotIn('swapoff -a', script)
-        self.assertIn('data) need=45', script)
+        self.assertIn('data) need=50', script)
+        # 23.12 (#141): what no step uses goes before the measurement, and the tools of the later steps are checked at once.
+        self.assertLess(script.index('/usr/lib/llvm-14'), script.index('command -v "$tool"'))
+        self.assertLess(script.index('command -v "$tool"'), script.index('BRAX_MM_DISK_BEFORE_WORK'))
+        for kept in ('/usr/lib/jvm', 'android/sdk', '/usr/bin'):
+            self.assertNotIn(kept, script)
         self.assertIn('android) need=30', script)
 
     def test_unity_image_and_caches_go_before_the_save_and_the_export_pack(self):

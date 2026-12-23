@@ -925,13 +925,28 @@ FIXES_WORLD = [
 ]
 
 
+# Data stage only. #141 packed the whole city with less than 1 GB of disk left, then had no room for the third data file: the
+# pack cache still held the raw files (~16 GB) and a second copy of every bundle. PurgeCache waits for its own background work.
+CONTENT_EDITOR = Path('Assets/Editor/Updates/BraxContentBuild.cs')
+FIXES_DATA = [
+    (CONTENT_EDITOR, '''        AddressableAssetSettings.BuildPlayerContent(out AddressablesPlayerBuildResult result);
+        Check(result);
+''', '''        AddressableAssetSettings.BuildPlayerContent(out AddressablesPlayerBuildResult result);
+        Check(result);
+        // Paczki leżą już w Output. Pamięć podręczna pakowania trzyma drugi raz to samo i zabiera miejsce plikom danych.
+        try { UnityEditor.Build.Pipeline.Utilities.BuildCache.PurgeCache(false); Debug.Log("BRAX_CONTENT_CACHE usunięta"); }
+        catch (Exception e) { Debug.LogWarning("BRAX_CONTENT_CACHE została: " + e.Message); }
+'''),
+]
+
+
 def edit(project, rules, back=False):
     for path in dict.fromkeys(p for p, _, _ in rules):
         file = project/path
         text = file.read_bytes().decode('utf-8')
         eol = '\r\n' if '\r\n' in text else '\n'
         pairs = [(a.replace('\n', eol), b.replace('\n', eol)) for p, a, b in rules if p == path]
-        if rules in (FIXES, FIXES_WORLD) and all(text.count(b) == 1 for _, b in pairs):
+        if rules in (FIXES, FIXES_WORLD, FIXES_DATA) and all(text.count(b) == 1 for _, b in pairs):
             print('BRAX_MM_EDIT already fixed', path.name, flush=True)
             continue
         for a, b in ([(b, a) for a, b in reversed(pairs)] if back else pairs):
@@ -951,6 +966,8 @@ COLLECT_MARK = 'mm-zbieranie.txt'          # not among inputs(): it can never tr
 
 
 def collect(project, stage, install):
+    if stage == 'data' and install:
+        edit(project, FIXES_DATA)
     if not (stage.startswith('city') or stage in ('player', 'world')):
         return
     fixes, rules = (FIXES_WORLD, COLLECT_WORLD) if stage == 'world' else (FIXES, COLLECT)

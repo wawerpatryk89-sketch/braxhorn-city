@@ -185,7 +185,7 @@ class Machines(unittest.TestCase):
             m.edit(self.project,m.COLLECT)
         m.edit(self.project,m.COLLECT,back=True)
         self.assertEqual(read(),fixed)
-        for stage in [x for x in m.STAGES if x!='world']:        # the world has edits and a test of its own
+        for stage in [x for x in m.STAGES if x not in ('world','data')]:        # these two have edits and tests of their own
             m.collect(self.project,stage,install=True)
             here=stage in ('city','city2','city3','city4','player')
             self.assertEqual((self.project/m.COLLECT_MARK).is_file(),here,stage)
@@ -223,6 +223,22 @@ class Machines(unittest.TestCase):
             self.assertEqual(after,{p:(project/p).read_bytes() for p in paths})
         # The blockers are recognised by the name and the layer that BraxChampionsCameraShell gives them.
         self.assertIn('const string Label="MM | kamera | stropy i ściany";',(scripts/'BraxChampionsCameraShell.cs').read_text(encoding='utf-8-sig'))
+
+    def test_data_stage_drops_the_pack_cache_before_it_writes_the_data_files(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            project=Path(tmp); script=project/m.CONTENT_EDITOR
+            script.parent.mkdir(parents=True)
+            shutil.copyfile(ROOT/'unity-city'/m.CONTENT_EDITOR,script)
+            m.collect(project,'data',install=True)
+            after=script.read_bytes(); text=after.decode('utf-8')
+            baseline=text.split('public static void Baseline(')[1].split('public static string Bucket(')[0]
+            for earlier,later in (('BuildPlayerContent(','BuildCache.PurgeCache(false)'),('Check(result);','BuildCache.PurgeCache(false)'),
+                                  ('BuildCache.PurgeCache(false)','BraxContentDaneBuild.Zapisz(')):
+                self.assertLess(baseline.index(earlier),baseline.index(later))
+            self.assertEqual(text.count('PurgeCache'),1)
+            # The fix stays in the save; a second run and the end of the stage change nothing.
+            m.collect(project,'data',install=True); m.collect(project,'data',install=False)
+            self.assertEqual(after,script.read_bytes())
 
     def test_a_city_that_fails_its_last_check_is_saved_before_the_build_stops(self):
         path=self.project/'mistrzowie-postep.json'
