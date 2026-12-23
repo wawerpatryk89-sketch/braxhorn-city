@@ -1687,7 +1687,7 @@ public static partial class BraxChampionsD2
                     var lc=P(Wd*.5f,y+.012f,D-1.95f);Ph(PHT+"coffee_table_round_01/coffee_table_round_01_2k.gltf",lc,toFront,"stolik");
                     foreach(float a in new[]{-1.45f,1.45f}){var lp=P(Wd*.5f+a,y+.012f,D-2.05f);var fc=lc-lp;fc.y=0f;Ph(PHT+"mid_century_lounge_chair/mid_century_lounge_chair_2k.gltf",lp,fc.normalized,"fotel",false,.42f);}
                     // a video wall of three 65" screens over the lounge (one screen was a stamp on a 10 m wall)
-                    Goods(nm+" | ekrany",()=>{for(int k=-1;k<=1;k++)G1Tv(P(Wd*.5f+k*1.50f,y+1.75f,D-.16f),toFront,65f,11+k,false,nm+" ekran "+(k+2),BraxKatalog.Photo(k+1+nm.Length));});   // real photographs
+                    Goods(nm+" | ekrany",()=>{for(int k=-1;k<=1;k++)BraxKatalog.Tv(Kat(),P(Wd*.5f+k*1.50f,y+1.75f,D-.16f),toFront,65f,11+k,false,nm+" ekran "+(k+2),BraxKatalog.Photo(k+1+nm.Length));});   // real photographs
                     foreach(float t in new[]{.85f,Wd-.85f})Ph(PHA+"potted_plant_02/potted_plant_02_1k.gltf",P(t,y,D-.75f),toFront,"roślina");
                     // WHAT MAKES IT A TRAVEL AGENCY (owner 16.11 12:59: "wygląda jak meblowy z monitorem"): the name in brushed
                     // steel 3D letters over the video wall; lit posters of the destinations on both side walls over the lit

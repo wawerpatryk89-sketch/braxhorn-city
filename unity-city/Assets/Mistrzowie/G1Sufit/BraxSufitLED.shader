@@ -1,7 +1,7 @@
 // GALERIA GŁÓWNA (Miasto Mistrzów): zakrzywiony sufit LED w atrium, sufit w holu kina i szklana podłoga (właściciel 23.12.2026 02:30-02:33:
 // „kawałek sufitu w 3D, tak jak na statku MSC World Europa”, „ocean, jakby ryby pływały”, „w kinie też, tylko wtedy inny”, „szklaną podłogę
 // 3D”). Jeden ekran, kilka obrazów: 0 niebo z obrazka (Droga Mleczna albo kosmos z planetami), 1 ocean od spodu ze słońcem i zwierzętami,
-// 2 niebo z chmurami, 3 kolejno 0-1-2, 4 głębia pod szklaną podłogą. Głębia jest prawdziwa: każda warstwa leży za ekranem w innej
+// 2 niebo z chmurami, 3 kolejno 0-1-2, 4 głębia pod szklaną podłogą, 5 kosmos z obracającymi się planetami (kino). Głębia jest prawdziwa: każda warstwa leży za ekranem w innej
 // odległości i przesuwa się inaczej, gdy gracz idzie. UV w metrach planu; ekran sam świeci, nie zależy od pory dnia.
 Shader "Braxhorn/SufitLED"
 {
@@ -12,7 +12,7 @@ Shader "Braxhorn/SufitLED"
         _Maski("R siatka światła, G chmury, B cień chmur", 2D) = "black" {}
         _Ryby("R kształt, G światło: manta, rekin, żółw, ławica", 2D) = "black" {}
         _Kafel("Bok obrazu nieba (m)", Float) = 48
-        _Scena("0 niebo, 1 ocean, 2 chmury, 3 kolejno, 4 głębia pod podłogą", Float) = 3
+        _Scena("0 niebo, 1 ocean, 2 chmury, 3 kolejno, 4 głębia pod podłogą, 5 planety", Float) = 3
         _Slonce("Słońce: x, y na ekranie (m)", Vector) = (0,8,0,0)
         _Moc("Jasność", Range(0,3)) = 1.15
         _Zwierzat("Ile zwierząt naraz", Range(0,7)) = 7
@@ -82,6 +82,34 @@ Shader "Braxhorn/SufitLED"
                 float wz = dot(d, kr), bok = abs(dot(d, float2(-kr.y, kr.x))); c += float3(.75, .88, 1) * 2.2 * exp(-bok * bok * 260) * exp(wz * .55) * step(wz, 0) * saturate(1.15 - f);
                 return c;
             }
+            // planeta liczona jako kula: obraca się, ma światło z boku, poświatę i (Saturn) pierścień przed i za sobą
+            float3 Planeta(float3 kol, float2 p, float2 k, float2 c, float R, float gl, float3 a, float3 b, float obr, float pier, float t)
+            {
+                float2 q = (p + k * gl - c) / R; float r2 = dot(q, q), r = sqrt(r2); float3 L = float3(-.60, .55, .58);
+                kol += a * .55 * exp(-max(0, r - 1) * 7) * step(1, r) * saturate(.35 + .6 * dot(q / max(r, .001), L.xy));
+                if (r2 < 1)
+                {
+                    float z = sqrt(1 - r2); float2 o = float2(q.x * .94 - q.y * .34, q.x * .34 + q.y * .94); float lon = atan2(o.x, z) / 6.2832 + t * obr, sz = asin(clamp(o.y, -1, 1)) / 3.1416;
+                    float n = tex2Dlod(_Maski, float4(lon * 2, sz * 1.5 + c.x * .13, 0, 1)).g, pas = .5 + .5 * sin(sz * 36 + n * 3.4);
+                    kol = lerp(kol, lerp(a, b, pas) * (.70 + .55 * n) * pow(saturate(dot(float3(q, z), L) * .88 + .12), 1.15) * 1.6 + a * .02, saturate((1 - r) * R * 14));
+                }
+                if (pier > .5)
+                {
+                    float2 u = float2(q.x * .94 + q.y * .34, (q.y * .94 - q.x * .34) / .28); float e = length(u), s = sin(e * 34);
+                    float w = smoothstep(1.35, 1.42, e) * (1 - smoothstep(2.2, 2.3, e)) * (.45 + .55 * s * s) * (abs(e - 1.86) < .03 ? .15 : 1) * ((u.y < 0 || r2 > 1) ? .85 : 0);
+                    kol = lerp(kol, float3(.98, .76, .54) * (.55 + .45 * saturate(-u.x * .5 + .5)), w);
+                }
+                return kol;
+            }
+            float3 Planety(float2 p, float2 k, float t)
+            {
+                float3 c = Kosmos(p, k, t); float2 g = p - _Slonce.zw; float s = t * .035;
+                c = Planeta(c, g, k, float2(12.5 + sin(s) * .8, -6.5), 1.5, 6.0, float3(.95, .42, .12), float3(.40, .10, .05), .010, 0, t);
+                c = Planeta(c, g, k, float2(1.5, -8.0 + sin(s + 1) * .9), 1.9, 4.6, float3(.90, .12, .10), float3(.30, .03, .05), .014, 0, t);
+                c = Planeta(c, g, k, float2(-8.0 + sin(s + 2), -1.5), 3.5, 3.6, float3(1.0, .56, .28), float3(.55, .20, .12), .008, 1, t);
+                c = Planeta(c, g, k, float2(8.5, 5.0 + sin(s + 3)), 2.7, 2.4, float3(.16, .46, 1.10), float3(.05, .14, .62), .012, 0, t);
+                return Planeta(c, g, k, float2(-1.5 + sin(s * 1.7) * 2, 7.6), .95, 1.4, float3(.78, .82, .90), float3(.42, .45, .52), .020, 0, t);
+            }
             float3 Ocean(float2 p, float2 k, float t, float lodp)
             {
                 float2 g = p + k * 5; float r = length((p + k * 18) - _Slonce.xy);
@@ -121,7 +149,8 @@ Shader "Braxhorn/SufitLED"
                 float3 V = normalize(i.wp - _WorldSpaceCameraPos), N = normalize(i.n), B = float3(0, 0, 1), T = normalize(cross(B, N));
                 float2 k = float2(dot(V, T), dot(V, B)) / max(.24, -dot(V, N)); k *= min(1, 2.2 / max(.001, length(k)));
                 float2 p = i.uv; float t = _Time.y, lodp = length(fwidth(p)); float3 c;
-                if (_Scena > 3.5) c = Glebia(p, k, t, lodp);
+                if (_Scena > 4.5) c = Planety(p, k, t);
+                else if (_Scena > 3.5) c = Glebia(p, k, t, lodp);
                 else if (_Scena < 2.5) c = Obraz(_Scena, p, k, t, lodp);
                 else
                 {

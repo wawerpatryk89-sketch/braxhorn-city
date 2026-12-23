@@ -133,7 +133,7 @@ public static partial class BraxChampionsD2
     {
         KinoScreens();
         float y=G1F0,x0=KX0,x1=G1CinemaX1-.15f,z0=KLobbyZ+.15f,z1=G1HD-.26f,yc=G1Roof-.92f;
-        B(G1V2?vPodlGrafit:gMallBand,x0,x1,WalkY,y,z0,z1,true);
+        B(G1V2?vMarmur:gMallBand,x0,x1,WalkY,y,z0,z1,true);
         B(kCarpet,-71.2f,-66.0f,y,y+.012f,z0+1.0f,G1HD-3.9f);                                  // the runner (on the stone)
         Q(gCinemaDark,new Vector3(x0,yc,z0),new Vector3(x1,yc,z0),new Vector3(x1,yc,z1),new Vector3(x0,yc,z1),Vector3.down);
         for(float x=x0+1.5f;x<x1-1f;x+=2.5f)for(float z=z0+1.5f;z<z1-1f;z+=2.5f)m.Cylinder(ledWarm,new Vector3(x,yc-.002f,z),.07f,.012f,12,Quaternion.Euler(180,0,0),true,false);

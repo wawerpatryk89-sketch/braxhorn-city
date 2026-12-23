@@ -33,7 +33,7 @@ public static partial class BraxChampionsD2
         vLedNiebo=V2Ekran("g1v2_sufit_led_niebo","g1_sufit_galaktyka.jpg",32f,2f,new Vector4(0f,50f,0f,0f),1.05f,0,0f);
         vChrom=Inside(S("g1v2_chrome_mirror",new Color(.86f,.87f,.89f),.05f,1f),.95f);
         vLedAtrium=V2Ekran("g1v2_sufit_led_atrium","g1_sufit_galaktyka.jpg",32f,3f,new Vector4(-7f,19f,0f,0f),1.15f,G1Bogata?7:4,0f);
-        vLedKino=V2Ekran("g1v2_sufit_led_kino","g1_sufit_kosmos.jpg",30f,0f,new Vector4(0f,0f,0f,0f),1.10f,0,0f);
+        vLedKino=V2Ekran("g1v2_sufit_led_kino","g1_sufit_kosmos.jpg",32f,5f,new Vector4(0f,0f,-65.9f,40f),1.15f,0,0f);
         vLedPodloga=V2Ekran("g1v2_sufit_led_podloga","g1_sufit_galaktyka.jpg",48f,4f,new Vector4(0f,0f,0f,0f),1.20f,G1Bogata?6:3,.8f);
     }
     /// <summary>Pozostałe budynki i salon meblowy dalej używają prawdziwego drewna.</summary>
@@ -82,7 +82,7 @@ public static partial class BraxChampionsD2
         var ot=new List<(float x0,float x1,float z0,float z1)>(holes);ot.AddRange(tace);FlipHoles(vBiel,x0,x1,z0,z1,yc,ot);
         int nr=0;foreach(var r in tace)V2Chmura(rodzaj,r.x0,r.x1,r.z0,r.z1,yc,nr++);
     }
-    static Material V2Panorama(char rodzaj,float yc,int nr)=>rodzaj=='h'?vLedNiebo:rodzaj=='f'?vLedOcean:yc>8f?(nr%2==0?vLedNiebo:vLedGwiazdy):vLedGwiazdy;
+    static Material V2Panorama(char rodzaj,float yc,int nr)=>rodzaj=='k'?vLedKino:rodzaj=='h'?vLedNiebo:rodzaj=='f'?vLedOcean:yc>8f?(nr%2==0?vLedNiebo:vLedGwiazdy):vLedGwiazdy;
     // brzeg otworu: wydłużona chmura z miękkimi falami (wzór: Galleria na statku World Europa, zdjęcia właściciela 02:47)
     static float V2Brzeg(float t,float L,float f){float s=Mathf.Abs(2f*t-1f);return Mathf.Pow(Mathf.Max(0f,1f-s*s*s),.42f)*Mathf.Min(1f,.90f+.075f*Mathf.Sin(t*L*1.05f+f)+.045f*Mathf.Sin(t*L*2.2f+f*2.3f));}
     static void V2Chmura(char rodzaj,float x0,float x1,float z0,float z1,float yc,int nr)
@@ -98,7 +98,7 @@ public static partial class BraxChampionsD2
             Pas(pl,i=>(P(A(i),g<0f?b0:b1,yc),P(A(i),B0(T_(i)),yc),Vector3.down));Pas(kr,i=>(P(A(i),B0(T_(i)),yc),P(A(i),B0(T_(i)),yc+.09f),-nb*g));
             Pas(sw,i=>(P(A(i),B0(T_(i)),yc+.09f),P(A(i),B0(T_(i))+g*.05f,yc+.135f),-nb*g));Pas(cz,i=>(P(A(i),B0(T_(i))+g*.05f,yc+.135f),P(A(i),B0(T_(i))+g*.10f,yc+.36f),-nb*g));
         }
-        pl.Do(vBiel);kr.Do(vBiel);sw.Do(ledWarm);cz.Do(gCinemaDark);float ys=yc+.36f;
+        pl.Do(vBiel);kr.Do(vBiel);sw.Do(rodzaj=='k'?gRedLit:ledWarm);cz.Do(gCinemaDark);float ys=yc+.36f;
         if(rodzaj=='d'){Q(gCinemaDark,new Vector3(x0,ys,z0),new Vector3(x1,ys,z0),new Vector3(x1,ys,z1),new Vector3(x0,ys,z1),Vector3.down);for(float x=x0+1.4f;x<x1-1f;x+=1.7f)for(float z=z0+1.4f;z<z1-1f;z+=1.7f)m.Cylinder(led,new Vector3(x,ys-.002f,z),.07f,.012f,12,Quaternion.Euler(180,0,0),true,false);}
         else m.Siatka(V2Panorama(rodzaj,yc,nr),new[]{new Vector3(x0,ys,z0),new Vector3(x1,ys,z0),new Vector3(x1,ys,z1),new Vector3(x0,ys,z1)},new[]{Vector3.down,Vector3.down,Vector3.down,Vector3.down},new[]{new Vector2(x0,z0),new Vector2(x1,z0),new Vector2(x1,z1),new Vector2(x0,z1)},new[]{0,1,2,0,2,3});
         for(float a=a0+.7f;a<a1-.4f;a+=1.9f)foreach(float b in new[]{b0-.30f,b1+.30f})m.Cylinder(ledWarm,P(a,b,yc-.002f),.055f,.008f,12,Quaternion.Euler(180,0,0),true,false);
@@ -314,6 +314,7 @@ public static partial class BraxChampionsD2
         foreach(int l in new[]{0,1})
         {
             float y=LevelY(l);foreach(float s2 in new[]{-1f,1f}){float a=Mathf.Min(s2*(l==0?13f:21f),s2*46f),b=Mathf.Max(s2*(l==0?13f:21f),s2*46f);Pole(a,b,G1NorthMallZ0+1.6f,G1NorthMallZ1-1.6f,y);Pole(l==0?a:Mathf.Min(s2*27f,s2*46f),l==0?b:Mathf.Max(s2*27f,s2*46f),G1SouthMallZ0+1.6f,G1SouthMallZ1-1.6f,y);}
+            if(l==0){Pole(KX0+1.2f,-72.2f,KLobbyZ+6.2f,G1HD-1.4f,y);Pole(-65.0f,G1CinemaX1-1.4f,KLobbyZ+6.2f,G1HD-1.4f,y);}
             if(l==0){Pole(-6.6f,6.6f,-.6f,15.4f,y);Pole(-18.4f,18.4f,41.2f,55.6f,y);Pole(-12f,12f,G1NorthMallZ0+1.6f,G1NorthMallZ1-1.6f,y);Pole(-12f,12f,G1SouthMallZ0+1.6f,G1SouthMallZ1-1.6f,y);Pole(-20.5f,20.5f,-53.2f,-26.6f,y);}
         }
     }
@@ -413,12 +414,10 @@ public static partial class BraxChampionsD2
     // ---- kino: kosmos nad holem, ściana kas ze światłem, bramki świetlne w korytarzu
     static void V2KinoNowe()
     {
-        float y=G1F0,yc=G1Roof-1.22f;var c=new Vector3(-65.9f,yc,40f);var o=V2Prost(34f,25.6f,6f,G1Bogata?28:16);
-        var v=new List<Vector3>{c};var nn=new List<Vector3>{Vector3.down};var uv=new List<Vector2>{Vector2.zero};var t=new List<int>();
-        foreach(var (p,_) in o){v.Add(new Vector3(c.x+p.x,yc,c.z+p.y));nn.Add(Vector3.down);uv.Add(p);}
-        for(int i=1;i<=o.Count;i++){int a=i,b=i%o.Count+1;if(Vector3.Cross(v[a]-v[0],v[b]-v[0]).y<0f)t.AddRange(new[]{0,a,b});else t.AddRange(new[]{0,b,a});}
-        m.Siatka(vLedKino,v,nn,uv,t);
-        V2Profil(gCinemaDark,o,c,true,-.02f,-.02f,.10f,-.06f,.42f,-.06f,.46f,-.02f,.46f,.28f);V2Profil(gRedLit,o,c,true,.14f,-.066f,.20f,-.066f);V2Profil(led,o,c,true,.0f,-.035f,.05f,-.050f);
+        // ten sam styl co w atrium: biały strop z otworem w kształcie chmury, w środku kosmos z planetami
+        float y=G1F0,yc=G1Roof-1.35f,kx0=KX0,kx1=G1CinemaX1-.15f,kz0=KLobbyZ+.16f,kz1=G1HD-.27f;
+        FlipHoles(vBiel,kx0,kx1,kz0,kz1,yc,new List<(float x0,float x1,float z0,float z1)>{(kx0+1.1f,kx1-1.1f,kz0+1.1f,kz1-1.1f)});V2Chmura('k',kx0+1.1f,kx1-1.1f,kz0+1.1f,kz1-1.1f,yc,0);
+        for(float x=kx0+1.2f;x<kx1-1f;x+=2.2f)foreach(float z in new[]{kz0+.6f,kz1-.6f})m.Cylinder(ledWarm,new Vector3(x,yc-.002f,z),.06f,.008f,12,Quaternion.Euler(180,0,0),true,false);
         // ściana kas i baru: czerwone i białe kreski nad ekranami
         for(int i=0;i<56;i++){float x=-84.2f+i*.66f;if(x>-69f&&x<-64f)continue;float h=.35f+2.1f*Mathf.Pow(.5f+.5f*Mathf.Sin(x*.42f)*Mathf.Cos(x*.13f),2f);B(i%5==2?led:gRedLit,x-.03f,x+.03f,8.75f-h,8.75f,KLobbyZ+.195f,KLobbyZ+.215f);}
         // ściana od strony pasażu: grafit i płynące linie światła nad plakatami
