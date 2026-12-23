@@ -902,6 +902,13 @@ public static class BraxObozDayReview
         }
         if (league.ScenaDnia || league.ZbiorkaTrwa || player.seat) { StopNavigation(); return; }
         if (BraxObozPlan.DzienUkonczony || BraxObozPlan.WerdyktyCzekaja || board.PokazDnia) { StopNavigation(); return; }
+        // Dzień 1 po filmie przyjazdu: gracz sam wychodzi z domku i idzie do trenera (odprawa rusza z 6,5 m).
+        if (coach.CzekaNaGraczaPrzyZbiorce)
+        {
+            var odTrenera = Vector3.ProjectOnPlane(player.transform.position - coach.transform.position, Vector3.up);
+            if (odTrenera.magnitude > 5.5f * K) MoveTo(coach.transform.position + odTrenera.normalized * (4.8f * K), .5f * K); else StopNavigation();
+            return;
+        }
         if (!BraxObozPlan.WszyscyPoBiegu || !BraxObozPlan.WszyscyPoPosilku(BraxObozPlan.Posilek.Sniadanie)) { StopNavigation(); return; }
         if (BraxObozPlan.DzienTurniejowy || BraxObozPlan.MoznaSparowac)
         {

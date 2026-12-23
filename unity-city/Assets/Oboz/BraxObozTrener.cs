@@ -792,6 +792,6 @@ public sealed partial class BraxObozTrener : MonoBehaviour
         if(scenaDnia==Scena.PokazWynikow)return;
         if(TrybLigi)PrzejscieNocne();
         if(FilmWieczoru || (rozmowy && rozmowy.PodsumowanieDniaTrwa))return;
-        if(TrybLigi)PolecenieDnia();
+        if(TrybLigi){PolecenieDnia();ZnacznikZbiorki();}
     }
 }

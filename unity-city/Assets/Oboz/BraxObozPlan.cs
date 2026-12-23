@@ -346,7 +346,7 @@ public static class BraxObozPlan
     }
     public static bool MoznaWalke(BraxLigaTabela.MeczTurnieju mecz) => mecz != null && DzisWalki && mecz.dzien == Dzien &&
         PoranekZakonczony && WszyscyPoPosilku(mecz.etap == 1 || mecz.etap == 3 ? Posilek.Sniadanie : Posilek.Obiad) && !mecz.rozegrany;
-    public static string EtapDnia => !PoranekZakonczony ? "05:00 · POBUDKA I ZBIÓRKA" : !WszyscyPoBiegu ? "PORANNY BIEG · SERIE 4 + 4 + 2" :
+    public static string EtapDnia => !PoranekZakonczony ? Dzien == 1 ? "08:30 · ZBIÓRKA U TRENERA" : "05:00 · POBUDKA I ZBIÓRKA" : !WszyscyPoBiegu ? "PORANNY BIEG · SERIE 4 + 4 + 2" :
         !WszyscyPoPosilku(Posilek.Sniadanie) ? "ŚNIADANIE" : WerdyktyCzekaja ? "WERDYKTY TRENINGU · KAMERA POKAŻE TABLICĘ WYNIKÓW" :
         !WszyscyPoPierwszychZadaniach ? DzienTurniejowy ? "TURNIEJ · PIERWSZY BLOK" : "PIERWSZE DWA ZADANIA" :
         !WszyscyPoPosilku(Posilek.Obiad) ? "OBIAD" : !DzienUkonczony ? DzienTurniejowy ? "TURNIEJ · DRUGI BLOK" : !WszyscyZadaniaWykonane ? "DWA ZADANIA PO OBIADZIE" : "DWA SPARINGI KAŻDEGO ZAWODNIKA" :

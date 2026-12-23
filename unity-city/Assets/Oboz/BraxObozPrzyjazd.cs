@@ -443,6 +443,23 @@ public sealed partial class BraxObozTrener
     // jest na zbiórkę”): gracz stoi przy swoim łóżku i dostaje sterowanie; pozostali już czekają w szeregu przed
     // trenerem; odprawa zaczyna się, gdy gracz do nich dojdzie (CzekajNaGracza).
     bool czekaNaGracza; float gwizdekPo, wolanieOd; int wolan;
+    public bool CzekaNaGraczaPrzyZbiorce => czekaNaGracza;
+    // Po filmie gracz ma sterowanie i nikt go nie prowadzi, więc ekran mówi, dokąd iść: pasek u góry i znacznik nad trenerem z odległością.
+    void ZnacznikZbiorki()
+    {
+        if (!czekaNaGracza || !gracz || !gracz.view || Event.current.type != EventType.Repaint) return;
+        var b = BraxGui.BezpiecznyProstokat(); float s = Mathf.Min(Screen.width, Screen.height), rozmiar = s * .036f;
+        var styl = BraxGui.Styl(Mathf.RoundToInt(rozmiar), true, TextAnchor.MiddleCenter);
+        const string napis = "ZBIÓRKA · IDŹ DO TRENERA";
+        float w = BraxGui.Szerokosc(napis, styl) + s * .07f; var pasek = new Rect(b.center.x - w * .5f, b.yMin + s * .03f, w, s * .075f);
+        BraxGui.Pigulka(pasek, BraxGui.SzkloMocne); BraxGui.Napis(pasek, napis, styl, BraxGui.Biel);
+        var e = gracz.view.WorldToScreenPoint(transform.position + Vector3.up * (2.25f * K)); bool przod = e.z > 0f;
+        float x = Mathf.Clamp(przod ? e.x : Screen.width - e.x, b.xMin + s * .12f, b.xMax - s * .12f);
+        float y = przod ? Mathf.Clamp(Screen.height - e.y, b.yMin + s * .19f, b.yMax - s * .36f) : b.yMax - s * .36f;
+        BraxGui.Kolo(new Vector2(x, y), s * .017f, BraxIkony.Kolo, BraxGui.Akcent);
+        float metry = Vector3.ProjectOnPlane(transform.position - gracz.transform.position, Vector3.up).magnitude / K;
+        BraxGui.Napis(new Rect(x - s * .15f, y + s * .018f, s * .30f, s * .05f), "TRENER · " + Mathf.RoundToInt(metry) + " M", BraxGui.Styl(Mathf.RoundToInt(s * .028f), true, TextAnchor.MiddleCenter), BraxGui.Akcent);
+    }
     void NaZbiorkeSam()
     {
         transform.SetPositionAndRotation(domTrenera, domObrot); Graj("Idle", true);
