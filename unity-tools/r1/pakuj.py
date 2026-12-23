@@ -18,6 +18,9 @@ from pathlib import Path
 import cv2
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from grupy import postac  # noqa: E402
+
 LIMIT = 1_900_000_000
 KLASY = (512, 1024)
 
@@ -80,6 +83,8 @@ def main():
             pmat.append({'t': t, 'kol': kol, 'alfa': x['alfa'], 'wyc': x['wycinanie'], 'szor': x['szorstkosc']})
         for f in op['postacie']:
             b = gzip.decompress((d / f).read_bytes()); n = struct.unpack('<I', b[4:8])[0]; h = json.loads(b[8:8 + n])
+            if not postac(h['nazwa']):
+                continue
             if h['wysokosc'] < 1.2 or abs(h['punkt'][0]) + abs(h['punkt'][2]) < 8:
                 print('C POSTAĆ POZA MIASTEM w tym pliku:', h['nazwa'], h['punkt'], round(h['wysokosc'], 2)); continue
             if h['nazwa'] in bylo:

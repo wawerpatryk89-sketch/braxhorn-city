@@ -11,4 +11,6 @@ WZORY = (
 
 
 def postac(nazwa):
+    if 'Zieleń' in nazwa:            # „11 / Zieleń z gry · Rynek” to drzewa, nie człowiek
+        return False
     return any(w.match(nazwa) for w in WZORY)

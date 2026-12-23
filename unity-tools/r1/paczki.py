@@ -64,14 +64,43 @@ class Zrodlo:
         w, cz = self.siatka(i)
         wynik = []
         poz = np.ascontiguousarray(w[:, :3], np.float32)
+        # ile trójkątów telefon ma dostać na obiekt tej wielkości; kształt trzyma błąd, limit działa dopiero na obiektach bardzo gęstych
+        gra = float((poz.max(0) - poz.min(0)).max()) * skala; razem = max(1, sum(len(t) for _, t in cz))
+        limit = {'z': 1200 + 900 * gra, 'w': 260 + 900 * gra, 'k': 200 + 220 * gra, 'd': 60 + 25 * gra}[klucz] if gra < 1.5 * BOK else 1e12
         for m, t in cz:
-            t = np.ascontiguousarray(t.ravel(), np.uint32)
-            if len(t) >= 36:
+            t = np.ascontiguousarray(t.ravel(), np.uint32); lim = max(40, limit * len(t) / 3 / razem)
+            if self.wyc[m] and len(t) / 3 > lim and klucz != 'k':
+                w, t = liscie(w, t, lim)
+            elif len(t) >= 36:
                 t = self.zmniejsz(w, poz, t, skala, blad, klucz, self.d['siatki'][i]['nazwa'], self.bez_uv[m])
+                for r in (3, 9, 27):
+                    if len(t) / 3 <= lim:
+                        break
+                    t = self.zmniejsz(w, poz, np.ascontiguousarray(t, np.uint32), skala, blad * r, klucz, self.d['siatki'][i]['nazwa'], self.bez_uv[m])
             if len(t):
                 wynik.append((m, np.asarray(t).reshape(-1, 3)))
         self.lod[k] = (w, wynik)
         return self.lod[k]
+
+
+def liscie(w, t, lim):
+    """Korona z tysięcy kart liści: zostaje równomierna część kart, powiększona tak, żeby korona była tak samo gęsta."""
+    t3 = t.reshape(-1, 3).astype(np.int64); n = int(t3.max()) + 1; rod = np.arange(n)
+    for _ in range(40):
+        m = rod[t3].min(1); nowy = rod.copy(); np.minimum.at(nowy, t3.ravel(), np.repeat(m, 3)); nowy = nowy[nowy]
+        if (nowy == rod).all():
+            break
+        rod = nowy
+    kom = rod[t3[:, 0]]; u, kom, ile = np.unique(kom, return_inverse=True, return_counts=True); f = lim / len(t3)
+    if len(u) < 8:
+        return w, t
+    zost = (np.arange(len(u)) * .6180339887 % 1) < f; tr = t3[zost[kom]]; kt = kom[zost[kom]]
+    if not len(tr):
+        return w, t
+    uz, nowe = np.unique(tr, return_inverse=True); v = w[uz].copy(); kv = np.zeros(len(uz), np.int64); kv[nowe.ravel()] = np.repeat(kt, 3)
+    su = np.zeros((len(u), 3)); np.add.at(su, kv, v[:, :3]); li = np.bincount(kv, minlength=len(u))[:, None]; sr = su / np.maximum(1, li)
+    v[:, :3] = sr[kv] + (v[:, :3] - sr[kv]) * min(1.9, f ** -.5)
+    return np.concatenate([w, v.astype(np.float32)]), (nowe.reshape(-1, 3) + len(w)).ravel().astype(np.uint32)
 
 
 def _zmniejsz(self, w, poz, t, skala, blad, klucz, nazwa, bez_uv):
@@ -159,6 +188,7 @@ def main():
             if k not in mat_id:
                 mat_id[k] = len(mat); mat.append(r)
             z.mapa.append(mat_id[k])
+        z.wyc = [i >= 0 and bool(mat[i]['wyc']) for i in z.mapa]
         z.bez_uv = [i < 0 or (mat[i]['t'] < 0 and mat[i]['n'] < 0 and mat[i]['e'] < 0) or bool(mat[i]['box']) for i in z.mapa]
     # --- obiekty do sektorów ---
     sek = collections.defaultdict(lambda: collections.defaultdict(list)); juz = set(); wielkie = []; kawalki = collections.defaultdict(list)
@@ -314,6 +344,7 @@ def main():
     (out / 'zrodla_tekstur.json').write_text(json.dumps([t['zrodlo'] for t in teks]), encoding='utf-8')
     print('B WYNIK', {k: round(v) for k, v in stat.items()}, flush=True)
     naj = sorted(spis['sektory'], key=lambda x: -x['warstwy'].get('z', {}).get('tr', 0))[:8]
+    print('B TRÓJKĄTY NA SEKTOR z:', np.percentile([x['warstwy'].get('z', {}).get('tr', 0) for x in spis['sektory']], [50, 90, 98]).astype(int).tolist())
     print('B NAJCIĘŻSZE', [(x['x'], x['z'], x['warstwy'].get('z', {}).get('tr'), x['warstwy'].get('w', {}).get('tr')) for x in naj])
     rodz = collections.Counter(b[0] if b[0] in ('tekstura', 'material') else b[1] for b in bledy)
     (out / 'braki.json').write_text(json.dumps(bledy, ensure_ascii=False), encoding='utf-8')
