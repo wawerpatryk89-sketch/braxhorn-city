@@ -1,0 +1,125 @@
+name: Miasto Mistrzów - pomiar miejsca na dysku (nie APK)
+# Etap „dane” buildu #141 stanął na „No space left on device”. Mierzy, co zajmuje dysk maszyny i odtworzony świat. Nic nie buduje i nic nie zapisuje.
+on:
+  push:
+    branches: [claude/mm-probka-swiata]
+permissions:
+  contents: read
+concurrency:
+  group: mm-probka-modeli
+  cancel-in-progress: false
+jobs:
+  system:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 15
+    steps:
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+      - name: Sprzątanie jak w buildzie
+        run: |
+          # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
+          # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
+          for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+          # Keep the host Android SDK's build-tools, platforms and platform-tools: APK certificate/identity verification
+          # needs aapt, apksigner and android.jar. #46 (17.11) died of "No space left on device" in Unity's import, so
+          # everything else the host never uses goes too: the SDK's NDKs, CMake and emulator (Unity builds in its own
+          # image, the picker compiles with its JDK), unused tool caches, browsers,
+          # Azure CLI, Boost, Julia, Miniconda, Homebrew.
+          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+            "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" \
+            /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+            /usr/local/julia* /home/linuxbrew \
+            /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg /usr/lib/firefox /usr/local/aws-cli \
+            /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo "$sdk/extras"
+          test -d "$sdk/build-tools" && test -d "$sdk/platforms"
+          # The configured Python lives in the hosted tool cache and is needed after cleanup.
+          sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+          python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+          sudo apt-get clean
+          sudo docker image prune --all --force
+      - name: Co zostaje
+        run: |
+          df -h /
+          sudo du -xh -d1 / 2>/dev/null | sort -rh | head -20
+          echo ---; sudo du -xh -d2 /usr /opt /var /home /snap /etc /root 2>/dev/null | sort -rh | head -60
+          echo ---; sudo du -xh -d2 /usr/lib /usr/local /usr/share /var/lib /home/runner /usr/local/lib/android/sdk 2>/dev/null | sort -rh | head -90
+          echo ---; ls -la / ; swapon --show
+  swiat:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 60
+    env:
+      MM_ZAPISY: "4fee90ca41adbda6b03b686599ebedae33f25a16"
+      SOURCE_SHA: "4fee90ca41adbda6b03b686599ebedae33f25a16"
+      MM_STAGE: data
+    steps:
+      - uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+        with:
+          python-version: '3.12'
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-tools/mistrzowie/
+      - name: Sprzątanie jak w buildzie
+        run: |
+          # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
+          # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
+          for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+          # Keep the host Android SDK's build-tools, platforms and platform-tools: APK certificate/identity verification
+          # needs aapt, apksigner and android.jar. #46 (17.11) died of "No space left on device" in Unity's import, so
+          # everything else the host never uses goes too: the SDK's NDKs, CMake and emulator (Unity builds in its own
+          # image, the picker compiles with its JDK), unused tool caches, browsers,
+          # Azure CLI, Boost, Julia, Miniconda, Homebrew.
+          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          df -h /
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+            "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" \
+            /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+            /usr/local/julia* /home/linuxbrew \
+            /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg /usr/lib/firefox /usr/local/aws-cli \
+            /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo "$sdk/extras"
+          test -d "$sdk/build-tools" && test -d "$sdk/platforms"
+          # The configured Python lives in the hosted tool cache and is needed after cleanup.
+          sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+          python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+          sudo apt-get clean
+          sudo docker image prune --all --force
+      - name: Odtwórz zapisany świat
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          df -h /
+          START_ZADANIA=$(date +%s) python3 -u unity-tools/mistrzowie/ci_machines.py prepare
+          df -h /
+      - name: Co zajmuje miejsce
+        run: |
+          cd unity-city
+          sudo du -xm -d1 . | sort -rn | head
+          echo ---; sudo du -xm -d4 Assets | sort -rn | head -70
+          echo ---; du -xm -d1 Library | sort -rn | head
+          python3 - <<'PY'
+          import collections, hashlib, os
+          ext=collections.Counter(); num=collections.Counter(); size=collections.defaultdict(list)
+          for root,_,names in os.walk('.'):
+              for n in names:
+                  p=os.path.join(root,n)
+                  if os.path.islink(p): continue
+                  s=os.stat(p).st_size; k=root.split('/')[1]+' '+(os.path.splitext(n)[1].lower() if 'Artifacts' not in root else 'artifact')
+                  ext[k]+=s; num[k]+=1
+                  if s>1<<20: size[s].append(p)
+          for k,v in ext.most_common(30): print('ROZSZERZENIE',k,num[k],v//(1<<20),'MB')
+          same=collections.Counter()
+          for s,ps in size.items():
+              if len(ps)<2: continue
+              seen={}
+              for p in ps:
+                  h=hashlib.file_digest(open(p,'rb'),'sha256').digest()
+                  if h in seen: same[seen[h].split('/')[1]+' = '+p.split('/')[1]]+=s
+                  else: seen[h]=p
+          for k,v in same.most_common(): print('TAKIE SAME PLIKI',k,v//(1<<20),'MB')
+          PY
