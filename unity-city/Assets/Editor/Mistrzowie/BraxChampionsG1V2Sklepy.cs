@@ -91,6 +91,7 @@ public static partial class BraxChampionsD2
     static void V2Sklep(G1Unit u,float x0,float x1,float z0,float z1,float y)
     {
         float zz0=z0,zz1=z1;if(u.back>0f){if(u.face=='N')zz0=z1-u.back;else if(u.face=='S')zz1=z0+u.back;}
+        if(u.back>0f){if(u.face=='N')V2Zajete(x0,x0+2.0f,y,y+2f,zz0,zz0+1.3f);else if(u.face=='S')V2Zajete(x1-2.0f,x1,y,y+2f,zz1-1.3f,zz1);}   // drzwi na zaplecze i do gabinetu zostają wolne
         for(float cx=-75f;cx<=75f;cx+=10f)for(float cz=-45f;cz<=45f;cz+=10f)if(cx>x0&&cx<x1&&cz>zz0&&cz<zz1)V2Zajete(cx-.4f,cx+.4f,y,y+3f,cz-.4f,cz+.4f);
         var w=new V2Wolne(u,x0,x1,zz0,zz1,y);float ys=ShopCeil(u.level),pow=(x1-x0)*(zz1-zz0);string t=u.trade;Vector2 q;int zi=u.name.Length*3+u.level;
         Vector3 C()=>new Vector3(q.x,y,q.y);bool wx=x1-x0>=zz1-zz0;
