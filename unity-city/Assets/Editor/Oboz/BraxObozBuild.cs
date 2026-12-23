@@ -328,7 +328,7 @@ public static class BraxObozBuild
         var paths = Directory.GetFiles("Assets", "*", SearchOption.AllDirectories)
             .Select(p => p.Replace('\\', '/')).Where(p => !p.StartsWith("Assets/PlayableGenerated/", StringComparison.Ordinal) &&
                 (p.StartsWith("Assets/Source/Prywatne/Oboz/", StringComparison.Ordinal) || p.StartsWith("Assets/Source/Public/Oboz/", StringComparison.Ordinal) || p.StartsWith("Assets/Editor/Oboz/", StringComparison.Ordinal) ||
-                 p.StartsWith("Assets/Oboz/Tablica3D/",StringComparison.Ordinal) || p.StartsWith("Assets/Resources/Oboz/TablicaPlansze/",StringComparison.Ordinal) ||
+                 p.StartsWith("Assets/Oboz/Tablica3D/",StringComparison.Ordinal) || p.StartsWith("Assets/Oboz/Premium/",StringComparison.Ordinal) || p.StartsWith("Assets/Resources/Oboz/TablicaPlansze/",StringComparison.Ordinal) ||
                  new[] { ".cs", ".shader", ".cginc", ".hlsl", ".asmdef", ".asmref", ".rsp" }.Contains(Path.GetExtension(p))))
             .Concat(new[] { "Packages/manifest.json", "Packages/packages-lock.json" })
             // 01.12: siatki nowych części (areny, plac zadań, napisy) leżą poza Assets — zmiana .bin/.json też unieważnia scenę
