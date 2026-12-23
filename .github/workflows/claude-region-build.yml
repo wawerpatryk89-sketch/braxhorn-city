@@ -1,0 +1,52 @@
+name: Miasto R1 — NOWE miasto z Blendera
+# Właściciel 23.12.2026: „Żadnego starego miasta, kurwa. Budujesz całkowicie od nowa miasto”.
+# Start wyłącznie ręczny. Push niczego nie uruchamia.
+'on':
+  workflow_dispatch:
+    inputs:
+      tryb:
+        description: 'spis = odczyt plików Blendera, bez Unity i bez APK'
+        type: choice
+        options:
+        - spis
+        default: spis
+permissions:
+  contents: read
+concurrency:
+  group: r1-nowe-${{ github.ref }}
+  cancel-in-progress: false
+jobs:
+  spis:
+    if: inputs.tryb == 'spis' && github.ref == 'refs/heads/claude/miasto-r1-nowe-20261223'
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    strategy:
+      fail-fast: false
+      matrix:
+        zestaw: [bydgoszcz, centrum, lokale, sportowa, ulice, warsztat, wyspa, kontrola, studio]
+    name: spis ${{ matrix.zestaw }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        sparse-checkout: |
+          dev/source-assets/r1-blender
+          unity-tools
+          unity-city/Prywatne/braxhorn-sklep-walka-01
+        persist-credentials: false
+    - name: Blender 4.3.2
+      run: bash unity-tools/r1/blender.sh
+    - name: Otwórz oryginały kluczem projektu
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        if [ "${{ matrix.zestaw }}" = studio ]; then opcje=(); else opcje=(--zestaw "${{ matrix.zestaw }}"); fi
+        python3 unity-tools/claude/r1_20261221/archiwum.py "${opcje[@]}" --odtworz "$RUNNER_TEMP/R1"
+    - name: Spis
+      run: |
+        set -uo pipefail
+        blad=0
+        if [ "${{ matrix.zestaw }}" = studio ]; then lista=("$RUNNER_TEMP/R1/R1_Studio.blend"); else mapfile -t lista < <(find "$RUNNER_TEMP/R1" -name '*.blend' | sort); fi
+        for plik in "${lista[@]}"; do
+          "$RUNNER_TEMP/blender/blender" -b -Y --factory-startup "$plik" --python-exit-code 3 -P unity-tools/r1/spis.py 2>&1 | grep -aE '^S |Error|Traceback|line [0-9]' || { echo "S NIEODCZYTANY $(basename "$plik")"; blad=1; }
+        done
+        exit $blad
