@@ -90,7 +90,7 @@ public sealed class BraxObozPoraDnia : MonoBehaviour
         }
         float wypelnienie=Mathf.Lerp(.16f,1f,dzien)+.47f*swit;
         // Delikatne światło zastane pozwala odczytać twarze pomiędzy latarniami.
-        RenderSettings.ambientIntensity=ambient*Mathf.Max(wypelnienie,.42f);
+        RenderSettings.ambientIntensity=ambient*Mathf.Max(wypelnienie,.36f);
         RenderSettings.reflectionIntensity=odbicia*Mathf.Lerp(.32f,1f,dzien);
         RenderSettings.fogColor=Color.Lerp(new Color(.025f,.035f,.07f),mgla,dzien);
         if(niebo&&niebo.HasProperty("_Exposure"))niebo.SetFloat("_Exposure",ekspozycja*niebosklon);

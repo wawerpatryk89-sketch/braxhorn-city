@@ -297,16 +297,16 @@ public static partial class BraxObozEnvironment
     // Właściciel 19.12 (film przyjazdu): „trzeba zrobić teren … od momentu, gdzie autobus jedzie”. Fizyczna droga
     // dojazdowa za bramą przez nowy teren dojazdu (BraxObozEnvironment.WzgorzaDojazdu: płaski pas |x| < 13 m):
     // ten sam asfalt i ta sama wysokość co odcinek przy bramie, 7 m jezdni i po 1,6 m żwirowego pobocza
-    // opadającego do łąki. Gracz nadal nie wychodzi poza ogrodzenie — to tło filmu i widok zza płotu.
+    // schodzącego pod łąkę (wystający bok 1,2 cm rysował z daleka rząd czarnych kropek). Gracz nadal nie wychodzi poza ogrodzenie — to tło filmu i widok zza płotu.
     static void DrogaZaBrama(Transform parent)
     {
         const float z0=-340f,z1=-139f;
         PolygonVolume(parent,"Droga dojazdowa — od lasu do bramy",RectanglePolygon(-3.5f,3.5f,z0,z1),
             TrackSurfaceY+.0005f,p=>TrackSurfaceY+.0015f,campusAsphalt,true);
         PolygonVolume(parent,"Lewe żwirowe pobocze drogi dojazdowej",RectanglePolygon(-5.1f,-3.5f,z0,z1),
-            -.05f,p=>Mathf.Lerp(TrackSurfaceY-.004f,.012f,Mathf.InverseLerp(-3.5f,-5.1f,p.x)),gravel,false);
+            -.05f,p=>Mathf.Lerp(TrackSurfaceY-.004f,-.02f,Mathf.InverseLerp(-3.5f,-5.1f,p.x)),gravel,false);
         PolygonVolume(parent,"Prawe żwirowe pobocze drogi dojazdowej",RectanglePolygon(3.5f,5.1f,z0,z1),
-            -.05f,p=>Mathf.Lerp(TrackSurfaceY-.004f,.012f,Mathf.InverseLerp(3.5f,5.1f,p.x)),gravel,false);
+            -.05f,p=>Mathf.Lerp(TrackSurfaceY-.004f,-.02f,Mathf.InverseLerp(3.5f,5.1f,p.x)),gravel,false);
         Debug.Log("BRAXHORN_OBOZ_DOJAZD droga za bramą z=-340..-139 m, jezdnia 7 m, pobocza 1,6 m, teren dojazdu 200 m");
     }
     static void PerspectiveRoadToPanorama(Transform parent)

@@ -20,10 +20,10 @@ public static class BraxObozAtmosphere
         sun.color=Color.white;sun.intensity=.93f;
         sun.renderMode=LightRenderMode.ForcePixel;sun.shadows=LightShadows.Soft;
         // 01.12 (migotanie): niskie słońce dawało pasy „shadow acne” na terenie i płytach przy ruchu kamery.
-        sun.shadowBias=.08f;sun.shadowNormalBias=.6f;
+        sun.shadowStrength=.80f;sun.shadowBias=.08f;sun.shadowNormalBias=.6f;
         RenderSettings.sun=sun;
         RenderSettings.ambientMode=AmbientMode.Skybox;
-        RenderSettings.ambientIntensity=.8f;
+        RenderSettings.ambientIntensity=1.02f; // 23.12: cienie były prawie czarne — ludzie i ściany po cienistej stronie znikały
         RenderSettings.reflectionIntensity=.85f;
         RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;
         RenderSettings.fogDensity=.0025f;

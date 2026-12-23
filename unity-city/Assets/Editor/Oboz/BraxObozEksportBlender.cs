@@ -330,7 +330,7 @@ public static class BraxObozEksportBlender
                 Shader.SetGlobalFloat(zm, wieczor ? 1f : 0f); Shader.SetGlobalFloat(wn, 1f);
                 if (wieczor)
                 {
-                    if (slonce) slonce.intensity = jas * .035f; RenderSettings.ambientIntensity = amb * .42f; RenderSettings.reflectionIntensity = odb * .32f; RenderSettings.fogColor = new Color(.025f, .035f, .07f);
+                    if (slonce) slonce.intensity = jas * .035f; RenderSettings.ambientIntensity = amb * .36f; RenderSettings.reflectionIntensity = odb * .32f; RenderSettings.fogColor = new Color(.025f, .035f, .07f);
                     if (niebo) { var n = new Material(niebo); if (n.HasProperty("_Exposure")) n.SetFloat("_Exposure", n.GetFloat("_Exposure") * .035f); RenderSettings.skybox = n; }
                     DynamicGI.UpdateEnvironment();
                 }
