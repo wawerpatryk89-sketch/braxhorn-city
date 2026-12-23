@@ -182,7 +182,7 @@ public static class BraxObozDayReview
     static readonly NavMeshPath navigation = new NavMeshPath();
     static Vector3[] corners = Array.Empty<Vector3>();
     static int corner;
-    static float repathAt, lastMovementAt, joystickReleaseAt;
+    static float repathAt, lastMovementAt, joystickReleaseAt, stampAt, stampLogAt;
     static bool navigating;
     static BraxObozMiejsceWalki activeVenue;
     static int venueEntryStep;
@@ -565,13 +565,21 @@ public static class BraxObozDayReview
         string stamp = BraxObozPlan.Oboz + "/" + BraxObozPlan.Dzien + " " + stage + " " + BraxObozPlan.EtapDnia;
         if (stamp != lastStage)
         {
-            lastStage = stamp;
+            lastStage = stamp; stampAt = stampLogAt = Time.time;
             report.events.Add(new EventRecord { day = BraxObozPlan.Dzien, camp = BraxObozPlan.Oboz, time = Time.time,
                 hour = clock.Godzina, stage = stage + " · " + BraxObozPlan.EtapDnia,
                 coach = coach.rozmowy ? coach.rozmowy.Napis : "", arrivals = league.OsobNaMiejscu,
                 npcBouts = league.BiezaceWalki.Count, meal = meal.PosilekDniaTrwa ? meal.obsluga.Status : "" });
             if (report.events.Count < 180) Capture("day-" + BraxObozPlan.Dzien, stage, 1280, 720, DayTargets(stage));
             Save();
+        }
+        else if (mode == "day" && Time.time - stampLogAt > 300f)
+        {
+            // Bez tego próba potrafiła stać trzy godziny w jednym etapie i nic nie mówiła.
+            stampLogAt = Time.time;
+            Debug.Log("OBOZ_PROBA etap=" + stamp + " od=" + (Time.time - stampAt).ToString("F0", CultureInfo.InvariantCulture) + " s gracz=" + player.transform.position.ToString("F1") +
+                " trener=" + coach.transform.position.ToString("F1") + " zadanie=" + (activeInput != null ? activeTask.ToString() : "-") + " idzie=" + navigating + " siedzi=" + (bool)player.seat);
+            if (Time.time - stampAt > 5400f) { Finish("failed", "Brak postępu przez 90 minut gry: " + stamp); return; }
         }
         var d = CurrentDay();
         if (d == null || dayScopeDone) return;
@@ -822,6 +830,13 @@ public static class BraxObozDayReview
             if (Time.time - transitionAt > 30f) Finish("failed", "Day changed without presenting the next 05:00 morning");
             return;
         }
+        // Dzień 1 po filmie przyjazdu: gracz sam wychodzi z domku i idzie do trenera (odprawa rusza z 6,5 m).
+        if (coach.CzekaNaGraczaPrzyZbiorce)
+        {
+            var odTrenera = Vector3.ProjectOnPlane(player.transform.position - coach.transform.position, Vector3.up);
+            if (odTrenera.magnitude > 5.5f * K) MoveTo(coach.transform.position + odTrenera.normalized * (4.8f * K), .5f * K); else StopNavigation();
+            return;
+        }
         if (dayScopeDone || !BraxObozPlan.PoranekZakonczony) { StopNavigation(); return; }
         if(coach.CzekaNaStart)
         {
@@ -902,13 +917,6 @@ public static class BraxObozDayReview
         }
         if (league.ScenaDnia || league.ZbiorkaTrwa || player.seat) { StopNavigation(); return; }
         if (BraxObozPlan.DzienUkonczony || BraxObozPlan.WerdyktyCzekaja || board.PokazDnia) { StopNavigation(); return; }
-        // Dzień 1 po filmie przyjazdu: gracz sam wychodzi z domku i idzie do trenera (odprawa rusza z 6,5 m).
-        if (coach.CzekaNaGraczaPrzyZbiorce)
-        {
-            var odTrenera = Vector3.ProjectOnPlane(player.transform.position - coach.transform.position, Vector3.up);
-            if (odTrenera.magnitude > 5.5f * K) MoveTo(coach.transform.position + odTrenera.normalized * (4.8f * K), .5f * K); else StopNavigation();
-            return;
-        }
         if (!BraxObozPlan.WszyscyPoBiegu || !BraxObozPlan.WszyscyPoPosilku(BraxObozPlan.Posilek.Sniadanie)) { StopNavigation(); return; }
         if (BraxObozPlan.DzienTurniejowy || BraxObozPlan.MoznaSparowac)
         {
