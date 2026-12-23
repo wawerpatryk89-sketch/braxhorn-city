@@ -154,6 +154,7 @@ public static class BraxObozActors
                 Point("arena2","ARENA 2 · HALA",44,-66), Point("arena3","ARENA 3 · LEŚNA",-54,-3)
             };
             BraxObozTablicaBudowa.Postaw(info,liga);
+            BraxObozPremium.Przeszkody(info.transform);
             BraxObozLocomotionCalibration.ConfigureAll(info);
             BraxObozTrainingSetup.ConfigureLeague(info,liga);
             BraxObozPremium.Zastosuj(info.transform); // nowy wygląd z Blendera: tylko rysowane bryły, po kolizjach i przejściach

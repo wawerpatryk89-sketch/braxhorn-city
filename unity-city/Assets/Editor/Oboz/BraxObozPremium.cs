@@ -44,9 +44,7 @@ public static class BraxObozPremium
         int trojkaty = 0, renderery = 0, ukryte = 0, brak = 0, napisy = 0; var raport = new StringBuilder();
         foreach (var plik in paczki)
         {
-            byte[] d; using (var fs = File.OpenRead(plik)) using (var gz = new GZipStream(fs, CompressionMode.Decompress)) using (var ms = new MemoryStream()) { gz.CopyTo(ms); d = ms.ToArray(); }
-            if (Encoding.ASCII.GetString(d, 0, 4) != "BXP1") throw new InvalidDataException("Paczka wyglądu " + plik);
-            int hl = BitConverter.ToInt32(d, 4), b0 = 8 + hl; var h = JsonUtility.FromJson<Naglowek>(Encoding.UTF8.GetString(d, 8, hl));
+            var h = Odczytaj(plik, out var d, out int b0);
             var grupa = new GameObject(h.miejsce).transform; grupa.SetParent(baza, false);
             // Najpierw dopasowanie starych obiektów (położenia sprzed przesunięć).
             var chowane = new List<Renderer>(); int zgubione = 0;
@@ -92,19 +90,37 @@ public static class BraxObozPremium
                 var t = teksty.Where(x => x && Poczatek(x.text) == nap.p).OrderBy(x => (x.transform.position - W(nap.s)).sqrMagnitude).FirstOrDefault();
                 if (t && (t.transform.position - W(nap.s)).magnitude < .6f) { doUkrycia.Add(t.GetComponent<Renderer>()); napisy++; }
             }
-            foreach (var k in h.kolizje ?? new Pudlo[0])
-            {
-                var g = new GameObject("Kolizja · " + k.nazwa); g.transform.SetParent(grupa, false); g.transform.SetPositionAndRotation(W(k.s), Quaternion.Euler(0, k.yaw, 0)); g.layer = 8; g.AddComponent<BoxCollider>().size = W(k.r); // warstwa postaci: zatrzymuje gracza, nie zmienia tras zawodników ani kamery
-            }
             brak += zgubione; raport.Append("\n  ").Append(h.miejsce).Append(" części=").Append(h.czesci.Length).Append(" ukryte=").Append(chowane.Count).Append(" brak=").Append(zgubione).Append(" ruchome=").Append(string.Join(",", podpiete.Distinct()));
         }
         baza.gameObject.AddComponent<BraxObozWidokPremium>().zastapione = doUkrycia.Distinct().ToArray();
         // Zastąpione bryły nigdy nie są rysowane, więc nie ciągną do APK i pamięci telefonu swoich tekstur (meble IKEA, szafki 4K, witryna…).
         var pusty = Material("metal"); foreach (var r in doUkrycia.Distinct()) if (r is MeshRenderer && !r.GetComponent<TextMesh>()) r.sharedMaterials = Enumerable.Repeat(pusty, r.sharedMaterials.Length).ToArray();
-        Debug.Log("OBOZ_PREMIUM miejsca=" + paczki.Length + " siatki=" + renderery + " trojkaty=" + trojkaty + " ukryte_stare=" + ukryte + " bez_odpowiednika=" + brak + " napisy=" + napisy + " materialy=" + materialy.Count + raport);
+        // Po policzeniu przejść nowe przeszkody schodzą na warstwę postaci: zatrzymują gracza, a promienie kamery i ćwiczeń działają jak dotąd.
+        var pudla = root.Find(Przeszkody_); int kolizje = 0; if (pudla) foreach (Transform t in pudla) { t.gameObject.layer = 8; kolizje++; }
+        Debug.Log("OBOZ_PREMIUM kolizje=" + kolizje + " miejsca=" + paczki.Length + " siatki=" + renderery + " trojkaty=" + trojkaty + " ukryte_stare=" + ukryte + " bez_odpowiednika=" + brak + " napisy=" + napisy + " materialy=" + materialy.Count + raport);
     }
 
     static string Poczatek(string s) { s = (s ?? "").Replace("\n", " "); return s.Length > 24 ? s.Substring(0, 24) : s; }
+    const string Przeszkody_ = "OBÓZ PREMIUM · nowe przeszkody";
+    // Przed siatką przejść: beczki, sągi drewna, głazy, misy ogniowe i ściany domu kadry — zawodnicy obchodzą je, zamiast przez nie przechodzić.
+    public static void Przeszkody(Transform root)
+    {
+        var stary = root.Find(Przeszkody_); if (stary) Object.DestroyImmediate(stary.gameObject);
+        if (!Directory.Exists(Folder)) return;
+        var t = new GameObject(Przeszkody_).transform; t.SetParent(root, false); t.SetPositionAndRotation(Vector3.zero, Quaternion.identity); var s = root.lossyScale; t.localScale = new Vector3(1f / s.x, 1f / s.y, 1f / s.z); int n = 0;
+        foreach (var plik in Directory.GetFiles(Folder, "*.bytes").OrderBy(x => x, StringComparer.Ordinal))
+            foreach (var k in Odczytaj(plik, out _, out _).kolizje ?? new Pudlo[0])
+            {
+                var g = new GameObject("Kolizja · " + k.nazwa); g.transform.SetParent(t, false); g.transform.SetPositionAndRotation(W(k.s), Quaternion.Euler(0, k.yaw, 0)); g.AddComponent<BoxCollider>().size = W(k.r); n++;
+            }
+        Physics.SyncTransforms(); Debug.Log("OBOZ_PREMIUM_PRZESZKODY=" + n);
+    }
+    static Naglowek Odczytaj(string plik, out byte[] d, out int b0)
+    {
+        using (var fs = File.OpenRead(plik)) using (var gz = new GZipStream(fs, CompressionMode.Decompress)) using (var ms = new MemoryStream()) { gz.CopyTo(ms); d = ms.ToArray(); }
+        if (Encoding.ASCII.GetString(d, 0, 4) != "BXP1") throw new InvalidDataException("Paczka wyglądu " + plik);
+        int hl = BitConverter.ToInt32(d, 4); b0 = 8 + hl; return JsonUtility.FromJson<Naglowek>(Encoding.UTF8.GetString(d, 8, hl));
+    }
     static Renderer Znajdz(Dictionary<string, List<Cel>> spis, string p, Vector3 s, float promien)
     {
         if (!spis.TryGetValue(p, out var l)) return null;
