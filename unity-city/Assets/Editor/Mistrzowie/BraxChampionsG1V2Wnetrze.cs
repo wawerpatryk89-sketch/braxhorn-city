@@ -172,6 +172,12 @@ public static partial class BraxChampionsD2
         V2Obrecz(new Vector3(0f,13.0f,8f),4.2f,Quaternion.Euler(9f,20f,0f),ys,vOwalBok);V2Obrecz(new Vector3(.4f,14.4f,7.6f),3.1f,Quaternion.Euler(-11f,60f,4f),ys+.8f,frame);V2Obrecz(new Vector3(-.3f,15.5f,8.3f),2.0f,Quaternion.Euler(8f,120f,-6f),ys+1.4f,frame);
         V2Obrecz(new Vector3(0f,13.6f,-5.5f),2.6f,Quaternion.Euler(-8f,0f,5f),ys,frame);V2Obrecz(new Vector3(0f,13.6f,21.5f),2.6f,Quaternion.Euler(8f,0f,-5f),ys,frame);
         V2Obrecz(new Vector3(0f,14.2f,50.2f),4.6f,Quaternion.Euler(7f,0f,4f),G1HallTop-.1f,vOwalBok);V2Obrecz(new Vector3(.5f,15.7f,50.4f),3.3f,Quaternion.Euler(-8f,30f,-3f),G1HallTop-.1f,frame);V2Obrecz(new Vector3(-.4f,16.9f,50.1f),2.1f,Quaternion.Euler(6f,80f,5f),G1HallTop-.1f,frame);
+        // środek atrium: w posadzce ciemne kręgi pod obręczami, po bokach dwie wyspy z zielenią; oś przejścia zostaje wolna
+        {
+            var ko=V2Tor(6.4f,6.4f,G1Bogata?40:22);var ks=new Vector3(0f,G1F0,8f);
+            V2Profil(Inlay(gMallBand),ko,ks,true,.40f,.012f,0f,.012f);V2Profil(Inlay(gMallBand),ko,ks,true,-.75f,.012f,-.95f,.012f);V2Profil(Inlay(gMallBand),ko,ks,true,-1.9f,.012f,-2.5f,.012f);
+            foreach(float sx in new[]{-1f,1f})V2Wyspa(sx*7.7f,G1F0,8f,7.6f,2.7f,false,nr++);
+        }
         // zieleń na krawędzi galerii od strony pustki: czarna rynna pod balustradą, pnącza (bez wind i schodów)
         foreach(float sx in new[]{-1f,1f})foreach(var (a,b) in new[]{(-12.2f,G1LiftZ-2.3f),(G1LiftZ+2.3f,27.2f)})
         {

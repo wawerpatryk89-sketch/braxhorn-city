@@ -480,14 +480,19 @@ public static partial class BraxChampionsD2
         BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"GALERIA GŁÓWNA",new Vector3(0,G1HallTop+1.0f,zf),0f,2.0f,.25f,.12f,36f);
         B(gRed,-17f,17f,G1HallTop+.45f,G1HallTop+.57f,zf-.002f,zf+.05f);
         B(led,-17f,17f,G1HallTop+.47f,G1HallTop+.55f,zf+.05f,zf+.062f);
+        float szyld=G1V2?.32f:.052f;   // V2: napisy stoją przed lamelami
         // KINO MULTIPLEX on the cinema block (front) and on the west façade
-        BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO",new Vector3(-70f,G1V2?16.3f:14.6f,G1HD+(G1V2?.32f:.052f)),0f,G1V2?3.8f:4.2f,.30f,.12f,26f);
-        BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"MULTIPLEX",new Vector3(-70f,G1V2?14.3f:12.3f,G1HD+(G1V2?.32f:.052f)),0f,1.5f,.18f,.14f,26f);
-        BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO MULTIPLEX",new Vector3(-G1HW-(G1V2?.32f:.052f),16.0f,-20f),-90f,3.2f,.25f,.12f,60f);
+        if(!G1V2)BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO",new Vector3(-70f,14.6f,G1HD+szyld),0f,4.2f,.30f,.12f,26f);
+        else BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO",new Vector3(-70f,16.3f,G1HD+szyld),0f,3.8f,.30f,.12f,26f);
+        if(!G1V2)BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"MULTIPLEX",new Vector3(-70f,12.3f,G1HD+szyld),0f,1.5f,.18f,.14f,26f);
+        else BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"MULTIPLEX",new Vector3(-70f,14.3f,G1HD+szyld),0f,1.5f,.18f,.14f,26f);
+        BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO MULTIPLEX",new Vector3(-G1HW-szyld,16.0f,-20f),-90f,3.2f,.25f,.12f,60f);
         B(led,-G1HW-(G1V2?.33f:.062f),-G1HW-(G1V2?.31f:.05f),15.4f,15.48f,-48f,8f);
         // BRAXHORN CITY (north-east block) with the owner's bull mark over it
-        BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"BRAXHORN",new Vector3(70f,G1V2?9.1f:10.0f,G1HD+(G1V2?.32f:.052f)),0f,G1V2?2.0f:2.2f,.22f,.12f,26f);
-        BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"CITY",new Vector3(70f,G1V2?7.2f:7.4f,G1HD+(G1V2?.32f:.052f)),0f,G1V2?1.35f:1.6f,.18f,.20f,26f);
+        if(!G1V2)BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"BRAXHORN",new Vector3(70f,10.0f,G1HD+szyld),0f,2.2f,.22f,.12f,26f);
+        else BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"BRAXHORN",new Vector3(70f,9.1f,G1HD+szyld),0f,2.0f,.22f,.12f,26f);
+        if(!G1V2)BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"CITY",new Vector3(70f,7.4f,G1HD+szyld),0f,1.6f,.18f,.20f,26f);
+        else BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"CITY",new Vector3(70f,7.2f,G1HD+szyld),0f,1.35f,.18f,.20f,26f);
         BraxChampionsLetters3D.Build(lm,root,"G1 napisy 3D");Signs+=4;
         G1Bull(new Vector3(70f,18.0f,G1HD+(G1V2?.32f:.05f)));
     }

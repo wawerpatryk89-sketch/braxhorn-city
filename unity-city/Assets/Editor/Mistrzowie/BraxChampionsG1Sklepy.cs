@@ -834,8 +834,12 @@ public static partial class BraxChampionsD2
         }
         // the cash desk by one side near the front: walnut, white marble top, a POS terminal with its screen
         float ct=Wd-2.4f,cd=2.2f;
+        // V2: pralnia i lodziarnia mają własną ladę, druga kasa tuż przy niej zagradzała przejście
+        if(!(G1V2&&(nm.Contains("PRALNIA")||nm.Contains("LODY"))))
+        {
         Box(walnut,ct,ct+1.8f,y,y+1.0f,cd,cd+.7f,true);Box(StoneTop(),ct-.03f,ct+1.83f,y+1.0f,y+1.04f,cd-.03f,cd+.73f);
         var pos=P(ct+.85f,y+1.04f,cd+.35f);Goods(nm+" | kasa",()=>Monitor(pos,toFront));
+        }
         Transform lib=null;Transform Lib(){if(!lib)lib=BraxSklepyTowar.Korzen(g1Goods,"G1 "+nm);return lib;}
         // wall shelving on both side walls: a white (or walnut) carcass, n shelves; returns the shelf tops
         // the bay boundaries of shelving from d0 to d1 with an upright every bay metres from off (as WallShelves builds them)
@@ -1541,7 +1545,7 @@ public static partial class BraxChampionsD2
                 }
                 foreach(float s in new[]{0f,1f})SideWall(s,2.4f,D-2.6f,true);
                 Goods(nm+" | półki",()=>{foreach(float s in new[]{0f,1f})WallItems(s,2.4f,D-2.6f,true,(p,f,l)=>{if(l>0)BraxChampionsPromenadeFurniture.Flower(g1Goods,l==1?"tea_set_01":"wooden_bowl_02",p,l==1?.36f:.28f,Mathf.Atan2(f.x,f.z)*Mathf.Rad2Deg);});});
-                for(float t=1.6f;t<Wd-1.4f;t+=2.4f)for(float d=2.5f;d<D-3.5f;d+=2.4f){var c=P(t,y,d);CafeTable(c.x,y,c.z);foreach(float a in new[]{0f,180f}){var dd=new Vector3(Mathf.Sin(a*Mathf.Deg2Rad),0,Mathf.Cos(a*Mathf.Deg2Rad));G1Chair(c+dd*.75f,-dd);}}
+                for(float t=1.6f;t<Wd-1.4f;t+=2.4f)for(float d=2.5f;d<D-3.5f;d+=2.4f){if(G1V2&&Mathf.Abs(t-Wd*.5f)<1.3f)continue;var c=P(t,y,d);CafeTable(c.x,y,c.z);foreach(float a in new[]{0f,180f}){var dd=new Vector3(Mathf.Sin(a*Mathf.Deg2Rad),0,Mathf.Cos(a*Mathf.Deg2Rad));G1Chair(c+dd*.75f,-dd);}}
                 break;
             }
             case "salon":
@@ -1646,7 +1650,7 @@ public static partial class BraxChampionsD2
                 // keyboard to the adviser, an arm desk lamp, a pendant over each desk, two upholstered client chairs (Poly Haven
                 // dining_chair_02, BraxSeat) - and at the back a lounge (leather sofa, two lounge chairs, a round table, a rug)
                 // under the 65" screen, plants, vases on the lit side shelves
-                bool office=nm.Contains("BIURO");float cw=office?Wd*.62f:Wd-.5f;
+                bool office=nm.Contains("BIURO");float cw=office?Wd*.62f:Wd-.5f;if(!office&&G1V2)cw=Wd-1.75f;   // V2: przejście dla obsługi obok lady (lada stała od ściany do ściany)
                 Box(walnut,.5f,cw,y,y+1.05f,3.0f,3.7f,true);Box(StoneTop(),.45f,cw+.05f,y+1.05f,y+1.09f,2.95f,3.75f);
                 const string PHT="HotelSobczak/",PHA="ArenaLobby/";
                 string chairM=PHT+"dining_chair_02/dining_chair_02_2k.gltf";
