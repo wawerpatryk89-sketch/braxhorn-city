@@ -35,7 +35,8 @@ Shader "Braxhorn/ObozNiebo"
    {
     float3 n=normalize(i.kier);
     float2 uv=float2(.5,1)-float2(atan2(n.z,n.x)*.5,acos(n.y))/UNITY_PI;
-    // Szew panoramy (atan2 skacze o 1): stały poziom mipmapy zamiast różnicy sąsiednich punktów.
+    // Szew panoramy: atan2 skacze o 1 i sterownik rysował tam jasną kreskę. Drugi zapis tej samej współrzędnej jest w szwie ciągły.
+    float drugi=frac(uv.x+.5)-.5;if(fwidth(drugi)<fwidth(uv.x))uv.x=drugi;
     float3 k=DecodeHDR(tex2Dlod(_MainTex,float4(uv,0,0)),_MainTex_HDR)*_Exposure;
     float m=max(k.r,max(k.g,k.b)),prog=.55*min(1,_Exposure),reszta=max(1e-4,min(1,_Exposure)-prog);
     float zgiete=m>prog?prog+reszta*(1-exp(-(m-prog)/reszta)):m;

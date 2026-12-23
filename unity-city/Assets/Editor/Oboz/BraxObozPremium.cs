@@ -180,7 +180,7 @@ public static class BraxObozPremium
         foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
         {
             if (schowane.Contains(r) || r.GetComponent<TextMesh>()) continue;
-            string p = Sciezka(r.transform); int d = p.IndexOf("/Domek ", StringComparison.Ordinal); bool slup = r.name == "Podparty słup z drewna", plot = p.Contains("/Ogrodzenie całego obozu/") && r.name.EndsWith("Obóz / wood", StringComparison.Ordinal);
+            string p = Sciezka(r.transform); int d = p.IndexOf("/Domek ", StringComparison.Ordinal); bool slup = r.name == "Podparty słup z drewna", plot = p.Contains("/Ogrodzenie całego obozu/") && r.name.EndsWith("Obóz / wood", StringComparison.Ordinal) || p.EndsWith("/Skrzydło furtki/Furtka", StringComparison.Ordinal);
             if (!slup && !plot && (d < 0 || p.Contains("mural") || p.Contains("Kolekcja") || p.Contains("ręcznik") || p.Contains(Korzen))) continue;
             Color b; string id;
             if (slup || r.name.Contains("bark_brown")) { b = new Color(.62f, .42f, .27f); id = "miod"; }

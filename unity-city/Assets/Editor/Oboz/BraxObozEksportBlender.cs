@@ -320,7 +320,7 @@ public static class BraxObozEksportBlender
     static void Spacer()
     {
         var go = new GameObject("Kamera wyglądu") { hideFlags = HideFlags.HideAndDontSave }; var cam = go.AddComponent<Camera>();
-        var rt = new RenderTexture(1280, 640, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 }; var px = new Texture2D(1280, 640, TextureFormat.RGB24, false);
+        var rt = new RenderTexture(1280, 640, 24, RenderTextureFormat.ARGB32) { antiAliasing = 1 }; var px = new Texture2D(1280, 640, TextureFormat.RGB24, false);
         var slonce = RenderSettings.sun; float jas = slonce ? slonce.intensity : 0f, amb = RenderSettings.ambientIntensity, odb = RenderSettings.reflectionIntensity; var mgla = RenderSettings.fogColor; var niebo = RenderSettings.skybox;
         int zm = Shader.PropertyToID("_ObozZmierzch"), wn = Shader.PropertyToID("_ObozWnetrza"); int nr = 0; var od = DateTime.UtcNow;
         // Zdjęcia robi edytor bez uruchomionej gry: ludzie stoją wtedy w pozie z modelu, więc na czas zdjęć są schowani. Lampy świecą
@@ -340,7 +340,7 @@ public static class BraxObozEksportBlender
         try
         {
             cam.nearClipPlane = .1f; cam.farClipPlane = 1600f; cam.clearFlags = CameraClearFlags.Skybox; cam.enabled = false; cam.targetTexture = rt; QualitySettings.shadowDistance = 45f; QualitySettings.shadows = ShadowQuality.All;
-            // Światła punktowe lamp są w programowym rendererze bardzo wolne (22 zdjęcia = 67 min), dlatego najpierw dzień i wieczór
+            // Bez MSAA: programowy renderer liczył z nim las do 14 minut na zdjęcie (bez niego 68 zdjęć w 3,6 min). Lampy osobno na końcu: najpierw dzień i wieczór
             // z samym światłem wypalonym, a na końcu wybrane kadry z zapalonymi lampami jak w grze.
             string[] zLampami = { "s_domki", "s_oktagon", "s_plac", "s_stolowka", "s_ring", "s_hala", "s_ognisko", "s_brama" };
             foreach (int przebieg in new[] { 0, 1, 2 })
