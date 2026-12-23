@@ -142,19 +142,39 @@ df -h / unity-city build
 '''
 
 
-# przebieg 9: maszyna zamilkła w trakcie Unity i dziennik przepadł. Co 4 minuty stan pamięci, dysku i ostatnie kroki budowy idą poza maszynę
+# przebieg 9 (limit 30 GB): maszyna zamilkła w trakcie Unity i dziennik przepadł. Przebieg 10 (limit 12 GB): Unity zabite (exit 137) niecałe 4 minuty po „przed grą”.
+# Twardy limit mniejszy niż pamięć maszyny zabija Unity (tak samo #57 na Androida), a brak limitu zawiesza maszynę. Dlatego limit miękki (memory.high):
+# ponad 12,5 GB system odkłada pamięć Unity na dysk i zwalnia Unity, ale go nie zabija, a reszta zostaje dla maszyny.
+# Co minutę stan pamięci, dysku i ostatnie kroki budowy, co 2 minuty poza maszynę; na końcu ostatnie wiersze Unity i powód zabicia.
 DZIENNIK = '''set -euo pipefail
 tag=miasto-mistrzow-windows-dziennik
 gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title 'Miasto Mistrzów · Windows · dziennik pakowania' --notes 'Plik techniczny, nie gra.'
 cat > "$RUNNER_TEMP/dziennik.sh" <<'KONIEC'
-f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER.txt"
-while sleep 240; do
+f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER.txt"; n=0
+while sleep 60; do
+  n=$((n + 1))
+  c=$(docker ps -q --no-trunc | head -1)
   { date -u; free -m | tail -2; df -h / unity-city | tail -2; uptime
-    c=$(docker ps -q | head -1); [ -z "$c" ] || { docker stats --no-stream --format '{{.MemUsage}} {{.CPUPerc}}' "$c"; docker logs --tail 400 "$c" 2>&1 | grep -E '^BRAX_|^Building |^Compiling shader|^Error building|Exception:' | tail -6 | cut -c1-200; }; echo; } >> "$f" 2>&1
-  timeout 90 gh release upload "$1" "$f" --repo "$GITHUB_REPOSITORY" --clobber > /dev/null 2>&1 || true
+    if [ -n "$c" ]; then
+      g=$(find /sys/fs/cgroup -maxdepth 5 -type d -name "*$c*" 2>/dev/null | head -1)
+      if [ -n "$g" ] && [ -e "$g/memory.high" ]; then
+        [ "$(cat "$g/memory.high")" != max ] || echo 12800M | sudo tee "$g/memory.high" > /dev/null
+        echo "BRAX_LIMIT miękki $(cat "$g/memory.high") twardy $(cat "$g/memory.max") teraz $(cat "$g/memory.current") wymiana $(cat "$g/memory.swap.current" 2>/dev/null) $(tr '\\n' ' ' < "$g/memory.events")"
+      else echo 'BRAX_LIMIT brak miękkiego limitu'; fi
+      [ -e "$RUNNER_TEMP/unity-koniec.txt" ] || { docker logs -f "$c" > "$RUNNER_TEMP/unity-koniec.txt" 2>&1 & }
+      tail -n 3000 "$RUNNER_TEMP/unity-koniec.txt" 2>/dev/null | grep -E '^BRAX_|^Building |^Compiling shader|^Error building|Exception:' | tail -6 | cut -c1-200
+    fi; echo; } >> "$f" 2>&1
+  [ $((n % 2)) -ne 0 ] || timeout 50 gh release upload "$1" "$f" --repo "$GITHUB_REPOSITORY" --clobber > /dev/null 2>&1 || true
 done
 KONIEC
 nohup bash "$RUNNER_TEMP/dziennik.sh" "$tag" > /dev/null 2>&1 &
+'''
+DZIENNIK_KONIEC = '''f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER.txt"
+{ echo "KONIEC UNITY: $WYNIK"; date -u; free -m | tail -2; df -h / unity-city | tail -2
+  sudo dmesg | grep -iE 'oom|killed process|out of memory|btrfs.*error|I/O error' | tail -12 | cut -c1-300
+  echo '--- ostatnie wiersze Unity'; tail -n 40 "$RUNNER_TEMP/unity-koniec.txt" | cut -c1-240; } >> "$f" 2>&1 || true
+tail -n 60 "$f" || true
+timeout 90 gh release upload miasto-mistrzow-windows-dziennik "$f" --repo "$GITHUB_REPOSITORY" --clobber || true
 '''
 
 
@@ -163,17 +183,19 @@ def zadanie(potrzebne, warunek, etap, metoda, koniec):
     stare = 'case "$MM_STAGE" in data) need=45 ;; android) need=30 ;; *) need=10 ;; esac'
     assert stare in miejsce['run']
     miejsce['run'] = miejsce['run'].replace(stare, 'need=42')
-    dysk, zapis, pamiec = [], [], '30g'
+    dysk, zapis, po, pamiec = [], [], [], '30g'
     if etap == 'wingra':
         dysk = [{'name': 'Dysk projektu pakowany w locie', 'run': DYSK}]
         zapis = [{'name': 'Dziennik poza maszyną', 'env': {'GH_TOKEN': '${{ github.token }}'}, 'run': DZIENNIK}]
-        pamiec = '12g'      # Unity: 12 GB pamięci i tyle samo wymiany; reszta zostaje dla systemu i dysku, inaczej maszyna milknie
+        po = [{'name': 'Koniec dziennika: dlaczego Unity skończyło', 'if': "${{ always() && steps.unity_build.outcome != 'skipped' }}",
+               'env': {'GH_TOKEN': '${{ github.token }}', 'WYNIK': '${{ steps.unity_build.outcome }}'}, 'run': DZIENNIK_KONIEC}]
+        pamiec = '22g'      # więcej niż pamięć maszyny, jak w budowie na Androida: twardy limit nie zabija, pilnuje miękki z dziennika
         for a, b in (('need=42', 'need=26'), ('avail=$(df --output=avail -BG / |', 'avail=$(df --output=avail -BG unity-city |')):
             assert miejsce['run'].count(a) == 1, a
             miejsce['run'] = miejsce['run'].replace(a, b)
     kroki = [krok('mm-world', 'Runner disk check'), krok('mm-world', 'Set up Python'), krok('mm-world', 'Pobierz tylko narzędzia'),
              krok('mm-world', 'Sprawdź wersję narzędzi'), krok('mm-world', 'Prepare runner disk'), *dysk, krok('mm-world', id_='phases'), miejsce,
-             nasze, nalozyc, krok('mm-world', id_='preflight'), krok('mm-world', id_='termin'), *zapis, unity(metoda, pamiec),
+             nasze, nalozyc, krok('mm-world', id_='preflight'), krok('mm-world', id_='termin'), *zapis, unity(metoda, pamiec), *po,
              {'name': 'Raport: działka i lista nowości', 'if': "${{ always() && steps.unity_build.outcome != 'skipped' }}", 'uses': WYSLIJ,
               'with': {'name': 'raport-' + etap + '-${{ github.run_number }}', 'path': 'mistrzowie-evidence/', 'if-no-files-found': 'ignore'}}]
     return przerob({'needs': potrzebne, 'if': warunek, 'runs-on': 'ubuntu-22.04', 'timeout-minutes': 360,

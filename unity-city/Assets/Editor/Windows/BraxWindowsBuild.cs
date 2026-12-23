@@ -91,6 +91,8 @@ public static class BraxWindowsBuild
         string wyjscie = Path.GetFullPath("../build/Windows/BRAXHORN Miasto Mistrzow"); if (Directory.Exists(wyjscie)) Directory.Delete(wyjscie, true); Directory.CreateDirectory(wyjscie);
         Debug.Log("BRAX_WINDOWS buduję " + sceny.Length + " scen");
         bool lz4 = Miejsce();
+        // przebieg 10: Unity zabite z braku pamięci zaraz po tym miejscu; ustawienia tysięcy obrazów i nieużywane zasoby schodzą z pamięci, zanim wczyta się miasto
+        EditorUtility.UnloadUnusedAssetsImmediate(); BraxChampionsZasoby.Zwolnij("przed składaniem gry", false);
         var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = sceny, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, locationPathName = wyjscie + "/Miasto Mistrzow.exe", options = lz4 ? BuildOptions.CompressWithLz4 : BuildOptions.None });
         if (BraxPusteZrodla.Naruszone.Count > 0) throw new InvalidDataException("Unity wczytało opróżnione źródła, gra odrzucona: " + string.Join(", ", BraxPusteZrodla.Naruszone.Take(8)));
         if (r.summary.result == BuildResult.Succeeded) Debug.Log("BRAX_WINDOWS w grze scen " + sceny.Length + " z " + sceny.Length + ", LZ4 " + lz4 + ", wolne po budowie " + Wolne() + " GiB");

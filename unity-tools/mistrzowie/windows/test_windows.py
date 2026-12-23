@@ -131,6 +131,20 @@ class Reszta(unittest.TestCase):
         for zle in ('ci_machines.py save', 'ci_machines.py prepare', 'mistrzowie-etapy', 'publish-base', 'braxhorn.keystore\n'):
             self.assertNotIn(zle, t)
 
+    def test_pamiec_pakowania(self):
+        """przebieg 10: twardy limit mniejszy niż pamięć maszyny (12 GB) zabił Unity, exit 137; przebieg 9: bez limitu maszyna zamilkła"""
+        import yaml
+        kroki = yaml.safe_load((TU.parents[2] / '.github/workflows/mistrzowie-backup-after14.yml').read_text(encoding='utf-8'))['jobs']['win-gra']['steps']
+        nr = {k.get('id') or k.get('name'): i for i, k in enumerate(kroki)}
+        u = kroki[nr['unity_build']]['with']
+        self.assertGreaterEqual(int(u['dockerMemoryLimit'].removesuffix('g')), 22)
+        self.assertEqual(u['dockerCpuLimit'], '3')
+        self.assertIn('memory.high', kroki[nr['Dziennik poza maszyną']]['run'])
+        self.assertLess(nr['Dziennik poza maszyną'], nr['unity_build'])
+        self.assertEqual(nr['Koniec dziennika: dlaczego Unity skończyło'], nr['unity_build'] + 1)
+        b = (TU.parents[2] / 'unity-city/Assets/Editor/Windows/BraxWindowsBuild.cs').read_text(encoding='utf-8')
+        self.assertLess(b.index('EditorUtility.UnloadUnusedAssetsImmediate();'), b.index('BuildPipeline.BuildPlayer('))
+
     def test_poprawki_pasuja_do_miasta(self):
         import naloz_windows
         self.assertEqual(naloz_windows.naloz(TU.parents[2] / 'unity-city', zapisz=False), 0)       # pliki wykonawcy na gałęzi są nietknięte
