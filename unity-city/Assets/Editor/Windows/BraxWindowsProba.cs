@@ -29,10 +29,10 @@ public static class BraxWindowsProba
         var sl = new GameObject("słońce").AddComponent<Light>(); sl.type = LightType.Directional; sl.intensity = 1.15f; sl.color = new Color(1f, .97f, .92f); sl.shadows = LightShadows.Soft; sl.transform.rotation = Quaternion.Euler(42f, 200f, 0f); RenderSettings.ambientMode = AmbientMode.Flat; RenderSettings.ambientLight = new Color(.52f, .55f, .60f);
         Krok("cieniowania", () => { foreach (var g in AssetDatabase.FindAssets("t:Shader", new[] { "Assets/Windows" })) { string p = AssetDatabase.GUIDToAssetPath(g); var s = AssetDatabase.LoadAssetAtPath<Shader>(p); if (!s || ShaderUtil.ShaderHasError(s)) throw new InvalidOperationException(p + " " + (s ? string.Join("; ", ShaderUtil.GetShaderMessages(s).Select(m => m.line + ": " + m.message)) : "nie wczytany")); } });
         Krok("restauracja", () => BraxWindowsRestauracja.Wstaw(main));
-        Krok("zdjęcia restauracji", () => Restauracja(main));
         Krok("życie miasta", () => BraxWindowsZycie.Wstaw(main));
         var z = main.GetRootGameObjects().Select(g => g.GetComponentInChildren<BraxZycie>(true)).FirstOrDefault(q => q);
         Krok("sieć dróg", () => Siec(z)); Krok("zdjęcia ludzi", () => Ludzie(main, z));
+        Krok("zdjęcia restauracji", () => Restauracja(main));      // na końcu: czwarte ujęcie (od ulicy) zawiesiło pierwszą próbę na ponad godzinę
         // bez miasta nie ma Braxa ani paczek aut salonu: te dwa braki są tu spodziewane
         var prawdziwe = bledy.Where(b => !(b.StartsWith("życie miasta: ") && b.Substring(14).Split('|').All(q => q.Contains("Aut tylko") || q.Contains("Nie ma Braxa")))).ToArray(); File.WriteAllLines(Kat + "/wynik.txt", bledy.DefaultIfEmpty("bez usterek"));
         Debug.Log("BRAX_PROBA KONIEC, usterek " + prawdziwe.Length + ": " + string.Join(" || ", prawdziwe)); if (prawdziwe.Length > 0) throw new InvalidOperationException("BRAX_PROBA usterki: " + string.Join(" || ", prawdziwe));
@@ -53,12 +53,12 @@ public static class BraxWindowsProba
     static void Zdjecie(string plik, Vector3 skad, Vector3 naCo, float kat, int w = 1600, int h = 900)
     {
         var c = new GameObject("aparat").AddComponent<Camera>(); c.transform.position = skad; c.transform.LookAt(naCo); c.fieldOfView = kat; c.nearClipPlane = .05f; c.farClipPlane = 400f; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(.62f, .70f, .78f); c.allowHDR = false; c.renderingPath = RenderingPath.Forward;
-        var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; c.targetTexture = rt; c.Render(); RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); File.WriteAllBytes(Kat + "/" + plik + ".jpg", t.EncodeToJPG(88)); RenderTexture.active = null; c.targetTexture = null; UnityEngine.Object.DestroyImmediate(rt); UnityEngine.Object.DestroyImmediate(t); UnityEngine.Object.DestroyImmediate(c.gameObject);
+        var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 2 }; c.targetTexture = rt; c.Render(); RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); File.WriteAllBytes(Kat + "/" + plik + ".jpg", t.EncodeToJPG(88)); RenderTexture.active = null; c.targetTexture = null; UnityEngine.Object.DestroyImmediate(rt); UnityEngine.Object.DestroyImmediate(t); UnityEngine.Object.DestroyImmediate(c.gameObject);
     }
     static void Restauracja(Scene main)
     {
         Scene? s = null; if (!main.GetRootGameObjects().Any(g => g.name == BraxWindowsRestauracja.Nazwa)) { var p = Directory.GetFiles("Assets/PlayableGenerated/Mistrzowie", BraxWindowsRestauracja.Scena + ".unity", SearchOption.AllDirectories).FirstOrDefault(); if (p == null) throw new FileNotFoundException("scena restauracji"); s = EditorSceneManager.OpenScene(p.Replace('\\', '/'), OpenSceneMode.Additive); }
-        Vector3 P(float x, float y, float z) => new Vector3(862f + x, y + .2f, -104f + z) * K; Zdjecie("restauracja_taras", P(-22f, 5f, -30f), P(2f, 3f, 0f), 50f); Zdjecie("restauracja_sala", P(-8f, 2.1f, -5.5f), P(8f, 1.4f, 3f), 62f); Zdjecie("restauracja_kuchnia", P(6.5f, 2.1f, 3.4f), P(14f, 1.2f, 7f), 62f); Zdjecie("restauracja_ulica", P(16f, 5f, 26f), P(0f, 3f, 4f), 50f);
+        Vector3 P(float x, float y, float z) => new Vector3(862f + x, y + .2f, -104f + z) * K; Zdjecie("restauracja_taras", P(-22f, 5f, -30f), P(2f, 3f, 0f), 50f); Zdjecie("restauracja_sala", P(-4.2f, 1.9f, -3.4f), P(-12f, 1.2f, .6f), 60f); Zdjecie("restauracja_kuchnia", P(-9f, 1.9f, 2.6f), P(-15f, 1.3f, 7f), 60f); Zdjecie("restauracja_bar", P(6f, 1.9f, 2f), P(12f, 1.4f, 7f), 60f);
         if (s.HasValue) EditorSceneManager.CloseScene(s.Value, true);
     }
     static void Ludzie(Scene main, BraxZycie z)
