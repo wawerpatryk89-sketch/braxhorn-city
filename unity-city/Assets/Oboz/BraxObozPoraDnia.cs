@@ -8,6 +8,7 @@ public sealed class BraxObozPoraDnia : MonoBehaviour
     public float MocLatarni { get; private set; } = 1f;
     public string Zegar=>Mathf.FloorToInt(Godzina).ToString("00")+":"+
         Mathf.FloorToInt((Godzina-Mathf.Floor(Godzina))*60f).ToString("00");
+    static readonly int Zmierzch=Shader.PropertyToID("_ObozZmierzch"),Wnetrza=Shader.PropertyToID("_ObozWnetrza");
     Light slonce;
     BraxChampionsOgniskoMigotanie blaskOgniska;
     float mocOgniska;
@@ -65,6 +66,10 @@ public sealed class BraxObozPoraDnia : MonoBehaviour
         float dzien=Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(4.5f,7f,Godzina))*
             (1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(18f,20.5f,Godzina)));
         MocLatarni=1f-dzien;
+        // Wypalone światło lamp nowego wyglądu: na dworze od zmierzchu, we wnętrzach gaśnie na czas snu (22:30–4:30).
+        Shader.SetGlobalFloat(Zmierzch,MocLatarni);
+        float sen=Mathf.Max(Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(22f,22.6f,Godzina)),1f-Mathf.SmoothStep(0f,1f,Mathf.InverseLerp(4.3f,4.8f,Godzina)));
+        Shader.SetGlobalFloat(Wnetrza,Mathf.Lerp(1f,.12f,sen));
         // The flame is visible all day. Only its nearby point light fades
         // in at dusk and sleeps at full daylight, like the beach light.
         if(blaskOgniska)

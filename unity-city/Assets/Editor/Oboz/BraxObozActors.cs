@@ -150,12 +150,13 @@ public static class BraxObozActors
                 Point("octagon","OKTAGON",0,-5), Point("rings","RINGI",0,15),
                 Point("cabins","DOMKI",-51,-27), Point("bags","WORKI",-23,-40),
                 Point("gym","BRAXHORN GYM",-40,34), Point("wc","ŁAŹNIA I WC",-66,-52),
-                Point("oval","BIEŻNIA PĘTLA",0,-22), Point("sprint","BIEŻNIA 100 M",68,-24),
+                Point("oval","BIEŻNIA PĘTLA",0,-22), Point("sprint","BIEŻNIA 100 M",BraxObozEnvironment.SprintX,BraxObozEnvironment.SprintZ),
                 Point("arena2","ARENA 2 · HALA",44,-66), Point("arena3","ARENA 3 · LEŚNA",-54,-3)
             };
             BraxObozTablicaBudowa.Postaw(info,liga);
             BraxObozLocomotionCalibration.ConfigureAll(info);
             BraxObozTrainingSetup.ConfigureLeague(info,liga);
+            BraxObozPremium.Zastosuj(info.transform); // nowy wygląd z Blendera: tylko rysowane bryły, po kolizjach i przejściach
             info.ownerAppearanceApproved = false; info.mobileRuntimeVerified = false;
             BraxObozMaterials.WriteTextureAudit(info.transform);
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Nie zapisano podglądu obozu");

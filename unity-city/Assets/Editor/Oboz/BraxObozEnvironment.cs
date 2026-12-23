@@ -157,6 +157,7 @@ public static partial class BraxObozEnvironment
             Optional("oryginalny puchar CAMP",()=>{ BraxObozPucharBudowa.Buduj(root); });
             Optional("las i murawa",()=>{ BraxObozVegetation.Populate(root); });
             Optional("oświetlenie dojść i treningu",OswietlenieTras);
+            Optional("położenia z przeglądu w Blenderze",()=>BraxObozPremium.Przesuniecia(root));
             var anchors = Group("Kotwice planu R3 — do połączenia z oryginalnymi modelami", root, Vector3.zero);
             foreach (var a in new[] { ("Fort 3 na 3",83f,25f), ("Chata leśniczego i sklep",-105f,-103f), ("Tartak",76f,-105f), ("Kojce",39f,-94f) })
                 Group(a.Item1, anchors, P(a.Item2, 0, a.Item3));
@@ -458,6 +459,7 @@ public static partial class BraxObozEnvironment
         else BraxBuildQuality.Warn("OBÓZ MURAL TRAINING CAMP — brak budynku siłowni");
     }
 
+    internal const int OdcinkiStrumienia=24; // 280 m obozu + 200 m dojazdu; tę samą liczbę sprawdza budowa APK
     static void Terrain()
     {
         var paths = PathRectangles();
@@ -548,7 +550,7 @@ public static partial class BraxObozEnvironment
         BraxObozStructureAuthoring.RegisterGround(terrainCollider);
         // Short sections allow transparent sorting/culling along the stream.
         var water=BraxObozMaterials.Stream();
-        for(int section=0;section<24;section++)
+        for(int section=0;section<OdcinkiStrumienia;section++)
         {
             float z=-340+section*20;
             var surface=new Mesh{name="Odcinek strumienia"};
@@ -590,12 +592,20 @@ public static partial class BraxObozEnvironment
         var paths = new List<Rect> {
             // Przystanek i brama: jedyne źródło powierzchni kostki.
             // PavedPaths przytnie te prostokąty po geometrii obu bieżni.
-            new Rect(24.6f,-122f,2.8f,49f),   // zatoka / dojście pasażerów
-            new Rect(5f,-122.4f,22f,2.8f),    // furtka i plac przed bramą
+            // 22.12.2026 (przegląd w Blenderze): chodnik biegnie wzdłuż toru wewnątrz płotu — wcześniej przechodził przez płot.
+            // Górną krawędź przycina bieżnia, dolna trzyma się co najmniej 0,6 m od ogrodzenia.
+            new Rect(24.6f,-119.4f,2.8f,46.4f),   // zatoka / dojście pasażerów
+            new Rect(5f,-123.0f,8f,7f),           // furtka i plac przed bramą
+            new Rect(13f,-122.0f,6f,6f),
+            new Rect(19f,-120.4f,5.6f,4.6f),
             new Rect(5.9f,-140f,1.8f,18f),    // piesi od drogi poza obozem
-            new Rect(0f,-78.4f,27f,2.8f),    // wiata -> główna alejka
+            // 22.12.2026 (właściciel: „ten okrąg wchodzi na chodnik”): alejka omija rondo (środek 0, −94, promień 18) górą.
+            new Rect(11.2f,-78.4f,15.8f,2.8f),    // wiata -> główna alejka
+            new Rect(11.2f,-78.4f,2.4f,5.0f),
+            new Rect(-13.6f,-75.8f,27.2f,2.4f),
+            new Rect(-13.6f,-78.0f,2.4f,4.6f),
             // Dostęp pieszy od istniejącego ronda i przystanku — poza oktagonem.
-            new Rect(-1.2f,-77f,2.4f,54f),
+            new Rect(-1.2f,-74.6f,2.4f,51.6f),
             new Rect(-1.2f,-25f,19.2f,2.4f),
             new Rect(16.8f,-24f,2.4f,42f),
             new Rect(-1.2f,15.6f,19.2f,2.4f),
@@ -609,7 +619,7 @@ public static partial class BraxObozEnvironment
             new Rect(-50.5f,-28f,50.5f,2.4f),
             // Sanitariaty, kuchnia, medyczny i magazyn.
             new Rect(-68f,-61f,68f,2.4f),
-            new Rect(-47f,-78f,47f,2.4f),
+            new Rect(-47f,-78f,35.8f,2.4f),
             // Podejście do strefy siłowej i odcinka 100 m.
             new Rect(18f,-4.5f,28f,2.4f),
             new Rect(44f,-4.5f,2.4f,49f),

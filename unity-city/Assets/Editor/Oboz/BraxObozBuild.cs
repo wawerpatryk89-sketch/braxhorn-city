@@ -287,9 +287,9 @@ public static class BraxObozBuild
             // with unresolved native MonoScript references.
             var streamNodes=campInfo.GetComponentsInChildren<Transform>(true)
                 .Where(t=>t.name=="Strumień — płynąca tafla").ToArray();
-            if(streamNodes.Length!=14)
+            if(streamNodes.Length!=BraxObozEnvironment.OdcinkiStrumienia)
                 throw new InvalidOperationException(
-                    "OBOZ_SCENE_SERIALIZATION: wymagane 14 komponentow strumienia, znaleziono "+
+                    "OBOZ_SCENE_SERIALIZATION: wymagane "+BraxObozEnvironment.OdcinkiStrumienia+" komponenty strumienia, znaleziono "+
                     streamNodes.Length);
             var fluidScript=AssetDatabase.LoadAssetAtPath<MonoScript>(
                 "Assets/Oboz/BraxObozFluidSurface.cs");
@@ -303,7 +303,7 @@ public static class BraxObozBuild
                     throw new InvalidOperationException(
                         "OBOZ_SCENE_SERIALIZATION: zniszczone odniesienie do skryptu na "+node.name);
             }
-            Debug.Log("OBOZ_SCENE_SERIALIZATION_RIVER_OK=14 missing_scripts=0");
+            Debug.Log("OBOZ_SCENE_SERIALIZATION_RIVER_OK="+streamNodes.Length+" missing_scripts=0");
             // Save a compact collision inventory before the time-consuming APK
             // build. Diagnostic failure is itself a warning, not a build gate.
             try

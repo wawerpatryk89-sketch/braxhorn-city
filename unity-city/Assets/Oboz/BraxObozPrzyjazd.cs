@@ -60,7 +60,10 @@ public sealed partial class BraxObozTrener
     float czasPoCieciu, sprawdzTorbyPo;
     Action poZaciemnieniu; bool rozjasnij;
 
-    string KluczPrzyjazdu => "oboz.przyjazd." + BraxObozPlan.Oboz;
+    // Wersja w kluczu: film przyjazdu zmienił się po APK #94 (kierowca, teren dojazdu, nowy wygląd), więc telefon ze starym
+    // zapisem dnia 1 pokazuje go jeszcze raz zamiast pomijać. Podbijaj tylko, gdy zmienia się sam film.
+    public const string PrefiksPrzyjazdu = "oboz.przyjazd.v20261223.", PrefiksCofniecia = "oboz.przyjazd.cofniety.v20261223.";
+    string KluczPrzyjazdu => PrefiksPrzyjazdu + BraxObozPlan.Oboz;
     bool Przyjechali => PlayerPrefs.GetInt(KluczPrzyjazdu, 0) != 0;
     bool PrzyjazdPotrzebny => BraxObozPlan.Dzien == 1 && !BraxObozPlan.PoranekZakonczony && !Przyjechali;
     bool zapisSprawdzony;
@@ -71,7 +74,7 @@ public sealed partial class BraxObozTrener
     {
         if (zapisSprawdzony) return;
         zapisSprawdzony = true;
-        string klucz = "oboz.przyjazd.cofniety." + BraxObozPlan.Oboz;
+        string klucz = PrefiksCofniecia + BraxObozPlan.Oboz;
         if (BraxObozPlan.Dzien != 1 || !BraxObozPlan.PoranekZakonczony || BraxObozPlan.TablicaPrzyjeta ||
             Przyjechali || PlayerPrefs.GetInt(klucz, 0) != 0) return;
         PlayerPrefs.SetInt(klucz, 1);

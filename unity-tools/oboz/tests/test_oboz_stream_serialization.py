@@ -49,10 +49,14 @@ class CampRiverMonoScriptSerialization(unittest.TestCase):
 
     def test_editor_validation_prevents_shipping_missing_river_scripts(self):
         code=(EDITOR/"BraxObozBuild.cs").read_text(encoding="utf8")
-        self.assertIn("OBOZ_SCENE_SERIALIZATION_RIVER_OK=14",code)
+        self.assertIn("OBOZ_SCENE_SERIALIZATION_RIVER_OK=",code)
         self.assertIn("GameObjectUtility.GetMonoBehavioursWithMissingScriptCount",code)
         self.assertIn("MonoScript",code)
-        self.assertIn("streamNodes.Length!=14",code)
+        self.assertIn("streamNodes.Length!=BraxObozEnvironment.OdcinkiStrumienia",code)
+        # Jedna stała dla sceny i kontroli: po dodaniu terenu dojazdu (24 odcinki) budowa APK czekała jeszcze na 14.
+        generator=(EDITOR/"BraxObozEnvironment.cs").read_text(encoding="utf8")
+        self.assertIn("internal const int OdcinkiStrumienia=24;",generator)
+        self.assertIn("section<OdcinkiStrumienia;",generator)
         self.assertIn("typeof(BraxObozFluidSurface)",code)
         # Existing scene and materials remain original. No feature disabled.
         scene=(EDITOR/"BraxObozEnvironment.cs").read_text(encoding="utf8")

@@ -1,0 +1,97 @@
+{
+ "schema": 1,
+ "opis": "Obrazy nowego wyglądu obozu z godłem właściciela; jawne nie trafiają do publicznego repo.",
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5",
+ "cipher": {
+  "name": "obrazy.tar.cms.enc",
+  "bytes": 21382119,
+  "sha256": "6075d97ff69c391e046ff1fcb91779b73a24404b16d8993fb6a2fca4e3a09ea0"
+ },
+ "files": [
+  {
+   "name": "tex_chodnik.png",
+   "bytes": 16173,
+   "sha256": "3420a169acd4422a905248c14dde3652c497c67e6b5579279312793c2f4662ce"
+  },
+  {
+   "name": "tex_choragiew.png",
+   "bytes": 1202825,
+   "sha256": "c33e2a5fee837317773c09bc25d89e75a519398da842152b90e6bdcf8fbf96c5"
+  },
+  {
+   "name": "tex_dywan.png",
+   "bytes": 2042773,
+   "sha256": "72646acf33b604d94273b9c5446a19c4589dc4d8c97debfe3b86e1c2791cf5fd"
+  },
+  {
+   "name": "tex_fartuch.png",
+   "bytes": 752788,
+   "sha256": "974259153bdef65c8bfa23a28c6356f1ba9e828c7ca5d6e671fb6a69439f4f88"
+  },
+  {
+   "name": "tex_flaga.png",
+   "bytes": 211921,
+   "sha256": "4cd46b20c1a2759db4694c9706e9941dcc954ae8081cd84c42ef252f14a4913e"
+  },
+  {
+   "name": "tex_godlo.png",
+   "bytes": 378662,
+   "sha256": "fa90cf9f2d6ef10be53d598b52fba4314a7daa0bde64fdb0f2836144f238c85d"
+  },
+  {
+   "name": "tex_krata_c.png",
+   "bytes": 2104015,
+   "sha256": "00a74a99a19564a13b003e07d787c35a578f8d56419966fca462d480d11bef80"
+  },
+  {
+   "name": "tex_krata_z.png",
+   "bytes": 2083340,
+   "sha256": "c2cc77af395394fb4d48aef0df9cff65b0abcf4cd421a4b8a5f4eed32794805b"
+  },
+  {
+   "name": "tex_mata.png",
+   "bytes": 4660101,
+   "sha256": "08819902b62d21f27fe14126131b10b7d36bb93397129c306a51662f73cdee2d"
+  },
+  {
+   "name": "tex_mata_0.png",
+   "bytes": 721283,
+   "sha256": "56bfa3c5cc9b0ca11c86f79555b8e6f976c49de2f4554550043898b956a2e295"
+  },
+  {
+   "name": "tex_mata_1.png",
+   "bytes": 730648,
+   "sha256": "e826154ba742f5939a48a350412d0b564e4a0561437f5be07e6177b0c9e55691"
+  },
+  {
+   "name": "tex_mata_2.png",
+   "bytes": 896624,
+   "sha256": "0aa11d5c2ca1edbd8ce33f7bbf21bf4be430023e45d19e66b1812baec14a6c6b"
+  },
+  {
+   "name": "tex_nadruk.png",
+   "bytes": 311962,
+   "sha256": "489086077a97081c51cc026ec3911d6a36511df442cce0918922515a1a41a340"
+  },
+  {
+   "name": "tex_plan_tygodnia.png",
+   "bytes": 445705,
+   "sha256": "a6d1c1b9ef6b34c421bf0d9cb1bf9be1bb8eb0a1ea08a8f09390615a372683cd"
+  },
+  {
+   "name": "tex_ring.png",
+   "bytes": 3842539,
+   "sha256": "8cecc7cfa3f23663a3262998740c9fe28c3f6b272f78c8a91624e3850269f0a8"
+  },
+  {
+   "name": "tex_trasa.png",
+   "bytes": 463386,
+   "sha256": "f27015443a4a0d6b30f37a71f708e50d2b8829370feab5aa512ae7b105cac71e"
+  },
+  {
+   "name": "tex_ustawienie.png",
+   "bytes": 477944,
+   "sha256": "46083a60917ec8a58edf1b91a93aedc4b378cda68380fd45e0c15652ed92c236"
+  }
+ ]
+}

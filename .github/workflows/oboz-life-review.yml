@@ -16,13 +16,15 @@ on:
           - arrival
           - blender
           - nagranie
+          - wyglad
 permissions:
   # Existing access: private owner source delivery and encrypted import cache.
   contents: write
   actions: read
 
 concurrency:
-  group: oboz-camp-life-review
+  # Osobna kolejka na każdy zakres: zdjęcia wyglądu nie czekają na wielogodzinne nagranie dnia.
+  group: oboz-camp-life-review${{ inputs.review_scope == 'wyglad' && '-wyglad' || '' }}
   cancel-in-progress: false
 
 jobs:
@@ -287,14 +289,14 @@ jobs:
           projectPath: unity-city
           unityVersion: 6000.0.58f2
           targetPlatform: Android
-          buildMethod: ${{ inputs.review_scope == 'blender' && 'BraxObozEksportBlender.Run' || inputs.review_scope == 'arrival' && 'BraxObozArrivalReview.Run' || 'BraxObozDayReview.Run' }}
+          buildMethod: ${{ (inputs.review_scope == 'blender' || inputs.review_scope == 'wyglad') && 'BraxObozEksportBlender.Run' || inputs.review_scope == 'arrival' && 'BraxObozArrivalReview.Run' || 'BraxObozDayReview.Run' }}
           customParameters: -campReviewScope ${{ inputs.review_scope || 'day' }} -campSourceSha ${{ github.sha }} -campMovies ${{ inputs.review_scope == 'arrival' && '0' || '1' }} -campDeadline ${{ env.OBOZ_TERMIN }}
           manualExit: true
           versioning: None
           allowDirtyBuild: true
           enableGpu: true
       - name: Eksport sceny do Blendera — tylko szyfrogram (repo jest publiczne)
-        if: always() && (inputs.review_scope == 'blender' || inputs.review_scope == 'nagranie')
+        if: always() && (inputs.review_scope == 'blender' || inputs.review_scope == 'nagranie' || inputs.review_scope == 'wyglad')
         run: |
           set -euo pipefail
           sudo chown -R "$(id -u):$(id -g)" build/ObozBlender
@@ -306,7 +308,7 @@ jobs:
           du -sh build/ObozBlender
           python3 unity-tools/oboz/blender/pakuj.py pakuj build/ObozBlender "$RUNNER_TEMP/oboz-blender-export"
       - name: Zaszyfrowana scena obozu do Blendera
-        if: always() && (inputs.review_scope == 'blender' || inputs.review_scope == 'nagranie')
+        if: always() && (inputs.review_scope == 'blender' || inputs.review_scope == 'nagranie' || inputs.review_scope == 'wyglad')
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
         with:
           name: oboz-blender-${{ github.run_id }}-${{ github.run_attempt }}
@@ -358,7 +360,7 @@ jobs:
               if list(Path('build').rglob('*.apk')) or sek<60:raise SystemExit('Nagranie ruchu niekompletne')
               if n['status']!='pass':raise SystemExit('Nagranie przerwane przed końcem dnia — zapisany ruch jest w paczce')
               raise SystemExit(0)
-          if os.environ['REVIEW_SCOPE']=='blender':
+          if os.environ['REVIEW_SCOPE'] in ('blender','wyglad'):
               # Eksport sceny do Blendera: bez Play Mode i bez APK; liczby obiektów, bez nazw i plików właściciela.
               bp=Path('build/ObozBlender/scena.json')
               b=json.loads(bp.read_text(encoding='utf-8')) if bp.exists() else {'status':'incomplete','blad':'brak scena.json'}

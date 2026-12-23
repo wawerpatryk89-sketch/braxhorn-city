@@ -434,6 +434,15 @@ public static class BraxObozKierowcaBudowa
                         else if (!normalne && (n.Contains("normal") || n == "_bumpmap")) normalne = tx;
                     }
                     var mat = BraxObozMaterials.Plain("kierowca-czapka-tkanina", Color.white, .16f);
+                    // 23.12: obraz z GLB zostawał w APK bez kompresji i mipmap; ten sam obraz z osobnego pliku idzie jako ASTC.
+                    var osobny = new[] { ".jpg", ".png" }.Select(x => Path.ChangeExtension(CzapkaGlb, null) + "_kolor" + x).FirstOrDefault(File.Exists);
+                    if (osobny != null && AssetImporter.GetAtPath(osobny) is TextureImporter imp)
+                    {
+                        imp.textureType = TextureImporterType.Default; imp.sRGBTexture = true; imp.mipmapEnabled = true; imp.isReadable = false; imp.alphaSource = TextureImporterAlphaSource.None;
+                        imp.maxTextureSize = 1024; imp.textureCompression = TextureImporterCompression.Compressed;
+                        imp.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Android", overridden = true, maxTextureSize = 1024, format = TextureImporterFormat.ASTC_4x4, compressionQuality = 50 });
+                        imp.SaveAndReimport(); kolor = AssetDatabase.LoadAssetAtPath<Texture2D>(osobny) ?? kolor;
+                    }
                     if (kolor) mat.mainTexture = kolor;
                     // Bez mapy normalnych z GLB: review 50639428000 — w słońcu każda wyspa UV świeciła pod innym kątem
                     // (inna baza stycznych niż w eksporcie Meshy), czapka wyglądała jak moro. Szwy są w teksturze koloru.

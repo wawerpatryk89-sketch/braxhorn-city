@@ -295,6 +295,16 @@ public static class BraxObozMaterials
         material.SetFloat("_GroundUVScale", 2);
         material.SetFloat("_LawnUVScale", 3f/1.4f);
         material.EnableKeyword("OBOZ_GROUND_BLEND");
+        const string mapa="Assets/Oboz/Premium/mapa_gruntu.png";
+        if(AssetImporter.GetAtPath(mapa) is TextureImporter wejscie)
+        {
+            wejscie.textureType=TextureImporterType.Default;wejscie.sRGBTexture=false;wejscie.alphaSource=TextureImporterAlphaSource.FromInput;wejscie.alphaIsTransparency=false;
+            wejscie.mipmapEnabled=true;wejscie.streamingMipmaps=false;wejscie.isReadable=false;wejscie.npotScale=TextureImporterNPOTScale.None;wejscie.wrapMode=TextureWrapMode.Clamp;
+            wejscie.filterMode=FilterMode.Trilinear;wejscie.anisoLevel=2;wejscie.maxTextureSize=2048;wejscie.textureCompression=TextureImporterCompression.Compressed;
+            wejscie.SetPlatformTextureSettings(new TextureImporterPlatformSettings{name="Android",overridden=true,maxTextureSize=2048,format=TextureImporterFormat.ASTC_6x6,compressionQuality=50});
+            wejscie.SaveAndReimport();
+            material.SetTexture("_MapaGruntu",AssetDatabase.LoadAssetAtPath<Texture2D>(mapa));material.SetFloat("_MapaWlaczona",1f);
+        }
         return Save(material,"camp-ground-blended");
     }
     public static Material SignText(Font font)

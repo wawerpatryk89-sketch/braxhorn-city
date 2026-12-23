@@ -55,9 +55,12 @@ public static class BraxObozConstructionRegression
                 new Vector2(Mathf.Cos(b)*81.2f,Mathf.Sin(b)*94.2f)};
             float retainedArea=BraxObozEnvironment.ClipOvalAtSprint(meetingSector)
                 .Sum(BraxObozEnvironment.PolygonArea);
-            Check(Mathf.Abs(retainedArea-.91022917f)<.002f,
-                "oval physical layer removes sprint intersection: area="+retainedArea+" independent=.91022917");
-            foreach(float x in new[]{65f,71f})foreach(float z in new[]{-74f,26f})
+            // 22.12.2026: prosta stoi w całości wewnątrz pętli, więc żaden odcinek pętli nie jest już wycinany.
+            float fullArea=BraxObozEnvironment.PolygonArea(meetingSector);
+            Check(Mathf.Abs(retainedArea-fullArea)<.002f,
+                "sprint no longer cuts the oval: area="+retainedArea+" full="+fullArea);
+            foreach(float x in new[]{BraxObozEnvironment.SprintX-3f,BraxObozEnvironment.SprintX+3f})
+            foreach(float z in new[]{BraxObozEnvironment.SprintZ-50f,BraxObozEnvironment.SprintZ+50f})
                 Check(BraxObozCampusLayout.InsidePlot(x,z),
                     "100 source metre sprint corner stays inside retained fence: "+x+", "+z);
 

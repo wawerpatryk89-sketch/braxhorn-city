@@ -1041,8 +1041,8 @@ public static partial class BraxObozEnvironment
             (closestZ*closestZ)/((outerZ+safety)*(outerZ+safety));
         bool oval=outerNear<=1f && innerFar>=1f;
         float halfLength=50f,halfWidth=3f;
-        bool straight=x1>=68f-halfWidth-safety&&x0<=68f+halfWidth+safety&&
-            z1>=-24f-halfLength-safety&&z0<=-24f+halfLength+safety;
+        bool straight=x1>=SprintX-halfWidth-safety&&x0<=SprintX+halfWidth+safety&&
+            z1>=SprintZ-halfLength-safety&&z0<=SprintZ+halfLength+safety;
         return oval||straight;
     }
 

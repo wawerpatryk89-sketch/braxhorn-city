@@ -24,6 +24,9 @@ Shader "Braxhorn/ObozSurface"
   _MudNormal("Owner mud forest 2K normal",2D)="bump"{}
   _MudRoughness("Owner mud forest 2K roughness",2D)="white"{}
   _MudUVScale("Mud relative tiling",Float)=1
+  _MapaGruntu("Mapa gruntu z Blendera: R trawa, G ziemia, B zwir, A swiatlo lamp",2D)="black"{}
+  _MapaZakres("Poczatek x,z i rozmiar x,z mapy (metry obozu)",Vector)=(-82,-160,164,245)
+  _MapaWlaczona("Mapa gruntu wlaczona",Float)=0
  }
  SubShader {
   Tags {"RenderType"="Opaque"}
@@ -42,10 +45,13 @@ Shader "Braxhorn/ObozSurface"
   // ich nie próbkuje — zacienienie daje kanał AO podłoża (rough.r). 12 tekstur + 3 wbudowane = 15.
   sampler2D _GroundColor,_GroundNormal,_GroundRoughness;
   float _GroundUVScale;
-  sampler2D _LawnColor,_LawnNormal,_LawnRoughness;
+  sampler2D _LawnColor,_LawnNormal;
   float _LawnUVScale;
   sampler2D _MudColor,_MudNormal,_MudRoughness;
   float _MudUVScale;
+  sampler2D _MapaGruntu;
+  float4 _MapaZakres;
+  half _MapaWlaczona,_ObozZmierzch;
   #endif
   struct Input {float2 uv_MainTex; float4 color : COLOR;};
   void surf(Input IN,inout SurfaceOutputStandard o) {
@@ -65,19 +71,25 @@ Shader "Braxhorn/ObozSurface"
    // Avoid two redundant terrain samplers on mobile hardware.
    o.Metallic=0;
    o.Occlusion=rough.r;
-   float lawn=saturate(IN.color.g);
+   // 23.12.2026: malowana mapa gruntu (12,5 punktu na metr) zamiast samych wierzchołków co 2,5 m; poza mapą zostają wierzchołki.
+   float2 mapaUV=(IN.uv_MainTex*(3.0/1.294)-_MapaZakres.xy)/_MapaZakres.zw;
+   float2 brzeg=saturate(min(mapaUV,1-mapaUV)*40);
+   half4 mapa=tex2D(_MapaGruntu,mapaUV);
+   half wMapie=_MapaWlaczona*brzeg.x*brzeg.y;
+   half3 maski=lerp(IN.color.rgb,half3(mapa.b,mapa.r,mapa.g),wMapie);
+   float lawn=saturate(maski.g);
    float2 lawnUV=IN.uv_MainTex*_LawnUVScale;
    o.Albedo=lerp(o.Albedo,tex2D(_LawnColor,lawnUV).rgb,lawn);
    o.Normal=normalize(lerp(o.Normal,UnpackNormal(tex2D(_LawnNormal,lawnUV)),lawn));
-   o.Smoothness=lerp(o.Smoothness,1-tex2D(_LawnRoughness,lawnUV).r,lawn);
-   float blend=saturate(IN.color.r);
+   o.Smoothness=lerp(o.Smoothness,.07,lawn); // stała szorstkość trawy zwalnia próbnik dla mapy gruntu
+   float blend=saturate(maski.r);
    float2 gravelUV=IN.uv_MainTex*_GroundUVScale;
    o.Albedo=lerp(o.Albedo,tex2D(_GroundColor,gravelUV).rgb,blend);
    o.Normal=normalize(lerp(o.Normal,UnpackNormal(tex2D(_GroundNormal,gravelUV)),blend));
    o.Smoothness=lerp(o.Smoothness,1-tex2D(_GroundRoughness,gravelUV).r,blend);
    // Niebieska maska: ubity ziemny obóz, polana walk i rzeczywiste
    // mokre błoto przy workach; czerwony tartan ma osobną geometrię.
-   float mud=saturate(IN.color.b);
+   float mud=saturate(maski.b);
    float2 mudUV=IN.uv_MainTex*_MudUVScale;
    o.Albedo=lerp(o.Albedo,tex2D(_MudColor,mudUV).rgb,mud);
    o.Normal=normalize(lerp(o.Normal,UnpackNormal(tex2D(_MudNormal,mudUV)),mud));
@@ -91,6 +103,13 @@ Shader "Braxhorn/ObozSurface"
    #endif
    #endif
    o.Alpha=1;o.Emission=0;
+   #if defined(OBOZ_GROUND_BLEND)
+   // Suchy grunt nie błyszczy: niskie słońce robiło na łące jasne plamy jak kałuże.
+   o.Smoothness=min(o.Smoothness,.20);
+   // Wypalone kręgi światła lamp na ziemi — od zmierzchu.
+   half lampy=mapa.a*mapa.a*4*wMapie*_ObozZmierzch;
+   o.Emission=o.Albedo*lampy*half3(1,.74,.46);
+   #endif
   }
   ENDCG
  }

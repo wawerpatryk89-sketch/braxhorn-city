@@ -32,7 +32,9 @@ public static partial class BraxObozEnvironment
             BraxObozCampusLayout.PlotCenterZ+Mathf.Sin(i*Mathf.PI*2f/TrackSegments)*rz)).ToList();
     }
     static readonly List<Vector2> innerTrack=TrackEllipse(false),outerTrack=TrackEllipse(true);
-    static readonly List<Vector2> straightTrack=RectanglePolygon(68f-3f,68f+3f,-24f-50f,-24f+50f);
+    // 22.12.2026 (właściciel: „bieżnie się nakładają”): prosta 100 m stoi w całości wewnątrz pętli — z (68, −24) na (63,2, −22,5).
+    internal const float SprintX=63.2f,SprintZ=-22.5f;
+    static readonly List<Vector2> straightTrack=RectanglePolygon(SprintX-3f,SprintX+3f,SprintZ-50f,SprintZ+50f);
     static readonly List<Vector2> straightInOval=straightTrack
         .Select(p=>new Vector2(p.x,p.y-BraxObozCampusLayout.PlotCenterZ)).ToList();
 
@@ -285,7 +287,7 @@ public static partial class BraxObozEnvironment
         ovalRecord.heightReference=(int)BraxObozPlacement.HeightReference.Top;
         ovalRecord.heightRenderers=oval.GetComponentsInChildren<MeshRenderer>().Where(r=>r.sharedMaterial==red).Cast<Renderer>().ToArray();
 
-        var straight=Group("BIEZNIA · 100 metrow · cztery tory",root,P(68,0,-24));
+        var straight=Group("BIEZNIA · 100 metrow · cztery tory",root,P(SprintX,0,SprintZ));
         float length=actualLengthMetres,half=length*.5f,sprintLane=actualLaneWidthMetres,width=4f*sprintLane;
         Box(straight,"Podbudowa bieżni 100 m",new Vector3(0,(TrackSurfaceY-TrackWearThickness)*.5f,0),
             new Vector3(width,TrackSurfaceY-TrackWearThickness,length),gravel,false);

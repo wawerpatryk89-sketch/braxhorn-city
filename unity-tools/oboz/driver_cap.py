@@ -9,6 +9,7 @@ from __future__ import annotations
 import hashlib
 import json
 import os
+import struct
 import tempfile
 from pathlib import Path
 
@@ -33,6 +34,21 @@ def verified_pack():
     return manifest, cipher
 
 
+def base_colour(data: bytes):
+    """Bajty obrazu koloru podstawy z GLB (bez przeliczania)."""
+    size = struct.unpack("<I", data[12:16])[0]
+    doc = json.loads(data[20:20 + size])
+    start = 20 + size + 8
+    try:
+        texture = doc["materials"][0]["pbrMetallicRoughness"]["baseColorTexture"]["index"]
+        image = doc["images"][doc["textures"][texture]["source"]]
+        view = doc["bufferViews"][image["bufferView"]]
+    except (KeyError, IndexError):
+        return None
+    raw = data[start + view.get("byteOffset", 0):][:view["byteLength"]]
+    return (".jpg" if raw[:2] == b"\xff\xd8" else ".png"), raw
+
+
 def restore(cert: Path, key: Path, target: Path) -> Path:
     from transfer import decrypt_cms
     manifest, cipher = verified_pack()
@@ -52,6 +68,14 @@ def restore(cert: Path, key: Path, target: Path) -> Path:
     meta = dest.with_name(NAME + ".meta")
     if not meta.exists():
         meta.write_text("fileFormatVersion: 2\nguid: " + sha(b"camp/driver/cap/" + NAME.encode())[:32] + "\n")
+    colour = base_colour(data)
+    if colour:
+        # Ten sam obraz koloru, tylko osobno: Unity może go wtedy skompresować (ASTC) zamiast trzymać surowy z GLB.
+        image = dest.with_name("BRAXHORN_Black_Bull_Cap_kolor" + colour[0])
+        image.write_bytes(colour[1])
+        image_meta = image.with_name(image.name + ".meta")
+        if not image_meta.exists():
+            image_meta.write_text("fileFormatVersion: 2\nguid: " + sha(b"camp/driver/cap/kolor")[:32] + "\n")
     print("BRAXHORN_OBOZ_KIEROWCA_CZAPKA restored=OwnerAssets/Kierowca/" + NAME + " bytes=" + str(len(data)) +
           " sha256=" + manifest["source"]["sha256"])
     return dest

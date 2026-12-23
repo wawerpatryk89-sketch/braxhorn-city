@@ -106,15 +106,18 @@ class ArenaConstructionDimensions(unittest.TestCase):
         self.assertIn('foreach(var piece in ClipOvalAtSprint(polygon))', TRACK)
         self.assertIn('SubtractConvex(polygon,straightInOval)', TRACK)
         self.assertIn('halfLength=50f,halfWidth=3f', CAMPUS)
-        self.assertIn('P(68,0,-24)', TRACK)
+        # 22.12.2026 (właściciel: „bieżnie się nakładają”): prosta 100 m w całości wewnątrz pętli.
+        self.assertIn('SprintX=63.2f,SprintZ=-22.5f', TRACK)
+        self.assertIn('P(SprintX,0,SprintZ)', TRACK)
         # The corners are inside a convex ellipse, so the full rectangle is.
-        for x in (65,71):
-            for z in (-74,26):
+        for x in (60.2,66.2):
+            for z in (-72.5,27.5):
                 self.assertLess((x/90)**2+((z+22)/103)**2, 1)
+                self.assertLess((x/81.2)**2+((z+22)/94.2)**2, 1)
         layout=json.loads((EDITOR/'CampusLayout.json').read_text())
         for kind in ('clearances','lawnClearances'):
             sprint=next(zone for zone in layout[kind] if zone['id']=='bieznia-100m')
-            self.assertEqual((sprint['x'],sprint['z']),(68,-24))
+            self.assertEqual((sprint['x'],sprint['z']),(63.2,-22.5))
             self.assertGreaterEqual(sprint['depth'],102)
             self.assertGreaterEqual(sprint['width'],7)
         # 1.12 wieczór: tablica 100 M jest teraz premium z generatora (część „szyldy”), nie z C#.

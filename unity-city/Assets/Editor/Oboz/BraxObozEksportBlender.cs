@@ -80,9 +80,19 @@ public static class BraxObozEksportBlender
             BraxObozEnvironment.Prepare(); BraxObozActors.Assemble();
             EditorSceneManager.OpenScene(BraxObozActors.ScenePath, OpenSceneMode.Single);
             if (!Object.FindFirstObjectByType<BraxObozSceneInfo>()) throw new InvalidOperationException("Brak produkcyjnej sceny obozu");
-            using (bin = new FileStream(Path.Combine(Wyjscie, "siatki.bin"), FileMode.Create, FileAccess.Write)) Zapisz();
-            s.status = "scena"; Json();
-            Zdjecia();
+            var nowy = Object.FindFirstObjectByType<BraxObozWidokPremium>();
+            if (Argument("-campReviewScope", "") == "wyglad")
+            {
+                // Same zdjęcia gotowej sceny z nowym wyglądem: spacer z wysokości oczu w dzień i wieczorem. Bez eksportu siatek i bez APK.
+                if (nowy) nowy.Pokaz(true); else Uwaga("brak BraxObozWidokPremium w scenie");
+                Spacer();
+            }
+            else
+            {
+                using (bin = new FileStream(Path.Combine(Wyjscie, "siatki.bin"), FileMode.Create, FileAccess.Write)) Zapisz();
+                s.status = "scena"; Json();
+                Zdjecia();
+            }
             s.status = "pass"; kod = 0;
         }
         catch (Exception ex) { s.blad = ex.ToString(); Debug.LogError("OBOZ_BLENDER " + ex); }
@@ -269,6 +279,78 @@ public static class BraxObozEksportBlender
 
     // Wzorzec: jak ta sama część obozu wygląda w silniku gry (światło, mgła, shadery telefonu). Blender ma własne
     // światło, więc bez tych kadrów nie wiadomo, co jest winą modelu, a co tylko innego podglądu.
+    static readonly (string n, Vector3 z, Vector3 cel, float kat)[] Kamery =
+    {
+        ("s_bieznia",new Vector3(-31.0f,1.7f,28.2f),new Vector3(-32.5f,1.05f,30.75f),50f),
+        ("s_rower",new Vector3(-31.5f,1.75f,35.9f),new Vector3(-32.5f,1.0f,37.7f),46f),
+        ("s_ekran",new Vector3(-32.1f,1.78f,30.1f),new Vector3(-32.5f,1.6f,31.36f),46f),
+        ("s_brama",new Vector3(-2.6f,1.8f,-140f),new Vector3(1.4f,2.6f,-112f),62f),
+        ("s_przybramie",new Vector3(8.6f,1.75f,-122.6f),new Vector3(27f,0.5f,-114.5f),62f),
+        ("s_przystanek",new Vector3(23.7f,1.8f,-84.2f),new Vector3(28.8f,1.1f,-93.5f),62f),
+        ("s_plac",new Vector3(-12.6f,1.8f,-74.6f),new Vector3(1.5f,0.8f,-86f),66f),
+        ("s_kadra",new Vector3(-17f,1.75f,-90.3f),new Vector3(-33f,1.6f,-98.8f),64f),
+        ("s_stolowka",new Vector3(-32.0f,1.8f,-82.3f),new Vector3(-41.5f,1.6f,-75.4f),66f),
+        ("s_laznia",new Vector3(-57.6f,1.8f,-40.4f),new Vector3(-67f,1.7f,-50f),64f),
+        ("s_zbiornik",new Vector3(-77.6f,1.8f,-43.4f),new Vector3(-72.4f,2.6f,-55f),62f),
+        ("s_domki",new Vector3(-49.6f,1.8f,-9.0f),new Vector3(-52.4f,1.4f,-30f),64f),
+        ("s_arena",new Vector3(-52.2f,1.8f,-17.6f),new Vector3(-55.6f,1.7f,-2f),62f),
+        ("s_ognisko",new Vector3(-59.4f,1.85f,-14.2f),new Vector3(-67.6f,0.8f,-6.4f),62f),
+        ("s_ring",new Vector3(-29.6f,1.8f,6.2f),new Vector3(-22.4f,1.3f,15.6f),62f),
+        ("s_pawilon",new Vector3(3.6f,1.8f,36.4f),new Vector3(-6.5f,2.5f,48f),68f),
+        ("s_silownia",new Vector3(-29.6f,1.8f,18.6f),new Vector3(-42f,2.3f,31f),66f),
+        ("s_oktagon",new Vector3(8.8f,1.8f,-20.4f),new Vector3(0f,1.7f,-5f),62f),
+        ("s_tablica",new Vector3(4.9f,1.8f,-12.6f),new Vector3(11.9f,2.15f,-18.6f),56f),
+        ("s_hala",new Vector3(43.4f,1.8f,-43.8f),new Vector3(44.1f,3.2f,-62f),68f),
+        ("s_start",new Vector3(61.0f,2.1f,-80.4f),new Vector3(63.8f,0.4f,-52f),60f),
+        ("s_meta",new Vector3(66.2f,2.5f,37.4f),new Vector3(62.2f,0.6f,12f),60f),
+        ("s_petla",new Vector3(80.0f,1.9f,-34.5f),new Vector3(84.2f,0.9f,-14f),60f),
+        ("s_magazyn",new Vector3(-22f,1.8f,-66.5f),new Vector3(-26f,1.6f,-78f),64f),
+        ("s_wiata",new Vector3(-34.5f,1.8f,-33.2f),new Vector3(-22f,1.4f,-41f),62f),
+        ("w_domek",new Vector3(-46.4f,1.65f,-18.0f),new Vector3(-39.2f,1.0f,-18.3f),70f),
+        ("w_stolowka",new Vector3(-39.8f,1.7f,-75.6f),new Vector3(-41.0f,1.1f,-84f),70f),
+        ("w_hala",new Vector3(44f,1.75f,-58.6f),new Vector3(44f,1.7f,-74f),66f),
+        ("w_sauna",new Vector3(-46.9f,1.6f,-89.4f),new Vector3(-47f,1.1f,-93.5f),76f),
+        ("w_laznia",new Vector3(-66f,1.65f,-46.4f),new Vector3(-66f,1.2f,-53f),72f),
+        ("w_magazyn",new Vector3(-25f,1.65f,-71.2f),new Vector3(-25f,1.1f,-77.5f),70f),
+        ("w_medyczny",new Vector3(-25f,1.65f,-88.8f),new Vector3(-25f,1.1f,-95f),70f),
+        ("d_dojazd",new Vector3(6.5f,2.0f,-196f),new Vector3(0f,1.5f,-150f),60f),
+        ("d_plac_przyjazd",new Vector3(22f,1.8f,-79f),new Vector3(10f,1.2f,-96f),62f)
+    };
+    static void Spacer()
+    {
+        var go = new GameObject("Kamera wyglądu") { hideFlags = HideFlags.HideAndDontSave }; var cam = go.AddComponent<Camera>();
+        var rt = new RenderTexture(1280, 640, 24, RenderTextureFormat.ARGB32); var px = new Texture2D(1280, 640, TextureFormat.RGB24, false);
+        var slonce = RenderSettings.sun; float jas = slonce ? slonce.intensity : 0f, amb = RenderSettings.ambientIntensity, odb = RenderSettings.reflectionIntensity; var mgla = RenderSettings.fogColor; var niebo = RenderSettings.skybox;
+        int zm = Shader.PropertyToID("_ObozZmierzch"), wn = Shader.PropertyToID("_ObozWnetrza"); int nr = 0; var od = DateTime.UtcNow;
+        try
+        {
+            cam.nearClipPlane = .1f; cam.farClipPlane = 1600f; cam.clearFlags = CameraClearFlags.Skybox; cam.enabled = false; cam.targetTexture = rt; QualitySettings.shadowDistance = 45f; QualitySettings.shadows = ShadowQuality.All;
+            foreach (bool wieczor in new[] { false, true })
+            {
+                Shader.SetGlobalFloat(zm, wieczor ? 1f : 0f); Shader.SetGlobalFloat(wn, 1f);
+                if (wieczor)
+                {
+                    if (slonce) slonce.intensity = jas * .035f; RenderSettings.ambientIntensity = amb * .42f; RenderSettings.reflectionIntensity = odb * .32f; RenderSettings.fogColor = new Color(.025f, .035f, .07f);
+                    if (niebo) { var n = new Material(niebo); if (n.HasProperty("_Exposure")) n.SetFloat("_Exposure", n.GetFloat("_Exposure") * .035f); RenderSettings.skybox = n; }
+                    DynamicGI.UpdateEnvironment();
+                }
+                foreach (var k in Kamery)
+                {
+                    if (DateTime.UtcNow > termin.AddMinutes(-20) || (DateTime.UtcNow - od).TotalMinutes > 60) return;
+                    cam.fieldOfView = k.kat * .72f; cam.transform.position = k.z * s.k; cam.transform.rotation = Quaternion.LookRotation(k.cel - k.z);
+                    cam.Render(); var a = RenderTexture.active; RenderTexture.active = rt; px.ReadPixels(new Rect(0, 0, 1280, 640), 0, 0); px.Apply(false); RenderTexture.active = a;
+                    string plik = "zdjecia/" + (wieczor ? "noc_" : "dzien_") + k.n + ".jpg"; File.WriteAllBytes(Path.Combine(Wyjscie, plik), px.EncodeToJPG(90)); nr++;
+                    s.zdjecia.Add(new Zdjecie { plik = plik, obiekt = k.n, kamera = V(k.z * s.k), cel = V(k.cel * s.k) });
+                }
+            }
+        }
+        finally
+        {
+            Debug.Log("OBOZ_BLENDER spacer=" + nr + " czas=" + (DateTime.UtcNow - od).TotalMinutes.ToString("F1", CultureInfo.InvariantCulture) + " min");
+            if (slonce) slonce.intensity = jas; RenderSettings.ambientIntensity = amb; RenderSettings.reflectionIntensity = odb; RenderSettings.fogColor = mgla; RenderSettings.skybox = niebo;
+            cam.targetTexture = null; Object.DestroyImmediate(go); rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(px);
+        }
+    }
     static void Zdjecia()
     {
         var info = Object.FindFirstObjectByType<BraxObozSceneInfo>(); var root = info ? info.gameObject : null; if (!root) { Uwaga("zdjęcia: brak korzenia obozu"); return; }

@@ -154,9 +154,9 @@ public static class BraxObozCwiczeniaBudowa
             o.transform.SetParent(info.transform,false);
             var bieg=o.AddComponent<BraxObozWyscig>();
             bieg.sprint=sprint;
-            bieg.a=sprint?68f:BraxObozCampusLayout.PlotRadiusX-8.8f;
+            bieg.a=sprint?BraxObozEnvironment.SprintX:BraxObozCampusLayout.PlotRadiusX-8.8f;
             bieg.b=sprint?BraxObozEnvironment.actualLengthMetres:BraxObozCampusLayout.PlotRadiusZ-8.8f;
-            bieg.srodekZ=sprint?-24f:BraxObozCampusLayout.PlotCenterZ;
+            bieg.srodekZ=sprint?BraxObozEnvironment.SprintZ:BraxObozCampusLayout.PlotCenterZ;
             bieg.szerokosc=sprint?BraxObozEnvironment.actualLaneWidthMetres:1.2f;
             bieg.poziom=BraxObozEnvironment.TrackSurfaceY+.005f;
             bieg.odcinki=BraxObozEnvironment.TrackSegments;

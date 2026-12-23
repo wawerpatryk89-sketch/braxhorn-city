@@ -71,7 +71,7 @@ public static class BraxObozArrivalReview
         raport = new Raport { commit = sha, unity = Application.unityVersion, startedUtc = DateTime.UtcNow.ToString("o", CultureInfo.InvariantCulture) };
         // Świeży obóz: dzień 1 przed porankiem, bez zapisu przyjazdu z wcześniejszych prób.
         foreach (string key in new[] { BraxObozPlan.Klucz, BraxObozPlan.KopiaPlanu, BraxStatystyki.Klucz, BraxObozPlan.KopiaPrzedPrzyjazdem,
-                                       "oboz.przyjazd.1", "oboz.przyjazd.cofniety.1" })
+                                       BraxObozTrener.PrefiksPrzyjazdu + "1", BraxObozTrener.PrefiksCofniecia + "1" })
             PlayerPrefs.DeleteKey(key);
         PlayerPrefs.Save();
         ResetCachedSave(typeof(BraxObozPlan)); ResetCachedSave(typeof(BraxStatystyki));

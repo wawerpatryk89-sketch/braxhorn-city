@@ -1,0 +1,182 @@
+{
+"*": {
+"pomin": [
+"Trawa",
+"Sierść",
+"Para$",
+"Szwy",
+"Szew$",
+"Kępka",
+"Lina ringu",
+"Owijka liny",
+"Lina furtki",
+"Listwa furtki",
+"Spinka lin",
+"Frędzle"
+],
+"zostaw": [
+"liny na słupkach",
+"sprężyste liny",
+"Ruchoma furtka lin",
+"Płomień — animacja"
+],
+"kolizje": [
+"Beczka na wodę",
+"Filar z głazów",
+"Głaz bramy",
+"Misa ogniowa",
+"Sąg drewna",
+"Skrzynia$",
+"Tablica planu",
+"Podest wieży",
+"Maszt z bala",
+"Słupy (ganku|podcienia)",
+"Balia",
+"Kozetka"
+]
+},
+"wiaty": {
+"pomin": [
+"Worek skórzany",
+"Pas worka",
+"Łańcuch worka",
+"Schody ringu"
+],
+"zostaw": [
+"/Worek \\d",
+"Schodek boczny",
+"Styk schodów"
+]
+},
+"stanowiska": {
+"pomin": [
+"Skakanka"
+],
+"zostaw": [
+"Sprzęt · ",
+"Biblioteka · ",
+"Sanie · tor",
+"rope-coil",
+"tractor_tire",
+"gym_environment / (horizontal_bar|pull_up_rack|parallel_bars)"
+],
+"odzysk": [
+[
+"horizontal_bar|pull_up_rack|parallel_bars",
+"Bal$|Drążek stalowy|Kołki|Wiązanie liną|kulka|Toczone|Kamień$",
+0.85,
+99
+],
+[
+"Sanie · tor|bal_treningowy",
+"Bal$|Wiązanie liną|kulka|Toczone|Kołki",
+0.06,
+2.6
+]
+],
+"bliskoTylko": "Szew|Toczone|kulka|Lina|Kamień kotwiący|Kamień obciążenia|Czerwona|Drążek|Płoza|Okucie płozy|Pokład|Pas mocujący|Opona|Bieżnik|Tarcza skórzana|Rzemień|Naciąg|Plaster drewna|Worek z piaskiem|Skakanka|Kołki"
+},
+"silownia": {
+"zostaw": [
+"BRAXHORN · (dumbbell|kettlebell)",
+"bench_press/",
+"gym_environment / (horizontal_bar|abdominal_bench|bench/)"
+],
+"pomin": [
+"Ekran"
+],
+"odzysk": [
+[
+"horizontal_bar|abdominal_bench|/ bench/|bench_press",
+"Drążek|Deska ławki|Obicie ławki|Gryf|Widełki|Talerz żeliwny|Wiązanie liną|kulka|Toczone",
+0.5,
+99
+]
+]
+},
+"domek": {
+"zostaw": [
+"— drzwi/"
+],
+"wnetrze": "ciepłe|światło premium|dopełn"
+},
+"stolowka": {
+"ruch": [
+[
+"Drzwi z desek|Okucia$|Obręcz bulaja|Bulaj",
+"canteen/DoorPivot"
+]
+],
+"podnies": {
+"Blat stołu|Oskrzynia|Ława$": 0.034
+}
+},
+"budynki": {
+"ruch": [
+[
+"Drzwi z desek|Okucia$|Obręcz bulaja|Bulaj",
+"medical/DoorPivot"
+],
+[
+"Drzwi z desek|Okucia$|Obręcz bulaja|Bulaj",
+"storage/DoorPivot"
+]
+]
+},
+"sauna": {
+"ruch": [
+[
+"Drzwi z desek|Okucia$|Obręcz bulaja|Bulaj",
+"sauna/DoorPivot"
+]
+]
+},
+"laznia": {
+"ruch": [
+[
+"Drzwi kabiny",
+"Zawias drzwi kabiny"
+]
+]
+},
+"brama": {
+"ruch": [
+[
+"Skrzydło bramy|napis|znak byka",
+"Skrzydło bramy"
+]
+],
+"bliskoTylko": "Płomień"
+},
+"tablica": {
+"pomin": [
+"napis",
+"Deszczułka",
+"Oś deszczułki",
+"Zdjęcie dyscypliny",
+"Deska kolumn",
+"Deska nagłówka",
+"Deski lewe",
+"Ramka zdjęcia",
+"Medal",
+"Prowadnice",
+"Gwoździe"
+],
+"zostaw": [
+"/Screen$"
+],
+"blisko": false
+},
+"kadra": {
+"kolizje": [
+"Ściana z bali",
+"Szczyt z bali"
+]
+},
+"oktagon": {
+"podnies": {
+"Mata$": 0.045
+},
+"burta": "Mata$"
+}
+}

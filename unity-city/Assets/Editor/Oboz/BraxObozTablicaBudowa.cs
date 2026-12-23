@@ -37,7 +37,8 @@ public static class BraxObozTablicaBudowa
         }
         var coach=info.GetComponentInChildren<BraxObozTrener>(true);
         if(!coach)throw new InvalidOperationException("Tablica wymaga placu zbiórki z trenerem");
-        if(!Miejsce(coach.transform,out var position,out var rotation,out var approach))
+        // 22.12.2026: miejsce obejrzane w Blenderze — obok chodnika, nie na nim; zapasowo dotychczasowe szukanie przy trenerze.
+        if(!Wybrane(out var position,out var rotation,out var approach)&&!Miejsce(coach.transform,out position,out rotation,out approach))
             throw new InvalidOperationException("OBÓZ · brak wolnego miejsca przy zbiórce dla tablicy i podejścia. Nie ustawiono jej w przejściu.");
         var root=new GameObject("BRAXHORN CAMP · TABLICA OSIĄGNIĘĆ");
         root.transform.SetParent(info.transform,false);root.transform.SetPositionAndRotation(position,rotation);
@@ -56,8 +57,9 @@ public static class BraxObozTablicaBudowa
             bool isScreen=r==screen,isLed=r.sharedMaterials.Any(m=>m&&m.name.StartsWith("Braxhorn_LED",StringComparison.Ordinal));
             if(isScreen)
             {
-                r.sharedMaterial=Zapisz(new Material(Shader.Find("Unlit/Texture")){name="Tablica · ekran",
+                r.sharedMaterial=Zapisz(new Material(Shader.Find("Braxhorn/ObozTablica")){name="Tablica · ekran",
                     mainTexture=AssetDatabase.LoadAssetAtPath<Texture2D>(Plansze+"Sprint.png")},"ekran");
+                r.sharedMaterial.SetTexture("_Deska",AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Oboz/Premium/kafle/deska_k.jpg"));EditorUtility.SetDirty(r.sharedMaterial);
                 r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;
             }
             else
@@ -112,6 +114,20 @@ public static class BraxObozTablicaBudowa
         var renderer=t.GetComponent<MeshRenderer>();renderer.sharedMaterial=material;
         renderer.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;renderer.receiveShadows=false;
         return t;
+    }
+    static bool Wybrane(out Vector3 position,out Quaternion rotation,out Vector3 approach)
+    {
+        Physics.SyncTransforms();int mask=~((1<<8)|(1<<29));
+        // Tył tablicy w Blenderze: obrót 113,7° wokół pionu.
+        var tyl=new Vector3(.91566f,0,-.40195f);rotation=Quaternion.LookRotation(tyl);position=approach=new Vector3(12.2f,0,-18.7f)*K;
+        if(!File.Exists("Assets/Oboz/Premium/tablica.bytes")||!Grunt(position,mask,out var ground))return false;
+        position.y=ground+.06f*K; // plansza 4,8 × 2,7 m mieści się w ramie z bali (5,0 × 2,93 m)
+        approach=position-tyl*(2.3f*K);
+        position+=tyl*(.095f*K);
+        if(!Grunt(approach,mask,out var ay))return false;approach.y=ay;
+        if(Physics.CheckBox(approach+Vector3.up*(1.1f*K),new Vector3(1.5f,.85f,.7f)*K,rotation,mask,QueryTriggerInteraction.Ignore))
+        {Debug.Log("OBOZ_TABLICA miejsce z Blendera zajęte — szukam przy trenerze");return false;}
+        return true;
     }
     static bool Miejsce(Transform coach,out Vector3 position,out Quaternion rotation,out Vector3 approach)
     {

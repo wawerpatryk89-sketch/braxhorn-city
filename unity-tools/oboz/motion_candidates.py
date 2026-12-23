@@ -104,6 +104,12 @@ def restore(data, owner):
                 driver_cap.restore(cert, key, assets.PRIVATE / "OwnerAssets" / "Kierowca")
             except Exception as ex:
                 print("::warning::Czapka kierowcy nie została odtworzona: " + type(ex).__name__ + ": " + str(ex))
+            # Obrazy nowego wyglądu (23.12): bez nich mata, ring i chorągwie dostają gładki kolor, build idzie dalej.
+            try:
+                import premium_obrazy
+                premium_obrazy.restore(cert, key, assets.PRIVATE / "OwnerAssets" / "Premium")
+            except Exception as ex:
+                print("::warning::Obrazy nowego wyglądu nie zostały odtworzone: " + type(ex).__name__ + ": " + str(ex))
         # Verify BOTH deliveries before replacing any existing source. There is
         # no silent fallback to the old movement if the owner's delivery fails.
         for index, (receipt, cipher) in enumerate(((data, folder/data['package']['name']), (owner, owner_cipher))):
