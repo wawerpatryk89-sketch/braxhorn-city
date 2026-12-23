@@ -86,7 +86,7 @@ public sealed class BraxOsoba : MonoBehaviour
         Idz(c, Zacznij, co == "biega" ? 2.3f : 1f);
     }
     bool zeSklepu; static NavMeshPath probna;
-    bool Dojdzie(Vector3 c) { probna ??= new NavMeshPath(); return BraxZycie.NaSiatce(transform.position, 3f, out var a) && BraxZycie.NaSiatce(c, 3f, out var b) && NavMesh.CalculatePath(a, b, NavMesh.AllAreas, probna) && probna.status == NavMeshPathStatus.PathComplete; }
+    bool Dojdzie(Vector3 c) { probna ??= new NavMeshPath(); return BraxZycie.NaSiatce(transform.position, 3f, out var a) && BraxZycie.NaSiatce(c, 3f, out var b) && ((a - b).sqrMagnitude < BLISKO * BLISKO && NavMesh.CalculatePath(a, b, NavMesh.AllAreas, probna) && probna.status == NavMeshPathStatus.PathComplete || z.siec.Polaczony(a) && z.siec.Polaczony(b)); }
     void StanUkryj(Action potem) { stan = Stan.Czeka; ukryjPotem = potem; }
     Action ukryjPotem;
 
@@ -125,39 +125,50 @@ public sealed class BraxOsoba : MonoBehaviour
     // ---------------- chodzenie ----------------
     public void Idz(Vector3 dokad, Action po = null, float jakSzybko = 1f)
     {
-        cel = dokad; poDojsciu = po; szybciej = jakSzybko; stan = Stan.Idzie; wDrodze = true; dokladna = false; proby = 0; stoi = 0f; rog = 0; droga.Clear(); mamYaw = false; ruchChodu = jakSzybko > 1.6f ? (glos == "k1" ? "Trucht" : jakSzybko > 2.6f ? "BiegT" : "Trucht") : chod;
+        cel = dokad; poDojsciu = po; szybciej = jakSzybko; stan = Stan.Idzie; wDrodze = true; dokladna = gonitwa = false; proby = 0; stoi = czekaj = 0f; rog = 0; droga.Clear(); mamYaw = false; ruchChodu = jakSzybko > 1.6f ? (glos == "k1" ? "Trucht" : jakSzybko > 2.6f ? "BiegT" : "Trucht") : chod;
         if (!czekaDrogi) { czekaDrogi = true; z.kolejka.Enqueue(this); }
     }
     /// <summary>pogoń: cel zmienia się co chwilę, więc droga jest tylko poprawiana, bez zatrzymania</summary>
-    public void Gon(Vector3 dokad, float jednostekNaSekunde) { float t = jednostekNaSekunde * K / predkosc; if (!wDrodze || !agent.enabled) { Idz(dokad, null, t); ruchChodu = "BiegT"; return; } cel = dokad; szybciej = t; dokladna = false; poDojsciu = null; }
+    public void Gon(Vector3 dokad, float jednostekNaSekunde) { float t = jednostekNaSekunde * K / predkosc; if (!wDrodze || !agent.enabled) { Idz(dokad, null, t); gonitwa = true; ruchChodu = "BiegT"; return; } gonitwa = true; if ((dokad - transform.position).sqrMagnitude > BLISKO * BLISKO && (droga.Count == 0 || (droga[droga.Count - 1] - dokad).sqrMagnitude > 30f * 30f)) { cel = dokad; szybciej = t; if (!czekaDrogi) Przelicz(); return; } cel = dokad; szybciej = t; dokladna = false; poDojsciu = null; }
     public void Stoj() { wDrodze = false; if (agent.enabled) agent.enabled = false; }
     public void PoliczDroge()
     {
-        czekaDrogi = false; if (!wDrodze) return; droga.Clear(); rog = 0;
+        czekaDrogi = false; if (!wDrodze) return; droga.Clear(); rog = 0; dokladna = false;
         BraxZycie.NaSiatce(transform.position, 3f, out var a); if (!BraxZycie.NaSiatce(cel, 3f, out var b)) b = cel;
-        if (NavMesh.CalculatePath(a, b, NavMesh.AllAreas, sciezka) && sciezka.corners.Length > 0) { droga.AddRange(sciezka.corners); if (sciezka.status != NavMeshPathStatus.PathComplete) droga.Add(cel); else droga.Add(b); }
+        // blisko: jedna droga po siatce; daleko albo gdy siatka oddaje drogę urwaną: przez sieć dróg miasta
+        bool jest = (a - b).sqrMagnitude < BLISKO * BLISKO && NavMesh.CalculatePath(a, b, NavMesh.AllAreas, sciezka) && sciezka.status == NavMeshPathStatus.PathComplete; if (!jest && z.siec.Trasa(a, b, droga)) { niepelna = false; return; } droga.Clear();
+        if ((jest || NavMesh.CalculatePath(a, b, NavMesh.AllAreas, sciezka)) && sciezka.corners.Length > 0) { droga.AddRange(sciezka.corners); if (sciezka.status != NavMeshPathStatus.PathComplete) droga.Add(cel); else droga.Add(b); }
         else { droga.Add(a); droga.Add(cel); }
         niepelna = sciezka.status != NavMeshPathStatus.PathComplete;
     }
-    bool niepelna;
+    const float BLISKO = 90f; bool niepelna, gonitwa, etapOstatni = true; Vector3 etap; float czekaj;
+    /// <summary>dokąd teraz: blisko prosto do celu, daleko do punktu 45 m dalej na wyznaczonej drodze (jedno wyszukanie na siatce nie sięga przez całe miasto)</summary>
+    Vector3 Etap()
+    {
+        var p = transform.position; etapOstatni = true; if (gonitwa && (cel - p).sqrMagnitude < BLISKO * BLISKO) return cel;
+        int naj = Mathf.Min(rog, droga.Count - 1); float nd = 1e9f; for (int i = naj; i < droga.Count && i < rog + 14; i++) { float d = (droga[i] - p).sqrMagnitude; if (d < nd) { nd = d; naj = i; } }
+        rog = naj; float l = Mathf.Sqrt(nd); while (rog < droga.Count - 1 && l < 45f * K) { l += Vector3.Distance(droga[rog], droga[rog + 1]); rog++; }
+        if (rog >= droga.Count - 1) return cel; etapOstatni = false; return droga[rog];
+    }
     void Marsz(float dt, float odl)
     {
         if (droga.Count == 0) return; bool blisko = odl < 85f && Widoczna; float v = predkosc * szybciej;
         if (blisko)
         {
             if (!agent.enabled) { if (BraxZycie.NaSiatce(transform.position, 2f, out var p)) transform.position = p; agent.enabled = true; dokladna = false; if (!agent.isOnNavMesh) { agent.enabled = false; Prosto(dt, v); return; } }
-            if (!dokladna) { dokladna = true; agent.SetDestination(cel); }
+            if (!dokladna) { dokladna = true; var e = Etap(); if (!etapOstatni && (e - etap).sqrMagnitude < 1f) proby++; else if (!etapOstatni) proby = 0; etap = e; agent.SetDestination(e); if (proby > 4) { Dalej(); return; } }
             var vel = agent.velocity; vel.y = 0f; var chce = agent.desiredVelocity; chce.y = 0f; float m = vel.magnitude;
             // najpierw obrót, potem pełny krok: postać nigdy nie idzie bokiem ani tyłem
             if (chce.sqrMagnitude > .01f) Skret(Quaternion.LookRotation(chce), dt, 7f); float zg = chce.sqrMagnitude > .01f ? Vector3.Dot(transform.forward, chce.normalized) : 1f; agent.speed = v * Mathf.Clamp(zg, .12f, 1f);
             Chod(Vector3.Dot(vel, transform.forward));
-            if (!agent.pathPending && agent.remainingDistance < .45f + agent.stoppingDistance) { if (niepelna && agent.pathStatus != NavMeshPathStatus.PathComplete && (transform.position - cel).sqrMagnitude > 4f) Dalej(); else Doszla(); return; }
-            stoi = m < .12f * v ? stoi + dt : 0f; if (stoi > 5f) { stoi = 0f; if (++proby < 3) { dokladna = false; } else Dalej(); }
+            if (!agent.pathPending && !etapOstatni && agent.remainingDistance < 7f * K) { dokladna = false; if ((etap - transform.position).sqrMagnitude < 100f * K * K) return; }      // etap przechodzi w następny bez zatrzymania
+            else if (!agent.pathPending && agent.remainingDistance < .45f + agent.stoppingDistance) { if (agent.pathStatus != NavMeshPathStatus.PathComplete && (transform.position - cel).sqrMagnitude > 4f) Dalej(); else Doszla(); return; }
+            stoi = m < .12f * v ? stoi + dt : 0f; if (stoi > 5f) { stoi = 0f; if (++proby < 3) { dokladna = false; } else { czekaj += 5f; Dalej(); } }
         }
         else { if (agent.enabled) { agent.enabled = false; Przelicz(); return; } Prosto(dt, v * (odl > 130f || !z.Widac(transform.position) ? 3.2f : 1f)); }
     }
     // siatka się urywa (zamknięte drzwi): resztę drogi przechodzi, gdy nikt nie patrzy
-    void Dalej() { if (!z.Widac(transform.position) && !z.Widac(cel) || proby > 60) { Przestaw(cel); Doszla(); } else { proby++; Chod(0f); } }
+    void Dalej() { czekaj += Time.deltaTime; if (!z.Widac(transform.position) && !z.Widac(cel) || czekaj > 20f) { czekaj = 0f; Przestaw(cel); Doszla(); } else Chod(0f); }
     void Przelicz() { droga.Clear(); if (!czekaDrogi) { czekaDrogi = true; z.kolejka.Enqueue(this); } }
     void Prosto(float dt, float v)
     {

@@ -2,12 +2,17 @@
 name: Miasto Mistrzów — Windows
 run-name: Miasto Mistrzów — Windows — ${{ github.run_number }}
 on:
-  workflow_dispatch: {}
+  workflow_dispatch:
+    inputs:
+      calosc:
+        type: boolean
+        default: false
+        description: zbuduj całe miasto i grę (tylko na słowo właściciela)
 permissions:
   contents: write
   actions: read
 concurrency:
-  group: mistrzowie-windows
+  group: mistrzowie-windows-nastepna
   cancel-in-progress: false
 jobs:
   start:
@@ -51,6 +56,7 @@ jobs:
         BRAX_MONTAZ: ${{ steps.zgoda.outputs.montaz }}
         BRAX_GALERIA: ${{ steps.zgoda.outputs.galeria }}
       run: python3 -u unity-tools/mistrzowie/windows/ci_windows.py stan
+    if: ${{ inputs.calosc }}
   mm-city:
     needs:
     - start
@@ -2609,3 +2615,126 @@ jobs:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
         SOURCE_SHA: ${{ needs.start.outputs.baza }}
       run: python3 -u unity-tools/mistrzowie/windows/ci_windows.py wydaj build/Windows/wydanie/*
+  win-proba:
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+    - name: Set up Python 3.12 for Champions asset preparation
+      uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
+      with:
+        python-version: '3.12'
+    - name: Pobierz kod gry i pliki wersji Windows
+      uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        ref: ${{ github.sha }}
+        persist-credentials: false
+        sparse-checkout-cone-mode: false
+        sparse-checkout: |
+          /unity-tools/
+          /unity-city/Packages/
+          /unity-city/ProjectSettings/
+          /unity-city/Assets/Windows/
+          /unity-city/Assets/Windows.meta
+          /unity-city/Assets/Editor/Windows/
+          /unity-city/Assets/Editor/Windows.meta
+          /unity-city/Prywatne/braxhorn-windows-*/
+          /unity-city/Assets/**/*.cs
+          /unity-city/Assets/**/*.cs.meta
+          /unity-city/Assets/**/*.asmdef
+          /unity-city/Assets/**/*.asmdef.meta
+          /unity-city/Assets/**/*.asmref
+          /unity-city/Assets/**/*.asmref.meta
+          /unity-city/Assets/**/*.rsp
+          /unity-city/Assets/**/*.rsp.meta
+          /unity-city/Assets/**/*.dll
+          /unity-city/Assets/**/*.dll.meta
+          /unity-city/Assets/**/*.shader
+          /unity-city/Assets/**/*.shader.meta
+          /unity-city/Assets/**/*.cginc
+          /unity-city/Assets/**/*.cginc.meta
+          /unity-city/Assets/**/*.hlsl
+          /unity-city/Assets/**/*.hlsl.meta
+          /unity-city/Assets/**/*.compute
+          /unity-city/Assets/**/*.compute.meta
+          /unity-city/Assets/**/*.xml
+          /unity-city/Assets/**/*.xml.meta
+    - name: Prepare runner disk and 24 GiB Unity swap
+      run: |
+        # 10.12 (as Miasto R1, its build lost the whole machine): the runner's own processes out of the OOM killer's reach -
+        # short of memory the kernel kills Unity, the runner stays and saves the world (also a partial one)
+        for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+        # Keep the host Android SDK's build-tools, platforms and platform-tools: APK certificate/identity verification
+        # needs aapt, apksigner and android.jar. #46 (17.11) died of "No space left on device" in Unity's import, so
+        # everything else the host never uses goes too: the SDK's NDKs, CMake and emulator (Unity builds in its own
+        # image, the picker compiles with its JDK), unused tool caches, browsers,
+        # Azure CLI, Boost, Julia, Miniconda, Homebrew.
+        sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+        df -h /
+        sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+          "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" \
+          /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+          /usr/local/julia* /home/linuxbrew \
+          /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg /usr/lib/firefox /usr/local/aws-cli \
+          /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo "$sdk/extras"
+        test -d "$sdk/build-tools" && test -d "$sdk/platforms"
+        # The configured Python lives in the hosted tool cache and is needed after cleanup.
+        sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+        python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+        sudo apt-get clean
+        sudo docker image prune --all --force
+        # the swap on the runner's temporary disk when it has one with room, else on /. 24 GiB since 24.11: #52 finished
+        # with 200 kB of its 14 GiB swap left (unity_rss 13 GB) and #54, with more of the world, was killed (exit 137) at
+        # 09:04 with 2.2 GB of RAM and 1 GB of swap free; the root keeps 54 GB+ free for the clean import (#43 used 54 GB)
+        swap=/swapfile-mistrzowie
+        if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 32 ]; then swap=/mnt/swapfile-mistrzowie; fi
+        make_swap() {
+          local file="$1" size="$2" priority="$3"
+          sudo fallocate -l "$size" "$file"
+          sudo chmod 600 "$file"
+          sudo mkswap "$file"
+          sudo swapon -p "$priority" "$file"
+        }
+        # APK mode on a root-only runner: keep 24 GiB during world/cache restore.
+        # The lower-priority half can be released without disabling the main swap.
+        # No dependency on zram, extra kernel modules or a second disk.
+        if [ "$swap" = /swapfile-mistrzowie ] && [ '${{ 'apk' }}' = apk ]; then
+          make_swap "$swap" 12G 10
+          make_swap /swapfile-mistrzowie-reserve 12G 5
+        else
+          make_swap "$swap" 24G 10
+        fi
+        echo "BRAX_SWAP $swap"
+        swapon --show
+        df -h / /mnt 2>/dev/null || df -h /
+        free -h
+    - name: Nałóż pliki Windows i rozpakuj paczki
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        set -euo pipefail
+        python3 unity-tools/mistrzowie/windows/naloz_windows.py unity-city
+        python3 unity-tools/mistrzowie/windows/paczka_windows.py rozpakuj unity-city
+        df -h /
+    - name: Unity · Proba
+      id: unity_build
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-city
+        unityVersion: 6000.0.85f2
+        customImage: unityci/editor:ubuntu-6000.0.85f2-windows-mono-3@sha256:54a1114bdde19651d990ba8eb06f84f8df2603e8e95af772628ab71400c5a720
+        targetPlatform: StandaloneWindows64
+        buildMethod: BraxWindowsProba.Uruchom
+        versioning: None
+        allowDirtyBuild: true
+        dockerMemoryLimit: 14g
+    - name: Zdjęcia i raport próby
+      if: ${{ always() }}
+      uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: raport-proba-${{ github.run_number }}
+        path: mistrzowie-evidence/
+        if-no-files-found: ignore

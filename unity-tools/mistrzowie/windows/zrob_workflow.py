@@ -172,12 +172,35 @@ bash nasze/unity-tools/mistrzowie/windows/pakuj_gre.sh
     {'name': 'Wydaj grę na Windows', 'env': dict(SEKRET, SOURCE_SHA='${{ needs.start.outputs.baza }}'),
      'run': 'python3 -u %s wydaj build/Windows/wydanie/*' % NASZE_CI}])
 
+# ---- szybka próba: sam kod i paczki Windows na pustej planszy. Idzie obok, niczego nie wstrzymuje; usterki importu widać po kilkunastu minutach ----
+KOD = ['cs', 'asmdef', 'asmref', 'rsp', 'dll', 'shader', 'cginc', 'hlsl', 'compute', 'xml']
+calosc = copy.deepcopy(narzedzia)
+calosc['name'] = 'Pobierz kod gry i pliki wersji Windows'
+calosc['with'] = dict(calosc['with'], **{'sparse-checkout': ''.join(w + '\n' for w in ['/unity-tools/', '/unity-city/Packages/', '/unity-city/ProjectSettings/',
+    '/unity-city/Assets/Windows/', '/unity-city/Assets/Windows.meta', '/unity-city/Assets/Editor/Windows/', '/unity-city/Assets/Editor/Windows.meta',
+    '/unity-city/Prywatne/braxhorn-windows-*/'] + ['/unity-city/Assets/**/*.%s%s' % (e, m) for e in KOD for m in ('', '.meta')])})
+proba = unity('Proba', '14g')
+proba.pop('if', None)
+proba.pop('timeout-minutes', None)
+proba['with'].update(unityVersion=re.search(r'ubuntu-([0-9a-f.]+)-windows', OBRAZ)[1], buildMethod='BraxWindowsProba.Uruchom')
+jobs['win-proba'] = przerob({'runs-on': 'ubuntu-22.04', 'timeout-minutes': 90, 'steps': [
+    krok('mm-world', 'Set up Python'), calosc, krok('mm-world', 'Prepare runner disk'),
+    {'name': 'Nałóż pliki Windows i rozpakuj paczki', 'env': {'KLUCZ': SEKRET['KLUCZ']}, 'run': '''set -euo pipefail
+python3 unity-tools/mistrzowie/windows/naloz_windows.py unity-city
+python3 unity-tools/mistrzowie/windows/paczka_windows.py rozpakuj unity-city
+df -h /
+'''}, proba,
+    {'name': 'Zdjęcia i raport próby', 'if': '${{ always() }}', 'uses': WYSLIJ,
+     'with': {'name': 'raport-proba-${{ github.run_number }}', 'path': 'mistrzowie-evidence/', 'if-no-files-found': 'ignore'}}]})
+
+jobs['start']['if'] = '${{ inputs.calosc }}'
 wynik = {
     'name': 'Miasto Mistrzów — Windows',
     'run-name': 'Miasto Mistrzów — Windows — ${{ github.run_number }}',
-    'on': {'workflow_dispatch': {}},
+    # sama próba w Unity idzie zawsze; miasto i gra dopiero z calosc=true (słowo właściciela)
+    'on': {'workflow_dispatch': {'inputs': {'calosc': {'type': 'boolean', 'default': False, 'description': 'zbuduj całe miasto i grę (tylko na słowo właściciela)'}}}},
     'permissions': {'contents': 'write', 'actions': 'read'},
-    'concurrency': {'group': 'mistrzowie-windows', 'cancel-in-progress': False},
+    'concurrency': {'group': 'mistrzowie-windows-nastepna', 'cancel-in-progress': False},
     'jobs': jobs,
 }
 
@@ -190,7 +213,7 @@ class D(yaml.SafeDumper):
 D.add_representer(str, lambda d, s: d.represent_scalar('tag:yaml.org,2002:str', s, style='|' if '\n' in s else None))
 tekst = yaml.dump(wynik, Dumper=D, sort_keys=False, allow_unicode=True, width=4000).replace("'on':", 'on:', 1)
 assert 'mm-zapisy' not in tekst and 'gpt/miasto' not in tekst and 'mistrzowie-apk' not in tekst.split('jobs:')[0], 'odwołanie do ścieżki wykonawcy'
-assert 'inputs.' not in tekst, 'nieznane ustawienie formularza'
+assert tekst.count('inputs.') == 1, 'nieznane ustawienie formularza'
 assert 'ci_machines.py prepare' not in tekst and 'ci_machines.py save' not in tekst, 'zapis poza naszą ścieżką'
 DO.write_text('# MIASTO MISTRZÓW NA WINDOWS. Plik tworzy unity-tools/mistrzowie/windows/zrob_workflow.py (tam opis nazwy). Start tylko ręczny.\n' + tekst, encoding='utf-8')
 print('zapisane', DO.relative_to(KORZEN), len(tekst), 'zadania', list(jobs))

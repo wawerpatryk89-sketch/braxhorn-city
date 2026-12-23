@@ -18,8 +18,8 @@ public sealed class BraxZycie : MonoBehaviour
     }
     public static BraxZycie Jest { get; private set; }
     public NavMeshData nav; public Miejsce[] miejsca = new Miejsce[0]; public BraxOsoba[] osoby = new BraxOsoba[0]; public float K = 1.2944444f;
-    public float poziomMorza = -2.6f;
-    NavMeshDataInstance inst; readonly Dictionary<string, Miejsce> wg = new Dictionary<string, Miejsce>(); readonly Dictionary<string, BraxOsoba> wgId = new Dictionary<string, BraxOsoba>();
+    public float poziomMorza = -2.6f; public BraxSiec siec = new BraxSiec();
+    NavMeshDataInstance inst; List<NavMeshLinkInstance> lacza; readonly Dictionary<string, Miejsce> wg = new Dictionary<string, Miejsce>(); readonly Dictionary<string, BraxOsoba> wgId = new Dictionary<string, BraxOsoba>();
     /// <summary>godzina gry 6–30 (30 = szósta rano następnego dnia) i numer dnia od początku gry</summary>
     public static float Godzina { get; private set; } = 8f;
     public static int Dzien { get; private set; }
@@ -31,12 +31,12 @@ public sealed class BraxZycie : MonoBehaviour
 
     void Awake()
     {
-        Jest = this; if (nav) inst = NavMesh.AddNavMeshData(nav); NavMesh.SetAreaCost(3, 14f); NavMesh.pathfindingIterationsPerFrame = 400;
+        Jest = this; if (nav) inst = NavMesh.AddNavMeshData(nav); lacza = BraxSiec.Wlacz(siec); NavMesh.SetAreaCost(3, 14f); NavMesh.pathfindingIterationsPerFrame = 400;
         foreach (var m in miejsca) { wg[m.nazwa] = m; m.zajPunkt = new BraxOsoba[m.punkty.Length]; m.zajSiedz = new BraxOsoba[m.siedzenia.Length]; }
         foreach (var o in osoby) if (o) wgId[o.id] = o;
         Dzien = PlayerPrefs.GetInt("BraxZycieDzien", 0);
     }
-    void OnDestroy() { if (inst.valid) inst.Remove(); if (Jest == this) Jest = null; }
+    void OnDestroy() { if (lacza != null) foreach (var l in lacza) l.Remove(); if (inst.valid) inst.Remove(); if (Jest == this) Jest = null; }
     public Miejsce M(string n) => wg.TryGetValue(n, out var m) ? m : null;
     public BraxOsoba O(string id) => wgId.TryGetValue(id, out var o) ? o : null;
 
@@ -59,7 +59,7 @@ public sealed class BraxZycie : MonoBehaviour
         if (!przeszkoda) { var o = new GameObject("Gracz | omijanie"); o.transform.SetParent(transform, false); przeszkoda = o.AddComponent<NavMeshObstacle>(); przeszkoda.shape = NavMeshObstacleShape.Capsule; przeszkoda.radius = .42f * K; przeszkoda.height = 1.9f * K; przeszkoda.carving = false; }
         przeszkoda.transform.position = gracz.position + Vector3.up * .95f * K; przeszkoda.enabled = !g.championsCar && !g.vessel && !g.seat;
         GeometryUtility.CalculateFrustumPlanes(kam, ostrosl);
-        if (!gotowe) { gotowe = true; foreach (var o in osoby) if (o) o.Start_(this); Debug.Log("BRAX_ZYCIE start: osób " + osoby.Length + ", miejsc " + miejsca.Length + ", dzień " + (Dzien + 1) + ", godzina " + Zegarek + ", siatka chodzenia " + (inst.valid ? "jest" : "BRAK")); }
+        if (!gotowe) { gotowe = true; foreach (var o in osoby) if (o) o.Start_(this); Debug.Log("BRAX_ZYCIE start: osób " + osoby.Length + ", miejsc " + miejsca.Length + ", dzień " + (Dzien + 1) + ", godzina " + Zegarek + ", siatka chodzenia " + (inst.valid ? "jest" : "BRAK") + ", sieć dróg: " + siec.wezly.Length + " węzłów"); }
         foreach (var o in osoby) if (o) o.Tick(dt);
         // drogi liczone po kilka na klatkę; blisko gracza pierwsze
         for (int i = 0; i < 3 && kolejka.Count > 0; i++) { var o = kolejka.Dequeue(); if (o) o.PoliczDroge(); }
