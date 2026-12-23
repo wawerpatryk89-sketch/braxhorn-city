@@ -115,13 +115,46 @@ def unity(metoda, pamiec):
     return u
 
 
+# 23.12.2026: przebieg 7 stracił maszynę przy odtwarzaniu miasta („No space left on device”): projekt po przeróbce na Windows ma ok. 95 GiB, wolnych było 97.
+# Projekt i gra leżą więc na dysku, który sam pakuje dane (btrfs, zstd, bez strat); miasto w zapisie zajmuje spakowane 62 GiB.
+DYSK = '''set -euo pipefail
+sudo swapoff /swapfile-mistrzowie-reserve 2>/dev/null && sudo rm -f /swapfile-mistrzowie-reserve || true
+# ta maszyna nie robi APK: narzędzia Androida, Java i LLVM są tu zbędne
+sudo rm -rf "${ANDROID_HOME:-/usr/local/lib/android/sdk}" /usr/lib/jvm /usr/lib/llvm-* /usr/share/gradle*
+command -v mkfs.btrfs > /dev/null || { sudo apt-get update -q; sudo apt-get install -y -q btrfs-progs; }
+sudo modprobe btrfs || { sudo apt-get update -q; sudo apt-get install -y -q "linux-modules-extra-$(uname -r)"; sudo modprobe btrfs; }
+sudo apt-get clean
+wolne=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+rozmiar=$((wolne - 15))        # 15 GiB zostaje na obraz Unity i pobieraną część zapisu
+echo "BRAX_WINDOWS_DYSK wolne ${wolne} GiB, dysk projektu ${rozmiar} GiB"
+if [ "$rozmiar" -lt 92 ]; then echo "::error::BRAX_WINDOWS_DYSK za mały"; exit 1; fi
+sudo truncate -s "${rozmiar}G" /brax.btrfs
+sudo mkfs.btrfs -q -f -m single -d single /brax.btrfs
+sudo mkdir -p /mnt/brax
+sudo mount -o loop,noatime,compress-force=zstd:3 /brax.btrfs /mnt/brax
+for k in unity-city build; do
+  sudo mkdir -p "/mnt/brax/$k" && mkdir -p "$k"
+  sudo mount --bind "/mnt/brax/$k" "$k"
+  sudo chown "$(id -u):$(id -g)" "$k"
+done
+touch jednorazowa-maszyna.txt
+df -h / unity-city build
+'''
+
+
 def zadanie(potrzebne, warunek, etap, metoda, koniec):
     miejsce = krok('mm-data', 'Zwolnij rezerwową pamięć')
     stare = 'case "$MM_STAGE" in data) need=45 ;; android) need=30 ;; *) need=10 ;; esac'
     assert stare in miejsce['run']
     miejsce['run'] = miejsce['run'].replace(stare, 'need=42')
+    dysk = []
+    if etap == 'wingra':
+        dysk = [{'name': 'Dysk projektu pakowany w locie', 'run': DYSK}]
+        for a, b in (('need=42', 'need=26'), ('avail=$(df --output=avail -BG / |', 'avail=$(df --output=avail -BG unity-city |')):
+            assert miejsce['run'].count(a) == 1, a
+            miejsce['run'] = miejsce['run'].replace(a, b)
     kroki = [krok('mm-world', 'Runner disk check'), krok('mm-world', 'Set up Python'), krok('mm-world', 'Pobierz tylko narzędzia'),
-             krok('mm-world', 'Sprawdź wersję narzędzi'), krok('mm-world', 'Prepare runner disk'), krok('mm-world', id_='phases'), miejsce,
+             krok('mm-world', 'Sprawdź wersję narzędzi'), krok('mm-world', 'Prepare runner disk'), *dysk, krok('mm-world', id_='phases'), miejsce,
              nasze, nalozyc, krok('mm-world', id_='preflight'), krok('mm-world', id_='termin'), unity(metoda, '30g'),
              {'name': 'Raport: działka i lista nowości', 'if': "${{ always() && steps.unity_build.outcome != 'skipped' }}", 'uses': WYSLIJ,
               'with': {'name': 'raport-' + etap + '-${{ github.run_number }}', 'path': 'mistrzowie-evidence/', 'if-no-files-found': 'ignore'}}]
@@ -137,6 +170,10 @@ jobs['win-miasto'] = zadanie(['start', 'mm-world'], "${{ !cancelled() && needs.m
 jobs['win-gra'] = zadanie(['start', 'win-miasto'], "${{ !cancelled() && needs.win-miasto.result == 'success' }}", 'wingra', 'Buduj', [
     {'name': 'Spakuj grę i plik do pobrania', 'run': '''sudo chown -R "$(id -u):$(id -g)" build
 sudo docker image prune --all --force > /dev/null
+# gra jest złożona; kopia projektu na tej jednorazowej maszynie oddaje miejsce na pliki do pobrania (zapis miasta zostaje w wydaniu)
+test -s 'build/Windows/BRAXHORN Miasto Mistrzow/Miasto Mistrzow.exe'
+sudo rm -rf unity-city/Library unity-city/Assets
+df -h / build
 bash nasze/unity-tools/mistrzowie/windows/pakuj_gre.sh
 '''},
     {'name': 'Wydaj grę na Windows', 'env': dict(SEKRET, SOURCE_SHA='${{ needs.start.outputs.baza }}'),
@@ -162,6 +199,11 @@ df -h /
 '''}, proba,
     {'name': 'Zdjęcia i raport próby', 'if': '${{ always() }}', 'uses': WYSLIJ,
      'with': {'name': 'raport-proba-${{ github.run_number }}', 'path': 'mistrzowie-evidence/', 'if-no-files-found': 'ignore'}}]})
+
+# próba dotyczy montażu mieszkańców i restauracji; samo pakowanie zapisanego miasta jej nie potrzebuje
+PROBA = False
+if not PROBA:
+    del jobs['win-proba']
 
 wynik = {
     'name': 'Miasto Mistrzów — Windows',

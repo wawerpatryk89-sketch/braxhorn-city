@@ -32,7 +32,7 @@ cm.require(NASZ[9:].isdigit(), 'bad BRAX_MONTAZ')
 # minuty zarezerwowane na zapis i najmniej minut dla Unity
 cm.RESERVE.update({NASZ: 85, 'wingra': 40})
 cm.MINIMUM.update({NASZ: 120, 'wingra': 90})
-MIEJSCE = {NASZ: 40, 'wingra': 34}
+MIEJSCE = {NASZ: 40, 'wingra': 26}      # wingra: wolne na dysku pakowanym w locie, resztę pilnuje BraxWindowsBuild.Miejsce
 
 
 class Zapisy(cm.Remote):

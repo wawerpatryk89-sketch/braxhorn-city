@@ -90,12 +90,35 @@ public static class BraxWindowsBuild
         AssetDatabase.SaveAssets();
         string wyjscie = Path.GetFullPath("../build/Windows/BRAXHORN Miasto Mistrzow"); if (Directory.Exists(wyjscie)) Directory.Delete(wyjscie, true); Directory.CreateDirectory(wyjscie);
         Debug.Log("BRAX_WINDOWS buduję " + sceny.Length + " scen");
-        // LZ4: szybkie wczytywanie dzielnic, mniejszy folder
-        var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = sceny, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, locationPathName = wyjscie + "/Miasto Mistrzow.exe", options = BuildOptions.CompressWithLz4 });
+        bool lz4 = Miejsce();
+        var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = sceny, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, locationPathName = wyjscie + "/Miasto Mistrzow.exe", options = lz4 ? BuildOptions.CompressWithLz4 : BuildOptions.None });
+        if (BraxPusteZrodla.Naruszone.Count > 0) throw new InvalidDataException("Unity wczytało opróżnione źródła, gra odrzucona: " + string.Join(", ", BraxPusteZrodla.Naruszone.Take(8)));
+        if (r.summary.result == BuildResult.Succeeded) Debug.Log("BRAX_WINDOWS w grze scen " + sceny.Length + " z " + sceny.Length + ", LZ4 " + lz4 + ", wolne po budowie " + Wolne() + " GiB");
         if (r.summary.result != BuildResult.Succeeded) throw new InvalidOperationException("Gra na Windows: " + r.summary.result + ", błędów " + r.summary.totalErrors);
         if (!File.Exists(wyjscie + "/Miasto Mistrzow_Data/Plugins/x86_64/SDL2.dll")) Debug.LogWarning("BRAX_WINDOWS SDL2.dll nie trafiło do gry: pady PlayStation i Nintendo mogą nie działać");
         File.WriteAllText("../build/Windows/gotowe.txt", Commit + "\n" + PlayerSettings.bundleVersion + "\n" + r.summary.totalSize + "\n");
         Debug.Log("BRAX_WINDOWS_GRA wersja " + PlayerSettings.bundleVersion + " bajtów " + r.summary.totalSize + " czas " + r.summary.totalTime);
+    }
+
+    static long Wolne()
+    {
+        try { using (var p = System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo("df", "--output=avail -BG .") { RedirectStandardOutput = true, UseShellExecute = false })) { string t = p.StandardOutput.ReadToEnd(); p.WaitForExit(); if (long.TryParse(new string(t.Where(char.IsDigit).ToArray()), out long g)) return g; } } catch (Exception e) { Debug.LogWarning("BRAX_WINDOWS df: " + e.Message); }
+        return new DriveInfo(Path.GetFullPath(".")).AvailableFreeSpace >> 30;
+    }
+    // Gra powstaje z danych już przerobionych przez Unity (Library), nie z plików źródłowych. Gdy na jednorazowej maszynie jest ciasno, źródła obrazów w TEJ kopii
+    // oddają miejsce: ta sama nazwa, data i długość, pusta treść. Zapis miasta i repozytorium zostają nietknięte. Jeśli Unity spróbuje któryś wczytać jeszcze raz,
+    // BraxPusteZrodla to zapisze i gra jest odrzucana, więc nic gorszej jakości nie wyjdzie.
+    static bool Miejsce()
+    {
+        AssetDatabase.Refresh(); long w = Wolne(); Debug.Log("BRAX_WINDOWS_MIEJSCE przed grą " + w + " GiB"); if (w >= 62 || !File.Exists("../jednorazowa-maszyna.txt")) return true; if (w >= 46) return false;
+        long razem = 0; int n = 0; string baza = Path.GetFullPath("Assets") + "/"; foreach (var g in AssetDatabase.FindAssets("t:Texture", new[] { "Assets" }))
+        {
+            string p = AssetDatabase.GUIDToAssetPath(g); string e = Path.GetExtension(p).ToLowerInvariant(); if (Array.IndexOf(new[] { ".png", ".jpg", ".jpeg", ".tga", ".tif", ".tiff", ".exr", ".hdr", ".psd" }, e) < 0 || p.StartsWith("Assets/Windows/") || p.Contains("/StreamingAssets/") || !(AssetImporter.GetAtPath(p) is TextureImporter) || !Path.GetFullPath(p).StartsWith(baza)) continue;
+            var f = new FileInfo(p); if (!f.Exists || f.Length < 65536 || (f.Attributes & FileAttributes.ReparsePoint) != 0 || f.LastWriteTimeUtc.Ticks % TimeSpan.TicksPerSecond != 0) continue; var t = f.LastWriteTimeUtc; long d = f.Length; if (!BraxPusteZrodla.Lista.Add(p)) continue;
+            using (var s = new FileStream(p, FileMode.Open, FileAccess.Write)) { s.SetLength(0); s.SetLength(d); } File.SetLastWriteTimeUtc(p, t); razem += d; n++;
+        }
+        AssetDatabase.Refresh(); if (BraxPusteZrodla.Naruszone.Count > 0) throw new InvalidDataException("Unity wczytuje źródła od nowa: " + string.Join(", ", BraxPusteZrodla.Naruszone.Take(8)));
+        w = Wolne(); Debug.Log("BRAX_WINDOWS_MIEJSCE źródła obrazów w kopii roboczej: " + n + ", " + (razem >> 30) + " GiB; wolne " + w + " GiB"); if (w < 24) throw new IOException("Za mało miejsca na grę: " + w + " GiB"); return w >= 62;
     }
 
     // osie zwykłego pada (bez XInput) w starym InputManagerze: 1–2 lewa gałka, 3–4 prawa (osie 3 i 6), 5–6 krzyżak (osie 7 i 8), 7 = oś 4 (zapasowa prawa pion)
@@ -120,5 +143,12 @@ public static class BraxWindowsBuild
         }
         so.ApplyModifiedPropertiesWithoutUndo();
     }
+}
+
+// pilnuje, żeby Unity nie wczytało ponownie źródeł opróżnionych na maszynie budującej (tylko zapis do listy, nigdy wyjątek)
+public sealed class BraxPusteZrodla : AssetPostprocessor
+{
+    public static readonly System.Collections.Generic.HashSet<string> Lista = new System.Collections.Generic.HashSet<string>(); public static readonly System.Collections.Generic.List<string> Naruszone = new System.Collections.Generic.List<string>();
+    static void OnPostprocessAllAssets(string[] wczytane, string[] usuniete, string[] przeniesione, string[] skad) { if (Lista.Count == 0) return; foreach (var p in wczytane) if (Lista.Contains(p)) Naruszone.Add(p); foreach (var p in usuniete) if (Lista.Contains(p)) Naruszone.Add(p); }
 }
 #endif
