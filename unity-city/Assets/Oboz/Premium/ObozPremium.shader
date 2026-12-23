@@ -18,7 +18,9 @@ Shader "Braxhorn/ObozPremium"
   LOD 300
   CGPROGRAM
   #pragma target 3.0
-  #pragma surface surf ObozPremium fullforwardshadows vertex:vert novertexlights noforwardadd nolightmap nodynlightmap nodirlightmap nometa
+  #pragma surface surf ObozPremium fullforwardshadows vertex:vert noforwardadd nolightmap nodynlightmap nodirlightmap nometa exclude_path:deferred exclude_path:prepass
+  // Lampy obozu są już wypalone w wierzchołkach; bez wariantu świateł wierzchołkowych nie liczą się drugi raz (światło nieba zostaje).
+  #pragma skip_variants VERTEXLIGHT_ON
   #include "UnityPBSLighting.cginc"
   sampler2D _MainTex,_BumpMap;
   half _Obraz,_Faktura;
