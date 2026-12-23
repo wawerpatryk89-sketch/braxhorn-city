@@ -117,6 +117,7 @@ public static partial class BraxChampionsD2
     // the lid at 112 degrees with its picture
     static void Laptop(Vector3 p,Vector3 f)
     {
+        if(V2Urzadzenie("Laptop",p,f))return;
         f.y=0;f.Normalize();var r=Vector3.Cross(Vector3.up,f).normalized;var rot=Quaternion.LookRotation(f,Vector3.up);
         m.RoundedBox(eAlu,p+Vector3.up*.009f,new Vector3(.31f,.017f,.215f),.005f,rot,2);
         for(int row=0;row<5;row++)for(int k=0;k<12;k++)
@@ -133,6 +134,7 @@ public static partial class BraxChampionsD2
     // a phone leaning on a black stand at p toward f (portrait, 18 degrees back)
     static void Phone(Vector3 p,Vector3 f)
     {
+        if(V2Urzadzenie("Phone",p,f))return;
         f.y=0;f.Normalize();var rot=Quaternion.LookRotation(f,Vector3.up);
         m.RoundedBox(eKey,p+Vector3.up*.012f,new Vector3(.085f,.024f,.07f),.006f,rot,2);
         float t=18f*Mathf.Deg2Rad;var v=Vector3.up*Mathf.Cos(t)-f*Mathf.Sin(t);var n=f*Mathf.Cos(t)+Vector3.up*Mathf.Sin(t);
@@ -141,6 +143,7 @@ public static partial class BraxChampionsD2
     // a TV / monitor: the panel (16:9) centred at c facing n, on two feet (table) or a wall bracket
     static void Screen169(Vector3 c,Vector3 n,float w,bool feet,float yFeet,bool film=true)
     {
+        if(V2Telewizor(c,n,w,feet,yFeet))return;
         n.y=0;n.Normalize();float h=w*9f/16f+.02f;var r=Vector3.Cross(Vector3.up,n).normalized;
         Panel(eBezel,c,Vector3.up,n,w,h,w>1f?.04f:.02f,w>1f?.012f:.01f,film?TFilm:TDesk);
         if(feet)foreach(float s in new[]{-1f,1f})
@@ -331,6 +334,7 @@ public static partial class BraxChampionsD2
     // over-ear headphones on a stand at p toward f
     static void Headphones(Vector3 p,Vector3 f)
     {
+        if(V2Urzadzenie("Headphones",p,f))return;
         f.y=0;f.Normalize();var r=Vector3.Cross(Vector3.up,f).normalized;
         m.Cylinder(eBack,p,.07f,.012f,20,Quaternion.identity,true);m.Cylinder(eAlu,p+Vector3.up*.012f,.010f,.25f,10,Quaternion.identity,true);
         var cc=p+Vector3.up*.255f;Vector3 prev=Vector3.zero;
@@ -346,6 +350,7 @@ public static partial class BraxChampionsD2
     // a bookshelf speaker (walnut, black baffle drivers proud of the front by 15+ mm)
     static void Speaker(Vector3 p,Vector3 f,float h)
     {
+        if(V2Urzadzenie("Speaker",p,f))return;
         f.y=0;f.Normalize();var rot=Quaternion.LookRotation(f,Vector3.up);float w=h*.6f,d=h*.75f;
         m.RoundedBox(walnut,p+Vector3.up*h*.5f,new Vector3(w,h,d),.008f,rot,2);
         var ax=Quaternion.FromToRotation(Vector3.up,f);var fr=p+f*d*.5f;
@@ -354,6 +359,7 @@ public static partial class BraxChampionsD2
     }
     static void Console(Vector3 p,Vector3 f)
     {
+        if(V2Urzadzenie("Console",p,f))return;
         f.y=0;f.Normalize();var rot=Quaternion.LookRotation(f,Vector3.up);var r=Vector3.Cross(Vector3.up,f).normalized;
         m.RoundedBox(eWhite,p+Vector3.up*.04f,new Vector3(.30f,.08f,.26f),.02f,rot,2);
         m.Box(led,p+Vector3.up*.04f+f*.131f,new Vector3(.20f,.004f,.004f),rot,false);
@@ -1087,7 +1093,7 @@ public static partial class BraxChampionsD2
                 foreach(float d in tables)Table(StoneTop(),Wd*.5f-1.5f,Wd*.5f+1.5f,d,d+1.0f,.90f);
                 Goods(nm+" | elektronika",()=>
                 {
-                    if(rtv)foreach(float d in tables){int k=(int)d;foreach(float t in new[]{Wd*.5f-.78f,Wd*.5f+.78f}){BraxKatalog.Tv(Kat(),P(t,y+.90f,d+.30f),toFront,50f,k,true,nm+" TV",BraxKatalog.Photo(k));k++;BraxKatalog.Tv(Kat(),P(t,y+.90f,d+.70f),toBack,43f,k,true,nm+" TV",BraxKatalog.Photo(k));k++;}}
+                    if(rtv)foreach(float d in tables){int k=(int)d;foreach(float t in new[]{Wd*.5f-.78f,Wd*.5f+.78f}){G1Tv(P(t,y+.90f,d+.30f),toFront,50f,k,true,nm+" TV",BraxKatalog.Photo(k));k++;G1Tv(P(t,y+.90f,d+.70f),toBack,43f,k,true,nm+" TV",BraxKatalog.Photo(k));k++;}}
                     foreach(float d in tables)
                     {
                         if(rtv)continue;
@@ -1101,7 +1107,7 @@ public static partial class BraxChampionsD2
                                 else if(audio){if(i%2==0)Headphones(p,face);else Speaker(p,face,.30f);}
                                 else if(foto)Camera(p,face);
                                 else if(games){if(i%2==0)Console(p,face);else Headphones(p,face);}
-                                else if(i%2==0){if(!ShopModel(Elektronika,Laptopy[((i/2+(int)d)%3+3)%3],p,face))BraxKatalog.Laptop(Kat(),p,face,i+(int)d);}
+                                else if(i%2==0){if(!V2Urzadzenie("Laptop",p,face)&&!ShopModel(Elektronika,Laptopy[((i/2+(int)d)%3+3)%3],p,face))BraxKatalog.Laptop(Kat(),p,face,i+(int)d);}
                                 else if(i==1){if(!TabletModel(Tablety[(((int)d)%3+3)%3],p,face))BraxKatalog.Monitor(Kat(),p,face,i+1);}
                                 else BraxKatalog.Monitor(Kat(),p,face,i+1);   // owner 20:07-20:12: the catalogue's BRAXHORN monitors; laptops / tablets: the owner's Tripo sheet
                             }
@@ -1109,14 +1115,14 @@ public static partial class BraxChampionsD2
                     }
                     // TVs: on the back wall (inner units) or both side walls (façade units), 55" / 65"
                     // the BRAXHORN TVs (owner 20:12: "telewizory ... jak najlepsze ... swoją markę"): 65" on the back wall, 55" on the side walls
-                    if(!fac){int k=0;for(float t=1.4f;t<Wd-1.2f;t+=2.0f){BraxKatalog.Tv(Kat(),P(t,y+2.1f,D-.16f),toFront,65f,k,false,nm+" TV",BraxKatalog.Photo(k));k++;}}
-                    else foreach(float s in new[]{0f,1f})if(!SideOpen(s)){int k=(int)s;for(float d=3.5f;d<D-1.5f;d+=2.6f){BraxKatalog.Tv(Kat(),P(s==0?.05f:Wd-.05f,y+2.1f,d),s==0?alongT:-alongT,55f,k,false,nm+" TV",BraxKatalog.Photo(k));k++;}}
+                    if(!fac){int k=0;for(float t=1.4f;t<Wd-1.2f;t+=2.0f){G1Tv(P(t,y+2.1f,D-.16f),toFront,65f,k,false,nm+" TV",BraxKatalog.Photo(k));k++;}}
+                    else foreach(float s in new[]{0f,1f})if(!SideOpen(s)){int k=(int)s;for(float d=3.5f;d<D-1.5f;d+=2.6f){G1Tv(P(s==0?.05f:Wd-.05f,y+2.1f,d),s==0?alongT:-alongT,55f,k,false,nm+" TV",BraxKatalog.Photo(k));k++;}}
                     if(audio)foreach(float t in new[]{.8f,Wd-.8f})Speaker(P(t,y,D-1.0f),toFront,1.05f);
                 });
                 // both side walls finished: battens, the oak cabinet with the goods on it, lit shelves (façade units: the TVs over the cabinet)
                 foreach(float s in new[]{0f,1f})SideWall(s,2.6f,D-1.4f,!fac&&!rtv);
                 if(rtv)Goods(nm+" | telewizory na ścianach",()=>{foreach(float s in new[]{0f,1f})if(!SideOpen(s)){int k=3+(int)s*5;float w=s==0f?.05f:Wd-.05f;var f=s==0f?alongT:-alongT;
-                    for(float d=3.3f;d<D-2.0f;d+=1.75f){{BraxKatalog.Tv(Kat(),P(w,y+1.95f,d),f,55f,k,false,nm+" TV ściana",BraxKatalog.Photo(k));k++;}Speaker(P(s==0f?.30f:Wd-.30f,y+.90f,d),f,.18f);}}});
+                    for(float d=3.3f;d<D-2.0f;d+=1.75f){{G1Tv(P(w,y+1.95f,d),f,55f,k,false,nm+" TV ściana",BraxKatalog.Photo(k));k++;}Speaker(P(s==0f?.30f:Wd-.30f,y+.90f,d),f,.18f);}}});
                 if(!rtv)Goods(nm+" | ściany",()=>{foreach(float s in new[]{0f,1f})WallItems(s,2.6f,D-1.4f,!fac,(p,f,l)=>
                 {
                     // the eye-level shelf (1.55 m): every second place one of the owner's four small pieces, in turn along the wall
@@ -1125,7 +1131,7 @@ public static partial class BraxChampionsD2
                     else if(audio){if(l==0)Speaker(p,f,.30f);else Headphones(p,f);}
                     else if(foto)Camera(p,f);
                     else if(games){if(l==0)Console(p,f);else Headphones(p,f);}
-                    else{if(l==0){if(!ShopModel(Elektronika,Laptopy[(((int)(p.x+p.z))%3+3)%3],p,f))BraxKatalog.Laptop(Kat(),p,f,(int)(p.x+p.z));}else if(l==1){if(!drobne)Headphones(p,f);}else Speaker(p,f,.24f);}
+                    else{if(l==0){if(!V2Urzadzenie("Laptop",p,f)&&!ShopModel(Elektronika,Laptopy[(((int)(p.x+p.z))%3+3)%3],p,f))BraxKatalog.Laptop(Kat(),p,f,(int)(p.x+p.z));}else if(l==1){if(!drobne)Headphones(p,f);}else Speaker(p,f,.24f);}
                 });});
                 break;
             }
@@ -1681,7 +1687,7 @@ public static partial class BraxChampionsD2
                     var lc=P(Wd*.5f,y+.012f,D-1.95f);Ph(PHT+"coffee_table_round_01/coffee_table_round_01_2k.gltf",lc,toFront,"stolik");
                     foreach(float a in new[]{-1.45f,1.45f}){var lp=P(Wd*.5f+a,y+.012f,D-2.05f);var fc=lc-lp;fc.y=0f;Ph(PHT+"mid_century_lounge_chair/mid_century_lounge_chair_2k.gltf",lp,fc.normalized,"fotel",false,.42f);}
                     // a video wall of three 65" screens over the lounge (one screen was a stamp on a 10 m wall)
-                    Goods(nm+" | ekrany",()=>{for(int k=-1;k<=1;k++)BraxKatalog.Tv(Kat(),P(Wd*.5f+k*1.50f,y+1.75f,D-.16f),toFront,65f,11+k,false,nm+" ekran "+(k+2),BraxKatalog.Photo(k+1+nm.Length));});   // real photographs
+                    Goods(nm+" | ekrany",()=>{for(int k=-1;k<=1;k++)G1Tv(P(Wd*.5f+k*1.50f,y+1.75f,D-.16f),toFront,65f,11+k,false,nm+" ekran "+(k+2),BraxKatalog.Photo(k+1+nm.Length));});   // real photographs
                     foreach(float t in new[]{.85f,Wd-.85f})Ph(PHA+"potted_plant_02/potted_plant_02_1k.gltf",P(t,y,D-.75f),toFront,"roślina");
                     // WHAT MAKES IT A TRAVEL AGENCY (owner 16.11 12:59: "wygląda jak meblowy z monitorem"): the name in brushed
                     // steel 3D letters over the video wall; lit posters of the destinations on both side walls over the lit
