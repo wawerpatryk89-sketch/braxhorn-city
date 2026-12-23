@@ -12,7 +12,7 @@ kol=[k for k in bpy.data.collections if k.name.startswith(('PREMIUM','PRÓBKA'))
 Z=list(dict.fromkeys(o for k in kol for o in k.all_objects)); nz=lambda o:re.sub(r'[ .]+\d[\d .,-]*$','',o.name.split('.')[0])
 usun=[baza[str(i)]|{'i':i} for i in plan['us']]; zost=[a for a in usun if ZOSTAW and ZOSTAW.search(a['p'])]; ukryj=[a for a in usun if a not in zost]
 # --- siatki nowych części -------------------------------------------------------------------------------------------------
-RATIO=[('znak byka',.2),('Worek z piaskiem',.18),('Klosz blaszany|Szkło lampy|kulka',.35),('Bal$',.42),('Głowa byka',.028),('Róg byka|Ucho byka|Oko byka|Tarcza trofeum',.35),('Owijka liny|Szwy|Szew|Sznurowanie|Frędzle',.12),('Wiązanie|Zwój liny|Lina|Łańcuch|Obwiązanie',.30),('Murek trybuny',.12),('Bruk|Piasek areny|Nawierzchnia|Plac przed',.22),('Kamień masztu|Głaz ogniska',.30),('Kamień|Głaz|Mur|Filar|Cokół|Stopnie',.40),('Uszczelnienie',.25),('Drabinka|Skrzynka|Koc',.35),('Płomień',.22),('Gwoździe|Kołki',.4),('.',.55)]
+RATIO=[('znak byka',.2),('Worek z piaskiem',.18),('Klosz blaszany|Szkło lampy|kulka',.35),('Bal$',.42),('Głowa byka',.028),('Róg byka|Ucho byka|Oko byka|Tarcza trofeum',.35),('Owijka liny|Szwy|Szew|Sznurowanie|Frędzle',.12),('Wiązanie|Zwój liny|Lina|Łańcuch|Obwiązanie',.30),('Ściana z bali|Szczyt z bali',1.0),('Murek trybuny',.12),('Bruk|Piasek areny|Nawierzchnia|Plac przed',.22),('Kamień masztu|Głaz ogniska',.30),('Kamień|Głaz|Mur|Filar|Cokół|Stopnie',.40),('Uszczelnienie',.25),('Drabinka|Skrzynka|Koc',.35),('Płomień',.22),('Gwoździe|Kołki',.4),('.',.55)]
 RATIO=[(re.compile(a),b) for a,b in RATIO]; cache={}; dg=None; tsc=bpy.data.scenes.new('tmp'); tmpk=tsc.collection
 def plaski(o):
     d=o.data; d.bevel_depth=0; d.bevel_resolution=0; ex=d.extrude; d.extrude=0; d.fill_mode='FRONT' if d.dimensions=='2D' else d.fill_mode; sk=max(o.matrix_world.to_scale()); wys=(d.size if o.type=='FONT' else 1)*sk; d.resolution_u=1 if wys<.16 else 2 if wys<.6 else 3
@@ -79,9 +79,10 @@ def rodzina(m):
     if any(t.startswith(('t0072','t0076')) for t in T): return 'deska',1
     if T: return 'grafika:'+T[0],1
     if 'język ognia' in n: return 'ogien',0
+    if re.match('czoło',n): return 'przekroj',0
     if re.match(r'(bal |bal$|czoło)',n): return ('bal',1) if n.startswith('bal') else ('deska',0)
     if n=='gont': return 'gont',0
-    if re.match('przekrój',n): return 'deska',0
+    if re.match('przekrój|czoło',n): return 'przekroj',0
     if re.match(r'głaz|kamień|ciosany|zaprawa|koryto|łupek|fuga|popiół|godło',n): return 'kamien',0
     if re.match(r'płótno|len|frotte|koc|materac|aksamit|dywan|chusta|bandaż|lin[ay]|mata|dres|szara koszula|kordura|flaga|taśma|mankiet|papier',n): return 'tkanina',0
     if re.match(r'skóra|obicie|bukłak|byk|ucho byka',n): return 'skora',0
@@ -90,6 +91,22 @@ def rodzina(m):
     if re.match(r'róg|dąb|rdzeń|drewno|kora',n): return 'deska',0
     return 'metal',0
 WYS={o.name:plaski(o) for o in Z if o.type=='FONT' or (o.type=='CURVE' and o.data.dimensions=='2D')}; bpy.context.view_layer.update(); dg=bpy.context.evaluated_depsgraph_get()
+def konce(p):
+    """Czoła bali: każdy krążek dostaje własny środek słojów."""
+    n=np.cross(p[:,1]-p[:,0],p[:,2]-p[:,0]); n/=np.maximum(1e-12,np.linalg.norm(n,axis=1,keepdims=True)); q=np.round(p.reshape(-1,3)/2e-3).astype(np.int64); _,iv=np.unique(q,axis=0,return_inverse=True); iv=iv.ravel().reshape(-1,3); m=iv.max()+1; e=np.concatenate([iv[:,[0,1]],iv[:,[1,2]]]); _,lab=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(m,m)),directed=False); g=lab[iv[:,0]]; uv=np.empty((len(p),3,2),np.float32)
+    for k in np.unique(g):
+        w=g==k; a=n[w].mean(0); a/=max(1e-9,np.linalg.norm(a)); t=np.cross(a,[0,0,1.] if abs(a[2])<.9 else [1.,0,0]); t/=np.linalg.norm(t); b=np.cross(a,t); X=p[w]; s=(X.reshape(-1,3).max(0)+X.reshape(-1,3).min(0))/2; Q=np.stack([(X-s)@t,(X-s)@b],-1); r=max(1e-4,np.linalg.norm(Q,axis=-1).max()); uv[w]=Q/(2*r)*.985+.5
+    return uv
+def skrzynka(a_,b_):
+    V=np.array([[x,y,z_] for x in (a_[0],b_[0]) for y in (a_[1],b_[1]) for z_ in (a_[2],b_[2])],np.float32); F=((0,1,3,2),(4,6,7,5),(0,4,5,1),(2,3,7,6),(0,2,6,4),(1,5,7,3)); T_=np.array([[V[f_[i]] for i in t_] for f_ in F for t_ in ((0,1,2),(0,2,3))],np.float32); nn_=np.cross(T_[:,1]-T_[:,0],T_[:,2]-T_[:,0]); c_=T_.mean(1)-(a_+b_)/2; zle_=(nn_*c_).sum(1)<0; T_[zle_]=T_[zle_][:,::-1]; nn_[zle_]*=-1; nn_/=np.linalg.norm(nn_,axis=1,keepdims=True); return T_,nn_
+def skladowe(p):
+    q=np.round(p.reshape(-1,3)/2e-3).astype(np.int64); _,iv=np.unique(q,axis=0,return_inverse=True); iv=iv.ravel().reshape(-1,3); m=iv.max()+1; e=np.concatenate([iv[:,[0,1]],iv[:,[1,2]]]); _,lab=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(m,m)),directed=False); return lab[iv[:,0]]
+def cofnij(p,ile):
+    q=np.round(p.reshape(-1,3)/2e-3).astype(np.int64); _,iv=np.unique(q,axis=0,return_inverse=True); iv=iv.ravel().reshape(-1,3); m=iv.max()+1; e=np.concatenate([iv[:,[0,1]],iv[:,[1,2]]]); _,lab=connected_components(coo_matrix((np.ones(len(e)),(e[:,0],e[:,1])),shape=(m,m)),directed=False); g=lab[iv[:,0]]; p=p.copy()
+    for k in np.unique(g):
+        w=g==k; X=p[w].reshape(-1,3); s=(X.max(0)+X.min(0))/2; d=X-s; o=np.linalg.svd(d-d.mean(0),full_matrices=False)[2][0]; a=d@o; L=np.abs(a).max()
+        if L>ile*2: p[w]=(X-np.outer(np.sign(a)*np.where(np.abs(a)>L-.03,ile,0),o)).reshape(-1,3,3)
+    return p
 SK=dict(kamien=1.2,tkanina=.5,skora=.5,ziemia=3.0,piasek=3.2,metal=.6,drewno=1.0,gont=2.04,zrebki=1.5)
 P,N_,U,FAM,COL,EM,SM,OB,KL,RO=[],[],[],[],[],[],[],[],[],[]; famy=[]; fi=lambda f:(famy.append(f) or len(famy)-1) if f not in famy else famy.index(f); zakres={}; ob=[]; pomin={}
 def dodaj(p,n,uv,fam,col,em,sm,kl,ro,nazwa):
@@ -165,7 +182,19 @@ for o in Z:
         for k_,c_ in E.items():
             if c_!=1 or len(k_)<2: continue
             x,y=map(np.float32,KR[k_]); x2,y2=x-np.float32([0,0,.07]),y-np.float32([0,0,.07]); nn_=np.cross(y-x,np.float32([0,0,1])); nn_/=max(1e-6,np.linalg.norm(nn_)); q=np.array([[x,x2,y2],[x,y2,y]],np.float32); dodaj(q,np.tile(nn_,(2,3,1)),pudelkowe(q,.5),fi('tkanina'),np.float32([.10,.012,.014]),0,(.1,0),2,-1,'Bok maty')
+    if n=='Uszczelnienie mchem': p=cofnij(p,.07)   # mech nie wychodzi równo z czołem bala
     d=np.linalg.norm(p.reshape(-1,3).max(0)-p.reshape(-1,3).min(0)); kl=klasa(d)
+    if n=='Drzwi z desek': zg=p[...,2].max(); p=p.copy(); p[...,2]=np.where(p[...,2]>zg-.012,p[...,2]+.04,p[...,2])   # bez szpary pod futryną
+    if n=='Ściana z bali':   # rdzeń z zaprawy pod najniższym balem: bez szpar w kamiennej podmurówce i między murem a balem
+        mm=next(s for s in mats if s); lab_=skladowe(p); zmin=p[...,2].min()
+        for k_ in np.unique(lab_):
+            X=p[lab_==k_].reshape(-1,3); a_,b_=X.min(0),X.max(0)
+            if a_[2]>zmin+.13 or a_[2]<.15 or (b_-a_)[:2].max()<.35 or (b_-a_)[:2].min()>.6: continue
+            o_=int(np.argmin((b_-a_)[:2])); sr=(a_[o_]+b_[o_])/2; zg=(a_[2]+b_[2])/2; a_=a_.copy(); b_=b_.copy(); a_[o_],b_[o_]=sr-.045,sr+.045; a_[1-o_]+=.12; b_[1-o_]-=.12; a_[2],b_[2]=-.02,zg; T_,nn_=skrzynka(a_,b_); dodaj(T_,np.repeat(nn_[:,None],3,1),pudelkowe(T_,1.0),fi('kamien'),np.float32([.05,.045,.038]),0,(.1,0),kl,ro,'Rdzeń podmurówki')
+    if n=='Rama okna':   # opaska nad i pod oknem zakrywa szparę między ramą a wyciętym balem
+        lo_,hi_=p.reshape(-1,3).min(0),p.reshape(-1,3).max(0); os_=int(np.argmin((hi_-lo_)[:2])); mm=next(s for s in mats if s); W=KOL.get(mm.name) or KOL.get(mm.name.rsplit('.',1)[0]) or dict(kol=[.1,.06,.03],r=.8,m=0)
+        for za,zb in ((lo_[2]-.16,lo_[2]+.02),(hi_[2]-.02,hi_[2]+.14)):
+            a_=lo_.copy(); b_=hi_.copy(); a_[2],b_[2]=za,zb; sr=(lo_[os_]+hi_[os_])/2; gr=(hi_[os_]-lo_[os_])*.40; a_[os_],b_[os_]=sr-gr,sr+gr; T_,nn_=skrzynka(a_,b_); dodaj(T_,np.repeat(nn_[:,None],3,1),pudelkowe(T_,1.0),fi('deska'),np.float32(W['kol']),0,(1-W['r'],W['m']),kl,ro,'Opaska okna')
     for i in np.unique(mi):
         m=mats[i] if i<len(mats) and mats[i] else None; w=mi==i
         if m is None: continue
@@ -177,6 +206,7 @@ for o in Z:
         if f.startswith('grafika'): kolor=np.float32([1,1,1])
         uu=uv[w] if zuv and not np.isnan(uv[w]).any() else pudelkowe(pp,SK.get(f.split(':')[0],1.0))
         if f=='bal' and zuv: uu=uu/np.float32([3.0,1.5])
+        if f=='przekroj': uu=konce(pp)
         z=zakres.setdefault((f,nm) if f.startswith('grafika') or f=='przekroj' else f,[9e9,9e9,-9e9,-9e9]); z[0]=min(z[0],float(uu[...,0].min())); z[1]=min(z[1],float(uu[...,1].min())); z[2]=max(z[2],float(uu[...,0].max())); z[3]=max(z[3],float(uu[...,1].max()))
         if f=='ogien': lo_,hi_=pp[...,2].min(),pp[...,2].max(); uu=np.dstack([np.full(pp.shape[:2],hash(o.name)%97/97),(pp[...,2]-lo_)/max(.01,hi_-lo_)])
         dodaj(pp,nn[w],uu,fi(f),kolor,em,(1-W['r'],W['m']),kl,ro,n)
@@ -194,7 +224,7 @@ print(c,'trójkąty przed cięciem',len(P),'lamp',len(lampy),'pominięte',pomin,
 # --- podział długich krawędzi (światło na dużych ścianach) -----------------------------------------------------------------
 gest=np.array([bool(re.match('Podłoga|Chodnik|Ściana z|Mata$|Płótno',x)) for x in ob])
 for _ in range(7):
-    e=np.stack([np.linalg.norm(P[:,(i+1)%3]-P[:,i],axis=1) for i in range(3)],1); j=e.argmax(1); pl=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)/2; w=((e.max(1)>1.1)&(pl>.16))|(e.max(1)>np.where(pl>.05,3.2,4.8))|(gest[OB]&(e.max(1)>1.9)&(pl>.03))
+    e=np.stack([np.linalg.norm(P[:,(i+1)%3]-P[:,i],axis=1) for i in range(3)],1); j=e.argmax(1); pl=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)/2; w=((e.max(1)>1.1)&(pl>.16))|(e.max(1)>np.where(pl>.05,3.2,4.8))|(gest[OB]&(e.max(1)>1.0)&(pl>.012))
     if not w.any() or len(P)>420000: break
     I=np.where(w)[0]; a=j[I]; b=(a+1)%3; q=(a+2)%3; r=np.arange(len(I)); new=[]
     for A in (P,N_,U,COL):
@@ -249,7 +279,24 @@ sky0=np.zeros(len(S),np.float32); b1,s1,_=zbierz(f0,sn,14,L1,sky0); L2=(D+b1)*al
 nr=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); pol=np.linalg.norm(nr,axis=1)/2; nr/=np.maximum(1e-9,np.linalg.norm(nr,axis=1,keepdims=True)); ce=P.mean(1,keepdims=True); wek=ce-P; dl=np.linalg.norm(wek,axis=2,keepdims=True); pt=P+wek/np.maximum(1e-6,dl)*np.minimum(.07,.22*dl)+nr[:,None]*.010
 # jedna próbka na wspólny wierzchołek gładkiej powierzchni
 q=np.round(np.concatenate([pt.reshape(-1,3)/.05,N_.reshape(-1,3)*6],1)).astype(np.int32); _,pi,inv=np.unique(q,axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); po,pn=pt.reshape(-1,3)[pi],N_.reshape(-1,3)[pi]; gn=np.repeat(nr,3,0)[pi]; pn=np.where(((pn*gn).sum(1)<.15)[:,None],gn,pn).astype(np.float32); print('próbek',len(po),'ścian sceny',len(S),round(time.time()-t0),'s',flush=True)
-dirl=bezp(po,pn); odb,nieb,dal=zbierz(po,pn,60,L2,sky1); LL=(dirl+odb)[inv].reshape(T,3,2); AO=nieb[inv].reshape(T,3); DA=dal[inv].reshape(T,3)
+dirl=np.zeros((len(po),2),np.float32); LP=lampy   # miękki brzeg cienia: cztery próbki każdej lampy
+for _ in range(4): lampy=[(p_+rg.normal(0,.10,3),en_,k_,c_,n_) for p_,en_,k_,c_,n_ in LP]; dirl+=bezp(po,pn)/4
+lampy=LP; odb,nieb,dal=zbierz(po,pn,60,L2,sky1)
+def wygladz(sig=.38):
+    """Duże równe powierzchnie: światło i cień liczone w rzadkich wierzchołkach dostają rozmycie na odległość, żeby trójkąty siatki nie były widoczne."""
+    from scipy.spatial import cKDTree
+    nm=np.array([ (re.match('Podłoga|Chodnik|Dywan|Ściana z|Szczyt z|Mata|Płótno|Bruk|Płyty|Pomost|Deskowanie|Sufit|Ścieżka|Tor|Blat|Lada',x) or [''])[0] for x in ob]); pk=pi//3; key=nm[OB[pk]]; wa=np.sqrt(np.maximum(pol[pk],1e-5)); ile=0
+    for k in np.unique(key):
+        if not k: continue
+        I=np.where(key==k)[0]; X=np.concatenate([po[I]/sig,pn[I]*3.2],1).astype(np.float64)
+        if len(I)<8: continue
+        if k in('Blat','Lada'): X[:,:3]*=1.7
+        tr=cKDTree(X); V=np.concatenate([dirl[I]+odb[I],nieb[I,None]],1); W=wa[I]; O_=np.empty_like(V)
+        for s in range(0,len(I),4000):
+            d,j=tr.query(X[s:s+4000],k=min(64,len(I)),distance_upper_bound=2.6); g=np.where(np.isfinite(d),np.exp(-.5*np.where(np.isfinite(d),d,0)**2),0); j=np.where(np.isfinite(d),j,0); g=g*W[j]; O_[s:s+4000]=(V[j]*g[...,None]).sum(1)/np.maximum(1e-9,g.sum(1))[:,None]
+        dirl[I]=O_[:,:2]; odb[I]=0; nieb[I]=O_[:,2]; ile+=len(I)
+    print('wygładzone próbki',ile,flush=True)
+wygladz(); LL=(dirl+odb)[inv].reshape(T,3,2); AO=nieb[inv].reshape(T,3); DA=dal[inv].reshape(T,3)
 ciasne=np.array([bool(re.match('Deskowanie|Podłoga|Sufit|Ściana|Krokwie|Pomost|Stopień|Skrzynka|Mur|Bruk|Płyty',x)) for x in ob])[OB]; zyje=(DA.max(1)>.03)&(~ciasne|(DA.max(1)>.13)|(AO.max(1)>.05)|(LL.max((1,2))>.03))|(EM>0)|nieprz; zyje&=pol>2e-7; print('ukryte ściany usunięte',int((~zyje).sum()),'z',T)
 L=LL*3.1; L=L/(1+L/3.2); L[EM>0]=0
 for k_,wn in ((0,True),(1,False)): pass

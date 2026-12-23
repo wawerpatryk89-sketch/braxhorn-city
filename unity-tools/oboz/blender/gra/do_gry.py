@@ -8,7 +8,7 @@ for old in glob.glob(G+'kafle/*')+glob.glob(G+'obrazy/*'):
 for r in uz:
     if r in('ogien','tartan','zwir'): continue
     if r.startswith('grafika:'): ob.append(r[8:]); continue
-    n={'metal':256,'skora':512,'tkanina':512,'kamien':1024}.get(r,1024)
+    n={'metal':256,'skora':512,'tkanina':512,'kamien':1024,'przekroj':512}.get(r,1024)
     for k in 'kn': a=cv2.imread(B+f'tex/{r}_{k}.png'); cv2.imwrite(G+f'kafle/{r}_{k}.jpg',cv2.resize(a,(n,n),interpolation=cv2.INTER_AREA),[1,93])
 def meta(p):
     rel=os.path.relpath(p,R); m=p+'.meta'; g=hashlib.sha256(('oboz/premium/'+rel).encode()).hexdigest()[:32]
