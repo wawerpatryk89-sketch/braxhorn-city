@@ -182,6 +182,7 @@ public sealed class BraxEkipaMM : MonoBehaviour, IBraxInterakcja
             stanZacz = 1; a.Stoj(); a.PatrzTeraz(gdzieGracz); if (a.Widoczna) a.cialo.Graj("Prowokuje", .25f, 1f, true); if (!a.Mowi) a.Powiedz("zaczepka");
             var w = new BraxWyborMM { tytul = a.imie.ToUpperInvariant(), tekst = "Zaczepia cię. Co robisz?", kto = a.transform, odl = 7f, zamkniete = () => { if (zaczepia == a) Odejscie(a); } }; w.Dodaj("Odejdź spokojnie", () => Odejscie(a)); w.Dodaj("Odpowiedz mu", () => { if (a.charakter == "agresywny" || (a.Ziarno + BraxZycie.Dzien) % 3 != 0) { a.Powiedz("grozba"); Bojka(a); } else { a.Powiedz("odpuszcza"); Pusc(a); } }); w.Dodaj("Uderz pierwszy", () => { Bojka(a); }); w.Pokaz(9f); return;
         }
+        if (BraxWyborMM.Otwarty == null || BraxWyborMM.Otwarty.kto != a.transform) { Pusc(a); return; }      // okno zamknęło się inaczej (sen, taxi, walka): człowiek wraca do swojego planu
         a.PatrzTeraz(gdzieGracz);
     }
     // odchodzisz: agresywny czasem i tak rusza, reszta tylko coś rzuci na odchodne

@@ -51,7 +51,8 @@ public sealed class BraxOsoba : MonoBehaviour
     // ---------------- plan ----------------
     void Zlecenie(Poz p)
     {
-        if (p.m == gdzie && p.a == co) return; gdzie = odKtoregoMiejsca = p.m; co = p.a; miejsce = z.M(p.m); Zwolnij(); odKiedy = Time.time; krok = 0; Stroj();
+        if (p.m == gdzie && p.a == co) return; Zwolnij(); gdzie = odKtoregoMiejsca = p.m; co = p.a; miejsce = z.M(p.m); odKiedy = Time.time;      // najpierw wstaje ze starego miejsca, dopiero potem ma nowe
+        krok = 0; Stroj();
         if (przejetaTrasa) { stan = Stan.Czeka; return; }                                     // auta i łodzie zabierają kierowcę same (BraxPojazdyMM, BraxMorzeMM)
         if (miejsce == null) { Debug.LogWarning("BRAX_ZYCIE " + id + ": nieznane miejsce " + p.m); return; }
         IdzDoMiejsca();
