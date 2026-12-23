@@ -2,7 +2,7 @@
 """Modele wersji Windows: zaszyfrowane paczki (repozytorium jest publiczne).
 
     paczka_windows.py spakuj <nazwa> <katalog z plikami> <Assets/…>   szyfruje certyfikatem projektu (bez sekretu) -> unity-city/Prywatne/<nazwa>
-    paczka_windows.py rozpakuj <projekt Unity>                        w Actions (sekret KLUCZ): wszystkie paczki braxhorn-windows-* z kontrolą SHA-256
+    paczka_windows.py rozpakuj <projekt Unity> [tylko te paczki…]     w Actions (sekret KLUCZ): wszystkie paczki braxhorn-windows-* z kontrolą SHA-256
 
 Ten sam format i ten sam klucz co paczki wykonawcy (install_owner_media.open_pack), osobne nazwy. Pliki .meta mają stałe GUID-y z nazwy pliku."""
 import hashlib
@@ -20,7 +20,7 @@ from install_owner_media import PACKS, open_pack, sha256  # noqa: E402
 
 WZOR = 'braxhorn-mistrzowie-falabar-20261221'      # stąd certyfikat odbiorcy i jego zaszyfrowany klucz (te same we wszystkich paczkach)
 CZESC = 45 * 1024 * 1024
-ROZSZERZENIA = {'.glb', '.json', '.jpg', '.jpeg', '.png', '.wav', '.ogg', '.mp3', '.bytes', '.fbx'}
+ROZSZERZENIA = {'.glb', '.json', '.jpg', '.jpeg', '.png', '.wav', '.ogg', '.mp3', '.bytes', '.fbx', '.brl'}
 
 
 def meta(sciezka):
@@ -65,10 +65,13 @@ def spakuj(nazwa, katalog, cel):
     print('BRAX_WINDOWS_PACZKA', nazwa, 'plików', len(spis), 'części', len(czesci), 'MB', round(sum(c['size'] for c in czesci) / 1e6, 1))
 
 
-def rozpakuj(projekt):
+def rozpakuj(projekt, tylko=()):
     projekt = Path(projekt).resolve()
     assert os.environ.get('KLUCZ'), 'brak KLUCZ'
     paczki = sorted(p.name for p in PACKS.glob('braxhorn-windows-*') if (p / 'manifest.json').is_file())
+    if tylko:
+        assert set(tylko) <= set(paczki), 'brak paczki: ' + ', '.join(sorted(set(tylko) - set(paczki)))
+        paczki = [p for p in paczki if p in tylko]
     assert paczki, 'brak paczek braxhorn-windows-*'
     obrazy = {}
     for nazwa in paczki:
@@ -98,7 +101,7 @@ def rozpakuj(projekt):
 if __name__ == '__main__':
     if len(sys.argv) == 5 and sys.argv[1] == 'spakuj':
         spakuj(*sys.argv[2:])
-    elif len(sys.argv) == 3 and sys.argv[1] == 'rozpakuj':
-        rozpakuj(sys.argv[2])
+    elif len(sys.argv) >= 3 and sys.argv[1] == 'rozpakuj':
+        rozpakuj(sys.argv[2], sys.argv[3:])
     else:
         raise SystemExit(__doc__)

@@ -4,9 +4,10 @@
 Start wyłącznie ręczny (AGENTS.md §5: workflow_dispatch na słowo właściciela, push niczego nie uruchamia). GitHub pozwala ręcznie
 uruchomić tylko plik, którego nazwa jest też na main. Dlatego treść stoi pod nazwą nieużywanego od 5.11 mistrzowie-backup-after14.yml;
 na main i na gałęzi wykonawcy nic się nie zmienia:
-    gh workflow run mistrzowie-backup-after14.yml --ref claude/mm-windows-20261222
+    gh workflow run mistrzowie-backup-after14.yml --ref claude/mm-windows-nastepna-20261223
 Uruchom ten skrypt ponownie po wciągnięciu nowszej wersji miasta. Niczego nie buduje i nie zmienia plików wykonawcy."""
 import copy
+import json
 import re
 from pathlib import Path
 
@@ -15,7 +16,7 @@ import yaml
 KORZEN = Path(__file__).resolve().parents[3]
 ZR = KORZEN / '.github/workflows/mistrzowie-apk.yml'
 DO = KORZEN / '.github/workflows/mistrzowie-backup-after14.yml'
-GALAZ = 'claude/mm-windows-20261222'
+GALAZ = 'claude/mm-windows-nastepna-20261223'
 OBRAZ = 'unityci/editor:ubuntu-6000.0.85f2-windows-mono-3@sha256:54a1114bdde19651d990ba8eb06f84f8df2603e8e95af772628ab71400c5a720'
 CI = 'unity-tools/mistrzowie/ci_machines.py'
 NASZE_CI = 'unity-tools/mistrzowie/windows/ci_windows.py'
@@ -47,34 +48,59 @@ def przerob(o):
 
 
 jobs = {}
+PLIKI_GALERII = json.loads((KORZEN / 'unity-tools/mistrzowie/windows/galeria_pliki.json').read_text(encoding='utf-8'))['pliki']
+PACZKI_GALERII = 'braxhorn-windows-meble-20261223 braxhorn-windows-elektronika-20261223'
+
+
+def galeria_kroki():
+    """nowa galeria: jej pliki i modele mebli wchodzą na odtworzony projekt, zanim Unity zacznie budować miasto"""
+    warunek = "${{ steps.phases.outputs.saved == 'false' && needs.start.outputs.galeria != '0' }}"
+    pobierz = copy.deepcopy(narzedzia)
+    pobierz.pop('id', None)
+    pobierz.update({'name': 'Pobierz nową galerię (osobny katalog)', 'if': warunek})
+    wzory = ['/unity-tools/mistrzowie/'] + sorted('/unity-city/' + x['plik'] for x in PLIKI_GALERII) + ['/unity-city/Prywatne/%s/' % p for p in PACZKI_GALERII.split()]
+    pobierz['with'] = dict(pobierz['with'], path='nasze', **{'sparse-checkout': '\n'.join(wzory) + '\n'})
+    return [pobierz, {'name': 'Nałóż nową galerię i meble', 'if': warunek, 'env': {'KLUCZ': SEKRET['KLUCZ']}, 'run': '''set -euo pipefail
+sudo chown -R "$(id -u):$(id -g)" unity-city
+python3 nasze/unity-tools/mistrzowie/windows/naloz_galerie.py naloz nasze unity-city
+python3 nasze/unity-tools/mistrzowie/windows/paczka_windows.py rozpakuj unity-city %s
+rm -rf nasze
+''' % PACZKI_GALERII}]
+
+
 narzedzia = krok('mm-city3', 'Pobierz tylko narzędzia')
 jobs['start'] = {
     'runs-on': 'ubuntu-24.04', 'timeout-minutes': 15,
     'outputs': {k: '${{ steps.%s.outputs.%s }}' % (s, k)
-                for k, s in (('baza', 'zgoda'), ('montaz', 'zgoda'), ('miasto_pelne', 'stan'))},
+                for k, s in (('baza', 'zgoda'), ('montaz', 'zgoda'), ('galeria', 'zgoda'), ('miasto_pelne', 'stan'))},
     'steps': [
         copy.deepcopy(narzedzia),
         {'name': 'Która wersja miasta (USTAWIENIA.txt)', 'id': 'zgoda', 'run': '''set -euo pipefail
 f=unity-tools/mistrzowie/windows/USTAWIENIA.txt
 test "$GITHUB_REF" = refs/heads/%s
 czytaj() { sed -n "s/^$1=//p" "$f"; }
-miasto=$(czytaj miasto); montaz=$(czytaj montaz)
-[[ "$miasto" =~ ^[0-9a-f]{40}$ && "$montaz" =~ ^[0-9]{1,3}$ ]]
-{ echo "baza=$miasto"; echo "montaz=$montaz"; } >> "$GITHUB_OUTPUT"
-echo "BRAX_WINDOWS miasto=$miasto montaz=$montaz"
+miasto=$(czytaj miasto); montaz=$(czytaj montaz); galeria=$(czytaj galeria)
+[[ "$miasto" =~ ^[0-9a-f]{40}$ && "$montaz" =~ ^[0-9]{1,3}$ && "$galeria" =~ ^[0-9]{1,3}$ ]]
+{ echo "baza=$miasto"; echo "montaz=$montaz"; echo "galeria=$galeria"; } >> "$GITHUB_OUTPUT"
+echo "BRAX_WINDOWS miasto=$miasto montaz=$montaz galeria=$galeria"
 ''' % GALAZ},
         {'name': 'Co już jest zapisane', 'id': 'stan',
          'env': dict(SEKRET, MM_ZAPISY='${{ steps.zgoda.outputs.baza }}', SOURCE_SHA='${{ steps.zgoda.outputs.baza }}',
-                     BRAX_MONTAZ='${{ steps.zgoda.outputs.montaz }}'),
+                     BRAX_MONTAZ='${{ steps.zgoda.outputs.montaz }}', BRAX_GALERIA='${{ steps.zgoda.outputs.galeria }}'),
          'run': 'python3 -u %s stan' % NASZE_CI},
     ],
 }
 WARUNKI = {
-    'mm-city3': (['start'], "${{ needs.start.outputs.miasto_pelne != 'true' }}"),
+    'mm-city': (['start'], "${{ needs.start.outputs.miasto_pelne != 'true' }}"),
+    'mm-city2': (['start', 'mm-city'],
+                 "${{ !cancelled() && needs.mm-city.result == 'success' && needs.mm-city.outputs.complete == 'false' }}"),
+    'mm-city3': (['start', 'mm-city2'],
+                 "${{ !cancelled() && needs.mm-city2.result == 'success' && needs.mm-city2.outputs.complete == 'false' }}"),
     'mm-city4': (['start', 'mm-city3'],
                  "${{ !cancelled() && needs.mm-city3.result == 'success' && needs.mm-city3.outputs.complete == 'false' }}"),
-    'mm-player': (['start', 'mm-city3', 'mm-city4'],
+    'mm-player': (['start', 'mm-city', 'mm-city2', 'mm-city3', 'mm-city4'],
                   "${{ !cancelled() && !failure() && (needs.start.outputs.miasto_pelne == 'true' || "
+                  "needs.mm-city.outputs.complete == 'true' || needs.mm-city2.outputs.complete == 'true' || "
                   "needs.mm-city3.outputs.complete == 'true' || needs.mm-city4.outputs.complete == 'true') }}"),
     'mm-shadows': (['start', 'mm-player'], "${{ !cancelled() && needs.mm-player.result == 'success' }}"),
     'mm-grass': (['start', 'mm-shadows'], "${{ !cancelled() && needs.mm-shadows.result == 'success' }}"),
@@ -84,6 +110,10 @@ for n, (potrzebne, warunek) in WARUNKI.items():
     j = przerob(copy.deepcopy(J[n]))
     j['needs'], j['if'] = potrzebne, warunek
     j['env']['BRAX_MONTAZ'] = '${{ needs.start.outputs.montaz }}'
+    j['env']['BRAX_GALERIA'] = '${{ needs.start.outputs.galeria }}'
+    if n.startswith('mm-city'):
+        i = next(k for k, s in enumerate(j['steps']) if s.get('id') == 'phases')
+        j['steps'][i + 1:i + 1] = galeria_kroki()
     jobs[n] = j
 
 # ---- dwa własne zadania: miasto na Windows z siłownią, potem gra ----
@@ -128,7 +158,7 @@ def zadanie(potrzebne, warunek, etap, metoda, koniec):
     return przerob({'needs': potrzebne, 'if': warunek, 'runs-on': 'ubuntu-22.04', 'timeout-minutes': 360,
                     'env': {'MISTRZOWIE_PIPELINE': J['mm-world']['env']['MISTRZOWIE_PIPELINE'],
                             'MM_ZAPISY': '${{ needs.start.outputs.baza }}', 'MM_STAGE': etap,
-                            'BRAX_MONTAZ': '${{ needs.start.outputs.montaz }}'},
+                            'BRAX_MONTAZ': '${{ needs.start.outputs.montaz }}', 'BRAX_GALERIA': '${{ needs.start.outputs.galeria }}'},
                     'steps': kroki + koniec})
 
 

@@ -2,3 +2,5 @@
 # miasto = wersja gry, z której bierzemy miasto; montaz = numer montażu budynków (większy = wstaw siłownię i restaurację od nowa)
 miasto=4fee90ca41adbda6b03b686599ebedae33f25a16
 montaz=1
+# galeria = 0: miasto wykonawcy bez zmian; numer większy od zera: miasto zbudowane od nowa z nową Galerią Główną (osobne wydanie zapisów)
+galeria=1

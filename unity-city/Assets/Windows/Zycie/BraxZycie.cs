@@ -12,9 +12,9 @@ public sealed class BraxZycie : MonoBehaviour
     [Serializable] public struct Siedz { public Vector3 p, dojscie; public float kat, y; public bool lezy; }
     [Serializable] public sealed class Miejsce
     {
-        public string nazwa, rodzaj, opis; public bool lekko; public Vector3 srodek, wejscie; public Vector3[] punkty = new Vector3[0]; public Siedz[] siedzenia = new Siedz[0]; public float promien = 10f, polX = 10f, polZ = 10f;
+        public string nazwa, rodzaj, opis; public bool lekko; public Vector3 srodek, wejscie; public Vector3[] punkty = new Vector3[0]; public Siedz[] siedzenia = new Siedz[0]; public float[] katy = new float[0]; public float promien = 10f, polX = 10f, polZ = 10f;
         [NonSerialized] public BraxOsoba[] zajPunkt, zajSiedz; [NonSerialized] public readonly List<BraxOsoba> osoby = new List<BraxOsoba>();
-        public bool Dom => rodzaj == "dom"; public bool Wnetrze => rodzaj == "wnetrze" || Dom;
+        public bool Dom => rodzaj == "dom"; public bool Wnetrze => rodzaj == "wnetrze" || rodzaj == "praca" || Dom;
     }
     public static BraxZycie Jest { get; private set; }
     public NavMeshData nav; public Miejsce[] miejsca = new Miejsce[0]; public BraxOsoba[] osoby = new BraxOsoba[0]; public float K = 1.2944444f;

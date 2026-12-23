@@ -69,7 +69,7 @@ public sealed class BraxEkipaMM : MonoBehaviour, IBraxInterakcja
     public void Rozmowa(BraxOsoba o)
     {
         bool moj = o.przejeta == (object)this; if (!moj && !o.Siedzaca) o.Przejmij(this); rozmowca = o; o.PatrzTeraz(Gr.transform.position); if (o.Widoczna && !o.Mowi && !o.Siedzaca) { o.cialo.Graj(o.glos == "k1" ? "MowiK1" : o.rola == "zadymiarz" ? "MowiTwardo" : "Mowi1", .3f); }
-        string wejscie = o.id == "nyxa" ? "nyxa" : o.rola == "zadymiarz" && !WEkipie(o) ? "hej_zly" : WEkipie(o) ? "ekipa" : "hej"; o.Powiedz(wejscie); rozmowaDo = Time.time + 25f; Menu(o);
+        string wejscie = o.id == "nyxa" ? "nyxa" : o.rola == "zadymiarz" && !WEkipie(o) ? "hej_zly" : WEkipie(o) ? "ekipa" : BraxObslugaMM.Pracuje(o) ? "sklep_wita" : "hej"; o.Powiedz(wejscie); rozmowaDo = Time.time + 25f; Menu(o);
     }
     void Koniec(BraxOsoba o) { if (rozmowca == o) rozmowca = null; if (o && o.przejeta == (object)this && !ekipa.Contains(o)) o.Oddaj(); }
     string Dokad(BraxOsoba o) { var n = o.Nastepne(); var m = z.M(n.m); string g = G(n.h); return n.m == "TRASA" ? "Od " + g + " jestem w trasie." : m == null ? "Jeszcze nie wiem." : m.Dom ? "O " + g + " wracam do domu." : "O " + g + ": " + m.opis + "."; }
@@ -87,6 +87,12 @@ public sealed class BraxEkipaMM : MonoBehaviour, IBraxInterakcja
             }
         }
         else if (o.rola == "zawodnik") { if (NaSali(o)) w.Dodaj("Sparing", () => Sparing(o)); w.Dodaj("Kiedy walczysz?", () => Dalej(BraxLigaMM.Jest ? BraxLigaMM.Jest.KiedyWalczy(o) : "Zobaczysz na gali.")); if (o.id == "nyxa") w.Dodaj("Widzimy się w domu", () => { o.Powiedz("nyxa"); Koniec2(o, 2.5f); }); }
+        else if (o.rola == "pracownik")
+        {
+            void Odp(string k, BraxTwarz.Mina m) { float t = BraxObslugaMM.Odpowiedz(o, k, m); Koniec2(o, Mathf.Max(2.4f, t + .6f)); }
+            if (BraxObslugaMM.Pracuje(o)) { w.Dodaj("Co polecasz?", () => Odp("p_" + o.warunek, BraxTwarz.Mina.Usmiech)); w.Dodaj("Jak mija dzień?", () => Odp("sklep_dzien", BraxTwarz.Mina.Radosc)); }
+            else w.Dodaj("Nie jesteś w pracy?", () => Odp("sklep_wolne", BraxTwarz.Mina.Radosc));
+        }
         else if (o.rola == "trener") w.Dodaj("Kto dziś sparuje?", () => PlanSparingow(o));
         else if (o.rola == "taxi") w.Dodaj("Zawieziesz mnie?", () => { if (BraxPojazdyMM.Jest) BraxPojazdyMM.Jest.MenuTaxi(o); Koniec(o); });
         if (w.opcje.Count < 4) w.Dodaj("Na razie", () => Koniec2(o, .1f)); w.Pokaz();
@@ -182,6 +188,7 @@ public sealed class BraxEkipaMM : MonoBehaviour, IBraxInterakcja
             stanZacz = 1; a.Stoj(); a.PatrzTeraz(gdzieGracz); if (a.Widoczna) a.cialo.Graj("Prowokuje", .25f, 1f, true); if (!a.Mowi) a.Powiedz("zaczepka");
             var w = new BraxWyborMM { tytul = a.imie.ToUpperInvariant(), tekst = "Zaczepia cię. Co robisz?", kto = a.transform, odl = 7f, zamkniete = () => { if (zaczepia == a) Odejscie(a); } }; w.Dodaj("Odejdź spokojnie", () => Odejscie(a)); w.Dodaj("Odpowiedz mu", () => { if (a.charakter == "agresywny" || (a.Ziarno + BraxZycie.Dzien) % 3 != 0) { a.Powiedz("grozba"); Bojka(a); } else { a.Powiedz("odpuszcza"); Pusc(a); } }); w.Dodaj("Uderz pierwszy", () => { Bojka(a); }); w.Pokaz(9f); return;
         }
+        if (BraxWyborMM.Otwarty == null || BraxWyborMM.Otwarty.kto != a.transform) { Pusc(a); return; }      // okno zamknęło się inaczej (sen, taxi, walka): człowiek wraca do swojego planu
         a.PatrzTeraz(gdzieGracz);
     }
     // odchodzisz: agresywny czasem i tak rusza, reszta tylko coś rzuci na odchodne

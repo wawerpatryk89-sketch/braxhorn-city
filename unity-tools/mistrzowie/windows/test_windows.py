@@ -105,6 +105,28 @@ class Zapisy(unittest.TestCase):
             r.upload(Path('x'))
 
 
+class Galeria(unittest.TestCase):
+    """następna aktualizacja: miasto od nowa z nową galerią, w osobnym wydaniu"""
+    def test_wariant(self):
+        import subprocess
+        k = "import ci_windows as w, sys; r = object.__new__(w.Zapisy); import ci_machines as cm; cm.Remote.__init__ = lambda s, **q: setattr(s, 'sha', 'a' * 40); w.Zapisy.__init__(r); print(r.tag); r._wydanie = lambda: None; r._pliki = lambda t: {n + '.json': (1, '-') for n in ('import', 'city', 'world')} if 'etapy' in t else {}; print(sorted(r.list()))"
+        for g, tag, jest in (('0', 'mistrzowie-windows-' + 'a' * 40, ['city.json', 'import.json', 'world.json']), ('1', 'mistrzowie-windows-' + 'a' * 40 + '-galeria1', ['import.json'])):
+            o = subprocess.run([sys.executable, '-c', k], cwd=Path(__file__).parent, env=dict(os.environ, BRAX_GALERIA=g), capture_output=True, text=True, check=True).stdout.splitlines()
+            self.assertEqual(o, [tag, str(jest)])
+
+    def test_pliki_galerii_sa_na_galezi(self):
+        import hashlib
+        import json
+        import subprocess
+        repo = Path(__file__).resolve().parents[3]
+        s = json.loads((Path(__file__).parent / 'galeria_pliki.json').read_text(encoding='utf-8'))
+        for x in s['pliki']:
+            b = subprocess.run(['git', 'show', 'HEAD:unity-city/' + x['plik']], cwd=repo, capture_output=True).stdout
+            self.assertEqual(hashlib.sha256(b).hexdigest(), x['nowy'], x['plik'])
+        for p in ('meble', 'elektronika'):
+            subprocess.run(['git', 'cat-file', '-e', f'HEAD:unity-city/Prywatne/braxhorn-windows-{p}-20261223/manifest.json'], cwd=repo, check=True)
+
+
 class Reszta(unittest.TestCase):
     def test_wszystko_zapisane_w_repozytorium(self):
         """git w okrojonej kopii potrafi po cichu pominąć nowe pliki: wtedy na maszynie budującej brakuje paczki z budynkiem"""

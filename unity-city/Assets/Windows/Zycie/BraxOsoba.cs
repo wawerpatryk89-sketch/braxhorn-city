@@ -11,7 +11,7 @@ using UnityEngine.AI;
 public sealed class BraxOsoba : MonoBehaviour
 {
     public string id, imie, charakter, rola, dom, autoModel, chod = "Chod1", glos = "m1", opis, warunek; public float ton = 1f, wzrost = 1.78f; public string[] dni = new string[3];
-    public BraxCialo[] ciala = new BraxCialo[0]; public int stMiasto = -1, stTrening = -1, stPlaza = -1; public Texture2D portret;
+    public BraxCialo[] ciala = new BraxCialo[0]; public int stMiasto = -1, stTrening = -1, stPlaza = -1, stPraca = -1; public Texture2D portret;
     public enum Stan { Ukryta, Czeka, Idzie, Siada, Zajeta, Oddana }
     public struct Poz { public float h; public string m, a; }
 
@@ -51,7 +51,8 @@ public sealed class BraxOsoba : MonoBehaviour
     // ---------------- plan ----------------
     void Zlecenie(Poz p)
     {
-        if (p.m == gdzie && p.a == co) return; gdzie = odKtoregoMiejsca = p.m; co = p.a; miejsce = z.M(p.m); Zwolnij(); odKiedy = Time.time; krok = 0; Stroj();
+        if (p.m == gdzie && p.a == co) return; Zwolnij(); var skad = miejsce; gdzie = odKtoregoMiejsca = p.m; co = p.a; miejsce = z.M(p.m); zeSklepu = skad != null && skad.rodzaj == "praca";      // najpierw wstaje ze starego miejsca, dopiero potem ma nowe
+        odKiedy = Time.time; krok = 0; Stroj();
         if (przejetaTrasa) { stan = Stan.Czeka; return; }                                     // auta i łodzie zabierają kierowcę same (BraxPojazdyMM, BraxMorzeMM)
         if (miejsce == null) { Debug.LogWarning("BRAX_ZYCIE " + id + ": nieznane miejsce " + p.m); return; }
         IdzDoMiejsca();
@@ -70,6 +71,7 @@ public sealed class BraxOsoba : MonoBehaviour
         bool lez = co == "opala" || co == "leniuchuje"; if (BraxZajecia.Siedzi(co) || lez) { siedz = z.Siedzenie(miejsce, this, ziarno + BraxZycie.Dzien, lez); if (siedz >= 0) return miejsce.siedzenia[siedz].dojscie; }
         if (co == "rozmawia" || co == "sparing") foreach (var o in miejsce.osoby) if (o != this && o.co == co && !o.para && !o.wDrodze && o.przejeta == null) { para = o; o.para = this; return Sasiad(o.transform.position, o.transform.forward, co == "sparing" ? 1.9f : 1.15f); }
         if (co == "kolejka") { for (int i = 0; i < miejsce.punkty.Length; i++) if (!miejsce.zajPunkt[i] || miejsce.zajPunkt[i] == this) { miejsce.zajPunkt[i] = this; punkt = i; return miejsce.punkty[i]; } }
+        if (miejsce.rodzaj == "praca") for (int i = 0; i < miejsce.punkty.Length; i++) if (!miejsce.zajPunkt[i] || miejsce.zajPunkt[i] == this) { miejsce.zajPunkt[i] = this; punkt = i; return miejsce.punkty[i]; }      // lada jest pierwsza na liście
         punkt = z.Punkt(miejsce, this, ziarno + BraxZycie.Dzien * 3 + krok); return punkt < 0 ? miejsce.wejscie : miejsce.punkty[punkt];
     }
     Vector3 Sasiad(Vector3 p, Vector3 f, float d) { return BraxZycie.NaSiatce(p + f * d * K, 1.2f, out var w) ? w : p + f * d * K; }
@@ -78,9 +80,13 @@ public sealed class BraxOsoba : MonoBehaviour
         if (miejsce == null) return; miejsce.osoby.Add(this); var c = CelMiejsca(); float d = Vector3.Distance(transform.position, c);
         // w samych spodenkach nikt nie idzie przez miasto: jedzie autem, czyli znika tu i pojawia się na miejscu, gdy nikt nie patrzy
         bool goly = stMiasto < 0 && !miejsce.lekko; if (d > 260f && !goly && BraxPojazdyMM.Jest && BraxPojazdyMM.Jest.Zabierz(this, c, () => { Zacznij(); })) return;
+        // piętra galerii: gdy siatka nie łączy ruchomych schodów z ulicą, pracownik zmienia miejsce poza wzrokiem gracza, zamiast błądzić
+        if ((zeSklepu || miejsce.rodzaj == "praca") && !Dojdzie(c)) { StanUkryj(() => { Przestaw(c); Zacznij(); }); return; }
         if (stMiasto < 0 && d > 120f) { StanUkryj(() => { Przestaw(c); Zacznij(); }); return; }
         Idz(c, Zacznij, co == "biega" ? 2.3f : 1f);
     }
+    bool zeSklepu; static NavMeshPath probna;
+    bool Dojdzie(Vector3 c) { probna ??= new NavMeshPath(); return BraxZycie.NaSiatce(transform.position, 3f, out var a) && BraxZycie.NaSiatce(c, 3f, out var b) && NavMesh.CalculatePath(a, b, NavMesh.AllAreas, probna) && probna.status == NavMeshPathStatus.PathComplete; }
     void StanUkryj(Action potem) { stan = Stan.Czeka; ukryjPotem = potem; }
     Action ukryjPotem;
 
@@ -88,7 +94,7 @@ public sealed class BraxOsoba : MonoBehaviour
     void Stroj()
     {
         int s = stMiasto; bool plaza = gdzie == "PLAZA" || gdzie == "PLAZA2" || gdzie == "MORZE" || gdzie == "SIATKA" || gdzie == "DJ_PLAZA";
-        if (plaza && stPlaza >= 0) s = stPlaza; else if (stTrening >= 0 && (co == "trening" || co == "worek" || co == "sparing" || co == "walka" || co == "biega")) s = stTrening; else if (s < 0) s = stPlaza >= 0 ? stPlaza : stTrening;
+        if (stPraca >= 0 && co.StartsWith("praca")) s = stPraca; else if (plaza && stPlaza >= 0) s = stPlaza; else if (stTrening >= 0 && (co == "trening" || co == "worek" || co == "sparing" || co == "walka" || co == "biega")) s = stTrening; else if (s < 0) s = stPlaza >= 0 ? stPlaza : stTrening;
         if (s >= 0) nowyStroj = s; if (cialo == null) UstawStroj(nowyStroj);
     }
     int nowyStroj = -1;
@@ -182,10 +188,11 @@ public sealed class BraxOsoba : MonoBehaviour
         if (miejsce != null && miejsce.Dom && co != "gosc") { stan = Stan.Ukryta; return; }
         if (co == "poza") { stan = Stan.Ukryta; return; }
         if (siedz >= 0) { stan = Stan.Siada; siadaOd = 0f; startP = transform.position; startK = transform.eulerAngles.y; if (!miejsce.siedzenia[siedz].lezy && Widoczna) cialo.Graj("Siada", .25f, 1.35f, true); ZablokujSiedzenie(); return; }
-        if (co == "kolejka" || co == "kibic") PatrzW(miejsce.wejscie);
+        if (co == "kolejka" || co == "kibic") PatrzW(miejsce.wejscie); KuKlientom();
         if (para) { PatrzW(para.transform.position); para.PatrzW(transform.position); }
         BraxZajecia.Zacznij(this);
     }
+    void KuKlientom() { if (miejsce != null && miejsce.rodzaj == "praca" && punkt >= 0 && punkt < miejsce.katy.Length) PatrzKat(miejsce.katy[punkt]); }
     float siadaOd, startK; Vector3 startP;
     void ZablokujSiedzenie() { var s = miejsce.siedzenia[siedz]; foreach (var b in BraxSeat.All) if (b && !b.Occupied && (b.transform.position - s.p).sqrMagnitude < .09f) { b.enabled = false; zablokowane = b; break; } }
     void SiadajTick(float dt)
@@ -197,7 +204,7 @@ public sealed class BraxOsoba : MonoBehaviour
     /// <summary>przesunięcie w kolejce na wskazane miejsce</summary>
     public void ZajmijPunkt(int k) { if (miejsce == null || k >= miejsce.punkty.Length) return; if (punkt >= 0 && punkt < miejsce.zajPunkt.Length && miejsce.zajPunkt[punkt] == this) miejsce.zajPunkt[punkt] = null; punkt = k; miejsce.zajPunkt[k] = this; if ((transform.position - miejsce.punkty[k]).sqrMagnitude > .16f) Idz(miejsce.punkty[k], () => { stan = Stan.Zajeta; PatrzW(miejsce.wejscie); BraxZajecia.Zacznij(this); }); }
     /// <summary>następny punkt w tym samym miejscu (zakupy, spacer, patrol): po kolei, nie na chybił trafił</summary>
-    public void NastepnyPunkt(int skok, float tempo) { if (miejsce == null || miejsce.punkty.Length < 2) return; krok++; int n = miejsce.punkty.Length; int k = punkt < 0 ? ziarno % n : ((punkt + skok) % n + n) % n; if (punkt >= 0 && miejsce.zajPunkt[punkt] == this) miejsce.zajPunkt[punkt] = null; for (int i = 0; i < n && miejsce.zajPunkt[k] && miejsce.zajPunkt[k] != this; i++) k = (k + 1) % n; miejsce.zajPunkt[k] = this; punkt = k; Idz(miejsce.punkty[k], () => { stan = Stan.Zajeta; BraxZajecia.Zacznij(this); }, tempo); }
+    public void NastepnyPunkt(int skok, float tempo) { if (miejsce == null || miejsce.punkty.Length < 2) return; krok++; int n = miejsce.punkty.Length; int k = punkt < 0 ? ziarno % n : ((punkt + skok) % n + n) % n; if (punkt >= 0 && miejsce.zajPunkt[punkt] == this) miejsce.zajPunkt[punkt] = null; for (int i = 0; i < n && miejsce.zajPunkt[k] && miejsce.zajPunkt[k] != this; i++) k = (k + 1) % n; miejsce.zajPunkt[k] = this; punkt = k; Idz(miejsce.punkty[k], () => { stan = Stan.Zajeta; KuKlientom(); BraxZajecia.Zacznij(this); }, tempo); }
 
     // ---------------- przejęcie przez walkę, ekipę, ligę, auto ----------------
     public void Przejmij(object kto) { if (siedz >= 0 && (stan == Stan.Siada || Siedzaca)) { var p = miejsce.siedzenia[siedz].dojscie; Zwolnij(); Przestaw(p); } else Zwolnij(); wstaje = 0f; przejeta = kto; ukryjPotem = null; wDrodze = false; mamYaw = false; if (agent.enabled) agent.enabled = false; stan = Stan.Oddana; schowana = false; gdzie = co = ""; }

@@ -16,7 +16,7 @@ public static class BraxZajecia
         ["spacer"] = new Z { ruchy = new[] { "Stoi1", "Stoi3" }, od = 2, @do = 6, skok = 1 }, ["biega"] = new Z { ruchy = new[] { "Rozgrzewka" }, od = 1, @do = 3, skok = 2, tempo = 2.3f }, ["patrol"] = new Z { ruchy = new[] { "Pilnuje", "Krotkofalowka", "Stoi4" }, od = 6, @do = 12, skok = 3, kwestie = "policja", coIle = 45 },
         ["trening"] = new Z { ruchy = new[] { "Rozgrzewka", "Biceps", "Przysiad", "Barki", "Pajacyki", "Kettle", "Burpee", "Napina" }, od = 14, @do = 24, skok = 3 }, ["worek"] = new Z { ruchy = new[] { "Boks", "Gruszka", "Seria", "Kombo", "Garda", "Rozgrzewka" }, od = 5, @do = 11 },
         ["trener"] = new Z { ruchy = new[] { "Pokazuje", "Stoi2", "Klaszcze", "Mowi2", "Stoi4" }, od = 5, @do = 9, skok = 2, kwestie = "trener", coIle = 13 }, ["telefon"] = new Z { ruchy = new[] { "Dzwoni", "Telefon" }, od = 12, @do = 20, rekwizyt = "telefon", kwestie = "telefon", coIle = 9 },
-        ["stoi"] = new Z { ruchy = new[] { "StoiLuz", "Stoi1", "Stoi2" }, od = 8, @do = 14 }, ["tanczy"] = new Z { ruchy = new[] { "Tanczy1", "TanczyHip", "Tanczy2", "TanczyHouse" }, od = 14, @do = 26, kwestie = "dj", coIle = 40 }, ["pijany"] = new Z { ruchy = new[] { "PijanyStoi" }, od = 5, @do = 9, skok = 1, kwestie = "pijany", coIle = 14, tempo = .7f },
+        ["stoi"] = new Z { ruchy = new[] { "StoiLuz", "Stoi1", "Stoi2" }, od = 8, @do = 14 }, ["tanczy"] = new Z { ruchy = new[] { "Tanczy1", "TanczyHip", "TanczyAlt", "Tanczy2", "TanczyHouse", "TanczyLuz", "TanczySwing", "TanczyAlt2", "TanczySalsa" }, od = 14, @do = 26, kwestie = "dj", coIle = 40 }, ["pijany"] = new Z { ruchy = new[] { "PijanyStoi" }, od = 5, @do = 9, skok = 1, kwestie = "pijany", coIle = 14, tempo = .7f },
         ["zaczepia"] = new Z { ruchy = new[] { "StoiTwardo", "StoiTwardo2", "MowiTwardo", "StoiLuz" }, od = 7, @do = 13, skok = 2 }, ["ratownik"] = new Z { ruchy = new[] { "Stoi4", "Pilnuje", "Stoi1" }, od = 9, @do = 16, skok = 1 }, ["kurier"] = new Z { ruchy = new[] { "NiesieKarton", "Mowi1", "Polki" }, od = 4, @do = 8, skok = 3, tempo = 1.25f, rekwizyt = "karton" },
         ["praca_lada"] = new Z { ruchy = new[] { "Tlumaczy", "Stoi1", "Wita", "Laptop" }, od = 7, @do = 13, kwestie = "obsluga", coIle = 26 }, ["praca_biuro"] = new Z { ruchy = new[] { "Laptop", "BiurkoTelefon", "SiedziMowi" }, od = 12, @do = 22, siedzi = true }, ["praca_lekarz"] = new Z { ruchy = new[] { "Bada", "Puls", "Mowi5", "Niesie" }, od = 9, @do = 15, skok = 2, kwestie = "lekarz", coIle = 24 },
         ["praca_ochrona"] = new Z { ruchy = new[] { "Pilnuje", "Stoi4", "Krotkofalowka", "Wpuszcza" }, od = 8, @do = 14, kwestie = "ochrona", coIle = 28 }, ["praca_kelner"] = new Z { ruchy = new[] { "Wita", "MowiGosc", "Niesie", "Nalewa" }, od = 5, @do = 9, skok = 2, kwestie = "kelner", coIle = 20 }, ["praca_bar"] = new Z { ruchy = new[] { "Nalewa", "MowiGosc", "Stoi2" }, od = 6, @do = 11, kwestie = "bar", coIle = 22 },
@@ -54,9 +54,10 @@ public static class BraxZajecia
         if (!o.cialo) return; if (o.Siedzaca && o.miejsce.siedzenia.Length > 0 && (o.co == "opala" || o.co == "leniuchuje")) { o.cialo.Graj(Kobieta(o) ? "LezakK" : "Lezak", .5f); o.Zmiana = 60f; return; }
         if (o.para) { if (o.co == "sparing") Sparing(o); else Rozmowa(o); return; }
         if (!T.TryGetValue(o.co, out var z)) { o.cialo.Graj(Postawa(o), .3f); o.Zmiana = 10f; return; }
+        if (o.rola == "pracownik" && (o.co == "praca_kasa" || o.co == "praca_sprzedaz")) { string rp = BraxPracaMM.Ruch(o); o.cialo.Graj(rp, .45f, 1f, false, 0f); o.Zmiana = BraxPracaMM.Czas(o, rp); o.Krok++; return; }
         // brak wolnego krzesła: stoi z kubkiem zamiast siedzieć w powietrzu
         string r = Dla(o, z.ruchy[(o.Ziarno + o.Krok) % z.ruchy.Length]); if (z.siedzi && !o.Siedzaca && r.StartsWith("Siedzi")) r = o.Krok % 2 == 0 && z.rekwizyt != null ? "Pije" : Postawa(o); if (z.siedzi && o.Siedzaca && !r.StartsWith("Siedzi")) r = r == "Pije" ? "SiedziPije" : r == "Laptop" || r == "BiurkoTelefon" ? "Siedzi" : "SiedziMowi";
-        if (o.co == "tanczy" && Kobieta(o) && r == "TanczyHouse") r = "Tanczy1";
+        if (o.co == "tanczy" && Kobieta(o) && r == "TanczyHouse") r = "Tanczy1"; if (o.co == "je" && r == "Siedzi") r = Kobieta(o) ? "SiedziJeK" : "SiedziJe"; if (BraxRuchy.R(r) == null) r = o.co == "tanczy" ? "Tanczy1" : "Siedzi";
         o.cialo.Graj(r, .4f, 1f, false, o.Ziarno % 13 / 13f); o.Zmiana = z.od + (z.@do - z.od) * ((o.Ziarno * 7 + o.Krok * 5) % 11) / 11f; o.Krok++;
     }
 
@@ -66,7 +67,7 @@ public static class BraxZajecia
         if (o.co == "plywa") return;
         if (o.para && !o.para.Idzie) { o.Zmiana -= dt; if (o.Zmiana <= 0f) { if (o.co == "sparing") Sparing(o); else Rozmowa(o); } return; }
         o.Zmiana -= dt; if (!T.TryGetValue(o.co, out var z)) return;
-        if (z.kwestie != null && o.Widoczna) { o.kwestiaZa -= dt; if (o.kwestiaZa <= 0f) { o.kwestiaZa = z.coIle * (.7f + (o.Ziarno + o.Krok) % 7 * .1f); if (o.z.OdlKamery(o.transform.position) < 20f && !o.Mowi) o.Powiedz(o.miejsce != null && o.miejsce.nazwa == "SALON" ? "salon" : z.kwestie); } }
+        if (z.kwestie != null && o.Widoczna) { o.kwestiaZa -= dt; if (o.kwestiaZa <= 0f) { o.kwestiaZa = z.coIle * (.7f + (o.Ziarno + o.Krok) % 7 * .1f); if (o.z.OdlKamery(o.transform.position) < 20f && !o.Mowi) o.Powiedz(o.miejsce != null && o.miejsce.nazwa == "SALON" ? "salon" : o.rola == "pracownik" && BraxGlosy.Ma("p_" + o.warunek) ? "p_" + o.warunek : z.kwestie); } }
         if (o.Zmiana > 0f) return;
         // zmiana punktu: spacer i bieg idą dalej od razu, zakupy i patrol po obejrzeniu
         if (z.skok > 0 && !o.Siedzaca && o.miejsce != null && o.miejsce.punkty.Length > 1 && (o.Krok % 3 == 2 || o.co == "spacer" || o.co == "biega")) { o.NastepnyPunkt(z.skok * (o.Ziarno % 2 == 0 ? 1 : -1), z.tempo); return; }

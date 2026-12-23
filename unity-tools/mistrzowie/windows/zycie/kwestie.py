@@ -1,5 +1,5 @@
 """KWESTIE MIESZKAŃCÓW: teksty i nagrania. Głosy: Piper (pip install piper-tts), modele pl_PL darkman, mc_speech i gosia, nagrania źródłowe CC0.
-Zapis: Resources/ZycieMM/kwestie.txt i Resources/ZycieMM/Glosy/<głos>_<id>.ogg. Uruchomienie: python3 kwestie.py <folder z modelami>."""
+Zapis: Resources/ZycieMM/kwestie.txt i Resources/ZycieMM/Glosy/<głos>_<id>.ogg. Uruchomienie: python3 kwestie.py <folder z modelami> [folder na nowe nagrania] [folder z nagraniami, które już są]."""
 import os, sys, hashlib
 TU = os.path.dirname(os.path.abspath(__file__)); RES = os.path.join(TU, *['..'] * 4, 'unity-city', 'Assets', 'Windows', 'Zycie', 'Resources', 'ZycieMM')
 M, K, W = 'm', 'k', 'mk'
@@ -10,7 +10,7 @@ KW = {  # kategoria: (kto mówi, [teksty])
  'grozba': (M, ['Zaraz się policzymy.', 'Sam tego chciałeś.', 'No to dawaj.', 'Teraz ci pokażę.', 'Koniec gadania.']),
  'odpuszcza': (M, ['Dobra, idź już.', 'Tym razem ci daruję.', 'Jeszcze się spotkamy.', 'I tyle z ciebie.']),
  'przegrany': (M, ['Dobra, dobra. Starczy.', 'Mocny jesteś, przyznaję.', 'Już, koniec. Wygrałeś.', 'Tego się nie spodziewałem.']),
- 'wygrany': (M, ['I co teraz?', 'Leż i nie wstawaj.', 'Następnym razem uważaj, do kogo mówisz.']),
+ 'wygrany': (W, ['I co teraz?', 'Leż i nie wstawaj.', 'Następnym razem uważaj, do kogo mówisz.']),
  'dolacza': (M, ['Masz moje słowo. Idę z tobą.', 'Szacunek. Od dzisiaj jesteśmy ekipą.', 'Dobra, wchodzę w to.', 'Zadzwoń, jak będzie się działo.']),
  'jeszcze_nie': (M, ['Jeszcze cię nie znam.', 'Pogadamy jutro.', 'Najpierw pokaż, co umiesz.', 'Może innym razem.']),
  'ekipa': (M, ['Jestem za tobą.', 'Prowadź.', 'Dokąd idziemy?', 'Spokojnie, pilnuję pleców.']),
@@ -39,7 +39,7 @@ KW = {  # kategoria: (kto mówi, [teksty])
  'plaza': (W, ['Woda jest super.', 'Podaj krem.', 'Ale dzisiaj grzeje.', 'Kto idzie pływać?', 'Zostajemy do wieczora.']),
  'siatka': (W, ['Moja!', 'Dobra!', 'Podaj!', 'Mam!', 'Aut!', 'Piękna piłka!']),
  'dj': (W, ['Głośniej!', 'Uwielbiam ten numer.', 'Chodź tańczyć!', 'Ale jest klimat.']),
- 'pijany': (M, ['Ja jestem zupełnie trzeźwy.', 'Gdzie ja zaparkowałem?', 'Kocham was wszystkich.', 'Jeszcze jeden i idę.']),
+ 'pijany': (W, ['To był tylko jeden drink.', 'Gdzie jest mój samochód?', 'Kocham was wszystkich.', 'Jeszcze jeden i idę.']),
  'kibic': (W, ['Dawaj, dawaj!', 'Brawo!', 'Kończ go!', 'Jeszcze, jeszcze!', 'Ale cios!', 'Brax! Brax! Brax!']),
  'strach': (W, ['Co ty robisz?', 'Zostaw mnie!', 'Pomocy!', 'Zwariowałeś?']),
  'taxi': (M, ['Dokąd jedziemy?', 'Zapraszam do środka.', 'Jesteśmy na miejscu.', 'Szybko dojedziemy, dzisiaj luźno.']),
@@ -67,7 +67,7 @@ ROZ = [
  ['Wiesz, że Brax i Nyxa mieszkają razem?', 'Wszyscy to wiedzą.', 'Ładna z nich para.', 'Tylko nikt im tego nie powie w twarz.'],
  ['Idziemy potem na lody?', 'Dopiero co jadłeś obiad.', 'Na lody zawsze jest miejsce.', 'Dobra, ale ty stawiasz.'],
 ]
-GLOS = {'m': ['m1', 'm2'], 'k': ['k1']}; MODEL = {'m1': 'darkman', 'm2': 'mc_speech', 'k1': 'gosia'}
+GLOS = {'m': ['m1', 'm2'], 'k': ['k1']}; import kwestie_galerii; kwestie_galerii.dodaj(KW, GLOS); MODEL = {'m1': 'darkman', 'm2': 'mc_speech', 'k1': 'gosia'}
 
 def id_(t): return hashlib.md5(t.encode()).hexdigest()[:8]
 def pary():
@@ -75,7 +75,7 @@ def pary():
     w = {}
     for kat, (kto, l) in KW.items():
         for t in l:
-            for g in kto:
+            for g in (kto,) if kto.startswith('b_') else kto:
                 for v in GLOS[g]: w[(id_(t), v)] = t
     for r in ROZ:
         for t in r:
@@ -92,10 +92,10 @@ if __name__ == '__main__':
     if len(sys.argv) < 2: sys.exit()
     from piper_tts import PiperVoice, SynthesisConfig
     import numpy as np, soundfile as sf
-    D = os.path.join(RES, 'Glosy'); os.makedirs(D, exist_ok=True); tts = {}; suma = 0
+    D = sys.argv[2] if len(sys.argv) > 2 else os.path.join(RES, 'Glosy'); stare = sys.argv[3] if len(sys.argv) > 3 else D; os.makedirs(D, exist_ok=True); tts = {}; suma = 0
     for (i, v), t in sorted(p.items(), key=lambda x: x[0][1]):
         f = os.path.join(D, f'{v}_{i}.ogg')
-        if os.path.exists(f): continue
+        if os.path.exists(f) or os.path.exists(os.path.join(stare, os.path.basename(f))): continue
         if v not in tts: tts = {v: PiperVoice.load(f'{sys.argv[1]}/vits-piper-pl_PL-{MODEL[v]}-medium/pl_PL-{MODEL[v]}-medium.onnx')}
         c = list(tts[v].synthesize(t, SynthesisConfig(length_scale=.95 if len(t) < 16 else 1.0, noise_scale=.75, noise_w_scale=.9))); sr = c[0].sample_rate; x = np.concatenate([np.r_[q.audio_float_array, np.zeros(int(sr * .12), 'f4')] for q in c]); x = x / max(1e-4, np.abs(x).max()); k = np.flatnonzero(np.abs(x) > .03); x = x[max(0, k[0] - 400):k[-1] + 1600]; x = x / max(1e-3, np.sqrt(np.mean(x[np.abs(x) > .05] ** 2))) * .14; x = np.tanh(x * 1.1) / 1.1
         x[-600:] *= np.linspace(1, 0, 600); sf.write(f, x, sr, format='OGG', subtype='VORBIS'); suma += len(x) / sr

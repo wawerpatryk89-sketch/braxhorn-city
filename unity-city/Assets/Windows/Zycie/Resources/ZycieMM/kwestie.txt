@@ -34,9 +34,9 @@ K|przegrany|m|085e27c4|Dobra, dobra. Starczy.
 K|przegrany|m|3526f831|Mocny jesteś, przyznaję.
 K|przegrany|m|e7b25155|Już, koniec. Wygrałeś.
 K|przegrany|m|5306eeb5|Tego się nie spodziewałem.
-K|wygrany|m|a2eff575|I co teraz?
-K|wygrany|m|562879c6|Leż i nie wstawaj.
-K|wygrany|m|59a83a74|Następnym razem uważaj, do kogo mówisz.
+K|wygrany|mk|a2eff575|I co teraz?
+K|wygrany|mk|562879c6|Leż i nie wstawaj.
+K|wygrany|mk|59a83a74|Następnym razem uważaj, do kogo mówisz.
 K|dolacza|m|74904356|Masz moje słowo. Idę z tobą.
 K|dolacza|m|56e7334f|Szacunek. Od dzisiaj jesteśmy ekipą.
 K|dolacza|m|090cc00f|Dobra, wchodzę w to.
@@ -102,9 +102,6 @@ K|w_nogi|m|c7077ccf|Uciekaj, radiowóz!
 K|ranczo|mk|7dd2b2d1|Konie nakarmione, można odpocząć.
 K|ranczo|mk|8fbb7583|Na ranczu zawsze jest robota.
 K|ranczo|mk|9e5a7c0c|Wpadnij do nas na ranczo.
-K|bilety|m|5a513707|Bilety na dzisiejszą galę!
-K|bilety|m|f3948e89|Trzy walki dziennie, kto nie był, niech żałuje!
-K|bilety|m|bb3d0f44|Ostatnie miejsca przy klatce!
 K|byki|mk|2ac47399|Zaraz zaczyna się pokaz byków!
 K|byki|mk|b6410896|Chodź bliżej, będzie lepiej widać.
 K|byki|mk|fcacce16|Ale wielki!
@@ -145,10 +142,10 @@ K|dj|mk|f0afeea4|Głośniej!
 K|dj|mk|e76fdbb9|Uwielbiam ten numer.
 K|dj|mk|c9a6de13|Chodź tańczyć!
 K|dj|mk|ef587ba6|Ale jest klimat.
-K|pijany|m|c8b53f6a|Ja jestem zupełnie trzeźwy.
-K|pijany|m|4374bb9d|Gdzie ja zaparkowałem?
-K|pijany|m|53cabb51|Kocham was wszystkich.
-K|pijany|m|14f89a31|Jeszcze jeden i idę.
+K|pijany|mk|50660df9|To był tylko jeden drink.
+K|pijany|mk|06efb538|Gdzie jest mój samochód?
+K|pijany|mk|53cabb51|Kocham was wszystkich.
+K|pijany|mk|14f89a31|Jeszcze jeden i idę.
 K|kibic|mk|25db4cfb|Dawaj, dawaj!
 K|kibic|mk|7a0e5bae|Brawo!
 K|kibic|mk|b5f3c808|Kończ go!
@@ -173,6 +170,190 @@ K|nyxa|k|0f45109a|Idę na trening, idziesz ze mną?
 K|nyxa|k|0b20b929|Kolacja o ósmej, pamiętaj.
 K|nyxa|k|f032f3b2|Uważaj na siebie, Brax.
 K|nyxa|k|b9acd3b5|Dzisiaj ty gotujesz.
+K|sklep_wita|mk|bab92695|Dzień dobry, zapraszam do środka.
+K|sklep_wita|mk|7dde3fce|O, Brax. Miło, że wpadasz.
+K|sklep_wita|mk|de1226cd|Cześć, w czym mogę pomóc?
+K|sklep_wita|mk|9bf59a44|Dzień dobry. Szukasz czegoś konkretnego?
+K|sklep_wita|mk|1bc474ea|Witam, proszę śmiało oglądać.
+K|sklep_wita|mk|3f15f399|Hej, dobrze cię widzieć w galerii.
+K|sklep_wita|mk|62ea3337|Dzień dobry, już podchodzę.
+K|sklep_dzien|mk|1fa11cca|Dobrze, dziękuję. Dzisiaj sporo ludzi.
+K|sklep_dzien|mk|9b4b99b5|Spokojnie. Dopiero po południu zrobi się tłok.
+K|sklep_dzien|mk|474583ab|Jeszcze kilka godzin i idę na promenadę.
+K|sklep_dzien|mk|e60c345a|Super. Wieczorem idziemy tańczyć do PULS.
+K|sklep_dzien|mk|6c2cf524|Nogi bolą, ale humor jest.
+K|sklep_dzien|mk|e115c22d|Dziękuję, że pytasz. Mało kto pyta.
+K|sklep_wolne|mk|1332cddf|Dzisiaj już po pracy. Wreszcie.
+K|sklep_wolne|mk|72840515|Mam wolne, więc korzystam z pogody.
+K|sklep_wolne|mk|22cba2fc|Od rana w galerii. Teraz czas na odpoczynek.
+K|sklep_wolne|mk|a1a3c24b|Jutro znowu zmiana, ale dzisiaj się bawię.
+K|sklep_wolne|mk|e8bbea5a|O, nie poznajesz mnie bez firmowego stroju?
+K|p_meble|b_meble|b211277f|Kuchnie robimy na wymiar, co do centymetra.
+K|p_meble|b_meble|f895fd2e|Ta sofa jest z prawdziwej skóry. Proszę usiąść.
+K|p_meble|b_meble|780c0985|Kupujesz nową, a starą zabieramy z mieszkania.
+K|p_meble|b_meble|17535c4f|Welur jest miękki i łatwo się czyści.
+K|p_meble|b_meble|d5535bc0|Szafa pod sam sufit? Żaden problem.
+K|p_meble|b_meble|2c0e2c19|Takie łóżko i człowiek nie chce wstawać.
+K|p_dom|b_dom|ca6c339f|Jedna dobra lampa i pokój wygląda inaczej.
+K|p_dom|b_dom|a6d3b5a3|Te zasłony świetnie wyciszają wnętrze.
+K|p_dom|b_dom|a4281a7e|Mamy nowe dywany, bardzo miękkie.
+K|p_dom|b_dom|df36abdd|Czerń i stal, to teraz najmodniejsze.
+K|p_dom|b_dom|8afb431e|Do tego pasują czerwone dodatki.
+K|p_moda|b_moda|e398fae5|Ten krój leży idealnie.
+K|p_moda|b_moda|eb676be8|Przymierzalnia jest po prawej.
+K|p_moda|b_moda|2e792438|Nowa kolekcja weszła dzisiaj rano.
+K|p_moda|b_moda|c53977e7|Czarna kurtka pasuje do wszystkiego.
+K|p_moda|b_moda|e92d9307|Na wieczór do klubu polecam coś z czerwienią.
+K|p_moda|b_moda|a2e68f24|Skrócimy rękawy na miejscu.
+K|p_buty|b_buty|088c61a1|Proszę przejść się kawałek, nic nie uciska?
+K|p_buty|b_buty|0c9db6d1|Mamy wszystkie rozmiary na zapleczu.
+K|p_buty|b_buty|d588121c|Te są lekkie jak piórko.
+K|p_buty|b_buty|49fbc40b|Do biegania po promenadzie idealne.
+K|p_buty|b_buty|1da911d2|Skóra się ułoży po dwóch dniach.
+K|p_torby|b_torby|8acdcfb3|Ta walizka mieści się do samolotu.
+K|p_torby|b_torby|0ca19f74|Zamek jest metalowy, nie puści.
+K|p_torby|b_torby|578424c6|Skórzana torba starczy na lata.
+K|p_torby|b_torby|4892da8e|Na trening polecam większą, z kieszenią na buty.
+K|p_uroda|b_uroda|ed9f8f5f|Ten zapach trzyma się do rana.
+K|p_uroda|b_uroda|766efd13|Proszę podać nadgarstek, spróbujemy.
+K|p_uroda|b_uroda|87087792|Krem z filtrem, na naszą plażę koniecznie.
+K|p_uroda|b_uroda|f1f9da94|Dla Nyxy na prezent? Mam coś wyjątkowego.
+K|p_uroda|b_uroda|64665ca3|Dziś drugi kosmetyk za pół ceny.
+K|p_elektro|b_elektro|d4d3b75b|Ten ekran ma prawdziwą czerń.
+K|p_elektro|b_elektro|437a93b0|Dźwięk słychać tak, jakby zespół stał obok.
+K|p_elektro|b_elektro|d9f0721e|Podłączymy wszystko u ciebie w domu.
+K|p_elektro|b_elektro|45c1fbc5|Bateria trzyma dwa dni.
+K|p_elektro|b_elektro|c097e1a9|Do gier weź ten, nie zatnie się nigdy.
+K|p_elektro|b_elektro|fd363301|Gwarancja jest na pięć lat.
+K|p_telefony|b_telefony|3e204d8b|Szybkę wymienię w pół godziny.
+K|p_telefony|b_telefony|80d1855c|Aparat robi świetne zdjęcia po zmroku.
+K|p_telefony|b_telefony|19db9ac2|Etui dorzucam w prezencie.
+K|p_telefony|b_telefony|d086b92c|Przeniosę wszystkie kontakty, spokojnie.
+K|p_telefony|b_telefony|52c4618d|Ten model przyszedł wczoraj.
+K|p_ksiazki|b_ksiazki|c57375bd|Kryminał na wieczór? Mam trzy dobre.
+K|p_ksiazki|b_ksiazki|b7d6d3ab|To się czyta jednym tchem.
+K|p_ksiazki|b_ksiazki|fa1dd225|Jest też książka o historii naszej ligi.
+K|p_ksiazki|b_ksiazki|3b2340a9|Notes w twardej oprawie, na plan treningów.
+K|p_ksiazki|b_ksiazki|2fc3ae84|Cisza i dobra książka, tego trzeba w tym mieście.
+K|p_bizuteria|b_bizuteria|d132d56c|To ręczna robota, każdy kamień osobno.
+K|p_bizuteria|b_bizuteria|0e207966|Mechanizm chodzi co do sekundy.
+K|p_bizuteria|b_bizuteria|8e8cade8|Grawer robimy od ręki.
+K|p_bizuteria|b_bizuteria|ff725e89|Pierścionek? Zachowam to w tajemnicy.
+K|p_bizuteria|b_bizuteria|6f6a26c1|Stal, szafir i czarna tarcza. Klasyka.
+K|p_apteka|b_apteka|8d2f02c0|Na zakwasy polecam magnez.
+K|p_apteka|b_apteka|bd2be51e|Proszę przeczytać ulotkę.
+K|p_apteka|b_apteka|6c0fe59d|Maść na stłuczenia, dla zawodników najlepsza.
+K|p_apteka|b_apteka|2643a51f|Plastry i bandaże schodzą u nas po każdej gali.
+K|p_apteka|b_apteka|f4c8455f|Dużo wody i odpoczynek, to też działa.
+K|p_optyk|b_optyk|2aae29b5|Zbadam wzrok, to potrwa dziesięć minut.
+K|p_optyk|b_optyk|6b5d7858|Te okulary są prawie niewidoczne.
+K|p_optyk|b_optyk|12fc03d6|Na słońce polecam szkła z filtrem.
+K|p_optyk|b_optyk|302a8088|Oprawki dopasuję na miejscu.
+K|p_zabawki|b_zabawki|fc70ea51|Ten robot sam składa się w samochód.
+K|p_zabawki|b_zabawki|76a73a33|Dzieci uwielbiają te klocki.
+K|p_zabawki|b_zabawki|048a997f|Można się bawić, po to tu jesteśmy.
+K|p_zabawki|b_zabawki|47eb2eea|Mamy figurki zawodników z ligi.
+K|p_zabawki|b_zabawki|950f9466|Pluszowy byk? Najlepiej się sprzedaje.
+K|p_moto|b_moto|d5696c68|Rower złożę i ustawię pod ciebie.
+K|p_moto|b_moto|bf47e9e7|Klocki do wymiany, zrobię od ręki.
+K|p_moto|b_moto|c5447378|Ten kask uratował już niejedną głowę.
+K|p_moto|b_moto|b2891638|Rama z karbonu, podniesiesz jednym palcem.
+K|p_kwiaty|b_kwiaty|f935574a|Dla kogo ten bukiet?
+K|p_kwiaty|b_kwiaty|5e17e26c|Róże przyjechały dzisiaj o świcie.
+K|p_kwiaty|b_kwiaty|749a87f1|Podciąć łodygi i postoją dwa tygodnie.
+K|p_kwiaty|b_kwiaty|fa70f860|Dorzucę kartkę, napiszesz coś od siebie.
+K|p_kwiaty|b_kwiaty|ad0872c2|Czerwone zawsze działają.
+K|p_market|b_market|d4c94381|Reklamówkę podać?
+K|p_market|b_market|dc83f794|Kartą czy gotówką?
+K|p_market|b_market|63c387c6|Świeże owoce są na końcu alejki.
+K|p_market|b_market|3fe3d0d9|Dzisiaj promocja na wodę.
+K|p_market|b_market|f6fe53c0|Zapraszam do drugiej kasy.
+K|p_market|b_market|53c46f52|Pieczywo jest jeszcze ciepłe.
+K|p_lombard|b_lombard|3e0a2eaa|Pokaż, co tam masz.
+K|p_lombard|b_lombard|0bb7e6bd|Za ten zegarek dam uczciwą cenę.
+K|p_lombard|b_lombard|74382fa4|Sprawdzony, działa, z rachunkiem.
+K|p_lombard|b_lombard|91fc04aa|Tu nikt nie pyta, skąd. Żartuję, pytam.
+K|p_lombard|b_lombard|8ebcf7c2|Lepszej ceny w mieście nie znajdziesz.
+K|p_pizza|b_pizza|11310c39|Ciasto wyrabiamy codziennie rano.
+K|p_pizza|b_pizza|2344840f|Margherita za pięć minut.
+K|p_pizza|b_pizza|4ab6b34d|Prosto z pieca, uwaga, gorąca.
+K|p_pizza|b_pizza|ba4dc413|Prawdziwa mozzarella, żadne oszustwo.
+K|p_pizza|b_pizza|fa472077|Ostra czy łagodna?
+K|p_kebab|b_kebab|c9bfecc5|Na ostro czy łagodnie?
+K|p_kebab|b_kebab|e24b1998|Z podwójnym mięsem, dla zawodnika.
+K|p_kebab|b_kebab|2a2437b8|Sos czosnkowy robimy sami.
+K|p_kebab|b_kebab|61169bda|W bułce czy w cieście?
+K|p_kebab|b_kebab|cbe1bb93|Po treningu nie ma nic lepszego.
+K|p_sushi|b_sushi|94494fee|Ryba jest dzisiaj bardzo świeża.
+K|p_sushi|b_sushi|517165b2|Zestaw dla dwojga, z imbirem.
+K|p_sushi|b_sushi|dea3a3fa|Pałeczki czy widelec?
+K|p_sushi|b_sushi|4033aa65|Kroję przy tobie, żebyś widział.
+K|p_sushi|b_sushi|f26035ea|Z wasabi ostrożnie.
+K|p_burger|b_burger|a2d84eef|Podwójny z bekonem?
+K|p_burger|b_burger|0318d710|Frytki powiększyć?
+K|p_burger|b_burger|c462b091|Wołowina z rancza Wawerów.
+K|p_burger|b_burger|caa125d4|Za trzy minuty będzie gotowe.
+K|p_burger|b_burger|4aa1038c|Burger mistrza, to nasz numer jeden.
+K|p_pierogi|b_pierogi|bd82b82a|Ruskie, prosto z garnka.
+K|p_pierogi|b_pierogi|107ba326|Zjedz, kochany, bo mizernie wyglądasz.
+K|p_pierogi|b_pierogi|6bd94dbc|Z mięsem czy z kapustą?
+K|p_pierogi|b_pierogi|146e574c|Okrasa ze skwarkami, jak u mamy.
+K|p_pierogi|b_pierogi|9e8a9987|Lepione ręcznie, każdy jeden.
+K|p_thai|b_thai|b52f5858|Kurczak z woka, dwie minuty.
+K|p_thai|b_thai|1d2a8dd4|Bardzo ostre czy trochę?
+K|p_thai|b_thai|886f1ee0|Makaron smażę na dużym ogniu.
+K|p_thai|b_thai|d614af98|Kolendra, limonka i chili. Cały sekret.
+K|p_salatki|b_salatki|dd102cd2|Dużo białka, idealne po treningu.
+K|p_salatki|b_salatki|bcde0ffd|Kroję wszystko na świeżo.
+K|p_salatki|b_salatki|986f7c03|Sos osobno, żeby nic nie zmiękło.
+K|p_salatki|b_salatki|af7b841b|Awokado i kurczak, to bierze Vexa.
+K|p_salatki|b_salatki|726d3b4f|Zdrowo i kolorowo.
+K|p_kawa|b_kawa|761ad838|Espresso czy coś z mlekiem?
+K|p_kawa|b_kawa|5ba81d0c|Ziarna palimy sami.
+K|p_kawa|b_kawa|93de1564|Na miejscu czy na wynos?
+K|p_kawa|b_kawa|8fa121e6|Do tego ciasto z malinami?
+K|p_kawa|b_kawa|fbe22af2|Podwójne, jak zawsze?
+K|p_lody|b_lody|1e63d1d2|Dwie gałki czy trzy?
+K|p_lody|b_lody|65c8d614|Pistacjowe schodzą najszybciej.
+K|p_lody|b_lody|77c7024e|Można spróbować, proszę.
+K|p_lody|b_lody|cb01f03b|W wafelku czy w kubeczku?
+K|p_lody|b_lody|3f755034|Dzisiaj nowy smak, mango z chili.
+K|p_kino|b_kino|64a57439|Seans zaczyna się za kwadrans.
+K|p_kino|b_kino|a81c2213|Miejsca w środku, najlepszy widok.
+K|p_kino|b_kino|912d8765|Popcorn jest jeszcze ciepły.
+K|p_kino|b_kino|6e3d1050|Pod sufitem masz cały kosmos, zobaczysz.
+K|p_kino|b_kino|7f14a538|Bilety proszę, sala po lewej.
+K|p_sport|b_sport|a01c939d|Rękawice dobiorę do dłoni.
+K|p_sport|b_sport|1dc0cf45|Te ochraniacze noszą zawodnicy z ligi.
+K|p_sport|b_sport|792ed25a|Koszulka oddycha, nie zapocisz się.
+K|p_sport|b_sport|e176543c|Hantle dowieziemy pod drzwi.
+K|p_sport|b_sport|3a9852bf|Skakanka i jazda, forma zrobi się sama.
+K|p_gry|b_gry|8ac081d5|Ta premiera była wczoraj.
+K|p_gry|b_gry|5dffe1eb|Pad do testów leży obok, spróbuj.
+K|p_gry|b_gry|808049f3|Turniej gramy w każdy piątek.
+K|p_gry|b_gry|be5a5d19|Masz na to rekord? Pokaż.
+K|p_foto|b_foto|ba01c909|Uśmiech. Świetnie, jeszcze jedno.
+K|p_foto|b_foto|9b757041|Zdjęcie do dokumentów od ręki.
+K|p_foto|b_foto|eaf1ac9e|Obiektyw do nocnych zdjęć, polecam.
+K|p_foto|b_foto|acbb6e02|Portret mistrza powieszę na wystawie.
+K|p_fryzjer|b_fryzjer|4699b1e6|Krócej po bokach, będzie idealnie.
+K|p_fryzjer|b_fryzjer|9e46eabe|Mam wolny termin za kwadrans.
+K|p_fryzjer|b_fryzjer|cef429af|Rogi omijam, bez obaw.
+K|p_fryzjer|b_fryzjer|b4f33959|Broda też do poprawki?
+K|p_fryzjer|b_fryzjer|c15d1010|Co powiesz na coś odważniejszego?
+K|p_podroze|b_podroze|6dc3d0a1|Wycieczkowiec wypływa z naszego portu.
+K|p_podroze|b_podroze|1eb5d484|Ostatnie dwa miejsca, widok na ocean.
+K|p_podroze|b_podroze|64488ac6|Bilety na pociąg też załatwię.
+K|p_podroze|b_podroze|cbd4f167|Gdzie lecimy, ciepło czy śnieg?
+K|p_ochrona|b_ochrona|ed85fc8c|Galeria jest czynna do dwudziestej pierwszej.
+K|p_ochrona|b_ochrona|c8142a9f|Kino i kawiarnia są na piętrze.
+K|p_ochrona|b_ochrona|4d683fa7|Proszę nie biegać po schodach.
+K|p_ochrona|b_ochrona|2c82c7e2|Wszystko w porządku, miłych zakupów.
+K|p_ochrona|b_ochrona|62b45b10|Zgubione rzeczy czekają u mnie.
+K|p_biuro|b_biuro|de8c2729|Proszę chwilę poczekać, już sprawdzam.
+K|p_biuro|b_biuro|be885865|Kawiarnia jest piętro niżej.
+K|p_biuro|b_biuro|9b11de71|Zostawię wiadomość, na pewno oddzwonią.
+K|p_biuro|b_biuro|e68e624a|Dokumenty będą gotowe jutro rano.
 R|0|d8fb2c23|Idziesz dzisiaj na walki?
 R|0|f92982b6|Pewnie. Krov ma walczyć.
 R|0|d9c7dc02|On jest nie do zatrzymania.

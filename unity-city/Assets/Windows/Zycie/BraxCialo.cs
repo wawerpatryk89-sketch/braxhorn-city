@@ -23,9 +23,13 @@ public static class BraxRuchy
     {
         if (d != null) return;
         d = new Dictionary<string, Ruch>(); var t = Resources.Load<TextAsset>("ZycieMM/ruchy"); if (!t) { Kosci = new string[0]; Debug.LogError("BRAX_ZYCIE brak biblioteki ruchów"); return; }
+        Czytaj(t); t = Resources.Load<TextAsset>("ZycieMM/ruchy2"); if (t) Czytaj(t);                // druga biblioteka: tańce, jedzenie i praca w sklepach
+    }
+    static void Czytaj(TextAsset t)
+    {
         var b = t.bytes; int p = 4; string S() { int k = b[p]; var s = Encoding.UTF8.GetString(b, p + 1, k); p += 1 + k; return s; }
         int I() { int v = BitConverter.ToInt32(b, p); p += 4; return v; } float F() { float v = BitConverter.ToSingle(b, p); p += 4; return v; }
-        int nk = I(); Kosci = new string[nk]; for (int i = 0; i < nk; i++) Kosci[i] = S();
+        int nk = I(); var ko = new string[nk]; for (int i = 0; i < nk; i++) ko[i] = S(); if (Kosci == null || Kosci.Length == 0) Kosci = ko; else if (Kosci.Length != nk) { Debug.LogError("BRAX_ZYCIE druga biblioteka ruchów ma inny szkielet"); return; }
         int m = I();
         for (int i = 0; i < m; i++)
         {
@@ -54,7 +58,8 @@ public sealed class BraxCialo : MonoBehaviour
     public bool Koniec => ruch != null && !ruch.petla && czas >= ruch.Czas; public BraxRuchy.Ruch Ruch => ruch; public float Tempo { get => tempo; set => tempo = value; }
     /// <summary>prędkość chodu tego ruchu na tej postaci (jednostki świata na sekundę), 0 gdy ruch jest w miejscu</summary>
     public float PredkoscRuchu(string n) { var r = BraxRuchy.R(n); return r != null ? r.v * biodraY * Skala : 0f; }
-    public float Skala => transform.lossyScale.y;
+    public float Skala => transform.lossyScale.y; /// <summary>0..1: ile z nowego ruchu już widać w przejściu</summary>
+    public float Przejscie => przejscie > 0f && dlPrzejscia > 0f ? Mathf.Clamp01(1f - przejscie / dlPrzejscia) : 1f;
     [NonSerialized] public Vector3 patrz; [NonSerialized] public bool maPatrzec; float patrzSila, patrzKat, patrzPion;
     [NonSerialized] public int dokladnosc = 2;             // 2 = całe ciało z palcami, 1 = bez palców, 0 = co trzecia klatka bez palców
     float wstrzas; Vector3 wstrzasOs; int klatka; float zaleglosc;

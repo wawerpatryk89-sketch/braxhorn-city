@@ -25,6 +25,9 @@ import ci_machines as cm  # noqa: E402
 cm.FIXES_WORLD = [r for r in cm.FIXES_WORLD if r[0] != cm.TEXTURE_EDITOR]
 cm.require(len(cm.FIXES_WORLD) == 1, 'bad world fixes')
 
+# galeria=N w USTAWIENIA.txt (następna aktualizacja): miasto budowane od zapisu „import” z nową galerią, w osobnym wydaniu, więc obecna wersja zostaje nietknięta
+GALERIA = os.environ.get('BRAX_GALERIA') or '0'
+cm.require(GALERIA.isdigit(), 'bad BRAX_GALERIA')
 MIASTO = ('import', 'city', 'city2', 'city3', 'city4', 'player', 'shadows', 'grass', 'world')
 # numer montażu: nowy numer w USTAWIENIA.txt = budynki wstawiane od nowa na zapisanym mieście
 NASZ = 'winmiasto' + (os.environ.get('BRAX_MONTAZ') or '1')
@@ -39,7 +42,7 @@ class Zapisy(cm.Remote):
     def __init__(self, **kw):
         super().__init__(**kw)
         self.wykonawcy = 'mistrzowie-etapy-' + self.sha
-        self.tag = 'mistrzowie-windows-' + self.sha
+        self.tag = 'mistrzowie-windows-' + self.sha + ('-galeria' + GALERIA if GALERIA != '0' else '')
         self.nasze = set()
 
     def _wydanie(self):
@@ -67,7 +70,7 @@ class Zapisy(cm.Remote):
         nasze = self._pliki(self.tag)
         self.nasze = set(nasze)
         # od wykonawcy tylko pełne etapy miasta; jego częściowe partie cieni i trawy nie są nasze
-        jego = {n: v for n, v in self._pliki(self.wykonawcy).items() if n.split('-')[0].removesuffix('.json') in MIASTO}
+        jego = {n: v for n, v in self._pliki(self.wykonawcy).items() if n.split('-')[0].removesuffix('.json') in (MIASTO if GALERIA == '0' else ('import',))}
         mam = {n.removesuffix('.json') for n in nasze if n.endswith('.json')}
         self.assets = {n: v for n, v in jego.items() if n.split('-')[0].removesuffix('.json') not in mam} | nasze
         return set(self.assets)
@@ -168,7 +171,7 @@ if __name__ == '__main__':
     elif co in ('prepare', 'save', 'deadline') and len(sys.argv) == 2:
         etap = os.environ['MM_STAGE']
         etap = NASZ if etap == 'winmiasto' else etap
-        cm.require(etap in ('city3', 'city4', 'player', 'shadows', 'grass', 'world', NASZ, 'wingra'), 'invalid stage ' + etap)
+        cm.require(etap in ('city', 'city2', 'city3', 'city4', 'player', 'shadows', 'grass', 'world', NASZ, 'wingra'), 'invalid stage ' + etap)
         if co == 'deadline':
             deadline(etap)
         elif co == 'prepare':

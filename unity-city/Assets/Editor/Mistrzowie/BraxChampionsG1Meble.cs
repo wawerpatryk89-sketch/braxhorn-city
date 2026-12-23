@@ -467,6 +467,7 @@ public static partial class BraxChampionsD2
             RB(gCinemaDark,50.9f,54.3f,y,y+.08f,-31.25f,-30.65f,.02f,false,2);
             RB(walnut,50.8f,54.4f,y+.08f,y+1.02f,-31.3f,-30.6f,.03f,true,2);RB(gStoneTop,50.75f,54.45f,y+1.02f,y+1.06f,-31.35f,-30.55f,.012f,false,2);
             Goods("BRAXHORN HOME | kasa",()=>BraxKatalog.Monitor(Kat(),new Vector3(53.6f,y+1.06f,-30.95f),N,0,24f));
+            Praca("SOBCZAK MEBLE","kasa",new Vector3(52.9f,y,-32.1f),N);Praca("SOBCZAK MEBLE","sala",new Vector3(57.5f,y,-24.5f),new Vector3(-1f,0f,.4f));Praca("SOBCZAK MEBLE","sala",new Vector3(66f,y,-9.5f),new Vector3(-1f,0f,.2f));
             HTableLamp(new Vector3(51.3f,y+1.06f,-30.95f),.40f,gStoneTop);
             if(nowy){V2DonicaSalon(new Vector3(48.0f,y,-26.4f),15);V2SalonBohater(y);return;}
             HCoffeeRound(new Vector3(51.0f,y,-4.0f),.80f,.75f,walnut,walnut);

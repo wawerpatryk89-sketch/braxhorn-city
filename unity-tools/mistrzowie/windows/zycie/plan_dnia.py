@@ -32,6 +32,8 @@ MIEJSCA = {
     'SIATKA': ('piasek', (531, -211, 551, -201), 1, 'boisko do siatkówki'), 'DJ_PLAZA': ('piasek', (611, -206, 634, -194), 1, 'scena Sunset na plaży'), 'PORT': ('ulica', (815, -145, 1000, -128), 0, 'port'),
     'TOR': ('ulica', (-150, 940, -34, 1000), 0, 'tor kładów'), 'REJS': ('ulica', (1090, -168, 1108, -150), 0, 'wycieczkowiec AURELIA'), 'JACHT': ('morze', (0, 0, 1, 1), 1, 'jacht'), 'MOTOROWKA': ('morze', (0, 0, 1, 1), 1, 'motorówka'), 'TRASA': ('auto', (0, 0, 1, 1), 0, 'w trasie'),
 }
+import obsada_galerii as galeria
+MIEJSCA.update({k: ('praca', '', 0, o) for k, (s, o) in galeria.SKLEPY.items()})
 AUTA = ['s2_spider_bx10008', 'graphite_bx10014', 'roadster_bx10009', 'metalik_bx10010', 'hypergt_bx10018', 'grancoupe_bx10019', 'taxi_bx10005']
 OSOBY = []
 def os_(id, imie, model, char, rola, dom, dni, trening='', plaza='', wz=1.78, glos='m1', ton=1., auto='', chod='', opis=''):
@@ -274,6 +276,12 @@ for k, (id, im, mod, pl, dom) in enumerate(_mi):
         dni.append(f'6 {dom} dom; {a:g} {_r[(k + d * 4) % 9]}; {a + 2:g} {z[0]}; {a + 4.5:g} {z[1]}; {a + 7:g} {z[2]}; {kon}')
     os_(id, im, mod, ['spokojny', 'gaduła', 'nieśmiały', 'wesoły', 'zrzędliwy'][k % 5], 'mieszkaniec', dom, dni, wz=1.72 + (k % 6) * .022 + (.0 if pl == 'k' else .05) - (.05 if pl == 'k' else 0), glos='k1' if pl == 'k' else ('m1', 'm2')[k % 2], ton=(.94 + (k * 3 % 7) * .025) if pl == 'k' else .9 + (k * 3 % 7) * .035, chod=['ChodK1', 'ChodK3', 'ChodK4', 'SpacerK'][k % 4] if pl == 'k' else ['Chod1', 'Chod2', 'ChodMlody', 'ChodStarszy', 'ChodLuz'][k % 5])
 
+# ------------------------------------------------ GALERIA: 56 pracowników sklepów z własnej obsady (Modele/ObsadaG); dwoje dotychczasowych dostaje stałe lady
+for _p in galeria.plany(): os_(_p[0], _p[1], _p[2], _p[3], 'pracownik', _p[4], _p[5], wz=_p[6], glos=_p[7], ton=_p[8], chod=_p[9], opis=_p[10])
+for _o in OSOBY:
+    if _o['id'] in ('sprzedawczyni', 'kasjerka'):
+        _g, _b = (('G_NOVA', 'moda') if _o['id'] == 'sprzedawczyni' else ('G_MARKET', 'market')); _o['rola'] = 'pracownik'; _o['opis'] = f'WARUNEK {_b}|Pracuje: ' + galeria.SKLEPY[_g][1] + '.'; _o['dni'] = [t.replace('GALERIA praca', _g + ' praca') for t in _o['dni']]
+
 # każde auto z salonu ma jednego właściciela, więc żadne nie jeździ po mieście dwa razy
 WLASCICIELE = dict(nyxa='roadster_bx10009', krov='hypergt_bx10018', vexa='s2_spider_bx10008', danny='graphite_bx10014', patryk='grancoupe_bx10019', monika='r9_bx10021', kamil='metalik_bx10010', ewa='l8_bx10011', mateusz='storm_bx10016', gitara='titan_bx10015', victor='v77_bx10023', ordynator='k88_bx10024', salon1='vanta_bx10020', dyrektor='gt_bx10026', trener='b69_bx10022', prezes='hyper_bx10017', diana='s62_bx10025')
 for _o in OSOBY:
@@ -288,7 +296,7 @@ def dzien(t):
     return w
 
 # godziny otwarcia, te same co w BraxGodzinyMM.cs
-CZYNNE = dict(SALON=(9, 20), BIURO=(9, 18), BIURO_T12=(8.5, 13), BANK=(8, 18), GALERIA=(9, 21), MARINA=(10, 22), SILOWNIA=(6, 23), AKADEMIA=(8, 21), BOKS=(7, 21), KASYNO=(11, 26), PULS=(21.5, 29), PULS_BAR=(21.5, 29))
+CZYNNE = dict(SALON=(9, 20), BIURO=(9, 18), BIURO_T12=(8.5, 13), BANK=(8, 18), GALERIA=(9, 21), **{k: (9, 21) for k in galeria.SKLEPY}, MARINA=(10, 22), SILOWNIA=(6, 23), AKADEMIA=(8, 21), BOKS=(7, 21), KASYNO=(11, 26), PULS=(21.5, 29), PULS_BAR=(21.5, 29))
 WIECZOR = [('PULS tanczy', 22, 25), ('PROMENADA_S spacer', 19.75, 21.75), ('PULS_BAR piwo', 22, 24.5), ('PROMENADA_W spacer', 20, 22), ('BAR piwo', 20, 22.5), ('PROMENADA_Z spacer', 20.25, 22), ('PULS rozmawia', 22.25, 24.75)]
 
 def godziny():
@@ -361,7 +369,10 @@ def zageszczenie():
 
 def tekst():
     L = ['# PLAN DNIA MIASTA MISTRZÓW, zapisuje unity-tools/mistrzowie/windows/zycie/plan_dnia.py']
-    for n, (r, p, lekko, op) in MIEJSCA.items(): L.append(f"M|{n}|{r}|" + (p if isinstance(p, str) else ' '.join(f'{v:g}' for v in p)) + f"|{lekko}|{op}")
+    for k, (s, op) in galeria.SKLEPY.items(): L.append(f'P|{k}|{s}||{op}')
+    for n, (r, p, lekko, op) in MIEJSCA.items():
+        if r == 'praca': continue
+        L.append(f"M|{n}|{r}|" + (p if isinstance(p, str) else ' '.join(f'{v:g}' for v in p)) + f"|{lekko}|{op}")
     for o in OSOBY:
         L.append('O|' + '|'.join([o['id'], o['imie'], o['model'], o['trening'], o['plaza'], f"{o['wz']:.3f}", o['glos'], f"{o['ton']:.3f}", o['char'], o['rola'], o['dom'], o['auto'], o['chod'] or 'Chod1', o['opis'].split('|')[-1], o['opis'].split('|')[0].replace('WARUNEK ', '') if o['opis'].startswith('WARUNEK') else '']))
         for t in o['dni']: L.append('D|' + ';'.join(f"{h:g} {m} {a}" for h, m, a in dzien(t)))
