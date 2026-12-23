@@ -42,6 +42,8 @@ public sealed class BraxObozPoraDnia : MonoBehaviour
         {
             niebo=new Material(oryginalneNiebo){name="Obóz · pory dnia (runtime)"};
             if(niebo.HasProperty("_Exposure"))ekspozycja=niebo.GetFloat("_Exposure");
+            // Tylko obraz nieba: światło otoczenia zostaje policzone z pełnej panoramy.
+            if(niebo.HasProperty("_Miekko"))niebo.SetFloat("_Miekko",1f);
             RenderSettings.skybox=niebo;
         }
         zapis=GetComponentInParent<BraxObozProgress>();gotowe=true;

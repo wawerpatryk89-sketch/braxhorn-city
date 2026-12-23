@@ -221,6 +221,12 @@ for im in bpy.data.images:
     h,w=a.shape[:2]; pw=lambda x:2**round(math.log2(min(2048,x))); a=cv2.resize(a,(pw(w),pw(h)),interpolation=cv2.INTER_AREA); cv2.imwrite(B+'gra/obrazy/'+n,a) if n.endswith('.png') else cv2.imwrite(B+'gra/obrazy/'+n,a,[1,94])
 P=np.concatenate(P); N_=np.concatenate(N_); U=np.concatenate(U); FAM=np.concatenate(FAM); COL=np.concatenate(COL); EM=np.concatenate(EM); SM=np.concatenate(SM); KL=np.concatenate(KL); RO=np.concatenate(RO); OB=np.concatenate(OB)
 print(c,'trójkąty przed cięciem',len(P),'lamp',len(lampy),'pominięte',pomin,round(time.time()-t0),'s',flush=True)
+if c=='bieznia':   # nowa krawędź prostej jest dłuższa niż nawierzchnia z kodu gry: dołożone końce z tego samego tartanu
+    X=[(P,N_,U,FAM,COL,EM,SM,KL,RO,OB)]
+    for y0,y1 in ((-74.05,-72.48),(27.48,30.05)):
+        T_,nn_=skrzynka(np.float32([60.2,y0,0]),np.float32([66.2,y1,.0899])); m_=len(T_); ob.append('Koniec prostej'); pomin_=0
+        X.append((T_,np.repeat(nn_[:,None],3,1),T_[...,:2]*np.float32(K),np.full(m_,fi('tartan')),np.ones((m_,3,3),np.float32),np.zeros(m_),np.repeat(SM[:1]*0,m_,0),np.full(m_,2),np.full(m_,-1),np.full(m_,len(ob)-1)))
+    P,N_,U,FAM,COL,EM,SM,KL,RO,OB=[np.concatenate([np.asarray(z[i]).astype(X[0][i].dtype) for z in X]) for i in range(10)]
 lin=np.array([bool(re.match('Linie |Meta i starty',x)) for x in ob])[OB]   # farba na bieżni: osobny materiał przesunięty w głębi
 if lin.any(): FAM[lin]=fi('linia')
 # --- płachty jednostronne (chorągwie, zasłony, ręczniki): shader pokazuje tylko przód, więc przód ma być po stronie widza, a wolno wiszące mają dwie strony

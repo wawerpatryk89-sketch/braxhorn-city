@@ -26,6 +26,7 @@ public static class BraxObozPremium
     sealed class Cel { public Renderer r; public Vector3 s; public bool uzyty; }
 
     static readonly Dictionary<string, Material> materialy = new Dictionary<string, Material>();
+    static Material tartan;
     static float M(float[] a, int i) => a != null && a.Length > i ? a[i] : 0f;
     static Vector3 W(float[] a) => new Vector3(M(a, 0), M(a, 1), M(a, 2));
     static string Sciezka(Transform t) { string p = t.name; for (t = t.parent; t; t = t.parent) p = t.name + "/" + p; return p; }
@@ -35,12 +36,15 @@ public static class BraxObozPremium
         var stary = root.Find(Korzen); if (stary) Object.DestroyImmediate(stary.gameObject);
         var paczki = Directory.Exists(Folder) ? Directory.GetFiles(Folder, "*.bytes").OrderBy(x => x, StringComparer.Ordinal).ToArray() : new string[0];
         if (paczki.Length == 0) { Debug.LogWarning("OBOZ_PREMIUM brak paczek wyglądu"); return; }
-        Directory.CreateDirectory(Wynik); materialy.Clear();
+        Directory.CreateDirectory(Wynik); materialy.Clear(); var doUkryciaStare = new List<Renderer>();
+        // Napisy dawnej tablicy 100 m (61, −70): sama tablica stoi w nowym miejscu ze swoimi literami.
+        foreach (var t in root.GetComponentsInChildren<TextMesh>(true)) if (t.name == "Napis · BIEŻNIA" || t.name == "Napis · 100 M") doUkryciaStare.Add(t.GetComponent<Renderer>());
         var baza = new GameObject(Korzen).transform; baza.SetParent(root, false); baza.position = Vector3.zero; baza.rotation = Quaternion.identity;
         var s0 = root.lossyScale; baza.localScale = new Vector3(1f / s0.x, 1f / s0.y, 1f / s0.z);
         var spis = Spis(root, baza);
         var teksty = root.GetComponentsInChildren<TextMesh>(true).Where(t => t).ToArray();
-        var doUkrycia = new List<Renderer>();
+        tartan = root.GetComponentsInChildren<Renderer>(true).Where(r => r.name.StartsWith("Tartan — 100 m", StringComparison.Ordinal)).Select(r => r.sharedMaterial).FirstOrDefault();
+        var doUkrycia = new List<Renderer>(doUkryciaStare);
         int trojkaty = 0, renderery = 0, ukryte = 0, brak = 0, napisy = 0; var raport = new StringBuilder();
         foreach (var plik in paczki)
         {
@@ -176,15 +180,16 @@ public static class BraxObozPremium
         foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
         {
             if (schowane.Contains(r) || r.GetComponent<TextMesh>()) continue;
-            string p = Sciezka(r.transform); int d = p.IndexOf("/Domek ", StringComparison.Ordinal); bool slup = r.name == "Podparty słup z drewna";
-            if (!slup && (d < 0 || p.Contains("mural") || p.Contains("Kolekcja") || p.Contains("ręcznik") || p.Contains(Korzen))) continue;
+            string p = Sciezka(r.transform); int d = p.IndexOf("/Domek ", StringComparison.Ordinal); bool slup = r.name == "Podparty słup z drewna", plot = p.Contains("/Ogrodzenie całego obozu/") && r.name.EndsWith("Obóz / wood", StringComparison.Ordinal);
+            if (!slup && !plot && (d < 0 || p.Contains("mural") || p.Contains("Kolekcja") || p.Contains("ręcznik") || p.Contains(Korzen))) continue;
             Color b; string id;
             if (slup || r.name.Contains("bark_brown")) { b = new Color(.62f, .42f, .27f); id = "miod"; }
+            else if (plot) { b = new Color(.82f, .56f, .37f); id = "plot"; }
             else if (r.name == "Skrzydło drewniane") { b = new Color(.13f, .24f, .15f); id = "drzwi"; }
             else if (p.Contains("Futryna") && r.name.EndsWith("wood", StringComparison.Ordinal)) { b = new Color(.20f, .17f, .15f); id = "futryna"; }
             else if (r.name.EndsWith("Obóz / wood", StringComparison.Ordinal)) { b = new Color(.33f, .27f, .23f); id = "ciemna"; }
             else if (r.name.EndsWith("Obóz / metal", StringComparison.Ordinal)) { b = new Color(.20f, .23f, .22f); id = "antracyt"; }
-            else if (r.name.EndsWith("· floor", StringComparison.Ordinal) || r.name == "Stopień wejścia") { b = new Color(.55f, .44f, .35f); id = "ganek"; }
+            else if (r.name.EndsWith("· floor", StringComparison.Ordinal) || r.name == "Stopień wejścia") { b = new Color(.42f, .32f, .24f); id = "ganek"; }
             else continue;
             var m = r.sharedMaterials;
             for (int i = 0; i < m.Length; i++)
@@ -257,7 +262,8 @@ public static class BraxObozPremium
     static Material Material(string rodzina)
     {
         if (materialy.TryGetValue(rodzina, out var m)) return m;
-        if (rodzina == "tartan" || rodzina == "zwir") return materialy[rodzina] = null; // bieżnię buduje kod gry z materiałem właściciela
+        if (rodzina == "zwir") return materialy[rodzina] = null; // podbudowę buduje kod gry
+        if (rodzina == "tartan") return materialy[rodzina] = tartan; // dołożone końce prostej 100 m: ten sam materiał właściciela co bieżnia
         bool obraz = rodzina.StartsWith("grafika:", StringComparison.Ordinal), ogien = rodzina == "ogien";
         var sh = Shader.Find(ogien ? "Braxhorn/ObozOgien" : "Braxhorn/ObozPremium"); if (!sh) throw new InvalidOperationException("Brak shadera wyglądu obozu");
         string nazwa = obraz ? "obraz-" + Path.GetFileNameWithoutExtension(rodzina.Substring(8)) : rodzina;

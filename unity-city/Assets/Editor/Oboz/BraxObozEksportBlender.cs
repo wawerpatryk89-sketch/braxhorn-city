@@ -320,7 +320,7 @@ public static class BraxObozEksportBlender
     static void Spacer()
     {
         var go = new GameObject("Kamera wyglądu") { hideFlags = HideFlags.HideAndDontSave }; var cam = go.AddComponent<Camera>();
-        var rt = new RenderTexture(1280, 640, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; var px = new Texture2D(1280, 640, TextureFormat.RGB24, false);
+        var rt = new RenderTexture(1280, 640, 24, RenderTextureFormat.ARGB32) { antiAliasing = 2 }; var px = new Texture2D(1280, 640, TextureFormat.RGB24, false);
         var slonce = RenderSettings.sun; float jas = slonce ? slonce.intensity : 0f, amb = RenderSettings.ambientIntensity, odb = RenderSettings.reflectionIntensity; var mgla = RenderSettings.fogColor; var niebo = RenderSettings.skybox;
         int zm = Shader.PropertyToID("_ObozZmierzch"), wn = Shader.PropertyToID("_ObozWnetrza"); int nr = 0; var od = DateTime.UtcNow;
         // Zdjęcia robi edytor bez uruchomionej gry: ludzie stoją wtedy w pozie z modelu, więc na czas zdjęć są schowani. Lampy świecą
@@ -332,7 +332,7 @@ public static class BraxObozEksportBlender
         {
             foreach (var l in lampy)
             {
-                float moc = l.zmierzch && !wieczor ? 0f : 1f, d = Vector3.Distance(p, l.transform.position); bool blisko = moc > 0f && d < l.range; l.source.enabled = blisko;
+                float moc = wieczor ? 1f : 0f, d = Vector3.Distance(p, l.transform.position); bool blisko = moc > 0f && d < l.range; l.source.enabled = blisko;
                 if (blisko && l.mocNominalna > 0f) l.source.intensity = l.mocNominalna * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(l.range, l.range - 5f * s.k, d));
                 if (l.klosz) { l.klosz.GetPropertyBlock(blok, 2); blok.SetColor("_EmissionColor", new Color(1f, .78f, .51f) * (1.45f * moc)); l.klosz.SetPropertyBlock(blok, 2); }
             }
@@ -340,21 +340,27 @@ public static class BraxObozEksportBlender
         try
         {
             cam.nearClipPlane = .1f; cam.farClipPlane = 1600f; cam.clearFlags = CameraClearFlags.Skybox; cam.enabled = false; cam.targetTexture = rt; QualitySettings.shadowDistance = 45f; QualitySettings.shadows = ShadowQuality.All;
-            foreach (bool wieczor in new[] { false, true })
+            // Światła punktowe lamp są w programowym rendererze bardzo wolne (22 zdjęcia = 67 min), dlatego najpierw dzień i wieczór
+            // z samym światłem wypalonym, a na końcu wybrane kadry z zapalonymi lampami jak w grze.
+            string[] zLampami = { "s_domki", "s_oktagon", "s_plac", "s_stolowka", "s_ring", "s_hala", "s_ognisko", "s_brama" };
+            foreach (int przebieg in new[] { 0, 1, 2 })
             {
+                bool wieczor = przebieg > 0, zapal = przebieg == 2;
                 Shader.SetGlobalFloat(zm, wieczor ? 1f : 0f); Shader.SetGlobalFloat(wn, 1f);
-                if (wieczor)
+                if (!wieczor && niebo && niebo.HasProperty("_Miekko")) { var n = new Material(niebo); n.SetFloat("_Miekko", 1f); RenderSettings.skybox = n; }
+                if (przebieg == 1)
                 {
                     if (slonce) slonce.intensity = jas * .035f; RenderSettings.ambientIntensity = amb * .36f; RenderSettings.reflectionIntensity = odb * .32f; RenderSettings.fogColor = new Color(.025f, .035f, .07f);
-                    if (niebo) { var n = new Material(niebo); if (n.HasProperty("_Exposure")) n.SetFloat("_Exposure", n.GetFloat("_Exposure") * .035f); RenderSettings.skybox = n; }
+                    if (niebo) { var n = new Material(niebo); if (n.HasProperty("_Exposure")) n.SetFloat("_Exposure", n.GetFloat("_Exposure") * .035f); if (n.HasProperty("_Miekko")) n.SetFloat("_Miekko", 1f); RenderSettings.skybox = n; }
                     // Jak w grze: sonda nieba zostaje z dnia, a przygasa sama siła światła otoczenia.
                 }
-                foreach (var k in Kamery)
+                foreach (var k in zapal ? Kamery.Where(x => zLampami.Contains(x.n)).OrderBy(x => Array.IndexOf(zLampami, x.n)).ToArray() : Kamery)
                 {
-                    if (DateTime.UtcNow > termin.AddMinutes(-20) || (DateTime.UtcNow - od).TotalMinutes > 60) return;
+                    if (DateTime.UtcNow > termin.AddMinutes(-20) || (DateTime.UtcNow - od).TotalMinutes > 45) return; var start = DateTime.UtcNow;
                     cam.fieldOfView = k.kat * .72f; cam.transform.position = k.z * s.k; cam.transform.rotation = Quaternion.LookRotation(k.cel - k.z);
-                    Lampy(cam.transform.position, wieczor); cam.Render(); var a = RenderTexture.active; RenderTexture.active = rt; px.ReadPixels(new Rect(0, 0, 1280, 640), 0, 0); px.Apply(false); RenderTexture.active = a;
-                    string plik = "zdjecia/" + (wieczor ? "noc_" : "dzien_") + k.n + ".jpg"; File.WriteAllBytes(Path.Combine(Wyjscie, plik), px.EncodeToJPG(90)); nr++;
+                    if (zapal) Lampy(cam.transform.position, true); cam.Render(); var a = RenderTexture.active; RenderTexture.active = rt; px.ReadPixels(new Rect(0, 0, 1280, 640), 0, 0); px.Apply(false); RenderTexture.active = a;
+                    string plik = "zdjecia/" + (zapal ? "lampy_" : wieczor ? "noc_" : "dzien_") + k.n + ".jpg"; File.WriteAllBytes(Path.Combine(Wyjscie, plik), px.EncodeToJPG(90)); nr++;
+                    Debug.Log("OBOZ_BLENDER " + plik + " " + (DateTime.UtcNow - start).TotalSeconds.ToString("F1", CultureInfo.InvariantCulture) + " s");
                     s.zdjecia.Add(new Zdjecie { plik = plik, obiekt = k.n, kamera = V(k.z * s.k), cel = V(k.cel * s.k) });
                 }
             }

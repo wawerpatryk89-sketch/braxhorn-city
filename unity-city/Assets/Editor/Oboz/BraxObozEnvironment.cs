@@ -206,7 +206,8 @@ public static partial class BraxObozEnvironment
                 sourceWidth+"x"+sourceHeight+", oczekiwano 4096x2048");
         var panorama=AssetDatabase.LoadAssetAtPath<Texture2D>(source);
         if(!panorama)throw new InvalidOperationException("Nie wczytano panoramy HDR: "+source);
-        var shader=Shader.Find("Skybox/Panoramic");
+        var shader=Shader.Find("Braxhorn/ObozNiebo"); // ta sama panorama; gra zgina na nim przepalone biele
+        if(!shader)shader=Shader.Find("Skybox/Panoramic");
         if(!shader)throw new InvalidOperationException("Brak shadera HDR Skybox/Panoramic");
         var material=new Material(shader){name="Obóz — Montorfano HDR 360 oryginalne 4K"};
         material.SetTexture("_MainTex",panorama);

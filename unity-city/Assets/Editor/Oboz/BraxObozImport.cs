@@ -179,6 +179,13 @@ public sealed class BraxObozImport : AssetPostprocessor
             gymAtlas.format=TextureImporterFormat.ASTC_4x4;gymAtlas.compressionQuality=90;
             t.SetPlatformTextureSettings(gymAtlas);return;
         }
+        // Obrazy nowego wyglądu (chorągwie, maty, fartuchy ringów, dywany) to KOLOR. Bez tej gałęzi reguła po nazwie pliku
+        // dawała im dane liniowe i ciemna czerwień wychodziła w grze jasnoróżowa. Format Androida ustawia BraxObozPremium.
+        if(assetPath.StartsWith(Root+"OwnerAssets/Premium/",StringComparison.Ordinal))
+        {
+            t.textureShape=TextureImporterShape.Texture2D;t.textureType=TextureImporterType.Default;t.sRGBTexture=true;
+            t.mipmapEnabled=true;t.isReadable=false;return;
+        }
         bool ownerArtwork = assetPath.StartsWith(Root+"OwnerAssets/Murale/",StringComparison.Ordinal);
         bool ownerShelterMap = assetPath.StartsWith(Root+"OwnerAssets/Przystanek/",StringComparison.Ordinal);
         if(ownerArtwork||ownerShelterMap)

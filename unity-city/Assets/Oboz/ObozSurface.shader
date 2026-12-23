@@ -105,6 +105,8 @@ Shader "Braxhorn/ObozSurface"
    #else
    o.Albedo*=_Bejca.rgb;
    o.Metallic=tex2D(_MetallicTex,IN.uv_MainTex).r*_MetallicFactor;
+   // Drewno, kostka i tartan na dworze są matowe; połysk zostaje metalom.
+   o.Smoothness*=lerp(.45,1,o.Metallic);
    #if defined(OBOZ_PACKED_RA)
    o.Occlusion=packedRA.g;
    #else
