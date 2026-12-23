@@ -5,11 +5,12 @@ name: Miasto R1 — NOWE miasto z Blendera
   workflow_dispatch:
     inputs:
       tryb:
-        description: 'spis = odczyt plików Blendera; sciany = pomiar ścian i sufitów bloków. Bez Unity i bez APK'
+        description: 'spis = odczyt plików Blendera; sciany = pomiar ścian i sufitów bloków; paczki = nowe miasto dla telefonu. Bez Unity i bez APK'
         type: choice
         options:
         - spis
         - sciany
+        - paczki
         default: spis
       zestawy:
         description: 'JSON z listą paczek Blendera do odczytu'
@@ -66,3 +67,101 @@ jobs:
           "$RUNNER_TEMP/blender/blender" -b -Y --factory-startup "$plik" --python-exit-code 3 -P unity-tools/r1/spis.py 2>&1 | grep -aE '^S |Error|Traceback|line [0-9]' || { echo "S NIEODCZYTANY $(basename "$plik")"; blad=1; }
         done
         exit $blad
+
+  # Miasto z Blendera -> dane pośrednie. Każdy plik osobno, bo całe miasto naraz nie mieści się w pamięci maszyny.
+  blender:
+    if: inputs.tryb == 'paczki' && github.ref == 'refs/heads/claude/miasto-r1-nowe-20261223'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - {zestaw: ulice, plik: R1_Ulice_A}
+        - {zestaw: centrum, plik: R1_Centrum}
+        - {zestaw: centrum, plik: R1_Ulice_B}
+        - {zestaw: bydgoszcz, plik: R1_Bydgoszcz}
+        - {zestaw: bydgoszcz, plik: R1_Korekty}
+        - {zestaw: lokale, plik: R1_Lokale}
+        - {zestaw: lokale, plik: R1_Wnetrza}
+        - {zestaw: wyspa, plik: R1_Wyspa}
+        - {zestaw: wyspa, plik: R1_Nabrzeze}
+        - {zestaw: wyspa, plik: R1_sklepy}
+        - {zestaw: sportowa, plik: R1_BDG_Stadion}
+        - {zestaw: studio, plik: studio}
+    name: Blender ${{ matrix.plik }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        sparse-checkout: |
+          dev/source-assets/r1-blender
+          unity-tools
+          unity-city/Prywatne/braxhorn-sklep-walka-01
+        persist-credentials: false
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: ${{ runner.temp }}/blender.tar.xz
+        key: blender-4.3.2-linux-x64-4da1c956
+    - name: Blender 4.3.2
+      run: bash unity-tools/r1/blender.sh
+    - name: Otwórz oryginały kluczem projektu
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        sudo rm -rf /opt/ghc /usr/local/.ghcup /usr/share/swift "$ANDROID_HOME" /usr/share/dotnet
+        if [ "${{ matrix.zestaw }}" = studio ]; then opcje=(); else opcje=(--zestaw "${{ matrix.zestaw }}"); fi
+        python3 unity-tools/claude/r1_20261221/archiwum.py "${opcje[@]}" --odtworz "$RUNNER_TEMP/R1"
+    - name: Przenieś obiekty, materiały i tekstury
+      run: |
+        set -o pipefail
+        if [ "${{ matrix.zestaw }}" = studio ]; then we=(); dod=(--studio "$RUNNER_TEMP/R1"); else we=("$RUNNER_TEMP/R1/${{ matrix.plik }}.blend"); dod=(); fi
+        "$RUNNER_TEMP/blender/blender" -b -Y --factory-startup "${we[@]}" --python-exit-code 3 -P unity-tools/r1/eksport_a.py -- "$RUNNER_TEMP/a/${{ matrix.plik }}" "${dod[@]}" 2>&1 | grep -aE '^A |Error|Traceback|line [0-9]'
+    - name: Zaszyfruj dane pośrednie
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: tar -C "$RUNNER_TEMP/a" -cf - "${{ matrix.plik }}" | zstd -q -T0 -3 | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ -out "$RUNNER_TEMP/a.enc" && ls -la "$RUNNER_TEMP/a.enc"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: r1-a-${{ matrix.plik }}
+        path: ${{ runner.temp }}/a.enc
+        compression-level: 0
+        retention-days: 7
+        if-no-files-found: error
+  paczki:
+    needs: blender
+    if: inputs.tryb == 'paczki' && !cancelled() && needs.blender.result == 'success'
+    runs-on: ubuntu-latest
+    timeout-minutes: 300
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        sparse-checkout: unity-tools/r1
+        persist-credentials: false
+    - name: Miejsce i narzędzia
+      run: |
+        sudo rm -rf /opt/ghc /usr/local/.ghcup /usr/share/swift "$ANDROID_HOME" /usr/share/dotnet
+        sudo apt-get update -qq && sudo apt-get install -y -qq astcenc >/dev/null
+        python3 -m pip install --break-system-packages -q meshoptimizer==0.2.30a0 numpy opencv-python-headless
+        df -h /
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        pattern: r1-a-*
+        path: ${{ runner.temp }}/enc
+    - name: Złóż nowe miasto
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        set -euo pipefail
+        mkdir -p "$RUNNER_TEMP/a"
+        for f in "$RUNNER_TEMP"/enc/*/a.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KLUCZ -in "$f" | zstd -qd | tar -C "$RUNNER_TEMP/a" -xf -; rm "$f"; done
+        ls "$RUNNER_TEMP/a"; df -h / | tail -n 1
+        python3 unity-tools/r1/paczki.py "$RUNNER_TEMP/b" "$RUNNER_TEMP"/a/*
+    - name: Tekstury i pliki paczek
+      run: python3 unity-tools/r1/pakuj.py "$RUNNER_TEMP/b" "$RUNNER_TEMP/paczki" /usr/bin/astcenc
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: miasto-r1-nowe-paczki
+        path: ${{ runner.temp }}/paczki/*.paczka
+        compression-level: 0
+        retention-days: 14
+        if-no-files-found: error
