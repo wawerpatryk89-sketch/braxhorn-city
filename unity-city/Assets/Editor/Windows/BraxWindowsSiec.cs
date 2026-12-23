@@ -36,7 +36,7 @@ public static class BraxWindowsSiec
             foreach (float z in Z) foreach (float a in new[] { -12.6f, 12.6f }) for (int j = 0; j + 1 < X.Length; j++) { float l = X[j + 1] - X[j] - 44f; int n = Mathf.Max(1, Mathf.RoundToInt(l / 24f)); for (int i = 0; i <= n; i++) Dodaj(X[j] + 22f + l * i / n, .2f, z + a, 3.5f, 7f); }
             int naUlicach = w.Count;
             // reszta miasta: tam, gdzie w pobliżu nie ma jeszcze węzła
-            var lo = zakres.min / K; var hi = zakres.max / K; foreach (float y in new[] { .2f, 1.7f, 3.6f, -1.6f }) for (float z = lo.z + 7f; z < hi.z; z += 14f) for (float x = lo.x + 7f; x < hi.x; x += 14f) if (!Obok(new Vector3(x, y, z) * K, 13f * K).Any(q => Mathf.Abs(w[q].y - y * K) < 2f * K)) Dodaj(x, y, z, 6f, 9f);
+            var lo = zakres.min / K; var hi = zakres.max / K; foreach (float y in new[] { .2f, 1.7f, 3.6f, -1.6f, 5.6f, 7.8f, 10f, 12.2f, 14.4f }) for (float z = lo.z + 7f; z < hi.z; z += 14f) for (float x = lo.x + 7f; x < hi.x; x += 14f) if ((y < 5f || z > 940f || x > 1140f) && !Obok(new Vector3(x, y, z) * K, 13f * K).Any(q => Mathf.Abs(w[q].y - y * K) < 2f * K)) Dodaj(x, y, z, 6f, 9f);
             if (w.Count < 50) throw new InvalidDataException("sieć dróg: węzłów tylko " + w.Count);
 
             // połączenia: najbliżsi sąsiedzi, bez nadmiarowych boków trójkątów

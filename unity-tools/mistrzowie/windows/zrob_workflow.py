@@ -181,7 +181,7 @@ calosc['with'] = dict(calosc['with'], **{'sparse-checkout': ''.join(w + '\n' for
     '/unity-city/Prywatne/braxhorn-windows-*/'] + ['/unity-city/Assets/**/*.%s%s' % (e, m) for e in KOD for m in ('', '.meta')])})
 proba = unity('Proba', '14g')
 proba.pop('if', None)
-proba.pop('timeout-minutes', None)
+proba['timeout-minutes'] = 45        # zawieszenie nie trzyma maszyny; zrobione do tej pory zdjęcia i tak trafiają do raportu
 proba['with'].update(unityVersion=re.search(r'ubuntu-([0-9a-f.]+)-windows', OBRAZ)[1], buildMethod='BraxWindowsProba.Uruchom')
 jobs['win-proba'] = przerob({'runs-on': 'ubuntu-22.04', 'timeout-minutes': 90, 'steps': [
     krok('mm-world', 'Set up Python'), calosc, krok('mm-world', 'Prepare runner disk'),

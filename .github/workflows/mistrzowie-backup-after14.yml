@@ -2717,6 +2717,7 @@ jobs:
         df -h /
     - name: Unity · Proba
       id: unity_build
+      timeout-minutes: 45
       uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
       env:
         UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
