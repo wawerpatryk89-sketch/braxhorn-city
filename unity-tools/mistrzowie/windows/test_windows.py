@@ -138,6 +138,7 @@ class Reszta(unittest.TestCase):
             k = f'unity-city/Prywatne/braxhorn-windows-{p}-20261222/'
             self.assertIn(k + 'manifest.json', w_git)
             self.assertIn(k + 'part-000.cms', w_git)
+        self.assertIn('unity-city/Prywatne/braxhorn-windows-obsada-galerii-20261223/manifest.json', w_git)
         for f in w_git:
             if f.startswith('unity-city/Assets/') and not f.endswith('.meta'):
                 self.assertIn(f + '.meta', w_git)

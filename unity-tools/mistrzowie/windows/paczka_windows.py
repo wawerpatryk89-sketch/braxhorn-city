@@ -41,8 +41,8 @@ def spakuj(nazwa, katalog, cel):
         (pack / f).write_bytes(dane)
     spis = {cel.rstrip('/') + '/' + p.relative_to(katalog).as_posix(): sha256(p) for p in pliki}
     with tempfile.TemporaryDirectory() as tmp:
-        tar = Path(tmp) / 't.tar.gz'
-        with tarfile.open(tar, 'w:gz', compresslevel=1) as t:
+        tar = Path(tmp) / 't.tar.xz'        # rozpakowanie samo rozpoznaje gz i xz; xz oszczędza czwartą część miejsca w repozytorium
+        with tarfile.open(tar, 'w:xz', preset=3) as t:
             for p, rel in zip(pliki, spis):
                 i = t.gettarinfo(p, rel)
                 i.uid = i.gid = i.mtime = 0
@@ -60,7 +60,7 @@ def spakuj(nazwa, katalog, cel):
                 n = f'part-{len(czesci):03d}.cms'
                 (pack / n).write_bytes(b)
                 czesci.append(dict(name=n, size=len(b), sha256=hashlib.sha256(b).hexdigest()))
-        opis = dict(source='wersja Windows, ' + nazwa, format='tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts', files=spis, parts=czesci, tarSha256=sha256(tar))
+        opis = dict(source='wersja Windows, ' + nazwa, format='tar.xz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts', files=spis, parts=czesci, tarSha256=sha256(tar))
     (pack / 'manifest.json').write_text(json.dumps(opis, ensure_ascii=False, indent=1) + '\n', encoding='utf-8')
     print('BRAX_WINDOWS_PACZKA', nazwa, 'plików', len(spis), 'części', len(czesci), 'MB', round(sum(c['size'] for c in czesci) / 1e6, 1))
 
