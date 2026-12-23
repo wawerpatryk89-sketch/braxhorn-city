@@ -92,7 +92,7 @@ public static partial class BraxChampionsD2
         var pl=new V2Siatka();var kr=new V2Siatka();var sw=new V2Siatka();var cz=new V2Siatka();
         foreach(float g in new[]{-1f,1f})
         {
-            float B0(float t)=>mid+g*hw*V2Brzeg(t,L,ph+(g>0f?0f:2.1f));
+            float B0(float t)=>mid+g*hw*V2Brzeg(t,L*Mathf.Min(1f,4.6f/hw),ph+(g>0f?0f:2.1f));   // szeroki otwór (kino) ma dłuższe, spokojniejsze fale
             void Pas(V2Siatka s,Func<int,(Vector3 a,Vector3 b,Vector3 n)> f){for(int i=0;i<=n;i++){var q=f(i);s.Pas(q.a,q.b,q.n,i==0);}}
             float T_(int i){float q=(float)i/n;return .5f-.5f*Mathf.Cos(q*Mathf.PI);}float A(int i)=>a0+L*T_(i);
             Pas(pl,i=>(P(A(i),g<0f?b0:b1,yc),P(A(i),B0(T_(i)),yc),Vector3.down));Pas(kr,i=>(P(A(i),B0(T_(i)),yc),P(A(i),B0(T_(i)),yc+.09f),-nb*g));
