@@ -185,7 +185,7 @@ class Machines(unittest.TestCase):
             m.edit(self.project,m.COLLECT)
         m.edit(self.project,m.COLLECT,back=True)
         self.assertEqual(read(),fixed)
-        for stage in m.STAGES:
+        for stage in [x for x in m.STAGES if x!='world']:        # the world has edits and a test of its own
             m.collect(self.project,stage,install=True)
             here=stage in ('city','city2','city3','city4','player')
             self.assertEqual((self.project/m.COLLECT_MARK).is_file(),here,stage)
@@ -196,6 +196,33 @@ class Machines(unittest.TestCase):
         m.edit(self.project,m.COLLECT)                    # without its mark: never saved as it is
         with self.assertRaisesRegex(RuntimeError,'must not be saved'):
             m.collect(self.project,'city3',install=False)
+
+    def test_world_checks_whole_objects_without_the_camera_blockers(self):
+        # The world stage works on the scripts after ci_czesc2.patch, so its edits are tried on exactly those.
+        paths={p for p,_,_ in m.FIXES+m.COLLECT_WORLD+m.FIXES_WORLD}
+        scripts=ROOT/'unity-city/Assets/Editor/Mistrzowie'
+        with tempfile.TemporaryDirectory() as tmp:
+            tmp=Path(tmp); project=tmp/'unity-city'
+            shutil.copytree(scripts,project/'Assets/Editor/Mistrzowie')
+            subprocess.run(['git','init','-q',str(tmp)],check=True)
+            subprocess.run(['git','-C',str(tmp),'apply',str(ROOT/'unity-tools/mistrzowie/ci_czesc2.patch')],check=True)
+            editor.patch(project/'Assets/Editor/Mistrzowie')
+            m.edit(project,m.FIXES)
+            before={p:(project/p).read_bytes() for p in paths}
+            m.collect(project,'world',install=True)
+            inside=(project/m.CITY_EDITOR).read_text(encoding='utf-8-sig')
+            split=inside.split('static void SplitIntoAreas(Report report)')[1]
+            self.assertLess(split.index('BezBlokadKamery(SceneManager.GetActiveScene(),SprawdzPrzeniesienie);'),split.index('BraxMontazMM.Koniec();'))
+            self.assertLess(split.index('BraxMontazMM.Koniec();'),split.index('BraxChampionsPodzial.Podziel('))
+            m.collect(project,'world',install=False)
+            after={p:(project/p).read_bytes() for p in paths}
+            self.assertEqual({p for p in paths if before[p]!=after[p]},{m.CITY_EDITOR,m.TEXTURE_EDITOR})
+            self.assertIn('t.textureShape = TextureImporterShape.Texture2D;',after[m.TEXTURE_EDITOR].decode())
+            self.assertIn('var inspected = TrzymanePrzezSkrypty(scene);',after[m.TEXTURE_EDITOR].decode())
+            m.collect(project,'world',install=True); m.collect(project,'world',install=False)
+            self.assertEqual(after,{p:(project/p).read_bytes() for p in paths})
+        # The blockers are recognised by the name and the layer that BraxChampionsCameraShell gives them.
+        self.assertIn('const string Label="MM | kamera | stropy i ściany";',(scripts/'BraxChampionsCameraShell.cs').read_text(encoding='utf-8-sig'))
 
     def test_a_city_that_fails_its_last_check_is_saved_before_the_build_stops(self):
         path=self.project/'mistrzowie-postep.json'

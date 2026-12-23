@@ -20,6 +20,11 @@ from pathlib import Path
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
 import ci_machines as cm  # noqa: E402
 
+# 23.12.2026: z poprawek etapu „świat” bierzemy blokady kamery (próbka 51236250560 w Unity: Akademia MMA 168 kolizji z blokadami, 166 bez nich, wieże całe).
+# Podmiana obrazów z .glb zmienia jeszcze nazwy materiałów (ten sam przebieg), więc na Windows czeka, aż przejdzie próbkę. Obrazy zostają jak dotąd.
+cm.FIXES_WORLD = [r for r in cm.FIXES_WORLD if r[0] != cm.TEXTURE_EDITOR]
+cm.require(len(cm.FIXES_WORLD) == 1, 'bad world fixes')
+
 MIASTO = ('import', 'city', 'city2', 'city3', 'city4', 'player', 'shadows', 'grass', 'world')
 # numer montażu: nowy numer w USTAWIENIA.txt = budynki wstawiane od nowa na zapisanym mieście
 NASZ = 'winmiasto' + (os.environ.get('BRAX_MONTAZ') or '1')

@@ -842,13 +842,85 @@ COLLECT = [
 ]
 
 
+# World stage only: these texts exist after ci_czesc2.patch, and the check meets the camera blockers for the first time here.
+TEXTURE_EDITOR = Path('Assets/Editor/Mistrzowie/BraxChampionsTeksturyGlb.cs')
+FIXES_WORLD = [
+    # #140: BraxChampionsCameraShell (end of the shadows) hangs a collider under every wall and ceiling. The check counts the
+    # parts and colliders of whole objects, so the academy (166) and the V10 towers looked broken with nothing missing.
+    (CITY_EDITOR, '''    static void SplitIntoAreas(Report report)
+    {
+        SprawdzPrzeniesienie(SceneManager.GetActiveScene());
+''', '''    // Blokady kamery dochodzą po cieniach. Na czas sprawdzenia stoją osobno, potem wracają na to samo miejsce.
+    internal static int BezBlokadKamery(Scene scene, Action<Scene> sprawdz)
+    {
+        var schowek=new GameObject("blokady kamery na czas sprawdzenia").transform;
+        var blokady=scene.GetRootGameObjects().SelectMany(g=>g.GetComponentsInChildren<MeshCollider>(true))
+            .Where(c=>c.gameObject.layer==BraxChampionsCameraGuard.Layer && c.name=="MM | kamera | stropy i ściany")
+            .Select(c=>(t:c.transform,rodzic:c.transform.parent,nr:c.transform.GetSiblingIndex())).ToArray();
+        try
+        {
+            foreach(var b in blokady)b.t.SetParent(schowek,false);
+            sprawdz(scene);
+        }
+        finally
+        {
+            foreach(var b in blokady){b.t.SetParent(b.rodzic,false);b.t.SetSiblingIndex(b.nr);}
+            UnityEngine.Object.DestroyImmediate(schowek.gameObject);
+        }
+        Debug.Log("MM_CAMERA sprawdzenie bez blokad kamery "+blokady.Length);
+        return blokady.Length;
+    }
+
+    static void SplitIntoAreas(Report report)
+    {
+        BezBlokadKamery(SceneManager.GetActiveScene(),SprawdzPrzeniesienie);
+'''),
+    # A .meta with the GUID alone imports as a cubemap, so not one image was ever swapped: 11 in #125, 296 (1.8 GB) in #140.
+    (TEXTURE_EDITOR, '''        t.textureType = TextureImporterType.Default;
+''', '''        t.textureType = TextureImporterType.Default;
+        t.textureShape = TextureImporterShape.Texture2D;
+'''),
+    # Lamps, the boxing timer, paints: a script that holds a material changes it in the game through that reference.
+    (TEXTURE_EDITOR, '''    /// <summary>Swaps the uncompressed .glb textures of the scene's renderers for compressed copies and saves the scene.
+''', '''    static HashSet<Material> TrzymanePrzezSkrypty(Scene scene)
+    {
+        var res = new HashSet<Material>();
+        foreach (var c in scene.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<MonoBehaviour>(true)))
+        {
+            if (!c) continue;
+            using var so = new SerializedObject(c);
+            var it = so.GetIterator(); bool wejdz = true;
+            while (it.Next(wejdz))
+            {
+                wejdz = true;
+                if (it.propertyType == SerializedPropertyType.String) { wejdz = false; continue; }
+                if (it.isArray && it.arraySize > 0)
+                {
+                    var e = it.GetArrayElementAtIndex(0).propertyType;
+                    if (e != SerializedPropertyType.ObjectReference && e != SerializedPropertyType.Generic && e != SerializedPropertyType.ManagedReference) { wejdz = false; continue; }
+                }
+                if (it.propertyType == SerializedPropertyType.ObjectReference && it.type.Contains("Material>") && it.objectReferenceValue is Material m) res.Add(m);
+            }
+        }
+        return res;
+    }
+
+    /// <summary>Swaps the uncompressed .glb textures of the scene's renderers for compressed copies and saves the scene.
+'''),
+    (TEXTURE_EDITOR, '''        var inspected = new HashSet<Material>();
+''', '''        var inspected = TrzymanePrzezSkrypty(scene);
+        Debug.Log("BRAX_GLB_TEXTURES materials held by scripts, left as they are: " + inspected.Count);
+'''),
+]
+
+
 def edit(project, rules, back=False):
     for path in dict.fromkeys(p for p, _, _ in rules):
         file = project/path
         text = file.read_bytes().decode('utf-8')
         eol = '\r\n' if '\r\n' in text else '\n'
         pairs = [(a.replace('\n', eol), b.replace('\n', eol)) for p, a, b in rules if p == path]
-        if rules is FIXES and all(text.count(b) == 1 for _, b in pairs):
+        if rules in (FIXES, FIXES_WORLD) and all(text.count(b) == 1 for _, b in pairs):
             print('BRAX_MM_EDIT already fixed', path.name, flush=True)
             continue
         for a, b in ([(b, a) for a, b in reversed(pairs)] if back else pairs):
@@ -858,20 +930,27 @@ def edit(project, rules, back=False):
         print('BRAX_MM_EDIT', 'out' if back else 'in', path.name, len(pairs), flush=True)
 
 
+COLLECT_WORLD = COLLECT+[
+    (CITY_EDITOR, '''        BezBlokadKamery(SceneManager.GetActiveScene(),SprawdzPrzeniesienie);
+''', '''        BezBlokadKamery(SceneManager.GetActiveScene(),SprawdzPrzeniesienie);
+        BraxMontazMM.Koniec();
+'''),
+]
 COLLECT_MARK = 'mm-zbieranie.txt'          # not among inputs(): it can never travel with a save
 
 
 def collect(project, stage, install):
-    if not (stage.startswith('city') or stage == 'player'):
+    if not (stage.startswith('city') or stage in ('player', 'world')):
         return
+    fixes, rules = (FIXES_WORLD, COLLECT_WORLD) if stage == 'world' else (FIXES, COLLECT)
     mark = project/COLLECT_MARK
     if install:
-        edit(project, FIXES)
-        edit(project, COLLECT)
+        edit(project, fixes)
+        edit(project, rules)
         mark.write_text(stage)
         return
     if mark.is_file():
-        edit(project, COLLECT, back=True)
+        edit(project, rules, back=True)
         mark.unlink()
     script = project/MONTAZ_EDITOR
     require(not script.is_file() or b'BRAX_MM_BLAD' not in script.read_bytes(), 'collecting scripts must not be saved')
