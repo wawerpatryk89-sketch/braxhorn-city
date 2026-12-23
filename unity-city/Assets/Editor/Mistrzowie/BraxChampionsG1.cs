@@ -129,6 +129,7 @@ public static partial class BraxChampionsD2
             G1Circulation();Flush("G1 interior | escalators, lifts, stairs");
             G1Cinema();Flush("G1 kino | lobby, reception, halls");
             G1Home();G1GoodsIn();Flush("G1 dostawy | rampa rozładunkowa, korytarz, magazyn");
+            if(G1V2){V2DuzeSale();Flush("G1 V2 | SPORT ARENA, market, hol kina, toalety");Debug.Log("G1_V2 mebli w sklepach="+V2Mebli);}
             Debug.Log("G1_GALERIA bays="+G1Bays+" accessible="+G1AccessibleBays+" shops="+G1Shops+" cinemaHalls="+G1Halls+" cinemaSeats="+G1CinemaSeats+" escalators="+G1Escalators+
                       " doors="+Doors+" colliders="+Colliders+" signs="+Signs+" trees="+Trees+" lamps="+Lamps+" benches="+Benches+" seats="+Seats+" lifts="+Lifts+" screens="+Screens);
             return 1;
@@ -332,6 +333,7 @@ public static partial class BraxChampionsD2
             BedG1(x-3f,x+3f,z-3f,z+3f);Tree(x,z,WalkY+.10f);
             StationBench(new Vector3(x,WalkY,z-4.2f),new Vector3(0,0,-1),4,"ławka placu G1 "+x.ToString("0"));
         }
+        if(G1V2)V2Plac();
         // front walk: planters with flowers between the entrances, bike racks by the side entrances, bollards
         var fl=Group(root,"G1 kwiaty (Poly Haven)");
         foreach(float x in new[]{-50f,-40f,-30f,30f,40f,50f})BraxChampionsPromenadeFurniture.Planter(m,cols,fl,x,G1HD+5.5f,x<0?"flower_empodium":"flower_gazania");

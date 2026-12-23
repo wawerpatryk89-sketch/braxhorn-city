@@ -76,7 +76,7 @@ public static partial class BraxChampionsD2
 
     static void G1Interior()
     {
-        ShopMaterials();
+        ShopMaterials();if(G1V2)V2MaterialyWnetrza();
         G1UnitPlan();
         G1Floors();
         foreach(var u in g1Units)ShopUnit(u);
@@ -88,6 +88,7 @@ public static partial class BraxChampionsD2
         G1Ceilings();Flush("G1 interior | ceilings, lights");
         G1Galleries();Flush("G1 interior | galleries, bridges, balustrades");
         G1MallFurniture();
+        if(G1V2){Flush("G1 interior | mall furniture");V2Pasaze();Flush("G1 V2 | wyspy z zielenią, owale, obręcze, zieleń galerii");V2Restauracje();Flush("G1 V2 | strefa restauracyjna");V2Zaplecze();Flush("G1 V2 | zaplecze i magazyn");V2Kino();Flush("G1 V2 | hol kina");}
     }
 
     // ---- floors: the malls' large porcelain field with dark bands along the shop fronts (strips, never stacked), the
@@ -204,6 +205,7 @@ public static partial class BraxChampionsD2
             ShopFront(u,u.face2,false,a,b);
         }
         ShopFitOut(u,ix0,ix1,iz0,iz1,y,fac);
+        if(G1V2)V2Sklep(u,ix0,ix1,iz0,iz1,y);
         G1Shops++;
     }
     // a shop front on side f of the unit over t0..t1: toughened glass panes (max 2.4) between slim black mullions to 4.0,
@@ -239,13 +241,14 @@ public static partial class BraxChampionsD2
         FrontBox(frame,f0+e-.05f,f0+e-.02f,y+.002f,y+4.0f,.0f,.16f);FrontBox(frame,f1-e+.02f,f1-e+.05f,y+.002f,y+4.0f,.0f,.16f);   // 1 cm inside the unit's line (no face shared with the linings)
         float yaw=f=='S'?180f:f=='N'?0f:f=='E'?90f:-90f;
         if(door)SlidingGlassDoor("G1 "+u.name+" drzwi",Fp(fc,y,.18f),yaw,dw,2.6f);
-        FrontBox(gDark,f0+.012f,f1-.012f,y+4.08f,ym,.0f,.16f);
+        FrontBox(G1V2?V2Portal(u.trade).lico:gDark,f0+.012f,f1-.012f,y+4.08f,ym,.0f,.16f);
         var lm=new BraxChampionsMeshBatch();
         float cap=Mathf.Min(.46f,(ym-y-4.08f)*.62f);                                  // large, lit (owner 19:29: każdy szyld czytelny)
         var bp=Fp(fc,y+4.08f+((ym-y-4.08f)-cap)*.5f,-.002f);
         BraxChampionsLetters3D.Text(lm,u.trade=="pharmacy"?Inside(S("g1_pharmacy_green_lit",new Color(.2f,.85f,.4f),.3f,0f,new Color(.25f,1.0f,.45f)),.9f):gLetterFace,gLetterSide,u.name,bp,yaw,cap,.06f,.12f,f1-f0-1.2f);
         BraxChampionsLetters3D.Build(lm,root,"G1 szyld "+u.name+(door?"":" (narożnik)"));Signs++;
         FrontBox(led,f0+.3f,f1-.3f,y+4.10f,y+4.13f,-.02f,.0f);
+        if(G1V2)V2Ramka(u,FrontBox,f0,f1,y,ym);
     }
     // a light café chair for the malls (the station's chair at a quarter of the triangles: rounded pads with one bevel
     // step, 6-sided tubes): bent black steel, cognac leather seat and back; a BraxSeat
@@ -597,6 +600,7 @@ public static partial class BraxChampionsD2
         foreach(float bx in new[]{-15f,-5f,5f,15f})foreach(float bz in new[]{-50f,-40f,-30f})foreach(float dx in new[]{-2.5f,2.5f})foreach(float dz in new[]{-2.5f,2.5f})
         {
             float x=bx+dx,z=bz+dz;
+            if(V2BezStolika(x,z))continue;
             if(Mathf.Abs(x)<3f&&z<-46f)continue;                                          // the south entrance's windbreak
             CafeTable(x,y,z);t++;
             for(int k=0;k<4;k++){float a=k*90f+45f;var d=new Vector3(Mathf.Sin(a*Mathf.Deg2Rad),0,Mathf.Cos(a*Mathf.Deg2Rad));G1Chair(new Vector3(x,y,z)+d*.78f,-d);}
@@ -716,14 +720,14 @@ public static partial class BraxChampionsD2
         foreach(int l in new[]{0,1})
         {
             float y=LevelY(l);
-            foreach(float x in new[]{-35f,-25f,25f,35f})
+            if(!G1V2)foreach(float x in new[]{-35f,-25f,25f,35f})
             {
                 StationBench(new Vector3(x,y,(G1NorthMallZ0+G1NorthMallZ1)*.5f-.45f),Vector3.back,4,"ławka pasaż G1",2,true);
                 StationBench(new Vector3(x,y,(G1SouthMallZ0+G1SouthMallZ1)*.5f+.45f),Vector3.forward,4,"ławka pasaż G1",2,true);
             }
-            foreach(float x in new[]{-41f,-31f,31f,41f})foreach(float z in new[]{(G1NorthMallZ0+G1NorthMallZ1)*.5f+1.4f,(G1SouthMallZ0+G1SouthMallZ1)*.5f-1.4f})
+            if(!G1V2)foreach(float x in new[]{-41f,-31f,31f,41f})foreach(float z in new[]{(G1NorthMallZ0+G1NorthMallZ1)*.5f+1.4f,(G1SouthMallZ0+G1SouthMallZ1)*.5f-1.4f})
                 Prop(root,"ArenaLobby/potted_plant_01/potted_plant_01_1k.gltf",new Vector3(x,y,z),x*13f+z,.3f);
-            foreach(float x in new[]{-28f,28f}){Bin(x,y,(G1NorthMallZ0+G1NorthMallZ1)*.5f);Bin(x,y,(G1SouthMallZ0+G1SouthMallZ1)*.5f);}
+            if(!G1V2)foreach(float x in new[]{-28f,28f}){Bin(x,y,(G1NorthMallZ0+G1NorthMallZ1)*.5f);Bin(x,y,(G1SouthMallZ0+G1SouthMallZ1)*.5f);}
         }
         // (my audit 16.11, owner 08:59 "co jest do wykończenia": 12 m wide malls with four benches and knee-high pots - from
         // the hall a bare stone runway) seating islands on the ground floor's malls between the atrium and the bench groups:

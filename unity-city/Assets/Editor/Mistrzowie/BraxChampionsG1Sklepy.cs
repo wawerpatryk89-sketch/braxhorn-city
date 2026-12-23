@@ -587,6 +587,7 @@ public static partial class BraxChampionsD2
     {
         int sl=name.IndexOf('/');if(sl>0){pack=name.Substring(0,sl);name=name.Substring(sl+1);}   // "pack/name" = a model from another pack
         if(Odrzucony(pack,name))return false;
+        V2Zajete(local.x-.18f,local.x+.18f,local.y,local.y+1f,local.z-.18f,local.z+.18f);
         if(!BraxMiastoAssety.Jest(pack))return false;
         var src=BraxMiastoAssety.Model(pack,name);if(!src)return false;
         var w=root.rotation*faceLocal;float yaw=Mathf.Atan2(w.x,w.z)*Mathf.Rad2Deg;
