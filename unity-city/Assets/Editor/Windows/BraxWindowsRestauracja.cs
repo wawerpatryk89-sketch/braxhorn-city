@@ -143,8 +143,9 @@ public static class BraxWindowsRestauracja
         var v = new Vector3[k.wierz.Length / 3]; for (int i = 0; i < v.Length; i++) v[i] = new Vector3(k.wierz[i * 3], k.wierz[i * 3 + 1], k.wierz[i * 3 + 2]);
         var m = new Mesh { name = "Restauracja podłogi i schody", vertices = v, triangles = k.troj }; m.RecalculateNormals(); m.RecalculateBounds(); AssetDatabase.CreateAsset(m, Kat() + "Podlogi.asset");
         var po = new GameObject("Podłogi i schody").transform; po.SetParent(root, false); po.gameObject.AddComponent<MeshCollider>().sharedMesh = m;
-        int wGore = 0; for (int i = 0; i < k.troj.Length; i += 3) if (Vector3.Cross(v[k.troj[i + 1]] - v[k.troj[i]], v[k.troj[i + 2]] - v[k.troj[i]]).y > 0f) wGore++;
-        if (wGore < k.troj.Length / 3 * .45f) throw new InvalidDataException("Restauracja: podłogi odwrócone (" + wGore + " z " + k.troj.Length / 3 + ")");
+        // strona liczona polem: siatka ma też spody i boki stopni, więc liczba trójkątów nic nie mówi (podłogi 2628 m² w górę, spody 11 m²)
+        float gora = 0f, dol = 0f; for (int i = 0; i < k.troj.Length; i += 3) { float y = Vector3.Cross(v[k.troj[i + 1]] - v[k.troj[i]], v[k.troj[i + 2]] - v[k.troj[i]]).y * .5f; if (y > 0f) gora += y; else dol -= y; }
+        if (gora < dol * 4f) throw new InvalidDataException("Restauracja: podłogi odwrócone (w górę " + gora.ToString("F0") + " m², w dół " + dol.ToString("F0") + " m²)");
         if (k.pudla.Length < 300) throw new InvalidDataException("Restauracja: za mało kolizji");
     }
 
