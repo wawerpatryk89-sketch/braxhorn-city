@@ -29,7 +29,7 @@ using W = BraxWnetrzaKit;
 // Rooms are FINISHED (oak floors, painted walls, white ceilings with downlights,
 // marble bathrooms, doors with walnut casings, marble corridors and stairs, lift)
 // and EMPTY: no furniture, no kitchen units, no sanitary fittings (owner).
-public static class BraxChampionsApartments
+public static partial class BraxChampionsApartments
 {
     static float K => BraxClaudeOsiedle.K;
     public const float GroundStorey=4.20f, Storey=3.15f, Slab=.30f, Ffl0=.30f, SiteY=.16f, PlotBaseY=-.25f;
@@ -535,6 +535,11 @@ public static class BraxChampionsApartments
         var c=new BraxKatalog.Ctx{m=kat,root=inside,cols=inside,unit=1f,water=null,inst=inside,seat=(p,f,l)=>W.Siedzisko(p,f,l+" "+number,BraxKatalog.Lezy(l))};
         var toU=new Vector3(dirU,0,0);var toLiving=-toU;
         int hsh=number.GetHashCode()&0x7fffffff,pic=hsh%4;
+        // mieszkanie gracza: każdy mebel osobno, żeby kupiony w salonie mógł stanąć w miejsce starego (BraxMojDom)
+        bool moje=plotId==MojBudynek&&number==MojNumer;
+        if(moje)MojDom(X,dirU,s,lu,uB2,w,zfL,zGlass,zs,zc,yF);
+        else
+        {
         // living: the media wall on the walnut partition, the sofa facing it, a coffee table, a rug, a reading lamp
         float zTV=(zfL+zs)*.5f,xw=X(lu)-dirU*(Partition*.5f+.012f);
         BraxKatalog.MediaUnit(c,new Vector3(xw,yF,zTV)+toLiving*.44f,toLiving,2.0f,BraxKatalog.Walnut,65f,pic,"APT "+number+" szafka RTV");
@@ -550,6 +555,7 @@ public static class BraxChampionsApartments
         float zB=(zGlass+zs)*.5f;
         BraxKatalog.Bed(c,new Vector3(X(lu+Partition*.5f+.02f+2.20f),yF+.012f,zB),toU,1.6f,"łóżko");
         BraxKatalog.Bed(c,new Vector3(X(uB2+Partition*.5f+.02f+2.20f),yF+.012f,zB),toU,1.6f,"łóżko");
+        }
         // the bathroom: the wall-hung WC on the far wall, the vanity on the corridor-side wall
         BraxKatalog.WcPan(c,new Vector3(X(w)-dirU*(Partition*.5f+.02f),yF,zm-s*.55f),toLiving);
         BraxKatalog.Place(c,"umywalka 0.8 dąb",cc=>BraxKatalog.Vanity(cc,Vector3.zero,Vector3.forward,.8f,BraxKatalog.Oak,"umywalka"),new Vector3(X(uHall+1.1f),yF,zc-s*.02f),new Vector3(0,0,-s),null);

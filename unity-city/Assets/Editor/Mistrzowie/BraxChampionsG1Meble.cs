@@ -327,6 +327,7 @@ public static partial class BraxChampionsD2
         HomeMaterials();
         float x0=G1EastX0+.15f,x1=G1HW-.3f,z0=-38.0f,z1=10f,y=G1F0;
         float wz0=-12.6f,wz1=-7.4f,wx=81.0f;                                   // the side entrance's windbreak (street door x 85)
+        bool nowy=V2SaMeble;if(nowy){hMarbleFloor=vMarmur;hWallWhite=vSalonSciana();}
         // ---- floor: herringbone oak parquet; the windbreak in the malls' stone; the walls lined; the ceiling slats
         void Fl(Material mat,float a,float b,float c0,float c1){if(b-a>.01f&&c1-c0>.01f)B(mat,a,b,WalkY,y,c0,c1,true);}
         Fl(hMarbleFloor,x0,wx,z0,9.94f);Fl(hMarbleFloor,wx,x1,z0,wz0);Fl(hMarbleFloor,wx,x1,wz1,9.94f);   // owner 19:32: "podłoga może być"Fl(gMallBand,wx,x1,wz0,wz1);
@@ -335,9 +336,11 @@ public static partial class BraxChampionsD2
         B(hWallWhite,x0,x0+.06f,y,G1Ceil0,-35.06f,G1SouthMallZ0);B(hWallWhite,x0,x0+.06f,y,G1Ceil0,G1SouthMallZ1,9.94f);
         B(hWallWhite,x0+.06f,x1,y,G1Ceil0,9.94f,10f);
         // a black ceiling with black tracks and spotlights over the room settings (a showroom, not a wood box)
-        Q(gCinemaDark,new Vector3(x0+.06f,G1Ceil0,z0),new Vector3(x1,G1Ceil0,z0),new Vector3(x1,G1Ceil0,9.94f),new Vector3(x0+.06f,G1Ceil0,9.94f),Vector3.down);
+        if(nowy)V2SalonSufit(x0+.06f,x1,z0,9.94f,y);
+        else Q(gCinemaDark,new Vector3(x0+.06f,G1Ceil0,z0),new Vector3(x1,G1Ceil0,z0),new Vector3(x1,G1Ceil0,9.94f),new Vector3(x0+.06f,G1Ceil0,9.94f),Vector3.down);
         foreach(float zt in new[]{-31.5f,-28.0f,-19.0f,-12.5f,-1.5f,2.0f})
         {
+            if(nowy&&zt<-6f&&zt>-24f)continue;
             B(frame,x0+1.0f,x1-1.0f,G1Ceil0-.05f,G1Ceil0,zt-.025f,zt+.025f);
             for(float x=x0+2.0f;x<x1-1.5f;x+=2.2f)
             {
@@ -364,6 +367,7 @@ public static partial class BraxChampionsD2
         // marble table on a walnut pedestal, an arc lamp over it, a side table, a rug, a plant, a sideboard with vases
         Room("S1 salon (sofa narożna boucle)",()=>
         {
+            if(nowy){V2SalonS1(y);return;}
             B(gCinemaDark,55.45f,64.55f,y+.10f,y+2.90f,-34.93f,-34.918f);
             for(float x=55.5f;x<64.45f;x+=.14f)B(walnut,x,x+.06f,y+.12f,y+2.88f,-34.918f,-34.888f);
             HRug(new Vector3(60f,y,-31.4f),4.2f,3.0f,hRugGrey);
@@ -380,6 +384,7 @@ public static partial class BraxChampionsD2
         // walnut sideboard with lamps and vases
         Room("S2 jadalnia (stół dębowy, 8 krzeseł)",()=>
         {
+            if(V2SaMeble){V2SalonS2(y);return;}
             HRug(new Vector3(70f,y,-30.9f),4.0f,3.0f,hRugBeige);
             var tc=new Vector3(70f,y+.012f,-30.4f);
             HDiningTable(tc,N,2.4f,1.0f,hOakSolid,hOakSolid);
@@ -394,6 +399,7 @@ public static partial class BraxChampionsD2
         // velvet bench at the foot, a rug, a plant by the window
         Room("S3 sypialnia (łóżko 180, zagłówek welurowy)",()=>
         {
+            if(nowy){V2SalonS3(y);return;}
             for(int i=0;i<8;i++){float x=76.0f+i*1.05f;RB(hLinen,x,x+1.0f,y+.6f,y+2.7f,-34.93f,-34.89f,.012f,false,2);}
             HRug(new Vector3(79.5f,y,-31.6f),3.4f,2.6f,hRugGrey);
             HBed(new Vector3(79.5f,y+.012f,-32.75f),N,1.8f,hVelvetGreen,hWoolGrey,hTaupe,walnut,"łóżko BRAXHORN HOME");
@@ -406,6 +412,7 @@ public static partial class BraxChampionsD2
         var books=BraxSklepyTowar.Korzen(g1Goods,"G1 BRAXHORN HOME");
         Room("N1 salon (sofa skórzana koniak)",()=>
         {
+            if(V2SaMeble){V2SalonN1(y,books);return;}
             HRug(new Vector3(60f,y,1.6f),4.0f,3.0f,hRugBeige);
             HSofa(new Vector3(60f,y+.012f,3.92f),Sth,2.5f,hCognac,hWoolGrey,walnut,"sofa skórzana");
             foreach(float x in new[]{58.9f,61.1f})HSofa(new Vector3(x,y+.012f,1.6f),N,.92f,hWoolGrey,hVelvetRust,walnut,"fotel",0f,1,.17f);
@@ -418,6 +425,7 @@ public static partial class BraxChampionsD2
         // corner (rust velvet armchair, lamp, side table)
         Room("N2 gabinet (biurko, fotel biurowy, biblioteka)",()=>
         {
+            if(nowy){V2SalonN2(y,books);return;}
             B(gWallPanels,65.4f,74.6f,y+.02f,y+2.95f,4.89f,4.93f);
             HRug(new Vector3(69.4f,y,1.4f),3.2f,2.4f,hRugGrey);
             HBookcase(new Vector3(69.4f,y,4.89f-.36f),Sth,4.4f,2.6f,walnut,books);
@@ -433,6 +441,7 @@ public static partial class BraxChampionsD2
         // N3 bedroom: a queen bed with a linen headboard, bedside tables and lamps, a wool bench, a rug, plants
         Room("N3 sypialnia (łóżko 160, len)",()=>
         {
+            if(nowy){V2SalonN3(y);return;}
             for(float x=75.6f;x<84.2f;x+=.14f)B(gOak,x,x+.06f,y+.12f,y+2.88f,4.90f,4.93f);
             HRug(new Vector3(79.8f,y,2.4f),3.2f,2.6f,hRugBeige);
             HBed(new Vector3(79.8f,y+.012f,2.75f),Sth,1.6f,hLinen,hLinen,hWoolCharcoal,gOak,"łóżko");
@@ -443,6 +452,7 @@ public static partial class BraxChampionsD2
         // the armchair collection: a walnut podium (12 cm) between the column lines, eight armchairs facing the aisle
         Room("kolekcja foteli",()=>
         {
+            if(nowy){V2SalonFotele(y);return;}
             RB(granite,56.2f,73.8f,y,y+.12f,-12.7f,-11.1f,.02f,true,2);B(ledWarm,56.4f,73.6f,y+.02f,y+.035f,-12.712f,-12.70f);   // dark granite, an LED line along its front
             Material[] fab={hBoucle,hWoolGrey,hVelvetGreen,hCognac,hLinen,hWoolCharcoal,gLeatherBlack,hVelvetRust};
             Material[] acc={hVelvetRust,hBoucle,hLinen,hWoolGrey,hVelvetGreen,hBoucle,hCognac,hLinen};
@@ -458,6 +468,7 @@ public static partial class BraxChampionsD2
             RB(walnut,50.8f,54.4f,y+.08f,y+1.02f,-31.3f,-30.6f,.03f,true,2);RB(gStoneTop,50.75f,54.45f,y+1.02f,y+1.06f,-31.35f,-30.55f,.012f,false,2);
             Goods("BRAXHORN HOME | kasa",()=>BraxKatalog.Monitor(Kat(),new Vector3(53.6f,y+1.06f,-30.95f),N,0,24f));
             HTableLamp(new Vector3(51.3f,y+1.06f,-30.95f),.40f,gStoneTop);
+            if(nowy){V2DonicaSalon(new Vector3(48.0f,y,-26.4f),15);V2SalonBohater(y);return;}
             HCoffeeRound(new Vector3(51.0f,y,-4.0f),.80f,.75f,walnut,walnut);
             HTableLamp(new Vector3(50.7f,y+.75f,-4.2f),.50f,gStoneTop);HTableLamp(new Vector3(51.4f,y+.75f,-3.7f),.36f,walnut);HVase(new Vector3(51.3f,y+.75f,-4.45f),.30f,gStoneTop);
             for(int i=0;i<7;i++){float a=i*51.4f*Mathf.Deg2Rad,r=i==0?0f:.55f;HPendant(new Vector3(51.0f+Mathf.Sin(a)*r,y+2.2f+(i%3)*.28f,-4.0f+Mathf.Cos(a)*r),.13f+(i%2)*.04f,G1Ceil0-.065f);}
@@ -474,11 +485,11 @@ public static partial class BraxChampionsD2
         });
         Room("K1 kuchnia orzech z wyspą",()=>
         {
-            BraxKatalog.Materials();var k=Kat();
-            BraxKatalog.Kitchen(k,new Vector3(57.0f,y,-21.4f),Vector3.right,Vector3.forward,new[]{"slupek","lodowka","szuflady","zlew","zmywarka","szuflady","piekarnik","szuflady"},BraxKatalog.Walnut,BraxKatalog.BlackMatt,BraxKatalog.Stone,"BRAXHORN HOME kuchnia orzech");
+            BraxKatalog.Materials();var k=Kat();var front=nowy?vBiel:BraxKatalog.Walnut;
+            BraxKatalog.Kitchen(k,new Vector3(57.0f,y,-21.4f),Vector3.right,Vector3.forward,new[]{"slupek","lodowka","szuflady","zlew","zmywarka","szuflady","piekarnik","szuflady"},front,BraxKatalog.BlackMatt,BraxKatalog.Stone,"BRAXHORN HOME kuchnia orzech");
             // the island (drawers to the kitchen, a stone top with an overhang for three bar stools on the other side)
-            BraxKatalog.Kitchen(k,new Vector3(60.0f,y,-19.0f),Vector3.left,Vector3.back,new[]{"szuflady","drzwi","drzwi","szuflady"},BraxKatalog.Walnut,BraxKatalog.BlackMatt,BraxKatalog.Stone,"BRAXHORN HOME wyspa",false);
-            RB(BraxKatalog.Walnut,57.6f,60.0f,y+.10f,y+.87f,-19.0f,-18.98f,.004f,false,1);
+            BraxKatalog.Kitchen(k,new Vector3(60.0f,y,-19.0f),Vector3.left,Vector3.back,new[]{"szuflady","drzwi","drzwi","szuflady"},front,BraxKatalog.BlackMatt,BraxKatalog.Stone,"BRAXHORN HOME wyspa",false);
+            RB(front,57.6f,60.0f,y+.10f,y+.87f,-19.0f,-18.98f,.004f,false,1);
             RB(BraxKatalog.Stone,57.6f,60.0f,y+.87f,y+.91f,-19.0f,-18.68f,.006f,false,2);
             foreach(float x in new[]{58.0f,58.8f,59.6f})BarStool(new Vector3(x,y,-18.35f),Vector3.back);
             foreach(float x in new[]{58.2f,59.4f})HPendant(new Vector3(x,y+2.0f,-19.3f),.15f,G1Ceil0-.065f);
@@ -494,40 +505,46 @@ public static partial class BraxChampionsD2
         Room("szafy i komody",()=>
         {
             BraxKatalog.Materials();var k=Kat();
+            if(!V2Mebel("SZAFA_NERO",new Vector3(65.3f,y,-21.4f+.33f),Vector3.forward,new Vector4(-1.4f,1.4f,-.31f,.33f),new Vector2(1.72f,.42f)))
+            {
             BraxKatalog.Wardrobe(k,new Vector3(64.2f,y,-21.4f+.60f+.022f),Vector3.forward,2.0f,BraxKatalog.Oak,BraxKatalog.Oak,2.30f,"BRAXHORN HOME szafa dąb 200");
             BraxKatalog.Wardrobe(k,new Vector3(66.8f,y,-21.4f+.60f+.022f),Vector3.forward,1.5f,BraxKatalog.Walnut,BraxKatalog.Walnut,2.30f,"BRAXHORN HOME szafa orzech 150");
-            BraxKatalog.Dresser(k,new Vector3(69.0f,y,-21.4f+.45f),Vector3.forward,1.6f,3,2,BraxKatalog.Walnut,BraxKatalog.BlackMatt,true,.82f,false,"BRAXHORN HOME komoda orzech");
+            }
+            BraxKatalog.Dresser(k,new Vector3(69.0f,y,-21.4f+.45f),Vector3.forward,1.6f,3,2,nowy?BraxKatalog.Graphite:BraxKatalog.Walnut,BraxKatalog.BlackMatt,true,.82f,false,"BRAXHORN HOME komoda orzech");
             G1Mirror("BRAXHORN HOME lustro nad komodą",new Vector3(69.0f,y+1.62f,-21.4f),Vector3.forward,1.0f,.80f);
             HTableLamp(new Vector3(68.5f,y+.82f,-21.2f),.40f,gStoneTop);HVase(new Vector3(69.6f,y+.82f,-21.2f),.30f,gStoneTop);
-            BraxKatalog.Dresser(k,new Vector3(71.0f,y,-21.4f+.45f),Vector3.forward,1.2f,4,1,BraxKatalog.Oak,BraxKatalog.Chrome,false,1.15f,true,"BRAXHORN HOME komoda dąb");
+            BraxKatalog.Dresser(k,new Vector3(71.0f,y,-21.4f+.45f),Vector3.forward,1.2f,4,1,nowy?BraxKatalog.BlackMatt:BraxKatalog.Oak,BraxKatalog.Chrome,false,1.15f,true,"BRAXHORN HOME komoda dąb");
             BraxKatalog.Dresser(k,new Vector3(73.0f,y,-21.4f+.45f),Vector3.forward,1.4f,2,3,BraxKatalog.Graphite,BraxKatalog.Steel,true,.75f,true,"BRAXHORN HOME komoda grafit");
-            HRug(new Vector3(68.5f,y,-18.6f),3.0f,2.0f,hRugBeige);
-            HBench(new Vector3(68.5f,y+.012f,-18.2f),Vector3.forward,1.4f,hVelvetGreen,"pufa przy szafach");
+            HRug(new Vector3(68.5f,y,-18.6f),3.0f,2.0f,nowy?hRugGrey:hRugBeige);
+            HBench(new Vector3(68.5f,y+.012f,-18.2f),Vector3.forward,1.4f,nowy?hWoolCharcoal:hVelvetGreen,"pufa przy szafach");
         });
         Room("łazienki",()=>
         {
             BraxKatalog.Materials();var k=Kat();if(!wcTile)WcMaterials();
             B(wcTile,62.8f,74.4f,y,y+2.40f,-21.614f,-21.6f);                      // a 14 mm tiled panel on the wall's south face
-            BraxKatalog.Vanity(k,new Vector3(64.2f,y,-21.614f),Vector3.back,1.0f,BraxKatalog.Oak,"BRAXHORN HOME umywalka dąb");
-            BraxKatalog.Vanity(k,new Vector3(66.4f,y,-21.614f),Vector3.back,1.2f,BraxKatalog.Walnut,"BRAXHORN HOME umywalka orzech");
+            BraxKatalog.Vanity(k,new Vector3(64.2f,y,-21.614f),Vector3.back,1.0f,nowy?vBiel:BraxKatalog.Oak,"BRAXHORN HOME umywalka dąb");
+            BraxKatalog.Vanity(k,new Vector3(66.4f,y,-21.614f),Vector3.back,1.2f,nowy?BraxKatalog.Graphite:BraxKatalog.Walnut,"BRAXHORN HOME umywalka orzech");
             foreach(var (x,w) in new[]{(64.2f,.8f),(66.4f,1.0f)})G1Mirror("BRAXHORN HOME łazienka "+x.ToString("0.0"),new Vector3(x,y+1.56f,-21.614f),Vector3.back,w,.78f);   // live mirrors
             WcPanReal(new Vector3(68.6f,y,-21.614f),Vector3.back);
             m.Tube(chrome,new Vector3(70.0f,y+1.1f,-21.68f),new Vector3(70.7f,y+1.1f,-21.68f),.012f,10);   // a towel rail with a towel
             foreach(float x in new[]{70.0f,70.7f})m.Tube(chrome,new Vector3(x,y+1.1f,-21.614f),new Vector3(x,y+1.1f,-21.68f),.008f,8);
             RB(hLinen,70.08f,70.62f,y+.62f,y+1.088f,-21.695f,-21.665f,.010f,false,2);                    // the towel hangs over the rail:
             m.Cylinder(hLinen,new Vector3(70.08f,y+1.1f,-21.68f),.021f,.54f,14,Quaternion.Euler(0,0,-90),true,true);   // its fold round the bar
-            BraxKatalog.Dresser(k,new Vector3(72.4f,y,-21.614f-.45f),Vector3.back,1.6f,2,2,BraxKatalog.Oak,BraxKatalog.BlackMatt,true,.62f,true,"BRAXHORN HOME szafka łazienkowa");
-            HPlant(new Vector3(73.8f,y,-22.4f),25f,1);
+            BraxKatalog.Dresser(k,new Vector3(72.4f,y,-21.614f-.45f),Vector3.back,1.6f,2,2,nowy?vBiel:BraxKatalog.Oak,BraxKatalog.BlackMatt,true,.62f,true,"BRAXHORN HOME szafka łazienkowa");
+            if(nowy)V2DonicaSalon(new Vector3(73.8f,y,-22.4f),125);else HPlant(new Vector3(73.8f,y,-22.4f),25f,1);
         });
         Room("RTV (telewizory BRAXHORN)",()=>
         {
             BraxKatalog.Materials();var k=Kat();
-            BraxKatalog.MediaUnit(k,new Vector3(x0+.06f+.44f,y,-11.4f),Vector3.right,2.0f,walnut,65f,0,"BRAXHORN HOME RTV orzech");
+            if(V2Mebel("SZAFKA_VISTA",new Vector3(x0+.06f+.25f,y,-11.4f),Vector3.right,new Vector4(-1.31f,1.31f,-.23f,.23f),new Vector2(-1.55f,.30f)))G1Tv(new Vector3(x0+.06f+.25f,y+.479f,-11.4f),Vector3.right,65f,0,true,"SOBCZAK MEBLE telewizor",null);
+            else BraxKatalog.MediaUnit(k,new Vector3(x0+.06f+.44f,y,-11.4f),Vector3.right,2.0f,walnut,65f,0,"BRAXHORN HOME RTV orzech");
             BraxKatalog.MediaUnit(k,new Vector3(x0+.06f+.44f,y,-8.4f),Vector3.right,2.0f,BraxKatalog.Graphite,55f,1,"BRAXHORN HOME RTV grafit");
+            if(nowy){V2Mebel("SOFA_DUBAI_BIALA",new Vector3(52.7f,y+.012f,-9.9f),Vector3.left,new Vector4(-1.67f,1.72f,-.55f,1.37f),new Vector2(-2.05f,.55f));HCoffeeRect(new Vector3(50.0f,y+.012f,-10.6f),Vector3.left,1.0f,.6f,.36f,gStoneTop,gCinemaDark);HRug(new Vector3(50.6f,y,-9.9f),2.8f,4.2f,hRugGrey);return;}
             HSofa(new Vector3(51.8f,y+.012f,-9.9f),Vector3.left,2.4f,hWoolGrey,hVelvetGreen,walnut,"sofa RTV");
             HCoffeeRect(new Vector3(50.3f,y+.012f,-9.9f),Vector3.left,1.1f,.6f,.38f,walnut,gOak);
             HRug(new Vector3(50.4f,y,-9.9f),2.4f,3.2f,hRugGrey);
         });
+        V2SalonKoniec();
         BraxSklepyTowar.Zakoncz(books,"G1 BRAXHORN HOME");
         var lm=new BraxChampionsMeshBatch();
         BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"SOBCZAK MEBLE",new Vector3(53.05f,y+2.22f,-34.90f+.004f),0f,.27f,.06f,.12f,3.35f);   // clear of the column at x 50.9

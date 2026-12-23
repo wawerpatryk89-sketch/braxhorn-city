@@ -129,7 +129,7 @@ public static partial class BraxChampionsD2
             G1Interior();Flush("G1 interior | malls, shops, food court, services");
             G1Circulation();Flush("G1 interior | escalators, lifts, stairs");
             G1Cinema();Flush("G1 kino | lobby, reception, halls");
-            if(G1V2)V2OddajDrewno();          // w salonie meblowym meble zostają z drewna
+            if(G1V2&&!V2SaMeble)V2OddajDrewno();          // stary salon meblowy zostaje z drewna, nowy jest w stylu galerii
             G1Home();G1GoodsIn();Flush("G1 dostawy | rampa rozładunkowa, korytarz, magazyn");
             if(G1V2){V2DuzeSale();Flush("G1 V2 | SPORT ARENA, market, hol kina, toalety");Debug.Log("G1_V2 mebli w sklepach="+V2Mebli);}
             Debug.Log("G1_GALERIA bays="+G1Bays+" accessible="+G1AccessibleBays+" shops="+G1Shops+" cinemaHalls="+G1Halls+" cinemaSeats="+G1CinemaSeats+" escalators="+G1Escalators+

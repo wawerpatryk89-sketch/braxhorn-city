@@ -245,12 +245,12 @@ public static partial class BraxChampionsD2
             Luk(vBiel,-.34f,z-g*.06f,-.02f,z-g*.06f,st=>Vector3.back*g);Luk(led,-.20f,z+g*.556f,-.13f,z+g*.556f,st=>Vector3.forward*g);Luk(led,-.347f,z+g*.20f,-.347f,z+g*.28f,N);
         }
         {
-            float dl=z1-z0;int kz=G1Bogata?110:56,ns=G1Bogata?12:6;
+            float dl=z1-z0;int kz=G1Bogata?110:56,ns=G1Bogata?30:10;
             foreach(float g in new[]{-1f,1f})
             {
                 // otwór zamyka się 1,9 m przed końcem łuku (właściciel 03:25: „prześwit u góry”)
                 float Br(float t)=>90f+g*68f*V2Brzeg(Mathf.Clamp01((t*dl-1.9f)/(dl-3.8f)),dl*.36f,g>0f?.6f:3.1f);float Z(int i)=>i==0?z0:i==kz?z1:z0+1.9f+(dl-3.8f)*(.5f-.5f*Mathf.Cos(Mathf.PI*(i-1f)/(kz-2f)));float Tt(int i)=>(Z(i)-z0)/dl;var pl=new V2Siatka();
-                for(int q=0;q<ns;q++)for(int i=0;i<=kz;i++){float e=g<0f?a0:a1,b=Br(Tt(i)),s0=Mathf.Lerp(e,b,(float)q/ns),s1=Mathf.Lerp(e,b,(q+1f)/ns);pl.Pas(E(s0,-.42f)+Vector3.forward*Z(i),E(s1,-.42f)+Vector3.forward*Z(i),N(s0),i==0);}
+                for(int q=0;q<ns;q++)for(int i=0;i<=kz;i++){float e=g<0f?a0:a1,b=Br(Tt(i)),s0=Mathf.Lerp(e,b,(float)q/ns),s1=Mathf.Lerp(e,b,(q+1f)/ns);pl.Pas(E(s0,-.42f)+Vector3.forward*Z(i),E(s1,-.42f)+Vector3.forward*Z(i),N(s0),i==0);pl.n[pl.n.Count-1]=N(s1);}
                 pl.Do(vBiel);var kr=new V2Siatka();var sw=new V2Siatka();var cz=new V2Siatka();
                 for(int i=0;i<=kz;i++){float b=Br(Tt(i)),st=b*Mathf.Deg2Rad;var no=new Vector3(-Mathf.Sin(st),-Mathf.Cos(st)*.8f,0f)*-g;var f=Vector3.forward*Z(i);kr.Pas(E(b,-.42f)+f,E(b,-.30f)+f,no,i==0);sw.Pas(E(b,-.30f)+f,E(b+g*.4f,-.25f)+f,no,i==0);cz.Pas(E(b+g*.4f,-.25f)+f,E(b+g*1.2f,-.01f)+f,no,i==0);}
                 kr.Do(vBiel);sw.Do(ledWarm);cz.Do(gCinemaDark);
@@ -296,22 +296,23 @@ public static partial class BraxChampionsD2
             else foreach(float s in new[]{-1f,1f})Pole(Mathf.Min(s*G1VoidX,s*(G1MallX-.6f)),Mathf.Max(s*G1VoidX,s*(G1MallX-.6f)),G1SouthMallZ1,G1NorthMallZ0,y);}
     }
 
+    static void V2KrataPole(Material bl,float x0,float x1,float z0,float z1,float y)
+    {
+        const float g=.055f,s=3.2f;float yy=y+.012f;
+        foreach(float k in new[]{-1f,1f})      // proste x*k+z=c przycięte do pola
+        {
+            float c0=Mathf.Min(k*x0,k*x1)+z0,c1=Mathf.Max(k*x0,k*x1)+z1;
+            for(float c=Mathf.Ceil(c0/s)*s;c<c1;c+=s)
+            {
+                float xa=Mathf.Max(x0,k>0f?c-z1:z0-c),xb=Mathf.Min(x1,k>0f?c-z0:z1-c);if(xb-xa<.15f)continue;var A=new Vector3(xa,yy,c-k*xa);var B_=new Vector3(xb,yy,c-k*xb);var w=new Vector3(k,0f,1f).normalized*g;Q(bl,A-w,B_-w,B_+w,A+w,Vector3.up);
+            }
+        }
+        foreach(var (a,b,c,d) in new[]{(x0,x1,z0,z0+.16f),(x0,x1,z1-.16f,z1),(x0,x0+.16f,z0,z1),(x1-.16f,x1,z0,z1)})Flat(bl,a,b,c,d,yy+.002f);
+    }
     static void V2Krata()
     {
-        var bl=Inlay(vBiel);const float g=.055f,s=3.2f;
-        void Pole(float x0,float x1,float z0,float z1,float y)
-        {
-            float yy=y+.012f;
-            foreach(float k in new[]{-1f,1f})      // proste x*k+z=c przycięte do pola
-            {
-                float c0=Mathf.Min(k*x0,k*x1)+z0,c1=Mathf.Max(k*x0,k*x1)+z1;
-                for(float c=Mathf.Ceil(c0/s)*s;c<c1;c+=s)
-                {
-                    float xa=Mathf.Max(x0,k>0f?c-z1:z0-c),xb=Mathf.Min(x1,k>0f?c-z0:z1-c);if(xb-xa<.15f)continue;var A=new Vector3(xa,yy,c-k*xa);var B_=new Vector3(xb,yy,c-k*xb);var w=new Vector3(k,0f,1f).normalized*g;Q(bl,A-w,B_-w,B_+w,A+w,Vector3.up);
-                }
-            }
-            foreach(var (a,b,c,d) in new[]{(x0,x1,z0,z0+.16f),(x0,x1,z1-.16f,z1),(x0,x0+.16f,z0,z1),(x1-.16f,x1,z0,z1)})Flat(bl,a,b,c,d,yy+.002f);
-        }
+        var bl=Inlay(vBiel);
+        void Pole(float x0,float x1,float z0,float z1,float y)=>V2KrataPole(bl,x0,x1,z0,z1,y);
         foreach(int l in new[]{0,1})
         {
             float y=LevelY(l);foreach(float s2 in new[]{-1f,1f}){float a=Mathf.Min(s2*(l==0?13f:21f),s2*46f),b=Mathf.Max(s2*(l==0?13f:21f),s2*46f);Pole(a,b,G1NorthMallZ0+1.6f,G1NorthMallZ1-1.6f,y);Pole(l==0?a:Mathf.Min(s2*27f,s2*46f),l==0?b:Mathf.Max(s2*27f,s2*46f),G1SouthMallZ0+1.6f,G1SouthMallZ1-1.6f,y);}

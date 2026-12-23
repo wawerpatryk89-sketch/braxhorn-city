@@ -626,7 +626,7 @@ public static partial class BraxKatalog
     }
 
     // ---------------------------------------------------------------- SZAFKA RTV (a low media unit) + the TV and a soundbar
-    public static void MediaUnit(Ctx c, Vector3 p, Vector3 f, float width, Material body, float tvInches, int picture, string label = "szafka RTV")
+    public static void MediaUnit(Ctx c, Vector3 p, Vector3 f, float width, Material body, float tvInches, int picture, string label = "szafka RTV", bool tv = true)
     {
         Materials(); var k = new Fr(p, f); const float D = .42f, H = .50f;
         foreach (float a in new[] { -width * .5f + .06f, width * .5f - .06f }) foreach (float dd in new[] { -D + .05f, -.05f }) c.m.Cylinder(BlackMatt, k.P(a, 0f, dd), .012f, .12f, 10, Quaternion.identity, true, true);
@@ -648,7 +648,7 @@ public static partial class BraxKatalog
         float sb = Mathf.Min(width - .2f, tvInches * .0254f * .70f);
         RB(c, Fabric, k, -sb * .5f, sb * .5f, H, H + .065f, -.14f, -.04f, .025f, 3);
         RB(c, BlackMatt, k, -sb * .5f - .002f, sb * .5f + .002f, H + .060f, H + .068f, -.142f, -.038f, .004f, 1);
-        Tv(c, k.P(0f, H, -.25f), f, tvInches, picture, true, label + " telewizor");
+        if (tv) Tv(c, k.P(0f, H, -.25f), f, tvInches, picture, true, label + " telewizor");
         Col(c, k, -width * .5f, width * .5f, 0f, H, -D, 0f, label);
     }
 
