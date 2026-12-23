@@ -10,6 +10,10 @@ name: Miasto R1 — NOWE miasto z Blendera
         options:
         - spis
         default: spis
+      zestawy:
+        description: 'JSON z listą paczek Blendera do odczytu'
+        type: string
+        default: '["bydgoszcz","centrum","lokale","sportowa","ulice","warsztat","wyspa","kontrola","studio"]'
 permissions:
   contents: read
 concurrency:
@@ -23,7 +27,7 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        zestaw: [bydgoszcz, centrum, lokale, sportowa, ulice, warsztat, wyspa, kontrola, studio]
+        zestaw: ${{ fromJSON(inputs.zestawy) }}
     name: spis ${{ matrix.zestaw }}
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
@@ -33,6 +37,11 @@ jobs:
           unity-tools
           unity-city/Prywatne/braxhorn-sklep-walka-01
         persist-credentials: false
+    - name: Blender z pamięci CI (serwer blender.org odrzuca wiele pobrań naraz)
+      uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: ${{ runner.temp }}/blender.tar.xz
+        key: blender-4.3.2-linux-x64-4da1c956
     - name: Blender 4.3.2
       run: bash unity-tools/r1/blender.sh
     - name: Otwórz oryginały kluczem projektu
