@@ -537,7 +537,7 @@ public static partial class BraxChampionsApartments
         int hsh=number.GetHashCode()&0x7fffffff,pic=hsh%4;
         // mieszkanie gracza: każdy mebel osobno, żeby kupiony w salonie mógł stanąć w miejsce starego (BraxMojDom)
         bool moje=plotId==MojBudynek&&number==MojNumer;
-        if(moje)MojDom(X,dirU,s,lu,uB2,w,zfL,zGlass,zs,zc,yF);
+        if(moje)MojDom(X,dirU,s,lu,uB2,uHall,w,zfL,zGlass,zs,zc,yF);
         else
         {
         // living: the media wall on the walnut partition, the sofa facing it, a coffee table, a rug, a reading lamp
@@ -557,8 +557,8 @@ public static partial class BraxChampionsApartments
         BraxKatalog.Bed(c,new Vector3(X(uB2+Partition*.5f+.02f+2.20f),yF+.012f,zB),toU,1.6f,"łóżko");
         }
         // the bathroom: the wall-hung WC on the far wall, the vanity on the corridor-side wall
-        BraxKatalog.WcPan(c,new Vector3(X(w)-dirU*(Partition*.5f+.02f),yF,zm-s*.55f),toLiving);
-        BraxKatalog.Place(c,"umywalka 0.8 dąb",cc=>BraxKatalog.Vanity(cc,Vector3.zero,Vector3.forward,.8f,BraxKatalog.Oak,"umywalka"),new Vector3(X(uHall+1.1f),yF,zc-s*.02f),new Vector3(0,0,-s),null);
+        BraxKatalog.WcPan(c,new Vector3(X(w)-dirU*(Partition*.5f+.02f),yF,moje?zc-s*.52f:zm-s*.55f),toLiving);
+        if(!moje)BraxKatalog.Place(c,"umywalka 0.8 dąb",cc=>BraxKatalog.Vanity(cc,Vector3.zero,Vector3.forward,.8f,BraxKatalog.Oak,"umywalka"),new Vector3(X(uHall+1.1f),yF,zc-s*.02f),new Vector3(0,0,-s),null);
         furnished++;
     }
 

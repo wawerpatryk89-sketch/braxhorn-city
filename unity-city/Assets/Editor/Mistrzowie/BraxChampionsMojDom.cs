@@ -10,10 +10,7 @@ using W=BraxWnetrzaKit;
 public static partial class BraxChampionsApartments
 {
     public const string MojBudynek="T05",MojNumer="01";
-    static readonly string[] KatMebli={"Assets/Windows/Modele/Meble/","Assets/Source/Mistrzowie/Meble/"};
-    static GameObject ModelMebla(string id){foreach(var k in KatMebli)if(System.IO.File.Exists(k+id+".glb")){var g=AssetDatabase.LoadAssetAtPath<GameObject>(k+id+".glb");if(g)return g;}return null;}
-
-    static void MojDom(Func<float,float> X,float dirU,float s,float lu,float uB2,float w,float zfL,float zGlass,float zs,float zc,float yF)
+    static void MojDom(Func<float,float> X,float dirU,float s,float lu,float uB2,float uHall,float w,float zfL,float zGlass,float zs,float zc,float yF)
     {
         var dom=new GameObject("MÓJ DOM | mieszkanie gracza "+MojNumer).transform;dom.SetParent(inside,false);
         var rodzaje=new List<string>();var stare=new List<GameObject>();var miejsca=new List<Vector3>();var obroty=new List<float>();
@@ -43,11 +40,24 @@ public static partial class BraxChampionsApartments
         // jadalnia w głębi, przy ścianie od korytarza
         var st=new Vector3(X(1.30f),yF,zc-s*1.42f);
         Miejsce("STOL",st,toU,c=>BraxKatalog.DiningSet(c,st+doOkna*.45f,doOkna,"krzesło"));
+        // kuchnia pod ścianą od korytarza (najdłuższa na wymiar ma 3,0 m i kończy się przed przejściem), przed nią wyspa; na początku pusto
+        Miejsce("KUCHNIA",new Vector3(X(lu-1.92f),yF,zc-s*.022f),doOkna,null);
+        Miejsce("WYSPA",new Vector3(X(lu-2.45f),yF,zc-s*2.02f),-doOkna,null);
         // sypialnia i garderoba
         Miejsce("LOZKO",new Vector3(X(lu+Partition*.5f+.02f+1.18f),yF,zB),toU,c=>BraxKatalog.Bed(c,new Vector3(X(lu+Partition*.5f+.02f+2.20f),yF+.012f,zB),toU,1.6f,"łóżko"));
         Miejsce("SZAFA",new Vector3(X(uB2+Partition*.5f+.335f),yF,zB),toU,c=>BraxKatalog.Wardrobe(c,new Vector3(X(uB2+Partition*.5f+.625f),yF,zB),toU,2.0f,BraxKatalog.Oak,BraxKatalog.Oak,2.20f,"szafa"));
         Miejsce("KOMODA",new Vector3(X(w-.245f),yF,zB),toLiving,c=>BraxKatalog.Dresser(c,new Vector3(X(w-.47f),yF,zB),toLiving,1.4f,3,2,BraxKatalog.Oak,BraxKatalog.BlackMatt,true,.82f,false,"komoda"));
         Miejsce("LUSTRO",new Vector3(X(w-.004f),yF+1.72f,zB),toLiving,null);
+
+        // rzeczy, których na początku nie ma: biurko pod oknem w garderobie, regał w sypialni, pufy przy telewizorze, obrazy w przedpokoju
+        var wGlab=-doOkna;
+        Miejsce("BIURKO",new Vector3(X((uB2+w)*.5f),yF,zGlass+s*.72f),wGlab,null);
+        Miejsce("REGAL",new Vector3(X(uB2-Partition*.5f-.195f),yF,zB),toLiving,null);
+        Miejsce("PUFA",new Vector3(X(lu-.95f),yF,zfL+s*.52f),wGlab,null);
+        Miejsce("OBRAZY",new Vector3(X(uHall-1.10f),yF+1.62f,zc-s*.012f),doOkna,null);
+        // łazienka: wanna pod ścianą sypialni, umywalka przy ścianie od korytarza (stara szafka znika)
+        Miejsce("WANNA",new Vector3(X((uHall+w)*.5f+.02f),yF,zs+s*(Partition*.5f+.47f)),wGlab,null);
+        Miejsce("UMYWALKA",new Vector3(X(uHall+.74f),yF,zc-s*.022f),doOkna,c=>BraxKatalog.Place(c,"umywalka 0.8 dąb",cc=>BraxKatalog.Vanity(cc,Vector3.zero,Vector3.forward,.8f,BraxKatalog.Oak,"umywalka"),new Vector3(X(uHall+.74f),yF,zc-s*.02f),doOkna,null));
 
         var d=dom.gameObject.AddComponent<BraxMojDom>();d.rodzaje=rodzaje.ToArray();d.stare=stare.ToArray();d.miejsca=miejsca.ToArray();d.obroty=obroty.ToArray();d.telewizor=tv.transform;
         // panel do ustawiania mebli: przy przejściu z korytarza do salonu, po stronie salonu
@@ -58,7 +68,7 @@ public static partial class BraxChampionsApartments
             mb.Build(dom,plotId+" | mój dom | panel","Assets/PlayableGenerated/Mistrzowie/Meshes/"+plotId,false,1f);
         }
         var ids=new List<string>();var modele=new List<GameObject>();
-        foreach(var wz in BraxMeble.Wzory){var g=ModelMebla(wz.id);if(!g)continue;ids.Add(wz.id);modele.Add(g);}
+        foreach(var wz in BraxMeble.Wzory){var g=BraxMebleModele.Daj(wz.id);if(!g)continue;ids.Add(wz.id);modele.Add(g);}
         d.ids=ids.ToArray();d.modele=modele.ToArray();
         Debug.Log("APT_"+plotId+"_MOJ_DOM miejsc="+rodzaje.Count+" modeli="+modele.Count);
     }

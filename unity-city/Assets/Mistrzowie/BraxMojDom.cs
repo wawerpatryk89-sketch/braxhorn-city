@@ -9,7 +9,7 @@ public sealed class BraxMojDom : MonoBehaviour, IBraxInterakcja
 {
     public Vector3 panel;                              // punkt przy panelu (w układzie tego obiektu)
     public Vector4 obszar;                             // wnętrze mieszkania: x od, x do, z od, z do
-    static readonly HashSet<string> Ruchome = new HashSet<string> { "SOFA", "FOTEL", "STOLIK", "STOL", "LOZKO", "LAMPA", "DYWAN", "KOMODA", "SZAFA" };
+    static readonly HashSet<string> Ruchome = new HashSet<string> { "SOFA", "FOTEL", "STOLIK", "STOL", "LOZKO", "LAMPA", "DYWAN", "KOMODA", "SZAFA", "WYSPA", "PUFA", "BIURKO", "REGAL" };
     bool ustawianie; string niesiony = ""; BraxGymPlayer gracz; float sprawdzono = -1f; bool miesci;
     public string[] rodzaje = new string[0];
     public GameObject[] stare = new GameObject[0];     // może nie być (lustro, żyrandol)

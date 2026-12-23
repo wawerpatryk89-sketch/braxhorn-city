@@ -12,6 +12,7 @@ public static class BraxMeble
     {
         public string id, rodzaj, nazwa, mat = "", siad = "";
         public long cena;
+        public float dlugosc;                      // na wymiar: długość w metrach, 0 = jedna wielkość
         public float[] pudla = new float[0];       // kolizje: po 6 liczb (środek x y z, wymiar x y z)
         public float[] siedzenia = new float[0];   // miejsca do siedzenia: po 4 liczby (x y z, obrót)
     }
@@ -32,7 +33,60 @@ public static class BraxMeble
         lozko_royal = W("LOZKO_ROYAL", "LOZKO", "ŁÓŻKO ROYAL", "BOUCLE GRAFIT", 26900, new[] { 0f, .27f, .02f, 2.02f, .54f, 2.16f, 0f, .73f, -1.09f, 3.0f, 1.46f, .16f, -1.27f, .24f, -.80f, .47f, .48f, .43f, 1.27f, .24f, -.80f, .47f, .48f, .43f },
             "łóżko", new[] { -.47f, .56f, .20f, 0f, .47f, .56f, .20f, 0f });
 
-    public static readonly Wzor[] Wzory =
+    // na wymiar (właściciel 23.12 04:52: „z możliwością na wymiar, różne modele”): ta sama rodzina w kilku długościach, każda z własną ceną
+    static string Metry(float l) => l.ToString("0.0", System.Globalization.CultureInfo.InvariantCulture).Replace('.', ',') + " M";
+    static IEnumerable<Wzor> Kuchnie(string styl, string mat, long c18, long c24, long c30)
+    {
+        foreach (var (l, c) in new[] { (1.8f, c18), (2.4f, c24), (3.0f, c30) })
+        {
+            float t = l > 2.9f ? 1.2f : .6f;         // słupek z lodówką i piekarnikiem stoi po stronie +x
+            yield return new Wzor { id = "KUCHNIA_" + styl + "_" + Mathf.RoundToInt(l * 10f), rodzaj = "KUCHNIA", nazwa = "KUCHNIA " + styl, mat = mat + " · " + Metry(l), cena = c, dlugosc = l,
+                pudla = new[] { 0f, .45f, .31f, l + .04f, .90f, .64f, (l - t) * .5f, 1.11f, .30f, t, 2.22f, .60f, -t * .5f, 1.83f, .18f, l - t, .78f, .36f } };
+        }
+    }
+    static IEnumerable<Wzor> Szafy(string styl, string mat, long c14, long c21, long c28)
+    {
+        foreach (var (l, c) in new[] { (1.4f, c14), (2.1f, c21), (2.8f, c28) })
+            yield return new Wzor { id = "SZAFA_" + styl + "_" + Mathf.RoundToInt(l * 10f), rodzaj = "SZAFA", nazwa = "SZAFA " + styl, mat = mat + " · " + Metry(l), cena = c, dlugosc = l, pudla = new[] { 0f, 1.2f, .01f, l, 2.4f, .66f } };
+    }
+    static Wzor Wyspa(string styl, string mat, long cena) => W("WYSPA_" + styl, "WYSPA", "WYSPA " + styl, mat, cena, new[] { 0f, .45f, 0f, 1.5f, .90f, .82f });
+
+    static readonly Wzor sofa_roma = W("SOFA_ROMA", "SOFA", "SOFA ROMA", "CZARNA SKÓRA", 16900, new[] { 0f, .43f, 0f, 2.18f, .86f, 1.0f }, "sofa", new[] { -.44f, .53f, .10f, 0f, .44f, .53f, .10f, 0f }),
+        fotel_milano = W("FOTEL_MILANO", "FOTEL", "FOTEL MILANO", "CZARNA SKÓRA, PODNÓŻEK", 11900, new[] { 0f, .55f, -.08f, .80f, 1.10f, .92f, 0f, .22f, .80f, .54f, .44f, .46f }, "fotel", new[] { 0f, .47f, .06f, 0f }),
+        lozko_nuvola = W("LOZKO_NUVOLA", "LOZKO", "ŁÓŻKO NUVOLA", "JASNE BOUCLE", 27900, new[] { 0f, .27f, .02f, 2.06f, .54f, 2.16f, 0f, .60f, -1.0f, 2.2f, 1.20f, .24f, -1.30f, .22f, -.82f, .46f, .44f, .46f, 1.30f, .22f, -.82f, .46f, .44f, .46f },
+            "łóżko", new[] { -.45f, .57f, .20f, 0f, .45f, .57f, .20f, 0f }),
+        pufy_bolla = W("PUFY_BOLLA", "PUFA", "PUFY BOLLA", "BOUCLE I WELUR, 2 SZT.", 3900, new[] { .22f, .21f, 0f, .64f, .42f, .64f, -.42f, .18f, .16f, .48f, .36f, .48f }, "pufa", new[] { .22f, .42f, 0f, 0f });
+    static Wzor[] Dodatki() => new[]
+    {
+        sofa_roma, V(sofa_roma, "SOFA_ROMA_WELUR", "WELUR CZERWONY", 15900), V(sofa_roma, "SOFA_ROMA_BOUCLE", "JASNE BOUCLE", 15900),
+        fotel_milano, V(fotel_milano, "FOTEL_MILANO_BIALY", "BIAŁA SKÓRA, PODNÓŻEK", 12900),
+        lozko_nuvola, V(lozko_nuvola, "LOZKO_NUVOLA_GRANAT", "WELUR GRANAT", 28900),
+        pufy_bolla, V(pufy_bolla, "PUFY_BOLLA_CZARNE", "GRAFIT I CZERWIEŃ, 2 SZT.", 3900),
+        W("BIURKO_ALTO", "BIURKO", "BIURKO ALTO", "CZARNY MARMUR, Z FOTELEM", 18900, new[] { 0f, .38f, 0f, 1.9f, .76f, .82f }, "krzesło", new[] { 0f, .53f, .80f, 180f }),
+        W("REGAL_LIBRA", "REGAL", "REGAŁ LIBRA", "CZARNY MAT, Z KSIĄŻKAMI", 9900, new[] { 0f, 1.12f, 0f, 1.9f, 2.25f, .36f }),
+        W("ZYRANDOL_KASKADA", "ZYRANDOL", "ŻYRANDOL KASKADA", "KRYSZTAŁ I OPAL", 15900, null),
+        W("LAMPA_PALLA", "LAMPA", "LAMPA PALLA", "OPALOWE KULE", 3900, new[] { 0f, .80f, 0f, .34f, 1.60f, .34f }),
+        W("STOLIK_NOX", "STOLIK", "STOLIK NOX", "SZKŁO I MARMUR", 4900, new[] { 0f, .20f, 0f, 1.2f, .40f, .66f }),
+        W("WANNA_OPAL", "WANNA", "WANNA OPAL", "BIAŁY AKRYL, Z BATERIĄ", 13900, new[] { 0f, .29f, 0f, 1.62f, .58f, .74f }),
+        W("UMYWALKA_ONYX", "UMYWALKA", "UMYWALKA ONYX", "MARMUR, LUSTRO ZE ŚWIATŁEM", 7900, new[] { 0f, .58f, .25f, .92f, .50f, .50f }),
+        W("DYWAN_LUNA", "DYWAN", "DYWAN LUNA", "OKRĄGŁY, POPIEL", 5900, null),
+        W("DYWAN_ONDA", "DYWAN", "DYWAN ONDA", "WEŁNA BORDO", 6900, null),
+        W("OBRAZY_ASTRA", "OBRAZY", "OBRAZY ASTRA", "TRZY W CHROMIE", 4900, null),
+        W("SZAFKA_VISTA_BIALA", "SZAFKA", "SZAFKA VISTA", "BIAŁY LAKIER", 9900, new[] { 0f, .24f, 0f, 2.62f, .48f, .46f }),
+        W("KOMODA_LINEA_CZARNA", "KOMODA", "KOMODA LINEA", "CZARNY LAKIER", 8900, new[] { 0f, .41f, 0f, 1.92f, .82f, .46f }),
+    };
+
+    public static readonly Wzor[] Wzory = Zbuduj();
+    static Wzor[] Zbuduj()
+    {
+        var l = new List<Wzor>(Meble()); l.AddRange(Dodatki());
+        l.AddRange(Kuchnie("NERO", "CZARNY MAT", 29900, 36900, 44900)); l.AddRange(Kuchnie("BIANCA", "BIAŁY POŁYSK", 31900, 38900, 46900));
+        l.AddRange(Kuchnie("ROSSO", "CZERWONY LAKIER", 33900, 41900, 49900)); l.AddRange(Kuchnie("TITAN", "TYTAN I STAL", 35900, 43900, 52900));
+        l.Add(Wyspa("NERO", "CZARNY MARMUR", 12900)); l.Add(Wyspa("BIANCA", "BIAŁY MARMUR", 13900)); l.Add(Wyspa("ROSSO", "CZERWONY LAKIER", 14900)); l.Add(Wyspa("TITAN", "TYTAN I MARMUR", 15900));
+        l.AddRange(Szafy("NERO", "DYMIONE SZKŁO", 14900, 19900, 24900)); l.AddRange(Szafy("BIANCA", "BIAŁE LAMELE", 11900, 15900, 19900)); l.AddRange(Szafy("LUSTRO", "LUSTRZANE DRZWI", 10900, 14900, 18900));
+        return l.ToArray();
+    }
+    static Wzor[] Meble() => new[]
     {
         sofa_monaco,
         V(sofa_monaco, "SOFA_MONACO_WELUR", "WELUR BORDO", 27900),
@@ -50,7 +104,6 @@ public static class BraxMeble
         lozko_royal,
         V(lozko_royal, "LOZKO_ROYAL_WELUR", "WELUR BORDO", 28900),
         V(lozko_royal, "LOZKO_ROYAL_SKORA", "BIAŁA SKÓRA", 29900),
-        W("SZAFA_NERO", "SZAFA", "SZAFA NERO", "DYMIONE SZKŁO", 21900, new[] { 0f, 1.2f, 0f, 2.8f, 2.4f, .64f }),
         W("KOMODA_LINEA", "KOMODA", "KOMODA LINEA", "BIAŁY LAKIER", 8900, new[] { 0f, .41f, 0f, 1.92f, .82f, .46f }),
         W("ZYRANDOL_HALO", "ZYRANDOL", "ŻYRANDOL HALO", "CHROM I SZKŁO", 12900, null),
         W("LAMPA_ARCO", "LAMPA", "LAMPA ARCO", "CHROM I MARMUR", 4900, new[] { .75f, .30f, 0f, .36f, .60f, .26f }),

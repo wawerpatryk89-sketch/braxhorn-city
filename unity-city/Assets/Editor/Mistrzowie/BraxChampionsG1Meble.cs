@@ -452,7 +452,7 @@ public static partial class BraxChampionsD2
         // the armchair collection: a walnut podium (12 cm) between the column lines, eight armchairs facing the aisle
         Room("kolekcja foteli",()=>
         {
-            if(nowy){V2SalonFotele(y);return;}
+            if(nowy){V2SalonFotele(y);V2SalonSrodek(y);return;}
             RB(granite,56.2f,73.8f,y,y+.12f,-12.7f,-11.1f,.02f,true,2);B(ledWarm,56.4f,73.6f,y+.02f,y+.035f,-12.712f,-12.70f);   // dark granite, an LED line along its front
             Material[] fab={hBoucle,hWoolGrey,hVelvetGreen,hCognac,hLinen,hWoolCharcoal,gLeatherBlack,hVelvetRust};
             Material[] acc={hVelvetRust,hBoucle,hLinen,hWoolGrey,hVelvetGreen,hBoucle,hCognac,hLinen};
@@ -485,7 +485,8 @@ public static partial class BraxChampionsD2
         });
         Room("K1 kuchnia orzech z wyspą",()=>
         {
-            BraxKatalog.Materials();var k=Kat();var front=nowy?vBiel:BraxKatalog.Walnut;
+            if(V2SalonKuchnie(y))return;
+            BraxKatalog.Materials();var k=Kat();var front=BraxKatalog.Walnut;
             BraxKatalog.Kitchen(k,new Vector3(57.0f,y,-21.4f),Vector3.right,Vector3.forward,new[]{"slupek","lodowka","szuflady","zlew","zmywarka","szuflady","piekarnik","szuflady"},front,BraxKatalog.BlackMatt,BraxKatalog.Stone,"BRAXHORN HOME kuchnia orzech");
             // the island (drawers to the kitchen, a stone top with an overhang for three bar stools on the other side)
             BraxKatalog.Kitchen(k,new Vector3(60.0f,y,-19.0f),Vector3.left,Vector3.back,new[]{"szuflady","drzwi","drzwi","szuflady"},front,BraxKatalog.BlackMatt,BraxKatalog.Stone,"BRAXHORN HOME wyspa",false);
@@ -497,6 +498,7 @@ public static partial class BraxChampionsD2
         });
         Room("K2 kuchnia grafit",()=>
         {
+            if(nowy)return;
             BraxKatalog.Materials();var k=Kat();
             BraxKatalog.Kitchen(k,new Vector3(61.8f,y,-21.6f),Vector3.left,Vector3.back,new[]{"lodowka","szuflady","piekarnik","szuflady","zlew","zmywarka","szuflady","slupek"},BraxKatalog.Graphite,BraxKatalog.Steel,BraxKatalog.StoneDark,"BRAXHORN HOME kuchnia grafit");
             HDiningTable(new Vector3(59.4f,y+.012f,-24.2f),Vector3.forward,1.6f,.9f,hOakSolid,hOakSolid);
@@ -504,8 +506,8 @@ public static partial class BraxChampionsD2
         });
         Room("szafy i komody",()=>
         {
+            if(nowy){V2SalonSzafy(y);return;}
             BraxKatalog.Materials();var k=Kat();
-            if(!V2Mebel("SZAFA_NERO",new Vector3(65.3f,y,-21.4f+.33f),Vector3.forward,new Vector4(-1.4f,1.4f,-.31f,.33f),new Vector2(1.72f,.42f)))
             {
             BraxKatalog.Wardrobe(k,new Vector3(64.2f,y,-21.4f+.60f+.022f),Vector3.forward,2.0f,BraxKatalog.Oak,BraxKatalog.Oak,2.30f,"BRAXHORN HOME szafa dąb 200");
             BraxKatalog.Wardrobe(k,new Vector3(66.8f,y,-21.4f+.60f+.022f),Vector3.forward,1.5f,BraxKatalog.Walnut,BraxKatalog.Walnut,2.30f,"BRAXHORN HOME szafa orzech 150");
@@ -520,11 +522,12 @@ public static partial class BraxChampionsD2
         });
         Room("łazienki",()=>
         {
+            if(nowy){if(!wcTile)WcMaterials();V2SalonLazienka(y);return;}
             BraxKatalog.Materials();var k=Kat();if(!wcTile)WcMaterials();
-            B(wcTile,62.8f,74.4f,y,y+2.40f,-21.614f,-21.6f);                      // a 14 mm tiled panel on the wall's south face
-            BraxKatalog.Vanity(k,new Vector3(64.2f,y,-21.614f),Vector3.back,1.0f,nowy?vBiel:BraxKatalog.Oak,"BRAXHORN HOME umywalka dąb");
+            B(wcTile,nowy?65.4f:62.8f,74.4f,y,y+2.40f,-21.614f,-21.6f);                      // a 14 mm tiled panel on the wall's south face
+            if(!nowy)BraxKatalog.Vanity(k,new Vector3(64.2f,y,-21.614f),Vector3.back,1.0f,nowy?vBiel:BraxKatalog.Oak,"BRAXHORN HOME umywalka dąb");
             BraxKatalog.Vanity(k,new Vector3(66.4f,y,-21.614f),Vector3.back,1.2f,nowy?BraxKatalog.Graphite:BraxKatalog.Walnut,"BRAXHORN HOME umywalka orzech");
-            foreach(var (x,w) in new[]{(64.2f,.8f),(66.4f,1.0f)})G1Mirror("BRAXHORN HOME łazienka "+x.ToString("0.0"),new Vector3(x,y+1.56f,-21.614f),Vector3.back,w,.78f);   // live mirrors
+            foreach(var (x,w) in nowy?new[]{(66.4f,1.0f)}:new[]{(64.2f,.8f),(66.4f,1.0f)})G1Mirror("BRAXHORN HOME łazienka "+x.ToString("0.0"),new Vector3(x,y+1.56f,-21.614f),Vector3.back,w,.78f);   // live mirrors
             WcPanReal(new Vector3(68.6f,y,-21.614f),Vector3.back);
             m.Tube(chrome,new Vector3(70.0f,y+1.1f,-21.68f),new Vector3(70.7f,y+1.1f,-21.68f),.012f,10);   // a towel rail with a towel
             foreach(float x in new[]{70.0f,70.7f})m.Tube(chrome,new Vector3(x,y+1.1f,-21.614f),new Vector3(x,y+1.1f,-21.68f),.008f,8);
@@ -538,7 +541,8 @@ public static partial class BraxChampionsD2
             BraxKatalog.Materials();var k=Kat();
             if(V2Mebel("SZAFKA_VISTA",new Vector3(x0+.06f+.25f,y,-11.4f),Vector3.right,new Vector4(-1.31f,1.31f,-.23f,.23f),new Vector2(-1.55f,.30f)))G1Tv(new Vector3(x0+.06f+.25f,y+.479f,-11.4f),Vector3.right,65f,0,true,"SOBCZAK MEBLE telewizor",null);
             else BraxKatalog.MediaUnit(k,new Vector3(x0+.06f+.44f,y,-11.4f),Vector3.right,2.0f,walnut,65f,0,"BRAXHORN HOME RTV orzech");
-            BraxKatalog.MediaUnit(k,new Vector3(x0+.06f+.44f,y,-8.4f),Vector3.right,2.0f,BraxKatalog.Graphite,55f,1,"BRAXHORN HOME RTV grafit");
+            if(V2Mebel("SZAFKA_VISTA_BIALA",new Vector3(x0+.06f+.25f,y,-7.95f),Vector3.right,new Vector4(-1.31f,1.31f,-.23f,.23f),new Vector2(1.55f,.30f)))G1Tv(new Vector3(x0+.06f+.25f,y+.479f,-7.95f),Vector3.right,65f,1,true,"SOBCZAK MEBLE telewizor 2",null);
+            else BraxKatalog.MediaUnit(k,new Vector3(x0+.06f+.44f,y,-8.4f),Vector3.right,2.0f,BraxKatalog.Graphite,55f,1,"BRAXHORN HOME RTV grafit");
             if(nowy){V2Mebel("SOFA_DUBAI_BIALA",new Vector3(52.7f,y+.012f,-9.9f),Vector3.left,new Vector4(-1.67f,1.72f,-.55f,1.37f),new Vector2(-2.05f,.55f));HCoffeeRect(new Vector3(50.0f,y+.012f,-10.6f),Vector3.left,1.0f,.6f,.36f,gStoneTop,gCinemaDark);HRug(new Vector3(50.6f,y,-9.9f),2.8f,4.2f,hRugGrey);return;}
             HSofa(new Vector3(51.8f,y+.012f,-9.9f),Vector3.left,2.4f,hWoolGrey,hVelvetGreen,walnut,"sofa RTV");
             HCoffeeRect(new Vector3(50.3f,y+.012f,-9.9f),Vector3.left,1.1f,.6f,.38f,walnut,gOak);
