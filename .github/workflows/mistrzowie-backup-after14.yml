@@ -2617,7 +2617,7 @@ jobs:
       run: python3 -u unity-tools/mistrzowie/windows/ci_windows.py wydaj build/Windows/wydanie/*
   win-proba:
     runs-on: ubuntu-22.04
-    timeout-minutes: 90
+    timeout-minutes: 150
     steps:
     - name: Set up Python 3.12 for Champions asset preparation
       uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97
@@ -2717,7 +2717,7 @@ jobs:
         df -h /
     - name: Unity · Proba
       id: unity_build
-      timeout-minutes: 45
+      timeout-minutes: 120
       uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
       env:
         UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
