@@ -16,7 +16,7 @@ public static class BraxWindowsProba
 {
     static float K => BraxClaudeOsiedle.K; const string Kat = "../mistrzowie-evidence/proba";
     static readonly List<string> bledy = new List<string>();
-    static void Krok(string n, Action a) { try { a(); Debug.Log("BRAX_PROBA gotowe: " + n); } catch (Exception e) { bledy.Add(n + ": " + e.Message); Debug.LogError("BRAX_PROBA BŁĄD " + n + ": " + e); } }
+    static void Krok(string n, Action a) { var zeg = System.Diagnostics.Stopwatch.StartNew(); Debug.Log("BRAX_PROBA START: " + n); try { a(); Debug.Log("BRAX_PROBA gotowe: " + n + " ms=" + zeg.ElapsedMilliseconds); } catch (Exception e) { bledy.Add(n + ": " + e.Message); Debug.LogError("BRAX_PROBA BŁĄD " + n + ": " + e); } finally { ZwolnijAparat(); } }
 
     public static void Uruchom()
     {
@@ -54,7 +54,7 @@ public static class BraxWindowsProba
     static void Pracownicy(BraxZycie z)
     {
         var l = z.osoby.Where(o => o.stPraca >= 0).ToArray(); if (l.Length < 56) throw new InvalidDataException("pracowników " + l.Length); foreach (var o in z.osoby) foreach (var c in o.ciala) c.gameObject.SetActive(false); var zle = new List<string>(); var baza = new Vector3(520f, .16f, 440f) * K; string[] ruchy = { "StoiK2", "Poleca", "ChodLuz", "Tanczy1", "Wita", "TanczySalsa" }; int nr = 0;
-        void Poziom(BraxCialo c, int bit) { var t = c.GetComponent<BraxTwarz>(); for (int i = 0; i < t.siatki.Length; i++) { var s = t.siatki[i]; if (t.zasoby[i] != "" && !s.sharedMesh) s.sharedMesh = Resources.Load<Mesh>(t.zasoby[i]); s.enabled = (t.poziomy[i] & bit) != 0; if (s.enabled && !s.sharedMesh) zle.Add(c.model + " bez siatki " + t.zasoby[i]); if (!s.enabled || !s.sharedMesh) continue; foreach (var (n, w) in new[] { ("mouthSmileLeft", 40f), ("mouthSmileRight", 40f), ("cheekSquintLeft", 45f), ("cheekSquintRight", 45f), ("eyeSquintLeft", 16f), ("eyeSquintRight", 16f) }) { int k = s.sharedMesh.GetBlendShapeIndex(n); if (k >= 0) s.SetBlendShapeWeight(k, w); } } }
+        void Poziom(BraxCialo c, int bit) { var t = c.GetComponent<BraxTwarz>(); for (int i = 0; i < t.siatki.Length; i++) { var s = t.siatki[i]; s.enabled = (t.poziomy[i] & bit) != 0; if (s.enabled && t.zasoby[i] != "" && !s.sharedMesh) s.sharedMesh = Resources.Load<Mesh>(t.zasoby[i]); if (s.enabled && !s.sharedMesh) zle.Add(c.model + " bez siatki " + t.zasoby[i]); if (!s.enabled || !s.sharedMesh) continue; foreach (var (n, w) in new[] { ("mouthSmileLeft", 40f), ("mouthSmileRight", 40f), ("cheekSquintLeft", 45f), ("cheekSquintRight", 45f), ("eyeSquintLeft", 16f), ("eyeSquintRight", 16f) }) { int k = s.sharedMesh.GetBlendShapeIndex(n); if (k >= 0) s.SetBlendShapeWeight(k, w); } } }
         for (int g = 0; g < l.Length; g += 8)
         {
             var gr = l.Skip(g).Take(8).ToArray(); var srodek = baza + Vector3.up * 1.5f * K; foreach (var (stroj, plik) in new[] { (true, "praca"), (false, "miasto") })
@@ -62,20 +62,50 @@ public static class BraxWindowsProba
                 for (int i = 0; i < gr.Length; i++) { var o = gr[i]; foreach (var q in o.ciala) q.gameObject.SetActive(false); var c = o.ciala[stroj ? o.stPraca : o.stMiasto]; c.gameObject.SetActive(true); o.transform.SetPositionAndRotation(baza + new Vector3((i - 3.5f) * 1.05f, 0f, 0f) * K, Quaternion.Euler(0f, 180f, 0f)); string r = stroj ? (i % 2 == 0 ? "StoiK2" : "Poleca") : ruchy[2 + nr++ % 4]; if (BraxRuchy.R(r) == null) { zle.Add("brak ruchu " + r); r = "Stoi1"; } c.dokladnosc = 2; c.Graj(r, 0f, 1f, true, .3f); c.Krok(.5f); c.Krok(.02f); Poziom(c, 1); }
                 Zdjecie("galeria_" + (g / 8 + 1) + "_" + plik, srodek + new Vector3(0f, -.2f, -8.2f) * K, srodek + Vector3.down * .55f * K, 40f, 2200, 900); if (!stroj) continue; for (int i = 0; i < gr.Length; i += 4) { var p = gr[i].transform.position + new Vector3(1.58f, 1.62f, 0f) * K; Zdjecie("galeria_" + (g / 8 + 1) + "_twarze_" + (i / 4 + 1), p + new Vector3(0f, .02f, -3.1f) * K, p, 26f, 2400, 900); }
             }
-            foreach (var o in gr) foreach (var c in o.ciala) { foreach (var s in c.GetComponent<BraxTwarz>().siatki) if (s && !string.IsNullOrEmpty(c.GetComponent<BraxTwarz>().zasoby[Array.IndexOf(c.GetComponent<BraxTwarz>().siatki, s)])) s.sharedMesh = null; c.gameObject.SetActive(false); } Resources.UnloadUnusedAssets();
+            foreach (var o in gr) foreach (var c in o.ciala) { foreach (var s in c.GetComponent<BraxTwarz>().siatki) if (s && !string.IsNullOrEmpty(c.GetComponent<BraxTwarz>().zasoby[Array.IndexOf(c.GetComponent<BraxTwarz>().siatki, s)])) s.sharedMesh = null; c.gameObject.SetActive(false); }
         }
+        Resources.UnloadUnusedAssets();
         Debug.Log("BRAX_PROBA pracownicy galerii: " + l.Length + ", uwag " + zle.Count + ": " + string.Join(", ", zle.Distinct().Take(20))); if (zle.Count > 0) throw new InvalidDataException(string.Join(", ", zle.Distinct().Take(8)));
     }
 
+    static Camera aparat;
+    static readonly Dictionary<Vector2Int, (RenderTexture rt, Texture2D cpu)> bufory = new Dictionary<Vector2Int, (RenderTexture, Texture2D)>();
+    static void ZwolnijAparat()
+    {
+        if (aparat) { aparat.targetTexture = null; UnityEngine.Object.DestroyImmediate(aparat.gameObject); }
+        aparat = null;
+        foreach (var b in bufory.Values) { b.rt.Release(); UnityEngine.Object.DestroyImmediate(b.rt); UnityEngine.Object.DestroyImmediate(b.cpu); }
+        bufory.Clear();
+    }
     static void Zdjecie(string plik, Vector3 skad, Vector3 naCo, float kat, int w = 1600, int h = 900)
     {
-        var c = new GameObject("aparat").AddComponent<Camera>(); c.transform.position = skad; c.transform.LookAt(naCo); c.fieldOfView = kat; c.nearClipPlane = .05f; c.farClipPlane = 400f; c.clearFlags = CameraClearFlags.SolidColor; c.backgroundColor = new Color(.62f, .70f, .78f); c.allowHDR = false; c.renderingPath = RenderingPath.Forward;
-        var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 2 }; c.targetTexture = rt; c.Render(); RenderTexture.active = rt; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); File.WriteAllBytes(Kat + "/" + plik + ".jpg", t.EncodeToJPG(88)); RenderTexture.active = null; c.targetTexture = null; UnityEngine.Object.DestroyImmediate(rt); UnityEngine.Object.DestroyImmediate(t); UnityEngine.Object.DestroyImmediate(c.gameObject);
+        var zeg = System.Diagnostics.Stopwatch.StartNew();
+        Debug.Log("BRAX_PROBA FOTO START " + plik + " " + w + "x" + h);
+        if (!aparat) { aparat = new GameObject("aparat").AddComponent<Camera>(); aparat.enabled = false; aparat.nearClipPlane = .05f; aparat.farClipPlane = 400f; aparat.clearFlags = CameraClearFlags.SolidColor; aparat.backgroundColor = new Color(.62f, .70f, .78f); aparat.allowHDR = false; aparat.renderingPath = RenderingPath.Forward; }
+        var klucz = new Vector2Int(w, h);
+        if (!bufory.TryGetValue(klucz, out var b))
+        {
+            var rt = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 };
+            b = (rt, new Texture2D(w, h, TextureFormat.RGB24, false));
+            bufory.Add(klucz, b);
+        }
+        var poprzedni = RenderTexture.active;
+        try
+        {
+            aparat.transform.position = skad; aparat.transform.LookAt(naCo); aparat.fieldOfView = kat; aparat.targetTexture = b.rt;
+            Debug.Log("BRAX_PROBA FOTO RENDER START " + plik);
+            aparat.Render(); Debug.Log("BRAX_PROBA FOTO RENDER END " + plik + " ms=" + zeg.ElapsedMilliseconds);
+            zeg.Restart(); RenderTexture.active = b.rt; b.cpu.ReadPixels(new Rect(0, 0, w, h), 0, 0, false);
+            Debug.Log("BRAX_PROBA FOTO READ END " + plik + " ms=" + zeg.ElapsedMilliseconds);
+            zeg.Restart(); File.WriteAllBytes(Kat + "/" + plik + ".jpg", b.cpu.EncodeToJPG(88));
+            Debug.Log("BRAX_PROBA FOTO END " + plik + " encode_write_ms=" + zeg.ElapsedMilliseconds);
+        }
+        finally { RenderTexture.active = poprzedni; aparat.targetTexture = null; }
     }
     static void Restauracja(Scene main)
     {
         Scene? s = null; if (!main.GetRootGameObjects().Any(g => g.name == BraxWindowsRestauracja.Nazwa)) { var p = Directory.GetFiles("Assets/PlayableGenerated/Mistrzowie", BraxWindowsRestauracja.Scena + ".unity", SearchOption.AllDirectories).FirstOrDefault(); if (p == null) throw new FileNotFoundException("scena restauracji"); s = EditorSceneManager.OpenScene(p.Replace('\\', '/'), OpenSceneMode.Additive); }
-        Vector3 P(float x, float y, float z) => new Vector3(862f + x, y + .2f, -104f + z) * K; Zdjecie("restauracja_taras", P(-22f, 5f, -30f), P(2f, 3f, 0f), 50f); Zdjecie("restauracja_sala", P(-4.2f, 1.9f, -3.4f), P(-12f, 1.2f, .6f), 60f); Zdjecie("restauracja_kuchnia", P(-9f, 1.9f, 2.6f), P(-15f, 1.3f, 7f), 60f); Zdjecie("restauracja_bar", P(6f, 1.9f, 2f), P(12f, 1.4f, 7f), 60f);
+        Vector3 P(float x, float y, float z) => new Vector3(862f + x, y + .2f, -104f + z) * K; Zdjecie("restauracja_taras", P(-22f, 5f, -30f), P(2f, 3f, 0f), 50f); Zdjecie("restauracja_sala", P(-4.2f, 1.9f, -3.4f), P(-12f, 1.2f, .6f), 60f); Zdjecie("restauracja_kuchnia", P(-9f, 1.9f, 2.6f), P(-15f, 1.3f, 7f), 60f); Zdjecie("restauracja_bar", P(6f, 1.9f, 2f), P(12f, 1.4f, 7f), 60f); Zdjecie("restauracja_ulica", P(16f, 5f, 26f), P(0f, 3f, 4f), 50f);
         if (s.HasValue) EditorSceneManager.CloseScene(s.Value, true);
     }
     static void Ludzie(Scene main, BraxZycie z)
