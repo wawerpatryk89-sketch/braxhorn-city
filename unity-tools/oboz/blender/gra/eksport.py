@@ -221,6 +221,25 @@ for im in bpy.data.images:
     h,w=a.shape[:2]; pw=lambda x:2**round(math.log2(min(2048,x))); a=cv2.resize(a,(pw(w),pw(h)),interpolation=cv2.INTER_AREA); cv2.imwrite(B+'gra/obrazy/'+n,a) if n.endswith('.png') else cv2.imwrite(B+'gra/obrazy/'+n,a,[1,94])
 P=np.concatenate(P); N_=np.concatenate(N_); U=np.concatenate(U); FAM=np.concatenate(FAM); COL=np.concatenate(COL); EM=np.concatenate(EM); SM=np.concatenate(SM); KL=np.concatenate(KL); RO=np.concatenate(RO); OB=np.concatenate(OB)
 print(c,'trójkąty przed cięciem',len(P),'lamp',len(lampy),'pominięte',pomin,round(time.time()-t0),'s',flush=True)
+# --- płachty jednostronne (chorągwie, zasłony, ręczniki): shader pokazuje tylko przód, więc przód ma być po stronie widza, a wolno wiszące mają dwie strony
+def plachty():
+    global P,N_,U,FAM,COL,EM,SM,KL,RO,OB
+    q=np.round(P.reshape(-1,3)/1e-3).astype(np.int64); _,iv=np.unique(q,axis=0,return_inverse=True); iv=iv.ravel().reshape(-1,3); e=np.concatenate([iv[:,[0,1]],iv[:,[1,2]],iv[:,[2,0]]]); o=np.concatenate([OB]*3); e.sort(1); u_,n_=np.unique(np.stack([o,e[:,0],e[:,1]],1),axis=0,return_counts=True); b=np.bincount(u_[n_==1,0],minlength=len(ob)); cr=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0])/2; A=np.bincount(OB,weights=np.linalg.norm(cr,axis=1),minlength=len(ob)); s=np.zeros((len(ob),3)); np.add.at(s,OB,cr); kier=np.linalg.norm(s,axis=1)/np.maximum(1e-9,A); kand=[i for i in range(len(ob)) if A[i]>.02 and b[i]>0 and kier[i]>.6 and s[i][2]/A[i]<.6 and not re.match('napis|znak|Podbudowa|Tartan|Linie|Pas ',ob[i])]
+    if not kand: return
+    sc=rtcs.EmbreeScene(); TriangleMesh(sc,P.astype(np.float32)); rr=np.random.default_rng(3); odw=np.zeros(len(P),bool); dub=np.zeros(len(P),bool); lic={}
+    for i in kand:
+        I=np.where(OB==i)[0]; J=I[rr.integers(0,len(I),40)]; n=cr[J]; n/=np.maximum(1e-12,np.linalg.norm(n,axis=1,keepdims=True)); c_=P[J].mean(1); w=[]
+        for zn in (1,-1):
+            d=rr.normal(size=(40,12,3)); d/=np.linalg.norm(d,axis=2,keepdims=True); d+=(n*zn)[:,None]*1.05; d/=np.linalg.norm(d,axis=2,keepdims=True); h=sc.run(np.repeat(c_+n*zn*.012,12,0).astype(np.float32),d.reshape(-1,3).astype(np.float32),query='DISTANCE'); w.append(float((h>.35).mean()))
+        co='zostaje' if w[1]<.45 else 'obrót' if w[0]<.45 else 'dwie strony'; lic.setdefault((ob[i],co),0); lic[(ob[i],co)]+=1
+        if co=='obrót': odw[I]=True
+        elif co=='dwie strony': dub[I]=True
+    print('płachty',{' → '.join(k):v for k,v in lic.items()},flush=True)
+    for X in (P,N_,U,COL): X[odw]=X[odw][:,::-1]
+    N_[odw]*=-1
+    if dub.any():
+        D=np.where(dub)[0]; n=cr[D]; n/=np.maximum(1e-12,np.linalg.norm(n,axis=1,keepdims=True)); P=np.concatenate([P,P[D][:,::-1]-n[:,None]*.004]); N_=np.concatenate([N_,-N_[D][:,::-1]]); U=np.concatenate([U,U[D][:,::-1]]); COL=np.concatenate([COL,COL[D][:,::-1]]); FAM,EM,SM,KL,RO,OB=[np.concatenate([X,X[D]]) for X in (FAM,EM,SM,KL,RO,OB)]
+plachty()
 # --- podział długich krawędzi (światło na dużych ścianach) -----------------------------------------------------------------
 gest=np.array([bool(re.match('Podłoga|Chodnik|Ściana z|Mata$|Płótno',x)) for x in ob])
 for _ in range(7):

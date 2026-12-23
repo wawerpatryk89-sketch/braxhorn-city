@@ -25,7 +25,8 @@ def sha(path):
 
 def pakuj(zrodlo: Path, wynik: Path) -> dict:
     from transfer import encrypt_cms
-    if not (zrodlo / 'scena.json').is_file() or not (zrodlo / 'siatki.bin').is_file():
+    zdjecia = any((zrodlo / 'zdjecia').glob('*.jpg'))   # sam przegląd wyglądu: zdjęcia bez siatek
+    if not (zrodlo / 'scena.json').is_file() or not ((zrodlo / 'siatki.bin').is_file() or zdjecia):
         raise ValueError('Brak kompletnego eksportu sceny')
     wynik.mkdir(parents=True, exist_ok=False)
     jawne = wynik / 'jawne'

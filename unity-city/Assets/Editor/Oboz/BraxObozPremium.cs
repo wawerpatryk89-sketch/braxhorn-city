@@ -47,10 +47,17 @@ public static class BraxObozPremium
             var h = Odczytaj(plik, out var d, out int b0);
             var grupa = new GameObject(h.miejsce).transform; grupa.SetParent(baza, false);
             // Najpierw dopasowanie starych obiektów (położenia sprzed przesunięć).
-            var chowane = new List<Renderer>(); int zgubione = 0;
+            var chowane = new List<Renderer>(); var nietrafione = new List<Stare>(); int zgubione = 0;
             foreach (var st in h.ukryj ?? new Stare[0])
             {
-                var r = Znajdz(spis, st.p, W(st.s), .75f); if (r) chowane.Add(r); else { zgubione++; if (zgubione < 6) raport.Append("\n  brak: ").Append(h.miejsce).Append(" · ").Append(st.p); }
+                var r = Znajdz(spis, st.p, W(st.s), .75f); if (r) chowane.Add(r); else nietrafione.Add(st);
+            }
+            // Rzecz przestawiona w kodzie od czasu eksportu (prosta 100 m, tablica): ta sama ścieżka i ta sama liczba sztuk — to te same bryły.
+            foreach (var g in nietrafione.GroupBy(x => x.p))
+            {
+                var wolne = spis.TryGetValue(g.Key, out var l) ? l.Where(x => !x.uzyty && x.r).ToArray() : new Cel[0];
+                if (wolne.Length == g.Count()) { foreach (var w in wolne) { w.uzyty = true; chowane.Add(w.r); } raport.Append("\n  po ścieżce: ").Append(h.miejsce).Append(" · ").Append(g.Key); continue; }
+                zgubione += g.Count(); raport.Append("\n  brak: ").Append(h.miejsce).Append(" · ").Append(g.Key).Append(" ×").Append(g.Count()).Append(" wolnych=").Append(wolne.Length);
             }
             foreach (var kop in h.kopie ?? new Kopia[0])
                 foreach (var st in h.ukryj ?? new Stare[0])
