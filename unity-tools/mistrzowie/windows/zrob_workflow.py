@@ -131,7 +131,7 @@ if [ "$rozmiar" -lt 92 ]; then echo "::error::BRAX_WINDOWS_DYSK za mały"; exit 
 sudo truncate -s "${rozmiar}G" /brax.btrfs
 sudo mkfs.btrfs -q -f -m single -d single /brax.btrfs
 sudo mkdir -p /mnt/brax
-sudo mount -o loop,noatime,compress-force=zstd:3 /brax.btrfs /mnt/brax
+sudo mount -o loop,noatime,compress-force=zstd:1 /brax.btrfs /mnt/brax
 for k in unity-city build; do
   sudo mkdir -p "/mnt/brax/$k" && mkdir -p "$k"
   sudo mount --bind "/mnt/brax/$k" "$k"
@@ -142,20 +142,38 @@ df -h / unity-city build
 '''
 
 
+# przebieg 9: maszyna zamilkła w trakcie Unity i dziennik przepadł. Co 4 minuty stan pamięci, dysku i ostatnie kroki budowy idą poza maszynę
+DZIENNIK = '''set -euo pipefail
+tag=miasto-mistrzow-windows-dziennik
+gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title 'Miasto Mistrzów · Windows · dziennik pakowania' --notes 'Plik techniczny, nie gra.'
+cat > "$RUNNER_TEMP/dziennik.sh" <<'KONIEC'
+f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER.txt"
+while sleep 240; do
+  { date -u; free -m | tail -2; df -h / unity-city | tail -2; uptime
+    c=$(docker ps -q | head -1); [ -z "$c" ] || { docker stats --no-stream --format '{{.MemUsage}} {{.CPUPerc}}' "$c"; docker logs --tail 400 "$c" 2>&1 | grep -E '^BRAX_|^Building |^Compiling shader|^Error building|Exception:' | tail -6 | cut -c1-200; }; echo; } >> "$f" 2>&1
+  timeout 90 gh release upload "$1" "$f" --repo "$GITHUB_REPOSITORY" --clobber > /dev/null 2>&1 || true
+done
+KONIEC
+nohup bash "$RUNNER_TEMP/dziennik.sh" "$tag" > /dev/null 2>&1 &
+'''
+
+
 def zadanie(potrzebne, warunek, etap, metoda, koniec):
     miejsce = krok('mm-data', 'Zwolnij rezerwową pamięć')
     stare = 'case "$MM_STAGE" in data) need=45 ;; android) need=30 ;; *) need=10 ;; esac'
     assert stare in miejsce['run']
     miejsce['run'] = miejsce['run'].replace(stare, 'need=42')
-    dysk = []
+    dysk, zapis, pamiec = [], [], '30g'
     if etap == 'wingra':
         dysk = [{'name': 'Dysk projektu pakowany w locie', 'run': DYSK}]
+        zapis = [{'name': 'Dziennik poza maszyną', 'env': {'GH_TOKEN': '${{ github.token }}'}, 'run': DZIENNIK}]
+        pamiec = '12g'      # Unity: 12 GB pamięci i tyle samo wymiany; reszta zostaje dla systemu i dysku, inaczej maszyna milknie
         for a, b in (('need=42', 'need=26'), ('avail=$(df --output=avail -BG / |', 'avail=$(df --output=avail -BG unity-city |')):
             assert miejsce['run'].count(a) == 1, a
             miejsce['run'] = miejsce['run'].replace(a, b)
     kroki = [krok('mm-world', 'Runner disk check'), krok('mm-world', 'Set up Python'), krok('mm-world', 'Pobierz tylko narzędzia'),
              krok('mm-world', 'Sprawdź wersję narzędzi'), krok('mm-world', 'Prepare runner disk'), *dysk, krok('mm-world', id_='phases'), miejsce,
-             nasze, nalozyc, krok('mm-world', id_='preflight'), krok('mm-world', id_='termin'), unity(metoda, '30g'),
+             nasze, nalozyc, krok('mm-world', id_='preflight'), krok('mm-world', id_='termin'), *zapis, unity(metoda, pamiec),
              {'name': 'Raport: działka i lista nowości', 'if': "${{ always() && steps.unity_build.outcome != 'skipped' }}", 'uses': WYSLIJ,
               'with': {'name': 'raport-' + etap + '-${{ github.run_number }}', 'path': 'mistrzowie-evidence/', 'if-no-files-found': 'ignore'}}]
     return przerob({'needs': potrzebne, 'if': warunek, 'runs-on': 'ubuntu-22.04', 'timeout-minutes': 360,
@@ -200,6 +218,7 @@ df -h /
     {'name': 'Zdjęcia i raport próby', 'if': '${{ always() }}', 'uses': WYSLIJ,
      'with': {'name': 'raport-proba-${{ github.run_number }}', 'path': 'mistrzowie-evidence/', 'if-no-files-found': 'ignore'}}]})
 
+next(k for k in jobs['win-gra']['steps'] if k.get('id') == 'unity_build')['with']['dockerCpuLimit'] = '3'
 # próba dotyczy montażu mieszkańców i restauracji; samo pakowanie zapisanego miasta jej nie potrzebuje
 PROBA = False
 if not PROBA:

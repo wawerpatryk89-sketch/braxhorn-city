@@ -1875,7 +1875,7 @@ jobs:
         sudo truncate -s "${rozmiar}G" /brax.btrfs
         sudo mkfs.btrfs -q -f -m single -d single /brax.btrfs
         sudo mkdir -p /mnt/brax
-        sudo mount -o loop,noatime,compress-force=zstd:3 /brax.btrfs /mnt/brax
+        sudo mount -o loop,noatime,compress-force=zstd:1 /brax.btrfs /mnt/brax
         for k in unity-city build; do
           sudo mkdir -p "/mnt/brax/$k" && mkdir -p "$k"
           sudo mount --bind "/mnt/brax/$k" "$k"
@@ -1971,6 +1971,22 @@ jobs:
       id: termin
       if: ${{ steps.phases.outputs.saved == 'false' }}
       run: python3 unity-tools/mistrzowie/windows/ci_windows.py deadline
+    - name: Dziennik poza maszyną
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        set -euo pipefail
+        tag=miasto-mistrzow-windows-dziennik
+        gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title 'Miasto Mistrzów · Windows · dziennik pakowania' --notes 'Plik techniczny, nie gra.'
+        cat > "$RUNNER_TEMP/dziennik.sh" <<'KONIEC'
+        f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER.txt"
+        while sleep 240; do
+          { date -u; free -m | tail -2; df -h / unity-city | tail -2; uptime
+            c=$(docker ps -q | head -1); [ -z "$c" ] || { docker stats --no-stream --format '{{.MemUsage}} {{.CPUPerc}}' "$c"; docker logs --tail 400 "$c" 2>&1 | grep -E '^BRAX_|^Building |^Compiling shader|^Error building|Exception:' | tail -6 | cut -c1-200; }; echo; } >> "$f" 2>&1
+          timeout 90 gh release upload "$1" "$f" --repo "$GITHUB_REPOSITORY" --clobber > /dev/null 2>&1 || true
+        done
+        KONIEC
+        nohup bash "$RUNNER_TEMP/dziennik.sh" "$tag" > /dev/null 2>&1 &
     - name: Unity · Buduj
       id: unity_build
       if: ${{ steps.phases.outputs.saved == 'false' }}
@@ -1988,7 +2004,8 @@ jobs:
         buildMethod: BraxWindowsBuild.Buduj
         versioning: None
         allowDirtyBuild: true
-        dockerMemoryLimit: 30g
+        dockerMemoryLimit: 12g
+        dockerCpuLimit: '3'
     - name: 'Raport: działka i lista nowości'
       if: ${{ always() && steps.unity_build.outcome != 'skipped' }}
       uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
