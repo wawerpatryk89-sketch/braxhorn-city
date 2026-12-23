@@ -111,7 +111,7 @@ public static partial class BraxChampionsD2
             if(G1V2)
             {
                 if(!gStoneTop)G1Materials();if(!vOwal)V2MaterialyWnetrza();if(g1Units.Count==0)G1UnitPlan();
-                if(food)V2SlupDrzewo(x,z,G1F0,top);
+                if(food)V2SlupChrom(x,z,G1F0,top);
                 else foreach(int l in new[]{0,1}){string br="";foreach(var q in g1Units)if(q.level==l&&x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1)br=q.trade;V2Slup(x,z,LevelY(l),l==0?G1Slab:G1Roof-.9f,br);}
                 Col(x-.4f,x+.4f,G1F0,G1Roof-.9f,z-.4f,z+.4f,"słup");continue;
             }
@@ -477,24 +477,29 @@ public static partial class BraxChampionsD2
         var lm=new BraxChampionsMeshBatch();
         // GALERIA GŁÓWNA over the main entrance (white, lit), the red LED line under it
         float zf=G1HD+G1HallFront+.05f+.002f;
-        BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"GALERIA GŁÓWNA",new Vector3(0,G1HallTop+1.0f,zf),0f,2.0f,.25f,.12f,36f);
-        B(gRed,-17f,17f,G1HallTop+.45f,G1HallTop+.57f,zf-.002f,zf+.05f);
-        B(led,-17f,17f,G1HallTop+.47f,G1HallTop+.55f,zf+.05f,zf+.062f);
+        if(G1V2)V2SzyldGlowny(lm,zf);
+        else
+        {
+            BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"GALERIA GŁÓWNA",new Vector3(0,G1HallTop+1.0f,zf),0f,2.0f,.25f,.12f,36f);
+            B(gRed,-17f,17f,G1HallTop+.45f,G1HallTop+.57f,zf-.002f,zf+.05f);
+            B(led,-17f,17f,G1HallTop+.47f,G1HallTop+.55f,zf+.05f,zf+.062f);
+        }
         float szyld=G1V2?.32f:.052f;   // V2: napisy stoją przed lamelami
+        float srodekZ=G1V2?-7f:-20f;    // V2: napis na środku prostej ściany, przed wybrzuszeniem narożnika
         // KINO MULTIPLEX on the cinema block (front) and on the west façade
         if(!G1V2)BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO",new Vector3(-70f,14.6f,G1HD+szyld),0f,4.2f,.30f,.12f,26f);
-        else BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO",new Vector3(-70f,16.3f,G1HD+szyld),0f,3.8f,.30f,.12f,26f);
+        else BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO",new Vector3(-60.6f,17.3f,G1HD+szyld),0f,3.8f,.30f,.12f,26f);
         if(!G1V2)BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"MULTIPLEX",new Vector3(-70f,12.3f,G1HD+szyld),0f,1.5f,.18f,.14f,26f);
-        else BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"MULTIPLEX",new Vector3(-70f,14.3f,G1HD+szyld),0f,1.5f,.18f,.14f,26f);
-        BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO MULTIPLEX",new Vector3(-G1HW-szyld,16.0f,-20f),-90f,3.2f,.25f,.12f,60f);
-        B(led,-G1HW-(G1V2?.33f:.062f),-G1HW-(G1V2?.31f:.05f),15.4f,15.48f,-48f,8f);
+        else BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"MULTIPLEX",new Vector3(-60.6f,15.2f,G1HD+szyld),0f,1.5f,.18f,.14f,26f);
+        BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO MULTIPLEX",new Vector3(-G1HW-szyld,16.0f,srodekZ),-90f,3.2f,.25f,.12f,60f);
+        B(led,-G1HW-(G1V2?.33f:.062f),-G1HW-(G1V2?.31f:.05f),15.4f,15.48f,srodekZ-28f,srodekZ+28f);
         // BRAXHORN CITY (north-east block) with the owner's bull mark over it
         if(!G1V2)BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"BRAXHORN",new Vector3(70f,10.0f,G1HD+szyld),0f,2.2f,.22f,.12f,26f);
         else BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"BRAXHORN",new Vector3(70f,9.1f,G1HD+szyld),0f,2.0f,.22f,.12f,26f);
         if(!G1V2)BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"CITY",new Vector3(70f,7.4f,G1HD+szyld),0f,1.6f,.18f,.20f,26f);
         else BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"CITY",new Vector3(70f,7.2f,G1HD+szyld),0f,1.35f,.18f,.20f,26f);
         BraxChampionsLetters3D.Build(lm,root,"G1 napisy 3D");Signs+=4;
-        G1Bull(new Vector3(70f,18.0f,G1HD+(G1V2?.32f:.05f)));
+        G1Bull(new Vector3(G1V2?62.5f:70f,18.0f,G1HD+(G1V2?.32f:.05f)));
     }
     // the owner's BRAXHORN bull mark (ArenaRoofBull.bytes, made by build_arena_roof_bull.py from the owner's mark) as a
     // 9 m relief on the north-east block: polished steel plates, graphite edges, the green LED glow; skipped if not made

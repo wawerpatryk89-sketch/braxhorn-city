@@ -133,7 +133,7 @@ public static partial class BraxChampionsD2
     {
         KinoScreens();
         float y=G1F0,x0=KX0,x1=G1CinemaX1-.15f,z0=KLobbyZ+.15f,z1=G1HD-.26f,yc=G1Roof-.92f;
-        B(gMallBand,x0,x1,WalkY,y,z0,z1,true);
+        B(G1V2?vPodlGrafit:gMallBand,x0,x1,WalkY,y,z0,z1,true);
         B(kCarpet,-71.2f,-66.0f,y,y+.012f,z0+1.0f,G1HD-3.9f);                                  // the runner (on the stone)
         Q(gCinemaDark,new Vector3(x0,yc,z0),new Vector3(x1,yc,z0),new Vector3(x1,yc,z1),new Vector3(x0,yc,z1),Vector3.down);
         for(float x=x0+1.5f;x<x1-1f;x+=2.5f)for(float z=z0+1.5f;z<z1-1f;z+=2.5f)m.Cylinder(ledWarm,new Vector3(x,yc-.002f,z),.07f,.012f,12,Quaternion.Euler(180,0,0),true,false);
@@ -201,10 +201,10 @@ public static partial class BraxChampionsD2
         for(int i=0;i<3;i++)
         {
             float z=33f+i*6f;
-            Sofa(new Vector3(-82.6f,y,z),Vector3.right,3,gLeatherBlack,"sofa kino");
-            Sofa(new Vector3(-78.6f,y,z),Vector3.left,3,gLeatherBlack,"sofa kino");
+            Sofa(new Vector3(-82.6f,y,z),Vector3.right,3,G1V2?gChairLeather:gLeatherBlack,"sofa kino");
+            Sofa(new Vector3(-78.6f,y,z),Vector3.left,3,G1V2?gChairLeather:gLeatherBlack,"sofa kino");
             RB(walnut,-81.1f,-80.1f,y+.30f,y+.36f,z-.6f,z+.6f,.02f,true,2);foreach(var (dx,dz) in new[]{(-.4f,-.5f),(.4f,-.5f),(-.4f,.5f),(.4f,.5f)})m.Cylinder(walnut,new Vector3(-80.6f+dx,y,z+dz),.025f,.30f,10,Quaternion.identity,false);
-            Prop(root,"ArenaLobby/potted_plant_01/potted_plant_01_1k.gltf",new Vector3(-80.6f,y,z+3f),i*40f,.3f);
+            if(G1V2)V2Donica(new Vector3(-80.6f,y,z+3f),i+11);else Prop(root,"ArenaLobby/potted_plant_01/potted_plant_01_1k.gltf",new Vector3(-80.6f,y,z+3f),i*40f,.3f);
         }
         foreach(var (x,z) in new[]{(-60f,36f),(-56f,36f),(-60f,42f),(-56f,42f)})
         {
@@ -332,6 +332,7 @@ public static partial class BraxChampionsD2
             }
         }
         for(float x=xa+.4f;x<xb-.6f;x+=1.25f)RB(kFabric,x,Mathf.Min(x+1.22f,xb-.3f),y+KRows*KRise+1.2f,KHallTop-.5f,zd-.04f,zd,.012f,false,1);
+        if(G1V2)V2SalaKina(xa,xb,zc,zd,y,west);
         // the ceiling: black with star lights, an LED cove along the side walls
         Q(gVelvetBlack,new Vector3(xa,KHallTop,zc),new Vector3(xb,KHallTop,zc),new Vector3(xb,KHallTop,zd),new Vector3(xa,KHallTop,zd),Vector3.down);
         for(float x=xa+1f;x<xb-.5f;x+=1.6f)for(float z=zc+1.2f;z<zd-.5f;z+=1.6f)m.Cylinder(ledWarm,new Vector3(x+((int)(z*7)%3)*.3f,KHallTop-.002f,z),.025f,.008f,8,Quaternion.Euler(180,0,0),true,false);

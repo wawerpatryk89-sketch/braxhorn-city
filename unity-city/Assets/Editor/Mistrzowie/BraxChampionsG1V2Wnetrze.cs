@@ -89,20 +89,30 @@ public static partial class BraxChampionsD2
         }
     }
 
+    static void V2Palma(Vector3 ziemia,float wys,int i)
+    {
+        var src=BraxChampionsPalmTrunk.Areca;if(!src)return;var w=Wld(ziemia);var o=BraxChampionsPalmTrunk.Postaw(root,src,"G1 V2 palma "+i,w,(i*97.3f)%360f);if(!o)return;
+        Bounds B0(){var rs=o.GetComponentsInChildren<Renderer>(true);var b=rs.Length>0?rs[0].bounds:new Bounds(w,Vector3.zero);foreach(var r in rs)b.Encapsulate(r.bounds);return b;}
+        float h=B0().size.y;if(h<.01f)h=11f*K;o.transform.localScale*=wys*K/h;BraxMiastoAssety.LodyPalmy(o);BraxChampionsPalmTrunk.OnSpot(o,w);o.transform.position+=Vector3.up*(w.y-B0().min.y);G1Palms++;
+    }
     // ---- wyspa: siedzisko dookoła, w środku donica z zielenią; na posadzce ciemny pas
     static void V2Wyspa(float x,float y,float z,float L,float W,bool wx,int ziarno,bool zewn=false)
     {
-        var o=V2Tor(L,W,G1Bogata?12:7);var c=new Vector3(x,y,z);
+        var o=V2Tor(L,W,G1Bogata?30:16);var c=new Vector3(x,y,z);
         V2Profil(gCinemaDark,o,c,wx,-.22f,.0f,-.22f,.38f);V2Profil(led,o,c,wx,-.212f,.325f,-.212f,.355f);
         V2Profil(zewn?benchWood:gOak,o,c,wx,-.56f,.385f,-.03f,.385f,0f,.405f,0f,.435f,-.03f,.455f,-.56f,.455f);
         V2Profil(vOwal,o,c,wx,-.56f,.455f,-.52f,.80f,-.54f,.82f,-.63f,.82f,-.65f,.80f,-.65f,.70f);
         V2Plyta(vZiemia,o,c,wx,-.65f,.73f,true);
-        if(!zewn)V2Profil(Inlay(gMallBand),o,c,wx,.95f,.012f,.45f,.012f);
-        float hl=L*.5f-.75f,hw=W*.5f-.75f;var r=new System.Random(ziarno);int n=Mathf.Max(4,Mathf.RoundToInt(hl*2f/(G1Bogata?.30f:.46f)));
+        float hl=L*.5f-.75f,hw=W*.5f-.75f;var r=new System.Random(ziarno);int n=Mathf.Max(3,Mathf.RoundToInt(hl*2f/(zewn?(G1Bogata?.30f:.46f):(G1Bogata?.42f:.70f))));
         for(int i=0;i<n;i++)
         {
             float t=n>1?(float)i/(n-1):.5f,u=Mathf.Lerp(-hl,hl,t),w=((float)r.NextDouble()*2f-1f)*Mathf.Max(0f,hw);
             V2Roslina(V2Pkt(c,wx,new Vector2(u,w),.72f),i%3==1?1:0,i%3==1?(float)(.85+.35*r.NextDouble()):(float)(.7+.3*r.NextDouble()),ziarno*31+i);
+        }
+        if(!zewn)      // rośliny z miasta: palma areka pośrodku, dookoła kwiaty z promenady
+        {
+            V2Palma(c+Vector3.up*.70f,L>10f?3.4f:2.9f,ziarno);
+            int k=Mathf.Max(2,Mathf.RoundToInt(hl*2f/1.2f));for(int i=0;i<=k;i++){float u=Mathf.Lerp(-hl,hl,(float)i/k);if(Mathf.Abs(u)<.35f)continue;BraxChampionsPromenadeFurniture.Flower(g1Goods,i%2==0?"flower_gazania":"flower_empodium",V2Pkt(c,wx,new Vector2(u,((i&1)*2-1)*hw*.45f),.72f),1.05f,ziarno*37f+i*53f);}
         }
         float dx=wx?L:W,dz=wx?W:L;
         Col(x-dx*.5f+.56f,x+dx*.5f-.56f,y,y+1.1f,z-dz*.5f+.56f,z+dz*.5f-.56f,"donica wyspy");Col(x-dx*.5f+.1f,x+dx*.5f-.1f,y,y+.45f,z-dz*.5f+.1f,z+dz*.5f-.1f,"siedzisko wyspy");
@@ -159,31 +169,17 @@ public static partial class BraxChampionsD2
         float zn=(G1NorthMallZ0+G1NorthMallZ1)*.5f,zs=(G1SouthMallZ0+G1SouthMallZ1)*.5f;int nr=1;
         foreach(int l in new[]{0,1})
         {
-            float y=LevelY(l),yc=MallCeil(l);
+            float y=LevelY(l);
             foreach(float z in new[]{zn,zs})foreach(float g in new[]{-1f,1f})
             {
-                foreach(float x in new[]{39f,26.5f}){V2Wyspa(g*x,y,z,6.6f,2.5f,true,nr++);V2Owal(g*x,yc,z,8.6f,3.9f,true);}
-                Bin(g*33f,y,z);if(l==0)V2Owal(g*15f,yc,z,6.5f,3.4f,true);
+                foreach(float x in new[]{39f,26.5f})V2Wyspa(g*x,y,z,6.6f,2.5f,true,nr++);
+                Bin(g*33f,y,z);
                 Flush("G1 V2 | pasaż "+(l==0?"P0 ":"P1 ")+(z>0f?"północ ":"południe ")+(g<0f?"zachód":"wschód"));   // osobno, żeby gra mogła je pominąć, gdy ich nie widać
             }
         }
-        // atrium: trzy obręcze jedna nad drugą, lekko pochylone, zawieszone pod szklanym sklepieniem
-        float ys=G1Roof+G1VaultRise*.55f;
-        V2Obrecz(new Vector3(0f,13.0f,8f),4.2f,Quaternion.Euler(9f,20f,0f),ys,vOwalBok);V2Obrecz(new Vector3(.4f,14.4f,7.6f),3.1f,Quaternion.Euler(-11f,60f,4f),ys+.8f,frame);V2Obrecz(new Vector3(-.3f,15.5f,8.3f),2.0f,Quaternion.Euler(8f,120f,-6f),ys+1.4f,frame);
-        V2Obrecz(new Vector3(0f,13.6f,-5.5f),2.6f,Quaternion.Euler(-8f,0f,5f),ys,frame);V2Obrecz(new Vector3(0f,13.6f,21.5f),2.6f,Quaternion.Euler(8f,0f,-5f),ys,frame);
-        V2Obrecz(new Vector3(0f,14.2f,50.2f),4.6f,Quaternion.Euler(7f,0f,4f),G1HallTop-.1f,vOwalBok);V2Obrecz(new Vector3(.5f,15.7f,50.4f),3.3f,Quaternion.Euler(-8f,30f,-3f),G1HallTop-.1f,frame);V2Obrecz(new Vector3(-.4f,16.9f,50.1f),2.1f,Quaternion.Euler(6f,80f,5f),G1HallTop-.1f,frame);
-        // środek atrium: w posadzce ciemne kręgi pod obręczami, po bokach dwie wyspy z zielenią; oś przejścia zostaje wolna
+        // atrium: po bokach szklanej podłogi dwie wyspy z zielenią; oś przejścia zostaje wolna
         {
-            var ko=V2Tor(6.4f,6.4f,G1Bogata?40:22);var ks=new Vector3(0f,G1F0,8f);
-            V2Profil(Inlay(gMallBand),ko,ks,true,.40f,.012f,0f,.012f);V2Profil(Inlay(gMallBand),ko,ks,true,-.75f,.012f,-.95f,.012f);V2Profil(Inlay(gMallBand),ko,ks,true,-1.9f,.012f,-2.5f,.012f);
             foreach(float sx in new[]{-1f,1f})V2Wyspa(sx*7.7f,G1F0,8f,7.6f,2.7f,false,nr++);
-        }
-        // zieleń na krawędzi galerii od strony pustki: czarna rynna pod balustradą, pnącza (bez wind i schodów)
-        foreach(float sx in new[]{-1f,1f})foreach(var (a,b) in new[]{(-12.2f,G1LiftZ-2.3f),(G1LiftZ+2.3f,27.2f)})
-        {
-            float x0=sx*(G1VoidX-.07f),x1=sx*(G1VoidX-.36f);
-            B(vOwal,Mathf.Min(x0,x1),Mathf.Max(x0,x1),G1F1-.30f,G1F1-.04f,a,b);B(vZiemia,Mathf.Min(x0,x1)+.02f,Mathf.Max(x0,x1)-.02f,G1F1-.04f,G1F1-.03f,a+.02f,b-.02f);
-            float kr=G1Bogata?.42f:.95f;int i=0;for(float z=a+.25f;z<b-.2f;z+=kr,i++){V2Roslina(new Vector3(sx*(G1VoidX-.30f),G1F1-.03f,z),2,1f,i*13+(sx>0?5:900));if(i%2==0)V2Roslina(new Vector3(sx*(G1VoidX-.22f),G1F1-.04f,z),0,.42f,i*17+(sx>0?55:700));}
         }
         // hol główny: dwie wyspy po bokach osi, z dala od drzwi i schodów
         foreach(float sx in new[]{-1f,1f})V2Wyspa(sx*14.2f,G1F0,52.2f,5.2f,2.2f,true,nr++);
@@ -236,7 +232,7 @@ public static partial class BraxChampionsD2
     static void V2Slup(float x,float z,float y0,float y1,string branza)
     {
         bool ciemny=branza=="electronics"||branza=="phones"||branza=="games"||branza=="sport"||branza=="jewellery";const float r=.31f;var c=new Vector3(x,y0,z);float h=y1-y0;
-        var kor=ciemny?vOwal:vSlup;
+        var kor=ciemny?vOwal:vChrom;
         m.Cylinder(kor,c,r,h,G1Bogata?36:22,Quaternion.identity,false);
         m.Lathe(ciemny?gCinemaDark:gOak,c,new[]{new Vector2(r+.03f,.0f),new Vector2(r+.03f,.16f),new Vector2(r+.02f,.17f),new Vector2(r,.17f)},28,Quaternion.identity,false,false);
         foreach(float q in new[]{h-1.05f,2.55f})if(q<h-.2f)m.Cylinder(led,c+Vector3.up*q,r+.006f,.035f,28,Quaternion.identity,true,true);

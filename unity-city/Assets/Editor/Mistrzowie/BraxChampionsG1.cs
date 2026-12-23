@@ -115,6 +115,7 @@ public static partial class BraxChampionsD2
             treeGroup=null;treeModel=null;
             Materials();FurnitureMaterials();BuildingMaterials();G1Materials();hBoucle=null;HomeMaterials();
             counterTop=StoneTop();benchWood=Inside(Tex("bench_oak","oak_wood_planks",1.0f,new Color(.92f,.86f,.82f)),.85f);wallPanel=gWood;
+            if(G1V2)V2BezDrewna();
             var go=new GameObject("G1 | GALERIA GŁÓWNA + KINO MULTIPLEX | 170 x 110 x 24 m, plac, parkingi, dostawy (owner 11.11 board G1)");
             root=go.transform;root.position=new Vector3(G1CentreX,0,G1CentreZ)*K;
             cols=Group(root,"kolizje");
@@ -128,13 +129,14 @@ public static partial class BraxChampionsD2
             G1Interior();Flush("G1 interior | malls, shops, food court, services");
             G1Circulation();Flush("G1 interior | escalators, lifts, stairs");
             G1Cinema();Flush("G1 kino | lobby, reception, halls");
+            if(G1V2)V2OddajDrewno();          // w salonie meblowym meble zostają z drewna
             G1Home();G1GoodsIn();Flush("G1 dostawy | rampa rozładunkowa, korytarz, magazyn");
             if(G1V2){V2DuzeSale();Flush("G1 V2 | SPORT ARENA, market, hol kina, toalety");Debug.Log("G1_V2 mebli w sklepach="+V2Mebli);}
             Debug.Log("G1_GALERIA bays="+G1Bays+" accessible="+G1AccessibleBays+" shops="+G1Shops+" cinemaHalls="+G1Halls+" cinemaSeats="+G1CinemaSeats+" escalators="+G1Escalators+
                       " doors="+Doors+" colliders="+Colliders+" signs="+Signs+" trees="+Trees+" lamps="+Lamps+" benches="+Benches+" seats="+Seats+" lifts="+Lifts+" screens="+Screens);
             return 1;
         }
-        finally{Folder=keep;}
+        finally{Folder=keep;if(G1V2)V2OddajDrewno();}
     }
 
     // ================================================================ SITE

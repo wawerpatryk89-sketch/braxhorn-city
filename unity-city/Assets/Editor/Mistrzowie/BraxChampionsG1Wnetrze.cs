@@ -39,6 +39,8 @@ public static partial class BraxChampionsD2
         string[] p1={"SPORT STYLE","DENIM 77","KIDS WORLD","GAMES ZONE","FOTO STUDIO","ELEGANCJA","BUTY MIEJSKIE","KOSMETYKI NATURA",
                      "AUDIO HIFI","PAPIERNIA","PRALNIA EXPRESS","BIURO PODRÓŻY","CAFÉ PANORAMA","TELEFONY PLUS","LODY GELATO","SALON FRYZJERSKI","BIURO CENTRUM"};
         string[] t1={"sport","fashion","toys","electronics","electronics","fashion","shoes","cosmetics","electronics","books","service","service","cafe","phones","cafe","salon","service"};
+        // właściciel 23.12 03:08: „ta pralnia w ogóle … usuwaj, kto będzie z tego korzystał” - w jej miejscu sklep z jego elektroniką
+        if(G1V2){int q=Array.IndexOf(p1,"PRALNIA EXPRESS");p1[q]="BRAXHORN ELECTRONICS";t1[q]="electronics";}
         for(int l=0;l<2;l++)
         {
             var names=l==0?p0:p1;var trades=l==0?t0:t1;int k=0;
@@ -88,7 +90,7 @@ public static partial class BraxChampionsD2
         G1Ceilings();Flush("G1 interior | ceilings, lights");
         G1Galleries();Flush("G1 interior | galleries, bridges, balustrades");
         G1MallFurniture();
-        if(G1V2){Flush("G1 interior | mall furniture");V2Pasaze();Flush("G1 V2 | wyspy z zielenią, owale, obręcze, zieleń galerii");V2Restauracje();Flush("G1 V2 | strefa restauracyjna");V2Zaplecze();Flush("G1 V2 | zaplecze i magazyn");V2Kino();Flush("G1 V2 | hol kina");}
+        if(G1V2){Flush("G1 interior | mall furniture");V2Pasaze();Flush("G1 V2 | wyspy z zielenią, obręcze");V2Balkony();Flush("G1 V2 | balkony, zieleń galerii");V2Kopula();V2Krata();V2Krysztal();Flush("G1 V2 | sufit LED, rzeźba i posadzka");V2Restauracje();Flush("G1 V2 | strefa restauracyjna");V2Zaplecze();Flush("G1 V2 | zaplecze i magazyn");V2KinoNowe();Flush("G1 V2 | hol kina, sufit LED, bramki korytarza");}
     }
 
     // ---- floors: the malls' large porcelain field with dark bands along the shop fronts (strips, never stacked), the
@@ -126,7 +128,7 @@ public static partial class BraxChampionsD2
 
     // ---- a shop unit: walls, the glass front with its automatic door, the fascia with the 3D name, floor, ceiling and
     // downlights, the fit-out by trade
-    static Material ShopFloor(string t)=>t=="fashion"||t=="shoes"||t=="bags"?oakSlat:t=="jewellery"||t=="cosmetics"||t=="optician"?StoneTop():t=="electronics"||t=="phones"||t=="sport"||t=="games"?gMallBand:t=="books"||t=="cafe"||t=="home"?walnut:gMallFloor2;
+    static Material ShopFloor(string t)=>G1V2?(t=="shoes"||t=="books"||t=="cafe"||t=="jewellery"||t=="games"||t=="electronics"||t=="phones"||t=="sport"||t=="moto"?vPodlGrafit:vPodlBiel):t=="fashion"||t=="shoes"||t=="bags"?oakSlat:t=="jewellery"||t=="cosmetics"||t=="optician"?StoneTop():t=="electronics"||t=="phones"||t=="sport"||t=="games"?gMallBand:t=="books"||t=="cafe"||t=="home"?walnut:gMallFloor2;
     static Material whiteMarbleMat;
     static Material StoneTop()=>gStoneTop;                                   // light limestone (Poly Haven marble_01)
     static Material ShopWall(string t)
@@ -179,6 +181,7 @@ public static partial class BraxChampionsD2
             if(ix1-ix0>iz1-iz0)for(float z=iz0+1.2f;z<iz1-.8f;z+=2.4f)B(led,ix0+.6f,ix1-.6f,yc-.03f,yc,z-.03f,z+.03f);
             else for(float x=ix0+1.2f;x<ix1-.8f;x+=2.4f)B(led,x-.03f,x+.03f,yc-.03f,yc,iz0+.6f,iz1-.6f);
         }
+        else if(G1V2)G1Sufit('s',ix0,ix1,iz0,iz1,yc,null);
         else if(tr=="jewellery"||tr=="cosmetics"||tr=="optician"||tr=="pharmacy"||tr=="cafe"||tr=="salon"||tr=="service"||tr=="flowers")
         {
             // (owner 16.11 09:58 "premium ... wykończenia": one flat grey lid with downlights read as an office of the 90s) a
@@ -241,14 +244,14 @@ public static partial class BraxChampionsD2
         FrontBox(frame,f0+e-.05f,f0+e-.02f,y+.002f,y+4.0f,.0f,.16f);FrontBox(frame,f1-e+.02f,f1-e+.05f,y+.002f,y+4.0f,.0f,.16f);   // 1 cm inside the unit's line (no face shared with the linings)
         float yaw=f=='S'?180f:f=='N'?0f:f=='E'?90f:-90f;
         if(door)SlidingGlassDoor("G1 "+u.name+" drzwi",Fp(fc,y,.18f),yaw,dw,2.6f);
-        FrontBox(G1V2?V2Portal(u.trade).lico:gDark,f0+.012f,f1-.012f,y+4.08f,ym,.0f,.16f);
+        if(G1V2){V2RamaSklepu(u,Fp,FrontBox,f0,f1,y,ym,yaw,!door);return;}
+        FrontBox(gDark,f0+.012f,f1-.012f,y+4.08f,ym,.0f,.16f);
         var lm=new BraxChampionsMeshBatch();
         float cap=Mathf.Min(.46f,(ym-y-4.08f)*.62f);                                  // large, lit (owner 19:29: każdy szyld czytelny)
         var bp=Fp(fc,y+4.08f+((ym-y-4.08f)-cap)*.5f,-.002f);
         BraxChampionsLetters3D.Text(lm,u.trade=="pharmacy"?Inside(S("g1_pharmacy_green_lit",new Color(.2f,.85f,.4f),.3f,0f,new Color(.25f,1.0f,.45f)),.9f):gLetterFace,gLetterSide,u.name,bp,yaw,cap,.06f,.12f,f1-f0-1.2f);
         BraxChampionsLetters3D.Build(lm,root,"G1 szyld "+u.name+(door?"":" (narożnik)"));Signs++;
         FrontBox(led,f0+.3f,f1-.3f,y+4.10f,y+4.13f,-.02f,.0f);
-        if(G1V2)V2Ramka(u,FrontBox,f0,f1,y,ym);
     }
     // a light café chair for the malls (the station's chair at a quarter of the triangles: rounded pads with one bevel
     // step, 6-sided tubes): bent black steel, cognac leather seat and back; a BraxSeat
@@ -304,7 +307,7 @@ public static partial class BraxChampionsD2
         B(gWallWarm,x0,x0+.15f,y,G1Slab,z0+.15f,G1NorthMallZ0,true);B(gWallWarm,x0,x0+.15f,y,G1Slab,G1NorthMallZ1,z1,true);
         B(gDark,x0-.02f,x0+.15f,4.2f,G1Slab,G1NorthMallZ0,G1NorthMallZ1);               // the portal's head over the mall front
         PortalSign("BRAXHORN MARKET",new Vector3(x0-.02f,3.92f,(G1NorthMallZ0+G1NorthMallZ1)*.5f),Vector3.left,11.4f,"BRAXHORN MARKET","SUPERMARKET • ŚWIEŻE • CODZIENNIE",1.0f);
-        SlatCeiling(x0+.15f,x1,z0+.15f,z1,yc,null);                             // timber slats on black felt (owner 18:28: no white)
+        G1Sufit('d',x0+.15f,x1,z0+.15f,z1,yc,null);                             // timber slats on black felt (owner 18:28: no white)
         bool pack=BraxMiastoAssety.Jest("miasto_sklepy");
         var wyp=Group(root,"G1 BRAXHORN MARKET | wyposażenie (paczka miasto_sklepy)");
         // ---- island shelving: lines x 60 .. 73.3 (every 3.33; the column lines x 60 / 70 between the islands), five 4.6 m
@@ -452,7 +455,7 @@ public static partial class BraxChampionsD2
         var lm=new BraxChampionsMeshBatch();
         BraxChampionsLetters3D.Text(lm,Inside(S("g1_nutrition_green",new Color(.2f,.85f,.4f),.3f,0f,new Color(.25f,1.0f,.45f)),.9f),frame,"BRAXHORN NUTRITION",new Vector3(66f,y+3.1f,z0+.082f),0f,.32f,.03f,.10f,10f);
         BraxChampionsLetters3D.Build(lm,root,"G1 szyld BRAXHORN NUTRITION");Signs++;
-        SlatCeiling(x0+.15f,x1,z0+.08f,z1,G1Ceil1,null);
+        G1Sufit('d',x0+.15f,x1,z0+.08f,z1,G1Ceil1,null);
         // clothes rails every 8 m, all of them full (owner 21:21: "co to za czarne słupy" - the empty rails); between them
         // oak display tables with folded stacks, balls and sneakers; a dumbbell rack and training mats by the gym corner
         BraxKatalog.ClothesMaterials();
@@ -605,10 +608,10 @@ public static partial class BraxChampionsD2
             CafeTable(x,y,z);t++;
             for(int k=0;k<4;k++){float a=k*90f+45f;var d=new Vector3(Mathf.Sin(a*Mathf.Deg2Rad),0,Mathf.Cos(a*Mathf.Deg2Rad));G1Chair(new Vector3(x,y,z)+d*.78f,-d);}
         }
-        foreach(float x in new[]{-24f,24f})foreach(float z in new[]{-27f,-53.5f})Prop(root,"ArenaLobby/potted_plant_02/potted_plant_02_1k.gltf",new Vector3(x,y,z),x*7f,.3f);
+        foreach(float x in new[]{-24f,24f})foreach(float z in new[]{-27f,-53.5f})if(G1V2)V2Donica(new Vector3(x,y,z),(int)(x+z)+60,1.3f);else Prop(root,"ArenaLobby/potted_plant_02/potted_plant_02_1k.gltf",new Vector3(x,y,z),x*7f,.3f);
         foreach(float x in new[]{-10f,10f})foreach(float z in new[]{-26.2f,-44.5f})Bin(x+.9f,y,z);
         // the double-height ceiling under the roof: larch slats on black felt, open over the vault's south end
-        SlatCeiling(-G1FoodX+.02f,G1FoodX-.02f,-G1HD+.3f,G1SouthMallZ0,G1Roof-.92f,new List<(float,float,float,float)>{(-G1VaultR,G1VaultR,G1VaultZ0,G1SouthMallZ0)});
+        G1Sufit('f',-G1FoodX+.02f,G1FoodX-.02f,-G1HD+.3f,G1SouthMallZ0,G1Roof-.92f,new List<(float,float,float,float)>{(-G1VaultR,G1VaultR,G1VaultZ0,G1SouthMallZ0)});
     }
 
     // ---- services: the toilets (SW block x -47..-30 on both levels: lobby from the mall with the accessible WC and the baby
@@ -654,7 +657,7 @@ public static partial class BraxChampionsD2
         {
             float yc=MallCeil(l);
             // the malls' ceilings: timber slats on black felt with LED lines (owner 11.11 18:28: no all-white interiors)
-            void C(float x0,float x1,float z0,float z1){if(x1-x0>.3f&&z1-z0>.3f)SlatCeiling(x0,x1,z0,z1,yc,null);}
+            void C(float x0,float x1,float z0,float z1){if(x1-x0>.3f&&z1-z0>.3f)G1Sufit('m',x0,x1,z0,z1,yc,null);}
             if(l==0){C(G1CinemaX1,G1EastX0,G1NorthMallZ0,G1NorthMallZ1);C(G1CinemaX1,G1EastX0,G1SouthMallZ0,G1SouthMallZ1);}
             else
             {
@@ -665,13 +668,13 @@ public static partial class BraxChampionsD2
             float vx=l==0?G1VoidX:G1VaultR;
             C(-G1MallX,-vx,G1SouthMallZ1,G1NorthMallZ0);C(vx,G1MallX,G1SouthMallZ1,G1NorthMallZ0);
         }
-        SlatCeiling(-20f+.1f,20f-.1f,G1HallZ0+.1f,G1HD+G1HallFront-.2f,G1HallTop-.02f,null);
+        G1Sufit('h',-20f+.1f,20f-.1f,G1HallZ0+.1f,G1HD+G1HallFront-.2f,G1HallTop-.02f,null);
         // over the hall's south strip (z 40..45, |x| 10..20) the main roof: a white ceiling at the P1 ceiling level, a white
         // fascia over the roof slab's edge (z 45) up to the hall's back wall, and the strips over the units at x +-20
         foreach(float sx in new[]{-1f,1f})
         {
             float a=Mathf.Min(sx*G1VaultR,sx*19.95f),b=Mathf.Max(sx*G1VaultR,sx*19.95f);   // to the strips over the units (x 19.95..20)
-            SlatCeiling(a,b,G1NorthMallZ1,G1HallZ0,G1Ceil1,null);
+            G1Sufit('m',a,b,G1NorthMallZ1,G1HallZ0,G1Ceil1,null);
             B(gBlackFascia,a,b,G1Ceil1,G1Roof,G1HallZ0,G1HallZ0+.03f);
             B(gBlackFascia,Mathf.Min(sx*20f,sx*19.95f),Mathf.Max(sx*20f,sx*19.95f),G1Ceil1,G1Roof-.88f,G1NorthMallZ1,G1HD-.26f);
         }
@@ -734,7 +737,7 @@ public static partial class BraxChampionsD2
         // a granite planter with a young palm (the owner's palms, 3.0 m) and an oak bench seat on both long sides
         int pi=0;
         foreach(float x in new[]{-17f,17f})foreach(float z in new[]{(G1NorthMallZ0+G1NorthMallZ1)*.5f,(G1SouthMallZ0+G1SouthMallZ1)*.5f})G1Planter(x,G1F0,z,pi++);
-        G1Directory(-5.2f,G1F0,6f,"ATRIUM · PARTER");G1Directory(5.2f,G1F0,6f,"ATRIUM · PARTER");
+        G1Directory(-5.2f,G1F0,G1V2?14.2f:6f,"ATRIUM · PARTER");G1Directory(5.2f,G1F0,G1V2?14.2f:6f,"ATRIUM · PARTER");
         G1Directory(-10.5f,G1F1,G1NorthMallZ0+2.5f,"PIĘTRO · PÓŁNOC");G1Directory(10.5f,G1F1,G1SouthMallZ1-2.5f,"PIĘTRO · POŁUDNIE");
         G1Directory(0f,G1F0,G1NorthMallZ1+2.0f,"HOL GŁÓWNY");
         G1Hall();
@@ -920,7 +923,7 @@ public static partial class BraxChampionsD2
         for(int i=0;i<8;i++){float a=i*45f*Mathf.Deg2Rad;var d=new Vector3(Mathf.Cos(a),0,Mathf.Sin(a));var p=sc+d*1.45f;Seat(p.x,y+.46f,p.z,d,"siedzisko wyspy w holu");}
         Col(sc.x-1.75f,sc.x+1.75f,y,y+.46f,sc.z-1.75f,sc.z+1.75f,"wyspa z siedziskami");
         // planters at the stairs' feet
-        foreach(float sx in new[]{-1f,1f})Prop(root,"ArenaLobby/potted_plant_01/potted_plant_01_1k.gltf",new Vector3(sx*12.6f,y,51.6f),sx*30f,.3f);
+        foreach(float sx in new[]{-1f,1f})if(G1V2)V2Donica(new Vector3(sx*12.6f,y,51.6f),(int)sx+21,1.2f);else Prop(root,"ArenaLobby/potted_plant_01/potted_plant_01_1k.gltf",new Vector3(sx*12.6f,y,51.6f),sx*30f,.3f);
     }
     // a bar stool: a black steel base and column, a round cognac leather seat, a foot ring; a BraxSeat
     static void BarStool(Vector3 p,Vector3 face)
@@ -997,7 +1000,7 @@ public static partial class BraxChampionsD2
             // skirts / deck (black): the flat ends as boxes, the incline as a beam into the floors
             B(stainless,xs-.09f,xs+.09f,yTop,yTop+.12f,Mathf.Min(zTop,zTop-dir*ext),Mathf.Max(zTop,zTop-dir*ext));
             B(stainless,xs-.09f,xs+.09f,yBot,yBot+.12f,Mathf.Min(zBot,zBot+dir*ext),Mathf.Max(zBot,zBot+dir*ext));
-            Beam(stainless,L(1,-.44f),L(2,-.44f),.18f,1.12f);                    // owner 19:49: not black blocks - brushed steel
+            Beam(G1V2?vBiel:stainless,L(1,-.44f),L(2,-.44f),.18f,1.12f);if(G1V2){var bo=Vector3.right*s*.093f;Beam(gRedLit,L(1,-.78f)+bo,L(2,-.78f)+bo,.012f,.045f);Beam(led,L(1,-.06f)+bo,L(2,-.06f)+bo,.012f,.035f);}                    // owner 19:49: not black blocks - brushed steel
             // glass panes (12 mm joints) clamped in the deck, 0.88 high
             for(int k=0;k<3;k++)
             {
@@ -1081,6 +1084,7 @@ public static partial class BraxChampionsD2
         {
             float zf=zTop+dir*(n-1-i)*run,zb=zf+dir*run,y=G1F0+(i+1)*rise;   // step i (from the bottom), front edge zb, back zf
             B(gBlackFascia,xc-hw,xc+hw,G1F0,y-.04f,Mathf.Min(zf,zb),Mathf.Max(zf,zb),true);
+            if(G1V2)B(ledWarm,xc-hw+.10f,xc+hw-.10f,y-.075f,y-.045f,Mathf.Min(zb,zb+dir*.012f),Mathf.Max(zb,zb+dir*.012f));
             B(granite,xc-hw-.02f,xc+hw+.02f,y-.04f,y,Mathf.Min(zf,zb+dir*.02f),Mathf.Max(zf,zb+dir*.02f));
         }
         float zBot=zTop+dir*n*run;

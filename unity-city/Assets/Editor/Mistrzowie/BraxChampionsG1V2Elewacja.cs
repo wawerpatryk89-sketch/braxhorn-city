@@ -28,25 +28,24 @@ public static partial class BraxChampionsD2
     const float V2Ry=11.8f,V2RyG=24.0f,V2Rh=1.12f,V2Rd=2.5f;
     static float V2Wznios(float u)=>V2S((46f-Mathf.Abs(u))/24f);
     static float V2WstY(int side,float u)=>side==0?Mathf.Lerp(V2Ry,V2RyG,V2Wznios(u)):V2Ry;
-    static float V2WstO(float u)=>2.75f*V2S((40f-Mathf.Abs(u))/18f);
+    static float V2WstO(float u)=>6.9f*V2S((44f-Mathf.Abs(u))/25f);
 
     struct V2Klatka{public Vector3 p,n;public float y,o,s;}
     static List<V2Klatka> V2Sciezka()
     {
         var L=new List<V2Klatka>();float s=0f;Vector3 ost=Vector3.zero;bool jest=false;
         void Dod(Vector3 p,Vector3 n,float y,float o){var q=p+n*(o+1.2f)+Vector3.up*y;if(jest)s+=(q-ost).magnitude;ost=q;jest=true;L.Add(new V2Klatka{p=p,n=n,y=y,o=o,s=s});}
-        void Naroze(Vector3 c,Vector3 a,Vector3 b){for(int i=1;i<8;i++)Dod(c,Vector3.Slerp(a,b,i/8f).normalized,V2Ry,0f);}
-        // zachód (od południa), front, wschód, tył
-        for(int i=0;i<=8;i++)Dod(new Vector3(-G1HW,0,Mathf.Lerp(-G1HD,G1HD,i/8f)),Vector3.left,V2Ry,0f);
-        Naroze(new Vector3(-G1HW,0,G1HD),Vector3.left,Vector3.forward);
-        for(float u=-G1HW;u<=G1HW+.01f;u+=Mathf.Abs(u)<47f?1f:u<-47f&&u+9.5f<-46f?9.5f:u>=47f?9.5f:1f)Dod(new Vector3(u,0,G1HD),Vector3.forward,V2WstY(0,u),V2WstO(u));
-        if(L[L.Count-1].p.x<G1HW-.01f)Dod(new Vector3(G1HW,0,G1HD),Vector3.forward,V2Ry,0f);
-        Naroze(new Vector3(G1HW,0,G1HD),Vector3.forward,Vector3.right);
-        for(int i=0;i<=8;i++)Dod(new Vector3(G1HW,0,Mathf.Lerp(G1HD,-G1HD,i/8f)),Vector3.right,V2Ry,0f);
-        Naroze(new Vector3(G1HW,0,-G1HD),Vector3.right,Vector3.back);
-        for(int i=0;i<=8;i++)Dod(new Vector3(Mathf.Lerp(G1HW,-G1HW,i/8f),0,-G1HD),Vector3.back,V2Ry,0f);
-        Naroze(new Vector3(-G1HW,0,-G1HD),Vector3.back,Vector3.left);
-        Dod(new Vector3(-G1HW,0,-G1HD),Vector3.left,V2Ry,0f);
+        // boki po kolei: zachód (z południa na północ), front, wschód, tył; na rogach nos wstęgi idzie po okręgu wokół bastionu
+        foreach(var (side,g) in new[]{(2,1f),(0,1f),(3,-1f),(1,-1f)})
+        {
+            float h=V2Pol(side),u=-h;var us=new List<float>();
+            while(u<h-.01f){us.Add(u);float au=Mathf.Abs(u),k=side==0&&au<48f||h-au<V2Rn+7f?1f:4f;u+=k;}
+            us.Add(h);
+            foreach(float x in us)Dod(FP(side,g*x,0f,0f),FOut(side),V2WstY(side,g*x),(side==0?V2WstO(x):0f)+V2NosO(h-Mathf.Abs(x)));
+            var c=FP(side,g*h,0f,-V2C);var n0=FOut(side);var n1=side==2?Vector3.forward:side==0?Vector3.right:side==3?Vector3.back:Vector3.left;
+            int na=G1Bogata?12:7;for(int i=1;i<na;i++){var n=Vector3.Slerp(n0,n1,(float)i/na).normalized;Dod(c+n*V2C,n,V2Ry,V2NosO(0f));}
+        }
+        Dod(FP(2,-V2Pol(2),0f,0f),Vector3.left,V2Ry,V2NosO(0f));
         return L;
     }
     static void V2Wstega()
@@ -89,21 +88,23 @@ public static partial class BraxChampionsD2
     static float V2Okno(int side,float u,float y)   // 1 na polach napisów (płytko i ciemno), 0 poza nimi
     {
         float R(float u0,float u1,float y0,float y1,float w)=>V2S(Mathf.Min(Mathf.Min((u-u0)/w+1f,(u1-u)/w+1f),Mathf.Min((y-y0)/w+1f,(y1-y)/w+1f)));
-        if(side==0)return Mathf.Max(R(-80f,-60f,14.2f,20.8f,2.5f),Mathf.Max(R(62f,78f,7.2f,11.6f,2f),R(65f,75f,13.6f,22.6f,2.5f)));
-        if(side==2)return R(-49f,9f,15.2f,19.4f,2.5f);
+        if(side==0)return Mathf.Max(R(-67f,-54.5f,15.0f,21.4f,2.0f),Mathf.Max(R(62f,78f,7.2f,11.6f,2f),R(57.5f,67.5f,13.6f,22.6f,2.5f)));
+        if(side==2)return R(-36f,22f,15.2f,19.4f,2.5f);
         return 0f;
     }
     static float V2Gleb(int side,float u,float y)
     {
         float f=.5f+.5f*Mathf.Sin(u*.16f+y*.24f+side*1.7f)*Mathf.Cos(u*.055f-y*.10f+side);
-        return Mathf.Lerp(.16f+.78f*f*f,.12f,V2Okno(side,u,y));
+        f=.16f+.78f*f*f;f=Mathf.Lerp(f,.42f+.20f*Mathf.Sin(y*.42f),V2S((Mathf.Abs(u)-V2Pol(side)+3f)/(V2Lp+3f)));   // na środku łuku obie ściany mają tę samą głębokość
+        return Mathf.Lerp(f,.12f,V2Okno(side,u,y));
     }
-    static void V2Lamele(int side,float u0,float u1,Func<float,float> dol,float gora,float p)
+    static void V2Lamele(int side,float u0,float u1,Func<float,float> dol,Func<float,float> szczyt,float p,bool skora=true)
     {
         int n=Mathf.RoundToInt((u1-u0)/p);float sz=.11f;
         for(int i=0;i<n;i++)
         {
-            float u=u0+(i+.5f)*(u1-u0)/n,y0=dol(u);if(gora-y0<.5f)continue;
+            float u=u0+(i+.5f)*(u1-u0)/n,y0=dol(u),gora=szczyt(u);if(gora-y0<.5f)continue;
+            Vector3 F(float uu,float y,float d)=>skora?V2Sk(side,uu,y,d):FP(side,uu,y,d);var na=skora?V2SkN(side,u):FOut(side);
             float ws=V2WstY(side,u)+V2Rh;bool nad=side!=0||Mathf.Abs(u)>21f;
             // granice: czerwony pas 0,55–2,1 m nad wstęgą (rośnie ku wejściu)
             float grub=side==0?1.0f+1.3f*V2Wznios(u):.9f,r0=ws+.45f,r1=r0+grub;
@@ -113,10 +114,10 @@ public static partial class BraxChampionsD2
             {
                 float a=ys[k],b=ys[k+1];if(b-a<.01f)continue;float ym=(a+b)*.5f;bool cz=nad&&ym>r0&&ym<r1&&V2Okno(side,u,ym)<.4f;var mat=cz?vCzerwony:vLamela;
                 float da=.05f+V2Gleb(side,u,a)+(cz?.05f:0f),db=.05f+V2Gleb(side,u,b)+(cz?.05f:0f);
-                Vector3 A=FP(side,u-sz*.5f,a,da),B_=FP(side,u+sz*.5f,a,da),C=FP(side,u+sz*.5f,b,db),D=FP(side,u-sz*.5f,b,db);
-                Q(mat,A,B_,C,D,FOut(side));
-                Vector3 a0=FP(side,u-sz*.5f,a,.05f),b0=FP(side,u+sz*.5f,a,.05f),c0=FP(side,u+sz*.5f,b,.05f),d0=FP(side,u-sz*.5f,b,.05f);
-                var wzdl=(FP(side,u+1f,0,0)-FP(side,u,0,0)).normalized;
+                Vector3 A=F(u-sz*.5f,a,da),B_=F(u+sz*.5f,a,da),C=F(u+sz*.5f,b,db),D=F(u-sz*.5f,b,db);
+                Q(mat,A,B_,C,D,na);
+                Vector3 a0=F(u-sz*.5f,a,.05f),b0=F(u+sz*.5f,a,.05f),c0=F(u+sz*.5f,b,.05f),d0=F(u-sz*.5f,b,.05f);
+                var wzdl=(F(u+.05f,0,0)-F(u-.05f,0,0)).normalized;
                 Q(mat,a0,A,D,d0,-wzdl);Q(mat,b0,B_,C,c0,wzdl);
                 if(k==0)Q(mat,a0,b0,B_,A,Vector3.down);
             }
@@ -133,45 +134,40 @@ public static partial class BraxChampionsD2
         V2Materialy();
         float p=G1Bogata?.50f:1.0f,top=G1Top-.02f;
         // front: bloki narożne od 5,3 m, nad sklepami od gzymsu; pod wznoszącą się wstęgą też
-        V2Lamele(0,-84.6f,-55.3f,u=>5.35f,top,p);V2Lamele(0,55.3f,84.6f,u=>5.35f,top,p);
-        V2Lamele(0,-55.1f,-20.6f,u=>12.55f,top,p);V2Lamele(0,20.6f,55.1f,u=>12.55f,top,p);
-        V2Lamele(2,-54.6f,25.8f,u=>12.55f,top,p*1.2f);V2Lamele(2,26.2f,54.6f,u=>12.55f,top,p*1.2f);
-        V2Lamele(3,-54.6f,54.6f,u=>12.55f,top,p*1.2f);V2Lamele(1,-84.6f,84.6f,u=>12.55f,top,p*1.4f);
+        float G0(float u)=>V2Gora(0,u);float G1_(float u)=>V2Gora(1,u);float G2(float u)=>V2Gora(2,u);float G3(float u)=>V2Gora(3,u);
+        V2Lamele(0,-84.6f,-55.3f,u=>5.35f,u=>12.30f,p,false);V2Lamele(0,55.3f,84.6f,u=>5.35f,u=>12.30f,p,false);   // pod wstęgą ściana zostaje płaska
+        V2Lamele(0,-V2Kon(0),-20.6f,u=>12.55f,G0,p);V2Lamele(0,20.6f,V2Kon(0),u=>12.55f,G0,p);
+        V2Lamele(2,-V2Kon(2),V2Kon(2),u=>12.55f,G2,p*1.2f);V2Lamele(3,-V2Kon(3),V2Kon(3),u=>12.55f,G3,p*1.2f);V2Lamele(1,-V2Kon(1),V2Kon(1),u=>12.55f,G1_,p*1.4f);
+        V2Skora();V2Podniebienie();
         // w starej elewacji szczeliny między polami okładziny zasłaniały pilastry i gzyms: domknięte czarnym tłem
         foreach(var (a,b) in new[]{(-55.5f,-54.5f),(-20.5f,-20f),(20f,20.5f),(54.5f,55.5f)})FB(gCinemaDark,0,a,b,0f,G1Top,-.27f,.03f);
         foreach(var (sd,a,b) in new[]{(0,-54.5f,-20.5f),(0,20.5f,54.5f),(1,-30f,30f)})FB(gCinemaDark,sd,a,b,G1Top-.81f,G1Top,-.27f,.03f);
-        // świetlne kreski między lamelami frontu, nierówne jak kod kreskowy
-        var r=new System.Random(1123);
-        foreach(float g in new[]{-1f,1f})for(int i=0;i<9;i++)
-        {
-            float u=g*(27f+i*6.1f+(float)r.NextDouble()*2.4f),y0=V2WstY(0,u)+V2Rh+3.2f+(float)r.NextDouble()*2.5f,y1=Mathf.Min(top-.6f,y0+2f+(float)r.NextDouble()*4.5f);u=Mathf.Round(u/p)*p;
-            if(y1-y0<1f||V2Okno(0,u,(y0+y1)*.5f)>.05f)continue;FB(led,0,u-.03f,u+.03f,y0,y1,.05f,.09f);
-        }
+        V2FalaSwiatla(top);
         // czerwony pas także na tle za lamelami: widać go z daleka, gdy gra rysuje uproszczoną bryłę bez cienkich ostrzy
         void Pas(int sd,float a,float b)
         {
-            int n=Mathf.Max(1,Mathf.RoundToInt((b-a)/(sd==0?1.5f:9f)));
+            int n=Mathf.Max(1,Mathf.RoundToInt((b-a)/1.5f));
             for(int i=0;i<n;i++)
             {
                 float u0=Mathf.Lerp(a,b,(float)i/n),u1=Mathf.Lerp(a,b,(i+1f)/n);
-                float D0(float u)=>V2WstY(sd,u)+V2Rh+.45f;float G0(float u)=>Mathf.Min(top-.05f,D0(u)+(sd==0?1.0f+1.3f*V2Wznios(u):.9f));
+                float D0(float u)=>V2WstY(sd,u)+V2Rh+.45f;float Gr(float u)=>Mathf.Min(top-.05f,D0(u)+(sd==0?1.0f+1.3f*V2Wznios(u):.9f));
                 if(V2Okno(sd,(u0+u1)*.5f,D0((u0+u1)*.5f)+.5f)>.4f||D0(u0)>top-.3f||D0(u1)>top-.3f)continue;
-                Q(vCzerwony,FP(sd,u0,D0(u0),.075f),FP(sd,u1,D0(u1),.075f),FP(sd,u1,G0(u1),.075f),FP(sd,u0,G0(u0),.075f),FOut(sd));
+                Q(vCzerwony,V2Sk(sd,u0,D0(u0),.075f),V2Sk(sd,u1,D0(u1),.075f),V2Sk(sd,u1,Gr(u1),.075f),V2Sk(sd,u0,Gr(u0),.075f),V2SkN(sd,(u0+u1)*.5f));
             }
         }
-        Pas(0,-84.6f,-21f);Pas(0,21f,84.6f);Pas(1,-84.6f,84.6f);Pas(2,-54.6f,54.6f);Pas(3,-54.6f,54.6f);
+        Pas(0,-V2Kon(0),-21f);Pas(0,21f,V2Kon(0));Pas(1,-V2Kon(1),V2Kon(1));Pas(2,-V2Kon(2),V2Kon(2));Pas(3,-V2Kon(3),V2Kon(3));
         V2Wstega();
         // pochylone ostrza wejścia: czarne, z czerwonym licem od strony drzwi i linią światła na krawędzi
         foreach(float g in new[]{-1f,1f})
         {
             Vector3 P(float u,float y,float o)=>new Vector3(g*u,y,G1HD+o);
             float yt=V2WstY(0,24f)+.6f;
-            var d=new[]{P(21.0f,-.05f,.06f),P(22.5f,-.05f,.06f),P(22.5f,-.05f,4.6f),P(21.0f,-.05f,4.1f)};var q=new[]{P(22.6f,yt,.06f),P(24.3f,yt,.06f),P(24.3f,yt,4.9f),P(22.6f,yt,4.6f)};
+            var d=new[]{P(21.0f,-.05f,.06f),P(22.5f,-.05f,.06f),P(22.5f,-.05f,4.6f),P(21.0f,-.05f,4.1f)};var q=new[]{P(22.6f,yt,.06f),P(24.3f,yt,.06f),P(24.3f,yt,7.9f),P(22.6f,yt,7.5f)};
             V2Skos(vCzarny,d,q);
             Vector3 W(Vector3 a,float du,float dz)=>a+new Vector3(g*du,0,dz);
             V2Skos(vCzerwony,new[]{W(d[0],-.09f,.25f),W(d[0],-.002f,.25f),W(d[3],-.002f,-.20f),W(d[3],-.09f,-.20f)},new[]{W(q[0],-.09f,.25f),W(q[0],-.002f,.25f),W(q[3],-.002f,-.20f),W(q[3],-.09f,-.20f)});
             V2Skos(led,new[]{W(d[3],-.02f,-.13f),W(d[3],-.02f,-.05f),W(d[3],-.10f,-.05f),W(d[3],-.10f,-.13f)},new[]{W(q[3],-.02f,-.13f),W(q[3],-.02f,-.05f),W(q[3],-.10f,-.05f),W(q[3],-.10f,-.13f)});
-            Col(Mathf.Min(g*21f,g*22.8f),Mathf.Max(g*21f,g*22.8f),0f,6f,G1HD+.05f,G1HD+4.6f,"ostrze wejścia");
+            Col(Mathf.Min(g*21f,g*22.8f),Mathf.Max(g*21f,g*22.8f),0f,6f,G1HD+.05f,G1HD+5.1f,"ostrze wejścia");
         }
         // linie światła w posadzce od placu do drzwi
         foreach(float x in new[]{-13f,13f})Flat(Inlay(led),x-.05f,x+.05f,G1HD+5.2f,G1SiteZ1-1f,WalkY+.012f);
