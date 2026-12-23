@@ -5,6 +5,7 @@ Paczka: 'R1PK' + długość spisu + spis JSON (nazwa -> [przesunięcie, długoś
 """
 import collections
 import concurrent.futures as cf
+import gzip
 import hashlib
 import json
 import os
@@ -67,21 +68,49 @@ def main():
             pliki[f't{i}'] = d
     for f in sorted((kat / 'sektory').glob('*.bin')):
         pliki['s' + f.stem] = f.read_bytes()
+    # postacie z Blendera, z ruchami zapisanymi w Blenderze
+    ps, pmat, ptek, bylo = [], [], {}, set()
+    for d in sorted(Path(x) for x in sys.argv[4:]):
+        op = json.loads((d / 'materialy.json').read_text(encoding='utf-8')); baza = len(pmat)
+        for x in op['materialy']:
+            t = -1
+            if x['tekstura']:
+                t = ptek.setdefault(x['tekstura'], (len(ptek), str(d / 'tekstury' / x['tekstura'])))[0]
+            kol = [12.92 * c if c <= .0031308 else 1.055 * min(1, c) ** (1 / 2.4) - .055 for c in x['kolor']]
+            pmat.append({'t': t, 'kol': kol, 'alfa': x['alfa'], 'wyc': x['wycinanie'], 'szor': x['szorstkosc']})
+        for f in op['postacie']:
+            b = gzip.decompress((d / f).read_bytes()); n = struct.unpack('<I', b[4:8])[0]; h = json.loads(b[8:8 + n])
+            if h['wysokosc'] < 1.2 or abs(h['punkt'][0]) + abs(h['punkt'][2]) < 8:
+                print('C POSTAĆ POZA MIASTEM w tym pliku:', h['nazwa'], h['punkt'], round(h['wysokosc'], 2)); continue
+            if h['nazwa'] in bylo:
+                continue
+            bylo.add(h['nazwa']); h['material'] = [x + baza for x in h['material']]; nh = json.dumps(h, ensure_ascii=False).encode()
+            pliki[f'p{len(ps)}'] = gzip.compress(b[:4] + struct.pack('<I', len(nh)) + nh + b[8 + n:], 5)
+            ps.append({'plik': f, 'nazwa': h['nazwa'], 'x': h['punkt'][0], 'y': h['punkt'][1], 'z': h['punkt'][2]})
+    boki = [0] * len(ptek)
+    for i, zr1 in ptek.values():
+        boki[i] = 512; pliki[f'pt{i}'] = koduj((zr1, 512, False, enc))
+    pliki['postacie.json'] = json.dumps({'materialy': pmat, 'postacie': ps, 'boki': boki}, ensure_ascii=False).encode()
+    print(f'C POSTACIE {len(ps)}:', [x['nazwa'] for x in ps], flush=True)
     wersja = hashlib.sha256(json.dumps(m, sort_keys=True).encode() + b''.join(hashlib.sha256(pliki[k]).digest() for k in sorted(pliki))).hexdigest()[:10]
     m['id'] = wersja
     # podział na paczki: najpierw spis, tekstury wspólne i widok z daleka, potem reszta
-    kolej = sorted(pliki, key=lambda k: (0 if k.endswith('_d') or k[0] == 't' and m['tekstury'][int(k[1:])]['wspolna'] else 1, k))
+    kolej = sorted(pliki, key=lambda k: (0 if k.endswith('_d') or k[0] == 't' and k[1:].isdigit() and m['tekstury'][int(k[1:])]['wspolna'] else 1, k))
     grupy, r = [[]], 0
     for k in kolej:
         if r + len(pliki[k]) > LIMIT:
             grupy.append([]); r = 0
         grupy[-1].append(k); r += len(pliki[k])
+    # układ czytany przez JsonUtility w grze (bez słowników)
+    m = {'id': wersja, 'bok': m['bok'], 'materialy': m['materialy'],
+         'tekstury': [{'bok': t.get('bok', 0), 'wspolna': bool(t.get('wspolna')), 'sr': t['srednia']} for t in m['tekstury']],
+         'sektory': [{'x': s['x'], 'z': s['z'], 'w': [{'k': k, **v} for k, v in s['warstwy'].items()]} for s in m['sektory']]}
     pliki['miasto.json'] = json.dumps(m, ensure_ascii=False, separators=(',', ':')).encode('utf-8'); grupy[0].insert(0, 'miasto.json')
     for n, g in enumerate(grupy, 1):
         poz, sp = 0, {}
         for k in g:
             sp[k] = [poz, len(pliki[k])]; poz += len(pliki[k])
-        nagl = json.dumps({'id': wersja, 'czesc': n, 'z': len(grupy), 'pliki': sp}, separators=(',', ':')).encode()
+        nagl = json.dumps({'id': wersja, 'czesc': n, 'z': len(grupy), 'n': list(sp), 'p': [v[0] for v in sp.values()], 'd': [v[1] for v in sp.values()]}, separators=(',', ':')).encode()
         nagl += b' ' * (-(len(nagl) + 8) % 16)
         p = out / f'miasto-r1-{wersja}-{n}z{len(grupy)}.paczka'
         with p.open('wb') as f:

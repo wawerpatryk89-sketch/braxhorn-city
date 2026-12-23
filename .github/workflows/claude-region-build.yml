@@ -11,13 +11,19 @@ name: Miasto R1 — NOWE miasto z Blendera
         - spis
         - sciany
         - paczki
+        - gra
         default: spis
       zestawy:
         description: 'JSON z listą paczek Blendera do odczytu'
         type: string
         default: '["bydgoszcz","centrum","lokale","sportowa","ulice","warsztat","wyspa","kontrola","studio"]'
+      z_przebiegu:
+        description: 'ID przebiegu z gotowymi danymi z Blendera (bez ponownego czytania miasta)'
+        type: string
+        default: ''
 permissions:
   contents: read
+  actions: read
 concurrency:
   group: r1-nowe-${{ github.ref }}-${{ inputs.tryb }}-${{ inputs.zestawy }}
   cancel-in-progress: false
@@ -70,7 +76,7 @@ jobs:
 
   # Miasto z Blendera -> dane pośrednie. Każdy plik osobno, bo całe miasto naraz nie mieści się w pamięci maszyny.
   blender:
-    if: inputs.tryb == 'paczki' && github.ref == 'refs/heads/claude/miasto-r1-nowe-20261223'
+    if: (inputs.tryb == 'paczki' || inputs.tryb == 'gra') && inputs.z_przebiegu == '' && github.ref == 'refs/heads/claude/miasto-r1-nowe-20261223'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -127,9 +133,60 @@ jobs:
         compression-level: 0
         retention-days: 7
         if-no-files-found: error
+  # Postacie, które były w Blenderze: obsada lokali, NOVA, Żabka, żużlowcy. Ruchy właściciela bez zmian.
+  postacie:
+    if: (inputs.tryb == 'paczki' || inputs.tryb == 'gra') && github.ref == 'refs/heads/claude/miasto-r1-nowe-20261223'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+        - {zestaw: bydgoszcz, plik: R1_Bydgoszcz}
+        - {zestaw: lokale, plik: R1_Lokale}
+        - {zestaw: wyspa, plik: R1_sklepy}
+        - {zestaw: sportowa, plik: R1_Zuzlowcy}
+        - {zestaw: warsztat, plik: Warsztat/R1_Pasaz}
+    name: Postacie ${{ matrix.plik }}
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        sparse-checkout: |
+          dev/source-assets/r1-blender
+          unity-tools
+          unity-city/Prywatne/braxhorn-sklep-walka-01
+        persist-credentials: false
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: ${{ runner.temp }}/blender.tar.xz
+        key: blender-4.3.2-linux-x64-4da1c956
+    - name: Blender 4.3.2
+      run: bash unity-tools/r1/blender.sh
+    - name: Otwórz oryginały kluczem projektu
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        sudo rm -rf /opt/ghc /usr/local/.ghcup /usr/share/swift "$ANDROID_HOME" /usr/share/dotnet
+        if [ "${{ matrix.zestaw }}" = nic ]; then opcje=(); else opcje=(--zestaw "${{ matrix.zestaw }}"); fi
+        python3 unity-tools/claude/r1_20261221/archiwum.py "${opcje[@]}" --odtworz "$RUNNER_TEMP/R1"
+    - name: Przenieś postacie razem z ruchem
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        set -o pipefail
+        n=$(basename "${{ matrix.plik }}"); echo "N=$n" >> "$GITHUB_ENV"
+        "$RUNNER_TEMP/blender/blender" -b -Y --factory-startup "$RUNNER_TEMP/R1/${{ matrix.plik }}.blend" --python-exit-code 3 -P unity-tools/r1/postacie.py -- "$RUNNER_TEMP/p/$n" 2>&1 | grep -aE '^P |Error|Traceback|line [0-9]'
+        tar -C "$RUNNER_TEMP/p" -cf - "$n" | zstd -q -T0 -3 | openssl enc -aes-256-cbc -pbkdf2 -salt -pass env:KLUCZ -out "$RUNNER_TEMP/p.enc"
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: r1-p-${{ env.N }}
+        path: ${{ runner.temp }}/p.enc
+        compression-level: 0
+        retention-days: 7
+        if-no-files-found: error
   paczki:
-    needs: blender
-    if: inputs.tryb == 'paczki' && !cancelled() && needs.blender.result == 'success'
+    needs: [blender, postacie]
+    if: ${{ !cancelled() && (needs.blender.result == 'success' || inputs.z_przebiegu != '' && needs.blender.result == 'skipped') && needs.postacie.result == 'success' }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
@@ -147,6 +204,12 @@ jobs:
       with:
         pattern: r1-a-*
         path: ${{ runner.temp }}/enc
+        run-id: ${{ inputs.z_przebiegu || github.run_id }}
+        github-token: ${{ github.token }}
+    - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093
+      with:
+        pattern: r1-p-*
+        path: ${{ runner.temp }}/encp
     - name: Złóż nowe miasto
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
@@ -154,14 +217,70 @@ jobs:
         set -euo pipefail
         mkdir -p "$RUNNER_TEMP/a"
         for f in "$RUNNER_TEMP"/enc/*/a.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KLUCZ -in "$f" | zstd -qd | tar -C "$RUNNER_TEMP/a" -xf -; rm "$f"; done
-        ls "$RUNNER_TEMP/a"; df -h / | tail -n 1
+        mkdir -p "$RUNNER_TEMP/p"
+        for f in "$RUNNER_TEMP"/encp/*/p.enc; do openssl enc -d -aes-256-cbc -pbkdf2 -pass env:KLUCZ -in "$f" | zstd -qd | tar -C "$RUNNER_TEMP/p" -xf -; done
+        ls "$RUNNER_TEMP/a" "$RUNNER_TEMP/p"; df -h / | tail -n 1
         python3 unity-tools/r1/paczki.py "$RUNNER_TEMP/b" "$RUNNER_TEMP"/a/*
     - name: Tekstury i pliki paczek
-      run: python3 unity-tools/r1/pakuj.py "$RUNNER_TEMP/b" "$RUNNER_TEMP/paczki" /usr/bin/astcenc
+      run: python3 unity-tools/r1/pakuj.py "$RUNNER_TEMP/b" "$RUNNER_TEMP/paczki" /usr/bin/astcenc "$RUNNER_TEMP"/p/*
     - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
       with:
-        name: miasto-r1-nowe-paczki
-        path: ${{ runner.temp }}/paczki/*.paczka
+        name: miasto-r1-nowe-plik-1
+        path: ${{ runner.temp }}/paczki/*-1z*.paczka
+        compression-level: 0
+        retention-days: 14
+        if-no-files-found: error
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: miasto-r1-nowe-plik-2
+        path: ${{ runner.temp }}/paczki/*-2z*.paczka
+        compression-level: 0
+        retention-days: 14
+        if-no-files-found: ignore
+  # Mały APK: gra i ustawienia. Miasta w nim nie ma, więc poprawka kodu nie czeka na miasto.
+  apk:
+    if: inputs.tryb == 'gra' && github.ref == 'refs/heads/claude/miasto-r1-nowe-20261223'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        sparse-checkout: unity-r1
+        persist-credentials: false
+    - name: Miejsce, numer wersji i podpis
+      env:
+        KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
+        KP: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: |
+        sudo rm -rf /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/share/dotnet /usr/local/share/boost
+        echo "$GITHUB_RUN_NUMBER" > unity-r1/wersja.txt
+        printf '%s' "$KS" | base64 -d > unity-r1/braxhorn.keystore; printf '%s' "$KP" > unity-r1/braxhorn.keystore.pass
+    - uses: actions/cache@0057852bfaa89a56745cba8c7296529d2fc39830
+      with:
+        path: unity-r1/Library
+        key: r1-nowe-library-${{ github.run_id }}
+        restore-keys: r1-nowe-library-
+    - name: Zbuduj APK
+      uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+      env:
+        UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+        UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+        UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+      with:
+        projectPath: unity-r1
+        unityVersion: 6000.0.58f2
+        targetPlatform: Android
+        buildMethod: R1Build.Android
+        androidExportType: androidPackage
+        versioning: None
+        allowDirtyBuild: true
+    - name: Usuń klucz podpisu z maszyny
+      if: always()
+      run: sudo rm -f unity-r1/braxhorn.keystore unity-r1/braxhorn.keystore.pass; ls -la build || true
+    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+      with:
+        name: braxhorn-r1-nowe-apk
+        path: build/braxhorn-r1-nowe.apk
         compression-level: 0
         retention-days: 14
         if-no-files-found: error

@@ -17,6 +17,9 @@ import cv2
 import meshoptimizer as mo
 import numpy as np
 
+sys.path.insert(0, str(Path(__file__).resolve().parent))
+from grupy import postac  # noqa: E402
+
 K = 1.294
 BOK = 64.0
 VER = 3
@@ -24,6 +27,9 @@ VER = 3
 BLAD = {'z': .02, 'w': .008, 'd': .45, 'k': .04}
 MIN_D, MIN_K, MAX_W = 3.2, .30, 1.9
 TEX = 1024
+# Nowsza wersja z osobnego pliku wypiera poprzednią w tym samym miejscu (tak samo jak w scenie zbiorczej R1_Studio)
+WYPARTE_GRUPY = {'k242', 'pierzeja_z1', 'o97', 'stadion_tasma'}
+WYPARTE_KOLEKCJE = ('03  /  Stadion przy Sportowej',)          # pełny stadion jest w R1_BDG_Stadion
 POMIN_TYP = {'lod1', 'lod2', 'bill', 'far', 'off', 'skin'}
 
 
@@ -37,12 +43,18 @@ class Zrodlo:
         self.kat = Path(kat)
         self.d = json.loads((self.kat / 'dane.json').read_text(encoding='utf-8'))
         self.b = np.memmap(self.kat / 'siatki.bin', np.uint8, 'r')
-        self.lod = {}
+        self.lod = {}; self.odc = {}
 
     def siatka(self, i):
         s = self.d['siatki'][i]
         w = np.frombuffer(self.b[s['poz']:s['poz'] + s['wierzcholki'] * 40].tobytes(), '<f4').reshape(-1, 10)
         return w, [(m, np.frombuffer(self.b[p:p + n * 12].tobytes(), '<i4').reshape(-1, 3)) for m, p, n in s['czesci']]
+
+    def odcisk(self, i):
+        if i not in self.odc:
+            w, cz = self.siatka(i)
+            self.odc[i] = hashlib.md5(np.round(w[:, :3] * 200).astype(np.int32).tobytes()).digest()[:10] + str(sum(len(t) for _, t in cz)).encode()
+        return self.odc[i]
 
     def uproszczona(self, i, skala, blad, klucz):
         """Część siatki po częściach materiałowych; błąd podany w jednostkach gry po przeskalowaniu obiektu."""
@@ -149,12 +161,16 @@ def main():
             z.mapa.append(mat_id[k])
         z.bez_uv = [i < 0 or (mat[i]['t'] < 0 and mat[i]['n'] < 0 and mat[i]['e'] < 0) or bool(mat[i]['box']) for i in z.mapa]
     # --- obiekty do sektorów ---
-    sek = collections.defaultdict(lambda: collections.defaultdict(list)); granice = {}
+    sek = collections.defaultdict(lambda: collections.defaultdict(list)); juz = set(); wielkie = []; kawalki = collections.defaultdict(list)
     for z in zr:
         for o in z.d['obiekty']:
             o['plik'] = z.d['plik']
             if str(o['dane'].get('Typ', '')) in POMIN_TYP:
                 stat['pominięte kopie LOD'] += 1; continue
+            if o['plik'] != 'studio' and str(o['dane'].get('Grupa BYD2', '')) in WYPARTE_GRUPY or o['plik'] == 'R1_Bydgoszcz' and any(k.startswith(WYPARTE_KOLEKCJE) for k in o['kolekcje']):
+                stat['wyparte nowszą wersją'] += 1; continue
+            if any(postac(k) for k in o['kolekcje']):
+                stat['części postaci (osobno)'] += 1; continue
             if o['skora']:
                 stat['postacie ze szkieletem (osobno)'] += 1; continue
             w, cz = z.siatka(o['s'])
@@ -166,11 +182,18 @@ def main():
                 stat['tło i płaszczyzny kontrolne'] += 1; continue
             if o['ruch']:
                 stat['obiekty ruchome'] += 1
+            odcisk = (z.odcisk(o['s']), tuple(np.round(m[:3].ravel() * 50).astype(int)))
+            if odcisk in juz:
+                stat['powtórzenia między plikami'] += 1; continue
+            juz.add(odcisk)
             sr = (a + b) / 2
             s = (int(math.floor(sr[0] / BOK)), int(math.floor(sr[2] / BOK)))
             skala = float(np.linalg.norm(m[:3, :3], axis=0).max())
             war = warstwa(o, roz)
-            sek[s][war].append((z, o['s'], m, skala, roz))
+            if roz > 1.5 * BOK:
+                wielkie.append((z, o['s'], m, skala, roz, war)); sek[s]
+            else:
+                sek[s][war].append((z, o['s'], m, skala, roz))
             stat['obiekty'] += 1; stat['trójkąty źródła'] += sum(len(t) for _, t in cz)
     if not stat['obiekty']:
         raise SystemExit('BRAK MIASTA: żaden obiekt nie trafił do gry')
@@ -184,40 +207,76 @@ def main():
         im = im if im.ndim == 3 else cv2.cvtColor(im, cv2.COLOR_GRAY2BGR)
         t['srednia'] = [round(float(x) / 255, 4) for x in cv2.resize(im[..., :3], (1, 1), interpolation=cv2.INTER_AREA)[0, 0][::-1]]
 
-    def zloz(lista, klucz):
+    def czesci(wpis, klucz):
+        """Części obiektu w układzie gry: (pozycje, normalne, uv, materiał, trójkąty)."""
+        z, i, m, skala, roz = wpis[:5]
+        if klucz == 'd' and roz < MIN_D or klucz == 'k' and roz < MIN_K:
+            return
+        w, cz = z.uproszczona(i, skala, BLAD[klucz], klucz)
+        obr = np.linalg.det(m[:3, :3]) < 0
+        nm = np.linalg.inv(m[:3, :3]).T
+        for mm, t in cz:
+            mi = z.mapa[mm]
+            if mi < 0:
+                bledy.append(['material', z.d['siatki'][i]['nazwa']]); continue
+            x = mat[mi]
+            if klucz == 'k' and (x['wyc'] or x['alfa'] < .5 and roz < 1.2) or klucz == 'd' and x['alfa'] < .5:
+                continue
+            uz, nowe = np.unique(t, return_inverse=True)
+            v = w[uz]; p = v[:, :3] @ m[:3, :3].T + m[:3, 3]
+            n = v[:, 3:6] @ nm.T; n /= np.maximum(1e-9, np.linalg.norm(n, axis=1, keepdims=True))
+            if x['box']:
+                # dokładnie jak rzut BOX w Blenderze (X = v0, Z = v1, Y = v2 po zamianie osi)
+                c = v[:, :3] * x['box']; nn = v[:, 3:6]; os_ = np.abs(nn).argmax(1)
+                r = np.stack([np.column_stack([np.where(nn[:, 0] < 0, 1 - c[:, 2], c[:, 2]), c[:, 1]]),
+                              np.column_stack([np.where(nn[:, 1] > 0, 1 - c[:, 2], c[:, 2]), c[:, 0]]),
+                              np.column_stack([np.where(nn[:, 2] > 0, 1 - c[:, 0], c[:, 0]), c[:, 1]])], 0)
+                uv = r[os_, np.arange(len(v))]
+            else:
+                uv = v[:, 6:8] * x['sk']
+            t2 = nowe.reshape(-1, 3)
+            yield p, n, uv, mi, t2[:, [0, 2, 1]] if obr else t2
+
+    def drobniej(p, n, uv, t):
+        """Dzieli krawędzie dłuższe niż BOK w połowie. Kryterium zależy tylko od krawędzi, więc sąsiedzi pasują bez szczelin."""
+        for _ in range(14):
+            e = np.concatenate([t[:, [0, 1]], t[:, [1, 2]], t[:, [2, 0]]]); dl = np.linalg.norm((p[e[:, 0]] - p[e[:, 1]])[:, [0, 2]], axis=1) > BOK
+            if not dl.any():
+                break
+            es = np.sort(e, 1); uz, rev = np.unique(es[dl], axis=0, return_inverse=True)
+            nr = np.full(len(e), -1, np.int64); nr[dl] = len(p) + rev.ravel()
+            p = np.concatenate([p, (p[uz[:, 0]] + p[uz[:, 1]]) / 2]); q = n[uz[:, 0]] + n[uz[:, 1]]
+            n = np.concatenate([n, q / np.maximum(1e-9, np.linalg.norm(q, axis=1, keepdims=True))]); uv = np.concatenate([uv, (uv[uz[:, 0]] + uv[uz[:, 1]]) / 2])
+            a, b, c = t.T; x, y, z_ = nr.reshape(3, -1); wy = []
+            ile = (x >= 0).astype(int) * 1 + (y >= 0) * 2 + (z_ >= 0) * 4
+
+            def d(maska, *tr):
+                for q3 in tr:
+                    wy.append(np.column_stack([k[maska] for k in q3]))
+            d(ile == 0, (a, b, c)); d(ile == 1, (a, x, c), (x, b, c)); d(ile == 2, (a, b, y), (a, y, c)); d(ile == 4, (a, b, z_), (z_, b, c))
+            d(ile == 3, (x, b, y), (a, x, y), (a, y, c)); d(ile == 6, (y, c, z_), (a, b, y), (a, y, z_)); d(ile == 5, (a, x, z_), (x, b, c), (x, c, z_))
+            d(ile == 7, (a, x, z_), (x, b, y), (z_, y, c), (x, y, z_)); t = np.concatenate(wy)
+        return p, n, uv, t
+
+    # Wielkie obiekty (teren, jezdnie, całe pierzeje) pocięte na sektory, żeby grunt nigdy nie znikał razem z odległym środkiem
+    for wp in wielkie:
+        for klucz in ('d', 'z', 'k') if wp[5] == 'z' else ('w', 'k'):
+            for p, n, uv, mi, t in czesci(wp, klucz):
+                p, n, uv, t = drobniej(p, n, uv, t)
+                c = p[t].mean(1); sx = np.floor(c[:, 0] / BOK).astype(int); sz = np.floor(c[:, 2] / BOK).astype(int)
+                kod = sx * 100000 + sz; kol = np.argsort(kod, kind='stable'); u, od = np.unique(kod[kol], return_index=True)
+                for j, k0 in enumerate(od):
+                    tr = t[kol[k0:od[j + 1] if j + 1 < len(od) else None]]; uz, nowe = np.unique(tr, return_inverse=True)
+                    s = (int(sx[kol[k0]]), int(sz[kol[k0]])); sek[s]
+                    kawalki[s, klucz].append((p[uz], n[uz], uv[uz], mi, nowe.reshape(-1, 3)))
+    stat['wielkie obiekty pocięte'] = len(wielkie)
+
+    def zloz(lista, klucz, s):
         """Jedna siatka sektora: pozycje, normalne, uv i numer materiału na wierzchołek."""
         P, N, U, M, T, baza = [], [], [], [], [], 0
-        for z, i, m, skala, roz in lista:
-            if klucz == 'd' and roz < MIN_D or klucz == 'k' and roz < MIN_K:
-                continue
-            w, cz = z.uproszczona(i, skala, BLAD[klucz], klucz)
-            obr = np.linalg.det(m[:3, :3]) < 0
-            nm = np.linalg.inv(m[:3, :3]).T
-            for mm, t in cz:
-                mi = z.mapa[mm]
-                if mi < 0:
-                    bledy.append(['material', z.d['siatki'][i]['nazwa']]); continue
-                x = mat[mi]
-                if klucz == 'k' and (x['wyc'] or x['alfa'] < .5 and roz < 1.2):
-                    continue
-                if klucz == 'd' and x['alfa'] < .5:
-                    continue
-                uz, nowe = np.unique(t, return_inverse=True)
-                v = w[uz]; p = v[:, :3] @ m[:3, :3].T + m[:3, 3]
-                n = v[:, 3:6] @ nm.T; n /= np.maximum(1e-9, np.linalg.norm(n, axis=1, keepdims=True))
-                if x['box']:
-                    # dokładnie jak rzut BOX w Blenderze (X = v0, Z = v1, Y = v2 po zamianie osi)
-                    c = v[:, :3] * x['box']; nn = v[:, 3:6]; os_ = np.abs(nn).argmax(1)
-                    r = np.stack([np.column_stack([np.where(nn[:, 0] < 0, 1 - c[:, 2], c[:, 2]), c[:, 1]]),
-                                  np.column_stack([np.where(nn[:, 1] > 0, 1 - c[:, 2], c[:, 2]), c[:, 0]]),
-                                  np.column_stack([np.where(nn[:, 2] > 0, 1 - c[:, 0], c[:, 0]), c[:, 1]])], 0)
-                    uv = r[os_, np.arange(len(v))]
-                else:
-                    uv = v[:, 6:8] * x['sk']
-                t2 = nowe.reshape(-1, 3)
-                if obr:
-                    t2 = t2[:, [0, 2, 1]]
-                P.append(p); N.append(n); U.append(uv); M.append(np.full(len(p), mi, np.uint16)); T.append(t2 + baza); baza += len(p)
+        for cz in [c for w in lista for c in czesci(w, klucz)] + kawalki[s, klucz]:
+            p, n, uv, mi, t = cz
+            P.append(p); N.append(n); U.append(uv); M.append(np.full(len(p), mi, np.uint16)); T.append(t + baza); baza += len(p)
         if not P:
             return None
         return np.concatenate(P), np.concatenate(N), np.concatenate(U), np.concatenate(M), np.concatenate(T)
@@ -227,7 +286,7 @@ def main():
         o = np.array([s[0] * BOK, 0., s[1] * BOK])
         wpis = {'x': s[0], 'z': s[1], 'warstwy': {}}
         for klucz, lista in (('d', sek[s]['z']), ('z', sek[s]['z']), ('w', sek[s]['w']), ('k', sek[s]['z'] + sek[s]['w'])):
-            g = zloz(lista, klucz)
+            g = zloz(lista, klucz, s)
             if g is None:
                 continue
             p, n, uv, m, t = g; p = p - o
