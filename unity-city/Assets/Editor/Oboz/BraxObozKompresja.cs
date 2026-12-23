@@ -28,6 +28,7 @@ public static class BraxObozKompresja
         long przed = 0, po = 0; int zmienione = 0;
         foreach (var r in root.GetComponentsInChildren<Renderer>(true))
         {
+            if (r.GetComponent<TextMesh>()) continue; // atlas liter dorysowuje się w czasie gry — kopia zamroziłaby napisy
             var m = r.sharedMaterials; bool zmiana = false;
             for (int i = 0; i < m.Length; i++)
             {
@@ -61,6 +62,7 @@ public static class BraxObozKompresja
     {
         if (Mathf.Max(t.width, t.height) < 128 || !(Surowe.Contains(t.format) || t.mipmapCount == 1)) return false;
         string p = AssetDatabase.GetAssetPath(t);
+        if (t.format == TextureFormat.Alpha8 || AssetImporter.GetAtPath(p) is TrueTypeFontImporter) return false;
         return !string.IsNullOrEmpty(p) && !(AssetImporter.GetAtPath(p) is TextureImporter) && !p.Contains("/Oboz/Menu/") && !p.StartsWith(BraxObozCharacters.Generated, StringComparison.Ordinal);
     }
     static long Bajty(Texture2D t) => (long)GraphicsFormatUtility.ComputeMipmapSize(t.width, t.height, t.graphicsFormat) * (t.mipmapCount > 1 ? 4 : 3) / 3;
