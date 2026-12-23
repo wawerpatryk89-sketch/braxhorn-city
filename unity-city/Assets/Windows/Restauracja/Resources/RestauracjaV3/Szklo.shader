@@ -15,6 +15,8 @@ Shader "Braxhorn/Restauracja/Szklo"
             #pragma target 3.0
             #pragma multi_compile_fog
             #include "UnityCG.cginc"
+            #include "Lighting.cginc"
+            #include "UnityStandardUtils.cginc"      // BoxProjectedCubemapDirection jest tylko tutaj
             half4 _Color; half _Odbicie, _Lampy;
             struct v2f { float4 pos : SV_POSITION; float3 w : TEXCOORD0; half3 n : TEXCOORD1; half4 k : COLOR; UNITY_FOG_COORDS(2) };
             v2f vert(appdata_full v) { v2f o; o.pos = UnityObjectToClipPos(v.vertex); o.w = mul(unity_ObjectToWorld, v.vertex).xyz; o.n = UnityObjectToWorldNormal(v.normal); o.k = v.color; UNITY_TRANSFER_FOG(o, o.pos); return o; }

@@ -25,17 +25,34 @@ public static class BraxWindowsBuild
         if (!File.Exists("mistrzowie-swiat-gotowy.txt") || File.ReadAllText("mistrzowie-swiat-gotowy.txt").Trim() != Commit) throw new InvalidOperationException("Miasto nie jest dokończone");
         PlayerSettings.colorSpace = ColorSpace.Linear;
         var main = EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath, OpenSceneMode.Single);
-        BraxWindowsFitness.Wstaw(main);
-        BraxWindowsRestauracja.Wstaw(main);
-        BraxWindowsSamolot.Wstaw(main);
-        BraxWindowsZycie.Wstaw(main);
-        if (EditorSceneManager.DetectCrossSceneReferences(main)) throw new InvalidOperationException("Odwołanie między scenami po wstawieniu budynków");
+        // jeden przebieg = pełna lista usterek: każda część próbuje się wstawić, dopiero na końcu wynik (godzina na próbę to za długo na poprawki po jednej)
+        var bledy = Shadery();
+        void Krok(string nazwa, Action a) { try { a(); Debug.Log("BRAX_WINDOWS KROK gotowy: " + nazwa); } catch (Exception e) { bledy.Add(nazwa + ": " + e.Message); Debug.LogError("BRAX_WINDOWS KROK BŁĄD " + nazwa + ": " + e); } }
+        Krok("siłownia", () => BraxWindowsFitness.Wstaw(main));
+        Krok("restauracja", () => BraxWindowsRestauracja.Wstaw(main));
+        Krok("samolot", () => BraxWindowsSamolot.Wstaw(main));
+        Krok("życie miasta", () => BraxWindowsZycie.Wstaw(main));
+        Krok("odwołania między scenami", () => { if (EditorSceneManager.DetectCrossSceneReferences(main)) throw new InvalidOperationException("Odwołanie między scenami po wstawieniu budynków"); });
         AssetDatabase.SaveAssets();
         if (!EditorSceneManager.SaveScene(main)) throw new IOException("Miasto nie zostało zapisane");
         var braki = BraxWindowsNowosci.Sprawdz();
+        if (bledy.Count > 0) throw new InvalidOperationException("BRAX_WINDOWS usterki (" + bledy.Count + "): " + string.Join(" | ", bledy) + (braki.Count > 0 ? " | brakuje: " + string.Join(", ", braki) : ""));
         if (braki.Count > 0) throw new InvalidDataException("BRAX_WINDOWS w mieście brakuje: " + string.Join(", ", braki));
         File.WriteAllText(Gotowe, Commit + "\n");
         Debug.Log("BRAX_WINDOWS_PRZYGOTOWANE " + Commit);
+    }
+
+    /// <summary>własne cieniowania wersji Windows: błędy z treścią i numerem wiersza, zanim zacznie się wstawianie</summary>
+    static System.Collections.Generic.List<string> Shadery()
+    {
+        var l = new System.Collections.Generic.List<string>();
+        foreach (var g in AssetDatabase.FindAssets("t:Shader", new[] { "Assets/Windows" }))
+        {
+            string p = AssetDatabase.GUIDToAssetPath(g); var s = AssetDatabase.LoadAssetAtPath<Shader>(p); if (!s) { l.Add("cieniowanie nie wczytane " + p); continue; }
+            foreach (var m in ShaderUtil.GetShaderMessages(s)) Debug.Log("BRAX_WINDOWS cieniowanie " + s.name + " wiersz " + m.line + " " + m.severity + ": " + m.message + " " + m.messageDetails);
+            if (ShaderUtil.ShaderHasError(s)) l.Add("cieniowanie " + s.name);
+        }
+        Debug.Log("BRAX_WINDOWS cieniowania sprawdzone, z błędem: " + l.Count); return l;
     }
 
     public static void Buduj()
