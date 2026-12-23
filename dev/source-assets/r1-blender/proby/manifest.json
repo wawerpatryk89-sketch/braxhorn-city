@@ -1,0 +1,19 @@
+{
+ "source": "Sportowa – materiały porównawcze do odsłuchu poza grą. W grze wybrano głos A.",
+ "target": "R1/Blender",
+ "format": "tar / OpenSSL CMS AES-256 DER / recipient.crt",
+ "tarSha256": "0931049699ce487b707ae80da9ee5e41fdacb0c53422b210812521095ab66144",
+ "cmsSha256": "cc1197eda41dfc2b92196fe99823b8a3b8ef01cc1312d93d38edfac06a4d91d4",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 584256,
+   "sha256": "cc1197eda41dfc2b92196fe99823b8a3b8ef01cc1312d93d38edfac06a4d91d4"
+  }
+ ],
+ "files": {
+  "Proby/R1_Wrona.wav": "c21e982ed36c0bb9f0dc939e167c6048512597f81f9a413bfd542878191282bb",
+  "Proby/R1_Spiker_B.wav": "576868db47daa659b1bd69bf36e6dc6937b6d9df35a69b3da95c9c704c81e6ca"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}

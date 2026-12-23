@@ -1,0 +1,38 @@
+﻿Część;Nazwa materiału w Blenderze;Typ;Baza sRGB;Skan;Powtórzenie [m];Zachowana maska farby z obrazu
+Bydgoszcz;asfalt;asfalt;#202123;clean_asphalt;3.65;
+Bydgoszcz;asfalt_parking;asfalt;#202123;clean_asphalt;3.65;
+Bydgoszcz;dl_chodnik;chodnik;#ADAAA3;concrete_pavers;1.8;
+Bydgoszcz;kostka;chodnik;#ADAAA3;concrete_pavers;1.8;
+Bydgoszcz;kraweznik;krawężnik;#969692;granite_tile_04;1.025;
+Bydgoszcz;pw_chodnik;chodnik;#ADAAA3;concrete_pavers;1.8;
+Bydgoszcz;R1.2  /  asfalt;asfalt;#202123;clean_asphalt;3.65;
+Bydgoszcz;R1.2  /  chodnik;chodnik;#ADAAA3;concrete_pavers;1.8;
+Bydgoszcz;rr_beton_krawez;krawężnik;#969692;granite_tile_04;1.025;
+Bydgoszcz;s1_148 · offset_1;chodnik;#ADAAA3;concrete_pavers;1.8;
+Bydgoszcz;s1_1920 · posadzka_200;asfalt;#202123;clean_asphalt;3.65;tak
+Bydgoszcz;s1_2023 · posadzka_34;chodnik;#ADAAA3;concrete_pavers;1.8;
+Bydgoszcz;sor_jezdnia;asfalt;#202123;clean_asphalt;3.65;
+Bydgoszcz;st_kraweznik;krawężnik;#969692;granite_tile_04;1.025;
+Centrum;s1_147 · offset_0;chodnik;#ADAAA3;concrete_pavers;1.8;
+Centrum;s1_1916 · posadzka_196;krawężnik;#969692;granite_tile_04;1.025;
+Centrum;s1_1920 · posadzka_200;asfalt;#202123;clean_asphalt;3.65;tak
+Centrum;s1_2023 · posadzka_34;chodnik;#ADAAA3;concrete_pavers;1.8;
+Centrum;s1_2033 · posadzka_35;asfalt;#202123;clean_asphalt;3.65;
+Centrum;s1_2122 · posadzka_45;asfalt;#202123;clean_asphalt;3.65;
+Centrum;s1_328 · offset_1288;asfalt;#202123;clean_asphalt;3.65;tak
+Centrum;s1_514 · offset_1808;asfalt;#202123;clean_asphalt;3.65;tak
+Centrum;s1_515 · offset_1809;krawężnik;#969692;granite_tile_04;1.025;
+Ulice_A;s1_147 · offset_0;chodnik;#ADAAA3;concrete_pavers;1.8;
+Ulice_A;s1_148 · offset_1;chodnik;#ADAAA3;concrete_pavers;1.8;
+Ulice_A;s1_1916 · posadzka_196;krawężnik;#969692;granite_tile_04;1.025;
+Ulice_A;s1_1920 · posadzka_200;asfalt;#202123;clean_asphalt;3.65;tak
+Ulice_A;s1_2023 · posadzka_34;chodnik;#ADAAA3;concrete_pavers;1.8;
+Ulice_A;s1_2033 · posadzka_35;asfalt;#202123;clean_asphalt;3.65;
+Ulice_A;s1_2122 · posadzka_45;asfalt;#202123;clean_asphalt;3.65;
+Ulice_A;s1_328 · offset_1288;asfalt;#202123;clean_asphalt;3.65;tak
+Ulice_A;s4_114 · offset_324;asfalt;#202123;clean_asphalt;3.65;
+Ulice_B;s1_148 · offset_1;chodnik;#ADAAA3;concrete_pavers;1.8;
+Ulice_B;s1_1916 · posadzka_196;krawężnik;#969692;granite_tile_04;1.025;
+Ulice_B;s1_2023 · posadzka_34;chodnik;#ADAAA3;concrete_pavers;1.8;
+Ulice_B;s1_2033 · posadzka_35;asfalt;#202123;clean_asphalt;3.65;
+Wyspa;s1_1871 · posadzka_119;chodnik;#ADAAA3;concrete_pavers;1.8;
