@@ -45,7 +45,8 @@
 "/Worek \\d",
 "Schodek boczny",
 "Styk schodów"
-]
+],
+"blisko": false
 },
 "stanowiska": {
 "pomin": [
@@ -183,5 +184,15 @@
 "Mata$": 0.045
 },
 "burta": "Mata$"
+},
+"arena_glowna": {
+"pominTekst": "PUCHAR OBOZU|CZEKA NA",
+"wnetrzeObszar": [
+31.5,
+56.5,
+-88.5,
+-60.8
+],
+"blisko": false
 }
 }

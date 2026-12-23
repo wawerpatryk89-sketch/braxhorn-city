@@ -115,6 +115,7 @@ for o in Z:
         if n in('dopełnienie','dzień z okna') or l.type=='SUN': continue
         M=np.array(o.matrix_world); lampy.append((M[:3,3],l.energy,-M[:3,2]/np.linalg.norm(M[:3,2]) if l.type=='SPOT' else None,math.cos(l.spot_size/2) if l.type=='SPOT' else -1,n)); continue
     if o.type not in('MESH','FONT','CURVE') or o.hide_render: continue
+    if o.type=='FONT' and u.get('pominTekst') and re.search(u['pominTekst'],o.data.body): continue
     if POMIN.match(n): pomin[n]=pomin.get(n,0)+1; continue
     if zost and u.get('blisko',True) and re.match(u.get('bliskoTylko','.'),n) and (a:=srodek_w(o,zost)): pomin[n+' (zostaje stare)']=pomin.get(n+' (zostaje stare)',0)+1; continue
     prz=False
@@ -183,8 +184,9 @@ for im in bpy.data.images:
 P=np.concatenate(P); N_=np.concatenate(N_); U=np.concatenate(U); FAM=np.concatenate(FAM); COL=np.concatenate(COL); EM=np.concatenate(EM); SM=np.concatenate(SM); KL=np.concatenate(KL); RO=np.concatenate(RO); OB=np.concatenate(OB)
 print(c,'trójkąty przed cięciem',len(P),'lamp',len(lampy),'pominięte',pomin,round(time.time()-t0),'s',flush=True)
 # --- podział długich krawędzi (światło na dużych ścianach) -----------------------------------------------------------------
+gest=np.array([bool(re.match('Podłoga|Chodnik|Ściana z|Mata$|Płótno',x)) for x in ob])
 for _ in range(7):
-    e=np.stack([np.linalg.norm(P[:,(i+1)%3]-P[:,i],axis=1) for i in range(3)],1); j=e.argmax(1); pl=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)/2; w=((e.max(1)>1.1)&(pl>.16))|(e.max(1)>np.where(pl>.05,3.2,4.8))
+    e=np.stack([np.linalg.norm(P[:,(i+1)%3]-P[:,i],axis=1) for i in range(3)],1); j=e.argmax(1); pl=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)/2; w=((e.max(1)>1.1)&(pl>.16))|(e.max(1)>np.where(pl>.05,3.2,4.8))|(gest[OB]&(e.max(1)>1.9)&(pl>.03))
     if not w.any() or len(P)>420000: break
     I=np.where(w)[0]; a=j[I]; b=(a+1)%3; q=(a+2)%3; r=np.arange(len(I)); new=[]
     for A in (P,N_,U,COL):
@@ -218,7 +220,7 @@ def zasloniete(o,d,mx): return scena.run(o.astype(np.float32),d.astype(np.float3
 wnetrze=[]
 for p,en,kier,cs,n in lampy:
     p=p+(kier*.6 if kier is not None else np.array([0,0,-.35]))
-    d=hemi(np.float32([[0,0,1]]),160)[0]; h=scena.run(np.repeat(np.float32([p+np.float32([0,0,.05])]),160,0),d.astype(np.float32)); w1=(h!=-1).mean(); d2=hemi(np.float32([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]]),60).reshape(-1,3); d2=d2[np.abs(d2[:,2])<.5]; h2=scena.run(np.repeat(np.float32([p]),len(d2),0),d2.astype(np.float32),query='DISTANCE'); wnetrze.append(bool(w1>.93 and (h2<9).mean()>.80) or bool(u.get('wnetrze') and re.match(u['wnetrze'],n)))
+    d=hemi(np.float32([[0,0,1]]),160)[0]; h=scena.run(np.repeat(np.float32([p+np.float32([0,0,.05])]),160,0),d.astype(np.float32)); w1=(h!=-1).mean(); d2=hemi(np.float32([[1,0,0],[-1,0,0],[0,1,0],[0,-1,0]]),60).reshape(-1,3); d2=d2[np.abs(d2[:,2])<.5]; h2=scena.run(np.repeat(np.float32([p]),len(d2),0),d2.astype(np.float32),query='DISTANCE'); ob_=u.get('wnetrzeObszar'); wnetrze.append(bool(w1>.93 and (h2<9).mean()>.80) or bool(ob_ and ob_[0]<p[0]<ob_[1] and ob_[2]<p[1]<ob_[3]) or bool(u.get('wnetrze') and re.match(u['wnetrze'],n)))
 def bezp(o,n):
     out=np.zeros((len(o),2),np.float32)
     for (p,en,kier,cs,_),wn in zip(lampy,wnetrze):

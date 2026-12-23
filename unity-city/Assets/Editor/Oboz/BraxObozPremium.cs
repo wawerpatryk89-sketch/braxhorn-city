@@ -139,7 +139,7 @@ public static class BraxObozPremium
         }
         return null;
     }
-    [Serializable] sealed class Przesuw { public Ruch[] przesun; public Ruch puchar; }
+    [Serializable] sealed class Przesuw { public Ruch[] przesun; public Ruch puchar, podpis; }
     // Przed siatką przejść: latarnie, drzewa, puchar i zastawa stają tam, gdzie po przeglądzie w Blenderze (razem ze światłem i kolizją).
     public static void Przesuniecia(Transform root)
     {
@@ -153,6 +153,8 @@ public static class BraxObozPremium
             puchar.localScale *= W(dane.puchar.d).y / Mathf.Max(.01f, b.size.y); b = rr[0].bounds; foreach (var r in rr) b.Encapsulate(r.bounds);
             var s = W(dane.puchar.s); puchar.position += new Vector3(s.x - b.center.x, s.y - b.min.y, s.z - b.center.z); raport.Append(" puchar=").Append(b.size.ToString("F2"));
         }
+        // Podpis zwycięzcy zmienia się w grze, więc zostaje tekstem — tylko na nowej tabliczce postumentu.
+        var podpis = dane.podpis != null ? root.GetComponentsInChildren<TextMesh>(true).FirstOrDefault(t => t.name == dane.podpis.p) : null; if (podpis) podpis.transform.position += W(dane.podpis.d);
         Debug.Log("OBOZ_PREMIUM_POLOZENIA" + raport);
     }
     static Dictionary<string, List<Cel>> Spis(Transform root, Transform bez)

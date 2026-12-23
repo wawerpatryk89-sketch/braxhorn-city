@@ -12,5 +12,5 @@ for c in p:
         if np.abs(M[:3,:3]-np.eye(3)).max()>.02: obr+=1; print('obrót',c,a['p'][-90:],M[:3,:3].round(2).tolist()); continue
         R.append(dict(p=a['p'],s=[round(float(s[j]*K),3) for j in (0,2,1)],d=[round(float(d[j]*K),4) for j in (0,2,1)]))
 PU=np.concatenate(PU); lo,hi=PU.min(0),PU.max(0); pu=dict(p='ORYGINAŁ BRAXHORN CAMP Trophy',s=[round(float(x*K),4) for x in ((lo[0]+hi[0])/2,lo[2],(lo[1]+hi[1])/2)],d=[round(float(x*K),4) for x in (hi[0]-lo[0],hi[2]-lo[2],hi[1]-lo[1])]); print('puchar',pu,'m',lo.round(2),hi.round(2))
-json.dump(dict(przesun=R,puchar=pu),open('/home/claude/braxhorn-city/unity-city/Assets/Oboz/Premium/przesuniecia.json','w'),ensure_ascii=False,separators=(',',':')); print(len(R),'obroty',obr)
+json.dump(dict(przesun=R,puchar=pu,podpis=dict(p='Zwycięzca obozu',s=[0,0,0],d=[0,.272,-.415])),open('/home/claude/braxhorn-city/unity-city/Assets/Oboz/Premium/przesuniecia.json','w'),ensure_ascii=False,separators=(',',':')); print(len(R),'obroty',obr)
 import collections; print(collections.Counter(re.sub(r'\d+','#','/'.join(r['p'].split('/')[1:3]))[:70]+str(r['d']) for r in R).most_common(45))
