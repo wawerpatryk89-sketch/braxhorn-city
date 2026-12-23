@@ -106,7 +106,7 @@ def eksport(nazwa, obiekty, klipy, wyn_mat, dane=None):
                     wagi[v.index, j] = we / su; idk[v.index, j] = b
         else:
             wagi = np.zeros((len(co), 4), np.float32); wagi[:, 0] = 1; idk = np.full((len(co), 4), nr[(o.name_full, None)], np.int32)
-        p = co @ do_szk[:3, :3].T + do_szk[:3, 3]; n = no @ np.linalg.inv(do_szk[:3, :3])
+        p = co @ do_szk[:3, :3].T + do_szk[:3, 3]; n = no @ np.linalg.pinv(do_szk[:3, :3])
         p = p[:, [0, 2, 1]] * K; n = n[:, [0, 2, 1]]; n /= np.maximum(1e-9, np.linalg.norm(n, axis=1, keepdims=True))
         x = np.column_stack([p[vi], n, uv, wagi[vi], idk[vi].astype(np.float32)]).astype('<f4')
         _, pick, rev = np.unique(x.view(f'V{x.shape[1] * 4}').ravel(), return_index=True, return_inverse=True); x = x[pick]

@@ -214,7 +214,7 @@ def main():
             return
         w, cz = z.uproszczona(i, skala, BLAD[klucz], klucz)
         obr = np.linalg.det(m[:3, :3]) < 0
-        nm = np.linalg.inv(m[:3, :3]).T
+        nm = np.linalg.pinv(m[:3, :3]).T      # obiekt spłaszczony do zera w jednej osi (naklejka) też ma normalne
         for mm, t in cz:
             mi = z.mapa[mm]
             if mi < 0:

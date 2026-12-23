@@ -21,6 +21,10 @@ name: Miasto R1 — NOWE miasto z Blendera
         description: 'ID przebiegu z gotowymi danymi z Blendera (bez ponownego czytania miasta)'
         type: string
         default: ''
+      z_postaci:
+        description: 'ID przebiegu z gotowymi postaciami'
+        type: string
+        default: ''
 permissions:
   contents: read
   actions: read
@@ -135,7 +139,7 @@ jobs:
         if-no-files-found: error
   # Postacie, które były w Blenderze: obsada lokali, NOVA, Żabka, żużlowcy. Ruchy właściciela bez zmian.
   postacie:
-    if: (inputs.tryb == 'paczki' || inputs.tryb == 'gra') && github.ref == 'refs/heads/claude/miasto-r1-nowe-20261223'
+    if: (inputs.tryb == 'paczki' || inputs.tryb == 'gra') && inputs.z_postaci == '' && github.ref == 'refs/heads/claude/miasto-r1-nowe-20261223'
     runs-on: ubuntu-latest
     timeout-minutes: 120
     strategy:
@@ -186,7 +190,7 @@ jobs:
         if-no-files-found: error
   paczki:
     needs: [blender, postacie]
-    if: ${{ !cancelled() && (needs.blender.result == 'success' || inputs.z_przebiegu != '' && needs.blender.result == 'skipped') && needs.postacie.result == 'success' }}
+    if: ${{ !cancelled() && (needs.blender.result == 'success' || inputs.z_przebiegu != '' && needs.blender.result == 'skipped') && (needs.postacie.result == 'success' || inputs.z_postaci != '' && needs.postacie.result == 'skipped') }}
     runs-on: ubuntu-latest
     timeout-minutes: 300
     steps:
@@ -210,6 +214,8 @@ jobs:
       with:
         pattern: r1-p-*
         path: ${{ runner.temp }}/encp
+        run-id: ${{ inputs.z_postaci || github.run_id }}
+        github-token: ${{ github.token }}
     - name: Złóż nowe miasto
       env:
         KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
