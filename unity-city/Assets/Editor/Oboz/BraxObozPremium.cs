@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 // drzwi i cała rozgrywka zostają bez zmian. Części ruchome (drzwi, skrzydło bramy) jadą za starym obiektem.
 public static class BraxObozPremium
 {
-    const string Folder = "Assets/Oboz/Premium/", Obrazy = "Assets/Source/Prywatne/Oboz/OwnerAssets/Premium/", Wynik = "Assets/Generated/Oboz/Premium/";
+    const string Folder = "Assets/Oboz/Premium/", Obrazy = "Assets/Source/Prywatne/Oboz/OwnerAssets/Premium/", Wynik = BraxObozCharacters.Generated + "/Premium/";
     public const string Korzen = "OBÓZ PREMIUM · wygląd z Blendera";
     [Serializable] sealed class Naglowek { public string miejsce; public float K; public int krok; public Czesc[] czesci; public Stare[] ukryj; public Stare[] napisy; public string[] ruchome; public Kopia[] kopie; public Pudlo[] kolizje; }
     [Serializable] sealed class Czesc { public string rodzina; public int klasa, ruch; public float[] srodek; public int nv, ni; public bool i32; public int od; }
@@ -72,7 +72,7 @@ public static class BraxObozPremium
                 var go = Obiekt(grupa, mesh, mat, c, W(c.srodek)); trojkaty += c.ni / 3; renderery++; gotowe.Add((c, go));
                 if (c.ruch >= 0 && c.ruch < ruchome.Length)
                 {
-                    var os = Ruchoma(chowane, ruchome[c.ruch], W(c.srodek)); podpiete.Add(os ? os.name : "BRAK " + ruchome[c.ruch]);
+                    var os = Ruchoma(spis, ruchome[c.ruch], W(c.srodek)); podpiete.Add(os ? os.name : "BRAK " + ruchome[c.ruch]);
                     if (os) go.transform.SetParent(os, true);
                 }
             }
@@ -81,7 +81,9 @@ public static class BraxObozPremium
                 var dom = new GameObject("Domek " + kop.nr).transform; dom.SetParent(grupa, false); var q = Quaternion.Euler(0, kop.yaw, 0);
                 foreach (var (c, go) in gotowe)
                 {
-                    var k = Object.Instantiate(go, dom); k.name = go.name; k.transform.SetPositionAndRotation(q * (W(c.srodek) - W(kop.srodek)) + W(kop.cel), q); trojkaty += c.ni / 3; renderery++;
+                    var k = Object.Instantiate(go, dom); k.name = go.name; k.transform.localScale = Vector3.one; k.transform.SetPositionAndRotation(q * (W(c.srodek) - W(kop.srodek)) + W(kop.cel), q);
+                    if (c.ruch >= 0 && c.ruch < ruchome.Length) { var os = Ruchoma(spis, ruchome[c.ruch].Replace("Domek 3", "Domek " + kop.nr), k.transform.position); if (os) k.transform.SetParent(os, true); }
+                    trojkaty += c.ni / 3; renderery++;
                 }
             }
             foreach (var r in chowane) { doUkrycia.Add(r); ukryte++; }
@@ -97,6 +99,8 @@ public static class BraxObozPremium
             brak += zgubione; raport.Append("\n  ").Append(h.miejsce).Append(" części=").Append(h.czesci.Length).Append(" ukryte=").Append(chowane.Count).Append(" brak=").Append(zgubione).Append(" ruchome=").Append(string.Join(",", podpiete.Distinct()));
         }
         baza.gameObject.AddComponent<BraxObozWidokPremium>().zastapione = doUkrycia.Distinct().ToArray();
+        // Zastąpione bryły nigdy nie są rysowane, więc nie ciągną do APK i pamięci telefonu swoich tekstur (meble IKEA, szafki 4K, witryna…).
+        var pusty = Material("metal"); foreach (var r in doUkrycia.Distinct()) if (r is MeshRenderer && !r.GetComponent<TextMesh>()) r.sharedMaterials = Enumerable.Repeat(pusty, r.sharedMaterials.Length).ToArray();
         Debug.Log("OBOZ_PREMIUM miejsca=" + paczki.Length + " siatki=" + renderery + " trojkaty=" + trojkaty + " ukryte_stare=" + ukryte + " bez_odpowiednika=" + brak + " napisy=" + napisy + " materialy=" + materialy.Count + raport);
     }
 
@@ -108,11 +112,11 @@ public static class BraxObozPremium
         if (c == null || (c.s - s).magnitude > promien) return null;
         c.uzyty = true; return c.r;
     }
-    // Część ruchoma: przodek najbliższej chowanej bryły, którego nazwa pasuje do wzorca (np. DoorPivot, Skrzydło bramy).
-    static Transform Ruchoma(List<Renderer> chowane, string wzorzec, Vector3 miejsce)
+    // Część ruchoma: przodek najbliższej starej bryły, którego nazwa pasuje do wzorca (np. DoorPivot, Skrzydło bramy).
+    static Transform Ruchoma(Dictionary<string, List<Cel>> spis, string wzorzec, Vector3 miejsce)
     {
         var segment = wzorzec.Split('/').Last();
-        foreach (var r in chowane.Where(x => Sciezka(x.transform).Contains(wzorzec)).OrderBy(x => (x.bounds.center - miejsce).sqrMagnitude))
+        foreach (var r in spis.Where(x => x.Key.Contains(wzorzec)).SelectMany(x => x.Value).Where(x => x.r).OrderBy(x => (x.s - miejsce).sqrMagnitude).Select(x => x.r))
         {
             Transform w = null; for (var t = r.transform; t; t = t.parent) if (t.name.StartsWith(segment, StringComparison.Ordinal)) w = t;
             if (w) return w;

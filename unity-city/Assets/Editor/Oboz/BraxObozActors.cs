@@ -157,6 +157,7 @@ public static class BraxObozActors
             BraxObozLocomotionCalibration.ConfigureAll(info);
             BraxObozTrainingSetup.ConfigureLeague(info,liga);
             BraxObozPremium.Zastosuj(info.transform); // nowy wygląd z Blendera: tylko rysowane bryły, po kolizjach i przejściach
+            BraxObozKompresja.Zastosuj(info.transform); // surowe tekstury z GLB → ASTC z mipmapami
             info.ownerAppearanceApproved = false; info.mobileRuntimeVerified = false;
             BraxObozMaterials.WriteTextureAudit(info.transform);
             if (!EditorSceneManager.SaveScene(scene, ScenePath)) throw new IOException("Nie zapisano podglądu obozu");

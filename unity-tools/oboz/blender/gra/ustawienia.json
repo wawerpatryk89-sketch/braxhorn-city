@@ -98,7 +98,13 @@
 "zostaw": [
 "— drzwi/"
 ],
-"wnetrze": "ciepłe|światło premium|dopełn"
+"wnetrze": "ciepłe|światło premium|dopełn",
+"ruch": [
+[
+"Okucia drzwi|Fugi desek drzwi",
+"Domek 3 — drzwi"
+]
+]
 },
 "stolowka": {
 "ruch": [
@@ -142,7 +148,7 @@
 "brama": {
 "ruch": [
 [
-"Skrzydło bramy|napis|znak byka",
+"Skrzydło bramy|napis|znak byka|Okucie bramy",
 "Skrzydło bramy"
 ]
 ],

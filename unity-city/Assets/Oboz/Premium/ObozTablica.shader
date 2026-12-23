@@ -16,6 +16,7 @@ Shader "Braxhorn/ObozTablica"
    CGPROGRAM
    #pragma vertex vert
    #pragma fragment frag
+   #pragma target 3.0
    #pragma multi_compile_fog
    #include "UnityCG.cginc"
    sampler2D _MainTex,_Deska;float4 _MainTex_ST,_Zdjecie;half _ObozZmierzch;
@@ -25,6 +26,8 @@ Shader "Braxhorn/ObozTablica"
    {
     half3 p=tex2D(_MainTex,i.uv).rgb;
     float2 a=step(_Zdjecie.xy,i.uv)*step(i.uv,_Zdjecie.zw);half foto=a.x*a.y;
+    // Klasyfikacja nie ma zdjęcia — wtedy w tym miejscu też są deski.
+    foto*=step(.02h,dot(tex2Dlod(_MainTex,float4((_Zdjecie.xy+_Zdjecie.zw)*.5,0,7)).rgb,half3(.3,.59,.11)));
     // Deski poziome po 9 desek na wysokość; rowek między deskami i inny odcień każdej.
     float rz=i.uv.y*9;float nr=floor(rz),w=frac(rz);
     half odcien=.86h+.28h*frac(sin(nr*12.9898)*43758.55);
