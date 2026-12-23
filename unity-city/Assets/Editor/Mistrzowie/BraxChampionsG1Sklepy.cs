@@ -845,7 +845,9 @@ public static partial class BraxChampionsD2
         {
         Box(walnut,ct,ct+1.8f,y,y+1.0f,cd,cd+.7f,true);Box(StoneTop(),ct-.03f,ct+1.83f,y+1.0f,y+1.04f,cd-.03f,cd+.73f);
         var pos=P(ct+.85f,y+1.04f,cd+.35f);Goods(nm+" | kasa",()=>Monitor(pos,toFront));
+        Praca(nm,"kasa",P(ct+.85f,y,cd+1.22f),toFront);
         }
+        Praca(nm,"sala",P(Mathf.Min(Wd*.45f,Wd-3.4f),y,2.6f),toFront);
         Transform lib=null;Transform Lib(){if(!lib)lib=BraxSklepyTowar.Korzen(g1Goods,"G1 "+nm);return lib;}
         // wall shelving on both side walls: a white (or walnut) carcass, n shelves; returns the shelf tops
         // the bay boundaries of shelving from d0 to d1 with an upright every bay metres from off (as WallShelves builds them)
@@ -1485,6 +1487,7 @@ public static partial class BraxChampionsD2
             {
                 // the counter (walnut, marble) with the region's Poly Haven cakes, croissants, a tea set; tables and chairs
                 Box(walnut,.3f,Wd-.3f,y,y+1.05f,D-2.2f,D-1.5f,true);Box(StoneTop(),.25f,Wd-.25f,y+1.05f,y+1.09f,D-2.25f,D-1.45f);
+                Praca(nm,"kasa",P(Wd*.5f,y,D-.85f),toFront);
                 if(nm.Contains("LODY"))
                 {
                     // the gelato case (my own audit 12.11 16:40: the ice-cream bar's counter stood bare): a lit glass case on the

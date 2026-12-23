@@ -76,8 +76,15 @@ public static partial class BraxChampionsD2
         g1Units[i]=a;g1Units.Insert(i+1,b);
     }
 
+    // miejsce pracownika (metry galerii, kierunek ku klientowi) – patrz BraxMiejscePracy
+    static void Praca(string sklep,string rodzaj,Vector3 p,Vector3 dir)
+    {
+        var o=new GameObject("Praca | "+sklep+" | "+rodzaj);o.transform.SetParent(root,false);o.transform.position=Wld(p);dir.y=0f;if(dir.sqrMagnitude>.01f)o.transform.rotation=Quaternion.LookRotation(root.TransformDirection(dir));
+        var mp=o.AddComponent<BraxMiejscePracy>();mp.sklep=sklep;mp.rodzaj=rodzaj;
+    }
     static void G1Interior()
     {
+        Praca("OCHRONA","wejscie",new Vector3(7f,G1F0,41f),Vector3.back);Praca("OCHRONA","wejscie",new Vector3(-9f,G1F1,20f),Vector3.right);
         ShopMaterials();if(G1V2)V2MaterialyWnetrza();
         G1UnitPlan();
         G1Floors();
@@ -380,6 +387,7 @@ public static partial class BraxChampionsD2
             if(kasa){var o=BraxChampionsModel.Postaw(wyp,kasa,"Kasa",Wld(new Vector3(cx,y,cz)),yaw,1f,true,true);if(o){BraxMiastoAssety.LodyZWezlow(o,new[]{.2f,.05f});BraxMiastoAssety.Kolizja(cols,o,"kolizja: kasa",.1f);}}
             else foreach(float s in new[]{-1f,1f})Checkout(new Vector3(cx,y,cz)+(yaw==90f?Vector3.forward:Vector3.right)*s*1.1f,yaw==90f?90f:0f);
         }
+        Praca("BRAXHORN MARKET","kasa",new Vector3(53.8f,y,13.5f),Vector3.left);Praca("BRAXHORN MARKET","kasa",new Vector3(53.8f,y,17.9f),Vector3.left);Praca("BRAXHORN MARKET","sala",new Vector3(60f,y,20f),Vector3.left);
         // ---- fruit and vegetables on oak tables by the east windows (pack owoce_skrzynka, Poly Haven bananas)
         foreach(float za in new[]{16f,23.5f,31f,38.5f})
         {
@@ -541,7 +549,7 @@ public static partial class BraxChampionsD2
             BraxSklepyTowar.Zakoncz(tw,"G1 SPORT ARENA BRAXHORN NUTRITION");
         }
         // cash desks south of the entrance
-        for(int i=0;i<3;i++){float z=18f+i*3.2f;F(walnut,49.5f,52f,y,y+1.0f,z,z+1.6f,true);F(StoneTop(),49.45f,52.05f,y+1.0f,y+1.04f,z-.05f,z+1.65f);var p=new Vector3(50.75f,y+1.04f,z+.8f);Goods("SPORT ARENA kasa "+i,()=>Monitor(p,Vector3.left));}
+        for(int i=0;i<3;i++){float z=18f+i*3.2f;F(walnut,49.5f,52f,y,y+1.0f,z,z+1.6f,true);F(StoneTop(),49.45f,52.05f,y+1.0f,y+1.04f,z-.05f,z+1.65f);var p=new Vector3(50.75f,y+1.04f,z+.8f);Goods("SPORT ARENA kasa "+i,()=>Monitor(p,Vector3.left));Praca("SPORT ARENA",i==1?"kasa":"zapas",new Vector3(52.65f,y,z+.8f),Vector3.left);}
         // treadmills and benches from the owner's gym pack by the north windows
         var biez=BraxMiastoAssety.Jest("miasto_silownia_metro")?BraxMiastoAssety.Model("miasto_silownia_metro","silownia_bieznia"):null;
         var law=BraxMiastoAssety.Jest("miasto_silownia_metro")?BraxMiastoAssety.Model("miasto_silownia_metro","silownia_lawka"):null;
@@ -576,6 +584,7 @@ public static partial class BraxChampionsD2
             F(walnut,Mathf.Min(xf,xf+sx*.7f),Mathf.Max(xf,xf+sx*.7f),y,y+1.05f,z0+.3f,z1-.3f,true);
             F(StoneTop(),Mathf.Min(xf-sx*.05f,xf+sx*.75f),Mathf.Max(xf-sx*.05f,xf+sx*.75f),y+1.05f,y+1.09f,z0+.25f,z1-.25f);
             B(led,Mathf.Min(xf-sx*.012f,xf),Mathf.Max(xf-sx*.012f,xf),y+.12f,y+.15f,z0+.4f,z1-.4f);
+            Praca(names[i],"kasa",new Vector3(xf+sx*1.35f,y,(z0+z1)*.5f),new Vector3(-sx,0f,0f));
             F(stainless,Mathf.Min(xb-sx*.10f,xb-sx*.75f),Mathf.Max(xb-sx*.10f,xb-sx*.75f),y,y+.92f,z0+.3f,z1-.3f,true);
             F(signBlue,Mathf.Min(xf,xf+sx*.10f),Mathf.Max(xf,xf+sx*.10f),y+3.6f,y+4.4f,z0+.2f,z1-.2f);
             var lm=new BraxChampionsMeshBatch();
@@ -897,6 +906,7 @@ public static partial class BraxChampionsD2
         ScreenPanel(lombardScreen,new Vector3(kc-.905f-.016f,y+1.85f,kzc),Vector3.left,.62f,.35f,.02f);
         ScreenPanel(lombardScreen,new Vector3(kc+.905f+.016f,y+1.85f,kzc),Vector3.right,.62f,.35f,.02f);
         // the till: a card terminal and a small screen on the east end, the staff stool
+        Praca("LOMBARD GSM","kasa",new Vector3((kx0+kx1)*.5f+.35f,y,kzc),Vector3.forward);
         RB(blackMatt,kx1-.45f,kx1-.30f,y+.99f,y+1.02f,kzc-.10f,kzc+.10f,.008f,false,1);
         RB(blackMatt,kx1-.42f,kx1-.34f,y+1.02f,y+1.10f,kzc-.04f,kzc+.04f,.01f,false,1);
         // the fascia ring on four slim black posts (2.45..2.95) with LOMBARD GSM lit white on both long sides

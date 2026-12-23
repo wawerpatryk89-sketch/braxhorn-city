@@ -159,6 +159,7 @@ public static partial class BraxChampionsD2
             var tp=new Vector3(x,y+1.07f,28.95f);Goods("G1 kino kasa "+x,()=>Monitor(tp,Vector3.forward));
             RB(gCinemaDark,x+.25f,x+.38f,y+1.07f,y+1.20f,29.12f,29.30f,.012f,false,1);
         }
+        Praca("KINO","kasa",new Vector3(-74.9f,y,28.1f),Vector3.forward);Praca("KINO","kasa",new Vector3(-58f,y,28.1f),Vector3.forward);
         // the bar's back: popcorn machines (glass cases in black frames, lit, full of popcorn), drinks fountains, coffee
         for(int i=0;i<3;i++)
         {
