@@ -20,6 +20,7 @@ public static partial class BraxChampionsD2
     {
         switch(side){case 0:return new Vector3(u,y,G1HD+o);case 1:return new Vector3(u,y,-G1HD-o);case 2:return new Vector3(-G1HW-o,y,u);default:return new Vector3(G1HW+o,y,u);}
     }
+    static void Gzyms(int side,float u0,float u1,float y0,float y1,float o0,float o1){if(!G1V2)FB(gLight,side,u0,u1,y0,y1,o0,o1);}
     static void FB(Material mat,int side,float u0,float u1,float y0,float y1,float o0,float o1,bool col=false)
     {
         var a=FP(side,u0,y0,o0);var b=FP(side,u1,y1,o1);
@@ -73,8 +74,8 @@ public static partial class BraxChampionsD2
         var a=FP(side,u0,y0,-.30f);var b=FP(side,u1,y1,.05f);
         Col(Mathf.Min(a.x,b.x),Mathf.Max(a.x,b.x),y0,y1,Mathf.Min(a.z,b.z),Mathf.Max(a.z,b.z),"elewacja");
     }
-    static void Pilaster(int side,float u,float w=.9f){FB(gLight,side,u-w*.5f,u+w*.5f,-.05f,G1Top,.05f,.45f,true);}
-    static void Fin(int side,float u){FB(gRed,side,u-.15f,u+.15f,G1F0,G1Top-.8f,.065f,.85f,true);}   // under the cornice, 15 mm off the bands
+    static void Pilaster(int side,float u,float w=.9f){if(G1V2)return;FB(gLight,side,u-w*.5f,u+w*.5f,-.05f,G1Top,.05f,.45f,true);}
+    static void Fin(int side,float u){if(G1V2)return;FB(gRed,side,u-.15f,u+.15f,G1F0,G1Top-.8f,.065f,.85f,true);}   // under the cornice, 15 mm off the bands
 
     // a column: black satin cylinder R .40, a 12 cm brushed stainless base band 12 mm proud
     static Material gColumn;
@@ -107,6 +108,13 @@ public static partial class BraxChampionsD2
             bool food=Mathf.Abs(x)<=G1FoodX+.1f&&z<G1FoodZ1;
             bool home=x>G1EastX0&&z>-38f&&z<10f;
             float top=food?G1Roof-.9f:G1Slab;
+            if(G1V2)
+            {
+                if(!gStoneTop)G1Materials();if(!vOwal)V2MaterialyWnetrza();if(g1Units.Count==0)G1UnitPlan();
+                if(food)V2SlupChrom(x,z,G1F0,top);
+                else foreach(int l in new[]{0,1}){string br="";foreach(var q in g1Units)if(q.level==l&&x>q.x0&&x<q.x1&&z>q.z0&&z<q.z1)br=q.trade;V2Slup(x,z,LevelY(l),l==0?G1Slab:G1Roof-.9f,br);}
+                Col(x-.4f,x+.4f,G1F0,G1Roof-.9f,z-.4f,z+.4f,"słup");continue;
+            }
             G1Column(x,z,G1F0,top);
             if(!food)G1Column(x,z,G1F1,G1Roof-.9f);
             Col(x-.4f,x+.4f,G1F0,G1Roof-.9f,z-.4f,z+.4f,"słup");
@@ -122,6 +130,7 @@ public static partial class BraxChampionsD2
         }
         G1North();G1South();G1West();G1East();
         G1EntranceBlock();
+        if(G1V2)V2Elewacja();
         // corner trims (black anodised angles) at the four corners, full height
         foreach(float sx in new[]{-1f,1f})foreach(float sz in new[]{-1f,1f})
             B(frame,Mathf.Min(sx*G1HW,sx*(G1HW+.07f)),Mathf.Max(sx*G1HW,sx*(G1HW+.07f)),0f,G1Top,Mathf.Min(sz*G1HD,sz*(G1HD+.07f)),Mathf.Max(sz*G1HD,sz*(G1HD+.07f)));
@@ -169,11 +178,11 @@ public static partial class BraxChampionsD2
             float a=g<0?-55f:20f;
             for(int i=0;i<7;i++){float u0=a+i*5f;ShopBay(s,u0,u0+5f);}
             Cassettes(s,a+.45f,a+35f-.45f,G1Roof,G1Top-.8f);
-            FB(gLight,s,a,a+35f,G1Top-.8f,G1Top,.05f,.45f);                  // cornice
+            Gzyms(s,a,a+35f,G1Top-.8f,G1Top,.05f,.45f);                  // cornice
         }
         foreach(float u in new[]{-55f,-45f,-35f,-25f,25f,35f,45f,55f})Pilaster(s,u);
         foreach(float u in new[]{-20.45f,20.45f})Pilaster(s,u);
-        foreach(float g in new[]{-1f,1f}){float a=g<0?-55f:20f;FB(gLight,s,a,a+35f,G1Roof-.18f,G1Roof+.5f,.05f,.32f);}
+        foreach(float g in new[]{-1f,1f}){float a=g<0?-55f:20f;Gzyms(s,a,a+35f,G1Roof-.18f,G1Roof+.5f,.05f,.32f);}
         foreach(float u in new[]{-22f,22f})Fin(s,u);
         // BRAXHORN CITY block u 55..85: the anchor's shop windows P0 (u 57.5..82.5) with its entrance, dark above (the mark)
         for(float u=57.5f;u<82.5f-.1f;u+=5f)
@@ -207,9 +216,9 @@ public static partial class BraxChampionsD2
         Glazed(s,-4.2f,4.2f,3.2f,GlassTop1);
         Cassettes(s,-5f,5f,GlassTop1+.035f,G1Roof);
         G1EntranceDoors(s,0f,"południe");
-        Cassettes(s,-30f,30f,G1Roof,G1Top-.8f);FB(gLight,s,-30f,30f,G1Top-.8f,G1Top,.05f,.45f);
+        Cassettes(s,-30f,30f,G1Roof,G1Top-.8f);Gzyms(s,-30f,30f,G1Top-.8f,G1Top,.05f,.45f);
         foreach(float u in new[]{-75f,-60f,-45f,-30f,-15f,15f,30f,45f,60f,75f})Pilaster(s,u);
-        FB(gLight,s,-84.9f,84.9f,G1Roof-.18f,G1Roof+.5f,.05f,.32f);
+        Gzyms(s,-84.9f,84.9f,G1Roof-.18f,G1Roof+.5f,.05f,.32f);
         foreach(float u in new[]{-52.5f,52.5f})Fin(s,u);
         G1Canopy(s,0f,10f,3.0f,4.6f);
         // the fire escape stairs from the P1 exits at u -62 / 62 (black steel, functional)
@@ -225,7 +234,7 @@ public static partial class BraxChampionsD2
         Cassettes(s,26f,51f,G1Roof,G1Top);
         // the KINO MULTIPLEX field (u -50..10) is kept clear of pilasters and fins: the letters stand on the cassettes
         foreach(float u in new[]{-51.5f,26f,51f})Pilaster(s,u);
-        FB(gLight,s,-54.9f,54.9f,G1Roof-.18f,G1Roof+.5f,.05f,.32f);
+        Gzyms(s,-54.9f,54.9f,G1Roof-.18f,G1Roof+.5f,.05f,.32f);
         foreach(float u in new[]{15f})Fin(s,u);
     }
     // ---- EAST (the anchor: glazed; the entertainment: some glazing, its side entrance; the docks)
@@ -246,7 +255,7 @@ public static partial class BraxChampionsD2
         Cassettes(s,-51.5f,-38f,4.7f,G1Top);
         FB(frame,s,-52.5f,-37.5f,4.55f,4.75f,.05f,3.2f);                       // dock canopy
         foreach(float u in new[]{-35f,-25f,-15f,12f,22f,32f,42f,52f})Pilaster(s,u);
-        FB(gLight,s,-54.9f,54.9f,G1Roof-.18f,G1Roof+.5f,.05f,.32f);
+        Gzyms(s,-54.9f,54.9f,G1Roof-.18f,G1Roof+.5f,.05f,.32f);
         foreach(float u in new[]{-36.7f,0f,27f,47f})Fin(s,u);   // owner 19:47: no fin across the docks (was u -45)
     }
     static void G1Dock(float u0)
@@ -394,10 +403,11 @@ public static partial class BraxChampionsD2
             {
                 float x0=-G1VaultR+2*G1VaultR*i/n,x1=-G1VaultR+2*G1VaultR*(i+1)/n;
                 float y0=VaultH(x0),y1=VaultH(x1);
-                Q(gWhitePanel,new Vector3(x0,y0,zb),new Vector3(x1,y1,zb),new Vector3(x1,G1HallTop,zb),new Vector3(x0,G1HallTop,zb),Vector3.forward);
+                if(G1V2){Vector3 L(float x,float gr){var q=new Vector3(x,0,0);float yy=VaultH(x);var n=new Vector3(x/G1VaultR,(yy-G1Roof)/G1VaultRise,0).normalized;return new Vector3(x+n.x*gr,Mathf.Max(G1Roof+.02f,yy+n.y*gr),zb+.03f);}Q(led,L(x0,.10f),L(x1,.10f),L(x1,.24f),L(x0,.24f),Vector3.forward);}
+                Q(G1V2?gWood:gWhitePanel,new Vector3(x0,y0,zb),new Vector3(x1,y1,zb),new Vector3(x1,G1HallTop,zb),new Vector3(x0,G1HallTop,zb),Vector3.forward);
                 Q(gDark,new Vector3(x0,y0,zb-.05f),new Vector3(x1,y1,zb-.05f),new Vector3(x1,G1HallTop,zb-.05f),new Vector3(x0,G1HallTop,zb-.05f),Vector3.back);
             }
-            foreach(float sx in new[]{-1f,1f})B(gWhitePanel,Mathf.Min(sx*G1VaultR,sx*20f),Mathf.Max(sx*G1VaultR,sx*20f),G1Roof,G1HallTop,zb-.30f,zb);
+            foreach(float sx in new[]{-1f,1f})B(G1V2?gWood:gWhitePanel,Mathf.Min(sx*G1VaultR,sx*20f),Mathf.Max(sx*G1VaultR,sx*20f),G1Roof,G1HallTop,zb-.30f,zb);
         }
         Slab(gRoof,-20.3f,20.3f,G1HallZ0-.3f,G1HD,G1HallTop,G1HallTop+.5f,new List<(float,float,float,float)>(),false);
         B(gDark,-20.3f,20.3f,G1HallTop+.5f,G1Top,G1HallZ0-.3f,G1HallZ0);           // the band's back above the hall roof
@@ -467,19 +477,29 @@ public static partial class BraxChampionsD2
         var lm=new BraxChampionsMeshBatch();
         // GALERIA GŁÓWNA over the main entrance (white, lit), the red LED line under it
         float zf=G1HD+G1HallFront+.05f+.002f;
-        BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"GALERIA GŁÓWNA",new Vector3(0,G1HallTop+1.0f,zf),0f,2.0f,.25f,.12f,36f);
-        B(gRed,-17f,17f,G1HallTop+.45f,G1HallTop+.57f,zf-.002f,zf+.05f);
-        B(led,-17f,17f,G1HallTop+.47f,G1HallTop+.55f,zf+.05f,zf+.062f);
+        if(G1V2)V2SzyldGlowny(lm,zf);
+        else
+        {
+            BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"GALERIA GŁÓWNA",new Vector3(0,G1HallTop+1.0f,zf),0f,2.0f,.25f,.12f,36f);
+            B(gRed,-17f,17f,G1HallTop+.45f,G1HallTop+.57f,zf-.002f,zf+.05f);
+            B(led,-17f,17f,G1HallTop+.47f,G1HallTop+.55f,zf+.05f,zf+.062f);
+        }
+        float szyld=G1V2?.32f:.052f;   // V2: napisy stoją przed lamelami
+        float srodekZ=G1V2?-7f:-20f;    // V2: napis na środku prostej ściany, przed wybrzuszeniem narożnika
         // KINO MULTIPLEX on the cinema block (front) and on the west façade
-        BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO",new Vector3(-70f,14.6f,G1HD+.052f),0f,4.2f,.30f,.12f,26f);
-        BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"MULTIPLEX",new Vector3(-70f,12.3f,G1HD+.052f),0f,1.5f,.18f,.14f,26f);
-        BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO MULTIPLEX",new Vector3(-G1HW-.052f,16.0f,-20f),-90f,3.2f,.25f,.12f,60f);
-        B(led,-G1HW-.062f,-G1HW-.05f,15.4f,15.48f,-48f,8f);
+        if(!G1V2)BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO",new Vector3(-70f,14.6f,G1HD+szyld),0f,4.2f,.30f,.12f,26f);
+        else BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO",new Vector3(-60.6f,17.3f,G1HD+szyld),0f,3.8f,.30f,.12f,26f);
+        if(!G1V2)BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"MULTIPLEX",new Vector3(-70f,12.3f,G1HD+szyld),0f,1.5f,.18f,.14f,26f);
+        else BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"MULTIPLEX",new Vector3(-60.6f,15.2f,G1HD+szyld),0f,1.5f,.18f,.14f,26f);
+        BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"KINO MULTIPLEX",new Vector3(-G1HW-szyld,16.0f,srodekZ),-90f,3.2f,.25f,.12f,60f);
+        B(led,-G1HW-(G1V2?.33f:.062f),-G1HW-(G1V2?.31f:.05f),15.4f,15.48f,srodekZ-28f,srodekZ+28f);
         // BRAXHORN CITY (north-east block) with the owner's bull mark over it
-        BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"BRAXHORN",new Vector3(70f,10.0f,G1HD+.052f),0f,2.2f,.22f,.12f,26f);
-        BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"CITY",new Vector3(70f,7.4f,G1HD+.052f),0f,1.6f,.18f,.20f,26f);
+        if(!G1V2)BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"BRAXHORN",new Vector3(70f,10.0f,G1HD+szyld),0f,2.2f,.22f,.12f,26f);
+        else BraxChampionsLetters3D.Text(lm,gLetterFace,gLetterSide,"BRAXHORN",new Vector3(70f,9.1f,G1HD+szyld),0f,2.0f,.22f,.12f,26f);
+        if(!G1V2)BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"CITY",new Vector3(70f,7.4f,G1HD+szyld),0f,1.6f,.18f,.20f,26f);
+        else BraxChampionsLetters3D.Text(lm,gRedLit,gLetterSide,"CITY",new Vector3(70f,7.2f,G1HD+szyld),0f,1.35f,.18f,.20f,26f);
         BraxChampionsLetters3D.Build(lm,root,"G1 napisy 3D");Signs+=4;
-        G1Bull(new Vector3(70f,18.0f,G1HD+.05f));
+        G1Bull(new Vector3(G1V2?62.5f:70f,18.0f,G1HD+(G1V2?.32f:.05f)));
     }
     // the owner's BRAXHORN bull mark (ArenaRoofBull.bytes, made by build_arena_roof_bull.py from the owner's mark) as a
     // 9 m relief on the north-east block: polished steel plates, graphite edges, the green LED glow; skipped if not made

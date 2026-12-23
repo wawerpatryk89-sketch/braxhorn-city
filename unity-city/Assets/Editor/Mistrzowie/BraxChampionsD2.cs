@@ -147,7 +147,7 @@ public static partial class BraxChampionsD2
     static void Col(float x0,float x1,float y0,float y1,float z0,float z1,string name="kolizja")
     {
         BraxChampionsMeshBatch.Collider(cols,name,new Vector3((x0+x1)*.5f,(y0+y1)*.5f,(z0+z1)*.5f),new Vector3(x1-x0,y1-y0,z1-z0));
-        Colliders++;
+        Colliders++;V2Zajete(x0,x1,y0,y1,z0,z1);
     }
     static void Q(Material mat,Vector3 a,Vector3 b,Vector3 c,Vector3 d,Vector3 n)
     {

@@ -1,0 +1,42 @@
+{
+ "source": "wersja Windows, braxhorn-windows-elektronika-20261223",
+ "format": "tar.gz -> OpenSSL CMS AES-256 DER, recipient.crt -> parts",
+ "files": {
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_CHRONOGRAPH.glb": "4825654e0cedd0bb6a13f0983672828127b9652d61d65de5a20b1e5590da3858",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_LAPTOP_GAMING.glb": "0793afbdd4676b1f2d1178c25adecb7290d3c2a6bf09785f334772004c2dfb41",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_LAPTOP_GOLD.glb": "0803181a2f04e615a4692ed65f95d06d64f43549bfb56fd626a7538073b697c5",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_LAPTOP_SILVER.glb": "beff71e38ea720bbf625bd1d07ece9074ed5f8ac0234d676c04cd9e9ed20dfad",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_PHONE.glb": "1556835c13f497fca4c4df817809f8a52d15183234425933a830791bccb21f2c",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_PHONE_SILVER.glb": "2cd6ab0a4e1b78d53dfeeba145bc2cd98df13a15f9b46f947b912eef61fd5046",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_PHONE_SPORT.glb": "37228895e4fde179b21a555a83021a02adbc96a54540ee22b1279ae29e9f8dc0",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_PLAY_CONSOLE.glb": "30a19be63e540791f620add8eabd56b8af9830317b0d2cacec7652da2d37e432",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_PLAY_CONTROLLER.glb": "b9a290df35d883a1f1e693fafa78472e955c633bf491b35ae5ff2914a090610e",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_POWERBANK_10000.glb": "034ddcf50a3d0ca13a8f970a3e09921102b47783100fe57556d035a9cb4a884b",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_POWERBANK_20000.glb": "20d027385cc033db3753f495d53167502578468ac88e559811141cba78c1a9b0",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_RADIO_DAB.glb": "27d95cd76fda39c3c51533978b6780bb49b06bc09c3fe385d5a898ca1418fa0b",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_SMARTWATCH.glb": "2caee10c7268ebab16fcc77b75f10a070d7fd62880a43d34ce214bfe8bda9605",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_SOUNDBAR.glb": "f7446c4d88b15f46b715ea0e264268d7196fd7ba8657b445af6777be34777ca7",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_SPEAKER.glb": "3430b11e56f1bed30868431825bae9286ac732156b9816a13a61e110f07eb35d",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_STUDIO_HEADPHONES.glb": "441ea2c6e440515c231823ff89ec07937c225dc2e339ad5a3ad7e42acf2b0ed8",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_TAB_AIR_11.glb": "4628f9d755fbc7351391d12a2976f7a68bbad77193c1c6a0f4d68ac9e3490042",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_TAB_MINI_8.glb": "009b4c8b6f27938a25ec07dcaf5d8fd9c1b9bf5bb4d67504c9008e6aed861200",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_TAB_PRO_13.glb": "eb1932399429be05e1f0d9bf5fc6efb1ac213eba0c1a887bbd3c4543fc4e637c",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_VISION_43.glb": "25bdda7c2267175115dbf2f4653d7ef3ecd0dc3abbc934c089d3519a53d9916f",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_VISION_55.glb": "ae681a5bb4eb9c6353481a4b1acbebf21bde0d8edf00d3646bc150a5f3f2dc84",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_VISION_65.glb": "579a9ab5c28b77e0d7ea6726c49eed57e6ac597309e95f50238ee48c9b77b05f",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_VISION_85.glb": "005c01651531d5aa284128137a55b5598f071dd313192de902192d30d2a3a4b4",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_VISION_REMOTE.glb": "bebfc218c35084f482aba38bff66b12d8c57033db53fda9a91c67cf9d32235b0",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_VISION_WALL_115.glb": "4ced1818dfeb96549013a3d5cc2e940834896a2f8cbc06b6ed8e68d9649d6a2f",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_VISION_WALL_75.glb": "3a9fb8f5c7c9d9c9bf4341d6d0202b4034498ef55234b2fe35f8d617119a4751",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_VISION_WALL_85.glb": "6b635579e68173eb40e2764e00ce0e4770d9975e6ef0c232fabe9c80fd6e0f23",
+  "Assets/Windows/Modele/Elektronika/BRAXHORN_VISION_WALL_98.glb": "a5a6be658b04a9ad3cd616e86eb7fc4521509b35154ea186d8715b93509346de"
+ },
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "size": 8332096,
+   "sha256": "2abe7800bf9b0d35ed6815bd8678dd4828690d0233193995543e75e6e633bea5"
+  }
+ ],
+ "tarSha256": "59d4cf0263f1a2478c9eade27e08a2b079437dea01b9c5b881ccb4d3691a4aca"
+}
