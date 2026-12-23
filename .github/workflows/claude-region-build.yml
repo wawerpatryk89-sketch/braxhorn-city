@@ -35,6 +35,13 @@ name: Miasto R1 — APK Unity 6 (bez długiego testu wstępnego)
         type: string
         required: false
         default: 'nie'
+      blender:
+        description: 'spis = tylko odczyt plików Blendera R1, bez Unity i bez APK'
+        type: choice
+        options:
+        - nie
+        - spis
+        default: nie
 permissions:
   contents: read
   actions: read
@@ -47,7 +54,7 @@ concurrency:
   cancel-in-progress: false
 jobs:
   source-imports:
-    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031')
+    if: inputs.blender != 'spis' && github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031')
     runs-on: ubuntu-latest
     timeout-minutes: 30
     permissions:
@@ -90,7 +97,7 @@ jobs:
         retention-days: 3
         if-no-files-found: error
   cc0-assets:
-    if: github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031')
+    if: inputs.blender != 'spis' && github.repository == 'wawerpatryk89-sketch/braxhorn-city' && (github.ref == 'refs/heads/claude/region-20261030' || github.ref == 'refs/heads/claude/miasto-opus-20261031')
     runs-on: ubuntu-latest
     timeout-minutes: 60
     permissions:
@@ -144,6 +151,58 @@ jobs:
         path: unity-city/Assets/Source/Claude/PolyHaven/
         retention-days: 3
         if-no-files-found: error
+  # Właściciel 23.12.2026: „Tak, kurwa, miasto z blendera”; „Nie ma być, że coś, kurwa, starego wejdzie”.
+  # Spis tego, co naprawdę jest w plikach Blendera. Tylko odczyt: bez Unity, bez APK, bez publikowania zawartości.
+  blender-spis:
+    if: inputs.blender == 'spis' && github.repository == 'wawerpatryk89-sketch/braxhorn-city' && github.ref == 'refs/heads/claude/miasto-opus-20261031'
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    permissions:
+      contents: read
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        sparse-checkout: |
+          dev/source-assets/r1-blender
+          unity-tools/claude/r1_20261221
+          unity-tools/wideo
+          unity-city/Prywatne/braxhorn-sklep-walka-01
+        persist-credentials: false
+    - name: Miejsce na oryginały
+      run: |
+        sudo rm -rf /opt/ghc /usr/local/.ghcup /usr/share/swift "$ANDROID_HOME" /usr/local/share/boost /usr/share/dotnet
+        df -h /
+    - name: Blender 4.3.2, ta sama wersja, w której powstało miasto
+      run: |
+        set -euo pipefail
+        sudo apt-get update -qq
+        sudo apt-get install -y -qq libxrender1 libxi6 libxkbcommon0 libxkbcommon-x11-0 libsm6 libgl1 libegl1 libxfixes3 libxxf86vm1 >/dev/null
+        cd "$RUNNER_TEMP"
+        curl --fail --silent --show-error --location --retry 4 --output blender.tar.xz https://download.blender.org/release/Blender4.3/blender-4.3.2-linux-x64.tar.xz
+        printf '%s  blender.tar.xz\n' 4da1c956673c0485e63054e563ee69198cc8f80d8157dd7592dffc8a6a5592e6 | sha256sum --check --strict
+        mkdir blender && tar xf blender.tar.xz -C blender --strip-components=1 && rm blender.tar.xz
+        blender/blender -b --version | head -n 1
+    - name: Otwórz oryginały kluczem projektu
+      env:
+        KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+      run: python3 unity-tools/claude/r1_20261221/archiwum.py --odtworz "$RUNNER_TEMP/R1"
+    - name: Spis zawartości wszystkich plików Blendera
+      run: |
+        set -uo pipefail
+        bledy=0
+        while IFS= read -r -d '' plik; do
+          nazwa=$(basename "$plik" .blend)
+          echo "::group::$nazwa"
+          if ! timeout 1500 "$RUNNER_TEMP/blender/blender" -b -Y --factory-startup "$plik" --python-exit-code 3 \
+              -P unity-tools/claude/r1_20261221/spis.py -- "$RUNNER_TEMP/spis/$nazwa.json" 2>&1 | grep -aE 'R1_SPIS|Error|Traceback|Warning|line [0-9]'; then
+            echo "R1_SPIS NIEODCZYTANY $nazwa"; bledy=$((bledy+1))
+          fi
+          echo '::endgroup::'
+          free -m | sed -n 2p
+        done < <(find "$RUNNER_TEMP/R1" -name '*.blend' -print0 | sort -z)
+        find "$RUNNER_TEMP/spis" -name '*.json' | wc -l
+        test "$bledy" -eq 0
+
   combined-unity6:
     permissions:
       contents: write
