@@ -127,6 +127,14 @@ for o in Z:
     for q,(a,b) in enumerate(RUCH):
         if a.match(n) and srodek_w(o,[x for x in usun if re.search(b,x['p'])],.35): ro=q; break
     M=np.array(o.matrix_world,np.float64)
+    if c=='domek':   # łóżka dokładnie tam, gdzie śpią zawodnicy: głową do środka domku, materac na wysokości posłań z gry
+        bb_=np.array([o.matrix_world@__import__('mathutils').Vector(v) for v in o.bound_box]); s_=bb_.mean(0); r_=np.ptp(bb_,axis=0); T4=None
+        for yc,cy in ((-15.67,-15.95),(-20.33,-20.05)):
+            if abs(s_[1]-yc)<.66:
+                if n in('Kufer','Okucia kufra') or (n=='napis' and s_[0]<-40.9 and s_[0]>-41.3): T4=np.array([[1,0,0,1.88],[0,1,0,cy-yc],[0,0,1,0],[0,0,0,1.]])
+                elif -40.52<s_[0]<-38.2 and s_[2]<1.25 and max(r_[:2])<2.5 and not re.match('Pień|Lampa|Komoda|Szuflady|Uchwyty|Podłoga|Fugi|Dywan|Kubek|Książka|Zasłona|Karnisz|Kinkiet',n): k_=1.187; T4=np.array([[-1,0,0,-40.4-39.37],[0,-1,0,cy+yc],[0,0,k_,.15*(1-k_)],[0,0,0,1.]])
+        if re.match('Torba|Nadruk|Lamówka|Taśma nośna|Uchwyt$|Suwak|Plisa|Pasek na|D-ring',n) and s_[1]<-18.6 and s_[2]<.6: T4=np.array([[1,0,0,-2.0],[0,1,0,-.45],[0,0,1,0],[0,0,0,1.]])
+        if T4 is not None: M=T4@M; przest=globals().setdefault('PRZEST',{}); przest[n]=przest.get(n,0)+1
     for w_,dz_ in u.get('podnies',{}).items():
         if re.match(w_,n): M[2,3]+=dz_
     if n=='Gont' and len(o.data.polygons)>600:
@@ -291,7 +299,7 @@ for i,nm in enumerate(ob):
 gl=json.dumps(dict(miejsce=c,napisy=nap,kopie=kopie,kolizje=kolizje,K=K,krok=int(rec.dtype.itemsize),czesci=H,ukryj=[dict(p=a['p'],s=[round((a['lo'][i]+a['hi'][i])/2*K,3) for i in (0,2,1)],r=[round((a['hi'][i]-a['lo'][i])*K,3) for i in (0,2,1)]) for a in usT],ruchome=[b for _,b in u.get('ruch',[])]),ensure_ascii=False,separators=(',',':')).encode()
 raw=b'BXP1'+struct.pack('<i',len(gl))+gl+b''.join(dane); open(B+f'gra/wyn/{c}.bytes','wb').write(gzip.compress(raw,9)); 
 np.savez_compressed(B+f'gra/wyn/{c}_kontrola.npz',P=P,OB=OB,ob=np.array(ob)); tr=sum(h['ni'] for h in H)//3
-print('GOTOWE',c,'trójkąty',tr,'wierzchołki',sumv,'części',len(H),'plik MB',round(os.path.getsize(B+f'gra/wyn/{c}.bytes')/1e6,2),'lampy wnętrza',sum(wnetrze),'z',len(lampy),'ukryte stare',len(usT),'zostaje stare',len(zost),'kolizje',len(kolizje),'napisy',len(nap),'AO śr',round(float(AO.mean()),2),'L śr',L.reshape(-1,2).mean(0).round(3),L.reshape(-1,2).max(0).round(2),round(time.time()-t0),'s')
+print('przestawione',globals().get('PRZEST')); print('GOTOWE',c,'trójkąty',tr,'wierzchołki',sumv,'części',len(H),'plik MB',round(os.path.getsize(B+f'gra/wyn/{c}.bytes')/1e6,2),'lampy wnętrza',sum(wnetrze),'z',len(lampy),'ukryte stare',len(usT),'zostaje stare',len(zost),'kolizje',len(kolizje),'napisy',len(nap),'AO śr',round(float(AO.mean()),2),'L śr',L.reshape(-1,2).mean(0).round(3),L.reshape(-1,2).max(0).round(2),round(time.time()-t0),'s')
 print({(' '.join(k) if isinstance(k,tuple) else k):[round(x,2) for x in v] for k,v in zakres.items()})
 C={}
 for x,n_ in zip(*np.unique(OB,return_counts=True)): C[ob[x]]=C.get(ob[x],0)+int(n_)
