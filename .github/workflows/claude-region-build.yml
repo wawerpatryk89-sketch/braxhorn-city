@@ -18,7 +18,7 @@ name: Miasto R1 — NOWE miasto z Blendera
 permissions:
   contents: read
 concurrency:
-  group: r1-nowe-${{ github.ref }}
+  group: r1-nowe-${{ github.ref }}-${{ inputs.tryb }}-${{ inputs.zestawy }}
   cancel-in-progress: false
 jobs:
   spis:
