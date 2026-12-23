@@ -107,7 +107,7 @@ namespace UnityEngine
     }
     public class Material:Object
     {
-        public Texture mainTexture;public Color color;public bool enableInstancing;
+        public Texture mainTexture;public Color color;public bool enableInstancing;public Vector2 mainTextureScale=new Vector2(1,1),mainTextureOffset;
         public Material(Shader shader){}public Material(Material m){mainTexture=m.mainTexture;name=m.name;}
         public void EnableKeyword(string key){}public void SetColor(string key,Color c){}public void SetFloat(string key,float v){}public void SetTexture(string key,Texture t){}
     }
@@ -119,7 +119,7 @@ namespace UnityEngine
         public Rendering.ShadowCastingMode shadowCastingMode;public bool receiveShadows;
     }
     public class MeshRenderer:Renderer{}
-    public class Mesh:Object{}
+    public class Mesh:Object{public Vector3[] vertices=Array.Empty<Vector3>();public Vector2[] uv=Array.Empty<Vector2>();}
     public class MeshFilter:Component {public Mesh sharedMesh;}
     public class MeshCollider:Component {public Mesh sharedMesh;public bool convex;}
     public enum FontStyle{Normal,Bold}

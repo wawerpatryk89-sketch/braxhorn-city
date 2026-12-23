@@ -27,6 +27,7 @@ Shader "Braxhorn/ObozSurface"
   _MapaGruntu("Mapa gruntu z Blendera: R trawa, G ziemia, B zwir, A swiatlo lamp",2D)="black"{}
   _MapaZakres("Poczatek x,z i rozmiar x,z mapy (metry obozu)",Vector)=(-82,-160,164,245)
   _MapaWlaczona("Mapa gruntu wlaczona",Float)=0
+  _Bejca("Bejca (domki, slupy lamp)",Color)=(1,1,1,1)
  }
  SubShader {
   Tags {"RenderType"="Opaque"}
@@ -53,7 +54,14 @@ Shader "Braxhorn/ObozSurface"
   float4 _MapaZakres;
   half _MapaWlaczona,_ObozZmierzch;
   #endif
-  struct Input {float2 uv_MainTex; float4 color : COLOR;};
+  #if !defined(OBOZ_GROUND_BLEND)
+  // Kostka, asfalt, tartan i ganki biorą kręgi światła lamp z tej samej mapy co trawa — ustawia je BraxObozWidokPremium.
+  sampler2D _ObozMapaSwiatla;
+  float4 _ObozMapaZakres;
+  half _ObozMapaMoc,_ObozZmierzch;
+  fixed4 _Bejca;
+  #endif
+  struct Input {float2 uv_MainTex; float4 color : COLOR; float3 worldPos;};
   void surf(Input IN,inout SurfaceOutputStandard o) {
    #if defined(OBOZ_PACKED_RA) && !defined(OBOZ_GROUND_BLEND)
    // For pilot clean_asphalt: independent original roughness.r and AO.r
@@ -95,6 +103,7 @@ Shader "Braxhorn/ObozSurface"
    o.Normal=normalize(lerp(o.Normal,UnpackNormal(tex2D(_MudNormal,mudUV)),mud));
    o.Smoothness=lerp(o.Smoothness,1-tex2D(_MudRoughness,mudUV).r,mud);
    #else
+   o.Albedo*=_Bejca.rgb;
    o.Metallic=tex2D(_MetallicTex,IN.uv_MainTex).r*_MetallicFactor;
    #if defined(OBOZ_PACKED_RA)
    o.Occlusion=packedRA.g;
@@ -109,6 +118,12 @@ Shader "Braxhorn/ObozSurface"
    // Wypalone kręgi światła lamp na ziemi — od zmierzchu.
    half lampy=mapa.a*mapa.a*4*wMapie*_ObozZmierzch;
    o.Emission=o.Albedo*lampy*half3(1,.74,.46);
+   #else
+   float2 swiatloUV=(IN.worldPos.xz/1.294-_ObozMapaZakres.xy)/max(_ObozMapaZakres.zw,1);
+   float2 skraj=saturate(min(swiatloUV,1-swiatloUV)*40);
+   half krag=tex2D(_ObozMapaSwiatla,swiatloUV).a;
+   krag*=krag*4*skraj.x*skraj.y*saturate(1.6-IN.worldPos.y*1.6)*_ObozMapaMoc*_ObozZmierzch;
+   o.Emission=o.Albedo*krag*half3(1,.74,.46);
    #endif
   }
   ENDCG

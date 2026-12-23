@@ -23,8 +23,8 @@ public static class BraxObozAtmosphere
         sun.shadowStrength=.80f;sun.shadowBias=.08f;sun.shadowNormalBias=.6f;
         RenderSettings.sun=sun;
         RenderSettings.ambientMode=AmbientMode.Skybox;
-        RenderSettings.ambientIntensity=1.02f; // 23.12: cienie były prawie czarne — ludzie i ściany po cienistej stronie znikały
-        RenderSettings.reflectionIntensity=.85f;
+        RenderSettings.ambientIntensity=1.18f; // 23.12: cienie były prawie czarne — ludzie i ściany po cienistej stronie znikały
+        RenderSettings.reflectionIntensity=.42f; // 23.12: odbicie białego nieba szarzyło drewno i różowiło czerwień (porównanie z Blenderem)
         RenderSettings.fog=true;RenderSettings.fogMode=FogMode.ExponentialSquared;
         RenderSettings.fogDensity=.0025f;
         RenderSettings.fogColor=new Color(.43f,.49f,.43f);

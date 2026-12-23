@@ -11,11 +11,13 @@ Shader "Braxhorn/ObozPremium"
   [Normal]_BumpMap("Normalne",2D)="bump"{}
   _Obraz("Obraz zamiast kafla",Float)=0
   _Faktura("Sila normalnych",Range(0,2))=1
+  _Odsuniecie("Przesuniecie glebi (linie biezni)",Float)=0
  }
  SubShader
  {
   Tags{"RenderType"="Opaque"}
   LOD 300
+  Offset [_Odsuniecie],[_Odsuniecie]
   CGPROGRAM
   #pragma target 3.0
   #pragma surface surf ObozPremium fullforwardshadows vertex:vert noforwardadd nolightmap nodynlightmap nodirlightmap nometa exclude_path:deferred exclude_path:prepass
@@ -35,6 +37,8 @@ Shader "Braxhorn/ObozPremium"
   inline half4 LightingObozPremium(SurfaceOutputOboz s,half3 viewDir,UnityGI gi)
   {
    gi.light.color*=s.Slonce;
+   // Tkanina, drewno i kamień nie odbijają nieba jak lakier — bez tego czerwień robiła się różowa, a drewno szare.
+   gi.indirect.specular*=max(s.Metallic,lerp(.14h,1,smoothstep(.3h,.75h,s.Smoothness)));
    return LightingStandard(Zwykla(s),viewDir,gi);
   }
   inline void LightingObozPremium_GI(SurfaceOutputOboz s,UnityGIInput data,inout UnityGI gi){LightingStandard_GI(Zwykla(s),data,gi);}
@@ -53,7 +57,8 @@ Shader "Braxhorn/ObozPremium"
    o.Metallic=IN.lampa.a;
    o.Smoothness=IN.lampa.b;
    half ao=IN.color.a;
-   o.Occlusion=ao;
+   // Zacienione ściany i podcienia w dzień: odrobina światła odbitego od ziemi, bez rozjaśniania zamkniętych wnętrz.
+   o.Occlusion=saturate(ao+.24h*(1-exp(-6*ao)));
    o.Slonce=smoothstep(.03h,.28h,ao);
    half wn=IN.lampa.r*IN.lampa.r*4,zew=IN.lampa.g*IN.lampa.g*4;
    o.Emission=o.Albedo*(wn*_ObozWnetrza*half3(1,.80,.56)+zew*_ObozZmierzch*half3(1,.74,.46));

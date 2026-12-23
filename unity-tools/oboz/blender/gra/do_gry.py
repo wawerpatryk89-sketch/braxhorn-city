@@ -6,7 +6,7 @@ for f in sorted(glob.glob(B+'wyn/*.bytes')):
 for old in glob.glob(G+'kafle/*')+glob.glob(G+'obrazy/*'):
     if not old.endswith('.meta'): os.remove(old)
 for r in uz:
-    if r in('ogien','tartan','zwir'): continue
+    if r in('ogien','tartan','zwir','linia'): continue
     if r.startswith('grafika:'): ob.append(r[8:]); continue
     n={'metal':256,'skora':512,'tkanina':512,'kamien':1024,'przekroj':512}.get(r,1024)
     for k in 'kn': a=cv2.imread(B+f'tex/{r}_{k}.png'); cv2.imwrite(G+f'kafle/{r}_{k}.jpg',cv2.resize(a,(n,n),interpolation=cv2.INTER_AREA),[1,93])

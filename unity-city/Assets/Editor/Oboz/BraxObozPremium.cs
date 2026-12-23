@@ -95,11 +95,15 @@ public static class BraxObozPremium
             foreach (var nap in h.napisy ?? new Stare[0])
             {
                 var t = teksty.Where(x => x && Poczatek(x.text) == nap.p).OrderBy(x => (x.transform.position - W(nap.s)).sqrMagnitude).FirstOrDefault();
-                if (t && (t.transform.position - W(nap.s)).magnitude < .6f) { doUkrycia.Add(t.GetComponent<Renderer>()); napisy++; }
+                // Napis przestawiony w kodzie od czasu eksportu (start 100 m): jedyny taki tekst w obozie to ten sam napis.
+                if (t && ((t.transform.position - W(nap.s)).magnitude < .6f || teksty.Count(x => x && Poczatek(x.text) == nap.p) == 1)) { doUkrycia.Add(t.GetComponent<Renderer>()); napisy++; }
+                else raport.Append("\n  napis bez pary: ").Append(h.miejsce).Append(" · ").Append(nap.p);
             }
             brak += zgubione; raport.Append("\n  ").Append(h.miejsce).Append(" części=").Append(h.czesci.Length).Append(" ukryte=").Append(chowane.Count).Append(" brak=").Append(zgubione).Append(" ruchome=").Append(string.Join(",", podpiete.Distinct()));
         }
-        baza.gameObject.AddComponent<BraxObozWidokPremium>().zastapione = doUkrycia.Distinct().ToArray();
+        var widok = baza.gameObject.AddComponent<BraxObozWidokPremium>(); widok.zastapione = doUkrycia.Distinct().ToArray();
+        widok.mapaSwiatla = AssetDatabase.LoadAssetAtPath<Texture2D>(Folder + "mapa_gruntu.png"); widok.mapaZakres = new Vector4(-82f, -160f, 164f, 245f);
+        Bejce(root, new HashSet<Renderer>(widok.zastapione), raport);
         // Zastąpione bryły nigdy nie są rysowane, więc nie ciągną do APK i pamięci telefonu swoich tekstur (meble IKEA, szafki 4K, witryna…).
         var pusty = Material("metal"); foreach (var r in doUkrycia.Distinct()) if (r is MeshRenderer && !r.GetComponent<TextMesh>()) r.sharedMaterials = Enumerable.Repeat(pusty, r.sharedMaterials.Length).ToArray();
         // Po policzeniu przejść nowe przeszkody schodzą na warstwę postaci: zatrzymują gracza, a promienie kamery i ćwiczeń działają jak dotąd.
@@ -164,6 +168,41 @@ public static class BraxObozPremium
         var podpis = dane.podpis != null ? root.GetComponentsInChildren<TextMesh>(true).FirstOrDefault(t => t.name == dane.podpis.p) : null; if (podpis) podpis.transform.position += W(dane.podpis.d);
         Debug.Log("OBOZ_PREMIUM_POLOZENIA" + raport);
     }
+    // Części domków, które zostają, i słupy lamp dostają bejcę z zaakceptowanego wyglądu (domek_zewnatrz.py): miodowe bale, ciemna
+    // konstrukcja, antracytowa blacha, zielone drzwi. Tekstury zostają te same — zmienia się tylko odcień kopii materiału.
+    static void Bejce(Transform root, HashSet<Renderer> schowane, StringBuilder raport)
+    {
+        var kopie = new Dictionary<string, Material>(StringComparer.Ordinal); int n = 0;
+        foreach (var r in root.GetComponentsInChildren<MeshRenderer>(true))
+        {
+            if (schowane.Contains(r) || r.GetComponent<TextMesh>()) continue;
+            string p = Sciezka(r.transform); int d = p.IndexOf("/Domek ", StringComparison.Ordinal); bool slup = r.name == "Podparty słup z drewna";
+            if (!slup && (d < 0 || p.Contains("mural") || p.Contains("Kolekcja") || p.Contains("ręcznik") || p.Contains(Korzen))) continue;
+            Color b; string id;
+            if (slup || r.name.Contains("bark_brown")) { b = new Color(.62f, .42f, .27f); id = "miod"; }
+            else if (r.name == "Skrzydło drewniane") { b = new Color(.13f, .24f, .15f); id = "drzwi"; }
+            else if (p.Contains("Futryna") && r.name.EndsWith("wood", StringComparison.Ordinal)) { b = new Color(.20f, .17f, .15f); id = "futryna"; }
+            else if (r.name.EndsWith("Obóz / wood", StringComparison.Ordinal)) { b = new Color(.33f, .27f, .23f); id = "ciemna"; }
+            else if (r.name.EndsWith("Obóz / metal", StringComparison.Ordinal)) { b = new Color(.20f, .23f, .22f); id = "antracyt"; }
+            else if (r.name.EndsWith("· floor", StringComparison.Ordinal) || r.name == "Stopień wejścia") { b = new Color(.55f, .44f, .35f); id = "ganek"; }
+            else continue;
+            var m = r.sharedMaterials;
+            for (int i = 0; i < m.Length; i++)
+            {
+                if (!m[i]) continue; string klucz = id + "-" + m[i].name.Replace('/', '_').Replace(' ', '_');
+                if (!kopie.TryGetValue(klucz, out var k))
+                {
+                    k = new Material(m[i]) { name = m[i].name + " · " + id };
+                    if (k.HasProperty("_Bejca")) k.SetColor("_Bejca", b.gamma);
+                    else if (k.HasProperty("_Color")) { var c = k.GetColor("_Color").linear; k.SetColor("_Color", new Color(c.r * b.r, c.g * b.g, c.b * b.b, c.a).gamma); }
+                    string plik = Wynik + "bejca-" + kopie.Count.ToString("D2") + ".mat"; AssetDatabase.DeleteAsset(plik); AssetDatabase.CreateAsset(k, plik); kopie[klucz] = k;
+                }
+                m[i] = k;
+            }
+            r.sharedMaterials = m; n++;
+        }
+        raport.Append("\n  bejce: bryły=").Append(n).Append(" materiały=").Append(string.Join(", ", kopie.Keys));
+    }
     static Dictionary<string, List<Cel>> Spis(Transform root, Transform bez)
     {
         var spis = new Dictionary<string, List<Cel>>(StringComparer.Ordinal);
@@ -225,7 +264,8 @@ public static class BraxObozPremium
         m = new Material(sh) { name = "Premium · " + nazwa };
         if (!ogien)
         {
-            string k = obraz ? Obrazy + rodzina.Substring(8) : Folder + "kafle/" + rodzina + "_k.jpg", n = Folder + "kafle/" + rodzina + "_n.jpg";
+            bool linia = rodzina == "linia"; if (linia) m.SetFloat("_Odsuniecie", -1f); // farba na bieżni: ta sama powierzchnia co metal, bliżej w głębi — bez migotania z daleka
+            string kafel = linia ? "metal" : rodzina, k = obraz ? Obrazy + rodzina.Substring(8) : Folder + "kafle/" + kafel + "_k.jpg", n = Folder + "kafle/" + kafel + "_n.jpg";
             if (obraz && !File.Exists(k)) { BraxBuildQuality.Warn("OBOZ_PREMIUM brak obrazu " + Path.GetFileName(k) + " — zostaje gładki kolor"); m.SetFloat("_Obraz", 0); }
             else { m.SetTexture("_MainTex", Tekstura(k, false, obraz)); m.SetFloat("_Obraz", obraz ? 1 : 0); }
             if (File.Exists(n)) { m.SetTexture("_BumpMap", Tekstura(n, true, false)); m.SetFloat("_Faktura", 1f); }

@@ -304,24 +304,39 @@ public static class BraxObozEksportBlender
         ("s_start",new Vector3(61.0f,2.1f,-80.4f),new Vector3(63.8f,0.4f,-52f),60f),
         ("s_meta",new Vector3(66.2f,2.5f,37.4f),new Vector3(62.2f,0.6f,12f),60f),
         ("s_petla",new Vector3(80.0f,1.9f,-34.5f),new Vector3(84.2f,0.9f,-14f),60f),
-        ("s_magazyn",new Vector3(-22f,1.8f,-66.5f),new Vector3(-26f,1.6f,-78f),64f),
+        ("s_magazyn",new Vector3(-20.6f,1.8f,-77.4f),new Vector3(-25.6f,1.7f,-69.6f),64f),
         ("s_wiata",new Vector3(-34.5f,1.8f,-33.2f),new Vector3(-22f,1.4f,-41f),62f),
-        ("w_domek",new Vector3(-46.4f,1.65f,-18.0f),new Vector3(-39.2f,1.0f,-18.3f),70f),
-        ("w_stolowka",new Vector3(-39.8f,1.7f,-75.6f),new Vector3(-41.0f,1.1f,-84f),70f),
+        ("w_domek",new Vector3(-45.2f,1.7f,-17.9f),new Vector3(-38.8f,1.0f,-17.9f),76f),
+        ("w_stolowka",new Vector3(-34.6f,1.85f,-66.6f),new Vector3(-45.5f,1.0f,-72f),74f),
         ("w_hala",new Vector3(44f,1.75f,-58.6f),new Vector3(44f,1.7f,-74f),66f),
-        ("w_sauna",new Vector3(-46.9f,1.6f,-89.4f),new Vector3(-47f,1.1f,-93.5f),76f),
+        ("w_sauna",new Vector3(-49.4f,1.75f,-85.6f),new Vector3(-43.6f,1.0f,-86.6f),76f),
         ("w_laznia",new Vector3(-66f,1.65f,-46.4f),new Vector3(-66f,1.2f,-53f),72f),
-        ("w_magazyn",new Vector3(-25f,1.65f,-71.2f),new Vector3(-25f,1.1f,-77.5f),70f),
-        ("w_medyczny",new Vector3(-25f,1.65f,-88.8f),new Vector3(-25f,1.1f,-95f),70f),
+        ("w_magazyn",new Vector3(-22.2f,1.75f,-64.9f),new Vector3(-27.6f,1.0f,-68.8f),76f),
+        ("w_medyczny",new Vector3(-26.4f,1.75f,-87.3f),new Vector3(-24.4f,1.0f,-82.0f),76f),
+        ("w_kadra",new Vector3(-27.9f,1.8f,-100.9f),new Vector3(-33.0f,.9f,-103.6f),74f),
         ("d_dojazd",new Vector3(6.5f,2.0f,-196f),new Vector3(0f,1.5f,-150f),60f),
         ("d_plac_przyjazd",new Vector3(22f,1.8f,-79f),new Vector3(10f,1.2f,-96f),62f)
     };
     static void Spacer()
     {
         var go = new GameObject("Kamera wyglądu") { hideFlags = HideFlags.HideAndDontSave }; var cam = go.AddComponent<Camera>();
-        var rt = new RenderTexture(1280, 640, 24, RenderTextureFormat.ARGB32); var px = new Texture2D(1280, 640, TextureFormat.RGB24, false);
+        var rt = new RenderTexture(1280, 640, 24, RenderTextureFormat.ARGB32) { antiAliasing = 4 }; var px = new Texture2D(1280, 640, TextureFormat.RGB24, false);
         var slonce = RenderSettings.sun; float jas = slonce ? slonce.intensity : 0f, amb = RenderSettings.ambientIntensity, odb = RenderSettings.reflectionIntensity; var mgla = RenderSettings.fogColor; var niebo = RenderSettings.skybox;
         int zm = Shader.PropertyToID("_ObozZmierzch"), wn = Shader.PropertyToID("_ObozWnetrza"); int nr = 0; var od = DateTime.UtcNow;
+        // Zdjęcia robi edytor bez uruchomionej gry: ludzie stoją wtedy w pozie z modelu, więc na czas zdjęć są schowani. Lampy świecą
+        // tak jak w grze (BraxObozLocalLight): te w zasięgu kamery, na dworze od zmierzchu.
+        var ludzie = Object.FindObjectsByType<SkinnedMeshRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Where(x => x.enabled).ToArray(); foreach (var x in ludzie) x.enabled = false;
+        var lampy = Object.FindObjectsByType<BraxObozLocalLight>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Where(x => x.source).ToArray(); var blok = new MaterialPropertyBlock();
+        var widok = Object.FindFirstObjectByType<BraxObozWidokPremium>(); if (widok) widok.Swiatla();
+        void Lampy(Vector3 p, bool wieczor)
+        {
+            foreach (var l in lampy)
+            {
+                float moc = l.zmierzch && !wieczor ? 0f : 1f, d = Vector3.Distance(p, l.transform.position); bool blisko = moc > 0f && d < l.range; l.source.enabled = blisko;
+                if (blisko && l.mocNominalna > 0f) l.source.intensity = l.mocNominalna * Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(l.range, l.range - 5f * s.k, d));
+                if (l.klosz) { l.klosz.GetPropertyBlock(blok, 2); blok.SetColor("_EmissionColor", new Color(1f, .78f, .51f) * (1.45f * moc)); l.klosz.SetPropertyBlock(blok, 2); }
+            }
+        }
         try
         {
             cam.nearClipPlane = .1f; cam.farClipPlane = 1600f; cam.clearFlags = CameraClearFlags.Skybox; cam.enabled = false; cam.targetTexture = rt; QualitySettings.shadowDistance = 45f; QualitySettings.shadows = ShadowQuality.All;
@@ -332,13 +347,13 @@ public static class BraxObozEksportBlender
                 {
                     if (slonce) slonce.intensity = jas * .035f; RenderSettings.ambientIntensity = amb * .36f; RenderSettings.reflectionIntensity = odb * .32f; RenderSettings.fogColor = new Color(.025f, .035f, .07f);
                     if (niebo) { var n = new Material(niebo); if (n.HasProperty("_Exposure")) n.SetFloat("_Exposure", n.GetFloat("_Exposure") * .035f); RenderSettings.skybox = n; }
-                    DynamicGI.UpdateEnvironment();
+                    // Jak w grze: sonda nieba zostaje z dnia, a przygasa sama siła światła otoczenia.
                 }
                 foreach (var k in Kamery)
                 {
                     if (DateTime.UtcNow > termin.AddMinutes(-20) || (DateTime.UtcNow - od).TotalMinutes > 60) return;
                     cam.fieldOfView = k.kat * .72f; cam.transform.position = k.z * s.k; cam.transform.rotation = Quaternion.LookRotation(k.cel - k.z);
-                    cam.Render(); var a = RenderTexture.active; RenderTexture.active = rt; px.ReadPixels(new Rect(0, 0, 1280, 640), 0, 0); px.Apply(false); RenderTexture.active = a;
+                    Lampy(cam.transform.position, wieczor); cam.Render(); var a = RenderTexture.active; RenderTexture.active = rt; px.ReadPixels(new Rect(0, 0, 1280, 640), 0, 0); px.Apply(false); RenderTexture.active = a;
                     string plik = "zdjecia/" + (wieczor ? "noc_" : "dzien_") + k.n + ".jpg"; File.WriteAllBytes(Path.Combine(Wyjscie, plik), px.EncodeToJPG(90)); nr++;
                     s.zdjecia.Add(new Zdjecie { plik = plik, obiekt = k.n, kamera = V(k.z * s.k), cel = V(k.cel * s.k) });
                 }
@@ -348,6 +363,7 @@ public static class BraxObozEksportBlender
         {
             Debug.Log("OBOZ_BLENDER spacer=" + nr + " czas=" + (DateTime.UtcNow - od).TotalMinutes.ToString("F1", CultureInfo.InvariantCulture) + " min");
             if (slonce) slonce.intensity = jas; RenderSettings.ambientIntensity = amb; RenderSettings.reflectionIntensity = odb; RenderSettings.fogColor = mgla; RenderSettings.skybox = niebo;
+            foreach (var x in ludzie) if (x) x.enabled = true; foreach (var l in lampy) if (l) l.source.enabled = false;
             cam.targetTexture = null; Object.DestroyImmediate(go); rt.Release(); Object.DestroyImmediate(rt); Object.DestroyImmediate(px);
         }
     }

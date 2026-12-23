@@ -221,6 +221,8 @@ for im in bpy.data.images:
     h,w=a.shape[:2]; pw=lambda x:2**round(math.log2(min(2048,x))); a=cv2.resize(a,(pw(w),pw(h)),interpolation=cv2.INTER_AREA); cv2.imwrite(B+'gra/obrazy/'+n,a) if n.endswith('.png') else cv2.imwrite(B+'gra/obrazy/'+n,a,[1,94])
 P=np.concatenate(P); N_=np.concatenate(N_); U=np.concatenate(U); FAM=np.concatenate(FAM); COL=np.concatenate(COL); EM=np.concatenate(EM); SM=np.concatenate(SM); KL=np.concatenate(KL); RO=np.concatenate(RO); OB=np.concatenate(OB)
 print(c,'trójkąty przed cięciem',len(P),'lamp',len(lampy),'pominięte',pomin,round(time.time()-t0),'s',flush=True)
+lin=np.array([bool(re.match('Linie |Meta i starty',x)) for x in ob])[OB]   # farba na bieżni: osobny materiał przesunięty w głębi
+if lin.any(): FAM[lin]=fi('linia')
 # --- płachty jednostronne (chorągwie, zasłony, ręczniki): shader pokazuje tylko przód, więc przód ma być po stronie widza, a wolno wiszące mają dwie strony
 def plachty():
     global P,N_,U,FAM,COL,EM,SM,KL,RO,OB
@@ -297,19 +299,21 @@ L1[ie,0]+=zew_moc
 sky0=np.zeros(len(S),np.float32); b1,s1,_=zbierz(f0,sn,14,L1,sky0); L2=(D+b1)*alb[:,None]; L2[ie,0]+=zew_moc; sky1=s1
 nr=np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]); pol=np.linalg.norm(nr,axis=1)/2; nr/=np.maximum(1e-9,np.linalg.norm(nr,axis=1,keepdims=True)); ce=P.mean(1,keepdims=True); wek=ce-P; dl=np.linalg.norm(wek,axis=2,keepdims=True); pt=P+wek/np.maximum(1e-6,dl)*np.minimum(.07,.22*dl)+nr[:,None]*.010
 # jedna próbka na wspólny wierzchołek gładkiej powierzchni
-q=np.round(np.concatenate([pt.reshape(-1,3)/.05,N_.reshape(-1,3)*6],1)).astype(np.int32); _,pi,inv=np.unique(q,axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); po,pn=pt.reshape(-1,3)[pi],N_.reshape(-1,3)[pi]; gn=np.repeat(nr,3,0)[pi]; pn=np.where(((pn*gn).sum(1)<.15)[:,None],gn,pn).astype(np.float32); print('próbek',len(po),'ścian sceny',len(S),round(time.time()-t0),'s',flush=True)
+_nz={}; naz=np.array([_nz.setdefault(re.sub(r'\\d+','',x),len(_nz)) for x in ob])[OB]   # próbki łączą się tylko w obrębie tej samej rzeczy: deska pod dywanem nie przyciemnia dywanu
+q=np.round(np.concatenate([pt.reshape(-1,3)/.05,N_.reshape(-1,3)*6,np.repeat(naz,3)[:,None]*1.0],1)).astype(np.int32); _,pi,inv=np.unique(q,axis=0,return_index=True,return_inverse=True); inv=inv.ravel(); po,pn=pt.reshape(-1,3)[pi],N_.reshape(-1,3)[pi]; gn=np.repeat(nr,3,0)[pi]; pn=np.where(((pn*gn).sum(1)<.15)[:,None],gn,pn).astype(np.float32); print('próbek',len(po),'ścian sceny',len(S),round(time.time()-t0),'s',flush=True)
 dirl=np.zeros((len(po),2),np.float32); LP=lampy   # miękki brzeg cienia: cztery próbki każdej lampy
 for _ in range(4): lampy=[(p_+rg.normal(0,.10,3),en_,k_,c_,n_) for p_,en_,k_,c_,n_ in LP]; dirl+=bezp(po,pn)/4
 lampy=LP; odb,nieb,dal=zbierz(po,pn,60,L2,sky1)
 def wygladz(sig=.38):
     """Duże równe powierzchnie: światło i cień liczone w rzadkich wierzchołkach dostają rozmycie na odległość, żeby trójkąty siatki nie były widoczne."""
     from scipy.spatial import cKDTree
-    nm=np.array([ (re.match('Podłoga|Chodnik|Dywan|Ściana z|Szczyt z|Mata|Płótno|Bruk|Płyty|Pomost|Deskowanie|Sufit|Ścieżka|Tor|Blat|Lada',x) or [''])[0] for x in ob]); pk=pi//3; key=nm[OB[pk]]; wa=np.sqrt(np.maximum(pol[pk],1e-5)); ile=0
+    nm=np.array([ (re.match('Podłoga|Chodnik|Dywan|Ściana z|Szczyt z|Mata|Płótno|Bruk|Płyty|Pomost|Deskowanie|Sufit|Ścieżka|Tor|Blat|Lada|Podest|Półka|Siedzisko|Ława|Stół|Parawan|Zasłona|Koc|Chorągiew|Flaga',x) or [''])[0] for x in ob]); pk=pi//3; key=nm[OB[pk]]; wa=np.sqrt(np.maximum(pol[pk],1e-5)); ile=0
     for k in np.unique(key):
         if not k: continue
         I=np.where(key==k)[0]; X=np.concatenate([po[I]/sig,pn[I]*3.2],1).astype(np.float64)
         if len(I)<8: continue
-        if k in('Blat','Lada'): X[:,:3]*=1.7
+        if k in('Blat','Lada','Podest','Półka','Siedzisko','Ława','Stół'): X[:,:3]*=1.7
+        if k in('Parawan','Zasłona','Koc','Chorągiew','Flaga'): X[:,:3]*=1.3; X[:,3:]*=.45
         tr=cKDTree(X); V=np.concatenate([dirl[I]+odb[I],nieb[I,None]],1); W=wa[I]; O_=np.empty_like(V)
         for s in range(0,len(I),4000):
             d,j=tr.query(X[s:s+4000],k=min(64,len(I)),distance_upper_bound=2.6); g=np.where(np.isfinite(d),np.exp(-.5*np.where(np.isfinite(d),d,0)**2),0); j=np.where(np.isfinite(d),j,0); g=g*W[j]; O_[s:s+4000]=(V[j]*g[...,None]).sum(1)/np.maximum(1e-9,g.sum(1))[:,None]
@@ -317,7 +321,7 @@ def wygladz(sig=.38):
     print('wygładzone próbki',ile,flush=True)
 wygladz(); LL=(dirl+odb)[inv].reshape(T,3,2); AO=nieb[inv].reshape(T,3); DA=dal[inv].reshape(T,3)
 ciasne=np.array([bool(re.match('Deskowanie|Podłoga|Sufit|Ściana|Krokwie|Pomost|Stopień|Skrzynka|Mur|Bruk|Płyty',x)) for x in ob])[OB]; zyje=(DA.max(1)>.03)&(~ciasne|(DA.max(1)>.13)|(AO.max(1)>.05)|(LL.max((1,2))>.03))|(EM>0)|nieprz; zyje&=pol>2e-7; print('ukryte ściany usunięte',int((~zyje).sum()),'z',T)
-L=LL*3.1; L=L/(1+L/3.2); L[EM>0]=0
+L=LL*3.1*np.float32([u.get('jasniej',1),1]); L=L/(1+L/3.2); L[EM>0]=0
 for k_,wn in ((0,True),(1,False)): pass
 if (EM>0).any():
     ew=np.zeros(T,bool); lp=np.array([l[0] for l in lampy],np.float32).reshape(-1,3); I=np.where(EM>0)[0]

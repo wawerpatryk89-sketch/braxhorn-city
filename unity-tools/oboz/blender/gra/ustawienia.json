@@ -118,7 +118,8 @@
 ],
 "podnies": {
 "Blat stołu|Oskrzynia|Ława$": 0.034
-}
+},
+"jasniej": 1.5
 },
 "budynki": {
 "ruch": [
@@ -130,7 +131,8 @@
 "Drzwi z desek|Okucia$|Obręcz bulaja|Bulaj",
 "storage/DoorPivot"
 ]
-]
+],
+"jasniej": 2.0
 },
 "sauna": {
 "ruch": [
@@ -138,7 +140,8 @@
 "Drzwi z desek|Okucia$|Obręcz bulaja|Bulaj",
 "sauna/DoorPivot"
 ]
-]
+],
+"jasniej": 1.25
 },
 "laznia": {
 "ruch": [
@@ -146,7 +149,8 @@
 "Drzwi kabiny",
 "Zawias drzwi kabiny"
 ]
-]
+],
+"jasniej": 1.35
 },
 "brama": {
 "ruch": [
@@ -180,7 +184,8 @@
 "kolizje": [
 "Ściana z bali",
 "Szczyt z bali"
-]
+],
+"jasniej": 1.5
 },
 "oktagon": {
 "podnies": {
@@ -195,6 +200,19 @@
 56.5,
 -88.5,
 -60.8
+],
+"blisko": false
+},
+"bieznia": {
+"zostaw": [
+"owner-rubberized-track",
+"petla przy nowym plocie/Geometria · gravel",
+"Tartan — ",
+"Podbudowa bieżni"
+],
+"pomin": [
+"Tartan ",
+"Podbudowa "
 ],
 "blisko": false
 }

@@ -60,6 +60,7 @@ public static class BraxObozTablicaBudowa
                 r.sharedMaterial=Zapisz(new Material(Shader.Find("Braxhorn/ObozTablica")){name="Tablica · ekran",
                     mainTexture=AssetDatabase.LoadAssetAtPath<Texture2D>(Plansze+"Sprint.png")},"ekran");
                 r.sharedMaterial.SetTexture("_Deska",AssetDatabase.LoadAssetAtPath<Texture2D>("Assets/Oboz/Premium/kafle/deska_k.jpg"));EditorUtility.SetDirty(r.sharedMaterial);
+                if(Odbita(r,root.transform)){r.sharedMaterial.mainTextureScale=new Vector2(-1,1);r.sharedMaterial.mainTextureOffset=new Vector2(1,0);EditorUtility.SetDirty(r.sharedMaterial);}
                 r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.Off;r.receiveShadows=false;
             }
             else
@@ -97,6 +98,16 @@ public static class BraxObozTablicaBudowa
             pozycja=position/K,podejscie=approach/K,zderzeniaSprawdzone=true,nawigacjaSprawdzona=false,unityRuntimeVerified=false},true));
         Debug.Log("OBOZ_TABLICA 16:9 10 miejsc 30 plansz, pozycja="+(position/K)+" · Play Mode / telefon niezweryfikowane");
         return board;
+    }
+    // Czytający patrzy wzdłuż +Z tablicy, więc plansza ma rosnąć w prawo, czyli wzdłuż +X. Siatka FBX ma ją odwrotnie (zdjęcia z 23.12: napisy w lustrze).
+    static bool Odbita(Renderer r,Transform tablica)
+    {
+        var f=r.GetComponent<MeshFilter>();if(!f||!f.sharedMesh)return false;
+        var v=f.sharedMesh.vertices;var uv=f.sharedMesh.uv;if(v.Length<3||uv.Length!=v.Length)return false;float suma=0,sx=0,su=0;
+        for(int i=0;i<v.Length;i++){sx+=tablica.InverseTransformPoint(r.transform.TransformPoint(v[i])).x;su+=uv[i].x;}
+        sx/=v.Length;su/=v.Length;
+        for(int i=0;i<v.Length;i++)suma+=(tablica.InverseTransformPoint(r.transform.TransformPoint(v[i])).x-sx)*(uv[i].x-su);
+        Debug.Log("OBOZ_TABLICA plansza odbita="+(suma<0));return suma<0;
     }
     static Material Zapisz(Material material,string id)
     {
