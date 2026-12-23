@@ -1,0 +1,61 @@
+name: Miasto Mistrzów - próbka etapu danych (nie APK)
+# Pakowanie dwóch małych scen tą samą drogą co etap danych. Nie buduje APK, niczego nie zapisuje.
+on:
+  push:
+    branches: [claude/mm-testy-przed-buildem]
+permissions:
+  contents: read
+concurrency:
+  group: mm-probka-danych
+  cancel-in-progress: false
+jobs:
+  probka:
+    runs-on: ubuntu-latest
+    timeout-minutes: 75
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-tools/mistrzowie/
+            /unity-city/Packages/
+            /unity-city/ProjectSettings/
+            /unity-city/Assets/**/*.cs
+            /unity-city/Assets/**/*.shader
+            /unity-city/Assets/**/*.cginc
+            /unity-city/Assets/**/*.hlsl
+            /unity-city/Assets/**/*.compute
+            /unity-city/Assets/**/*.asmdef
+            /unity-city/Assets/**/*.asmref
+            /unity-city/Assets/**/*.json
+            /unity-city/Assets/**/*.rsp
+            /unity-city/Assets/**/*.meta
+            /unity-city/Assets/Source/HarborBeach/Models/lifeguard_tower.glb
+            /unity-tools/updates/
+      - name: Miejsce na dysku
+        run: (sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc > /dev/null 2>&1 &); df -h /
+      - name: Złóż mały projekt
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+          GH_TOKEN: ${{ github.token }}
+        run: python3 unity-tools/mistrzowie/probka/danych_projekt.py swiat
+      - name: Unity - postaw te obiekty
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: swiat
+          unityVersion: 6000.0.85f2
+          customImage: unityci/editor:ubuntu-6000.0.85f2-android-3.2.2
+          targetPlatform: Android
+          buildMethod: ProbkaDanych.Sprawdz
+          versioning: None
+          allowDirtyBuild: true
+      - name: Sprawdź pliki danych tym samym programem co build
+        run: |
+          sudo chown -R "$(id -u):$(id -g)" swiat
+          python3 unity-tools/updates/dane_poza_apk.py sprawdz swiat/BraxContentBuild/dane
+          ls -la swiat/BraxContentBuild/dane swiat/Library | head -40
