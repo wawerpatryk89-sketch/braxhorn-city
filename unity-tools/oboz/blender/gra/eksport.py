@@ -252,6 +252,8 @@ if (EM>0).any():
     okna=np.array(['Szyba' in x or 'Bulaj' in x or 'Okienko' in x for x in ob])[OB]; zaw=np.array([bool(re.search('Ekran|Żar|kratk|pieca|palenisk',x,re.I)) for x in ob])[OB]; v=np.clip(EM,.5,8)**.55*1.05; w=(EM>0); L[w&(ew|zaw)&~okna,:,0]=v[w&(ew|zaw)&~okna][:,None]; L[w&(~(ew|zaw)|okna),:,1]=v[w&(~(ew|zaw)|okna)][:,None]
 AO=np.clip(AO,.05,1)**.9; AO[EM>0]=1
 A=[X[zyje] for X in (P,N_,U,FAM,COL,L,AO,SM,KL,RO,OB,EM)]; P,N_,U,FAM,COL,L,AO,SM,KL,RO,OB,EM=A
+# --- wnętrza: rzeczy prawie bez nieba nad sobą (środek hali, stołówki, domków) znikają z 48 m i nie rzucają cienia słońca
+pw=np.linalg.norm(np.cross(P[:,1]-P[:,0],P[:,2]-P[:,0]),axis=1)+1e-9; sao=np.bincount(OB,weights=AO.mean(1)*pw,minlength=len(ob))/np.maximum(1e-9,np.bincount(OB,weights=pw,minlength=len(ob))); jest_em=np.bincount(OB,weights=(EM>0),minlength=len(ob))>0; wne=(sao<.17)&~jest_em; KL=np.where(wne[OB]&(KL==2)&(RO<0),3,KL); print('wnętrza',int((KL==3).sum()),'trójkątów')
 # --- kostki przestrzeni i zapis ---------------------------------------------------------------------------------------------
 so=np.zeros((len(ob),3)); np.add.at(so,OB,P.mean(1)); so/=np.maximum(1,np.bincount(OB,minlength=len(ob)))[:,None]; kom=np.where((RO>=0)[:,None],np.floor(so[:,:2]/1.6).astype(int)[OB],np.floor(so[:,:2]/26).astype(int)[OB]); grp=np.stack([FAM,KL,RO,kom[:,0],kom[:,1]],1); ug,gi=np.unique(grp,axis=0,return_inverse=True); gi=gi.ravel(); H=[]; dane=[]; ofs=0; sumv=0
 def styczne(v,iv):

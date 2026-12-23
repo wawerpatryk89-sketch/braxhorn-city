@@ -195,10 +195,10 @@ public static class BraxObozPremium
     {
         var go = new GameObject(mesh.name); go.transform.SetParent(rodzic, false); go.transform.position = s;
         go.AddComponent<MeshFilter>().sharedMesh = mesh; var r = go.AddComponent<MeshRenderer>(); r.sharedMaterial = mat;
-        bool ogien = c.rodzina == "ogien"; r.shadowCastingMode = ogien || c.klasa == 0 ? ShadowCastingMode.Off : ShadowCastingMode.On; r.receiveShadows = !ogien;
+        bool ogien = c.rodzina == "ogien"; r.shadowCastingMode = ogien || c.klasa == 0 || c.klasa == 3 ? ShadowCastingMode.Off : ShadowCastingMode.On; r.receiveShadows = !ogien;
         r.lightProbeUsage = LightProbeUsage.Off; r.motionVectorGenerationMode = MotionVectorGenerationMode.ForceNoMotion;
-        // Drobiazgi znikają z daleka: małe po 34 m, średnie po 85 m (miara dla pola widzenia 60°).
-        float zasieg = c.klasa == 0 ? 34f : c.klasa == 1 ? 85f : 0f;
+        // Drobiazgi znikają z daleka: małe po 34 m, średnie po 85 m, środki budynków po 62 m (jednostki świata, pole widzenia 60°).
+        float zasieg = c.klasa == 0 ? 34f : c.klasa == 1 ? 85f : c.klasa == 3 ? 62f : 0f;
         if (zasieg > 0f)
         {
             var g = go.AddComponent<LODGroup>(); float bok = Mathf.Max(mesh.bounds.size.x, mesh.bounds.size.y, mesh.bounds.size.z); zasieg += bok * .5f;
