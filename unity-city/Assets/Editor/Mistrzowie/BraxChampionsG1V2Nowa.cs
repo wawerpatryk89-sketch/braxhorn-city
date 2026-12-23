@@ -248,7 +248,8 @@ public static partial class BraxChampionsD2
             float dl=z1-z0;int kz=G1Bogata?110:56,ns=G1Bogata?12:6;
             foreach(float g in new[]{-1f,1f})
             {
-                float Br(float t)=>90f+g*68f*V2Brzeg(Mathf.Clamp01((t*dl-1.9f)/(dl-3.8f)),dl*.36f,g>0f?.6f:3.1f);   // otwór zamyka się 1,9 m przed końcem łuku (właściciel 03:25: „prześwit u góry”)float Z(int i)=>i==0?z0:i==kz?z1:z0+1.9f+(dl-3.8f)*(.5f-.5f*Mathf.Cos(Mathf.PI*(i-1f)/(kz-2f)));float Tt(int i)=>(Z(i)-z0)/dl;var pl=new V2Siatka();
+                // otwór zamyka się 1,9 m przed końcem łuku (właściciel 03:25: „prześwit u góry”)
+                float Br(float t)=>90f+g*68f*V2Brzeg(Mathf.Clamp01((t*dl-1.9f)/(dl-3.8f)),dl*.36f,g>0f?.6f:3.1f);float Z(int i)=>i==0?z0:i==kz?z1:z0+1.9f+(dl-3.8f)*(.5f-.5f*Mathf.Cos(Mathf.PI*(i-1f)/(kz-2f)));float Tt(int i)=>(Z(i)-z0)/dl;var pl=new V2Siatka();
                 for(int q=0;q<ns;q++)for(int i=0;i<=kz;i++){float e=g<0f?a0:a1,b=Br(Tt(i)),s0=Mathf.Lerp(e,b,(float)q/ns),s1=Mathf.Lerp(e,b,(q+1f)/ns);pl.Pas(E(s0,-.42f)+Vector3.forward*Z(i),E(s1,-.42f)+Vector3.forward*Z(i),N(s0),i==0);}
                 pl.Do(vBiel);var kr=new V2Siatka();var sw=new V2Siatka();var cz=new V2Siatka();
                 for(int i=0;i<=kz;i++){float b=Br(Tt(i)),st=b*Mathf.Deg2Rad;var no=new Vector3(-Mathf.Sin(st),-Mathf.Cos(st)*.8f,0f)*-g;var f=Vector3.forward*Z(i);kr.Pas(E(b,-.42f)+f,E(b,-.30f)+f,no,i==0);sw.Pas(E(b,-.30f)+f,E(b+g*.4f,-.25f)+f,no,i==0);cz.Pas(E(b+g*.4f,-.25f)+f,E(b+g*1.2f,-.01f)+f,no,i==0);}
