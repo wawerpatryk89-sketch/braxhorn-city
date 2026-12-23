@@ -5,10 +5,11 @@ name: Miasto R1 — NOWE miasto z Blendera
   workflow_dispatch:
     inputs:
       tryb:
-        description: 'spis = odczyt plików Blendera, bez Unity i bez APK'
+        description: 'spis = odczyt plików Blendera; sciany = pomiar ścian i sufitów bloków. Bez Unity i bez APK'
         type: choice
         options:
         - spis
+        - sciany
         default: spis
       zestawy:
         description: 'JSON z listą paczek Blendera do odczytu'
@@ -21,14 +22,14 @@ concurrency:
   cancel-in-progress: false
 jobs:
   spis:
-    if: inputs.tryb == 'spis' && github.ref == 'refs/heads/claude/miasto-r1-nowe-20261223'
+    if: (inputs.tryb == 'spis' || inputs.tryb == 'sciany') && github.ref == 'refs/heads/claude/miasto-r1-nowe-20261223'
     runs-on: ubuntu-latest
     timeout-minutes: 60
     strategy:
       fail-fast: false
       matrix:
         zestaw: ${{ fromJSON(inputs.zestawy) }}
-    name: spis ${{ matrix.zestaw }}
+    name: ${{ inputs.tryb }} ${{ matrix.zestaw }}
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
@@ -50,7 +51,13 @@ jobs:
       run: |
         if [ "${{ matrix.zestaw }}" = studio ]; then opcje=(); else opcje=(--zestaw "${{ matrix.zestaw }}"); fi
         python3 unity-tools/claude/r1_20261221/archiwum.py "${opcje[@]}" --odtworz "$RUNNER_TEMP/R1"
+    - name: Pomiar ścian, sufitów i elewacji bloków
+      if: inputs.tryb == 'sciany'
+      run: |
+        set -o pipefail
+        "$RUNNER_TEMP/blender/blender" -b -Y --factory-startup "$RUNNER_TEMP/R1/R1_Bydgoszcz.blend" --python-exit-code 3 -P unity-tools/r1/sciany.py 2>&1 | grep -aE '^W |Error|Traceback|line [0-9]'
     - name: Spis
+      if: inputs.tryb == 'spis'
       run: |
         set -uo pipefail
         blad=0
