@@ -139,6 +139,7 @@ class Reszta(unittest.TestCase):
         u = kroki[nr['unity_build']]['with']
         self.assertGreaterEqual(int(u['dockerMemoryLimit'].removesuffix('g')), 22)
         self.assertEqual(u['dockerCpuLimit'], '3')
+        self.assertIn('-nographics', u['customParameters'].split())      # przebieg 11: udawana karta graficzna trzymała obrazy miasta w zwykłej pamięci, 28 GB
         self.assertIn('memory.high', kroki[nr['Dziennik poza maszyną']]['run'])
         self.assertIn('swapon', kroki[nr['Dziennik poza maszyną']]['run'])      # przebieg 11: wymiana pełna po 5 minutach, Unity stało 3 godziny
         self.assertLess(nr['Dziennik poza maszyną'], nr['unity_build'])
@@ -159,6 +160,7 @@ class Reszta(unittest.TestCase):
         kroki = [k.get('id') or k.get('name') for k in yaml.safe_load((TU.parents[2] / '.github/workflows/mistrzowie-backup-after14.yml').read_text(encoding='utf-8'))['jobs']['win-miasto']['steps']]
         self.assertLess(kroki.index('Nałóż sterowanie PC i własne pliki na odtworzone miasto'), kroki.index('Pobierz postacie właściciela'))
         self.assertLess(kroki.index('Pobierz postacie właściciela'), kroki.index('unity_build'))
+        self.assertLess(kroki.index('Dysk projektu pakowany w locie'), kroki.index('phases'))      # przebieg 7: 0,5 GB wolnego dysku jeszcze bez oryginałów
         with tempfile.TemporaryDirectory() as t:
             import zipfile
             z = Path(t) / 'a.zip'

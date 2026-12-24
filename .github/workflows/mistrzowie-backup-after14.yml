@@ -1621,6 +1621,29 @@ jobs:
         swapon --show
         df -h / /mnt 2>/dev/null || df -h /
         free -h
+    - name: Dysk projektu pakowany w locie
+      run: |
+        set -euo pipefail
+        sudo swapoff /swapfile-mistrzowie-reserve 2>/dev/null && sudo rm -f /swapfile-mistrzowie-reserve || true
+        # ta maszyna nie robi APK: narzędzia Androida, Java i LLVM są tu zbędne
+        sudo rm -rf "${ANDROID_HOME:-/usr/local/lib/android/sdk}" /usr/lib/jvm /usr/lib/llvm-* /usr/share/gradle*
+        command -v mkfs.btrfs > /dev/null || { sudo apt-get update -q; sudo apt-get install -y -q btrfs-progs; }
+        sudo modprobe btrfs || { sudo apt-get update -q; sudo apt-get install -y -q "linux-modules-extra-$(uname -r)"; sudo modprobe btrfs; }
+        sudo apt-get clean
+        wolne=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+        rozmiar=$((wolne - 15))        # 15 GiB zostaje na obraz Unity i pobieraną część zapisu
+        echo "BRAX_WINDOWS_DYSK wolne ${wolne} GiB, dysk projektu ${rozmiar} GiB"
+        if [ "$rozmiar" -lt 92 ]; then echo "::error::BRAX_WINDOWS_DYSK za mały"; exit 1; fi
+        sudo truncate -s "${rozmiar}G" /brax.btrfs
+        sudo mkfs.btrfs -q -f -m single -d single /brax.btrfs
+        sudo mkdir -p /mnt/brax
+        sudo mount -o loop,noatime,compress-force=zstd:1 /brax.btrfs /mnt/brax
+        for k in unity-city build; do
+          sudo mkdir -p "/mnt/brax/$k" && mkdir -p "$k"
+          sudo mount --bind "/mnt/brax/$k" "$k"
+          sudo chown "$(id -u):$(id -g)" "$k"
+        done
+        df -h / unity-city build
     - name: Sprawdź zapis i odtwórz poprzedni etap
       id: phases
       env:
@@ -1663,8 +1686,8 @@ jobs:
         free -h
         # Needed before Unity: its image (~15 GiB) plus the stage's own work (#119: content ~21 GiB, APK export
         # ~10 GiB). Too little stops here in minutes, with every saved stage kept, instead of after an hour.
-        need=42
-        avail=$(df --output=avail -BG / | tail -1 | tr -dc 0-9)
+        need=30
+        avail=$(df --output=avail -BG unity-city | tail -1 | tr -dc 0-9)
         echo "BRAX_MM_DISK_BEFORE_WORK ${MM_STAGE} ${avail}GiB need ${need}GiB"
         if [ "$avail" -lt "$need" ]; then
           echo "::error::BRAX_MM_DISK_LOW ${MM_STAGE}: ${avail} GiB free, ${need} GiB needed"
@@ -2030,6 +2053,7 @@ jobs:
         allowDirtyBuild: true
         dockerMemoryLimit: 22g
         dockerCpuLimit: '3'
+        customParameters: -nographics
     - name: 'Koniec dziennika: dlaczego Unity skończyło'
       if: ${{ always() && steps.unity_build.outcome != 'skipped' }}
       env:

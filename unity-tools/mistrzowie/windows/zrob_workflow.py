@@ -192,6 +192,11 @@ def zadanie(potrzebne, warunek, etap, metoda, koniec):
     miejsce['run'] = miejsce['run'].replace(stare, 'need=42')
     dysk, zapis, po, pamiec = [], [], [], '30g'
     if etap == 'winmiasto':      # oryginały właściciela z jego animacjami, prosto z wydania „Postacie”
+        # przebieg 7 skończył ten etap z 0,5 GB wolnego dysku jeszcze bez oryginałów (ok. 4 GB po wczytaniu), więc i tu projekt leży na dysku pakowanym w locie
+        dysk = [{'name': 'Dysk projektu pakowany w locie', 'run': DYSK.replace('touch jednorazowa-maszyna.txt\n', '')}]
+        for a, b in (('need=42', 'need=30'), ('avail=$(df --output=avail -BG / |', 'avail=$(df --output=avail -BG unity-city |')):
+            assert miejsce['run'].count(a) == 1, a
+            miejsce['run'] = miejsce['run'].replace(a, b)
         zapis = [{'name': 'Pobierz postacie właściciela', 'if': BEZ_ZAPISU, 'env': {'GH_TOKEN': '${{ github.token }}'}, 'run': 'python3 -u nasze/unity-tools/mistrzowie/windows/postacie_wlasciciela.py unity-city\ndf -h /\n'}]
     if etap == 'wingra':
         dysk = [{'name': 'Dysk projektu pakowany w locie', 'run': DYSK}]
@@ -249,7 +254,11 @@ df -h /
     {'name': 'Zdjęcia i raport próby', 'if': '${{ always() }}', 'uses': WYSLIJ,
      'with': {'name': 'raport-proba-${{ github.run_number }}', 'path': 'mistrzowie-evidence/', 'if-no-files-found': 'ignore'}}]})
 
-next(k for k in jobs['win-gra']['steps'] if k.get('id') == 'unity_build')['with']['dockerCpuLimit'] = '3'
+gra = next(k for k in jobs['win-gra']['steps'] if k.get('id') == 'unity_build')['with']
+gra['dockerCpuLimit'] = '3'
+# przebieg 11: Unity samo zajmowało 3,6 GB, a cały proces 28 GB, bo na maszynie bez karty graficznej udaje ją program (llvmpipe) i każdy obraz oraz siatka miasta
+# ląduje „na karcie”, czyli drugi raz w zwykłej pamięci. Pakowanie gry niczego nie rysuje; -nographics to zalecenie Unity dla maszyn bez karty (etap winmiasto zostaje bez zmian)
+gra['customParameters'] = '-nographics'
 # próba dotyczy montażu mieszkańców i restauracji; samo pakowanie zapisanego miasta jej nie potrzebuje
 PROBA = False
 if not PROBA:
