@@ -1,0 +1,75 @@
+name: Próba · odpalenie APK 147 na wirtualnym telefonie
+run-name: Próba · odpalenie APK 147 · ${{ github.run_number }}
+
+# Nic nie buduje. Instaluje wydane APK i dane buildu 147 na emulatorze Androida i robi zrzuty (właściciel 24.12.2026: „Sprawdź też apk całego miasta… Odpal").
+on:
+  push:
+    branches: [claude/mm-urp-galeria]
+    paths: ['unity-tools/mistrzowie/odpal/ODPAL.txt']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mm-odpal
+  cancel-in-progress: true
+
+jobs:
+  odpal:
+    name: Gra na wirtualnym telefonie
+    runs-on: ubuntu-24.04
+    timeout-minutes: 170
+    env:
+      APK: mistrzowie-apk-51573545285-1-4fee90c
+      DANE: mistrzowie-dane-51573545285-1-4fee90c
+    steps:
+      - name: Pobierz skrypt
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-tools/mistrzowie/odpal/
+      - name: Miejsce, pamięć i przyspieszenie sprzętowe
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules > /dev/null
+          sudo udevadm control --reload-rules; sudo udevadm trigger --name-match=kvm; ls -l /dev/kvm
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell /opt/hostedtoolcache /usr/local/share/boost /usr/share/miniconda "$ANDROID_HOME/ndk" /opt/az
+          sudo docker image prune --all --force > /dev/null || true
+          sudo fallocate -l 16G /swap-proba && sudo chmod 600 /swap-proba && sudo mkswap /swap-proba && sudo swapon /swap-proba
+          free -h; df -h /; nproc
+      - name: Pobierz wydaną grę i dane, sprawdź sumy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          mkdir -p gra; gh release download "$APK" -R "$GITHUB_REPOSITORY" -D gra; gh release download "$DANE" -R "$GITHUB_REPOSITORY" -D gra
+          test "$(sha256sum gra/*.apk | cut -d' ' -f1)" = "$(python3 -c 'import json;print(json.load(open("gra/manifest.json"))["sha256"])')"
+          ls -la gra; df -h /
+      - name: Wirtualny telefon
+        run: |
+          set -euo pipefail
+          SM="$ANDROID_HOME/cmdline-tools/latest/bin"; yes | "$SM/sdkmanager" --licenses > /dev/null 2>&1 || true
+          OB="system-images;android-34;google_apis;x86_64"; "$SM/sdkmanager" --install platform-tools emulator "$OB" > /dev/null
+          export ANDROID_AVD_HOME="$HOME/.android/avd"; mkdir -p "$ANDROID_AVD_HOME"; echo "ANDROID_AVD_HOME=$ANDROID_AVD_HOME" >> "$GITHUB_ENV"; echo "$ANDROID_HOME/platform-tools" >> "$GITHUB_PATH"
+          echo no | "$SM/avdmanager" create avd -n mm -k "$OB" -d pixel_6 --force
+          c="$ANDROID_AVD_HOME/mm.avd/config.ini"
+          sed -i '/^hw.ramSize\|^disk.dataPartition.size\|^hw.lcd\|^hw.gpu\|^hw.cpu.ncore\|^skin\|^showDeviceFrame\|^vm.heapSize/d' "$c"
+          printf 'hw.ramSize=8192\ndisk.dataPartition.size=26G\nhw.lcd.width=720\nhw.lcd.height=1600\nhw.lcd.density=300\nhw.gpu.enabled=yes\nhw.gpu.mode=swiftshader_indirect\nhw.cpu.ncore=4\nskin.name=720x1600\nvm.heapSize=512\n' >> "$c"
+          mkdir -p zrzuty
+          nohup "$ANDROID_HOME/emulator/emulator" -avd mm -no-window -no-audio -no-boot-anim -no-snapshot -no-metrics -gpu swiftshader_indirect -feature GLESDynamicVersion -memory 8192 -cores 4 -partition-size 26000 > zrzuty/emulator.log 2>&1 &
+          timeout 600 "$ANDROID_HOME/platform-tools/adb" wait-for-device shell 'while [ "$(getprop sys.boot_completed)" != 1 ]; do sleep 3; done'; "$ANDROID_HOME/platform-tools/adb" shell getprop ro.product.cpu.abilist
+      - name: Gra
+        timeout-minutes: 140
+        run: bash unity-tools/mistrzowie/odpal/odpal.sh zrzuty gra
+      - name: Co wyszło
+        if: ${{ !cancelled() }}
+        run: |
+          cat zrzuty/przebieg.txt || true; free -h; echo ---; cat zrzuty/dziennik_gry.txt || true; echo ---; grep -aE "BRAX|Exception|Error|error|signal|FATAL|lowmemory" zrzuty/logcat.txt | cut -c1-260 | sort | uniq -c | sort -rn | head -80 || true; tail -20 zrzuty/emulator.log || true
+      - name: Zapisz zrzuty
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: odpal-147-${{ github.run_number }}
+          path: zrzuty/
+          retention-days: 14
