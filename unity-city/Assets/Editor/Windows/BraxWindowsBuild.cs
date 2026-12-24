@@ -59,6 +59,7 @@ public static class BraxWindowsBuild
     public static void Buduj()
     {
         if (!File.Exists(Gotowe) || File.ReadAllText(Gotowe).Trim() != Commit) throw new InvalidOperationException("Najpierw Przygotuj");
+        BraxWindowsObrazy.Przed();      // postacie, restauracja, ekran startowy: obrazy na miejscu, zanim zaczną się dwie godziny pakowania
         // wykonawca zostawia w projekcie bazę danych APK; na PC sceny idą zwykłą drogą (SceneManager)
         foreach (var f in new[] { "Assets/Resources/BraxContentBase.json", "Assets/Resources/BraxContentDane.json", "Assets/StreamingAssets/BraxContent" }) if (AssetDatabase.AssetPathExists(f)) AssetDatabase.DeleteAsset(f);
         Pad();
@@ -101,7 +102,7 @@ public static class BraxWindowsBuild
         // każdy rodzaj błędu z nazwą i liczbą, bez powtórzeń: w przebiegu 14 prawdziwy powód utonął w dzienniku
         foreach (var g in r.steps.SelectMany(k => k.messages).Where(m => m.type == LogType.Error || m.type == LogType.Exception || m.type == LogType.Assert).GroupBy(m => m.content.Split('\n')[0])) Debug.Log("BRAX_BLAD " + g.Count() + " x " + g.Key + " | " + string.Join(" | ", g.Select(m => string.Join(" ", m.content.Split('\n').Skip(1).Take(1))).Distinct().Take(12)));
         if (r.summary.result != BuildResult.Succeeded) throw new InvalidOperationException("Gra na Windows: " + r.summary.result + ", błędów " + r.summary.totalErrors);
-        BraxWindowsPodzial.Sprawdz(wyjscie + "/Miasto Mistrzow_Data");
+        BraxWindowsPodzial.Sprawdz(wyjscie + "/Miasto Mistrzow_Data"); BraxWindowsObrazy.Po(r);
         if (!File.Exists(wyjscie + "/Miasto Mistrzow_Data/Plugins/x86_64/SDL2.dll")) Debug.LogWarning("BRAX_WINDOWS SDL2.dll nie trafiło do gry: pady PlayStation i Nintendo mogą nie działać");
         File.WriteAllText("../build/Windows/gotowe.txt", Commit + "\n" + PlayerSettings.bundleVersion + "\n" + r.summary.totalSize + "\n");
         Debug.Log("BRAX_WINDOWS_GRA wersja " + PlayerSettings.bundleVersion + " bajtów " + r.summary.totalSize + " czas " + r.summary.totalTime);

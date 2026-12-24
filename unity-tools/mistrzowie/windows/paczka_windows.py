@@ -27,6 +27,21 @@ def meta(sciezka):
     return 'fileFormatVersion: 2\nguid: ' + hashlib.md5(('BRAXHORN Windows ' + sciezka).encode()).hexdigest() + '\n'
 
 
+def poloz(z, cel, rel):
+    """plik z paczki na swoje miejsce; ustawienia importu, które Unity już zapisało w tym mieście, zostają (24.12.2026: sam GUID w .meta kazał Unity wczytać
+    każdy obraz od nowa jako kostkę, więc w wydaniu 16 postacie i restauracja nie miały tekstur, a ekran startowy obrazu)"""
+    m = Path(str(cel) + '.meta')
+    nowe = meta(rel)
+    stare = m.read_text(encoding='utf-8') if m.is_file() else ''
+    zostaje = len(stare.splitlines()) > 2 and nowe.splitlines()[1] in stare.splitlines()
+    cel.parent.mkdir(parents=True, exist_ok=True)
+    if not (cel.is_file() and sha256(cel) == sha256(z)):
+        shutil.copyfile(z, cel)
+    if not zostaje:
+        m.write_text(nowe, encoding='utf-8')
+    return zostaje
+
+
 def spakuj(nazwa, katalog, cel):
     assert nazwa.startswith('braxhorn-windows-') and cel.startswith('Assets/Windows/Modele/')
     katalog, pack = Path(katalog), PACKS / nazwa
@@ -72,7 +87,7 @@ def rozpakuj(projekt):
     assert paczki, 'brak paczek braxhorn-windows-*'
     obrazy = {}
     for nazwa in paczki:
-        spis = json.loads((PACKS / nazwa / 'manifest.json').read_text(encoding='utf-8'))['files']
+        spis, gotowe = json.loads((PACKS / nazwa / 'manifest.json').read_text(encoding='utf-8'))['files'], 0
         with tempfile.TemporaryDirectory() as tmp:
             out = open_pack(nazwa, Path(tmp))
             if out is None:
@@ -84,14 +99,12 @@ def rozpakuj(projekt):
                 z = out / rel
                 if z.is_symlink() or sha256(z) != sha:
                     raise SystemExit('BRAX_WINDOWS_PACZKA uszkodzony ' + rel)
-                cel.parent.mkdir(parents=True, exist_ok=True)
-                shutil.copyfile(z, cel)
-                Path(str(cel) + '.meta').write_text(meta(rel))
+                gotowe += poloz(z, cel, rel)
                 if '/_tekstury_glb_m/' in rel:
                     m = rel.split('/_tekstury_glb_m/')
                     k = m[0].removeprefix('Assets/') + '/' + m[1].split('/')[0]
                     obrazy[k] = obrazy.get(k, 0) + 1
-        print('BRAX_WINDOWS_PACZKA rozpakowana', nazwa, len(spis))
+        print('BRAX_WINDOWS_PACZKA rozpakowana', nazwa, len(spis), 'z zapisanymi ustawieniami', gotowe)
     print('BRAX_WINDOWS_OBRAZY', obrazy)
 
 

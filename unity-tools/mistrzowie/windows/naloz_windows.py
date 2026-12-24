@@ -64,6 +64,7 @@ POPRAWKI = [
     (OBSZARY, 'static int Budzet() => Mathf.Clamp(SystemInfo.systemMemorySize * BudzetLicznik / mianownik, 1200, 3600);',
      'static int Budzet() => BraxPC.BudzetDzielnic();', 1, 'więcej dzielnic naraz'),
 
+    (START, 'int w = obraz ? BraxEkranStartowy.Dotyk() : 0;', 'int w = obraz ? BraxEkranStartowy.Dotyk() : !BraxPC.Potwierdz ? 0 : 1;', 1, 'START z klawiatury i pada także bez obrazu'),
     (EKRAN, 'if (!tex) tex = Resources.Load<Texture2D>("BraxStart");', 'if (!tex) tex = BraxMenuStart.Tlo();', 1, 'ekran startowy: Brax i Nyxa'),
     (EKRAN, '        Rect o = Obraz(Screen.width, Screen.height), st = Pole(o, StartPx), us = Pole(o, UstawieniaPx);\n',
      '        if (BraxPC.Aktywny) return BraxMenuStart.Wybor();\n        Rect o = Obraz(Screen.width, Screen.height), st = Pole(o, StartPx), us = Pole(o, UstawieniaPx);\n', 1, 'menu startowe: myszka, klawiatura, pad'),

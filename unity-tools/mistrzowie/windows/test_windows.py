@@ -297,6 +297,27 @@ class Reszta(unittest.TestCase):
         for e in re.findall(r'goto (\w+)|call :(\w+)', b):
             self.assertIn('\r\n:' + (e[0] or e[1]) + '\r\n', b)
 
+    def test_paczka_zostawia_ustawienia_obrazow(self):
+        """wydanie 16: paczki rozpakowane drugi raz zgubiły ustawienia i postacie wyszły bez tekstur"""
+        import paczka_windows as pw
+        d = Path(tempfile.mkdtemp())
+        z, cel, rel = d / 'z.jpg', d / 'p/a.jpg', 'Assets/Windows/Modele/Zycie/Postacie/a.jpg'
+        z.write_bytes(b'obraz')
+        self.assertFalse(pw.poloz(z, cel, rel))                 # pierwszy raz: sam GUID, ustawienia robi montaż
+        m = Path(str(cel) + '.meta')
+        self.assertEqual(m.read_text(), pw.meta(rel))
+        pelne = pw.meta(rel) + 'TextureImporter:\n  textureShape: 1\n'
+        m.write_text(pelne)
+        czas = cel.stat().st_mtime_ns
+        self.assertTrue(pw.poloz(z, cel, rel))                  # drugi raz: ustawienia i plik nietknięte
+        self.assertEqual((m.read_text(), cel.stat().st_mtime_ns), (pelne, czas))
+        m.write_text(pelne.replace('guid: ', 'guid: 0'))        # cudzy GUID: nasz wraca
+        self.assertFalse(pw.poloz(z, cel, rel))
+        self.assertEqual(m.read_text(), pw.meta(rel))
+        b = (TU.parents[2] / 'unity-city/Assets/Editor/Windows/BraxWindowsBuild.cs').read_text()
+        self.assertLess(b.index('BraxWindowsObrazy.Przed()'), b.index('BuildPipeline.BuildPlayer('))
+        self.assertGreater(b.index('BraxWindowsObrazy.Po(r)'), b.index('BuildPipeline.BuildPlayer('))
+
     def test_paczka_bez_jawnych_modeli(self):
         kat = TU.parents[2] / 'unity-city'
         self.assertFalse((kat / 'Assets/Windows/Modele').exists())
