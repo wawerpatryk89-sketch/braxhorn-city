@@ -26,6 +26,9 @@ using Object = UnityEngine.Object;
 //   6. ok. 160 MB: shader glTFast w 30 kopiach (BraxContentBuild: jeden wspólny wpis, zmiana w ci_machines.py).
 // Wygląd się nie zmienia: te same siatki, te same obrazy, z bliska pełna rozdzielczość.
 //
+// Dwa własne uruchomienia Unity (KrokSceny, KrokObrazy). #144 robił to w procesie pakowania, który po samej kontroli materiałów
+// ma już 19 GB na maszynie z 16 GB RAM: maszyna straciła łączność i przepadła razem z logiem.
+//
 // Ten plik leży poza Assets. Etap danych wkłada go do kopii projektu na maszynie (ci_machines.py), więc zapisany świat
 // zostaje ważny i nic nie buduje się od nowa. Przy następnej pełnej budowie działa tak samo.
 public static class BraxChampionsPamiec
@@ -60,51 +63,103 @@ public static class BraxChampionsPamiec
     static IEnumerable<T> Wszystkie<T>(Scene s) where T : Component =>
         s.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<T>(true));
 
-    public static void Przygotuj(string[] sceny)
+    // ================================================================ the two processes
+    const string Stan = "Library/brax-pamiec-stan.txt", Znak = "Library/brax-pamiec-gotowe.txt";
+
+    /// <summary>both steps finished on this copy of the project; the packing asks (BraxChampionsBuild, -braxPakuj)</summary>
+    public static bool Gotowe => File.Exists(Znak);
+
+    static string[] Lista() => new[] { BraxChampionsExplorer.ScenePath }.Concat(BraxChampionsPodzial.Sceny()).ToArray();
+
+    static DateTime start;
+    static void Pomiar(string co) =>
+        Debug.Log("BRAX_PAMIEC " + co + " t=" + (DateTime.UtcNow - start).TotalSeconds.ToString("F0") + " s, zasoby " + (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20) + " MB");
+
+    static void Uruchom(string nazwa, Action krok)
     {
-        var t0 = DateTime.UtcNow;
+        start = DateTime.UtcNow;
+        try { krok(); Pomiar(nazwa + " gotowe"); }
+        catch (Exception e)
+        {
+            Debug.Log("BRAX_PAMIEC " + nazwa + " PRZERWANE: " + e.GetType().Name + ": " + e.Message);
+            Debug.LogException(e);
+            EditorApplication.Exit(1);
+            throw;
+        }
+    }
+
+    static void Zwolnij()
+    {
+        EditorUtility.UnloadUnusedAssetsImmediate();
+        GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
+    }
+
+    /// <summary>process 1: the scenes</summary>
+    public static void KrokSceny() => Uruchom("sceny", () =>
+    {
+        if (File.Exists(Znak)) File.Delete(Znak);
+        if (File.Exists(Stan)) File.Delete(Stan);
         Wierzcholki();                                                      // stops in the first minute when it cannot be set
+        var sceny = Lista();
+        // Every scene is read before the first change: a mesh one scene only draws can be a floor in another one. The main
+        // scene is read when it is opened for its change: opening it costs the editor 14 GB, so it is opened once.
+        for (int i = 1; i < sceny.Length; i++)
+        {
+            Rozpoznaj(EditorSceneManager.OpenScene(sceny[i], OpenSceneMode.Single));
+            Zwolnij();
+        }
+        Pomiar("obszary przeczytane " + (sceny.Length - 1) + ", siatki do odczytu w grze " + doOdczytu.Count);
+        for (numer = 0; numer < sceny.Length; numer++)
+        {
+            var s = EditorSceneManager.OpenScene(sceny[numer], OpenSceneMode.Single);
+            if (numer == 0) { Pomiar("scena główna otwarta"); Rozpoznaj(s); }
+            Przepnij(s);
+            if (numer == 0) Pomiar("scena główna przepięta");
+            Powtorzone(s);
+            AssetDatabase.SaveAssets();                                     // the copies get their ids before the scene points at them
+            EditorSceneManager.MarkSceneDirty(s);
+            if (!EditorSceneManager.SaveScene(s)) throw new IOException("BRAX_PAMIEC scena niezapisana: " + sceny[numer]);
+            foreach (var z in kopie.Values)
+            {
+                if (z.zywy && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(z.zywy, out string _, out long id)) z.nr = id;
+                z.zywy = null;
+            }
+            if (numer == 0) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+            Zwolnij();
+            Pomiar("scena " + (numer + 1) + "/" + sceny.Length + " " + Path.GetFileNameWithoutExtension(sceny[numer]));
+        }
+        Debug.Log("BRAX_PAMIEC modele: siatki=" + kopieSiatek + " materiały=" + kopieMaterialow + " ruchy=" + kopieRuchow + " odwołania=" + przepiete +
+                  " bez zmian=" + zostaly + " instancje=" + rozpakowane);
+        Debug.Log("BRAX_PAMIEC powtórzone siatki rysowane przez GPU Instancing: obiekty=" + bezLaczenia + " zbędne wierzchołki=" + bezLaczeniaWierzcholki);
+        if (kopieSiatek == 0) throw new InvalidDataException("żadna siatka modelu nie dostała kopii");
+        AssetDatabase.SaveAssets();
+        File.WriteAllLines(Stan, Wiersze("D", doOdczytu).Concat(Wiersze("S", siatkiProjektu)).Concat(Wiersze("O", obrazy))
+            .Concat(Wiersze("K", obrazySkryptow)).Concat(Wiersze("I", obrazyInne)));
+    });
+
+    /// <summary>process 2: the project's own meshes and the images, then the check</summary>
+    public static void KrokObrazy() => Uruchom("obrazy", () =>
+    {
+        if (!File.Exists(Stan)) throw new FileNotFoundException("brak wyniku kroku scen", Stan);
+        foreach (var w in File.ReadAllLines(Stan))
+        {
+            string v = w.Substring(2);
+            (w[0] == 'D' ? doOdczytu : w[0] == 'S' ? siatkiProjektu : w[0] == 'O' ? obrazy : w[0] == 'K' ? obrazySkryptow : obrazyInne).Add(v);
+        }
         try
         {
-            // Every scene is read before the first change: a mesh one scene only draws can be a floor in another one.
-            foreach (var p in sceny) Rozpoznaj(EditorSceneManager.OpenScene(p, OpenSceneMode.Single));
-            Debug.Log("BRAX_PAMIEC siatki do odczytu w grze: " + doOdczytu.Count + " t=" + (DateTime.UtcNow - t0).TotalSeconds.ToString("F0") + " s");
-            for (numer = 0; numer < sceny.Length; numer++)
-            {
-                var s = EditorSceneManager.OpenScene(sceny[numer], OpenSceneMode.Single);
-                Przepnij(s);
-                Powtorzone(s);
-                AssetDatabase.SaveAssets();                                 // the copies get their ids before the scene points at them
-                EditorSceneManager.MarkSceneDirty(s);
-                if (!EditorSceneManager.SaveScene(s)) throw new IOException("BRAX_PAMIEC scena niezapisana: " + sceny[numer]);
-                foreach (var z in kopie.Values)
-                {
-                    if (z.zywy && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(z.zywy, out string _, out long id)) z.nr = id;
-                    z.zywy = null;
-                }
-                EditorUtility.UnloadUnusedAssetsImmediate();
-            }
-            Debug.Log("BRAX_PAMIEC modele: siatki=" + kopieSiatek + " materiały=" + kopieMaterialow + " ruchy=" + kopieRuchow + " odwołania=" + przepiete +
-                      " bez zmian=" + zostaly + " instancje=" + rozpakowane + " t=" + (DateTime.UtcNow - t0).TotalSeconds.ToString("F0") + " s");
-            Debug.Log("BRAX_PAMIEC powtórzone siatki rysowane przez GPU Instancing: obiekty=" + bezLaczenia + " zbędne wierzchołki=" + bezLaczeniaWierzcholki);
-            EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            EditorUtility.UnloadUnusedAssetsImmediate();
             SiatkiProjektu();
+            Pomiar("siatki projektu");
             Tekstury();
-            Kontrola(sceny);
+            Kontrola(Lista());
         }
-        finally
-        {
-            kopie.Clear(); wPliku.Clear(); doOdczytu.Clear(); siatkiProjektu.Clear();
-            obrazy.Clear(); obrazySkryptow.Clear(); obrazyInne.Clear();
-            if (File.Exists(PlikPlanu)) File.Delete(PlikPlanu);
-            plan = null;
-            AssetDatabase.SaveAssets();
-            EditorUtility.UnloadUnusedAssetsImmediate();
-            GC.Collect();
-        }
-        Debug.Log("BRAX_PAMIEC gotowe t=" + (DateTime.UtcNow - t0).TotalSeconds.ToString("F0") + " s");
-    }
+        finally { if (File.Exists(PlikPlanu)) File.Delete(PlikPlanu); plan = null; }
+        AssetDatabase.SaveAssets();
+        File.WriteAllText(Znak, DateTime.UtcNow.ToString("u"));
+    });
+
+    static IEnumerable<string> Wiersze(string znak, IEnumerable<string> z) =>
+        z.Where(x => !string.IsNullOrEmpty(x)).OrderBy(x => x, StringComparer.Ordinal).Select(x => znak + "\t" + x);
 
     // ================================================================ vertex data
     // Unity packs the vertex channels of a mesh without Read/Write into half precision (Player Settings, Vertex Compression).

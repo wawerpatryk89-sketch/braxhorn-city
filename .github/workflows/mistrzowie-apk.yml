@@ -222,6 +222,7 @@ jobs:
                   f in ('unity-tools/mistrzowie/ci_czesc2.patch', 'unity-tools/mistrzowie/ci_phase_store.sh',
                         'unity-tools/mistrzowie/ci_checkpoint.py', 'unity-tools/mistrzowie/ci_machines.py',
                         'unity-tools/mistrzowie/ci_tylko_apk.py', 'unity-tools/mistrzowie/ci_dane_pamiec.cs',
+                        'unity-tools/mistrzowie/ci_straznik.sh',
                         'AGENTS.md', 'CLAUDE.md', 'ZASADA-1-BUDOWA-I-WAGA.md') or
                   # 24.12.2026: documents are not in the game (the owner had the old rules removed)
                   (f.startswith('docs/') and f.endswith('.md')) or
@@ -2808,10 +2809,32 @@ jobs:
           python3 unity-tools/mistrzowie/apk_delivery.py preflight
           python3 unity-tools/mistrzowie/verify_previous_apk.py
       - *mm_budget
-      - name: Unity · data
-        id: unity_build
+      # 24.12.2026: #144 lost this machine an hour into one long Unity process (checks, memory step and packing together, 19 GB
+      # before the memory step began). Four processes now, each from an empty memory; more swap while the scenes are
+      # rewritten, given back to the disk before the packing; ci_straznik.sh keeps RAM for the runner and saves the log.
+      - name: Dodatkowa pamięć wymiany i strażnik maszyny
+        id: straznik
         if: ${{ steps.phases.outputs.saved == 'false' }}
-        timeout-minutes: ${{ fromJSON(steps.termin.outputs.min) }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          extra=$(( $(df --output=avail -BG / | tail -1 | tr -dc 0-9) - 38 ))
+          if (( extra > 16 )); then extra=16; fi
+          if (( extra >= 4 )); then
+            path=/swapfile-mistrzowie-pamiec
+            sudo install -m 600 /dev/null "$path"
+            sudo fallocate -l "${extra}G" "$path"
+            sudo mkswap "$path" > /dev/null
+            sudo swapon -p 4 "$path"
+            echo "BRAX_MM_SWAP_PAMIEC ${extra} GiB"
+          fi
+          nohup bash unity-tools/mistrzowie/ci_straznik.sh > "$RUNNER_TEMP/straznik.log" 2>&1 < /dev/null &
+          swapon --show; free -h; df -h /
+      - name: Unity · kontrola świata
+        id: kontrola
+        if: ${{ steps.phases.outputs.saved == 'false' }}
+        timeout-minutes: 50
         uses: *mm_ci_runner
         env: *mm_grass_env
         with:
@@ -2823,7 +2846,71 @@ jobs:
           androidExportType: androidPackage
           versioning: None
           allowDirtyBuild: true
-          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 1
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 1 -braxKontrola
+          dockerMemoryLimit: 22g
+      - name: Unity · pamięć telefonu, sceny
+        id: pamiec_sceny
+        if: ${{ steps.kontrola.outcome == 'success' }}
+        timeout-minutes: 110
+        uses: *mm_ci_runner
+        env: *mm_grass_env
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: BraxChampionsPamiec.KrokSceny
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc
+          dockerMemoryLimit: 22g
+      - name: Unity · pamięć telefonu, obrazy
+        id: pamiec_obrazy
+        if: ${{ steps.pamiec_sceny.outcome == 'success' }}
+        timeout-minutes: 100
+        uses: *mm_ci_runner
+        env: *mm_grass_env
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: BraxChampionsPamiec.KrokObrazy
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc
+          dockerMemoryLimit: 22g
+      - name: Oddaj dodatkową pamięć wymiany i policz czas na pakowanie
+        id: termin_pakowania
+        if: ${{ steps.pamiec_obrazy.outcome == 'success' }}
+        env:
+          MM_OBRAZ_NA_DYSKU: '1'
+        run: |
+          set -euo pipefail
+          path=/swapfile-mistrzowie-pamiec
+          if [ -f "$path" ]; then sudo swapoff "$path" && sudo rm -- "$path"; fi
+          sudo chown -R "$(id -u):$(id -g)" unity-city
+          du -xsh unity-city/Library/Artifacts unity-city/Assets/PlayableGenerated/Mistrzowie 2>/dev/null || true
+          df -h /
+          python3 unity-tools/mistrzowie/ci_machines.py deadline
+      - name: Unity · data
+        id: unity_build
+        if: ${{ steps.termin_pakowania.outcome == 'success' }}
+        timeout-minutes: ${{ fromJSON(steps.termin_pakowania.outputs.min) }}
+        uses: *mm_ci_runner
+        env: *mm_grass_env
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ steps.preflight.outputs.unity }}
+          customImage: ${{ steps.preflight.outputs.androidImage }}
+          targetPlatform: Android
+          buildMethod: BraxChampionsBuild.BuildAndroid
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc -braxCzesc 1 -braxPakuj
           dockerMemoryLimit: 22g
       - &mm_room_after
         name: Zwolnij obraz Unity i pamięć podręczną budowania przed zapisem
@@ -2837,6 +2924,9 @@ jobs:
           df -h /
       - *mm_save
       - *mm_remove_keys
+      - name: Dziennik strażnika maszyny
+        if: ${{ always() && steps.straznik.outcome == 'success' }}
+        run: tail -n 200 "$RUNNER_TEMP/straznik.log"
 
   mm-delivery:
     needs: [mm-zapisy, mm-data]

@@ -24,7 +24,7 @@ from pathlib import Path
 PIPELINE = {'.github/workflows/mistrzowie-apk.yml', 'unity-tools/mistrzowie/ci_czesc2.patch',
             'unity-tools/mistrzowie/ci_phase_store.sh', 'unity-tools/mistrzowie/ci_checkpoint.py',
             'unity-tools/mistrzowie/ci_machines.py', 'unity-tools/mistrzowie/ci_tylko_apk.py',
-            'unity-tools/mistrzowie/ci_dane_pamiec.cs', 'AGENTS.md', 'CLAUDE.md', 'ZASADA-1-BUDOWA-I-WAGA.md'}
+            'unity-tools/mistrzowie/ci_dane_pamiec.cs', 'unity-tools/mistrzowie/ci_straznik.sh', 'AGENTS.md', 'CLAUDE.md', 'ZASADA-1-BUDOWA-I-WAGA.md'}
 DOKUMENT = re.compile(r'docs/.+\.md')
 TEST = re.compile(r'unity-tools/mistrzowie/test_[a-z0-9_]+\.py')
 # Code that runs on the phone only: scripts directly in these folders (the editor's code lives in Assets/Editor).

@@ -952,9 +952,37 @@ FIXES_DATA = [
 ''', '''            bool shaderPakietu = path.StartsWith("Packages/", StringComparison.Ordinal) && path.EndsWith(".shader", StringComparison.Ordinal);
             if (!shaderPakietu && !path.StartsWith("Assets/", StringComparison.Ordinal) || scenes.Contains(path) ||
 '''),
-    (CITY_EDITOR, '''        var areaScenes=BraxChampionsPodzial.Sceny();
-''', '''        var areaScenes=BraxChampionsPodzial.Sceny();
-        BraxChampionsPamiec.Przygotuj(new[] { BraxChampionsExplorer.ScenePath }.Concat(areaScenes).ToArray());
+    # The data machine starts Unity four times, each with its memory empty: the world's checks (-braxKontrola), the memory step
+    # (BraxChampionsPamiec.KrokSceny, KrokObrazy), the packing (-braxPakuj). In #144 it was one process: the checks alone load
+    # every material and hold 19 GB on a 16 GB machine, the memory step came on top, and the machine was lost with its log.
+    (CITY_EDITOR, '''                BuildExplorationApk();
+                report.status="ADDRESSABLES_BASELINE_READY";
+''', '''                if(Environment.GetCommandLineArgs().Contains("-braxKontrola"))
+                {
+                    AssetDatabase.SaveAssets();
+                    report.status="WORLD_CHECKED_PACKING_IN_ITS_OWN_PROCESS";
+                    Debug.Log("BRAX_PAMIEC świat sprawdzony, dalej osobne uruchomienia Unity");
+                    return;
+                }
+                BuildExplorationApk();
+                report.status="ADDRESSABLES_BASELINE_READY";
+'''),
+    (CITY_EDITOR, '''            if(apk&&!validationOnly&&BraxChampionsEtapy.SwiatPrzywrocony(report.sourceCommit))
+            {
+''', '''            if(apk&&!validationOnly&&BraxChampionsEtapy.SwiatPrzywrocony(report.sourceCommit))
+            {
+                if(Environment.GetCommandLineArgs().Contains("-braxPakuj"))
+                {
+                    string kontrola=reports+"/unity-validation.json";
+                    if(!File.Exists(kontrola)||!BraxChampionsPamiec.Gotowe)
+                        throw new InvalidOperationException("BRAX_PAMIEC pakowanie bez kontroli świata albo bez kroku pamięci");
+                    JsonUtility.FromJsonOverwrite(File.ReadAllText(kontrola),report);
+                    PlayerSettings.colorSpace=ColorSpace.Linear;
+                    BuildExplorationApk();
+                    report.status="ADDRESSABLES_BASELINE_READY";
+                    report.checks.Add("Baseline and start scene saved for a separate Android export");
+                    return;
+                }
 '''),
     # the project's last import rule also applies the plan of BraxChampionsPamiec (GetVersion stays: a new one, or a rule of
     # its own, would import every image of the project again)
@@ -1134,6 +1162,9 @@ def deadline(stage):
     # A full baseline + zip data files must fit alongside the editor image.
     available=shutil.disk_usage(PROJECT).free//(1024**3)
     floor={'import':48,'city':40,'data':38,'android':32}.get(stage,26)
+    # called again between two Unity runs: the editor image (~15 GiB of the floor) is on the disk already
+    if os.environ.get('MM_OBRAZ_NA_DYSKU')=='1':
+        floor-=15
     print('BRAX_MM_DISK',stage,'free_GiB',available,'floor_GiB',floor,flush=True)
     require(available>=floor,'insufficient free space for '+stage)
     if stage == 'city':

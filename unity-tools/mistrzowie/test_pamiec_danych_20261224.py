@@ -2,9 +2,11 @@
 FIXES_PHONE). Read as text; that Unity compiles them is proven only by the build."""
 import re
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
+import yaml
 from contextlib import redirect_stdout
 from io import StringIO
 from pathlib import Path
@@ -23,23 +25,57 @@ def listed(name):
     return set(re.findall(r'"([^"]+)"', re.search(name + r'[^{;]*\{([^}]*)\}', STEP)[1]))
 
 
+def projekt_maszyny(projekt):
+    """the files the data stage changes, as the saved project holds them: ci_czesc2.patch and ci_stages_editor.py are in"""
+    import ci_stages_editor
+    for name in {p for p, _, _ in m.FIXES_DATA + m.FIXES_PHONE}:
+        (projekt / name).parent.mkdir(parents=True, exist_ok=True)
+        shutil.copyfile(CITY / name, projekt / name)
+    folder = (projekt / m.CITY_EDITOR).parent
+    with tempfile.TemporaryDirectory() as d:
+        git = Path(d)
+        patch = (HERE / 'ci_czesc2.patch').read_text(encoding='utf-8')
+        for name in set(re.findall(r'^\+\+\+ b/(\S+)', patch, re.M)):
+            (git / name).parent.mkdir(parents=True, exist_ok=True)
+            shutil.copyfile(ROOT / name, git / name)
+        subprocess.run(['git', 'init', '-q', d], check=True)
+        subprocess.run(['git', 'apply', str(HERE / 'ci_czesc2.patch')], cwd=d, check=True)
+        editor = git / 'unity-city' / Path(m.CITY_EDITOR).parent
+        for name in ('BraxChampionsPostep.cs',):
+            if not (editor / name).exists():
+                shutil.copyfile(CITY / Path(m.CITY_EDITOR).parent / name, editor / name)
+        ci_stages_editor.patch(editor)
+        shutil.copyfile(editor / 'BraxChampionsBuild.cs', folder / 'BraxChampionsBuild.cs')
+
+
 class DataStage(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
         tmp = tempfile.TemporaryDirectory()
         cls.addClassCleanup(tmp.cleanup)
         cls.p = Path(tmp.name)
-        for name in {p for p, _, _ in m.FIXES_DATA + m.FIXES_PHONE}:
-            (cls.p / name).parent.mkdir(parents=True, exist_ok=True)
-            shutil.copyfile(CITY / name, cls.p / name)
+        projekt_maszyny(cls.p)
         with redirect_stdout(StringIO()):
             m.collect(cls.p, 'data', install=True)
         cls.text = lambda self, name: (self.p / name).read_text(encoding='utf-8-sig')
 
-    def test_the_step_runs_on_the_split_world_before_the_packing(self):
+    def test_checks_memory_step_and_packing_each_start_unity_anew(self):
+        # #144: in one process, 19 GB before the memory step began; the machine was lost with its log
         s = self.text(m.CITY_EDITOR)
-        self.assertLess(s.index('var areaScenes=BraxChampionsPodzial.Sceny();'), s.index('BraxChampionsPamiec.Przygotuj('))
-        self.assertLess(s.index('BraxChampionsPamiec.Przygotuj('), s.index('BraxContentBuild.Baseline("mistrzowie"'))
+        pakuj, sprawdz, kontrola = s.index('Contains("-braxPakuj")'), s.index('VerifyGeneratedPbr(true);'), s.index('Contains("-braxKontrola")')
+        self.assertLess(pakuj, sprawdz)
+        self.assertLess(sprawdz, kontrola)
+        self.assertIn('!BraxChampionsPamiec.Gotowe', s[pakuj:sprawdz])
+        self.assertNotIn('Przygotuj(', s)
+        steps = yaml.safe_load((ROOT / '.github/workflows/mistrzowie-apk.yml').read_text(encoding='utf-8'))['jobs']['mm-data']['steps']
+        unity = [x for x in steps if 'game-ci' in str(x.get('uses'))]
+        self.assertEqual([x['with']['buildMethod'].split('.')[-1] for x in unity], ['BuildAndroid', 'KrokSceny', 'KrokObrazy', 'BuildAndroid'])
+        self.assertTrue(unity[0]['with']['customParameters'].endswith('-braxKontrola'))
+        self.assertTrue(unity[3]['with']['customParameters'].endswith('-braxPakuj'))
+        for before, step in zip(['kontrola', 'pamiec_sceny'], unity[1:3]):
+            self.assertIn("steps.%s.outcome == 'success'" % before, step['if'])
+        for method in ('KrokSceny', 'KrokObrazy'):
+            self.assertIn('public static void %s() => Uruchom(' % method, STEP)
         self.assertEqual((self.p / m.MEMORY_EDITOR).read_bytes(), m.MEMORY_SOURCE.read_bytes())
         self.assertRegex((self.p / (m.MEMORY_EDITOR.as_posix() + '.meta')).read_text(), r'guid: [0-9a-f]{32}\n')
 
@@ -64,6 +100,21 @@ class DataStage(unittest.TestCase):
         o = self.text(m.MM / 'BraxChampionsObszary.cs')
         self.assertIn('"getMemoryInfo"', o)
         self.assertLess(o.index('WolneSystemuMb() < ZapasSystemuMb)'), o.index('if (pelno)\n'))
+
+
+class Machine(unittest.TestCase):
+    """The machine survives a full memory, and its log is kept outside it."""
+    def test_guard(self):
+        guard = (HERE / 'ci_straznik.sh').read_text(encoding='utf-8')
+        subprocess.run(['bash', '-n', str(HERE / 'ci_straznik.sh')], check=True)
+        self.assertIn('docker update --memory "$ram" --memory-swap -1', guard)
+        self.assertIn("grep -aE '^BRAX_(PAMIEC|RES)|^(Opening|Loaded) scene'", guard)      # never Unity's whole log (licence)
+        steps = yaml.safe_load((ROOT / '.github/workflows/mistrzowie-apk.yml').read_text(encoding='utf-8'))['jobs']['mm-data']['steps']
+        names = [x.get('name', '') for x in steps]
+        self.assertLess(names.index('Dodatkowa pamięć wymiany i strażnik maszyny'), names.index('Unity · kontrola świata'))
+        back = next(x for x in steps if x.get('id') == 'termin_pakowania')
+        self.assertEqual(back['env']['MM_OBRAZ_NA_DYSKU'], '1')
+        self.assertIn('sudo swapoff "$path" && sudo rm -- "$path"', back['run'])
 
 
 class Names(unittest.TestCase):
