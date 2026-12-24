@@ -25,4 +25,27 @@ public sealed class BraxChampionsSwiatlo : MonoBehaviour
     }
 
     void OnDisable() { Shader.SetGlobalVector(Id, Vector4.zero); }
+
+    // 24.12.2026 (właściciel, zdjęcie z #147: całe miasto białe): PanoramaV2.glb przyniosła osiem lamp z Blendera (1176–4273 kandeli),
+    // a lampa bez wpisanego zasięgu dostaje przy wczytaniu modelu 100 000 m. Latarnia uliczna gry ma 2,6, więc każda z ośmiu oświetlała
+    // całe miasto ponad tysiąc razy za mocno. Lampy zostają na swoich miejscach, z mocą i zasięgiem zwykłych lamp gry.
+    // Start działa po wczytaniu całej sceny, przed jej pierwszym narysowaniem.
+    void Start() { if (Application.isPlaying) Lampy(); }
+
+    const float NajwyzszaMoc = 8f, NajdluzszyZasieg = 120f;
+    static readonly (string nazwa, float moc, float zasieg)[] LampyModeli =
+        { ("Kaskada", 2.2f, 14f), ("Wnętrze Sky Lounge", 1.8f, 12f), ("Taras huśtawek", 1.6f, 12f) };
+
+    static void Lampy()
+    {
+        int ile = 0;
+        foreach (var l in FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None))
+        {
+            if (l.type == LightType.Directional || l.intensity <= NajwyzszaMoc && l.range <= NajdluzszyZasieg) continue;
+            float moc = 2f, zasieg = 14f;
+            foreach (var w in LampyModeli) if (l.name.StartsWith(w.nazwa, System.StringComparison.Ordinal)) { moc = w.moc; zasieg = w.zasieg; break; }
+            l.intensity = moc; l.range = zasieg; l.renderMode = LightRenderMode.ForceVertex; l.shadows = LightShadows.None; ile++;
+        }
+        Debug.Log("MISTRZOWIE_SWIATLO lampy z modeli za mocne na całe miasto, poprawione: " + ile);
+    }
 }
