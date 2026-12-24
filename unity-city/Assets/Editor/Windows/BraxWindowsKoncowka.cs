@@ -27,7 +27,7 @@ public static class BraxWindowsKoncowka
     public static void Uruchom()
     {
         File.WriteAllText("mistrzowie.source-commit", "proba-koncowki\n"); File.WriteAllText(BraxWindowsBuild.Gotowe, "proba-koncowki\n");
-        Debug.Log("BRAX_KONCOWKA przy pakowaniu: " + Formaty(Directory.GetFiles(Auta, "*.glb").Select(p => p.Replace('\\', '/')).ToArray())); BraxWindowsBuild.Buduj();
+        Debug.Log("BRAX_KONCOWKA przy pakowaniu: " + Formaty(Directory.GetFiles(Auta, "*.glb").Select(p => p.Replace('\\', '/')).ToArray())); BraxWindowsObrazy.BezPaczek = true; BraxWindowsBuild.Buduj();
         var po = AssetDatabase.FindAssets("t:Texture2D", new[] { BraxWindowsFormaty.Kat }).Select(AssetDatabase.GUIDToAssetPath).Select(AssetDatabase.LoadAssetAtPath<Texture2D>).Where(t => t).ToArray();
         Debug.Log("BRAX_KONCOWKA obrazów PC " + po.Length + ": " + string.Join(", ", po.GroupBy(t => t.format + (t.isDataSRGB ? " kolor" : " dane")).Select(g => g.Key + " " + g.Count()))); if (po.Length < 40) throw new InvalidDataException("Próba: podmienionych obrazów " + po.Length); Debug.Log("BRAX_KONCOWKA_GOTOWE");
     }

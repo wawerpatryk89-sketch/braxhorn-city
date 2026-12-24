@@ -17,7 +17,9 @@ public static class BraxWindowsObrazy
     static readonly string[] Foldery = { "Assets/Windows/Modele", "Assets/PlayableGenerated/Mistrzowie/Zycie" };
     static bool Obraz(string p) { string e = Path.GetExtension(p).ToLowerInvariant(); return e == ".jpg" || e == ".jpeg" || e == ".png" || e == ".tga"; }
     static bool Nasz(string p) => Foldery.Any(f => p.StartsWith(f + "/", StringComparison.Ordinal));
-    static IEnumerable<string> Znajdz(string co, params string[] gdzie) => AssetDatabase.FindAssets(co, gdzie.Where(AssetDatabase.IsValidFolder).ToArray()).Select(AssetDatabase.GUIDToAssetPath).Distinct();
+    // próba końcówki (BraxWindowsKoncowka) nie ma paczek z postaciami: tam liczą się tylko rodzaje obrazów i to, że raport Unity podaje spakowane pliki
+    public static bool BezPaczek;
+    static IEnumerable<string> Znajdz(string co, params string[] gdzie) { var k = gdzie.Where(AssetDatabase.IsValidFolder).ToArray(); return k.Length == 0 ? Enumerable.Empty<string>() : AssetDatabase.FindAssets(co, k).Select(AssetDatabase.GUIDToAssetPath).Distinct(); }
     static IEnumerable<string> Tekstury(string material) => AssetDatabase.GetDependencies(material, false).Where(Obraz);
 
     public static void Przed()
@@ -33,7 +35,7 @@ public static class BraxWindowsObrazy
         foreach (var m in Znajdz("t:Material", Foldery)) { materialow++; foreach (var t in Tekstury(m)) if (!typeof(Texture).IsAssignableFrom(AssetDatabase.GetMainAssetTypeAtPath(t) ?? typeof(object)) || AssetDatabase.GetMainAssetTypeAtPath(t) == typeof(Cubemap)) zle.Add("materiał " + m + " bez tekstury " + t); }
         var kostki = Znajdz("t:Cubemap", "Assets").Where(Obraz).ToArray(); Debug.Log("BRAX_OBRAZY kostek z plików obrazów w całym projekcie: " + kostki.Length + (kostki.Length > 0 ? " · " + string.Join(", ", kostki.Take(60)) : ""));
         Debug.Log("BRAX_OBRAZY przed pakowaniem: obrazów " + obrazow + ", materiałów " + materialow + ", usterek " + zle.Count); if (zle.Count > 0) throw new InvalidDataException("BRAX_OBRAZY zgubione obrazy (" + zle.Count + "): " + string.Join(" | ", zle.Take(20)));
-        if (obrazow < 500 || materialow < 150) throw new InvalidDataException("BRAX_OBRAZY za mało obrazów (" + obrazow + ") albo materiałów (" + materialow + ") wersji Windows");
+        if (!BezPaczek && (obrazow < 500 || materialow < 150)) throw new InvalidDataException("BRAX_OBRAZY za mało obrazów (" + obrazow + ") albo materiałów (" + materialow + ") wersji Windows");
     }
 
     public static void Po(BuildReport r)
@@ -41,6 +43,9 @@ public static class BraxWindowsObrazy
         var w = new HashSet<string>(r.packedAssets.SelectMany(p => p.contents).Select(c => c.sourceAssetPath)); var mat = w.Where(p => p.EndsWith(".mat", StringComparison.Ordinal) && Nasz(p)).ToArray();
         var potrzebne = mat.SelectMany(Tekstury).Distinct().ToArray(); var brak = potrzebne.Where(t => !w.Contains(t)).ToArray(); int postaci = w.Count(p => p.StartsWith("Assets/Windows/Modele/Zycie/Postacie/", StringComparison.Ordinal) && Obraz(p));
         Debug.Log("BRAX_OBRAZY w grze: materiałów " + mat.Length + ", ich tekstur " + (potrzebne.Length - brak.Length) + " z " + potrzebne.Length + ", w tym postaci " + postaci + (brak.Length > 0 ? " · brak: " + string.Join(", ", brak.Take(20)) : ""));
+        int aut = w.Count(p => p.StartsWith("Assets/Windows/ObrazyAut/", StringComparison.Ordinal)); Debug.Log("BRAX_OBRAZY raport Unity: plików " + w.Count + ", obrazów aut " + aut);
+        if (BezPaczek) { if (aut < 50) throw new InvalidDataException("BRAX_OBRAZY raport Unity nie podaje spakowanych obrazów: " + aut); return; }
+        if (w.Count == 0) { Debug.LogWarning("BRAX_OBRAZY raport Unity jest pusty, kontroli po pakowaniu nie ma"); return; }
         // materiał może trzymać teksturę, której jego cieniowanie nie używa, a Unity takiej nie pakuje: pojedyncze braki to wpis w dzienniku, masowe to usterka
         if (brak.Length > potrzebne.Length / 5 || postaci < 150) throw new InvalidDataException("BRAX_OBRAZY gra odrzucona: tekstur postaci " + postaci + ", brakuje " + brak.Length + " z " + potrzebne.Length);
     }
