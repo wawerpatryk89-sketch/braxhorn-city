@@ -72,6 +72,8 @@ class Names(unittest.TestCase):
         self.assertEqual(m.index_name('android'), 'android-r2.json')
         self.assertEqual(m.index_name('world'), 'world.json')           # the saved world is used as it is
         self.assertEqual(tylko.DANE, m.index_name('data'))
+        workflow = (ROOT / '.github/workflows/mistrzowie-apk.yml').read_text(encoding='utf-8')
+        self.assertIn("{'data': '-%s', 'android': '-%s'}" % (m.WERSJA_DANYCH['data'], m.WERSJA_DANYCH['android']), workflow)
 
 
 class ReadableMeshes(unittest.TestCase):
