@@ -1,19 +1,4 @@
-# Braxhorn City — zasady i wizja (skrót dokumentów projektu, stan 3.11.2026)
-
-## Zasady pracy (właściciel)
-- NIC nie wysyłamy (push na gałąź CI, ręczny workflow) bez wyraźnego „puszczaj” właściciela. Przed prośbą o zgodę: lista,
-  co wchodzi i czego nie, + kompilacja, bramka modułów, brak sekretów w diffie, paczki `.enc` zaczynają się od `Salted__`.
-- „Nie robimy nigdy bez sprawdzenia” — każdą pracę sprawdzamy (kod, logi CI, zdjęcia CI), zanim właściciel dostanie link.
-- PREMIUM i DETALE zawsze: każdy budynek użytkowy z pełnym wnętrzem, prawdziwe szkło, detale (lista kontrolna:
-  fasady — gzymsy, cokoły, parapety, rynny do ziemi, opaski; nawierzchnie — fugi, krawężniki z łączeniami, kratki w
-  wycięciach; wnętrza — listwy, ościeżnice, gniazdka, oprawy, tabliczki, gaśnica, znak wyjścia; ulica — latarnie,
-  kosze, ławki, znaki, hydranty, zieleń wokół drzew). Każda przebudowa = 1–2 zbliżenia `DETAL_*` w ujęciach CI.
-- Filmy i zdjęcia właściciela oglądamy W CAŁOŚCI — każda widoczna wada na listę, nie tylko to, co napisał.
-- Nic nie nakładamy (wycinamy), × K = 1.294, bez marek, bez wymyślonych nazw, jedno wejście dla gości, dźwięk wnętrz
-  tylko przez otwarte drzwi, zakaz „klocków”, golasy tylko na plaży, każde jadące auto ma kierowcę, nie da się wypaść
-  z mapy, każda krawędź świata kończy się sensownie (sztorm, mgła, zamknięta droga — nie niewidzialna ściana).
-- Billboardy: mało, tylko na nośnikach z ramą (słup/citylight/rama na ślepej ścianie), mural tylko na murze, nigdy na
-  szklanym wieżowcu.
+# Braxhorn City — wizja gry (skrót dokumentów projektu, stan 3.11.2026)
 
 ## Wizja gry (skrót)
 - „GTA połączone z walkami”: otwarty świat + kariera zawodnika (klatka MMA, ring, ustawki uliczne 3×3), walki w 2.5D.

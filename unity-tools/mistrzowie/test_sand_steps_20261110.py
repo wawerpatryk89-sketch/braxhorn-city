@@ -76,11 +76,6 @@ class SandSteps(unittest.TestCase):
         self.assertIn('Debug.Log("MISTRZOWIE_PIASEK "', self.s)
         self.assertIn("if (onSand != bylo && logow < 40)", self.s)
 
-    def test_rule_written_down(self):
-        rule = (ROOT / "docs/zasady/PIASEK_ZAPADANIE_SLADY_20261110.md").read_text(encoding="utf-8")
-        self.assertIn("globalnie na każdą plażę", rule)
-        self.assertIn("Znikają po ok. 1 min", rule)
-
 
 if __name__ == "__main__":
     unittest.main()

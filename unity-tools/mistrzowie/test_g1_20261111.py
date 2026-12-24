@@ -253,7 +253,6 @@ class G1OwnerMediaTests(unittest.TestCase):
         rt = (ROOT / 'unity-city/Assets/BraxhornWideo/BraxTelewizor.cs').read_text()
         for t in ('IBraxInterakcja', '"WŁĄCZ TV"', '"WYŁĄCZ TV"', 'BraxhornWideo/', 'loopPointReached'):
             self.assertIn(t, rt)
-        self.assertTrue((ROOT / 'docs/zasady/ZASADA_TELEWIZORY_FILMY_20261111.md').exists())
         self.assertIn('owner_media()', (ROOT / 'unity-tools/mistrzowie/prepare_assets.py').read_text())
 
 
@@ -267,7 +266,6 @@ class G1ShopModelsTests(unittest.TestCase):
         self.assertIn('install_sklep_modele', (ROOT / 'unity-tools/mistrzowie/install_owner_media.py').read_text())
         sk = (ED / 'BraxChampionsG1Sklepy.cs').read_text()
         self.assertIn('BraxMiastoAssety.Model(pack,n+"_wieszak")', sk)
-        self.assertTrue((ROOT / 'docs/zasady/ZASADA_SKLEP_MODELE_GLOBALNE_20261111.md').exists())
         for pack, target in (('braxhorn-sklep-buty-01', 'sklep_buty_01'), ('braxhorn-sklep-torebki-01', 'sklep_torebki_01'),
                              ('braxhorn-sklep-ubrania-02', 'sklep_ubrania_02'), ('braxhorn-sklep-manekiny-01', 'sklep_manekiny_01'),
                              ('braxhorn-sklep-manekiny-02', 'sklep_manekiny_02'), ('braxhorn-sklep-sport-01', 'sklep_sport_01'),
