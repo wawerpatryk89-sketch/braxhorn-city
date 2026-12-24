@@ -12,7 +12,7 @@ public sealed class GaleriaSwiatlo : MonoBehaviour
     public Light[] lampy = new Light[0]; public float[] moc = new float[0]; public ReflectionProbe[] sondy = new ReflectionProbe[0];
     public Vector3 wnetrzeMin, wnetrzeMax; public Volume obraz;
     public UniversalRenderPipelineAsset niska, wysoka;                 // dwa zestawy URP; wybór trybu jak w grze: MENU -> USTAWIENIA -> GRAFIKA
-    public float stale = .8f, silaLamp = 1f, odbicia = 1f, slonce = 1f;
+    public float stale = 1f, silaLamp = 2.2f, odbicia = 1f, slonce = 1f;
     [System.NonSerialized] public int ile = 24; [System.NonSerialized] public bool gotowe; [System.NonSerialized] public int zrobioneSondy;
     int tryb = -1; float jasnosc, nastepne; int[] kolejnosc; float[] cel; ColorAdjustments barwy; Transform kamera;
     static readonly int Min = Shader.PropertyToID("_BraxWnetrzeMin"), Max = Shader.PropertyToID("_BraxWnetrzeMax"), Sila = Shader.PropertyToID("_BraxSila");

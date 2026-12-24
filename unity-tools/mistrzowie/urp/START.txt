@@ -2,3 +2,4 @@ Próba 1 · 24.12.2026 15:43 · właściciel: „Tak”
 Próba 2 · 24.12.2026 21:30 · właściciel: „tą galerię masz puścić 1 do 1” (Droga Mleczna w ruchu, planety w kinie, kolory, filmy w kinie, lżejsze rysowanie)
 Próba 2, drugi start 22:03: pierwszy stanął na teście narzędzi (brak jednego pliku w pobranym zestawie), Unity nie ruszyło
 Próba 2, trzeci start 23:03: drugi stanął na zbyt ostrym sprawdzeniu cieni (moja kontrola, nie galeria); to polecenie właściciela z 21:30
+Próba 2, czwarty start 25.12 0:30: gotowe APK (nr 4) nie miało obrazu Drogi Mlecznej, sprawdzone przed wysłaniem; to polecenie właściciela z 24.12 21:30

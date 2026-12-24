@@ -12,7 +12,7 @@ def glsl(t):
 h = (SU / 'BraxSufitLED.shader').read_text(encoding='utf-8'); kos = glsl(h[h.index('// OBRAZ-KOSMOS (początek'):h.index('// OBRAZ-KOSMOS (koniec)')])
 kos = re.sub(r'(?<![\w.])(\d+)(?![\w.])', r'\1.', kos)          # liczby całkowite w wyrażeniach zmiennoprzecinkowych
 FS = '''#version 450
-uniform sampler2D _Droga,_Niebo,_Gwiazdy,_Maski; uniform float czas, _Kafel, tryb; uniform vec4 _Slonce; uniform vec3 oko; uniform mat3 K; uniform vec2 roz; out vec4 wy;
+uniform sampler2D _Niebo,_Gwiazdy,_Maski; uniform float czas, _Kafel, tryb; uniform vec4 _Slonce; uniform vec3 oko; uniform mat3 K; uniform vec2 roz; out vec4 wy;
 float sat(float x){return clamp(x,0.,1.);} vec3 sat(vec3 x){return clamp(x,0.,1.);} vec4 lod4(sampler2D s, vec4 u){return textureLod(s,u.xy,u.w);}
 ''' + kos + '''
 vec3 krz(vec3 x){const float a=.2,b=.29,c=.24,d=.272,e=.02,f=.3; return ((x*(a*x+c*b)+d*e)/(x*(a*x+b)+d*f))-e/f;}
@@ -33,7 +33,7 @@ def kadr(ctx, pr, fbo, tryb, t, W, H, oko, cel):
     u('czas', float(t)); u('tryb', 0. if tryb == 'atrium' else 1.); u('_Kafel', 32.); u('_Slonce', (0., 0., -65.9, 40.) if tryb == 'kino' else (-7., 19., 0., 0.)); u('oko', tuple(oko)); u('K', tuple(M.T.ravel())); u('roz', (float(W), float(H))); fbo.use(); VAO.render(moderngl.TRIANGLES); return np.frombuffer(fbo.read(components=3, alignment=1), np.uint8).reshape(H, W, 3)[::-1]
 if __name__ == '__main__':
     tryb, co = sys.argv[1], sys.argv[2]; W, H = (1280, 720); ctx = moderngl.create_standalone_context(backend='egl'); pr = ctx.program(vertex_shader='#version 450\nin vec2 p; void main(){gl_Position=vec4(p,0.,1.);}', fragment_shader=FS); VAO = ctx.vertex_array(pr, [(ctx.buffer(np.array([-1, -1, 3, -1, -1, 3], 'f4')), '2f', 'p')]); fbo = ctx.framebuffer([ctx.texture((W, H), 4)])
-    for i, (n, f) in enumerate((('_Droga', 'g1_sufit_droga.png'), ('_Niebo', 'g1_sufit_kosmos.jpg'), ('_Gwiazdy', 'g1_sufit_gwiazdy.jpg'), ('_Maski', 'g1_sufit_maski.jpg'))):
+    for i, (n, f) in enumerate((('_Niebo', 'g1_sufit_kosmos.jpg' if tryb == 'kino' else 'g1_sufit_galaktyka.jpg'), ('_Gwiazdy', 'g1_sufit_gwiazdy.jpg'), ('_Maski', 'g1_sufit_maski.jpg'))):
         a = np.asarray(Image.open(OBR / f if (OBR / f).exists() else SU / f).convert('RGB'))[::-1]; a = a if n == '_Maski' else np.where(a / 255. <= .04045, a / 255. / 12.92, ((a / 255. + .055) / 1.055) ** 2.4)
         t = ctx.texture((a.shape[1], a.shape[0]), 3, (a.astype(np.float32) / (255. if n == '_Maski' else 1.)).astype('f2').tobytes(), dtype='f2'); t.build_mipmaps(); t.repeat_x = t.repeat_y = True; t.filter = (moderngl.LINEAR_MIPMAP_LINEAR, moderngl.LINEAR); t.anisotropy = 8.; t.use(i)
         if n in pr: pr[n].value = i

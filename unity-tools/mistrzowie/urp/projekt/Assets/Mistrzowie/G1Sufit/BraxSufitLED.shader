@@ -10,8 +10,7 @@ Shader "Braxhorn/SufitLED"
 {
     Properties
     {
-        _Droga("Panorama Drogi Mlecznej (bezszwowa, pas wzdłuż osi U)", 2D) = "black" {}
-        _Niebo("Obraz nieba (bezszwowy)", 2D) = "black" {}
+        _Niebo("Panorama Drogi Mlecznej (bezszwowa, pas wzdłuż osi U), w kinie obraz kosmosu", 2D) = "black" {}
         _Gwiazdy("Gwiazdy na czarnym", 2D) = "black" {}
         _Maski("R siatka światła, G chmury, B cień chmur", 2D) = "black" {}
         _Ryby("R kształt, G światło: manta, rekin, żółw, ławica", 2D) = "black" {}
@@ -33,7 +32,7 @@ Shader "Braxhorn/SufitLED"
             #pragma fragment frag
             #pragma multi_compile_fog
             #include "UnityCG.cginc"
-            sampler2D _Droga, _Niebo, _Gwiazdy, _Maski, _Ryby;
+            sampler2D _Niebo, _Gwiazdy, _Maski, _Ryby;
             float _Kafel, _Scena, _Moc, _Zwierzat, _Szklo; float4 _Slonce;
             struct appdata { float4 vertex:POSITION; float3 normal:NORMAL; float2 uv:TEXCOORD0; };
             struct v2f { float4 pos:SV_POSITION; float2 uv:TEXCOORD0; float3 wp:TEXCOORD1; float3 n:TEXCOORD2; UNITY_FOG_COORDS(3) };
@@ -88,7 +87,7 @@ Shader "Braxhorn/SufitLED"
             }
             float3 Kosmos(float2 p, float2 k, float t)
             {
-                float2 q = p + k * 1.8; float3 c = tex2D(_Droga, float2((q.y + t * .75) / 54, q.x / 27 + .5 + .015 * sin(t * .06))).rgb;
+                float2 q = p + k * 1.8; float3 c = tex2D(_Niebo, float2((q.y + t * .75) / 54, q.x / 27 + .5 + .015 * sin(t * .06))).rgb;
                 c *= .62 + 1.25 * c;                                                                 // jasne części pasa świecą, tło zostaje ciemne
                 return c + Migotanie(p, k, t, .8) + Spadajaca(p + k * 1.5, t);
             }

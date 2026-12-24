@@ -130,7 +130,10 @@ half4 Obraz(Dalej i, FRONT_FACE_TYPE przod : FRONT_FACE_SEMANTIC) : SV_Target
     brdf.specular = lerp(brdf.specular, half3(_GlassF0.rgb), szyba);
 
     half wnetrze = BraxWnetrze(i.positionWS);
-    half3 stale = lerp(_GroundColor.rgb, _SkyColor.rgb, n.y * .5h + .5h) * (_AmbientIntensity * lerp(1, _BraxSila.x, wnetrze));
+    // na dworze niebo i ziemia, w środku białe światło odbite od podłóg i ścian (sufity jaśniejsze niż pod niebem); .65 to zwykłe _AmbientIntensity materiałów
+    half3 naDworze = lerp(_GroundColor.rgb, _SkyColor.rgb, n.y * .5h + .5h) * _AmbientIntensity;
+    half3 wSrodku = lerp(half3(.50h, .475h, .445h), half3(.40h, .395h, .385h), n.y * .5h + .5h) * (_AmbientIntensity * 1.54h * _BraxSila.x);
+    half3 stale = lerp(naDworze, wSrodku, wnetrze);
     half3 suma = brdf.diffuse * stale * zakamarek;
     Light slonce = BraxSlonce(i.positionWS, wnetrze);
     slonce.shadowAttenuation *= saturate(i.baked.x);
