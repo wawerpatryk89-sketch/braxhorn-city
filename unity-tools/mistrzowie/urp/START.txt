@@ -1,2 +1,3 @@
 Próba 1 · 24.12.2026 15:43 · właściciel: „Tak”
 Próba 2 · 24.12.2026 21:30 · właściciel: „tą galerię masz puścić 1 do 1” (Droga Mleczna w ruchu, planety w kinie, kolory, filmy w kinie, lżejsze rysowanie)
+Próba 2, drugi start 22:03: pierwszy stanął na teście narzędzi (brak jednego pliku w pobranym zestawie), Unity nie ruszyło
