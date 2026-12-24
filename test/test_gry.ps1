@@ -29,6 +29,8 @@ function Start_($p, [string]$log) { if (-not (Czekaj $log 'BRAXHORN_START ekran 
 
 # 1. pobranie dokładnie tak, jak zrobi to gracz
 $t0 = Get-Date; $env:USERPROFILE = $dom
+# wydanie może się jeszcze budować: .bat trafia do niego na samym końcu
+while (((Get-Date) - $t0).TotalMinutes -lt 85) { curl.exe -sIL --fail -o NUL "https://github.com/$Repo/releases/download/$Tag/POBIERZ_GRE.bat"; if (-not $LASTEXITCODE) { break }; Start-Sleep 45 }; Write-Host "BRAX_TEST wydanie $Tag jest po $([math]::Round(((Get-Date)-$t0).TotalMinutes)) min"; $t0 = Get-Date
 curl.exe -sL --fail --retry 5 -o "$dom\POBIERZ_GRE.bat" "https://github.com/$Repo/releases/download/$Tag/POBIERZ_GRE.bat"; if ($LASTEXITCODE) { Write-Host "BRAX_TEST brak pliku do pobrania w $Tag"; exit 1 }
 cmd /c "`"$dom\POBIERZ_GRE.bat`" < nul"; Write-Host "BRAX_TEST pobieranie i rozpakowanie: kod $LASTEXITCODE, minut $([math]::Round(((Get-Date)-$t0).TotalMinutes))"
 Start-Sleep 5; Get-Process 'Miasto Mistrzow' -ErrorAction SilentlyContinue | Stop-Process -Force; Start-Sleep 5
@@ -52,7 +54,7 @@ if (-not (Test-Path "$m\BraxAparat.dll")) { Write-Host 'BRAX_TEST aparat się ni
 $j = Get-Content "$dane\ScriptingAssemblies.json" -Raw | ConvertFrom-Json; $j.names += 'BraxAparat.dll'; $j.types += 16; [IO.File]::WriteAllText("$dane\ScriptingAssemblies.json", ($j | ConvertTo-Json -Depth 5 -Compress))
 $j = Get-Content "$dane\RuntimeInitializeOnLoads.json" -Raw | ConvertFrom-Json; $j.root += [pscustomobject]@{ assemblyName = 'BraxAparat'; nameSpace = ''; className = 'BraxAparat'; methodName = 'Wlacz'; loadTypes = 0; isUnityClass = $false }; [IO.File]::WriteAllText("$dane\RuntimeInitializeOnLoads.json", ($j | ConvertTo-Json -Depth 5 -Compress))
 $env:BRAX_APARAT_DIR = "$rap\miejsca"; New-Item -ItemType Directory -Force $env:BRAX_APARAT_DIR | Out-Null; $log2 = "$rap\aparat.log"; $p = Wlacz $log2 @(); $s = Get-Date; $wys = Get-Date
-while (-not $p.HasExited -and ((Get-Date) - $s).TotalMinutes -lt 85 -and -not (Test-Path "$($env:BRAX_APARAT_DIR)\koniec.txt")) {
+while (-not $p.HasExited -and ((Get-Date) - $s).TotalMinutes -lt 45 -and -not (Test-Path "$($env:BRAX_APARAT_DIR)\koniec.txt")) {
     Start-Sleep 30; Okno $p; if (((Get-Date) - $wys).TotalMinutes -ge 2.5) { $wys = Get-Date; Write-Host "BRAX_TEST aparat: plików $(@(Get-ChildItem $env:BRAX_APARAT_DIR).Count), $(Pamiec $p)"; (Dziennik $log2) -split "`n" | Where-Object { $_ -match '^BRAX_APARAT' } | Select-Object -Last 3 | ForEach-Object { Write-Host $_.Trim() }; Wyslij 'miejsca' }
 }
 Start-Sleep 5; if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit(20000) | Out-Null }; (Dziennik $log2) -split "`n" | Where-Object { $_ -match '^BRAX_APARAT (zdj|BŁ|bez|miasto|KONIEC)' } | ForEach-Object { Write-Host $_.Trim() }; Bledy $log2 'aparat'; Wyslij 'miejsca'

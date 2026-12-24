@@ -4,7 +4,7 @@ using System; using System.Collections.Generic; using System.IO; using System.Li
 public static class BraxAparat
 {
     const float K = 2.33f / 1.8f; static string kat; static float t0 = -1f, faza0; static int etap, nr, klatek; static BraxGymPlayer g; static Camera cam; static readonly List<Zdj> lista = new List<Zdj>(); static bool wlaczony; static float ostatni;
-    sealed class Zdj { public string n; public Vector3 gracz; public Func<(Vector3, Vector3)?> kadr; public bool interfejs; public float yaw; }
+    sealed class Zdj { public string n; public Vector3 gracz; public Func<(Vector3, Vector3)?> kadr; public bool interfejs, wysoka; public float yaw; }
     static Vector3 M(float x, float y, float z) => new Vector3(x, y, z) * K;
     static void L(string s) { Debug.Log("BRAX_APARAT " + s); }
 
@@ -17,11 +17,11 @@ public static class BraxAparat
 
     internal static void Klatka() { try { Krok(); } catch (Exception e) { L("BŁĄD etap " + etap + " zdjęcie " + nr + ": " + e); if (etap == 3) Dalej(); else if (Time.realtimeSinceStartup > 1500f) Application.Quit(3); } }
 
-    // te same liczby co BraxWindowsLampy w następnej budowie: tu na żywo, żeby zobaczyć grę po poprawce, zanim się zbuduje
+    // lampa w kandelach w wydanej grze = usterka (BraxWindowsLampy ma ją poprawić przy pakowaniu)
     static int scen; static void Lampy()
     {
         if (SceneManager.sceneCount == scen) return; scen = SceneManager.sceneCount;
-        foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { if (l.type == LightType.Directional || l.intensity < 100f && l.range < 1000f) continue; string s = l.name; for (var q = l.transform.parent; q; q = q.parent) s = q.name + "/" + s; L("LAMPA OLBRZYM " + l.gameObject.scene.name + " " + s + " " + (l.transform.position / K).ToString("F0") + " moc " + l.intensity.ToString("F0")); l.intensity = Mathf.Clamp(l.intensity / 2000f, .5f, 1.6f); l.range = 9f * K; }
+        foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { if (l.type == LightType.Directional || l.intensity < 100f && l.range < 1000f) continue; string s = l.name; for (var q = l.transform.parent; q; q = q.parent) s = q.name + "/" + s; L("LAMPA OLBRZYM " + l.gameObject.scene.name + " " + s + " " + (l.transform.position / K).ToString("F0") + " moc " + l.intensity.ToString("F0")); }
     }
 
     static void Krok()
@@ -106,7 +106,7 @@ public static class BraxAparat
     static void Dalej()
     {
         g.enabled = true; Kamery(true); nr++; klatek = 0; faza0 = Time.realtimeSinceStartup; if (nr >= lista.Count) { etap = 9; L("KONIEC"); File.WriteAllText(Path.Combine(kat, "koniec.txt"), "ok"); Application.Quit(0); return; }
-        var z = lista[nr]; var p = z.gracz; if (Physics.Raycast(p + Vector3.up * 2.2f * K, Vector3.down, out var h, 12f * K, ~0, QueryTriggerInteraction.Ignore)) p = h.point + Vector3.up * .05f; g.TravelTo(p, z.yaw); etap = 2; L("miejsce " + z.n + " " + (p / K).ToString("F1"));
+        var z = lista[nr]; if (z.wysoka && BraxGrafika.Aktualny != BraxGrafika.Tryb.Wysoka) { BraxGrafika.Ustaw(BraxGrafika.Tryb.Wysoka); L("grafika WYSOKA"); } var p = z.gracz; if (Physics.Raycast(p + Vector3.up * 2.2f * K, Vector3.down, out var h, 12f * K, ~0, QueryTriggerInteraction.Ignore)) p = h.point + Vector3.up * .05f; g.TravelTo(p, z.yaw); etap = 2; L("miejsce " + z.n + " " + (p / K).ToString("F1"));
     }
 
     // cały ekran gracza (z napisami gry) czytany na końcu klatki
@@ -172,6 +172,9 @@ public static class BraxAparat
         var fi = M(1030f, .5f, 380f); D("20-fitness-z-zewnatrz", fi, Zewn(990f, 364f, 1070f, 397f, 10f)); D("21-fitness-z-drugiej-strony", fi, Zewn(990f, 364f, 1070f, 397f, 10f, 1)); D("22-fitness-srodek", fi, Wnetrze(992f, 365f, 1068f, 396f)); D("23-fitness-srodek-2", fi, Wnetrze(992f, 365f, 1068f, 396f, 1)); D("24-fitness-srodek-3", fi, Wnetrze(992f, 365f, 1068f, 396f, 2)); E("25-fitness-gra", fi, 90f);
         Vector3 R(float x, float y, float z) => M(862f + x, y + .2f, -104f + z); var re = R(-4f, .3f, -2f); D("30-marina-taras", re, Stale(R(-22f, 5f, -30f), R(2f, 3f, 0f))); D("31-marina-sala", re, Stale(R(-4.2f, 1.9f, -3.4f), R(-12f, 1.2f, .6f))); D("32-marina-sala-2", re, Wnetrze(840f, -110f, 884f, -96f)); D("33-marina-sala-3", re, Wnetrze(840f, -110f, 884f, -96f, 1)); D("34-marina-z-zewnatrz", re, Zewn(838f, -117f, 886f, -94f, 7f)); E("35-marina-gra", re, 90f);
         D("40-samolot", pr, () => { var s = UnityEngine.Object.FindAnyObjectByType<BraxSamolot>(); if (!s || !s.samolot) return null; var p = s.samolot.position; return (p + s.samolot.right * 26f * K * .6f - s.samolot.forward * 24f * K * .6f - Vector3.up * 9f * K * .6f, p - s.samolot.forward * 16f * K * .6f); });
+        // do kontroli wydania wystarczą po jednym z każdego miejsca; na końcu te same na WYSOKIEJ
+        var zostaje = new[] { "02", "10", "12", "25", "31", "40" }; lista.RemoveAll(q => !zostaje.Contains(q.n.Substring(0, 2))); int ile = lista.Count;
+        for (int i = 0; i < ile; i++) { var q = lista[i]; if (!q.n.StartsWith("40")) lista.Add(new Zdj { n = "9" + q.n + "-wysoka", gracz = q.gracz, kadr = q.kadr, interfejs = q.interfejs, yaw = q.yaw, wysoka = true }); }
     }
 }
 public sealed class BraxAparatKlatki : MonoBehaviour

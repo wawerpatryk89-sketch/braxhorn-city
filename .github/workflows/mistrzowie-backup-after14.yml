@@ -11,7 +11,7 @@ concurrency:
 jobs:
   test:
     runs-on: windows-2022
-    timeout-minutes: 150
+    timeout-minutes: 180
     steps:
     - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
       with:
@@ -20,4 +20,4 @@ jobs:
       shell: pwsh
       env:
         GH_TOKEN: ${{ github.token }}
-      run: ./test/test_gry.ps1 -Tag miasto-mistrzow-windows-20 -Repo $env:GITHUB_REPOSITORY -Nr 20
+      run: ./test/test_gry.ps1 -Tag miasto-mistrzow-windows-22 -Repo $env:GITHUB_REPOSITORY -Nr 22
