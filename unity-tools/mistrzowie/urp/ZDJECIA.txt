@@ -1,1 +1,2 @@
 Zdjęcia 1 · 24.12.2026 · właściciel: „Zrób zdjęcia tej galerii, pokaż, czy wygląda jak powinna”
+Zdjęcia 2 · 24.12.2026 · ponowienie: w małym projekcie nie ma modułu ScreenCapture, zdjęcie bierze teraz ReadPixels
