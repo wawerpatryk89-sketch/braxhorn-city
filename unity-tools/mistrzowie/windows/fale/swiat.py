@@ -41,6 +41,11 @@ def otwarte(x,z,t):
     for m in range(len(SW)):
         q=q+np.interp(z,ZT,TAB[m,:,1])*np.cos(np.interp(z,ZT,TAB[m,:,0])+TAB[m,0,2]*t+TAB[m,0,3]*x)
     y=q/SIG;return SIG*(np.exp(BETA*y)-np.exp(BETA*BETA/2))/BETA
+def grzbiet(e):
+    """0 u stóp fali, 1 na grzbiecie: piana zostaje przy grzbiecie, ściana fali jest czysta"""
+    import cv2
+    q=np.concatenate([e[:,-20:],e,e[:,:20]],1);k=np.ones((53,1),np.uint8);hi=cv2.GaussianBlur(cv2.dilate(q,k),(0,0),4.);lo=cv2.GaussianBlur(cv2.erode(q,k),(0,0),4.)
+    return np.clip((q-lo)/np.maximum(hi-lo,.10),0,1)[:,20:-20].astype(f32)
 class Swiat:
     def __init__(s,kr=120000):
         s.l=C.CDLL('./sim.so');s.t=0.;s.klatka=0
@@ -78,4 +83,4 @@ class Swiat:
         import cv2
         e=s.wy[...,0];q=np.concatenate([e[:,-40:],e,e[:,:40]],1);g=cv2.GaussianBlur(q,(0,0),sigmaX=3.2,sigmaY=4.4)[:,40:-40];g2=cv2.GaussianBlur(q,(0,0),sigmaX=6.,sigmaY=13.)[:,40:-40]
         w=np.clip((s.wy[...,3]-.06)/.34,0,1);w=w*w*(3-2*w);g=g+.45*(g-g2)
-        s.wy[...,0]=e+(np.maximum(g,bed)-e)*w;s.M[...,2]=s.wy[...,0]
+        s.wy[...,0]=e+(np.maximum(g,bed)-e)*w;s.M[...,2]=s.wy[...,0];s.M[...,0]=grzbiet(s.wy[...,0])

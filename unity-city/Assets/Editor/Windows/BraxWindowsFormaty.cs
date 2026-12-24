@@ -78,23 +78,19 @@ public static class BraxWindowsFormaty
         string nazwa = Regex.Replace(t.name, "_sampler\\d+$", ""); var o = m.obrazy.FirstOrDefault(x => x.nazwa == nazwa); if (o == null) { brak.Add(glb + " / " + t.name); return null; }
         string p = Kat + "/" + m.folder + "/" + o.plik; var nowy = AssetDatabase.LoadAssetAtPath<Texture2D>(p); if (!nowy)
         {
-            Directory.CreateDirectory(Path.GetDirectoryName(p)); File.Copy(Path.Combine("TeksturyKtx", m.folder, o.plik), p, true); AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport); nowy = AssetDatabase.LoadAssetAtPath<Texture2D>(p);
+            Directory.CreateDirectory(Path.GetDirectoryName(p)); File.Copy(Path.Combine("TeksturyKtx", m.folder, o.plik), p, true); AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport); Ustaw(p); nowy = AssetDatabase.LoadAssetAtPath<Texture2D>(p);
         }
         if (!nowy || nowy.width != t.width || nowy.height != t.height || Telefonu(nowy)) { brak.Add(glb + " / " + t.name + (nowy ? " " + nowy.width + "x" + nowy.height + " " + nowy.format + ", powinno " + t.width + "x" + t.height : " nie wczytany")); return null; }
         return nowy;
     }
-}
 
-public sealed class BraxWindowsFormatyImport : AssetPostprocessor
-{
-    public override int GetPostprocessOrder() => 2000;
-    public override uint GetVersion() => 1;
-    void OnPreprocessTexture()
+    // Ustawienia wprost na pliku, a nie przez AssetPostprocessor: przebieg 16 pokazał, że nowy procesor obrazów w projekcie każe Unity przerobić od nowa WSZYSTKIE obrazy miasta
+    static void Ustaw(string p)
     {
-        if (!assetPath.StartsWith(BraxWindowsFormaty.Kat + "/") || !(assetImporter is TextureImporter t)) return;
-        t.textureType = TextureImporterType.Default; t.textureShape = TextureImporterShape.Texture2D; t.sRGBTexture = !assetPath.Contains("__lin"); t.mipmapEnabled = true; t.streamingMipmaps = true; t.isReadable = false; t.anisoLevel = 8;
+        if (!(AssetImporter.GetAtPath(p) is TextureImporter t)) return;
+        t.textureType = TextureImporterType.Default; t.textureShape = TextureImporterShape.Texture2D; t.sRGBTexture = !p.Contains("__lin"); t.mipmapEnabled = true; t.streamingMipmaps = true; t.isReadable = false; t.anisoLevel = 8;
         t.npotScale = TextureImporterNPOTScale.None; t.alphaSource = TextureImporterAlphaSource.FromInput; t.alphaIsTransparency = false; t.wrapMode = TextureWrapMode.Repeat; t.filterMode = FilterMode.Trilinear; t.maxTextureSize = 4096; t.textureCompression = TextureImporterCompression.CompressedHQ;
-        var p = t.GetPlatformTextureSettings("Standalone"); p.name = "Standalone"; p.overridden = true; p.maxTextureSize = 4096; p.format = TextureImporterFormat.BC7; p.compressionQuality = (int)TextureCompressionQuality.Normal; t.SetPlatformTextureSettings(p);
+        var u = t.GetPlatformTextureSettings("Standalone"); u.name = "Standalone"; u.overridden = true; u.maxTextureSize = 4096; u.format = TextureImporterFormat.BC7; u.compressionQuality = (int)TextureCompressionQuality.Normal; t.SetPlatformTextureSettings(u); t.SaveAndReimport();
     }
 }
 

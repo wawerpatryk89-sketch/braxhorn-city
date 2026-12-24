@@ -21,6 +21,9 @@ cm = w.cm
 JEGO, NASZE = 'mistrzowie-etapy-' + SHA, 'mistrzowie-windows-' + SHA
 
 
+ZNANE_PROCESORY = {'BraxPusteZrodla', 'BraxWindowsTekstury'}      # te były przy montażu 2 (winmiasto2)
+
+
 class GitHub:
     """dwa wydania w pamięci; zapis poza naszym wydaniem = błąd"""
     def __init__(self):
@@ -204,6 +207,14 @@ class Reszta(unittest.TestCase):
                     unittest.mock.patch.dict('os.environ', GITHUB_REPOSITORY='a/b', GITHUB_RUN_NUMBER='0', GITHUB_STEP_SUMMARY=str(Path(d) / 's')):
                 cw.wydaj(pliki)
         self.assertEqual(poszlo, ['SUMY.txt', 'gra.part00', 'gra.part01', 'POBIERZ_GRE.bat'])
+
+    def test_zaden_nowy_procesor_importu(self):
+        """przebieg 16: nowa klasa AssetPostprocessor kazała Unity przerobić od nowa wszystkie obrazy zapisanego miasta (ponad godzina). Nowa tylko razem z nowym montażem"""
+        import re
+        k = set()
+        for f in (TU.parents[2] / 'unity-city/Assets/Editor/Windows').glob('*.cs'):
+            k |= set(re.findall(r'class\s+(\w+)\s*:\s*AssetPostprocessor', f.read_text(encoding='utf-8')))
+        self.assertEqual(k, ZNANE_PROCESORY)
 
     def test_proba_koncowki(self):
         """próba woła prawdziwą metodę budowy i prawdziwy skrypt pakowania, nie ich kopie"""

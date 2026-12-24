@@ -4,7 +4,7 @@ class Stan:pass
 def zapisz(w,n):
     w.wez();np.savez(n,wy=w.wy,F=w.F,D=w.D,M=w.M,kr=w.kr[:w.nk],t=w.t,waga=w.waga)
 def wczytaj(n):
-    q=np.load(n);o=Stan();o.__dict__.update({k:q[k] for k in q.files});o.t=float(o.t);o.waga=float(o.waga);o.nk=len(o.kr);o.wez=lambda:None;return o
+    q=np.load(n);o=Stan();o.__dict__.update({k:q[k] for k in q.files});o.t=float(o.t);o.waga=float(o.waga);o.M=o.M.copy();o.M[...,0]=grzbiet(o.wy[...,0]);o.nk=len(o.kr);o.wez=lambda:None;return o
 if __name__=='__main__':
     if sys.argv[1]=='stan':
         w=Swiat();t=time.time();czasy=[float(x) for x in sys.argv[2].split(',')]

@@ -22,17 +22,19 @@ vec2 pianaS(vec2 p){vec2 u=uvF(p);vec2 g=smoothstep(vec2(0.),vec2(.02),u)*smooth
 // zmarszczki: wysokosc, dwa nachylenia, wariancja nachylen
 vec4 zm(vec2 p,float gl,float lod){float a=smoothstep(.02,1.1,gl);a=.10+.90*a;a*=smoothstep(0.,.10,gl);
  vec4 z1=textureLod(tZ1,p/27.,max(lod-log2(27./512.),0.)),z2=textureLod(tZ2,p.yx*vec2(-1.,1.)/7.3+.3,max(lod-log2(7.3/512.),0.)),z3=textureLod(tZ3,p/1.9+.1,max(lod-log2(1.9/512.),0.));
- float a2=a*1.0,a3=.45+.55*a;a3*=smoothstep(0.,.05,gl);vec2 s2=vec2(z2.z,-z2.y);
+ float a2=a*.85,a3=.20+.45*a;a3*=smoothstep(0.,.05,gl);vec2 s2=vec2(z2.z,-z2.y);
  return vec4(z1.x*a+z2.x*a2,z1.yz*a+s2*a2+z3.yz*a3,(z1.w-dot(z1.yz,z1.yz))*a*a+(z2.w-dot(z2.yz,z2.yz))*a2*a2+(z3.w-dot(z3.yz,z3.yz))*a3*a3);}
 vec4 off(vec2 p){return textureLod(tD,uvS(p),0.);}
-vec2 wal(vec2 p){return p.y>45.?vec2(poziomS(p),0.):bs(tM,uvS(p)).zw;}
+vec2 wal(vec2 p){if(p.y>45.)return vec2(poziomS(p),0.);vec4 m=bs(tM,uvS(p));float s=smoothstep(.15,1.05,m.w);
+ float n=textureLod(tN,vec2(p.x/2.7,p.y/2.7),0.).y*.10+textureLod(tN,vec2(p.x/.8,p.y/.8+T*.05),0.).x*.05;float prog=mix(.97,.50,s*s)+n;
+ return vec2(m.z,m.w*smoothstep(prog-.10,prog+.16,m.x)*(.25+.75*s));}
 // wypuklosc grubej piany na grzywie: kleby, ktore jada z woda i sie przewracaja
 vec2 szarp(vec2 p,float y){vec2 q=vec2(p.x,p.y+y*2.2);vec4 a=textureLod(tN,q/5.1+T*vec2(0.,.03),0.),b=textureLod(tN,q/1.45,0.);return vec2(a.x*.30+b.y*.13,a.y*.16);}
 float kl(vec2 q,float t,float s){return textureLod(tK,q/t,max(s+log2(1024./t),0.)).x;}
 float kleby(vec2 p,vec4 d,float B,float s,float y){p.y+=y*1.6;vec2 a=p+d.zw,b=p+d.xy;vec2 t1=vec2(0.,T*.10),t2=vec2(0.,T*.06);
  float D=mix(kl(a+t1,4.6,s),kl(b+1.7+t1,4.6,s),WG),M=mix(kl(a.yx-t2,1.5,s),kl(b.yx+.9-t2,1.5,s),WG);
  float n=mix(textureLod(tN,a/7.5,0.).y,textureLod(tN,b/7.5+.2,0.).y,WG);
- return smoothstep(.05,.85,B)*max(.03+.36*(D-.42)*(1.+.30*n)*1.6+.07*(M-.45),-.02);}
+ return smoothstep(.05,.85,B)*max(.02+.17*(D-.42)*(1.+.30*n)*1.6+.05*(M-.45),-.02);}
 '''
 VS=WSP+'''layout(location=0)in vec2 a;out vec3 P;out float Gl;uniform float Kat;
 void main(){vec2 p=Cam.xz+a.y*vec2(sin(a.x+Kat),cos(a.x+Kat));float e=poziom(p),b=bed(p),gl=max(e-b,0.);float lod=log2(max(.05,a.y*.0025));
@@ -55,7 +57,7 @@ void main(){vec4 gb=texelFetch(tG,ivec2(gl_FragCoord.xy),0);if(gb.w<-.5){vec4 q=
  float e=max(.05,st*.7),gl=Gl;float bb=bed(p);
  float h0=poziom(p),hx=poziom(p+vec2(e,0.)),hz=poziom(p+vec2(0.,e)),hx1=poziom(p-vec2(e,0.)),hz1=poziom(p-vec2(0.,e));gl=max(h0-bb,0.);
  vec2 sG=vec2(hx-hx1,hz-hz1)/(2.*e);vec4 z=zm(p,gl,lodn);
- vec2 f=p.y<45.?pianaS(p):vec2(0.);vec2 wb=wal(p),sz=szarp(p,h0);wb.y=wal(p+sz).y;f=mix(f,pianaS(p+sz),step(p.y,45.));f.y=max(f.y*.6,wb.y);vec4 d=off(p);float yw=f.y>.03?max(wb.x,h0):h0;f.x=max(f.x,f.y*1.5);
+ vec2 f=p.y<45.?pianaS(p):vec2(0.);vec2 wb=wal(p),sz=szarp(p,h0);wb.y=wal(p+sz).y;f=mix(f,pianaS(p+sz),step(p.y,45.));float gbk=bs(tM,uvS(p)).x;f.y=max(f.y*.35*smoothstep(.55,.95,gbk),wb.y);f.x*=mix(1.,smoothstep(.45,.95,gbk)*.75+.25,smoothstep(.10,.30,length(sG)));vec4 d=off(p);float yw=f.y>.03?max(wb.x,h0):h0;f.x=max(f.x,f.y*1.25);
  float mok=p.y<46.?textureLod(tM,uvS(p),0.).y:1.;
  // --- piasek ---
  float bx=bed(p+vec2(.1,0.))-bed(p-vec2(.1,0.)),bz=bed(p+vec2(0.,.1))-bed(p-vec2(0.,.1));
@@ -66,24 +68,24 @@ void main(){vec4 gb=texelFetch(tG,ivec2(gl_FragCoord.xy),0);if(gb.w<-.5){vec4 q=
  {float F=.02+.98*pow(1.-max(dot(Nb,V),0.),5.);vec3 r=reflect(-V,Nb);r.y=abs(r.y);cP=mix(cP,niebo(r,3.),F*gr*.75);}
  float woda=smoothstep(.0015,.012,gl);vec3 col=cP;
  if(woda>0.){
-  vec2 sl=sG+z.yz;float war=clamp(z.w+.00025,0.,.12);
+  vec2 sl=sG+z.yz;float war=clamp(z.w+.0008+.012*smoothstep(.18,.45,length(sG)),0.,.12);
   vec3 N=normalize(vec3(-sl.x,1.,-sl.y));vec3 Ng=normalize(vec3(-sG.x-z.y*.35,1.,-sG.y-z.z*.35));
   float nv0=dot(N,V),plam=textureLod(tN,p/vec2(95.,34.)+T*.002,0.).x;war*=clamp(1.+.45*plam,.4,2.);float szor=sqrt(war*2.),aa=.05+szor*.9;float nvf=.5*(nv0+sqrt(nv0*nv0+aa*aa));float nv=max(nvf,.02);
   // --- swiatlo w wodzie: marsz po promieniu zalamanym ---
   vec3 R=refract(-V,Ng,.752);if(dot(R,R)<.1)R=normalize(-V-vec3(0.,.4,0.));vec3 Ls=refract(-L,vec3(0.,1.,0.),.752);Ls=-Ls;
   float brud=p.y<45.?clamp(f.y*.9+f.x*.10,0.,1.):0.;float plyt=smoothstep(9.,0.,p.y);
-  vec3 sa=vec3(.30,.050,.095),ss=vec3(.185,.260,.200)+brud*vec3(.55,.66,.62)+plyt*vec3(.045,.05,.03);ss*=mix(vec3(1.),vec3(.45,.42,.62),smoothstep(26.,75.,p.y));vec3 stt=sa+ss;
+  vec3 sa=vec3(.30,.050,.095),ss=vec3(.190,.290,.205)+smoothstep(14.,3.,p.y)*vec3(.10,.17,.09)+brud*vec3(.55,.66,.62)+plyt*vec3(.045,.05,.03);ss*=mix(vec3(1.),vec3(.45,.42,.62),smoothstep(26.,75.,p.y));vec3 stt=sa+ss;
   vec3 Lw=vec3(0.),Tr=vec3(1.);float t=0.,tk=min(gl/max(-R.y,.12)*1.6+1.0,14.);const int M=12;bool kon=false;float dt=tk/float(M);
   vec3 q0=vec3(P.x,h0,P.z);
-  for(int i=0;i<M;i++){float u=(float(i)+.5)*dt;vec3 q=q0+R*u;float hh=poziomS(q.xz),b2=bedS(q.xz);
+  for(int i=0;i<M;i++){float u=(float(i)+.5)*dt;vec3 q=q0+R*u;float hh=s<24.?wal(q.xz).x:poziomS(q.xz),b2=s<24.?bed(q.xz):bedS(q.xz);
    if(q.y>hh+.02&&i>0&&dt*float(i)>.10){Lw+=Tr*mix(vec3(.30,.62,.46),niebo(vec3(R.x,abs(R.y)+.25,R.z),5.),smoothstep(.8,2.5,u)*.0+.18);kon=true;break;}
    if(q.y<b2){float cof=clamp((b2-q.y)/max(-R.y*dt,1e-3),0.,1.);vec3 q2=q+R*(-cof*dt);{float tb=(q0.y+(-bed(q2.xz)))/max(-R.y,.05);tb=clamp(tb,float(i)*dt-dt,float(i)*dt+2.*dt);Tr*=exp(-stt*(tb-float(i)*dt));q2=q0+R*tb;}
      float g2=max(wal(q2.xz).x-bed(q2.xz),0.);float mk=max(-log2(1./(1.+s*.05)),0.)*0.;vec2 cq=q2.xz+Ls.xz/Ls.y*g2;
      float k1=textureLod(tZ2,cq.yx*vec2(-1.,1.)/7.3+.3,max(lodn+4.,0.)).x,ka;
      float lz=max(lodn-log2(3.7/512.),.6);vec2 ca=cq/3.7+.1,cb=mat2(.8,.6,-.6,.8)*cq/5.9+.4,eb=vec2(.0075,.0);
      float d1=textureLod(tZ3,ca+eb.xy,lz).y-textureLod(tZ3,ca-eb.xy,lz).y+textureLod(tZ3,ca+eb.yx,lz).z-textureLod(tZ3,ca-eb.yx,lz).z,d2=textureLod(tZ3,cb+eb.xy,lz).y-textureLod(tZ3,cb-eb.xy,lz).y+textureLod(tZ3,cb+eb.yx,lz).z-textureLod(tZ3,cb-eb.yx,lz).z;
-     ka=clamp(1.-(d1+d2)*1.7*smoothstep(.02,.5,g2)*exp(-g2*.9),.65,2.2);
-     vec3 sun=SL*Ls.y*exp(-stt*g2/Ls.y)*.92*ka,am=AMB*exp(-stt*g2*1.1);vec3 a=piasekA(q2.xz,lodn)*vec3(.94,.92,.82);
+     ka=clamp(1.-(d1+d2)*1.1*smoothstep(.02,.4,g2)*exp(-g2*1.6),.75,1.8);
+     vec3 sun=SL*Ls.y*exp(-stt*g2/Ls.y)*.92*ka,am=AMB*exp(-stt*g2*1.1);vec3 a=piasekA(q2.xz,lodn)*vec3(.90,.95,.84);
      Lw+=Tr*a*(sun+am)*.318*1.9;kon=true;break;}
    vec2 sq=q.xz+Ls.xz/Ls.y*max(hh-q.y,0.);float gs=max(poziomS(sq)-q.y,0.)/Ls.y;
    vec3 J=SL*exp(-(sa+ss*.35)*gs)*.150+AMB*exp(-(sa+ss*.3)*max(hh-q.y,0.)*1.2)*.225;
@@ -122,7 +124,7 @@ void main(){vec4 gb=texelFetch(tG,ivec2(gl_FragCoord.xy),0);if(gb.w<-.5){vec4 q=
 VN='''#version 430
 in vec2 a;out vec2 v;void main(){v=a;gl_Position=vec4(a,.999999,1.);}'''
 VK=WSP+'''layout(location=0)in vec4 a;layout(location=1)in vec4 b;out float va;out vec2 kier;uniform float Sk;
-void main(){vec3 p=a.xyz;vec4 c=VP*vec4(p,1.);gl_Position=c;float r=b.z*1.0,px=Sk*r/max(c.w,.1);float d=max(px*2.,2.2);va=clamp(px*2./d,0.,1.);va=va*va*.78*(1.-.6*smoothstep(3.,9.,px));if(b.z>.05)va=.055*smoothstep(0.,.25,b.w)*smoothstep(2.5,9.,c.w)*smoothstep(0.,.4,c.w-.6);gl_PointSize=min(d,240.);}'''
+void main(){vec3 p=a.xyz;vec4 c=VP*vec4(p,1.);gl_Position=c;float r=b.z*1.0,px=Sk*r/max(c.w,.1);float d=max(px*2.,2.2);va=clamp(px*2./d,0.,1.);va=va*va*.55*(1.-.6*smoothstep(3.,9.,px))*smoothstep(1.55,1.1,b.w);if(b.z>.05)va=.055*smoothstep(0.,.25,b.w)*smoothstep(2.5,9.,c.w)*smoothstep(0.,.4,c.w-.6);gl_PointSize=min(d,240.);}'''
 FK='''#version 430
 in float va;out vec4 o;void main(){float r=length(gl_PointCoord-.5)*2.;float a=va*smoothstep(1.,.35,r);o=vec4(vec3(.93,.95,.95)*a,a);}'''
 # niebo: panorama z chmurami liczonymi w objetosci

@@ -3,6 +3,7 @@ t0,dl,W,H,ss,fps,wyj=float(sys.argv[1]),float(sys.argv[2]),int(sys.argv[3]),int(
 w=Swiat();st=f'/tmp/fala/stan-{t0:g}.bin';kr=int(round(30*(t0-1.6)))
 if os.path.exists(st) and w.l.sim_stan(st.encode(),0):w.t=kr/30.;w.klatka=kr
 else:
+    if os.path.exists('/tmp/fala/stan-40.5.bin') and t0>42 and w.l.sim_stan(b'/tmp/fala/stan-40.5.bin',0):w.klatka=int(round(30*38.9));w.t=w.klatka/30.
     while w.klatka<kr:w.krok(piana=w.klatka>kr-30*14)
     w.l.sim_stan(st.encode(),1)
 print('rozbieg gotowy',w.t,flush=True)
