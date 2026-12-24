@@ -65,6 +65,11 @@ class DataStage(unittest.TestCase):
         pakuj, sprawdz, kontrola = s.index('Contains("-braxPakuj")'), s.index('VerifyGeneratedPbr(true);'), s.index('Contains("-braxKontrola")')
         self.assertLess(pakuj, sprawdz)
         self.assertLess(sprawdz, kontrola)
+        # the checks of the villas, the console and the showroom look at the scenes as they were built: never after the step
+        cialo = s[s.index('static void BuildExplorationApk(bool exportOnly=false)'):]
+        self.assertLess(cialo.index('if (!exportOnly && !Environment.GetCommandLineArgs().Contains("-braxPakuj"))'), cialo.index('SprawdzPoWczytaniu(miasto)'))
+        self.assertLess(cialo.index('BraxPlayKontrola.Sprawdz('), cialo.index('Contains("-braxKontrola")'))
+        self.assertLess(cialo.index('Contains("-braxKontrola")'), cialo.index('braxhorn.keystore'))
         self.assertIn('!BraxChampionsPamiec.Gotowe', s[pakuj:sprawdz])
         self.assertNotIn('Przygotuj(', s)
         steps = yaml.safe_load((ROOT / '.github/workflows/mistrzowie-apk.yml').read_text(encoding='utf-8'))['jobs']['mm-data']['steps']
@@ -148,6 +153,23 @@ class ReadableMeshes(unittest.TestCase):
         types = {'.' + e for f in (CITY / 'Assets').rglob('*mporter.cs') for e in re.findall(r'\[ScriptedImporter\(\d+,\s*"(\w+)"', f.read_text(encoding='utf-8-sig'))}
         self.assertEqual(types, {'.bxmma', '.bxp4', '.bxh4'})
         self.assertTrue(types <= listed('Modele'))
+
+
+class ImagesStayOnTheDisk(unittest.TestCase):
+    """#146: Material.GetTexture loaded every image, unpacked to RGBA32 in an editor without a graphics card: 4.6 -> 39 GB."""
+    def test_names_are_read_without_loading(self):
+        self.assertNotIn('.GetTexture(', STEP.replace('Material.GetTexture would', ''))
+        self.assertIn('objectReferenceInstanceIDValue', STEP)
+        for loaded in re.findall(r'(\w+) = AssetDatabase\.LoadAssetAtPath<Texture2D>', STEP):
+            self.assertIn('Resources.UnloadAsset(%s);' % loaded, STEP)
+
+    def test_nothing_may_disappear(self):
+        # owner, 24.12: "żeby nic nie zniknęło"
+        krok = STEP[STEP.index('public static void KrokSceny()'):STEP.index('public static void KrokObrazy()')]
+        self.assertLess(krok.index('spis[sceny[i]] = Spis(s);'), krok.index('Przepnij(s);'))
+        self.assertLess(krok.index('spis[sceny[0]] = Spis(s);'), krok.index('Przepnij(s);'))
+        self.assertLess(krok.index('Przepnij(s);'), krok.index('NicNieZniknelo(sceny);'))
+        self.assertLess(krok.index('NicNieZniknelo(sceny);'), krok.index('File.WriteAllLines(Stan'))
 
 
 class Quality(unittest.TestCase):

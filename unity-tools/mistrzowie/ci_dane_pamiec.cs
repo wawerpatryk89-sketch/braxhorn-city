@@ -73,7 +73,7 @@ public static class BraxChampionsPamiec
 
     static DateTime start;
     static void Pomiar(string co) =>
-        Debug.Log("BRAX_PAMIEC " + co + " t=" + (DateTime.UtcNow - start).TotalSeconds.ToString("F0") + " s, zasoby " + (UnityEngine.Profiling.Profiler.GetTotalAllocatedMemoryLong() >> 20) + " MB");
+        Debug.Log("BRAX_PAMIEC " + co + " t=" + (DateTime.UtcNow - start).TotalSeconds.ToString("F0") + " s, Unity " + ProcesMb() + " MB");
 
     static void Uruchom(string nazwa, Action krok)
     {
@@ -94,6 +94,65 @@ public static class BraxChampionsPamiec
         GC.Collect(); GC.WaitForPendingFinalizers(); GC.Collect();
     }
 
+    // ================================================================ nothing may disappear (owner, 24.12.2026)
+    // What a scene holds, counted when it is first opened and again from the saved file at the end: objects, components,
+    // shapes with their size, materials with their shader, colliders, and every filled field of the scripts.
+    static readonly Dictionary<string, long[]> spis = new Dictionary<string, long[]>();
+    static readonly string[] NazwySpisu = { "obiekty", "włączone", "siatki", "wierzchołki", "kolidery", "materiały", "nazwy", "składniki", "pola skryptów" };
+    const int Rownych = 7;                  // the first seven must be the same; a script may only add components and fields
+    static string Opis(long[] x) => string.Join(" ", x.Select((v, i) => NazwySpisu[i] + "=" + v));
+    static bool Brakuje(long[] przed, long[] po) => przed.Where((v, i) => i < Rownych ? po[i] != v : po[i] < v).Any();
+
+    static long[] Spis(Scene s)
+    {
+        long obiekty = 0, widoczne = 0, skladniki = 0, siatki = 0, wierzcholki = 0, kolidery = 0, materialy = 0, pola = 0, podpis = 0;
+        foreach (var t in Wszystkie<Transform>(s)) { obiekty++; if (t.gameObject.activeSelf) widoczne++; podpis += Skrot(t.name); }
+        foreach (var c in Wszystkie<Component>(s))
+        {
+            if (!c) continue;
+            skladniki++;
+            var m = c is MeshFilter f ? f.sharedMesh : c is SkinnedMeshRenderer sk ? sk.sharedMesh : c is MeshCollider mc ? mc.sharedMesh : null;
+            if (m) { siatki++; wierzcholki += m.vertexCount; podpis += Skrot(m.name); if (c is MeshCollider) kolidery++; }
+            if (c is Renderer r) foreach (var x in r.sharedMaterials) if (x) { materialy++; podpis += Skrot(x.name + "|" + (x.shader ? x.shader.name : "")); }
+            if (!(c is MonoBehaviour) && !(c is Animation)) continue;
+            using (var so = new SerializedObject(c))
+            {
+                var it = so.GetIterator(); bool wejdz = true;
+                while (it.Next(wejdz))
+                {
+                    wejdz = it.propertyType != SerializedPropertyType.String;
+                    if (wejdz && it.isArray && it.arraySize > 0)
+                    {
+                        var e = it.GetArrayElementAtIndex(0).propertyType;
+                        wejdz = e == SerializedPropertyType.ObjectReference || e == SerializedPropertyType.Generic || e == SerializedPropertyType.ManagedReference;
+                    }
+                    // the links to the prefab end with the unpacking; everything else a script points at must stay
+                    if (it.propertyType == SerializedPropertyType.ObjectReference && it.objectReferenceInstanceIDValue != 0 &&
+                        it.name != "m_CorrespondingSourceObject" && it.name != "m_PrefabInstance" && it.name != "m_PrefabAsset") pola++;
+                }
+            }
+        }
+        return new[] { obiekty, widoczne, siatki, wierzcholki, kolidery, materialy, podpis, skladniki, pola };
+    }
+
+    static long Skrot(string t) { long h = 1469598103934665603L; foreach (char c in t) h = unchecked((h ^ c) * 1099511628211L); return h & 0xffffffffL; }
+
+    static void NicNieZniknelo(string[] sceny)
+    {
+        var bledy = new List<string>();
+        foreach (var p in sceny)
+        {
+            var po = Spis(EditorSceneManager.OpenScene(p, OpenSceneMode.Single));
+            if (Brakuje(spis[p], po)) bledy.Add(Path.GetFileNameWithoutExtension(p) + " | przed: " + Opis(spis[p]) + " | po: " + Opis(po));
+            else if (p == sceny[0]) Debug.Log("BRAX_PAMIEC scena główna po zapisie: " + Opis(po));
+            OddajObrazy(false);
+            Zwolnij();
+        }
+        foreach (var b in bledy) Debug.Log("BRAX_PAMIEC ZNIKNĘŁO " + b);
+        if (bledy.Count > 0) throw new InvalidDataException("sceny inne niż przed zmianą: " + bledy.Count + " z " + sceny.Length);
+        Pomiar("nic nie zniknęło, sceny porównane " + sceny.Length);
+    }
+
     /// <summary>process 1: the scenes</summary>
     public static void KrokSceny() => Uruchom("sceny", () =>
     {
@@ -105,14 +164,16 @@ public static class BraxChampionsPamiec
         // scene is read when it is opened for its change: opening it costs the editor 14 GB, so it is opened once.
         for (int i = 1; i < sceny.Length; i++)
         {
-            Rozpoznaj(EditorSceneManager.OpenScene(sceny[i], OpenSceneMode.Single));
+            var s = EditorSceneManager.OpenScene(sceny[i], OpenSceneMode.Single);
+            spis[sceny[i]] = Spis(s);
+            Rozpoznaj(s);
             Zwolnij();
         }
         Pomiar("obszary przeczytane " + (sceny.Length - 1) + ", siatki do odczytu w grze " + doOdczytu.Count);
         for (numer = 0; numer < sceny.Length; numer++)
         {
             var s = EditorSceneManager.OpenScene(sceny[numer], OpenSceneMode.Single);
-            if (numer == 0) { Pomiar("scena główna otwarta"); Rozpoznaj(s); }
+            if (numer == 0) { spis[sceny[0]] = Spis(s); Pomiar("scena główna otwarta, " + Opis(spis[sceny[0]])); Rozpoznaj(s); }
             Przepnij(s);
             if (numer == 0) Pomiar("scena główna przepięta");
             Powtorzone(s);
@@ -124,6 +185,8 @@ public static class BraxChampionsPamiec
                 if (z.zywy && AssetDatabase.TryGetGUIDAndLocalFileIdentifier(z.zywy, out string _, out long id)) z.nr = id;
                 z.zywy = null;
             }
+            obrazyMaterialu.Clear();
+            OddajObrazy(numer == 0);
             if (numer == 0) EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
             Zwolnij();
             Pomiar("scena " + (numer + 1) + "/" + sceny.Length + " " + Path.GetFileNameWithoutExtension(sceny[numer]));
@@ -133,6 +196,7 @@ public static class BraxChampionsPamiec
         Debug.Log("BRAX_PAMIEC powtórzone siatki rysowane przez GPU Instancing: obiekty=" + bezLaczenia + " zbędne wierzchołki=" + bezLaczeniaWierzcholki);
         if (kopieSiatek == 0) throw new InvalidDataException("żadna siatka modelu nie dostała kopii");
         AssetDatabase.SaveAssets();
+        NicNieZniknelo(sceny);
         File.WriteAllLines(Stan, Wiersze("D", doOdczytu).Concat(Wiersze("S", siatkiProjektu)).Concat(Wiersze("O", obrazy))
             .Concat(Wiersze("K", obrazySkryptow)).Concat(Wiersze("I", obrazyInne)));
     });
@@ -288,11 +352,60 @@ public static class BraxChampionsPamiec
         EditorUtility.SetDirty(m);
     }
 
+    // The names of a material's images, read from its saved slots. Material.GetTexture would load every one of them, and an
+    // editor without a graphics card unpacks ASTC to RGBA32: #146 went from 4.6 to 39 GB in six minutes and was killed.
+    static readonly Dictionary<int, string[]> obrazyMaterialu = new Dictionary<int, string[]>();
     static void Obrazy(Material m, HashSet<string> zbior)
     {
         if (!m) return;
-        foreach (int id in m.GetTexturePropertyNameIDs())
-            if (m.GetTexture(id) is Texture2D t) zbior.Add(AssetDatabase.GetAssetPath(t));
+        if (!obrazyMaterialu.TryGetValue(m.GetInstanceID(), out var nazwy))
+        {
+            var lista = new List<string>();
+            using (var so = new SerializedObject(m))
+            {
+                var sloty = so.FindProperty("m_SavedProperties.m_TexEnvs");
+                if (sloty == null) throw new InvalidDataException("materiał bez listy obrazów: " + m.name);
+                for (int i = 0; i < sloty.arraySize; i++)
+                {
+                    var t = sloty.GetArrayElementAtIndex(i).FindPropertyRelative("second.m_Texture");
+                    if (t == null) throw new InvalidDataException("materiał z nieznanym slotem obrazu: " + m.name);
+                    if (t.objectReferenceInstanceIDValue == 0) continue;
+                    string p = AssetDatabase.GetAssetPath(t.objectReferenceInstanceIDValue);
+                    if (!string.IsNullOrEmpty(p)) lista.Add(p);
+                }
+            }
+            obrazyMaterialu[m.GetInstanceID()] = nazwy = lista.ToArray();
+        }
+        foreach (var p in nazwy) zbior.Add(p);
+    }
+
+    /// <summary>MB this Unity process holds, in RAM and in swap (Unity's own counter leaves part of it out)</summary>
+    static long ProcesMb()
+    {
+        long kb = 0;
+        if (File.Exists("/proc/self/status"))
+            foreach (var l in File.ReadLines("/proc/self/status"))
+                if (l.StartsWith("VmRSS:", StringComparison.Ordinal) || l.StartsWith("VmSwap:", StringComparison.Ordinal))
+                    kb += long.Parse(l.Substring(l.IndexOf(':') + 1).Replace("kB", "").Trim());
+        return kb >> 10;
+    }
+
+    // Images Unity loaded on its own (copying a material does) are given back at once; the scene keeps only their names.
+    static long progObrazow = 9000;
+    static void OddajObrazy(bool zawsze)
+    {
+        if (!zawsze && ProcesMb() < progObrazow) return;
+        int n = 0;
+        foreach (var t in Resources.FindObjectsOfTypeAll<Texture2D>())
+        {
+            if (!t || !EditorUtility.IsPersistent(t) || EditorUtility.IsDirty(t)) continue;
+            if (!AssetDatabase.GetAssetPath(t).StartsWith("Assets/", StringComparison.Ordinal)) continue;
+            Resources.UnloadAsset(t);
+            n++;
+        }
+        long mb = ProcesMb();
+        progObrazow = Math.Max(9000, mb + 2000);
+        if (n > 0) Pomiar("oddane obrazy " + n);
     }
 
     static void Przepnij(Scene s)
@@ -303,8 +416,10 @@ public static class BraxChampionsPamiec
                 PrefabUtility.UnpackPrefabInstance(t.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 rozpakowane++;
             }
+        int nr = 0;
         foreach (var c in Wszystkie<Component>(s).ToArray())
         {
+            if (++nr % 64 == 0) OddajObrazy(false);
             if (!c || c is Transform) continue;
             if (c is MeshFilter f)
             {
@@ -359,9 +474,13 @@ public static class BraxChampionsPamiec
                     if (e != SerializedPropertyType.ObjectReference && e != SerializedPropertyType.Generic && e != SerializedPropertyType.ManagedReference) { wejdz = false; continue; }
                 }
                 if (it.propertyType != SerializedPropertyType.ObjectReference) continue;
+                // by its number first: asking for the object itself would load an image
+                int nrObiektu = it.objectReferenceInstanceIDValue;
+                string plik = nrObiektu == 0 ? null : AssetDatabase.GetAssetPath(nrObiektu);
+                if (string.IsNullOrEmpty(plik)) continue;                       // nothing, or an object of the scene
+                if (AssetImporter.GetAtPath(plik) is TextureImporter) { obrazyInne.Add(plik); continue; }
                 var v = it.objectReferenceValue;
-                if (!v) continue;
-                if (v is Texture2D t) { obrazyInne.Add(AssetDatabase.GetAssetPath(t)); continue; }
+                if (!v || v is Texture) continue;
                 Object n = v is Mesh m ? Kopia(m) : v is Material mat ? Kopia(mat) : v is AnimationClip k ? (Object)Kopia(k) : v;
                 if (n is Material nm) Obrazy(nm, obrazySkryptow);
                 if (n == v) continue;
@@ -445,15 +564,20 @@ public static class BraxChampionsPamiec
         foreach (string p in obrazy.Concat(obrazySkryptow).Distinct().Where(x => !string.IsNullOrEmpty(x) && !Model(x) && !obrazyInne.Contains(x) && !Zawiera(x, BezZmian)))
         {
             var t = AssetDatabase.LoadAssetAtPath<Texture2D>(p);
-            if (++nr % 400 == 0) EditorUtility.UnloadUnusedAssetsImmediate();
-            if (!t || t.mipmapCount <= 1 || t.filterMode == FilterMode.Point || (long)t.width * t.height < MinPikseli) continue;
+            if (!t) continue;
+            // the numbers are taken and the image goes back at once: unpacked it is up to 85 MB
+            int w = t.width, h = t.height; bool pomin = t.mipmapCount <= 1 || t.filterMode == FilterMode.Point || (long)w * h < MinPikseli;
+            bool strumien = t.streamingMipmaps, surowa = Nieskompresowana(t.format); long rozmiar = Rozmiar(t);
+            Resources.UnloadAsset(t);
+            if (++nr % 500 == 0) Pomiar("obrazy sprawdzone " + nr);
+            if (pomin) continue;
             // Unity 6, Mipmap Streaming: a texture no renderer shows stays at its smallest level, so only those on meshes
-            int co = obrazy.Contains(p) && !t.streamingMipmaps && !Zawiera(p, ZawszeOstre) ? Strumien : 0;
-            if (Nieskompresowana(t.format)) co |= Kompresja | (PotegaDwojki(t.width) && PotegaDwojki(t.height) ? 0 : Boki);
+            int co = obrazy.Contains(p) && !strumien && !Zawiera(p, ZawszeOstre) ? Strumien : 0;
+            if (surowa) co |= Kompresja | (PotegaDwojki(w) && PotegaDwojki(h) ? 0 : Boki);
             if (co == 0) continue;
             if (AssetImporter.GetAtPath(p) is TextureImporter imp)
             {
-                if (imp.textureType == TextureImporterType.Default || imp.textureType == TextureImporterType.NormalMap) lista.Add((p, co, Rozmiar(t)));
+                if (imp.textureType == TextureImporterType.Default || imp.textureType == TextureImporterType.NormalMap) lista.Add((p, co, rozmiar));
             }
             else if ((co & Kompresja) != 0 && p.EndsWith(".asset", StringComparison.Ordinal)) pliki.Add(p);
         }
@@ -476,7 +600,8 @@ public static class BraxChampionsPamiec
             try { foreach (var x in czesc) AssetDatabase.ImportAsset(x.p, ImportAssetOptions.ForceUpdate); }
             finally { AssetDatabase.StopAssetEditing(); }
             zrobione += czesc.Length;
-            if (i / Partia % 8 == 7) EditorUtility.UnloadUnusedAssetsImmediate();
+            EditorUtility.UnloadUnusedAssetsImmediate();
+            if (i / Partia % 5 == 4) Pomiar("obrazy przerobione " + zrobione + "/" + lista.Count);
         }
         int nadal = 0, bezStrumienia = 0; long przed = lista.Take(zrobione).Sum(x => x.rozmiar), po = 0;
         foreach (var x in lista.Take(zrobione))
@@ -486,6 +611,7 @@ public static class BraxChampionsPamiec
             po += Rozmiar(t);
             if (Nieskompresowana(t.format) && ++nadal <= 40) Debug.LogWarning("BRAX_PAMIEC nadal bez kompresji " + x.p + " " + t.width + "x" + t.height + " " + t.format);
             if ((x.co & Strumien) != 0 && !t.streamingMipmaps) bezStrumienia++;
+            Resources.UnloadAsset(t);
         }
         EditorUtility.UnloadUnusedAssetsImmediate();
         int wAssetach = pliki.Count(Asset);

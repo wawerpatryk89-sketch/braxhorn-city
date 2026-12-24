@@ -957,15 +957,32 @@ FIXES_DATA = [
     # every material and hold 19 GB on a 16 GB machine, the memory step came on top, and the machine was lost with its log.
     (CITY_EDITOR, '''                BuildExplorationApk();
                 report.status="ADDRESSABLES_BASELINE_READY";
-''', '''                if(Environment.GetCommandLineArgs().Contains("-braxKontrola"))
+''', '''                BuildExplorationApk();
+                if(Environment.GetCommandLineArgs().Contains("-braxKontrola"))
                 {
-                    AssetDatabase.SaveAssets();
                     report.status="WORLD_CHECKED_PACKING_IN_ITS_OWN_PROCESS";
-                    Debug.Log("BRAX_PAMIEC świat sprawdzony, dalej osobne uruchomienia Unity");
                     return;
                 }
-                BuildExplorationApk();
                 report.status="ADDRESSABLES_BASELINE_READY";
+'''),
+    # every check looks at the scenes as they were built: all of them run in the first process, none in the packing
+    (CITY_EDITOR, '''        if (!exportOnly)
+        {
+        var miasto = SceneManager.GetSceneByPath(BraxChampionsExplorer.ScenePath);
+''', '''        if (!exportOnly && !Environment.GetCommandLineArgs().Contains("-braxPakuj"))
+        {
+        var miasto = SceneManager.GetSceneByPath(BraxChampionsExplorer.ScenePath);
+'''),
+    (CITY_EDITOR, '''        Debug.Log("MISTRZOWIE_KONSOLA_GRY_OK 5/5 · media, start, obraz, dźwięk, pauza, wznowienie, menu, zapis");
+        }
+''', '''        Debug.Log("MISTRZOWIE_KONSOLA_GRY_OK 5/5 · media, start, obraz, dźwięk, pauza, wznowienie, menu, zapis");
+        }
+        if (Environment.GetCommandLineArgs().Contains("-braxKontrola"))
+        {
+            AssetDatabase.SaveAssets();
+            Debug.Log("BRAX_PAMIEC świat sprawdzony, dalej osobne uruchomienia Unity");
+            return;
+        }
 '''),
     (CITY_EDITOR, '''            if(apk&&!validationOnly&&BraxChampionsEtapy.SwiatPrzywrocony(report.sourceCommit))
             {
