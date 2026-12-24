@@ -26,7 +26,7 @@ public static class BraxAparat
             g = UnityEngine.Object.FindAnyObjectByType<BraxGymPlayer>(); if (g && g.view && g.isActiveAndEnabled) { if (t0 < 0f) { t0 = t; klatek = 0; } if (t - t0 > 45f && klatek > 12 && BraxChampionsObszary.Laduje == 0) { cam = g.view; Lista(); etap = 1; faza0 = t; Ekran("00-po-wejsciu"); L("miasto gotowe po " + t.ToString("F0") + " s, zdjęć " + lista.Count); } }
             return;
         }
-        if (etap == 1) { if (t - faza0 < 6f) return; try { BraxGrafika.Ustaw(BraxGrafika.Tryb.Wysoka); } catch (Exception e) { L("grafika: " + e.Message); } nr = -1; Dalej(); return; }
+        if (etap == 1) { if (t - faza0 < 3f) return; if (badanie == null) { cam = g.view; badanie = Badanie(); } bool dalej; try { dalej = badanie.MoveNext(); } catch (Exception e) { L("BADANIE przerwane: " + e); dalej = false; } if (dalej) return; Poludnie(); nr = -1; Dalej(); return; }
         if (etap == 2)      // gracz przeniesiony, dzielnica się wczytuje
         {
             float ile = t - faza0; if (ile < 9f || klatek < 8 || (!(BraxChampionsObszary.Spokoj && BraxChampionsObszary.Laduje == 0) && ile < 150f)) return; etap = 3; faza0 = t; klatek = 0;
@@ -39,6 +39,57 @@ public static class BraxAparat
             var k = z.kadr(); if (k == null) { L("bez kadru " + z.n); Dalej(); return; } cam.transform.position = k.Value.Item1; cam.transform.LookAt(k.Value.Item2); if (klatek < 5) return; Obraz(z.n); Dalej(); return;
         }
         if (etap == 4 && klatek > 4) Dalej();
+    }
+
+    static void Poludnie() { var n = UnityEngine.Object.FindAnyObjectByType<BraxChampionsNiebo>(); if (n) typeof(BraxChampionsNiebo).GetField("czas", BindingFlags.NonPublic | BindingFlags.Instance).SetValue(n, 1500.0); }
+
+    // ---- BADANIE JASNOŚCI: skąd bierze się biały obraz (24.12.2026) ----
+    static IEnumerator<bool> badanie; static string C(Color c) => c.r.ToString("G3") + "/" + c.g.ToString("G3") + "/" + c.b.ToString("G3");
+    // obraz prosto z kamery (bez napisów); jasność liczę już poza grą, bo wydana gra nie ma funkcji czytania pojedynczych punktów
+    static int pomiar; static void Pomiar(string co)
+    {
+        const int W = 480, H = 270; var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); var st = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = st; var a = RenderTexture.active; RenderTexture.active = rt;
+        var x = new Texture2D(W, H, TextureFormat.RGB24, false); x.ReadPixels(new Rect(0, 0, W, H), 0, 0, false); x.Apply(); RenderTexture.active = a; string n = "b" + (pomiar++).ToString("00") + "-" + co.Replace(' ', '-'); File.WriteAllBytes(Path.Combine(kat, n + ".jpg"), x.EncodeToJPG(90)); UnityEngine.Object.Destroy(x); rt.Release(); UnityEngine.Object.Destroy(rt); L("POMIAR " + n);
+    }
+    static string V(Vector4 v) => v.x.ToString("G3") + "," + v.y.ToString("G3") + "," + v.z.ToString("G3") + "," + v.w.ToString("G3");
+    static IEnumerator<bool> Badanie()
+    {
+        foreach (var c in UnityEngine.Object.FindObjectsByType<Camera>(FindObjectsSortMode.None)) L("KAMERA " + c.name + " włączona " + c.isActiveAndEnabled + " cel " + (c.targetTexture ? c.targetTexture.name : "ekran") + " skrypty " + string.Join(",", c.GetComponents<MonoBehaviour>().Select(m => m.GetType().Name + (m.enabled ? "" : "-"))));
+        var sl = RenderSettings.sun; L("SŁOŃCE " + (sl ? sl.name + " moc " + sl.intensity.ToString("G4") + " barwa " + C(sl.color) + " kierunek " + sl.transform.forward.ToString("F2") : "brak") + " OTOCZENIE niebo " + C(RenderSettings.ambientSkyColor) + " horyzont " + C(RenderSettings.ambientEquatorColor) + " grunt " + C(RenderSettings.ambientGroundColor) + " mgła " + RenderSettings.fog + " " + C(RenderSettings.fogColor));
+        var lampy = UnityEngine.Object.FindObjectsByType<Light>(FindObjectsSortMode.None).Where(q => q.isActiveAndEnabled).OrderBy(q => (q.transform.position - g.transform.position).sqrMagnitude).ToArray(); L("LAMPY włączone " + lampy.Length);
+        foreach (var q in lampy.Take(14)) L("LAMPA " + q.name + " " + q.type+ " moc " + q.intensity.ToString("G4") + " zasięg " + q.range.ToString("G4") + " barwa " + C(q.color) + " odległość " + ((q.transform.position - g.transform.position).magnitude / K).ToString("F1") + " m");
+        yield return true;
+        var kol = cam.GetComponent<BraxClaudeKolor>(); if (kol) L("KOLOR kadru: nasycenie " + kol.nasycenie + " kontrast " + kol.kontrast + " shader " + (kol.shader ? kol.shader.name + " " + kol.shader.isSupported : "brak"));
+        Pomiar("jak w grze"); yield return true; if (kol) kol.enabled = false; Pomiar("bez koloru kadru"); yield return true;
+        var zgaszone = lampy.Where(q => q && q != sl).ToArray(); foreach (var q in zgaszone) if (q) q.enabled = false; Pomiar("bez lamp"); yield return true; if (sl) sl.enabled = false; Pomiar("bez lamp i słońca"); yield return true;
+        var (a1, a2, a3) = (RenderSettings.ambientSkyColor, RenderSettings.ambientEquatorColor, RenderSettings.ambientGroundColor); RenderSettings.ambientSkyColor = RenderSettings.ambientEquatorColor = RenderSettings.ambientGroundColor = Color.black; Pomiar("bez lamp słońca i otoczenia"); yield return true;
+        RenderSettings.ambientSkyColor = a1; RenderSettings.ambientEquatorColor = a2; RenderSettings.ambientGroundColor = a3; if (sl) sl.enabled = true; foreach (var q in zgaszone) if (q) q.enabled = true; bool fog = RenderSettings.fog; RenderSettings.fog = false; Pomiar("bez mgły"); yield return true; RenderSettings.fog = fog;
+        // z czego jest to, na co patrzy kamera
+        var widziane = new List<Renderer>(); foreach (var (px, py) in new[] { (.5f, .08f), (.2f, .2f), (.5f, .3f), (.3f, .75f), (.75f, .85f) })
+        {
+            var r = cam.ScreenPointToRay(new Vector3(px * cam.pixelRect.width, py * cam.pixelRect.height, 0f)); Renderer naj = null; float d = 1e9f; foreach (var q in UnityEngine.Object.FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) if (q.isVisible && q.bounds.IntersectRay(r, out float dd) && dd > 0f && dd < d && q.bounds.size.magnitude < 400f) { d = dd; naj = q; }
+            if (naj && !widziane.Contains(naj)) widziane.Add(naj);
+        }
+        foreach (var r in widziane.Take(4)) { Opisz(r); yield return true; }
+        // jeden składnik na raz, na wszystkich widocznych materiałach miasta
+        var mats = UnityEngine.Object.FindObjectsByType<Renderer>(FindObjectsSortMode.None).Where(q => q.isVisible).SelectMany(q => q.sharedMaterials).Where(m => m).Distinct().ToArray(); L("MATERIAŁY widoczne " + mats.Length + ": " + string.Join(", ", mats.Select(m => m.shader.name).Distinct().Select(q => q + " " + mats.Count(m => m.shader.name == q))));
+        void F(string n, float w, string co) { int id = Shader.PropertyToID(n); var st = mats.Where(m => m.HasProperty(id)).Select(m => (m, m.GetFloat(id))).ToArray(); foreach (var (m, _) in st) m.SetFloat(id, w); Pomiar(co); foreach (var (m, q) in st) m.SetFloat(id, q); }
+        void T(string n, Texture w, string co) { int id = Shader.PropertyToID(n); var st = mats.Where(m => m.HasProperty(id)).Select(m => (m, m.GetTexture(id))).ToArray(); foreach (var (m, _) in st) m.SetTexture(id, w); Pomiar(co); foreach (var (m, q) in st) m.SetTexture(id, q); }
+        F("_SunIntensity", 0f, "słońce miasta 0"); yield return true; F("_AmbientIntensity", 0f, "niebo miasta 0"); yield return true; F("_ReflectionStrength", 0f, "odbicia 0"); yield return true; F("_VertexTint", 0f, "bez barwy wierzchołków"); yield return true; F("_BumpScale", 0f, "bez wypukłości"); yield return true;
+        T("_MainTex", Texture2D.whiteTexture, "barwa biała"); yield return true; T("_ARM", Texture2D.whiteTexture, "chropowatość 1"); yield return true;
+        var idS = Shader.PropertyToID("_ChampionsSwiatlo"); Shader.SetGlobalVector(idS, Vector4.zero); Pomiar("bez mnożnika światła"); var cs = UnityEngine.Object.FindAnyObjectByType<BraxChampionsSwiatlo>(); if (cs) { Shader.SetGlobalVector(idS, new Vector4(cs.slonce, cs.otoczenie, 0f, 0f)); L("MNOŻNIK światła " + cs.slonce + " " + cs.otoczenie); } yield return true;
+        Shader.SetGlobalVector(Shader.PropertyToID("_MM127Slonce"), Vector4.zero); Pomiar("bez zegara"); yield return true;
+        if (kol) kol.enabled = true; L("BADANIE gotowe");
+    }
+    static void Opisz(Renderer r)
+    {
+        var f = r.GetComponent<MeshFilter>(); var s = f ? f.sharedMesh : null; L("OBIEKT " + r.name + " siatka " + (s ? s.name + " wierzchołków " + s.vertexCount + " czytelna " + s.isReadable : "brak"));
+        foreach (var m in r.sharedMaterials.Where(m => m).Take(2))
+        {
+            string o = "  materiał " + m.name + " shader " + m.shader.name + " słowa " + string.Join(" ", m.shaderKeywords); foreach (var n in new[] { "_SunIntensity", "_AmbientIntensity", "_ReflectionStrength", "_Roughness", "_Metallic", "_VertexTint", "_NormalEncoding", "_BumpScale", "_UseARMForAO", "_OcclusionStrength" }) if (m.HasProperty(n)) o += " " + n + "=" + m.GetFloat(n).ToString("G3");
+            foreach (var n in new[] { "_Color", "_EmissionColor", "_SunColor", "_SkyColor", "_GroundColor", "_MainTex_ST", "_BumpMap_ST" }) if (m.HasProperty(n)) o += " " + n + "=" + V(m.GetVector(n));
+            foreach (var n in new[] { "_MainTex", "_BumpMap", "_ARM", "_OcclusionMap", "_EmissionMap" }) if (m.HasProperty(n)) { var t = m.GetTexture(n) as Texture2D; o += " " + n + "=" + (t ? t.name + " " + t.width + "x" + t.height + " mip " + t.mipmapCount : "brak"); } L(o);
+        }
     }
 
     static readonly List<Behaviour> wylaczone = new List<Behaviour>();
@@ -60,7 +111,7 @@ public static class BraxAparat
 
     static void Obraz(string n)
     {
-        const int W = 1920, H = 1080; var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; var st = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = st; var a = RenderTexture.active; RenderTexture.active = rt;
+        const int W = 1600, H = 900; var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 2 }; var st = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = st; var a = RenderTexture.active; RenderTexture.active = rt;
         var x = new Texture2D(W, H, TextureFormat.RGB24, false); x.ReadPixels(new Rect(0, 0, W, H), 0, 0, false); x.Apply(); RenderTexture.active = a; File.WriteAllBytes(Path.Combine(kat, n + ".jpg"), x.EncodeToJPG(88)); UnityEngine.Object.Destroy(x); rt.Release(); UnityEngine.Object.Destroy(rt); L("zdjęcie " + n + " z " + (cam.transform.position / K).ToString("F1"));
     }
 
