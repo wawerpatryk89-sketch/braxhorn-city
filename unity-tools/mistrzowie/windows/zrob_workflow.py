@@ -199,8 +199,8 @@ def zadanie(potrzebne, warunek, etap, metoda, koniec):
             miejsce['run'] = miejsce['run'].replace(a, b)
         zapis = [{'name': 'Pobierz postacie właściciela', 'if': BEZ_ZAPISU, 'env': {'GH_TOKEN': '${{ github.token }}'}, 'run': 'python3 -u nasze/unity-tools/mistrzowie/windows/postacie_wlasciciela.py unity-city\ndf -h /\n'}]
     if etap in ('winmiasto', 'wingra'):      # stan pamięci i postęp obu etapów widać na bieżąco (przebieg 13 padł o 7:52, a wiadomo było dopiero dwie godziny później)
-        # przy wstawianiu mieszkańców projekt rośnie jeszcze o ok. 30 GB, przy grze o ponad 44
-        zapis.append({'name': 'Dziennik poza maszyną', 'env': {'GH_TOKEN': '${{ github.token }}'}, 'run': DZIENNIK if etap == 'wingra' else DZIENNIK.replace('-gt 52 ]', '-gt 44 ]')})
+        # przebieg 14: przy wstawianiu mieszkańców zostało 0,9 GB wymiany, a na dysku było 37 GB, z czego projekt brał już tylko ok. 3; przy grze projekt rośnie o ponad 44
+        zapis.append({'name': 'Dziennik poza maszyną', 'env': {'GH_TOKEN': '${{ github.token }}'}, 'run': DZIENNIK if etap == 'wingra' else DZIENNIK.replace('-gt 52 ]', '-gt 30 ]')})
         po = [{'name': 'Koniec dziennika: dlaczego Unity skończyło', 'if': "${{ always() && steps.unity_build.outcome != 'skipped' }}",
                'env': {'GH_TOKEN': '${{ github.token }}', 'WYNIK': '${{ steps.unity_build.outcome }}'}, 'run': DZIENNIK_KONIEC}]
     if etap == 'wingra':

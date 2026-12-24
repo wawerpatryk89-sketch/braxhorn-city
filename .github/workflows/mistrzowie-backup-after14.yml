@@ -1753,7 +1753,7 @@ jobs:
           c=$(docker ps -q --no-trunc | head -1)
           # przebieg 11: Unity zajęło 12,5 GB pamięci i całe 15 GB wymiany po 5 minutach, a potem stało ponad 3 godziny. Po opróżnieniu źródeł obrazów na dysku jest ok. 77 GB:
           # gdy wymiany brakuje, dochodzi po 8 GB, najwyżej 32 GB; na grę zostaje ponad 44 GB
-          while [ "$(awk '/^SwapFree/{print int($2/1048576)}' /proc/meminfo)" -lt 10 ] && [ "$d" -lt 4 ] && [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -gt 44 ]; do
+          while [ "$(awk '/^SwapFree/{print int($2/1048576)}' /proc/meminfo)" -lt 10 ] && [ "$d" -lt 4 ] && [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -gt 30 ]; do
             d=$((d + 1)); s=/wymiana-gra-$d
             if sudo fallocate -l 8G "$s" && sudo chmod 600 "$s" && sudo mkswap "$s" > /dev/null && sudo swapon "$s"; then echo "BRAX_WYMIANA +8 GB, plik $d"; else echo "BRAX_WYMIANA nie dołożono pliku $d"; d=4; fi
           done >> "$f" 2>&1
