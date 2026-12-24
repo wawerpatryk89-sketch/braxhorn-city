@@ -17,6 +17,9 @@ HERE = Path(__file__).resolve().parent
 STAGES = ('import','city','city2','city3','city4','player','shadows','grass','world','data','android')
 SCENES = Path('Assets/PlayableGenerated/Mistrzowie')
 UNITY = '6000.0.85f2'
+# 24.12.2026: the data of the saved world is packed again (ci_dane_pamiec.cs). Its save and the APK's get names of their own,
+# so the ones packed before the fix are never taken for it. Raise the number with every later change of FIXES_DATA.
+WERSJA_DANYCH = {'data': 'r2', 'android': 'r2'}
 # Minutes left for local verification, encrypted stream, uploads and cleanup.
 RESERVE = dict.fromkeys(STAGES, 78)
 RESERVE.update(world=85, data=90, android=30)
@@ -26,6 +29,10 @@ MINIMUM = dict(zip(STAGES, (115,100,80,80,80,60,80,65,50,85,245)))
 def require(ok, message):
     if not ok:
         raise RuntimeError('BRAX_MM ' + message)
+
+
+def index_name(stage):
+    return stage+('-'+WERSJA_DANYCH[stage] if stage in WERSJA_DANYCH else '')+'.json'
 
 
 def sha_file(path):
@@ -309,17 +316,17 @@ def publish(remote, root, stage, complete):
         require(pipe.wait()==0 and doc['parts'], 'stream failed')
     remote.check(doc['parts'])
     doc['signature']=index_mac(doc)
-    path=remote.tmp/(stage+'.json')
+    path=remote.tmp/index_name(stage)
     path.write_bytes(canon(doc))
     remote.upload(path)
     path.unlink()
     # Re-read the signed commit record from the service, never from the local spool.
-    read_index(remote.download(stage+'.json'),stage)
+    read_index(remote.download(index_name(stage)),stage)
     print('BRAX_MM_SAVED',stage,'bytes',sum(p['size'] for p in doc['parts']), 'complete',complete)
 
 
 def restore(remote,root,stage,*,from_132=False):
-    doc=read_index(remote.download(stage+'.json'),stage,from_132=from_132)
+    doc=read_index(remote.download(index_name(stage)),stage,from_132=from_132)
     for name in ('Assets','ProjectSettings','Packages','Library','BraxContentBuild'):
         require(not (root/name).exists(), 'restore requires empty project: '+name)
     root.mkdir(exist_ok=True)
@@ -413,8 +420,8 @@ def prepare(stage,remote):
         require(restore(remote,PROJECT,'data')['complete'],'incomplete delivery')
         out('saved','false')
         return
-    if stage+'.json' in names:
-        doc=read_index(remote.download(stage+'.json'),stage)
+    if index_name(stage) in names:
+        doc=read_index(remote.download(index_name(stage)),stage)
         remote.check(doc['parts'])
         require(stage!='city4' or doc['complete'], 'city checkpoint requires further continuation')
         out('saved','true')
@@ -428,12 +435,12 @@ def prepare(stage,remote):
     out('saved','false')
     if stage != 'import':
         prior=previous(stage,names)
-        require(prior+'.json' in names,'missing checkpoint '+prior)
+        require(index_name(prior) in names,'missing checkpoint '+prior)
         doc=restore(remote,PROJECT,prior)
         require(doc['complete']==(stage not in ('city2','city3','city4')), 'wrong prior state')
     if stage in ('shadows','grass'):
         temp=Path(os.environ['RUNNER_TEMP'])
-        digest=sha_file(remote.tmp/(prior+'.json'))
+        digest=sha_file(remote.tmp/index_name(prior))
         (temp/'mm-part1-digest').write_text(digest+'\n')
         script=(HERE/'ci_phase_store.sh').read_text()
         # The pinned script stays byte-identical; only this run's copy keys its batches by the save chain.
@@ -928,6 +935,7 @@ FIXES_WORLD = [
 # Data stage only. #141 packed the whole city with less than 1 GB of disk left, then had no room for the third data file: the
 # pack cache still held the raw files (~16 GB) and a second copy of every bundle. PurgeCache waits for its own background work.
 CONTENT_EDITOR = Path('Assets/Editor/Updates/BraxContentBuild.cs')
+GLB_EDITOR = Path('Assets/Editor/Mistrzowie/BraxChampionsGlbOsobno.cs')
 FIXES_DATA = [
     (CONTENT_EDITOR, '''        AddressableAssetSettings.BuildPlayerContent(out AddressablesPlayerBuildResult result);
         Check(result);
@@ -937,16 +945,149 @@ FIXES_DATA = [
         try { UnityEditor.Build.Pipeline.Utilities.BuildCache.PurgeCache(false); Debug.Log("BRAX_CONTENT_CACHE usunięta"); }
         catch (Exception e) { Debug.LogWarning("BRAX_CONTENT_CACHE została: " + e.Message); }
 '''),
+    # 24.12.2026 (owner: "wyrzuca mnie z gry z powodu pamięci RAM"): what the memory of the phone is spent on, measured in the
+    # data files of #142. A shader of a package was no entry of its own, so every bundle that used it held a whole copy:
+    # glTF/PbrMetallicRoughness 47 times, 215 MB unpacked. SBP keeps every variant its materials use (GenerateBundleMaps).
+    (CONTENT_EDITOR, '''            if (!path.StartsWith("Assets/", StringComparison.Ordinal) || scenes.Contains(path) ||
+''', '''            bool shaderPakietu = path.StartsWith("Packages/", StringComparison.Ordinal) && path.EndsWith(".shader", StringComparison.Ordinal);
+            if (!shaderPakietu && !path.StartsWith("Assets/", StringComparison.Ordinal) || scenes.Contains(path) ||
+'''),
+    (CITY_EDITOR, '''        var areaScenes=BraxChampionsPodzial.Sceny();
+''', '''        var areaScenes=BraxChampionsPodzial.Sceny();
+        BraxChampionsPamiec.Przygotuj(new[] { BraxChampionsExplorer.ScenePath }.Concat(areaScenes).ToArray());
+'''),
+    # the project's last import rule also applies the plan of BraxChampionsPamiec (GetVersion stays: a new one, or a rule of
+    # its own, would import every image of the project again)
+    (GLB_EDITOR, '''        if (!assetPath.Replace('\\\\', '/').Contains(BraxChampionsGlbOsobno.Folder)) return;
+''', '''        if (!assetPath.Replace('\\\\', '/').Contains(BraxChampionsGlbOsobno.Folder)) { BraxChampionsPamiec.Import((TextureImporter)assetImporter, assetPath); return; }
+'''),
+    (GLB_EDITOR, '''        t.SetPlatformTextureSettings(ps);
+''', '''        t.SetPlatformTextureSettings(ps);
+        BraxChampionsPamiec.Import(t, assetPath);
+'''),
 ]
 
 
+# The game's own scripts, changed together with the data: they travel in the data save to the APK. A later "only the APK" run
+# (ci_tylko_apk.naloz) writes a newer script of the repository and applies the same rules to it.
+MM, GRA = Path('Assets/Mistrzowie'), Path('Assets/Claude')
+FIXES_PHONE = [
+    # the better the phone, the more of the full resolution stays in memory (owner: "czym lepszy telefon, tym lepsza grafika")
+    (MM/'BraxChampionsZasiegWidzenia.cs', '''        QualitySettings.streamingMipmapsMemoryBudget = SystemInfo.systemMemorySize >= 6000 ? 768 : 640;
+''', '''        int ram = SystemInfo.systemMemorySize;
+        QualitySettings.streamingMipmapsMemoryBudget = ram >= 15000 ? 2048 : ram >= 11000 ? 1536 : ram >= 6000 ? 768 : 640;
+'''),
+    (GRA/'BraxGrafika.cs', '''        if (Mistrzowie) BraxChampionsZasiegWidzenia.TeksturyNaStart();
+        else
+        {
+            domyslny = BraxProfilTelefonu.Domyslny();
+''', '''        domyslny = BraxProfilTelefonu.Domyslny();
+        if (Mistrzowie) BraxChampionsZasiegWidzenia.TeksturyNaStart();
+        else
+        {
+'''),
+    (GRA/'BraxGrafika.cs', '''    public static string PowodStartu => Mistrzowie ? "Miasto Mistrzów, start na niskiej" : BraxProfilTelefonu.Powod;
+''', '''    public static string PowodStartu => BraxProfilTelefonu.Powod;
+'''),
+    (GRA/'BraxGrafika.cs', '''// Miasto Mistrzów zawsze zaczyna od NISKIEJ. Ręczna zmiana działa do końca sesji.
+''', '''// Miasto Mistrzów zaczyna od trybu dobranego do telefonu (BraxProfilTelefonu). Ręczna zmiana działa do końca sesji.
+'''),
+    # The areas' budget counts Unity's memory and the textures. The second copies of the meshes that filled it are gone (the
+    # gallery alone 480 MB), so NISKA gets a third back, and an area's scene bundle now costs about three times its size.
+    # Over it stands what the system itself says: free memory over the level at which Android starts closing apps.
+    (MM/'BraxChampionsObszary.cs', '''    public const int MnoznikPamieci = 4, BudzetLicznik = 1, BudzetMianownik = 3;
+''', '''    public const int MnoznikPamieci = 3, BudzetLicznik = 1, BudzetMianownik = 3;
+'''),
+    (MM/'BraxChampionsObszary.cs', '''    public const int BudzetMianownikNiska = 4;
+''', '''    public const int BudzetMianownikNiska = 3;
+    public const int ZapasSystemuMb = 150;
+    static float systemNastepne = -1f; static long systemMb = long.MaxValue;
+#if UNITY_ANDROID && !UNITY_EDITOR
+    static AndroidJavaObject menedzer, stanPamieci;
+#endif
+    /// <summary>MB left before Android starts closing apps (ActivityManager.MemoryInfo: availMem - threshold), read once a
+    /// second; long.MaxValue where the system does not say</summary>
+    public static long WolneSystemuMb()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        if (Time.unscaledTime < systemNastepne) return systemMb;
+        systemNastepne = Time.unscaledTime + 1f;
+        try
+        {
+            if (menedzer == null)
+            {
+                using (var gra = new AndroidJavaClass("com.unity3d.player.UnityPlayer"))
+                using (var ekran = gra.GetStatic<AndroidJavaObject>("currentActivity"))
+                    menedzer = ekran.Call<AndroidJavaObject>("getSystemService", "activity");
+                stanPamieci = new AndroidJavaObject("android.app.ActivityManager$MemoryInfo");
+            }
+            menedzer.Call("getMemoryInfo", stanPamieci);
+            systemMb = stanPamieci.Get<bool>("lowMemory") ? 0 : (stanPamieci.Get<long>("availMem") - stanPamieci.Get<long>("threshold")) / (1024 * 1024);
+        }
+        catch (Exception e) { systemMb = long.MaxValue; systemNastepne = float.MaxValue; Debug.LogWarning("A1_OBSZARY MemoryInfo: " + e.Message); }
+#endif
+        return systemMb;
+    }
+'''),
+    (MM/'BraxChampionsObszary.cs', '''        long mem = Wszystko ? 0 : PamiecMb(); bool pelno = mem > BudzetMb || Time.unscaledTime < niskaDo;
+''', '''        long mem = Wszystko ? 0 : PamiecMb(); bool pelno = mem > BudzetMb || Time.unscaledTime < niskaDo;
+        if (!Wszystko && WolneSystemuMb() < ZapasSystemuMb)
+        {
+            if (!pelno && Time.unscaledTime > czekaLog) { czekaLog = Time.unscaledTime + 10f; BraxStartLog.Etap("8 telefon: wolne " + WolneSystemuMb() + " MB ponad próg systemu · " + mem + "/" + BudzetMb + " MB", false); }
+            pelno = true;
+        }
+'''),
+    (MM/'BraxChampionsObszary.cs', '''(mianownik == BudzetMianownikNiska ? "NISKA: ¼" : "⅓")''', '''("1/" + mianownik)'''),
+    # the next diagnosis shows the whole process (Unity's counters leave out the graphics driver in a release build)
+    (GRA/'BraxStartLog.cs', '''    static bool Ready() => SceneManager''', '''    /// <summary>"RSS x MB, swap y MB" of the game's process as Android counts it; empty where it cannot be read</summary>
+    static string Proces()
+    {
+#if UNITY_ANDROID && !UNITY_EDITOR
+        try
+        {
+            string rss = "?", swap = "?";
+            foreach (var l in File.ReadLines("/proc/self/status"))
+            {
+                bool r = l.StartsWith("VmRSS:", System.StringComparison.Ordinal), s = l.StartsWith("VmSwap:", System.StringComparison.Ordinal);
+                if (!r && !s) continue;
+                var czesci = l.Split(new[] { ' ', '\\t' }, System.StringSplitOptions.RemoveEmptyEntries);
+                if (czesci.Length > 1 && long.TryParse(czesci[1], out long kb)) { if (r) rss = (kb / 1024).ToString(); else swap = (kb / 1024).ToString(); }
+            }
+            return ", RSS " + rss + ", swap " + swap;
+        }
+        catch { }
+#endif
+        return "";
+    }
+
+    static bool Ready() => SceneManager'''),
+    (GRA/'BraxStartLog.cs', ''' + ", grafika " + gpu + ")";''', ''' + ", grafika " + gpu + Proces() + ")";'''),
+    (GRA/'BraxStartLog.cs', '''(Texture.desiredTextureMemory / 1048576UL) + ")", false);''', '''(Texture.desiredTextureMemory / 1048576UL) + ", bez streamingu " + (Texture.nonStreamingTextureMemory / 1048576UL) + ")", false);'''),
+]
+
+# The step itself lives beside this file and is put into the machine's copy of the project.
+MEMORY_SOURCE = HERE/'ci_dane_pamiec.cs'
+MEMORY_EDITOR = Path('Assets/Editor/Mistrzowie/BraxChampionsPamiec.cs')
+MEMORY_GUID = '5d0c1c1b7f0e4c0a9b2d6f1224202601'
+
+
+def memory_step(project):
+    target = project/MEMORY_EDITOR
+    require(target.parent.is_dir(), 'missing editor folder')
+    target.write_bytes(MEMORY_SOURCE.read_bytes())
+    (project/(MEMORY_EDITOR.as_posix()+'.meta')).write_text('fileFormatVersion: 2\nguid: '+MEMORY_GUID+'\n')
+    print('BRAX_MM_EDIT in', target.name, flush=True)
+
+
+
 def edit(project, rules, back=False):
+    once = back is False and all(x in FIXES+FIXES_WORLD+FIXES_DATA+FIXES_PHONE for x in rules)
     for path in dict.fromkeys(p for p, _, _ in rules):
         file = project/path
         text = file.read_bytes().decode('utf-8')
         eol = '\r\n' if '\r\n' in text else '\n'
         pairs = [(a.replace('\n', eol), b.replace('\n', eol)) for p, a, b in rules if p == path]
-        if rules in (FIXES, FIXES_WORLD, FIXES_DATA) and all(text.count(b) == 1 for _, b in pairs):
+        if once and all(text.count(b) == 1 for _, b in pairs):
             print('BRAX_MM_EDIT already fixed', path.name, flush=True)
             continue
         for a, b in ([(b, a) for a, b in reversed(pairs)] if back else pairs):
@@ -967,7 +1108,9 @@ COLLECT_MARK = 'mm-zbieranie.txt'          # not among inputs(): it can never tr
 
 def collect(project, stage, install):
     if stage == 'data' and install:
+        memory_step(project)
         edit(project, FIXES_DATA)
+        edit(project, FIXES_PHONE)
     if not (stage.startswith('city') or stage in ('player', 'world')):
         return
     fixes, rules = (FIXES_WORLD, COLLECT_WORLD) if stage == 'world' else (FIXES, COLLECT)

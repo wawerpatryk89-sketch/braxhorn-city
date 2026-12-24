@@ -23,11 +23,15 @@ from pathlib import Path
 # The pipeline's own files (as tylko_workflow in mistrzowie-apk.yml): they never change the game.
 PIPELINE = {'.github/workflows/mistrzowie-apk.yml', 'unity-tools/mistrzowie/ci_czesc2.patch',
             'unity-tools/mistrzowie/ci_phase_store.sh', 'unity-tools/mistrzowie/ci_checkpoint.py',
-            'unity-tools/mistrzowie/ci_machines.py', 'unity-tools/mistrzowie/ci_tylko_apk.py'}
+            'unity-tools/mistrzowie/ci_machines.py', 'unity-tools/mistrzowie/ci_tylko_apk.py',
+            'unity-tools/mistrzowie/ci_dane_pamiec.cs', 'AGENTS.md', 'CLAUDE.md', 'ZASADA-1-BUDOWA-I-WAGA.md'}
+DOKUMENT = re.compile(r'docs/.+\.md')
 TEST = re.compile(r'unity-tools/mistrzowie/test_[a-z0-9_]+\.py')
 # Code that runs on the phone only: scripts directly in these folders (the editor's code lives in Assets/Editor).
 KOD = re.compile(r'unity-city/Assets/(?:Claude|Mistrzowie)/[A-Za-z0-9_]+\.cs')
 GLEBOKOSC = 40
+# the save of the data stage (ci_machines.index_name('data')); this file also runs alone, without ci_machines beside it
+DANE = 'data-r2.json'
 PROJEKT = Path('unity-city')
 
 
@@ -41,7 +45,7 @@ def gh(*args, raw=False):
 
 def rodzaj(name, status):
     """'ci' - the pipeline's own file; 'kod' - a modified script that runs on the phone; None - needs the full build"""
-    if name in PIPELINE or TEST.fullmatch(name):
+    if name in PIPELINE or TEST.fullmatch(name) or DOKUMENT.fullmatch(name):
         return 'ci'
     if status == 'modified' and KOD.fullmatch(name):
         return 'kod'
@@ -72,7 +76,7 @@ def baza(repo, head):
         if len(parents) != 1:
             raise SystemExit('BRAX_MM_TYLKO_APK a merge commit on the way back: ' + c)
         c = parents[0]
-        if 'data.json' in zapisane(repo, c):
+        if DANE in zapisane(repo, c):
             return c
     raise SystemExit('BRAX_MM_TYLKO_APK no saved data stage within %d commits before %s - use the normal build' % (GLEBOKOSC, head))
 
@@ -103,6 +107,7 @@ def sha_bytes(b):
 
 def naloz(repo, base, head, projekt=PROJEKT):
     """writes the changed phone scripts of head into the restored project of base; returns them"""
+    import ci_machines
     kod = zmiany(repo, base, head)
     for name in kod:
         rel = Path(name).relative_to('unity-city')
@@ -115,6 +120,8 @@ def naloz(repo, base, head, projekt=PROJEKT):
         stary = cel.read_bytes()
         cel.write_bytes(nowy)
         print('BRAX_MM_TYLKO_APK', name, sha_bytes(stary)[:12], '->', sha_bytes(nowy)[:12], flush=True)
+        # the script of the repository has not got the changes the data stage makes to it (memory, 24.12.2026)
+        ci_machines.edit(projekt, [x for x in ci_machines.FIXES_PHONE if x[0] == rel])
     return kod
 
 

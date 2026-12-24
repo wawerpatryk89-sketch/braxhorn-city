@@ -221,7 +221,10 @@ jobs:
               ok = bool(pliki) and len(pliki) < 300 and all(
                   f in ('unity-tools/mistrzowie/ci_czesc2.patch', 'unity-tools/mistrzowie/ci_phase_store.sh',
                         'unity-tools/mistrzowie/ci_checkpoint.py', 'unity-tools/mistrzowie/ci_machines.py',
-                        'unity-tools/mistrzowie/ci_tylko_apk.py') or
+                        'unity-tools/mistrzowie/ci_tylko_apk.py', 'unity-tools/mistrzowie/ci_dane_pamiec.cs',
+                        'AGENTS.md', 'CLAUDE.md', 'ZASADA-1-BUDOWA-I-WAGA.md') or
+                  # 24.12.2026: documents are not in the game (the owner had the old rules removed)
+                  (f.startswith('docs/') and f.endswith('.md')) or
                   f == '.github/workflows/mistrzowie-apk.yml' or re.fullmatch(r'unity-tools/mistrzowie/test_[a-z0-9_]+\.py', f) for f in pliki)
               parents = [x['sha'] for x in d.get('parents', [])]
               # Only the offline scan simulator calls this Editor helper. Keep #112's
@@ -263,10 +266,6 @@ jobs:
           sparse-checkout: |
             /.gitignore
             docs/audyty/mistrzowie-apk-90/build-size-90.json
-            docs/zasady/NAPISY_PREMIUM_ZAKAZ_TANICH_20261110.md
-            docs/zasady/PIASEK_ZAPADANIE_SLADY_20261110.md
-            docs/zasady/ZASADA_SKLEP_MODELE_GLOBALNE_20261111.md
-            docs/zasady/ZASADA_TELEWIZORY_FILMY_20261111.md
             docs/zlecenia/MISTRZOWIE_PULS_PLAN_20261201.md
             docs/zlecenia/plansze/MISTRZOWIE_E1_MURAL_WLASCICIEL_20261110.png
             unity-tools/city-rebuild/audit_assets.py

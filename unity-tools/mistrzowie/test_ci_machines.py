@@ -227,8 +227,9 @@ class Machines(unittest.TestCase):
     def test_data_stage_drops_the_pack_cache_before_it_writes_the_data_files(self):
         with tempfile.TemporaryDirectory() as tmp:
             project=Path(tmp); script=project/m.CONTENT_EDITOR
-            script.parent.mkdir(parents=True)
-            shutil.copyfile(ROOT/'unity-city'/m.CONTENT_EDITOR,script)
+            for name in {p for p,_,_ in m.FIXES_DATA+m.FIXES_PHONE}:
+                (project/name).parent.mkdir(parents=True,exist_ok=True)
+                shutil.copyfile(ROOT/'unity-city'/name,project/name)
             m.collect(project,'data',install=True)
             after=script.read_bytes(); text=after.decode('utf-8')
             baseline=text.split('public static void Baseline(')[1].split('public static string Bucket(')[0]

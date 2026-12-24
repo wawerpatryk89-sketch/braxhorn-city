@@ -149,7 +149,7 @@ class TylkoApk(unittest.TestCase):
 
     def fake(self, files, saved=None, contents=None):
         return Fake({self.H: [self.C2], self.C2: [self.C1], self.C1: [self.BASE], self.BASE: ['9' * 40]},
-                    saved if saved is not None else {self.BASE: ['import.json', 'data.json', 'world.json']}, files, contents)
+                    saved if saved is not None else {self.BASE: ['import.json', t.DANE, 'world.json']}, files, contents)
 
     def use(self, f):
         self.enterContext(patch.object(t, 'gh', f.gh))
@@ -188,14 +188,18 @@ class TylkoApk(unittest.TestCase):
     def test_phone_scripts_go_into_the_restored_project(self):
         files = [{'filename': 'unity-city/Assets/Claude/BraxGrafika.cs', 'status': 'modified'},
                  {'filename': '.github/workflows/mistrzowie-apk.yml', 'status': 'modified'}]
-        self.use(self.fake(files, contents={'unity-city/Assets/Claude/BraxGrafika.cs': b'// new\n'}))
+        repo = (ROOT / 'unity-city/Assets/Claude/BraxGrafika.cs').read_bytes() + b'// new\n'
+        self.use(self.fake(files, contents={'unity-city/Assets/Claude/BraxGrafika.cs': repo}))
         with tempfile.TemporaryDirectory() as d:
             projekt = Path(d) / 'unity-city'
             (projekt / 'Assets/Claude').mkdir(parents=True)
             (projekt / 'Assets/Claude/BraxGrafika.cs').write_text('// old\n')
             with contextlib.redirect_stdout(open(os.devnull, 'w')):
                 self.assertEqual(t.naloz('o/r', self.BASE, self.H, projekt), ['unity-city/Assets/Claude/BraxGrafika.cs'])
-            self.assertEqual((projekt / 'Assets/Claude/BraxGrafika.cs').read_text(), '// new\n')
+            text = (projekt / 'Assets/Claude/BraxGrafika.cs').read_text(encoding='utf-8')
+            self.assertTrue(text.endswith('// new\n'))
+            # what the data stage changed in this script is in the new one as well
+            self.assertIn('PowodStartu => BraxProfilTelefonu.Powod;', text)
 
     def test_a_script_missing_from_the_restored_project_stops(self):
         files = [{'filename': 'unity-city/Assets/Claude/BraxGrafika.cs', 'status': 'modified'}]
