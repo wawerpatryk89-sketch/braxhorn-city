@@ -151,6 +151,8 @@ tag=miasto-mistrzow-windows-dziennik
 gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title 'Miasto Mistrzów · Windows · dziennik pakowania' --notes 'Plik techniczny, nie gra.'
 cat > "$RUNNER_TEMP/dziennik.sh" <<'KONIEC'
 f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER-$MM_STAGE.txt"; n=0; d=0
+# plik jest publiczny: bez konta, licencji i adresów
+czysc() { sed -i -E '/Licens|serial number|UnityConnect|logged in|Machine Id|Session Id|orrelation Id/Id; s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}/(usunięte)/g' "$f"; }
 while sleep 30; do
   n=$((n + 1))
   c=$(docker ps -q --no-trunc | head -1)
@@ -168,9 +170,10 @@ while sleep 30; do
         echo "BRAX_LIMIT miękki $(cat "$g/memory.high") twardy $(cat "$g/memory.max") teraz $(cat "$g/memory.current") wymiana $(cat "$g/memory.swap.current" 2>/dev/null) $(tr '\\n' ' ' < "$g/memory.events")"
       else echo 'BRAX_LIMIT brak miękkiego limitu'; fi
       [ -e "$RUNNER_TEMP/unity-koniec.txt" ] || { docker logs -f "$c" > "$RUNNER_TEMP/unity-koniec.txt" 2>&1 & }
-      tail -n 3000 "$RUNNER_TEMP/unity-koniec.txt" 2>/dev/null | grep -E '^BRAX_|^Building |^Compiling shader|^Error building|Exception:' | grep -v '^BRAX_RES' | tail -5 | cut -c1-200
+      tail -n 3000 "$RUNNER_TEMP/unity-koniec.txt" 2>/dev/null | grep -E '^BRAX_|^Building |Failed to write|^Error building|Exception:' | grep -v '^BRAX_RES' | tail -5 | cut -c1-200
       echo "ostatnio: $(tail -n 2 "$RUNNER_TEMP/unity-koniec.txt" 2>/dev/null | tr '\\n' ' ' | cut -c1-240)"
     fi; echo; } >> "$f" 2>&1
+  [ $((n % 4)) -ne 0 ] || czysc
   [ $((n % 4)) -ne 0 ] || timeout 50 gh release upload "$1" "$f" --repo "$GITHUB_REPOSITORY" --clobber > /dev/null 2>&1 || true
 done
 KONIEC
@@ -180,6 +183,7 @@ DZIENNIK_KONIEC = '''f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER-$MM_STAGE.txt"
 { echo "KONIEC UNITY: $WYNIK"; date -u; free -m | tail -2; df -h / unity-city | tail -2
   sudo dmesg | grep -iE 'oom|killed process|out of memory|btrfs.*error|I/O error' | tail -12 | cut -c1-300
   echo '--- ostatnie wiersze Unity'; tail -n 40 "$RUNNER_TEMP/unity-koniec.txt" | cut -c1-240; } >> "$f" 2>&1 || true
+sed -i -E '/Licens|serial number|UnityConnect|logged in|Machine Id|Session Id|orrelation Id/Id; s/[A-Za-z0-9._%+-]+@[A-Za-z0-9.-]+[.][A-Za-z]{2,}/(usunięte)/g' "$f"
 tail -n 60 "$f" || true
 timeout 90 gh release upload miasto-mistrzow-windows-dziennik "$f" --repo "$GITHUB_REPOSITORY" --clobber || true
 '''

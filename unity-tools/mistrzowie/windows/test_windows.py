@@ -147,6 +147,39 @@ class Reszta(unittest.TestCase):
         b = (TU.parents[2] / 'unity-city/Assets/Editor/Windows/BraxWindowsBuild.cs').read_text(encoding='utf-8')
         self.assertLess(b.index('EditorUtility.UnloadUnusedAssetsImmediate();'), b.index('BuildPipeline.BuildPlayer('))
 
+    def test_podzial_danych(self):
+        """przebieg 14: dane miasta przekroczyły 4 GB w jednym pliku; magazyny stoją przed miastem, a gra szuka miasta z nazwy"""
+        b = (TU.parents[2] / 'unity-city/Assets/Editor/Windows/BraxWindowsBuild.cs').read_text(encoding='utf-8')
+        self.assertIn('new[] { startPath }.Concat(magazyny).Concat(swiat)', b)
+        self.assertLess(b.index('BraxWindowsPodzial.Magazyny('), b.index('Miejsce(); const'))
+        self.assertLess(b.index('BuildPipeline.BuildPlayer('), b.index('BraxWindowsPodzial.Sprawdz('))
+        import naloz_windows as nw
+        self.assertIn('"Mistrzowie_Explore"', [p[2] for p in nw.POPRAWKI if p[0] == 'Assets/Updates/BraxContent.cs'])
+
+    def test_skrypty_w_scenie_maja_swoj_plik(self):
+        """przebieg 14: Unity zgubiło BraxZycieHud i BraxProgramMM, bo klasa zapisana w scenie musi leżeć w pliku o swojej nazwie"""
+        import re
+        a = TU.parents[2] / 'unity-city/Assets'
+        gdzie = {}
+        for f in (a / 'Windows').rglob('*.cs'):
+            for k in re.findall(r'\bclass\s+(\w+)\s*:\s*MonoBehaviour', f.read_text(encoding='utf-8')):
+                gdzie[k] = f.stem
+        for f in (a / 'Editor/Windows').glob('*.cs'):
+            t = f.read_text(encoding='utf-8')
+            for k in set(re.findall(r'AddComponent<(\w+)>', t)) | set(re.findall(r'typeof\((\w+)\)', t)):
+                if k in gdzie:
+                    self.assertEqual(gdzie[k], k, f.name)
+
+    def test_dziennik_bez_danych_wlasciciela(self):
+        """dziennik jest publiczny: wiersze konta i licencji Unity nie mogą się w nim znaleźć"""
+        import subprocess, zrob_workflow as zw  # noqa: E401
+        wzor = [l for l in zw.DZIENNIK_KONIEC.splitlines() if l.startswith('sed -i -E')][0]
+        with tempfile.TemporaryDirectory() as t:
+            f = Path(t) / 'd.txt'
+            f.write_text('User ktos@poczta.pl logged in\n[Licensing::Client] serial number : "F4-1"\nBRAX_RUCHY 79\nkontakt ktos@poczta.pl\n')
+            subprocess.run(['bash', '-c', wzor], env={'f': str(f), 'PATH': '/usr/bin:/bin', 'LANG': 'C.UTF-8'}, check=True)
+            self.assertEqual(f.read_text(), 'BRAX_RUCHY 79\nkontakt (usunięte)\n')
+
     def test_postacie_wlasciciela(self):
         """24.12.2026: „wziął same postacie bez animacji, to był błąd”: 79 postaci gra ruchy z własnych plików"""
         import postacie_wlasciciela as pw

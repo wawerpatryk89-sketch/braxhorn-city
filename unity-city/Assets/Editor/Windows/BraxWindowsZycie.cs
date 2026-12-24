@@ -36,7 +36,7 @@ public static class BraxWindowsZycie
         z.nav = Siatka(); var inst = NavMesh.AddNavMeshData(z.nav); List<NavMeshLinkInstance> lacza = null;
         try { siec = z.siec = BraxWindowsSiec.Zbuduj(K, zakres, Uwaga); lacza = BraxSiec.Wlacz(siec); z.miejsca = Miejsca(plan, root.transform); Czesc("mieszkańcy", () => z.osoby = Osoby(plan, root.transform, z)); Czesc("pojazdy", () => Pojazdy(root, z)); Czesc("walka, plaża i Brax", () => Reszta(root, z)); }
         finally { if (lacza != null) foreach (var l in lacza) l.Remove(); inst.Remove(); }
-        foreach (var t in new[] { typeof(BraxEkipaMM), typeof(BraxLigaMM), typeof(BraxPolicjaMM), typeof(BraxProgramMM), typeof(BraxMorzeMM), typeof(BraxEtatyMM), typeof(BraxBrudMM), typeof(BraxGodzinyMM), typeof(BraxZycieHud), typeof(BraxMapaMM) }) root.AddComponent(t);
+        foreach (var t in new[] { typeof(BraxEkipaMM), typeof(BraxLigaMM), typeof(BraxPolicjaMM), typeof(BraxMorzeMM), typeof(BraxEtatyMM), typeof(BraxBrudMM), typeof(BraxGodzinyMM), typeof(BraxMapaMM) }) root.AddComponent(t);
         if (bledy.Count == 0) root.SetActive(true); Directory.CreateDirectory("../mistrzowie-evidence"); File.WriteAllLines("../mistrzowie-evidence/zycie.txt", new[] { "osób " + z.osoby.Length + ", miejsc " + z.miejsca.Length }.Concat(z.miejsca.Select(m => m.nazwa + " punktów " + m.punkty.Length + " siedzisk " + m.siedzenia.Length)).Concat(uwagi.Select(u => "DO POPRAWKI " + u)));
         if (bledy.Count > 0) throw new InvalidOperationException(string.Join(" | ", bledy)); Debug.Log("BRAX_ZYCIE wstawione: osób " + z.osoby.Length + ", miejsc " + z.miejsca.Length + ", uwag " + uwagi.Count);
     }

@@ -31,6 +31,8 @@ public sealed class BraxZycie : MonoBehaviour
 
     void Awake()
     {
+        // klasy z cudzym plikiem (BraxMapaMM.cs, BraxPlazaMM.cs) Unity gubi przy zapisie sceny, więc dochodzą przy starcie
+        if (!GetComponent<BraxZycieHud>()) gameObject.AddComponent<BraxZycieHud>(); if (!GetComponent<BraxProgramMM>()) gameObject.AddComponent<BraxProgramMM>();
         Jest = this; if (nav) inst = NavMesh.AddNavMeshData(nav); lacza = BraxSiec.Wlacz(siec); NavMesh.SetAreaCost(3, 14f); NavMesh.pathfindingIterationsPerFrame = 400;
         foreach (var m in miejsca) { wg[m.nazwa] = m; m.zajPunkt = new BraxOsoba[m.punkty.Length]; m.zajSiedz = new BraxOsoba[m.siedzenia.Length]; }
         foreach (var o in osoby) if (o) wgId[o.id] = o;

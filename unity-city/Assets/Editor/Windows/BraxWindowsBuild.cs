@@ -86,18 +86,20 @@ public static class BraxWindowsBuild
         new GameObject("BRAXHORN ekran startowy").AddComponent<BraxStart>();
         const string startPath = "Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Start.unity";
         if (!EditorSceneManager.SaveScene(start, startPath)) throw new IOException("Nie zapisano ekranu startowego");
-        var sceny = new[] { startPath, BraxChampionsExplorer.ScenePath }.Concat(BraxChampionsPodzial.Sceny()).ToArray();
+        var swiat = new[] { BraxChampionsExplorer.ScenePath }.Concat(BraxChampionsPodzial.Sceny()).ToArray(); var magazyny = BraxWindowsPodzial.Magazyny(swiat);
+        var sceny = new[] { startPath }.Concat(magazyny).Concat(swiat).ToArray();      // kolejność ma znaczenie: BraxWindowsPodzial
         EditorBuildSettings.scenes = sceny.Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
         AssetDatabase.SaveAssets();
         string wyjscie = Path.GetFullPath("../build/Windows/BRAXHORN Miasto Mistrzow"); if (Directory.Exists(wyjscie)) Directory.Delete(wyjscie, true); Directory.CreateDirectory(wyjscie);
         Debug.Log("BRAX_WINDOWS buduję " + sceny.Length + " scen");
-        bool lz4 = Miejsce();
+        Miejsce(); const bool lz4 = false;      // osobne pliki, każdy poniżej 4 GB; do pobrania i tak są pakowane (pakuj_gre.sh)
         // przebieg 10: Unity zabite z braku pamięci zaraz po tym miejscu; ustawienia tysięcy obrazów i nieużywane zasoby schodzą z pamięci, zanim wczyta się miasto
         EditorUtility.UnloadUnusedAssetsImmediate(); BraxChampionsZasoby.Zwolnij("przed składaniem gry", false);
-        var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = sceny, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, locationPathName = wyjscie + "/Miasto Mistrzow.exe", options = lz4 ? BuildOptions.CompressWithLz4 : BuildOptions.None });
+        var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = sceny, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, locationPathName = wyjscie + "/Miasto Mistrzow.exe", options = BuildOptions.None });
         if (BraxPusteZrodla.Naruszone.Count > 0) throw new InvalidDataException("Unity wczytało opróżnione źródła, gra odrzucona: " + string.Join(", ", BraxPusteZrodla.Naruszone.Take(8)));
         if (r.summary.result == BuildResult.Succeeded) Debug.Log("BRAX_WINDOWS w grze scen " + sceny.Length + " z " + sceny.Length + ", LZ4 " + lz4 + ", wolne po budowie " + Wolne() + " GiB");
         if (r.summary.result != BuildResult.Succeeded) throw new InvalidOperationException("Gra na Windows: " + r.summary.result + ", błędów " + r.summary.totalErrors);
+        BraxWindowsPodzial.Sprawdz(wyjscie + "/Miasto Mistrzow_Data");
         if (!File.Exists(wyjscie + "/Miasto Mistrzow_Data/Plugins/x86_64/SDL2.dll")) Debug.LogWarning("BRAX_WINDOWS SDL2.dll nie trafiło do gry: pady PlayStation i Nintendo mogą nie działać");
         File.WriteAllText("../build/Windows/gotowe.txt", Commit + "\n" + PlayerSettings.bundleVersion + "\n" + r.summary.totalSize + "\n");
         Debug.Log("BRAX_WINDOWS_GRA wersja " + PlayerSettings.bundleVersion + " bajtów " + r.summary.totalSize + " czas " + r.summary.totalTime);

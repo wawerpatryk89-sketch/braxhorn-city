@@ -57,6 +57,8 @@ POPRAWKI = [
         Application.targetFrameRate = fps;''', '''        QualitySettings.vSyncCount = 1;        // komputer: tyle klatek, ile pokazuje ekran, bez rozrywania obrazu
         Application.targetFrameRate = -1;''', 1, 'synchronizacja z ekranem'),
 
+    ('Assets/Updates/BraxContent.cs', 'Path.GetFileNameWithoutExtension(SceneUtility.GetScenePathByBuildIndex(1))', '"Mistrzowie_Explore"', 1,
+     'miasto z nazwy: przed nim na liście scen stoją magazyny danych (BraxWindowsPodzial)'),
     (ZASIEG, 'QualitySettings.streamingMipmapsMemoryBudget = SystemInfo.systemMemorySize >= 6000 ? 768 : 640;',
      'QualitySettings.streamingMipmapsMemoryBudget = BraxPC.BudzetTekstur();', 1, 'ostrzejsze tekstury'),
     (OBSZARY, 'static int Budzet() => Mathf.Clamp(SystemInfo.systemMemorySize * BudzetLicznik / mianownik, 1200, 3600);',
