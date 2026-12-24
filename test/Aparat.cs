@@ -1,6 +1,6 @@
 // Aparat do zdjęć gotowej gry (tylko na maszynie próbnej, nigdy w wydaniu): dochodzi do kopii gry jako osobna biblioteka, przenosi gracza w miejsca z listy,
 // czeka, aż wczyta się dzielnica, i zapisuje obraz z kamery gry.
-using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using UnityEngine; using UnityEngine.LowLevel; using UnityEngine.SceneManagement;
+using System; using System.Collections.Generic; using System.IO; using System.Linq; using System.Reflection; using UnityEngine; using UnityEngine.SceneManagement;
 public static class BraxAparat
 {
     const float K = 2.33f / 1.8f; static string kat; static float t0 = -1f, faza0; static int etap, nr, klatek; static BraxGymPlayer g; static Camera cam; static readonly List<Zdj> lista = new List<Zdj>(); static bool wlaczony; static float ostatni;
@@ -12,10 +12,10 @@ public static class BraxAparat
     public static void Wlacz()
     {
         kat = Environment.GetEnvironmentVariable("BRAX_APARAT_DIR"); if (string.IsNullOrEmpty(kat) || wlaczony) return; wlaczony = true; Directory.CreateDirectory(kat);
-        var p = PlayerLoop.GetCurrentPlayerLoop(); var l = p.subSystemList.ToList(); l.Add(new PlayerLoopSystem { type = typeof(BraxAparat), updateDelegate = Klatka }); p.subSystemList = l.ToArray(); PlayerLoop.SetPlayerLoop(p); L("włączony"); Application.runInBackground = true;
+        var o = new GameObject("Aparat"); UnityEngine.Object.DontDestroyOnLoad(o); o.AddComponent<BraxAparatKlatki>(); L("włączony " + (o.GetComponent<BraxAparatKlatki>() ? "z klatkami" : "BEZ klatek"));
     }
 
-    static void Klatka() { try { Krok(); } catch (Exception e) { L("BŁĄD etap " + etap + " zdjęcie " + nr + ": " + e); if (etap == 3) Dalej(); else if (Time.realtimeSinceStartup > 1500f) Application.Quit(3); } }
+    internal static void Klatka() { try { Krok(); } catch (Exception e) { L("BŁĄD etap " + etap + " zdjęcie " + nr + ": " + e); if (etap == 3) Dalej(); else if (Time.realtimeSinceStartup > 1500f) Application.Quit(3); } }
 
     static void Krok()
     {
@@ -23,7 +23,7 @@ public static class BraxAparat
         if (etap == 0)      // ekran startowy: START, gdy nikt nie wcisnął
         {
             var s = UnityEngine.Object.FindAnyObjectByType<BraxStart>(); if (s && t > 25f) { var f = typeof(BraxStart).GetField("ekranStartowy", BindingFlags.NonPublic | BindingFlags.Instance); if ((bool)f.GetValue(s)) { f.SetValue(s, false); L("START"); } }
-            g = UnityEngine.Object.FindAnyObjectByType<BraxGymPlayer>(); if (g && g.view && g.isActiveAndEnabled) { if (t0 < 0f) { t0 = t; klatek = 0; } if (t - t0 > 45f && klatek > 12 && BraxChampionsObszary.Laduje == 0) { cam = g.view; Lista(); etap = 1; faza0 = t; ScreenCapture.CaptureScreenshot(Path.Combine(kat, "00-po-wejsciu.png")); L("miasto gotowe po " + t.ToString("F0") + " s, zdjęć " + lista.Count); } }
+            g = UnityEngine.Object.FindAnyObjectByType<BraxGymPlayer>(); if (g && g.view && g.isActiveAndEnabled) { if (t0 < 0f) { t0 = t; klatek = 0; } if (t - t0 > 45f && klatek > 12 && BraxChampionsObszary.Laduje == 0) { cam = g.view; Lista(); etap = 1; faza0 = t; Ekran("00-po-wejsciu"); L("miasto gotowe po " + t.ToString("F0") + " s, zdjęć " + lista.Count); } }
             return;
         }
         if (etap == 1) { if (t - faza0 < 6f) return; try { BraxGrafika.Ustaw(BraxGrafika.Tryb.Wysoka); } catch (Exception e) { L("grafika: " + e.Message); } nr = -1; Dalej(); return; }
@@ -35,7 +35,7 @@ public static class BraxAparat
         }
         if (etap == 3)
         {
-            var z = lista[nr]; if (z.interfejs) { if (klatek < 4) return; ScreenCapture.CaptureScreenshot(Path.Combine(kat, z.n + ".png")); L("zdjęcie " + z.n + " (ekran gry)"); etap = 4; klatek = 0; return; }
+            var z = lista[nr]; if (z.interfejs) { if (klatek < 4) return; Ekran(z.n); L("zdjęcie " + z.n + " (ekran gry)"); etap = 4; klatek = 0; return; }
             var k = z.kadr(); if (k == null) { L("bez kadru " + z.n); Dalej(); return; } cam.transform.position = k.Value.Item1; cam.transform.LookAt(k.Value.Item2); if (klatek < 5) return; Obraz(z.n); Dalej(); return;
         }
         if (etap == 4 && klatek > 4) Dalej();
@@ -50,10 +50,18 @@ public static class BraxAparat
         var z = lista[nr]; var p = z.gracz; if (Physics.Raycast(p + Vector3.up * 2.2f * K, Vector3.down, out var h, 12f * K, ~0, QueryTriggerInteraction.Ignore)) p = h.point + Vector3.up * .05f; g.TravelTo(p, z.yaw); etap = 2; L("miejsce " + z.n + " " + (p / K).ToString("F1"));
     }
 
+    // cały ekran gracza (z napisami gry) czytany na końcu klatki
+    static string ekran; static void Ekran(string n) { ekran = n; }
+    internal static void KoniecKlatki()
+    {
+        if (ekran == null) return; string n = ekran; ekran = null; int W = Screen.width, H = Screen.height; var x = new Texture2D(W, H, TextureFormat.RGB24, false); RenderTexture.active = null; x.ReadPixels(new Rect(0, 0, W, H), 0, 0, false); x.Apply();
+        File.WriteAllBytes(Path.Combine(kat, n + ".jpg"), x.EncodeToJPG(88)); UnityEngine.Object.Destroy(x); L("ekran " + n);
+    }
+
     static void Obraz(string n)
     {
         const int W = 1920, H = 1080; var rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB) { antiAliasing = 4 }; var st = cam.targetTexture; cam.targetTexture = rt; cam.Render(); cam.targetTexture = st; var a = RenderTexture.active; RenderTexture.active = rt;
-        var x = new Texture2D(W, H, TextureFormat.RGB24, false); x.ReadPixels(new Rect(0, 0, W, H), 0, 0); x.Apply(); RenderTexture.active = a; File.WriteAllBytes(Path.Combine(kat, n + ".jpg"), x.EncodeToJPG(88)); UnityEngine.Object.Destroy(x); rt.Release(); UnityEngine.Object.Destroy(rt); L("zdjęcie " + n + " z " + (cam.transform.position / K).ToString("F1"));
+        var x = new Texture2D(W, H, TextureFormat.RGB24, false); x.ReadPixels(new Rect(0, 0, W, H), 0, 0, false); x.Apply(); RenderTexture.active = a; File.WriteAllBytes(Path.Combine(kat, n + ".jpg"), x.EncodeToJPG(88)); UnityEngine.Object.Destroy(x); rt.Release(); UnityEngine.Object.Destroy(rt); L("zdjęcie " + n + " z " + (cam.transform.position / K).ToString("F1"));
     }
 
     // ---- kadry ----
@@ -65,7 +73,7 @@ public static class BraxAparat
         float cx = (x0 + x1) * .5f, cz = (z0 + z1) * .5f, r = Mathf.Max(x1 - x0, z1 - z0) * .5f; var l = new List<(float, Vector3)>(); var cel = M(cx, wys * .45f, cz);
         for (int i = 0; i < 24; i++) foreach (float d in new[] { r * 1.35f + 14f, r * 1.1f + 9f }) foreach (float h in new[] { 2.2f, 7f })
         {
-            float a = i * 15f * Mathf.Deg2Rad, x = cx + Mathf.Sin(a) * d, z = cz + Mathf.Cos(a) * d; float y = Ziemia(x, z, 1.8f); var p = new Vector3(x * K, y + h * K, z * K); if (Physics.CheckSphere(p, .8f * K, ~0, QueryTriggerInteraction.Ignore)) continue; float ok = 0f; int n = 0;
+            float a = i * 15f * .0174532925f, x = cx + Mathf.Sin(a) * d, z = cz + Mathf.Cos(a) * d; float y = Ziemia(x, z, 1.8f); var p = new Vector3(x * K, y + h * K, z * K); if (Physics.CheckSphere(p, .8f * K, ~0, QueryTriggerInteraction.Ignore)) continue; float ok = 0f; int n = 0;
             foreach (float u in new[] { -.8f, -.4f, 0f, .4f, .8f }) foreach (float v in new[] { .2f, .6f }) { var c = new Vector3(cx * K, y + wys * v * K, cz * K) + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.right * u * r * .7f * K; var dir = c - p; float w = Wolne(p, dir.normalized, dir.magnitude); ok += Mathf.Clamp01(w / (dir.magnitude - r * K * 1.05f)); n++; }
             l.Add((ok / n + (h < 3f ? .06f : 0f), p));
         }
@@ -96,4 +104,9 @@ public static class BraxAparat
         Vector3 R(float x, float y, float z) => M(862f + x, y + .2f, -104f + z); var re = R(-4f, .3f, -2f); D("30-marina-taras", re, Stale(R(-22f, 5f, -30f), R(2f, 3f, 0f))); D("31-marina-sala", re, Stale(R(-4.2f, 1.9f, -3.4f), R(-12f, 1.2f, .6f))); D("32-marina-sala-2", re, Wnetrze(840f, -110f, 884f, -96f)); D("33-marina-sala-3", re, Wnetrze(840f, -110f, 884f, -96f, 1)); D("34-marina-z-zewnatrz", re, Zewn(838f, -117f, 886f, -94f, 7f)); E("35-marina-gra", re, 90f);
         D("40-samolot", pr, () => { var s = UnityEngine.Object.FindAnyObjectByType<BraxSamolot>(); if (!s || !s.samolot) return null; var p = s.samolot.position; return (p + s.samolot.right * 26f * K * .6f - s.samolot.forward * 24f * K * .6f - Vector3.up * 9f * K * .6f, p - s.samolot.forward * 16f * K * .6f); });
     }
+}
+public sealed class BraxAparatKlatki : MonoBehaviour
+{
+    void Update() { BraxAparat.Klatka(); }
+    System.Collections.IEnumerator Start() { var k = new WaitForEndOfFrame(); while (true) { yield return k; BraxAparat.KoniecKlatki(); } }
 }
