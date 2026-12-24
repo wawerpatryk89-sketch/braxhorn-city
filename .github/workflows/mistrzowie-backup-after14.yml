@@ -1,0 +1,23 @@
+# TEST GOTOWEJ GRY: gałąź tylko do tego. Włącza wydaną grę na maszynie z Windowsem i robi zdjęcia; niczego nie buduje i nie zmienia wydania gry.
+# Nazwa pliku jest taka jak na main, bo tylko taki plik GitHub pozwala uruchomić ręcznie.
+name: Miasto Mistrzów — test gry na Windowsie
+on:
+  workflow_dispatch: {}
+permissions:
+  contents: write
+concurrency:
+  group: mistrzowie-windows-test
+  cancel-in-progress: false
+jobs:
+  test:
+    runs-on: windows-2022
+    timeout-minutes: 150
+    steps:
+    - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+      with:
+        persist-credentials: false
+    - name: Pobierz, włącz i zrób zdjęcia
+      shell: pwsh
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: ./test/test_gry.ps1 -Tag miasto-mistrzow-windows-16 -Repo $env:GITHUB_REPOSITORY -Nr 16
