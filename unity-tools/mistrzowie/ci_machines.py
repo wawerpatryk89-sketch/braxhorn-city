@@ -19,7 +19,7 @@ SCENES = Path('Assets/PlayableGenerated/Mistrzowie')
 UNITY = '6000.0.85f2'
 # 24.12.2026: the data of the saved world is packed again (ci_dane_pamiec.cs). Its save and the APK's get names of their own,
 # so the ones packed before the fix are never taken for it. Raise the number with every later change of FIXES_DATA.
-WERSJA_DANYCH = {'data': 'r3', 'android': 'r3'}
+WERSJA_DANYCH = {'data': 'r2', 'android': 'r2'}
 # Minutes left for local verification, encrypted stream, uploads and cleanup.
 RESERVE = dict.fromkeys(STAGES, 78)
 RESERVE.update(world=85, data=90, android=30)

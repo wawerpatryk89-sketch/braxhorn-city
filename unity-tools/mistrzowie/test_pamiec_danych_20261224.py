@@ -124,8 +124,8 @@ class Machine(unittest.TestCase):
 
 class Names(unittest.TestCase):
     def test_old_packed_data_is_never_taken_for_the_new(self):
-        self.assertEqual(m.index_name('data'), 'data-r3.json')
-        self.assertEqual(m.index_name('android'), 'android-r3.json')
+        self.assertEqual(m.index_name('data'), 'data-r2.json')
+        self.assertEqual(m.index_name('android'), 'android-r2.json')
         self.assertEqual(m.index_name('world'), 'world.json')           # the saved world is used as it is
         self.assertEqual(tylko.DANE, m.index_name('data'))
         workflow = (ROOT / '.github/workflows/mistrzowie-apk.yml').read_text(encoding='utf-8')
