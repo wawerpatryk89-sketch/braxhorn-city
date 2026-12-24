@@ -3,7 +3,7 @@ import gl as S
 from swiat import *
 import tekstury as TX
 class Rys:
-    def __init__(s,W,H,ss=1.0,vfov=30.,na=1000):
+    def __init__(s,W,H,ss=1.0,vfov=float(__import__("os").environ.get("VF","30")),na=1000):
         s.W,s.H=W,H;s.w,s.h=int(W*ss),int(H*ss);c=s.c=moderngl.create_standalone_context(backend='egl')
         k=f'const float SIGMA={SIG:.6f},BETA={BETA:.4f};\n'
         ws=lambda t:t.replace('const float DX=.1',k+'const float DX=.1')

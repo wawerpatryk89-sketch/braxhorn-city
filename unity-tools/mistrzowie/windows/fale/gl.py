@@ -61,12 +61,12 @@ void main(){vec4 gb=texelFetch(tG,ivec2(gl_FragCoord.xy),0);if(gb.w<-.5){vec4 q=
  float mok=p.y<46.?textureLod(tM,uvS(p),0.).y:1.;
  // --- piasek ---
  float bx=bed(p+vec2(.1,0.))-bed(p-vec2(.1,0.)),bz=bed(p+vec2(0.,.1))-bed(p-vec2(0.,.1));
- vec3 Nb=normalize(vec3(-bx/.2,1.,-bz/.2));float gr=smoothstep(.05,.9,mok);
+ vec3 Nb=normalize(vec3(-bx/.2,1.,-bz/.2));float gr=smoothstep(.02,1.,mok);
  vec2 zi=(textureLod(tN,p/.31,max(lod-log2(.31/512.),0.)).wy)*.10*(1.-.85*gr);Nb=normalize(Nb+vec3(zi.x,0.,zi.y));
- vec3 pa=piasekA(p,lod);pa=mix(pa,pa*vec3(.50,.47,.43),gr);
+ vec3 pa=piasekA(p,lod);pa*=1.12;pa=mix(pa,pa*vec3(.62,.60,.57),gr);
  vec3 cP=pa*(SL*max(dot(Nb,L),0.)+AMB)*.318*1.9;
  {float F=.02+.98*pow(1.-max(dot(Nb,V),0.),5.);vec3 r=reflect(-V,Nb);r.y=abs(r.y);cP=mix(cP,niebo(r,3.),F*gr*.75);}
- float woda=smoothstep(.0015,.012,gl);vec3 col=cP;
+ float woda=smoothstep(.003,.016,gl);vec3 col=cP;
  if(woda>0.){
   vec2 sl=sG+z.yz;float war=clamp(z.w+.0008+.012*smoothstep(.18,.45,length(sG)),0.,.12);
   vec3 N=normalize(vec3(-sl.x,1.,-sl.y));vec3 Ng=normalize(vec3(-sG.x-z.y*.35,1.,-sG.y-z.z*.35));
@@ -85,7 +85,7 @@ void main(){vec4 gb=texelFetch(tG,ivec2(gl_FragCoord.xy),0);if(gb.w<-.5){vec4 q=
      float lz=max(lodn-log2(3.7/512.),.6);vec2 ca=cq/3.7+.1,cb=mat2(.8,.6,-.6,.8)*cq/5.9+.4,eb=vec2(.0075,.0);
      float d1=textureLod(tZ3,ca+eb.xy,lz).y-textureLod(tZ3,ca-eb.xy,lz).y+textureLod(tZ3,ca+eb.yx,lz).z-textureLod(tZ3,ca-eb.yx,lz).z,d2=textureLod(tZ3,cb+eb.xy,lz).y-textureLod(tZ3,cb-eb.xy,lz).y+textureLod(tZ3,cb+eb.yx,lz).z-textureLod(tZ3,cb-eb.yx,lz).z;
      ka=clamp(1.-(d1+d2)*1.1*smoothstep(.02,.4,g2)*exp(-g2*1.6),.75,1.8);
-     vec3 sun=SL*Ls.y*exp(-stt*g2/Ls.y)*.92*ka,am=AMB*exp(-stt*g2*1.1);vec3 a=piasekA(q2.xz,lodn)*vec3(.90,.95,.84);
+     vec3 sun=SL*Ls.y*exp(-stt*g2/Ls.y)*.92*ka,am=AMB*exp(-stt*g2*1.1);vec3 a=piasekA(q2.xz,lodn)*mix(vec3(.72,.70,.66),vec3(.90,.95,.84),smoothstep(.01,.30,g2));
      Lw+=Tr*a*(sun+am)*.318*1.9;kon=true;break;}
    vec2 sq=q.xz+Ls.xz/Ls.y*max(hh-q.y,0.);float gs=max(poziomS(sq)-q.y,0.)/Ls.y;
    vec3 J=SL*exp(-(sa+ss*.35)*gs)*.150+AMB*exp(-(sa+ss*.3)*max(hh-q.y,0.)*1.2)*.225;
@@ -104,7 +104,8 @@ void main(){vec4 gb=texelFetch(tG,ivec2(gl_FragCoord.xy),0);if(gb.w<-.5){vec4 q=
   c=clamp(c*(.35+.75*c2)+.0,0.,1.);c*=smoothstep(.02,.16,f.x);
   float gr2=smoothstep(.06,.75,f.y);float tpg=mix(textureLod(tP,(p+vec2(0.,yw*1.1)+d.zw)/2.3+.7,max(lodn-log2(2.3/2048.),0.)).x,textureLod(tP,(p+vec2(0.,yw*1.1)+d.xy)/2.3+.21,max(lodn-log2(2.3/2048.),0.)).x,WG);c=max(c*(1.-.5*gr2),smoothstep(tpg-.30,tpg+.30,gr2*1.45-.12)*smoothstep(.05,.35,gr2));
   // brzeg wody: cienka linia piany
-  float lin=(1.-smoothstep(.006,.045,gl))*smoothstep(.0015,.006,gl)*smoothstep(-.9,.6,textureLod(tN,p/1.1,0.).y+1.6*f.x);c=max(c,lin*.55);
+  float gg=length(vec2(poziom(p+vec2(.1,0.))-bed(p+vec2(.1,0.))-gl,poziom(p+vec2(0.,.1))-bed(p+vec2(0.,.1))-gl))*10.;
+  float lin=(1.-smoothstep(.010,.060,gl))*smoothstep(.003,.010,gl)*smoothstep(.02,.09,gg)*smoothstep(-.5,.9,textureLod(tN,p/1.1,0.).y+2.2*f.x);c=max(c,lin*.8);
   if(c>.003){
    float eg=max(.022,st*.9);float B=f.y;vec4 dx=off(p+vec2(eg,0.)),dz=off(p+vec2(0.,eg));float ll=log2(eg*.7),hk=smoothstep(.02,1.1,gl);
    float k0=kleby(p,d,B,ll,yw),yx=max(wal(p+vec2(eg,0.)).x,poziom(p+vec2(eg,0.))),yz=max(wal(p+vec2(0.,eg)).x,poziom(p+vec2(0.,eg))),kx=kleby(p+vec2(eg,0.),dx,B,ll,yx),kz=kleby(p+vec2(0.,eg),dz,B,ll,yz);vec2 sW=clamp(vec2(yx-yw,yz-yw)/eg,-2.5,2.5);

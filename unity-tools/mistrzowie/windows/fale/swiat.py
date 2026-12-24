@@ -83,4 +83,4 @@ class Swiat:
         import cv2
         e=s.wy[...,0];q=np.concatenate([e[:,-40:],e,e[:,:40]],1);g=cv2.GaussianBlur(q,(0,0),sigmaX=3.2,sigmaY=4.4)[:,40:-40];g2=cv2.GaussianBlur(q,(0,0),sigmaX=6.,sigmaY=13.)[:,40:-40]
         w=np.clip((s.wy[...,3]-.06)/.34,0,1);w=w*w*(3-2*w);g=g+.45*(g-g2)
-        s.wy[...,0]=e+(np.maximum(g,bed)-e)*w;s.M[...,2]=s.wy[...,0];s.M[...,0]=grzbiet(s.wy[...,0])
+        s.wy[...,0]=e+(np.maximum(g,bed)-e)*w;s.M[...,2]=s.wy[...,0];s.M[...,0]=grzbiet(s.wy[...,0]);mokro=cv2.GaussianBlur(s.M[...,1].copy(),(0,0),5.);s.M[...,1]=np.clip(mokro*1.15,0,1)

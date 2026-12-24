@@ -13,7 +13,7 @@ N=int(dl*fps);co=30//fps if fps<=30 else 1;glos=[];t=time.time()
 for i in range(N):
     for _ in range(co):w.krok(krople=True)
     q=i/fps;b=w.brk;zz=np.arange(NZ)*DX+Z0;sel=b[:,np.r_[0:250,NX-250:NX]].sum(1);glos.append([float((sel/(1+np.abs(zz-3))).sum()),float(sel.sum()),float((sel*(zz<8)).sum())])
-    r.ustaw(w);a=r.klatka(w,cam=(-.9+.13*q+.05*np.sin(q*.9),1.72+.02*np.sin(q*1.7),-3.2+.03*q),kat=.05-.008*q+.006*np.sin(q*.7),poch=-.085+.004*np.sin(q*1.1))
+    r.ustaw(w);PLAZA=os.environ.get('PLAZA');a=r.klatka(w,cam=(-.3+.05*q,2.3+.015*np.sin(q*1.7),-9.6+.04*q),kat=.08-.004*q+.005*np.sin(q*.7),poch=-.215+.004*np.sin(q*1.1)) if PLAZA else r.klatka(w,cam=(-.9+.13*q+.05*np.sin(q*.9),1.72+.02*np.sin(q*1.7),-3.2+.03*q),kat=.05-.008*q+.006*np.sin(q*.7),poch=-.085+.004*np.sin(q*1.1))
     ff.stdin.write(a.tobytes())
     if i%30==0:print(i,N,round(time.time()-t),w.nk,flush=True);cv2.imwrite(f'/tmp/fala/f{i:03d}.jpg',a[...,::-1],[1,90])
 ff.stdin.close();ff.wait();np.save(wyj+'.npy',np.array(glos));print('film gotowy',flush=True)

@@ -87,7 +87,7 @@ void sim_krok(float dt,int jr,const float*celE,const float*celW,const float*celU
  #pragma omp parallel for simd
  for(size_t i=0;i<n;i++){float a=fmaxf(.5f*(h[i]+hn[i]+dt*R[0][i]),0.f),x=.5f*(qu[i]+qun[i]+dt*R[1][i]),z=.5f*(qw[i]+qwn[i]+dt*R[2][i]);
   float s=sqrtf(x*x+z*z),hh=fmaxf(a,.004f);float f=1.f/(1.f+dt*G*.00055f*s/(hh*hh*cbrtf(hh)));   // tarcie o piasek
-  f=a<.0015f?0.f:f;h[i]=a;qu[i]=x*f;qw[i]=z*f;}
+  f=a<.0015f?0.f:f;if(b[i]>-.05f&&a<.05f)a=fmaxf(a-dt*.0045f*(1.f-a*20.f),0.f);h[i]=a;qu[i]=x*f;qw[i]=z*f;}
  #pragma omp parallel for
  for(int j=jr;j<NZ;j++){float t=(float)(j-jr)/(NZ-1-jr),k=1.f-powf(1.f-t*t*t,dt*40.f);if(j>NZ-4)k=1;
   for(int i=0;i<NX;i++){size_t q=(size_t)j*NX+i,p=(size_t)(j-jr)*NX+i;float H=celE[p]-b[q];h[q]+=k*(H-h[q]);qw[q]+=k*(H*celW[p]-qw[q]);qu[q]+=k*(H*celU[p]-qu[q]);}}
