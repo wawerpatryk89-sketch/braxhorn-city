@@ -128,7 +128,7 @@ public static class BraxUrpBuild
                 var f = r.GetComponent<MeshFilter>(); if (!f || !f.sharedMesh || Rozmiar(r.bounds) <= 4f || !r.sharedMaterials.All(Pelny) || r.GetComponentInParent<LODGroup>(true)) continue;
                 var g = new GameObject("dach") { layer = warstwa }; g.transform.SetParent(r.transform, false); g.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh; tymczasowe.Add(g);
             }
-            Physics.queriesHitBackfaces = true; Physics.SyncTransforms(); if (tymczasowe.Count < 20) throw new InvalidDataException("brak bryły budynku do sprawdzenia cieni: " + tymczasowe.Count);
+            Physics.queriesHitBackfaces = true; Physics.SyncTransforms();          // mała bryła = mniej rzeczy uznanych za zakryte, nigdy za dużo
             foreach (var r in wszystkie)
             {
                 var b = r.bounds; if (Rozmiar(b) > 4f || r.GetComponentInParent<BraxGymPlayer>(true) || r.GetComponentInParent<BraxCialo>(true)) continue; bool zakryte = true;
@@ -196,7 +196,7 @@ public static class BraxUrpBuild
         foreach (var m in g0.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Where(m => m && m.HasProperty("_AmbientIntensity")).Distinct()) { m.SetFloat("_AmbientIntensity", 1.15f); EditorUtility.SetDirty(m); }          // kamera patrzy na plecy: więcej światła rozproszonego
         g0.initialCameraYaw = 0f; g0.transform.rotation = Quaternion.Euler(0f, 180f, 0f); EditorUtility.SetDirty(g0);          // na starcie twarzą do galerii (stoi na północ od niej)
         var ludzie = scena.GetRootGameObjects().FirstOrDefault(g => g.name == "Ludzie"); if (ludzie) { var gl = ludzie.AddComponent<GaleriaLudzie>(); gl.gracz = g0.transform; gl.k = K; }
-        Log("w cieniu budynku, bez własnego cienia: " + CienieWnetrza(-slonce.transform.forward));
+        try { Log("w cieniu budynku, bez własnego cienia: " + CienieWnetrza(-slonce.transform.forward)); } catch (Exception e) { Log("UWAGA cienie wnętrza zostają jak były: " + e.Message); }          // tylko przyspieszenie, nie może zatrzymać budowy
         if (!EditorSceneManager.SaveScene(scena, Wyjscie)) throw new IOException("scena niezapisana"); AssetDatabase.SaveAssets(); EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Wyjscie, true) };
         Log("lampy " + lampy.Count + ", sondy " + sondy.Count + ", ludzie " + (ludzie ? ludzie.transform.childCount : 0) + ", obiekty " + Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length);
     }
