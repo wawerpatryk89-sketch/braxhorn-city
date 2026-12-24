@@ -179,6 +179,18 @@ class ImagesStayOnTheDisk(unittest.TestCase):
 
 
 class Quality(unittest.TestCase):
+    def test_no_lamp_of_a_model_lights_the_whole_city(self):
+        # owner, 24.12: "zobacz, co zrobiłaś" - eight Blender lamps (4273 cd, 100 km) turned the whole city white
+        steps = STEP[STEP.index('public static void KrokSceny'):STEP.index('public static void KrokObrazy')]
+        self.assertLess(steps.index('Przepnij(s);'), steps.index('Lampy(s);'))
+        self.assertLess(steps.index('Lampy(s);'), steps.index('SaveScene(s)'))
+        after = STEP[STEP.index('static void NicNieZniknelo'):STEP.index('public static void KrokSceny')]
+        self.assertIn('Where(ZaMocna)', after[:after.index('if (bledy.Count > 0) throw')])
+        power, reach = (float(re.search(n + r' = ([\d.]+)f', STEP)[1]) for n in ('NajwyzszaMoc', 'NajdluzszyZasieg'))
+        for _, mo, za in re.findall(r'\("([^"]+)", ([\d.]+)f, ([\d.]+)f\)', STEP):
+            self.assertLess(float(mo), power)
+            self.assertLess(float(za), reach)
+
     def test_textures_laid_in_metres_keep_full_precision(self):
         self.assertIn('const int normalneStyczne = 1 << 1 | 1 << 2;', STEP)
         self.assertLess(STEP.index('        Wierzcholki();'), STEP.index('EditorSceneManager.OpenScene(sceny[i]'))

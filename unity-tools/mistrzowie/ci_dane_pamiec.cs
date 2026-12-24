@@ -151,15 +151,41 @@ public static class BraxChampionsPamiec
         foreach (var p in sceny)
         {
             obrazyMaterialu.Clear();
-            var po = Spis(EditorSceneManager.OpenScene(p, OpenSceneMode.Single));
+            var zapisana = EditorSceneManager.OpenScene(p, OpenSceneMode.Single);
+            var po = Spis(zapisana);
+            foreach (var l in Wszystkie<Light>(zapisana).Where(ZaMocna))
+                bledy.Add(Path.GetFileNameWithoutExtension(p) + " | lampa świeci na całe miasto: " + l.name + " " + l.intensity + " / " + l.range + " m");
             if (Brakuje(spis[p], po)) bledy.Add(Path.GetFileNameWithoutExtension(p) + " | przed: " + Opis(spis[p]) + " | po: " + Opis(po));
             else if (p == sceny[0]) Debug.Log("BRAX_PAMIEC scena główna po zapisie: " + Opis(po));
             OddajObrazy(false);
             Zwolnij();
         }
-        foreach (var b in bledy) Debug.Log("BRAX_PAMIEC ZNIKNĘŁO " + b);
-        if (bledy.Count > 0) throw new InvalidDataException("sceny inne niż przed zmianą: " + bledy.Count + " z " + sceny.Length);
+        foreach (var b in bledy) Debug.Log("BRAX_PAMIEC NIE TAK " + b);
+        if (bledy.Count > 0) throw new InvalidDataException("sceny inne niż przed zmianą albo ze złymi lampami: " + bledy.Count + " z " + sceny.Length);
         Pomiar("nic nie zniknęło, sceny porównane " + sceny.Length);
+    }
+
+    // ================================================================ lamps that came in with the models
+    // Owner, 24.12.2026 (photo of #147): the whole city white on one side and black on the other. PanoramaV2.glb carries eight
+    // lamps of Blender (KHR_lights_punctual, 1176-4273 candela) and glTFast gives a lamp without a range 100 000 m. A street lamp
+    // of the game has 2.6, so each of the eight lit every surface of the whole city over a thousand times too much.
+    // The lamps stay where they are and get the power and the reach of the game's own lamps (per object the four nearest).
+    const float NajwyzszaMoc = 8f, NajdluzszyZasieg = 120f;
+    static readonly (string nazwa, float moc, float zasieg)[] LampyModeli =
+        { ("Kaskada", 2.2f, 14f), ("Wnętrze Sky Lounge", 1.8f, 12f), ("Taras huśtawek", 1.6f, 12f) };
+    static bool ZaMocna(Light l) => l.type != LightType.Directional && (l.intensity > NajwyzszaMoc || l.range > NajdluzszyZasieg);
+
+    static void Lampy(Scene s)
+    {
+        foreach (var l in Wszystkie<Light>(s).Where(ZaMocna).ToArray())
+        {
+            string byla = l.intensity.ToString("F0") + " / " + l.range.ToString("F0") + " m";
+            var w = LampyModeli.FirstOrDefault(x => l.name.StartsWith(x.nazwa, StringComparison.Ordinal));
+            l.intensity = w.nazwa != null ? w.moc : 2f; l.range = w.nazwa != null ? w.zasieg : 14f;
+            l.renderMode = LightRenderMode.ForceVertex; l.shadows = LightShadows.None;
+            EditorUtility.SetDirty(l);
+            Debug.Log("BRAX_PAMIEC lampa z modelu " + l.name + " | " + byla + " -> " + l.intensity.ToString("F1") + " / " + l.range.ToString("F0") + " m | " + s.name);
+        }
     }
 
     /// <summary>process 1: the scenes</summary>
@@ -184,6 +210,7 @@ public static class BraxChampionsPamiec
             var s = EditorSceneManager.OpenScene(sceny[numer], OpenSceneMode.Single);
             if (numer == 0) { spis[sceny[0]] = Spis(s); Pomiar("scena główna otwarta, " + Opis(spis[sceny[0]])); Rozpoznaj(s); }
             Przepnij(s);
+            Lampy(s);
             if (numer == 0) Pomiar("scena główna przepięta");
             Powtorzone(s);
             AssetDatabase.SaveAssets();                                     // the copies get their ids before the scene points at them
