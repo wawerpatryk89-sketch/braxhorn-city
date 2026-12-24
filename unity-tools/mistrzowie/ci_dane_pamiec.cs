@@ -98,14 +98,14 @@ public static class BraxChampionsPamiec
     // What a scene holds, counted when it is first opened and again from the saved file at the end: objects, components,
     // shapes with their size, materials with their shader, colliders, and every filled field of the scripts.
     static readonly Dictionary<string, long[]> spis = new Dictionary<string, long[]>();
-    static readonly string[] NazwySpisu = { "obiekty", "włączone", "siatki", "wierzchołki", "kolidery", "materiały", "nazwy", "składniki", "pola skryptów" };
-    const int Rownych = 7;                  // the first seven must be the same; a script may only add components and fields
+    static readonly string[] NazwySpisu = { "obiekty", "włączone", "siatki", "wierzchołki", "kolidery", "materiały", "obrazy", "nazwy", "składniki", "pola skryptów" };
+    const int Rownych = 8;                  // the first eight must be the same; a script may only add components and fields
     static string Opis(long[] x) => string.Join(" ", x.Select((v, i) => NazwySpisu[i] + "=" + v));
     static bool Brakuje(long[] przed, long[] po) => przed.Where((v, i) => i < Rownych ? po[i] != v : po[i] < v).Any();
 
     static long[] Spis(Scene s)
     {
-        long obiekty = 0, widoczne = 0, skladniki = 0, siatki = 0, wierzcholki = 0, kolidery = 0, materialy = 0, pola = 0, podpis = 0;
+        long obiekty = 0, widoczne = 0, skladniki = 0, siatki = 0, wierzcholki = 0, kolidery = 0, materialy = 0, obrazow = 0, pola = 0, podpis = 0;
         foreach (var t in Wszystkie<Transform>(s)) { obiekty++; if (t.gameObject.activeSelf) widoczne++; podpis += Skrot(t.name); }
         foreach (var c in Wszystkie<Component>(s))
         {
@@ -113,7 +113,13 @@ public static class BraxChampionsPamiec
             skladniki++;
             var m = c is MeshFilter f ? f.sharedMesh : c is SkinnedMeshRenderer sk ? sk.sharedMesh : c is MeshCollider mc ? mc.sharedMesh : null;
             if (m) { siatki++; wierzcholki += m.vertexCount; podpis += Skrot(m.name); if (c is MeshCollider) kolidery++; }
-            if (c is Renderer r) foreach (var x in r.sharedMaterials) if (x) { materialy++; podpis += Skrot(x.name + "|" + (x.shader ? x.shader.name : "")); }
+            if (c is Renderer r)
+                foreach (var x in r.sharedMaterials)
+                    if (x)
+                    {
+                        materialy++; podpis += Skrot(x.name + "|" + (x.shader ? x.shader.name : ""));
+                        foreach (var o in Obrazy(x)) { obrazow++; podpis += Skrot(o); }        // every image, by its file
+                    }
             if (!(c is MonoBehaviour) && !(c is Animation)) continue;
             using (var so = new SerializedObject(c))
             {
@@ -127,12 +133,14 @@ public static class BraxChampionsPamiec
                         wejdz = e == SerializedPropertyType.ObjectReference || e == SerializedPropertyType.Generic || e == SerializedPropertyType.ManagedReference;
                     }
                     // the links to the prefab end with the unpacking; everything else a script points at must stay
-                    if (it.propertyType == SerializedPropertyType.ObjectReference && it.objectReferenceInstanceIDValue != 0 &&
-                        it.name != "m_CorrespondingSourceObject" && it.name != "m_PrefabInstance" && it.name != "m_PrefabAsset") pola++;
+                    if (it.propertyType != SerializedPropertyType.ObjectReference || it.objectReferenceInstanceIDValue == 0 ||
+                        it.name == "m_CorrespondingSourceObject" || it.name == "m_PrefabInstance" || it.name == "m_PrefabAsset") continue;
+                    // a file by its path (nothing is loaded), an object of the scene by itself; a dead link is not a loss
+                    if (!string.IsNullOrEmpty(AssetDatabase.GetAssetPath(it.objectReferenceInstanceIDValue)) || it.objectReferenceValue) pola++;
                 }
             }
         }
-        return new[] { obiekty, widoczne, siatki, wierzcholki, kolidery, materialy, podpis, skladniki, pola };
+        return new[] { obiekty, widoczne, siatki, wierzcholki, kolidery, materialy, obrazow, podpis, skladniki, pola };
     }
 
     static long Skrot(string t) { long h = 1469598103934665603L; foreach (char c in t) h = unchecked((h ^ c) * 1099511628211L); return h & 0xffffffffL; }
@@ -142,6 +150,7 @@ public static class BraxChampionsPamiec
         var bledy = new List<string>();
         foreach (var p in sceny)
         {
+            obrazyMaterialu.Clear();
             var po = Spis(EditorSceneManager.OpenScene(p, OpenSceneMode.Single));
             if (Brakuje(spis[p], po)) bledy.Add(Path.GetFileNameWithoutExtension(p) + " | przed: " + Opis(spis[p]) + " | po: " + Opis(po));
             else if (p == sceny[0]) Debug.Log("BRAX_PAMIEC scena główna po zapisie: " + Opis(po));
@@ -314,7 +323,7 @@ public static class BraxChampionsPamiec
             if (!doOdczytu.Contains(klucz)) BezOdczytu((Mesh)n);
             kopieSiatek++;
         }
-        else if (o is Material mat) { n = new Material(mat); kopieMaterialow++; }
+        else if (o is Material mat) { n = new Material(mat); if (++kopieMaterialow % 8 == 0) OddajObrazy(false); }
         else if (o is AnimationClip klip) { n = Object.Instantiate(klip); kopieRuchow++; }
         else return o;
         n.name = o.name;
@@ -355,9 +364,9 @@ public static class BraxChampionsPamiec
     // The names of a material's images, read from its saved slots. Material.GetTexture would load every one of them, and an
     // editor without a graphics card unpacks ASTC to RGBA32: #146 went from 4.6 to 39 GB in six minutes and was killed.
     static readonly Dictionary<int, string[]> obrazyMaterialu = new Dictionary<int, string[]>();
-    static void Obrazy(Material m, HashSet<string> zbior)
+    static void Obrazy(Material m, HashSet<string> zbior) { if (m) foreach (var p in Obrazy(m)) zbior.Add(p); }
+    static string[] Obrazy(Material m)
     {
-        if (!m) return;
         if (!obrazyMaterialu.TryGetValue(m.GetInstanceID(), out var nazwy))
         {
             var lista = new List<string>();
@@ -376,7 +385,7 @@ public static class BraxChampionsPamiec
             }
             obrazyMaterialu[m.GetInstanceID()] = nazwy = lista.ToArray();
         }
-        foreach (var p in nazwy) zbior.Add(p);
+        return nazwy;
     }
 
     /// <summary>MB this Unity process holds, in RAM and in swap (Unity's own counter leaves part of it out)</summary>
@@ -395,7 +404,7 @@ public static class BraxChampionsPamiec
     static void OddajObrazy(bool zawsze)
     {
         if (!zawsze && ProcesMb() < progObrazow) return;
-        int n = 0;
+        int n = 0; long przed = ProcesMb();
         foreach (var t in Resources.FindObjectsOfTypeAll<Texture2D>())
         {
             if (!t || !EditorUtility.IsPersistent(t) || EditorUtility.IsDirty(t)) continue;
@@ -405,7 +414,18 @@ public static class BraxChampionsPamiec
         }
         long mb = ProcesMb();
         progObrazow = Math.Max(9000, mb + 2000);
-        if (n > 0) Pomiar("oddane obrazy " + n);
+        if (n > 0) Pomiar("oddane obrazy " + n + ", było " + przed + " MB");
+        if (mb > 20000 && !rozpisane) { rozpisane = true; Rozpisz(); }
+    }
+
+    // More than 20 GB with the images given back: the log says what holds it.
+    static bool rozpisane;
+    static void Rozpisz()
+    {
+        foreach (var g in Resources.FindObjectsOfTypeAll<Object>().Where(o => o).GroupBy(o => o.GetType().Name)
+            .Select(g => (typ: g.Key, ile: g.Count(), mb: g.Sum(o => UnityEngine.Profiling.Profiler.GetRuntimeMemorySizeLong(o)) >> 20))
+            .OrderByDescending(x => x.mb).Take(12))
+            Debug.Log("BRAX_PAMIEC w pamięci " + g.typ + " " + g.ile + " szt. " + g.mb + " MB");
     }
 
     static void Przepnij(Scene s)
@@ -416,10 +436,12 @@ public static class BraxChampionsPamiec
                 PrefabUtility.UnpackPrefabInstance(t.gameObject, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction);
                 rozpakowane++;
             }
-        int nr = 0;
-        foreach (var c in Wszystkie<Component>(s).ToArray())
+        var skladniki = Wszystkie<Component>(s).ToArray();
+        int nr = 0, co = Math.Max(5000, skladniki.Length / 10);
+        foreach (var c in skladniki)
         {
             if (++nr % 64 == 0) OddajObrazy(false);
+            if (nr % co == 0) Pomiar("przepięte " + nr + "/" + skladniki.Length);
             if (!c || c is Transform) continue;
             if (c is MeshFilter f)
             {

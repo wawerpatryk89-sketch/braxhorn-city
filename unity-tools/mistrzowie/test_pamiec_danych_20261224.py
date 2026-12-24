@@ -170,12 +170,18 @@ class ImagesStayOnTheDisk(unittest.TestCase):
         self.assertLess(krok.index('spis[sceny[0]] = Spis(s);'), krok.index('Przepnij(s);'))
         self.assertLess(krok.index('Przepnij(s);'), krok.index('NicNieZniknelo(sceny);'))
         self.assertLess(krok.index('NicNieZniknelo(sceny);'), krok.index('File.WriteAllLines(Stan'))
+        # images are compared too, each by its file
+        spis = STEP[STEP.index('static long[] Spis('):STEP.index('static long Skrot(')]
+        self.assertIn('foreach (var o in Obrazy(x)) { obrazow++;', spis)
+        ile = len(re.findall(r'"[^"]+"', re.search(r'NazwySpisu = \{([^}]*)\}', STEP).group(1)))
+        self.assertEqual(ile, len(re.search(r'return new\[\] \{([^}]*)\};', spis).group(1).split(',')))
+        self.assertEqual(ile - 2, int(re.search(r'const int Rownych = (\d+);', STEP).group(1)))
 
 
 class Quality(unittest.TestCase):
     def test_textures_laid_in_metres_keep_full_precision(self):
         self.assertIn('const int normalneStyczne = 1 << 1 | 1 << 2;', STEP)
-        self.assertLess(STEP.index('        Wierzcholki();'), STEP.index('Rozpoznaj(EditorSceneManager'))
+        self.assertLess(STEP.index('        Wierzcholki();'), STEP.index('EditorSceneManager.OpenScene(sceny[i]'))
 
     def test_no_image_gets_smaller(self):
         self.assertIn('TextureImporterNPOTScale.ToLarger', STEP)
