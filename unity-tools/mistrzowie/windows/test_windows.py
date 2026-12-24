@@ -318,6 +318,12 @@ class Reszta(unittest.TestCase):
         self.assertLess(b.index('BraxWindowsObrazy.Przed()'), b.index('BuildPipeline.BuildPlayer('))
         self.assertGreater(b.index('BraxWindowsObrazy.Po(r)'), b.index('BuildPipeline.BuildPlayer('))
 
+    def test_lampy_z_modeli_nie_zalewaja_miasta(self):
+        """wydanie 16: osiem lamp w kandelach na 100 km, cały obraz biały"""
+        s = (TU.parents[2] / 'unity-city/Assets/Editor/Windows/BraxWindowsLampy.cs').read_text()
+        self.assertIn('IProcessSceneWithReport', s)
+        self.assertIn('LightType.Directional', s)               # słońce zostaje bez zmian
+
     def test_paczka_bez_jawnych_modeli(self):
         kat = TU.parents[2] / 'unity-city'
         self.assertFalse((kat / 'Assets/Windows/Modele').exists())
