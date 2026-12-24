@@ -1,0 +1,249 @@
+name: Próba · Galeria Główna w URP (Android)
+run-name: Próba · Galeria URP · ${{ github.run_number }}
+
+# Osobna, mała aplikacja próbna (com.braxhorn.galeriaurp) z samą nową Galerią Główną, w URP. Gry nie buduje i nie zmienia.
+# Rusza TYLKO, gdy zmieni się plik START.txt, a ten zmieniamy dopiero po „tak” właściciela.
+on:
+  push:
+    branches: [claude/mm-urp-galeria]
+    paths: ['unity-tools/mistrzowie/urp/START.txt']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: mm-urp-galeria
+  cancel-in-progress: false
+
+env:
+  GRA: 4fee90ca41adbda6b03b686599ebedae33f25a16
+  UNITY: 6000.0.85f2
+  OBRAZ_UNITY: unityci/editor:ubuntu-6000.0.85f2-android-3.2.2
+
+jobs:
+  zapis:
+    name: Sprawdzenie i zapisany mały projekt
+    runs-on: ubuntu-22.04
+    timeout-minutes: 10
+    outputs:
+      jest: ${{ steps.z.outputs.jest }}
+    steps:
+      - name: Pobierz narzędzia
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-tools/mistrzowie/
+            /unity-city/Packages/manifest.json
+            /unity-city/Assets/Claude/BraxGrafika.cs
+            /unity-city/Assets/Mistrzowie/BraxChampionsPBR.shader*
+            /unity-city/Assets/CityRebuild/Shaders/CityStaticPBR.shader*
+            /.github/workflows/mm-urp-galeria.yml
+      - name: Python 3.12
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Testy narzędzi próby
+        run: |
+          pip install --quiet pyyaml
+          cd unity-tools/mistrzowie/urp
+          python3 -m unittest test_proba_urp
+      - name: Czy galeria jest już złożona i zapisana
+        id: z
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          k=$(python3 unity-tools/mistrzowie/urp/zloz.py klucz)
+          jest=false
+          if gh release view galeria-urp-proba --repo "$GITHUB_REPOSITORY" --json assets --jq '.assets[].name' 2>/dev/null | grep -Fxq "maly-$k.json"; then jest=true; fi
+          echo "BRAX_URP zapis $k: $jest"
+          echo "jest=$jest" >> "$GITHUB_OUTPUT"
+
+  galeria:
+    name: Krok 1 · złożenie galerii w Unity
+    needs: zapis
+    if: ${{ needs.zapis.outputs.jest == 'false' }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 350
+    env:
+      MM_ZAPISY: 4fee90ca41adbda6b03b686599ebedae33f25a16
+      SOURCE_SHA: 4fee90ca41adbda6b03b686599ebedae33f25a16
+    steps:
+      - &dysk
+        name: Maszyna bez dysku copy-on-write
+        run: |
+          src=$(findmnt -no SOURCE / || true); echo "BRAX_ROOT_DEVICE $src"; df -h /; free -h
+          case "$src" in *cow*) echo "::error::Maszyna z dyskiem copy-on-write ($src): Unity na niej pada. Uruchom ponownie."; exit 1 ;; esac
+      - &python
+        name: Python 3.12
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - &narzedzia
+        name: Pobierz narzędzia
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-tools/mistrzowie/
+            /unity-tools/updates/
+            /unity-tools/validation/
+            /docs/audyty/mistrzowie-apk-90/build-size-90.json
+      - name: Pobierz kod nowej galerii (tylko odczyt)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: 1e1cc6149d9c589bd0cedcdbb8018a2e0f89f774
+          path: galeria
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-city/Assets/Editor/Mistrzowie/BraxChampions*
+            /unity-city/Assets/Editor/Mistrzowie/BraxKatalog.cs
+            /unity-city/Assets/Editor/Mistrzowie/BraxMebleModele.cs*
+            /unity-city/Assets/Mistrzowie/BraxM*
+            /unity-city/Assets/Mistrzowie/BraxSalonMebli.cs*
+            /unity-city/Assets/Mistrzowie/G1Sufit.meta
+            /unity-city/Assets/Mistrzowie/G1Sufit/
+      - name: Pobierz zaszyfrowane meble, sprzęt i pracowników (tylko odczyt)
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          ref: fa4f335e582a91668076e8756917675484bceb20
+          path: paczki
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-city/Prywatne/braxhorn-windows-meble-20261223/
+            /unity-city/Prywatne/braxhorn-windows-elektronika-20261223/
+            /unity-city/Prywatne/braxhorn-windows-obsada-galerii-20261223/
+      - &miejsce
+        name: Miejsce na dysku i pamięć wymiany
+        run: |
+          set -euo pipefail
+          for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+            "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" "$sdk/extras" \
+            /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+            /usr/local/julia* /home/linuxbrew /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg \
+            /usr/lib/firefox /usr/local/aws-cli /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo \
+            /usr/share/az_* /usr/lib/heroku /usr/lib/llvm-13 /usr/lib/llvm-14 /usr/lib/llvm-15 /usr/share/gradle-* /usr/share/sbt /usr/share/kotlinc
+          sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+          sudo docker image prune --all --force > /dev/null
+          python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+          swap=/swapfile-proba
+          if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 26 ]; then swap=/mnt/swapfile-proba; fi
+          sudo fallocate -l 20G "$swap"; sudo chmod 600 "$swap"; sudo mkswap "$swap"; sudo swapon -p 10 "$swap"
+          df -h /; free -h
+      - name: Odtwórz zapisane miasto (tylko odczyt zapisu)
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          test -n "$KLUCZ"
+          python3 -u unity-tools/mistrzowie/urp/zloz.py odtworz
+          df -h /
+      - name: Nałóż nową galerię, meble, sprzęt i pracowników
+        env:
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          python3 -u unity-tools/mistrzowie/urp/zloz.py przygotuj galeria paczki/unity-city/Prywatne
+          test "$(awk 'NR==1{print $2}' unity-city/ProjectSettings/ProjectVersion.txt)" = "$UNITY"
+          rm -rf galeria paczki
+      - name: Unity · złóż galerię, Braxa i pracowników
+        timeout-minutes: 240
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+          G1_BOGATA: '1'
+        with:
+          projectPath: unity-city
+          unityVersion: ${{ env.UNITY }}
+          customImage: ${{ env.OBRAZ_UNITY }}
+          targetPlatform: Android
+          buildMethod: BraxProbaGaleria.Zloz
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc
+          dockerMemoryLimit: 34g
+      - name: Zbierz mały projekt i zapisz zaszyfrowany
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          test -n "$KLUCZ"
+          sudo chmod -R a+rX unity-city/Assets unity-city/proba-pliki.txt
+          python3 -u unity-tools/mistrzowie/urp/zloz.py zbierz "$RUNNER_TEMP/maly"
+          sudo rm -rf unity-city
+          python3 -u unity-tools/mistrzowie/urp/zloz.py zapisz "$RUNNER_TEMP/maly"
+
+  apk:
+    name: Krok 2 · aplikacja Galeria URP
+    needs: [zapis, galeria]
+    if: ${{ !cancelled() && needs.zapis.result == 'success' && (needs.galeria.result == 'success' || needs.galeria.result == 'skipped') }}
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    steps:
+      - *dysk
+      - *python
+      - *narzedzia
+      - *miejsce
+      - name: Mały projekt i ustawienia URP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          python3 -u unity-tools/mistrzowie/urp/zloz.py pobierz galeria-urp
+          python3 -u unity-tools/mistrzowie/urp/zloz.py uzupelnij galeria-urp
+          du -sh galeria-urp; df -h /
+      - name: Klucz podpisu (ten sam co w grze, żeby nowsza próba instalowała się na starszą)
+        env:
+          KS: ${{ secrets.BRAXHORN_KEYSTORE_B64 }}
+          KP: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          umask 077
+          printf '%s' "$KS" | base64 --decode > galeria-urp/braxhorn.keystore
+          printf '%s' "$KP" > galeria-urp/braxhorn.keystore.pass
+          test -s galeria-urp/braxhorn.keystore && test -s galeria-urp/braxhorn.keystore.pass
+      - name: Unity · światło, URP i APK
+        timeout-minutes: 240
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: galeria-urp
+          unityVersion: ${{ env.UNITY }}
+          customImage: ${{ env.OBRAZ_UNITY }}
+          targetPlatform: Android
+          buildMethod: BraxUrpBuild.Zbuduj
+          androidExportType: androidPackage
+          versioning: None
+          allowDirtyBuild: true
+          customParameters: -setDefaultPlatformTextureFormat astc
+          dockerMemoryLimit: 34g
+      - name: Usuń klucz podpisu z maszyny
+        if: ${{ always() }}
+        run: sudo rm -f galeria-urp/braxhorn.keystore galeria-urp/braxhorn.keystore.pass
+      - name: Sprawdź APK i wystaw do pobrania
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          apk=build/Android/galeria-urp.apk
+          test -s "$apk"
+          narz=$(ls -d "${ANDROID_HOME:-/usr/local/lib/android/sdk}"/build-tools/* | sort -V | tail -1)
+          "$narz/aapt" dump badging "$apk" | sed -n '1p;/application-label:/p;/native-code/p'
+          "$narz/aapt" dump badging "$apk" | grep -q "package: name='com.braxhorn.galeriaurp'"
+          "$narz/apksigner" verify "$apk"
+          cel="Galeria-URP-${GITHUB_RUN_NUMBER}.apk"; cp "$apk" "$cel"; ls -lh "$cel"; sha256sum "$cel"
+          gh release upload galeria-urp-proba --repo "$GITHUB_REPOSITORY" --clobber "$cel"
+          echo "BRAX_URP_APK https://github.com/$GITHUB_REPOSITORY/releases/download/galeria-urp-proba/$cel"

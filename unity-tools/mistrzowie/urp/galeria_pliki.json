@@ -1,0 +1,256 @@
+{
+ "gra": "4fee90ca41adbda6b03b686599ebedae33f25a16",
+ "galeria": "1e1cc6149d9c589bd0cedcdbb8018a2e0f89f774",
+ "pliki": [
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsApartments.cs",
+   "stary": "daad439e6b91f4de2d1503f2cf86bb1938110619d13591d583507178f617314c",
+   "nowy": "0da85f59aeeca970ed829b3175497b90ee066f0cd2499d41e8880cb7fab038e6"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsD2.cs",
+   "stary": "419b82fadef7ea3f44f6d8fba8927a79fda6e96ae1b558c09ced76f8ebb67695",
+   "nowy": "8ec4c627b161d7f8be839574b00ef42f1a7c91b59769dd1a32353bc8a5281d16"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1.cs",
+   "stary": "5d379d083433795ff15dd7a5a70e75a0d4f04b2af5fd247d155473b3e5e17fff",
+   "nowy": "6eed5fcc784ffeb86b4ab26a68561ae5a35345e5069bc090d3df2ae02f2c85de"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1Bryla.cs",
+   "stary": "225aec58c3f1ae7900a22330ee02f433fced00cc943b38e828df5a970fb5c9fb",
+   "nowy": "e0780a6cf4cad1e6006979a265b194adcb891cba9f5d3124b558e3f09efed7bf"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1Kino.cs",
+   "stary": "3c05073fac0f098423ed9052f92692f114ab5256b21b27b4a2403d4275623bbc",
+   "nowy": "4409d4e266632356ce22c271b3fb86b1674ac9e46b3b9c18710c44b6f4ffaaf4"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1Meble.cs",
+   "stary": "05d13d35b38aef9fcca93b0271fede109bbe42d2ea62479d0d06a8e20275acd5",
+   "nowy": "01818c0b65bd9fe9aaf8a881465a9ec36febf089c53289c4b6319db3004a55fc"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1Sklepy.cs",
+   "stary": "7e2bff3b3c537f0e26381b72c20d98ccee395651c49b537aa240364fe5e2ad09",
+   "nowy": "8cc502a2daf1503dc81c6cee6ba3f654b8dac45a54730d872ca0ae4bba48c844"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Elektronika.cs",
+   "stary": null,
+   "nowy": "41e30a6ca1a5d97bea327bab4968f62154433d527488e1ecd689b3922ac9d4b1"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Elektronika.cs.meta",
+   "stary": null,
+   "nowy": "4a4fc07a57401d8f7a20c8a4405ecbbba896160697873abc2966ec39cbfbbc01"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Elewacja.cs",
+   "stary": null,
+   "nowy": "f37e47054a6fb75816c8f9a794edf92843bf1d8cc8d08a5e88bb7535cac0a1ed"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Elewacja.cs.meta",
+   "stary": null,
+   "nowy": "8e4e4700466e052460c4d92b5894230da476884a69388e668addcc000b702dad"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Ksztalt.cs",
+   "stary": null,
+   "nowy": "58b7b0565517fbe6e79b7bc1bb903fff7654890a4abb67010667138d7bac02f5"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Ksztalt.cs.meta",
+   "stary": null,
+   "nowy": "796e751d9f3d1949390bb829b00653717ff757eba01d84ff4e85db6785a58208"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Meble.cs",
+   "stary": null,
+   "nowy": "b79199461e7749a14980304c151b6f3893725d6039c451aaca30ae813af8036b"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Meble.cs.meta",
+   "stary": null,
+   "nowy": "82fabe0c8edffe4c55db294466d3649ecb30a905f83028b87fc7fb92bf03fe34"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Nowa.cs",
+   "stary": null,
+   "nowy": "cbd0ded86e8f99170a3969b9bf1be82cfd7ebe7accd621fdf60177ec7c3d4780"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Nowa.cs.meta",
+   "stary": null,
+   "nowy": "6740ad51e84d34ceadfebc6880adaf827bf1833ddcdfd2435690acf3dbad3c11"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Sklepy.cs",
+   "stary": null,
+   "nowy": "8b3119041480207949aaabea3abc42a77db8b86a3631a8f1d34cc23a8d792f80"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Sklepy.cs.meta",
+   "stary": null,
+   "nowy": "f2602f7ffcb9c91688c1b35d609e42e14fda2b2b33c7953c05159835289d53bc"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Wnetrze.cs",
+   "stary": null,
+   "nowy": "5d09cd5fbe6eeb0cb7748ef805e4cd5d72f8cae8073bfcb99fa05c914abbbe40"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1V2Wnetrze.cs.meta",
+   "stary": null,
+   "nowy": "db951a1ac737308e0008cc632059699161d69caf0123784cc467e8b14380b752"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsG1Wnetrze.cs",
+   "stary": "069bd5c99cc8c05aa815fee4015cb9b0d581bbab47a8c3d2250f06bbfe09ca0e",
+   "nowy": "e1501d6ccf63a561d8eb1b0cbd0da411b03dc7c23433c124b21316efa5f6ad0b"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsMojDom.cs",
+   "stary": null,
+   "nowy": "56e4d1115e3f213cf78691f093df8f05333b95432784c69c9f1dfc002311558b"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxChampionsMojDom.cs.meta",
+   "stary": null,
+   "nowy": "ee324222611132dfeff283a15ef0fe1e04a50656212248809a8802c7d6d4afd6"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxKatalog.cs",
+   "stary": "a37f4f2d09a616ba5f52ab6102dfba422ac1ad67343f4679c9fccfdd6aecad4d",
+   "nowy": "9faf875861580dd10a1b7e8398af7e83db7f285449139989cfdfb8bd33315130"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxMebleModele.cs",
+   "stary": null,
+   "nowy": "800b59da11e664a6392f565da3b3cdd204d4d724a7382715718245ca8e374e88"
+  },
+  {
+   "plik": "Assets/Editor/Mistrzowie/BraxMebleModele.cs.meta",
+   "stary": null,
+   "nowy": "f208cb5c3d36f0cfb26656af627d68cc281ff4f9101744f862396c5fff06ca96"
+  },
+  {
+   "plik": "Assets/Mistrzowie/BraxMeble.cs",
+   "stary": null,
+   "nowy": "6b7083f36640a2fbbcfdbb4290240aeba2c631f9dc5dc967871b8ce88309f13d"
+  },
+  {
+   "plik": "Assets/Mistrzowie/BraxMeble.cs.meta",
+   "stary": null,
+   "nowy": "5f39ba384d1ad98403a40bc78bfe91de98f143a506632fa1b6088dfec0ed230d"
+  },
+  {
+   "plik": "Assets/Mistrzowie/BraxMiejscePracy.cs",
+   "stary": null,
+   "nowy": "41495cba19fadaf68e716bad04a1c098daeae79c7f4aa67529c8cde127811cae"
+  },
+  {
+   "plik": "Assets/Mistrzowie/BraxMiejscePracy.cs.meta",
+   "stary": null,
+   "nowy": "e9853c92ba893e8f63f50e448e7b1a46434a26b9411be7ffb04a108f51c30f4e"
+  },
+  {
+   "plik": "Assets/Mistrzowie/BraxMojDom.cs",
+   "stary": null,
+   "nowy": "c3e6089fc4fb467de093c1117eb83bbdf305aaaf410097999c4d4e31683a9381"
+  },
+  {
+   "plik": "Assets/Mistrzowie/BraxMojDom.cs.meta",
+   "stary": null,
+   "nowy": "bdf0ee5959a153454fea21cf53525e284a791aefc4fe4f77a90936279d16348a"
+  },
+  {
+   "plik": "Assets/Mistrzowie/BraxSalonMebli.cs",
+   "stary": null,
+   "nowy": "1b6c72573e2ad5884753470e80829159becc54bf8dab2652468bb68933a70777"
+  },
+  {
+   "plik": "Assets/Mistrzowie/BraxSalonMebli.cs.meta",
+   "stary": null,
+   "nowy": "eca7e4bc33388b3c0cfc877621bb0b7be363c9fe43cfc6ec2ccaf4bffe807e14"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit.meta",
+   "stary": null,
+   "nowy": "772d36c007036aa98771ce81219154cb6a27b3bdb732c70c5980253ece428232"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/BraxSufitLED.shader",
+   "stary": null,
+   "nowy": "0a68956b6c0ebb8b51fb3872b2a37791e72843edf199ca39713ca8c52bde99be"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/BraxSufitLED.shader.meta",
+   "stary": null,
+   "nowy": "8384e838b6a526ac1f536b6c12aba8cbd1b5d6108b1a1a2cc70cfd418c2f8f75"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/g1_marmur_czarny.jpg",
+   "stary": null,
+   "nowy": "ad47b75e65e49109ed4dbea2c392753a1583b1bd5ba3c690ec0fc2c748477e30"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/g1_marmur_czarny.jpg.meta",
+   "stary": null,
+   "nowy": "e8e9283442f6e2b02152f75a1f501fc7ab6677cbe48721318da75aa55f4ffcdf"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/g1_sufit_galaktyka.jpg",
+   "stary": null,
+   "nowy": "16452deb7b333155eeba52726ed7c2fe8e9ece6888d67b220e0f73618bf2a84d"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/g1_sufit_galaktyka.jpg.meta",
+   "stary": null,
+   "nowy": "6f1cb048c92c09c1541891505e07f4718339b277035242d9e9e6a3227f5f596e"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/g1_sufit_gwiazdy.jpg",
+   "stary": null,
+   "nowy": "92206dcf00dd2e67f4892dc27069e34b177363f30040c2443a2d42424b064d22"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/g1_sufit_gwiazdy.jpg.meta",
+   "stary": null,
+   "nowy": "89c630f0210a8cd0d7cdcbbce6e05b8b07360a5bf80d76869d5474d321cdabf6"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/g1_sufit_kosmos.jpg",
+   "stary": null,
+   "nowy": "5f1466530674be0d865ffebc6e7dd21c9a1ec1c4701a93cf49eb47b80e001cb4"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/g1_sufit_kosmos.jpg.meta",
+   "stary": null,
+   "nowy": "0ae3b95a184ae517e92ef671dea48c80edb671c2308cc6d7d44a82246dcb1e4e"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/g1_sufit_maski.jpg",
+   "stary": null,
+   "nowy": "ea067b9338ebc7c772c26f96a43fabade699769552072e7caeedb99425b07f82"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/g1_sufit_maski.jpg.meta",
+   "stary": null,
+   "nowy": "c47d3a4b0218df9e6848745821c4ba119048fdc06629e341651858d2959043fb"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/g1_sufit_ryby.png",
+   "stary": null,
+   "nowy": "cd2303d853d20b7ff0d115e8b938820d3d4584682401184a86748f67727321ec"
+  },
+  {
+   "plik": "Assets/Mistrzowie/G1Sufit/g1_sufit_ryby.png.meta",
+   "stary": null,
+   "nowy": "c48abbff5c50594c36fa8f687280ff68f53a20069bd9f71b04a6f89baf1f9334"
+  }
+ ]
+}
