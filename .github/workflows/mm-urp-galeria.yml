@@ -37,6 +37,7 @@ jobs:
             /unity-tools/mistrzowie/
             /unity-city/Packages/manifest.json
             /unity-city/Assets/Claude/BraxGrafika.cs
+            /unity-city/Assets/StreamingAssets/Mistrzowie/Kino/
             /unity-city/Assets/Mistrzowie/BraxChampionsPBR.shader*
             /unity-city/Assets/CityRebuild/Shaders/CityStaticPBR.shader*
             /.github/workflows/mm-urp-galeria.yml
@@ -92,6 +93,9 @@ jobs:
             /unity-tools/updates/
             /unity-tools/validation/
             /docs/audyty/mistrzowie-apk-90/build-size-90.json
+            /unity-city/Assets/StreamingAssets/Mistrzowie/Kino/
+            /unity-city/Prywatne/mistrzowie-kino-filmy-20261111/
+            /unity-city/Prywatne/mistrzowie-kino-reklamy-20261112/
       - name: Pobierz kod nowej galerii (tylko odczyt)
         uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
         with:
@@ -202,6 +206,7 @@ jobs:
           set -euo pipefail
           python3 -u unity-tools/mistrzowie/urp/zloz.py pobierz galeria-urp
           python3 -u unity-tools/mistrzowie/urp/zloz.py uzupelnij galeria-urp
+          python3 -u unity-tools/mistrzowie/urp/zloz.py kino galeria-urp
           du -sh galeria-urp; df -h /
       - name: Klucz podpisu (ten sam co w grze, żeby nowsza próba instalowała się na starszą)
         env:

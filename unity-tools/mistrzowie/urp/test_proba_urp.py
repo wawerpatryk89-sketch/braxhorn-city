@@ -6,9 +6,11 @@ import os
 import re
 import stat
 import subprocess as sp
+import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 import zloz
 
@@ -167,6 +169,27 @@ class Workflow(unittest.TestCase):
         import yaml
         cls.tekst = WF.read_text(encoding='utf-8')
         cls.w = yaml.safe_load(cls.tekst)
+
+    def test_kino_ma_filmy_reklamy_i_plakaty(self):
+        sys.path.insert(0, str(zloz.NARZEDZIA))
+        import install_owner_media as media
+        with tempfile.TemporaryDirectory() as t, mock.patch.object(media, 'FILMS', dict(media.FILMS)), mock.patch.object(media, 'ADS', dict(media.ADS)):
+            t = Path(t)
+
+            def otworz(nazwa, tmp):
+                for k, w in ((media.FILMS, ''), (media.ADS, 'kino/')):
+                    for n in k:
+                        f = t / nazwa / w / n
+                        f.parent.mkdir(parents=True, exist_ok=True)
+                        f.write_bytes(n.encode())
+                        k[n] = zloz.sha(n.encode())
+                return t / nazwa
+            with mock.patch.object(media, 'open_pack', otworz):
+                zloz.kino(t / 'maly', KORZEN / 'unity-city')
+            pliki = {p.name for p in (t / 'maly' / zloz.KINO).iterdir()}
+            self.assertLessEqual({'repertuar.json', 'bezprawie.mp4', 'bez_granic_1.mp4', 'reklama_03.mp4', 'bezprawie_plakat.jpg'}, pliki)
+            with mock.patch.object(media, 'open_pack', lambda *a: None), self.assertRaises(SystemExit):
+                zloz.kino(t / 'drugi', KORZEN / 'unity-city')
 
     def test_rusza_tylko_od_pliku_START(self):
         on = self.w.get('on', self.w.get(True))

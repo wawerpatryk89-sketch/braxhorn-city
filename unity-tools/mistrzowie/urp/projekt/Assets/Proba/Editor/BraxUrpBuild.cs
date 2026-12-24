@@ -71,13 +71,14 @@ public static class BraxUrpBuild
         d.renderingMode = RenderingMode.ForwardPlus; d.depthPrimingMode = DepthPrimingMode.Disabled; d.copyDepthMode = CopyDepthMode.AfterOpaques; d.shadowTransparentReceive = false;
         var ao = ScriptableObject.CreateInstance<ScreenSpaceAmbientOcclusion>(); ao.name = "SSAO"; AssetDatabase.AddObjectToAsset(ao, d); AssetDatabase.TryGetGUIDAndLocalFileIdentifier(ao, out string _, out long id);
         var so = new SerializedObject(ao); void I(string p, int v) => Pole(so, "m_Settings." + p).intValue = v; void F(string p, float v) => Pole(so, "m_Settings." + p).floatValue = v; void T(string p, bool v) => Pole(so, "m_Settings." + p).boolValue = v;
-        I("AOMethod", 1); T("Downsample", true); T("AfterOpaque", false); I("Source", 1); I("Samples", wysoka ? 1 : 2); I("BlurQuality", wysoka ? 1 : 2); F("Intensity", 1.6f); F("Radius", .32f); F("DirectLightingStrength", .2f); F("Falloff", 60f); so.ApplyModifiedPropertiesWithoutUndo();
+        I("AOMethod", 1); T("Downsample", true); T("AfterOpaque", true); I("Source", 0); I("NormalSamples", 1); I("Samples", wysoka ? 1 : 2); I("BlurQuality", wysoka ? 1 : 2); F("Intensity", .9f);          // po narysowaniu sceny zacienienie działa na całe światło, więc słabiej niż na samo rozproszone
+        F("Radius", .32f); F("DirectLightingStrength", .2f); F("Falloff", 60f); so.ApplyModifiedPropertiesWithoutUndo();
         var sd = new SerializedObject(d); var l = Pole(sd, "m_RendererFeatures"); l.arraySize = 1; l.GetArrayElementAtIndex(0).objectReferenceValue = ao; var mapa = Pole(sd, "m_RendererFeatureMap"); mapa.arraySize = 1; mapa.GetArrayElementAtIndex(0).longValue = id; sd.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(d);
 
         var a = UniversalRenderPipelineAsset.Create(d); a.name = "URP " + nazwa; AssetDatabase.CreateAsset(a, Kat + "/URP_" + nazwa + ".asset");
         a.supportsHDR = true; a.msaaSampleCount = 4;          // to samo w obu zestawach: zmiana w trakcie gry odtwarza bufor ekranu (BraxGrafika.Msaa)
          a.renderScale = wysoka ? 1f : .8f; a.upscalingFilter = wysoka ? UpscalingFilterSelection.Auto : UpscalingFilterSelection.FSR; a.supportsCameraDepthTexture = false; a.supportsCameraOpaqueTexture = false;
-        a.shadowDistance = wysoka ? 95f : 55f; a.shadowCascadeCount = 2; a.cascadeBorder = .15f; a.shadowDepthBias = .8f; a.shadowNormalBias = .6f; a.useSRPBatcher = true; a.supportsDynamicBatching = false; a.colorGradingMode = ColorGradingMode.HighDynamicRange; a.gpuResidentDrawerMode = GPUResidentDrawerMode.InstancedDrawing;
+        a.shadowDistance = wysoka ? 95f : 55f; a.shadowCascadeCount = 2; a.cascadeBorder = .15f; a.shadowDepthBias = .8f; a.shadowNormalBias = .6f; a.useSRPBatcher = true; a.supportsDynamicBatching = false; a.colorGradingMode = ColorGradingMode.HighDynamicRange; a.gpuResidentDrawerMode = GPUResidentDrawerMode.InstancedDrawing; a.smallMeshScreenPercentage = wysoka ? .15f : .3f;          // rzeczy mniejsze niż 2–3 punkty ekranu nie są rysowane
         var p = new SerializedObject(a); void B(string n, bool v) => Pole(p, n).boolValue = v; void N(string n, int v) => Pole(p, n).intValue = v;
         N("m_MainLightRenderingMode", (int)LightRenderingMode.PerPixel); B("m_MainLightShadowsSupported", true); N("m_MainLightShadowmapResolution", wysoka ? 2048 : 1024); N("m_AdditionalLightsRenderingMode", (int)LightRenderingMode.PerPixel); B("m_AdditionalLightShadowsSupported", false); N("m_AdditionalLightsPerObjectLimit", 8);
         B("m_ReflectionProbeBlending", true); B("m_ReflectionProbeBoxProjection", true); B("m_SoftShadowsSupported", true); N("m_SoftShadowQuality", wysoka ? (int)SoftShadowQuality.Medium : (int)SoftShadowQuality.Low); B("m_SupportsLightCookies", false); B("m_MixedLightingSupported", false); B("m_UseAdaptivePerformance", false); B("m_SupportDataDrivenLensFlare", false); B("m_SupportScreenSpaceLensFlare", false);
@@ -98,6 +99,47 @@ public static class BraxUrpBuild
         if (!wysoka.IsGPUResidentDrawerSupportedBySRP(out string czemu, out LogType _)) Log("UWAGA GPU Resident Drawer: " + czemu);
     }
 
+    // Sufity LED (właściciel, 24.12.2026: „miała być panorama LED, droga mleczna zajebista, która się rusza", „w kinie planety, miały się ruszać"):
+    // atrium i pasaże dostają płynącą Drogę Mleczną, kino układ planet krążących wokół słońca, strefa restauracyjna zostaje podwodna, szklana podłoga bez zmian.
+    static void Sufity()
+    {
+        const string plik = "Assets/Mistrzowie/G1Sufit/g1_sufit_droga.jpg"; var droga = AssetDatabase.LoadAssetAtPath<Texture2D>(plik); if (droga && droga.width != 4096) { AssetDatabase.ImportAsset(plik, ImportAssetOptions.ForceUpdate | ImportAssetOptions.ForceSynchronousImport); droga = AssetDatabase.LoadAssetAtPath<Texture2D>(plik); }
+        if (!droga || droga.width != 4096) throw new FileNotFoundException("panorama Drogi Mlecznej " + (droga ? droga.width + " px" : "brak"));
+        var led = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).SelectMany(r => r.sharedMaterials).Where(m => m && m.shader && m.shader.name == "Braxhorn/SufitLED").Distinct().ToArray(); var plan = new Dictionary<string, float> { ["atrium"] = 0f, ["gwiazdy"] = 0f, ["niebo"] = 0f, ["ocean"] = 1f, ["kino"] = 5f };
+        foreach (var m in led)
+        {
+            m.SetTexture("_Droga", droga); string n = m.name; int i = n.IndexOf("sufit_led_", StringComparison.Ordinal); string k = i < 0 ? "" : n.Substring(i + 10); if (plan.TryGetValue(k, out float scena)) { m.SetFloat("_Scena", scena); if (scena == 0f) { m.SetFloat("_Zwierzat", 0f); m.SetFloat("_Moc", 1.2f); } plan.Remove(k); }
+            EditorUtility.SetDirty(m); Log("sufit " + n + ": obraz " + m.GetFloat("_Scena") + ", moc " + m.GetFloat("_Moc"));
+        }
+        if (plan.Count > 0) throw new InvalidDataException("brak sufitów LED: " + string.Join(", ", plan.Keys)); AssetDatabase.SaveAssets();
+    }
+
+    // Rzecz, od której każdy promień w stronę słońca trafia w dach, strop albo ścianę, stoi cała w cieniu budynku: jej własny cień nic nie zmienia na ekranie.
+    // Takie rzeczy nie muszą iść drugi i trzeci raz do mapy cieni. Sprawdzane promieniami dla każdej rzeczy z osobna; reszta (plac, okolice szyb, bryła budynku, Brax, ludzie) rzuca cień jak dotąd.
+    static string CienieWnetrza(Vector3 doSlonca)
+    {
+        const int warstwa = 31; bool Pelny(Material m) => m && m.shader && (m.shader.name == "Braxhorn/ChampionsPBR" || m.shader.name == "Braxhorn/CityStaticPBR") && !(m.HasProperty("_Transparent") && m.GetFloat("_Transparent") > 0f) && !(m.HasProperty("_AlphaClip") && m.GetFloat("_AlphaClip") > 0f) && !(m.HasProperty("_SkyGlass") && m.GetFloat("_SkyGlass") > 0f);
+        var wszystkie = Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Exclude, FindObjectsSortMode.None).Where(r => r.enabled && r.shadowCastingMode == ShadowCastingMode.On).ToArray(); var tymczasowe = new List<GameObject>(); float Rozmiar(Bounds b) => Mathf.Max(b.size.x, b.size.y, b.size.z);
+        bool tyl = Physics.queriesHitBackfaces; int ile = 0;
+        try
+        {
+            foreach (var r in wszystkie)
+            {
+                var f = r.GetComponent<MeshFilter>(); if (!f || !f.sharedMesh || Rozmiar(r.bounds) <= 4f || !r.sharedMaterials.All(Pelny) || r.GetComponentInParent<LODGroup>(true)) continue;
+                var g = new GameObject("dach") { layer = warstwa }; g.transform.SetParent(r.transform, false); g.AddComponent<MeshCollider>().sharedMesh = f.sharedMesh; tymczasowe.Add(g);
+            }
+            Physics.queriesHitBackfaces = true; Physics.SyncTransforms(); if (tymczasowe.Count < 20) throw new InvalidDataException("brak bryły budynku do sprawdzenia cieni: " + tymczasowe.Count);
+            foreach (var r in wszystkie)
+            {
+                var b = r.bounds; if (Rozmiar(b) > 4f || r.GetComponentInParent<BraxGymPlayer>(true) || r.GetComponentInParent<BraxCialo>(true)) continue; bool zakryte = true;
+                for (int i = 0; i < 9 && zakryte; i++) { var p = i == 8 ? b.center : b.center + Vector3.Scale(b.extents, new Vector3((i & 1) == 0 ? -1f : 1f, (i & 2) == 0 ? -1f : 1f, (i & 4) == 0 ? -1f : 1f)); zakryte = Physics.Raycast(p, doSlonca, 200f, 1 << warstwa, QueryTriggerInteraction.Ignore); }
+                if (zakryte) { r.shadowCastingMode = ShadowCastingMode.Off; ile++; }
+            }
+        }
+        finally { Physics.queriesHitBackfaces = tyl; foreach (var g in tymczasowe) Object.DestroyImmediate(g); }
+        return ile + " z " + wszystkie.Length + " (bryła budynku: " + tymczasowe.Count + ")";
+    }
+
     static float L(string s) => float.Parse(s, CultureInfo.InvariantCulture);
     static void Scena()
     {
@@ -106,13 +148,15 @@ public static class BraxUrpBuild
         var brak = Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).SelectMany(r => r.sharedMaterials.Select(m => (r, m))).Where(q => q.m && (!q.m.shader || q.m.shader.name.StartsWith("Hidden/InternalError", StringComparison.Ordinal))).Select(q => q.m.name).Distinct().ToArray();
         if (brak.Length > 0) throw new InvalidDataException("materiały bez shadera: " + string.Join(", ", brak.Take(20)));
 
+        Sufity();
+
         // słońce i niebo
         var slonce = new GameObject("Słońce").AddComponent<Light>(); slonce.type = LightType.Directional; slonce.color = new Color(1f, .955f, .88f); slonce.intensity = 2.1f; slonce.shadows = LightShadows.Soft; slonce.shadowStrength = 1f; slonce.transform.rotation = Quaternion.LookRotation(-new Vector3(-.45f, .78f, .42f)); RenderSettings.sun = slonce;
         RenderSettings.ambientMode = AmbientMode.Trilight; RenderSettings.ambientSkyColor = new Color(.62f, .68f, .76f); RenderSettings.ambientEquatorColor = new Color(.56f, .55f, .53f); RenderSettings.ambientGroundColor = new Color(.40f, .38f, .35f); RenderSettings.defaultReflectionMode = DefaultReflectionMode.Skybox; RenderSettings.fog = false;
 
-        // kolory: filmowe ACES, lekka poświata, subtelna winieta
+        // kolory jak w materiałach (Neutral; ACES przesycał błękity i zjadał cienie), lekka poświata, subtelna winieta
         var prof = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(prof, Kat + "/Obraz.asset"); T Dodaj<T>() where T : VolumeComponent { var c = prof.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, prof); return c; }
-        Dodaj<Tonemapping>().mode.Override(TonemappingMode.ACES); var bl = Dodaj<Bloom>(); bl.threshold.Override(1.15f); bl.intensity.Override(.28f); bl.scatter.Override(.6f); var ca = Dodaj<ColorAdjustments>(); ca.postExposure.Override(0f); ca.contrast.Override(4f); ca.saturation.Override(6f); var vi = Dodaj<Vignette>(); vi.intensity.Override(.16f); vi.smoothness.Override(.5f); EditorUtility.SetDirty(prof);
+        Dodaj<Tonemapping>().mode.Override(TonemappingMode.Neutral); var bl = Dodaj<Bloom>(); bl.threshold.Override(1.15f); bl.intensity.Override(.28f); bl.scatter.Override(.6f); var ca = Dodaj<ColorAdjustments>(); ca.postExposure.Override(0f); ca.contrast.Override(0f); ca.saturation.Override(0f); var vi = Dodaj<Vignette>(); vi.intensity.Override(.16f); vi.smoothness.Override(.5f); EditorUtility.SetDirty(prof);
         var obraz = new GameObject("Obraz").AddComponent<Volume>(); obraz.isGlobal = true; obraz.sharedProfile = prof;
 
         // lampy: pod sufitem pasaży, w sklepach i w atrium
@@ -149,8 +193,10 @@ public static class BraxUrpBuild
 
         // Brax, kamera i sterowanie przyszły ze sceną, dokładnie jak w grze; tu tylko kamera dostaje ustawienia URP
         var g0 = Object.FindAnyObjectByType<BraxGymPlayer>(); if (!g0 || !g0.view || !g0.clips) throw new InvalidDataException("brak Braxa ze sterowaniem"); var kd = g0.view.GetUniversalAdditionalCameraData(); kd.renderPostProcessing = true; kd.renderShadows = true; kd.antialiasing = AntialiasingMode.None; g0.view.allowHDR = true; g0.view.allowMSAA = true; EditorUtility.SetDirty(kd);
+        foreach (var m in g0.GetComponentsInChildren<Renderer>(true).SelectMany(r => r.sharedMaterials).Where(m => m && m.HasProperty("_AmbientIntensity")).Distinct()) { m.SetFloat("_AmbientIntensity", 1.15f); EditorUtility.SetDirty(m); }          // kamera patrzy na plecy: więcej światła rozproszonego
         g0.initialCameraYaw = 0f; g0.transform.rotation = Quaternion.Euler(0f, 180f, 0f); EditorUtility.SetDirty(g0);          // na starcie twarzą do galerii (stoi na północ od niej)
         var ludzie = scena.GetRootGameObjects().FirstOrDefault(g => g.name == "Ludzie"); if (ludzie) { var gl = ludzie.AddComponent<GaleriaLudzie>(); gl.gracz = g0.transform; gl.k = K; }
+        Log("w cieniu budynku, bez własnego cienia: " + CienieWnetrza(-slonce.transform.forward));
         if (!EditorSceneManager.SaveScene(scena, Wyjscie)) throw new IOException("scena niezapisana"); AssetDatabase.SaveAssets(); EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Wyjscie, true) };
         Log("lampy " + lampy.Count + ", sondy " + sondy.Count + ", ludzie " + (ludzie ? ludzie.transform.childCount : 0) + ", obiekty " + Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length);
     }
@@ -171,11 +217,12 @@ public static class BraxUrpBuild
 // obrazy na telefon: ASTC i wczytywanie po kawałku (Mipmap Streaming), rozmiar bez zmian
 sealed class BraxUrpObrazy : AssetPostprocessor
 {
-    public override uint GetVersion() => 3;
+    public override uint GetVersion() => 4;
     void OnPreprocessTexture()
     {
         if (!assetPath.StartsWith("Assets/", StringComparison.Ordinal)) return; var t = (TextureImporter)assetImporter; string e = Path.GetExtension(assetPath).ToLowerInvariant(); if (e == ".hdr" || e == ".exr") { t.maxTextureSize = 2048; return; }
+        bool droga = assetPath.EndsWith("/g1_sufit_droga.jpg", StringComparison.Ordinal); if (droga) { t.sRGBTexture = true; t.wrapMode = TextureWrapMode.Repeat; t.filterMode = FilterMode.Trilinear; t.maxTextureSize = 4096; }
         t.isReadable = false; t.mipmapEnabled = true; t.streamingMipmaps = !assetPath.Contains("/G1Sufit/"); if (t.npotScale == TextureImporterNPOTScale.None) t.npotScale = TextureImporterNPOTScale.ToLarger;
-        var a = t.GetPlatformTextureSettings("Android"); if (!a.overridden) a.maxTextureSize = Mathf.Min(2048, t.maxTextureSize); a.name = "Android"; a.overridden = true; if (!a.format.ToString().StartsWith("ASTC", StringComparison.Ordinal)) a.format = t.textureType == TextureImporterType.NormalMap ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6; a.compressionQuality = 50; t.SetPlatformTextureSettings(a);
+        var a = t.GetPlatformTextureSettings("Android"); if (!a.overridden) a.maxTextureSize = droga ? 4096 : Mathf.Min(2048, t.maxTextureSize); a.name = "Android"; a.overridden = true; if (!a.format.ToString().StartsWith("ASTC", StringComparison.Ordinal)) a.format = droga ? TextureImporterFormat.ASTC_4x4 : t.textureType == TextureImporterType.NormalMap ? TextureImporterFormat.ASTC_5x5 : TextureImporterFormat.ASTC_6x6; a.compressionQuality = 50; t.SetPlatformTextureSettings(a);
     }
 }

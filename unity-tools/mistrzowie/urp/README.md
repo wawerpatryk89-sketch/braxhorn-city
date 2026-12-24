@@ -12,3 +12,10 @@ Osobna aplikacja „Galeria URP” (`com.braxhorn.galeriaurp`). Gry nie zmienia.
 Poprawka tylko w `projekt/` nie składa galerii od nowa. Sprawdzenie: `python3 -m unittest test_proba_urp`.
 
 Jeszcze niesprawdzone, bo wymaga Unity i telefonu: wygląd, klatki na moto g86 i Edge 60 Pro, zużycie pamięci.
+
+## Próba 2 (24.12.2026, po zdjęciach właściciela z Samsunga)
+
+- Sufity LED: atrium i pasaże mają panoramę Drogi Mlecznej, która płynie 75 cm/s (`g1_sufit_droga.jpg`), kino ma słońce i planety krążące po orbitach. Podgląd bez Unity: `podglad/sufit.py` (ten sam kod co w shaderze).
+- Kolory: Neutral zamiast ACES, bez podbitego kontrastu i nasycenia; więcej światła rozproszonego we wnętrzu i na Braxie.
+- Kino: repertuar, plakaty, filmy i reklamy właściciela (`zloz.py kino`, te same zaszyfrowane paczki co w grze).
+- Lżej dla telefonu, według dokumentacji Unity 6: SSAO „After Opaque" ze źródłem „Depth" (scena nie rysuje się drugi raz), „Small-Mesh Screen-Percentage", rzeczy stojące całe w cieniu budynku nie idą do mapy cieni.

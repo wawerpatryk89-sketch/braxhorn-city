@@ -8,6 +8,7 @@
     zloz.py zapisz <maly>                 szyfruje mały projekt i wysyła jako zapis (następna próba nie składa galerii od nowa)
     zloz.py pobierz <maly>                pobiera i odszyfrowuje ten zapis
     zloz.py uzupelnij <maly>              dokłada pliki URP z katalogu projekt/ i wpina je w skrypt grafiki gry
+    zloz.py kino <maly>                   dokłada repertuar, plakaty, filmy i reklamy właściciela (te same pliki co w grze)
 """
 import hashlib
 import json
@@ -183,6 +184,29 @@ def uzupelnij(maly):
     print('BRAX_URP dołożone pliki URP', n)
 
 
+KINO = 'Assets/StreamingAssets/Mistrzowie/Kino'
+
+
+def kino(maly, projekt=Path('unity-city')):
+    sys.path.insert(0, str(NARZEDZIA))
+    import install_owner_media as media
+    cel = maly / KINO
+    n = kopiuj_drzewo(projekt / KINO, cel)
+    wymagaj((cel / 'repertuar.json').is_file(), 'brak repertuaru kina')
+    for paczka, pliki in (('mistrzowie-kino-filmy-20261111', media.FILMS), ('mistrzowie-kino-reklamy-20261112', media.ADS)):
+        with tempfile.TemporaryDirectory(dir=os.environ.get('RUNNER_TEMP')) as t:
+            p = media.open_pack(paczka, t)
+            wymagaj(p, 'nie otwarto paczki ' + paczka)
+            for nazwa, suma in pliki.items():
+                f = next(iter(sorted(p.rglob(nazwa))), None)
+                wymagaj(f and sha_pliku(f) == suma, 'zły plik kina ' + nazwa)
+                kopiuj(f, cel / nazwa)
+    r = json.loads((cel / 'repertuar.json').read_text(encoding='utf-8'))
+    brak = [x for x in [f['plik'] for f in r['filmy']] + r['reklamy'] + [f[k] for f in r['filmy'] for k in ('plakat', 'baner')] if not (cel / x).is_file()]
+    wymagaj(not brak, 'kino bez plików: ' + ', '.join(brak))
+    print('BRAX_URP kino: plików', n, 'filmy', len(r['filmy']), 'reklamy', len(r['reklamy']), 'razem MB', sum(f.stat().st_size for f in cel.iterdir()) >> 20)
+
+
 def gh(*a, wynik=False):
     r = sp.run(['gh', *map(str, a)], check=True, text=True, stdout=sp.PIPE if wynik else None)
     return r.stdout if wynik else None
@@ -234,7 +258,7 @@ def pobierz(maly):
 
 if __name__ == '__main__':
     a = sys.argv[1:]
-    DZIALANIA = {'klucz': (0, lambda: print(klucz())), 'odtworz': (0, odtworz), 'przygotuj': (2, przygotuj), 'zbierz': (1, zbierz), 'zapisz': (1, zapisz), 'pobierz': (1, pobierz), 'uzupelnij': (1, uzupelnij)}
+    DZIALANIA = {'klucz': (0, lambda: print(klucz())), 'odtworz': (0, odtworz), 'przygotuj': (2, przygotuj), 'zbierz': (1, zbierz), 'zapisz': (1, zapisz), 'pobierz': (1, pobierz), 'uzupelnij': (1, uzupelnij), 'kino': (1, kino)}
     if not a or a[0] not in DZIALANIA or len(a) - 1 != DZIALANIA[a[0]][0]:
         raise SystemExit(__doc__)
     DZIALANIA[a[0]][1](*(Path(x) for x in a[1:]))
