@@ -86,7 +86,7 @@ public static class BraxWindowsBuild
         new GameObject("BRAXHORN ekran startowy").AddComponent<BraxStart>();
         const string startPath = "Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Start.unity";
         if (!EditorSceneManager.SaveScene(start, startPath)) throw new IOException("Nie zapisano ekranu startowego");
-        var swiat = new[] { BraxChampionsExplorer.ScenePath }.Concat(BraxChampionsPodzial.Sceny()).ToArray(); var magazyny = BraxWindowsPodzial.Magazyny(swiat);
+        var swiat = new[] { BraxChampionsExplorer.ScenePath }.Concat(BraxChampionsPodzial.Sceny()).ToArray(); BraxWindowsFormaty.Materialy(); var magazyny = BraxWindowsPodzial.Magazyny(swiat);
         var sceny = new[] { startPath }.Concat(magazyny).Concat(swiat).ToArray();      // kolejność ma znaczenie: BraxWindowsPodzial
         EditorBuildSettings.scenes = sceny.Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
         AssetDatabase.SaveAssets();
@@ -98,6 +98,8 @@ public static class BraxWindowsBuild
         var r = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = sceny, target = BuildTarget.StandaloneWindows64, targetGroup = BuildTargetGroup.Standalone, locationPathName = wyjscie + "/Miasto Mistrzow.exe", options = BuildOptions.None });
         if (BraxPusteZrodla.Naruszone.Count > 0) throw new InvalidDataException("Unity wczytało opróżnione źródła, gra odrzucona: " + string.Join(", ", BraxPusteZrodla.Naruszone.Take(8)));
         if (r.summary.result == BuildResult.Succeeded) Debug.Log("BRAX_WINDOWS w grze scen " + sceny.Length + " z " + sceny.Length + ", LZ4 " + lz4 + ", wolne po budowie " + Wolne() + " GiB");
+        // każdy rodzaj błędu z nazwą i liczbą, bez powtórzeń: w przebiegu 14 prawdziwy powód utonął w dzienniku
+        foreach (var g in r.steps.SelectMany(k => k.messages).Where(m => m.type == LogType.Error || m.type == LogType.Exception || m.type == LogType.Assert).GroupBy(m => m.content.Split('\n')[0])) Debug.Log("BRAX_BLAD " + g.Count() + " x " + g.Key + " | " + string.Join(" | ", g.Select(m => string.Join(" ", m.content.Split('\n').Skip(1).Take(1))).Distinct().Take(12)));
         if (r.summary.result != BuildResult.Succeeded) throw new InvalidOperationException("Gra na Windows: " + r.summary.result + ", błędów " + r.summary.totalErrors);
         BraxWindowsPodzial.Sprawdz(wyjscie + "/Miasto Mistrzow_Data");
         if (!File.Exists(wyjscie + "/Miasto Mistrzow_Data/Plugins/x86_64/SDL2.dll")) Debug.LogWarning("BRAX_WINDOWS SDL2.dll nie trafiło do gry: pady PlayStation i Nintendo mogą nie działać");

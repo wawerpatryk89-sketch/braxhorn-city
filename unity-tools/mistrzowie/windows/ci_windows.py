@@ -15,6 +15,7 @@ import json
 import os
 import subprocess as sp
 import sys
+import time
 from pathlib import Path
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1]))
@@ -152,8 +153,17 @@ def wydaj(pliki):
     tag = 'miasto-mistrzow-windows-' + nr
     cm.gh('release', 'create', tag, '--repo', repo, '--prerelease', '--title', 'BRAXHORN Miasto Mistrzów na Windows · wersja próbna ' + nr,
           '--notes', 'Pobierz tylko POBIERZ_GRE.bat i uruchom go na komputerze z Windows. Sam ściągnie resztę, rozpakuje i włączy grę.')
-    for p in pliki:
-        cm.gh('release', 'upload', tag, '--repo', repo, p)
+    # to ostatni krok po trzech godzinach: chwilowa usterka sieci nie może skasować gotowej gry. POBIERZ_GRE.bat na końcu, gdy reszta już leży
+    for p in sorted(pliki, key=lambda x: (x.endswith('.bat'), x)):
+        for proba in range(5):
+            try:
+                cm.gh('release', 'upload', tag, '--repo', repo, p, '--clobber')
+                break
+            except sp.CalledProcessError:
+                if proba == 4:
+                    raise
+                print('BRAX_WINDOWS_WYDANE ponawiam', Path(p).name, proba + 1, flush=True)
+                time.sleep(20 * (proba + 1))
         print('BRAX_WINDOWS_WYDANE', tag, Path(p).name, Path(p).stat().st_size, flush=True)
     with open(os.environ['GITHUB_STEP_SUMMARY'], 'a') as f:
         print(f'## Gra na Windows\n\nhttps://github.com/{repo}/releases/tag/{tag}', file=f)

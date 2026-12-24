@@ -5,6 +5,7 @@ import re
 import sys
 import tempfile
 import unittest
+import unittest.mock
 from pathlib import Path
 from unittest import mock
 
@@ -148,13 +149,73 @@ class Reszta(unittest.TestCase):
         self.assertLess(b.index('EditorUtility.UnloadUnusedAssetsImmediate();'), b.index('BuildPipeline.BuildPlayer('))
 
     def test_podzial_danych(self):
-        """przebieg 14: dane miasta przekroczyły 4 GB w jednym pliku; magazyny stoją przed miastem, a gra szuka miasta z nazwy"""
+        """dane miasta mają ponad 20 GB, plik danych Unity mieści 4 GB; magazyny stoją przed miastem, a gra szuka miasta z nazwy"""
         b = (TU.parents[2] / 'unity-city/Assets/Editor/Windows/BraxWindowsBuild.cs').read_text(encoding='utf-8')
         self.assertIn('new[] { startPath }.Concat(magazyny).Concat(swiat)', b)
         self.assertLess(b.index('BraxWindowsPodzial.Magazyny('), b.index('Miejsce(); const'))
         self.assertLess(b.index('BuildPipeline.BuildPlayer('), b.index('BraxWindowsPodzial.Sprawdz('))
         import naloz_windows as nw
         self.assertIn('"Mistrzowie_Explore"', [p[2] for p in nw.POPRAWKI if p[0] == 'Assets/Updates/BraxContent.cs'])
+
+    def test_obrazy_aut_w_formacie_komputera(self):
+        """przebiegi 14 i 15: 27 obrazów ETC1 z aut 918, DC i R8 przerwało zapis gry. Każdy obraz KTX2 z modelu musi mieć zamiennik PC, zanim ruszy pakowanie"""
+        import json, struct, subprocess  # noqa: E401
+        repo = TU.parents[2]
+        b = (repo / 'unity-city/Assets/Editor/Windows/BraxWindowsBuild.cs').read_text(encoding='utf-8')
+        self.assertLess(b.index('BraxWindowsFormaty.Materialy()'), b.index('BraxWindowsPodzial.Magazyny('))
+        w = (repo / '.github/workflows/mistrzowie-backup-after14.yml').read_text(encoding='utf-8')
+        self.assertIn('ktx_na_png.mjs unity-city nasze/public/assets/basis', w)
+        if not (repo / 'public/assets/basis/basis_transcoder.wasm').exists():
+            self.skipTest('bez transkodera')
+        r = subprocess.run(['git', 'show', 'HEAD:public/assets/cars-src/car_r8.glb'], cwd=repo, capture_output=True)
+        if r.returncode:
+            self.skipTest('bez aut')
+        with tempfile.TemporaryDirectory() as t:
+            k = Path(t) / 'Assets/Auta'
+            k.mkdir(parents=True)
+            (k / 'car_r8.glb').write_bytes(r.stdout)
+            subprocess.run(['node', str(TU / 'ktx_na_png.mjs'), t, str(repo / 'public/assets/basis')], check=True, capture_output=True)
+            m = json.loads((Path(t) / 'TeksturyKtx/spis.json').read_text())['modele']
+            self.assertEqual([(x['glb'], len(x['obrazy'])) for x in m], [('Assets/Auta/car_r8.glb', 15)])
+            self.assertEqual(sum(o['liniowy'] and not o['alfa'] for o in m[0]['obrazy']), 2)     # tyle błędów ETC1 zgłosiło Unity przy R8
+            for o in m[0]['obrazy']:
+                d = (Path(t) / 'TeksturyKtx' / m[0]['folder'] / o['plik']).read_bytes()
+                self.assertEqual(struct.unpack('>II', d[16:24]), (o['w'], o['h']))
+                self.assertTrue(o['w'] % 4 == 0 and o['h'] % 4 == 0)
+
+    def test_wydanie_ponawia_wysylanie(self):
+        """ostatni krok po trzech godzinach pracy: usterka sieci nie kasuje gry, a plik do pobrania pojawia się na końcu"""
+        import ci_windows as cw
+        import subprocess as sp
+        poszlo, usterki = [], {'gra.part01': 2}
+
+        def gh(*a):
+            if a[1] == 'upload':
+                n = Path(a[5]).name
+                if usterki.get(n, 0):
+                    usterki[n] -= 1
+                    raise sp.CalledProcessError(1, 'gh')
+                poszlo.append(n)
+        with tempfile.TemporaryDirectory() as d:
+            pliki = [str(Path(d) / n) for n in ('POBIERZ_GRE.bat', 'SUMY.txt', 'gra.part00', 'gra.part01')]
+            for f in pliki:
+                Path(f).write_text('x')
+            with unittest.mock.patch.object(cw.cm, 'gh', gh), unittest.mock.patch.object(cw.time, 'sleep', lambda s: None), \
+                    unittest.mock.patch.dict('os.environ', GITHUB_REPOSITORY='a/b', GITHUB_RUN_NUMBER='0', GITHUB_STEP_SUMMARY=str(Path(d) / 's')):
+                cw.wydaj(pliki)
+        self.assertEqual(poszlo, ['SUMY.txt', 'gra.part00', 'gra.part01', 'POBIERZ_GRE.bat'])
+
+    def test_proba_koncowki(self):
+        """próba woła prawdziwą metodę budowy i prawdziwy skrypt pakowania, nie ich kopie"""
+        repo = TU.parents[2]
+        self.assertIn('BraxWindowsBuild.Buduj();', (repo / 'unity-city/Assets/Editor/Windows/BraxWindowsKoncowka.cs').read_text(encoding='utf-8'))
+        import yaml
+        j = yaml.safe_load((repo / '.github/workflows/mistrzowie-backup-after14.yml').read_text(encoding='utf-8'))['jobs']
+        self.assertEqual(j['win-start']['needs'], ['win-koncowka'])
+        self.assertNotIn('win-koncowka', str([v.get('needs') for k, v in j.items() if k != 'win-start']))
+        kroki = str(j['win-koncowka']['steps'])
+        self.assertIn('pakuj_gre.sh', kroki)
+        self.assertNotIn('ci_windows.py wydaj', kroki)
 
     def test_skrypty_w_scenie_maja_swoj_plik(self):
         """przebieg 14: Unity zgubiło BraxZycieHud i BraxProgramMM, bo klasa zapisana w scenie musi leżeć w pliku o swojej nazwie"""

@@ -95,10 +95,14 @@ nasze['with'] = dict(nasze['with'], path='nasze', **{'sparse-checkout': '''/unit
 /unity-city/Assets/Editor/Windows/
 /unity-city/Assets/Editor/Windows.meta
 /unity-city/Prywatne/braxhorn-windows-*/
+/public/assets/basis/
 '''})
 nalozyc = {'name': 'Nałóż sterowanie PC i własne pliki na odtworzone miasto', 'if': BEZ_ZAPISU, 'env': {'KLUCZ': SEKRET['KLUCZ']}, 'run': '''set -euo pipefail
 sudo chown -R "$(id -u):$(id -g)" unity-city
 python3 nasze/unity-tools/mistrzowie/windows/naloz_windows.py unity-city
+# obrazy aut zapisane w modelach w formacie telefonu -> PNG dla komputera (BraxWindowsFormaty)
+node="$(command -v node || ls /home/runner/runners/*/externals/node2*/bin/node /home/runner/actions-runner/*/externals/node2*/bin/node 2>/dev/null | tail -1)"; "$node" --version
+"$node" nasze/unity-tools/mistrzowie/windows/ktx_na_png.mjs unity-city nasze/public/assets/basis
 python3 nasze/unity-tools/mistrzowie/windows/paczka_windows.py rozpakuj unity-city
 python3 -m pip install --disable-pip-version-check -r unity-tools/validation/requirements.txt
 python3 unity-tools/validation/check_csharp_scopes.py unity-city/Assets
@@ -269,6 +273,56 @@ gra['customParameters'] = '-nographics'
 PROBA = False
 if not PROBA:
     del jobs['win-proba']
+
+# ---- próba końcówki (właściciel 24.12.2026: „sprawdzić całą końcówkę od razu”): mała gra z sześciu prawdziwych aut przechodzi przez TE SAME metody i skrypty co miasto
+# (zamiana obrazów, podział danych, pakowanie Unity, części do pobrania), a potem program naprawdę startuje na Windowsie. Idzie obok, niczego nie wstrzymuje.
+auta = copy.deepcopy(calosc)
+auta['with']['sparse-checkout'] += '/public/assets/basis/\n/public/assets/cars-src/\n'
+def koncowka(metoda, bez_karty):
+    u = unity('Proba', '14g'); u.pop('if', None); u.pop('id', None)
+    u['name'] = 'Unity · próba końcówki · ' + metoda; u['timeout-minutes'] = 60
+    u['with'].update(unityVersion=proba['with']['unityVersion'], buildMethod='BraxWindowsKoncowka.' + metoda)
+    if bez_karty:
+        u['with']['customParameters'] = '-nographics'
+    return u
+jobs['win-koncowka'] = przerob({'needs': ['start'], 'runs-on': 'ubuntu-22.04', 'timeout-minutes': 150, 'steps': [
+    krok('mm-world', 'Set up Python'), auta, krok('mm-world', 'Prepare runner disk'),
+    {'name': 'Nałóż pliki Windows i wstaw auta', 'run': '''set -euo pipefail
+python3 unity-tools/mistrzowie/windows/naloz_windows.py unity-city
+python3 unity-tools/mistrzowie/prepare_kolekcja_aut.py
+cp public/assets/cars-src/car_rev.glb unity-city/Assets/Source/Mistrzowie/Vehicles/
+node="$(command -v node || ls /home/runner/runners/*/externals/node2*/bin/node /home/runner/actions-runner/*/externals/node2*/bin/node 2>/dev/null | tail -1)"; "$node" --version
+"$node" unity-tools/mistrzowie/windows/ktx_na_png.mjs unity-city public/assets/basis
+'''}, koncowka('Przygotuj', False), koncowka('Uruchom', True),
+    {'name': 'Spakuj i rozpakuj jak gracz', 'run': '''set -euo pipefail
+sudo chown -R "$(id -u):$(id -g)" build
+ln -s . nasze
+bash nasze/unity-tools/mistrzowie/windows/pakuj_gre.sh
+( cd build/Windows/wydanie && sha256sum -c SUMY.txt )
+mkdir build/rozpakowane
+cat build/Windows/wydanie/gra.part* | tar -xzf - -C build/rozpakowane
+test -s 'build/rozpakowane/BRAXHORN Miasto Mistrzow/Miasto Mistrzow.exe'
+test -s 'build/rozpakowane/BRAXHORN Miasto Mistrzow/UnityPlayer.dll'
+du -sh build/rozpakowane; ls -la build/Windows/wydanie
+'''},
+    {'name': 'Mała gra dla próby na Windowsie', 'uses': WYSLIJ, 'with': {'name': 'proba-koncowki-${{ github.run_number }}', 'path': 'build/rozpakowane/', 'if-no-files-found': 'error', 'retention-days': 3}}]})
+jobs['win-start'] = {'needs': ['win-koncowka'], 'runs-on': 'windows-2022', 'timeout-minutes': 25, 'steps': [
+    {'name': 'Pobierz małą grę', 'uses': 'actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093', 'with': {'name': 'proba-koncowki-${{ github.run_number }}', 'path': 'gra'}},
+    {'name': 'Uruchom program na Windowsie', 'shell': 'pwsh', 'run': '''$exe = Get-ChildItem gra -Recurse -Filter 'Miasto Mistrzow.exe' | Select-Object -First 1
+$log = Join-Path $PWD 'gracz.log'
+$p = Start-Process $exe.FullName -ArgumentList '-force-d3d11-warp','-screen-width','1280','-screen-height','720','-screen-fullscreen','0','-logFile',"`"$log`"" -PassThru
+Start-Sleep 100
+$zyje = -not $p.HasExited
+Add-Type -AssemblyName System.Windows.Forms,System.Drawing
+$b = [System.Windows.Forms.Screen]::PrimaryScreen.Bounds; $o = New-Object System.Drawing.Bitmap $b.Width,$b.Height
+[System.Drawing.Graphics]::FromImage($o).CopyFromScreen(0,0,0,0,$o.Size); $o.Save((Join-Path $PWD 'ekran.png'))
+if ($zyje) { $p.Kill() } else { Write-Host "kod wyjscia $($p.ExitCode)" }
+Get-Content $log -TotalCount 60; Write-Host '...'
+Select-String -Path $log -Pattern 'Exception|Error|Crash|missing' | Select-Object -First 40 | ForEach-Object { $_.Line }
+Write-Host "BRAX_START program dziala po 100 s: $zyje"
+if (-not $zyje) { exit 1 }
+'''},
+    {'name': 'Ekran i dziennik programu', 'if': '${{ always() }}', 'uses': WYSLIJ, 'with': {'name': 'raport-start-${{ github.run_number }}', 'path': 'gracz.log\nekran.png\n', 'if-no-files-found': 'ignore'}}]}
 
 wynik = {
     'name': 'Miasto Mistrzów — Windows',

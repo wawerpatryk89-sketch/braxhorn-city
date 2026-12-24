@@ -9,7 +9,8 @@ using UnityEngine;
 using UnityEngine.SceneManagement;
 using Object = UnityEngine.Object;
 
-// PODZIAŁ DANYCH GRY. Przebieg 14: „Failed to write file: sharedassets1.assets”, bo obrazy i modele samego miasta przekraczają 4 GB, a tyle mieści jeden plik danych Unity.
+// PODZIAŁ DANYCH GRY. Obrazy i modele miasta mają razem ponad 20 GB, a jeden plik danych Unity mieści 4 GB. (Przebieg 14 padł na obrazach aut w formacie telefonu:
+// BraxWindowsFormaty; ten podział jest zabezpieczeniem przed następną granicą, nie poprawką tamtego błędu.)
 // Dokumentacja Unity 6 (Content output of a build): plik sharedassetsN dostaje to, czego scena N używa jako pierwsza na liście. Przed miastem stają więc sceny-magazyny,
 // każda z porcją dużo poniżej granicy. Na telefonie to samo robią paczki Addressables. Jakość się nie zmienia, nic nie jest zapisane dwa razy.
 public static class BraxWindowsPodzial
@@ -22,12 +23,13 @@ public static class BraxWindowsPodzial
     public static string[] Magazyny(IEnumerable<string> sceny)
     {
         if (AssetDatabase.IsValidFolder(Kat)) AssetDatabase.DeleteAsset(Kat); Directory.CreateDirectory(Kat); AssetDatabase.Refresh();
-        var znane = new HashSet<string>(); var rzeczy = new List<Rzecz>(); foreach (var p in sceny)
+        var znane = new HashSet<string>(); var zle = new SortedDictionary<string, string>(); var rzeczy = new List<Rzecz>(); foreach (var p in sceny)
         {
-            var s = EditorSceneManager.OpenScene(p, OpenSceneMode.Single); var korzenie = s.GetRootGameObjects(); var laczone = TylkoLaczone(korzenie); long razem = 0; int n = 0, siatek = 0;
+            var s = EditorSceneManager.OpenScene(p, OpenSceneMode.Single); var korzenie = s.GetRootGameObjects(); int form = BraxWindowsFormaty.Scena(korzenie, true); if (form > 0) Debug.Log("BRAX_FORMAT " + s.name + ": materiałów w scenie " + form); var laczone = TylkoLaczone(korzenie); long razem = 0; int n = 0, siatek = 0;
             foreach (var o in EditorUtility.CollectDependencies(korzenie.Cast<Object>().ToArray()))
             {
                 if (!o || o is RenderTexture || !(o is Texture || o is Mesh || o is AudioClip) || (o.hideFlags & HideFlags.DontSaveInBuild) != 0) continue;
+                if (o is Texture z && BraxWindowsFormaty.Telefonu(z)) zle[AssetDatabase.GetAssetPath(z) + " / " + z.name] = (z is Texture2D zt ? zt.format.ToString() : z.GetType().Name) + " w " + s.name;
                 // siatka, którą Unity i tak łączy z sąsiednimi (static batching), wchodzi do gry tylko jako połączona
                 if (o is Mesh m && laczone.Contains(m)) continue;
                 string plik = AssetDatabase.GetAssetPath(o); if (!plik.StartsWith("Assets/") && !plik.StartsWith("Packages/") || plik.EndsWith(".unity") || plik.EndsWith(".ttf") || plik.EndsWith(".otf") || plik.Contains("/Resources/") || plik.Contains("/Editor/")) continue;
@@ -35,6 +37,10 @@ public static class BraxWindowsPodzial
             }
             Debug.Log("BRAX_PODZIAL " + s.name + ": nowych danych " + n + " (siatek " + siatek + "), MB " + (razem >> 20) + ", siatek tylko łączonych " + laczone.Count);
         }
+        // wszystkie usterki naraz i od razu, zanim ruszy godzina pakowania
+        foreach (var z in zle) Debug.LogWarning("BRAX_FORMAT telefonu został: " + z.Key + " " + z.Value); Debug.Log("BRAX_FORMAT obrazów w formacie telefonu zostało " + zle.Count);
+        var etc1 = zle.Where(z => z.Value.StartsWith("ETC_RGB4")).ToArray();      // tylko ten Unity odrzuca na komputerze; resztę rozpakowuje przy wczytaniu
+        if (etc1.Length > 0) throw new InvalidDataException("Obrazy ETC1, Unity przerwie na nich zapis gry (" + etc1.Length + "): " + string.Join(" | ", etc1.Take(30).Select(z => z.Key + " w " + z.Value)));
         var wynik = new List<string>(); var porcja = new List<Rzecz>(); long suma = 0; int brak = 0; foreach (var r in rzeczy)
         {
             if (porcja.Count > 0 && suma + r.bajty > Porcja) { wynik.Add(Zapisz(wynik.Count, porcja, suma, ref brak)); porcja.Clear(); suma = 0; } porcja.Add(r); suma += r.bajty;
