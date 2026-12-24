@@ -93,7 +93,7 @@ jobs:
           sudo rm -rf galeria-urp/Library
           sudo apt-get update -qq
           sudo apt-get install -y -qq xvfb libgl1 libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 libasound2 > /dev/null
-          sudo chmod -R a+rwX build/Zdjecia; chmod +x build/Zdjecia/galeria.x86_64
+          sudo chown -R "$(id -u):$(id -g)" build/Zdjecia; chmod +x build/Zdjecia/galeria.x86_64; ls -la build/Zdjecia
           mkdir -p zdjecia/gl
           LIBGL_ALWAYS_SOFTWARE=1 timeout 4200s xvfb-run -a -s '-screen 0 1600x720x24' build/Zdjecia/galeria.x86_64 -force-glcore -screen-width 1600 -screen-height 720 -screen-fullscreen 0 -zdjecia "$PWD/zdjecia/gl" -logFile "$PWD/zdjecia/gl/gra.log"
       - name: Kilka zdjęć na Vulkanie, jak na telefonie
@@ -106,7 +106,7 @@ jobs:
       - name: Co wyszło
         if: ${{ !cancelled() }}
         run: |
-          for k in gl vk; do echo "== $k"; cat zdjecia/$k/spis.txt || true; ls zdjecia/$k | wc -l; grep -E "GALERIA|Exception|GPUResidentDrawer|Shader" zdjecia/$k/gra.log | sort | uniq -c | sort -rn | head -40 || true; done
+          for k in gl vk; do echo "== $k"; cat zdjecia/$k/spis.txt || true; ls zdjecia/$k | wc -l; grep -E "GALERIA|Exception|GPUResidentDrawer|Shader" zdjecia/$k/gra.log | sort | uniq -c | sort -rn | head -40 || true; echo "-- koniec dziennika $k"; tail -40 zdjecia/$k/gra.log || true; done
       - name: Zapisz zdjęcia
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
