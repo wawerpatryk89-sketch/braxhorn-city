@@ -150,11 +150,17 @@ DZIENNIK = '''set -euo pipefail
 tag=miasto-mistrzow-windows-dziennik
 gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title 'Miasto Mistrzów · Windows · dziennik pakowania' --notes 'Plik techniczny, nie gra.'
 cat > "$RUNNER_TEMP/dziennik.sh" <<'KONIEC'
-f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER.txt"; n=0
-while sleep 60; do
+f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER.txt"; n=0; d=0
+while sleep 30; do
   n=$((n + 1))
   c=$(docker ps -q --no-trunc | head -1)
-  { date -u; free -m | tail -2; df -h / unity-city | tail -2; uptime
+  # przebieg 11: Unity zajęło 12,5 GB pamięci i całe 15 GB wymiany po 5 minutach, a potem stało ponad 3 godziny. Po opróżnieniu źródeł obrazów na dysku jest ok. 77 GB:
+  # gdy wymiany brakuje, dochodzi po 8 GB, najwyżej 32 GB; na grę zostaje ponad 44 GB
+  while [ "$(awk '/^SwapFree/{print int($2/1048576)}' /proc/meminfo)" -lt 10 ] && [ "$d" -lt 4 ] && [ "$(df --output=avail -BG / | tail -1 | tr -dc 0-9)" -gt 52 ]; do
+    d=$((d + 1)); s=/wymiana-gra-$d
+    if sudo fallocate -l 8G "$s" && sudo chmod 600 "$s" && sudo mkswap "$s" > /dev/null && sudo swapon "$s"; then echo "BRAX_WYMIANA +8 GB, plik $d"; else echo "BRAX_WYMIANA nie dołożono pliku $d"; d=4; fi
+  done >> "$f" 2>&1
+  [ $((n % 2)) -eq 1 ] || { date -u; free -m | tail -2; df -h / unity-city | tail -2; uptime
     if [ -n "$c" ]; then
       g=$(find /sys/fs/cgroup -maxdepth 5 -type d -name "*$c*" 2>/dev/null | head -1)
       if [ -n "$g" ] && [ -e "$g/memory.high" ]; then
@@ -162,9 +168,10 @@ while sleep 60; do
         echo "BRAX_LIMIT miękki $(cat "$g/memory.high") twardy $(cat "$g/memory.max") teraz $(cat "$g/memory.current") wymiana $(cat "$g/memory.swap.current" 2>/dev/null) $(tr '\\n' ' ' < "$g/memory.events")"
       else echo 'BRAX_LIMIT brak miękkiego limitu'; fi
       [ -e "$RUNNER_TEMP/unity-koniec.txt" ] || { docker logs -f "$c" > "$RUNNER_TEMP/unity-koniec.txt" 2>&1 & }
-      tail -n 3000 "$RUNNER_TEMP/unity-koniec.txt" 2>/dev/null | grep -E '^BRAX_|^Building |^Compiling shader|^Error building|Exception:' | tail -6 | cut -c1-200
+      tail -n 3000 "$RUNNER_TEMP/unity-koniec.txt" 2>/dev/null | grep -E '^BRAX_|^Building |^Compiling shader|^Error building|Exception:' | grep -v '^BRAX_RES' | tail -5 | cut -c1-200
+      echo "ostatnio: $(tail -n 2 "$RUNNER_TEMP/unity-koniec.txt" 2>/dev/null | tr '\\n' ' ' | cut -c1-240)"
     fi; echo; } >> "$f" 2>&1
-  [ $((n % 2)) -ne 0 ] || timeout 50 gh release upload "$1" "$f" --repo "$GITHUB_REPOSITORY" --clobber > /dev/null 2>&1 || true
+  [ $((n % 4)) -ne 0 ] || timeout 50 gh release upload "$1" "$f" --repo "$GITHUB_REPOSITORY" --clobber > /dev/null 2>&1 || true
 done
 KONIEC
 nohup bash "$RUNNER_TEMP/dziennik.sh" "$tag" > /dev/null 2>&1 &

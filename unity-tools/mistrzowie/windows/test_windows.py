@@ -140,6 +140,7 @@ class Reszta(unittest.TestCase):
         self.assertGreaterEqual(int(u['dockerMemoryLimit'].removesuffix('g')), 22)
         self.assertEqual(u['dockerCpuLimit'], '3')
         self.assertIn('memory.high', kroki[nr['Dziennik poza maszyną']]['run'])
+        self.assertIn('swapon', kroki[nr['Dziennik poza maszyną']]['run'])      # przebieg 11: wymiana pełna po 5 minutach, Unity stało 3 godziny
         self.assertLess(nr['Dziennik poza maszyną'], nr['unity_build'])
         self.assertEqual(nr['Koniec dziennika: dlaczego Unity skończyło'], nr['unity_build'] + 1)
         b = (TU.parents[2] / 'unity-city/Assets/Editor/Windows/BraxWindowsBuild.cs').read_text(encoding='utf-8')
