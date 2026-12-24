@@ -28,7 +28,7 @@ public static class BraxWindowsZycie
     public static void Wstaw(Scene main)
     {
         if (main.GetRootGameObjects().Any(g => g.name == Nazwa)) throw new InvalidOperationException("Życie miasta już wstawione"); zrodla.Clear(); siedziska.Clear(); klatki.Clear(); obiekty.Clear(); cele.Clear(); uwagi.Clear(); bledy.Clear(); pokaz = null; limuzyna = null; Directory.CreateDirectory(Kat); AssetDatabase.Refresh();
-        Importy(); Czesc("ruchy właściciela", BraxWindowsRuchy.Przygotuj); var plan = File.ReadAllLines("Assets/Windows/Zycie/Resources/ZycieMM/plan.txt"); var nazwyObiektow = plan.Where(l => l.StartsWith("M|")).Select(l => l.Split('|')).Where(f => !(f[3].Length > 0 && (char.IsDigit(f[3][0]) || f[3][0] == '-'))).Select(f => string.Join("|", f.Skip(3).Take(f.Length - 5)).Trim()).Distinct().ToArray();
+        Importy(); var plan = File.ReadAllLines("Assets/Windows/Zycie/Resources/ZycieMM/plan.txt"); var nazwyObiektow = plan.Where(l => l.StartsWith("M|")).Select(l => l.Split('|')).Where(f => !(f[3].Length > 0 && (char.IsDigit(f[3][0]) || f[3][0] == '-'))).Select(f => string.Join("|", f.Skip(3).Take(f.Length - 5)).Trim()).Distinct().ToArray();
         // sceny po kolei: otwarta tylko jedna dzielnica naraz, żeby starczyło pamięci
         Zbierz(main, nazwyObiektow); foreach (var p in BraxChampionsPodzial.Sceny()) { if (!File.Exists(p)) continue; var s = EditorSceneManager.OpenScene(p, OpenSceneMode.Additive); try { SceneManager.SetActiveScene(main); Zbierz(s, nazwyObiektow, main); } finally { EditorSceneManager.CloseScene(s, true); } }
         Debug.Log("BRAX_ZYCIE zebrane: kolizji " + zrodla.Count + ", siedzisk " + siedziska.Count + ", klatek " + klatki.Count + ", obiektów " + obiekty.Count + "/" + nazwyObiektow.Length);

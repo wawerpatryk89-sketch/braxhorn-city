@@ -24,10 +24,11 @@ public static class BraxWindowsBuild
         if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.StandaloneWindows64) throw new InvalidOperationException("Zła platforma " + EditorUserBuildSettings.activeBuildTarget);
         if (!File.Exists("mistrzowie-swiat-gotowy.txt") || File.ReadAllText("mistrzowie-swiat-gotowy.txt").Trim() != Commit) throw new InvalidOperationException("Miasto nie jest dokończone");
         PlayerSettings.colorSpace = ColorSpace.Linear;
-        var main = EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath, OpenSceneMode.Single);
         // jeden przebieg = pełna lista usterek: każda część próbuje się wstawić, dopiero na końcu wynik (godzina na próbę to za długo na poprawki po jednej)
         var bledy = Shadery();
         void Krok(string nazwa, Action a) { try { a(); Debug.Log("BRAX_WINDOWS KROK gotowy: " + nazwa); } catch (Exception e) { bledy.Add(nazwa + ": " + e.Message); Debug.LogError("BRAX_WINDOWS KROK BŁĄD " + nazwa + ": " + e); } }
+        Krok("ruchy właściciela", BraxWindowsRuchy.Przygotuj);      // przed otwarciem miasta: potem na oryginały postaci nie ma pamięci
+        var main = EditorSceneManager.OpenScene(BraxChampionsExplorer.ScenePath, OpenSceneMode.Single);
         Krok("siłownia", () => BraxWindowsFitness.Wstaw(main));
         Krok("restauracja", () => BraxWindowsRestauracja.Wstaw(main));
         Krok("samolot", () => BraxWindowsSamolot.Wstaw(main));

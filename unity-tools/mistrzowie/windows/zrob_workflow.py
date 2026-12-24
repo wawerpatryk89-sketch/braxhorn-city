@@ -150,7 +150,7 @@ DZIENNIK = '''set -euo pipefail
 tag=miasto-mistrzow-windows-dziennik
 gh release view "$tag" --repo "$GITHUB_REPOSITORY" > /dev/null 2>&1 || gh release create "$tag" --repo "$GITHUB_REPOSITORY" --prerelease --title 'Miasto Mistrzów · Windows · dziennik pakowania' --notes 'Plik techniczny, nie gra.'
 cat > "$RUNNER_TEMP/dziennik.sh" <<'KONIEC'
-f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER.txt"; n=0; d=0
+f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER-$MM_STAGE.txt"; n=0; d=0
 while sleep 30; do
   n=$((n + 1))
   c=$(docker ps -q --no-trunc | head -1)
@@ -176,7 +176,7 @@ done
 KONIEC
 nohup bash "$RUNNER_TEMP/dziennik.sh" "$tag" > /dev/null 2>&1 &
 '''
-DZIENNIK_KONIEC = '''f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER.txt"
+DZIENNIK_KONIEC = '''f="$RUNNER_TEMP/dziennik-$GITHUB_RUN_NUMBER-$MM_STAGE.txt"
 { echo "KONIEC UNITY: $WYNIK"; date -u; free -m | tail -2; df -h / unity-city | tail -2
   sudo dmesg | grep -iE 'oom|killed process|out of memory|btrfs.*error|I/O error' | tail -12 | cut -c1-300
   echo '--- ostatnie wiersze Unity'; tail -n 40 "$RUNNER_TEMP/unity-koniec.txt" | cut -c1-240; } >> "$f" 2>&1 || true
@@ -198,11 +198,13 @@ def zadanie(potrzebne, warunek, etap, metoda, koniec):
             assert miejsce['run'].count(a) == 1, a
             miejsce['run'] = miejsce['run'].replace(a, b)
         zapis = [{'name': 'Pobierz postacie właściciela', 'if': BEZ_ZAPISU, 'env': {'GH_TOKEN': '${{ github.token }}'}, 'run': 'python3 -u nasze/unity-tools/mistrzowie/windows/postacie_wlasciciela.py unity-city\ndf -h /\n'}]
-    if etap == 'wingra':
-        dysk = [{'name': 'Dysk projektu pakowany w locie', 'run': DYSK}]
-        zapis = [{'name': 'Dziennik poza maszyną', 'env': {'GH_TOKEN': '${{ github.token }}'}, 'run': DZIENNIK}]
+    if etap in ('winmiasto', 'wingra'):      # stan pamięci i postęp obu etapów widać na bieżąco (przebieg 13 padł o 7:52, a wiadomo było dopiero dwie godziny później)
+        # przy wstawianiu mieszkańców projekt rośnie jeszcze o ok. 30 GB, przy grze o ponad 44
+        zapis.append({'name': 'Dziennik poza maszyną', 'env': {'GH_TOKEN': '${{ github.token }}'}, 'run': DZIENNIK if etap == 'wingra' else DZIENNIK.replace('-gt 52 ]', '-gt 44 ]')})
         po = [{'name': 'Koniec dziennika: dlaczego Unity skończyło', 'if': "${{ always() && steps.unity_build.outcome != 'skipped' }}",
                'env': {'GH_TOKEN': '${{ github.token }}', 'WYNIK': '${{ steps.unity_build.outcome }}'}, 'run': DZIENNIK_KONIEC}]
+    if etap == 'wingra':
+        dysk = [{'name': 'Dysk projektu pakowany w locie', 'run': DYSK}]
         pamiec = '22g'      # więcej niż pamięć maszyny, jak w budowie na Androida: twardy limit nie zabija, pilnuje miękki z dziennika
         for a, b in (('need=42', 'need=26'), ('avail=$(df --output=avail -BG / |', 'avail=$(df --output=avail -BG unity-city |')):
             assert miejsce['run'].count(a) == 1, a

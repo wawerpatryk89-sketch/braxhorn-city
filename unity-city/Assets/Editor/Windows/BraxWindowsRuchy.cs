@@ -11,10 +11,11 @@ using Object = UnityEngine.Object;
 // RUCHY WŁAŚCICIELA (24.12.2026: „wziął same postacie bez animacji, to był błąd”). Oryginalny FBX każdej postaci z wydania „Postacie” jest odtwarzany klatka po klatce
 // na jego własnym szkielecie i zapisywany dla gry (Resources/ZycieMM/Wlasne/<model>). Nic nie jest dorabiane ani przenoszone między postaciami.
 // Ruch, którego w pliku postaci nie ma, zostaje ze wspólnej biblioteki. Walka na razie bez zmian: jej trafienia są policzone na wspólnych ciosach.
-// Źródła pobiera postacie_wlasciciela.py do Zrodla; po odczytaniu schodzą z projektu i nie trafiają do gry.
+// Źródła pobiera postacie_wlasciciela.py do Zrodla, obok Assets. Przebieg 13: 79 plików z pełnymi krzywymi wczytanych naraz przy otwartym mieście zabiło Unity (exit 137).
+// Dlatego do projektu wchodzi jedna postać, jest odczytywana, schodzi z projektu i z pamięci, i dopiero wtedy następna; całość zanim otworzy się miasto.
 public static class BraxWindowsRuchy
 {
-    public const string Zrodla = "Assets/PlayableGenerated/Mistrzowie/Wlasciciel", Wynik = "Assets/PlayableGenerated/Mistrzowie/Zycie/Resources/ZycieMM/Wlasne";
+    public const string Zrodla = "PostacieWlasciciela", Folder = "Assets/PlayableGenerated/Mistrzowie", Robocze = Folder + "/Wlasciciel", Wynik = "Assets/PlayableGenerated/Mistrzowie/Zycie/Resources/ZycieMM/Wlasne";
     const float Fps = 30f, FpsDlugie = 15f, Dlugi = 30f;
     // nazwa w grze | P = pętla, R = raz | S = stopy na ziemi, L = leży lub płynie | klipy właściciela od najlepszego
     static readonly string[] Mapa =
@@ -40,23 +41,24 @@ public static class BraxWindowsRuchy
     {
         if (!Directory.Exists(Zrodla)) throw new DirectoryNotFoundException("nie pobrano postaci właściciela: " + Zrodla);
         var pliki = Directory.GetFiles(Zrodla, "*.fbx").Select(p => p.Replace('\\', '/')).OrderBy(p => p, StringComparer.Ordinal).ToArray(); if (pliki.Length == 0) throw new FileNotFoundException("brak plików postaci właściciela");
-        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); AssetDatabase.StartAssetEditing(); try
+        AssetDatabase.DeleteAsset(Robocze); if (string.IsNullOrEmpty(AssetDatabase.CreateFolder(Folder, "Wlasciciel"))) throw new IOException("nie ma folderu " + Robocze); if (Directory.Exists(Wynik)) AssetDatabase.DeleteAsset(Wynik); Directory.CreateDirectory(Wynik);
+        BraxRuchy.Laduj(); var zle = new List<string>(); var opis = new List<string>(); long bajty = 0; string wzor = null; foreach (var z in pliki)
         {
-            foreach (var p in pliki)
-            {
-                var m = AssetImporter.GetAtPath(p) as ModelImporter; if (!m) throw new InvalidDataException("nie jest modelem: " + p); m.importAnimation = true; m.animationType = ModelImporterAnimationType.Generic; m.avatarSetup = ModelImporterAvatarSetup.NoAvatar; m.preserveHierarchy = true; m.optimizeGameObjects = false; m.resampleCurves = true;
-                m.animationCompression = ModelImporterAnimationCompression.Off; m.importBlendShapes = false; m.materialImportMode = ModelImporterMaterialImportMode.None; m.importCameras = m.importLights = m.importVisibility = false; m.isReadable = true; EditorUtility.SetDirty(m); AssetDatabase.WriteImportSettingsIfDirty(p);
-            }
+            string id = Path.GetFileNameWithoutExtension(z), p = Robocze + "/" + id + ".fbx"; try { Wczytaj(z, p, ref wzor); var b = Odczytaj(p, id, out var o); File.WriteAllBytes(Wynik + "/" + id + ".bytes", b); bajty += b.Length; opis.Add(o); } catch (Exception e) { zle.Add(id + ": " + e.Message); Debug.LogError("BRAX_RUCHY " + id + ": " + e); }
+            AssetDatabase.DeleteAsset(p); GC.Collect(); EditorUtility.UnloadUnusedAssetsImmediate(); int nr = opis.Count + zle.Count; if (nr % 10 == 0) Debug.Log("BRAX_RUCHY odczytane " + nr + " z " + pliki.Length + ", pamięć Unity MB " + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20));
         }
-        finally { AssetDatabase.StopAssetEditing(); }
-        AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); if (Directory.Exists(Wynik)) AssetDatabase.DeleteAsset(Wynik); Directory.CreateDirectory(Wynik);
-        BraxRuchy.Laduj(); var zle = new List<string>(); var opis = new List<string>(); long bajty = 0; foreach (var p in pliki)
-        {
-            string id = Path.GetFileNameWithoutExtension(p); try { var b = Odczytaj(p, id, out var o); File.WriteAllBytes(Wynik + "/" + id + ".bytes", b); bajty += b.Length; opis.Add(o); } catch (Exception e) { zle.Add(id + ": " + e.Message); Debug.LogError("BRAX_RUCHY " + id + ": " + e); }
-            Resources.UnloadUnusedAssets(); if (opis.Count % 12 == 0) { EditorUtility.UnloadUnusedAssetsImmediate(); GC.Collect(); }
-        }
-        AssetDatabase.DeleteAsset(Zrodla); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); BraxRuchy.ZapomnijWlasne(); Directory.CreateDirectory("../mistrzowie-evidence"); File.WriteAllLines("../mistrzowie-evidence/ruchy_wlasciciela.txt", opis.Concat(zle.Select(z => "BŁĄD " + z)));
+        AssetDatabase.DeleteAsset(Robocze); if (zle.Count == 0) Directory.Delete(Zrodla, true); AssetDatabase.Refresh(ImportAssetOptions.ForceSynchronousImport); BraxRuchy.ZapomnijWlasne(); Directory.CreateDirectory("../mistrzowie-evidence"); File.WriteAllLines("../mistrzowie-evidence/ruchy_wlasciciela.txt", opis.Concat(zle.Select(z => "BŁĄD " + z)));
         Debug.Log("BRAX_RUCHY postaci z własnymi ruchami " + opis.Count + " z " + pliki.Length + ", MB " + (bajty >> 20)); if (zle.Count > 0) throw new InvalidDataException("ruchy właściciela: " + string.Join(" | ", zle));
+    }
+
+    /// <summary>jeden plik do projektu, od razu z właściwymi ustawieniami: .meta pierwszej postaci zapisuje samo Unity, następne dostają jego kopię z własnym GUID</summary>
+    static void Wczytaj(string zrodlo, string p, ref string wzor)
+    {
+        File.Copy(zrodlo, p, true); if (wzor != null) File.WriteAllText(p + ".meta", new System.Text.RegularExpressions.Regex("(?m)^guid: [0-9a-f]{32}").Replace(wzor, "guid: " + Guid.NewGuid().ToString("N"), 1));
+        AssetDatabase.ImportAsset(p, ImportAssetOptions.ForceSynchronousImport); var m = AssetImporter.GetAtPath(p) as ModelImporter; if (!m) throw new InvalidDataException("nie jest modelem: " + p);
+        if (m.importAnimation && m.animationType == ModelImporterAnimationType.Generic && m.animationCompression == ModelImporterAnimationCompression.Off && m.materialImportMode == ModelImporterMaterialImportMode.None && m.preserveHierarchy && !m.optimizeGameObjects && !m.importBlendShapes && m.isReadable) return;
+        m.importAnimation = true; m.animationType = ModelImporterAnimationType.Generic; m.avatarSetup = ModelImporterAvatarSetup.NoAvatar; m.preserveHierarchy = true; m.optimizeGameObjects = false; m.resampleCurves = true;
+        m.animationCompression = ModelImporterAnimationCompression.Off; m.importBlendShapes = false; m.materialImportMode = ModelImporterMaterialImportMode.None; m.importCameras = m.importLights = m.importVisibility = false; m.isReadable = true; EditorUtility.SetDirty(m); m.SaveAndReimport(); wzor = File.ReadAllText(p + ".meta");
     }
 
     struct Krzywe { public Transform t; public AnimationCurve[] r, p; }

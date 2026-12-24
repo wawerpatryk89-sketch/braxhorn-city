@@ -160,6 +160,14 @@ class Reszta(unittest.TestCase):
         kroki = [k.get('id') or k.get('name') for k in yaml.safe_load((TU.parents[2] / '.github/workflows/mistrzowie-backup-after14.yml').read_text(encoding='utf-8'))['jobs']['win-miasto']['steps']]
         self.assertLess(kroki.index('Nałóż sterowanie PC i własne pliki na odtworzone miasto'), kroki.index('Pobierz postacie właściciela'))
         self.assertLess(kroki.index('Pobierz postacie właściciela'), kroki.index('unity_build'))
+        self.assertLess(kroki.index('Dziennik poza maszyną'), kroki.index('unity_build'))
+        # przebieg 13: 79 oryginałów wczytanych naraz przy otwartym mieście zabiło Unity; leżą więc obok Assets i wchodzą po jednym, zanim miasto się otworzy
+        self.assertFalse(pw.CEL.startswith('Assets'))
+        ed = TU.parents[2] / 'unity-city/Assets/Editor/Windows'
+        self.assertIn('Zrodla = "%s"' % pw.CEL, (ed / 'BraxWindowsRuchy.cs').read_text(encoding='utf-8'))
+        b = (ed / 'BraxWindowsBuild.cs').read_text(encoding='utf-8')
+        self.assertLess(b.index('BraxWindowsRuchy.Przygotuj'), b.index('EditorSceneManager.OpenScene('))
+        self.assertNotIn('BraxWindowsRuchy.Przygotuj', (ed / 'BraxWindowsZycie.cs').read_text(encoding='utf-8'))
         self.assertLess(kroki.index('Dysk projektu pakowany w locie'), kroki.index('phases'))      # przebieg 7: 0,5 GB wolnego dysku jeszcze bez oryginałów
         with tempfile.TemporaryDirectory() as t:
             import zipfile

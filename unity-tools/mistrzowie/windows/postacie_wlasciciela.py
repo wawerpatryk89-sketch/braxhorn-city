@@ -14,16 +14,12 @@ import zipfile
 from pathlib import Path
 
 LISTA = Path(__file__).with_name('postacie_wlasciciela.json')
-CEL = 'Assets/PlayableGenerated/Mistrzowie/Wlasciciel'
+CEL = 'PostacieWlasciciela'      # obok Assets: Unity nie wczytuje ich wszystkich na starcie, BraxWindowsRuchy bierze po jednej
 
 
 def suma(p):
     with open(p, 'rb') as f:
         return hashlib.file_digest(f, 'sha256').hexdigest()
-
-
-def meta(rel):
-    return 'fileFormatVersion: 2\nguid: ' + hashlib.md5(('BRAXHORN Windows ' + rel).encode()).hexdigest() + '\n'
 
 
 def pobierz(paczka, cel):
@@ -47,7 +43,6 @@ def wypakuj(plik, paczka, postacie, kat):
             if hashlib.sha256(b).hexdigest() != p['sha256']:
                 raise SystemExit('BRAX_POSTACIE inny plik: ' + i)
             (kat / (i + '.fbx')).write_bytes(b)
-            (kat / (i + '.fbx.meta')).write_text(meta(f'{CEL}/{i}.fbx'))
             n += 1
     return n
 
