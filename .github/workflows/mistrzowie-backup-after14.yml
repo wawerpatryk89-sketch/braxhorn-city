@@ -20,4 +20,4 @@ jobs:
       shell: pwsh
       env:
         GH_TOKEN: ${{ github.token }}
-      run: ./test/test_gry.ps1 -Tag miasto-mistrzow-windows-16 -Repo $env:GITHUB_REPOSITORY -Nr 16
+      run: ./test/test_gry.ps1 -Tag miasto-mistrzow-windows-20 -Repo $env:GITHUB_REPOSITORY -Nr 20

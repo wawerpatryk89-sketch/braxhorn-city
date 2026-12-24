@@ -17,8 +17,16 @@ public static class BraxAparat
 
     internal static void Klatka() { try { Krok(); } catch (Exception e) { L("BŁĄD etap " + etap + " zdjęcie " + nr + ": " + e); if (etap == 3) Dalej(); else if (Time.realtimeSinceStartup > 1500f) Application.Quit(3); } }
 
+    // te same liczby co BraxWindowsLampy w następnej budowie: tu na żywo, żeby zobaczyć grę po poprawce, zanim się zbuduje
+    static int scen; static void Lampy()
+    {
+        if (SceneManager.sceneCount == scen) return; scen = SceneManager.sceneCount;
+        foreach (var l in UnityEngine.Object.FindObjectsByType<Light>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { if (l.type == LightType.Directional || l.intensity < 100f && l.range < 1000f) continue; string s = l.name; for (var q = l.transform.parent; q; q = q.parent) s = q.name + "/" + s; L("LAMPA OLBRZYM " + l.gameObject.scene.name + " " + s + " " + (l.transform.position / K).ToString("F0") + " moc " + l.intensity.ToString("F0")); l.intensity = Mathf.Clamp(l.intensity / 2000f, .5f, 1.6f); l.range = 9f * K; }
+    }
+
     static void Krok()
     {
+        Lampy();
         float t = Time.realtimeSinceStartup; klatek++; if (t - ostatni > 20f) { ostatni = t; L("czas " + t.ToString("F0") + " klatka " + klatek + " etap " + etap + " scena " + SceneManager.GetActiveScene().name + " dzielnice " + BraxChampionsObszary.Wczytane + "/" + BraxChampionsObszary.Razem + " wczytuje " + BraxChampionsObszary.Laduje); }
         if (etap == 0)      // ekran startowy: START, gdy nikt nie wcisnął
         {
@@ -26,7 +34,7 @@ public static class BraxAparat
             g = UnityEngine.Object.FindAnyObjectByType<BraxGymPlayer>(); if (g && g.view && g.isActiveAndEnabled) { if (t0 < 0f) { t0 = t; klatek = 0; } if (t - t0 > 45f && klatek > 12 && BraxChampionsObszary.Laduje == 0) { cam = g.view; Lista(); etap = 1; faza0 = t; Ekran("00-po-wejsciu"); L("miasto gotowe po " + t.ToString("F0") + " s, zdjęć " + lista.Count); } }
             return;
         }
-        if (etap == 1) { if (t - faza0 < 3f) return; if (badanie == null) { cam = g.view; badanie = Badanie(); } bool dalej; try { dalej = badanie.MoveNext(); } catch (Exception e) { L("BADANIE przerwane: " + e); dalej = false; } if (dalej) return; Poludnie(); nr = -1; Dalej(); return; }
+        if (etap == 1) { if (t - faza0 < 6f) return; Poludnie(); nr = -1; Dalej(); return; }
         if (etap == 2)      // gracz przeniesiony, dzielnica się wczytuje
         {
             float ile = t - faza0; if (ile < 9f || klatek < 8 || (!(BraxChampionsObszary.Spokoj && BraxChampionsObszary.Laduje == 0) && ile < 150f)) return; etap = 3; faza0 = t; klatek = 0;
@@ -142,14 +150,24 @@ public static class BraxAparat
     };
     static Func<(Vector3, Vector3)?> Stale(Vector3 a, Vector3 b) => () => (a, b);
 
+    // z bliska, od przodu: czy postacie właściciela mają swoje tekstury
+    static Func<(Vector3, Vector3)?> Postac(int ktora) => () =>
+    {
+        var l = UnityEngine.Object.FindObjectsByType<BraxOsoba>(FindObjectsSortMode.None).Where(o => o.gameObject.activeInHierarchy && o.GetComponentsInChildren<SkinnedMeshRenderer>().Any(r => r.enabled)).OrderBy(o => (o.transform.position - g.transform.position).sqrMagnitude).ToList();
+        if (l.Count <= ktora) return null; var o1 = l[ktora]; var b = o1.GetComponentsInChildren<SkinnedMeshRenderer>().First(r => r.enabled).bounds; var cel = b.center + Vector3.up * .25f * K; L("postać " + o1.name + " " + ((o1.transform.position - g.transform.position).magnitude / K).ToString("F0") + " m, materiały " + string.Join(",", o1.GetComponentsInChildren<SkinnedMeshRenderer>().First(r => r.enabled).sharedMaterials.Where(m => m).Select(m => m.name + (m.mainTexture ? "" : " BEZ TEKSTURY"))));
+        var naj = cel + o1.transform.forward * 2.3f * K + Vector3.up * .15f * K; float bw = -1f; for (int a = -3; a <= 3; a++) { var k = Quaternion.Euler(0f, a * 20f, 0f) * o1.transform.forward; float w = Wolne(cel + k * .5f * K, k, 1.9f * K) - Mathf.Abs(a) * .02f; if (w > bw) { bw = w; naj = cel + k * 2.3f * K + Vector3.up * .15f * K; } } return (naj, cel);
+    };
+
     static void Lista()
     {
         void D(string n, Vector3 gracz, Func<(Vector3, Vector3)?> k, float yaw = 180f) => lista.Add(new Zdj { n = n, gracz = gracz, kadr = k, yaw = yaw }); void E(string n, Vector3 gracz, float yaw) => lista.Add(new Zdj { n = n, gracz = gracz, interfejs = true, yaw = yaw });
         // kasyno T11: środek działki 495, 465; sala x ±37,8, z od -27,8 do 27,6, posadzka .215
         Vector3 C(float x, float y, float z) => M(495f + x, y, 465f + z); var ks = C(0f, .4f, -14f);
-        E("01-kasyno-gra", ks, 180f); D("02-kasyno-sala", ks, Stale(C(-1f, 3f, -19.5f), C(0f, 1.3f, 14f))); D("03-kasyno-stoly", ks, Stale(C(-30f, 3.2f, -17f), C(8f, .8f, 10f))); D("04-kasyno-z-konca", ks, Stale(C(27f, 3f, 20f), C(-10f, 1f, -8f))); D("05-kasyno-automat", ks, Wnetrze(462f, 442f, 528f, 488f)); D("06-kasyno-automat-2", ks, Wnetrze(462f, 442f, 528f, 488f, 1));
+        E("01-kasyno-gra", ks, 180f); D("02-kasyno-sala", ks, Stale(C(-1f, 3f, -19.5f), C(0f, 1.3f, 14f))); D("03-kasyno-stoly", ks, Stale(C(-30f, 3.2f, -17f), C(8f, .8f, 10f))); D("04-kasyno-z-konca", ks, Stale(C(18f, 3f, 17f), C(-14f, 1f, -10f))); D("05-kasyno-automat", ks, Wnetrze(462f, 442f, 528f, 488f)); D("06-kasyno-automat-2", ks, Wnetrze(462f, 442f, 528f, 488f, 1));
+        for (int i = 0; i < 3; i++) D("5" + i + "-postac-kasyno", ks, Postac(i));
         // promenada
         var pr = M(560f, .4f, -136f); E("10-promenada-gra", pr, 90f); D("11-promenada", pr, Stale(M(520f, 2.1f, -139f), M(620f, 1.4f, -130f))); D("12-promenada-morze", pr, Stale(M(545f, 4.5f, -127f), M(590f, -.5f, -215f))); D("13-promenada-sklepy", M(320f, .4f, -136f), Stale(M(275f, 2.1f, -141f), M(345f, 2f, -122f))); D("14-promenada-port", M(850f, .4f, -138f), Stale(M(800f, 3f, -141f), M(900f, 1.5f, -128f)));
+        for (int i = 0; i < 4; i++) D("5" + (3 + i) + "-postac-promenada", pr, Postac(i));
         // nowe w tej wersji: Centrum Fitness V5, restauracja Marina, samolot
         var fi = M(1030f, .5f, 380f); D("20-fitness-z-zewnatrz", fi, Zewn(990f, 364f, 1070f, 397f, 10f)); D("21-fitness-z-drugiej-strony", fi, Zewn(990f, 364f, 1070f, 397f, 10f, 1)); D("22-fitness-srodek", fi, Wnetrze(992f, 365f, 1068f, 396f)); D("23-fitness-srodek-2", fi, Wnetrze(992f, 365f, 1068f, 396f, 1)); D("24-fitness-srodek-3", fi, Wnetrze(992f, 365f, 1068f, 396f, 2)); E("25-fitness-gra", fi, 90f);
         Vector3 R(float x, float y, float z) => M(862f + x, y + .2f, -104f + z); var re = R(-4f, .3f, -2f); D("30-marina-taras", re, Stale(R(-22f, 5f, -30f), R(2f, 3f, 0f))); D("31-marina-sala", re, Stale(R(-4.2f, 1.9f, -3.4f), R(-12f, 1.2f, .6f))); D("32-marina-sala-2", re, Wnetrze(840f, -110f, 884f, -96f)); D("33-marina-sala-3", re, Wnetrze(840f, -110f, 884f, -96f, 1)); D("34-marina-z-zewnatrz", re, Zewn(838f, -117f, 886f, -94f, 7f)); E("35-marina-gra", re, 90f);
