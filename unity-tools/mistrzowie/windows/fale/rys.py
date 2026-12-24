@@ -17,7 +17,7 @@ class Rys:
         s.tex=tex;z=lambda *n:np.zeros(n,f32)
         tex('tS',z(NZ,NX,4),rep=(True,False));tex('tB',bed,rep=(True,False));tex('tM',z(NZ,NX,4),rep=(True,False));tex('tF',z(FZ,FX,2),rep=(False,False));tex('tD',z(NZ,NX,4),rep=(True,False))
         tex('tP',q['p'].astype(f32),True);tex('tK',q['k'].astype(f32),True);tex('tN',q['s'],True);tex('tTab',TAB,rep=(False,False))
-        s.zm=[TX.Zmarszczki(27.,512,6.5,.17,.45,12.,1),TX.Zmarszczki(7.3,512,4.,.045,4.,60.,2),TX.Zmarszczki(1.9,512,2.5,.010,14.,300.,3)]
+        s.zm=[TX.Zmarszczki(27.,512,6.5,.20,.45,12.,1),TX.Zmarszczki(7.3,512,4.,.070,3.,60.,2),TX.Zmarszczki(1.9,512,2.5,.012,14.,300.,3)]
         for i in range(3):tex(f'tZ{i+1}',z(512,512,4),True)
         # niebo
         import hashlib,os;s.pelny=c.buffer(np.array([-1,-1,3,-1,-1,3],f32).tobytes());pl='/tmp/fala/niebo-'+hashlib.md5(S.FC.encode()).hexdigest()[:8]+'.npy'
@@ -33,11 +33,11 @@ class Rys:
         while r[-1]<900:r.append(r[-1]+max(.035,min(.05,r[-1]*.01) if r[-1]<44 else .05*(r[-1]/44)**2.2))
         s.asp=W/H;s.vf=np.radians(vfov);hf=np.arctan(np.tan(s.vf/2)*s.asp);an=np.linspace(-hf-.16,hf+.16,na);R,A=np.meshgrid(r,an,indexing='ij');g=np.stack([A,R],-1).astype(f32)
         i=np.arange(len(r)*na,dtype=np.uint32).reshape(len(r),na);a,b,d,e=i[:-1,:-1],i[1:,:-1],i[:-1,1:],i[1:,1:];ix=np.stack([a,b,d,d,b,e],-1).astype(np.uint32)
-        s.vm=c.vertex_array(s.pm,[(c.buffer(g.tobytes()),'2f','a')],c.buffer(ix.tobytes()));s.vn=c.vertex_array(s.pn,s.pelny,'a');s.kb=c.buffer(reserve=60000*32,dynamic=True);s.vk=c.vertex_array(s.pk,[(s.kb,'4f 4f','a','b')])
+        s.vm=c.vertex_array(s.pm,[(c.buffer(g.tobytes()),'2f','a')],c.buffer(ix.tobytes()));s.vn=c.vertex_array(s.pn,s.pelny,'a');s.kb=c.buffer(reserve=120000*32,dynamic=True);s.vk=c.vertex_array(s.pk,[(s.kb,'4f 4f','a','b')])
         gt=c.texture((s.w,s.h),4,dtype='f4');gt.filter=(moderngl.NEAREST,moderngl.NEAREST);s.t['tG']=gt;dt=c.depth_renderbuffer((s.w,s.h));s.ms=c.framebuffer([gt],dt);s.out=c.framebuffer([c.texture((s.w,s.h),4)],dt)
         c.enable(moderngl.PROGRAM_POINT_SIZE)
     def ustaw(s,w):
-        s.t['tS'].write(w.wy.tobytes());w.wez();s.t['tM'].write(w.M.tobytes());s.t['tF'].write(w.F.tobytes());s.t['tD'].write(w.D.tobytes())
+        w.wez();s.t['tS'].write(w.wy.tobytes());s.t['tM'].write(w.M.tobytes());s.t['tF'].write(w.F.tobytes());s.t['tD'].write(w.D.tobytes())
         for i in range(3):s.t[f'tZ{i+1}'].write(s.zm[i].licz(w.t).tobytes());s.t[f'tZ{i+1}'].build_mipmaps()
     def klatka(s,w,cam=(0,1.72,-3.2),kat=0.,poch=-.085,tryb=0):
         c=s.c;cp=np.cos(poch);F=np.array([np.sin(kat)*cp,np.sin(poch),np.cos(kat)*cp]);Rr=np.array([np.cos(kat),0,-np.sin(kat)]);U=np.cross(F,Rr);U=U*np.sign(U[1]);cam=np.array(cam,float)

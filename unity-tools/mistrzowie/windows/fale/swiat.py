@@ -24,7 +24,7 @@ bed+=(szum((NZ,NX),70,4)*.012*np.clip(Zs/4,0,1)[:,None]).astype(f32)
 GLEB=2.35   # od z=47 dno opada łagodnie
 bed=np.where(Zs[:,None]>40,bed*(1-np.clip((Zs[:,None]-40)/6,0,1))+np.clip((Zs[:,None]-40)/6,0,1)*(-np.minimum(.05*Zs[:,None],9)),bed).astype(f32)
 # fala z otwartego morza: okres, numer wzdłuż brzegu, amplituda, faza
-SW=np.array([[7.0,0,.185,0.3],[6.4,1,.155,2.1],[7.7,-1,.150,4.0],[6.1,2,.110,1.2],[5.4,-2,.100,.4],[8.4,0,.080,5.1],[4.6,3,.050,3.3],[4.1,-3,.040,1.9]])
+SW=np.array([[7.2,0,.150,0.3],[6.5,1,.165,2.1],[7.8,-1,.165,4.0],[6.2,2,.140,1.2],[5.6,-2,.130,.4],[8.6,0,.080,5.1],[4.8,3,.070,3.3],[4.4,-3,.060,1.9]])
 ZT=np.arange(0,1024)*.5   # tablica faz po z
 def tablica():
     h=np.minimum(.05*np.maximum(ZT,8),9);T=np.zeros((len(SW),len(ZT),4),f32)
@@ -42,7 +42,7 @@ def otwarte(x,z,t):
         q=q+np.interp(z,ZT,TAB[m,:,1])*np.cos(np.interp(z,ZT,TAB[m,:,0])+TAB[m,0,2]*t+TAB[m,0,3]*x)
     y=q/SIG;return SIG*(np.exp(BETA*y)-np.exp(BETA*BETA/2))/BETA
 class Swiat:
-    def __init__(s,kr=60000):
+    def __init__(s,kr=120000):
         s.l=C.CDLL('./sim.so');s.t=0.;s.klatka=0
         s.l.sim_brk.restype=s.l.sim_mok.restype=C.POINTER(C.c_float)
         s.l.sim_init(NX,NZ,C.c_float(DX),C.c_float(Z0),P(bed),P(np.zeros((NZ,NX),f32)))
@@ -62,7 +62,7 @@ class Swiat:
         # próbki są co 8 komórek
         e=(e[:,a]*(1-f)+e[:,a+1]*f).astype(f32)
         return np.ascontiguousarray(e),np.ascontiguousarray((-e*s.hz).astype(f32)),np.zeros_like(e)
-    def krok(s,dt=1/30.,piana=True,krople=False,podz=5,gest=.9):
+    def krok(s,dt=1/30.,piana=True,krople=False,podz=5,gest=1.6):
         for q in range(podz):
             d=dt/podz;s.t+=d
             if q%2==0 or q==0:E,W,U=s.cel(s.t);
@@ -72,4 +72,10 @@ class Swiat:
             s.l.piana_krok(C.c_float(dt),C.c_float(s.t),int(s.klatka%ok==0),int(s.klatka%ok==ok//2))
         s.nk=s.l.krople_krok(C.c_float(dt),C.c_float(-40),C.c_float(40),C.c_float(gest),P(s.kr)) if krople else 0
         a=(s.klatka%ok)/ok;s.waga=1-abs(2*a-1)   # waga pola 0
-    def wez(s): s.l.piana_wez(P(s.F),P(s.D));s.l.walec_licz(P(s.M))
+    def wez(s):
+        s.l.piana_wez(P(s.F),P(s.D));s.l.walec_licz(P(s.M))
+        # gładki garb zamiast pionowej ściany: czoło fali ma szerokość, jaką ma prawdziwa woda
+        import cv2
+        e=s.wy[...,0];q=np.concatenate([e[:,-40:],e,e[:,:40]],1);g=cv2.GaussianBlur(q,(0,0),sigmaX=3.2,sigmaY=4.4)[:,40:-40];g2=cv2.GaussianBlur(q,(0,0),sigmaX=6.,sigmaY=13.)[:,40:-40]
+        w=np.clip((s.wy[...,3]-.06)/.34,0,1);w=w*w*(3-2*w);g=g+.45*(g-g2)
+        s.wy[...,0]=e+(np.maximum(g,bed)-e)*w;s.M[...,2]=s.wy[...,0]
