@@ -2272,7 +2272,7 @@ jobs:
               raise SystemExit('BRAX_MM_ZAPISY no answer from GitHub about ' + tag)
           stages = ['import', 'city', 'city2', 'city3', 'city4', 'player', 'shadows', 'grass', 'world', 'data', 'android']
           # the data packed before 24.12.2026 (memory) is not used again: ci_machines.index_name
-          saved = [s for s in stages if s + {'data': '-r2', 'android': '-r2'}.get(s, '') + '.json' in names]
+          saved = [s for s in stages if s + {'data': '-r3', 'android': '-r3'}.get(s, '') + '.json' in names]
           lines = ['## Miasto Mistrzów — zapisane etapy', '',
                    f'Gra: `{baza}`, workflow: `{os.environ["GITHUB_SHA"]}`', '',
                    '| etap | zapis |', '|---|---|'] + [f'| {s} | {"zapisany" if s in saved else "-"} |' for s in stages]

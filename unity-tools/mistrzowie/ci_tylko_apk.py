@@ -31,7 +31,7 @@ TEST = re.compile(r'unity-tools/mistrzowie/test_[a-z0-9_]+\.py')
 KOD = re.compile(r'unity-city/Assets/(?:Claude|Mistrzowie)/[A-Za-z0-9_]+\.cs')
 GLEBOKOSC = 40
 # the save of the data stage (ci_machines.index_name('data')); this file also runs alone, without ci_machines beside it
-DANE = 'data-r2.json'
+DANE = 'data-r3.json'
 PROJEKT = Path('unity-city')
 
 
