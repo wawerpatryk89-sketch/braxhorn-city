@@ -145,6 +145,30 @@ class Reszta(unittest.TestCase):
         b = (TU.parents[2] / 'unity-city/Assets/Editor/Windows/BraxWindowsBuild.cs').read_text(encoding='utf-8')
         self.assertLess(b.index('EditorUtility.UnloadUnusedAssetsImmediate();'), b.index('BuildPipeline.BuildPlayer('))
 
+    def test_postacie_wlasciciela(self):
+        """24.12.2026: „wziął same postacie bez animacji, to był błąd”: 79 postaci gra ruchy z własnych plików"""
+        import postacie_wlasciciela as pw
+        d = json.loads(pw.LISTA.read_text(encoding='utf-8'))
+        self.assertEqual(len(d['postacie']), 79)
+        self.assertEqual({p['paczka'] for p in d['postacie'].values()}, {p['nazwa'] for p in d['paczki']})
+        modele = json.loads((TU.parents[2] / 'unity-city/Prywatne/braxhorn-windows-zycie-20261222/manifest.json').read_text())['files']
+        for i in d['postacie']:
+            self.assertIn(f'Assets/Windows/Modele/Zycie/Postacie/{i}.fbx', modele)
+        import yaml
+        kroki = [k.get('id') or k.get('name') for k in yaml.safe_load((TU.parents[2] / '.github/workflows/mistrzowie-backup-after14.yml').read_text(encoding='utf-8'))['jobs']['win-miasto']['steps']]
+        self.assertLess(kroki.index('Nałóż sterowanie PC i własne pliki na odtworzone miasto'), kroki.index('Pobierz postacie właściciela'))
+        self.assertLess(kroki.index('Pobierz postacie właściciela'), kroki.index('unity_build'))
+        with tempfile.TemporaryDirectory() as t:
+            import zipfile
+            z = Path(t) / 'a.zip'
+            with zipfile.ZipFile(z, 'w') as f:
+                f.writestr('x/y.fbx', b'abc')
+            p = {'y': dict(paczka='a.zip', plik='x/y.fbx', sha256='ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad')}
+            self.assertEqual(pw.wypakuj(z, 'a.zip', p, Path(t)), 1)
+            p['y']['sha256'] = '0' * 64
+            with self.assertRaises(SystemExit):
+                pw.wypakuj(z, 'a.zip', p, Path(t))
+
     def test_poprawki_pasuja_do_miasta(self):
         import naloz_windows
         self.assertEqual(naloz_windows.naloz(TU.parents[2] / 'unity-city', zapisz=False), 0)       # pliki wykonawcy na gałęzi są nietknięte

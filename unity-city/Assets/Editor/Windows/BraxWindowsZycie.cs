@@ -28,7 +28,7 @@ public static class BraxWindowsZycie
     public static void Wstaw(Scene main)
     {
         if (main.GetRootGameObjects().Any(g => g.name == Nazwa)) throw new InvalidOperationException("Życie miasta już wstawione"); zrodla.Clear(); siedziska.Clear(); klatki.Clear(); obiekty.Clear(); cele.Clear(); uwagi.Clear(); bledy.Clear(); pokaz = null; limuzyna = null; Directory.CreateDirectory(Kat); AssetDatabase.Refresh();
-        Importy(); var plan = File.ReadAllLines("Assets/Windows/Zycie/Resources/ZycieMM/plan.txt"); var nazwyObiektow = plan.Where(l => l.StartsWith("M|")).Select(l => l.Split('|')).Where(f => !(f[3].Length > 0 && (char.IsDigit(f[3][0]) || f[3][0] == '-'))).Select(f => string.Join("|", f.Skip(3).Take(f.Length - 5)).Trim()).Distinct().ToArray();
+        Importy(); Czesc("ruchy właściciela", BraxWindowsRuchy.Przygotuj); var plan = File.ReadAllLines("Assets/Windows/Zycie/Resources/ZycieMM/plan.txt"); var nazwyObiektow = plan.Where(l => l.StartsWith("M|")).Select(l => l.Split('|')).Where(f => !(f[3].Length > 0 && (char.IsDigit(f[3][0]) || f[3][0] == '-'))).Select(f => string.Join("|", f.Skip(3).Take(f.Length - 5)).Trim()).Distinct().ToArray();
         // sceny po kolei: otwarta tylko jedna dzielnica naraz, żeby starczyło pamięci
         Zbierz(main, nazwyObiektow); foreach (var p in BraxChampionsPodzial.Sceny()) { if (!File.Exists(p)) continue; var s = EditorSceneManager.OpenScene(p, OpenSceneMode.Additive); try { SceneManager.SetActiveScene(main); Zbierz(s, nazwyObiektow, main); } finally { EditorSceneManager.CloseScene(s, true); } }
         Debug.Log("BRAX_ZYCIE zebrane: kolizji " + zrodla.Count + ", siedzisk " + siedziska.Count + ", klatek " + klatki.Count + ", obiektów " + obiekty.Count + "/" + nazwyObiektow.Length);
@@ -190,14 +190,14 @@ public static class BraxWindowsZycie
         var d = new Dictionary<string, string> { ["Hips"] = "Bip01 Pelvis", ["Spine"] = "Bip01 Spine", ["Spine1"] = "Bip01 Spine1", ["Spine2"] = "Bip01 Spine2", ["Neck"] = "Bip01 Neck", ["Head"] = "Bip01 Head" }; foreach (var (s, x) in new[] { ("Left", "L"), ("Right", "R") }) { foreach (var (a, b) in new[] { ("Shoulder", "Clavicle"), ("Arm", "UpperArm"), ("ForeArm", "Forearm"), ("Hand", "Hand"), ("UpLeg", "Thigh"), ("Leg", "Calf"), ("Foot", "Foot"), ("ToeBase", "Toe0") }) d[s + a] = "Bip01 " + x + " " + b; int i = 0; foreach (var f in new[] { "Thumb", "Index", "Middle", "Ring", "Pinky" }) { for (int k = 1; k <= 3; k++) d[s + "Hand" + f + k] = "Bip01 " + x + " Finger" + i + (k == 1 ? "" : (k - 1).ToString()); i++; } } return d;
     }
     /// <summary>kości w pozie, w której model był skinowany: jedyna pewna poza spoczynkowa</summary>
-    static void PozaSkinowania(GameObject g)
+    internal static void PozaSkinowania(GameObject g)
     {
         var d = new Dictionary<Transform, Matrix4x4>(); foreach (var s in g.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { if (!s.sharedMesh) continue; var bp = s.sharedMesh.bindposes; var b = s.bones; var mw = s.transform.localToWorldMatrix; for (int i = 0; i < b.Length && i < bp.Length; i++) if (b[i] && !d.ContainsKey(b[i])) d[b[i]] = mw * bp[i].inverse; } int Gleb(Transform t) { int n = 0; while (t) { n++; t = t.parent; } return n; }
         foreach (var kv in d.OrderBy(q => Gleb(q.Key))) { var m = kv.Value; Vector3 f = m.GetColumn(2), u = m.GetColumn(1); if (f.sqrMagnitude < 1e-12f || u.sqrMagnitude < 1e-12f) continue; kv.Key.SetPositionAndRotation(m.GetColumn(3), Quaternion.LookRotation(f.normalized, u.normalized)); }
     }
     // „mixamorig:LeftArm”, „mixamorig1:LeftArm”, „mixamorigLeftArm” → „LeftArm”
     static string Kosc(string n) { int i = n.LastIndexOf(':'); if (i >= 0) n = n.Substring(i + 1); if (n.StartsWith("mixamorig", StringComparison.OrdinalIgnoreCase)) n = n.Substring(9).TrimStart('0', '1', '2', '3', '4', '5', '6', '7', '8', '9', '_', '-', '.', ' '); return n; }
-    static Func<string, Transform> Znajdz(GameObject g, bool ms) { var d = new Dictionary<string, Transform>(); foreach (var t in g.GetComponentsInChildren<Transform>(true)) { string n = Kosc(t.name); if (!d.ContainsKey(n)) d[n] = t; } return k => d.TryGetValue(ms ? (Biped.TryGetValue(k, out var b) ? b : k) : k, out var t) ? t : null; }
+    internal static Func<string, Transform> Znajdz(GameObject g, bool ms) { var d = new Dictionary<string, Transform>(); foreach (var t in g.GetComponentsInChildren<Transform>(true)) { string n = Kosc(t.name); if (!d.ContainsKey(n)) d[n] = t; } return k => d.TryGetValue(ms ? (Biped.TryGetValue(k, out var b) ? b : k) : k, out var t) ? t : null; }
     [Serializable] sealed class Dane { public float h = 0f; }
     static BraxCialo Cialo(Transform rodzic, string model, float wzrost)
     {
@@ -264,7 +264,7 @@ public static class BraxWindowsZycie
     static Vector3 Miejsce(Vector4 v, out Quaternion q) { var m = new BraxUlice.Miejsce { os = (int)v.x, c = v.y, a = v.z, strona = (int)v.w }; var p = new BraxUlice().PozMiejsca(m, out var k); q = Quaternion.LookRotation(new Vector3(k.x, 0, k.y)); return new Vector3(p.x * K, 0f, p.y * K); }
     static void Pasazerowie(BraxPojazdyMM pj, BraxPojazdyMM.Woz b)
     {
-        var l = new List<BraxCialo>(); var poz = new List<string>(); int[] m = { 5, 12, 21 }; string[] id = { "postac_ad7aaa66", "imprezowiczka_4bcf39de", "ms_medical_female_01" }, r = { "Siedzi", "SiedziMowi", "Siedzi" }; for (int i = 0; i < 3; i++) { if (m[i] >= b.miejsca.Length) continue; try { var g = new GameObject("Pasażer " + (i + 1)).transform; g.SetParent(b.t, false); var c = Cialo(g, id[i], i == 0 ? 1.8f : 1.7f); var ru = BraxRuchy.R("Siedzi"); g.localPosition = b.miejsca[m[i]] - Vector3.up * ((c.biodra0.y + ru.h[0].y * c.biodraY) * c.Skala); g.localRotation = Quaternion.identity; c.dokladnosc = 1; l.Add(c); poz.Add(r[i]); } catch (Exception e) { Uwaga("pasażer: " + e.Message); } } pj.pasazerowie = l.ToArray(); pj.pozyPasazerow = poz.ToArray();
+        var l = new List<BraxCialo>(); var poz = new List<string>(); int[] m = { 5, 12, 21 }; string[] id = { "postac_ad7aaa66", "imprezowiczka_4bcf39de", "ms_medical_female_01" }, r = { "Siedzi", "SiedziMowi", "Siedzi" }; for (int i = 0; i < 3; i++) { if (m[i] >= b.miejsca.Length) continue; try { var g = new GameObject("Pasażer " + (i + 1)).transform; g.SetParent(b.t, false); var c = Cialo(g, id[i], i == 0 ? 1.8f : 1.7f); var ru = BraxRuchy.R(c.model, "Siedzi"); g.localPosition = b.miejsca[m[i]] - Vector3.up * ((c.biodra0.y + ru.h[0].y * c.biodraY) * c.Skala); g.localRotation = Quaternion.identity; c.dokladnosc = 1; l.Add(c); poz.Add(r[i]); } catch (Exception e) { Uwaga("pasażer: " + e.Message); } } pj.pasazerowie = l.ToArray(); pj.pozyPasazerow = poz.ToArray();
     }
 
     // ---------------- walka, plaża, Brax ----------------

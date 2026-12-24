@@ -1,5 +1,6 @@
 #if BRAX_WINDOWS
 using System;
+using System.Collections.Generic;
 using System.IO;
 using System.Linq;
 using Braxhorn.FitnessV5;
@@ -60,10 +61,30 @@ public static class BraxWindowsFitness
         rec.aneta = kosci.First(t => t.name == "NPC_Recepcja_Aneta"); rec.kulturysta = kosci.First(t => t.name == "NPC_Recepcja_Kulturysta");
         rec.ruchy = Ruchy(ludzie, Folder + "Recepcja.glb", "Recepcja_", 9);
         foreach (var s in ludzie.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { s.updateWhenOffscreen = false; var b = s.localBounds; b.Expand(b.size.magnitude * .25f); s.localBounds = b; }
+        Matowo(ludzie);
 
         Sprawdz(root.transform, wezel);
         Debug.Log("BRAX_WINDOWS siłownia: rysowanych siatek " + rysowane + ", wejście z=" + (drzwi.position.z / K).ToString("F1"));
         BraxChampionsPodzial.DodajBudynek(main, root.transform, Scena, 160f, 290f, 60000);
+    }
+
+    /// <summary>standard właściciela dla każdej postaci („6 bez odblasku”): połysk 0, metal 0, faktura 1,3; materiał z GLB czytałby połysk i metal z mapy</summary>
+    static void Matowo(GameObject ludzie)
+    {
+        string kat = Folder + "Klipy"; Directory.CreateDirectory(kat); var gotowe = new Dictionary<Material, Material>(); foreach (var s in ludzie.GetComponentsInChildren<SkinnedMeshRenderer>(true))
+        {
+            var ma = s.sharedMaterials; for (int i = 0; i < ma.Length; i++)
+            {
+                if (!ma[i]) continue; if (!gotowe.TryGetValue(ma[i], out var m))
+                {
+                    m = new Material(ma[i]) { name = ma[i].name + "_matowy" }; void F(string n, float v) { if (m.HasProperty(n)) m.SetFloat(n, v); } F("metallicFactor", 0f); F("roughnessFactor", 1f); F("_Metallic", 0f); F("_Glossiness", 0f); F("normalTexture_scale", BraxPostacGlobalna.SilaNormalnych); F("_BumpScale", BraxPostacGlobalna.SilaNormalnych);
+                    foreach (var n in new[] { "metallicRoughnessTexture", "_MetallicGlossMap" }) if (m.HasProperty(n)) m.SetTexture(n, null); m.DisableKeyword("_METALLICGLOSSMAP"); AssetDatabase.CreateAsset(m, AssetDatabase.GenerateUniqueAssetPath(kat + "/Matowy_" + gotowe.Count + ".mat")); gotowe[ma[i]] = m;
+                }
+                ma[i] = m;
+            }
+            s.sharedMaterials = ma;
+        }
+        Debug.Log("BRAX_WINDOWS siłownia: matowych materiałów ludzi " + gotowe.Count);
     }
 
     /// <summary>Klipy z GLB jako zwykłe klipy Animation (kopie w projekcie, legacy), wszystkie na jednym komponencie.</summary>

@@ -4,19 +4,46 @@ using System.Collections.Generic;
 using System.Text;
 using UnityEngine;
 
-// RUCHY POSTACI (tylko Windows). Jedna biblioteka dla wszystkich: ruchy pochodzą z animacji, które właściciel zrobił swoim postaciom; z żadnej
+// RUCHY POSTACI (tylko Windows). Postać z własnym plikiem ruchów (ZycieMM/Wlasne/<model>, odczytanym przez BraxWindowsRuchy z oryginalnego FBX właściciela)
+// gra swoje animacje na swoim szkielecie. Wspólna biblioteka zostaje tylko dla ruchów, których w pliku tej postaci nie ma, i dla postaci bez pliku: ruchy pochodzą z animacji, które właściciel zrobił swoim postaciom; z żadnej
 // innej gry nic tu nie ma. Każda klatka to obrót kości względem pozy T w osiach postaci (x prawo, y góra, z przód), więc ten sam chód, cios czy
 // leżak działa na każdym szkielecie: postaciach właściciela, zawodnikach i ludziach Microsoftu.
 public static class BraxRuchy
 {
     public sealed class Ruch
     {
-        public string nazwa; public bool petla; public float v; public int n; public Vector3[] h; public float[] stopa; public short[] q;
-        public float Czas => (petla ? n : n - 1) / 30f;
+        public string nazwa; public bool petla; public float v; public int n; public Vector3[] h; public float[] stopa; public short[] q; public float fps = 30f;
+        public float Czas => (petla ? n : n - 1) / fps;
     }
     static Dictionary<string, Ruch> d; public static string[] Kosci { get; private set; }
     public static int Ile { get { Laduj(); return d.Count; } }
     public static Ruch R(string nazwa) { Laduj(); return d.TryGetValue(nazwa, out var r) ? r : null; }
+    // ---- ruchy własne postaci: plik czytany przy pierwszym użyciu ----
+    static readonly Dictionary<string, Dictionary<string, Ruch>> wlasne = new Dictionary<string, Dictionary<string, Ruch>>();
+    /// <summary>ruch tej postaci: najpierw z jej własnego pliku, dopiero potem ze wspólnej biblioteki</summary>
+    public static Ruch R(string model, string nazwa) { var w = Wlasne(model); return w != null && w.TryGetValue(nazwa, out var r) ? r : R(nazwa); }
+    public static bool Wlasny(string model, string nazwa) { var w = Wlasne(model); return w != null && w.ContainsKey(nazwa); }
+    static Dictionary<string, Ruch> Wlasne(string model)
+    {
+        if (string.IsNullOrEmpty(model)) return null; if (wlasne.TryGetValue(model, out var w)) return w; Laduj();
+        var t = Resources.Load<TextAsset>("ZycieMM/Wlasne/" + model); if (t) { try { w = CzytajWlasne(t.bytes, Kosci); } catch (Exception e) { Debug.LogError("BRAX_ZYCIE ruchy własne " + model + ": " + e.Message); w = null; } Resources.UnloadAsset(t); }
+        wlasne[model] = w; return w;
+    }
+    public static void ZapomnijWlasne() => wlasne.Clear();
+    /// <summary>BRW1 | kości | klipy (nazwa, pętla, prędkość, klatki na sekundę, biodra, stopy, obroty) | nazwa w grze -> numer klipu</summary>
+    public static Dictionary<string, Ruch> CzytajWlasne(byte[] b, string[] kosci)
+    {
+        int p = 4; if (b.Length < 12 || b[0] != 'B' || b[1] != 'R' || b[2] != 'W' || b[3] != '1') throw new FormatException("zły plik"); string S() { int k = b[p]; var s = Encoding.UTF8.GetString(b, p + 1, k); p += 1 + k; return s; }
+        int I() { int v = BitConverter.ToInt32(b, p); p += 4; return v; } float F() { float v = BitConverter.ToSingle(b, p); p += 4; return v; }
+        int nk = I(); if (nk != kosci.Length) throw new FormatException("kości " + nk + ", miało być " + kosci.Length); for (int i = 0; i < nk; i++) if (S() != kosci[i]) throw new FormatException("inna kolejność kości");
+        var l = new Ruch[I()]; for (int i = 0; i < l.Length; i++)
+        {
+            var r = l[i] = new Ruch { nazwa = S(), petla = b[p++] != 0 }; r.v = F(); r.fps = F(); r.n = I(); r.h = new Vector3[r.n]; r.stopa = new float[r.n]; r.q = new short[r.n * nk * 4];
+            for (int k = 0; k < r.n; k++) r.h[k] = new Vector3(F(), F(), F()); for (int k = 0; k < r.n; k++) r.stopa[k] = F(); Buffer.BlockCopy(b, p, r.q, 0, r.q.Length * 2); p += r.q.Length * 2;
+        }
+        var d = new Dictionary<string, Ruch>(); int m = I(); for (int i = 0; i < m; i++) { var n = S(); d[n] = l[I()]; } if (p != b.Length) throw new FormatException("zła długość"); return d;
+    }
+
     public static IEnumerable<string> Nazwy { get { Laduj(); return d.Keys; } }
 
     public static void Laduj()
@@ -50,10 +77,10 @@ public sealed class BraxCialo : MonoBehaviour
     const int HIPS = 0, SPINE = 1, NECK = 4, HEAD = 5, STOPA_L = 12, PALCE_L = 13, STOPA_P = 20, PALCE_P = 21;
 
     BraxRuchy.Ruch ruch; float czas, tempo = 1f, przejscie, dlPrzejscia; bool stoi; Quaternion[] rel, stare, swiat; Vector3 hNow, hStare; float stNow, stStare, dosuw;
-    public string Nazwa => ruch != null ? ruch.nazwa : ""; public float Czas => czas; public float Dlugosc => ruch != null ? ruch.Czas : 0f;
+    string grana = ""; public string Nazwa => ruch != null ? grana : ""; public float Czas => czas; public float Dlugosc => ruch != null ? ruch.Czas : 0f;
     public bool Koniec => ruch != null && !ruch.petla && czas >= ruch.Czas; public BraxRuchy.Ruch Ruch => ruch; public float Tempo { get => tempo; set => tempo = value; }
     /// <summary>prędkość chodu tego ruchu na tej postaci (jednostki świata na sekundę), 0 gdy ruch jest w miejscu</summary>
-    public float PredkoscRuchu(string n) { var r = BraxRuchy.R(n); return r != null ? r.v * biodraY * Skala : 0f; }
+    public float PredkoscRuchu(string n) { var r = BraxRuchy.R(model, n); return r != null ? r.v * biodraY * Skala : 0f; }
     public float Skala => transform.lossyScale.y;
     [NonSerialized] public Vector3 patrz; [NonSerialized] public bool maPatrzec; float patrzSila, patrzKat, patrzPion;
     [NonSerialized] public int dokladnosc = 2;             // 2 = całe ciało z palcami, 1 = bez palców, 0 = co trzecia klatka bez palców
@@ -67,9 +94,9 @@ public sealed class BraxCialo : MonoBehaviour
     /// <summary>Włącza ruch; poprzednia poza płynnie w niego przechodzi.</summary>
     public void Graj(string nazwa, float lacz = .25f, float tempoRuchu = 1f, bool odNowa = false, float start = 0f)
     {
-        var r = BraxRuchy.R(nazwa); if (r == null) { Debug.LogWarning("BRAX_ZYCIE brak ruchu " + nazwa); return; }
+        var r = BraxRuchy.R(model, nazwa); if (r == null) { Debug.LogWarning("BRAX_ZYCIE brak ruchu " + nazwa); return; }
         if (rel == null) Przygotuj();
-        if (r == ruch && !odNowa) { tempo = tempoRuchu; return; }
+        grana = nazwa; if (r == ruch && !odNowa) { tempo = tempoRuchu; return; }      // kilka nazw w grze może znaczyć ten sam klip właściciela
         if (ruch != null && lacz > 0f) { Array.Copy(rel, stare, rel.Length); hStare = hNow; stStare = stNow; dlPrzejscia = przejscie = lacz; } else przejscie = 0f;
         ruch = r; tempo = tempoRuchu; czas = Mathf.Clamp(start, 0f, 1f) * r.Czas; stoi = false;
     }
@@ -96,7 +123,7 @@ public sealed class BraxCialo : MonoBehaviour
     {
         if (rel == null) Przygotuj();
         czas += dt * tempo; float dl = ruch.Czas; if (ruch.petla) { if (dl > 0f) czas = Mathf.Repeat(czas, dl); } else czas = Mathf.Clamp(czas, 0f, dl);
-        float f = czas * 30f; int a = Mathf.Min((int)f, ruch.n - 1), b = ruch.petla ? (a + 1) % ruch.n : Mathf.Min(a + 1, ruch.n - 1); float u = Mathf.Clamp01(f - a);
+        float f = czas * ruch.fps; int a = Mathf.Min((int)f, ruch.n - 1), b = ruch.petla ? (a + 1) % ruch.n : Mathf.Min(a + 1, ruch.n - 1); float u = Mathf.Clamp01(f - a);
         int nk = kosc.Length, ile = dokladnosc >= 2 ? nk : Mathf.Min(Tulow, nk), oa = a * nk * 4, ob = b * nk * 4; var q = ruch.q;
         // biodra w osiach postaci, reszta względem bioder: przejście między leżeniem a wstawaniem nie skręca ciała
         var bio = Lerp(Q(q, oa), Q(q, ob), u); var ibio = Quaternion.Inverse(bio); rel[0] = bio;

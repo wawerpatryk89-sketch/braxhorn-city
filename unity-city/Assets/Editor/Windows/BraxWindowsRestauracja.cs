@@ -204,10 +204,11 @@ public static class BraxWindowsRestauracja
                 if (x.szklo) { m = new Material(sz); m.SetFloat("_Lampy", .5f); }
                 else
                 {
-                    m = new Material(so); var k = x.wlosy ? Tex("wlosy_k") : Tex(x.nazwa + "_k"); var r = Tex(x.nazwa + "_m"); var n = Tex(x.nazwa + "_n");
+                    m = new Material(so); var k = x.wlosy ? Tex("wlosy_k") : Tex(x.nazwa + "_k"); var n = Tex(x.nazwa + "_n");
                     if (k) m.SetTexture("_MainTex", k); if (!k || x.wlosy) m.SetColor("_Color", new Color(x.r, x.g, x.b).gamma);
-                    if (r) { m.SetTexture("_MR", r); m.SetFloat("_Metal", 1f); } else { m.SetFloat("_Szorst", x.szorst); m.SetFloat("_Metal", x.metal); }
-                    if (n) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", .9f); m.EnableKeyword("_WYPUKLE"); }
+                    // standard właściciela dla każdej postaci („6 bez odblasku”): połysk 0, metal 0, faktura 1,3; mapa połysku i metalu nie jest czytana
+                    m.SetFloat("_Szorst", 1f); m.SetFloat("_Metal", 0f);
+                    if (n) { m.SetTexture("_BumpMap", n); m.SetFloat("_BumpScale", BraxPostacGlobalna.SilaNormalnych); m.EnableKeyword("_WYPUKLE"); }
                     if (x.skora) m.SetFloat("_Skora", .8f);
                     if (x.wlosy) m.EnableKeyword("_WLOSY"); else if (x.liscie) m.EnableKeyword("_LISCIE");
                     if (x.wlosy || x.liscie) { m.SetFloat("_Cull", 0f); m.SetFloat("_A2C", 1f); m.SetFloat("_Cutoff", x.wlosy ? .35f : .5f); }

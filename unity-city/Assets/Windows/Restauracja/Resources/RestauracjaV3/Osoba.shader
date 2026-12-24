@@ -56,7 +56,7 @@ Shader "Braxhorn/Restauracja/Osoba"
             lampy *= lerp(.8, 1.1, saturate(max(_MM127Doba.z, _MM127Doba.w))); lampy = lampy * (1 + lampy * .06) / (1 + lampy * .42);
             half3 m = tex2D(_MR, IN.uv_MainTex).rgb; half metal = m.b * _Metal;
             half brzeg = 1 - saturate(dot(normalize(IN.viewDir), nt));
-            half3 e = c.rgb * lampy * lerp(1, .8, metal) + c.rgb * half3(1,.35,.2) * lampy * _Skora * brzeg * brzeg * .35;
+            half3 e = c.rgb * lampy * lerp(1, .8, metal);      // bez poświaty na krawędziach: postacie nie świecą
             #if _WLOSY
                 e += lampy * pow(1 - abs(dot(normalize(IN.viewDir), nt)), 2) * _Color.rgb * .9 + lampy * .018 * pow(saturate(1 - brzeg), 8);
             #endif

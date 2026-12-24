@@ -184,6 +184,8 @@ def zadanie(potrzebne, warunek, etap, metoda, koniec):
     assert stare in miejsce['run']
     miejsce['run'] = miejsce['run'].replace(stare, 'need=42')
     dysk, zapis, po, pamiec = [], [], [], '30g'
+    if etap == 'winmiasto':      # oryginały właściciela z jego animacjami, prosto z wydania „Postacie”
+        zapis = [{'name': 'Pobierz postacie właściciela', 'if': BEZ_ZAPISU, 'env': {'GH_TOKEN': '${{ github.token }}'}, 'run': 'python3 -u nasze/unity-tools/mistrzowie/windows/postacie_wlasciciela.py unity-city\ndf -h /\n'}]
     if etap == 'wingra':
         dysk = [{'name': 'Dysk projektu pakowany w locie', 'run': DYSK}]
         zapis = [{'name': 'Dziennik poza maszyną', 'env': {'GH_TOKEN': '${{ github.token }}'}, 'run': DZIENNIK}]

@@ -1,4 +1,4 @@
 # Wersja na Windows. Sam zapis tego pliku niczego nie uruchamia.
 # miasto = wersja gry, z której bierzemy miasto; montaz = numer montażu budynków (większy = wstaw siłownię i restaurację od nowa)
 miasto=4fee90ca41adbda6b03b686599ebedae33f25a16
-montaz=1
+montaz=2

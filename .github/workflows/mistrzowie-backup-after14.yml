@@ -1709,6 +1709,13 @@ jobs:
       id: termin
       if: ${{ steps.phases.outputs.saved == 'false' }}
       run: python3 unity-tools/mistrzowie/windows/ci_windows.py deadline
+    - name: Pobierz postacie właściciela
+      if: ${{ steps.phases.outputs.saved == 'false' }}
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        python3 -u nasze/unity-tools/mistrzowie/windows/postacie_wlasciciela.py unity-city
+        df -h /
     - name: Unity · Przygotuj
       id: unity_build
       if: ${{ steps.phases.outputs.saved == 'false' }}

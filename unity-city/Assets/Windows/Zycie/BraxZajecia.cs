@@ -37,7 +37,7 @@ public static class BraxZajecia
     /// <summary>wysokość bioder nad stopami w pozie siedzącej albo leżącej, w jednostkach świata (siedzisko − to = ziemia pod postacią)</summary>
     public static float BiodraNadStopami(BraxOsoba o, bool lezy)
     {
-        var c = o.cialo; if (!c) return .5f; var r = BraxRuchy.R(lezy ? "Lezak" : "Siedzi"); float h = r != null ? r.h[0].y : -.45f; return (c.biodra0.y + h * c.biodraY) * c.Skala - (lezy ? .10f : .075f) * o.wzrost * o.K;
+        var c = o.cialo; if (!c) return .5f; var r = BraxRuchy.R(c.model, lezy ? "Lezak" : "Siedzi"); float h = r != null ? r.h[0].y : -.45f; return (c.biodra0.y + h * c.biodraY) * c.Skala - (lezy ? .10f : .075f) * o.wzrost * o.K;
     }
 
     public static void Zacznij(BraxOsoba o)

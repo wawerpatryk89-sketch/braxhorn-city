@@ -193,16 +193,18 @@ public sealed class BraxOsoba : MonoBehaviour
         stan = Stan.Zajeta; zmiana = 0f; if (miejsce != null && !miejsce.osoby.Contains(this)) miejsce.osoby.Add(this);
         if (miejsce != null && miejsce.Dom && co != "gosc") { stan = Stan.Ukryta; return; }
         if (co == "poza") { stan = Stan.Ukryta; return; }
-        if (siedz >= 0) { stan = Stan.Siada; siadaOd = 0f; startP = transform.position; startK = transform.eulerAngles.y; if (!miejsce.siedzenia[siedz].lezy && Widoczna) cialo.Graj("Siada", .25f, 1.35f, true); ZablokujSiedzenie(); return; }
+        if (siedz >= 0) { stan = Stan.Siada; siadaOd = 0f; startP = transform.position; startK = transform.eulerAngles.y; if (!miejsce.siedzenia[siedz].lezy && Widoczna) Usiadz(); ZablokujSiedzenie(); return; }
         if (co == "kolejka" || co == "kibic") PatrzW(miejsce.wejscie);
         if (para) { PatrzW(para.transform.position); para.PatrzW(transform.position); }
         BraxZajecia.Zacznij(this);
     }
-    float siadaOd, startK; Vector3 startP;
+    float siadaOd, startK; Vector3 startP; float siadaCzas = 1.5f;
+    // własny ruch siadania ma swoją długość: tempo najwyżej dwa razy szybsze niż w pliku
+    void Usiadz() { float t = 1.35f; siadaCzas = 1.5f; var r = BraxRuchy.R(cialo.model, "Siada"); if (r != null && BraxRuchy.Wlasny(cialo.model, "Siada")) { siadaCzas = Mathf.Clamp(r.Czas / 1.4f, 1.3f, 3.2f); t = Mathf.Min(2f, r.Czas / siadaCzas); } cialo.Graj("Siada", .25f, t, true); }
     void ZablokujSiedzenie() { var s = miejsce.siedzenia[siedz]; foreach (var b in BraxSeat.All) if (b && !b.Occupied && (b.transform.position - s.p).sqrMagnitude < .09f) { b.enabled = false; zablokowane = b; break; } }
     void SiadajTick(float dt)
     {
-        var s = miejsce.siedzenia[siedz]; siadaOd += dt; float w = Mathf.SmoothStep(0f, 1f, siadaOd / (Widoczna ? 1.5f : .05f)); float h = s.y - BraxZajecia.BiodraNadStopami(this, s.lezy); var p = new Vector3(s.p.x, h, s.p.z);
+        var s = miejsce.siedzenia[siedz]; siadaOd += dt; float w = Mathf.SmoothStep(0f, 1f, siadaOd / (Widoczna ? siadaCzas : .05f)); float h = s.y - BraxZajecia.BiodraNadStopami(this, s.lezy); var p = new Vector3(s.p.x, h, s.p.z);
         transform.SetPositionAndRotation(Vector3.Lerp(startP, p, w), Quaternion.Euler(0f, Mathf.LerpAngle(startK, s.kat, Mathf.Min(1f, w * 1.6f)), 0f)); if (w < 1f) return; stan = Stan.Zajeta; mamYaw = false; BraxZajecia.Zacznij(this);
     }
     public bool Siedzaca => siedz >= 0 && stan == Stan.Zajeta; public int Krok { get => krok; set => krok = value; } public float Zmiana { get => zmiana; set => zmiana = value; }

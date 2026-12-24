@@ -1,0 +1,439 @@
+{
+ "wydanie": 443180649,
+ "nazwa": "Postacie",
+ "paczki": [
+  {
+   "nazwa": "BRAXHORN_Osiedle_19_postaci_20261116.zip",
+   "id": 763013783,
+   "bajty": 372917117,
+   "sha256": "5c52ac4a9dde7ae6a3ea37e7c99e49ef443198e373b9b4ab27c616533a47ce7a"
+  },
+  {
+   "nazwa": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "id": 763012638,
+   "bajty": 332622391,
+   "sha256": "00a439dc48012d66fca5b3442fe50bb0d3f5994f967d4746e1dad22ac20c5abf"
+  },
+  {
+   "nazwa": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "id": 763013015,
+   "bajty": 332817240,
+   "sha256": "d346bd34e661a6e150155bf93657c35f8c061a5504c337a36193791009a9a276"
+  },
+  {
+   "nazwa": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "id": 763013363,
+   "bajty": 343373205,
+   "sha256": "007f8cc49a538abaf11ba190674ed0992ded0a384b04bc498b0beef9660800a0"
+  },
+  {
+   "nazwa": "Braxhorn_14_postaci_FBX.zip",
+   "id": 763014173,
+   "bajty": 238794990,
+   "sha256": "7c19940c68ee5b6b569a772211b9d64457162423a4e63398f792804a0e20df7c"
+  },
+  {
+   "nazwa": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "id": 763014725,
+   "bajty": 251449623,
+   "sha256": "c4d745e8340e400c316e5ae71fe698f6c74bfd46a0b3f14018ab37b8a4b4245a"
+  }
+ ],
+ "postacie": {
+  "aneta": {
+   "paczka": "BRAXHORN_Osiedle_19_postaci_20261116.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/aneta/aneta.fbx",
+   "sha256": "fba8db083fa71f38740aff2a9f002919d9b401fc00f239bb08365222de877415"
+  },
+  "ewa": {
+   "paczka": "BRAXHORN_Osiedle_19_postaci_20261116.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/ewa/ewa.fbx",
+   "sha256": "c715cf2632c8937ae9de0673c870bb794bd02b557e3a46e39ad178992971a934"
+  },
+  "imprezowiczka_0dbe3922": {
+   "paczka": "BRAXHORN_Osiedle_19_postaci_20261116.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/imprezowiczka_0dbe3922/imprezowiczka_0dbe3922.fbx",
+   "sha256": "722626c50e167c82ec7c3372847a7659dd4b1a4a030ac653bf256508b1415b6a"
+  },
+  "imprezowiczka_11baefe5": {
+   "paczka": "BRAXHORN_Osiedle_19_postaci_20261116.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/imprezowiczka_11baefe5/imprezowiczka_11baefe5.fbx",
+   "sha256": "e6d041b8b8589cdb9e886ad35f7e74adad154cbc3f714a822b75cb0a466fab1c"
+  },
+  "imprezowiczka_13e8d41d": {
+   "paczka": "BRAXHORN_Osiedle_19_postaci_20261116.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/imprezowiczka_13e8d41d/imprezowiczka_13e8d41d.fbx",
+   "sha256": "f98e258b4302e0fe951ec6aad143cd66f7c1cbddc952f92326303797da447353"
+  },
+  "kapitan_02d85d24": {
+   "paczka": "BRAXHORN_Osiedle_19_postaci_20261116.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/kapitan_02d85d24/kapitan_02d85d24.fbx",
+   "sha256": "51a56c414fb0717ce5d6116feab832da1dbea371b902354b2984d2d25d07ee47"
+  },
+  "martyna": {
+   "paczka": "BRAXHORN_Osiedle_19_postaci_20261116.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/martyna/martyna.fbx",
+   "sha256": "f59dee1d0288b4af3df40d85d8cb6f3cb9a733a94232351df215b1661ed2d6c6"
+  },
+  "monika": {
+   "paczka": "BRAXHORN_Osiedle_19_postaci_20261116.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/monika/monika.fbx",
+   "sha256": "7e917ab258765edc5a8615945a2f223e83412dde9072c4b7e827627d7fc9449e"
+  },
+  "plazowicz_0493f781": {
+   "paczka": "BRAXHORN_Osiedle_19_postaci_20261116.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/plazowicz_0493f781/plazowicz_0493f781.fbx",
+   "sha256": "67cd9866718a2f36b8cf0212ef59b63147c96d16e9fd9b86e1d7c9c825507537"
+  },
+  "wiechu": {
+   "paczka": "BRAXHORN_Osiedle_19_postaci_20261116.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/wiechu/wiechu.fbx",
+   "sha256": "ad328eff5ff1d421c9a774abaa512924abf3b3baf0679b4b38dbc88a000bc6a4"
+  },
+  "biuro_592f7e58": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "plik": "Assets/Source/PostacieGlobalne/biuro_592f7e58/biuro_592f7e58.fbx",
+   "sha256": "0e13e5f0dbc2595eb25a39e99096a9111f396843e117f472b62a5fd9a65030b0"
+  },
+  "doradczyni_6793f1b2": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "plik": "Assets/Source/PostacieGlobalne/doradczyni_6793f1b2/doradczyni_6793f1b2.fbx",
+   "sha256": "12f487330e6cda255f9414b3b7f4dec3708b51bcfb84816ca03ffbcb0ab4383d"
+  },
+  "imprezowiczka_5117892a": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "plik": "Assets/Source/PostacieGlobalne/imprezowiczka_5117892a/imprezowiczka_5117892a.fbx",
+   "sha256": "0a1ba7180e47bfc972ed5ddc771e757918fdf039e6bdb23045f119a29ba8be01"
+  },
+  "imprezowiczka_f8ecb176": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "plik": "Assets/Source/PostacieGlobalne/imprezowiczka_f8ecb176/imprezowiczka_f8ecb176.fbx",
+   "sha256": "b8457cbfd6b5029d13a022dda6fcda7571e51058f58a6de0275ee7d014fd873a"
+  },
+  "kelner_de8be122": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "plik": "Assets/Source/PostacieGlobalne/kelner_de8be122/kelner_de8be122.fbx",
+   "sha256": "8d53cc9c69c495833f1c826ebf579d383723714d5eb5d2c117c7e7b67c3b3a52"
+  },
+  "plazowicz_fd5367ad": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "plik": "Assets/Source/PostacieGlobalne/plazowicz_fd5367ad/plazowicz_fd5367ad.fbx",
+   "sha256": "410cca3a5aeb18a00fd112441090e68b665e778247f5aa056f2069092b9efcab"
+  },
+  "postac_2b111236": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "plik": "Assets/Source/PostacieGlobalne/postac_2b111236/postac_2b111236.fbx",
+   "sha256": "77e54a240b882d4f599f31e9608bb0e7abd7d89bf5f8aa86c6afb907b3e40b70"
+  },
+  "pracownica_sklepu_fffa1d79": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "plik": "Assets/Source/PostacieGlobalne/pracownica_sklepu_fffa1d79/pracownica_sklepu_fffa1d79.fbx",
+   "sha256": "f9d9ebb53a190d30583636f6fdd646ec84e499a067040bd13e38458d6f18ab72"
+  },
+  "sprzedawczyni_71f0a7dc": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "plik": "Assets/Source/PostacieGlobalne/sprzedawczyni_71f0a7dc/sprzedawczyni_71f0a7dc.fbx",
+   "sha256": "7aec85cc3c8b7dcde71617ae8555ad8abc79bde7801e6f29cdab9308f1ea08a3"
+  },
+  "uslugi_5fc5a54c": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "plik": "Assets/Source/PostacieGlobalne/uslugi_5fc5a54c/uslugi_5fc5a54c.fbx",
+   "sha256": "bb59bee6fbaa1a241ecf1adcd874547638ecd18efa8cf7abab4d144a39fa2f67"
+  },
+  "uslugi_67991d47": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "plik": "Assets/Source/PostacieGlobalne/uslugi_67991d47/uslugi_67991d47.fbx",
+   "sha256": "f0669d60195c701cd8572edb8b23bcaf21e1d1a463c69c0028c072db34eadd15"
+  },
+  "zaloga_f2d97b64": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz1.zip",
+   "plik": "Assets/Source/PostacieGlobalne/zaloga_f2d97b64/zaloga_f2d97b64.fbx",
+   "sha256": "5a2c1f43576b1806db31e60a2bc2355377cb7770094b98a5bcda1ac71e6025a4"
+  },
+  "animatorka_plazy_cadd4afc": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/animatorka_plazy_cadd4afc/animatorka_plazy_cadd4afc.fbx",
+   "sha256": "09b8711e2cdb298e8c7eac902cf4d51e07dde900af486f280ebb2271b6f0abdb"
+  },
+  "hotel_38f68cb1": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/hotel_38f68cb1/hotel_38f68cb1.fbx",
+   "sha256": "8928a665006b70219414458fe7d970351fc94e39d1b87252a862635d7ecbd8d6"
+  },
+  "hotel_obsluga_cf969232": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/hotel_obsluga_cf969232/hotel_obsluga_cf969232.fbx",
+   "sha256": "af5d7d7a41784b92181249b5f615cbd250fc3f41d27c92abff97ffc3e1bd3461"
+  },
+  "imprezowicz_4835b56f": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/imprezowicz_4835b56f/imprezowicz_4835b56f.fbx",
+   "sha256": "6fdfde2cd57ec71500ff6d5ad059bbe2e2eaa90e0157a488bccff93bff99f2cf"
+  },
+  "imprezowicz_52120ed0": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/imprezowicz_52120ed0/imprezowicz_52120ed0.fbx",
+   "sha256": "474be1a3329735392a553683223270bde1ba269288b36ae6389f2a40cb95d8cd"
+  },
+  "imprezowiczka_4bcf39de": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/imprezowiczka_4bcf39de/imprezowiczka_4bcf39de.fbx",
+   "sha256": "932b9d2397b0883a304aec061754d21722a6459d15a2a9114cf9a1660938c12b"
+  },
+  "imprezowiczka_63960880": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/imprezowiczka_63960880/imprezowiczka_63960880.fbx",
+   "sha256": "ad2d185fc60c6078a54e27c06cc9b116f1e788ee55a13f058350020a63c030d4"
+  },
+  "lekarz_34571d97": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/lekarz_34571d97/lekarz_34571d97.fbx",
+   "sha256": "f8880688344d4a9e4e4e480c30b0c26f853660ca9805a477c975804934bc9a2c"
+  },
+  "marynarz_73f43eee": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/marynarz_73f43eee/marynarz_73f43eee.fbx",
+   "sha256": "6f171da66dd94595a073f3c1b8484ca7845c6f073e729e560fb5343042a214b4"
+  },
+  "pielegniarka_f68b3eae": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/pielegniarka_f68b3eae/pielegniarka_f68b3eae.fbx",
+   "sha256": "8f2145842a46e49bce15649483c037ab585abac22cb72f1b298cb515bf72bacd"
+  },
+  "plazowicz_54de18b5": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/plazowicz_54de18b5/plazowicz_54de18b5.fbx",
+   "sha256": "9545ffdbab7e384dfe53260d34f8b8b3d00c4ee73de233ee8c447ff2e8112b72"
+  },
+  "postac_29e53e84": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/postac_29e53e84/postac_29e53e84.fbx",
+   "sha256": "e90addb54737da1a7c65263e8c561788002c6662a5cb7ec1e723546b7f7aebe3"
+  },
+  "postac_2e5a5505": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/postac_2e5a5505/postac_2e5a5505.fbx",
+   "sha256": "57233d1c6ea50c3fd45060b7deb0a54d2545793fb20a29bc6dcd65d832477843"
+  },
+  "uslugi_27782fb9": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz2.zip",
+   "plik": "Assets/Source/PostacieGlobalne/uslugi_27782fb9/uslugi_27782fb9.fbx",
+   "sha256": "5f018fcf363d8869b29d9191b60bb96da22e3914c66fad603e1ebdcfcb14f655"
+  },
+  "dyrektor_6e378fa7": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "plik": "Assets/Source/PostacieGlobalne/dyrektor_6e378fa7/dyrektor_6e378fa7.fbx",
+   "sha256": "adbe8c7a8c651985a8fe8e040b8abdcef0b53f50fdca7d0beb7a18567051a6a0"
+  },
+  "gosc_vip_f94492be": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "plik": "Assets/Source/PostacieGlobalne/gosc_vip_f94492be/gosc_vip_f94492be.fbx",
+   "sha256": "9a1d79e3850dcbf92e1bcdcc04db6c78ea2c555e06dc703424bd93a284fa0d5f"
+  },
+  "kapitan_4005caea": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "plik": "Assets/Source/PostacieGlobalne/kapitan_4005caea/kapitan_4005caea.fbx",
+   "sha256": "79eb3764b4fc04c36d802eb4e63b3918e15d814dd5cc35a728d000907e2b1cd8"
+  },
+  "lekarka_45b3c59b": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "plik": "Assets/Source/PostacieGlobalne/lekarka_45b3c59b/lekarka_45b3c59b.fbx",
+   "sha256": "c43c3aa8aa49c3c37fb699e2e466a9bf9ac79ac6f2bd082e809d00ed20996d4a"
+  },
+  "obsluga_61174851": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "plik": "Assets/Source/PostacieGlobalne/obsluga_61174851/obsluga_61174851.fbx",
+   "sha256": "2fc255be328ef7446768d2292f7eb6416caf1c645370ca7819aab07dbeeb70af"
+  },
+  "obsluga_kasyna_7a324450": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "plik": "Assets/Source/PostacieGlobalne/obsluga_kasyna_7a324450/obsluga_kasyna_7a324450.fbx",
+   "sha256": "ba988040f4a74f02d8152da50f616d547e735a6c62eabc58376d6aef45a9ed6b"
+  },
+  "pielegniarka_d4ee82c3": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "plik": "Assets/Source/PostacieGlobalne/pielegniarka_d4ee82c3/pielegniarka_d4ee82c3.fbx",
+   "sha256": "81b5e29c2d0b1d92d2ded7bd2024b731421613588aa0442ccf0e0fac712cc196"
+  },
+  "plazowiczka_790a1e43": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "plik": "Assets/Source/PostacieGlobalne/plazowiczka_790a1e43/plazowiczka_790a1e43.fbx",
+   "sha256": "943b8f147e131316f76b9f98ace0c2f8815ee9b28488ffd8ea78c1208997c6de"
+  },
+  "postac_2ec8cc09": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "plik": "Assets/Source/PostacieGlobalne/postac_2ec8cc09/postac_2ec8cc09.fbx",
+   "sha256": "ac0ae61cd544bef49ed3b54bbdb943f78e55dd71b59f8a5465bd223634554e40"
+  },
+  "postac_50269b85": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "plik": "Assets/Source/PostacieGlobalne/postac_50269b85/postac_50269b85.fbx",
+   "sha256": "290d435b91276785a640e90812b7e68a7cb9424d86fc604f91e63225b65aeb08"
+  },
+  "recepcjonistka_f2a98234": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "plik": "Assets/Source/PostacieGlobalne/recepcjonistka_f2a98234/recepcjonistka_f2a98234.fbx",
+   "sha256": "06462b965aa9f3db0fe7699cc75a75af861da7685ae973da590b6aeb54001d9e"
+  },
+  "uslugi_4f17d9be": {
+   "paczka": "BRAXHORN_Obsada_globalna_cz3.zip",
+   "plik": "Assets/Source/PostacieGlobalne/uslugi_4f17d9be/uslugi_4f17d9be.fbx",
+   "sha256": "97fe7cffd387d8c5b8752528d7549c1ef3f38c2163096a0791187dc774e6710c"
+  },
+  "krupier_b6dadfd3": {
+   "paczka": "Braxhorn_14_postaci_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/krupier_b6dadfd3/krupier_b6dadfd3.fbx",
+   "sha256": "d1b45398fe048d55baae99336e8e6e412029de06d19bf41a41c4dd9cddf5db51"
+  },
+  "lekarz_b12b1eaa": {
+   "paczka": "Braxhorn_14_postaci_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/lekarz_b12b1eaa/lekarz_b12b1eaa.fbx",
+   "sha256": "a6d8a3175257cbb42a453ab7ecc8555d3c5237e9c5a2e374a25dbfb32de4c9a1"
+  },
+  "mechaniczka_b4c73190": {
+   "paczka": "Braxhorn_14_postaci_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/mechaniczka_b4c73190/mechaniczka_b4c73190.fbx",
+   "sha256": "4ba84a569d66813e7b05cd450ca5e36c79a943393e2eedb8fb71c80b727cb793"
+  },
+  "mlody_mieszkaniec_be2e3b1f": {
+   "paczka": "Braxhorn_14_postaci_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/mlody_mieszkaniec_be2e3b1f/mlody_mieszkaniec_be2e3b1f.fbx",
+   "sha256": "03b29735afa1c558a0ee905c914e2aaf1d4508a9b7b289063b436d5b93646c44"
+  },
+  "plazowiczka_b287094c": {
+   "paczka": "Braxhorn_14_postaci_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/plazowiczka_b287094c/plazowiczka_b287094c.fbx",
+   "sha256": "142cb78795b69ebae7ac3798016101196ba555b5d86fa7480b3b1b92d56e29d8"
+  },
+  "plazowiczka_b7c96761": {
+   "paczka": "Braxhorn_14_postaci_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/plazowiczka_b7c96761/plazowiczka_b7c96761.fbx",
+   "sha256": "4c1186ea862c4367208fb099de47b3dbe960e44a12e778644736575417d8544e"
+  },
+  "postac_a9954ebe": {
+   "paczka": "Braxhorn_14_postaci_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/postac_a9954ebe/postac_a9954ebe.fbx",
+   "sha256": "004c3d19c5e2df3a29d01436b232a95fd720009be801487ef2c46f1ddb320076"
+  },
+  "postac_ad7aaa66": {
+   "paczka": "Braxhorn_14_postaci_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/postac_ad7aaa66/postac_ad7aaa66.fbx",
+   "sha256": "597d1ad98331705cdef701a7e0aaba379efd59b59c2e5140259d11cf1306e0a4"
+  },
+  "aqua_c2165bf6": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/aqua_c2165bf6/aqua_c2165bf6.fbx",
+   "sha256": "1540148c6cadfeb3b118e874d6f3af8e1ab8a9f24efb7397559e870aca0b1b8c"
+  },
+  "barman_bffd0461": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/barman_bffd0461/barman_bffd0461.fbx",
+   "sha256": "6cd4a9b2b902495d8564a9a21139e5d36aa4a2cc72aa9aa7c43649d81a3f039b"
+  },
+  "bramkarz_1c96d333": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/bramkarz_1c96d333/bramkarz_1c96d333.fbx",
+   "sha256": "bfd68a7db625210d73fefbdef540f8e1c2fcabe6aa4ab0584eeeb4c22e5c5d49"
+  },
+  "bywalec_baru_ec697965": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/bywalec_baru_ec697965/bywalec_baru_ec697965.fbx",
+   "sha256": "35e2c630712eba954be36b6bc38a9495ef6110a1d4fc425fe172cb93bd455d71"
+  },
+  "cutman_c7343987": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/cutman_c7343987/cutman_c7343987.fbx",
+   "sha256": "886327d7145af5b0ac88721da0935faee30529d99287cfd312360f28a375b2c7"
+  },
+  "fitness_c14fe9ef": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/fitness_c14fe9ef/fitness_c14fe9ef.fbx",
+   "sha256": "cfee1a6d49c82f246e75c6cb430129eb7e8602b1409934b5b3daa062d66ad87e"
+  },
+  "gitara": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/gitara/gitara.fbx",
+   "sha256": "f6c89e735c0880eb78bab4134def9a7800afd16c2e07646f5d98fa2f8a826c29"
+  },
+  "kamil": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/kamil/kamil.fbx",
+   "sha256": "ee4fdc740a4d3513d6b68f9deebcc1b84f022a0c30ade88a3b333737982d1561"
+  },
+  "kiler": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/kiler/kiler.fbx",
+   "sha256": "c646a1362ccd100381b24a4aee0c8eaf76982892df69fe4c7ad0a3c0033e429f"
+  },
+  "kulturysta_6e9de514": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/kulturysta_6e9de514/kulturysta_6e9de514.fbx",
+   "sha256": "ff51d043d6da3726fbf02b9174afd050cb08a0970c34d6d3906b0f72a13a5131"
+  },
+  "kurier_c893938f": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/kurier_c893938f/kurier_c893938f.fbx",
+   "sha256": "1d8e0059795a68f66a5ecd1a721a45e201a0813b3af51069e22529de72e52413"
+  },
+  "mateusz": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/mateusz/mateusz.fbx",
+   "sha256": "6d07169499041c2a25b71b074e1d6ec7984ca078c37d992a84d7e994dedcd10f"
+  },
+  "ochroniarz_56f0f236": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/ochroniarz_56f0f236/ochroniarz_56f0f236.fbx",
+   "sha256": "da160f694f4772571640552ebb2f4a74dbb95dad35865f64b1295b5b20c78806"
+  },
+  "ochroniarz_banku_5cc1e1e1": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/ochroniarz_banku_5cc1e1e1/ochroniarz_banku_5cc1e1e1.fbx",
+   "sha256": "ad65c415892bd30f7ab75731f2ecde0358e8293367c6f3c885ceef5f13a22c7a"
+  },
+  "patryk": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/patryk/patryk.fbx",
+   "sha256": "4c1f9560dcf9b62cfeff784a25ba0967c53a96fd2a7d2bd67fcab3adfb9f1fc8"
+  },
+  "postac_b17fe102": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/postac_b17fe102/postac_b17fe102.fbx",
+   "sha256": "b6ef0a2a56e14a4eccf0b456e8b41511610acb37a2b2bb3d6e53a819cf1763e9"
+  },
+  "postac_b672a641": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/postac_b672a641/postac_b672a641.fbx",
+   "sha256": "6039bdbe8078734d1271064f00a0f7172990862fd94d2d5eb60be57a55acdb2f"
+  },
+  "trener_boksu_e010ed1a": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/trener_boksu_e010ed1a/trener_boksu_e010ed1a.fbx",
+   "sha256": "1937f1f1d12eecca062f68058697784a64b431baf7ac1152f1963b579b22bf9d"
+  },
+  "vip_c6de61d4": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/vip_c6de61d4/vip_c6de61d4.fbx",
+   "sha256": "b58874fe6945925fe8d37a105f90aa3b61d985613816d098670123b80f3d0817"
+  },
+  "zadymiarz_021fef69": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/zadymiarz_021fef69/zadymiarz_021fef69.fbx",
+   "sha256": "29c266f38014b2a527ca1689c733882bd6248c8b4fa05f165d0e7dc1ad5393f4"
+  },
+  "zadymiarz_163dca80": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/ObsadaOsiedla/zadymiarz_163dca80/zadymiarz_163dca80.fbx",
+   "sha256": "6787d487122bffdc1db8028831b95be2613da82516938ef36e7320ee604b7825"
+  },
+  "zadymiarz_22d44040": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/zadymiarz_22d44040/zadymiarz_22d44040.fbx",
+   "sha256": "3600a037e6084779da6d54c49a7d4d36ea280cabedab9795c6cec8870f079a40"
+  },
+  "zadymiarz_3bdfa236": {
+   "paczka": "Braxhorn_24_postacie_tempo_ciosow_FBX.zip",
+   "plik": "Assets/Source/PostacieGlobalne/zadymiarz_3bdfa236/zadymiarz_3bdfa236.fbx",
+   "sha256": "7fa8d79aa5460f1c7f831654bb5f0dc41476d930058301c2104f8a4fd2dd8368"
+  }
+ }
+}
