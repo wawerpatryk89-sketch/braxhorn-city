@@ -1,0 +1,117 @@
+name: Próba · zdjęcia Galerii w URP
+run-name: Próba · zdjęcia Galerii URP · ${{ github.run_number }}
+
+# Zdjęcia zapisanej galerii, bez APK (właściciel 24.12.2026: „Zrób zdjęcia tej galerii, pokaż, czy wygląda jak powinna"). Rusza tylko od ZDJECIA.txt.
+on:
+  push:
+    branches: [claude/mm-urp-galeria]
+    paths: ['unity-tools/mistrzowie/urp/ZDJECIA.txt']
+
+permissions:
+  contents: read
+
+concurrency:
+  group: mm-urp-zdjecia
+  cancel-in-progress: true
+
+env:
+  UNITY: 6000.0.85f2
+  OBRAZ_UNITY: unityci/editor:ubuntu-6000.0.85f2-base-3.2.2
+
+jobs:
+  zdjecia:
+    name: Zdjęcia z działającej galerii
+    runs-on: ubuntu-22.04
+    timeout-minutes: 300
+    steps:
+      - name: Maszyna bez dysku copy-on-write
+        run: |
+          src=$(findmnt -no SOURCE / || true); echo "BRAX_ROOT_DEVICE $src"; df -h /; free -h
+          case "$src" in *cow*) echo "::error::Maszyna z dyskiem copy-on-write ($src): Unity na niej pada. Uruchom ponownie."; exit 1 ;; esac
+      - name: Python 3.12
+        uses: actions/setup-python@5fda3b95a4ea91299a34e894583c3862153e4b97 # v7.0.0
+        with:
+          python-version: '3.12'
+      - name: Pobierz narzędzia
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /unity-tools/mistrzowie/
+            /unity-tools/updates/
+            /unity-tools/validation/
+            /docs/audyty/mistrzowie-apk-90/build-size-90.json
+      - name: Miejsce na dysku i pamięć wymiany
+        run: |
+          set -euo pipefail
+          for p in $(pgrep -f 'Runner.Listener|Runner.Worker' || true); do echo -1000 | sudo tee "/proc/$p/oom_score_adj" > /dev/null || true; done
+          sdk="${ANDROID_HOME:-/usr/local/lib/android/sdk}"
+          sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/share/swift /usr/local/share/powershell \
+            "$sdk/ndk" "$sdk/ndk-bundle" "$sdk/cmake" "$sdk/emulator" "$sdk/system-images" "$sdk/extras" \
+            /usr/local/share/boost /usr/local/share/chromium /opt/google /opt/microsoft /opt/az /usr/share/miniconda \
+            /usr/local/julia* /home/linuxbrew /usr/local/lib/node_modules /usr/lib/google-cloud-sdk /usr/local/share/vcpkg \
+            /usr/lib/firefox /usr/local/aws-cli /usr/local/aws-sam-cli /opt/pipx /home/runner/.rustup /home/runner/.cargo \
+            /usr/share/az_* /usr/lib/heroku /usr/lib/llvm-13 /usr/lib/llvm-14 /usr/lib/llvm-15 /usr/share/gradle-* /usr/share/sbt /usr/share/kotlinc
+          sudo find "${RUNNER_TOOL_CACHE:?}" -mindepth 1 -maxdepth 1 ! -name Python -exec rm -rf -- {} +
+          sudo docker image prune --all --force > /dev/null
+          python3 -c 'import hashlib; assert callable(hashlib.file_digest)'
+          swap=/swapfile-proba
+          if mountpoint -q /mnt && [ "$(df --output=avail -BG /mnt | tail -1 | tr -dc 0-9)" -ge 26 ]; then swap=/mnt/swapfile-proba; fi
+          sudo fallocate -l 20G "$swap"; sudo chmod 600 "$swap"; sudo mkswap "$swap"; sudo swapon -p 10 "$swap"
+          df -h /; free -h
+      - name: Mały projekt i ustawienia URP
+        env:
+          GH_TOKEN: ${{ github.token }}
+          KLUCZ: ${{ secrets.BRAXHORN_KEYSTORE_PASS }}
+        run: |
+          set -euo pipefail
+          python3 -u unity-tools/mistrzowie/urp/zloz.py pobierz galeria-urp
+          python3 -u unity-tools/mistrzowie/urp/zloz.py uzupelnij galeria-urp
+      - name: Unity · program do zdjęć
+        timeout-minutes: 150
+        uses: game-ci/unity-builder@4423ee75828dff56037d1d1cfdac6b68e3a6ba00
+        env:
+          UNITY_LICENSE: ${{ secrets.UNITY_LICENSE }}
+          UNITY_EMAIL: ${{ secrets.UNITY_EMAIL }}
+          UNITY_PASSWORD: ${{ secrets.UNITY_PASSWORD }}
+        with:
+          projectPath: galeria-urp
+          unityVersion: ${{ env.UNITY }}
+          customImage: ${{ env.OBRAZ_UNITY }}
+          targetPlatform: StandaloneLinux64
+          buildMethod: BraxUrpBuild.Zdjecia
+          versioning: None
+          allowDirtyBuild: true
+          dockerMemoryLimit: 34g
+      - name: Zdjęcia (OpenGL)
+        id: gl
+        continue-on-error: true
+        timeout-minutes: 75
+        run: |
+          set -euo pipefail
+          sudo rm -rf galeria-urp/Library
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq xvfb libgl1 libgl1-mesa-dri mesa-vulkan-drivers libvulkan1 libasound2 > /dev/null
+          sudo chmod -R a+rwX build/Zdjecia; chmod +x build/Zdjecia/galeria.x86_64
+          mkdir -p zdjecia/gl
+          LIBGL_ALWAYS_SOFTWARE=1 timeout 4200s xvfb-run -a -s '-screen 0 1600x720x24' build/Zdjecia/galeria.x86_64 -force-glcore -screen-width 1600 -screen-height 720 -screen-fullscreen 0 -zdjecia "$PWD/zdjecia/gl" -logFile "$PWD/zdjecia/gl/gra.log"
+      - name: Kilka zdjęć na Vulkanie, jak na telefonie
+        if: ${{ !cancelled() && steps.gl.outcome != 'skipped' }}
+        continue-on-error: true
+        timeout-minutes: 45
+        run: |
+          mkdir -p zdjecia/vk
+          timeout 2600s xvfb-run -a -s '-screen 0 1600x720x24' build/Zdjecia/galeria.x86_64 -force-vulkan -krotko -screen-width 1600 -screen-height 720 -screen-fullscreen 0 -zdjecia "$PWD/zdjecia/vk" -logFile "$PWD/zdjecia/vk/gra.log"
+      - name: Co wyszło
+        if: ${{ !cancelled() }}
+        run: |
+          for k in gl vk; do echo "== $k"; cat zdjecia/$k/spis.txt || true; ls zdjecia/$k | wc -l; grep -E "GALERIA|Exception|GPUResidentDrawer|Shader" zdjecia/$k/gra.log | sort | uniq -c | sort -rn | head -40 || true; done
+      - name: Zapisz zdjęcia
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+        with:
+          name: galeria-urp-zdjecia-${{ github.run_number }}
+          path: zdjecia/
+          retention-days: 14
+          if-no-files-found: error

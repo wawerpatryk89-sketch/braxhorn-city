@@ -6,6 +6,7 @@ using UnityEngine.Rendering.Universal;
 
 // PRÓBA URP: lampy galerii, odbicia i jasność. Unity 6 na telefonie liczy naraz 32 lampy (URP, Forward+), a galeria ma ich ponad sto:
 // świecą zawsze te najbliżej kamery, z płynnym zapalaniem i gaszeniem. Sondy odbić rysują się raz, na starcie, już w URP.
+[DefaultExecutionOrder(15000)]                                    // po ustawieniu kamery: lampy liczone od tego, co naprawdę widać
 public sealed class GaleriaSwiatlo : MonoBehaviour
 {
     public Light[] lampy = new Light[0]; public float[] moc = new float[0]; public ReflectionProbe[] sondy = new ReflectionProbe[0];

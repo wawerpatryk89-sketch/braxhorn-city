@@ -172,6 +172,14 @@ class Workflow(unittest.TestCase):
         on = self.w.get('on', self.w.get(True))
         self.assertEqual(on, {'push': {'branches': ['claude/mm-urp-galeria'], 'paths': ['unity-tools/mistrzowie/urp/START.txt']}})
 
+    def test_zdjecia_nie_buduja_apk(self):
+        import yaml
+        t = (KORZEN / '.github/workflows/mm-urp-zdjecia.yml').read_text(encoding='utf-8')
+        w = yaml.safe_load(t)
+        self.assertEqual(w.get('on', w.get(True)), {'push': {'branches': ['claude/mm-urp-galeria'], 'paths': ['unity-tools/mistrzowie/urp/ZDJECIA.txt']}})
+        self.assertNotRegex(t, r'targetPlatform: Android|BraxUrpBuild\.Zbuduj|KEYSTORE_B64|zloz\.py (zapisz|odtworz)')
+        self.assertIn('BraxUrpBuild.Zdjecia', t)
+
     def test_nie_rusza_zapisow_miasta(self):
         self.assertNotRegex(self.tekst, r'ci_machines\.py (save|prepare)|mistrzowie-etapy')
         self.assertIn('4fee90ca41adbda6b03b686599ebedae33f25a16', self.tekst)

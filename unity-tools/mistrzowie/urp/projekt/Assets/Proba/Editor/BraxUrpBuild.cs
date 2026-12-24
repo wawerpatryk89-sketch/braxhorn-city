@@ -23,21 +23,40 @@ public static class BraxUrpBuild
 
     public static void Zbuduj()
     {
-        try { Ustawienia(); Potoki(); Scena(); Apk(); Log("GOTOWE"); }
+        try { Wspolne(); Android(); Shadery(); Potoki(); Scena(); Apk(); Log("GOTOWE"); }
         catch (Exception e) { Debug.LogException(e); Log("PRZERWANE " + e.GetType().Name + ": " + e.Message); EditorApplication.Exit(1); throw; }
     }
 
-    static void Ustawienia()
+    // ta sama scena jako program na Linuksa, tylko do zdjęć na GitHubie (GaleriaZdjecia); APK nie powstaje
+    public static void Zdjecia()
     {
-        PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.companyName = "Braxhorn"; PlayerSettings.productName = "Galeria URP"; PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.braxhorn.galeriaurp");
-        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP); PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
-        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
-        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft; PlayerSettings.gpuSkinning = true; PlayerSettings.SetMobileMTRendering(NamedBuildTarget.Android, true); PlayerSettings.stripEngineCode = false; PlayerSettings.bakeCollisionMeshes = true;
-        PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.Android, Il2CppCodeGeneration.OptimizeSpeed); PlayerSettings.SetIl2CppCompilerConfiguration(NamedBuildTarget.Android, Il2CppCompilerConfiguration.Release);
-        EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC; EditorUserBuildSettings.buildAppBundle = false; EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
+        try { Wspolne(); Shadery(); Potoki(); Scena(); Linux(); Log("GOTOWE"); }
+        catch (Exception e) { Debug.LogException(e); Log("PRZERWANE " + e.GetType().Name + ": " + e.Message); EditorApplication.Exit(1); throw; }
+    }
+    static void Linux()
+    {
+        PlayerSettings.SetScriptingBackend(NamedBuildTarget.Standalone, ScriptingImplementation.Mono2x); PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.StandaloneLinux64, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.StandaloneLinux64, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLCore });
+        PlayerSettings.fullScreenMode = FullScreenMode.Windowed; PlayerSettings.defaultScreenWidth = 1600; PlayerSettings.defaultScreenHeight = 720; PlayerSettings.runInBackground = true; string cel = Path.GetFullPath("../build/Zdjecia/galeria.x86_64"); Directory.CreateDirectory(Path.GetDirectoryName(cel));
+        var w = BuildPipeline.BuildPlayer(new BuildPlayerOptions { scenes = new[] { Wyjscie }, locationPathName = cel, target = BuildTarget.StandaloneLinux64, targetGroup = BuildTargetGroup.Standalone, options = BuildOptions.None }); if (w.summary.result != BuildResult.Succeeded || !File.Exists(cel)) throw new BuildFailedException("program do zdjęć: " + w.summary.result + ", błędów " + w.summary.totalErrors);
+    }
+
+    static void Wspolne()
+    {
+        PlayerSettings.colorSpace = ColorSpace.Linear; PlayerSettings.companyName = "Braxhorn"; PlayerSettings.productName = "Galeria URP"; PlayerSettings.gpuSkinning = true; PlayerSettings.stripEngineCode = false; PlayerSettings.bakeCollisionMeshes = true;
         // BatchRendererGroup Variants: Keep All (wymaganie GPU Resident Drawer); w skryptach jest tylko do odczytu, więc przez plik ustawień
         using (var g = new SerializedObject(GraphicsSettings.GetGraphicsSettings())) { Pole(g, "m_BrgStripping").intValue = (int)BatchRendererGroupStrippingMode.KeepAll; g.ApplyModifiedPropertiesWithoutUndo(); }
         AssetDatabase.SaveAssets(); if (EditorGraphicsSettings.batchRendererGroupShaderStrippingMode != BatchRendererGroupStrippingMode.KeepAll) Log("UWAGA BatchRendererGroup Variants: " + EditorGraphicsSettings.batchRendererGroupShaderStrippingMode);
+    }
+    static void Android()
+    {
+        PlayerSettings.SetApplicationIdentifier(NamedBuildTarget.Android, "com.braxhorn.galeriaurp"); PlayerSettings.SetScriptingBackend(NamedBuildTarget.Android, ScriptingImplementation.IL2CPP); PlayerSettings.Android.targetArchitectures = AndroidArchitecture.ARM64; PlayerSettings.Android.minSdkVersion = AndroidSdkVersions.AndroidApiLevel26;
+        PlayerSettings.SetUseDefaultGraphicsAPIs(BuildTarget.Android, false); PlayerSettings.SetGraphicsAPIs(BuildTarget.Android, new[] { GraphicsDeviceType.Vulkan, GraphicsDeviceType.OpenGLES3 });
+        PlayerSettings.defaultInterfaceOrientation = UIOrientation.LandscapeLeft; PlayerSettings.SetMobileMTRendering(NamedBuildTarget.Android, true);
+        PlayerSettings.SetIl2CppCodeGeneration(NamedBuildTarget.Android, Il2CppCodeGeneration.OptimizeSpeed); PlayerSettings.SetIl2CppCompilerConfiguration(NamedBuildTarget.Android, Il2CppCompilerConfiguration.Release);
+        EditorUserBuildSettings.androidBuildSubtarget = MobileTextureSubtarget.ASTC; EditorUserBuildSettings.buildAppBundle = false; EditorUserBuildSettings.exportAsGoogleAndroidProject = false;
+    }
+    static void Shadery()
+    {
         foreach (string n in new[] { "Braxhorn/ChampionsPBR", "Braxhorn/CityStaticPBR", "Braxhorn/SufitLED", "Braxhorn/ObsadaG/Cialo", "Braxhorn/ObsadaG/Wlosy", "Braxhorn/ObsadaG/Rogowka" })
         {
             var s = Shader.Find(n); if (!s) throw new FileNotFoundException("brak shadera " + n); if (ShaderUtil.ShaderHasError(s)) throw new InvalidDataException("shader z błędem " + n + ": " + string.Join(" | ", ShaderUtil.GetShaderMessages(s).Take(5).Select(m => m.message + " @" + m.line)));
@@ -130,6 +149,7 @@ public static class BraxUrpBuild
 
         // Brax, kamera i sterowanie przyszły ze sceną, dokładnie jak w grze; tu tylko kamera dostaje ustawienia URP
         var g0 = Object.FindAnyObjectByType<BraxGymPlayer>(); if (!g0 || !g0.view || !g0.clips) throw new InvalidDataException("brak Braxa ze sterowaniem"); var kd = g0.view.GetUniversalAdditionalCameraData(); kd.renderPostProcessing = true; kd.renderShadows = true; kd.antialiasing = AntialiasingMode.None; g0.view.allowHDR = true; g0.view.allowMSAA = true; EditorUtility.SetDirty(kd);
+        g0.initialCameraYaw = 0f; g0.transform.rotation = Quaternion.Euler(0f, 180f, 0f); EditorUtility.SetDirty(g0);          // na starcie twarzą do galerii (stoi na północ od niej)
         var ludzie = scena.GetRootGameObjects().FirstOrDefault(g => g.name == "Ludzie"); if (ludzie) { var gl = ludzie.AddComponent<GaleriaLudzie>(); gl.gracz = g0.transform; gl.k = K; }
         if (!EditorSceneManager.SaveScene(scena, Wyjscie)) throw new IOException("scena niezapisana"); AssetDatabase.SaveAssets(); EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(Wyjscie, true) };
         Log("lampy " + lampy.Count + ", sondy " + sondy.Count + ", ludzie " + (ludzie ? ludzie.transform.childCount : 0) + ", obiekty " + Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include, FindObjectsSortMode.None).Length);
