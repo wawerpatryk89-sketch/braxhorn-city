@@ -61,12 +61,14 @@ public sealed class BraxPogodaMM : MonoBehaviour
 
     void Wejdz(Stan s)
     {
+        if (!BraxUstawieniaPC.Pogoda) s = Stan.Slonce;      // ustawienie gracza „Deszcz i wiatr: wyłączone”
         Teraz = s; float x = (float)los.NextDouble();
         koniec = NaProbe ? s switch { Stan.Slonce => 240f + 90f * x, Stan.Chmury => 45f, Stan.Deszcz => 80f + 50f * x, Stan.Burza => 100f + 50f * x, _ => 60f } : s switch { Stan.Slonce => 3600f + 3600f * x, Stan.Chmury => 180f, Stan.Deszcz => 240f + 300f * x, Stan.Burza => 240f + 240f * x, _ => 180f };
         if (s == Stan.Chmury) kat += 40f * (x - .5f); if (s == Stan.Burza) nastBlysk = 4f + 6f * x; Debug.Log("BRAX_POGODA " + s + " na " + koniec.ToString("0") + " s");
     }
     void Update()
     {
+        if (!BraxUstawieniaPC.Pogoda && Teraz != Stan.Slonce) Wejdz(Stan.Slonce);
         if (Input.GetKeyDown(KeyCode.F7)) Wejdz((Stan)(((int)Teraz + 1) % 5));
         if (Input.GetKeyDown(KeyCode.F9)) { float z = BraxChampionsNiebo.Zegar; float[] pory = { 300f, 1800f, 3380f, 3680f, 4200f }; float b = pory[0]; foreach (var p in pory) if (p > z + 5f) { b = p; break; } BraxChampionsNiebo.UstawZegar = b; }
         var g = BraxChampionsGry.Gracz; float dt = g && g.Wstrzymany ? 0f : Time.deltaTime;
