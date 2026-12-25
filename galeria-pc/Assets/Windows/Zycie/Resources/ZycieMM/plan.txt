@@ -1,0 +1,832 @@
+# PLAN DNIA MIASTA MISTRZÓW, zapisuje unity-tools/mistrzowie/windows/zycie/plan_dnia.py
+P|G_MEBLE|SOBCZAK MEBLE||Sobczak Meble w Galerii Głównej
+P|G_NOVA|MODA NOVA||Moda Nova w Galerii Głównej
+P|G_URBAN|URBAN STYLE||Urban Style w Galerii Głównej
+P|G_KROK|OBUWIE KROK||Obuwie Krok w Galerii Głównej
+P|G_AURA|PERFUMERIA AURA||Perfumeria Aura w Galerii Głównej
+P|G_TECHNO|TECHNO SPOT||Techno Spot w Galerii Głównej
+P|G_SLOWO|KSIĘGARNIA SŁOWO||Księgarnia Słowo w Galerii Głównej
+P|G_JUBILER|JUBILER SREBRO||Jubiler Srebro w Galerii Głównej
+P|G_APTEKA|APTEKA ZDROWIE||Apteka Zdrowie w Galerii Głównej
+P|G_OPTYK|OPTYK WIZJA||Optyk Wizja w Galerii Głównej
+P|G_BUTIK|BUTIK BRAXHORN||Butik Braxhorn w Galerii Głównej
+P|G_GSM|GSM CENTRUM||GSM Centrum w Galerii Głównej
+P|G_HOP|ZABAWKI HOP||Zabawki Hop w Galerii Głównej
+P|G_DOM|DOM I WNĘTRZA||Dom I Wnętrza w Galerii Głównej
+P|G_MOTO|MOTO I ROWERY||Moto I Rowery w Galerii Głównej
+P|G_CZAS|ZEGARKI CZAS||Zegarki Czas w Galerii Głównej
+P|G_TORBY|TORBY I WALIZKI||Torby I Walizki w Galerii Głównej
+P|G_KWIATY|KWIACIARNIA||Kwiaciarnia w Galerii Głównej
+P|G_RTV|ŚWIAT RTV||Świat RTV w Galerii Głównej
+P|G_LILA|DROGERIA LILA||Drogeria Lila w Galerii Głównej
+P|G_MARKET|BRAXHORN MARKET||Braxhorn Market w Galerii Głównej
+P|G_LOMBARD|LOMBARD GSM||Lombard GSM w Galerii Głównej
+P|G_PIZZA|PIZZA NAPOLI||Pizza Napoli w Galerii Głównej
+P|G_KEBAB|KEBAB GRILL||Kebab Grill w Galerii Głównej
+P|G_SUSHI|SUSHI ZEN||Sushi Zen w Galerii Głównej
+P|G_BURGER|BURGER BAR||Burger Bar w Galerii Głównej
+P|G_PIEROGI|PIEROGI U BABCI||Pierogi U Babci w Galerii Głównej
+P|G_THAI|THAI WOK||Thai Wok w Galerii Głównej
+P|G_SALATKI|SAŁATKI FRESH||Sałatki Fresh w Galerii Głównej
+P|G_DOLCE|CAFÉ DOLCE||Café Dolce w Galerii Głównej
+P|G_KINO|KINO||Kino w Galerii Głównej
+P|G_STYLE|SPORT STYLE||Sport Style w Galerii Głównej
+P|G_DENIM|DENIM 77||Denim 77 w Galerii Głównej
+P|G_KIDS|KIDS WORLD||Kids World w Galerii Głównej
+P|G_GAMES|GAMES ZONE||Games Zone w Galerii Głównej
+P|G_FOTO|FOTO STUDIO||Foto Studio w Galerii Głównej
+P|G_ELEG|ELEGANCJA||Elegancja w Galerii Głównej
+P|G_BUTY|BUTY MIEJSKIE||Buty Miejskie w Galerii Głównej
+P|G_NATURA|KOSMETYKI NATURA||Kosmetyki Natura w Galerii Głównej
+P|G_AUDIO|AUDIO HIFI||Audio HiFi w Galerii Głównej
+P|G_PAPIER|PAPIERNIA||Papiernia w Galerii Głównej
+P|G_ELECTRO|BRAXHORN ELECTRONICS||Braxhorn Electronics w Galerii Głównej
+P|G_PODROZE|BIURO PODRÓŻY||Biuro Podróży w Galerii Głównej
+P|G_PANORAMA|CAFÉ PANORAMA||Café Panorama w Galerii Głównej
+P|G_PLUS|TELEFONY PLUS||Telefony Plus w Galerii Głównej
+P|G_LODY|LODY GELATO||Lody Gelato w Galerii Głównej
+P|G_OUTDOOR|SPORT OUTDOOR||Sport Outdoor w Galerii Głównej
+P|G_FRYZJER|SALON FRYZJERSKI||Salon Fryzjerski w Galerii Głównej
+P|G_BIURO|BIURO CENTRUM||Biuro Centrum w Galerii Głównej
+P|G_ARENA|SPORT ARENA||Sport Arena w Galerii Głównej
+P|G_OCHRONA|OCHRONA||Ochrona w Galerii Głównej
+M|T04|dom|858 540 882 600|0|apartamentowiec T04
+M|T05|dom|1028 540 1052 600|0|apartamentowiec T05
+M|T06|dom|840 438 900 462|0|apartamentowiec T06
+M|T07|dom|1010 438 1070 462|0|apartamentowiec T07
+M|P1|dom|MIASTO MISTRZÓW | DOM PÓŁNOC 01|0|Osiedle Północ, dom 1
+M|P2|dom|MIASTO MISTRZÓW | DOM PÓŁNOC 02|0|Osiedle Północ, dom 2
+M|P3|dom|MIASTO MISTRZÓW | DOM PÓŁNOC 03|0|Osiedle Północ, dom 3
+M|P4|dom|MIASTO MISTRZÓW | DOM PÓŁNOC 04|0|Osiedle Północ, dom 4
+M|P5|dom|MIASTO MISTRZÓW | DOM PÓŁNOC 05|0|Osiedle Północ, dom 5
+M|WILLA|dom|MIASTO MISTRZÓW | WILLA X1130 V03|0|willa Patryka i Moniki przy X1130
+M|RANCZO_DOM|dom|MIASTO MISTRZÓW | DOM RODZINY WAWERÓW|0|dom Wawerów na wzgórzu
+M|RANCZO|ulica|264 1082 336 1132|0|ranczo Wawerów
+M|BYKI|byki|BraxChampionsPokazWawer|0|trybuny przy oborze Wawerów
+M|BIURO|wnetrze|799 -117 813 -101|0|biuro nieruchomości Moniki
+M|BIURO_T12|wnetrze|590 453 606 471|0|biuro nieruchomości w T12
+M|HOTEL|wnetrze|1008 690 1052 730|0|Hotel Sobczak
+M|SILOWNIA|wnetrze|990 364 1070 397|1|Centrum Fitness
+M|AKADEMIA|wnetrze|219 25 251 50|1|Akademia MMA
+M|BOKS|wnetrze|1068 746 1104 784|1|Sala Bokserska
+M|ARENA2|wnetrze|214 457 274 500|1|Arena 2
+M|ARENA1|wnetrze|545 735 655 850|1|Champion Arena
+M|PULS|wnetrze|702 117 738 141|0|dyskoteka PULS
+M|PULS_BAR|wnetrze|692 107 748 150|0|bar w PULS
+M|PRZED_PULS|ulica|707 90 733 103|0|przed dyskoteką PULS
+M|KASYNO|wnetrze|460 440 530 490|0|kasyno
+M|SALON|wnetrze|1054 270 1100 300|0|salon Braxhorn Auto Premium
+M|MARINA|wnetrze|838 -117 886 -94|0|restauracja Marina
+M|KOMISARIAT|wnetrze|300 400 372 452|0|komisariat
+M|PRZED_KOMISARIAT|ulica|376 418 398 432|0|przed komisariatem
+M|SZPITAL|wnetrze|222 552 350 600|0|szpital
+M|GALERIA|wnetrze|870 130 1010 220|0|Galeria Główna
+M|BANK|wnetrze|845 780 925 850|0|bank
+M|DWORZEC|wnetrze|205 120 265 150|0|dworzec
+M|STACJA|ulica|258 350 292 374|0|stacja paliw
+M|RYNEK|ulica|912 258 1010 312|0|plac przed galerią
+M|PARK|ulica|152 277 318 311|0|Park Centralny
+M|LAS|ulica|200 208 300 270|0|las przy dworcu
+M|POLANA|ulica|309 231 327 249|0|polana w lesie
+M|MOST|ulica|28 181 46 193|0|pod wiaduktem
+M|DACH|dach|0 0 1200 1000|0|dach
+M|PROMENADA_Z|ulica|90 -145 420 -127|1|promenada zachodnia
+M|PROMENADA_S|ulica|420 -145 720 -127|1|promenada
+M|PROMENADA_W|ulica|720 -145 1080 -127|1|promenada przy porcie
+M|KAWIARNIA|ulica|133 -127 147 -120|1|kawiarnia przy promenadzie
+M|LODY|ulica|208 -127 222 -120|1|lodziarnia
+M|PIZZA|ulica|283 -127 372 -120|1|pizzeria przy promenadzie
+M|BURGER|ulica|433 -127 522 -120|1|burgery przy promenadzie
+M|BAR|ulica|683 -127 784 -120|1|bar przy promenadzie
+M|KEBAB|ulica|858 -127 872 -120|1|kebab przy promenadzie
+M|PLAZA|piasek|470 -214 585 -178|1|plaża
+M|PLAZA2|piasek|345 -216 460 -199|1|plaża przy wieży ratownika
+M|MORZE|woda|480 -247 600 -237|1|morze
+M|SIATKA|piasek|531 -211 551 -201|1|boisko do siatkówki
+M|DJ_PLAZA|piasek|611 -206 634 -194|1|scena Sunset na plaży
+M|PORT|ulica|815 -145 1000 -128|0|port
+M|TOR|ulica|-150 940 -34 1000|0|tor kładów
+M|REJS|ulica|1090 -168 1108 -150|0|wycieczkowiec AURELIA
+M|JACHT|morze|0 0 1 1|1|jacht
+M|MOTOROWKA|morze|0 0 1 1|1|motorówka
+M|TRASA|auto|0 0 1 1|0|w trasie
+O|nyxa|Nyxa|nyxa1|nyxa2|nyxa3|1.800|k1|0.940|pewna|zawodnik|T05|roadster_bx10009|ChodK3|Mieszka z Braxem. Trenuje codziennie, lubi promenadę i Marinę.|
+D|6 T05 dom;7.5 SILOWNIA trening;10 T05 dom;11 GALERIA zakupy;13 MARINA je;15 PROMENADA_S spacer;17 AKADEMIA worek;19.5 T05 dom;21 PROMENADA_W spacer;23 T05 spi
+D|6 T05 dom;7 PROMENADA_Z biega;9 KAWIARNIA kawa;10.5 AKADEMIA sparing;13 PLAZA opala;15 MORZE plywa;16 PLAZA opala;18 T05 dom;19.5 RYNEK rozmawia;21.5 T05 spi
+D|6 T05 dom;8 PARK biega;10 SILOWNIA trening;12.5 SALON oglada;14 BURGER je;16 BOKS worek;18.5 T05 dom;20 MARINA je;22 PULS tanczy;24.5 T05 spi
+O|krov|Krov|krov2|krov1|krow3|1.920|m1|0.800|twardy|zawodnik|T07|hypergt_bx10018|ChodTwardy|Lew. Nie gada dużo, nie lubi przegrywać.|
+D|6 T07 dom;8 AKADEMIA worek;10.5 T07 dom;12 KASYNO automaty;14.5 MARINA je;16.5 AKADEMIA sparing;19 T07 dom;21 KASYNO automaty;24 T07 spi
+D|6 T07 dom;9 PLAZA opala;11 MORZE plywa;12 PLAZA opala;14 BAR je;16 SILOWNIA trening;19 T07 dom;22 PULS_BAR piwo;25 T07 spi
+D|6 T07 dom;7.5 SILOWNIA trening;10 SALON oglada;12 GALERIA zakupy;14 BOKS sparing;17 PARK spacer;19 T07 dom;21.5 T07 spi
+O|vexa|Vexa|vexa|vexa1|vexa1|1.760|k1|1.020|szybka|zawodnik|T04|s2_spider_bx10008|ChodK4|Tygrysica. Najszybsze nogi w lidze.|
+D|6 T04 dom;7 PARK biega;9 AKADEMIA sparing;11.5 T04 dom;13 GALERIA zakupy;15 PLAZA opala;17 SILOWNIA trening;19.5 T04 dom;22 PULS tanczy;25 T04 spi
+D|6 T04 dom;8 BOKS worek;10.5 KAWIARNIA kawa;12 PROMENADA_Z spacer;14 PLAZA2 opala;15.5 MORZE plywa;17 T04 dom;18.5 AKADEMIA worek;21 T04 spi
+D|6 T04 dom;7 PROMENADA_S biega;9 SILOWNIA trening;12 RYNEK rozmawia;14 PIZZA je;16 BOKS sparing;18.5 T04 dom;20 PROMENADA_W spacer;22 T04 spi
+O|danny|Danny||danny|danny|1.840|m2|0.970|spokojny|zawodnik|P1|graphite_bx10014|Chod1|Pięściarz. Spokojny, trenuje najwięcej z całej ligi.|
+D|6 P1 dom;8 BOKS worek;11 P1 dom;13 PLAZA2 opala;15 PROMENADA_Z spacer;17 BOKS sparing;19.5 P1 spi
+D|6 P1 dom;7.5 PROMENADA_Z biega;9.5 SILOWNIA trening;12 P1 dom;14.5 SIATKA siatka;16.5 BURGER je;18 AKADEMIA worek;20.5 P1 spi
+D|6 P1 dom;9 AKADEMIA sparing;12 PLAZA opala;14 MORZE plywa;15.5 DJ_PLAZA tanczy;17.5 SILOWNIA trening;20 P1 spi
+O|nina|Nina|nina1|nina1||1.700|k1|1.080|cicha|zawodnik|T06||ChodK1|Sztuki walki od dziecka. Wstaje pierwsza, ćwiczy w parku.|
+D|6 T06 dom;7 PARK trening;9 AKADEMIA trening;12 T06 dom;14 LODY je;16 AKADEMIA sparing;18.5 PARK spacer;20 T06 spi
+D|6 T06 dom;6.5 PLAZA trening;9 SILOWNIA trening;11.5 GALERIA zakupy;14 KAWIARNIA kawa;16.5 BOKS worek;19 T06 spi
+D|6 T06 dom;7 LAS trening;9.5 BOKS sparing;12.5 MARINA je;15 PROMENADA_S spacer;17 AKADEMIA worek;19.5 T06 spi
+O|bokser|Bokser||boxer_3d_model|boxer_3d_model|1.800|m2|1.050|pyszny|zawodnik|P2||Chod2|Młody, pewny siebie. Mówi, że wszystkich położy w pierwszej rundzie.|
+D|6 P2 dom;9 BOKS worek;12 P2 dom;14 PROMENADA_S spacer;16 BOKS sparing;19 P2 spi
+D|6 P2 dom;8 SILOWNIA trening;11 PLAZA opala;13 PLAZA rozmawia;15.5 BOKS worek;18 BAR piwo;21 P2 spi
+D|6 P2 dom;9 AKADEMIA worek;12 DJ_PLAZA tanczy;14 PLAZA2 opala;17 SILOWNIA trening;20 P2 spi
+O|pitbull|Pitbull||pitbul|pitbul|1.860|m1|0.860|agresywny|zawodnik|P3||ChodCiezki|Rzuca się od pierwszego gongu. Łatwo go sprowokować.|
+D|6 P3 dom;8.5 SILOWNIA trening;11 P3 dom;13 AKADEMIA sparing;16 PLAZA opala;18 AKADEMIA worek;20.5 P3 spi
+D|6 P3 dom;8 BOKS sparing;11 PROMENADA_W spacer;13 KEBAB je;15 SILOWNIA trening;18 P3 spi
+D|6 P3 dom;7 PLAZA biega;9 AKADEMIA worek;12 PLAZA2 opala;14.5 BOKS worek;17 PROMENADA_Z spacer;19.5 P3 spi
+O|goryl|Goryl||gorilla_3d_model|gorilla_3d_model|1.950|m1|0.720|silny|zawodnik|P4||ChodCiezki|Najsilniejszy w lidze. Wolny, ale jeden cios wystarcza.|
+D|6 P4 dom;9 SILOWNIA trening;12.5 P4 dom;15 SILOWNIA trening;18 BOKS sparing;20.5 P4 spi
+D|6 P4 dom;8 AKADEMIA worek;11 PLAZA opala;14 BURGER je;16 SILOWNIA trening;19 P4 spi
+D|6 P4 dom;10 BOKS worek;13 PROMENADA_S spacer;15 AKADEMIA sparing;18 PLAZA opala;20 P4 spi
+O|bulldog|Bulldog||buldog|buldog|1.740|m1|0.900|uparty|zawodnik|P5||ChodCiezki|Nie da się go cofnąć. Zawsze idzie do przodu.|
+D|6 P5 dom;8 AKADEMIA worek;11 PLAZA2 opala;13.5 KEBAB je;15.5 BOKS worek;18 AKADEMIA sparing;20.5 P5 spi
+D|6 P5 dom;9 BOKS worek;12 P5 dom;14 SILOWNIA trening;17 PROMENADA_W spacer;19 P5 spi
+D|6 P5 dom;7.5 SILOWNIA trening;10.5 AKADEMIA sparing;13 PLAZA opala;15 BAR piwo;17.5 BOKS worek;20 P5 spi
+O|gruby|Gruby|zadymiarz_021fef69|||1.900|m1|0.780|chamski|zadymiarz|T06||ChodCiezki|Najgłośniejszy na mieście. Szanuje tylko tego, kto go położy.|bojka
+D|6 T06 spi;10 KEBAB je;12 RYNEK zaczepia;14.5 PARK zaczepia;17 STACJA stoi;19 PROMENADA_S zaczepia;22 PRZED_PULS zaczepia;25 T06 spi
+D|6 T06 spi;11 BURGER je;13 PROMENADA_Z zaczepia;15.5 DWORZEC stoi;18 PARK piwo;20.5 RYNEK zaczepia;23 PULS_BAR piwo;26 T06 spi
+D|6 T06 spi;9.5 STACJA stoi;11.5 LAS zaczepia;14 KEBAB je;16 PORT zaczepia;18.5 POLANA piwo;22 PRZED_PULS zaczepia;24.5 T06 spi
+O|lolo|Lolo|zadymiarz_163dca80|||1.800|m2|1.020|cwany|zadymiarz|T07||ChodLuz|Cwaniak. Pogadaj z nim przez dwa dni, to uwierzy, że jesteś w porządku.|rozmowa
+D|6 T07 spi;10 DWORZEC zaczepia;12.5 GALERIA zakupy;15 RYNEK zaczepia;17.5 PARK zaczepia;20 PIZZA je;22 PRZED_PULS zaczepia;24 PULS_BAR piwo;26 T07 spi
+D|6 T07 spi;9.5 STACJA stoi;11.5 PROMENADA_S zaczepia;14 BAR piwo;16.5 DWORZEC zaczepia;19 POLANA piwo;21.5 PRZED_PULS zaczepia;24.5 T07 spi
+D|6 T07 spi;11 KAWIARNIA kawa;13 PARK zaczepia;15.5 KASYNO automaty;18.5 RYNEK zaczepia;21 T07 dom;23 PRZED_PULS zaczepia;25.5 T07 spi
+O|skala|Skała|zadymiarz_22d44040|||1.880|m1|0.840|twardy|zadymiarz|T04||ChodTwardy|Chodzi na siłownię. Pójdzie za tobą, gdy wygrasz sparing albo walkę w lidze.|sparing
+D|6 T04 dom;8 SILOWNIA trening;10.5 RYNEK stoi;13 BURGER je;15 PROMENADA_W zaczepia;17.5 BOKS worek;20 T04 dom;22 PRZED_PULS stoi;25 T04 spi
+D|6 T04 dom;9 AKADEMIA worek;11.5 PARK zaczepia;14 KEBAB je;16 MOST zaczepia;18.5 POLANA rozmawia;21 PROMENADA_S spacer;21.5 PULS_BAR piwo;24.5 T04 spi
+D|6 T04 dom;8.5 BOKS worek;11 STACJA stoi;13 PROMENADA_Z zaczepia;16 SILOWNIA trening;19 RYNEK zaczepia;21.5 T04 spi
+O|kark|Kark|zadymiarz_3bdfa236|||1.820|m2|0.880|agresywny|zadymiarz|T06||ChodCiezki|Pierwszy do bicia. Wygraj z nim, to stanie po twojej stronie.|bojka
+D|6 T06 dom;7.5 SILOWNIA trening;10 STACJA stoi;12 PORT zaczepia;14.5 BAR piwo;17 PARK zaczepia;19.5 T06 dom;22 PRZED_PULS zaczepia;25 T06 spi
+D|6 T06 dom;9 PROMENADA_W zaczepia;11.5 SILOWNIA trening;14 PIZZA je;16 RYNEK zaczepia;18.5 DWORZEC zaczepia;21 T06 spi
+D|6 T06 dom;8 PARK biega;10 RYNEK zaczepia;12.5 KEBAB je;14.5 LAS zaczepia;17 SILOWNIA trening;19.5 PROMENADA_S zaczepia;22 PULS_BAR piwo;25 T06 spi
+O|dres|Dres|postac_b17fe102|||1.840|m2|0.930|chamski|zadymiarz|P5||ChodLuz|Zawsze ma problem. Zawsze ktoś mu coś zrobił.|bojka
+D|6 P5 spi;10.5 STACJA piwo;13 DWORZEC zaczepia;15.5 PARK zaczepia;18 KEBAB je;20 PROMENADA_Z zaczepia;22.5 PRZED_PULS zaczepia;25 P5 spi
+D|6 P5 spi;11 RYNEK zaczepia;13.5 BURGER je;15.5 PROMENADA_S zaczepia;18 MOST piwo;21 P5 spi
+D|6 P5 spi;10 PARK piwo;12.5 PORT zaczepia;15 KASYNO automaty;17.5 DWORZEC zaczepia;20 POLANA piwo;23 PRZED_PULS zaczepia;25 P5 spi
+O|kaptur|Kaptur|postac_b672a641|||1.790|m2|0.960|cichy|zadymiarz|T07||ChodLuz|Mało mówi, dużo widzi. Trzeba z nim pogadać dwa razy w różne dni.|rozmowa
+D|6 T07 dom;9 PARK biega;11 AKADEMIA worek;13.5 T07 dom;16 MOST stoi;18.5 DWORZEC stoi;21 PRZED_PULS stoi;24 T07 spi
+D|6 T07 dom;8.5 LAS biega;11 KAWIARNIA kawa;13 AKADEMIA sparing;16 RYNEK stoi;18.5 PROMENADA_Z zaczepia;21 T07 spi
+D|6 T07 dom;10 GALERIA zakupy;12.5 PIZZA je;15 POLANA stoi;17.5 AKADEMIA worek;20 PARK zaczepia;23 PULS_BAR piwo;25 T07 spi
+O|bywalec|Bywalec|bywalec_baru_ec697965|||1.810|m1|0.950|pijany|zadymiarz|P3||ChodLuz|Siedzi w barze przy promenadzie. Postaw mu piwo.|piwo
+D|6 P3 spi;11 BAR piwo;14 PROMENADA_W pijany;16 KASYNO automaty;19 PROMENADA_S spacer;21.5 PULS_BAR piwo;23 PRZED_PULS pijany;25.5 P3 spi
+D|6 P3 spi;12 KEBAB je;14 BAR piwo;17.5 PORT pijany;20 P3 dom;22 PULS_BAR piwo;25 P3 spi
+D|6 P3 spi;10.5 KAWIARNIA kawa;12.5 KASYNO automaty;15.5 BAR piwo;19 PROMENADA_S pijany;22 PRZED_PULS pijany;24.5 P3 spi
+O|bosman|Bosman|postac_2ec8cc09|||1.830|m1|0.820|twardy|zadymiarz|P4||ChodStarszy|Stary portowiec. Patrzy, czy umiesz się bić uczciwie.|sparing
+D|6 P4 dom;8 PORT stoi;11 BAR piwo;13.5 PORT zaczepia;16 STACJA stoi;18 P4 dom;21.5 PULS_BAR piwo;24.5 P4 spi
+D|6 P4 dom;7 PORT stoi;10 MARINA je;12.5 PROMENADA_W zaczepia;15 LAS stoi;17.5 BAR piwo;20 P4 spi
+D|6 P4 dom;9 DWORZEC stoi;11.5 PORT stoi;14 KEBAB je;16 PROMENADA_W zaczepia;19 MOST rozmawia;21.5 P4 spi
+O|patryk|Patryk|patryk|||1.800|m2|1.000|wesoły|szef|WILLA|grancoupe_bx10019|Chod1|Prowadzi salon Braxhorn Auto Premium. Mieszka z Moniką.|
+D|6 WILLA dom;8 KAWIARNIA kawa;9.5 SALON praca_sprzedaz;13 MARINA je;14.5 SALON praca_sprzedaz;18 SILOWNIA trening;20 WILLA dom;22 PULS rozmawia;25 WILLA spi
+D|6 WILLA dom;9 SALON praca_sprzedaz;12.5 BURGER je;14 SALON praca_sprzedaz;17 MOTOROWKA motorowka;19 WILLA dom;21 KASYNO stol;24 WILLA spi
+D|6 WILLA dom;9 SALON praca_sprzedaz;12 RYNEK rozmawia;13.5 SALON praca_sprzedaz;16.5 PROMENADA_W spacer;19 MARINA je;21.5 WILLA spi
+O|monika|Monika|monika|||1.680|k1|1.050|wesoła|szef|WILLA|r9_bx10021|ChodK1|Prowadzi biuro nieruchomości w porcie. To dla niej lata samolot.|
+D|6 WILLA dom;9 BIURO praca_lada;13 MARINA je;14.5 BIURO praca_lada;17.5 PROMENADA_S spacer;19.5 WILLA dom;22.5 WILLA spi
+D|6 WILLA dom;7.5 SILOWNIA trening;9.5 BIURO praca_lada;13.5 GALERIA zakupy;15.5 BIURO praca_lada;18 WILLA dom;22 PULS tanczy;25 WILLA spi
+D|6 WILLA dom;9 BIURO praca_lada;12.5 KAWIARNIA rozmawia;14 BIURO praca_lada;17 LODY je;19 MARINA je;21.5 WILLA spi
+O|aneta|Aneta|aneta|||1.720|k1|0.980|konkretna|obsluga|T06||ChodK2|Recepcja w Centrum Fitness. Mieszka z Gitarą.|
+D|6 T06 dom;8 SILOWNIA praca_lada;12 PIZZA je;13.5 SILOWNIA praca_lada;17 GALERIA zakupy;19 T06 dom;22 PULS tanczy;25 T06 spi
+D|6 T06 dom;9 SILOWNIA praca_lada;13 RYNEK rozmawia;14 SILOWNIA praca_lada;18 PARK spacer;20 T06 spi
+D|6 T06 dom;8 SILOWNIA praca_lada;12.5 PROMENADA_Z spacer;14 SILOWNIA praca_lada;16 T06 dom;19 MARINA je;22 PULS_BAR rozmawia;24.5 T06 spi
+O|gitara|Gitara|gitara|||1.860|m1|0.900|luzak|szef|T06|titan_bx10015|ChodLuz|Prowadzi dyskotekę PULS. Mieszka z Anetą.|
+D|6 T06 spi;11 BAR piwo;13 PULS_BAR praca_lada;15 PROMENADA_W spacer;17 SILOWNIA trening;19 T06 dom;21.5 PRZED_PULS stoi;23 PULS_BAR praca_lada;28 T06 spi
+D|6 T06 spi;11 KEBAB je;13 PARK rozmawia;15 PULS_BAR praca_lada;17.5 T06 dom;21.5 PULS_BAR praca_lada;25 PRZED_PULS stoi;26.5 PULS_BAR rozmawia;28.5 T06 spi
+D|6 T06 spi;10.5 STACJA stoi;12.5 BURGER je;15 MOTOROWKA motorowka;17 T06 dom;19 MARINA je;21.5 PRZED_PULS rozmawia;22.5 PULS praca_lada;27.5 T06 spi
+O|ewa|Ewa|ewa|||1.700|k1|1.020|elegancka|szef|RANCZO_DOM|l8_bx10011|ChodVip|Rano biuro nieruchomości w T12, potem ranczo z Wiechem i Martyną.|
+D|6 RANCZO stoi;9 BIURO_T12 praca_lada;13 MARINA je;14.5 RANCZO oglada;17 RANCZO rozmawia;19 RANCZO_DOM dom;20 BAR piwo;22.5 RANCZO_DOM spi
+D|6 RANCZO_DOM dom;8.5 BIURO_T12 praca_lada;12.5 GALERIA zakupy;15 RANCZO zalatwia;18 RANCZO spacer;20 RANCZO_DOM dom;20.75 PROMENADA_S spacer;21.75 RANCZO_DOM spi
+D|6 RANCZO spacer;9 BIURO_T12 praca_lada;12 KAWIARNIA kawa;14 RANCZO zalatwia;17.5 RANCZO rozmawia;20 KASYNO stol;23 RANCZO_DOM spi
+O|wiechu|Wiechu|wiechu|||1.760|m1|1.040|gaduła|szef|RANCZO_DOM||ChodStarszy|Prowadzi ranczo z Ewą i Martyną. Codziennie o 17:00 pokazują byki.|
+D|6 RANCZO zalatwia;9 RANCZO kurier;12 RANCZO telefon;13.5 STACJA rozmawia;15.5 RANCZO kurier;17 RANCZO rozmawia;20 RANCZO_DOM dom;22 RANCZO_DOM spi
+D|6 RANCZO kurier;10 RYNEK rozmawia;12.5 STACJA stoi;14 BURGER je;16 RANCZO zalatwia;19 RANCZO piwo;21 RANCZO_DOM spi
+D|6 RANCZO spacer;8 RANCZO kurier;11.5 BANK zalatwia;14 RANCZO oglada;17.5 RANCZO rozmawia;19 BAR piwo;21.5 RANCZO_DOM spi
+O|martyna|Martyna|martyna|||1.690|k1|1.060|wesoła|szef|RANCZO_DOM||ChodK3|Prowadzi ranczo z Ewą i Wiechem. O 17:00 jest pokaz byków.|
+D|6 RANCZO_DOM dom;7.5 RANCZO spacer;10 PARK rozmawia;12.5 GALERIA zakupy;16.5 RANCZO oglada;17 RANCZO rozmawia;20 RANCZO_DOM dom;22 PULS tanczy;25.5 RANCZO_DOM spi
+D|6 RANCZO oglada;9 RANCZO zalatwia;12 LODY je;14 RANCZO kurier;18 RANCZO rozmawia;20 RANCZO_DOM spi
+D|6 RANCZO spacer;8 SILOWNIA trening;10.5 RYNEK rozmawia;14 RANCZO zalatwia;17.5 RANCZO rozmawia;20 RANCZO_DOM dom;22.5 PULS tanczy;25 RANCZO_DOM spi
+O|kamil|Kamil|kamil|||1.820|m1|1.000|spokojny|obsluga|P1|metalik_bx10010|Chod2|Prowadzi stację paliw z myjnią.|
+D|6 P1 dom;7.5 STACJA praca_sprzedaz;12 BURGER je;13 STACJA praca_sprzedaz;16 SILOWNIA trening;18.5 P1 dom;20 KASYNO automaty;23 P1 spi
+D|6 P1 dom;9 STACJA praca_sprzedaz;13 KEBAB je;14 STACJA praca_sprzedaz;17.5 BAR piwo;20 P1 dom;22 PULS tanczy;25 P1 spi
+D|6 P1 dom;7 STACJA praca_sprzedaz;11.5 PARK rozmawia;12.5 STACJA praca_sprzedaz;15 MOTOROWKA motorowka;17 GALERIA zakupy;19 P1 dom;22 PULS_BAR piwo;25 P1 spi
+O|mateusz|Mateusz|mateusz|||1.800|m2|1.030|cwany|zadymiarz|P4|storm_bx10016|ChodMlody|Więcej gada, niż bije. Mieszka z Kilerem. Pogadaj z nim dziś i innego dnia.|rozmowa
+D|6 P4 dom;8 SILOWNIA trening;10.5 KAWIARNIA kawa;12.5 RYNEK zaczepia;15 PORT zaczepia;17 PROMENADA_S zaczepia;19 BAR piwo;22 PRZED_PULS zaczepia;25 P4 spi
+D|6 P4 dom;9.5 STACJA zaczepia;11.5 PARK zaczepia;13.5 KEBAB je;15.5 DWORZEC zaczepia;18 P4 dom;20.5 KASYNO automaty;24 P4 spi
+D|6 P4 dom;7.5 PROMENADA_Z biega;9.5 P4 dom;12 GALERIA zakupy;14 BAR piwo;16 MOST rozmawia;19 PROMENADA_W zaczepia;21.5 P4 spi
+O|kiler|Kiler|kiler|||1.830|m1|0.880|agresywny|zadymiarz|P4||ChodTwardy|Najlepszy na ustawkach. Pójdzie tylko za kimś, kto jedną już wygrał.|ustawka
+D|6 P4 dom;8 SILOWNIA trening;11 STACJA zaczepia;13.5 BURGER je;15.5 AKADEMIA worek;18 PROMENADA_S zaczepia;20.5 P4 dom;22 PRZED_PULS zaczepia;25 P4 spi
+D|6 P4 dom;9 AKADEMIA worek;12 RYNEK zaczepia;14 KEBAB je;16.5 POLANA rozmawia;19 BAR piwo;21 PRZED_PULS stoi;24 P4 spi
+D|6 P4 dom;7 PARK biega;9 BOKS worek;12 PIZZA je;14.5 PORT zaczepia;17 MOST zaczepia;19.5 P4 dom;21.5 PULS_BAR piwo;25 P4 spi
+O|komendant|Komendant Rak|ms_police_male_04|||1.800|m1|0.870|surowy|policja|P1||ChodStraz||
+D|6 P1 dom;8 KOMISARIAT praca_biuro;12 KAWIARNIA kawa;13 KOMISARIAT praca_biuro;16 GALERIA zakupy;18 P1 dom;21.5 P1 spi
+D|6 P1 dom;9.5 KOMISARIAT praca_biuro;13.5 BURGER je;14.5 KOMISARIAT praca_biuro;17.5 PARK spacer;19.5 P1 spi
+D|6 P1 dom;7.5 KOMISARIAT praca_biuro;11 RYNEK rozmawia;12 KOMISARIAT praca_biuro;14.5 MARINA je;16.5 P1 dom;21.5 P1 spi
+O|dzielnicowy|Dzielnicowy Zięba|ms_police_male_01|||1.790|m2|0.980|spokojny|policja|T06||ChodStraz||
+D|6 T06 dom;9 RYNEK patrol;13 KOMISARIAT praca_biuro;14 RYNEK patrol;17 PARK patrol;19 T06 spi
+D|6 T06 dom;10.5 RYNEK patrol;14.5 PIZZA je;15.5 RYNEK patrol;18.5 PROMENADA_S patrol;20.5 T06 spi
+D|6 T06 dom;8.5 RYNEK patrol;12 KEBAB je;13 RYNEK patrol;15.5 DWORZEC patrol;17.5 T06 dom;21.5 T06 spi
+O|posterunkowy|Posterunkowy Lis|ms_police_male_07|||1.810|m2|1.020|surowy|policja|T07||ChodStraz||
+D|6 T07 dom;7 KOMISARIAT praca_lada;11 PRZED_KOMISARIAT telefon;12 KOMISARIAT praca_lada;15 PROMENADA_Z patrol;17 T07 dom;21.5 T07 spi
+D|6 T07 dom;8.5 KOMISARIAT praca_lada;12.5 STACJA stoi;13.5 KOMISARIAT praca_lada;16.5 SILOWNIA oglada;18.5 T07 spi
+D|6 T07 dom;6.5 KOMISARIAT praca_lada;10 LODY je;11 KOMISARIAT praca_lada;13.5 PRZED_KOMISARIAT patrol;15.5 T07 dom;21.5 T07 spi
+O|ordynator|Doktor Wolski|lekarz_34571d97|||1.790|m1|0.960|spokojny|obsluga|P2|k88_bx10024|ChodPan||
+D|6 P2 dom;7.5 SZPITAL praca_lekarz;11.5 SZPITAL kawa;12.5 SZPITAL praca_lekarz;15.5 MARINA je;17.5 P2 dom;20.25 PROMENADA_Z spacer;22 P2 spi
+D|6 P2 dom;9 SZPITAL praca_lekarz;13 SZPITAL rozmawia;14 SZPITAL praca_lekarz;17 SALON oglada;19 P2 dom;22 PULS_BAR piwo;24.5 P2 spi
+D|6 P2 dom;7 SZPITAL praca_lekarz;10.5 SZPITAL telefon;11.5 SZPITAL praca_lekarz;14 PROMENADA_W spacer;16 P2 dom;21.5 P2 spi
+O|chirurg|Doktor Sowa|lekarka_45b3c59b|||1.700|k1|0.960|konkretna|obsluga|T05||ChodK2||
+D|6 T05 dom;8 SZPITAL praca_lekarz;12.5 SZPITAL je;13.5 SZPITAL praca_lekarz;17 PARK spacer;19 T05 spi
+D|6 T05 dom;9.5 SZPITAL praca_lekarz;14 SZPITAL kawa;15 SZPITAL praca_lekarz;18.5 GALERIA zakupy;20.5 T05 dom;21.25 BAR piwo;22.5 T05 spi
+D|6 T05 dom;7.5 SZPITAL praca_lekarz;11.5 SZPITAL rozmawia;12.5 SZPITAL praca_lekarz;15.5 KAWIARNIA kawa;17.5 T05 dom;19.75 PROMENADA_S spacer;21.75 T05 spi
+O|siostra1|Pielęgniarka Ola|pielegniarka_d4ee82c3|||1.680|k1|1.070|ciepła|obsluga|T04||ChodK1||
+D|6 T04 dom;7 SZPITAL praca_lekarz;11 SZPITAL kawa;12 SZPITAL praca_lekarz;15 LODY je;17 T04 dom;21.5 T04 spi
+D|6 T04 dom;8.5 SZPITAL praca_lekarz;12.5 SZPITAL telefon;13.5 SZPITAL praca_lekarz;16.5 PROMENADA_S spacer;18.5 T04 spi
+D|6 T04 dom;6.5 SZPITAL praca_lekarz;10 SZPITAL je;11 SZPITAL praca_lekarz;13.5 GALERIA zakupy;15.5 T04 dom;20 PROMENADA_W spacer;22 T04 spi
+O|siostra2|Pielęgniarka Iza|pielegniarka_f68b3eae|||1.670|k1|1.030|ciepła|obsluga|T06||ChodK3||
+D|6 T06 dom;9 SZPITAL praca_lada;13.5 SZPITAL rozmawia;14.5 SZPITAL praca_lada;18 PARK spacer;20 T06 dom;20.75 BAR piwo;22.5 T06 spi
+D|6 T06 dom;10.5 SZPITAL praca_lada;15 SZPITAL je;16 SZPITAL praca_lada;19.5 PIZZA je;21.5 T06 spi
+D|6 T06 dom;8.5 SZPITAL praca_lada;12.5 SZPITAL kawa;13.5 SZPITAL praca_lada;16.5 PROMENADA_Z spacer;18.5 T06 spi
+O|ratmed|Ratownik Michał|ms_medical_male_03|||1.800|m2|1.000|konkretny|obsluga|P3||Chod1||
+D|6 P3 dom;6.5 SZPITAL stoi;11 STACJA stoi;12 SZPITAL stoi;16 BURGER je;18 P3 dom;21.5 P3 spi
+D|6 P3 dom;8 SZPITAL stoi;13 KEBAB je;14 SZPITAL stoi;17.5 SILOWNIA oglada;19.5 P3 dom;20.25 PROMENADA_W spacer;22 P3 spi
+D|6 SZPITAL stoi;10 SZPITAL rozmawia;11 SZPITAL stoi;14.5 BAR piwo;16.5 P3 dom;22 PULS tanczy;25 P3 spi
+O|ochrona1|Bramkarz Dawid|bramkarz_1c96d333|||1.900|m1|0.830|surowy|ochrona|P5||ChodStraz||
+D|6 P5 dom;21.5 PRZED_PULS praca_ochrona;25 PULS_BAR stoi;26 PRZED_PULS praca_ochrona;31 P5 spi
+D|6 P5 dom;23 PRZED_PULS praca_ochrona;27 PULS_BAR rozmawia;28 PRZED_PULS praca_ochrona;32.5 P5 spi
+D|6 P5 dom;21 PRZED_PULS praca_ochrona;24 PULS_BAR telefon;25 PRZED_PULS praca_ochrona;29.5 P5 spi
+O|ochrona2|Ochroniarz Bogdan|ochroniarz_56f0f236|||1.860|m1|0.860|surowy|ochrona|P4||ChodStraz||
+D|6 P4 dom;9 ARENA2 praca_ochrona;13 ARENA2 telefon;14 ARENA2 praca_ochrona;17 BAR piwo;19 P4 spi
+D|6 P4 dom;10.5 ARENA2 praca_ochrona;14.5 ARENA2 kawa;15.5 ARENA2 praca_ochrona;18.5 GALERIA zakupy;20.5 P4 spi
+D|6 P4 dom;8.5 ARENA2 praca_ochrona;12 ARENA2 rozmawia;13 ARENA2 praca_ochrona;15.5 PARK spacer;17.5 P4 dom;21.5 P4 spi
+O|ochrona3|Ochroniarz Zenon|ochroniarz_banku_5cc1e1e1|||1.840|m2|0.850|surowy|ochrona|T07||ChodStraz||
+D|6 T07 dom;8 BANK praca_ochrona;12 RYNEK stoi;13 BANK praca_ochrona;16 KASYNO automaty;18 T07 dom;21.5 T07 spi
+D|6 T07 dom;9.5 BANK praca_ochrona;13.5 PIZZA je;14.5 BANK praca_ochrona;17.5 PORT oglada;19.5 T07 spi
+D|6 T07 dom;7.5 BANK praca_ochrona;11 KAWIARNIA kawa;12 BANK praca_ochrona;14.5 STACJA stoi;16.5 T07 dom;21.5 T07 spi
+O|kelner|Kelner Adam|kelner_de8be122|||1.790|m2|1.060|uprzejmy|obsluga|T06||Prowadzi||
+D|6 T06 dom;11 MARINA praca_kelner;15.5 PORT telefon;16.5 MARINA praca_kelner;20 BAR rozmawia;22 T06 spi
+D|6 T06 dom;12.5 MARINA praca_kelner;17 PROMENADA_W spacer;18 MARINA praca_kelner;21.5 KAWIARNIA kawa;23.5 T06 spi
+D|6 T06 dom;10.5 MARINA praca_kelner;14.5 PORT stoi;15.5 MARINA praca_kelner;18.5 RYNEK rozmawia;20.5 T06 dom;22 PULS_BAR piwo;24.5 T06 spi
+O|barman|Barman Czarek|barman_bffd0461|||1.800|m1|1.020|gaduła|obsluga|T04||Chod2||
+D|6 T04 dom;21 PULS_BAR praca_bar;25 PRZED_PULS telefon;26 PULS_BAR praca_bar;31 T04 spi
+D|6 T04 dom;22.5 PULS_BAR praca_bar;26.5 PRZED_PULS stoi;27.5 PULS_BAR praca_bar;32.5 T04 spi
+D|6 T04 dom;20.5 PULS_BAR praca_bar;24 PRZED_PULS rozmawia;25 PULS_BAR praca_bar;29.5 T04 spi
+O|barmanka|Barmanka Kinga|obsluga_61174851|||1.700|k1|1.020|wesoła|obsluga|T07||ChodK1||
+D|6 T07 dom;21.5 PULS_BAR praca_bar;25 PRZED_PULS stoi;26 PULS_BAR praca_bar;30.5 T07 spi
+D|6 T07 dom;23 PULS_BAR praca_bar;26.5 PRZED_PULS telefon;27.5 PULS_BAR praca_bar;32 T07 spi
+D|6 T07 dom;21 PULS_BAR praca_bar;24 PRZED_PULS rozmawia;25 PULS_BAR praca_bar;29 T07 spi
+O|krupierka|Krupierka Sonia|obsluga_kasyna_7a324450|||1.710|k1|0.970|elegancka|obsluga|HOTEL||Prowadzi||
+D|6 HOTEL dom;12 KASYNO praca_lada;16.5 KASYNO telefon;17.5 KASYNO praca_lada;21 MARINA je;22 HOTEL dom;23 HOTEL spi
+D|6 HOTEL dom;13.5 KASYNO praca_lada;18 KASYNO kawa;19 KASYNO praca_lada;22.5 HOTEL rozmawia;24.5 HOTEL spi
+D|6 HOTEL dom;11.5 KASYNO praca_lada;15.5 KASYNO rozmawia;16.5 KASYNO praca_lada;19.5 PROMENADA_W spacer;21.5 HOTEL spi
+O|krupier|Krupier Artur|krupier_b6dadfd3|||1.800|m2|0.990|uprzejmy|obsluga|T05||Chod1||
+D|6 T05 dom;14 KASYNO praca_karty;18.5 KASYNO kawa;19.5 KASYNO praca_karty;23 PULS_BAR rozmawia;25 T05 spi
+D|6 T05 dom;15.5 KASYNO praca_karty;20 KASYNO rozmawia;21 KASYNO praca_karty;24.5 BAR piwo;26.5 T05 spi
+D|6 T05 dom;13.5 KASYNO praca_karty;17.5 KASYNO telefon;18.5 KASYNO praca_karty;21.5 T05 dom;23.5 T05 spi
+O|recepcja|Recepcjonistka Lena|recepcjonistka_f2a98234|||1.700|k1|1.000|uprzejma|obsluga|T04||ChodK2||
+D|6 T04 dom;7 HOTEL praca_lada;11 HOTEL kawa;12 HOTEL praca_lada;15 GALERIA zakupy;17 T04 dom;20 BAR piwo;22.5 T04 spi
+D|6 T04 dom;8.5 HOTEL praca_lada;12.5 HOTEL telefon;13.5 HOTEL praca_lada;16.5 KAWIARNIA rozmawia;18.5 T04 spi
+D|6 T04 dom;6.5 HOTEL praca_lada;10 HOTEL rozmawia;11 HOTEL praca_lada;13.5 PROMENADA_S spacer;15.5 T04 dom;20.25 PROMENADA_Z spacer;22 T04 spi
+O|pokojowka|Hania z hotelu|hotel_38f68cb1|||1.660|k1|1.040|ciepła|obsluga|P2||ChodK1||
+D|6 P2 dom;8 HOTEL stoi;12 HOTEL telefon;13 HOTEL stoi;16 PARK spacer;18 P2 dom;22.25 PULS rozmawia;24.75 P2 spi
+D|6 P2 dom;9.5 HOTEL stoi;13.5 HOTEL kawa;14.5 HOTEL stoi;17.5 LODY je;19.5 P2 dom;20.25 PROMENADA_W spacer;22 P2 spi
+D|6 P2 dom;7.5 HOTEL stoi;11 HOTEL rozmawia;12 HOTEL stoi;14.5 GALERIA zakupy;16.5 P2 dom;21.5 P2 spi
+O|portier|Zosia z hotelu|hotel_obsluga_cf969232|||1.680|k1|1.010|uprzejma|obsluga|T06||ChodK3||
+D|6 T06 dom;13 HOTEL praca_lada;17 HOTEL je;18 HOTEL praca_lada;21 PROMENADA_W spacer;23 T06 spi
+D|6 T06 dom;14.5 HOTEL praca_lada;18.5 HOTEL kawa;19.5 HOTEL praca_lada;22.5 RYNEK rozmawia;24.5 T06 spi
+D|6 T06 dom;12.5 HOTEL praca_lada;16 HOTEL telefon;17 HOTEL praca_lada;19.5 MARINA je;21.5 T06 spi
+O|sprzedawczyni|Sprzedawczyni Magda|sprzedawczyni_71f0a7dc|||1.710|k1|1.030|uprzejma|pracownik|T07||ChodSklep|Pracuje: Moda Nova w Galerii Głównej.|moda
+D|6 T07 dom;9 G_NOVA praca_sprzedaz;13.5 RYNEK rozmawia;14.5 G_NOVA praca_sprzedaz;18 SILOWNIA trening;20 T07 spi
+D|6 T07 dom;10.5 G_NOVA praca_sprzedaz;15 BURGER je;16 G_NOVA praca_sprzedaz;19.5 PARK spacer;21.5 T07 spi
+D|6 T07 dom;8.5 G_NOVA praca_sprzedaz;12.5 LODY je;13.5 G_NOVA praca_sprzedaz;16.5 PROMENADA_S spacer;18.5 T07 spi
+O|kasjerka|Kasjerka Beata|pracownica_sklepu_fffa1d79|||1.690|k1|0.990|gaduła|pracownik|T04||ChodK1|Pracuje: Braxhorn Market w Galerii Głównej.|market
+D|6 T04 dom;10 G_MARKET praca_kasa;14.5 GALERIA kawa;15.5 G_MARKET praca_kasa;19 PROMENADA_Z spacer;21 T04 spi
+D|6 T04 dom;11.5 G_MARKET praca_kasa;16 RYNEK telefon;17 G_MARKET praca_kasa;20.5 KEBAB je;22.5 T04 spi
+D|6 T04 dom;9.5 G_MARKET praca_kasa;13.5 GALERIA rozmawia;14.5 G_MARKET praca_kasa;17.5 KAWIARNIA kawa;19.5 T04 spi
+O|salon1|Doradczyni Klaudia|doradczyni_6793f1b2|||1.720|k1|0.970|elegancka|obsluga|T05|vanta_bx10020|ChodVip||
+D|6 T05 dom;9 SALON praca_sprzedaz;13 SALON telefon;14 SALON praca_sprzedaz;17 MARINA je;19 T05 spi
+D|6 T05 dom;10.5 SALON praca_sprzedaz;14.5 RYNEK rozmawia;15.5 SALON praca_sprzedaz;18.5 KASYNO stol;20.5 T05 dom;22 PULS tanczy;25 T05 spi
+D|6 T05 dom;8.5 SALON praca_sprzedaz;12 SALON kawa;13 SALON praca_sprzedaz;15.5 GALERIA zakupy;17.5 T05 dom;20 BAR piwo;22.5 T05 spi
+O|salon2|Doradca Marcel|uslugi_27782fb9|||1.800|m2|1.040|uprzejmy|obsluga|HOTEL||ChodPan||
+D|6 HOTEL dom;11 SALON praca_sprzedaz;15 SALON kawa;16 SALON praca_sprzedaz;19 BAR rozmawia;21 HOTEL spi
+D|6 HOTEL dom;12.5 SALON praca_sprzedaz;16.5 SALON telefon;17.5 SALON praca_sprzedaz;20.5 KASYNO automaty;22.5 HOTEL spi
+D|6 HOTEL dom;10.5 SALON praca_sprzedaz;14 SALON rozmawia;15 SALON praca_sprzedaz;17.5 PROMENADA_W spacer;19.5 HOTEL dom;22.25 PULS rozmawia;24.75 HOTEL spi
+O|bankier|Doradczyni Renata|uslugi_5fc5a54c|||1.710|k1|0.950|konkretna|obsluga|T07||ChodK2||
+D|6 T07 dom;8 BANK praca_lada;12 BANK kawa;13 BANK praca_lada;16 SALON oglada;18 T07 dom;22 PULS tanczy;25 T07 spi
+D|6 T07 dom;9.5 BANK praca_lada;13.5 PIZZA je;14.5 BANK praca_lada;17.5 T07 dom;20 BAR piwo;22.5 T07 spi
+D|6 T07 dom;7.5 BANK praca_lada;11 BANK telefon;12 BANK praca_lada;14.5 KAWIARNIA kawa;16.5 T07 dom;21.5 T07 spi
+O|dyrektor|Dyrektor Halicki|dyrektor_6e378fa7|||1.780|m1|0.890|pyszny|obsluga|P1|gt_bx10026|ChodPan||
+D|6 P1 dom;9 BANK praca_biuro;12 MARINA je;13 BANK praca_biuro;15 KASYNO stol;17 P1 dom;22 PULS_BAR piwo;24.5 P1 spi
+D|6 P1 dom;10.5 BANK praca_biuro;13.5 MARINA rozmawia;14.5 BANK praca_biuro;16.5 PORT oglada;18.5 P1 dom;22.25 PULS rozmawia;24.75 P1 spi
+D|6 P1 dom;8.5 BANK praca_biuro;11 BANK telefon;12 BANK praca_biuro;13.5 SALON oglada;15.5 P1 dom;20 PROMENADA_W spacer;22 P1 spi
+O|kasjerd|Informacja Dworzec|biuro_592f7e58|||1.710|k1|0.980|spokojna|obsluga|P3||ChodK1||
+D|6 DWORZEC praca_lada;10 DWORZEC kawa;11 DWORZEC praca_lada;14 PARK spacer;16 P3 dom;21.5 P3 spi
+D|6 P3 dom;7.5 DWORZEC praca_lada;11.5 DWORZEC telefon;12.5 DWORZEC praca_lada;15.5 GALERIA zakupy;17.5 P3 dom;19.75 PROMENADA_S spacer;21.75 P3 spi
+D|6 DWORZEC praca_lada;9 DWORZEC rozmawia;10 DWORZEC praca_lada;12.5 LODY je;14.5 P3 dom;20.25 PROMENADA_Z spacer;22 P3 spi
+O|mechaniczka|Mechaniczka Gosia|mechaniczka_b4c73190|||1.720|k1|0.930|konkretna|obsluga|P5||ChodLuz||
+D|6 P5 dom;8 STACJA oglada;12.5 KEBAB je;13.5 STACJA oglada;17 BOKS worek;19 P5 dom;22.25 PULS rozmawia;24.75 P5 spi
+D|6 P5 dom;9.5 STACJA oglada;14 STACJA telefon;15 STACJA oglada;18.5 BAR piwo;20.5 P5 spi
+D|6 P5 dom;7.5 STACJA oglada;11.5 DWORZEC stoi;12.5 STACJA oglada;15.5 SILOWNIA trening;17.5 P5 dom;22 PULS tanczy;25 P5 spi
+O|kurier|Kurier Tomek|kurier_c893938f|||1.780|m2|1.080|spieszy się|kurier|T06||ChodMlody||
+D|6 T06 dom;8 RYNEK spacer;9 GALERIA kurier;10 RYNEK kurier;11 GALERIA kurier;12 BANK kurier;14 T06 dom;21.5 T06 spi
+D|6 T06 dom;9.5 GALERIA kurier;11.5 HOTEL kurier;12.5 GALERIA kurier;13.5 SALON kurier;15.5 T06 dom;21.5 T06 spi
+D|6 T06 dom;7.5 RYNEK spacer;9 KOMISARIAT kurier;10 GALERIA kurier;10.5 PROMENADA_S spacer;11 KASYNO kurier;12.5 T06 dom;21.5 T06 spi
+O|trener|Trener Mazur|trener_boksu_e010ed1a|||1.840|m1|0.850|surowy|trener|P4|b69_bx10022|Chod2||
+D|6 P4 dom;8 BOKS trener;13 BOKS kawa;14 BOKS trener;18 KAWIARNIA rozmawia;20 P4 dom;20.75 PROMENADA_S spacer;21.75 P4 spi
+D|6 P4 dom;9.5 BOKS trener;14.5 BOKS rozmawia;15.5 BOKS trener;19.5 BAR piwo;21.5 P4 spi
+D|6 P4 dom;7.5 BOKS trener;12 BOKS telefon;13 BOKS trener;16.5 PROMENADA_S spacer;18.5 P4 spi
+O|kulturysta|Trener Oskar|kulturysta_6e9de514|||1.860|m2|0.950|wesoły|trener|T05||Chod2||
+D|6 T05 dom;7 SILOWNIA trener;11.5 SILOWNIA je;12.5 SILOWNIA trener;16 PROMENADA_Z spacer;18 T05 dom;20 PROMENADA_W spacer;22 T05 spi
+D|6 T05 dom;8.5 SILOWNIA trener;13 SILOWNIA rozmawia;14 SILOWNIA trener;17.5 BURGER je;19.5 T05 dom;22 PULS tanczy;25 T05 spi
+D|6 T05 dom;6.5 SILOWNIA trener;10.5 SILOWNIA kawa;11.5 SILOWNIA trener;14.5 SIATKA siatka;16.5 T05 dom;20 BAR piwo;22.5 T05 spi
+O|fitness|Instruktorka Karolina|fitness_c14fe9ef|||1.700|k1|1.050|wesoła|trener|T04||ChodK1||
+D|6 T04 dom;9 SILOWNIA trening;13 SILOWNIA kawa;14 SILOWNIA trening;17 PROMENADA_S biega;19 T04 spi
+D|6 T04 dom;10.5 SILOWNIA trening;14.5 SILOWNIA rozmawia;15.5 SILOWNIA trening;18.5 PARK biega;20.5 T04 dom;22 PULS_BAR piwo;24.5 T04 spi
+D|6 T04 dom;8.5 SILOWNIA trening;12 SILOWNIA telefon;13 SILOWNIA trening;15.5 SIATKA siatka;17.5 T04 dom;22.25 PULS rozmawia;24.75 T04 spi
+O|cutman|Cutman Rysiek|cutman_c7343987|||1.760|m1|1.010|gaduła|trener|P2||ChodStarszy||
+D|6 P2 dom;9 AKADEMIA trener;13.5 AKADEMIA kawa;14.5 AKADEMIA trener;18 BAR piwo;20 P2 dom;22 PULS tanczy;25 P2 spi
+D|6 P2 dom;10.5 AKADEMIA trener;15 AKADEMIA rozmawia;16 AKADEMIA trener;19.5 KEBAB je;21.5 P2 spi
+D|6 P2 dom;8.5 AKADEMIA trener;12.5 AKADEMIA telefon;13.5 AKADEMIA trener;16.5 KASYNO automaty;18.5 P2 dom;19.75 PROMENADA_S spacer;21.75 P2 spi
+O|kapitan|Kapitan Morski|kapitan_02d85d24|||1.810|m1|0.920|spokojny|kapitan|HOTEL||ChodPoklad||
+D|6 HOTEL dom;10 JACHT jacht;17 MARINA je;19 HOTEL spi
+D|6 HOTEL dom;11.5 JACHT jacht;18.5 BAR rozmawia;20.5 HOTEL spi
+D|6 HOTEL dom;9.5 JACHT jacht;15.5 KASYNO stol;17.5 HOTEL dom;21.5 HOTEL spi
+O|kapitan2|Kapitan Lange|kapitan_4005caea|||1.820|m1|0.860|surowy|obsluga|HOTEL||ChodPoklad||
+D|6 HOTEL dom;7 PORT stoi;11 PORT rozmawia;12 PORT stoi;15 PROMENADA_W spacer;17 HOTEL dom;21.5 HOTEL spi
+D|6 HOTEL dom;8.5 PORT stoi;12.5 MARINA kawa;13.5 PORT stoi;16.5 KASYNO stol;18.5 HOTEL dom;22.25 PULS rozmawia;24.75 HOTEL spi
+D|6 HOTEL dom;6.5 PORT stoi;10 PORT telefon;11 PORT stoi;13.5 BAR piwo;15.5 HOTEL dom;21.5 HOTEL spi
+O|marynarz|Marynarz Jasiek|marynarz_73f43eee|||1.770|m2|1.050|wesoły|kurier|P3||ChodPoklad||
+D|6 P3 dom;7 PORT kurier;11 KEBAB je;12 PORT kurier;15 BAR piwo;17 P3 dom;21.5 P3 spi
+D|6 P3 dom;8.5 PORT kurier;12.5 PORT kawa;13.5 PORT kurier;16.5 DWORZEC stoi;18.5 P3 spi
+D|6 P3 dom;6.5 PORT kurier;10 BAR piwo;11 PORT kurier;13.5 PROMENADA_W spacer;15.5 P3 dom;21.5 P3 spi
+O|zaloga|Bosmanka Wiola|zaloga_f2d97b64|||1.700|k1|0.940|konkretna|obsluga|P5||ChodPoklad||
+D|6 P5 dom;8 PORT oglada;12 PORT telefon;13 PORT oglada;16 GALERIA zakupy;18 P5 dom;20 BAR piwo;22.5 P5 spi
+D|6 P5 dom;9.5 PORT oglada;13.5 BURGER je;14.5 PORT oglada;17.5 PARK spacer;19.5 P5 dom;20.25 PROMENADA_S spacer;21.75 P5 spi
+D|6 P5 dom;7.5 PORT oglada;11 PORT kawa;12 PORT oglada;14.5 KAWIARNIA rozmawia;16.5 P5 dom;20.25 PROMENADA_Z spacer;22 P5 spi
+O|ratownik|Ratownik Bartek|plazowicz_fd5367ad|||1.820|m2|0.970|spokojny|ratownik|T06||ChodPlaza||
+D|6 T06 dom;9 PLAZA2 ratownik;13.5 PLAZA2 rozmawia;14.5 PLAZA2 ratownik;18 PROMENADA_Z biega;20 T06 spi
+D|6 T06 dom;10.5 PLAZA2 ratownik;15 LODY je;16 PLAZA2 ratownik;19.5 SIATKA siatka;21.5 T06 spi
+D|6 T06 dom;8.5 PLAZA2 ratownik;12.5 PLAZA2 telefon;13.5 PLAZA2 ratownik;16.5 BURGER je;18.5 T06 dom;22 PULS tanczy;25 T06 spi
+O|ratowniczka|Ratownik Kuba|postac_2b111236|||1.800|m2|1.040|konkretny|ratownik|T07||ChodPlaza||
+D|6 T07 dom;10 PLAZA ratownik;14.5 PLAZA rozmawia;15.5 PLAZA ratownik;19 BAR rozmawia;21 T07 spi
+D|6 T07 dom;11.5 PLAZA ratownik;16 BURGER je;17 PLAZA ratownik;20.5 PROMENADA_S biega;22.5 T07 spi
+D|6 T07 dom;9.5 PLAZA ratownik;13.5 PLAZA telefon;14.5 PLAZA ratownik;17.5 PIZZA je;19.5 T07 dom;22 PULS_BAR piwo;24.5 T07 spi
+O|animatorka|Animatorka Pola|animatorka_plazy_cadd4afc|||1.710|k1|1.080|wesoła|obsluga|T05||SpacerPlazaK||
+D|6 T05 dom;10 DJ_PLAZA tanczy;14 SIATKA siatka;15 DJ_PLAZA tanczy;18 LODY je;20 T05 dom;20.75 PROMENADA_W spacer;22 T05 spi
+D|6 T05 dom;11.5 DJ_PLAZA tanczy;15.5 PLAZA rozmawia;16.5 DJ_PLAZA tanczy;19.5 PROMENADA_S spacer;21.5 T05 spi
+D|6 T05 dom;9.5 DJ_PLAZA tanczy;13 BURGER je;14 DJ_PLAZA tanczy;16.5 KAWIARNIA kawa;18.5 T05 spi
+O|lodziarz|Animator Leszek|postac_29e53e84|||1.760|m1|1.060|gaduła|obsluga|P1||ChodStarszy||
+D|6 P1 dom;10 PROMENADA_S spacer;14 PIZZA je;15 PROMENADA_S spacer;18 BAR piwo;20 P1 dom;20.75 PROMENADA_Z spacer;22 P1 spi
+D|6 P1 dom;11.5 PROMENADA_S spacer;15.5 LODY rozmawia;16.5 PROMENADA_S spacer;19.5 PROMENADA_Z spacer;21.5 P1 spi
+D|6 P1 dom;9.5 PROMENADA_S spacer;13 BURGER je;14 PROMENADA_S spacer;16.5 PORT oglada;18.5 P1 dom;22.25 PULS rozmawia;24.75 P1 spi
+O|taxi1|Taksówkarz Heniek|ms_male_adult_05|||1.790|m1|1.000|gaduła|taxi|P4|taxi_bx10005|Chod1||
+D|6 TRASA taxi;16 KEBAB je;18 P4 dom;21.5 P4 spi
+D|6 P4 dom;7.5 TRASA taxi;17.5 BAR rozmawia;19.5 P4 spi
+D|6 TRASA taxi;14.5 STACJA stoi;16.5 P4 dom;21.5 P4 spi
+O|taxi2|Taksówkarz Ali|ms_male_adult_07|||1.800|m2|0.940|spokojny|taxi|P5|taxi_bx10005|Chod1||
+D|6 P5 dom;14 TRASA taxi;30 P5 spi
+D|6 P5 dom;15.5 TRASA taxi;31.5 P5 spi
+D|6 P5 dom;13.5 TRASA taxi;28.5 P5 spi
+O|szofer|Szofer Albert|uslugi_67991d47|||1.800|m1|0.930|uprzejmy|taxi|T07|limuzyna|ChodPan|Wozi limuzyną. Stoi pod Hotelem Sobczak.|
+D|6 T07 dom;8 TRASA taxi;29 T07 spi
+D|6 T07 dom;9.5 TRASA taxi;30.5 T07 spi
+D|6 T07 dom;7.5 TRASA taxi;27.5 T07 spi
+O|autobus|Kierowca Staszek|ms_male_adult_14|||1.790|m1|0.980|spokojny|autobus|P2||Chod1||
+D|6 TRASA autobus;30 P2 spi
+D|6 P2 dom;7.5 TRASA autobus;31.5 P2 spi
+D|6 TRASA autobus;28.5 P2 spi
+O|edek|Edek|||plazowicz_0493f781|1.790|m1|0.930|leniwy|plazowicz|PLAZA2||SpacerPlaza||
+D|6 PLAZA2 poza;7.5 PLAZA opala;11 SIATKA siatka;13 PLAZA opala;15 SIATKA siatka;17 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.25 PLAZA2 opala;11 PLAZA opala;13 BURGER je;15 MORZE plywa;17 PLAZA opala;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+D|6 PLAZA2 poza;9 PROMENADA_Z biega;11 PLAZA2 opala;13 DJ_PLAZA tanczy;15 PLAZA leniuchuje;17 PROMENADA_S spacer;19 PROMENADA_Z spacer;21 PLAZA2 poza
+O|zbych|Zbych|||plazowicz_54de18b5|1.810|m2|0.970|wesoły|plazowicz|PLAZA2||SpacerPlaza||
+D|6 PLAZA2 poza;9.26 PLAZA opala;13 DJ_PLAZA tanczy;15 PLAZA leniuchuje;17 KEBAB je;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;7.76 PROMENADA_S spacer;11 MORZE plywa;13 PLAZA opala;15 DJ_PLAZA tanczy;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.51 PLAZA opala;11 SIATKA siatka;13 MORZE plywa;15 SIATKA siatka;17 MORZE plywa;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+O|sara|Sara|||plazowiczka_790a1e43|1.700|k1|1.060|gaduła|plazowicz|PLAZA2||SpacerPlazaK||
+D|6 PLAZA2 poza;8.77 PLAZA2 opala;11 MORZE plywa;13 PLAZA opala;15 SIATKA siatka;17 MORZE plywa;19 PLAZA leniuchuje;21 PLAZA2 poza
+D|6 PLAZA2 poza;9.52 PLAZA rozmawia;11 SIATKA siatka;13 DJ_PLAZA tanczy;15 PLAZA leniuchuje;17 MORZE plywa;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.02 PROMENADA_S spacer;11 DJ_PLAZA tanczy;13 PLAZA rozmawia;15 MORZE plywa;17 PLAZA opala;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+O|amara|Amara|||plazowiczka_b7c96761|1.715|k1|1.090|spokojny|plazowicz|PLAZA2||SpacerPlazaK||
+D|6 PLAZA2 poza;8.28 PROMENADA_Z biega;11 SIATKA siatka;13 PIZZA je;15 PLAZA2 rozmawia;17 DJ_PLAZA tanczy;19 PROMENADA_Z spacer;21 PLAZA2 poza
+D|6 PLAZA2 poza;9.03 PLAZA2 opala;11 MORZE plywa;13 BURGER je;15 PLAZA2 rozmawia;17 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;7.53 PLAZA opala;11 PLAZA2 opala;13 PLAZA opala;15 PLAZA leniuchuje;17 DJ_PLAZA tanczy;21 PLAZA2 poza
+O|lidka|Lidka|||plazowiczka_b287094c|1.730|k1|1.120|pyszny|plazowicz|PLAZA2||SpacerPlazaK||
+D|6 PLAZA2 poza;7.79 PROMENADA_S spacer;11 PLAZA opala;13 PLAZA rozmawia;15 MORZE plywa;17 KEBAB je;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.54 MORZE plywa;11 SIATKA siatka;13 PLAZA rozmawia;15 SIATKA siatka;17 PROMENADA_S spacer;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;9.29 MORZE plywa;11 SIATKA siatka;13 PLAZA2 leniuchuje;15 SIATKA siatka;17 DJ_PLAZA tanczy;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+O|julka|Julka|||aqua_c2165bf6|1.670|k1|1.000|leniwy|plazowicz|PLAZA2||SpacerPlazaK||
+D|6 PLAZA2 poza;9.55 MORZE plywa;11 DJ_PLAZA tanczy;13 BURGER je;15 LODY je;17 PLAZA opala;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.05 PLAZA opala;11 PLAZA2 opala;13 DJ_PLAZA tanczy;15 SIATKA siatka;17 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.8 PLAZA2 opala;11 DJ_PLAZA tanczy;13 BURGER je;15 MORZE plywa;17 PLAZA2 rozmawia;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+O|tina|Tina|||ms_sports_female_01|1.685|k1|1.030|wesoły|plazowicz|PLAZA2||SpacerPlazaK||
+D|6 PLAZA2 poza;9.06 PLAZA rozmawia;11 SIATKA siatka;13 MORZE plywa;15 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;7.56 PLAZA2 opala;11 SIATKA siatka;13 PLAZA2 leniuchuje;15 MORZE plywa;17 PROMENADA_S spacer;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.31 KAWIARNIA kawa;11 PLAZA opala;13 DJ_PLAZA tanczy;15 PLAZA leniuchuje;17 KEBAB je;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+O|sonia|Sonja|||ms_sports_female_01@b|1.700|k1|1.060|gaduła|plazowicz|PLAZA2||SpacerPlazaK||
+D|6 PLAZA2 poza;8.57 PLAZA opala;11 PLAZA2 opala;13 PLAZA2 leniuchuje;15 SIATKA siatka;17 PROMENADA_S spacer;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;9.32 MORZE plywa;11 PLAZA opala;13 PLAZA rozmawia;15 DJ_PLAZA tanczy;17 PLAZA opala;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;7.82 PLAZA2 opala;11 SIATKA siatka;13 DJ_PLAZA tanczy;15 SIATKA siatka;17 PROMENADA_S spacer;19 PLAZA leniuchuje;21 PLAZA2 poza
+O|wera|Wera|||ms_sports_female_01@c|1.715|k1|1.090|spokojny|plazowicz|PLAZA2||SpacerPlazaK||
+D|6 PLAZA2 poza;8.08 PLAZA opala;11 DJ_PLAZA tanczy;13 MORZE plywa;15 DJ_PLAZA tanczy;17 PLAZA opala;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.83 PLAZA opala;11 LODY je;13 DJ_PLAZA tanczy;17 KEBAB je;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;9.58 PLAZA rozmawia;11 MORZE plywa;15 DJ_PLAZA tanczy;17 MORZE plywa;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+O|nadia|Nadia|||ms_sports_female_01@d|1.730|k1|1.120|pyszny|plazowicz|PLAZA2||SpacerPlazaK||
+D|6 PLAZA2 poza;7.59 PLAZA2 opala;11 SIATKA siatka;13 PLAZA2 leniuchuje;15 SIATKA siatka;17 DJ_PLAZA tanczy;19 PLAZA leniuchuje;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.34 PLAZA2 opala;11 PLAZA opala;13 PLAZA2 leniuchuje;15 PLAZA leniuchuje;17 PLAZA opala;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;9.09 PROMENADA_Z biega;11 PLAZA opala;13 PLAZA rozmawia;15 PLAZA2 rozmawia;17 PLAZA opala;19 PROMENADA_Z spacer;21 PLAZA2 poza
+O|marek|Marek|||ms_sports_male_01|1.830|m1|0.930|leniwy|plazowicz|PLAZA2||SpacerPlaza||
+D|6 PLAZA2 poza;9.35 PROMENADA_Z biega;11 PLAZA2 opala;13 DJ_PLAZA tanczy;15 PLAZA leniuchuje;17 PROMENADA_S spacer;19 PROMENADA_Z spacer;21 PLAZA2 poza
+D|6 PLAZA2 poza;7.85 MORZE plywa;11 DJ_PLAZA tanczy;13 MORZE plywa;15 LODY je;17 PLAZA2 rozmawia;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.6 PLAZA opala;11 SIATKA siatka;13 PLAZA opala;15 SIATKA siatka;17 DJ_PLAZA tanczy;21 PLAZA2 poza
+O|olek|Olek|||ms_sports_male_01@b|1.850|m2|0.970|wesoły|plazowicz|PLAZA2||SpacerPlaza||
+D|6 PLAZA2 poza;8.86 MORZE plywa;11 LODY je;13 PLAZA opala;15 SIATKA siatka;17 PLAZA opala;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+D|6 PLAZA2 poza;9.61 PLAZA opala;11 SIATKA siatka;13 DJ_PLAZA tanczy;15 SIATKA siatka;17 MORZE plywa;19 PLAZA leniuchuje;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.11 PROMENADA_S spacer;11 MORZE plywa;13 PLAZA2 leniuchuje;15 DJ_PLAZA tanczy;19 PROMENADA_Z spacer;21 PLAZA2 poza
+O|filip|Filip|||ms_sports_male_01@c|1.790|m1|1.010|gaduła|plazowicz|PLAZA2||SpacerPlaza||
+D|6 PLAZA2 poza;8.37 KAWIARNIA kawa;11 SIATKA siatka;13 DJ_PLAZA tanczy;15 PLAZA leniuchuje;17 DJ_PLAZA tanczy;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+D|6 PLAZA2 poza;9.12 PROMENADA_Z biega;11 MORZE plywa;13 PLAZA2 leniuchuje;15 SIATKA siatka;17 DJ_PLAZA tanczy;19 PLAZA leniuchuje;21 PLAZA2 poza
+D|6 PLAZA2 poza;7.62 PLAZA opala;13 PIZZA je;15 PLAZA2 rozmawia;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+O|igor|Igor|||ms_sports_male_01@d|1.810|m2|1.050|spokojny|plazowicz|PLAZA2||SpacerPlaza||
+D|6 PLAZA2 poza;7.88 PLAZA rozmawia;11 PLAZA2 opala;13 PLAZA rozmawia;15 MORZE plywa;17 PROMENADA_S spacer;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.63 KAWIARNIA kawa;11 SIATKA siatka;13 MORZE plywa;19 PLAZA leniuchuje;21 PLAZA2 poza
+D|6 PLAZA2 poza;9.38 MORZE plywa;11 SIATKA siatka;13 DJ_PLAZA tanczy;15 SIATKA siatka;17 PROMENADA_S spacer;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+O|laura|Laura|||ms_sports_female_01@e|1.730|k1|1.120|pyszny|plazowicz|PLAZA2||SpacerPlazaK||
+D|6 PLAZA2 poza;9.64 PLAZA opala;11 LODY je;13 PIZZA je;15 PLAZA2 rozmawia;17 PLAZA opala;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.14 PLAZA opala;11 PLAZA2 opala;13 PIZZA je;15 DJ_PLAZA tanczy;19 PROMENADA_Z spacer;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.89 PLAZA opala;11 MORZE plywa;15 DJ_PLAZA tanczy;17 MORZE plywa;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+O|zuza|Zuza|||ms_sports_female_01@f|1.670|k1|1.000|leniwy|plazowicz|PLAZA2||SpacerPlazaK||
+D|6 PLAZA2 poza;9.15 PLAZA2 opala;11 PLAZA opala;13 MORZE plywa;17 PLAZA2 rozmawia;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;7.65 PROMENADA_Z biega;11 SIATKA siatka;13 PLAZA opala;15 PLAZA leniuchuje;17 PROMENADA_S spacer;19 PROMENADA_Z spacer;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.4 MORZE plywa;11 PLAZA opala;13 MORZE plywa;15 LODY je;17 PLAZA opala;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+O|kacper|Kacper|||ms_sports_male_01@e|1.790|m1|0.970|wesoły|plazowicz|PLAZA2||SpacerPlaza||
+D|6 PLAZA2 poza;8.66 PLAZA2 opala;11 MORZE plywa;13 BURGER je;15 LODY je;17 MORZE plywa;19 PLAZA leniuchuje;21 PLAZA2 poza
+D|6 PLAZA2 poza;9.41 KAWIARNIA kawa;11 PLAZA2 opala;13 MORZE plywa;15 PLAZA2 rozmawia;17 DJ_PLAZA tanczy;19 PROMENADA_Z spacer;21 PLAZA2 poza
+D|6 PLAZA2 poza;7.91 PLAZA2 opala;11 LODY je;13 PLAZA opala;15 SIATKA siatka;17 PLAZA opala;19 PLAZA leniuchuje;21 PLAZA2 poza
+O|dawid|Dawidek|||ms_sports_male_01@f|1.810|m2|1.010|gaduła|plazowicz|PLAZA2||SpacerPlaza||
+D|6 PLAZA2 poza;8.17 PROMENADA_S spacer;11 SIATKA siatka;13 MORZE plywa;15 DJ_PLAZA tanczy;19 PROMENADA_Z spacer;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.92 PLAZA opala;11 LODY je;13 PIZZA je;15 LODY je;17 KEBAB je;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+D|6 PLAZA2 poza;9.67 KAWIARNIA kawa;11 PLAZA2 opala;13 PLAZA2 leniuchuje;15 DJ_PLAZA tanczy;21 PLAZA2 poza
+O|nela|Nela|||aqua_c2165bf6@b|1.715|k1|1.090|spokojny|plazowicz|PLAZA2||SpacerPlazaK||
+D|6 PLAZA2 poza;7.68 MORZE plywa;11 PLAZA opala;13 PLAZA2 leniuchuje;15 SIATKA siatka;17 PLAZA2 rozmawia;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.43 PROMENADA_S spacer;11 PLAZA opala;15 SIATKA siatka;17 PLAZA opala;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+D|6 PLAZA2 poza;9.18 PLAZA2 opala;11 SIATKA siatka;13 BURGER je;15 LODY je;17 DJ_PLAZA tanczy;19 PLAZA leniuchuje;21 PLAZA2 poza
+O|rita|Rita|||plazowiczka_b287094c@b|1.730|k1|1.120|pyszny|plazowicz|PLAZA2||SpacerPlazaK||
+D|6 PLAZA2 poza;9.44 KAWIARNIA kawa;11 MORZE plywa;13 DJ_PLAZA tanczy;17 MORZE plywa;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+D|6 PLAZA2 poza;7.94 PLAZA rozmawia;11 DJ_PLAZA tanczy;13 MORZE plywa;15 SIATKA siatka;17 PLAZA2 rozmawia;19 DJ_PLAZA rozmawia;21 PLAZA2 poza
+D|6 PLAZA2 poza;8.69 PLAZA rozmawia;11 LODY je;13 PIZZA je;15 MORZE plywa;17 KEBAB je;19 DJ_PLAZA tanczy;21 PLAZA2 poza
+O|roksana|Roksana|imprezowiczka_0dbe3922|||1.690|k1|0.970|wesoła|impreza|T05||ChodK2||
+D|6 T05 spi;9 KAWIARNIA kawa;11 GALERIA zakupy;13.5 KASYNO automaty;16 PROMENADA_Z spacer;18 T05 dom;21.5 PRZED_PULS rozmawia;22.7 PULS tanczy;26 PRZED_PULS pijany;27 T05 spi
+D|6 T05 spi;9.5 GALERIA zakupy;11.5 KAWIARNIA rozmawia;14 PROMENADA_Z spacer;16.5 MARINA je;18.5 T05 dom;22.5 PULS tanczy;23.7 PULS rozmawia;25.5 PULS_BAR rozmawia;27 PRZED_PULS rozmawia;28 T05 spi
+D|6 T05 spi;10 BANK zalatwia;12 KASYNO stol;14.5 MARINA je;17 RYNEK rozmawia;19 T05 dom;21.5 PULS_BAR piwo;22.7 PULS rozmawia;24.5 PULS tanczy;26 PRZED_PULS rozmawia;27 T05 spi
+O|naomi|Naomi|imprezowiczka_11baefe5|||1.705|k1|0.992|elegancka|impreza|T07||ChodK3||
+D|6 T07 spi;9.5 HOTEL kawa;11.5 PROMENADA_S spacer;14 PIZZA je;16.5 LODY je;18.5 T07 dom;22 PULS tanczy;23.2 PULS rozmawia;25 PULS_BAR rozmawia;26.5 PRZED_PULS rozmawia;27.5 T07 spi
+D|6 T07 spi;10 RYNEK telefon;12 JACHT jacht;14.5 GALERIA zakupy;17 KASYNO automaty;19 T07 dom;23 PULS_BAR piwo;24.2 PULS rozmawia;26 PULS tanczy;27.5 PRZED_PULS rozmawia;28.5 T07 spi
+D|6 T07 spi;10.5 KAWIARNIA kawa;12.5 GALERIA zakupy;15 KAWIARNIA rozmawia;17.5 PROMENADA_Z spacer;19.5 T07 dom;22 PULS rozmawia;23.2 PRZED_PULS rozmawia;25 PULS tanczy;26.5 PRZED_PULS rozmawia;27.5 T07 spi
+O|diana|Diana|imprezowiczka_13e8d41d|||1.720|k1|1.014|głośna|impreza|T04|s62_bx10025|ChodVip||
+D|6 T04 spi;10 PARK spacer;12 RYNEK rozmawia;14.5 LODY je;17 SALON oglada;19 T04 dom;22.5 PULS_BAR piwo;23.7 PULS rozmawia;25.5 PULS tanczy;27 PRZED_PULS rozmawia;28 T04 spi
+D|6 T04 spi;10.5 PROMENADA_W spacer;12.5 PARK telefon;15 KASYNO automaty;17.5 PORT oglada;19.5 T04 dom;21.5 PULS rozmawia;22.7 PRZED_PULS rozmawia;24.5 PULS tanczy;26 PRZED_PULS rozmawia;27 T04 spi
+D|6 T04 spi;9 HOTEL kawa;11 PROMENADA_S spacer;13.5 PROMENADA_Z spacer;16 LODY je;18 T04 dom;22.5 KASYNO automaty;23.7 PRZED_PULS rozmawia;25.5 PULS tanczy;27 PRZED_PULS pijany;28 T04 spi
+O|mia|Mia|imprezowiczka_5117892a|||1.735|k1|1.036|wesoła|impreza|P2||ChodK5||
+D|6 P2 spi;10.5 GALERIA zakupy;12.5 PROMENADA_Z spacer;15 GALERIA zakupy;17.5 KAWIARNIA rozmawia;19.5 P2 dom;23 PULS rozmawia;24.2 PRZED_PULS rozmawia;26 PULS tanczy;27.5 PRZED_PULS rozmawia;28.5 P2 spi
+D|6 P2 spi;9 BANK zalatwia;11 MARINA je;13.5 KAWIARNIA rozmawia;16 KASYNO stol;18 P2 dom;22 KASYNO automaty;23.2 PRZED_PULS rozmawia;25 PULS tanczy;26.5 PRZED_PULS pijany;27.5 P2 spi
+D|6 P2 spi;9.5 PARK spacer;11.5 RYNEK rozmawia;14 KASYNO stol;16.5 SALON oglada;18.5 P2 dom;23 PRZED_PULS rozmawia;24.2 PULS_BAR piwo;26 PULS tanczy;27.5 PRZED_PULS rozmawia;28.5 P2 spi
+O|oliwia|Oliwia|imprezowiczka_63960880|||1.690|k1|1.058|elegancka|impreza|HOTEL||ChodK2||
+D|6 HOTEL spi;9 RYNEK telefon;11 LODY je;13.5 KASYNO automaty;16 PIZZA je;18 HOTEL dom;21.5 KASYNO automaty;22.7 PRZED_PULS rozmawia;24.5 PULS tanczy;26 PRZED_PULS pijany;27 HOTEL spi
+D|6 HOTEL spi;9.5 KAWIARNIA kawa;11.5 JACHT jacht;14 PROMENADA_Z spacer;16.5 GALERIA zakupy;18.5 HOTEL dom;22.5 PRZED_PULS rozmawia;23.7 PULS_BAR piwo;25.5 PULS tanczy;27 PRZED_PULS rozmawia;28 HOTEL spi
+D|6 HOTEL spi;10 GALERIA zakupy;12 PROMENADA_Z spacer;14.5 MARINA je;17 KAWIARNIA rozmawia;19 HOTEL dom;21.5 PULS tanczy;22.7 PULS_BAR piwo;24.5 PULS_BAR rozmawia;26 PRZED_PULS rozmawia;27 HOTEL spi
+O|kaja|Kaja|imprezowiczka_f8ecb176|||1.705|k1|1.080|głośna|impreza|T06||ChodK3||
+D|6 T06 spi;9.5 PROMENADA_W spacer;11.5 SALON oglada;14 PIZZA je;16.5 PARK telefon;18.5 T06 dom;22 PRZED_PULS rozmawia;23.2 PULS_BAR piwo;25 PULS tanczy;26.5 PRZED_PULS rozmawia;27.5 T06 spi
+D|6 T06 spi;10 HOTEL kawa;12 PORT oglada;14.5 GALERIA zakupy;17 PROMENADA_S spacer;19 T06 dom;23 PULS tanczy;24.2 PULS_BAR piwo;26 PULS_BAR rozmawia;27.5 PRZED_PULS rozmawia;28.5 T06 spi
+D|6 T06 spi;10.5 RYNEK telefon;12.5 LODY je;15 KAWIARNIA rozmawia;17.5 PIZZA je;19.5 T06 dom;22 PULS_BAR piwo;23.2 KASYNO automaty;25 PULS tanczy;26.5 PRZED_PULS rozmawia;27.5 T06 spi
+O|vip|Pani Izabela|gosc_vip_f94492be|||1.720|k1|0.970|wesoła|impreza|HOTEL||ChodVip||
+D|6 HOTEL spi;10 BANK zalatwia;12 JACHT jacht;14.5 PROMENADA_Z spacer;17 MARINA je;19 HOTEL dom;22.5 PULS tanczy;23.7 PULS_BAR piwo;25.5 PULS_BAR rozmawia;27 PRZED_PULS rozmawia;28 HOTEL spi
+D|6 HOTEL spi;10.5 PARK spacer;12.5 KASYNO stol;15 MARINA je;17.5 RYNEK rozmawia;19.5 HOTEL dom;21.5 PULS_BAR piwo;22.7 KASYNO automaty;24.5 PULS tanczy;26 PRZED_PULS rozmawia;27 HOTEL spi
+D|6 HOTEL spi;9 PROMENADA_W spacer;11 SALON oglada;13.5 RYNEK rozmawia;16 PARK telefon;18 HOTEL dom;22.5 PULS rozmawia;23.7 KASYNO automaty;25.5 PULS tanczy;27 PRZED_PULS pijany;28 HOTEL spi
+O|jaden|Jaden|imprezowicz_4835b56f|||1.820|m2|1.060|elegancki|impreza|T07||ChodMlody||
+D|6 T07 spi;10.5 KAWIARNIA kawa;12.5 PIZZA je;15 GALERIA zakupy;17.5 KASYNO automaty;19.5 T07 dom;23 PULS_BAR piwo;24.2 KASYNO automaty;26 PULS tanczy;27.5 PRZED_PULS rozmawia;28.5 T07 spi
+D|6 T07 spi;9 GALERIA zakupy;13.5 KAWIARNIA rozmawia;16 PROMENADA_Z spacer;18 T07 dom;22 PULS rozmawia;23.2 KASYNO automaty;25 PULS tanczy;26.5 PRZED_PULS pijany;27.5 T07 spi
+D|6 T07 spi;9.5 BANK zalatwia;11.5 KAWIARNIA rozmawia;14 KASYNO stol;16.5 MARINA je;18.5 T07 dom;23 KASYNO automaty;24.2 PULS tanczy;27.5 PRZED_PULS rozmawia;28.5 T07 spi
+O|victor|Victor|imprezowicz_52120ed0|||1.820|m1|0.940|głośny|impreza|HOTEL|v77_bx10023|ChodPan||
+D|6 HOTEL spi;9 HOTEL kawa;11 PARK telefon;13.5 KASYNO automaty;16 PORT oglada;18 HOTEL dom;21.5 PULS rozmawia;22.7 KASYNO automaty;24.5 PULS tanczy;26 PRZED_PULS pijany;27 HOTEL spi
+D|6 HOTEL spi;9.5 RYNEK telefon;11.5 PROMENADA_S spacer;14 PROMENADA_Z spacer;16.5 LODY je;18.5 HOTEL dom;22.5 KASYNO automaty;23.7 PULS tanczy;27 PRZED_PULS rozmawia;28 HOTEL spi
+D|6 HOTEL spi;10 KAWIARNIA kawa;12 JACHT jacht;14.5 MARINA je;17 KASYNO automaty;19 HOTEL dom;21.5 PRZED_PULS rozmawia;22.7 PULS tanczy;26 PRZED_PULS rozmawia;27 HOTEL spi
+O|pan_vip|Pan Orłowski|vip_c6de61d4|||1.820|m2|0.980|wesoły|impreza|HOTEL||ChodMlody||
+D|6 HOTEL spi;9.5 PARK spacer;11.5 JACHT jacht;14 KAWIARNIA rozmawia;16.5 KASYNO stol;18.5 HOTEL dom;22 KASYNO automaty;23.2 PULS tanczy;26.5 PRZED_PULS rozmawia;27.5 HOTEL spi
+D|6 HOTEL spi;10 PROMENADA_W spacer;12 RYNEK rozmawia;14.5 KASYNO stol;17 SALON oglada;19 HOTEL dom;23 PRZED_PULS rozmawia;24.2 PULS tanczy;27.5 PRZED_PULS rozmawia;28.5 HOTEL spi
+D|6 HOTEL spi;10.5 HOTEL kawa;12.5 PARK telefon;15 SALON oglada;17.5 PORT oglada;19.5 HOTEL dom;22 PULS tanczy;23.2 PULS rozmawia;25 PULS_BAR rozmawia;26.5 PRZED_PULS rozmawia;27.5 HOTEL spi
+O|bella|Bella|ms_female_party_01|||1.720|k1|1.058|elegancka|impreza|T04||ChodVip||
+D|6 T04 spi;10 GALERIA zakupy;12 KASYNO automaty;14.5 PROMENADA_Z spacer;17 GALERIA zakupy;19 T04 dom;22.5 PRZED_PULS rozmawia;23.7 PULS tanczy;27 PRZED_PULS rozmawia;28 T04 spi
+D|6 T04 spi;10.5 BANK zalatwia;12.5 PROMENADA_Z spacer;15 MARINA je;17.5 KAWIARNIA rozmawia;19.5 T04 dom;21.5 PULS tanczy;22.7 PULS rozmawia;24.5 PULS_BAR rozmawia;26 PRZED_PULS rozmawia;27 T04 spi
+D|6 T04 spi;9 PARK spacer;11 MARINA je;13.5 RYNEK rozmawia;16 KASYNO stol;18 T04 dom;22.5 PULS_BAR piwo;23.7 PULS rozmawia;25.5 PULS tanczy;27 PRZED_PULS pijany;28 T04 spi
+O|ania|Ania|ms_female_adult_01|||1.670|k1|0.940|spokojny|mieszkaniec|P1||ChodK1||
+D|6 P1 dom;7 KAWIARNIA kawa;9 TOR oglada;11.5 RYNEK rozmawia;14 PROMENADA_S spacer;16.5 P1 dom;18.5 DWORZEC siedzi;20.5 P1 spi
+D|6 P1 dom;8.5 PROMENADA_Z spacer;10.5 PROMENADA_S spacer;13 KASYNO automaty;15.5 PROMENADA_W spacer;18 GALERIA zakupy;20 P1 dom;20.75 BAR piwo;22.5 P1 spi
+D|6 P1 dom;10 SZPITAL siedzi;12 PORT oglada;14.5 TOR oglada;17 PARK rozmawia;19 P1 dom;19.75 PROMENADA_S spacer;21.75 P1 spi
+O|basia|Basia|ms_female_adult_03|||1.692|k1|1.015|gaduła|mieszkaniec|T06||ChodK3||
+D|6 T06 dom;8 DWORZEC stoi;10 BURGER je;12.5 KEBAB je;15 PORT oglada;17.5 BAR piwo;19.5 T06 dom;22 PULS_BAR piwo;24.5 T06 spi
+D|6 T06 dom;9.5 STACJA stoi;11.5 KASYNO automaty;14 LAS spacer;16.5 RYNEK rozmawia;18.5 T06 dom;21.5 T06 spi
+D|6 T06 dom;7.5 KAWIARNIA kawa;9.5 BAR piwo;12 PARK rozmawia;14.5 LODY je;17 T06 dom;19 TOR oglada;21 T06 spi
+O|celina|Celina|ms_female_adult_05|||1.714|k1|1.090|nieśmiały|mieszkaniec|P3||ChodK4||
+D|6 P3 dom;9 PARK spacer;11 KEBAB je;13.5 MARINA je;16 GALERIA zakupy;18 P3 dom;20 BAR piwo;22.5 P3 spi
+D|6 P3 dom;7 RYNEK spacer;9 PROMENADA_W spacer;11.5 RYNEK rozmawia;14 DWORZEC siedzi;16.5 P3 dom;18.5 LAS spacer;20.5 P3 spi
+D|6 P3 dom;8.5 DWORZEC stoi;10.5 RYNEK rozmawia;13 PROMENADA_S spacer;15.5 PORT oglada;18 LAS spacer;20 P3 spi
+O|dorota|Dorota|ms_female_adult_07|||1.736|k1|0.990|wesoły|mieszkaniec|T04||SpacerK||
+D|6 T04 dom;10 BANK zalatwia;12 PORT oglada;14.5 GALERIA zakupy;17 SALON oglada;19.5 T04 dom;21.5 MARINA je;22 T04 dom;23.5 T04 spi
+D|6 T04 dom;8 PORT oglada;10 GALERIA zakupy;12.5 BURGER je;15 SALON oglada;17.5 KASYNO automaty;19.5 T04 dom;20.25 PROMENADA_W spacer;22 T04 spi
+D|6 T04 dom;9.5 PARK spacer;11.5 SALON oglada;14 LODY je;16.5 LAS spacer;18.5 T04 dom;22 PULS tanczy;25 T04 spi
+O|ela|Ela|ms_female_adult_08|||1.758|k1|1.065|zrzędliwy|mieszkaniec|T07||ChodK1||
+D|6 T07 dom;7.5 PROMENADA_Z spacer;9.5 BAR piwo;12 PIZZA je;14.5 PARK rozmawia;17 KEBAB je;19 T07 spi
+D|6 T07 dom;9 SZPITAL siedzi;11 PARK rozmawia;13.5 DWORZEC siedzi;16 MARINA je;18 T07 dom;20.25 PROMENADA_Z spacer;22 T07 spi
+D|6 T07 dom;7 RYNEK spacer;8 BANK zalatwia;9 LODY je;11.5 BAR piwo;14 BURGER je;16.5 T07 dom;18.5 DWORZEC siedzi;20.5 T07 spi
+O|grazyna|Grażyna|ms_female_adult_13|||1.780|k1|0.965|spokojny|mieszkaniec|P5||ChodK3||
+D|6 P5 dom;8.5 STACJA stoi;10.5 RYNEK rozmawia;13 SALON oglada;15.5 LODY je;17.5 P5 dom;20 PROMENADA_W spacer;22 P5 spi
+D|6 P5 dom;10 KAWIARNIA kawa;12 DWORZEC siedzi;14.5 PROMENADA_W spacer;17 PIZZA je;19.5 P5 dom;21.5 PROMENADA_S spacer;23.5 P5 spi
+D|6 P5 dom;8 PROMENADA_Z spacer;10 LAS spacer;12.5 BURGER je;15 KASYNO automaty;17.5 BAR piwo;19.5 P5 spi
+O|hela|Hela|ms_female_adult_17|||1.670|k1|1.040|gaduła|mieszkaniec|T05||ChodK4||
+D|6 T05 dom;9.5 GALERIA zakupy;11.5 SALON oglada;14 PORT oglada;16.5 TOR oglada;19 T05 dom;21 PARK rozmawia;23 T05 spi
+D|6 T05 dom;7.5 DWORZEC stoi;9.5 PROMENADA_S spacer;10 MARINA je;12 PIZZA je;14.5 KEBAB je;17 PROMENADA_W spacer;19 T05 dom;22 PULS_BAR piwo;24.5 T05 spi
+D|6 T05 dom;9 STACJA stoi;11 PIZZA je;13.5 PARK rozmawia;16 KEBAB je;18 T05 dom;21.5 T05 spi
+O|jurek|Jurek|ms_male_adult_01|||1.792|m2|0.900|nieśmiały|mieszkaniec|P2||ChodMlody||
+D|6 P2 dom;7 PORT oglada;9 LODY je;11.5 TOR oglada;14 PROMENADA_S spacer;16.5 GALERIA zakupy;18.5 P2 spi
+D|6 P2 dom;8.5 PARK spacer;10.5 TOR oglada;13 RYNEK rozmawia;15.5 PROMENADA_S spacer;17.5 P2 dom;20 BAR piwo;22.5 P2 spi
+D|6 P2 dom;10 GALERIA zakupy;12 PROMENADA_S spacer;14.5 KASYNO automaty;17 PROMENADA_W spacer;19.5 P2 dom;21.5 PARK rozmawia;23.5 P2 spi
+O|karol|Karol|ms_male_adult_10|||1.814|m1|1.005|wesoły|mieszkaniec|T06||ChodStarszy||
+D|6 T06 dom;8 SZPITAL siedzi;10 LAS spacer;12.5 GALERIA zakupy;15 BURGER je;17 T06 dom;21.5 T06 spi
+D|6 T06 dom;9.5 BANK zalatwia;11.5 BURGER je;14 KEBAB je;16.5 PORT oglada;19 T06 dom;21 BAR piwo;23 T06 spi
+D|6 T06 dom;7.5 PORT oglada;9.5 PROMENADA_S spacer;11 KASYNO automaty;12 LAS spacer;14.5 RYNEK rozmawia;17 KEBAB je;19 T06 dom;20 PROMENADA_W spacer;22 T06 spi
+O|leszek|Lechu|ms_male_adult_11|||1.836|m2|1.110|zrzędliwy|mieszkaniec|P4||ChodLuz||
+D|6 P4 dom;9 KAWIARNIA kawa;11 PIZZA je;13.5 PROMENADA_S spacer;16 KASYNO automaty;18.5 P4 dom;20.5 PROMENADA_W spacer;22.5 P4 spi
+D|6 P4 dom;7 PROMENADA_Z spacer;9 KEBAB je;11.5 MARINA je;14 GALERIA zakupy;16.5 PROMENADA_S spacer;18.5 P4 spi
+D|6 P4 dom;8.5 SZPITAL siedzi;10.5 PROMENADA_W spacer;13 RYNEK rozmawia;15.5 DWORZEC siedzi;17.5 P4 dom;20.25 PROMENADA_Z spacer;22 P4 spi
+O|mirek|Mirek|ms_male_adult_12|||1.858|m1|0.970|spokojny|mieszkaniec|T07||Chod1||
+D|6 T07 dom;10 DWORZEC stoi;12 PROMENADA_S spacer;14.5 LODY je;17 BAR piwo;19.5 BURGER je;21.5 T07 spi
+D|6 T07 dom;8 STACJA stoi;10 PORT oglada;12.5 GALERIA zakupy;15 SALON oglada;17 T07 dom;20 PROMENADA_W spacer;22 T07 spi
+D|6 T07 dom;9.5 KAWIARNIA kawa;11.5 GALERIA zakupy;14 BURGER je;16.5 SALON oglada;19 T07 dom;21 KASYNO automaty;23 T07 spi
+O|norbert|Norbert|ms_male_adult_16|||1.880|m2|1.075|gaduła|mieszkaniec|T04||Chod2||
+D|6 T04 dom;7.5 PARK spacer;9.5 PROMENADA_S spacer;11 KASYNO automaty;12 BAR piwo;14.5 LODY je;16.5 T04 dom;21.5 T04 spi
+D|6 T04 dom;9 GALERIA zakupy;11 BAR piwo;13.5 PIZZA je;16 PARK rozmawia;18.5 T04 dom;20.5 KEBAB je;22.5 T04 spi
+D|6 T04 dom;7 DWORZEC stoi;9 PARK rozmawia;11.5 MARINA je;14 TOR oglada;16.5 BURGER je;18.5 T04 spi
+O|prezes|Prezes Nowak|ms_business_male_03|||1.770|m1|0.935|nieśmiały|mieszkaniec|P1|hyper_bx10017|ChodMlody||
+D|6 P1 dom;8.5 BANK zalatwia;10.5 PROMENADA_W spacer;13 TOR oglada;15.5 RYNEK rozmawia;18 P1 dom;20 PROMENADA_S spacer;22 P1 spi
+D|6 P1 dom;10 PORT oglada;12 RYNEK rozmawia;14.5 SALON oglada;17 LODY je;19.5 LAS spacer;21.5 P1 spi
+D|6 P1 dom;8 PARK spacer;10 DWORZEC siedzi;12.5 PROMENADA_W spacer;15 PIZZA je;17 P1 dom;20 BAR piwo;22.5 P1 spi
+O|mecenas|Mecenas Lipska|ms_business_female_02|||1.692|k1|1.040|wesoły|mieszkaniec|T05||ChodK3||
+D|6 T05 dom;9.5 PROMENADA_Z spacer;11.5 GALERIA zakupy;14 PARK rozmawia;16.5 DWORZEC siedzi;19 MARINA je;21 T05 spi
+D|6 T05 dom;7.5 SZPITAL siedzi;9.5 SALON oglada;12 PORT oglada;14.5 TOR oglada;16.5 T05 dom;21.5 T05 spi
+D|6 T05 dom;9 BANK zalatwia;11 MARINA je;13.5 PIZZA je;16 KEBAB je;18.5 T05 dom;20.5 PROMENADA_W spacer;22.5 T05 spi
+O|pawel|Paweł|mlody_mieszkaniec_be2e3b1f|||1.814|m1|0.900|zrzędliwy|mieszkaniec|P3||ChodLuz||
+D|6 P3 dom;7 STACJA stoi;9 PARK rozmawia;11.5 KASYNO automaty;14 LAS spacer;16 P3 dom;21.5 P3 spi
+D|6 P3 dom;8.5 KAWIARNIA kawa;10.5 LODY je;13 TOR oglada;15.5 PROMENADA_S spacer;18 P3 dom;20 PORT oglada;22 P3 spi
+D|6 P3 dom;10 PROMENADA_Z spacer;12 TOR oglada;14.5 RYNEK rozmawia;17 PROMENADA_S spacer;19.5 DWORZEC siedzi;21.5 P3 spi
+O|szymon|Szymon|postac_a9954ebe|||1.836|m2|1.005|spokojny|mieszkaniec|P5||Chod1||
+D|6 P5 dom;8 RYNEK spacer;9 GALERIA zakupy;10 DWORZEC siedzi;12.5 LAS spacer;15 BURGER je;17.5 P5 dom;19.5 KASYNO automaty;21.5 P5 spi
+D|6 P5 dom;9.5 DWORZEC stoi;11.5 LAS spacer;14 GALERIA zakupy;16.5 BURGER je;19 SALON oglada;20 PROMENADA_S spacer;21 P5 dom;22.25 PULS rozmawia;24.75 P5 spi
+D|6 P5 dom;7.5 STACJA stoi;9.5 BURGER je;12 KEBAB je;14.5 PORT oglada;16.5 P5 dom;20 PROMENADA_W spacer;22 P5 spi
+O|lekarz3|Doktor Kot|lekarz_b12b1eaa|||1.858|m1|1.110|gaduła|mieszkaniec|T06||Chod2||
+D|6 T06 dom;9 PORT oglada;11 MARINA je;13.5 BAR piwo;16 PIZZA je;18.5 PARK rozmawia;20.5 T06 spi
+D|6 T06 dom;7 PARK spacer;9 PIZZA je;11.5 PROMENADA_S spacer;14 KASYNO automaty;16 T06 dom;21.5 T06 spi
+D|6 T06 dom;8.5 RYNEK spacer;9 GALERIA zakupy;10.5 KEBAB je;13 MARINA je;15.5 PROMENADA_S spacer;18 T06 dom;20 LODY je;22 T06 spi
+O|czeslaw|Czesław|postac_50269b85|||1.880|m2|0.970|nieśmiały|mieszkaniec|T04||ChodMlody||
+D|6 T04 dom;10 SZPITAL siedzi;12 TOR oglada;14.5 BURGER je;17 KEBAB je;19 T04 dom;22.25 PULS rozmawia;24.75 T04 spi
+D|6 T04 dom;8 BANK zalatwia;10 PROMENADA_S spacer;12.5 LODY je;15 BAR piwo;17.5 T04 dom;19.5 BURGER je;21.5 T04 spi
+D|6 T04 dom;9.5 PORT oglada;11.5 GALERIA zakupy;14 SALON oglada;16.5 MARINA je;19 PIZZA je;21 T04 dom;22 PULS tanczy;25 T04 spi
+O|gienek|Gienek|postac_2e5a5505|||1.770|m1|1.075|wesoły|mieszkaniec|P2||ChodStarszy||
+D|6 P2 dom;7.5 KAWIARNIA kawa;9.5 BURGER je;12 DWORZEC siedzi;14.5 PROMENADA_W spacer;17 P2 dom;19 PIZZA je;21 P2 spi
+D|6 P2 dom;9 PROMENADA_Z spacer;11 KASYNO automaty;13.5 BAR piwo;16 PARK rozmawia;18.5 LODY je;20.5 P2 spi
+D|6 P2 dom;7 SZPITAL siedzi;9 BAR piwo;11.5 PIZZA je;14 PARK rozmawia;16 P2 dom;21.5 P2 spi
+O|radek|Radek|uslugi_4f17d9be|||1.792|m2|0.935|zrzędliwy|mieszkaniec|T07||ChodLuz||
+D|6 T07 dom;8.5 DWORZEC stoi;10.5 KEBAB je;13 PROMENADA_W spacer;15.5 RYNEK rozmawia;18 LAS spacer;20 T07 spi
+D|6 T07 dom;10 STACJA stoi;12 PROMENADA_W spacer;14.5 TOR oglada;17 RYNEK rozmawia;19 T07 dom;22 PULS tanczy;25 T07 spi
+D|6 T07 dom;8 KAWIARNIA kawa;10 RYNEK rozmawia;12.5 SALON oglada;15 LODY je;17.5 T07 dom;19.5 LAS spacer;21.5 T07 spi
+O|sportowiec|Sławek|ms_sports_male_04|||1.814|m1|1.040|spokojny|mieszkaniec|P4||Chod1||
+D|6 P4 dom;9.5 PARK spacer;11.5 PORT oglada;14 LAS spacer;16.5 GALERIA zakupy;18.5 P4 dom;21.5 P4 spi
+D|6 P4 dom;7.5 RYNEK spacer;9 GALERIA zakupy;9.5 PARK rozmawia;12 DWORZEC siedzi;14.5 MARINA je;17 P4 dom;19 TOR oglada;21 P4 dom;22 PULS_BAR piwo;24.5 P4 spi
+D|6 P4 dom;9 DWORZEC stoi;11 SALON oglada;13.5 PORT oglada;16 TOR oglada;18.5 PARK rozmawia;20.5 P4 dom;22.25 PULS rozmawia;24.75 P4 spi
+O|biegaczka|Renia|ms_sports_female_02|||1.736|k1|0.940|gaduła|mieszkaniec|T05||ChodK3||
+D|6 T05 dom;7 RYNEK spacer;8 BANK zalatwia;9 BAR piwo;11.5 RYNEK rozmawia;14 SALON oglada;16.5 T05 dom;18.5 LODY je;20.5 T05 spi
+D|6 T05 dom;8.5 PORT oglada;10.5 PARK rozmawia;13 KASYNO automaty;15.5 LAS spacer;18 RYNEK rozmawia;20 T05 spi
+D|6 T05 dom;10 PARK spacer;12 LODY je;14.5 TOR oglada;17 PROMENADA_S spacer;19 T05 dom;21.5 T05 spi
+O|g_adam|Adam · Sobczak Meble|g_adam@miasto|||1.820|m2|1.000|uprzejmy|pracownik|T07||Chod1|Pracuje: Sobczak Meble w Galerii Głównej.|meble
+D|6 T07 dom;8.9 G_MEBLE praca_kasa;13 GALERIA je;14 G_MEBLE praca_sprzedaz;16 G_MEBLE praca_kasa;18 RYNEK rozmawia;19.6 T07 dom;22 PULS tanczy;24 PULS_BAR piwo;25.6 T07 spi
+D|6 T07 dom;8.8 BANK zalatwia;10.5 KAWIARNIA kawa;12.1 G_MEBLE praca_kasa;16.3 GALERIA kawa;17.3 G_MEBLE praca_sprzedaz;18.9 G_MEBLE praca_kasa;20.95 PRZED_PULS rozmawia;22.1 PULS rozmawia;24 PULS tanczy;25.8 T07 spi
+D|6 T07 spi;9.6 PROMENADA_Z spacer;11.4 SALON oglada;13.6 KAWIARNIA kawa;15.6 BANK zalatwia;17.6 T07 dom;19.7 PROMENADA_S spacer;21.9 PULS tanczy;25.8 T07 spi
+O|g_lena|Lena · Sobczak Meble|g_lena@miasto|||1.710|k1|1.030|wesoła|pracownik|P5||ChodK1|Pracuje: Sobczak Meble w Galerii Głównej.|meble
+D|6 P5 dom;8.7 RYNEK telefon;10.4 LODY je;12 G_MEBLE praca_kasa;16.2 GALERIA kawa;17.2 G_MEBLE praca_sprzedaz;18.8 G_MEBLE praca_kasa;20.95 PRZED_PULS rozmawia;22 PULS tanczy;23.9 PULS rozmawia;25.7 P5 spi
+D|6 P5 dom;8.9 G_MEBLE praca_kasa;13 GALERIA je;14 G_MEBLE praca_sprzedaz;16 G_MEBLE praca_kasa;18 KASYNO automaty;19.6 P5 dom;20.6 PROMENADA_S spacer;22.3 P5 spi
+D|6 P5 dom;10.1 G_MEBLE praca_kasa;14.7 GALERIA kawa;15.7 G_MEBLE praca_sprzedaz;17.7 G_MEBLE praca_kasa;20.95 P5 spi
+O|g_oliwia|Oliwia · Moda Nova|g_oliwia@miasto|||1.720|k1|1.070|wesoła|pracownik|P1||ChodK3|Pracuje: Moda Nova w Galerii Głównej.|moda
+D|6 P1 dom;10.2 G_NOVA praca_kasa;14.8 GALERIA je;15.8 G_NOVA praca_sprzedaz;17.8 G_NOVA praca_kasa;20.95 BAR piwo;22.4 PULS_BAR piwo;24.4 P1 spi
+D|6 P1 dom;9.1 G_NOVA praca_kasa;13.2 GALERIA kawa;14.2 G_NOVA praca_sprzedaz;16.2 G_NOVA praca_kasa;18.2 LODY je;19.8 P1 dom;22.2 PULS tanczy;24.2 PULS rozmawia;25.8 P1 spi
+D|6 P1 dom;8.5 KAWIARNIA kawa;10.2 RYNEK telefon;11.8 G_NOVA praca_kasa;16 GALERIA je;17 G_NOVA praca_sprzedaz;18.6 G_NOVA praca_kasa;20.95 PRZED_PULS rozmawia;21.8 PULS tanczy;23.7 PULS_BAR piwo;25.5 P1 spi
+O|g_dawid|Dawid · Urban Style|g_dawid@miasto|||1.810|m2|1.050|luzak|pracownik|P2||ChodLuz|Pracuje: Urban Style w Galerii Głównej.|moda
+D|6 P2 dom;9 G_URBAN praca_kasa;13.1 GALERIA kawa;14.1 G_URBAN praca_sprzedaz;16.1 G_URBAN praca_kasa;18.1 BURGER je;19.7 P2 dom;22.1 PULS rozmawia;24.1 PULS tanczy;25.7 P2 spi
+D|6 P2 dom;8.9 LODY je;10.6 PARK spacer;12.2 G_URBAN praca_kasa;16.4 GALERIA je;17.4 G_URBAN praca_sprzedaz;19 G_URBAN praca_kasa;20.95 PRZED_PULS rozmawia;22.2 PULS_BAR piwo;24.1 PULS tanczy;25.9 P2 spi
+D|6 P2 dom;10 G_URBAN praca_kasa;14.6 GALERIA kawa;15.6 G_URBAN praca_sprzedaz;17.6 G_URBAN praca_kasa;20.95 P2 spi
+O|g_marta|Marta · Obuwie Krok|g_marta@miasto|||1.690|k1|0.970|konkretna|pracownik|P4||ChodK2|Pracuje: Obuwie Krok w Galerii Głównej.|buty
+D|6 P4 dom;8.8 PROMENADA_S spacer;10.5 DWORZEC siedzi;12.1 G_KROK praca_kasa;16.3 GALERIA je;17.3 G_KROK praca_sprzedaz;18.9 G_KROK praca_kasa;20.95 PRZED_PULS rozmawia;22.1 PULS tanczy;24 PULS_BAR piwo;25.8 P4 spi
+D|6 P4 dom;9.9 G_KROK praca_kasa;14.5 GALERIA kawa;15.5 G_KROK praca_sprzedaz;17.5 G_KROK praca_kasa;20.95 P4 spi
+D|6 P4 dom;9.3 G_KROK praca_kasa;13.4 GALERIA je;14.4 G_KROK praca_sprzedaz;16.4 G_KROK praca_kasa;18.4 BURGER je;20 P4 dom;22.4 PULS_BAR piwo;24.4 PULS tanczy;26 P4 spi
+O|g_klaudia|Klaudia · Perfumeria Aura|g_klaudia@miasto|||1.720|k1|0.990|elegancka|pracownik|P3||ChodVip|Pracuje: Perfumeria Aura w Galerii Głównej.|uroda
+D|6 P3 dom;9.8 G_AURA praca_kasa;14.4 GALERIA kawa;15.4 G_AURA praca_sprzedaz;17.4 G_AURA praca_kasa;20.95 P3 spi
+D|6 P3 dom;9.2 G_AURA praca_kasa;13.3 GALERIA je;14.3 G_AURA praca_sprzedaz;16.3 G_AURA praca_kasa;18.3 PROMENADA_W spacer;19.9 P3 dom;22.3 PULS tanczy;24.3 PULS_BAR piwo;25.9 P3 spi
+D|6 P3 dom;8.6 PARK spacer;10.3 PROMENADA_S spacer;11.9 G_AURA praca_kasa;16.1 GALERIA kawa;17.1 G_AURA praca_sprzedaz;18.7 G_AURA praca_kasa;20.95 PRZED_PULS rozmawia;21.9 PULS rozmawia;23.8 PULS tanczy;25.6 P3 spi
+O|g_bartek|Bartek · Techno Spot|g_bartek@miasto|||1.800|m2|1.020|gaduła|pracownik|T07||Chod2|Pracuje: Techno Spot w Galerii Głównej.|elektro
+D|6 T07 dom;9.1 G_TECHNO praca_kasa;13.2 GALERIA je;14.2 G_TECHNO praca_sprzedaz;16.2 G_TECHNO praca_kasa;18.2 BAR piwo;19.8 T07 dom;22.2 PULS_BAR piwo;24.2 PULS tanczy;25.8 T07 spi
+D|6 T07 dom;8.5 DWORZEC siedzi;10.2 PROMENADA_Z spacer;11.8 G_TECHNO praca_kasa;16 GALERIA kawa;17 G_TECHNO praca_sprzedaz;18.6 G_TECHNO praca_kasa;20.95 PRZED_PULS rozmawia;21.8 PULS tanczy;23.7 PULS rozmawia;25.5 T07 spi
+D|6 T07 dom;10.1 G_TECHNO praca_kasa;14.7 GALERIA je;15.7 G_TECHNO praca_sprzedaz;17.7 G_TECHNO praca_kasa;20.95 BAR piwo;22.3 PULS tanczy;24.3 T07 spi
+O|g_irena|Irena · Księgarnia Słowo|g_irena@miasto|||1.650|k1|0.920|ciepła|pracownik|T06||ChodK2|Pracuje: Księgarnia Słowo w Galerii Głównej.|ksiazki
+D|6 T06 dom;8.9 BANK zalatwia;10.6 KAWIARNIA kawa;12.2 G_SLOWO praca_kasa;16.4 GALERIA kawa;17.4 G_SLOWO praca_sprzedaz;19 G_SLOWO praca_kasa;20.95 T06 spi
+D|6 T06 dom;10 G_SLOWO praca_kasa;14.6 GALERIA je;15.6 G_SLOWO praca_sprzedaz;17.6 G_SLOWO praca_kasa;20.95 T06 spi
+D|6 T06 dom;8.9 G_SLOWO praca_kasa;13 GALERIA kawa;14 G_SLOWO praca_sprzedaz;16 G_SLOWO praca_kasa;18 BAR piwo;19.6 T06 dom;20.6 LODY je;22.3 T06 spi
+O|g_piotr|Piotr · Jubiler Srebro|g_piotr@miasto|||1.790|m1|0.960|spokojny|pracownik|T04||ChodPan|Pracuje: Jubiler Srebro w Galerii Głównej.|bizuteria
+D|6 T04 dom;9.9 G_JUBILER praca_kasa;14.5 GALERIA je;15.5 G_JUBILER praca_sprzedaz;17.5 G_JUBILER praca_kasa;20.95 T04 spi
+D|6 T04 dom;9.3 G_JUBILER praca_kasa;13.4 GALERIA kawa;14.4 G_JUBILER praca_sprzedaz;16.4 G_JUBILER praca_kasa;18.4 KAWIARNIA kawa;20 T04 dom;21 BURGER je;22.7 T04 spi
+D|6 T04 dom;8.7 PROMENADA_Z spacer;10.4 BANK zalatwia;12 G_JUBILER praca_kasa;16.2 GALERIA je;17.2 G_JUBILER praca_sprzedaz;18.8 G_JUBILER praca_kasa;20.95 T04 spi
+O|g_joanna|Joanna · Apteka Zdrowie|g_joanna@miasto|||1.700|k1|0.980|konkretna|pracownik|T04||ChodK1|Pracuje: Apteka Zdrowie w Galerii Głównej.|apteka
+D|6 T04 dom;9.2 G_APTEKA praca_kasa;13.3 GALERIA kawa;14.3 G_APTEKA praca_sprzedaz;16.3 G_APTEKA praca_kasa;18.3 PROMENADA_S spacer;19.9 T04 dom;22.3 PULS tanczy;24.3 PULS rozmawia;25.9 T04 spi
+D|6 T04 dom;8.6 KAWIARNIA kawa;10.3 RYNEK telefon;11.9 G_APTEKA praca_kasa;16.1 GALERIA je;17.1 G_APTEKA praca_sprzedaz;18.7 G_APTEKA praca_kasa;20.95 PRZED_PULS rozmawia;21.9 PULS tanczy;23.8 PULS_BAR piwo;25.6 T04 spi
+D|6 T04 dom;10.2 G_APTEKA praca_kasa;14.8 GALERIA kawa;15.8 G_APTEKA praca_sprzedaz;17.8 G_APTEKA praca_kasa;20.95 T04 spi
+O|g_pawel|Paweł · Optyk Wizja|g_pawel@miasto|||1.780|m1|0.920|spokojny|pracownik|T05||ChodStarszy|Pracuje: Optyk Wizja w Galerii Głównej.|optyk
+D|6 T05 dom;8.5 LODY je;10.2 PARK spacer;11.8 G_OPTYK praca_kasa;16 GALERIA je;17 G_OPTYK praca_sprzedaz;18.6 G_OPTYK praca_kasa;20.95 T05 spi
+D|6 T05 dom;10.1 G_OPTYK praca_kasa;14.7 GALERIA kawa;15.7 G_OPTYK praca_sprzedaz;17.7 G_OPTYK praca_kasa;20.95 T05 spi
+D|6 T05 dom;9 G_OPTYK praca_kasa;13.1 GALERIA je;14.1 G_OPTYK praca_sprzedaz;16.1 G_OPTYK praca_kasa;18.1 PROMENADA_S spacer;19.7 T05 dom;20.7 PROMENADA_W spacer;22.4 T05 spi
+O|g_nadia|Nadia · Butik Braxhorn|g_nadia@miasto|||1.740|k1|1.000|elegancka|pracownik|T06||ChodVip|Pracuje: Butik Braxhorn w Galerii Głównej.|moda
+D|6 T06 dom;10 G_BUTIK praca_kasa;14.6 GALERIA kawa;15.6 G_BUTIK praca_sprzedaz;17.6 G_BUTIK praca_kasa;20.95 T06 spi
+D|6 T06 dom;8.9 G_BUTIK praca_kasa;13 GALERIA je;14 G_BUTIK praca_sprzedaz;16 G_BUTIK praca_kasa;18 PORT oglada;19.6 T06 dom;22 PULS_BAR piwo;24 PULS tanczy;25.6 T06 spi
+D|6 T06 dom;8.8 RYNEK telefon;10.5 LODY je;12.1 G_BUTIK praca_kasa;16.3 GALERIA kawa;17.3 G_BUTIK praca_sprzedaz;18.9 G_BUTIK praca_kasa;20.95 PRZED_PULS rozmawia;22.1 PULS tanczy;24 PULS rozmawia;25.8 T06 spi
+O|g_kacper|Kacper · GSM Centrum|g_kacper@miasto|||1.790|m2|1.080|luzak|pracownik|T07||ChodMlody|Pracuje: GSM Centrum w Galerii Głównej.|telefony
+D|6 T07 dom;9.3 G_GSM praca_kasa;13.4 GALERIA je;14.4 G_GSM praca_sprzedaz;16.4 G_GSM praca_kasa;18.4 SALON oglada;20 T07 dom;22.4 PULS tanczy;24.4 PULS_BAR piwo;26 T07 spi
+D|6 T07 dom;8.7 PARK spacer;10.4 PROMENADA_S spacer;12 G_GSM praca_kasa;16.2 GALERIA kawa;17.2 G_GSM praca_sprzedaz;18.8 G_GSM praca_kasa;20.95 PRZED_PULS rozmawia;22 PULS rozmawia;23.9 PULS tanczy;25.7 T07 spi
+D|6 T07 dom;9.8 G_GSM praca_kasa;14.4 GALERIA je;15.4 G_GSM praca_sprzedaz;17.4 G_GSM praca_kasa;20.95 BAR piwo;22 PULS_BAR piwo;24 T07 spi
+O|g_zuza|Zuza · Zabawki Hop|g_zuza@miasto|||1.660|k1|1.090|wesoła|pracownik|P5||ChodK3|Pracuje: Zabawki Hop w Galerii Głównej.|zabawki
+D|6 P5 dom;8.6 DWORZEC siedzi;10.3 PROMENADA_Z spacer;11.9 G_HOP praca_kasa;16.1 GALERIA kawa;17.1 G_HOP praca_sprzedaz;18.7 G_HOP praca_kasa;20.95 PRZED_PULS rozmawia;21.9 PULS tanczy;23.8 PULS rozmawia;25.6 P5 spi
+D|6 P5 dom;10.2 G_HOP praca_kasa;14.8 GALERIA je;15.8 G_HOP praca_sprzedaz;17.8 G_HOP praca_kasa;20.95 BAR piwo;22.4 PULS tanczy;24.4 P5 spi
+D|6 P5 dom;9.1 G_HOP praca_kasa;13.2 GALERIA kawa;14.2 G_HOP praca_sprzedaz;16.2 G_HOP praca_kasa;18.2 SALON oglada;19.8 P5 dom;22.2 PULS rozmawia;24.2 PULS tanczy;25.8 P5 spi
+O|g_monika_d|Edyta · Dom I Wnętrza|g_monika_d@miasto|||1.700|k1|0.950|elegancka|pracownik|P1||ChodK2|Pracuje: Dom I Wnętrza w Galerii Głównej.|dom
+D|6 P1 dom;10.1 G_DOM praca_kasa;14.7 GALERIA je;15.7 G_DOM praca_sprzedaz;17.7 G_DOM praca_kasa;20.95 P1 spi
+D|6 P1 dom;9 G_DOM praca_kasa;13.1 GALERIA kawa;14.1 G_DOM praca_sprzedaz;16.1 G_DOM praca_kasa;18.1 KASYNO automaty;19.7 P1 dom;20.7 PROMENADA_S spacer;22.4 P1 spi
+D|6 P1 dom;8.9 PROMENADA_S spacer;10.6 DWORZEC siedzi;12.2 G_DOM praca_kasa;16.4 GALERIA je;17.4 G_DOM praca_sprzedaz;19 G_DOM praca_kasa;20.95 P1 spi
+O|g_artur|Artur · Moto I Rowery|g_artur@miasto|||1.830|m1|0.940|konkretny|pracownik|P2||ChodTwardy|Pracuje: Moto I Rowery w Galerii Głównej.|moto
+D|6 P2 dom;8.9 G_MOTO praca_kasa;13 GALERIA kawa;14 G_MOTO praca_sprzedaz;16 G_MOTO praca_kasa;18 PIZZA je;19.6 P2 dom;22 PULS rozmawia;24 PULS tanczy;25.6 P2 spi
+D|6 P2 dom;8.8 PROMENADA_Z spacer;10.5 BANK zalatwia;12.1 G_MOTO praca_kasa;16.3 GALERIA je;17.3 G_MOTO praca_sprzedaz;18.9 G_MOTO praca_kasa;20.95 PRZED_PULS rozmawia;22.1 PULS_BAR piwo;24 PULS tanczy;25.8 P2 spi
+D|6 P2 dom;9.9 G_MOTO praca_kasa;14.5 GALERIA kawa;15.5 G_MOTO praca_sprzedaz;17.5 G_MOTO praca_kasa;20.95 P2 spi
+O|g_wiktor|Wiktor · Zegarki Czas|g_wiktor@miasto|||1.770|m1|0.880|spokojny|pracownik|P4||ChodStarszy|Pracuje: Zegarki Czas w Galerii Głównej.|bizuteria
+D|6 P4 dom;8.7 KAWIARNIA kawa;10.4 RYNEK telefon;12 G_CZAS praca_kasa;16.2 GALERIA je;17.2 G_CZAS praca_sprzedaz;18.8 G_CZAS praca_kasa;20.95 P4 spi
+D|6 P4 dom;9.8 G_CZAS praca_kasa;14.4 GALERIA kawa;15.4 G_CZAS praca_sprzedaz;17.4 G_CZAS praca_kasa;20.95 P4 spi
+D|6 P4 dom;9.2 G_CZAS praca_kasa;13.3 GALERIA je;14.3 G_CZAS praca_sprzedaz;16.3 G_CZAS praca_kasa;18.3 PIZZA je;19.9 P4 dom;20.9 PORT oglada;22.6 P4 spi
+O|g_sandra|Sandra · Torby I Walizki|g_sandra@miasto|||1.710|k1|1.010|uprzejma|pracownik|P3||ChodK4|Pracuje: Torby I Walizki w Galerii Głównej.|torby
+D|6 P3 dom;10.2 G_TORBY praca_kasa;14.8 GALERIA kawa;15.8 G_TORBY praca_sprzedaz;17.8 G_TORBY praca_kasa;20.95 P3 spi
+D|6 P3 dom;9.1 G_TORBY praca_kasa;13.2 GALERIA je;14.2 G_TORBY praca_sprzedaz;16.2 G_TORBY praca_kasa;18.2 PARK spacer;19.8 P3 dom;22.2 PULS tanczy;24.2 PULS_BAR piwo;25.8 P3 spi
+D|6 P3 dom;8.5 BANK zalatwia;10.2 KAWIARNIA kawa;11.8 G_TORBY praca_kasa;16 GALERIA kawa;17 G_TORBY praca_sprzedaz;18.6 G_TORBY praca_kasa;20.95 PRZED_PULS rozmawia;21.8 PULS rozmawia;23.7 PULS tanczy;25.5 P3 spi
+O|g_halina|Halina · Kwiaciarnia|g_halina@miasto|||1.670|k1|0.930|ciepła|pracownik|T07||ChodK2|Pracuje: Kwiaciarnia w Galerii Głównej.|kwiaty
+D|6 T07 dom;9 G_KWIATY praca_kasa;13.1 GALERIA je;14.1 G_KWIATY praca_sprzedaz;16.1 G_KWIATY praca_kasa;18.1 MARINA je;19.7 T07 dom;20.7 KASYNO automaty;22.4 T07 spi
+D|6 T07 dom;8.9 RYNEK telefon;10.6 LODY je;12.2 G_KWIATY praca_kasa;16.4 GALERIA kawa;17.4 G_KWIATY praca_sprzedaz;19 G_KWIATY praca_kasa;20.95 T07 spi
+D|6 T07 dom;10 G_KWIATY praca_kasa;14.6 GALERIA je;15.6 G_KWIATY praca_sprzedaz;17.6 G_KWIATY praca_kasa;20.95 T07 spi
+O|g_marcin|Marcin · Świat RTV|g_marcin@miasto|||1.820|m2|0.980|uprzejmy|pracownik|T06||Chod1|Pracuje: Świat RTV w Galerii Głównej.|elektro
+D|6 T06 dom;8.8 PARK spacer;10.5 PROMENADA_S spacer;12.1 G_RTV praca_kasa;16.3 GALERIA kawa;17.3 G_RTV praca_sprzedaz;18.9 G_RTV praca_kasa;20.95 PRZED_PULS rozmawia;22.1 PULS rozmawia;24 PULS tanczy;25.8 T06 spi
+D|6 T06 dom;9.9 G_RTV praca_kasa;14.5 GALERIA je;15.5 G_RTV praca_sprzedaz;17.5 G_RTV praca_kasa;20.95 BAR piwo;22.1 PULS_BAR piwo;24.1 T06 spi
+D|6 T06 dom;9.3 G_RTV praca_kasa;13.4 GALERIA kawa;14.4 G_RTV praca_sprzedaz;16.4 G_RTV praca_kasa;18.4 MARINA je;20 T06 dom;22.4 PULS tanczy;24.4 PULS rozmawia;26 T06 spi
+O|g_ania|Ania · Drogeria Lila|g_ania@miasto|||1.680|k1|1.060|wesoła|pracownik|T04||ChodK1|Pracuje: Drogeria Lila w Galerii Głównej.|uroda
+D|6 T04 dom;9.8 G_LILA praca_kasa;14.4 GALERIA je;15.4 G_LILA praca_sprzedaz;17.4 G_LILA praca_kasa;20.95 BAR piwo;22 PULS tanczy;24 T04 spi
+D|6 T04 dom;9.2 G_LILA praca_kasa;13.3 GALERIA kawa;14.3 G_LILA praca_sprzedaz;16.3 G_LILA praca_kasa;18.3 RYNEK rozmawia;19.9 T04 dom;22.3 PULS rozmawia;24.3 PULS tanczy;25.9 T04 spi
+D|6 T04 dom;8.6 LODY je;10.3 PARK spacer;11.9 G_LILA praca_kasa;16.1 GALERIA je;17.1 G_LILA praca_sprzedaz;18.7 G_LILA praca_kasa;20.95 PRZED_PULS rozmawia;21.9 PULS_BAR piwo;23.8 PULS tanczy;25.6 T04 spi
+O|g_teresa|Teresa · Braxhorn Market|g_teresa@miasto|||1.660|k1|0.940|gaduła|pracownik|T04||ChodK2|Pracuje: Braxhorn Market w Galerii Głównej.|market
+D|6 T04 dom;9.1 G_MARKET praca_kasa;13.2 GALERIA kawa;14.2 G_MARKET praca_sprzedaz;16.2 G_MARKET praca_kasa;18.2 LODY je;19.8 T04 dom;20.8 PARK spacer;22.5 T04 spi
+D|6 T04 dom;8.5 PROMENADA_S spacer;10.2 DWORZEC siedzi;11.8 G_MARKET praca_kasa;16 GALERIA je;17 G_MARKET praca_sprzedaz;18.6 G_MARKET praca_kasa;20.95 T04 spi
+D|6 T04 spi;9.8 PARK spacer;11.6 KASYNO automaty;13.8 PROMENADA_S spacer;17.8 T04 dom;19.9 MARINA je;22 T04 dom;22.3 T04 spi
+O|g_szymon|Szymon · Braxhorn Market|g_szymon@miasto|||1.810|m1|1.000|konkretny|pracownik|T05||Chod1|Pracuje: Braxhorn Market w Galerii Głównej.|market
+D|6 T05 dom;8.9 PROMENADA_Z spacer;10.6 BANK zalatwia;12.2 G_MARKET praca_kasa;16.4 GALERIA je;17.4 G_MARKET praca_sprzedaz;19 G_MARKET praca_kasa;20.95 PRZED_PULS rozmawia;22.2 PULS_BAR piwo;24.1 PULS tanczy;25.9 T05 spi
+D|6 T05 dom;9.1 G_MARKET praca_kasa;13.2 GALERIA kawa;14.2 G_MARKET praca_sprzedaz;16.2 G_MARKET praca_kasa;18.2 PIZZA je;19.8 T05 dom;20.8 PORT oglada;22.5 T05 spi
+D|6 T05 dom;9.8 G_MARKET praca_kasa;14.4 GALERIA je;15.4 G_MARKET praca_sprzedaz;17.4 G_MARKET praca_kasa;20.95 BAR piwo;22 PULS tanczy;24 T05 spi
+O|g_igor|Igor · Lombard GSM|g_igor@miasto|||1.800|m1|0.900|cwany|pracownik|T06||ChodLuz|Pracuje: Lombard GSM w Galerii Głównej.|lombard
+D|6 T06 dom;9.9 G_LOMBARD praca_kasa;14.5 GALERIA kawa;15.5 G_LOMBARD praca_sprzedaz;17.5 G_LOMBARD praca_kasa;20.95 T06 spi
+D|6 T06 dom;9.3 G_LOMBARD praca_kasa;13.4 GALERIA je;14.4 G_LOMBARD praca_sprzedaz;16.4 G_LOMBARD praca_kasa;18.4 BURGER je;20 T06 dom;22.4 PULS_BAR piwo;24.4 PULS tanczy;26 T06 spi
+D|6 T06 dom;8.7 DWORZEC siedzi;10.4 PROMENADA_Z spacer;12 G_LOMBARD praca_kasa;16.2 GALERIA kawa;17.2 G_LOMBARD praca_sprzedaz;18.8 G_LOMBARD praca_kasa;20.95 PRZED_PULS rozmawia;22 PULS tanczy;23.9 PULS rozmawia;25.7 T06 spi
+O|g_luca|Luca · Pizza Napoli|g_luca@miasto|||1.790|m2|1.010|wesoły|pracownik|T07||Chod2|Pracuje: Pizza Napoli w Galerii Głównej.|pizza
+D|6 T07 dom;9.2 G_PIZZA praca_kasa;13.3 GALERIA je;14.3 G_PIZZA praca_sprzedaz;16.3 G_PIZZA praca_kasa;18.3 PROMENADA_W spacer;19.9 T07 dom;22.3 PULS tanczy;24.3 PULS_BAR piwo;25.9 T07 spi
+D|6 T07 dom;8.6 BANK zalatwia;10.3 KAWIARNIA kawa;11.9 G_PIZZA praca_kasa;16.1 GALERIA kawa;17.1 G_PIZZA praca_sprzedaz;18.7 G_PIZZA praca_kasa;20.95 PRZED_PULS rozmawia;21.9 PULS rozmawia;23.8 PULS tanczy;25.6 T07 spi
+D|6 T07 dom;10.2 G_PIZZA praca_kasa;14.8 GALERIA je;15.8 G_PIZZA praca_sprzedaz;17.8 G_PIZZA praca_kasa;20.95 BAR piwo;22.4 PULS_BAR piwo;24.4 T07 spi
+O|g_emre|Emre · Kebab Grill|g_emre@miasto|||1.800|m1|1.030|gaduła|pracownik|P5||ChodLuz|Pracuje: Kebab Grill w Galerii Głównej.|kebab
+D|6 P5 dom;8.5 RYNEK telefon;10.2 LODY je;11.8 G_KEBAB praca_kasa;16 GALERIA kawa;17 G_KEBAB praca_sprzedaz;18.6 G_KEBAB praca_kasa;20.95 PRZED_PULS rozmawia;21.8 PULS tanczy;23.7 PULS rozmawia;25.5 P5 spi
+D|6 P5 dom;10.1 G_KEBAB praca_kasa;14.7 GALERIA je;15.7 G_KEBAB praca_sprzedaz;17.7 G_KEBAB praca_kasa;20.95 BAR piwo;22.3 PULS tanczy;24.3 P5 spi
+D|6 P5 dom;9 G_KEBAB praca_kasa;13.1 GALERIA kawa;14.1 G_KEBAB praca_sprzedaz;16.1 G_KEBAB praca_kasa;18.1 PROMENADA_W spacer;19.7 P5 dom;22.1 PULS rozmawia;24.1 PULS tanczy;25.7 P5 spi
+O|g_mai|Mai · Sushi Zen|g_mai@miasto|||1.630|k1|1.050|spokojna|pracownik|P1||ChodK1|Pracuje: Sushi Zen w Galerii Głównej.|sushi
+D|6 P1 dom;10 G_SUSHI praca_kasa;14.6 GALERIA je;15.6 G_SUSHI praca_sprzedaz;17.6 G_SUSHI praca_kasa;20.95 BAR piwo;22.2 PULS_BAR piwo;24.2 P1 spi
+D|6 P1 dom;8.9 G_SUSHI praca_kasa;13 GALERIA kawa;14 G_SUSHI praca_sprzedaz;16 G_SUSHI praca_kasa;18 BAR piwo;19.6 P1 dom;22 PULS tanczy;24 PULS rozmawia;25.6 P1 spi
+D|6 P1 dom;8.8 KAWIARNIA kawa;10.5 RYNEK telefon;12.1 G_SUSHI praca_kasa;16.3 GALERIA je;17.3 G_SUSHI praca_sprzedaz;18.9 G_SUSHI praca_kasa;20.95 PRZED_PULS rozmawia;22.1 PULS tanczy;24 PULS_BAR piwo;25.8 P1 spi
+O|g_julia|Julia · Burger Bar|g_julia@miasto|||1.700|k1|1.100|wesoła|pracownik|P2||ChodK3|Pracuje: Burger Bar w Galerii Głównej.|burger
+D|6 P2 dom;9.3 G_BURGER praca_kasa;13.4 GALERIA kawa;14.4 G_BURGER praca_sprzedaz;16.4 G_BURGER praca_kasa;18.4 KAWIARNIA kawa;20 P2 dom;22.4 PULS rozmawia;24.4 PULS tanczy;26 P2 spi
+D|6 P2 dom;8.7 LODY je;10.4 PARK spacer;12 G_BURGER praca_kasa;16.2 GALERIA je;17.2 G_BURGER praca_sprzedaz;18.8 G_BURGER praca_kasa;20.95 PRZED_PULS rozmawia;22 PULS_BAR piwo;23.9 PULS tanczy;25.7 P2 spi
+D|6 P2 dom;9.8 G_BURGER praca_kasa;14.4 GALERIA kawa;15.4 G_BURGER praca_sprzedaz;17.4 G_BURGER praca_kasa;20.95 P2 spi
+O|g_krystyna|Krystyna · Pierogi U Babci|g_krystyna@miasto|||1.620|k1|0.890|ciepła|pracownik|P4||ChodK2|Pracuje: Pierogi U Babci w Galerii Głównej.|pierogi
+D|6 P4 dom;8.6 PROMENADA_S spacer;10.3 DWORZEC siedzi;11.9 G_PIEROGI praca_kasa;16.1 GALERIA je;17.1 G_PIEROGI praca_sprzedaz;18.7 G_PIEROGI praca_kasa;20.95 P4 spi
+D|6 P4 dom;10.2 G_PIEROGI praca_kasa;14.8 GALERIA kawa;15.8 G_PIEROGI praca_sprzedaz;17.8 G_PIEROGI praca_kasa;20.95 P4 spi
+D|6 P4 dom;9.1 G_PIEROGI praca_kasa;13.2 GALERIA je;14.2 G_PIEROGI praca_sprzedaz;16.2 G_PIEROGI praca_kasa;18.2 KAWIARNIA kawa;19.8 P4 dom;20.8 BURGER je;22.5 P4 spi
+O|g_haru|Haru · Thai Wok|g_haru@miasto|||1.760|m2|1.030|konkretny|pracownik|P3||ChodMlody|Pracuje: Thai Wok w Galerii Głównej.|thai
+D|6 P3 dom;10.1 G_THAI praca_kasa;14.7 GALERIA kawa;15.7 G_THAI praca_sprzedaz;17.7 G_THAI praca_kasa;20.95 P3 spi
+D|6 P3 dom;9 G_THAI praca_kasa;13.1 GALERIA je;14.1 G_THAI praca_sprzedaz;16.1 G_THAI praca_kasa;18.1 PROMENADA_S spacer;19.7 P3 dom;22.1 PULS tanczy;24.1 PULS_BAR piwo;25.7 P3 spi
+D|6 P3 dom;8.9 PARK spacer;10.6 PROMENADA_S spacer;12.2 G_THAI praca_kasa;16.4 GALERIA kawa;17.4 G_THAI praca_sprzedaz;19 G_THAI praca_kasa;20.95 PRZED_PULS rozmawia;22.2 PULS rozmawia;24.1 PULS tanczy;25.9 P3 spi
+O|g_iga|Iga · Sałatki Fresh|g_iga@miasto|||1.690|k1|1.080|wesoła|pracownik|T07||ChodK3|Pracuje: Sałatki Fresh w Galerii Głównej.|salatki
+D|6 T07 dom;8.9 G_SALATKI praca_kasa;13 GALERIA je;14 G_SALATKI praca_sprzedaz;16 G_SALATKI praca_kasa;18 PORT oglada;19.6 T07 dom;22 PULS_BAR piwo;24 PULS tanczy;25.6 T07 spi
+D|6 T07 dom;8.8 DWORZEC siedzi;10.5 PROMENADA_Z spacer;12.1 G_SALATKI praca_kasa;16.3 GALERIA kawa;17.3 G_SALATKI praca_sprzedaz;18.9 G_SALATKI praca_kasa;20.95 PRZED_PULS rozmawia;22.1 PULS tanczy;24 PULS rozmawia;25.8 T07 spi
+D|6 T07 dom;9.9 G_SALATKI praca_kasa;14.5 GALERIA je;15.5 G_SALATKI praca_sprzedaz;17.5 G_SALATKI praca_kasa;20.95 BAR piwo;22.1 PULS tanczy;24.1 T07 spi
+O|g_leon|Leon · Café Dolce|g_leon@miasto|||1.830|m1|0.980|luzak|pracownik|T06||ChodLuz|Pracuje: Café Dolce w Galerii Głównej.|kawa
+D|6 T06 dom;8.7 BANK zalatwia;10.4 KAWIARNIA kawa;12 G_DOLCE praca_kasa;16.2 GALERIA kawa;17.2 G_DOLCE praca_sprzedaz;18.8 G_DOLCE praca_kasa;20.95 PRZED_PULS rozmawia;22 PULS rozmawia;23.9 PULS tanczy;25.7 T06 spi
+D|6 T06 dom;9.8 G_DOLCE praca_kasa;14.4 GALERIA je;15.4 G_DOLCE praca_sprzedaz;17.4 G_DOLCE praca_kasa;20.95 BAR piwo;22 PULS_BAR piwo;24 T06 spi
+D|6 T06 dom;9.2 G_DOLCE praca_kasa;13.3 GALERIA kawa;14.3 G_DOLCE praca_sprzedaz;16.3 G_DOLCE praca_kasa;18.3 PORT oglada;19.9 T06 dom;22.3 PULS tanczy;24.3 PULS rozmawia;25.9 T06 spi
+O|g_filip|Filip · Kino|g_filip@miasto|||1.800|m2|1.060|uprzejmy|pracownik|T04||ChodMlody|Pracuje: Kino w Galerii Głównej.|kino
+D|6 T04 dom;9.3 G_KINO praca_kasa;13.4 GALERIA je;14.4 G_KINO praca_sprzedaz;16.4 G_KINO praca_kasa;18.4 BAR piwo;20 T04 dom;21 LODY je;22.7 T04 spi
+D|6 T04 dom;8.7 BANK zalatwia;10.4 KAWIARNIA kawa;12 G_KINO praca_kasa;16.2 GALERIA kawa;17.2 G_KINO praca_sprzedaz;18.8 G_KINO praca_kasa;20.95 PRZED_PULS rozmawia;22 PULS rozmawia;23.9 PULS tanczy;25.7 T04 spi
+D|6 T04 spi;9.5 PROMENADA_Z spacer;11.3 MARINA je;13.5 KASYNO automaty;15.5 BANK zalatwia;17.5 T04 dom;19.6 PROMENADA_S spacer;21.8 PULS tanczy;25.7 T04 spi
+O|g_wiki|Wiktoria · Kino|g_wiki@miasto|||1.700|k1|1.040|wesoła|pracownik|T04||ChodK1|Pracuje: Kino w Galerii Głównej.|kino
+D|6 T04 dom;8.6 RYNEK telefon;10.3 LODY je;11.9 G_KINO praca_kasa;16.1 GALERIA kawa;17.1 G_KINO praca_sprzedaz;18.7 G_KINO praca_kasa;20.95 PRZED_PULS rozmawia;21.9 PULS tanczy;23.8 PULS rozmawia;25.6 T04 spi
+D|6 T04 dom;9.3 G_KINO praca_kasa;13.4 GALERIA je;14.4 G_KINO praca_sprzedaz;16.4 G_KINO praca_kasa;18.4 RYNEK rozmawia;20 T04 dom;21 PIZZA je;22.7 T04 spi
+D|6 T04 dom;10 G_KINO praca_kasa;14.6 GALERIA kawa;15.6 G_KINO praca_sprzedaz;17.6 G_KINO praca_kasa;20.95 T04 spi
+O|g_kamila|Kamila · Sport Style|g_kamila@miasto|||1.730|k1|1.020|energiczna|pracownik|T05||ChodK4|Pracuje: Sport Style w Galerii Głównej.|sport
+D|6 T05 dom;8.8 LODY je;10.5 PARK spacer;12.1 G_STYLE praca_kasa;16.3 GALERIA je;17.3 G_STYLE praca_sprzedaz;18.9 G_STYLE praca_kasa;20.95 PRZED_PULS rozmawia;22.1 PULS_BAR piwo;24 PULS tanczy;25.8 T05 spi
+D|6 T05 dom;9.9 G_STYLE praca_kasa;14.5 GALERIA kawa;15.5 G_STYLE praca_sprzedaz;17.5 G_STYLE praca_kasa;20.95 T05 spi
+D|6 T05 dom;9.3 G_STYLE praca_kasa;13.4 GALERIA je;14.4 G_STYLE praca_sprzedaz;16.4 G_STYLE praca_kasa;18.4 KASYNO automaty;20 T05 dom;22.4 PULS tanczy;24.4 PULS_BAR piwo;26 T05 spi
+O|g_olek|Olek · Denim 77|g_olek@miasto|||1.820|m2|1.000|luzak|pracownik|T06||ChodLuz|Pracuje: Denim 77 w Galerii Głównej.|moda
+D|6 T06 dom;9.8 G_DENIM praca_kasa;14.4 GALERIA kawa;15.4 G_DENIM praca_sprzedaz;17.4 G_DENIM praca_kasa;20.95 T06 spi
+D|6 T06 dom;9.2 G_DENIM praca_kasa;13.3 GALERIA je;14.3 G_DENIM praca_sprzedaz;16.3 G_DENIM praca_kasa;18.3 PIZZA je;19.9 T06 dom;22.3 PULS_BAR piwo;24.3 PULS tanczy;25.9 T06 spi
+D|6 T06 dom;8.6 RYNEK telefon;10.3 LODY je;11.9 G_DENIM praca_kasa;16.1 GALERIA kawa;17.1 G_DENIM praca_sprzedaz;18.7 G_DENIM praca_kasa;20.95 PRZED_PULS rozmawia;21.9 PULS tanczy;23.8 PULS rozmawia;25.6 T06 spi
+O|g_ewelina|Ewelina · Kids World|g_ewelina@miasto|||1.690|k1|1.000|ciepła|pracownik|T07||ChodK1|Pracuje: Kids World w Galerii Głównej.|zabawki
+D|6 T07 dom;9.1 G_KIDS praca_kasa;13.2 GALERIA je;14.2 G_KIDS praca_sprzedaz;16.2 G_KIDS praca_kasa;18.2 PARK spacer;19.8 T07 dom;22.2 PULS tanczy;24.2 PULS_BAR piwo;25.8 T07 spi
+D|6 T07 dom;8.5 PARK spacer;10.2 PROMENADA_S spacer;11.8 G_KIDS praca_kasa;16 GALERIA kawa;17 G_KIDS praca_sprzedaz;18.6 G_KIDS praca_kasa;20.95 PRZED_PULS rozmawia;21.8 PULS rozmawia;23.7 PULS tanczy;25.5 T07 spi
+D|6 T07 dom;10.1 G_KIDS praca_kasa;14.7 GALERIA je;15.7 G_KIDS praca_sprzedaz;17.7 G_KIDS praca_kasa;20.95 BAR piwo;22.3 PULS_BAR piwo;24.3 T07 spi
+O|g_maks|Maks · Games Zone|g_maks@miasto|||1.750|m2|1.090|luzak|pracownik|P5||ChodMlody|Pracuje: Games Zone w Galerii Głównej.|gry
+D|6 P5 dom;8.9 DWORZEC siedzi;10.6 PROMENADA_Z spacer;12.2 G_GAMES praca_kasa;16.4 GALERIA kawa;17.4 G_GAMES praca_sprzedaz;19 G_GAMES praca_kasa;20.95 PRZED_PULS rozmawia;22.2 PULS tanczy;24.1 PULS rozmawia;25.9 P5 spi
+D|6 P5 dom;10 G_GAMES praca_kasa;14.6 GALERIA je;15.6 G_GAMES praca_sprzedaz;17.6 G_GAMES praca_kasa;20.95 BAR piwo;22.2 PULS tanczy;24.2 P5 spi
+D|6 P5 dom;8.9 G_GAMES praca_kasa;13 GALERIA kawa;14 G_GAMES praca_sprzedaz;16 G_GAMES praca_kasa;18 PARK spacer;19.6 P5 dom;22 PULS rozmawia;24 PULS tanczy;25.6 P5 spi
+O|g_robert|Robert · Foto Studio|g_robert@miasto|||1.800|m1|0.950|gaduła|pracownik|P1||ChodPan|Pracuje: Foto Studio w Galerii Głównej.|foto
+D|6 P1 dom;9.9 G_FOTO praca_kasa;14.5 GALERIA je;15.5 G_FOTO praca_sprzedaz;17.5 G_FOTO praca_kasa;20.95 P1 spi
+D|6 P1 dom;9.3 G_FOTO praca_kasa;13.4 GALERIA kawa;14.4 G_FOTO praca_sprzedaz;16.4 G_FOTO praca_kasa;18.4 MARINA je;20 P1 dom;21 KASYNO automaty;22.7 P1 spi
+D|6 P1 dom;8.7 PROMENADA_S spacer;10.4 DWORZEC siedzi;12 G_FOTO praca_kasa;16.2 GALERIA je;17.2 G_FOTO praca_sprzedaz;18.8 G_FOTO praca_kasa;20.95 P1 spi
+O|g_aleksander|Aleks · Elegancja|g_aleksander@miasto|||1.830|m2|0.960|elegancki|pracownik|P2||ChodPan|Pracuje: Elegancja w Galerii Głównej.|moda
+D|6 P2 dom;9.2 G_ELEG praca_kasa;13.3 GALERIA kawa;14.3 G_ELEG praca_sprzedaz;16.3 G_ELEG praca_kasa;18.3 RYNEK rozmawia;19.9 P2 dom;22.3 PULS rozmawia;24.3 PULS tanczy;25.9 P2 spi
+D|6 P2 dom;8.6 PROMENADA_Z spacer;10.3 BANK zalatwia;11.9 G_ELEG praca_kasa;16.1 GALERIA je;17.1 G_ELEG praca_sprzedaz;18.7 G_ELEG praca_kasa;20.95 PRZED_PULS rozmawia;21.9 PULS_BAR piwo;23.8 PULS tanczy;25.6 P2 spi
+D|6 P2 dom;10.2 G_ELEG praca_kasa;14.8 GALERIA kawa;15.8 G_ELEG praca_sprzedaz;17.8 G_ELEG praca_kasa;20.95 P2 spi
+O|g_beata|Beata · Buty Miejskie|g_beata@miasto|||1.700|k1|0.960|elegancka|pracownik|P4||ChodVip|Pracuje: Buty Miejskie w Galerii Głównej.|buty
+D|6 P4 dom;8.5 KAWIARNIA kawa;10.2 RYNEK telefon;11.8 G_BUTY praca_kasa;16 GALERIA je;17 G_BUTY praca_sprzedaz;18.6 G_BUTY praca_kasa;20.95 P4 spi
+D|6 P4 dom;10.1 G_BUTY praca_kasa;14.7 GALERIA kawa;15.7 G_BUTY praca_sprzedaz;17.7 G_BUTY praca_kasa;20.95 P4 spi
+D|6 P4 dom;9 G_BUTY praca_kasa;13.1 GALERIA je;14.1 G_BUTY praca_sprzedaz;16.1 G_BUTY praca_kasa;18.1 RYNEK rozmawia;19.7 P4 dom;20.7 PIZZA je;22.4 P4 spi
+O|g_natalia|Natalia · Kosmetyki Natura|g_natalia@miasto|||1.710|k1|1.030|ciepła|pracownik|P3||ChodK3|Pracuje: Kosmetyki Natura w Galerii Głównej.|uroda
+D|6 P3 dom;10 G_NATURA praca_kasa;14.6 GALERIA kawa;15.6 G_NATURA praca_sprzedaz;17.6 G_NATURA praca_kasa;20.95 P3 spi
+D|6 P3 dom;8.9 G_NATURA praca_kasa;13 GALERIA je;14 G_NATURA praca_sprzedaz;16 G_NATURA praca_kasa;18 LODY je;19.6 P3 dom;22 PULS tanczy;24 PULS_BAR piwo;25.6 P3 spi
+D|6 P3 dom;8.8 BANK zalatwia;10.5 KAWIARNIA kawa;12.1 G_NATURA praca_kasa;16.3 GALERIA kawa;17.3 G_NATURA praca_sprzedaz;18.9 G_NATURA praca_kasa;20.95 PRZED_PULS rozmawia;22.1 PULS rozmawia;24 PULS tanczy;25.8 P3 spi
+O|g_konrad|Konrad · Audio HiFi|g_konrad@miasto|||1.810|m1|0.860|spokojny|pracownik|T07||Chod1|Pracuje: Audio HiFi w Galerii Głównej.|elektro
+D|6 T07 dom;9.3 G_AUDIO praca_kasa;13.4 GALERIA je;14.4 G_AUDIO praca_sprzedaz;16.4 G_AUDIO praca_kasa;18.4 BURGER je;20 T07 dom;22.4 PULS_BAR piwo;24.4 PULS tanczy;26 T07 spi
+D|6 T07 dom;8.7 RYNEK telefon;10.4 LODY je;12 G_AUDIO praca_kasa;16.2 GALERIA kawa;17.2 G_AUDIO praca_sprzedaz;18.8 G_AUDIO praca_kasa;20.95 PRZED_PULS rozmawia;22 PULS tanczy;23.9 PULS rozmawia;25.7 T07 spi
+D|6 T07 dom;9.8 G_AUDIO praca_kasa;14.4 GALERIA je;15.4 G_AUDIO praca_sprzedaz;17.4 G_AUDIO praca_kasa;20.95 BAR piwo;22 PULS tanczy;24 T07 spi
+O|g_grazyna|Grażyna · Papiernia|g_grazyna@miasto|||1.650|k1|0.910|gaduła|pracownik|T06||ChodK2|Pracuje: Papiernia w Galerii Głównej.|ksiazki
+D|6 T06 dom;8.6 PARK spacer;10.3 PROMENADA_S spacer;11.9 G_PAPIER praca_kasa;16.1 GALERIA kawa;17.1 G_PAPIER praca_sprzedaz;18.7 G_PAPIER praca_kasa;20.95 T06 spi
+D|6 T06 dom;10.2 G_PAPIER praca_kasa;14.8 GALERIA je;15.8 G_PAPIER praca_sprzedaz;17.8 G_PAPIER praca_kasa;20.95 T06 spi
+D|6 T06 dom;9.1 G_PAPIER praca_kasa;13.2 GALERIA kawa;14.2 G_PAPIER praca_sprzedaz;16.2 G_PAPIER praca_kasa;18.2 BURGER je;19.8 T06 dom;20.8 MARINA je;22 T06 dom;22.5 T06 spi
+O|g_patrycja|Patrycja · Braxhorn Electronics|g_patrycja@miasto|||1.730|k1|0.990|konkretna|pracownik|T04||ChodVip|Pracuje: Braxhorn Electronics w Galerii Głównej.|elektro
+D|6 T04 dom;9.2 G_ELECTRO praca_kasa;13.3 GALERIA je;14.3 G_ELECTRO praca_sprzedaz;16.3 G_ELECTRO praca_kasa;18.3 MARINA je;19.9 T04 dom;20.9 KASYNO automaty;22.6 T04 spi
+D|6 T04 dom;8.6 PARK spacer;10.3 PROMENADA_S spacer;11.9 G_ELECTRO praca_kasa;16.1 GALERIA kawa;17.1 G_ELECTRO praca_sprzedaz;18.7 G_ELECTRO praca_kasa;20.95 PRZED_PULS rozmawia;21.9 PULS rozmawia;23.8 PULS tanczy;25.6 T04 spi
+D|6 T04 spi;9.9 LODY je;11.7 PORT oglada;13.9 BAR piwo;15.9 PARK spacer;17.9 T04 dom;20 PROMENADA_S spacer;22.2 PULS tanczy;26.1 T04 spi
+O|g_sebastian|Sebastian · Braxhorn Electronics|g_sebastian@miasto|||1.830|m2|1.020|uprzejmy|pracownik|T04||Chod1|Pracuje: Braxhorn Electronics w Galerii Głównej.|elektro
+D|6 T04 dom;8.5 DWORZEC siedzi;10.2 PROMENADA_Z spacer;11.8 G_ELECTRO praca_kasa;16 GALERIA kawa;17 G_ELECTRO praca_sprzedaz;18.6 G_ELECTRO praca_kasa;20.95 PRZED_PULS rozmawia;21.8 PULS tanczy;23.7 PULS rozmawia;25.5 T04 spi
+D|6 T04 dom;9.2 G_ELECTRO praca_kasa;13.3 GALERIA je;14.3 G_ELECTRO praca_sprzedaz;16.3 G_ELECTRO praca_kasa;18.3 SALON oglada;19.9 T04 dom;20.9 KAWIARNIA kawa;22.6 T04 spi
+D|6 T04 dom;9.9 G_ELECTRO praca_kasa;14.5 GALERIA kawa;15.5 G_ELECTRO praca_sprzedaz;17.5 G_ELECTRO praca_kasa;20.95 T04 spi
+O|g_renata|Renata · Biuro Podróży|g_renata@miasto|||1.700|k1|0.950|uprzejma|pracownik|T05||ChodVip|Pracuje: Biuro Podróży w Galerii Głównej.|podroze
+D|6 T05 dom;8.7 PROMENADA_Z spacer;10.4 BANK zalatwia;12 G_PODROZE praca_kasa;16.2 GALERIA je;17.2 G_PODROZE praca_sprzedaz;18.8 G_PODROZE praca_kasa;20.95 T05 spi
+D|6 T05 dom;9.8 G_PODROZE praca_kasa;14.4 GALERIA kawa;15.4 G_PODROZE praca_sprzedaz;17.4 G_PODROZE praca_kasa;20.95 T05 spi
+D|6 T05 dom;9.2 G_PODROZE praca_kasa;13.3 GALERIA je;14.3 G_PODROZE praca_sprzedaz;16.3 G_PODROZE praca_kasa;18.3 BAR piwo;19.9 T05 dom;20.9 LODY je;22.6 T05 spi
+O|g_tomek|Tomek · Café Panorama|g_tomek@miasto|||1.810|m2|1.000|wesoły|pracownik|T06||Chod2|Pracuje: Café Panorama w Galerii Głównej.|kawa
+D|6 T06 dom;9.3 G_PANORAMA praca_kasa;13.4 GALERIA kawa;14.4 G_PANORAMA praca_sprzedaz;16.4 G_PANORAMA praca_kasa;18.4 LODY je;20 T06 dom;21 PARK spacer;22.7 T06 spi
+D|6 T06 dom;8.7 PROMENADA_Z spacer;10.4 BANK zalatwia;12 G_PANORAMA praca_kasa;16.2 GALERIA je;17.2 G_PANORAMA praca_sprzedaz;18.8 G_PANORAMA praca_kasa;20.95 PRZED_PULS rozmawia;22 PULS_BAR piwo;23.9 PULS tanczy;25.7 T06 spi
+D|6 T06 spi;9.5 DWORZEC siedzi;11.3 KASYNO automaty;13.5 PROMENADA_S spacer;15.5 PROMENADA_Z spacer;17.5 T06 dom;19.6 PROMENADA_S spacer;21.8 PULS tanczy;25.7 T06 spi
+O|g_ola|Ola · Café Panorama|g_ola@miasto|||1.680|k1|1.080|wesoła|pracownik|T07||ChodK3|Pracuje: Café Panorama w Galerii Głównej.|kawa
+D|6 T07 dom;8.6 KAWIARNIA kawa;10.3 RYNEK telefon;11.9 G_PANORAMA praca_kasa;16.1 GALERIA je;17.1 G_PANORAMA praca_sprzedaz;18.7 G_PANORAMA praca_kasa;20.95 PRZED_PULS rozmawia;21.9 PULS tanczy;23.8 PULS_BAR piwo;25.6 T07 spi
+D|6 T07 dom;9.3 G_PANORAMA praca_kasa;13.4 GALERIA kawa;14.4 G_PANORAMA praca_sprzedaz;16.4 G_PANORAMA praca_kasa;18.4 PIZZA je;20 T07 dom;21 PORT oglada;22.7 T07 spi
+D|6 T07 dom;10 G_PANORAMA praca_kasa;14.6 GALERIA je;15.6 G_PANORAMA praca_sprzedaz;17.6 G_PANORAMA praca_kasa;20.95 BAR piwo;22.2 PULS_BAR piwo;24.2 T07 spi
+O|g_mikolaj|Mikołaj · Telefony Plus|g_mikolaj@miasto|||1.820|m2|1.070|uprzejmy|pracownik|P5||ChodMlody|Pracuje: Telefony Plus w Galerii Głównej.|telefony
+D|6 P5 dom;8.8 RYNEK telefon;10.5 LODY je;12.1 G_PLUS praca_kasa;16.3 GALERIA kawa;17.3 G_PLUS praca_sprzedaz;18.9 G_PLUS praca_kasa;20.95 PRZED_PULS rozmawia;22.1 PULS tanczy;24 PULS rozmawia;25.8 P5 spi
+D|6 P5 dom;9.9 G_PLUS praca_kasa;14.5 GALERIA je;15.5 G_PLUS praca_sprzedaz;17.5 G_PLUS praca_kasa;20.95 BAR piwo;22.1 PULS tanczy;24.1 P5 spi
+D|6 P5 dom;9.3 G_PLUS praca_kasa;13.4 GALERIA kawa;14.4 G_PLUS praca_sprzedaz;16.4 G_PLUS praca_kasa;18.4 PROMENADA_S spacer;20 P5 dom;22.4 PULS rozmawia;24.4 PULS tanczy;26 P5 spi
+O|g_gosia|Gosia · Lody Gelato|g_gosia@miasto|||1.680|k1|1.010|wesoła|pracownik|P1||ChodK1|Pracuje: Lody Gelato w Galerii Głównej.|lody
+D|6 P1 dom;9.8 G_LODY praca_kasa;14.4 GALERIA je;15.4 G_LODY praca_sprzedaz;17.4 G_LODY praca_kasa;20.95 BAR piwo;22 PULS_BAR piwo;24 P1 spi
+D|6 P1 dom;9.2 G_LODY praca_kasa;13.3 GALERIA kawa;14.3 G_LODY praca_sprzedaz;16.3 G_LODY praca_kasa;18.3 PORT oglada;19.9 P1 dom;22.3 PULS tanczy;24.3 PULS rozmawia;25.9 P1 spi
+D|6 P1 dom;8.6 KAWIARNIA kawa;10.3 RYNEK telefon;11.9 G_LODY praca_kasa;16.1 GALERIA je;17.1 G_LODY praca_sprzedaz;18.7 G_LODY praca_kasa;20.95 PRZED_PULS rozmawia;21.9 PULS tanczy;23.8 PULS_BAR piwo;25.6 P1 spi
+O|g_grzegorz|Grzegorz · Sport Outdoor|g_grzegorz@miasto|||1.820|m1|0.970|konkretny|pracownik|P2||Chod1|Pracuje: Sport Outdoor w Galerii Głównej.|sport
+D|6 P2 dom;9.1 G_OUTDOOR praca_kasa;13.2 GALERIA kawa;14.2 G_OUTDOOR praca_sprzedaz;16.2 G_OUTDOOR praca_kasa;18.2 SALON oglada;19.8 P2 dom;22.2 PULS rozmawia;24.2 PULS tanczy;25.8 P2 spi
+D|6 P2 dom;8.5 LODY je;10.2 PARK spacer;11.8 G_OUTDOOR praca_kasa;16 GALERIA je;17 G_OUTDOOR praca_sprzedaz;18.6 G_OUTDOOR praca_kasa;20.95 PRZED_PULS rozmawia;21.8 PULS_BAR piwo;23.7 PULS tanczy;25.5 P2 spi
+D|6 P2 dom;10.1 G_OUTDOOR praca_kasa;14.7 GALERIA kawa;15.7 G_OUTDOOR praca_sprzedaz;17.7 G_OUTDOOR praca_kasa;20.95 P2 spi
+O|g_dominika|Dominika · Salon Fryzjerski|g_dominika@miasto|||1.710|k1|1.020|gaduła|pracownik|P4||ChodK4|Pracuje: Salon Fryzjerski w Galerii Głównej.|fryzjer
+D|6 P4 dom;8.9 PROMENADA_S spacer;10.6 DWORZEC siedzi;12.2 G_FRYZJER praca_kasa;16.4 GALERIA je;17.4 G_FRYZJER praca_sprzedaz;19 G_FRYZJER praca_kasa;20.95 PRZED_PULS rozmawia;22.2 PULS tanczy;24.1 PULS_BAR piwo;25.9 P4 spi
+D|6 P4 dom;10 G_FRYZJER praca_kasa;14.6 GALERIA kawa;15.6 G_FRYZJER praca_sprzedaz;17.6 G_FRYZJER praca_kasa;20.95 P4 spi
+D|6 P4 dom;8.9 G_FRYZJER praca_kasa;13 GALERIA je;14 G_FRYZJER praca_sprzedaz;16 G_FRYZJER praca_kasa;18 SALON oglada;19.6 P4 dom;22 PULS_BAR piwo;24 PULS tanczy;25.6 P4 spi
+O|g_magda|Magda · Biuro Centrum|g_magda@miasto|||1.700|k1|0.980|uprzejma|pracownik|P3||ChodK2|Pracuje: Biuro Centrum w Galerii Głównej.|biuro
+D|6 P3 dom;9.9 G_BIURO praca_kasa;14.5 GALERIA kawa;15.5 G_BIURO praca_sprzedaz;17.5 G_BIURO praca_kasa;20.95 P3 spi
+D|6 P3 dom;9.3 G_BIURO praca_kasa;13.4 GALERIA je;14.4 G_BIURO praca_sprzedaz;16.4 G_BIURO praca_kasa;18.4 KASYNO automaty;20 P3 dom;22.4 PULS tanczy;24.4 PULS_BAR piwo;26 P3 spi
+D|6 P3 dom;8.7 PARK spacer;10.4 PROMENADA_S spacer;12 G_BIURO praca_kasa;16.2 GALERIA kawa;17.2 G_BIURO praca_sprzedaz;18.8 G_BIURO praca_kasa;20.95 PRZED_PULS rozmawia;22 PULS rozmawia;23.9 PULS tanczy;25.7 P3 spi
+O|g_kuba|Kuba · Sport Arena|g_kuba@miasto|||1.860|m2|0.950|energiczny|pracownik|T07||ChodLuz|Pracuje: Sport Arena w Galerii Głównej.|sport
+D|6 T07 dom;9.2 G_ARENA praca_kasa;13.3 GALERIA je;14.3 G_ARENA praca_sprzedaz;16.3 G_ARENA praca_kasa;18.3 PIZZA je;19.9 T07 dom;22.3 PULS_BAR piwo;24.3 PULS tanczy;25.9 T07 spi
+D|6 T07 dom;8.6 DWORZEC siedzi;10.3 PROMENADA_Z spacer;11.9 G_ARENA praca_kasa;16.1 GALERIA kawa;17.1 G_ARENA praca_sprzedaz;18.7 G_ARENA praca_kasa;20.95 PRZED_PULS rozmawia;21.9 PULS tanczy;23.8 PULS rozmawia;25.6 T07 spi
+D|6 T07 dom;10.2 G_ARENA praca_kasa;14.8 GALERIA je;15.8 G_ARENA praca_sprzedaz;17.8 G_ARENA praca_kasa;20.95 BAR piwo;22.4 PULS tanczy;24.4 T07 spi
+O|g_darek|Darek · Ochrona|g_darek@miasto|||1.880|m1|0.840|surowy|pracownik|T06||ChodStraz|Pracuje: Ochrona w Galerii Głównej.|ochrona
+D|6 T06 dom;8.5 BANK zalatwia;10.2 KAWIARNIA kawa;11.8 G_OCHRONA praca_ochrona;16 GALERIA kawa;17 G_OCHRONA praca_ochrona;20.95 T06 spi
+D|6 T06 dom;10.1 G_OCHRONA praca_ochrona;14.7 GALERIA je;15.7 G_OCHRONA praca_ochrona;20.95 T06 spi
+D|6 T06 dom;9 G_OCHRONA praca_ochrona;13.1 GALERIA kawa;14.1 G_OCHRONA praca_ochrona;18.1 PIZZA je;19.7 T06 dom;20.7 PORT oglada;22.4 T06 spi
