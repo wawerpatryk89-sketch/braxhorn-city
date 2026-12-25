@@ -1,6 +1,8 @@
 # MIASTO MISTRZOW: projekt Unity z GitHuba na ten komputer. Mozna przerwac i uruchomic ponownie: zrobione paczki sa pomijane.
 param([string]$Zrodlo = 'https://github.com/wawerpatryk89-sketch/braxhorn-city/releases/download/miasto-mistrzow-projekt-unity', [string]$Klucz = "$PSScriptRoot\klucz.xml", [string]$Cel = "$PSScriptRoot\..\Projekt")
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
+# bez znacznika BOM na wejsciu programu tar (konsola w UTF-8 dopisuje go na poczatku strumienia)
+try { [Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
 $Cel = [IO.Path]::GetFullPath($Cel); $rob = "$PSScriptRoot\pobrane"; New-Item -ItemType Directory -Force $Cel, $rob | Out-Null; $dziennik = "$PSScriptRoot\postep.txt"
 function Pisz($t) { Write-Host $t; Add-Content -Path $dziennik -Value ((Get-Date -Format 'HH:mm:ss') + ' ' + $t) -Encoding UTF8 }
 $lokalnie = Test-Path $Zrodlo
