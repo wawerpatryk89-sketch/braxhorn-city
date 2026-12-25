@@ -69,4 +69,11 @@ Dopisane 25.12, 20:41–20:43:
 37. **Światła** nie mogą zapalać się przed graczem (razem z p. 31).
 38. **Czarny Mustang**: usunąć z gry.
 39. **Ludzie w powietrzu nad morzem** (razem z p. 26): każdy na ziemi albo w wodzie.
+40. **Siłownia na animacjach z obozu** (drążek, ławeczka, wszystkie stanowiska); nic nie zasłania ekranu.
+41. **Kasyno w całości**: każda maszyna gra na swoich ładnych obrazkach (bez literek), kolory, napisy nie nachodzą, żaden panel nie zasłania gry.
+42. **Auta**: bez szarpania, osobny przycisk driftu (dym spod opon, ślady), trochę mocniejszy skręt przy dużej prędkości, dym z rury.
+43. **Myjnia od nowa**: co najmniej 30 s, piana, szczotki, woda, suszenie; auto wyjeżdża czyste; auta z miasta też jeżdżą na myjnię.
+44. **Quiz**: prawdziwe pytania jak w teleturniejach, nie o grze.
+45. **Autobus jeździ tyłem** (błąd); metro: ma być widać i słychać (razem z p. o metrze).
+46. **Dźwięki** w całym mieście. **Rozmowy głosem, bez dymków**: bar, kasyno, ulica; gracz wybiera odpowiedź, Brax mówi.
 
