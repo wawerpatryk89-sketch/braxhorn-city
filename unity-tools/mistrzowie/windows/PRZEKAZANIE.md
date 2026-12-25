@@ -37,6 +37,7 @@ Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow z
 - **Nie dodawać nowego `AssetPostprocessor` dla tekstur**: Unity wczytałoby od nowa wszystkie tekstury miasta. Ustawienia pojedynczych obrazów dawać w pliku `.meta`.
 - Morze i pogoda połączone z powyższymi zmianami, gotowe do wgrania po akceptacji interfejsu: `unity67/3_morze_pogoda` (pliki `.bytes` z `nakladka/`). Niesprawdzone.
 - Kolejność prac od właściciela: punkt 87 listy. Najpierw interfejs do akceptacji.
+- **Limity Shadow (pomoc techniczna Shadow, sprawdzone 25.12):** 210 godzin na miesiąc; sesja najwyżej 6 godzin (Pro 8), potem wyłączenie; wyłącza się też po 30 minutach bez ruchu myszą (Pro 120), nawet gdy pracuje program. Przy długim wczytywaniu właściciel musi ruszać myszą. Kod i pliki przygotowywać bez Shadow, żeby nie zjadać godzin.
 
 ### Następne kroki
 1. Poczekać na koniec importu, wyjść z Safe Mode, sprawdzić konsolę.
