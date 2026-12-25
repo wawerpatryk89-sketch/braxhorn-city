@@ -55,7 +55,7 @@
     font-size: 40px; letter-spacing: 14px;
     -unity-text-align: upper-center;
 }
-.uruchamianie-pasek { position: absolute; left: 812px; width: 340px; top: 818px; height: 4px; background-color: rgba(255, 255, 255, 0.18); }
+.uruchamianie-pasek { position: absolute; left: 812px; width: 340px; top: 818px; height: 4px; background-color: rgba(255, 255, 255, 0.05); }
 .uruchamianie-postep { height: 4px; width: 0; background-color: var(--zielony); }
 
 /* ---------- ekran startowy ---------- */
@@ -72,7 +72,7 @@
     transition-duration: 0.16s;
 }
 .pozycja-glowna { font-size: 76px; letter-spacing: 9px; }
-.pozycja--wybrana { color: rgb(255, 255, 255); scale: 1.06 1.06; border-left-color: rgb(77, 255, 106); border-right-color: rgb(77, 255, 106); }
+.pozycja--wybrana { color: rgb(255, 255, 255); text-shadow: 0 0 22px rgba(77, 255, 106, 0.55); scale: 1.06 1.06; border-left-color: rgb(77, 255, 106); border-right-color: rgb(77, 255, 106); }
 
 /* ---------- wczytywanie ---------- */
 .wczytywanie-lewo { position: absolute; left: 96px; bottom: 122px; }
@@ -81,7 +81,7 @@
 .procent-ramka { position: absolute; right: 96px; bottom: 112px; flex-direction: row; align-items: flex-end; }
 .procent { font-size: 120px; -unity-font-definition: url("BarlowCondensed-SemiBold.ttf"); margin: 0; padding: 0; -unity-text-align: lower-right; }
 .procent-znak { font-size: 56px; -unity-font-definition: url("BarlowCondensed-SemiBold.ttf"); color: var(--zielony); margin: 0 0 14px 14px; padding: 0; }
-.pasek { position: absolute; left: 96px; right: 96px; bottom: 96px; height: 6px; background-color: rgba(255, 255, 255, 0.2); }
+.pasek { position: absolute; left: 96px; right: 96px; bottom: 96px; height: 6px; background-color: rgba(255, 255, 255, 0.055); }
 .postep { height: 6px; width: 0; background-color: var(--zielony); }
 .postep-koniec { position: absolute; right: -4px; top: -8px; width: 8px; height: 22px; background-color: rgb(234, 255, 240); }
 .wskazowka { position: absolute; left: 96px; right: 96px; bottom: 32px; font-size: 34px; color: rgb(213, 220, 211); margin: 0; padding: 0; }
@@ -89,7 +89,7 @@
 /* ---------- ustawienia ---------- */
 .ustawienia-panel { position: absolute; left: 800px; right: 110px; top: 72px; }
 .ustawienia-tytul { font-size: 100px; -unity-font-definition: url("BarlowCondensed-SemiBold.ttf"); margin: 0; padding: 0; }
-.zakladki { flex-direction: row; margin: 18px 0 14px 0; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.18); }
+.zakladki { flex-direction: row; margin: 18px 0 14px 0; border-bottom-width: 1px; border-bottom-color: rgba(255, 255, 255, 0.05); }
 .zakladka {
     font-size: 40px; -unity-font-definition: url("BarlowCondensed-SemiBold.ttf");
     color: var(--szary); padding: 0 6px 12px 6px; margin: 0 44px 0 0;
@@ -100,7 +100,7 @@
 .wiersz {
     flex-direction: row; justify-content: space-between; align-items: center;
     height: 82px; padding: 0 30px 0 25px;
-    border-top-width: 1px; border-top-color: rgba(255, 255, 255, 0.09);
+    border-top-width: 1px; border-top-color: rgba(255, 255, 255, 0.018);
     border-left-width: 5px; border-left-color: rgba(77, 255, 106, 0);
 }
 .wiersz--wybrany { background-image: url("wiersz.png"); background-size: 100% 100%; border-left-color: rgb(77, 255, 106); }
@@ -112,7 +112,7 @@
 .strzalka-prawo { background-image: url("prawo.png"); }
 .opcja { min-width: 250px; font-size: 38px; -unity-font-definition: url("BarlowCondensed-SemiBold.ttf"); -unity-text-align: middle-center; margin: 0; padding: 0; }
 .suwak { width: 330px; height: 44px; justify-content: center; }
-.suwak-linia { height: 6px; background-color: rgba(255, 255, 255, 0.2); }
+.suwak-linia { height: 6px; background-color: rgba(255, 255, 255, 0.055); }
 .suwak-pelne { position: absolute; left: 0; top: 19px; height: 6px; background-color: var(--zielony); }
 .suwak-uchwyt { position: absolute; top: 8px; width: 12px; height: 28px; margin-left: -6px; background-color: var(--bialy); }
 .suwak-liczba { width: 84px; font-size: 38px; -unity-font-definition: url("BarlowCondensed-SemiBold.ttf"); -unity-text-align: middle-right; margin: 0; padding: 0; }

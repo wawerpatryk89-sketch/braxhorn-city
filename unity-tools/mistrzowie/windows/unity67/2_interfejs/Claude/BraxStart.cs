@@ -56,8 +56,9 @@ public sealed class BraxStart : MonoBehaviour
         status = podtytul.Length > 0 ? BraxTeksty.T("start.wczytywanie") : BraxTeksty.T("start.wczytywanie") + " · " + nazwa;   // nazwa rejonu jest już pod logo
         BraxStartLog.Etap("2a wczytywanie sceny " + nazwa);
         yield return Resources.UnloadUnusedAssets();
-        var op = BraxContent.Begin(nazwa, LoadSceneMode.Single, false);
-        if (op == null || op.Failed) { status = BraxTeksty.F("start.blad_sceny", nazwa); if (ui) BraxInterfejs.Blad(status); yield break; }
+        bool poGraj = ui && Application.isEditor;   // w edytorze scena miasta otwiera się w całości na głównym wątku: najpierw menu, wczytywanie po GRAJ
+        var op = poGraj ? null : BraxContent.Begin(nazwa, LoadSceneMode.Single, false);
+        if (!poGraj && (op == null || op.Failed)) { status = BraxTeksty.F("start.blad_sceny", nazwa); if (ui) BraxInterfejs.Blad(status); yield break; }
         // ekran startowy (APK): obraz na pełny ekran + muzyka; scena gry wczytuje się w tle (bez włączania), START ją włącza.
         // 19.12.2026 (właściciel: „ustawienia powinny być też dostępne przed odpaleniem gry”): APK Mistrzów nie ma obrazu
         // ekranu startowego, więc START / USTAWIENIA nie pokazywały się wcale i gra szła od razu na grafice wybranej
@@ -72,10 +73,15 @@ public sealed class BraxStart : MonoBehaviour
             Debug.Log("BRAXHORN_START ekran startowy przed grą: pokazany" + (obraz ? "" : " (bez obrazu)") + ", muzyka=" + (muzyka && muzyka.clip ? muzyka.clip.name : "brak"));
             while (ekranStartowy)
             {
-                if (op.Progress < .9f) postep = op.Progress / .9f * .92f;
+                if (op != null && op.Progress < .9f) postep = op.Progress / .9f * .92f;
                 yield return null;
             }
             if (ui) BraxInterfejs.Wczytywanie("Miasto Mistrzów");
+            if (poGraj)
+            {
+                yield return new WaitForSecondsRealtime(.8f); op = BraxContent.Begin(nazwa, LoadSceneMode.Single, false);
+                if (op == null || op.Failed) { status = BraxTeksty.F("start.blad_sceny", nazwa); BraxInterfejs.Blad(status); yield break; }
+            }
             BraxEkranStartowy.PokazanyNaStarcie = true; BraxEkranStartowy.Zwolnij();
             BraxStartLog.Etap("1f START — dalej wczytywanie");
         }

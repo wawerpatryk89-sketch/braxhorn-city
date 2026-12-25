@@ -29,7 +29,15 @@ ChatGPT Work: jeśli nie masz dostępu do Unity na tym komputerze, nie zastępuj
 
 Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 25.12.2026, 23:25 (konto 2) — NAJNOWSZY
+## Stan 26.12.2026, 00:55 (konto 2) — NAJNOWSZY
+- **Projekt67 działa na Unity 6000.7.1f1**: import skończony, 0 błędów kompilacji. Oryginał `Projekt` nietknięty na 6.0.
+- **Interfejs zaakceptowany** (punkt 115), widziany w Unity: start, ustawienia, języki, wczytywanie, lot i rozpad. Kod: `unity67/2_interfejs`. Obrazy, muzyka i dźwięk `lot.wav` są tylko na Shadow (`Assets/Windows/Interfejs/Resources/Interfejs`).
+- **NIESPRAWDZONE:** prawdziwe wczytywanie miasta po GRAJ na 6.7, wygląd miasta, klatki na sekundę, przejście rozpadu w grę. Muzyki i dźwięku lotu nikt jeszcze nie ocenił.
+- Do usunięcia z projektu: `PirataOne-Regular.ttf` i `PirataOne-OFL.txt` w `Resources/Interfejs` (nieużywane).
+- **Teraz: URP** (punkt 116) na kopii, potem morze i pogoda. `BraxInterfejs.cs` z `3_morze_pogoda` jest starszy, przed wgraniem połączyć z nowym.
+- Nie otwierać Menedżera zadań na Shadow, blokuje klikanie.
+
+## Stan 25.12.2026, 23:25 (konto 2)
 - **Próba 6.7 trwa na kopii `BRAXHORN\Projekt67`.** Oryginał `BRAXHORN\Projekt` nietknięty, na 6.0.
 - **Kod kompiluje się na 6000.7.1f1 bez błędów.** Zmiany: `Object.GetInstanceID()` nie istnieje (zastąpione `Numer()` z `BraxNumer.cs`), `SceneHandle` nie zamienia się na int, `objectReferenceInstanceIDValue` → `objectReferenceEntityIdValue`. Pliki: `unity67/1_kompilacja`.
 - **Unity wczytuje wszystkie zasoby od nowa** (stara Library z 6.0 nie pasuje). Start 23:14, po 9 minutach około 7–8%, czyli razem około 2 godzin. Nie przerywać, nie wyłączać Shadow. Edytor jest w Safe Mode, po imporcie wyjść z niego.

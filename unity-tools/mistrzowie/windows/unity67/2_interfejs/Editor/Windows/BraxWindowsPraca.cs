@@ -21,7 +21,7 @@ public static class BraxWindowsPraca
     static BraxWindowsPraca()
     {
         ostatnie = SessionState.GetString("BraxPilotOstatnie", ""); EditorApplication.update -= Tick; EditorApplication.update += Tick; Application.logMessageReceivedThreaded -= Dziennik; Application.logMessageReceivedThreaded += Dziennik;
-        EditorApplication.playModeStateChanged += s => Dopisz("TRYB " + s); EditorApplication.delayCall += () => { if (EditorSceneManager.playModeStartScene == null && File.Exists(Start)) EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Start); };
+        EditorApplication.playModeStateChanged += s => Dopisz("TRYB " + s); foreach (var x in SessionState.GetString("BraxPilotKolejka", "").Split('\n')) if (x != "") Kolejka.Enqueue(x); SessionState.EraseString("BraxPilotKolejka"); AssemblyReloadEvents.beforeAssemblyReload += () => SessionState.SetString("BraxPilotKolejka", string.Join("\n", Kolejka)); EditorApplication.delayCall += () => { if (EditorSceneManager.playModeStartScene == null && File.Exists(Start)) EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Start); };
     }
 
     [MenuItem(M + "1. Przygotuj projekt do grania", priority = 1)]
@@ -42,6 +42,7 @@ public static class BraxWindowsPraca
     }
     [MenuItem(M + "2. GRAJ  (Play)", priority = 2)] public static void Graj() { if (!File.Exists(Start) || EditorBuildSettings.scenes.Length < 10) Przygotuj(); EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Start); EditorApplication.isPlaying = true; }
     [MenuItem(M + "3. STOP", priority = 3)] public static void Stop() => EditorApplication.isPlaying = false;
+    [MenuItem(M + "4. Pokaż ekran wczytywania (próba)", priority = 4)] public static void Proba() { if (!Application.isPlaying) Debug.LogWarning("BRAX_PRACA najpierw 2. GRAJ, a na ekranie startowym 4. Pokaż"); else if (!BraxInterfejs.Proba()) Debug.LogWarning("BRAX_PRACA próba działa z ekranu startowego"); }
     [MenuItem(Pil, priority = 20)] static void Przelacz() => Pilot = !Pilot; [MenuItem(Pil, true)] static bool PrzelaczStan() { Menu.SetChecked(Pil, Pilot); return true; }
 
     // ---------------- pilot ----------------
@@ -73,6 +74,7 @@ public static class BraxWindowsPraca
             case "przygotuj": Przygotuj(); return "ok";
             case "graj": Graj(); return "ok";
             case "stop": Stop(); return "ok";
+            case "proba": return Application.isPlaying && BraxInterfejs.Proba() ? "ok" : "najpierw graj i ekran startowy";
             case "czekaj": czekajDo = EditorApplication.timeSinceStartup + Mathf.Clamp(L(c[1]), 0f, 300f); return "ok";
             case "zdjecie": { string n = new string(c[1].Where(q => char.IsLetterOrDigit(q) || q == '_' || q == '-').ToArray()); ScreenCapture.CaptureScreenshot(Path.Combine(Kat, n + ".png")); return "ok"; }
             case "pora": BraxChampionsNiebo.UstawZegar = L(c[1]); return "ok";

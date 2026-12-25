@@ -34,7 +34,7 @@ public sealed class BraxGrafika : MonoBehaviour
         natH = Display.main.systemHeight > 0 ? Display.main.systemHeight : Screen.height;
         Mistrzowie = true;   // Windows: ten program to tylko Miasto Mistrzów
         rozdzielczoscUstawiona = false;
-        int domyslny = (int)Tryb.Niska, t = BraxPC.ZapisanaGrafika(Klucz);
+        int domyslny = (int)(SystemInfo.graphicsMemorySize >= 7000 ? Tryb.Wysoka : SystemInfo.graphicsMemorySize >= 3500 ? Tryb.Srednia : Tryb.Niska), t = BraxPC.ZapisanaGrafika(Klucz);   // komputer: pierwszy start na tym, co karta uniesie; potem wybór gracza
         if (Mistrzowie) BraxChampionsZasiegWidzenia.TeksturyNaStart();
         else
         {
