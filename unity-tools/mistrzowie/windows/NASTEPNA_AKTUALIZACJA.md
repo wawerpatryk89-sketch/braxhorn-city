@@ -125,3 +125,6 @@ Dopisane 25.12, 20:41–20:43:
 92. **Większe morze i rozsunięte wyspy** (25.12, 23:11; rozwija punkt 70): wyspy dalej od lądu i od siebie, żeby wycieczkowce miały gdzie pływać.
 93. **Rejs na wyspę zwierząt** (25.12, 23:11): wycieczkowiec ma pływać w konkretnym celu: na nową wyspę z fajnymi zwierzętami, do zwiedzania, i z powrotem. Zwierzęta może przygotować drugi wykonawca w Blenderze (23:12), wydanie `miasto-zwierzeta`.
 94. **Wycieczkowce do sprawdzenia w całości** (25.12, 23:11; razem z punktem 69): brakuje tekstur, chyba nie da się wejść na najwyższy pokład. Sprawdzić każdy pokład, schody, windy i wyjście na dach.
+95. **Każda rzecz ma swój dźwięk** (25.12, 23:22; rozwija punkt 46): statek i prom trąbią przy odpływaniu, każde zwierzę ma głos, każdy człowiek mówi, Brax odpowiada głosem, gracz ma możliwość odpowiedzi. Rzecz bez swojego dźwięku nie jest skończona. Rozmowy razem z postaciami, później.
+96. **Wyspa zwierząt** (25.12, 23:16–23:21; do punktu 93): duża wyspa, może ją zbudować osobny wykonawca, wydanie `miasto-wyspa-zwierzat`. Mapę powiększamy pod wyspę. Najpierw plan z góry.
+97. **Tylko komputer** (25.12, 23:22): „robimy grę pod komputer, nie pod telefon”. Usuwać po kolei hamulce zostawione po wersji na telefon.
