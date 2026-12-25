@@ -76,4 +76,8 @@ Dopisane 25.12, 20:41–20:43:
 44. **Quiz**: prawdziwe pytania jak w teleturniejach, nie o grze.
 45. **Autobus jeździ tyłem** (błąd); metro: ma być widać i słychać (razem z p. o metrze).
 46. **Dźwięki** w całym mieście. **Rozmowy głosem, bez dymków**: bar, kasyno, ulica; gracz wybiera odpowiedź, Brax mówi.
-
+47. **Ludzi 3 razy więcej** na mieście (zamiast 2–3×).
+48. **Bójka na ulicy**: gracz i przeciwnik lądują pod ziemią; całość od nowa (stopy na podłożu, dystans, trafienia, upadki).
+49. **Jeden system walki** dla ulicy, szkółki MMA, salek bokserskich i ringów: teraz gracz zapada się pod ziemię i z nikim nie da się zawalczyć. Wyzwanie na sparing w każdej sali.
+50. **Konkretny plan dnia i misje**: sparing z daną osobą w danej sali, awanturnik na mieście do uspokojenia, ustawka z ekipą, ochrona klubu, odzyskanie długu, pomoc młodemu przed walką; każda z rozmową, celem na mapie i nagrodą.
+51. **Liga: walka co 2 dni gry** (ustalone), przypomnienie i trasa.
