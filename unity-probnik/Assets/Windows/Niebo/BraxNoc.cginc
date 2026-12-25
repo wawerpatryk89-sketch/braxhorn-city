@@ -77,7 +77,7 @@ inline float BraxDach(float3 wp)
 inline void BraxMokro(float3 wp, float niebo, inout half3 albedo, inout half r, inout half3 n)
 {
     float m = _BraxPogoda.w; if (m < .01) return; m *= smoothstep(.35, .75, niebo); if (BraxDach(wp) > wp.y + 2.2) m = 0; if (m < .01) return;
-    float plask = smoothstep(.75, .97, n.y), szum = BraxSzum(wp.xz * .22) * .65 + BraxSzum(wp.xz * .9) * .35, kaluza = plask * smoothstep(.56, .70, szum) * smoothstep(.35, .9, m);
+    float plask = smoothstep(.75, .97, n.y), szum = BraxSzum(wp.xz * .22) * .65 + BraxSzum(wp.xz * .9) * .35, trawa = smoothstep(.02, .10, albedo.g - max(albedo.r, albedo.b)), kaluza = plask * (1 - trawa) * smoothstep(.56, .70, szum) * smoothstep(.35, .9, m);
     albedo *= lerp(1, lerp(.62, .45, kaluza), m * lerp(.5, 1, plask)); r = lerp(r, lerp(r * .55, .09, kaluza), m * lerp(.4, 1, plask)); 
     float3 g = float3(0, 1, 0); if (_BraxPogoda.y > .02 && kaluza > .01) { float2 q = wp.xz * 5; float2 i = floor(q), f = frac(q) - .5; float f0 = BraxHasz(i), t = frac(_Time.y * 1.6 + f0 * 7), d = length(f), fala = sin((d - t * .5) * 50) * exp(-abs(d - t * .5) * 22) * (1 - t); g.xz += f / max(d, 1e-3) * fala * .35 * _BraxPogoda.y; }
     n = normalize(lerp(n, g, kaluza));
@@ -103,7 +103,7 @@ inline float BraxGestosc(float2 p, int okt)
 inline float4 BraxChmury(float3 d, float noc, float3 slonce, float3 barwaS, float blask, float otocz)
 {
     if (d.y < .015) return 0; float zach = _BraxPogoda.x, burza = saturate((zach - .6) * 2.5);
-    float2 p = d.xz / (d.y + .12) * 1.55 + _BraxWiatr.xy * .00085; float g = BraxGestosc(p, 6), prog = lerp(.60, .25, zach), k = smoothstep(prog, prog + lerp(.24, .34, zach), g); if (k <= .002) return 0;
+    float2 p = d.xz / (d.y + .12) * 1.55 + _BraxWiatr.xy * .00085; float g = BraxGestosc(p, 6), prog = lerp(.665, .25, zach), k = smoothstep(prog, prog + lerp(.24, .34, zach), g); if (k <= .002) return 0;
     float g2 = BraxGestosc(p + slonce.xz / (abs(slonce.y) + .35) * .16, 4), sw = exp(-max(0, g2 - prog) * lerp(3.2, 5.5, burza)) * (1 - .35 * k);
     float3 cien = lerp(float3(.50, .57, .68), float3(.15, .17, .20), burza) * otocz, jasno = barwaS * lerp(1.05, .30, burza) * (.25 + .75 * blask);
     float3 dz = cien * .85 + jasno * sw; float s = saturate(dot(d, slonce)); dz += barwaS * blask * pow(s, 10) * .35 * sw * (1 - burza);
