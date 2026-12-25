@@ -84,3 +84,7 @@ Dopisane 25.12, 20:41–20:43:
 52. **Dzień ligowy widać w mieście**: zapowiedzi i transmisja na telebimach i telewizorach, kolejki przed areną, pełne trybuny, sędzia, oprawa jak w filmie.
 53. **Dyskoteka**: 10 razy więcej ludzi, głośna muzyka.
 54. **Plaża**: głośna muzyka, normalny taniec, dużo więcej plażowiczów w strojach kąpielowych (postacie Microsoft Rocketbox, wcześniej na wyspie R1).
+
+55. **Wiadukt na promenadzie** stoi na przejściu i brzydko wygląda: przesunąć albo zamienić na lekką kładkę; pokazać dwie wersje w Unity.
+56. **Muzyka ekranu startowego** od właściciela („Championship Ready”, wycięta, pętla 2,9–23,6 s).
+57. **Wiatr**: palmy, drzewa, krzewy, trawa i flagi gną się razem z deszczem.

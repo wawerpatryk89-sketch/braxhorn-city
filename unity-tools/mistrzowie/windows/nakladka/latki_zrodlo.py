@@ -194,3 +194,15 @@ zam('Windows/Zycie/BraxWalkaMM.cs',[('if (cialoGracza) { cialoGracza.enabled = t
 zam('Editor/Windows/BraxWindowsZycie.cs',[('ma[i] = mn == "opacity" ?','if (OdwrotneMat.Contains(id)) mn = mn == "body" ? "head" : mn == "head" ? "body" : mn; ma[i] = mn == "opacity" ?'),
  ('    static readonly Dictionary<string, string[]> matMs =','    internal static readonly HashSet<string> OdwrotneMat = new HashSet<string> { "ms_male_adult_10", "ms_male_adult_14", "ms_sports_male_01" };\n    static readonly Dictionary<string, string[]> matMs =')])
 zam('Editor/Windows/BraxWindowsBuild.cs',[('    static void Pad()\n','    public static void Pad()\n')])
+# ---- zwykłe morze ustępuje w pasie plaży falom liczonym na karcie
+zam('Mistrzowie/ChampionsMorze.shader',[('            struct appdata { float4 vertex : POSITION; };','            float4 _BraxFaleRect;\n            struct appdata { float4 vertex : POSITION; };'),
+ ('                float2 w = i.world.xz;\n','                float2 w = i.world.xz;\n                if (_BraxFaleRect.z > 0) { float2 fp = float2(w.x - _BraxFaleRect.x, _BraxFaleRect.y - w.y) * _BraxFaleRect.zw; if (all(fp > .0004) && all(fp < .9996)) discard; }\n')])
+# ---- rośliny gną się na wietrze
+W='        #include "Assets/Windows/Niebo/BraxWiatr.cginc"\n'
+zam('Braxhorn/Flora32/FloraLeaves.shader',[('        #pragma surface surf Standard fullforwardshadows alphatest:_Cutoff addshadow\n','        #pragma surface surf Standard fullforwardshadows alphatest:_Cutoff addshadow vertex:gnij\n'+W),('        void surf(Input v,','        void gnij(inout appdata_full v) { BraxGnij(v.vertex); }\n        void surf(Input v,')])
+t=open(R+'Mistrzowie/ChampionsDrzewo.shader',encoding='utf-8-sig').read()
+import re
+s=re.search(r'\n( *)void surf',t); zam('Mistrzowie/ChampionsDrzewo.shader',[('        #pragma surface surf Standard fullforwardshadows alphatest:_Cutoff addshadow\n','        #pragma surface surf Standard fullforwardshadows alphatest:_Cutoff addshadow vertex:gnij\n'+W),(s.group(0).replace('\r',''),'\n        void gnij(inout appdata_full v) { BraxGnij(v.vertex); }'+s.group(0).replace('\r',''))])
+zam('Mistrzowie/ChampionsTrawaKarta.shader',[(' * _Wiatr * t;',' * _Wiatr * t * (1 + _BraxPogoda.z * 4) + _BraxWiatr.zw * (_BraxPogoda.z * _BraxPogoda.z * _Wiatr * 6 * t);'),('        void vert(inout appdata_full v, out Input o)','        float4 _BraxPogoda, _BraxWiatr;\n        void vert(inout appdata_full v, out Input o)')])
+for f in ('OsiedleKepki','OsiedleKepyInst'):
+    zam(f'Claude/Shaders/{f}.shader',[('            v.vertex.x += sway; v.vertex.z += sway * .6;','            sway *= 1 + _BraxPogoda.z * 4; v.vertex.x += sway; v.vertex.z += sway * .6;'),('        void vert (inout appdata_full v, out Input o)','        float4 _BraxPogoda;\n        void vert (inout appdata_full v, out Input o)')])
