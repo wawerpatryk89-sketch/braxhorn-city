@@ -1,0 +1,126 @@
+#ifndef BRAX_NOC_INCLUDED
+#define BRAX_NOC_INCLUDED
+// NOC I POGODA NA KOMPUTERZE (Windows). Latarnie całego miasta leżą w siatce 16 × 16 m i każdy piksel liczy te ze swojej kratki:
+// nic nie zapala się przed graczem i nie ma granicy czterech świateł na obiekt. Reflektory aut idą osobno (najbliższe 24).
+// Bez skryptu BraxNocMM wszystkie liczby są zerowe i cieniowanie zostaje takie jak wcześniej.
+float4 _BraxPogoda;      // zachmurzenie, deszcz, wiatr, mokro (0..1)
+float4 _BraxWiatr;       // przesunięcie chmur x, z (m), kierunek wiatru x, z
+float4 _BraxZorza;       // prawdziwy kierunek słońca (w = 1: ustawiony); _MM127Slonce wskazuje w nocy księżyc
+float4 _BraxKsiezyc;     // kierunek księżyca, w = siła
+float4 _BraxBlysk;       // x: błyskawica 0..1
+#if defined(SHADER_API_D3D11)
+#define BRAX_SIATKA 1
+Texture2D<float4> _BraxLampy, _BraxSiatka, _BraxDach;
+float4 _BraxSiatkaPar;   // początek x, z, 1 / kratka, liczba kratek w boku (0 = brak lamp)
+float4 _BraxDachPar;     // środek x, z, 1 / kratka, liczba kratek w boku
+float4 _BraxReflPoz[24], _BraxReflKier[24]; float _BraxReflIle;
+float _BraxLampyMoc;
+#endif
+
+inline float BraxHasz(float2 p) { float3 q = frac(float3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
+inline float BraxSzum(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f); return lerp(lerp(BraxHasz(i), BraxHasz(i + float2(1,0)), f.x), lerp(BraxHasz(i + float2(0,1)), BraxHasz(i + 1), f.x), f.y); }
+
+#ifdef BRAX_SIATKA
+// jedna lampa: to samo tłumienie co lampy wnętrz, światło głównie w dół; połysk GGX
+inline float3 BraxJedna(float3 doL, float zasieg, float3 kolor, float3 n, float3 v, float3 dyf, float3 f0, float r)
+{
+    float d2 = max(dot(doL, doL), .04), a0 = 25 / (zasieg * zasieg); float3 l = doL * rsqrt(d2);
+    float q = d2 / (zasieg * zasieg), tl = saturate(1 - q * q) / (1 + d2 * a0), nl = saturate(dot(n, l)); if (tl * nl <= 0) return 0;
+    float3 h = normalize(l + v); float nh = saturate(dot(n, h)), vh = saturate(dot(v, h)), nv = max(saturate(dot(n, v)), .05), a = r * r, a2 = a * a, m = nh * nh * (a2 - 1) + 1;
+    float D = a2 / max(3.14159 * m * m, 1e-5), k = (r + 1) * (r + 1) * .125, G = 1 / ((nl * (1 - k) + k) * (nv * (1 - k) + k) * 4); float3 F = f0 + (1 - f0) * pow(1 - vh, 5);
+    return (dyf + F * min(D * G, 40) * 3.14159) * kolor * (tl * nl);
+}
+// dyf = barwa rozproszona (albedo · (1 – metal))
+inline float3 BraxLampyMiasta(float3 wp, float3 n, float3 v, float3 dyf, float3 f0, float r)
+{
+    float3 s = 0;
+    if (_BraxLampyMoc > .001 && _BraxSiatkaPar.w > .5)
+    {
+        int2 c = (int2)floor((wp.xz - _BraxSiatkaPar.xy) * _BraxSiatkaPar.z); int b = (int)_BraxSiatkaPar.w;
+        if (all(c >= 0) && all(c < b))
+        {
+            [loop] for (int t = 0; t < 3; t++)
+            {
+                float4 ix = _BraxSiatka.Load(int3(c.x * 3 + t, c.y, 0));
+                [loop] for (int q = 0; q < 4; q++)
+                {
+                    int nr = (int)(ix[q] + .5) - 1; if (nr < 0) break;
+                    int3 u = int3((nr & 511) * 2, nr >> 9, 0); float4 p = _BraxLampy.Load(u), k = _BraxLampy.Load(u + int3(1, 0, 0));
+                    float3 doL = p.xyz - wp; float stozek = lerp(.12, 1, smoothstep(-.05, .35, doL.y * rsqrt(max(dot(doL, doL), 1e-3))));
+                    s += BraxJedna(doL, p.w, k.rgb * stozek * _BraxLampyMoc, n, v, dyf, f0, r);
+                }
+                if (ix.w < .5) break;
+            }
+        }
+    }
+    [loop] for (int i = 0; i < (int)_BraxReflIle; i++)
+    {
+        float3 doL = _BraxReflPoz[i].xyz - wp; float z = _BraxReflPoz[i].w; if (dot(doL, doL) > z * z) continue;
+        float c = dot(-normalize(doL), _BraxReflKier[i].xyz); float st = smoothstep(.80, .965, c); if (st <= 0) continue;
+        s += BraxJedna(doL, z, float3(1, .95, .86) * (_BraxReflKier[i].w * st), n, v, dyf, f0, r);
+    }
+    return s;
+}
+// wysokość dachu nad punktem (siatka promieni 48 × 48 m wokół kamery); poza nią -1e4
+inline float BraxDach(float3 wp)
+{
+    float b = _BraxDachPar.w; if (b < .5) return -1e4; float2 d = abs(wp.xz - _BraxDachPar.xy) * _BraxDachPar.z; if (max(d.x, d.y) > b * .5 - 1) return -1e4;
+    int2 c = (int2)floor(wp.xz * _BraxDachPar.z); int m = (int)b; c = ((c % m) + m) % m; return _BraxDach.Load(int3(c, 0)).r;
+}
+// mokra nawierzchnia: ciemniejsza i gładsza, w zagłębieniach kałuże
+inline void BraxMokro(float3 wp, float niebo, inout half3 albedo, inout half r, inout half3 n)
+{
+    float m = _BraxPogoda.w; if (m < .01) return; m *= smoothstep(.35, .75, niebo); if (BraxDach(wp) > wp.y + 2.2) m = 0; if (m < .01) return;
+    float plask = smoothstep(.75, .97, n.y), szum = BraxSzum(wp.xz * .22) * .65 + BraxSzum(wp.xz * .9) * .35, kaluza = plask * smoothstep(.56, .70, szum) * smoothstep(.35, .9, m);
+    albedo *= lerp(1, lerp(.62, .45, kaluza), m * lerp(.5, 1, plask)); r = lerp(r, lerp(r * .55, .09, kaluza), m * lerp(.4, 1, plask)); 
+    float3 g = float3(0, 1, 0); if (_BraxPogoda.y > .02 && kaluza > .01) { float2 q = wp.xz * 5; float2 i = floor(q), f = frac(q) - .5; float f0 = BraxHasz(i), t = frac(_Time.y * 1.6 + f0 * 7), d = length(f), fala = sin((d - t * .5) * 50) * exp(-abs(d - t * .5) * 22) * (1 - t); g.xz += f / max(d, 1e-3) * fala * .35 * _BraxPogoda.y; }
+    n = normalize(lerp(n, g, kaluza));
+}
+#else
+inline float3 BraxLampyMiasta(float3 wp, float3 n, float3 v, float3 dyf, float3 f0, float r) { return 0; }
+inline void BraxMokro(float3 wp, float niebo, inout half3 albedo, inout half r, inout half3 n) { }
+#endif
+
+// ------------ niebo: gradient nocy i chmury (te same dla nieba, morza i szyb) ------------
+inline float3 BraxNocneNiebo(float3 d)
+{
+    float y = saturate(d.y); float3 c = lerp(float3(.030, .052, .118), float3(.0055, .0105, .034), pow(y, .42));
+    c += float3(.060, .036, .018) * exp(-y * 9);                                           // łuna miasta przy horyzoncie
+    float s = saturate(dot(d, _BraxKsiezyc.xyz)); return c + float3(.10, .13, .20) * (pow(s, 14) * .25 + pow(s, 180) * .8) * _BraxKsiezyc.w * (1 - .8 * _BraxPogoda.x);
+}
+inline float BraxGestosc(float2 p, int okt)
+{
+    float s = 0, a = .5; float2x2 m = float2x2(1.6, 1.2, -1.2, 1.6); p += BraxSzum(p * .5) * .6;
+    [loop] for (int i = 0; i < okt; i++) { s += a * BraxSzum(p); p = mul(m, p) + 7.3; a *= .5; } return s;
+}
+// rgb barwa, a krycie. Chmury naprawdę płyną z wiatrem (przesunięcie w metrach), przy horyzoncie rzedną do mgły.
+inline float4 BraxChmury(float3 d, float noc, float3 slonce, float3 barwaS, float blask, float otocz)
+{
+    if (d.y < .015) return 0; float zach = _BraxPogoda.x, burza = saturate((zach - .6) * 2.5);
+    float2 p = d.xz / (d.y + .12) * 1.55 + _BraxWiatr.xy * .00085; float g = BraxGestosc(p, 6), prog = lerp(.60, .25, zach), k = smoothstep(prog, prog + lerp(.24, .34, zach), g); if (k <= .002) return 0;
+    float g2 = BraxGestosc(p + slonce.xz / (abs(slonce.y) + .35) * .16, 4), sw = exp(-max(0, g2 - prog) * lerp(3.2, 5.5, burza)) * (1 - .35 * k);
+    float3 cien = lerp(float3(.50, .57, .68), float3(.15, .17, .20), burza) * otocz, jasno = barwaS * lerp(1.05, .30, burza) * (.25 + .75 * blask);
+    float3 dz = cien * .85 + jasno * sw; float s = saturate(dot(d, slonce)); dz += barwaS * blask * pow(s, 10) * .35 * sw * (1 - burza);
+    float3 nc = lerp(float3(.016, .022, .044), float3(.010, .012, .020), burza) + float3(.080, .105, .160) * sw * _BraxKsiezyc.w * lerp(1, .25, burza) * (.35 + .65 * pow(saturate(dot(d, _BraxKsiezyc.xyz)), 3)) + float3(.045, .028, .014) * exp(-d.y * 5);
+    float3 c = lerp(dz, nc, noc) + float3(.75, .82, 1) * _BraxBlysk.x * (.25 + .75 * g2);
+    return float4(c, k * smoothstep(.015, .11, d.y));
+}
+inline float3 BraxGwiazdy(float3 d)
+{
+    if (d.y < .02) return 0; float3 s = 0; float3 a = abs(d); float2 uv = a.y > max(a.x, a.z) ? d.xz / a.y : (a.x > a.z ? d.zy / a.x + 3 : d.xy / a.z + 7);
+    [unroll] for (int w = 0; w < 2; w++)
+    {
+        float sk = w ? 210 : 95; float2 p = uv * sk, i = floor(p), f = frac(p) - .5; float h = BraxHasz(i + w * 31), h2 = BraxHasz(i + 17.3);
+        if (h > (w ? .90 : .955)) { float2 o = (float2(h2, frac(h2 * 57.3)) - .5) * .6; float r = length(f - o), m = (frac(h * 91.7) * .8 + .2) * (.75 + .25 * sin(_Time.y * (2 + h2 * 4) + h2 * 60)); s += lerp(float3(1, .86, .70), float3(.72, .84, 1), frac(h2 * 13.7)) * m * (w ? .45 : 1.1) * smoothstep(.17, .02, r); }
+    }
+    return s * smoothstep(.02, .3, d.y);
+}
+// tarcza księżyca z morzami i kraterami
+inline float4 BraxTarcza(float3 d)
+{
+    float3 k = _BraxKsiezyc.xyz; float c = dot(d, k), R = .0205; if (c < cos(R * 1.2)) return 0;
+    float3 bok = normalize(cross(float3(0, 1, 0), k)), gora = cross(k, bok); float2 p = float2(dot(d, bok), dot(d, gora)) / R; float r = length(p); 
+    float m = BraxSzum(p * 1.7 + 4.2) * .6 + BraxSzum(p * 4.1 + 9) * .28 + BraxSzum(p * 11) * .12, jas = lerp(.50, 1.0, smoothstep(.33, .62, m)) + (BraxSzum(p * 19) - .5) * .12;
+    return float4(float3(1, .97, .90) * jas * (1 - .22 * r * r) * 1.35, smoothstep(1.02, .955, r));
+}
+#endif

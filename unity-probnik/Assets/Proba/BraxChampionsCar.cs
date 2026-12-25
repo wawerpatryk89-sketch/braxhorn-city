@@ -1,0 +1,1 @@
+using UnityEngine; public class BraxChampionsCar : MonoBehaviour { public float v = 6f; void Update() { transform.position += transform.forward * v * Time.deltaTime; if (Mathf.Abs(transform.position.z) > 220) transform.position = new Vector3(transform.position.x, transform.position.y, -transform.position.z * .99f); } }
