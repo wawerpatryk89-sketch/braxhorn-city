@@ -38,3 +38,19 @@ Wszystko do jednej wersji (poza rzeczami wymagającymi przebudowy miasta nie cze
 21. **Walki**: ćwiczący w ringu (`BraxZajecia.Sparing`) stoją 2 m od siebie i biją powietrze; ciała wtapiają się w ziemię. Od nowa: podejście na dystans, kontakt, blok, unik, reakcja, upadek na macie; ring, liga, ulica. Sprawdzić na nagraniu przed wydaniem.
 22. **Holownik** ma pracować: zbiera źle zaparkowane auta na parking policyjny, mandat 20 000 zł, odbiór za opłatą.
 
+## NOWA ZASADA WŁAŚCICIELA (25.12.2026, 20:11): BEZ BUILDÓW, PRACA W UNITY
+
+„Pracujemy tylko przez Unity… Bez żadnych buildów, pracujemy pod Unity i tam sprawdzamy grę.” „Na razie nic nie budujemy, tylko poprawiamy.”
+Dawna zgoda na samodzielne uruchamianie buildów Windowsa jest nieaktualna. Każda poprawka ma być zobaczona w ruchu (Play) na komputerze właściciela (Shadow). Unity projektu: 6000.0.85f2.
+
+## Dalsze zgłoszenia (25.12, wieczór)
+
+23. **Napisy globalnie**: Arena 2 (poszarpane litery, byk na szarym prostokącie), wszystkie szyldy w mieście; flagi CHAMPION ARENA od tyłu mają lustrzany napis.
+24. **Plan dnia i misje**: gracz nic nie widzi. Są pod WSTECZ/SHARE → L1/R1 (dziennik ligi, program dnia), ale gra o tym nie mówi. Pokazywać zadanie na ekranie i pierwszą misję od razu.
+25. **Stacja paliw**: jego pracownik (Z330 V5: `Tankowanie.glb`, klip obsługi 18 s, `Sklep.glb`, głosy zmian) rusza tylko przy dystrybutorze 3 (`Tankowanie_03`) i tylko po starcie tankowania. Na stacji stoją zamiast tego moi mieszkańcy z `plan_dnia.py` (jeden z zepsutą teksturą w paski). Usunąć ich stamtąd, jego pracownik ma obsługiwać wszystkie dystrybutory, sklep i kawę.
+26. **Ludzie w powietrzu** (IMG_5229): sylwetki mieszkańców idą po niebie.
+27. **Samolot z banerem** (IMG_5216): baner przyklejony do ogona, ma lecieć za samolotem na lince. Auto rwie obraz także przy 53–60 kl./s, więc przyczyną nie jest sama płynność.
+28. **Kasyno Wawer** (IMG_5218, 5221–5224): napisy gry nachodzą na napisy automatu (WAWER/Aurum 55, WYPŁATA, żetony, gotówka); Aurum 55 ma prymitywne bębny z rozciągniętymi literami; APEX 16 używa tylko środka ekranu; River Six: karty są tekstem, panel zasłania stół; Grand Derby: konie ledwo widać, pasek postępu przechodzi przez nazwy.
+29. **Noc**: palmy mają białe obwódki, trawa i postać są jednolicie szaroniebieskie.
+30. **Ludzi na mieście 2–3 razy więcej.**
+
