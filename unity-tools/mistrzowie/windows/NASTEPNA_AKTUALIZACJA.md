@@ -55,3 +55,7 @@ Dawna zgoda na samodzielne uruchamianie buildów Windowsa jest nieaktualna. Każ
 30. **Ludzi na mieście 2–3 razy więcej.**
 31. **Noc od nowa** (25.12, 20:15): nie ma księżyca, wszystko szare, brak oświetlenia; samochody bez świateł, budynki się nie świecą; światła zapalają się dopiero tuż przed graczem. Ma być: widoczny księżyc i jego światło, latarnie palące się w całym mieście z daleka, reflektory i tylne światła aut (gracza i mieszkańców), świecące okna, neony i szyldy. „To nie jest gra na telefon.”
 
+## KOLEJNOŚĆ WŁAŚCICIELA (25.12, 20:41)
+
+1. Migotanie. 2. Kolory (w dzień i szczególnie w nocy). 3. Noc: księżyc, oświetlenie (p. 31). 4. Chmury mają się poruszać. 5. Załamanie pogody: deszcz, ostry wiatr; na próbę często, później rzadziej. 6. Potem postacie.
+
