@@ -1,0 +1,85 @@
+#if BRAX_WINDOWS
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+
+// PRACA W UNITY BEZ BUDOWANIA (zasada właściciela 25.12.2026 20:11: „pracujemy pod Unity i tam sprawdzamy grę”).
+// Menu MIASTO MISTRZÓW: „Przygotuj” raz ustawia projekt do grania w edytorze, „GRAJ” włącza grę od ekranu startowego.
+// PILOT: katalog BRAXHORN\pilot obok projektu. Claude zapisuje tam polecenie z krótkiej, stałej listy (odswiez, przygotuj, graj, stop, zdjecie, pora, idz, stan),
+// a edytor odpowiada w wynik.txt i dziennik.txt. Wyłącznik: menu MIASTO MISTRZÓW → Pilot Claude’a.
+[InitializeOnLoad]
+public static class BraxWindowsPraca
+{
+    const string Start = "Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Start.unity", M = "MIASTO MISTRZÓW/", Pil = M + "Pilot Claude’a";
+    static string Kat => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "pilot"));
+    static string ostatnie = ""; static double nast; static readonly object zamek = new object(); static readonly List<string> bufor = new List<string>(); static bool Pilot { get => EditorPrefs.GetBool("BraxPilot", true); set => EditorPrefs.SetBool("BraxPilot", value); }
+
+    static BraxWindowsPraca()
+    {
+        ostatnie = SessionState.GetString("BraxPilotOstatnie", ""); EditorApplication.update -= Tick; EditorApplication.update += Tick; Application.logMessageReceivedThreaded -= Dziennik; Application.logMessageReceivedThreaded += Dziennik;
+        EditorApplication.playModeStateChanged += s => Dopisz("TRYB " + s); EditorApplication.delayCall += () => { if (EditorSceneManager.playModeStartScene == null && File.Exists(Start)) EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Start); };
+    }
+
+    [MenuItem(M + "1. Przygotuj projekt do grania", priority = 1)]
+    public static void Przygotuj()
+    {
+        foreach (var f in new[] { "Assets/Resources/BraxContentBase.json", "Assets/Resources/BraxContentDane.json", "Assets/StreamingAssets/BraxContent" }) if (AssetDatabase.AssetPathExists(f)) AssetDatabase.DeleteAsset(f);
+        BraxWindowsBuild.Pad(); if (AssetImporter.GetAtPath("Assets/Windows/Plugins/x86_64/SDL2.dll") is PluginImporter sdl) { sdl.SetCompatibleWithEditor(true); sdl.SetEditorData("OS", "Windows"); sdl.SetEditorData("CPU", "x86_64"); sdl.SaveAndReimport(); }      // pad także w edytorze
+        if (EditorUserBuildSettings.activeBuildTarget != BuildTarget.StandaloneWindows64) Debug.LogWarning("BRAX_PRACA platforma projektu to " + EditorUserBuildSettings.activeBuildTarget);
+        PlayerSettings.runInBackground = true; PlayerSettings.colorSpace = ColorSpace.Linear; EditorSettings.spritePackerMode = SpritePackerMode.Disabled;
+        int q0 = QualitySettings.GetQualityLevel(); for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.streamingMipmapsActive = true; QualitySettings.streamingMipmapsMemoryBudget = 7168; QualitySettings.streamingMipmapsMaxLevelReduction = 2; QualitySettings.streamingMipmapsAddAllCameras = true; QualitySettings.lodBias = 3.4f; QualitySettings.antiAliasing = 4; } QualitySettings.SetQualityLevel(q0, false);
+        if (!File.Exists(Start))
+        {
+            var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single); var cam = new GameObject("Kamera ekranu startowego").AddComponent<Camera>(); cam.clearFlags = CameraClearFlags.SolidColor; cam.backgroundColor = Color.black; cam.cullingMask = 0; cam.allowHDR = false; cam.allowMSAA = false;
+            new GameObject("BRAXHORN ekran startowy").AddComponent<BraxStart>(); EditorSceneManager.SaveScene(s, Start);
+        }
+        var sceny = new[] { Start, BraxChampionsExplorer.ScenePath }.Concat(BraxChampionsPodzial.Sceny()).ToArray(); EditorBuildSettings.scenes = sceny.Select(p => new EditorBuildSettingsScene(p, true)).ToArray();
+        EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Start); AssetDatabase.SaveAssets(); EditorPrefs.SetBool("BraxPrzygotowane", true); Debug.Log("BRAX_PRACA gotowe do grania, scen " + sceny.Length);
+    }
+    [MenuItem(M + "2. GRAJ  (Play)", priority = 2)] public static void Graj() { if (!File.Exists(Start) || EditorBuildSettings.scenes.Length < 10) Przygotuj(); EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Start); EditorApplication.isPlaying = true; }
+    [MenuItem(M + "3. STOP", priority = 3)] public static void Stop() => EditorApplication.isPlaying = false;
+    [MenuItem(Pil, priority = 20)] static void Przelacz() => Pilot = !Pilot; [MenuItem(Pil, true)] static bool PrzelaczStan() { Menu.SetChecked(Pil, Pilot); return true; }
+
+    // ---------------- pilot ----------------
+    static void Dziennik(string t, string slad, LogType typ)
+    {
+        if (typ == LogType.Log && !t.StartsWith("BRAX")) return; string l = DateTime.Now.ToString("HH:mm:ss ") + typ + " " + t; if (typ == LogType.Exception || typ == LogType.Error || typ == LogType.Assert) l += "\n    " + string.Join("\n    ", (slad ?? "").Split('\n').Take(5)); lock (zamek) if (bufor.Count < 400) bufor.Add(l);
+    }
+    static void Dopisz(string l) { lock (zamek) bufor.Add(DateTime.Now.ToString("HH:mm:ss ") + l); }
+    static void Tick()
+    {
+        if (!Pilot || EditorApplication.timeSinceStartup < nast) return; nast = EditorApplication.timeSinceStartup + 1.0;
+        try
+        {
+            Directory.CreateDirectory(Kat); string dz = Path.Combine(Kat, "dziennik.txt"); lock (zamek) if (bufor.Count > 0) { if (File.Exists(dz) && new FileInfo(dz).Length > 4000000) File.Delete(dz); File.AppendAllLines(dz, bufor); bufor.Clear(); }
+            string p = Path.Combine(Kat, "polecenie.txt"); if (!File.Exists(p) || EditorApplication.isCompiling) return; string t = File.ReadAllText(p).Trim(); if (t == "" || t == ostatnie) return; ostatnie = t; SessionState.SetString("BraxPilotOstatnie", t);
+            var linie = t.Split('\n').Select(x => x.Trim()).Where(x => x != "").ToArray(); string nr = linie[0]; foreach (var l in linie.Skip(1)) Kolejka.Enqueue(nr + "|" + l);
+        }
+        catch (IOException) { }
+        finally { if (Kolejka.Count > 0 && EditorApplication.timeSinceStartup >= czekajDo) { var x = Kolejka.Dequeue(); string w; try { w = Wykonaj(x.Substring(x.IndexOf('|') + 1)); } catch (Exception e) { w = "BŁĄD " + e.Message; } File.AppendAllText(Path.Combine(Kat, "wynik.txt"), DateTime.Now.ToString("HH:mm:ss ") + x + " → " + w + "\n"); } }
+    }
+    static readonly Queue<string> Kolejka = new Queue<string>(); static double czekajDo;
+    static float L(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
+    static string Wykonaj(string l)
+    {
+        var c = l.Split(new[] { ' ' }, StringSplitOptions.RemoveEmptyEntries); var g = Application.isPlaying ? BraxChampionsGry.Gracz : null;
+        switch (c[0])
+        {
+            case "odswiez": AssetDatabase.Refresh(); return "ok";
+            case "przygotuj": Przygotuj(); return "ok";
+            case "graj": Graj(); return "ok";
+            case "stop": Stop(); return "ok";
+            case "czekaj": czekajDo = EditorApplication.timeSinceStartup + Mathf.Clamp(L(c[1]), 0f, 300f); return "ok";
+            case "zdjecie": { string n = new string(c[1].Where(q => char.IsLetterOrDigit(q) || q == '_' || q == '-').ToArray()); ScreenCapture.CaptureScreenshot(Path.Combine(Kat, n + ".png")); return "ok"; }
+            case "pora": BraxChampionsNiebo.UstawZegar = L(c[1]); return "ok";
+            case "idz": if (!g) return "nie ma gracza"; g.body.enabled = false; g.transform.SetPositionAndRotation(new Vector3(L(c[1]), L(c[2]), L(c[3])), Quaternion.Euler(0f, c.Length > 4 ? L(c[4]) : 0f, 0f)); g.body.enabled = true; return "ok";
+            case "stan": return "gra " + Application.isPlaying + ", kompiluje " + EditorApplication.isCompiling + ", błędy skryptów " + EditorUtility.scriptCompilationFailed + (g ? ", gracz " + g.transform.position.ToString("F1") : "") + ", RAM " + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20) + " MB, tekstury " + (Texture.currentTextureMemory >> 20) + " MB, " + SystemInfo.graphicsDeviceName;
+            default: return "nie znam polecenia";
+        }
+    }
+}
+#endif

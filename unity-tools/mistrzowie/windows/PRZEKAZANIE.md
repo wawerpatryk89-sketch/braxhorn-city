@@ -26,7 +26,25 @@ ChatGPT Work: jeśli nie masz dostępu do Unity na tym komputerze, nie zastępuj
 
 Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 25.12.2026, 22:33
+## Stan 25.12.2026, 23:25 (konto 2) — NAJNOWSZY
+- **Próba 6.7 trwa na kopii `BRAXHORN\Projekt67`.** Oryginał `BRAXHORN\Projekt` nietknięty, na 6.0.
+- **Kod kompiluje się na 6000.7.1f1 bez błędów.** Zmiany: `Object.GetInstanceID()` nie istnieje (zastąpione `Numer()` z `BraxNumer.cs`), `SceneHandle` nie zamienia się na int, `objectReferenceInstanceIDValue` → `objectReferenceEntityIdValue`. Pliki: `unity67/1_kompilacja`.
+- **Unity wczytuje wszystkie zasoby od nowa** (stara Library z 6.0 nie pasuje). Start 23:14, po 9 minutach około 7–8%, czyli razem około 2 godzin. Nie przerywać, nie wyłączać Shadow. Edytor jest w Safe Mode, po imporcie wyjść z niego.
+- Projekt w Unity Hub otwarty jako lokalny, bez łączenia z chmurą Unity.
+- **Nowy interfejs wgrany do Projekt67, NIESPRAWDZONY w Unity** (nawet nieskompilowany): `Assets/Windows/Interfejs` (UI Toolkit: `Ekrany.uxml`, `Styl.uss`, `BraxInterfejs.cs`, `BraxUstawieniaPC.cs`), poprawki w `BraxStart`, `BraxGrafika`, `BraxStartLog`, `BraxChampionsObszary`, `BraxPC`, `BraxSterowaniePC`, `BraxObrazPC`. Kopia: `unity67/2_interfejs`, bez obrazu `tlo.jpg` (to `BRAXHORN\interfejs\Tlo_czyste.jpg`). W projekcie nie było obrazu ekranu startowego (`StartMM` pusty), więc GRAJ / USTAWIENIA / WYJŚCIE są teraz prawdziwymi napisami.
+- Muzyka gra od uruchomienia do wejścia do miasta bez przerwy; pętla zgadza się z nagraniem właściciela. Do posłuchania w Play.
+- Menu **MIASTO MISTRZÓW** (przygotuj, GRAJ, STOP, pilot) wgrane: `BraxWindowsPraca.cs`.
+- **Nie dodawać nowego `AssetPostprocessor` dla tekstur**: Unity wczytałoby od nowa wszystkie tekstury miasta. Ustawienia pojedynczych obrazów dawać w pliku `.meta`.
+- Morze i pogoda połączone z powyższymi zmianami, gotowe do wgrania po akceptacji interfejsu: `unity67/3_morze_pogoda` (pliki `.bytes` z `nakladka/`). Niesprawdzone.
+- Kolejność prac od właściciela: punkt 87 listy. Najpierw interfejs do akceptacji.
+
+### Następne kroki
+1. Poczekać na koniec importu, wyjść z Safe Mode, sprawdzić konsolę.
+2. Menu MIASTO MISTRZÓW → 1. Przygotuj, potem 2. GRAJ. Obejrzeć uruchamianie, ekran startowy, ustawienia, wczytywanie; posłuchać muzyki; pokazać właścicielowi.
+3. Obejrzeć miasto w 6.7: ulica, plaża, siłownia, wnętrze. Dopiero po tym wpisać w `AGENTS.md` nową wersję Unity.
+4. Morze i pogoda.
+
+## Stan wcześniejszy, 25.12.2026, 22:33
 - **Projekt jest cały na Shadow** (22:29, 61 z 61 paczek, bez błędów): `C:\Users\Shadow\BRAXHORN\Projekt`. Galeria (`BRAXHORN\Galeria`) dociągała się zaraz potem, sprawdzić koniec `postep.txt`.
 - **Muzyka startowa włożona jako plik**: `Assets\Windows\Start\Resources\BraxStartMuzyka.ogg` (20,7 s, sama pętla). Wcześniej takiego pliku w sprawdzonych folderach nie było, więc menu pewnie milczało. NIESPRAWDZONE w Unity: import, czy gra, czy nie ma drugiego pliku o tej nazwie (nie przeszukano wszystkich folderów Assets).
 - Muzyka dziś cichnie po kliknięciu GRAJ (`BraxStart.cs`), a właściciel chce ją też na ekranie wczytywania.

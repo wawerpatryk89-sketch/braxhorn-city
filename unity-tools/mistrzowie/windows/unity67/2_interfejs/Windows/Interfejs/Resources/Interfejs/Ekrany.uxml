@@ -1,0 +1,55 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements" editor-extension-mode="False">
+    <Style src="Styl.uss" />
+    <ui:VisualElement name="calosc" class="calosc">
+        <ui:VisualElement name="tlo" class="pelny tlo" picking-mode="Ignore" />
+        <ui:VisualElement name="jasnosc" class="pelny" picking-mode="Ignore" />
+
+        <ui:VisualElement name="uruchamianie" class="pelny ekran">
+            <ui:VisualElement class="pelny wineta" picking-mode="Ignore" />
+            <ui:Label name="uruchamianie-napis" text="URUCHAMIANIE" class="uruchamianie-napis" />
+            <ui:VisualElement class="uruchamianie-pasek">
+                <ui:VisualElement name="uruchamianie-swiatlo" class="poswiata" picking-mode="Ignore" />
+                <ui:VisualElement name="uruchamianie-postep" class="uruchamianie-postep" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="start" class="pelny ekran">
+            <ui:VisualElement class="pelny cien-menu" picking-mode="Ignore" />
+            <ui:VisualElement name="menu" class="menu">
+                <ui:Label name="graj" text="GRAJ" class="pozycja pozycja-glowna" />
+                <ui:Label name="do-ustawien" text="USTAWIENIA" class="pozycja" />
+                <ui:Label name="wyjscie" text="WYJŚCIE" class="pozycja" />
+            </ui:VisualElement>
+            <ui:VisualElement name="start-podpowiedzi" class="podpowiedzi podpowiedzi-start" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="wczytywanie" class="pelny ekran">
+            <ui:VisualElement class="pelny dol" picking-mode="Ignore" />
+            <ui:VisualElement class="wczytywanie-lewo">
+                <ui:Label name="wczytywanie-napis" text="Wczytywanie" class="wczytywanie-napis" />
+                <ui:Label name="miejsce" text="Promenada i plaża" class="miejsce" />
+            </ui:VisualElement>
+            <ui:VisualElement class="procent-ramka">
+                <ui:Label name="procent" text="64" class="procent" />
+                <ui:Label text="%" class="procent-znak" />
+            </ui:VisualElement>
+            <ui:VisualElement class="pasek">
+                <ui:VisualElement name="swiatlo" class="poswiata" picking-mode="Ignore" />
+                <ui:VisualElement name="postep" class="postep">
+                    <ui:VisualElement class="postep-koniec" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:Label name="wskazowka" text="Wskazówka" class="wskazowka" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ustawienia" class="pelny ekran">
+            <ui:VisualElement class="pelny bok" picking-mode="Ignore" />
+            <ui:VisualElement class="ustawienia-panel">
+                <ui:Label name="ustawienia-tytul" text="Ustawienia" class="ustawienia-tytul" />
+                <ui:VisualElement name="zakladki" class="zakladki" />
+                <ui:VisualElement name="wiersze" class="wiersze" />
+            </ui:VisualElement>
+            <ui:VisualElement name="ustawienia-podpowiedzi" class="podpowiedzi podpowiedzi-ustawienia" />
+        </ui:VisualElement>
+    </ui:VisualElement>
+</ui:UXML>

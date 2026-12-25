@@ -11,6 +11,12 @@ Najnowsze na górze. Wzór:
 
 ---
 
+## 25.12.2026, 23:25 — Claude, konto 2 — ZROBIONE, NIESPRAWDZONE W RUCHU
+- Projekt67 otwarty w Unity 6.7, kod kompiluje się bez błędów. Trwa wczytywanie zasobów od nowa (około 2 godzin od 23:14).
+- Nowy interfejs z muzyką napisany i wgrany do Projekt67. W Unity jeszcze nieobejrzany.
+- Morze i pogoda połączone ze zmianami na 6.7, czekają na akceptację interfejsu.
+- Lista: punkty 86–97.
+
 ## 25.12.2026, 22:54 — Claude, konto 2 — ZACZYNAM
 - Próba Unity 6.7 na kopii. `BRAXHORN\Projekt` kopiuje się do `BRAXHORN\Projekt67`. Oryginał bez zmian, Unity jeszcze nieotwarte.
 - Galeria pobrana w całości (`postep.txt`, 22:32:43).
