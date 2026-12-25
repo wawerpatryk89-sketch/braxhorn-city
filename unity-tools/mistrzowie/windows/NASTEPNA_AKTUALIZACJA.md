@@ -88,3 +88,5 @@ Dopisane 25.12, 20:41–20:43:
 55. **Wiadukt na promenadzie** stoi na przejściu i brzydko wygląda: przesunąć albo zamienić na lekką kładkę; pokazać dwie wersje w Unity.
 56. **Muzyka ekranu startowego** od właściciela („Championship Ready”, wycięta, pętla 2,9–23,6 s).
 57. **Wiatr**: palmy, drzewa, krzewy, trawa i flagi gną się razem z deszczem.
+58. **Kładka na promenadzie**: zamiast schodów łagodny półłuk (wejście po łuku, środek prosty, zejście po łuku), przesunięta z przejścia w stronę zieleni przy domkach.
+59. **Ekran USTAWIENIA** premium w stylu ekranu startowego (ten sam obraz, zakładki, pad).
