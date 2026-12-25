@@ -81,3 +81,6 @@ Dopisane 25.12, 20:41–20:43:
 49. **Jeden system walki** dla ulicy, szkółki MMA, salek bokserskich i ringów: teraz gracz zapada się pod ziemię i z nikim nie da się zawalczyć. Wyzwanie na sparing w każdej sali.
 50. **Konkretny plan dnia i misje**: sparing z daną osobą w danej sali, awanturnik na mieście do uspokojenia, ustawka z ekipą, ochrona klubu, odzyskanie długu, pomoc młodemu przed walką; każda z rozmową, celem na mapie i nagrodą.
 51. **Liga: walka co 2 dni gry** (ustalone), przypomnienie i trasa.
+52. **Dzień ligowy widać w mieście**: zapowiedzi i transmisja na telebimach i telewizorach, kolejki przed areną, pełne trybuny, sędzia, oprawa jak w filmie.
+53. **Dyskoteka**: 10 razy więcej ludzi, głośna muzyka.
+54. **Plaża**: głośna muzyka, normalny taniec, dużo więcej plażowiczów w strojach kąpielowych (postacie Microsoft Rocketbox, wcześniej na wyspie R1).
