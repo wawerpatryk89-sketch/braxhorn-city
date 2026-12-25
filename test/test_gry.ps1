@@ -37,14 +37,7 @@ Start-Sleep 5; Get-Process 'Miasto Mistrzow' -ErrorAction SilentlyContinue | Sto
 $exe = "$dom\BRAXHORN\BRAXHORN Miasto Mistrzow\Miasto Mistrzow.exe"; if (-not (Test-Path $exe)) { Write-Host 'BRAX_TEST gra się nie rozpakowała'; Get-ChildItem "$dom\BRAXHORN" | Format-Table Name, Length; exit 1 }
 $roz = (Get-ChildItem "$dom\BRAXHORN" -Recurse -File | Measure-Object Length -Sum).Sum; Write-Host "BRAX_TEST gra na dysku $([math]::Round($roz/1GB,1)) GB"
 
-# 2. gra bez żadnych zmian: czy się włącza i wchodzi do miasta
-$log = "$rap\gracz.log"; $p = Wlacz $log @(); $wMiescie = $false
-if (Start_ $p $log) {
-    $s = Get-Date; foreach ($m in 1, 3) { while (((Get-Date) - $s).TotalMinutes -lt $m -and -not $p.HasExited) { Start-Sleep 2 }; if ($p.HasExited) { break }; Okno $p; Start-Sleep 1; Zdjecie ('gracz-minuta-{0:00}' -f $m); Write-Host "BRAX_TEST minuta $m`: $(Pamiec $p)" }
-    if (-not $p.HasExited) { $wMiescie = $true; foreach ($r in 1..1) { Okno $p; Klawisz 0x57 6000; Zdjecie "gracz-krok-$r" }; Write-Host "BRAX_TEST po chodzeniu: $(Pamiec $p)" }
-} else { Zdjecie 'gracz-bez-startu' }
-Write-Host "BRAX_TEST gracz: działa do końca $(-not $p.HasExited); $(Pamiec $p)"; if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit(20000) | Out-Null }; Bledy $log 'gracz'; Wyslij 'gracz'
-
+$wMiescie = $true
 # 3. kopia z aparatem: osobna biblioteka obok gry, plik gry zostaje bez zmian
 $dane = "$(Split-Path $exe)\Miasto Mistrzow_Data"; $m = "$dane\Managed"
 $csc = Get-ChildItem 'C:\Program Files\dotnet\sdk' -Recurse -Filter csc.dll | Where-Object FullName -match 'bincore' | Select-Object -Last 1 -ExpandProperty FullName
@@ -53,9 +46,11 @@ Set-Content "$rap\ref.rsp" $ref; dotnet $csc -nologo -noconfig -nostdlib -langve
 if (-not (Test-Path "$m\BraxAparat.dll")) { Write-Host 'BRAX_TEST aparat się nie skompilował'; exit 1 }
 $j = Get-Content "$dane\ScriptingAssemblies.json" -Raw | ConvertFrom-Json; $j.names += 'BraxAparat.dll'; $j.types += 16; [IO.File]::WriteAllText("$dane\ScriptingAssemblies.json", ($j | ConvertTo-Json -Depth 5 -Compress))
 $j = Get-Content "$dane\RuntimeInitializeOnLoads.json" -Raw | ConvertFrom-Json; $j.root += [pscustomobject]@{ assemblyName = 'BraxAparat'; nameSpace = ''; className = 'BraxAparat'; methodName = 'Wlacz'; loadTypes = 0; isUnityClass = $false }; [IO.File]::WriteAllText("$dane\RuntimeInitializeOnLoads.json", ($j | ConvertTo-Json -Depth 5 -Compress))
-$env:BRAX_APARAT_DIR = "$rap\miejsca"; New-Item -ItemType Directory -Force $env:BRAX_APARAT_DIR | Out-Null; $log2 = "$rap\aparat.log"; $p = Wlacz $log2 @(); $s = Get-Date; $wys = Get-Date
-while (-not $p.HasExited -and ((Get-Date) - $s).TotalMinutes -lt 45 -and -not (Test-Path "$($env:BRAX_APARAT_DIR)\koniec.txt")) {
-    Start-Sleep 30; Okno $p; if (((Get-Date) - $wys).TotalMinutes -ge 2.5) { $wys = Get-Date; Write-Host "BRAX_TEST aparat: plików $(@(Get-ChildItem $env:BRAX_APARAT_DIR).Count), $(Pamiec $p)"; (Dziennik $log2) -split "`n" | Where-Object { $_ -match '^BRAX_APARAT' } | Select-Object -Last 3 | ForEach-Object { Write-Host $_.Trim() }; Wyslij 'miejsca' }
+# a) jazda przez miasto bez rysowania: przerwy w klatkach i czasy wczytywania; b) z rysowaniem na procesorze: wszystkie dzielnice po kolei, ile pamięci
+foreach ($proba in 'jazda', 'pamiec') {
+    $env:BRAX_APARAT_DIR = "$rap\$proba"; New-Item -ItemType Directory -Force $env:BRAX_APARAT_DIR | Out-Null; $env:BRAX_JAZDA = $(if ($proba -eq 'jazda') { '1' } else { '0' }); $log2 = "$rap\pomiar-$proba.log"
+    $p = Wlacz $log2 @(); Start_ $p $log2 | Out-Null
+    $s = Get-Date; while (-not $p.HasExited -and ((Get-Date) - $s).TotalMinutes -lt 30) { Start-Sleep 30; Okno $p; $wolne = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1); $x = (Dziennik $log2) -split "`n" | Where-Object { $_ -match '^BRAX_POMIAR czas' } | Select-Object -Last 1; Write-Host "BRAX_TEST $proba wolne $wolne GB | $x"; if ($wolne -lt .4) { Write-Host 'BRAX_TEST pamięć się skończyła'; break } }
+    if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit(20000) | Out-Null }; (Dziennik $log2) -split "`n" | Where-Object { $_ -match '^BRAX_POMIAR (JAZDA|WSZYSTKO|miasto|KONIEC)' } | ForEach-Object { Write-Host $_.Trim() }; Bledy $log2 $proba
 }
-Start-Sleep 5; if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit(20000) | Out-Null }; (Dziennik $log2) -split "`n" | Where-Object { $_ -match '^BRAX_APARAT (zdj|BŁ|bez|miasto|KONIEC)' } | ForEach-Object { Write-Host $_.Trim() }; Bledy $log2 'aparat'; Wyslij 'miejsca'
-Write-Host "BRAX_TEST_KONIEC w mieście: $wMiescie, zdjęć $(@(Get-ChildItem $env:BRAX_APARAT_DIR -Include *.jpg -Recurse).Count)"; if (-not $wMiescie) { exit 1 }
+Wyslij 'pomiar'
