@@ -47,10 +47,10 @@ if (-not (Test-Path "$m\BraxAparat.dll")) { Write-Host 'BRAX_TEST aparat się ni
 $j = Get-Content "$dane\ScriptingAssemblies.json" -Raw | ConvertFrom-Json; $j.names += 'BraxAparat.dll'; $j.types += 16; [IO.File]::WriteAllText("$dane\ScriptingAssemblies.json", ($j | ConvertTo-Json -Depth 5 -Compress))
 $j = Get-Content "$dane\RuntimeInitializeOnLoads.json" -Raw | ConvertFrom-Json; $j.root += [pscustomobject]@{ assemblyName = 'BraxAparat'; nameSpace = ''; className = 'BraxAparat'; methodName = 'Wlacz'; loadTypes = 0; isUnityClass = $false }; [IO.File]::WriteAllText("$dane\RuntimeInitializeOnLoads.json", ($j | ConvertTo-Json -Depth 5 -Compress))
 # a) jazda przez miasto bez rysowania: przerwy w klatkach i czasy wczytywania; b) z rysowaniem na procesorze: wszystkie dzielnice po kolei, ile pamięci
-foreach ($proba in 'jazda', 'pamiec') {
-    $env:BRAX_APARAT_DIR = "$rap\$proba"; New-Item -ItemType Directory -Force $env:BRAX_APARAT_DIR | Out-Null; $env:BRAX_JAZDA = $(if ($proba -eq 'jazda') { '1' } else { '0' }); $log2 = "$rap\pomiar-$proba.log"
+foreach ($proba in @('postacie')) {
+    $env:BRAX_APARAT_DIR = "$rap\$proba"; New-Item -ItemType Directory -Force $env:BRAX_APARAT_DIR | Out-Null;  $log2 = "$rap\pomiar-$proba.log"
     $p = Wlacz $log2 @(); Start_ $p $log2 | Out-Null
-    $s = Get-Date; while (-not $p.HasExited -and ((Get-Date) - $s).TotalMinutes -lt 30) { Start-Sleep 30; Okno $p; $wolne = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1); $x = (Dziennik $log2) -split "`n" | Where-Object { $_ -match '^BRAX_POMIAR czas' } | Select-Object -Last 1; Write-Host "BRAX_TEST $proba wolne $wolne GB | $x"; if ($wolne -lt .4) { Write-Host 'BRAX_TEST pamięć się skończyła'; break } }
-    if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit(20000) | Out-Null }; (Dziennik $log2) -split "`n" | Where-Object { $_ -match '^BRAX_POMIAR (JAZDA|WSZYSTKO|miasto|KONIEC)' } | ForEach-Object { Write-Host $_.Trim() }; Bledy $log2 $proba
+    $s = Get-Date; while (-not $p.HasExited -and ((Get-Date) - $s).TotalMinutes -lt 50) { Start-Sleep 30; Okno $p; $wolne = [math]::Round((Get-CimInstance Win32_OperatingSystem).FreePhysicalMemory / 1MB, 1); $x = (Dziennik $log2) -split "`n" | Where-Object { $_ -match '^BRAX_POMIAR czas' } | Select-Object -Last 1; Write-Host "BRAX_TEST $proba wolne $wolne GB | $x"; if ($wolne -lt .4) { Write-Host 'BRAX_TEST pamięć się skończyła'; break } }
+    if (-not $p.HasExited) { $p.Kill(); $p.WaitForExit(20000) | Out-Null }; (Dziennik $log2) -split "`n" | Where-Object { $_ -match '^BRAX_POMIAR (?!czas)' } | ForEach-Object { Write-Host $_.Trim() }; Bledy $log2 $proba
 }
-Wyslij 'pomiar'
+Wyslij 'postacie'
