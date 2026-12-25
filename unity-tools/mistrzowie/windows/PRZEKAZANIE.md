@@ -4,6 +4,9 @@ Na zmianę pracują dwa konta Claude i ChatGPT Work. Najpierw przeczytaj `AGENTS
 
 Repo: `wawerpatryk89-sketch/braxhorn-city`, gałąź `claude/mm-windows-20261222`. Pełna lista życzeń: `NASTEPNA_AKTUALIZACJA.md` (punkty numerowane) obok tego pliku.
 
+> **GŁÓWNA WSKAZÓWKA WŁAŚCICIELA (25.12.2026, 23:46): tworzymy grę na Windows bardziej realistyczną niż GTA 6.**
+> Ani jednego kwadratowego, kanciastego albo płaskiego kształtu: drzew, kół, ludzi, mebli, budynków. Wszystko ma wyglądać jak prawdziwe, z bliska i w ruchu. Dotyczy każdego wykonawcy i każdej rzeczy. Co tego nie spełnia, wraca do poprawy.
+
 ## Zasady właściciela (25.12.2026)
 - Tylko Windows. Android całkowicie wstrzymany. Gałęzi Androida i wykonawcy nie ruszać.
 - Żadnych buildów gry, dopóki sam nie powie.

@@ -1,5 +1,8 @@
 # Miasto Mistrzów — zasady dla każdego, kto tu pracuje
 
+> **GŁÓWNA WSKAZÓWKA WŁAŚCICIELA (25.12.2026, 23:46): tworzymy grę na Windows bardziej realistyczną niż GTA 6.**
+> Ani jednego kwadratowego, kanciastego albo płaskiego kształtu: drzew, kół, ludzi, mebli, budynków. Wszystko ma wyglądać jak prawdziwe, z bliska i w ruchu. Dotyczy każdego wykonawcy i każdej rzeczy. Co tego nie spełnia, wraca do poprawy.
+
 Pracują na zmianę: Claude (konto 1), Claude (konto 2) i ChatGPT Work. Zasady są te same dla wszystkich.
 
 ## Zanim zaczniesz
