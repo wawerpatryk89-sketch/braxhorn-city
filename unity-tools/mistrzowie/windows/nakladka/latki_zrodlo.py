@@ -212,3 +212,10 @@ zam('Windows/BraxPC.cs',[
  ('    /// <summary>budżet pamięci na dzielnice (MB)','    /// <summary>zmierzone 25.12.2026: 74 dzielnice = 6,6 GB pamięci i 6,5 GB tekstur</summary>\n    public static bool CaleMiasto => SystemInfo.systemMemorySize >= 15000 && SystemInfo.graphicsMemorySize >= 11000;\n    /// <summary>budżet pamięci na dzielnice (MB)'),
  ('Mathf.Clamp((int)(SystemInfo.graphicsMemorySize * .55f), 1024, 6144)','Mathf.Clamp((int)(SystemInfo.graphicsMemorySize * (CaleMiasto ? .70f : .55f)), 1024, 11264)'),
 ])
+# ---- wyjście z każdej wody: gdy build nie postawił brzegu, krawędź znajduje BraxWyjscieZWody; skok też podciąga
+zam('BraxGymPlayer.cs',[('    public void EnterSwimmingZone(int zoneId,float surfaceY)\n','    public float TaflaPlywania => swimmingSurfaceY;\n    public void EnterSwimmingZone(int zoneId,float surfaceY)\n')])
+zam('Mistrzowie/BraxChampionsWater.cs',[
+ ('        return wybrany;\n','        if (!wybrany && player.Swimming) { wybrany = BraxWyjscieZWody.Szukaj(player, player.TaflaPlywania); lip = Vector3.zero; naBrzegu = false; skala = 1f; }\n        return wybrany;\n'),
+ ('out float skala) || (key == "jump" && !deck)) return false;','out float skala)) return false;'),
+ ('        if (key == "jump" && !deck) return false;\n',''),
+])
