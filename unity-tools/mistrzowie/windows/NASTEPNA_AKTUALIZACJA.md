@@ -59,3 +59,14 @@ Dawna zgoda na samodzielne uruchamianie buildów Windowsa jest nieaktualna. Każ
 
 1. Migotanie. 2. Kolory (w dzień i szczególnie w nocy). 3. Noc: księżyc, oświetlenie (p. 31). 4. Chmury mają się poruszać. 5. Załamanie pogody: deszcz, ostry wiatr; na próbę często, później rzadziej. 6. Potem postacie.
 
+Dopisane 25.12, 20:41–20:43:
+
+32. **Brax jest szary**, postacie zdeformowane: sprawdzić każdą w Unity z bliska i w ruchu; potem więcej postaci.
+33. **Interfejs od nowa** („petarda”); ekran startowy jest dobry i jest wzorem. **Dziennik osobno w menu**: plan dnia, misje, terminy i miejsca ligi, przygotowania, trasa.
+34. **Misje** (np. umówić się z ekipą na ustawkę).
+35. **Aquapark premium** (razem z p. 1).
+36. **Wnętrza dużych obiektów** nie mogą być z daleka puste.
+37. **Światła** nie mogą zapalać się przed graczem (razem z p. 31).
+38. **Czarny Mustang**: usunąć z gry.
+39. **Ludzie w powietrzu nad morzem** (razem z p. 26): każdy na ziemi albo w wodzie.
+
