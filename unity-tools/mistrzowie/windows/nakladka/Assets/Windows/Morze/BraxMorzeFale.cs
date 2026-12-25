@@ -50,7 +50,7 @@ public sealed class BraxMorzeFale : MonoBehaviour
     void Licz(int k) => cs.Dispatch(k, (nx + 7) / 8, (ny + 7) / 8, 1);
     void Krok(float dt)
     {
-        float amp = .8f + .9f * Sztorm; var f = (Vector4[])fale.Clone(); for (int i = 0; i < 8; i++) f[i * 2].x *= amp; cs.SetVectorArray("_Fal", f); cs.SetFloat("_DT", dt / Podkroki); cs.SetFloat("_Dtk", dt);
+        float amp = 1.12f + .85f * Sztorm; var f = (Vector4[])fale.Clone(); for (int i = 0; i < 8; i++) f[i * 2].x *= amp; cs.SetVectorArray("_Fal", f); cs.SetFloat("_DT", dt / Podkroki); cs.SetFloat("_Dtk", dt);
         for (int i = 0; i < Podkroki; i++)
         {
             czas += dt / Podkroki; cs.SetFloat("_Czas", czas); cs.SetTexture(kPrym, "tS", S); cs.SetTexture(kPrym, "P", P); Licz(kPrym); cs.SetTexture(kA, "tS", S); cs.SetTexture(kA, "tP", P); cs.SetTexture(kA, "S1", S1); Licz(kA); cs.SetTexture(kPrym, "tS", S1); Licz(kPrym);

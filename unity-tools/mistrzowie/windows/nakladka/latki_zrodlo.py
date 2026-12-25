@@ -206,3 +206,9 @@ s=re.search(r'\n( *)void surf',t); zam('Mistrzowie/ChampionsDrzewo.shader',[('  
 zam('Mistrzowie/ChampionsTrawaKarta.shader',[(' * _Wiatr * t;',' * _Wiatr * t * (1 + _BraxPogoda.z * 4) + _BraxWiatr.zw * (_BraxPogoda.z * _BraxPogoda.z * _Wiatr * 6 * t);'),('        void vert(inout appdata_full v, out Input o)','        float4 _BraxPogoda, _BraxWiatr;\n        void vert(inout appdata_full v, out Input o)')])
 for f in ('OsiedleKepki','OsiedleKepyInst'):
     zam(f'Claude/Shaders/{f}.shader',[('            v.vertex.x += sway; v.vertex.z += sway * .6;','            sway *= 1 + _BraxPogoda.z * 4; v.vertex.x += sway; v.vertex.z += sway * .6;'),('        void vert (inout appdata_full v, out Input o)','        float4 _BraxPogoda;\n        void vert (inout appdata_full v, out Input o)')])
+# ---- komputer z zapasem pamięci (RAM od 15 GB, karta od 11 GB): całe miasto wczytane na stałe na ekranie startowym, nic nie dorysowuje się przed graczem
+zam('Windows/BraxPC.cs',[
+ ('        inst = g.AddComponent<BraxPC>();','        BraxChampionsObszary.Wszystko = CaleMiasto;\n        inst = g.AddComponent<BraxPC>();'),
+ ('    /// <summary>budżet pamięci na dzielnice (MB)','    /// <summary>zmierzone 25.12.2026: 74 dzielnice = 6,6 GB pamięci i 6,5 GB tekstur</summary>\n    public static bool CaleMiasto => SystemInfo.systemMemorySize >= 15000 && SystemInfo.graphicsMemorySize >= 11000;\n    /// <summary>budżet pamięci na dzielnice (MB)'),
+ ('Mathf.Clamp((int)(SystemInfo.graphicsMemorySize * .55f), 1024, 6144)','Mathf.Clamp((int)(SystemInfo.graphicsMemorySize * (CaleMiasto ? .70f : .55f)), 1024, 11264)'),
+])

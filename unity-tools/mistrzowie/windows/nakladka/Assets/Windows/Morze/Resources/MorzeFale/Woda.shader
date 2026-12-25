@@ -152,7 +152,7 @@ float smuga(float2 p,float4 d,float F,float lod,float sz,float2 ob){ // pokrycie
   }
 
                 float alfa = max(smoothstep(.003, .055, gl), saturate(c));
-                float4 wy = woda > 0 ? float4(col * .80, alfa) : float4(cP * .10 + niebo(reflect(-V, Nb), 3) * .18, mok * .42); if (wy.a < .004) discard;
+                float4 wy = woda > 0 ? float4(col * .68, alfa) : float4(cP * .10 + niebo(reflect(-V, Nb), 3) * .18, mok * .42); if (wy.a < .004) discard;
                 float rantA = smoothstep(.02, 2.5, min(min(p.x, _FL.x - p.x), _FL.y - p.y)); wy.a *= woda > 0 && bb < -.3 ? 1 : rantA;
                 UNITY_APPLY_FOG(IN.fogCoord, wy); return wy;
             }

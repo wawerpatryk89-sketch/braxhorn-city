@@ -78,7 +78,7 @@ Shader "Hidden/Braxhorn/MorzeFale"
                 float3 L = _MM127Slonce.w > .5 ? _MM127Slonce.xyz : normalize(_WorldSpaceLightPos0.xyz); L.z = -L.z; L.y = max(L.y, .05); L = normalize(L); float3 SL_ = _LightColor0.rgb * 2.75, AMB = max(ShadeSH9(float4(0, 1, 0, 1)), 0) * 1.55; float db = Brzeg(IN.w.xz) / KJ, c = 0;
 '''+m.replace('SL*','SL_*').replace('(SL.g','(SL_.g')+'''
                 float alfa = max(smoothstep(.003, .055, gl), saturate(c));
-                float4 wy = woda > 0 ? float4(col * .80, alfa) : float4(cP * .10 + niebo(reflect(-V, Nb), 3) * .18, mok * .42); if (wy.a < .004) discard;
+                float4 wy = woda > 0 ? float4(col * .68, alfa) : float4(cP * .10 + niebo(reflect(-V, Nb), 3) * .18, mok * .42); if (wy.a < .004) discard;
                 float rantA = smoothstep(.02, 2.5, min(min(p.x, _FL.x - p.x), _FL.y - p.y)); wy.a *= woda > 0 && bb < -.3 ? 1 : rantA;
                 UNITY_APPLY_FOG(IN.fogCoord, wy); return wy;
             }
