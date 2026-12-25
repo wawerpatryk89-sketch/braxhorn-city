@@ -24,10 +24,13 @@ Shadow PC Neo: RTX 2000 Ada 16 GB, 16 GB RAM. Unity 6000.0.85f2 zainstalowane. F
 
 Nowe konto musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 25.12.2026, 22:03
-- Projekt spakowany w całości (61 z 61 paczek, 67 GB, po rozpakowaniu 115 GB, wydanie `miasto-mistrzow-projekt-unity`). Galeria też (`miasto-mistrzow-galeria-unity`). Nie pakować drugi raz.
-- Właściciel dostał prośbę o dwuklik na `POBIERZ_PROJEKT.bat`. Postęp: `pobieranie\postep.txt`; koniec = „PROJEKT GOTOWY” (najpierw projekt, potem galeria).
-- W Unity nic jeszcze nie zrobiono.
+## Stan 25.12.2026, 22:10
+- Projekt pobiera się na Shadow od 22:04 (czarne okno `POBIERZ_PROJEKT.bat`, 61 paczek, szacunek 30–60 minut, potem sama galeria). Postęp: `pobieranie\postep.txt`; koniec = „PROJEKT GOTOWY” dwa razy, najpierw projekt, potem galeria. Przerwane? Właściciel klika plik drugi raz, gotowe paczki są pomijane.
+- Wydania na GitHubie są kompletne. Nie pakować drugi raz.
+- **W Unity nic jeszcze nie zrobiono, projekt nie był jeszcze ani razu otwarty na tym komputerze.**
+
+### Jak się zmieniamy
+Właściciel pisze „zapisz do zmiany”: dokończyć lub bezpiecznie przerwać, zapisać scenę w Unity, zaktualizować ten plik, wypchnąć, potwierdzić. Po powrocie pisze „przejmujesz z powrotem”: najpierw `git pull` i przeczytać ten plik. W aplikacji na Shadow zalogowane jest jedno konto naraz.
 
 ### Następne kroki
 1. Pilnować `postep.txt`, aż projekt będzie rozpakowany.
@@ -55,6 +58,8 @@ Prośba z 21:59. Same ustawienia na scenie, bez kodu. Współrzędne w metrach p
 `nakladka/latki_zrodlo.py` pokazuje, co zmieniono w istniejących plikach.
 
 ### Ustalenia
+- Ostatnie życzenia właściciela: punkty 73–77 (skok w biegu, podział pracy, konfigurator, auto Braxhorn z podnoszonymi lampami i klapą, limuzyna).
+- Auto Braxhorn: w kodzie jest zawias tylko drzwi kierowcy; podnoszonych lamp ani klapy nie znaleziono.
 - Migotanie: 8 040 par nakładających się powierzchni, 17 230 m².
 - Skok w biegu: jeden klip „Jump” (z miejsca) służy na stanie i w biegu. Do obejrzenia „Unarmed Jump Running” i skoki z paczki `Pozycja_T_animacje`.
 - Do usunięcia z miasta: 75 autobus, 86 marek, 87 olek, 88 filip, 89 igor, 92 kacper, 93 dawid, 115 karol. Potrzebny nowy kierowca autobusu.
@@ -63,3 +68,5 @@ Prośba z 21:59. Same ustawienia na scenie, bez kodu. Współrzędne w metrach p
 
 ### Pytania bez odpowiedzi
 - Które auto to „Bo Lita” (jeździ bez kierowcy).
+- Gdzie stoi druga, brudna limuzyna (punkt 77). W scenie pod nazwą „limuzyna” jest tylko jedno auto, to jeżdżące: `ŻYCIE MIASTA/Pojazdy/Auto | limuzyna`.
+- Człowiek w konfiguratorze (punkt 75): za kierownicą, przy biurku, czy oba miejsca. Przyjęte: oba.
