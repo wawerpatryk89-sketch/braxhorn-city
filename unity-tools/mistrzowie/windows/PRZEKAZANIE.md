@@ -2,7 +2,7 @@
 
 Właściciel pracuje na zmianę z dwóch kont Claude. Ten plik mówi następnemu, gdzie jesteśmy. **Na koniec swojej zmiany zaktualizuj „Stan”, zapisz i wypchnij. Naraz pracuje tylko jedno konto.**
 
-Repo: `wawerpatryk89-sketch/braxhorn-city`, gałąź `claude/mm-windows-20261222`. Pełna lista życzeń: `NASTEPNA_AKTUALIZACJA.md` (punkty 1–75) obok tego pliku.
+Repo: `wawerpatryk89-sketch/braxhorn-city`, gałąź `claude/mm-windows-20261222`. Pełna lista życzeń: `NASTEPNA_AKTUALIZACJA.md` (punkty numerowane) obok tego pliku.
 
 ## Zasady właściciela (25.12.2026)
 - Tylko Windows. Android całkowicie wstrzymany. Gałęzi Androida i wykonawcy nie ruszać.
@@ -24,16 +24,22 @@ Shadow PC Neo: RTX 2000 Ada 16 GB, 16 GB RAM. Unity 6000.0.85f2 zainstalowane. F
 
 Nowe konto musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 25.12.2026, 21:56
-- Gotowy projekt Unity pakuje się na GitHubie: przebieg 51837009554, pliki w wydaniu `miasto-mistrzow-projekt-unity`. **Gotowe dopiero, gdy pojawi się tam `projekt.json`.** Nie uruchamiać drugi raz.
-- Galeria spakowana: wydanie `miasto-mistrzow-galeria-unity`.
-- Projektu NIE MA jeszcze na komputerze. W Unity nic jeszcze nie zrobiono.
+## Stan 25.12.2026, 22:03
+- Projekt spakowany w całości (61 z 61 paczek, 67 GB, po rozpakowaniu 115 GB, wydanie `miasto-mistrzow-projekt-unity`). Galeria też (`miasto-mistrzow-galeria-unity`). Nie pakować drugi raz.
+- Właściciel dostał prośbę o dwuklik na `POBIERZ_PROJEKT.bat`. Postęp: `pobieranie\postep.txt`; koniec = „PROJEKT GOTOWY” (najpierw projekt, potem galeria).
+- W Unity nic jeszcze nie zrobiono.
 
 ### Następne kroki
-1. Jest `projekt.json` → poprosić o dwuklik na `POBIERZ_PROJEKT.bat`, pilnować `postep.txt`.
+1. Pilnować `postep.txt`, aż projekt będzie rozpakowany.
 2. Otworzyć `BRAXHORN\Projekt` w Unity 6000.0.85f2. Sprawdzić, czy projekt otwiera się bez błędów, **zanim** cokolwiek się dołoży.
 3. Dokładać pliki z `nakladka/Assets` po jednej rzeczy, po każdej sprawdzić.
 4. Dołożone pliki dają menu **MIASTO MISTRZÓW**: przygotuj projekt, GRAJ, STOP, naprawa migotania, pilot (polecenia plikiem w `BRAXHORN\pilot`).
+
+### PIERWSZA RZECZ W UNITY: przód siłowni (Centrum Fitness H4)
+Prośba z 21:59. Same ustawienia na scenie, bez kodu. Współrzędne w metrach planu (w scenie razy 1,2944).
+- **Miganie, dwa miejsca:** trawnik miasta `EXTERIOR FOUNDATION/x03_z03_grass` leży dokładnie w płaszczyźnie `Bull_Plinths` (98 m², ok. 1030, 355) i dojścia `H4_Link` (78 m², ok. 1030, 354), na wysokości 0,2. Wyciąć trawę pod nimi albo podnieść oba obiekty o ok. 2 cm. Poza tym w okolicy są już tylko drobiazgi po 0,1 m² na sztandze nad wejściem (`Entrance_Barbell`).
+- **Drzewo przed bykiem:** palma `V0597 Palma street_grass` (1035, 351) stoi tuż przed prawym bykiem `Bull_Statue_R` (1036, 354,7). Przesunąć ją na ok. (1045, 351), w połowie drogi do następnej palmy. Sprawdzić z ulicy i z chodnika, czy `V0596` (1015, 351) nie zasłania lewego byka `Bull_Statue_L` (1024, 354,7).
+- Przy okazji: trawa przed wejściem jest nierówna, krawędzie poszarpane (punkt 14 listy).
 
 ### Przygotowane w `nakladka/`, jeszcze nie w grze
 | Rzecz | Sprawdzone? |
