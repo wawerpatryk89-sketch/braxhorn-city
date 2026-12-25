@@ -26,16 +26,17 @@ ChatGPT Work: jeśli nie masz dostępu do Unity na tym komputerze, nie zastępuj
 
 Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 25.12.2026, 22:10
-- Projekt pobiera się na Shadow od 22:04 (czarne okno `POBIERZ_PROJEKT.bat`, 61 paczek, szacunek 30–60 minut, potem sama galeria). Postęp: `pobieranie\postep.txt`; koniec = „PROJEKT GOTOWY” dwa razy, najpierw projekt, potem galeria. Przerwane? Właściciel klika plik drugi raz, gotowe paczki są pomijane.
-- Wydania na GitHubie są kompletne. Nie pakować drugi raz.
-- **W Unity nic jeszcze nie zrobiono, projekt nie był jeszcze ani razu otwarty na tym komputerze.**
+## Stan 25.12.2026, 22:33
+- **Projekt jest cały na Shadow** (22:29, 61 z 61 paczek, bez błędów): `C:\Users\Shadow\BRAXHORN\Projekt`. Galeria (`BRAXHORN\Galeria`) dociągała się zaraz potem, sprawdzić koniec `postep.txt`.
+- **Muzyka startowa włożona jako plik**: `Assets\Windows\Start\Resources\BraxStartMuzyka.ogg` (20,7 s, sama pętla). Wcześniej takiego pliku w sprawdzonych folderach nie było, więc menu pewnie milczało. NIESPRAWDZONE w Unity: import, czy gra, czy nie ma drugiego pliku o tej nazwie (nie przeszukano wszystkich folderów Assets).
+- Muzyka dziś cichnie po kliknięciu GRAJ (`BraxStart.cs`), a właściciel chce ją też na ekranie wczytywania.
+- **Projekt nie był jeszcze ani razu otwarty w Unity na tym komputerze.**
 
 ### Jak się zmieniamy
 Właściciel pisze „zapisz do zmiany”: dokończyć lub bezpiecznie przerwać, zapisać scenę w Unity, zaktualizować ten plik, wypchnąć, potwierdzić. Po powrocie pisze „przejmujesz z powrotem”: najpierw `git pull` i przeczytać ten plik. W aplikacji na Shadow zalogowane jest jedno konto naraz.
 
 ### Następne kroki
-1. Poczekać, aż w `postep.txt` będzie „PROJEKT GOTOWY”.
+1. Gotowe: projekt pobrany.
 2. **Przejście na Unity 6.7** (decyzja właściciela 25.12, 22:18: na 90% przechodzimy od razu, jeżeli to nie jest problem). Zrobić to przed wszystkimi poprawkami:
    - Skopiować `BRAXHORN\Projekt` do `BRAXHORN\Projekt67`. Oryginału na 6.0 nie ruszać, to powrót awaryjny (drugi jest na GitHubie). Potrzeba ok. 110 GB; po pobraniu projektu zostaje ok. 300 GB.
    - Otworzyć oryginał w 6000.0.85f2 i zrobić zdjęcia porównawcze w Play: ulica, plaża, siłownia, wnętrze. Zapisać klatki na sekundę i liczbę błędów w konsoli.
@@ -45,7 +46,7 @@ Właściciel pisze „zapisz do zmiany”: dokończyć lub bezpiecznie przerwać
    - Porównać te same miejsca. **Przechodzimy, jeśli:** kompiluje się, Play działa, obraz jest taki sam albo lepszy, nic nie zniknęło, płynność nie spadła. Jeśli nie: opisać właścicielowi konkretnie, co się psuje, i zostać na 6.0.
    - Wynik wpisać do dziennika, a w `AGENTS.md` poprawić numer wersji Unity.
 3. **Pierwsze, co ma zobaczyć właściciel (prośba z 22:21): jego muzyka na ekranie startowym, potem nowy interfejs.**
-   - Muzyka: `BRAXHORN\muzyka\menu_muzyka.wav` (próbki pętli wyżej). Ekran startowy gra klip z zasobu `Resources/BraxStartMuzyka`; podmienić ten klip w projekcie, bez zmian w kodzie. Sprawdzić w Play, czy startuje od razu, czy pętla nie trzaska i czy głośność działa w ustawieniach.
+   - Muzyka: `BRAXHORN\muzyka\menu_muzyka.wav` (próbki pętli wyżej). Plik już włożony do projektu (patrz Stan). Sprawdzić w Play, czy startuje od razu, czy pętla nie trzaska i czy głośność działa w ustawieniach.
    - Muzyka gra bez przerwy przez cały początek: uruchamianie, ekran startowy, ustawienia i wczytywanie, bez zaczynania od nowa przy zmianie ekranu. Łagodnie cichnie, gdy gracz wchodzi do miasta (właściciel, 22:25).
    - Interfejs: menu, ustawienia, mapa, dziennik (osobno w menu) i napisy w grze w stylu ekranu startowego, który mu się podoba. Usunąć techniczne napisy z góry ekranu. Najpierw pokazać jeden ekran do akceptacji, potem reszta. Punkty listy o interfejsie, ustawieniach i dzienniku.
    - **Projekt trzech ekranów jest gotowy jako obraz** (uruchamianie, wczytywanie, ustawienia), wysłany właścicielowi 25.12 ok. 22:27, **zaakceptowany przez niego o 22:25** („O, teraz to wygląda”). Robić w Unity według tego wzoru, resztę interfejsu w tym samym stylu. Na jego komputerze w `BRAXHORN\interfejs`: `ekrany_projekt.jpg` (wzór), `Tlo_czyste.jpg` (jego obraz startowy 3840×2160 bez wtopionych napisów), `ekrany_zrodlo.zip` (układ, wymiary dla 1920×1080, kolory, czcionka Barlow Condensed na licencji OFL). Obrazów nie wrzucać do publicznego repozytorium. W Unity zrobić z tego prawdziwe ekrany: prawdziwy procent i nazwa wczytywanej dzielnicy, ustawienia, które naprawdę działają, obsługa pada i myszy. Okno DIAGNOSTICS z logami nie może się pokazywać graczowi.
