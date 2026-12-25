@@ -44,13 +44,16 @@ Właściciel pisze „zapisz do zmiany”: dokończyć lub bezpiecznie przerwać
    - Usuwanie błędów kompilacji po zmianie wersji jest dozwolone, to konieczny drobiazg w kodzie.
    - Porównać te same miejsca. **Przechodzimy, jeśli:** kompiluje się, Play działa, obraz jest taki sam albo lepszy, nic nie zniknęło, płynność nie spadła. Jeśli nie: opisać właścicielowi konkretnie, co się psuje, i zostać na 6.0.
    - Wynik wpisać do dziennika, a w `AGENTS.md` poprawić numer wersji Unity.
-3. Pierwsze poprawki na scenie: przód siłowni (niżej).
+3. **Pierwsze, co ma zobaczyć właściciel (prośba z 22:21): jego muzyka na ekranie startowym, potem nowy interfejs.**
+   - Muzyka: `BRAXHORN\muzyka\menu_muzyka.wav` (próbki pętli wyżej). Ekran startowy gra klip z zasobu `Resources/BraxStartMuzyka`; podmienić ten klip w projekcie, bez zmian w kodzie. Sprawdzić w Play, czy startuje od razu, czy pętla nie trzaska i czy głośność działa w ustawieniach.
+   - Interfejs: menu, ustawienia, mapa, dziennik (osobno w menu) i napisy w grze w stylu ekranu startowego, który mu się podoba. Usunąć techniczne napisy z góry ekranu. Najpierw pokazać jeden ekran do akceptacji, potem reszta. Punkty listy o interfejsie, ustawieniach i dzienniku.
+   Potem przód siłowni (niżej).
 4. Dokładać pliki z `nakladka/Assets` po jednej rzeczy, po każdej sprawdzić. Były pisane dla 6.0. Dają menu **MIASTO MISTRZÓW**: przygotuj projekt, GRAJ, STOP, naprawa migotania, pilot (polecenia plikiem w `BRAXHORN\pilot`).
 
 Dlaczego 6.7: wsparcie Unity 6.0 było zapowiedziane do października 2026, a 6.7 LTS wyszło 9.12.2026 z dwoma latami wsparcia.
 Źródła: https://unity.com/releases , https://unity.com/blog/unity-6.7-lts-is-now-available , https://unity.com/topics/render-pipelines-strategy-for-2026
 
-### PIERWSZA RZECZ W UNITY: przód siłowni (Centrum Fitness H4)
+### Przód siłowni (Centrum Fitness H4)
 Prośba z 21:59. Same ustawienia na scenie, bez kodu. Współrzędne w metrach planu (w scenie razy 1,2944).
 - **Miganie, dwa miejsca:** trawnik miasta `EXTERIOR FOUNDATION/x03_z03_grass` leży dokładnie w płaszczyźnie `Bull_Plinths` (98 m², ok. 1030, 355) i dojścia `H4_Link` (78 m², ok. 1030, 354), na wysokości 0,2. Wyciąć trawę pod nimi albo podnieść oba obiekty o ok. 2 cm. Poza tym w okolicy są już tylko drobiazgi po 0,1 m² na sztandze nad wejściem (`Entrance_Barbell`).
 - **Drzewo przed bykiem:** palma `V0597 Palma street_grass` (1035, 351) stoi tuż przed prawym bykiem `Bull_Statue_R` (1036, 354,7). Przesunąć ją na ok. (1045, 351), w połowie drogi do następnej palmy. Sprawdzić z ulicy i z chodnika, czy `V0596` (1015, 351) nie zasłania lewego byka `Bull_Statue_L` (1024, 354,7).
