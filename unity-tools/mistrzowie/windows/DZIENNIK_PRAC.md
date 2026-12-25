@@ -11,6 +11,12 @@ Najnowsze na górze. Wzór:
 
 ---
 
+## 25.12.2026, 22:54 — Claude, konto 2 — ZACZYNAM
+- Próba Unity 6.7 na kopii. `BRAXHORN\Projekt` kopiuje się do `BRAXHORN\Projekt67`. Oryginał bez zmian, Unity jeszcze nieotwarte.
+- Galeria pobrana w całości (`postep.txt`, 22:32:43).
+- Muzyka startowa: pętla w projekcie zgadza się z nagraniem właściciela („Championship Ready”, 2,9–23,6 s). Granie w menu niesprawdzone.
+- Lista: dopisany punkt 86 (rzeczy z miasta R1).
+
 ## 25.12.2026, 22:33 — Claude, konto 1 — KOŃCZĘ
 - Lista do punktu 85. Właściciel przechodzi na drugie konto. Następne: sprawdzić koniec galerii w `postep.txt`, potem „Następne kroki” w PRZEKAZANIE.md.
 
