@@ -21,3 +21,9 @@ Jeszcze niesprawdzone, bo wymaga Unity i telefonu: wygląd, klatki na moto g86 i
 - Lżej dla telefonu, według dokumentacji Unity 6: SSAO „After Opaque" ze źródłem „Depth" (scena nie rysuje się drugi raz), „Small-Mesh Screen-Percentage", rzeczy stojące całe w cieniu budynku nie idą do mapy cieni.
 - Światło wnętrza: dach, stropy i ściany rzucają teraz cień (wcześniej słońce świeciło przez dach na sklepy), lampy ×2,2, białe światło odbite. Dobrane na podglądzie z danych APK.
 - Budowa staje, jeśli w APK nie ma panoramy. APK nr 4 jej nie miało (nowa właściwość shadera wyszła pusta), dlatego panorama leży w starym pliku `g1_sufit_galaktyka.jpg`.
+
+## Próba 3 (25.12.2026, zdjęcia wzorów właściciela i licznik z moto g86: 9 kl./s w próbie 1)
+
+- Sufity w stylu jego zdjęć: mocno niebieska Droga Mleczna na czerni (własny obraz), dwie warstwy płyną 2–3,6 m/s, duże gwiazdy z promieniami, spadające gwiazdy, w atrium co 30 s przelatuje planeta. Kino: planety większe i około trzy razy szybsze, kometa z ogonem.
+- Policzone z danych próby 1: patrząc w sufit na piętrze telefon rysował 0,6 mln trójkątów w kadrze i do 19 mln w cieniach (36 tys. drobnych rzeczy). Od próby 2 cień rzuca bryła budynku (1,9 mln), a rzeczy w jej cieniu nie.
+- NISKA: GPU Occlusion Culling i rozdzielczość sceny 0,6–0,8 dobierana do klatek. ŚREDNIA i WYSOKA bez tego, do porównania.

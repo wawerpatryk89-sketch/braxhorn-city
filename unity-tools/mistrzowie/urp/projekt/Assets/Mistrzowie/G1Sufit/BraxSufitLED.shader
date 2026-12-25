@@ -73,30 +73,40 @@ Shader "Braxhorn/SufitLED"
                 return lerp(kol, cialo, s.r * (.45 + .55 * mgla));
             }
             // OBRAZ-KOSMOS (początek; ten sam kod rysuje podgląd w unity-tools/mistrzowie/urp/podglad)
-            float3 Spadajaca(float2 g, float t)
+            float4 Los(float2 a) { float3 b = frac(float3(a.xyx) * float3(.1031, .1030, .0973)); b += dot(b, b.yzx + 33.33); return frac(float4(b.x + b.y, b.x + b.z, b.y + b.z, b.z + b.x * 1.7) * float4(b.z, b.y, b.x, b.y)); }
+            // spadająca gwiazda nr: nowa co „okres" sekund, w innym miejscu; pole 26 x 40 m powtarza się wzdłuż pasaży
+            float3 Spadajaca(float2 g, float t, float nr, float okres)
             {
-                float n = floor(t / 5.5), f = frac(t / 5.5) * 5.5; float3 h = frac(sin(float3(n * 12.99, n * 78.23, n * 37.72)) * 43758.5);
-                float2 s0 = (h.xy - .5) * float2(14, 30) + float2(0, 7.5), kr = float2(cos(h.z * 6.28), sin(h.z * 6.28)), d = g - s0 - kr * f * 15;
-                float wz = dot(d, kr), bok = abs(dot(d, float2(-kr.y, kr.x))); return float3(.80, .90, 1) * 2.6 * exp(-bok * bok * 200) * exp(wz * .45) * step(wz, 0) * saturate(1.2 - f);
+                t += nr * okres * .37; float n = floor(t / okres), f = frac(t / okres) * okres; float4 h = Los(float2(n + nr * 17, nr * 31 + 5)); g = (frac(g / float2(26, 40) + .5) - .5) * float2(26, 40);
+                float2 s0 = (h.xy - .5) * float2(16, 26), kr = float2(cos(h.z * 6.28), sin(h.z * 6.28)), d = g - s0 - kr * f * 19;
+                float wz = dot(d, kr), bok = abs(dot(d, float2(-kr.y, kr.x))); return float3(.72, .88, 1) * exp(-bok * bok * 150) * (3.4 * exp(wz * .42) + 5 * exp(-wz * wz * 30)) * step(wz, .12) * saturate(1.3 - f) * saturate(f * 8);
+            }
+            // duże gwiazdy z ośmioma promieniami: jedna na pole, każda błyska we własnym rytmie
+            float3 Blyski(float2 p, float t, float pole, float ile)
+            {
+                float2 g = p / pole, id = floor(g); float4 h = Los(id + 7); float2 d = (g - id - .5 - (h.xy - .5) * .46) * pole, a = abs(d); float r = length(d), m = .5 + .5 * sin(t * (1.6 + 2.8 * h.w) + h.x * 40);
+                m = .22 + .78 * m * m * m; float2 u = float2(abs(d.x + d.y), abs(d.x - d.y)) * .707;
+                float s = 2.6 * exp(-r * r * 70) + .30 * exp(-r * 4.2) + 1.25 * (exp(-a.y * 42 - a.x * 2.3) + exp(-a.x * 42 - a.y * 2.3)) + .55 * (exp(-u.x * 48 - u.y * 4.2) + exp(-u.y * 48 - u.x * 4.2));
+                return lerp(float3(.55, .78, 1.25), float3(1.05, 1.0, .95), h.z) * s * m * (.55 + .9 * h.y) * step(h.z * .6 + h.w * .4, ile) * saturate((pole * .27 - r) * 3);
             }
             float3 Migotanie(float2 p, float2 k, float t, float sila)
             {
-                float mig = tex2D(_Maski, p / 5.3 + t * float2(.05, .034)).b;
-                float3 c = tex2D(_Gwiazdy, (p + k * 1.1 + t * float2(.05, 1.05)) / 23).rgb * (.25 + 1.35 * mig);          // bliższe gwiazdy płyną szybciej: głębia
-                return (c + tex2D(_Gwiazdy, (p.yx + k.yx * .6 + t * float2(.38, .03)) / 34 + .37).rgb * (.20 + 1.1 * (1 - mig))) * sila;
+                float mig = tex2D(_Maski, p / 5.3 + t * float2(.09, .06)).b;
+                float3 c = tex2D(_Gwiazdy, (p + k * 1.1 + t * float2(.10, 2.6)) / 23).rgb * (.25 + 1.35 * mig);          // bliższe gwiazdy płyną szybciej: głębia
+                return (c + tex2D(_Gwiazdy, (p.yx + k.yx * .6 + t * float2(1.5, .05)) / 34 + .37).rgb * (.20 + 1.1 * (1 - mig))) * sila;
             }
-            float3 Kosmos(float2 p, float2 k, float t)
+            float3 Mglawica(float2 p, float2 k, float t)
             {
-                float2 q = p + k * 1.8; float3 c = tex2D(_Niebo, float2((q.y + t * .75) / 54, q.x / 27 + .5 + .015 * sin(t * .06))).rgb;
-                c *= .62 + 1.25 * c;                                                                 // jasne części pasa świecą, tło zostaje ciemne
-                return c + Migotanie(p, k, t, .8) + Spadajaca(p + k * 1.5, t);
+                float2 q = p + k * 1.8, r = p + k * 3.4, w = (tex2D(_Maski, q / 41 + t * float2(.013, .021)).rg - .5) * 1.5;          // kłęby falują, dwie warstwy płyną z różną prędkością
+                float3 a = tex2D(_Niebo, float2((q.y + t * 2.1 + w.x) / 54, (q.x + w.y) / 27 + .5)).rgb, b = tex2D(_Niebo, float2((r.y + t * 3.6 + w.y) / 37 + .43, (r.x - w.x) / 18.5 + .21)).rgb;
+                return a * (.62 + 1.5 * a) * (1 + .38 * sin(q.y * .31 + t * 1.5)) + b * b * .85;
             }
             // planeta liczona jako kula: obraca się, oświetla ją słońce ze środka układu; rodzaj: 0 Jowisz, 1 Saturn z pierścieniem, 2 Ziemia, 3 Mars, 4 lodowa
             float3 Planeta(float3 kol, float2 p, float2 k, float2 c, float R, float gl, float rodzaj, float obr, float t)
             {
                 float2 q = (p + k * gl - c) / R; float r2 = dot(q, q), r = sqrt(r2); float3 L = normalize(float3(-c / max(1, length(c)) * .92, .50));
                 float3 at = rodzaj < .5 ? float3(1.0, .70, .42) : rodzaj < 1.5 ? float3(1.0, .82, .52) : rodzaj < 2.5 ? float3(.32, .62, 1.25) : rodzaj < 3.5 ? float3(1.0, .42, .22) : float3(.35, .80, 1.15);
-                kol += at * .50 * exp(-max(0, r - 1) * 9) * step(1, r) * saturate(.30 + .8 * dot(q / max(r, .001), L.xy));
+                kol += at * .50 * exp(-max(0, r - 1) * 9) * saturate(.30 + .8 * dot(q / max(r, .001), L.xy));
                 if (r2 < 1)
                 {
                     float z = sqrt(1 - r2); float2 o = float2(q.x * .94 - q.y * .34, q.x * .34 + q.y * .94); float lon = atan2(o.x, z) / 6.2832 + t * obr, sz = asin(clamp(o.y, -1, 1)) / 3.1416;
@@ -124,17 +134,30 @@ Shader "Braxhorn/SufitLED"
                 }
                 return kol;
             }
+            float3 Kosmos(float2 p, float2 k, float t)
+            {
+                float3 c = Mglawica(p, k, t) + Migotanie(p, k, t, .75) + Blyski(p + k * 1.5 + t * float2(.08, 1.5), t, 5.2, .62) + Blyski(p.yx + k.yx * 2.4 + t * float2(2.4, .1), t * 1.3, 3.1, .34) * .6;
+                if (_Zwierzat > .5)                                                                     // atrium: co pół minuty przelatuje ogromna planeta, na zmianę Saturn, Ziemia, Jowisz
+                {
+                    float n = floor(t / 30), f = frac(t / 30), m = fmod(n, 3), typ = m < .5 ? 1 : m < 1.5 ? 2 : 0; c = Planeta(c, p, k, float2(4.2 * sin(n * 2.4 + 1.1), 46 - f * 78), typ > .5 && typ < 1.5 ? 2.9 : 3.7, 3.0, typ, .035, t);
+                }
+                return c + Spadajaca(p + k * 1.5, t, 0, 2.3) + Spadajaca(p + k * 1.5, t, 1, 3.1) + Spadajaca(p + k * 1.5, t, 2, 4.3);
+            }
             float2 Orbita(float r, float okres, float faza, float t) { float a = 6.2832 * (t / okres + faza); return float2(cos(a) * r, sin(a) * r * .66); }
             float3 Planety(float2 p, float2 k, float t)
             {
-                float2 g = p - _Slonce.zw, q = p + k * 1.8; float3 c = tex2D(_Niebo, (q + t * float2(.18, .07)) / _Kafel).rgb; c = c * (.42 + .85 * c) + Migotanie(p, k, t * .5, .8) + Spadajaca(g + k * 1.5, t) * .8;
-                float2 s = g + k * 1.2; float r = length(s); float zar = tex2D(_Maski, s / 3.1 + t * float2(.021, -.017)).g + tex2D(_Maski, s / 1.7 - t * float2(.03, .012)).g;
-                c += float3(1.0, .52, .16) * (1.15 * exp(-r * .85) + .035 * exp(-r * .20)); c = lerp(c, float3(1.9, 1.02, .34) * (.72 + .38 * zar), saturate((1.55 - r) * 9));       // słońce w środku układu
-                c = Planeta(c, g, k, Orbita(12.4, 150, .62, t), 1.05, 2.6, 4, .060, t);
-                c = Planeta(c, g, k, Orbita(9.9, 105, .17, t), 1.75, 2.2, 1, .070, t);
-                c = Planeta(c, g, k, Orbita(7.2, 74, .80, t), 1.55, 1.8, 0, .085, t);
-                float2 zi = Orbita(4.9, 50, .40, t); c = Planeta(c, g, k, zi, .92, 1.5, 2, .075, t); c = Planeta(c, g, k, zi + Orbita(1.55, 9, .1, t), .24, 1.4, 4, .0, t);          // Ziemia z księżycem
-                return Planeta(c, g, k, Orbita(3.0, 31, .05, t), .55, 1.3, 3, .080, t);
+                float2 g = p - _Slonce.zw, q = p + k * 1.8 + t * float2(1.15, .45); float3 c = tex2D(_Niebo, q / _Kafel).rgb; c = lerp(c, c.bgr * float3(.55, .95, 1.25), .8); c = c * (.55 + 1.3 * c) + Migotanie(p, k, t * .8, .8) + Blyski(p + k * 1.5 + t * float2(1.3, .5), t, 4.4, .5) * .8;
+                c += Spadajaca(g + k * 1.5, t, 0, 2.7) + Spadajaca(g + k * 1.5, t, 1, 3.9);
+                float2 s = g + k * 1.2; float r = length(s); float zar = tex2D(_Maski, s / 3.1 + t * float2(.05, -.04)).g + tex2D(_Maski, s / 1.7 - t * float2(.07, .03)).g, kat = atan2(s.y, s.x);
+                c += float3(1.0, .52, .16) * (1.25 * exp(-r * .75) * (1 + .22 * sin(kat * 7 + t * 1.7) * sin(kat * 4 - t * 1.1)) + .012 * exp(-r * .20)); c = lerp(c, float3(1.9, 1.02, .34) * (.72 + .38 * zar), saturate((1.75 - r) * 9));       // słońce w środku układu, promienie tańczą
+                c = Planeta(c, g, k, Orbita(12.0, 54, .62, t), 1.45, 2.6, 4, .10, t);
+                c = Planeta(c, g, k, Orbita(9.4, 38, .17, t), 2.05, 2.2, 1, .11, t);
+                c = Planeta(c, g, k, Orbita(6.9, 27, .80, t), 1.95, 1.8, 0, .13, t);
+                float2 zi = Orbita(4.8, 19, .40, t); c = Planeta(c, g, k, zi, 1.10, 1.5, 2, .12, t); c = Planeta(c, g, k, zi + Orbita(1.75, 5, .1, t), .30, 1.4, 4, .0, t);          // Ziemia z księżycem
+                c = Planeta(c, g, k, Orbita(3.1, 12, .05, t), .62, 1.3, 3, .13, t);
+                // kometa na długiej orbicie: ogon zawsze od słońca
+                float a = 6.2832 * t / 23; float2 o = float2(cos(a) * 11 - 3, sin(a) * 5.4), kr = normalize(o), d = g + k * 2.0 - o; float wz = dot(d, kr), bok = abs(dot(d, float2(-kr.y, kr.x)));
+                return c + float3(.45, .85, 1.2) * (step(0, wz) * exp(-max(0, wz) * .42) * exp(-bok * bok * 9 / (.25 + max(0, wz) * .5)) * .9 + 3.2 * exp(-dot(d, d) * 16));
             }
             // OBRAZ-KOSMOS (koniec)
             float3 Ocean(float2 p, float2 k, float t, float lodp)

@@ -14,7 +14,7 @@ public sealed class GaleriaSwiatlo : MonoBehaviour
     public UniversalRenderPipelineAsset niska, wysoka;                 // dwa zestawy URP; wybór trybu jak w grze: MENU -> USTAWIENIA -> GRAFIKA
     public float stale = 1f, silaLamp = 2.2f, odbicia = 1f, slonce = 1f;
     [System.NonSerialized] public int ile = 24; [System.NonSerialized] public bool gotowe; [System.NonSerialized] public int zrobioneSondy;
-    int tryb = -1; float jasnosc, nastepne; int[] kolejnosc; float[] cel; ColorAdjustments barwy; Transform kamera;
+    int tryb = -1, klatki; float jasnosc, nastepne, odKiedy; int[] kolejnosc; float[] cel; ColorAdjustments barwy; Transform kamera;
     static readonly int Min = Shader.PropertyToID("_BraxWnetrzeMin"), Max = Shader.PropertyToID("_BraxWnetrzeMax"), Sila = Shader.PropertyToID("_BraxSila");
 
     void Awake() { jedyna = this; kolejnosc = Enumerable.Range(0, lampy.Length).ToArray(); cel = new float[lampy.Length]; for (int i = 0; i < lampy.Length; i++) { lampy[i].enabled = false; lampy[i].intensity = 0f; } Ustaw(); }
@@ -32,7 +32,7 @@ public sealed class GaleriaSwiatlo : MonoBehaviour
     void Tryb()
     {
         int t = (int)BraxGrafika.Aktualny; if (t == tryb) return; tryb = t; var a = t > 0 ? wysoka : niska; ile = t == 0 ? 16 : t == 1 ? 22 : 27; if (!a) return;
-        a.renderScale = t == 0 ? .8f : t == 1 ? .9f : 1f; if (QualitySettings.renderPipeline != a) QualitySettings.renderPipeline = a;
+        klatki = 0; odKiedy = Time.unscaledTime + 4f; a.renderScale = t == 0 ? .8f : t == 1 ? .9f : 1f; if (QualitySettings.renderPipeline != a) QualitySettings.renderPipeline = a;
         Debug.Log("GALERIA URP " + a.name + ", lamp naraz " + ile + ", " + SystemInfo.deviceModel + " | " + SystemInfo.graphicsDeviceName + " | " + SystemInfo.graphicsDeviceType + " | RAM " + SystemInfo.systemMemorySize + " MB");
     }
     // woła BraxGrafika.Zastosuj (zmiana wpisana przez zloz.py tylko w tej próbie): cienie, wygładzanie i skalę ma tu zestaw URP, reszta jak w grze
@@ -61,8 +61,18 @@ public sealed class GaleriaSwiatlo : MonoBehaviour
         for (int i = 0; i < kolejnosc.Length; i++) kolejnosc[i] = i;
     }
 
+    // NISKA: gdy telefon nie nadąża, sama scena rysuje się w trochę mniejszej rozdzielczości (najwyżej do 0,6 ekranu, FSR wyostrza), a gdy ma zapas, wraca.
+    // Przyciski i napisy zostają ostre. Zmiana najwyżej raz na 2 sekundy, bo URP tworzy wtedy bufory od nowa.
+    void Rozdzielczosc()
+    {
+        klatki++; float t = Time.unscaledTime - odKiedy; if (t < 2f) { if (t < 0f) klatki = 0; return; }
+        float kl = klatki / t; klatki = 0; odKiedy = Time.unscaledTime; if (tryb != 0 || !niska) return;
+        float s = niska.renderScale, n = kl < 28f ? Mathf.Max(.6f, s - .1f) : kl > 45f ? Mathf.Min(.8f, s + .05f) : s; if (Mathf.Abs(n - s) > .01f) { niska.renderScale = n; Debug.Log("GALERIA rozdzielczość sceny " + n.ToString("F2") + " przy " + kl.ToString("F0") + " kl./s"); }
+    }
+
     void LateUpdate()
     {
+        Rozdzielczosc();
         if (!gotowe) return; if (!kamera) { var c = Camera.main; if (!c) return; kamera = c.transform; }
         if (Time.unscaledTime >= nastepne) { nastepne = Time.unscaledTime + .2f; Wybierz(kamera.position); }
         float k = Time.unscaledDeltaTime * 2.2f;
