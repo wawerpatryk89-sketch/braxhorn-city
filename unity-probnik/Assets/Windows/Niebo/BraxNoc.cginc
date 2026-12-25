@@ -17,6 +17,12 @@ float4 _BraxReflPoz[24], _BraxReflKier[24]; float _BraxReflIle;
 float _BraxLampyMoc;
 #endif
 
+// Powierzchnie leżące w tej samej płaszczyźnie migotały, bo karta losowo wybierała wierzch. Każda dostaje poziom i sama głębia (nie obraz) przesuwa się o kilka milimetrów.
+inline float BraxWarstwa(float3 wp, float4 cs, float poziom)
+{
+    if (poziom == 0) return cs.z; float3 dk = _WorldSpaceCameraPos - wp; float d = length(dk); if (d < .2) return cs.z;
+    float4 q = mul(UNITY_MATRIX_VP, float4(wp + dk / d * (poziom * (.0035 + d * .00013)), 1)); return q.z / q.w * cs.w;
+}
 inline float BraxHasz(float2 p) { float3 q = frac(float3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
 inline float BraxSzum(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f); return lerp(lerp(BraxHasz(i), BraxHasz(i + float2(1,0)), f.x), lerp(BraxHasz(i + float2(0,1)), BraxHasz(i + 1), f.x), f.y); }
 

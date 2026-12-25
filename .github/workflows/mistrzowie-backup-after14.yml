@@ -3,7 +3,7 @@ run-name: Próbnik obrazu (mała scena, nie gra) — ${{ github.run_number }}
 on:
   workflow_dispatch: {}
 permissions:
-  contents: read
+  contents: write
 concurrency:
   group: mistrzowie-probnik
   cancel-in-progress: true
@@ -55,10 +55,11 @@ jobs:
         $p = Start-Process (Resolve-Path gra\proba.exe) -ArgumentList '-force-d3d11-warp','-screen-width','1280','-screen-height','720','-screen-fullscreen','0','-logFile',"`"$log`"" -PassThru
         if (-not $p.WaitForExit(1500000)) { $p.Kill() }
         Select-String -Path $log -Pattern 'PROBA|BRAX_|Exception|rror|WARN|hader' | Select-Object -First 80 | ForEach-Object { $_.Line }
-    - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02
+    - shell: pwsh
       if: ${{ always() }}
-      with:
-        name: zdjecia-${{ github.run_number }}
-        path: |
-          gracz.log
-          gra/zdjecia/
+      env:
+        GH_TOKEN: ${{ github.token }}
+      run: |
+        Copy-Item gracz.log gra\zdjecia\ -ErrorAction SilentlyContinue
+        Compress-Archive -Path gra\zdjecia\* -DestinationPath probnik.zip -Force
+        gh release upload miasto-mistrzow-windows-dziennik probnik.zip --repo ${{ github.repository }} --clobber

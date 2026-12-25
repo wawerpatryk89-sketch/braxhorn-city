@@ -10,6 +10,7 @@ Shader "Braxhorn/ChampionsPBR"
 {
     Properties
     {
+        _BraxWarstwa("Kolejność w tej samej płaszczyźnie (komputer)", Float) = 0
         [MainTexture] _MainTex("Base colour (sRGB)", 2D) = "white" {}
         [MainColor] _Color("Base colour factor", Color) = (1,1,1,1)
         // 8.12 (owner 02:25 "co to są za testy, że padają? Trzeba to naprawić"): the showroom's atlas paint, as the city's
@@ -108,6 +109,7 @@ Shader "Braxhorn/ChampionsPBR"
             half4 _SalonProfilLakieru, _SalonKolor;
             half _SalonLakierAktywny;
             #endif
+            float _BraxWarstwa;
             half4 _Color, _SunColor, _SkyColor, _GroundColor, _EmissionColor;
             float4 _SunDirection;
             // 5.12 one light for the whole region (BraxChampionsSwiatlo): x scales this shader's sun, y its sky and ground light so
@@ -165,6 +167,7 @@ Shader "Braxhorn/ChampionsPBR"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
+                o.pos.z = BraxWarstwa(o.worldPos, o.pos, _BraxWarstwa);
                 o.normal = UnityObjectToWorldNormal(v.normal);
                 float3 worldTangent = mul((float3x3)unity_ObjectToWorld,v.tangent.xyz);
                 worldTangent *= rsqrt(max(dot(worldTangent,worldTangent),1e-12));

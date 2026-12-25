@@ -2,6 +2,7 @@ Shader "Braxhorn/CityStaticPBR"
 {
     Properties
     {
+        _BraxWarstwa("Kolejność w tej samej płaszczyźnie (komputer)", Float) = 0
         [MainTexture] _MainTex("Base colour (sRGB)", 2D) = "white" {}
         [MainColor] _Color("Base colour factor", Color) = (1,1,1,1)
         [HideInInspector] _SalonProfilLakieru("Showroom paint surface", Vector) = (0,0,1,0)
@@ -73,6 +74,7 @@ Shader "Braxhorn/CityStaticPBR"
             #include "Assets/Mistrzowie/MM127Doba.cginc"
 
             sampler2D _MainTex, _BumpMap, _ARM, _OcclusionMap, _EmissionMap;
+            float _BraxWarstwa;
             float4 _MainTex_ST, _BumpMap_ST, _ARM_ST, _OcclusionMap_ST, _EmissionMap_ST;
             float4 _MainTex_Rotation, _BumpMap_Rotation, _ARM_Rotation;
             float4 _OcclusionMap_Rotation, _EmissionMap_Rotation;
@@ -135,6 +137,7 @@ Shader "Braxhorn/CityStaticPBR"
                 UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
                 o.pos = UnityObjectToClipPos(v.vertex);
                 o.worldPos = mul(unity_ObjectToWorld, v.vertex).xyz;
+                o.pos.z = BraxWarstwa(o.worldPos, o.pos, _BraxWarstwa);
                 o.normal = UnityObjectToWorldNormal(v.normal);
                 float3 worldTangent = mul((float3x3)unity_ObjectToWorld,v.tangent.xyz);
                 worldTangent *= rsqrt(max(dot(worldTangent,worldTangent),1e-12));
