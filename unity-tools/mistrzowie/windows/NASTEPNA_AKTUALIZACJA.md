@@ -90,3 +90,8 @@ Dopisane 25.12, 20:41–20:43:
 57. **Wiatr**: palmy, drzewa, krzewy, trawa i flagi gną się razem z deszczem.
 58. **Kładka na promenadzie**: zamiast schodów łagodny półłuk (wejście po łuku, środek prosty, zejście po łuku), przesunięta z przejścia w stronę zieleni przy domkach.
 59. **Ekran USTAWIENIA** premium w stylu ekranu startowego (ten sam obraz, zakładki, pad).
+60. **Policja**: przyjeżdża do bójek i innych akcji, pościg pieszo i radiowozem na sygnale, strzela, gdy trzeba, po złapaniu kajdanki.
+61. **Postacie „powykręcane”, słaba jakość, nie jego**: właściciel wybiera z arkusza 129 postaci, które zostają; reszta na jego własnych modelach.
+62. **Auto bez kierowcy** jeździ po mieście (nazwa niejasna w wiadomości): w każdym jadącym aucie ma siedzieć kierowca.
+63. **Domy (wille) bez tekstur**: na zdjęciu 21:39 gładkie, miętowe ściany; miały mieć tekstury.
+64. **Po każdej zmianie** napisać właścicielowi, gdzie wejść w Unity i co kliknąć, żeby to sprawdził.
