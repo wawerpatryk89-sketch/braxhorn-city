@@ -118,8 +118,11 @@ def pakuj(root, klucz, cel):
             s = w.stat().st_size
             if s >= 2 ** 31 - 2 ** 20:
                 raise SystemExit('paczka za duża: ' + nazwa + ' ' + str(g[:3]))
+            h = hashlib.sha256()
             with w.open('rb') as q:
-                h = hashlib.file_digest(q, 'sha256').hexdigest()
+                while blok := q.read(4 << 20):
+                    h.update(blok)
+            h = h.hexdigest()
             spis['paczki'].append(dict(n=nazwa, b=s, h=h, iv=iv.hex(), p=len(g)))
             wyslij(w)
             print('BRAX_PACZKA', i + 1, 'z', len(grupy), round(s / 1e9, 2), 'GB', flush=True)
