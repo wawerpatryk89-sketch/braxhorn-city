@@ -29,4 +29,12 @@ Wszystko do jednej wersji (poza rzeczami wymagającymi przebudowy miasta nie cze
 12. **Salon, konfigurator**: podgląd auta postrzępiony (768 pikseli, bez wygładzania); felgi czarne w miniaturach i na ścianie felg obok.
 13. **Auto (żółty S62 i pozostałe)**: kierowca siedzi źle, nogi wystają dołem; otwieranie drzwi, wsiadanie i wysiadanie do poprawy.
 14. **Przed siłownią Braxhorn**: palma zasłania posąg byka; trawa nierówna, krawędzie poszarpane.
+15. **Siłownia**: ćwiczenia powykręcane (ruch liczony z kodu). Na obozie (gałąź `claude/oboz-premium-20261218`, klipy `OBOZ_WYCISKANIE`, `OBOZ_HANTLE`, `OBOZ_BRZUSZKI`, `OBOZ_KETTLEBELL`, `OBOZ_ROWER`, `OBOZ_PORECZE`… z paczki prywatnej, odtwarza `BraxObozRuchStanowiska`) były dobre: przenieść je tutaj.
+16. **Rozmowy**: gotowy wzór kolejki rozmów jest w obozie (`BraxObozRozmowy`), dołożyć wybór odpowiedzi.
+17. **Mural za ladą NUTRITION** miga: leży w płaszczyźnie kafelków. W sklepie nie ma obsługi.
+18. **Pusty teren** między aquaparkiem a PULS (x 560–760, z 75–330): w planie tylko kawiarnia parkowa K12. Propozycja: park z fontanną, kawiarnią i ścieżkami (czeka na jego decyzję).
+19. **Budynki wyglądają gorzej, niż powinny**: z bliska widać uproszczone kopie „z daleka” (limit pamięci dzielnic).
+20. **Najwyższa grafika**: poziom ULTRA („Rób detale jak najwyższą grafikę”).
+21. **Walki**: ćwiczący w ringu (`BraxZajecia.Sparing`) stoją 2 m od siebie i biją powietrze; ciała wtapiają się w ziemię. Od nowa: podejście na dystans, kontakt, blok, unik, reakcja, upadek na macie; ring, liga, ulica. Sprawdzić na nagraniu przed wydaniem.
+22. **Holownik** ma pracować: zbiera źle zaparkowane auta na parking policyjny, mandat 20 000 zł, odbiór za opłatą.
 
