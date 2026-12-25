@@ -15,7 +15,7 @@ Gałąź: `claude/mm-windows-20261222`.
 1. **Tylko wersja Windows.** Android jest całkowicie wstrzymany. Gałęzi Androida i wykonawcy nie ruszać.
 2. **Pracujemy w Unity, nie w kodzie.** Animacje, postacie, światła, kolory, tekstury, budynki, wnętrza i ekrany ustawiamy w edytorze Unity 6000.0.85f2 na komputerze właściciela. Kod tylko do drobiazgów, które same się dzieją (burza, deszcz, wiatr, fale, przyciski).
 3. **Najlepsza możliwa grafika**, tak jak Unity 6 zaleca dla Windows. Najpierw aktualna dokumentacja, nic na oko.
-4. **Żadnych buildów gry**, dopóki właściciel sam nie powie.
+4. **Żadnych buildów gry po drodze.** Pracujemy i sprawdzamy tylko w Unity (Play). Będzie jeden build, ostatni, gdy gra jest skończona i właściciel powie, że puszczamy.
 5. **Jedna rzecz naraz.** Obejrzeć ją w ruchu w Unity i dopiero wtedy mówić, że działa. Czego nie sprawdzono, to nazwać niesprawdzonym.
 6. **Po każdej rzeczy powiedzieć właścicielowi, gdzie wejść w Unity i co kliknąć**, żeby sam zobaczył.
 7. Animacje i postacie bierzemy jego gotowe. Nie podmieniać i nie udawać ich kodem.
