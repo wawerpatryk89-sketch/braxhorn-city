@@ -35,10 +35,20 @@ Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow z
 Właściciel pisze „zapisz do zmiany”: dokończyć lub bezpiecznie przerwać, zapisać scenę w Unity, zaktualizować ten plik, wypchnąć, potwierdzić. Po powrocie pisze „przejmujesz z powrotem”: najpierw `git pull` i przeczytać ten plik. W aplikacji na Shadow zalogowane jest jedno konto naraz.
 
 ### Następne kroki
-1. Pilnować `postep.txt`, aż projekt będzie rozpakowany.
-2. Otworzyć `BRAXHORN\Projekt` w Unity 6000.0.85f2. Sprawdzić, czy projekt otwiera się bez błędów, **zanim** cokolwiek się dołoży.
-3. Dokładać pliki z `nakladka/Assets` po jednej rzeczy, po każdej sprawdzić.
-4. Dołożone pliki dają menu **MIASTO MISTRZÓW**: przygotuj projekt, GRAJ, STOP, naprawa migotania, pilot (polecenia plikiem w `BRAXHORN\pilot`).
+1. Poczekać, aż w `postep.txt` będzie „PROJEKT GOTOWY”.
+2. **Przejście na Unity 6.7** (decyzja właściciela 25.12, 22:18: na 90% przechodzimy od razu, jeżeli to nie jest problem). Zrobić to przed wszystkimi poprawkami:
+   - Skopiować `BRAXHORN\Projekt` do `BRAXHORN\Projekt67`. Oryginału na 6.0 nie ruszać, to powrót awaryjny (drugi jest na GitHubie). Potrzeba ok. 110 GB; po pobraniu projektu zostaje ok. 300 GB.
+   - Otworzyć oryginał w 6000.0.85f2 i zrobić zdjęcia porównawcze w Play: ulica, plaża, siłownia, wnętrze. Zapisać klatki na sekundę i liczbę błędów w konsoli.
+   - Otworzyć kopię w 6000.7.1f1 (jest zainstalowane). Pierwszy import całego miasta może długo trwać.
+   - Zostać przy obecnym sposobie rysowania (Built-in Render Pipeline). W 6.7 jest przestarzały, ale działa; Unity gwarantuje go co najmniej do końca 2028. **Nie zgadzać się na automatyczną zamianę na URP** bez osobnej decyzji właściciela, bo własne shadery miasta trzeba by przepisać.
+   - Usuwanie błędów kompilacji po zmianie wersji jest dozwolone, to konieczny drobiazg w kodzie.
+   - Porównać te same miejsca. **Przechodzimy, jeśli:** kompiluje się, Play działa, obraz jest taki sam albo lepszy, nic nie zniknęło, płynność nie spadła. Jeśli nie: opisać właścicielowi konkretnie, co się psuje, i zostać na 6.0.
+   - Wynik wpisać do dziennika, a w `AGENTS.md` poprawić numer wersji Unity.
+3. Pierwsze poprawki na scenie: przód siłowni (niżej).
+4. Dokładać pliki z `nakladka/Assets` po jednej rzeczy, po każdej sprawdzić. Były pisane dla 6.0. Dają menu **MIASTO MISTRZÓW**: przygotuj projekt, GRAJ, STOP, naprawa migotania, pilot (polecenia plikiem w `BRAXHORN\pilot`).
+
+Dlaczego 6.7: wsparcie Unity 6.0 było zapowiedziane do października 2026, a 6.7 LTS wyszło 9.12.2026 z dwoma latami wsparcia.
+Źródła: https://unity.com/releases , https://unity.com/blog/unity-6.7-lts-is-now-available , https://unity.com/topics/render-pipelines-strategy-for-2026
 
 ### PIERWSZA RZECZ W UNITY: przód siłowni (Centrum Fitness H4)
 Prośba z 21:59. Same ustawienia na scenie, bez kodu. Współrzędne w metrach planu (w scenie razy 1,2944).
