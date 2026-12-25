@@ -53,4 +53,5 @@ Dawna zgoda na samodzielne uruchamianie buildów Windowsa jest nieaktualna. Każ
 28. **Kasyno Wawer** (IMG_5218, 5221–5224): napisy gry nachodzą na napisy automatu (WAWER/Aurum 55, WYPŁATA, żetony, gotówka); Aurum 55 ma prymitywne bębny z rozciągniętymi literami; APEX 16 używa tylko środka ekranu; River Six: karty są tekstem, panel zasłania stół; Grand Derby: konie ledwo widać, pasek postępu przechodzi przez nazwy.
 29. **Noc**: palmy mają białe obwódki, trawa i postać są jednolicie szaroniebieskie.
 30. **Ludzi na mieście 2–3 razy więcej.**
+31. **Noc od nowa** (25.12, 20:15): nie ma księżyca, wszystko szare, brak oświetlenia; samochody bez świateł, budynki się nie świecą; światła zapalają się dopiero tuż przed graczem. Ma być: widoczny księżyc i jego światło, latarnie palące się w całym mieście z daleka, reflektory i tylne światła aut (gracza i mieszkańców), świecące okna, neony i szyldy. „To nie jest gra na telefon.”
 
