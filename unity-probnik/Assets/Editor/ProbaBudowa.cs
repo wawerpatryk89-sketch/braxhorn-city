@@ -2,7 +2,7 @@ using System.Collections.Generic; using System.Linq; using UnityEditor; using Un
 public static class ProbaBudowa
 {
     static readonly Vector4 Sun = new Vector4(-.45f, .78f, -.42f, 0);
-    static Material M(string sh, string n, Color c, float r, float m, Color? e = null) { var x = new Material(Shader.Find(sh)) { name = n, enableInstancing = true }; x.SetColor("_Color", c); x.SetFloat("_Roughness", r); x.SetFloat("_Metallic", m); x.SetFloat("_VertexTint", 0); x.SetVector("_SunDirection", Sun); if (e.HasValue) x.SetColor("_EmissionColor", e.Value); AssetDatabase.CreateAsset(x, "Assets/Proba/M_" + n.Replace(' ', '_') + ".mat"); return x; }
+    static Material M(string sh, string n, Color c, float r, float m, Color? e = null) { var x = new Material(Shader.Find(sh)) { name = n, enableInstancing = true }; x.SetColor("_Color", c); x.SetFloat("_Roughness", r); x.SetFloat("_Metallic", m); x.SetFloat("_VertexTint", 0); x.SetVector("_SunDirection", Sun); if (e.HasValue) x.SetColor("_EmissionColor", e.Value); AssetDatabase.CreateAsset(x, "Assets/Proba/M_" + n.Replace(' ', '_') + ".mat"); x.name = n; EditorUtility.SetDirty(x); return x; }
     static GameObject B(PrimitiveType t, Vector3 p, Vector3 s, Material m, Transform r = null) { var g = GameObject.CreatePrimitive(t); if (r) g.transform.SetParent(r, false); g.transform.localPosition = p; g.transform.localScale = s; g.GetComponent<Renderer>().sharedMaterial = m; return g; }
     public static void Buduj()
     {
