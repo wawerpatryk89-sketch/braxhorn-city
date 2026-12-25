@@ -95,3 +95,9 @@ Dopisane 25.12, 20:41–20:43:
 62. **Auto bez kierowcy** jeździ po mieście (nazwa niejasna w wiadomości): w każdym jadącym aucie ma siedzieć kierowca.
 63. **Domy (wille) bez tekstur**: na zdjęciu 21:39 gładkie, miętowe ściany; miały mieć tekstury.
 64. **Po każdej zmianie** napisać właścicielowi, gdzie wejść w Unity i co kliknąć, żeby to sprawdził.
+65. **Usunąć z gry postacie z popsutymi teksturami** (arkusz 21:41): 75 autobus, 86 marek, 87 olek, 88 filip, 89 igor, 92 kacper, 93 dawid, 115 karol (modele ms_male_adult_14, ms_sports_male_01, ms_male_adult_10). Kierowca autobusu: inna postać.
+66. **Wszystkie postacie właściciela (ok. 120 z ligą) wchodzą do gry**; każda: gruby charakter, konkretny harmonogram dnia, praca, znajomi, auto, gdy trzeba. Porównać paczki właściciela z obsadą miasta i pokazać braki.
+67. **Logika**: stroje kąpielowe tylko plaża, basen, aquapark; na mieście ubrani; pracownicy w pracy w godzinach pracy.
+68. **Policjanci też rozmawiają głosem**, bez dymków; gracz odpowiada, Brax mówi.
+69. **Wycieczkowce** bez tekstur w środku: przywrócić (razem z domami, p. 63).
+70. **Wyspy** za blisko plaży: odsunąć od brzegu i od siebie 2–3 razy dalej (niektóre 3 razy).
