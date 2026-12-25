@@ -1,8 +1,29 @@
-# Główna zasada właściciela (24.12.2026)
+# Miasto Mistrzów — zasady dla każdego, kto tu pracuje
 
-1. Windows jest Windowsem, Android jest Androidem.
-2. Na Androida robimy tak, jak wymaga Unity 6. Przed każdą pracą najpierw analiza aktualnej dokumentacji Unity 6 dla Androida.
-3. Na Windowsa robimy tak, jak Unity 6 zaleca dla Windowsa.
-4. Grafika ma być najlepsza możliwa: na słabej Motoroli tyle, ile udźwignie, na mocniejszym telefonie lepsza.
+Pracują na zmianę: Claude (konto 1), Claude (konto 2) i ChatGPT Work. Zasady są te same dla wszystkich.
 
-Innych zasad nie ma.
+## Zanim zaczniesz
+Przeczytaj po kolei:
+1. ten plik,
+2. [PRZEKAZANIE.md](unity-tools/mistrzowie/windows/PRZEKAZANIE.md) — gdzie jesteśmy i co robić dalej,
+3. [DZIENNIK_PRAC.md](unity-tools/mistrzowie/windows/DZIENNIK_PRAC.md) — kto co zrobił,
+4. [NASTEPNA_AKTUALIZACJA.md](unity-tools/mistrzowie/windows/NASTEPNA_AKTUALIZACJA.md) — pełna lista życzeń właściciela.
+
+Gałąź: `claude/mm-windows-20261222`.
+
+## Zasady właściciela (25.12.2026)
+1. **Tylko wersja Windows.** Android jest całkowicie wstrzymany. Gałęzi Androida i wykonawcy nie ruszać.
+2. **Pracujemy w Unity, nie w kodzie.** Animacje, postacie, światła, kolory, tekstury, budynki, wnętrza i ekrany ustawiamy w edytorze Unity 6000.0.85f2 na komputerze właściciela. Kod tylko do drobiazgów, które same się dzieją (burza, deszcz, wiatr, fale, przyciski).
+3. **Najlepsza możliwa grafika**, tak jak Unity 6 zaleca dla Windows. Najpierw aktualna dokumentacja, nic na oko.
+4. **Żadnych buildów gry**, dopóki właściciel sam nie powie.
+5. **Jedna rzecz naraz.** Obejrzeć ją w ruchu w Unity i dopiero wtedy mówić, że działa. Czego nie sprawdzono, to nazwać niesprawdzonym.
+6. **Po każdej rzeczy powiedzieć właścicielowi, gdzie wejść w Unity i co kliknąć**, żeby sam zobaczył.
+7. Animacje i postacie bierzemy jego gotowe. Nie podmieniać i nie udawać ich kodem.
+8. Pisać do niego po polsku, krótko. Na komputerze z grą ma tylko mysz, bez klawiatury.
+
+## Zapisywanie postępów — obowiązkowe
+- **Naraz pracuje tylko jeden.** Na początku zmiany: `git pull`, potem wpis „ZACZYNAM” w dzienniku. Jeśli ostatni wpis to czyjeś „ZACZYNAM” bez „KOŃCZĘ”, zapytać właściciela, czy tamten skończył.
+- **Po każdej skończonej rzeczy** wpis w dzienniku i wypchnięcie na GitHuba, nie dopiero na koniec.
+- **Koniec zmiany** (właściciel pisze „zapisz do zmiany”): zapisać scenę w Unity, zaktualizować „Stan” w PRZEKAZANIE.md, wpis „KOŃCZĘ”, wypchnąć, potwierdzić właścicielowi.
+- Nowe życzenia właściciela od razu dopisywać z numerem do listy.
+- Repozytorium jest publiczne. Żadnych haseł, kluczy ani prywatnych rzeczy.

@@ -1,6 +1,6 @@
 # PRZEKAZANIE — Miasto Mistrzów, wersja Windows
 
-Właściciel pracuje na zmianę z dwóch kont Claude. Ten plik mówi następnemu, gdzie jesteśmy. **Na koniec swojej zmiany zaktualizuj „Stan”, zapisz i wypchnij. Naraz pracuje tylko jedno konto.**
+Na zmianę pracują dwa konta Claude i ChatGPT Work. Najpierw przeczytaj `AGENTS.md` w głównym katalogu (zasady i zapisywanie postępów). Ten plik mówi, gdzie jesteśmy. **Naraz pracuje tylko jeden.** Postępy każdy wpisuje do `DZIENNIK_PRAC.md` obok.
 
 Repo: `wawerpatryk89-sketch/braxhorn-city`, gałąź `claude/mm-windows-20261222`. Pełna lista życzeń: `NASTEPNA_AKTUALIZACJA.md` (punkty numerowane) obok tego pliku.
 
@@ -22,7 +22,9 @@ Shadow PC Neo: RTX 2000 Ada 16 GB, 16 GB RAM. Unity 6000.0.85f2 zainstalowane. F
 - `pobieranie\klucz.xml` – klucz do rozpakowania. **Nie publikować, nie kasować.**
 - `muzyka\menu_muzyka.wav` – jego piosenka do menu, pętla od próbki 139200 do 1133817 (48 kHz)
 
-Nowe konto musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
+ChatGPT Work: jeśli nie masz dostępu do Unity na tym komputerze, nie zastępuj tego pisaniem kodu. Powiedz właścicielowi, że nie możesz, i zajmij się tym, co da się zrobić bez zmian w grze (sprawdzanie dokumentacji Unity 6, przegląd listy, opisy).
+
+Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
 ## Stan 25.12.2026, 22:10
 - Projekt pobiera się na Shadow od 22:04 (czarne okno `POBIERZ_PROJEKT.bat`, 61 paczek, szacunek 30–60 minut, potem sama galeria). Postęp: `pobieranie\postep.txt`; koniec = „PROJEKT GOTOWY” dwa razy, najpierw projekt, potem galeria. Przerwane? Właściciel klika plik drugi raz, gotowe paczki są pomijane.
