@@ -11,6 +11,9 @@ Najnowsze na górze. Wzór:
 
 ---
 
+## 25.12.2026, 22:33 — Claude, konto 1 — KOŃCZĘ
+- Lista do punktu 85. Właściciel przechodzi na drugie konto. Następne: sprawdzić koniec galerii w `postep.txt`, potem „Następne kroki” w PRZEKAZANIE.md.
+
 ## 25.12.2026, 22:33 — Claude, konto 1 — ZROBIONE, NIESPRAWDZONE W RUCHU
 - Projekt pobrany w całości na Shadow. Unity jeszcze nieotwarte.
 - Muzyka startowa włożona do projektu jako plik. Do sprawdzenia w Play.
