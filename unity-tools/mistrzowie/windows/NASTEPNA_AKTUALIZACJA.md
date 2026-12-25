@@ -101,3 +101,5 @@ Dopisane 25.12, 20:41–20:43:
 68. **Policjanci też rozmawiają głosem**, bez dymków; gracz odpowiada, Brax mówi.
 69. **Wycieczkowce** bez tekstur w środku: przywrócić (razem z domami, p. 63).
 70. **Wyspy** za blisko plaży: odsunąć od brzegu i od siebie 2–3 razy dalej (niektóre 3 razy).
+71. **Wychodzenie z wody**: basen, jacht, wszędzie: złapanie krawędzi i podciągnięcie albo drabinka (animacja była już zrobiona); teraz z basenu nie da się wyjść.
+72. **Android wstrzymany** (decyzja właściciela 25.12, 21:46): tylko Windows, najwyższa grafika; Android później z tego.
