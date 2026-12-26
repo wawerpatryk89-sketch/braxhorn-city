@@ -20,6 +20,20 @@ Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dop
 | 8 | Michał | podaje właściciel | GOTOWE, wygląd zaakceptowany na podglądzie (Unity niesprawdzone) | Claude, czat „Michał”, 26.12.2026, 14:27 | gałąź `postac-michal`, paczka `michal` (dwa stroje: codzienny i sportowy) |
 | 7 | Mateusz | `mateusz.zip` | WOLNE (potwierdzić z właścicielem) | | |
 
+### Drugi strój dla ekipy (26.12.2026, 15:14)
+Dotyczy też osób już oddanych: dorobić i oddać poprawioną paczkę. Pierwszy strój zostaje taki, jaki zaakceptował właściciel.
+
+| Osoba | Strój 1 | Strój 2 (propozycja, właściciel może zmienić) |
+|---|---|---|
+| Patryk | obecny: polo i spodnie | sportowy na siłownię; mile widziany trzeci: elegancki do salonu samochodowego |
+| Michał | codzienny | sportowy, gotowy |
+| Kamil | codzienny | roboczy na stację paliw |
+| Kiler | codzienny | na ustawkę: bluza z kapturem, dresowe spodnie, owinięte dłonie |
+| Monika | elegancki do biura nieruchomości | codzienny na plażę i promenadę |
+| Aneta | strój recepcji Centrum Fitness | wieczorowy do PULS |
+| Gitara | wieczorowy do dyskoteki PULS | codzienny |
+| Mateusz | codzienny | na ustawkę |
+
 ## Zawodnicy ligi (dopiero po ekipie, najpierw tylko obejrzeć, czy w ogóle wymagają poprawek)
 Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog. Brax i Nyxa: niczego nie zmieniać bez zgody właściciela.
 
@@ -32,20 +46,20 @@ Każda twarz inna i całkowicie wymyślona: nie robić podobizny prawdziwej osob
 
 Robić **całą grupką po kolei**, bo ustawka potrzebuje czterech naraz. Przy każdej osobie wpisz status tak samo jak wyżej.
 
-| Nr | Grupka | Ksywa | Wiek, wzrost, budowa | Twarz i włosy | Ubranie | Status |
-|---|---|---|---|---|---|---|
-| N1 | Portowi | Hak | 44 lata, 185 cm, szeroki, ciężkie ręce, brzuch | siwa krótka broda, złamany nos, zmarszczki od słońca, czapka dokerka | gruby sweter z podwiniętymi rękawami, robocze spodnie, ciężkie buty | WOLNE |
-| N2 | Portowi | Rdza | 31 lat, 178 cm, żylasty | rudy, piegi, krótkie włosy, blizna na brwi | brudna kurtka robocza, koszulka, dżinsy | WOLNE |
-| N3 | Portowi | Dźwig | 36 lat, 196 cm, ogromny | łysy, gęste brwi, mała broda | koszulka bez rękawów, spodnie z szelkami, rękawice w kieszeni | WOLNE |
-| N4 | Portowi | Młody | 22 lata, 175 cm, chudy, szybki | jasny meszek na brodzie, potargane włosy, podbite oko | bluza z kapturem pod kurtką, dżinsy, tenisówki | WOLNE |
-| N5 | Blokowi | Sztanga | 29 lat, 183 cm, bardzo umięśniony | bardzo krótkie włosy, szeroka szczęka, gruby kark | obcisła koszulka, dresowe spodnie, sportowe buty | WOLNE |
-| N6 | Blokowi | Szczur | 26 lat, 171 cm, drobny, przygarbiony | wąska twarz, ostry nos, zapadnięte policzki, rzadki wąsik | za duży dres, czapka z daszkiem, saszetka na piersi | WOLNE |
-| N7 | Blokowi | Beton | 38 lat, 188 cm, ciężki, twardy brzuch | ogolona głowa, blizna przez policzek, małe oczy | skórzana kurtka, ciemna koszulka, dżinsy | WOLNE |
-| N8 | Blokowi | Cichy | 33 lata, 180 cm, wysportowany | ciemne włosy na bok, kilkudniowy zarost, spokojne spojrzenie | czarna bluza z kapturem, czarne spodnie, owinięte dłonie | WOLNE |
-| N9 | Nocni | Złoty | 30 lat, 179 cm, smukły | zadbana broda, włosy gładko do tyłu, złoty łańcuch | rozpięta koszula, wąskie spodnie, skórzane buty | WOLNE |
-| N10 | Nocni | Goryczka | 41 lat, 182 cm, były bokser, nadwaga | spłaszczony nos, kalafiorowate uszy, siwiejące skronie | marynarka na koszulkę polo, ciemne spodnie | WOLNE |
-| N11 | Nocni | Tatuaż | 27 lat, 184 cm, umięśniony | boki ogolone, góra związana, własne wzory na szyi i rękach | koszulka na ramiączkach, bojówki, wysokie buty | WOLNE |
-| N12 | Nocni | Wąs | 35 lat, 176 cm, krępy, krótkie nogi | gęsty wąs, kręcone włosy, okrągła twarz | kolorowa kurtka z ortalionu, dżinsy, białe buty | WOLNE |
+| Nr | Grupka | Ksywa | Wiek, wzrost, budowa | Twarz i włosy | Strój 1: na miasto | Strój 2: na ustawkę | Status |
+|---|---|---|---|---|---|---|---|
+| N1 | Portowi | Hak | 44 lata, 185 cm, szeroki, ciężkie ręce, brzuch | siwa krótka broda, złamany nos, zmarszczki od słońca, czapka dokerka | gruby sweter z podwiniętymi rękawami, robocze spodnie, ciężkie buty | biały podkoszulek, robocze spodnie, owinięte dłonie | WOLNE |
+| N2 | Portowi | Rdza | 31 lat, 178 cm, żylasty | rudy, piegi, krótkie włosy, blizna na brwi | brudna kurtka robocza, koszulka, dżinsy | sama koszulka z podciętymi rękawami, dżinsy, taśma na dłoniach | WOLNE |
+| N3 | Portowi | Dźwig | 36 lat, 196 cm, ogromny | łysy, gęste brwi, mała broda | koszulka bez rękawów, spodnie z szelkami, rękawice w kieszeni | goły tors, spodnie z opuszczonymi szelkami | WOLNE |
+| N4 | Portowi | Młody | 22 lata, 175 cm, chudy, szybki | jasny meszek na brodzie, potargane włosy, podbite oko | bluza z kapturem pod kurtką, dżinsy, tenisówki | bluza bez kurtki, kaptur na głowie, dresowe spodnie | WOLNE |
+| N5 | Blokowi | Sztanga | 29 lat, 183 cm, bardzo umięśniony | bardzo krótkie włosy, szeroka szczęka, gruby kark | obcisła koszulka, dresowe spodnie, sportowe buty | goły tors, spodenki bokserskie na dresie | WOLNE |
+| N6 | Blokowi | Szczur | 26 lat, 171 cm, drobny, przygarbiony | wąska twarz, ostry nos, zapadnięte policzki, rzadki wąsik | za duży dres, czapka z daszkiem, saszetka na piersi | obcisła czarna koszulka, dres, czapka tyłem | WOLNE |
+| N7 | Blokowi | Beton | 38 lat, 188 cm, ciężki, twardy brzuch | ogolona głowa, blizna przez policzek, małe oczy | skórzana kurtka, ciemna koszulka, dżinsy | koszulka termiczna, bojówki, owinięte dłonie | WOLNE |
+| N8 | Blokowi | Cichy | 33 lata, 180 cm, wysportowany | ciemne włosy na bok, kilkudniowy zarost, spokojne spojrzenie | czarna bluza z kapturem, czarne spodnie, owinięte dłonie | koszulka do walki, spodenki, ochraniacze na dłonie | WOLNE |
+| N9 | Nocni | Złoty | 30 lat, 179 cm, smukły | zadbana broda, włosy gładko do tyłu, złoty łańcuch | rozpięta koszula, wąskie spodnie, skórzane buty | rozpięta kamizelka na goły tors, ciemne dżinsy | WOLNE |
+| N10 | Nocni | Goryczka | 41 lat, 182 cm, były bokser, nadwaga | spłaszczony nos, kalafiorowate uszy, siwiejące skronie | marynarka na koszulkę polo, ciemne spodnie | stara bluza bokserska z ręcznikiem na karku | WOLNE |
+| N11 | Nocni | Tatuaż | 27 lat, 184 cm, umięśniony | boki ogolone, góra związana, własne wzory na szyi i rękach | koszulka na ramiączkach, bojówki, wysokie buty | goły tors z tatuażami, bojówki | WOLNE |
+| N12 | Nocni | Wąs | 35 lat, 176 cm, krępy, krótkie nogi | gęsty wąs, kręcone włosy, okrągła twarz | kolorowa kurtka z ortalionu, dżinsy, białe buty | koszulka w paski, dres, białe buty | WOLNE |
 
 Dodatkowe wymagania dla tych postaci:
 - Ta sama jakość twarzy z bliska co u Patryka i Michała: pory, zarost z pasm, osobne oczy, zęby, język, mimika ARKit i kształty mowy.
@@ -58,6 +72,7 @@ Dodatkowe wymagania dla tych postaci:
 ## Wymagania dla każdej osoby
 - Ekipa: podstawą jest oryginał i zdjęcia od właściciela, twarz podobna do prawdziwej osoby. Grupki na ustawki: twarze wymyślone.
 - Blender, sam model, **bez animacji**, poza T, szkielet Mixamo 65 kości.
+- **Każdy ma co najmniej dwa stroje** (właściciel, 26.12.2026, 15:14). Oba w tym samym pliku i na tym samym szkielecie, części nazwane tak, żeby jeden strój dało się włączyć, a drugi wyłączyć (wzór: Michał, `Michal_Ubranie` i `Michal_Koszulka`). Pod ubraniem tylko widoczna skóra, osobno dla każdego stroju.
 - Osobne części na jednym szkielecie: ciało, włosy, ubrania, buty. Osobne oczy, zęby, język. Kształty mimiki i mowy. Pełne dłonie z palcami.
 - Skóra z porami i naturalnym połyskiem, włosy z pasm, ubrania z grubością i szwami.
 - Materiały PBR do Unity 6.7 URP (zasady w `AGENTS.md`), bez wypalonego światła. GLB, 1 jednostka = 1 metr.
