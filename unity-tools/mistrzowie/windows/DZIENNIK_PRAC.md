@@ -14,7 +14,7 @@ Najnowsze na górze. Wzór:
 ## 26.12.2026, 06:05 — Claude, konto 2 — ZROBIONE, CZĘŚĆ NIESPRAWDZONA W RUCHU
 - Sprawdzone w Play: czyste niebo z chmurkami i spokojne morze (właściciel: „jest ok”), słońce, wyspy daleko na horyzoncie (165).
 - Zapisane w scenach, nieobejrzane w Play: napisy Akademii, siłowni i stacji od nowa z fontu, palmy odsunięte od byków (44 poprawki), różowe auta i baner (174), pełny ekran (167), morze przy wichurze (162).
-- Napisane poza Unity, niewgrane: myjki (171a), pracownik przy każdym dystrybutorze i nikt obcy na stacji (172a), szukanie krzywych liter i migotania.
+- Napisane poza Unity, niewgrane: myjki (171a), pracownik przy każdym dystrybutorze i nikt obcy na stacji (172a), nowe litery na Arenę 2 (175), szukanie krzywych liter i migotania.
 - Nie wyszło: szukanie migotania w całym mieście przerwane, Shadow wyłączył się ok. 05:45. Wynik przepadł, powtórzyć.
 - Lista urosła do punktu 175.
 

@@ -39,6 +39,26 @@ sta_pyl_tn1 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;
 sta_pyl_tn2 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis pylonu STACJA PALIW t ;; sta_p_paliw ;; 378.135 5.700 451.482 ;; 180 ;; BRAXHORN_Z330/Cena ON • wjazd ;; digits
 sta_pyl_tn3 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis pylonu MYJNIA 24 H t ;; sta_p_myj ;; 378.135 1.590 451.460 ;; 180 ;; BRAXHORN_Z330/Cena ON • tył ;; litgold
 sta_pyl_tn4 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis pylonu SKLEP KAWA t ;; sta_p_sklep ;; 378.135 1.020 451.500 ;; 180 ;; BRAXHORN_Z330/Cena ON • tył ;; digits
+ar2_braxhorn ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/BRAXHORN ;; ar2_front
+ar2_arena2_020 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/ARENA  2.020 ;; ar2_wejscie
+ar2_arena2 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/ARENA  2 ;; ar2_baner
+ar2_arena2_001 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/ARENA  2.001 ;; ar2_baner
+ar2_arena2_002 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/ARENA  2.002 ;; ar2_baner
+ar2_arena2_003 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/ARENA  2.003 ;; ar2_baner
+ar2_arena2_014 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/ARENA  2.014 ;; ar2_baner
+ar2_arena2_015 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/ARENA  2.015 ;; ar2_baner
+ar2_braxhorn_005 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/BRAXHORN.005 ;; ar2_klatka
+ar2_braxhorn_006 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/BRAXHORN.006 ;; ar2_klatka
+ar2_braxhorn_007 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/BRAXHORN.007 ;; ar2_klatka
+ar2_braxhorn_008 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/BRAXHORN.008 ;; ar2_klatka
+ar2_braxhorn_013 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/BRAXHORN.013 ;; ar2_sciana
+ar2_braxhorn_014 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/BRAXHORN.014 ;; ar2_sciana
+ar2_braxhorn_015 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/BRAXHORN.015 ;; ar2_sciana
+ar2_braxhorn_016 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/BRAXHORN.016 ;; ar2_sciana
+ar2_sektor05 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/SEKTOR  05 ;; ar2_sektor5
+ar2_sektor06 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/SEKTOR  06 ;; ar2_sektor6
+ar2_sektor07 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/SEKTOR  07 ;; ar2_sektor7
+ar2_sektor08 ;; Mistrzowie_Arena_2 ;; podmien ;; Arena 2 • Blender/SEKTOR  08 ;; ar2_sektor8
 fit_palma1 ;; Mistrzowie_Explore ;; przesun ;; V0597 Palma street_grass ;; 13.400 0.000 0.000
 fit_palma2 ;; Mistrzowie_Explore ;; przesun ;; V0598 Palma street_grass ;; 5.600 0.000 0.000
 rafa_koral ;; Mistrzowie_Explore ;; przesunz ;; rafa 4/Kolonia | koral_thesea ;; 258.860 0.000 727.090 ;; -900

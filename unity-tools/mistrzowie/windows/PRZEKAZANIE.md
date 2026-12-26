@@ -37,9 +37,9 @@ Pracujemy tylko w `BRAXHORN\ProjektURP` (Unity 6.7, URP). `Projekt` to oryginał
 
 **Zapisane w scenach, w Play jeszcze nieobejrzane:** nowe napisy (Akademia, siłownia, stacja), palmy odsunięte od byków, poprawka różowych aut i banera, pełny ekran bez podwójnego obrazu, morze przy wichurze po przywróceniu. Wyspy obejrzane z plaży: obie widać, małe na horyzoncie.
 
-**Gotowe poza Unity, do wgrania poleceniem 2053:** myjki z wodą i pianą, pracownik przy każdym dystrybutorze, plan dnia bez obcych na stacji, polecenia `litery` i `otworz`. Źródła: `unity67/4_urp`, paczkę robi `pakuj.sh`.
+**Gotowe poza Unity, do wgrania poleceniem 2053:** myjki z wodą i pianą, pracownik przy każdym dystrybutorze, plan dnia bez obcych na stacji, 20 nowych napisów na Arenę 2 (robi je `popraw`), polecenia `litery` i `otworz`. Źródła: `unity67/4_urp`, paczkę robi `pakuj.sh`.
 
-**Po włączeniu Shadow:** `restart` Unity (zwalnia pamięć), wgrać 2053, potem `litery` i `migotanie szukaj` (tylko odczyt), przejrzeć wynik, `migotanie napraw`, `zapisz`. Potem Play i oglądanie rzeczy z listy wyżej. Następne w kolejce: powiększenie stacji (170a), Arena 2 (175), dalej budynek po budynku.
+**Po włączeniu Shadow:** `restart` Unity (zwalnia pamięć), wgrać 2053, potem `litery` i `migotanie szukaj` (tylko odczyt), przejrzeć wynik, `migotanie napraw`, `zapisz`. Potem Play i oglądanie rzeczy z listy wyżej. Następne w kolejce: powiększenie stacji (170a), dalej budynek po budynku.
 
 ## Stan 26.12.2026, 03:00 (konto 2)
 - **Pracujemy w `ProjektURP`** (kopia na URP 17.7, Unity 6000.7.1f1). `Projekt67` to zapas na starym systemie, `Projekt` oryginał 6.0: obu nie ruszać.

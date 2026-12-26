@@ -2,7 +2,8 @@
 import sys, struct, os, numpy as np
 sys.path.insert(0,'/home/claude/urp/napisy'); from litery import *
 CEL='/home/claude/urp/A/Windows/Poprawki/'; os.makedirs(CEL,exist_ok=True)
-def szer(t,cap,od): b=tekst(t,cap=cap,odstep=od).bounds; return b[2]-b[0]
+KROJ='Montserrat-SemiBold'
+def szer(t,cap,od): b=tekst(t,KROJ,cap,od).bounds; return b[2]-b[0]
 def dopasuj(t,cap,w,mx=.45):
     a,b=0.,mx
     if szer(t,cap,a)>w: return cap*w/szer(t,cap,a),0.
@@ -42,7 +43,7 @@ class Siatka:
             for g in s.g: f.write(struct.pack('<i',len(g))); f.write(np.array(g,'<i4').tobytes())
 OP=[]
 def napis(plik,t,cap,w,gl,grub=0.,mx=.45):
-    cap,od=dopasuj(t,cap,w,mx); p=tekst(t,cap=cap,odstep=od)
+    cap,od=dopasuj(t,cap,w,mx); p=tekst(t,KROJ,cap,od)
     if grub: p=p.buffer(grub*cap,join_style=2,mitre_limit=2.5)
     s=Siatka(); s.bryla(p,gl); s.zapisz(plik); b=p.bounds; print('%-22s cap %.2f odstęp %.2f szer %.2f (cel %.2f) trójkątów %d'%(t,cap,od,b[2]-b[0],w,len(s.v)//3)); return cap
 def op(*a): OP.append(' ;; '.join(str(x) for x in a))
@@ -77,6 +78,13 @@ for bok,PB,PC,z0,z1,zb,zc,zd,ze,yaw in(('p','Pylon • fundament i korpus','Cena
     P=Z+PB; C=Z+PC
     op('sta_pyl_%s1'%bok,SC,'wytnij',P,'litgold',B(376.9,5.95,z0,379.4,6.40,z1)); op('sta_pyl_%s2'%bok,SC,'wytnij',P,'digits',B(377.1,5.66,z0,379.2,5.87,z1)); op('sta_pyl_%s3'%bok,SC,'wytnij',C,'litgold',B(376.9,1.50,z0,379.4,1.90,z1)); op('sta_pyl_%s4'%bok,SC,'wytnij',C,'digits',B(376.9,.95,z0,379.4,1.30,z1))
     op('sta_pyl_%sn1'%bok,SC,'wstaw',R,'Napis pylonu BRAXHORN '+bok,'sta_p_brax',B(378.135,6.03,zb),yaw,P,'litgold'); op('sta_pyl_%sn2'%bok,SC,'wstaw',R,'Napis pylonu STACJA PALIW '+bok,'sta_p_paliw',B(378.135,5.70,zc),yaw,P,'digits'); op('sta_pyl_%sn3'%bok,SC,'wstaw',R,'Napis pylonu MYJNIA 24 H '+bok,'sta_p_myj',B(378.135,1.59,zd),yaw,C,'litgold'); op('sta_pyl_%sn4'%bok,SC,'wstaw',R,'Napis pylonu SKLEP KAWA '+bok,'sta_p_sklep',B(378.135,1.02,ze),yaw,C,'digits')
+# ---------------- Arena 2: każdy napis to osobna bryła, więc wymiana jeden do jednego (podmien samo znajduje lico)
+KROJ='BebasNeue'; SC='Mistrzowie_Arena_2'; Q='Arena 2 • Blender/'
+napis('ar2_front','BRAXHORN',1.85,11.50,.125,.01); napis('ar2_wejscie','ARENA  2',1.50,8.15,.20,.01); napis('ar2_baner','ARENA  2',.60,2.94,.041,.01)
+napis('ar2_klatka','BRAXHORN',.505,3.27,.036,.01); napis('ar2_sciana','BRAXHORN',.55,2.76,.034,.01); [napis('ar2_sektor%d'%i,'SEKTOR  0%d'%i,1.0,5.55,.064,.01) for i in (5,6,7,8)]
+for a,b in [('BRAXHORN','ar2_front'),('ARENA  2.020','ar2_wejscie')]+[('ARENA  2'+x,'ar2_baner') for x in ('','.001','.002','.003','.014','.015')]+[('BRAXHORN.00%d'%i,'ar2_klatka') for i in (5,6,7,8)]+[('BRAXHORN.0%d'%i,'ar2_sciana') for i in (13,14,15,16)]+[('SEKTOR  0%d'%i,'ar2_sektor%d'%i) for i in (5,6,7,8)]:
+    op('ar2_'+a.replace('  ','').replace(' ','').replace('.','_').lower(),SC,'podmien',Q+a,b)
+KROJ='Montserrat-SemiBold'
 # ---------------- przed siłownią: posągi byków mają być widoczne z ulicy
 SC='Mistrzowie_Explore'; op('fit_palma1',SC,'przesun','V0597 Palma street_grass',B(13.4,0,0)); op('fit_palma2',SC,'przesun','V0598 Palma street_grass',B(5.6,0,0)); op('rafa_koral',SC,'przesunz','rafa 4/Kolonia | koral_thesea',B(258.86,0,727.09),-900)
 open(CEL+'poprawki.txt','w').write('\n'.join(OP)+'\n'); print(len(OP),'poprawek')
