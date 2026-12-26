@@ -32,7 +32,7 @@ public sealed class BraxOsoba : MonoBehaviour
     }
     public void Start_(BraxZycie zycie)
     {
-        z = zycie; plan = new Poz[dni.Length][]; for (int i = 0; i < dni.Length; i++) plan[i] = Czytaj(dni[i]); ziarno = 7; foreach (char q in id) ziarno = (ziarno * 31 + q) % 9973;
+        z = zycie; plan = new Poz[dni.Length][]; for (int i = 0; i < dni.Length; i++) plan[i] = TylkoSale(Czytaj(dni[i]), i); ziarno = 7; foreach (char q in id) ziarno = (ziarno * 31 + q) % 9973;
         agent = GetComponent<NavMeshAgent>(); bryla = GetComponent<CapsuleCollider>(); sciezka = new NavMeshPath(); predkosc = (1.22f + ziarno % 7 * .045f) * K; agent.enabled = false; nastPlan = .2f + ziarno % 50 * .02f;
         audio_ = gameObject.AddComponent<AudioSource>(); audio_.spatialBlend = 1f; audio_.minDistance = 2.2f * K; audio_.maxDistance = 22f * K; audio_.rolloffMode = AudioRolloffMode.Linear; audio_.playOnAwake = false; audio_.dopplerLevel = 0f; audio_.priority = 90;
         foreach (var c in ciala) if (c) c.gameObject.SetActive(false);
@@ -42,6 +42,21 @@ public sealed class BraxOsoba : MonoBehaviour
     public void NaMiejsce()
     {
         if (przejeta != null) return; Zwolnij(); wstaje = 0f; wDrodze = czekaDrogi = false; ukryjPotem = null; gdzie = co = ""; var t = BraxLigaMM.Zmien(this, Teraz()); Zlecenie(t); if (miejsce != null && !przejetaTrasa) { Vector3 p = CelMiejsca(); Przestaw(p); wDrodze = false; Zacznij(); }
+    }
+    // Właściciel 26.12.2026, 15:34: zawodnik ubrany tylko do walki (Nina na boso, Danny w spodenkach) nie chodzi po mieście, sklepach ani knajpach. Do czasu, aż dostanie zwykłe ubranie,
+    // można go spotkać tylko na salach i na arenie, a między nimi nikt go nie widzi. Gdy w scenie pojawi się strój miejski, zakaz znika sam.
+    public bool BezUbrania => rola == "zawodnik" && (stMiasto < 0 || stMiasto >= ciala.Length || stTrening >= 0 && stTrening < ciala.Length && ciala[stMiasto] && ciala[stTrening] && ciala[stMiasto].model == ciala[stTrening].model);
+    static readonly string[] Sale = { "BOKS", "AKADEMIA", "SILOWNIA" };
+    static bool Sala(string m) => m == "BOKS" || m == "AKADEMIA" || m == "SILOWNIA" || m == "ARENA1" || m == "ARENA2";
+    Poz[] TylkoSale(Poz[] d, int dzien)
+    {
+        if (!BezUbrania) return d; int los = 3; foreach (char q in id) los = (los * 31 + q) % 997;
+        for (int i = 0; i < d.Length; i++)
+        {
+            if (Sala(d[i].m) || d[i].m == dom) continue; if (d[i].h >= 19f || d[i].h < 6.5f) { d[i].m = dom; d[i].a = d[i].h >= 21f ? "spi" : "dom"; continue; }
+            string m = Sale[(los + dzien + i) % 3]; if (i > 0 && d[i - 1].m == m) m = Sale[(los + dzien + i + 1) % 3]; d[i].m = m; d[i].a = i % 3 == 2 ? "rozmawia" : m == "SILOWNIA" ? "trening" : i % 2 == 0 ? "worek" : "sparing";
+        }
+        return d;
     }
     public Poz Teraz() { var d = plan[BraxZycie.Dzien % plan.Length]; float h = BraxZycie.Godzina; int i = d.Length - 1; while (i > 0 && d[i].h > h) i--; return d[i]; }
     public Poz Nastepne() { var d = plan[BraxZycie.Dzien % plan.Length]; foreach (var p in d) if (p.h > BraxZycie.Godzina) return p; return plan[(BraxZycie.Dzien + 1) % plan.Length][0]; }
@@ -78,8 +93,8 @@ public sealed class BraxOsoba : MonoBehaviour
     {
         if (miejsce == null) return; miejsce.osoby.Add(this); var c = CelMiejsca(); float d = Vector3.Distance(transform.position, c);
         // w samych spodenkach nikt nie idzie przez miasto: jedzie autem, czyli znika tu i pojawia się na miejscu, gdy nikt nie patrzy
-        bool goly = stMiasto < 0 && !miejsce.lekko; if (d > 260f && !goly && BraxPojazdyMM.Jest && BraxPojazdyMM.Jest.Zabierz(this, c, () => { Zacznij(); })) return;
-        if (stMiasto < 0 && d > 120f) { StanUkryj(() => { Przestaw(c); Zacznij(); }); return; }
+        bool goly = BezUbrania || stMiasto < 0 && !miejsce.lekko; if (d > 260f && !goly && BraxPojazdyMM.Jest && BraxPojazdyMM.Jest.Zabierz(this, c, () => { Zacznij(); })) return;
+        if (BezUbrania ? d > 18f * K : stMiasto < 0 && d > 120f) { StanUkryj(() => { Przestaw(c); Zacznij(); }); return; }
         Idz(c, Zacznij, co == "biega" ? 2.3f : 1f);
     }
     void StanUkryj(Action potem) { stan = Stan.Czeka; ukryjPotem = potem; }

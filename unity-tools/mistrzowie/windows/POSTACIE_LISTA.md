@@ -42,6 +42,17 @@ Dotyczy też osób już oddanych: dorobić i oddać poprawioną paczkę. Pierwsz
 ## Zawodnicy ligi (dopiero po ekipie, najpierw tylko obejrzeć, czy w ogóle wymagają poprawek)
 Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog. Brax i Nyxa: niczego nie zmieniać bez zgody właściciela.
 
+**Brakuje im zwykłego ubrania (właściciel, 26.12.2026, 15:34).** Ubrani są tylko do walki, a Nina jest na boso, więc w grze można ich na razie spotkać wyłącznie na salach i na arenie. Dorobić strój miejski na tym samym ciele i szkielecie, bez zmiany twarzy i sylwetki:
+
+| Zawodnik | Strój 1 (jest) | Strój 2: na miasto |
+|---|---|---|
+| Nina | do walki, na boso | bluza z kapturem, dżinsy, trampki |
+| Danny | spodenki bokserskie | bluza sportowa, dżinsy, buty |
+| Bokser | spodenki, rękawice | modna kurtka, łańcuch, markowo wyglądające buty bez znaku |
+| Pitbull | do walki | koszulka, bojówki, ciężkie buty |
+| Goryl | do walki | szeroka koszula, spodnie, buty w jego rozmiarze |
+| Bulldog | do walki | kurtka z krótkim rękawem, dżinsy, buty |
+
 Zwykłych ludzi z miasta nie poprawiać (właściciel, 26.12.2026, 01:55).
 
 ## Grupki na ustawki: nowi zadymiarze (postacie wymyślone, 26.12.2026)
