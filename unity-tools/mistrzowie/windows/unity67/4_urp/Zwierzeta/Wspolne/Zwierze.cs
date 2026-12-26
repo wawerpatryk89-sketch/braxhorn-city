@@ -175,7 +175,7 @@ public abstract class Zwierze : MonoBehaviour
     /// Idzie do celu z predkoscia zgodna z animacja. Zwraca true, gdy doszlo.
     protected bool IdzDoCelu(float predkosc, float stopnieNaSek, float dt)
     {
-        predkosc *= skala * mnoznik; var ja = transform.position;
+        predkosc *= skala * mnoznik; var ja = transform.position; var obrot0 = transform.rotation;
         if (wMiejscu) { if (KatDo(cel) < 9f || t > koniec) { wMiejscu = false; return true; } Skret(cel, stopnieNaSek * 1.6f); predkosc *= .2f; }
         else
         {
@@ -187,6 +187,11 @@ public abstract class Zwierze : MonoBehaviour
         if (krok <= 0f) { zatkany += dt; if (zatkany > 2.4f) { zatkany = 0f; return true; } } else zatkany = Mathf.Max(0f, zatkany - dt * .5f);
         var p = ja + transform.forward * krok; if (stado && p.y > stado.poziomWody && Ziemia(p).y < stado.poziomWody + .1f) return true; // brzeg: dalej nie idzie
         p.y = Mathf.Lerp(ja.y, Ziemia(p).y, Mathf.Clamp01(dt * 14f)); transform.position = p;
+        // zaden krok ani obrot nie wprowadza ciala glebiej w drugie zwierze (przed 26.12, 23:15 przodownica wchodzila w sasiadke przy zawracaniu)
+        if (zBryla && !(mozg != null && mozg.Poluje) && Natura.Blisko(ja, 130f)) foreach (var o in Wszystkie)
+        {
+            if (o == this || !o.zBryla) continue; var od = o.transform.position - p; float za = Przod + Tyl + o.Przod + o.Tyl; if (od.x * od.x + od.z * od.z > za * za) continue; float po = MiedzyCialami(this, o); if (po > -.03f) continue; var obrot1 = transform.rotation; transform.SetPositionAndRotation(ja, obrot0); float przedtem = MiedzyCialami(this, o); if (po < przedtem - .001f) { zatkany += dt; if (zatkany > 2.4f) { zatkany = 0f; return true; } return t > koniec; } transform.SetPositionAndRotation(p, obrot1);
+        }
         var rr = cel - p; rr.y = 0; return !wMiejscu && rr.magnitude < Mathf.Max(.15f, .3f * Przod) || t > koniec;
     }
     // drzewo, skala, mur albo inne zwierze na drodze: patrzy tak daleko, ile potrzebuje, zeby skrecic calym cialem, i wybiera wolny kierunek najblizszy celowi

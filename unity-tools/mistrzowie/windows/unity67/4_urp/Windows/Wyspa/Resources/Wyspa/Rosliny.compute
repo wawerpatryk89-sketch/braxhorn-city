@@ -12,7 +12,7 @@ float4 _Plaszcz[6]; float4 _Oko; int _Ile, _IleRoz, _IleKluczy, _Cien; float _Mn
 [numthreads(64, 1, 1)] void Licz(uint3 id : SV_DispatchThreadID)
 {
     if ((int)id.x >= _Ile) return; float4 a = _Sztuki[id.x * 2], b = _Sztuki[id.x * 2 + 1]; uint t = (uint)(b.y + .5); Rodz r = _Rodzaje[t]; float ra = r.odl.w * a.w; float3 s = a.xyz + float3(0, r.inne.x * a.w, 0); float d = distance(s, _Oko.xyz), dm = d / (a.w * _Mnoz); uint l;
-    if (_Cien) { if (d > _Blisko + ra || d > ra * _CienKrotnosc) return; l = d < _CienDokladny + ra ? 1 : 2; if (dm > r.odl.z) return; }      // cień: dokładny model tylko blisko, dalej uproszczony; małe rośliny z daleka cienia nie rzucają
+    if (_Cien) { if (r.inne.y < .5) return; if (d > _Blisko + ra || d > ra * _CienKrotnosc) return; l = d < _CienDokladny + ra ? 1 : 2; if (dm > r.odl.z) return; }      // cień: dokładny model tylko blisko, dalej uproszczony; małe rośliny z daleka cienia nie rzucają
     else { l = dm < r.odl.x ? 0 : dm < r.odl.y ? 1 : dm < r.odl.z ? 2 : 3; if (l < 3) [unroll] for (int i = 0; i < 6; i++) if (dot(_Plaszcz[i].xyz, s) + _Plaszcz[i].w < -ra) return; }
     if (l > 2) return; uint n; InterlockedAdd(_Licznik[t * 3 + l], 1, n); _Widac[r.ad.x * 3 + l * r.ad.y + n] = id.x;
 }
