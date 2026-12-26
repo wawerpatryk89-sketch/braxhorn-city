@@ -167,6 +167,7 @@ public static class BraxWindowsPraca
                 return c[1] + " w " + o.transform.position.ToString("F1"); }
             case "stado": { // stado <nazwa> <ile> <metry przed kamerą>; tylko w Play, do obejrzenia
                 if (!Application.isPlaying) return "najpierw graj"; var q = AssetDatabase.FindAssets(c[1] + " t:Prefab", new[] { "Assets/Zwierzeta" }).Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault(x => Path.GetFileNameWithoutExtension(x) == c[1]); if (q == null) return "nie ma prefabu " + c[1]; var ka = Camera.main.transform; var pr = Vector3.ProjectOnPlane(ka.forward, Vector3.up).normalized; var m = ka.position + pr * L(c[3]); var g = new GameObject("Stado " + c[1]); var st = g.AddComponent<Stado>(); st.wzor = AssetDatabase.LoadAssetAtPath<GameObject>(q); st.ile = (int)L(c[2]); if (!st.Grunt(m, out var gr)) gr = m; g.transform.position = gr; return "stado " + c[1] + " " + c[2] + " w " + gr.ToString("F1"); }
+            case "pracownik": return BraxNowaPostac.Pracownik();
             case "postac": return BraxNowaPostac.Wstaw(c[1]);
             case "pozy": return BraxNowaPostac.Pozy(c[1]);
             case "wstaw": return Wstaw(c[1]);

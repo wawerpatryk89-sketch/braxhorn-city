@@ -107,6 +107,19 @@ public static class BraxNowaPostac
         if (nowa) z.osoby = z.osoby.Append(os).ToArray(); EditorUtility.SetDirty(os); EditorUtility.SetDirty(z); EditorSceneManager.MarkSceneDirty(sc); AssetDatabase.SaveAssets(); if (!EditorSceneManager.SaveScene(sc)) return "scena się nie zapisała"; return o.imie + (nowa ? " (nowa osoba)" : " (zamiana)") + ": strojów " + ci.Count + ", części " + ci.Sum(c => c.GetComponentsInChildren<SkinnedMeshRenderer>(true).Length) + ", osób razem " + z.osoby.Length + ", kopia sceny " + Path.GetFileName(kopia);
     }
 
+    // ---------------- pracownik stacji: ruchy właściciela na czas czekania ----------------
+    public static string Pracownik()
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop"; string p = AssetDatabase.FindAssets("Mistrzowie_Stacja_Paliw t:Scene").Select(AssetDatabase.GUIDToAssetPath).First(q => Path.GetFileNameWithoutExtension(q) == "Mistrzowie_Stacja_Paliw"); var sc = EditorSceneManager.OpenScene(p, OpenSceneMode.Single); var st = sc.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Braxhorn.Paliwa.BraxhornStation>(true)).FirstOrDefault(); if (!st || !st.pompa || !st.obsluga) return "nie ma pracownika"; BraxWyspy.Kopia(sc);
+        foreach (var x in st.pompa.GetComponentsInChildren<BraxPracownikMM>(true)) Object.DestroyImmediate(x.gameObject); var zn = BraxWindowsZycie.Znajdz(st.pompa, false); Transform B(string n) => zn(n) ?? throw new InvalidDataException("bez kości " + n);
+        (Vector3 b, float dol, Quaternion r) Poloz() { var pr = Vector3.ProjectOnPlane(B("RightUpLeg").position - B("LeftUpLeg").position, Vector3.up).normalized; float y = Mathf.Min(B("LeftToeBase").position.y, B("RightToeBase").position.y); return (B("Hips").position, y, Quaternion.LookRotation(Vector3.Cross(pr, Vector3.up), Vector3.up)); }
+        var smr = st.pompa.GetComponentsInChildren<SkinnedMeshRenderer>(true); st.obsluga.SampleAnimation(st.pompa, 0f); var teraz = Poloz(); float ziemia = Zmierz(smr).dol; BraxWindowsZycie.PozaSkinowania(st.pompa); var t = Poloz(); var bz = Zmierz(smr);
+        var g = new GameObject("Pracownik | ruchy na czekanie"); g.transform.SetParent(st.pompa.transform, false); g.layer = st.pompa.layer; var ls = st.pompa.transform.lossyScale; g.transform.localScale = new Vector3(1f / ls.x, 1f / ls.y, 1f / ls.z); g.transform.SetPositionAndRotation(new Vector3(t.b.x, bz.dol, t.b.z), t.r); var c = g.AddComponent<BraxCialo>(); c.model = "kurier_c893938f"; c.wzrost = bz.b.size.y; string blad = c.Ustaw(zn, 0f); if (blad != null) { Object.DestroyImmediate(g); return blad; }
+        // ciało zostaje tam, gdzie stoi w klipie: przenoszę tylko układ, w którym liczą się ruchy
+        g.transform.SetPositionAndRotation(new Vector3(teraz.b.x, ziemia, teraz.b.z), teraz.r); c.posrednie[0] = Quaternion.Inverse(g.transform.rotation) * c.kosc[0].parent.rotation; st.obsluga.SampleAnimation(st.pompa, 0f); var m = g.AddComponent<BraxPracownikMM>(); m.stacja = st; m.cialo = c;
+        EditorSceneManager.MarkSceneDirty(sc); return EditorSceneManager.SaveScene(sc) ? "pracownik ma ruchy, wzrost " + bz.b.size.y.ToString("F2") + ", stoi w " + g.transform.position.ToString("F1") : "scena się nie zapisała";
+    }
+
     // ---------------- kontrola póz ----------------
     public static string Pozy(string kto)
     {

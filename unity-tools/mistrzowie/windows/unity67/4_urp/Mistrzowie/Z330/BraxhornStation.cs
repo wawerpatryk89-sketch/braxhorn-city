@@ -121,6 +121,8 @@ namespace Braxhorn.Paliwa
         }
         // Model pracownika z wężem jest zrobiony przy dystrybutorze 3. Wyspy są jednakowe co 9,30 m, a druga strona to obrót o 180 stopni wokół środka wyspy.
         Vector3 pompaP;Quaternion pompaR;bool pompaZapis;
+        /// <summary>pracownik właśnie tankuje auto (jego ruch prowadzi nagrany klip); poza tym stoi na naszych animacjach, patrz BraxPracownikMM</summary>
+        public bool Obsluguje { get { return busy && running=="fuel"; } }
         void UstawPracownika(string id)
         {
             if(!pompa || !root)return;
