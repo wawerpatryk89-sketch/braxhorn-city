@@ -1,0 +1,17 @@
+ZWIERZETA - czesc wspolna (Unity 6.7, URP, Windows)
+
+JAK WGRAC
+1. W Package Manager dodaj pakiet com.unity.cloud.gltfast (importer plikow GLB od Unity). Bez niego Unity nie czyta GLB.
+2. Skopiuj folder Assets/Zwierzeta do projektu. Folder Wspolne jest potrzebny kazdemu zwierzeciu.
+3. Prefab zwierzecia zrobi sie sam obok pliku GLB. Gdyby go nie bylo: menu Zwierzeta > Zbuduj prefaby.
+4. Wrzuc prefab na scene. Teren musi miec collider.
+
+CO TU JEST
+Zwierze.cs        przejscia miedzy animacjami, dzwieki, chodzenie po terenie, poziomy LOD
+Czworonog.cs      zachowanie slonia, tygrysa, zyrafy, hieny i zebry; kazda sztuka dostaje troche inna wielkosc
+ZwierzeWiatr.cs   wiatr na siersci i piorach; bierze kierunkowa strefe WindZone ze sceny, a bez niej pole "Wiatr" (m/s)
+Editor/ZwierzetaPrefab.cs   sklada prefab. Nie tworzy materialow ani shaderow.
+Skrypty sa dodatkiem. Sam plik GLB dziala bez nich.
+
+STEROWANIE Z INNEGO SKRYPTU
+Odznacz "Samodzielne" i wolaj metody zwierzecia, na przyklad Idz(punkt), Biegnij(punkt), Jedz(), Spij(20), Reaguj().
