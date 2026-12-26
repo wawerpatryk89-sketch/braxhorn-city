@@ -25,8 +25,38 @@ Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog. Brax i Nyxa: niczego n
 
 Zwykłych ludzi z miasta nie poprawiać (właściciel, 26.12.2026, 01:55).
 
+## Grupki na ustawki: nowi zadymiarze (postacie wymyślone, 26.12.2026)
+Dla osobnego wykonawcy. Właściciel: „muszą być bardzo dobre postacie”. To obcy ludzie, których gracz jeszcze nie zna. Stoją w grupkach w różnych częściach miasta i przychodzą na ustawki **czterech na czterech, bez sprzętu**.
+
+Każda twarz inna i całkowicie wymyślona: nie robić podobizny prawdziwej osoby ani aktora. Dorośli mężczyźni. Bez prawdziwych marek, herbów, barw klubowych i znaków politycznych. Tatuaże własne, bez znanych wzorów. Bez broni w ręku.
+
+Robić **całą grupką po kolei**, bo ustawka potrzebuje czterech naraz. Przy każdej osobie wpisz status tak samo jak wyżej.
+
+| Nr | Grupka | Ksywa | Wiek, wzrost, budowa | Twarz i włosy | Ubranie | Status |
+|---|---|---|---|---|---|---|
+| N1 | Portowi | Hak | 44 lata, 185 cm, szeroki, ciężkie ręce, brzuch | siwa krótka broda, złamany nos, zmarszczki od słońca, czapka dokerka | gruby sweter z podwiniętymi rękawami, robocze spodnie, ciężkie buty | WOLNE |
+| N2 | Portowi | Rdza | 31 lat, 178 cm, żylasty | rudy, piegi, krótkie włosy, blizna na brwi | brudna kurtka robocza, koszulka, dżinsy | WOLNE |
+| N3 | Portowi | Dźwig | 36 lat, 196 cm, ogromny | łysy, gęste brwi, mała broda | koszulka bez rękawów, spodnie z szelkami, rękawice w kieszeni | WOLNE |
+| N4 | Portowi | Młody | 22 lata, 175 cm, chudy, szybki | jasny meszek na brodzie, potargane włosy, podbite oko | bluza z kapturem pod kurtką, dżinsy, tenisówki | WOLNE |
+| N5 | Blokowi | Sztanga | 29 lat, 183 cm, bardzo umięśniony | bardzo krótkie włosy, szeroka szczęka, gruby kark | obcisła koszulka, dresowe spodnie, sportowe buty | WOLNE |
+| N6 | Blokowi | Szczur | 26 lat, 171 cm, drobny, przygarbiony | wąska twarz, ostry nos, zapadnięte policzki, rzadki wąsik | za duży dres, czapka z daszkiem, saszetka na piersi | WOLNE |
+| N7 | Blokowi | Beton | 38 lat, 188 cm, ciężki, twardy brzuch | ogolona głowa, blizna przez policzek, małe oczy | skórzana kurtka, ciemna koszulka, dżinsy | WOLNE |
+| N8 | Blokowi | Cichy | 33 lata, 180 cm, wysportowany | ciemne włosy na bok, kilkudniowy zarost, spokojne spojrzenie | czarna bluza z kapturem, czarne spodnie, owinięte dłonie | WOLNE |
+| N9 | Nocni | Złoty | 30 lat, 179 cm, smukły | zadbana broda, włosy gładko do tyłu, złoty łańcuch | rozpięta koszula, wąskie spodnie, skórzane buty | WOLNE |
+| N10 | Nocni | Goryczka | 41 lat, 182 cm, były bokser, nadwaga | spłaszczony nos, kalafiorowate uszy, siwiejące skronie | marynarka na koszulkę polo, ciemne spodnie | WOLNE |
+| N11 | Nocni | Tatuaż | 27 lat, 184 cm, umięśniony | boki ogolone, góra związana, własne wzory na szyi i rękach | koszulka na ramiączkach, bojówki, wysokie buty | WOLNE |
+| N12 | Nocni | Wąs | 35 lat, 176 cm, krępy, krótkie nogi | gęsty wąs, kręcone włosy, okrągła twarz | kolorowa kurtka z ortalionu, dżinsy, białe buty | WOLNE |
+
+Dodatkowe wymagania dla tych postaci:
+- Ta sama jakość twarzy z bliska co u Patryka i Michała: pory, zarost z pasm, osobne oczy, zęby, język, mimika ARKit i kształty mowy.
+- W ustawce widać osiem osób naraz, więc obowiązkowo trzy poziomy szczegółów na jednym szkielecie: `_LOD0` do 80 tys. trójkątów z włosami, `_LOD1` do 35 tys., `_LOD2` do 12 tys. Najwyżej 6 materiałów, tekstury twarzy i ubrania 4096, reszta 2048.
+- Druga wersja tekstury twarzy i dłoni po bójce: obtarcia, siniak, krew z nosa. Bez otwartych ran.
+- Plik FBX i GLB, bo z FBX najłatwiej podpinamy nasze animacje. Bez własnych animacji.
+- Paczki po cztery osoby: gałąź `ustawka-portowi`, `ustawka-blokowi`, `ustawka-nocni`.
+- Po pierwszej osobie (Hak) stop i pokazanie właścicielowi twarzy oraz sylwetki. Dopiero po jego zgodzie reszta.
+
 ## Wymagania dla każdej osoby
-- Podstawą jest oryginał i zdjęcia od właściciela. Twarz podobna do prawdziwej osoby.
+- Ekipa: podstawą jest oryginał i zdjęcia od właściciela, twarz podobna do prawdziwej osoby. Grupki na ustawki: twarze wymyślone.
 - Blender, sam model, **bez animacji**, poza T, szkielet Mixamo 65 kości.
 - Osobne części na jednym szkielecie: ciało, włosy, ubrania, buty. Osobne oczy, zęby, język. Kształty mimiki i mowy. Pełne dłonie z palcami.
 - Skóra z porami i naturalnym połyskiem, włosy z pasm, ubrania z grubością i szwami.

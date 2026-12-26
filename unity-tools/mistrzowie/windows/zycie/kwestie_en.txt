@@ -1,0 +1,246 @@
+# Angielskie kwestie mieszkańców: numer jak w kwestie.txt. Dubbing EN i napisy.
+93c50141|Hey there.
+802dfac8|Good morning.
+db2420ca|Oh, Brax. Good to see you.
+78bd65af|What's up.
+6516b54f|Hey, how's it going?
+f3edefb0|I saw your last fight.
+51c08600|Nice day today.
+0145ed72|I'm in a rush, talk later.
+7fc30206|What do you want?
+0a7a5b5c|Yeah, I'm listening.
+3de42ac8|Make it quick.
+74b1b7f6|I got no time for nonsense.
+17905882|Hey, you! What are you staring at?
+2a4d302d|You got a problem?
+177d14db|You lost, big bull?
+b2be8905|This is our block.
+6741c7c5|Come on then, if you're so tough.
+f5613059|Those horns getting in your way?
+fc42c5ad|Look who it is. The big star.
+55e85e6b|You gotta pay to walk through here.
+d9267a90|Scared, huh?
+3b754ca6|Everybody's brave in the ring.
+2b6bcd2a|We're about to settle this.
+7e789648|You asked for it.
+8df76367|Come on then.
+ddeb81b6|Now I'll show you.
+fea03d54|Enough talking.
+0e527853|Fine. Get out of here.
+dda7428b|I'll let it slide this time.
+c4952cbb|We'll meet again.
+2013ab77|That's all you got.
+085e27c4|Alright, alright. Enough.
+3526f831|You're strong, I'll give you that.
+e7b25155|I'm done. You win.
+5306eeb5|Didn't see that coming.
+a2eff575|What now, huh?
+562879c6|Stay down.
+59a83a74|Next time, watch who you're talking to.
+74904356|You have my word. I'm with you.
+56e7334f|Respect. From now on, we're a crew.
+090cc00f|Alright, I'm in.
+7bbe3fb3|Call me when it's going down.
+bd76c2f6|I don't know you yet.
+0a8e1a90|Let's talk tomorrow.
+da8ce94b|Show me what you got first.
+a56189c2|Maybe some other time.
+2836d3a3|I'm right behind you.
+7f28f4f4|Lead the way.
+1c6b4f3b|Where are we going?
+dc9f119c|Easy, I got your back.
+b1a5445c|Four on four. Bare hands.
+75466484|You showed up. Respect.
+66aab00c|Alright, let's go.
+04f40a17|Nobody touches a man who's down.
+c92763ee|Come on!
+7e3f864a|Bring it!
+2c1725e8|Now!
+aa1431f5|Get them!
+b9657279|Come on, let's spar.
+344d8372|Alright, show me what you got.
+e1fd7ff2|Warmed up? Then we're in.
+219c6954|For real though, no love taps.
+01050639|Not now, I'm on a break.
+ea749cd5|Come by when I'm training.
+3407bcaf|Catch me at the gym.
+e9396bc8|Good work.
+a1db0af4|You're not bad.
+41c299aa|Thanks, I needed that.
+277662b8|Same again tomorrow.
+3b4aa9ce|See you in the cage.
+3859d0fc|I'm fighting tonight. Come and watch.
+7f6b729b|I'm in the best shape of my life.
+3c8570ed|There are no weak ones in this league.
+44d9a31f|Easy now, keep it calm in here.
+dd95ab70|One at a time, please.
+13861fe7|You're not getting in tonight.
+723ecac0|Good evening, come on in.
+7645099c|Party's over. You're going home.
+23f10704|Break it up.
+f36457fb|Please stay calm.
+d9677994|Everything alright here?
+8164f49a|Have a nice day.
+a2a8ba29|Move along, nothing to see here.
+4426f13b|Stop! Police!
+3d0751f2|Don't run!
+a35909ba|Stop right there!
+dd9f5d5a|Hands where I can see them!
+e5573518|Got you. You're under arrest.
+e2a3fc32|No more running. You're coming with us.
+1715f666|We lost him.
+8b9e44cd|He's gone. Heading back.
+b43118f3|Sit here and cool off.
+eb8b1cff|You're free to go. I don't want to see you here again.
+a792ff5f|Hello, police? There's a fight here!
+e99ce0c6|Please hurry, people are fighting.
+871bc52f|I'm calling the police!
+cd9940bf|Police? There's some kind of gang fight here.
+dda20d81|Cops! Run!
+6af85a38|Let's go, they're coming!
+c7077ccf|Run, it's a patrol car!
+7dd2b2d1|Horses are fed, time to rest.
+8fbb7583|There's always work on a ranch.
+9e5a7c0c|Come and visit us at the ranch.
+5a513707|Tickets for tonight's show!
+f3948e89|Three fights a day, you don't want to miss it!
+bb3d0f44|Last seats right by the cage!
+2ac47399|The bull show is about to start!
+b6410896|Come closer, you'll see better.
+fcacce16|Look at the size of him!
+5b1066d8|I come every day and it still amazes me.
+1b776e34|Hello, how can I help you?
+25a10e4b|Come in, have a look around.
+4d53d219|I'll be right with you, sir.
+cb0d8542|Good evening, your table is ready.
+02cd4412|I recommend the fish today.
+67bf78c7|I'll bring you the menu.
+bf28ecf0|What can I get you?
+d4531dc0|The usual for you?
+ad27134c|Cheers.
+8c5f5383|Please sit down, I'll take a look.
+9fcf260e|You need some rest.
+861fcd25|Next, please.
+d7b914a5|This one has six hundred horsepower.
+87137b9f|Would you like a test drive?
+73c6bfd9|Custom paint, custom leather too.
+e0044fdc|Hands up!
+60478912|Use your legs.
+7c7f3f26|Breathe!
+20b17547|One more round.
+437ebdc4|Good, just like that.
+8202551d|The water's great.
+02b50bf5|Pass me the sunscreen.
+1d5fb983|It's burning hot today.
+7afdddc8|Who's going for a swim?
+8a2d41b4|We're staying till evening.
+8c9ae708|Mine!
+c56c8553|Nice!
+42d57d69|Pass it!
+2f0f878c|Got it!
+82ae50e6|Out!
+bce85114|Great ball!
+f0afeea4|Louder!
+e76fdbb9|I love this track.
+c9a6de13|Come and dance!
+ef587ba6|What a vibe.
+c8b53f6a|I'm completely sober.
+4374bb9d|Where did I park my car?
+53cabb51|I love you all.
+14f89a31|One more and I'm going.
+25db4cfb|Come on, come on!
+7a0e5bae|Bravo!
+b5f3c808|Finish him!
+2e17656f|More, more!
+9f7101f2|What a punch!
+47f591c0|Brax! Brax! Brax!
+a9c2d56d|What are you doing?
+c70d72a1|Leave me alone!
+14e476ac|Help!
+a4a020ab|Are you crazy?
+4e259780|Where to?
+1ffaf5c7|Hop in.
+36acf630|Here we are.
+460583eb|We'll be there fast, roads are clear today.
+c06233cf|Yes, I'm on my way.
+dc5b1088|No, I haven't eaten yet.
+b5018bd4|Okay, see you tonight.
+44cf893a|I'll call you in an hour.
+1ea3e07e|What? Are you serious?
+466f33b2|There you are, finally.
+0f45109a|I'm off to training. Coming with me?
+0b20b929|Dinner at eight, don't forget.
+f032f3b2|Take care of yourself, Brax.
+b9acd3b5|You're cooking tonight.
+d8fb2c23|You going to the fights tonight?
+f92982b6|Of course. Krov is fighting.
+d9c7dc02|That guy can't be stopped.
+20bd9771|We'll see. Brax is in shape too.
+00e73716|Have you been to the new gym yet?
+107e3a75|Yeah, yesterday. Top-class equipment.
+1fc48473|How much is a membership?
+3cab996a|It's worth it. League fighters train there.
+4b3d9ed2|Did you see that plane over the city?
+06840622|The one with the banner? I saw it.
+6ebb73f6|Somebody must really love her.
+e4efa148|I wish someone did that for me.
+168d32d9|There was trouble outside the club again last night.
+460b3de4|Who was it this time?
+c9cf55aa|Same guys as always. Security chased them off.
+d04b0a8e|Better stay away from there after midnight.
+3b0e4fff|Have you tried that restaurant by the port?
+2aa5fa1d|The Marina? The fish was amazing.
+c3c08c29|Then I'll book a table for tomorrow.
+1ec9e68a|Take the terrace, you can see the sea.
+6f51d5a4|I'm buying a new car.
+3949f733|Again? You just got a new one.
+35927b0d|But this one has six hundred horsepower.
+d8bae04f|And where will you drive it, to the beach?
+98ddc0ea|Where do you live now?
+06dba11e|In the apartment tower, tenth floor.
+080e9a9d|Must be a nice view.
+1562ddb0|Best in the city.
+65c61ab9|I lost at the casino again.
+253d5cf4|I told you, stay off the slots.
+a1de070f|I'll win it back.
+70074991|That's what they all say.
+6db81dec|How's work?
+2d7e33b5|Busy, but I can't complain.
+e9e4a3e2|Then come to the promenade tonight.
+505d380a|Okay, I'll be there at seven.
+890c8c2a|They say people fight in the woods by the station.
+fd24a601|Gang fights. Better not go there.
+aafd6375|And the police do nothing?
+6c5eb97e|By the time they get there, everyone's gone.
+3f62619b|It's so warm today.
+872a6a5b|Perfect for the beach.
+a72a50b1|The DJ's been playing since morning.
+44ab3d23|Then grab a towel and let's go.
+c8bf8754|Who do you think will win the league?
+929c23c8|My money's on Goryl.
+5e5e068a|Too slow. Vexa will outpoint him.
+058f496b|Wanna bet?
+fd6d6d83|I lost the keys to my apartment.
+d8e1371a|Again? Ask at the front desk.
+328bab86|I did, they don't have them.
+f445d4e6|Then they're at my place, I saw them on the table yesterday.
+727587ff|The bus got stuck in traffic again.
+7caf5016|Take a taxi, it's faster.
+bb19152d|Heniek drives like a madman.
+12856642|But he always gets there.
+65655d46|Did you swim today?
+bd5f2ef9|In the morning, before breakfast.
+e51711f1|Was it cold?
+691184c2|Only at first.
+a3cb303a|My daughter wants to start boxing.
+be53f8e2|Good. Sign her up with Mazur.
+34457b76|Isn't he too strict?
+c05e0ff7|Strict, but good.
+d4377e7b|You know Brax and Nyxa live together?
+41ca66eb|Everybody knows.
+31ab4f25|They make a nice couple.
+334562f4|Just nobody dares to say it to their face.
+8de4e488|Ice cream later?
+e39af958|You just had lunch.
+7cdac43e|There's always room for ice cream.
+00a1dd82|Fine, but you're paying.
