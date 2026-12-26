@@ -15,6 +15,9 @@ Najnowsze na górze. Wzór:
 - Prom P&M AURELIA stoi przy nabrzeżu wyspy: napis, wejście na pokład i trap położony skosem na pomoście obejrzane na zdjęciach (`zwyspa prom`, `zwyspa promwejscie`). Rejs i bilet jeszcze nie.
 - Zwierzęta 30–50 j. od drogi, obejrzane: żyrafy, słonie, zebry, hieny. Nowe w pilocie: `zwyspa stada` (spis) i `zwyspa stado:N` (stawia przy stadzie).
 - 22:14: właściciel powierzył Claude, konto 2, prowadzenie całego projektu; każda zmiana idzie do niego do akceptacji (232). Wysłane do akceptacji: prom i zwierzęta przy drodze.
+- 22:21–22:45: słonie (234). Przyczyny: `skala` brana w `Awake`, zanim stado przeskalowało sztukę (krok za krótki o 30 %, stopy się ślizgały); brak brył zderzeń; omijanie patrzyło 2,8 j. od środka ciała, a sam łeb wystaje dalej; `Stado.Grunt` brał czubek pnia za grunt i dawał cel w środku drzewa; czujność liczyła się od kamery albo z za małej odległości. Teraz `Zwierze.Bryla` (wymiary z siatek), `Omijanie`, `Wolne`, `Wolno`, `MiedzyCialami`, a człowiekiem zajmuje się całe stado (`Stado.Obrona`: Patrza → Zwarte → Straszy → Odchodza). Obejrzane na zdjęciach: patrzenie, uszy i trąba, odejście stada, szarża.
+- Węże i żółwie wykonawcy (235): `nowezwierze <nazwa>` pobiera GLB i wyjmuje mapy do `Tekstury`, `zwyspa gady` rozstawia 58 sztuk, `zwyspa gad:N` stawia przy sztuce. Obejrzane: boa zwija się i kąsa, pyton na drzewie, żółw w skorupie.
+- Sawanna 16–20 kl/s: `lodBias` 3,4 trzymał pełne modele zwierząt, a skórę postaci liczył procesor (`gpuSkinning: 0`). Poprawki napisane (`zwyspa skora`), jeszcze nie zmierzone.
 - Zostało: płynność na sawannie, drzwi i wsiadanie do jeepa do obejrzenia, reszta gatunków zwierząt, cienka biała kreska na północy (nie jest to żaden obiekt sceny), ślady na piasku znikają po ok. minucie.
 
 ## 26.12.2026, 18:20–20:08 (Claude, konto 2)
