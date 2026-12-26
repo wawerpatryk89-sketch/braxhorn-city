@@ -182,3 +182,6 @@ Dopisane 25.12, 20:41–20:43:
 145. **Wyspa od kolegi (wykonawca)** (26.12, 04:03): jeszcze w robocie, właściciel widział na razie zdjęcia („ładna”); na niej 8 aut, motory, łódki i trochę zwierząt (będzie więcej). Wkłada konto 2 na URP. Auta z osobną szybą, kołami i wycieraczkami (punkt 139).
 146. **Plaża: lepszy piasek i ślady stóp każdego** (26.12, 04:05): kolor zostaje; piasek ma wyglądać lepiej z bliska, odbicia nóg lepsze i zostawia je każdy (ludzie, auta), nie tylko Brax. Na mokrym głębsze, fala je zmywa.
 147. **Huragan jako najrzadsza pogoda** (26.12, 04:05): mocniejszy od wichury; razem z przewracaniem lekkich rzeczy (punkt 137).
+148. **Piasek reaguje na nogi** (26.12, 04:08; do punktu 146): suchy sypie się spod stóp i osypuje do śladu, mokry się ubija i trzyma twardy odcisk.
+149. **Filmy nagrywane w Unity** (26.12, 04:07): Timeline i kamery w prawdziwym mieście, nagranie klatka po klatce. Dawne próby w obozie wyszły źle, nie wracać do tamtej metody.
+150. **Płynność** (26.12, 04:08): właściciel widzi, że „trochę zamula” (ok. 28 klatek w edytorze). Po pogodzie: pomiar, co zabiera czas, i poprawa, z liczbami przed i po.
