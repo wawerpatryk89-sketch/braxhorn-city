@@ -3,11 +3,13 @@
 Najnowsze na górze. Wzór:
 
 ```
-## 26.12.2026, 20:16–21:15 (Claude, konto 2) — PRACUJE
-- Wyspa według zdjęć kolegi (życzenia 211–228). Obejrzane w Play: ziemia z ośmiu rodzajów, pomost z desek, bar, parking z ośmioma jeepami, sucha trawa, morze.
-- Droga z parkingu na pętlę przez dżunglę: 70 m, wysokości i maski w `wjazd.zip` (tylko na Shadow), drogowskazy krokiem `zwyspa znaki`. W ruchu jeszcze nieprzejechana.
-- Jeep: koła stoją prosto, właściciel jeszcze nie widział. Kolizja z terenem przy wodopoju była przyczyną „nie mogę wyjechać” (spód bryły podniesiony).
-- NIE DZIAŁA jeszcze: rośliny rysowane przez kartę (karta wybiera 0 sztuk, więc drzew nie widać) i odciski butów na wyspie. Szukane.
+## 26.12.2026, 20:16–21:25 (Claude, konto 2) — PRACUJE
+- Wyspa według zdjęć kolegi (życzenia 211–228). Obejrzane w Play (zdjęcia z gry, 21:19–21:20): dżungla, palmy, pomost z desek, bar, parking z ośmioma jeepami, sawanna z zebrami, morze, jezioro z wodospadem, odciski butów na piasku.
+- Rośliny rysuje karta (55 tys. sztuk). Dwie przyczyny, dla których przez godzinę nie było ich widać: `RWByteAddressBuffer` na buforze rozkazów nic nie zapisywał (teraz `RWBuffer<uint>`, skrypt sam sprawdza, która droga działa), a `RenderMeshIndirect` przesuwa wszystko o środek `worldBounds` (wierzchołek liczony od razu w świecie, `MM_SWIAT`).
+- Droga z parkingu na pętlę przez dżunglę: 70 m, jeep przejechał ją sam w próbie (`zwyspa wsiadz`, `zwyspa wjazd`). Dane w `wjazd.zip` tylko na Shadow.
+- „Kolizja i nie mogę wyjechać”: bryła auta zaczepiała o stromy teren przy wodopoju, spód podniesiony na 0,46 m.
+- Nieobejrzane w ruchu: drzwi jeepa, wsiadanie, kręcenie kół, zatrzymanie przed głęboką wodą.
+- Źle: płynność 15–24 kl/s przy lesie (przygotowane: najpierw głębia, tańsze cienie, `zwyspa gpu` do pomiaru), ciemne rośliny przy ziemi, biała kreska w oddali, brak promu.
 
 ## 26.12.2026, 18:20–20:08 (Claude, konto 2)
 - Pokaz pogody na plaży (wichura, ulewa, burza, huragan). Film wejścia na arenę puszczony i sprawdzony do końca (200 s, potem walka): Brax leżał w podłodze (szkielet `BraxCialo` zmierzony na leżąco, poprawione i zapisane w scenie), sędzia miał strój tylko na części ciała (prefaby A1 i A2 poprawione), światła filmu były ok. 70 razy za mocne.

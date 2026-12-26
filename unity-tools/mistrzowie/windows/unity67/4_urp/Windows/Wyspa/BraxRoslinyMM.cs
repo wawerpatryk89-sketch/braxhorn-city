@@ -7,7 +7,7 @@ using UnityEngine.Rendering;
 [DefaultExecutionOrder(300)]
 public sealed class BraxRoslinyMM : MonoBehaviour
 {
-    public BraxRoslinySpis spis; public float zasiegCieni = 210f; public static BraxRoslinyMM Jest { get; private set; }
+    public BraxRoslinySpis spis; public float zasiegCieni = 210f; public static float CienDokladny = 34f, CienKrotnosc = 34f; public static bool Cienie = true, Obraz = true; public static BraxRoslinyMM Jest { get; private set; }
     struct Rodz { public Vector4 odl, inne; public uint a, b, c, d; }
     sealed class Rys { public int rodzaj, poziom, sub, klucz; public Mesh siatka; public Material mat; public MaterialPropertyBlock mpb; }
     sealed class Kratka { public Bounds b; }
@@ -31,8 +31,27 @@ public sealed class BraxRoslinyMM : MonoBehaviour
         Jest = this; cs = Resources.Load<ComputeShader>("Wyspa/Rosliny"); if (!spis || spis.rodzaje == null || !cs || !SystemInfo.supportsComputeShaders) { Debug.LogWarning("BRAX_ROSLINY karta ich nie narysuje, zostają na terenie"); enabled = false; return; }
         int n = spis.sztuki.Length / 2, m = spis.rodzaje.Length; bSzt = new GraphicsBuffer(GraphicsBuffer.Target.Structured, n * 2, 16); bSzt.SetData(spis.sztuki); var r = new Rodz[m]; for (int i = 0; i < m; i++) { var q = spis.rodzaje[i]; r[i] = new Rodz { odl = q.odl, inne = new Vector4(q.srodek, 0f, 0f, 0f), a = (uint)q.pierwszy, b = (uint)q.ile }; } bRodz = new GraphicsBuffer(GraphicsBuffer.Target.Structured, m, 48); bRodz.SetData(r);
         bWid = new GraphicsBuffer(GraphicsBuffer.Target.Structured, n * 3, 4); bWidC = new GraphicsBuffer(GraphicsBuffer.Target.Structured, n * 3, 4); bLicz = new GraphicsBuffer(GraphicsBuffer.Target.Structured, m * 3, 4); bLiczC = new GraphicsBuffer(GraphicsBuffer.Target.Structured, m * 3, 4);
-        Zbierz(rys, false, bWid, out bKl, out bArg); Zbierz(rysC, true, bWidC, out bKlC, out bArgC); Kratki(); jest = new bool[m * 3]; jestC = new bool[m * 3]; kLicz = cs.FindKernel("Licz"); kRoz = cs.FindKernel("Rozkazy"); kZer = cs.FindKernel("Zeruj");
-        teren = FindAnyObjectByType<Terrain>(); if (teren) { staryZasieg = teren.treeDistance; teren.treeDistance = 0f; } Debug.Log("BRAX_ROSLINY na karcie: sztuk " + n + ", rodzajów " + m + ", rysowań najwyżej " + rys.Count + " i cieni " + rysC.Count);
+        Zbierz(rys, false, bWid, out bKl, out bArg); Zbierz(rysC, true, bWidC, out bKlC, out bArgC); Kratki(); jest = new bool[m * 3]; jestC = new bool[m * 3]; kLicz = cs.FindKernel("Licz"); kZer = cs.FindKernel("Zeruj"); Droga();
+        if (droga < 0) { enabled = false; return; } teren = FindAnyObjectByType<Terrain>(); if (teren) { staryZasieg = teren.treeDistance; teren.treeDistance = 0f; } Debug.Log("BRAX_ROSLINY na karcie: sztuk " + n + ", rodzajów " + m + ", rysowań najwyżej " + rys.Count + " i cieni " + rysC.Count);
+    }
+    // bufor rozkazów: cztery sposoby, bierze pierwszy, który na tej karcie naprawdę zapisuje liczbę sztuk (26.12: zapis bajtowy przepadał bez żadnego błędu)
+    readonly List<GraphicsBuffer.IndirectDrawIndexedArgs> dane = new List<GraphicsBuffer.IndirectDrawIndexedArgs>(), daneC = new List<GraphicsBuffer.IndirectDrawIndexedArgs>(); GraphicsBuffer bPos, bPosC; int droga = -1;
+    void Droga()
+    {
+        var I = GraphicsBuffer.Target.IndirectArguments; int sz = GraphicsBuffer.IndirectDrawIndexedArgs.size, m = spis.rodzaje.Length; string wy = ""; var jed = new uint[m * 3]; for (int i = 0; i < jed.Length; i++) jed[i] = 7; bLicz.SetData(jed);
+        for (int d = 0; d < 4; d++)
+        {
+            try
+            {
+                var cel = d == 0 ? I : d == 1 ? I | GraphicsBuffer.Target.Structured : d == 2 ? I | GraphicsBuffer.Target.Raw : I | GraphicsBuffer.Target.CopyDestination; bArg = new GraphicsBuffer(cel, dane.Count, sz); bArg.SetData(dane); bArgC = new GraphicsBuffer(cel, Mathf.Max(1, daneC.Count), sz); if (daneC.Count > 0) bArgC.SetData(daneC);
+                if (d == 3) { bPos = new GraphicsBuffer(GraphicsBuffer.Target.Structured | GraphicsBuffer.Target.CopySource, dane.Count, sz); bPos.SetData(dane); bPosC = new GraphicsBuffer(GraphicsBuffer.Target.Structured | GraphicsBuffer.Target.CopySource, Mathf.Max(1, daneC.Count), sz); if (daneC.Count > 0) bPosC.SetData(daneC); }
+                kRoz = cs.FindKernel(d == 0 ? "RozkazyT" : d == 2 ? "Rozkazy" : "RozkazyS"); cs.SetInt("_IleKluczy", dane.Count); cs.SetBuffer(kRoz, "_Licznik", bLicz); cs.SetBuffer(kRoz, "_Klucze", bKl); cs.SetBuffer(kRoz, d == 0 ? "_ArgsT" : d == 2 ? "_Args" : "_ArgsS", d == 3 ? bPos : bArg); cs.Dispatch(kRoz, (dane.Count + 63) / 64, 1, 1); if (d == 3) Graphics.CopyBuffer(bPos, bArg);
+                var od = new uint[dane.Count * 5]; bArg.GetData(od); int ok = 0; for (int i = 0; i < dane.Count; i++) if (od[i * 5 + 1] == 7 && od[i * 5] == dane[i].indexCountPerInstance) ok++; wy += d + ": " + ok + "/" + dane.Count + "  "; if (ok == dane.Count) { droga = d; break; }
+            }
+            catch (System.Exception e) { wy += d + ": " + e.Message + "  "; }
+            bArg?.Release(); bArgC?.Release(); bPos?.Release(); bPosC?.Release(); bArg = bArgC = bPos = bPosC = null;
+        }
+        Debug.Log("BRAX_ROSLINY bufor rozkazów, droga " + droga + " (" + wy + ")");
     }
     void Zbierz(List<Rys> l, bool cien, GraphicsBuffer wid, out GraphicsBuffer kl, out GraphicsBuffer ar)
     {
@@ -47,7 +66,7 @@ public sealed class BraxRoslinyMM : MonoBehaviour
                 }
             }
         }
-        kl = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.Max(1, kk.Count), 4); kl.SetData(kk); ar = new GraphicsBuffer(GraphicsBuffer.Target.IndirectArguments | GraphicsBuffer.Target.Raw, Mathf.Max(1, da.Count), GraphicsBuffer.IndirectDrawIndexedArgs.size); ar.SetData(da);
+        kl = new GraphicsBuffer(GraphicsBuffer.Target.Structured, Mathf.Max(1, kk.Count), 4); kl.SetData(kk); (cien ? daneC : dane).Clear(); (cien ? daneC : dane).AddRange(da); ar = null;
     }
     // kratki po 70 j.: procesor sprawdza tylko, czy dany rodzaj w ogóle jest w zasięgu, żeby nie zlecać pustych rysowań
     void Kratki()
@@ -62,14 +81,14 @@ public sealed class BraxRoslinyMM : MonoBehaviour
     void LateUpdate()
     {
         var k = Camera.main; if (!k) return; Otoczenie(); var o = k.transform.position; GeometryUtility.CalculateFrustumPlanes(k, pl); for (int i = 0; i < 6; i++) plv[i] = new Vector4(pl[i].normal.x, pl[i].normal.y, pl[i].normal.z, pl[i].distance); float mn = Mathf.Clamp(QualitySettings.lodBias, .6f, 1.6f), cien = Mathf.Min(zasiegCieni, QualitySettings.shadowDistance > 1f ? 260f : zasiegCieni); System.Array.Clear(jest, 0, jest.Length); System.Array.Clear(jestC, 0, jestC.Length);
-        for (int i = 0; i < kratki.Length; i++) { var q = spis.rodzaje[i]; foreach (var c in kratki[i]) { float bl = Mathf.Sqrt(c.b.SqrDistance(o)), da = bl + c.b.size.magnitude, s0 = 1.0f * mn, s1 = 1.75f * mn; if (bl > q.odl.z * s1) continue; if (q.cien && bl < cien) { if (bl < q.odl.y * s1) jestC[i * 3 + 1] = true; if (da > q.odl.y * s0) jestC[i * 3 + 2] = true; } if (!GeometryUtility.TestPlanesAABB(pl, c.b)) continue; if (bl < q.odl.x * s1) jest[i * 3] = true; if (bl < q.odl.y * s1 && da > q.odl.x * s0) jest[i * 3 + 1] = true; if (da > q.odl.y * s0) jest[i * 3 + 2] = true; } }
+        for (int i = 0; i < kratki.Length; i++) { var q = spis.rodzaje[i]; foreach (var c in kratki[i]) { float bl = Mathf.Sqrt(c.b.SqrDistance(o)), da = bl + c.b.size.magnitude, s0 = 1.0f * mn, s1 = 1.75f * mn; if (bl > q.odl.z * s1) continue; if (q.cien && bl < cien) { if (bl < CienDokladny + 25f) jestC[i * 3 + 1] = true; if (da > CienDokladny) jestC[i * 3 + 2] = true; } if (!GeometryUtility.TestPlanesAABB(pl, c.b)) continue; if (bl < q.odl.x * s1) jest[i * 3] = true; if (bl < q.odl.y * s1 && da > q.odl.x * s0) jest[i * 3 + 1] = true; if (da > q.odl.y * s0) jest[i * 3 + 2] = true; } }
         Policz(false, bWid, bLicz, bKl, bArg, rys.Count, o, mn, cien); Policz(true, bWidC, bLiczC, bKlC, bArgC, rysC.Count, o, mn, cien);
-        var caly = new Bounds(o, Vector3.one * 6000f); int a1 = 0, a2 = 0; foreach (var r in rys) if (jest[r.rodzaj * 3 + r.poziom]) { Rysuj(r, bArg, caly, ShadowCastingMode.Off); a1++; } var bC = new Bounds(o, Vector3.one * (cien * 2f)); foreach (var r in rysC) if (jestC[r.rodzaj * 3 + r.poziom]) { Rysuj(r, bArgC, bC, ShadowCastingMode.ShadowsOnly); a2++; } Rysowan = new Vector2Int(a1, a2);
+        var caly = new Bounds(o, Vector3.one * 6000f); int a1 = 0, a2 = 0; foreach (var r in rys) if (Obraz && jest[r.rodzaj * 3 + r.poziom]) { Rysuj(r, bArg, caly, ShadowCastingMode.Off); a1++; } var bC = new Bounds(o, Vector3.one * (cien * 2f)); foreach (var r in rysC) if (Cienie && jestC[r.rodzaj * 3 + r.poziom]) { Rysuj(r, bArgC, bC, ShadowCastingMode.ShadowsOnly); a2++; } Rysowan = new Vector2Int(a1, a2);
     }
     void Policz(bool cien, GraphicsBuffer wid, GraphicsBuffer lic, GraphicsBuffer kl, GraphicsBuffer ar, int ile, Vector3 o, float mn, float bl)
     {
-        int n = spis.sztuki.Length / 2, m = spis.rodzaje.Length; cs.SetInt("_Ile", n); cs.SetInt("_IleRoz", m); cs.SetInt("_IleKluczy", ile); cs.SetInt("_Cien", cien ? 1 : 0); cs.SetFloat("_Mnoz", mn); cs.SetFloat("_Blisko", bl); cs.SetVector("_Oko", o); cs.SetVectorArray("_Plaszcz", plv);
-        cs.SetBuffer(kZer, "_Licznik", lic); cs.Dispatch(kZer, (m * 3 + 63) / 64, 1, 1); cs.SetBuffer(kLicz, "_Sztuki", bSzt); cs.SetBuffer(kLicz, "_Rodzaje", bRodz); cs.SetBuffer(kLicz, "_Widac", wid); cs.SetBuffer(kLicz, "_Licznik", lic); cs.Dispatch(kLicz, (n + 63) / 64, 1, 1); cs.SetBuffer(kRoz, "_Licznik", lic); cs.SetBuffer(kRoz, "_Klucze", kl); cs.SetBuffer(kRoz, "_Args", ar); cs.Dispatch(kRoz, (ile + 63) / 64, 1, 1);
+        int n = spis.sztuki.Length / 2, m = spis.rodzaje.Length; cs.SetInt("_Ile", n); cs.SetInt("_IleRoz", m); cs.SetInt("_IleKluczy", ile); cs.SetInt("_Cien", cien ? 1 : 0); cs.SetFloat("_Mnoz", mn); cs.SetFloat("_Blisko", bl); cs.SetFloat("_CienDokladny", CienDokladny); cs.SetFloat("_CienKrotnosc", CienKrotnosc); cs.SetVector("_Oko", o); cs.SetVectorArray("_Plaszcz", plv);
+        cs.SetBuffer(kZer, "_Licznik", lic); cs.Dispatch(kZer, (m * 3 + 63) / 64, 1, 1); cs.SetBuffer(kLicz, "_Sztuki", bSzt); cs.SetBuffer(kLicz, "_Rodzaje", bRodz); cs.SetBuffer(kLicz, "_Widac", wid); cs.SetBuffer(kLicz, "_Licznik", lic); cs.Dispatch(kLicz, (n + 63) / 64, 1, 1); cs.SetBuffer(kRoz, "_Licznik", lic); cs.SetBuffer(kRoz, "_Klucze", kl); var cel = droga == 3 ? cien ? bPosC : bPos : ar; cs.SetBuffer(kRoz, droga == 0 ? "_ArgsT" : droga == 2 ? "_Args" : "_ArgsS", cel); cs.Dispatch(kRoz, (ile + 63) / 64, 1, 1); if (droga == 3) Graphics.CopyBuffer(cel, ar);
     }
     void Rysuj(Rys r, GraphicsBuffer ar, Bounds b, ShadowCastingMode c)
     {
@@ -77,7 +96,7 @@ public sealed class BraxRoslinyMM : MonoBehaviour
     }
     void OnDisable()
     {
-        if (Jest == this) Jest = null; foreach (var b in new[] { bSzt, bRodz, bWid, bWidC, bLicz, bLiczC, bKl, bKlC, bArg, bArgC }) b?.Release(); bSzt = null; foreach (var m in kopie.Values) if (m) Destroy(m); kopie.Clear(); rys.Clear(); rysC.Clear(); if (teren) teren.treeDistance = staryZasieg;
+        if (Jest == this) Jest = null; foreach (var b in new[] { bSzt, bRodz, bWid, bWidC, bLicz, bLiczC, bKl, bKlC, bArg, bArgC, bPos, bPosC }) b?.Release(); bSzt = null; foreach (var m in kopie.Values) if (m) Destroy(m); kopie.Clear(); rys.Clear(); rysC.Clear(); if (teren) teren.treeDistance = staryZasieg;
     }
 }
 #endif

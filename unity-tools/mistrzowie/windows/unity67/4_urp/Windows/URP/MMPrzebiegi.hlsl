@@ -3,7 +3,7 @@
 // Przebiegi wspólne. Przed dołączeniem: MM_FORWARD, MM_CIEN, MM_GLEBIA, MM_NORMALNE albo MM_META.
 struct MMWyj
 {
-    float4 cs : SV_POSITION; float4 uv : TEXCOORD0; float3 ws : TEXCOORD1; float3 n : TEXCOORD2; float4 t : TEXCOORD3; float4 kol : TEXCOORD4; float2 zap : TEXCOORD5;
+    precise float4 cs : SV_POSITION; float4 uv : TEXCOORD0; float3 ws : TEXCOORD1; float3 n : TEXCOORD2; float4 t : TEXCOORD3; float4 kol : TEXCOORD4; float2 zap : TEXCOORD5;
 #ifdef MM_WLASNE
     float4 wl1 : TEXCOORD9; float4 wl2 : TEXCOORD10;
 #endif

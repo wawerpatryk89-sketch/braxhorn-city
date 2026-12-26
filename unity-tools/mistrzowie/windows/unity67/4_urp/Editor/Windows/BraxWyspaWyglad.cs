@@ -133,7 +133,7 @@ public static class BraxWyspaWyglad
         else if (n.StartsWith("baobab")) { wiatr = new Vector3(.006f, .080f, .050f); odc = new Color(.90f, .96f, .80f); }
         else if (n.StartsWith("akacja")) { wiatr = new Vector3(.030f, .100f, .050f); odc = new Color(.90f, .96f, .78f); }
         else if (n.StartsWith("liany")) { wiatr = new Vector3(.120f, .060f, .035f); kula = .20f; }
-        else if (n.StartsWith("s_podszyt")) { wiatr = new Vector3(.050f, .090f, .016f); kula = 0f; przeswit = 1.4f; odc = new Color(1.55f, 1.92f, 1.0f); }
+        else if (n.StartsWith("s_podszyt")) { wiatr = new Vector3(.050f, .090f, .016f); kula = 0f; przeswit = 1.4f; odc = new Color(2.35f, 3.1f, 1.15f); }
         else if (n.StartsWith("banan") || n.StartsWith("paproc") || n.StartsWith("s_paprotka") || n.StartsWith("papirus")) { wiatr = new Vector3(.080f, .150f, .025f); kula = .20f; przeswit = .95f; odc = new Color(.86f, .92f, .76f); }
         else if (n.StartsWith("krzew")) { wiatr = new Vector3(.070f, .140f, .038f); kula = .34f; odc = new Color(.88f, .94f, .76f); }
         else if (n.StartsWith("s_suchy")) { wiatr = new Vector3(.030f, .055f, .010f); kula = .15f; przeswit = .3f; }

@@ -78,11 +78,17 @@ float MMCiecie(MMDane d)
 void MMPowierzchnia(MMDane d, inout MMPow s)
 {
     float2 uv = d.uv.xy * _MainTex_ST.xy + _MainTex_ST.zw; float4 c = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv); s.ciecie = _AlphaClip < .5 ? 1. : RKrycie(uv, c.a * _Color.a) - .5;
+    [branch] if (s.ciecie < 0.) return;      // dziura w liściu: nic więcej nie liczyć
     float3 p0 = d.wl1.xyz; float hz = BraxHasz(p0.xz * 3.17), hq = BraxHasz(p0.zx * 1.71 + 9.);
     // każda sztuka ma trochę inny odcień i jasność, jak w prawdziwym lesie
     s.albedo = c.rgb * _Color.rgb; if (_Trawa < 1.5 && (_AlphaClip > .5 || _Trawa > .5)) s.albedo *= lerp(.80, 1.14, hz) * lerp(float3(1.06, 1., .82), float3(.93, 1., 1.05), hq);
     float3 n = normalize(d.n); 
     if (_Relief > .5) { float3 nt = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv).xyz * 2. - 1.; n = MMNormalna(d, normalize(nt), uv, true); } else if (!d.przod) n = -n;
+#if defined(MM_NORMALNE)      // przebieg głębi i normalnych: liści jest wiele warstw jedna za drugą, więc bez szumów i barw
+    if (_Kula > .01) { float3 k0 = d.ws - d.wl2.xyz; n = normalize(lerp(n, normalize(k0 + float3(0., d.wl2.w * .25, 0.)), _Kula)); }
+    if (_Trawa > .5 && _Trawa < 1.5) n = normalize(lerp(n, float3(0., 1., 0.), .72));
+    s.n = n; s.gladkosc = _Trawa > .5 ? .08 : _AlphaClip > .5 ? .30 : .20; s.metal = 0.; s.zaciem = 1.; return;
+#endif
     float h = saturate((d.ws.y - p0.y) / max(_Wiatr.w * d.wl1.w, .1)); s.zaciem = 1.;
     if (_Kula > .01)
     {
