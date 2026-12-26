@@ -88,7 +88,7 @@ Dodatkowe wymagania dla tych postaci:
 ## Wymagania dla każdej osoby
 - Ekipa: podstawą jest oryginał i zdjęcia od właściciela, twarz podobna do prawdziwej osoby. Grupki na ustawki: twarze wymyślone.
 - Blender, sam model, **bez animacji**, poza T, szkielet Mixamo 65 kości.
-- **Każdy ma co najmniej dwa stroje** (właściciel, 26.12.2026, 15:14). Oba w tym samym pliku i na tym samym szkielecie, części nazwane tak, żeby jeden strój dało się włączyć, a drugi wyłączyć (wzór: Michał, `Michal_Ubranie` i `Michal_Koszulka`). Pod ubraniem tylko widoczna skóra, osobno dla każdego stroju.
+- **Każdy ma co najmniej dwa stroje** (właściciel, 26.12.2026, 15:14). Drugi strój może być **osobną, całą postacią** (tak są zrobieni Nyxa, Krov i Vexa: gra podmienia całą figurę), byle z tą samą twarzą, ciałem, wzrostem i szkieletem. Druga możliwość: oba w tym samym pliku i na tym samym szkielecie, części nazwane tak, żeby jeden strój dało się włączyć, a drugi wyłączyć (wzór: Michał, `Michal_Ubranie` i `Michal_Koszulka`). Pod ubraniem tylko widoczna skóra, osobno dla każdego stroju.
 - Osobne części na jednym szkielecie: ciało, włosy, ubrania, buty. Osobne oczy, zęby, język. Kształty mimiki i mowy. Pełne dłonie z palcami.
 - Skóra z porami i naturalnym połyskiem, włosy z pasm, ubrania z grubością i szwami.
 - Materiały PBR do Unity 6.7 URP (zasady w `AGENTS.md`), bez wypalonego światła. GLB, 1 jednostka = 1 metr.
