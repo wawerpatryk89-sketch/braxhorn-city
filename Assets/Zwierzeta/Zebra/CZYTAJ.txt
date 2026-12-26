@@ -1,0 +1,35 @@
+ZEBRA STEPOWA - Unity 6.7, URP, Windows
+Instalacja: Assets/Zwierzeta/Wspolne/CZYTAJ.txt
+
+MODEL: Zebra.glb
+1 jednostka = 1 metr. Punkt zerowy na ziemi miedzy nogami. Przod w strone osi Z. Wysokosc w lopatce okolo 1,3 m, dlugosc calosci 2,2 m.
+Zebra_LOD0 + Zebra_Oczy_LOD0: 78 982 trojkatow (100%)
+Zebra_LOD1 + Zebra_Oczy_LOD1: 39 210 trojkatow (50%)
+Zebra_LOD2 + Zebra_Oczy_LOD2: 15 870 trojkatow (20%)
+Oczy to osobne kule z polyskiem, powieki sie zamykaja. Kosci: 54, najwyzej 4 na wierzcholek.
+
+MATERIALY (standard glTF, metaliczny PBR, w pliku GLB)
+Zebra       cale cialo, tekstury 4096
+Zebra_Oko   oczy i powieki, tekstury 2048 x 1024
+Kolor (sRGB), Normalna (OpenGL, Y+), Chropowatosc, Metalicznosc (wszedzie 0), AO. Mapy siedza w pliku GLB jako PNG.
+Zwierze nie swieci, wiec mapy swiecenia nie ma. Futro jest wyrzezbione w modelu, bez przezroczystych kart, wiec nie rusza sie na wietrze.
+
+ANIMACJE (w pliku GLB, w miejscu, wszystkie zapetlone)
+Stoi 6,4 s | Rozglada_sie 6,4 s | Chodzi 1,06 s | Biegnie 0,46 s
+Je 8 s: skubie trawe i zuje | Spi 8 s: na stojaco, z odciazona tylna noga | Reaguje 3,2 s: podrywa glowe, parska, tupie
+Predkosc chodu 1,2 m/s, biegu 8,5 m/s.
+Dotkniecia ziemi w czesciach cyklu, chod: 0 / 0,22 / 0,5 / 0,72 (tylna L, przednia L, tylna P, przednia P).
+Bieg: 0 / 0,12 / 0,4 / 0,54 (tylna L, tylna P, przednia L, przednia P).
+Pysk jest w modelu zamkniety: przy jedzeniu i glosie szczeka rusza sie tylko lekko.
+
+KILKA SZTUK NARAZ
+Przeciagnij prefab tyle razy, ile trzeba. Kazda sztuka ma troche inna wielkosc ("Rozrzut Wielkosci") i zaczyna w innym momencie.
+
+DZWIEKI
+Ta paczka nie ma zadnych dzwiekow. Zwierze dziala bez nich, po prostu milczy.
+Zeby je dodac: folder Assets/Zwierzeta/Zebra/Dzwieki, pliki WAV o nazwach Zebra_<nazwa>_<numer>.wav,
+np. Zebra_Krok_1.wav, potem menu Zwierzeta > Zbuduj prefaby. Nazwy, ktorych szuka skrypt:
+Krok, Parskniecie, Skubanie, Szczek, Zucie
+
+NIESPRAWDZONE
+Paczka nie byla uruchomiona w Unity 6.7. Plik GLB przeszedl kontrole glTF Validator bez bledow, skrypty kompiluja sie z bibliotekami Unity 2021.1.
