@@ -123,7 +123,7 @@ Shader "Braxhorn/ChampionsNieboPanorama"
                     float3 ray = normalize(i.kierunek);
                     if (_MM127Slonce.w > .5) cs = dot(ray, _BraxZorza.w > .5 ? _BraxZorza.xyz : _MM127Slonce.xyz);
                     half mx = max(c.r, max(c.g, c.b)), mn = min(c.r, min(c.g, c.b));
-                    half chmura = (1 - smoothstep(.20, .40, (mx - mn) / max(mx, 1e-3))) * _SloZaChmura;
+                    half chmura = (1 - smoothstep(.20, .40, (mx - mn) / max(mx, 1e-3))) * _SloZaChmura * (_BraxZorza.w > .5 ? 0 : 1);
                     float rr = radians(_SloRozmiar);
                     half tarcza = smoothstep(cos(rr * 1.35), cos(rr), cs) * (1 - chmura);
                     float blask = (pow(saturate(cs), 48.0) * .22 + pow(saturate(cs), 700.0) * .65) * _SloPoswiata * (1 - .5 * chmura);
@@ -171,6 +171,7 @@ Shader "Braxhorn/ChampionsNieboPanorama"
                     }
                     else if (dir.y < 0) c = _MM127Slonce.w > .5 ? unity_FogColor.rgb : _MglaKolor.rgb;
                 }
+                if (_BraxZorza.w > .5) c += BraxTecza(normalize(i.kierunek), _BraxZorza.xyz) * .22 * _MM127Doba.y;      // stoi przed górami, jak prawdziwa
                 return half4(c, 1);
             }
             ENDCG

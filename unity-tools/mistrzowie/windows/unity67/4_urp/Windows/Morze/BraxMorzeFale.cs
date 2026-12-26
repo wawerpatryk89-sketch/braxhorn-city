@@ -8,7 +8,9 @@ using UnityEngine.Rendering;
 [DefaultExecutionOrder(200)]
 public sealed class BraxMorzeFale : MonoBehaviour
 {
-    const float K = 2.33f / 1.8f, DX = .125f, Glebokosc = 74f, Lad = 26f, KrokCzasu = 1f / 45f; const int Podkroki = 3, MaxX = 3584;
+    const float K = 2.33f / 1.8f, DX = .125f, Glebokosc = 74f, Lad = 26f, KrokCzasu = 1f / 60f; const int MaxX = 3584;
+    // przy dużych falach krok musi być krótszy, bo inaczej rachunek się rozsypuje i woda znika (26.12, 04:44)
+    static int Podkroki => Rozkolys > .6f ? 4 : 3;
     /// <summary>rozkołysanie morza 0..1,35. Rośnie powoli za wiatrem i jeszcze wolniej opada, jak prawdziwe morze (właściciel 26.12, 04:24: „przy normalnej pogodzie delikatne, duże tylko przy wichurze”)</summary>
     public static float Rozkolys { get; private set; } = .15f; static float szaro;
     static float Sila(float r) => Mathf.Lerp(.24f, 2.4f, Mathf.Pow(Mathf.Clamp01((r - .12f) / 1.2f), 1.35f));
@@ -16,7 +18,7 @@ public sealed class BraxMorzeFale : MonoBehaviour
     public static Vector3 Plaza { get; private set; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Boot() { var g = new GameObject("BRAXHORN fale przy plaży"); DontDestroyOnLoad(g); g.AddComponent<BraxMorzeFale>(); }
 
-    ComputeShader cs; Material mat, pyl; Mesh siatka; RenderTexture S, S1, S2, P, M, D, Dn, F, Fn, O, O2, W, Z, dno; Texture2D tPiana, tKleb, tSzum, tWir; ComputeBuffer wiatr; int nx, ny; float x0, zLad; Material zrodlo; float nast, zalegly, czas, tlo; int klatka; bool gotowe; Bounds zakres; readonly Vector4[] fale = new Vector4[32]; CommandBuffer _;
+    ComputeShader cs; Material mat; Mesh siatka; RenderTexture S, S1, S2, P, M, D, Dn, F, Fn, O, O2, W, Z, dno; Texture2D tPiana, tKleb, tSzum, tWir; ComputeBuffer wiatr; int nx, ny; float x0, zLad; Material zrodlo; float nast, zalegly, czas, tlo; int klatka; bool gotowe; Bounds zakres; readonly Vector4[] fale = new Vector4[32]; CommandBuffer _;
     int kStart, kPrym, kA, kB, kKl, kPi, kWa, kWb, kWi;
 
     void Update()
@@ -38,12 +40,11 @@ public sealed class BraxMorzeFale : MonoBehaviour
         if (!pl) return; zrodlo = pl.sharedMaterial; var b = pl.bounds; float poziom = zrodlo.GetFloat("_Poziom");
         // cała prosta plaża z kawałków, a liczone jest okno do 330 m, które idzie za graczem
         foreach (var r in czesci) if (r.sharedMaterial == zrodlo || r.sharedMaterial.GetTexture("_Brzeg") == zrodlo.GetTexture("_Brzeg")) if (r.bounds.size.z < 45f && Mathf.Abs(r.bounds.center.z - pl.bounds.center.z) < 25f) b.Encapsulate(r.bounds); xOd = b.min.x; xDo = b.max.x;
-        nx = Mathf.Min(1280, Mathf.FloorToInt(b.size.x / K / DX / 8f) * 8); ny = Mathf.CeilToInt((Glebokosc + Lad) / DX / 8f) * 8; var km = Camera.main; x0 = Okno(km ? km.transform.position.x : b.center.x); xStart = x0; suw = 0f; zLad = b.max.z + 10f * K;
+        nx = Mathf.Min(2048, Mathf.FloorToInt(b.size.x / K / DX / 8f) * 8); ny = Mathf.CeilToInt((Glebokosc + Lad) / DX / 8f) * 8; var km = Camera.main; x0 = Okno(km ? km.transform.position.x : b.center.x); xStart = x0; suw = 0f; zLad = b.max.z + 10f * K;
         kStart = cs.FindKernel("Start"); kPrym = cs.FindKernel("Prym"); kA = cs.FindKernel("KrokA"); kB = cs.FindKernel("KrokB"); kKl = cs.FindKernel("Klatka"); kPi = cs.FindKernel("Piana"); kWa = cs.FindKernel("WalecA"); kWb = cs.FindKernel("WalecB"); kWi = cs.FindKernel("Wiatr");
         S = RT(RenderTextureFormat.ARGBFloat); S1 = RT(RenderTextureFormat.ARGBFloat); S2 = RT(RenderTextureFormat.ARGBFloat); P = RT(RenderTextureFormat.ARGBFloat); M = RT(RenderTextureFormat.ARGBFloat); D = RT(RenderTextureFormat.ARGBFloat); Dn = RT(RenderTextureFormat.ARGBFloat); F = RT(RenderTextureFormat.RGFloat); Fn = RT(RenderTextureFormat.RGFloat); O = RT(RenderTextureFormat.ARGBHalf); O2 = RT(RenderTextureFormat.ARGBHalf); W = RT(RenderTextureFormat.ARGBFloat); dno = RT(RenderTextureFormat.RFloat);
         tPiana = Surowa("piana", 2048, TextureFormat.R8, 1); tKleb = Surowa("klebki", 1024, TextureFormat.R8, 1); tSzum = Surowa("szumy", 512, TextureFormat.RGBAHalf, 8); tWir = Surowa("wiry", 512, TextureFormat.RGHalf, 4); var wi = Resources.Load<TextAsset>("MorzeFale/wiatr"); wiatr = new ComputeBuffer(wi.bytes.Length / 16, 16); wiatr.SetData(wi.bytes); 
         Z = new RenderTexture(512, 512, 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear) { dimension = TextureDimension.Tex2DArray, volumeDepth = 3, enableRandomWrite = true, useMipMap = true, autoGenerateMips = false, wrapMode = TextureWrapMode.Repeat, filterMode = FilterMode.Trilinear, anisoLevel = 8 }; Z.Create();
-        var sp = Resources.Load<Shader>("MorzeFale/Pyl"); if (sp && sp.isSupported) pyl = new Material(sp) { hideFlags = HideFlags.HideAndDontSave }; else Debug.LogWarning("BRAX_MORZE brak shadera pyłu wodnego");
         mat = new Material(sh) { hideFlags = HideFlags.HideAndDontSave }; tlo = poziom; zakres = new Bounds(); zakres.SetMinMax(new Vector3(x0, poziom - 4f, zLad - ny * DX * K), new Vector3(x0 + nx * DX * K, poziom + 4f, zLad));
         Dno();
         // fale z otwartego morza: okres, kierunek wzdłuż brzegu, amplituda, faza (jak w filmie)
@@ -76,7 +77,7 @@ public sealed class BraxMorzeFale : MonoBehaviour
     void Licz(int k) => cs.Dispatch(k, (nx + 7) / 8, (ny + 7) / 8, 1);
     void Krok(float dt)
     {
-        float amp = Sila(Rozkolys), krzyz = Mathf.Lerp(.35f, 1.15f, Mathf.Clamp01(Rozkolys)); var f = (Vector4[])fale.Clone(); for (int i = 0; i < 16; i++) { if (i >= 8) f[i * 2].x *= krzyz; f[i * 2].x *= amp; f[i * 2 + 1].x += f[i * 2].z * suw; } cs.SetVectorArray("_Fal", f); cs.SetFloat("_DT", dt / Podkroki); cs.SetFloat("_Dtk", dt); cs.SetFloat("_Sztorm", Mathf.Clamp01((Rozkolys - .35f) / .55f));
+        float amp = Sila(Rozkolys), krzyz = Mathf.Lerp(.35f, 1.15f, Mathf.Clamp01(Rozkolys)); var f = (Vector4[])fale.Clone(); for (int i = 0; i < 16; i++) { if (i >= 8) f[i * 2].x *= krzyz; f[i * 2].x *= amp; f[i * 2 + 1].x += f[i * 2].z * suw; } cs.SetVectorArray("_Fal", f); cs.SetFloat("_DT", dt / Podkroki); cs.SetFloat("_Dtk", dt);
         for (int i = 0; i < Podkroki; i++)
         {
             czas += dt / Podkroki; cs.SetFloat("_Czas", czas); cs.SetTexture(kPrym, "tS", S); cs.SetTexture(kPrym, "P", P); Licz(kPrym); cs.SetTexture(kA, "tS", S); cs.SetTexture(kA, "tP", P); cs.SetTexture(kA, "S1", S1); Licz(kA); cs.SetTexture(kPrym, "tS", S1); Licz(kPrym);
@@ -103,12 +104,6 @@ public sealed class BraxMorzeFale : MonoBehaviour
         mat.SetTexture("tS", W); mat.SetTexture("tB", dno); mat.SetTexture("tM", O); mat.SetTexture("tF", F); mat.SetTexture("tD", D); mat.SetTexture("tZ", Z); mat.SetTexture("tP", tPiana); mat.SetTexture("tK", tKleb); mat.SetTexture("tN", tSzum); foreach (var n in new[] { "_SkyPanorama", "_Brzeg" }) mat.SetTexture(n, zrodlo.GetTexture(n)); foreach (var n in new[] { "_SkyRotation", "_SkyExposure" }) mat.SetFloat(n, zrodlo.GetFloat(n)); mat.SetVector("_BrzegRect", zrodlo.GetVector("_BrzegRect"));
         float a = (klatka % 144) / 144f; mat.SetFloat("WG", 1f - Mathf.Abs(2f * a - 1f)); mat.SetFloat("T", czas); mat.SetFloat("_FSuw", suw); mat.SetVector("_FRect", new Vector4(x0, zLad, nx * DX * K, ny * DX * K)); mat.SetFloat("_FPoziom", tlo); var p = k.transform.position; mat.SetVector("_FKam", p); mat.SetFloat("_FPx", 2f * Mathf.Tan(k.fieldOfView * .5f * Mathf.Deg2Rad) / k.pixelHeight);
         Graphics.DrawMesh(siatka, Matrix4x4.identity, mat, 0, null, 0, null, ShadowCastingMode.Off, true);
-        // im mocniejszy wiatr, tym więcej pyłu zrywanego z grzbietów; przy spokojnym morzu nic nie kosztuje
-        if (Rozkolys > .4f && pyl)
-        {
-            pyl.SetTexture("tS", W); pyl.SetTexture("tM", O); pyl.SetTexture("tF", F); pyl.SetTexture("tN", tSzum); pyl.SetTexture("tB", dno); pyl.SetFloat("T", czas); pyl.SetFloat("_FSuw", suw); pyl.SetFloat("_FPoziom", tlo); pyl.SetVector("_FRect", new Vector4(x0, zLad, nx * DX * K, ny * DX * K)); pyl.SetVector("_FKam", p); pyl.SetFloat("_FPx", 2f * Mathf.Tan(k.fieldOfView * .5f * Mathf.Deg2Rad) / k.pixelHeight);
-            var ob = zakres; ob.Expand(12f); Graphics.DrawProcedural(pyl, ob, MeshTopology.Triangles, 6 * (int)Mathf.Lerp(9000f, 36000f, Mathf.Clamp01(Rozkolys)), 1, null, null, ShadowCastingMode.Off, false, 0);
-        }
     }
     void OnDestroy() => Sprzataj();
     void Sprzataj()

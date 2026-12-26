@@ -140,7 +140,7 @@ public sealed class BraxChampionsNiebo : MonoBehaviour
         RenderSettings.fogDensity = gestosc + .00034f + front * .00030f + BraxPogodaMM.Deszcz * BraxPogodaMM.Deszcz * .0024f; RenderSettings.reflectionIntensity = odbicia * Mathf.Lerp(1f, .10f, noc) * (1f - .45f * front);
         BraxChampionsLatarnie.Ciemnosc = BraxNocMM.Moc > .15f ? 1f : 0f;
         Shader.SetGlobalVector(Slonce, new Vector4(kierunek.x,kierunek.y,kierunek.z,1f));
-        Shader.SetGlobalVector("_BraxNiebo", new Vector4(dzienne * (1f - .30f * front - .25f * burzowo), noc, 0f, 0f));
+        Shader.SetGlobalVector("_BraxNiebo", new Vector4(dzienne * (1f - .30f * front - .25f * burzowo), noc, BraxPogodaMM.Tecza * (1f - noc), 0f));
         Shader.SetGlobalVector(Doba, new Vector4(blask,otoczenie,zloty,noc));
         Shader.SetGlobalVector(Zorza, new Vector4(tarcza.x,tarcza.y,tarcza.z,1f));
         Shader.SetGlobalVector(Ksiezyc, new Vector4(luna.x,luna.y,luna.z,ksiezyc));

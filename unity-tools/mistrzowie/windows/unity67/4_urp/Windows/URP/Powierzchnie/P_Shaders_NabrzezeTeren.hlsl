@@ -60,12 +60,12 @@ float BraxWysSladu(float2 xz) { float2 m = SAMPLE_TEXTURE2D(_BraxSladyMapa, samp
                 sp = float2(BraxWysSladu(xz + float2(e, 0)) - BraxWysSladu(xz - float2(e, 0)), BraxWysSladu(xz + float2(0, e)) - BraxWysSladu(xz - float2(0, e))) * okno; dolek = mp.r * okno;
             }
             float piaskowo = saturate(w.r + w.g);
-            c *= lerp(1, lerp(.80, .66, w.g), dolek * piaskowo);
+            c *= lerp(1, lerp(.64, .52, w.g), dolek * piaskowo);
             fixed3 nP = Nrm(SAMPLE_TEXTURE2D(_PiasekN, sampler_PiasekN, uP));
             fixed3 nT = Nrm(SAMPLE_TEXTURE2D(_TrawaN, sampler_TrawaN, uT));
             fixed3 nS = Nrm(SAMPLE_TEXTURE2D(_SkalaN, sampler_SkalaN, uS));
             fixed3 nM = lerp(fixed3(0, 0, 1), nP, .35);           
-            o.Normal = normalize(nP * w.r + nM * w.g + nT * w.b + nS * w.a + float3(-sp * .85 * piaskowo, 0));
+            o.Normal = normalize(nP * w.r + nM * w.g + nT * w.b + nS * w.a + float3(-sp * 1.7 * piaskowo, 0));
             o.Albedo = c;
             o.Metallic = 0;
             o.Smoothness = .10 * w.r + .52 * w.g + .08 * w.b + .18 * w.a;

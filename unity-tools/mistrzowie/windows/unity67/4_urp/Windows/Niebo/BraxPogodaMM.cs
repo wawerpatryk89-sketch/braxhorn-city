@@ -9,17 +9,22 @@ using UnityEngine.Rendering;
 public sealed class BraxPogodaMM : MonoBehaviour
 {
     public const bool NaProbe = true;
+    // docelowo (właściciel 26.12, 04:41): deszczyk co parę dni gry, ulewa mniej więcej raz w tygodniu, wichura i burza rzadziej, huragan raz na kilka tygodni; losowane raz na dobę gry
+    static readonly (Stan s, float naDobe)[] NaDobe = { (Stan.Huragan, .02f), (Stan.Burza, .06f), (Stan.Wichura, .07f), (Stan.Ulewa, .14f), (Stan.Mzawka, .30f) };
     public enum Stan { Slonce, Chmury, Mzawka, Ulewa, Wichura, Burza, Huragan, Schnie }
     /// <summary>co przychodzi po chmurach, w procentach (do ustawienia z właścicielem): przejdzie bokiem, mżawka, ulewa, wichura, burza</summary>
     static readonly (Stan s, int ile)[] Czestosc = { (Stan.Slonce, 15), (Stan.Mzawka, 50), (Stan.Ulewa, 17), (Stan.Wichura, 8), (Stan.Burza, 8), (Stan.Huragan, 2) };
     Stan PoChmurach() { int x = los.Next(100); foreach (var c in Czestosc) if ((x -= c.ile) < 0) return c.s; return Stan.Mzawka; }
+    Stan NaDzis() { double x = los.NextDouble() * 2.0; foreach (var c in NaDobe) if ((x -= c.naDobe) < 0) return c.s; return Stan.Slonce; }      // front przychodzi co ok. pół doby gry, stąd razy dwa
     Stan Nastepny() => Teraz switch
     {
-        Stan.Slonce => Stan.Chmury, Stan.Chmury => PoChmurach(), Stan.Mzawka => los.Next(100) < 15 ? Stan.Ulewa : Stan.Schnie,
+        Stan.Slonce => Stan.Chmury, Stan.Chmury => NaProbe ? PoChmurach() : NaDzis(), Stan.Mzawka => los.Next(100) < 15 ? Stan.Ulewa : Stan.Schnie,
         Stan.Ulewa => los.Next(100) < 25 ? Stan.Burza : Stan.Schnie, Stan.Wichura => los.Next(100) < 25 ? Stan.Burza : Stan.Slonce, Stan.Burza => los.Next(100) < 8 ? Stan.Huragan : Stan.Schnie, Stan.Huragan => Stan.Burza, _ => Stan.Slonce,
     };
     public static Stan Teraz { get; private set; }
     public static float Zachmurzenie { get; private set; } public static float Deszcz { get; private set; } public static float Wiatr { get; private set; } public static float Mokro { get; private set; } public static float Blysk { get; private set; }
+    /// <summary>0..1: tęcza po deszczu, gdy wychodzi słońce</summary>
+    public static float Tecza { get; private set; }
     /// <summary>kamera pod dachem: deszcz słychać ciszej</summary>
     public static bool PodDachem { get; private set; }
     static BraxPogodaMM inst;
@@ -40,10 +45,10 @@ public sealed class BraxPogodaMM : MonoBehaviour
     /// <summary>próba: piorun na wprost kamery, zatrzymany na chwilę do zdjęcia</summary>
     public static void Piorun(float trzymaj) { if (!inst) return; inst.grzmotMoc = inst.piorun.Uderz(Camera.main, true); inst.blyskT = Time.time; inst.trzymaj = Time.time + trzymaj; inst.grzmotZa = inst.piorun.Odleglosc / 340f; }
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Zeruj() { inst = null; Teraz = Stan.Slonce; Zachmurzenie = .12f; Deszcz = Mokro = Blysk = 0f; Wiatr = .2f; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Zeruj() { inst = null; Teraz = Stan.Slonce; Zachmurzenie = .06f; Deszcz = Mokro = Blysk = 0f; Wiatr = .2f; }
 
     const int Kropli = 42000, Bryzgi = 12000, Mgiel = 420, DachBok = 64; const float DachKrok = .75f;
-    float koniec, trzymaj, nastBlysk, blyskT = -9f, grzmotZa = -1f, grzmotMoc; Vector2 chmury; float kat = 40f; System.Random los = new System.Random();
+    float koniec, trzymaj, pogodnie = .05f, nastPogodnie, nastBlysk, blyskT = -9f, grzmotZa = -1f, grzmotMoc; Vector2 chmury; float kat = 40f; System.Random los = new System.Random();
     Mesh krople, bryzgi, zaslona, mgielka; Material mKrople, mBryzgi, mZaslona, mMgielka; Texture2D dach; float[] wys; Vector2Int[] czyja; int kursor; AudioLowPassFilter cisza; float czasWiatru, droga, dal = 1f; Vector2 dryf; BraxPiorunMM piorun;
     AudioSource sMzawka, sUlewa, sWiatr, sLiscie, sGrzmot; readonly AudioClip[] grzmoty = new AudioClip[5]; int ostatni = -1;
     /// <summary>0..1: jak bardzo to burza (ciemniejsze niebo i ulica)</summary>
@@ -81,7 +86,7 @@ public sealed class BraxPogodaMM : MonoBehaviour
     {
         if (!BraxUstawieniaPC.Pogoda) s = Stan.Slonce;      // ustawienie gracza „Deszcz i wiatr: wyłączone”
         Teraz = s; float x = (float)los.NextDouble();
-        koniec = NaProbe ? s switch { Stan.Slonce => 240f + 90f * x, Stan.Chmury => 45f, Stan.Schnie => 60f, _ => 90f + 50f * x }
+        koniec = NaProbe ? s switch { Stan.Slonce => 240f + 90f * x, Stan.Chmury => 70f, Stan.Schnie => 60f, _ => 90f + 50f * x }
             : s switch { Stan.Slonce => 2400f + 3600f * x, Stan.Chmury => 180f, Stan.Mzawka => 240f + 360f * x, Stan.Schnie => 180f, _ => 200f + 240f * x };
         if (s == Stan.Chmury) kat += 40f * (x - .5f); if (s == Stan.Burza || s == Stan.Huragan) nastBlysk = 4f + 6f * x; Debug.Log("BRAX_POGODA " + s + " na " + koniec.ToString("0") + " s");
     }
@@ -92,11 +97,14 @@ public sealed class BraxPogodaMM : MonoBehaviour
         if (Input.GetKeyDown(KeyCode.F9)) { float z = BraxChampionsNiebo.Zegar; float[] pory = { 300f, 1800f, 3380f, 3680f, 4200f }; float b = pory[0]; foreach (var p in pory) if (p > z + 5f) { b = p; break; } BraxChampionsNiebo.UstawZegar = b; }
         var g = BraxChampionsGry.Gracz; float dt = g && g.Wstrzymany ? 0f : Time.deltaTime;
         koniec -= dt; if (koniec <= 0f) Wejdz(Nastepny());
-        float cz = Teraz switch { Stan.Slonce => .12f, Stan.Chmury => .72f, Stan.Mzawka => .84f, Stan.Ulewa => .97f, Stan.Wichura => .78f, Stan.Burza => 1f, Stan.Huragan => 1f, _ => .42f },
+        // słońce nie jest zawsze takie samo: raz bezchmurnie, raz kilka białych obłoków, raz więcej; przed deszczem chmury zbierają się powoli (właściciel 26.12, 04:38)
+        if (Teraz == Stan.Slonce && (nastPogodnie -= dt) <= 0f) { nastPogodnie = 60f + 80f * (float)los.NextDouble(); double q = los.NextDouble(); pogodnie = q < .35 ? .0f : q < .75 ? .06f + .08f * (float)los.NextDouble() : .16f + .14f * (float)los.NextDouble(); }
+        float cz = Teraz switch { Stan.Slonce => pogodnie, Stan.Chmury => .74f, Stan.Mzawka => .84f, Stan.Ulewa => .97f, Stan.Wichura => .78f, Stan.Burza => 1f, Stan.Huragan => 1f, _ => .42f },
             cd = Teraz switch { Stan.Mzawka => .26f, Stan.Ulewa => 1f, Stan.Burza => .9f, Stan.Huragan => 1f, _ => 0f }, cw = Teraz switch { Stan.Slonce => .18f, Stan.Chmury => .40f, Stan.Mzawka => .28f, Stan.Ulewa => .52f, Stan.Wichura => .95f, Stan.Burza => .9f, Stan.Huragan => 1.35f, _ => .3f };
-        Zachmurzenie = Mathf.MoveTowards(Zachmurzenie, cz, dt / 32f); Deszcz = Mathf.MoveTowards(Deszcz, Zachmurzenie > .7f ? cd : 0f, dt / 14f); Mokro = Mathf.MoveTowards(Mokro, Deszcz > .05f ? 1f : 0f, dt / (Deszcz > .05f ? 28f : 110f));
+        Zachmurzenie = Mathf.MoveTowards(Zachmurzenie, cz, dt / (Teraz == Stan.Slonce ? 90f : Teraz == Stan.Chmury ? 80f : 32f)); Deszcz = Mathf.MoveTowards(Deszcz, Zachmurzenie > .7f ? cd : 0f, dt / 14f); Mokro = Mathf.MoveTowards(Mokro, Deszcz > .05f ? 1f : 0f, dt / (Deszcz > .05f ? 28f : 110f));
         float poryw = Teraz == Stan.Burza || Teraz == Stan.Wichura || Teraz == Stan.Huragan ? .25f * Mathf.Sin(Time.time * .7f) * Mathf.Sin(Time.time * .23f + 1f) + .12f * Mathf.Sin(Time.time * 1.9f) : 0f; Wiatr = Mathf.MoveTowards(Wiatr, Mathf.Clamp(cw + poryw, 0f, 1.6f), dt * .25f);
         var kier = new Vector2(Mathf.Sin(kat * Mathf.Deg2Rad), Mathf.Cos(kat * Mathf.Deg2Rad)); chmury += kier * dt * Mathf.Lerp(6f, 34f, Wiatr); Burzowo = Mathf.MoveTowards(Burzowo, Teraz == Stan.Burza || Teraz == Stan.Huragan ? 1f : 0f, dt / 20f);
+        Tecza = Mathf.MoveTowards(Tecza, Mokro > .35f && Zachmurzenie < .72f && Deszcz < .25f && Teraz != Stan.Wichura ? 1f : 0f, dt / 14f);
         // sumowane w czasie, nigdy „czas × siła”: dzięki temu podmuch zmienia tempo, a nie przestawia liści i kropel w inne miejsce (stąd było szarpanie drzew, 26.12, 03:21)
         czasWiatru += dt * (.6f + 1.0f * Wiatr); droga += dt * Mathf.LerpUnclamped(2f, 13f, Wiatr); dryf += kier * (dt * Mathf.LerpUnclamped(.3f, 6.5f, Wiatr * Wiatr)); if (czasWiatru > 7200f) czasWiatru -= 7200f;
         // błyskawica: dwa–trzy szybkie mignięcia, grzmot przychodzi po czasie zależnym od odległości

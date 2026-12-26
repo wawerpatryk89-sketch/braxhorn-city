@@ -192,3 +192,9 @@ Dopisane 25.12, 20:41–20:43:
 155. **Flaga ratownika** (26.12, 04:34): zielona, żółta albo czerwona zależnie od fal i pogody (`BraxFlagaMM`). Przy czerwonej ludzie mają wychodzić z wody (do zrobienia z NPC).
 156. **Budynki z daleka** (26.12, 04:34): „źle się rysują”, są za ostre i za nasycone na tle gór. Dodana mgiełka powietrza; przy przeglądzie budynków sprawdzić też wersje dalekie.
 157. **Parasole na plaży** są kanciaste (ośmiokąt), do wymiany na okrągłe z materiału z fałdami. Przy poprawianiu plaży.
+158. **Częstość pogody w dniach gry** (26.12, 04:41): deszczyk co parę dni, ulewa mniej więcej raz w tygodniu, wichura i burza rzadziej, „nie przesadzać”. Tabela `NaDobe` w `BraxPogodaMM.cs`; na czas prób front przychodzi częściej (`NaProbe = true`), przed ostatnim buildem zmienić na `false`.
+159. **Ładna pogoda** (26.12, 04:38): czyste niebieskie niebo i słońce, pojedyncze białe chmurki, które płyną i powoli się zbierają, potem mżawka, „jak w normalnym życiu”.
+160. **Tęcza po deszczu i księżyc w nocy** (26.12, 04:41): tęcza tylko gdy po deszczu wychodzi słońce i stoi niżej niż 41°.
+161. **Autorzy gry** (26.12, 04:42): „Główni autorzy: Patryk, Monika, Claude, GPT”. Ekran „Autorzy” na starcie i napisy na końcu gry.
+162. **Piana i pył z 04:43 ODRZUCONE** (26.12, 04:43–04:49): „przegięcie z tymi falami”, „realizm uciekł”, „takie kwadraty”, na końcu woda zniknęła. Wrócone morze z 04:27 (`d6770da`). Krok liczenia fal zostaje 1/60 s, przy dużych falach cztery podkroki, zepsuta komórka wraca do spokojnego poziomu. Więcej miękkiej piany (154) dokładać małymi krokami i najpierw obejrzeć samemu.
+163. **Właściciel patrzy na telewizor i nie wie, co jest pokazywane** (26.12, 04:43): przed każdym pokazem napisać, gdzie patrzeć i na co. Kamerę ustawia Claude.

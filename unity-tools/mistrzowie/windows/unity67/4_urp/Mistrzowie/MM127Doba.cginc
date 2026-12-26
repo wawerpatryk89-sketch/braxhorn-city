@@ -20,6 +20,7 @@ inline half3 MM127Niebo(half3 piksel, float3 promien)
     chmury = lerp(chmury, min(chmury,1.0) * half3(.046,.069,.144), _MM127Doba.w);
     if (_BraxZorza.w > .5)
     {
+        piksel = BraxCzysteNiebo(normalize(promien), slonce);      // niebo liczone, nie ze zdjęcia: zdjęcie miało wklejone szare chmury, które nigdy nie znikały
         // komputer: prawdziwa noc zamiast przyciemnionego zdjęcia dnia, płynące chmury, niebo burzowe
         chmury = piksel * lerp(half3(.40,.49,.74),half3(1,1,1),smoothstep(.44,1.0,_MM127Doba.y));
         chmury = lerp(chmury, half3(.42,.46,.52) * _MM127Doba.y, saturate(_BraxPogoda.x * 1.25 - .2) * .85) * (1 - .52 * zorza) + half3(.80,.225,.053) * zorza * (1 - .7 * _BraxPogoda.x);
