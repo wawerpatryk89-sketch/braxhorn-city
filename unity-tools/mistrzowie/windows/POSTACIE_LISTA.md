@@ -11,7 +11,7 @@ Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dop
 ## Ekipa właściciela (najpierw)
 | Nr | Osoba | Pliki w wydaniu „Postacie” (nie zmieniać, nie kasować) | Status | Kto, kiedy | Plik gotowy |
 |---|---|---|---|---|---|
-| 1 | Patryk | `Patryk_oryginal_13-11.zip`, `Patryk.zip` | W ROBOCIE | pierwszy czat od postaci | |
+| 1 | Patryk (właściciel, sam dał swoje zdjęcia) | `Patryk_oryginal_13-11.zip`, `Patryk.zip` | W ROBOCIE | pierwszy czat od postaci | |
 | 2 | Kamil | `kamil2.zip` | WOLNE | | |
 | 3 | Gitara | `gitara.zip` | WOLNE | | |
 | 4 | Monika | `Monika.zip` | WOLNE | | |
