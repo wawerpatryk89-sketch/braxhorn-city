@@ -13,4 +13,24 @@ SZKIELET, ANIMACJE, OCZY, SKRYPTY
 Zrobione od zera na to zlecenie (Claude, 26.12.2026).
 
 DZWIEKI
-Brak. Ta paczka nie zawiera dzwiekow.
+Tygrys_Ryk_1
+    Tiger Roar (zoo w Louisville), lauramellis
+    CC0, https://freesound.org/s/263115/
+Tygrys_Ryk_2
+    Elephants and Tigers, craigsmith
+    CC0, https://freesound.org/s/437977/
+Tygrys_Ryk_3
+    Tiger roar female, eZZin
+    CC0, https://freesound.org/s/811790/
+Tygrys_Syk, Warczenie, Pomruk
+    Tiger Hiss and Growl, craigsmith
+    CC0, https://freesound.org/s/437978/
+Tygrys_Kes, Zucie
+    nagrania jedzenia jablka, obnizone: 723609 Rookster, 798675 compoargentino, 584290 AntumDeluge
+    CC0, https://freesound.org/
+Tygrys_Krok_1-6
+    Thick Sand Movements (obnizone), IENBA
+    CC0, https://freesound.org/s/851733/
+
+CC0: bez oplat i bez podpisywania. https://creativecommons.org/publicdomain/zero/1.0/
+Wszystkie nagrania sa pociete, oczyszczone i sciszone.

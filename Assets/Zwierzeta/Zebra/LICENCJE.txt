@@ -13,4 +13,21 @@ SZKIELET, ANIMACJE, OCZY, SKRYPTY
 Zrobione od zera na to zlecenie (Claude, 26.12.2026).
 
 DZWIEKI
-Brak. Ta paczka nie zawiera dzwiekow.
+Zebra_Szczek_1-3
+    Grant's Zebra Braying, TheKingOfGeeks360
+    CC0, https://freesound.org/s/850661/
+Zebra_Parskniecie_1-4
+    Four Horse Snorts (kon, wolnego nagrania zebry nie bylo), craigsmith
+    CC0, https://freesound.org/s/437111/
+Zebra_Skubanie_1-5
+    Horse Eating (kon na trawie), gibarroule
+    CC0, https://freesound.org/s/365138/
+Zebra_Zucie_1-4
+    Horse chewing cud (kon), gsparrysound
+    CC0, https://freesound.org/s/752136/
+Zebra_Krok_1-8
+    Paso Fino Horse (kopyta na ziemi), AlecCorday
+    CC0, https://freesound.org/s/173159/
+
+CC0: bez oplat i bez podpisywania. https://creativecommons.org/publicdomain/zero/1.0/
+Wszystkie nagrania sa pociete, oczyszczone i sciszone.

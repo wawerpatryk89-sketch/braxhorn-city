@@ -1,6 +1,6 @@
 # Miasto Mistrzów: zwierzęta na wyspę
 
-**15 sztuk: papuga ara, małpa, słoń, tygrys, żyrafa, hiena, zebra, krokodyl, żółw morski, żółw olbrzymi, trzy węże (boa, zielony pyton nadrzewny, wąż koralowy), rekin, krab.** Unity 6.7, URP, Windows. Dźwięki mają na razie ara, krokodyl, oba żółwie, węże, rekin i krab, reszta działa bez nich.
+**15 sztuk: papuga ara, małpa, słoń, tygrys, żyrafa, hiena, zebra, krokodyl, żółw morski, żółw olbrzymi, trzy węże (boa, zielony pyton nadrzewny, wąż koralowy), rekin, krab.** Unity 6.7, URP, Windows. Wszystkie mają głos i odgłosy ruchu.
 
 ## Jak wgrać
 1. W Package Manager dodaj `com.unity.cloud.gltfast`. Bez tego Unity nie otworzy plików GLB.
@@ -44,6 +44,8 @@ Węże pełzają po ziemi i same wchodzą na drzewa: owijają się dookoła pnia
 Rekin pływa sam. Na prefabie wpisz „Poziom Wody”, a do pola „Ugryzienie” podepnij odbieranie życia. Krąży wokół gracza z płetwą nad wodą, atakuje, a czasem wyskakuje z wody.
 
 Krab chodzi bokiem, a przed graczem ucieka albo zakopuje się w piasku. Na plażę można dać 10–20 sztuk.
+
+Kilka nagrań wymaga podania autora. Gotowy tekst do napisów końcowych jest w `Assets/Zwierzeta/PODPISY.txt`.
 
 Szczegóły są w `CZYTAJ.txt`, a pochodzenie modeli w `LICENCJE.txt` w folderze każdego zwierzęcia. Ara, krokodyl, oba żółwie, węże, rekin i krab są zrobione od zera. Przed sprzedażą gry trzeba sprawdzić plan Tripo i Meshy, na którym powstała pozostała szóstka.
 

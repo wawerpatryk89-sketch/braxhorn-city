@@ -25,11 +25,9 @@ Pysk jest w modelu zamkniety: przy jedzeniu i glosie szczeka rusza sie tylko lek
 KILKA SZTUK NARAZ
 Przeciagnij prefab tyle razy, ile trzeba. Kazda sztuka ma troche inna wielkosc ("Rozrzut Wielkosci") i zaczyna w innym momencie.
 
-DZWIEKI
-Ta paczka nie ma zadnych dzwiekow. Zwierze dziala bez nich, po prostu milczy.
-Zeby je dodac: folder Assets/Zwierzeta/Zebra/Dzwieki, pliki WAV o nazwach Zebra_<nazwa>_<numer>.wav,
-np. Zebra_Krok_1.wav, potem menu Zwierzeta > Zbuduj prefaby. Nazwy, ktorych szuka skrypt:
-Krok, Parskniecie, Skubanie, Szczek, Zucie
+DZWIEKI (WAV 48 kHz, mono, prawdziwe nagrania, sciszone)
+Szczek 1-3 (glos zebry) | Parskniecie 1-4 | Skubanie 1-5 | Zucie 1-4 | Krok 1-8
+Glosnosci sa na prefabie w Zebra.cs.
 
 NIESPRAWDZONE
 Paczka nie byla uruchomiona w Unity 6.7. Plik GLB przeszedl kontrole glTF Validator bez bledow, skrypty kompiluja sie z bibliotekami Unity 2021.1.

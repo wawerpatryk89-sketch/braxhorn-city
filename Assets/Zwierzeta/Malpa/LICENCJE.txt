@@ -13,6 +13,21 @@ SZKIELET, ANIMACJE, OCZY, OWOC, SKRYPTY
 Zrobione od zera na to zlecenie (Claude, 26.12.2026).
 
 DZWIEKI
-Brak. Ta paczka nie zawiera dzwiekow.
+Prawdziwe nagrania, wszystkie na licencji Creative Commons 0 (CC0 1.0): mozna ich uzyc w platnej grze bez oplat i bez podpisywania autora.
+Pociete, wyciszone i oczyszczone na potrzeby gry.
+
+Plik                     Nagranie                                            Autor            Adres
+Malpa_Cwierkanie_1-3     kapucynka bialolica, Cahuita, Kostaryka             caseyhh          https://www.inaturalist.org/observations/407671752
+Malpa_Zew_1-4            kapucynka czarna, Rio de Janeiro                    Paula Romano     https://www.inaturalist.org/observations/144102735
+Malpa_Ostrzezenie_1-7    kapucynka czarna, Rio de Janeiro                    Paula Romano     https://www.inaturalist.org/observations/144102739
+Malpa_Szczebiot_1-3      kapucynka czarna, Rio de Janeiro                    Paula Romano     https://www.inaturalist.org/observations/143812698
+Malpa_Kes_1-4            Apple Crunching (jablko)                            Rookster         https://freesound.org/s/723609/
+Malpa_Zucie_1-4          Comiendo manzana (jablko)                           compoargentino   https://freesound.org/s/798675/
+Malpa_Zucie_5-6          Apple Bite (jablko)                                 AntumDeluge      https://freesound.org/s/584290/
+Malpa_Krok_1-8           ceramic_01a_barefeet_walk (bose stopy)              sturmankin       https://freesound.org/s/272086/
+Malpa_Krok_piasek_1-6    Thick Sand Movements                                IENBA            https://freesound.org/s/851733/
+
+Kapucynka czarna (Sapajus nigritus) to bliska krewna. Czystych nagran CC0 samej bialolicej bylo za malo.
+Tekst licencji: https://creativecommons.org/publicdomain/zero/1.0/
 
 Uzyte programy (nie wchodza w sklad paczki): Python, NumPy, SciPy, OpenCV, Blender 5.3 (podglad), three.js, glTF Validator, FFmpeg.

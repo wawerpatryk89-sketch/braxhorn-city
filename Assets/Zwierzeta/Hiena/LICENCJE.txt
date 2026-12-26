@@ -13,4 +13,32 @@ SZKIELET, ANIMACJE, OCZY, SKRYPTY
 Zrobione od zera na to zlecenie (Claude, 26.12.2026).
 
 DZWIEKI
-Brak. Ta paczka nie zawiera dzwiekow.
+Hiena_Lup_1-4
+    Crocuta crocuta, Zimbabwe, i_c_riddell
+    CC BY 4.0, https://www.inaturalist.org/observations/414855903
+Hiena_Lup_5-6
+    Crocuta crocuta, Tanzania, Valentin Moser
+    CC BY 4.0, https://www.inaturalist.org/observations/8825724
+Hiena_Jek_1-2
+    Crocuta crocuta, Zimbabwe, i_c_riddell
+    CC BY 4.0, https://www.inaturalist.org/observations/414855897
+Hiena_Jek_3-4
+    Crocuta crocuta, Zimbabwe, i_c_riddell
+    CC BY 4.0, https://www.inaturalist.org/observations/414854816
+Hiena_Warczenie_1-2
+    Crocuta crocuta, Zambia, Michael Bakker Paiva
+    CC BY 4.0, https://www.inaturalist.org/observations/191742990
+Hiena_Chichot_1-3
+    Lion and hyena fighting, craigsmith
+    CC0, https://freesound.org/s/675451/
+Hiena_Kes, Zucie
+    nagrania jedzenia jablka, obnizone: 723609 Rookster, 798675 compoargentino, 584290 AntumDeluge
+    CC0, https://freesound.org/
+Hiena_Krok_1-6
+    Thick Sand Movements (obnizone), IENBA
+    CC0, https://freesound.org/s/851733/
+
+CC0: bez oplat i bez podpisywania. https://creativecommons.org/publicdomain/zero/1.0/
+CC BY 4.0: wolno uzyc w platnej grze, trzeba podac autora. https://creativecommons.org/licenses/by/4.0/
+Tekst do napisow w grze: "Hiena cetkowana, odglosy: Michael Bakker Paiva, Valentin Moser, i_c_riddell, CC BY 4.0, przyciete i sciszone"
+Wszystkie nagrania sa pociete, oczyszczone i sciszone.

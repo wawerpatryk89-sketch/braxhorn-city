@@ -13,4 +13,20 @@ SZKIELET, ANIMACJE, OCZY, SKRYPTY
 Zrobione od zera na to zlecenie (Claude, 26.12.2026).
 
 DZWIEKI
-Brak. Ta paczka nie zawiera dzwiekow.
+Zyrafa_Liscie_1-4
+    Girafe-En train de manger (zyrafa jedzaca w Tanzanii), roubignolle
+    CC BY 4.0, https://freesound.org/s/35143/
+Zyrafa_Parskniecie_1-3
+    Four Horse Snorts (kon obnizony, wolnego nagrania zyrafy nie bylo), craigsmith
+    CC0, https://freesound.org/s/437111/
+Zyrafa_Zucie_1-4
+    Horse chewing cud (kon, obnizony), gsparrysound
+    CC0, https://freesound.org/s/752136/
+Zyrafa_Krok_1-8
+    Paso Fino Horse (kopyta, obnizone), AlecCorday
+    CC0, https://freesound.org/s/173159/
+
+CC0: bez oplat i bez podpisywania. https://creativecommons.org/publicdomain/zero/1.0/
+CC BY 4.0: wolno uzyc w platnej grze, trzeba podac autora. https://creativecommons.org/licenses/by/4.0/
+Tekst do napisow w grze: "Zyrafa, odglosy: roubignolle, CC BY 4.0, przyciete i sciszone"
+Wszystkie nagrania sa pociete, oczyszczone i sciszone.

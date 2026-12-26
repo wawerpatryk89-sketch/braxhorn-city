@@ -13,4 +13,24 @@ SZKIELET, ANIMACJE, OCZY, SKRYPTY
 Zrobione od zera na to zlecenie (Claude, 26.12.2026).
 
 DZWIEKI
-Brak. Ta paczka nie zawiera dzwiekow.
+Slon_Trabienie_1-2
+    Elephants and Tigers, craigsmith
+    CC0, https://freesound.org/s/437977/
+Slon_Trabienie_3, Pomruk_1, Parskniecie
+    Elephant sound (slon w zoo), ikbenraar
+    CC0, https://freesound.org/s/819668/
+Slon_Pomruk_2
+    Night in the Serengeti with elephant rumble, zachrau
+    CC0, https://freesound.org/s/818986/
+Slon_Trawa_1-3
+    Horse Eating (kon na trawie, obnizony), gibarroule
+    CC0, https://freesound.org/s/365138/
+Slon_Zucie_1-4
+    Horse chewing cud (kon, obnizony), gsparrysound
+    CC0, https://freesound.org/s/752136/
+Slon_Krok_1-6
+    Thick Sand Movements (obnizone), IENBA
+    CC0, https://freesound.org/s/851733/
+
+CC0: bez oplat i bez podpisywania. https://creativecommons.org/publicdomain/zero/1.0/
+Wszystkie nagrania sa pociete, oczyszczone i sciszone.
