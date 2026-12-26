@@ -244,3 +244,5 @@ Dopisane 25.12, 20:41–20:43:
 203. **Zwierzę może zranić Braxa**: `BraxZdrowieMM.cs`, to samo zdrowie co w bójce; przy zerze pada i budzi się w szpitalu cztery godziny później. Ciosami można odpędzić hieny, tygrysa po kilku trafieniach; słonia nie wolno zaczepiać.
 204. **Zakaz pracy nad dwiema postaciami naraz i ruszania zawodników ligi** (26.12, 16:12). Znajomi właściciela 1 do 1; zwykli przechodnie na później, nie muszą być do nikogo podobni, mają tylko wyglądać jak najlepiej. Szczegóły: `POSTACIE_LISTA.md`.
 205. **Kolega od zwierząt robi już tylko łatwe, bez futra** (26.12, 16:05; na futrzaki nie ma kredytów): węże, iguana, waran, krab, flaming, pelikan. Zachowania dla nich są już wpisane w `Charakter.cs` (nazwy klas: `Pyton`, `Zmija`, `Iguana`, `Waran`, `Flaming`, `Pelikan`).
+206. **Imię wykrzyczane przeciągle** (26.12, 19:00): zapowiadający woła „BRAAAAAXXX!!!” jak w UFC, samogłoska ok. 3 s, głos idzie w górę, „x” też długie. Tak samo rywale. Próba z tymczasowego głosu odrzucona i usunięta (19:03), nagrywa kolega od głosów.
+207. **Film przed walką najpierw sprawdza Claude, dopiero potem pokaz** (26.12, 18:36, „żeby nie było lipy”).

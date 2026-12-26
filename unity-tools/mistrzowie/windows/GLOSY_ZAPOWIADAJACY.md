@@ -4,6 +4,8 @@
 
 Zasady plików, praw i oddania są w `GLOSY_LISTA.md`. Nazwa głosu: `zap`, na przykład `zap_wstep1.wav` i `zap_wstep1_en.wav`. Jeden człowiek w obu językach.
 
+**Najważniejsze (właściciel, 26.12, 19:00): imiona (`…_ksywa`) wykrzyczane przeciągle jak w UFC.** „BRAAAAAXXX!!!”: samogłoska około 3 sekund, głos rośnie, lekka chrypa, na końcu długie „xxx”. Tak samo NYYYXA, KROOOV, VEEEXA, DAAANNY, NIIINA i reszta. Bez śpiewania i bez efektów, sam czysty mikrofon. **Głos niski, twardy, męski: próba z wysokim, podniesionym głosem została od razu odrzucona (19:03).** Ma krzyczeć siłą, a nie wysokością.
+
 ## Jak ma brzmieć
 Zapowiadający jak na wielkiej gali w klatce (właściciel, 15:40: „twardy głos, charakterny, głośno przy tym mikrofonie”): niski, twardy męski głos z charakterem i chrypą, 40–55 lat, pełna moc od pierwszego słowa. Stoi blisko mikrofonu i niesie głosem całą halę. Buduje napięcie pauzami, a ksywę zawodnika **wykrzykuje i przeciąga**. Żadnego radiowego, grzecznego czytania. Nie naśladować głosu prawdziwego zapowiadającego, to ma być nasz własny człowiek. Nagranie suche, bez pogłosu i tłumu, bo halę dodaje gra. Kawałki będą sklejane w jedno zdanie, więc wszystkie w tym samym tempie, głośności i odległości od mikrofonu.
 

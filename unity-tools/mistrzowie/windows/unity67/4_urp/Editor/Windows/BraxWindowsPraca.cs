@@ -176,6 +176,7 @@ public static class BraxWindowsPraca
             case "wejscie": return !Application.isPlaying ? "najpierw graj" : !BraxWejscieMM.Jest ? "brak BraxWejscieMM" : BraxWejscieMM.Jest.Proba(c.Length > 1 ? c[1] : "krov");
             case "nagraj": BraxNagranieMM.Zrzut = () => ScreenCapture.CaptureScreenshotAsTexture(); return c.Length > 1 && c[1] == "stop" ? BraxNagranieMM.Koniec() : BraxNagranieMM.Zacznij(Path.Combine(Kat, new string(c[1].Where(q => char.IsLetterOrDigit(q) || q == '_' || q == '-').ToArray()) + ".mp4"), c.Length > 3 ? (int)L(c[3]) : 720, 30, c.Length > 2 ? L(c[2]) : 60f);
             case "bramka": return BraxBramka.Wytnij();
+            case "sprawdz": return c.Length > 1 && c[1] == "sedzia" ? BraxProba.Sedzia() : c.Length > 1 && c[1] == "napraw" ? BraxProba.Napraw() : BraxProba.Brax();
             case "trybuny": return BraxTrybuny.Zapiecz(c.Length > 1 ? (int)L(c[1]) : 12);
             case "nowezwierze": return NoweZwierze(c[1]);
             case "pracownik": return BraxNowaPostac.Pracownik();
