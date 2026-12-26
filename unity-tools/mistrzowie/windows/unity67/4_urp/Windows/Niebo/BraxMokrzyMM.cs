@@ -106,6 +106,8 @@ public sealed class BraxMokrzyMM : MonoBehaviour
     }
     static BraxMokrzyMM jest;
     /// <summary>jedna kropla (0), mgiełka (2) albo kłaczek piany (4) z innego miejsca gry, na przykład z myjni</summary>
+    /// <summary>gracz oblany wodą z bliska (słoń, wąż strażacki): od razu cały mokry, potem schnie jak po deszczu</summary>
+    public static void Oblej() { if (jest) foreach (var o in jest.osoby.Values) if (o.gracz) o.mokro = 1f; }
     public static void Struga(Vector3 p, Vector3 pr, float zycie, float wiel, byte rodzaj) { if (jest) jest.Dodaj(p, pr, zycie, wiel, rodzaj); }
     void Dodaj(Vector3 p, Vector3 pr, float zycie, float wiel, byte rodzaj) { kr[nastKr] = new Kropla { p = p, v = pr, zycie = zycie, dl = zycie, wiel = wiel, rodzaj = rodzaj }; nastKr = (nastKr + 1) % Max; if (ileKr < Max) ileKr++; }
     void Lot(float dt)

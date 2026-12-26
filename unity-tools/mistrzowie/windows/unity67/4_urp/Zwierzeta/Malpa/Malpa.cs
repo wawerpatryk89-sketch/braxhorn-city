@@ -28,7 +28,7 @@ public class Malpa : Zwierze
     public void Idz(Vector3 dokad) { cel = Ziemia(dokad); Graj("Chodzi", 40f, .25f); }
     public void Biegnij(Vector3 dokad) { cel = Ziemia(dokad); Graj("Biegnie", 20f, .15f); }
 
-    public override void Uciekaj(Vector3 od) { if (stan == "Biegnie") return; spokoj = 3f; Biegnij(Dokad(od, 9f * skala)); }
+    public override void Uciekaj(Vector3 od) { if (stan == "Biegnie" && mozg == null) return; spokoj = 3f; Biegnij(Dokad(od, 9f * skala)); }
 
     void KrokiCyklu(float[] fazy, float cykl, float sila)
     {
@@ -54,6 +54,7 @@ public class Malpa : Zwierze
                 if (nr == 0 && t > 1.3f) { Glos("Cwierkanie", glos * .7f); nr = 1; } else if (nr == 1 && t > 3.4f) { if (Random.value < .5f) Glos("Zew", glos * .8f); nr = 2; }
                 break;
         }
+        if (mozg != null && samodzielne) { mozg.Mysl(dt); return; }
         if (!samodzielne) { if (t >= koniec && stan != "Stoi") Graj("Stoi", 1e9f); return; }
         var g = Gracz();
         if (g && spokoj <= 0f)

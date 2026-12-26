@@ -1,0 +1,27 @@
+ZOLW OLBRZYMI (LADOWY) - licencje
+
+MODEL, TEKSTURY, SZKIELET, ANIMACJE, OCZY, SKRYPT
+Zrobione od zera na to zlecenie (Claude, 26.12.2026). Paczka nie zawiera zadnych cudzych modeli, zdjec ani tekstur.
+Do porownania proporcji i kolorow sluzylo zdjecie od zamawiajacego. Nie ma go w paczce.
+
+DZWIEKI
+ZolwOlbrzymi_Syk_1-3, Oddech_1-2
+    S27-21 Alligator hiss twice (syk aligatora, sciszony, bo wolnego syku zolwia nie bylo), craigsmith
+    CC0, https://freesound.org/s/675513/
+ZolwOlbrzymi_Stekniecie_1-3
+    Reptiles - Sulcata Tortoise; Breeding Honk from Male (prawdziwy zolw ladowy, obnizony), TheKingOfGeeks360
+    CC0, https://freesound.org/s/871251/
+ZolwOlbrzymi_Kes_1-4
+    Horse Eating (kon na trawie, obnizony), gibarroule
+    CC0, https://freesound.org/s/365138/
+ZolwOlbrzymi_Zucie_1-4
+    Horse chewing cud (kon, obnizony), gsparrysound
+    CC0, https://freesound.org/s/752136/
+ZolwOlbrzymi_Krok_1-6
+    Thick Sand Movements (obnizone), IENBA
+    CC0, https://freesound.org/s/851733/
+
+CC0: bez oplat i bez podpisywania. https://creativecommons.org/publicdomain/zero/1.0/
+Wszystkie nagrania sa pociete, oczyszczone i sciszone.
+
+Uzyte programy (nie wchodza w sklad paczki): Python, NumPy, SciPy, scikit-image, OpenCV, xatlas, fast-simplification, meshoptimizer, Blender, three.js, glTF Validator, FFmpeg.

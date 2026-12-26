@@ -1,0 +1,220 @@
+# numer|po polsku|po angielsku (GLOSY_ZAPOWIADAJACY.md)
+wstep1|Panie i panowie! Witamy w Champion Arenie!|Ladies and gentlemen! Welcome to the Champion Arena!
+wstep2|Panie i panowie! Witamy w Arenie Dwa!|Ladies and gentlemen! Welcome to Arena Two!
+wieczor|Przed państwem walka wieczoru!|It is time for our main event!
+liga|Liga Braxhorn! Trzy rundy. Jeden zwycięzca.|The Braxhorn League! Three rounds. One winner.
+pierwszy|Do klatki wychodzi…|Making his way to the cage…
+pierwsza|Do klatki wychodzi ona…|Making her way to the cage…
+rywal|A naprzeciw niego…|And his opponent…
+rywalka|A naprzeciw niej…|And her opponent…
+halas|Zróbcie hałas!|Make some noise!
+gotowi|Czy jesteście gotowi?|Are you ready?
+zaczynamy|Zaczynamy!|Let’s get it on!
+brax_wzrost|Wzrost: metr dziewięćdziesiąt.|Standing six foot three.
+brax_waga|Waga: sto dwa kilogramy.|Weighing in at two hundred twenty-five pounds.
+brax_opis|Mistrz tego miasta!|The king of this city!
+brax_ksywa|BRAX!!!|BRAX!!!
+nyxa_wzrost|Wzrost: metr osiemdziesiąt.|Standing five foot eleven.
+nyxa_waga|Waga: siedemdziesiąt kilogramów.|Weighing in at one hundred fifty-four pounds.
+nyxa_opis|Królowa nocy!|The queen of the night!
+nyxa_ksywa|NYXA!!!|NYXA!!!
+krov_wzrost|Wzrost: metr dziewięćdziesiąt dwa.|Standing six foot four.
+krov_waga|Waga: sto sześć kilogramów.|Weighing in at two hundred thirty-four pounds.
+krov_opis|Lew, którego nikt nie zatrzymał!|The lion nobody could stop!
+krov_ksywa|KROV!!!|KROV!!!
+vexa_wzrost|Wzrost: metr siedemdziesiąt sześć.|Standing five foot nine.
+vexa_waga|Waga: sześćdziesiąt pięć kilogramów.|Weighing in at one hundred forty-three pounds.
+vexa_opis|Najszybsze nogi w lidze!|The fastest legs in the league!
+vexa_ksywa|VEXA!!!|VEXA!!!
+danny_wzrost|Wzrost: metr osiemdziesiąt cztery.|Standing six foot even.
+danny_waga|Waga: osiemdziesiąt cztery kilogramy.|Weighing in at one hundred eighty-five pounds.
+danny_opis|Człowiek, który nie opuszcza treningu!|The man who never misses a session!
+danny_ksywa|DANNY!!!|DANNY!!!
+nina_wzrost|Wzrost: metr siedemdziesiąt.|Standing five foot seven.
+nina_waga|Waga: sześćdziesiąt kilogramów.|Weighing in at one hundred thirty-two pounds.
+nina_opis|Cicha, aż do pierwszego gongu!|Quiet until the first bell!
+nina_ksywa|NINA!!!|NINA!!!
+bokser_wzrost|Wzrost: metr osiemdziesiąt.|Standing five foot eleven.
+bokser_waga|Waga: osiemdziesiąt kilogramów.|Weighing in at one hundred seventy-six pounds.
+bokser_opis|Obiecuje nokaut w pierwszej rundzie!|Promising a first round knockout!
+bokser_ksywa|BOKSER!!!|BOKSER!!!
+pitbull_wzrost|Wzrost: metr osiemdziesiąt sześć.|Standing six foot one.
+pitbull_waga|Waga: dziewięćdziesiąt pięć kilogramów.|Weighing in at two hundred nine pounds.
+pitbull_opis|Rzuca się od pierwszego gongu!|He charges from the first bell!
+pitbull_ksywa|PITBULL!!!|PITBULL!!!
+goryl_wzrost|Wzrost: metr dziewięćdziesiąt pięć.|Standing six foot five.
+goryl_waga|Waga: sto dwadzieścia osiem kilogramów.|Weighing in at two hundred eighty-two pounds.
+goryl_opis|Najsilniejszy człowiek w lidze!|The strongest man in the league!
+goryl_ksywa|GORYL!!!|GORYL!!!
+bulldog_wzrost|Wzrost: metr siedemdziesiąt cztery.|Standing five foot eight.
+bulldog_waga|Waga: osiemdziesiąt osiem kilogramów.|Weighing in at one hundred ninety-four pounds.
+bulldog_opis|Zawsze idzie do przodu!|He only moves forward!
+bulldog_ksywa|BULLDOG!!!|BULLDOG!!!
+bilans|Bilans w lidze:|League record:
+debiut|To pierwsza walka w tym sezonie!|First fight of the season!
+niepokonany|Niepokonany!|Undefeated!
+niepokonana|Niepokonana!|Undefeated!
+wyg_0|zero wygranych|zero wins
+wyg_1|jedna wygrana|one win
+wyg_2|dwie wygrane|two wins
+wyg_3|trzy wygrane|three wins
+wyg_4|cztery wygrane|four wins
+wyg_5|pięć wygranych|five wins
+wyg_6|sześć wygranych|six wins
+wyg_7|siedem wygranych|seven wins
+wyg_8|osiem wygranych|eight wins
+wyg_9|dziewięć wygranych|nine wins
+wyg_10|dziesięć wygranych|ten wins
+wyg_11|jedenaście wygranych|eleven wins
+wyg_12|dwanaście wygranych|twelve wins
+wyg_13|trzynaście wygranych|thirteen wins
+wyg_14|czternaście wygranych|fourteen wins
+wyg_15|piętnaście wygranych|fifteen wins
+wyg_16|szesnaście wygranych|sixteen wins
+wyg_17|siedemnaście wygranych|seventeen wins
+wyg_18|osiemnaście wygranych|eighteen wins
+wyg_19|dziewiętnaście wygranych|nineteen wins
+wyg_20|dwadzieścia wygranych|twenty wins
+wyg_21|dwadzieścia jeden wygranych|twenty-one wins
+wyg_22|dwadzieścia dwie wygrane|twenty-two wins
+wyg_23|dwadzieścia trzy wygrane|twenty-three wins
+wyg_24|dwadzieścia cztery wygrane|twenty-four wins
+wyg_25|dwadzieścia pięć wygranych|twenty-five wins
+wyg_26|dwadzieścia sześć wygranych|twenty-six wins
+wyg_27|dwadzieścia siedem wygranych|twenty-seven wins
+wyg_28|dwadzieścia osiem wygranych|twenty-eight wins
+wyg_29|dwadzieścia dziewięć wygranych|twenty-nine wins
+wyg_30|trzydzieści wygranych|thirty wins
+por_0|zero porażek|zero losses
+por_1|jedna porażka|one loss
+por_2|dwie porażki|two losses
+por_3|trzy porażki|three losses
+por_4|cztery porażki|four losses
+por_5|pięć porażek|five losses
+por_6|sześć porażek|six losses
+por_7|siedem porażek|seven losses
+por_8|osiem porażek|eight losses
+por_9|dziewięć porażek|nine losses
+por_10|dziesięć porażek|ten losses
+por_11|jedenaście porażek|eleven losses
+por_12|dwanaście porażek|twelve losses
+por_13|trzynaście porażek|thirteen losses
+por_14|czternaście porażek|fourteen losses
+por_15|piętnaście porażek|fifteen losses
+por_16|szesnaście porażek|sixteen losses
+por_17|siedemnaście porażek|seventeen losses
+por_18|osiemnaście porażek|eighteen losses
+por_19|dziewiętnaście porażek|nineteen losses
+por_20|dwadzieścia porażek|twenty losses
+por_21|dwadzieścia jeden porażek|twenty-one losses
+por_22|dwadzieścia dwie porażki|twenty-two losses
+por_23|dwadzieścia trzy porażki|twenty-three losses
+por_24|dwadzieścia cztery porażki|twenty-four losses
+por_25|dwadzieścia pięć porażek|twenty-five losses
+por_26|dwadzieścia sześć porażek|twenty-six losses
+por_27|dwadzieścia siedem porażek|twenty-seven losses
+por_28|dwadzieścia osiem porażek|twenty-eight losses
+por_29|dwadzieścia dziewięć porażek|twenty-nine losses
+por_30|trzydzieści porażek|thirty losses
+ko_1|jedna przez nokaut|one by knockout
+ko_2|dwie przez nokaut|two by knockout
+ko_3|trzy przez nokaut|three by knockout
+ko_4|cztery przez nokaut|four by knockout
+ko_5|pięć przez nokaut|five by knockout
+ko_6|sześć przez nokaut|six by knockout
+ko_7|siedem przez nokaut|seven by knockout
+ko_8|osiem przez nokaut|eight by knockout
+ko_9|dziewięć przez nokaut|nine by knockout
+ko_10|dziesięć przez nokaut|ten by knockout
+ko_11|jedenaście przez nokaut|eleven by knockout
+ko_12|dwanaście przez nokaut|twelve by knockout
+ko_13|trzynaście przez nokaut|thirteen by knockout
+ko_14|czternaście przez nokaut|fourteen by knockout
+ko_15|piętnaście przez nokaut|fifteen by knockout
+ko_16|szesnaście przez nokaut|sixteen by knockout
+ko_17|siedemnaście przez nokaut|seventeen by knockout
+ko_18|osiemnaście przez nokaut|eighteen by knockout
+ko_19|dziewiętnaście przez nokaut|nineteen by knockout
+ko_20|dwadzieścia przez nokaut|twenty by knockout
+ko_21|dwadzieścia jeden przez nokaut|twenty-one by knockout
+ko_22|dwadzieścia dwie przez nokaut|twenty-two by knockout
+ko_23|dwadzieścia trzy przez nokaut|twenty-three by knockout
+ko_24|dwadzieścia cztery przez nokaut|twenty-four by knockout
+ko_25|dwadzieścia pięć przez nokaut|twenty-five by knockout
+pokonal_brax|W ostatniej walce pokonał Braxa.|Coming off a win over Brax.
+pokonala_brax|W ostatniej walce pokonała Braxa.|Coming off a win over Brax.
+nokaut_brax|W ostatniej walce znokautował Braxa!|Coming off a knockout of Brax!
+nokautk_brax|W ostatniej walce znokautowała Braxa!|Coming off a knockout of Brax!
+przegral_brax|Ostatnio przegrał z Braxem. Dziś chce się odkuć.|He lost his last one to Brax. Tonight he wants payback.
+przegrala_brax|Ostatnio przegrała z Braxem. Dziś chce się odkuć.|She lost her last one to Brax. Tonight she wants payback.
+pokonal_nyxa|W ostatniej walce pokonał Nyxę.|Coming off a win over Nyxa.
+pokonala_nyxa|W ostatniej walce pokonała Nyxę.|Coming off a win over Nyxa.
+nokaut_nyxa|W ostatniej walce znokautował Nyxę!|Coming off a knockout of Nyxa!
+nokautk_nyxa|W ostatniej walce znokautowała Nyxę!|Coming off a knockout of Nyxa!
+przegral_nyxa|Ostatnio przegrał z Nyxą. Dziś chce się odkuć.|He lost his last one to Nyxa. Tonight he wants payback.
+przegrala_nyxa|Ostatnio przegrała z Nyxą. Dziś chce się odkuć.|She lost her last one to Nyxa. Tonight she wants payback.
+pokonal_krov|W ostatniej walce pokonał Krova.|Coming off a win over Krov.
+pokonala_krov|W ostatniej walce pokonała Krova.|Coming off a win over Krov.
+nokaut_krov|W ostatniej walce znokautował Krova!|Coming off a knockout of Krov!
+nokautk_krov|W ostatniej walce znokautowała Krova!|Coming off a knockout of Krov!
+przegral_krov|Ostatnio przegrał z Krovem. Dziś chce się odkuć.|He lost his last one to Krov. Tonight he wants payback.
+przegrala_krov|Ostatnio przegrała z Krovem. Dziś chce się odkuć.|She lost her last one to Krov. Tonight she wants payback.
+pokonal_vexa|W ostatniej walce pokonał Vexę.|Coming off a win over Vexa.
+pokonala_vexa|W ostatniej walce pokonała Vexę.|Coming off a win over Vexa.
+nokaut_vexa|W ostatniej walce znokautował Vexę!|Coming off a knockout of Vexa!
+nokautk_vexa|W ostatniej walce znokautowała Vexę!|Coming off a knockout of Vexa!
+przegral_vexa|Ostatnio przegrał z Vexą. Dziś chce się odkuć.|He lost his last one to Vexa. Tonight he wants payback.
+przegrala_vexa|Ostatnio przegrała z Vexą. Dziś chce się odkuć.|She lost her last one to Vexa. Tonight she wants payback.
+pokonal_danny|W ostatniej walce pokonał Danny’ego.|Coming off a win over Danny.
+pokonala_danny|W ostatniej walce pokonała Danny’ego.|Coming off a win over Danny.
+nokaut_danny|W ostatniej walce znokautował Danny’ego!|Coming off a knockout of Danny!
+nokautk_danny|W ostatniej walce znokautowała Danny’ego!|Coming off a knockout of Danny!
+przegral_danny|Ostatnio przegrał z Dannym. Dziś chce się odkuć.|He lost his last one to Danny. Tonight he wants payback.
+przegrala_danny|Ostatnio przegrała z Dannym. Dziś chce się odkuć.|She lost her last one to Danny. Tonight she wants payback.
+pokonal_nina|W ostatniej walce pokonał Ninę.|Coming off a win over Nina.
+pokonala_nina|W ostatniej walce pokonała Ninę.|Coming off a win over Nina.
+nokaut_nina|W ostatniej walce znokautował Ninę!|Coming off a knockout of Nina!
+nokautk_nina|W ostatniej walce znokautowała Ninę!|Coming off a knockout of Nina!
+przegral_nina|Ostatnio przegrał z Niną. Dziś chce się odkuć.|He lost his last one to Nina. Tonight he wants payback.
+przegrala_nina|Ostatnio przegrała z Niną. Dziś chce się odkuć.|She lost her last one to Nina. Tonight she wants payback.
+pokonal_bokser|W ostatniej walce pokonał Boksera.|Coming off a win over Bokser.
+pokonala_bokser|W ostatniej walce pokonała Boksera.|Coming off a win over Bokser.
+nokaut_bokser|W ostatniej walce znokautował Boksera!|Coming off a knockout of Bokser!
+nokautk_bokser|W ostatniej walce znokautowała Boksera!|Coming off a knockout of Bokser!
+przegral_bokser|Ostatnio przegrał z Bokserem. Dziś chce się odkuć.|He lost his last one to Bokser. Tonight he wants payback.
+przegrala_bokser|Ostatnio przegrała z Bokserem. Dziś chce się odkuć.|She lost her last one to Bokser. Tonight she wants payback.
+pokonal_pitbull|W ostatniej walce pokonał Pitbulla.|Coming off a win over Pitbull.
+pokonala_pitbull|W ostatniej walce pokonała Pitbulla.|Coming off a win over Pitbull.
+nokaut_pitbull|W ostatniej walce znokautował Pitbulla!|Coming off a knockout of Pitbull!
+nokautk_pitbull|W ostatniej walce znokautowała Pitbulla!|Coming off a knockout of Pitbull!
+przegral_pitbull|Ostatnio przegrał z Pitbullem. Dziś chce się odkuć.|He lost his last one to Pitbull. Tonight he wants payback.
+przegrala_pitbull|Ostatnio przegrała z Pitbullem. Dziś chce się odkuć.|She lost her last one to Pitbull. Tonight she wants payback.
+pokonal_goryl|W ostatniej walce pokonał Goryla.|Coming off a win over Goryl.
+pokonala_goryl|W ostatniej walce pokonała Goryla.|Coming off a win over Goryl.
+nokaut_goryl|W ostatniej walce znokautował Goryla!|Coming off a knockout of Goryl!
+nokautk_goryl|W ostatniej walce znokautowała Goryla!|Coming off a knockout of Goryl!
+przegral_goryl|Ostatnio przegrał z Gorylem. Dziś chce się odkuć.|He lost his last one to Goryl. Tonight he wants payback.
+przegrala_goryl|Ostatnio przegrała z Gorylem. Dziś chce się odkuć.|She lost her last one to Goryl. Tonight she wants payback.
+pokonal_bulldog|W ostatniej walce pokonał Bulldoga.|Coming off a win over Bulldog.
+pokonala_bulldog|W ostatniej walce pokonała Bulldoga.|Coming off a win over Bulldog.
+nokaut_bulldog|W ostatniej walce znokautował Bulldoga!|Coming off a knockout of Bulldog!
+nokautk_bulldog|W ostatniej walce znokautowała Bulldoga!|Coming off a knockout of Bulldog!
+przegral_bulldog|Ostatnio przegrał z Bulldogiem. Dziś chce się odkuć.|He lost his last one to Bulldog. Tonight he wants payback.
+przegrala_bulldog|Ostatnio przegrała z Bulldogiem. Dziś chce się odkuć.|She lost her last one to Bulldog. Tonight she wants payback.
+zwyciezca|Zwycięża…|The winner is…
+przeznokaut|Przez nokaut!|By knockout!
+przezdecyzje|Decyzją sędziów!|By decision!
+mistrz|I nowy mistrz ligi…|And the new league champion…
+brawa|Wielkie brawa dla obu zawodników!|Give it up for both fighters!
+s:gotowy_a|Gotowy?|Ready?
+s:gotowy_b|Gotowy?|Ready?
+s:walka|Walka!|Fight!
+s:stop|Stop!|Stop!
+s:puszczaj|Puść! Puść!|Break! Break!
+s:pracuj|Pracować!|Work!
+s:dowalki|Do walki!|Fight on!
+s:czysto|Czysta walka. Bronić się przez cały czas. Zbić rękawice i wracamy do narożników.|I want a clean fight. Protect yourselves at all times. Touch gloves and back to your corners.
+s:runda1|Pierwsza runda!|Round one!
+s:runda2|Druga runda!|Round two!
+s:runda3|Trzecia, ostatnia runda!|Third and final round!
+s:koniec|Koniec! Koniec walki!|That’s it! It’s over!

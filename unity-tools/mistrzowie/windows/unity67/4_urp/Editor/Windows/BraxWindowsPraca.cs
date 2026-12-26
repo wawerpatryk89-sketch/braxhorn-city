@@ -90,6 +90,12 @@ public static class BraxWindowsPraca
         var pliki = Directory.GetFiles(zr, "*", SearchOption.AllDirectories).Where(f => !f.Contains("~" + Path.DirectorySeparatorChar) && !f.EndsWith(".cs") && !(f.EndsWith(".glb") && Directory.GetFiles(Path.GetDirectoryName(f), "*.fbx").Length > 0)).ToArray(); var jest = pliki.Where(f => File.Exists(Path.Combine(baza, f.Substring(zr.Length + 1)))).ToList(); if (jest.Count > 0) return "już są w projekcie, nic nie ruszam: " + jest.Count + ", np. " + jest[0].Substring(zr.Length + 1);
         long b = 0; foreach (var f in pliki) { string cel = Path.Combine(baza, f.Substring(zr.Length + 1)); Directory.CreateDirectory(Path.GetDirectoryName(cel)); File.Copy(f, cel); b += new FileInfo(cel).Length; } AssetDatabase.Refresh(); return "plików " + pliki.Length + ", " + (b >> 20) + " MB";
     }
+    // model zwierzęcia prosto z gałęzi kolegi (tylko jego folder i tylko plik GLB)
+    static string NoweZwierze(string n)
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop"; if (!System.Text.RegularExpressions.Regex.IsMatch(n, "^[A-Za-z]{2,24}$")) return "zła nazwa"; string cel = Path.Combine(Application.dataPath, "Zwierzeta", n, n + ".glb"); if (!Directory.Exists(Path.GetDirectoryName(cel))) return "najpierw wgraj skrypty " + n;
+        using (var h = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(4) }) { var d = h.GetByteArrayAsync("https://raw.githubusercontent.com/wawerpatryk89-sketch/braxhorn-city/miasto-zwierzeta/Assets/Zwierzeta/" + n + "/" + n + ".glb").GetAwaiter().GetResult(); if (d.Length < 100000 || d[0] != 'g' || d[1] != 'l') return "to nie jest model"; if (File.Exists(cel) && new FileInfo(cel).Length == d.Length) return "już jest taki sam"; File.WriteAllBytes(cel, d); AssetDatabase.Refresh(); return n + " " + (d.Length >> 20) + " MB"; }
+    }
     static string Pobierz(string galaz, string nazwa)
     {
         if (!System.Text.RegularExpressions.Regex.IsMatch(nazwa, "^[a-z0-9-]{2,40}$") || !System.Text.RegularExpressions.Regex.IsMatch(galaz, "^[a-z0-9/-]{2,80}(/[A-Za-z]{2,30})?$")) return "zła nazwa";
@@ -167,6 +173,9 @@ public static class BraxWindowsPraca
                 return c[1] + " w " + o.transform.position.ToString("F1"); }
             case "stado": { // stado <nazwa> <ile> <metry przed kamerą>; tylko w Play, do obejrzenia
                 if (!Application.isPlaying) return "najpierw graj"; var qSta = AssetDatabase.FindAssets(c[1] + " t:Prefab", new[] { "Assets/Zwierzeta" }).Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault(x => Path.GetFileNameWithoutExtension(x) == c[1]); if (qSta == null) return "nie ma prefabu " + c[1]; var kaSta = Camera.main.transform; var prSta = Vector3.ProjectOnPlane(kaSta.forward, Vector3.up).normalized; var mSta = kaSta.position + prSta * L(c[3]); var gSta = new GameObject("Stado " + c[1]); var stSta = gSta.AddComponent<Stado>(); stSta.wzor = AssetDatabase.LoadAssetAtPath<GameObject>(qSta); stSta.ile = (int)L(c[2]); if (!stSta.Grunt(mSta, out var grSta)) grSta = mSta; gSta.transform.position = grSta; return "stado " + c[1] + " " + c[2] + " w " + grSta.ToString("F1"); }
+            case "wejscie": return !Application.isPlaying ? "najpierw graj" : !BraxWejscieMM.Jest ? "brak BraxWejscieMM" : BraxWejscieMM.Jest.Proba(c.Length > 1 ? c[1] : "krov");
+            case "nagraj": return c.Length > 1 && c[1] == "stop" ? BraxNagranieMM.Koniec() : BraxNagranieMM.Zacznij(Path.Combine(Kat, new string(c[1].Where(q => char.IsLetterOrDigit(q) || q == '_' || q == '-').ToArray()) + ".mp4"), c.Length > 3 ? (int)L(c[3]) : 720, 30, c.Length > 2 ? L(c[2]) : 60f);
+            case "nowezwierze": return NoweZwierze(c[1]);
             case "pracownik": return BraxNowaPostac.Pracownik();
             case "postac": return BraxNowaPostac.Wstaw(c[1]);
             case "pozy": return BraxNowaPostac.Pozy(c[1]);

@@ -4,6 +4,8 @@ using UnityEngine;
 // Klasa bez przestrzeni nazw przesłania UnityEngine.GUI w kodzie gry (nie w edytorze, dlatego internal); reszta wywołań idzie prosto do Unity.
 internal static class GUI
 {
+    /// <summary>trwa film (wejście na arenę): zwykły pasek, mapa i podpowiedzi znikają bez zmian w ich kodzie</summary>
+    internal static bool Film;
     static string J(string s) => BraxTeksty.Auto(s);
     static readonly GUIContent bufor = new GUIContent();
     static GUIContent J(GUIContent c) { if (c == null || string.IsNullOrEmpty(c.text)) return c; string t = BraxTeksty.Auto(c.text); if (ReferenceEquals(t, c.text)) return c; bufor.text = t; bufor.image = c.image; bufor.tooltip = c.tooltip; return bufor; }
@@ -17,34 +19,34 @@ internal static class GUI
     public static bool changed { get => UnityEngine.GUI.changed; set => UnityEngine.GUI.changed = value; }
     public static Matrix4x4 matrix { get => UnityEngine.GUI.matrix; set => UnityEngine.GUI.matrix = value; }
 
-    public static void Label(Rect r, string t) => UnityEngine.GUI.Label(r, J(t));
-    public static void Label(Rect r, string t, GUIStyle s) => UnityEngine.GUI.Label(r, J(t), s);
-    public static void Label(Rect r, GUIContent c) => UnityEngine.GUI.Label(r, J(c));
-    public static void Label(Rect r, GUIContent c, GUIStyle s) => UnityEngine.GUI.Label(r, J(c), s);
-    public static void Label(Rect r, Texture t) => UnityEngine.GUI.Label(r, t);
-    public static bool Button(Rect r, string t) => UnityEngine.GUI.Button(r, J(t));
-    public static bool Button(Rect r, string t, GUIStyle s) => UnityEngine.GUI.Button(r, J(t), s);
-    public static bool Button(Rect r, GUIContent c) => UnityEngine.GUI.Button(r, J(c));
-    public static bool Button(Rect r, GUIContent c, GUIStyle s) => UnityEngine.GUI.Button(r, J(c), s);
-    public static bool Button(Rect r, Texture t) => UnityEngine.GUI.Button(r, t);
-    public static bool Button(Rect r, Texture t, GUIStyle s) => UnityEngine.GUI.Button(r, t, s);
-    public static void Box(Rect r, string t) => UnityEngine.GUI.Box(r, J(t));
-    public static void Box(Rect r, string t, GUIStyle s) => UnityEngine.GUI.Box(r, J(t), s);
-    public static void Box(Rect r, GUIContent c) => UnityEngine.GUI.Box(r, J(c));
-    public static void Box(Rect r, GUIContent c, GUIStyle s) => UnityEngine.GUI.Box(r, J(c), s);
-    public static void Box(Rect r, Texture t) => UnityEngine.GUI.Box(r, t);
+    public static void Label(Rect r, string t) { if (!Film) UnityEngine.GUI.Label(r, J(t)); }
+    public static void Label(Rect r, string t, GUIStyle s) { if (!Film) UnityEngine.GUI.Label(r, J(t), s); }
+    public static void Label(Rect r, GUIContent c) { if (!Film) UnityEngine.GUI.Label(r, J(c)); }
+    public static void Label(Rect r, GUIContent c, GUIStyle s) { if (!Film) UnityEngine.GUI.Label(r, J(c), s); }
+    public static void Label(Rect r, Texture t) { if (!Film) UnityEngine.GUI.Label(r, t); }
+    public static bool Button(Rect r, string t) => !Film && UnityEngine.GUI.Button(r, J(t));
+    public static bool Button(Rect r, string t, GUIStyle s) => !Film && UnityEngine.GUI.Button(r, J(t), s);
+    public static bool Button(Rect r, GUIContent c) => !Film && UnityEngine.GUI.Button(r, J(c));
+    public static bool Button(Rect r, GUIContent c, GUIStyle s) => !Film && UnityEngine.GUI.Button(r, J(c), s);
+    public static bool Button(Rect r, Texture t) => !Film && UnityEngine.GUI.Button(r, t);
+    public static bool Button(Rect r, Texture t, GUIStyle s) => !Film && UnityEngine.GUI.Button(r, t, s);
+    public static void Box(Rect r, string t) { if (!Film) UnityEngine.GUI.Box(r, J(t)); }
+    public static void Box(Rect r, string t, GUIStyle s) { if (!Film) UnityEngine.GUI.Box(r, J(t), s); }
+    public static void Box(Rect r, GUIContent c) { if (!Film) UnityEngine.GUI.Box(r, J(c)); }
+    public static void Box(Rect r, GUIContent c, GUIStyle s) { if (!Film) UnityEngine.GUI.Box(r, J(c), s); }
+    public static void Box(Rect r, Texture t) { if (!Film) UnityEngine.GUI.Box(r, t); }
     public static int Toolbar(Rect r, int nr, string[] t) => UnityEngine.GUI.Toolbar(r, nr, System.Array.ConvertAll(t, J));
     public static int Toolbar(Rect r, int nr, string[] t, GUIStyle s) => UnityEngine.GUI.Toolbar(r, nr, System.Array.ConvertAll(t, J), s);
     public static bool Toggle(Rect r, bool v, string t) => UnityEngine.GUI.Toggle(r, v, J(t));
     public static bool Toggle(Rect r, bool v, string t, GUIStyle s) => UnityEngine.GUI.Toggle(r, v, J(t), s);
 
-    public static void DrawTexture(Rect r, Texture t) => UnityEngine.GUI.DrawTexture(r, t);
-    public static void DrawTexture(Rect r, Texture t, ScaleMode m) => UnityEngine.GUI.DrawTexture(r, t, m);
-    public static void DrawTexture(Rect r, Texture t, ScaleMode m, bool alfa) => UnityEngine.GUI.DrawTexture(r, t, m, alfa);
-    public static void DrawTexture(Rect r, Texture t, ScaleMode m, bool alfa, float prop) => UnityEngine.GUI.DrawTexture(r, t, m, alfa, prop);
-    public static void DrawTexture(Rect r, Texture t, ScaleMode m, bool alfa, float prop, Color k, float ramka, float rog) => UnityEngine.GUI.DrawTexture(r, t, m, alfa, prop, k, ramka, rog);
-    public static void DrawTextureWithTexCoords(Rect r, Texture t, Rect uv) => UnityEngine.GUI.DrawTextureWithTexCoords(r, t, uv);
-    public static void DrawTextureWithTexCoords(Rect r, Texture t, Rect uv, bool alfa) => UnityEngine.GUI.DrawTextureWithTexCoords(r, t, uv, alfa);
+    public static void DrawTexture(Rect r, Texture t) { if (!Film) UnityEngine.GUI.DrawTexture(r, t); }
+    public static void DrawTexture(Rect r, Texture t, ScaleMode m) { if (!Film) UnityEngine.GUI.DrawTexture(r, t, m); }
+    public static void DrawTexture(Rect r, Texture t, ScaleMode m, bool alfa) { if (!Film) UnityEngine.GUI.DrawTexture(r, t, m, alfa); }
+    public static void DrawTexture(Rect r, Texture t, ScaleMode m, bool alfa, float prop) { if (!Film) UnityEngine.GUI.DrawTexture(r, t, m, alfa, prop); }
+    public static void DrawTexture(Rect r, Texture t, ScaleMode m, bool alfa, float prop, Color k, float ramka, float rog) { if (!Film) UnityEngine.GUI.DrawTexture(r, t, m, alfa, prop, k, ramka, rog); }
+    public static void DrawTextureWithTexCoords(Rect r, Texture t, Rect uv) { if (!Film) UnityEngine.GUI.DrawTextureWithTexCoords(r, t, uv); }
+    public static void DrawTextureWithTexCoords(Rect r, Texture t, Rect uv, bool alfa) { if (!Film) UnityEngine.GUI.DrawTextureWithTexCoords(r, t, uv, alfa); }
     public static void BeginGroup(Rect r) => UnityEngine.GUI.BeginGroup(r);
     public static void BeginGroup(Rect r, GUIStyle s) => UnityEngine.GUI.BeginGroup(r, s);
     public static void EndGroup() => UnityEngine.GUI.EndGroup();

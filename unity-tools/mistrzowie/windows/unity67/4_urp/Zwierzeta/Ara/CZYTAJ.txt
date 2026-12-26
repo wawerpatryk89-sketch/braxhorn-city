@@ -1,0 +1,30 @@
+ARA CZERWONA (Ara macao) - Unity 6.7, URP, Windows
+Instalacja: Assets/Zwierzeta/Wspolne/CZYTAJ.txt
+Masz w projekcie starsza are w FBX? Usun najpierw caly folder Assets/Zwierzeta/Ara.
+
+MODEL: Ara.glb
+1 jednostka = 1 metr. Punkt zerowy na ziemi miedzy lapami. Przod w strone osi Z.
+Ara_LOD0 + Ara_Oczy_LOD0: 71 376 trojkatow (100%)
+Ara_LOD1 + Ara_Oczy_LOD1: 35 590 trojkatow (49,9%)
+Ara_LOD2 + Ara_Oczy_LOD2: 13 928 trojkatow (19,5%)
+Kosci: 149, najwyzej 4 na wierzcholek. Kazda lotka i sterowka ma wlasna kosc, a 39 kosci Wiatr_* porusza koncowkami malych pior.
+
+MATERIALY (standard glTF, metaliczny PBR, w pliku GLB)
+Ara_Piora   piora z przezroczystoscia (MASK, odciecie 0,45)
+Ara_Cialo   skora, dziob, lapy
+Ara_Oko     oczy, te same tekstury co Cialo
+Kolor (sRGB), Normalna (OpenGL, Y+), Chropowatosc, Metalicznosc (wszedzie 0), AO. Mapy 4096 siedza w pliku GLB jako PNG.
+W kolorze nie ma swiatla ani cieni, zacienienie jest tylko w mapie AO. Ara nie swieci, wiec mapy swiecenia nie ma.
+
+ANIMACJE (w pliku GLB, w miejscu)
+Stoi 4,0 s petla | Rozglada_sie 6,0 s petla | Chodzi 0,8 s petla | Biegnie 0,4 s petla | Je 6,0 s petla
+Spi 6,0 s petla | Reaguje 3,0 s (zaczyna i konczy w pozie Stoi) | Start 1,1 s | Leci 0,267 s petla | Ladowanie 1,5 s
+Predkosc chodu 0,22 m/s, biegu 0,70 m/s.
+Start: lapy odrywaja sie od ziemi po 0,33 s; od tej chwili ptaka unosi gra (robi to Ara.cs). Konczy sie na pierwszej klatce Leci.
+Ladowanie: zaczyna sie od pierwszej klatki Leci, lapy dotykaja ziemi po 0,8 s.
+Start i Ladowanie nie sa petla. Importer GLB zaznacza petle wszystkim klipom, a Ara.cs zatrzymuje te dwa na ostatniej klatce.
+
+DZWIEKI (WAV 48 kHz, mono) - prawdziwe nagrania, sciszone
+Skrzek 1-5 (reakcja) | Zew 1-3 (wolanie w locie) | Cichy_glos 1-3 | Krok 1-8 (twardo) | Krok_piasek 1-6
+Dziobanie 1-7 | Gryzienie 1-6 | Skrzydla_petla (4 uderzenia, w tempie klipu Leci)
+Glosnosci sa na prefabie w Ara.cs, "Po Piasku" zamienia kroki twarde na miekkie.

@@ -48,7 +48,7 @@ public abstract class Czworonog : Zwierze
     public void Idz(Vector3 dokad) { cel = Ziemia(dokad); Graj("Chodzi", 60f, .35f); }
     public void Biegnij(Vector3 dokad) { cel = Ziemia(dokad); Graj("Biegnie", 20f, .25f); }
 
-    public override void Uciekaj(Vector3 od) { if (stan == "Biegnie") return; spokoj = 4f; Biegnij(Dokad(od, Mathf.Max(18f, predkoscBiegu * 4f) * skala)); }
+    public override void Uciekaj(Vector3 od) { if (stan == "Biegnie" && mozg == null) return; spokoj = 4f; Biegnij(Dokad(od, Mathf.Max(18f, predkoscBiegu * 4f) * skala)); }
 
     void KrokiCyklu(float[] fazy, float cykl, float sila)
     {
@@ -72,6 +72,7 @@ public abstract class Czworonog : Zwierze
             case "Reaguje": Odgrywaj(PrzyReakcji, 0, glos); break;
             case "Rozglada_sie": Odgrywaj(PrzyPatrzeniu, 0, glos * .7f); break;
         }
+        if (mozg != null && samodzielne) { mozg.Mysl(dt); return; }
         if (!samodzielne) { if (t >= koniec && stan != "Stoi") Graj("Stoi", 1e9f, .40f); return; }
         var g = Gracz();
         if (g && spokoj <= 0f)
