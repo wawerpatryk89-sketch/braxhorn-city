@@ -8,7 +8,7 @@ JAK WGRAC
 
 CO TU JEST
 Zwierze.cs        przejscia miedzy animacjami, dzwieki, chodzenie po terenie, poziomy LOD
-Czworonog.cs      zachowanie slonia, tygrysa, zyrafy, hieny i zebry; kazda sztuka dostaje troche inna wielkosc
+Czworonog.cs      zachowanie slonia, tygrysa, zyrafy, hieny, zebry i krokodyla; kazda sztuka dostaje troche inna wielkosc
 ZwierzeWiatr.cs   wiatr na siersci i piorach; bierze kierunkowa strefe WindZone ze sceny, a bez niej pole "Wiatr" (m/s)
 Editor/ZwierzetaPrefab.cs   sklada prefab. Nie tworzy materialow ani shaderow.
 Skrypty sa dodatkiem. Sam plik GLB dziala bez nich.
