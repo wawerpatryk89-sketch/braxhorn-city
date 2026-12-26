@@ -17,6 +17,7 @@ Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dop
 | 4 | Monika | `Monika.zip`, `Monika_oryginal_20261114.zip` | W ROBOCIE | Claude, czat „Monika”, 26.12, 02:04 | |
 | 5 | Aneta | `Aneta_globalna_Unity.zip` | WOLNE | | |
 | 6 | Kiler | `kiler.zip` | WOLNE | | |
+| 8 | Michał | podaje właściciel | W ROBOCIE (właściciel 26.12, 14:08: „chyba jest gotowy”) | | |
 | 7 | Mateusz | `mateusz.zip` | WOLNE (potwierdzić z właścicielem) | | |
 
 ## Zawodnicy ligi (dopiero po ekipie, najpierw tylko obejrzeć, czy w ogóle wymagają poprawek)
@@ -31,3 +32,6 @@ Zwykłych ludzi z miasta nie poprawiać (właściciel, 26.12.2026, 01:55).
 - Skóra z porami i naturalnym połyskiem, włosy z pasm, ubrania z grubością i szwami.
 - Materiały PBR do Unity 6.7 URP (zasady w `AGENTS.md`), bez wypalonego światła. GLB, 1 jednostka = 1 metr.
 - Repozytorium jest publiczne: modeli, zdjęć i wizerunków osób nie wrzucać tu w otwartej postaci.
+
+## Jak oddać gotową postać (26.12.2026)
+Zamknij ją narzędziem `unity-tools/mistrzowie/windows/paczka_pc/zamknij.py` (hasło niepotrzebne, otworzy ją tylko komputer właściciela) i wypchnij folder `pc` na osobną gałąź `postac-imię`, na przykład `postac-patryk`. Wpisz to w tabeli. Animacje dokłada i sprawdza w Unity Claude, konto 2.

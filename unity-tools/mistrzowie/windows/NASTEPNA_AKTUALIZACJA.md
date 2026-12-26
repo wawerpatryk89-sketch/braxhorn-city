@@ -218,3 +218,6 @@ Dopisane 25.12, 20:41–20:43:
 177. **Jeepy i skuterki na wyspie**: dźwięk silnika i spaliny.
 178. **Zwierzęta** (gałąź `miasto-zwierzeta`, `Assets/Zwierzeta`): słoń, małpa, tygrys, żyrafa, hiena, zebra; krokodyl w robocie. Zacząć od słonia. Wiatr na sierści bierzemy z pogody miasta, nie z WindZone (tego modułu projekt nie ma). Sprawdzić, na jakim planie Tripo powstały modele: z darmowego nie wolno sprzedawać gry.
 179. **Dźwięki zwierząt**: tylko prawdziwe nagrania na wolnej licencji, żadnych z YouTube. Hiena: brak dobrego nagrania.
+180. **Postacie do wstawienia, gdy będą gotowe** (26.12, 14:08): Patryk, Michał, potem Monika i Kamil. Animacje tylko nasze gotowe; każdą osobę sprawdzić w Unity w ruchu (stanie, chód, bieg, ciosy), czy nic nie jest powykręcane.
+181. **Kto gdzie pracuje** (26.12, 14:09): Patryk jest głównym menedżerem salonu samochodowego, Monika prowadzi biuro nieruchomości, reszta tak jak było (Kamil: stacja paliw).
+182. **Arena z zewnątrz** jest skończona u kolegi, czekamy na pliki (gałąź `miasto-arena`).
