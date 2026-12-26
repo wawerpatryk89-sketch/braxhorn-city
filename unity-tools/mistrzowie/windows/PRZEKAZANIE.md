@@ -29,7 +29,16 @@ ChatGPT Work: jeśli nie masz dostępu do Unity na tym komputerze, nie zastępuj
 
 Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 26.12.2026, 00:55 (konto 2) — NAJNOWSZY
+## Stan 26.12.2026, 03:00 (konto 2) — NAJNOWSZY
+- **Pracujemy w `ProjektURP`** (kopia na URP 17.7, Unity 6000.7.1f1). `Projekt67` to zapas na starym systemie, `Projekt` oryginał 6.0: obu nie ruszać.
+- **Miasto działa na URP** i jest sprawdzone w ruchu w kilku miejscach (Arena, promenada, marina, tramwaj): materiały, cienie, odbicia, HDR, AgX, DLSS 4 w trybie DLAA. Drżenie obrazu zmierzone: 0,003 piksela (było 0,87).
+- **Pułapki, które kosztowały czas:** renderer musi mieć `postProcessData`, inaczej cała obróbka po cichu nie działa; Rendering Debugger pamięta przełączniki między uruchomieniami, zawsze Reset; `SurfaceCacheGI` przyjmuje najwyżej 2048 materiałów (miasto ma 5582) i przy pełnym mieście zawiesza Unity, włączać tylko po `odbite` z wyborem brył; lampy z modelu Sky Lounge naprawia `BraxLampyURP`.
+- **Wgrywanie:** zmiany w `unity67/4_urp`, `pakuj.sh`, paczka do `BRAXHORN\pilot\paczka.zip`, menu 8 albo polecenie `wgraj`. Polecenia pilota: spis w `BraxWindowsPraca.cs`. Zawieszone Unity zamyka `BRAXHORN\zamknij_unity.bat`.
+- **Zostało w URP:** klatki (w edytorze 17–29, główny wątek procesora), porządne wersje wody, basenów i luster, światło odbite dla wybranych brył, brzozy i iglaki bez shadera.
+- **Dalej:** morze i pogoda z `3_morze_pogoda` przepisane na URP, potem punkty 117, 124–131.
+- Okno Claude'a na Shadow zawsze zminimalizowane, żeby nie zasłaniało gry (właściciel, 02:54).
+
+## Stan 26.12.2026, 00:55 (konto 2)
 - **Projekt67 działa na Unity 6000.7.1f1**: import skończony, 0 błędów kompilacji. Oryginał `Projekt` nietknięty na 6.0.
 - **Interfejs zaakceptowany** (punkt 115), widziany w Unity: start, ustawienia, języki, wczytywanie, lot i rozpad. Kod: `unity67/2_interfejs`. Obrazy, muzyka i dźwięk `lot.wav` są tylko na Shadow (`Assets/Windows/Interfejs/Resources/Interfejs`).
 - **NIESPRAWDZONE:** prawdziwe wczytywanie miasta po GRAJ na 6.7, wygląd miasta, klatki na sekundę, przejście rozpadu w grę. Muzyki i dźwięku lotu nikt jeszcze nie ocenił.

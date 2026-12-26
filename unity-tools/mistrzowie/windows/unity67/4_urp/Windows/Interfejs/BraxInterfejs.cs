@@ -263,7 +263,7 @@ public sealed class BraxInterfejs : MonoBehaviour
         { "Menu gry otworzysz klawiszem ESC.", "Open the game menu with ESC." },
         { "W aucie SPACJA to hamulec ręczny.", "In a car SPACE is the handbrake." },
     };
-    // właściciel 26.12, 02:50: zamiast nazwy miasta (jest w logo) zmienne informacje o grze. Tylko to, co naprawdę jest w grze (liczby z BraxLigaMM, BraxIsolaDoro, scen miasta).
+    // właściciel 26.12, 02:50: zamiast nazwy miasta (jest w logo) zmienne informacje o grze. Tylko to, co naprawdę jest w grze; ukrytych miejsc nie nazywać i nie mówić, gdzie są (liczby z BraxLigaMM, BraxIsolaDoro, scen miasta).
     static readonly string[,] Fakty =
     {
         { "Liga Braxhorn", "Dziesięciu zawodników, dziewięć kolejek i jeden mistrz.", "Braxhorn League", "Ten fighters, nine rounds and one champion." },
@@ -275,7 +275,7 @@ public sealed class BraxInterfejs : MonoBehaviour
         { "Kasyno Wawer", "Ruletka, blackjack i poker. Kelner się uśmiecha, stół nigdy.", "Wawer Casino", "Roulette, blackjack and poker. The waiter smiles. The table never does." },
         { "Tor do kładów", "Las, błoto i bród na skraju miasta. Czyste buty zostaw w domu.", "Quad track", "Forest, mud and a ford at the edge of town. Leave clean shoes at home." },
         { "Dyskoteka Puls", "Bas czuć już na chodniku. W środku nikt nie patrzy na zegarek.", "Puls nightclub", "You feel the bass on the pavement. Inside, nobody checks the time." },
-        { "Stajnia PRL", "Pod górką za lasem stoi bunkier pełen klasyków. Nie każdy o nim wie.", "The PRL stable", "Behind the forest, a bunker full of classics. Not everyone knows it." },
+        { "Ktoś zbiera klasyki", "Podobno stoi ich cała kolekcja. Kto wie gdzie, ten nie mówi.", "Someone collects classics", "They say there is a whole collection. Those who know where don't talk." },
         { "Marina", "Jachty, motorówki i skutery wodne. Miasto najlepiej wygląda od strony wody.", "Marina", "Yachts, motorboats and jet skis. The city looks best from the water." },
         { "Salon Braxhorn Auto", "Najpierw patrzysz. Potem liczysz. Potem i tak kupujesz.", "Braxhorn Auto showroom", "First you look. Then you count. Then you buy it anyway." },
         { "Aquapark", "Zjeżdżalnie dla odważnych, leniwa rzeka dla tych po treningu.", "Aquapark", "Slides for the brave, a lazy river for after training." },

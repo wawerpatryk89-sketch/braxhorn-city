@@ -11,6 +11,11 @@ Najnowsze na górze. Wzór:
 
 ---
 
+## 26.12.2026, 03:00 — Claude, konto 2 — ZROBIONE, W TRAKCIE
+- Przejście na URP w `ProjektURP` (punkt 116): miasto widoczne i sprawdzone w ruchu, migotanie usunięte, kamera niżej (129), zmienne teksty na wczytywaniu (131).
+- Lista urosła do punktu 131. Postacie robią osobne czaty z `POSTACIE_LISTA.md`.
+- Następne: klatki, potem morze i pogoda na URP.
+
 ## 25.12.2026, 23:25 — Claude, konto 2 — ZROBIONE, NIESPRAWDZONE W RUCHU
 - Projekt67 otwarty w Unity 6.7, kod kompiluje się bez błędów. Trwa wczytywanie zasobów od nowa (około 2 godzin od 23:14).
 - Nowy interfejs z muzyką napisany i wgrany do Projekt67. W Unity jeszcze nieobejrzany.
