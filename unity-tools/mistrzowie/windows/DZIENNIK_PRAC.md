@@ -3,6 +3,12 @@
 Najnowsze na górze. Wzór:
 
 ```
+## 26.12.2026, 18:20–20:08 (Claude, konto 2)
+- Pokaz pogody na plaży (wichura, ulewa, burza, huragan). Film wejścia na arenę puszczony i sprawdzony do końca (200 s, potem walka): Brax leżał w podłodze (szkielet `BraxCialo` zmierzony na leżąco, poprawione i zapisane w scenie), sędzia miał strój tylko na części ciała (prefaby A1 i A2 poprawione), światła filmu były ok. 70 razy za mocne.
+- Sztuczny głos zapowiadającego odrzucony i skasowany w całości (zakaz, punkt 208). Kolega od głosów dostał zlecenie na próbę.
+- Wyspa Zwierząt wgrana i złożona, 20:03 pierwszy raz w grze w całości: `Wyspa_Gra` + `Wyspa_Zwierzat`, stada Slon 2, Zebra 3, Zyrafa 2, Hiena 3, Tygrys 1, Krokodyl 1, Malpa 3. Obejrzane: żyrafy z młodymi. Dodane moduły Unity: terrain, terrainphysics, particlesystem, wind, screencapture.
+- Do zrobienia: płynność na wyspie (20–25 kl/s przy lesie, 60 bez), kolizje kamieni i głazów, góry miasta w tle zamiast otwartego morza, trawa z map gęstości (`zwyspa trawa`), jeepy, skutery, łodzie, wodospady, nowe gatunki, podmiana miasto–wyspa w czasie rejsu. Arena: czarna mata w klatce (materiał `oktagon_mata` jest jasny), osobny spiker, w hali nieobejrzana nowa kamera walki.
+
 ## data, godzina — kto — ZACZYNAM / ZROBIONE / KOŃCZĘ
 - Co (numer z listy) i gdzie w Unity (scena, obiekt)
 - Sprawdzone w ruchu: tak / nie, co widać

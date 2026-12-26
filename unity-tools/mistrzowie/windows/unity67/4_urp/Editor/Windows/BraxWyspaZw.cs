@@ -29,7 +29,7 @@ public static class BraxWyspaZw
         if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop"; if (!AssetDatabase.IsValidFolder("Assets/WyspaZwierzat")) return "najpierw: wstaw wyspa"; if (co == "spis") return Spis();
         var zegar = System.Diagnostics.Stopwatch.StartNew(); bool nowa = !File.Exists(S); var s = nowa ? EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive) : EditorSceneManager.OpenScene(S, OpenSceneMode.Additive); string w; var akt = SceneManager.GetActiveScene(); try
         {
-            SceneManager.SetActiveScene(s); w = co switch { "teren" => Teren(s), "modele" => Modele(s), "rosliny" => Rosliny(s), "morze" => Morze(s), "trawa" => Trawa(s), "zdjecia" => Zdjecia(), "ziemia" => Ziemia(), _ => "nie znam kroku " + co }; SceneManager.SetActiveScene(akt); EditorSceneManager.SaveScene(s, S);
+            SceneManager.SetActiveScene(s); w = co switch { "teren" => Teren(s), "modele" => Modele(s), "rosliny" => Rosliny(s), "morze" => Morze(s), "trawa" => Trawa(s), "zdjecia" => Zdjecia(), "ziemia" => Ziemia(), "zwierzeta" => Zwierzeta(s), _ => "nie znam kroku " + co }; SceneManager.SetActiveScene(akt); EditorSceneManager.SaveScene(s, S);
         }
         finally { if (akt.isLoaded) SceneManager.SetActiveScene(akt); EditorSceneManager.CloseScene(s, true); }
         AssetDatabase.SaveAssets(); return w + " (" + (zegar.ElapsedMilliseconds / 1000) + " s)";
@@ -165,6 +165,22 @@ public static class BraxWyspaZw
             var kad = new List<string>(); foreach (var (n, a, b) in pk) { g.transform.position = W(a); g.transform.LookAt(W(b)); for (int i = 0; i < 6; i++) k.Render(); var pr = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(1280, 720, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); t.Apply(); RenderTexture.active = pr; File.WriteAllBytes(Path.Combine(BraxWindowsPraca.Katalog, "wz_" + n + ".jpg"), t.EncodeToJPG(88)); Object.DestroyImmediate(t); kad.Add(n); } k.targetTexture = null; return "zdjęcia " + string.Join(", ", kad);
         }
         finally { Object.DestroyImmediate(g); Object.DestroyImmediate(rt); }
+    }
+
+    // ---------------- zwierzęta w miejscach wyznaczonych przez kolegę, stadami ----------------
+    [Serializable] sealed class ZPunkt { public float x = 0f, y = 0f, z = 0f, obrot_y = 0f; } [Serializable] sealed class ZGat { public string gatunek = "", typ = ""; public ZPunkt[] punkty = null; } [Serializable] sealed class ZPlik { public ZGat[] zwierzeta = null; }
+    // gatunek u kolegi → prefab, ile sztuk w stadzie, ile młodych, jak szeroko, po jakim terenie wędruje
+    static readonly (string gat, string pf, int ile, int mlode, float rozrzut, float teren)[] Kto = { ("slon", "Slon", 6, 2, 12f, 70f), ("zebra", "Zebra", 12, 3, 14f, 90f), ("zyrafa", "Zyrafa", 6, 2, 14f, 80f), ("hiena", "Hiena", 5, 0, 7f, 80f), ("tygrys", "Tygrys", 2, 0, 8f, 45f), ("krokodyl", "Krokodyl", 5, 0, 9f, 25f), ("malpa", "Malpa", 10, 3, 9f, 50f) };
+    static string Zwierzeta(Scene s)
+    {
+        var kor = Grupa(s, "Wyspa | zwierzęta", true); var d = JsonUtility.FromJson<ZPlik>(File.ReadAllText(R + "Dane/zwierzeta_punkty.json")); if (d == null || d.zwierzeta == null) return "nie czytam miejsc zwierząt"; var wy = new List<string>(); var mod = s.GetRootGameObjects().FirstOrDefault(g => g.name == "Wyspa | modele"); var wody = mod ? mod.GetComponentsInChildren<MeshRenderer>(true).Where(r => r.name.StartsWith("woda_") && r.bounds.size.y < 1.5f * K).Select(r => r.bounds).ToArray() : new Bounds[0];
+        foreach (var (gat, pf, ile, mlode, rozrzut, teren) in Kto)
+        {
+            var wz = AssetDatabase.LoadAssetAtPath<GameObject>("Assets/Zwierzeta/" + pf + "/" + pf + ".prefab"); if (!wz) { wy.Add("brak prefabu " + pf); continue; } var pun = d.zwierzeta.Where(q => q.gatunek == gat || q.gatunek.StartsWith(gat + " ")).SelectMany(q => q.punkty ?? new ZPunkt[0]).Select(p => new Vector3(p.x, p.y, p.z)).ToList(); int st = 0;
+            while (pun.Count > 0) { var sr = pun[0]; var gr = pun.Where(p => (p - sr).magnitude < 130f).ToList(); pun.RemoveAll(p => gr.Contains(p)); sr = gr.Aggregate(Vector3.zero, (a, b) => a + b) / gr.Count; var naj = gr.OrderBy(p => (p - sr).sqrMagnitude).First(); var g = new GameObject("Stado | " + pf + " " + (++st)); g.transform.SetParent(kor, false); g.transform.position = W(naj); var c = g.AddComponent<Stado>(); c.wzor = wz; c.ile = Mathf.Min(ile, Mathf.Max(2, gr.Count + 2)); c.mlode = Mathf.Min(mlode, c.ile / 3); c.rozrzut = rozrzut * K; c.teren = teren * K; c.skala = K; c.zasieg = 380f; float po = Poz.y; foreach (var b in wody) { var q = b; q.Expand(new Vector3(120f, 0f, 120f)); if (g.transform.position.x > q.min.x && g.transform.position.x < q.max.x && g.transform.position.z > q.min.z && g.transform.position.z < q.max.z && Mathf.Abs(b.max.y - g.transform.position.y) < 14f) po = Mathf.Max(po, b.max.y); } c.poziomWody = po; if (st >= 3) break; }
+            wy.Add(pf + " stad " + st);
+        }
+        return string.Join(", ", wy) + ", wód " + wody.Length;
     }
 
     // ---------------- morze wokół wyspy ----------------
