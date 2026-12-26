@@ -34,7 +34,17 @@ ChatGPT Work: jeśli nie masz dostępu do Unity na tym komputerze, nie zastępuj
 
 Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 26.12.2026, 14:55 (konto 2) — NAJNOWSZY
+## Stan 26.12.2026, 22:00 (konto 2) — NAJNOWSZY: WYSPA ZWIERZĄT
+Wzór wyglądu: zdjęcia kolegi (`Zdjecia/g_*.jpg`, `sklad_*.jpg`, `jeep_*.jpg` w jego paczce). Właściciel gra na padzie, ogląda na telewizorze, pisze z telefonu.
+
+- **Uruchomienie:** pilot `zwyspa graj` (scena `Wyspa_Gra` + `Wyspa_Zwierzat`, bez miasta, bo razem nie mieszczą się w 16 GB). Powrót do miasta: `stop`, `zwyspa koniec`.
+- **Kroki składania (przy zatrzymanej grze):** `zwyspa wysokosci`, `grunt`, `rosliny`, `trawa`, `barwy`, `karta` (zawsze po `rosliny`), `morze2`, `budowle`, `pomost`, `znaki`, `pojazdy`, `czasteczki`, `zwierzeta`, `prom` (otwiera scenę miasta, ok. 2 min), `promwejscie`, `niebo`.
+- **Próby w grze:** `zwyspa wsiadz`, `wysiadz`, `auto`, `wjazd` (auto samo jedzie z parkingu na pętlę), `akcja` / `co-moge` (przycisk akcji i napis), `slady`, `rosl`, `gpu` i po chwili `gpukoniec` (czas karty), `oknaed`, `co:0.43,0.35` (co jest w tym punkcie obrazu), `t-cien0`, `t-ros0`, `t-traw0`, `t-gl0` (wyłączniki do mierzenia).
+- **Układ:** plan w metrach (x wschód, z północ, morze 0) → świat `(700, -2.59, -6500) + m × 1,2944`. Kamera `yaw 180` patrzy na północ, z pomostu na wyspę.
+- **Nie wracać do tych błędów:** bufor rozkazów rysowania musi być zapisywany jako `RWBuffer<uint>` (bajtowy przepada bez błędu); przy `RenderMeshIndirect` macierz obiektu to środek `worldBounds`, więc wierzchołek liczony od razu w świecie; widok sceny Unity otwarty w czasie gry kosztuje ok. 20 ms na klatkę (`BraxEkran` zamyka go na czas gry); `przeswit` w `BraxChampionsCar` pilnuje wysokości auta, gdy bryła zderzeń zaczyna się nad ziemią.
+- **Dane wyspy (modele, obrazy, maski, `wjazd.zip`) nie idą do repozytorium**, jest publiczne.
+
+## Stan 26.12.2026, 14:55 (konto 2)
 
 Pracujemy tylko w `BRAXHORN\ProjektURP` (Unity 6.7, URP). Pilot: `BRAXHORN\pilot\polecenie.txt` (pierwszy wiersz to numer, ostatni użyty 2062), wyniki w `wynik.txt`. Pliki do wgrania: `pilot\paczka.zip` i `wgraj`, a inne paczki z tego folderu przez `wgraj <nazwa>`.
 

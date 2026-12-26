@@ -617,9 +617,16 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         pose.Set(BraxPose.Mode.Auto, transform); pose.klip = true; pose.SetGrips(chwytL, chwytP);
     }
 
+    // 26.12, 21:48 (wyspa): przy drzwiach leży kłoda albo ziemia lekko się wznosi i nie dało się wysiąść. Próbowane po kolei: przy drzwiach, krok dalej, z tyłu, druga strona
     bool SafeExit(out Vector3 feet)
     {
-        feet = doorApproach.position;
+        var d = doorApproach.position; var bok = transform.InverseTransformPoint(d); var od = (transform.right * Mathf.Sign(bok.x)); float w = Mathf.Max(.01f, worldScale);
+        foreach (var m in new[] { d, d + od * (.7f * w), d - transform.forward * (1.1f * w), d + od * (.7f * w) - transform.forward * (1.4f * w), d + transform.forward * (1.3f * w) + od * (.4f * w), d - od * (Mathf.Abs(bok.x) * 2f * Mathf.Abs(transform.lossyScale.x)) }) if (WolneMiejsce(m, out feet)) return true;
+        feet = d; return false;
+    }
+    bool WolneMiejsce(Vector3 gdzie, out Vector3 feet)
+    {
+        feet = gdzie;
         if (!driver || !driver.body) return false;
         float radius = driver.body.radius;
         float height = driver.body.height;
@@ -645,6 +652,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         {
             var c = overlapScratch[i];
             if (!c || c.transform.IsChildOf(transform)) continue;
+            if (c is TerrainCollider || c.bounds.max.y < feet.y + .45f * Mathf.Max(.01f, worldScale)) continue;   // łagodny grunt i niska kłoda nie zamykają drogi
             return false;
         }
         return true;

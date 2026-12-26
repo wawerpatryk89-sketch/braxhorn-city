@@ -15,12 +15,13 @@ public static class BraxEkran
     const string M = "MIASTO MISTRZÓW/Gra na cały ekran", Nazwa = "BRAXHORN na cały ekran"; const BindingFlags F = BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic;
     static readonly Type Typ = typeof(EditorWindow).Assembly.GetType("UnityEditor.GameView");
     public static bool Pelny { get => EditorPrefs.GetBool("BraxPelnyEkran", true); set => EditorPrefs.SetBool("BraxPelnyEkran", value); }
-    static BraxEkran() { EditorApplication.playModeStateChanged += s => { if (s == PlayModeStateChange.EnteredPlayMode) EditorApplication.delayCall += () => Ustaw(); else if (s == PlayModeStateChange.ExitingPlayMode) Zamknij(); }; }
+    static BraxEkran() { EditorApplication.playModeStateChanged += s => { if (s == PlayModeStateChange.EnteredPlayMode) EditorApplication.delayCall += () => Ustaw(); else if (s == PlayModeStateChange.ExitingPlayMode) Zamknij(); else if (s == PlayModeStateChange.EnteredEditMode) EditorApplication.delayCall += WrocScene; }; }
     [MenuItem(M, priority = 21)] static void Przelacz() { Pelny = !Pelny; Ustaw(); }
     [MenuItem(M, true)] static bool Stan() { Menu.SetChecked(M, Pelny); return true; }
 
     static EditorWindow Okno() { foreach (var o in Resources.FindObjectsOfTypeAll(Typ)) if (o.name == Nazwa) return (EditorWindow)o; return null; }
     static List<EditorWindow> Zwykle() { var l = new List<EditorWindow>(); foreach (var o in Resources.FindObjectsOfTypeAll(Typ)) if (o.name != Nazwa) l.Add((EditorWindow)o); return l; }
+    static void WrocScene() { if (SessionState.GetBool("BraxScenaZamknieta", false) && !Application.isPlaying) { SessionState.SetBool("BraxScenaZamknieta", false); if (Resources.FindObjectsOfTypeAll<SceneView>().Length == 0) try { EditorWindow.GetWindow<SceneView>("Scene", false, Typ); } catch (Exception e) { Debug.LogWarning("BRAX_EKRAN widok sceny: " + e.Message); } } }
     static void Zamknij()
     {
         foreach (var z in Resources.FindObjectsOfTypeAll<BraxZaslona>()) try { if (z && z.maximized) z.maximized = false; } catch (Exception e) { Debug.LogWarning("BRAX_EKRAN układ okien: " + e.Message); }
@@ -38,8 +39,11 @@ public static class BraxEkran
     {
         var zw = Zwykle(); if (zw.Count == 0) return; var ix = Typ.GetProperty("selectedSizeIndex", F); if (ix != null) SessionState.SetInt("BraxRozmiarOkna", (int)ix.GetValue(zw[0])); if (Resources.FindObjectsOfTypeAll<BraxZaslona>().Length == 0) EditorWindow.GetWindow<BraxZaslona>("Gra na całym ekranie", false, Typ); foreach (var g in zw) if (g) g.Close();
         // pod spodem Unity rysowało jeszcze całą scenę, listę obiektów i inspektor, co klatkę (26.12, 21:39: 27 z 50 ms na klatkę). Pusta karta na całe okno edytora wyłącza to na czas gry, STOP przywraca układ
+        foreach (var sv in Resources.FindObjectsOfTypeAll<SceneView>()) { SessionState.SetBool("BraxScenaZamknieta", true); sv.Close(); }
         EditorApplication.delayCall += () => { if (!Application.isPlaying) return; var z = Resources.FindObjectsOfTypeAll<BraxZaslona>().FirstOrDefault(); try { if (z && !z.maximized) z.maximized = true; } catch (Exception e) { Debug.LogWarning("BRAX_EKRAN układ okien: " + e.Message); } var w = Okno(); if (w) w.Focus(); };
     }
+    /// <summary>dla pilota: jakie okna edytora są otwarte</summary>
+    public static string Spis() => string.Join("; ", Resources.FindObjectsOfTypeAll<EditorWindow>().Select(w => w.GetType().Name + (w.name == Nazwa ? " (gra)" : "") + " " + w.position.width.ToString("F0") + "×" + w.position.height.ToString("F0") + (w.maximized ? " na całość" : "") + (w.docked ? " w układzie" : " osobno")));
     public static string Ustaw()
     {
         try

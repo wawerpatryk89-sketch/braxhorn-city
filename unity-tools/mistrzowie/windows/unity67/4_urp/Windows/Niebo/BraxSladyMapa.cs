@@ -34,7 +34,7 @@ public sealed class BraxSladyMapa
         bool zmiana = v.Count > 0; cb.Clear(); cb.SetRenderTarget(mapa, 0); var g = new Vector2(gracz.x, gracz.z); vc.Clear(); uc.Clear();
         if (!jest) { cb.ClearRenderTarget(false, true, Color.clear); srodek = g; jest = true; zmiana = true; }
         else if (Mathf.Abs(g.x - srodek.x) > .5f || Mathf.Abs(g.y - srodek.y) > .5f) { float h = Bok * .5f; if (g.x > srodek.x) Pas(srodek.x + h, g.x + h, true); else if (g.x < srodek.x) Pas(g.x - h, srodek.x - h, true); if (g.y > srodek.y) Pas(srodek.y + h, g.y + h, false); else if (g.y < srodek.y) Pas(g.y - h, srodek.y - h, false); srodek = g; }
-        int czysc = vc.Count; if (Time.time > nastZacier) { nastZacier = Time.time + 2f; Prostokat(vc, uc, 0f, 0f, 1f, 1f, Mathf.Exp(-2f / Mathf.Lerp(150f, 14f, Mathf.Clamp01(wiatr * wiatr)))); }
+        int czysc = vc.Count; if (Time.time > nastZacier) { nastZacier = Time.time + 2f; Prostokat(vc, uc, 0f, 0f, 1f, 1f, Mathf.Exp(-2f / Mathf.Lerp(BraxWyspaGra.NaWyspie ? 600f : 150f, 14f, Mathf.Clamp01(wiatr * wiatr)))); }
         if (vc.Count == 0 && !zmiana) { Shader.SetGlobalVector(IdP, new Vector4(srodek.x, srodek.y, 1f / Bok, 1f)); return; }
         int stopy = v.Count, nt = t.Count; v.AddRange(vc); u.AddRange(uc); int cz0 = t.Count; for (int i = 0; i < vc.Count; i += 4) { int k = stopy + i; if (i == czysc) cz0 = t.Count; t.Add(k); t.Add(k + 1); t.Add(k + 2); t.Add(k + 2); t.Add(k + 1); t.Add(k + 3); } if (czysc >= vc.Count) cz0 = t.Count;
         siatka.Clear(false); siatka.SetVertices(v); siatka.SetUVs(0, u); siatka.subMeshCount = 3; siatka.SetTriangles(t.GetRange(nt, cz0 - nt), 0, false); siatka.SetTriangles(t.GetRange(cz0, t.Count - cz0), 1, false); siatka.SetTriangles(t.GetRange(0, nt), 2, false);

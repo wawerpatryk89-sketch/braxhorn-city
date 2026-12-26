@@ -21,6 +21,7 @@ public sealed class BraxMorzeMM : MonoBehaviour
     public static bool PoraWejscia(float h) { foreach (var r in Rejsy) if (h > r - .7f && h < r) return true; return false; }
     void Statek(BraxGymPlayer g, float dt)
     {
+        if (BraxWyspaGra.NaWyspie) return;      // przy wyspie statek stoi przy pomoście, rozkład rejsów jest miejski
         if (!statek) { if (Time.time < szukaj) return; szukaj = Time.time + 4f; foreach (var q in FindObjectsByType<BraxRejsStatku>(FindObjectsSortMode.None)) if (q.kodYachtClub == "W02") statek = q; if (!statek) return; port = statek.transform.position; portR = statek.transform.rotation; tor = new Tor(Trasa); Poklad(); }
         float h = BraxZycie.Godzina; var T = statek.transform; int nr = -1; for (int i = 0; i < Rejsy.Length; i++) if (h >= Rejsy[i] && h < Rejsy[i] + .4f) nr = BraxZycie.Dzien * 2 + i; bool blisko = false; foreach (var r in Rejsy) if (h > r - .17f && h < r) blisko = true;
         if (blisko && !uprzedzil && etap == E.Port) { uprzedzil = true; Buczek(1); if (Vector3.Distance(g.transform.position, port) < 260f * K) BraxChampionsGry.Pokaz("P&M AURELIA odpływa za chwilę", 5f); }
