@@ -11,7 +11,7 @@
 Zacznij od jednego zwierzęcia, np. słonia. **Całość nie była jeszcze uruchomiona w Unity 6.7.**
 
 ## Co jest w środku
-Model GLB w metrach, przodem do osi Z, z materiałami PBR i teksturami 4096. Trzy poziomy szczegółów, około 69–79 tys., 36–39 tys. i 13–18 tys. trójkątów (węże i rekin 32–34 tys. w środkowym). Szkielet i 7 zapętlonych animacji w miejscu: Stoi, Rozglada_sie, Chodzi, Biegnie, Je, Spi, Reaguje.
+Model GLB w metrach, przodem do osi Z, z materiałami PBR i teksturami 4096. Trzy poziomy szczegółów, około 69–79 tys., 36–39 tys. i 13–18 tys. trójkątów (węże i rekin 32–34 tys. w środkowym, krab 46, 23 i 9 tys.). Szkielet i 7 zapętlonych animacji w miejscu: Stoi, Rozglada_sie, Chodzi, Biegnie, Je, Spi, Reaguje.
 
 | Zwierzę | Chód m/s | Bieg m/s |
 |---|---|---|
