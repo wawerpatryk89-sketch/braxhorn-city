@@ -1,0 +1,35 @@
+SLON AFRYKANSKI - Unity 6.7, URP, Windows
+Instalacja: Assets/Zwierzeta/Wspolne/CZYTAJ.txt
+
+MODEL: Slon.glb
+1 jednostka = 1 metr. Punkt zerowy na ziemi miedzy nogami. Przod w strone osi Z. Wysokosc w lopatce okolo 3,2 m, dlugosc calosci 4,7 m.
+Slon_LOD0 + Slon_Oczy_LOD0: 78 981 trojkatow (100%)
+Slon_LOD1 + Slon_Oczy_LOD1: 39 311 trojkatow (50%)
+Slon_LOD2 + Slon_Oczy_LOD2: 15 871 trojkatow (20%)
+Oczy to osobne kule z polyskiem, powieki sie zamykaja. Kosci: 65, najwyzej 4 na wierzcholek.
+
+MATERIALY (standard glTF, metaliczny PBR, w pliku GLB)
+Slon       cale cialo, tekstury 4096
+Slon_Oko   oczy i powieki, tekstury 2048 x 1024
+Kolor (sRGB), Normalna (OpenGL, Y+), Chropowatosc, Metalicznosc (wszedzie 0), AO. Mapy siedza w pliku GLB jako PNG.
+Zwierze nie swieci, wiec mapy swiecenia nie ma. Futro jest wyrzezbione w modelu, bez przezroczystych kart, wiec nie rusza sie na wietrze.
+
+ANIMACJE (w pliku GLB, w miejscu, wszystkie zapetlone)
+Stoi 10 s | Rozglada_sie 8 s | Chodzi 2 s | Biegnie 0,95 s
+Je 9 s: zbiera traba i wklada do pyska | Spi 10 s: na stojaco | Reaguje 4,6 s: podnosi trabe i rozklada uszy
+Predkosc chodu 1,1 m/s, biegu 3,2 m/s.
+Dotkniecia ziemi w czesciach cyklu, chod: 0 / 0,2 / 0,5 / 0,7 (tylna L, przednia L, tylna P, przednia P).
+Bieg: 0 / 0,22 / 0,5 / 0,72 (tylna L, przednia L, tylna P, przednia P).
+Pysk jest w modelu zamkniety: przy jedzeniu i glosie szczeka rusza sie tylko lekko.
+
+KILKA SZTUK NARAZ
+Przeciagnij prefab tyle razy, ile trzeba. Kazda sztuka ma troche inna wielkosc ("Rozrzut Wielkosci") i zaczyna w innym momencie.
+
+DZWIEKI
+Ta paczka nie ma zadnych dzwiekow. Zwierze dziala bez nich, po prostu milczy.
+Zeby je dodac: folder Assets/Zwierzeta/Slon/Dzwieki, pliki WAV o nazwach Slon_<nazwa>_<numer>.wav,
+np. Slon_Krok_1.wav, potem menu Zwierzeta > Zbuduj prefaby. Nazwy, ktorych szuka skrypt:
+Krok, Parskniecie, Pomruk, Trabienie, Trawa, Zucie
+
+NIESPRAWDZONE
+Paczka nie byla uruchomiona w Unity 6.7. Plik GLB przeszedl kontrole glTF Validator bez bledow, skrypty kompiluja sie z bibliotekami Unity 2021.1.

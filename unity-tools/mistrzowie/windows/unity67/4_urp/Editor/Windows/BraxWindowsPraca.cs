@@ -81,7 +81,7 @@ public static class BraxWindowsPraca
         catch (IOException) { }
         finally { if (Kolejka.Count > 0 && EditorApplication.timeSinceStartup >= czekajDo) { var x = Kolejka.Dequeue(); string w; try { w = Wykonaj(x.Substring(x.IndexOf('|') + 1)); } catch (Exception e) { w = "BŁĄD " + e.Message; } File.AppendAllText(Path.Combine(Kat, "wynik.txt"), DateTime.Now.ToString("HH:mm:ss ") + x + " → " + w + "\n"); } }
     }
-    static readonly Queue<string> Kolejka = new Queue<string>(); static double czekajDo;
+    static readonly Queue<string> Kolejka = new Queue<string>(); static double czekajDo; static Action zwMetoda;
     static void Pole(BraxGymPlayer g, string n, float v) => typeof(BraxGymPlayer).GetField(n, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(g, v);
     // materiały, których shader nie działa na URP (rysują się na różowo), z miejscem, gdzie stoją
     static string Rozowe()
@@ -144,6 +144,12 @@ public static class BraxWindowsPraca
             case "migotanie": return BraxMigotanie.Wykonaj(c.Length > 1 && c[1] == "napraw");
             case "litery": return BraxMigotanie.Litery();
             case "otworz": { var q = AssetDatabase.FindAssets(c[1] + " t:Scene").Select(AssetDatabase.GUIDToAssetPath).First(x => Path.GetFileNameWithoutExtension(x) == c[1]); return EditorSceneManager.OpenScene(q, OpenSceneMode.Single).path; }
+            case "zwierze": { // zwierze <nazwa> <metry przed kamerą> [w bok] [metoda, np. Jedz]; tylko w Play, znika po Stop
+                if (!Application.isPlaying) return "najpierw graj"; var q = AssetDatabase.FindAssets(c[1] + " t:Prefab", new[] { "Assets/Zwierzeta" }).Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault(x => Path.GetFileNameWithoutExtension(x) == c[1]); if (q == null) return "nie ma prefabu " + c[1];
+                var ka = Camera.main.transform; var pr = Vector3.ProjectOnPlane(ka.forward, Vector3.up).normalized; var bo = Vector3.Cross(Vector3.up, pr); var m = ka.position + pr * L(c[2]) + bo * (c.Length > 3 ? L(c[3]) : 0f); float y = float.MinValue; foreach (var h in Physics.RaycastAll(m + Vector3.up * 1f, Vector3.down, 40f, ~0, QueryTriggerInteraction.Ignore)) y = Mathf.Max(y, h.point.y); if (y < -1e6f) return "nie ma ziemi w " + m;
+                var o = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(q), new Vector3(m.x, y, m.z), Quaternion.LookRotation(bo)); o.name = c[1] + "_proba"; if (c.Length > 4) { var z = o.GetComponents<MonoBehaviour>().First(x => x.GetType().Name == c[1]); z.GetType().GetField("samodzielne").SetValue(z, false); zwMetoda = () => { if (z) { if (c[4] == "Idz" || c[4] == "Biegnij") z.SendMessage(c[4], z.transform.position + z.transform.forward * 25f); else if (c[4] == "Jedz") z.SendMessage(c[4], 9); else if (c[4] == "Spij") z.SendMessage(c[4], 60f); else z.SendMessage(c[4]); } }; EditorApplication.delayCall += () => zwMetoda(); }
+                return c[1] + " w " + o.transform.position.ToString("F1"); }
+            case "prefaby": return EditorApplication.ExecuteMenuItem("Zwierzeta/Zbuduj prefaby") ? "ok" : "nie ma tego menu";
             case "popraw": return BraxPoprawki.Wykonaj();
             case "restart": if (EditorApplication.isPlaying) return "najpierw stop"; EditorApplication.OpenProject(Path.GetDirectoryName(Application.dataPath)); return "Unity wstaje od nowa";
             case "zapisz": return BraxWyspy.Zapisz();

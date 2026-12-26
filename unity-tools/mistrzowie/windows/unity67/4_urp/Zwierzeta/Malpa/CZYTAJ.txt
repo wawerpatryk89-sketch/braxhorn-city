@@ -1,0 +1,34 @@
+MALPA - KAPUCYNKA BIALOLICA - Unity 6.7, URP, Windows
+Instalacja: Assets/Zwierzeta/Wspolne/CZYTAJ.txt
+
+MODEL: Malpa.glb
+1 jednostka = 1 metr. Punkt zerowy na ziemi miedzy dlonmi a stopami. Przod w strone osi Z.
+Malpa_LOD0 + Malpa_Oczy_LOD0: 79 502 trojkaty (100%)
+Malpa_LOD1 + Malpa_Oczy_LOD1: 39 430 trojkatow (50%)
+Malpa_LOD2 + Malpa_Oczy_LOD2: 17 654 trojkaty (22%)
+Oczy to osobne kule z polyskiem, powieki sie zamykaja. Kosci: 57, najwyzej 4 na wierzcholek.
+Wzrost na dwoch nogach 65 cm.
+Owoc w prawej dloni wisi na kosci Owoc. Widac go tylko w animacji Je, w pozostalych ma skale bliska zera.
+
+MATERIALY (standard glTF, metaliczny PBR, w pliku GLB)
+Malpa       cale cialo, tekstury 4096
+Malpa_Oko   oczy, powieki i owoc, tekstury 1024
+Kolor (sRGB), Normalna (OpenGL, Y+), Chropowatosc, Metalicznosc (wszedzie 0), AO. Mapy siedza w pliku GLB jako PNG, bez strat.
+Malpa nie swieci, wiec mapy swiecenia nie ma. Futro jest wyrzezbione w modelu, bez przezroczystych kart, wiec nie rusza sie na wietrze.
+
+ANIMACJE (w pliku GLB, w miejscu, wszystkie zapetlone)
+Stoi 6,0 s | Rozglada_sie 6,6 s (wstaje na dwie nogi i opada) | Chodzi 0,6 s | Biegnie 0,4 s
+Je 7,0 s (siedzi z owocem) | Spi 6,0 s (na siedzaco) | Reaguje 3,2 s (zaczyna i konczy w pozie Stoi)
+Predkosc chodu 0,50 m/s, biegu 2,0 m/s.
+Dotkniecia ziemi w czesciach cyklu (stopa L, dlon P, stopa P, dlon L): chod 0 / 0,12 / 0,50 / 0,62.
+Bieg (stopa L, stopa P, dlon L, dlon P): 0 / 0,11 / 0,47 / 0,58.
+Usta sa w modelu zamkniete: przy jedzeniu i glosie broda rusza sie tylko lekko.
+
+DZWIEKI
+Ta paczka nie ma zadnych dzwiekow. Zwierze dziala bez nich, po prostu milczy.
+Zeby je dodac: folder Assets/Zwierzeta/Malpa/Dzwieki, pliki WAV o nazwach Malpa_<nazwa>_<numer>.wav,
+np. Malpa_Cwierkanie_1.wav, potem menu Zwierzeta > Zbuduj prefaby. Nazwy, ktorych szuka skrypt:
+Cwierkanie, Kes, Krok, Krok_piasek, Ostrzezenie, Szczebiot, Zew, Zucie
+
+NIESPRAWDZONE
+Paczka nie byla uruchomiona w Unity 6.7. Plik GLB przeszedl kontrole glTF Validator bez bledow, skrypty kompiluja sie z bibliotekami Unity 2021.1.

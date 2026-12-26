@@ -16,7 +16,7 @@ public static class BraxPaczka
     {
         if (!Path.GetFileName(Path.GetDirectoryName(Application.dataPath)).Contains("URP")) { Debug.LogError("BRAX_PACZKA tylko w kopii ProjektURP"); return; }
         if (!File.Exists(Zip)) { Debug.LogWarning("BRAX_PACZKA brak " + Zip); return; }
-        string baza = Path.GetFullPath(Application.dataPath) + Path.DirectorySeparatorChar; int nowe = 0, zmienione = 0, takie = 0, usuniete = 0; string[] wolno = { ".cs", ".shader", ".hlsl", ".cginc", ".uss", ".uxml", ".txt", ".json", ".meta", ".jpg", ".png", ".wav", ".compute", ".bytes" };
+        string baza = Path.GetFullPath(Application.dataPath) + Path.DirectorySeparatorChar; int nowe = 0, zmienione = 0, takie = 0, usuniete = 0; string[] wolno = { ".cs", ".shader", ".hlsl", ".cginc", ".uss", ".uxml", ".txt", ".json", ".meta", ".jpg", ".png", ".wav", ".compute", ".bytes", ".glb" };
         using (var z = ZipFile.OpenRead(Zip)) foreach (var e in z.Entries)
         {
             if (e.FullName.EndsWith("/")) continue; byte[] d; using (var s = e.Open()) using (var m = new MemoryStream()) { s.CopyTo(m); d = m.ToArray(); }
