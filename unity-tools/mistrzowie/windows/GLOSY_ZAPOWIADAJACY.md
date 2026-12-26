@@ -4,6 +4,8 @@
 
 Zasady plików, praw i oddania są w `GLOSY_LISTA.md`. Nazwa głosu: `zap`, na przykład `zap_wstep1.wav` i `zap_wstep1_en.wav`. Jeden człowiek w obu językach.
 
+**ZAKAZ (właściciel, 26.12, 19:06): żadnego sztucznego głosu z syntezatora, ani w grze, ani „na próbę”.** Tymczasowe 219 kwestii skasowane. Do czasu prawdziwych nagrań film idzie z samymi napisami, halą i muzyką. Właściciel chce **całą zapowiedź**, nie samo imię.
+
 **Najważniejsze (właściciel, 26.12, 19:00): imiona (`…_ksywa`) wykrzyczane przeciągle jak w UFC.** „BRAAAAAXXX!!!”: samogłoska około 3 sekund, głos rośnie, lekka chrypa, na końcu długie „xxx”. Tak samo NYYYXA, KROOOV, VEEEXA, DAAANNY, NIIINA i reszta. Bez śpiewania i bez efektów, sam czysty mikrofon. **Głos niski, twardy, męski: próba z wysokim, podniesionym głosem została od razu odrzucona (19:03).** Ma krzyczeć siłą, a nie wysokością.
 
 ## Jak ma brzmieć

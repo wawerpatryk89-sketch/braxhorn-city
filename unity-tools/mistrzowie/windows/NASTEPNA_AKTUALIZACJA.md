@@ -246,3 +246,4 @@ Dopisane 25.12, 20:41–20:43:
 205. **Kolega od zwierząt robi już tylko łatwe, bez futra** (26.12, 16:05; na futrzaki nie ma kredytów): węże, iguana, waran, krab, flaming, pelikan. Zachowania dla nich są już wpisane w `Charakter.cs` (nazwy klas: `Pyton`, `Zmija`, `Iguana`, `Waran`, `Flaming`, `Pelikan`).
 206. **Imię wykrzyczane przeciągle** (26.12, 19:00): zapowiadający woła „BRAAAAAXXX!!!” jak w UFC, samogłoska ok. 3 s, głos idzie w górę, „x” też długie. Tak samo rywale. Próba z tymczasowego głosu odrzucona i usunięta (19:03), nagrywa kolega od głosów.
 207. **Film przed walką najpierw sprawdza Claude, dopiero potem pokaz** (26.12, 18:36, „żeby nie było lipy”).
+208. **Zakaz sztucznych głosów i cała zapowiedź prawdziwym, twardym męskim głosem** (26.12, 19:06): syntezator wyrzucony z gry w całości; spiker ma nagrać komplet zapowiedzi, imię przeciągłe i wykrzyczane.
