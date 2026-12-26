@@ -1,0 +1,57 @@
+#ifndef MM_PODSTAWA_INCLUDED
+#define MM_PODSTAWA_INCLUDED
+// WSPÓLNA PODSTAWA SHADERÓW MIASTA NA URP 17.7 (Unity 6.7).
+// Shader podaje tylko powierzchnię: void MMPowierzchnia(MMDane d, inout MMPow s). Słońce, cienie, lampy, odbicia, światło odbite i mgłę liczy URP.
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Lighting.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
+
+struct MMWierz
+{
+    float4 pos : POSITION; float3 normal : NORMAL; float4 tangent : TANGENT;
+    float2 uv0 : TEXCOORD0; float2 uv1 : TEXCOORD1; float2 uv2 : TEXCOORD2; float4 zap3 : TEXCOORD3; float4 zap7 : TEXCOORD7; float4 kol : COLOR;
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+};
+struct MMDane      // co shader dostaje w punkcie
+{
+    float4 uv;     // xy: zestaw 0, zw: zestaw 1
+    float3 ws, wid; float3 n; float4 t; float4 kol; float2 zap;   // zap: zapisane światło (x słońce, y niebo)
+    bool przod;
+#ifdef MM_WLASNE
+    float4 wl1, wl2;                               // własne wartości z wierzchołka
+#endif
+};
+struct MMPow       // co shader oddaje
+{
+    float3 albedo, n, emisja, f0; float alfa, metal, gladkosc, zaciem, ciecie;   // ciecie < 0 = dziura
+    float lakier, lakierGl;                                                       // bezbarwny lakier na wierzchu (auta)
+    float przeswit, owiniecie;                                                    // liście i tkaniny: światło przechodzące pod słońce, miękkie przejście cienia
+};
+float MMPow5(float v) { float s = v * v; return s * s * v; }
+MMPow MMPusta(MMDane d) { MMPow s; s.albedo = 1; s.n = d.n; s.emisja = 0; s.f0 = .04; s.alfa = 1; s.metal = 0; s.gladkosc = .3; s.zaciem = 1; s.ciecie = 1; s.lakier = 0; s.lakierGl = 0; s.przeswit = 0; s.owiniecie = 0; return s; }
+
+// miasto ma światło nieba zapisane w wierzchołkach (uv3 albo uv7, znacznik 2718)
+float2 MMZapis(float4 a, float4 b)
+{
+    float ma = step(abs(a.w - 2718.), .1) * step(.99, a.z), mb = step(abs(b.w - 2718.), .1) * step(.99, b.z); return lerp(lerp(float2(1., 1.), a.xy, ma), b.xy, mb);
+}
+float2 MMUV(float4 uv, float4 st, float2 obrot, float zestaw) { float2 p = lerp(uv.xy, uv.zw, saturate(zestaw)); return float2(p.x * st.x + p.y * obrot.y, p.x * obrot.x + p.y * st.y) + st.zw; }
+// normalna z mapy; gdy siatka nie ma stycznych, układ liczony z pochodnych
+float3 MMNormalna(MMDane d, float3 nTS, float2 uvN, bool zeStycznych)
+{
+    float3 n = normalize(d.n), t = d.t.xyz, b;
+    if (zeStycznych && dot(t, t) > .1 && abs(d.t.w) > .1) { t = normalize(t - n * dot(n, t)); b = cross(n, t) * d.t.w; }
+    else
+    {
+        float3 dx = ddx(d.ws), dy = ddy(d.ws); float2 ux = ddx(uvN), uy = ddy(uvN); float3 dyP = cross(dy, n), dxP = cross(n, dx); float3 tF = dyP * ux.x + dxP * uy.x, bF = dyP * ux.y + dxP * uy.y;
+        float3 aT = abs(tF), aB = abs(bF); float naj = max(max(max(aT.x, aT.y), max(aT.z, aB.x)), max(aB.y, aB.z)), inv = naj > 0. ? 1. / naj : 0.; tF *= inv; bF *= inv; float sk = rsqrt(max(max(dot(tF, tF), dot(bF, bF)), 1.)); t = tF * sk; b = bF * sk;
+    }
+    return normalize(t * nTS.x + b * nTS.y + n * nTS.z) * (d.przod ? 1. : -1.);
+}
+// szron świetlny: z daleka drobne normalne nie iskrzą, tylko rozmywają połysk
+float MMBezIskier(float gl, float3 n) { float3 dx = ddx(n), dy = ddy(n); float w = min(.18, .5 * (dot(dx, dx) + dot(dy, dy))); float r = 1. - gl; return 1. - sqrt(saturate(r * r + w)); }
+#ifndef MM_WLASNY_RUCH
+float3 MMRuch(float3 ws, MMWierz v) { return ws; }      // wiatr, fale: shader może podać swój
+#endif
+#endif

@@ -1,0 +1,165 @@
+#ifndef MM_PRZEBIEGI_INCLUDED
+#define MM_PRZEBIEGI_INCLUDED
+// Przebiegi wspólne. Przed dołączeniem: MM_FORWARD, MM_CIEN, MM_GLEBIA, MM_NORMALNE albo MM_META.
+struct MMWyj
+{
+    float4 cs : SV_POSITION; float4 uv : TEXCOORD0; float3 ws : TEXCOORD1; float3 n : TEXCOORD2; float4 t : TEXCOORD3; float4 kol : TEXCOORD4; float2 zap : TEXCOORD5;
+#ifdef MM_WLASNE
+    float4 wl1 : TEXCOORD9; float4 wl2 : TEXCOORD10;
+#endif
+#if defined(MM_FORWARD) && USE_VERTEX_SHADOW_COORD_INTERPOLATOR
+    float4 cien : TEXCOORD6;
+#endif
+#if defined(MM_FORWARD) && USE_VERTEX_SH_INTERPOLATOR
+    half3 sh : TEXCOORD7;
+#endif
+#if defined(MM_FORWARD) && defined(USE_APV_PROBE_OCCLUSION)
+    float4 sonda : TEXCOORD8;
+#endif
+    UNITY_VERTEX_INPUT_INSTANCE_ID
+    UNITY_VERTEX_OUTPUT_STEREO
+};
+#if defined(MM_CIEN)
+float3 _LightDirection, _LightPosition;
+#endif
+#if defined(MM_META)
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/MetaInput.hlsl"
+#endif
+#if defined(MM_NORMALNE)
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/PackNormalsTexture.hlsl"
+#endif
+
+MMWyj MMVert(MMWierz v)
+{
+    MMWyj o = (MMWyj)0; UNITY_SETUP_INSTANCE_ID(v); UNITY_TRANSFER_INSTANCE_ID(v, o); UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(o);
+#ifdef MM_WLASNE
+    MMWierzcholek(v, o.wl1, o.wl2);
+#endif
+    o.ws = MMRuch(TransformObjectToWorld(v.pos.xyz), v); o.n = TransformObjectToWorldNormal(v.normal); float3 t = mul((float3x3)GetObjectToWorldMatrix(), v.tangent.xyz); t *= rsqrt(max(dot(t, t), 1e-12)); o.t = float4(t, v.tangent.w * GetOddNegativeScale());
+    o.uv = float4(v.uv0, v.uv1); o.kol = v.kol; o.zap = MMZapis(v.zap3, v.zap7);
+#if defined(MM_META)
+    o.cs = UnityMetaVertexPosition(v.pos.xyz, v.uv1, v.uv2);
+#elif defined(MM_CIEN)
+    #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+    float3 L = normalize(_LightPosition - o.ws);
+    #else
+    float3 L = _LightDirection;
+    #endif
+    o.cs = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(o.ws, o.n, L)));
+#else
+    o.cs = TransformWorldToHClip(o.ws);
+#endif
+#if defined(MM_FORWARD)
+    #if USE_VERTEX_SHADOW_COORD_INTERPOLATOR
+    o.cien = TransformWorldToShadowCoord(o.ws, false);
+    #endif
+    #if USE_VERTEX_SH_INTERPOLATOR
+        #ifdef USE_APV_PROBE_OCCLUSION
+    o.sh = SampleProbeSHVertex(o.ws, o.n, GetWorldSpaceNormalizeViewDir(o.ws), o.sonda);
+        #else
+    o.sh = SampleProbeSHVertex(o.ws, o.n, GetWorldSpaceNormalizeViewDir(o.ws));
+        #endif
+    #endif
+#endif
+    return o;
+}
+MMDane MMZbierz(MMWyj i, bool przod)
+{
+    MMDane d; d.uv = i.uv; d.ws = i.ws; d.wid = GetWorldSpaceNormalizeViewDir(i.ws); d.n = i.n; d.t = i.t; d.kol = i.kol; d.zap = i.zap; d.przod = przod;
+#ifdef MM_WLASNE
+    d.wl1 = i.wl1; d.wl2 = i.wl2;
+#endif
+    return d;
+}
+
+#if defined(MM_FORWARD)
+void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 kolor : SV_Target0
+#ifdef _WRITE_RENDERING_LAYERS
+    , out uint warstwy : SV_Target1
+#endif
+)
+{
+    UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+    MMDane d = MMZbierz(i, przod); MMPow p = MMPusta(d); MMPowierzchnia(d, p); clip(p.ciecie); LODFadeCrossFade(i.cs);
+    #ifndef MM_PRZEZROCZYSTE
+    #define MM_PRZEZROCZYSTE false
+    #endif
+    bool przezr = MM_PRZEZROCZYSTE;
+
+    SurfaceData s = (SurfaceData)0; s.albedo = p.albedo; s.metallic = p.metal; s.specular = p.f0; s.smoothness = MMBezIskier(p.gladkosc, p.n); s.normalTS = half3(0, 0, 1); s.emission = p.emisja; s.occlusion = p.zaciem; s.alpha = p.alfa; s.clearCoatMask = p.lakier; s.clearCoatSmoothness = p.lakierGl;
+    InputData w = (InputData)0; w.positionWS = i.ws; w.normalWS = p.n; w.viewDirectionWS = d.wid; w.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs); w.preExposureMultiplier = GetPreExposureMultiplier();
+    #if defined(DEBUG_DISPLAY)
+    w.positionCS = i.cs;
+    #endif
+    #if USE_VERTEX_SHADOW_COORD_INTERPOLATOR
+    w.shadowCoord = i.cien;
+    #else
+    w.shadowCoord = MainLightShadowsAvailable() ? TransformWorldToShadowCoord(i.ws, przezr) : float4(0, 0, 0, 0);
+    #endif
+    GIParams g = (GIParams)0; g.positionWS = i.ws; g.normalWS = p.n; g.viewDirWS = d.wid; g.positionSS = i.cs.xy; g.isSurfaceTypeTransparent = przezr;
+    #if USE_VERTEX_SH_INTERPOLATOR
+    g.vertexSH = i.sh;
+    #endif
+    #ifdef USE_APV_PROBE_OCCLUSION
+    g.vertexProbeOcclusion = i.sonda;
+    #endif
+    InitializeBakedGI(g, w.bakedGI, w.shadowMask);
+    #ifdef MM_SPECULAR
+    const bool spec = true;
+    #else
+    const bool spec = false;
+    #endif
+    #ifdef MM_LAKIER
+    const bool lakier = true;
+    #else
+    const bool lakier = false;
+    #endif
+    URP_LIGHT_ACCUM4 c = UniversalFragmentPBR(w, s, spec, true, false, lakier, true, przezr, true);
+    #ifdef MM_PRZESWIT
+    {
+        Light sl = GetMainLight(w.shadowCoord, i.ws, w.shadowMask); float nl = dot(p.n, sl.direction), pr = pow(saturate(dot(d.wid, -sl.direction)), 4.) * p.przeswit, miek = saturate((nl + p.owiniecie) / (1. + p.owiniecie)) - saturate(nl);
+        c.rgb += p.albedo * sl.color * sl.shadowAttenuation * (pr + max(miek, 0.)) * p.zaciem;
+    }
+    #endif
+    c.rgb = ClampExposed(w.preExposureMultiplier * BlendDistanceFog(c.rgb, i.cs)); kolor = half4(c.rgb, przezr ? p.alfa : 1.);
+    #ifdef _WRITE_RENDERING_LAYERS
+    warstwy = EncodeMeshRenderingLayer();
+    #endif
+}
+#elif defined(MM_META)
+half4 MMFrag(MMWyj i) : SV_Target
+{
+    MMDane d = MMZbierz(i, true); MMPow p = MMPusta(d); MMPowierzchnia(d, p); MetaInput m = (MetaInput)0; m.Albedo = p.albedo * (1. - p.metal * .5); m.Emission = p.emisja; return UnityMetaFragment(m);
+}
+#elif defined(MM_NORMALNE)
+void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 n : SV_Target0
+#ifdef _WRITE_RENDERING_LAYERS
+    , out uint warstwy : SV_Target1
+#endif
+)
+{
+    UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); MMDane d = MMZbierz(i, przod); MMPow p = MMPusta(d); MMPowierzchnia(d, p); clip(p.ciecie); LODFadeCrossFade(i.cs);
+    n = half4(PackNormalWSToTexture(normalize(p.n)), 0.);
+    #if defined(_WRITE_SMOOTHNESS)
+    n.a = p.gladkosc;
+    #endif
+    #ifdef _WRITE_RENDERING_LAYERS
+    warstwy = EncodeMeshRenderingLayer();
+    #endif
+}
+#else   // cień i głębia
+half4 MMFrag(MMWyj i, bool przod : SV_IsFrontFace) : SV_Target
+{
+    UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
+    #ifdef MM_CIECIE
+    MMDane d = MMZbierz(i, przod); clip(MMCiecie(d));
+    #endif
+    LODFadeCrossFade(i.cs);
+    #if defined(MM_CIEN)
+    return 0;
+    #else
+    return i.cs.z;
+    #endif
+}
+#endif
+#endif

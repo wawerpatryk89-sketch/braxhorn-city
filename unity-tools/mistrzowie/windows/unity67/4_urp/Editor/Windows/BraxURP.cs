@@ -1,0 +1,96 @@
+// PRZEJŚCIE NA URP (decyzja właściciela 26.12.2026). Działa tylko w kopii „ProjektURP”, oryginał zostaje na starym systemie.
+// 6. zakłada ustawienia URP na komputer (Forward+, cienie 4 kaskady, AO, odbicia, światło odbite, mgła, AgX) i podpina je do wszystkich poziomów jakości.
+// 7. zamienia materiały Standard na URP Lit narzędziem Unity i zapisuje, co zostało do zrobienia.
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using System.Text;
+using UnityEditor;
+using UnityEditor.Rendering;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.Rendering.Universal;
+
+public static class BraxURP
+{
+    const string M = "MIASTO MISTRZÓW/", Kat = "Assets/Windows/URP/Ustawienia", PlikP = Kat + "/BraxURP.asset", PlikR = Kat + "/BraxURP_Rysowanie.asset", PlikO = Kat + "/BraxURP_Obraz.asset";
+    static bool Kopia => Path.GetFileName(Path.GetDirectoryName(Application.dataPath)).Contains("URP");
+
+    [MenuItem(M + "6. URP: ustawienia", false, 6)]
+    public static void Ustawienia()
+    {
+        if (!Kopia) { Debug.LogError("BRAX_URP to nie jest kopia ProjektURP, nic nie zmieniam"); return; }
+        Directory.CreateDirectory(Kat); AssetDatabase.Refresh();
+        var r = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(PlikR); if (!r) { r = ScriptableObject.CreateInstance<UniversalRendererData>(); AssetDatabase.CreateAsset(r, PlikR); ResourceReloader.TryReloadAllNullIn(r, UniversalRenderPipelineAsset.packagePath); }
+        r.renderingMode = RenderingMode.ForwardPlus; r.depthPrimingMode = DepthPrimingMode.Auto; r.shadowTransparentReceive = true; EditorUtility.SetDirty(r);
+        foreach (var n in new[] { "ScreenSpaceReflectionRendererFeature", "SurfaceCacheGIRendererFeature", "VolumetricFogRendererFeature", "DecalRendererFeature", "ScreenSpaceAmbientOcclusion" }) Dodaj(r, n);
+
+        var p = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PlikP); if (!p) { p = UniversalRenderPipelineAsset.Create(r); AssetDatabase.CreateAsset(p, PlikP); }
+        var o = Obraz(); var s = new SerializedObject(p);
+        void B(string n, bool v) { var q = s.FindProperty(n); if (q != null) q.boolValue = v; else Debug.LogWarning("BRAX_URP brak pola " + n); }
+        void I(string n, int v) { var q = s.FindProperty(n); if (q != null) q.intValue = v; else Debug.LogWarning("BRAX_URP brak pola " + n); }
+        void F(string n, float v) { var q = s.FindProperty(n); if (q != null) q.floatValue = v; else Debug.LogWarning("BRAX_URP brak pola " + n); }
+        B("m_RequireDepthTexture", true); B("m_RequireOpaqueTexture", true); B("m_SupportsHDR", true); I("m_HDRColorBufferPrecision", 1); I("m_MSAA", 1); F("m_RenderScale", 1f); I("m_LightFalloffMode", (int)LightFalloffMode.Quadratic);
+        I("m_MainLightShadowmapResolution", 4096); B("m_MainLightShadowsSupported", true); I("m_AdditionalLightsRenderingMode", 1); I("m_AdditionalLightsPerObjectLimit", 8); B("m_AdditionalLightShadowsSupported", true); I("m_AdditionalLightsShadowmapResolution", 4096);
+        B("m_ReflectionProbeBlending", true); B("m_ReflectionProbeBoxProjection", true); B("m_ReflectionProbeAtlas", true); F("m_ShadowDistance", 260f); I("m_ShadowCascadeCount", 4); s.FindProperty("m_Cascade4Split").vector3Value = new Vector3(.045f, .14f, .40f); F("m_CascadeBorder", .12f);
+        B("m_SoftShadowsSupported", true); I("m_SoftShadowQuality", (int)SoftShadowQuality.High); B("m_UseSRPBatcher", true); I("m_ColorGradingMode", (int)ColorGradingMode.HighDynamicRange); I("m_ColorGradingLutSize", 32);
+        s.FindProperty("m_VolumeProfile").objectReferenceValue = o; s.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(p);
+
+        GraphicsSettings.defaultRenderPipeline = p; int stary = QualitySettings.GetQualityLevel(); for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = p; } QualitySettings.SetQualityLevel(stary, false);
+        AssetDatabase.SaveAssets(); Debug.Log("BRAX_URP ustawienia gotowe, funkcje: " + string.Join(", ", r.rendererFeatures.Where(x => x).Select(x => x.GetType().Name)));
+    }
+
+    static void Dodaj(UniversalRendererData r, string nazwa)
+    {
+        if (r.rendererFeatures.Any(x => x && x.GetType().Name == nazwa)) return;
+        var t = typeof(UniversalRendererData).Assembly.GetTypes().FirstOrDefault(x => x.Name == nazwa && typeof(ScriptableRendererFeature).IsAssignableFrom(x)); if (t == null) { Debug.LogWarning("BRAX_URP nie ma funkcji " + nazwa); return; }
+        var f = (ScriptableRendererFeature)ScriptableObject.CreateInstance(t); f.name = nazwa; AssetDatabase.AddObjectToAsset(f, r); AssetDatabase.TryGetGUIDAndLocalFileIdentifier(f, out _, out long id);
+        var s = new SerializedObject(r); var a = s.FindProperty("m_RendererFeatures"); var b = s.FindProperty("m_RendererFeatureMap"); a.arraySize++; a.GetArrayElementAtIndex(a.arraySize - 1).objectReferenceValue = f; b.arraySize++; b.GetArrayElementAtIndex(b.arraySize - 1).longValue = id; s.ApplyModifiedPropertiesWithoutUndo();
+        try { ResourceReloader.TryReloadAllNullIn(f, UniversalRenderPipelineAsset.packagePath); } catch (Exception e) { Debug.LogWarning("BRAX_URP " + nazwa + ": " + e.Message); }
+        // światło odbite wymaga jeszcze zmiany ustawień siatek, włączam je osobno po sprawdzeniu miasta
+        if (nazwa == "SurfaceCacheGIRendererFeature") f.SetActive(false); EditorUtility.SetDirty(f); EditorUtility.SetDirty(r);
+    }
+
+    static T Skladnik<T>(VolumeProfile p) where T : VolumeComponent { if (!p.TryGet(out T c)) { c = p.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, p); } c.active = true; EditorUtility.SetDirty(c); return c; }
+    // obraz: AgX jak w filmie, delikatna poświata, bez przesadzonych kolorów
+    static VolumeProfile Obraz()
+    {
+        var p = AssetDatabase.LoadAssetAtPath<VolumeProfile>(PlikO); if (!p) { p = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(p, PlikO); }
+        Skladnik<Tonemapping>(p).mode.Override(TonemappingMode.AgX);
+        var b = Skladnik<Bloom>(p); b.threshold.Override(1.05f); b.intensity.Override(.22f); b.scatter.Override(.68f); b.highQualityFiltering.Override(true);
+        var k = Skladnik<ColorAdjustments>(p); k.postExposure.Override(.1f); k.contrast.Override(8f); k.saturation.Override(6f);
+        var w = Skladnik<Vignette>(p); w.intensity.Override(.16f); w.smoothness.Override(.5f);
+        var a = Skladnik<ScreenSpaceAmbientOcclusionVolumeOverride>(p); a.active = true;
+        var o = Skladnik<ScreenSpaceReflectionVolumeSettings>(p); o.minimumSmoothness.Override(.45f); o.smoothnessFadeStart.Override(.60f); o.temporalFiltering.Override(true); o.active = true;
+        EditorUtility.SetDirty(p); return p;
+    }
+
+    [MenuItem(M + "7. URP: zamień materiały", false, 7)]
+    public static void Materialy()
+    {
+        if (!Kopia) { Debug.LogError("BRAX_URP to nie jest kopia ProjektURP, nic nie zmieniam"); return; }
+        if (!(GraphicsSettings.defaultRenderPipeline is UniversalRenderPipelineAsset)) { Debug.LogError("BRAX_URP najpierw 6. URP: ustawienia"); return; }
+        var zegar = System.Diagnostics.Stopwatch.StartNew(); var narz = MaterialUpgrader.FetchAllUpgradersForPipeline(typeof(UniversalRenderPipelineAsset)); int zam = 0, bylo = 0; var zost = new Dictionary<string, int>(); var bledy = new List<string>();
+        var sciezki = AssetDatabase.FindAssets("t:Material", new[] { "Assets" }).Select(AssetDatabase.GUIDToAssetPath).Where(x => x.EndsWith(".mat")).Distinct().ToArray();
+        try
+        {
+            AssetDatabase.StartAssetEditing();
+            for (int i = 0; i < sciezki.Length; i++)
+            {
+                if (i % 100 == 0 && EditorUtility.DisplayCancelableProgressBar("Materiały na URP", i + " z " + sciezki.Length, i / (float)sciezki.Length)) break;
+                var m = AssetDatabase.LoadAssetAtPath<Material>(sciezki[i]); if (!m || !m.shader) { bledy.Add("bez shadera: " + sciezki[i]); continue; } bylo++; string n = m.shader.name;
+                if (n == "Standard" || n == "Standard (Specular setup)" || n.StartsWith("Legacy Shaders/") || n.StartsWith("Particles/") || n.StartsWith("Mobile/"))
+                {
+                    var kol = m.HasProperty("_Color") ? m.GetColor("_Color") : Color.white; var tex = m.HasProperty("_MainTex") ? m.GetTexture("_MainTex") : null; string blad = "";
+                    if (MaterialUpgrader.Upgrade(m, narz, MaterialUpgrader.UpgradeFlags.None, ref blad)) { if (m.HasProperty("_BaseColor") && m.GetColor("_BaseColor") != kol) m.SetColor("_BaseColor", kol); if (tex && m.HasProperty("_BaseMap") && !m.GetTexture("_BaseMap")) m.SetTexture("_BaseMap", tex); EditorUtility.SetDirty(m); zam++; } else bledy.Add(n + ": " + blad + " " + sciezki[i]);
+                }
+                n = m.shader.name; if (m.shader.name == "Hidden/InternalErrorShader" || ShaderUtil.ShaderHasError(m.shader)) bledy.Add("shader z błędem " + n + ": " + sciezki[i]); zost[n] = zost.TryGetValue(n, out int k) ? k + 1 : 1;
+                if (i % 500 == 499) { AssetDatabase.StopAssetEditing(); AssetDatabase.SaveAssets(); EditorUtility.UnloadUnusedAssetsImmediate(); AssetDatabase.StartAssetEditing(); }
+            }
+        }
+        finally { AssetDatabase.StopAssetEditing(); EditorUtility.ClearProgressBar(); AssetDatabase.SaveAssets(); }
+        var w = new StringBuilder("MATERIAŁY PO ZAMIANIE, " + DateTime.Now.ToString("dd.MM HH:mm") + ": sprawdzone " + bylo + ", zamienione " + zam + ", czas " + zegar.Elapsed.TotalSeconds.ToString("0") + " s\n"); foreach (var q in zost.OrderByDescending(x => x.Value)) w.AppendLine(q.Value + "\t" + q.Key); w.AppendLine("UWAGI: " + bledy.Count); foreach (var b in bledy.Take(300)) w.AppendLine(b);
+        string cel = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "pilot")); Directory.CreateDirectory(cel); File.WriteAllText(Path.Combine(cel, "urp_materialy.txt"), w.ToString(), new UTF8Encoding(true)); Debug.Log("BRAX_URP materiały zamienione: " + zam + " z " + bylo + ", uwag " + bledy.Count);
+    }
+}
