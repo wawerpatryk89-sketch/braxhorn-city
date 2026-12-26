@@ -11,7 +11,11 @@ Najnowsze na górze. Wzór:
 - Na wyspie najpierw głębia, potem barwa (`BraxWyspaGra.Glebia`). Morze ma przez to kolejkę 2510.
 - Pomiar karty 21:38 (`zwyspa gpu`, `zwyspa gpukoniec`): 22,5 ms, z tego 2,8 ms na schowany widok sceny. Na klatkę szło 37–50 ms, bo Unity rysowało pod grą całą resztę okien; przygotowane: pusta karta na całe okno edytora w czasie gry (`BraxEkran`), jeszcze niesprawdzone.
 - Lepszy sprawdzacz skryptów edytora: z bibliotekami UnityEngine i zaślepkami UnityEditor (poprzedni nie widział powtórzonej nazwy zmiennej, 21:32 skrypty się nie skompilowały).
-- Zostało: płynność, prom przy pomoście, drzwi i wsiadanie do jeepa do obejrzenia, reszta gatunków zwierząt, cienka biała kreska na północy (nie jest to żaden obiekt sceny), ślady na piasku znikają po ok. minucie.
+- 21:57–22:15: po zamknięciu widoku sceny w czasie gry 48 kl/s przy promie, 35 na plaży (było ok. 20). Na sawannie nadal 16–22, do zmierzenia i poprawienia.
+- Prom P&M AURELIA stoi przy nabrzeżu wyspy: napis, wejście na pokład i trap położony skosem na pomoście obejrzane na zdjęciach (`zwyspa prom`, `zwyspa promwejscie`). Rejs i bilet jeszcze nie.
+- Zwierzęta 30–50 j. od drogi, obejrzane: żyrafy, słonie, zebry, hieny. Nowe w pilocie: `zwyspa stada` (spis) i `zwyspa stado:N` (stawia przy stadzie).
+- 22:14: właściciel powierzył Claude, konto 2, prowadzenie całego projektu; każda zmiana idzie do niego do akceptacji (232). Wysłane do akceptacji: prom i zwierzęta przy drodze.
+- Zostało: płynność na sawannie, drzwi i wsiadanie do jeepa do obejrzenia, reszta gatunków zwierząt, cienka biała kreska na północy (nie jest to żaden obiekt sceny), ślady na piasku znikają po ok. minucie.
 
 ## 26.12.2026, 18:20–20:08 (Claude, konto 2)
 - Pokaz pogody na plaży (wichura, ulewa, burza, huragan). Film wejścia na arenę puszczony i sprawdzony do końca (200 s, potem walka): Brax leżał w podłodze (szkielet `BraxCialo` zmierzony na leżąco, poprawione i zapisane w scenie), sędzia miał strój tylko na części ciała (prefaby A1 i A2 poprawione), światła filmu były ok. 70 razy za mocne.

@@ -270,3 +270,5 @@ Dopisane 25.12, 20:41–20:43:
 229. **Wypożyczalnię jeepów ma być widać z plaży** (26.12, 21:22: „gdzie jest wypożyczalnia, bo jej nie widzę”): drogowskaz przy końcu pomostu i ścieżka.
 230. **Zwierzęta na trasie jeepa** (26.12, 21:22: „chciałem się przejechać jeepem na dżunglę, zobaczyć zwierzęta”): stada blisko drogi, tak żeby było je widać z auta.
 231. **Brama i pomost stoją na ziemi, a woda nie urywa się pasem** (26.12, 21:22 i 21:25, zdjęcia).
+232. **Claude (konto 2) prowadzi cały projekt i zespół AI** (26.12, 22:14: „ty dowodzisz całym zespołem”): rozdziela robotę, sprawdza wszystko, co przychodzi, jako jedyny pracuje na komputerze Shadow. **Każda zmiana idzie do właściciela do akceptacji**; na stałe zostaje to, co zatwierdzi. Autorzy jak w punkcie 161.
+233. **Wzór jakości: zwiastun GTA 6** (26.12, 22:14, film; 22:15: „robimy grę na komputer gamingowy, a nie na konsole”): światło o zachodzie i w nocy, neony, mokry asfalt, tłum i twarze, plaża pełna ludzi. Nic z niego nie kopiujemy, to tylko poprzeczka. Wykorzystać moc PC: ustawienia ponad konsolowe, ale płynnie.

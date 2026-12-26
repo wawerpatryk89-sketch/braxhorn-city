@@ -158,7 +158,7 @@ inline void BraxKleby(float3 d, float ile, float2 wys, float2 wiel, float prog, 
 inline float4 BraxChmuryWarstwa(float3 d, float noc, float3 slonce, float3 barwaS, float blask, float otocz)
 {
     if (d.y < .015) return 0; float zach = _BraxPogoda.x, burza = saturate((zach - .6) * 2.5);
-    float2 p = d.xz / (d.y + .12) * 1.55 + _BraxWiatr.xy * .00085; float g = BraxGestosc(p, 6), prog = lerp(.665, .25, zach) + .16 * saturate(1 - zach * 7), k; if (_BraxWyspa.x > .5) prog -= .02 * saturate(1 - zach * 2); k = smoothstep(prog, prog + lerp(_BraxWyspa.x > .5 ? .085 : .15, .34, saturate(zach * 1.3)), g); if (k <= .002) return 0;
+    float2 p = d.xz / (d.y + .12) * 1.55 + _BraxWiatr.xy * .00085; float g = BraxGestosc(p, 6), prog = lerp(.665, .25, zach) + .16 * saturate(1 - zach * 7), k; if (_BraxWyspa.x > .5) prog -= .02 * saturate(1 - zach * 2); k = smoothstep(prog, prog + lerp(_BraxWyspa.x > .5 ? .24 : .15, .34, saturate(zach * 1.3)), g); if (k <= .002) return 0;
     float g2 = BraxGestosc(p + slonce.xz / (abs(slonce.y) + .35) * .16, 4), sw = exp(-max(0, g2 - prog) * lerp(3.2, 5.5, burza)) * (1 - .35 * k);
     float3 cien = lerp(float3(.68, .75, .86), float3(.15, .17, .20), burza) * otocz, jasno = barwaS * lerp(1.22, .30, burza) * (.25 + .75 * blask);
     float3 dz = cien * .85 + jasno * sw; float s = saturate(dot(d, slonce)); dz += barwaS * blask * pow(s, 10) * .35 * sw * (1 - burza);
@@ -169,7 +169,7 @@ inline float4 BraxChmuryWarstwa(float3 d, float noc, float3 slonce, float3 barwa
 inline float4 BraxChmury(float3 d, float noc, float3 slonce, float3 barwaS, float blask, float otocz)
 {
     float4 w = BraxChmuryWarstwa(d, noc, slonce, barwaS, blask, otocz); if (_BraxWyspa.x < .5 || d.y < .01) return w; float jest = saturate(1.15 - _BraxPogoda.x * 1.9); if (jest < .02) return w;
-    float4 o = 0; float swi = lerp(1, .045, noc); float3 ci = float3(.47, .55, .69) * otocz * swi, ja = barwaS * float3(1.16, 1.14, 1.12) * (.25 + .75 * blask) * swi; BraxKleby(d, 14, float2(.06, .24), float2(.13, .27), .18, 3, slonce, ci, ja, o); BraxKleby(d, 9, float2(.36, .75), float2(.20, .36), .35, 11, slonce, ci, ja, o); o *= jest;
+    w.a *= lerp(1, .62, jest); float4 o = 0; float swi = lerp(1, .045, noc); float3 ci = float3(.47, .55, .69) * otocz * swi, ja = barwaS * float3(1.16, 1.14, 1.12) * (.25 + .75 * blask) * swi; BraxKleby(d, 14, float2(.06, .24), float2(.13, .27), .18, 3, slonce, ci, ja, o); BraxKleby(d, 9, float2(.36, .75), float2(.20, .36), .35, 11, slonce, ci, ja, o); o *= jest;
     float al = o.a + w.a * (1 - o.a); return al < .002 ? 0 : float4((o.rgb + w.rgb * w.a * (1 - o.a)) / al, al);
 }
 inline float3 BraxGwiazdy(float3 d)
