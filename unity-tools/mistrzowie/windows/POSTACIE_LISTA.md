@@ -3,9 +3,9 @@
 > **ZAKAZ (właściciel, 26.12.2026, 16:12) — czytać przed zrobieniem czegokolwiek z postaciami.**
 > 1. **Jeden czat robi jedną postać naraz.** Nigdy dwie. Następną bierze dopiero, gdy właściciel zaakceptuje poprzednią.
 > 2. **Zawodników ligi nie ruszać w ogóle:** Brax, Nyxa, Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog. **Brax nie jest do zmiany.** Nie poprawiać, nie przerabiać, nie robić od nowa, nie dorabiać strojów, nie robić „lepszych wersji”.
-> 3. **Robimy tylko znajomych właściciela z listy ekipy:** Patryk, Monika, Mateusz, Kamil, Gitara, Aneta oraz zaczęty Kiler (Michał jest gotowy). Nikogo spoza listy, także postaci o innych imionach.
-> 4. Reszta ludzi w mieście to zwykli przechodnie. Ich też nie ruszać. Zadymiarzy (N1–N12) i widzów na trybuny robi wyłącznie ten wykonawca, któremu właściciel to zlecił.
-> 5. Kto zaczął coś spoza listy (na przykład Brax, Danny, Artur), przerywa, niczego nie oddaje do gry i wraca do swojej jednej osoby.
+> 3. **Robimy tylko znajomych właściciela z listy ekipy:** Patryk, Monika, Mateusz, Kamil, Gitara, Aneta, Artur (zlecony przez właściciela) oraz zaczęty Kiler (Michał jest gotowy). **Znajomi mają być 1 do 1 jak na zdjęciach.** Nikogo spoza listy.
+> 4. Reszta ludzi w mieście to zwykli przechodnie. Teraz ich nie ruszać, to na później. Gdy przyjdzie ich kolej: nie muszą być do nikogo podobni, mają być logiczni i wyglądać jak najlepiej (właściciel, 16:13). Zadymiarzy (N1–N12) i widzów na trybuny robi wyłącznie ten wykonawca, któremu właściciel to zlecił.
+> 5. Kto zaczął Braxa, Danny’ego albo innego zawodnika, przerywa i niczego nie oddaje do gry. Czat, który robił trzy postacie naraz, zostaje **tylko przy Arturze** i poprawia go do końca: obecna wersja jest odrzucona przez właściciela (16:13), ma być 1 do 1.
 
 > **ZAKAZ WCHODZENIA NA KOMPUTER (właściciel, 26.12.2026, 15:28).** Na komputerze Shadow (`C:\Users\Shadow\BRAXHORN`, Unity, Unity Hub, sterowanie ekranem, folder na komputerze) pracuje **tylko Claude, konto 2**.
 > Wszyscy inni: nie łączyć się z tym komputerem, nie prosić właściciela o zgodę na ekran ani na folder, niczego tam nie otwierać i nie zamykać. Swoją pracę oddajecie wyłącznie przez GitHub (gałąź i zamknięta paczka, `paczka_pc/zamknij.py`). Do Unity wkłada ją i sprawdza konto 2.
@@ -30,6 +30,7 @@ Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dop
 | 5 | Aneta | `Aneta_globalna_Unity.zip` | W ROBOCIE | Claude, czat „Kamil”, 26.12.2026, 14:56 | |
 | 6 | Kiler | `kiler.zip`; nowe zdjęcia dał właściciel 26.12, 14:29 | DO AKCEPTACJI | Claude, czat „Michał”, 26.12.2026, 16:01 | |
 | 8 | Michał | podaje właściciel | GOTOWE, wygląd zaakceptowany na podglądzie (Unity niesprawdzone) | Claude, czat „Michał”, 26.12.2026, 14:27 | gałąź `postac-michal`, paczka `michal` (dwa stroje: codzienny i sportowy) |
+| 9 | Artur | zdjęcia dał właściciel w czacie wykonawcy | W ROBOCIE, pierwsza wersja ODRZUCONA 26.12, 16:13: zrobić od nowa 1 do 1 | czat, który robił Artura, Danny’ego i Braxa naraz; teraz robi tylko Artura | |
 | 7 | Mateusz | `mateusz.zip` | WOLNE (potwierdzić z właścicielem) | | |
 
 ### Drugi strój dla ekipy (26.12.2026, 15:14)
@@ -44,6 +45,7 @@ Dotyczy też osób już oddanych: dorobić i oddać poprawioną paczkę. Pierwsz
 | Monika | elegancki do biura nieruchomości | codzienny na plażę i promenadę |
 | Aneta | strój recepcji Centrum Fitness | wieczorowy do PULS |
 | Gitara | wieczorowy do dyskoteki PULS | codzienny |
+| Artur | codzienny | na ustawkę |
 | Mateusz | codzienny | na ustawkę |
 
 ## Zawodnicy ligi: ZAKAZ RUSZANIA (właściciel, 26.12.2026, 16:12)
