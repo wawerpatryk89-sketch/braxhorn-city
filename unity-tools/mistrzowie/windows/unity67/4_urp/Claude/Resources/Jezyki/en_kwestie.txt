@@ -1,0 +1,245 @@
+No cześć.	Hey there.
+Dzień dobry.	Good morning.
+O, Brax. Miło cię widzieć.	Oh, Brax. Good to see you.
+Siema.	What's up.
+Hej, co słychać?	Hey, how's it going?
+Widziałem twoją ostatnią walkę.	I saw your last fight.
+Ładny dzień dzisiaj.	Nice day today.
+Spieszę się, pogadamy później.	I'm in a rush, talk later.
+Czego chcesz?	What do you want?
+No, słucham.	Yeah, I'm listening.
+Tylko krótko.	Make it quick.
+Nie mam czasu na głupoty.	I got no time for nonsense.
+Te, ty! Co się gapisz?	Hey, you! What are you staring at?
+Masz jakiś problem?	You got a problem?
+Zgubiłeś się, byczku?	You lost, big bull?
+To jest nasza dzielnica.	This is our block.
+No chodź tu, jak jesteś taki kozak.	Come on then, if you're so tough.
+Rogi ci przeszkadzają?	Those horns getting in your way?
+Patrzcie, jaka gwiazda przyszła.	Look who it is. The big star.
+Przejście kosztuje.	You gotta pay to walk through here.
+Boisz się, co?	Scared, huh?
+Na ringu to każdy mądry.	Everybody's brave in the ring.
+Zaraz się policzymy.	We're about to settle this.
+Sam tego chciałeś.	You asked for it.
+No to dawaj.	Come on then.
+Teraz ci pokażę.	Now I'll show you.
+Koniec gadania.	Enough talking.
+Dobra, idź już.	Fine. Get out of here.
+Tym razem ci daruję.	I'll let it slide this time.
+Jeszcze się spotkamy.	We'll meet again.
+I tyle z ciebie.	That's all you got.
+Dobra, dobra. Starczy.	Alright, alright. Enough.
+Mocny jesteś, przyznaję.	You're strong, I'll give you that.
+Już, koniec. Wygrałeś.	I'm done. You win.
+Tego się nie spodziewałem.	Didn't see that coming.
+I co teraz?	What now, huh?
+Leż i nie wstawaj.	Stay down.
+Następnym razem uważaj, do kogo mówisz.	Next time, watch who you're talking to.
+Masz moje słowo. Idę z tobą.	You have my word. I'm with you.
+Szacunek. Od dzisiaj jesteśmy ekipą.	Respect. From now on, we're a crew.
+Dobra, wchodzę w to.	Alright, I'm in.
+Zadzwoń, jak będzie się działo.	Call me when it's going down.
+Jeszcze cię nie znam.	I don't know you yet.
+Pogadamy jutro.	Let's talk tomorrow.
+Najpierw pokaż, co umiesz.	Show me what you got first.
+Może innym razem.	Maybe some other time.
+Jestem za tobą.	I'm right behind you.
+Prowadź.	Lead the way.
+Dokąd idziemy?	Where are we going?
+Spokojnie, pilnuję pleców.	Easy, I got your back.
+Czterech na czterech. Bez sprzętu.	Four on four. Bare hands.
+Przyszliście. Szacunek.	You showed up. Respect.
+No to lecimy.	Alright, let's go.
+Leżącego nie ruszamy.	Nobody touches a man who's down.
+Dawaj!	Come on!
+Chodź!	Bring it!
+Teraz!	Now!
+Na nich!	Get them!
+Dawaj, robimy sparing.	Come on, let's spar.
+Dobra, pokaż, co masz.	Alright, show me what you got.
+Rozgrzany? To wchodzimy.	Warmed up? Then we're in.
+Tylko na serio, bez głaskania.	For real though, no love taps.
+Teraz nie, mam przerwę.	Not now, I'm on a break.
+Przyjdź, jak będę trenować.	Come by when I'm training.
+Złap mnie na sali.	Catch me at the gym.
+Dobra robota.	Good work.
+Niezły jesteś.	You're not bad.
+Dzięki, dużo mi to dało.	Thanks, I needed that.
+Jutro powtórka.	Same again tomorrow.
+Widzimy się w klatce.	See you in the cage.
+Dzisiaj wieczorem walka. Przyjdź.	I'm fighting tonight. Come and watch.
+Mam formę życia.	I'm in the best shape of my life.
+W tej lidze nie ma słabych.	There are no weak ones in this league.
+Spokojnie, tu ma być porządek.	Easy now, keep it calm in here.
+Proszę wchodzić po kolei.	One at a time, please.
+Dzisiaj nie wejdziesz.	You're not getting in tonight.
+Dobry wieczór, zapraszam.	Good evening, come on in.
+Koniec imprezy, idziesz do domu.	Party's over. You're going home.
+Rozejść się.	Break it up.
+Proszę zachować spokój.	Please stay calm.
+Wszystko w porządku?	Everything alright here?
+Miłego dnia.	Have a nice day.
+Rozchodzimy się, nie ma tu nic do oglądania.	Move along, nothing to see here.
+Stój! Policja!	Stop! Police!
+Nie uciekaj!	Don't run!
+Zatrzymaj się!	Stop right there!
+Ręce na widoku!	Hands where I can see them!
+Mam cię. Jesteś zatrzymany.	Got you. You're under arrest.
+Koniec biegania. Idziesz z nami.	No more running. You're coming with us.
+Uciekł nam.	We lost him.
+Zgubiliśmy go. Wracamy.	He's gone. Heading back.
+Posiedzisz i ochłoniesz.	Sit here and cool off.
+Jesteś wolny. Nie chcę cię tu więcej widzieć.	You're free to go. I don't want to see you here again.
+Halo, policja? Biją się tutaj!	Hello, police? There's a fight here!
+Proszę szybko przyjechać, jest bójka.	Please hurry, people are fighting.
+Dzwonię na policję!	I'm calling the police!
+Policja? Tu jest jakaś ustawka.	Police? There's some kind of gang fight here.
+Policja! W nogi!	Cops! Run!
+Spadamy, jadą!	Let's go, they're coming!
+Uciekaj, radiowóz!	Run, it's a patrol car!
+Konie nakarmione, można odpocząć.	Horses are fed, time to rest.
+Na ranczu zawsze jest robota.	There's always work on a ranch.
+Wpadnij do nas na ranczo.	Come and visit us at the ranch.
+Bilety na dzisiejszą galę!	Tickets for tonight's show!
+Trzy walki dziennie, kto nie był, niech żałuje!	Three fights a day, you don't want to miss it!
+Ostatnie miejsca przy klatce!	Last seats right by the cage!
+Zaraz zaczyna się pokaz byków!	The bull show is about to start!
+Chodź bliżej, będzie lepiej widać.	Come closer, you'll see better.
+Ale wielki!	Look at the size of him!
+Codziennie przychodzę i dalej robi wrażenie.	I come every day and it still amazes me.
+Dzień dobry, w czym mogę pomóc?	Hello, how can I help you?
+Zapraszam, proszę się rozejrzeć.	Come in, have a look around.
+Już do pana podchodzę.	I'll be right with you, sir.
+Dobry wieczór, stolik czeka.	Good evening, your table is ready.
+Polecam dzisiaj rybę.	I recommend the fish today.
+Zaraz przyniosę kartę.	I'll bring you the menu.
+Co podać?	What can I get you?
+Dla ciebie to samo co zwykle?	The usual for you?
+Na zdrowie.	Cheers.
+Proszę usiąść, zaraz zbadam.	Please sit down, I'll take a look.
+Trzeba trochę odpocząć.	You need some rest.
+Następny, proszę.	Next, please.
+Ten model ma sześćset koni.	This one has six hundred horsepower.
+Zapraszam na jazdę próbną.	Would you like a test drive?
+Lakier na zamówienie, skóra też.	Custom paint, custom leather too.
+Ręce wyżej!	Hands up!
+Pracuj na nogach.	Use your legs.
+Oddychaj!	Breathe!
+Jeszcze jedna runda.	One more round.
+Dobrze, właśnie tak.	Good, just like that.
+Woda jest super.	The water's great.
+Podaj krem.	Pass me the sunscreen.
+Ale dzisiaj grzeje.	It's burning hot today.
+Kto idzie pływać?	Who's going for a swim?
+Zostajemy do wieczora.	We're staying till evening.
+Moja!	Mine!
+Dobra!	Nice!
+Podaj!	Pass it!
+Mam!	Got it!
+Aut!	Out!
+Piękna piłka!	Great ball!
+Głośniej!	Louder!
+Uwielbiam ten numer.	I love this track.
+Chodź tańczyć!	Come and dance!
+Ale jest klimat.	What a vibe.
+Ja jestem zupełnie trzeźwy.	I'm completely sober.
+Gdzie ja zaparkowałem?	Where did I park my car?
+Kocham was wszystkich.	I love you all.
+Jeszcze jeden i idę.	One more and I'm going.
+Dawaj, dawaj!	Come on, come on!
+Brawo!	Bravo!
+Kończ go!	Finish him!
+Jeszcze, jeszcze!	More, more!
+Ale cios!	What a punch!
+Brax! Brax! Brax!	Brax! Brax! Brax!
+Co ty robisz?	What are you doing?
+Zostaw mnie!	Leave me alone!
+Pomocy!	Help!
+Zwariowałeś?	Are you crazy?
+Dokąd jedziemy?	Where to?
+Zapraszam do środka.	Hop in.
+Jesteśmy na miejscu.	Here we are.
+Szybko dojedziemy, dzisiaj luźno.	We'll be there fast, roads are clear today.
+Tak, już idę.	Yes, I'm on my way.
+Nie, jeszcze nie jadłem.	No, I haven't eaten yet.
+Dobrze, to do wieczora.	Okay, see you tonight.
+Zadzwonię za godzinę.	I'll call you in an hour.
+Co ty mówisz? Naprawdę?	What? Are you serious?
+No, jesteś wreszcie.	There you are, finally.
+Idę na trening, idziesz ze mną?	I'm off to training. Coming with me?
+Kolacja o ósmej, pamiętaj.	Dinner at eight, don't forget.
+Uważaj na siebie, Brax.	Take care of yourself, Brax.
+Dzisiaj ty gotujesz.	You're cooking tonight.
+Idziesz dzisiaj na walki?	You going to the fights tonight?
+Pewnie. Krov ma walczyć.	Of course. Krov is fighting.
+On jest nie do zatrzymania.	That guy can't be stopped.
+Zobaczymy. Brax też jest w formie.	We'll see. Brax is in shape too.
+Byłeś już w nowej siłowni?	Have you been to the new gym yet?
+Tak, wczoraj. Sprzęt jest pierwsza klasa.	Yeah, yesterday. Top-class equipment.
+I ile kosztuje karnet?	How much is a membership?
+Warto. Trenują tam zawodnicy z ligi.	It's worth it. League fighters train there.
+Widziałeś ten samolot nad miastem?	Did you see that plane over the city?
+Ten z banerem? Widziałem.	The one with the banner? I saw it.
+Ktoś musi ją bardzo kochać.	Somebody must really love her.
+Też bym tak chciała.	I wish someone did that for me.
+Wczoraj pod dyskoteką znowu była awantura.	There was trouble outside the club again last night.
+Kto tym razem?	Who was it this time?
+Ci sami co zawsze. Ochrona ich pogoniła.	Same guys as always. Security chased them off.
+Lepiej omijać to miejsce po północy.	Better stay away from there after midnight.
+Jadłeś w tej restauracji przy porcie?	Have you tried that restaurant by the port?
+W Marinie? Ryba była świetna.	The Marina? The fish was amazing.
+To zarezerwuję stolik na jutro.	Then I'll book a table for tomorrow.
+Weź taras, jest widok na morze.	Take the terrace, you can see the sea.
+Kupuję nowy samochód.	I'm buying a new car.
+Znowu? Dopiero co miałeś nowy.	Again? You just got a new one.
+Ale ten ma sześćset koni.	But this one has six hundred horsepower.
+I gdzie ty nim pojedziesz, na plażę?	And where will you drive it, to the beach?
+Gdzie teraz mieszkasz?	Where do you live now?
+W apartamentowcu, dziesiąte piętro.	In the apartment tower, tenth floor.
+Ładny widok pewnie.	Must be a nice view.
+Najlepszy w mieście.	Best in the city.
+Znowu przegrałem w kasynie.	I lost at the casino again.
+Mówiłem ci, nie graj na automatach.	I told you, stay off the slots.
+Jeszcze się odegram.	I'll win it back.
+Każdy tak mówi.	That's what they all say.
+Jak tam w pracy?	How's work?
+Dużo roboty, ale nie narzekam.	Busy, but I can't complain.
+To chodź wieczorem na promenadę.	Then come to the promenade tonight.
+Dobra, będę o siódmej.	Okay, I'll be there at seven.
+Podobno w lesie przy dworcu się biją.	They say people fight in the woods by the station.
+Ustawki. Lepiej tam nie chodzić.	Gang fights. Better not go there.
+Policja nic nie robi?	And the police do nothing?
+Zanim przyjadą, nikogo już nie ma.	By the time they get there, everyone's gone.
+Ale dzisiaj ciepło.	It's so warm today.
+Idealnie na plażę.	Perfect for the beach.
+DJ gra od rana.	The DJ's been playing since morning.
+To bierz ręcznik i idziemy.	Then grab a towel and let's go.
+Kto według ciebie wygra ligę?	Who do you think will win the league?
+Stawiam na Goryla.	My money's on Goryl.
+Za wolny. Vexa go wypunktuje.	Too slow. Vexa will outpoint him.
+Zakład?	Wanna bet?
+Zgubiłam klucze do mieszkania.	I lost the keys to my apartment.
+Znowu? Zapytaj w recepcji.	Again? Ask at the front desk.
+Już pytałam, nie ma.	I did, they don't have them.
+To zostały u mnie, wczoraj leżały na stole.	Then they're at my place, I saw them on the table yesterday.
+Autobus znowu stał w korku.	The bus got stuck in traffic again.
+Weź taksówkę, szybciej będzie.	Take a taxi, it's faster.
+Heniek jeździ jak wariat.	Heniek drives like a madman.
+Ale zawsze dojeżdża.	But he always gets there.
+Pływałeś dzisiaj?	Did you swim today?
+Rano, przed śniadaniem.	In the morning, before breakfast.
+Zimna była?	Was it cold?
+Tylko na początku.	Only at first.
+Moja córka chce trenować boks.	My daughter wants to start boxing.
+To dobrze. Zapisz ją do Mazura.	Good. Sign her up with Mazur.
+On nie jest za surowy?	Isn't he too strict?
+Surowy, ale dobry.	Strict, but good.
+Wiesz, że Brax i Nyxa mieszkają razem?	You know Brax and Nyxa live together?
+Wszyscy to wiedzą.	Everybody knows.
+Ładna z nich para.	They make a nice couple.
+Tylko nikt im tego nie powie w twarz.	Just nobody dares to say it to their face.
+Idziemy potem na lody?	Ice cream later?
+Dopiero co jadłeś obiad.	You just had lunch.
+Na lody zawsze jest miejsce.	There's always room for ice cream.
+Dobra, ale ty stawiasz.	Fine, but you're paying.

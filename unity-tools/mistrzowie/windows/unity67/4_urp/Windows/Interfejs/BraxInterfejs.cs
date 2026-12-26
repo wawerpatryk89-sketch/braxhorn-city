@@ -93,15 +93,15 @@ public sealed class BraxInterfejs : MonoBehaviour
 
     Label napisWczyt; string dzielnica = null;
     /// <summary>mały zielony napis: co się właśnie wczytuje</summary>
-    void Dzielnica(string t) { if (dzielnica == t) return; dzielnica = t; if (napisWczyt == null) napisWczyt = dok.rootVisualElement.Q<Label>("wczytywanie-napis"); if (napisWczyt != null) napisWczyt.text = (En ? "Loading" : "Wczytywanie") + (t == "" ? "" : " · " + t); }
-    void Miejsce(string t) { if (opisMiejsca == t) return; opisMiejsca = t; miejsce.text = t; }
+    void Dzielnica(string t) { if (dzielnica == t) return; dzielnica = t; if (napisWczyt == null) napisWczyt = dok.rootVisualElement.Q<Label>("wczytywanie-napis"); if (napisWczyt != null) napisWczyt.text = T("Wczytywanie", "Loading") + (t == "" ? "" : " · " + BraxTeksty.Auto(t)); }
+    void Miejsce(string t) { if (opisMiejsca == t) return; opisMiejsca = t; miejsce.text = BraxTeksty.Auto(t); }
 
     void Napisy()
     {
         var r = dok.rootVisualElement; r.Q<Label>("uruchamianie-napis").text = T("URUCHAMIANIE", "STARTING"); r.Q<Label>("wczytywanie-napis").text = T("Wczytywanie", "Loading"); dzielnica = null; r.Q<Label>("ustawienia-tytul").text = T("Ustawienia", "Settings");
         menu[0].text = T("GRAJ", "PLAY"); menu[1].text = T("USTAWIENIA", "SETTINGS"); menu[2].text = T("WYJŚCIE", "QUIT"); jezyk = BraxTeksty.Wersja;
     }
-    int jezyk; static bool En => BraxTeksty.Aktualny == BraxTeksty.Jezyk.EN; static string T(string pl, string en) => En ? en : pl;
+    int jezyk; static bool En => BraxTeksty.Aktualny == BraxTeksty.Jezyk.EN; static string T(string pl, string en) => En ? BraxTeksty.Swiat(en) : pl;
 
 
     // ---------------- żywy obraz w tle (ZywyEkran.shader): zachód słońca = postęp wczytywania, na końcu lot w miasto ----------------
@@ -366,7 +366,7 @@ public sealed class BraxInterfejs : MonoBehaviour
         public VisualElement el, pelne, uchwyt, suwak; public Label wartosc;
     }
     int zakladka, wiersz; readonly List<Wiersz> wiersze = new List<Wiersz>(); readonly List<Label> zakladki = new List<Label>();
-    static string[] NazwyZakladek => En ? new[] { "Picture", "Sound", "Controls", "Game", "Language" } : new[] { "Obraz", "Dźwięk", "Sterowanie", "Gra", "Język" };
+    static string[] NazwyZakladek => En ? new[] { BraxTeksty.Swiat("Picture"), BraxTeksty.Swiat("Sound"), BraxTeksty.Swiat("Controls"), BraxTeksty.Swiat("Game"), BraxTeksty.Swiat("Language") } : new[] { "Obraz", "Dźwięk", "Sterowanie", "Gra", "Język" };
 
     void OtworzUstawienia() { wiersz = 0; Zakladka(0); Pokaz(Ekran.Ustawienia); }
     void ZamknijUstawienia() { BraxUstawienia.Zapisz(); PlayerPrefs.Save(); Pokaz(powrot); }
@@ -399,7 +399,11 @@ public sealed class BraxInterfejs : MonoBehaviour
             wiersze.Add(new Wiersz { nazwa = T("Przyciski pada", "Gamepad buttons"), opcja = () => T("Ustaw od nowa", "Set up again"), wcisnij = () => BraxPadKreator.Otworz(null) });
         }
         else if (nr == 3) wiersze.Add(new Wiersz { nazwa = T("Licznik klatek na ekranie", "Frame counter on screen"), opcja = () => Przelacznik(BraxUstawienia.Licznik), zmien = d => BraxUstawienia.Licznik = !BraxUstawienia.Licznik });
-        else wiersze.Add(new Wiersz { nazwa = T("Język gry", "Game language"), opcja = () => En ? "English" : "Polski", zmien = d => BraxTeksty.Ustaw(En ? BraxTeksty.Jezyk.PL : BraxTeksty.Jezyk.EN) });
+        else
+        {
+            wiersze.Add(new Wiersz { nazwa = T("Napisy i menu", "Text and menus"), opcja = () => BraxTeksty.Nazwa, zmien = d => BraxTeksty.Nastepny(d >= 0 ? 1 : -1) });
+            wiersze.Add(new Wiersz { nazwa = T("Głosy postaci", "Voices"), opcja = () => BraxTeksty.Mowa == "pl" ? "Polski" : "English", zmien = d => BraxTeksty.Mowa = BraxTeksty.Mowa == "pl" ? "en" : "pl" });
+        }
         for (int i = 0; i < wiersze.Count; i++) Zbuduj(wiersze[i], i);
         wiersz = Mathf.Clamp(wiersz, 0, wiersze.Count - 1); Zaznacz(); foreach (var w in wiersze) Odswiez(w);
     }

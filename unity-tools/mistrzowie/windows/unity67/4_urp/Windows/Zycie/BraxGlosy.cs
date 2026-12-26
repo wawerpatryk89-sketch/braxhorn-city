@@ -32,6 +32,8 @@ public static class BraxGlosy
     }
     public static AudioClip Nagranie(string glos, string id)
     {
+        // dubbing angielski: „patryk_93c50141_en”; dopóki go nie ma, zostaje polski głos z angielskim napisem
+        if (BraxTeksty.Mowa == "en" && !id.Contains("_en")) { var a = Nagranie(glos, id.Length > 8 ? id.Substring(0, 8) + "_en" + id.Substring(8) : id + "_en"); if (a) return a; }
         string k = glos + "_" + id; if (pamiec.TryGetValue(k, out var c)) return c; c = Resources.Load<AudioClip>("ZycieMM/Glosy/" + k); pamiec[k] = c; return c;
     }
 
