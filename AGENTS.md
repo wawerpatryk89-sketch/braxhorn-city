@@ -3,6 +3,13 @@
 > **GŁÓWNA WSKAZÓWKA WŁAŚCICIELA (25.12.2026, 23:46): tworzymy grę na Windows bardziej realistyczną niż GTA 6.**
 > Ani jednego kwadratowego, kanciastego albo płaskiego kształtu: drzew, kół, ludzi, mebli, budynków. Wszystko ma wyglądać jak prawdziwe, z bliska i w ruchu. Dotyczy każdego wykonawcy i każdej rzeczy. Co tego nie spełnia, wraca do poprawy.
 
+> **ZAKAZ (właściciel, 26.12.2026, 16:12) — czytać przed zrobieniem czegokolwiek z postaciami.**
+> 1. **Jeden czat robi jedną postać naraz.** Nigdy dwie. Następną bierze dopiero, gdy właściciel zaakceptuje poprzednią.
+> 2. **Zawodników ligi nie ruszać w ogóle:** Brax, Nyxa, Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog. **Brax nie jest do zmiany.** Nie poprawiać, nie przerabiać, nie robić od nowa, nie dorabiać strojów, nie robić „lepszych wersji”.
+> 3. **Robimy tylko znajomych właściciela z listy ekipy:** Patryk, Monika, Mateusz, Kamil, Gitara, Aneta oraz zaczęty Kiler (Michał jest gotowy). Nikogo spoza listy, także postaci o innych imionach.
+> 4. Reszta ludzi w mieście to zwykli przechodnie. Ich też nie ruszać. Zadymiarzy (N1–N12) i widzów na trybuny robi wyłącznie ten wykonawca, któremu właściciel to zlecił.
+> 5. Kto zaczął coś spoza listy (na przykład Brax, Danny, Artur), przerywa, niczego nie oddaje do gry i wraca do swojej jednej osoby.
+
 > **ZAKAZ WCHODZENIA NA KOMPUTER (właściciel, 26.12.2026, 15:28).** Na komputerze Shadow (`C:\Users\Shadow\BRAXHORN`, Unity, Unity Hub, sterowanie ekranem, folder na komputerze) pracuje **tylko Claude, konto 2**.
 > Wszyscy inni: nie łączyć się z tym komputerem, nie prosić właściciela o zgodę na ekran ani na folder, niczego tam nie otwierać i nie zamykać. Swoją pracę oddajecie wyłącznie przez GitHub (gałąź i zamknięta paczka, `paczka_pc/zamknij.py`). Do Unity wkłada ją i sprawdza konto 2.
 > Kto ma ten komputer podłączony w swoim czacie, po prostu z niego nie korzysta.

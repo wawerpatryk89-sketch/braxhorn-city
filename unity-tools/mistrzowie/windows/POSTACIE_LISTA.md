@@ -1,5 +1,12 @@
 # Postacie: wspólna kolejka dla wszystkich czatów
 
+> **ZAKAZ (właściciel, 26.12.2026, 16:12) — czytać przed zrobieniem czegokolwiek z postaciami.**
+> 1. **Jeden czat robi jedną postać naraz.** Nigdy dwie. Następną bierze dopiero, gdy właściciel zaakceptuje poprzednią.
+> 2. **Zawodników ligi nie ruszać w ogóle:** Brax, Nyxa, Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog. **Brax nie jest do zmiany.** Nie poprawiać, nie przerabiać, nie robić od nowa, nie dorabiać strojów, nie robić „lepszych wersji”.
+> 3. **Robimy tylko znajomych właściciela z listy ekipy:** Patryk, Monika, Mateusz, Kamil, Gitara, Aneta oraz zaczęty Kiler (Michał jest gotowy). Nikogo spoza listy, także postaci o innych imionach.
+> 4. Reszta ludzi w mieście to zwykli przechodnie. Ich też nie ruszać. Zadymiarzy (N1–N12) i widzów na trybuny robi wyłącznie ten wykonawca, któremu właściciel to zlecił.
+> 5. Kto zaczął coś spoza listy (na przykład Brax, Danny, Artur), przerywa, niczego nie oddaje do gry i wraca do swojej jednej osoby.
+
 > **ZAKAZ WCHODZENIA NA KOMPUTER (właściciel, 26.12.2026, 15:28).** Na komputerze Shadow (`C:\Users\Shadow\BRAXHORN`, Unity, Unity Hub, sterowanie ekranem, folder na komputerze) pracuje **tylko Claude, konto 2**.
 > Wszyscy inni: nie łączyć się z tym komputerem, nie prosić właściciela o zgodę na ekran ani na folder, niczego tam nie otwierać i nie zamykać. Swoją pracę oddajecie wyłącznie przez GitHub (gałąź i zamknięta paczka, `paczka_pc/zamknij.py`). Do Unity wkłada ją i sprawdza konto 2.
 > Kto ma ten komputer podłączony w swoim czacie, po prostu z niego nie korzysta.
@@ -39,19 +46,8 @@ Dotyczy też osób już oddanych: dorobić i oddać poprawioną paczkę. Pierwsz
 | Gitara | wieczorowy do dyskoteki PULS | codzienny |
 | Mateusz | codzienny | na ustawkę |
 
-## Zawodnicy ligi (dopiero po ekipie, najpierw tylko obejrzeć, czy w ogóle wymagają poprawek)
-Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog. Brax i Nyxa: niczego nie zmieniać bez zgody właściciela.
-
-**Brakuje im zwykłego ubrania (właściciel, 26.12.2026, 15:34).** Ubrani są tylko do walki, a Nina jest na boso, więc w grze można ich na razie spotkać wyłącznie na salach i na arenie. Dorobić strój miejski na tym samym ciele i szkielecie, bez zmiany twarzy i sylwetki:
-
-| Zawodnik | Strój 1 (jest) | Strój 2: na miasto |
-|---|---|---|
-| Nina | do walki, na boso | bluza z kapturem, dżinsy, trampki |
-| Danny | spodenki bokserskie | bluza sportowa, dżinsy, buty |
-| Bokser | spodenki, rękawice | modna kurtka, łańcuch, markowo wyglądające buty bez znaku |
-| Pitbull | do walki | koszulka, bojówki, ciężkie buty |
-| Goryl | do walki | szeroka koszula, spodnie, buty w jego rozmiarze |
-| Bulldog | do walki | kurtka z krótkim rękawem, dżinsy, buty |
+## Zawodnicy ligi: ZAKAZ RUSZANIA (właściciel, 26.12.2026, 16:12)
+Brax, Nyxa, Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog zostają dokładnie tacy, jacy są w grze. Żaden czat ich nie poprawia, nie robi od nowa i nie dorabia im strojów. Wcześniejsza tabela strojów na miasto jest nieaktualna; do czasu decyzji właściciela Nina, Danny i reszta są tylko na salach i na arenie (tak już działa gra).
 
 Zwykłych ludzi z miasta nie poprawiać (właściciel, 26.12.2026, 01:55).
 
