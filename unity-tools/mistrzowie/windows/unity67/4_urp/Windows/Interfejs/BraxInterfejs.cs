@@ -61,7 +61,7 @@ public sealed class BraxInterfejs : MonoBehaviour
     public static void EkranStartowy() { if (inst) { inst.wynik = 0; inst.WybierzMenu(0); inst.Pokaz(Ekran.Start); } }
     /// <summary>1 = GRAJ</summary>
     public static int Wybor() { if (!inst) return 0; int w = inst.wynik; inst.wynik = 0; return w; }
-    public static void Wczytywanie(string nazwa) { if (!inst) return; inst.pokazany = inst.cel = 0f; inst.finiszT = -1f; inst.lotT = -1f; inst.lot = inst.ped = inst.blysk = 0f; inst.proba = false; inst.Miejsce(nazwa); inst.wskaz = -1; inst.Pokaz(Ekran.Wczytywanie); }
+    public static void Wczytywanie(string nazwa) { if (!inst) return; inst.pokazany = inst.cel = 0f; inst.finiszT = -1f; inst.lotT = -1f; inst.lot = inst.ped = inst.blysk = 0f; inst.proba = false; inst.Dzielnica(""); inst.wskaz = -1; inst.Pokaz(Ekran.Wczytywanie); }
     /// <summary>postęp wczytywania samego miasta 0–1 (reszta paska to okolica gracza)</summary>
     public static void Postep(float p) { if (inst) inst.cel = inst.ekran == Ekran.Uruchamianie ? p : Mathf.Max(inst.cel, Mathf.Clamp01(p) * CzescMiasta); }
     public static void Blad(string t) { if (!inst) return; inst.blad = true; inst.Pokaz(Ekran.Wczytywanie); inst.Miejsce(t); }
@@ -91,11 +91,14 @@ public sealed class BraxInterfejs : MonoBehaviour
         Podpowiedzi(); JasnoscTla(); Debug.Log("BRAX_UI ekran " + stary + " → " + e);
     }
 
+    Label napisWczyt; string dzielnica = null;
+    /// <summary>mały zielony napis: co się właśnie wczytuje</summary>
+    void Dzielnica(string t) { if (dzielnica == t) return; dzielnica = t; if (napisWczyt == null) napisWczyt = dok.rootVisualElement.Q<Label>("wczytywanie-napis"); if (napisWczyt != null) napisWczyt.text = (En ? "Loading" : "Wczytywanie") + (t == "" ? "" : " · " + t); }
     void Miejsce(string t) { if (opisMiejsca == t) return; opisMiejsca = t; miejsce.text = t; }
 
     void Napisy()
     {
-        var r = dok.rootVisualElement; r.Q<Label>("uruchamianie-napis").text = T("URUCHAMIANIE", "STARTING"); r.Q<Label>("wczytywanie-napis").text = T("Wczytywanie", "Loading"); r.Q<Label>("ustawienia-tytul").text = T("Ustawienia", "Settings");
+        var r = dok.rootVisualElement; r.Q<Label>("uruchamianie-napis").text = T("URUCHAMIANIE", "STARTING"); r.Q<Label>("wczytywanie-napis").text = T("Wczytywanie", "Loading"); dzielnica = null; r.Q<Label>("ustawienia-tytul").text = T("Ustawienia", "Settings");
         menu[0].text = T("GRAJ", "PLAY"); menu[1].text = T("USTAWIENIA", "SETTINGS"); menu[2].text = T("WYJŚCIE", "QUIT"); jezyk = BraxTeksty.Wersja;
     }
     int jezyk; static bool En => BraxTeksty.Aktualny == BraxTeksty.Jezyk.EN; static string T(string pl, string en) => En ? en : pl;
@@ -177,7 +180,7 @@ public sealed class BraxInterfejs : MonoBehaviour
     public static bool Proba() { if (!inst || !inst.Gotowe() || inst.ekran == Ekran.Wczytywanie) return false; Wczytywanie(ProbaMiejsca[0]); inst.proba = true; inst.probaT = 0f; return true; }
     void ProbaKlatka(float dt)
     {
-        probaT += dt; cel = Mathf.Clamp01(probaT / 20f); Miejsce(ProbaMiejsca[Mathf.Min(ProbaMiejsca.Length - 1, (int)(cel * ProbaMiejsca.Length))]);
+        probaT += dt; cel = Mathf.Clamp01(probaT / 20f); Dzielnica(ProbaMiejsca[Mathf.Min(ProbaMiejsca.Length - 1, (int)(cel * ProbaMiejsca.Length))]);
         if (pokazany > .995f && probaT > 21f) { if (Finisz(dt)) { proba = false; finiszT = lotT = rozpad = -1f; lot = ped = 0f; blysk = 1f; pokazany = 0f; zachod = 0f; Pokaz(Ekran.Start); } return; }
         PostepNaEkranie(dt);
     }
@@ -224,7 +227,7 @@ public sealed class BraxInterfejs : MonoBehaviour
             // scena miasta już stoi: teraz dzielnice wokół gracza
             if (miastoOd < 0f) { miastoOd = Time.unscaledTime; Application.backgroundLoadingPriority = ThreadPriority.High; }
             int razem = Mathf.Max(1, BraxChampionsObszary.StartRazem);
-            if (BraxChampionsObszary.Teraz != null) Miejsce(NazwaMiejsca(BraxChampionsObszary.Teraz));
+            if (BraxChampionsObszary.Teraz != null) Dzielnica(NazwaMiejsca(BraxChampionsObszary.Teraz));
             if (!BraxChampionsObszary.Gotowe) cel = Mathf.Max(cel, CzescMiasta + CzescOkolicy * Mathf.Clamp01((float)BraxChampionsObszary.StartGotowe / razem));
             else
             {
@@ -260,12 +263,37 @@ public sealed class BraxInterfejs : MonoBehaviour
         { "Menu gry otworzysz klawiszem ESC.", "Open the game menu with ESC." },
         { "W aucie SPACJA to hamulec ręczny.", "In a car SPACE is the handbrake." },
     };
+    // właściciel 26.12, 02:50: zamiast nazwy miasta (jest w logo) zmienne informacje o grze. Tylko to, co naprawdę jest w grze (liczby z BraxLigaMM, BraxIsolaDoro, scen miasta).
+    static readonly string[,] Fakty =
+    {
+        { "Liga Braxhorn", "Dziesięciu zawodników, dziewięć kolejek i jeden mistrz.", "Braxhorn League", "Ten fighters, nine rounds and one champion." },
+        { "Nokaut się opłaca", "Wygrana na punkty to 3000. Przed czasem 5000.", "Knockouts pay", "A points win is 3000. A stoppage is 5000." },
+        { "Forma nie bierze się znikąd", "Worek, bieg, siłownia i sparing. Każde daje ćwierć formy przed walką.", "Form is earned", "Bag, run, gym and sparring. Each is a quarter of your form." },
+        { "Gala nie czeka", "Na arenę dojeżdżasz sam. Kto się nie stawi, przegrywa walkowerem.", "The show won't wait", "You get to the arena yourself. No-shows lose by walkover." },
+        { "Pas mistrza", "Mistrz sezonu dostaje 50 000 i rywali, którzy chcą mu to odebrać.", "The champion's belt", "The season's champion earns 50,000 and nine rivals who want it." },
+        { "Isola d'Oro", "Prywatna wyspa za 49 milionów. Czeka na właściciela.", "Isola d'Oro", "A private island for 49 million, waiting for its owner." },
+        { "Kasyno Wawer", "Ruletka, blackjack i poker. Kelner się uśmiecha, stół nigdy.", "Wawer Casino", "Roulette, blackjack and poker. The waiter smiles. The table never does." },
+        { "Tor do kładów", "Las, błoto i bród na skraju miasta. Czyste buty zostaw w domu.", "Quad track", "Forest, mud and a ford at the edge of town. Leave clean shoes at home." },
+        { "Dyskoteka Puls", "Bas czuć już na chodniku. W środku nikt nie patrzy na zegarek.", "Puls nightclub", "You feel the bass on the pavement. Inside, nobody checks the time." },
+        { "Stajnia PRL", "Pod górką za lasem stoi bunkier pełen klasyków. Nie każdy o nim wie.", "The PRL stable", "Behind the forest, a bunker full of classics. Not everyone knows it." },
+        { "Marina", "Jachty, motorówki i skutery wodne. Miasto najlepiej wygląda od strony wody.", "Marina", "Yachts, motorboats and jet skis. The city looks best from the water." },
+        { "Salon Braxhorn Auto", "Najpierw patrzysz. Potem liczysz. Potem i tak kupujesz.", "Braxhorn Auto showroom", "First you look. Then you count. Then you buy it anyway." },
+        { "Aquapark", "Zjeżdżalnie dla odważnych, leniwa rzeka dla tych po treningu.", "Aquapark", "Slides for the brave, a lazy river for after training." },
+        { "Sala bokserska", "Tu nikogo nie obchodzi, ile masz na koncie. Worek oddaje każdemu tak samo.", "Boxing gym", "Nobody here cares what you own. The bag hits everyone back the same." },
+        { "Sterowanie", null, "Controls", null },
+    };
+    int rada = -1; float faktOd;
     void Wskazowki()
     {
-        if (blad) { wskazowka.text = ""; return; }
-        if (wskaz >= 0 && Time.unscaledTime < wskazDo) return;
-        wskaz = wskaz < 0 ? UnityEngine.Random.Range(0, Rady.GetLength(0)) : (wskaz + 1) % Rady.GetLength(0); wskazDo = Time.unscaledTime + 7f;
-        wskazowka.text = BraxPC.Pad ? BraxPad.Podpisz(Rady[wskaz, En ? 1 : 0]) : RadyKlawiatura[wskaz, En ? 1 : 0];
+        if (blad) { wskazowka.text = ""; miejsce.style.opacity = 1f; return; }
+        float t = Time.unscaledTime; int n = Fakty.GetLength(0);
+        if (wskaz < 0 || t >= wskazDo)
+        {
+            wskaz = wskaz < 0 ? UnityEngine.Random.Range(0, n) : (wskaz + 1) % n; faktOd = t; wskazDo = t + 7f; Miejsce(Fakty[wskaz, En ? 2 : 0]); string op = Fakty[wskaz, En ? 3 : 1];
+            if (op == null) { rada = rada < 0 ? UnityEngine.Random.Range(0, Rady.GetLength(0)) : (rada + 1) % Rady.GetLength(0); op = BraxPC.Pad ? BraxPad.Podpisz(Rady[rada, En ? 1 : 0]) : RadyKlawiatura[rada, En ? 1 : 0]; }
+            wskazowka.text = op;
+        }
+        float a = Mathf.Clamp01(Mathf.Min((t - faktOd) / .4f, (wskazDo - t) / .3f)); miejsce.style.opacity = a; wskazowka.style.opacity = a;
     }
 
     static readonly Dictionary<string, string> Miejsca = new Dictionary<string, string>
@@ -280,7 +308,7 @@ public sealed class BraxInterfejs : MonoBehaviour
         string s = scena.Replace("Mistrzowie_", "").Replace("_Wnetrze", "");
         if (Miejsca.TryGetValue(s, out var n)) return n;
         if (s.EndsWith("_Metro")) return "Metro"; if (s.StartsWith("Dom_Polnoc")) return "Osiedle Północ"; if (s.StartsWith("X1130")) return "Wille"; if (s.EndsWith("_Apartamenty")) return "Apartamenty"; if (s.EndsWith("_Wiezowiec")) return "Wieżowce w centrum";
-        return "Miasto Mistrzów";
+        return "";
     }
 
     // ---------------- ekran startowy ----------------
