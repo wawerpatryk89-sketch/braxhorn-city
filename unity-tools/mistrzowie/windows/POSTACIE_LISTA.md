@@ -27,7 +27,7 @@ Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dop
 | 2 | Kamil | `kamil2.zip` | DO AKCEPTACJI | Claude, czat „Kamil”, 26.12.2026, 14:56 (poprawiona wersja) | |
 | 3 | Gitara | `gitara.zip` | WOLNE | | |
 | 4 | Monika | `Monika.zip`, `Monika_oryginal_20261114.zip` | DO AKCEPTACJI | Claude, czat „Monika”, 26.12.2026, 14:48 | gałąź `postac-monika`, paczka `monika`: sam model, jeszcze bez szkieletu, mimiki i zębów (nie podpinać animacji) |
-| 5 | Aneta | `Aneta_globalna_Unity.zip` | W ROBOCIE | Claude, czat „Kamil”, 26.12.2026, 14:56 | |
+| 5 | Aneta | `Aneta_globalna_Unity.zip` | DO AKCEPTACJI | Claude, czat „Kamil”, 26.12.2026, 16:32 | |
 | 6 | Kiler | `kiler.zip`; nowe zdjęcia dał właściciel 26.12, 14:29 | DO AKCEPTACJI | Claude, czat „Michał”, 26.12.2026, 16:01 | |
 | 8 | Michał | podaje właściciel | GOTOWE, wygląd zaakceptowany na podglądzie (Unity niesprawdzone) | Claude, czat „Michał”, 26.12.2026, 14:27 | gałąź `postac-michal`, paczka `michal` (dwa stroje: codzienny i sportowy) |
 | 9 | Artur | zdjęcia dał właściciel w czacie wykonawcy | W ROBOCIE, pierwsza wersja ODRZUCONA 26.12, 16:13: zrobić od nowa 1 do 1 | czat, który robił Artura, Danny’ego i Braxa naraz; teraz robi tylko Artura | |
