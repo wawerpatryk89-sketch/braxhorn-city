@@ -11,6 +11,12 @@ Najnowsze na górze. Wzór:
 
 ---
 
+## 26.12.2026, 14:55 — Claude, konto 2 — PRACUJE
+- Wgrane i bez błędów: myjki, pracownik stacji, 20 napisów Areny 2, skrypty zwierząt, prefab słonia, nowy pełny ekran. W ruchu jeszcze nieobejrzane.
+- Migotanie przy arenie: zmierzone na zdjęciach. Z dwoma oknami gry zmieniało się 3,4–5 % punktów chodnika, z jednym 0 %, a gra przyspieszyła z 7 do 27 klatek.
+- Trwa `migotanie napraw` w całym mieście (punkt 185).
+- Napisane i sprawdzone poza Unity: naprawa krzywych liter (184), nowe postacie na nasze animacje (187), własne głosy osób (188), dźwięki krokodyla (189).
+
 ## 26.12.2026, 06:05 — Claude, konto 2 — ZROBIONE, CZĘŚĆ NIESPRAWDZONA W RUCHU
 - Sprawdzone w Play: czyste niebo z chmurkami i spokojne morze (właściciel: „jest ok”), słońce, wyspy daleko na horyzoncie (165).
 - Zapisane w scenach, nieobejrzane w Play: napisy Akademii, siłowni i stacji od nowa z fontu, palmy odsunięte od byków (44 poprawki), różowe auta i baner (174), pełny ekran (167), morze przy wichurze (162).

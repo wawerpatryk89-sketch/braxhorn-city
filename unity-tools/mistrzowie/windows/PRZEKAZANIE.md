@@ -29,7 +29,21 @@ ChatGPT Work: jeśli nie masz dostępu do Unity na tym komputerze, nie zastępuj
 
 Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 26.12.2026, 06:05 (konto 2) — NAJNOWSZY
+## Stan 26.12.2026, 14:55 (konto 2) — NAJNOWSZY
+
+Pracujemy tylko w `BRAXHORN\ProjektURP` (Unity 6.7, URP). Pilot: `BRAXHORN\pilot\polecenie.txt` (pierwszy wiersz to numer, ostatni użyty 2062), wyniki w `wynik.txt`. Pliki do wgrania: `pilot\paczka.zip` i `wgraj`, a inne paczki z tego folderu przez `wgraj <nazwa>`.
+
+**W toku:** `migotanie napraw` w całym mieście (kopie scen w `BRAXHORN\Kopie`), potem restart Unity.
+
+**Migotanie „wszystko”:** przyczyna znaleziona i zmierzona. Dwa okna gry rysowały tę samą kamerę w dwóch rozmiarach i wygładzanie krawędzi kasowało się co klatkę. Nowy pełny ekran ma jedno okno (`BraxEkran.cs`), wgrany, jeszcze nieobejrzany.
+
+**Czeka na wgranie i sprawdzenie:** Patryk i Michał na naszych animacjach (`wstaw`, `pozy`, `postac`), naprawa krzywych liter (`litery napraw`), hiena, małpa, tygrys, zebra, żyrafa (`wgraj zwierz2`, `wgraj zwierz3`, `prefaby`), krokodyl (`zwierz4.zip`), własne głosy osób.
+
+**Czeka na kolegów:** wyspa i Champion Arena z zewnątrz (gałęzie `miasto-wyspa`, `miasto-arena`) są zamknięte starym kluczem; trzeba je zamknąć przez `paczka_pc/zamknij.py`. Monika bez szkieletu, Kamil do akceptacji, wycieczkowiec, głosy (`GLOSY_LISTA.md`).
+
+**W grze jeszcze nieobejrzane:** myjki z wodą i pianą, nowe napisy na Arenie 2, w Akademii, na siłowni i stacji, palmy przy bykach, pracownik stacji, morze przy wichurze, tęcza, księżyc nocą, słoń.
+
+## Stan 26.12.2026, 06:05 (konto 2)
 
 Pracujemy tylko w `BRAXHORN\ProjektURP` (Unity 6.7, URP). `Projekt` to oryginał, `Projekt67` to kopia. Shadow wyłączył się sam ok. 05:45, około pół godziny po ostatnim ruchu myszką. Sceny były wtedy zapisane.
 

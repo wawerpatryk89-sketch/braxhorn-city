@@ -228,4 +228,4 @@ Dopisane 25.12, 20:41–20:43:
 187. **Nowe postacie, narzędzie** (26.12): polecenia pilota `wstaw <paczka>`, `pozy <kto>` (arkusz póz w `pilot/pozy_<kto>.jpg`) i `postac <kto>` (do sceny miasta). Ruchy tylko nasze, przez `BraxCialo`. Buty Michała: punkduck, MakeHuman Community, CC BY 3.0, wpisać do napisów końcowych.
 188. **Prawdziwe głosy postaci** (26.12, 14:52: „chcę mieć głosy konkretne, bo te głosy są śmieszne niektóre”): głosy robi wykonawca narzędziem, które właściciel mu zlecił. Lista kwestii, osób i nazw plików: `GLOSY_LISTA.md`. Gra jest gotowa: osoba wpisana w `ZycieMM/glosy_wlasne.txt` mówi swoimi nagraniami `<osoba>_<numer>`, reszta na razie starymi. Najpierw próbka po 5 kwestii Patryka, Moniki i Kamila do odsłuchu.
 189. **Krokodyl** (26.12): model od kolegi z gałęzi `miasto-zwierzeta`, dźwięki z prawdziwych nagrań dużego aligatora. Paczka gotowa do wgrania.
-190. **Monika**: gotowa na gałęzi `postac-monika`, pobrać na Shadow i wstawić po Patryku i Michale.
+190. **Monika**: na gałęzi `postac-monika` jest model do obejrzenia, jeszcze bez szkieletu, mimiki i zębów. Nie wstawiać do gry, dopóki czat „Monika” nie odda wersji ze szkieletem.
