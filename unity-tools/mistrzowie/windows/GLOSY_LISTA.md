@@ -8,6 +8,13 @@ Dziś całe miasto (124 osób) mówi trzema komputerowymi głosami ze zmienioną
 - Tekst dokładnie taki jak w tabeli. Wtrącenia („no”, „ej”) tylko jako dodatkowa wersja.
 - Bez przyspieszania i zmiany wysokości gotowego głosu, to właśnie robi karykaturę.
 
+## Męskie głosy są najważniejsze
+Właściciel (26.12.2026): dużo obecnych głosów jest do wyrzucenia, szczególnie męskich, bo brzmią śmiesznie i miękko. To jest świat walk, siłowni i portu.
+- Mężczyźni: niskie, dojrzałe, twarde głosy z klatki piersiowej, z chrypą i luzem ulicy. Bez cienkich, piskliwych i przesłodzonych.
+- Zawodnicy, zadymiarze, bramkarze i policjanci: 25–50 lat, pewni siebie, czasem zmęczeni albo zdyszani.
+- Uprzejmy kelner czy doradca też ma normalny męski głos, tylko spokojniejszy.
+- Różnice między ludźmi mają wynikać z barwy, wieku i sposobu mówienia, nigdy z podnoszenia tonu.
+
 ## Prawa
 - Narzędzie i głosy muszą mieć zgodę na użycie w **sprzedawanej grze**. Do każdej paczki dołącz plik `LICENCJA.txt`: nazwa narzędzia, plan, data.
 - Głos prawdziwej osoby (także kogoś z ekipy) tylko za jej zgodą. Nie robić głosów znanych aktorów ani podobnych do nich.
@@ -20,7 +27,7 @@ Dziś całe miasto (124 osób) mówi trzema komputerowymi głosami ze zmienioną
 - Oddanie: `unity-tools/mistrzowie/windows/paczka_pc/zamknij.py`, gałąź `glosy-<nazwa>`, jak przy postaciach.
 
 ## Kolejność
-1. Próbka: po 5 kwestii Patryka, Moniki i Kamila. **Właściciel słucha i dopiero po jego zgodzie reszta.**
+1. Próbka: po 5 kwestii Patryka, Kamila, Kilera i Krova (męskie najpierw), do tego Monika. **Właściciel słucha i dopiero po jego zgodzie reszta.**
 2. Ekipa właściciela.
 3. Zawodnicy ligi.
 4. Głosy dla reszty miasta.

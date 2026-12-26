@@ -221,10 +221,12 @@ public sealed class BraxOsoba : MonoBehaviour
     // ---------------- głos ----------------
     public bool Mowi => audio_ && audio_.isPlaying;
     public float Powiedz(string kategoria, bool gest = true) { var q = BraxGlosy.Losuj(kategoria, this); return q == null ? 0f : Mow(q, gest); }
+    // właściciel 26.12.2026, 14:58: męskie głosy brzmią śmiesznie. Do czasu nowych nagrań nikt nie mówi wyżej niż nagranie; dotąd część mężczyzn była podnoszona nawet o 11 procent.
+    static float MeskiTon(float t) => Mathf.Lerp(.80f, .94f, Mathf.InverseLerp(.72f, 1.11f, t));
     public float Mow(BraxGlosy.Kwestia q, bool gest = true)
     {
         // własny głos osoby (nagrania „patryk_<numer>” od wykonawcy głosów) ma pierwszeństwo i gra bez zmiany wysokości; stare trzy głosy zostają dla tych, którzy swojego jeszcze nie mają
-        var c = BraxGlosy.Wlasne(id, q.id); float ton = c ? 1f : this.ton; if (!c) c = BraxGlosy.Nagranie(glos, q.id); float t = c ? c.length / ton : 1.2f + q.tekst.Length * .055f; if (z.OdlKamery(transform.position) > 30f) return t;
+        var c = BraxGlosy.Wlasne(id, q.id); float ton = c ? 1f : glos.StartsWith("m") ? MeskiTon(this.ton) : this.ton; if (!c) c = BraxGlosy.Nagranie(glos, q.id); float t = c ? c.length / ton : 1.2f + q.tekst.Length * .055f; if (z.OdlKamery(transform.position) > 30f) return t;
         if (c) { audio_.pitch = ton; audio_.clip = c; audio_.volume = 1f; audio_.Play(); var m = cialo ? cialo.GetComponentInChildren<BraxMimikaOsiedla>() : null; if (m) m.Wypowiedz(audio_); }
         BraxDymki.Pokaz(transform, q.tekst, Mathf.Max(1.6f, t + .5f), wzrost * K + .28f); return t;
     }
