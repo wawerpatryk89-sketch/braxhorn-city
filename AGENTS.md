@@ -6,6 +6,7 @@
 > **ZAKAZ WCHODZENIA NA KOMPUTER (właściciel, 26.12.2026, 15:28).** Na komputerze Shadow (`C:\Users\Shadow\BRAXHORN`, Unity, Unity Hub, sterowanie ekranem, folder na komputerze) pracuje **tylko Claude, konto 2**.
 > Wszyscy inni: nie łączyć się z tym komputerem, nie prosić właściciela o zgodę na ekran ani na folder, niczego tam nie otwierać i nie zamykać. Swoją pracę oddajecie wyłącznie przez GitHub (gałąź i zamknięta paczka, `paczka_pc/zamknij.py`). Do Unity wkłada ją i sprawdza konto 2.
 > Kto ma ten komputer podłączony w swoim czacie, po prostu z niego nie korzysta.
+> **Zastępstwo (właściciel, 15:29):** gdy Claude nie może dalej pracować, komputer przejmuje **jeden** czat GPT, dopiero gdy właściciel mu to powie. Zaczyna od `PRZEKAZANIE.md` i `DZIENNIK_PRAC.md`. Nigdy dwóch naraz.
 
 Pracują na zmianę: Claude (konto 1), Claude (konto 2) i ChatGPT Work. Zasady są te same dla wszystkich.
 
