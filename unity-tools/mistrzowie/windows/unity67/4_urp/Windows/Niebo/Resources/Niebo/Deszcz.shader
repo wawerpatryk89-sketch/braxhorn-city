@@ -15,7 +15,7 @@ Shader "Hidden/Braxhorn/Deszcz"
             #pragma multi_compile_local _ BRYZGI ZASLONA MGIELKA CHLAP
             #include "UnityCG.cginc"
             #include "Assets/Windows/Niebo/BraxNoc.cginc"
-            float _Udzial, _Dal; half4 _MM127Doba; float4 _BraxWiatrT; sampler2D_float _CameraDepthTexture;
+            float4 _LightColor0; float _Udzial, _Dal; half4 _MM127Doba; float4 _BraxWiatrT; sampler2D_float _CameraDepthTexture;
             struct we { float4 v : POSITION; float3 n : NORMAL; float4 u : TEXCOORD0; };
             struct wy { float4 p : SV_POSITION; float4 u : TEXCOORD0; float4 c : TEXCOORD1; float3 w : TEXCOORD2; float4 e : TEXCOORD3; };
             float3 Swiatlo(float3 w)
@@ -38,7 +38,7 @@ Shader "Hidden/Braxhorn/Deszcz"
                 #elif defined(CHLAP)
                 // krople spod butów i kół (0), krąg na wodzie (1), mgiełka spod kół (2); u.w = rodzaj + wiek 0..1
                 float3 w = i.v.xyz, dk = kam - w; float d = length(dk), ro = floor(i.u.w), wiek = frac(i.u.w), px = Piksel(d); o.u = float4(i.u.xy, ro, wiek);
-                if (ro < .5) { float sz = max(length(i.n), .05), s = max(i.u.z * .5, px * .7); float3 os = i.n / sz, bok = normalize(cross(os, dk) + 1e-5); w += bok * i.u.x * s + os * i.u.y * (s + sz * .008); o.c = float4(Swiatlo(w) * 1.15, .55 * smoothstep(1, .75, wiek) * saturate(i.u.z * .5 / s * 1.6)); }
+                if (ro < .5 || ro > 2.5) { float sz = max(length(i.n), .05), s = max(i.u.z * .5, px * .7); float3 os = i.n / sz, bok = normalize(cross(os, dk) + 1e-5); w += bok * i.u.x * s + os * i.u.y * (s + sz * .008); o.c = float4(Swiatlo(w) * 1.15, .55 * smoothstep(1, .75, wiek) * saturate(i.u.z * .5 / s * 1.6)); if (ro > 2.5) o.c = float4(Swiatlo(w) * float3(.62, .52, .40) + _LightColor0.rgb * float3(.16, .135, .10), .85 * smoothstep(1, .8, wiek)); }
                 else if (ro < 1.5) { w += float3(i.u.x, 0, i.u.y) * i.u.z; o.c = float4(Swiatlo(w), .30 * (1 - wiek) * (1 - wiek)); }
                 else { float s = i.u.z * lerp(1, 3.6, sqrt(wiek)); w += normalize(cross(float3(0, 1, 0), dk)) * i.u.x * s + float3(0, 1, 0) * i.u.y * s * .6; o.c = float4(Swiatlo(w) * .9, .16 * smoothstep(0, .1, wiek) * (1 - wiek)); }
                 o.w = w; o.p = mul(UNITY_MATRIX_VP, float4(w, 1)); return o;
@@ -82,7 +82,7 @@ Shader "Hidden/Braxhorn/Deszcz"
                 float2 p = i.u.xy; float f = i.u.z, a = 0; [unroll] for (int k = 0; k < 5; k++) { float h = BraxHasz(float2(k * 3.7, i.u.w * 91)), kx = (k - 2) * .38 + (h - .5) * .3; float2 c = float2(kx * f * 1.15, (2.6 + 1.9 * h) * f * (1 - f) * (1 - .35 * abs(kx))); a += smoothstep(.10, .03, length(p - c)) * (1 - f * f); }
                 a += smoothstep(.34, 0, length(p * float2(.8, 2.6))) * smoothstep(.35, 0, f); return half4(i.c.rgb, saturate(a) * i.c.a);
                 #elif defined(CHLAP)
-                float r = length(i.u.xy); if (i.u.z < .5) return half4(i.c.rgb, i.c.a * saturate((1 - r) * 3)); if (i.u.z < 1.5) return half4(i.c.rgb, i.c.a * smoothstep(.16, 0, abs(r - lerp(.12, .85, sqrt(i.u.w)))));
+                float r = length(i.u.xy); if (i.u.z < .5 || i.u.z > 2.5) return half4(i.c.rgb, i.c.a * saturate((1 - r) * 3)); if (i.u.z < 1.5) return half4(i.c.rgb, i.c.a * smoothstep(.16, 0, abs(r - lerp(.12, .85, sqrt(i.u.w)))));
                 return half4(i.c.rgb, i.c.a * saturate(1 - r) * saturate(1 - r) * 2 * (.5 + BraxSzum(i.u.xy * 2.3 + i.u.w * 3)));
                 #elif defined(MGIELKA)
                 float z = LinearEyeDepth(tex2Dproj(_CameraDepthTexture, i.e).r); float a = (1 - i.u.x * i.u.x); a *= a * smoothstep(0, .12, i.u.y) * smoothstep(1, .15, i.u.y) * (.45 + 1.1 * BraxSzum(i.w.xz * .55 + float2(i.w.y * 1.3 - _Time.y * .35, i.u.z * 9)));

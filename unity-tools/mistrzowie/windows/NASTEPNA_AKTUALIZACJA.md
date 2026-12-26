@@ -188,3 +188,7 @@ Dopisane 25.12, 20:41–20:43:
 151. **Morze zależne od pogody** (26.12, 04:23–04:26): w słońcu fale „delikatluśne”, duże tylko przy wichurze i wtedy wzburzone całe morze, poszarpane, z grzywami daleko od brzegu. Grzbiety, gdy fala się zbiera, wyglądają jeszcze źle. Mokry brzeg nigdy nie może kończyć się prostą linią. Czekamy na dwa filmy wzorcowe od właściciela (spokojne morze, morze przy mocnym wietrze).
 152. **Światła w oknach wieżowców** (26.12, 04:11–04:13): płaskie beżowe prostokąty odrzucone. Zwykłe szkło, a w nocy normalne światło w prawdziwych pokojach, równo z piętrami (pomiar siatek: `Niebo/pietra.txt`). W dzień wyłączone.
 153. **Rozbłysk na końcu wczytywania zostaje** (26.12, 04:10): „fajny wjazd do gry”, tylko płynniej. Rusza po ustabilizowaniu klatek.
+154. **Piana jak na filmie z Bałtyku** (26.12, 04:35–04:36): przy dużych falach dużo więcej piany, cała strefa przyboju biała, grube miękkie wały jak wata, pył nad grzbietami, woda ciemniejsza. Spokojne morze właściciel uznał już za lepsze.
+155. **Flaga ratownika** (26.12, 04:34): zielona, żółta albo czerwona zależnie od fal i pogody (`BraxFlagaMM`). Przy czerwonej ludzie mają wychodzić z wody (do zrobienia z NPC).
+156. **Budynki z daleka** (26.12, 04:34): „źle się rysują”, są za ostre i za nasycone na tle gór. Dodana mgiełka powietrza; przy przeglądzie budynków sprawdzić też wersje dalekie.
+157. **Parasole na plaży** są kanciaste (ośmiokąt), do wymiany na okrągłe z materiału z fałdami. Przy poprawianiu plaży.

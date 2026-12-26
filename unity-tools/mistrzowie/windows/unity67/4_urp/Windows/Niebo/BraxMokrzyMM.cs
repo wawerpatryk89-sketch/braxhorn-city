@@ -14,29 +14,35 @@ public sealed class BraxMokrzyMM : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Boot() { var g = new GameObject("BRAXHORN mokrzy ludzie"); DontDestroyOnLoad(g); g.AddComponent<BraxMokrzyMM>(); }
 
     sealed class Stopa { public Transform t; public float y, v; public bool leci; }
-    sealed class Osoba { public Transform t; public readonly List<SkinnedMeshRenderer> r = new List<SkinnedMeshRenderer>(); public float mokro, wpisane = -1f; public Vector3 bylo; public float szyb; public Stopa lewa, prawa; public bool gracz; }
+    sealed class Osoba { public Transform t; public readonly List<SkinnedMeshRenderer> r = new List<SkinnedMeshRenderer>(); public float mokro, wpisane = -1f; public Vector3 bylo, kier; public float szyb; public Stopa lewa, prawa; public bool gracz; }
     readonly Dictionary<Transform, Osoba> osoby = new Dictionary<Transform, Osoba>(); readonly List<Transform> martwe = new List<Transform>(); MaterialPropertyBlock mpb; float nastSpis, nastMokro, bylMokro; static readonly int IdM = Shader.PropertyToID("_BraxMokrosc");
 
     // krople w locie, kręgi na wodzie i mgiełka spod kół: jedna siatka na wszystko
     struct Kropla { public Vector3 p, v; public float zycie, dl, wiel; public byte rodzaj; }
     const int Max = 2600; readonly Kropla[] kr = new Kropla[Max]; int ileKr, nastKr; Mesh siatka; Material mat; readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); readonly List<Vector4> u = new List<Vector4>(); readonly List<int> tr = new List<int>();
-    AudioClip[] kroki; AudioSource[] glosy; int nastGlos, ostKrok = -1; readonly System.Random los = new System.Random(); float L() => (float)los.NextDouble(); float S() => L() * 2f - 1f;
+    BraxSladyMapa slady; bool plaza; float morze = -2.59f; AudioClip[] kroki; AudioSource[] glosy; int nastGlos, ostKrok = -1; readonly System.Random los = new System.Random(); float L() => (float)los.NextDouble(); float S() => L() * 2f - 1f;
 
     void Awake()
     {
-        mpb = new MaterialPropertyBlock(); siatka = new Mesh { name = "chlapanie", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave }; siatka.MarkDynamic();
+        mpb = new MaterialPropertyBlock(); slady = new BraxSladyMapa(); siatka = new Mesh { name = "chlapanie", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave }; siatka.MarkDynamic();
         var s = Resources.Load<Shader>("Niebo/Deszcz"); if (s && s.isSupported) { mat = new Material(s) { hideFlags = HideFlags.HideAndDontSave, renderQueue = 3027 }; mat.EnableKeyword("CHLAP"); }
         var k = new List<AudioClip>(); for (int i = 1; i <= 8; i++) { var c = Resources.Load<AudioClip>("Niebo/Dzwiek/krok" + i); if (c) k.Add(c); } kroki = k.ToArray();
         glosy = new AudioSource[4]; for (int i = 0; i < 4; i++) { var g = new GameObject("krok w wodzie " + i); g.transform.SetParent(transform, false); var a = g.AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 1f; a.minDistance = 2.5f; a.maxDistance = 30f; a.rolloffMode = AudioRolloffMode.Linear; a.dopplerLevel = 0f; glosy[i] = a; }
     }
-    void OnDestroy() { Aktywne = false; Destroy(siatka); if (mat) Destroy(mat); }
+    void OnDestroy() { Aktywne = false; slady?.Zwolnij(); Destroy(siatka); if (mat) Destroy(mat); }
 
     void Update()
     {
         var k = Camera.main; if (!k) return; var o = k.transform.position; float dt = Time.deltaTime; bool pada = BraxPogodaMM.Deszcz > .02f, mokro = BraxPogodaMM.Mokro > .25f;
-        if ((pada || Aktywne || mokro) && Time.unscaledTime > nastSpis) { nastSpis = Time.unscaledTime + 2.5f; Spis(o); }
+        if ((pada || Aktywne || mokro || plaza) && Time.unscaledTime > nastSpis) { nastSpis = Time.unscaledTime + 2.5f; Spis(o); }
         if (Time.unscaledTime > nastMokro) { float d = Mathf.Min(1f, Time.unscaledTime - bylMokro); bylMokro = Time.unscaledTime; nastMokro = Time.unscaledTime + .25f; Mokniecie(d, o); }
-        if (dt > 0f) { if (mokro) { Kroki(dt, o); Kola(dt, o); } Lot(dt); }
+        var gr = BraxChampionsGry.Gracz; if (gr) { if (Time.unscaledTime > nastPlaza) { nastPlaza = Time.unscaledTime + .5f; plaza = Piasek(gr.transform.position, out _) || plaza && (gr.transform.position - ostPiasek).sqrMagnitude < 60f * 60f; if (Piasek(gr.transform.position, out var pk)) ostPiasek = pk; } }
+        if (dt > 0f) { if (mokro || plaza) Kroki(dt, o); if (mokro) Kola(dt, o); Lot(dt); if (gr) slady.Klatka(gr.transform.position, plaza, BraxPogodaMM.Wiatr); }
+    }
+    float nastPlaza; Vector3 ostPiasek;
+    static bool Piasek(Vector3 p, out Vector3 punkt)
+    {
+        punkt = p; if (!Physics.Raycast(p + Vector3.up * .6f, Vector3.down, out var h, 1.8f, ~(1 << 2), QueryTriggerInteraction.Ignore)) return false; var n = h.collider.name; if (!n.StartsWith("Plaża: teren") && !n.StartsWith("Wyspa: teren")) return false; punkt = h.point; return true;
     }
     void Spis(Vector3 o)
     {
@@ -69,13 +75,20 @@ public sealed class BraxMokrzyMM : MonoBehaviour
     {
         foreach (var p in osoby)
         {
-            var os = p.Value; if (!os.t || !os.t.gameObject.activeInHierarchy) continue; var q = os.t.position; var ruch = q - os.bylo; os.bylo = q; float sz = new Vector2(ruch.x, ruch.z).magnitude / dt; if (sz > 14f) continue; os.szyb = Mathf.Lerp(os.szyb, sz, 1f - Mathf.Exp(-dt * 8f));
+            var os = p.Value; if (!os.t || !os.t.gameObject.activeInHierarchy) continue; var q = os.t.position; var ruch = q - os.bylo; os.bylo = q; float sz = new Vector2(ruch.x, ruch.z).magnitude / dt; if (sz > 14f) continue; if (sz > .3f) os.kier = Vector3.Lerp(os.kier, new Vector3(ruch.x, 0f, ruch.z).normalized, .2f); os.szyb = Mathf.Lerp(os.szyb, sz, 1f - Mathf.Exp(-dt * 8f));
             if ((q - o).sqrMagnitude > 24f * 24f) continue; Krok(os, os.lewa, dt); Krok(os, os.prawa, dt);
         }
     }
     void Krok(Osoba os, Stopa s, float dt)
     {
         if (s == null || !s.t) return; var p = s.t.position; float vy = (p.y - s.y) / dt; s.y = p.y; s.v = Mathf.Lerp(s.v, vy, .6f); if (s.v > .25f) s.leci = true; if (!s.leci || s.v < -.18f || s.v > .10f || os.szyb < .5f || p.y - os.t.position.y > .24f) return; s.leci = false;
+        if (plaza && Piasek(p, out var pp))
+        {
+            // mokry piasek jest przy wodzie i w deszczu: ubija się i trzyma odcisk; suchy osypuje się i pryska spod buta
+            float mk = Mathf.Max(Mathf.InverseLerp(morze + .75f, morze + .30f, pp.y), BraxPogodaMM.Mokro), m2 = Mathf.InverseLerp(.8f, 6f, os.szyb); var pr = os.szyb > .3f && os.kier.sqrMagnitude > .01f ? os.kier : os.t.forward; if (pp.y < morze - .04f) return;
+            slady.Stopa(pp, pr, mk, s == os.lewa ? -1f : 1f, os.gracz ? 1.25f : 1f); int il = (int)(Mathf.Lerp(5f, 26f, m2) * Mathf.Lerp(1f, .15f, mk)); for (int i = 0; i < il; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.15f, .7f, L()) * (.6f + m2); Dodaj(pp + new Vector3(Mathf.Cos(a) * .05f, .01f, Mathf.Sin(a) * .09f), new Vector3(Mathf.Cos(a) * w, Mathf.Lerp(.3f, 1.3f, L()) * (.5f + m2 * .7f), Mathf.Sin(a) * w) - pr * (.5f + m2 * 1.5f) * L(), .5f, Mathf.Lerp(.0018f, .0045f, L()), 3); }
+            if (BraxPogodaMM.Deszcz < .2f) return;
+        }
         if (!BraxPogodaMM.MokraZiemia(p)) return; float moc = Mathf.InverseLerp(.8f, 6f, os.szyb), kal = BraxPogodaMM.Kaluza(p) * BraxPogodaMM.Mokro; var ziemia = new Vector3(p.x, os.t.position.y + .015f, p.z); var przod = os.t.forward;
         int ile = (int)Mathf.Lerp(7f, 24f, moc) + (int)(kal * 26f); for (int i = 0; i < ile; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.5f, 1.5f, L()) * (1f + moc * 1.1f + kal * .7f); Dodaj(ziemia + new Vector3(Mathf.Cos(a) * .07f, 0f, Mathf.Sin(a) * .13f), new Vector3(Mathf.Cos(a) * w * .8f, Mathf.Lerp(.7f, 2.0f, L()) * (.7f + moc * .8f + kal * .4f), Mathf.Sin(a) * w * .8f) + przod * (moc * .8f), .55f, Mathf.Lerp(.004f, .011f, L() * L()), 0); }
         Dodaj(ziemia, Vector3.zero, .55f, .16f + .22f * kal + .08f * moc, 1); if (kal > .3f) Dodaj(ziemia, Vector3.zero, .85f, .42f, 1);
@@ -97,8 +110,8 @@ public sealed class BraxMokrzyMM : MonoBehaviour
         v.Clear(); n.Clear(); u.Clear(); tr.Clear(); int zywe = 0;
         for (int i = 0; i < ileKr; i++)
         {
-            ref var q = ref kr[i]; if (q.zycie <= 0f) continue; q.zycie -= dt; if (q.zycie <= 0f) continue; zywe++; if (q.rodzaj == 0) q.v.y -= 9.81f * dt; else if (q.rodzaj == 2) q.v *= Mathf.Exp(-dt * 2.2f); q.p += q.v * dt; float w = 1f - q.zycie / q.dl;
-            int b = v.Count; for (int c = 0; c < 4; c++) { v.Add(q.p); n.Add(q.rodzaj == 0 ? q.v : Vector3.zero); u.Add(new Vector4((c & 1) * 2 - 1, (c >> 1) * 2 - 1, q.wiel, q.rodzaj + Mathf.Clamp(w, 0f, .999f))); } tr.Add(b); tr.Add(b + 1); tr.Add(b + 2); tr.Add(b + 2); tr.Add(b + 1); tr.Add(b + 3);
+            ref var q = ref kr[i]; if (q.zycie <= 0f) continue; q.zycie -= dt; if (q.zycie <= 0f) continue; zywe++; if (q.rodzaj == 0 || q.rodzaj == 3) q.v.y -= 9.81f * dt; else if (q.rodzaj == 2) q.v *= Mathf.Exp(-dt * 2.2f); q.p += q.v * dt; float w = 1f - q.zycie / q.dl;
+            int b = v.Count; for (int c = 0; c < 4; c++) { v.Add(q.p); n.Add(q.rodzaj == 0 || q.rodzaj == 3 ? q.v : Vector3.zero); u.Add(new Vector4((c & 1) * 2 - 1, (c >> 1) * 2 - 1, q.wiel, q.rodzaj + Mathf.Clamp(w, 0f, .999f))); } tr.Add(b); tr.Add(b + 1); tr.Add(b + 2); tr.Add(b + 2); tr.Add(b + 1); tr.Add(b + 3);
         }
         if (zywe == 0) { ileKr = nastKr = 0; return; } if (!mat) return; siatka.Clear(false); siatka.indexFormat = IndexFormat.UInt32; siatka.SetVertices(v); siatka.SetNormals(n); siatka.SetUVs(0, u); siatka.SetTriangles(tr, 0, false); siatka.bounds = new Bounds(Vector3.zero, Vector3.one * 40000f);
         Graphics.DrawMesh(siatka, Matrix4x4.identity, mat, 0, null, 0, null, ShadowCastingMode.Off, false);

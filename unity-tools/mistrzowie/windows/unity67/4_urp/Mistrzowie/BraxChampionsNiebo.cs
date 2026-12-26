@@ -136,7 +136,8 @@ public sealed class BraxChampionsNiebo : MonoBehaviour
         // powietrze pełne deszczu: mgła odległości liczona w obrazie, bo shader miasta sam mgły nie ma
         Color mg = RenderSettings.fogColor.linear; Shader.SetGlobalVector("_BraxMgla", new Vector4(mg.r, mg.g, mg.b, front * .00035f + BraxPogodaMM.Deszcz * BraxPogodaMM.Deszcz * .0030f));
         // URP: mgłę deszczu liczy silnik na wszystkich materiałach, a odbicia nieba nocą i w burzy przygasają razem z nim
-        RenderSettings.fogDensity = gestosc + front * .00035f + BraxPogodaMM.Deszcz * BraxPogodaMM.Deszcz * .0024f; RenderSettings.reflectionIntensity = odbicia * Mathf.Lerp(1f, .10f, noc) * (1f - .45f * front);
+        // powietrze: z 1 km wieżowiec traci ok. jednej czwartej kontrastu, więc stoi w mieście, a nie jest przyklejony do gór (właściciel 26.12, 04:34)
+        RenderSettings.fogDensity = gestosc + .00034f + front * .00030f + BraxPogodaMM.Deszcz * BraxPogodaMM.Deszcz * .0024f; RenderSettings.reflectionIntensity = odbicia * Mathf.Lerp(1f, .10f, noc) * (1f - .45f * front);
         BraxChampionsLatarnie.Ciemnosc = BraxNocMM.Moc > .15f ? 1f : 0f;
         Shader.SetGlobalVector(Slonce, new Vector4(kierunek.x,kierunek.y,kierunek.z,1f));
         Shader.SetGlobalVector("_BraxNiebo", new Vector4(dzienne * (1f - .30f * front - .25f * burzowo), noc, 0f, 0f));

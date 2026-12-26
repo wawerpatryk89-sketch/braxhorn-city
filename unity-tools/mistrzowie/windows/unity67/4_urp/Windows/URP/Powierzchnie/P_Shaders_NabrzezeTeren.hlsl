@@ -29,7 +29,8 @@ CBUFFER_START(UnityPerMaterial)
     float4 _Skala_ST, _Skala_TexelSize;
     float4 _SkalaN_ST, _SkalaN_TexelSize;
 CBUFFER_END
-float4 _BraxSlady[24]; float _BraxSladyN, _BraxSladyCzas;   
+TEXTURE2D(_BraxSladyMapa); SAMPLER(sampler_BraxSladyMapa); float4 _BraxSladyPar;   // mapa śladów wokół gracza (BraxSladyMapa)
+float BraxWysSladu(float2 xz) { float2 m = SAMPLE_TEXTURE2D(_BraxSladyMapa, sampler_BraxSladyMapa, xz * _BraxSladyPar.z).rg; return m.g * .45 - m.r; }   
         struct Input { float3 worldPos; float4 color; float stromo; } ;
         fixed3 Nrm(fixed4 c) { fixed3 n = c.xyz * 2 - 1; n.xy *= .8; return normalize(n); } 
         void vert (inout appdata_full v, out Input o)
@@ -52,26 +53,19 @@ float4 _BraxSlady[24]; float _BraxSladyN, _BraxSladyCzas;
             fixed3 c = p * w.r + m * w.g + t * w.b + s * w.a;
             c = lerp(c, c * makro, _MakroMix);
             float dolek = 0; float2 sp = 0;
-            for (int i = 0; i < 24; i++)
+            float okno = _BraxSladyPar.w > .5 ? smoothstep(15.6, 14.2, max(abs(xz.x - _BraxSladyPar.x), abs(xz.y - _BraxSladyPar.y))) : 0;
+            if (okno > 0)
             {
-                if (i >= (int)_BraxSladyN) break;
-                float4 sl = _BraxSlady[i];
-                float2 d = xz - sl.xy;
-                if (dot(d, d) > .3) continue;
-                float cs = cos(sl.z), sn = sin(sl.z);
-                float2 l = float2(d.x * cs - d.y * sn, d.x * sn + d.y * cs) / float2(.085, .195);
-                float r2 = dot(l, l);
-                float wiek = saturate(1 - (_BraxSladyCzas - sl.w) / 45.0);
-                float m0 = saturate(1 - r2) * wiek;
-                if (m0 > dolek) { dolek = m0; float2 g = l * 2.0; sp = float2(g.x * cs + g.y * sn, -g.x * sn + g.y * cs) * wiek * step(r2, 1.0); }
+                float2 mp = SAMPLE_TEXTURE2D(_BraxSladyMapa, sampler_BraxSladyMapa, xz * _BraxSladyPar.z).rg; const float e = .016;
+                sp = float2(BraxWysSladu(xz + float2(e, 0)) - BraxWysSladu(xz - float2(e, 0)), BraxWysSladu(xz + float2(0, e)) - BraxWysSladu(xz - float2(0, e))) * okno; dolek = mp.r * okno;
             }
             float piaskowo = saturate(w.r + w.g);
-            c *= lerp(1, .78, dolek * piaskowo);
+            c *= lerp(1, lerp(.80, .66, w.g), dolek * piaskowo);
             fixed3 nP = Nrm(SAMPLE_TEXTURE2D(_PiasekN, sampler_PiasekN, uP));
             fixed3 nT = Nrm(SAMPLE_TEXTURE2D(_TrawaN, sampler_TrawaN, uT));
             fixed3 nS = Nrm(SAMPLE_TEXTURE2D(_SkalaN, sampler_SkalaN, uS));
             fixed3 nM = lerp(fixed3(0, 0, 1), nP, .35);           
-            o.Normal = normalize(nP * w.r + nM * w.g + nT * w.b + nS * w.a + float3(-sp * .35 * piaskowo, 0));
+            o.Normal = normalize(nP * w.r + nM * w.g + nT * w.b + nS * w.a + float3(-sp * .85 * piaskowo, 0));
             o.Albedo = c;
             o.Metallic = 0;
             o.Smoothness = .10 * w.r + .52 * w.g + .08 * w.b + .18 * w.a;

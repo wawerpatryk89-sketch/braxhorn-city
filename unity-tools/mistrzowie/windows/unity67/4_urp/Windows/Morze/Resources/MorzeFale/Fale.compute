@@ -11,7 +11,7 @@
 #pragma kernel Wiatr
 #pragma target 5.0
 #define G 9.81
-int2 _N; float _DX, _DT, _Dtk, _Czas; int _JR; int _Zeruj0, _Zeruj1; float4 _Fal[32]; float _Glebia; int _IleFal;
+int2 _N; float _DX, _DT, _Dtk, _Czas; int _JR; int _Zeruj0, _Zeruj1; float4 _Fal[32]; float _Glebia; int _IleFal; float _Sztorm;   // 0 spokojnie, 1 wichura: więcej piany i dłużej zostaje (film właściciela 26.12, 04:35)
 RWTexture2D<float4> S, S1, S2, P;      // S: h, qu, qw, dno   P: h, eta, u, w
 Texture2D<float4> tS, tS1, tP;
 RWTexture2D<float4> M, D, Dn; RWTexture2D<float2> F, Fn; Texture2D<float4> tM, tD; Texture2D<float2> tF, tWir; RWTexture2D<float4> O, W; Texture2D<float4> tO; Texture2D<float> tDno;
@@ -64,7 +64,7 @@ float Fala(float x, float z)
 }
 [numthreads(8, 8, 1)] void Klatka(uint3 id : SV_DispatchThreadID)
 {
-    int2 i = id.xy; if (any(i >= _N)) return; float4 p = tP.Load(int3(i, 0)), m = M[i]; float c = sqrt(G * max(p.x, .05)), r = (p.y - m.z) / _Dtk / c; M[i] = float4(p.x > .03 ? saturate((r - .30) / .42) : 0, p.x > .004 ? 1 : m.y * (1 - _Dtk / 16), p.y, 0);
+    int2 i = id.xy; if (any(i >= _N)) return; float4 p = tP.Load(int3(i, 0)), m = M[i]; float c = sqrt(G * max(p.x, .05)), r = (p.y - m.z) / _Dtk / c; M[i] = float4(p.x > .03 ? saturate((r - lerp(.30, .15, _Sztorm)) / lerp(.42, .30, _Sztorm)) : 0, p.x > .004 ? 1 : m.y * (1 - _Dtk / 16), p.y, 0);
     // przesunięcia tekstur piany: dwa pola na zmianę, unoszone prądem
     float2 dx = p.zw * _Dtk, uv = (i + .5 - dx / _DX) / _N; float4 d = tD.SampleLevel(sampler_linear_clamp, uv, 0); Dn[i] = float4(_Zeruj0 ? float2(0, 0) : d.xy - dx, _Zeruj1 ? float2(0, 0) : d.zw - dx);
 }
@@ -76,8 +76,8 @@ float2 wir(float2 q) { return tWir.SampleLevel(sampler_linear_repeat, q / 16, 0)
     // Catmull-Rom z ograniczeniem do sąsiadów (piana nie rozmywa się)
     float2 q = i - u * _Dtk / _DX, fl = floor(q), c = q - fl; float2 w0 = c * (-.5 + c * (1 - .5 * c)), w1 = 1 + c * c * (-2.5 + 1.5 * c), w2 = c * (.5 + c * (2 - 1.5 * c)), w3 = c * c * (-.5 + .5 * c); float4 wx = float4(w0.x, w1.x, w2.x, w3.x), wz = float4(w0.y, w1.y, w2.y, w3.y); float2 s = 0, lo = 9, hi = 0;
     [unroll] for (int m = 0; m < 4; m++) [unroll] for (int k = 0; k < 4; k++) { float2 v = tF.Load(int3(cl((int2)fl + int2(k - 1, m - 1)), 0)); s += v * wx[k] * wz[m]; if (m > 0 && m < 3 && k > 0 && k < 3) { lo = min(lo, v); hi = max(hi, v); } } s = clamp(s, lo, hi);
-    float brk = M[i].x; float n1 = wir(float2(x * .61 + 1.7, z * .61 + .4 * t)).x, n0 = wir(float2(x * .115 + 4.1, .035 * t + z * .012)).x, sr = brk * min(p.x * 2.2, 1) * clamp((.10 + 1.05 * n0) * (1 + .55 * n1), 0, 1.7);
-    float B = s.y; B += _Dtk * 14 * sr * max(1.5 - B, 0); B *= exp(-_Dtk / .85); float zr = min(B * 1.7, 1.9), f = s.x; f += zr > f ? (zr - f) * min(_Dtk * 7, 1) : 0; f *= exp(-_Dtk / 3.6); f = max(f - _Dtk * .026, 0); Fn[i] = float2(f, B);
+    float brk = M[i].x; float n1 = wir(float2(x * .61 + 1.7, z * .61 + .4 * t)).x, n0 = wir(float2(x * .115 + 4.1, .035 * t + z * .012)).x, sr = brk * min(p.x * 2.2, 1) * clamp(lerp((.10 + 1.05 * n0) * (1 + .55 * n1), .85 + .45 * n0 + .50 * n1, _Sztorm), 0, 1.7);
+    float B = s.y; B += _Dtk * 14 * sr * max(1.5 - B, 0); B *= exp(-_Dtk / lerp(.85, 2.1, _Sztorm)); float zr = min(B * 1.7, 1.9), f = s.x; f += zr > f ? (zr - f) * min(_Dtk * 7, 1) : 0; f *= exp(-_Dtk / lerp(3.6, 15, _Sztorm)); f = max(f - _Dtk * lerp(.026, .006, _Sztorm), 0); Fn[i] = float2(f, B);
 }
 // przód łamiącej się fali: woda spada z grzywy, więc zbocze ma skończony spadek; O: poziom na grzbiecie 0..1, mokry piasek, poziom z grzywą, gruba piana
 [numthreads(8, 8, 1)] void WalecA(uint3 id : SV_DispatchThreadID)
