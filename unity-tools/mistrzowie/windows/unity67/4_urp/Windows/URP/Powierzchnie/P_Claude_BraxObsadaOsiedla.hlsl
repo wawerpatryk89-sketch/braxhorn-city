@@ -1,6 +1,7 @@
 #ifndef MM_CLAUDE_BRAXOBSADAOSIEDLA_SHADER
 #define MM_CLAUDE_BRAXOBSADAOSIEDLA_SHADER
 // Ludzie na mieście (wzory ze starego shadera, światło liczy URP).
+#define MM_BEZ_POGODY
 #include "Assets/Windows/URP/MMPodstawa.hlsl"
 #include "Assets/Windows/URP/MMZgodnosc.hlsl"
 TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);

@@ -11,6 +11,8 @@ public sealed class BraxMorzeFale : MonoBehaviour
     const float K = 2.33f / 1.8f, DX = .125f, Glebokosc = 74f, Lad = 16f, KrokCzasu = 1f / 60f; const int Podkroki = 3, MaxX = 3584;
     /// <summary>siła przyboju 0..1 (sztorm z BraxPogodaMM podnosi falę)</summary>
     public static float Sztorm => BraxPogodaMM.Wiatr;
+    /// <summary>środek plaży z falami, na piasku przy wodzie</summary>
+    public static Vector3 Plaza { get; private set; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Boot() { var g = new GameObject("BRAXHORN fale przy plaży"); DontDestroyOnLoad(g); g.AddComponent<BraxMorzeFale>(); }
 
     ComputeShader cs; Material mat; Mesh siatka; RenderTexture S, S1, S2, P, M, D, Dn, F, Fn, O, O2, W, Z, dno; Texture2D tPiana, tKleb, tSzum, tWir; ComputeBuffer wiatr; int nx, ny; float x0, zLad; Material zrodlo; float nast, zalegly, czas, tlo; int klatka; bool gotowe; Bounds zakres; readonly Vector4[] fale = new Vector4[16]; CommandBuffer _;
@@ -40,7 +42,7 @@ public sealed class BraxMorzeFale : MonoBehaviour
         // fale z otwartego morza: okres, kierunek wzdłuż brzegu, amplituda, faza (jak w filmie)
         float[,] sw = { { 7.2f, 0, .150f, .3f }, { 6.5f, 1, .165f, 2.1f }, { 7.8f, -1, .165f, 4f }, { 6.2f, 2, .14f, 1.2f }, { 5.6f, -2, .13f, .4f }, { 8.6f, 0, .08f, 5.1f }, { 4.8f, 3, .07f, 3.3f }, { 4.4f, -3, .06f, 1.9f } }; float h = 2.3f; for (int i = 0; i < 8; i++) { float w = 2f * Mathf.PI / sw[i, 0], q = w / Mathf.Sqrt(9.81f * h); for (int a = 0; a < 20; a++) { float th = (float)System.Math.Tanh(q * h), ch = (float)System.Math.Cosh(Mathf.Min(q * h, 20f)); q -= (9.81f * q * th - w * w) / (9.81f * th + 9.81f * q * h / (ch * ch)); } float kx = 2f * Mathf.PI * sw[i, 1] / 128f; fale[i * 2] = new Vector4(sw[i, 2], w, kx, Mathf.Sqrt(Mathf.Max(q * q - kx * kx, 1e-4f))); fale[i * 2 + 1] = new Vector4(sw[i, 3], 0, 0, 0); }
         Siatka(); cs.SetInts("_N", nx, ny); cs.SetFloat("_DX", DX); cs.SetInt("_JR", ny - (int)(16f / DX)); cs.SetInt("_IleFal", 8); cs.SetTexture(kStart, "tDno", dno); cs.SetTexture(kStart, "S", S); cs.SetTexture(kStart, "M", M); cs.SetTexture(kStart, "D", D); cs.SetTexture(kStart, "F", F); cs.SetTexture(kStart, "O", O); Licz(kStart); czas = 20f; gotowe = true;
-        Shader.SetGlobalVector("_BraxFaleRect", new Vector4(x0, zLad, 1f / (nx * DX * K), 1f / (ny * DX * K))); Debug.Log("BRAX_MORZE fale na karcie: " + nx + "×" + ny + " komórek, plaża " + (nx * DX).ToString("0") + " m"); for (int i = 0; i < 600; i++) Krok(KrokCzasu); Obraz();
+        Shader.SetGlobalVector("_BraxFaleRect", new Vector4(x0, zLad, 1f / (nx * DX * K), 1f / (ny * DX * K))); Debug.Log("BRAX_MORZE fale na karcie: " + nx + "×" + ny + " komórek, plaża " + (nx * DX * K).ToString("0") + " m, środek x " + (x0 + nx * DX * K * .5f).ToString("0") + ", ląd z " + zLad.ToString("0") + ", poziom " + poziom.ToString("0.00")); Plaza = new Vector3(x0 + nx * DX * K * .5f, poziom, zLad); for (int i = 0; i < 600; i++) Krok(KrokCzasu); Obraz();
     }
     RenderTexture RT(RenderTextureFormat f) { var r = new RenderTexture(nx, ny, 0, f, RenderTextureReadWrite.Linear) { enableRandomWrite = true, filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave }; r.Create(); return r; }
     static Texture2D Surowa(string n, int bok, TextureFormat f, int bajty)

@@ -2,6 +2,7 @@
 #define MM_WINDOWS_RESTAURACJA_RESOURCES_RESTAURACJAV3_OSOBA_SHADER
 // Powierzchnia przeniesiona na URP (wzory ze starego shadera, światło liczy URP).
 #define MM_CIECIE
+#define MM_BEZ_POGODY
 #include "Assets/Windows/URP/MMPodstawa.hlsl"
 #include "Assets/Windows/URP/MMZgodnosc.hlsl"
 TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);

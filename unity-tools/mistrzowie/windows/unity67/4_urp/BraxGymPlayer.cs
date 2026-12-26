@@ -133,8 +133,10 @@ public sealed class BraxGymPlayer : MonoBehaviour
         impact=AudioClip.Create("Training impact",samples.Length,1,rate,false); impact.SetData(samples,0);
         reviewEnabled=ReviewEnabled();ready=true;UpdateCamera(1f);Report();
     }
+    public static Vector2 Proba; public static float ProbaDo;   // próba z pilota: sam idzie, żeby było widać kroki
     public void MoveInput(string values)
     {
+        if(Time.time<ProbaDo&&!paused&&!Martwy){move=Proba;return;}
         if(paused||Martwy){move=Vector2.zero;if(championsCar)championsCar.Steer(move);return;}
         var p=values.Split(',');
         if(p.Length>=2 && float.TryParse(p[0],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float x) && float.TryParse(p[1],System.Globalization.NumberStyles.Float,System.Globalization.CultureInfo.InvariantCulture,out float y))

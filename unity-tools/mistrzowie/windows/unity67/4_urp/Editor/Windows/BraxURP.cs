@@ -26,7 +26,7 @@ public static class BraxURP
         // bez tego pliku URP po cichu wyłącza całą obróbkę obrazu: kolory, poświatę i wygładzanie
         r.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(UniversalRenderPipelineAsset.packagePath + "/Runtime/Data/PostProcessData.asset"); if (!r.postProcessData) Debug.LogError("BRAX_URP brak PostProcessData");
         r.renderingMode = RenderingMode.ForwardPlus; r.depthPrimingMode = DepthPrimingMode.Disabled; /* woda i lustra nie mają własnej głębi, z Auto znikały */ r.shadowTransparentReceive = true; EditorUtility.SetDirty(r);
-        foreach (var n in new[] { "ScreenSpaceReflectionRendererFeature", "SurfaceCacheGIRendererFeature", "DecalRendererFeature", "ScreenSpaceAmbientOcclusion" }) Dodaj(r, n);
+        foreach (var n in new[] { "ScreenSpaceReflectionRendererFeature", "SurfaceCacheGIRendererFeature", "DecalRendererFeature", "ScreenSpaceAmbientOcclusion", "BraxWarstwaWody" }) Dodaj(r, n);
 
         var p = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PlikP); if (!p) { p = UniversalRenderPipelineAsset.Create(r); AssetDatabase.CreateAsset(p, PlikP); }
         var o = Obraz(); var s = new SerializedObject(p);
@@ -113,7 +113,7 @@ public static class BraxURP
     static void Dodaj(UniversalRendererData r, string nazwa)
     {
         if (r.rendererFeatures.Any(x => x && x.GetType().Name == nazwa)) return;
-        var t = typeof(UniversalRendererData).Assembly.GetTypes().FirstOrDefault(x => x.Name == nazwa && typeof(ScriptableRendererFeature).IsAssignableFrom(x)); if (t == null) { Debug.LogWarning("BRAX_URP nie ma funkcji " + nazwa); return; }
+        var t = typeof(UniversalRendererData).Assembly.GetTypes().Concat(typeof(BraxWarstwaWody).Assembly.GetTypes()).FirstOrDefault(x => x.Name == nazwa && typeof(ScriptableRendererFeature).IsAssignableFrom(x)); if (t == null) { Debug.LogWarning("BRAX_URP nie ma funkcji " + nazwa); return; }
         var f = (ScriptableRendererFeature)ScriptableObject.CreateInstance(t); f.name = nazwa; AssetDatabase.AddObjectToAsset(f, r); AssetDatabase.TryGetGUIDAndLocalFileIdentifier(f, out _, out long id);
         var s = new SerializedObject(r); var a = s.FindProperty("m_RendererFeatures"); var b = s.FindProperty("m_RendererFeatureMap"); a.arraySize++; a.GetArrayElementAtIndex(a.arraySize - 1).objectReferenceValue = f; b.arraySize++; b.GetArrayElementAtIndex(b.arraySize - 1).longValue = id; s.ApplyModifiedPropertiesWithoutUndo();
         try { ResourceReloader.TryReloadAllNullIn(f, UniversalRenderPipelineAsset.packagePath); } catch (Exception e) { Debug.LogWarning("BRAX_URP " + nazwa + ": " + e.Message); }

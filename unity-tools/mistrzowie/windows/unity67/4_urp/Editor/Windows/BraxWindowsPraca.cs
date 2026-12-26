@@ -123,6 +123,9 @@ public static class BraxWindowsPraca
             case "aa": { var u = Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); u.antialiasing = (UnityEngine.Rendering.Universal.AntialiasingMode)(int)L(c[1]); return "wygładzanie " + u.antialiasing; }
             case "miejsca": Miejsca(); return "ok";
             case "pogoda": BraxPogodaMM.Ustaw((BraxPogodaMM.Stan)(int)L(c[1])); return BraxPogodaMM.Teraz + ", liści na wietrze " + BraxMaterialyURP.Lisci;
+            case "piorun": BraxPogodaMM.Piorun(c.Length > 1 ? L(c[1]) : 0f); return "ok";
+            case "ruch": BraxGymPlayer.Proba = new Vector2(L(c[1]), L(c[2])); BraxGymPlayer.ProbaDo = Time.time + L(c[3]); return "ok";
+            case "plaza": if (!g) return "nie ma gracza"; { var b = BraxMorzeFale.Plaza; g.TravelTo(b + new Vector3(c.Length > 1 ? L(c[1]) : 0f, 1.2f, c.Length > 2 ? L(c[2]) : 0f), 0f); return "plaża " + b; }
             case "dzwiek": { var b = new System.Text.StringBuilder(); foreach (var a in UnityEngine.Object.FindObjectsByType<AudioSource>()) if (a.isPlaying) b.Append(a.name).Append(' ').Append(a.clip ? a.clip.name : "?").Append(' ').Append(a.volume.ToString("0.00")).Append("; "); return "słuch " + AudioListener.volume.ToString("0.00") + " pauza " + AudioListener.pause + " wyciszone " + EditorUtility.audioMasterMute + " | " + b; }
             case "mat": { var b = new System.Text.StringBuilder(); var bylo = new HashSet<Material>(); foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>()) foreach (var m in r.sharedMaterials) if (m && bylo.Add(m) && (m.name + " " + r.name).IndexOf(c[1], StringComparison.OrdinalIgnoreCase) >= 0) b.AppendLine(m.shader.name + " | " + m.name + " | " + r.name + " | " + r.transform.root.name); File.WriteAllText(Path.Combine(Kat, "mat.txt"), b.ToString()); return "materiałów " + b.ToString().Split('\n').Length; }
             case "rozowe": return Rozowe();

@@ -50,7 +50,8 @@ public sealed class BraxNocMM : MonoBehaviour
         Moc = Mathf.MoveTowards(Moc, Mathf.Clamp01(cel), Time.unscaledDeltaTime * .8f); Shader.SetGlobalFloat(IdMoc, Moc * 1.25f);
         if (zmiana && Time.unscaledTime > nast) { nast = Time.unscaledTime + .4f; zmiana = false; Zbuduj(); }
         var k = Camera.main; if (!k) return;
-        if (Moc > .01f) { Auta(k); if (mPoswiata) { mPoswiata.SetFloat("_Moc", Moc); Rysuj(poswiaty); if (swiatlaAut.vertexCount > 0) Rysuj(swiatlaAut); } } else Shader.SetGlobalFloat(IdRI, 0f);
+        Tyly.Clear(); if (Moc > .01f || BraxPogodaMM.Mokro > .2f) Auta(k);
+        if (Moc > .01f) { if (mPoswiata) { mPoswiata.SetFloat("_Moc", Moc); Rysuj(poswiaty); if (swiatlaAut.vertexCount > 0) Rysuj(swiatlaAut); } } else Shader.SetGlobalFloat(IdRI, 0f);
         Okna(k);
     }
     void Rysuj(Mesh m) { if (m.vertexCount > 0) Graphics.DrawMesh(m, Matrix4x4.identity, mPoswiata, 0, null, 0, null, ShadowCastingMode.Off, false); }
@@ -93,7 +94,9 @@ public sealed class BraxNocMM : MonoBehaviour
     static float Odl(Vector4 p, float x, float z) { float d = (p.x - x) * (p.x - x) + (p.z - z) * (p.z - z); return d / (p.w * p.w); }
 
     // ---------------- światła aut ----------------
-    sealed class Auto { public Transform t; public Vector3 lp, pp, lt, pt; public Light swiatlo; public Vector3 bylo; public float hamuje; public bool jedzie; }
+    /// <summary>tylne koła jadących aut: skąd leci woda spod kół (BraxMokrzyMM)</summary>
+    public struct Tyl { public Vector3 l, p, przod; public float ziemia, szyb; } public static readonly List<Tyl> Tyly = new List<Tyl>();
+    sealed class Auto { public float szyb, dol; public Transform t; public Vector3 lp, pp, lt, pt; public Light swiatlo; public Vector3 bylo; public float hamuje; public bool jedzie; }
     readonly List<Auto> auta = new List<Auto>(); readonly HashSet<Transform> znane = new HashSet<Transform>(); readonly List<(float d, Auto a)> blisko = new List<(float, Auto)>(); Light[] dlaLudzi;
     void Szukaj()
     {
@@ -112,15 +115,15 @@ public sealed class BraxNocMM : MonoBehaviour
         }
         if (!jest) return; float s = Mathf.Max(.01f, q.lossyScale.y), h = b.min.y + Mathf.Clamp(b.size.y * .44f, .5f / s, 1.05f / s), x = b.extents.x * .72f; if (szer > 0f) x = Mathf.Min(x, szer * .5f * .78f / Mathf.Max(.01f, q.lossyScale.x));
         float zp = b.max.z - .10f / s, zt = b.min.z + .02f / s; if (dl > 0f) { float pol = dl * .5f / s; zp = Mathf.Min(zp, b.center.z + pol + .3f); zt = Mathf.Max(zt, b.center.z - pol - .3f); }
-        float cx = b.center.x; auta.Add(new Auto { t = q, lp = new Vector3(cx - x, h, zp), pp = new Vector3(cx + x, h, zp), lt = new Vector3(cx - x, h * 1.12f, zt), pt = new Vector3(cx + x, h * 1.12f, zt), bylo = q.position });
+        float cx = b.center.x; auta.Add(new Auto { dol = b.min.y, t = q, lp = new Vector3(cx - x, h, zp), pp = new Vector3(cx + x, h, zp), lt = new Vector3(cx - x, h * 1.12f, zt), pt = new Vector3(cx + x, h * 1.12f, zt), bylo = q.position });
     }
     void Auta(Camera k)
     {
         if (Time.unscaledTime > nastAuta) { nastAuta = Time.unscaledTime + 3f; Szukaj(); } var o = k.transform.position; blisko.Clear(); float dt = Mathf.Max(1e-4f, Time.deltaTime);
         foreach (var a in auta)
         {
-            if (!a.t || !a.t.gameObject.activeInHierarchy) continue; var p = a.t.position; float v0 = Vector3.Distance(p, a.bylo) / dt; a.bylo = p; bool byl = a.jedzie; if (v0 < 80f) { if (v0 > .4f) { a.jedzie = true; a.hamuje = 0f; } else { a.hamuje += dt; if (a.hamuje > 25f) a.jedzie = false; } }
-            var g = BraxChampionsGry.Gracz; bool gracz = g && g.championsCar && a.t == g.championsCar.transform; if (gracz) a.jedzie = true; if (!a.jedzie) continue;
+            if (!a.t || !a.t.gameObject.activeInHierarchy) continue; var p = a.t.position; float v0 = Vector3.Distance(p, a.bylo) / dt; a.bylo = p; a.szyb = Mathf.Lerp(a.szyb, v0 < 80f ? v0 : 0f, 1f - Mathf.Exp(-dt * 6f)); bool byl = a.jedzie; if (v0 < 80f) { if (v0 > .4f) { a.jedzie = true; a.hamuje = 0f; } else { a.hamuje += dt; if (a.hamuje > 25f) a.jedzie = false; } }
+            var g = BraxChampionsGry.Gracz; bool gracz = g && g.championsCar && a.t == g.championsCar.transform; if (gracz) a.jedzie = true; if (!a.jedzie) continue; if (a.szyb > 2f && Tyly.Count < 40) { Vector3 tl = a.t.TransformPoint(a.lt), tp = a.t.TransformPoint(a.pt); Tyly.Add(new Tyl { l = tl, p = tp, przod = a.t.forward, ziemia = a.t.TransformPoint(new Vector3(0f, a.dol, 0f)).y, szyb = a.szyb }); } if (Moc <= .01f) continue;
             float od = Vector3.Distance(p, o); blisko.Add((gracz ? -1f : od, a)); if (od > 900f) continue; var f = a.t.forward; var bialy = new Color(2.6f, 2.5f, 2.3f) * Moc; var czer = new Color(1.9f, .10f, .05f) * (a.hamuje > 0f ? 1.6f : .8f) * Moc;
             Kwadrat(a.t.TransformPoint(a.lp), bialy, .34f, 2.0f, f); Kwadrat(a.t.TransformPoint(a.pp), bialy, .34f, 2.0f, f); Kwadrat(a.t.TransformPoint(a.lt), czer, .24f, 1.6f, -f); Kwadrat(a.t.TransformPoint(a.pt), czer, .24f, 1.6f, -f);
         }

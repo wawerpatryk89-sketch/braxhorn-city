@@ -26,10 +26,24 @@ public sealed class BraxPogodaMM : MonoBehaviour
     /// <summary>misje, liga i testy mogą zamówić pogodę</summary>
     public static void Ustaw(Stan s) { if (inst) inst.Wejdz(s); }
 
+    // wysokość dachu nad punktem z siatki wokół kamery; false, gdy siatka tego miejsca jeszcze nie zna
+    static bool Dach(Vector3 p, out float y) { y = -1e4f; if (!inst) return false; int x = Mathf.FloorToInt(p.x / DachKrok), z = Mathf.FloorToInt(p.z / DachKrok), i = ((z % DachBok) + DachBok) % DachBok * DachBok + ((x % DachBok) + DachBok) % DachBok; if (inst.czyja[i] != new Vector2Int(x, z)) return false; y = inst.wys[i]; return true; }
+    /// <summary>czy na ten punkt pada (deszcz jest i nic nie ma nad głową)</summary>
+    public static bool Pada(Vector3 p) { if (Deszcz <= .02f) return false; return Dach(p, out float y) ? y <= p.y : !Physics.Raycast(p, Vector3.up, 60f, ~(1 << 2), QueryTriggerInteraction.Ignore); }
+    /// <summary>czy ziemia w tym miejscu jest mokra</summary>
+    public static bool MokraZiemia(Vector3 p) => Mokro > .25f && (!Dach(p, out float y) || y < p.y + 2.2f);
+    static float Hasz(float x, float y) { float a = Ul(x * .1031f), b = Ul(y * .1031f), c = Ul(x * .1031f), d = a * (b + 33.33f) + b * (c + 33.33f) + c * (a + 33.33f); a += d; b += d; c += d; return Ul((a + b) * c); }
+    static float Ul(float x) => x - Mathf.Floor(x);
+    static float Szum(float x, float y) { float ix = Mathf.Floor(x), iy = Mathf.Floor(y), fx = x - ix, fy = y - iy; fx = fx * fx * (3f - 2f * fx); fy = fy * fy * (3f - 2f * fy); return Mathf.Lerp(Mathf.Lerp(Hasz(ix, iy), Hasz(ix + 1f, iy), fx), Mathf.Lerp(Hasz(ix, iy + 1f), Hasz(ix + 1f, iy + 1f), fx), fy); }
+    /// <summary>0..1: czy stoi tu kałuża (ten sam wzór co w shaderze, więc chlapie tam, gdzie widać wodę)</summary>
+    public static float Kaluza(Vector3 p) => Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.56f, .70f, Szum(p.x * .22f, p.z * .22f) * .65f + Szum(p.x * .9f, p.z * .9f) * .35f));
+    /// <summary>próba: piorun na wprost kamery, zatrzymany na chwilę do zdjęcia</summary>
+    public static void Piorun(float trzymaj) { if (!inst) return; inst.grzmotMoc = inst.piorun.Uderz(Camera.main, true); inst.blyskT = Time.time; inst.trzymaj = Time.time + trzymaj; inst.grzmotZa = inst.piorun.Odleglosc / 340f; }
+
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Zeruj() { inst = null; Teraz = Stan.Slonce; Zachmurzenie = .12f; Deszcz = Mokro = Blysk = 0f; Wiatr = .2f; }
 
     const int Kropli = 42000, Bryzgi = 12000, Mgiel = 420, DachBok = 64; const float DachKrok = .75f;
-    float koniec, nastBlysk, blyskT = -9f, grzmotZa = -1f, grzmotMoc; Vector2 chmury; float kat = 40f; System.Random los = new System.Random();
+    float koniec, trzymaj, nastBlysk, blyskT = -9f, grzmotZa = -1f, grzmotMoc; Vector2 chmury; float kat = 40f; System.Random los = new System.Random();
     Mesh krople, bryzgi, zaslona, mgielka; Material mKrople, mBryzgi, mZaslona, mMgielka; Texture2D dach; float[] wys; Vector2Int[] czyja; int kursor; AudioLowPassFilter cisza; float czasWiatru, droga, dal = 1f; Vector2 dryf; BraxPiorunMM piorun;
     AudioSource sMzawka, sUlewa, sWiatr, sLiscie, sGrzmot; readonly AudioClip[] grzmoty = new AudioClip[5]; int ostatni = -1;
     /// <summary>0..1: jak bardzo to burza (ciemniejsze niebo i ulica)</summary>
@@ -86,8 +100,9 @@ public sealed class BraxPogodaMM : MonoBehaviour
         // sumowane w czasie, nigdy „czas × siła”: dzięki temu podmuch zmienia tempo, a nie przestawia liści i kropel w inne miejsce (stąd było szarpanie drzew, 26.12, 03:21)
         czasWiatru += dt * (.6f + 1.0f * Wiatr); droga += dt * Mathf.Lerp(2f, 13f, Wiatr); dryf += kier * (dt * Mathf.Lerp(.3f, 6.5f, Wiatr * Wiatr)); if (czasWiatru > 7200f) czasWiatru -= 7200f;
         // błyskawica: dwa–trzy szybkie mignięcia, grzmot przychodzi po czasie zależnym od odległości
-        if (Teraz == Stan.Burza && (nastBlysk -= dt) <= 0f) { grzmotMoc = piorun.Uderz(Camera.main); blyskT = Time.time; nastBlysk = 7f + 13f * (float)los.NextDouble(); grzmotZa = piorun.Odleglosc / 340f; }
-        float bt = Time.time - blyskT; Blysk = bt < .9f ? Mathf.Max(Mathf.Exp(-bt * 15f), Mathf.Max(bt > .12f ? .75f * Mathf.Exp(-(bt - .12f) * 12f) : 0f, bt > .31f ? .55f * Mathf.Exp(-(bt - .31f) * 7f) : 0f)) * grzmotMoc : 0f;
+        if (Teraz == Stan.Burza && (nastBlysk -= dt) <= 0f) { grzmotMoc = piorun.Uderz(Camera.main, false); blyskT = Time.time; nastBlysk = 5f + 11f * (float)los.NextDouble(); grzmotZa = piorun.Odleglosc / 340f; }
+        // cztery uderzenia tym samym kanałem, razem prawie sekunda: tak mruga prawdziwy piorun i oko zdąży go zobaczyć
+        float bt = Time.time - blyskT; Blysk = Time.time < trzymaj ? grzmotMoc : bt < 1.3f ? Mathf.Max(Mathf.Exp(-bt * 9f), Mathf.Max(bt > .16f ? .8f * Mathf.Exp(-(bt - .16f) * 8f) : 0f, Mathf.Max(bt > .34f ? 1f * Mathf.Exp(-(bt - .34f) * 7f) : 0f, bt > .62f ? .6f * Mathf.Exp(-(bt - .62f) * 5f) : 0f))) * grzmotMoc : 0f;
         if (grzmotZa > 0f && (grzmotZa -= dt) <= 0f) Zagrzmij();
         Shader.SetGlobalVector(IdP, new Vector4(Zachmurzenie, Deszcz, Wiatr, Mokro)); Shader.SetGlobalVector(IdW, new Vector4(-chmury.x, -chmury.y, kier.x, kier.y)); Shader.SetGlobalVector(IdB, new Vector4(Blysk, piorun.Strona.x, piorun.Strona.y, 0f));
         Shader.SetGlobalVector(IdWT, new Vector4(czasWiatru, droga, Mathf.Repeat(dryf.x, 600f), Mathf.Repeat(dryf.y, 600f)));

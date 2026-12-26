@@ -14,16 +14,16 @@ public sealed class BraxPiorunMM
     float L() => (float)los.NextDouble(); float S() => L() * 2f - 1f;
 
     /// <summary>nowe uderzenie; zwraca siłę 0..1 (bliżej = mocniej)</summary>
-    public float Uderz(Camera k)
+    public float Uderz(Camera k, bool naWprost)
     {
-        var o = k ? k.transform.position : Vector3.zero; float bazowy = k ? k.transform.eulerAngles.y : 0f, kat = L() < .7f ? bazowy + S() * 38f : L() * 360f; Odleglosc = Mathf.Lerp(650f, 2300f, Mathf.Pow(L(), .8f)); kat *= Mathf.Deg2Rad;
-        Strona = new Vector2(Mathf.Sin(kat), Mathf.Cos(kat)); Widoczny = mat && L() < .72f; v.Clear(); n.Clear(); u.Clear(); t.Clear();
+        var o = k ? k.transform.position : Vector3.zero; float bazowy = k ? k.transform.eulerAngles.y : 0f, kat = naWprost ? bazowy + S() * 12f : L() < .75f ? bazowy + S() * 40f : L() * 360f; Odleglosc = Mathf.Lerp(500f, 1700f, Mathf.Pow(L(), .8f)); kat *= Mathf.Deg2Rad;
+        Strona = new Vector2(Mathf.Sin(kat), Mathf.Cos(kat)); Widoczny = mat && (naWprost || L() < .82f); v.Clear(); n.Clear(); u.Clear(); t.Clear();
         if (Widoczny)
         {
             var dol = new Vector3(o.x + Strona.x * Odleglosc, 0f, o.z + Strona.y * Odleglosc); float wys = Mathf.Lerp(430f, 620f, L()); var bok = new Vector3(Strona.y, 0f, -Strona.x); var gora = dol + Vector3.up * wys + bok * (S() * wys * .35f);
             Galaz(gora, dol, 1f, wys * .16f, 0); siatka.Clear(false); siatka.indexFormat = IndexFormat.UInt32; siatka.SetVertices(v); siatka.SetNormals(n); siatka.SetUVs(0, u); siatka.SetTriangles(t, 0, false); siatka.bounds = new Bounds(Vector3.zero, Vector3.one * 40000f);
         }
-        return Mathf.Lerp(1f, .45f, (Odleglosc - 650f) / 1650f);
+        return Mathf.Lerp(1f, .45f, (Odleglosc - 500f) / 1200f);
     }
     // łamana przez dzielenie odcinka na pół i przesuwanie środka; z załamań odchodzą cieńsze gałęzie w dół
     void Galaz(Vector3 a, Vector3 b, float moc, float rozrzut, int poziom)

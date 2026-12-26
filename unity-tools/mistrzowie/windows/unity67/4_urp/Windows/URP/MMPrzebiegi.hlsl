@@ -85,7 +85,10 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 kolor : SV_Target0
     #define MM_PRZEZROCZYSTE false
     #endif
     bool przezr = MM_PRZEZROCZYSTE;
-    float mokro = 0.; if (!przezr) mokro = MMPogoda(d, p);
+    float mokro = 0.; 
+    #ifndef MM_BEZ_POGODY   // ludzie mokną osobno (BraxMokrzyMM)
+    if (!przezr) mokro = MMPogoda(d, p);
+    #endif
 
     SurfaceData s = (SurfaceData)0; s.albedo = p.albedo; s.metallic = p.metal; s.specular = p.f0; s.smoothness = MMBezIskier(p.gladkosc, p.n); s.normalTS = half3(0, 0, 1); s.emission = p.emisja; s.occlusion = p.zaciem; s.alpha = p.alfa; s.clearCoatMask = p.lakier; s.clearCoatSmoothness = p.lakierGl;
     InputData w = (InputData)0; w.positionWS = i.ws; w.normalWS = p.n; w.viewDirectionWS = d.wid; w.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs); w.preExposureMultiplier = GetPreExposureMultiplier();
@@ -129,7 +132,7 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 kolor : SV_Target0
     #endif
     // latarnie całego miasta i reflektory aut z siatki (BraxNocMM); we wnętrzach gasną, bo tam nie ma nieba
     c.rgb += BraxLampyMiasta(i.ws, p.n, d.wid, p.albedo * (1. - p.metal), lerp(float3(.04, .04, .04), p.albedo, p.metal), max(1. - p.gladkosc, .06)) * (p.zaciem * smoothstep(.02, .35, d.zap.y));
-    if (mokro > .01) c.rgb += MMNieboWodne(d.wid, p.n) * (mokro * p.zaciem * _BraxPogoda.x);
+    if (mokro > .01) c.rgb += MMNieboWodne(d.wid, p.n, p.gladkosc) * (mokro * p.zaciem * _BraxPogoda.x);
     c.rgb = min(max(c.rgb, 0.), 24.);   // odblask słońca na małej gładkiej rzeczy nie może być gwiazdą (właściciel 26.12, 02:46), usuwa też błędne wartości
     c.rgb = ClampExposed(w.preExposureMultiplier * BlendDistanceFog(c.rgb, i.cs)); kolor = half4(c.rgb, przezr ? p.alfa : 1.);
     #ifdef MM_SZKLO
@@ -151,7 +154,10 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 n : SV_Target0
 #endif
 )
 {
-    UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); MMDane d = MMZbierz(i, przod); MMPow p = MMPusta(d); MMPowierzchnia(d, p); clip(p.ciecie); LODFadeCrossFade(i.cs); MMPogoda(d, p);
+    UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); MMDane d = MMZbierz(i, przod); MMPow p = MMPusta(d); MMPowierzchnia(d, p); clip(p.ciecie); LODFadeCrossFade(i.cs);
+    #ifndef MM_BEZ_POGODY
+    MMPogoda(d, p);
+    #endif
     n = half4(PackNormalWSToTexture(normalize(p.n)), 0.);
     #if defined(_WRITE_SMOOTHNESS)
     n.a = p.gladkosc;

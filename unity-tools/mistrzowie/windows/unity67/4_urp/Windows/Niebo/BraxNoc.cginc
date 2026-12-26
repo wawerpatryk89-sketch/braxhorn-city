@@ -89,7 +89,7 @@ inline float BraxMokro(float3 wp, float niebo, inout half3 albedo, inout half r,
     r = lerp(r, lerp(max(r * .62, .24), .05 + .05 * deszcz * (1 - blisko), kaluza), m * lerp(.4, 1, plask) * (1 - .8 * trawa) * (1 - .7 * piach));
     float3 g = float3(0, 1, 0); float mok = m * plask * (1 - trawa) * (1 - piach);
     if (deszcz > .02 && blisko > .01 && mok > .01) { float2 fala = BraxKregi(wp.xz * 9, _Time.y * 2.3) + BraxKregi(wp.xz * 14 + 3.7, _Time.y * 2.9) * .7; if (deszcz > .5) fala += BraxKregi(wp.xz * 21 + 8.1, _Time.y * 3.3) * .5; fala *= blisko * lerp(.35, 1, deszcz); g.xz += fala * .55; n.xz += fala * (.16 * mok * (1 - kaluza)); }
-    n = normalize(lerp(n, normalize(g), kaluza)); return m * lerp(.25, 1, plask) * (1 - .85 * trawa) * (1 - .7 * piach);
+    n = normalize(lerp(n, normalize(g), kaluza)); return m * lerp(.25, 1, plask) * (1 - trawa) * (1 - .8 * piach);
 }
 #else
 inline float3 BraxLampyMiasta(float3 wp, float3 n, float3 v, float3 dyf, float3 f0, float r) { return 0; }
