@@ -1,6 +1,8 @@
 # MIASTO MISTRZOW: zamknieta paczka od kolegi (wyspa, arena, postac) z GitHuba do folderu BRAXHORN\paczki. Otwiera ja klucz.xml z tego komputera.
-param([Parameter(Mandatory)][ValidatePattern('^[a-z0-9-]{2,60}$')][string]$Galaz, [Parameter(Mandatory)][ValidatePattern('^[a-z0-9-]{2,40}$')][string]$Nazwa, [string]$Klucz = "$PSScriptRoot\klucz.xml", [string]$Cel = "$PSScriptRoot\..\paczki")
+param([Parameter(Mandatory)][ValidatePattern('^[a-z0-9-]{2,60}$')][string]$Galaz, [Parameter(Mandatory)][ValidatePattern('^[a-z0-9-]{2,40}$')][string]$Nazwa, [string]$Klucz, [string]$Cel)
 $ErrorActionPreference = 'Stop'; $ProgressPreference = 'SilentlyContinue'
+# w PowerShell 5 $PSScriptRoot jest pusty w wartosciach domyslnych parametrow, dlatego dopiero tutaj
+if (!$Klucz) { $Klucz = "$PSScriptRoot\klucz.xml" }; if (!$Cel) { $Cel = "$PSScriptRoot\..\paczki" }
 try { [Console]::InputEncoding = New-Object System.Text.UTF8Encoding $false } catch { }
 $Zrodlo = "https://raw.githubusercontent.com/wawerpatryk89-sketch/braxhorn-city/$Galaz/pc"; $Cel = [IO.Path]::GetFullPath("$Cel\$Nazwa"); $rob = "$PSScriptRoot\pobrane_paczki"; New-Item -ItemType Directory -Force $rob | Out-Null; $dziennik = "$PSScriptRoot\..\pilot\paczka_$Nazwa.txt"
 function Pisz($t) { Write-Host $t; Add-Content -Path $dziennik -Value ((Get-Date -Format 'HH:mm:ss') + ' ' + $t) -Encoding UTF8 }

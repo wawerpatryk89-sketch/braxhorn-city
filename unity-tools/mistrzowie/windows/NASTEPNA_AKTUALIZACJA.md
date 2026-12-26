@@ -224,3 +224,5 @@ Dopisane 25.12, 20:41–20:43:
 183. **Zwierząt ma być więcej, nie po jednej sztuce** (26.12, 14:22): hieny 6 w stadzie, lwy 5, zebry 8, żyrafy 3, słonie 4, małpy 8, ary 6–8, krokodyle 4, tygrysy 2. Tylko dzikie, bez zoo.
 184. **Krzywe litery**: `litery` znalazło je w Komisariacie, Szpitalu, na stacjach metra, w Aquaparku, Parku, na Dworcu i Arenie 2. Narzędzie `BraxTrojkaty` wypełni je od nowa z tego samego obrysu.
 185. **Migotanie**: spis z 26.12, 14:03 w `pilot/migotanie.txt`; najwięcej Hotel Sobczak, wieżowce, wille X1130, apartamenty, szpital, metro. Uruchomić `migotanie napraw` (kopie scen robi samo).
+186. **Nowy wycieczkowiec od kolegi** (26.12, 14:45): będzie zapisany na GitHubie. Wstawić, gdy paczka będzie zamknięta przez `paczka_pc/zamknij.py`. Domyślnie drugi statek pływający po morzu, a AURELIA zostaje w porcie (zapytałem właściciela, czeka na odpowiedź).
+187. **Nowe postacie, narzędzie** (26.12): polecenia pilota `wstaw <paczka>`, `pozy <kto>` (arkusz póz w `pilot/pozy_<kto>.jpg`) i `postac <kto>` (do sceny miasta). Ruchy tylko nasze, przez `BraxCialo`. Buty Michała: punkduck, MakeHuman Community, CC BY 3.0, wpisać do napisów końcowych.

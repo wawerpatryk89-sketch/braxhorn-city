@@ -82,6 +82,14 @@ public static class BraxWindowsPraca
         finally { if (Kolejka.Count > 0 && EditorApplication.timeSinceStartup >= czekajDo) { var x = Kolejka.Dequeue(); string w; try { w = Wykonaj(x.Substring(x.IndexOf('|') + 1)); } catch (Exception e) { w = "BŁĄD " + e.Message; } File.AppendAllText(Path.Combine(Kat, "wynik.txt"), DateTime.Now.ToString("HH:mm:ss ") + x + " → " + w + "\n"); } }
     }
     // Zamknięta paczka od kolegi (wyspa, arena, postać) z GitHuba do BRAXHORN\\paczki\\<nazwa>. Tylko gałęzie tego repozytorium, tylko stałe skrypty z folderu „pobieranie”; klucz.xml zostaje na komputerze.
+    // Otwartą paczkę przenosi z BRAXHORN\\paczki\\<nazwa> do Assets. Niczego nie nadpisuje: gdy taki plik już jest, zatrzymuje się przed zmianą.
+    static string Wstaw(string nazwa)
+    {
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop"; if (!System.Text.RegularExpressions.Regex.IsMatch(nazwa, "^[a-z0-9-]{2,40}$")) return "zła nazwa"; string zr = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "paczki", nazwa)); if (!Directory.Exists(zr)) return "nie ma " + zr;
+        if (Directory.Exists(Path.Combine(zr, "Assets"))) zr = Path.Combine(zr, "Assets"); string baza = Path.GetFullPath(Application.dataPath); // bez źródeł Blendera (foldery z ~), bez GLB, gdy ta sama postać jest w FBX, i bez cudzych skryptów
+        var pliki = Directory.GetFiles(zr, "*", SearchOption.AllDirectories).Where(f => !f.Contains("~" + Path.DirectorySeparatorChar) && !f.EndsWith(".cs") && !(f.EndsWith(".glb") && Directory.GetFiles(Path.GetDirectoryName(f), "*.fbx").Length > 0)).ToArray(); var jest = pliki.Where(f => File.Exists(Path.Combine(baza, f.Substring(zr.Length + 1)))).ToList(); if (jest.Count > 0) return "już są w projekcie, nic nie ruszam: " + jest.Count + ", np. " + jest[0].Substring(zr.Length + 1);
+        long b = 0; foreach (var f in pliki) { string cel = Path.Combine(baza, f.Substring(zr.Length + 1)); Directory.CreateDirectory(Path.GetDirectoryName(cel)); File.Copy(f, cel); b += new FileInfo(cel).Length; } AssetDatabase.Refresh(); return "plików " + pliki.Length + ", " + (b >> 20) + " MB";
+    }
     static string Pobierz(string galaz, string nazwa)
     {
         if (!System.Text.RegularExpressions.Regex.IsMatch(nazwa, "^[a-z0-9-]{2,40}$") || !System.Text.RegularExpressions.Regex.IsMatch(galaz, "^[a-z0-9/-]{2,80}(/[A-Za-z]{2,30})?$")) return "zła nazwa";
@@ -157,6 +165,9 @@ public static class BraxWindowsPraca
                 var ka = Camera.main.transform; var pr = Vector3.ProjectOnPlane(ka.forward, Vector3.up).normalized; var bo = Vector3.Cross(Vector3.up, pr); var m = ka.position + pr * L(c[2]) + bo * (c.Length > 3 ? L(c[3]) : 0f); float y = float.MinValue; foreach (var h in Physics.RaycastAll(m + Vector3.up * 1f, Vector3.down, 40f, ~0, QueryTriggerInteraction.Ignore)) y = Mathf.Max(y, h.point.y); if (y < -1e6f) return "nie ma ziemi w " + m;
                 var o = UnityEngine.Object.Instantiate(AssetDatabase.LoadAssetAtPath<GameObject>(q), new Vector3(m.x, y, m.z), Quaternion.LookRotation(bo)); o.name = c[1] + "_proba"; if (c.Length > 4) { var z = o.GetComponents<MonoBehaviour>().First(x => x.GetType().Name == c[1]); z.GetType().GetField("samodzielne").SetValue(z, false); zwMetoda = () => { if (z) { if (c[4] == "Idz" || c[4] == "Biegnij") z.SendMessage(c[4], z.transform.position + z.transform.forward * 25f); else if (c[4] == "Jedz") z.SendMessage(c[4], 9); else if (c[4] == "Spij") z.SendMessage(c[4], 60f); else z.SendMessage(c[4]); } }; EditorApplication.delayCall += () => zwMetoda(); }
                 return c[1] + " w " + o.transform.position.ToString("F1"); }
+            case "postac": return BraxNowaPostac.Wstaw(c[1]);
+            case "pozy": return BraxNowaPostac.Pozy(c[1]);
+            case "wstaw": return Wstaw(c[1]);
             case "pobierz": return Pobierz(c[1], c[2]);
             case "prefaby": return EditorApplication.ExecuteMenuItem("Zwierzeta/Zbuduj prefaby") ? "ok" : "nie ma tego menu";
             case "popraw": return BraxPoprawki.Wykonaj();

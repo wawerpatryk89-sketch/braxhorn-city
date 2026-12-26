@@ -1,6 +1,8 @@
 // GRA NA CAŁY EKRAN TELEWIZORA W UNITY (właściciel 26.12, 05:03; punkt 167): bez ramek i pasków, piksel w piksel, więc obraz nie jest ściskany i nie migocze.
 // Włącza się sama po GRAJ, znika po STOP. Menu MIASTO MISTRZÓW → „Gra na cały ekran” albo polecenie pilota „ekran 0”.
 using System;
+using System.Collections.Generic;
+using System.Linq;
 using System.Reflection;
 using UnityEditor;
 using UnityEngine;
@@ -18,9 +20,23 @@ public static class BraxEkran
     [MenuItem(M, true)] static bool Stan() { Menu.SetChecked(M, Pelny); return true; }
 
     static EditorWindow Okno() { foreach (var o in Resources.FindObjectsOfTypeAll(Typ)) if (o.name == Nazwa) return (EditorWindow)o; return null; }
-    static void Zamknij() { var o = Okno(); if (o) o.Close(); foreach (var z in Resources.FindObjectsOfTypeAll<BraxZaslona>()) z.Close(); }
-    // zwykłe okno gry w edytorze liczyłoby ten sam obraz drugi raz, więc na czas grania zakrywa je pusta karta
-    static void Zaslon() { if (Resources.FindObjectsOfTypeAll<BraxZaslona>().Length == 0) EditorWindow.GetWindow<BraxZaslona>("Gra na całym ekranie", false, Typ); }
+    static List<EditorWindow> Zwykle() { var l = new List<EditorWindow>(); foreach (var o in Resources.FindObjectsOfTypeAll(Typ)) if (o.name != Nazwa) l.Add((EditorWindow)o); return l; }
+    static void Zamknij()
+    {
+        var o = Okno(); if (o) o.Close(); if (Zwykle().Count == 0) try
+        {
+            // zwykłe okno gry wraca na swoje miejsce w edytorze, w miejsce pustej karty
+            var m = typeof(EditorWindow).GetMethods(BindingFlags.Public | BindingFlags.Static).First(x => x.Name == "GetWindow" && x.IsGenericMethodDefinition && x.GetParameters().Length == 3 && x.GetParameters()[2].ParameterType == typeof(Type[])); var g = (EditorWindow)m.MakeGenericMethod(Typ).Invoke(null, new object[] { "Game", false, new[] { typeof(BraxZaslona) } });
+            var ix = Typ.GetProperty("selectedSizeIndex", F); int nr = SessionState.GetInt("BraxRozmiarOkna", -1); if (g && ix != null && ix.CanWrite && nr >= 0) ix.SetValue(g, nr);
+        }
+        catch (Exception e) { Debug.LogWarning("BRAX_EKRAN okno gry nie wróciło, otwórz Window → General → Game: " + e.Message); }
+        foreach (var z in Resources.FindObjectsOfTypeAll<BraxZaslona>()) z.Close();
+    }
+    // Zwykłe okno gry musi zniknąć na czas grania, a nie tylko być zasłonięte: ta sama kamera liczona na zmianę w dwóch rozmiarach traci historię wygładzania (TAA) i wtedy migocze każda krawędź (26.12, 14:37, sprawdzone na zdjęciach).
+    static void Zaslon()
+    {
+        var zw = Zwykle(); if (zw.Count == 0) return; var ix = Typ.GetProperty("selectedSizeIndex", F); if (ix != null) SessionState.SetInt("BraxRozmiarOkna", (int)ix.GetValue(zw[0])); if (Resources.FindObjectsOfTypeAll<BraxZaslona>().Length == 0) EditorWindow.GetWindow<BraxZaslona>("Gra na całym ekranie", false, Typ); foreach (var g in zw) if (g) g.Close();
+    }
     public static string Ustaw()
     {
         try
@@ -28,13 +44,13 @@ public static class BraxEkran
             if (!Application.isPlaying || !Pelny) { Zamknij(); return "okno zwykłe"; }
             var w = Okno(); if (!w)
             {
-                Zaslon();
                 w = (EditorWindow)ScriptableObject.CreateInstance(Typ); w.name = Nazwa; var tb = Typ.GetProperty("showToolbar", F); if (tb != null && tb.CanWrite) tb.SetValue(w, false); else { var pb = Typ.GetField("m_ShowToolbar", F); if (pb != null) pb.SetValue(w, false); }
                 w.ShowPopup();
             }
+            Zaslon();
             float s = EditorGUIUtility.pixelsPerPoint; var r = new Rect(0f, 0f, Screen.currentResolution.width / s, Screen.currentResolution.height / s); w.minSize = r.size; w.maxSize = r.size; w.position = r;
             var ix = Typ.GetProperty("selectedSizeIndex", F); if (ix != null && ix.CanWrite) ix.SetValue(w, 0);      // „Free Aspect”: tyle punktów, ile ma ekran
-            var nis = Typ.GetProperty("lowResolutionForAspectRatios", F); if (nis != null && nis.CanWrite) nis.SetValue(w, false); w.Focus(); w.Repaint(); string t = "cały ekran " + Screen.currentResolution.width + "×" + Screen.currentResolution.height + ", skala okien " + s; Debug.Log("BRAX_EKRAN " + t); return t;
+            var nis = Typ.GetProperty("lowResolutionForAspectRatios", F); if (nis != null && nis.CanWrite) nis.SetValue(w, false); w.Focus(); w.Repaint(); string t = "cały ekran " + Screen.currentResolution.width + "×" + Screen.currentResolution.height + ", skala okien " + s + ", okien gry razem " + (Zwykle().Count + 1); Debug.Log("BRAX_EKRAN " + t); return t;
         }
         catch (Exception e) { Debug.LogWarning("BRAX_EKRAN nie wyszło: " + e.Message); Zamknij(); return "nie wyszło: " + e.Message; }
     }
