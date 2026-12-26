@@ -16,7 +16,7 @@ Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dop
 | 3 | Gitara | `gitara.zip` | WOLNE | | |
 | 4 | Monika | `Monika.zip`, `Monika_oryginal_20261114.zip` | W ROBOCIE | Claude, czat „Monika”, 26.12, 02:04 | |
 | 5 | Aneta | `Aneta_globalna_Unity.zip` | WOLNE | | |
-| 6 | Kiler | `kiler.zip` | WOLNE | | |
+| 6 | Kiler | `kiler.zip`; nowe zdjęcia dał właściciel 26.12, 14:29 | W ROBOCIE | Claude, czat „Michał”, 26.12.2026, 14:30 | |
 | 8 | Michał | podaje właściciel | GOTOWE, wygląd zaakceptowany na podglądzie (Unity niesprawdzone) | Claude, czat „Michał”, 26.12.2026, 14:27 | gałąź `postac-michal`, paczka `michal` (dwa stroje: codzienny i sportowy) |
 | 7 | Mateusz | `mateusz.zip` | WOLNE (potwierdzić z właścicielem) | | |
 
