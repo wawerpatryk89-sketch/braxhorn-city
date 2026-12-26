@@ -104,7 +104,7 @@ public sealed class BraxWejscieMM : MonoBehaviour
     /// <summary>pominięty albo skończony: obaj stoją na swoich miejscach w klatce, światła wracają, zaczyna się walka</summary>
     void Zakoncz()
     {
-        if (film == null) return; StopAllCoroutines(); film = null; Naprzeciw(1.15f); rywal.o.schowana = false; brax.c.maPatrzec = rywal.c.maPatrzec = false; karta = null; napis = ""; letter = 0f; czern = 0f; GUI.Film = false; G.hideWhenCameraClose = kryj0; if (muz) { muzCel = 0f; muzZmiana = .8f; } if (glos) glos.Stop(); if (sedzia) Destroy(sedzia.gameObject); sedzia = null; if (stanowisko) stanowisko.enabled = true;
+        if (film == null) return; StopAllCoroutines(); film = null; Naprzeciw(1.15f); rywal.o.schowana = false; brax.c.maPatrzec = rywal.c.maPatrzec = false; karta = null; napis = ""; letter = 0f; czern = 0f; GUI.Film = false; G.hideWhenCameraClose = kryj0; if (muz) { muzCel = 0f; muzZmiana = .8f; } if (glos) glos.Stop(); if (sedzia) Destroy(sedzia.gameObject); sedzia = null; oddajStanowisko = true;
         przygasCel = 0f; oddajKamere = 1f; if (kam) { odP = kam.transform.position; odQ = kam.transform.rotation; odF = kam.fieldOfView; } kadr = null; poWalce = -1f; dymStale = 0f; Trybuny(true); Tlum(.8f); foreach (var k in kibice) k.cialo.maPatrzec = false; Zapis(); rywal.o.Oddaj(); var a = koniec; koniec = null; a?.Invoke(); Debug.Log("BRAX_WEJSCIE koniec filmu po " + (Time.time - t0).ToString("0.0") + " s");
     }
 
@@ -232,7 +232,7 @@ public sealed class BraxWejscieMM : MonoBehaviour
     IEnumerator Przyciemnij(float ile, float czas) { float a = przygasCel; for (float t = 0f; t < czas; t += DT) { przygasCel = Mathf.Lerp(a, ile, Gladko(t / czas)); yield return null; } przygasCel = ile; }
     void Swiec(float dt)
     {
-        if (!rig) return; przygas = film != null ? przygasCel : Mathf.MoveTowards(przygas, 0f, dt * .8f); foreach (var (l, i) in domowe) if (l) l.intensity = i * Mathf.Lerp(1f, .16f, przygas); barwy.postExposure.value = ekspo0 - .75f * przygas; if (film == null && przygas <= 0f) { Destroy(rig); rig = null; Destroy(mSnop); Destroy(mDym); if (mKotara) Destroy(mKotara); return; }
+        if (!rig) return; przygas = film != null ? przygasCel : Mathf.MoveTowards(przygas, 0f, dt * .8f); foreach (var (l, i) in domowe) if (l) l.intensity = i * Mathf.Lerp(1f, .38f, przygas); barwy.postExposure.value = ekspo0 - .35f * przygas; if (film == null && przygas <= 0f) { Destroy(rig); rig = null; Destroy(mSnop); Destroy(mDym); if (mKotara) Destroy(mKotara); return; }
         // takt muzyki: światła tętnią równo z nią
         float takt = muz && muzOd > 0f ? Mathf.Repeat((Time.time - muzOd) * bpm / 60f, 1f) : 1f, puls = muzOd > 0f && muzCel > 0f ? Mathf.Exp(-takt * 4.2f) : 0f; blysk = Mathf.MoveTowards(blysk, 0f, dt * .5f); float moc = Mathf.Clamp01(przygas * 1.2f); int nr = muzOd > 0f ? (int)((Time.time - muzOd) * bpm / 60f / 4f) : 0;
         for (int i = 0; i < glowice.Count; i++) { var (l, t, m, f) = glowice[i]; float w = muzOd > 0f ? 1.15f : .4f, a = Mathf.Sin(Time.time * w + f) * 26f, b = 58f + Mathf.Sin(Time.time * w * .73f + f * 1.9f) * 17f; t.rotation = Quaternion.AngleAxis(a + (i % 2 == 0 ? 90f : -90f) + Kat(kDrzwi), Vector3.up) * Quaternion.Euler(b, 0f, 0f); var k = (i + nr) % 3 == 0 ? kB : kA; float j = moc * (.45f + .75f * puls + blysk); l.color = k; l.intensity = j * Moc(.75f, 13f * K, l.range); blok.SetColor("_Kolor", k * j * .5f); m.SetPropertyBlock(blok); }
@@ -251,8 +251,17 @@ public sealed class BraxWejscieMM : MonoBehaviour
     // ---------------- kamera ----------------
     Action<float> kadr; float kadrT, oddajKamere, odF; Vector3 kP, kL, odP; Quaternion odQ; float kF = 45f, kO; bool nowyKadr;
     void Ciecie(Action<float> u) { kadr = u; kadrT = 0f; nowyKadr = true; } void Kadr(Vector3 p, Vector3 na, float kat, float ostroscNa) { kP = p; kL = na; kF = kat; kO = ostroscNa; }
+    bool oddajStanowisko; Vector3 kamKl; bool byloKl;
+    /// <summary>Walka w klatce: siatka za plecami dociskała kamerę do Braxa i było widać jego środek. Tu kamera zostaje wewnątrz klatki, a gdy brakuje miejsca, idzie w górę i patrzy na obu.</summary>
+    void KameraKlatki(float dt)
+    {
+        var w = BraxWalkaMM.Jest ? BraxWalkaMM.Jest.Gracza : null; if (w == null || !w.klatka || !G || !G.view || oddajKamere > 0f) { byloKl = false; return; } var t = G.view.transform; var br = G.transform.position + Vector3.up * 1.35f * K; var z = BraxWalkaMM.Jest.ZGracz; var on = z != null && z.cel != null ? z.cel.P + Vector3.up * 1.25f * K : br + t.forward * 2f * K;
+        var f = t.forward; f.y = 0f; if (f.sqrMagnitude < .001f) return; f.Normalize(); var p = br - f * 3.5f * K; var r = p - w.srodek; r.y = 0f; float maks = w.promien - .32f * K; if (r.magnitude > maks) { r = r.normalized * maks; p.x = w.srodek.x + r.x; p.z = w.srodek.z + r.z; }
+        var po = p - br; po.y = 0f; float od = po.magnitude; p.y = br.y + Mathf.Lerp(1.55f, .35f, Mathf.InverseLerp(.9f * K, 2.8f * K, od)) * K; if (!byloKl) { kamKl = p; byloKl = true; } else kamKl = Vector3.Lerp(kamKl, p, 1f - Mathf.Exp(-dt * 7f)); var na = Vector3.Lerp(br, on, .5f); t.SetPositionAndRotation(kamKl, Quaternion.LookRotation(na - kamKl));
+    }
     void LateUpdate()
     {
+        if (oddajStanowisko && film == null && !BraxWalkaMM.Aktywna) { oddajStanowisko = false; if (stanowisko) stanowisko.enabled = true; } if (film == null) KameraKlatki(Time.deltaTime);
         float dt = DT; Swiec(dt); if (rig && mDym) klaby.Rysuj(dt, G ? G.view : null, mDym); Graj_(dt); Kibice(dt); foreach (var k in new[] { brax, rywal }) if (film != null && k != null && k.patrzNa.HasValue && k.v < .1f && dt > 0f) { var d = k.patrzNa.Value - k.T.position; d.y = 0f; if (d.sqrMagnitude > .01f) k.T.rotation = Quaternion.Slerp(k.T.rotation, Quaternion.LookRotation(d), 1f - Mathf.Exp(-dt * 3.4f)); }
         if (film != null && kadr != null && kam)
         {

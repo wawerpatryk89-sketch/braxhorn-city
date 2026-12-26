@@ -1,0 +1,146 @@
+#if BRAX_WINDOWS
+using System;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEditor.SceneManagement;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+// WYSPA ZWIERZĄT od kolegi (paczka „wyspa”, 26.12.2026): składa ją w osobnej scenie z jego plików. Kroki po kolei: „zwyspa spis”, „zwyspa teren”, „zwyspa modele”, „zwyspa rosliny”, „zwyspa morze”; w grze „zwyspa wczytaj”.
+// Skala K jak całe miasto. Jego dane są w metrach: x wschód, y góra, z północ, poziom morza 0.
+public static class BraxWyspaZw
+{
+    const string R = "Assets/WyspaZwierzat/", S = R + "Wyspa_Zwierzat.unity"; const float K = 1.2944444f, Bok = 2048f, Dol = -50f, Zakres = 250f; const int N = 4097;
+    /// <summary>środek wyspy w świecie gry, daleko od miasta</summary>
+    public static readonly Vector3 Poz = new Vector3(700f, -2.59f, -6500f);
+    static readonly (string n, float kafel)[] Warstwy = { ("trawa", 2.6f), ("piasek", 2.2f), ("sciolka", 2.4f), ("trawa_sucha", 2.5f), ("ziemia_sucha", 3f), ("skala", 18f), ("droga", 2.4f) };
+
+    public static string Krok(string co)
+    {
+        if (co == "wczytaj") { if (!Application.isPlaying) return "najpierw graj"; if (SceneManager.GetSceneByPath(S).isLoaded) return "już wczytana"; EditorSceneManager.LoadSceneAsyncInPlayMode(S, new LoadSceneParameters(LoadSceneMode.Additive)); return "wczytuję, przystań " + W(new Vector3(-20f, 3.45f, -392f)).ToString("F1"); }
+        if (co == "stoi") { var s0 = SceneManager.GetSceneByPath(S); return "wczytana " + s0.isLoaded + ", korzeni " + (s0.isLoaded ? s0.rootCount : 0); }
+        if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop"; if (!AssetDatabase.IsValidFolder("Assets/WyspaZwierzat")) return "najpierw: wstaw wyspa"; if (co == "spis") return Spis();
+        var zegar = System.Diagnostics.Stopwatch.StartNew(); bool nowa = !File.Exists(S); var s = nowa ? EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive) : EditorSceneManager.OpenScene(S, OpenSceneMode.Additive); string w; var akt = SceneManager.GetActiveScene(); try
+        {
+            SceneManager.SetActiveScene(s); w = co switch { "teren" => Teren(s), "modele" => Modele(s), "rosliny" => Rosliny(s), "morze" => Morze(s), "trawa" => Trawa(s), "zdjecia" => Zdjecia(), _ => "nie znam kroku " + co }; SceneManager.SetActiveScene(akt); EditorSceneManager.SaveScene(s, S);
+        }
+        finally { if (akt.isLoaded) SceneManager.SetActiveScene(akt); EditorSceneManager.CloseScene(s, true); }
+        AssetDatabase.SaveAssets(); return w + " (" + (zegar.ElapsedMilliseconds / 1000) + " s)";
+    }
+    static Vector3 W(Vector3 m) => Poz + m * K;
+    static Transform Grupa(Scene s, string n, bool odNowa) { var g = s.GetRootGameObjects().FirstOrDefault(x => x.name == n); if (g && odNowa) { Object.DestroyImmediate(g); g = null; } if (!g) { g = new GameObject(n); SceneManager.MoveGameObjectToScene(g, s); } return g.transform; }
+
+    static string Spis()
+    {
+        var l = new List<string>(); foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { var m = r.sharedMaterial; if (m && m.shader.name.Contains("Morze") && r.bounds.size.x > 300f) l.Add(r.name + " " + m.name + " od " + r.bounds.min.ToString("F0") + " do " + r.bounds.max.ToString("F0")); }
+        var z = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Modele/budowle/1_przystan.glb"); string o = "przystań nie wczytana"; if (z) { var b = Obrys(z.transform); o = "przystań w pliku: środek " + b.center.ToString("F0") + " (ma być ok. -20, 5, -440)"; }
+        return o + " | morza: " + string.Join("; ", l.Take(14));
+    }
+    static Bounds Obrys(Transform t) { var b = new Bounds(); bool j = false; foreach (var r in t.GetComponentsInChildren<MeshFilter>(true)) { if (!r.sharedMesh) continue; var q = r.sharedMesh.bounds; foreach (var u in new[] { q.min, q.max, new Vector3(q.min.x, q.min.y, q.max.z), new Vector3(q.max.x, q.max.y, q.min.z) }) { var p = r.transform.TransformPoint(u); if (!j) { b = new Bounds(p, Vector3.zero); j = true; } else b.Encapsulate(p); } } return b; }
+    static Quaternion Obrot() { var z = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Modele/budowle/1_przystan.glb"); return z && Obrys(z.transform).center.z > 0f ? Quaternion.Euler(0f, 180f, 0f) : Quaternion.identity; }
+    static Texture2D Obraz(string p) { if (!File.Exists(R + p)) return null; var t = new Texture2D(2, 2, TextureFormat.RGBA32, false, true); t.LoadImage(File.ReadAllBytes(R + p)); return t; }
+
+    // ---------------- teren ----------------
+    static string Teren(Scene s)
+    {
+        string ta = R + "Teren/WyspaTeren.asset"; AssetDatabase.DeleteAsset(ta); var d = new TerrainData { heightmapResolution = N, alphamapResolution = 2048, baseMapResolution = 1024 }; d.size = new Vector3(Bok, Zakres, Bok) * K; d.SetDetailResolution(2048, 32); AssetDatabase.CreateAsset(d, ta);
+        var raw = File.ReadAllBytes(R + "Teren/wysokosc_4097_16bit.raw"); if (raw.Length != N * N * 2) return "zły rozmiar mapy wysokości " + raw.Length; const int Pas = 256; for (int z0 = 0; z0 < N; z0 += Pas) { int ile = Mathf.Min(Pas, N - z0); var h = new float[ile, N]; for (int z = 0; z < ile; z++) for (int x = 0; x < N; x++) { int i = ((z0 + z) * N + x) * 2; h[z, x] = (raw[i] | (raw[i + 1] << 8)) / 65535f; } d.SetHeightsDelayLOD(0, z0, h); } d.SyncHeightmap();
+        int dziur = 0; var ot = Obraz("Teren/dziury_4096.png"); if (ot) { var p = ot.GetPixels32(); int r = d.holesResolution, w = ot.width; var pe = new bool[r, r]; for (int z = 0; z < r; z++) for (int x = 0; x < r; x++) if (!(pe[z, x] = p[z * w / r * w + x * w / r].r > 127)) dziur++; d.SetHoles(0, 0, pe); Object.DestroyImmediate(ot); }
+        var tl = new List<TerrainLayer>(); foreach (var (n, kafel) in Warstwy)
+        {
+            string p = R + "Teren/warstwy/" + n; Typ(p + "_normalna.jpg", true); Typ(p + "_kolor.jpg", false); var w = new TerrainLayer { diffuseTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(p + "_kolor.jpg"), normalMapTexture = AssetDatabase.LoadAssetAtPath<Texture2D>(p + "_normalna.jpg"), tileSize = Vector2.one * kafel * K, smoothness = .08f, metallic = 0f, normalScale = 1f }; AssetDatabase.DeleteAsset(p + ".terrainlayer"); AssetDatabase.CreateAsset(w, p + ".terrainlayer"); tl.Add(w);
+        }
+        d.terrainLayers = tl.ToArray(); int a = d.alphamapResolution, L = Warstwy.Length; var ma = new float[a, a, L]; for (int k = 0; k < L; k++) { var m = Obraz("Teren/maski_dokladne/" + Warstwy[k].n + ".png"); if (!m) continue; var p = m.GetPixels32(); int w = m.width, hh = m.height; for (int z = 0; z < a; z++) for (int x = 0; x < a; x++) ma[z, x, k] = p[Mathf.Min(hh - 1, z * hh / a) * w + Mathf.Min(w - 1, x * w / a)].r / 255f; Object.DestroyImmediate(m); }
+        for (int z = 0; z < a; z++) for (int x = 0; x < a; x++) { float su = 0f; for (int k = 0; k < L; k++) su += ma[z, x, k]; if (su < 1e-3f) { ma[z, x, 1] = 1f; continue; } for (int k = 0; k < L; k++) ma[z, x, k] /= su; } d.SetAlphamaps(0, 0, ma);
+        Grupa(s, "Wyspa | teren", true).gameObject.SetActive(true); var stary = s.GetRootGameObjects().FirstOrDefault(x => x.name == "Wyspa | teren"); Object.DestroyImmediate(stary); var go = Terrain.CreateTerrainGameObject(d); go.name = "Wyspa | teren"; SceneManager.MoveGameObjectToScene(go, s); go.transform.position = Poz + new Vector3(-Bok * .5f, Dol, -Bok * .5f) * K;
+        var t = go.GetComponent<Terrain>(); t.drawInstanced = true; t.heightmapPixelError = 4f; t.treeDistance = 1500f; t.treeBillboardDistance = 1500f; t.detailObjectDistance = 90f; t.detailObjectDensity = 1f; var mt = GraphicsSettings.currentRenderPipeline ? GraphicsSettings.currentRenderPipeline.defaultTerrainMaterial : null; if (mt) t.materialTemplate = mt; EditorUtility.SetDirty(d);
+        return "teren " + d.size.ToString("F0") + ", dziur " + dziur + ", warstw " + tl.Count + ", materiał " + (mt ? mt.name : "brak") + ", wysokość na pomoście " + (t.SampleHeight(W(new Vector3(-20f, 0f, -392f))) + go.transform.position.y).ToString("F1");
+    }
+    static void Typ(string p, bool relief) { if (!(AssetImporter.GetAtPath(p) is TextureImporter i)) return; var c = relief ? TextureImporterType.NormalMap : TextureImporterType.Default; if (i.textureType == c && i.maxTextureSize == 2048) return; i.textureType = c; i.maxTextureSize = 2048; i.anisoLevel = 8; i.SaveAndReimport(); }
+
+    // ---------------- modele i kolizje ----------------
+    static string Modele(Scene s)
+    {
+        var kor = Grupa(s, "Wyspa | modele", true); kor.position = Poz; kor.localScale = Vector3.one * K; var ob = Obrot(); int ile = 0, lod = 0, kol = 0, nieCzyt = 0; var wy = new List<string>();
+        foreach (var kat in new[] { "Modele/skaly", "Modele/budowle", "Modele/woda" }) foreach (var f in Directory.GetFiles(R + kat, "*.glb").OrderBy(x => x)) { var g = Wstaw(f, kor, ob); if (!g) { wy.Add("brak " + f); continue; } ile++; lod += Lod(g.transform, null); }
+        var kk = new GameObject("kolizje").transform; kk.SetParent(kor, false); foreach (var f in Directory.GetFiles(R + "Kolizje", "*.glb")) { if (f.Contains("pojazdy")) continue; var g = Wstaw(f, kk, ob); if (!g) { wy.Add("brak " + f); continue; } foreach (var m in g.GetComponentsInChildren<MeshFilter>(true)) { if (!m.sharedMesh) continue; if (!m.sharedMesh.isReadable) nieCzyt++; m.gameObject.AddComponent<MeshCollider>().sharedMesh = m.sharedMesh; var r = m.GetComponent<MeshRenderer>(); if (r) r.enabled = false; kol++; } }
+        var b = Obrys(kor); return "modeli " + ile + ", grup LOD " + lod + ", kolizji " + kol + (nieCzyt > 0 ? " (nieczytelnych " + nieCzyt + ")" : "") + ", obrót " + ob.eulerAngles.y + ", obrys " + (b.center - Poz).ToString("F0") + " " + b.size.ToString("F0") + (wy.Count > 0 ? " | " + string.Join(", ", wy) : "");
+    }
+    static GameObject Wstaw(string f, Transform kor, Quaternion ob) { var z = AssetDatabase.LoadAssetAtPath<GameObject>(f.Replace('\\', '/')); if (!z) return null; var g = (GameObject)PrefabUtility.InstantiatePrefab(z, kor); g.transform.localPosition = Vector3.zero; g.transform.localRotation = ob * z.transform.localRotation; return g; }
+    // obiekt, który ma dzieci …_LOD0, …_LOD1, dostaje LODGroup; „odl” to jego odległości w metrach (dla roślin z rosliny_spis.json)
+    static int Lod(Transform kor, float[] odl)
+    {
+        int ile = 0; foreach (var t in kor.GetComponentsInChildren<Transform>(true))
+        {
+            var d = new SortedDictionary<int, List<Renderer>>(); foreach (Transform c in t) { int i = c.name.LastIndexOf("_LOD"); if (i < 0 || !int.TryParse(c.name.Substring(i + 4), out int nr)) continue; if (!d.ContainsKey(nr)) d[nr] = new List<Renderer>(); d[nr].AddRange(c.GetComponentsInChildren<Renderer>(true)); } if (d.Count < 2) continue;
+            var g = t.GetComponent<LODGroup>(); if (!g) g = t.gameObject.AddComponent<LODGroup>(); var pr = new[] { .30f, .10f, .006f }; var ll = d.Select((p, i) => new LOD(pr[Mathf.Min(i, 2)], p.Value.ToArray())).ToArray(); g.SetLODs(ll); g.RecalculateBounds(); if (odl != null) { float po = .95f; for (int i = 0; i < ll.Length; i++) { float h = Mathf.Clamp(g.size / (odl[Mathf.Min(i, odl.Length - 1)] * 1.1547f), .0008f, po - .002f); ll[i].screenRelativeTransitionHeight = h; po = h; } g.SetLODs(ll); } ile++;
+        }
+        return ile;
+    }
+
+    // ---------------- rośliny jako drzewa terenu ----------------
+    [Serializable] sealed class Pien { public float promien = 0f, wysokosc = 0f; }
+    static string Rosliny(Scene s)
+    {
+        var te = s.GetRootGameObjects().Select(g => g.GetComponent<Terrain>()).FirstOrDefault(t => t); if (!te) return "najpierw teren"; var inv = CultureInfo.InvariantCulture; string spis = File.ReadAllText(R + "Dane/rosliny_spis.json"); var w = File.ReadAllLines(R + "Dane/rozmieszczenie_roslin.csv").Skip(1).Select(l => l.Split(';')).Where(l => l.Length == 6).ToList(); foreach (var k in new[] { "Prefaby", "Prefaby/Mat" }) if (!AssetDatabase.IsValidFolder(R + k)) AssetDatabase.CreateFolder(k == "Prefaby" ? "Assets/WyspaZwierzat" : R + "Prefaby", k == "Prefaby" ? "Prefaby" : "Mat");
+        var proto = new List<TreePrototype>(); var nr = new Dictionary<string, int>(); var brak = new List<string>(); int pni = 0; foreach (var n in w.Select(l => l[0]).Distinct()) { var pf = Roslina(n, spis, ref pni); if (!pf) { brak.Add(n); continue; } nr[n] = proto.Count; proto.Add(new TreePrototype { prefab = pf, bendFactor = 0f }); }
+        var d = te.terrainData; d.SetTreeInstances(new TreeInstance[0], false); d.treePrototypes = proto.ToArray(); d.RefreshPrototypes(); float F(string x) => float.Parse(x, inv); var li = new List<TreeInstance>(w.Count); foreach (var l in w) { if (!nr.TryGetValue(l[0], out int i)) continue; float sk = F(l[5]) * K; li.Add(new TreeInstance { prototypeIndex = i, position = new Vector3((F(l[1]) + Bok * .5f) / Bok, (F(l[2]) - Dol) / Zakres, (F(l[3]) + Bok * .5f) / Bok), rotation = F(l[4]) * Mathf.Deg2Rad, heightScale = sk, widthScale = sk, color = Color.white, lightmapColor = Color.white }); }
+        d.SetTreeInstances(li.ToArray(), false); EditorUtility.SetDirty(d); return "roślin " + li.Count + ", rodzajów " + proto.Count + ", z pniem do zderzeń " + pni + (brak.Count > 0 ? ", brak: " + string.Join(", ", brak) : "");
+    }
+    static GameObject Roslina(string n, string spis, ref int pni)
+    {
+        var glb = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Modele/rosliny/" + n + ".glb"); if (!glb) return null; var ko = Object.Instantiate(glb); ko.name = n; try
+        {
+            var k = ko.GetComponentsInChildren<Transform>(true).FirstOrDefault(t => t.Find(n + "_LOD0")); if (!k) return null; k.SetParent(null, true); k.name = n; k.position = Vector3.zero; if (k.gameObject != ko) Object.DestroyImmediate(ko); ko = k.gameObject;
+            int a = spis.IndexOf("\"" + n + "\""); string op = a < 0 ? "" : spis.Substring(a, Mathf.Min(420, spis.Length - a)); float[] Lista(string klucz) { int i = op.IndexOf(klucz); if (i < 0) return null; int x = op.IndexOf('[', i), y = op.IndexOf(']', x); return op.Substring(x + 1, y - x - 1).Split(',').Select(q => float.Parse(q.Trim(), CultureInfo.InvariantCulture)).ToArray(); } float Liczba(string klucz) { int i = op.IndexOf("\"" + klucz + "\""); if (i < 0) return 0f; int x = op.IndexOf(':', i) + 1, y = op.IndexOfAny(new[] { ',', '}' }, x); return float.TryParse(op.Substring(x, y - x).Trim(), NumberStyles.Float, CultureInfo.InvariantCulture, out var f) ? f : 0f; }
+            Lod(ko.transform, Lista("odleglosci_LOD_m")); int kon = op.IndexOf("}, \""); if (kon > 0) op = op.Substring(0, kon + 1); float pr = Liczba("promien"), wy = Liczba("wysokosc"); if (pr > .02f && wy > .3f) { var c = ko.AddComponent<CapsuleCollider>(); c.radius = pr; c.height = Mathf.Max(wy, pr * 2f); c.center = Vector3.up * c.height * .5f; pni++; }
+            // materiały w pliku GLB nie mają powielania na karcie; robię kopie, które je mają
+            var byly = new Dictionary<Material, Material>(); foreach (var r in ko.GetComponentsInChildren<Renderer>(true)) { var m = r.sharedMaterials; for (int i = 0; i < m.Length; i++) { if (!m[i]) continue; if (!byly.TryGetValue(m[i], out var q)) { string p = R + "Prefaby/Mat/" + n + "_" + byly.Count + ".mat"; AssetDatabase.DeleteAsset(p); q = new Material(m[i]) { enableInstancing = true }; AssetDatabase.CreateAsset(q, p); byly[m[i]] = q; } m[i] = q; } r.sharedMaterials = m; }
+            return PrefabUtility.SaveAsPrefabAsset(ko, R + "Prefaby/" + n + ".prefab");
+        }
+        finally { if (ko) Object.DestroyImmediate(ko); }
+    }
+
+    // ---------------- trawa i podszyt z map gęstości ----------------
+    static string Trawa(Scene s)
+    {
+        var te = s.GetRootGameObjects().Select(g => g.GetComponent<Terrain>()).FirstOrDefault(t => t); if (!te) return "najpierw teren"; var d = te.terrainData; var zest = new (string mapa, string[] m, float ile)[] { ("trawa_zielona", new[] { "trawa_zielona_1", "trawa_zielona_2" }, 2.2f), ("trawa_sucha", new[] { "trawa_sucha_1", "trawa_sucha_2" }, 1.8f), ("paprocie_niskie", new[] { "s_paprotka_01", "s_paprotka_03" }, .8f), ("podszyt", new[] { "s_podszyt_05", "s_podszyt_11" }, .8f) };
+        var pp = new List<DetailPrototype>(); var mapy = new List<int[,]>(); var los = new System.Random(5); int r = d.detailResolution; foreach (var (mapa, m, ile) in zest)
+        {
+            var o = Obraz("Teren/gestosc_" + mapa + "_2048.png"); if (!o) continue; var px = o.GetPixels32(); foreach (var n in m)
+            {
+                var pf = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Prefaby/det_" + n + ".prefab"); if (!pf) { var glb = AssetDatabase.LoadAssetAtPath<GameObject>(R + "Modele/rosliny/" + n + ".glb"); if (!glb) continue; var l0 = glb.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(q => q.name.Contains("_LOD1")) ?? glb.GetComponentsInChildren<MeshFilter>(true).First(); var g = new GameObject("det_" + n); g.AddComponent<MeshFilter>().sharedMesh = l0.sharedMesh; var mm = l0.GetComponent<MeshRenderer>().sharedMaterials; for (int i = 0; i < mm.Length; i++) { string p = R + "Prefaby/Mat/det_" + n + "_" + i + ".mat"; AssetDatabase.DeleteAsset(p); var q = new Material(mm[i]) { enableInstancing = true }; AssetDatabase.CreateAsset(q, p); mm[i] = q; } var mr = g.AddComponent<MeshRenderer>(); mr.sharedMaterials = mm; mr.shadowCastingMode = ShadowCastingMode.Off; pf = PrefabUtility.SaveAsPrefabAsset(g, R + "Prefaby/det_" + n + ".prefab"); Object.DestroyImmediate(g); }
+                pp.Add(new DetailPrototype { prototype = pf, usePrototypeMesh = true, useInstancing = true, renderMode = DetailRenderMode.VertexLit, minWidth = .8f * K, maxWidth = 1.25f * K, minHeight = .8f * K, maxHeight = 1.25f * K, noiseSpread = .2f, healthyColor = Color.white, dryColor = Color.white }); var t = new int[r, r]; for (int z = 0; z < r; z++) for (int x = 0; x < r; x++) { float g = px[z * o.height / r * o.width + x * o.width / r].r / 255f * ile / m.Length; t[z, x] = (int)g + (los.NextDouble() < g - (int)g ? 1 : 0); } mapy.Add(t);
+            }
+            Object.DestroyImmediate(o);
+        }
+        d.SetDetailScatterMode(DetailScatterMode.InstanceCountMode); d.detailPrototypes = pp.ToArray(); for (int i = 0; i < mapy.Count; i++) d.SetDetailLayer(0, 0, i, mapy[i]); EditorUtility.SetDirty(d); return "trawy rodzajów " + pp.Count;
+    }
+
+    // ---------------- zdjęcia kontrolne bez włączania gry ----------------
+    static string Zdjecia()
+    {
+        var g = new GameObject("kamera próbna"); var rt = new RenderTexture(1280, 720, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); try
+        {
+            var k = g.AddComponent<Camera>(); k.enabled = false; k.nearClipPlane = .1f; k.farClipPlane = 9000f; k.fieldOfView = 55f; k.targetTexture = rt; var u = g.AddComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); u.renderPostProcessing = true; u.requiresDepthTexture = true; u.requiresColorTexture = true;
+            var pk = new (string n, Vector3 a, Vector3 b)[] { ("statek", new Vector3(-90f, 26f, -640f), new Vector3(10f, 24f, -200f)), ("pomost", new Vector3(-20f, 5.6f, -400f), new Vector3(-10f, 9f, -250f)), ("gora", new Vector3(620f, 330f, -820f), new Vector3(0f, 40f, 0f)), ("lwy", new Vector3(-300f, 22f, -60f), new Vector3(-350f, 8f, 20f)), ("ladowisko", new Vector3(-352f, 5.2f, -226f), new Vector3(-300f, 12f, -120f)), ("glab", new Vector3(-196f, 40f, -120f), new Vector3(60f, 40f, 160f)) };
+            var kad = new List<string>(); foreach (var (n, a, b) in pk) { g.transform.position = W(a); g.transform.LookAt(W(b)); for (int i = 0; i < 6; i++) k.Render(); var pr = RenderTexture.active; RenderTexture.active = rt; var t = new Texture2D(1280, 720, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, 1280, 720), 0, 0); t.Apply(); RenderTexture.active = pr; File.WriteAllBytes(Path.Combine(BraxWindowsPraca.Katalog, "wz_" + n + ".jpg"), t.EncodeToJPG(88)); Object.DestroyImmediate(t); kad.Add(n); } k.targetTexture = null; return "zdjęcia " + string.Join(", ", kad);
+        }
+        finally { Object.DestroyImmediate(g); Object.DestroyImmediate(rt); }
+    }
+
+    // ---------------- morze wokół wyspy ----------------
+    static string Morze(Scene s)
+    {
+        Material zr = null; float naj = 0f; bool jest = false; foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) { var m = r.sharedMaterial; if (!m || r.gameObject.scene == s || !m.shader.name.Contains("Morze") || m.IsKeywordEnabled("_PLYCIZNA")) continue; var b = r.bounds; if (b.size.x * b.size.z > naj) { naj = b.size.x * b.size.z; zr = m; } if (b.min.x < Poz.x - 1300f && b.max.x > Poz.x + 1300f && b.min.z < Poz.z - 1300f && b.max.z > Poz.z + 1300f) jest = true; }
+        var k = Grupa(s, "Wyspa | morze", true); if (jest) return "morze miasta sięga pod wyspę, nic nie dokładam"; if (!zr) return "nie widzę materiału morza w otwartej scenie";
+        const int n = 160; const float bok = 9000f; var v = new Vector3[(n + 1) * (n + 1)]; var u = new Vector2[v.Length]; var no = new Vector3[v.Length]; var tr = new int[n * n * 6]; for (int z = 0, i = 0; z <= n; z++) for (int x = 0; x <= n; x++, i++) { v[i] = new Vector3((x / (float)n - .5f) * bok, 0f, (z / (float)n - .5f) * bok); u[i] = new Vector2(x / (float)n, z / (float)n); no[i] = Vector3.up; } for (int z = 0, t = 0; z < n; z++) for (int x = 0; x < n; x++) { int i = z * (n + 1) + x; tr[t++] = i; tr[t++] = i + n + 1; tr[t++] = i + 1; tr[t++] = i + 1; tr[t++] = i + n + 1; tr[t++] = i + n + 2; }
+        var me = new Mesh { name = "morze wyspy", indexFormat = IndexFormat.UInt32, vertices = v, uv = u, normals = no, triangles = tr }; me.RecalculateTangents(); me.RecalculateBounds(); string p = R + "morze_wyspy.asset"; AssetDatabase.DeleteAsset(p); AssetDatabase.CreateAsset(me, p); k.position = Poz; k.gameObject.AddComponent<MeshFilter>().sharedMesh = me; var mr = k.gameObject.AddComponent<MeshRenderer>(); mr.sharedMaterial = zr; mr.shadowCastingMode = ShadowCastingMode.Off; return "morze z materiału " + zr.name + " / " + zr.shader.name;
+    }
+}
+#endif
