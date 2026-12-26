@@ -185,3 +185,6 @@ Dopisane 25.12, 20:41–20:43:
 148. **Piasek reaguje na nogi** (26.12, 04:08; do punktu 146): suchy sypie się spod stóp i osypuje do śladu, mokry się ubija i trzyma twardy odcisk.
 149. **Filmy nagrywane w Unity** (26.12, 04:07): Timeline i kamery w prawdziwym mieście, nagranie klatka po klatce. Dawne próby w obozie wyszły źle, nie wracać do tamtej metody.
 150. **Płynność** (26.12, 04:08): właściciel widzi, że „trochę zamula” (ok. 28 klatek w edytorze). Po pogodzie: pomiar, co zabiera czas, i poprawa, z liczbami przed i po.
+151. **Morze zależne od pogody** (26.12, 04:23–04:26): w słońcu fale „delikatluśne”, duże tylko przy wichurze i wtedy wzburzone całe morze, poszarpane, z grzywami daleko od brzegu. Grzbiety, gdy fala się zbiera, wyglądają jeszcze źle. Mokry brzeg nigdy nie może kończyć się prostą linią. Czekamy na dwa filmy wzorcowe od właściciela (spokojne morze, morze przy mocnym wietrze).
+152. **Światła w oknach wieżowców** (26.12, 04:11–04:13): płaskie beżowe prostokąty odrzucone. Zwykłe szkło, a w nocy normalne światło w prawdziwych pokojach, równo z piętrami (pomiar siatek: `Niebo/pietra.txt`). W dzień wyłączone.
+153. **Rozbłysk na końcu wczytywania zostaje** (26.12, 04:10): „fajny wjazd do gry”, tylko płynniej. Rusza po ustabilizowaniu klatek.

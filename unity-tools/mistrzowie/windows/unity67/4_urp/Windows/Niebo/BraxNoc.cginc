@@ -74,6 +74,18 @@ inline float BraxDach(float3 wp)
     float b = _BraxDachPar.w; if (b < .5) return -1e4; float2 d = abs(wp.xz - _BraxDachPar.xy) * _BraxDachPar.z; if (max(d.x, d.y) > b * .5 - 1) return -1e4;
     int2 c = (int2)floor(wp.xz * _BraxDachPar.z); int m = (int)b; c = ((c % m) + m) % m; return _BraxDach.Load(int3(c, 0)).r;
 }
+// ile dachu jest nad punktem: 0 = pod gołym niebem, 1 = pod dachem, z miękką granicą
+inline float BraxPodDachem(float3 wp, float zapas)
+{
+    float b = _BraxDachPar.w; if (b < .5) return 0; float2 q = wp.xz * _BraxDachPar.z - .5, f = frac(q); float s = 0; f = f * f * (3 - 2 * f);
+    [unroll] for (int k = 0; k < 4; k++) { int2 o = int2(k & 1, k >> 1); float2 c = floor(q) + o + .5; float w = (o.x ? f.x : 1 - f.x) * (o.y ? f.y : 1 - f.y); s += w * step(wp.y + zapas, BraxDach(float3(c.x / _BraxDachPar.z, 0, c.y / _BraxDachPar.z))); } return s;
+}
+// czy promień odbicia trafia w budynek (mapa dachów wokół kamery): kałuża pod areną odbija arenę, a nie jasne niebo
+inline float BraxOtwarteNiebo(float3 wp, float3 r)
+{
+    if (_BraxDachPar.w < .5) return 1; float o = 1; float2 k = normalize(r.xz + 1e-5); float st = r.y / max(length(r.xz), .05); static const float t[6] = { 1.2, 2.8, 5.5, 9, 14, 21 };
+    [loop] for (int i = 0; i < 6; i++) { float3 p = float3(wp.x + k.x * t[i], wp.y + st * t[i] + .3, wp.z + k.y * t[i]); float d = BraxDach(p); if (d > p.y) { o = 0; break; } } return o;
+}
 // kręgi od kropel: gęste i drobne, przesuwają samą normalną, więc światło lamp i nieba rozbija się w iskierki
 inline float2 BraxKregi(float2 p, float t0)
 {
@@ -83,7 +95,7 @@ inline float2 BraxKregi(float2 p, float t0)
 // mokra nawierzchnia: ciemniejsza i gładsza, w zagłębieniach kałuże, w piasku i trawie bez kałuż; zwraca, jak bardzo jest mokro
 inline float BraxMokro(float3 wp, float niebo, inout half3 albedo, inout half r, inout half3 n)
 {
-    float m = _BraxPogoda.w; if (m < .01) return 0; m *= smoothstep(.35, .75, niebo); if (BraxDach(wp) > wp.y + 2.2) m = 0; if (m < .01) return 0;
+    float m = _BraxPogoda.w; if (m < .01) return 0; m *= smoothstep(.35, .75, niebo); m *= 1 - BraxPodDachem(wp, 2.2); if (m < .01) return 0;
     float plask = smoothstep(.75, .97, n.y), szum = BraxSzum(wp.xz * .22) * .65 + BraxSzum(wp.xz * .9) * .35, trawa = smoothstep(.02, .10, albedo.g - max(albedo.r, albedo.b)), piach = smoothstep(.05, .11, albedo.r - albedo.b) * smoothstep(.10, .25, albedo.r), kaluza = plask * (1 - trawa) * (1 - piach) * smoothstep(.56, .70, szum) * smoothstep(.35, .9, m);
     albedo *= lerp(1, lerp(.68, .55, kaluza), m * lerp(.5, 1, plask)); float dal = distance(_WorldSpaceCameraPos, wp), deszcz = _BraxPogoda.y, blisko = 1 - smoothstep(7, 20, dal);
     r = lerp(r, lerp(max(r * .62, .24), .05 + .05 * deszcz * (1 - blisko), kaluza), m * lerp(.4, 1, plask) * (1 - .8 * trawa) * (1 - .7 * piach));

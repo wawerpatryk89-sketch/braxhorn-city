@@ -140,7 +140,7 @@ public sealed class BraxNocMM : MonoBehaviour
     // ---------------- światła w oknach fasad ----------------
     // Szkło fasad ma dziesiątki różnych materiałów, więc światło pokoi idzie drugim, dodającym rysunkiem tej samej siatki. Zakres dobierają nazwy materiałów miasta.
     static readonly string[] Fasady = { "tower sky glass", "d2_glass_facade", "apt_facade_glass", "facade_glass", "willa_szyba", "T11_clear_glass", "klub_szklo_okna", "BH_glass", "Przeszklenie • fasada", "okna_z_pokojami", "wawer_obora_okna", "kasyno_szklo", "e1_clear_glass" };
-    sealed class Szyba { public Renderer r; public Mesh m; public int sub; public bool sklejona; }
+    sealed class Szyba { public MaterialPropertyBlock b; public Renderer r; public Mesh m; public int sub; public bool sklejona; }
     readonly List<Szyba> szyby = new List<Szyba>(); readonly Dictionary<Material, bool> czyFasada = new Dictionary<Material, bool>(); readonly List<Material> mats = new List<Material>(); int ileScen = -1;
     void Okna(Camera k)
     {
@@ -149,10 +149,29 @@ public sealed class BraxNocMM : MonoBehaviour
         if (Moc <= .01f) return; mOkna.SetFloat("_Moc", Moc);
         foreach (var s in szyby)
         {
-            if (!s.r || !s.r.enabled || !s.r.isVisible) continue; var rp = new RenderParams(mOkna) { layer = s.r.gameObject.layer, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, worldBounds = s.r.bounds };
+            if (s.b == null || !s.r || !s.r.enabled || !s.r.isVisible) continue; var rp = new RenderParams(mOkna) { matProps = s.b, layer = s.r.gameObject.layer, shadowCastingMode = ShadowCastingMode.Off, receiveShadows = false, worldBounds = s.r.bounds };
             Graphics.RenderMesh(rp, s.m, s.sub, s.sklejona ? Matrix4x4.identity : s.r.localToWorldMatrix);
         }
     }
+    // piętra zmierzone na siatkach budynków (Resources/Niebo/pietra.txt): materiał|dół,góra,czy hol. Budynki spoza spisu nie dostają sztucznego światła, mają własne wnętrza.
+    Texture2D tPietra; Dictionary<string, MaterialPropertyBlock> pietra;
+    MaterialPropertyBlock Pietra(string mat)
+    {
+        if (pietra == null)
+        {
+            pietra = new Dictionary<string, MaterialPropertyBlock>(); var ta = Resources.Load<TextAsset>("Niebo/pietra"); if (!ta) { Debug.LogWarning("BRAX_NOC brak spisu pięter"); return null; }
+            const int sz = 7200; const float naMetr = 20f; var l = ta.text.Split('\n'); tPietra = new Texture2D(sz, l.Length, TextureFormat.RGBAFloat, false, true) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave }; var d = new Color[sz * l.Length]; var inv = System.Globalization.CultureInfo.InvariantCulture;
+            for (int w = 0; w < l.Length; w++)
+            {
+                var c2 = l[w].Trim().Split('|'); if (c2.Length < 2) continue; int nr = 1; foreach (var x in c2[1].Split(' ')) { var q = x.Split(','); float a = float.Parse(q[0], inv), b = float.Parse(q[1], inv), hol = float.Parse(q[2], inv); for (int i = Mathf.CeilToInt(a * naMetr); i <= Mathf.FloorToInt(b * naMetr) && i < sz; i++) d[w * sz + i] = new Color(a, b, nr, hol); nr++; }
+                var bl = new MaterialPropertyBlock(); bl.SetTexture("_Pietra", tPietra); bl.SetVector("_PietraPar", new Vector4(w, naMetr, sz, c2[0].StartsWith("apt") ? 4.6f : 3.85f)); pietra[c2[0]] = bl;
+            }
+            tPietra.SetPixels(d); tPietra.Apply(false);
+        }
+        foreach (var p in pietra) if (mat.StartsWith(p.Key, System.StringComparison.OrdinalIgnoreCase)) return p.Value; return null;
+    }
+    /// <summary>szyby fasad: do pomiaru pięter w edytorze</summary>
+    public static IEnumerable<(Renderer r, Mesh m, int sub, bool sklejona)> Szyby() { if (inst) foreach (var x in inst.szyby) if (x.r) yield return (x.r, x.m, x.sub, x.sklejona); }
     void ZbierzSzyby()
     {
         szyby.Clear(); foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
@@ -161,7 +180,7 @@ public sealed class BraxNocMM : MonoBehaviour
             for (int i = 0; i < mats.Count; i++)
             {
                 var m = mats[i]; if (!m) continue; if (!czyFasada.TryGetValue(m, out bool tak)) { string n = m.name; tak = false; foreach (var w in Fasady) if (n.IndexOf(w, System.StringComparison.OrdinalIgnoreCase) >= 0) { tak = !n.Contains("spandrel"); break; } czyFasada[m] = tak; }
-                if (!tak) continue; if (!f) f = r.GetComponent<MeshFilter>(); if (!f || !f.sharedMesh) break; int sub = i + (r.isPartOfStaticBatch ? r.subMeshStartIndex : 0); if (sub < f.sharedMesh.subMeshCount) szyby.Add(new Szyba { r = r, m = f.sharedMesh, sub = sub, sklejona = r.isPartOfStaticBatch });
+                if (!tak) continue; if (!f) f = r.GetComponent<MeshFilter>(); if (!f || !f.sharedMesh) break; int sub = i + (r.isPartOfStaticBatch ? r.subMeshStartIndex : 0); if (sub < f.sharedMesh.subMeshCount) szyby.Add(new Szyba { b = Pietra(m.name), r = r, m = f.sharedMesh, sub = sub, sklejona = r.isPartOfStaticBatch });
             }
         }
         Debug.Log("BRAX_NOC okna fasad: " + szyby.Count);

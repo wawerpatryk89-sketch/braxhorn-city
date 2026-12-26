@@ -24,6 +24,23 @@ public static class BraxWindowsPraca
         EditorApplication.playModeStateChanged += s => Dopisz("TRYB " + s); foreach (var x in SessionState.GetString("BraxPilotKolejka", "").Split('\n')) if (x != "") Kolejka.Enqueue(x); SessionState.EraseString("BraxPilotKolejka"); AssemblyReloadEvents.beforeAssemblyReload += () => SessionState.SetString("BraxPilotKolejka", string.Join("\n", Kolejka)); EditorApplication.delayCall += () => { if (EditorSceneManager.playModeStartScene == null && File.Exists(Start)) EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Start); };
     }
 
+    // pomiar fasad: na jakiej wysokości i co ile metrów są krawędzie szyb (z tego robimy piętra i pokoje za szkłem)
+    static string Okna()
+    {
+        var b = new System.Text.StringBuilder(); int n = 0; foreach (var s in BraxNocMM.Szyby())
+        {
+            using var md = MeshUtility.AcquireReadOnlyMeshData(s.m); var d = md[0]; var v = new Unity.Collections.NativeArray<Vector3>(d.vertexCount, Unity.Collections.Allocator.Temp); d.GetVertices(v); var op = d.GetSubMesh(s.sub); var ix = new Unity.Collections.NativeArray<int>(op.indexCount, Unity.Collections.Allocator.Temp); d.GetIndices(ix, s.sub, true); var m = s.sklejona ? Matrix4x4.identity : s.r.localToWorldMatrix;
+            var ys = new Dictionary<int, float>(); var ps = new Dictionary<(int, int), float>(); for (int i = 0; i + 2 < ix.Length; i += 3) for (int q = 0; q < 3; q++)
+            {
+                Vector3 a = m.MultiplyPoint3x4(v[ix[i + q]]), c = m.MultiplyPoint3x4(v[ix[i + (q + 1) % 3]]); float poz = new Vector2(a.x - c.x, a.z - c.z).magnitude, pio = Mathf.Abs(a.y - c.y);
+                if (pio < .01f && poz > .2f) { int k = Mathf.RoundToInt(a.y * 100f); ys[k] = (ys.TryGetValue(k, out float x) ? x : 0f) + poz; } else if (poz < .01f && pio > .3f) { var k = (Mathf.RoundToInt(a.x * 100f), Mathf.RoundToInt(a.z * 100f)); ps[k] = (ps.TryGetValue(k, out float x) ? x : 0f) + pio; }
+            }
+            var o = s.r.bounds; b.Append("# ").Append(s.r.name).Append(" | ").Append(s.m.name).Append(" | ").Append(s.r.sharedMaterials.Length > s.sub ? s.r.sharedMaterials[Mathf.Min(s.sub, s.r.sharedMaterials.Length - 1)]?.name : "?").Append(" | ").Append(s.r.gameObject.scene.name).Append(" | ").Append(o.min).Append(o.max).Append(" | trójkątów ").Append(ix.Length / 3).AppendLine();
+            b.Append("y ").AppendLine(string.Join(" ", ys.OrderBy(x => x.Key).Where(x => x.Value > 1f).Take(400).Select(x => x.Key + ":" + x.Value.ToString("0")))); b.Append("p ").AppendLine(string.Join(" ", ps.OrderByDescending(x => x.Value).Take(300).Select(x => x.Key.Item1 + "," + x.Key.Item2 + ":" + x.Value.ToString("0")))); n++; v.Dispose(); ix.Dispose();
+        }
+        File.WriteAllText(Path.Combine(Kat, "okna.txt"), b.ToString()); return "fasad " + n;
+    }
+
     [MenuItem(M + "1. Przygotuj projekt do grania", priority = 1)]
     public static void Przygotuj()
     {
@@ -126,6 +143,7 @@ public static class BraxWindowsPraca
             case "piorun": BraxPogodaMM.Piorun(c.Length > 1 ? L(c[1]) : 0f); return "ok";
             case "ruch": BraxGymPlayer.Proba = new Vector2(L(c[1]), L(c[2])); BraxGymPlayer.ProbaDo = Time.time + L(c[3]); return "ok";
             case "plaza": if (!g) return "nie ma gracza"; { var b = BraxMorzeFale.Plaza; g.TravelTo(b + new Vector3(c.Length > 1 ? L(c[1]) : 0f, 1.2f, c.Length > 2 ? L(c[2]) : 0f), 0f); return "plaża " + b; }
+            case "okna": return Okna();
             case "dzwiek": { var b = new System.Text.StringBuilder(); foreach (var a in UnityEngine.Object.FindObjectsByType<AudioSource>()) if (a.isPlaying) b.Append(a.name).Append(' ').Append(a.clip ? a.clip.name : "?").Append(' ').Append(a.volume.ToString("0.00")).Append("; "); return "słuch " + AudioListener.volume.ToString("0.00") + " pauza " + AudioListener.pause + " wyciszone " + EditorUtility.audioMasterMute + " | " + b; }
             case "mat": { var b = new System.Text.StringBuilder(); var bylo = new HashSet<Material>(); foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>()) foreach (var m in r.sharedMaterials) if (m && bylo.Add(m) && (m.name + " " + r.name).IndexOf(c[1], StringComparison.OrdinalIgnoreCase) >= 0) b.AppendLine(m.shader.name + " | " + m.name + " | " + r.name + " | " + r.transform.root.name); File.WriteAllText(Path.Combine(Kat, "mat.txt"), b.ToString()); return "materiałów " + b.ToString().Split('\n').Length; }
             case "rozowe": return Rozowe();

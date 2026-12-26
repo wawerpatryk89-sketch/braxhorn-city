@@ -1,0 +1,101 @@
+// FALE PRZY BRZEGU NA KARCIE GRAFICZNEJ (Windows): ta sama woda co w filmie zaakceptowanym przez właściciela 24.12.2026 o 18:26 (unity-tools/mistrzowie/windows/fale).
+// Równania płytkiej wody (hydrostatyczna rekonstrukcja, HLL, dwa kroki Heuna), łamanie z nachylenia czoła, piana i zawirowania unoszone prądem.
+#pragma kernel Start
+#pragma kernel Prym
+#pragma kernel KrokA
+#pragma kernel KrokB
+#pragma kernel Klatka
+#pragma kernel Piana
+#pragma kernel WalecA
+#pragma kernel WalecB
+#pragma kernel Wiatr
+#pragma target 5.0
+#define G 9.81
+int2 _N; float _DX, _DT, _Dtk, _Czas; int _JR; int _Zeruj0, _Zeruj1; float4 _Fal[32]; float _Glebia; int _IleFal;
+RWTexture2D<float4> S, S1, S2, P;      // S: h, qu, qw, dno   P: h, eta, u, w
+Texture2D<float4> tS, tS1, tP;
+RWTexture2D<float4> M, D, Dn; RWTexture2D<float2> F, Fn; Texture2D<float4> tM, tD; Texture2D<float2> tF, tWir; RWTexture2D<float4> O, W; Texture2D<float4> tO; Texture2D<float> tDno;
+SamplerState sampler_linear_clamp, sampler_linear_repeat;
+int2 cl(int2 q) { return clamp(q, 0, _N - 1); }
+float mc(float a, float c) { float s = .5 * (a + c), l = 2 * min(abs(a), abs(c)); return a * c > 0 ? sign(s) * min(abs(s), l) : 0; }
+
+[numthreads(8, 8, 1)] void Start(uint3 id : SV_DispatchThreadID)
+{
+    if (any((int2)id.xy >= _N)) return; float b = tDno.Load(int3(id.xy, 0)); float h = max(-b, 0); S[id.xy] = float4(h, 0, 0, b); M[id.xy] = float4(0, h > .01 ? 1 : 0, b + h, 0); D[id.xy] = 0; F[id.xy] = 0; O[id.xy] = float4(0, h > .01 ? 1 : 0, b + h, 0);
+}
+[numthreads(8, 8, 1)] void Prym(uint3 id : SV_DispatchThreadID)
+{
+    if (any((int2)id.xy >= _N)) return; float4 q = tS.Load(int3(id.xy, 0)); float a = q.x, a4 = a * a * a * a, f = 1.41421356 * a / sqrt(a4 + max(a4, 1e-7)); P[id.xy] = float4(a, a + q.w, f * q.y, f * q.z);
+}
+// strumień na ściance: wartości h, eta, prędkość normalna, styczna w czterech komórkach; wynik: masa, pęd z lewej, pęd z prawej, styczna; HB: HL, BL, HR, BR
+void Scianka(float4 a, float4 b, float4 c, float4 d, out float4 f, out float4 hb)
+{
+    float hL = max(b.x + .5 * mc(b.x - a.x, c.x - b.x), 0), hR = max(c.x - .5 * mc(c.x - b.x, d.x - c.x), 0), eL = b.y + .5 * mc(b.y - a.y, c.y - b.y), eR = c.y - .5 * mc(c.y - b.y, d.y - c.y);
+    float uL = b.z + .5 * mc(b.z - a.z, c.z - b.z), uR = c.z - .5 * mc(c.z - b.z, d.z - c.z), vL = b.w + .5 * mc(b.w - a.w, c.w - b.w), vR = c.w - .5 * mc(c.w - b.w, d.w - c.w);
+    float bL = eL - hL, bR = eR - hR, bs = max(bL, bR), A = max(eL - bs, 0), C = max(eR - bs, 0), ca = sqrt(G * A), cc = sqrt(G * C), sL = min(min(uL - ca, uR - cc), 0), sR = max(max(uL + ca, uR + cc), 0), k = 1 / (sR - sL + 1e-6), qL = A * uL, qR = C * uR;
+    float m0 = (sR * qL - sL * qR + sL * sR * (C - A)) * k, m1 = (sR * (qL * uL + .5 * G * A * A) - sL * (qR * uR + .5 * G * C * C) + sL * sR * (qR - qL)) * k;
+    f = float4(m0, m1 + .5 * G * (hL * hL - A * A), m1 + .5 * G * (hR * hR - C * C), m0 > 0 ? m0 * vL : m0 * vR); hb = float4(hL, bL, hR, bR);
+}
+float3 Prawa(int2 i)
+{
+    float4 x[5], z[5]; [unroll] for (int k = -2; k <= 2; k++) { x[k + 2] = tP.Load(int3(cl(i + int2(k, 0)), 0)); z[k + 2] = tP.Load(int3(cl(i + int2(0, k)), 0)).xywz; }
+    float4 f0, f1, h0, h1; float3 r; float ix = 1 / _DX; Scianka(x[0], x[1], x[2], x[3], f0, h0); Scianka(x[1], x[2], x[3], x[4], f1, h1); if (i.x == 0) f0.x = f0.w = 0; if (i.x == _N.x - 1) f1.x = f1.w = 0;
+    r.x = -(f1.x - f0.x) * ix; r.y = -(f1.y - f0.z) * ix - G * .5 * (h1.x + h0.z) * (h1.y - h0.w) * ix; r.z = -(f1.w - f0.w) * ix;
+    Scianka(z[0], z[1], z[2], z[3], f0, h0); Scianka(z[1], z[2], z[3], z[4], f1, h1); if (i.y == 0) f0.x = f0.w = 0; if (i.y == _N.y - 1) f1.x = f1.w = 0;
+    r.x -= (f1.x - f0.x) * ix; r.z -= (f1.y - f0.z) * ix + G * .5 * (h1.x + h0.z) * (h1.y - h0.w) * ix; r.y -= (f1.w - f0.w) * ix; return r;
+}
+[numthreads(8, 8, 1)] void KrokA(uint3 id : SV_DispatchThreadID)
+{
+    if (any((int2)id.xy >= _N)) return; float4 q = tS.Load(int3(id.xy, 0)); float3 r = Prawa(id.xy); S1[id.xy] = float4(max(q.x + _DT * r.x, 0), q.yz + _DT * r.yz, q.w);
+}
+float Fala(float x, float z)
+{
+    float q = 0, s = 0; for (int m = 0; m < _IleFal; m++) { float4 a = _Fal[m * 2], b = _Fal[m * 2 + 1]; q += a.x * cos(a.y * _Czas + a.z * x + a.w * z + b.x); s += a.x * a.x; } s = sqrt(s * .5); q /= max(s, 1e-4); return s * (exp(.55 * q) - exp(.15125)) / .55;
+}
+[numthreads(8, 8, 1)] void KrokB(uint3 id : SV_DispatchThreadID)
+{
+    int2 i = id.xy; if (any(i >= _N)) return; float4 q = tS.Load(int3(i, 0)), p = tS1.Load(int3(i, 0)); float3 r = Prawa(i); float a = max(.5 * (q.x + p.x + _DT * r.x), 0); float2 v = .5 * (q.yz + p.yz + _DT * r.yz); float b = q.w;
+    float s = length(v), hh = max(a, .004), f = 1 / (1 + _DT * G * .00055 * s / (hh * hh * pow(hh, .33333))); if (a < .0015) f = 0; if (b > -.05 && a < .05) a = max(a - _DT * .0045 * (1 - a * 20), 0); v *= f;
+    if (i.y >= _JR)
+    {
+        float t = (float)(i.y - _JR) / (_N.y - 1 - _JR), k = 1 - pow(1 - t * t * t, _DT * 40); if (i.y > _N.y - 4) k = 1; float br = saturate(min(i.x, _N.x - 1 - i.x) * _DX / 14), E = Fala(i.x * _DX, i.y * _DX) * br * smoothstep(0, .35, 1 - t + .02), H = max(E - b, 0), w = -E * sqrt(G / max(-b, .3)); a += k * (H - a); v.y += k * (H * w - v.y); v.x += k * (-v.x);
+    }
+    S2[i] = float4(a, v, b);
+}
+[numthreads(8, 8, 1)] void Klatka(uint3 id : SV_DispatchThreadID)
+{
+    int2 i = id.xy; if (any(i >= _N)) return; float4 p = tP.Load(int3(i, 0)), m = M[i]; float c = sqrt(G * max(p.x, .05)), r = (p.y - m.z) / _Dtk / c; M[i] = float4(p.x > .03 ? saturate((r - .30) / .42) : 0, p.x > .004 ? 1 : m.y * (1 - _Dtk / 16), p.y, 0);
+    // przesunięcia tekstur piany: dwa pola na zmianę, unoszone prądem
+    float2 dx = p.zw * _Dtk, uv = (i + .5 - dx / _DX) / _N; float4 d = tD.SampleLevel(sampler_linear_clamp, uv, 0); Dn[i] = float4(_Zeruj0 ? float2(0, 0) : d.xy - dx, _Zeruj1 ? float2(0, 0) : d.zw - dx);
+}
+float2 wir(float2 q) { return tWir.SampleLevel(sampler_linear_repeat, q / 16, 0); }
+[numthreads(8, 8, 1)] void Piana(uint3 id : SV_DispatchThreadID)
+{
+    int2 i = id.xy; if (any(i >= _N)) return; float4 p = tP.Load(int3(i, 0)); float2 f0 = tF.Load(int3(i, 0)); if (p.x < .003) { Fn[i] = float2(f0.x * (1 - _Dtk * .9), 0); return; }
+    float x = i.x * _DX, z = i.y * _DX, t = _Czas; float2 a = wir(float2(x + .23 * t, z - .31 * t)), b = wir(float2(z * .93 - .27 * t + 5, x * .93 + .19 * t)); float am = (.05 + .95 * sqrt(min(f0.y, 1.4)) + .16 * min(f0.x, 1)) * min(p.x * 3, 1); float2 u = p.zw + am * float2(a.x + b.y, a.y + b.x);
+    // Catmull-Rom z ograniczeniem do sąsiadów (piana nie rozmywa się)
+    float2 q = i - u * _Dtk / _DX, fl = floor(q), c = q - fl; float2 w0 = c * (-.5 + c * (1 - .5 * c)), w1 = 1 + c * c * (-2.5 + 1.5 * c), w2 = c * (.5 + c * (2 - 1.5 * c)), w3 = c * c * (-.5 + .5 * c); float4 wx = float4(w0.x, w1.x, w2.x, w3.x), wz = float4(w0.y, w1.y, w2.y, w3.y); float2 s = 0, lo = 9, hi = 0;
+    [unroll] for (int m = 0; m < 4; m++) [unroll] for (int k = 0; k < 4; k++) { float2 v = tF.Load(int3(cl((int2)fl + int2(k - 1, m - 1)), 0)); s += v * wx[k] * wz[m]; if (m > 0 && m < 3 && k > 0 && k < 3) { lo = min(lo, v); hi = max(hi, v); } } s = clamp(s, lo, hi);
+    float brk = M[i].x; float n1 = wir(float2(x * .61 + 1.7, z * .61 + .4 * t)).x, n0 = wir(float2(x * .115 + 4.1, .035 * t + z * .012)).x, sr = brk * min(p.x * 2.2, 1) * clamp((.10 + 1.05 * n0) * (1 + .55 * n1), 0, 1.7);
+    float B = s.y; B += _Dtk * 14 * sr * max(1.5 - B, 0); B *= exp(-_Dtk / .85); float zr = min(B * 1.7, 1.9), f = s.x; f += zr > f ? (zr - f) * min(_Dtk * 7, 1) : 0; f *= exp(-_Dtk / 3.6); f = max(f - _Dtk * .026, 0); Fn[i] = float2(f, B);
+}
+// przód łamiącej się fali: woda spada z grzywy, więc zbocze ma skończony spadek; O: poziom na grzbiecie 0..1, mokry piasek, poziom z grzywą, gruba piana
+[numthreads(8, 8, 1)] void WalecA(uint3 id : SV_DispatchThreadID)
+{
+    int2 i = id.xy; if (any(i >= _N)) return; float m = 0, e0 = tP.Load(int3(i, 0)).y, q = e0, lo = e0, hi = e0; [unroll] for (int k = 0; k < 10; k++) { int2 j = cl(i + int2(0, k)); float d = k * _DX, e = tP.Load(int3(j, 0)).y; float2 uv = (j + .5) / _N, o = .75 / (float2)_N; float g = .25 * (tF.SampleLevel(sampler_linear_clamp, uv + o, 0).y + tF.SampleLevel(sampler_linear_clamp, uv - o, 0).y + tF.SampleLevel(sampler_linear_clamp, uv + float2(o.x, -o.y), 0).y + tF.SampleLevel(sampler_linear_clamp, uv + float2(-o.x, o.y), 0).y); m = max(m, g * (1 - .105 * k)); q = max(q, e - d - d * d * .55); }
+    [unroll] for (int n = -10; n <= 10; n++) { float e = tP.Load(int3(cl(i + int2(0, n * 2)), 0)).y; lo = min(lo, e); hi = max(hi, e); } O[i] = float4(saturate((e0 - lo) / max(hi - lo, .10)), M[i].y, q, m);
+}
+[numthreads(8, 8, 1)] void WalecB(uint3 id : SV_DispatchThreadID)
+{
+    int2 i = id.xy; if (any(i >= _N)) return; float4 s = 0, p = tP.Load(int3(i, 0)); float ws = 0, e = 0, we = 0, eg = 0, wg = 0; float2 px = 1 / (float2)_N, uv = (i + .5) * px;
+    [unroll] for (int k = -3; k <= 3; k++) { float v = exp(-k * k * .22); s += v * (.5 * tO.SampleLevel(sampler_linear_clamp, uv + float2(0, k) * px, 0) + .25 * tO.SampleLevel(sampler_linear_clamp, uv + float2(1, k) * px, 0) + .25 * tO.SampleLevel(sampler_linear_clamp, uv + float2(-1, k) * px, 0)); ws += v; } s /= ws;
+    // gładki garb zamiast pionowej ściany
+    [unroll] for (int a = -3; a <= 3; a++) [unroll] for (int b = -4; b <= 4; b++) { float2 o = float2(a * 1.7, b * 2.0); float r1 = dot(o / float2(2.6, 3.5), o / float2(2.6, 3.5)), r2 = dot(o / float2(4.8, 10), o / float2(4.8, 10)), y = tP.SampleLevel(sampler_linear_clamp, uv + o * px, 0).y; float v1 = exp(-.5 * r1), v2 = exp(-.5 * r2); e += y * v1; we += v1; eg += y * v2; wg += v2; }
+    e /= we; eg /= wg; e += .45 * (e - eg); float w = smoothstep(.06, .40, p.x), gl = p.y + (max(e, p.y - p.x) - p.y) * w, k2 = smoothstep(.10, .50, s.w); O[i] = float4(s.x, saturate(s.y * 1.15), gl + k2 * max(s.z - gl, 0), s.w); W[i] = float4(gl, p.zw, p.x);
+}
+// drobne fale wiatrowe: suma 72 fal na kafel; wysokość, dwa nachylenia, kwadrat nachylenia (mipmapy dają wariancję)
+StructuredBuffer<float4> _Wiatr; RWTexture2DArray<float4> Z; int _Kaf; float _Bok;
+[numthreads(8, 8, 1)] void Wiatr(uint3 id : SV_DispatchThreadID)
+{
+    float2 u = (id.xy + .5) / 512; float3 s = 0; [loop] for (int m = 0; m < 72; m++) { float4 a = _Wiatr[_Kaf * 144 + m], b = _Wiatr[_Kaf * 144 + 72 + m]; float f = 6.2831853 * dot(a.xy, u) + a.w * _Czas + b.x, sn, cs; sincos(f, sn, cs); s += a.z * float3(cs, -sn * a.xy * (6.2831853 / _Bok)); } Z[uint3(id.xy, _Kaf)] = float4(s, dot(s.yz, s.yz));
+}

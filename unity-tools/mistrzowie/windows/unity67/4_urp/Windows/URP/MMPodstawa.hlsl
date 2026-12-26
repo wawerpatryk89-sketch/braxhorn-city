@@ -62,10 +62,10 @@ float3 MMRuch(float3 ws, MMWierz v) { float4x4 m = GetObjectToWorldMatrix(); ret
 float MMPogoda(MMDane d, inout MMPow p) { half3 al = p.albedo, nn = p.n; half ro = 1. - p.gladkosc; float m = BraxMokro(d.ws, d.zap.y, al, ro, nn); p.albedo = al; p.gladkosc = 1. - ro; p.n = nn; return m; }
 // (szorstkie rzeczy, jak trawa, nie mogą tak odbijać, bo wyglądały jak pod śniegiem: właściciel 26.12, 03:49)
 // mokra powierzchnia odbija całe szare niebo, nie tylko to, co stoi przed nią: bez tego bruk w ulewie robił się czarnym lustrem
-float3 MMNieboWodne(float3 wid, float3 n, float gladkosc)
+float3 MMNieboWodne(float3 ws, float3 wid, float3 n, float gladkosc)
 {
     float3 r = reflect(-wid, n); float f = .02 + max(gladkosc * .72 - .16, 0.) * pow(1. - saturate(dot(n, wid)), 5.), y = saturate(r.y);
-    float3 dz = lerp(float3(.60, .65, .70), float3(.40, .44, .50), y) * _BraxNiebo.x, nc = BraxNocneNiebo(float3(r.x, y, r.z)); return (lerp(dz, nc, _BraxNiebo.y) + _BraxBlysk.x * float3(.6, .66, .9)) * f;
+    float3 dz = lerp(float3(.60, .65, .70), float3(.40, .44, .50), y) * _BraxNiebo.x, nc = BraxNocneNiebo(float3(r.x, y, r.z)); return (lerp(dz, nc, _BraxNiebo.y) + _BraxBlysk.x * float3(.6, .66, .9)) * (f * lerp(.12, 1., BraxOtwarteNiebo(ws, r)));
 }
 #ifndef MM_WLASNY_RUCH
 float3 MMRuch(float3 ws, MMWierz v) { return ws; }      // wiatr, fale: shader może podać swój

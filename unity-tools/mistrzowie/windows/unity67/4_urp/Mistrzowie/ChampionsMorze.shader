@@ -83,7 +83,7 @@ Shader "Braxhorn/ChampionsMorze"
             #define MM127_ODBICIE
             #include "MM127Doba.cginc"
 
-            float4 _BraxFaleRect, _BraxOtoczenie;
+            float4 _BraxFaleRect, _BraxOtoczenie, _BraxMorze, _BraxWiatrT;
 
             struct appdata { float4 vertex : POSITION; };
             struct v2f
@@ -144,7 +144,7 @@ Shader "Braxhorn/ChampionsMorze"
                 w.y += _Krata > 0 ? .015 : 0;
                 #endif
                 float swell = (sin(dot(w.xz, float2(.034, .021)) - _Time.y * .65) * .06
-                             + sin(dot(w.xz, float2(-.013, .041)) - _Time.y * .92) * .04) * smoothstep(15, 60, d) * Rant(w.xz);
+                             + sin(dot(w.xz, float2(-.013, .041)) - _Time.y * .92) * .04) * smoothstep(15, 60, d) * Rant(w.xz) * lerp(.7, 3.2, saturate(_BraxMorze.x));
                 w.y += _Fala.z * run + swell;
                 o.world = w;
                 o.run = run;
@@ -235,7 +235,7 @@ Shader "Braxhorn/ChampionsMorze"
                 // groups: the wind roughens the sea in drifting patches (stronger and calmer), not an even corduroy
                 float g1 = tex2D(_Szum, w / 160 + _Time.y * float2(.0021, .0013)).g, g2 = tex2D(_Szum, w / 130 + float2(.5, .21) - _Time.y * float2(.0017, -.0009)).g;
                 float m1 = .3 + 1.4 * g1, m2 = .3 + 1.4 * g2;
-                sm *= m1; sm2 *= float3(m2, m1, m2);
+                sm *= m1; sm2 *= float3(m2, m1, m2); float wzb = saturate(_BraxMorze.x); sm *= lerp(.6, 2.3, wzb); sm2 *= lerp(.6, 2.9, wzb);
                 slope += sm.x * float2(.6, .8) + sm.y * float2(.958, -.287) + sm.z * float2(-.21, .978)
                        + sm2.x * float2(-.83, .557) + sm2.y * float2(.29, .957) + sm2.z * float2(.995, .1);
                 float3 N = normalize(float3(-slope.x, 1, -slope.y));
@@ -250,6 +250,7 @@ Shader "Braxhorn/ChampionsMorze"
                 bed *= (sun * ndl + amb) * (1 + caus * 1.6);
                 float3 sc = lerp(_Plytka.rgb, _Srednia.rgb, smoothstep(.6, 3, depth));
                 sc = lerp(sc, _Gleboka.rgb, smoothstep(3, 16, depth)) * (sun * ndl + amb) * .87;
+                sc = lerp(sc, dot(sc, float3(.3, .5, .2)) * float3(.80, .98, 1.0), _BraxMorze.y * .6);
                 float3 T = exp(-depth * _Pochlanianie.rgb);
                 float murk = 1 - exp(-depth * _Metnosc);
                 float3 water = lerp(bed * T, sc, murk);
@@ -278,6 +279,14 @@ Shader "Braxhorn/ChampionsMorze"
                 float lipW = .010 + .022 * n51.g;
                 float front = (1 - smoothstep(0, lipW, depth)) * smoothstep(.15, .5, runPx) * smoothstep(.05, .45, lace * .7 + blob * .6);
                 foam = saturate(foam + edgeLace + thin * smoothstep(.15, .6, lace * .8 + blob * .5) * .85 + front * .9) * (1 - smoothstep(120, 260, dist));
+                // białe grzywy na otwartym morzu: rwane, wydłużone w poprzek wiatru, płyną z wiatrem; przy ciszy nie ma żadnej
+                if (_BraxMorze.x > .45)
+                {
+                    float2 k = _BraxWiatr.zw, bk = float2(-k.y, k.x); float2 q = float2(dot(w, k) - _BraxWiatrT.y * .42, dot(w, bk)); float mo = saturate((_BraxMorze.x - .45) * 1.3);
+                    float ga = tex2D(_Szum, q / float2(31, 74)).g * .62 + tex2D(_Szum, q / float2(11, 23) + .31).g * .38, gb = tex2D(_Szum, q / float2(4.3, 7.1) + .7).r, gp = tex2D(_Szum, w / 210 + _Time.y * .004).g;
+                    float prog = lerp(.70, .55, mo) - (gp - .5) * .10, gr = smoothstep(prog, prog + .07, ga) * smoothstep(.12, .5, gb + (ga - prog) * 2.2); float sl = smoothstep(prog - .07, prog + .02, ga) * smoothstep(.45, .8, gb) * .35;
+                    foam = max(foam, saturate(gr + sl) * mo * smoothstep(1100, 300, dist) * smoothstep(20, 60, d));
+                }
                 float3 foamC = float3(.96, .97, .95) * (sun * (.6 + .4 * ndl) + amb * .8);
                 col = lerp(col, foamC, foam);
                 half4 result = half4(col, 1);

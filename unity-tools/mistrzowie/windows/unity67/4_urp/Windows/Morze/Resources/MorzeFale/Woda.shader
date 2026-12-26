@@ -5,7 +5,7 @@ Shader "Hidden/Braxhorn/MorzeFale"
     #include "UnityCG.cginc"
     #include "Lighting.cginc"
     Texture2D<float4> tS, tM, tD, tN; Texture2D<float2> tF; Texture2D<float> tB, tP, tK; Texture2DArray<float4> tZ; SamplerState sampler_trilinear_repeat, sampler_linear_clamp;
-    float4 _BraxOtoczenie, _FRect, _FKam, _BrzegRect; float _FPoziom, _FPx, T, WG; sampler2D _Brzeg, _SkyPanorama; float _SkyRotation, _SkyExposure;
+    float4 _BraxMorze, _BraxOtoczenie, _FRect, _FKam, _BrzegRect; float _FPoziom, _FPx, T, WG, _FSuw; sampler2D _Brzeg, _SkyPanorama; float _SkyRotation, _SkyExposure;
     #define MM127_ODBICIE
     #include "Assets/Mistrzowie/MM127Doba.cginc"
     static const float KJ = 1.2944444; static const float2 _FL = _FRect.zw / KJ, _FN = round(_FL / .125);
@@ -13,7 +13,8 @@ Shader "Hidden/Braxhorn/MorzeFale"
     float2 SL(Texture2D<float2> t, float2 uv, float l) { return t.SampleLevel(sampler_linear_clamp, uv, l); }
     float2 SL(Texture2D<float> t, float2 uv, float l) { return t.SampleLevel(sampler_trilinear_repeat, uv, l).xx; }
     float4 ZL(int k, float2 uv, float l) { return tZ.SampleLevel(sampler_trilinear_repeat, float3(uv, k), l); }
-    float2 uvS(float2 p) { return saturate(p / _FL); }
+    // p = metry wzdłuż plaży liczone od stałego punktu; _FSuw = o ile przesunęło się okno liczenia fal, które idzie za graczem
+    float2 uvS(float2 p) { return saturate(float2(p.x - _FSuw, p.y) / _FL); }
 float4 bs(Texture2D<float4> t,float2 r,float2 uv){float2 s=r,p=uv*s-.5,f=frac(p);p-=f;float2 f2=f*f,f3=f2*f;
  float2 w0=(1.0-3.0*f+3.0*f2-f3)/6.0,w1=(4.0-6.0*f2+3.0*f3)/6.0,w3=f3/6.0,w2=1.0-w0-w1-w3,g0=w0+w1,g1=w2+w3,a=p-.5+w1/g0,b=p+1.5+w3/g1;a/=s;b/=s;
  return (SL(t,a,0.0)*g0.x+SL(t,float2(b.x,a.y),0.0)*g1.x)*g0.y+(SL(t,float2(a.x,b.y),0.0)*g0.x+SL(t,b,0.0)*g1.x)*g1.y;}
@@ -25,9 +26,9 @@ float4 bs(Texture2D<float4> t,float2 r,float2 uv){float2 s=r,p=uv*s-.5,f=frac(p)
     float bedS(float2 p) { return bed(p); }
     float2 pianaS(float2 p) { return bs2(p); }
 // zmarszczki: wysokosc, dwa nachylenia, wariancja nachylen
-float4 zm(float2 p,float gl,float lod){float a=smoothstep(.02,1.1,gl);a=.10+.90*a;a*=smoothstep(0.0,.10,gl);
+float4 zm(float2 p,float gl,float lod){float a=smoothstep(.02,1.1,gl);a=.10+.90*a;a*=smoothstep(0.0,.10,gl);float wz=lerp(.50,2.05,saturate(_BraxMorze.x));a*=wz;
  float4 z1=ZL(0,p/27.0,max(lod-log2(27.0/512.0),0.0)),z2=ZL(1,p.yx*float2(-1.0,1.0)/7.3+.3,max(lod-log2(7.3/512.0),0.0)),z3=ZL(2,p/1.9+.1,max(lod-log2(1.9/512.0),0.0));
- float a2=a*.85,a3=.20+.45*a;a3*=smoothstep(0.0,.05,gl);float2 s2=float2(z2.z,-z2.y);
+ float a2=a*.85,a3=(.20+.45*a)*lerp(.8,1.35,saturate(_BraxMorze.x));a3*=smoothstep(0.0,.05,gl);float2 s2=float2(z2.z,-z2.y);
  return float4(z1.x*a+z2.x*a2,z1.yz*a+s2*a2+z3.yz*a3,(z1.w-dot(z1.yz,z1.yz))*a*a+(z2.w-dot(z2.yz,z2.yz))*a2*a2+(z3.w-dot(z3.yz,z3.yz))*a3*a3);}
 float4 off(float2 p){return SL(tD,uvS(p),0.0);}
 float2 wal(float2 p){float4 m=bs(tM,_FN,uvS(p));float s=smoothstep(.15,1.05,m.w);
@@ -71,14 +72,14 @@ float smuga(float2 p,float4 d,float F,float lod,float sz,float2 ob){ // pokrycie
             {
                 v2f o; float s, c; sincos(a.x, s, c); float2 wx = _FKam.xz + a.y * KJ * float2(s, c), p = float2(wx.x - _FRect.x, _FRect.y - wx.y) / KJ; float2 q = clamp(p, 0, _FL);
                 // wierzchołki spoza pasa zwijają się na jego krawędź
-                wx = float2(_FRect.x + q.x * KJ, _FRect.y - q.y * KJ); p = q; float e = poziom(p), b = bed(p), gl = max(e - b, 0), lod = log2(max(.05, a.y * .0025)), y = e; float rant = smoothstep(0, 5, min(min(p.x, _FL.x - p.x), _FL.y - p.y));
+                wx = float2(_FRect.x + q.x * KJ, _FRect.y - q.y * KJ); p = q; p.x += _FSuw; float e = poziom(p), b = bed(p), gl = max(e - b, 0), lod = log2(max(.05, a.y * .0025)), y = e; float rant = smoothstep(0, 5, min(min(q.x, _FL.x - q.x), _FL.y - q.y));
                 if (gl > .004) { y += zm(p, gl, lod).x; float2 wb = wal(p); wb.y = wal(p + szarp(p, e)).y; float B = wb.y; if (B > .03) { float w = wb.x; y += max(w - e, 0); y += kleby(p, off(p), B, lod, w) * smoothstep(.02, 1.1, gl) * .85; } }
                 else y = b + .012;
                 y *= lerp(1, rant, step(b, 0)); o.P = float4(p.x, y, p.y, gl); o.w = float3(wx.x, _FPoziom + y * KJ, wx.y); o.pos = mul(UNITY_MATRIX_VP, float4(o.w, 1)); UNITY_TRANSFER_FOG(o, o.pos); return o;
             }
             float4 frag(v2f IN) : SV_Target
             {
-                float2 p = IN.P.xz; if (p.x <= .02 || p.y <= .02 || p.x >= _FL.x - .02 || p.y >= _FL.y - .02) discard; float3 P = IN.P.xyz; float Gl = IN.P.w, Px = _FPx; float3 Cam = float3((_FKam.x - _FRect.x) / KJ, (_FKam.y - _FPoziom) / KJ, (_FRect.y - _FKam.z) / KJ), E = Cam - P; float s = length(E); float3 V = E / s; float st = s * Px, lod = log2(max(st, 1e-4)), grz = max(V.y, .03);
+                float2 p = IN.P.xz; float lx = p.x - _FSuw; if (lx <= .02 || p.y <= .02 || lx >= _FL.x - .02 || p.y >= _FL.y - .02) discard; float3 P = IN.P.xyz; float Gl = IN.P.w, Px = _FPx; float3 Cam = float3((_FKam.x - _FRect.x) / KJ + _FSuw, (_FKam.y - _FPoziom) / KJ, (_FRect.y - _FKam.z) / KJ), E = Cam - P; float s = length(E); float3 V = E / s; float st = s * Px, lod = log2(max(st, 1e-4)), grz = max(V.y, .03);
                 float3 L = _MM127Slonce.w > .5 ? _MM127Slonce.xyz : normalize(_WorldSpaceLightPos0.xyz); L.z = -L.z; L.y = max(L.y, .05); L = normalize(L); float3 SL_ = _LightColor0.rgb * 2.75, AMB = max(_BraxOtoczenie.rgb, 0) * 1.55; float db = Brzeg(IN.w.xz) / KJ, c = 0;
  float lodn=log2(max(st/sqrt(grz),1e-4)); // slad piksela na wodzie, usredniony
  float e=max(.05,st*.7),gl=Gl;float bb=bed(p);
@@ -101,7 +102,7 @@ float smuga(float2 p,float4 d,float F,float lod,float sz,float2 ob){ // pokrycie
   // --- swiatlo w wodzie: marsz po promieniu zalamanym ---
   float3 R=refract(-V,Ng,.752);if(dot(R,R)<.1)R=normalize(-V-float3(0.0,.4,0.0));float3 Ls=refract(-L,float3(0.0,1.0,0.0),.752);Ls=-Ls;
   float brud=clamp(f.y*.9+f.x*.10,0.0,1.0);float plyt=smoothstep(9.0,0.0,db);
-  float3 sa=float3(.30,.050,.095),ss=float3(.190,.290,.205)+smoothstep(14.0,3.0,db)*float3(.10,.17,.09)+brud*float3(.55,.66,.62)+plyt*float3(.045,.05,.03);ss*=lerp(((float3)(1.0)),float3(.45,.42,.62),smoothstep(26.0,75.0,db));float3 stt=sa+ss;
+  float3 sa=float3(.30,.050,.095),ss=float3(.190,.290,.205)+smoothstep(14.0,3.0,db)*float3(.10,.17,.09)+brud*float3(.55,.66,.62)+plyt*float3(.045,.05,.03);ss*=lerp(((float3)(1.0)),float3(.45,.42,.62),smoothstep(26.0,75.0,db));float bz=_BraxMorze.y;ss=lerp(ss,float3(.25,.31,.28),bz*.75);sa=lerp(sa,float3(.33,.17,.18),bz*.75);float3 stt=sa+ss; // pod chmurami woda szarzeje, bez neonowego turkusu
   float3 Lw=((float3)(0.0)),Tr=((float3)(1.0));float t=0.0,tk=min(gl/max(-R.y,.12)*1.6+1.0,14.0);bool kon=false;float dt=tk/12.0;
   float3 q0=float3(P.x,h0,P.z);
   [loop]for(int i=0;i<12;i++){float u=(float(i)+.5)*dt;float3 q=q0+R*u;float hh=s<24.0?wal(q.xz).x:poziomS(q.xz),b2=s<24.0?bed(q.xz):bedS(q.xz);
@@ -118,6 +119,7 @@ float smuga(float2 p,float4 d,float F,float lod,float sz,float2 ob){ // pokrycie
    float3 J=SL_*exp(-(sa+ss*.35)*gs)*.150+AMB*exp(-(sa+ss*.3)*max(hh-q.y,0.0)*1.2)*.225;
    float3 dT=exp(-stt*dt);Lw+=Tr*ss/stt*(1.0-dT)*J*2.1;Tr*=dT;}
   if(!kon)Lw+=Tr*float3(.018,.105,.115)*(SL_.g*.55+.4);
+  Lw=lerp(Lw,dot(Lw,float3(.3,.5,.2))*float3(.84,1.0,.95),bz*.55);
   // --- odbicie nieba ---
   float Fr=.02+.98*pow(1.0-min(nvf,1.0),5.0);Fr*=lerp(1.0,.80,smoothstep(.02,.12,szor));float3 r=reflect(-V,N);float up=r.y,dolem=smoothstep(.06,-.40,up),am=.05+szor*.7;r.y=.5*(up+sqrt(up*up+am*am))+szor*1.1;
   float3 od=niebo(r,clamp(1.5+szor*18.0,1.5,6.0));od=lerp(od,Lw*.9,dolem);
@@ -152,8 +154,9 @@ float smuga(float2 p,float4 d,float F,float lod,float sz,float2 ob){ // pokrycie
 
                 float alfa = max(smoothstep(.003, .055, gl), saturate(c));
                 float4 wy = woda > 0 ? float4(col * .68, alfa) : float4(cP * .10 + niebo(reflect(-V, Nb), 3) * .18, mok * .42); if (wy.a < .004) discard;
-                float rantA = smoothstep(.02, 2.5, min(min(p.x, _FL.x - p.x), _FL.y - p.y)); wy.a *= woda > 0 && bb < -.3 ? 1 : rantA;
-                UNITY_APPLY_FOG(IN.fogCoord, wy); return wy;
+                float rantA = smoothstep(.02, 2.5, min(min(lx, _FL.x - lx), _FL.y - p.y)); wy.a *= woda > 0 && bb < -.3 ? 1 : rantA;
+                { float2 sz = SL(tN, p / 6.3, 0).xy, s2 = SL(tN, p / 1.7, 0).xy; wy.a *= smoothstep(.2, 2.6, p.y - 1.2 + sz.x * 1.6 + s2.y * .5); }      // przy lądzie mokry piasek kończy się nierówno, nigdy linią prostą (właściciel 26.12, 04:24)
+                if (wy.a < .004) discard; UNITY_APPLY_FOG(IN.fogCoord, wy); return wy;
             }
             ENDCG
         }

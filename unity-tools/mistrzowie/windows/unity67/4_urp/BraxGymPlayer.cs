@@ -296,6 +296,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     }
     private void Update()
     {
+        if(Time.time<ProbaDo&&!paused&&!Martwy)move=Proba;
         if(!ready||paused||(cityWorld&&cityWorld.loading))return;
         float dt=Mathf.Min(Time.deltaTime,.12f);
         simulationTime+=dt;

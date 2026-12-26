@@ -144,7 +144,7 @@ public sealed class BraxInterfejs : MonoBehaviour
     const float LotDlugosc = 4.7f, LotRozpad = 2.15f; const int PylX = 960, PylY = 540; float lot, ped, rozpad = -1f, lotT = -1f; bool pomin;
     void Lot(float dt)
     {
-        if (lotT < 0f) return; lotT += pomin ? dt * 3f : dt; float x = Mathf.Max(0f, Mathf.Min(lotT, 2.6f) - .35f) / 3.6f, v = 2.3f * Mathf.Pow(x, 1.3f);
+        if (lotT < 0f) return; krokLotu = Mathf.Lerp(krokLotu, Mathf.Min(dt, .05f), .25f); lotT += pomin ? krokLotu * 3f : krokLotu; float x = Mathf.Max(0f, Mathf.Min(lotT, 2.6f) - .35f) / 3.6f, v = 2.3f * Mathf.Pow(x, 1.3f);
         lot = Mathf.Pow(x, 2.3f) + Mathf.Max(0f, lotT - 2.6f) * v / 3.6f; ped = Mathf.Min(1.15f, Mathf.Pow(v / 1.75f, 1.35f)); rozpad = lotT - LotRozpad;
     }
     bool Finisz(float dt)
@@ -219,6 +219,7 @@ public sealed class BraxInterfejs : MonoBehaviour
 
     // ---------------- wczytywanie: prawdziwy postęp ----------------
     const float CzescMiasta = .6f, CzescOkolicy = .3f; float miastoOd = -1f, okolicaOd = -1f; int wskaz = -1; float wskazDo;
+    int rownych; float gotoweOd = -1f, srednia = .033f, krokLotu = .033f;
     void Miasto(float dt)
     {
         if (finiszT >= 0f) { if (Finisz(dt)) Koniec(); return; }
@@ -235,7 +236,9 @@ public sealed class BraxInterfejs : MonoBehaviour
                 if (okolicaOd < 0f) { okolicaOd = Time.unscaledTime; Application.backgroundLoadingPriority = ThreadPriority.High; }
                 float t = Time.unscaledTime - okolicaOd; bool spokoj = BraxChampionsObszary.Spokoj && BraxChampionsObszary.Laduje == 0;
                 cel = spokoj ? 1f : Mathf.Max(cel, CzescMiasta + CzescOkolicy + (1f - CzescMiasta - CzescOkolicy) * .9f * (1f - Mathf.Exp(-t / 12f)));
-                if (spokoj && pokazany > .995f && t > 1.2f || t > 60f) { Finisz(dt); return; }
+                // wlot w miasto rusza dopiero, gdy komputer przestał się dławić: 14 równych klatek z rzędu, najwyżej 5 s czekania (właściciel 26.12, 04:10: „to ma być, tylko płynniejsze”)
+                bool gotowe = spokoj && pokazany > .995f && t > 1.2f; if (!gotowe) { rownych = 0; gotoweOd = -1f; } else { if (gotoweOd < 0f) { gotoweOd = Time.unscaledTime; GC.Collect(); } float k = Time.unscaledDeltaTime; rownych = k < .060f && Mathf.Abs(k - srednia) < .014f ? rownych + 1 : 0; srednia = Mathf.Lerp(srednia, k, .3f); }
+                if (gotowe && (rownych >= 14 || Time.unscaledTime - gotoweOd > 5f) || t > 60f) { Finisz(dt); return; }
             }
             // miasto bez dzielnic (scena próbna) albo coś utknęło: nie trzymaj gracza na ekranie wczytywania
             float od = Time.unscaledTime - miastoOd; if (od > 240f || od > 3f && BraxChampionsObszary.Razem == 0) { Koniec(); return; }

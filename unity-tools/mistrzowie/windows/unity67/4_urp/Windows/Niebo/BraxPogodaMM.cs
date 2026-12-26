@@ -9,14 +9,14 @@ using UnityEngine.Rendering;
 public sealed class BraxPogodaMM : MonoBehaviour
 {
     public const bool NaProbe = true;
-    public enum Stan { Slonce, Chmury, Mzawka, Ulewa, Wichura, Burza, Schnie }
+    public enum Stan { Slonce, Chmury, Mzawka, Ulewa, Wichura, Burza, Huragan, Schnie }
     /// <summary>co przychodzi po chmurach, w procentach (do ustawienia z właścicielem): przejdzie bokiem, mżawka, ulewa, wichura, burza</summary>
-    static readonly (Stan s, int ile)[] Czestosc = { (Stan.Slonce, 15), (Stan.Mzawka, 50), (Stan.Ulewa, 17), (Stan.Wichura, 9), (Stan.Burza, 9) };
+    static readonly (Stan s, int ile)[] Czestosc = { (Stan.Slonce, 15), (Stan.Mzawka, 50), (Stan.Ulewa, 17), (Stan.Wichura, 8), (Stan.Burza, 8), (Stan.Huragan, 2) };
     Stan PoChmurach() { int x = los.Next(100); foreach (var c in Czestosc) if ((x -= c.ile) < 0) return c.s; return Stan.Mzawka; }
     Stan Nastepny() => Teraz switch
     {
         Stan.Slonce => Stan.Chmury, Stan.Chmury => PoChmurach(), Stan.Mzawka => los.Next(100) < 15 ? Stan.Ulewa : Stan.Schnie,
-        Stan.Ulewa => los.Next(100) < 25 ? Stan.Burza : Stan.Schnie, Stan.Wichura => los.Next(100) < 25 ? Stan.Burza : Stan.Slonce, Stan.Burza => Stan.Schnie, _ => Stan.Slonce,
+        Stan.Ulewa => los.Next(100) < 25 ? Stan.Burza : Stan.Schnie, Stan.Wichura => los.Next(100) < 25 ? Stan.Burza : Stan.Slonce, Stan.Burza => los.Next(100) < 8 ? Stan.Huragan : Stan.Schnie, Stan.Huragan => Stan.Burza, _ => Stan.Slonce,
     };
     public static Stan Teraz { get; private set; }
     public static float Zachmurzenie { get; private set; } public static float Deszcz { get; private set; } public static float Wiatr { get; private set; } public static float Mokro { get; private set; } public static float Blysk { get; private set; }
@@ -83,24 +83,24 @@ public sealed class BraxPogodaMM : MonoBehaviour
         Teraz = s; float x = (float)los.NextDouble();
         koniec = NaProbe ? s switch { Stan.Slonce => 240f + 90f * x, Stan.Chmury => 45f, Stan.Schnie => 60f, _ => 90f + 50f * x }
             : s switch { Stan.Slonce => 2400f + 3600f * x, Stan.Chmury => 180f, Stan.Mzawka => 240f + 360f * x, Stan.Schnie => 180f, _ => 200f + 240f * x };
-        if (s == Stan.Chmury) kat += 40f * (x - .5f); if (s == Stan.Burza) nastBlysk = 4f + 6f * x; Debug.Log("BRAX_POGODA " + s + " na " + koniec.ToString("0") + " s");
+        if (s == Stan.Chmury) kat += 40f * (x - .5f); if (s == Stan.Burza || s == Stan.Huragan) nastBlysk = 4f + 6f * x; Debug.Log("BRAX_POGODA " + s + " na " + koniec.ToString("0") + " s");
     }
     void Update()
     {
         if (!BraxUstawieniaPC.Pogoda && Teraz != Stan.Slonce) Wejdz(Stan.Slonce);
-        if (Input.GetKeyDown(KeyCode.F7)) Wejdz((Stan)(((int)Teraz + 1) % 7));
+        if (Input.GetKeyDown(KeyCode.F7)) Wejdz((Stan)(((int)Teraz + 1) % 8));
         if (Input.GetKeyDown(KeyCode.F9)) { float z = BraxChampionsNiebo.Zegar; float[] pory = { 300f, 1800f, 3380f, 3680f, 4200f }; float b = pory[0]; foreach (var p in pory) if (p > z + 5f) { b = p; break; } BraxChampionsNiebo.UstawZegar = b; }
         var g = BraxChampionsGry.Gracz; float dt = g && g.Wstrzymany ? 0f : Time.deltaTime;
         koniec -= dt; if (koniec <= 0f) Wejdz(Nastepny());
-        float cz = Teraz switch { Stan.Slonce => .12f, Stan.Chmury => .72f, Stan.Mzawka => .84f, Stan.Ulewa => .97f, Stan.Wichura => .78f, Stan.Burza => 1f, _ => .42f },
-            cd = Teraz switch { Stan.Mzawka => .26f, Stan.Ulewa => 1f, Stan.Burza => .9f, _ => 0f }, cw = Teraz switch { Stan.Slonce => .18f, Stan.Chmury => .40f, Stan.Mzawka => .28f, Stan.Ulewa => .52f, Stan.Wichura => .95f, Stan.Burza => .9f, _ => .3f };
+        float cz = Teraz switch { Stan.Slonce => .12f, Stan.Chmury => .72f, Stan.Mzawka => .84f, Stan.Ulewa => .97f, Stan.Wichura => .78f, Stan.Burza => 1f, Stan.Huragan => 1f, _ => .42f },
+            cd = Teraz switch { Stan.Mzawka => .26f, Stan.Ulewa => 1f, Stan.Burza => .9f, Stan.Huragan => 1f, _ => 0f }, cw = Teraz switch { Stan.Slonce => .18f, Stan.Chmury => .40f, Stan.Mzawka => .28f, Stan.Ulewa => .52f, Stan.Wichura => .95f, Stan.Burza => .9f, Stan.Huragan => 1.35f, _ => .3f };
         Zachmurzenie = Mathf.MoveTowards(Zachmurzenie, cz, dt / 32f); Deszcz = Mathf.MoveTowards(Deszcz, Zachmurzenie > .7f ? cd : 0f, dt / 14f); Mokro = Mathf.MoveTowards(Mokro, Deszcz > .05f ? 1f : 0f, dt / (Deszcz > .05f ? 28f : 110f));
-        float poryw = Teraz == Stan.Burza || Teraz == Stan.Wichura ? .25f * Mathf.Sin(Time.time * .7f) * Mathf.Sin(Time.time * .23f + 1f) + .12f * Mathf.Sin(Time.time * 1.9f) : 0f; Wiatr = Mathf.MoveTowards(Wiatr, Mathf.Clamp01(cw + poryw), dt * .25f);
-        var kier = new Vector2(Mathf.Sin(kat * Mathf.Deg2Rad), Mathf.Cos(kat * Mathf.Deg2Rad)); chmury += kier * dt * Mathf.Lerp(6f, 34f, Wiatr); Burzowo = Mathf.MoveTowards(Burzowo, Teraz == Stan.Burza ? 1f : 0f, dt / 20f);
+        float poryw = Teraz == Stan.Burza || Teraz == Stan.Wichura || Teraz == Stan.Huragan ? .25f * Mathf.Sin(Time.time * .7f) * Mathf.Sin(Time.time * .23f + 1f) + .12f * Mathf.Sin(Time.time * 1.9f) : 0f; Wiatr = Mathf.MoveTowards(Wiatr, Mathf.Clamp(cw + poryw, 0f, 1.6f), dt * .25f);
+        var kier = new Vector2(Mathf.Sin(kat * Mathf.Deg2Rad), Mathf.Cos(kat * Mathf.Deg2Rad)); chmury += kier * dt * Mathf.Lerp(6f, 34f, Wiatr); Burzowo = Mathf.MoveTowards(Burzowo, Teraz == Stan.Burza || Teraz == Stan.Huragan ? 1f : 0f, dt / 20f);
         // sumowane w czasie, nigdy „czas × siła”: dzięki temu podmuch zmienia tempo, a nie przestawia liści i kropel w inne miejsce (stąd było szarpanie drzew, 26.12, 03:21)
-        czasWiatru += dt * (.6f + 1.0f * Wiatr); droga += dt * Mathf.Lerp(2f, 13f, Wiatr); dryf += kier * (dt * Mathf.Lerp(.3f, 6.5f, Wiatr * Wiatr)); if (czasWiatru > 7200f) czasWiatru -= 7200f;
+        czasWiatru += dt * (.6f + 1.0f * Wiatr); droga += dt * Mathf.LerpUnclamped(2f, 13f, Wiatr); dryf += kier * (dt * Mathf.LerpUnclamped(.3f, 6.5f, Wiatr * Wiatr)); if (czasWiatru > 7200f) czasWiatru -= 7200f;
         // błyskawica: dwa–trzy szybkie mignięcia, grzmot przychodzi po czasie zależnym od odległości
-        if (Teraz == Stan.Burza && (nastBlysk -= dt) <= 0f) { grzmotMoc = piorun.Uderz(Camera.main, false); blyskT = Time.time; nastBlysk = 5f + 11f * (float)los.NextDouble(); grzmotZa = piorun.Odleglosc / 340f; }
+        if ((Teraz == Stan.Burza || Teraz == Stan.Huragan) && (nastBlysk -= dt) <= 0f) { grzmotMoc = piorun.Uderz(Camera.main, false); blyskT = Time.time; nastBlysk = 5f + 11f * (float)los.NextDouble(); grzmotZa = piorun.Odleglosc / 340f; }
         // cztery uderzenia tym samym kanałem, razem prawie sekunda: tak mruga prawdziwy piorun i oko zdąży go zobaczyć
         float bt = Time.time - blyskT; Blysk = Time.time < trzymaj ? grzmotMoc : bt < 1.3f ? Mathf.Max(Mathf.Exp(-bt * 9f), Mathf.Max(bt > .16f ? .8f * Mathf.Exp(-(bt - .16f) * 8f) : 0f, Mathf.Max(bt > .34f ? 1f * Mathf.Exp(-(bt - .34f) * 7f) : 0f, bt > .62f ? .6f * Mathf.Exp(-(bt - .62f) * 5f) : 0f))) * grzmotMoc : 0f;
         if (grzmotZa > 0f && (grzmotZa -= dt) <= 0f) Zagrzmij();
@@ -117,18 +117,20 @@ public sealed class BraxPogodaMM : MonoBehaviour
     }
     static void Glos(AudioSource a, float v) { v = Mathf.Clamp01(v); a.volume = Mathf.MoveTowards(a.volume, v, Time.unscaledDeltaTime * .8f); if (a.volume > .003f && !a.isPlaying) a.Play(); else if (a.volume <= .003f && a.isPlaying) a.Pause(); }
 
+    static float Zmierz(int x, int z, float gora) => Physics.Raycast(new Vector3((x + .5f) * DachKrok, gora, (z + .5f) * DachKrok), Vector3.down, out var h, 140f, ~(1 << 2), QueryTriggerInteraction.Ignore) ? h.point.y : -1e4f;
     void Rysuj(Mesh m, Material mat, Camera k) { mat.SetFloat("_Udzial", Deszcz); Graphics.DrawMesh(m, Matrix4x4.identity, mat, 0, k, 0, null, ShadowCastingMode.Off, false); }
     void LateUpdate()
     {
         var k = Camera.main; if (!k) return; piorun.Rysuj(k, Blysk); var c = k.transform.position; if (Deszcz <= .001f && Mokro <= .001f) { PodDachem = false; Shader.SetGlobalVector(IdDP, Vector4.zero); return; }
         // siatka dachów: promień z góry na każdą kratkę 0,75 m wokół kamery, 220 na klatkę, zapis „z zawijaniem”
         int cx = Mathf.FloorToInt(c.x / DachKrok), cz = Mathf.FloorToInt(c.z / DachKrok), pol = DachBok / 2; float gora = c.y + 70f; int zrobione = 0;
-        for (int prob = 0; prob < wys.Length && zrobione < 220; prob++)
+        // najpierw kratki, na które gracz dopiero wszedł (stare wysokości z drugiej strony siatki robiły jasne plamy przy bieganiu: właściciel 26.12, 04:22), potem kilka odświeżanych po kolei
+        for (int i = 0; i < wys.Length; i++)
         {
-            int i = kursor; kursor = (kursor + 1) % wys.Length; int ix = i % DachBok, iz = i / DachBok, x = cx - pol + (((ix - (cx - pol)) % DachBok) + DachBok) % DachBok, z = cz - pol + (((iz - (cz - pol)) % DachBok) + DachBok) % DachBok; var kto = new Vector2Int(x, z);
-            if (czyja[i] == kto && prob > 1200) continue; czyja[i] = kto; zrobione++;
-            wys[i] = Physics.Raycast(new Vector3((x + .5f) * DachKrok, gora, (z + .5f) * DachKrok), Vector3.down, out var h, 140f, ~(1 << 2), QueryTriggerInteraction.Ignore) ? h.point.y : -1e4f;
+            int ix = i % DachBok, iz = i / DachBok, x = cx - pol + (((ix - (cx - pol)) % DachBok) + DachBok) % DachBok, z = cz - pol + (((iz - (cz - pol)) % DachBok) + DachBok) % DachBok; var kto = new Vector2Int(x, z); if (czyja[i] == kto) continue;
+            if (zrobione++ < 700) { czyja[i] = kto; wys[i] = Zmierz(x, z, gora); } else wys[i] = -1e4f;
         }
+        for (int q = 0; q < 60; q++) { int i = kursor; kursor = (kursor + 1) % wys.Length; if (czyja[i].x != int.MinValue) wys[i] = Zmierz(czyja[i].x, czyja[i].y, gora); }
         dach.SetPixelData(wys, 0); dach.Apply(false); Shader.SetGlobalTexture(IdD, dach); Shader.SetGlobalVector(IdDP, new Vector4(c.x, c.z, 1f / DachKrok, DachBok));
         int mx = ((cx % DachBok) + DachBok) % DachBok, mz = ((cz % DachBok) + DachBok) % DachBok; PodDachem = wys[mz * DachBok + mx] > c.y + .3f;
         dal = Mathf.MoveTowards(dal, PodDachem ? 0f : 1f, Time.unscaledDeltaTime * 1.5f); if (Deszcz <= .01f || !mKrople) return; mZaslona.SetFloat("_Dal", dal);
