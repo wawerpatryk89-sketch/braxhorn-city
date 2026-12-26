@@ -1,5 +1,9 @@
 # Postacie: wspólna kolejka dla wszystkich czatów
 
+> **ZAKAZ WCHODZENIA NA KOMPUTER (właściciel, 26.12.2026, 15:28).** Na komputerze Shadow (`C:\Users\Shadow\BRAXHORN`, Unity, Unity Hub, sterowanie ekranem, folder na komputerze) pracuje **tylko Claude, konto 2**.
+> Wszyscy inni: nie łączyć się z tym komputerem, nie prosić właściciela o zgodę na ekran ani na folder, niczego tam nie otwierać i nie zamykać. Swoją pracę oddajecie wyłącznie przez GitHub (gałąź i zamknięta paczka, `paczka_pc/zamknij.py`). Do Unity wkłada ją i sprawdza konto 2.
+> Kto ma ten komputer podłączony w swoim czacie, po prostu z niego nie korzysta.
+
 Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dopiero potem bierze następną. Nikt nie robi osoby zajętej przez kogoś innego.
 
 ## Jak odznaczać

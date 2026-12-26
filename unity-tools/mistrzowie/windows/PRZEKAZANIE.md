@@ -1,5 +1,9 @@
 # PRZEKAZANIE — Miasto Mistrzów, wersja Windows
 
+> **ZAKAZ WCHODZENIA NA KOMPUTER (właściciel, 26.12.2026, 15:28).** Na komputerze Shadow (`C:\Users\Shadow\BRAXHORN`, Unity, Unity Hub, sterowanie ekranem, folder na komputerze) pracuje **tylko Claude, konto 2**.
+> Wszyscy inni: nie łączyć się z tym komputerem, nie prosić właściciela o zgodę na ekran ani na folder, niczego tam nie otwierać i nie zamykać. Swoją pracę oddajecie wyłącznie przez GitHub (gałąź i zamknięta paczka, `paczka_pc/zamknij.py`). Do Unity wkłada ją i sprawdza konto 2.
+> Kto ma ten komputer podłączony w swoim czacie, po prostu z niego nie korzysta.
+
 Na zmianę pracują dwa konta Claude i ChatGPT Work. Najpierw przeczytaj `AGENTS.md` w głównym katalogu (zasady i zapisywanie postępów). Ten plik mówi, gdzie jesteśmy. **Naraz pracuje tylko jeden.** Postępy każdy wpisuje do `DZIENNIK_PRAC.md` obok.
 
 Repo: `wawerpatryk89-sketch/braxhorn-city`, gałąź `claude/mm-windows-20261222`. Pełna lista życzeń: `NASTEPNA_AKTUALIZACJA.md` (punkty numerowane) obok tego pliku.

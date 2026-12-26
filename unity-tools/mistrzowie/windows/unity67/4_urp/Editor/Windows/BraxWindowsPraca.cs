@@ -79,7 +79,7 @@ public static class BraxWindowsPraca
             var linie = t.Split('\n').Select(x => x.Trim()).Where(x => x != "").ToArray(); string nr = linie[0]; foreach (var l in linie.Skip(1)) Kolejka.Enqueue(nr + "|" + l);
         }
         catch (IOException) { }
-        finally { if (Kolejka.Count > 0 && EditorApplication.timeSinceStartup >= czekajDo) { var x = Kolejka.Dequeue(); string w; try { w = Wykonaj(x.Substring(x.IndexOf('|') + 1)); } catch (Exception e) { w = "BŁĄD " + e.Message; } File.AppendAllText(Path.Combine(Kat, "wynik.txt"), DateTime.Now.ToString("HH:mm:ss ") + x + " → " + w + "\n"); } }
+        finally { if (Kolejka.Count > 0 && EditorApplication.timeSinceStartup >= czekajDo) { var x = Kolejka.Dequeue(); string w; try { w = Wykonaj(x.Substring(x.IndexOf('|') + 1)); } catch (Exception e) { w = "BŁĄD " + e.Message + " @ " + string.Join(" < ", (e.StackTrace ?? "").Split('\n').Take(5).Select(l => l.Trim())); } File.AppendAllText(Path.Combine(Kat, "wynik.txt"), DateTime.Now.ToString("HH:mm:ss ") + x + " → " + w + "\n"); } }
     }
     // Zamknięta paczka od kolegi (wyspa, arena, postać) z GitHuba do BRAXHORN\\paczki\\<nazwa>. Tylko gałęzie tego repozytorium, tylko stałe skrypty z folderu „pobieranie”; klucz.xml zostaje na komputerze.
     // Otwartą paczkę przenosi z BRAXHORN\\paczki\\<nazwa> do Assets. Niczego nie nadpisuje: gdy taki plik już jest, zatrzymuje się przed zmianą.

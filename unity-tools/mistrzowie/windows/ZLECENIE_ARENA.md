@@ -1,5 +1,9 @@
 # Zlecenie: Champion Arena, wersja premium (Blender)
 
+> **ZAKAZ WCHODZENIA NA KOMPUTER (właściciel, 26.12.2026, 15:28).** Na komputerze Shadow (`C:\Users\Shadow\BRAXHORN`, Unity, Unity Hub, sterowanie ekranem, folder na komputerze) pracuje **tylko Claude, konto 2**.
+> Wszyscy inni: nie łączyć się z tym komputerem, nie prosić właściciela o zgodę na ekran ani na folder, niczego tam nie otwierać i nie zamykać. Swoją pracę oddajecie wyłącznie przez GitHub (gałąź i zamknięta paczka, `paczka_pc/zamknij.py`). Do Unity wkłada ją i sprawdza konto 2.
+> Kto ma ten komputer podłączony w swoim czacie, po prostu z niego nie korzysta.
+
 Wysłane wykonawcy przez właściciela 26.12.2026, ok. 03:21. Odbiór i wkładanie do gry: konto 2.
 
 **Zostaje:** czarno-złota fasada, łuk z czerwonym neonem, byk, napis CHAMPION ARENA, dwa banery, wejście na środku z czerwonym dywanem. Bryła 156 × 92 m, wysokość 35 m, front z wejściem 150 m. Wnętrza nie ruszać.
