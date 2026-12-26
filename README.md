@@ -1,10 +1,10 @@
 # Miasto Mistrzów: zwierzęta na wyspę
 
-**8 sztuk: małpa, słoń, tygrys, żyrafa, hiena, zebra, krokodyl, żółw morski.** Unity 6.7, URP, Windows. Dźwięki mają na razie krokodyl i żółw morski, reszta działa bez nich.
+**9 sztuk: małpa, słoń, tygrys, żyrafa, hiena, zebra, krokodyl, żółw morski, żółw olbrzymi.** Unity 6.7, URP, Windows. Dźwięki mają na razie krokodyl i oba żółwie, reszta działa bez nich.
 
 ## Jak wgrać
 1. W Package Manager dodaj `com.unity.cloud.gltfast`. Bez tego Unity nie otworzy plików GLB.
-2. Pobierz całość: https://github.com/wawerpatryk89-sketch/braxhorn-city/archive/refs/heads/miasto-zwierzeta.zip (około 360 MB), rozpakuj i skopiuj folder `Assets/Zwierzeta` do projektu.
+2. Pobierz całość: https://github.com/wawerpatryk89-sketch/braxhorn-city/archive/refs/heads/miasto-zwierzeta.zip (około 410 MB), rozpakuj i skopiuj folder `Assets/Zwierzeta` do projektu.
 3. Prefab zrobi się sam obok pliku GLB. Gdyby nie: menu **Zwierzeta > Zbuduj prefaby**.
 4. Przeciągnij prefab na wyspę tyle razy, ile trzeba. Teren musi mieć collider. Każda sztuka ma trochę inną wielkość i zaczyna w innym momencie.
 
@@ -23,11 +23,14 @@ Model GLB w metrach, przodem do osi Z, z materiałami PBR i teksturami 4096. Trz
 | Zebra | 1,2 | 8,5 |
 | Krokodyl | 0,65 | 2,8 |
 | Żółw morski | 0,14 | 0,36 |
+| Żółw olbrzymi | 0,14 | 0,3 |
 
 Krokodyl ma dodatkową animację `Plywa` (1,1 m/s, punkt zerowy na powierzchni wody) i naprawdę otwierany pysk.
 
 Żółw morski na plaży pełza, a w wodzie sam pływa (0,6 m/s, ucieka 1,6 m/s). Na prefabie zaznacz „W Wodzie” i wpisz „Poziom Wody”.
 
-Szczegóły są w `CZYTAJ.txt`, a pochodzenie modeli w `LICENCJE.txt` w folderze każdego zwierzęcia. Krokodyl i żółw są zrobione od zera. Przed sprzedażą gry trzeba sprawdzić plan Tripo i Meshy, na którym powstała pozostała szóstka.
+Żółw olbrzymi chowa się do skorupy, gdy gracz podejdzie na 2,4 m, i wychodzi, gdy gracz odejdzie na 4,5 m. Skrypt robi to sam.
+
+Szczegóły są w `CZYTAJ.txt`, a pochodzenie modeli w `LICENCJE.txt` w folderze każdego zwierzęcia. Krokodyl i oba żółwie są zrobione od zera. Przed sprzedażą gry trzeba sprawdzić plan Tripo i Meshy, na którym powstała pozostała szóstka.
 
 Ta gałąź jest osobna: ma tylko zwierzęta, bez kodu gry. Nie trzeba jej scalać. Z gita: `git fetch origin miasto-zwierzeta && git checkout FETCH_HEAD -- Assets/Zwierzeta`
