@@ -5,6 +5,8 @@ using System.Reflection;
 using UnityEditor;
 using UnityEngine;
 
+public sealed class BraxZaslona : EditorWindow { void OnGUI() => GUILayout.Label("Gra działa na całym ekranie. STOP albo menu MIASTO MISTRZÓW → „Gra na cały ekran” przywraca okno.", EditorStyles.wordWrappedLabel); }
+
 [InitializeOnLoad]
 public static class BraxEkran
 {
@@ -16,7 +18,9 @@ public static class BraxEkran
     [MenuItem(M, true)] static bool Stan() { Menu.SetChecked(M, Pelny); return true; }
 
     static EditorWindow Okno() { foreach (var o in Resources.FindObjectsOfTypeAll(Typ)) if (o.name == Nazwa) return (EditorWindow)o; return null; }
-    static void Zamknij() { var o = Okno(); if (o) o.Close(); }
+    static void Zamknij() { var o = Okno(); if (o) o.Close(); foreach (var z in Resources.FindObjectsOfTypeAll<BraxZaslona>()) z.Close(); }
+    // zwykłe okno gry w edytorze liczyłoby ten sam obraz drugi raz, więc na czas grania zakrywa je pusta karta
+    static void Zaslon() { if (Resources.FindObjectsOfTypeAll<BraxZaslona>().Length == 0) EditorWindow.GetWindow<BraxZaslona>("Gra na całym ekranie", false, Typ); }
     public static string Ustaw()
     {
         try
@@ -24,6 +28,7 @@ public static class BraxEkran
             if (!Application.isPlaying || !Pelny) { Zamknij(); return "okno zwykłe"; }
             var w = Okno(); if (!w)
             {
+                Zaslon();
                 w = (EditorWindow)ScriptableObject.CreateInstance(Typ); w.name = Nazwa; var tb = Typ.GetProperty("showToolbar", F); if (tb != null && tb.CanWrite) tb.SetValue(w, false); else { var pb = Typ.GetField("m_ShowToolbar", F); if (pb != null) pb.SetValue(w, false); }
                 w.ShowPopup();
             }

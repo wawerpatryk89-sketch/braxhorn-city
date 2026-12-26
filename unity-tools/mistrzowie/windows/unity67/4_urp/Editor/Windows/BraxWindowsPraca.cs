@@ -21,7 +21,7 @@ public static class BraxWindowsPraca
 
     static BraxWindowsPraca()
     {
-        ostatnie = SessionState.GetString("BraxPilotOstatnie", ""); EditorApplication.update -= Tick; EditorApplication.update += Tick; Application.logMessageReceivedThreaded -= Dziennik; Application.logMessageReceivedThreaded += Dziennik;
+        ostatnie = EditorPrefs.GetString("BraxPilotOstatnie", ""); EditorApplication.update -= Tick; EditorApplication.update += Tick; Application.logMessageReceivedThreaded -= Dziennik; Application.logMessageReceivedThreaded += Dziennik;
         EditorApplication.playModeStateChanged += s => Dopisz("TRYB " + s); foreach (var x in SessionState.GetString("BraxPilotKolejka", "").Split('\n')) if (x != "") Kolejka.Enqueue(x); SessionState.EraseString("BraxPilotKolejka"); AssemblyReloadEvents.beforeAssemblyReload += () => SessionState.SetString("BraxPilotKolejka", string.Join("\n", Kolejka)); EditorApplication.delayCall += () => { if (EditorSceneManager.playModeStartScene == null && File.Exists(Start)) EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Start); };
     }
 
@@ -75,7 +75,7 @@ public static class BraxWindowsPraca
         try
         {
             Directory.CreateDirectory(Kat); string dz = Path.Combine(Kat, "dziennik.txt"); lock (zamek) if (bufor.Count > 0) { if (File.Exists(dz) && new FileInfo(dz).Length > 4000000) File.Delete(dz); File.AppendAllLines(dz, bufor); bufor.Clear(); }
-            string p = Path.Combine(Kat, "polecenie.txt"); if (!File.Exists(p) || EditorApplication.isCompiling) return; string t = File.ReadAllText(p).Trim(); if (t == "" || t == ostatnie) return; ostatnie = t; SessionState.SetString("BraxPilotOstatnie", t);
+            string p = Path.Combine(Kat, "polecenie.txt"); if (!File.Exists(p) || EditorApplication.isCompiling) return; string t = File.ReadAllText(p).Trim(); if (t == "" || t == ostatnie) return; ostatnie = t; EditorPrefs.SetString("BraxPilotOstatnie", t);
             var linie = t.Split('\n').Select(x => x.Trim()).Where(x => x != "").ToArray(); string nr = linie[0]; foreach (var l in linie.Skip(1)) Kolejka.Enqueue(nr + "|" + l);
         }
         catch (IOException) { }
@@ -141,8 +141,11 @@ public static class BraxWindowsPraca
             case "aa": { var u = Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); u.antialiasing = (UnityEngine.Rendering.Universal.AntialiasingMode)(int)L(c[1]); return "wygładzanie " + u.antialiasing; }
             case "miejsca": Miejsca(); return "ok";
             case "wyspy": return BraxWyspy.Przenies(c.Length < 2 || c[1] != "proba");
+            case "popraw": return BraxPoprawki.Wykonaj();
+            case "restart": if (EditorApplication.isPlaying) return "najpierw stop"; EditorApplication.OpenProject(Path.GetDirectoryName(Application.dataPath)); return "Unity wstaje od nowa";
             case "zapisz": return BraxWyspy.Zapisz();
             case "przesun": return BraxWyspy.Przesun(string.Join(" ", c.Skip(4)), new Vector3(L(c[1]), L(c[2]), L(c[3])));
+            case "przesunz": return BraxWyspy.Przesun(string.Join(" ", c.Skip(5)), new Vector3(L(c[1]), L(c[2]), L(c[3])), L(c[4]));
             case "scena": return BraxWyspy.Otworz().path;
             case "obiekty": return BraxSpis.Obiekty(L(c[1]), L(c[2]), L(c[3]), c.Length > 4 ? c[4] : "obiekty");
             case "eksport": return BraxSpis.Eksport(l.Substring(8).Trim());

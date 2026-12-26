@@ -81,7 +81,7 @@ public static class BraxWyspy
         if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop"; var s = Otworz(); string k = Kopia(s); AssetDatabase.SaveAssets(); EditorSceneManager.MarkSceneDirty(s); return "scena zapisana " + EditorSceneManager.SaveScene(s) + ", poprzednia: " + k;
     }
     // przesuwa jedną rzecz o podany wektor; nazwa jako fragment ścieżki, musi pasować dokładnie jedna
-    public static string Przesun(string czego, Vector3 o) { var w = Wszystkie(Otworz()).Where(t => Sciezka(t).EndsWith(czego)).ToList(); if (w.Count != 1) return "pasuje " + w.Count; w[0].position += o; EditorSceneManager.MarkSceneDirty(w[0].gameObject.scene); return w[0].name + " → " + w[0].position.ToString("F1"); }
+    public static string Przesun(string czego, Vector3 o, float zMax = float.MaxValue) { var w = Wszystkie(Otworz()).Where(t => Sciezka(t).EndsWith(czego) && t.position.z < zMax).ToList(); if (w.Count != 1) return "pasuje " + w.Count; w[0].position += o; EditorSceneManager.MarkSceneDirty(w[0].gameObject.scene); return w[0].name + " → " + w[0].position.ToString("F1"); }
 
     // dalekie morze: zatyka stare wycięcie po wyspie i robi nowe
     static List<Rect> Bez(Rect a, Rect h) { var w = new List<Rect>(); if (!a.Overlaps(h)) { w.Add(a); return w; } float x0 = Mathf.Max(a.xMin, h.xMin), x1 = Mathf.Min(a.xMax, h.xMax), z0 = Mathf.Max(a.yMin, h.yMin), z1 = Mathf.Min(a.yMax, h.yMax); void D(float p, float q, float r, float t) { if (r - p > .01f && t - q > .01f) w.Add(Rect.MinMaxRect(p, q, r, t)); } D(a.xMin, a.yMin, x0, a.yMax); D(x1, a.yMin, a.xMax, a.yMax); D(x0, a.yMin, x1, z0); D(x0, z1, x1, a.yMax); return w; }

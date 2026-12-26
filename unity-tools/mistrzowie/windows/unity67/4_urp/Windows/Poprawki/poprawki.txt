@@ -1,0 +1,44 @@
+aka_mma_stary ;; Mistrzowie_Akademia_MMA ;; wytnij ;; AKADEMIA MMA | Z70/ex/MMA  /  Emblemat • mosiądz ;; * ;; 299.000 5.400 63.600 306.600 6.250 64.100
+aka_mma_nowy ;; Mistrzowie_Akademia_MMA ;; wstaw ;; AKADEMIA MMA | Z70/ex ;; Napis MMA ACADEMY ;; aka_mma ;; 302.765 5.465 63.775 ;; 180 ;; AKADEMIA MMA | Z70/ex/MMA  /  Emblemat • mosiądz ;; *
+fit_szyld_stary ;; Mistrzowie_H4_Fitness ;; wytnij ;; Budynek i sprzęt/Entrance ;; led ;; 1326.000 12.000 466.500 1340.600 14.000 467.200
+fit_szyld_nowy ;; Mistrzowie_H4_Fitness ;; wstaw ;; CENTRUM FITNESS H4/Budynek i sprzęt ;; Napis BRAXHORN ;; fit_braxhorn ;; 1333.278 12.240 467.065 ;; 0 ;; Budynek i sprzęt/Entrance ;; led
+fit_studio_stary ;; Mistrzowie_H4_Fitness ;; wytnij ;; Budynek i sprzęt/Entrance ;; tube ;; 1328.000 10.950 466.500 1338.500 11.700 467.200
+fit_studio_nowy ;; Mistrzowie_H4_Fitness ;; wstaw ;; CENTRUM FITNESS H4/Budynek i sprzęt ;; Napis FITNESS STUDIO ;; fit_studio ;; 1333.278 11.105 467.000 ;; 0 ;; Budynek i sprzęt/Entrance ;; tube
+fit_pletwy ;; Mistrzowie_H4_Fitness ;; wytnij ;; Budynek i sprzęt/Masonry_Front ;; black ;; 1322.000 14.450 465.500 1344.500 15.600 468.500
+fit_czapki ;; Mistrzowie_H4_Fitness ;; wstaw ;; CENTRUM FITNESS H4/Budynek i sprzęt ;; Czapki słupów wejścia ;; fit_czapki ;; 1333.278 14.475 466.990 ;; 0 ;; Budynek i sprzęt/Masonry_Front ;; black
+sta_wiata_przod1 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Wiata • powłoka łukowa i mosiężne krawędzie ;; litgold ;; 352.200 6.030 452.900 361.600 6.900 453.200
+sta_wiata_przod2 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Wiata • powłoka łukowa i mosiężne krawędzie ;; digits ;; 354.200 5.600 452.900 359.600 5.950 453.200
+sta_wiata_tyl1 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Wiata • powłoka łukowa i mosiężne krawędzie ;; litgold ;; 350.400 6.030 465.600 359.750 6.900 465.950
+sta_wiata_tyl2 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Wiata • powłoka łukowa i mosiężne krawędzie ;; digits ;; 352.300 5.600 465.600 357.800 5.950 465.950
+sta_wiata_n1 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis BRAXHORN przód ;; sta_braxhorn ;; 356.892 6.075 453.087 ;; 0 ;; BRAXHORN_Z330/Wiata • powłoka łukowa i mosiężne krawędzie ;; litgold
+sta_wiata_n2 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis STACJA PALIW przód ;; sta_paliw ;; 356.892 5.640 453.077 ;; 0 ;; BRAXHORN_Z330/Wiata • powłoka łukowa i mosiężne krawędzie ;; digits
+sta_wiata_n3 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis BRAXHORN tył ;; sta_braxhorn ;; 355.052 6.075 465.757 ;; 180 ;; BRAXHORN_Z330/Wiata • powłoka łukowa i mosiężne krawędzie ;; litgold
+sta_wiata_n4 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis STACJA PALIW tył ;; sta_paliw ;; 355.052 5.640 465.767 ;; 180 ;; BRAXHORN_Z330/Wiata • powłoka łukowa i mosiężne krawędzie ;; digits
+sta_auto1 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Dach • AUTOMATYCZNA ;; digits ;; 341.000 4.850 470.700 345.500 5.400 470.950
+sta_auto2 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Dach • AUTOMATYCZNA ;; litgold ;; 341.000 4.600 470.700 345.500 4.840 470.950
+sta_auto_n1 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis MYJNIA ;; sta_myjnia ;; 343.220 4.890 470.860 ;; 0 ;; BRAXHORN_Z330/Dach • AUTOMATYCZNA ;; digits
+sta_auto_n2 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis AUTOMATYCZNA ;; sta_autom ;; 343.220 4.635 470.860 ;; 0 ;; BRAXHORN_Z330/Dach • AUTOMATYCZNA ;; litgold
+sta_bez ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Dach • BEZDOTYKOWA ;; digits ;; 349.900 4.480 470.700 361.200 5.000 470.950
+sta_bez_n ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis MYJNIA BEZDOTYKOWA ;; sta_bezdot ;; 355.540 4.520 470.850 ;; 0 ;; BRAXHORN_Z330/Dach • BEZDOTYKOWA ;; digits
+sta_paw ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Pawilon • dach i markiza ;; digits ;; 366.600 4.500 470.300 378.900 5.100 470.600
+sta_paw_n1 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis SKLEP ;; sta_sklep ;; 368.400 4.570 470.490 ;; 0 ;; BRAXHORN_Z330/Pawilon • dach i markiza ;; digits
+sta_paw_n2 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis KAWA ;; sta_kawa ;; 377.050 4.570 470.490 ;; 0 ;; BRAXHORN_Z330/Pawilon • dach i markiza ;; digits
+sta_pyl_p1 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Pylon • fundament i korpus ;; litgold ;; 376.900 5.950 450.400 379.400 6.400 450.650
+sta_pyl_p2 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Pylon • fundament i korpus ;; digits ;; 377.100 5.660 450.400 379.200 5.870 450.650
+sta_pyl_p3 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Cena ON • wjazd ;; litgold ;; 376.900 1.500 450.400 379.400 1.900 450.650
+sta_pyl_p4 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Cena ON • wjazd ;; digits ;; 376.900 0.950 450.400 379.400 1.300 450.650
+sta_pyl_pn1 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis pylonu BRAXHORN p ;; sta_p_brax ;; 378.135 6.030 450.606 ;; 0 ;; BRAXHORN_Z330/Pylon • fundament i korpus ;; litgold
+sta_pyl_pn2 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis pylonu STACJA PALIW p ;; sta_p_paliw ;; 378.135 5.700 450.612 ;; 0 ;; BRAXHORN_Z330/Pylon • fundament i korpus ;; digits
+sta_pyl_pn3 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis pylonu MYJNIA 24 H p ;; sta_p_myj ;; 378.135 1.590 450.600 ;; 0 ;; BRAXHORN_Z330/Cena ON • wjazd ;; litgold
+sta_pyl_pn4 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis pylonu SKLEP KAWA p ;; sta_p_sklep ;; 378.135 1.020 450.590 ;; 0 ;; BRAXHORN_Z330/Cena ON • wjazd ;; digits
+sta_pyl_t1 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Cena ON • wjazd ;; litgold ;; 376.900 5.950 451.440 379.400 6.400 451.700
+sta_pyl_t2 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Cena ON • wjazd ;; digits ;; 377.100 5.660 451.440 379.200 5.870 451.700
+sta_pyl_t3 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Cena ON • tył ;; litgold ;; 376.900 1.500 451.440 379.400 1.900 451.700
+sta_pyl_t4 ;; Mistrzowie_Stacja_Paliw ;; wytnij ;; BRAXHORN_Z330/Cena ON • tył ;; digits ;; 376.900 0.950 451.440 379.400 1.300 451.700
+sta_pyl_tn1 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis pylonu BRAXHORN t ;; sta_p_brax ;; 378.135 6.030 451.488 ;; 180 ;; BRAXHORN_Z330/Cena ON • wjazd ;; litgold
+sta_pyl_tn2 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis pylonu STACJA PALIW t ;; sta_p_paliw ;; 378.135 5.700 451.482 ;; 180 ;; BRAXHORN_Z330/Cena ON • wjazd ;; digits
+sta_pyl_tn3 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis pylonu MYJNIA 24 H t ;; sta_p_myj ;; 378.135 1.590 451.460 ;; 180 ;; BRAXHORN_Z330/Cena ON • tył ;; litgold
+sta_pyl_tn4 ;; Mistrzowie_Stacja_Paliw ;; wstaw ;; Stacja(Clone)/BRAXHORN_Z330 ;; Napis pylonu SKLEP KAWA t ;; sta_p_sklep ;; 378.135 1.020 451.500 ;; 180 ;; BRAXHORN_Z330/Cena ON • tył ;; digits
+fit_palma1 ;; Mistrzowie_Explore ;; przesun ;; V0597 Palma street_grass ;; 13.400 0.000 0.000
+fit_palma2 ;; Mistrzowie_Explore ;; przesun ;; V0598 Palma street_grass ;; 5.600 0.000 0.000
+rafa_koral ;; Mistrzowie_Explore ;; przesunz ;; rafa 4/Kolonia | koral_thesea ;; 258.860 0.000 727.090 ;; -900
