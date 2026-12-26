@@ -5,7 +5,7 @@
 Zasady plików, praw i oddania są w `GLOSY_LISTA.md`. Nazwa głosu: `zap`, na przykład `zap_wstep1.wav` i `zap_wstep1_en.wav`. Jeden człowiek w obu językach.
 
 ## Jak ma brzmieć
-Zawodowy ring announcer: niski, potężny, ciepły męski głos, 40–55 lat. Mówi powoli, z pauzami, buduje napięcie, a ksywę zawodnika **wykrzykuje i przeciąga**. Nagranie suche, bez pogłosu i tłumu, bo halę dodaje gra. Kawałki będą sklejane w jedno zdanie, więc wszystkie w tym samym tempie, głośności i odległości od mikrofonu.
+Zapowiadający jak na wielkiej gali w klatce (właściciel, 15:40: „twardy głos, charakterny, głośno przy tym mikrofonie”): niski, twardy męski głos z charakterem i chrypą, 40–55 lat, pełna moc od pierwszego słowa. Stoi blisko mikrofonu i niesie głosem całą halę. Buduje napięcie pauzami, a ksywę zawodnika **wykrzykuje i przeciąga**. Żadnego radiowego, grzecznego czytania. Nie naśladować głosu prawdziwego zapowiadającego, to ma być nasz własny człowiek. Nagranie suche, bez pogłosu i tłumu, bo halę dodaje gra. Kawałki będą sklejane w jedno zdanie, więc wszystkie w tym samym tempie, głośności i odległości od mikrofonu.
 
 ## 1. Początek
 | Numer | Po polsku | Po angielsku | Jak |
@@ -237,3 +237,21 @@ Gra skleja: „Bilans w lidze: dwanaście wygranych, dwie porażki, siedem przez
 | `przezdecyzje` | Decyzją sędziów! | By decision! | mocno |
 | `mistrz` | I nowy mistrz ligi… | And the new league champion… | najbardziej uroczyście |
 | `brawa` | Wielkie brawa dla obu zawodników! | Give it up for both fighters! | ciepło |
+
+## 6. Sędzia w klatce
+Drugi człowiek, głos `sedzia`, na przykład `sedzia_walka.wav`. Krótkie, ostre komendy, głośno, bez mikrofonu. Każda w dwóch wersjach.
+
+| Numer | Po polsku | Po angielsku | Jak |
+|---|---|---|---|
+| `gotowy_a` | Gotowy? | Ready? | do pierwszego zawodnika |
+| `gotowy_b` | Gotowy? | Ready? | do drugiego zawodnika |
+| `walka` | Walka! | Fight! | ostro, z machnięciem ręki |
+| `stop` | Stop! | Stop! | krzyk |
+| `puszczaj` | Puść! Puść! | Break! Break! | krzyk |
+| `pracuj` | Pracować! | Work! | ponaglenie |
+| `dowalki` | Do walki! | Fight on! | ponaglenie |
+| `czysto` | Czysta walka. Bronić się przez cały czas. Zbić rękawice i wracamy do narożników. | I want a clean fight. Protect yourselves at all times. Touch gloves and back to your corners. | przed walką, twarzą w twarz |
+| `runda1` | Pierwsza runda! | Round one! | mocno |
+| `runda2` | Druga runda! | Round two! | mocno |
+| `runda3` | Trzecia, ostatnia runda! | Third and final round! | mocno |
+| `koniec` | Koniec! Koniec walki! | That’s it! It’s over! | krzyk, rozdziela zawodników |
