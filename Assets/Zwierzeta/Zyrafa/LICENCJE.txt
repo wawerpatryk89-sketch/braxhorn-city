@@ -1,0 +1,16 @@
+ZYRAFA - licencje
+
+MODEL I TEKSTURY
+Model wyjsciowy: Tripo AI (tripo3d.ai), zrobiony przez zamawiajacego ze zdjecia.
+UWAGA, zalezy od planu, na ktorym powstal:
+- plan platny: wolno uzyc w grze na sprzedaz
+- plan darmowy: pomoc Tripo mowi, ze modeli z darmowego planu nie wolno uzywac komercyjnie
+  https://www.tripo3d.ai/help/billing/free-plan-features-and-trial-information
+Przed sprzedaza gry trzeba to sprawdzic na koncie.
+Zmiany: uproszczona siatka, nowa mapa normalnych i AO, osobne oczy i powieki.
+
+SZKIELET, ANIMACJE, OCZY, SKRYPTY
+Zrobione od zera na to zlecenie (Claude, 26.12.2026).
+
+DZWIEKI
+Brak. Ta paczka nie zawiera dzwiekow.
