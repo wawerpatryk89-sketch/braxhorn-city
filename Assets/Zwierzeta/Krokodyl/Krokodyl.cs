@@ -3,8 +3,8 @@ public class Krokodyl : Czworonog
 {
     static readonly float[] Chod = { 0f, 0.42f, 0.5f, 0.92f }, Bieg = { 0f, 0.03f, 0.5f, 0.53f };
     static readonly Odglos[] Je = new[] { new Odglos(1.15f, "Klapniecie", 1f), new Odglos(1.7f, "Kes", 1f), new Odglos(2.2f, "Kes", 0.9f), new Odglos(3.9f, "Zucie", 1f), new Odglos(4.95f, "Zucie", 0.9f) };
-    static readonly Odglos[] Reakcja = new[] { new Odglos(0.35f, "Syk", 1f), new Odglos(1.86f, "Klapniecie", 1f) };
-    static readonly Odglos[] Patrzenie = new[] { new Odglos(2.6f, "Pomruk", 0.8f) };
+    static readonly Odglos[] Reakcja = new[] { new Odglos(0.3f, "Syk", 1f), new Odglos(1.86f, "Klapniecie", 1f), new Odglos(2.05f, "Warczenie", 0.8f) };
+    static readonly Odglos[] Patrzenie = new[] { new Odglos(2.3f, "Pomruk", 1f) };
     public Krokodyl()
     {
         predkoscChodu = 0.65f; predkoscBiegu = 2.8f; zwrotChod = 32f; zwrotBieg = 70f;

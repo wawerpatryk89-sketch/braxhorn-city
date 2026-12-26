@@ -5,6 +5,26 @@ Zrobione od zera na to zlecenie (Claude, 26.12.2026). Paczka nie zawiera zadnych
 Do porownania proporcji i kolorow sluzyly zdjecie od zamawiajacego i zdjecia krokodyli nilowych z iNaturalist (CC0 i CC BY). Nie ma ich w paczce.
 
 DZWIEKI
-Brak. Ta paczka nie zawiera dzwiekow.
+Glos to nagrania aligatorow, bo wolnych nagran doroslego krokodyla nilowego nie bylo.
+Krokodyl_Pomruk_1-5
+    1F+1M-GatorsBellowingCalusaNatureCenter, Astronomica (Calusa Nature Center)
+    CC BY 3.0, https://freesound.org/s/272408/
+Krokodyl_Syk_1-3
+    S27-21 Alligator hiss twice, craigsmith
+    CC0, https://freesound.org/s/675513/
+Krokodyl_Warczenie_1-2
+    S27-16 Large alligator growls; dinosaur or monster (stary efekt filmowy), craigsmith
+    CC0, https://freesound.org/s/675512/
+Krokodyl_Kes, Zucie, Klapniecie
+    nagrania jedzenia jablka, obnizone: 723609 Rookster, 798675 compoargentino, 584290 AntumDeluge
+    CC0, https://freesound.org/
+Krokodyl_Krok_1-6 (i dol klapniecia)
+    Thick Sand Movements (obnizone), IENBA
+    CC0, https://freesound.org/s/851733/
+
+CC0: bez oplat i bez podpisywania. https://creativecommons.org/publicdomain/zero/1.0/
+CC BY 3.0: wolno uzyc w platnej grze, trzeba podac autora. https://creativecommons.org/licenses/by/3.0/
+Tekst do napisow w grze: "Krokodyl, pomruk: Astronomica (freesound.org), CC BY 3.0, przyciety i sciszony"
+Wszystkie nagrania sa pociete, oczyszczone i sciszone.
 
 Uzyte programy (nie wchodza w sklad paczki): Python, NumPy, SciPy, scikit-image, OpenCV, xatlas, fast-simplification, meshoptimizer, Blender, three.js, glTF Validator, FFmpeg.

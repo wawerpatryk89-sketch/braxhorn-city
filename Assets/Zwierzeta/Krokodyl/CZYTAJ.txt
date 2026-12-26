@@ -28,11 +28,9 @@ Skrypt sam nie uzywa plywania. Metoda Plyn(sekundy) wlacza animacje, a po wodzie
 KILKA SZTUK NARAZ
 Przeciagnij prefab tyle razy, ile trzeba. Kazda sztuka ma troche inna wielkosc ("Rozrzut Wielkosci") i zaczyna w innym momencie.
 
-DZWIEKI
-Ta paczka nie ma zadnych dzwiekow. Zwierze dziala bez nich, po prostu milczy.
-Zeby je dodac: folder Assets/Zwierzeta/Krokodyl/Dzwieki, pliki WAV o nazwach Krokodyl_<nazwa>_<numer>.wav,
-np. Krokodyl_Syk_1.wav, potem menu Zwierzeta > Zbuduj prefaby. Nazwy, ktorych szuka skrypt:
-Kes, Klapniecie, Krok, Pomruk, Syk, Zucie
+DZWIEKI (WAV 48 kHz, mono, prawdziwe nagrania, sciszone)
+Pomruk 1-5 (gdy sie rozglada) | Syk 1-3, Klapniecie 1-3 i Warczenie 1-2 (reakcja) | Kes 1-3 i Zucie 1-6 (jedzenie) | Krok 1-6
+Glosnosci sa na prefabie w Krokodyl.cs. Stanie, spanie i plywanie sa bez dzwieku.
 
 NIESPRAWDZONE
 Paczka nie byla uruchomiona w Unity 6.7. Plik GLB przeszedl kontrole glTF Validator bez bledow, skrypty kompiluja sie z bibliotekami Unity 2021.1.

@@ -1,6 +1,6 @@
 # Miasto Mistrzów: zwierzęta na wyspę
 
-**7 sztuk: małpa, słoń, tygrys, żyrafa, hiena, zebra, krokodyl.** Unity 6.7, URP, Windows. Nie ma tu żadnych dźwięków, zwierzęta działają bez nich.
+**7 sztuk: małpa, słoń, tygrys, żyrafa, hiena, zebra, krokodyl.** Unity 6.7, URP, Windows. Dźwięki ma na razie tylko krokodyl, reszta działa bez nich.
 
 ## Jak wgrać
 1. W Package Manager dodaj `com.unity.cloud.gltfast`. Bez tego Unity nie otworzy plików GLB.
