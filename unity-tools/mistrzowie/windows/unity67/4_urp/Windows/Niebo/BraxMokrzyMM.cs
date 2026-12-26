@@ -40,9 +40,11 @@ public sealed class BraxMokrzyMM : MonoBehaviour
         if (dt > 0f) { if (mokro || plaza) Kroki(dt, o); if (mokro) Kola(dt, o); Lot(dt); if (gr) slady.Klatka(gr.transform.position, plaza, BraxPogodaMM.Wiatr); }
     }
     float nastPlaza; Vector3 ostPiasek;
+    // wyspa zwierząt to teren Unity: ślady tylko tam, gdzie jego mapa ma piasek (druga warstwa)
+    static bool PiasekTerenu(RaycastHit h) { var t = h.collider.GetComponent<Terrain>(); if (!t) return false; var d = t.terrainData; var q = h.point - t.transform.position; int a = d.alphamapResolution, x = Mathf.Clamp((int)(q.x / d.size.x * a), 0, a - 1), z = Mathf.Clamp((int)(q.z / d.size.z * a), 0, a - 1); return d.alphamapLayers > 1 && d.GetAlphamaps(x, z, 1, 1)[0, 0, 1] > .45f; }
     static bool Piasek(Vector3 p, out Vector3 punkt)
     {
-        punkt = p; if (!Physics.Raycast(p + Vector3.up * .6f, Vector3.down, out var h, 1.8f, ~(1 << 2), QueryTriggerInteraction.Ignore)) return false; var n = h.collider.name; if (!n.StartsWith("Plaża: teren") && !n.StartsWith("Wyspa: teren")) return false; punkt = h.point; return true;
+        punkt = p; if (!Physics.Raycast(p + Vector3.up * .6f, Vector3.down, out var h, 1.8f, ~(1 << 2), QueryTriggerInteraction.Ignore)) return false; var n = h.collider.name; if (n.StartsWith("Wyspa | teren")) { if (!PiasekTerenu(h)) return false; } else if (!n.StartsWith("Plaża: teren") && !n.StartsWith("Wyspa: teren")) return false; punkt = h.point; return true;
     }
     void Spis(Vector3 o)
     {

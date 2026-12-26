@@ -249,3 +249,10 @@ Dopisane 25.12, 20:41–20:43:
 208. **Zakaz sztucznych głosów i cała zapowiedź prawdziwym, twardym męskim głosem** (26.12, 19:06): syntezator wyrzucony z gry w całości; spiker ma nagrać komplet zapowiedzi, imię przeciągłe i wykrzyczane.
 209. **Wyspa: żywe kolory i płynnie** (26.12, 19:41): „grafika jest słaba, kolory nie są żywe”, przy 3 klatkach i bez terenu. Osobna lekka scena `Wyspa_Gra` bez miasta (`zwyspa gra`, `zwyspa graj`), własne kolory `Wyspa_Kolory`. Miasto i wyspa razem nie mieszczą się w 16 GB.
 210. **W drodze na wyspę miasto znika z gry i ma być płynnie** (26.12, 19:45: „jak jedziesz na wyspę, to miasto znika z gry, to musi być płynne, bo to jest tak zaplanowane”): w czasie rejsu miasto wychodzi z pamięci i wczytuje się wyspa, w drodze powrotnej na odwrót. Bez przycięcia, z widokiem `wyspa_z_daleka` na horyzoncie.
+211. **Wyspa 1 do 1 jak na zdjęciach kolegi** (26.12, 20:17–20:19: „ta wyspa ma wyglądać tak jak na zdjęciach”, „z taką grafiką, oświetleniem”): wzór to `Zdjecia/g_*.jpg`, `sklad_*.jpg` i `jeep_*.jpg` z jego paczki. Własne kolory z 19:41 wyrzucone.
+212. **Nic na wyspie nie stoi jak słup** (26.12, 20:16): każda roślina rusza się od wiatru, trawa ugina się pod nogami, flagi powiewają.
+213. **Ślady butów na piasku wyspy** (26.12, 20:16), jak na plaży w mieście.
+214. **Woda na wyspie nasza, naturalna** (26.12, 20:16 i 20:24: „woda naturalna, cząsteczki”): fale z filmu przy pomoście, jeziora i rzeka przezroczyste z odbiciem, wodospady z mgiełką.
+215. **Prom przy pomoście** (26.12, 20:16): gracz zaczyna tam, gdzie przypływa prom, i może do niego wsiąść.
+216. **Wypożyczalnia jeepów** (26.12, 20:19): osiem jeepów stoi na parkingu Safari i da się nimi jeździć; skutery i łodzie na swoich miejscach.
+217. **Pomost przy przystani od nowa** (26.12, 20:18: „mostek tragedia, strasznie sztuczny”): osobne deski, łby gwoździ, szpary.

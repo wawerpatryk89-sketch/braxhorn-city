@@ -1,0 +1,74 @@
+#ifndef MM_WYSPA_TEREN
+#define MM_WYSPA_TEREN
+// ZIEMIA WYSPY: osiem rodzajów gruntu naraz (jeden przebieg zamiast dwóch), skały bez rozciągania, mokry piasek przy wodzie, prawdziwe odciski butów, żadnej widocznej kratki.
+#define MM_WLASNE
+#define MM_CIECIE
+#include "Assets/Windows/URP/MMPodstawa.hlsl"
+TEXTURE2D_ARRAY(_Kolory); SAMPLER(sampler_Kolory); TEXTURE2D_ARRAY(_Reliefy); SAMPLER(sampler_Reliefy); TEXTURE2D_ARRAY(_Ormy); SAMPLER(sampler_Ormy);
+TEXTURE2D(_Maski1); SAMPLER(sampler_Maski1); TEXTURE2D(_Maski2); SAMPLER(sampler_Maski2); TEXTURE2D(_Dziury); SAMPLER(sampler_Dziury);
+CBUFFER_START(UnityPerMaterial)
+    float4 _Obszar;                                   // x0, z0, 1/szer., 1/dł. w świecie
+    float4 _Kafle1, _Kafle2;                          // j. na kafel: trawa, piasek, ściółka, sucha trawa | sucha ziemia, skała, droga, mokry piasek
+    float4 _O0, _O1, _O2, _O3, _O4, _O5, _O6, _O7;    // odcienie w tej samej kolejności
+    float _Poziom, _MaDziury;
+CBUFFER_END
+#ifdef UNITY_INSTANCING_ENABLED
+Texture2D _TerrainHeightmapTexture; Texture2D _TerrainNormalmapTexture; SAMPLER(sampler_TerrainNormalmapTexture); float4 _TerrainHeightmapRecipSize, _TerrainHeightmapScale;
+UNITY_INSTANCING_BUFFER_START(Terrain) UNITY_DEFINE_INSTANCED_PROP(float4, _TerrainPatchInstanceData) UNITY_INSTANCING_BUFFER_END(Terrain)
+#endif
+TEXTURE2D(_BraxSladyMapa); SAMPLER(sampler_BraxSladyMapa); float4 _BraxSladyPar;
+float BraxWysSladu(float2 xz) { float2 m = SAMPLE_TEXTURE2D(_BraxSladyMapa, sampler_BraxSladyMapa, xz * _BraxSladyPar.z).rg; return m.g * .45 - m.r; }
+
+void MMWierzcholek(inout MMWierz v, out float4 wl1, out float4 wl2)
+{
+    wl1 = wl2 = 0.;
+#ifdef UNITY_INSTANCING_ENABLED
+    float4 da = UNITY_ACCESS_INSTANCED_PROP(Terrain, _TerrainPatchInstanceData); float2 q = (v.pos.xy + da.xy) * da.z; float h = UnpackHeightmap(_TerrainHeightmapTexture.Load(int3(q, 0)));
+    v.pos = float4(q.x * _TerrainHeightmapScale.x, h * _TerrainHeightmapScale.y, q.y * _TerrainHeightmapScale.z, 1.); v.normal = _TerrainNormalmapTexture.Load(int3(q, 0)).rgb * 2. - 1.; v.uv0 = q * _TerrainHeightmapRecipSize.zw;
+#endif
+    v.tangent = float4(1., 0., 0., -1.); v.kol = 1.; v.zap3 = v.zap7 = 0.;
+}
+float2 TUv(MMDane d) { return (d.ws.xz - _Obszar.xy) * _Obszar.zw; }
+float MMCiecie(MMDane d) { return _MaDziury > .5 ? SAMPLE_TEXTURE2D(_Dziury, sampler_Dziury, TUv(d)).r - .5 : 1.; }
+
+struct TSuma { float3 k; float2 n; float3 o; float w; };
+void TWarstwa(int i, float2 uv, float2 dx, float2 dy, float w, float3 odc, float dal, inout TSuma s)
+{
+    if (w < .006) return;
+    float3 a = SAMPLE_TEXTURE2D_ARRAY_GRAD(_Kolory, sampler_Kolory, uv, i, dx, dy).rgb, sr = SAMPLE_TEXTURE2D_ARRAY_LOD(_Kolory, sampler_Kolory, uv, i, 11.).rgb;
+    // ta sama ziemia w siedmiokrotnie większej skali, obrócona: łamie powtarzanie kafla, z daleka zastępuje drobiazgi
+    const float2x2 ob = float2x2(.1213, .0713, -.0713, .1213); float3 b = SAMPLE_TEXTURE2D_ARRAY_GRAD(_Kolory, sampler_Kolory, mul(ob, uv) + .37, i, mul(ob, dx), mul(ob, dy)).rgb; float3 plama = clamp(b / max(sr, .02), .55, 1.6);
+    a = lerp(a, sr, dal * .45) * lerp(1., plama, .55); float3 orm = SAMPLE_TEXTURE2D_ARRAY_GRAD(_Ormy, sampler_Ormy, uv, i, dx, dy).rgb; float2 n = UnpackNormal(SAMPLE_TEXTURE2D_ARRAY_GRAD(_Reliefy, sampler_Reliefy, uv, i, dx, dy)).xy;
+    // przejście po wysokości: ziarno piasku wchodzi między źdźbła, a nie rozmywa się jak farba
+    float wy = dot(a, .333) / max(dot(sr, .333), .02) * .5 + orm.r * .4; w = w * max(wy, .08); w *= w;
+    s.k += a * odc * w; s.n += n * w; s.o += orm * w; s.w += w;
+}
+void MMPowierzchnia(MMDane d, inout MMPow s)
+{
+    float2 uvM = TUv(d), xz = d.ws.xz; s.ciecie = MMCiecie(d); float4 m1 = SAMPLE_TEXTURE2D(_Maski1, sampler_Maski1, uvM); float3 m2 = SAMPLE_TEXTURE2D(_Maski2, sampler_Maski2, uvM).rgb;
+#ifdef UNITY_INSTANCING_ENABLED
+    float3 N = normalize(SAMPLE_TEXTURE2D(_TerrainNormalmapTexture, sampler_TerrainNormalmapTexture, (uvM / _TerrainHeightmapRecipSize.zw + .5) * _TerrainHeightmapRecipSize.xy).rgb * 2. - 1.);
+#else
+    float3 N = normalize(d.n);
+#endif
+    float odl = distance(d.ws, _WorldSpaceCameraPos), dal = smoothstep(30., 240., odl), szum = BraxSzum(xz * .55) * .6 + BraxSzum(xz * 1.9) * .4;
+    float mokro = m1.r * smoothstep(_Poziom + 1.05, _Poziom + .30, d.ws.y + (szum - .5) * .55); float su = m1.r * (1. - mokro);
+    float2 dx = ddx(xz), dy = ddy(xz); TSuma t = (TSuma)0;
+    TWarstwa(0, xz / _Kafle1.x, dx / _Kafle1.x, dy / _Kafle1.x, m1.g, _O0.rgb, dal, t); TWarstwa(1, xz / _Kafle1.y, dx / _Kafle1.y, dy / _Kafle1.y, su, _O1.rgb, dal, t); TWarstwa(2, xz / _Kafle1.z, dx / _Kafle1.z, dy / _Kafle1.z, m1.b, _O2.rgb, dal, t); TWarstwa(3, xz / _Kafle1.w, dx / _Kafle1.w, dy / _Kafle1.w, m1.a, _O3.rgb, dal, t);
+    TWarstwa(4, xz / _Kafle2.x, dx / _Kafle2.x, dy / _Kafle2.x, m2.r, _O4.rgb, dal, t); TWarstwa(6, xz / _Kafle2.z, dx / _Kafle2.z, dy / _Kafle2.z, m2.b, _O6.rgb, dal, t); TWarstwa(7, xz / _Kafle2.w, dx / _Kafle2.w, dy / _Kafle2.w, mokro, _O7.rgb, dal, t);
+    [branch] if (m2.g > .006)      // skała z trzech stron, na stromym zboczu nic się nie rozciąga
+    {
+        float3 b = pow(abs(N), 4.); b /= b.x + b.y + b.z; float3 px = ddx(d.ws), py = ddy(d.ws); float q = 1. / _Kafle2.y;
+        TWarstwa(5, d.ws.zy * q, px.zy * q, py.zy * q, m2.g * b.x, _O5.rgb, dal, t); TWarstwa(5, d.ws.xz * q, px.xz * q, py.xz * q, m2.g * b.y, _O5.rgb, dal, t); TWarstwa(5, d.ws.xy * q, px.xy * q, py.xy * q, m2.g * b.z, _O5.rgb, dal, t);
+    }
+    float iw = 1. / max(t.w, 1e-5); float3 k = t.k * iw, orm = t.o * iw; float2 n = t.n * iw;
+    // odciski butów na piasku
+    float okno = _BraxSladyPar.w > .5 ? smoothstep(15.6, 14.2, max(abs(xz.x - _BraxSladyPar.x), abs(xz.y - _BraxSladyPar.y))) * saturate(m1.r) : 0.;
+    if (okno > 0.)
+    {
+        float2 mp = SAMPLE_TEXTURE2D(_BraxSladyMapa, sampler_BraxSladyMapa, xz * _BraxSladyPar.z).rg; const float e = .016;
+        float2 sp = float2(BraxWysSladu(xz + float2(e, 0)) - BraxWysSladu(xz - float2(e, 0)), BraxWysSladu(xz + float2(0, e)) - BraxWysSladu(xz - float2(0, e))) * okno; n -= sp * 1.7; k *= lerp(1., lerp(.64, .52, mokro), mp.r * okno);
+    }
+    s.albedo = k; s.n = normalize(N + float3(n.x, 0., n.y) * lerp(1., .6, dal)); s.zaciem = lerp(1., orm.r, .7); s.metal = 0.; s.gladkosc = lerp(clamp((1. - orm.g) * .55, .02, .30), .58, mokro * saturate(m1.r)); s.alfa = 1.;
+}
+#endif
