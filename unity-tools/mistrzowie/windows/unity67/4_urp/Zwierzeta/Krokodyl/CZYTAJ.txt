@@ -1,0 +1,39 @@
+KROKODYL NILOWY - Unity 6.7, URP, Windows
+Instalacja: Assets/Zwierzeta/Wspolne/CZYTAJ.txt
+
+MODEL: Krokodyl.glb
+1 jednostka = 1 metr. Punkt zerowy na ziemi miedzy nogami. Przod w strone osi Z. Dlugosc 4 m, wysokosc grzbietu 0,6 m, szerokosc z lapami 0,91 m.
+Krokodyl_LOD0 + Krokodyl_Oczy_LOD0: 78 995 trojkatow (100%)
+Krokodyl_LOD1 + Krokodyl_Oczy_LOD1: 38 535 trojkatow (49%)
+Krokodyl_LOD2 + Krokodyl_Oczy_LOD2: 15 263 trojkatow (19%)
+Oczy to osobne kule z polyskiem, powieki sie zamykaja. Kosci: 58, najwyzej 4 na wierzcholek.
+Pysk naprawde sie otwiera (kosc Zuchwa), w srodku jest podniebienie i zeby.
+
+MATERIALY (standard glTF, metaliczny PBR, w pliku GLB)
+Krokodyl       cale cialo, zeby i pazury, tekstury 4096
+Krokodyl_Oko   oczy, kolor 1024
+Kolor (sRGB), Normalna (OpenGL, Y+), Chropowatosc, Metalicznosc (wszedzie 0), AO. Mapy siedza w pliku GLB jako PNG.
+Zwierze nie swieci, wiec mapy swiecenia nie ma. Swiatlo i cienie nie sa wypalone w kolorze.
+
+ANIMACJE (w pliku GLB, w miejscu, wszystkie zapetlone)
+Stoi 8 s | Rozglada_sie 7 s | Chodzi 1,25 s | Biegnie 0,5 s
+Je 7 s: lapie, szarpie i polyka z uniesiona glowa (mieso trzeba polozyc osobno) | Spi 8 s: lezy na brzuchu
+Reaguje 3,6 s: otwiera paszcze, rzuca sie do przodu i klapie szczekami
+Plywa 1,6 s: dodatkowa. Punkt zerowy jest wtedy na powierzchni wody, widac oczy, nozdrza i grzbiet
+Predkosc chodu 0,65 m/s, biegu 2,8 m/s, plywania 1,1 m/s.
+Dotkniecia ziemi w czesciach cyklu, chod: 0 / 0,42 / 0,5 / 0,92 (tylna L, przednia L, tylna P, przednia P).
+Bieg: 0 / 0,03 / 0,5 / 0,53 (tylna L, przednia P, tylna P, przednia L).
+Skrypt sam nie uzywa plywania. Metoda Plyn(sekundy) wlacza animacje, a po wodzie przesuwa zwierze skrypt gry.
+
+KILKA SZTUK NARAZ
+Przeciagnij prefab tyle razy, ile trzeba. Kazda sztuka ma troche inna wielkosc ("Rozrzut Wielkosci") i zaczyna w innym momencie.
+
+DZWIEKI
+Ta paczka nie ma zadnych dzwiekow. Zwierze dziala bez nich, po prostu milczy.
+Zeby je dodac: folder Assets/Zwierzeta/Krokodyl/Dzwieki, pliki WAV o nazwach Krokodyl_<nazwa>_<numer>.wav,
+np. Krokodyl_Syk_1.wav, potem menu Zwierzeta > Zbuduj prefaby. Nazwy, ktorych szuka skrypt:
+Kes, Klapniecie, Krok, Pomruk, Syk, Zucie
+
+NIESPRAWDZONE
+Paczka nie byla uruchomiona w Unity 6.7. Plik GLB przeszedl kontrole glTF Validator bez bledow, skrypty kompiluja sie z bibliotekami Unity 2021.1.
+Wyglad porownany na oko ze zdjeciami krokodyli nilowych, nie z pomiarami konkretnego okazu.

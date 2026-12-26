@@ -9,7 +9,9 @@ using UnityEngine;
 
 public static class BraxPaczka
 {
-    static string Zip => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "pilot", "paczka.zip"));
+    static string nazwa = "paczka"; static string Zip => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "pilot", nazwa + ".zip"));
+    /// <summary>„wgraj zwierz2”: paczka o innej nazwie, wgrana wcześniej, żeby nie czekać</summary>
+    public static string Wgraj(string n) { if (!System.Text.RegularExpressions.Regex.IsMatch(n, "^[a-z0-9_-]{2,30}$")) return "zła nazwa"; nazwa = n; try { if (!File.Exists(Zip)) return "nie ma " + n + ".zip"; Wgraj(); return "ok"; } finally { nazwa = "paczka"; } }
 
     [MenuItem("MIASTO MISTRZÓW/8. Wgraj paczkę Claude'a", false, 8)]
     public static void Wgraj()

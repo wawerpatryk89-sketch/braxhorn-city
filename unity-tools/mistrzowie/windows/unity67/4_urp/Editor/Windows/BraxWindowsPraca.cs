@@ -143,7 +143,7 @@ public static class BraxWindowsPraca
             case "przygotuj": Przygotuj(); return "ok";
             case "graj": Graj(); return "ok";
             case "stop": Stop(); return "ok";
-            case "wgraj": BraxPaczka.Wgraj(); return "ok";
+            case "wgraj": if (c.Length > 1) return BraxPaczka.Wgraj(c[1]); BraxPaczka.Wgraj(); return "ok";
             case "ustawienia": BraxURP.Ustawienia(); return "ok";
             case "swiatlo": BraxURP.Raport(); return "ok";
             case "wejdz": return Application.isPlaying && BraxInterfejs.Wejdz() ? "ok" : "najpierw ekran startowy";
@@ -158,7 +158,7 @@ public static class BraxWindowsPraca
             case "miejsca": Miejsca(); return "ok";
             case "wyspy": return BraxWyspy.Przenies(c.Length < 2 || c[1] != "proba");
             case "migotanie": return BraxMigotanie.Wykonaj(c.Length > 1 && c[1] == "napraw");
-            case "litery": return BraxMigotanie.Litery();
+            case "litery": return c.Length > 1 && c[1] == "napraw" ? BraxLitery.Napraw() : BraxMigotanie.Litery();
             case "otworz": { var q = AssetDatabase.FindAssets(c[1] + " t:Scene").Select(AssetDatabase.GUIDToAssetPath).First(x => Path.GetFileNameWithoutExtension(x) == c[1]); return EditorSceneManager.OpenScene(q, OpenSceneMode.Single).path; }
             case "zwierze": { // zwierze <nazwa> <metry przed kamerą> [w bok] [metoda, np. Jedz]; tylko w Play, znika po Stop
                 if (!Application.isPlaying) return "najpierw graj"; var q = AssetDatabase.FindAssets(c[1] + " t:Prefab", new[] { "Assets/Zwierzeta" }).Select(AssetDatabase.GUIDToAssetPath).FirstOrDefault(x => Path.GetFileNameWithoutExtension(x) == c[1]); if (q == null) return "nie ma prefabu " + c[1];

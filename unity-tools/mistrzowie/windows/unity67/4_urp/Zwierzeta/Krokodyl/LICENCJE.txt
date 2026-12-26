@@ -1,0 +1,10 @@
+KROKODYL NILOWY - licencje
+
+MODEL, TEKSTURY, SZKIELET, ANIMACJE, OCZY, SKRYPT
+Zrobione od zera na to zlecenie (Claude, 26.12.2026). Paczka nie zawiera zadnych cudzych modeli, zdjec ani tekstur.
+Do porownania proporcji i kolorow sluzyly zdjecie od zamawiajacego i zdjecia krokodyli nilowych z iNaturalist (CC0 i CC BY). Nie ma ich w paczce.
+
+DZWIEKI
+Brak. Ta paczka nie zawiera dzwiekow.
+
+Uzyte programy (nie wchodza w sklad paczki): Python, NumPy, SciPy, scikit-image, OpenCV, xatlas, fast-simplification, meshoptimizer, Blender, three.js, glTF Validator, FFmpeg.

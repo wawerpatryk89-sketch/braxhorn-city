@@ -7,7 +7,7 @@ public static class BraxTrojkaty
 {
     static float Kr(Vector2 a, Vector2 b, Vector2 c) => (b.x - a.x) * (c.y - a.y) - (b.y - a.y) * (c.x - a.x);
     public static float Pole(IList<Vector2> p, List<int> t) { double s = 0; for (int i = 0, j = t.Count - 1; i < t.Count; j = i++) s += (double)p[t[j]].x * p[t[i]].y - (double)p[t[i]].x * p[t[j]].y; return (float)(s * .5); }
-    static bool Wewnatrz(IList<Vector2> p, List<int> t, Vector2 q) { bool w = false; for (int i = 0, j = t.Count - 1; i < t.Count; j = i++) { Vector2 a = p[t[i]], b = p[t[j]]; if ((a.y > q.y) != (b.y > q.y) && q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x) w = !w; } return w; }
+    public static bool Wewnatrz(IList<Vector2> p, List<int> t, Vector2 q) { bool w = false; for (int i = 0, j = t.Count - 1; i < t.Count; j = i++) { Vector2 a = p[t[i]], b = p[t[j]]; if ((a.y > q.y) != (b.y > q.y) && q.x < (b.x - a.x) * (q.y - a.y) / (b.y - a.y) + a.x) w = !w; } return w; }
     static bool Przecina(Vector2 a, Vector2 b, Vector2 c, Vector2 d) { float o1 = Kr(a, b, c), o2 = Kr(a, b, d), o3 = Kr(c, d, a), o4 = Kr(c, d, b); return ((o1 > 0 && o2 < 0) || (o1 < 0 && o2 > 0)) && ((o3 > 0 && o4 < 0) || (o3 < 0 && o4 > 0)); }
     static bool WTrojkacie(Vector2 a, Vector2 b, Vector2 c, Vector2 q, float e) => Kr(a, b, q) >= -e && Kr(b, c, q) >= -e && Kr(c, a, q) >= -e;
 
