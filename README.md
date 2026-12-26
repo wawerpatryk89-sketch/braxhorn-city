@@ -1,10 +1,10 @@
 # Miasto Mistrzów: zwierzęta na wyspę
 
-**14 sztuk: papuga ara, małpa, słoń, tygrys, żyrafa, hiena, zebra, krokodyl, żółw morski, żółw olbrzymi, trzy węże (boa, zielony pyton nadrzewny, wąż koralowy), rekin.** Unity 6.7, URP, Windows. Dźwięki mają na razie ara, krokodyl, oba żółwie, węże i rekin, reszta działa bez nich.
+**15 sztuk: papuga ara, małpa, słoń, tygrys, żyrafa, hiena, zebra, krokodyl, żółw morski, żółw olbrzymi, trzy węże (boa, zielony pyton nadrzewny, wąż koralowy), rekin, krab.** Unity 6.7, URP, Windows. Dźwięki mają na razie ara, krokodyl, oba żółwie, węże, rekin i krab, reszta działa bez nich.
 
 ## Jak wgrać
 1. W Package Manager dodaj `com.unity.cloud.gltfast`. Bez tego Unity nie otworzy plików GLB.
-2. Pobierz całość: https://github.com/wawerpatryk89-sketch/braxhorn-city/archive/refs/heads/miasto-zwierzeta.zip (około 600 MB), rozpakuj i skopiuj folder `Assets/Zwierzeta` do projektu.
+2. Pobierz całość: https://github.com/wawerpatryk89-sketch/braxhorn-city/archive/refs/heads/miasto-zwierzeta.zip (około 620 MB), rozpakuj i skopiuj folder `Assets/Zwierzeta` do projektu.
 3. Prefab zrobi się sam obok pliku GLB. Gdyby nie: menu **Zwierzeta > Zbuduj prefaby**.
 4. Przeciągnij prefab na wyspę tyle razy, ile trzeba. Teren musi mieć collider. Każda sztuka ma trochę inną wielkość i zaczyna w innym momencie.
 
@@ -29,6 +29,7 @@ Model GLB w metrach, przodem do osi Z, z materiałami PBR i teksturami 4096. Trz
 | Zielony pyton | 0,16 | 0,45 |
 | Wąż koralowy | 0,16 | 0,5 |
 | Rekin (pływa) | 1,1 | 5,2 |
+| Krab (bokiem) | 0,15 | 1,15 |
 
 Ara dodatkowo lata: `Start`, `Leci`, `Ladowanie`. Skrypt robi to sam, gdy gracz podejdzie.
 
@@ -42,6 +43,8 @@ Węże pełzają po ziemi i same wchodzą na drzewa: owijają się dookoła pnia
 
 Rekin pływa sam. Na prefabie wpisz „Poziom Wody”, a do pola „Ugryzienie” podepnij odbieranie życia. Krąży wokół gracza z płetwą nad wodą, atakuje, a czasem wyskakuje z wody.
 
-Szczegóły są w `CZYTAJ.txt`, a pochodzenie modeli w `LICENCJE.txt` w folderze każdego zwierzęcia. Ara, krokodyl, oba żółwie, węże i rekin są zrobione od zera. Przed sprzedażą gry trzeba sprawdzić plan Tripo i Meshy, na którym powstała pozostała szóstka.
+Krab chodzi bokiem, a przed graczem ucieka albo zakopuje się w piasku. Na plażę można dać 10–20 sztuk.
+
+Szczegóły są w `CZYTAJ.txt`, a pochodzenie modeli w `LICENCJE.txt` w folderze każdego zwierzęcia. Ara, krokodyl, oba żółwie, węże, rekin i krab są zrobione od zera. Przed sprzedażą gry trzeba sprawdzić plan Tripo i Meshy, na którym powstała pozostała szóstka.
 
 Ta gałąź jest osobna: ma tylko zwierzęta, bez kodu gry. Nie trzeba jej scalać. Z gita: `git fetch origin miasto-zwierzeta && git checkout FETCH_HEAD -- Assets/Zwierzeta`
