@@ -141,6 +141,9 @@ public static class BraxWindowsPraca
             case "aa": { var u = Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); u.antialiasing = (UnityEngine.Rendering.Universal.AntialiasingMode)(int)L(c[1]); return "wygładzanie " + u.antialiasing; }
             case "miejsca": Miejsca(); return "ok";
             case "wyspy": return BraxWyspy.Przenies(c.Length < 2 || c[1] != "proba");
+            case "migotanie": return BraxMigotanie.Wykonaj(c.Length > 1 && c[1] == "napraw");
+            case "litery": return BraxMigotanie.Litery();
+            case "otworz": { var q = AssetDatabase.FindAssets(c[1] + " t:Scene").Select(AssetDatabase.GUIDToAssetPath).First(x => Path.GetFileNameWithoutExtension(x) == c[1]); return EditorSceneManager.OpenScene(q, OpenSceneMode.Single).path; }
             case "popraw": return BraxPoprawki.Wykonaj();
             case "restart": if (EditorApplication.isPlaying) return "najpierw stop"; EditorApplication.OpenProject(Path.GetDirectoryName(Application.dataPath)); return "Unity wstaje od nowa";
             case "zapisz": return BraxWyspy.Zapisz();
