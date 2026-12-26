@@ -76,7 +76,7 @@ public static class BraxWindowsPraca
         {
             Directory.CreateDirectory(Kat); string dz = Path.Combine(Kat, "dziennik.txt"); lock (zamek) if (bufor.Count > 0) { if (File.Exists(dz) && new FileInfo(dz).Length > 4000000) File.Delete(dz); File.AppendAllLines(dz, bufor); bufor.Clear(); }
             string p = Path.Combine(Kat, "polecenie.txt"); if (!File.Exists(p) || EditorApplication.isCompiling) return; string t = File.ReadAllText(p).Trim(); if (t == "" || t == ostatnie) return; ostatnie = t; EditorPrefs.SetString("BraxPilotOstatnie", t);
-            var linie = t.Split('\n').Select(x => x.Trim()).Where(x => x != "").ToArray(); string nr = linie[0]; foreach (var l in linie.Skip(1)) Kolejka.Enqueue(nr + "|" + l);
+            var linie = t.Split('\n').Select(x => x.Trim()).Where(x => x != "").ToArray(); string nr = linie[0]; if (linie.Length > 1 && linie[1] == "odnowa") { Kolejka.Clear(); czekajDo = 0; } foreach (var l in linie.Skip(1)) if (l != "odnowa") Kolejka.Enqueue(nr + "|" + l);
         }
         catch (IOException) { }
         finally { if (Kolejka.Count > 0 && EditorApplication.timeSinceStartup >= czekajDo) { var x = Kolejka.Dequeue(); string w; try { w = Wykonaj(x.Substring(x.IndexOf('|') + 1)); } catch (Exception e) { w = "BŁĄD " + e.Message + " @ " + string.Join(" < ", (e.StackTrace ?? "").Split('\n').Take(5).Select(l => l.Trim())); } File.AppendAllText(Path.Combine(Kat, "wynik.txt"), DateTime.Now.ToString("HH:mm:ss ") + x + " → " + w + "\n"); } }
@@ -94,7 +94,14 @@ public static class BraxWindowsPraca
     static string NoweZwierze(string n)
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop"; if (!System.Text.RegularExpressions.Regex.IsMatch(n, "^[A-Za-z]{2,24}$")) return "zła nazwa"; string cel = Path.Combine(Application.dataPath, "Zwierzeta", n, n + ".glb"); if (!Directory.Exists(Path.GetDirectoryName(cel))) return "najpierw wgraj skrypty " + n;
-        using (var h = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(4) }) { var d = h.GetByteArrayAsync("https://raw.githubusercontent.com/wawerpatryk89-sketch/braxhorn-city/miasto-zwierzeta/Assets/Zwierzeta/" + n + "/" + n + ".glb").GetAwaiter().GetResult(); if (d.Length < 100000 || d[0] != 'g' || d[1] != 'l') return "to nie jest model"; if (File.Exists(cel) && new FileInfo(cel).Length == d.Length) return "już jest taki sam"; File.WriteAllBytes(cel, d); AssetDatabase.Refresh(); return n + " " + (d.Length >> 20) + " MB"; }
+        using (var h = new System.Net.Http.HttpClient { Timeout = TimeSpan.FromMinutes(4) }) { var d = h.GetByteArrayAsync("https://raw.githubusercontent.com/wawerpatryk89-sketch/braxhorn-city/miasto-zwierzeta/Assets/Zwierzeta/" + n + "/" + n + ".glb").GetAwaiter().GetResult(); if (d.Length < 100000 || d[0] != 'g' || d[1] != 'l') return "to nie jest model"; if (File.Exists(cel) && new FileInfo(cel).Length == d.Length) return "już jest taki sam"; int map = Mapy(d, Path.Combine(Path.GetDirectoryName(cel), "Tekstury")); File.WriteAllBytes(cel, d); AssetDatabase.Refresh(); return n + " " + (d.Length >> 20) + " MB, map " + map; }
+    }
+    // mapy z środka pliku GLB obok jako PNG: z samego GLB Unity bierze je bez kompresji (300 MB na zwierzę), z folderu Tekstury skompresowane
+    [Serializable] sealed class GlbObraz { public string name = ""; public int bufferView = -1; } [Serializable] sealed class GlbWidok { public int byteOffset = 0, byteLength = 0; } [Serializable] sealed class GlbOpis { public GlbObraz[] images = null; public GlbWidok[] bufferViews = null; }
+    static int Mapy(byte[] b, string kat)
+    {
+        int n = BitConverter.ToInt32(b, 12), dane = 28 + n, ile = 0; var j = JsonUtility.FromJson<GlbOpis>(System.Text.Encoding.UTF8.GetString(b, 20, n)); if (j == null || j.images == null) return 0; Directory.CreateDirectory(kat);
+        foreach (var o in j.images) { if (o.bufferView < 0 || !System.Text.RegularExpressions.Regex.IsMatch(o.name ?? "", "^[A-Za-z0-9_-]{2,60}$")) continue; var v = j.bufferViews[o.bufferView]; if (dane + v.byteOffset + v.byteLength > b.Length || b[dane + v.byteOffset + 1] != 'P') continue; var c = new byte[v.byteLength]; Buffer.BlockCopy(b, dane + v.byteOffset, c, 0, c.Length); File.WriteAllBytes(Path.Combine(kat, o.name + ".png"), c); ile++; } return ile;
     }
     static string Pobierz(string galaz, string nazwa)
     {

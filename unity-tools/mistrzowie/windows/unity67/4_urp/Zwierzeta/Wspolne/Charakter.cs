@@ -30,18 +30,21 @@ public sealed class Charakter
     public enum Zamiar { Spokoj, Czuwa, Idzie, Pije, Cien, Spi, Skrada, Goni, Skok, Zer, Odpoczywa, Ucieka, Ostrzega, Szarza, Okraza, Czatuje, Wraca, Zabawa, Nie_zyje }
     readonly Zwierze z; public readonly Gatunek g; public Zamiar co = Zamiar.Spokoj; float glod, pragnienie, sily = 1f, odwaga, nast, odCo, ochota, doNastepnego, spojrzenOd = -99f; Zwierze ofiara, padlina; bool naGracza, trafil; Vector3 punkt, skokOd, skokDo; float kat, wolnyDo; public bool mlode;
     public Charakter(Zwierze kto, Gatunek gat) { z = kto; g = gat; odwaga = g.odwaga; glod = Random.Range(.1f, .75f); pragnienie = Random.Range(0f, .7f); kat = Random.Range(0f, 360f); nast = Random.Range(0f, .6f); }
+    /// <summary>stado wydaje polecenia (zbicie sie, odejscie), wlasne pomysly czekaja</summary>
+    public bool Komenda; public void Luz() { if (!Komenda) return; Komenda = false; if (Zyje && co != Zamiar.Szarza) { Ustaw(Zamiar.Spokoj); ofiara = null; naGracza = false; } }
+    public void Naprawde() { Komenda = false; if (!Zyje) return; naGracza = true; ofiara = null; wolnyDo = 0f; Szarza(); }
     public bool Zyje { get { return co != Zamiar.Nie_zyje; } } public bool Poluje { get { return co == Zamiar.Goni || co == Zamiar.Skok || co == Zamiar.Okraza && naGracza || co == Zamiar.Szarza; } } public bool Skrada { get { return co == Zamiar.Skrada || co == Zamiar.Czatuje; } } public Zwierze Ofiara { get { return ofiara; } }
     void Ustaw(Zamiar n) { if (co == n) return; co = n; odCo = Time.time; } float Trwa { get { return Time.time - odCo; } }
     static float Plasko(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
-    float S { get { return z.Skala; } }
+    float S { get { return z.stado ? z.stado.skala : z.Skala; } }
 
     // ---------------- co klatke ----------------
     public void Mysl(float dt)
     {
-        if (co == Zamiar.Nie_zyje) return; float doba = dt * (Natura.Noc == g.nocny ? 1f : .35f); glod = Mathf.Min(1f, glod + (g.drapieznik ? doba / g.trawienie : dt / 260f)); pragnienie = Mathf.Min(1f, pragnienie + dt / (Natura.Upal ? 170f : 320f)); if (co != Zamiar.Goni && co != Zamiar.Ucieka) sily = Mathf.Min(1f, sily + dt / 26f); odwaga = Mathf.Min(g.odwaga, odwaga + dt / 40f);
+        if (co == Zamiar.Nie_zyje) return; if (Komenda && co != Zamiar.Szarza) co = Zamiar.Spokoj; float doba = dt * (Natura.Noc == g.nocny ? 1f : .35f); glod = Mathf.Min(1f, glod + (g.drapieznik ? doba / g.trawienie : dt / 260f)); pragnienie = Mathf.Min(1f, pragnienie + dt / (Natura.Upal ? 170f : 320f)); if (co != Zamiar.Goni && co != Zamiar.Ucieka) sily = Mathf.Min(1f, sily + dt / 26f); odwaga = Mathf.Min(g.odwaga, odwaga + dt / 40f);
         switch (co) { case Zamiar.Goni: Goni(dt); return; case Zamiar.Skok: Skacze(dt); return; case Zamiar.Szarza: Szarzuje(dt); return; case Zamiar.Ostrzega: z.ObrocDo(naGracza || !ofiara ? Natura.Gracz : ofiara.transform.position, 55f); break; case Zamiar.Skrada: if (z.Stan != "Chodzi") z.ObrocDo(CelPoz(), 40f); break; case Zamiar.Okraza: if (z.Stan == "Stoi" || z.Stan == "Rozglada_sie" || z.Stan == "Reaguje") z.ObrocDo(CelPoz(), 90f); break; case Zamiar.Zer: if (padlina) z.ObrocDo(padlina.transform.position, 60f); break; }
         if (co == Zamiar.Zabawa && ofiara) { var pa = ofiara.transform.position; if (berek) z.CelTeraz(pa); if (berek && Time.time - berekOd > 1.1f && Plasko(z.transform.position, pa) < 1.35f * S || Trwa > zabawaDo || !ofiara.mozg_Zyje) { if (Trwa > zabawaDo || !ofiara.mozg_Zyje) Koniec_zabawy(); else { berek = false; Umknij(ofiara); if (ofiara.mozg != null) ofiara.mozg.Berek(); } } }
-        nast -= dt; if (nast > 0f) return; nast = Natura.Blisko(z.transform.position, 130f) ? Random.Range(.22f, .38f) : 1.1f; if (Zagrozenie()) return; if (co == Zamiar.Zabawa) { if (!berek && z.Skonczone) Umknij(ofiara); return; } if (g.drapieznik && Drapieznik()) return; if (z.stado && Stadne()) return; Zwykle();
+        if (Komenda) return; nast -= dt; if (nast > 0f) return; nast = Natura.Blisko(z.transform.position, 130f) ? Random.Range(.22f, .38f) : 1.1f; if (Zagrozenie()) return; if (co == Zamiar.Zabawa) { if (!berek && z.Skonczone) Umknij(ofiara); return; } if (g.drapieznik && Drapieznik()) return; if (z.stado && Stadne()) return; Zwykle();
     }
     Vector3 CelPoz() { return naGracza || !ofiara ? Natura.Gracz : ofiara.transform.position; }
 
@@ -54,13 +57,14 @@ public sealed class Charakter
         // slonie: ostrzegaja, a gdy to nie pomaga, szarzuja; przepedzaja tez drapiezniki spod mlodych
         if (g.nazwa == "Slon")
         {
-            if (mlode) { if (gd < 9f * S) z.stado?.Alarm(z, Natura.Gracz, true, null); return false; } Zwierze dr = null; bd = 15f * S; foreach (var o in Zwierze.Wszystkie) if (o.mozg_Zyje && o.mozg != null && o.mozg.g.drapieznik) { float d = Vector3.Distance(o.transform.position, z.transform.position); if (d < bd) { bd = d; dr = o; } }
+            if (mlode) return false; if (z.stado) gd = 1e9f; /* czlowiekiem zajmuje sie cale stado: Stado.Obrona */ Zwierze dr = null; bd = 15f * S; foreach (var o in Zwierze.Wszystkie) if (o.mozg_Zyje && o.mozg != null && o.mozg.g.drapieznik) { float d = Vector3.Distance(o.transform.position, z.transform.position); if (d < bd) { bd = d; dr = o; } }
             if (dr) { ofiara = dr; naGracza = false; if (co != Zamiar.Ostrzega) { Ustaw(Zamiar.Ostrzega); z.Rozkaz("Reaguje", 4.6f, .2f); } else if (Trwa > 3.5f) Szarza(); return true; }
-            if (co == Zamiar.Ostrzega) { if (gd > 15f * S && Trwa > 4f) { wolnyDo = Time.time + 6f; Ustaw(Zamiar.Spokoj); return false; } if (Trwa > 4.2f && gd < 9.5f * S || gd < 4.2f * S) Szarza(); else if (z.Skonczone) z.Rozkaz("Reaguje", 4.6f, .4f); return true; }
+            if (co == Zamiar.Ostrzega) { if (gd > 15f * S && Trwa > 4f || z.stado) { wolnyDo = Time.time + 6f; Ustaw(Zamiar.Spokoj); return false; } if (Trwa > 4.2f && gd < 9.5f * S || gd < 4.2f * S) Szarza(); else if (z.Skonczone) z.Rozkaz("Reaguje", 4.6f, .4f); return true; }
             if (gd < (z.stado && z.stado.mlode > 0 ? 12f : 8f) * S) { naGracza = true; ofiara = null; Ustaw(Zamiar.Ostrzega); z.Rozkaz("Reaguje", 4.6f, .2f); return true; } return false;
         }
         if (zly && !(g.drapieznik && zly.Gatunek_ == "Tygrys" && z.stado && z.stado.Ilu(18f, z.transform.position) >= 4)) { Plosz(zly.transform.position, bd); return true; }
         if (!g.drapieznik && g.plochliwosc > 0f && gd < g.plochliwosc * S * (Natura.GraczBiegnie ? 1.7f : 1f)) { if ((g.nazwa == "Zebra" || g.nazwa == "Zyrafa") && gd < 1.6f * S && Vector3.Dot(z.transform.forward, (Natura.Gracz - z.transform.position).normalized) < -.35f) { Natura.Zran(g.ugryzienie, z.transform.position, z.Gatunek_); z.Rozkaz("Reaguje", 1f, .08f); } Plosz(Natura.Gracz, gd); return true; }
+        if (!g.drapieznik && g.plochliwosc > 0f && Natura.GraczAuto) { float ga = Vector3.Distance(z.transform.position, Natura.Gracz), sz = Natura.GraczPredkosc.magnitude; if (sz > 1.5f && ga < (4f + Mathf.Min(sz, 16f) * .7f) * S) { Plosz(Natura.Gracz, ga); return true; } }
         // z daleka tylko patrza: glowy w gore, stado powoli odchodzi
         if (!g.drapieznik && g.plochliwosc > 0f && gd < g.plochliwosc * 2.4f * S && co != Zamiar.Czuwa && Time.time - spojrzenOd > 22f) { spojrzenOd = Time.time; Ustaw(Zamiar.Czuwa); z.Rozkaz(g.nazwa == "Malpa" ? "Reaguje" : "Rozglada_sie", 4f, .3f); return true; }
         if (co == Zamiar.Czuwa) { if (Trwa < 4f) return true; Ustaw(Zamiar.Spokoj); } return false;
@@ -152,7 +156,7 @@ public sealed class Charakter
         if (s.PrzyWodzie && pragnienie > .25f && !s.Wedruje) { Ustaw(Zamiar.Pije); punkt = s.Brzeg(z.transform.position); z.RozkazIdz(punkt, false); return true; }
         if (dd > s.rozrzut * 1.25f) { if (z.Stan != "Chodzi") z.RozkazIdz(z.DomP, dd > s.rozrzut * 3f, 1f); Ustaw(Zamiar.Idzie); return true; }
         // mlode trzyma sie matki
-        if (mlode) { var m = s.Dorosly(z.transform.position); if (m && Plasko(m.transform.position, z.transform.position) > 3.4f * S) { if (z.Stan != "Chodzi" || Plasko(z.CelP, m.transform.position) > 3f * S) z.RozkazIdz(m.transform.position - m.transform.forward * 1.2f * S + m.transform.right * 1.5f * S, false, 1.2f); return true; } }
+        if (mlode) { var m = s.Dorosly(z.transform.position); if (m && Plasko(m.transform.position, z.transform.position) > 3.4f * S) { if (z.Stan != "Chodzi" || Plasko(z.CelP, m.transform.position) > 3f * S) z.RozkazIdz(m.transform.position - m.transform.forward * .6f * S + m.transform.right * (Vector3.Dot(z.transform.position - m.transform.position, m.transform.right) < 0f ? -1f : 1f) * (m.Szer + z.Szer + .45f * S), false, 1.2f); return true; } }
         return false;
     }
 
@@ -184,19 +188,19 @@ public sealed class Charakter
 /// <summary>Swiat zwierzat: gracz, pora dnia, cien, trafienia. Gdzie indziej zwierzeta nic nie wiedza o reszcie gry.</summary>
 public static class Natura
 {
-    static int klatka = -1; static Vector3 gracz, poprz, predkosc; static bool pieszo, woda; static float godzina = 12f; static Camera kam; static readonly List<(Zwierze z, float kiedy)> padle = new List<(Zwierze, float)>();
+    static int klatka = -1; static Vector3 gracz, poprz, predkosc; static bool pieszo, woda, auto_; static float godzina = 12f; static Camera kam; static readonly List<(Zwierze z, float kiedy)> padle = new List<(Zwierze, float)>();
     static void Odswiez()
     {
         if (klatka == Time.frameCount) return; klatka = Time.frameCount; if (!kam) kam = Camera.main; poprz = gracz;
 #if BRAX_WINDOWS
-        var g = BraxChampionsGry.Gracz; if (g) { gracz = g.transform.position; woda = g.Swimming; pieszo = !g.championsCar && !g.vessel && !g.rivaRide && !g.Martwy && !g.Wstrzymany && !BraxWejscieMM.Trwa && !BraxZdrowieMM.Lezy; } else { pieszo = false; if (kam) gracz = kam.transform.position; } godzina = BraxZycie.Jest ? BraxZycie.Godzina % 24f : 12f;
+        var g = BraxChampionsGry.Gracz; if (g) { gracz = g.transform.position; woda = g.Swimming; pieszo = !g.championsCar && !g.vessel && !g.rivaRide && !g.Martwy && !g.Wstrzymany && !BraxWejscieMM.Trwa && !BraxZdrowieMM.Lezy; auto_ = g.championsCar && !g.Wstrzymany; } else { pieszo = auto_ = false; if (kam) gracz = kam.transform.position; } godzina = BraxZycie.Jest ? BraxZycie.Godzina % 24f : 12f;
 #else
         if (kam) gracz = kam.transform.position; pieszo = kam;
 #endif
         float dt = Time.deltaTime; if (dt > 0f) { var v = (gracz - poprz) / dt; if (v.sqrMagnitude < 400f) predkosc = Vector3.Lerp(predkosc, v, 1f - Mathf.Exp(-dt * 8f)); }
         for (int i = padle.Count - 1; i >= 0; i--) { var (z, kiedy) = padle[i]; if (!z) { padle.RemoveAt(i); continue; } if (Time.time < kiedy || Widac(z.transform.position)) continue; for (int k = 0; k < 12; k++) { var q = z.stado ? z.stado.transform.position : z.DomP; var u = Random.insideUnitCircle * 30f; Vector3 p; if (!z.Grunt(q + new Vector3(u.x, 0f, u.y), out p) || Widac(p)) continue; z.mozg.Wroc(p); padle.RemoveAt(i); break; } }
     }
-    public static Vector3 Gracz { get { Odswiez(); return gracz; } } public static Vector3 GraczPredkosc { get { Odswiez(); return predkosc; } } public static bool GraczPieszo { get { Odswiez(); return pieszo; } } public static bool GraczWWodzie { get { Odswiez(); return woda; } } public static bool GraczBiegnie { get { Odswiez(); return new Vector2(predkosc.x, predkosc.z).magnitude > 4.2f; } }
+    public static Vector3 Gracz { get { Odswiez(); return gracz; } } public static Vector3 GraczPredkosc { get { Odswiez(); return predkosc; } } public static bool GraczPieszo { get { Odswiez(); return pieszo; } } public static bool GraczAuto { get { Odswiez(); return auto_; } } public static bool GraczWWodzie { get { Odswiez(); return woda; } } public static bool GraczBiegnie { get { Odswiez(); return new Vector2(predkosc.x, predkosc.z).magnitude > 4.2f; } }
     public static float Godzina { get { Odswiez(); return godzina; } } public static bool Noc { get { float h = Godzina; return h > 20.5f || h < 5.5f; } } public static bool Poludnie { get { float h = Godzina; return h > 11.5f && h < 15f; } }
     public static bool Upal { get { return Poludnie; } }
     public static bool GraczPatrzy(Vector3 p) { Odswiez(); return kam && Vector3.Angle(kam.transform.forward, p + Vector3.up - kam.transform.position) < 38f; }

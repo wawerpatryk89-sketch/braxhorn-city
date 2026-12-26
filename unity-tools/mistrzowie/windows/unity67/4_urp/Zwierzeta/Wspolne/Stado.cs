@@ -21,23 +21,29 @@ public sealed class Stado : MonoBehaviour
     void Start()
     {
         srodek = transform.position; nast = Time.time + Random.Range(40f, 110f); if (!wzor) { enabled = false; return; }
+        var wz = wzor.GetComponent<Zwierze>(); var br = Zwierze.BrylaDla(wz ? wz.Gatunek_ : ""); float dlugi = Mathf.Max(br.przod, br.tyl) * skala;
         for (int i = 0; i < ile; i++)
         {
-            Vector3 p = srodek; for (int proba = 0; proba < 30; proba++) { var k = Random.insideUnitCircle * rozrzut; if (!Grunt(srodek + new Vector3(k.x, 0f, k.y), out p)) continue; bool blisko = false; foreach (var m in miejsce) blisko |= (srodek + m - p).sqrMagnitude < 4f; if (!blisko) break; }
-            var g = Instantiate(wzor, p, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), transform); g.name = wzor.name + " " + (i + 1); g.transform.localScale = Vector3.one * skala * (i < mlode ? Random.Range(.5f, .62f) : 1f); var z = g.GetComponent<Zwierze>(); if (!z) { Destroy(g); continue; } if (z.mozg != null) z.mozg.mlode = i < mlode;
+            // kazda sztuka staje na wolnym miejscu: nie w drzewie, nie w skale i nie w innym zwierzeciu, takze z obcego stada
+            Vector3 p = srodek, q; float m = 1f, r = Mathf.Max(br.szer * 1.3f, br.przod * .75f) * skala; for (int proba = 0; proba < 80; proba++) { m = 1f + proba * .03f; var k = Random.insideUnitCircle * rozrzut * m; if (!Grunt(srodek + new Vector3(k.x, 0f, k.y), out q) || Physics.CheckSphere(q + Vector3.up * (r * 1.15f + .45f * skala), r, ~0, QueryTriggerInteraction.Ignore)) continue; bool ciasno = false; foreach (var o in Zwierze.Wszystkie) { var d = o.transform.position - q; d.y = 0f; float od = dlugi * .95f + Mathf.Max(o.Przod, o.Tyl) * .95f; ciasno |= d.sqrMagnitude < od * od; } if (ciasno) continue; p = q; break; }
+            var g = Instantiate(wzor, p, Quaternion.Euler(0f, Random.Range(0f, 360f), 0f), transform); g.name = wzor.name + " " + (i + 1); float wzrost = g.transform.localScale.x, f = i < mlode ? Random.Range(.5f, .62f) : 1f; g.transform.localScale = Vector3.one * skala * f * wzrost; var z = g.GetComponent<Zwierze>(); if (!z) { Destroy(g); continue; } z.NowaSkala(skala * f); if (z.mozg != null) z.mozg.mlode = i < mlode;
+            // dokladny model tylko z bliska: na sawannie stoi naraz kilkadziesiat sztuk
+            var lg = g.GetComponent<LODGroup>(); if (lg) { var l = lg.GetLODs(); if (l.Length == 3) { l[0].screenRelativeTransitionHeight = .45f; l[1].screenRelativeTransitionHeight = .17f; l[2].screenRelativeTransitionHeight = .012f; lg.SetLODs(l); } }
             var an = g.GetComponentInChildren<Animator>(); if (an) an.cullingMode = AnimatorCullingMode.CullUpdateTransforms; z.stado = this; z.Dom(p); kto.Add(z); miejsce.Add(p - srodek);
         }
     }
     /// <summary>suchy grunt pod punktem, bez urwiska</summary>
+    static readonly RaycastHit[] tr = new RaycastHit[24];
     public bool Grunt(Vector3 p, out Vector3 w)
     {
-        w = p; float naj = float.MaxValue; RaycastHit t = default; foreach (var h in Physics.RaycastAll(p + Vector3.up * 25f, Vector3.down, 90f, ~0, QueryTriggerInteraction.Ignore)) if (h.distance < naj && !h.collider.GetComponentInParent<Zwierze>()) { naj = h.distance; t = h; }
-        if (naj == float.MaxValue || t.normal.y < .8f || t.point.y < poziomWody + .25f) return false; w = t.point; return true;
+        w = p; float naj = float.MaxValue; RaycastHit t = default; int n = Physics.RaycastNonAlloc(p + Vector3.up * 25f, Vector3.down, tr, 90f, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (tr[i].distance < naj && !tr[i].rigidbody && !(tr[i].collider is CharacterController)) { naj = tr[i].distance; t = tr[i]; }
+        if (naj == float.MaxValue || !Zwierze.JestZiemia(t) || t.normal.y < .8f || t.point.y < poziomWody + .25f) return false; w = t.point; return true;       // korona albo pien nad punktem to nie grunt (przedtem zwierze dostawalo cel w srodku drzewa)
     }
     void Update()
     {
         while (ucieczki.Count > 0 && ucieczki.Peek().kiedy <= Time.time) { var u = ucieczki.Dequeue(); if (u.z && u.z.isActiveAndEnabled) { if (u.z.mozg != null) u.z.mozg.Alarm(u.od); else u.z.Uciekaj(u.od); } }
         spr -= Time.deltaTime; if (spr > 0f) return; spr = .5f; var ka = Camera.main; if (!ka) return; bool blisko = (ka.transform.position - srodek).sqrMagnitude < (aktywne ? zasieg + 30f : zasieg) * (aktywne ? zasieg + 30f : zasieg); if (blisko != aktywne) { aktywne = blisko; foreach (var z in kto) if (z) z.gameObject.SetActive(blisko); } if (!aktywne) return;
+        Obrona(); if (Zajete) { nast = Mathf.Max(nast, Time.time + 25f); return; } Rozsun();
         if (Wedruje) Prowadz(); if (Time.time < nast) return; nast = Time.time + Random.Range(70f, 180f); if (kto.Count > 0 && kto[0] is Ara) { Vector3 dr; for (int i = 0; i < 12; i++) { var k = Random.insideUnitCircle * teren; if (!Grunt(transform.position + new Vector3(k.x, 0f, k.y), out dr)) continue; srodek = dr; foreach (var z in kto) if (z) { z.Dom(dr); ((Ara)z).Odlec(dr + new Vector3(Random.Range(-3f, 3f), 0f, Random.Range(-3f, 3f))); } break; } return; }
         // rano i pod wieczor cale stado idzie do wody, w poludnie i noca zostaje, poza tym przenosi sie na nowa trawe
         float h = Natura.Godzina; if (Natura.Noc && !(wzor.GetComponent<Zwierze>() is Tygrys) && !(wzor.GetComponent<Zwierze>() is Hiena)) return; bool pic = h > 6f && h < 10f || h > 16f && h < 20f; if (pic && !PrzyWodzie && Random.value < .7f && ZnajdzBrzeg()) { Rusz(brzeg, true); return; }
@@ -49,8 +55,13 @@ public sealed class Stado : MonoBehaviour
     void Rusz(Vector3 p, bool woda) { wodz = null; foreach (var z in kto) if (z && z.mozg_Zyje && (z.mozg == null || !z.mozg.mlode)) { wodz = z; break; } if (!wodz) return; dokad = p; doWody = woda; wedruje = true; PrzyWodzie = false; odWedr = Time.time; slad.Clear(); slad.Add(wodz.transform.position); wodz.Dom(p); }
     void Prowadz()
     {
-        if (!wodz || !wodz.mozg_Zyje || Time.time - odWedr > 150f) { Dotarlo(); return; } var w = wodz.transform.position; if (Vector3.Distance(slad[slad.Count - 1], w) > .8f * skala) slad.Add(w); float odst = (wodz is Slon || wodz is Zyrafa ? 3.6f : wodz is Malpa ? .9f : 2.1f) * skala; int nr = 0;
-        foreach (var z in kto) { if (!z || z == wodz || !z.mozg_Zyje) continue; nr++; float dl = odst * nr, suma = Vector3.Distance(w, slad[slad.Count - 1]); int i = slad.Count - 1; while (i > 0 && suma < dl) { suma += Vector3.Distance(slad[i], slad[i - 1]); i--; } var bok = i + 1 < slad.Count ? Vector3.Cross(Vector3.up, (slad[i + 1] - slad[i]).normalized) : Vector3.zero; z.Dom(slad[i] + bok * ((nr % 3) - 1) * .7f * skala); }
+        if (!wodz || !wodz.mozg_Zyje || Time.time - odWedr > 150f) { Dotarlo(); return; } var w = wodz.transform.position; if (Vector3.Distance(slad[slad.Count - 1], w) > .8f * skala) slad.Add(w); float suma0 = Vector3.Distance(w, slad[slad.Count - 1]), dl = 0f, bokiem = 0f; Zwierze przed = wodz;
+        // jedno za drugim, ogon przed glowa nastepnego; mlode idzie z boku doroslego
+        foreach (var z in kto)
+        {
+            if (!z || z == wodz || !z.mozg_Zyje) continue; bool ml = z.mozg != null && z.mozg.mlode; if (ml) bokiem = przed.Szer + z.Szer + .45f * skala; else { dl += przed.Tyl + z.Przod + .8f * skala; bokiem = 0f; przed = z; }
+            float suma = suma0; int i = slad.Count - 1; while (i > 0 && suma < dl) { suma += Vector3.Distance(slad[i], slad[i - 1]); i--; } var bok = i + 1 < slad.Count ? Vector3.Cross(Vector3.up, (slad[i + 1] - slad[i]).normalized) : Vector3.zero; z.Dom(slad[i] + bok * bokiem);
+        }
         srodek = w; if ((dokad - w).sqrMagnitude < 9f * skala * skala) Dotarlo();
     }
     void Dotarlo() { wedruje = false; srodek = wodz ? wodz.transform.position : srodek; PrzyWodzie = doWody && (srodek - dokad).magnitude < 12f * skala; for (int i = 0; i < kto.Count; i++) if (kto[i] && Grunt(srodek + miejsce[i], out var q)) kto[i].Dom(q); if (PrzyWodzie) nast = Time.time + Random.Range(55f, 90f); }
@@ -75,8 +86,79 @@ public sealed class Stado : MonoBehaviour
     {
         var d = ja - od; d.y = 0f; if (d.sqrMagnitude < .01f) d = Vector3.forward; d.Normalize(); var dom = transform.position; Vector3 naj = srodek; float oc = 1e9f; for (int i = 0; i < 14; i++) { var p = ja + Quaternion.Euler(0f, Random.Range(-14f, 14f) * (1 + i), 0f) * d * ile * Random.Range(.8f, 1.2f); Vector3 g; if (!Grunt(p, out g)) continue; float poza = Mathf.Max(0f, (g - dom).magnitude - teren), blisko = Mathf.Max(0f, (ja - od).magnitude + ile * .35f - (g - od).magnitude), w = poza * 1.6f + blisko * 1.2f + (g - srodek).magnitude * .12f + i * .4f; if (w < oc) { oc = w; naj = g; } } return naj;
     }
-    /// <summary>odsuniecie od innych sztuk stojacych na drodze</summary>
-    public Vector3 Odstep(Zwierze ja, Vector3 p, float r) { var w = Vector3.zero; foreach (var z in kto) { if (!z || z == ja || !z.isActiveAndEnabled) continue; var d = p - z.transform.position; d.y = 0f; float o = d.magnitude; if (o < r && o > .001f) w += d / o * (1f - o / r); } return w; }
+    /// <summary>odsuniecie od innych sztuk idacych bokiem przy boku, liczone miedzy cialami, a nie miedzy srodkami</summary>
+    public Vector3 Odstep(Zwierze ja) { var w = Vector3.zero; float r = .7f * skala; foreach (var z in kto) { if (!z || z == ja || !z.isActiveAndEnabled) continue; var d = ja.transform.position - z.transform.position; d.y = 0f; if (d.sqrMagnitude > 144f * skala) continue; float o = Zwierze.MiedzyCialami(ja, z); if (o < r) w += (d.sqrMagnitude < .001f ? ja.transform.right : d.normalized) * (1f - Mathf.Max(o, -.3f) / r) * .9f; } return w; }
+    // gdy dwie stojace sztuki jednak sie stykaja, jedna odchodzi na wolne miejsce, normalnym krokiem
+    float rozsunNast; void Rozsun()
+    {
+        if (Time.time < rozsunNast || !Natura.Blisko(srodek, 140f)) return; rozsunNast = Time.time + 1.5f; for (int i = 0; i < kto.Count; i++) for (int k = i + 1; k < kto.Count; k++)
+        {
+            Zwierze a = kto[i], b = kto[k]; if (!a || !b || !a.mozg_Zyje || !b.mozg_Zyje || b.mozg == null || b.Stan == "Chodzi" || b.Stan == "Biegnie" || (a.transform.position - b.transform.position).sqrMagnitude > 100f * skala || Zwierze.MiedzyCialami(a, b) > .05f) continue;
+            var od = b.transform.position - a.transform.position; od.y = 0f; od = od.sqrMagnitude < .01f ? b.transform.right : od.normalized; for (int q = 0; q < 12; q++) { Vector3 w; if (!b.Grunt(b.transform.position + Quaternion.Euler(0f, Random.Range(-70f, 70f) * (1f + q * .1f), 0f) * od * (b.Przod + a.Przod + Random.Range(1f, 3f) * skala), out w)) continue; b.RozkazIdz(w, false); b.Dom(w); break; } return;
+        }
+    }
+
+    // ---------------- slonie i czlowiek (wlasciciel, 26.12.2026, 22:21: "nie reaguja na mnie, nie boja sie mnie, trzeba jak w realnym zyciu") ----------------
+    // Wedlug obserwacji z Amboseli, Krugera i ElephantVoices: z daleka podnosza glowy i patrza; blizej rodzina zbija sie, mlode za przewodniczka, a ona staje wysoko, rozklada uszy i trabi;
+    // potem stado odchodzi. Kto dalej podchodzi albo biegnie, dostaje szarze pozorna (staje kilka metrow przed nim), a gdy to nie pomoze, prawdziwa.
+    public enum Straz { Spokoj, Patrza, Zwarte, Straszy, Odchodza }
+    Straz straz; float strazOd, patrzPo, pozornaPo, stanelaOd = -1f; Zwierze przew; Vector3 uciekaDo; bool pogon; public bool Zajete { get { return straz == Straz.Zwarte || straz == Straz.Straszy || straz == Straz.Odchodza; } }
+    public string OpisStrazy { get { return straz + (Zajete && przew ? " (" + przew.name + ")" : ""); } }
+    void Straza(Straz n) { straz = n; strazOd = Time.time; if (Zajete) wedruje = PrzyWodzie = false; }
+    IEnumerable<Zwierze> Zywe() { foreach (var z in kto) if (z && z.isActiveAndEnabled && z.mozg != null && z.mozg.Zyje) yield return z; }
+    void Pusc() { foreach (var z in Zywe()) z.mozg.Luz(); }
+    static float Plasko(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
+    void Obrona()
+    {
+        if (kto.Count == 0 || !(kto[0] is Slon)) return; spr = .2f; float s = skala, d = 1e9f, trwa = Time.time - strazOd; Vector3 g = Natura.Gracz; bool auto = Natura.GraczAuto; Zwierze bl = null;
+        if (Natura.GraczPieszo || auto) foreach (var z in Zywe()) { float o = Plasko(z.transform.position, g); if (o < d) { d = o; bl = z; } }
+        float zbliza = bl ? Vector3.Dot(Natura.GraczPredkosc, (bl.transform.position - g).normalized) : 0f; bool pedzi = zbliza > (auto ? 7f : 3.6f); float widzi = (auto ? 38f : 46f) * s, zwarcie = (auto ? 15f : 20f) * (pedzi ? 1.45f : 1f) * s, grozba = (auto ? 7.5f : 10f) * (pedzi ? 1.4f : 1f) * s;
+        switch (straz)
+        {
+            case Straz.Spokoj:
+                if (d < zwarcie) { Zewrzyj(bl, g, d); return; } if (d > widzi || Time.time < patrzPo) return; Straza(Straz.Patrza); int ile = 0; foreach (var z in Zywe()) if (!z.mozg.mlode && ile < 3 && Plasko(z.transform.position, g) < widzi) { ile++; z.mozg.Komenda = true; if (z.KatDo(g) > 40f) z.StanPrzodem(g); else z.Rozkaz("Rozglada_sie", 8f, .5f); } return;
+            case Straz.Patrza:
+                if (d < zwarcie) { Zewrzyj(bl, g, d); return; } foreach (var z in Zywe()) if (z.mozg.Komenda && z.Stan == "Stoi") z.Rozkaz("Rozglada_sie", 8f, .5f); if (trwa > 9f) { Pusc(); Straza(Straz.Spokoj); patrzPo = Time.time + 22f; } return;
+            case Straz.Zwarte:
+                if (!przew || !przew.mozg_Zyje) { Pusc(); Straza(Straz.Spokoj); return; } Pilnuj(g); if (d < grozba && Time.time > pozornaPo && Plasko(przew.transform.position, g) < 22f * s) { Strasz(g); return; } if (d > zwarcie * 1.35f && trwa > 6f) { Pusc(); Straza(Straz.Patrza); return; } if (trwa > 8f) Odejdz(g, d); return;
+            case Straz.Straszy:
+                if (!przew || !przew.mozg_Zyje) { Pusc(); Straza(Straz.Spokoj); return; } float dp = Plasko(przew.transform.position, g);
+                if (stanelaOd < 0f) { przew.CelTeraz(g); if (przew.Stan != "Biegnie") przew.RozkazIdz(g, true, 1.6f); if (dp < przew.Przod + 4.2f * s || trwa > 6f || d > 1e8f) { stanelaOd = Time.time; przew.Rozkaz("Reaguje", 4.6f, .18f); } return; }
+                przew.ObrocDo(g, 30f); if (Time.time - stanelaOd < 3.6f) return; pozornaPo = Time.time + 14f; if (Natura.GraczPieszo && dp < 9f * s) { var q = przew; Odejdz(g, d); q.mozg.Naprawde(); przew = null; return; } Odejdz(g, d); return;
+            case Straz.Odchodza:
+                bool wszyscy = true; foreach (var z in Zywe()) { if (!z.mozg.Komenda) continue; if (z == przew && !pogon) { wszyscy = false; if (trwa > 2.2f && !ZaBlisko(z, 6f * s)) { pogon = true; Rusz(z, d < 14f * s, 0f); } else if (z.KatDo(g) > 30f && z.Stan != "Chodzi") z.StanPrzodem(g); continue; } if (Plasko(z.transform.position, uciekaDo) > rozrzut * .9f + 5f * s && !(z.Skonczone && z.Stan == "Stoi" && trwa > 12f)) { wszyscy = false; if (z.Stan == "Stoi") Rusz(z, d < 24f * s, Random.Range(-1f, 1f)); } }
+                if (d < grozba * .75f && przew && przew.mozg_Zyje && Time.time > pozornaPo) { Strasz(g); return; } if (wszyscy || trwa > 26f) { srodek = uciekaDo; Pusc(); foreach (var z in Zywe()) z.Dom(z.transform.position); Straza(Straz.Spokoj); patrzPo = Time.time + 5f; przew = null; } return;
+        }
+    }
+    bool ZaBlisko(Zwierze ja, float r) { foreach (var z in Zywe()) if (z != ja && Plasko(z.transform.position, ja.transform.position) < r && z.mozg.mlode) return true; return false; }
+    // zbicie sie: najwieksza dorosla sztuka od strony czlowieka staje przodem do niego, reszta za nia, mlode najblizej jej bokow
+    void Zewrzyj(Zwierze bl, Vector3 g, float d)
+    {
+        przew = null; float naj = -1f; foreach (var z in Zywe()) if (!z.mozg.mlode) { float w = z.transform.lossyScale.y * 3f - Plasko(z.transform.position, g) / (14f * skala); if (przew == null || w > naj) { naj = w; przew = z; } } if (!przew) return; Straza(Straz.Zwarte); var c = przew.transform.position; var tyl = c - g; tyl.y = 0f; tyl.Normalize(); var bok = Vector3.Cross(Vector3.up, tyl); int m = 0, r = 0; bool szybko = d < 16f * skala;
+        foreach (var z in Zywe())
+        {
+            z.mozg.Komenda = true; if (z == przew) { if (z.KatDo(g) > 14f) z.StanPrzodem(g); else z.Rozkaz("Reaguje", 4.6f, .25f); continue; }
+            Vector3 cel; if (z.mozg.mlode) { cel = c + tyl * (przew.Tyl + z.Przod + 1.2f * skala) + bok * (m % 2 == 0 ? 1f : -1f) * (1f + m / 2) * 1.3f * skala; m++; } else { int rz = r / 3, ko = r % 3 - 1; cel = c + tyl * (7.5f + 6f * rz) * skala + bok * (ko * 4.2f + (rz % 2 == 1 ? 2f : 0f)) * skala; r++; }
+            Vector3 q; if (!Grunt(cel, out q)) q = cel; z.RozkazIdz(q, szybko, szybko ? 1f : 1.35f);
+        }
+    }
+    void Pilnuj(Vector3 g)
+    {
+        foreach (var z in Zywe())
+        {
+            if (z.Stan == "Chodzi" || z.Stan == "Biegnie") continue; if (z.KatDo(g) > (z == przew ? 22f : 45f)) { z.StanPrzodem(g); continue; }
+            if (z == przew) { if (z.Stan == "Stoi" || z.Skonczone) z.Rozkaz("Reaguje", 4.6f, .35f); } else if (z.Stan != "Rozglada_sie" || z.Skonczone) z.Rozkaz("Rozglada_sie", 8f, .5f);
+        }
+    }
+    void Strasz(Vector3 g) { Straza(Straz.Straszy); stanelaOd = -1f; przew.mozg.Komenda = true; przew.GlosZ("Trabienie", 1f); przew.RozkazIdz(g, true, 1.6f); foreach (var z in Zywe()) if (z != przew) { z.mozg.Komenda = true; Rusz(z, true, Random.Range(-1f, 1f), g); } }
+    void Odejdz(Vector3 g, float d)
+    {
+        Straza(Straz.Odchodza); pogon = false; uciekaDo = Ucieczka(srodek, g, 48f * skala); foreach (var z in Zywe()) { z.mozg.Komenda = true; if (z != przew) Rusz(z, d < 24f * skala || z.mozg.mlode, Random.Range(-1f, 1f)); }
+    }
+    void Rusz(Zwierze z, bool biegiem, float bok, Vector3? od = null)
+    {
+        var c = od.HasValue ? Ucieczka(z.transform.position, od.Value, 26f * skala) : uciekaDo; for (int i = 0; i < 12; i++) { var k = Random.insideUnitCircle * rozrzut * (.6f + i * .06f); Vector3 q; if (!Grunt(c + new Vector3(k.x, 0f, k.y), out q) || !z.Wolno(q)) continue; c = q; break; } z.RozkazIdz(c, biegiem, biegiem ? Random.Range(1.15f, 1.4f) : 1.3f);
+    }
 #if UNITY_EDITOR
     void OnDrawGizmosSelected() { Gizmos.color = new Color(1f, .7f, .2f, .6f); Gizmos.DrawWireSphere(transform.position, teren); Gizmos.color = Color.green; Gizmos.DrawWireSphere(transform.position, rozrzut); }
 #endif

@@ -145,7 +145,7 @@ public abstract class Waz : Zwierze
             var k = g.position - glowa.position; if (Mathf.Abs(k.y) < 2.5f) k.y = 0; float o = k.magnitude;
             if (o < zauwaza)
             {
-                spokoj = 9f; if (Straszy && stan != "Reaguje") { zapas = 1f; Reaguj(); return; }
+                spokoj = Straszy ? 5.5f : 9f; if (Straszy && stan != "Reaguje") { zapas = 1f; Reaguj(); return; }
                 if (tryb == Tryb.Ziemia || tryb == Tryb.DoDrzewa) { k.y = 0; Pelznij(glowa.position - k.normalized * promien * .7f, true); return; }
             }
         }

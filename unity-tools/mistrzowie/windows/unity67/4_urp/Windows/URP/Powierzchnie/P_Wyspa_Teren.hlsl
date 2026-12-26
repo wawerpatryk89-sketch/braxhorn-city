@@ -53,6 +53,10 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
 #endif
     float odl = distance(d.ws, _WorldSpaceCameraPos), dal = smoothstep(30., 240., odl), szum = BraxSzum(xz * .55) * .6 + BraxSzum(xz * 1.9) * .4;
     float mokro = m1.r * smoothstep(_Poziom + 1.05, _Poziom + .30, d.ws.y + (szum - .5) * .55); float su = m1.r * (1. - mokro);
+#if defined(MM_NORMALNE)
+    // przebieg normalnych służy tylko zacienieniu i odbiciom: kształt terenu wystarcza, a osiem warstw gruntu liczyło się tu drugi raz (na sawannie 11 ms, 26.12.2026)
+    s.albedo = .5; s.n = N; s.zaciem = 1.; s.metal = 0.; s.gladkosc = lerp(.08, .58, mokro * saturate(m1.r)); s.alfa = 1.; return;
+#else
     float2 dx = ddx(xz), dy = ddy(xz); TSuma t = (TSuma)0;
     TWarstwa(0, xz / _Kafle1.x, dx / _Kafle1.x, dy / _Kafle1.x, m1.g, _O0.rgb, dal, t); TWarstwa(1, xz / _Kafle1.y, dx / _Kafle1.y, dy / _Kafle1.y, su, _O1.rgb, dal, t); TWarstwa(2, xz / _Kafle1.z, dx / _Kafle1.z, dy / _Kafle1.z, m1.b, _O2.rgb, dal, t); TWarstwa(3, xz / _Kafle1.w, dx / _Kafle1.w, dy / _Kafle1.w, m1.a, _O3.rgb, dal, t);
     TWarstwa(4, xz / _Kafle2.x, dx / _Kafle2.x, dy / _Kafle2.x, m2.r, _O4.rgb, dal, t); TWarstwa(6, xz / _Kafle2.z, dx / _Kafle2.z, dy / _Kafle2.z, m2.b, _O6.rgb, dal, t); TWarstwa(7, xz / _Kafle2.w, dx / _Kafle2.w, dy / _Kafle2.w, mokro, _O7.rgb, dal, t);
@@ -76,5 +80,6 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
         float2 sp = float2(BraxWysSladu(xz + float2(e, 0)) - BraxWysSladu(xz - float2(e, 0)), BraxWysSladu(xz + float2(0, e)) - BraxWysSladu(xz - float2(0, e))) * okno; n -= sp * 2.9; k *= lerp(1., lerp(.50, .42, mokro), mp.r * okno) * (1. + mp.g * okno * .10);
     }
     s.albedo = k; s.n = normalize(N + float3(n.x, 0., n.y) * lerp(1., .6, dal)); s.zaciem = lerp(1., orm.r, .7); s.metal = 0.; s.gladkosc = lerp(clamp((1. - orm.g) * .55, .02, .30), .58, mokro * saturate(m1.r)); s.alfa = 1.;
+#endif
 }
 #endif

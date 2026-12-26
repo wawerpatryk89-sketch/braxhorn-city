@@ -22,6 +22,19 @@ public abstract class Zwierze : MonoBehaviour
     public AnimationClip[] klipy;
     public Dzwiek[] dzwieki;
 
+    // ---- bryla ciala zmierzona z siatek GLB (metry modelu od punktu zero): przod, tyl, polowa szerokosci, wysokosc srodka. Od niej zalezy omijanie, odstep i zderzenia (wlasciciel, 26.12.2026, 22:21: "slonie wchodza miedzy drzewa, wchodza w siebie")
+    public struct Bryla { public float przod, tyl, szer, srodek; public Bryla(float p, float t, float s, float y) { przod = p; tyl = t; szer = s; srodek = y; } }
+    static readonly Dictionary<string, Bryla> Bryly = new Dictionary<string, Bryla> { { "Slon", new Bryla(2.25f, 1.75f, .86f, 1.75f) }, { "Zyrafa", new Bryla(1.15f, 1.15f, .42f, 1.75f) }, { "Zebra", new Bryla(1.2f, .84f, .27f, .95f) }, { "Tygrys", new Bryla(.92f, .8f, .24f, .55f) }, { "Hiena", new Bryla(.72f, .48f, .18f, .55f) }, { "Krokodyl", new Bryla(1.35f, 2.4f, .36f, .32f) }, { "Malpa", new Bryla(.14f, .2f, .13f, .22f) }, { "ZolwOlbrzymi", new Bryla(.75f, .8f, .42f, .42f) }, { "ZolwMorski", new Bryla(.55f, .6f, .4f, .2f) } };
+    public static Bryla BrylaDla(string n) { Bryla b; return Bryly.TryGetValue(n, out b) ? b : new Bryla(.3f, .3f, .15f, .2f); }
+    [NonSerialized] public Bryla B; bool zBryla; protected bool wMiejscu; float zatkany;
+    public float Przod { get { return B.przod * skala; } } public float Tyl { get { return B.tyl * skala; } } public float Szer { get { return B.szer * skala; } }
+    /// wielkosc wzgledem modelu; ustawia ja tez Stado, bo skaluje sztuke dopiero po jej stworzeniu (przedtem krok byl za krotki o 30 procent i stopy sie slizgaly)
+    public void NowaSkala(float s)
+    {
+        skala = s; if (!zBryla) return; var c = GetComponent<CapsuleCollider>(); if (!c) { c = gameObject.AddComponent<CapsuleCollider>(); var rb = GetComponent<Rigidbody>(); if (!rb) rb = gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false; gameObject.layer = 2; }
+        c.direction = 2; c.radius = B.szer; c.height = B.przod + B.tyl; c.center = new Vector3(0f, B.srodek, (B.przod - B.tyl) * .5f);
+    }
+
     /// Stado, do ktorego nalezy sztuka (ustawia Stado.cs)
     [NonSerialized] public Stado stado; protected float skala = 1f;
     protected string stan = ""; protected float t, koniec, spokoj; protected Vector3 dom, cel; protected AudioSource au;
@@ -33,10 +46,13 @@ public abstract class Zwierze : MonoBehaviour
     protected virtual void OnEnable() { if (!Wszystkie.Contains(this)) Wszystkie.Add(this); } protected virtual void OnDisable() { Wszystkie.Remove(this); }
     string gatunek; public string Gatunek_ { get { return gatunek ?? (gatunek = GetType().Name); } } public bool mozg_Zyje { get { return mozg == null || mozg.Zyje; } }
     public float Skala { get { return skala; } } public string Stan { get { return stan; } } public bool Skonczone { get { return t >= koniec || zlecone != "" && stan != zlecone; } } public Vector3 DomP { get { return dom; } } public Vector3 CelP { get { return cel; } } string zlecone = "";
-    public void Rozkaz(string s, float czas, float plynnie = .3f) { mnoznik = 1f; if (stan == s && !Jednorazowa(s) && s != "Reaguje") koniec = t + czas; else Graj(s, czas, plynnie); zlecone = s; }
-    public void RozkazIdz(Vector3 p, bool biegiem, float tempo = 1f) { cel = Ziemia(p); string s = biegiem ? "Biegnie" : "Chodzi"; if (stan != s) Graj(s, 60f, biegiem ? .2f : .35f); else koniec = t + 60f; mnoznik = tempo; zlecone = s; }
+    public void Rozkaz(string s, float czas, float plynnie = .3f) { mnoznik = 1f; wMiejscu = false; if (stan == s && !Jednorazowa(s) && s != "Reaguje") koniec = t + czas; else Graj(s, czas, plynnie); zlecone = s; }
+    /// drobnymi krokami w miejscu odwraca sie w strone punktu (duze zwierze nie kreci sie jak na talerzu)
+    public void StanPrzodem(Vector3 p) { cel = p; if (stan != "Chodzi") Graj("Chodzi", 9f, .3f); else koniec = t + 9f; mnoznik = .9f; zlecone = "Chodzi"; wMiejscu = true; }
+    public float KatDo(Vector3 p) { var d = p - transform.position; d.y = 0f; return d.sqrMagnitude < 1e-4f ? 0f : Vector3.Angle(transform.forward, d); }
+    public void RozkazIdz(Vector3 p, bool biegiem, float tempo = 1f) { wMiejscu = false; cel = Ziemia(p); string s = biegiem ? "Biegnie" : "Chodzi"; if (stan != s) Graj(s, 60f, biegiem ? .2f : .35f); else koniec = t + 60f; mnoznik = tempo; zlecone = s; }
     public void CelTeraz(Vector3 p) { cel = p; } public void ObrocDo(Vector3 p, float stopnie) { Skret(p, stopnie); } public void GlosZ(string n, float sila) { Glos(n, sila); } public Vector3 LosoweP(float r) { return Losowe(r); }
-    public bool Grunt(Vector3 p, out Vector3 w) { if (stado) return stado.Grunt(p, out w); w = Ziemia(p); return true; }
+    public bool Grunt(Vector3 p, out Vector3 w) { if (stado) return stado.Grunt(p, out w) && Wolno(w); w = Ziemia(p); return Wolno(w); }
     /// po upadku zwierze nieruchomieje; te, ktore spia na stojaco, przewracaja sie na bok
     public void Zamroz(float po) { zamroz = po; string g = Gatunek_; bokiem = g == "Zebra" ? .30f : g == "Zyrafa" ? .42f : g == "Malpa" ? .06f : g == "Flaming" ? .09f : g == "Pelikan" ? .14f : 0f; if (bokiem > 0f) { przewrotOd = 0f; prosto = Quaternion.Euler(0f, transform.eulerAngles.y, 0f); przewrot = UnityEngine.Random.value < .5f ? 87f : -87f; } }
     public void Odmroz() { zamroz = -1f; przewrotOd = -1f; transform.rotation = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f); if (teraz >= 0) odtwarzane[teraz].SetSpeed(1); }
@@ -51,7 +67,7 @@ public abstract class Zwierze : MonoBehaviour
         dom = transform.position; skala = transform.lossyScale.y; au = GetComponent<AudioSource>();
         if (!au) { au = gameObject.AddComponent<AudioSource>(); au.playOnAwake = false; au.spatialBlend = 1; au.minDistance = 1.5f; au.maxDistance = 35; }
         if (dzwieki != null) foreach (var d in dzwieki) if (d != null && d.nazwa != null) glosy[d.nazwa] = d.klipy;
-        Poziomy(gameObject); var gat = Gatunek.Dla(Gatunek_); if (gat != null && samodzielne) mozg = new Charakter(this, gat);
+        zBryla = Bryly.ContainsKey(Gatunek_); B = BrylaDla(Gatunek_); NowaSkala(skala); Poziomy(gameObject); var gat = Gatunek.Dla(Gatunek_); if (gat != null && samodzielne) mozg = new Charakter(this, gat);
         stare = GetComponentInChildren<Animation>(true);
         if (stare) { foreach (AnimationState s in stare) s.wrapMode = Jednorazowa(s.name) ? WrapMode.ClampForever : WrapMode.Loop; return; }
         var an = GetComponentInChildren<Animator>(true);
@@ -64,7 +80,7 @@ public abstract class Zwierze : MonoBehaviour
 
     protected virtual void Graj(string s, float czas, float plynnie = .22f)
     {
-        stan = s; t = 0; koniec = czas; mnoznik = 1f; zlecone = "";
+        stan = s; t = 0; koniec = czas; mnoznik = 1f; zlecone = ""; wMiejscu = false;
         if (stare) { stare[s].time = 0; stare.CrossFade(s, plynnie); return; }
         int i; if (!nr.TryGetValue(s, out i)) { Debug.LogWarning(name + ": nie ma animacji " + s, this); return; }
         if (i != teraz || Jednorazowa(s)) { odtwarzane[i].SetTime(0); odtwarzane[i].SetTime(0); odtwarzane[i].SetSpeed(1); }
@@ -94,15 +110,51 @@ public abstract class Zwierze : MonoBehaviour
     protected void Krok(float sila) { Glos(poPiasku && Klipy("Krok_piasek") != null ? "Krok_piasek" : "Krok", sila * UnityEngine.Random.Range(.75f, 1f)); }
 
     // ---- teren i ruch
+    static readonly RaycastHit[] trafy = new RaycastHit[32]; static readonly Collider[] blisko_ = new Collider[24]; static TerrainCollider terenZ; static Terrain teren_;
+    /// prawdziwy grunt, a nie drzewo z terenu, inne zwierze, gracz albo auto
+    public static bool JestZiemia(RaycastHit h)
+    {
+        if (h.rigidbody || h.collider is CharacterController || h.collider is CapsuleCollider) return false; var tc = h.collider as TerrainCollider; if (!tc) return true;
+        if (tc != terenZ) { terenZ = tc; teren_ = tc.GetComponent<Terrain>(); } return !teren_ || h.point.y < teren_.SampleHeight(h.point) + teren_.transform.position.y + .4f;
+    }
     protected Vector3 Ziemia(Vector3 p)
     {
-        var tr = Physics.RaycastAll(p + Vector3.up * 3f, Vector3.down, 60f, podloze, QueryTriggerInteraction.Ignore); float naj = 1e9f; Vector3 w = new Vector3(p.x, dom.y, p.z);
-        foreach (var h in tr) if (h.distance < naj && !h.transform.IsChildOf(transform)) { naj = h.distance; w = h.point; }
+        int n = Physics.RaycastNonAlloc(p + Vector3.up * 3f, Vector3.down, trafy, 60f, podloze, QueryTriggerInteraction.Ignore); float naj = 1e9f; Vector3 w = new Vector3(p.x, dom.y, p.z);
+        for (int i = 0; i < n; i++) { var h = trafy[i]; if (h.distance < naj && JestZiemia(h) && !h.transform.IsChildOf(transform)) { naj = h.distance; w = h.point; } }
         return w;
+    }
+    /// czy cale cialo zmiesci sie w tym miejscu: zadnego drzewa, skaly ani innego zwierzecia, takze takiego, ktore dopiero tam idzie
+    public bool Wolno(Vector3 p)
+    {
+        if (!zBryla) return true; float r = Mathf.Max(B.szer * 1.15f, B.przod * .6f) * skala; int n = Physics.OverlapSphereNonAlloc(p + Vector3.up * (r * 1.15f + .45f * skala), r, blisko_, podloze, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++) if (!blisko_[i].transform.IsChildOf(transform) && !(blisko_[i] is CharacterController)) return false;
+        foreach (var o in Wszystkie) { if (o == this || !o.zBryla) continue; float m = r + Mathf.Max(o.B.szer * 1.15f, o.B.przod * .6f) * o.skala; var d = o.transform.position - p; d.y = 0f; if (d.sqrMagnitude < m * m) return false; if (o.stan != "Chodzi" && o.stan != "Biegnie") continue; d = o.cel - p; d.y = 0f; if (d.sqrMagnitude < m * m) return false; }
+        return true;
+    }
+    /// jak daleko siegnie czolo zwierzecia w tym kierunku, zanim trafi na drzewo, skale, inne zwierze, auto albo czlowieka
+    float Wolne(Vector3 o, Vector3 k, float r, float dl)
+    {
+        var od = o + Vector3.up * Mathf.Max(B.srodek * skala * .6f, r + .35f * skala); float ile = Mathf.Max(.1f, dl - r); var d = new Vector3(k.x * ile, Ziemia(o + k * ile).y - o.y, k.z * ile); float L = d.magnitude, naj = dl; bool atak = mozg != null && mozg.Poluje;
+        int n = Physics.SphereCastNonAlloc(od, r, d / L, trafy, L, podloze, QueryTriggerInteraction.Ignore);
+        for (int i = 0; i < n; i++)
+        {
+            var h = trafy[i]; if (h.collider.transform.IsChildOf(transform) || atak && (h.collider is CharacterController || mozg.Ofiara && h.collider.transform.IsChildOf(mozg.Ofiara.transform))) continue;
+            if (h.distance <= 0f) { if (h.collider is TerrainCollider) continue; var q = h.collider.bounds.center - o; q.y = 0f; if (Vector3.Dot(q.normalized, k) > .35f) naj = Mathf.Min(naj, Mathf.Max(0f, q.magnitude - r)); continue; }      // juz sie stykaja: liczy sie tylko to, co z przodu
+            if (h.normal.y > .6f && !h.rigidbody) continue; naj = Mathf.Min(naj, h.distance * ile / L + r);
+        }
+        return naj;
+    }
+    /// odstep miedzy dwoma cialami w metrach (ujemny = jedno w drugim); cialo to odcinek od zadu do piersi z polowa szerokosci
+    public static float MiedzyCialami(Zwierze a, Zwierze b) { Vector2 p, q, u, w; a.Os(out p, out q); b.Os(out u, out w); return Odcinki(p, q, u, w) - a.Szer - b.Szer; }
+    void Os(out Vector2 p, out Vector2 q) { var c = transform.position; var f = transform.forward; float a = Mathf.Max(0f, Przod - Szer), b = Mathf.Max(0f, Tyl - Szer); p = new Vector2(c.x + f.x * a, c.z + f.z * a); q = new Vector2(c.x - f.x * b, c.z - f.z * b); }
+    static float Od(Vector2 p, Vector2 a, Vector2 b) { var k = b - a; float l = k.sqrMagnitude; return (p - a - k * (l < 1e-6f ? 0f : Mathf.Clamp01(Vector2.Dot(p - a, k) / l))).magnitude; }
+    static float Odcinki(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
+    {
+        float X(Vector2 u, Vector2 v) => u.x * v.y - u.y * v.x; float s1 = X(b - a, c - a), s2 = X(b - a, d - a), s3 = X(d - c, a - c), s4 = X(d - c, b - c); if (s1 * s2 < 0f && s3 * s4 < 0f) return 0f; return Mathf.Min(Mathf.Min(Od(a, c, d), Od(b, c, d)), Mathf.Min(Od(c, a, b), Od(d, a, b)));
     }
     protected Vector3 Losowe(float r)
     {
-        if (stado) for (int i = 0; i < 8; i++) { var q = UnityEngine.Random.insideUnitCircle * Mathf.Min(r, stado.rozrzut); Vector3 g; if (stado.Grunt(dom + new Vector3(q.x, 0, q.y), out g)) return g; }
+        if (stado) for (int i = 0; i < 12; i++) { var q = UnityEngine.Random.insideUnitCircle * Mathf.Min(r, stado.rozrzut); Vector3 g; if (Grunt(dom + new Vector3(q.x, 0, q.y), out g)) return g; }
         if (stado) return Ziemia(dom); var k = UnityEngine.Random.insideUnitCircle * r; return Ziemia(dom + new Vector3(k.x, 0, k.y));
     }
     /// Nowe miejsce, wokol ktorego zwierze chodzi
@@ -123,18 +175,37 @@ public abstract class Zwierze : MonoBehaviour
     /// Idzie do celu z predkoscia zgodna z animacja. Zwraca true, gdy doszlo.
     protected bool IdzDoCelu(float predkosc, float stopnieNaSek, float dt)
     {
-        predkosc *= skala * mnoznik; var ku = cel; float przed = Omijanie(dt, predkosc); if (przed != 0f) ku = transform.position + Quaternion.Euler(0f, przed, 0f) * (cel - transform.position); if (stado) { var od = stado.Odstep(this, transform.position, 2.2f * skala); if (od.sqrMagnitude > .0004f) ku = transform.position + (cel - transform.position).normalized + od * 2.5f; }
-        Skret(ku, stopnieNaSek); var p = transform.position + transform.forward * predkosc * dt; if (stado && p.y > stado.poziomWody && Ziemia(p).y < stado.poziomWody + .1f) return true; // brzeg: dalej nie idzie
-        p.y = Mathf.Lerp(transform.position.y, Ziemia(p).y, Mathf.Clamp01(dt * 14f)); transform.position = p;
-        var r = cel - p; r.y = 0; return r.magnitude < .15f || t > koniec;
+        predkosc *= skala * mnoznik; var ja = transform.position;
+        if (wMiejscu) { if (KatDo(cel) < 9f || t > koniec) { wMiejscu = false; return true; } Skret(cel, stopnieNaSek * 1.6f); predkosc *= .2f; }
+        else
+        {
+            var ku = cel; float przed = Omijanie(dt, predkosc, stopnieNaSek); if (przed != 0f) ku = ja + Quaternion.Euler(0f, przed, 0f) * (cel - ja); if (stado) { var od = stado.Odstep(this); if (od.sqrMagnitude > .0004f) ku = ja + (ku - ja).normalized + od; }
+            Skret(ku, stopnieNaSek);
+        }
+        // piers nie wchodzi w pien, w skale ani w drugie zwierze: staje i skreca, az znajdzie droge
+        float krok = predkosc * dt; if (zBryla && krok > 0f && Natura.Blisko(ja, 130f)) { float r = Szer * .92f, zapas = .12f * skala + krok; if (Wolne(ja, transform.forward, r, Przod + zapas + .3f) < Przod + zapas) krok = 0f; }
+        if (krok <= 0f) { zatkany += dt; if (zatkany > 2.4f) { zatkany = 0f; return true; } } else zatkany = Mathf.Max(0f, zatkany - dt * .5f);
+        var p = ja + transform.forward * krok; if (stado && p.y > stado.poziomWody && Ziemia(p).y < stado.poziomWody + .1f) return true; // brzeg: dalej nie idzie
+        p.y = Mathf.Lerp(ja.y, Ziemia(p).y, Mathf.Clamp01(dt * 14f)); transform.position = p;
+        var rr = cel - p; rr.y = 0; return !wMiejscu && rr.magnitude < Mathf.Max(.15f, .3f * Przod) || t > koniec;
     }
-    // drzewo, skala albo mur na drodze: szuka wolnego kierunku z tej strony, z ktorej blizej do celu, i trzyma go chwile, zeby nie dreptac w miejscu
-    float Omijanie(float dt, float predkosc)
+    // drzewo, skala, mur albo inne zwierze na drodze: patrzy tak daleko, ile potrzebuje, zeby skrecic calym cialem, i wybiera wolny kierunek najblizszy celowi
+    float Omijanie(float dt, float predkosc, float zwrot)
     {
-        omijajNast -= dt; if (omijajNast > 0f) return omijaj; omijajNast = UnityEngine.Random.Range(.16f, .26f); var d = cel - transform.position; d.y = 0f; float dl = Mathf.Min(d.magnitude, Mathf.Max(2.2f * skala, predkosc * .8f)); if (dl < .4f) return omijaj = 0f; d.Normalize(); float w = Gatunek_ == "Slon" ? 1.1f : Gatunek_ == "Zyrafa" ? .8f : .4f;
-        for (int i = 0; i < 7; i++) { float k = i == 0 ? 0f : (i % 2 == 1 ? 1f : -1f) * (omijaj < 0f ? -1f : 1f) * 28f * ((i + 1) / 2); RaycastHit h; var o = transform.position + Vector3.up * (w + .35f) * skala; if (!Physics.SphereCast(o, w * .75f * skala, Quaternion.Euler(0f, k, 0f) * d, out h, dl, podloze, QueryTriggerInteraction.Ignore) || h.normal.y > .55f || h.collider.GetComponentInParent<Zwierze>() || h.collider is CharacterController) return omijaj = k; } return omijaj = 110f;
+        omijajNast -= dt; if (omijajNast > 0f) return omijaj; omijajNast = UnityEngine.Random.Range(.16f, .26f); var d = cel - transform.position; d.y = 0f; float doc = d.magnitude; if (doc < .4f) return omijaj = 0f; d /= doc; if (!Natura.Blisko(transform.position, 150f)) return omijaj = 0f;
+        float r = Szer + .16f * skala, luk = predkosc / Mathf.Max(.2f, zwrot * Mathf.Deg2Rad), daleko = Przod + Mathf.Min(doc, Mathf.Max(1.3f * skala, luk * 1.3f + predkosc * .5f)), strona = omijaj < 0f ? -1f : 1f, wyb = 0f, oc = -1e9f;
+        for (int i = 0; i < 9; i++) { float k = i == 0 ? 0f : (i % 2 == 1 ? strona : -strona) * 24f * ((i + 1) / 2), w = Wolne(transform.position, Quaternion.Euler(0f, k, 0f) * d, r, daleko); if (w >= daleko - .02f) return omijaj = k; float q = w - Mathf.Abs(k) * .012f * Przod; if (q > oc) { oc = q; wyb = k; } }
+        return omijaj = wyb;
     }
-    protected Transform Gracz() { return gracz ? gracz : Camera.main ? Camera.main.transform : null; }
+    // sam gracz, a nie kamera: kamera wisi kilka metrow za nim i zwierze reagowalo na nia
+    protected Transform Gracz()
+    {
+        if (gracz) return gracz;
+#if BRAX_WINDOWS
+        var g = BraxChampionsGry.Gracz; if (g) return g.transform;
+#endif
+        return Camera.main ? Camera.main.transform : null;
+    }
 
     // ---- LOD: siatki w GLB maja w nazwie _LOD0, _LOD1, _LOD2
     public static void Poziomy(GameObject go)

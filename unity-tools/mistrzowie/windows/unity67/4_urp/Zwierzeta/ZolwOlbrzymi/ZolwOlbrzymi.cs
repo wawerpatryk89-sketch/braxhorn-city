@@ -10,14 +10,14 @@ public class ZolwOlbrzymi : Czworonog
     static readonly Odglos[] Patrzenie = new[] { new Odglos(2.4f, "Stekniecie", 0.8f), new Odglos(5f, "Oddech", 0.7f) };
 
     [Header("Chowanie do skorupy")]
-    [Tooltip("Gdy gracz jest dalej niz tyle metrow, zolw wychodzi")] public float bezpiecznie = 4.5f;
+    [Tooltip("Gdy gracz jest dalej niz tyle metrow, zolw wychodzi")] public float bezpiecznie = 5.8f;
     [Tooltip("Najkrotszy czas w skorupie, sekundy")] public float wSkorupie = 4f;
     bool trzymaj, syk, stuk, oddech;
 
     public ZolwOlbrzymi()
     {
         predkoscChodu = 0.14f; predkoscBiegu = 0.3f; zwrotChod = 10f; zwrotBieg = 18f;
-        zauwaza = 2.4f; ucieka = 0f; promien = 10f;
+        zauwaza = 3.2f; ucieka = 0f; promien = 10f;
     }
     protected override float CyklChodu { get { return 2.6f; } }
     protected override float CyklBiegu { get { return 1.35f; } }
