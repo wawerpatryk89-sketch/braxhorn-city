@@ -80,7 +80,7 @@ float smuga(float2 p,float4 d,float F,float lod,float sz,float2 ob){ // pokrycie
             float4 frag(v2f IN) : SV_Target
             {
                 float2 p = IN.P.xz; float lx = p.x - _FSuw; if (lx <= .02 || p.y <= .02 || lx >= _FL.x - .02 || p.y >= _FL.y - .02) discard; float3 P = IN.P.xyz; float Gl = IN.P.w, Px = _FPx; float3 Cam = float3((_FKam.x - _FRect.x) / KJ + _FSuw, (_FKam.y - _FPoziom) / KJ, (_FRect.y - _FKam.z) / KJ), E = Cam - P; float s = length(E); float3 V = E / s; float st = s * Px, lod = log2(max(st, 1e-4)), grz = max(V.y, .03);
-                float3 L = _MM127Slonce.w > .5 ? _MM127Slonce.xyz : normalize(_WorldSpaceLightPos0.xyz); L.z = -L.z; L.y = max(L.y, .05); L = normalize(L); float3 SL_ = _LightColor0.rgb * 2.75, AMB = max(_BraxOtoczenie.rgb, 0) * 1.55; float db = Brzeg(IN.w.xz) / KJ, c = 0;
+                float3 L = _MM127Slonce.w > .5 ? _MM127Slonce.xyz : normalize(_WorldSpaceLightPos0.xyz); L.z = -L.z; L.y = max(L.y, .05); L = normalize(L); float3 SL_ = _LightColor0.rgb * 2.75 * (_BraxWyspa.x > .5 ? .60 : 1), AMB = max(_BraxOtoczenie.rgb, 0) * 1.55 * (_BraxWyspa.x > .5 ? .85 : 1); float db = Brzeg(IN.w.xz) / KJ, c = 0;
  float lodn=log2(max(st/sqrt(grz),1e-4)); // slad piksela na wodzie, usredniony
  float e=max(.05,st*.7),gl=Gl;float bb=bed(p);
  float h0=poziom(p),hx=poziom(p+float2(e,0.0)),hz=poziom(p+float2(0.0,e)),hx1=poziom(p-float2(e,0.0)),hz1=poziom(p-float2(0.0,e));gl=max(h0-bb,0.0);

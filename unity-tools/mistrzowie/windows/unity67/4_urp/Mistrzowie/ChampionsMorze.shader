@@ -207,7 +207,7 @@ Shader "Braxhorn/ChampionsMorze"
                 #endif
                 float depth = max(lvl - f.y, 0);
                 float3 L = _MM127Slonce.w > .5 ? _MM127Slonce.xyz : normalize(_WorldSpaceLightPos0.xyz);
-                float3 sun = _LightColor0.rgb, amb = _BraxOtoczenie.rgb;
+                float3 sun = _LightColor0.rgb * (_BraxWyspa.x > .5 ? .60 : 1), amb = _BraxOtoczenie.rgb * (_BraxWyspa.x > .5 ? .85 : 1);
                 float ndl = saturate(L.y);
                 // toward the open sea: the field's slope (the waves' fronts are across it)
                 float e = 1.5;

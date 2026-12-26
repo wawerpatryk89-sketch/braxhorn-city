@@ -30,6 +30,7 @@ Shader "Braxhorn/WyspaRoslina"
             #pragma target 4.5
             #pragma vertex MMVert
             #pragma fragment MMFrag
+            #pragma multi_compile_local _ BRAX_POSREDNIO
             #include_with_pragmas "Assets/Windows/URP/MMPragmyForward.hlsl"
             #define MM_FORWARD
             #include "Assets/Windows/URP/Powierzchnie/P_Wyspa_Roslina.hlsl"
@@ -44,6 +45,7 @@ Shader "Braxhorn/WyspaRoslina"
             #pragma target 4.5
             #pragma vertex MMVert
             #pragma fragment MMFrag
+            #pragma multi_compile_local _ BRAX_POSREDNIO
             #pragma multi_compile_instancing
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
@@ -61,6 +63,7 @@ Shader "Braxhorn/WyspaRoslina"
             #pragma target 4.5
             #pragma vertex MMVert
             #pragma fragment MMFrag
+            #pragma multi_compile_local _ BRAX_POSREDNIO
             #pragma multi_compile_instancing
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
@@ -77,6 +80,7 @@ Shader "Braxhorn/WyspaRoslina"
             #pragma target 4.5
             #pragma vertex MMVert
             #pragma fragment MMFrag
+            #pragma multi_compile_local _ BRAX_POSREDNIO
             #pragma multi_compile_instancing
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"

@@ -1,0 +1,24 @@
+// WYBÓR ROŚLIN NA KARCIE: które drzewa i krzewy widać i z jaką dokładnością. Procesor nic nie liczy dla 55 tysięcy sztuk.
+#pragma kernel Licz
+#pragma kernel Rozkazy
+#pragma kernel Zeruj
+#pragma kernel Proba
+struct Rodz { float4 odl; float4 inne; uint4 ad; };      // odl: koniec LOD0, LOD1, LOD2 (m modelu), promień; inne: środek y; ad: pierwszy, ile
+StructuredBuffer<float4> _Sztuki; StructuredBuffer<Rodz> _Rodzaje; RWStructuredBuffer<uint> _Widac, _Licznik; StructuredBuffer<uint> _Klucze; RWByteAddressBuffer _Args;
+float4 _Plaszcz[6]; float4 _Oko; int _Ile, _IleRoz, _IleKluczy, _Cien; float _Mnoz, _Blisko;
+[numthreads(64, 1, 1)] void Zeruj(uint3 id : SV_DispatchThreadID) { if ((int)id.x < _IleRoz * 3) _Licznik[id.x] = 0; }
+[numthreads(64, 1, 1)] void Licz(uint3 id : SV_DispatchThreadID)
+{
+    if ((int)id.x >= _Ile) return; float4 a = _Sztuki[id.x * 2], b = _Sztuki[id.x * 2 + 1]; uint t = (uint)(b.y + .5); Rodz r = _Rodzaje[t]; float ra = r.odl.w * a.w; float3 s = a.xyz + float3(0, r.inne.x * a.w, 0); float d = distance(s, _Oko.xyz), dm = d / (a.w * _Mnoz); uint l;
+    if (_Cien) { if (d > _Blisko + ra) return; l = dm < r.odl.y ? 1 : dm < r.odl.z ? 2 : 3; }
+    else { l = dm < r.odl.x ? 0 : dm < r.odl.y ? 1 : dm < r.odl.z ? 2 : 3; if (l < 3) [unroll] for (int i = 0; i < 6; i++) if (dot(_Plaszcz[i].xyz, s) + _Plaszcz[i].w < -ra) return; }
+    if (l > 2) return; uint n; InterlockedAdd(_Licznik[t * 3 + l], 1, n); _Widac[r.ad.x * 3 + l * r.ad.y + n] = id.x;
+}
+[numthreads(64, 1, 1)] void Rozkazy(uint3 id : SV_DispatchThreadID) { if ((int)id.x < _IleKluczy) _Args.Store(id.x * 20 + 4, _Licznik[_Klucze[id.x]]); }
+
+// próba dla pilota: co karta naprawdę dostała
+RWStructuredBuffer<float4> _Wynik;
+[numthreads(1, 1, 1)] void Proba(uint3 id : SV_DispatchThreadID)
+{
+    _Wynik[0] = float4(_Ile, _IleRoz, _IleKluczy, _Cien); _Wynik[1] = _Oko; _Wynik[2] = float4(_Mnoz, _Blisko, 0, 0); _Wynik[3] = _Plaszcz[0]; _Wynik[4] = _Plaszcz[5]; _Wynik[5] = _Sztuki[0]; _Wynik[6] = _Sztuki[1]; _Wynik[7] = _Rodzaje[0].odl; _Wynik[8] = float4(_Rodzaje[0].inne.x, _Rodzaje[0].ad.xy, 0); _Wynik[9] = float4(_Rodzaje[54].odl.xyz, _Rodzaje[54].ad.y);
+}

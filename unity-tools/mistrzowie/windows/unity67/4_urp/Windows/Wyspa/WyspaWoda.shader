@@ -6,7 +6,7 @@ Shader "Braxhorn/WyspaWoda"
         [NoScaleOffset] _MainTex ("Obraz (wodospad, piana)", 2D) = "white" {}
         [NoScaleOffset] _BumpMap ("Zmarszczki (RGB)", 2D) = "gray" {}
         _Typ ("0 jezioro, 1 rzeka, 2 wodospad, 3 piana", Float) = 0
-        _Barwa ("Barwa wody (liniowo)", Vector) = (.035,.30,.28,1)
+        _Barwa ("Barwa wody (liniowo)", Vector) = (.020,.150,.140,1)
         _Pochlanianie ("Pochłanianie na j.", Vector) = (.75,.17,.15,0)
         _Metnosc ("Mętność na j.", Float) = .20
         _Fala ("Siła zmarszczek", Float) = .5
@@ -64,6 +64,7 @@ Shader "Braxhorn/WyspaWoda"
                     else { float2 p = i.ws.xz; float A = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, p * .16 + t * float2(.03, .02)).a, B = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, p * .29 - t * float2(.04, .035)).a; float ob = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, u).a, puls = BraxSzum(p * .7 + t * float2(.5, .8)); a = ob * saturate(A * B * 1.7 + puls * .55); k = .92; }
                     a *= smoothstep(0., .45, gr) * .92; float3 c = k * (slo * cien * (.45 + .4 * saturate(L.y)) * .32 + amb * .85); c = BlendDistanceFog(c, i.cs); return float4(c * GetPreExposureMultiplier(), a);
                 }
+                if (V.y < 0.) { float2 zz = Zm(i.ws.xz * .09 + t * .03) * .02; float3 sc = SampleSceneColor(scr + zz) / max(GetPreExposureMultiplier(), 1e-4); return float4(lerp(sc, _Barwa.rgb * (slo * .25 + amb), .45) * GetPreExposureMultiplier(), 1.); }      // spod wody
                 float2 p = i.ws.xz, pl = _Typ > .5 ? normalize(float2(ddy(i.uv.y) * ddx(p.x) - ddx(i.uv.y) * ddy(p.x), 1e-4)) * 0. : 0.; float bl = saturate(1. - odl / 140.);
                 float2 z; if (_Typ > .5) { float2 u = i.uv; z = Zm(u * float2(1., .6) + float2(0, t * _Plyn * .32)) * .6 + Zm(u * float2(2.3, 1.4) + float2(.3, t * _Plyn * .55)) * .45 * bl + Zm(p * .21 + t * .05) * .3; }
                 else z = Zm(p * .055 + t * float2(.012, .009)) * .5 + Zm(p.yx * .13 - t * float2(.016, .021)) * .4 * (.4 + .6 * bl) + Zm(p * .41 + t * float2(.035, -.028)) * .28 * bl;

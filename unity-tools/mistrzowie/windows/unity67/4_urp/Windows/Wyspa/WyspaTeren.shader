@@ -36,7 +36,15 @@ Shader "Braxhorn/WyspaTeren"
             #pragma vertex MMVert
             #pragma fragment MMFrag
             #include_with_pragmas "Assets/Windows/URP/MMPragmyTeren.hlsl"
+            #pragma multi_compile_instancing
+            #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
             #define MM_FORWARD
+            #ifndef UNITY_DONT_INSTANCE_OBJECT_MATRICES
+            #define UNITY_DONT_INSTANCE_OBJECT_MATRICES
+            #endif
+            #ifndef UNITY_ASSUME_UNIFORM_SCALING
+            #define UNITY_ASSUME_UNIFORM_SCALING
+            #endif
             #include "Assets/Windows/URP/Powierzchnie/P_Wyspa_Teren.hlsl"
             #include "Assets/Windows/URP/MMPrzebiegi.hlsl"
             ENDHLSL
@@ -53,6 +61,12 @@ Shader "Braxhorn/WyspaTeren"
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #define MM_CIEN
+            #ifndef UNITY_DONT_INSTANCE_OBJECT_MATRICES
+            #define UNITY_DONT_INSTANCE_OBJECT_MATRICES
+            #endif
+            #ifndef UNITY_ASSUME_UNIFORM_SCALING
+            #define UNITY_ASSUME_UNIFORM_SCALING
+            #endif
             #include "Assets/Windows/URP/Powierzchnie/P_Wyspa_Teren.hlsl"
             #include "Assets/Windows/URP/MMPrzebiegi.hlsl"
             ENDHLSL
@@ -68,6 +82,12 @@ Shader "Braxhorn/WyspaTeren"
             #pragma multi_compile_instancing
             #pragma instancing_options assumeuniformscaling nomatrices nolightprobe nolightmap
             #define MM_GLEBIA
+            #ifndef UNITY_DONT_INSTANCE_OBJECT_MATRICES
+            #define UNITY_DONT_INSTANCE_OBJECT_MATRICES
+            #endif
+            #ifndef UNITY_ASSUME_UNIFORM_SCALING
+            #define UNITY_ASSUME_UNIFORM_SCALING
+            #endif
             #include "Assets/Windows/URP/Powierzchnie/P_Wyspa_Teren.hlsl"
             #include "Assets/Windows/URP/MMPrzebiegi.hlsl"
             ENDHLSL
@@ -86,6 +106,12 @@ Shader "Braxhorn/WyspaTeren"
             #pragma multi_compile _ _WRITE_SMOOTHNESS
             #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
             #define MM_NORMALNE
+            #ifndef UNITY_DONT_INSTANCE_OBJECT_MATRICES
+            #define UNITY_DONT_INSTANCE_OBJECT_MATRICES
+            #endif
+            #ifndef UNITY_ASSUME_UNIFORM_SCALING
+            #define UNITY_ASSUME_UNIFORM_SCALING
+            #endif
             #include "Assets/Windows/URP/Powierzchnie/P_Wyspa_Teren.hlsl"
             #include "Assets/Windows/URP/MMPrzebiegi.hlsl"
             ENDHLSL

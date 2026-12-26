@@ -507,7 +507,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         bool snap=dt>=.5f;   // Start, reset, teleport: kamera od razu na miejscu
         AutoYaw(dt,snap);
         szerokoscUjecia=Martwy?Mathf.MoveTowards(szerokoscUjecia,trzymanyPrzezRekina?1f:0f,dt*(trzymanyPrzezRekina?3.6f:1.2f)):0f;
-        Vector3 want=Martwy?TulowPlywaka-przodAtaku*(1.6f*szerokoscUjecia):championsCar?championsCar.transform.position+Vector3.up*1.75f:transform.position+Vector3.up*1.65f;
+        Vector3 want=Martwy?TulowPlywaka-przodAtaku*(1.6f*szerokoscUjecia):championsCar?championsCar.transform.position+Vector3.up*(1.75f+championsCar.kameraWyzej):transform.position+Vector3.up*1.65f;
         Transform carrier=championsCar ? championsCar.transform : (vessel ? vessel.transform : null);
         if(rivaRide)carrier=rivaRide.transform;
         var fotel=seat && seat.oczy!=Vector3.zero ? seat : null;
@@ -524,7 +524,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         cameraTarget=cameraGuard.Pivot(want,eased,core);
         float ya=yaw*Mathf.Deg2Rad,pi=pitch*Mathf.Deg2Rad;
         // właściciel 3.11 10:39: na jachcie „kamera ze środka, za kierownicą” — blisko za głową sternika (najwyżej 2.2 m)
-        float dist=championsCar?BraxKameraStandard.Auto(championsCar.Speed):vessel&&vessel.label=="JACHT"?Mathf.Min(distance,2.2f):distance;
+        float dist=championsCar?BraxKameraStandard.Auto(championsCar.Speed)*championsCar.kameraDal:vessel&&vessel.label=="JACHT"?Mathf.Min(distance,2.2f):distance;
         if(zewnatrz)
         {
             ya=(carrier.eulerAngles.y+180f+yaw-poczatkowyYaw)*Mathf.Deg2Rad;

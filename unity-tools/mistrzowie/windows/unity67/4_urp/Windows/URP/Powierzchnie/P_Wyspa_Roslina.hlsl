@@ -4,7 +4,23 @@
 #define MM_PRZESWIT
 #define MM_CIECIE
 #define MM_WLASNY_RUCH
+#define MM_WLASNE
+#ifdef BRAX_POSREDNIO
+#undef INSTANCING_ON
+#undef DOTS_INSTANCING_ON
+#endif
+#ifdef BRAX_POSREDNIO      // sztuki wybrane przez kartę (BraxRoslinyMM): wierzchołek dostaje numer sztuki
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Core.hlsl"
+#undef UNITY_VERTEX_INPUT_INSTANCE_ID
+#define UNITY_VERTEX_INPUT_INSTANCE_ID uint nr : SV_InstanceID;
 #include "Assets/Windows/URP/MMPodstawa.hlsl"
+#undef UNITY_VERTEX_INPUT_INSTANCE_ID
+#define UNITY_VERTEX_INPUT_INSTANCE_ID
+StructuredBuffer<uint> _BraxWidac; StructuredBuffer<float4> _BraxSztuki; float _BraxBaza;
+#define MM_SWIAT
+#else
+#include "Assets/Windows/URP/MMPodstawa.hlsl"
+#endif
 TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex); TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap); TEXTURE2D(_Orm); SAMPLER(sampler_Orm);
 CBUFFER_START(UnityPerMaterial)
     float4 _MainTex_ST, _MainTex_TexelSize, _Color;
@@ -14,11 +30,28 @@ CBUFFER_START(UnityPerMaterial)
 CBUFFER_END
 float4 _BraxGraczWyspa;  // gdzie stoi gracz, w = 1 gdy jest
 
+static float3 rP0; static float rSk;      // miejsce i skala tej sztuki
+void MMWierzcholek(inout MMWierz v, out float4 wl1, out float4 wl2)
+{
+    float3 sr;
+#ifdef BRAX_POSREDNIO
+    uint i = _BraxWidac[(uint)(_BraxBaza + .5) + v.nr]; float4 a = _BraxSztuki[i * 2], b = _BraxSztuki[i * 2 + 1]; float s, c; sincos(b.x, s, c); float3x3 ob = float3x3(c, 0, s, 0, 1, 0, -s, 0, c);
+    rP0 = a.xyz; rSk = a.w; sr = a.xyz + mul(ob, _Srodek.xyz) * a.w; v.pos = float4(a.xyz + mul(ob, v.pos.xyz) * a.w, 1.); v.normal = mul(ob, v.normal); v.tangent.xyz = mul(ob, v.tangent.xyz);
+#else
+    float4x4 m = GetObjectToWorldMatrix(); rP0 = float3(m._m03, m._m13, m._m23); rSk = max(length(float3(m._m01, m._m11, m._m21)), 1e-3); sr = mul(m, float4(_Srodek.xyz, 1.)).xyz;
+#endif
+    wl1 = float4(rP0, rSk); wl2 = float4(sr, max(_Srodek.w * rSk, .1));
+}
 float3 MMRuch(float3 ws, MMWierz v)
 {
-    float4x4 m = GetObjectToWorldMatrix(); float3 p0 = float3(m._m03, m._m13, m._m23), r = ws - p0; float sk = max(length(float3(m._m01, m._m11, m._m21)), 1e-3), H = max(_Wiatr.w * sk, .15), h = saturate(r.y / H), t = _Time.y;
+    float3 p0 = rP0, r = ws - p0; float sk = rSk, H = max(_Wiatr.w * sk, .15), h = saturate(r.y / H), t = _Time.y;
     float2 k = _BraxWiatr.zw; k = dot(k, k) > .01 ? normalize(k) : float2(.8, .6); float2 bok = float2(-k.y, k.x);
-    float w = max(_BraxPogoda.z, .26), faza = dot(p0.xz, float2(.37, .23)), pod = BraxSzum(p0.xz * .022 - k * _BraxWiatrT.y * .022), sila = w * (.30 + 1.1 * pod);
+    float w = max(_BraxPogoda.z, .42), faza = dot(p0.xz, float2(.37, .23)), pod = BraxSzum(p0.xz * .022 - k * (_BraxWiatrT.y + t * 3.5) * .022), sila = w * (.30 + 1.1 * pod);
+    if (_Trawa > 1.5)
+    {
+        // baner między dwoma drążkami: góra i dół trzymają, środek wydyma się i faluje
+        float f = saturate(v.uv0.y), b = sin(f * 3.14159); float3 n = TransformObjectToWorldNormal(v.normal); return ws + n * (b * (.10 * w + .16 * sila) * (.55 + .45 * sin(t * 1.3 + faza)) + b * w * .10 * sin(t * 4.1 + f * 9. + v.uv0.x * 4. + faza)) ;
+    }
     if (_Trawa > .5)
     {
         // łan: podmuch biegnie po trawie falą, a każde źdźbło drży osobno
@@ -36,7 +69,7 @@ float3 MMRuch(float3 ws, MMWierz v)
 float RKrycie(float2 uv, float a)
 {
     // z daleka liście nie znikają: krycie rośnie z odległością, brzeg liścia zawsze ostry
-    float2 p = uv * _MainTex_TexelSize.zw; float lod = max(0., .5 * log2(max(max(dot(ddx(p), ddx(p)), dot(ddy(p), ddy(p))), 1e-8))); a *= 1. + lod * .22; return (a - _Cutoff) / max(fwidth(a), 1e-3) * .5 + .5;
+    float2 p = uv * _MainTex_TexelSize.zw; float lod = max(0., .5 * log2(max(max(dot(ddx(p), ddx(p)), dot(ddy(p), ddy(p))), 1e-8))); a *= 1. + lod * (_Trawa > .5 ? .02 : .09); return (a - _Cutoff) / max(fwidth(a), 1e-3) * .5 + .5;
 }
 float MMCiecie(MMDane d)
 {
@@ -45,19 +78,21 @@ float MMCiecie(MMDane d)
 void MMPowierzchnia(MMDane d, inout MMPow s)
 {
     float2 uv = d.uv.xy * _MainTex_ST.xy + _MainTex_ST.zw; float4 c = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, uv); s.ciecie = _AlphaClip < .5 ? 1. : RKrycie(uv, c.a * _Color.a) - .5;
-    float4x4 m = GetObjectToWorldMatrix(); float3 p0 = float3(m._m03, m._m13, m._m23); float hz = BraxHasz(p0.xz * 3.17), hq = BraxHasz(p0.zx * 1.71 + 9.);
+    float3 p0 = d.wl1.xyz; float hz = BraxHasz(p0.xz * 3.17), hq = BraxHasz(p0.zx * 1.71 + 9.);
     // każda sztuka ma trochę inny odcień i jasność, jak w prawdziwym lesie
-    s.albedo = c.rgb * _Color.rgb; if (_AlphaClip > .5 || _Trawa > .5) s.albedo *= lerp(.80, 1.14, hz) * lerp(float3(1.06, 1., .82), float3(.93, 1., 1.05), hq);
+    s.albedo = c.rgb * _Color.rgb; if (_Trawa < 1.5 && (_AlphaClip > .5 || _Trawa > .5)) s.albedo *= lerp(.80, 1.14, hz) * lerp(float3(1.06, 1., .82), float3(.93, 1., 1.05), hq);
     float3 n = normalize(d.n); 
     if (_Relief > .5) { float3 nt = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, uv).xyz * 2. - 1.; n = MMNormalna(d, normalize(nt), uv, true); } else if (!d.przod) n = -n;
-    float h = saturate((d.ws.y - p0.y) / max(_Wiatr.w * length(float3(m._m01, m._m11, m._m21)), .1)); s.zaciem = 1.;
+    float h = saturate((d.ws.y - p0.y) / max(_Wiatr.w * d.wl1.w, .1)); s.zaciem = 1.;
     if (_Kula > .01)
     {
         // korona świeci jak bryła, a nie jak tysiąc osobnych kartek: normalna od środka korony, w głębi ciemniej
-        float3 sr = mul(m, float4(_Srodek.xyz, 1.)).xyz, k = d.ws - sr; float ra = max(_Srodek.w * length(float3(m._m00, m._m10, m._m20)), .1), od = length(k) / ra; float3 kn = normalize(k + float3(0., ra * .25, 0.)); n = normalize(lerp(n, kn, _Kula)); s.zaciem = lerp(.38, 1., smoothstep(.15, .95, od)) * lerp(.72, 1., smoothstep(-.6, .5, kn.y));
+        float3 k = d.ws - d.wl2.xyz; float ra = d.wl2.w, od = length(k) / ra; float3 kn = normalize(k + float3(0., ra * .25, 0.)); n = normalize(lerp(n, kn, _Kula)); s.zaciem = lerp(.22, 1., smoothstep(.10, .92, od)) * lerp(.55, 1., smoothstep(-.7, .6, kn.y));
+        // kępy jaśniejszych i ciemniejszych liści, w głębi korony ciemno, na wierzchu młode, żółtsze
+        float3 q = d.ws * .85; float ke = BraxSzum(q.xz + q.y * .73) * .6 + BraxSzum(q.zy * 2.7 + q.x) * .4; s.albedo *= lerp(.58, 1.28, smoothstep(.18, .82, ke)) * lerp(.62, 1.08, smoothstep(.25, .95, od)); s.albedo = lerp(s.albedo, s.albedo * float3(1.22, 1.08, .72), smoothstep(.72, 1., od) * smoothstep(.45, .8, ke) * .55);
     }
-    if (_Trawa > .5) { n = normalize(lerp(n, float3(0., 1., 0.), .72)); s.zaciem = lerp(.42, 1., smoothstep(0., .55, h)); s.albedo *= lerp(.62, 1.06, smoothstep(0., .8, h)); }
+    if (_Trawa > .5 && _Trawa < 1.5) { n = normalize(lerp(n, float3(0., 1., 0.), .72)); s.zaciem = lerp(.42, 1., smoothstep(0., .55, h)); s.albedo *= lerp(.62, 1.06, smoothstep(0., .8, h)); }
     s.n = n; float r = _Szorstkosc; if (_AlphaClip < .5 && _Trawa < .5) { float3 orm = SAMPLE_TEXTURE2D(_Orm, sampler_Orm, uv).rgb; r *= orm.g; s.zaciem *= orm.r; s.zaciem *= lerp(.55, 1., smoothstep(0., .06, h)); }
-    s.gladkosc = 1. - clamp(r, .30, 1.); s.metal = 0.; s.f0 = .04; s.przeswit = _Przeswit; s.owiniecie = _Przeswit * .8;
+    if (_Trawa > .5) r = max(r, .92); else if (_AlphaClip > .5) r = max(r, .56); s.gladkosc = 1. - clamp(r, .30, 1.); s.metal = 0.; s.f0 = .04; s.przeswit = _Przeswit; s.owiniecie = _Przeswit * .8;
 }
 #endif

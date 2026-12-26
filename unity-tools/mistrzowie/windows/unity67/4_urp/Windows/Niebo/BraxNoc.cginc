@@ -121,9 +121,10 @@ inline float BraxGestosc(float2 p, int okt)
     [loop] for (int i = 0; i < okt; i++) { s += a * BraxSzum(p); p = mul(m, p) + 7.3; a *= .5; } return s;
 }
 // czyste niebo bez zdjęcia: głęboki błękit w górze, jasny pas przy horyzoncie, ciepła poświata wokół słońca (właściciel 26.12, 04:38: „ładniejszą pogodę, mniej chmurek, słońce”)
+float4 _BraxWyspa;      // x = 1 na wyspie zwierząt: głębszy błękit i białe, kłębiaste chmury jak na zdjęciach kolegi
 inline float3 BraxCzysteNiebo(float3 d, float3 slonce)
 {
-    float y = saturate(d.y), s = saturate(dot(d, slonce)); float3 c = lerp(float3(.70, .81, .90), float3(.30, .52, .84), 1 - exp(-y * 5.2)); c = lerp(c, float3(.105, .245, .585), smoothstep(.12, 1, y));
+    float y = saturate(d.y), s = saturate(dot(d, slonce)); float3 c = lerp(float3(.70, .81, .90), float3(.30, .52, .84), 1 - exp(-y * 5.2)); c = lerp(c, float3(.105, .245, .585), smoothstep(.12, 1, y)); if (_BraxWyspa.x > .5) c = lerp(float3(.40, .54, .74), lerp(float3(.105, .250, .560), float3(.040, .125, .385), smoothstep(.10, .95, y)), 1 - exp(-y * 6.5));
     return c + float3(1, .93, .80) * (pow(s, 5) * .07 + pow(s, 32) * .16) * smoothstep(-.02, .1, slonce.y) + float3(.10, .08, .05) * exp(-y * 14) * (.4 + .6 * pow(s, 3));
 }
 // tęcza: łuk 42° wokół punktu naprzeciw słońca, czerwień na zewnątrz, wewnątrz niebo odrobinę jaśniejsze, wyżej słaby drugi łuk z odwróconymi barwami (_BraxNiebo.z = siła po deszczu)
@@ -138,7 +139,7 @@ inline float3 BraxTecza(float3 d, float3 slonce)
 inline float4 BraxChmury(float3 d, float noc, float3 slonce, float3 barwaS, float blask, float otocz)
 {
     if (d.y < .015) return 0; float zach = _BraxPogoda.x, burza = saturate((zach - .6) * 2.5);
-    float2 p = d.xz / (d.y + .12) * 1.55 + _BraxWiatr.xy * .00085; float g = BraxGestosc(p, 6), prog = lerp(.665, .25, zach) + .16 * saturate(1 - zach * 7), k = smoothstep(prog, prog + lerp(.15, .34, saturate(zach * 1.3)), g); if (k <= .002) return 0;
+    float2 p = d.xz / (d.y + .12) * 1.55 + _BraxWiatr.xy * .00085; float g = BraxGestosc(p, 6), prog = lerp(.665, .25, zach) + .16 * saturate(1 - zach * 7), k; if (_BraxWyspa.x > .5) prog -= .205 * saturate(1 - zach * 2); k = smoothstep(prog, prog + lerp(_BraxWyspa.x > .5 ? .085 : .15, .34, saturate(zach * 1.3)), g); if (k <= .002) return 0;
     float g2 = BraxGestosc(p + slonce.xz / (abs(slonce.y) + .35) * .16, 4), sw = exp(-max(0, g2 - prog) * lerp(3.2, 5.5, burza)) * (1 - .35 * k);
     float3 cien = lerp(float3(.68, .75, .86), float3(.15, .17, .20), burza) * otocz, jasno = barwaS * lerp(1.22, .30, burza) * (.25 + .75 * blask);
     float3 dz = cien * .85 + jasno * sw; float s = saturate(dot(d, slonce)); dz += barwaS * blask * pow(s, 10) * .35 * sw * (1 - burza);

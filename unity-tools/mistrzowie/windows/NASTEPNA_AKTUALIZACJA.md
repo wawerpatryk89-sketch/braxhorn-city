@@ -256,3 +256,14 @@ Dopisane 25.12, 20:41–20:43:
 215. **Prom przy pomoście** (26.12, 20:16): gracz zaczyna tam, gdzie przypływa prom, i może do niego wsiąść.
 216. **Wypożyczalnia jeepów** (26.12, 20:19): osiem jeepów stoi na parkingu Safari i da się nimi jeździć; skutery i łodzie na swoich miejscach.
 217. **Pomost przy przystani od nowa** (26.12, 20:18: „mostek tragedia, strasznie sztuczny”): osobne deski, łby gwoździ, szpary.
+218. **Drzewa i rośliny na wyspie żywe, nie sztuczne** (26.12, 20:49–20:55: „drzewa są sztuczne i nieruchome”, „gorzej niż na telefonie”; sucha trawa „w miarę okej”). Rysuje je karta (`BraxRoslinyMM`), ruch widoczny z bliska i z daleka.
+219. **Grafika na maksa, kolory i kontrast ze zdjęć** (26.12, 20:49).
+220. **Budynek powitalny na wprost pomostu** (26.12, 20:50: „tam tekstur nie ma”): ściany, dach i szyld mają mieć widoczny materiał także z pomostu.
+221. **Jeep: kamera dalej od auta, jak w mieście** (26.12, 20:51).
+222. **Jeep: otwierane drzwi i wsiadanie dopasowane do jeepa** (26.12, 20:51 i 20:53): wyżej niż do auta sportowego, ręka na klamce, noga na progu.
+223. **Jeep: koła toczą się prosto** (26.12, 20:51: „bokiem”). W pliku oś koła jest obrócona o 90 stopni, każde koło dostaje własną prostą oś.
+224. **Auto nie jeździ pod wodą** (26.12, 20:55): przy głębokości ponad 0,85 j. staje.
+225. **Piasek reaguje na buty i koła** (26.12, 20:53: „nie sypie się nic”): odciski, ślady opon, piasek i kurz spod kół.
+226. **Droga z wypożyczalni do dżungli** (26.12, 20:53: „gdzie jest droga na dżunglę, bo jej nie widzę”): w planie kolegi jej nie było, parking leży 7–9 m niżej niż pętla. Dorobiony wjazd ok. 70 m i drogowskazy.
+227. **Woda w jeziorze naturalna** (26.12, 20:55: „sztuczna, tragedia”). Morze mocniejsze (20:53).
+228. **Wyjazd z parkingu bez zaczepiania** (26.12, 20:56: „jest kolizja i nie mogę wyjechać”).

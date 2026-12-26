@@ -13,7 +13,7 @@ public sealed class BraxMokrzyMM : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Zeruj() { Aktywne = false; }
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Boot() { var g = new GameObject("BRAXHORN mokrzy ludzie"); DontDestroyOnLoad(g); g.AddComponent<BraxMokrzyMM>(); }
 
-    sealed class Stopa { public Transform t; public float y, v; public bool leci; }
+    sealed class Stopa { public Transform t; public float y, v; public bool leci, opada; }
     sealed class Osoba { public Transform t; public readonly List<SkinnedMeshRenderer> r = new List<SkinnedMeshRenderer>(); public float mokro, wpisane = -1f; public Vector3 bylo, kier; public float szyb; public Stopa lewa, prawa; public bool gracz; }
     readonly Dictionary<Transform, Osoba> osoby = new Dictionary<Transform, Osoba>(); readonly List<Transform> martwe = new List<Transform>(); MaterialPropertyBlock mpb; float nastSpis, nastMokro, bylMokro; static readonly int IdM = Shader.PropertyToID("_BraxMokrosc");
 
@@ -34,12 +34,14 @@ public sealed class BraxMokrzyMM : MonoBehaviour
     void Update()
     {
         var k = Camera.main; if (!k) return; var o = k.transform.position; float dt = Time.deltaTime; bool pada = BraxPogodaMM.Deszcz > .02f, mokro = BraxPogodaMM.Mokro > .25f;
-        if ((pada || Aktywne || mokro || plaza) && Time.unscaledTime > nastSpis) { nastSpis = Time.unscaledTime + 2.5f; Spis(o); }
+        if ((pada || Aktywne || mokro || plaza || BraxWyspaGra.NaWyspie) && Time.unscaledTime > nastSpis) { nastSpis = Time.unscaledTime + 2.5f; Spis(o); }
         if (Time.unscaledTime > nastMokro) { float d = Mathf.Min(1f, Time.unscaledTime - bylMokro); bylMokro = Time.unscaledTime; nastMokro = Time.unscaledTime + .25f; Mokniecie(d, o); }
         var gr = BraxChampionsGry.Gracz; if (gr) { if (Time.unscaledTime > nastPlaza) { nastPlaza = Time.unscaledTime + .5f; plaza = Piasek(gr.transform.position, out _) || plaza && (gr.transform.position - ostPiasek).sqrMagnitude < 60f * 60f; if (Piasek(gr.transform.position, out var pk)) ostPiasek = pk; } }
-        if (dt > 0f) { if (mokro || plaza) Kroki(dt, o); if (mokro) Kola(dt, o); Lot(dt); if (gr) slady.Klatka(gr.transform.position, plaza, BraxPogodaMM.Wiatr); }
+        if (dt > 0f) { if (mokro || plaza || BraxWyspaGra.NaWyspie) Kroki(dt, o); if (mokro) Kola(dt, o); if (gr && (plaza || BraxWyspaGra.NaWyspie)) KolaPiasek(gr, dt); Lot(dt); if (gr) slady.Klatka(gr.transform.position, plaza, BraxPogodaMM.Wiatr); }
     }
     float nastPlaza; Vector3 ostPiasek;
+    /// <summary>dla pilota: co jest pod nogami gracza i czy ślady działają</summary>
+    public static string Opis() { var g = BraxChampionsGry.Gracz; if (!jest || !g) return "nie działa"; var p = g.transform.position; bool a = Physics.Raycast(p + Vector3.up * .6f, Vector3.down, out var h, 1.8f, ~(1 << 2), QueryTriggerInteraction.Ignore); var par = Shader.GetGlobalVector("_BraxSladyPar"); string os = ""; foreach (var o in jest.osoby) if (o.Value.gracz) os += (o.Key ? o.Key.name : "?") + " noga " + (o.Value.lewa != null && o.Value.lewa.t ? o.Value.lewa.t.name + " " + (o.Value.lewa.t.position.y - p.y).ToString("F2") : "brak") + "; "; return "plaża " + jest.plaza + ", pod nogami " + (a ? h.collider.name + " " + h.collider.GetType().Name : "nic") + ", piasek " + Piasek(p, out _) + ", mapa " + par + ", gracz: " + os + "odcisków dotąd " + krokow + ", opon " + opon + ", ostatni krok na: " + ostGrunt; }
     // wyspa zwierząt to teren Unity: ślady tylko tam, gdzie jego mapa ma piasek (druga warstwa)
     static bool PiasekTerenu(RaycastHit h) { var t = h.collider.GetComponent<Terrain>(); if (!t) return false; var d = t.terrainData; var q = h.point - t.transform.position; int a = d.alphamapResolution, x = Mathf.Clamp((int)(q.x / d.size.x * a), 0, a - 1), z = Mathf.Clamp((int)(q.z / d.size.z * a), 0, a - 1); return d.alphamapLayers > 1 && d.GetAlphamaps(x, z, 1, 1)[0, 0, 1] > .45f; }
     static bool Piasek(Vector3 p, out Vector3 punkt)
@@ -83,8 +85,9 @@ public sealed class BraxMokrzyMM : MonoBehaviour
     }
     void Krok(Osoba os, Stopa s, float dt)
     {
-        if (s == null || !s.t) return; var p = s.t.position; float vy = (p.y - s.y) / dt; s.y = p.y; s.v = Mathf.Lerp(s.v, vy, .6f); if (s.v > .25f) s.leci = true; if (!s.leci || s.v < -.18f || s.v > .10f || os.szyb < .5f || p.y - os.t.position.y > .24f) return; s.leci = false;
-        if (plaza && Piasek(p, out var pp))
+        if (s == null || !s.t) return; var p = s.t.position; float vy = (p.y - s.y) / dt; s.y = p.y; s.v = Mathf.Lerp(s.v, vy, .6f); if (s.v > .25f || vy > .5f) { if (!s.leci) s.opada = false; s.leci = true; } if (s.leci && vy < -.25f) s.opada = true; if (!s.leci || !s.opada || vy < -.22f || os.szyb < .5f) return; if (!Grunt(p + Vector3.up * .5f, 1.4f, os.t, out var gr) || p.y - gr.point.y > .40f) return; s.leci = s.opada = false; var pp = gr.point; int rodz = plaza || BraxWyspaGra.NaWyspie ? Podloze(gr) : 0; if (rodz == 1) krokow++; ostGrunt = gr.collider.name + " " + rodz;
+        if (rodz == 2 && BraxPogodaMM.Mokro < .25f) { float mp = Mathf.InverseLerp(2f, 7f, os.szyb); int kz = (int)Mathf.Lerp(1f, 6f, mp); for (int i = 0; i < kz; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.2f, .8f, L()) * (.5f + mp); Dodaj(pp + new Vector3(Mathf.Cos(a) * .06f, .015f, Mathf.Sin(a) * .1f), new Vector3(Mathf.Cos(a) * w, Mathf.Lerp(.3f, 1.2f, L()) * (.4f + mp * .6f), Mathf.Sin(a) * w), .45f, Mathf.Lerp(.002f, .005f, L()), 3); } if (L() < .35f + .65f * mp) Dodaj(pp + Vector3.up * .05f, os.kier * (os.szyb * .12f) + Vector3.up * .25f, Mathf.Lerp(.5f, 1.0f, mp), Mathf.Lerp(.07f, .16f, mp), 5); }
+        if (rodz == 1)
         {
             // mokry piasek jest przy wodzie i w deszczu: ubija się i trzyma odcisk; suchy osypuje się i pryska spod buta
             float mk = Mathf.Max(Mathf.InverseLerp(morze + .75f, morze + .30f, pp.y), BraxPogodaMM.Mokro), m2 = Mathf.InverseLerp(.8f, 6f, os.szyb); var pr = os.szyb > .3f && os.kier.sqrMagnitude > .01f ? os.kier : os.t.forward; if (pp.y < morze - .04f) return;
@@ -95,6 +98,30 @@ public sealed class BraxMokrzyMM : MonoBehaviour
         int ile = (int)Mathf.Lerp(7f, 24f, moc) + (int)(kal * 26f); for (int i = 0; i < ile; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.5f, 1.5f, L()) * (1f + moc * 1.1f + kal * .7f); Dodaj(ziemia + new Vector3(Mathf.Cos(a) * .07f, 0f, Mathf.Sin(a) * .13f), new Vector3(Mathf.Cos(a) * w * .8f, Mathf.Lerp(.7f, 2.0f, L()) * (.7f + moc * .8f + kal * .4f), Mathf.Sin(a) * w * .8f) + przod * (moc * .8f), .55f, Mathf.Lerp(.004f, .011f, L() * L()), 0); }
         Dodaj(ziemia, Vector3.zero, .55f, .16f + .22f * kal + .08f * moc, 1); if (kal > .3f) Dodaj(ziemia, Vector3.zero, .85f, .42f, 1);
         if (kroki.Length > 0) { int n = los.Next(kroki.Length); if (n == ostKrok) n = (n + 1) % kroki.Length; ostKrok = n; var g = glosy[nastGlos++ % glosy.Length]; g.transform.position = ziemia; g.pitch = .92f + .18f * L(); g.PlayOneShot(kroki[n], (os.gracz ? .55f : .30f) * (.45f + .35f * moc + .35f * kal)); }
+    }
+    static readonly RaycastHit[] traf = new RaycastHit[12];
+    /// <summary>pierwszy grunt pod punktem; ciała postaci i aut się nie liczą (promień spod kolana trafiał w samego gracza i odcisk przepadał)</summary>
+    static bool Grunt(Vector3 od, float ile, Transform kto, out RaycastHit h)
+    {
+        int n = Physics.RaycastNonAlloc(od, Vector3.down, traf, ile, ~(1 << 2), QueryTriggerInteraction.Ignore); h = default; float naj = 1e9f; bool jest = false; for (int i = 0; i < n; i++) { var c = traf[i].collider; if (traf[i].distance >= naj || c is CharacterController || c is CapsuleCollider || c.attachedRigidbody || kto && (c.transform.IsChildOf(kto) || kto.IsChildOf(c.transform))) continue; naj = traf[i].distance; h = traf[i]; jest = true; } return jest;
+    }
+    static string ostGrunt = "-"; static int krokow, opon; float droga; int ktore;
+    /// <summary>co jest pod butem albo kołem: 1 piasek, 2 ruda sucha ziemia, 0 reszta</summary>
+    static int Podloze(RaycastHit h)
+    {
+        var n = h.collider.name; if (n.StartsWith("Plaża: teren") || n.StartsWith("Wyspa: teren")) return 1; if (!n.StartsWith("Wyspa | teren")) return 0; var t = h.collider.GetComponent<Terrain>(); if (!t) return 0; var d = t.terrainData; var q = h.point - t.transform.position; int a = d.alphamapResolution, x = Mathf.Clamp((int)(q.x / d.size.x * a), 0, a - 1), z = Mathf.Clamp((int)(q.z / d.size.z * a), 0, a - 1); var m = d.GetAlphamaps(x, z, 1, 1); if (d.alphamapLayers > 1 && m[0, 0, 1] > .45f) return 1; int naj = 0; for (int i = 1; i < d.alphamapLayers; i++) if (m[0, 0, i] > m[0, 0, naj]) naj = i; string w = d.terrainLayers[naj] ? d.terrainLayers[naj].name : ""; return w.Contains("later") || w.Contains("droga") || w.Contains("sucha") || w.Contains("sawan") || w.Contains("ziemia") ? 2 : 0;
+    }
+    // jeep po piasku i rudej ziemi: opony zostawiają ślad, spod kół leci piasek i kurz
+    void KolaPiasek(BraxGymPlayer g, float dt)
+    {
+        var c = g.championsCar; if (!c || c.rollingWheels == null || c.rollingWheels.Length == 0) return; float sz = Mathf.Abs(c.Speed); if (sz < .4f || sz > 90f) return; droga += sz * dt; bool odcisk = droga > .30f; if (odcisk) droga = 0f; float m = Mathf.InverseLerp(1.5f, 22f, sz); var f = c.transform.forward * Mathf.Sign(c.Speed); int kol = 0;
+        foreach (var w in c.rollingWheels)
+        {
+            if (!w) continue; bool tyl = Vector3.Dot(w.position - c.transform.position, c.transform.forward) < 0f; kol++; if (!Grunt(w.position + Vector3.up * .3f, 2.2f, c.transform, out var h)) continue; int r = Podloze(h); if (r == 0) continue; float mk = Mathf.Max(Mathf.InverseLerp(morze + .75f, morze + .30f, h.point.y), BraxPogodaMM.Mokro); if (h.point.y < morze - .04f) continue;
+            if (r == 1 && odcisk) { slady.Stopa(h.point, c.transform.forward, mk, 0f, 1.25f); opon++; }
+            float ile = Mathf.Lerp(8f, 150f, m) * (tyl ? 1f : .35f) * (1f - .8f * mk) * dt; int n1 = (int)ile + (L() < ile - (int)ile ? 1 : 0); for (int i = 0; i < n1; i++) Dodaj(h.point + new Vector3(S() * .12f, .03f, S() * .12f), -f * (sz * .28f * L()) + new Vector3(S() * (.4f + 1.4f * m), Mathf.Lerp(.5f, 3.0f, L()) * (.4f + m), S() * (.4f + 1.4f * m)), .7f, Mathf.Lerp(.003f, .009f, L()), 3);
+            if (tyl && L() < Mathf.Lerp(5f, 26f, m) * (1f - mk) * dt) Dodaj(h.point + new Vector3(S() * .15f, .18f, S() * .15f), f * (sz * .22f) + Vector3.up * Mathf.Lerp(.3f, .9f, L()), Mathf.Lerp(.9f, 2.4f, m), Mathf.Lerp(.22f, .55f, m), (byte)(r == 1 ? 6 : 5));
+        }
     }
     // ---------------- auta ----------------
     void Kola(float dt, Vector3 o)
@@ -117,8 +144,8 @@ public sealed class BraxMokrzyMM : MonoBehaviour
         v.Clear(); n.Clear(); u.Clear(); tr.Clear(); int zywe = 0;
         for (int i = 0; i < ileKr; i++)
         {
-            ref var q = ref kr[i]; if (q.zycie <= 0f) continue; q.zycie -= dt; if (q.zycie <= 0f) continue; zywe++; if (q.rodzaj == 0 || q.rodzaj >= 3) q.v.y -= 9.81f * dt; else if (q.rodzaj == 2) q.v *= Mathf.Exp(-dt * 2.2f); q.p += q.v * dt; float w = 1f - q.zycie / q.dl;
-            int b = v.Count; for (int c = 0; c < 4; c++) { v.Add(q.p); n.Add(q.rodzaj == 0 || q.rodzaj >= 3 ? q.v : Vector3.zero); u.Add(new Vector4((c & 1) * 2 - 1, (c >> 1) * 2 - 1, q.wiel, q.rodzaj + Mathf.Clamp(w, 0f, .999f))); } tr.Add(b); tr.Add(b + 1); tr.Add(b + 2); tr.Add(b + 2); tr.Add(b + 1); tr.Add(b + 3);
+            ref var q = ref kr[i]; if (q.zycie <= 0f) continue; q.zycie -= dt; if (q.zycie <= 0f) continue; zywe++; if (q.rodzaj == 0 || q.rodzaj == 3 || q.rodzaj == 4) q.v.y -= 9.81f * dt; else if (q.rodzaj == 2 || q.rodzaj >= 5) q.v *= Mathf.Exp(-dt * 2.2f); q.p += q.v * dt; float w = 1f - q.zycie / q.dl;
+            int b = v.Count; for (int c = 0; c < 4; c++) { v.Add(q.p); n.Add(q.rodzaj == 0 || q.rodzaj == 3 || q.rodzaj == 4 ? q.v : Vector3.zero); u.Add(new Vector4((c & 1) * 2 - 1, (c >> 1) * 2 - 1, q.wiel, q.rodzaj + Mathf.Clamp(w, 0f, .999f))); } tr.Add(b); tr.Add(b + 1); tr.Add(b + 2); tr.Add(b + 2); tr.Add(b + 1); tr.Add(b + 3);
         }
         if (zywe == 0) { ileKr = nastKr = 0; return; } if (!mat) return; siatka.Clear(false); siatka.indexFormat = IndexFormat.UInt32; siatka.SetVertices(v); siatka.SetNormals(n); siatka.SetUVs(0, u); siatka.SetTriangles(tr, 0, false); siatka.bounds = new Bounds(Vector3.zero, Vector3.one * 40000f);
         Graphics.DrawMesh(siatka, Matrix4x4.identity, mat, 0, null, 0, null, ShadowCastingMode.Off, false);

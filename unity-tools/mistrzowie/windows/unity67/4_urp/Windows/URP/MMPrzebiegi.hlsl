@@ -35,7 +35,11 @@ MMWyj MMVert(MMWierz v)
 #ifdef MM_WLASNE
     MMWierzcholek(v, o.wl1, o.wl2);
 #endif
+#ifdef MM_SWIAT      // wierzchołek już stoi na swoim miejscu w świecie: przy rysowaniu przez kartę Unity podaje w macierzy środek zasięgu, a nie jedynkę
+    o.ws = MMRuch(v.pos.xyz, v); o.n = v.normal * rsqrt(max(dot(v.normal, v.normal), 1e-12)); float3 t = v.tangent.xyz; t *= rsqrt(max(dot(t, t), 1e-12)); o.t = float4(t, v.tangent.w);
+#else
     o.ws = MMRuch(TransformObjectToWorld(v.pos.xyz), v); o.n = TransformObjectToWorldNormal(v.normal); float3 t = mul((float3x3)GetObjectToWorldMatrix(), v.tangent.xyz); t *= rsqrt(max(dot(t, t), 1e-12)); o.t = float4(t, v.tangent.w * GetOddNegativeScale());
+#endif
     o.uv = float4(v.uv0, v.uv1); o.kol = v.kol; o.zap = MMZapis(v.zap3, v.zap7);
 #if defined(MM_META)
     o.cs = UnityMetaVertexPosition(v.pos.xyz, v.uv1, v.uv2);

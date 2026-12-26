@@ -24,6 +24,7 @@ public sealed class BraxMorzeFale : MonoBehaviour
     void Update()
     {
         float w = BraxPogodaMM.Teraz switch { BraxPogodaMM.Stan.Slonce => .15f, BraxPogodaMM.Stan.Chmury => .28f, BraxPogodaMM.Stan.Mzawka => .24f, BraxPogodaMM.Stan.Ulewa => .52f, BraxPogodaMM.Stan.Wichura => 1f, BraxPogodaMM.Stan.Burza => .95f, BraxPogodaMM.Stan.Huragan => 1.35f, _ => .3f };
+        if (BraxWyspaGra.NaWyspie) w = Mathf.Max(w, .44f);      // otwarte morze przy wyspie: fale widać zawsze (właściciel 26.12, 20:53: „morze jest słabe”)
         Rozkolys = Mathf.MoveTowards(Rozkolys, w, Time.deltaTime / (w > Rozkolys ? 32f : 60f)); szaro = Mathf.MoveTowards(szaro, Mathf.Clamp01(BraxPogodaMM.Zachmurzenie * 1.3f - .45f), Time.deltaTime / 20f); Shader.SetGlobalVector("_BraxMorze", new Vector4(Rozkolys, szaro, 0f, 0f));
         if (!gotowe) { if (Time.unscaledTime < nast) return; nast = Time.unscaledTime + 2f; Przygotuj(); return; }
         if (!zrodlo) { Sprzataj(); gotowe = false; return; }

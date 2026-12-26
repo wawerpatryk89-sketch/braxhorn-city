@@ -3,6 +3,12 @@
 Najnowsze na górze. Wzór:
 
 ```
+## 26.12.2026, 20:16–21:15 (Claude, konto 2) — PRACUJE
+- Wyspa według zdjęć kolegi (życzenia 211–228). Obejrzane w Play: ziemia z ośmiu rodzajów, pomost z desek, bar, parking z ośmioma jeepami, sucha trawa, morze.
+- Droga z parkingu na pętlę przez dżunglę: 70 m, wysokości i maski w `wjazd.zip` (tylko na Shadow), drogowskazy krokiem `zwyspa znaki`. W ruchu jeszcze nieprzejechana.
+- Jeep: koła stoją prosto, właściciel jeszcze nie widział. Kolizja z terenem przy wodopoju była przyczyną „nie mogę wyjechać” (spód bryły podniesiony).
+- NIE DZIAŁA jeszcze: rośliny rysowane przez kartę (karta wybiera 0 sztuk, więc drzew nie widać) i odciski butów na wyspie. Szukane.
+
 ## 26.12.2026, 18:20–20:08 (Claude, konto 2)
 - Pokaz pogody na plaży (wichura, ulewa, burza, huragan). Film wejścia na arenę puszczony i sprawdzony do końca (200 s, potem walka): Brax leżał w podłodze (szkielet `BraxCialo` zmierzony na leżąco, poprawione i zapisane w scenie), sędzia miał strój tylko na części ciała (prefaby A1 i A2 poprawione), światła filmu były ok. 70 razy za mocne.
 - Sztuczny głos zapowiadającego odrzucony i skasowany w całości (zakaz, punkt 208). Kolega od głosów dostał zlecenie na próbę.
