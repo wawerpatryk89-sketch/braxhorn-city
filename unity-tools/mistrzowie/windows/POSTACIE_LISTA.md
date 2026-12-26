@@ -12,7 +12,7 @@ Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dop
 | Nr | Osoba | Pliki w wydaniu „Postacie” (nie zmieniać, nie kasować) | Status | Kto, kiedy | Plik gotowy |
 |---|---|---|---|---|---|
 | 1 | Patryk (właściciel, sam dał swoje zdjęcia) | `Patryk_oryginal_13-11.zip`, `Patryk.zip` | W ROBOCIE | pierwszy czat od postaci | |
-| 2 | Kamil | `kamil2.zip` | DO AKCEPTACJI | Claude, czat „Kamil”, 26.12.2026, 05:26 | |
+| 2 | Kamil | `kamil2.zip` | DO AKCEPTACJI | Claude, czat „Kamil”, 26.12.2026, 14:29 (poprawiona wersja) | |
 | 3 | Gitara | `gitara.zip` | WOLNE | | |
 | 4 | Monika | `Monika.zip`, `Monika_oryginal_20261114.zip` | W ROBOCIE | Claude, czat „Monika”, 26.12, 02:04 | |
 | 5 | Aneta | `Aneta_globalna_Unity.zip` | WOLNE | | |
