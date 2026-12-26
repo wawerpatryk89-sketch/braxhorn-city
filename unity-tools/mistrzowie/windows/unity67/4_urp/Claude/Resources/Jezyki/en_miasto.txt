@@ -1,0 +1,220 @@
+JACHT	YACHT
+SKOK	JUMP
+AKCJA	ACTION
+KURSOR	CURSOR
+HAMULEC	BRAKE
+MAPA	MAP
+RUCH	MOVE
+KAMERA	CAMERA
+ROZRYWKA	FUN
+SKLEPY I USŁUGI	SHOPS & SERVICES
+SŁUŻBY	SERVICES
+DOMY	HOMES
+MORZE	SEA
+NA ZEWNĄTRZ	OUTDOORS
+Walki ligi o #.	League fights at #.
+Walki ligi o # i #.	League fights at # and #.
+Akademia MMA	MMA Academy
+Sala Bokserska	Boxing Gym
+Sala bokserska	Boxing gym
+Trener Mazur, worek i sparingi.	Coach Mazur, heavy bag and sparring.
+Centrum Fitness	Fitness Center
+Ćwiczenia na sprzęcie. W recepcji Aneta.	Machines and weights. Aneta is at the front desk.
+Tor kładów	Quad track
+Kłady do wynajęcia i wyścigi.	Quads to rent and races.
+Siatkówka plażowa	Beach volleyball
+Dyskoteka PULS	PULS nightclub
+Codziennie od # do #. Prowadzi Gitara.	Every night from # to #. Run by Gitara.
+Kasyno Wawer	Wawer Casino
+Kręgle, bilard i bar.	Bowling, pool and a bar.
+DJ Leon, scena na plaży	DJ Leon, beach stage
+Gra na plaży do wieczora.	Plays on the beach till evening.
+Galeria Główna	Main Mall
+Salon Braxhorn Auto	Braxhorn Auto showroom
+Prowadzi Patryk.	Run by Patryk.
+Biuro nieruchomości	Real estate office
+Prowadzi Monika.	Run by Monika.
+Restauracja Marina	Marina Restaurant
+Stoliki przy porcie.	Tables by the harbor.
+Stacja paliw	Gas station
+Myjnia. Pracuje Kamil.	Car wash. Kamil works here.
+Pod wejściem czeka limuzyna z szoferem.	A limo with a driver waits outside.
+KOMISARIAT	POLICE STATION
+Komisariat	Police station
+Tu trafiasz, gdy dasz się złapać.	This is where you end up when you get caught.
+SZPITAL	HOSPITAL
+Szpital	Hospital
+DWORZEC	TRAIN STATION
+Dworzec	Train station
+Twój dom, T#	Your home, T#
+Mieszkasz tu z Nyxą. Śpisz do rana albo odpoczywasz.	You live here with Nyxa. Sleep till morning or take a rest.
+Mieszkasz tu z Nyxą.	You live here with Nyxa.
+Mieszkają tu Aneta i Gitara.	Aneta and Gitara live here.
+Willa Patryka i Moniki	Patryk and Monika's villa
+Ranczo Wawerów	Wawer Ranch
+Ewa, Wiechu i Martyna. Pokaz byków o #.	Ewa, Wiechu and Martyna. Bull show at #.
+Osiedle Północ	North Estate
+Port i Yacht Club	Harbor and Yacht Club
+Tu kupujesz bilet na rejs.	Buy your cruise ticket here.
+Wycieczkowiec AURELIA	Cruise ship AURELIA
+Rejs za wyspy o # i #.	Cruise past the islands at # and #.
+Wieża ratownika	Lifeguard tower
+Plaża	Beach
+Park Centralny	Central Park
+Dobre miejsce na bieg.	A good place for a run.
+Miejsce ustawek.	Where the crews meet to fight.
+Pod wiaduktem	Under the overpass
+Knajpy, lody i bieg nad morzem.	Diners, ice cream and a run by the sea.
+MIASTO MISTRZÓW	CITY OF CHAMPIONS
+DZIENNIK LIGI	LEAGUE JOURNAL
+PROGRAM DNIA	TODAY'S PROGRAM
+Dzień #	Day #
+dzień #	day #
+{LB} {RB} zakładki	{LB} {RB} tabs
+{B} zamknij	{B} close
+M mapa	M map
+J liga	J league
+TAB zakładki	TAB tabs
+ESC zamknij	ESC close
+USTAWKA	CREW FIGHT
+Teraz tutaj: *	Here now: *
+Teraz tutaj	Here now
+Stąd # m	# m away
+Wszystkie miejsca	All places
+SEZON #	SEASON #
+MOJE WALKI	MY FIGHTS
+wygrana KO	won by KO
+wygrana	won
+porażka KO	lost by KO
+porażka	lost
+TABELA	STANDINGS
+Ostatni mistrz	Last champion
+twoje tytuły	your titles
+FORMA NA NASTĘPNĄ WALKĘ	FORM FOR THE NEXT FIGHT
+DZISIAJ NA ARENACH	TODAY IN THE ARENAS
+było	over
+BYKI	BULLS
+Mistrz ligi	League champion
+Koniec sezonu. Mistrz: *	Season over. Champion: *
+Koniec sezonu	Season over
+Mistrz	Champion
+dziś	today
+Worek: sala bokserska albo akademia	Heavy bag: boxing gym or academy
+Bieg: park albo promenada	Run: park or promenade
+Siłownia: ćwiczenia na sprzęcie	Gym: work the machines
+Worek zrobiony	Heavy bag done
+Sparing zrobiony	Sparring done
+Bieg zrobiony	Run done
+Siłownia zrobiona	Gym done
+Sezon skończony, nowy rusza jutro.	Season over, a new one starts tomorrow.
+Dziś o #	Today at #
+Dziś nie walczę.	I'm not fighting today.
+CELE	GOALS
+Dziś walczysz	You fight today
+Za chwilę twoja walka	Your fight is coming up
+Walkower: nie było cię na gali	Forfeit: you missed your fight
+LIGA	LEAGUE
+Wygrywasz walkę w lidze!	You win a league fight!
+Przegrywasz. Liczy się następna.	You lose. The next one counts.
+WEJDŹ DO KLATKI	ENTER THE CAGE
+Plaża i promenada	Beach and promenade
+Siłownia	Gym
+Salon aut	Car showroom
+LIMUZYNA · WSIĄDŹ Z TYŁU	LIMO · GET IN THE BACK
+TAXI · DOKĄD JEDZIEMY?	TAXI · WHERE TO?
+WSIĄDŹ DO AUTOBUSU	GET ON THE BUS
+LIMUZYNA Z SZOFEREM	LIMO WITH A DRIVER
+Przejazd kosztuje # zł.	The ride costs # zł.
+Od początku	From the start
+Tam nie ma gdzie stanąć	There's nowhere to stop there
+Nie masz # zł na przejazd	You don't have # zł for the ride
+E zmienia widok	E changes the view
+AUTOBUS	BUS
+PRZYSTANEK	BUS STOP
+Autobus stoi piętnaście sekund.	The bus waits fifteen seconds.
+Jadę dalej	Keep riding
+Wszystkie taksówki są w trasie	All taxis are busy
+Podejdź bliżej ulicy	Get closer to the street
+Taksówka jedzie do ciebie	Your taxi is on its way
+ZEJDŹ Z DACHU	LEAVE THE ROOF
+WEJDŹ NA DACH	GO UP TO THE ROOF
+Śpij do rana	Sleep till morning
+Dzień dobry	Good morning
+Odpocznij dwie godziny	Rest for two hours
+Wypoczęty	Rested
+Nic, wychodzę	Nothing, I'm leaving
+DACH	ROOF
+Jeszcze nie wiem.	I don't know yet.
+Jaki masz plan?	What's your plan?
+Wracaj do siebie	Go home
+Chodź ze mną	Come with me
+Umów ustawkę	Set up a crew fight
+Ustawka dopiero, gdy będzie was trójka.	A crew fight needs three of you.
+Dołącz do mojej ekipy	Join my crew
+Postaw piwo	Buy him a beer
+Sparing, bez złości	Sparring, no hard feelings
+Masz problem?	You got a problem?
+Kiedy walczysz?	When do you fight?
+Zobaczysz na gali.	You'll see at the show.
+Widzimy się w domu	See you at home
+Kto dziś sparuje?	Who's sparring today?
+Zawieziesz mnie?	Can you give me a ride?
+SPARINGI DZISIAJ	SPARRING TODAY
+Dziś już nikogo nie ma. Przyjdź jutro rano.	Nobody's here anymore. Come back tomorrow morning.
+Dzięki, trenerze	Thanks, coach
+Szanuje tylko tego, kto z nim wygra.	He only respects those who beat him.
+Pokaż mu na sparingu, że umiesz się bić.	Show him in sparring that you can fight.
+Pójdzie tylko za kimś, kto wygrał już ustawkę.	He'll only follow someone who has already won a crew fight.
+Przesiaduje w barze. Postaw mu tam piwo.	He hangs out at the bar. Buy him a beer there.
+Masz już pełną ekipę.	Your crew is already full.
+Wygrany sparing	Sparring won
+Przegrany sparing	Sparring lost
+BÓJKA	FIGHT
+Ustawka przepadła	You missed the crew fight
+Poczekaj na ekipę	Wait for your crew
+Ustawka przegrana	Crew fight lost
+Zaczepia cię. Co robisz?	He's picking a fight. What do you do?
+Odejdź spokojnie	Walk away
+Odpowiedz mu	Talk back
+Uderz pierwszy	Hit first
+Obsługa...	Being served...
+Samochód jest brudny. Umyjesz go w myjni przy stacji paliw.	Your car is dirty. You can wash it at the gas station.
+Ktoś dzwoni na policję	Someone is calling the police
+POLICJA JEDZIE	POLICE ON THE WAY
+uciekaj	run
+POLICJA CIĘ GONI	THE POLICE ARE AFTER YOU
+Zgubiłeś ich	You lost them
+Policja jedzie. Uciekaj!	The police are coming. Run!
+Pouczenie. Rozejść się.	Just a warning. Break it up.
+ZATRZYMANY	BUSTED
+ARESZT	JAIL
+Za bójkę na ulicy. Siedzisz minutę albo płacisz kaucję.	For fighting in the street. Sit for a minute or pay bail.
+Kaucja # zł	Bail # zł
+Nie masz # zł	You don't have # zł
+Jesteś wolny	You're free
+WYCISKANIE	BENCH PRESS
+WYCISKANIE SKOS	INCLINE PRESS
+PRZYSIAD	SQUAT
+SUWNICA NA NOGI	LEG PRESS
+ŚCIĄGANIE DRĄŻKA	LAT PULLDOWN
+WYCISKANIE SIEDZĄC	SHOULDER PRESS
+BARKI	SHOULDERS
+PROSTOWANIE NÓG	LEG EXTENSION
+ODWODZENIE UD	HIP ABDUCTION
+WIOSŁA	ROWING
+BRAMA	CABLES
+HANTLE	DUMBBELLS
+TALERZ	PLATE
+ŁAWKA SKOŚNA	INCLINE BENCH
+BRZUSZKI	SIT-UPS
+PODCIĄGANIE	PULL-UPS
+POMPKI NA PORĘCZACH	DIPS
+BIEŻNIA	TREADMILL
+ROWER	BIKE
+ORBITREK	ELLIPTICAL
+SCHODY	STAIRS
+miejsce treningu	training spot
+TRENING	TRAINING
+KLIKNIJ JESZCZE RAZ	CLICK AGAIN
+WYJDŹ Z GRY	QUIT GAME
+USTAW PADA	SET UP CONTROLLER
