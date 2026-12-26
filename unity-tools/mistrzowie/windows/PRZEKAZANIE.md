@@ -29,7 +29,19 @@ ChatGPT Work: jeśli nie masz dostępu do Unity na tym komputerze, nie zastępuj
 
 Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 26.12.2026, 03:00 (konto 2) — NAJNOWSZY
+## Stan 26.12.2026, 06:05 (konto 2) — NAJNOWSZY
+
+Pracujemy tylko w `BRAXHORN\ProjektURP` (Unity 6.7, URP). `Projekt` to oryginał, `Projekt67` to kopia. Shadow wyłączył się sam ok. 05:45, około pół godziny po ostatnim ruchu myszką. Sceny były wtedy zapisane.
+
+**Zaakceptowane przez właściciela:** niebo z chmurkami, spokojne morze (`d6770da`), wędrujące słońce.
+
+**Zapisane w scenach, w Play jeszcze nieobejrzane:** nowe napisy (Akademia, siłownia, stacja), palmy odsunięte od byków, poprawka różowych aut i banera, pełny ekran bez podwójnego obrazu, morze przy wichurze po przywróceniu. Wyspy obejrzane z plaży: obie widać, małe na horyzoncie.
+
+**Gotowe poza Unity, do wgrania poleceniem 2053:** myjki z wodą i pianą, pracownik przy każdym dystrybutorze, plan dnia bez obcych na stacji, polecenia `litery` i `otworz`. Źródła: `unity67/4_urp`, paczkę robi `pakuj.sh`.
+
+**Po włączeniu Shadow:** `restart` Unity (zwalnia pamięć), wgrać 2053, potem `litery` i `migotanie szukaj` (tylko odczyt), przejrzeć wynik, `migotanie napraw`, `zapisz`. Potem Play i oglądanie rzeczy z listy wyżej. Następne w kolejce: powiększenie stacji (170a), Arena 2 (175), dalej budynek po budynku.
+
+## Stan 26.12.2026, 03:00 (konto 2)
 - **Pracujemy w `ProjektURP`** (kopia na URP 17.7, Unity 6000.7.1f1). `Projekt67` to zapas na starym systemie, `Projekt` oryginał 6.0: obu nie ruszać.
 - **Miasto działa na URP** i jest sprawdzone w ruchu w kilku miejscach (Arena, promenada, marina, tramwaj): materiały, cienie, odbicia, HDR, AgX, DLSS 4 w trybie DLAA. Drżenie obrazu zmierzone: 0,003 piksela (było 0,87).
 - **Pułapki, które kosztowały czas:** renderer musi mieć `postProcessData`, inaczej cała obróbka po cichu nie działa; Rendering Debugger pamięta przełączniki między uruchomieniami, zawsze Reset; `SurfaceCacheGI` przyjmuje najwyżej 2048 materiałów (miasto ma 5582) i przy pełnym mieście zawiesza Unity, włączać tylko po `odbite` z wyborem brył; lampy z modelu Sky Lounge naprawia `BraxLampyURP`.

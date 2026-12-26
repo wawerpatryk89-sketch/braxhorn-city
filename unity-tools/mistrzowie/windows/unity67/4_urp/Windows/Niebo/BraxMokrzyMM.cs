@@ -19,12 +19,12 @@ public sealed class BraxMokrzyMM : MonoBehaviour
 
     // krople w locie, kręgi na wodzie i mgiełka spod kół: jedna siatka na wszystko
     struct Kropla { public Vector3 p, v; public float zycie, dl, wiel; public byte rodzaj; }
-    const int Max = 2600; readonly Kropla[] kr = new Kropla[Max]; int ileKr, nastKr; Mesh siatka; Material mat; readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); readonly List<Vector4> u = new List<Vector4>(); readonly List<int> tr = new List<int>();
+    const int Max = 5200; readonly Kropla[] kr = new Kropla[Max]; int ileKr, nastKr; Mesh siatka; Material mat; readonly List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); readonly List<Vector4> u = new List<Vector4>(); readonly List<int> tr = new List<int>();
     BraxSladyMapa slady; bool plaza; float morze = -2.59f; AudioClip[] kroki; AudioSource[] glosy; int nastGlos, ostKrok = -1; readonly System.Random los = new System.Random(); float L() => (float)los.NextDouble(); float S() => L() * 2f - 1f;
 
     void Awake()
     {
-        mpb = new MaterialPropertyBlock(); slady = new BraxSladyMapa(); siatka = new Mesh { name = "chlapanie", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave }; siatka.MarkDynamic();
+        jest = this; mpb = new MaterialPropertyBlock(); slady = new BraxSladyMapa(); siatka = new Mesh { name = "chlapanie", indexFormat = IndexFormat.UInt32, hideFlags = HideFlags.HideAndDontSave }; siatka.MarkDynamic();
         var s = Resources.Load<Shader>("Niebo/Deszcz"); if (s && s.isSupported) { mat = new Material(s) { hideFlags = HideFlags.HideAndDontSave, renderQueue = 3027 }; mat.EnableKeyword("CHLAP"); }
         var k = new List<AudioClip>(); for (int i = 1; i <= 8; i++) { var c = Resources.Load<AudioClip>("Niebo/Dzwiek/krok" + i); if (c) k.Add(c); } kroki = k.ToArray();
         glosy = new AudioSource[4]; for (int i = 0; i < 4; i++) { var g = new GameObject("krok w wodzie " + i); g.transform.SetParent(transform, false); var a = g.AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 1f; a.minDistance = 2.5f; a.maxDistance = 30f; a.rolloffMode = AudioRolloffMode.Linear; a.dopplerLevel = 0f; glosy[i] = a; }
@@ -104,14 +104,17 @@ public sealed class BraxMokrzyMM : MonoBehaviour
             float mg = Mathf.Lerp(3f, 26f, m) * dt; if (L() < mg) { var p = L() < .5f ? w.l : w.p; p.y = w.ziemia + .15f; Dodaj(p, w.przod * (w.szyb * .30f) + Vector3.up * .5f, Mathf.Lerp(.5f, 1.3f, m), Mathf.Lerp(.22f, .5f, m), 2); }
         }
     }
+    static BraxMokrzyMM jest;
+    /// <summary>jedna kropla (0), mgiełka (2) albo kłaczek piany (4) z innego miejsca gry, na przykład z myjni</summary>
+    public static void Struga(Vector3 p, Vector3 pr, float zycie, float wiel, byte rodzaj) { if (jest) jest.Dodaj(p, pr, zycie, wiel, rodzaj); }
     void Dodaj(Vector3 p, Vector3 pr, float zycie, float wiel, byte rodzaj) { kr[nastKr] = new Kropla { p = p, v = pr, zycie = zycie, dl = zycie, wiel = wiel, rodzaj = rodzaj }; nastKr = (nastKr + 1) % Max; if (ileKr < Max) ileKr++; }
     void Lot(float dt)
     {
         v.Clear(); n.Clear(); u.Clear(); tr.Clear(); int zywe = 0;
         for (int i = 0; i < ileKr; i++)
         {
-            ref var q = ref kr[i]; if (q.zycie <= 0f) continue; q.zycie -= dt; if (q.zycie <= 0f) continue; zywe++; if (q.rodzaj == 0 || q.rodzaj == 3) q.v.y -= 9.81f * dt; else if (q.rodzaj == 2) q.v *= Mathf.Exp(-dt * 2.2f); q.p += q.v * dt; float w = 1f - q.zycie / q.dl;
-            int b = v.Count; for (int c = 0; c < 4; c++) { v.Add(q.p); n.Add(q.rodzaj == 0 || q.rodzaj == 3 ? q.v : Vector3.zero); u.Add(new Vector4((c & 1) * 2 - 1, (c >> 1) * 2 - 1, q.wiel, q.rodzaj + Mathf.Clamp(w, 0f, .999f))); } tr.Add(b); tr.Add(b + 1); tr.Add(b + 2); tr.Add(b + 2); tr.Add(b + 1); tr.Add(b + 3);
+            ref var q = ref kr[i]; if (q.zycie <= 0f) continue; q.zycie -= dt; if (q.zycie <= 0f) continue; zywe++; if (q.rodzaj == 0 || q.rodzaj >= 3) q.v.y -= 9.81f * dt; else if (q.rodzaj == 2) q.v *= Mathf.Exp(-dt * 2.2f); q.p += q.v * dt; float w = 1f - q.zycie / q.dl;
+            int b = v.Count; for (int c = 0; c < 4; c++) { v.Add(q.p); n.Add(q.rodzaj == 0 || q.rodzaj >= 3 ? q.v : Vector3.zero); u.Add(new Vector4((c & 1) * 2 - 1, (c >> 1) * 2 - 1, q.wiel, q.rodzaj + Mathf.Clamp(w, 0f, .999f))); } tr.Add(b); tr.Add(b + 1); tr.Add(b + 2); tr.Add(b + 2); tr.Add(b + 1); tr.Add(b + 3);
         }
         if (zywe == 0) { ileKr = nastKr = 0; return; } if (!mat) return; siatka.Clear(false); siatka.indexFormat = IndexFormat.UInt32; siatka.SetVertices(v); siatka.SetNormals(n); siatka.SetUVs(0, u); siatka.SetTriangles(tr, 0, false); siatka.bounds = new Bounds(Vector3.zero, Vector3.one * 40000f);
         Graphics.DrawMesh(siatka, Matrix4x4.identity, mat, 0, null, 0, null, ShadowCastingMode.Off, false);

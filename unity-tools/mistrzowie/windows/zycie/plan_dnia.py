@@ -367,8 +367,22 @@ def tekst():
         for t in o['dni']: L.append('D|' + ';'.join(f"{h:g} {m} {a}" for h, m, a in dzien(t)))
     return '\n'.join(L) + '\n'
 
+def stacja():
+    """Właściciel (26.12, 05:17): na stacji obsługuje gość z animacją tankowania, nikt inny ma tam nie stać. Zostaje tylko Kamil, bo on stację prowadzi."""
+    dokad = {'stoi': ['DWORZEC', 'RYNEK', 'PORT'], 'zaczepia': ['PORT', 'RYNEK', 'DWORZEC'], 'rozmawia': ['RYNEK', 'PARK'], 'piwo': ['BAR', 'POLANA'], 'telefon': ['RYNEK', 'DWORZEC'], 'oglada': ['SALON', 'TOR']}
+    for o in OSOBY:
+        if o['id'] == 'kamil': continue
+        for k, t in enumerate(o['dni']):
+            c = [x.strip() for x in t.split(';')]
+            for i, x in enumerate(c):
+                h, m, a = x.split()
+                if m != 'STACJA': continue
+                obok = {c[j].split()[1] for j in (i - 1, i + 1) if 0 <= j < len(c)}
+                c[i] = f"{h} {next(z for z in dokad[a][(len(o['id']) + k) % len(dokad[a]):] + dokad[a] if z not in obok)} {a}"
+            o['dni'][k] = '; '.join(c)
+
 if __name__ == '__main__':
-    godziny(); b = sprawdz(); [print('BŁĄD', x) for x in b]
+    godziny(); stacja(); b = sprawdz(); [print('BŁĄD', x) for x in b]
     if '--sprawdz' not in sys.argv: open(WYNIK, 'w', encoding='utf-8').write(tekst())
     z = zageszczenie(); print(len(OSOBY), 'osób,', sum(len(dzien(t)) for o in OSOBY for t in o['dni']), 'pozycji w planach, błędów', len(b))
     if '-v' in sys.argv:
