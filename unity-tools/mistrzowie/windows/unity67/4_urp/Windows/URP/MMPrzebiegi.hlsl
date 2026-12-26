@@ -109,12 +109,17 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 kolor : SV_Target0
     #else
     const bool spec = false;
     #endif
+    #ifdef MM_SZKLO
+    const bool premul = true;   // szkło: odbicie zostaje pełne, przezroczyste jest tylko samo wnętrze szyby
+    #else
+    const bool premul = false;
+    #endif
     #ifdef MM_LAKIER
     const bool lakier = true;
     #else
     const bool lakier = false;
     #endif
-    URP_LIGHT_ACCUM4 c = UniversalFragmentPBR(w, s, spec, true, false, lakier, true, przezr, true);
+    URP_LIGHT_ACCUM4 c = UniversalFragmentPBR(w, s, spec, true, premul, lakier, true, przezr, true);
     #ifdef MM_PRZESWIT
     {
         Light sl = GetMainLight(w.shadowCoord, i.ws, w.shadowMask); float nl = dot(p.n, sl.direction), pr = pow(saturate(dot(d.wid, -sl.direction)), 4.) * p.przeswit, miek = saturate((nl + p.owiniecie) / (1. + p.owiniecie)) - saturate(nl);
@@ -122,6 +127,9 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 kolor : SV_Target0
     }
     #endif
     c.rgb = ClampExposed(w.preExposureMultiplier * BlendDistanceFog(c.rgb, i.cs)); kolor = half4(c.rgb, przezr ? p.alfa : 1.);
+    #ifdef MM_SZKLO
+    { float fr = p.f0.g + (1. - p.f0.g) * MMPow5(1. - saturate(dot(p.n, d.wid))); kolor.a = saturate(p.alfa * (1. - fr) + fr); }
+    #endif
     #ifdef _WRITE_RENDERING_LAYERS
     warstwy = EncodeMeshRenderingLayer();
     #endif

@@ -30,3 +30,10 @@ Gałąź: `claude/mm-windows-20261222`.
 - **Koniec zmiany** (właściciel pisze „zapisz do zmiany”): zapisać scenę w Unity, zaktualizować „Stan” w PRZEKAZANIE.md, wpis „KOŃCZĘ”, wypchnąć, potwierdzić właścicielowi.
 - Nowe życzenia właściciela od razu dopisywać z numerem do listy.
 - Repozytorium jest publiczne. Żadnych haseł, kluczy ani prywatnych rzeczy.
+
+## GRA IDZIE NA URP (decyzja właściciela, 26.12.2026)
+Dotyczy wszystkich wykonawców: wyspy, Bartodzieje, Stary Rynek, statki, postacie, budynki.
+- Silnik: Unity 6000.7.1f1, URP 17.7. Materiały i shadery w Unity ustawia konto 2 przy wkładaniu do gry.
+- Oddawać modele w GLB z materiałami PBR: kolor, normalna (OpenGL), chropowatość, metaliczność, AO, świecenie osobno. Bez własnych shaderów i bez materiałów Unity.
+- Nie wypalać światła ani cieni w kolorze. Światło liczy gra na żywo.
+- Szkło i woda jako osobne obiekty z jasną nazwą, np. `szklo_witryna`, `woda_rzeka`. Skala 1 jednostka = 1 metr.
