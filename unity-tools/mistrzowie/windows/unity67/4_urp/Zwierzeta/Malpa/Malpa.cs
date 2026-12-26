@@ -28,6 +28,8 @@ public class Malpa : Zwierze
     public void Idz(Vector3 dokad) { cel = Ziemia(dokad); Graj("Chodzi", 40f, .25f); }
     public void Biegnij(Vector3 dokad) { cel = Ziemia(dokad); Graj("Biegnie", 20f, .15f); }
 
+    public override void Uciekaj(Vector3 od) { if (stan == "Biegnie") return; spokoj = 3f; Biegnij(Dokad(od, 9f * skala)); }
+
     void KrokiCyklu(float[] fazy, float cykl, float sila)
     {
         float a = Mathf.Repeat(t, cykl) / cykl; if (a < poprz) poprz -= 1f;
@@ -57,7 +59,7 @@ public class Malpa : Zwierze
         if (g && spokoj <= 0f)
         {
             var k = g.position - transform.position; k.y = 0; float o = k.magnitude;
-            if (o < ucieka && stan != "Biegnie") { var p = Losowe(promien); for (int i = 0; i < 10 && ((p - g.position).magnitude < 5f || Vector3.Dot(p - transform.position, k) > 0f); i++) p = Losowe(promien); spokoj = 3f; Biegnij(p); return; }
+            if (o < ucieka && stan != "Biegnie") { var p = Losowe(promien); for (int i = 0; i < 10 && ((p - g.position).magnitude < 5f || Vector3.Dot(p - transform.position, k) > 0f); i++) p = Losowe(promien); spokoj = 3f; if (stado) { Uciekaj(g.position); stado.Sploszone(this, g.position); } else Biegnij(p); return; }
             if (o < zauwaza && stan != "Reaguje" && stan != "Biegnie") { spokoj = 7f; Reaguj(); return; }
         }
         if (g && stan == "Reaguje") Skret(g.position, 50f);

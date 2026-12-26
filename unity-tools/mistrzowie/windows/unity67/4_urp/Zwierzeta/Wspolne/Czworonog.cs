@@ -48,6 +48,8 @@ public abstract class Czworonog : Zwierze
     public void Idz(Vector3 dokad) { cel = Ziemia(dokad); Graj("Chodzi", 60f, .35f); }
     public void Biegnij(Vector3 dokad) { cel = Ziemia(dokad); Graj("Biegnie", 20f, .25f); }
 
+    public override void Uciekaj(Vector3 od) { if (stan == "Biegnie") return; spokoj = 4f; Biegnij(Dokad(od, Mathf.Max(18f, predkoscBiegu * 4f) * skala)); }
+
     void KrokiCyklu(float[] fazy, float cykl, float sila)
     {
         float a = Mathf.Repeat(t, cykl) / cykl; if (a < poprz) poprz -= 1f;
@@ -75,7 +77,7 @@ public abstract class Czworonog : Zwierze
         if (g && spokoj <= 0f)
         {
             var k = g.position - transform.position; k.y = 0; float o = k.magnitude;
-            if (!Drapieznik && o < ucieka && stan != "Biegnie") { var p = Losowe(promien); for (int i = 0; i < 12 && ((p - g.position).magnitude < promien * .6f || Vector3.Dot(p - transform.position, k) > 0f); i++) p = Losowe(promien); spokoj = 4f; Biegnij(p); return; }
+            if (!Drapieznik && o < ucieka && stan != "Biegnie") { var p = Losowe(promien); for (int i = 0; i < 12 && ((p - g.position).magnitude < promien * .6f || Vector3.Dot(p - transform.position, k) > 0f); i++) p = Losowe(promien); spokoj = 4f; if (stado) { Uciekaj(g.position); stado.Sploszone(this, g.position); } else Biegnij(p); return; }
             if (o < zauwaza && stan != "Reaguje" && stan != "Biegnie") { spokoj = 9f; Reaguj(); return; }
         }
         if (g && stan == "Reaguje") Skret(g.position, 35f);

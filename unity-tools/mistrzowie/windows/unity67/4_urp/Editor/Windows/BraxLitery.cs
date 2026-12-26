@@ -19,7 +19,7 @@ public static class BraxLitery
         if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop"; var gl = AssetDatabase.FindAssets("Mistrzowie_Explore t:Scene").Select(AssetDatabase.GUIDToAssetPath).First(q => Path.GetFileNameWithoutExtension(q) == "Mistrzowie_Explore"); var lista = BraxChampionsPodzial.Sceny().Where(p => p != gl).ToList(); lista.Add(gl); Directory.CreateDirectory(Kat); var dz = new StringBuilder(); int brylR = 0, lit = 0, pom = 0, scen = 0; var gotowe = new Dictionary<string, Mesh>();
         foreach (var sciezka in lista)
         {
-            var sc = EditorSceneManager.OpenScene(sciezka, OpenSceneMode.Single); int tu = 0; foreach (var g in sc.GetRootGameObjects()) foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true))
+            var sc = EditorSceneManager.OpenScene(sciezka, OpenSceneMode.Single); int tu = 0; AssetDatabase.StartAssetEditing(); try { foreach (var g in sc.GetRootGameObjects()) foreach (var r in g.GetComponentsInChildren<MeshRenderer>(true))
             {
                 var f = r.GetComponent<MeshFilter>(); if (!f || !f.sharedMesh) continue; var ms = r.sharedMaterials; bool nz = Napis.IsMatch(r.name); if (!nz && !ms.Any(x => x && Napis.IsMatch(x.name))) continue; var m = f.sharedMesh; if (m.vertexCount < 30 || m.vertexCount > 200000) continue; string id = m.GetEntityId().ToString(); if (gotowe.TryGetValue(id, out var gm)) { if (gm) { f.sharedMesh = gm; tu++; brylR++; } continue; } gotowe[id] = null;
                 try
@@ -29,6 +29,7 @@ public static class BraxLitery
                 }
                 catch (Exception e) { dz.AppendLine(sc.name + " | " + r.name + " | BŁĄD " + e.GetType().Name + " " + e.Message); }
             }
+            } finally { AssetDatabase.StopAssetEditing(); }
             if (tu > 0) { BraxWyspy.Kopia(sc); AssetDatabase.SaveAssets(); EditorSceneManager.MarkSceneDirty(sc); EditorSceneManager.SaveScene(sc); scen++; } File.WriteAllText(Path.Combine(BraxWindowsPraca.Katalog, "litery_naprawa.txt"), dz.ToString());
         }
         return "brył " + brylR + ", liter naprawionych " + lit + ", pominiętych " + pom + ", scen " + scen;

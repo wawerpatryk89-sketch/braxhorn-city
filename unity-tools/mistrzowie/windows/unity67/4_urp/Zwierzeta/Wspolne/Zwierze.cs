@@ -22,6 +22,8 @@ public abstract class Zwierze : MonoBehaviour
     public AnimationClip[] klipy;
     public Dzwiek[] dzwieki;
 
+    /// Stado, do ktorego nalezy sztuka (ustawia Stado.cs)
+    [NonSerialized] public Stado stado; protected float skala = 1f;
     protected string stan = ""; protected float t, koniec, spokoj; protected Vector3 dom, cel; protected AudioSource au;
     readonly Dictionary<string, int> nr = new Dictionary<string, int>(); readonly Dictionary<string, AudioClip[]> glosy = new Dictionary<string, AudioClip[]>();
     PlayableGraph graf; AnimationMixerPlayable mikser; AnimationClipPlayable[] odtwarzane; float[] wagi; int teraz = -1; float przejscie = .2f; Animation stare;
@@ -31,7 +33,7 @@ public abstract class Zwierze : MonoBehaviour
 
     protected virtual void Awake()
     {
-        dom = transform.position; au = GetComponent<AudioSource>();
+        dom = transform.position; skala = transform.lossyScale.y; au = GetComponent<AudioSource>();
         if (!au) { au = gameObject.AddComponent<AudioSource>(); au.playOnAwake = false; au.spatialBlend = 1; au.minDistance = 1.5f; au.maxDistance = 35; }
         if (dzwieki != null) foreach (var d in dzwieki) if (d != null && d.nazwa != null) glosy[d.nazwa] = d.klipy;
         Poziomy(gameObject);
@@ -83,7 +85,20 @@ public abstract class Zwierze : MonoBehaviour
         foreach (var h in tr) if (h.distance < naj && !h.transform.IsChildOf(transform)) { naj = h.distance; w = h.point; }
         return w;
     }
-    protected Vector3 Losowe(float r) { var k = UnityEngine.Random.insideUnitCircle * r; return Ziemia(dom + new Vector3(k.x, 0, k.y)); }
+    protected Vector3 Losowe(float r)
+    {
+        if (stado) for (int i = 0; i < 8; i++) { var q = UnityEngine.Random.insideUnitCircle * Mathf.Min(r, stado.rozrzut); Vector3 g; if (stado.Grunt(dom + new Vector3(q.x, 0, q.y), out g)) return g; }
+        if (stado) return Ziemia(dom); var k = UnityEngine.Random.insideUnitCircle * r; return Ziemia(dom + new Vector3(k.x, 0, k.y));
+    }
+    /// Nowe miejsce, wokol ktorego zwierze chodzi
+    public void Dom(Vector3 p) { dom = p; }
+    /// Ucieczka od punktu (wolane tez przez stado)
+    public abstract void Uciekaj(Vector3 od);
+    protected Vector3 Dokad(Vector3 od, float ile)
+    {
+        var d = transform.position - od; d.y = 0; d = d.sqrMagnitude < .01f ? transform.forward : d.normalized; for (int i = 0; i < 8; i++) { var p = transform.position + Quaternion.Euler(0, UnityEngine.Random.Range(-22f, 22f) * (1 + i), 0) * d * ile * UnityEngine.Random.Range(.8f, 1.2f); Vector3 g; if (!stado) return Ziemia(p); if (stado.Grunt(p, out g)) return g; }
+        return Ziemia(dom);
+    }
     protected void Skret(Vector3 dokad, float stopnieNaSek)
     {
         var d = dokad - transform.position; d.y = 0; if (d.sqrMagnitude < 1e-4f) return;
@@ -92,7 +107,9 @@ public abstract class Zwierze : MonoBehaviour
     /// Idzie do celu z predkoscia zgodna z animacja. Zwraca true, gdy doszlo.
     protected bool IdzDoCelu(float predkosc, float stopnieNaSek, float dt)
     {
-        Skret(cel, stopnieNaSek); var p = transform.position + transform.forward * predkosc * dt; p.y = Mathf.Lerp(transform.position.y, Ziemia(p).y, Mathf.Clamp01(dt * 14f)); transform.position = p;
+        predkosc *= skala; var ku = cel; if (stado) { var od = stado.Odstep(this, transform.position, 2.2f * skala); if (od.sqrMagnitude > .0004f) ku = transform.position + (cel - transform.position).normalized + od * 2.5f; }
+        Skret(ku, stopnieNaSek); var p = transform.position + transform.forward * predkosc * dt; if (stado && p.y > stado.poziomWody && Ziemia(p).y < stado.poziomWody + .1f) return true; // brzeg: dalej nie idzie
+        p.y = Mathf.Lerp(transform.position.y, Ziemia(p).y, Mathf.Clamp01(dt * 14f)); transform.position = p;
         var r = cel - p; r.y = 0; return r.magnitude < .15f || t > koniec;
     }
     protected Transform Gracz() { return gracz ? gracz : Camera.main ? Camera.main.transform : null; }
