@@ -7,6 +7,8 @@
 
 Dziś całe miasto (124 osób) mówi trzema komputerowymi głosami ze zmienioną wysokością, dlatego brzmi to śmiesznie. Każda ważna osoba ma dostać własny głos, a reszta miasta kilkanaście różnych.
 
+**Najpierw zapowiadający na arenie:** osobna, pilna lista w `GLOSY_ZAPOWIADAJACY.md`.
+
 ## Jak ma brzmieć
 - Po polsku, naturalnie: oddech, emocja, tempo mowy jak u człowieka. Krzyk ma być krzykiem, a nie podgłoszoną mową.
 - Nagrane z bliska, sucho: bez pogłosu, muzyki i szumu. Pogłos, odległość i głośność robi gra.
