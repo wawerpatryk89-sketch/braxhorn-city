@@ -197,6 +197,7 @@ public sealed class BraxInterfejs : MonoBehaviour
     bool byl; float koniecOd; int znakPada = -1; float nastPowtorka, nastSluchacz; int kierunekX, kierunekY;
     void Update()
     {
+        if (tlo == null && !BraxStart.Pokazuje) Gotowe(); // scena włączona bez ekranu startowego (sama wyspa): bez tego zostawał na wierzchu obraz tytułowy
         Muzyka(); float dt = Mathf.Min(Time.unscaledDeltaTime, .1f);
         if (ekran == Ekran.Brak) { if (mZywy) { if (Time.unscaledTime - koniecOd < Odslanianie + .1f) { Lot(dt); Zywe(dt); } else ZwolnijZywe(); } return; }
         if (ekran != Ekran.Wczytywanie && blysk > 0f) blysk = Mathf.MoveTowards(blysk, 0f, dt * .9f);   // po próbie: ekran startowy rozjaśnia się z ciemności
@@ -512,6 +513,7 @@ public sealed class BraxInterfejs : MonoBehaviour
         if (!sluchacz) return; bool inny = false; foreach (var a in FindObjectsByType<AudioListener>()) if (a != sluchacz && a.isActiveAndEnabled) { inny = true; break; }
         if (sluchacz.enabled == inny) sluchacz.enabled = !inny;
     }
-    void Scena(Scene s, LoadSceneMode m) => Sluchacz();
+    // sama wyspa wchodzi od razu, bez starego obrazu tytułowego
+    void Scena(Scene s, LoadSceneMode m) { if (s.name == "Wyspa_Gra") BraxEkranStartowy.PokazanyNaStarcie = true; Sluchacz(); }
 }
 #endif

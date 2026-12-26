@@ -44,7 +44,9 @@ Pracujemy tylko w `BRAXHORN\ProjektURP` (Unity 6.7, URP). Pilot: `BRAXHORN\pilot
 
 **Czeka na wgranie i sprawdzenie:** Patryk i Michał na naszych animacjach (`wstaw`, `pozy`, `postac`), naprawa krzywych liter (`litery napraw`), hiena, małpa, tygrys, zebra, żyrafa (`wgraj zwierz2`, `wgraj zwierz3`, `prefaby`), krokodyl (`zwierz4.zip`), własne głosy osób.
 
-**Czeka na kolegów:** wyspa i Champion Arena z zewnątrz (gałęzie `miasto-wyspa`, `miasto-arena`) są zamknięte starym kluczem; trzeba je zamknąć przez `paczka_pc/zamknij.py`. Monika bez szkieletu, Kamil do akceptacji, wycieczkowiec, głosy (`GLOSY_LISTA.md`).
+**Wyspa Zwierząt (26.12, 20:00):** paczka z `miasto-wyspa` (klucz komputera właściciela) jest w `Assets/WyspaZwierzat`. Składa ją `BraxWyspaZw` (`zwyspa teren|modele|rosliny|trawa|ziemia|zdjecia`) w scenie `Wyspa_Zwierzat`, a `zwyspa gra` robi lekką scenę `Wyspa_Gra` (Brax bez miasta), `zwyspa graj` ją włącza, `zwyspa koniec` wraca do miasta. **Teren rysuje się w grze tylko z modułami `terrain` i `terrainphysics` w `Packages/manifest.json`** (dodane, wzór w `unity67/4_urp_pakiety`). Zasada właściciela: w czasie rejsu miasto znika z pamięci, wchodzi wyspa (punkt 210).
+
+**Czeka na kolegów:** Champion Arena z zewnątrz (gałąź `miasto-arena`) jest zamknięta starym kluczem; trzeba ją zamknąć przez `paczka_pc/zamknij.py`. Wyspa już przyszła i jest wgrana. Monika bez szkieletu, Kamil do akceptacji, wycieczkowiec, głosy (`GLOSY_LISTA.md`).
 
 **W grze jeszcze nieobejrzane:** myjki z wodą i pianą, nowe napisy na Arenie 2, w Akademii, na siłowni i stacji, palmy przy bykach, pracownik stacji, morze przy wichurze, tęcza, księżyc nocą, słoń.
 

@@ -23,15 +23,46 @@ public static class BraxWyspaZw
     public static string Krok(string co)
     {
         if (co == "wczytaj") { if (!Application.isPlaying) return "najpierw graj"; if (SceneManager.GetSceneByPath(S).isLoaded) return "już wczytana"; EditorSceneManager.LoadSceneAsyncInPlayMode(S, new LoadSceneParameters(LoadSceneMode.Additive)); return "wczytuję, przystań " + W(new Vector3(-20f, 3.45f, -392f)).ToString("F1"); }
+        if (co.StartsWith("t-")) return Proba(co.Substring(2));
         if (co == "stoi") { var s0 = SceneManager.GetSceneByPath(S); return "wczytana " + s0.isLoaded + ", korzeni " + (s0.isLoaded ? s0.rootCount : 0); }
+        if (co == "gra" || co == "graj" || co == "koniec") { if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop"; return co == "gra" ? Gra() : co == "graj" ? Graj() : Koniec(); }
         if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop"; if (!AssetDatabase.IsValidFolder("Assets/WyspaZwierzat")) return "najpierw: wstaw wyspa"; if (co == "spis") return Spis();
         var zegar = System.Diagnostics.Stopwatch.StartNew(); bool nowa = !File.Exists(S); var s = nowa ? EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Additive) : EditorSceneManager.OpenScene(S, OpenSceneMode.Additive); string w; var akt = SceneManager.GetActiveScene(); try
         {
-            SceneManager.SetActiveScene(s); w = co switch { "teren" => Teren(s), "modele" => Modele(s), "rosliny" => Rosliny(s), "morze" => Morze(s), "trawa" => Trawa(s), "zdjecia" => Zdjecia(), _ => "nie znam kroku " + co }; SceneManager.SetActiveScene(akt); EditorSceneManager.SaveScene(s, S);
+            SceneManager.SetActiveScene(s); w = co switch { "teren" => Teren(s), "modele" => Modele(s), "rosliny" => Rosliny(s), "morze" => Morze(s), "trawa" => Trawa(s), "zdjecia" => Zdjecia(), "ziemia" => Ziemia(), _ => "nie znam kroku " + co }; SceneManager.SetActiveScene(akt); EditorSceneManager.SaveScene(s, S);
         }
         finally { if (akt.isLoaded) SceneManager.SetActiveScene(akt); EditorSceneManager.CloseScene(s, true); }
         AssetDatabase.SaveAssets(); return w + " (" + (zegar.ElapsedMilliseconds / 1000) + " s)";
     }
+    // ---------------- sama wyspa z Braxem, bez miasta (na tym komputerze miasto i wyspa razem nie mieszczą się w pamięci) ----------------
+    const string X = R + "Wyspa_Gra.unity"; static string Miasto => AssetDatabase.FindAssets("Mistrzowie_Explore t:Scene").Select(AssetDatabase.GUIDToAssetPath).First(q => Path.GetFileNameWithoutExtension(q) == "Mistrzowie_Explore");
+    static string Gra()
+    {
+        for (int i = 0; i < SceneManager.sceneCount; i++) if (SceneManager.GetSceneAt(i).isDirty) return "scena " + SceneManager.GetSceneAt(i).name + " ma niezapisane zmiany, najpierw zapisz"; AssetDatabase.DeleteAsset(X); if (!AssetDatabase.CopyAsset(Miasto, X)) return "nie skopiowałem sceny"; var s = EditorSceneManager.OpenScene(X, OpenSceneMode.Single);
+        var gr = Object.FindObjectsByType<BraxGymPlayer>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(); if (!gr) { EditorSceneManager.OpenScene(Miasto, OpenSceneMode.Single); return "nie ma gracza"; }
+        foreach (var r in Object.FindObjectsByType<MeshRenderer>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (r.name.Contains("far sea")) r.transform.SetParent(null, true);
+        bool Wazne(Transform t) => gr.transform.IsChildOf(t) || gr.view && gr.view.transform.IsChildOf(t) || gr.visual && gr.visual.IsChildOf(t) || t.name.Contains("far sea") || t.GetComponentInChildren<BraxChampionsNiebo>(true) || t.GetComponentInChildren<BraxCityWorld>(true) || t.GetComponentInChildren<Volume>(true) || t.GetComponentsInChildren<Light>(true).Any(l => l.type == LightType.Directional);
+        bool Cale(Transform t) => t == gr.transform || gr.view && t == gr.view.transform || gr.visual && t == gr.visual || t.name.Contains("far sea") || t.GetComponent<BraxChampionsNiebo>(); int won = 0; var zost = new List<string>();
+        void Przytnij(Transform t) { if (Cale(t)) { zost.Add(t.name); return; } foreach (var c in t.Cast<Transform>().ToList()) if (Wazne(c)) Przytnij(c); else { won++; Object.DestroyImmediate(c.gameObject); } zost.Add(t.name + " [" + string.Join(" ", t.GetComponents<Component>().Where(q => q && !(q is Transform)).Select(q => q.GetType().Name)) + "]"); }
+        foreach (var g in s.GetRootGameObjects()) if (PrefabUtility.IsAnyPrefabInstanceRoot(g)) PrefabUtility.UnpackPrefabInstance(g, PrefabUnpackMode.Completely, InteractionMode.AutomatedAction); foreach (var g in s.GetRootGameObjects()) if (Wazne(g.transform)) Przytnij(g.transform); else { won++; Object.DestroyImmediate(g); }
+        gr.transform.position = W(new Vector3(-20f, 3.6f, -385f)); gr.transform.rotation = Quaternion.identity; gr.initialCameraYaw = 180f; EditorUtility.SetDirty(gr); Kolory(s); EditorSceneManager.MarkSceneDirty(s); EditorSceneManager.SaveScene(s); return "scena gotowa, usuniętych grup " + won + ", zostało: " + string.Join("; ", zost.Take(24));
+    }
+    // żywe kolory na wyspie (właściciel 26.12, 19:41: „kolory nie są żywe”)
+    static void Kolory(Scene s)
+    {
+        string p = R + "Wyspa_Kolory.asset"; AssetDatabase.DeleteAsset(p); var pr = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(pr, p); T Skl<T>() where T : VolumeComponent { var c = pr.Add<T>(true); c.name = typeof(T).Name; AssetDatabase.AddObjectToAsset(c, pr); return c; }
+        Skl<UnityEngine.Rendering.Universal.Tonemapping>().mode.Override(UnityEngine.Rendering.Universal.TonemappingMode.Neutral); var k = Skl<UnityEngine.Rendering.Universal.ColorAdjustments>(); k.postExposure.Override(.25f); k.contrast.Override(14f); k.saturation.Override(26f); var b = Skl<UnityEngine.Rendering.Universal.WhiteBalance>(); b.temperature.Override(7f); b.tint.Override(-2f); EditorUtility.SetDirty(pr);
+        var g = new GameObject("Wyspa | kolory"); SceneManager.MoveGameObjectToScene(g, s); var v = g.AddComponent<Volume>(); v.isGlobal = true; v.priority = 40f; v.sharedProfile = pr;
+    }
+    static string Graj() { if (!File.Exists(X)) return "najpierw: zwyspa gra"; var s = EditorSceneManager.OpenScene(X, OpenSceneMode.Single); EditorSceneManager.OpenScene(S, OpenSceneMode.Additive); SceneManager.SetActiveScene(s); EditorSceneManager.playModeStartScene = null; EditorApplication.isPlaying = true; return "włączam samą wyspę"; }
+    // próby na żywo, gdy terenu w grze nie widać
+    static string Proba(string co)
+    {
+        var t = Object.FindObjectsByType<Terrain>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(); if (!t) return "nie ma terenu w scenie"; var u = GraphicsSettings.currentRenderPipeline as UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset; var k = Camera.main;
+        switch (co) { case "inst0": t.drawInstanced = false; break; case "inst1": t.drawInstanced = true; break; case "mat": t.materialTemplate = new Material(Shader.Find("Universal Render Pipeline/Terrain/Lit")); break; case "grd0": if (u) u.gpuResidentDrawerMode = GPUResidentDrawerMode.Disabled; break; case "grd1": if (u) u.gpuResidentDrawerMode = GPUResidentDrawerMode.InstancedDrawing; break; case "wlacz": t.enabled = false; t.enabled = true; t.Flush(); break; case "occ0": if (u) u.gpuResidentDrawerEnableOcclusionCullingInCameras = false; break; }
+        return co + ": włączony " + t.isActiveAndEnabled + ", rysuje ziemię " + t.drawHeightmap + ", drzewa " + t.drawTreesAndFoliage + ", inst " + t.drawInstanced + ", dane " + (t.terrainData ? t.terrainData.size.ToString("F0") + " drzew " + t.terrainData.treeInstanceCount : "BRAK") + ", materiał " + (t.materialTemplate ? t.materialTemplate.shader.name : "brak") + ", warstwa " + t.gameObject.layer + ", grupa " + t.renderingLayerMask + ", dokładność " + t.heightmapPixelError + ", poz " + t.transform.position.ToString("F0") + " | kamera " + (k ? k.name + " maska " + k.cullingMask + " daleko " + k.farClipPlane.ToString("F0") : "brak") + " | GRD " + (u ? u.gpuResidentDrawerMode.ToString() : "?") + " | jakość " + QualitySettings.names[QualitySettings.GetQualityLevel()] + " nadpisania terenu " + QualitySettings.terrainQualityOverrides + " błąd " + QualitySettings.terrainPixelError;
+    }
+    static string Koniec() { EditorSceneManager.OpenScene(Miasto, OpenSceneMode.Single); return "otwarte miasto"; }
     static Vector3 W(Vector3 m) => Poz + m * K;
     static Transform Grupa(Scene s, string n, bool odNowa) { var g = s.GetRootGameObjects().FirstOrDefault(x => x.name == n); if (g && odNowa) { Object.DestroyImmediate(g); g = null; } if (!g) { g = new GameObject(n); SceneManager.MoveGameObjectToScene(g, s); } return g.transform; }
 
@@ -61,6 +92,8 @@ public static class BraxWyspaZw
         var t = go.GetComponent<Terrain>(); t.drawInstanced = true; t.heightmapPixelError = 4f; t.treeDistance = 1500f; t.treeBillboardDistance = 1500f; t.detailObjectDistance = 90f; t.detailObjectDensity = 1f; var mt = GraphicsSettings.currentRenderPipeline ? GraphicsSettings.currentRenderPipeline.defaultTerrainMaterial : null; if (mt) t.materialTemplate = mt; EditorUtility.SetDirty(d);
         return "teren " + d.size.ToString("F0") + ", dziur " + dziur + ", warstw " + tl.Count + ", materiał " + (mt ? mt.name : "brak") + ", wysokość na pomoście " + (t.SampleHeight(W(new Vector3(-20f, 0f, -392f))) + go.transform.position.y).ToString("F1");
     }
+    // piasek i ziemia świeciły jak mokre: obrazy nie mają przezroczystości, a shader brał ją za połysk
+    static string Ziemia() { int n = 0; foreach (var (nz, _) in Warstwy) { var w = AssetDatabase.LoadAssetAtPath<TerrainLayer>(R + "Teren/warstwy/" + nz + ".terrainlayer"); if (!w) continue; w.smoothness = 0f; w.metallic = 0f; w.specular = Color.black; w.diffuseRemapMin = Vector4.zero; w.diffuseRemapMax = new Vector4(1f, 1f, 1f, 0f); var so = new SerializedObject(w); var q = so.FindProperty("m_SmoothnessSource"); if (q != null) { q.intValue = 0; so.ApplyModifiedPropertiesWithoutUndo(); } EditorUtility.SetDirty(w); n++; } return "warstw bez połysku " + n; }
     static void Typ(string p, bool relief) { if (!(AssetImporter.GetAtPath(p) is TextureImporter i)) return; var c = relief ? TextureImporterType.NormalMap : TextureImporterType.Default; if (i.textureType == c && i.maxTextureSize == 2048) return; i.textureType = c; i.maxTextureSize = 2048; i.anisoLevel = 8; i.SaveAndReimport(); }
 
     // ---------------- modele i kolizje ----------------
