@@ -9,7 +9,7 @@ using UnityEngine;
 
 // PRACA W UNITY BEZ BUDOWANIA (zasada właściciela 25.12.2026 20:11: „pracujemy pod Unity i tam sprawdzamy grę”).
 // Menu MIASTO MISTRZÓW: „Przygotuj” raz ustawia projekt do grania w edytorze, „GRAJ” włącza grę od ekranu startowego.
-// PILOT: katalog BRAXHORN\pilot obok projektu. Claude zapisuje tam polecenie z krótkiej, stałej listy (odswiez, przygotuj, graj, wejdz, stop, zdjecie, pora, idz, kamera, miejsca, cecha, obraz, odbite, aa, wgraj, ustawienia, swiatlo, stan),
+// PILOT: katalog BRAXHORN\pilot obok projektu. Claude zapisuje tam polecenie z krótkiej, stałej listy (odswiez, przygotuj, graj, wejdz, stop, zdjecie, pora, idz, kamera, miejsca, cecha, obraz, odbite, rozowe, profil, aa, wgraj, ustawienia, swiatlo, stan),
 // a edytor odpowiada w wynik.txt i dziennik.txt. Wyłącznik: menu MIASTO MISTRZÓW → Pilot Claude’a.
 [InitializeOnLoad]
 public static class BraxWindowsPraca
@@ -65,6 +65,29 @@ public static class BraxWindowsPraca
     }
     static readonly Queue<string> Kolejka = new Queue<string>(); static double czekajDo;
     static void Pole(BraxGymPlayer g, string n, float v) => typeof(BraxGymPlayer).GetField(n, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(g, v);
+    // materiały, których shader nie działa na URP (rysują się na różowo), z miejscem, gdzie stoją
+    static string Rozowe()
+    {
+        var b = new System.Text.StringBuilder(); var bylo = new HashSet<Material>(); foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>()) foreach (var m in r.sharedMaterials)
+        {
+            if (!m) { if (r.enabled && r.bounds.size.magnitude > 4f) b.AppendLine("BRAK MATERIAŁU | " + r.name + " | " + r.transform.root.name + " | " + r.bounds.center.ToString("F0")); continue; }
+            if (!bylo.Add(m)) continue; string tag = m.GetTag("RenderPipeline", false, ""), lm = m.shader.name; bool zly = !m.shader.isSupported || lm.StartsWith("Hidden/InternalError") || lm == "Standard" || lm.StartsWith("Standard (") || lm.StartsWith("Legacy") || lm.StartsWith("Nature/") || ShaderUtil.ShaderHasError(m.shader);
+            if (zly) b.AppendLine(lm + " | " + m.name + " | " + AssetDatabase.GetAssetPath(m) + " | " + r.name + " | " + r.transform.root.name + " | " + r.bounds.center.ToString("F0") + " | " + r.bounds.size.ToString("F0"));
+        }
+        File.WriteAllText(Path.Combine(Kat, "rozowe.txt"), b.ToString()); return "materiałów " + bylo.Count + ", złych linii " + b.ToString().Split('\n').Length;
+    }
+    // co zjada czas procesora: suma własnego czasu każdej funkcji z ostatnich klatek
+    static string Profil()
+    {
+        UnityEngine.Profiling.Profiler.enabled = false; UnityEditorInternal.ProfilerDriver.enabled = false; int k = UnityEditorInternal.ProfilerDriver.lastFrameIndex, p = Mathf.Max(UnityEditorInternal.ProfilerDriver.firstFrameIndex, k - 40), n = 0; var w = new Dictionary<string, float>(); var c = new Dictionary<string, float>(); float razem = 0f;
+        for (int f = p; f <= k; f++) using (var v = UnityEditorInternal.ProfilerDriver.GetHierarchyFrameDataView(f, 0, UnityEditor.Profiling.HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime, false))
+        {
+            if (v == null || !v.valid) continue; n++; razem += v.frameTimeMs; var stos = new Stack<int>(); stos.Push(v.GetRootItemID()); var dz = new List<int>();
+            while (stos.Count > 0) { int id = stos.Pop(); string na = v.GetItemName(id); w.TryGetValue(na, out float x); w[na] = x + v.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime); c.TryGetValue(na, out x); c[na] = x + v.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnTotalTime); if (v.HasItemChildren(id)) { v.GetItemChildren(id, dz); foreach (var d in dz) stos.Push(d); } }
+        }
+        if (n == 0) return "brak klatek"; var b = new System.Text.StringBuilder("klatek " + n + ", średnio " + (razem / n).ToString("F1") + " ms\n--- własny czas\n"); foreach (var x in w.OrderByDescending(x => x.Value).Take(45)) b.AppendLine((x.Value / n).ToString("F2") + " ms | " + x.Key); b.AppendLine("--- razem z podrzędnymi"); foreach (var x in c.OrderByDescending(x => x.Value).Take(60)) b.AppendLine((x.Value / n).ToString("F2") + " ms | " + x.Key);
+        File.WriteAllText(Path.Combine(Kat, "profil.txt"), b.ToString()); return "średnio " + (razem / n).ToString("F1") + " ms";
+    }
     // spis budynków i miejsc z położeniem, żeby pilot wiedział, dokąd iść
     static void Miejsca()
     {
@@ -99,6 +122,8 @@ public static class BraxWindowsPraca
             case "cecha": return BraxURP.Cecha(c[1], c[2] == "1");
             case "aa": { var u = Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); u.antialiasing = (UnityEngine.Rendering.Universal.AntialiasingMode)(int)L(c[1]); return "wygładzanie " + u.antialiasing; }
             case "miejsca": Miejsca(); return "ok";
+            case "rozowe": return Rozowe();
+            case "profil": if (c[1] == "1") { UnityEditorInternal.ProfilerDriver.ClearAllFrames(); UnityEditorInternal.ProfilerDriver.profileEditor = false; UnityEditorInternal.ProfilerDriver.enabled = true; UnityEngine.Profiling.Profiler.enabled = true; return "mierzę"; } return Profil();
             case "obraz": return BraxURP.Strojenie(c[1], L(c[2]));
             case "odbite": return BraxSwiatloURP.WybierzOdbicia(L(c[1]), (int)L(c[2]));
             case "stan": return (1f / Mathf.Max(.0001f, Time.smoothDeltaTime)).ToString("F0") + " kl/s, gra " + Application.isPlaying + ", kompiluje " + EditorApplication.isCompiling + ", błędy skryptów " + EditorUtility.scriptCompilationFailed + (g ? ", gracz " + g.transform.position.ToString("F1") : "") + ", RAM " + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20) + " MB, tekstury " + (Texture.currentTextureMemory >> 20) + " MB, " + SystemInfo.graphicsDeviceName;

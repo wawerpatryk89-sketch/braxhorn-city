@@ -126,6 +126,7 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 kolor : SV_Target0
         c.rgb += p.albedo * sl.color * sl.shadowAttenuation * (pr + max(miek, 0.)) * p.zaciem;
     }
     #endif
+    c.rgb = min(max(c.rgb, 0.), 24.);   // odblask słońca na małej gładkiej rzeczy nie może być gwiazdą (właściciel 26.12, 02:46), usuwa też błędne wartości
     c.rgb = ClampExposed(w.preExposureMultiplier * BlendDistanceFog(c.rgb, i.cs)); kolor = half4(c.rgb, przezr ? p.alfa : 1.);
     #ifdef MM_SZKLO
     { float fr = p.f0.g + (1. - p.f0.g) * MMPow5(1. - saturate(dot(p.n, d.wid))); kolor.a = saturate(p.alfa * (1. - fr) + fr); }

@@ -37,8 +37,7 @@ public static class BraxURP
         I("m_MainLightShadowmapResolution", 4096); B("m_MainLightShadowsSupported", true); I("m_AdditionalLightsRenderingMode", 1); I("m_AdditionalLightsPerObjectLimit", 8); B("m_AdditionalLightShadowsSupported", true); I("m_AdditionalLightsShadowmapResolution", 4096);
         B("m_ReflectionProbeBlending", true); B("m_ReflectionProbeBoxProjection", true); B("m_ReflectionProbeAtlas", true); F("m_ShadowDistance", 260f); I("m_ShadowCascadeCount", 4); s.FindProperty("m_Cascade4Split").vector3Value = new Vector3(.045f, .14f, .40f); F("m_CascadeBorder", .12f);
         B("m_SupportsLightLayers", true); Grupy(); B("m_SoftShadowsSupported", true); I("m_SoftShadowQuality", (int)SoftShadowQuality.High); B("m_UseSRPBatcher", true); I("m_ColorGradingMode", (int)ColorGradingMode.HighDynamicRange); I("m_ColorGradingLutSize", 32);
-        // powiększacz STP na pierwszym miejscu wyłączał wygładzanie TAA, a zostawiał drganie obrazu (migotanie zgłoszone 26.12, 02:21)
-        var pr = s.FindProperty("m_UpscalerPriority"); if (pr != null) for (int i = pr.arraySize - 1; i >= 0; i--) if (pr.GetArrayElementAtIndex(i).FindPropertyRelative("upscalerId").stringValue == "unity.stp") pr.DeleteArrayElementAtIndex(i);
+        Dlss(p, s);
         s.FindProperty("m_VolumeProfile").objectReferenceValue = o; s.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(p);
 
         // miasto rysuje karta graficzna (GPU Resident Drawer): mniej pracy procesora, a do tego odrzuca to, czego nie widać
@@ -72,11 +71,25 @@ public static class BraxURP
         switch (co)
         {
             case "ekspozycja": k.postExposure.Override(v); break; case "kontrast": k.contrast.Override(v); break; case "nasycenie": k.saturation.Override(v); break;
-            case "poswiata": b.intensity.Override(v); break; case "prog": b.threshold.Override(v); break; case "ton": t.mode.Override((TonemappingMode)(int)v); break;
+            case "poswiata": b.intensity.Override(v); break; case "prog": b.threshold.Override(v); break; case "limit": b.clamp.Override(v); break; case "ton": t.mode.Override((TonemappingMode)(int)v); break;
             case "ao": a.intensity = v; break; case "aopromien": a.radius = v; break; case "odbite": o.intensity.Override(v); break;
             case "slonce": BraxSwiatloURP.MocSlonca = v; break; case "niebo": BraxSwiatloURP.MocNieba = v; break; default: return "nie znam " + co;
         }
         EditorUtility.SetDirty(p); return co + " " + v;
+    }
+
+    // DLSS 4 na karcie NVIDIA w trybie DLAA (pełna rozdzielczość, tylko najlepsze wygładzanie); bez karty RTX zostaje TAA Unity
+    static void Dlss(UniversalRenderPipelineAsset p, SerializedObject s)
+    {
+        s.FindProperty("m_ScalingMode").intValue = 1; var l = s.FindProperty("m_UpscalerPriority"); l.ClearArray(); int n = 0;
+        foreach (var x in new[] { ("nvidia.dlss4", "DLSS 4"), ("unity.auto", "Auto") }) { l.InsertArrayElementAtIndex(n); var e = l.GetArrayElementAtIndex(n++); e.FindPropertyRelative("upscalerId").stringValue = x.Item1; e.FindPropertyRelative("upscalerName").stringValue = x.Item2; }
+        var typ = AppDomain.CurrentDomain.GetAssemblies().SelectMany(a => { try { return a.GetTypes(); } catch { return Type.EmptyTypes; } }).FirstOrDefault(t => typeof(UpscalerOptions).IsAssignableFrom(t) && !t.IsAbstract && t.Name.IndexOf("DLSS", StringComparison.OrdinalIgnoreCase) >= 0);
+        if (typ == null) { Debug.LogWarning("BRAX_URP brak ustawień DLSS"); return; }
+        var lista = s.FindProperty("m_UpscalerOptions"); UpscalerOptions o = null; for (int i = 0; i < lista.arraySize; i++) if (lista.GetArrayElementAtIndex(i).objectReferenceValue is UpscalerOptions u && u.GetType() == typ) o = u;
+        if (!o) { o = (UpscalerOptions)ScriptableObject.CreateInstance(typ); o.name = typ.Name; o.hideFlags = HideFlags.HideInHierarchy; AssetDatabase.AddObjectToAsset(o, p); lista.arraySize++; lista.GetArrayElementAtIndex(lista.arraySize - 1).objectReferenceValue = o; }
+        var so = new SerializedObject(o); var q = so.GetIterator(); var b = new StringBuilder("BRAX_URP " + typ.Name + ": "); bool w = true;
+        while (q.NextVisible(w)) { w = false; if (q.propertyType == SerializedPropertyType.Enum) { int k = Array.FindIndex(q.enumNames, z => z.IndexOf("DLAA", StringComparison.OrdinalIgnoreCase) >= 0); if (k >= 0) q.enumValueIndex = k; b.Append(q.name + "=" + (q.enumValueIndex >= 0 ? q.enumNames[q.enumValueIndex] : "?") + " [" + string.Join("|", q.enumNames) + "]; "); } else b.Append(q.name + " (" + q.propertyType + "); "); }
+        so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(o); Debug.Log(b.ToString());
     }
 
     // osiem grup oświetlenia: 1 = całe miasto, dalsze dla lamp, które mają świecić tylko na postać albo podgląd
@@ -114,8 +127,8 @@ public static class BraxURP
     {
         var p = AssetDatabase.LoadAssetAtPath<VolumeProfile>(PlikO); if (!p) { p = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(p, PlikO); }
         Skladnik<Tonemapping>(p).mode.Override(TonemappingMode.AgX);
-        var b = Skladnik<Bloom>(p); b.threshold.Override(1.05f); b.intensity.Override(.22f); b.scatter.Override(.68f); b.highQualityFiltering.Override(true);
-        var k = Skladnik<ColorAdjustments>(p); k.postExposure.Override(.1f); k.contrast.Override(8f); k.saturation.Override(6f);
+        var b = Skladnik<Bloom>(p); b.threshold.Override(1.1f); b.clamp.Override(5f); b.intensity.Override(.18f); b.scatter.Override(.68f); b.highQualityFiltering.Override(true);
+        var k = Skladnik<ColorAdjustments>(p); k.postExposure.Override(.6f); k.contrast.Override(12f); k.saturation.Override(10f);
         var w = Skladnik<Vignette>(p); w.intensity.Override(.16f); w.smoothness.Override(.5f);
         var a = Skladnik<ScreenSpaceAmbientOcclusionVolumeOverride>(p); a.active = true; a.SetAllOverridesTo(true); a.mode = ScreenSpaceAmbientOcclusionMode.GTAO; a.quality = ScreenSpaceAmbientOcclusionQuality.High; a.radius = 1.1f; a.intensity = .8f; a.directLightingStrength = .15f; a.falloffDistance = 160f; a.useComputeShader = true; a.temporalFilter = true;
         var od = Skladnik<SurfaceCacheGIVolumeOverride>(p); od.enabled.Override(true); od.intensity.Override(1f); od.lightTransportRenderingLayerMask.Override(BraxSwiatloURP.GrupaOdbic);
