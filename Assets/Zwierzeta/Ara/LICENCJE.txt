@@ -1,0 +1,28 @@
+ARA CZERWONA - licencje
+
+MODEL, SZKIELET, ANIMACJE, TEKSTURY, SKRYPTY
+Zrobione od zera na to zlecenie (Claude, 26.12.2026). Nie ma w nich gotowych modeli, zdjec ani tekstur z internetu.
+
+DZWIEKI
+Prawdziwe nagrania z freesound.org, wszystkie na licencji Creative Commons 0 (CC0 1.0).
+CC0 pozwala uzyc ich w platnej grze bez oplat i bez podpisywania autora. Pociete, wyciszone i oczyszczone na potrzeby gry.
+Zrodlem byly ogolnodostepne pliki odsluchowe MP3 z tych stron.
+
+Plik                    Nagranie                                                Autor             Adres
+Ara_Skrzek_1-3          Macaw Screech (ara, National Aquarium, Baltimore)       loganzsound       https://freesound.org/s/875521/
+Ara_Skrzek_4-5          S29-27 McCaw parrot screams                             craigsmith        https://freesound.org/s/675964/
+Ara_Zew_1-3             jungle.Parrot.Tambopata (dzika ara, Peru)               dedakoo           https://freesound.org/s/468232/
+Ara_Cichy_glos_1-3      MacawCall (ary w zoo)                                   hollyjurbergs     https://freesound.org/s/562846/
+Ara_Krok_1-8            pigeon footsteps on parquet floor (golab)               5ro4              https://freesound.org/s/611105/
+Ara_Krok_piasek_1-6     Thick Sand Movements (ryz udajacy kroki ptaka)          IENBA             https://freesound.org/s/851733/
+Ara_Dziobanie_1-7       Blue Jay, eating peanut tapping on shell with beak      TRP               https://freesound.org/s/717586/
+Ara_Gryzienie_1-6       nut cracking 2                                          toddcircle        https://freesound.org/s/443888/
+Ara_Skrzydla_petla      RavenWhoosh1a (skrzydla kruka)                          AlanCat           https://freesound.org/s/392404/
+
+Tekst licencji: https://creativecommons.org/publicdomain/zero/1.0/
+
+Uzyte programy (nie wchodza w sklad paczki): Python, NumPy, OpenCV, SciPy, Blender 5.3 (podglad), three.js, glTF Validator, FFmpeg, BirdNET (tylko do sprawdzenia, czy glos jest rozpoznawany jako ara).
+
+ZDJECIA I WYMIARY - tylko do ogladania i porownania, nie ma ich w paczce
+World Parrot Trust, parrots.org/encyclopedia/scarlet-macaw (zdjecia: Corey Raffel, Neil Bowman / Getty Images, Freder / Getty Images; dlugosc 85 cm)
+BirdForum Opus, birdforum.net/opus/Scarlet_Macaw (dlugosc 81-96 cm)
