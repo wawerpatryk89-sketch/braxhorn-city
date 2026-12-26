@@ -35,12 +35,32 @@ public static class BraxURP
         I("m_MainLightShadowmapResolution", 4096); B("m_MainLightShadowsSupported", true); I("m_AdditionalLightsRenderingMode", 1); I("m_AdditionalLightsPerObjectLimit", 8); B("m_AdditionalLightShadowsSupported", true); I("m_AdditionalLightsShadowmapResolution", 4096);
         B("m_ReflectionProbeBlending", true); B("m_ReflectionProbeBoxProjection", true); B("m_ReflectionProbeAtlas", true); F("m_ShadowDistance", 260f); I("m_ShadowCascadeCount", 4); s.FindProperty("m_Cascade4Split").vector3Value = new Vector3(.045f, .14f, .40f); F("m_CascadeBorder", .12f);
         B("m_SupportsLightLayers", true); Grupy(); B("m_SoftShadowsSupported", true); I("m_SoftShadowQuality", (int)SoftShadowQuality.High); B("m_UseSRPBatcher", true); I("m_ColorGradingMode", (int)ColorGradingMode.HighDynamicRange); I("m_ColorGradingLutSize", 32);
+        // powiększacz STP na pierwszym miejscu wyłączał wygładzanie TAA, a zostawiał drganie obrazu (migotanie zgłoszone 26.12, 02:21)
+        var pr = s.FindProperty("m_UpscalerPriority"); if (pr != null) for (int i = pr.arraySize - 1; i >= 0; i--) if (pr.GetArrayElementAtIndex(i).FindPropertyRelative("upscalerId").stringValue == "unity.stp") pr.DeleteArrayElementAtIndex(i);
         s.FindProperty("m_VolumeProfile").objectReferenceValue = o; s.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(p);
 
+        // miasto rysuje karta graficzna (GPU Resident Drawer): mniej pracy procesora, a do tego odrzuca to, czego nie widać
+        I("m_GPUResidentDrawerMode", 1); B("m_GPUResidentDrawerEnableOcclusionCullingInCameras", true); s.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(p); GraKarty();
         GraphicsSettings.defaultRenderPipeline = p; int stary = QualitySettings.GetQualityLevel(); for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = p; } QualitySettings.SetQualityLevel(stary, false);
         // zasięg lamp jak przed URP, żeby żadna nie zgasła ani nie przepaliła
         if (GraphicsSettings.TryGetRenderPipelineSettings<URPLightFalloffSettings>(out var spadek)) spadek.lightFalloffMode = LightFalloffMode.Quadratic; else Debug.LogWarning("BRAX_URP brak ustawień zasięgu lamp");
         AssetDatabase.SaveAssets(); Debug.Log("BRAX_URP ustawienia gotowe, funkcje: " + string.Join(", ", r.rendererFeatures.Where(x => x).Select(x => x.GetType().Name)));
+    }
+
+    // wymagania rysowania na karcie i światła odbitego: bez łączenia siatek przy starcie (mniej pamięci, szybsze wczytywanie), surowe bufory siatek, wszystkie odmiany shaderów
+    static void GraKarty()
+    {
+        const System.Reflection.BindingFlags F = System.Reflection.BindingFlags.Static | System.Reflection.BindingFlags.Public | System.Reflection.BindingFlags.NonPublic;
+        var m = typeof(PlayerSettings).GetMethod("SetStaticBatchingForPlatform", F); if (m != null) m.Invoke(null, new object[] { BuildTarget.StandaloneWindows64, false }); else Debug.LogWarning("BRAX_URP nie umiem wyłączyć łączenia siatek");
+        var w = typeof(EditorGraphicsSettings).GetProperty("defaultMeshBufferTarget", F); try { if (w != null) w.SetValue(null, Enum.Parse(w.PropertyType, "Raw")); else Debug.LogWarning("BRAX_URP brak ustawienia buforów siatek"); } catch (Exception e) { Debug.LogWarning("BRAX_URP bufory siatek: " + e.Message); }
+        var g = new SerializedObject(GraphicsSettings.GetGraphicsSettings()); var b = g.FindProperty("m_BrgStripping"); if (b != null) { b.intValue = 2; g.ApplyModifiedPropertiesWithoutUndo(); }
+        var gm = typeof(PlayerSettings).GetMethod("GetStaticBatchingForPlatform", F); Debug.Log("BRAX_URP rysowanie na karcie: łączenie siatek " + (gm != null ? gm.Invoke(null, new object[] { BuildTarget.StandaloneWindows64 }) : "?") + ", bufory " + (w != null ? w.GetValue(null) : "?"));
+    }
+    // włączanie i wyłączanie jednej funkcji obrazu na żywo, do porównań
+    public static string Cecha(string nazwa, bool wlacz)
+    {
+        var r = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(PlikR); var f = r ? r.rendererFeatures.FirstOrDefault(x => x && x.GetType().Name.StartsWith(nazwa, StringComparison.OrdinalIgnoreCase)) : null; if (!f) return "nie ma funkcji " + nazwa;
+        f.SetActive(wlacz); EditorUtility.SetDirty(f); return f.GetType().Name + " " + wlacz;
     }
 
     // osiem grup oświetlenia: 1 = całe miasto, dalsze dla lamp, które mają świecić tylko na postać albo podgląd
@@ -81,7 +101,8 @@ public static class BraxURP
         var b = Skladnik<Bloom>(p); b.threshold.Override(1.05f); b.intensity.Override(.22f); b.scatter.Override(.68f); b.highQualityFiltering.Override(true);
         var k = Skladnik<ColorAdjustments>(p); k.postExposure.Override(.1f); k.contrast.Override(8f); k.saturation.Override(6f);
         var w = Skladnik<Vignette>(p); w.intensity.Override(.16f); w.smoothness.Override(.5f);
-        var a = Skladnik<ScreenSpaceAmbientOcclusionVolumeOverride>(p); a.active = true;
+        var a = Skladnik<ScreenSpaceAmbientOcclusionVolumeOverride>(p); a.active = true; a.SetAllOverridesTo(true); a.mode = ScreenSpaceAmbientOcclusionMode.GTAO; a.quality = ScreenSpaceAmbientOcclusionQuality.High; a.radius = 1.1f; a.intensity = .8f; a.directLightingStrength = .15f; a.falloffDistance = 160f; a.useComputeShader = true; a.temporalFilter = true;
+        var od = Skladnik<SurfaceCacheGIVolumeOverride>(p); od.enabled.Override(true); od.intensity.Override(1f);
         var o = Skladnik<ScreenSpaceReflectionVolumeSettings>(p); o.minimumSmoothness.Override(.45f); o.smoothnessFadeStart.Override(.60f); o.temporalFiltering.Override(true); o.active = true;
         EditorUtility.SetDirty(p); return p;
     }

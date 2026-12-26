@@ -61,9 +61,9 @@ public sealed class BraxInterfejs : MonoBehaviour
     public static void EkranStartowy() { if (inst) { inst.wynik = 0; inst.WybierzMenu(0); inst.Pokaz(Ekran.Start); } }
     /// <summary>1 = GRAJ</summary>
     public static int Wybor() { if (!inst) return 0; int w = inst.wynik; inst.wynik = 0; return w; }
-    public static void Wczytywanie(string nazwa) { if (!inst) return; inst.pokazany = 0f; inst.finiszT = -1f; inst.lotT = -1f; inst.lot = inst.ped = inst.blysk = 0f; inst.proba = false; inst.Miejsce(nazwa); inst.wskaz = -1; inst.Pokaz(Ekran.Wczytywanie); }
+    public static void Wczytywanie(string nazwa) { if (!inst) return; inst.pokazany = inst.cel = 0f; inst.finiszT = -1f; inst.lotT = -1f; inst.lot = inst.ped = inst.blysk = 0f; inst.proba = false; inst.Miejsce(nazwa); inst.wskaz = -1; inst.Pokaz(Ekran.Wczytywanie); }
     /// <summary>postęp wczytywania samego miasta 0–1 (reszta paska to okolica gracza)</summary>
-    public static void Postep(float p) { if (inst) inst.cel = inst.ekran == Ekran.Uruchamianie ? p : Mathf.Clamp01(p) * CzescMiasta; }
+    public static void Postep(float p) { if (inst) inst.cel = inst.ekran == Ekran.Uruchamianie ? p : Mathf.Max(inst.cel, Mathf.Clamp01(p) * CzescMiasta); }
     public static void Blad(string t) { if (!inst) return; inst.blad = true; inst.Pokaz(Ekran.Wczytywanie); inst.Miejsce(t); }
     /// <summary>ustawienia otwarte z gry (menu): po zamknięciu wraca gra</summary>
     public static bool Ustawienia() { if (!inst || !inst.Gotowe()) return false; inst.powrot = Ekran.Brak; inst.OtworzUstawienia(); return true; }
@@ -225,7 +225,7 @@ public sealed class BraxInterfejs : MonoBehaviour
             if (miastoOd < 0f) { miastoOd = Time.unscaledTime; Application.backgroundLoadingPriority = ThreadPriority.High; }
             int razem = Mathf.Max(1, BraxChampionsObszary.StartRazem);
             if (BraxChampionsObszary.Teraz != null) Miejsce(NazwaMiejsca(BraxChampionsObszary.Teraz));
-            if (!BraxChampionsObszary.Gotowe) cel = CzescMiasta + CzescOkolicy * Mathf.Clamp01((float)BraxChampionsObszary.StartGotowe / razem);
+            if (!BraxChampionsObszary.Gotowe) cel = Mathf.Max(cel, CzescMiasta + CzescOkolicy * Mathf.Clamp01((float)BraxChampionsObszary.StartGotowe / razem));
             else
             {
                 // najbliższe dzielnice są; ekran czeka jeszcze na resztę okolicy, żeby nic nie rysowało się przed graczem

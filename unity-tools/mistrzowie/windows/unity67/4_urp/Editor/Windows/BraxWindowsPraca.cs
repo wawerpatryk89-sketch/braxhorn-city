@@ -9,7 +9,7 @@ using UnityEngine;
 
 // PRACA W UNITY BEZ BUDOWANIA (zasada właściciela 25.12.2026 20:11: „pracujemy pod Unity i tam sprawdzamy grę”).
 // Menu MIASTO MISTRZÓW: „Przygotuj” raz ustawia projekt do grania w edytorze, „GRAJ” włącza grę od ekranu startowego.
-// PILOT: katalog BRAXHORN\pilot obok projektu. Claude zapisuje tam polecenie z krótkiej, stałej listy (odswiez, przygotuj, graj, wejdz, stop, zdjecie, pora, idz, wgraj, ustawienia, swiatlo, stan),
+// PILOT: katalog BRAXHORN\pilot obok projektu. Claude zapisuje tam polecenie z krótkiej, stałej listy (odswiez, przygotuj, graj, wejdz, stop, zdjecie, pora, idz, kamera, miejsca, cecha, aa, wgraj, ustawienia, swiatlo, stan),
 // a edytor odpowiada w wynik.txt i dziennik.txt. Wyłącznik: menu MIASTO MISTRZÓW → Pilot Claude’a.
 [InitializeOnLoad]
 public static class BraxWindowsPraca
@@ -64,6 +64,18 @@ public static class BraxWindowsPraca
         finally { if (Kolejka.Count > 0 && EditorApplication.timeSinceStartup >= czekajDo) { var x = Kolejka.Dequeue(); string w; try { w = Wykonaj(x.Substring(x.IndexOf('|') + 1)); } catch (Exception e) { w = "BŁĄD " + e.Message; } File.AppendAllText(Path.Combine(Kat, "wynik.txt"), DateTime.Now.ToString("HH:mm:ss ") + x + " → " + w + "\n"); } }
     }
     static readonly Queue<string> Kolejka = new Queue<string>(); static double czekajDo;
+    static void Pole(BraxGymPlayer g, string n, float v) => typeof(BraxGymPlayer).GetField(n, System.Reflection.BindingFlags.Instance | System.Reflection.BindingFlags.NonPublic).SetValue(g, v);
+    // spis budynków i miejsc z położeniem, żeby pilot wiedział, dokąd iść
+    static void Miejsca()
+    {
+        var b = new System.Text.StringBuilder(); for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++) foreach (var r in UnityEngine.SceneManagement.SceneManager.GetSceneAt(i).GetRootGameObjects()) { Miejsce(b, r.transform, 0); }
+        File.WriteAllText(Path.Combine(Kat, "miejsca.txt"), b.ToString());
+    }
+    static void Miejsce(System.Text.StringBuilder b, Transform t, int p)
+    {
+        var rs = t.GetComponentsInChildren<Renderer>(false); if (rs.Length == 0) return; var o = rs[0].bounds; foreach (var r in rs) o.Encapsulate(r.bounds); if (o.size.magnitude < 6f) return;
+        b.AppendLine(new string(' ', p * 2) + t.name + " | " + o.center.ToString("F0") + " | " + o.size.ToString("F0") + " | siatek " + rs.Length); if (p < 2) foreach (Transform d in t) Miejsce(b, d, p + 1);
+    }
     static float L(string s) => float.Parse(s, System.Globalization.CultureInfo.InvariantCulture);
     static string Wykonaj(string l)
     {
@@ -82,8 +94,12 @@ public static class BraxWindowsPraca
             case "czekaj": czekajDo = EditorApplication.timeSinceStartup + Mathf.Clamp(L(c[1]), 0f, 300f); return "ok";
             case "zdjecie": { string n = new string(c[1].Where(q => char.IsLetterOrDigit(q) || q == '_' || q == '-').ToArray()); ScreenCapture.CaptureScreenshot(Path.Combine(Kat, n + ".png")); return "ok"; }
             case "pora": BraxChampionsNiebo.UstawZegar = L(c[1]); return "ok";
-            case "idz": if (!g) return "nie ma gracza"; g.body.enabled = false; g.transform.SetPositionAndRotation(new Vector3(L(c[1]), L(c[2]), L(c[3])), Quaternion.Euler(0f, c.Length > 4 ? L(c[4]) : 0f, 0f)); g.body.enabled = true; return "ok";
-            case "stan": return "gra " + Application.isPlaying + ", kompiluje " + EditorApplication.isCompiling + ", błędy skryptów " + EditorUtility.scriptCompilationFailed + (g ? ", gracz " + g.transform.position.ToString("F1") : "") + ", RAM " + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20) + " MB, tekstury " + (Texture.currentTextureMemory >> 20) + " MB, " + SystemInfo.graphicsDeviceName;
+            case "idz": if (!g) return "nie ma gracza"; g.TravelTo(new Vector3(L(c[1]), L(c[2]), L(c[3])), c.Length > 4 ? L(c[4]) : 0f); return "ok";
+            case "kamera": if (!g) return "nie ma gracza"; Pole(g, "yaw", L(c[1])); if (c.Length > 2) Pole(g, "pitch", L(c[2])); if (c.Length > 3) Pole(g, "distance", L(c[3])); return "ok";
+            case "cecha": return BraxURP.Cecha(c[1], c[2] == "1");
+            case "aa": { var u = Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); u.antialiasing = (UnityEngine.Rendering.Universal.AntialiasingMode)(int)L(c[1]); return "wygładzanie " + u.antialiasing; }
+            case "miejsca": Miejsca(); return "ok";
+            case "stan": return (1f / Mathf.Max(.0001f, Time.smoothDeltaTime)).ToString("F0") + " kl/s, gra " + Application.isPlaying + ", kompiluje " + EditorApplication.isCompiling + ", błędy skryptów " + EditorUtility.scriptCompilationFailed + (g ? ", gracz " + g.transform.position.ToString("F1") : "") + ", RAM " + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20) + " MB, tekstury " + (Texture.currentTextureMemory >> 20) + " MB, " + SystemInfo.graphicsDeviceName;
             default: return "nie znam polecenia";
         }
     }

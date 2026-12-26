@@ -160,3 +160,4 @@ Dopisane 25.12, 20:41–20:43:
 123. **Postacie robi kilka czatów z jednej kolejki** (26.12, 02:00): biorą po kolei i odznaczają zrobione. Kolejka i zasady: `POSTACIE_LISTA.md`.
 124. **Menu pauzy w stylu nowego interfejsu** (26.12, 02:11): ten sam wzór co ekran startowy, ładne ikonki. Później, po URP, morzu i pogodzie.
 125. **Mapa miasta w 3D** (26.12, 02:11): konkretna, najlepiej trójwymiarowa, w miejscu kafelka „Mapa wkrótce” w pauzie. Na końcu, gdy miasto i wyspy są gotowe.
+126. **Muzyka z ekranu startowego to główny motyw Braxa** (26.12, 02:25): leci przy jego zapowiedzi i przy wyjściu do walki, w halach i na arenach. Plik: `BraxStartMuzyka` (20,7 s, zaakceptowana 26.12, 01:59). Do wyjścia przygotować dłuższą wersję z budowaniem napięcia. Robić razem z walkami.
