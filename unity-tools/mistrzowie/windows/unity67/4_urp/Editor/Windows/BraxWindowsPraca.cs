@@ -9,7 +9,7 @@ using UnityEngine;
 
 // PRACA W UNITY BEZ BUDOWANIA (zasada właściciela 25.12.2026 20:11: „pracujemy pod Unity i tam sprawdzamy grę”).
 // Menu MIASTO MISTRZÓW: „Przygotuj” raz ustawia projekt do grania w edytorze, „GRAJ” włącza grę od ekranu startowego.
-// PILOT: katalog BRAXHORN\pilot obok projektu. Claude zapisuje tam polecenie z krótkiej, stałej listy (odswiez, przygotuj, graj, wejdz, stop, zdjecie, pora, idz, kamera, miejsca, cecha, aa, wgraj, ustawienia, swiatlo, stan),
+// PILOT: katalog BRAXHORN\pilot obok projektu. Claude zapisuje tam polecenie z krótkiej, stałej listy (odswiez, przygotuj, graj, wejdz, stop, zdjecie, pora, idz, kamera, miejsca, cecha, obraz, odbite, aa, wgraj, ustawienia, swiatlo, stan),
 // a edytor odpowiada w wynik.txt i dziennik.txt. Wyłącznik: menu MIASTO MISTRZÓW → Pilot Claude’a.
 [InitializeOnLoad]
 public static class BraxWindowsPraca
@@ -99,6 +99,8 @@ public static class BraxWindowsPraca
             case "cecha": return BraxURP.Cecha(c[1], c[2] == "1");
             case "aa": { var u = Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); u.antialiasing = (UnityEngine.Rendering.Universal.AntialiasingMode)(int)L(c[1]); return "wygładzanie " + u.antialiasing; }
             case "miejsca": Miejsca(); return "ok";
+            case "obraz": return BraxURP.Strojenie(c[1], L(c[2]));
+            case "odbite": return BraxSwiatloURP.WybierzOdbicia(L(c[1]), (int)L(c[2]));
             case "stan": return (1f / Mathf.Max(.0001f, Time.smoothDeltaTime)).ToString("F0") + " kl/s, gra " + Application.isPlaying + ", kompiluje " + EditorApplication.isCompiling + ", błędy skryptów " + EditorUtility.scriptCompilationFailed + (g ? ", gracz " + g.transform.position.ToString("F1") : "") + ", RAM " + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20) + " MB, tekstury " + (Texture.currentTextureMemory >> 20) + " MB, " + SystemInfo.graphicsDeviceName;
             default: return "nie znam polecenia";
         }

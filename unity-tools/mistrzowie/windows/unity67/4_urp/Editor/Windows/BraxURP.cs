@@ -23,6 +23,8 @@ public static class BraxURP
         if (!Kopia) { Debug.LogError("BRAX_URP to nie jest kopia ProjektURP, nic nie zmieniam"); return; }
         Directory.CreateDirectory(Kat); AssetDatabase.Refresh();
         var r = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(PlikR); if (!r) { r = ScriptableObject.CreateInstance<UniversalRendererData>(); AssetDatabase.CreateAsset(r, PlikR); ResourceReloader.TryReloadAllNullIn(r, UniversalRenderPipelineAsset.packagePath); }
+        // bez tego pliku URP po cichu wyłącza całą obróbkę obrazu: kolory, poświatę i wygładzanie
+        r.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(UniversalRenderPipelineAsset.packagePath + "/Runtime/Data/PostProcessData.asset"); if (!r.postProcessData) Debug.LogError("BRAX_URP brak PostProcessData");
         r.renderingMode = RenderingMode.ForwardPlus; r.depthPrimingMode = DepthPrimingMode.Auto; r.shadowTransparentReceive = true; EditorUtility.SetDirty(r);
         foreach (var n in new[] { "ScreenSpaceReflectionRendererFeature", "SurfaceCacheGIRendererFeature", "DecalRendererFeature", "ScreenSpaceAmbientOcclusion" }) Dodaj(r, n);
 
@@ -44,7 +46,7 @@ public static class BraxURP
         GraphicsSettings.defaultRenderPipeline = p; int stary = QualitySettings.GetQualityLevel(); for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = p; } QualitySettings.SetQualityLevel(stary, false);
         // zasięg lamp jak przed URP, żeby żadna nie zgasła ani nie przepaliła
         if (GraphicsSettings.TryGetRenderPipelineSettings<URPLightFalloffSettings>(out var spadek)) spadek.lightFalloffMode = LightFalloffMode.Quadratic; else Debug.LogWarning("BRAX_URP brak ustawień zasięgu lamp");
-        AssetDatabase.SaveAssets(); Debug.Log("BRAX_URP ustawienia gotowe, funkcje: " + string.Join(", ", r.rendererFeatures.Where(x => x).Select(x => x.GetType().Name)));
+        AssetDatabase.SaveAssets(); if (RenderPipelineManager.currentPipeline is UniversalRenderPipeline rp) Debug.Log("BRAX_URP powiększacze: " + string.Join(", ", rp.availableUpscalerIds) + " | czynny " + rp.activeUpscalerName); Debug.Log("BRAX_URP ustawienia gotowe, funkcje: " + string.Join(", ", r.rendererFeatures.Where(x => x).Select(x => x.GetType().Name)));
     }
 
     // wymagania rysowania na karcie i światła odbitego: bez łączenia siatek przy starcie (mniej pamięci, szybsze wczytywanie), surowe bufory siatek, wszystkie odmiany shaderów
@@ -61,6 +63,20 @@ public static class BraxURP
     {
         var r = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(PlikR); var f = r ? r.rendererFeatures.FirstOrDefault(x => x && x.GetType().Name.StartsWith(nazwa, StringComparison.OrdinalIgnoreCase)) : null; if (!f) return "nie ma funkcji " + nazwa;
         f.SetActive(wlacz); EditorUtility.SetDirty(f); return f.GetType().Name + " " + wlacz;
+    }
+
+    // strojenie obrazu na żywo: jedna liczba naraz
+    public static string Strojenie(string co, float v)
+    {
+        var p = AssetDatabase.LoadAssetAtPath<VolumeProfile>(PlikO); var k = Skladnik<ColorAdjustments>(p); var b = Skladnik<Bloom>(p); var t = Skladnik<Tonemapping>(p); var a = Skladnik<ScreenSpaceAmbientOcclusionVolumeOverride>(p); var o = Skladnik<SurfaceCacheGIVolumeOverride>(p);
+        switch (co)
+        {
+            case "ekspozycja": k.postExposure.Override(v); break; case "kontrast": k.contrast.Override(v); break; case "nasycenie": k.saturation.Override(v); break;
+            case "poswiata": b.intensity.Override(v); break; case "prog": b.threshold.Override(v); break; case "ton": t.mode.Override((TonemappingMode)(int)v); break;
+            case "ao": a.intensity = v; break; case "aopromien": a.radius = v; break; case "odbite": o.intensity.Override(v); break;
+            case "slonce": BraxSwiatloURP.MocSlonca = v; break; case "niebo": BraxSwiatloURP.MocNieba = v; break; default: return "nie znam " + co;
+        }
+        EditorUtility.SetDirty(p); return co + " " + v;
     }
 
     // osiem grup oświetlenia: 1 = całe miasto, dalsze dla lamp, które mają świecić tylko na postać albo podgląd
@@ -102,7 +118,7 @@ public static class BraxURP
         var k = Skladnik<ColorAdjustments>(p); k.postExposure.Override(.1f); k.contrast.Override(8f); k.saturation.Override(6f);
         var w = Skladnik<Vignette>(p); w.intensity.Override(.16f); w.smoothness.Override(.5f);
         var a = Skladnik<ScreenSpaceAmbientOcclusionVolumeOverride>(p); a.active = true; a.SetAllOverridesTo(true); a.mode = ScreenSpaceAmbientOcclusionMode.GTAO; a.quality = ScreenSpaceAmbientOcclusionQuality.High; a.radius = 1.1f; a.intensity = .8f; a.directLightingStrength = .15f; a.falloffDistance = 160f; a.useComputeShader = true; a.temporalFilter = true;
-        var od = Skladnik<SurfaceCacheGIVolumeOverride>(p); od.enabled.Override(true); od.intensity.Override(1f);
+        var od = Skladnik<SurfaceCacheGIVolumeOverride>(p); od.enabled.Override(true); od.intensity.Override(1f); od.lightTransportRenderingLayerMask.Override(BraxSwiatloURP.GrupaOdbic);
         var o = Skladnik<ScreenSpaceReflectionVolumeSettings>(p); o.minimumSmoothness.Override(.45f); o.smoothnessFadeStart.Override(.60f); o.temporalFiltering.Override(true); o.active = true;
         EditorUtility.SetDirty(p); return p;
     }
