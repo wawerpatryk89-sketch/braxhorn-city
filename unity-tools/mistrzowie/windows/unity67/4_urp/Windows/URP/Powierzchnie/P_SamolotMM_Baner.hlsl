@@ -6,9 +6,8 @@
 #include "Assets/Windows/URP/MMZgodnosc.hlsl"
 TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
 CBUFFER_START(UnityPerMaterial)
-    float4 _MainTex_ST, _MainTex_TexelSize;
+    float4 _MainTex_ST, _MainTex_TexelSize; half4 _Color; half _Fala, _Przeswit;
 CBUFFER_END
-half4 _Color; half _Fala, _Przeswit;
         struct Input { float2 uv_MainTex; } ;
         float wys(float d, float y, float t) { float a = saturate((d - .2) / 11.0); return _Fala * a * (sin(d * 1.05 - t * 5.2 + y * .35) + .45 * sin(d * 2.3 - t * 8.1 - y * .8)); } 
         void fala(inout appdata_full v)

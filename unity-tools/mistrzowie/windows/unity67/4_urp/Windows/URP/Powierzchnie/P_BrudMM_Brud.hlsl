@@ -5,9 +5,8 @@
 #include "Assets/Windows/URP/MMPodstawa.hlsl"
 #include "Assets/Windows/URP/MMZgodnosc.hlsl"
 CBUFFER_START(UnityPerMaterial)
-    float _Brud;
+    float _Brud, _Dol, _Wys; float4x4 _Auto;
 CBUFFER_END
-float _Dol, _Wys; float4x4 _Auto;
         struct Input { float3 worldPos; float3 worldNormal; } ;
         float los(float3 p) { p = frac(p * .3183099 + .1); p *= 17.0; return frac(p.x * p.y * p.z * (p.x + p.y + p.z)); } 
         float szum(float3 x)

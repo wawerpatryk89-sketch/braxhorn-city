@@ -15,6 +15,7 @@ using UnityEngine;
 public static class BraxWindowsPraca
 {
     const string Start = "Assets/PlayableGenerated/Mistrzowie/Mistrzowie_Start.unity", M = "MIASTO MISTRZÓW/", Pil = M + "Pilot Claude’a";
+    public static string Katalog => Kat;
     static string Kat => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "pilot"));
     static string ostatnie = ""; static double nast; static readonly object zamek = new object(); static readonly List<string> bufor = new List<string>(); static bool Pilot { get => EditorPrefs.GetBool("BraxPilot", true); set => EditorPrefs.SetBool("BraxPilot", value); }
 
@@ -139,6 +140,13 @@ public static class BraxWindowsPraca
             case "cecha": return BraxURP.Cecha(c[1], c[2] == "1");
             case "aa": { var u = Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); u.antialiasing = (UnityEngine.Rendering.Universal.AntialiasingMode)(int)L(c[1]); return "wygładzanie " + u.antialiasing; }
             case "miejsca": Miejsca(); return "ok";
+            case "wyspy": return BraxWyspy.Przenies(c.Length < 2 || c[1] != "proba");
+            case "zapisz": return BraxWyspy.Zapisz();
+            case "przesun": return BraxWyspy.Przesun(string.Join(" ", c.Skip(4)), new Vector3(L(c[1]), L(c[2]), L(c[3])));
+            case "scena": return BraxWyspy.Otworz().path;
+            case "obiekty": return BraxSpis.Obiekty(L(c[1]), L(c[2]), L(c[3]), c.Length > 4 ? c[4] : "obiekty");
+            case "eksport": return BraxSpis.Eksport(l.Substring(8).Trim());
+            case "ekran": BraxEkran.Pelny = c[1] == "1"; return BraxEkran.Ustaw();
             case "pogoda": BraxPogodaMM.Ustaw((BraxPogodaMM.Stan)(int)L(c[1])); return BraxPogodaMM.Teraz + ", liści na wietrze " + BraxMaterialyURP.Lisci;
             case "piorun": BraxPogodaMM.Piorun(c.Length > 1 ? L(c[1]) : 0f); return "ok";
             case "ruch": BraxGymPlayer.Proba = new Vector2(L(c[1]), L(c[2])); BraxGymPlayer.ProbaDo = Time.time + L(c[3]); return "ok";
