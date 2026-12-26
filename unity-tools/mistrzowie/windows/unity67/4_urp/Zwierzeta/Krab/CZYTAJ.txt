@@ -1,0 +1,35 @@
+KRAB PLAZOWY (czerwony, rodzaj Ocypode) - Unity 6.7, URP, Windows
+Instalacja: Assets/Zwierzeta/Wspolne/CZYTAJ.txt
+
+MODEL: Krab.glb
+1 jednostka = 1 metr. Z nogami 18,1 cm szerokosci, pancerz 6 cm, wysokosc 7 cm z oczami. Punkt zerowy na ziemi miedzy nogami. Przod w strone osi Z.
+Krab_LOD0 + Krab_Oczy_LOD0: 45 908 trojkatow (100%)
+Krab_LOD1 + Krab_Oczy_LOD1: 23 412 trojkatow (51%)
+Krab_LOD2 + Krab_Oczy_LOD2: 8 980 trojkatow (20%)
+Pancerz jest sztywny, wiec kazda czesc ma jedna kosc i nic sie nie zapada. Oczy na slupkach skladaja sie na boki. Kosci: 38.
+
+MATERIALY (standard glTF, metaliczny PBR, w pliku GLB)
+Krab       pancerz, nogi, szczypce, tekstury 4096
+Krab_Oko   oczy, kolor 768
+Kolor (sRGB), Normalna (OpenGL, Y+), Chropowatosc, Metalicznosc (wszedzie 0), AO. Mapy siedza w pliku GLB jako PNG.
+Krab nie swieci, wiec mapy swiecenia nie ma. Swiatlo i cienie nie sa wypalone w kolorze.
+
+CO ROBI SAM (skrypt Krab.cs)
+Chodzi bokiem po piasku, dlubie szczypcami i je, macha duza szczypca, rozglada sie.
+Gdy gracz podejdzie, podnosi szczypce, potem ucieka albo zakopuje sie w piasku. Wychodzi, gdy gracz odejdzie dalej niz "Bezpiecznie" (5 m).
+"Poziom Wody": wpisz wysokosc wody, wtedy krab do niej nie wchodzi. Z innego skryptu: Idz(gdzie), Biegnij(gdzie), ZakopSie(), Wyjdz().
+Ustaw 10-20 sztuk na plazy. Kazda ma inna wielkosc i zaczyna w innym momencie.
+
+ANIMACJE (w pliku GLB, w miejscu)
+Zapetlone: Stoi 6 s | Rozglada_sie 6 s | Je 4,8 s | Spi 6 s | Reaguje 3,2 s (straszy szczypcami) | Macha 3 s | Schowany 4 s (pod piaskiem)
+Chodzi 0,52 s (w swoja lewa strone) i Chodzi_P (w prawa), 0,15 m/s | Biegnie 0,15 s i Biegnie_P, 1,15 m/s
+Jednorazowe, bez petli: Zakopuje_sie 1,6 s | Wychodzi 2,6 s. Kolejnosc: Zakopuje_sie, Schowany, Wychodzi.
+Uwaga: krab idzie bokiem, wiec wlasny skrypt ma go przesuwac wzdluz osi X, a nie Z.
+Sypiacego sie piasku nie ma w paczce. Podepnij efekt gry na poczatku Zakopuje_sie.
+
+DZWIEKI (WAV 48 kHz, mono, prawdziwe nagrania, bardzo ciche)
+Krok 1-6 (piasek) | Stuk 1-6 (skorupa)
+
+NIESPRAWDZONE
+Paczka nie byla uruchomiona w Unity 6.7. Skrypt byl uruchomiony poza Unity, na zastepczej bibliotece: chodzenie, ucieczka, zakopywanie i pochyly piasek dzialaja. Skrypty kompiluja sie z bibliotekami Unity 2021.1.
+Plik GLB przeszedl kontrole glTF Validator bez bledow. Wyglad porownany na oko ze zdjeciami, nie z pomiarami.

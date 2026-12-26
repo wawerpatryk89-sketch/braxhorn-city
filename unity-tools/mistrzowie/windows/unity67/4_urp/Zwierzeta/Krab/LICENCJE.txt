@@ -1,0 +1,18 @@
+KRAB PLAZOWY - licencje
+
+MODEL, TEKSTURY, SZKIELET, ANIMACJE, OCZY, SKRYPT
+Zrobione od zera na to zlecenie (Claude, 26.12.2026). Paczka nie zawiera zadnych cudzych modeli, zdjec ani tekstur.
+Do porownania sluzyly zdjecia z iNaturalist. Nie ma ich w paczce.
+
+DZWIEKI
+Krab_Krok_1-6
+    Thick Sand Movements, IENBA
+    CC0, https://freesound.org/s/851733/
+Krab_Stuk_1-6
+    Fire Crackling (naprawde pekajaca noga kraba), chloeg830
+    CC0, https://freesound.org/s/565304/
+
+CC0: bez oplat i bez podpisywania. https://creativecommons.org/publicdomain/zero/1.0/
+Nagrania sa pociete, zmienione w wysokosci i sciszone.
+
+Uzyte programy (nie wchodza w sklad paczki): Python, NumPy, SciPy, OpenCV, Blender, three.js, glTF Validator, FFmpeg.

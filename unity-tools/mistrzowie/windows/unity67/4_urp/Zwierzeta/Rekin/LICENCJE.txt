@@ -1,0 +1,21 @@
+ZARLACZ BIALY - licencje
+
+MODEL, TEKSTURY, SZKIELET, ANIMACJE, OCZY, SKRYPT
+Zrobione od zera na to zlecenie (Claude, 26.12.2026). Paczka nie zawiera zadnych cudzych modeli, zdjec ani tekstur.
+Do porownania sluzyly zdjecia z iNaturalist. Nie ma ich w paczce.
+
+DZWIEKI
+Rekin_Plusk_1
+    5 meters dive (prawdziwy skok do wody), bruno.auzet
+    CC0, https://freesound.org/s/529794/
+Rekin_Plusk_2-4
+    water splashes big hand slaps spray and wave, kyles
+    CC0, https://freesound.org/s/637974/
+Rekin_Klapniecie_1-3
+    Horse chewing cud, gsparrysound (obnizone) oraz Thick Sand Movements, IENBA
+    CC0, https://freesound.org/s/752136/ i https://freesound.org/s/851733/
+
+CC0: bez oplat i bez podpisywania. https://creativecommons.org/publicdomain/zero/1.0/
+Nagrania sa pociete, obnizone i sciszone.
+
+Uzyte programy (nie wchodza w sklad paczki): Python, NumPy, SciPy, OpenCV, Blender, three.js, glTF Validator, FFmpeg.

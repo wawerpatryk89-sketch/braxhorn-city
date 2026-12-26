@@ -1,0 +1,44 @@
+ZIELONY PYTON NADRZEWNY (Morelia viridis) - Unity 6.7, URP, Windows
+Instalacja: Assets/Zwierzeta/Wspolne/CZYTAJ.txt. Weze potrzebuja tez pliku Wspolne/Waz.cs.
+
+MODEL: PytonZielony.glb
+1 jednostka = 1 metr. Dlugosc 1,6 m, grubosc 5,1 cm. Punkt zerowy na ziemi pod srodkiem ciala. Glowa w strone osi Z.
+PytonZielony_LOD0 + PytonZielony_Oczy_LOD0: 70 856 trojkatow (100%)
+PytonZielony_LOD1 + PytonZielony_Oczy_LOD1: 34 258 trojkatow (48%)
+PytonZielony_LOD2 + PytonZielony_Oczy_LOD2: 13 836 trojkatow (20%)
+Oczy to osobne kule z polyskiem. Pysk sie otwiera (kosc Zuchwa), w srodku zeby i rozdwojony jezyk na wlasnych kosciach.
+Kosci: 76, najwyzej 4 na wierzcholek. K00-K45 to kregoslup, Z02-Z23 oddech i polykanie.
+
+MATERIALY (standard glTF, metaliczny PBR, w pliku GLB)
+PytonZielony       skora, pysk, zeby, jezyk, tekstury 4096
+PytonZielony_Oko   oczy, kolor 1024
+Kolor (sRGB), Normalna (OpenGL, Y+), Chropowatosc, Metalicznosc (wszedzie 0), AO. Mapy siedza w pliku GLB jako PNG.
+Waz nie swieci, wiec mapy swiecenia nie ma. Swiatlo i cienie nie sa wypalone w kolorze.
+
+CO ROBI SAM (skrypt PytonZielony.cs, wspolna czesc w Wspolne/Waz.cs)
+Pelza po terenie: glowa rysuje slad, a cale cialo jedzie po tym samym sladzie.
+Wchodzi na drzewa: owija sie dookola pnia, na gorze odpoczywa, zawraca i schodzi.
+Zwija sie do snu. Gdy gracz podejdzie, podnosi glowe, syczy i kasa.
+
+DRZEWA
+Skrypt sam szuka w poblizu pni z CapsuleCollider (pionowym). Promien i wysokosc bierze z collidera.
+Drzewa malowane na terenie Unity sie tak nie znajda. Postaw przy pniu pusty obiekt z CapsuleCollider albo wpisz drzewa na liste "Drzewa" na prefabie.
+"Lubi Drzewa" ustawia, jak czesto wybiera drzewo zamiast ziemi. Z innego skryptu: WejdzNaDrzewo(), Pelznij(gdzie), ZwinSie(), Reaguj().
+Waz lezacy na galezi: ustaw prefab w osi galezi (galaz wzdluz osi Z) i zaznacz "Na Galezi". Pasuje do galezi grubej na 4,4 cm.
+
+ANIMACJE (w pliku GLB, w miejscu, wszystkie zapetlone)
+Stoi 8 s (lezy i oddycha, wysuwa jezyk) | Rozglada_sie 8 s | Chodzi 4,91 s (pelza) | Biegnie 1,25 s (pelza szybko)
+Je 8 s (polyka, widac przesuwajacy sie kes) | Spi 8 s (zwiniety) | Reaguje 4 s (syczy i kasa)
+Wspina_sie 6 s (na pniu o srednicy 20 cm) | Na_galezi 8 s (na galezi o srednicy 4,4 cm)
+Predkosc pelzania 0,16 m/s, szybkiego 0,45 m/s.
+Klipy ruchu sa potrzebne tylko, gdy odznaczysz "Samodzielne" i sterujesz wezem wlasnym skryptem.
+
+KILKA SZTUK NARAZ
+Przeciagnij prefab tyle razy, ile trzeba. Kazda sztuka ma troche inna wielkosc i zaczyna w innym momencie.
+
+DZWIEKI (WAV 48 kHz, mono, prawdziwe nagrania, ciche)
+Syk (prawdziwy waz) | Szelest (petla, slychac tylko, gdy pelza)
+
+NIESPRAWDZONE
+Paczka nie byla uruchomiona w Unity 6.7. Skrypt pelzania i wspinania byl uruchomiony poza Unity, na zastepczej bibliotece: pien, zejscie, sen, atak i nierowny teren dzialaja. Skrypty kompiluja sie z bibliotekami Unity 2021.1.
+Plik GLB przeszedl kontrole glTF Validator bez bledow. Wyglad porownany na oko ze zdjeciami, nie z pomiarami.
