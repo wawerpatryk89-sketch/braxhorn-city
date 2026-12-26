@@ -20,6 +20,7 @@
 #pragma multi_compile _ _EXPOSURE
 #pragma multi_compile_fragment _ REFLECTION_PROBE_ROTATION
 #pragma multi_compile _ LOD_FADE_CROSSFADE
+#pragma multi_compile_fragment _ DEBUG_DISPLAY
 #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/RenderingLayers.hlsl"
 #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/Fog.hlsl"
 #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/ProbeVolumeVariants.hlsl"

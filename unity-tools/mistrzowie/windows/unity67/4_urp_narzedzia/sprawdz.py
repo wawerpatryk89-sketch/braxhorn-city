@@ -26,7 +26,7 @@ def kompiluj(plik,cicho=False):
         zest=[[]]+([[x] for x in feat]); fw='UniversalForward' in t[max(0,m.start()-400):m.start()]
         for st,en in (('vs',v),('ps',f)):
             for z in zest:
-                for ex in ([[],FWD] if fw else [[],['LOD_FADE_CROSSFADE','_WRITE_SMOOTHNESS']]):
+                for ex in ([[],FWD,FWD+['DEBUG_DISPLAY']] if fw else [[],['LOD_FADE_CROSSFADE','_WRITE_SMOOTHNESS']]):
                     d=BAZA+['SHADER_STAGE_'+('VERTEX' if st=='vs' else 'FRAGMENT')]+z+[x if '=' in x else x+'=1' for x in ex]
                     if 'DOTS_INSTANCING_ON' in ex: d+=['UNITY_INSTANCING_ENABLED_NOPE']
                     r=subprocess.run([R+'/dxc/d/bin/dxc','-T',st+'_6_0','-E',en,'-HV','2018','-I',W,'-Wno-everything','-Vd',q]+sum([['-D',x if '=' in x else x+'=1'] for x in d],[]),capture_output=True,text=True,env={'LD_LIBRARY_PATH':R+'/dxc/d/lib'},cwd=W)

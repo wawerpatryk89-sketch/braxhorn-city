@@ -24,21 +24,41 @@ public static class BraxURP
         Directory.CreateDirectory(Kat); AssetDatabase.Refresh();
         var r = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(PlikR); if (!r) { r = ScriptableObject.CreateInstance<UniversalRendererData>(); AssetDatabase.CreateAsset(r, PlikR); ResourceReloader.TryReloadAllNullIn(r, UniversalRenderPipelineAsset.packagePath); }
         r.renderingMode = RenderingMode.ForwardPlus; r.depthPrimingMode = DepthPrimingMode.Auto; r.shadowTransparentReceive = true; EditorUtility.SetDirty(r);
-        foreach (var n in new[] { "ScreenSpaceReflectionRendererFeature", "SurfaceCacheGIRendererFeature", "VolumetricFogRendererFeature", "DecalRendererFeature", "ScreenSpaceAmbientOcclusion" }) Dodaj(r, n);
+        foreach (var n in new[] { "ScreenSpaceReflectionRendererFeature", "SurfaceCacheGIRendererFeature", "DecalRendererFeature", "ScreenSpaceAmbientOcclusion" }) Dodaj(r, n);
 
         var p = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PlikP); if (!p) { p = UniversalRenderPipelineAsset.Create(r); AssetDatabase.CreateAsset(p, PlikP); }
         var o = Obraz(); var s = new SerializedObject(p);
         void B(string n, bool v) { var q = s.FindProperty(n); if (q != null) q.boolValue = v; else Debug.LogWarning("BRAX_URP brak pola " + n); }
         void I(string n, int v) { var q = s.FindProperty(n); if (q != null) q.intValue = v; else Debug.LogWarning("BRAX_URP brak pola " + n); }
         void F(string n, float v) { var q = s.FindProperty(n); if (q != null) q.floatValue = v; else Debug.LogWarning("BRAX_URP brak pola " + n); }
-        B("m_RequireDepthTexture", true); B("m_RequireOpaqueTexture", true); B("m_SupportsHDR", true); I("m_HDRColorBufferPrecision", 1); I("m_MSAA", 1); F("m_RenderScale", 1f); I("m_LightFalloffMode", (int)LightFalloffMode.Quadratic);
+        B("m_RequireDepthTexture", true); B("m_RequireOpaqueTexture", true); B("m_SupportsHDR", true); I("m_HDRColorBufferPrecision", 1); I("m_MSAA", 1); F("m_RenderScale", 1f);
         I("m_MainLightShadowmapResolution", 4096); B("m_MainLightShadowsSupported", true); I("m_AdditionalLightsRenderingMode", 1); I("m_AdditionalLightsPerObjectLimit", 8); B("m_AdditionalLightShadowsSupported", true); I("m_AdditionalLightsShadowmapResolution", 4096);
         B("m_ReflectionProbeBlending", true); B("m_ReflectionProbeBoxProjection", true); B("m_ReflectionProbeAtlas", true); F("m_ShadowDistance", 260f); I("m_ShadowCascadeCount", 4); s.FindProperty("m_Cascade4Split").vector3Value = new Vector3(.045f, .14f, .40f); F("m_CascadeBorder", .12f);
-        B("m_SoftShadowsSupported", true); I("m_SoftShadowQuality", (int)SoftShadowQuality.High); B("m_UseSRPBatcher", true); I("m_ColorGradingMode", (int)ColorGradingMode.HighDynamicRange); I("m_ColorGradingLutSize", 32);
+        B("m_SupportsLightLayers", true); Grupy(); B("m_SoftShadowsSupported", true); I("m_SoftShadowQuality", (int)SoftShadowQuality.High); B("m_UseSRPBatcher", true); I("m_ColorGradingMode", (int)ColorGradingMode.HighDynamicRange); I("m_ColorGradingLutSize", 32);
         s.FindProperty("m_VolumeProfile").objectReferenceValue = o; s.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(p);
 
         GraphicsSettings.defaultRenderPipeline = p; int stary = QualitySettings.GetQualityLevel(); for (int i = 0; i < QualitySettings.names.Length; i++) { QualitySettings.SetQualityLevel(i, false); QualitySettings.renderPipeline = p; } QualitySettings.SetQualityLevel(stary, false);
+        // zasięg lamp jak przed URP, żeby żadna nie zgasła ani nie przepaliła
+        if (GraphicsSettings.TryGetRenderPipelineSettings<URPLightFalloffSettings>(out var spadek)) spadek.lightFalloffMode = LightFalloffMode.Quadratic; else Debug.LogWarning("BRAX_URP brak ustawień zasięgu lamp");
         AssetDatabase.SaveAssets(); Debug.Log("BRAX_URP ustawienia gotowe, funkcje: " + string.Join(", ", r.rendererFeatures.Where(x => x).Select(x => x.GetType().Name)));
+    }
+
+    // osiem grup oświetlenia: 1 = całe miasto, dalsze dla lamp, które mają świecić tylko na postać albo podgląd
+    static void Grupy()
+    {
+        var t = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]); var a = t.FindProperty("m_RenderingLayers"); if (a == null) { Debug.LogWarning("BRAX_URP brak grup oświetlenia"); return; }
+        while (a.arraySize < 8) { a.arraySize++; a.GetArrayElementAtIndex(a.arraySize - 1).stringValue = "Grupa " + a.arraySize; } t.ApplyModifiedPropertiesWithoutUndo();
+    }
+
+    [MenuItem(M + "9. URP: raport światła", false, 9)]
+    public static void Raport()
+    {
+        var b = new StringBuilder(); var k = Camera.main; Vector3 c = k ? k.transform.position : Vector3.zero; b.AppendLine("kamera " + (k ? k.name + " " + c.ToString("F1") + " HDR " + k.allowHDR + " pole " + k.fieldOfView : "brak"));
+        var sl = RenderSettings.sun; if (sl) b.AppendLine("słońce " + sl.intensity.ToString("F3") + " " + sl.color + " kierunek " + sl.transform.forward.ToString("F2") + " cień " + sl.shadowStrength.ToString("F2") + " grupa " + (uint)sl.GetUniversalAdditionalLightData().renderingLayers.value);
+        b.AppendLine("otoczenie " + RenderSettings.ambientMode + " góra " + RenderSettings.ambientSkyColor + " bok " + RenderSettings.ambientEquatorColor + " dół " + RenderSettings.ambientGroundColor + " moc " + RenderSettings.ambientIntensity + " odbicia " + RenderSettings.reflectionIntensity + " mgła " + RenderSettings.fog + " " + RenderSettings.fogMode + " " + RenderSettings.fogDensity + " " + RenderSettings.fogColor);
+        foreach (var l in UnityEngine.Object.FindObjectsByType<Light>().Where(x => x.isActiveAndEnabled).OrderBy(x => x.type == LightType.Directional ? 0 : 1).ThenByDescending(x => x.intensity).Take(60)) b.AppendLine(l.type + " | " + l.name + " | moc " + l.intensity.ToString("F3") + " | zasięg " + l.range.ToString("F1") + " | " + l.color + " | maska " + l.cullingMask + " | grupa " + (uint)l.GetUniversalAdditionalLightData().renderingLayers.value + " | odległość " + Vector3.Distance(l.transform.position, c).ToString("F0"));
+        var v = VolumeManager.instance.stack; b.AppendLine("obraz " + v.GetComponent<Tonemapping>().mode.value + " ekspozycja " + v.GetComponent<ColorAdjustments>().postExposure.value + " poświata " + v.GetComponent<Bloom>().intensity.value);
+        string plik = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "pilot", "swiatlo.txt")); File.WriteAllText(plik, b.ToString()); Debug.Log("BRAX_URP raport światła: " + plik);
     }
 
     static void Dodaj(UniversalRendererData r, string nazwa)

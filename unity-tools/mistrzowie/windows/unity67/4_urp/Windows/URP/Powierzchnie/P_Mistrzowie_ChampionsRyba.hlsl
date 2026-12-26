@@ -25,7 +25,6 @@ UNITY_INSTANCING_BUFFER_START(Ryby)
         struct Input { float2 uv_MainTex; } ;
         void vert(inout appdata_full v)
         {
-            UNITY_SETUP_INSTANCE_ID(v);
             float faza = UNITY_ACCESS_INSTANCED_PROP(Ryby, _FazaRuchu);
             float z = v.vertex.z / max(_Dl, 1e-4);                  
             float fala = sin(_Time.y * _Czest + faza - z * 6.2832 * _Fale);

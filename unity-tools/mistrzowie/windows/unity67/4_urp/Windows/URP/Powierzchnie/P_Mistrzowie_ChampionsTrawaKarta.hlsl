@@ -44,7 +44,6 @@ float4 _GrassDistanceOrigin;
         } 
         void vert(inout appdata_full v, out Input o)
         {
-            UNITY_SETUP_INSTANCE_ID(v);
             UNITY_INITIALIZE_OUTPUT(Input, o);
             float3 root = mul(UNITY_MATRIX_M, float4(0, 0, 0, 1)).xyz;
             float los = Los(root.xz);
