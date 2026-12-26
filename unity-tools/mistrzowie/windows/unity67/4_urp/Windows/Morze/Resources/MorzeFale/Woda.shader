@@ -72,10 +72,10 @@ float smuga(float2 p,float4 d,float F,float lod,float sz,float2 ob){ // pokrycie
             {
                 v2f o; float s, c; sincos(a.x, s, c); float2 wx = _FKam.xz + a.y * KJ * float2(s, c), p = float2(wx.x - _FRect.x, _FRect.y - wx.y) / KJ; float2 q = clamp(p, 0, _FL);
                 // wierzchołki spoza pasa zwijają się na jego krawędź
-                wx = float2(_FRect.x + q.x * KJ, _FRect.y - q.y * KJ); p = q; p.x += _FSuw; float e = poziom(p), b = bed(p), gl = max(e - b, 0), lod = log2(max(.05, a.y * .0025)), y = e; float rant = smoothstep(0, 5, min(min(q.x, _FL.x - q.x), _FL.y - q.y));
+                wx = float2(_FRect.x + q.x * KJ, _FRect.y - q.y * KJ); p = q; p.x += _FSuw; float e = poziom(p), b = bed(p), gl = max(e - b, 0), lod = log2(max(.05, a.y * .0025)), y = e; float bokP = min(q.x, _FL.x - q.x), rant = smoothstep(0, 5, min(bokP, _FL.y - q.y)); if (_BraxWyspa.x > .5) rant = min(rant, smoothstep(0, 27, bokP));
                 if (gl > .004) { y += zm(p, gl, lod).x; float2 wb = wal(p); wb.y = wal(p + szarp(p, e)).y; float B = wb.y; if (B > .03) { float w = wb.x; y += max(w - e, 0); y += kleby(p, off(p), B, lod, w) * smoothstep(.02, 1.1, gl) * .85; } }
                 else y = b + .012;
-                y *= lerp(1, rant, step(b, 0)); o.P = float4(p.x, y, p.y, gl); o.w = float3(wx.x, _FPoziom + y * KJ, wx.y); o.pos = mul(UNITY_MATRIX_VP, float4(o.w, 1)); UNITY_TRANSFER_FOG(o, o.pos); return o;
+                y *= lerp(1, rant, step(b, 0)); o.P = float4(p.x, y, p.y, gl); o.w = float3(wx.x, _FPoziom + y * KJ, wx.y); o.pos = mul(UNITY_MATRIX_VP, float4(o.w, 1)); if (_BraxWyspa.x > .5 && bokP < 30) { float3 kd = o.w + normalize(_WorldSpaceCameraPos - o.w) * min(.9, distance(_WorldSpaceCameraPos, o.w) * .4); float4 pb = mul(UNITY_MATRIX_VP, float4(kd, 1)); o.pos.z = pb.z / pb.w * o.pos.w; } UNITY_TRANSFER_FOG(o, o.pos); return o;
             }
             float4 frag(v2f IN) : SV_Target
             {
@@ -120,6 +120,7 @@ float smuga(float2 p,float4 d,float F,float lod,float sz,float2 ob){ // pokrycie
    float3 dT=exp(-stt*dt);Lw+=Tr*ss/stt*(1.0-dT)*J*2.1;Tr*=dT;}
   if(!kon)Lw+=Tr*float3(.018,.105,.115)*(SL_.g*.55+.4);
   Lw=lerp(Lw,dot(Lw,float3(.3,.5,.2))*float3(.84,1.0,.95),bz*.55);
+  if (_BraxWyspa.x > .5) Lw *= lerp(float3(1, 1, 1), float3(.70, 1.05, 1.20), smoothstep(.15, 1.6, gl));      // turkus laguny jak na zdjęciach z wyspy
   // --- odbicie nieba ---
   float Fr=.02+.98*pow(1.0-min(nvf,1.0),5.0);Fr*=lerp(1.0,.80,smoothstep(.02,.12,szor));float3 r=reflect(-V,N);float up=r.y,dolem=smoothstep(.06,-.40,up),am=.05+szor*.7;r.y=.5*(up+sqrt(up*up+am*am))+szor*1.1;
   float3 od=niebo(r,clamp(1.5+szor*18.0,1.5,6.0));od=lerp(od,Lw*.9,dolem);
@@ -154,7 +155,7 @@ float smuga(float2 p,float4 d,float F,float lod,float sz,float2 ob){ // pokrycie
 
                 float alfa = max(smoothstep(.003, .055, gl), saturate(c));
                 float4 wy = woda > 0 ? float4(col * .68, alfa) : float4(cP * .10 + niebo(reflect(-V, Nb), 3) * .18, mok * .42); if (wy.a < .004) discard;
-                float rantA = smoothstep(.02, 2.5, min(min(lx, _FL.x - lx), _FL.y - p.y)); wy.a *= woda > 0 && bb < -.3 ? 1 : rantA;
+                float rantA = smoothstep(.02, 2.5, min(min(lx, _FL.x - lx), _FL.y - p.y)); wy.a *= woda > 0 && bb < -.3 ? 1 : rantA; if (_BraxWyspa.x > .5) { float bk = min(lx, _FL.x - lx); wy.a *= smoothstep(1, 27, bk + (SL(tN, p / 9.1, 0).x) * 5); }
                 { float2 sz = SL(tN, p / 6.3, 0).xy, s2 = SL(tN, p / 1.7, 0).xy; wy.a *= smoothstep(.2, 2.6, p.y - 1.2 + sz.x * 1.6 + s2.y * .5); }      // przy lądzie mokry piasek kończy się nierówno, nigdy linią prostą (właściciel 26.12, 04:24)
                 if (wy.a < .004) discard; UNITY_APPLY_FOG(IN.fogCoord, wy); return wy;
             }

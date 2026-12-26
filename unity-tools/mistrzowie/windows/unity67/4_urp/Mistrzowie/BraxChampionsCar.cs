@@ -24,6 +24,8 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     public float worldScale = 1f;
     // wysokie auto terenowe: kamera stoi dalej i patrzy wyżej (właściciel 26.12, 20:51: „kamera tak jak w mieście, oddalona trochę od samochodu”)
     public float kameraDal = 1f, kameraWyzej = 0f;
+    /// <summary>ile nad ziemią zaczyna się bryła zderzeń (jeep przejeżdża kłodę), żeby auto nie siadało na niej jak na podwoziu</summary>
+    public float przeswit = 0f;
     // Acceleration fades toward top speed: 7.2 m/s2 launch, 0-120 km/h in ~6.7 s.
     public float topEndAccelerationFactor = .45f;
     // Owner 10.11 13:00: "bardziej przy wolnej skręca ostro" - 34 deg of lock turned the car on the spot at walking pace.
@@ -129,7 +131,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         physicsBody.interpolation = RigidbodyInterpolation.Interpolate;
         Physics.SyncTransforms();
         // Preserve the authored wheel/body clearance: the vehicle root is not necessarily at tyre level.
-        groundPivotOffset = transform.position.y - bodyCollider.bounds.min.y;
+        groundPivotOffset = transform.position.y - bodyCollider.bounds.min.y + przeswit;
         if (doorHinge) doorRest = doorHinge.localRotation;
         klasyk = BraxGaraz.Klasyk(gameObject.name);
         dom = transform.position; domObrot = transform.rotation;

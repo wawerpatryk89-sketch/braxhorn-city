@@ -3,13 +3,15 @@
 Najnowsze na górze. Wzór:
 
 ```
-## 26.12.2026, 20:16–21:25 (Claude, konto 2) — PRACUJE
-- Wyspa według zdjęć kolegi (życzenia 211–228). Obejrzane w Play (zdjęcia z gry, 21:19–21:20): dżungla, palmy, pomost z desek, bar, parking z ośmioma jeepami, sawanna z zebrami, morze, jezioro z wodospadem, odciski butów na piasku.
-- Rośliny rysuje karta (55 tys. sztuk). Dwie przyczyny, dla których przez godzinę nie było ich widać: `RWByteAddressBuffer` na buforze rozkazów nic nie zapisywał (teraz `RWBuffer<uint>`, skrypt sam sprawdza, która droga działa), a `RenderMeshIndirect` przesuwa wszystko o środek `worldBounds` (wierzchołek liczony od razu w świecie, `MM_SWIAT`).
-- Droga z parkingu na pętlę przez dżunglę: 70 m, jeep przejechał ją sam w próbie (`zwyspa wsiadz`, `zwyspa wjazd`). Dane w `wjazd.zip` tylko na Shadow.
-- „Kolizja i nie mogę wyjechać”: bryła auta zaczepiała o stromy teren przy wodopoju, spód podniesiony na 0,46 m.
-- Nieobejrzane w ruchu: drzwi jeepa, wsiadanie, kręcenie kół, zatrzymanie przed głęboką wodą.
-- Źle: płynność 15–24 kl/s przy lesie (przygotowane: najpierw głębia, tańsze cienie, `zwyspa gpu` do pomiaru), ciemne rośliny przy ziemi, biała kreska w oddali, brak promu.
+## 26.12.2026, 20:16–21:45 (Claude, konto 2) — PRACUJE
+- Wyspa według zdjęć kolegi (życzenia 211–231). Właściciel jeździ po niej jeepem na padzie. Obejrzane na zdjęciach z gry: dżungla i palmy, pomost z kładką aż do lądu, brama na słupach, drogowskazy, bar, parking z ośmioma jeepami, sawanna z zebrami, turkusowe morze, jezioro z wodospadem, kłębiaste chmury, odciski butów, ślady opon i kurz.
+- Rośliny rysuje karta (55 tys. sztuk). Dwie przyczyny, dla których nie było ich widać: `RWByteAddressBuffer` na buforze rozkazów nic nie zapisywał (teraz `RWBuffer<uint>`, skrypt sam sprawdza, która droga działa), a `RenderMeshIndirect` przesuwa wszystko o środek `worldBounds` (wierzchołek liczony od razu w świecie, `MM_SWIAT`).
+- Droga z parkingu na pętlę: 70 m, jeep przejechał ją sam w próbie (`zwyspa wsiadz`, `zwyspa wjazd`). Ścieżka od pomostu do wypożyczalni. Dane w `wjazd.zip` tylko na Shadow (nie w repozytorium).
+- Jeep: bryła zderzeń zaczyna się 0,46 m nad ziemią (kłody, stromy brzeg), a wysokość auta liczy się osobno (`przeswit`); bez tego siedział w piachu (21:30).
+- Na wyspie najpierw głębia, potem barwa (`BraxWyspaGra.Glebia`). Morze ma przez to kolejkę 2510.
+- Pomiar karty 21:38 (`zwyspa gpu`, `zwyspa gpukoniec`): 22,5 ms, z tego 2,8 ms na schowany widok sceny. Na klatkę szło 37–50 ms, bo Unity rysowało pod grą całą resztę okien; przygotowane: pusta karta na całe okno edytora w czasie gry (`BraxEkran`), jeszcze niesprawdzone.
+- Lepszy sprawdzacz skryptów edytora: z bibliotekami UnityEngine i zaślepkami UnityEditor (poprzedni nie widział powtórzonej nazwy zmiennej, 21:32 skrypty się nie skompilowały).
+- Zostało: płynność, prom przy pomoście, drzwi i wsiadanie do jeepa do obejrzenia, reszta gatunków zwierząt, cienka biała kreska na północy (nie jest to żaden obiekt sceny), ślady na piasku znikają po ok. minucie.
 
 ## 26.12.2026, 18:20–20:08 (Claude, konto 2)
 - Pokaz pogody na plaży (wichura, ulewa, burza, huragan). Film wejścia na arenę puszczony i sprawdzony do końca (200 s, potem walka): Brax leżał w podłodze (szkielet `BraxCialo` zmierzony na leżąco, poprawione i zapisane w scenie), sędzia miał strój tylko na części ciała (prefaby A1 i A2 poprawione), światła filmu były ok. 70 razy za mocne.

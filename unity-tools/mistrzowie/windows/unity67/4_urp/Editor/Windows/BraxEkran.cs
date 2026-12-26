@@ -23,6 +23,7 @@ public static class BraxEkran
     static List<EditorWindow> Zwykle() { var l = new List<EditorWindow>(); foreach (var o in Resources.FindObjectsOfTypeAll(Typ)) if (o.name != Nazwa) l.Add((EditorWindow)o); return l; }
     static void Zamknij()
     {
+        foreach (var z in Resources.FindObjectsOfTypeAll<BraxZaslona>()) try { if (z && z.maximized) z.maximized = false; } catch (Exception e) { Debug.LogWarning("BRAX_EKRAN układ okien: " + e.Message); }
         var o = Okno(); if (o) o.Close(); if (Zwykle().Count == 0) try
         {
             // zwykłe okno gry wraca na swoje miejsce w edytorze, w miejsce pustej karty
@@ -36,6 +37,8 @@ public static class BraxEkran
     static void Zaslon()
     {
         var zw = Zwykle(); if (zw.Count == 0) return; var ix = Typ.GetProperty("selectedSizeIndex", F); if (ix != null) SessionState.SetInt("BraxRozmiarOkna", (int)ix.GetValue(zw[0])); if (Resources.FindObjectsOfTypeAll<BraxZaslona>().Length == 0) EditorWindow.GetWindow<BraxZaslona>("Gra na całym ekranie", false, Typ); foreach (var g in zw) if (g) g.Close();
+        // pod spodem Unity rysowało jeszcze całą scenę, listę obiektów i inspektor, co klatkę (26.12, 21:39: 27 z 50 ms na klatkę). Pusta karta na całe okno edytora wyłącza to na czas gry, STOP przywraca układ
+        EditorApplication.delayCall += () => { if (!Application.isPlaying) return; var z = Resources.FindObjectsOfTypeAll<BraxZaslona>().FirstOrDefault(); try { if (z && !z.maximized) z.maximized = true; } catch (Exception e) { Debug.LogWarning("BRAX_EKRAN układ okien: " + e.Message); } var w = Okno(); if (w) w.Focus(); };
     }
     public static string Ustaw()
     {

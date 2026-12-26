@@ -91,7 +91,7 @@ public sealed class BraxMokrzyMM : MonoBehaviour
         {
             // mokry piasek jest przy wodzie i w deszczu: ubija się i trzyma odcisk; suchy osypuje się i pryska spod buta
             float mk = Mathf.Max(Mathf.InverseLerp(morze + .75f, morze + .30f, pp.y), BraxPogodaMM.Mokro), m2 = Mathf.InverseLerp(.8f, 6f, os.szyb); var pr = os.szyb > .3f && os.kier.sqrMagnitude > .01f ? os.kier : os.t.forward; if (pp.y < morze - .04f) return;
-            slady.Stopa(pp, pr, mk, s == os.lewa ? -1f : 1f, os.gracz ? 1.25f : 1f); int il = (int)(Mathf.Lerp(5f, 26f, m2) * Mathf.Lerp(1f, .15f, mk)); for (int i = 0; i < il; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.15f, .7f, L()) * (.6f + m2); Dodaj(pp + new Vector3(Mathf.Cos(a) * .05f, .01f, Mathf.Sin(a) * .09f), new Vector3(Mathf.Cos(a) * w, Mathf.Lerp(.3f, 1.3f, L()) * (.5f + m2 * .7f), Mathf.Sin(a) * w) - pr * (.5f + m2 * 1.5f) * L(), .5f, Mathf.Lerp(.0018f, .0045f, L()), 3); }
+            slady.Stopa(pp, pr, mk, s == os.lewa ? -1f : 1f, os.gracz ? 1.62f : 1f); int il = (int)(Mathf.Lerp(5f, 26f, m2) * Mathf.Lerp(1f, .15f, mk)); for (int i = 0; i < il; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.15f, .7f, L()) * (.6f + m2); Dodaj(pp + new Vector3(Mathf.Cos(a) * .05f, .01f, Mathf.Sin(a) * .09f), new Vector3(Mathf.Cos(a) * w, Mathf.Lerp(.3f, 1.3f, L()) * (.5f + m2 * .7f), Mathf.Sin(a) * w) - pr * (.5f + m2 * 1.5f) * L(), .5f, Mathf.Lerp(.0018f, .0045f, L()), 3); }
             if (BraxPogodaMM.Deszcz < .2f) return;
         }
         if (!BraxPogodaMM.MokraZiemia(p)) return; float moc = Mathf.InverseLerp(.8f, 6f, os.szyb), kal = BraxPogodaMM.Kaluza(p) * BraxPogodaMM.Mokro; var ziemia = new Vector3(p.x, os.t.position.y + .015f, p.z); var przod = os.t.forward;

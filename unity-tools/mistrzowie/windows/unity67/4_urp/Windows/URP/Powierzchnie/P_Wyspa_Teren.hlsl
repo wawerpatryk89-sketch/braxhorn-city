@@ -62,12 +62,18 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
         TWarstwa(5, d.ws.zy * q, px.zy * q, py.zy * q, m2.g * b.x, _O5.rgb, dal, t); TWarstwa(5, d.ws.xz * q, px.xz * q, py.xz * q, m2.g * b.y, _O5.rgb, dal, t); TWarstwa(5, d.ws.xy * q, px.xy * q, py.xy * q, m2.g * b.z, _O5.rgb, dal, t);
     }
     float iw = 1. / max(t.w, 1e-5); float3 k = t.k * iw, orm = t.o * iw; float2 n = t.n * iw;
+    // suchy piasek z bliska: drobniejsze ziarno i łagodne fałdy od wiatru zamiast popękanej ziemi (właściciel 26.12, 21:24: „plaża wygląda słabo”)
+    [branch] if (su > .02)
+    {
+        float bl = saturate(1. - odl / 55.); float3 srP = SAMPLE_TEXTURE2D_ARRAY_LOD(_Kolory, sampler_Kolory, xz / _Kafle1.y, 1, 6.).rgb * _O1.rgb; k = lerp(k, srP, su * .42); n *= 1. - su * .45;
+        float2 wf = float2(.83, .56); float ph = dot(xz, wf) * 21. + BraxSzum(xz * .75) * 7. + BraxSzum(xz * 2.6) * 2.2, am = smoothstep(.28, .72, BraxSzum(xz * .17 + 3.)) * su * bl; n += wf * (cos(ph) * .20 * am); k *= 1. + sin(ph) * .045 * am; k *= lerp(1., lerp(.93, 1.06, BraxSzum(xz * .33 + 7.)), su);
+    }
     // odciski butów na piasku
     float okno = _BraxSladyPar.w > .5 ? smoothstep(15.6, 14.2, max(abs(xz.x - _BraxSladyPar.x), abs(xz.y - _BraxSladyPar.y))) * saturate(m1.r) : 0.;
     if (okno > 0.)
     {
         float2 mp = SAMPLE_TEXTURE2D(_BraxSladyMapa, sampler_BraxSladyMapa, xz * _BraxSladyPar.z).rg; const float e = .016;
-        float2 sp = float2(BraxWysSladu(xz + float2(e, 0)) - BraxWysSladu(xz - float2(e, 0)), BraxWysSladu(xz + float2(0, e)) - BraxWysSladu(xz - float2(0, e))) * okno; n -= sp * 1.7; k *= lerp(1., lerp(.64, .52, mokro), mp.r * okno);
+        float2 sp = float2(BraxWysSladu(xz + float2(e, 0)) - BraxWysSladu(xz - float2(e, 0)), BraxWysSladu(xz + float2(0, e)) - BraxWysSladu(xz - float2(0, e))) * okno; n -= sp * 2.9; k *= lerp(1., lerp(.50, .42, mokro), mp.r * okno) * (1. + mp.g * okno * .10);
     }
     s.albedo = k; s.n = normalize(N + float3(n.x, 0., n.y) * lerp(1., .6, dal)); s.zaciem = lerp(1., orm.r, .7); s.metal = 0.; s.gladkosc = lerp(clamp((1. - orm.g) * .55, .02, .30), .58, mokro * saturate(m1.r)); s.alfa = 1.;
 }

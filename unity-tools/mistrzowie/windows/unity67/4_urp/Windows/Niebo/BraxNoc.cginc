@@ -135,17 +135,42 @@ inline float3 BraxTecza(float3 d, float3 slonce)
     c = BraxPasmo((t - float3(.86, .55, .22)) / float3(.20, .21, .20)) + float3(.30, 0, 0) * BraxPasmo(((a - .05) / .10).xxx); float3 c2 = BraxPasmo((b.xxx - float3(.86, .55, .22)) / float3(.24, .25, .24)) * .28;
     return (c + c2 + .10 * smoothstep(41, 30, k)) * _BraxNiebo.z * smoothstep(-.02, .06, d.y + .02) * (.35 + .65 * BraxSzum(d.xz * 3 + 5));
 }
+// kłębiaste chmury dobrej pogody (cumulusy) widziane z boku: płaska podstawa, białe głowy z okrągłych kłębów, cień od spodu, jak na zdjęciach kolegi z wyspy. rgb już pomnożone przez krycie
+inline void BraxKleby(float3 d, float ile, float2 wys, float2 wiel, float prog, float zi, float3 L, float3 ciemna, float3 jasna, inout float4 o)
+{
+    float az = atan2(d.x, d.z), el = asin(clamp(d.y, -1, 1)), ws = 6.2831853 / ile, a = az / ws + _Time.y * .0011 + 40; float3 ww = float3(dot(L.xz, float2(cos(az), -sin(az))), L.y, max(-dot(L, d), .30));
+    [loop] for (int i = 0; i < 3; i++)
+    {
+        float id = floor(a) + (i == 2 ? 1 : -i), m = fmod(id, ile) * 3.1 + zi; if (BraxHasz(float2(m, zi * 1.7)) < prog) continue;
+        float R = lerp(wiel.x, wiel.y, BraxHasz(float2(m, 21.9 + zi * 1.7))), el0 = lerp(wys.x, wys.y, BraxHasz(float2(m, 14.6 + zi * 1.7))), sr = id + .5 + (BraxHasz(float2(m, 7.3 + zi * 1.7)) - .5) * .7; float2 p = float2((a - sr) * ws * cos(el0), el - el0) / R; if (abs(p.x) > 1.35 || abs(p.y - .25) > 1) continue;
+        float s = BraxHasz(float2(m, 36.5 + zi * 1.7)) * 31; float2 q = p; p += (float2(BraxSzum(q * 3.2 + float2(s, zi)), BraxSzum(q * 3.2 + float2(s + 9, 5))) - .5) * float2(.20, .16) + (float2(BraxSzum(q * 8 + float2(s, 3)), BraxSzum(q * 8 + float2(s + 4, 7))) - .5) * .10 + (float2(BraxSzum(q * 19 + float2(s, 3)), BraxSzum(q * 19 + float2(s + 4, 7))) - .5) * .05;
+        float su = 0, H = -1; float3 n = 0;
+        [loop] for (int j = 0; j < 8; j++)
+        {
+            float2 k = float2(m + j * 13.7, j * 2.3); float cx = ((j + .5) / 8 * 2 - 1) * .86 + (BraxHasz(k + float2(0, 5.1)) - .5) * .22, e = saturate(1 - cx * cx), r = .13 + .27 * e * (.45 + .55 * BraxHasz(k + float2(0, 10.2))); float2 v = p - float2(cx, r * .30 + e * BraxHasz(k + float2(0, 15.3)) * .34);
+            float h = 1 - dot(v, v) / (r * r), z = sqrt(saturate(h)), w = exp(clamp(26 * (z * r + min(h, 0) * .25), -40, 20)); su += w; n += w * float3(v / r, z); H = max(H, h * r * 4);
+        }
+        n /= su; H -= saturate(-p.y) * 7; H += (BraxSzum(q * 34 + s) - .5) * .22 * saturate(1.2 - H); float k = smoothstep(0, .42, H) * smoothstep(.02, .12, d.y); if (k < .003) continue;
+        float gora = saturate(p.y / .55), lit = saturate(.40 + .55 * dot(n, ww)) * (.62 + .38 * gora) + .10 * gora; float3 c = lerp(ciemna, jasna, smoothstep(.16, .80, lit)); o.rgb += (1 - o.a) * k * c; o.a += (1 - o.a) * k; if (o.a > .99) return;
+    }
+}
 // rgb barwa, a krycie. Chmury naprawdę płyną z wiatrem (przesunięcie w metrach), przy horyzoncie rzedną do mgły.
-inline float4 BraxChmury(float3 d, float noc, float3 slonce, float3 barwaS, float blask, float otocz)
+inline float4 BraxChmuryWarstwa(float3 d, float noc, float3 slonce, float3 barwaS, float blask, float otocz)
 {
     if (d.y < .015) return 0; float zach = _BraxPogoda.x, burza = saturate((zach - .6) * 2.5);
-    float2 p = d.xz / (d.y + .12) * 1.55 + _BraxWiatr.xy * .00085; float g = BraxGestosc(p, 6), prog = lerp(.665, .25, zach) + .16 * saturate(1 - zach * 7), k; if (_BraxWyspa.x > .5) prog -= .205 * saturate(1 - zach * 2); k = smoothstep(prog, prog + lerp(_BraxWyspa.x > .5 ? .085 : .15, .34, saturate(zach * 1.3)), g); if (k <= .002) return 0;
+    float2 p = d.xz / (d.y + .12) * 1.55 + _BraxWiatr.xy * .00085; float g = BraxGestosc(p, 6), prog = lerp(.665, .25, zach) + .16 * saturate(1 - zach * 7), k; if (_BraxWyspa.x > .5) prog -= .02 * saturate(1 - zach * 2); k = smoothstep(prog, prog + lerp(_BraxWyspa.x > .5 ? .085 : .15, .34, saturate(zach * 1.3)), g); if (k <= .002) return 0;
     float g2 = BraxGestosc(p + slonce.xz / (abs(slonce.y) + .35) * .16, 4), sw = exp(-max(0, g2 - prog) * lerp(3.2, 5.5, burza)) * (1 - .35 * k);
     float3 cien = lerp(float3(.68, .75, .86), float3(.15, .17, .20), burza) * otocz, jasno = barwaS * lerp(1.22, .30, burza) * (.25 + .75 * blask);
     float3 dz = cien * .85 + jasno * sw; float s = saturate(dot(d, slonce)); dz += barwaS * blask * pow(s, 10) * .35 * sw * (1 - burza);
     float3 nc = lerp(float3(.016, .022, .044), float3(.010, .012, .020), burza) + float3(.080, .105, .160) * sw * _BraxKsiezyc.w * lerp(1, .25, burza) * (.35 + .65 * pow(saturate(dot(d, _BraxKsiezyc.xyz)), 3)) + float3(.045, .028, .014) * exp(-d.y * 5);
     float3 c = lerp(dz, nc, noc) + float3(.74, .74, 1) * _BraxBlysk.x * (.25 + .75 * g2) * (.30 + (dot(_BraxBlysk.yz, _BraxBlysk.yz) > .1 ? 2.6 * pow(saturate(dot(d, normalize(float3(_BraxBlysk.y, .20, _BraxBlysk.z)))), 26) + .8 * pow(saturate(dot(d, normalize(float3(_BraxBlysk.y, .20, _BraxBlysk.z)))), 5) : .5));
     return float4(c, k * smoothstep(.015, .11, d.y));
+}
+inline float4 BraxChmury(float3 d, float noc, float3 slonce, float3 barwaS, float blask, float otocz)
+{
+    float4 w = BraxChmuryWarstwa(d, noc, slonce, barwaS, blask, otocz); if (_BraxWyspa.x < .5 || d.y < .01) return w; float jest = saturate(1.15 - _BraxPogoda.x * 1.9); if (jest < .02) return w;
+    float4 o = 0; float swi = lerp(1, .045, noc); float3 ci = float3(.47, .55, .69) * otocz * swi, ja = barwaS * float3(1.16, 1.14, 1.12) * (.25 + .75 * blask) * swi; BraxKleby(d, 14, float2(.06, .24), float2(.13, .27), .18, 3, slonce, ci, ja, o); BraxKleby(d, 9, float2(.36, .75), float2(.20, .36), .35, 11, slonce, ci, ja, o); o *= jest;
+    float al = o.a + w.a * (1 - o.a); return al < .002 ? 0 : float4((o.rgb + w.rgb * w.a * (1 - o.a)) / al, al);
 }
 inline float3 BraxGwiazdy(float3 d)
 {

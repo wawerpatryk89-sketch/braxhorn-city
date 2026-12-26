@@ -267,3 +267,6 @@ Dopisane 25.12, 20:41–20:43:
 226. **Droga z wypożyczalni do dżungli** (26.12, 20:53: „gdzie jest droga na dżunglę, bo jej nie widzę”): w planie kolegi jej nie było, parking leży 7–9 m niżej niż pętla. Dorobiony wjazd ok. 70 m i drogowskazy.
 227. **Woda w jeziorze naturalna** (26.12, 20:55: „sztuczna, tragedia”). Morze mocniejsze (20:53).
 228. **Wyjazd z parkingu bez zaczepiania** (26.12, 20:56: „jest kolizja i nie mogę wyjechać”).
+229. **Wypożyczalnię jeepów ma być widać z plaży** (26.12, 21:22: „gdzie jest wypożyczalnia, bo jej nie widzę”): drogowskaz przy końcu pomostu i ścieżka.
+230. **Zwierzęta na trasie jeepa** (26.12, 21:22: „chciałem się przejechać jeepem na dżunglę, zobaczyć zwierzęta”): stada blisko drogi, tak żeby było je widać z auta.
+231. **Brama i pomost stoją na ziemi, a woda nie urywa się pasem** (26.12, 21:22 i 21:25, zdjęcia).
