@@ -17,10 +17,15 @@ public class ZwierzetaPrefab : AssetPostprocessor
     {
         if (imported.Any(p => p.StartsWith(Dir) && p.EndsWith(".glb") && !File.Exists(Path.ChangeExtension(p, ".prefab")) && Typ(p) != null)) EditorApplication.delayCall += () => Zbuduj(false);
     }
-    void OnPreprocessTexture()
+    // Ustawienia map ustawiane wprost, a nie w OnPreprocessTexture: sama obecność takiej metody w projekcie każe Unity wczytać od nowa WSZYSTKIE tekstury miasta.
+    static void Mapy(string folder)
     {
-        if (!assetPath.StartsWith(Dir) || !assetPath.Contains("/Tekstury/")) return; var t = (TextureImporter)assetImporter; bool n = assetPath.Contains("_Normalna"); t.textureType = n ? TextureImporterType.NormalMap : TextureImporterType.Default; t.sRGBTexture = assetPath.Contains("_Kolor"); t.mipmapEnabled = true; t.streamingMipmaps = true; t.anisoLevel = 4; t.maxTextureSize = 4096; t.alphaSource = TextureImporterAlphaSource.None; t.wrapMode = TextureWrapMode.Repeat;
-        t.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Standalone", overridden = true, maxTextureSize = 4096, format = n ? TextureImporterFormat.BC5 : TextureImporterFormat.BC7, compressionQuality = 50 });
+        if (!Directory.Exists(folder + "Tekstury")) return; foreach (var f in Directory.GetFiles(folder + "Tekstury", "*.png"))
+        {
+            string p = f.Replace('\\', '/'); var t = AssetImporter.GetAtPath(p) as TextureImporter; if (!t) continue; bool n = p.Contains("_Normalna"); var u = t.GetPlatformTextureSettings("Standalone"); var fo = n ? TextureImporterFormat.BC5 : TextureImporterFormat.BC7; if (u.overridden && u.format == fo) continue;
+            t.textureType = n ? TextureImporterType.NormalMap : TextureImporterType.Default; t.sRGBTexture = p.Contains("_Kolor"); t.mipmapEnabled = true; t.streamingMipmaps = true; t.anisoLevel = 4; t.maxTextureSize = 4096; t.alphaSource = TextureImporterAlphaSource.None; t.wrapMode = TextureWrapMode.Repeat;
+            t.SetPlatformTextureSettings(new TextureImporterPlatformSettings { name = "Standalone", overridden = true, maxTextureSize = 4096, format = fo, compressionQuality = 50 }); t.SaveAndReimport();
+        }
     }
     static Material Lekki(Material m, string folder, string zwierze)
     {
@@ -39,7 +44,7 @@ public class ZwierzetaPrefab : AssetPostprocessor
             var typ = Typ(glb); string prefab = Path.ChangeExtension(glb, ".prefab"), folder = Path.GetDirectoryName(glb).Replace('\\', '/') + "/", n = Path.GetFileNameWithoutExtension(glb);
             if (typ == null || (!odNowa && File.Exists(prefab))) continue;
             var model = AssetDatabase.LoadAssetAtPath<GameObject>(glb); if (!model) { Debug.LogError(n + ": Unity nie wczytalo " + glb + ". Dodaj pakiet com.unity.cloud.gltfast w Package Manager."); continue; }
-            var go = (GameObject)PrefabUtility.InstantiatePrefab(model); go.name = n;
+            Mapy(folder); var go = (GameObject)PrefabUtility.InstantiatePrefab(model); go.name = n;
             if (Directory.Exists(folder + "Tekstury")) { var mapa = new Dictionary<Material, Material>(); foreach (var r in go.GetComponentsInChildren<Renderer>(true)) { var ms = r.sharedMaterials; for (int i = 0; i < ms.Length; i++) { if (!ms[i]) continue; if (!mapa.TryGetValue(ms[i], out var nm)) mapa[ms[i]] = nm = Lekki(ms[i], folder, n); ms[i] = nm; } r.sharedMaterials = ms; } }
             foreach (var r in go.GetComponentsInChildren<SkinnedMeshRenderer>(true)) { r.updateWhenOffscreen = false; r.quality = SkinQuality.Bone4; }
             Zwierze.Poziomy(go);

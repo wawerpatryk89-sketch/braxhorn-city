@@ -221,3 +221,6 @@ Dopisane 25.12, 20:41–20:43:
 180. **Postacie do wstawienia, gdy będą gotowe** (26.12, 14:08): Patryk, Michał, potem Monika i Kamil. Animacje tylko nasze gotowe; każdą osobę sprawdzić w Unity w ruchu (stanie, chód, bieg, ciosy), czy nic nie jest powykręcane.
 181. **Kto gdzie pracuje** (26.12, 14:09): Patryk jest głównym menedżerem salonu samochodowego, Monika prowadzi biuro nieruchomości, reszta tak jak było (Kamil: stacja paliw).
 182. **Arena z zewnątrz** jest skończona u kolegi, czekamy na pliki (gałąź `miasto-arena`).
+183. **Zwierząt ma być więcej, nie po jednej sztuce** (26.12, 14:22): hieny 6 w stadzie, lwy 5, zebry 8, żyrafy 3, słonie 4, małpy 8, ary 6–8, krokodyle 4, tygrysy 2. Tylko dzikie, bez zoo.
+184. **Krzywe litery**: `litery` znalazło je w Komisariacie, Szpitalu, na stacjach metra, w Aquaparku, Parku, na Dworcu i Arenie 2. Narzędzie `BraxTrojkaty` wypełni je od nowa z tego samego obrysu.
+185. **Migotanie**: spis z 26.12, 14:03 w `pilot/migotanie.txt`; najwięcej Hotel Sobczak, wieżowce, wille X1130, apartamenty, szpital, metro. Uruchomić `migotanie napraw` (kopie scen robi samo).
