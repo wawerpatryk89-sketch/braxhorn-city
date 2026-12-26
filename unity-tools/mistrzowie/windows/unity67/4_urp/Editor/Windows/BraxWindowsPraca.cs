@@ -9,7 +9,7 @@ using UnityEngine;
 
 // PRACA W UNITY BEZ BUDOWANIA (zasada właściciela 25.12.2026 20:11: „pracujemy pod Unity i tam sprawdzamy grę”).
 // Menu MIASTO MISTRZÓW: „Przygotuj” raz ustawia projekt do grania w edytorze, „GRAJ” włącza grę od ekranu startowego.
-// PILOT: katalog BRAXHORN\pilot obok projektu. Claude zapisuje tam polecenie z krótkiej, stałej listy (odswiez, przygotuj, graj, wejdz, stop, zdjecie, pora, idz, kamera, miejsca, cecha, obraz, odbite, rozowe, profil, aa, wgraj, ustawienia, swiatlo, stan),
+// PILOT: katalog BRAXHORN\pilot obok projektu. Claude zapisuje tam polecenie z krótkiej, stałej listy (odswiez, przygotuj, graj, wejdz, stop, zdjecie, pora, idz, kamera, miejsca, cecha, obraz, odbite, rozowe, profil, pogoda, mat, aa, wgraj, ustawienia, swiatlo, stan),
 // a edytor odpowiada w wynik.txt i dziennik.txt. Wyłącznik: menu MIASTO MISTRZÓW → Pilot Claude’a.
 [InitializeOnLoad]
 public static class BraxWindowsPraca
@@ -122,6 +122,8 @@ public static class BraxWindowsPraca
             case "cecha": return BraxURP.Cecha(c[1], c[2] == "1");
             case "aa": { var u = Camera.main.GetComponent<UnityEngine.Rendering.Universal.UniversalAdditionalCameraData>(); u.antialiasing = (UnityEngine.Rendering.Universal.AntialiasingMode)(int)L(c[1]); return "wygładzanie " + u.antialiasing; }
             case "miejsca": Miejsca(); return "ok";
+            case "pogoda": BraxPogodaMM.Ustaw((BraxPogodaMM.Stan)(int)L(c[1])); return BraxPogodaMM.Teraz + ", liści na wietrze " + BraxMaterialyURP.Lisci;
+            case "mat": { var b = new System.Text.StringBuilder(); var bylo = new HashSet<Material>(); foreach (var r in UnityEngine.Object.FindObjectsByType<Renderer>()) foreach (var m in r.sharedMaterials) if (m && bylo.Add(m) && (m.name + " " + r.name).IndexOf(c[1], StringComparison.OrdinalIgnoreCase) >= 0) b.AppendLine(m.shader.name + " | " + m.name + " | " + r.name + " | " + r.transform.root.name); File.WriteAllText(Path.Combine(Kat, "mat.txt"), b.ToString()); return "materiałów " + b.ToString().Split('\n').Length; }
             case "rozowe": return Rozowe();
             case "profil": if (c[1] == "1") { UnityEditorInternal.ProfilerDriver.ClearAllFrames(); UnityEditorInternal.ProfilerDriver.profileEditor = false; UnityEditorInternal.ProfilerDriver.enabled = true; UnityEngine.Profiling.Profiler.enabled = true; return "mierzę"; } return Profil();
             case "obraz": return BraxURP.Strojenie(c[1], L(c[2]));

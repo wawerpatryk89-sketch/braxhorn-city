@@ -51,6 +51,15 @@ float3 MMNormalna(MMDane d, float3 nTS, float2 uvN, bool zeStycznych)
 }
 // szron świetlny: z daleka drobne normalne nie iskrzą, tylko rozmywają połysk
 float MMBezIskier(float gl, float3 n) { float3 dx = ddx(n), dy = ddy(n); float w = min(.18, .5 * (dot(dx, dx) + dot(dy, dy))); float r = 1. - gl; return 1. - sqrt(saturate(r * r + w)); }
+// pogoda, noc i wiatr: jedne dla całego miasta (BraxPogodaMM, BraxNocMM)
+#include "Assets/Windows/Niebo/BraxNoc.cginc"
+#include "Assets/Windows/Niebo/BraxWiatr.cginc"
+#ifdef MM_WIATR
+#define MM_WLASNY_RUCH
+float3 MMRuch(float3 ws, MMWierz v) { return ws + BraxUgiecie(ws, max(GetObjectToWorldMatrix()._m13, 0.)); }      // drzewa, krzewy: gną się tym mocniej, im wyżej nad korzeniem
+#endif
+// deszcz na powierzchni: ciemniej, gładziej, kałuże; pod dachem sucho
+void MMPogoda(MMDane d, inout MMPow p) { half3 al = p.albedo, nn = p.n; half ro = 1. - p.gladkosc; BraxMokro(d.ws, d.zap.y, al, ro, nn); p.albedo = al; p.gladkosc = 1. - ro; p.n = nn; }
 #ifndef MM_WLASNY_RUCH
 float3 MMRuch(float3 ws, MMWierz v) { return ws; }      // wiatr, fale: shader może podać swój
 #endif

@@ -3,6 +3,7 @@ Shader "Braxhorn/ChampionsPBR"
 {
     Properties
     {
+        [HideInInspector] _BraxLisc ("Liść na wietrze", Float) = 0
         [MainTexture] _MainTex("Base colour (sRGB)", 2D) = "white" {}
         [MainColor] _Color("Base colour factor", Color) = (1,1,1,1)
         // 8.12 (owner 02:25 "co to są za testy, że padają? Trzeba to naprawić"): the showroom's atlas paint, as the city's

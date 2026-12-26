@@ -25,7 +25,7 @@ public static class BraxURP
         var r = AssetDatabase.LoadAssetAtPath<UniversalRendererData>(PlikR); if (!r) { r = ScriptableObject.CreateInstance<UniversalRendererData>(); AssetDatabase.CreateAsset(r, PlikR); ResourceReloader.TryReloadAllNullIn(r, UniversalRenderPipelineAsset.packagePath); }
         // bez tego pliku URP po cichu wyłącza całą obróbkę obrazu: kolory, poświatę i wygładzanie
         r.postProcessData = AssetDatabase.LoadAssetAtPath<PostProcessData>(UniversalRenderPipelineAsset.packagePath + "/Runtime/Data/PostProcessData.asset"); if (!r.postProcessData) Debug.LogError("BRAX_URP brak PostProcessData");
-        r.renderingMode = RenderingMode.ForwardPlus; r.depthPrimingMode = DepthPrimingMode.Auto; r.shadowTransparentReceive = true; EditorUtility.SetDirty(r);
+        r.renderingMode = RenderingMode.ForwardPlus; r.depthPrimingMode = DepthPrimingMode.Disabled; /* woda i lustra nie mają własnej głębi, z Auto znikały */ r.shadowTransparentReceive = true; EditorUtility.SetDirty(r);
         foreach (var n in new[] { "ScreenSpaceReflectionRendererFeature", "SurfaceCacheGIRendererFeature", "DecalRendererFeature", "ScreenSpaceAmbientOcclusion" }) Dodaj(r, n);
 
         var p = AssetDatabase.LoadAssetAtPath<UniversalRenderPipelineAsset>(PlikP); if (!p) { p = UniversalRenderPipelineAsset.Create(r); AssetDatabase.CreateAsset(p, PlikP); }

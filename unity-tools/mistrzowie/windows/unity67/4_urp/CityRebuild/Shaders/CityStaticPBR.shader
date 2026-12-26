@@ -3,6 +3,7 @@ Shader "Braxhorn/CityStaticPBR"
 {
     Properties
     {
+        [HideInInspector] _BraxLisc ("Liść na wietrze", Float) = 0
         [MainTexture] _MainTex("Base colour (sRGB)", 2D) = "white" {}
         [MainColor] _Color("Base colour factor", Color) = (1,1,1,1)
         [HideInInspector] _SalonProfilLakieru("Showroom paint surface", Vector) = (0,0,1,0)

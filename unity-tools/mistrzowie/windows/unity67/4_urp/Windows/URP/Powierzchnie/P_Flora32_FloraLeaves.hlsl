@@ -3,6 +3,7 @@
 // Liście flory (wzory ze starego shadera, światło liczy URP).
 #define MM_PRZESWIT
 #define MM_CIECIE
+#define MM_WIATR
 #include "Assets/Windows/URP/MMPodstawa.hlsl"
 #include "Assets/Windows/URP/MMZgodnosc.hlsl"
 TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);

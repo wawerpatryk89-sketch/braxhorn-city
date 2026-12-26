@@ -37,7 +37,9 @@ public static class BraxLampyURP
         if (grupy.Count > 0) foreach (var g in korzenie) Przypisz(g);
         if (naprawione + przeliczone > 0) Debug.Log("BRAX_LAMPY " + s.name + ": lamp " + przeliczone + ", za mocnych poprawionych " + naprawione + ", grup postaci " + grupy.Count);
     }
-    static uint Grupa(int maska) { if (!grupy.TryGetValue(maska, out uint b)) grupy[maska] = b = 1u << Mathf.Min(1 + grupy.Count, 7); return b; }
+    /// <summary>Latarnie świecą na miasto z siatki (BraxNocMM, bez granicy zasięgu), a ich prawdziwe lampy tylko na ludzi, auta i rzeczy na zwykłych materiałach: bez tego kostka byłaby oświetlona dwa razy.</summary>
+    public const uint Ludzie = 1u << 6; public static void TylkoLudzie(Light l) => l.GetUniversalAdditionalLightData().renderingLayers = Ludzie;
+    static uint Grupa(int maska) { if (!grupy.TryGetValue(maska, out uint b)) grupy[maska] = b = 1u << Mathf.Min(1 + grupy.Count, 5); return b; }
     static void Przypisz(GameObject g)
     {
         g.GetComponentsInChildren(true, siatki); foreach (var r in siatki) foreach (var p in grupy) if ((p.Key & 1 << r.gameObject.layer) != 0 && (r.renderingLayerMask & p.Value) == 0) r.renderingLayerMask |= p.Value;

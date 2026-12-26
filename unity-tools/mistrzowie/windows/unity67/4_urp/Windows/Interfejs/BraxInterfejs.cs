@@ -266,6 +266,12 @@ public sealed class BraxInterfejs : MonoBehaviour
     // właściciel 26.12, 02:50: zamiast nazwy miasta (jest w logo) zmienne informacje o grze. Tylko to, co naprawdę jest w grze; ukrytych miejsc nie nazywać i nie mówić, gdzie są (liczby z BraxLigaMM, BraxIsolaDoro, scen miasta).
     static readonly string[,] Fakty =
     {
+        // główni bohaterowie (właściciel 26.12, 03:05: „para, która zaczyna od zera”): otwierają każde wczytywanie i wracają co trzeci tekst
+        { "Brax i Nyxa", "Zaczynali od zera. We dwoje, w jednym pokoju, z jednym planem.", "Brax and Nyxa", "They started from nothing. Two of them, one room, one plan." },
+        { "Jedna para rękawic", "Na drugą zabrakło. Trenowali na zmianę.", "One pair of gloves", "They couldn't afford a second. So they took turns." },
+        { "Brax", "Mało mówi. Resztę załatwia w klatce.", "Brax", "He says little. The rest he settles in the cage." },
+        { "Nyxa", "Uśmiecha się przed walką. Rywale już wiedzą, co to znaczy.", "Nyxa", "She smiles before a fight. Her rivals know what that means." },
+        { "Razem albo wcale", "Staną naprzeciw każdego. Poza sobą nawzajem.", "Together or not at all", "They will face anyone. Except each other." },
         { "Liga Braxhorn", "Dziesięciu zawodników, dziewięć kolejek i jeden mistrz.", "Braxhorn League", "Ten fighters, nine rounds and one champion." },
         { "Nokaut się opłaca", "Wygrana na punkty to 3000. Przed czasem 5000.", "Knockouts pay", "A points win is 3000. A stoppage is 5000." },
         { "Forma nie bierze się znikąd", "Worek, bieg, siłownia i sparing. Każde daje ćwierć formy przed walką.", "Form is earned", "Bag, run, gym and sparring. Each is a quarter of your form." },
@@ -277,19 +283,22 @@ public sealed class BraxInterfejs : MonoBehaviour
         { "Dyskoteka Puls", "Bas czuć już na chodniku. W środku nikt nie patrzy na zegarek.", "Puls nightclub", "You feel the bass on the pavement. Inside, nobody checks the time." },
         { "Ktoś zbiera klasyki", "Podobno stoi ich cała kolekcja. Kto wie gdzie, ten nie mówi.", "Someone collects classics", "They say there is a whole collection. Those who know where don't talk." },
         { "Marina", "Jachty, motorówki i skutery wodne. Miasto najlepiej wygląda od strony wody.", "Marina", "Yachts, motorboats and jet skis. The city looks best from the water." },
-        { "Salon Braxhorn Auto", "Najpierw patrzysz. Potem liczysz. Potem i tak kupujesz.", "Braxhorn Auto showroom", "First you look. Then you count. Then you buy it anyway." },
+        { "Salon Braxhorn Auto", "Złóż auto po swojemu: lakier, felgi, wnętrze. Potem wyjedź nim prosto z salonu.", "Braxhorn Auto showroom", "Build your car: paint, wheels, interior. Then drive it straight off the floor." },
+        { "Studio postaci", "Stwórz siebie: twarz, fryzura, tatuaże, ubrania. Miasto zapamięta, jak wyglądasz.", "Character studio", "Create yourself: face, hair, tattoos, clothes. The city will remember you." },
+        { "Graj z innymi online", "Ta sama ulica, ta sama klatka, prawdziwi rywale.", "Play online", "Same street, same cage, real rivals." },
+        { "Pas zdobywa się raz", "Broni się go w każdej walce. Online chętnych nie brakuje.", "You win the belt once", "You defend it in every fight. Online, there is always a challenger." },
         { "Aquapark", "Zjeżdżalnie dla odważnych, leniwa rzeka dla tych po treningu.", "Aquapark", "Slides for the brave, a lazy river for after training." },
         { "Sala bokserska", "Tu nikogo nie obchodzi, ile masz na koncie. Worek oddaje każdemu tak samo.", "Boxing gym", "Nobody here cares what you own. The bag hits everyone back the same." },
         { "Sterowanie", null, "Controls", null },
     };
-    int rada = -1; float faktOd;
+    const int Bohaterow = 5; int rada = -1, ktory, inny = -1; float faktOd;
     void Wskazowki()
     {
         if (blad) { wskazowka.text = ""; miejsce.style.opacity = 1f; return; }
         float t = Time.unscaledTime; int n = Fakty.GetLength(0);
         if (wskaz < 0 || t >= wskazDo)
         {
-            wskaz = wskaz < 0 ? UnityEngine.Random.Range(0, n) : (wskaz + 1) % n; faktOd = t; wskazDo = t + 7f; Miejsce(Fakty[wskaz, En ? 2 : 0]); string op = Fakty[wskaz, En ? 3 : 1];
+            if (wskaz < 0) ktory = 0; if (ktory % 3 == 0) wskaz = ktory / 3 % Bohaterow; else { inny = inny < 0 ? UnityEngine.Random.Range(0, n - Bohaterow) : (inny + 1) % (n - Bohaterow); wskaz = Bohaterow + inny; } ktory++; faktOd = t; wskazDo = t + 7f; Miejsce(Fakty[wskaz, En ? 2 : 0]); string op = Fakty[wskaz, En ? 3 : 1];
             if (op == null) { rada = rada < 0 ? UnityEngine.Random.Range(0, Rady.GetLength(0)) : (rada + 1) % Rady.GetLength(0); op = BraxPC.Pad ? BraxPad.Podpisz(Rady[rada, En ? 1 : 0]) : RadyKlawiatura[rada, En ? 1 : 0]; }
             wskazowka.text = op;
         }
@@ -372,6 +381,7 @@ public sealed class BraxInterfejs : MonoBehaviour
             wiersze.Add(new Wiersz { nazwa = T("Klatki na sekundę", "Frames per second"), opcja = () => BraxUstawieniaPC.Klatki == 0 ? T("Jak ekran", "Match display") : BraxUstawieniaPC.Klatki.ToString(), zmien = d => { var t = BraxUstawieniaPC.TempaDoWyboru; BraxUstawieniaPC.Klatki = t[Obrot(Array.IndexOf(t, BraxUstawieniaPC.Klatki) + d, t.Length)]; } });
             wiersze.Add(new Wiersz { nazwa = T("Cienie", "Shadows"), opcja = () => new[] { T("Wyłączone", "Off"), T("Średnie", "Medium"), T("Wysokie", "High") }[BraxUstawieniaPC.Cienie], zmien = d => BraxUstawieniaPC.Cienie = Obrot(BraxUstawieniaPC.Cienie + d, 3) });
             wiersze.Add(new Wiersz { nazwa = T("Zasięg widzenia", "View distance"), liczba = () => BraxUstawieniaPC.Zasieg, ustaw = v => BraxUstawieniaPC.Zasieg = v, od = 50, doIlu = 100 });
+            wiersze.Add(new Wiersz { nazwa = T("Deszcz i wiatr", "Rain and wind"), opcja = () => Przelacznik(BraxUstawieniaPC.Pogoda), zmien = d => BraxUstawieniaPC.Pogoda = !BraxUstawieniaPC.Pogoda });
             wiersze.Add(new Wiersz { nazwa = T("Jasność", "Brightness"), liczba = () => BraxUstawieniaPC.Jasnosc, ustaw = v => { BraxUstawieniaPC.Jasnosc = v; JasnoscTla(); }, od = 0, doIlu = 100 });
         }
         else if (nr == 1)

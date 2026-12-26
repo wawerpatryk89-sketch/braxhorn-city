@@ -3,6 +3,7 @@
 // Drzewa Wawra: _Leaf 1 = liście (prześwit), 0 = kora.
 #define MM_CIECIE
 #define MM_PRZESWIT
+#define MM_WIATR
 #include "Assets/Windows/URP/MMPodstawa.hlsl"
 TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex);
 CBUFFER_START(UnityPerMaterial)

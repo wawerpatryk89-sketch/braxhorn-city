@@ -83,6 +83,8 @@ Shader "Braxhorn/ChampionsMorze"
             #define MM127_ODBICIE
             #include "MM127Doba.cginc"
 
+            float4 _BraxFaleRect, _BraxOtoczenie;
+
             struct appdata { float4 vertex : POSITION; };
             struct v2f
             {
@@ -175,6 +177,7 @@ Shader "Braxhorn/ChampionsMorze"
             {
                 // full precision for world positions, time and derivatives on GLES3
                 float2 w = i.world.xz;
+                if (_BraxFaleRect.z > 0) { float2 fp = float2(w.x - _BraxFaleRect.x, _BraxFaleRect.y - w.y) * _BraxFaleRect.zw; if (all(fp > .0004) && all(fp < .9996)) discard; }
                 float3 eye = _WorldSpaceCameraPos.xyz - i.world;
                 float dist = max(length(eye), .001);
                 float3 V = eye / dist;
@@ -187,7 +190,7 @@ Shader "Braxhorn/ChampionsMorze"
                     float cz = saturate(-V.y);
                     float rip = tex2D(_Szum, w / 9 + _Time.y * float2(.013, .008)).g;
                     float okno = smoothstep(.62, .70, cz + (rip - .5) * .06);
-                    float3 amb0 = ShadeSH9(float4(0, 1, 0, 1)), sun0 = _LightColor0.rgb * saturate(_MM127Slonce.w > .5 ? _MM127Slonce.y : normalize(_WorldSpaceLightPos0.xyz).y);
+                    float3 amb0 = _BraxOtoczenie.rgb, sun0 = _LightColor0.rgb * saturate(_MM127Slonce.w > .5 ? _MM127Slonce.y : normalize(_WorldSpaceLightPos0.xyz).y);
                     float3 spod = _Gleboka.rgb * (sun0 + amb0) * .55;
                     float3 okienko = Niebo(float3(-V.x * .35, 1, -V.z * .35), 2) * float3(.75, .92, .98);
                     half4 u = half4(lerp(spod, okienko, okno), 1);
@@ -204,7 +207,7 @@ Shader "Braxhorn/ChampionsMorze"
                 #endif
                 float depth = max(lvl - f.y, 0);
                 float3 L = _MM127Slonce.w > .5 ? _MM127Slonce.xyz : normalize(_WorldSpaceLightPos0.xyz);
-                float3 sun = _LightColor0.rgb, amb = ShadeSH9(float4(0, 1, 0, 1));
+                float3 sun = _LightColor0.rgb, amb = _BraxOtoczenie.rgb;
                 float ndl = saturate(L.y);
                 // toward the open sea: the field's slope (the waves' fronts are across it)
                 float e = 1.5;

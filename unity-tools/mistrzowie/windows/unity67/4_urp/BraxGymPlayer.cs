@@ -41,6 +41,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
     public Vector3 TulowPlywaka => hips ? (spine ? Vector3.Lerp(hips.position,spine.position,.30f) : hips.position)
                                          : transform.TransformPoint(body.center);
     public bool Swimming => !Martwy && swimmingZoneId!=0 && !vessel && !seat;
+    public float TaflaPlywania => swimmingSurfaceY;
     public void EnterSwimmingZone(int zoneId,float surfaceY)
     {
         if(Martwy || zoneId==0 || float.IsNaN(surfaceY) || float.IsInfinity(surfaceY) || vessel || seat || championsCar)return;

@@ -13,7 +13,7 @@ public static class BraxMaterialyURP
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Start()
     {
-        sprawdzone.Clear(); powtorki.Clear(); SceneManager.sceneLoaded -= Scena; RenderPipelineManager.beginContextRendering -= Klatka; if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset)) return;
+        sprawdzone.Clear(); powtorki.Clear(); lisci = 0; SceneManager.sceneLoaded -= Scena; RenderPipelineManager.beginContextRendering -= Klatka; if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset)) return;
         lit = Shader.Find("Universal Render Pipeline/Lit"); SceneManager.sceneLoaded += Scena; RenderPipelineManager.beginContextRendering += Klatka;
     }
     static void Scena(Scene s, LoadSceneMode m)
@@ -25,7 +25,23 @@ public static class BraxMaterialyURP
     {
         if (powtorki.Count == 0 || Time.realtimeSinceStartup < powtorki.Peek()) return; powtorki.Dequeue(); siatki.Clear(); siatki.AddRange(Object.FindObjectsByType<Renderer>()); int n = Napraw(siatki); if (n > 0) Debug.Log("BRAX_MATERIALY powstałe w grze: zamienionych na URP " + n);
     }
-    static int Napraw(List<Renderer> rs) { int n = 0; foreach (var r in rs) { r.GetSharedMaterials(lista); foreach (var m in lista) if (m && sprawdzone.Add(m) && m.shader && m.shader.name.StartsWith("Standard")) { Zamien(m); n++; } } return n; }
+    static readonly string[] Liscie = { "palm", "leaf", "leaves", "lisc", "liść", "liśc", "frond", "foliage", "bamboo", "bambus", "krzew", "krzak", "banana", "strelic", "drzew", "tree", "branch", "gałąz", "galaz", "monstera", "hibis", "bougain" }; static readonly int IdLisc = Shader.PropertyToID("_BraxLisc");
+    static int Napraw(List<Renderer> rs)
+    {
+        int n = 0; foreach (var r in rs)
+        {
+            r.GetSharedMaterials(lista); bool zwykly = false; foreach (var m in lista)
+            {
+                if (!m || !m.shader) continue; string sh = m.shader.name; if (sh.StartsWith("Universal") || sh.StartsWith("Shader Graphs") || sh.StartsWith("Standard")) zwykly = true; if (!sprawdzone.Add(m)) continue;
+                if (sh.StartsWith("Standard")) { Zamien(m); n++; }
+                else if (m.HasProperty(IdLisc) && m.HasProperty("_AlphaClip") && m.GetFloat("_AlphaClip") > .5f) { string nz = m.name.ToLowerInvariant(); foreach (var l in Liscie) if (nz.Contains(l)) { m.SetFloat(IdLisc, 1f); lisci++; break; } }
+            }
+            if (zwykly) r.renderingLayerMask |= BraxLampyURP.Ludzie;
+        }
+        return n;
+    }
+    static int lisci; /// <summary>ile materiałów miasta rusza się na wietrze</summary>
+    public static int Lisci => lisci;
 
     static float F(Material m, string n, float d) => m.HasProperty(n) ? m.GetFloat(n) : d; static Texture T(Material m, string n) => m.HasProperty(n) ? m.GetTexture(n) : null;
     static void Slowo(Material m, string s, bool tak) { if (tak) m.EnableKeyword(s); else m.DisableKeyword(s); }

@@ -5,17 +5,19 @@
 #define MM_SPECULAR
 #endif
 #define MM_CIECIE
+#define MM_WLASNY_RUCH
 #define MM_PRZEZROCZYSTE (_Transparent > .5)
 #include "Assets/Windows/URP/MMPodstawa.hlsl"
 TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex); TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap); TEXTURE2D(_ARM); SAMPLER(sampler_ARM); TEXTURE2D(_OcclusionMap); SAMPLER(sampler_OcclusionMap); TEXTURE2D(_EmissionMap); SAMPLER(sampler_EmissionMap);
 CBUFFER_START(UnityPerMaterial)
     float4 _MainTex_ST, _BumpMap_ST, _ARM_ST, _OcclusionMap_ST, _EmissionMap_ST, _MainTex_Rotation, _BumpMap_Rotation, _ARM_Rotation, _OcclusionMap_Rotation, _EmissionMap_Rotation;
     float4 _Color, _EmissionColor, _GlassF0, _SalonProfilLakieru, _SalonKolor, _SunDirection, _SunColor, _SkyColor, _GroundColor;
-    float _MainTex_texCoord, _BumpMap_texCoord, _ARM_texCoord, _OcclusionMap_texCoord, _EmissionMap_texCoord, _SalonLakierAktywny, _BraxWarstwa;
+    float _MainTex_texCoord, _BumpMap_texCoord, _ARM_texCoord, _OcclusionMap_texCoord, _EmissionMap_texCoord, _SalonLakierAktywny, _BraxWarstwa, _BraxLisc;
     float _BumpScale, _NormalEncoding, _Roughness, _Metallic, _UseARMForAO, _OcclusionStrength, _VertexTint, _Cutoff, _AlphaClip, _Cull, _SrcBlend, _DstBlend, _ZWrite, _Transparent, _OffsetFactor, _OffsetUnits;
     float _SunIntensity, _AmbientIntensity, _ReflectionStrength, _SkyGlass, _SkyRotation, _SkyExposure;
 CBUFFER_END
-float4 _BraxPogoda;   // w = mokra nawierzchnia (pogoda)
+// liście palm i drzew z materiałów miasta: wiatr tylko tam, gdzie BraxMaterialyURP oznaczył liść
+float3 MMRuch(float3 ws, MMWierz v) { return _BraxLisc > .01 ? ws + BraxUgiecie(ws, max(GetObjectToWorldMatrix()._m13, 0.)) * _BraxLisc : ws; }
 
 float MMCiecie(MMDane d)
 {
@@ -40,8 +42,6 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
     // szkło wież: alfa tekstury to rama (0) albo tafla (1); w tafli odbija się prawdziwe otoczenie
     float tafla = baza.a; szorst = lerp(.42, min(szorst, .06), tafla); s.metal = 0.; s.f0 = lerp(float3(.035, .035, .04), _GlassF0.rgb, tafla);
     #else
-    // deszcz: mokra nawierzchnia ciemnieje i błyszczy, w zagłębieniach stoją kałuże
-    float mokro = _BraxPogoda.w * smoothstep(.55, .9, d.zap.y) * smoothstep(.45, .85, s.n.y); s.albedo *= lerp(1., .62, mokro * (1. - s.metal)); szorst = lerp(szorst, min(szorst, .12), mokro);
     #endif
     s.gladkosc = 1. - szorst;
     float ao = SAMPLE_TEXTURE2D(_OcclusionMap, sampler_OcclusionMap, MMUV(d.uv, _OcclusionMap_ST, _OcclusionMap_Rotation.xy, _OcclusionMap_texCoord)).r; s.zaciem = lerp(1., lerp(ao, arm.r, _UseARMForAO), _OcclusionStrength) * lerp(.35, 1., saturate(d.zap.y));
