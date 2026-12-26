@@ -1,0 +1,43 @@
+ZARLACZ BIALY (Carcharodon carcharias) - Unity 6.7, URP, Windows
+Instalacja: Assets/Zwierzeta/Wspolne/CZYTAJ.txt
+
+MODEL: Rekin.glb
+1 jednostka = 1 metr. Dlugosc 4,04 m, rozpietosc pletw 2,04 m, wysokosc z pletwami 1,53 m.
+Punkt zerowy w srodku ciala (nie na ziemi, bo rekin plywa). Przod w strone osi Z.
+Rekin_LOD0 + Rekin_Oczy_LOD0: 69 140 trojkatow (100%)
+Rekin_LOD1 + Rekin_Oczy_LOD1: 31 834 trojkatow (46%)
+Rekin_LOD2 + Rekin_Oczy_LOD2: 12 564 trojkatow (18%)
+Oczy to osobne kule z polyskiem. Paszcza sie otwiera (kosc Zuchwa), gorna szczeka wysuwa sie przy ugryzieniu (kosc SzczekaG). Kosci: 29, najwyzej 4 na wierzcholek.
+
+MATERIALY (standard glTF, metaliczny PBR, w pliku GLB)
+Rekin       skora, pletwy, paszcza, zeby, tekstury 4096
+Rekin_Oko   oczy, kolor 768
+Kolor (sRGB), Normalna (OpenGL, Y+), Chropowatosc, Metalicznosc (wszedzie 0), AO. Mapy siedza w pliku GLB jako PNG.
+Rekin nie swieci, wiec mapy swiecenia nie ma. Swiatlo i cienie nie sa wypalone w kolorze. Wody w paczce nie ma, uzyj wody z gry.
+
+USTAWIENIE W GRZE
+Na prefabie wpisz "Poziom Wody" (wysokosc lustra wody w swiecie). Dno musi miec collider. Rekin sam omija plycizny.
+Potrzebuje przynajmniej 3 m glebokosci, a do wyskoku okolo 5 m.
+
+CO ROBI SAM (skrypt Rekin.cs)
+Plywa po okolicy na roznych glebokosciach, co jakis czas wystawia pletwe grzbietowa nad wode i czasem wyskakuje z wody.
+Gdy gracz jest w wodzie blizej niz "Zauwaza" (22 m), rekin krazy wokol niego z pletwa nad woda, a po kilku sekundach atakuje i gryzie.
+"Ugryzienie" to zdarzenie do podpiecia odbierania zycia. "Atakuje" wylacza ataki. "Wyskok Co" = 0 wylacza wyskoki.
+Z innego skryptu: Plyn(gdzie), Atakuj(), Wyskocz(), WystawPletwe().
+Rozbryzgu wody nie ma w paczce. Podepnij efekt gry w chwili dzwieku "Plusk".
+
+ANIMACJE (w pliku GLB, w miejscu)
+Zapetlone: Plywa 2,2 s (1,1 m/s) | Plywa_szybko 0,76 s (5,2 m/s) | Odpoczywa 4 s (0,45 m/s)
+Rozglada_sie 8,8 s | Je 3,4 s (gryzie i szarpie, zeby zaciskaja sie w 0,65 s) | Reaguje 3,3 s (otwiera paszcze i straszy)
+Jednorazowa, bez petli: Wyskok 2,6 s
+Rekin musi ciagle plynac, wiec zamiast "stoi" i "spi" ma Plywa i Odpoczywa.
+
+KILKA SZTUK NARAZ
+Przeciagnij prefab tyle razy, ile trzeba. Kazda sztuka ma troche inna wielkosc.
+
+DZWIEKI (WAV 48 kHz, mono, prawdziwe nagrania, sciszone)
+Plusk 1-4 (wyskok, upadek, ugryzienie) | Klapniecie 1-3 (szczeki)
+
+NIESPRAWDZONE
+Paczka nie byla uruchomiona w Unity 6.7. Skrypt byl uruchomiony poza Unity, na zastepczej bibliotece: plywanie, pletwa, omijanie plycizny, atak i wyskok dzialaja. Skrypty kompiluja sie z bibliotekami Unity 2021.1.
+Plik GLB przeszedl kontrole glTF Validator bez bledow. Wyglad porownany na oko ze zdjeciami, nie z pomiarami.
