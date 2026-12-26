@@ -27,7 +27,8 @@ W Unity każda osoba powtarza się w wielu miejscach z innym kolorem ubrania, wz
 - Szkielet Mixamo, 65 kości, oryginalne nazwy `mixamorig:...`, poza T, przód w stronę +Z, podeszwy na wysokości 0, 1 jednostka = 1 metr, prawdziwy wzrost.
 - Siedzą, więc sprawdź zgięcie bioder i kolan o 90°: spodnie i kurtki nie mogą się łamać ani przenikać.
 - Trzy wersje na jednym szkielecie, w jednym pliku: `<nazwa>_LOD0` do 12 000 trójkątów, `_LOD1` do 3500, `_LOD2` do 700.
-- **Jeden materiał i jeden atlas 2048 na osobę**: kolor, normalna (OpenGL), maska (R metal, G cień AO, A gładkość). Włosy jako bryła, bez przezroczystych pasków.
+- **Jeden materiał i jeden atlas 2048 na osobę**: kolor, normalna (OpenGL), maska (R metal, G cień AO, A gładkość).
+- **Włosy mają wyglądać jak prawdziwe** (właściciel, 26.12.2026, 22:45; zastępuje wcześniejsze „włosy jako bryła”). `_LOD0`: pasma z kart z wycinaną przezroczystością (alpha clip, bez półprzezroczystości), osobny materiał i mapa włosów do 1024, do 4000 trójkątów ponad limit postaci. Widać pojedyncze kosmyki, linię włosów przy czole i naturalny przedziałek. Bez siwych plam, dziur i płatków. `_LOD1` i `_LOD2`: prosta bryła w tym samym kształcie i kolorze.
 - Osobna mapa `_kolory`: czerwony kanał = góra ubrania, zielony = dół, niebieski = włosy. Gra dzięki temu sama zmienia kolory i nikt się nie powtarza. Kolor tych miejsc w mapie koloru jasnoszary, z zachowanymi fałdami i szwami.
 - Bez światła i cieni wypalonych w kolorze.
 - Format: FBX i GLB, nazwy plików `widz_01` … `widz_24`.
