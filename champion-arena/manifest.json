@@ -1,0 +1,45 @@
+{
+ "source": "Champion Arena z zewnątrz: budynek, wejście, plac, strefa dostaw (bez wnętrza)",
+ "target": "Assets/ChampionArena",
+ "format": "tar -> openssl cms -encrypt -aes256 (DER) to recipient.crt (Braxhorn camp input transfer; its private key recipient.pem.enc is protected by KLUCZ in Actions) -> split 90 MB",
+ "tarSha256": "2692d890e1c3fc938e285400ac8f95b66fe4df809d65ef4257585625b2e37f27",
+ "cmsSha256": "90963f0f9e118aafd6427e261d28f0ffc3c9c8f74010259d854bfea96cbbc454",
+ "parts": [
+  {
+   "name": "part-000.cms",
+   "bytes": 90000000,
+   "sha256": "edee44246ba25bc39e36394bb6296fce42111c036ab099345fe55a6f60681cc2"
+  },
+  {
+   "name": "part-001.cms",
+   "bytes": 90000000,
+   "sha256": "bd680be09338fbee69f68dc060be79c1df106990dc4f15035ea64ffe945563d0"
+  },
+  {
+   "name": "part-002.cms",
+   "bytes": 90000000,
+   "sha256": "fee171b01e5bb15c0b4552db6b6d219189842a9f6ec897f2d25a3fa497a600c3"
+  },
+  {
+   "name": "part-003.cms",
+   "bytes": 90000000,
+   "sha256": "014db582a29facd6a3a111b7d634d57b5c0bef0284a08d0cfa58b2cc0fc1daf2"
+  },
+  {
+   "name": "part-004.cms",
+   "bytes": 90000000,
+   "sha256": "cb24a9e55ce0d38f6b165f63c28d6aeb71b8f57d9521dabee0710b59147a9edb"
+  },
+  {
+   "name": "part-005.cms",
+   "bytes": 6709825,
+   "sha256": "23724952a8c9a90973c567ba33fd05a6f7a0f2d0376bfd28eabf6af53436a19b"
+  }
+ ],
+ "files": {
+  "ChampionArena/champion_arena.glb": "735394a6b5941e56603b9ea3e710521777e7225febf24d99f79fe3378d5e500a",
+  "champion_arena_tekstury_4K.zip": "13167ea666f4d97acbbbd3b27e05397c5c860a01b4edf7d98aedd4efe9ab18fa",
+  "ChampionArena/INSTRUKCJA_DLA_WYKONAWCY.md": "10ed38088a2c9915a910dd7f320392f5ffd99987f19d200df101cba718f9eb48"
+ },
+ "recipientCertificateSha256": "4a1bdb0377eaa7dd294f62e13bd6e12efd0bfa1a0249ad604ca9f2632b560fd5"
+}
