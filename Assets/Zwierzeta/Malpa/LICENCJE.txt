@@ -1,0 +1,18 @@
+MALPA - KAPUCYNKA BIALOLICA - licencje
+
+MODEL I TEKSTURY
+Model wyjsciowy: Meshy AI (meshy.ai), zrobiony przez zamawiajacego ze zdjecia.
+Licencja zalezy od planu, na ktorym powstal:
+- plan darmowy: Creative Commons Uznanie autorstwa 4.0 (CC BY 4.0). Mozna uzyc w platnej grze, ale trzeba podac autora. Tekst do napisow w grze:
+  "Model malpy: Meshy (meshy.ai), CC BY 4.0, https://creativecommons.org/licenses/by/4.0/, zmieniony"
+- plan platny: model nalezy do zamawiajacego, bez podpisywania.
+Zrodlo: https://docs.meshy.ai/en/webapp/pricing
+Zmiany: uproszczona siatka, nowa mapa normalnych i AO, osobne oczy i powieki.
+
+SZKIELET, ANIMACJE, OCZY, OWOC, SKRYPTY
+Zrobione od zera na to zlecenie (Claude, 26.12.2026).
+
+DZWIEKI
+Brak. Ta paczka nie zawiera dzwiekow.
+
+Uzyte programy (nie wchodza w sklad paczki): Python, NumPy, SciPy, OpenCV, Blender 5.3 (podglad), three.js, glTF Validator, FFmpeg.
