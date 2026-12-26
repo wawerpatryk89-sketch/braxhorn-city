@@ -1,0 +1,37 @@
+ZOLW MORSKI (ZIELONY) - Unity 6.7, URP, Windows
+Instalacja: Assets/Zwierzeta/Wspolne/CZYTAJ.txt
+
+MODEL: ZolwMorski.glb
+1 jednostka = 1 metr. Punkt zerowy na ziemi pod srodkiem skorupy. Przod w strone osi Z. Skorupa 1,05 m, z glowa i pletwami 1,49 m dlugosci i 1,43 m szerokosci.
+ZolwMorski_LOD0 + ZolwMorski_Oczy_LOD0: 78 824 trojkatow (100%)
+ZolwMorski_LOD1 + ZolwMorski_Oczy_LOD1: 39 296 trojkatow (50%)
+ZolwMorski_LOD2 + ZolwMorski_Oczy_LOD2: 15 304 trojkatow (19%)
+Oczy to osobne kule z polyskiem, powieki sie zamykaja. Dziob naprawde sie otwiera (kosc Zuchwa). Kosci: 32, najwyzej 4 na wierzcholek.
+
+MATERIALY (standard glTF, metaliczny PBR, w pliku GLB)
+ZolwMorski       cale cialo, tekstury 4096
+ZolwMorski_Oko   oczy, kolor 1024
+Kolor (sRGB), Normalna (OpenGL, Y+), Chropowatosc, Metalicznosc (wszedzie 0), AO. Mapy siedza w pliku GLB jako PNG.
+Zwierze nie swieci, wiec mapy swiecenia nie ma. Swiatlo i cienie nie sa wypalone w kolorze.
+
+ANIMACJE (w pliku GLB, w miejscu, wszystkie zapetlone)
+Na plazy: Stoi 8 s (lezy i oddycha) | Rozglada_sie 7 s | Chodzi 2,2 s (pelza) | Biegnie 0,85 s (pelza szybko)
+Je 6,5 s: skubie trawe morska | Spi 8 s | Reaguje 3,4 s: unosi glowe, otwiera dziob, uderza pletwami
+W wodzie: Plywa 2,4 s | Plywa_szybko 1,05 s
+Predkosci: chod 0,14 m/s, bieg 0,36 m/s, plywanie 0,6 m/s, szybkie 1,6 m/s.
+Pelzanie jest szarpane jak w naturze: zolw podciaga sie obiema pletwami naraz i odpoczywa. Srednia predkosc sie zgadza, a przednie pletwy nie slizgaja sie po piasku.
+
+NA PLAZY ALBO W WODZIE
+W skrypcie na prefabie jest pole "W Wodzie". Odznaczone: pelza po plazy. Zaznaczone: sam plywa po okolicy, a przed graczem ucieka.
+Ustaw tez "Poziom Wody" na wysokosc lustra wody i glebokosc plywania. Dno musi miec collider, wtedy zolw nie wplynie w piasek. Skal i budynkow nie omija.
+
+KILKA SZTUK NARAZ
+Przeciagnij prefab tyle razy, ile trzeba. Kazda sztuka ma troche inna wielkosc ("Rozrzut Wielkosci") i zaczyna w innym momencie.
+
+DZWIEKI (WAV 48 kHz, mono, prawdziwe nagrania, bardzo ciche)
+Oddech 1-3 | Krok 1-6 (pletwy na piasku) | Kes 1-4 | Plusk 1-5 (plywanie)
+Glosnosci sa na prefabie w ZolwMorski.cs. Zolwie morskie prawie nie wydaja glosu, dlatego slychac glownie oddech.
+
+NIESPRAWDZONE
+Paczka nie byla uruchomiona w Unity 6.7, takze plywanie. Plik GLB przeszedl kontrole glTF Validator bez bledow, skrypty kompiluja sie z bibliotekami Unity 2021.1.
+Wyglad porownany na oko ze zdjeciami zolwi zielonych, nie z pomiarami konkretnego okazu.
