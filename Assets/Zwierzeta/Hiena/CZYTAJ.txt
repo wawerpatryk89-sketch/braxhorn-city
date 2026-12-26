@@ -1,0 +1,35 @@
+HIENA CETKOWANA - Unity 6.7, URP, Windows
+Instalacja: Assets/Zwierzeta/Wspolne/CZYTAJ.txt
+
+MODEL: Hiena.glb
+1 jednostka = 1 metr. Punkt zerowy na ziemi miedzy nogami. Przod w strone osi Z. Wysokosc w lopatce okolo 0,8 m, dlugosc calosci 1,2 m.
+Hiena_LOD0 + Hiena_Oczy_LOD0: 78 980 trojkatow (100%)
+Hiena_LOD1 + Hiena_Oczy_LOD1: 39 210 trojkatow (50%)
+Hiena_LOD2 + Hiena_Oczy_LOD2: 15 770 trojkatow (20%)
+Oczy to osobne kule z polyskiem, powieki sie zamykaja. Kosci: 53, najwyzej 4 na wierzcholek.
+
+MATERIALY (standard glTF, metaliczny PBR, w pliku GLB)
+Hiena       cale cialo, tekstury 4096
+Hiena_Oko   oczy i powieki, tekstury 2048 x 1024
+Kolor (sRGB), Normalna (OpenGL, Y+), Chropowatosc, Metalicznosc (wszedzie 0), AO. Mapy siedza w pliku GLB jako PNG.
+Zwierze nie swieci, wiec mapy swiecenia nie ma. Futro jest wyrzezbione w modelu, bez przezroczystych kart, wiec nie rusza sie na wietrze.
+
+ANIMACJE (w pliku GLB, w miejscu, wszystkie zapetlone)
+Stoi 6,6 s | Rozglada_sie 6,4 s | Chodzi 0,84 s | Biegnie 0,42 s
+Je 6 s: lezy i szarpie mieso (mieso trzeba polozyc osobno) | Spi 6 s: na lezaco | Reaguje 3,4 s: pochyla sie, kladzie uszy, unosi glowe i chichocze
+Predkosc chodu 0,92 m/s, biegu 5,8 m/s.
+Dotkniecia ziemi w czesciach cyklu, chod: 0 / 0,2 / 0,5 / 0,7 (tylna L, przednia L, tylna P, przednia P).
+Bieg: 0 / 0,12 / 0,42 / 0,54 (tylna L, tylna P, przednia L, przednia P).
+Pysk jest w modelu zamkniety: przy jedzeniu i glosie szczeka rusza sie tylko lekko.
+
+KILKA SZTUK NARAZ
+Przeciagnij prefab tyle razy, ile trzeba. Kazda sztuka ma troche inna wielkosc ("Rozrzut Wielkosci") i zaczyna w innym momencie.
+
+DZWIEKI
+Ta paczka nie ma zadnych dzwiekow. Zwierze dziala bez nich, po prostu milczy.
+Zeby je dodac: folder Assets/Zwierzeta/Hiena/Dzwieki, pliki WAV o nazwach Hiena_<nazwa>_<numer>.wav,
+np. Hiena_Chichot_1.wav, potem menu Zwierzeta > Zbuduj prefaby. Nazwy, ktorych szuka skrypt:
+Chichot, Jek, Kes, Krok, Lup, Warczenie, Zucie
+
+NIESPRAWDZONE
+Paczka nie byla uruchomiona w Unity 6.7. Plik GLB przeszedl kontrole glTF Validator bez bledow, skrypty kompiluja sie z bibliotekami Unity 2021.1.
