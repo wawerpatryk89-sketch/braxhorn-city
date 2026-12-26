@@ -1,0 +1,18 @@
+ZIELONY PYTON NADRZEWNY (Morelia viridis) - licencje
+
+MODEL, TEKSTURY, SZKIELET, ANIMACJE, OCZY, SKRYPTY
+Zrobione od zera na to zlecenie (Claude, 26.12.2026). Paczka nie zawiera zadnych cudzych modeli, zdjec ani tekstur.
+Do porownania sluzyly zdjecia z iNaturalist. Nie ma ich w paczce.
+
+DZWIEKI
+PytonZielony_Syk
+    Angry snake hissing. OWI oraz Room tone. Inside a reptile room with a snake (prawdziwy waz), JesterWhoo
+    CC0, https://freesound.org/s/706977/ i https://freesound.org/s/706981/
+PytonZielony_Szelest_1
+    Plants or Straw hay - dried cereals (slomiany szelest, sciszony), Vrymaa
+    CC0, https://freesound.org/s/734643/
+
+CC0: bez oplat i bez podpisywania. https://creativecommons.org/publicdomain/zero/1.0/
+Nagrania sa pociete, oczyszczone, zmienione w wysokosci i sciszone.
+
+Uzyte programy (nie wchodza w sklad paczki): Python, NumPy, SciPy, OpenCV, Blender, three.js, glTF Validator, FFmpeg.
