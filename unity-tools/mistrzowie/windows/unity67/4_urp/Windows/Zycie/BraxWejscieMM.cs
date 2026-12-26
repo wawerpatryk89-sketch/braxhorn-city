@@ -129,23 +129,29 @@ public sealed class BraxWejscieMM : MonoBehaviour
 
     // ---------------- widownia: mieszkańcy miasta wstają w pierwszych rzędach ----------------
     readonly List<BraxOsoba> kibice = new List<BraxOsoba>(); float tlumSila = .5f, poWalce = -1f; Vector3 ogniska; bool szal; float zmianaKibica; int nrKibica;
+    /// <summary>ktoś z miasta stoi na trybunach dla zawodników</summary>
+    public static bool Kibicuja => Jest && Jest.kibice.Count > 0;
+    /// <summary>wszystkie fotele hali nr 1 albo 2; null, gdy hala nie jest wczytana</summary>
+    public List<BraxTrybunyMM.Fotel> Fotele(int nr) { K = z.K; if (nr == 2) { var l = BraxTrybunyMM.FoteleA2(K); return l.Count > 0 ? l : null; } return Znajdz(1) ? BraxTrybunyMM.FoteleA1(srodek, -bok, -kDrzwi, K) : null; }
     void Widownia()
     {
-        kibice.Clear(); var m = z.M(arena == 1 ? "ARENA1" : "ARENA2"); if (m == null) return; var lu = new List<BraxOsoba>(m.osoby); lu.RemoveAll(o => o.co != "kibic"); foreach (var o in z.osoby) if (o && !lu.Contains(o) && BraxLigaMM.Widz(o) && !o.BezUbrania && o != rywal.o) lu.Add(o); lu.RemoveAll(o => !o || o.przejeta != null || o.wAucie);
-        // najpierw miejsca przy chodniku zawodników i przy klatce, bo tam patrzy kamera
-        var s = new List<BraxZycie.Siedz>(m.siedzenia); s.RemoveAll(q => q.lezy); s.Sort((a, b) => Waga(a.p).CompareTo(Waga(b.p))); for (int i = 0; i < s.Count && i < lu.Count && i < 44; i++) { var o = lu[i]; o.Przejmij(this); o.PokazTeraz(); if (o.stMiasto >= 0) o.UstawStroj(o.stMiasto); if (!o.cialo) { o.Oddaj(); continue; } o.Ustaw(s[i].dojscie, s[i].kat); kibice.Add(o); o.cialo.Graj(Postawy[(o.Ziarno + i) % Postawy.Length], 0f, .92f + i % 7 * .03f, true, i * .137f % 1f); }
+        kibice.Clear(); var m = z.M(arena == 1 ? "ARENA1" : "ARENA2"); if (m == null) return; var lu = new List<BraxOsoba>(m.osoby); lu.RemoveAll(o => o.co != "kibic"); foreach (var o in z.osoby) if (o && !lu.Contains(o) && BraxLigaMM.Widz(o) && !o.BezUbrania && o != rywal.o) lu.Add(o); lu.RemoveAll(o => !o || o.przejeta != null || o.wAucie); int nr = 0;
+        void Daj(Vector3 p, float kat) { while (nr < lu.Count) { var o = lu[nr++]; o.Przejmij(this); o.PokazTeraz(); if (o.stMiasto >= 0) o.UstawStroj(o.stMiasto); if (!o.cialo) { o.Oddaj(); continue; } o.Ustaw(p, kat); kibice.Add(o); int i = kibice.Count; o.cialo.Graj(Postawy[(o.Ziarno + i) % Postawy.Length], 0f, .92f + i % 7 * .03f, true, i * .137f % 1f); return; } }
+        // prawdziwi mieszkańcy tam, gdzie patrzy kamera: brzegi trybun wzdłuż chodnika zawodników i fotele przy klatce; resztę zapełnia lekka publiczność
+        var f = Fotele(arena); if (f != null) { var kol = new List<int>(); for (int i = 0; i < f.Count; i++) kol.Add(i); float W(int i) { var d = f[i].stopa - srodek; float a = Vector3.Dot(d, kDrzwi) / K, b = Mathf.Abs(Vector3.Dot(d, bok)) / K; return a > 12f && b < 10f ? (b - 3f) * 1.4f + f[i].rzad * .55f : 900f; } kol.Sort((a, b) => W(a).CompareTo(W(b))); for (int i = 0; i < 28 && i < kol.Count && nr < lu.Count && W(kol[i]) < 900f; i++) { var q = f[kol[i]]; Daj(q.stopa + Quaternion.Euler(0f, q.kat, 0f) * Vector3.forward * .36f * K, q.kat); q.uzyty = true; f[kol[i]] = q; } }
+        var s = new List<BraxZycie.Siedz>(m.siedzenia); s.RemoveAll(q => q.lezy); s.Sort((a, b) => (a.p - srodek).sqrMagnitude.CompareTo((b.p - srodek).sqrMagnitude)); for (int i = 0; i < s.Count && kibice.Count < 44 && nr < lu.Count; i++) Daj(s[i].dojscie, s[i].kat); if (f != null && BraxTrybunyMM.Jest) Debug.Log("BRAX_WEJSCIE mieszkańców " + kibice.Count + ", " + BraxTrybunyMM.Jest.Posadz(arena, f, K));
     }
-    float Waga(Vector3 p) { var d = p - srodek; float a = Vector3.Dot(d, kDrzwi) / K, b = Mathf.Abs(Vector3.Dot(d, bok)) / K; return a > 6f ? b * .7f : b + 6f + Mathf.Max(0f, -a) * .3f; }
     static readonly string[] Postawy = { "StoiLuz", "Stoi1", "Oglada", "Klaszcze", "Stoi2", "StoiK1", "Telefon", "Stoi3" }, Szal = { "Wiwat", "Klaszcze", "Swietuje", "Klaszcze2", "Macha", "Wiwat", "Klaszcze2" };
-    void Trybuny(bool s) { szal = s; for (int i = 0; i < kibice.Count; i++) if (i % 3 != 1 || s) Zmien(kibice[i], i); }
+    void Trybuny(bool s) { szal = s; BraxTrybunyMM.Nastroj = s ? .8f : .32f; for (int i = 0; i < kibice.Count; i++) if (i % 3 != 1 || s) Zmien(kibice[i], i); }
     void Zmien(BraxOsoba o, int i) { if (!o || o.przejeta != this as object || !o.cialo) return; var l = szal ? Szal : Postawy; o.cialo.Graj(l[(o.Ziarno + i + nrKibica) % l.Length], .35f, .92f + (o.Ziarno + i) % 7 * .03f, true, i * .137f % 1f); }
     void Patrza(Kto k) { patrzaNa = k; } Kto patrzaNa;
     BraxOsoba Widz(Vector3 p) { BraxOsoba b = null; float bd = 14f * 14f * K * K; foreach (var o in kibice) if (o && o.Widoczna) { float d = (o.transform.position - p).sqrMagnitude; if (d < bd) { bd = d; b = o; } } return b; }
     void Kibice(float dt)
     {
         if (kibice.Count == 0) return; if (patrzaNa != null && film != null) foreach (var o in kibice) if (o && o.cialo) { o.cialo.patrz = patrzaNa.c.GlowaPoz; o.cialo.maPatrzec = true; }
+        BraxTrybunyMM.MaOgnisko = patrzaNa != null && film != null && szal; if (BraxTrybunyMM.MaOgnisko) BraxTrybunyMM.Ognisko = patrzaNa.T.position;
         zmianaKibica -= dt; if (zmianaKibica <= 0f) { zmianaKibica = .23f; int i = ++nrKibica % kibice.Count; Zmien(kibice[i], i); }
-        if (film != null) return; if (BraxWalkaMM.Aktywna) { poWalce = 0f; return; } poWalce += dt; if (poWalce > 14f) { foreach (var o in kibice) if (o && o.przejeta == this as object) o.Oddaj(); kibice.Clear(); Tlum(0f); }
+        if (film != null) return; if (BraxWalkaMM.Aktywna) { poWalce = 0f; return; } poWalce += dt; if (poWalce > 14f) { foreach (var o in kibice) if (o && o.przejeta == this as object) o.Oddaj(); kibice.Clear(); Tlum(0f); BraxTrybunyMM.Nastroj = .15f; }
     }
 
     // ---------------- zapowiadający ----------------
@@ -184,7 +190,7 @@ public sealed class BraxWejscieMM : MonoBehaviour
     }
     void Graj_(float dt)
     {
-        if (!dzw) return; float ef = BraxUstawienia.Efekty; szmer.volume = Mathf.MoveTowards(szmer.volume, (film != null || kibice.Count > 0 ? .5f : 0f) * ef, dt * .6f); wrzask.volume = Mathf.MoveTowards(wrzask.volume, Mathf.Max(0f, tlumSila - .35f) * .75f * ef, dt * .5f); if (film == null && kibice.Count == 0 && szmer.volume <= 0f && szmer.isPlaying) { szmer.Stop(); wrzask.Stop(); }
+        if (!dzw) return; float ef = BraxUstawienia.Efekty; szmer.volume = Mathf.MoveTowards(szmer.volume, (film != null || kibice.Count > 0 ? .5f : 0f) * ef, dt * .6f); wrzask.volume = Mathf.MoveTowards(wrzask.volume, Mathf.Max(0f, tlumSila - .35f) * .55f * ef, dt * .5f); if (film == null && kibice.Count == 0 && szmer.volume <= 0f && szmer.isPlaying) { szmer.Stop(); wrzask.Stop(); }
         // gdy mówi, widownia i muzyka cichną
         bool mowi = glos.isPlaying; if (muz.clip) { if (muzNarasta) { muzOtwarcie += dt; muzF.cutoffFrequency = 240f * Mathf.Pow(5f, Mathf.Clamp01(muzOtwarcie / 16f)); } muz.volume = Mathf.MoveTowards(muz.volume, muzCel * (mowi ? .5f : 1f) * BraxUstawienia.Muzyka, dt / Mathf.Max(.05f, muzZmiana) + (mowi ? 0f : dt * .2f)); if (muzCel <= 0f) { muzF.cutoffFrequency = Mathf.Max(300f, muzF.cutoffFrequency * Mathf.Exp(-dt * 1.8f)); if (muz.volume <= .001f && muz.isPlaying) muz.Stop(); } }
     }

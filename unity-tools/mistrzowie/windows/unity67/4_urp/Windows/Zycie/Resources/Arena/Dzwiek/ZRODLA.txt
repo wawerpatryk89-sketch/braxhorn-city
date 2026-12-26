@@ -1,0 +1,3 @@
+Prawdziwe nagrania z freesound.org, wszystkie CC0 (bez podpisu): 645337, 629884, 130568 (wiwat), 160493 (brawa, petla), 480765 (szmer hali), 763924 (buczenie), 438626 (gong), 645844 (wytwornica dymu), 754321 (woda z weza, slon).
+rywal.ogg: fragment industrial_pulse_petla.ogg, ktory juz byl w grze.
+Glosy zap_* i sedzia_* sa PROBNE (Piper darkman, CC0, obnizone i utwardzone). Podmieni je wykonawca glosow, te same nazwy plikow.

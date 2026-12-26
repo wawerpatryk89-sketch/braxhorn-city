@@ -56,3 +56,12 @@ Najnowsze na górze. Wzór:
 - Decyzja 22:18: na 90% przechodzimy od razu na Unity 6.7, jeśli próba na kopii się uda. Kroki w PRZEKAZANIE.md.
 - Następne: próba 6.7, potem przód siłowni (miganie, palma przed bykiem).
 - Przygotowane wcześniej poza Unity i niesprawdzone w grze: patrz tabela w PRZEKAZANIE.md.
+
+### 26.12.2026, 14:55–16:25, Claude (konto 2)
+- W scenie Mistrzowie_Explore: **Michał** (dwa stroje) i **Patryk** (nowy model), pracownik stacji z ruchami właściciela.
+- **Litery na szyldach**: 2470 poprawionych (szpital, stadion, aquapark, kasyno, wieżowce, stacja, miasto). `litery napraw`, raport `pilot/litery_naprawa.txt`.
+- Migotanie: miasto i większość scen naprawione; `migotanie napraw` trzeba dokończyć (przerwane wyłączeniem Shadowa ok. 16:00).
+- Wgrane do projektu: małpa, słoń, krokodyl i reszta zwierząt z głosami.
+- **Napisane, jeszcze NIE wgrane i NIE widziane w Unity** (Shadow wyłączony): wejście zawodników jak w filmie (`BraxWejscieMM`, pilot `wejscie krov`), nagrywanie próby do mp4 (`BraxNagranieMM`, pilot `nagraj`), publiczność na trybunach (`BraxTrybunyMM`, `BraxTrybuny`, pilot `trybuny`), charaktery zwierząt, woda z trąby, rany od zwierząt i szpital (`BraxZdrowieMM`), próbny głos zapowiadającego.
+- Kolejność po włączeniu Shadowa: `wgraj` → `wgraj arena` → `nowezwierze ZolwOlbrzymi|ZolwMorski|Ara` → `prefaby` → `trybuny 12` → `migotanie napraw` → Play → `wejscie krov`.
+
