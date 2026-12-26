@@ -17,7 +17,7 @@ CBUFFER_START(UnityPerMaterial)
     float _SunIntensity, _AmbientIntensity, _ReflectionStrength, _SkyGlass, _SkyRotation, _SkyExposure;
 CBUFFER_END
 // liście palm i drzew z materiałów miasta: wiatr tylko tam, gdzie BraxMaterialyURP oznaczył liść
-float3 MMRuch(float3 ws, MMWierz v) { return _BraxLisc > .01 ? ws + BraxUgiecie(ws, max(GetObjectToWorldMatrix()._m13, 0.)) * _BraxLisc : ws; }
+float3 MMRuch(float3 ws, MMWierz v) { if (_BraxLisc < .01) return ws; float4x4 m = GetObjectToWorldMatrix(); return ws + BraxUgiecie(ws, float3(m._m03, m._m13, m._m23)) * _BraxLisc; }
 
 float MMCiecie(MMDane d)
 {

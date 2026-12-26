@@ -110,7 +110,8 @@ public sealed class BraxChampionsNiebo : MonoBehaviour
         float blask = Dzien ? Gladko(brzeg, 13f, stopnie) : 0f;
         float zach = BraxPogodaMM.Zachmurzenie, front = Gladko(.35f, 1f, zach);
         blask *= 1f - .88f * front; zloty *= 1f - .6f * front;
-        float otoczenie = Mathf.Lerp((.44f + .56f * Gladko(0f, 17f, stopnie)) * (1f - .42f * front), .17f, noc) + BraxPogodaMM.Blysk * .55f;
+        // pochmurny dzień: słońce gaśnie, ale szare niebo świeci z każdej strony, więc na ulicy jest jasno i szaro, a nie jak w nocy; dopiero burza naprawdę ściemnia (właściciel 26.12, 03:21)
+        float dzienne = .44f + .56f * Gladko(0f, 17f, stopnie), burzowo = BraxPogodaMM.Burzowo, otoczenie = Mathf.Lerp(dzienne * (1f - .24f * front - .26f * burzowo), .17f, noc) + BraxPogodaMM.Blysk * .55f, swiatloNieba = Mathf.Lerp(dzienne * (1f + .75f * front - .75f * burzowo), .17f, noc) + BraxPogodaMM.Blysk * .8f;
         // Komputer: w nocy to samo jedyne światło kierunkowe świeci od księżyca (cienie, ludzie, morze), a tarcza słońca ma własny kierunek.
         float u = Mathf.Clamp01((t - DlugoscDnia) / DlugoscNocy), kk = Mathf.Lerp(-8f, 188f, u) * Mathf.Deg2Rad;
         Vector3 wschod = new Vector3(Mathf.Sin(118f * Mathf.Deg2Rad), 0f, Mathf.Cos(118f * Mathf.Deg2Rad)), szczyt = (Vector3.Cross(Vector3.up, wschod) * -.62f + Vector3.up * .78f).normalized;
@@ -124,7 +125,7 @@ public sealed class BraxChampionsNiebo : MonoBehaviour
         swiatlo.intensity = moc * blask;
         swiatlo.shadowStrength = nocne ? cien * .85f : cien * Gladko(0f, 5f, stopnie) * (1f - .75f * front);
         Color odcien = Color.Lerp(Color.white, new Color(.62f,.77f,1f), noc);
-        odcien *= Mathf.Sqrt(otoczenie);
+        odcien *= Mathf.Sqrt(swiatloNieba);
         odcien.a = 1;
         RenderSettings.ambientSkyColor = niebo * odcien;
         RenderSettings.ambientEquatorColor = horyzont * odcien;
@@ -138,6 +139,7 @@ public sealed class BraxChampionsNiebo : MonoBehaviour
         RenderSettings.fogDensity = gestosc + front * .00035f + BraxPogodaMM.Deszcz * BraxPogodaMM.Deszcz * .0024f; RenderSettings.reflectionIntensity = odbicia * Mathf.Lerp(1f, .10f, noc) * (1f - .45f * front);
         BraxChampionsLatarnie.Ciemnosc = BraxNocMM.Moc > .15f ? 1f : 0f;
         Shader.SetGlobalVector(Slonce, new Vector4(kierunek.x,kierunek.y,kierunek.z,1f));
+        Shader.SetGlobalVector("_BraxNiebo", new Vector4(dzienne * (1f - .20f * front - .30f * burzowo), noc, 0f, 0f));
         Shader.SetGlobalVector(Doba, new Vector4(blask,otoczenie,zloty,noc));
         Shader.SetGlobalVector(Zorza, new Vector4(tarcza.x,tarcza.y,tarcza.z,1f));
         Shader.SetGlobalVector(Ksiezyc, new Vector4(luna.x,luna.y,luna.z,ksiezyc));

@@ -7,7 +7,8 @@ float4 _BraxPogoda;      // zachmurzenie, deszcz, wiatr, mokro (0..1)
 float4 _BraxWiatr;       // przesunięcie chmur x, z (m), kierunek wiatru x, z
 float4 _BraxZorza;       // prawdziwy kierunek słońca (w = 1: ustawiony); _MM127Slonce wskazuje w nocy księżyc
 float4 _BraxKsiezyc;     // kierunek księżyca, w = siła
-float4 _BraxBlysk;       // x: błyskawica 0..1
+float4 _BraxBlysk;       // x: błyskawica 0..1, yz: w którą stronę świata uderzyła
+float4 _BraxNiebo;       // x: jasność zachmurzonego nieba, y: noc
 #if defined(SHADER_API_D3D11)
 #define BRAX_SIATKA 1
 Texture2D<float4> _BraxLampy, _BraxSiatka, _BraxDach;
@@ -73,18 +74,26 @@ inline float BraxDach(float3 wp)
     float b = _BraxDachPar.w; if (b < .5) return -1e4; float2 d = abs(wp.xz - _BraxDachPar.xy) * _BraxDachPar.z; if (max(d.x, d.y) > b * .5 - 1) return -1e4;
     int2 c = (int2)floor(wp.xz * _BraxDachPar.z); int m = (int)b; c = ((c % m) + m) % m; return _BraxDach.Load(int3(c, 0)).r;
 }
-// mokra nawierzchnia: ciemniejsza i gładsza, w zagłębieniach kałuże
-inline void BraxMokro(float3 wp, float niebo, inout half3 albedo, inout half r, inout half3 n)
+// kręgi od kropel: gęste i drobne, przesuwają samą normalną, więc światło lamp i nieba rozbija się w iskierki
+inline float2 BraxKregi(float2 p, float t0)
 {
-    float m = _BraxPogoda.w; if (m < .01) return; m *= smoothstep(.35, .75, niebo); if (BraxDach(wp) > wp.y + 2.2) m = 0; if (m < .01) return;
-    float plask = smoothstep(.75, .97, n.y), szum = BraxSzum(wp.xz * .22) * .65 + BraxSzum(wp.xz * .9) * .35, trawa = smoothstep(.02, .10, albedo.g - max(albedo.r, albedo.b)), kaluza = plask * (1 - trawa) * smoothstep(.56, .70, szum) * smoothstep(.35, .9, m);
-    albedo *= lerp(1, lerp(.62, .45, kaluza), m * lerp(.5, 1, plask)); r = lerp(r, lerp(r * .55, .09, kaluza), m * lerp(.4, 1, plask)); 
-    float3 g = float3(0, 1, 0); if (_BraxPogoda.y > .02 && kaluza > .01) { float2 q = wp.xz * 5; float2 i = floor(q), f = frac(q) - .5; float f0 = BraxHasz(i), t = frac(_Time.y * 1.6 + f0 * 7), d = length(f), fala = sin((d - t * .5) * 50) * exp(-abs(d - t * .5) * 22) * (1 - t); g.xz += f / max(d, 1e-3) * fala * .35 * _BraxPogoda.y; }
-    n = normalize(lerp(n, g, kaluza));
+    float2 q = floor(p), f = frac(p) - .5, s = 0; float h = BraxHasz(q), t = frac(t0 + h * 7.3), nr = floor(t0 + h * 7.3); float2 o = (float2(BraxHasz(q + nr * 3.1), BraxHasz(q.yx + nr * 5.7)) - .5) * .5; f -= o; float d = length(f);
+    s = f / max(d, 1e-3) * (sin((d - t * .42) * 60) * exp(-abs(d - t * .42) * 26) * (1 - t)); return s;
+}
+// mokra nawierzchnia: ciemniejsza i gładsza, w zagłębieniach kałuże, w piasku i trawie bez kałuż; zwraca, jak bardzo jest mokro
+inline float BraxMokro(float3 wp, float niebo, inout half3 albedo, inout half r, inout half3 n)
+{
+    float m = _BraxPogoda.w; if (m < .01) return 0; m *= smoothstep(.35, .75, niebo); if (BraxDach(wp) > wp.y + 2.2) m = 0; if (m < .01) return 0;
+    float plask = smoothstep(.75, .97, n.y), szum = BraxSzum(wp.xz * .22) * .65 + BraxSzum(wp.xz * .9) * .35, trawa = smoothstep(.02, .10, albedo.g - max(albedo.r, albedo.b)), piach = smoothstep(.05, .11, albedo.r - albedo.b) * smoothstep(.10, .25, albedo.r), kaluza = plask * (1 - trawa) * (1 - piach) * smoothstep(.56, .70, szum) * smoothstep(.35, .9, m);
+    albedo *= lerp(1, lerp(.68, .55, kaluza), m * lerp(.5, 1, plask)); float dal = distance(_WorldSpaceCameraPos, wp), deszcz = _BraxPogoda.y, blisko = 1 - smoothstep(7, 20, dal);
+    r = lerp(r, lerp(max(r * .62, .24), .05 + .05 * deszcz * (1 - blisko), kaluza), m * lerp(.4, 1, plask) * (1 - .8 * trawa) * (1 - .7 * piach));
+    float3 g = float3(0, 1, 0); float mok = m * plask * (1 - trawa) * (1 - piach);
+    if (deszcz > .02 && blisko > .01 && mok > .01) { float2 fala = BraxKregi(wp.xz * 9, _Time.y * 2.3) + BraxKregi(wp.xz * 14 + 3.7, _Time.y * 2.9) * .7; if (deszcz > .5) fala += BraxKregi(wp.xz * 21 + 8.1, _Time.y * 3.3) * .5; fala *= blisko * lerp(.35, 1, deszcz); g.xz += fala * .55; n.xz += fala * (.16 * mok * (1 - kaluza)); }
+    n = normalize(lerp(n, normalize(g), kaluza)); return m * lerp(.25, 1, plask) * (1 - .85 * trawa) * (1 - .7 * piach);
 }
 #else
 inline float3 BraxLampyMiasta(float3 wp, float3 n, float3 v, float3 dyf, float3 f0, float r) { return 0; }
-inline void BraxMokro(float3 wp, float niebo, inout half3 albedo, inout half r, inout half3 n) { }
+inline float BraxMokro(float3 wp, float niebo, inout half3 albedo, inout half r, inout half3 n) { return 0; }
 #endif
 
 // ------------ niebo: gradient nocy i chmury (te same dla nieba, morza i szyb) ------------
@@ -108,7 +117,7 @@ inline float4 BraxChmury(float3 d, float noc, float3 slonce, float3 barwaS, floa
     float3 cien = lerp(float3(.50, .57, .68), float3(.15, .17, .20), burza) * otocz, jasno = barwaS * lerp(1.05, .30, burza) * (.25 + .75 * blask);
     float3 dz = cien * .85 + jasno * sw; float s = saturate(dot(d, slonce)); dz += barwaS * blask * pow(s, 10) * .35 * sw * (1 - burza);
     float3 nc = lerp(float3(.016, .022, .044), float3(.010, .012, .020), burza) + float3(.080, .105, .160) * sw * _BraxKsiezyc.w * lerp(1, .25, burza) * (.35 + .65 * pow(saturate(dot(d, _BraxKsiezyc.xyz)), 3)) + float3(.045, .028, .014) * exp(-d.y * 5);
-    float3 c = lerp(dz, nc, noc) + float3(.75, .82, 1) * _BraxBlysk.x * (.25 + .75 * g2);
+    float3 c = lerp(dz, nc, noc) + float3(.74, .74, 1) * _BraxBlysk.x * (.25 + .75 * g2) * (.30 + (dot(_BraxBlysk.yz, _BraxBlysk.yz) > .1 ? 2.6 * pow(saturate(dot(d, normalize(float3(_BraxBlysk.y, .20, _BraxBlysk.z)))), 26) + .8 * pow(saturate(dot(d, normalize(float3(_BraxBlysk.y, .20, _BraxBlysk.z)))), 5) : .5));
     return float4(c, k * smoothstep(.015, .11, d.y));
 }
 inline float3 BraxGwiazdy(float3 d)

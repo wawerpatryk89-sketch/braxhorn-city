@@ -56,10 +56,16 @@ float MMBezIskier(float gl, float3 n) { float3 dx = ddx(n), dy = ddy(n); float w
 #include "Assets/Windows/Niebo/BraxWiatr.cginc"
 #ifdef MM_WIATR
 #define MM_WLASNY_RUCH
-float3 MMRuch(float3 ws, MMWierz v) { return ws + BraxUgiecie(ws, max(GetObjectToWorldMatrix()._m13, 0.)); }      // drzewa, krzewy: gną się tym mocniej, im wyżej nad korzeniem
+float3 MMRuch(float3 ws, MMWierz v) { float4x4 m = GetObjectToWorldMatrix(); return ws + BraxUgiecie(ws, float3(m._m03, m._m13, m._m23)); }      // drzewa, krzewy: pień stoi, gałęzie i liście falują
 #endif
 // deszcz na powierzchni: ciemniej, gładziej, kałuże; pod dachem sucho
-void MMPogoda(MMDane d, inout MMPow p) { half3 al = p.albedo, nn = p.n; half ro = 1. - p.gladkosc; BraxMokro(d.ws, d.zap.y, al, ro, nn); p.albedo = al; p.gladkosc = 1. - ro; p.n = nn; }
+float MMPogoda(MMDane d, inout MMPow p) { half3 al = p.albedo, nn = p.n; half ro = 1. - p.gladkosc; float m = BraxMokro(d.ws, d.zap.y, al, ro, nn); p.albedo = al; p.gladkosc = 1. - ro; p.n = nn; return m; }
+// mokra powierzchnia odbija całe szare niebo, nie tylko to, co stoi przed nią: bez tego bruk w ulewie robił się czarnym lustrem
+float3 MMNieboWodne(float3 wid, float3 n)
+{
+    float3 r = reflect(-wid, n); float f = .02 + .98 * pow(1. - saturate(dot(n, wid)), 5.), y = saturate(r.y);
+    float3 dz = lerp(float3(.60, .65, .70), float3(.40, .44, .50), y) * _BraxNiebo.x, nc = BraxNocneNiebo(float3(r.x, y, r.z)); return (lerp(dz, nc, _BraxNiebo.y) + _BraxBlysk.x * float3(.6, .66, .9)) * f;
+}
 #ifndef MM_WLASNY_RUCH
 float3 MMRuch(float3 ws, MMWierz v) { return ws; }      // wiatr, fale: shader może podać swój
 #endif
