@@ -1,0 +1,22 @@
+# G1. sędzia między nimi: zasady, patrzą sobie w oczy
+czas 5.4
+rozmiar 960 540
+probki 1
+przed .6
+wstaw hala
+wstaw wej
+hala .20 otoczenie=.30
+trybuny obsada=1.6 nastroj=1.2
+blyski 50
+sedzia p=0,0,.42 yaw=180 gest=Rules
+gest Center t=3.0
+aktor B brax p=-.98,0,0 yaw=90 klip=StoiTwardo patrz=K
+aktor K krov:t p=.98,0,0 yaw=-90 klip=StoiTwardo2 patrz=B
+B piesci 1 t=-1
+K piesci 1 t=-1
+swiatlo p=0,6.8,-1.6 c=0,1.1,.1 e=2.0 d=6 kat=34 zasieg=15 kolor=fff2dc cien=1
+swiatlo p=-2.6,2.6,-2.8 c=0,1.4,0 e=2.2 d=3.8 kat=50 zasieg=10 kolor=ffe8cc
+swiatlo p=-3.2,3.4,2.4 na=B e=2.2 d=3.6 kat=46 zasieg=9 kolor=9dff5c
+swiatlo p=3.2,3.4,2.4 na=K e=2.2 d=3.6 kat=46 zasieg=9 kolor=ff7a40
+kam t=0 p=-.7,1.15,-4.6 c=0,1.15,0 fov=34 ost=sedzia drganie=.5 przeslona=4
+kam t=5.4 p=.35,1.35,-3.5 c=0,1.36,0 fov=33 ost=sedzia

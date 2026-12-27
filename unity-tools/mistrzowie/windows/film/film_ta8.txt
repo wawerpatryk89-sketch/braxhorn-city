@@ -1,0 +1,12 @@
+# 8. trybuny szaleją
+czas 2.6
+rozmiar 960 540
+probki 1
+przed 3
+wstaw hala
+wstaw brama
+hala .9 otoczenie=1.1
+trybuny obsada=1.6 nastroj=1.3
+blyski 26
+kam t=0 p=-5.5,2.4,1.5 c=-9,2.9,12 fov=36 drganie=1.3
+kam t=2.6 p=-1.5,2.9,2.2 c=-2.6,3.1,12 fov=36

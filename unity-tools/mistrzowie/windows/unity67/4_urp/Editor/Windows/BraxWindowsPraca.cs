@@ -185,6 +185,7 @@ public static class BraxWindowsPraca
             // film <nazwa> [proba|pelny|4k] | film stop | film wynik: ujęcia reklamy z pilot\\film_<nazwa>.txt; następne polecenia czekają, aż ujęcie się skończy
             case "film": return c.Length < 2 ? BraxFilmMM.Wynik : c[1] == "stop" ? BraxFilmMM.Stop() : c[1] == "wynik" ? BraxFilmMM.Wynik : BraxFilmMM.Zacznij(new string(c[1].Where(q => char.IsLetterOrDigit(q) || q == '_' || q == '-').ToArray()), c.Length > 2 ? c[2] : "pelny", Kat);
             case "bramka": return BraxBramka.Wytnij();
+            case "statki": return BraxStatki.Krok(c.Length > 1 ? c[1] : "stan", c.Length > 2 ? c[2] : "statek");
             case "r1": return BraxMiastoR1.Krok(c.Length > 1 ? c[1] : "spis");
             case "zwyspa": return BraxWyspaZw.Krok(c.Length > 1 ? c[1] : "spis");
             case "sprawdz": return c.Length > 1 && c[1] == "sedzia" ? BraxProba.Sedzia() : c.Length > 1 && c[1] == "napraw" ? BraxProba.Napraw() : BraxProba.Brax();

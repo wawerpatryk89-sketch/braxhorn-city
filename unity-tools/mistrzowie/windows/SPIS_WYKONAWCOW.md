@@ -11,9 +11,9 @@ Kolumna „komplet” znaczy: wszystkie części paczki są na gałęzi, bez dzi
 | Wyspa, podstawa | `miasto-wyspa`, `wyspa` | 26.12 | tak | tak | tak |
 | Wyspa: drzewa sawanny 1 i 2, dżungla i dojścia, woda i wodospady, jaskinia Koro, paprocie, banany, namorzyny, poprawka liści | `miasto-wyspa`: `drzewa-sawanna`, `drzewa-sawanna-2`, `dzungla-i-dojscia`, `woda-i-wodospady`, `jaskinia-koro`, `rosliny-reszta`, `poprawka-lisci` | 27.12, do 16:02 | tak | nie | nie |
 | Zwierzęta | `miasto-zwierzeta` | 26.12 | tak | tak | tak |
-| Goryl Koro V4 | `miasto-koro`, `koro-v4` | 27.12, 06:10 | tak | tak | próbne miejsce, czeka na jaskinię |
-| Statek AURELIA 150 m | `miasto-statek`, `statek` | 27.12 | tak | jest starsza wersja, do pobrania od nowa | nie |
-| Statek P&M Divina 230 m | `miasto-statek`, `divina` | wersja 2 komplet; wersja 3 jest teraz wysyłana | v2 tak, v3 jeszcze nie | nie | nie |
+| Goryl Koro V4 | `miasto-koro`, `koro-v4` | 27.12, 06:10 | tak | tak | nie (27.12, 22:15: w projekcie go nie ma; wejdzie razem z całą wyspą) |
+| Statek 150 m, wersja 3 | `miasto-statek`, `statek` | 27.12, 22:03 | tak (4 części) | w trakcie pobierania; stara wersja odłożona jako `statek_stara_…` | w trakcie (`statki …` w pilocie) |
+| Statek P&M Divina 230 m, wersja 3 | `miasto-statek`, `divina` | 27.12, 21:15 | tak (5 części) | tak, `paczki/divina` | w trakcie (`statki …` w pilocie) |
 | Busy SCANDAL VIP Sport, SCANDAL II | `miasto-scandal`, `scandal`, `scandal-ii` | 27.12 | tak | tak (SCANDAL II sprzed poprawki R3) | nie |
 | Biały bus SCANDAL S8 R3 | `miasto-scandal`, `scandal-s8-r3` | 27.12, 09:14 | tak | tak | nie |
 | Salon busów SCANDAL BUDDA R2, cztery vany | `miasto-scandal`, `scandal-salon-r2` | 27.12, 12:18 | tak | tak | nie; propozycja miejsca: łąka przy ul. Sportowej obok stadionu, czeka na zgodę |
