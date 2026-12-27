@@ -1,21 +1,42 @@
-# VYRE M20 · stan roboczy 01
+# VYRE M20 R1 · wersja do oceny
 
-Kolejne auto po G30 i N34. Wzorem jest niskie, czerwone, dwumiejscowe coupé z lat dziewięćdziesiątych z trzeciego zdjęcia. Nie ma jeszcze akceptacji. Zostaw nazwę fikcyjnej marki VYRE. Wykonanie w Blenderze dla BRAXHORN CITY na Windows.
+Czerwone dwumiejscowe coupé dla BRAXHORN CITY na PC. Właściciel ocenia auta po kolei. G30 R3 i N34 R2 zostały zaakceptowane. M20 R1 czeka na decyzję. Kolejny model z listy to srebrne coupé przełomu lat osiemdziesiątych i dziewięćdziesiątych. Rozpocznij je po akceptacji M20.
 
-## Odtworzenie etapu
+[Przód i tył](VYRE_M20_R1.jpg) · [Film 19 s](VYRE_M20_R1_Film.mp4) · [22 ujęcia PDF](VYRE_M20_R1_Podglad.pdf) · [Instrukcja sterowania](START.txt)
 
-Pracuj w katalogu `dev/source-assets/windows/vehicles`. Skrypt wejściowy sprawdza SHA-256 źródła i wymaga nowej nazwy pliku wynikowego. Operuje na kopii załadowanej do pamięci, oryginał N34 pozostaje bez zmian.
+## Kontynuacja dla Claude Code
+
+Pobierz gałąź i folder z [instrukcji głównej](../README.md). Otwórz terminal w katalogu `dev/source-assets/windows/vehicles` i wykonaj poniższe polecenie.
 
 ```sh
-python restore_vyre.py n34
-blender -b vyre-n34/02_Sterowanie.blend --python-exit-code 9 -P vyre-m20/shell_wip.py -- vyre-m20/M20_WIP01.blend
+python restore_vyre.py m20 --blender blender
 ```
 
-[Skrypt](shell_wip.py) buduje boczne panele, nadkola, progi, wloty, felgi i wstępną bryłę kabiny. Baza mechanizmów oraz klasyczne zegary pochodzą z N34. Nowe kanały Lampy i Pokrywa są na tym etapie rezerwą do podłączenia. [Próbka R4](R4_start.wav) zawiera rozruch i przegazówki. Jest efektem przygotowanym dla M20. Ścieżki w roboczej scenie nadal pochodzą z auta bazowego.
+Jeśli Blender nie znajduje się w PATH, podaj jego pełną ścieżkę zamiast ostatniego słowa. Bez opcji `--blender` skrypt scala sceny i weryfikuje sumy SHA-256. Pliki źródłowe są w repozytorium w częściach .001 i .002. Zachowaj je bez zmian. Utwórz kopię po scaleniu do dalszej edycji.
 
-## Do wykonania
+- [02_Sterowanie.blend](02_Sterowanie.json) jest edytowalną sceną bazową. Link prowadzi do opisu jej obiektów, hierarchii i zakresów sterowania w JSON. W Blenderze zaznacz `VYRE  |  STEROWANIE` i otwórz właściwości niestandardowe. Zaakceptowany styl kabiny to płaska deska, mechaniczne zegary i analogowa skala radia.
+- [01_Pokaz.blend](01_Pokaz.json) zawiera 14 ujęć, 456 klatek przy 24 kl./s oraz dwie spakowane ścieżki. Spacja uruchamia pokaz. Klatka 37 pokazuje przedni schowek, 100 wydech, 111 silnik, 135 zegary, 227 deskę, 249 radio, 280 głośnik, 339 drzwi, 400 tylny bagażnik.
+- [Próbka silnika](R4_start.wav) jest źródłowym efektem rozruchu. W scenie do edycji zastosowano cztery pętle silnika, w pokazie osobny miks. Pięć lokalnych stacji radia to próbki. Głośnik reaguje w filmie na przygotowaną ścieżkę audio.
+- `shell_wip.py` odtwarza tylko historyczny etap nadwozia. Obie sceny R1 zawierają nowszą geometrię. Nie uruchamiaj tego skryptu na gotowym M20.
 
-1. Zaprojektuj klinowy przód z chowanymi reflektorami, wąskimi bursztynowymi kierunkowskazami, dolnymi lampami, czarnym splitterem i dwoma kanałami na masce. Pod maską powinien być schowek z kołem zapasowym.
-2. Dokończ tylną szybę, oba słupki i wysoki spojler. Za fotelami umieść poprzeczny, czterocylindrowy silnik turbo z otwieraną pokrywą. Zachowaj osobny tylny bagażnik.
-3. Podłącz światła, klapy, napęd i dźwięk R4. Sprawdź symetrię, szczeliny, prześwity i widok z fotela kierowcy. Sprawdź sterowanie i dźwięki po ponownym otwarciu obu scen.
-4. Do akceptacji przygotuj ujęcia przodu, tyłu, profilu, dachu oraz wnętrza i krótki film MP4 ze stereofonicznym dźwiękiem. Pokaż rozruch, pracę silnika, parę przy wydechu, klapy, drzwi, zegary, radio, głośnik i wycieraczki. Poczekaj na akceptację przed przejściem do kolejnego auta.
+[Testy i instrukcja ponownego sprawdzenia](../TESTY.md) · [Skrypt Blendera](check_m20.py)
+
+## Elementy do podłączenia w grze
+
+| Parametr | Obiekt w Blenderze | Funkcja |
+| --- | --- | --- |
+| Maska | Pivot_Hood | Przedni schowek z kołem zapasowym |
+| Pokrywa | M20_EngineCover | Komora R4 między kabiną a bagażnikiem |
+| Klapa | Pivot_Hatch | Tylny bagażnik ze skrzydłem |
+| Lampy, Swiatla | M20_Pop_L, M20_Pop_R | Otwarcie ręczne lub automatyczne przy światłach mijania i drogowych |
+| Zaplon, Gaz, Paliwo | Engine_R4, Needle_RPM | Animacja pracy napędu i jej powiązanie ze wskazówką |
+| Para | Vapour_* | Kondensacja przy czterech końcówkach wydechu |
+| Drzwi_L, Drzwi_R | Pivot_Door_L, Pivot_Door_R | Ruch drzwi z bocznymi wlotami |
+| Wycieraczki | Wiper_Driver, Wiper_Passenger | Trzy tryby pracy |
+| Radio, Glosnosc, Pasmo, Strojenie | SpeakerCone_L, SpeakerCone_R oraz kanały Radio1–5 | Lokalne audio i ruch membran |
+
+Jednostki, osie, kolejność części i sumy kontrolne znajdują się w [manifeście](../vyre.json) w sekcji `work_in_progress.m20`. Identyfikatory `Glass_RearN34`, `N34_Seals` i `N34_Headliner` pochodzą z bazy N34. Ich geometria jest dostosowana do M20. Używaj bieżących siatek i zachowaj punkty obrotu oraz przesunięcie podnoszonych lamp.
+
+Blender 4.3.2 na Linuksie służył do weryfikacji. Film wykorzystuje szybki podgląd geometrii studyjnej z własnym cieniowaniem. Do wykonania w Unity 6 pozostają eksport na kopii, LOD, fizyka jazdy, kolizje, kod interakcji, dźwięk przestrzenny i testy na Windows. Zachowaj wygląd oraz układ wnętrza. Nie dołączaj M20 do wydania przed zatwierdzeniem.
+
+![VYRE M20 R1](VYRE_M20_R1.jpg)

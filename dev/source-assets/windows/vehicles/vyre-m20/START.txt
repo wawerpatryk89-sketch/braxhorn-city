@@ -1,0 +1,69 @@
+VYRE M20   /   BRAXHORN CITY     •     R1
+Prezentacja i stanowisko do sprawdzania modelu w Blenderze 4.3.2
+Czerwone coupé 2.0 R4 Turbo z silnikiem za fotelami, podnoszonymi reflektorami i analogowymi zegarami.
+Ujęcie wprost na zegary znajdziesz w klatce 136, a całą deskę w klatce 215.
+
+Podgląd z zewnątrz w klatkach 1 i 456. Komora silnika w klatce 115.
+
+01_Pokaz.blend
+Ustaw kursor nad widokiem 3D i wciśnij spację. Pokaz trwa 19 sekund.
+Znaczniki osi czasu zmieniają kamerę. W razie potrzeby klawisz 0 na bloku numerycznym
+przywraca widok kamery. W trybie Solid szkło pozostaje ukryte, by widać było wnętrze.
+Kolory świateł, odbicia i szkło są dostępne po wyrenderowaniu klatki w Cycles (F12).
+Ścieżka w pokazie zawiera dodatkowy udźwiękowiony rozruch i odgłosy zamków.
+Przy rozruchu widać wydech. Potem kamera pokazuje R4, obrotomierz, radio, głośnik i bagażnik.
+Ujęcia w filmie MP4 wykorzystują szybki podgląd modelu, dlatego materiały i para
+wyglądają inaczej przy renderowaniu w Cycles.
+
+02_Sterowanie.blend
+Obiekt „VYRE  |  STEROWANIE” jest zaznaczony. Otwórz Właściwości obiektu
+(pomarańczowy kwadrat), a na dole Właściwości niestandardowe / Custom Properties.
+Zmień suwaki i włącz odtwarzanie. Do testu silnika ustaw Zaplon na 2, Pokrywa na 1.
+Po zmianie głośności lub stacji można zatrzymać i ponownie uruchomić odtwarzanie.
+Wszystkie dźwięki są w pliku. Zainstalowanie dodatków nie jest potrzebne.
+Para 0–1 reguluje kondensację z czterech końcówek przy włączonym silniku.
+Efekt objętościowy widać po wyrenderowaniu w Cycles.
+Sterowanie jest ręczne. Wartości z fioletowym tłem oblicza Blender.
+
+NAPĘD
+Zaplon 0 / 1 / 2      wyłączony / akcesoria / silnik
+Paliwo 0–1              przy zerze silnik gaśnie
+Gaz 0–1                 pedał, obrotomierz, ruch silnika i dźwięk
+Predkosc –25…240        km/h, steruje szybkościomierzem i obrotem kół na stanowisku
+Skret –1…1             przednie koła i kierownica
+Sprzeglo, Hamulec, Reczny 0–1    pedały, światła stopu i dźwignia ręcznego
+Bieg –1 / 0 / 1–5       wsteczny / neutralny / biegi jazdy do przodu
+Olej, Woda              ciśnienie w barach, temperatura w °C
+
+KAROSERIA
+Blokada 0, Predkosc 0   wymagane do otwierania na postoju
+Maska 0–1              przedni schowek z kołem zapasowym
+Pokrywa 0–1            pokrywa silnika za kabiną
+Klapa 0–1              bagażnik z tyłu, skrzydło na klapie
+Lampy 0–1              położenie reflektorów przy wyłączonych światłach i pozycyjnych
+Swiatla 2 lub 3        automatyczne podniesienie reflektorów
+Wlew 0–1               klapka wlewu
+Drzwi_L, Drzwi_R, Szyba_L, Szyba_R, Lusterko_L, Lusterko_R    od 0 do 1
+Fotel_L, Fotel_R       przesunięcie wzdłużne w metrach, od –0,040 do +0,035
+
+KABINA I OŚWIETLENIE
+Swiatla 0 / 1 / 2 / 3  wyłączone / pozycyjne / mijania / drogowe
+Kierunek –1 / 0 / 1    lewy / wyłączony / prawy
+Awaryjne, Halogeny, Lampka, Klakson, Spryskiwacz, Schowek    0–1
+Wycieraczki 0 / 1 / 2 / 3    spoczynek / przerywany / wolno / szybko
+Cieplo, Nawiew 0–1     suwaki regulacji
+Dmuchawa 0–3            pokrętło i odgłos wentylatora
+
+RADIO
+Zaplon 1 lub 2, Radio 1, Glosnosc 0–1. Dzwiek to głośność całego stanowiska.
+Pasmo 0 = AM. Ustaw Strojenie na 0,120 lub 0,620.
+Pasmo 1 = FM. Ustaw Strojenie na 0,202, 0,504 lub 0,875.
+Między stacjami pojawia się szum. Pięć próbek gra lokalnie w pętli 12 s.
+Źródło audio prezentacji i stacji to efekty oraz muzyka wygenerowane na potrzeby modelu.
+
+ZAKRES
+To model i demonstracja mechanizmów. Parametry dostarcza użytkownik lub animacja.
+Brak symulacji jazdy, rzeczywistej instalacji elektrycznej, ogrzewania i połączenia
+z grą. Licznik przebiegu jest dekoracyjny. Poszczególne siatki na stykach paneli,
+mocowaniach i uszczelkach mogą się przenikać. Przed produkcją w grze konieczne są
+osobne kolizje, optymalizacja, podłączenie sterowania i testy na docelowym PC.

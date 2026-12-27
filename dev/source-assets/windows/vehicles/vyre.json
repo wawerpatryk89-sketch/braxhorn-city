@@ -89,9 +89,49 @@
   },
   "work_in_progress": {
     "m20": {
+      "revision": "R1",
       "directory": "vyre-m20",
       "approved": false,
-      "status": "design and sound test"
+      "integrated_into_unity": false,
+      "status": "awaiting visual approval",
+      "scenes": [
+        {
+          "file": "01_Pokaz.blend",
+          "bytes": 13250696,
+          "sha256": "3aa6accd30c788f61f5283cd16657fb5ab38fe2679aeeccbb592c1f60f17669a",
+          "inventory": "01_Pokaz.json",
+          "parts": [
+            {
+              "file": "01_Pokaz.blend.001",
+              "bytes": 6625348,
+              "sha256": "8fedfe655bdafccf042d41f2373d69b00fd5389b0a4d9cb2f4900763135937b5"
+            },
+            {
+              "file": "01_Pokaz.blend.002",
+              "bytes": 6625348,
+              "sha256": "f14bf205e2ebca722f825d04c9ceead3f94ef0004a4d4a4861b05ea9a58b7755"
+            }
+          ]
+        },
+        {
+          "file": "02_Sterowanie.blend",
+          "bytes": 20354513,
+          "sha256": "dbe06551285f78b72a638ed7f7d5691e739dbe2131e4bf8963c6ca039e80ef98",
+          "inventory": "02_Sterowanie.json",
+          "parts": [
+            {
+              "file": "02_Sterowanie.blend.001",
+              "bytes": 10177257,
+              "sha256": "f507e7072580bedee3885e20f183a8a78e06e9f7ba52923a9f6602d7dfe10854"
+            },
+            {
+              "file": "02_Sterowanie.blend.002",
+              "bytes": 10177256,
+              "sha256": "0cf96197c34616e36ba2d126f4e9e0246807c385cc22e48ed7863f1fdef910b6"
+            }
+          ]
+        }
+      ]
     }
   }
 }

@@ -1,12 +1,12 @@
 # BRAXHORN CITY · VYRE · PC
 
-**Dla Claude Code** — pracuj na gałęzi `pc-vyre-windows` w repozytorium `wawerpatryk89-sketch/braxhorn-city`. Dwa zaakceptowane modele źródłowe są gotowe do pobrania. Następny pojazd to czerwone M20. [Stan M20 i instrukcja kontynuacji](vyre-m20/README.md).
+**Dla Claude Code** — pracuj na gałęzi `pc-vyre-windows` w repozytorium `wawerpatryk89-sketch/braxhorn-city`. Dwa zaakceptowane modele źródłowe są gotowe do pobrania. Czerwone M20 R1 czeka na decyzję właściciela. [Stan M20 i instrukcja kontynuacji](vyre-m20/README.md).
 
 | Model | Stan | Dane dla wykonawcy | Podgląd |
 | --- | --- | --- | --- |
 | [G30 R3](vyre-g30/README.md) | Zaakceptowany, V6, płaska deska i klasyczne zegary | [Sterowanie i siatki](vyre-g30/02_Sterowanie.json) · [Kamery i audio](vyre-g30/01_Pokaz.json) | [Film](vyre-g30/VYRE_G30_R3_Film.mp4) · [PDF](vyre-g30/VYRE_G30_R3_Kokpit_i_auto.pdf) |
 | [N34 R2](vyre-n34/README.md) | Zaakceptowany, fioletowe coupé R6 z poprawionym dachem i słupkami | [Sterowanie i siatki](vyre-n34/02_Sterowanie.json) · [Kamery i audio](vyre-n34/01_Pokaz.json) | [Film](vyre-n34/VYRE_N34_R2_Film.mp4) · [PDF](vyre-n34/VYRE_N34_R2_Podglad.pdf) |
-| [M20](vyre-m20/README.md) | W toku, poza zestawem zaakceptowanym | [Skrypt roboczy](vyre-m20/shell_wip.py) | [Próbka R4](vyre-m20/R4_start.wav) |
+| [M20 R1](vyre-m20/README.md) | Do oceny, R4 Turbo za fotelami i chowane reflektory | [Sterowanie i siatki](vyre-m20/02_Sterowanie.json) · [Kamery i audio](vyre-m20/01_Pokaz.json) | [Film](vyre-m20/VYRE_M20_R1_Film.mp4) · [PDF](vyre-m20/VYRE_M20_R1_Podglad.pdf) |
 
 ## Pobranie bez zmiany bieżącej gałęzi gry
 
@@ -20,12 +20,14 @@ cd dev/source-assets/windows/vehicles
 python restore_vyre.py
 ```
 
+Domyślnie odtwarzane są wyłącznie zaakceptowane modele. Dla projektu M20 wpisz osobno `python restore_vyre.py m20`. Dodaj `--blender blender`, aby sprawdzić dane w obu scenach.
+
 [Manifest](vyre.json) określa nazwy części, kolejność, liczbę bajtów oraz skróty SHA-256. Skrypt scala części binarne i sprawdza każdą z nich oraz całą scenę. Jeśli znajdzie zmieniony plik docelowy, przerywa pracę bez jego nadpisania. Można ograniczyć odtwarzanie do jednego auta poleceniem `python restore_vyre.py n34`. Dla sprawdzenia scen uruchom `python restore_vyre.py --blender blender` z Blenderem 4.3.2 dostępnym w PATH lub podaj ścieżkę do programu.
 
 ## Co otworzyć
 
 - `01_Pokaz.blend` zawiera animację studyjną. Odtwarzanie spacją w widoku 3D. Film trwa 19 sekund przy 24 klatkach na sekundę. Oryginalny MP4 powstał z szybkiego podglądu geometrii. Obraz w Cycles i wygląd pary mogą się różnić.
-- `02_Sterowanie.blend` służy do dalszej edycji. Zaznacz obiekt `VYRE  |  STEROWANIE` i zmieniaj właściwości niestandardowe. Każde auto ma 41 parametrów wejściowych, 17 osadzonych ścieżek i instrukcję w pliku START.txt.
+- `02_Sterowanie.blend` służy do dalszej edycji. Zaznacz obiekt `VYRE  |  STEROWANIE` i zmieniaj właściwości niestandardowe. G30 i N34 mają po 41 parametrów wejściowych, a M20 ma 43. W każdej scenie sterowania jest 17 osadzonych ścieżek. Obok sceny znajdziesz instrukcję START.txt.
 - Pliki JSON powstały z odczytu scen w Blenderze. Pokazują limity, typy i wartości początkowe parametrów, nadrzędne obiekty, liczbę trójkątów siatek, ścieżki audio i początki ujęć. Pomijają geometrię efektu pary i studia. [Kontrola](TESTY.md) opisuje zakres weryfikacji.
 
 ## Dalsza praca w Unity 6 na Windows
