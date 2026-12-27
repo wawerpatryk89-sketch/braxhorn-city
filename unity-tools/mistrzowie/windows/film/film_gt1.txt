@@ -1,0 +1,18 @@
+# próba czterech stron: Slon
+czas 2.8
+przed 1
+gracz 200 10 -6700
+rzecz T klasa=Slon uspij=0
+obraz eksp=.2 kontrast=10 nasycenie=10 winieta=.2 bloom=.4
+kam t=0.00 p=3.25,1.14,8.93 c=0,1.9,0 przyp=T fov=48 sprezyna=0
+kam t=0.40 p=3.25,1.14,8.93 c=0,1.9,0 przyp=T fov=48 sprezyna=0
+kam t=0.79 p=3.25,1.14,8.93 c=0,1.9,0 przyp=T fov=48
+kam t=0.80 p=8.93,1.14,3.25 c=0,1.9,0 przyp=T fov=48 sprezyna=0
+kam t=1.20 p=8.93,1.14,3.25 c=0,1.9,0 przyp=T fov=48 sprezyna=0
+kam t=1.59 p=8.93,1.14,3.25 c=0,1.9,0 przyp=T fov=48
+kam t=1.60 p=-8.93,1.14,3.25 c=0,1.9,0 przyp=T fov=48 sprezyna=0
+kam t=2.00 p=-8.93,1.14,3.25 c=0,1.9,0 przyp=T fov=48 sprezyna=0
+kam t=2.39 p=-8.93,1.14,3.25 c=0,1.9,0 przyp=T fov=48
+kam t=2.40 p=-3.25,1.14,8.93 c=0,1.9,0 przyp=T fov=48 sprezyna=0
+kam t=2.80 p=-3.25,1.14,8.93 c=0,1.9,0 przyp=T fov=48 sprezyna=0
+kam t=3.19 p=-3.25,1.14,8.93 c=0,1.9,0 przyp=T fov=48

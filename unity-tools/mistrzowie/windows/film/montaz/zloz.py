@@ -9,7 +9,7 @@ for l in open(L):
 lista=['start.mp4']; kl=round(T0*FPS); t=T0; ruch=[]
 for i,(n,j,od,p) in enumerate(un):
     t2=t+j*U; k2=round(t2*FPS); ile=k2-round(t*FPS); src=K+f'film_{n}_4k.mp4'; obr=True
-    if not os.path.exists(src): src=K+f'film_{n}.mp4'; obr=False
+    if not os.path.exists(src): src=f'/home/claude/film/ok/film_{n}.mp4'; obr=False
     if not os.path.exists(src): print('BRAK',n); src=None
     cel=KAT+f'{i:02d}_{n}.mp4'; v=float(p.get('v',1)); eks=float(p.get('eks',0)); ko=float(p.get('ko',1.05)); na=float(p.get('na',1.06)); zoom=float(p.get('zoom',1)); sig=f'{src} {od} {ile} {p} {W}x{H} {os.path.getmtime(src) if src else 0}'
     if os.path.exists(cel) and os.path.exists(cel+'.sig') and open(cel+'.sig').read()==sig: pass

@@ -1,7 +1,10 @@
-# wyspa: słonie na plaży (osobna scena wyspy, stado rusza na polecenie „zwyspa safari:idz:Slon”)
-czas 3
-przed .8
+# wyspa: słonie na sawannie
+czas 2.6
+przed 1
+pogoda 0
+gracz 196 12 -6690
 rzecz T klasa=Slon uspij=0
-obraz eksp=.1 kontrast=10 nasycenie=10 winieta=.2 bloom=.4
-kam t=0 p=-4.2,1.2,9.5 c=0,1.9,0 przyp=T fov=50 drganie=.8
-kam t=3 p=-2.6,1.5,7.6 c=0,1.9,0 przyp=T fov=48
+obraz eksp=.35 kontrast=12 nasycenie=12 winieta=.22 bloom=.4
+swiatlo przyp=T p=-3,3.4,7 c=0,1.8,0 e=1.6 d=7 kat=70 zasieg=20 kolor=ffe8c8
+kam t=0 p=-3.75,1.1,9.27 c=0,2.0,0 przyp=T fov=48 drganie=.8
+kam t=2.6 p=-2.09,1.3,7.31 c=0,2.0,0 przyp=T fov=48

@@ -1,5 +1,6 @@
 # 17. przelot obok kamery
 czas 2.2
+probki 24
 przed .5
 wstaw miasto
 bezruchu 1

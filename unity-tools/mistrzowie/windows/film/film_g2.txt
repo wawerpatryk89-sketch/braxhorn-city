@@ -1,8 +1,11 @@
 # wyspa: tygrys w dżungli
-czas 3
-przed .5
+czas 2.6
+przed 1
+pogoda 0
+gracz 675 30 -6700
 rzecz T klasa=Tygrys uspij=0
-obraz eksp=.7 kontrast=10 nasycenie=10 winieta=.24 bloom=.4
-swiatlo przyp=T p=1.8,2.2,3.4 c=0,.6,0 e=1.4 d=4 kat=70 zasieg=12 kolor=ffe8c0
-kam t=0 p=1.5,.8,4.2 c=0,.68,0 przyp=T fov=42 drganie=.9
-kam t=3 p=.7,.75,3.2 c=0,.7,0 przyp=T fov=42
+obraz eksp=1.0 kontrast=12 nasycenie=12 winieta=.22 bloom=.4
+swiatlo przyp=T p=-1.6,2.2,3.6 c=0,.6,0 e=2.2 d=4 kat=80 zasieg=14 kolor=ffe8c0
+swiatlo przyp=T p=2.4,2.6,-2.2 c=0,.7,0 e=1.6 d=4 kat=80 zasieg=14 kolor=cfe8a0
+kam t=0 p=-1.50,0.6,4.13 c=0,.72,0 przyp=T fov=42 drganie=.9
+kam t=2.6 p=-0.77,0.62,3.10 c=0,.74,0 przyp=T fov=42

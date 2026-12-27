@@ -6,5 +6,5 @@ blyski 0
 aktor B brax p=0,0,.4 yaw=180 klip=StoiTwardo patrz=kamera
 swiatlo p=-1.4,2.1,-1.0 na=B:oczy e=.8 d=1.8 kat=40 zasieg=5 kolor=ffe6c8
 swiatlo p=1.5,2.3,1.6 na=B:oczy e=1.6 d=2 kat=40 zasieg=5 kolor=8dff5a
-kam t=0 p=.28,1.78,-1.35 na=B:oczy fov=17 ost=B:oczy drganie=.25 przeslona=2.0
-kam t=2.4 p=.12,1.76,-1.15 na=B:oczy fov=13 ost=B:oczy
+kam t=0 p=.34,1.66,-1.75 na=B:oczy c=0,-.05,0 fov=22 ost=B:oczy drganie=.25 przeslona=1.6
+kam t=2.4 p=.16,1.66,-1.55 na=B:oczy c=0,-.04,0 fov=17 ost=B:oczy
