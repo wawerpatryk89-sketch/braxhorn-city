@@ -112,6 +112,13 @@ public abstract class Zwierze : MonoBehaviour
         }
         if (skokT >= 0f) { Lot(dt); if (mozg != null) mozg.Mysl(dt); return; } if (NaAucie) return; Zachowanie(dt);
     }
+    /// poza zasiegiem drapieznika (malpa wysoko na pniu): nie wybiera sie go na zdobycz, a poscig za nim sie konczy
+    public virtual bool Niedostepne { get { return false; } }
+    /// samo prowadzi swoj ruch (malpa na pniu albo w drodze na pien): stado go nie rozsuwa i nie „ratuje” z drzewa
+    public virtual bool SamoSteruje { get { return false; } }
+    protected bool MaKlip(string s) { return stare ? stare[s] != null : nr.ContainsKey(s); }
+    /// predkosc odtwarzania biezacego klipu (wspinanie: krok musi sie zgadzac z droga po pniu)
+    protected void Tempo(float ile) { if (stare) { if (stare[stan] != null) stare[stan].speed = ile; } else if (teraz >= 0) odtwarzane[teraz].SetSpeed(ile); }
     /// zwierze jedzie na masce auta: pozycje ustawia SkokNaMaske
     [NonSerialized] public bool NaAucie;
     protected abstract void Zachowanie(float dt);
@@ -141,7 +148,7 @@ public abstract class Zwierze : MonoBehaviour
         return w;
     }
     /// czy zwierze stoi w pniu albo w skale
-    public bool Uwiezlo { get { if (!zBryla) return false; var f = transform.forward; for (int k = 0; k < 3; k++) { var p = transform.position + f * (k == 0 ? Przod - Szer : k == 1 ? 0f : -(Tyl - Szer)); int n = Physics.OverlapSphereNonAlloc(p + Vector3.up * (Szer + .5f * skala), Szer * .55f, blisko_, podloze, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!blisko_[i].attachedRigidbody && !(blisko_[i] is CharacterController) && !blisko_[i].transform.IsChildOf(transform)) return true; } return false; } }
+    public bool Uwiezlo { get { if (!zBryla || SamoSteruje) return false; var f = transform.forward; for (int k = 0; k < 3; k++) { var p = transform.position + f * (k == 0 ? Przod - Szer : k == 1 ? 0f : -(Tyl - Szer)); int n = Physics.OverlapSphereNonAlloc(p + Vector3.up * (Szer + .5f * skala), Szer * .55f, blisko_, podloze, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!blisko_[i].attachedRigidbody && !(blisko_[i] is CharacterController) && !blisko_[i].transform.IsChildOf(transform)) return true; } return false; } }
     /// czy cale cialo zmiesci sie w tym miejscu: zadnego drzewa, skaly ani innego zwierzecia, takze takiego, ktore dopiero tam idzie
     public bool Wolno(Vector3 p)
     {

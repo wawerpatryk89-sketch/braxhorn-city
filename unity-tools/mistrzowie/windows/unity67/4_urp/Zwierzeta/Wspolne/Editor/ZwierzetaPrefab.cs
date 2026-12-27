@@ -16,6 +16,7 @@ public class ZwierzetaPrefab : AssetPostprocessor
     static void OnPostprocessAllAssets(string[] imported, string[] deleted, string[] moved, string[] movedFrom)
     {
         if (imported.Any(p => p.StartsWith(Dir) && p.EndsWith(".glb") && !File.Exists(Path.ChangeExtension(p, ".prefab")) && Typ(p) != null)) EditorApplication.delayCall += () => Zbuduj(false);
+        if (imported.Any(p => p.StartsWith(Dir) && p.EndsWith(".glb") && Typ(p) == null && Path.GetFileNameWithoutExtension(p).Contains("_"))) EditorApplication.delayCall += () => Debug.Log("BRAX_KLIPY " + Doklej());
     }
     // Ustawienia map ustawiane wprost, a nie w OnPreprocessTexture: sama obecność takiej metody w projekcie każe Unity wczytać od nowa WSZYSTKIE tekstury miasta.
     static void Mapy(string folder)
@@ -36,6 +37,27 @@ public class ZwierzetaPrefab : AssetPostprocessor
     static Type Typ(string glb) { string n = Path.GetFileNameWithoutExtension(glb); return TypeCache.GetTypesDerivedFrom<Zwierze>().FirstOrDefault(x => x.Name == n && !x.IsAbstract); }
 
     [MenuItem("Zwierzeta/Zbuduj prefaby")] public static void Wszystkie() { Zbuduj(true); }
+
+    // DODATKOWE KLIPY (27.12.2026): plik <Zwierze>_<cokolwiek>.glb w folderze zwierzęcia ma sam szkielet i nowe animacje (np. Malpa_Drzewo.glb: Wspina, Schodzi, Na_pniu).
+    // Ich klipy są dopisywane do gotowego prefabu; modelu, materiałów i dźwięków to nie rusza.
+    [MenuItem("Zwierzeta/Dopisz dodatkowe klipy")] public static void DoklejMenu() { Debug.Log("BRAX_KLIPY " + Doklej()); }
+    public static string Doklej()
+    {
+        var w = new List<string>();
+        foreach (var glb in Directory.GetFiles(Dir, "*_*.glb", SearchOption.AllDirectories).Select(x => x.Replace('\\', '/')))
+        {
+            string n = Path.GetFileNameWithoutExtension(glb), kto = n.Substring(0, n.IndexOf('_')), prefab = Path.GetDirectoryName(glb).Replace('\\', '/') + "/" + kto + ".prefab"; if (Typ(glb) != null || !File.Exists(prefab)) continue;
+            var nowe = AssetDatabase.LoadAllAssetsAtPath(glb).OfType<AnimationClip>().Where(c => !c.name.StartsWith("__preview")).ToArray(); if (nowe.Length == 0) { w.Add(n + ": brak klipów w pliku"); continue; }
+            var go = PrefabUtility.LoadPrefabContents(prefab); try
+            {
+                var z = go.GetComponent<Zwierze>(); if (!z) { w.Add(n + ": prefab bez Zwierze"); continue; } var l = (z.klipy ?? new AnimationClip[0]).Where(c => c && !nowe.Any(x => x.name == c.name)).ToList(); int bylo = l.Count; l.AddRange(nowe);
+                if (z.klipy != null && z.klipy.Length == l.Count && z.klipy.SequenceEqual(l)) { w.Add(n + ": bez zmian (" + l.Count + ")"); continue; }
+                z.klipy = l.ToArray(); PrefabUtility.SaveAsPrefabAsset(go, prefab); w.Add(kto + ": " + bylo + " + " + nowe.Length + " klipów [" + string.Join(", ", nowe.Select(c => c.name + " " + c.length.ToString("F2") + " s" + (c.isLooping ? "" : " bez pętli"))) + "]");
+            }
+            finally { PrefabUtility.UnloadPrefabContents(go); }
+        }
+        AssetDatabase.SaveAssets(); return w.Count == 0 ? "nie ma dodatkowych plików" : string.Join(" | ", w);
+    }
 
     static void Zbuduj(bool odNowa)
     {

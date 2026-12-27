@@ -102,7 +102,7 @@ public sealed class Stado : MonoBehaviour
         foreach (var b in kto) if (b && b.mozg_Zyje && b.mozg != null && b.Stan != "Chodzi" && b.Stan != "Biegnie" && b.Uwiezlo) { for (int q = 0; q < 14; q++) { var k = Random.insideUnitCircle.normalized * (b.Przod * 1.2f + Random.Range(1f, 4f) * skala); Vector3 w; if (!b.Grunt(b.transform.position + new Vector3(k.x, 0f, k.y), out w)) continue; b.RozkazIdz(w, false); b.Dom(w); break; } return; }
  for (int i = 0; i < kto.Count; i++) for (int k = i + 1; k < kto.Count; k++)
         {
-            Zwierze a = kto[i], b = kto[k]; if (!a || !b || !a.mozg_Zyje || !b.mozg_Zyje || b.mozg == null || b.Stan == "Chodzi" || b.Stan == "Biegnie" || (a.transform.position - b.transform.position).sqrMagnitude > 100f * skala || Zwierze.MiedzyCialami(a, b) > .05f) continue;
+            Zwierze a = kto[i], b = kto[k]; if (!a || !b || !a.mozg_Zyje || !b.mozg_Zyje || b.mozg == null || a.SamoSteruje || b.SamoSteruje || b.Stan == "Chodzi" || b.Stan == "Biegnie" || (a.transform.position - b.transform.position).sqrMagnitude > 100f * skala || Zwierze.MiedzyCialami(a, b) > .05f) continue;
             var od = b.transform.position - a.transform.position; od.y = 0f; od = od.sqrMagnitude < .01f ? b.transform.right : od.normalized; for (int q = 0; q < 12; q++) { Vector3 w; if (!b.Grunt(b.transform.position + Quaternion.Euler(0f, Random.Range(-70f, 70f) * (1f + q * .1f), 0f) * od * (b.Przod + a.Przod + Random.Range(1f, 3f) * skala), out w)) continue; b.RozkazIdz(w, false); b.Dom(w); break; } return;
         }
     }

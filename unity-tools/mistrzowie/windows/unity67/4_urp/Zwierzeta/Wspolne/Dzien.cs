@@ -11,7 +11,7 @@ public abstract class Dzien
     // gdy człowiek patrzy (kamera bliżej niż ok. 100–170 m), zwierzę wybiera sceny z ruchem trzy razy chętniej, leżenie i sen prawie wcale, przerwy między scenami są krótkie,
     // a zaczęte leżenie kończy po kilku sekundach. Daleko od człowieka żyje po swojemu. Nocą gatunki dzienne dalej śpią.
     static int wKl = -1; static Vector3 wKam; bool pasywna; float koniecPas;
-    static readonly string[] Ruch = { "zabaw", "berk", "gonit", "galop", "polowan", "sprint", "zapasy", "sparing", "proba sil", "walka", "klotni", "podchod", "czajka", "bryk", "szarz", "przepych", "wypedz", "przeciag", "tropien", "lot", "skok", "ryk", "trabien", "kapiel", "prysznic", "zabran", "wolani", "nawolyw", "tygrysa", "powitan", "ogier" };
+    static readonly string[] Ruch = { "zabaw", "berk", "gonit", "galop", "polowan", "sprint", "zapasy", "sparing", "proba sil", "walka", "klotni", "podchod", "czajka", "bryk", "szarz", "przepych", "wypedz", "przeciag", "tropien", "lot", "skok", "ryk", "trabien", "kapiel", "prysznic", "zabran", "wolani", "nawolyw", "tygrysa", "powitan", "ogier", "wspin" };
     static readonly string[] Bezruch = { "legowisk", "drzemk", "sen", "odpoczyn", "cien", "lezen", "przezuw", "wygrzew", "mycie", "wpatrz", "nasluch", "czuwan", "warta", "patrzy", "pod matka", "przy matce", "przy doroslym" };
     static bool Ma(string n, string[] l) { foreach (var x in l) if (n.Contains(x)) return true; return false; }
     /// <summary>0 = nikt nie patrzy, 1 = człowiek jest blisko</summary>
@@ -24,7 +24,7 @@ public abstract class Dzien
     protected abstract IEnumerable<Sc> Sceny(float h);
     /// <summary>gatunek zyje stadem: stado nadal wedruje i chodzi do wody, a sceny dzieja sie w przerwach</summary>
     public virtual bool WStadzie { get { return false; } }
-    public string Opis { get { return (scena == "" ? "mysli" : scena) + " (odwaga " + odwazny.ToString("F1") + ", lenistwo " + leniwy.ToString("F1") + ", wesolosc " + wesoly.ToString("F1") + ")"; } }
+    public string Opis { get { return (scena == "" ? "mysli" : scena) + " (odwaga " + odwazny.ToString("F1") + ", lenistwo " + leniwy.ToString("F1") + ", wesolosc " + wesoly.ToString("F1") + ")" + (z is Malpa mp && mp.Drzewo_ != Malpa.Dr.Nie ? ", drzewo: " + mp.Drzewo_ + " " + mp.Wysoko.ToString("F1") + " m" : ""); } }
     public void Przerwij() { if (stos.Count == 0 && gospodarz == null) return; stos.Clear(); czeka = null; scena = ""; if (z.postawa) z.postawa.Zeruj(); if (gosc != null) { var g = gosc; gosc = null; g.gospodarz = null; g.Przerwij(); } if (gospodarz != null) { var g = gospodarz; gospodarz = null; g.gosc = null; g.Przerwij(); } }
     public void Zacznij(string n, IEnumerator e) { Przerwij(); scena = n; kiedy[n] = Time.time; stos.Push(e); czeka = null; }
     public void Krok()

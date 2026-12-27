@@ -8,8 +8,9 @@ public sealed class MalpaDzien : DzienStadny
     public MalpaDzien(Zwierze k, Charakter c) : base(k, c) { }
     protected override IEnumerable<Sc> Sceny(float h)
     {
-        bool noc = h > 20f || h < 5.5f, upal = h > 11.5f && h < 15f; bool straz = z.stado && z.stado.Czuwa(z); float gr = Natura.GraczPieszo ? Pl(P, Natura.Gracz) : 1e9f;
+        bool noc = h > 20f || h < 5.5f, upal = h > 11.5f && h < 15f; bool straz = z.stado && z.stado.Czuwa(z); var ma = z as Malpa; float gr = Natura.GraczPieszo ? Pl(P, Natura.Gracz) : 1e9f;
         if (noc) { yield return new Sc("sen", 5f, 10f, () => Przytul(L(60f, 140f))); yield return new Sc("warta", straz ? 2f : .2f, 60f, () => Warta(L(12f, 24f))); yield break; }
+        yield return new Sc("wspinaczka na drzewo", ma != null && ma.MaDrzewa ? 3.4f * (.6f + wesoly) : 0f, 40f, NaDrzewo);
         yield return new Sc("szukanie owocow", 4f, 6f, Owoce);
         yield return new Sc("warta na dwoch nogach", straz ? 4f : .7f, 50f, () => Warta(L(12f, 26f)));
         yield return new Sc("iskanie", 1.8f * (.5f + wesoly), 90f, Iskanie);
@@ -21,6 +22,8 @@ public sealed class MalpaDzien : DzienStadny
         yield return new Sc("pod drzewem", 1f, 100f, PodDrzewem);
         yield return new Sc("klotnia", .5f + .6f * odwazny, 140f, Klotnia);
     }
+    // wchodzi na pien, wisi i rozglada sie, przenosi sie wyzej albo nizej, schodzi. Reszte robi Malpa.cs; tu scena tylko czeka, az malpa wroci na ziemie.
+    IEnumerator NaDrzewo() { var ma = z as Malpa; if (ma == null || !ma.NaDrzewo(null, 22f)) { yield return Owoce(); yield break; } yield return (System.Func<bool>)(() => ma.Drzewo_ == Malpa.Dr.Nie); }
     IEnumerator Owoce()
     {
         int n = Random.Range(2, 5); for (int i = 0; i < n; i++) { Vector3 q; if (!Obok(1.5f, 5f, out q)) break; yield return Idz(q, 1f, Los(.2f)); if (Los(.35f)) { yield return Rob("Rozglada_sie", L(3f, 5f), .25f); continue; } yield return Rob("Je", 7f * Random.Range(1, 3), .45f); m.Zjadl(.08f); if (Los(.3f)) Glos("Szczebiot", .5f); }

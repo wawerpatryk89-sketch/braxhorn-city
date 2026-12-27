@@ -40,7 +40,7 @@ public sealed class Charakter
     public bool Wolny { get { return Zyje && !Komenda && (co == Zamiar.Spokoj || co == Zamiar.Idzie || co == Zamiar.Cien || co == Zamiar.Spi); } }
     public Zwierze CosBlisko(float r) { Zwierze b = null; float bd = r * r; foreach (var o in Zwierze.Wszystkie) { if (o == z || o.stado == z.stado || !o.mozg_Zyje) continue; float d = (o.transform.position - z.transform.position).sqrMagnitude; if (d < bd) { bd = d; b = o; } } return b; }
     /// <summary>zwierzyna, na ktora poluje: najchetniej mloda, na uboczu i slabsza</summary>
-    public Zwierze Zwierzyna(float r) { Zwierze naj = null; float oc = 1e9f; foreach (var o in Zwierze.Wszystkie) { if (!o.mozg_Zyje || o.mozg == null || !g.Zje(o.Gatunek_)) continue; float d = Plasko(o.transform.position, z.transform.position); if (d > r) continue; float w = d * (o.mozg.mlode ? .6f : 1f) * (o.stado && o.stado.Ilu(9f * S, o.transform.position) < 3 ? .75f : 1f) * Random.Range(.8f, 1.2f); if (w < oc) { oc = w; naj = o; } } return naj; }
+    public Zwierze Zwierzyna(float r) { Zwierze naj = null; float oc = 1e9f; foreach (var o in Zwierze.Wszystkie) { if (!o.mozg_Zyje || o.mozg == null || o.Niedostepne || !g.Zje(o.Gatunek_)) continue; float d = Plasko(o.transform.position, z.transform.position); if (d > r) continue; float w = d * (o.mozg.mlode ? .6f : 1f) * (o.stado && o.stado.Ilu(9f * S, o.transform.position) < 3 ? .75f : 1f) * Random.Range(.8f, 1.2f); if (w < oc) { oc = w; naj = o; } } return naj; }
     /// <summary>do sprawdzania: czym skonczylo sie ostatnie polowanie</summary>
     public string koniecLowow = "";
     public void Zapoluj(Zwierze o) { if (!Zyje || !o || !o.mozg_Zyje) return; koniecLowow = ""; dzien?.Przerwij(); ofiara = o; naGracza = false; wolnyDo = 0f; sily = 1f; Ustaw(Zamiar.Skrada); }
@@ -170,7 +170,7 @@ public sealed class Charakter
         if (co == Zamiar.Okraza) return Okraza(gd);
         if (co == Zamiar.Skrada)
         {
-            float d = naGracza ? gd : ofiara && ofiara.mozg_Zyje ? Vector3.Distance(z.transform.position, ofiara.transform.position) : 1e9f; if (d > g.wzrok * 1.5f * S || Trwa > 70f) { koniecLowow = "skradanie: " + (Trwa > 70f ? "za dlugo" : "za daleko, " + d.ToString("F0") + " j."); ofiara = null; naGracza = false; Ustaw(Zamiar.Spokoj); wolnyDo = Time.time + 12f; return false; }
+            float d = naGracza ? gd : ofiara && ofiara.mozg_Zyje && !ofiara.Niedostepne ? Vector3.Distance(z.transform.position, ofiara.transform.position) : 1e9f; if (d > g.wzrok * 1.5f * S || Trwa > 70f) { koniecLowow = "skradanie: " + (Trwa > 70f ? "za dlugo" : ofiara && ofiara.Niedostepne ? "ofiara weszla na drzewo" : "za daleko, " + d.ToString("F0") + " j."); ofiara = null; naGracza = false; Ustaw(Zamiar.Spokoj); wolnyDo = Time.time + 12f; return false; }
             bool widzi = naGracza ? Natura.GraczPatrzy(z.transform.position) : ofiara.mozg != null && ofiara.mozg.co == Zamiar.Ucieka; float skok = (naGracza ? 13f : 15f) * S;
             if (z.postawa && !naGracza) { z.postawa.Przysiad = d < 34f * S ? 1f : .45f; z.postawa.PatrzNa = ofiara.transform.position + Vector3.up * .9f * S; z.postawa.Patrz = 1f; if (d > skok && Vector3.Angle(ofiara.transform.forward, z.transform.position - ofiara.transform.position) < 42f && (ofiara.Stan == "Rozglada_sie" || ofiara.Stan == "Stoi") && Time.time > zastyglPo) { z.Rozkaz("Stoi", 3f, .3f); zastyglPo = Time.time + Random.Range(1.4f, 3.2f) + 2.5f; nast = Random.Range(1.2f, 2.8f); return true; } }
             // na patrzacego czlowieka tygrys nie rusza: przypada do ziemi, idzie bokiem i czeka, az sie odwroci
@@ -181,7 +181,7 @@ public sealed class Charakter
         // szuka: gracz na jego terenie albo najblizsza ofiara, najchetniej mloda i na uboczu
         if (dzien != null) return false;      // na kogo i kiedy poluje, decyduje dzien
         float gracz = g.nazwa == "Hiena" ? glod > .5f && z.stado && z.stado.Ilu(20f, z.transform.position) >= 3 ? g.wzrok * .7f : 0f : glod > .35f ? g.wzrok * .8f : 15f; if (gd < gracz * S && !Natura.GraczWWodzie) { naGracza = true; ofiara = null; Ustaw(Zamiar.Skrada); z.GlosZ("Pomruk", .7f); return true; }
-        if (glod < .5f) return false; Zwierze naj = null; float oc = 1e9f; foreach (var o in Zwierze.Wszystkie) { if (!o.mozg_Zyje || o.mozg == null || !g.Zje(o.Gatunek_)) continue; float d = Vector3.Distance(o.transform.position, z.transform.position); if (d > g.wzrok * S) continue; float w = d * (o.mozg.mlode ? .55f : 1f); if (w < oc) { oc = w; naj = o; } } if (!naj) return false; ofiara = naj; naGracza = false; Ustaw(Zamiar.Skrada); return true;
+        if (glod < .5f) return false; Zwierze naj = null; float oc = 1e9f; foreach (var o in Zwierze.Wszystkie) { if (!o.mozg_Zyje || o.mozg == null || o.Niedostepne || !g.Zje(o.Gatunek_)) continue; float d = Vector3.Distance(o.transform.position, z.transform.position); if (d > g.wzrok * S) continue; float w = d * (o.mozg.mlode ? .55f : 1f); if (w < oc) { oc = w; naj = o; } } if (!naj) return false; ofiara = naj; naGracza = false; Ustaw(Zamiar.Skrada); return true;
     }
     /// <summary>stado prowadzi jedno, reszta dolacza do tego samego celu</summary>
     public void Dolacz(Charakter wodz) { if (!Zyje || !g.drapieznik || co == Zamiar.Zer || co == Zamiar.Ucieka) return; naGracza = wodz.naGracza; ofiara = wodz.ofiara; Ustaw(Zamiar.Okraza); doNastepnego = Time.time + Random.Range(1.2f, 4f); }
@@ -196,7 +196,7 @@ public sealed class Charakter
     float zastyglPo; void Rzuc() { trafil = false; if (z.postawa) { z.postawa.Zeruj(); } Ustaw(Zamiar.Goni); z.GlosZ(g.nazwa == "Hiena" ? "Warczenie" : "Ryk", .9f); z.RozkazIdz(CelPoz(), true, 1f); if (!naGracza && ofiara && ofiara.mozg != null) { ofiara.mozg.Ustaw(Zamiar.Ucieka); ofiara.Uciekaj(z.transform.position); ofiara.stado?.Alarm(ofiara, z.transform.position, false, null); } }
     void Goni(float dt)
     {
-        var c = CelPoz(); var p = z.transform.position; float d = Plasko(p, c); sily -= dt / g.sprint; bool koniec = naGracza ? !Natura.GraczPieszo || Natura.GraczWWodzie : !ofiara || !ofiara.mozg_Zyje; if (koniec || sily <= 0f || d > g.wzrok * 1.6f * S) { koniecLowow = "poscig: " + (koniec ? "ofiara znikla" : sily <= 0f ? "bez sil, zostalo " + d.ToString("F0") + " j." : "za daleko"); bool byl = naGracza; naGracza = false; ofiara = null; wolnyDo = Time.time + (byl ? 25f : 15f); Ustaw(Zamiar.Odpoczywa); z.Rozkaz("Rozglada_sie", 10f, .6f); return; }
+        var c = CelPoz(); var p = z.transform.position; float d = Plasko(p, c); sily -= dt / g.sprint; bool koniec = naGracza ? !Natura.GraczPieszo || Natura.GraczWWodzie : !ofiara || !ofiara.mozg_Zyje || ofiara.Niedostepne; if (koniec || sily <= 0f || d > g.wzrok * 1.6f * S) { koniecLowow = "poscig: " + (koniec ? (ofiara && ofiara.Niedostepne ? "ofiara uciekla na drzewo" : "ofiara znikla") : sily <= 0f ? "bez sil, zostalo " + d.ToString("F0") + " j." : "za daleko"); bool byl = naGracza; naGracza = false; ofiara = null; wolnyDo = Time.time + (byl ? 25f : 15f); Ustaw(Zamiar.Odpoczywa); z.Rozkaz("Rozglada_sie", 10f, .6f); return; }
         if (z.Stan != "Biegnie") z.RozkazIdz(c, true, 1f); z.CelTeraz(c + (naGracza ? Natura.GraczPredkosc : ofiara.transform.forward * 4f) * Mathf.Clamp(d / (9f * S), 0f, .5f)); float zas = g.zasiegUgryzienia * S; if (d > zas * 2.6f || Vector3.Angle(z.transform.forward, c - p) > 40f && d > zas) return;
         Ustaw(Zamiar.Skok); skokOd = p; var k = c - p; k.y = 0f; skokDo = c - k.normalized * (g.masa > 150f ? .85f : .55f) * S; trafil = false;
     }
@@ -219,7 +219,7 @@ public sealed class Charakter
         if (co == Zamiar.Zer) { if (z.Stan != "Je") z.Rozkaz("Je", 45f, .4f); if (Trwa > 45f) { glod = 0f; Ustaw(Zamiar.Odpoczywa); z.Rozkaz("Spi", dzien != null ? Mathf.Lerp(90f, 16f, dzien.Zywo) : 90f, 1.2f); } return true; } if (co == Zamiar.Odpoczywa) { if (gd < 3f * S) { Reakcja(); return true; } if (!z.Skonczone) return true; Ustaw(Zamiar.Wraca); }
         if (co == Zamiar.Wraca || co == Zamiar.Okraza) { if (co == Zamiar.Okraza && gd < 5f * S && Time.time > doNastepnego) { doNastepnego = Time.time + 2.2f; Rzuc(); return true; } if (Plasko(z.transform.position, z.DomP) > 2.2f * S) { if (z.Stan != "Chodzi") z.RozkazIdz(z.DomP, false); return true; } Ustaw(Zamiar.Czatuje); z.Rozkaz(Lezy, 1e6f, .9f); return true; }
         if (co != Zamiar.Czatuje && co != Zamiar.Ostrzega) { Ustaw(Zamiar.Czatuje); z.Rozkaz(Lezy, 1e6f, .9f); } if (Time.time < wolnyDo) return true; float zas = (g.nazwa == "Krokodyl" ? 5.2f : 1.7f) * S; if (gd < zas) { naGracza = true; ofiara = null; sily = 1f; if (g.nazwa != "Krokodyl" && co != Zamiar.Ostrzega && gd > 1.1f * S) { Reakcja(); return true; } if (co == Zamiar.Ostrzega && Trwa < 1.6f && gd > 1f * S) return true; Rzuc(); return true; }
-        if (co == Zamiar.Ostrzega && Trwa > 3f) { Ustaw(Zamiar.Czatuje); z.Rozkaz(Lezy, 1e6f, .7f); } if (glod > .3f) foreach (var o in Zwierze.Wszystkie) if (o.mozg_Zyje && o.mozg != null && g.Zje(o.Gatunek_) && Vector3.Distance(o.transform.position, z.transform.position) < zas) { naGracza = false; ofiara = o; sily = 1f; Rzuc(); return true; } if (dzien != null && co == Zamiar.Czatuje) dzien.Krok(); return true;
+        if (co == Zamiar.Ostrzega && Trwa > 3f) { Ustaw(Zamiar.Czatuje); z.Rozkaz(Lezy, 1e6f, .7f); } if (glod > .3f) foreach (var o in Zwierze.Wszystkie) if (o.mozg_Zyje && o.mozg != null && !o.Niedostepne && g.Zje(o.Gatunek_) && Vector3.Distance(o.transform.position, z.transform.position) < zas) { naGracza = false; ofiara = o; sily = 1f; Rzuc(); return true; } if (dzien != null && co == Zamiar.Czatuje) dzien.Krok(); return true;
     }
     string Lezy { get { return g.nazwa == "Krokodyl" ? "Spi" : "Stoi"; } }      // krokodyl lezy na brzuchu jak kloda
     void Reakcja() { naGracza = true; Ustaw(Zamiar.Ostrzega); z.Rozkaz("Reaguje", 3.4f, .12f); }
@@ -269,13 +269,25 @@ public static class Natura
     /// <summary>kamera safari: zwierzeta zyja tak, jakby czlowieka nie bylo</summary>
     public static bool Ukryty;
     // pnie drzew z terenu, w kratkach 16 j.: do ocierania sie, drapania i omijania
-    static Dictionary<Vector2Int, List<Vector4>> pnie; static Terrain pnieT;
+    static Dictionary<Vector2Int, List<Vector4>> pnie; static Terrain pnieT; static Dictionary<Vector2Int, List<float>> pnieH;
+    /// pien, na ktory da sie wejsc (wlasciciel, 27.12.2026, 05:46 i 05:54: malpy po drzewach): os przy ziemi, promien i wysokosc pnia. "nieKu": nie wybiera drzewa w strone zagrozenia
+    public static bool Pien(Vector3 p, float r, float minGruby, float minWysoki, out Vector3 gdzie, out float gruby, out float wysoki, Vector3? nieKu = null, System.Func<Vector3, float, bool> wolny = null)
+    {
+        gdzie = p; gruby = .3f; wysoki = 0f; Vector3 g0; float r0; Drzewo(p, 1f, out g0, out r0); if (pnie == null) return false;      // Drzewo() buduje spis pni przy pierwszym pytaniu
+        int cx = Mathf.FloorToInt(p.x / 16f), cz = Mathf.FloorToInt(p.z / 16f), n = Mathf.CeilToInt(r / 16f); float naj = r * r; bool jest = false; Vector3 zle = default; if (nieKu.HasValue) { zle = nieKu.Value - p; zle.y = 0f; zle = zle.sqrMagnitude > .01f ? zle.normalized : default; }
+        for (int x = -n; x <= n; x++) for (int y = -n; y <= n; y++)
+            {
+                var k = new Vector2Int(cx + x, cz + y); List<Vector4> l; if (!pnie.TryGetValue(k, out l)) continue; var lh = pnieH[k];
+                for (int i = 0; i < l.Count; i++) { var q = l[i]; if (q.w < minGruby || lh[i] < minWysoki) continue; float dx = q.x - p.x, dz = q.z - p.z, d = dx * dx + dz * dz; if (d > naj) continue; if (nieKu.HasValue && d > 1f && (dx * zle.x + dz * zle.z) / Mathf.Sqrt(d) > .3f) continue; if (wolny != null && !wolny(new Vector3(q.x, q.y, q.z), q.w)) continue; naj = d; gdzie = new Vector3(q.x, q.y, q.z); gruby = q.w; wysoki = lh[i]; jest = true; }
+            }
+        return jest;
+    }
     public static bool Drzewo(Vector3 p, float r, out Vector3 gdzie, out float gruby)
     {
         gdzie = p; gruby = .3f; var t = Terrain.activeTerrain; if (!t) return false; if (pnie == null || pnieT != t)
         {
-            pnie = new Dictionary<Vector2Int, List<Vector4>>(); pnieT = t; var d = t.terrainData; var pr = d.treePrototypes; var cc = new CapsuleCollider[pr.Length]; for (int i = 0; i < pr.Length; i++) cc[i] = pr[i].prefab ? pr[i].prefab.GetComponentInChildren<CapsuleCollider>(true) : null;
-            foreach (var q in d.treeInstances) { var c = cc[q.prototypeIndex]; if (!c || c.height * q.heightScale < 2.2f) continue; var w = Vector3.Scale(q.position, d.size) + t.transform.position; var k = new Vector2Int(Mathf.FloorToInt(w.x / 16f), Mathf.FloorToInt(w.z / 16f)); List<Vector4> l; if (!pnie.TryGetValue(k, out l)) pnie[k] = l = new List<Vector4>(); l.Add(new Vector4(w.x, w.y, w.z, c.radius * q.widthScale)); }
+            pnie = new Dictionary<Vector2Int, List<Vector4>>(); pnieH = new Dictionary<Vector2Int, List<float>>(); pnieT = t; var d = t.terrainData; var pr = d.treePrototypes; var cc = new CapsuleCollider[pr.Length]; for (int i = 0; i < pr.Length; i++) cc[i] = pr[i].prefab ? pr[i].prefab.GetComponentInChildren<CapsuleCollider>(true) : null;
+            foreach (var q in d.treeInstances) { var c = cc[q.prototypeIndex]; if (!c || c.height * q.heightScale < 2.2f) continue; var w = Vector3.Scale(q.position, d.size) + t.transform.position; var k = new Vector2Int(Mathf.FloorToInt(w.x / 16f), Mathf.FloorToInt(w.z / 16f)); List<Vector4> l; if (!pnie.TryGetValue(k, out l)) { pnie[k] = l = new List<Vector4>(); pnieH[k] = new List<float>(); } l.Add(new Vector4(w.x, w.y, w.z, c.radius * q.widthScale)); pnieH[k].Add((c.center.y + c.height * .5f) * q.heightScale); }
         }
         int cx = Mathf.FloorToInt(p.x / 16f), cz = Mathf.FloorToInt(p.z / 16f), n = Mathf.CeilToInt(r / 16f); float naj = r * r; bool jest = false; for (int x = -n; x <= n; x++) for (int y = -n; y <= n; y++) { List<Vector4> l; if (!pnie.TryGetValue(new Vector2Int(cx + x, cz + y), out l)) continue; foreach (var q in l) { float d = (q.x - p.x) * (q.x - p.x) + (q.z - p.z) * (q.z - p.z); if (d > naj || d < 2.2f) continue; if (jest && Random.value < .35f) continue; naj = d; gdzie = new Vector3(q.x, q.y, q.z); gruby = q.w; jest = true; } } return jest;
     }

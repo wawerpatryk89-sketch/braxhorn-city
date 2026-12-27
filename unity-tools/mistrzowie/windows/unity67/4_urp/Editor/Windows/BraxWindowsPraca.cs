@@ -194,6 +194,7 @@ public static class BraxWindowsPraca
             case "wstaw": return Wstaw(c[1]);
             case "pobierz": return Pobierz(c[1], c[2]);
             case "prefaby": return EditorApplication.ExecuteMenuItem("Zwierzeta/Zbuduj prefaby") ? "ok" : "nie ma tego menu";
+            case "klipy": return ZwierzetaPrefab.Doklej();
             case "popraw": return BraxPoprawki.Wykonaj();
             case "restart": if (EditorApplication.isPlaying) return "najpierw stop"; EditorApplication.OpenProject(Path.GetDirectoryName(Application.dataPath)); return "Unity wstaje od nowa";
             case "zapisz": return BraxWyspy.Zapisz();
