@@ -1,0 +1,214 @@
+{
+ "materials": [
+  {
+   "key": "Malachite",
+   "color": "08624E",
+   "metal": 0.53,
+   "rough": 0.195,
+   "coat": 0.84,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Evergreen",
+   "color": "03362C",
+   "metal": 0.55,
+   "rough": 0.19,
+   "coat": 0.77,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Piano",
+   "color": "111418",
+   "metal": 0.42,
+   "rough": 0.24,
+   "coat": 0.41,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Void",
+   "color": "060808",
+   "metal": 0.08,
+   "rough": 0.7,
+   "coat": 0,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Iron",
+   "color": "34383A",
+   "metal": 0.74,
+   "rough": 0.31,
+   "coat": 0.16,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Nickel",
+   "color": "9D9F9F",
+   "metal": 0.83,
+   "rough": 0.285,
+   "coat": 0.15,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Chrome",
+   "color": "DBDDDF",
+   "metal": 0.95,
+   "rough": 0.148,
+   "coat": 0.22,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Brass",
+   "color": "DDAB57",
+   "metal": 0.81,
+   "rough": 0.238,
+   "coat": 0.37,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Bronze",
+   "color": "815327",
+   "metal": 0.73,
+   "rough": 0.315,
+   "coat": 0.16,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Ivory",
+   "color": "FFECC1",
+   "metal": 0.24,
+   "rough": 0.24,
+   "coat": 0.35,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Compound",
+   "color": "24252A",
+   "metal": 0.025,
+   "rough": 0.55,
+   "coat": 0,
+   "emission": 0,
+   "map": "Compound",
+   "alpha": 1
+  },
+  {
+   "key": "Cognac",
+   "color": "864320",
+   "metal": 0.04,
+   "rough": 0.438,
+   "coat": 0.08,
+   "emission": 0,
+   "map": "Seat",
+   "alpha": 1
+  },
+  {
+   "key": "SaddleEdge",
+   "color": "48251A",
+   "metal": 0.05,
+   "rough": 0.44,
+   "coat": 0,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Grips",
+   "color": "191B20",
+   "metal": 0.08,
+   "rough": 0.54,
+   "coat": 0,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Lamp",
+   "color": "FFE8BD",
+   "metal": 0.09,
+   "rough": 0.22,
+   "coat": 0,
+   "emission": 3.8,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Stop",
+   "color": "FF1311",
+   "metal": 0.1,
+   "rough": 0.19,
+   "coat": 0.23,
+   "emission": 3,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Amber",
+   "color": "FF6309",
+   "metal": 0.32,
+   "rough": 0.23,
+   "coat": 0.22,
+   "emission": 0.46,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Gauge",
+   "color": "FFCC73",
+   "metal": 0.05,
+   "rough": 0.3,
+   "coat": 0,
+   "emission": 1.15,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Glass",
+   "color": "A89780",
+   "metal": 0.18,
+   "rough": 0.098,
+   "coat": 0.38,
+   "emission": 0,
+   "map": "",
+   "alpha": 0.17600000000000005
+  },
+  {
+   "key": "Disc",
+   "color": "ADA9A2",
+   "metal": 0.81,
+   "rough": 0.344,
+   "coat": 0,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Onyx",
+   "color": "262A2A",
+   "metal": 0.8,
+   "rough": 0.26,
+   "coat": 0.38,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  }
+ ]
+}

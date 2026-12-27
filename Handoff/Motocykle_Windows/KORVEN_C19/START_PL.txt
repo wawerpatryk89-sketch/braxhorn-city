@@ -1,0 +1,82 @@
+BRAXHORN CITY   /   KORVEN C19   /   02
+Chopper V-twin • Windows • Unity 6 • Blender 4.3
+
+JAK OBEJRZEĆ
+
+W folderze Podglad uruchom KORVEN_C19.mp4 z dźwiękiem. Film pokazuje
+model na stanowisku demonstracyjnym. Koła obracają się w miejscu.
+Prędkość zegara i obroty kół wynikają z tej samej krzywej prędkości.
+Dźwięk rozruchu przechodzi w wolne obroty i dwie przegazówki.
+To animacja siatek z pliku GLB wykonana w osobnym rendererze. Gra
+i Unity mogą inaczej wyświetlić oświetlenie, lakier i cząstki wydechu.
+Zdjęcia w tym samym katalogu pochodzą z Blendera.
+
+0,0 s    Zapłon i rozruch
+2,9 s    Praca kierownicy, przedniego koła i reflektora
+5,0 s    Zbliżenie silnika
+6,1 s    Dwa wydechy podczas pierwszej przegazówki
+8,1 s    Obrót obu kół
+10,4 s   Widok kierowcy i zbliżenie analogowego zegara
+12,4 s   Hamowanie i światło STOP
+14,6 s   Powrót do wolnych obrotów
+
+BLENDER I GLB
+
+Otwórz Blender/KORVEN_C19.blend. Plik zawiera model w metrach, spakowane mapy,
+oświetlenie i kamerę. Drugą kolekcję ze studiem można ukryć podczas edycji.
+F12 uruchamia render pojedynczego ujęcia. Jeśli jest dostępne odszumianie,
+włącz Denoise w ustawieniach Cycles. Plik Podglad/KORVEN_C19.glb zawiera
+statyczny motocykl z punktami obrotu oraz mapami materiałów bez studia.
+Dźwięk i efekty są w filmie oraz w plikach dla Unity.
+
+UNITY 6
+
+1. W projekcie testowym z URP lub Built-in skopiuj katalog Assets/Braxhorn/KorvenC19
+   do tej samej ścieżki pod katalogiem projektu. Pozostaw foldery Blender i Podglad
+   poza Assets. Odczekaj do końca importu.
+2. W górnym menu wybierz BRAXHORN → KORVEN C19 → 1  Utwórz prefab i scenę testową.
+   Generator ma utworzyć osobny folder Studio_C19. Ponowne wywołanie tworzy
+   nowy folder wynikowy. Scena i prefab powstają dopiero w edytorze.
+3. Otwórz Test_C19.unity w folderze wynikowym i włącz Play. Pokaz trwa 16 sekund.
+   Scena ma kamerę, panel, światła i podłoże. Kamera zmienia pozycję w trakcie
+   pokazu. Zmień stronę, Kokpit i Obrót kamery pozwalają przejąć kadr.
+4. Po pokazie użyj przycisku Rozruch. Sprawdź suwaki gazu, skrętu i obrotu kół,
+   światło STOP, obraz z kokpitu oraz widok przy wydechu.
+5. Docelowy kontroler jazdy podłącz do wygenerowanego KorvenC19.prefab.
+   Panel testowy jest przypisany wyłącznie do kamery w osobnej scenie.
+
+W potokach innych niż URP i Built-in, w tym HDRP, generator się zatrzymuje.
+Do ręcznej konfiguracji można użyć FBX, tekstur i opisów materiałów z Korven.json.
+
+STEROWANIE Z GRY
+
+Braxhorn.Korven.KorvenC19Motor
+motor.SetRide(zaplon, obroty, gaz, predkoscMs, skret, hamulec)
+
+zaplon        bool
+obroty        obr./min, 0 uruchamia symulację obrotów bez obciążenia
+gaz           od 0 do 1
+predkoscMs    m/s, wartość ujemna obraca koła wstecz
+skret         od -1 do 1, zakres wizualny ±25°
+hamulec       od 0 do 1
+
+Po włączeniu zapłonu dźwięk przechodzi z rozruchu w cztery warstwy zależne od
+obrotów. Przy gwałtownym odjęciu gazu dochodzi próbka schodzenia z obrotów.
+Dwa emitery spalin pracują intensywniej przy zimnym rozruchu i dodaniu gazu.
+Po rozgrzaniu objętość maleje. Parametr vapourIntensity reguluje widoczność.
+Pokaz korzysta z osobnego klipu Showcase.wav. Brzmienie silnika wygenerowano
+na potrzeby tego modelu, wyrównano poziomy i przygotowano pętle.
+
+Punkty postaci to SeatIK, Grip_L, Grip_R, Foot_L, Foot_R i CockpitView.
+Outlet i OutletHigh wyznaczają wyloty tłumików. Wheel_F i Wheel_R to osie kół.
+Steering grupuje przednie zawieszenie, kierownicę i koło. Needle to wskazówka.
+Prefab używa osi +Z do przodu, +Y w górę.
+
+ZAKRES
+
+Wersja do akceptacji wyglądu i dźwięku. Generator sceny i prefabu oraz efekty
+w Unity wymagają kompilacji i testu w docelowym edytorze. W zestawie nie ma EXE,
+fizyki jazdy, animacji postaci, dynamicznych odbić w lusterkach ani poziomów LOD.
+Wskazówka prędkościomierza jest ruchoma. Licznik przebiegu jest dekoracją.
+Model pozostaje oddzielony od repozytorium i sceny BRAXHORN CITY.
+

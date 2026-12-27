@@ -1,0 +1,50 @@
+BRAXHORN CITY   /   KORVEN C19   /   02
+Kontrola przed akceptacją
+
+MODEL
+
+Blender 4.3.2 • FBX 7400 • GLB 2.0
+Rozstaw osi 1,916 m
+Długość 2,652 m • szerokość 0,989 m • wysokość 1,393 m
+Promień opon 0,377 m z przodu i 0,355 m z tyłu
+
+Element                        Trójkąty
+Rama, zbiornik i zespół napędu   200 583
+Kierownica i zawieszenie          70 596
+Koło przednie                     49 274
+Koło tylne                        54 964
+Podpórka                             492
+Wskazówka                            184
+Razem                            376 093
+
+WYNIKI
+
+Sprawdzono ponowny odczyt pliku BLEND, czterech map i oświetlenia studyjnego.
+Po imporcie FBX funkcja Mesh.validate nie wprowadziła poprawek w żadnej z 6 siatek.
+Współrzędne wierzchołków i UV są skończone. Wszystkie 21 materiałów z FBX
+ma definicje w Korven.json. Potwierdzono nazwy osi kół i punktów mocowania.
+Po ponownym imporcie GLB uzyskano te same wymiary, 6 siatek oraz 4 mapy.
+
+TEST GEOMETRII W BLENDERZE
+
+Dolne punkty obu opon leżą na płaszczyźnie podłoża z tolerancją 0,01 mm.
+Przy skręcie −25°, −18°, −9°, 0°, 9°, 18° i 25° nie wykryto przecięć przedniej
+opony z siatkami podwozia, silnika i nadwozia. Przy kołach ustawionych prosto
+nie wykryto przecięć obu opon z podwoziem, nadwoziem i elementami kierownicy.
+Badanie nie obejmuje kierowcy, ugięcia zawieszenia i kolizji podczas jazdy.
+
+AUDIO I FILM
+
+Siedem plików PCM WAV • mono • 48 kHz • 16 bitów
+Odsłuchano pełną ścieżkę rozruchu, wolnych obrotów i przegazówek.
+Film w formacie MP4 • 1280 × 720 • 25 klatek/s • 400 klatek • 16 s • H.264 i AAC.
+Ruch odbywa się na stanowisku demonstracyjnym. Koła obracają się w miejscu.
+Ujęcia w filmie i zdjęcia z Blendera mają różne oświetlenie.
+
+DO SPRAWDZENIA W UNITY 6 NA WINDOWS
+
+Wykonano kontrolę plików, nazw punktów mocowania, odwołań do materiałów
+i par nawiasów w skryptach. Pozostają kompilacja C#, wygenerowanie prefabu,
+test dźwięku, świateł i cząstek w Play Mode oraz pomiar wydajności na scenie.
+Fizyka jazdy, animacje postaci i LOD wymagają integracji z projektem gry.
+

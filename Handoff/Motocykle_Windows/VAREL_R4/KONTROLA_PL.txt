@@ -1,0 +1,43 @@
+BRAXHORN CITY   /   VAREL R4   /   01
+Kontrola przed akceptacją
+
+Model i skala
+
+Blender 4.3.2 • FBX 7400
+Rozstaw osi 1,444 m
+Długość 2,069 m • szerokość z lusterkami 0,910 m • wysokość 1,154 m
+Promień opon 0,303 m z przodu i 0,322 m z tyłu
+
+Wyniki
+
+Ponowny odczyt pliku BLEND i spakowanych tekstur zakończył się pomyślnie.
+Po imporcie FBX funkcja Mesh.validate nie wprowadziła poprawek w żadnej z 5 siatek.
+Współrzędne wierzchołków i UV są skończone. Wszystkie nazwy materiałów z FBX
+mają definicję w Varel.json. Potwierdzono nazwy osi kół i punktów mocowania.
+
+Element                       Trójkąty
+Nadwozie                       163 441
+Kierownica i zawieszenie        28 356
+Koło przednie                   43 640
+Koło tylne                      36 272
+Podpórka                           272
+Razem                          271 981
+
+Test statyczny w Blenderze
+
+Dolne punkty obu opon leżą na płaszczyźnie podłoża z tolerancją 0,01 mm.
+Przy skręcie −26°, −18°, −9°, 0°, 9°, 18° i 26° nie wykryto przecięć przedniej
+opony z siatkami silnika, dolnej owiewki, nosa, zegarów i sprężyny. Badanie
+nie obejmuje ugięcia zawieszenia, kierowcy ani kolizji w trakcie jazdy.
+
+Audio
+
+Siedem plików PCM WAV • mono • 48 kHz • 16 bitów
+Odsłuchano rozruch, obie przegazówki i przejście na wolne obroty w pokazie.
+Zweryfikowano też osobne pętle dźwiękowe.
+
+Do sprawdzenia w Unity 6 na Windows
+
+Kompilacja skryptów, utworzenie prefabu, efekty w Play Mode, zgodność oświetlenia
+oraz wydajność w docelowej scenie pozostają do weryfikacji. Wykonane testy
+dotyczą plików modelu, zasobów audio i geometrii. Kodu C# nie kompilowano.

@@ -1,0 +1,6 @@
+KORVEN C19
+Motocykl, grafika, materiały i demonstracja zostały przygotowane do BRAXHORN CITY.
+Światło studyjne w pliku Blender pochodzi z zestawu Blendera, studio.exr, CC0.
+Liternictwo na modelu wykorzystuje Montserrat Bold na licencji SIL OFL 1.1.
+Tekst licencji jest w pliku Montserrat-OFL.txt.
+Tytuł filmu korzysta z kroju Barlow Condensed na licencji SIL OFL 1.1.

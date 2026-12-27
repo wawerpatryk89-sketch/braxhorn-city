@@ -1,0 +1,69 @@
+BRAXHORN CITY   /   VAREL R4   /   01
+Ścigacz V4 do oceny • Windows • Unity 6 • Blender 4.3
+
+PODGLĄD
+
+W folderze Podglad jest film ze ścieżką silnika i cztery ujęcia. Film pokazuje
+nieruchomy motocykl z animacją wydechu na renderach z Blendera. Rozruch zaczyna
+się po 0,4 s. Pierwszą przegazówkę słychać około 4,8 s, drugą około 8 s.
+Ujęcia zewnętrzne powstały przed ostatnią korektą map bieżnika oraz położenia
+wyświetlacza. Kadr z kokpitu pokazuje już poprawiony ekran.
+
+BLENDER
+
+Otwórz Blender/VAREL_R4.blend. Plik zawiera model w metrach, spakowane mapy,
+oświetlenie i kamerę. Wciśnij F12, żeby wykonać własny render. Drugą kolekcję
+można ukryć podczas edycji. Polecenie F12 nie generuje dymu ani dźwięku.
+Dla renderu w Blenderze z dostępnym odszumianiem można włączyć Denoise.
+
+UNITY 6
+
+1. W projekcie testowym z URP lub Built-in skopiuj katalog Assets/Braxhorn/VarelR4
+   do tej samej ścieżki pod katalogiem projektu. Pozostaw folder Blender poza Assets.
+2. Poczekaj na import. W górnym menu wybierz BRAXHORN → VAREL R4 →
+   1  Utwórz prefab i scenę testową.
+3. Otwórz Test_R4.unity w nowo utworzonym folderze Studio_R4 i włącz Play.
+   Każde uruchomienie generatora tworzy nowy folder wynikowy. Scena zawiera
+   kamerę, panel, światło, podłoże i motocykl. Pokaz trwa 14 sekund.
+4. Po pokazie użyj przycisku Rozruch. Sprawdź suwaki gazu, skrętu i obrotu kół,
+   światło STOP, obraz z kokpitu oraz widok przy wydechu. Kamera ma tryb obrotu.
+5. Do integracji służy wygenerowany VarelR4.prefab. Panel sterowania jest
+   przypisany tylko do kamery testowej. Projekt docelowy wymaga własnego
+   kontrolera jazdy oraz dopasowania animacji kierowcy.
+
+W innych potokach, także HDRP, generator się zatrzymuje przed importem ustawień.
+Do ręcznej konfiguracji można użyć FBX, tekstur i opisów materiałów z Varel.json.
+Model zachowuje szczegóły widoczne z bliska. Przed użyciem w ruchu ulicznym
+potrzebne są osobne poziomy LOD i pomiar wydajności.
+
+STEROWANIE Z GRY
+
+Na komponencie Braxhorn.Varel.VarelR4Motor wywołuj raz na klatkę
+motor.SetRide(zaplon, obroty, gaz, predkoscMs, skret, hamulec)
+
+zaplon        bool
+obroty        obr./min, 0 uruchamia symulację obrotów bez obciążenia
+gaz           od 0 do 1
+predkoscMs    m/s, wartość ujemna obraca koła wstecz
+skret         od -1 do 1, zakres wizualny ±24°
+hamulec       od 0 do 1
+
+Po włączeniu zapłonu dźwięk przechodzi z rozruchu w cztery warstwy zależne od
+obrotów. Przy gwałtownym odjęciu gazu dochodzi próbka schodzenia z obrotów.
+Dym ma największą intensywność przy zimnym rozruchu i dodaniu gazu.
+Po rozgrzaniu objętość maleje. Parametr vapourIntensity reguluje widoczność.
+Pokaz korzysta z osobnego klipu Showcase.wav. Nagranie wygenerowano w Sound,
+następnie wyrównano poziomy i przygotowano z niego pętle.
+
+Punkty postaci to SeatIK, Grip_L, Grip_R, Foot_L, Foot_R i CockpitView.
+Outlet oznacza wylot tłumika. Wheel_F i Wheel_R to osie kół. Steering grupuje
+przednie zawieszenie, kierownicę i koło. Prefab używa osi +Z do przodu, +Y w górę.
+
+ZAKRES
+
+Wersja do akceptacji wyglądu i dźwięku. Generator sceny i prefabu oraz efekty
+Unity wymagają uruchomienia w docelowym edytorze. W zestawie nie ma gotowego
+pliku EXE, fizyki jazdy, animacji postaci ani zmian głównej sceny BRAXHORN CITY.
+Wskazania na modelu deski rozdzielczej są stałe. Obroty na żywo wyświetla panel
+testowy. Model nie został dodany do repozytorium gry.
+
