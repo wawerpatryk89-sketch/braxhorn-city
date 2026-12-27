@@ -4,6 +4,8 @@ from scipy.signal import butter,sosfilt
 OUT=sys.argv[1]; U=.5755; FPS=30; OK='/home/claude/film/ok/'; R=48000; D='/mnt/user-data/uploads/BRAXHORN/ProjektURP/Assets/Windows/Zycie/Resources/Arena/Dzwiek/'
 #     ujęcie, od, długość, jasność
 L=[('n0',.35,2.6,.0),('n1',1.75,2.6,.0),('b2',0,4.8,.0),('b3',.25,6*U,.0),('a8',1.2,2*U,.0),('b4',.2,5*U,.02),('b5',.15,4*U,.0),('b7',0,5*U,.0),('b6',.05,4*U,.0),('b8',.05,7*U,.0),('b9',.2,6*U,.0),('n2',1.15,2.2,.0),('b11',.2,3.6,.0),('b12',.05,3.2,.0),('b13',.1,3.6,.0)]
+SAM='sam' in sys.argv
+if SAM: L=[x for x in L if x[0] not in('b9','n2','b11','b12','b13')]
 t=0; R_={}; pl=[]
 os.makedirs('cz',exist_ok=True)
 for i,(n,od,dl,e) in enumerate(L):
@@ -21,9 +23,11 @@ def wez(p,od=0,ile=None):
     a=['ffmpeg','-v','error','-ss',str(od)]+(['-t',str(ile)] if ile else [])+['-i',p,'-f','f32le','-ac','2','-ar',str(R),'-']; return np.frombuffer(subprocess.run(a,capture_output=True,check=True).stdout,np.float32).reshape(-1,2).copy()
 def flt(x,f,typ,r=4): return sosfilt(butter(r,f,typ,fs=R,output='sos'),x,axis=0).astype(np.float32)
 def obw(p): return np.interp(np.arange(N)/R,[a for a,_ in p],[b for _,b in p]).astype(np.float32)[:,None]
-S=lambda n:R_[n][0]; m=wez('/home/claude/piosenka/dluga.wav',.24); mus=np.zeros((N,2),np.float32); i=int(S('b2')*R); mus[i:]=m[:N-i]; mus*=obw([(0,1),(S('b9')+.8,1),(S('n2')-.1,0),(K,0)])
-rw=wez(D+'rywal.ogg'); rw=np.concatenate([rw,rw]); ri=int(S('b11')*R); riw=np.zeros((N,2),np.float32); nn=min(len(rw),N-ri); riw[ri:ri+nn]=rw[:nn]*(np.sqrt((m**2).mean())/max(1e-4,np.sqrt((rw**2).mean())))
-tr=obw([(0,1),(S('b12')-.12,1),(S('b12')+.01,0),(K,0)]); riw=(riw*(1-tr)+flt(riw,480,'low')*1.3*tr)*obw([(0,1),(S('b13'),1),(S('b13')+1.2,.35),(K,.2)])
+S=lambda n:R_[n][0]; m=wez('/home/claude/piosenka/dluga.wav',.24); mus=np.zeros((N,2),np.float32); i=int(S('b2')*R); mus[i:]=m[:N-i]; mus*=1 if SAM else obw([(0,1),(S('b9')+.8,1),(S('n2')-.1,0),(K,0)])
+riw=np.zeros((N,2),np.float32)
+if not SAM:
+    rw=wez(D+'rywal.ogg'); rw=np.concatenate([rw,rw]); ri=int(S('b11')*R); nn=min(len(rw),N-ri); riw[ri:ri+nn]=rw[:nn]*(np.sqrt((m**2).mean())/max(1e-4,np.sqrt((rw**2).mean())))
+    tr=obw([(0,1),(S('b12')-.12,1),(S('b12')+.01,0),(K,0)]); riw=(riw*(1-tr)+flt(riw,480,'low')*1.3*tr)*obw([(0,1),(S('b13'),1),(S('b13')+1.2,.35),(K,.2)])
 # w tunelu muzyka dudni zza ściany, po wyjściu do hali otwiera się na pierwszym uderzeniu
 tl=obw([(0,1),(S('b3')-.12,1),(S('b3')+.01,0),(K,0)]); w=((mus*(1-tl)+flt(mus,520,'low')*1.25*tl)+riw)*obw([(0,.95),(K-1.4,.95),(K-.05,0)])
 def dodaj(p,t0,glos,od=0.,ile=None,wej=.05,wyj=.6,hp=110):
@@ -35,7 +39,7 @@ b=S('b2'); dodaj('szmer.ogg',0,.55,1,b-.4,.5,.5); dodaj('wiwat1.ogg',.2,.35,0,2.
 dodaj('wiwat2.ogg',b-.75,1.35,0,6.4,.18,2.2)                       # ryk hali po nazwisku
 dodaj('wiwat3.ogg',S('b3')-.2,.85,0,8.0,.5,1.5); dodaj('wiwat4.ogg',S('a8')-.1,.9,0,2.6,.1,1.)
 dodaj('wiwat2.ogg',S('b5')-.2,.95,1,8,.4,1.6); dodaj('wiwat1.ogg',S('b7')+.35,1.15,0,3.0,.08,.9); dodaj('wiwat4.ogg',S('b8')+.35,1.25,0,3,.08,1.); dodaj('wiwat3.ogg',S('b8')+.8,1.0,1,6,.5,1.8)
-dodaj('szmer.ogg',S('n2')-.4,.5,3,3.6,.4,.6); dodaj('buczenie.ogg',S('b11')-.5,.7,0,5,.3,1.5); dodaj('wiwat2.ogg',S('b11')-.45,1.0,0,7,.2,2.0); dodaj('wiwat3.ogg',S('b12')-.2,.9,2,6,.3,1.5); dodaj('gong.ogg',S('b13')+2.35,1.7,0,1.3,.005,.5); dodaj('wiwat4.ogg',S('b13')+1.6,1.2,0,2.2,.3,.5)
+if not SAM: dodaj('szmer.ogg',S('n2')-.4,.5,3,3.6,.4,.6); dodaj('buczenie.ogg',S('b11')-.5,.7,0,5,.3,1.5); dodaj('wiwat2.ogg',S('b11')-.45,1.0,0,7,.2,2.0); dodaj('wiwat3.ogg',S('b12')-.2,.9,2,6,.3,1.5); dodaj('gong.ogg',S('b13')+2.35,1.7,0,1.3,.005,.5); dodaj('wiwat4.ogg',S('b13')+1.6,1.2,0,2.2,.3,.5)
 w*=obw([(0,1),(K-.9,1),(K-.02,0)]); w=np.tanh(w*1.15)/np.tanh(1.15); w*=.94/np.abs(w).max()
 open('spis.txt','w').write(''.join(f"file '{os.path.abspath(x)}'\n" for x in pl)); subprocess.run(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i','spis.txt','-c','copy','obraz.mp4'],check=True)
 p=subprocess.Popen(['ffmpeg','-y','-v','error','-f','f32le','-ac','2','-ar',str(R),'-i','-','-c:a','pcm_s16le','dzwiek.wav'],stdin=subprocess.PIPE); p.stdin.write(w.astype(np.float32).tobytes()); p.stdin.close(); p.wait()
