@@ -119,3 +119,10 @@ Najnowsze na górze. Wzór:
 - 02:21–04:33 przerwa: brak połączenia z Shadow, przypomnienie o myszce z 02:25 nie wyszło. Żółwie i ara sprawdzone w grze przed przerwą (sceny działają, bez wyjątków); węże i zegar tylko skompilowane u mnie.
 - 04:33: właściciel wrócił. Nowe życzenia 262 (goryl, król dżungli) i 263 (auta od GPT).
 
+## 27.12.2026, 04:52 – Claude, konto 2
+- Shadow włączony przez właściciela o 04:35, Unity otwarte (kopie scen po nagłym wyłączeniu zachowane w `Assets/_Recovery`). Paczka z zegarem wgrana, „błędy skryptów False”.
+- Sprawdzone w grze: `zwyspa dni` pokazuje godz. 9.0, 12.6 z upałem i 1.7 noc; ary nocą śpią przy stadzie. Polowanie tygrysa na hieny przeszło całe: skradanie z 50 do 25 j., pościg, skok, zdobycz, żer, sen po jedzeniu; drugi tygrys przyszedł do padliny.
+- Padlinożerca nie zjada już własnego gatunku (hieny szły jeść zabitą hienę z klanu). Kamera pokazu polowania patrzy z góry (wcześniej siedziała w trawie).
+- Krab: usposobienie sztuki, w upał zakopuje się na dłużej, grozi szczypcami drugiemu krabowi (mniejszy ustępuje). Rekin: o świcie i zmierzchu częściej płetwa nad wodą i wyskok. Tylko skompilowane, w grze nieoglądane (`safari:Krab` nie znajduje krabów).
+- 04:48: właściciel chce teraz Stary Rynek i Bartodzieje w grze do obejrzenia. `rozstawienie.txt` wygenerowane (4641 powtarzanych obiektów obu dzielnic, bez lasu i stadionu), ruszył `r1 tekstury`.
+

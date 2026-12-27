@@ -39,6 +39,7 @@ public class Rekin : Zwierze
     public void Wyskocz() { tryb = Tryb.Nabiera; czas = 6f; cel = transform.position + Przod() * dlug * 3f; cel.y = poziomWody - Mathf.Min(glebokoscMax, 3f * sk); Predkosc(predkoscSzybka); }
     public void WystawPletwe() { tryb = Tryb.Pletwa; czas = Random.Range(20f, 40f); cel = NowyCel(); Predkosc(predkoscPlywania * 1.2f); }
 
+    static bool PoraLowow { get { float h = Natura.Godzina; return h >= 5.5f && h < 8f || h > 17.5f && h < 20.5f; } }
     void Krazaj() { tryb = Tryb.Krazy; cel = NowyCel(); czas = Random.Range(10f, 24f); Predkosc(predkoscPlywania); }
     void Predkosc(float p) { vCel = p; string k = p > predkoscPlywania * 2f ? "Plywa_szybko" : "Plywa"; if (stan != k) Graj(k, 1e9f, .45f); }
     Vector3 Przod() { return Quaternion.Euler(0f, kat, 0f) * Vector3.forward; }
@@ -62,13 +63,13 @@ public class Rekin : Zwierze
         var p = transform.position; var g = Gracz(); bool wWodzie = g && g.position.y < poziomWody + .5f && Woda(g.position); float o = g ? (g.position - p).magnitude : 1e9f;
         if (samodzielne)
         {
-            if (wyskokCo > 0f) doWyskoku -= dt;
+            if (wyskokCo > 0f) doWyskoku -= dt * (PoraLowow ? 2.2f : Natura.Upal ? .6f : 1f);      // o swicie i o zmierzchu rekin poluje: czesciej wyskakuje i czesciej plynie z pletwa nad woda
             switch (tryb)
             {
                 case Tryb.Krazy: case Tryb.Pletwa:
                     if (atakuje && wWodzie && o < zauwaza && spokoj <= 0f) { tryb = Tryb.WokolGracza; czas = Random.Range(7f, 14f); strona = Random.value < .5f ? 1f : -1f; Predkosc(predkoscPlywania * 1.5f); break; }
                     if (wyskokCo > 0f && doWyskoku <= 0f && !wWodzie && poziomWody - Dno(p) > 4.5f * sk && Woda(p + Przod() * dlug * 3f)) { doWyskoku = wyskokCo * Random.Range(.5f, 1.5f); Wyskocz(); break; }
-                    var d = cel - p; if (tryb == Tryb.Krazy) d.y *= .3f; else d.y = 0f; if (d.magnitude < dlug * .8f || czas <= 0f) { if (Random.value < .28f) WystawPletwe(); else Krazaj(); }
+                    var d = cel - p; if (tryb == Tryb.Krazy) d.y *= .3f; else d.y = 0f; if (d.magnitude < dlug * .8f || czas <= 0f) { if (Random.value < (PoraLowow ? .5f : Natura.Noc ? .35f : .2f)) WystawPletwe(); else Krazaj(); }
                     break;
                 case Tryb.WokolGracza:
                     if (!wWodzie || o > zauwaza * 1.6f) { spokoj = 6f; Krazaj(); break; }
