@@ -1,0 +1,7 @@
+# wyspa: żyrafy na sawannie
+czas 3
+przed .5
+rzecz T klasa=Zyrafa uspij=0
+obraz eksp=.1 kontrast=10 nasycenie=10 winieta=.2 bloom=.4
+kam t=0 p=-5.5,1.3,11 c=0,3.0,0 przyp=T fov=50 drganie=.8
+kam t=3 p=-3.0,1.6,9.5 c=0,3.1,0 przyp=T fov=48
