@@ -170,3 +170,5 @@ Prośba z 21:59. Same ustawienia na scenie, bez kodu. Współrzędne w metrach p
 - Które auto to „Bo Lita” (jeździ bez kierowcy).
 - Gdzie stoi druga, brudna limuzyna (punkt 77). W scenie pod nazwą „limuzyna” jest tylko jedno auto, to jeżdżące: `ŻYCIE MIASTA/Pojazdy/Auto | limuzyna`.
 - Człowiek w konfiguratorze (punkt 75): za kierownicą, przy biurku, czy oba miejsca. Przyjęte: oba.
+
+**Zwierzęta na wyspie (27.12, 01:50):** każdy gatunek z listy ma długi charakter w osobnym pliku `Zwierzeta/<Gatunek>/<Gatunek>Dzien.cs` (tygrys 20 scen, hiena 14, zebra 12, słoń 11, żyrafa 9, małpa 10, krokodyl 6); silnik scen to `Wspolne/Dzien.cs`, wspólne gesty stada `Wspolne/DzienStadny.cs`. Nagłe rzeczy (strach, polowanie, człowiek) zostają w `Charakter.cs`. Prawdziwy atak tygrysa na człowieka jest wyłączony (`Charakter.AtakujLudzi = false`) do decyzji właściciela. Bez długiego charakteru: ara, węże, żółwie, krab, rekin (mają własne proste skrypty wykonawcy). Oglądanie: w grze Y na padzie (kamera safari), z pilota `zwyspa safari:Gatunek`. W grze sprawdzone zdjęciami, że sceny działają i nie ma wyjątków; ruchu na żywo właściciel jeszcze nie oceniał.
