@@ -55,7 +55,7 @@ public sealed class BraxFilmMM : MonoBehaviour
     sealed class Akt
     {
         public string n; public Transform t; public BraxCialo c; public BraxOsoba wzor; public bool ziemia = true, idzie, stan = true, tlum, kobieta; public Vector3 cel; public float v, vc, yaw, yawDo, obrotSz; public string chod = "Chod1", potem = ""; public float potemTempo = 1f; public string patrzNa; public Vector3 patrzP; public float przysp = 2.6f;
-        public Woz woz; public int miejsce = -1; public Vector3 odrzut; public Transform przy; public Vector3 lokP; public float lokY; public bool spacer, piesc; public string reka = ""; public float piescW; public Dlon[] dlonie; public Vector3 kier; public float faza;
+        public Woz woz; public int miejsce = -1; public Vector3 odrzut; public Transform przy; public Vector3 lokP; public float lokY; public bool spacer, piesc, lot; public string reka = ""; public float piescW; public Dlon[] dlonie; public Vector3 kier; public float faza;
     }
     readonly List<Akt> akt = new List<Akt>(); readonly Dictionary<string, Akt> wgN = new Dictionary<string, Akt>(); readonly List<BraxOsoba> schowani = new List<BraxOsoba>(); System.Random los = new System.Random(7); float R(float a, float b) => a + (b - a) * (float)los.NextDouble();
     BraxCialo Wzor(string s, out BraxOsoba o)
@@ -73,7 +73,7 @@ public sealed class BraxFilmMM : MonoBehaviour
     {
         var w = Wzor(zrodlo, out var o); if (!w) { uwagi.Add("nie ma postaci " + zrodlo); return null; } var g = Kopia(w.gameObject, m => m is BraxCialo || m is BraxTwarzMM || m is BraxMimikaOsiedla); g.name = "FILM " + n; var c = g.GetComponent<BraxCialo>(); if (!c) c = g.GetComponentInChildren<BraxCialo>(true); if (!c) { uwagi.Add("bez ciała " + zrodlo); Destroy(g); return null; }
         if (c.transform != g.transform) { var sk = c.transform.lossyScale; c.transform.SetParent(scena, true); c.transform.localScale = sk; Destroy(g); g = c.gameObject; } foreach (var r in g.GetComponentsInChildren<Renderer>(true)) { r.forceRenderingOff = false; if (r is SkinnedMeshRenderer s) s.updateWhenOffscreen = true; } if (zrodlo == "brax" && braxWidac != null) { var rs = g.GetComponentsInChildren<Renderer>(true); for (int i = 0; i < rs.Length && i < braxWidac.Length; i++) rs[i].enabled = braxWidac[i]; }
-        foreach (var lg in g.GetComponentsInChildren<LODGroup>(true)) lg.ForceLOD(0); g.SetActive(true); c.gameObject.SetActive(true); c.enabled = true; c.gotowe = true; c.dokladnosc = 2; var a = new Akt { n = n, t = c.transform, c = c, wzor = o, yaw = yaw, yawDo = yaw, kobieta = o && o.glos == "k1", chod = o ? o.chod : "ChodTwardy" }; a.t.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f)); if (BraxRuchy.R(c.model, klip) == null) { uwagi.Add("nie ma ruchu " + klip); klip = "Stoi1"; } c.Graj(klip, 0f, tempo, true, faza); akt.Add(a); if (n != "") wgN[n] = a; return a;
+        foreach (var lg in g.GetComponentsInChildren<LODGroup>(true)) lg.ForceLOD(0); g.SetActive(true); c.gameObject.SetActive(true); c.enabled = true; c.gotowe = true; c.dokladnosc = 2; BraxZycie.PelneTekstury(g); var a = new Akt { n = n, t = c.transform, c = c, wzor = o, yaw = yaw, yawDo = yaw, kobieta = o && o.glos == "k1", chod = o ? o.chod : "ChodTwardy" }; a.t.SetPositionAndRotation(p, Quaternion.Euler(0f, yaw, 0f)); if (BraxRuchy.R(c.model, klip) == null) { uwagi.Add("nie ma ruchu " + klip); klip = "Stoi1"; } c.Graj(klip, 0f, tempo, true, faza); akt.Add(a); if (n != "") wgN[n] = a; return a;
     }
     bool[] braxWidac;
 
@@ -162,9 +162,11 @@ public sealed class BraxFilmMM : MonoBehaviour
     // ---------------- tłum ----------------
     // modele z zamienionymi teksturami głowy i ciała (twarz na plecach): do naprawy w grze, w filmie ich nie ma
     static readonly HashSet<string> zle = new HashSet<string> { "bella", "marek", "olek", "filip", "igor", "kacper", "dawid" };
+    // proste modele „ms_” (7–8 tysięcy trójkątów) nie są od właściciela; na trybunach stoją tylko jego postacie (35–45 tysięcy)
+    static bool ObcyModel(BraxOsoba o) => o.stMiasto < 0 || o.stMiasto >= o.ciala.Length || !o.ciala[o.stMiasto] || o.ciala[o.stMiasto].model.StartsWith("ms_");
     List<string> Pula(string typ)
     {
-        var w = new List<string>(); foreach (var o in Z.osoby) { if (!o || o.rola == "zawodnik" || o.id == "zbych" || o.id == "czeslaw" || zle.Contains(o.id)) continue; bool pl = o.rola == "plazowicz"; if (typ == "plaza" ? pl && !o.id.Equals("marek") && !(o.glos != "k1" && o.id != "edek") || o.id == "jurek" || o.id == "leszek" || o.id == "norbert" || o.id == "sportowiec" : typ == "impreza" ? o.rola == "impreza" || o.id == "ania" || o.id == "basia" || o.id == "celina" || o.id == "dorota" || o.id == "mirek" || o.id == "norbert" || o.id == "karol" || o.id == "jurek" : typ == "goscie" ? o.rola == "impreza" || o.id == "prezes" || o.id == "mecenas" || o.id == "dyrektor" || o.id == "bankier" || o.id == "ania" || o.id == "basia" || o.id == "celina" || o.id == "mirek" || o.id == "norbert" : typ == "zadyma" ? o.rola == "zadymiarz" : typ == "gala" ? o.rola == "mieszkaniec" || o.rola == "impreza" || o.rola == "zadymiarz" && o.id != "mateusz" || o.id == "salon1" || o.id == "salon2" || o.id == "bankier" || o.id == "dyrektor" || o.id == "kulturysta" || o.id == "fitness" || o.id == "trener" || o.id == "taxi1" || o.id == "taxi2" || o.id == "kasjerd" : o.rola == "mieszkaniec" || o.rola == "impreza") w.Add(o.id); }
+        var w = new List<string>(); foreach (var o in Z.osoby) { if (!o || o.rola == "zawodnik" || o.id == "zbych" || o.id == "czeslaw" || zle.Contains(o.id)) continue; bool pl = o.rola == "plazowicz"; if (typ == "plaza" ? pl && !o.id.Equals("marek") && !(o.glos != "k1" && o.id != "edek") || o.id == "jurek" || o.id == "leszek" || o.id == "norbert" || o.id == "sportowiec" : typ == "impreza" ? o.rola == "impreza" || o.id == "ania" || o.id == "basia" || o.id == "celina" || o.id == "dorota" || o.id == "mirek" || o.id == "norbert" || o.id == "karol" || o.id == "jurek" : typ == "goscie" ? o.rola == "impreza" || o.id == "prezes" || o.id == "mecenas" || o.id == "dyrektor" || o.id == "bankier" || o.id == "ania" || o.id == "basia" || o.id == "celina" || o.id == "mirek" || o.id == "norbert" : typ == "zadyma" ? o.rola == "zadymiarz" : typ == "gala" ? !ObcyModel(o) && (o.rola == "mieszkaniec" && o.id != "lekarz3" || o.rola == "impreza" || o.rola == "zadymiarz" && o.id != "mateusz" && o.id != "kaptur" || o.id == "salon1" || o.id == "salon2" || o.id == "bankier" || o.id == "dyrektor" || o.id == "kulturysta" || o.id == "fitness" || o.id == "trener" || o.id == "kasjerd" || o.id == "sprzedawczyni" || o.id == "krupierka" || o.id == "szofer" || o.id == "cutman" || o.id == "animatorka" || o.id == "lodziarz" || o.id == "barmanka") : o.rola == "mieszkaniec" || o.rola == "impreza") w.Add(o.id); }
         for (int i = w.Count - 1; i > 0; i--) { int j = los.Next(i + 1); (w[i], w[j]) = (w[j], w[i]); } return w;
     }
     static string[] Klipy(string typ, bool k) => typ == "kibice" ? (k ? new[] { "Wiwat", "Klaszcze", "Klaszcze2", "Swietuje", "Macha", "Klaszcze" } : new[] { "Wiwat", "Klaszcze", "Klaszcze2", "Swietuje", "Wiwat", "Macha" }) : typ == "tancza" ? (k ? new[] { "Tanczy1", "Tanczy2", "TanczyHip" } : new[] { "TanczyHip", "TanczyHouse", "Tanczy2", "Tanczy1" }) : typ == "leza" ? (k ? new[] { "LezyPlecyK", "LezyBrzuchK", "LezyBokK", "SiedziPlaza" } : new[] { "LezyPlecy", "LezyBrzuch", "LezyBok" }) : k ? new[] { "StoiK1", "StoiK2", "MowiK1", "StoiK3", "MowiK2", "Telefon" } : new[] { "Stoi1", "Mowi1", "StoiLuz", "Stoi2", "Mowi2", "Oglada" };
@@ -400,8 +402,15 @@ public sealed class BraxFilmMM : MonoBehaviour
             default: uwagi.Add("nie znam " + l.co); break;
         }
     }
+    // lot po ciosie liczony przez fizykę; kto stoi na drodze, też się przewraca
+    void Lec(Akt a, Akt bijacy, Vector3 v, Vector3 ob, float siatka)
+    {
+        a.lot = true; a.idzie = a.spacer = false; a.piesc = false; var byli = new HashSet<Akt> { a, bijacy }; var l = BraxLotMM.Rzuc(a.c, a.t, v, ob, K, srodek, siatka > 0f ? siatka * K : 0f); if (!l) { a.lot = false; a.c.Graj("Nokaut", .1f, 1.35f, true); return; }
+        l.naLocie = x => { var p = x.Predkosc; if (p.magnitude < 2.2f * K) return; var kl = x.Klatka; foreach (var n in akt) if (n.woz == null && !n.lot && !byli.Contains(n)) { var d = n.t.position - kl; if (Mathf.Abs(d.y + K) > 1.3f * K) continue; d.y = 0f; if (d.sqrMagnitude > .66f * .66f * K * K) continue; byli.Add(n); var h = p; h.y = 0f; var dd = (d.normalized * .3f + h.normalized * .7f).normalized; Lec(n, a, dd * h.magnitude * .75f + Vector3.up * 1.6f * K, Vector3.Cross(Vector3.up, dd) * 2.8f + Vector3.up * R(-2.5f, 2.5f), siatka); x.Wytrac(.62f); return; } };
+    }
     void Rusz(Akt a, float dt)
     {
+        if (a.lot) return;
         if (a.woz != null || a.przy || dt <= 0f) return; var p = a.t.position; if (a.odrzut.sqrMagnitude > 1e-4f) { p += a.odrzut * Mathf.Min(1f, dt * 9f); a.odrzut *= Mathf.Exp(-dt * 9f); }
         if (a.spacer) { p += a.kier * a.v * dt; }
         else if (a.idzie)
@@ -414,10 +423,10 @@ public sealed class BraxFilmMM : MonoBehaviour
     }
 
     // ---------------- walka: prawdziwe ciosy z gry, tylko kolejność jest z planu ujęcia ----------------
-    sealed class Bij { public Akt a, b; public BraxCiosy.Cios c; public float t, sz; public bool traf, nokaut, pudlo; public string reakcja; public float sila, rod, rtempo = 1.35f; public string potem; } readonly List<Bij> bija = new List<Bij>();
+    sealed class Bij { public Akt a, b; public BraxCiosy.Cios c; public float t, sz; public bool traf, nokaut, pudlo; public string reakcja; public float sila, rod, rtempo = 1.35f; public string potem; public Vector3 lot; public float siatka, kreci; } readonly List<Bij> bija = new List<Bij>();
     void ZadajCios(Lin l)
     {
-        var a = A(l.S("kto")); var b = A(l.S("kogo")); if (a == null || b == null) return; var c = BraxCiosy.Lista.FirstOrDefault(q => q.ruch == l.S("rodzaj", "Sierp")); if (c == null) { uwagi.Add("nie ma ciosu " + l.S("rodzaj")); return; } bija.RemoveAll(q => q.a == a); float sz = l.F("tempo", 1f); a.idzie = false; a.yawDo = float.NaN; a.c.Graj(c.ruch, l.F("lacz", .1f), c.tempo * sz, true); bija.Add(new Bij { a = a, b = b, c = c, sz = sz, nokaut = l.F("nokaut") > 0f, pudlo = l.F("pudlo") > 0f, reakcja = l.S("reakcja", c.trafiony), sila = l.F("sila", 1f), potem = l.S("potem", "Garda"), rod = l.F("rod"), rtempo = l.F("rtempo", 1.35f) }); a.piesc = true;
+        var a = A(l.S("kto")); var b = A(l.S("kogo")); if (a == null || b == null) return; var c = BraxCiosy.Lista.FirstOrDefault(q => q.ruch == l.S("rodzaj", "Sierp")); if (c == null) { uwagi.Add("nie ma ciosu " + l.S("rodzaj")); return; } bija.RemoveAll(q => q.a == a); float sz = l.F("tempo", 1f); a.idzie = false; a.yawDo = float.NaN; a.c.Graj(c.ruch, l.F("lacz", .1f), c.tempo * sz, true); bija.Add(new Bij { a = a, b = b, c = c, sz = sz, nokaut = l.F("nokaut") > 0f, pudlo = l.F("pudlo") > 0f, reakcja = l.S("reakcja", c.trafiony), sila = l.F("sila", 1f), potem = l.S("potem", "Garda"), rod = l.F("rod"), rtempo = l.F("rtempo", 1.35f), lot = l.V("lot", Vector3.zero), siatka = l.F("siatka"), kreci = l.F("kreci") }); a.piesc = true;
     }
     static Vector3 Kier(Akt a, Akt b) { var d = b.t.position - a.t.position; d.y = 0f; return d.sqrMagnitude > 1e-5f ? d.normalized : a.t.forward; }
     void Bijatyka(float dt)
@@ -426,7 +435,7 @@ public sealed class BraxFilmMM : MonoBehaviour
         {
             if (!bija.Contains(q)) continue; q.t += dt; float tr = q.c.Trafia / q.sz, kon = q.c.Koniec / q.sz; var f = Kier(q.a, q.b); if (!q.c.noga && !q.pudlo) { float ci = q.t < tr ? Mathf.SmoothStep(0f, 1f, (q.t - tr * .35f) / (tr * .5f)) : 1f - Mathf.SmoothStep(0f, 1f, (q.t - tr) / .22f); q.a.c.Celuj(q.b.c.GlowaPoz + Vector3.up * .05f * K, ci); }
             if (!q.traf || !q.nokaut) q.a.t.rotation = Quaternion.Slerp(q.a.t.rotation, Quaternion.LookRotation(f), 1f - Mathf.Exp(-dt * 14f)); if (q.t < tr) { var d = q.b.t.position - q.a.t.position; d.y = 0f; float brak = d.magnitude - BraxCiosy.Dystans(q.a.c, q.b.c, q.c) - (q.pudlo ? .35f * K : 0f); if (Mathf.Abs(brak) > .01f) q.a.t.position += f * Mathf.Clamp(brak / Mathf.Max(.05f, tr - q.t), -2.4f * K, 3.8f * K) * dt; }
-            if (!q.traf && q.t >= tr) { q.traf = true; if (!q.pudlo) { q.b.idzie = false; bija.RemoveAll(x => x.a == q.b); if (q.nokaut) q.b.piesc = false; q.b.c.Wstrzasnij(f, Mathf.Clamp01(.75f * q.sila)); q.b.odrzut += f * (q.nokaut ? .34f : .2f) * q.sila * K; q.b.yawDo = float.NaN; if (q.nokaut) q.b.c.Graj(q.reakcja.StartsWith("Traf") ? "Nokaut" : q.reakcja, .1f, q.rtempo, true, q.rod); else q.b.c.Graj(q.reakcja, .06f, 1.25f, true); Krople(q.b.c.GlowaPoz + Vector3.up * .06f * K, f, q.sila); } }
+            if (!q.traf && q.t >= tr) { q.traf = true; if (!q.pudlo) { q.b.idzie = false; bija.RemoveAll(x => x.a == q.b); if (q.nokaut) q.b.piesc = false; q.b.c.Wstrzasnij(f, Mathf.Clamp01(.75f * q.sila)); q.b.odrzut += f * (q.nokaut ? .34f : .2f) * q.sila * K; q.b.yawDo = float.NaN; if (q.lot != Vector3.zero) { q.b.odrzut = Vector3.zero; Lec(q.b, q.a, (f * q.lot.x + Vector3.up * q.lot.y + Vector3.Cross(Vector3.up, f) * q.lot.z) * K, Vector3.Cross(Vector3.up, f) * 3.4f + Vector3.up * q.kreci, q.siatka); } else if (q.nokaut) q.b.c.Graj(q.reakcja.StartsWith("Traf") ? "Nokaut" : q.reakcja, .1f, q.rtempo, true, q.rod); else q.b.c.Graj(q.reakcja, .06f, 1.25f, true); Krople(q.b.c.GlowaPoz + Vector3.up * .06f * K, f, q.sila); } }
             if (q.t >= kon * .93f) { q.a.c.Graj(q.potem, .22f, 1f, true); bija.Remove(q); }
         }
     }

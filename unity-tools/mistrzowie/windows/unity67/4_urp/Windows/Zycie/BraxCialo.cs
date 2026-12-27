@@ -185,6 +185,11 @@ public sealed class BraxCialo : MonoBehaviour
     public Vector3 Biodra => kosc.Length > 0 && kosc[HIPS] ? kosc[HIPS].position : transform.position + Vector3.up;
     public Vector3 GlowaPoz => kosc.Length > HEAD && kosc[HEAD] ? kosc[HEAD].position : transform.position + Vector3.up * wzrost * Skala;
     public Transform Dlon(bool prawa) => kosc.Length > 17 ? kosc[prawa ? 17 : 9] : null;
+    /// <summary>poza, w której kości właśnie leżą (po locie liczonym przez fizykę), staje się pozą wyjściową dla następnego nagranego ruchu</summary>
+    public void PrzejmijPoze()
+    {
+        if (rel == null) Przygotuj(); var iq = Quaternion.Inverse(transform.rotation); for (int i = 0; i < kosc.Length; i++) swiat[i] = kosc[i] ? iq * kosc[i].rotation * Quaternion.Inverse(spocz[i]) : Quaternion.identity; rel[0] = swiat[0]; var ibio = Quaternion.Inverse(swiat[0]); for (int i = 1; i < kosc.Length; i++) rel[i] = kosc[i] ? ibio * swiat[i] : rel[0]; hNow = (transform.InverseTransformPoint(kosc[HIPS].position) - biodra0) / Mathf.Max(.01f, biodraY); dosuw = 0f; stNow = float.NaN; przejscie = 0f; wstrzas = 0f;
+    }
     /// <summary>po przestawieniu postaci (wstawanie po upadku): zdejmij z pozy przesunięcie i obrót, które przejął korzeń</summary>
     public void PrzejmijKorzen(float obrotKorzenia, Vector3 przesuniecieBioder)
     {

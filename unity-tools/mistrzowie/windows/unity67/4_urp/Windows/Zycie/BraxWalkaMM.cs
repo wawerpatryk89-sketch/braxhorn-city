@@ -63,7 +63,7 @@ public sealed class BraxWalkaMM : MonoBehaviour
         foreach (var z in w.z) if (z.o && z.o.cialo) z.o.cialo.Graj("Garda", .3f); walki.Add(w); if (zGraczem) BraxPolicjaMM.Jest?.Bojka(w); return w;
     }
     public void Przerwij(Walka w, int zwyc) { if (!w.trwa) return; w.trwa = false; w.zwyciezca = zwyc; walki.Remove(w); foreach (var z in w.z) { bool lezy = z.f == Faza.Lezy || z.f == Faza.Wstaje; if (z.o) { if (lezy) dochodza.Add(z); else { z.o.UstawBryle(true); z.o.Oddaj(); } } } if (w == Gracza) { var g = ZGracz; hpGracza = Mathf.Clamp(100f * g.hp / g.maks, 20f, 100f); Gracza = null; ZGracz = null; if (g.f == Faza.Lezy || g.f == Faza.Wstaje) graczWstaje = g; else OddajGracza(); } w.koniec?.Invoke(w, zwyc); }
-    void OddajGracza() { if (cialoGracza) cialoGracza.enabled = false; }
+    void OddajGracza() { BraxLotMM.Skoncz(cialoGracza); if (cialoGracza) cialoGracza.enabled = false; }
     // znokautowani leżą jeszcze chwilę, wstają i dopiero wracają do swojego planu
     readonly List<Z> dochodza = new List<Z>(); Z graczWstaje; public static bool GraczLezy => Jest && Jest.graczWstaje != null;
     bool Dochodzi(Z z, float dt) { z.t += dt; if (z.f == Faza.Lezy) { if (z.t > 3.4f) Wstan(z); return false; } return z.c.Koniec || z.t > 3.4f; }
@@ -93,7 +93,7 @@ public sealed class BraxWalkaMM : MonoBehaviour
     // ---------------- pętla ----------------
     void Fazuj(Z z, Faza f) { z.f = f; z.t = 0f; }
     void Update()
-    {
+    { BraxLotMM.Zegar();
         float dt = Time.deltaTime; if (dt <= 0f) return; var gr = BraxChampionsGry.Gracz; if (gr && gr.Wstrzymany) return; if (Gracza == null) { hpGracza = Mathf.Min(100f, hpGracza + dt * 2.2f); } Dochodza(dt);
         for (int i = walki.Count - 1; i >= 0; i--) { if (i < walki.Count) Krok(walki[i], Mathf.Min(dt, .05f)); }
         if (Gracza != null) Kadr(dt);
@@ -180,19 +180,38 @@ public sealed class BraxWalkaMM : MonoBehaviour
         if (q.f == Faza.Blok && Vector3.Dot(q.T.forward, -f) > .3f) { q.hp = Mathf.Max(1f, q.hp - moc * .12f); q.kond = Mathf.Max(0f, q.kond - moc * 1.4f); q.odrzut += f * .22f * K; q.c.Wstrzasnij(f, .35f); BraxGlosy.Zagraj(BraxGlosy.Blok, gdzie, .9f, UnityEngine.Random.Range(.9f, 1.1f)); z.stop = q.stop = .03f; return; }
         q.hp -= moc; q.c.Wstrzasnij(f, Mathf.Clamp01(moc / 14f)); q.odrzut += f * (.12f + moc * .022f) * K; BraxGlosy.Zagraj(c.noga ? BraxGlosy.Kop : BraxGlosy.Cios, gdzie, Mathf.Clamp(.6f + moc * .03f, .6f, 1f), UnityEngine.Random.Range(.9f, 1.12f)); z.stop = q.stop = moc > 11f ? .075f : .045f;
         if (z.g || q.g) wstrzas = Mathf.Min(1f, wstrzas + moc * .035f); if (z.g) ostatniTrafiony = Time.time;
-        if (q.hp <= 0f) { q.hp = 0f; if (w.sparing) q.hp = 1f; Poloz(w, z, q); return; }
-        bool nokdaun = moc > 14f && UnityEngine.Random.value < .3f && q.hp < q.maks * .55f; if (nokdaun) { Poloz(w, z, q); return; }
+        if (q.hp <= 0f) { q.hp = 0f; if (w.sparing) q.hp = 1f; Poloz(w, z, q, c, moc, f); return; }
+        bool nokdaun = moc > 14f && UnityEngine.Random.value < .3f && q.hp < q.maks * .55f; if (nokdaun) { Poloz(w, z, q, c, moc, f); return; }
         if (q.f != Faza.Cios || moc > 7f) { Fazuj(q, Faza.Trafiony); q.c.Graj(c.trafiony, .06f, 1.35f, true); }
     }
-    void Poloz(Walka w, Z z, Z q)
+    // ---------------- lot po mocnym ciosie: fizyka ciała, zwolnienie, wpadanie w następnych ----------------
+    /// <summary>pęd i obrót z rodzaju ciosu: podbródkowy podrzuca, sierp i obrotówka zakręcają, kop wyrzuca najdalej</summary>
+    public static Vector3 Ped(BraxCiosy.Cios c, Vector3 f, float moc, float K, out Vector3 obrot)
     {
-        Fazuj(q, Faza.Lezy); q.c.Graj(q.o && q.o.Ziarno % 2 == 0 ? "Pada" : "Nokaut", .1f, 1.5f, true); BraxGlosy.Zagraj(BraxGlosy.Upadek, q.P, .9f); if (z.druzyna == 0) w.kd0++; else w.kd1++; if (q.o) q.o.UstawBryle(false);
+        float s = Mathf.Clamp(moc / 15f, .7f, 1.5f); bool pod = c.ruch == "Podbrodkowy", kreci = c.ruch.StartsWith("Sierp") || c.ruch == "KopObrot"; var bok = Vector3.Cross(Vector3.up, f); obrot = bok * (pod ? 4.2f : c.dol ? -1.5f : 3f) * s + Vector3.up * (kreci ? UnityEngine.Random.value < .5f ? 5f : -5f : UnityEngine.Random.Range(-1.2f, 1.2f)); return (f * (pod ? 2.5f : c.noga ? 6.4f : 4.7f) * s + Vector3.up * (pod ? 4.3f : c.noga ? 3f : 2.5f) * Mathf.Sqrt(s)) * K;
+    }
+    bool Rzuc(Walka w, Z q, Vector3 v, Vector3 ob)
+    {
+        var l = BraxLotMM.Rzuc(q.c, q.T, v, ob, K, w != null ? w.srodek : Vector3.zero, w != null && w.promien > 0f ? w.promien - .12f * K : 0f, q.g ? q.g.body : null, !q.g); if (!l) return false; if (q.o) q.o.UstawBryle(false); var byli = new HashSet<BraxOsoba>(); if (q.o) byli.Add(q.o);
+        l.naUderzenie = p => { BraxGlosy.Zagraj(BraxGlosy.Upadek, l.Klatka, Mathf.Clamp(.55f + p * .05f, .55f, 1f)); if (Gracza != null && ZGracz != null && (ZGracz.P - l.Klatka).sqrMagnitude < 64f * K * K) wstrzas = Mathf.Min(1f, wstrzas + p * .05f); };
+        l.naLocie = x => Wpada(w, q, x, byli); return true;
+    }
+    void Wpada(Walka w, Z q, BraxLotMM l, HashSet<BraxOsoba> byli)
+    {
+        var v = l.Predkosc; if (v.magnitude < 2.3f * K) return; var kl = l.Klatka; bool Blisko(Vector3 p) { var d = p - kl; if (Mathf.Abs(d.y + 1f * K) > 1.25f * K) return false; d.y = 0f; return d.sqrMagnitude < .62f * .62f * K * K && Vector3.Dot(d, v) > 0f; }
+        Vector3 Dalej(Vector3 p) { var d = p - kl; d.y = 0f; var h = v; h.y = 0f; return (d.normalized * .35f + h.normalized * .65f).normalized * h.magnitude * .72f + Vector3.up * 1.5f * K; } Vector3 Ob(Vector3 d) => Vector3.Cross(Vector3.up, d.normalized) * 2.6f + Vector3.up * UnityEngine.Random.Range(-2.5f, 2.5f);
+        if (w != null) foreach (var n in w.z) if (n != q && n.Stoi && Blisko(n.P)) { if (n.o && !byli.Add(n.o)) continue; var d = Dalej(n.P); n.hp = Mathf.Max(1f, n.hp - 8f); if (n.g) { n.odrzut += d * .06f; Fazuj(n, Faza.Trafiony); n.c.Graj("TrafCialo", .08f, 1.2f, true); wstrzas = 1f; } else { Fazuj(n, Faza.Lezy); Rzuc(w, n, d, Ob(d)); } BraxGlosy.Zagraj(BraxGlosy.Upadek, n.P, .8f); l.Wytrac(.6f); return; }
+        var zy = BraxZycie.Jest; if (!zy) return; foreach (var o in zy.osoby) if (o && o.przejeta == null && o.Widoczna && !o.wAucie && o.cialo && !byli.Contains(o) && Blisko(o.transform.position)) { byli.Add(o); var d = Dalej(o.transform.position); o.Przejmij(this); var n = new Z { o = o, c = o.cialo, f = Faza.Lezy }; if (Rzuc(null, n, d, Ob(d))) dochodza.Add(n); else o.Oddaj(); BraxGlosy.Zagraj(BraxGlosy.Upadek, o.transform.position, .8f); l.Wytrac(.6f); return; }
+    }
+    void Poloz(Walka w, Z z, Z q, BraxCiosy.Cios c, float moc, Vector3 f)
+    {
+        Fazuj(q, Faza.Lezy); var ped = Ped(c, f, moc, K, out var ob); if (!w.sparing && Rzuc(w, q, ped, ob)) { if (z.g || q.g) { BraxLotMM.Zwolnij(.17f, 1.25f); wstrzas = 1f; } } else { q.c.Graj(q.o && q.o.Ziarno % 2 == 0 ? "Pada" : "Nokaut", .1f, 1.5f, true); BraxGlosy.Zagraj(BraxGlosy.Upadek, q.P, .9f); } if (z.druzyna == 0) w.kd0++; else w.kd1++; if (q.o) q.o.UstawBryle(false);
         if (q.hp <= 0f && z.o && UnityEngine.Random.value < .5f) z.o.Powiedz("wygrany", false);
     }
     // wstawanie: korzeń przechodzi pod biodra i obraca się tak, żeby głowa została tam, gdzie leżała
     public static void Wstan(Z z)
     {
-        var c = z.c; float k = c.KierunekLezenia(); var b = c.Biodra; var t = z.T; var r = BraxRuchy.R("WstajeZ"); float s = c.Skala; float y0 = t.eulerAngles.y; const float LezyWRuchu = 180f; float nowy = k + LezyWRuchu; Vector3 h0 = r.h[0] * c.biodraY; var q = Quaternion.Euler(0f, nowy, 0f); var p = b - q * new Vector3(h0.x, 0f, h0.z) * s; p.y = t.position.y;
+        BraxLotMM.Skoncz(z.c); var c = z.c; float k = c.KierunekLezenia(); var b = c.Biodra; var t = z.T; var r = BraxRuchy.R("WstajeZ"); float s = c.Skala; float y0 = t.eulerAngles.y; const float LezyWRuchu = 180f; float nowy = k + LezyWRuchu; Vector3 h0 = r.h[0] * c.biodraY; var q = Quaternion.Euler(0f, nowy, 0f); var p = b - q * new Vector3(h0.x, 0f, h0.z) * s; p.y = t.position.y;
         if (z.g) { z.g.body.enabled = false; t.SetPositionAndRotation(p, q); z.g.body.enabled = true; } else { z.o.Ustaw(p, nowy); z.o.UstawBryle(true); }
         c.PrzejmijKorzen(Mathf.DeltaAngle(y0, nowy), new Vector3(h0.x, 0f, h0.z) / c.biodraY); c.Graj("WstajeZ", .55f, 1.5f, true); z.f = Faza.Wstaje; z.t = 0f; z.kond = 45f;
     }

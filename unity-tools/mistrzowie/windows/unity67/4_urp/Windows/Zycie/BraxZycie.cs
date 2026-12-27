@@ -29,8 +29,19 @@ public sealed class BraxZycie : MonoBehaviour
     static float zegarPoprz = -1f; Camera kam; Transform gracz; public Transform Gracz => gracz; public Camera Kamera => kam ? kam : kam = Camera.main;
     public readonly Queue<BraxOsoba> kolejka = new Queue<BraxOsoba>(); NavMeshObstacle przeszkoda; int obrot; bool gotowe; Plane[] ostrosl = new Plane[6];
 
+    // Postacie zawsze w pełnej rozdzielczości, w jakiej zrobił je właściciel (27.12, 19:20: „one mają być full jakość”): strumieniowanie tekstur nie może im podsunąć mniejszej wersji.
+    static readonly HashSet<Texture2D> pelne = new HashSet<Texture2D>(); static readonly List<Material> matPelne = new List<Material>();
+    public static void PelneTekstury(GameObject g)
+    {
+        if (!g) return; foreach (var r in g.GetComponentsInChildren<Renderer>(true)) { r.GetSharedMaterials(matPelne); foreach (var m in matPelne) if (m) foreach (int id in m.GetTexturePropertyNameIDs()) if (m.GetTexture(id) is Texture2D t && t.streamingMipmaps && pelne.Add(t)) t.requestedMipmapLevel = 0; }
+    }
+    System.Collections.IEnumerator TeksturyWszystkich()
+    {
+        yield return new WaitForSecondsRealtime(4f); pelne.Clear(); int i = 0; foreach (var o in osoby) { if (o) PelneTekstury(o.gameObject); if (++i % 6 == 0) yield return null; } if (BraxChampionsGry.Gracz) PelneTekstury(BraxChampionsGry.Gracz.gameObject); Debug.Log("BRAX_ZYCIE postacie w pełnej rozdzielczości: tekstur " + pelne.Count);
+    }
     void Awake()
     {
+        StartCoroutine(TeksturyWszystkich());
         // klasy z cudzym plikiem (BraxMapaMM.cs, BraxPlazaMM.cs) Unity gubi przy zapisie sceny, więc dochodzą przy starcie
         if (!GetComponent<BraxZycieHud>()) gameObject.AddComponent<BraxZycieHud>(); if (!GetComponent<BraxProgramMM>()) gameObject.AddComponent<BraxProgramMM>(); if (!GetComponent<BraxWejscieMM>()) gameObject.AddComponent<BraxWejscieMM>(); if (!GetComponent<BraxZdrowieMM>()) gameObject.AddComponent<BraxZdrowieMM>(); if (!GetComponent<BraxTrybunyMM>()) gameObject.AddComponent<BraxTrybunyMM>();
         Jest = this; if (nav) inst = NavMesh.AddNavMeshData(nav); lacza = BraxSiec.Wlacz(siec); NavMesh.SetAreaCost(3, 14f); NavMesh.pathfindingIterationsPerFrame = 400;
