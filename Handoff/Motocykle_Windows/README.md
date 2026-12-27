@@ -12,6 +12,12 @@ Oddzielne materiały do oceny dla Claude Code. Nie zmieniono aktywnej gry. Każd
 | VAREL R4 | Czerwony ścigacz V4 | [Kadr](KADRY_4K/VAREL_R4_4K.jpg) | [VarelR4](VAREL_R4/Assets/Braxhorn/VarelR4) |
 | BRAXHORN X1000R | Ścigacz z przodem V2 | [Kadr](KADRY_4K/BRAXHORN_X1000R_V2_4K.jpg) | [BraxhornX1000R](BRAXHORN_X1000R/Assets/BraxhornX1000R) |
 
+![Garaż BRAXHORN CITY](Garaz_7.jpg)
+
+## Filmy i dźwięki
+
+[Siedem filmów z dźwiękiem](FILMY/README.md) ma razem 1 min 57 s. Odtwórz pliki z folderu FILMY po wykonaniu polecenia poniżej. Kadry mają rozdzielczość 3840 × 2160, a filmy 1920 × 1080. Pliki źródłowe, podglądy i wspólne materiały pozostają poza scenami gry.
+
 ## Pobranie dla Claude
 
 Pracuj w krótkiej ścieżce poza grą. Wymagane są Git i Python 3.9 lub nowszy. Pobierz [Pobierz_Moto7.py](Pobierz_Moto7.py) i uruchom go w pustym katalogu poleceniem `python Pobierz_Moto7.py`. Na Linuksie można użyć `python3`. Skrypt pobiera wydzieloną gałąź, łączy części z `_parts`, sprawdza SHA-256, a następnie składa osobną kopię źródeł Unity z mapami 4K i obsługą dźwięków oraz wydechów. Skrypt nie zapisuje do działającej gry.
