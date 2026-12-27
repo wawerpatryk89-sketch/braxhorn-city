@@ -39,3 +39,19 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\pobierz.ps1 -Zrodlo "https
 3. Przeczytać `C:\BRAXHORN_R1_PROBKA\Assets\R1\CZYTAJ_PROBKA.md`, potem skopiować `Assets\R1` na `Assets\R1` w projekcie Unity z nadpisaniem. Nazwy, foldery i punkty zaczepienia są te same.
 
 Cofnięcie: skopiować te same pliki z pierwszej paczki. Próbka nie była otwierana w Unity.
+
+## Ustawki z 27.12: piwnice 30A i 32A, alejka między garażami, polana w lesie
+
+Folder `ustawki` na tej gałęzi: 3 paczki, 43 pliki, po rozpakowaniu około 0,2 GB. Wgrywać jako trzecie, po pierwszej paczce i po próbce, bo bierze z nich 169 tekstur i podmienia blok 32a z próbki.
+
+1. Skopiować `pobierz.ps1` i `klucz.xml` do **kolejnego nowego folderu**, bez podfolderu `pobrane`.
+2. Uruchomić w tym folderze:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File .\pobierz.ps1 -Zrodlo "https://raw.githubusercontent.com/wawerpatryk89-sketch/braxhorn-city/miasto-r1-budynki/ustawki" -Cel "C:\BRAXHORN_R1_USTAWKI"
+```
+
+3. Przeczytać `C:\BRAXHORN_R1_USTAWKI\Assets\R1\CZYTAJ_USTAWKI.md`, potem skopiować `Assets\R1` na `Assets\R1` w projekcie Unity z nadpisaniem.
+4. Dodać dwa nowe obiekty z `plan_ustawki.json` i usunąć drzewa z listy w tym samym pliku.
+
+Cofnięcie: blok 30a z pierwszej paczki, blok 32a z próbki, dwa nowe obiekty usunąć. Tej paczki nie otwierano w Unity.
