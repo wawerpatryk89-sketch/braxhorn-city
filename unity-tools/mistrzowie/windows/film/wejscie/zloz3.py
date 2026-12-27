@@ -29,7 +29,7 @@ if not SAM:
     rw=wez(D+'rywal.ogg'); rw=np.concatenate([rw,rw]); ri=int(S('b11')*R); nn=min(len(rw),N-ri); riw[ri:ri+nn]=rw[:nn]*(np.sqrt((m**2).mean())/max(1e-4,np.sqrt((rw**2).mean())))
     tr=obw([(0,1),(S('b12')-.12,1),(S('b12')+.01,0),(K,0)]); riw=(riw*(1-tr)+flt(riw,480,'low')*1.3*tr)*obw([(0,1),(S('b13'),1),(S('b13')+1.2,.35),(K,.2)])
 # w tunelu muzyka dudni zza ściany, po wyjściu do hali otwiera się na pierwszym uderzeniu
-tl=obw([(0,0),(K,0)])   # muzyka uderza od razu, pełna, po nazwisku; w=((mus*(1-tl)+flt(mus,520,'low')*1.25*tl)+riw)*obw([(0,.95),(K-1.4,.95),(K-.05,0)])
+tl=obw([(0,0),(K,0)]); w=((mus*(1-tl)+flt(mus,520,'low')*1.25*tl)+riw)*obw([(0,.95),(K-1.4,.95),(K-.05,0)])   # muzyka uderza od razu, pełna, po nazwisku
 def dodaj(p,t0,glos,od=0.,ile=None,wej=.05,wyj=.6,hp=110):
     x=flt(wez(D+p,od,ile),hp,'high',2); n=len(x); o=np.minimum(1,np.minimum(np.arange(n)/(wej*R),(n-1-np.arange(n))/(wyj*R)))[:,None].astype(np.float32); x*=o*glos/max(1e-4,np.sqrt((x**2).mean()))*.1; i=int(t0*R)
     if i<0: x=x[-i:]; i=0
