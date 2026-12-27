@@ -1,0 +1,147 @@
+{
+  "repozytorium": "wawerpatryk89-sketch/braxhorn-city",
+  "galaz": "miasto-koro",
+  "projekt": "Miasto Mistrzów / Windows / Wyspa Zwierząt",
+  "zadania": [
+    262,
+    266
+  ],
+  "zasob": "Koro (Igor) i kwiat Aurelia",
+  "do_sprawdzenia": "koro-v4",
+  "otwarcie": "paczka_pc/pobierz_paczke.ps1 na komputerze z kluczem odbiorcy",
+  "paczki": [
+    {
+      "nazwa": "koro-v4",
+      "rola": "aktualna do oceny",
+      "spis": "pc/koro-v4.json",
+      "sha256_spisu": "6c933b404ba7f6006f424f19eb0464bfa1baec627d987372bb7d93a0c9ba86d2",
+      "liczba_czesci": 51,
+      "polecenie": ".\\pobierz_paczke.ps1 -Galaz miasto-koro -Nazwa koro-v4"
+    },
+    {
+      "nazwa": "koro-v2",
+      "rola": "oryginał V2 na żądanie",
+      "spis": "pc/koro-v2.json",
+      "sha256_spisu": "2686f3ca824ef0e1f7d7ed0a746084a65e770fc1b08ab62b5f0b3eeea0cf852d",
+      "liczba_czesci": 38,
+      "polecenie": ".\\pobierz_paczke.ps1 -Galaz miasto-koro -Nazwa koro-v2"
+    },
+    {
+      "nazwa": "koro-archiwum",
+      "rola": "historia i podglądy",
+      "spis": "pc/koro-archiwum.json",
+      "sha256_spisu": "0b47b9c9e59fe1d78eb8c16d7ce6f098e857b65d53247b0e39a6f59b9c308982",
+      "liczba_czesci": 50,
+      "polecenie": ".\\pobierz_paczke.ps1 -Galaz miasto-koro -Nazwa koro-archiwum"
+    }
+  ],
+  "pliki": [
+    {
+      "nazwa": "BRAXHORN_Goryl_i_Aurelia_V4.zip",
+      "bajty": 71281429,
+      "sha256": "6ee98d07841a282762f175ef41fcfc6d5b98320c58ad9920db13c433ff56a964",
+      "paczka": "koro-v4"
+    },
+    {
+      "nazwa": "BRAXHORN_Goryl_i_Aurelia_V4.pdf",
+      "bajty": 5958156,
+      "sha256": "859fc1357b653f933fad051d5d1684610465fc249192c60cecedc64ae7b846ba",
+      "paczka": "koro-v4"
+    },
+    {
+      "nazwa": "BRAXHORN_Koro_V2_Aurelia_Unity6_Windows.zip",
+      "bajty": 38978797,
+      "sha256": "3c791eca6ab624ceb0025a3c8b510f93cc9fb86d76a5b845fc23f114aea055ab",
+      "paczka": "koro-v2"
+    },
+    {
+      "nazwa": "Koro_V2.mp4",
+      "bajty": 17535740,
+      "sha256": "bae463fe5367ff48017a437c635956dca21808f7470e23d2cd16fe62d0263ed8",
+      "paczka": "koro-v2"
+    },
+    {
+      "nazwa": "BRAXHORN_Koro_Aurelia_Unity6_Windows.zip",
+      "bajty": 29619056,
+      "sha256": "48153dd9d399d353e7e6f4a036ab6a7bb70e9a43f97e3bb6ffab6c5fec58d12e",
+      "paczka": "koro-archiwum"
+    },
+    {
+      "nazwa": "Koro_i_Aurelia.mp4",
+      "bajty": 30069032,
+      "sha256": "10e1e02dae47ceb533ea998c5462a2383aa50aeca98408ad56bd66c83c7d7c33",
+      "paczka": "koro-archiwum"
+    },
+    {
+      "nazwa": "Koro.jpg",
+      "bajty": 709347,
+      "sha256": "0c86f429f23a014e39020b797d78d34bed6a32260a7fc45742587904c960668b",
+      "paczka": "koro-archiwum"
+    },
+    {
+      "nazwa": "Koro_Ryk.jpg",
+      "bajty": 581754,
+      "sha256": "eb8f8d23a30b3d33c476bfe16c5671c06eaa90e0cd19e01856c952ba23913ff9",
+      "paczka": "koro-archiwum"
+    },
+    {
+      "nazwa": "Koro_Wspinaczka.jpg",
+      "bajty": 502790,
+      "sha256": "db503874a27c08ac92ffc4a8240100ea9e16a81857309d7d10aca6510ea1465f",
+      "paczka": "koro-archiwum"
+    },
+    {
+      "nazwa": "Koro_Szarza_V3.mp4",
+      "bajty": 12345888,
+      "sha256": "57fe9f7eb26a9751afad9bd047e9e0e5aa6b513ccbe2d3bdfe48aeb1d8810c16",
+      "paczka": "koro-archiwum"
+    },
+    {
+      "nazwa": "Aurelia.jpg",
+      "bajty": 555171,
+      "sha256": "313ee642b2fb8479ee2107686d04ff70b61ad7784554f3774796164214a0bb14",
+      "paczka": "koro-v4",
+      "w_zip": "Dla_wykonawcy/Podglad/Aurelia.jpg"
+    },
+    {
+      "nazwa": "Igor_Dlonie_i_atak_V4.mp4",
+      "bajty": 14329101,
+      "sha256": "c8d1d0f45057d40cb7f2cb3fa952f132253554978ed9c995581badfda9884545",
+      "paczka": "koro-v4",
+      "w_zip": "Dla_wykonawcy/Podglad/Igor_Dlonie_i_atak_V4.mp4"
+    },
+    {
+      "nazwa": "Koro_V2.jpg",
+      "bajty": 839942,
+      "sha256": "983a139fefd15c2b1a4c1e2dd0ec7ed497bd9114f356da374a0f5872a20296f3",
+      "paczka": "koro-v4",
+      "w_zip": "Dla_wykonawcy/Podglad/Koro_V2.jpg"
+    },
+    {
+      "nazwa": "Koro_V2_Dzungla.jpg",
+      "bajty": 1062420,
+      "sha256": "bf9a07616996972cc96107f16f0f3ca59fb2e55b699303bbd0f9f3c1dacb46c9",
+      "paczka": "koro-v4",
+      "w_zip": "Dla_wykonawcy/Podglad/Koro_V2_Dzungla.jpg"
+    },
+    {
+      "nazwa": "Koro_V2_Ryk.jpg",
+      "bajty": 639264,
+      "sha256": "94fa65586b4826712c6de2ffa1036ed93265c240cf74e9ab92bddfc43abf5ddf",
+      "paczka": "koro-v4",
+      "w_zip": "Dla_wykonawcy/Podglad/Koro_V2_Ryk.jpg"
+    },
+    {
+      "nazwa": "Koro_Wspinaczka_V3.mp4",
+      "bajty": 9003277,
+      "sha256": "1588fad1b2678762bbc62bcf5d797a34904192d6d06cd26b9c49335191869a78",
+      "paczka": "koro-v4",
+      "w_zip": "Dla_wykonawcy/Podglad/Koro_Wspinaczka_V3.mp4"
+    }
+  ],
+  "uwagi": [
+    "Zweryfikować w Unity na Windows.",
+    "WAV są generowane. Wymagane nagrania na wolnej licencji przed publikacją w grze.",
+    "Otworzyć ZIP poza Assets. Nie łączyć wersji."
+  ]
+}
