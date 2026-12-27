@@ -1,0 +1,13 @@
+# E3. uderza muzyka: Brax powoli biegnie przez dym
+czas 4.2
+przed 2.6
+wstaw hala
+wstaw wej
+dym p=0,1.1,19.3 roz=2.2,.4,1.4 r=.8..2.4 ile=80 zycie=2.6 alfa=.26 kolor=dfffd0
+hala .10 otoczenie=.14
+aktor B brax p=0,1.2,22.6 yaw=180 klip=Trucht
+B idz t=-.4 p=0,0,6 v=2.15 od=2.0 klip=Trucht stan=0
+B piesci 1 t=-1
+swiatlo przyp=B p=.8,2.6,3.2 c=0,1.4,0 e=.9 d=3.4 kat=40 zasieg=7 kolor=ffe6c8
+kam t=0 p=.3,1.3,12.4 c=0,2.0,20 fov=40 ost=B drganie=.8 przeslona=2.8
+kam t=4.2 p=-.2,1.2,9.6 na=B c=0,.1,0 fov=42 ost=B

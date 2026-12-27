@@ -1,0 +1,18 @@
+# E0. sędzia na środku z mikrofonem, nad bramą ekran z bilansem
+czas 4.6
+przed 1.0
+wstaw hala
+wstaw brama
+hala .12 otoczenie=.18
+trybuny obsada=1.6 nastroj=1.0 patrz=sedzia zywi=170
+blyski 26
+ekran p=0,6.3,13.2 yaw=180 sz=5.6 plik=tablica_brax.png e=1.0
+sedzia p=0,0,.2 yaw=180 gest=Welcome
+mikrofon sedzia
+swiatlo p=0,7.5,-2.2 c=0,1.1,.2 e=2.2 d=6.5 kat=17 zasieg=16 kolor=fff4e2 cien=1
+swiatlo p=-1.4,2.6,-2.6 na=0,1.5,.2 e=.9 d=3.2 kat=46 zasieg=8 kolor=ffe8cc
+snop p=0,9,-1.2 c=0,0,.2 kat=8 dl=12 e=1 dym=.7 kolor=fff4e2
+snop p=-7,9,8 c=-4,0,3 kat=8 dl=15 e=1.1 dym=.7 kolor=9dff5c ruch=22 szybko=2.4
+snop p=7,9,8 c=4,0,3 kat=8 dl=15 e=1.1 dym=.7 kolor=7fd8ff ruch=22 szybko=2.4
+kam t=0 p=-1.5,.7,-4.6 c=0,2.35,.6 fov=58 ost=sedzia drganie=.6 przeslona=5
+kam t=4.6 p=.5,.95,-3.5 c=0,2.25,.6 fov=56 ost=sedzia

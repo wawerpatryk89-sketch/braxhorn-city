@@ -80,14 +80,14 @@ public sealed class BraxWejscieMM : MonoBehaviour
     {
         var L = BraxLigaMM.Jest; var bil = L ? L.Bilans(k.id) : (0, 0, 0); var ost = L ? L.Ostatnia(k.id) : ("", false, false); Kolory(k);
         StartCoroutine(Przyciemnij(1f, 1.6f)); Ciecie(t => Kadr(P(Mathf.Lerp(1.5f, .6f, Gladko(t / 9f)), Podloga + Mathf.Lerp(1.5f, 1.25f, Gladko(t / 9f)), Mathf.Lerp(20f, 24.5f, Gladko(t / 9f))), P(0f, Podloga + 1.75f, 35f), 40f, 0f)); Tlum(.4f);
-        yield return Mow(zapowiedz + (pierwszy ? "" : brax.ona ? "ka" : "")); Muzyka(pierwszy ? "BraxStartMuzyka" : "Arena/Dzwiek/rywal", .8f, true); Karta(k, bil, ost); dymStale = 26f; yield return Mow(k.id + "_wzrost", k.id + "_waga");
+        yield return Mow(zapowiedz + (pierwszy ? "" : brax.ona ? "ka" : "")); if (!pierwszy) Muzyka("Arena/Dzwiek/rywal", .8f, true); Karta(k, bil, ost); dymStale = 26f; yield return Mow(k.id + "_wzrost", k.id + "_waga");
         // bilans naprawdę z ligi: wygrane, porażki, nokauty i ostatnia walka
         Zapowiadacz(); var l = new List<string>(); int w = bil.Item1, p = bil.Item2, n = bil.Item3; if (w + p == 0) l.Add("debiut"); else { l.Add("bilans"); l.Add("wyg_" + Mathf.Min(w, 30)); if (p == 0) l.Add(k.ona ? "niepokonana" : "niepokonany"); else l.Add("por_" + Mathf.Min(p, 30)); if (n > 0) l.Add("ko_" + Mathf.Min(n, 25)); }
         if (ost.Item1 != "") l.Add((ost.Item2 ? ost.Item3 ? k.ona ? "nokautk_" : "nokaut_" : k.ona ? "pokonala_" : "pokonal_" : k.ona ? "przegrala_" : "przegral_") + ost.Item1); yield return Mow(l.ToArray());
         Ciecie(t => Kadr(P(-.5f, Podloga + Mathf.Lerp(.75f, .95f, t / 6f), Mathf.Lerp(28.6f, 29.2f, Gladko(t / 6f))), P(0f, Podloga + 1.5f, 35f), 42f, 0f)); Tlum(.7f); yield return Mow(k.id + "_opis"); karta = null; Slup(); yield return Mow(k.id + "_ksywa");
 
         // drzwi: dym, światło w plecy, wychodzi
-        MuzykaPelna(); Krzyk(pierwszy ? "wiwat3" : "wiwat4", 1f); if (!pierwszy) Zagraj_("buczenie", .5f); Tlum(1f); Trybuny(true); Patrza(k); Przenies(k, P(0f, Podloga, 34.1f), -kDrzwi); k.v = 0f; dymStale = 60f; float wolno = 1.35f, szybko = pierwszy ? 2.45f : k.id == "goryl" ? 3.4f : 4.1f; // Brax (właściciel, 27.12, 18:43): powoli wchodzi, dopiero potem trucht
+        if (pierwszy) { yield return Czekaj(.35f); Muzyka("BraxStartMuzyka", .1f, false); } MuzykaPelna(); if (pierwszy) ZejdzSedzia(); Krzyk(pierwszy ? "wiwat3" : "wiwat4", 1f); if (!pierwszy) Zagraj_("buczenie", .5f); Tlum(1f); Trybuny(true); Patrza(k); Przenies(k, P(0f, Podloga, 34.1f), -kDrzwi); k.v = 0f; dymStale = 60f; float wolno = pierwszy ? 2.15f : 1.35f, szybko = pierwszy ? 2.45f : k.id == "goryl" ? 3.4f : 4.1f; // Brax (właściciel, 27.12, 20:13): od razu powoli biegnie
         yield return Dojdz(k, P(0f, Podloga, 29.4f), wolno, false);
         Vector3 sp = k.T.position; Ciecie(t => { sp = Vector3.Lerp(sp, k.T.position, 1f - Mathf.Exp(-DT * 9f)); float s = Mathf.Lerp(3.7f, 2.7f, Gladko(t / 3f)); Kadr(sp - kDrzwi * s * K + bok * Mathf.Sin(t * .55f) * .8f * K + Vector3.up * 1.42f * K, sp + Vector3.up * 1.36f * K, 40f, s); });
         yield return Dojdz(k, P(0f, Podloga, 26.8f), wolno, false); yield return Dojdz(k, P(0f, Podloga, pierwszy ? 21.5f : 15.9f), pierwszy ? wolno : szybko, !pierwszy);
@@ -110,11 +110,20 @@ public sealed class BraxWejscieMM : MonoBehaviour
         Ciecie(t => Kadr(P(-1.9f * str, 1.25f, .4f), k.T.position + Vector3.up * 1.25f * K, 50f, Mathf.Max(1.5f, Vector3.Distance(kam.transform.position, k.T.position) / K))); yield return Dojdz(k, P(0f, Podloga, 5.9f), szybko * .8f, false); yield return Dojdz(k, P(0f, 0f, 4f), szybko * .62f, false);
         var cel = pierwszy ? P(0f, 0f, .3f) : P(-1.4f, 0f, .6f); yield return Dojdz(k, cel, szybko * .75f, true); Krzyk("wiwat2", 1f); k.patrzNa = P(8f * str, 0f, 6f);
         float od0 = 205f * str; Ciecie(t => { float kt = od0 + str * t * 17f; var c = k.T.position; var q = c + Quaternion.AngleAxis(kt, Vector3.up) * kDrzwi * 3.05f * K; q = srodek + Vector3.ClampMagnitude(q - srodek, promien - .55f * K); q.y = c.y + Mathf.Lerp(.9f, 1.5f, Gladko(t / 6f)) * K; Kadr(q, c + Vector3.up * 1.22f * K, 47f, 3f); });
-        if (pierwszy) { Krzyk("wiwat1", 1f); k.patrzNa = P(3f, 0f, 9f); yield return Ruch(k, "Wygrana", 2.9f); yield return Ruch(k, "Rozgrzewka", 2.1f); Krzyk("wiwat4", 1f); yield return Ruch(k, "Macha", 3.1f); } else yield return Ruch(k, "Rozgrzewka", 2.7f); if (pierwszy) { } else { k.patrzNa = brax.T.position; Spojrz(brax, k); yield return Ruch(k, "Ostrzega", 2.3f); }
-        // swój narożnik
-        k.patrzNa = null; if (pierwszy) { yield return Dojdz(k, P(1.9f, 0f, -1.2f), 1.5f, true); k.patrzNa = P(0f, 0f, 6f); k.c.Graj("Garda2", .4f, 1f, true); } Muzyka(null, 2.2f); Trybuny(false); dymStale = 8f; Tlum(.6f);
+        if (pierwszy)
+        {
+            // bokserska pokazówka: serie w powietrze
+            Krzyk("wiwat1", 1f); k.patrzNa = null; yield return Ruch(k, "Boks", 3.9f); yield return Ruch(k, "Seria", .6f); yield return Ruch(k, "Kombo", .4f);
+            // obiega klatkę dookoła, kamera kręci się ze środka razem z nim
+            float r = Mathf.Min(3.35f, promien / K - 1.15f); const int ile = 14; Krzyk("wiwat3", 1f); Ciecie(t => Kadr(srodek + Vector3.up * 1.25f * K, k.T.position + Vector3.up * 1.3f * K, 54f, 3.2f)); for (int i = 0; i < ile; i++) { float kt = (25f + (i + 1) * 360f / ile) * Mathf.Deg2Rad; if (i == ile / 2) Ciecie(t => Kadr(P(Mathf.Lerp(-3.4f, 1.6f, Gladko(t / 4f)), Mathf.Lerp(3.9f, 3.3f, Gladko(t / 4f)), Mathf.Lerp(-6.6f, -6.2f, Gladko(t / 4f))), P(0f, .9f, .4f), 52f, 6f)); yield return Dojdz(k, P(Mathf.Sin(kt) * r, 0f, Mathf.Cos(kt) * r), 3.1f, false); }
+            // swój narożnik i ręce do góry
+            var nar = P(2.45f, 0f, -1.9f); Ciecie(t => Kadr(P(Mathf.Lerp(-.4f, .5f, Gladko(t / 5f)), Mathf.Lerp(1.0f, .55f, Gladko(t / 3f)), Mathf.Lerp(.8f, -.1f, Gladko(t / 5f))), k.T.position + Vector3.up * 1.45f * K, 54f, 3f)); yield return Dojdz(k, nar, 2.2f, true); var doSr = P(0f, 0f, 0f) - k.T.position; doSr.y = 0f; for (float t = 0f; t < .5f; t += DT) { k.T.rotation = Quaternion.Slerp(k.T.rotation, Quaternion.LookRotation(doSr), 1f - Mathf.Exp(-DT * 9f)); yield return null; }
+            Krzyk("wiwat4", 1f); k.patrzNa = P(-3f, 0f, 9f); yield return Ruch(k, "Wygrana", 3.4f); k.c.Graj("Garda2", .4f, 1f, true); k.patrzNa = P(0f, 0f, 6f); Zapowiada();
+        }
+        else { yield return Ruch(k, "Rozgrzewka", 2.7f); k.patrzNa = brax.T.position; Spojrz(brax, k); yield return Ruch(k, "Ostrzega", 2.3f); k.patrzNa = null; }
+        Muzyka(null, 2.2f); Trybuny(false); dymStale = 8f; Tlum(.6f);
     }
-    void Zapowiadacz() { if (!sedzia) return; if (!dyr) Gest("Second"); Ciecie(t => Kadr(srodekSedziego + Quaternion.AngleAxis(Mathf.Lerp(16f, -10f, t / 11f), Vector3.up) * Przod(sedzia) * Mathf.Lerp(2.7f, 2.3f, t / 11f) * K + Vector3.up * 1.4f * K, srodekSedziego + Vector3.up * 1.45f * K, 33f, 2.6f)); }
+    void Zapowiadacz() { if (!sedzia) return; Gest("Second"); Ciecie(t => Kadr(srodekSedziego + Quaternion.AngleAxis(Mathf.Lerp(16f, -10f, t / 11f), Vector3.up) * Przod(sedzia) * Mathf.Lerp(2.7f, 2.3f, t / 11f) * K + Vector3.up * 1.4f * K, srodekSedziego + Vector3.up * 1.45f * K, 33f, 2.6f)); }
     void Naprzeciw(float m) { Przenies(brax, P(-m, 0f, 0f), bok); Przenies(rywal, P(m, 0f, 0f), -bok); brax.v = rywal.v = 0f; }
 
     /// <summary>pominięty albo skończony: obaj stoją na swoich miejscach w klatce, światła wracają, zaczyna się walka</summary>
@@ -260,12 +269,15 @@ public sealed class BraxWejscieMM : MonoBehaviour
     }
 
     // ---------------- zapowiadający w klatce: gotowa postać właściciela z jego gestami ----------------
-    Vector3 srodekSedziego => dyr ? dyr.transform.position : sedzia ? sedzia.transform.position : srodek; Vector3 Przod(BraxSedzia s) => dyr ? dyr.transform.forward : s ? s.transform.forward : kDrzwi; string gest = "";
+    Vector3 srodekSedziego => sedzia ? sedzia.transform.position : srodek; Vector3 Przod(BraxSedzia s) => s ? s.transform.forward : kDrzwi; string gest = "";
     // zapowiada mieszkaniec w garniturze z mikrofonem (właściciel 27.12, 19:01: stary sędzia wygląda strasznie); sędzia stoi z boku i wchodzi dopiero między zawodników
-    BraxOsoba dyr; BraxMikrofonMM mikrofon;
-    void Zapowiada() { dyr = null; var d = z.O("dyrektor"); if (!d || d.przejeta != null || d.wAucie || d == rywal.o || d.stMiasto < 0) return; d.Przejmij(this); d.PokazTeraz(); d.UstawStroj(d.stMiasto); if (!d.cialo) { d.Oddaj(); return; } dyr = d; d.Ustaw(NaZiemi(P(0f, 0f, .2f)), Kat(kDrzwi)); d.cialo.Graj("Krotkofalowka", 0f, 1f, true); mikrofon = BraxMikrofonMM.Daj(d.cialo, K); BraxZycie.PelneTekstury(d.cialo.gameObject); }
-    void ZejdzZapowiada() { if (mikrofon) Destroy(mikrofon.gameObject); mikrofon = null; if (!dyr) return; var d = dyr; dyr = null; d.Ustaw(NaZiemi(P(-1.2f, Podloga, 30f)), Kat(kDrzwi)); d.Oddaj(); }
-    void Sedzia() { stanowisko.enabled = false; sedzia = Instantiate(stanowisko.prefab, stanowisko.transform, false); Zapowiada(); sedzia.transform.position = dyr ? P(-2.9f, 0f, -2.4f) : P(0f, 0f, -2.9f); sedzia.transform.rotation = Quaternion.LookRotation(dyr ? (P(0f, 0f, 0f) - P(-2.9f, 0f, -2.4f)).normalized : kDrzwi); sedzia.GetComponent<AudioSource>().volume = 0f; gest = ""; }
+    // właściciel, 27.12, 20:13: zapowiada sędzia, na środku, z mikrofonem
+    BraxMikSedziMM mikrofon;
+    void Zapowiada() { ZejdzZapowiada(); if (!sedzia) return; mikrofon = BraxMikSedziMM.Daj(sedzia.gameObject, K); sedzia.transform.position = P(0f, 0f, .2f); sedzia.transform.rotation = Quaternion.LookRotation(-kDrzwi); }
+    // na czas wejścia sędzia oddaje środek klatki
+    void ZejdzSedzia() { ZejdzZapowiada(); if (sedzia) { sedzia.transform.position = P(-.6f, 0f, -4.1f); sedzia.transform.rotation = Quaternion.LookRotation(kDrzwi); Gest("Watch"); } }
+    void ZejdzZapowiada() { if (mikrofon) Destroy(mikrofon.gameObject); mikrofon = null; }
+    void Sedzia() { stanowisko.enabled = false; sedzia = Instantiate(stanowisko.prefab, stanowisko.transform, false); sedzia.GetComponent<AudioSource>().volume = 0f; gest = ""; Zapowiada(); }
     void Gest(string n) { if (!sedzia) return; gest = n; sedzia.Odtworz(n); }
 
     // ---------------- kamera ----------------
