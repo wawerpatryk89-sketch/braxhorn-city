@@ -15,7 +15,7 @@ public class Bielik : Zwierze
     [Tooltip("Miejsca nad woda, gdzie lapie ryby. Puste = sam szuka wody w poblizu")] public Transform[] lowiska;
     [Tooltip("Wywolywane w chwili zlapania ryby, np. na plusk z czasteczek")] public UnityEvent zlapal;
     [Header("Grzedy")]
-    [Tooltip("Galezie, skaly, slupy. Punkt na samym wierzchu, os Z pokazuje, gdzie ptak patrzy. Puste = siada na ziemi")] public Transform[] grzedy;
+    [Tooltip("Galezie, skaly, slupy. Punkt na samym wierzchu, os Z pokazuje, gdzie ptak patrzy. Puste = siada na ziemi")] public Transform[] grzedy; [Tooltip("Na tej grzedzie siedzi od poczatku gry. Puste = tam, gdzie stoi prefab")] public Transform grzedaNaStart;
     [Header("Predkosci zgodne z animacjami, m/s - przy tych wartosciach stopy sie nie slizgaja")]
     public float predkoscChodu = .36f; public float predkoscBiegu = 1.25f;
     [Header("Kazda sztuka troche inna")] [Range(0f, .15f)] public float rozrzutWielkosci = .06f;
@@ -35,6 +35,7 @@ public class Bielik : Zwierze
         transform.localScale *= Random.Range(1f - rozrzutWielkosci, 1f + rozrzutWielkosci); sk = transform.lossyScale.x; predkoscChodu *= sk; predkoscBiegu *= sk; au.minDistance = 4f; au.maxDistance = 130f;
         foreach (var k in GetComponentsInChildren<Transform>(true)) if (k.name == "Zuchwa") zuchwa = k;
         kat = transform.eulerAngles.y; srodek = dom; doZewu = Random.Range(5f, 20f); doPolowania = Random.Range(25f, 60f); strona = Random.value < .5f ? 1f : -1f;
+        if (grzedaNaStart) { grzeda = grzedaNaStart; naGrzedzie = true; transform.position = grzeda.position; kat = grzeda.eulerAngles.y; }      // gra sadza ptaka od razu na grzedzie, a nie na ziemi
         if (dom.y > Ziemia(dom).y + 6f) Krazaj(); else Usiadz(Random.Range(6f, 20f));
     }
 

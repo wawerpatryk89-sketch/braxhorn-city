@@ -135,4 +135,7 @@ Najnowsze na górze. Wzór:
 - Rekin krąży wokół pływającego, ale nie gryzie, dopóki `Charakter.AtakujLudzi` jest wyłączone.
 - Puchacz i bielik nie mają grzęd (siadają na ziemi): punkty na gałęziach musi dać wykonawca wyspy.
 - **Widok pod wodą na wyspie**: `Windows/Wyspa/BraxWyspaPodWoda.cs` (mgła w kolorze wody, tło kamery, zasłona ekranu jak w basenach miasta; głębiej i nocą ciemniej). Właściciel 05:20 ze zdjęciem żółwia: „tu nie ma wody w ogóle”.
+- 05:38: widok pod wodą sprawdzony w grze na żółwiu morskim i rekinie (toń, dno znika z odległością, lustro nad głową).
+- Grzędy z gry, bez czekania na wykonawcę: puchacz na wierzchołkach pni najbliższych drzew (`zwyspa gady`, do 4 na sztukę), bielik na najwyższych niestromych miejscach skał w promieniu 70 m; oba zaczynają grę na pierwszej grzędzie (`grzedaNaStart`). W grze: puchacze siedzą w rozwidleniach drzew, bieliki na skale.
+- Krew pod zdobyczą: `Windows/Wyspa/Krew.cs` + `WyspaKrew.shader` (plama rośnie 16 s, schnie i brunatnieje, znika z padliną po 150 s), wywołanie w `Charakter.Padnij`. W grze: czerwona plama przy łbie zabitej hieny, w wysokiej trawie słabo widoczna. Polowanie we dwa tygrysy przeszło całe.
 

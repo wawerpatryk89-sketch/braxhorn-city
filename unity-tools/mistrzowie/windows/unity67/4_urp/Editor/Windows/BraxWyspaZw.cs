@@ -293,9 +293,26 @@ public static class BraxWyspaZw
         // rekiny w glebszym morzu; atak na czlowieka czeka na zgode wlasciciela (Charakter.AtakujLudzi)
         foreach (var p in P("rekin")) { var g = Daj("Rekin", new Vector3(p.x, Poz.y - 3.2f * K, p.z), K, Los(0f, 360f)); if (g) { var z = g.GetComponent<Rekin>(); z.poziomWody = Poz.y; z.promien = 45f; } }
         // bieliki startuja z gor, kraza i lowia ryby w morzu i lagunie
-        foreach (var p in P("orzel").Take(3)) { var g = Daj("Bielik", NaZ(p), K * Los(.95f, 1.08f), Los(0f, 360f)); if (g) g.GetComponent<Bielik>().poziomWody = Poz.y; }
+        // grzedy bielika: najwyzsze, niezbyt strome miejsca skal w okolicy; patrzy stamtad w dol zbocza
+        foreach (var p in P("orzel").Take(3))
+        {
+            var g = Daj("Bielik", NaZ(p), K * Los(.95f, 1.08f), Los(0f, 360f)); if (!g) continue; var bi = g.GetComponent<Bielik>(); bi.poziomWody = Poz.y; var kand = new List<Vector3>();
+            for (float x = -70f; x <= 70f; x += 5f) for (float z = -70f; z <= 70f; z += 5f) { var q = new Vector3(p.x + x * K, 0f, p.z + z * K); q.y = Ziem(q); if (q.y < Poz.y + 8f || td.GetSteepness((q.x - tr.transform.position.x) / td.size.x, (q.z - tr.transform.position.z) / td.size.z) > 32f) continue; kand.Add(q); }
+            var gl = new List<Transform>(); foreach (var q in kand.OrderByDescending(q => q.y)) { if (gl.Any(o => (o.position - q).magnitude < 28f * K)) continue; var nizej = q; float nd = q.y; for (int a = 0; a < 12; a++) { var w = q + Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward * 9f; w.y = Ziem(w); if (w.y < nd) { nd = w.y; nizej = w; } } var ku = nizej - q; ku.y = 0f; var o = new GameObject("grzęda " + g.name + " " + (gl.Count + 1)); o.transform.SetParent(pnie, false); o.transform.SetPositionAndRotation(q + Vector3.up * .02f, ku.sqrMagnitude > .01f ? Quaternion.LookRotation(ku) : Quaternion.identity); gl.Add(o.transform); if (gl.Count >= 4) break; }
+            bi.grzedy = gl.ToArray(); if (gl.Count > 0) bi.grzedaNaStart = gl[0];
+        }
         // puchacze w dzungli: w dzien spia, w nocy hukaja i lapia myszy
-        foreach (var p in P("tukan").Where((x, n) => n % 3 == 0).Take(3)) { var g = Daj("Puchacz", NaZ(p), K, Los(0f, 360f)); if (g) g.GetComponent<Puchacz>().poziomWody = Poz.y; }
+        // grzedy puchacza: wierzcholki pni najblizszych drzew (tam, gdzie pien wchodzi w korone); w dzien spi na pierwszej
+        foreach (var p in P("tukan").Where((x, n) => n % 3 == 0).Take(3))
+        {
+            var g = Daj("Puchacz", NaZ(p), K, Los(0f, 360f)); if (!g) continue; var pu = g.GetComponent<Puchacz>(); pu.poziomWody = Poz.y; var gl = new List<Transform>();
+            foreach (var q in dz.Select(t => (t, w: Vector3.Scale(t.position, td.size) + tr.transform.position)).Where(q => (q.w.x - p.x) * (q.w.x - p.x) + (q.w.z - p.z) * (q.w.z - p.z) < 45f * 45f).OrderBy(q => (q.w.x - p.x) * (q.w.x - p.x) + (q.w.z - p.z) * (q.w.z - p.z)))
+            {
+                var c = pr[q.t.prototypeIndex].prefab ? pr[q.t.prototypeIndex].prefab.GetComponentInChildren<CapsuleCollider>() : null; if (!c) continue; float rr = c.radius * q.t.widthScale, szczyt = (c.center.y + c.height * .5f) * q.t.heightScale; if (rr < .1f || szczyt < 3f || szczyt > 14f) continue;
+                var w = q.w; w.y = Ziem(w) + szczyt; var o = new GameObject("grzęda " + g.name + " " + (gl.Count + 1)); o.transform.SetParent(pnie, false); o.transform.SetPositionAndRotation(w, Quaternion.Euler(0f, Los(0f, 360f), 0f)); gl.Add(o.transform); if (gl.Count >= 4) break;
+            }
+            pu.grzedy = gl.ToArray(); if (gl.Count > 0) pu.grzedaNaStart = gl[0];
+        }
         kor.gameObject.AddComponent<Rozproszone>(); foreach (var z in kor.GetComponentsInChildren<Zwierze>(true)) { EditorUtility.SetDirty(z); PrefabUtility.RecordPrefabInstancePropertyModifications(z); } pnie.SetParent(null); SceneManager.MoveGameObjectToScene(pnie.gameObject, s); pnie.name = "Wyspa | pnie dla węży"; foreach (var g in s.GetRootGameObjects()) if (g.name == "Wyspa | pnie dla węży" && g != pnie.gameObject) Object.DestroyImmediate(g);
         return string.Join(", ", ile.Select(x => x.Key + " " + x.Value)) + (brak.Count > 0 ? " | BRAK prefabów: " + string.Join(", ", brak) : "") + ", pni " + pnie.childCount;
     }

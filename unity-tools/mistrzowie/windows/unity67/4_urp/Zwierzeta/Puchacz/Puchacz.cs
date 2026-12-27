@@ -18,7 +18,7 @@ public class Puchacz : Zwierze
     [Tooltip("Wysokosc lustra wody w swiecie. Nie siada i nie poluje ponizej")] public float poziomWody = 0f;
     [Tooltip("Wywolywane w chwili zlapania myszy")] public UnityEvent zlapal;
     [Header("Grzedy")]
-    [Tooltip("Galezie, skaly, slupy. Punkt na samym wierzchu, os Z pokazuje, gdzie ptak patrzy. Puste = siada na ziemi")] public Transform[] grzedy;
+    [Tooltip("Galezie, skaly, slupy. Punkt na samym wierzchu, os Z pokazuje, gdzie ptak patrzy. Puste = siada na ziemi")] public Transform[] grzedy; [Tooltip("Na tej grzedzie siedzi od poczatku gry. Puste = tam, gdzie stoi prefab")] public Transform grzedaNaStart;
     [Header("Predkosci zgodne z animacjami, m/s - przy tych wartosciach stopy sie nie slizgaja")]
     public float predkoscChodu = .26f; public float predkoscBiegu = .90f;
     [Header("Kazda sztuka troche inna")] [Range(0f, .15f)] public float rozrzutWielkosci = .07f;
@@ -39,6 +39,7 @@ public class Puchacz : Zwierze
         foreach (var k in GetComponentsInChildren<Transform>(true)) { int i = k.name == "Szyja1" ? 0 : k.name == "Szyja2" ? 1 : k.name == "Szyja3" ? 2 : k.name == "Glowa" ? 3 : -1; if (i >= 0) szyja[i] = k; }
         if (szyja[3]) glowa0 = Quaternion.Inverse(transform.rotation) * szyja[3].rotation;
         kat = transform.eulerAngles.y; srodek = dom; doPolowania = Random.Range(15f, 40f); strona = Random.value < .5f ? 1f : -1f;
+        if (grzedaNaStart) { grzeda = grzedaNaStart; naGrzedzie = true; transform.position = grzeda.position; kat = grzeda.eulerAngles.y; }      // gra sadza ptaka od razu na grzedzie, a nie na ziemi
         if (dom.y > Ziemia(dom).y + 6f && Noc()) Krazaj(); else Usiadz(Random.Range(6f, 20f));
     }
 

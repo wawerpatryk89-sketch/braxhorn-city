@@ -259,7 +259,7 @@ public sealed class Charakter
 
     // ---------------- koniec i powrot ----------------
     /// <summary>upolowane: lezy, a gdy nikt nie patrzy, na jego miejsce przychodzi nowa sztuka z glebi wyspy</summary>
-    public void Padnij() { Ustaw(Zamiar.Nie_zyje); z.Rozkaz("Spi", 1e9f, .35f); z.Zamroz(1.2f); Natura.Pochowaj(z, Time.time + 150f); }
+    public void Padnij() { Ustaw(Zamiar.Nie_zyje); z.Rozkaz("Spi", 1e9f, .35f); z.Zamroz(1.2f); Natura.Pochowaj(z, Time.time + 150f); Krew.Rozlej(z.transform.position + z.transform.forward * z.Przod * .45f, Mathf.Lerp(.8f, 2.6f, Mathf.InverseLerp(4f, 400f, g.masa)) * S, 150f); }
     public void Wroc(Vector3 p) { z.transform.position = p; z.Odmroz(); glod = .3f; pragnienie = .3f; sily = 1f; odwaga = g.odwaga; co = Zamiar.Spokoj; odCo = Time.time; ofiara = padlina = null; naGracza = false; z.Rozkaz("Stoi", 3f, 0f); }
 }
 
