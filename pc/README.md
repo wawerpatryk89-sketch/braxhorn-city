@@ -1,4 +1,19 @@
-# SCANDAL VIP Sport • Windows
+# SCANDAL • dwa busy na Windows
+
+Gałąź `miasto-scandal` zawiera dwa niezależne pojazdy do zadania 263 w Mieście Mistrzów. Zamknięte paczki można pobrać w dowolnej kolejności. Skrypt pobierania znajduje się w projekcie. Każdy pojazd ma osobny spis, nazwy plików i folder modelu.
+
+| Pojazd | Parametr Nazwa | Spis do pobrania | Folder |
+|---|---|---|---|
+| SCANDAL VIP Sport, niebieski | `scandal` | [scandal.json](scandal.json) | BraxhornScandal |
+| SCANDAL II, rubinowy | `scandal-ii` | [scandal-ii.json](scandal-ii.json) | BraxhornScandalII |
+
+## SCANDAL II
+
+Drugi model ma 567 373 trójkąty, 56 materiałów, 12 osadzonych obrazów, dziesięć osobnych obiektów szklanych oraz 20 kanałów ruchu. GLB przeszedł walidację z wynikiem 0 błędów i 0 ostrzeżeń. Kontrola sztywnych przekształceń objęła 360 klatek. Po lewej stronie zestawu zegarów umieszczono obrotomierz. Na środku deski znajduje się wyświetlacz GPS_Screen. Do zestawu dołączono dźwięki, ustawienia materiałów i osobny moduł C# do prowadzenia po trasie demonstracyjnej w Unity 6. Moduł wymaga Unity UI. Jego źródła i instrukcja znajdują się w folderze ScandalII.
+
+GLB prezentuje statyczną mapę. Przy integracji z grą przypisać do ekranu wyjście nawigacji, podłączyć sieć drogową miasta oraz kamerę kierowcy. Sprawdzić reakcję na dotyk, zmianę trasy, cyfry prędkości, ruch drzwi i maski, kolizje, lampy oraz wydech w Play Mode. Zasoby pozostają poza aktywną sceną. Bez włączania kompilacji, edytora ani zdalnego pulpitu. Wersja z generatorem toru FBX do oddzielnych prób jest w prywatnym archiwum Windows.
+
+## SCANDAL VIP Sport
 
 Paczka do zadania 263 w Mieście Mistrzów. Właściciel zaakceptował wygląd i dźwięk pierwszego busa. Wariant drugi pozostaje oddzielny.
 
