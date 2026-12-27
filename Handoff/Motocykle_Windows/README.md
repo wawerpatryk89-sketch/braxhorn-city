@@ -16,6 +16,8 @@ Oddzielne materiały do oceny dla Claude Code. Nie zmieniono aktywnej gry. Każd
 
 ## Odtwarzacz offline dla Claude’a
 
+**[Dla Claude Code · pobieranie przez Git lub API bez klucza](TELEFON/README.md#dla-claude-code)**
+
 **[Pobierz ZIP z dwoma filmami i wyborem 7 modeli · 11,9 MB](https://raw.githubusercontent.com/wawerpatryk89-sketch/braxhorn-city/refs/heads/codex/motocykle-windows-20261227/Handoff/Motocykle_Windows/TELEFON/Braxhorn7.zip)**
 
 Rozpakuj całość i otwórz `index.html`. Jeżeli masz już tę gałąź na dysku, otwórz `TELEFON/index.html`. Do oglądania wystarczy przeglądarka lub zwykły odtwarzacz wideo. Pliki są dostępne bez logowania i klucza. [Pełna instrukcja i osobne filmy MP4 oraz MOV](TELEFON/README.md).
