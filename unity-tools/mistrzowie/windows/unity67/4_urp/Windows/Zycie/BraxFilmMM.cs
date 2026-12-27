@@ -183,7 +183,6 @@ public sealed class BraxFilmMM : MonoBehaviour
     }
     void Mikrofon(Lin l)
     {
-        if (l.S("_0") == "sedzia") { if (sedzia) { mikS = BraxMikSedziMM.Daj(sedzia, K); if (mikS) { mikS.reczny = true; mikS.transform.SetParent(scena, true); mikS.Ustaw(); } else uwagi.Add("sędzia bez mikrofonu"); } return; }
         var a = A(l.S("_0")); if (a == null) { uwagi.Add("mikrofon: nie ma " + l.S("_0")); return; } Transform T(string n) { int i = Array.IndexOf(BraxRuchy.Kosci, "Right" + n); return i >= 0 && i < a.c.kosc.Length ? a.c.kosc[i] : null; } var h = T("Hand"); if (!h) { uwagi.Add("mikrofon: brak dłoni"); return; }
         var g = new GameObject("FILM mikrofon").transform; g.SetParent(scena, false); Material Mt(Color c, float me, float gl) { var m = new Material(Shader.Find("Universal Render Pipeline/Lit")); m.SetColor("_BaseColor", c); m.SetFloat("_Metallic", me); m.SetFloat("_Smoothness", gl); return m; } void Cz(PrimitiveType t, Vector3 p, Vector3 sk, Material m) { var o = GameObject.CreatePrimitive(t); DestroyImmediate(o.GetComponent<Collider>()); o.transform.SetParent(g, false); o.transform.localPosition = p * K; o.transform.localScale = sk * K; o.GetComponent<Renderer>().sharedMaterial = m; }
         var cz = Mt(new Color(.02f, .02f, .022f), .3f, .45f); var st = Mt(new Color(.42f, .43f, .45f), .9f, .55f); var si = Mt(new Color(.10f, .10f, .11f), .85f, .38f); Cz(PrimitiveType.Cylinder, new Vector3(0f, .015f, 0f), new Vector3(.030f, .085f, .030f), cz); Cz(PrimitiveType.Cylinder, new Vector3(0f, .104f, 0f), new Vector3(.043f, .006f, .043f), st); Cz(PrimitiveType.Sphere, new Vector3(0f, .131f, 0f), new Vector3(.054f, .058f, .054f), si); mikr.Add((g, a, h, T("HandIndex1"), T("HandPinky1")));
@@ -216,7 +215,7 @@ public sealed class BraxFilmMM : MonoBehaviour
     }
 
     // ---------------- sędzia z areny: jego własne nagrane gesty ----------------
-    BraxMikSedziMM mikS; float sedObr; GameObject sedzia; PlayableGraph grafS; AnimationClipPlayable pozaS; float sedT; double sedDl; bool sedPetla; readonly Dictionary<string, AnimationClip> sedK = new Dictionary<string, AnimationClip>(); Animator sedA;
+    float sedObr; GameObject sedzia; PlayableGraph grafS; AnimationClipPlayable pozaS; float sedT; double sedDl; bool sedPetla; readonly Dictionary<string, AnimationClip> sedK = new Dictionary<string, AnimationClip>(); Animator sedA;
     void Sedzia(Lin l)
     {
         BraxSedziaGali st = null; foreach (var q in FindObjectsByType<BraxSedziaGali>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (q.arena == (int)l.F("arena", 2) && q.prefab) st = q; if (!st) { uwagi.Add("nie ma sędziego"); return; }
@@ -376,7 +375,7 @@ public sealed class BraxFilmMM : MonoBehaviour
     {
         if (!gra) return; float dt = Time.deltaTime; T += dt; if (T > 0f) Rn += Time.timeScale > .001f ? dt / Time.timeScale : 0f; while (nrZd < zdarz.Count && zdarz[nrZd].t <= T) { var z = zdarz[nrZd++]; try { Zdarzenie(z); } catch (Exception e) { uwagi.Add("linia " + z.nr + ": " + e.Message); } }
         foreach (var a in akt) Rusz(a, dt); Bijatyka(dt); foreach (var w in wozy) Jedz(w, dt); foreach (var r in rzeczy) RuchRzeczy(r, dt); Dymki(dt); Blyski(dt); foreach (var a in akt) if (a.przy) a.t.SetPositionAndRotation(a.przy.position + a.przy.rotation * a.lokP, a.przy.rotation * Quaternion.Euler(0f, a.lokY, 0f));
-        if (grafS.IsValid()) { sedT += dt; pozaS.SetTime(sedPetla ? sedT % sedDl : Math.Min(sedT, sedDl)); grafS.Evaluate(0f); if (sedObr != 0f) { float ob = Mathf.MoveTowards(0f, sedObr, dt * 210f); sedzia.transform.Rotate(0f, ob, 0f, Space.World); sedObr -= ob; } if (mikS) mikS.Ustaw(); }
+        if (grafS.IsValid()) { sedT += dt; pozaS.SetTime(sedPetla ? sedT % sedDl : Math.Min(sedT, sedDl)); grafS.Evaluate(0f); if (sedObr != 0f) { float ob = Mathf.MoveTowards(0f, sedObr, dt * 210f); sedzia.transform.Rotate(0f, ob, 0f, Space.World); sedObr -= ob; } }
         if (trybunyMoje) { BraxTrybunyMM.Nastroj = nastroj; BraxTrybunyMM.MaOgnisko = ognisko; BraxTrybunyMM.Ognisko = srodek; }
     }
     void Zdarzenie(Lin l)

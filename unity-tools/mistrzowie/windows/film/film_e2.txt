@@ -7,9 +7,8 @@ hala .12 otoczenie=.18
 trybuny obsada=1.6 nastroj=1.3 patrz=sedzia zywi=170
 blyski 40
 ekran p=0,6.3,13.2 yaw=180 sz=5.6 plik=tablica_brax.png e=1.0
-sedzia p=0,0,.2 yaw=215 gest=Watch
-gest Red t=.5 obrot=-60
-mikrofon sedzia
+sedzia p=0,0,.2 yaw=196 gest=Blue
+gest Blue t=-.55 obrot=-26
 swiatlo p=0,7.5,-2.2 c=0,1.1,.2 e=2.2 d=6.5 kat=17 zasieg=16 kolor=fff4e2 cien=1
 swiatlo p=-1.4,2.6,-2.6 na=0,1.5,.2 e=.9 d=3.2 kat=46 zasieg=8 kolor=ffe8cc
 snop p=0,9,-1.2 c=0,0,.2 kat=8 dl=12 e=1 dym=.7 kolor=fff4e2

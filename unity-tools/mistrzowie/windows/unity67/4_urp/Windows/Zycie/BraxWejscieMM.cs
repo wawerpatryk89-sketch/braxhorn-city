@@ -68,7 +68,7 @@ public sealed class BraxWejscieMM : MonoBehaviour
         rywal.o.schowana = false; yield return Wejscie(rywal, "rywal", false);
 
         // 4. twarzą w twarz, sędzia między nimi
-        brax.patrzNa = rywal.patrzNa = null; Muzyka(null, 1.6f); StartCoroutine(Przyciemnij(.45f, 1.5f)); Tlum(.55f); Naprzeciw(.66f); Kto a = brax, b = rywal; a.c.Graj("StoiTwardo", 0f, 1f, true); b.c.Graj(b.ona ? "StoiTwardo2" : "StoiTwardo", 0f, 1f, true, .4f); Spojrz(a, b); Spojrz(b, a); ZejdzZapowiada(); if (sedzia) { sedzia.transform.position = P(0f, 0f, -1.05f); sedzia.transform.rotation = Quaternion.LookRotation(kDrzwi); Gest("Ready"); }
+        brax.patrzNa = rywal.patrzNa = null; Muzyka(null, 1.6f); StartCoroutine(Przyciemnij(.45f, 1.5f)); Tlum(.55f); Naprzeciw(.66f); Kto a = brax, b = rywal; a.c.Graj("StoiTwardo", 0f, 1f, true); b.c.Graj(b.ona ? "StoiTwardo2" : "StoiTwardo", 0f, 1f, true, .4f); Spojrz(a, b); Spojrz(b, a); if (sedzia) { sedzia.transform.position = P(0f, 0f, -1.05f); sedzia.transform.rotation = Quaternion.LookRotation(kDrzwi); Gest("Ready"); }
         Ciecie(t => Kadr(srodek + Quaternion.AngleAxis(Mathf.Lerp(-34f, 24f, Gladko(t / 9f)), Vector3.up) * kDrzwi * Mathf.Lerp(3.1f, 2.35f, Gladko(t / 9f)) * K + Vector3.up * 1.5f * K, srodek + Vector3.up * 1.5f * K, 36f, 2.6f)); yield return Mow("s:czysto");
         Ciecie(t => Kadr(b.c.GlowaPoz + (a.c.GlowaPoz - b.c.GlowaPoz).normalized * -.75f * K + bok0(a, b) * .42f * K + Vector3.up * .06f * K, a.c.GlowaPoz, 30f, 1.7f)); yield return Czekaj(1.5f);
         Ciecie(t => Kadr(a.c.GlowaPoz + (b.c.GlowaPoz - a.c.GlowaPoz).normalized * -.75f * K - bok0(b, a) * -.42f * K + Vector3.up * .06f * K, b.c.GlowaPoz, 30f, 1.7f)); yield return Czekaj(1.5f);
@@ -129,7 +129,7 @@ public sealed class BraxWejscieMM : MonoBehaviour
     /// <summary>pominięty albo skończony: obaj stoją na swoich miejscach w klatce, światła wracają, zaczyna się walka</summary>
     void Zakoncz()
     {
-        if (film == null) return; StopAllCoroutines(); film = null; Naprzeciw(1.15f); rywal.o.schowana = false; brax.c.maPatrzec = rywal.c.maPatrzec = false; karta = null; napis = ""; letter = 0f; czern = 0f; GUI.Film = false; G.hideWhenCameraClose = kryj0; if (muz) { muzCel = 0f; muzZmiana = .8f; } if (glos) glos.Stop(); ZejdzZapowiada(); if (sedzia) Destroy(sedzia.gameObject); sedzia = null; oddajStanowisko = true;
+        if (film == null) return; StopAllCoroutines(); film = null; Naprzeciw(1.15f); rywal.o.schowana = false; brax.c.maPatrzec = rywal.c.maPatrzec = false; karta = null; napis = ""; letter = 0f; czern = 0f; GUI.Film = false; G.hideWhenCameraClose = kryj0; if (muz) { muzCel = 0f; muzZmiana = .8f; } if (glos) glos.Stop(); if (sedzia) Destroy(sedzia.gameObject); sedzia = null; oddajStanowisko = true;
         przygasCel = 0f; oddajKamere = 1f; if (kam) { odP = kam.transform.position; odQ = kam.transform.rotation; odF = kam.fieldOfView; } kadr = null; poWalce = -1f; dymStale = 0f; Trybuny(true); Tlum(.8f); foreach (var k in kibice) k.cialo.maPatrzec = false; Zapis(); rywal.o.Oddaj(); var a = koniec; koniec = null; a?.Invoke(); Debug.Log("BRAX_WEJSCIE koniec filmu po " + (Time.time - t0).ToString("0.0") + " s");
     }
 
@@ -272,11 +272,9 @@ public sealed class BraxWejscieMM : MonoBehaviour
     Vector3 srodekSedziego => sedzia ? sedzia.transform.position : srodek; Vector3 Przod(BraxSedzia s) => s ? s.transform.forward : kDrzwi; string gest = "";
     // zapowiada mieszkaniec w garniturze z mikrofonem (właściciel 27.12, 19:01: stary sędzia wygląda strasznie); sędzia stoi z boku i wchodzi dopiero między zawodników
     // właściciel, 27.12, 20:13: zapowiada sędzia, na środku, z mikrofonem
-    BraxMikSedziMM mikrofon;
-    void Zapowiada() { ZejdzZapowiada(); if (!sedzia) return; mikrofon = BraxMikSedziMM.Daj(sedzia.gameObject, K); sedzia.transform.position = P(0f, 0f, .2f); sedzia.transform.rotation = Quaternion.LookRotation(-kDrzwi); }
+    void Zapowiada() { if (!sedzia) return; sedzia.transform.position = P(0f, 0f, .2f); sedzia.transform.rotation = Quaternion.LookRotation(-kDrzwi); }
     // na czas wejścia sędzia oddaje środek klatki
-    void ZejdzSedzia() { ZejdzZapowiada(); if (sedzia) { sedzia.transform.position = P(-.6f, 0f, -4.1f); sedzia.transform.rotation = Quaternion.LookRotation(kDrzwi); Gest("Watch"); } }
-    void ZejdzZapowiada() { if (mikrofon) Destroy(mikrofon.gameObject); mikrofon = null; }
+    void ZejdzSedzia() { if (sedzia) { sedzia.transform.position = P(-.6f, 0f, -4.1f); sedzia.transform.rotation = Quaternion.LookRotation(kDrzwi); Gest("Watch"); } }
     void Sedzia() { stanowisko.enabled = false; sedzia = Instantiate(stanowisko.prefab, stanowisko.transform, false); sedzia.GetComponent<AudioSource>().volume = 0f; gest = ""; Zapowiada(); }
     void Gest(string n) { if (!sedzia) return; gest = n; sedzia.Odtworz(n); }
 
