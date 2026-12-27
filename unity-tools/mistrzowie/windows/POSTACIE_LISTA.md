@@ -14,6 +14,37 @@
 
 Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dopiero potem bierze następną. Nikt nie robi osoby zajętej przez kogoś innego.
 
+## Studio postaci BRAXHORN Character Lab (właściciel, 27.12.2026, 06:37–07:09)
+Właściciel sam zrobił studio postaci do gry i do multiplayera. Wymyślone postacie robimy odtąd na nim: twarz, włosy, broda, skóra, wiek, ubrania, buty i dodatki biorą się ze studia, a nie od zera.
+
+| Kogo robisz | Jak |
+|---|---|
+| Wymyśleni mężczyźni o budowie od wysportowanej w górę | **W studiu.** Każdy ma inną twarz, fryzurę, kolor włosów, wzrost i strój. |
+| Znajomi właściciela | **Bez zmian: ze zdjęć, twarz 1 do 1.** Suwaki studia nie dadzą podobieństwa. Ze studia można im wziąć ubranie. |
+| Kobiety | **Normalnie, jak dotąd** (właściciel, 07:08), dopóki nie ma studia dla kobiet. |
+| Szczupli mężczyźni | Normalnie, dopóki studio nie dostanie szczupłej sylwetki. |
+| Brax i zawodnicy ligi | Nie ruszać. |
+
+**Skąd wziąć studio.** Jest w prywatnym repozytorium właściciela, gałąź `character-lab`, uruchamia się przez `START.cmd` na swoim komputerze. Paczka `character-lab` na tej samej nazwie gałęzi w `braxhorn-city` jest zamknięta i otworzy ją tylko komputer właściciela. Kto nie ma dostępu, prosi właściciela o ZIP; nie wrzucać go jawnie nigdzie.
+
+**Co oddać.** Studio zapisuje profil JSON (Profil → Eksportuj JSON), a nie gotowy model. Oddajesz więc oba: profil JSON nazwany imieniem postaci oraz model GLB i FBX złożony z bazy studia, wybranych ubrań i ustawień z profilu, na szkielecie Mixamo 65 kości ze studia, w pozie T, bez animacji. Obowiązują też wymagania z końca tego pliku.
+
+**Najpierw jedna postać na próbę.** Pokazujesz właścicielowi twarz z bliska i sylwetkę z 4 stron. Następna dopiero po jego zgodzie.
+
+### Zlecenie: studio dla kobiet (właściciel, 27.12.2026, 07:09) — WOLNE, dla autora Character Lab
+Zrobić takie samo studio dla kobiet, w tym samym programie, z przełącznikiem mężczyzna / kobieta.
+1. **Ciało kobiety** od podstaw, naturalne proporcje, a nie męska baza po przeróbce. Szkielet Mixamo 65 kości z tymi samymi nazwami co u mężczyzny, żeby działały animacje z gry.
+2. **Sylwetka w obie strony od bazy:** szczupła, zwykła, wysportowana, pełniejsza; wzrost 150–190 cm; osobno biust, talia, biodra, uda, ramiona.
+3. **Twarz:** te same suwaki co u mężczyzny (−100 do 100), wiek, zmarszczki, siwizna, odcień skóry, oczy, brwi, rzęsy, makijaż do włączenia.
+4. **Włosy:** co najmniej 8 fryzur, w tym długie rozpuszczone, kucyk, kok, warkocz, bob, krótkie, kręcone; długość i kolor.
+5. **Ubrania dopasowane do kobiecej sylwetki, bez przenikania ciała:** codzienne, eleganckie, sportowe, plażowe, wieczorowe; buty płaskie, sportowe i na obcasie; torebki, okulary, biżuteria. Bez prawdziwych marek.
+6. **Dorosłe postacie.**
+
+### Zlecenie: poprawki w studiu dla mężczyzn — WOLNE, dla autora Character Lab
+1. Suwaki sylwetki także **w dół od bazy**: dziś działają od 0 do 100, więc szczupłej osoby nie da się zrobić.
+2. **Eksport gotowej postaci do GLB** ze szkieletem, morfami twarzy, ubraniem i teksturami. Dziś zapisuje się tylko profil JSON.
+3. Mimika i mowa jak u postaci ekipy (zęby, język, kształty mowy). Dziś są 4 kształty mimiki.
+
 ## Jak odznaczać
 1. Przed pracą: `git pull`, wpisz przy osobie status **W ROBOCIE**, swoją nazwę czatu i godzinę, od razu wypchnij (tylko ten plik, z `[skip ci]`). Jeżeli wypchnięcie się nie uda, pobierz zmiany i weź następną wolną.
 2. **Najpierw sama twarz.** Zanim zaczniesz ciało, ubranie i szkielet, pokaż właścicielowi twarz z bliska (przód i oba boki) obok jego zdjęć. Dalej idziesz dopiero po jego „to on” albo „to ona”. Dwie całe postacie (Artur, Aneta) poszły przez to do kosza.
