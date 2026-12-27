@@ -1,0 +1,14 @@
+# E6. walka z cieniem z bliska: haki i kombinacja
+czas 4.6
+rozmiar 1920 1080
+przed .3
+wstaw hala
+wstaw wej
+blyski 60
+aktor B brax p=0,0,.4 yaw=180 klip=Garda2
+B graj t=-.28 klip=CienBoks od=6.2 lacz=.02
+B piesci 1 t=-1
+swiatlo p=-1.3,2.8,-3.0 na=B e=1.9 d=3.8 kat=54 zasieg=10 kolor=ffe8cc
+swiatlo p=1.6,3.4,3.0 na=B e=2.4 d=3.6 kat=46 zasieg=9 kolor=9dff5c
+kam t=0 p=-2.0,1.15,-1.7 na=B c=0,-.16,0 fov=37 ost=B drganie=1.5 przeslona=2.6
+kam t=4.6 p=-.7,1.2,-2.6 na=B c=0,-.16,0 fov=37 ost=B

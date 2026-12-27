@@ -1,6 +1,7 @@
 #if BRAX_WINDOWS
 using System;
 using System.Collections.Generic;
+using System.Linq;
 using System.Text;
 using UnityEngine;
 
@@ -49,10 +50,14 @@ public static class BraxRuchy
     public static void Laduj()
     {
         if (d != null) return;
-        d = new Dictionary<string, Ruch>(); var t = Resources.Load<TextAsset>("ZycieMM/ruchy"); if (!t) { Kosci = new string[0]; Debug.LogError("BRAX_ZYCIE brak biblioteki ruchów"); return; }
-        var b = t.bytes; int p = 4; string S() { int k = b[p]; var s = Encoding.UTF8.GetString(b, p + 1, k); p += 1 + k; return s; }
+        d = new Dictionary<string, Ruch>(); if (!Doczytaj("ZycieMM/ruchy")) { Kosci = new string[0]; Debug.LogError("BRAX_ZYCIE brak biblioteki ruchów"); return; }
+        Doczytaj("ZycieMM/ruchy2"); // dołożone z biblioteki właściciela: walka z cieniem, truchcik, luźny chód
+    }
+    static bool Doczytaj(string plik)
+    {
+        var t = Resources.Load<TextAsset>(plik); if (!t) return false; var b = t.bytes; int p = 4; string S() { int k = b[p]; var s = Encoding.UTF8.GetString(b, p + 1, k); p += 1 + k; return s; }
         int I() { int v = BitConverter.ToInt32(b, p); p += 4; return v; } float F() { float v = BitConverter.ToSingle(b, p); p += 4; return v; }
-        int nk = I(); Kosci = new string[nk]; for (int i = 0; i < nk; i++) Kosci[i] = S();
+        int nk = I(); var kk = new string[nk]; for (int i = 0; i < nk; i++) kk[i] = S(); if (Kosci == null || Kosci.Length == 0) Kosci = kk; else if (!Kosci.SequenceEqual(kk)) { Debug.LogError("BRAX_ZYCIE " + plik + ": inne kości"); return false; }
         int m = I();
         for (int i = 0; i < m; i++)
         {
@@ -61,7 +66,7 @@ public static class BraxRuchy
             for (int k = 0; k < r.n; k++) r.stopa[k] = F();
             Buffer.BlockCopy(b, p, r.q, 0, r.q.Length * 2); p += r.q.Length * 2; d[r.nazwa] = r;
         }
-        Resources.UnloadAsset(t);
+        Resources.UnloadAsset(t); return true;
     }
 }
 
