@@ -3,7 +3,7 @@ import sys,subprocess,os,numpy as np
 from scipy.signal import butter,sosfilt
 OUT=sys.argv[1]; U=.5755; FPS=30; OK='/home/claude/film/ok/'; R=48000; D='/mnt/user-data/uploads/BRAXHORN/ProjektURP/Assets/Windows/Zycie/Resources/Arena/Dzwiek/'
 #     ujęcie, od, długość, jasność
-L=[('e0',.2,4.2,.0),('e1',.1,4.2,.0),('e2',.0,3.2,.0),('e3',.0,7*U,.0),('e4',.1,6*U,.0),('a8',1.2,2*U,.0),('b4',.2,5*U,.02),('b5',.15,4*U,.0),('e5',.05,5*U,.0),('e6',.05,5*U,.0),('e7',.1,7*U,.0),('e8',.1,6*U,.0),('e9',.1,8*U,.0),('e10',.1,3.0,.0),('b11',.2,3.6,.0),('b12',.05,3.2,.0),('b13',.1,3.6,.0)]
+L=[('e0',.2,4.2,.0),('e1',.1,4.2,.0),('e2',.0,3.2,.0),('e3',.0,7*U,.0),('e4',.5,6*U,.0),('a8',1.2,2*U,.0),('b4',.2,5*U,.02),('b5',.15,4*U,.0),('e5',.9,5*U,.0),('e6',.05,5*U,.0),('e7',.1,7*U,.0),('e8',.1,6*U,.0),('e9',.1,7*U,.0),('e10',.1,3.0,.0),('b11',.2,3.6,.0),('b12',.05,3.2,.0),('b13',.1,3.6,.0)]
 SAM='sam' in sys.argv
 if SAM: L=[x for x in L if x[0] not in('e10','b11','b12','b13')]
 t=0; R_={}; pl=[]

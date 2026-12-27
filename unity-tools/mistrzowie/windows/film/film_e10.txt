@@ -14,5 +14,5 @@ snop p=0,9,-1.2 c=0,0,.2 kat=8 dl=12 e=1 dym=.7 kolor=fff4e2
 snop p=-7,9,8 c=-4,0,3 kat=8 dl=15 e=1.1 dym=.7 kolor=ff5a38 ruch=22 szybko=2.4
 snop p=7,9,8 c=4,0,3 kat=8 dl=15 e=1.1 dym=.7 kolor=ff9a50 ruch=22 szybko=2.4
 swiatlo p=1.6,2.8,2.4 na=0,1.5,.2 e=1.6 d=3 kat=46 zasieg=8 kolor=ff5a38
-kam t=0 p=-1.3,.9,-3.4 c=0,2.05,.4 fov=54 ost=sedzia drganie=.6 przeslona=3.6
-kam t=3.4 p=-.5,1.05,-2.7 c=0,2.0,.4 fov=52 ost=sedzia
+kam t=0 p=-.6,.9,-3.4 c=0,2.05,.4 fov=54 ost=sedzia drganie=.6 przeslona=3.6
+kam t=3.4 p=.1,1.05,-2.7 c=0,2.0,.4 fov=52 ost=sedzia
