@@ -1,11 +1,24 @@
-# SCANDAL • dwa busy na Windows
+# SCANDAL • trzy busy na Windows
 
-Gałąź `miasto-scandal` zawiera dwa niezależne pojazdy do zadania 263 w Mieście Mistrzów. Zamknięte paczki można pobrać w dowolnej kolejności. Skrypt pobierania znajduje się w projekcie. Każdy pojazd ma osobny spis, nazwy plików i folder modelu.
+Gałąź `miasto-scandal` zawiera trzy niezależne pojazdy do zadania 263 w Mieście Mistrzów. Zamknięte paczki można pobrać w dowolnej kolejności. Skrypt pobierania znajduje się w projekcie. Każdy pojazd ma osobny spis, nazwy plików i folder modelu.
 
 | Pojazd | Parametr Nazwa | Spis do pobrania | Folder |
 |---|---|---|---|
 | SCANDAL VIP Sport, niebieski | `scandal` | [scandal.json](scandal.json) | BraxhornScandal |
 | SCANDAL II, rubinowy | `scandal-ii` | [scandal-ii.json](scandal-ii.json) | BraxhornScandalII |
+| SCANDAL S8 R3, biały | `scandal-s8-r3` | [scandal-s8-r3.json](scandal-s8-r3.json) | BraxhornScandalS8 |
+
+## SCANDAL S8 R3 • przekazanie dla Claude’a, konto 2
+
+Pilot na Windows
+
+```text
+pobierz miasto-scandal scandal-s8-r3
+```
+
+Otwórz `paczki/scandal-s8-r3/ODBIOR.md`. To trzeci bus. Wcześniejsze dwa pozostają pod swoimi nazwami. Zestaw zawiera model GLB z osobnymi szybami, 15 dźwięków, paletę, źródłową paczkę Blender i Unity 6 z FBX, film z dźwiękiem i dwa podglądy. W zestawieniu sylwetek R3 jest na dole. Do importu wybierz `BraxhornScandalS8/SCANDAL_S8_R3.glb`. Oryginalny ZIP w `Zrodla` otwieraj poza Assets. Nie kopiuj całego katalogu do projektu.
+
+Wymiary z importu GLB w Blenderze to 5,955 × 2,606 × 1,941 m, z lusterkami. Rozstaw osi 3,830 m. Kontrola importu potwierdziła 644 816 trójkątów i 20 animowanych obiektów. Do sprawdzenia w Unity na Windows pozostają jazda, kolizje, obsługa kabiny, nawigacja, lusterka, światła, wsiadanie i oba wydechy. Zadania 263 i 273. Ten zapis sam nie zmienia sceny gry.
 
 ## SCANDAL II R3 • lusterka
 
