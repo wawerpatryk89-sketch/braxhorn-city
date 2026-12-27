@@ -19,8 +19,12 @@ public static class BraxMiastoR1
     static string Zr => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "paczki", "miasto-r1", "Assets", "R1"));
     static Vector3 W(Vector3 m) => Poz + m * K;
 
+    // wszystko, co wykonawca oddał w próbce i ustawkach, i po kilka zwykłych miejsc z obu dzielnic; „+” znaczy środek
+    const string Trasa = "Studzienka,kamienica_414,kamienica_415,pierzeja_pn_sr5,pierzeja_pn_sr7,+lokale_Rynek_5_i_7,SR8_Ogrodek_21_polnoc,SR8_Ogrodek_22_polnoc,SR8_Ogrodek_23_polnoc,SR8_Ogrodek_24_polnoc,SR8_Zielen_i_miejsca_w_sloncu,teren_plac_chroniony,podworko_32a,Sklodowskiej_32a,+Sklodowskiej_32a,Sklodowskiej_30a,+Sklodowskiej_30a,ustawka_garaze,ustawka_polana,lipa_1,lipa_5";
     public static string Krok(string co)
     {
+        if (co == "obchod") { if (!Application.isPlaying) return "najpierw graj"; var o = new GameObject("obchód").AddComponent<BraxR1Obchod>(); o.lista = Trasa; o.katalog = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "pilot")); return "idę po dzielnicach"; }
+        if (co == "stan") return Application.isPlaying ? BraxR1Obchod.Stan : "gra nie chodzi";
         if (co == "rynek" || co == "bartodzieje") return Idz(co);
         if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop";
         switch (co) { case "tekstury": return Tekstury(); case "modele": return Modele(); case "scena": return Scena(); case "nakladka": return Nakladka(); case "gra": return Gra(); case "graj": return Graj(); default: return "tekstur " + Ile("*.jpg") + "+" + Ile("*.png") + ", modeli " + Ile("*.glb") + ", scena " + File.Exists(SO) + ", gra " + File.Exists(SG); }
