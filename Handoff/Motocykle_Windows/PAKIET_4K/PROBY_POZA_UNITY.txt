@@ -1,0 +1,39 @@
+Dane dla Claude • obliczenia poza Unity
+
+Równania z DriveModel.cs wykonano przez adapter C++ z odpowiednikami
+funkcji Mathf. Obliczenia używają przybliżonej kinematyki na płaskiej drodze.
+Nie kompilowano C# w edytorze. Wyniki nie są danymi z PhysX lub z Windows.
+Wartości są ustawieniami do oceny, nie deklarowanymi parametrami motocykli.
+Kolejność 1–7 podano w START_PL.txt.
+
+model 1  peak 230.1 km/h  gear 6  stop from peak 139.9m
+model 2  peak 233.0 km/h  gear 6  stop from peak 142.8m
+model 3  peak 240.1 km/h  gear 6  stop from peak 150.0m
+model 4  peak 173.4 km/h  gear 5  stop from peak 86.0m
+model 5  peak 183.9 km/h  gear 5  stop from peak 95.4m
+model 6  peak 241.5 km/h  gear 6  stop from peak 151.5m
+model 7  peak 243.5 km/h  gear 6  stop from peak 153.6m
+147 corner cases passed, 21 acceleration, shifting, braking and restart runs.
+
+Przewidywany przejazd dla sekwencji testowej
+dt 0.010 bike 1 max lateral offset 1.51 m, progress 150.05 m, peak 35.83, top gear 3, turning 1 stop 1 OK
+dt 0.010 bike 2 max lateral offset 1.53 m, progress 154.63 m, peak 36.65, top gear 3, turning 1 stop 1 OK
+dt 0.010 bike 3 max lateral offset 1.57 m, progress 165.82 m, peak 38.63, top gear 3, turning 1 stop 1 OK
+dt 0.010 bike 4 max lateral offset 0.61 m, progress 84.10 m, peak 22.83, top gear 3, turning 1 stop 1 OK
+dt 0.010 bike 5 max lateral offset 0.95 m, progress 93.40 m, peak 24.81, top gear 3, turning 1 stop 1 OK
+dt 0.010 bike 6 max lateral offset 1.57 m, progress 168.03 m, peak 39.02, top gear 3, turning 1 stop 1 OK
+dt 0.010 bike 7 max lateral offset 1.59 m, progress 171.44 m, peak 39.62, top gear 3, turning 1 stop 1 OK
+dt 0.020 bike 1 max lateral offset 1.75 m, progress 150.60 m, peak 35.90, top gear 3, turning 1 stop 1 OK
+dt 0.020 bike 2 max lateral offset 1.78 m, progress 155.17 m, peak 36.72, top gear 3, turning 1 stop 1 OK
+dt 0.020 bike 3 max lateral offset 1.82 m, progress 166.38 m, peak 38.70, top gear 3, turning 1 stop 1 OK
+dt 0.020 bike 4 max lateral offset 0.62 m, progress 84.42 m, peak 22.88, top gear 3, turning 1 stop 1 OK
+dt 0.020 bike 5 max lateral offset 1.09 m, progress 93.75 m, peak 24.86, top gear 3, turning 1 stop 1 OK
+dt 0.020 bike 6 max lateral offset 1.82 m, progress 168.59 m, peak 39.09, top gear 3, turning 1 stop 1 OK
+dt 0.020 bike 7 max lateral offset 1.84 m, progress 172.08 m, peak 39.69, top gear 3, turning 1 stop 1 OK
+dt 0.033 bike 1 max lateral offset 1.97 m, progress 150.62 m, peak 35.91, top gear 3, turning 1 stop 1 OK
+dt 0.033 bike 2 max lateral offset 2.00 m, progress 155.32 m, peak 36.75, top gear 3, turning 1 stop 1 OK
+dt 0.033 bike 3 max lateral offset 2.05 m, progress 166.52 m, peak 38.73, top gear 3, turning 1 stop 1 OK
+dt 0.033 bike 4 max lateral offset 0.62 m, progress 84.44 m, peak 22.88, top gear 3, turning 1 stop 1 OK
+dt 0.033 bike 5 max lateral offset 1.20 m, progress 93.80 m, peak 24.87, top gear 3, turning 1 stop 1 OK
+dt 0.033 bike 6 max lateral offset 2.05 m, progress 168.68 m, peak 39.11, top gear 3, turning 1 stop 1 OK
+dt 0.033 bike 7 max lateral offset 2.06 m, progress 172.11 m, peak 39.71, top gear 3, turning 1 stop 1 OK

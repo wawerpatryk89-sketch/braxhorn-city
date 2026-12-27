@@ -1,5 +1,6 @@
 using System;
 using System.Linq;
+using System.Collections.Generic;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.Rendering;
@@ -12,8 +13,12 @@ namespace Braxhorn.Moto4K.EditorTools
 
         // Called only by an explicit menu action. All seven factories create new asset folders.
         [MenuItem("BRAXHORN/Moto 4K/Utwórz i sprawdź 7 prefabów")]
-        static void Generate()
+        static void Generate() => CreateSet();
+
+        internal static Dictionary<string,GameObject> CreateSet()
         {
+            var results=new Dictionary<string,GameObject>();
+            string[] ids={"VarelR4","KorvenC19","ArvexT3","VeltorV2","RaxenN9","C18","X1000R"};
             if(EditorApplication.isPlayingOrWillChangePlaymode)
                 throw new InvalidOperationException("Wyłącz Play Mode.");
             if(!GraphicsSettings.currentRenderPipeline || !Shader.Find("Universal Render Pipeline/Lit"))
@@ -29,6 +34,7 @@ namespace Braxhorn.Moto4K.EditorTools
                 var obj=Selection.activeObject as GameObject;
                 if(!obj || !PrefabUtility.IsPartOfPrefabAsset(obj))
                     throw new InvalidOperationException("Sprawdź konsolę generatora "+name);
+                results.Add(ids[Array.IndexOf(Bikes,name)],obj);
                 var sounds=obj.GetComponentsInChildren<AudioSource>(true);
                 var pipes=obj.GetComponentsInChildren<ParticleSystem>(true);
                 var tags=obj.GetComponentsInChildren<MeshRenderer>(true)
@@ -42,6 +48,7 @@ namespace Braxhorn.Moto4K.EditorTools
             }
             AssetDatabase.SaveAssets();
             Debug.Log("BRAXHORN • sprawdzono siedem prefabów. Wykonaj jeszcze próbę w Play Mode.");
+            return results;
         }
     }
 }

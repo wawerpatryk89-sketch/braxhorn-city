@@ -1,29 +1,55 @@
-BRAXHORN CITY    /    07 MOTOCYKLI    /    UNITY 6 URP • WINDOWS
-Wersja do oceny w osobnym projekcie. Folder Assets zawiera źródła i generatory.
-Nie jest to uruchamialna gra ani gotowa fizyka motocykli.
+BRAXHORN CITY    /    07 MOTOCYKLI    /    PRÓBA JAZDY    /    UNITY 6 URP WINDOWS
 
 URUCHOMIENIE
-1. Otwórz nowy, pusty projekt Unity 6 z Universal Render Pipeline, przełączony
-   na Windows Standalone. Do jego Assets skopiuj zawartość folderu Assets.
-   Zachowaj katalogi Braxhorn, BraxhornC18 oraz BraxhornX1000R.
-   Jeśli projekt zawiera już te skrypty, użyj oddzielnej kopii testowej.
-2. Po imporcie i zakończeniu kompilacji wybierz w menu
-   BRAXHORN → Moto 4K → Utwórz i sprawdź 7 prefabów.
-   Generatory tworzą osobne katalogi z prefabami. Przy powtarzaniu
-   próby Unity zakłada kolejne katalogi. Do importu do gry wybierz jeden
-   zaakceptowany wariant, zachowując właściwe pliki .meta.
-   W razie błędu sprawdź pierwszy komunikat w oknie Console.
-3. Dla modeli VAREL R4, KORVEN C19, ARVEX T3 R2, VELTOR V2 R2 i RAXEN N9
-   otwórz wygenerowaną scenę Test i wybierz Play. Pokaz ma własną kamerę.
-   Dla C18 i X1000R V2 przeciągnij prefab na pustą scenę z oświetleniem,
-   kamerą i AudioListener. Po włączeniu Play wybierz PlayShow z menu komponentu
-   HeritageMotor. Wbudowany klip skrętu z archiwum jest osobnym pokazem.
-   Nie odtwarzaj go jednocześnie ze sterowaniem widelcem przez HeritageMotor.
-4. Metoda SetRide(on, rpm, gas, speedMs, steer, braking) przyjmuje stan silnika,
-   obroty, gaz 0–1, m/s, skręt −1 do 1 i hamowanie 0–1. Dla automatycznych
-   obrotów podaj 0. PlayShow uruchamia sekwencję demonstracyjną.
-   Wywołanie SetRide przełącza pojazd na dane kontrolera. Bez kontrolera
-   koła obracają się na stanowisku. Prędkość pokazu jest symulowana.
+1. Użyj czystego projektu Unity 6 z Universal Render Pipeline dla Windows.
+   Skopiuj zawartość Assets z tej paczki do Assets projektu. Unity utworzy
+   metadane podczas importu. Nie dokładaj poprzedniej paczki z tymi samymi klasami.
+2. Po kompilacji wybierz BRAXHORN → Moto 4K → Utwórz tor i 7 motocykli.
+   Ta pozycja najpierw tworzy siedem prefabów i sprawdza ich materiały,
+   źródła dźwięków oraz liczbę wydechów. Uruchom ją jeden raz. Nie trzeba
+   przedtem wybierać starszej pozycji menu dla samych prefabów.
+3. Otwórz zaznaczoną scenę Proba_7.unity w Assets/Braxhorn/Moto4K/ProbaJazdy.
+   Jeżeli folder istniał, Unity utworzy nowy z przyrostkiem. Uruchom Play
+   i kliknij okno Game. W Console znajdziesz ścieżkę i ewentualne błędy.
+   Odczekaj moment po rozruchu silnika, zanim wciśniesz gaz.
+4. Przycisk F9 uruchamia serię prób. Zajmuje ok. 88 s przy Time Scale = 1.
+   Console pokazuje osobne wyniki dla każdego modelu i podsumowanie.
+   Dla pojedynczej maszyny obserwowane są przemieszczenie, osiągnięcie
+   14 m/s, bieg wyższy od pierwszego, skręt, zatrzymanie, aktywny reflektor,
+   praca źródła pętli silnika i cząstki we wszystkich wylotach. W masce
+   spalin kolejne bity odpowiadają wydechom. Dla dwóch prawidłowy wynik to
+   3/3, dla trzech 7/7. Osobno odsłuchaj pętle, sprawdź spasowanie dłoni,
+   zasięg świateł, stop, styki opon, kolizje przy bandzie i wrażenia z jazdy.
+   Test nie sprawdza urządzenia audio ani jakości obrazu.
+
+STEROWANIE
+1–7         wybór motocykla i powrót na start
+W, ↑        gaz                  S, ↓ lub spacja     hamulec
+A/D, ←/→    skręt                E                    zapłon na postoju
+C           zmiana kamery        R                    restart
+F9          rozpoczęcie lub przerwanie testu
+Pad w Input System. Prawy spust dodaje gazu, lewy hamuje. Lewy drążek
+skręca. Krzyżak w lewo i prawo zmienia model. A steruje zapłonem,
+Y zmienia kamerę, a X resetuje przejazd. Przy starszym trybie wejścia
+dostępna jest klawiatura.
+
+KOLEJNOŚĆ POD KLAWISZAMI I W FILMIE
+1 RAXEN N9     2 VELTOR V2     3 ARVEX T3     4 C18
+5 KORVEN C19   6 X1000R        7 VAREL R4
+
+ZAKRES
+Tor ma dwie proste po 600 m i dwa półokręgi o promieniu 85 m. Przed
+łukiem zmniejsz prędkość. Około 60 km/h daje zapas na obu chopperach.
+Silnik i wskaźniki otrzymują wartości przez SetRide. Kierowca demonstracyjny
+ma osobną siatkę dla każdej pozycji. Ręce częściowo podążają za widelcem.
+Wszystkie zmiany jazdy dotyczą kopii w scenie testowej. Same prefaby
+pozostają do wykorzystania z kontrolerem i postaciami miasta.
+Zastosowano uproszczony model na płaskim torze, automatyczne przełożenia,
+Rigidbody, kolizje i wizualny przechył. Pion pojazdu stabilizują ograniczenia
+obrotu. Nie ma symulacji zawieszenia, upadków, wsiadania ani ruchu ulicznego.
+Tło filmu 4K powstało osobno. Ten tor służy do sprawdzania mechaniki.
+Wersja źródłowa wymaga walidacji w Unity 6 na Windows. Brak gotowego EXE.
+Nie zmieniono scen i ustawień miasta.
 
 MODELE
 VAREL R4           sportowy V4, czerwony, jeden wydech
@@ -57,6 +83,6 @@ obrotu, ograniczniki skrętu, światła przednie i stop, skalę 1 m i orientacj�
 Sprawdź zużycie pamięci, liczbę wywołań rysowania i płynność z siedmioma
 motocyklami. Starsze C18 i X1000R mają po 3 poziomy geometrii. Pozostałe
 pięć ma jeden poziom. Zbadaj dodatkowe LOD przed użyciem we flocie miejskiej.
-Ta paczka nie zawiera wyników uruchomienia Unity ani testu na Windows.
+Edytor Unity oraz Windows były niedostępne podczas przygotowania paczki.
 Źródłowe dźwięki nowych silników są syntetyczne. Wideo z podglądu jest
 osobnym renderem modeli, nie zapisem z silnika gry.

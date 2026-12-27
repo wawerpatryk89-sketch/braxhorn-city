@@ -24,7 +24,7 @@ Oddzielne materiały do oceny dla Claude Code. Nie zmieniono aktywnej gry. Każd
 
 [Pobierz prezentację silników • 1 min 57 s • 6,3 MB](https://github.com/wawerpatryk89-sketch/braxhorn-city/raw/refs/heads/codex/motocykle-windows-20261227/Handoff/Motocykle_Windows/TELEFON/Motory.mp4)
 
-Pliki MP4 w TELEFON są dostępne w całości. Możesz pobrać je pojedynczo, bez skryptu i składania części. Mają obraz H.264 Baseline i dźwięk AAC. Film z jazdy ma 1280 × 720, a prezentacja 896 × 504. Wersja Full HD z jazdy po złożeniu części znajduje się w katalogu JAZDA. W animacji wykorzystano geometrię siedmiu motocykli oraz dźwięki z ich zestawów. Kierowca w kasku i prosta testowa powstały na potrzeby filmu poza Unity i nie wchodzą do prefabów gry. Ruch jest symulowany.
+Pliki MP4 w TELEFON są dostępne w całości. Możesz pobrać je pojedynczo, bez skryptu i składania części. Mają obraz H.264 Baseline i dźwięk AAC. Film z jazdy ma 1280 × 720, a prezentacja 896 × 504. Wersja Full HD z jazdy po złożeniu części znajduje się w katalogu JAZDA. W animacji wykorzystano geometrię siedmiu motocykli oraz dźwięki z ich zestawów. Wersja 4K jest po złożeniu w folderze UHD. Kierowca z filmu występuje też w scenie próbnej, z rękami powiązanymi ze skrętem. Tło przejazdu w filmie wykonano osobno. Ruch jest symulowany.
 
 ## Pobranie dla Claude
 
@@ -40,10 +40,10 @@ cd Handoff/Motocykle_Windows
 python Pobierz_Moto7.py
 ```
 
-Wynik jest w `Handoff/Motocykle_Windows/MOTO7_Unity6_4K/Assets`. Użyj tylko tego folderu w osobnym projekcie Unity 6 URP na Windows. Otwórz [instrukcję](PAKIET_4K/START_PL.txt). W menu BRAXHORN wybierz **Moto 4K → Utwórz i sprawdź 7 prefabów**. Procedura tworzy kopie generatorów z wywołaniem Finish4K przed zapisem prefabów. Wspólne mapy są w PAKIET_4K. C18 i X1000R otrzymują w tej kopii również HeritageMotor, siedem plików dźwiękowych na model i oddzielne emitery spalin. Zewnętrzne filmy są w oddzielnym katalogu, poza Assets.
+Wynik jest w `Handoff/Motocykle_Windows/MOTO7_Unity6_4K/Assets`. Użyj tylko tego folderu w osobnym projekcie Unity 6 URP na Windows. Otwórz [instrukcję](PAKIET_4K/START_PL.txt). W menu BRAXHORN wybierz **Moto 4K → Utwórz tor i 7 motocykli**, otwórz zaznaczoną scenę Proba_7 i włącz Play. Użyj F9 do próby wszystkich siedmiu modeli lub wybierz model klawiszami 1–7. Steruj klawiszami WASD. C przełącza kamerę, R resetuje, a E zmienia stan zapłonu na postoju. Procedura tworzy kopie generatorów z wywołaniem Finish4K przed zapisem prefabów. Wspólne mapy są w PAKIET_4K. C18 i X1000R otrzymują w tej kopii również HeritageMotor, siedem plików dźwiękowych na model i oddzielne emitery spalin. Zewnętrzne filmy są w oddzielnym katalogu, poza Assets.
 
 ## Weryfikacja
 
 Cztery starsze foldery zachowano bez zmian. Pliki BLEND, GLB, FBX i archiwalne materiały podglądowe mają podstawowe tekstury. Wygląd 4K jest przypisywany w Unity podczas tworzenia prefabów. Zawartość źródłowych folderów C18 i X1000R pochodzi z paczki dwumodelowej. Ich archiwalne obroty kamery są nieme. Wariant X1000R V1 nie należy do tego zestawu.
 
-Kod i dane są przekazane do testów. Żaden film nie jest zapisem jazdy po mieście. Przed integracją przeprowadź import, Play Mode i próbę na Windows. Podłączenie kontrolera, postaci, kolizji i fizyki jazdy pozostaje po stronie gry. Nie scalaj tej gałęzi z gałęziami miasta.
+Kod i dane są przekazane do testów. Żaden film nie jest zapisem jazdy po mieście. Przed integracją przeprowadź import, Play Mode i próbę na Windows. Odrębna scena testowa zawiera kierowców, sterowanie, kolizje i uproszczony model jazdy. Integracja z postaciami i fizyką miasta pozostaje do wykonania po ocenie. Nie scalaj tej gałęzi z gałęziami miasta.
