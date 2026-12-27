@@ -1,0 +1,12 @@
+# 1. zjazd kamery z góry na klatkę
+czas 3.6
+przed 2
+gracz miejsce=ARENA2
+srodek arena 2
+trybuny obsada=1.4 nastroj=.95
+sedzia p=0,0,-1.4 yaw=0 gest=Watch
+aktor K krov:t p=-1.5,0,0 yaw=90 klip=Garda faza=.2 patrz=D
+aktor D danny:t p=1.5,0,0 yaw=-90 klip=Garda2 patrz=K
+kam t=0 p=1.5,13,-9 c=0,0,0 fov=52 drganie=.2
+kam t=2.4 p=1.0,4.6,-6.2 c=0,.9,0 fov=46
+kam t=3.6 p=.2,2.1,-5.0 c=0,1.15,0 fov=42 

@@ -1,0 +1,13 @@
+# 5. Vexa - Nina: kopnięcie z obrotu
+czas 3.0
+przed 1
+gracz miejsce=ARENA2
+srodek arena 2
+trybuny obsada=1.4 nastroj=.8
+sedzia p=-2,0,2.6 yaw=145 gest=Watch
+aktor V vexa:t p=-1.1,0,0 yaw=90 klip=Garda patrz=N
+aktor N nina:t p=1.1,0,0 yaw=-90 klip=Garda2 faza=.3 patrz=V
+cios t=.3 kto=V kogo=N rodzaj=KopObrot sila=1.3 reakcja=TrafCialo
+wolno od=.7 do=1.25 x=.22
+kam t=0 p=1.9,1.1,-2.9 c=0,1.1,0 fov=42 ost=V drganie=.8 przeslona=2.8
+kam t=3.0 p=-1.0,1.25,-3.0 c=.1,1.1,0 fov=38 ost=V

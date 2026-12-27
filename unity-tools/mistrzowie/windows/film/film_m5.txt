@@ -1,0 +1,19 @@
+# zadyma na mieście
+czas 3.4
+przed 1.2
+pora 2600
+pogoda 0
+bezruchu 1
+gracz miejsce=RYNEK
+srodek miejsce RYNEK
+aktor B brax p=0,0,0 yaw=0 klip=Garda
+aktor A gruby p=0,0,1.5 yaw=180 klip=Garda patrz=B
+aktor C kark p=1.6,0,.6 yaw=250 klip=Garda patrz=B
+aktor E dres p=-1.8,0,.9 yaw=110 klip=Garda2 patrz=B
+cios t=.3 kto=B kogo=A rodzaj=Cross reakcja=TrafGlowa
+cios t=1.0 kto=B kogo=A rodzaj=Podbrodkowy nokaut=1 sila=1.3
+cios t=1.9 kto=B kogo=C rodzaj=KopBok reakcja=TrafCialo
+wolno od=1.3 do=1.65 x=.3
+tlum typ=stoja n=26 x=-9..9 z=-9..9 odstep=1.1 na=0,0,0 pary=0 klipy=Telefon,Oglada,Stoi2,StoiK1,Wiwat ziarno=6
+kam t=0 p=-2.6,1.2,-1.8 c=0,1.2,.8 fov=46 drganie=1.8
+kam t=3.4 p=-2.0,1.4,-2.5 c=.3,1.2,.6 fov=42

@@ -1,0 +1,8 @@
+# 8. trybuny szaleją
+czas 3
+przed 3
+gracz miejsce=ARENA2
+srodek arena 2
+trybuny obsada=1.6 nastroj=1.2
+kam t=0 p=-3,2.4,1 c=-9,2.6,12 fov=40 drganie=1 przeslona=4
+kam t=3 p=3,3.0,2 c=6,3.0,12 fov=40

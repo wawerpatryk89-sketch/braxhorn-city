@@ -1,0 +1,17 @@
+# 7. Brax nokautuje Krova
+czas 4.0
+przed 1
+gracz miejsce=ARENA2
+srodek arena 2
+trybuny obsada=1.4 nastroj=1
+sedzia p=-2.2,0,2.5 yaw=140 gest=Watch
+aktor B brax p=.85,0,0 yaw=-90 klip=Garda patrz=K
+aktor K krov:t p=-.85,0,0 yaw=90 klip=Garda2 patrz=B
+cios t=.1 kto=K kogo=B rodzaj=Sierp pudlo=1
+B graj t=.2 klip=Unik tempo=2 lacz=.08
+cios t=.85 kto=B kogo=K rodzaj=Sierp nokaut=1 sila=1.6 potem=StoiTwardo
+B graj t=2.7 klip=Wygrana lacz=.5
+wolno od=1.02 do=1.9 x=.15
+kam t=0 p=1.1,1.5,-2.5 c=0,1.4,0 fov=38 ost=B drganie=1 przeslona=2.2
+kam t=1.7 p=-.2,1.35,-1.9 c=-.2,1.45,0 fov=36 ost=B
+kam t=4.0 p=-1.7,.8,-2.0 c=.6,1.3,0 fov=40 ost=B

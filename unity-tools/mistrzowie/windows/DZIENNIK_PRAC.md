@@ -167,6 +167,6 @@ Najnowsze na górze. Wzór:
 - Sprawdzone od początku do końca kluczem próbnym (usunięty): pobranie, otwarcie, pliki identyczne z oryginałem, zdjęcie postaci bez okna. Żaden wykonawca jeszcze klucza nie wypchnął.
 
 ### 27.12.2026, 12:33 — salon SCANDAL: szukanie miejsca (Claude, konto 2)
-- Shadow odłączony (sprawdzone 12:33–12:40), więc paczki `scandal-salon-r2` jeszcze nie otwierałem: wymiary, wygląd i wydajność nieznane.
+- Shadow był odłączony do 12:52. Po podłączeniu otwarte Unity (Keep Backups) i pobrana paczka `scandal-salon-r2`: GLB 402 MB, 5,84 mln trójkątów z wystąpieniami, 39 tekstur 4096, 113 materiałów, posadzka parteru 16,52 × 12,22 m. Obejrzane dwa zdjęcia wykonawcy; w Unity jeszcze nie importowany. Przed wstawieniem: odchudzić (LOD, tekstury 2K, vany jako wspólna siatka).
 - Miejsce policzone z planu R1 (`plan_ustawienia.json`, `SPIS.csv`): `laka_przy_Sportowej`, 68 × 86 m, 329 m od Starego Rynku i 432 m od marketu na Bartodziejach. Do usunięcia albo przesunięcia ok. 38 drzew; róg `budynek_osiedle_117` (59 × 25 m) zachodzi na zachodni brzeg. Na Starym Rynku zabudowa jest zbyt gęsta. Dojazdu i wysokości terenu w Unity nie sprawdzałem.
 - Doszło też: SCANDAL S8 R3 (biały bus), motocykle: siedem sztuk i próba jazdy, VYRE N32 R1 do oceny, sześć drzew sawanny od wykonawcy wyspy, paczki publiczności 03 i 05. Nic z tego jeszcze nie pobrane. Kluczy wykonawców do studia postaci brak.

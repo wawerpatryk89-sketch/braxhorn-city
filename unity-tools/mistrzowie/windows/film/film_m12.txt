@@ -1,0 +1,10 @@
+# 12. plaża z DJ-em
+czas 3.5
+przed 2
+pora 2200
+pogoda 0
+gracz miejsce=DJ_PLAZA
+srodek miejsce DJ_PLAZA yaw=0
+tlum typ=tancza n=46 x=-9..9 z=-9..6 pula=plaza ziarno=3 na=0,0,14 odstep=1.0
+kam t=0 p=-7,2.2,-12 c=0,1.2,0 fov=48 drganie=.4
+kam t=3.5 p=5,3.4,-11 c=0,1.0,2 fov=46

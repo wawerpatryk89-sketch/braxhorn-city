@@ -1,0 +1,16 @@
+# 4. Krov nokautuje Danny'ego
+czas 3.6
+przed 1
+gracz miejsce=ARENA2
+srodek arena 2
+trybuny obsada=1.4 nastroj=.9
+sedzia p=1.9,0,2.6 yaw=215 gest=Watch
+aktor K krov:t p=-.8,0,0 yaw=90 klip=Garda patrz=D
+aktor D danny:t p=.8,0,0 yaw=-90 klip=Garda2 patrz=K
+cios t=.1 kto=K kogo=D rodzaj=Jab reakcja=TrafGlowa2 sila=.7
+cios t=.62 kto=K kogo=D rodzaj=Podbrodkowy nokaut=1 sila=1.5 potem=StoiTwardo
+K graj t=2.6 klip=Napina lacz=.5
+wolno od=.86 do=1.7 x=.18
+kam t=0 p=-.4,.95,-2.7 c=.1,1.35,0 fov=40 ost=D drganie=1 przeslona=2.4
+kam t=1.5 p=.5,.7,-2.3 c=.3,1.4,0 fov=38 ost=D
+kam t=3.6 p=1.6,.55,-2.0 c=.1,1.1,0 fov=42 ost=K
