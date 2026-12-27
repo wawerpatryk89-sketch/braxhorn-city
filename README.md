@@ -55,3 +55,18 @@ powershell -NoProfile -ExecutionPolicy Bypass -File .\pobierz.ps1 -Zrodlo "https
 4. Dodać dwa nowe obiekty z `plan_ustawki.json` i usunąć drzewa z listy w tym samym pliku.
 
 Cofnięcie: blok 30a z pierwszej paczki, blok 32a z próbki, dwa nowe obiekty usunąć. Tej paczki nie otwierano w Unity.
+
+## Realizm z 28.12: całe Bartodzieje i Stary Rynek (NAJNOWSZE)
+
+Folder `realizm`: 25 paczek, 1080 plików, po rozpakowaniu około 2,2 GB. **Zastępuje foldery `probka` i `ustawki`**: wystarczy pierwsza paczka i ta.
+
+1. Skopiować `pobierz.ps1` i `klucz.xml` do kolejnego nowego folderu, bez podfolderu `pobrane`.
+2. Uruchomić:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File .\pobierz.ps1 -Zrodlo "https://raw.githubusercontent.com/wawerpatryk89-sketch/braxhorn-city/miasto-r1-budynki/realizm" -Cel "C:\BRAXHORN_R1_REALIZM"
+```
+
+3. Przeczytać `C:\BRAXHORN_R1_REALIZM\Assets\R1\CZYTAJ_REALIZM.md`, potem skopiować `Assets\R1` z nadpisaniem i zaimportować pliki od nowa, razem z materiałami.
+
+Tej paczki nie otwierano w Unity.
