@@ -1,10 +1,12 @@
-# 20. Isola d'Oro z lotu
+# 20. Isola d'Oro z lotu, goście przy basenie
 czas 3.6
 przed 1
-pora 1500
-pogoda 0
+wstaw dzien
 zasieg 2
 gracz 458 8 -430
 srodek obiekt BRAXHORN_Isola_dOro ziemia=0
-kam t=0 p=-60,42,-95 c=0,4,0 fov=46 drganie=.5
-kam t=3.6 p=20,30,-80 c=0,5,0 fov=44
+slonce az=215 wys=38
+tlum typ=stoja n=30 x=-20..20 z=-7..3 y=4 pula=plaza odstep=1.5 siatka=0 ziarno=4
+tlum typ=leza n=12 x=-24..24 z=-18..2 y=4 pula=plaza odstep=2.4 siatka=0 ziarno=9
+kam t=0 p=-52,30,-80 c=0,4,0 fov=48 drganie=.5
+kam t=3.6 p=12,19,-58 c=0,4.5,0 fov=48

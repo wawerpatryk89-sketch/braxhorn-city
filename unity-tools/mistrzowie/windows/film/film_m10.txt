@@ -10,6 +10,6 @@ aktor N nyxa:m p=0,0,-4 yaw=0 klip=ChodK3
 N idz t=-1.9 p=0,0,14 v=1.3 klip=ChodK3 stan=0
 tlum typ=spacer n=34 x=-6..6 z=-22..8 pula=miasto ziarno=4 odkamery=1.6
 tlum typ=stoja n=20 x=-7..7 z=-26..4 ziarno=8 odkamery=1.6
-swiatlo przyp=N p=-1.5,2.3,2.6 c=0,1.45,0 e=.9 d=3 kat=50 zasieg=8 kolor=ffd9b0
+swiatlo przyp=N p=-1.5,2.3,2.6 c=0,1.45,0 e=1.5 d=3 kat=50 zasieg=8 kolor=ffd9b0
 kam t=0 p=-1.9,1.25,2.6 na=N c=0,-.3,0 fov=48 ost=N drganie=.6 przeslona=2.4
 kam t=3.4 p=-1.5,1.35,7.0 na=N c=0,-.22,0 fov=42 ost=N

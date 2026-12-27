@@ -12,7 +12,7 @@ aktor C kark p=1.7,0,-.3 yaw=280 klip=Garda patrz=B
 aktor E dres p=-1.5,0,1.5 yaw=150 klip=Garda2 patrz=B
 aktor F kiler p=2.2,0,1.8 yaw=240 klip=Garda faza=.5 patrz=B
 cios t=.1 kto=B kogo=A rodzaj=Jab reakcja=TrafGlowa2
-cios t=.55 kto=B kogo=A rodzaj=Podbrodkowy nokaut=1 sila=1.5
+cios t=.55 kto=B kogo=A rodzaj=Podbrodkowy nokaut=1 reakcja=Nokaut rod=.24 sila=1.5
 cios t=1.35 kto=B kogo=C rodzaj=KopBok reakcja=TrafCialo sila=1.4
 wolno od=.8 do=1.0 x=.2
 tlum typ=stoja n=40 x=-9..9 z=1.5..9 odstep=.9 na=0,0,0 pary=0 klipy=Telefon,Oglada,StoiK1,Wiwat,Macha,Telefon ziarno=6

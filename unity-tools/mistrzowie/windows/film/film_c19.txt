@@ -1,11 +1,9 @@
 # 19. salon w środku, z klientami
-czas 3.0
+czas 2.4
 przed 2
-pora 1800
-pogoda 0
-obraz kontrast=8 nasycenie=8 winieta=.2 bloom=.4 prog=.95
+wstaw dzien
 gracz miejsce=SALON
 srodek miejsce SALON
-tlum typ=stoja n=30 x=-22..22 z=-13..13 pula=goscie odstep=1.2 ziarno=3
-kam t=0 p=-10,1.5,-8 c=0,1.0,2 fov=56 drganie=.4
-kam t=3.0 p=-4,1.3,-8 c=3,.9,2 fov=52
+tlum typ=stoja n=30 x=-7..15 z=-15..4 pula=goscie odstep=1.1 stopien=.3 odkamery=2.2 ziarno=3
+kam t=0 p=-.6,.8,-3.0 c=4.5,.75,-6.2 fov=50 drganie=.5
+kam t=2.4 p=1.2,.95,-9.4 c=4.6,.75,-6.2 fov=52

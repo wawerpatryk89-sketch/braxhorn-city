@@ -9,6 +9,6 @@ cios t=.15 kto=P kogo=G rodzaj=Jab pudlo=1
 cios t=.72 kto=G kogo=P rodzaj=Sierp sila=1.5 reakcja=TrafGlowa
 wolno od=.93 do=1.16 x=.14
 G graj t=2.0 klip=Garda lacz=.3
-kam t=0 p=1.5,1.45,-2.5 c=-.1,1.35,0 fov=48 ost=P drganie=.9 przeslona=2.8
-kam t=1.0 p=.95,1.5,-2.0 c=0,1.45,.1 fov=46 ost=P
-kam t=3.2 p=.2,1.5,-1.9 c=.2,1.4,.3 fov=44 ost=P
+kam t=0 p=2.0,1.3,-3.2 na=G+P c=0,-.12,0 fov=54 ost=G+P drganie=1 przeslona=3.2
+kam t=1.0 p=1.4,1.4,-2.75 na=G+P c=0,-.05,0 fov=52 ost=G+P
+kam t=3.2 p=.5,1.4,-2.7 na=G+P c=0,-.1,0 fov=52 ost=G+P

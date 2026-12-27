@@ -1,0 +1,4 @@
+# wspólne dla zdjęć dziennych: czyste niebo, słońce, turkusowa woda
+pora 1800
+pogoda 0
+obraz eksp=.15 kontrast=14 nasycenie=16 winieta=.2 bloom=.4 prog=1

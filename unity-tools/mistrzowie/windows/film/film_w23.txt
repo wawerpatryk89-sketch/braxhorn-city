@@ -1,8 +1,7 @@
 # 23. helikopter BRAXHORN nad miastem
 czas 3.6
 przed 1
-pora 3440
-pogoda 0
+wstaw miasto
 zasieg 2
 gracz plan=611,560 y=1.5
 srodek plan 611 500 ziemia=0 y=0

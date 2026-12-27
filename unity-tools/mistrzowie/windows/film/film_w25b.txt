@@ -1,0 +1,13 @@
+# 25b. byki na ranczu Wawerów
+czas 3
+przed 1
+wstaw dzien
+gracz miejsce=BYKI
+srodek miejsce BYKI
+slonce wzgl=215 wys=28
+rzecz P klasa=BraxChampionsPokazWawer pole=korzenie nr=0 anim=*:76.4
+rzecz Q klasa=BraxChampionsPokazWawer pole=korzenie nr=1
+kam t=0 p=0,9,-11 c=0,0,0 przyp=P fov=60
+kam t=1.4 p=0,9,-11 c=0,0,0 przyp=P fov=60
+kam t=1.6 p=0,9,-11 c=0,0,0 przyp=Q fov=60
+kam t=3 p=0,9,-11 c=0,0,0 przyp=Q fov=60

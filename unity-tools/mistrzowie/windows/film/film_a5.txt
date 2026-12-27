@@ -7,5 +7,5 @@ aktor V vexa:t p=-.85,0,-.3 yaw=62 klip=Garda patrz=N
 aktor N nina:t p=.75,0,.5 yaw=242 klip=Garda2 faza=.3 patrz=V
 cios t=.1 kto=V kogo=N rodzaj=KopObrot sila=1.4 reakcja=TrafCialo
 wolno od=.55 do=.85 x=.2
-kam t=0 p=1.6,1.0,-3.0 c=-.1,1.05,.1 fov=50 ost=V drganie=.8 przeslona=3.2
-kam t=2.8 p=-.2,1.15,-3.1 c=.1,1.05,.1 fov=48 ost=V
+kam t=0 p=2.0,1.0,-3.5 na=V+N c=0,-.2,0 fov=54 ost=V+N drganie=.9 przeslona=3.4
+kam t=2.8 p=-.1,1.15,-3.6 na=V+N c=0,-.2,0 fov=54 ost=V+N

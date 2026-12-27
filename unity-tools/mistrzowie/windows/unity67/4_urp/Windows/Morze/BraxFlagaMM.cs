@@ -15,7 +15,7 @@ public sealed class BraxFlagaMM : MonoBehaviour
 
     void Update()
     {
-        if (Time.unscaledTime > nast) { nast = Time.unscaledTime + 5f; Szukaj(); }
+        Szukaj();
         float r = BraxMorzeFale.Rozkolys; int cel = BraxPogodaMM.Teraz == BraxPogodaMM.Stan.Burza || BraxPogodaMM.Teraz == BraxPogodaMM.Stan.Huragan || r > .72f ? 2 : r > .36f ? 1 : 0; if (cel < Stan && r > (Stan == 2 ? .60f : .30f)) cel = Stan; Stan = cel;      // wraca do lżejszej dopiero, gdy morze naprawdę się uspokoi
         faza += Time.deltaTime * (1.6f + 6.5f * BraxPogodaMM.Wiatr); var k = Camera.main; if (!k) return; var w = Shader.GetGlobalVector("_BraxWiatr"); var kier = new Vector3(w.z, 0f, w.w); if (kier.sqrMagnitude < .01f) kier = Vector3.right;
         for (int i = flagi.Count - 1; i >= 0; i--)
@@ -32,10 +32,17 @@ public sealed class BraxFlagaMM : MonoBehaviour
         for (int y = 0; y < Y; y++) { float px = 0f, py = -y / (Y - 1f) * Wys, pz = 0f; for (int x = 0; x < X; x++) { float s = x / (X - 1f); v[y * X + x] = new Vector3(px, py, pz); float kr = Szer / (X - 1f), kat = -zwis * (.35f + .65f * s) + .10f * w * Mathf.Sin(faza * 1.7f + s * 5f + y * .4f), bok = (.25f + .75f * s) * (.22f + .55f * w) * Mathf.Sin(faza + nr - s * 7.5f + y * .22f); px += kr * Mathf.Cos(kat) * Mathf.Cos(bok); py += kr * Mathf.Sin(kat); pz += kr * Mathf.Sin(bok); } }
         f.m.SetVertices(v); f.m.RecalculateNormals(); f.m.RecalculateBounds();
     }
+    // Wieżyczki szukane tylko w świeżo wczytanych dzielnicach i po kawałku (1500 obiektów na klatkę). Wcześniej co 5 s przeglądane było całe miasto, stąd regularne szarpnięcie.
+    readonly Queue<UnityEngine.SceneManagement.Scene> noweSceny = new Queue<UnityEngine.SceneManagement.Scene>(); readonly List<Transform> doSprawdzenia = new List<Transform>(); int spr; readonly List<GameObject> korzenie = new List<GameObject>();
+    void OnEnable() { UnityEngine.SceneManagement.SceneManager.sceneLoaded += Wczytana; for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++) noweSceny.Enqueue(UnityEngine.SceneManagement.SceneManager.GetSceneAt(i)); }
+    void OnDisable() { UnityEngine.SceneManagement.SceneManager.sceneLoaded -= Wczytana; }
+    void Wczytana(UnityEngine.SceneManagement.Scene s, UnityEngine.SceneManagement.LoadSceneMode _) => noweSceny.Enqueue(s);
     void Szukaj()
     {
-        foreach (var t in FindObjectsByType<Transform>(FindObjectsSortMode.None))
+        if (spr >= doSprawdzenia.Count) { doSprawdzenia.Clear(); spr = 0; if (noweSceny.Count == 0) return; var s = noweSceny.Dequeue(); if (!s.IsValid() || !s.isLoaded) return; s.GetRootGameObjects(korzenie); foreach (var k in korzenie) doSprawdzenia.AddRange(k.GetComponentsInChildren<Transform>()); return; }
+        for (int nr = 0; nr < 1500 && spr < doSprawdzenia.Count; nr++)
         {
+            var t = doSprawdzenia[spr++]; if (!t) continue;
             if (!t.name.Contains("LIFEGUARD TOWER") || flagi.Exists(x => x.wieza == t)) continue; var rs = t.GetComponentsInChildren<Renderer>(); if (rs.Length == 0) continue; var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds);
             var sh = Shader.Find("Universal Render Pipeline/Lit"); if (!sh) return; var f = new Flaga { wieza = t, kolor = Stan, dol = new Vector3(b.max.x - .35f, 0f, b.min.z + .35f), go = new GameObject("flaga ratownika") }; f.go.transform.SetParent(transform, false);
             // stopa masztu na podeście albo dachu wieżyczki, zależnie od tego, co jest w narożniku

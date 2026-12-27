@@ -3,7 +3,7 @@ gracz miejsce=ARENA2
 srodek arena 2 yaw=180
 trybuny obsada=1.5 nastroj=.95
 hala .22 otoczenie=.30
-obraz kontrast=12 nasycenie=8 winieta=.30 bloom=.55 prog=.95
+obraz eksp=.35 kontrast=14 nasycenie=8 winieta=.30 bloom=.55 prog=.95
 blyski 12
 swiatlo p=-3.2,5.2,-3.4 c=.1,1.1,.2 e=1.15 d=6 kat=46 zasieg=16 kolor=fff0dc cien=1
 swiatlo p=3.4,4.6,3.6 c=0,1.3,0 e=1.7 d=6 kat=44 zasieg=15 kolor=8fe8ff

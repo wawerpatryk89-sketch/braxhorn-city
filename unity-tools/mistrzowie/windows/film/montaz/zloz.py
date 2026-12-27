@@ -1,5 +1,5 @@
 # Montaż reklamy: lista ujęć na siatce werbla piosenki z menu, korekcja filmowa, dźwięk z prawdziwych nagrań. python3 zloz.py lista.txt wynik.mp4 [1080x1920]
-import sys,subprocess,os,re
+import sys,subprocess,os,re,json
 L,OUT=sys.argv[1],sys.argv[2]; W,H=(sys.argv[3] if len(sys.argv)>3 else '1080x1920').split('x'); U=.5755; T0=5.04; FPS=30; K='/mnt/user-data/uploads/BRAXHORN/pilot/'; KAT='/home/claude/film/montaz/cz/'; os.makedirs(KAT,exist_ok=True)
 sh=lambda a: subprocess.run(a,check=True)
 un=[]; 
@@ -25,4 +25,8 @@ for i,(n,j,od,p) in enumerate(un):
         sh(a+['-frames:v',str(ile),'-r',str(FPS),'-c:v','libx264','-crf','16','-preset','veryfast','-pix_fmt','yuv420p',cel]); open(cel+'.sig','w').write(sig)
     lista.append(cel); ruch.append((n,t,t2)); t=t2
 print(*(f'{a:7.2f}-{b:6.2f} {n}' for n,a,b in ruch),sep='\n'); print('razem',round(t,2),'s')
+lista.append('koniec.mp4'); KN=float(subprocess.run(['ffprobe','-v','error','-show_entries','format=duration','-of','csv=p=0','koniec.mp4'],capture_output=True,text=True).stdout); kon=round(t*FPS)/FPS; ruch.append(('koniec',kon,kon+KN))
+od=[('gong.ogg','a2',.45,1.5,0,2.4),('wiwat1.ogg','a0',.1,.9,0,2.6),('wiwat4.ogg','a3',.35,1.1,0,2.4),('wiwat1.ogg','a5',.25,1.0,1.5,2.4),('wiwat2.ogg','a4',.45,1.6,0,3.4),('wiwat4.ogg','m9',-.2,.8,2,2.4),('wiwat1.ogg','z1',.2,.7,0,2.2),('wiwat1.ogg','m12',0,.8,3,2.2),('wiwat4.ogg','a6',0,1.0,0,1.8),('wiwat2.ogg','a7',.4,1.7,0,3.2)]
+json.dump({'ruch':ruch,'koniec':kon+KN,'odglosy':od},open('ruch.json','w')); print('z końcem',round(kon+KN,2),'s')
 open('spis.txt','w').write(''.join(f"file '{os.path.abspath(x)}'\n" for x in lista)); sh(['ffmpeg','-y','-v','error','-f','concat','-safe','0','-i','spis.txt','-c','copy','obraz.mp4'])
+sh(['python3','dzwiek.py','ruch.json','dzwiek.wav']); sh(['ffmpeg','-y','-v','error','-i','obraz.mp4','-i','dzwiek.wav','-map','0:v','-map','1:a','-c:v','copy','-c:a','aac','-b:a','256k','-shortest','-movflags','+faststart',OUT])

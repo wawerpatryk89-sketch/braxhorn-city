@@ -3,8 +3,8 @@ czas 3.4
 przed 2
 wstaw hala
 sedzia p=0,0,1.5 yaw=180 gest=Watch
-aktor K krov:t p=-1.25,0,0 yaw=90 klip=Garda faza=.2 patrz=D
-aktor D danny:t p=1.25,0,0 yaw=-90 klip=Garda2 patrz=K
+aktor K krov:t p=-.95,0,0 yaw=90 klip=Garda faza=.2 patrz=D
+aktor D danny:t p=.95,0,0 yaw=-90 klip=Garda2 patrz=K
 kam t=0 p=0,6.3,-9.8 c=0,.6,0 fov=50 drganie=.3
-kam t=1.7 p=0,3.7,-6.6 c=0,.9,0 fov=48
-kam t=3.4 p=.1,1.7,-4.0 c=0,1.2,0 fov=46
+kam t=1.7 p=0,4.0,-7.2 c=0,.9,0 fov=49
+kam t=3.4 p=.1,1.8,-4.9 c=0,1.25,0 fov=48
