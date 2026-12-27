@@ -2,6 +2,7 @@
 czas 2.4
 przed 1
 wstaw hala
+wstaw brama
 blyski 0
 aktor N nyxa:m p=0,0,.4 yaw=180 klip=StoiTwardo2 patrz=kamera
 swiatlo p=1.4,2.0,-1.0 na=N:oczy e=.8 d=1.8 kat=40 zasieg=5 kolor=ffe6c8

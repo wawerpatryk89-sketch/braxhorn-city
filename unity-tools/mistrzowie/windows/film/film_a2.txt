@@ -2,6 +2,7 @@
 czas 2.8
 przed 1
 wstaw hala
+wstaw brama
 sedzia p=0,0,.7 yaw=180 gest=Ready
 aktor V vexa:t p=-1.05,0,-.35 yaw=80 klip=Garda patrz=N
 aktor N nina:t p=1.05,0,-.35 yaw=-80 klip=Garda2 faza=.4 patrz=V

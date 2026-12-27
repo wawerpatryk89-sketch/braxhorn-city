@@ -55,7 +55,7 @@ public sealed class BraxFilmMM : MonoBehaviour
     sealed class Akt
     {
         public string n; public Transform t; public BraxCialo c; public BraxOsoba wzor; public bool ziemia = true, idzie, stan = true, tlum, kobieta; public Vector3 cel; public float v, vc, yaw, yawDo, obrotSz; public string chod = "Chod1", potem = ""; public float potemTempo = 1f; public string patrzNa; public Vector3 patrzP; public float przysp = 2.6f;
-        public Woz woz; public int miejsce = -1; public Vector3 odrzut; public Transform przy; public Vector3 lokP; public float lokY; public bool spacer, piesc, lot; public string reka = ""; public float piescW; public Dlon[] dlonie; public Vector3 kier; public float faza;
+        public Woz woz; public int miejsce = -1; public Vector3 odrzut; public Transform przy; public Vector3 lokP; public float lokY; public bool spacer, piesc, lot; public string reka = ""; public float piescW; public BraxDlonMM.Dlon[] dlonie; public Vector3 kier; public float faza;
     }
     readonly List<Akt> akt = new List<Akt>(); readonly Dictionary<string, Akt> wgN = new Dictionary<string, Akt>(); readonly List<BraxOsoba> schowani = new List<BraxOsoba>(); System.Random los = new System.Random(7); float R(float a, float b) => a + (b - a) * (float)los.NextDouble();
     BraxCialo Wzor(string s, out BraxOsoba o)
@@ -78,24 +78,7 @@ public sealed class BraxFilmMM : MonoBehaviour
     bool[] braxWidac;
 
     // ---------------- zaciśnięte pięści: palce z ich własnej pozy spoczynkowej zginają się do środka dłoni ----------------
-    sealed class Dlon { public bool prawa; public Transform h; public Transform[] t; public Quaternion[] cel; }
-    static readonly HashSet<string> opisane = new HashSet<string>(); static readonly string[] Palce = { "Index", "Middle", "Ring", "Pinky" };
-    static Dlon[] Dlonie(BraxCialo c)
-    {
-        var w = new List<Dlon>(); var K = BraxRuchy.Kosci; foreach (var bok in new[] { "Left", "Right" })
-        {
-            Transform T(string n) { int i = Array.IndexOf(K, bok + n); return i >= 0 && i < c.kosc.Length ? c.kosc[i] : null; } var h = T("Hand"); if (!h) continue; Matrix4x4[] bp = null; Transform[] bn = null; foreach (var r in c.GetComponentsInChildren<SkinnedMeshRenderer>(true)) if (r.sharedMesh && Array.IndexOf(r.bones, h) >= 0 && Array.IndexOf(r.bones, T("HandIndex1")) >= 0 && r.sharedMesh.bindposes.Length == r.bones.Length) { bp = r.sharedMesh.bindposes; bn = r.bones; break; } if (bp == null) continue;
-            var hi = bp[Array.IndexOf(bn, h)]; Matrix4x4 M(Transform t) { int i = t ? Array.IndexOf(bn, t) : -1; return i < 0 ? Matrix4x4.zero : hi * bp[i].inverse; } bool Ma(Transform t) => t && Array.IndexOf(bn, t) >= 0; Vector3 Poz(Matrix4x4 m) => m.GetColumn(3); Quaternion Ob(Matrix4x4 m) => Quaternion.LookRotation(m.GetColumn(2), m.GetColumn(1)); if (!Ma(T("HandPinky1"))) continue;
-            var ix = Poz(M(T("HandIndex1"))); var pk = Poz(M(T("HandPinky1"))); var n = Vector3.Cross(ix, pk).normalized * (bok == "Left" ? 1f : -1f); var wsz = (pk - ix).normalized; var t = new List<Transform>(); var q = new List<Quaternion>();
-            foreach (var p in Palce) { var a = T("Hand" + p + "1"); var b = T("Hand" + p + "2"); if (!Ma(a) || !Ma(b)) continue; var d = (Poz(M(b)) - Poz(M(a))).normalized; var os = Vector3.Cross(d, n).normalized; float[] k = { 82f, 182f, 246f }; for (int i = 0; i < 3; i++) { var f = T("Hand" + p + (i + 1)); if (!Ma(f)) continue; t.Add(f); q.Add(Quaternion.AngleAxis(k[i], os) * Ob(M(f))); } }
-            var k1 = T("HandThumb1"); var k2 = T("HandThumb2"); var k3 = T("HandThumb3"); if (!Ma(k1) || !Ma(k2)) foreach (Transform dz in h) if (Ma(dz) && !t.Contains(dz) && dz.childCount > 0 && Ma(dz.GetChild(0))) { k1 = dz; k2 = dz.GetChild(0); k3 = k2.childCount > 0 ? k2.GetChild(0) : null; break; }
-            if (!opisane.Contains(c.model)) { opisane.Add(c.model); if (Ma(k1) && Ma(k2)) Debug.Log("BRAX_FILM dłoń " + c.model + " " + bok + ": kciuk " + k1.name + "/" + k2.name + " kierunek " + (Poz(M(k2)) - Poz(M(k1))).normalized.ToString("F2") + ", palce " + Poz(M(T("HandMiddle1"))).normalized.ToString("F2") + ", do środka " + n.ToString("F2") + ", w poprzek " + wsz.ToString("F2") + ", dzieci " + string.Join(",", h.Cast<Transform>().Select(x => x.name))); else Debug.Log("BRAX_FILM dłoń " + c.model + ": bez kciuka, dzieci " + string.Join(",", h.Cast<Transform>().Select(x => x.name))); }
-            if (Ma(k1) && Ma(k2)) { var d = (Poz(M(k2)) - Poz(M(k1))).normalized; var pal = (Poz(M(T("HandMiddle1")))).normalized; var o1 = Quaternion.FromToRotation(d, (pal * .55f + n * .80f + wsz * .10f).normalized); var o2 = Quaternion.FromToRotation(d, (pal * .15f + n * .55f + wsz * .85f).normalized); t.Add(k1); q.Add(o1 * Ob(M(k1))); t.Add(k2); q.Add(o2 * Ob(M(k2))); if (Ma(k3)) { t.Add(k3); q.Add(o2 * Ob(M(k3))); } }
-            w.Add(new Dlon { prawa = bok == "Right", h = h, t = t.ToArray(), cel = q.ToArray() });
-        }
-        return w.ToArray();
-    }
-    void Piesci(float dt) { foreach (var a in akt) { float cel = a.piesc ? 1f : 0f; a.piescW = Mathf.MoveTowards(a.piescW, cel, dt * 6f); if (a.piescW < .01f || !a.t) continue; a.dlonie ??= Dlonie(a.c); foreach (var d in a.dlonie) if (a.reka == "" || a.reka == "Right" == d.prawa) for (int i = 0; i < d.t.Length; i++) d.t[i].rotation = Quaternion.Slerp(d.t[i].rotation, d.h.rotation * d.cel[i], a.piescW); } }
+    void Piesci(float dt) { foreach (var a in akt) { float cel = a.piesc ? 1f : 0f; a.piescW = Mathf.MoveTowards(a.piescW, cel, dt * 6f); if (a.piescW < .01f || !a.t) continue; a.dlonie ??= BraxDlonMM.Dlonie(a.c); foreach (var d in a.dlonie) if (a.reka == "" || a.reka == "Right" == d.prawa) for (int i = 0; i < d.t.Length; i++) d.t[i].rotation = Quaternion.Slerp(d.t[i].rotation, d.h.rotation * d.cel[i], a.piescW); } }
     void Schowaj(BraxOsoba o) { if (!o || schowani.Contains(o)) return; o.schowana = true; schowani.Add(o); }
     Akt A(string n) { if (n == null) return null; if (wgN.TryGetValue(n, out var a)) return a; uwagi.Add("nie ma aktora " + n); return null; }
 
@@ -406,7 +389,7 @@ public sealed class BraxFilmMM : MonoBehaviour
     void Lec(Akt a, Akt bijacy, Vector3 v, Vector3 ob, float siatka)
     {
         a.lot = true; a.idzie = a.spacer = false; a.piesc = false; var byli = new HashSet<Akt> { a, bijacy }; var l = BraxLotMM.Rzuc(a.c, a.t, v, ob, K, srodek, siatka > 0f ? siatka * K : 0f); if (!l) { a.lot = false; a.c.Graj("Nokaut", .1f, 1.35f, true); return; }
-        l.naLocie = x => { var p = x.Predkosc; if (p.magnitude < 2.2f * K) return; var kl = x.Klatka; foreach (var n in akt) if (n.woz == null && !n.lot && !byli.Contains(n)) { var d = n.t.position - kl; if (Mathf.Abs(d.y + K) > 1.3f * K) continue; d.y = 0f; if (d.sqrMagnitude > .66f * .66f * K * K) continue; byli.Add(n); var h = p; h.y = 0f; var dd = (d.normalized * .3f + h.normalized * .7f).normalized; Lec(n, a, dd * h.magnitude * .75f + Vector3.up * 1.6f * K, Vector3.Cross(Vector3.up, dd) * 2.8f + Vector3.up * R(-2.5f, 2.5f), siatka); x.Wytrac(.62f); return; } };
+        l.naLocie = x => { var p = x.Predkosc; if (p.magnitude < 2.2f * K) return; var kl = x.Klatka; foreach (var n in akt) if (n.woz == null && !n.lot && !byli.Contains(n)) { var d = n.t.position - kl; d.y = 0f; if (d.sqrMagnitude > 4f * K * K || x.Odleglosc(n.t.position) > .5f * K) continue; byli.Add(n); var h = p; h.y = 0f; var dd = (d.normalized * .3f + h.normalized * .7f).normalized; Lec(n, a, dd * h.magnitude * .75f + Vector3.up * 1.6f * K, Vector3.Cross(Vector3.up, dd) * 2.8f + Vector3.up * R(-2.5f, 2.5f), siatka); x.Wytrac(.62f); return; } };
     }
     void Rusz(Akt a, float dt)
     {

@@ -2,6 +2,7 @@
 czas 3.2
 przed 1.2
 wstaw hala
+wstaw brama
 sedzia p=-2.0,0,2.2 yaw=150 gest=Watch
 aktor G goryl:t p=-.75,0,-.45 yaw=53 klip=Garda patrz=P
 aktor P pitbull:t p=.45,0,.45 yaw=233 klip=Garda faza=.4 patrz=G

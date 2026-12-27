@@ -2,6 +2,7 @@
 czas 3.2
 przed 1
 wstaw hala
+wstaw brama
 sedzia p=1.7,0,2.4 yaw=212 gest=Watch
 aktor N nyxa:m p=-.55,0,.35 yaw=127 klip=Garda patrz=V
 aktor V vexa:t p=.45,0,-.4 yaw=307 klip=Garda2 patrz=N

@@ -35,12 +35,20 @@ public sealed class BraxWejscieMM : MonoBehaviour
     bool Znajdz(int nr)
     {
         stanowisko = null; foreach (var q in FindObjectsByType<BraxSedziaGali>(FindObjectsInactive.Include, FindObjectsSortMode.None)) if (q.arena == nr && q.prefab) stanowisko = q; if (!stanowisko) return false; srodek = stanowisko.transform.position; promien = stanowisko.promien * Mathf.Abs(stanowisko.transform.lossyScale.x);
-        K = z.K; if (nr != 1) return false;
+        K = z.K; rampa = null; if (nr == 2)
+        {
+            // Arena 2: brama zawodników jest zawsze za plecami stanowiska sędziego; chodnik schodzi z tunelu po pochylni, więc wysokość podłogi mierzę co metr
+            kDrzwi = Quaternion.Euler(0f, stanowisko.transform.eulerAngles.y + 180f, 0f) * Vector3.forward; bok = Vector3.Cross(Vector3.up, kDrzwi); var ra = new float[24]; int dobre = 0; for (int i = 0; i < ra.Length; i++) { var o = srodek + kDrzwi * i * K + Vector3.up * 2.3f * K; ra[i] = i < 6 ? 0f : i > 0 ? ra[i - 1] : 0f; if (i >= 7 && Physics.Raycast(o, Vector3.down, out var h, 5f * K, ~((1 << 8) | (1 << 29)), QueryTriggerInteraction.Ignore) && h.normal.y > .5f) { ra[i] = (h.point.y - srodek.y) / K - Podloga; dobre++; } } if (dobre < 8) return false; rampa = ra; return true;
+        }
+        if (nr != 1) return false;
         // schody do klatki są tylko z jednej strony: pięć metrów od środka grunt jest tam wyżej niż podłoga hali
         kDrzwi = Vector3.zero; for (int i = 0; i < 4; i++) { var k = Quaternion.Euler(0f, stanowisko.transform.eulerAngles.y + 180f + i * 90f, 0f) * Vector3.forward; float h = (srodek.y - NaZiemi(srodek + k * 4.93f * K).y) / K; if (h > .1f && h < .52f) { kDrzwi = k; break; } } if (kDrzwi == Vector3.zero) return false; bok = Vector3.Cross(Vector3.up, kDrzwi); return true;
     }
     /// <summary>punkt hali w metrach: w bok, nad matą, w stronę drzwi zawodników</summary>
-    Vector3 P(float b, float w, float d) => srodek + (bok * b + Vector3.up * w + kDrzwi * d) * K;
+    Vector3 P(float b, float w, float d) { if (rampa != null && d > 4f) { float d0 = d; d = Skroc(d); int i = Mathf.Clamp((int)d, 0, rampa.Length - 2); if (d0 > 5f) w += Mathf.Lerp(rampa[i], rampa[i + 1], d - i); } return srodek + (bok * b + Vector3.up * w + kDrzwi * d) * K; }
+    // Arena 2 jest krótsza od Champion Areny: te same miejsca drogi wypadają bliżej klatki
+    float[] rampa; static readonly float[] DlugoA1 = { 4f, 5.9f, 7.4f, 11f, 15.9f, 21.5f, 26.8f, 29.4f, 34.1f, 36.2f, 60f }, DlugoA2 = { 4f, 5.5f, 7.1f, 8.6f, 10.2f, 12.6f, 15.4f, 16.9f, 19.4f, 21.6f, 30f };
+    static float Skroc(float d) { for (int i = 1; i < DlugoA1.Length; i++) if (d <= DlugoA1[i]) return Mathf.Lerp(DlugoA2[i - 1], DlugoA2[i], (d - DlugoA1[i - 1]) / (DlugoA1[i] - DlugoA1[i - 1])); return d; }
     const float Podloga = -.6f;
 
     IEnumerator Film()
@@ -60,7 +68,7 @@ public sealed class BraxWejscieMM : MonoBehaviour
         rywal.o.schowana = false; yield return Wejscie(rywal, "rywal", false);
 
         // 4. twarzą w twarz, sędzia między nimi
-        brax.patrzNa = rywal.patrzNa = null; Muzyka(null, 1.6f); StartCoroutine(Przyciemnij(.45f, 1.5f)); Tlum(.55f); Naprzeciw(.66f); Kto a = brax, b = rywal; a.c.Graj("StoiTwardo", 0f, 1f, true); b.c.Graj(b.ona ? "StoiTwardo2" : "StoiTwardo", 0f, 1f, true, .4f); Spojrz(a, b); Spojrz(b, a); if (sedzia) { sedzia.transform.position = P(0f, 0f, -1.05f); sedzia.transform.rotation = Quaternion.LookRotation(kDrzwi); Gest("Ready"); }
+        brax.patrzNa = rywal.patrzNa = null; Muzyka(null, 1.6f); StartCoroutine(Przyciemnij(.45f, 1.5f)); Tlum(.55f); Naprzeciw(.66f); Kto a = brax, b = rywal; a.c.Graj("StoiTwardo", 0f, 1f, true); b.c.Graj(b.ona ? "StoiTwardo2" : "StoiTwardo", 0f, 1f, true, .4f); Spojrz(a, b); Spojrz(b, a); ZejdzZapowiada(); if (sedzia) { sedzia.transform.position = P(0f, 0f, -1.05f); sedzia.transform.rotation = Quaternion.LookRotation(kDrzwi); Gest("Ready"); }
         Ciecie(t => Kadr(srodek + Quaternion.AngleAxis(Mathf.Lerp(-34f, 24f, Gladko(t / 9f)), Vector3.up) * kDrzwi * Mathf.Lerp(3.1f, 2.35f, Gladko(t / 9f)) * K + Vector3.up * 1.5f * K, srodek + Vector3.up * 1.5f * K, 36f, 2.6f)); yield return Mow("s:czysto");
         Ciecie(t => Kadr(b.c.GlowaPoz + (a.c.GlowaPoz - b.c.GlowaPoz).normalized * -.75f * K + bok0(a, b) * .42f * K + Vector3.up * .06f * K, a.c.GlowaPoz, 30f, 1.7f)); yield return Czekaj(1.5f);
         Ciecie(t => Kadr(a.c.GlowaPoz + (b.c.GlowaPoz - a.c.GlowaPoz).normalized * -.75f * K - bok0(b, a) * -.42f * K + Vector3.up * .06f * K, b.c.GlowaPoz, 30f, 1.7f)); yield return Czekaj(1.5f);
@@ -106,13 +114,13 @@ public sealed class BraxWejscieMM : MonoBehaviour
         // swój narożnik
         k.patrzNa = null; if (pierwszy) { yield return Dojdz(k, P(1.9f, 0f, -1.2f), 1.5f, true); k.patrzNa = P(0f, 0f, 6f); k.c.Graj("Garda2", .4f, 1f, true); } Muzyka(null, 2.2f); Trybuny(false); dymStale = 8f; Tlum(.6f);
     }
-    void Zapowiadacz() { if (!sedzia) return; Gest("Second"); Ciecie(t => Kadr(srodekSedziego + Quaternion.AngleAxis(Mathf.Lerp(16f, -10f, t / 11f), Vector3.up) * Przod(sedzia) * Mathf.Lerp(2.7f, 2.3f, t / 11f) * K + Vector3.up * 1.4f * K, srodekSedziego + Vector3.up * 1.45f * K, 33f, 2.6f)); }
+    void Zapowiadacz() { if (!sedzia) return; if (!dyr) Gest("Second"); Ciecie(t => Kadr(srodekSedziego + Quaternion.AngleAxis(Mathf.Lerp(16f, -10f, t / 11f), Vector3.up) * Przod(sedzia) * Mathf.Lerp(2.7f, 2.3f, t / 11f) * K + Vector3.up * 1.4f * K, srodekSedziego + Vector3.up * 1.45f * K, 33f, 2.6f)); }
     void Naprzeciw(float m) { Przenies(brax, P(-m, 0f, 0f), bok); Przenies(rywal, P(m, 0f, 0f), -bok); brax.v = rywal.v = 0f; }
 
     /// <summary>pominięty albo skończony: obaj stoją na swoich miejscach w klatce, światła wracają, zaczyna się walka</summary>
     void Zakoncz()
     {
-        if (film == null) return; StopAllCoroutines(); film = null; Naprzeciw(1.15f); rywal.o.schowana = false; brax.c.maPatrzec = rywal.c.maPatrzec = false; karta = null; napis = ""; letter = 0f; czern = 0f; GUI.Film = false; G.hideWhenCameraClose = kryj0; if (muz) { muzCel = 0f; muzZmiana = .8f; } if (glos) glos.Stop(); if (sedzia) Destroy(sedzia.gameObject); sedzia = null; oddajStanowisko = true;
+        if (film == null) return; StopAllCoroutines(); film = null; Naprzeciw(1.15f); rywal.o.schowana = false; brax.c.maPatrzec = rywal.c.maPatrzec = false; karta = null; napis = ""; letter = 0f; czern = 0f; GUI.Film = false; G.hideWhenCameraClose = kryj0; if (muz) { muzCel = 0f; muzZmiana = .8f; } if (glos) glos.Stop(); ZejdzZapowiada(); if (sedzia) Destroy(sedzia.gameObject); sedzia = null; oddajStanowisko = true;
         przygasCel = 0f; oddajKamere = 1f; if (kam) { odP = kam.transform.position; odQ = kam.transform.rotation; odF = kam.fieldOfView; } kadr = null; poWalce = -1f; dymStale = 0f; Trybuny(true); Tlum(.8f); foreach (var k in kibice) k.cialo.maPatrzec = false; Zapis(); rywal.o.Oddaj(); var a = koniec; koniec = null; a?.Invoke(); Debug.Log("BRAX_WEJSCIE koniec filmu po " + (Time.time - t0).ToString("0.0") + " s");
     }
 
@@ -244,7 +252,7 @@ public sealed class BraxWejscieMM : MonoBehaviour
         // takt muzyki: światła tętnią równo z nią
         float takt = muz && muzOd > 0f ? Mathf.Repeat((Time.time - muzOd) * bpm / 60f, 1f) : 1f, puls = muzOd > 0f && muzCel > 0f ? Mathf.Exp(-takt * 4.2f) : 0f; blysk = Mathf.MoveTowards(blysk, 0f, dt * .5f); float moc = Mathf.Clamp01(przygas * 1.2f); int nr = muzOd > 0f ? (int)((Time.time - muzOd) * bpm / 60f / 4f) : 0;
         for (int i = 0; i < glowice.Count; i++) { var (l, t, m, f) = glowice[i]; float w = muzOd > 0f ? 1.15f : .4f, a = Mathf.Sin(Time.time * w + f) * 26f, b = 58f + Mathf.Sin(Time.time * w * .73f + f * 1.9f) * 17f; t.rotation = Quaternion.AngleAxis(a + (i % 2 == 0 ? 90f : -90f) + Kat(kDrzwi), Vector3.up) * Quaternion.Euler(b, 0f, 0f); var k = (i + nr) % 3 == 0 ? kB : kA; float j = moc * (.45f + .75f * puls + blysk); l.color = k; l.intensity = j * Moc(.75f, 13f * K, l.range); blok.SetColor("_Kolor", k * j * .5f); m.SetPropertyBlock(blok); }
-        if (naMowiacym) { bool on = film != null && sedzia; if (sedzia) { var cs = sedzia.transform.position + Vector3.up * 1.3f * K; naMowiacym.transform.position = cs + Przod(sedzia) * 3.6f * K + bok * 2.2f * K + Vector3.up * 2.1f * K; naMowiacym.transform.rotation = Quaternion.LookRotation(cs - naMowiacym.transform.position); } float cm = on ? Moc(.95f, 4.7f * K, naMowiacym.range) : 0f; naMowiacym.intensity = Mathf.MoveTowards(naMowiacym.intensity, cm, dt * 3f); }
+        if (naMowiacym) { bool on = film != null && sedzia; if (sedzia) { var cs = srodekSedziego + Vector3.up * 1.3f * K; naMowiacym.transform.position = cs + Przod(sedzia) * 3.6f * K + bok * 2.2f * K + Vector3.up * 2.1f * K; naMowiacym.transform.rotation = Quaternion.LookRotation(cs - naMowiacym.transform.position); } float cm = on ? Moc(.95f, 4.7f * K, naMowiacym.range) : 0f; naMowiacym.intensity = Mathf.MoveTowards(naMowiacym.intensity, cm, dt * 3f); }
         if (prowadzony != null) { var c = prowadzony.T.position + Vector3.up * 1.15f * K; void Na(Light l, float e, Color k, Vector3 zk) { l.transform.position = zk; var d = c - zk; l.transform.rotation = Quaternion.Slerp(l.transform.rotation, Quaternion.LookRotation(d), 1f - Mathf.Exp(-dt * 10f)); l.color = k; float cel = Moc(e, d.magnitude, l.range); l.intensity = Mathf.MoveTowards(l.intensity, cel, dt * 3f * Mathf.Max(cel, l.intensity)); } bool na = muzOd > 0f && muzCel > 0f && film != null; var kd = Mathf.Max(0f, Vector3.Dot(c - srodek, kDrzwi) / K); Na(prowadzi, na ? 2.3f : 0f, new Color(1f, .96f, .9f), P(-6f, 10.5f, Mathf.Max(-2f, kd - 11f))); Na(plecy, na ? 2.6f : 0f, kA, P(4.5f, 8f, kd + 9f)); }
         drzwi.color = kB; drzwi.intensity = Mathf.MoveTowards(drzwi.intensity, moc * Moc(muzOd > 0f ? 2.6f : 1f, 4.5f * K, drzwi.range) * (1f + blysk * 1.2f), dt * 12f); dymStale = Mathf.Max(0f, dymStale); dymReszta += dymStale * dt; for (; dymReszta >= 1f; dymReszta -= 1f) { float R(float a, float b) => UnityEngine.Random.Range(a, b); klaby.Dodaj(P(R(-2.1f, 2.1f), Podloga + R(.05f, .35f), R(33.5f, 34.7f)), -kDrzwi * R(.35f, 1.3f) * K + bok * R(-.22f, .22f) * K + Vector3.up * R(.04f, .34f) * K, R(4.6f, 7.6f), R(.6f, 1.2f) * K, R(2.1f, 3.6f) * K, R(.13f, .21f), 0f); } mDym.SetColor("_Swiatlo", Color.Lerp(Color.white * .55f, kB, moc) * (.5f + .5f * moc + .35f * puls + blysk * .6f)); mDym.SetFloat("_Tlo", .35f * (1f - .6f * przygas));
         // cztery słupy przy chodniku, wyrzut trwa półtorej sekundy
@@ -252,8 +260,12 @@ public sealed class BraxWejscieMM : MonoBehaviour
     }
 
     // ---------------- zapowiadający w klatce: gotowa postać właściciela z jego gestami ----------------
-    Vector3 srodekSedziego => sedzia ? sedzia.transform.position : srodek; Vector3 Przod(BraxSedzia s) => s ? s.transform.forward : kDrzwi; string gest = "";
-    void Sedzia() { stanowisko.enabled = false; sedzia = Instantiate(stanowisko.prefab, stanowisko.transform, false); sedzia.transform.position = P(0f, 0f, -2.9f); sedzia.transform.rotation = Quaternion.LookRotation(kDrzwi); sedzia.GetComponent<AudioSource>().volume = 0f; gest = ""; }
+    Vector3 srodekSedziego => dyr ? dyr.transform.position : sedzia ? sedzia.transform.position : srodek; Vector3 Przod(BraxSedzia s) => dyr ? dyr.transform.forward : s ? s.transform.forward : kDrzwi; string gest = "";
+    // zapowiada mieszkaniec w garniturze z mikrofonem (właściciel 27.12, 19:01: stary sędzia wygląda strasznie); sędzia stoi z boku i wchodzi dopiero między zawodników
+    BraxOsoba dyr; BraxMikrofonMM mikrofon;
+    void Zapowiada() { dyr = null; var d = z.O("dyrektor"); if (!d || d.przejeta != null || d.wAucie || d == rywal.o || d.stMiasto < 0) return; d.Przejmij(this); d.PokazTeraz(); d.UstawStroj(d.stMiasto); if (!d.cialo) { d.Oddaj(); return; } dyr = d; d.Ustaw(NaZiemi(P(0f, 0f, .2f)), Kat(kDrzwi)); d.cialo.Graj("Krotkofalowka", 0f, 1f, true); mikrofon = BraxMikrofonMM.Daj(d.cialo, K); BraxZycie.PelneTekstury(d.cialo.gameObject); }
+    void ZejdzZapowiada() { if (mikrofon) Destroy(mikrofon.gameObject); mikrofon = null; if (!dyr) return; var d = dyr; dyr = null; d.Ustaw(NaZiemi(P(-1.2f, Podloga, 30f)), Kat(kDrzwi)); d.Oddaj(); }
+    void Sedzia() { stanowisko.enabled = false; sedzia = Instantiate(stanowisko.prefab, stanowisko.transform, false); Zapowiada(); sedzia.transform.position = dyr ? P(-2.9f, 0f, -2.4f) : P(0f, 0f, -2.9f); sedzia.transform.rotation = Quaternion.LookRotation(dyr ? (P(0f, 0f, 0f) - P(-2.9f, 0f, -2.4f)).normalized : kDrzwi); sedzia.GetComponent<AudioSource>().volume = 0f; gest = ""; }
     void Gest(string n) { if (!sedzia) return; gest = n; sedzia.Odtworz(n); }
 
     // ---------------- kamera ----------------

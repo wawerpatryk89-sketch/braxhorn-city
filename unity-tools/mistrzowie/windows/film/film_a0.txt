@@ -2,6 +2,7 @@
 czas 3.4
 przed 1.5
 wstaw hala
+wstaw brama
 hala .10 otoczenie=.16
 trybuny obsada=1.6 nastroj=1.2
 blyski 26

@@ -2,6 +2,7 @@
 czas 2.4
 przed 1
 wstaw hala
+wstaw brama
 blyski 0
 aktor B brax p=0,0,.4 yaw=180 klip=StoiTwardo patrz=kamera
 swiatlo p=-1.4,2.1,-1.0 na=B:oczy e=.8 d=1.8 kat=40 zasieg=5 kolor=ffe6c8

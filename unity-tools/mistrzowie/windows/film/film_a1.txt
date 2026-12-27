@@ -2,6 +2,7 @@
 czas 3.4
 przed 2
 wstaw hala
+wstaw brama
 sedzia p=0,0,1.5 yaw=180 gest=Watch
 aktor K krov:t p=-.95,0,0 yaw=90 klip=Garda faza=.2 patrz=D
 aktor D danny:t p=.95,0,0 yaw=-90 klip=Garda2 patrz=K
