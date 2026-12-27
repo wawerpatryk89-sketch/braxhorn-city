@@ -1,7 +1,15 @@
-VYRE M20   /   BRAXHORN CITY     •     R2
+VYRE M20   /   BRAXHORN CITY     •     R3
 Prezentacja i stanowisko do sprawdzania modelu w Blenderze 4.3.2
 Czerwone coupé 2.0 R4 Turbo z silnikiem za fotelami, podnoszonymi reflektorami i analogowymi zegarami.
-Wersja R2 ma przebudowany dach, tylne słupki, podsufitkę, uszczelki i szyby.
+R3 ma osobne części dachu. Są w kolekcji 15 / M20 • Dach | R3.
+Body_Roof jest blachą środkową, M20_Rail_L i M20_Rail_R to ramy ze słupkami.
+M20_Header_F i M20_Header_R to poprzeczki nad szybami.
+Dwa dolne obramowania szyb M20_Base_F i M20_Base_R są oddzielne.
+Elementy zachowują położenie montażowe w obu scenach samochodu.
+Do oglądania samej konstrukcji służy 03_Dach.blend. W tej pomocniczej scenie
+przesuwaj oś czasu. W klatce 1 dach jest złożony, w klatce 72 rozłożony na części.
+Kolory techniczne i odstępy w widoku rozłożonym służą do kontroli podziału.
+Do dalszej pracy nad samochodem używaj sceny 02_Sterowanie.blend.
 Ujęcie wprost na zegary znajdziesz w klatce 136, a całą deskę w klatce 215.
 
 Podgląd z zewnątrz w klatkach 1 i 456. Komora silnika w klatce 115.

@@ -476,7 +476,7 @@
       "name": "Body_Roof",
       "parent": null,
       "type": "MESH",
-      "triangles": 50714
+      "triangles": 18464
     },
     {
       "name": "Bonnet",
@@ -815,6 +815,18 @@
       "triangles": 152
     },
     {
+      "name": "M20_Base_F",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1292
+    },
+    {
+      "name": "M20_Base_R",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 2588
+    },
+    {
       "name": "M20_Bay",
       "parent": null,
       "type": "MESH",
@@ -843,6 +855,18 @@
       "parent": null,
       "type": "MESH",
       "triangles": 13824
+    },
+    {
+      "name": "M20_Header_F",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1292
+    },
+    {
+      "name": "M20_Header_R",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1616
     },
     {
       "name": "M20_PlateF",
@@ -885,6 +909,18 @@
       "parent": "Engine_R4",
       "type": "MESH",
       "triangles": 528
+    },
+    {
+      "name": "M20_Rail_L",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 40572
+    },
+    {
+      "name": "M20_Rail_R",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 40572
     },
     {
       "name": "M20_Rear",
@@ -1004,7 +1040,7 @@
       "name": "N34_Seals",
       "parent": null,
       "type": "MESH",
-      "triangles": 43436
+      "triangles": 45716
     },
     {
       "name": "Needle_Fuel",

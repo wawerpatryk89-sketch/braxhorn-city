@@ -1,12 +1,12 @@
 # BRAXHORN CITY · VYRE · PC
 
-**Dla Claude Code** — pracuj na gałęzi `pc-vyre-windows` w repozytorium `wawerpatryk89-sketch/braxhorn-city`. Dwa zaakceptowane modele źródłowe są gotowe do pobrania. Czerwone M20 R2 czeka na decyzję właściciela. [Stan M20 i instrukcja kontynuacji](vyre-m20/README.md).
+**Dla Claude Code** — pracuj na gałęzi `pc-vyre-windows` w repozytorium `wawerpatryk89-sketch/braxhorn-city`. Dwa zaakceptowane modele źródłowe są gotowe do pobrania. Czerwone M20 R3 czeka na decyzję właściciela. [Stan M20 i instrukcja kontynuacji](vyre-m20/README.md).
 
 | Model | Stan | Dane dla wykonawcy | Podgląd |
 | --- | --- | --- | --- |
 | [G30 R3](vyre-g30/README.md) | Zaakceptowany, V6, płaska deska i klasyczne zegary | [Sterowanie i siatki](vyre-g30/02_Sterowanie.json) · [Kamery i audio](vyre-g30/01_Pokaz.json) | [Film](vyre-g30/VYRE_G30_R3_Film.mp4) · [PDF](vyre-g30/VYRE_G30_R3_Kokpit_i_auto.pdf) |
 | [N34 R2](vyre-n34/README.md) | Zaakceptowany, fioletowe coupé R6 z poprawionym dachem i słupkami | [Sterowanie i siatki](vyre-n34/02_Sterowanie.json) · [Kamery i audio](vyre-n34/01_Pokaz.json) | [Film](vyre-n34/VYRE_N34_R2_Film.mp4) · [PDF](vyre-n34/VYRE_N34_R2_Podglad.pdf) |
-| [M20 R2](vyre-m20/README.md) | Korekta dachu do oceny, R4 Turbo za fotelami | [Sterowanie i siatki](vyre-m20/02_Sterowanie.json) · [Kamery i audio](vyre-m20/01_Pokaz.json) | [Dach](vyre-m20/VYRE_M20_R2_Dach.jpg) · [Film](vyre-m20/VYRE_M20_R2_Film.mp4) · [PDF](vyre-m20/VYRE_M20_R2_Podglad.pdf) |
+| [M20 R3](vyre-m20/README.md) | Dach podzielony na pięć części, do oceny, R4 Turbo za fotelami | [Sterowanie i siatki](vyre-m20/02_Sterowanie.json) · [Kamery i audio](vyre-m20/01_Pokaz.json) | [Podział](vyre-m20/VYRE_M20_R3_Podzial.mp4) · [Dach](vyre-m20/VYRE_M20_R3_Dach.jpg) · [Film](vyre-m20/VYRE_M20_R3_Film.mp4) · [PDF](vyre-m20/VYRE_M20_R3_Podglad.pdf) |
 
 ## Pobranie bez zmiany bieżącej gałęzi gry
 
