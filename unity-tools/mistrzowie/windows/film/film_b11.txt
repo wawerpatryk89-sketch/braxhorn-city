@@ -1,0 +1,13 @@
+# W11. drugi zawodnik: Krov wychodzi z tunelu w czerwonym świetle
+czas 4.0
+przed 2.4
+wstaw hala
+wstaw brama2
+trybuny obsada=1.6 nastroj=1.2
+blyski 40
+hala .10 otoczenie=.14
+aktor K krov:t p=0,1.2,18.6 yaw=180 klip=ChodTwardy
+K idz t=-.6 p=0,0,8 v=1.35 klip=ChodTwardy stan=0
+swiatlo przyp=K p=.8,2.6,3.2 c=0,1.4,0 e=1.0 d=3.4 kat=40 zasieg=7 kolor=ffe0c4
+kam t=0 p=.3,1.35,12.2 na=K c=0,.15,0 fov=42 ost=K drganie=.7 przeslona=2.8
+kam t=4.0 p=-.2,1.25,9.4 na=K c=0,.12,0 fov=42 ost=K

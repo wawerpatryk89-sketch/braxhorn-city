@@ -1,0 +1,25 @@
+# wybór zapowiadającego: kto wygląda najlepiej z mikrofonem
+czas 3
+przed 1
+pora 1800
+pogoda 0
+obraz eksp=.35
+gracz miejsce=RYNEK
+srodek miejsce RYNEK
+slonce az=200 wys=40
+aktor A dyrektor p=-2.4,0,0 yaw=180 klip=Krotkofalowka
+aktor B prezes p=-1.45,0,0 yaw=180 klip=Krotkofalowka
+aktor C szofer p=-.5,0,0 yaw=180 klip=Krotkofalowka
+aktor D krupier p=.5,0,0 yaw=180 klip=Krotkofalowka
+aktor E salon2 p=1.45,0,0 yaw=180 klip=Krotkofalowka
+aktor F ochrona1 p=2.4,0,0 yaw=180 klip=Krotkofalowka
+mikrofon A
+mikrofon B
+mikrofon C
+mikrofon D
+mikrofon E
+mikrofon F
+kam t=0 p=-1.45,1.55,-3.2 c=-1.45,1.35,0 fov=48
+kam t=1.45 p=-1.45,1.55,-3.2 c=-1.45,1.35,0 fov=48
+kam t=1.55 p=1.45,1.55,-3.2 c=1.45,1.35,0 fov=48
+kam t=3 p=1.45,1.55,-3.2 c=1.45,1.35,0 fov=48

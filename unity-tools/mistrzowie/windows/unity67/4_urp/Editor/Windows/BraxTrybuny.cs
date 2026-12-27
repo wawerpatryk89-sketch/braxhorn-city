@@ -19,7 +19,7 @@ public static class BraxTrybuny
     {
         if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop"; var z = UnityEngine.Object.FindObjectsByType<BraxZycie>(FindObjectsInactive.Include, FindObjectsSortMode.None).FirstOrDefault(); if (!z) return "otwórz Mistrzowie_Explore"; var shader = AssetDatabase.LoadAssetAtPath<Shader>(Kat + "/Widz.shader"); if (!shader || ShaderUtil.ShaderHasError(shader)) return "shader Widz ma błąd"; if (!AssetDatabase.IsValidFolder(Dane)) AssetDatabase.CreateFolder("Assets/Windows/Zycie", "TrybunyDane");
         var wzory = new List<(string n, BraxCialo c)>(); var byly = new HashSet<string>();
-        foreach (var o in z.osoby.Where(q => q && (q.rola == "mieszkaniec" || q.rola == "impreza" || q.rola == "zadymiarz") && q.stMiasto >= 0 && q.stMiasto < q.ciala.Length && q.ciala[q.stMiasto]).OrderBy(q => (q.id.GetHashCode() & 1023))) { var c = o.ciala[o.stMiasto]; if (byly.Add(c.model)) wzory.Add((o.id, c)); }
+        var bez = new HashSet<string> { "bella", "marek", "olek", "filip", "igor", "kacper", "dawid", "mateusz", "zbych", "czeslaw", "lekarz3", "kaptur" }; foreach (var o in z.osoby.Where(q => q && !bez.Contains(q.id) && (q.rola == "mieszkaniec" || q.rola == "impreza" || q.rola == "zadymiarz") && q.stMiasto >= 0 && q.stMiasto < q.ciala.Length && q.ciala[q.stMiasto]).OrderBy(q => (q.id.GetHashCode() & 1023))) { var c = o.ciala[o.stMiasto]; if (byly.Add(c.model)) wzory.Add((o.id, c)); }
         // na zmianę kobiety i mężczyźni
         var ko = wzory.Where(q => z.osoby.First(o => o && o.id == q.n).glos.StartsWith("k")).ToList(); var me = wzory.Except(ko).ToList(); var lista = new List<(string n, BraxCialo c)>(); for (int i = 0; lista.Count < ile && (i < ko.Count || i < me.Count); i++) { if (i < me.Count) lista.Add(me[i]); if (i < ko.Count && lista.Count < ile) lista.Add(ko[i]); } if (lista.Count == 0) return "nie ma z kogo zrobić publiczności";
         var wyn = new List<BraxTrybunyDane.Model>(); var op = new System.Text.StringBuilder(); var ps = EditorSceneManager.NewPreviewScene(); try { for (int i = 0; i < lista.Count; i++) { EditorUtility.DisplayProgressBar("Publiczność", lista[i].n, i / (float)lista.Count); try { var m = Jeden(lista[i].n, lista[i].c, shader, ps, z.K, out string s); wyn.Add(m); op.AppendLine(s); } catch (Exception e) { op.AppendLine(lista[i].n + " BŁĄD " + e.Message + " " + e.StackTrace.Split('\n')[0]); } } } finally { EditorUtility.ClearProgressBar(); EditorSceneManager.ClosePreviewScene(ps); }
@@ -31,7 +31,7 @@ public static class BraxTrybuny
     {
         var kor = new GameObject("widz " + n); UnityEngine.SceneManagement.SceneManager.MoveGameObjectToScene(kor, ps); var skala = wz.transform.lossyScale; var g = UnityEngine.Object.Instantiate(wz.gameObject, kor.transform, false); g.SetActive(true); g.transform.localPosition = Vector3.zero; g.transform.localRotation = Quaternion.identity; g.transform.localScale = skala; var c = g.GetComponent<BraxCialo>(); c.dokladnosc = 2;
         // najlżejsza wersja, która jeszcze wygląda jak człowiek
-        var wsz = g.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(s => s.sharedMesh).ToList(); int Poz(SkinnedMeshRenderer s) { int i = s.name.IndexOf("_LOD"); return i < 0 || i + 4 >= s.name.Length ? 0 : s.name[i + 4] - '0'; } var grupy = wsz.GroupBy(Poz).OrderByDescending(q => q.Key).ToList(); var wyb = grupy.FirstOrDefault(q => q.Sum(s => Trojk(s.sharedMesh)) >= 2600) ?? grupy.Last();
+        var wsz = g.GetComponentsInChildren<SkinnedMeshRenderer>(true).Where(s => s.sharedMesh).ToList(); int Poz(SkinnedMeshRenderer s) { int i = s.name.IndexOf("_LOD"); return i < 0 || i + 4 >= s.name.Length ? 0 : s.name[i + 4] - '0'; } var grupy = wsz.GroupBy(Poz).OrderByDescending(q => q.Key).ToList(); var wyb = grupy.LastOrDefault(q => q.Sum(s => Trojk(s.sharedMesh)) <= 60000) ?? grupy.First();
         var kosci = new List<(Transform t, Matrix4x4 b)>(); var kl = new Dictionary<Transform, List<int>>(); var mat = new List<Material>(); var si = new Siatka();
         foreach (var s in wyb)
         {
@@ -39,7 +39,7 @@ public static class BraxTrybuny
             int baza = si.p.Count; var pp = me.vertices; var nn = me.normals; var uu = me.uv; var ww = me.boneWeights; if (ww.Length != pp.Length) continue; for (int i = 0; i < pp.Length; i++) { si.p.Add(pp[i]); si.n.Add(i < nn.Length ? nn[i] : Vector3.up); si.u.Add(i < uu.Length ? uu[i] : Vector2.zero); var b = ww[i]; int M(int q) => q < mapa.Length && mapa[q] >= 0 ? mapa[q] : 0; si.k.Add(new Vector4(M(b.boneIndex0), M(b.boneIndex1), M(b.boneIndex2), M(b.boneIndex3))); float suma = b.weight0 + b.weight1 + b.weight2 + b.weight3; if (suma < 1e-4f) suma = 1f; si.w.Add(new Vector4(b.weight0, b.weight1, b.weight2, b.weight3) / suma); }
             for (int k = 0; k < me.subMeshCount; k++) { var ma = k < s.sharedMaterials.Length ? s.sharedMaterials[k] : s.sharedMaterials.LastOrDefault(); if (!ma) continue; int nr = mat.IndexOf(ma); if (nr < 0) { nr = mat.Count; mat.Add(ma); si.t.Add(new List<int>()); } foreach (int i in me.GetTriangles(k)) si.t[nr].Add(i + baza); }
         }
-        if (si.p.Count == 0) throw new InvalidDataException("bez siatki ze szkieletem"); int zr = si.Tr; if (zr > 9000) si = Uprosc(si, Cel(si, 6500)); var dal = Uprosc(si, Cel(si, 1500));
+        if (si.p.Count == 0) throw new InvalidDataException("bez siatki ze szkieletem"); int zr = si.Tr; var caly = si; si = Lzej(caly, 15000); var dal = Lzej(caly, 4200);
         // pozy: te same nagrania i ten sam kod, którym ruszają się mieszkańcy
         var ruchy = new List<BraxTrybunyDane.RuchT>(); var kla = new List<Matrix4x4[]>(); Transform bio = c.kosc.Length > 0 ? c.kosc[0] : null; foreach (var (rn, siedzi, sek) in Ruchy)
         {
@@ -49,6 +49,21 @@ public static class BraxTrybuny
         }
         UnityEngine.Object.DestroyImmediate(kor); if (ruchy.Count == 0) throw new InvalidDataException("bez ruchów"); int kb = kosci.Count, h = kla.Count; if (kb * 3 > 8192) throw new InvalidDataException("za dużo kości " + kb); var tx = new Texture2D(kb * 3, h, TextureFormat.RGBAHalf, false, true) { name = n + " pozy", filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Clamp }; var px = new Color[kb * 3 * h]; for (int y = 0; y < h; y++) for (int i = 0; i < kb; i++) for (int j = 0; j < 3; j++) { var v = kla[y][i].GetRow(j); px[y * kb * 3 + i * 3 + j] = new Color(v.x, v.y, v.z, v.w); } tx.SetPixels(px); tx.Apply(false, false);
         var mo = new BraxTrybunyDane.Model { nazwa = n, ruchy = ruchy.ToArray(), kosci = Zapisz(tx, n + "_pozy.asset"), blisko = Zapisz(Mesh_(si, n + " blisko"), n + "_blisko.asset"), daleko = Zapisz(Mesh_(dal, n + " daleko"), n + "_daleko.asset") }; mo.mat = mat.Select((q, i) => Zapisz(Material_(q, shader, mo.kosci, n + " " + i), n + "_" + i + ".mat")).ToArray(); opis = n + ": z " + zr + " do " + si.Tr + " i " + dal.Tr + " trójkątów, kości " + kb + ", klatek " + h + ", materiałów " + mat.Count + ", ruchów " + ruchy.Count; return mo;
+    }
+    // lżejsza siatka z generatora Unity (Mesh LOD): zachowuje twarz, dłonie i szwy tekstury; dawne sklejanie w sześciany zostaje tylko jako ratunek
+    static Siatka Lzej(Siatka s, int ile)
+    {
+        if (s.Tr <= ile * 1.15f) return s; var w = new Siatka(); var nowy = new Dictionary<int, int>(); int Daj(int i) { if (nowy.TryGetValue(i, out int j)) return j; j = w.p.Count; nowy[i] = j; w.p.Add(s.p[i]); w.n.Add(s.n[i]); w.u.Add(s.u[i]); w.k.Add(s.k[i]); w.w.Add(s.w[i]); return j; }
+        float cz = ile / (float)s.Tr; try
+        {
+            for (int k = 0; k < s.t.Count; k++)
+            {
+                w.t.Add(new List<int>()); if (s.t[k].Count < 3) continue; var m = new Mesh { indexFormat = UnityEngine.Rendering.IndexFormat.UInt32 }; m.SetVertices(s.p); m.SetNormals(s.n); m.SetUVs(0, s.u); m.SetTriangles(s.t[k], 0, false); m.RecalculateBounds(); MeshLodUtility.GenerateMeshLods(m, 9); int start = (int)m.GetSubMesh(0).indexStart; int[] ind; using (var dane = Mesh.AcquireReadOnlyMeshData(m)) { var b = dane[0].GetIndexData<int>(); ind = b.ToArray(); }
+                int cel = Mathf.Max(60, Mathf.RoundToInt(s.t[k].Count * cz)); var pz = m.GetLods(0); MeshLodRange naj = pz[0]; foreach (var q in pz) { if (Mathf.Abs((int)q.indexCount - cel) < Mathf.Abs((int)naj.indexCount - cel)) naj = q; } for (int i = 0; i < naj.indexCount; i++) w.t[k].Add(Daj(ind[start + (int)naj.indexStart + i])); UnityEngine.Object.DestroyImmediate(m);
+            }
+            return w;
+        }
+        catch (Exception e) { Debug.LogWarning("BRAX_TRYBUNY generator siatek: " + e.Message); return Uprosc(s, Cel(s, ile)); }
     }
     static int Trojk(Mesh m) { long n = 0; for (int i = 0; i < m.subMeshCount; i++) n += m.GetIndexCount(i); return (int)(n / 3); }
     static bool Rowne(Matrix4x4 a, Matrix4x4 b) { for (int i = 0; i < 16; i++) if (Mathf.Abs(a[i] - b[i]) > 1e-4f * (1f + Mathf.Abs(a[i]))) return false; return true; }

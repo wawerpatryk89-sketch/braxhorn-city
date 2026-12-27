@@ -29,7 +29,7 @@ public sealed class BraxFilmMM : MonoBehaviour
         public Vector2 Z(string k, Vector2 d) { if (!w.TryGetValue(k, out var v)) return d; int i = v.IndexOf("..", StringComparison.Ordinal); return i < 0 ? new Vector2(L(v), L(v)) : new Vector2(L(v.Substring(0, i)), L(v.Substring(i + 2))); } }
     static float L(string s) => float.Parse(s, NumberStyles.Float, CI);
     readonly List<Lin> linie = new List<Lin>(); string nazwa, katalog; readonly List<string> uwagi = new List<string>();
-    static readonly HashSet<string> Slowa = new HashSet<string> { "czas", "przed", "rozmiar", "probki", "migawka", "gracz", "srodek", "pora", "pogoda", "tlum", "kam", "swiatlo", "obraz", "wolno", "trybuny", "miejscowi", "sedzia", "aktor", "auto", "rzecz", "kierowca", "cios", "miejsca", "ruch", "ukryj", "pokaz", "czekaj", "zasieg", "piach", "krople", "gest", "snop", "rekawice", "bezruchu", "slonce", "hala", "dym", "blyski" };
+    static readonly HashSet<string> Slowa = new HashSet<string> { "czas", "przed", "rozmiar", "probki", "migawka", "gracz", "srodek", "pora", "pogoda", "tlum", "kam", "swiatlo", "obraz", "wolno", "trybuny", "miejscowi", "sedzia", "aktor", "auto", "rzecz", "kierowca", "cios", "miejsca", "ruch", "ukryj", "pokaz", "czekaj", "zasieg", "piach", "krople", "gest", "snop", "rekawice", "bezruchu", "slonce", "hala", "dym", "blyski", "mikrofon" };
     // wszystkie ujęcia w jednym pliku filmy.txt: „=== nazwa” zaczyna ujęcie
     static string[] Tresc(string katalog, string n) { string w = Path.Combine(katalog, "filmy.txt"); if (File.Exists(w)) { var l = File.ReadAllLines(w); int a = Array.FindIndex(l, x => x.Trim() == "=== " + n); if (a >= 0) { int b = Array.FindIndex(l, a + 1, x => x.StartsWith("=== ")); return l.Skip(a + 1).Take((b < 0 ? l.Length : b) - a - 1).ToArray(); } } w = Path.Combine(katalog, "film_" + n + ".txt"); return File.Exists(w) ? File.ReadAllLines(w) : null; }
     void Czytaj(string ujecie)
@@ -55,7 +55,7 @@ public sealed class BraxFilmMM : MonoBehaviour
     sealed class Akt
     {
         public string n; public Transform t; public BraxCialo c; public BraxOsoba wzor; public bool ziemia = true, idzie, stan = true, tlum, kobieta; public Vector3 cel; public float v, vc, yaw, yawDo, obrotSz; public string chod = "Chod1", potem = ""; public float potemTempo = 1f; public string patrzNa; public Vector3 patrzP; public float przysp = 2.6f;
-        public Woz woz; public int miejsce = -1; public Vector3 odrzut; public Transform przy; public Vector3 lokP; public float lokY; public bool spacer, piesc; public float piescW; public Dlon[] dlonie; public Vector3 kier; public float faza;
+        public Woz woz; public int miejsce = -1; public Vector3 odrzut; public Transform przy; public Vector3 lokP; public float lokY; public bool spacer, piesc; public string reka = ""; public float piescW; public Dlon[] dlonie; public Vector3 kier; public float faza;
     }
     readonly List<Akt> akt = new List<Akt>(); readonly Dictionary<string, Akt> wgN = new Dictionary<string, Akt>(); readonly List<BraxOsoba> schowani = new List<BraxOsoba>(); System.Random los = new System.Random(7); float R(float a, float b) => a + (b - a) * (float)los.NextDouble();
     BraxCialo Wzor(string s, out BraxOsoba o)
@@ -78,7 +78,7 @@ public sealed class BraxFilmMM : MonoBehaviour
     bool[] braxWidac;
 
     // ---------------- zaciśnięte pięści: palce z ich własnej pozy spoczynkowej zginają się do środka dłoni ----------------
-    sealed class Dlon { public Transform h; public Transform[] t; public Quaternion[] cel; }
+    sealed class Dlon { public bool prawa; public Transform h; public Transform[] t; public Quaternion[] cel; }
     static readonly HashSet<string> opisane = new HashSet<string>(); static readonly string[] Palce = { "Index", "Middle", "Ring", "Pinky" };
     static Dlon[] Dlonie(BraxCialo c)
     {
@@ -91,11 +91,11 @@ public sealed class BraxFilmMM : MonoBehaviour
             var k1 = T("HandThumb1"); var k2 = T("HandThumb2"); var k3 = T("HandThumb3"); if (!Ma(k1) || !Ma(k2)) foreach (Transform dz in h) if (Ma(dz) && !t.Contains(dz) && dz.childCount > 0 && Ma(dz.GetChild(0))) { k1 = dz; k2 = dz.GetChild(0); k3 = k2.childCount > 0 ? k2.GetChild(0) : null; break; }
             if (!opisane.Contains(c.model)) { opisane.Add(c.model); if (Ma(k1) && Ma(k2)) Debug.Log("BRAX_FILM dłoń " + c.model + " " + bok + ": kciuk " + k1.name + "/" + k2.name + " kierunek " + (Poz(M(k2)) - Poz(M(k1))).normalized.ToString("F2") + ", palce " + Poz(M(T("HandMiddle1"))).normalized.ToString("F2") + ", do środka " + n.ToString("F2") + ", w poprzek " + wsz.ToString("F2") + ", dzieci " + string.Join(",", h.Cast<Transform>().Select(x => x.name))); else Debug.Log("BRAX_FILM dłoń " + c.model + ": bez kciuka, dzieci " + string.Join(",", h.Cast<Transform>().Select(x => x.name))); }
             if (Ma(k1) && Ma(k2)) { var d = (Poz(M(k2)) - Poz(M(k1))).normalized; var pal = (Poz(M(T("HandMiddle1")))).normalized; var o1 = Quaternion.FromToRotation(d, (pal * .55f + n * .80f + wsz * .10f).normalized); var o2 = Quaternion.FromToRotation(d, (pal * .15f + n * .55f + wsz * .85f).normalized); t.Add(k1); q.Add(o1 * Ob(M(k1))); t.Add(k2); q.Add(o2 * Ob(M(k2))); if (Ma(k3)) { t.Add(k3); q.Add(o2 * Ob(M(k3))); } }
-            w.Add(new Dlon { h = h, t = t.ToArray(), cel = q.ToArray() });
+            w.Add(new Dlon { prawa = bok == "Right", h = h, t = t.ToArray(), cel = q.ToArray() });
         }
         return w.ToArray();
     }
-    void Piesci(float dt) { foreach (var a in akt) { float cel = a.piesc ? 1f : 0f; a.piescW = Mathf.MoveTowards(a.piescW, cel, dt * 6f); if (a.piescW < .01f || !a.t) continue; a.dlonie ??= Dlonie(a.c); foreach (var d in a.dlonie) for (int i = 0; i < d.t.Length; i++) d.t[i].rotation = Quaternion.Slerp(d.t[i].rotation, d.h.rotation * d.cel[i], a.piescW); } }
+    void Piesci(float dt) { foreach (var a in akt) { float cel = a.piesc ? 1f : 0f; a.piescW = Mathf.MoveTowards(a.piescW, cel, dt * 6f); if (a.piescW < .01f || !a.t) continue; a.dlonie ??= Dlonie(a.c); foreach (var d in a.dlonie) if (a.reka == "" || a.reka == "Right" == d.prawa) for (int i = 0; i < d.t.Length; i++) d.t[i].rotation = Quaternion.Slerp(d.t[i].rotation, d.h.rotation * d.cel[i], a.piescW); } }
     void Schowaj(BraxOsoba o) { if (!o || schowani.Contains(o)) return; o.schowana = true; schowani.Add(o); }
     Akt A(string n) { if (n == null) return null; if (wgN.TryGetValue(n, out var a)) return a; uwagi.Add("nie ma aktora " + n); return null; }
 
@@ -164,10 +164,38 @@ public sealed class BraxFilmMM : MonoBehaviour
     static readonly HashSet<string> zle = new HashSet<string> { "bella", "marek", "olek", "filip", "igor", "kacper", "dawid" };
     List<string> Pula(string typ)
     {
-        var w = new List<string>(); foreach (var o in Z.osoby) { if (!o || o.rola == "zawodnik" || o.id == "zbych" || o.id == "czeslaw" || zle.Contains(o.id)) continue; bool pl = o.rola == "plazowicz"; if (typ == "plaza" ? pl && !o.id.Equals("marek") && !(o.glos != "k1" && o.id != "edek") || o.id == "jurek" || o.id == "leszek" || o.id == "norbert" || o.id == "sportowiec" : typ == "impreza" ? o.rola == "impreza" || o.id == "ania" || o.id == "basia" || o.id == "celina" || o.id == "dorota" || o.id == "mirek" || o.id == "norbert" || o.id == "karol" || o.id == "jurek" : typ == "goscie" ? o.rola == "impreza" || o.id == "prezes" || o.id == "mecenas" || o.id == "dyrektor" || o.id == "bankier" || o.id == "ania" || o.id == "basia" || o.id == "celina" || o.id == "mirek" || o.id == "norbert" : typ == "zadyma" ? o.rola == "zadymiarz" : o.rola == "mieszkaniec" || o.rola == "impreza") w.Add(o.id); }
+        var w = new List<string>(); foreach (var o in Z.osoby) { if (!o || o.rola == "zawodnik" || o.id == "zbych" || o.id == "czeslaw" || zle.Contains(o.id)) continue; bool pl = o.rola == "plazowicz"; if (typ == "plaza" ? pl && !o.id.Equals("marek") && !(o.glos != "k1" && o.id != "edek") || o.id == "jurek" || o.id == "leszek" || o.id == "norbert" || o.id == "sportowiec" : typ == "impreza" ? o.rola == "impreza" || o.id == "ania" || o.id == "basia" || o.id == "celina" || o.id == "dorota" || o.id == "mirek" || o.id == "norbert" || o.id == "karol" || o.id == "jurek" : typ == "goscie" ? o.rola == "impreza" || o.id == "prezes" || o.id == "mecenas" || o.id == "dyrektor" || o.id == "bankier" || o.id == "ania" || o.id == "basia" || o.id == "celina" || o.id == "mirek" || o.id == "norbert" : typ == "zadyma" ? o.rola == "zadymiarz" : typ == "gala" ? o.rola == "mieszkaniec" || o.rola == "impreza" || o.rola == "zadymiarz" && o.id != "mateusz" || o.id == "salon1" || o.id == "salon2" || o.id == "bankier" || o.id == "dyrektor" || o.id == "kulturysta" || o.id == "fitness" || o.id == "trener" || o.id == "taxi1" || o.id == "taxi2" || o.id == "kasjerd" : o.rola == "mieszkaniec" || o.rola == "impreza") w.Add(o.id); }
         for (int i = w.Count - 1; i > 0; i--) { int j = los.Next(i + 1); (w[i], w[j]) = (w[j], w[i]); } return w;
     }
     static string[] Klipy(string typ, bool k) => typ == "kibice" ? (k ? new[] { "Wiwat", "Klaszcze", "Klaszcze2", "Swietuje", "Macha", "Klaszcze" } : new[] { "Wiwat", "Klaszcze", "Klaszcze2", "Swietuje", "Wiwat", "Macha" }) : typ == "tancza" ? (k ? new[] { "Tanczy1", "Tanczy2", "TanczyHip" } : new[] { "TanczyHip", "TanczyHouse", "Tanczy2", "Tanczy1" }) : typ == "leza" ? (k ? new[] { "LezyPlecyK", "LezyBrzuchK", "LezyBokK", "SiedziPlaza" } : new[] { "LezyPlecy", "LezyBrzuch", "LezyBok" }) : k ? new[] { "StoiK1", "StoiK2", "MowiK1", "StoiK3", "MowiK2", "Telefon" } : new[] { "Stoi1", "Mowi1", "StoiLuz", "Stoi2", "Mowi2", "Oglada" };
+    // ---------------- trybuny: najbliżej kamery siedzą i stoją prawdziwi mieszkańcy, dopiero dalej lekka publiczność ----------------
+    Lin trybL;
+    void Trybuny_(Lin l)
+    {
+        var t = BraxTrybunyMM.Jest; if (!t) { uwagi.Add("brak trybun"); return; } BraxTrybunyMM.Obsada = l.F("obsada", 1.2f); K = Z.K; var f = BraxTrybunyMM.FoteleA2(K); foteleB = f; int zy = (int)l.F("zywi", 170f); if (zy > 0 && f.Count > 0) uwagi.Add("mieszkańców na trybunach " + Zywi(l, f, zy));
+        uwagi.Add("fotele " + f.Count + ": " + (f.Count > 0 ? t.Posadz(2, f, K) : "hala niewczytana")); trybunyMoje = BraxTrybunyMM.Zdjecia = true; nastroj = l.F("nastroj", .9f); ognisko = l.F("ognisko", 1f) > 0f;
+    }
+    static readonly string[] KlipyGali = { "Wiwat", "Klaszcze", "Klaszcze2", "Swietuje", "Macha", "Wiwat", "Klaszcze2" };
+    int Zywi(Lin l, List<BraxTrybunyMM.Fotel> f, int ile)
+    {
+        los = new System.Random((int)l.F("ziarno", 31)); var lista = Pula(l.S("pula", "gala")); var kl = new List<(Vector3 p, Vector3 k)>(); foreach (var q in kamKl) if (q.przyp == null) { var p = S(q.p); var c = q.na != null ? Punkt(q.na, q.c) : S(q.c); kl.Add((p, (c - p).normalized)); } if (lista.Count == 0 || kl.Count == 0) return 0;
+        float Waga(Vector3 g) { float b = 1e9f; foreach (var (p, k) in kl) { var r = g - p; float o = r.magnitude; if (o < .75f * K) return 1e9f; if (Vector3.Dot(r / o, k) > .72f) b = Mathf.Min(b, o); } return b; }
+        string pt = l.S("patrz", wgN.ContainsKey("B") ? "B" : wgN.ContainsKey("K") ? "K" : null); int nr = 0, dod = 0; foreach (var (i, _) in Enumerable.Range(0, f.Count).Select(i => (i, w: Waga(f[i].stopa + Vector3.up * 1.2f * K))).Where(x => x.w < 1e8f).OrderBy(x => x.w).Take(ile).ToList())
+        {
+            var q = f[i]; string zr = null; for (int j = 0; j < lista.Count; j++) { zr = lista[nr % lista.Count]; if (++nr % lista.Count == 0) for (int a1 = lista.Count - 1; a1 > 0; a1--) { int b1 = los.Next(a1 + 1); (lista[a1], lista[b1]) = (lista[b1], lista[a1]); } if (Wzor(zr, out _)) break; }
+            var a = Dodaj("", zr, q.stopa + Quaternion.Euler(0f, q.kat, 0f) * Vector3.forward * .36f * K, q.kat + R(-9f, 9f), KlipyGali[los.Next(KlipyGali.Length)], R(0f, 1f), R(.9f, 1.1f)); if (a == null) continue; a.tlum = true; a.ziemia = false; a.t.localScale *= R(.965f, 1.035f); a.patrzNa = pt; q.uzyty = true; f[i] = q; dod++;
+        }
+        return dod;
+    }
+    // ---------------- mikrofon w prawej dłoni: trzonek w pięści, siatka przy ustach ----------------
+    readonly List<(Transform m, Akt a, Transform h, Transform i, Transform k)> mikr = new List<(Transform, Akt, Transform, Transform, Transform)>();
+    void Mikrofon(Lin l)
+    {
+        var a = A(l.S("_0")); if (a == null) { uwagi.Add("mikrofon: nie ma " + l.S("_0")); return; } Transform T(string n) { int i = Array.IndexOf(BraxRuchy.Kosci, "Right" + n); return i >= 0 && i < a.c.kosc.Length ? a.c.kosc[i] : null; } var h = T("Hand"); if (!h) { uwagi.Add("mikrofon: brak dłoni"); return; }
+        var g = new GameObject("FILM mikrofon").transform; g.SetParent(scena, false); Material Mt(Color c, float me, float gl) { var m = new Material(Shader.Find("Universal Render Pipeline/Lit")); m.SetColor("_BaseColor", c); m.SetFloat("_Metallic", me); m.SetFloat("_Smoothness", gl); return m; } void Cz(PrimitiveType t, Vector3 p, Vector3 sk, Material m) { var o = GameObject.CreatePrimitive(t); DestroyImmediate(o.GetComponent<Collider>()); o.transform.SetParent(g, false); o.transform.localPosition = p * K; o.transform.localScale = sk * K; o.GetComponent<Renderer>().sharedMaterial = m; }
+        var cz = Mt(new Color(.02f, .02f, .022f), .3f, .45f); var st = Mt(new Color(.42f, .43f, .45f), .9f, .55f); var si = Mt(new Color(.10f, .10f, .11f), .85f, .38f); Cz(PrimitiveType.Cylinder, new Vector3(0f, .015f, 0f), new Vector3(.030f, .085f, .030f), cz); Cz(PrimitiveType.Cylinder, new Vector3(0f, .104f, 0f), new Vector3(.043f, .006f, .043f), st); Cz(PrimitiveType.Sphere, new Vector3(0f, .131f, 0f), new Vector3(.054f, .058f, .054f), si); mikr.Add((g, a, h, T("HandIndex1"), T("HandPinky1")));
+    }
+    void Mikrofony() { foreach (var (m, a, h, i, k) in mikr) if (m && a.t) { var dl = i && k ? (i.position + k.position) * .5f : h.position; dl = Vector3.Lerp(h.position, dl, .92f); var us = Punkt(a.n + ":oczy", Vector3.zero) - Vector3.up * .075f * K + a.t.forward * .05f * K; m.position = dl; m.rotation = Quaternion.FromToRotation(Vector3.up, (us - dl).normalized); } }
     void Tlum(Lin l)
     {
         int n = (int)l.F("n", 20); los = new System.Random((int)l.F("ziarno", 5)); string typ = l.S("typ", "stoja"), pula = l.S("pula", typ == "leza" ? "plaza" : "miasto"); var lista = Pula(pula); if (lista.Count == 0) { uwagi.Add("pusta pula " + pula); return; } Vector2 zx = l.Z("x", new Vector2(-10f, 10f)), zz = l.Z("z", new Vector2(0f, 20f)); float dy = l.F("y", 0f), min = l.F("odstep", .95f) * K, kamMin = l.F("odkamery", 1.1f); float stopien = l.F("stopien", 999f) * K; bool siatka = l.F("siatka", 1f) > 0f, spacer = typ == "spacer"; float kier = l.F("kier", 0f), rozrzut = l.F("rozrzut", 8f); var pytP = l.Ma("na") ? S(l.V("na", Vector3.zero)) : (Vector3?)null; string patrz = l.S("patrz", null); var pary = l.F("pary", typ == "stoja" ? .6f : 0f); int dod = 0; int nrP = 0;
@@ -315,14 +343,15 @@ public sealed class BraxFilmMM : MonoBehaviour
                 case "ruch": Ruch(l); break;
                 case "rzecz": DodajRzecz(l); break;
                 case "sedzia": Sedzia(l); break;
-                case "trybuny": { var t = BraxTrybunyMM.Jest; if (!t) { uwagi.Add("brak trybun"); break; } BraxTrybunyMM.Obsada = l.F("obsada", 1.2f); K = Z.K; var f = BraxTrybunyMM.FoteleA2(K); foteleB = f; uwagi.Add("fotele " + f.Count + ": " + (f.Count > 0 ? t.Posadz(2, f, K) : "hala niewczytana")); trybunyMoje = BraxTrybunyMM.Zdjecia = true; nastroj = l.F("nastroj", .9f); ognisko = l.F("ognisko", 1f) > 0f; break; }
+                case "trybuny": trybL = l; break;
                 case "swiatlo": Swiatlo(l); break;
                 case "snop": Snop(l); break;
+                case "mikrofon": Mikrofon(l); break;
                 case "dym": DodajDym(l); break;
                 case "blyski": blyskiL = l; break;
                 case "bezruchu": if (BraxPojazdyMM.Jest) foreach (var q in BraxPojazdyMM.Jest.wozy) if (q.t) { foreach (var r in q.t.GetComponentsInChildren<Renderer>(true)) if (!r.forceRenderingOff) { r.forceRenderingOff = true; schowaneR.Add(r); } if (q.kierowca) Schowaj(q.kierowca); } break;
             }
-        foreach (var l in linie.Where(x => x.co == "miejsca")) Miejsca(l); foreach (var l in linie.Where(x => x.co == "tlum")) Tlum(l); Obraz(Jedno("obraz")); foreach (var l in linie) if (l.kto != null || l.co == "cios" || l.co == "gest" || l.co == "rekawice") zdarz.Add(l); zdarz.Sort((a, b) => a.t == b.t ? a.nr.CompareTo(b.nr) : a.t.CompareTo(b.t));
+        if (trybL != null) Trybuny_(trybL); foreach (var l in linie.Where(x => x.co == "miejsca")) Miejsca(l); foreach (var l in linie.Where(x => x.co == "tlum")) Tlum(l); Obraz(Jedno("obraz")); foreach (var l in linie) if (l.kto != null || l.co == "cios" || l.co == "gest" || l.co == "rekawice") zdarz.Add(l); zdarz.Sort((a, b) => a.t == b.t ? a.nr.CompareTo(b.nr) : a.t.CompareTo(b.t));
         Kamera0(); QualitySettings.lodBias = Mathf.Max(lod0, 6f); QualitySettings.shadowDistance = cien0; if (zasieg > 1f) kam.farClipPlane = far0 * zasieg; if (uk) uk.antialiasing = AntialiasingMode.SubpixelMorphologicalAntiAliasing;
         rt = new RenderTexture(W, H, 24, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear) { name = "FILM klatka" }; rt.Create(); suma = new RenderTexture(W, H, 0, RenderTextureFormat.ARGBHalf, RenderTextureReadWrite.Linear); suma.Create(); mat = new Material(Shader.Find("Hidden/BraxFilmSuma")); kam.targetTexture = rt; kam.ResetAspect();
         // rozbieg bez nagrywania
@@ -361,7 +390,7 @@ public sealed class BraxFilmMM : MonoBehaviour
         if (l.co == "cios") { ZadajCios(l); return; } if (l.co == "rekawice") { Rekawice(l); return; } if (l.co == "gest") { Gest(l.S("_0", l.S("klip")), l.F("od")); return; } if (l.kto != null && wozN.TryGetValue(l.kto, out var w)) { if (l.Ma("vm")) w.vm = l.F("vm") * K; if (l.Ma("a")) w.a = l.F("a") * K; return; } var a = A(l.kto); if (a == null) return;
         switch (l.co)
         {
-            case "piesci": a.piesc = l.F("_0", 1f) > 0f; break;
+            case "piesci": a.piesc = l.F("_0", 1f) > 0f; a.reka = l.S("reka", ""); break;
             case "graj": a.c.Graj(l.S("klip"), l.F("lacz", .3f), l.F("tempo", 1f), true, l.F("od")); a.idzie = false; break;
             case "idz": a.cel = S(l.V("p", new Vector3(l.F("x"), 0f, l.F("z")))); a.v = l.F("v", 1.35f) * K; a.idzie = true; a.stan = l.F("stan", 1f) > 0f; if (l.Ma("klip")) a.chod = l.S("klip"); a.potem = l.S("potem", "StoiTwardo"); a.vc = l.Ma("od") ? l.F("od") * K : a.vc; if (l.Ma("przysp")) a.przysp = l.F("przysp"); a.yawDo = l.Ma("yaw") ? katU + l.F("yaw") : float.NaN; break;
             case "obrot": a.yawDo = katU + l.F("yaw"); a.obrotSz = l.F("szybko", 4f); break;
@@ -450,7 +479,7 @@ public sealed class BraxFilmMM : MonoBehaviour
         kam.transform.SetPositionAndRotation(kp, Quaternion.LookRotation(kc - kp) * Quaternion.Euler(0f, 0f, rol)); kam.fieldOfView = fov; kam.nearClipPlane = .05f; if (dof) { bool ma = ost > 0f; dof.mode.Override(ma ? DepthOfFieldMode.Bokeh : DepthOfFieldMode.Off); if (ma) { dof.focusDistance.Override(ost); dof.aperture.Override(przeslona); dof.focalLength.Override(Mathf.Clamp(24f / (2f * Mathf.Tan(fov * .5f * Mathf.Deg2Rad)) * 1.5f, 18f, 200f)); } }
         kam.ResetProjectionMatrix(); if (tryb != "proba" && rt) { var m = kam.projectionMatrix; m[0, 2] += drg.x * 2f / W; m[1, 2] += drg.y * 2f / H; kam.projectionMatrix = m; }
     }
-    void LateUpdate() { if (!gra || !kam) return; foreach (var r in schowaneR) if (r && !r.forceRenderingOff) r.forceRenderingOff = true; if (ukryjMiejscowych) foreach (var o in schowani) if (o) o.schowana = true; ObrazKamery(Time.timeScale > .001f ? Time.deltaTime / Time.timeScale : 0f); Piesci(Time.deltaTime); Slonce_(); Hala_(); UstawLampy(); UstawSnopy(); }
+    void LateUpdate() { if (!gra || !kam) return; foreach (var r in schowaneR) if (r && !r.forceRenderingOff) r.forceRenderingOff = true; if (ukryjMiejscowych) foreach (var o in schowani) if (o) o.schowana = true; ObrazKamery(Time.timeScale > .001f ? Time.deltaTime / Time.timeScale : 0f); Piesci(Time.deltaTime); Mikrofony(); Slonce_(); Hala_(); UstawLampy(); UstawSnopy(); }
     void Koder()
     {
         // koder systemu przyjmuje wysokość do 2304, więc pionowe 4K zapisuję obrócone o 90 stopni; montaż je prostuje

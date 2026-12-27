@@ -52,7 +52,7 @@ public sealed class BraxTrybunyMM : MonoBehaviour
         float teraz = Time.time; Gala(); if (ile == 0) return; var cam = Camera.main; if (!cam) return; var kp = cam.transform.position; if (hala.SqrDistance(kp) > 60f * 60f) return; GeometryUtility.CalculateFrustumPlanes(cam, pl);
         // co klatkę dziesiąta część ludzi zastanawia się, co robić: im głośniej i bliżej ogniska, tym więcej wstaje
         for (int i = krok; i < ile; i += 10) { ref var o = ref w[i]; if (teraz - o.od < 1.6f + o.ziarno * 5f) continue; float n = Nastroj; if (MaOgnisko) { float d = Vector3.Distance(o.stoi, Ognisko) / K; n = Mathf.Clamp01(n + .55f * Mathf.Clamp01(1.3f - d / 13f)); } bool wstan = o.ziarno * .75f + .12f < n - .22f; if (wstan != o.stoiTeraz || Random.value < .25f) Zmien(ref o, wstan, Random.value < n * 1.15f, teraz); } krok = (krok + 1) % 10;
-        System.Array.Clear(ileB, 0, ileB.Length); System.Array.Clear(ileD, 0, ileD.Length); int wid = 0; float bl2 = 21f * 21f * K * K;
+        System.Array.Clear(ileB, 0, ileB.Length); System.Array.Clear(ileD, 0, ileD.Length); int wid = 0; float bl2 = 15f * 15f * K * K;
         for (int i = 0; i < ile; i++) { ref var o = ref w[i]; var c = o.stoi + Vector3.up * .9f * K; bool jest = true; for (int p = 0; p < 6; p++) if (pl[p].GetDistanceToPoint(c) < -1.3f * K) { jest = false; break; } if (!jest) continue; wid++; int g = o.model; if ((c - kp).sqrMagnitude < bl2) kolej[g * 2][ileB[g]++] = i; else kolej[g * 2 + 1][ileD[g]++] = i; } Widocznych = wid;
         for (int g = 0; g < dane.modele.Length; g++) { var mo = dane.modele[g]; Rysuj(mo, mo.blisko, kolej[g * 2], ileB[g], teraz, ShadowCastingMode.On); Rysuj(mo, mo.daleko ? mo.daleko : mo.blisko, kolej[g * 2 + 1], ileD[g], teraz, ShadowCastingMode.Off); }
     }

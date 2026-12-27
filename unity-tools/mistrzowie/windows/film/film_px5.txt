@@ -32,7 +32,7 @@ aktor Q21 diana p=1.90,0,2.2 yaw=180 klip=Stoi1
 aktor Q22 mia p=2.85,0,2.2 yaw=180 klip=Stoi1
 aktor Q23 oliwia p=3.80,0,2.2 yaw=180 klip=Stoi1
 aktor Q24 kaja p=4.75,0,2.2 yaw=180 klip=Stoi1
-kam t=0 p=-3,2.6,-7 c=-3,1.0,1 fov=60
-kam t=.45 p=-3,2.6,-7 c=-3,1.0,1 fov=60
-kam t=.55 p=3,2.6,-7 c=3,1.0,1 fov=60
-kam t=1 p=3,2.6,-7 c=3,1.0,1 fov=60
+kam t=0 p=-3.3,1.75,-5.2 c=-3.3,1.35,1 fov=66
+kam t=.45 p=-3.3,1.75,-5.2 c=-3.3,1.35,1 fov=66
+kam t=.55 p=2.8,1.75,-5.2 c=2.8,1.35,1 fov=66
+kam t=1 p=2.8,1.75,-5.2 c=2.8,1.35,1 fov=66
