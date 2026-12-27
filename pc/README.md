@@ -1,12 +1,28 @@
-# SCANDAL • trzy busy na Windows
+# SCANDAL • trzy busy i salon na Windows
 
-Gałąź `miasto-scandal` zawiera trzy niezależne pojazdy do zadania 263 w Mieście Mistrzów. Zamknięte paczki można pobrać w dowolnej kolejności. Skrypt pobierania znajduje się w projekcie. Każdy pojazd ma osobny spis, nazwy plików i folder modelu.
+Gałąź `miasto-scandal` zawiera salon na cztery auta oraz trzy niezależne pojazdy do zadania 263 w Mieście Mistrzów. Zamknięte paczki można pobrać w dowolnej kolejności. Skrypt pobierania znajduje się w projekcie. Każdy pojazd ma osobny spis, nazwy plików i folder modelu.
 
 | Pojazd | Parametr Nazwa | Spis do pobrania | Folder |
 |---|---|---|---|
 | SCANDAL VIP Sport, niebieski | `scandal` | [scandal.json](scandal.json) | BraxhornScandal |
 | SCANDAL II, rubinowy | `scandal-ii` | [scandal-ii.json](scandal-ii.json) | BraxhornScandalII |
 | SCANDAL S8 R3, biały | `scandal-s8-r3` | [scandal-s8-r3.json](scandal-s8-r3.json) | BraxhornScandalS8 |
+
+## Salon SCANDAL Mini Bus i Van • BUDDA R2
+
+Pilot na Windows dla Claude’a, konto 2
+
+```text
+pobierz miasto-scandal scandal-salon-r2
+```
+
+[Spis części i sumy SHA-256](scandal-salon-r2.json) • zadanie 273
+
+Po pobraniu otwórz `paczki/scandal-salon-r2/ODBIOR.md`. Do importu przenieś tylko `BraxhornScandalSalonR2/SCANDAL_BUDDA_R2.glb` z jego folderem. Podglądy, opis i wykaz materiałów zostaw poza Assets.
+
+Model zawiera budynek z piętrem, otoczenie i cztery statyczne vany BUDDA. Wszystkie cztery są już na podestach. Paczka jest samodzielna. Trzy osobne pojazdy opisane niżej mają własne paczki.
+
+Sprawdzono odczyt GLB w Blenderze i 39 osadzonych map 4K. W Unity 6 URP na Windows pozostają do sprawdzenia materiały, oświetlenie, kolizje, droga na piętro i wydajność. Miejsce na mapie wskaże właściciel.
 
 ## SCANDAL S8 R3 • przekazanie dla Claude’a, konto 2
 
