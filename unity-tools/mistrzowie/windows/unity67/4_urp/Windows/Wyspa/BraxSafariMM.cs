@@ -9,7 +9,7 @@ public sealed class BraxSafariMM : MonoBehaviour
 {
     static BraxSafariMM jest; public static bool Trwa => jest && jest.trwa; bool trwa; readonly List<Component> grupy = new List<Component>(); int nr, sztuka; float yaw, pitch = 9f, dal = 4f, chceDal = 4f, odZmiany; Vector3 cel, predk; Zwierze z; Coroutine pokaz; string tytul = ""; float tytulDo;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Start0() { var g = new GameObject("BRAXHORN safari"); DontDestroyOnLoad(g); jest = g.AddComponent<BraxSafariMM>(); }
-    static readonly Dictionary<string, string> Nazwy = new Dictionary<string, string> { { "Slon", "SŁOŃ" }, { "Zyrafa", "ŻYRAFA" }, { "Zebra", "ZEBRA" }, { "Tygrys", "TYGRYS" }, { "Hiena", "HIENA" }, { "Krokodyl", "KROKODYL" }, { "Malpa", "MAŁPA" }, { "Ara", "PAPUGA ARA" }, { "WazBoa", "BOA" }, { "PytonZielony", "PYTON ZIELONY" }, { "WazKoralowy", "WĄŻ KORALOWY" }, { "ZolwOlbrzymi", "ŻÓŁW OLBRZYMI" }, { "ZolwMorski", "ŻÓŁW MORSKI" }, { "Krab", "KRAB" } };
+    static readonly Dictionary<string, string> Nazwy = new Dictionary<string, string> { { "Slon", "SŁOŃ" }, { "Zyrafa", "ŻYRAFA" }, { "Zebra", "ZEBRA" }, { "Tygrys", "TYGRYS" }, { "Hiena", "HIENA" }, { "Krokodyl", "KROKODYL" }, { "Malpa", "MAŁPA" }, { "Ara", "PAPUGA ARA" }, { "WazBoa", "BOA" }, { "PytonZielony", "PYTON ZIELONY" }, { "WazKoralowy", "WĄŻ KORALOWY" }, { "ZolwOlbrzymi", "ŻÓŁW OLBRZYMI" }, { "ZolwMorski", "ŻÓŁW MORSKI" }, { "Krab", "KRAB" }, { "Rekin", "REKIN" }, { "Puchacz", "PUCHACZ" }, { "Bielik", "BIELIK" } };
 
     public static string Polecenie(string co)
     {

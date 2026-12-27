@@ -129,3 +129,10 @@ Najnowsze na górze. Wzór:
 - Nie wstawione: las, stadion, wieże, Golden Dragon, muzeum, światła z `swiatla.json` (noc będzie ciemna), syntetyczny komentator (zakaz). Obejrzane tylko dwa zdjęcia (rynek, blok na Bartodziejach); wnętrza, kolizje i noc niesprawdzone.
 - Goryl Koro z GPT: życzenie 266, zlecenie na poprawę wspinaczki dane właścicielowi.
 
+## 27.12.2026, 05:25 – Claude, konto 2
+- Właściciel 05:09–05:12: „rób swoje zwierzęta na wyspie”, „wszystkie modele dać, które wykonawca stworzył, wszystkie ożywić, każdemu charakter”. Okazało się, że **kraba, rekina, puchacza i bielika nie było w grze** (modele tylko na gałęzi `miasto-zwierzeta`). Skrypty i dźwięki puchacza i bielika dołączone do paczki (dopisane `Uciekaj`, puchacz bierze noc z zegara gry), modele pobrane `nowezwierze Krab|Rekin|Puchacz|Bielik`, prefaby zbudowały się same, rozstawienie w `zwyspa gady`: Krab 41 (punkty „krab” z planu, po trzy), Rekin 4 („rekin”), Bielik 3 („orzel”), Puchacz 3 (co trzeci punkt „tukan”). Obejrzane w grze na zdjęciach: wszystkie cztery są.
+- Dźwięki nie idą w zwykłej paczce (`pak.sh` bierze tylko kod): osobny zip i `wgraj dzwieki`.
+- Rekin krąży wokół pływającego, ale nie gryzie, dopóki `Charakter.AtakujLudzi` jest wyłączone.
+- Puchacz i bielik nie mają grzęd (siadają na ziemi): punkty na gałęziach musi dać wykonawca wyspy.
+- **Widok pod wodą na wyspie**: `Windows/Wyspa/BraxWyspaPodWoda.cs` (mgła w kolorze wody, tło kamery, zasłona ekranu jak w basenach miasta; głębiej i nocą ciemniej). Właściciel 05:20 ze zdjęciem żółwia: „tu nie ma wody w ogóle”.
+

@@ -73,7 +73,7 @@ public class Rekin : Zwierze
                     break;
                 case Tryb.WokolGracza:
                     if (!wWodzie || o > zauwaza * 1.6f) { spokoj = 6f; Krazaj(); break; }
-                    var w = p - g.position; w.y = 0; w = Quaternion.AngleAxis(38f * strona, Vector3.up) * w.normalized * 6.5f * sk; cel = g.position + w; cel.y = poziomWody - .52f * sk; if (stan == "Plywa" && t > 4f && Random.value < dt * .2f) Graj("Reaguje", 3.3f, .3f); if (czas <= 0f && o > dlug * .9f) Atakuj();
+                    var w = p - g.position; w.y = 0; w = Quaternion.AngleAxis(38f * strona, Vector3.up) * w.normalized * 6.5f * sk; cel = g.position + w; cel.y = poziomWody - .52f * sk; if (stan == "Plywa" && t > 4f && Random.value < dt * .2f) Graj("Reaguje", 3.3f, .3f); if (czas <= 0f && o > dlug * .9f) { if (Charakter.AtakujLudzi) Atakuj(); else { czas = Random.Range(6f, 12f); strona = -strona; } }      // prawdziwy atak na czlowieka dopiero, gdy wlasciciel go wlaczy; do tego czasu rekin tylko krazy z pletwa nad woda
                     break;
                 case Tryb.Odplywa: if (czas <= 0f) { spokoj = Random.Range(4f, 10f); Krazaj(); } break;
             }

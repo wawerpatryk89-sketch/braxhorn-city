@@ -287,6 +287,15 @@ public static class BraxWyspaZw
         foreach (var p in P("zolw morski")) { var g = Daj("ZolwMorski", new Vector3(p.x, Poz.y - 1.6f, p.z), K, Los(0f, 360f)); if (g) { var z = g.GetComponent<ZolwMorski>(); z.wWodzie = true; z.poziomWody = Poz.y; z.promien = 22f; } }
         foreach (var x in new[] { -92f, -30f, -58f }) { var g = Daj("ZolwMorski", new Vector3(W(new Vector3(x, 0f, 0f)).x, Poz.y - 1.4f, W(new Vector3(0f, 0f, -425f)).z), K, Los(0f, 360f)); if (g) { var z = g.GetComponent<ZolwMorski>(); z.wWodzie = true; z.poziomWody = Poz.y; z.promien = 16f; z.glebokoscMax = 2.4f; } }
         na = 0; for (int q = 0; q < 600 && na < 2; q++) { var p = W(new Vector3(Los(-130f, 20f), 0f, Los(-400f, -330f))); p.y = Ziem(p); if (p.y < Poz.y + .9f || p.y > Poz.y + 2.2f || Physics.CheckSphere(p + Vector3.up * 1.6f, 1.1f)) continue; var g = Daj("ZolwMorski", p + Vector3.up * .02f, K, Los(0f, 360f)); if (g) { var z = g.GetComponent<ZolwMorski>(); z.wWodzie = false; z.poziomWody = Poz.y; } na++; }
+        // WIECEJ ZWIERZAT (wlasciciel 27.12: "rob swoje zwierzeta na wyspie"): modele z galezi miasto-zwierzeta, punkty z planu wyspy
+        // kraby na piasku przy lagunie: po trzy przy kazdym punkcie, tylko na suchym tuz nad woda
+        foreach (var p in P("krab")) for (int j = 0; j < 3; j++) { var q = p + new Vector3(Los(-2.5f, 2.5f), 0f, Los(-2.5f, 2.5f)); q.y = Ziem(q); if (q.y < Poz.y + .08f || q.y > Poz.y + 2.5f) continue; var g = Daj("Krab", q + Vector3.up * .01f, K * Los(.9f, 1.15f), Los(0f, 360f)); if (g) g.GetComponent<Krab>().poziomWody = Poz.y; }
+        // rekiny w glebszym morzu; atak na czlowieka czeka na zgode wlasciciela (Charakter.AtakujLudzi)
+        foreach (var p in P("rekin")) { var g = Daj("Rekin", new Vector3(p.x, Poz.y - 3.2f * K, p.z), K, Los(0f, 360f)); if (g) { var z = g.GetComponent<Rekin>(); z.poziomWody = Poz.y; z.promien = 45f; } }
+        // bieliki startuja z gor, kraza i lowia ryby w morzu i lagunie
+        foreach (var p in P("orzel").Take(3)) { var g = Daj("Bielik", NaZ(p), K * Los(.95f, 1.08f), Los(0f, 360f)); if (g) g.GetComponent<Bielik>().poziomWody = Poz.y; }
+        // puchacze w dzungli: w dzien spia, w nocy hukaja i lapia myszy
+        foreach (var p in P("tukan").Where((x, n) => n % 3 == 0).Take(3)) { var g = Daj("Puchacz", NaZ(p), K, Los(0f, 360f)); if (g) g.GetComponent<Puchacz>().poziomWody = Poz.y; }
         kor.gameObject.AddComponent<Rozproszone>(); foreach (var z in kor.GetComponentsInChildren<Zwierze>(true)) { EditorUtility.SetDirty(z); PrefabUtility.RecordPrefabInstancePropertyModifications(z); } pnie.SetParent(null); SceneManager.MoveGameObjectToScene(pnie.gameObject, s); pnie.name = "Wyspa | pnie dla węży"; foreach (var g in s.GetRootGameObjects()) if (g.name == "Wyspa | pnie dla węży" && g != pnie.gameObject) Object.DestroyImmediate(g);
         return string.Join(", ", ile.Select(x => x.Key + " " + x.Value)) + (brak.Count > 0 ? " | BRAK prefabów: " + string.Join(", ", brak) : "") + ", pni " + pnie.childCount;
     }

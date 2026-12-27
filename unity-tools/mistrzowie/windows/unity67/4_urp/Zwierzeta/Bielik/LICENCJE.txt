@@ -1,0 +1,33 @@
+BIELIK AMERYKANSKI - licencje
+
+MODEL, TEKSTURY, SZKIELET, ANIMACJE, OCZY, RYBA, SKRYPT
+Zrobione od zera na to zlecenie (Claude, 26.12.2026). Paczka nie zawiera zadnych cudzych modeli, zdjec ani tekstur.
+Do porownania sluzyly zdjecia bielikow z iNaturalist. Nie ma ich w paczce.
+
+DZWIEKI (wszystkie CC0)
+Bielik_Wolanie_1, Bielik_Zew_1
+    Bald Eagle.wav, CCCanary (nagranie z Glacier Bay na Alasce)
+    https://freesound.org/s/350753/
+Bielik_Zew_2-4
+    Bald Eagle Calls / Chirps, Kinoton
+    https://freesound.org/s/832476/
+Bielik_Krzyk_1-3
+    Birds of Prey - Bald Eagle Chirping, Close Perspective, TheKingOfGeeks360 (bielik Freedom)
+    https://freesound.org/s/751269/
+Bielik_Skrzydlo_1-7
+    RavenWhoosh1a.wav, AlanCat (skrzydla kruka, obnizone do wielkosci bielika)
+    https://freesound.org/s/392404/
+Bielik_Plusk_1-3
+    water splashes big hand slaps spray and wave, kyles
+    https://freesound.org/s/637974/
+Bielik_Szarpanie_1-3, Bielik_Zucie_1-6
+    nagrania jedzenia jablka, obnizone: 798675 compoargentino, 584290 AntumDeluge
+    https://freesound.org/s/798675/ i https://freesound.org/s/584290/
+Bielik_Krok_1-6
+    Thick Sand Movements, IENBA
+    https://freesound.org/s/851733/
+
+CC0: bez oplat i bez podpisywania. https://creativecommons.org/publicdomain/zero/1.0/
+Nagrania sa pociete, oczyszczone, czesc zmieniona w wysokosci, wszystkie sciszone.
+
+Uzyte programy (nie wchodza w sklad paczki): Python, NumPy, SciPy, OpenCV, Blender, three.js, glTF Validator, FFmpeg.
