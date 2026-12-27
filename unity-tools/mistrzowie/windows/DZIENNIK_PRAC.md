@@ -107,3 +107,15 @@ Najnowsze na górze. Wzór:
 - Drapieżnik z charakterem schodzi z drogi, gdy auto jedzie prosto na niego.
 - Hieny z charakterem nie skradają się do człowieka; polują stadem na zebry, małpy i żyrafy, chodzą za tygrysem.
 - Do sprawdzania: `zwyspa safari:Gatunek:kąt:odległość:sztuka:pochylenie`, `zwyspa safari:seria:nazwa:ile:co`, `zwyspa safari:scena:nazwa_sceny`, `zwyspa safari:koniec`, `zwyspa dni:Gatunek`, `zwyspa postawa:lista`.
+
+## 27.12.2026, 02:20 – Claude, konto 2
+- Ara ma długi charakter: `Zwierzeta/Ara/AraDzien.cs` (żerowanie, czujka, nawoływanie z odpowiedzią stada, para przy sobie, kłótnia o ziarno, lot we dwoje, oblot, drzemka, ciekawość wobec człowieka, zlot na nocleg, sen w nocy). Ara nie ma `Charakter`, więc dzień prowadzi sama `Ara.cs` (`dzien.Krok()`); strach przed człowiekiem przerywa scenę. Gdy jedna zrywa się przed człowiekiem, reszta stada w pobliżu leci za nią. Nocą stado ar nie przenosi się.
+- Żółwie: `Zwierzeta/ZolwOlbrzymi/ZolwDzien.cs` (olbrzymi: skubanie, wygrzewanie rano, cień w upał, drzemka, wędrówka, spotkanie z drugim żółwiem, noc w skorupie; morski na plaży: leży, przesuwa się, patrzy). Tworzony w `Charakter` jak u pozostałych.
+- Węże: rytm doby i usposobienie sztuki w `Wspolne/Waz.cs` (w dzień głównie zwinięte, rano wygrzewanie, o zmierzchu i nocą pełzanie i drzewa).
+- `Zwierze.DzienZ`: wspólny dostęp do dnia także dla gatunków bez `Charakter`; `zwyspa dni:Gatunek` i `safari:scena` działają też dla ary.
+- Do sprawdzania łowów: `Charakter.koniecLowow` (czym skończyło się ostatnie polowanie) i ofiara z odległością w `zwyspa dni:Gatunek`.
+- Sprawdzone w grze: tygrys sam z siebie upolował o zmierzchu (skradanie, zdobycz, żer dwóch sztuk, sen po jedzeniu). Pokaz `safari:pokaz:polowanie` kończy się od razu napisem „UCIEKŁA” – do wyjaśnienia.
+- Zegar zwierząt: na wyspie nie ma `BraxZycie`, więc `Natura.Godzina` stała na 12:00 (wieczne południe, nigdy noc). Teraz godzina idzie prosto z zegara nieba. Paczka 2217 wysłana o 02:20, **wynik kompilacji i sprawdzenie dnia i nocy nieznane**: o 02:21 Shadow się rozłączył.
+- 02:21–04:33 przerwa: brak połączenia z Shadow, przypomnienie o myszce z 02:25 nie wyszło. Żółwie i ara sprawdzone w grze przed przerwą (sceny działają, bez wyjątków); węże i zegar tylko skompilowane u mnie.
+- 04:33: właściciel wrócił. Nowe życzenia 262 (goryl, król dżungli) i 263 (auta od GPT).
+

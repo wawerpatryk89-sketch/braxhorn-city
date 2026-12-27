@@ -36,6 +36,8 @@ public class ZolwOlbrzymi : Czworonog
     public void SchowajSie() { trzymaj = true; Chowaj(); }
     public void Wyjdz() { trzymaj = false; if (stan == "Schowany" || stan == "Chowa_sie") { oddech = false; Graj("Wychodzi", CzasWychodzenia, .20f); } }
     public bool Schowany { get { return stan == "Schowany" || stan == "Chowa_sie"; } }
+    /// chowa sie na noc i sam wychodzi rano (ZolwDzien)
+    public void SchowajNaNoc() { naNoc = true; SchowajSie(); } bool naNoc;
 
     void Chowaj() { syk = stuk = false; Graj("Chowa_sie", CzasChowania, .12f); }
 
@@ -51,6 +53,7 @@ public class ZolwOlbrzymi : Czworonog
                 if (t >= CzasChowania) Graj("Schowany", 1e9f, .15f);
                 return;
             case "Schowany":
+                if (naNoc && !Natura.Noc && o > bezpiecznie) { naNoc = false; Wyjdz(); return; }
                 if (!trzymaj && t > wSkorupie && o > bezpiecznie) Wyjdz();
                 return;
             case "Wychodzi":
@@ -59,7 +62,7 @@ public class ZolwOlbrzymi : Czworonog
                 if (t >= CzasWychodzenia) Graj("Stoi", samodzielne ? Random.Range(3f, 7f) : 1e9f, .25f);
                 return;
         }
-        if (o < zauwaza) { trzymaj = false; Chowaj(); return; }
+        if (o < zauwaza) { trzymaj = naNoc = false; if (mozg != null && mozg.dzien != null) mozg.dzien.Przerwij(); Chowaj(); return; }
         base.Zachowanie(dt);
     }
 }

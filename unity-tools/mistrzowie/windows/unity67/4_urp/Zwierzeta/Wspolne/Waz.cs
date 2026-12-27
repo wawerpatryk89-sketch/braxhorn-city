@@ -31,11 +31,11 @@ public abstract class Waz : Zwierze
     Tryb tryb; Pien pien; readonly List<Vector3> S = new List<Vector3>(), O = new List<Vector3>(); readonly List<Pien> pnie = new List<Pien>();
     Transform[] kregi; Quaternion[] spoczynek; Transform glowa; Quaternion spGlowy; Vector3[] C, F, U; float[] dk, gk; float L, gm, krok, sk, sG;
     float pozycja, v, vCel, kurs, faza, ampl, falaS, fi, wys, beta, strona, odPnia, rZwoju, dZwoju, zapas, patrzP, patrzS; Vector3 radOst; bool idzie, gotowy; int srodek; AudioSource auSzelest;
-    int nrGlosu;
+    int nrGlosu; float ruchliwy = .5f;      // usposobienie tej jednej sztuki, stale (z miejsca, w ktorym mieszka)
 
     protected override void Awake()
     {
-        base.Awake(); if (!enabled) return;
+        base.Awake(); if (!enabled) return; ruchliwy = (float)new System.Random(Mathf.RoundToInt(transform.position.x * 13f + transform.position.z * 7f) + GetType().Name.Length).NextDouble();
         transform.localScale *= Random.Range(1f - rozrzutWielkosci, 1f + rozrzutWielkosci * .5f); sk = transform.lossyScale.x;
         var smr = GetComponentsInChildren<SkinnedMeshRenderer>(true); if (smr.Length == 0) return; var b = smr[0].bones; var bp = smr[0].sharedMesh.bindposes; int n = Kregi.Length; kregi = new Transform[n]; spoczynek = new Quaternion[n]; C = new Vector3[n]; F = new Vector3[n]; U = new Vector3[n]; dk = new float[n]; gk = new float[n];
         for (int i = 0; i < b.Length; i++)
@@ -154,9 +154,12 @@ public abstract class Waz : Zwierze
         if (idzie) { if (tryb == Tryb.Ziemia) { var r = cel - S[S.Count - 1]; r.y = 0; if (r.magnitude < .22f * L || t > koniec) Odpocznij(Random.Range(3f, 9f)); } return; }
         if (t < koniec) return; if (!samodzielne) return;
         if (tryb != Tryb.Ziemia && tryb != Tryb.NaZwoju) { idzie = true; vCel = predkoscChodu; Graj("Stoi", 120f, .3f); return; }
-        if (tryb == Tryb.NaZwoju) { Pelznij(Losowe(promien)); return; }
-        float x = Random.value; if (x < lubiDrzewa && WejdzNaDrzewo()) return; x = Random.value;
-        if (x < .55f) Pelznij(Losowe(promien)); else if (x < .75f) RozgladajSie(); else if (x < .85f) ZwinSie(); else if (x < .90f) Graj("Je", 8f, .5f); else Odpocznij(Random.Range(4f, 12f));
+        // DZIEN WEZA (wlasciciel, 27.12.2026, 00:49: "zeby nie bylo monotonii"): weze sa nocne. W dzien glownie leza zwiniete i tylko czasem sprawdzaja jezykiem powietrze, rano grzeja sie wyciagniete,
+        // w upal prawie sie nie ruszaja, o zmierzchu i noca pelzaja i wchodza na drzewa. Kazda sztuka ma swoje usposobienie: ruchliwa pelza czesciej, leniwa przesypia caly dzien.
+        float h = Natura.Godzina; bool noc = Natura.Noc, zmierzch = h > 17.5f && !noc, rano = h >= 5.5f && h < 9.5f; float chec = (noc ? 1f : zmierzch ? .85f : rano ? .45f : Natura.Upal ? .12f : .3f) * (.55f + ruchliwy * .9f);
+        if (tryb == Tryb.NaZwoju) { if (Random.value > chec) { if (Random.value < .25f) RozgladajSie(); else Graj("Spi", Random.Range(30f, 80f), 1f); return; } Pelznij(Losowe(promien)); return; }
+        float x = Random.value; if (x < lubiDrzewa * (noc || zmierzch ? 1.2f : .5f) * (.5f + ruchliwy) && WejdzNaDrzewo()) return; x = Random.value; float p1 = chec * .7f, p2 = p1 + .18f, p3 = p2 + (1f - chec) * .55f;
+        if (x < p1) Pelznij(Losowe(promien)); else if (x < p2) RozgladajSie(); else if (x < p3) ZwinSie(); else if (rano) Odpocznij(Random.Range(15f, 40f)); else if (noc && x > .95f) Graj("Je", 8f, .5f); else Odpocznij(Random.Range(4f, 12f));
     }
 
     // ---- ukladanie kregow na sladzie, po tym jak Unity policzy klipy
