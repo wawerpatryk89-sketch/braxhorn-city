@@ -1,17 +1,35 @@
-VELTOR V2 1100  /  KONTROLA
+VELTOR V2 1100   /   REFLEKTORY R2   /   KONTROLA
 
-Otworzono BLEND z dołączonymi teksturami. W Blenderze 4.3.2 ponownie
-zaimportowano FBX i GLB. Każdy zawiera 27 siatek, 350 441 trójkątów
-i 25 materiałów. Gabaryty wynoszą około 2,077 m długości, 0,921 m szerokości
-z lusterkami oraz 1,187 m wysokości. Rozstaw osi wynosi 1,444 m.
-Sprawdzono 21 segmentów prędkościomierza, oś wskazówki, oba wydechy,
-koła i punkty kierowcy. Tekstury Unity są w podkatalogu Textures.
-Generator przypisuje je według Model/Veltor.json.
-BLEND oraz FBX odtworzono po restarcie środowiska z zachowanego GLB.
+GEOMETRIA
+W Blenderze 4.3.2 ponownie otwarto plik BLEND i zaimportowano osobno FBX
+oraz GLB. Każdy wariant ma 29 siatek, 367 921 trójkątów i 32 materiały.
+Potwierdzono obecność obu punktów lamp, obu wylotów wydechu, punktów
+kierowcy, osi kół, wskazówki oraz 21 segmentów prędkościomierza.
+Model mierzy 2,077 × 0,921 × 1,187 m z lusterkami. Rozstaw osi wynosi 1,444 m.
 
-Film ma 400 klatek i 16 s dźwięku. Porównano zdekodowane audio
-z Showcase.wav w czterech przedziałach. Korelacja w każdym przekroczyła 0,999.
-Sprawdzono klatki rozruchu, emisji z wydechów, liczników i hamowania.
-Wolne, niskie, średnie i wysokie obroty działają jako osobne próbki audio.
-Wartości w pokazie są symulowane. Nie uruchomiono gry ani edytora Unity.
-Wymagany test w docelowym projekcie na Windows.
+Oba środki leżą na wysokości 825 mm, po 101 mm od osi symetrii.
+Po odbiciu współrzędnych wierzchołki kloszy i modułów optycznych pokrywają się
+w granicach 0,002 mm we wszystkich trzech plikach.
+Względem krzywizny panelu pierścienie LED leżą 3,48–3,84 mm w głębi.
+Środek soczewki cofnięto o 5,13 mm. Maksymalna wypukłość obrzeża wynosi
+0,68 mm, a przezroczystego klosza 0,21 mm. Wymiary to odległości wzdłuż
+osi podłużnej względem dopasowanej powierzchni panelu.
+
+MATERIAŁY
+BLEND zawiera sześć spakowanych map tekstur i oświetlenie studia.
+Po imporcie FBX wczytano sześć map z sąsiedniego katalogu Textures.
+Wszystkie nazwy materiałów w FBX i GLB odpowiadają wpisom w Veltor.json.
+
+FILM
+400 klatek, 25 kl./s, 1280 × 720, H.264, 16 s, dźwięk AAC 48 kHz.
+Przeliczono z geometrii R2 klatki 0–119, 211–257 oraz 370–399.
+Pozostałe ujęcia wydechów, kokpitu i hamowania pochodzą z wersji poprzedniej.
+Porównano sumy SHA-256 ścieżki AAC przed zmianą i po niej.
+Siedem plików WAV Unity pozostało bez zmian.
+
+UNITY 6
+Sprawdzono statycznie powiązania świateł oraz położenie punktów Lens_L
+i Lens_R względem osi motocykla. W prefabie generowanym w edytorze każda
+lampa otrzymuje własne źródło światła typu Spot.
+Do wykonania w docelowym projekcie pozostają kompilacja, generowanie prefabu,
+próba w Play Mode i test Windows. Podgląd filmowy powstał poza Unity.

@@ -15,10 +15,12 @@ namespace Braxhorn.Veltor
         public AudioClip[] loops;
         public AudioSource effects;
         public AudioSource[] layers;
-        public Light lowBeam, brakeLamp;
+        public Light lowBeam, lowBeamRight, brakeLamp;
+        [HideInInspector] public int projectorSlot = -1, irisSlot = -1;
         [HideInInspector] public Renderer frontHousing, tailHousing;
         [HideInInspector] public int frontSlot = -1, tailSlot = -1;
         MaterialPropertyBlock bulb, stop;
+        bool frontReady, frontState;
         static readonly int Glow = Shader.PropertyToID("_EmissionColor");
         static readonly int Tint = Shader.PropertyToID("_BaseColor");
         static readonly int Albedo = Shader.PropertyToID("_Color");
@@ -178,17 +180,29 @@ namespace Braxhorn.Veltor
             }
         }
 
+        // SetPropertyBlock copies its data per material slot. No duplicate materials at runtime.
+        void SetOptic(int slot, bool on, Color tint, float power, Color whenOff)
+        {
+            if (!frontHousing || slot < 0) return;
+            Color baseTint = on ? tint : whenOff;
+            bulb.SetColor(Glow, on ? power*tint : Color.black);
+            bulb.SetColor(Tint, baseTint);
+            bulb.SetColor(Albedo, baseTint);
+            frontHousing.SetPropertyBlock(bulb,slot);
+        }
+
         void SetLights(bool front, bool back)
         {
-            if (lowBeam) lowBeam.enabled = front;
             if (brakeLamp) brakeLamp.intensity = back ? .16f + 1.65f*brake : 0;
-            if (frontHousing && frontSlot >= 0)
+            if (!frontReady || frontState != front)
             {
-                Color c = front ? new Color(.74f,.91f,1f) : new Color(.17f,.19f,.21f);
-                bulb.SetColor(Glow, front ? 3.8f*c : Color.black);
-                bulb.SetColor(Tint, c);
-                bulb.SetColor(Albedo, c);
-                frontHousing.SetPropertyBlock(bulb,frontSlot);
+                if (lowBeam) lowBeam.enabled = front;
+                if (lowBeamRight) lowBeamRight.enabled = front;
+                SetOptic(frontSlot, front, new Color(.925f,.976f,1f), 6.6f, new Color(.37f,.41f,.45f));
+                SetOptic(projectorSlot, front, new Color(.855f,.957f,1f), 12f, new Color(.085f,.14f,.22f));
+                SetOptic(irisSlot, front, new Color(.28f,.596f,.76f), 1.8f, new Color(.17f,.26f,.31f));
+                frontState = front;
+                frontReady = true;
             }
             if (tailHousing && tailSlot >= 0)
             {

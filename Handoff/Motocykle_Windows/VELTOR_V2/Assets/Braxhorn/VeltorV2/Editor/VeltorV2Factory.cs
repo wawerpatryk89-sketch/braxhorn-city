@@ -204,6 +204,18 @@ namespace Braxhorn.Veltor.EditorTools
             return l;
         }
 
+        // Anchor positions come from the same surfaces that define the FBX headlamps.
+        static Light LowBeam(Transform root, Transform anchor, string name)
+        {
+            Vector3 pos=root.InverseTransformPoint(anchor.position);
+            var beam=Lamp(root,name,pos,new Color(.90f,.966f,1f),2.85f,30f,LightType.Spot);
+            beam.spotAngle=42f;
+            beam.innerSpotAngle=24f;
+            beam.transform.localRotation=Quaternion.Euler(5f,0f,0f);
+            beam.enabled=false;
+            return beam;
+        }
+
         // A red gauge marking and the rear lamp share a paint in the FBX.
         // Separate the lamp triangles once so that braking does not illuminate the dash.
         static void IsolateStopLight(VeltorV2Motor bike)
@@ -333,15 +345,25 @@ namespace Braxhorn.Veltor.EditorTools
                         string key=assigned[i]?assigned[i].name:"";
                         if (!materials.TryGetValue(key,out var surface))
                             throw new InvalidDataException("Brak materiału "+key+" w "+renderer.name);
-                        if (key=="DRL") { bike.frontHousing=renderer; bike.frontSlot=i; }
+                        if (key=="DRL" || key=="Iris" || key=="HID")
+                        {
+                            if (bike.frontHousing && bike.frontHousing != renderer)
+                                throw new InvalidDataException("Optyka powinna być na jednej siatce Veltor_Optics_R2.");
+                            bike.frontHousing=renderer;
+                            if (key=="DRL") bike.frontSlot=i;
+                            if (key=="Iris") bike.irisSlot=i;
+                            if (key=="HID") bike.projectorSlot=i;
+                        }
+                        if (key=="LampGlass")
+                            renderer.shadowCastingMode=ShadowCastingMode.Off;
                         if (key=="Stop" && renderer.transform.IsChildOf(Find("Chassis")))
                         { bike.tailHousing=renderer; bike.tailSlot=i; }
                         assigned[i]=surface;
                     }
                     renderer.sharedMaterials=assigned;
                 }
-                if (bike.frontSlot < 0 || bike.tailSlot < 0)
-                    throw new InvalidDataException("Sprawdź przypisanie lamp DRL i Stop.");
+                if (bike.frontSlot < 0 || bike.projectorSlot < 0 || bike.irisSlot < 0 || bike.tailSlot < 0)
+                    throw new InvalidDataException("Sprawdź przypisanie lamp DRL, HID, Iris i Stop.");
                 IsolateStopLight(bike);
                 bike.effects=Source(bike.outlet,"FX");
                 bike.startClip=Load<AudioClip>("Audio/Start.wav");
@@ -352,11 +374,14 @@ namespace Braxhorn.Veltor.EditorTools
                 bike.layers=names.Select(n=>Source(bike.outlet,n)).ToArray();
                 bike.vapour=Exhaust(bike,fog,bike.outlet);
                 bike.vapourLeft=Exhaust(bike,fog,bike.outletLeft);
-                bike.lowBeam=Lamp(root.transform,"Low beam",new Vector3(0,.838f,1.01f),new Color(.74f,.91f,1f),3.7f,25,LightType.Spot);
-                bike.lowBeam.spotAngle=58;
-                bike.lowBeam.transform.localRotation=Quaternion.Euler(8,0,0);
+                var left=Find("Lens_L");
+                var right=Find("Lens_R");
+                Vector3 axis=root.transform.InverseTransformVector(right.position-left.position);
+                if (Vector3.Distance(axis,new Vector3(.202f,0,0))>.0005f)
+                    throw new InvalidDataException("Sprawdź rozstaw i wysokość reflektorów VELTOR R2.");
+                bike.lowBeam=LowBeam(root.transform,left,"Low beam L");
+                bike.lowBeamRight=LowBeam(root.transform,right,"Low beam R");
                 bike.brakeLamp=Lamp(root.transform,"Brake",new Vector3(0,.971f,-1.05f),Color.red,0,1.7f,LightType.Point);
-                bike.lowBeam.enabled=false;
                 var prefab=PrefabUtility.SaveAsPrefabAsset(root,output+"/VeltorV2.prefab");
                 if (!prefab) throw new InvalidOperationException("Nie zapisano prefabu.");
                 MakeScene(prefab,lit);

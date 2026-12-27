@@ -1,16 +1,25 @@
-BRAXHORN CITY   /   VELTOR V2 1100   /   04
+BRAXHORN CITY   /   VELTOR V2 1100   /   REFLEKTORY R2
 Windows • Unity 6 • Blender 4.3
 
-OD CZEGO ZACZĄĆ
-Podglad/VELTOR_V2.mp4 przedstawia rozruch, obydwa wydechy od 4,76 s,
-kokpit od 10,32 s i hamowanie od 13,2 s. W Podglad/VELTOR_V2_Podglad.pdf
-jest osiem ujęć. Podgląd powstał w osobnym rendererze na podstawie GLB.
-Nazwa 1100 oznacza wariant projektu. Dźwięk silnika stworzono i zmiksowano
-do pokazu. Prędkości i obroty są symulowane.
-Plik Blender/VELTOR_V2.blend oraz FBX odtworzono z zatwierdzonego GLB.
-Geometria motocykla pochodzi z tego samego pliku, zmieniła się organizacja
-siatek i oświetlenie studia. BLEND i GLB pokazują stan spoczynkowy.
-W FBX sterowanie segmentami prędkościomierza przejmuje generator.
+PODGLĄD
+Podglad/VELTOR_V2.mp4 trwa 16 s. Pierwsze 4,8 s pokazuje włączenie lamp
+i przejazd kamery przed owiewką. Od 4,8 s widać obydwa wydechy, od 10,32 s
+kokpit, a od 13,2 s hamowanie. Dźwięk silnika pochodzi z poprzedniej wersji.
+Film powstał poza Unity z modelu 3D. Prędkość i obroty są symulowane.
+Pliki VELTOR_V2_lampy.jpg, VELTOR_V2_profil.jpg i VELTOR_V2_zgaszone.jpg
+pokazują detale w Blenderze. PDF zawiera ujęcia całego motocykla i zbliżenia.
+
+MODEL
+Blender/VELTOR_V2.blend zawiera motocykl ze spakowanymi teksturami.
+Obiekty Veltor_Optics_R2 i Veltor_ClearCovers_R2 są dziećmi Chassis.
+Lens_L i Lens_R wyznaczają pozycje źródeł światła dla generatora.
+GLB i BLEND przedstawiają motocykl na postoju z włączonymi reflektorami.
+Plik FBX zawiera komplet segmentów licznika. Wyświetlaniem steruje skrypt.
+
+AKTUALIZACJA
+W osobnym projekcie testowym podmień folder VeltorV2 w miejscu poprzedniej
+wersji, zachowując istniejące pliki .meta. Nie duplikuj skryptów.
+Ponownie wygeneruj prefab i scenę. Stary prefab nie ma nowych powiązań.
 
 PRÓBA W UNITY 6
 1. W projekcie testowym URP albo Built-in skopiuj katalog
@@ -21,6 +30,14 @@ PRÓBA W UNITY 6
 4. Uruchom pokaz albo użyj przycisku Rozruch. Zmień gaz, prędkość kół
    i skręt. Włącz widok kokpitu. Przytrzymaj hamulec i obejrzyj tylne światło.
    Przycisk Wyłącz zatrzymuje pokaz. Głośność zależy od położenia kamery.
+
+PRÓBA REFLEKTORÓW
+Po uruchomieniu silnika włącz i wyłącz „Reflektory  L + P”. Sprawdź, czy
+gasną obie soczewki i pierścienie, a światło STOP wciąż reaguje na hamulec.
+Obie wiązki powinny biec w przód, lekko w dół. Obróć kierownicę w obie strony.
+Lampy są przymocowane do owiewki i nie obracają się wraz z widelcem.
+Przełącznik headlight steruje obiema lampami. Źródła powstają w generatorze,
+a VeltorV2Motor przełącza materiały DRL, Iris i HID na siatce optyki.
 
 PODŁĄCZENIE DO STEROWNIKA GRY
 Prefab VeltorV2.prefab powstaje po uruchomieniu generatora. Scena i kamera

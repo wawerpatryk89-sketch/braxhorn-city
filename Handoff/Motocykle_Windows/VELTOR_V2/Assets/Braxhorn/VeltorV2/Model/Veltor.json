@@ -142,13 +142,13 @@
   },
   {
    "key": "DRL",
-   "color": "D4FAFF",
-   "metal": 0.06,
-   "rough": 0.22,
-   "coat": 0,
-   "emission": 4,
+   "color": "ECF9FF",
+   "metal": 0.05,
+   "rough": 0.21,
+   "coat": 0.24,
+   "emission": 6.6,
    "map": "",
-   "alpha": 1
+   "alpha": 1.0
   },
   {
    "key": "Stop",
@@ -249,6 +249,76 @@
    "emission": 1.52,
    "map": "",
    "alpha": 1
+  },
+  {
+   "key": "HID",
+   "color": "DAF4FF",
+   "metal": 0.028,
+   "rough": 0.092,
+   "coat": 0.7,
+   "emission": 12,
+   "map": "",
+   "alpha": 1.0
+  },
+  {
+   "key": "Iris",
+   "color": "4898C2",
+   "metal": 0.32,
+   "rough": 0.12,
+   "coat": 0.86,
+   "emission": 1.8,
+   "map": "",
+   "alpha": 1.0
+  },
+  {
+   "key": "Sapphire",
+   "color": "102641",
+   "metal": 0.56,
+   "rough": 0.1,
+   "coat": 1.0,
+   "emission": 0.0,
+   "map": "",
+   "alpha": 1.0
+  },
+  {
+   "key": "Optic",
+   "color": "243342",
+   "metal": 0.72,
+   "rough": 0.176,
+   "coat": 0.83,
+   "emission": 0.0,
+   "map": "",
+   "alpha": 1.0
+  },
+  {
+   "key": "LampGlass",
+   "color": "9BC7DB",
+   "metal": 0.12,
+   "rough": 0.062,
+   "coat": 1.0,
+   "emission": 0.0,
+   "map": "",
+   "alpha": 0.084
+  },
+  {
+   "key": "LensSeal",
+   "color": "12151A",
+   "metal": 0.1,
+   "rough": 0.39,
+   "coat": 0.12,
+   "emission": 0.0,
+   "map": "",
+   "alpha": 1.0
+  },
+  {
+   "key": "Reflector",
+   "color": "B7C5D4",
+   "metal": 0.949,
+   "rough": 0.13,
+   "coat": 0.16,
+   "emission": 0.0,
+   "map": "",
+   "alpha": 1.0
   }
  ]
 }

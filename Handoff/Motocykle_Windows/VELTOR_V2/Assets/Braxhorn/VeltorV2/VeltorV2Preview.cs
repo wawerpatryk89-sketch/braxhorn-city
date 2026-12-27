@@ -63,7 +63,7 @@ namespace Braxhorn.Veltor
 
         void OnGUI()
         {
-            GUILayout.BeginArea(new Rect(16,16,244,390),GUI.skin.box);
+            GUILayout.BeginArea(new Rect(16,16,244,432),GUI.skin.box);
             GUILayout.Label("VELTOR  V2  1100    " + Mathf.RoundToInt(motor.Rpm) + " obr./min");
             if (GUILayout.Button("Pokaz  •  16 s")) { freeView = orbit = cockpit = false; motor.PlayShow(); gas = speed = steer = braking = 0; }
             if (GUILayout.Button(motor.ignition || motor.ShowRunning ? "Wyłącz" : "Rozruch"))
@@ -74,6 +74,7 @@ namespace Braxhorn.Veltor
             }
             if (GUILayout.Button("Zmień stronę")) { freeView=true; cockpit=false; orbit=false; behind=!behind; angle=behind?136:54; }
             if (GUILayout.Button(cockpit?"Na zewnątrz":"Kokpit")) { freeView=true; cockpit=!cockpit; }
+            motor.headlight=GUILayout.Toggle(motor.headlight,"Reflektory  L + P");
             orbit=GUILayout.Toggle(orbit,"Obrót kamery");
             if (orbit) freeView = true;
             if (!cockpit)
