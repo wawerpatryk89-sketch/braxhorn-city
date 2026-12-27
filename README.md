@@ -24,3 +24,18 @@ Skrypt na końcu pisze „PROJEKT GOTOWY. Mozna otworzyc w Unity Hub”. To napi
 - Nie ma ustawień projektu, skryptów gry ani buildów.
 
 Paczka nie była otwierana w Unity.
+
+## Próbka z 27.12: Rynek 5 i 7, studzienka, blok 32a z podwórkiem
+
+Folder `probka` na tej gałęzi: 6 paczek, 255 plików, po rozpakowaniu około 0,5 GB. Pierwsza paczka (53 pliki `projekt-*.bin` w głównym folderze) zostaje bez zmian i musi już być w projekcie, bo próbka bierze z niej 226 tekstur.
+
+1. Skopiować `pobierz.ps1` i `klucz.xml` do **kolejnego nowego folderu**, bez podfolderu `pobrane`.
+2. Uruchomić w tym folderze:
+
+```
+powershell -NoProfile -ExecutionPolicy Bypass -File .\pobierz.ps1 -Zrodlo "https://raw.githubusercontent.com/wawerpatryk89-sketch/braxhorn-city/miasto-r1-budynki/probka" -Cel "C:\BRAXHORN_R1_PROBKA"
+```
+
+3. Przeczytać `C:\BRAXHORN_R1_PROBKA\Assets\R1\CZYTAJ_PROBKA.md`, potem skopiować `Assets\R1` na `Assets\R1` w projekcie Unity z nadpisaniem. Nazwy, foldery i punkty zaczepienia są te same.
+
+Cofnięcie: skopiować te same pliki z pierwszej paczki. Próbka nie była otwierana w Unity.
