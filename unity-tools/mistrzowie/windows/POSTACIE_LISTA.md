@@ -25,7 +25,20 @@ Właściciel sam zrobił studio postaci do gry i do multiplayera. Wymyślone pos
 | Szczupli mężczyźni | Normalnie, dopóki studio nie dostanie szczupłej sylwetki. |
 | Brax i zawodnicy ligi | Nie ruszać. |
 
-**Skąd wziąć studio.** Jest w prywatnym repozytorium właściciela, gałąź `character-lab`, uruchamia się przez `START.cmd` na swoim komputerze. Paczka `character-lab` na tej samej nazwie gałęzi w `braxhorn-city` jest zamknięta i otworzy ją tylko komputer właściciela. Kto nie ma dostępu, prosi właściciela o ZIP; nie wrzucać go jawnie nigdzie.
+**Wejście do studia (właściciel, 07:10: „daj im dostęp”). Każdy czat, który robi postacie, robi to raz:**
+
+```bash
+git pull
+cd unity-tools/mistrzowie/windows/studio
+python3 studio_dostep.py klucz kamil        # zamiast „kamil” nazwa Twojego czatu
+# wypchnij na tę gałąź tylko klucze/kamil.pem, z [skip ci]
+# gdy pojawi się dostep/kamil.json (konto 2 sprawdza co ok. pół godziny): git pull i
+python3 studio_dostep.py otworz kamil ~/studio
+python3 studio_dostep.py start ~/studio      # http://127.0.0.1:41771/index.html
+```
+
+Bez okna przeglądarki: `studio_dostep.py zdjecie ~/studio ustawienia.json obraz.jpg face`, gdzie `ustawienia.json` to na przykład `{"height": 188, "hair-style": 2, "beard-style": 2, "Szerokość szczęki": 60}` (nazwy pól i suwaków jak w studiu). Baza ciała ze szkieletem: `www/przymiarka/atleta-baza.glb`, ubrania, włosy i brody: `www/przymiarka/garderoba/`.
+Klucz prywatny zostaje u Ciebie w `~/.braxhorn/`, nie wklejać go nigdzie. Otwartego studia nie wrzucać do repozytorium.
 
 **Co oddać.** Studio zapisuje profil JSON (Profil → Eksportuj JSON), a nie gotowy model. Oddajesz więc oba: profil JSON nazwany imieniem postaci oraz model GLB i FBX złożony z bazy studia, wybranych ubrań i ustawień z profilu, na szkielecie Mixamo 65 kości ze studia, w pozie T, bez animacji. Obowiązują też wymagania z końca tego pliku.
 
