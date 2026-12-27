@@ -2,6 +2,7 @@
 czas 3.2
 przed 1.2
 wstaw hala
+wstaw brama
 trybuny obsada=1.5 nastroj=.5
 aktor B brax p=3.0,0,.5 yaw=-90 klip=ChodTwardy patrz=N
 aktor N nyxa:m p=-3.0,0,.5 yaw=90 klip=ChodK3 patrz=B

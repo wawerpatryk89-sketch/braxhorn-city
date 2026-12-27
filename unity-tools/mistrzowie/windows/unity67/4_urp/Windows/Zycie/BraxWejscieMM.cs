@@ -79,22 +79,30 @@ public sealed class BraxWejscieMM : MonoBehaviour
         Ciecie(t => Kadr(P(-.5f, Podloga + Mathf.Lerp(.75f, .95f, t / 6f), Mathf.Lerp(28.6f, 29.2f, Gladko(t / 6f))), P(0f, Podloga + 1.5f, 35f), 42f, 0f)); Tlum(.7f); yield return Mow(k.id + "_opis"); karta = null; Slup(); yield return Mow(k.id + "_ksywa");
 
         // drzwi: dym, światło w plecy, wychodzi
-        MuzykaPelna(); Krzyk(pierwszy ? "wiwat3" : "wiwat4", 1f); if (!pierwszy) Zagraj_("buczenie", .5f); Tlum(1f); Trybuny(true); Patrza(k); Przenies(k, P(0f, Podloga, 34.1f), -kDrzwi); k.v = 0f; dymStale = 60f; float wolno = 1.35f, szybko = k.id == "goryl" ? 3.4f : 4.1f;
+        MuzykaPelna(); Krzyk(pierwszy ? "wiwat3" : "wiwat4", 1f); if (!pierwszy) Zagraj_("buczenie", .5f); Tlum(1f); Trybuny(true); Patrza(k); Przenies(k, P(0f, Podloga, 34.1f), -kDrzwi); k.v = 0f; dymStale = 60f; float wolno = 1.35f, szybko = pierwszy ? 2.45f : k.id == "goryl" ? 3.4f : 4.1f; // Brax (właściciel, 27.12, 18:43): powoli wchodzi, dopiero potem trucht
         yield return Dojdz(k, P(0f, Podloga, 29.4f), wolno, false);
         Vector3 sp = k.T.position; Ciecie(t => { sp = Vector3.Lerp(sp, k.T.position, 1f - Mathf.Exp(-DT * 9f)); float s = Mathf.Lerp(3.7f, 2.7f, Gladko(t / 3f)); Kadr(sp - kDrzwi * s * K + bok * Mathf.Sin(t * .55f) * .8f * K + Vector3.up * 1.42f * K, sp + Vector3.up * 1.36f * K, 40f, s); });
-        yield return Dojdz(k, P(0f, Podloga, 26.8f), wolno, false); yield return Dojdz(k, P(0f, Podloga, 15.9f), szybko, true);
+        yield return Dojdz(k, P(0f, Podloga, 26.8f), wolno, false); yield return Dojdz(k, P(0f, Podloga, pierwszy ? 21.5f : 15.9f), pierwszy ? wolno : szybko, !pierwszy);
 
         // przy trybunach: klaszcze i wita ludzi, potem przecinka na widownię
-        float str = pierwszy ? 1f : -1f; k.patrzNa = P(str * 6f, 0f, 16.6f); Vector3 stoi = k.T.position; Ciecie(t => Kadr(stoi + bok * str * -Mathf.Lerp(2.6f, 2.2f, t / 4f) * K - kDrzwi * Mathf.Lerp(2.1f, 1.3f, t / 4f) * K + Vector3.up * 1.05f * K, stoi + Vector3.up * 1.3f * K, 46f, 3.1f)); k.c.Graj(pierwszy ? "Klaszcze" : "Prowokuje", .35f, 1f, true); yield return Czekaj(2.1f);
+        float str = pierwszy ? 1f : -1f; if (pierwszy)
+        {
+            // zza pleców: rusza truchtem do jasnej klatki, publiczność po bokach
+            Ciecie(t => { sp = Vector3.Lerp(sp, k.T.position, 1f - Mathf.Exp(-DT * 9f)); Kadr(sp + kDrzwi * Mathf.Lerp(2.9f, 2.5f, Gladko(t / 4f)) * K + bok * .4f * K + Vector3.up * Mathf.Lerp(2.1f, 1.7f, Gladko(t / 4f)) * K, sp - kDrzwi * 1.2f * K + Vector3.up * 1.3f * K, 50f, 2.8f); });
+        }
+        else
+        {
+        k.patrzNa = P(str * 6f, 0f, 16.6f); Vector3 stoi = k.T.position; Ciecie(t => Kadr(stoi + bok * str * -Mathf.Lerp(2.6f, 2.2f, t / 4f) * K - kDrzwi * Mathf.Lerp(2.1f, 1.3f, t / 4f) * K + Vector3.up * 1.05f * K, stoi + Vector3.up * 1.3f * K, 46f, 3.1f)); k.c.Graj(pierwszy ? "Klaszcze" : "Prowokuje", .35f, 1f, true); yield return Czekaj(2.1f);
         var wid = Widz(k.T.position); if (wid) { var gl = wid.Glowa; var od = k.T.position - gl; od.y = 0f; od.Normalize(); Ciecie(t => Kadr(gl + od * Mathf.Lerp(3.4f, 2.9f, t / 2f) * K + Vector3.up * .15f * K, gl - Vector3.up * .2f * K, 44f, 3.1f)); Krzyk("wiwat1", .9f); yield return Czekaj(1.7f); }
         k.c.Graj(pierwszy ? "Wiwat" : k.ona ? "Macha" : "Napina", .3f, 1f, true); sp = k.T.position; Ciecie(t => { sp = Vector3.Lerp(sp, k.T.position, 1f - Mathf.Exp(-DT * 9f)); Kadr(sp - kDrzwi * 3f * K + bok * -str * .9f * K + Vector3.up * 1.3f * K, sp + Vector3.up * 1.36f * K, 41f, 3f); }); yield return Czekaj(1.9f); k.patrzNa = null;
+        }
         yield return Dojdz(k, P(0f, Podloga, 7.4f), szybko, false);
 
         // schody i klatka: kamera czeka w środku
         Ciecie(t => Kadr(P(-1.9f * str, 1.25f, .4f), k.T.position + Vector3.up * 1.25f * K, 50f, Mathf.Max(1.5f, Vector3.Distance(kam.transform.position, k.T.position) / K))); yield return Dojdz(k, P(0f, Podloga, 5.9f), szybko * .8f, false); yield return Dojdz(k, P(0f, 0f, 4f), szybko * .62f, false);
         var cel = pierwszy ? P(0f, 0f, .3f) : P(-1.4f, 0f, .6f); yield return Dojdz(k, cel, szybko * .75f, true); Krzyk("wiwat2", 1f); k.patrzNa = P(8f * str, 0f, 6f);
         float od0 = 205f * str; Ciecie(t => { float kt = od0 + str * t * 17f; var c = k.T.position; var q = c + Quaternion.AngleAxis(kt, Vector3.up) * kDrzwi * 3.05f * K; q = srodek + Vector3.ClampMagnitude(q - srodek, promien - .55f * K); q.y = c.y + Mathf.Lerp(.9f, 1.5f, Gladko(t / 6f)) * K; Kadr(q, c + Vector3.up * 1.22f * K, 47f, 3f); });
-        yield return Ruch(k, "Rozgrzewka", 2.7f); if (pierwszy) { yield return Ruch(k, "Klaszcze2", 2f); k.patrzNa = P(-8f, 0f, 4f); yield return Ruch(k, "Macha", 2.2f); yield return Ruch(k, "Wygrana", 2.2f); } else { k.patrzNa = brax.T.position; Spojrz(brax, k); yield return Ruch(k, "Ostrzega", 2.3f); }
+        yield return Ruch(k, "Rozgrzewka", pierwszy ? 2.1f : 2.7f); if (pierwszy) { Krzyk("wiwat1", 1f); k.patrzNa = P(3f, 0f, 9f); yield return Ruch(k, "Wygrana", 2.9f); Krzyk("wiwat4", 1f); yield return Ruch(k, "Macha", 3.1f); } else { k.patrzNa = brax.T.position; Spojrz(brax, k); yield return Ruch(k, "Ostrzega", 2.3f); }
         // swój narożnik
         k.patrzNa = null; if (pierwszy) { yield return Dojdz(k, P(1.9f, 0f, -1.2f), 1.5f, true); k.patrzNa = P(0f, 0f, 6f); k.c.Graj("Garda2", .4f, 1f, true); } Muzyka(null, 2.2f); Trybuny(false); dymStale = 8f; Tlum(.6f);
     }
@@ -198,7 +206,7 @@ public sealed class BraxWejscieMM : MonoBehaviour
 
     // ---------------- światło, dym, snopy ----------------
     GameObject rig; Light prowadzi, plecy, drzwi, naMowiacym; Material mKotara; Volume obraz; ColorAdjustments barwy; DepthOfField ostrosc; float przygas, przygasCel, ekspo0, dymStale, dymZa, blysk; readonly List<(Light l, float i)> domowe = new List<(Light, float)>(); readonly List<(Light l, Transform t, MeshRenderer m, float faza)> glowice = new List<(Light, Transform, MeshRenderer, float)>(); Color kA = Color.white, kB = Color.white; readonly Klaby klaby = new Klaby(); float dymReszta; Material mSnop, mDym; MaterialPropertyBlock blok;
-    static Color Barwa(string id, bool druga) { switch (id) { case "brax": return druga ? new Color(1f, .93f, .78f) : new Color(1f, .62f, .14f); case "nyxa": return druga ? new Color(.75f, .55f, 1f) : new Color(.55f, .12f, 1f); case "krov": return druga ? new Color(1f, .75f, .7f) : new Color(1f, .07f, .05f); case "vexa": return druga ? new Color(1f, .7f, .95f) : new Color(1f, .1f, .62f); case "nina": return druga ? new Color(.75f, 1f, .9f) : new Color(.05f, .9f, .6f); case "danny": return druga ? new Color(.75f, .85f, 1f) : new Color(.1f, .35f, 1f); default: return druga ? new Color(.85f, .92f, 1f) : new Color(.12f, .5f, 1f); } }
+    static Color Barwa(string id, bool druga) { switch (id) { case "brax": return druga ? new Color(.92f, 1f, .94f) : new Color(.42f, 1f, .2f); case "nyxa": return druga ? new Color(.75f, .55f, 1f) : new Color(.55f, .12f, 1f); case "krov": return druga ? new Color(1f, .75f, .7f) : new Color(1f, .07f, .05f); case "vexa": return druga ? new Color(1f, .7f, .95f) : new Color(1f, .1f, .62f); case "nina": return druga ? new Color(.75f, 1f, .9f) : new Color(.05f, .9f, .6f); case "danny": return druga ? new Color(.75f, .85f, 1f) : new Color(.1f, .35f, 1f); default: return druga ? new Color(.85f, .92f, 1f) : new Color(.12f, .5f, 1f); } }
     void Kolory(Kto k) { kA = Barwa(k.id, false); kB = Barwa(k.id, true); prowadzony = k; } Kto prowadzony;
     /// <summary>W tym projekcie lampy gasną jak przed URP (zależnie od zasięgu), a nie z kwadratem odległości: tyle mocy trzeba, żeby w odległości d było jasno na „e”.</summary>
     public static float Moc(float e, float d, float zasieg) { float x = d / Mathf.Max(.01f, zasieg); return e * (1f + 25f * x * x) / Mathf.Clamp((1f - x) * 5f, .05f, 1f); }

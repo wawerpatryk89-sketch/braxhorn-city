@@ -1,0 +1,14 @@
+# W1. sędzia zapowiada, na końcu obraca się do wejścia i krzyczy: BRAX
+czas 5.4
+przed 1
+wstaw hala
+wstaw brama
+hala .12 otoczenie=.18
+trybuny obsada=1.6 nastroj=.7
+blyski 8
+sedzia p=0,0,.6 yaw=180 gest=Welcome
+gest Blue t=1.5
+swiatlo p=0,7.5,-1.8 c=0,1.1,.6 e=2.2 d=6.5 kat=17 zasieg=16 kolor=fff4e2 cien=1
+snop p=0,9,-.8 c=0,0,.6 kat=8 dl=12 e=1 dym=.7 kolor=fff4e2
+kam t=0 p=.9,1.0,-1.9 na=0,1.5,.6 c=0,1.45,.6 fov=44 ost=sedzia drganie=.6 przeslona=2.4
+kam t=5.4 p=.35,1.15,-1.2 c=0,1.55,.6 fov=42 ost=sedzia

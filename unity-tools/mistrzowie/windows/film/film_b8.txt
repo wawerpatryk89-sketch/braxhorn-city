@@ -1,0 +1,14 @@
+# W8. rozkłada ręce: to ja. Kamera odjeżdża w górę i pokazuje całą halę
+czas 5.4
+przed .05
+wstaw hala
+wstaw wej
+hala .30 otoczenie=.45
+blyski 80
+aktor B brax p=0,0,0 yaw=180 klip=Macha
+wolno od=.42 do=.78 x=.12
+swiatlo p=-1.3,2.8,-3.4 na=B c=0,.2,0 e=1.7 d=4 kat=50 zasieg=10 kolor=ffe8cc
+swiatlo p=1.6,3.4,3.0 na=B c=0,.4,0 e=2.4 d=3.6 kat=46 zasieg=9 kolor=9dff5c
+kam t=0 p=0,.8,-2.7 na=B c=0,.2,0 fov=58 ost=B drganie=.8 przeslona=4
+kam t=2.0 p=0,1.2,-3.6 na=B c=0,.2,0 fov=58 ost=B
+kam t=5.4 p=0,3.2,-5.2 c=0,1.6,2 fov=66 ost=B

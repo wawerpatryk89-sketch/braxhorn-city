@@ -1,0 +1,4 @@
+# zielony dym i światło w bramie zawodników: zasłania podwórko za halą
+dym p=0,1.4,21.5 roz=2.4,1.0,1.0 r=1.2..2.8 ile=90 zycie=2.8 alfa=.36 kolor=b4f0a0
+swiatlo p=-1.0,3.4,23 c=0,2.0,18 e=3.2 d=5 kat=70 zasieg=16 kolor=9dff5c
+swiatlo p=1.0,3.6,23 c=0,2.0,18 e=2.6 d=5 kat=70 zasieg=16 kolor=e8fff0

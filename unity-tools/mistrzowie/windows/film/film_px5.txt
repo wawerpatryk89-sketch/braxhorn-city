@@ -1,0 +1,38 @@
+# kto ma zepsute tekstury
+czas 1
+przed .8
+pora 1800
+pogoda 0
+obraz eksp=.4
+gracz miejsce=RYNEK
+srodek miejsce RYNEK
+slonce az=200 wys=40
+aktor Q0 ania p=-5.70,0,0.0 yaw=180 klip=Stoi1
+aktor Q1 basia p=-4.75,0,0.0 yaw=180 klip=Stoi1
+aktor Q2 celina p=-3.80,0,0.0 yaw=180 klip=Stoi1
+aktor Q3 dorota p=-2.85,0,0.0 yaw=180 klip=Stoi1
+aktor Q4 ela p=-1.90,0,0.0 yaw=180 klip=Stoi1
+aktor Q5 grazyna p=-0.95,0,0.0 yaw=180 klip=Stoi1
+aktor Q6 hela p=0.00,0,0.0 yaw=180 klip=Stoi1
+aktor Q7 jurek p=0.95,0,0.0 yaw=180 klip=Stoi1
+aktor Q8 karol p=1.90,0,0.0 yaw=180 klip=Stoi1
+aktor Q9 leszek p=2.85,0,0.0 yaw=180 klip=Stoi1
+aktor Q10 mirek p=3.80,0,0.0 yaw=180 klip=Stoi1
+aktor Q11 norbert p=4.75,0,0.0 yaw=180 klip=Stoi1
+aktor Q12 prezes p=5.70,0,0.0 yaw=180 klip=Stoi1
+aktor Q13 mecenas p=-5.70,0,2.2 yaw=180 klip=Stoi1
+aktor Q14 bella p=-4.75,0,2.2 yaw=180 klip=Stoi1
+aktor Q15 jaden p=-3.80,0,2.2 yaw=180 klip=Stoi1
+aktor Q16 victor p=-2.85,0,2.2 yaw=180 klip=Stoi1
+aktor Q17 pan_vip p=-1.90,0,2.2 yaw=180 klip=Stoi1
+aktor Q18 vip p=-0.95,0,2.2 yaw=180 klip=Stoi1
+aktor Q19 naomi p=0.00,0,2.2 yaw=180 klip=Stoi1
+aktor Q20 roksana p=0.95,0,2.2 yaw=180 klip=Stoi1
+aktor Q21 diana p=1.90,0,2.2 yaw=180 klip=Stoi1
+aktor Q22 mia p=2.85,0,2.2 yaw=180 klip=Stoi1
+aktor Q23 oliwia p=3.80,0,2.2 yaw=180 klip=Stoi1
+aktor Q24 kaja p=4.75,0,2.2 yaw=180 klip=Stoi1
+kam t=0 p=-3,2.6,-7 c=-3,1.0,1 fov=60
+kam t=.45 p=-3,2.6,-7 c=-3,1.0,1 fov=60
+kam t=.55 p=3,2.6,-7 c=3,1.0,1 fov=60
+kam t=1 p=3,2.6,-7 c=3,1.0,1 fov=60

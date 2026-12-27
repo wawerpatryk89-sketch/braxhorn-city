@@ -1,5 +1,7 @@
 # wspólne dla walk: ciemna hala, jasna klatka, snopy świateł, pełne trybuny, błyski aparatów
 pogoda 0
+pora 960
+miejscowi 0
 gracz miejsce=ARENA2
 srodek arena 2 yaw=180
 trybuny obsada=1.5 nastroj=.95

@@ -1,0 +1,6 @@
+# wspólne dla wejścia Braxa
+wstaw brama
+trybuny obsada=1.6 nastroj=1.4
+blyski 45
+snop p=-1.6,4.4,21 c=-.6,1,13 kat=12 dl=11 e=1.6 dym=.9 kolor=9dff5c ruch=5
+snop p=1.6,4.4,21 c=.6,1,13 kat=12 dl=11 e=1.6 dym=.9 kolor=eafff0 ruch=5
