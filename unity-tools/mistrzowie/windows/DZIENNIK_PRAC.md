@@ -165,3 +165,8 @@ Najnowsze na górze. Wzór:
 ### 27.12.2026, 07:10–07:15 — dostęp wykonawców do studia postaci (Claude, konto 2; polecenie właściciela „daj im dostęp”)
 - Studio zaszyfrowane jeszcze raz, dla wykonawców: gałąź `character-lab-wykonawcy` (7 części, 276 MB, 1188 plików). Każdy czat robi własny klucz i wypycha tylko część publiczną do `studio/klucze/`; konto 2 dopisuje mu `studio/dostep/<czat>.json` (kontrola co pół godziny). Bez haseł w czatach i w repozytorium.
 - Sprawdzone od początku do końca kluczem próbnym (usunięty): pobranie, otwarcie, pliki identyczne z oryginałem, zdjęcie postaci bez okna. Żaden wykonawca jeszcze klucza nie wypchnął.
+
+### 27.12.2026, 12:33 — salon SCANDAL: szukanie miejsca (Claude, konto 2)
+- Shadow odłączony (sprawdzone 12:33–12:40), więc paczki `scandal-salon-r2` jeszcze nie otwierałem: wymiary, wygląd i wydajność nieznane.
+- Miejsce policzone z planu R1 (`plan_ustawienia.json`, `SPIS.csv`): `laka_przy_Sportowej`, 68 × 86 m, 329 m od Starego Rynku i 432 m od marketu na Bartodziejach. Do usunięcia albo przesunięcia ok. 38 drzew; róg `budynek_osiedle_117` (59 × 25 m) zachodzi na zachodni brzeg. Na Starym Rynku zabudowa jest zbyt gęsta. Dojazdu i wysokości terenu w Unity nie sprawdzałem.
+- Doszło też: SCANDAL S8 R3 (biały bus), motocykle: siedem sztuk i próba jazdy, VYRE N32 R1 do oceny, sześć drzew sawanny od wykonawcy wyspy, paczki publiczności 03 i 05. Nic z tego jeszcze nie pobrane. Kluczy wykonawców do studia postaci brak.
