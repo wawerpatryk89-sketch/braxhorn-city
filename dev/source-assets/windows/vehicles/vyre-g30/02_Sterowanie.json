@@ -1,0 +1,1350 @@
+{
+  "name": "VYRE G30 R3  /   02     Studio",
+  "frames": [
+    1,
+    288
+  ],
+  "fps": 24,
+  "controller": "VYRE  |  STEROWANIE",
+  "controls": {
+    "Awaryjne": {
+      "description": "Awaryjne",
+      "min": 0,
+      "max": 1,
+      "frame_1": 0,
+      "type": "int"
+    },
+    "Bieg": {
+      "description": "-1 wsteczny, 0 luz",
+      "min": -1,
+      "max": 5,
+      "frame_1": 0,
+      "type": "int"
+    },
+    "Blokada": {
+      "description": "Blokada",
+      "min": 0,
+      "max": 1,
+      "frame_1": 0,
+      "type": "int"
+    },
+    "Cieplo": {
+      "description": "Cieplo",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.3,
+      "type": "float"
+    },
+    "Dmuchawa": {
+      "description": "Dmuchawa",
+      "min": 0,
+      "max": 3,
+      "frame_1": 0,
+      "type": "int"
+    },
+    "Drzwi_L": {
+      "description": "Drzwi_L",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Drzwi_R": {
+      "description": "Drzwi_R",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Dzwiek": {
+      "description": "Dzwiek",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.79,
+      "type": "float"
+    },
+    "Fotel_L": {
+      "description": "Przesuw fotela w metrach",
+      "min": -0.04,
+      "max": 0.035,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Fotel_R": {
+      "description": "Przesuw fotela w metrach",
+      "min": -0.04,
+      "max": 0.035,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Gaz": {
+      "description": "Gaz",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Glosnosc": {
+      "description": "Glosnosc",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.53,
+      "type": "float"
+    },
+    "Halogeny": {
+      "description": "Halogeny",
+      "min": 0,
+      "max": 1,
+      "frame_1": 0,
+      "type": "int"
+    },
+    "Hamulec": {
+      "description": "Hamulec",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Kierunek": {
+      "description": "-1 lewy, 1 prawy",
+      "min": -1,
+      "max": 1,
+      "frame_1": 0,
+      "type": "int"
+    },
+    "Klakson": {
+      "description": "Klakson",
+      "min": 0,
+      "max": 1,
+      "frame_1": 0,
+      "type": "int"
+    },
+    "Klapa": {
+      "description": "Klapa",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Lampka": {
+      "description": "Lampka",
+      "min": 0,
+      "max": 1,
+      "frame_1": 0,
+      "type": "int"
+    },
+    "Lusterko_L": {
+      "description": "Lusterko_L",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Lusterko_R": {
+      "description": "Lusterko_R",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Maska": {
+      "description": "Maska",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Nawiew": {
+      "description": "Nawiew",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.65,
+      "type": "float"
+    },
+    "Olej": {
+      "description": "Olej",
+      "min": 0.0,
+      "max": 6.0,
+      "frame_1": 2.55,
+      "type": "float"
+    },
+    "Paliwo": {
+      "description": "Paliwo",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.7,
+      "type": "float"
+    },
+    "Para": {
+      "description": "Kondensacja z wydechu na zimno",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.83,
+      "type": "float"
+    },
+    "Pasmo": {
+      "description": "0 AM, 1 FM",
+      "min": 0,
+      "max": 1,
+      "frame_1": 1,
+      "type": "int"
+    },
+    "Predkosc": {
+      "description": "km/h, ujemna oznacza cofanie",
+      "min": -25.0,
+      "max": 240.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Radio": {
+      "description": "Radio",
+      "min": 0,
+      "max": 1,
+      "frame_1": 0,
+      "type": "int"
+    },
+    "Reczny": {
+      "description": "Reczny",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Schowek": {
+      "description": "Schowek",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Skret": {
+      "description": "Skret",
+      "min": -1.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Spryskiwacz": {
+      "description": "Spryskiwacz",
+      "min": 0,
+      "max": 1,
+      "frame_1": 0,
+      "type": "int"
+    },
+    "Sprzeglo": {
+      "description": "Sprzeglo",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Strojenie": {
+      "description": "AM 550–1600 kHz, FM 88–108 MHz",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.5,
+      "type": "float"
+    },
+    "Swiatla": {
+      "description": "0 wylaczone, 1 pozycyjne, 2 mijania, 3 drogowe",
+      "min": 0,
+      "max": 3,
+      "frame_1": 0,
+      "type": "int"
+    },
+    "Szyba_L": {
+      "description": "Szyba_L",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Szyba_R": {
+      "description": "Szyba_R",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Wlew": {
+      "description": "Wlew",
+      "min": 0.0,
+      "max": 1.0,
+      "frame_1": 0.0,
+      "type": "float"
+    },
+    "Woda": {
+      "description": "Woda",
+      "min": 50.0,
+      "max": 130.0,
+      "frame_1": 86.0,
+      "type": "float"
+    },
+    "Wycieraczki": {
+      "description": "0 stop, 1 przerywany, 2 wolno, 3 szybko",
+      "min": 0,
+      "max": 3,
+      "frame_1": 0,
+      "type": "int"
+    },
+    "Zaplon": {
+      "description": "0 zgaszony, 1 akcesoria, 2 silnik",
+      "min": 0,
+      "max": 2,
+      "frame_1": 1,
+      "type": "int"
+    }
+  },
+  "camera_cuts": [],
+  "sounds": [
+    {
+      "name": "Fan",
+      "bytes": 576044
+    },
+    {
+      "name": "Hiss",
+      "bytes": 576044
+    },
+    {
+      "name": "Horn",
+      "bytes": 576044
+    },
+    {
+      "name": "Motor0",
+      "bytes": 576044
+    },
+    {
+      "name": "Motor1",
+      "bytes": 576044
+    },
+    {
+      "name": "Motor2",
+      "bytes": 576044
+    },
+    {
+      "name": "Motor3",
+      "bytes": 576044
+    },
+    {
+      "name": "Radio1",
+      "bytes": 576044
+    },
+    {
+      "name": "Radio2",
+      "bytes": 576044
+    },
+    {
+      "name": "Radio3",
+      "bytes": 576044
+    },
+    {
+      "name": "Radio4",
+      "bytes": 576044
+    },
+    {
+      "name": "Radio5",
+      "bytes": 576044
+    },
+    {
+      "name": "Relay",
+      "bytes": 576044
+    },
+    {
+      "name": "Washer",
+      "bytes": 576044
+    },
+    {
+      "name": "Wipers1",
+      "bytes": 576044
+    },
+    {
+      "name": "Wipers2",
+      "bytes": 576044
+    },
+    {
+      "name": "Wipers3",
+      "bytes": 576044
+    }
+  ],
+  "drivers": 543,
+  "objects": [
+    {
+      "name": "Axis_Cabin_Steering",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Axis_Climate_Fan",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Axis_Needle_Fuel",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Axis_Needle_KPH",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Axis_Needle_Oil",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Axis_Needle_RPM",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Axis_Needle_Temp",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Axis_Radio_Tune",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Axis_Radio_Volume",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Axle_FL",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Axle_FR",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Axle_RL",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Axle_RR",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Bay_Cowl",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 10392
+    },
+    {
+      "name": "Bay_Trim",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 5096
+    },
+    {
+      "name": "Belt",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 408
+    },
+    {
+      "name": "Body_AeroKit",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 4012
+    },
+    {
+      "name": "Body_Badges",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 540
+    },
+    {
+      "name": "Body_Canards",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 156
+    },
+    {
+      "name": "Body_Floor",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1128
+    },
+    {
+      "name": "Body_Hardware",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 440
+    },
+    {
+      "name": "Body_Hood",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 3844
+    },
+    {
+      "name": "Body_Intercooler",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 4896
+    },
+    {
+      "name": "Body_Nose",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 10934
+    },
+    {
+      "name": "Body_QuarterPanels",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 24884
+    },
+    {
+      "name": "Body_Rear",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 11666
+    },
+    {
+      "name": "Body_Roof",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 26096
+    },
+    {
+      "name": "Body_Splitter",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1878
+    },
+    {
+      "name": "Bonnet",
+      "parent": "Pivot_Hood",
+      "type": "MESH",
+      "triangles": 4668
+    },
+    {
+      "name": "BonnetFrame",
+      "parent": "Pivot_Hood",
+      "type": "MESH",
+      "triangles": 2960
+    },
+    {
+      "name": "BootDetail",
+      "parent": "Pivot_Hatch",
+      "type": "MESH",
+      "triangles": 728
+    },
+    {
+      "name": "BootGlass",
+      "parent": "Pivot_Hatch",
+      "type": "MESH",
+      "triangles": 2016
+    },
+    {
+      "name": "BoxInsert",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 376
+    },
+    {
+      "name": "Cabin_Auxiliary",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 14757
+    },
+    {
+      "name": "Cabin_Climate",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 2298
+    },
+    {
+      "name": "Cabin_Cluster",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 27101
+    },
+    {
+      "name": "Cabin_Column",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 2580
+    },
+    {
+      "name": "Cabin_Console",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1304
+    },
+    {
+      "name": "Cabin_Crystals",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 3538
+    },
+    {
+      "name": "Cabin_Dashboard",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 10313
+    },
+    {
+      "name": "Cabin_Door_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 2832
+    },
+    {
+      "name": "Cabin_Door_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 2832
+    },
+    {
+      "name": "Cabin_Gear",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 708
+    },
+    {
+      "name": "Cabin_Mirror",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 604
+    },
+    {
+      "name": "Cabin_Radio",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 4376
+    },
+    {
+      "name": "Cabin_Rear",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 2096
+    },
+    {
+      "name": "Cabin_Seat_L",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 10686
+    },
+    {
+      "name": "Cabin_Seat_R",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 10686
+    },
+    {
+      "name": "Cabin_ShiftPattern",
+      "parent": "Cabin_Gear",
+      "type": "MESH",
+      "triangles": 341
+    },
+    {
+      "name": "Cabin_Steering",
+      "parent": "Axis_Cabin_Steering",
+      "type": "MESH",
+      "triangles": 19164
+    },
+    {
+      "name": "Cabin_Tunnel",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 2968
+    },
+    {
+      "name": "Cabin_Vents",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 5184
+    },
+    {
+      "name": "Caliper_FL",
+      "parent": "Axle_FL",
+      "type": "MESH",
+      "triangles": 978
+    },
+    {
+      "name": "Caliper_FR",
+      "parent": "Axle_FR",
+      "type": "MESH",
+      "triangles": 978
+    },
+    {
+      "name": "Caliper_RL",
+      "parent": "Axle_RL",
+      "type": "MESH",
+      "triangles": 978
+    },
+    {
+      "name": "Caliper_RR",
+      "parent": "Axle_RR",
+      "type": "MESH",
+      "triangles": 978
+    },
+    {
+      "name": "Cargo",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 3080
+    },
+    {
+      "name": "Climate_Air",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 180
+    },
+    {
+      "name": "Climate_Fan",
+      "parent": "Axis_Climate_Fan",
+      "type": "MESH",
+      "triangles": 570
+    },
+    {
+      "name": "Climate_Heat",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 180
+    },
+    {
+      "name": "DoorCrease_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 480
+    },
+    {
+      "name": "DoorCrease_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 480
+    },
+    {
+      "name": "DoorDuct_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 276
+    },
+    {
+      "name": "DoorDuct_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 276
+    },
+    {
+      "name": "DoorInside_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 1544
+    },
+    {
+      "name": "DoorInside_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 1544
+    },
+    {
+      "name": "DoorPin_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 44
+    },
+    {
+      "name": "DoorPin_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 44
+    },
+    {
+      "name": "DoorSeal_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 1756
+    },
+    {
+      "name": "DoorSeal_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 1756
+    },
+    {
+      "name": "DoorSkin_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 1686
+    },
+    {
+      "name": "DoorSkin_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 1686
+    },
+    {
+      "name": "Doorways",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 3560
+    },
+    {
+      "name": "Engine",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 6344
+    },
+    {
+      "name": "Engine_V6",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 4616
+    },
+    {
+      "name": "FillerDisc",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 288
+    },
+    {
+      "name": "GlassHeater",
+      "parent": "Pivot_Hatch",
+      "type": "MESH",
+      "triangles": 2280
+    },
+    {
+      "name": "Glass_Canopy",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 2016
+    },
+    {
+      "name": "Glass_Covers",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1040
+    },
+    {
+      "name": "Glass_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 640
+    },
+    {
+      "name": "Glass_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 640
+    },
+    {
+      "name": "Glass_Side",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1280
+    },
+    {
+      "name": "Glovebox",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1176
+    },
+    {
+      "name": "HatchFrame",
+      "parent": "Pivot_Hatch",
+      "type": "MESH",
+      "triangles": 3456
+    },
+    {
+      "name": "Hazard_Button",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 90
+    },
+    {
+      "name": "HoodDetail",
+      "parent": "Pivot_Hood",
+      "type": "MESH",
+      "triangles": 4036
+    },
+    {
+      "name": "Horn_Button",
+      "parent": "Cabin_Steering",
+      "type": "MESH",
+      "triangles": 2351
+    },
+    {
+      "name": "InsideLatch_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 44
+    },
+    {
+      "name": "InsideLatch_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 44
+    },
+    {
+      "name": "JackBase_L",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 340
+    },
+    {
+      "name": "JackBase_R",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 340
+    },
+    {
+      "name": "JackRod_L",
+      "parent": "Pivot_Hatch",
+      "type": "MESH",
+      "triangles": 308
+    },
+    {
+      "name": "JackRod_R",
+      "parent": "Pivot_Hatch",
+      "type": "MESH",
+      "triangles": 308
+    },
+    {
+      "name": "Jets",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1660
+    },
+    {
+      "name": "Latch_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 868
+    },
+    {
+      "name": "Latch_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 868
+    },
+    {
+      "name": "Lever_Park",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 152
+    },
+    {
+      "name": "LiftgateInner",
+      "parent": "Pivot_Hatch",
+      "type": "MESH",
+      "triangles": 940
+    },
+    {
+      "name": "Lights_Indicators",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 2668
+    },
+    {
+      "name": "Lights_Projectors",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 8884
+    },
+    {
+      "name": "Lights_Rear",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 7208
+    },
+    {
+      "name": "LuggageFinish",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 10648
+    },
+    {
+      "name": "Mirror_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 1636
+    },
+    {
+      "name": "Mirror_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 1636
+    },
+    {
+      "name": "MountBack_L",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "MountBack_R",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Mount_L",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Mount_R",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Needle_Fuel",
+      "parent": "Axis_Needle_Fuel",
+      "type": "MESH",
+      "triangles": 28
+    },
+    {
+      "name": "Needle_KPH",
+      "parent": "Axis_Needle_KPH",
+      "type": "MESH",
+      "triangles": 184
+    },
+    {
+      "name": "Needle_Oil",
+      "parent": "Axis_Needle_Oil",
+      "type": "MESH",
+      "triangles": 28
+    },
+    {
+      "name": "Needle_RPM",
+      "parent": "Axis_Needle_RPM",
+      "type": "MESH",
+      "triangles": 184
+    },
+    {
+      "name": "Needle_Temp",
+      "parent": "Axis_Needle_Temp",
+      "type": "MESH",
+      "triangles": 28
+    },
+    {
+      "name": "Pedal_Brake",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 260
+    },
+    {
+      "name": "Pedal_Clutch",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 260
+    },
+    {
+      "name": "Pedal_Gas",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 260
+    },
+    {
+      "name": "PetrolFlap",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 672
+    },
+    {
+      "name": "Pivot_Door_L",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Pivot_Door_R",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Pivot_Hatch",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Pivot_Hood",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Pulley_L",
+      "parent": "Engine_V6",
+      "type": "MESH",
+      "triangles": 656
+    },
+    {
+      "name": "Pulley_R",
+      "parent": "Engine_V6",
+      "type": "MESH",
+      "triangles": 656
+    },
+    {
+      "name": "Radio_Dial",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 12
+    },
+    {
+      "name": "Radio_Key_1",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 327
+    },
+    {
+      "name": "Radio_Key_2",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 327
+    },
+    {
+      "name": "Radio_Key_3",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 352
+    },
+    {
+      "name": "Radio_Key_4",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 352
+    },
+    {
+      "name": "Radio_Key_5",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 352
+    },
+    {
+      "name": "Radio_Tune",
+      "parent": "Axis_Radio_Tune",
+      "type": "MESH",
+      "triangles": 1722
+    },
+    {
+      "name": "Radio_Volume",
+      "parent": "Axis_Radio_Volume",
+      "type": "MESH",
+      "triangles": 1722
+    },
+    {
+      "name": "SpeakerCone_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 1628
+    },
+    {
+      "name": "SpeakerCone_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 1628
+    },
+    {
+      "name": "SpeakerRim_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 2972
+    },
+    {
+      "name": "SpeakerRim_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 2972
+    },
+    {
+      "name": "Stalk_Indicators",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1228
+    },
+    {
+      "name": "Stalk_Wipers",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1228
+    },
+    {
+      "name": "StrutBase_L",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 340
+    },
+    {
+      "name": "StrutBase_R",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 340
+    },
+    {
+      "name": "StrutRod_L",
+      "parent": "Pivot_Hood",
+      "type": "MESH",
+      "triangles": 308
+    },
+    {
+      "name": "StrutRod_R",
+      "parent": "Pivot_Hood",
+      "type": "MESH",
+      "triangles": 308
+    },
+    {
+      "name": "Tailgate",
+      "parent": "Pivot_Hatch",
+      "type": "MESH",
+      "triangles": 1584
+    },
+    {
+      "name": "Trim_Exhaust_L",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 5880
+    },
+    {
+      "name": "Trim_Exhaust_R",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 5880
+    },
+    {
+      "name": "Trim_Plate_F",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1382
+    },
+    {
+      "name": "Trim_Plate_R",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1382
+    },
+    {
+      "name": "Trim_Wing",
+      "parent": "Pivot_Hatch",
+      "type": "MESH",
+      "triangles": 5850
+    },
+    {
+      "name": "UpperBack_L",
+      "parent": "Pivot_Hatch",
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "UpperBack_R",
+      "parent": "Pivot_Hatch",
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Upper_L",
+      "parent": "Pivot_Hood",
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Upper_R",
+      "parent": "Pivot_Hood",
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "V6_Hardware",
+      "parent": "Engine_V6",
+      "type": "MESH",
+      "triangles": 7420
+    },
+    {
+      "name": "V6_Spark",
+      "parent": "Engine_V6",
+      "type": "MESH",
+      "triangles": 4208
+    },
+    {
+      "name": "VYRE  |  STEROWANIE",
+      "parent": null,
+      "type": "EMPTY",
+      "triangles": 0
+    },
+    {
+      "name": "Wheel_FL",
+      "parent": "Axle_FL",
+      "type": "MESH",
+      "triangles": 33360
+    },
+    {
+      "name": "Wheel_FR",
+      "parent": "Axle_FR",
+      "type": "MESH",
+      "triangles": 33360
+    },
+    {
+      "name": "Wheel_RL",
+      "parent": "Axle_RL",
+      "type": "MESH",
+      "triangles": 33548
+    },
+    {
+      "name": "Wheel_RR",
+      "parent": "Axle_RR",
+      "type": "MESH",
+      "triangles": 33548
+    },
+    {
+      "name": "WindowKey_L",
+      "parent": "Pivot_Door_L",
+      "type": "MESH",
+      "triangles": 144
+    },
+    {
+      "name": "WindowKey_R",
+      "parent": "Pivot_Door_R",
+      "type": "MESH",
+      "triangles": 144
+    },
+    {
+      "name": "WiperMounts",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 448
+    },
+    {
+      "name": "Wiper_Driver",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1120
+    },
+    {
+      "name": "Wiper_Passenger",
+      "parent": null,
+      "type": "MESH",
+      "triangles": 1120
+    }
+  ]
+}

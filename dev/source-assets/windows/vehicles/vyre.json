@@ -1,0 +1,97 @@
+{
+  "blender": "4.3.2",
+  "target": "BRAXHORN CITY / Unity 6 / Windows PC",
+  "units": "metres",
+  "up": "+Z",
+  "forward": "-Y",
+  "approved": {
+    "g30": {
+      "revision": "R3",
+      "directory": "vyre-g30",
+      "scenes": [
+        {
+          "file": "01_Pokaz.blend",
+          "bytes": 11367487,
+          "sha256": "e78ac881e626845de506252c594f2b7bd3dba8980d0d7aa93df4d47f0b2e2bd2",
+          "inventory": "01_Pokaz.json",
+          "parts": [
+            {
+              "file": "01_Pokaz.blend",
+              "bytes": 11367487,
+              "sha256": "e78ac881e626845de506252c594f2b7bd3dba8980d0d7aa93df4d47f0b2e2bd2"
+            }
+          ]
+        },
+        {
+          "file": "02_Sterowanie.blend",
+          "bytes": 18490015,
+          "sha256": "56fec974bed799005296230e86b405cf0b434c15a3f89bab492c5d472056600b",
+          "inventory": "02_Sterowanie.json",
+          "parts": [
+            {
+              "file": "02_Sterowanie.blend.001",
+              "bytes": 9500000,
+              "sha256": "9b28ac373031522f4585b4c18669bac9c1fff2e01155300272e07f00f41c8250"
+            },
+            {
+              "file": "02_Sterowanie.blend.002",
+              "bytes": 8990015,
+              "sha256": "5b799f4e5c71a14501698fce838b9b038726b4c1267822cd192e8170c2268ace"
+            }
+          ]
+        }
+      ],
+      "integrated_into_unity": false
+    },
+    "n34": {
+      "revision": "R2",
+      "directory": "vyre-n34",
+      "scenes": [
+        {
+          "file": "01_Pokaz.blend",
+          "bytes": 13868393,
+          "sha256": "76b81a98de5a07b33dc9ca2376c0c8320db99a8aef13d6605f57f91aa1b85f45",
+          "inventory": "01_Pokaz.json",
+          "parts": [
+            {
+              "file": "01_Pokaz.blend.001",
+              "bytes": 6934197,
+              "sha256": "a99c939a3ed4dff4ba03f9854c4ed8d77a48bb1ab4ca2dacac90d9a6bb64ca41"
+            },
+            {
+              "file": "01_Pokaz.blend.002",
+              "bytes": 6934196,
+              "sha256": "f4c5eef547b5b8ec4f70d60420d82baefc472b3ab24fb55249416629740fcd08"
+            }
+          ]
+        },
+        {
+          "file": "02_Sterowanie.blend",
+          "bytes": 20993556,
+          "sha256": "2b05602e7fc18148a82d776f9015478a63056d28ca99269a3ec490c282e528aa",
+          "inventory": "02_Sterowanie.json",
+          "parts": [
+            {
+              "file": "02_Sterowanie.blend.001",
+              "bytes": 10496778,
+              "sha256": "70e6242c8c04d99643dc456cf9019ed6b231602662107669f07ed5864018b454"
+            },
+            {
+              "file": "02_Sterowanie.blend.002",
+              "bytes": 10496778,
+              "sha256": "94fdd2eb9481efc5ba988acda7e83ebed8a1ea5819508b83c6d26ddcc7eb0cd6"
+            }
+          ]
+        }
+      ],
+      "integrated_into_unity": false
+    }
+  },
+  "work_in_progress": {
+    "m20": {
+      "directory": "vyre-m20",
+      "approved": false,
+      "status": "design and sound test"
+    }
+  }
+}

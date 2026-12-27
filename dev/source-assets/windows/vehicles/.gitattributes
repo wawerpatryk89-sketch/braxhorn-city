@@ -1,0 +1,8 @@
+*.blend binary
+*.blend.00? binary
+*.mp4 binary
+*.wav binary
+*.pdf binary
+*.jpg binary
+*.py text eol=lf
+*.json text eol=lf
