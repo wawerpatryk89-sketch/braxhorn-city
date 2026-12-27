@@ -25,6 +25,7 @@ public static class BraxLampyURP
         int naprawione = 0, przeliczone = 0; var korzenie = s.GetRootGameObjects();
         foreach (var g in korzenie)
         {
+            if (g.GetComponentInChildren<BraxStatekMost>(true)) continue; // statki i dzielnice wykonawcy mają lampy ustawione od razu dla URP; potęga 2,2 robiła z nich reflektory i biel na ścianach (27.12, 22:38)
             g.GetComponentsInChildren(true, lampy);
             foreach (var l in lampy)
             {

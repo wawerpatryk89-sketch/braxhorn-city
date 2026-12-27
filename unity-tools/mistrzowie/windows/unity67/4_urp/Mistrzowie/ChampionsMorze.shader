@@ -82,6 +82,7 @@ Shader "Braxhorn/ChampionsMorze"
 
             #define MM127_ODBICIE
             #include "MM127Doba.cginc"
+            #include "BraxSucho.cginc"
 
             float4 _BraxFaleRect, _BraxOtoczenie, _BraxMorze, _BraxWiatrT;
 
@@ -177,6 +178,7 @@ Shader "Braxhorn/ChampionsMorze"
             {
                 // full precision for world positions, time and derivatives on GLES3
                 float2 w = i.world.xz;
+                if (BraxSucho(w)) discard;
                 if (_BraxFaleRect.z > 0) { float2 fp = float2(w.x - _BraxFaleRect.x, _BraxFaleRect.y - w.y) * _BraxFaleRect.zw; float pasB = _BraxWyspa.x > .5 ? 38 * _BraxFaleRect.z : 0; if (all(fp > float2(.0004 + pasB, .0004)) && all(fp < float2(.9996 - pasB, .9996))) discard; }      // przy wyspie na bokach pasa oba morza zachodzą na siebie, przejście robi woda z filmu
                 float3 eye = _WorldSpaceCameraPos.xyz - i.world;
                 float dist = max(length(eye), .001);

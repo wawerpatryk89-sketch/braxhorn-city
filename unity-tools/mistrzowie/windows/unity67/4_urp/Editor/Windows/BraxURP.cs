@@ -93,10 +93,10 @@ public static class BraxURP
     }
 
     // osiem grup oświetlenia: 1 = całe miasto, dalsze dla lamp, które mają świecić tylko na postać albo podgląd
-    static void Grupy()
+    internal static void Grupy()
     {
         var t = new SerializedObject(AssetDatabase.LoadAllAssetsAtPath("ProjectSettings/TagManager.asset")[0]); var a = t.FindProperty("m_RenderingLayers"); if (a == null) { Debug.LogWarning("BRAX_URP brak grup oświetlenia"); return; }
-        while (a.arraySize < 8) { a.arraySize++; a.GetArrayElementAtIndex(a.arraySize - 1).stringValue = "Grupa " + a.arraySize; } t.ApplyModifiedPropertiesWithoutUndo();
+        while (a.arraySize < 24) { a.arraySize++; a.GetArrayElementAtIndex(a.arraySize - 1).stringValue = "Grupa " + a.arraySize; } t.ApplyModifiedPropertiesWithoutUndo();
     }
 
     [MenuItem(M + "9. URP: raport światła", false, 9)]

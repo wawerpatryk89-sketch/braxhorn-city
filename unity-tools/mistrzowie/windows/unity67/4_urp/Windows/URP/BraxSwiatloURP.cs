@@ -9,17 +9,19 @@ public static class BraxSwiatloURP
     static readonly int IdPoz = Shader.PropertyToID("_WorldSpaceLightPos0"), IdKol = Shader.PropertyToID("_LightColor0"), IdOto = Shader.PropertyToID("_BraxOtoczenie"); static Light slonce; static float nast;
 
     /// <summary>moc słońca i nieba względem ustawień miasta (strojenie obrazu URP)</summary>
-    public static float MocSlonca = 1f, MocNieba = 1f; static float ustSlonce = -1f, bazaSlonce; static Color ustG, bazaG, ustB, bazaB, ustD, bazaD;
+    public static float MocSlonca = 1f, MocNieba = 1f; /// <summary>ile światła nieba dochodzi do środka (1 = pod gołym niebem)</summary>
+    public static float Wnetrze = 1f; /// <summary>0 = pod niebem, 1 = w środku budynku lub statku: zamiast błękitu nieba miękkie, ciepłe światło odbite od ścian</summary>
+    public static float Srodek; static readonly Color SrG = new Color(.545f, .52f, .485f), SrB = new Color(.565f, .535f, .495f), SrD = new Color(.49f, .455f, .415f); static float ustSlonce = -1f, bazaSlonce; static Color ustG, bazaG, ustB, bazaB, ustD, bazaD;
     static Color Razy(Color c, float m) => new Color(c.r * m, c.g * m, c.b * m, c.a);
     // zegar miasta ustawia słońce i niebo co klatkę; ja mnożę dopiero to, co on ustawił, więc nic się nie nawarstwia także w pauzie
     static void PrzedObrazem()
     {
         var s = RenderSettings.sun; if (!s || !Application.isPlaying) return;
         if (s.intensity != ustSlonce) bazaSlonce = s.intensity; s.intensity = ustSlonce = bazaSlonce * MocSlonca;
-        float m = Mathf.Pow(MocNieba, 1f / 2.2f);
-        if (RenderSettings.ambientSkyColor != ustG) bazaG = RenderSettings.ambientSkyColor; RenderSettings.ambientSkyColor = ustG = Razy(bazaG, m);
-        if (RenderSettings.ambientEquatorColor != ustB) bazaB = RenderSettings.ambientEquatorColor; RenderSettings.ambientEquatorColor = ustB = Razy(bazaB, m);
-        if (RenderSettings.ambientGroundColor != ustD) bazaD = RenderSettings.ambientGroundColor; RenderSettings.ambientGroundColor = ustD = Razy(bazaD, m);
+        float m = Mathf.Pow(MocNieba * Wnetrze, 1f / 2.2f);
+        if (RenderSettings.ambientSkyColor != ustG) bazaG = RenderSettings.ambientSkyColor; RenderSettings.ambientSkyColor = ustG = Color.Lerp(Razy(bazaG, m), SrG, Srodek);
+        if (RenderSettings.ambientEquatorColor != ustB) bazaB = RenderSettings.ambientEquatorColor; RenderSettings.ambientEquatorColor = ustB = Color.Lerp(Razy(bazaB, m), SrB, Srodek);
+        if (RenderSettings.ambientGroundColor != ustD) bazaD = RenderSettings.ambientGroundColor; RenderSettings.ambientGroundColor = ustD = Color.Lerp(Razy(bazaD, m), SrD, Srodek);
     }
 
     public const uint GrupaOdbic = 1u << 7;
@@ -35,7 +37,7 @@ public static class BraxSwiatloURP
     }
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
-    static void Start() { MocSlonca = MocNieba = 1f; ustSlonce = -1f; Application.onBeforeRender -= PrzedObrazem; Application.onBeforeRender += PrzedObrazem; if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset)) return; RenderPipelineManager.beginCameraRendering -= Kamera; RenderPipelineManager.beginCameraRendering += Kamera; }
+    static void Start() { MocSlonca = MocNieba = Wnetrze = 1f; Srodek = 0f; ustSlonce = -1f; Application.onBeforeRender -= PrzedObrazem; Application.onBeforeRender += PrzedObrazem; if (!(GraphicsSettings.currentRenderPipeline is UniversalRenderPipelineAsset)) return; RenderPipelineManager.beginCameraRendering -= Kamera; RenderPipelineManager.beginCameraRendering += Kamera; }
 #if UNITY_EDITOR
     [UnityEditor.InitializeOnLoadMethod] static void Edytor() => Start();
 #endif

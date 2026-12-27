@@ -20,7 +20,7 @@ public sealed class BraxWyspaPodWoda : MonoBehaviour
         if (k && BraxWyspaGra.NaWyspie)
         {
             var p = k.transform.position; float tafla;
-            if (BraxWyspaGra.Woda(p, out tafla) && p.y < tafla - .06f) { var t = Terrain.activeTerrain; if (!t || t.SampleHeight(p) + t.transform.position.y < tafla) { pod = true; gl = tafla - p.y; } }
+            if (!BraxStatekMost.WKadlubie(p) && BraxWyspaGra.Woda(p, out tafla) && p.y < tafla - .06f) { var t = Terrain.activeTerrain; if (!t || t.SampleHeight(p) + t.transform.position.y < tafla) { pod = true; gl = tafla - p.y; } }
         }
         if (pod != byl || (pod && k != kam)) Przelacz(pod, k);
         Pod = pod; if (!pod) return;
