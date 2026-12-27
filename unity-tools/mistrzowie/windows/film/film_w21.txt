@@ -1,0 +1,11 @@
+# 21. wycieczkowiec AURELIA
+czas 3.6
+przed 1
+pora 3440
+pogoda 0
+zasieg 2
+gracz plan=1000,-140 y=1.5
+srodek plan 1083 -330 y=0 ziemia=0
+rzecz A klasa=BraxRejsStatku ma=W02 v=7 uspij=0
+kam t=0 p=-95,9,-70 na=A c=0,14,0 fov=42 drganie=.6
+kam t=3.6 p=-70,22,-95 na=A c=0,14,0 fov=42

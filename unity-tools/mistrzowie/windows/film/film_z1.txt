@@ -1,0 +1,22 @@
+# zadyma na mieście 1: Brax kładzie Grubego
+czas 3.2
+przed 1.2
+wstaw miasto
+bezruchu 1
+gracz miejsce=RYNEK
+srodek miejsce RYNEK
+slonce wzgl=205 wys=10
+aktor B brax p=-.45,0,-.35 yaw=45 klip=Garda
+aktor A gruby p=.6,0,.7 yaw=225 klip=Garda patrz=B
+aktor C kark p=1.7,0,-.3 yaw=280 klip=Garda patrz=B
+aktor E dres p=-1.5,0,1.5 yaw=150 klip=Garda2 patrz=B
+aktor F kiler p=2.2,0,1.8 yaw=240 klip=Garda faza=.5 patrz=B
+cios t=.1 kto=B kogo=A rodzaj=Jab reakcja=TrafGlowa2
+cios t=.55 kto=B kogo=A rodzaj=Podbrodkowy nokaut=1 sila=1.5
+cios t=1.35 kto=B kogo=C rodzaj=KopBok reakcja=TrafCialo sila=1.4
+wolno od=.8 do=1.0 x=.2
+tlum typ=stoja n=40 x=-9..9 z=1.5..9 odstep=.9 na=0,0,0 pary=0 klipy=Telefon,Oglada,StoiK1,Wiwat,Macha,Telefon ziarno=6
+tlum typ=spacer n=20 x=-25..25 z=9..26 ziarno=12
+swiatlo p=-2.5,3.6,-3 c=0,1.2,0 e=.8 d=5 kat=50 zasieg=12 kolor=ffe0b8
+kam t=0 p=1.0,1.1,-2.9 c=0,1.25,.3 fov=52 drganie=2 przeslona=4
+kam t=3.2 p=-.3,.9,-3.2 c=.2,1.2,.3 fov=54

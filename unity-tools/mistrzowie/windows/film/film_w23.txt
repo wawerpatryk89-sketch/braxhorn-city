@@ -1,0 +1,11 @@
+# 23. helikopter BRAXHORN nad miastem
+czas 3.6
+przed 1
+pora 3440
+pogoda 0
+zasieg 2
+gracz plan=611,560 y=1.5
+srodek plan 611 500 ziemia=0 y=0
+rzecz H klasa=BraxChampionsHelikopter trasa=-30,150,-160;0,155,-60;10,160,60;20,165,220 v=34 przechyl=.7
+kam t=0 p=7,1.5,16 c=0,1.5,0 przyp=H fov=44 drganie=1
+kam t=3.6 p=-9,3.5,12 c=0,1.5,0 przyp=H fov=44

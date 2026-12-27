@@ -1,0 +1,10 @@
+# 12b. plaża z DJ-em, od strony tłumu na scenę
+czas 3.0
+przed 2
+wstaw miasto
+gracz miejsce=DJ_PLAZA
+srodek miejsce DJ_PLAZA yaw=0
+slonce az=232 wys=12
+tlum typ=tancza n=80 x=-7..7 z=-6..10.5 pula=plaza ziarno=5 na=0,0,18 odstep=.78 klipy=Tanczy1,Tanczy2,TanczyHip,Wiwat,Klaszcze2,Macha odkamery=.9
+kam t=0 p=1.6,1.9,-6 c=0,1.9,14 fov=42 drganie=1.1
+kam t=3.0 p=.2,2.3,-2.5 c=0,2.0,14 fov=42

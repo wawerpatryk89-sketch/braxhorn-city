@@ -10,7 +10,8 @@ public sealed class BraxTrybunyMM : MonoBehaviour
 {
     public struct Fotel { public Vector3 stopa; public float kat, siedzisko; public int rzad; public bool uzyty; }
     struct Widz { public Vector3 siad, stoi; public Quaternion obrot; public float skala, faza, faza2, od, ziarno; public short model, ruch, stary; public bool stal, stoiTeraz; public Color barwa; }
-    public static BraxTrybunyMM Jest { get; private set; } public static float Nastroj = .15f; public static Vector3 Ognisko; public static bool MaOgnisko; public static float Obsada = .82f;
+    public static BraxTrybunyMM Jest { get; private set; } public static float Nastroj = .15f; public static Vector3 Ognisko; public static bool MaOgnisko; public static float Obsada = .82f; /// <summary>trwa kręcenie reklamy: publiczność zostaje na miejscach</summary>
+    public static bool Zdjecia;
     BraxTrybunyDane dane; Widz[] w = new Widz[0]; int ile, krok, arena; float K = 1.2944444f, sprawdz; Bounds hala; readonly Dictionary<int, int[]> siedzace = new Dictionary<int, int[]>(), stojace = new Dictionary<int, int[]>(); const int Paczka = 480;
     readonly Matrix4x4[] m = new Matrix4x4[Paczka]; readonly Vector4[] r1 = new Vector4[Paczka], r2 = new Vector4[Paczka], br = new Vector4[Paczka]; MaterialPropertyBlock blok; readonly Plane[] pl = new Plane[6]; int[][] kolej; int[] ileB, ileD; public int Widocznych { get; private set; } public int Ile => ile;
     static readonly int IdR = Shader.PropertyToID("_Ruch"), IdS = Shader.PropertyToID("_Stary"), IdB = Shader.PropertyToID("_Barwa");
@@ -67,7 +68,7 @@ public sealed class BraxTrybunyMM : MonoBehaviour
     // ---------------- zwykła gala bez filmu: publiczność schodzi się i siedzi, gdy gracz jest w pobliżu ----------------
     void Gala()
     {
-        sprawdz -= Time.deltaTime; if (sprawdz > 0f || BraxWejscieMM.Trwa) return; sprawdz = 1.5f; var li = BraxLigaMM.Jest; var z = BraxZycie.Jest; var g = BraxChampionsGry.Gracz; if (!li || !z || !g) return; float h = BraxZycie.Godzina; int nr = 0; for (int i = 0; i < 3; i++) if (li.GalaDzis(i) && h > BraxLigaMM.GodzinaGali(i) - .5f && h < BraxLigaMM.GodzinaGali(i) + .7f) { var mi = z.M(BraxLigaMM.ArenaGali(i)); if (mi != null && Vector3.Distance(mi.srodek, g.transform.position) < 70f * z.K) nr = BraxLigaMM.ArenaGali(i) == "ARENA1" ? 1 : 2; }
+        sprawdz -= Time.deltaTime; if (sprawdz > 0f || BraxWejscieMM.Trwa || Zdjecia) return; sprawdz = 1.5f; var li = BraxLigaMM.Jest; var z = BraxZycie.Jest; var g = BraxChampionsGry.Gracz; if (!li || !z || !g) return; float h = BraxZycie.Godzina; int nr = 0; for (int i = 0; i < 3; i++) if (li.GalaDzis(i) && h > BraxLigaMM.GodzinaGali(i) - .5f && h < BraxLigaMM.GodzinaGali(i) + .7f) { var mi = z.M(BraxLigaMM.ArenaGali(i)); if (mi != null && Vector3.Distance(mi.srodek, g.transform.position) < 70f * z.K) nr = BraxLigaMM.ArenaGali(i) == "ARENA1" ? 1 : 2; }
         if (nr == 0 && arena != 0 && !BraxWalkaMM.Aktywna && !BraxWejscieMM.Kibicuja) { Zwolnij(); return; } if (nr != 0 && nr != arena && BraxWejscieMM.Jest) { var f = BraxWejscieMM.Jest.Fotele(nr); if (f != null) Debug.Log("BRAX_TRYBUNY " + Posadz(nr, f, z.K)); }
     }
 }

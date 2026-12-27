@@ -1,0 +1,26 @@
+# zadyma na mieście 2: ustawka, grupa na grupę
+czas 3.0
+przed 1
+wstaw miasto
+bezruchu 1
+gracz plan=37,187 y=1.4
+srodek miejsce MOST
+slonce wzgl=200 wys=10
+aktor B brax p=0,0,0 yaw=20 klip=Garda
+aktor K krov p=-1.7,0,-.5 yaw=10 klip=Garda2
+aktor S skala p=1.7,0,-.4 yaw=0 klip=Garda
+aktor A gruby p=.3,0,1.35 yaw=200 klip=Garda patrz=B
+aktor C kark p=-1.6,0,1.1 yaw=180 klip=Garda patrz=K
+aktor E dres p=1.8,0,1.2 yaw=185 klip=Garda2 patrz=S
+aktor F kaptur p=3.1,0,1.6 yaw=220 klip=Garda patrz=S
+aktor H lolo p=-3.0,0,1.8 yaw=140 klip=Garda patrz=K
+cios t=.05 kto=B kogo=A rodzaj=Cross reakcja=TrafGlowa
+cios t=.2 kto=K kogo=C rodzaj=Sierp nokaut=1 sila=1.4
+cios t=.35 kto=S kogo=E rodzaj=KopBok reakcja=TrafCialo
+cios t=.75 kto=B kogo=A rodzaj=Sierp nokaut=1 sila=1.6
+cios t=1.2 kto=F kogo=S rodzaj=Sierp reakcja=TrafGlowa
+cios t=1.3 kto=K kogo=H rodzaj=Kop reakcja=TrafCialo
+cios t=1.7 kto=B kogo=E rodzaj=KopObrot reakcja=TrafCialo sila=1.4
+swiatlo p=-3,3.6,-4 c=0,1.2,0 e=.8 d=6 kat=60 zasieg=14 kolor=ffe0b8
+kam t=0 p=-1.0,1.3,-4.0 c=0,1.2,.6 fov=58 drganie=2.4
+kam t=3.0 p=1.4,1.5,-3.3 c=.2,1.2,.8 fov=54

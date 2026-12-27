@@ -1,13 +1,13 @@
 # 15. wyścig V77, VANTA X, S2 SPIDER z przodu
-czas 3.5
+czas 3.2
 przed 1
-pora 3300
-pogoda 0
+wstaw miasto
 bezruchu 1
-gracz plan=640,330 y=1.2
-srodek plan 520 330 yaw=90
-auto V v77_bx10023 trasa=0,0;0,60;0,240 v=33 kierowca=victor
-auto X vanta_bx10020 trasa=-4.2,0;-4.2,60;-4.2,240 v=33.6 s=-2.5 kierowca=salon1
-auto S s2_spider_bx10008 trasa=4.2,0;4.2,60;4.2,240 v=32.6 s=-4 kierowca=vexa:m
-kam t=0 p=1.2,.75,9.5 c=0,.6,0 przyp=V fov=38 drganie=1.2
-kam t=3.5 p=-1.4,.55,6.4 c=0,.6,0 przyp=V fov=40
+gracz plan=640,318 y=1.4
+srodek plan 500 330 yaw=90
+slonce az=262 wys=8
+auto V salon:v77 trasa=0,0;0,60;0,320 v=36 kierowca=victor reflektory=1.2
+auto X salon:vanta trasa=-3.4,0;-3.4,60;-3.4,320 v=36.4 s=-3 kierowca=salon1 reflektory=1.2
+auto S salon:s2_spider trasa=3.4,0;3.4,60;3.4,320 v=35.8 s=-4.5 kierowca=vexa:m reflektory=1.2
+kam t=0 p=1.0,.62,8.6 c=0,.62,0 przyp=V fov=46 drganie=1.3
+kam t=3.2 p=-1.1,.5,5.6 c=0,.62,0 przyp=V fov=50

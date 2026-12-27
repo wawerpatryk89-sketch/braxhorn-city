@@ -1,15 +1,14 @@
 # 3. Goryl - Pitbull: sierp, zwolnienie przy trafieniu
-czas 3.4
-przed 1.5
-gracz miejsce=ARENA2
-srodek arena 2
-trybuny obsada=1.4 nastroj=.8
-sedzia p=-2.2,0,2.4 yaw=140 gest=Watch
-aktor G goryl:t p=-.85,0,0 yaw=90 klip=Garda patrz=P
-aktor P pitbull:t p=.85,0,0 yaw=-90 klip=Garda faza=.4 patrz=G
-cios t=.35 kto=P kogo=G rodzaj=Jab pudlo=1
-cios t=.95 kto=G kogo=P rodzaj=Sierp sila=1.4 reakcja=TrafGlowa
-wolno od=1.16 do=1.75 x=.16
-kam t=0 p=.6,1.45,-3.0 c=.1,1.35,0 fov=36 ost=P drganie=.8 przeslona=2.4
-kam t=1.1 p=.1,1.5,-2.1 c=.25,1.5,0 fov=34 ost=P
-kam t=3.4 p=-.7,1.55,-1.75 c=.45,1.5,.1 fov=30 ost=P
+czas 3.2
+przed 1.2
+wstaw hala
+sedzia p=-2.0,0,2.2 yaw=150 gest=Watch
+aktor G goryl:t p=-.75,0,-.45 yaw=53 klip=Garda patrz=P
+aktor P pitbull:t p=.45,0,.45 yaw=233 klip=Garda faza=.4 patrz=G
+cios t=.15 kto=P kogo=G rodzaj=Jab pudlo=1
+cios t=.72 kto=G kogo=P rodzaj=Sierp sila=1.5 reakcja=TrafGlowa
+wolno od=.93 do=1.16 x=.14
+G graj t=2.0 klip=Garda lacz=.3
+kam t=0 p=1.5,1.45,-2.5 c=-.1,1.35,0 fov=48 ost=P drganie=.9 przeslona=2.8
+kam t=1.0 p=.95,1.5,-2.0 c=0,1.45,.1 fov=46 ost=P
+kam t=3.2 p=.2,1.5,-1.9 c=.2,1.4,.3 fov=44 ost=P

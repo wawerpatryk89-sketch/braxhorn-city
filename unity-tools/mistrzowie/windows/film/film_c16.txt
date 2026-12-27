@@ -1,0 +1,11 @@
+# 16. bok i koło z bliska
+czas 2.2
+przed 1
+wstaw miasto
+bezruchu 1
+gracz plan=640,318 y=1.4
+srodek plan 480 330 yaw=90
+slonce az=240 wys=9
+auto X salon:vanta trasa=5,0;5,80;5,320 v=33 kierowca=victor
+kam t=0 p=2.7,.45,2.9 c=.95,.42,1.1 przyp=X fov=46 drganie=1.4 ost=2.3 przeslona=2.8
+kam t=2.2 p=2.2,.38,.4 c=.95,.40,1.3 przyp=X fov=46 ost=1.6

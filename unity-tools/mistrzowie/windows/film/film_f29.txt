@@ -1,0 +1,13 @@
+# 29. oboje opuszczają gardę
+czas 3.0
+przed 1
+wstaw hala
+trybuny obsada=1.5 nastroj=.35
+aktor B brax p=.62,0,.45 yaw=-80 klip=Garda patrz=N
+aktor N nyxa:m p=-.62,0,.45 yaw=80 klip=Garda2 faza=.3 patrz=B
+B graj t=.8 klip=StoiTwardo lacz=1.1
+N graj t=1.0 klip=StoiTwardo2 lacz=1.1
+B piesci 0 t=1.1
+N piesci 0 t=1.3
+kam t=0 p=0,1.45,-3.0 c=0,1.4,.45 fov=48 drganie=.35 
+kam t=3.0 p=0,1.4,-2.6 c=0,1.35,.45 fov=48

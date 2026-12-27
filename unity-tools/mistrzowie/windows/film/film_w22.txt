@@ -1,0 +1,11 @@
+# 22. skuter wodny
+czas 3.4
+przed 1
+pora 1500
+pogoda 0
+gracz plan=560,-140 y=1.5
+srodek plan 520 -300 y=0 ziemia=0 yaw=90
+rzecz J klasa=BraxVessel ma=SKUTER trasa=0,-1.7,0;6,-1.7,40;-4,-1.7,85;4,-1.7,140 v=17 przechyl=.8 fala=.8
+aktor M marek:p p=0,.9,-.2 yaw=0 klip=Kierowca przy=J fotel=1
+kam t=0 p=4,1.2,5 c=0,.8,0 przyp=J fov=44 drganie=1.2
+kam t=3.4 p=5,1.6,-2 c=0,.8,0 przyp=J fov=44

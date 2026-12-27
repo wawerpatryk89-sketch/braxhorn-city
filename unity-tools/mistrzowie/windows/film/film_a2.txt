@@ -1,14 +1,12 @@
 # 2. sędzia daje znak do walki
-czas 3.0
+czas 2.8
 przed 1
-gracz miejsce=ARENA2
-srodek arena 2
-trybuny obsada=1.4 nastroj=.8
-sedzia p=0,0,.9 yaw=180 gest=Ready
-aktor V vexa:t p=-1.35,0,0 yaw=90 klip=Garda patrz=N
-aktor N nina:t p=1.35,0,0 yaw=-90 klip=Garda2 faza=.4 patrz=V
+wstaw hala
+sedzia p=0,0,.7 yaw=180 gest=Ready
+aktor V vexa:t p=-1.05,0,-.35 yaw=80 klip=Garda patrz=N
+aktor N nina:t p=1.05,0,-.35 yaw=-80 klip=Garda2 faza=.4 patrz=V
 gest Fight t=.35
-V idz t=1.35 p=-.75,0,0 v=1.4 klip=GardaPrzod potem=Garda
-N idz t=1.45 p=.75,0,0 v=1.2 klip=GardaPrzod potem=Garda
-kam t=0 p=.0,1.15,-3.4 c=0,1.45,.9 fov=38 ost=sedzia drganie=.6 przeslona=2.4
-kam t=3 p=.25,1.2,-2.5 c=0,1.45,.6 fov=38 ost=sedzia
+V idz t=1.45 p=-.55,0,-.1 v=1.5 klip=GardaPrzod potem=Garda
+N idz t=1.55 p=.55,0,-.1 v=1.3 klip=GardaPrzod potem=Garda
+kam t=0 p=0,1.05,-3.6 c=0,1.25,.4 fov=47 ost=sedzia drganie=.6 przeslona=2.8
+kam t=2.8 p=0,1.15,-2.9 c=0,1.25,.4 fov=47 ost=sedzia

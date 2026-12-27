@@ -1,0 +1,15 @@
+# 9. Brax wychodzi z Champion Areny, po bokach fani
+czas 3.4
+przed 2.4
+wstaw miasto
+bezruchu 1
+gracz plan=600,722 y=1.4
+srodek plan 600 731 yaw=180
+slonce wzgl=205 wys=9
+aktor B brax p=0,0,-1.5 yaw=0 klip=ChodTwardy
+B idz t=-2.3 p=0,0,14 v=1.45 klip=ChodTwardy stan=0
+tlum typ=kibice n=46 x=-4.6..-1.7 z=0..13 na=0,0,5 odstep=.72 ziarno=3
+tlum typ=kibice n=46 x=1.7..4.6 z=0..13 na=0,0,5 odstep=.72 ziarno=8
+swiatlo przyp=B p=-1.6,2.6,3.0 c=0,1.5,0 e=.8 d=3.2 kat=50 zasieg=8 kolor=ffe2bd
+kam t=0 p=.5,.75,6.4 na=B c=0,-.35,0 fov=50 ost=B drganie=1 przeslona=3
+kam t=3.4 p=-.4,.95,9.6 na=B c=0,-.25,0 fov=44 ost=B
