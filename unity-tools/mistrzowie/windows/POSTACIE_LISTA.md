@@ -27,7 +27,7 @@ Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dop
 | 1 | Patryk (właściciel, sam dał swoje zdjęcia) | `Patryk_oryginal_13-11.zip`, `Patryk.zip` | W ROBOCIE | pierwszy czat od postaci | |
 | 2 | Kamil | `kamil2.zip` | DO AKCEPTACJI | Claude, czat „Kamil”, 26.12.2026, 14:56 (poprawiona wersja) | |
 | 3 | Gitara | `gitara.zip` | WOLNE | | |
-| 4 | Monika | `Monika.zip`, `Monika_oryginal_20261114.zip` | DO AKCEPTACJI | Claude, czat „Monika”, 26.12.2026, 17:25 | gałąź `postac-monika`, paczka `monika`: model ze szkieletem Mixamo 65, kośćmi włosów, mimiką i mową (67 kształtów), zębami i językiem; w Unity jeszcze nie sprawdzana |
+| 4 | Monika | `Monika.zip`, `Monika_oryginal_20261114.zip` | DO AKCEPTACJI | Claude, czat „Monika”, 27.12.2026, 05:57 (poprawiona wersja) | gałąź `postac-monika`, paczka `monika`: model ze szkieletem Mixamo 65, kośćmi włosów, mimiką i mową (67 kształtów), zębami i językiem; w Unity jeszcze nie sprawdzana |
 | 5 | Aneta | `Aneta_globalna_Unity.zip` (oryginał zostaje) | DO AKCEPTACJI. Nowa wersja: twarz zaakceptowana 26.12, włosy i cała postać w stroju recepcji pokazane właścicielowi. Wersji z 26.12, 16:32 nie wkładać do gry | Claude, czat „Kamil”, 27.12.2026, 05:40 | |
 | 6 | Kiler | `kiler.zip`; nowe zdjęcia dał właściciel 26.12, 14:29 | DO AKCEPTACJI | Claude, czat „Michał”, 26.12.2026, 16:01 | |
 | 8 | Michał | podaje właściciel | GOTOWE, wygląd zaakceptowany na podglądzie (Unity niesprawdzone) | Claude, czat „Michał”, 26.12.2026, 14:27 | gałąź `postac-michal`, paczka `michal` (dwa stroje: codzienny i sportowy) |
