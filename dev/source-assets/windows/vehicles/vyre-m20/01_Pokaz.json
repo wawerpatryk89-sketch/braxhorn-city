@@ -473,7 +473,7 @@
       "name": "Body_Roof",
       "parent": null,
       "type": "MESH",
-      "triangles": 31096
+      "triangles": 50714
     },
     {
       "name": "Bonnet",
@@ -713,25 +713,25 @@
       "name": "Glass_L",
       "parent": "Pivot_Door_L",
       "type": "MESH",
-      "triangles": 3000
+      "triangles": 3480
     },
     {
       "name": "Glass_R",
       "parent": "Pivot_Door_R",
       "type": "MESH",
-      "triangles": 3000
+      "triangles": 3480
     },
     {
       "name": "Glass_RearN34",
       "parent": null,
       "type": "MESH",
-      "triangles": 6240
+      "triangles": 9760
     },
     {
       "name": "Glass_Side",
       "parent": null,
       "type": "MESH",
-      "triangles": 2480
+      "triangles": 3440
     },
     {
       "name": "Glovebox",
@@ -995,13 +995,13 @@
       "name": "N34_Headliner",
       "parent": null,
       "type": "MESH",
-      "triangles": 16904
+      "triangles": 14596
     },
     {
       "name": "N34_Seals",
       "parent": null,
       "type": "MESH",
-      "triangles": 42632
+      "triangles": 43436
     },
     {
       "name": "Needle_Fuel",

@@ -1,8 +1,15 @@
-# VYRE M20 R1 · wersja do oceny
+# VYRE M20 R2 · wersja do oceny
 
-Czerwone dwumiejscowe coupé dla BRAXHORN CITY na PC. Właściciel ocenia auta po kolei. G30 R3 i N34 R2 zostały zaakceptowane. M20 R1 czeka na decyzję. Kolejny model z listy to srebrne coupé przełomu lat osiemdziesiątych i dziewięćdziesiątych. Rozpocznij je po akceptacji M20.
+Czerwone dwumiejscowe coupé dla BRAXHORN CITY na PC. Właściciel ocenia auta po kolei. G30 R3 i N34 R2 zostały zaakceptowane. M20 R2 czeka na decyzję. Kolejny model z listy to srebrne coupé przełomu lat osiemdziesiątych i dziewięćdziesiątych. Rozpocznij je po akceptacji M20.
 
-[Przód i tył](VYRE_M20_R1.jpg) · [Film 19 s](VYRE_M20_R1_Film.mp4) · [22 ujęcia PDF](VYRE_M20_R1_Podglad.pdf) · [Instrukcja sterowania](START.txt)
+[Dach z bliska](VYRE_M20_R2_Dach.jpg) · [Przód i tył](VYRE_M20_R2.jpg) · [Film 19 s](VYRE_M20_R2_Film.mp4) · [27 ujęć PDF](VYRE_M20_R2_Podglad.pdf) · [Instrukcja sterowania](START.txt)
+
+## Korekta dachu do oceny
+
+Poprzednia tylna szyba zawijała się w stronę skrzydła przy obu słupkach. R2 ma nowy profil dachu, słupki, szybę tylną, dopasowane szyby boczne i czołową, uszczelki, podsufitkę oraz połączenie z poszyciem przy komorze silnika. Po obu stronach dachu został zachowany spadek w stronę tylnego panelu. Maksymalne odchylenie środka dolnej krawędzi tylnej szyby od jej narożników wzdłuż osi auta wynosi 7,96 mm.
+
+Pierwsze sześć stron PDF pokazuje kabinę z zewnątrz. Sprawdź profil i przejścia słupków na ujęciach w osi i pod kątem. Skrypt [check_roof.py](check_roof.py) sprawdza geometrię i wybrane kolizje na kopii sceny. Uruchomienie opisano w [TESTY.md](../TESTY.md). Wewnętrzne nazwy części szyb i uszczelek nadal zawierają N34 ze względu na zgodność z hierarchią. W scenach jest geometria M20 R2.
+
 
 ## Kontynuacja dla Claude Code
 
@@ -17,7 +24,7 @@ Jeśli Blender nie znajduje się w PATH, podaj jego pełną ścieżkę zamiast o
 - [02_Sterowanie.blend](02_Sterowanie.json) jest edytowalną sceną bazową. Link prowadzi do opisu jej obiektów, hierarchii i zakresów sterowania w JSON. W Blenderze zaznacz `VYRE  |  STEROWANIE` i otwórz właściwości niestandardowe. Zaakceptowany styl kabiny to płaska deska, mechaniczne zegary i analogowa skala radia.
 - [01_Pokaz.blend](01_Pokaz.json) zawiera 14 ujęć, 456 klatek przy 24 kl./s oraz dwie spakowane ścieżki. Spacja uruchamia pokaz. Klatka 37 pokazuje przedni schowek, 100 wydech, 111 silnik, 135 zegary, 227 deskę, 249 radio, 280 głośnik, 339 drzwi, 400 tylny bagażnik.
 - [Próbka silnika](R4_start.wav) jest źródłowym efektem rozruchu. W scenie do edycji zastosowano cztery pętle silnika, w pokazie osobny miks. Pięć lokalnych stacji radia to próbki. Głośnik reaguje w filmie na przygotowaną ścieżkę audio.
-- `shell_wip.py` odtwarza tylko historyczny etap nadwozia. Obie sceny R1 zawierają nowszą geometrię. Nie uruchamiaj tego skryptu na gotowym M20.
+- `shell_wip.py` odtwarza tylko historyczny etap nadwozia. Obie sceny R2 zawierają nowszą geometrię. Nie uruchamiaj tego skryptu na gotowym M20.
 
 [Testy i instrukcja ponownego sprawdzenia](../TESTY.md) · [Skrypt Blendera](check_m20.py)
 
@@ -39,4 +46,6 @@ Jednostki, osie, kolejność części i sumy kontrolne znajdują się w [manife�
 
 Blender 4.3.2 na Linuksie służył do weryfikacji. Film wykorzystuje szybki podgląd geometrii studyjnej z własnym cieniowaniem. Do wykonania w Unity 6 pozostają eksport na kopii, LOD, fizyka jazdy, kolizje, kod interakcji, dźwięk przestrzenny i testy na Windows. Zachowaj wygląd oraz układ wnętrza. Nie dołączaj M20 do wydania przed zatwierdzeniem.
 
-![VYRE M20 R1](VYRE_M20_R1.jpg)
+![Profil i szyby po korekcie](VYRE_M20_R2_Dach.jpg)
+
+![VYRE M20 R2](VYRE_M20_R2.jpg)

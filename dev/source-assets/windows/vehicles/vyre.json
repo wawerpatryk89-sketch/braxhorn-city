@@ -89,7 +89,7 @@
   },
   "work_in_progress": {
     "m20": {
-      "revision": "R1",
+      "revision": "R2",
       "directory": "vyre-m20",
       "approved": false,
       "integrated_into_unity": false,
@@ -97,37 +97,37 @@
       "scenes": [
         {
           "file": "01_Pokaz.blend",
-          "bytes": 13250696,
-          "sha256": "3aa6accd30c788f61f5283cd16657fb5ab38fe2679aeeccbb592c1f60f17669a",
+          "bytes": 13709929,
+          "sha256": "4f52df13523750b8ed3ce076cf9dc379077d74d9eba8c5565ccfccee72c7007a",
           "inventory": "01_Pokaz.json",
           "parts": [
             {
               "file": "01_Pokaz.blend.001",
-              "bytes": 6625348,
-              "sha256": "8fedfe655bdafccf042d41f2373d69b00fd5389b0a4d9cb2f4900763135937b5"
+              "bytes": 6854965,
+              "sha256": "a59c9f9cd1fba8513dc9e330f21254a172689208607fcf9eeecaa41e60420970"
             },
             {
               "file": "01_Pokaz.blend.002",
-              "bytes": 6625348,
-              "sha256": "f14bf205e2ebca722f825d04c9ceead3f94ef0004a4d4a4861b05ea9a58b7755"
+              "bytes": 6854964,
+              "sha256": "64af5885fc97df5d4acc3b9038a7a8825dc8b4e32d84ecdcb8bcc4e01375041e"
             }
           ]
         },
         {
           "file": "02_Sterowanie.blend",
-          "bytes": 20354513,
-          "sha256": "dbe06551285f78b72a638ed7f7d5691e739dbe2131e4bf8963c6ca039e80ef98",
+          "bytes": 20813284,
+          "sha256": "7552b464be7af5c9c4de976eba57d79c934fec12341e924b6316250617c8cd1b",
           "inventory": "02_Sterowanie.json",
           "parts": [
             {
               "file": "02_Sterowanie.blend.001",
-              "bytes": 10177257,
-              "sha256": "f507e7072580bedee3885e20f183a8a78e06e9f7ba52923a9f6602d7dfe10854"
+              "bytes": 10406642,
+              "sha256": "2afee81e5f91c6f1557aed3de1acb318057a6dcdf18b32972c97d926b9b85e2b"
             },
             {
               "file": "02_Sterowanie.blend.002",
-              "bytes": 10177256,
-              "sha256": "0cf96197c34616e36ba2d126f4e9e0246807c385cc22e48ed7863f1fdef910b6"
+              "bytes": 10406642,
+              "sha256": "6064ce63d227830155a33248bc8c0ed02e89b6189303533d1bc53b5998c767a9"
             }
           ]
         }
