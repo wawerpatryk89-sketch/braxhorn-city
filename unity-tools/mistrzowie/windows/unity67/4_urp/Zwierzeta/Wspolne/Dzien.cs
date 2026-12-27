@@ -7,6 +7,15 @@ public abstract class Dzien
 {
     public struct Sc { public string n; public float waga, przerwa; public Func<IEnumerator> f; public Sc(string nazwa, float w, float p, Func<IEnumerator> co) { n = nazwa; waga = w; przerwa = p; f = co; } }
     protected readonly Zwierze z; protected readonly Charakter m; public readonly float odwazny, leniwy, ciekawski, wesoly, gadula; public string scena = "";
+    // ŻYWOŚĆ (właściciel 27.12.2026, 05:47–05:48: „hieny chodzą, ale nie biegają, nic nie robią”, „tygrysy śpią, w ogóle się nie bawią”, „wszyscy biegać, skakać”):
+    // gdy człowiek patrzy (kamera bliżej niż ok. 100–170 m), zwierzę wybiera sceny z ruchem trzy razy chętniej, leżenie i sen prawie wcale, przerwy między scenami są krótkie,
+    // a zaczęte leżenie kończy po kilku sekundach. Daleko od człowieka żyje po swojemu. Nocą gatunki dzienne dalej śpią.
+    static int wKl = -1; static Vector3 wKam; bool pasywna; float koniecPas;
+    static readonly string[] Ruch = { "zabaw", "berk", "gonit", "galop", "polowan", "sprint", "zapasy", "sparing", "proba sil", "walka", "klotni", "podchod", "czajka", "bryk", "szarz", "przepych", "wypedz", "przeciag", "tropien", "lot", "skok", "ryk", "trabien", "kapiel", "prysznic", "zabran", "wolani", "nawolyw", "tygrysa", "powitan", "ogier" };
+    static readonly string[] Bezruch = { "legowisk", "drzemk", "sen", "odpoczyn", "cien", "lezen", "przezuw", "wygrzew", "mycie", "wpatrz", "nasluch", "czuwan", "warta", "patrzy", "pod matka", "przy matce", "przy doroslym" };
+    static bool Ma(string n, string[] l) { foreach (var x in l) if (n.Contains(x)) return true; return false; }
+    /// <summary>0 = nikt nie patrzy, 1 = człowiek jest blisko</summary>
+    public float Zywo { get { if (Natura.Noc && (m == null || !m.g.nocny)) return 0f; if (wKl != Time.frameCount) { wKl = Time.frameCount; var k = Camera.main; wKam = k ? k.transform.position : new Vector3(0f, -1e6f, 0f); } return Mathf.Clamp01((170f - (wKam - z.transform.position).magnitude / Mathf.Max(.5f, z.Skala)) / 70f); } }
     readonly Stack<IEnumerator> stos = new Stack<IEnumerator>(); Func<bool> czeka; float odKroku, nast; readonly Dictionary<string, float> kiedy = new Dictionary<string, float>(); string ostatnia = "", przedostatnia = "";
     protected Dzien(Zwierze kto, Charakter mozg)
     {
@@ -21,11 +30,12 @@ public abstract class Dzien
     public void Krok()
     {
         if (gospodarz != null) { if (gospodarz.gosc != this || !gospodarz.z || !gospodarz.z.isActiveAndEnabled) { gospodarz = null; Przerwij(); } return; }      // zaproszony: prowadzi ten, kto zaprosil
+        if (stos.Count > 0 && pasywna && gosc == null && Time.time > koniecPas && Zywo > .5f) { Przerwij(); nast = Time.time + Random.Range(.2f, .6f); return; }      // człowiek patrzy: dość leżenia
         if (stos.Count == 0) { if (Time.time < nast) return; Wybierz(); if (stos.Count == 0) { nast = Time.time + 1f; return; } }
         for (int i = 0; i < 6; i++)
         {
             if (czeka != null) { if (!czeka() && Time.time - odKroku < 200f) return; czeka = null; }
-            var e = stos.Peek(); if (!e.MoveNext()) { if (stos.Count > 0 && stos.Peek() == e) stos.Pop(); if (stos.Count == 0) { przedostatnia = ostatnia; ostatnia = scena; scena = ""; if (z.postawa) z.postawa.Zeruj(); if (gosc != null) { var g = gosc; gosc = null; g.gospodarz = null; g.nast = Time.time + Random.Range(1f, 4f); g.scena = ""; if (g.z.postawa) g.z.postawa.Zeruj(); } nast = Time.time + Random.Range(.5f, 2.5f); return; } continue; }
+            var e = stos.Peek(); if (!e.MoveNext()) { if (stos.Count > 0 && stos.Peek() == e) stos.Pop(); if (stos.Count == 0) { przedostatnia = ostatnia; ostatnia = scena; scena = ""; if (z.postawa) z.postawa.Zeruj(); if (gosc != null) { var g = gosc; gosc = null; g.gospodarz = null; g.nast = Time.time + Random.Range(1f, 4f); g.scena = ""; if (g.z.postawa) g.z.postawa.Zeruj(); } nast = Time.time + Random.Range(.5f, 2.5f) * Mathf.Lerp(1f, .3f, Zywo); return; } continue; }
             var w = e.Current as IEnumerator; if (w != null) { stos.Push(w); continue; } czeka = e.Current as Func<bool>; odKroku = Time.time;
         }
     }
@@ -33,14 +43,16 @@ public abstract class Dzien
     public bool Wymus(string nazwa) { nazwa = nazwa.Replace('_', ' '); foreach (var s in Sceny(Natura.Godzina)) if (s.n.StartsWith(nazwa)) { Zacznij(s.n, s.f()); return true; } return false; }
     void Wybierz()
     {
-        float suma = 0f; var l = new List<Sc>(); foreach (var s in Sceny(Natura.Godzina)) { float w = s.waga, k; if (w <= 0f) continue; if (kiedy.TryGetValue(s.n, out k) && Time.time - k < s.przerwa) { if (Time.time - k < s.przerwa * .4f) continue; w *= .1f; } /* niedawna scena wraca rzadko, ale rzadkie sceny nie wygrywaja tylko dlatego, ze reszta odpoczywa */ if (s.n == ostatnia) w *= .15f; else if (s.n == przedostatnia) w *= .5f; var q = s; q.waga = w; l.Add(q); suma += w; }
-        if (l.Count == 0) return; float x = Random.value * suma; foreach (var s in l) { x -= s.waga; if (x > 0f) continue; scena = s.n; kiedy[s.n] = Time.time; stos.Push(s.f()); czeka = null; return; } var o = l[l.Count - 1]; scena = o.n; kiedy[o.n] = Time.time; stos.Push(o.f());
+        float suma = 0f, zw = Zywo; var l = new List<Sc>(); foreach (var s in Sceny(Natura.Godzina)) { float w = s.waga, k; if (w <= 0f) continue; bool ru = Ma(s.n, Ruch), be = !ru && Ma(s.n, Bezruch); float prz = s.przerwa * (ru ? Mathf.Lerp(1f, .28f, zw) : 1f); if (ru) w *= Mathf.Lerp(1f, 3.4f, zw); else if (be) w *= Mathf.Lerp(1f, .12f, zw); if (kiedy.TryGetValue(s.n, out k) && Time.time - k < prz) { if (Time.time - k < prz * .4f) continue; w *= .1f; } /* niedawna scena wraca rzadko, ale rzadkie sceny nie wygrywaja tylko dlatego, ze reszta odpoczywa */ if (s.n == ostatnia) w *= .15f; else if (s.n == przedostatnia) w *= .5f; var q = s; q.waga = w; l.Add(q); suma += w; }
+        if (l.Count == 0) return; float x = Random.value * suma; foreach (var s in l) { x -= s.waga; if (x > 0f) continue; Start_(s); return; } Start_(l[l.Count - 1]);
+    }
+    void Start_(Sc s) { scena = s.n; kiedy[s.n] = Time.time; pasywna = !Ma(s.n, Ruch) && Ma(s.n, Bezruch); koniecPas = Time.time + Random.Range(7f, 13f); stos.Push(s.f()); czeka = null;
     }
 
     // ---------------- drugi ze stada: zaproszenie, odpowiedz, wspolna scena ----------------
     protected Dzien gosc, gospodarz; public bool Zajety { get { return gosc != null || gospodarz != null; } }
     /// <summary>zaproszenie do wspolnej sceny; odmawia, kto spi, jest glodny, zajety albo nie ma humoru</summary>
-    protected bool Zapros(Dzien d, float chec) { if (d == null || d == this || d.Zajety || !d.z || !d.z.isActiveAndEnabled || !d.m.Zyje || !d.m.Wolny || Random.value > chec * (.35f + d.wesoly) * (d.scena.StartsWith("sen") ? .25f : 1f)) return false; d.Przerwij(); gosc = d; d.gospodarz = this; d.scena = scena + " (zaproszony)"; return true; }
+    protected bool Zapros(Dzien d, float chec) { if (d == null || d == this || d.Zajety || !d.z || !d.z.isActiveAndEnabled || !d.m.Zyje || !d.m.Wolny || Random.value > chec * Mathf.Lerp(1f, 2.2f, Zywo) * (.35f + d.wesoly) * (d.scena.StartsWith("sen") ? Mathf.Lerp(.25f, 1f, Zywo) : 1f)) return false; d.Przerwij(); gosc = d; d.gospodarz = this; d.scena = scena + " (zaproszony)"; return true; }
     protected Dzien Najblizszy(float r) { Dzien b = null; float bd = r * r; if (z.stado) foreach (var o in z.stado.Sztuki) if (o && o != z && o.mozg != null && o.mozg.dzien != null && o.isActiveAndEnabled) { float d = (o.transform.position - z.transform.position).sqrMagnitude; if (d < bd) { bd = d; b = o.mozg.dzien; } } return b; }
 
     public Zwierze Zw { get { return z; } } public Charakter Moz { get { return m; } } public void Patrz_(Vector3 p) { Patrz(p); } public void NiePatrz_() { NiePatrz(); } protected void Przejmij(Dzien d) { gosc = d; d.gospodarz = this; d.scena = scena + " (zaproszony)"; }

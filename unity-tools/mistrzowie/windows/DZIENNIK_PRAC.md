@@ -139,3 +139,9 @@ Najnowsze na górze. Wzór:
 - Grzędy z gry, bez czekania na wykonawcę: puchacz na wierzchołkach pni najbliższych drzew (`zwyspa gady`, do 4 na sztukę), bielik na najwyższych niestromych miejscach skał w promieniu 70 m; oba zaczynają grę na pierwszej grzędzie (`grzedaNaStart`). W grze: puchacze siedzą w rozwidleniach drzew, bieliki na skale.
 - Krew pod zdobyczą: `Windows/Wyspa/Krew.cs` + `WyspaKrew.shader` (plama rośnie 16 s, schnie i brunatnieje, znika z padliną po 150 s), wywołanie w `Charakter.Padnij`. W grze: czerwona plama przy łbie zabitej hieny, w wysokiej trawie słabo widoczna. Polowanie we dwa tygrysy przeszło całe.
 
+## 27.12.2026, 05:55 – Claude, konto 2
+- 05:45: właściciel został z zablokowanym padem w mojej kamerze po pokazie polowania („tu nic nie widzę, nic nie mogę”). Oddane od razu (`safari:koniec`); pokaz puszczony z pilota kończy teraz kamerę sam po 6 s.
+- 05:46–05:48 właściciel ogląda na żywo i ocenia: za spokojnie (życzenie 270). Wgrane o 05:50: `Dzien.Zywo` (gdy kamera bliżej niż ok. 100–170 m: sceny z ruchem 3,4× chętniej i z krótszą przerwą, leżenie i sen 0,12×, zaczęte leżenie przerywane po 7–13 s, krótsze przerwy między scenami, chętniej przyjmowane zaproszenia; nocą gatunki dzienne śpią dalej), `Stado.Biegiem` (hieny 0,8, małpy 0,65, zebry 0,6, żyrafy i tygrysy 0,4, słonie 0,08 marszów biegiem), sen po jedzeniu 16 s zamiast 90 przy człowieku, ary lecą 14–21 m nad ziemią, zmiana gatunku w kamerze także LB/RB i lewą gałką, sztuki X.
+- Po wgraniu sprawdzone tylko, że gra chodzi i tygrysy przy drodze biorą „zapasy”; ruchu przy graczu nie oglądałem, żeby nie zabierać właścicielowi kamery.
+- Małpa nie ma animacji wspinania i skoków po drzewach (tylko ziemia): zlecenie dla wykonawcy. Goryla Koro nie ma na żadnej gałęzi repozytorium (sprawdzone 05:54).
+

@@ -52,7 +52,10 @@ public sealed class Stado : MonoBehaviour
     // ---- wedrowka: prowadzi najstarsza sztuka, reszta idzie za nia sladem, mlode w srodku
     bool wedruje, doWody; float odWedr; Vector3 dokad, brzeg; bool maBrzeg, brakBrzegu; readonly List<Vector3> slad = new List<Vector3>(); Zwierze wodz; int strazNr; float strazDo;
     public bool Wedruje { get { return wedruje; } } public Vector3 Srodek { get { return srodek; } } public Zwierze Wodz { get { foreach (var q in kto) if (q && q.mozg_Zyje && (q.mozg == null || !q.mozg.mlode)) return q; return null; } } public bool PrzyWodzie { get; private set; }
-    void Rusz(Vector3 p, bool woda) { wodz = null; foreach (var z in kto) if (z && z.mozg_Zyje && (z.mozg == null || !z.mozg.mlode)) { wodz = z; break; } if (!wodz) return; dokad = p; doWody = woda; wedruje = true; PrzyWodzie = false; odWedr = Time.time; slad.Clear(); slad.Add(wodz.transform.position); wodz.Dom(p); }
+    /// <summary>ten marsz stado robi biegiem: klan hien truchtem, zebry galopem (właściciel 27.12, 05:47: „hieny chodzą, ale nie biegają”)</summary>
+    public bool Biegiem { get; private set; }
+    float SzansaBiegu() { var t = wzor ? wzor.GetComponent<Zwierze>() : null; float w = t is Hiena ? .8f : t is Zebra ? .6f : t is Malpa ? .65f : t is Zyrafa ? .4f : t is Tygrys ? .4f : t is Slon ? .08f : .3f; var k = Camera.main; return k && (k.transform.position - srodek).magnitude < 170f * skala ? w : w * .5f; }
+    void Rusz(Vector3 p, bool woda) { Biegiem = Random.value < SzansaBiegu() * (woda ? .5f : 1f); wodz = null; foreach (var z in kto) if (z && z.mozg_Zyje && (z.mozg == null || !z.mozg.mlode)) { wodz = z; break; } if (!wodz) return; dokad = p; doWody = woda; wedruje = true; PrzyWodzie = false; odWedr = Time.time; slad.Clear(); slad.Add(wodz.transform.position); wodz.Dom(p); }
     void Prowadz()
     {
         if (!wodz || !wodz.mozg_Zyje || Time.time - odWedr > 150f) { Dotarlo(); return; } var w = wodz.transform.position; if (Vector3.Distance(slad[slad.Count - 1], w) > .8f * skala) slad.Add(w); float suma0 = Vector3.Distance(w, slad[slad.Count - 1]), dl = 0f, bokiem = 0f; Zwierze przed = wodz;

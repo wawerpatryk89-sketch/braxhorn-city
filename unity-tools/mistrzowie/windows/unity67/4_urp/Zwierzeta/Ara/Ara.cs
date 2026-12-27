@@ -24,6 +24,7 @@ public class Ara : Zwierze
     {
         base.Awake(); if (!enabled) return; var p = Klipy("Skrzydla_petla");
         auSkrzydla = gameObject.AddComponent<AudioSource>(); auSkrzydla.clip = p != null && p.Length > 0 ? p[0] : null; auSkrzydla.loop = true; auSkrzydla.playOnAwake = false; auSkrzydla.spatialBlend = 1; auSkrzydla.minDistance = 1; auSkrzydla.maxDistance = 25; auSkrzydla.volume = 0;
+        wysokoscLotu = Mathf.Max(wysokoscLotu, Random.Range(14f, 21f));      // właściciel 27.12, 05:47: „te papugi latają tak nisko, nie widać”: lecą nad koronami, na tle nieba
         Graj("Stoi", Random.Range(1f, 4f), 0f); if (samodzielne) dzien = new AraDzien(this);
     }
     protected override void Graj(string s, float czas, float plynnie = .18f) { nr = 0; krokNr = 0; if (s != "Reaguje") naSwoich = false; base.Graj(s, czas, plynnie); }
