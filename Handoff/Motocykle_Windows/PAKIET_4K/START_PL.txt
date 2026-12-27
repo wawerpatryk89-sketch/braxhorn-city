@@ -1,0 +1,62 @@
+BRAXHORN CITY    /    07 MOTOCYKLI    /    UNITY 6 URP • WINDOWS
+Wersja do oceny w osobnym projekcie. Folder Assets zawiera źródła i generatory.
+Nie jest to uruchamialna gra ani gotowa fizyka motocykli.
+
+URUCHOMIENIE
+1. Otwórz nowy, pusty projekt Unity 6 z Universal Render Pipeline, przełączony
+   na Windows Standalone. Do jego Assets skopiuj zawartość folderu Assets.
+   Zachowaj katalogi Braxhorn, BraxhornC18 oraz BraxhornX1000R.
+   Jeśli projekt zawiera już te skrypty, użyj oddzielnej kopii testowej.
+2. Po imporcie i zakończeniu kompilacji wybierz w menu
+   BRAXHORN → Moto 4K → Utwórz i sprawdź 7 prefabów.
+   Generatory tworzą osobne katalogi z prefabami. Przy powtarzaniu
+   próby Unity zakłada kolejne katalogi. Do importu do gry wybierz jeden
+   zaakceptowany wariant, zachowując właściwe pliki .meta.
+   W razie błędu sprawdź pierwszy komunikat w oknie Console.
+3. Dla modeli VAREL R4, KORVEN C19, ARVEX T3 R2, VELTOR V2 R2 i RAXEN N9
+   otwórz wygenerowaną scenę Test i wybierz Play. Pokaz ma własną kamerę.
+   Dla C18 i X1000R V2 przeciągnij prefab na pustą scenę z oświetleniem,
+   kamerą i AudioListener. Po włączeniu Play wybierz PlayShow z menu komponentu
+   HeritageMotor. Wbudowany klip skrętu z archiwum jest osobnym pokazem.
+   Nie odtwarzaj go jednocześnie ze sterowaniem widelcem przez HeritageMotor.
+4. Metoda SetRide(on, rpm, gas, speedMs, steer, braking) przyjmuje stan silnika,
+   obroty, gaz 0–1, m/s, skręt −1 do 1 i hamowanie 0–1. Dla automatycznych
+   obrotów podaj 0. PlayShow uruchamia sekwencję demonstracyjną.
+   Wywołanie SetRide przełącza pojazd na dane kontrolera. Bez kontrolera
+   koła obracają się na stanowisku. Prędkość pokazu jest symulowana.
+
+MODELE
+VAREL R4           sportowy V4, czerwony, jeden wydech
+KORVEN C19         zielony chopper z koniakowym siodłem, dwa wydechy
+ARVEX T3 900       sportowy, niebieski, licznik i obudowa R2, trzy wydechy
+VELTOR V2 1100     biało-zielony, dwa wpuszczone reflektory R2, dwa wydechy
+RAXEN N9 950       sportowy naked, grafit i pomarańcz, dwa wydechy
+BRAXHORN C18       wiśniowy chopper, poprawione podnóżki, dwa wydechy
+BRAXHORN X1000R    ścigacz V2 z jedną soczewką na stronę, jeden wydech
+
+MATERIAŁY 4K
+Źródła są wspólne w Assets/Braxhorn/Moto4K/Surfaces. Osiem par map PNG
+4096 × 4096 obejmuje lakier, metal, tarcze, skórę, karbon, pikowanie, bieżnik
+i gumę. Każdy motocykl używa map pasujących do jego materiałów. Albedo jest
+barwione według lakieru. Kanał alfa plików _AS przechowuje gładkość. Mapy _N
+opisują normalne. Ustawienia importu Standalone to BC7 dla _AS, BC5 dla _N,
+mipmapy, filtrowanie trójliniowe i anizotropia 16. Maksimum dla tych map to 4096.
+Jeśli projekt ogranicza mipy, sprawdź Global Mipmap Limit i budżet streamingu.
+W katalogach poszczególnych motocykli są też pierwotne tekstury. Generator
+ustawia mapy 4K w prefabach. Podgląd samego FBX nie pokazuje gotowej wersji.
+UV powierzchni ze zdegenerowanym mapowaniem są tworzone na kopiach siatek.
+Nie powiększano atlasów LED, wyświetlaczy, oznaczeń i maski cząstek.
+Starsze instrukcje w Informacje dotyczą źródeł. Przy imporcie tego zestawu
+pierwszeństwo ma ten plik.
+
+KONTROLA PRZED INTEGRACJĄ
+Dla każdej maszyny sprawdź w Play Mode rozruch, bieg jałowy, przejścia pętli
+przy zwiększaniu gazu, odpuszczenie, wyłączenie, spaliny na zimno i po rozgrzaniu.
+Obejrzyj oba boki, opony, szwy i lakier z bliska. Sprawdź kontakt kół, kierunek
+obrotu, ograniczniki skrętu, światła przednie i stop, skalę 1 m i orientację +Z.
+Sprawdź zużycie pamięci, liczbę wywołań rysowania i płynność z siedmioma
+motocyklami. Starsze C18 i X1000R mają po 3 poziomy geometrii. Pozostałe
+pięć ma jeden poziom. Zbadaj dodatkowe LOD przed użyciem we flocie miejskiej.
+Ta paczka nie zawiera wyników uruchomienia Unity ani testu na Windows.
+Źródłowe dźwięki nowych silników są syntetyczne. Wideo z podglądu jest
+osobnym renderem modeli, nie zapisem z silnika gry.

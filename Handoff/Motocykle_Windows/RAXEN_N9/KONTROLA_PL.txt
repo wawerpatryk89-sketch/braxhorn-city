@@ -1,0 +1,15 @@
+Kontrola przed przekazaniem
+Ponowne otwarcie BLEND, FBX i GLB w Blenderze 4.3.2 zakończyło się poprawnie.
+Każdy format zawiera 31 siatek i 280 453 trójkąty po triangulacji.
+Zweryfikowano współrzędne wierzchołków i punkty kół, dłoni, stóp, kamery,
+siedzenia, dwóch reflektorów i wylotów. Zachowano 21 grup segmentów prędkości.
+Rozstaw osi w poziomie 1,444 m. Rozstaw lamp 0,128 m. Rozstaw wydechów 0,490 m.
+Sprawdzono wspólną siatkę DRL, HID i Iris dla obu reflektorów oraz stop w nadwoziu.
+Wspólny katalog FILMY zawiera niezależny render z audio. Scena Unity jest oddzielna.
+
+Pozostaje test działania w Unity 6 URP na Windows. W czystej scenie sprawdź
+import, prefab, odtwarzanie, dwie wiązki przy skręcie, rozruch, płynność pętli
+na zmianach obrotów, oba wyloty przy gazie i brak emisji po wyłączeniu silnika.
+Sprawdź kamerę kokpitu, segmenty prędkości, wskazówkę i rozjaśnienie stopu.
+Model ma jeden poziom geometrii. Przed włączeniem w ruch miasta sprawdź
+obciążenie GPU i przygotuj niższe poziomy detali.

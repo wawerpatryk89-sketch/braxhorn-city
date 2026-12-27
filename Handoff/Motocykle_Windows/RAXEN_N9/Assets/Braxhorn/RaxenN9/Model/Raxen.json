@@ -1,0 +1,294 @@
+{
+ "materials": [
+  {
+   "key": "Graphite",
+   "color": "505660",
+   "metal": 0.61,
+   "rough": 0.224,
+   "coat": 0.66,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Ember",
+   "color": "FF5908",
+   "metal": 0.23,
+   "rough": 0.25,
+   "coat": 0.65,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Twill",
+   "color": "232630",
+   "metal": 0.34,
+   "rough": 0.31,
+   "coat": 0.38,
+   "emission": 0,
+   "map": "Twill",
+   "alpha": 1
+  },
+  {
+   "key": "Ceramic",
+   "color": "0E1015",
+   "metal": 0.29,
+   "rough": 0.21,
+   "coat": 0.6,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Shadow",
+   "color": "08090C",
+   "metal": 0.05,
+   "rough": 0.72,
+   "coat": 0,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Gunmetal",
+   "color": "393E46",
+   "metal": 0.69,
+   "rough": 0.29,
+   "coat": 0.12,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Alloy",
+   "color": "888C92",
+   "metal": 0.84,
+   "rough": 0.26,
+   "coat": 0.1,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Bright",
+   "color": "C6C9CC",
+   "metal": 0.91,
+   "rough": 0.176,
+   "coat": 0.28,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Anodized",
+   "color": "C5843E",
+   "metal": 0.75,
+   "rough": 0.26,
+   "coat": 0.36,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Magnesium",
+   "color": "635854",
+   "metal": 0.63,
+   "rough": 0.32,
+   "coat": 0.33,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Ice",
+   "color": "F2F1EE",
+   "metal": 0.26,
+   "rough": 0.21,
+   "coat": 0.46,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Compound",
+   "color": "24252A",
+   "metal": 0.025,
+   "rough": 0.575,
+   "coat": 0,
+   "emission": 0,
+   "map": "Compound",
+   "alpha": 1
+  },
+  {
+   "key": "Alcantara",
+   "color": "22232A",
+   "metal": 0.025,
+   "rough": 0.61,
+   "coat": 0,
+   "emission": 0,
+   "map": "Seat",
+   "alpha": 1
+  },
+  {
+   "key": "Grips",
+   "color": "191B20",
+   "metal": 0.08,
+   "rough": 0.54,
+   "coat": 0,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "DRL",
+   "color": "ECF9FF",
+   "metal": 0.05,
+   "rough": 0.21,
+   "coat": 0.24,
+   "emission": 6.6,
+   "map": "",
+   "alpha": 1.0
+  },
+  {
+   "key": "Stop",
+   "color": "FF1015",
+   "metal": 0.1,
+   "rough": 0.19,
+   "coat": 0.23,
+   "emission": 3,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Signal",
+   "color": "FF800B",
+   "metal": 0.24,
+   "rough": 0.225,
+   "coat": 0.3,
+   "emission": 0.55,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "TFT",
+   "color": "87E8FF",
+   "metal": 0.03,
+   "rough": 0.22,
+   "coat": 0,
+   "emission": 1.55,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Disc",
+   "color": "A7A49F",
+   "metal": 0.83,
+   "rough": 0.355,
+   "coat": 0,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Forged",
+   "color": "242732",
+   "metal": 0.73,
+   "rough": 0.27,
+   "coat": 0.34,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Copper",
+   "color": "F85208",
+   "metal": 0.35,
+   "rough": 0.23,
+   "coat": 0.51,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Titanium",
+   "color": "938FA3",
+   "metal": 0.78,
+   "rough": 0.256,
+   "coat": 0.14,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "Dash",
+   "color": "05080B",
+   "metal": 0.018,
+   "rough": 0.56,
+   "coat": 0,
+   "emission": 0,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "SpeedDigits",
+   "color": "B5FBFF",
+   "metal": 0.018,
+   "rough": 0.28,
+   "coat": 0,
+   "emission": 1.52,
+   "map": "",
+   "alpha": 1
+  },
+  {
+   "key": "HID",
+   "color": "DAF4FF",
+   "metal": 0.028,
+   "rough": 0.092,
+   "coat": 0.7,
+   "emission": 12,
+   "map": "",
+   "alpha": 1.0
+  },
+  {
+   "key": "Iris",
+   "color": "4898C2",
+   "metal": 0.32,
+   "rough": 0.12,
+   "coat": 0.86,
+   "emission": 1.8,
+   "map": "",
+   "alpha": 1.0
+  },
+  {
+   "key": "Sapphire",
+   "color": "102641",
+   "metal": 0.56,
+   "rough": 0.1,
+   "coat": 1.0,
+   "emission": 0.0,
+   "map": "",
+   "alpha": 1.0
+  },
+  {
+   "key": "Optic",
+   "color": "243342",
+   "metal": 0.72,
+   "rough": 0.176,
+   "coat": 0.83,
+   "emission": 0.0,
+   "map": "",
+   "alpha": 1.0
+  },
+  {
+   "key": "Reflector",
+   "color": "B7C5D4",
+   "metal": 0.949,
+   "rough": 0.13,
+   "coat": 0.16,
+   "emission": 0.0,
+   "map": "",
+   "alpha": 1.0
+  }
+ ]
+}

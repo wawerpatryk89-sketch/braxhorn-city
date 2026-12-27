@@ -1,0 +1,22 @@
+BRAXHORN CITY    /    RAXEN N9    /    950
+Autorski sportowy naked w kolorach grafitowym i pomarańczowym. Model do oceny.
+Zastosowano podwozie, widelec, część napędu i instrumenty projektu VELTOR V2.
+RAXEN ma nowe nadwozie, zbiornik, maskę LED, zewnętrzną kratownicę,
+siedzenia, podwójny dolny wydech, własny dźwięk i zmienione rozmieszczenie kierownicy.
+
+Do wersji 4K w Unity użyj zestawu generowanego przez polecenie
+python przygotuj_4K.py z głównego katalogu przekazania.
+Podstawowe pliki poniżej są samodzielne i nie wymagają instalowania VELTOR-a.
+Blender/RAXEN_N9.blend to źródło z zapakowanymi materiałami bazowymi.
+Podglad/RAXEN_N9.glb służy do przeglądania modelu bez dodatków Unity.
+FBX w Assets jest modelem dla generatora. W scenie podglądu zewnętrznego
+prędkościomierz pokazuje 000. W FBX są wszystkie segmenty sterowane skryptem.
+Wersja 4K nakłada mapy podczas generowania prefabu w Unity, nie w pliku GLB.
+
+Po imporcie wybierz BRAXHORN → RAXEN N9 → 1  Utwórz prefab i scenę testową.
+Wygenerowany prefab ma komponent RaxenN9Motor. Otwórz Test_N9.unity i wybierz Play.
+Testy do wykonania w Unity 6 na Windows opisano w KONTROLA_PL.txt.
+Funkcja SetRide(on, rpm, gas, speedMs, steer, braking) przyjmuje prędkość w m/s,
+skręt od -1 do 1 oraz gaz i hamulec od 0 do 1. Wartość rpm=0 włącza
+obliczanie obrotów na podstawie położenia gazu. PlayShow odtwarza pokaz 18 s.
+Nie ma sterownika drogowego, kolizji drogowych ani kierowcy.

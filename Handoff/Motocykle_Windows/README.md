@@ -1,38 +1,35 @@
-# BRAXHORN CITY · Motocykle na Windows
+# BRAXHORN CITY · Siedem motocykli na Windows
 
-Do przekazania Claude Code. Materiały są oddzielone od aktywnego projektu Unity. Nie zmieniono scen, ustawień ani gałęzi gry.
+Oddzielne materiały do oceny dla Claude Code. Nie zmieniono aktywnej gry. Każdy wiersz oznacza inny motocykl. R2 i V2 przy nazwach wersji opisują poprawki.
 
-| Motocykl | Model i kod Unity 6 | Instrukcja |
-| --- | --- | --- |
-| VAREL R4 · sportowy V4 | [VarelR4](VAREL_R4/Assets/Braxhorn/VarelR4) | [VAREL](VAREL_R4/START_PL.txt) |
-| KORVEN C19 · chopper V-twin | [KorvenC19](KORVEN_C19/Assets/Braxhorn/KorvenC19) | [KORVEN](KORVEN_C19/START_PL.txt) |
-| ARVEX T3 900 · nowy kokpit R2 do akceptacji | [ArvexT3](ARVEX_T3/Assets/Braxhorn/ArvexT3) | [ARVEX R2](ARVEX_T3/START_PL.txt) |
-| VELTOR V2 1100 · reflektory R2 do oceny | [VeltorV2](VELTOR_V2/Assets/Braxhorn/VeltorV2) | [VELTOR](VELTOR_V2/START_PL.txt) |
+| Model | Rodzaj | Kadr 4K | Źródło Unity |
+|---|---|---|---|
+| RAXEN N9 950 | Sportowy naked, grafit i pomarańcz | [Kadr](KADRY_4K/RAXEN_N9_4K.jpg) | [RaxenN9](RAXEN_N9/Assets/Braxhorn/RaxenN9) |
+| BRAXHORN C18 | Wiśniowy chopper | [Kadr](KADRY_4K/BRAXHORN_C18_4K.jpg) | [BraxhornC18](BRAXHORN_C18/Assets/BraxhornC18) |
+| KORVEN C19 | Zielony chopper z siodłem w kolorze koniaku | [Kadr](KADRY_4K/KORVEN_C19_4K.jpg) | [KorvenC19](KORVEN_C19/Assets/Braxhorn/KorvenC19) |
+| VELTOR V2 1100 | Sportowy retro, wpuszczone reflektory R2 | [Kadr](KADRY_4K/VELTOR_V2_R2_4K.jpg) | [VeltorV2](VELTOR_V2/Assets/Braxhorn/VeltorV2) |
+| ARVEX T3 900 | Sportowy, kokpit R2 | [Kadr](KADRY_4K/ARVEX_T3_R2_4K.jpg) | [ArvexT3](ARVEX_T3/Assets/Braxhorn/ArvexT3) |
+| VAREL R4 | Czerwony ścigacz V4 | [Kadr](KADRY_4K/VAREL_R4_4K.jpg) | [VarelR4](VAREL_R4/Assets/Braxhorn/VarelR4) |
+| BRAXHORN X1000R | Ścigacz z przodem V2 | [Kadr](KADRY_4K/BRAXHORN_X1000R_V2_4K.jpg) | [BraxhornX1000R](BRAXHORN_X1000R/Assets/BraxhornX1000R) |
 
-**VELTOR V2 1100, reflektory R2.** [Przód](VELTOR_V2/Podglad/VELTOR_V2_lampy.jpg) · [Z boku](VELTOR_V2/Podglad/VELTOR_V2_profil.jpg) · [Zgaszone](VELTOR_V2/Podglad/VELTOR_V2_zgaszone.jpg). Oba okrągłe moduły osadzono w czarnym panelu. Po pobraniu nowej wersji wykonaj `python przygotuj.py VELTOR_V2` w świeżym katalogu z częściami. W projekcie testowym zastąp pliki VELTOR-a z zachowaniem istniejących identyfikatorów .meta i ponownie uruchom generator. Wcześniejszy prefab nie ma drugiego źródła światła. Film pokazuje rozruch i przód przez pierwsze 4,8 s. Test w Unity 6 na Windows pozostaje do wykonania.
+## Pobranie dla Claude
 
-**ARVEX T3 900, kokpit R2.** W folderze [Podglad](ARVEX_T3/Podglad) otwórz [licznik](ARVEX_T3/Podglad/ARVEX_T3_licznik.jpg) i [widok obudowy](ARVEX_T3/Podglad/ARVEX_T3_obudowa.jpg). Po pobraniu plików włącz ARVEX_T3.mp4 od 9,2 s. Zmieniono tylko kokpit. Zachowano poprawione brzmienie i niebieskie owiewki. W klasie ArvexT3Motor metoda SetGear przyjmuje bieg 0–6 oraz wartość −1 do automatycznej estymacji.
+Pracuj w krótkiej ścieżce poza grą. Wymagane są Git i Python 3.9 lub nowszy. Pobierz [Pobierz_Moto7.py](Pobierz_Moto7.py) i uruchom go w pustym katalogu poleceniem `python Pobierz_Moto7.py`. Na Linuksie można użyć `python3`. Skrypt pobiera wydzieloną gałąź, łączy części z `_parts`, sprawdza SHA-256, a następnie składa osobną kopię źródeł Unity z mapami 4K i obsługą dźwięków oraz wydechów. Skrypt nie zapisuje do działającej gry.
 
-## Pobranie w osobnym katalogu
-
-Wykonaj w pustym katalogu poza kopią gry. Należy pobrać również katalog `_parts`, który zawiera części dużych plików. Wystarczy Git i Python 3.9 lub nowszy.
+Równoważne polecenia ręczne
 
 ```bash
-git clone --filter=blob:none --single-branch --no-tags --depth=1 --sparse --branch codex/motocykle-windows-20261227 https://github.com/wawerpatryk89-sketch/braxhorn-city.git braxhorn-moto
-cd braxhorn-moto
+git clone --filter=blob:none --single-branch --no-tags --depth=1 --sparse --branch codex/motocykle-windows-20261227 https://github.com/wawerpatryk89-sketch/braxhorn-city.git moto7
+cd moto7
 git sparse-checkout set Handoff/Motocykle_Windows
 cd Handoff/Motocykle_Windows
-python przygotuj.py
+python Pobierz_Moto7.py
 ```
 
-Na Linuksie można użyć `python3 przygotuj.py`. Do odtworzenia jednego modelu dodaj nazwę katalogu jako argument, np. `python przygotuj.py KORVEN_C19`. Skrypt składa pliki binarne i sprawdza każdą sumę SHA-256. Zatrzymuje się przy błędzie lub gdy istniejący plik ma inną zawartość. Nie usuwa części.
+Wynik jest w `Handoff/Motocykle_Windows/MOTO7_Unity6_4K/Assets`. Użyj tylko tego folderu w osobnym projekcie Unity 6 URP na Windows. Otwórz [instrukcję](PAKIET_4K/START_PL.txt). W menu BRAXHORN wybierz **Moto 4K → Utwórz i sprawdź 7 prefabów**. Procedura tworzy kopie generatorów z wywołaniem Finish4K przed zapisem prefabów. Wspólne mapy są w PAKIET_4K. C18 i X1000R otrzymują w tej kopii również HeritageMotor, siedem plików dźwiękowych na model i oddzielne emitery spalin. Zewnętrzne filmy są w oddzielnym katalogu, poza Assets.
 
-## Praca z plikami
+## Weryfikacja
 
-1. Otwórz `START_PL.txt` i `KONTROLA_PL.txt` wybranego modelu. Pliki źródłowe są w `Blender`, a filmy z dźwiękiem i obrazy w `Podglad`.
-2. Do osobnego projektu testowego Unity 6 dla Windows w potoku URP albo Built-in przenieś tylko katalog `Assets/Braxhorn/<nazwa>` z wybranego modelu. Zachowaj dokładną ścieżkę, od niej zależy generator.
-3. Po kompilacji skryptów wybierz z menu BRAXHORN nazwę modelu i polecenie utworzenia prefabu i sceny testowej. Otwórz wygenerowaną scenę. W Play Mode sprawdź pracę kół, światła, reakcję na gaz i emisję spalin.
-4. Metoda `SetRide(on, rpm, gas, speedMs, steer, braking)` pobiera parametry z kontrolera pojazdu. Prędkość podawaj w m/s. Wartość gazu i hamulca to 0–1, skręt to −1 do 1.
-5. Pakiety obejmują oprawę pojazdu i generator demonstracji. Do jazdy po mieście trzeba podłączyć fizykę, kolizje, kierowcę i sterowanie. Nie przeprowadzono kompilacji w Unity 6 ani testu na Windows.
+Cztery starsze foldery zachowano bez zmian. Pliki BLEND, GLB, FBX i archiwalne materiały podglądowe mają podstawowe tekstury. Wygląd 4K jest przypisywany w Unity podczas tworzenia prefabów. Zawartość źródłowych folderów C18 i X1000R pochodzi z paczki dwumodelowej. Ich archiwalne obroty kamery są nieme. Wariant X1000R V1 nie należy do tego zestawu.
 
-Pełne archiwa każdego motocykla mają własne listy sum kontrolnych. Nie scalaj całej gałęzi przekazania z główną gałęzią gry.
+Kod i dane są przekazane do testów. Żaden film nie jest zapisem jazdy po mieście. Przed integracją przeprowadź import, Play Mode i próbę na Windows. Podłączenie kontrolera, postaci, kolizji i fizyki jazdy pozostaje po stronie gry. Nie scalaj tej gałęzi z gałęziami miasta.
