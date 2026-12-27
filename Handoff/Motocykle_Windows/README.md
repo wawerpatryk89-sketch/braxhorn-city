@@ -6,6 +6,10 @@ Do przekazania Claude Code. Materiały są oddzielone od aktywnego projektu Unit
 | --- | --- | --- |
 | VAREL R4 · sportowy V4 | [VarelR4](VAREL_R4/Assets/Braxhorn/VarelR4) | [VAREL](VAREL_R4/START_PL.txt) |
 | KORVEN C19 · chopper V-twin | [KorvenC19](KORVEN_C19/Assets/Braxhorn/KorvenC19) | [KORVEN](KORVEN_C19/START_PL.txt) |
+| ARVEX T3 900 · nowy kokpit R2 do akceptacji | [ArvexT3](ARVEX_T3/Assets/Braxhorn/ArvexT3) | [ARVEX R2](ARVEX_T3/START_PL.txt) |
+| VELTOR V2 1100 · wstępnie przyjęty | [VeltorV2](VELTOR_V2/Assets/Braxhorn/VeltorV2) | [VELTOR](VELTOR_V2/START_PL.txt) |
+
+**Najnowsza poprawka dotyczy niebieskiego ARVEX-a T3.** W folderze [Podglad](ARVEX_T3/Podglad) otwórz [licznik](ARVEX_T3/Podglad/ARVEX_T3_licznik.jpg) i [widok obudowy](ARVEX_T3/Podglad/ARVEX_T3_obudowa.jpg). Po pobraniu plików włącz ARVEX_T3.mp4 od 9,2 s. Zmieniono tylko kokpit. Zachowano poprawione brzmienie i niebieskie owiewki. W klasie ArvexT3Motor metoda SetGear przyjmuje bieg 0–6 oraz wartość −1 do automatycznej estymacji.
 
 ## Pobranie w osobnym katalogu
 

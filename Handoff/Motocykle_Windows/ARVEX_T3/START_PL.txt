@@ -1,0 +1,58 @@
+BRAXHORN CITY   /   ARVEX T3 900   /   KOKPIT R2
+Windows • Unity 6 • Blender 4.3
+
+OD CZEGO ZACZĄĆ
+Podglad/ARVEX_T3_licznik.jpg pokazuje nowy zegar, a ARVEX_T3_obudowa.jpg
+profil osłony. Włącz Podglad/ARVEX_T3.mp4 i przejdź do 9,2 s.
+Zbliżenie kokpitu w przedziale 9,2–12,12 s wykonano z nowego modelu R2.
+Pozostałe ujęcia i zdjęcia zewnętrzne pochodzą z wcześniejszej prezentacji.
+Dźwięk jest zgodny z zaakceptowaną wersją po korekcie rozruchu.
+Panel R2 oczekuje na ocenę właściciela.
+
+W Blender/ARVEX_T3.blend otwiera się widok kierowcy przy symulowanych
+92 km/h, na 3. biegu. Dołączono wektorowy wzór tarczy ArvexPanel.svg.
+GLB otwiera się na postoju. FBX jest źródłem dla generatora Unity.
+W samym FBX widać wszystkie warianty cyfr. Generator steruje ich widocznością.
+Do sprawdzenia wyglądu poza Unity służy BLEND albo GLB.
+
+KOKPIT
+Wskazówka ma osobną oś. Prędkość z SetRide nie ma zer wiodących.
+SetGear(0) ustawia luz. SetGear(1) do SetGear(6) wybiera bieg, a SetGear(-1)
+włącza szacowanie z prędkości. W pokazie biegi zawsze są szacowane.
+Pasek 13 kontrolek rośnie wraz z obrotami. Napisy SPORT, ABS i TC 2
+są grafiką tarczy. Fizykę tych systemów obsługuje gra.
+Dane demonstracyjne nie są pomiarem osiągów motocykla.
+
+PRÓBA W UNITY 6
+1. W projekcie testowym URP albo Built-in skopiuj katalog
+   Assets/Braxhorn/ArvexT3 pod tę samą ścieżkę. Zachowaj podkatalog Editor.
+2. Po imporcie wybierz BRAXHORN → ARVEX T3 → 1  Utwórz prefab i scenę testową.
+3. W nowym katalogu Studio_T3 otwórz Test_T3.unity i włącz Play.
+   Kolejne uruchomienia generatora tworzą osobne katalogi.
+4. Uruchom pokaz albo użyj przycisku Rozruch. Zmień gaz, prędkość kół
+   i skręt. Włącz widok kokpitu. Przytrzymaj hamulec i obejrzyj tylne światło.
+   Przycisk Wyłącz zatrzymuje pokaz. Głośność zależy od położenia kamery.
+
+PODŁĄCZENIE DO STEROWNIKA GRY
+Prefab ArvexT3.prefab powstaje po uruchomieniu generatora. Scena i kamera
+służą wyłącznie do pokazu. Skrypt Braxhorn.Arvex.ArvexT3Motor na prefabie
+przyjmuje raz na klatkę wywołanie SetRide(on, rpm, gas, speedMs, steer, braking).
+• on włącza lub wyłącza silnik.
+• rpm oznacza obr./min. Wartość 0 pozwala policzyć obroty na podstawie gazu.
+• gas i braking przyjmują wartości od 0 do 1.
+• speedMs podaje prędkość w m/s. Prędkościomierz przelicza ją na km/h.
+• steer przyjmuje od −1 do 1, czyli od −25° do 25°.
+• Parametr vapourIntensity steruje gęstością dymu. Wartość 0 wyłącza emisję wizualną.
+• PlayShow() odtwarza sekwencję z pełnym dźwiękiem. SetRide przerywa pokaz.
+
+Oś +Z wskazuje przód, +Y górę, +X prawą stronę kierowcy. Jednostką jest metr.
+Punkty SeatIK, Grip_L, Grip_R, Foot_L i Foot_R służą do ustawienia kierowcy.
+CockpitView wyznacza miejsce kamery. Outlet, OutletMid i OutletHigh wyznaczają
+trzy osobne wyloty. Audio zawiera Start, Idle, Low, Mid, High, Release i Showcase.
+
+ZAKRES
+Paczka zawiera model o wysokiej szczegółowości, dźwięki i skrypty efektów.
+W pokazie motocykl pozostaje w miejscu. Jazda po mapie, fizyka prowadzenia,
+kolizje drogowe, postać i animacja wsiadania wymagają podłączenia do gry.
+Wersja bez niższych poziomów LOD. Generator nie obsługuje HDRP.
+Nie uruchamiano kompilacji Unity ani testu na Windows.

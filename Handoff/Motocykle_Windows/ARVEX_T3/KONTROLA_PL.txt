@@ -1,0 +1,21 @@
+ARVEX T3 900  /  KOKPIT R2  /  KONTROLA
+
+Otworzono ponownie BLEND z dołączoną teksturą tarczy i sześcioma mapami
+materiałów oraz światłem studyjnym. Na widoku kamery sprawdzono 92 km/h
+oraz 3. bieg. Usunięto poprzedni moduł obudowy, wsporniki i stare segmenty.
+Po ponownym imporcie FBX i GLB w Blenderze 4.3.2 potwierdzono 56 siatek,
+372 924 trójkąty oraz 34 użyte materiały. Gabaryty wynoszą około 2,069 m
+długości, 0,947 m szerokości z lusterkami i 1,161 m wysokości.
+Sprawdzono oś wskazówki i 50 elementów sterowanych przez panel, w tym
+30 cyfr prędkości, 7 pozycji biegu i 13 świateł obrotów.
+Sprawdzono trzy wyloty, osie kół, uchwyty i punkty podparcia kierowcy.
+Rozstaw osi to 1,444 m. Współrzędne i obecne mapy UV mają wartości skończone.
+
+Film ma 425 klatek i 17 sekund dźwięku. Wymieniono klatki 230–302 włącznie,
+licząc od zera. Porównano sumy SHA-256 pakietów audio w filmie sprzed
+zmiany i po niej. Obie wynoszą
+81f70e3b770d4ef623b0f6bcac0b2a9900ec6f71132e99572ad65b87162f4c3d
+
+Do sprawdzenia w Unity 6 pozostają kompilacja, import w docelowym potoku,
+podłączenie do pojazdu, animacja na żywo oraz test na Windows.
+Film pokazuje demonstrację poza silnikiem gry.

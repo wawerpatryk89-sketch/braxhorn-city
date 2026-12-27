@@ -1,0 +1,17 @@
+VELTOR V2 1100  /  KONTROLA
+
+Otworzono BLEND z dołączonymi teksturami. W Blenderze 4.3.2 ponownie
+zaimportowano FBX i GLB. Każdy zawiera 27 siatek, 350 441 trójkątów
+i 25 materiałów. Gabaryty wynoszą około 2,077 m długości, 0,921 m szerokości
+z lusterkami oraz 1,187 m wysokości. Rozstaw osi wynosi 1,444 m.
+Sprawdzono 21 segmentów prędkościomierza, oś wskazówki, oba wydechy,
+koła i punkty kierowcy. Tekstury Unity są w podkatalogu Textures.
+Generator przypisuje je według Model/Veltor.json.
+BLEND oraz FBX odtworzono po restarcie środowiska z zachowanego GLB.
+
+Film ma 400 klatek i 16 s dźwięku. Porównano zdekodowane audio
+z Showcase.wav w czterech przedziałach. Korelacja w każdym przekroczyła 0,999.
+Sprawdzono klatki rozruchu, emisji z wydechów, liczników i hamowania.
+Wolne, niskie, średnie i wysokie obroty działają jako osobne próbki audio.
+Wartości w pokazie są symulowane. Nie uruchomiono gry ani edytora Unity.
+Wymagany test w docelowym projekcie na Windows.
