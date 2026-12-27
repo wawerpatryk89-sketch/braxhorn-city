@@ -36,7 +36,7 @@ def restore(directory, scene):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("models", nargs="*", help="g30 n34 m20 (default: approved models only)")
+    parser.add_argument("models", nargs="*", help="g30 n34 m20 n32 (default: approved models only)")
     parser.add_argument("--blender", help="Path to Blender 4.3.2 for optional scene verification")
     args = parser.parse_args()
     manifest = json.loads((ROOT / "vyre.json").read_text(encoding="utf-8"))

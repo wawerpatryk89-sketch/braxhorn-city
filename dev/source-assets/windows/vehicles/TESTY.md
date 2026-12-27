@@ -1,6 +1,6 @@
 # Kontrola źródeł VYRE na PC
 
-W Blenderze 4.3.2 na Linuksie odtworzono pliki z części. Dla każdej z sześciu scen skrypt sprawdził rozmiar i SHA-256, otworzył plik i porównał dane z odpowiednim JSON. Kontrola obejmuje typy i wartości sterowania w klatce 1, hierarchię siatek, ścieżki z osadzonym dźwiękiem, kamery oraz poprawność sterowników Blendera.
+W Blenderze 4.3.2 na Linuksie odtworzono pliki z części. Dla każdej z ośmiu scen skrypt sprawdził rozmiar i SHA-256, otworzył plik i porównał dane z odpowiednim JSON. Kontrola obejmuje typy i wartości sterowania w klatce 1, hierarchię siatek, ścieżki z osadzonym dźwiękiem, kamery oraz poprawność sterowników Blendera.
 
 | Scena | Wejścia | Ścieżki dźwiękowe | Sterowniki | Wynik |
 | --- | ---: | ---: | ---: | --- |
@@ -10,6 +10,8 @@ W Blenderze 4.3.2 na Linuksie odtworzono pliki z części. Dla każdej z sześci
 | N34 R2 sterowanie | 41 | 17 | 541 | Zgodne |
 | M20 R3 pokaz | 43 | 2 | 527 | Zgodne |
 | M20 R3 sterowanie | 43 | 17 | 546 | Zgodne |
+| N32 R1 pokaz | 41 | 2 | 524 | Zgodne |
+| N32 R1 sterowanie | 41 | 17 | 543 | Zgodne |
 
 ## Dodatkowe kontrole N34 R2
 
@@ -47,4 +49,33 @@ blender -b vyre-m20/03_Dach.blend -noaudio --python-exit-code 9 -P vyre-m20/chec
 blender -b vyre-m20/02_Sterowanie.blend -noaudio --python-exit-code 9 -P vyre-m20/check_roof.py
 blender -b vyre-m20/02_Sterowanie.blend -noaudio --python-exit-code 9 -P vyre-m20/check_m20.py
 blender -b vyre-m20/01_Pokaz.blend -noaudio --python-exit-code 9 -P vyre-m20/check_m20.py
+```
+
+## VYRE N32 R1
+
+Obie sceny N32 odtworzono z pięciu części. Po ponownym otwarciu porównano dane scen z inwentarzami JSON. Suma SHA-256 każdej sceny zgadza się z oryginałem. Przedstawione wyniki dotyczą Blendera 4.3.2 na Linuksie.
+
+| Próba | Wynik |
+| --- | --- |
+| Dach | Pięć elementów konstrukcji oraz dwie listwy przeszły kontrolę spójności siatki, jej krawędzi i samoprzecięć. Maksymalna różnica poszycia względem lustrzanego odbicia wyniosła 0,000119 mm. |
+| Profile i szyby | Na powierzchni poszycia sprawdzono siatkę 48 × 81 punktów, monotoniczność przekrojów po każdej stronie wierzchołka oraz kierunek ułożenia szyb. |
+| Ruch przy dachu | W 34 ustawieniach wykonano 2754 sprawdzenia par siatek. Nie wykryto przecięć w badanych parach. |
+| Krawędzie ruchome | W 17 ustawieniach maski, tylnej klapy, skrzydła i poszyć obu drzwi wykonano 442 sprawdzenia z wybranymi sąsiednimi elementami. Nie wykryto przecięć. |
+| Stanowisko | 543 sterowniki bez zgłoszonych błędów. Sprawdzono osobny wybór pięciu stacji, światła, dźwięki, wyłączenie przy braku paliwa i blokadę otwarcia przy zadanej prędkości 30 km/h. |
+| Pokaz | 456 klatek, 13 kamer, 24 klatki/s. W klatkach 105–127 rozstęp pionowych przemieszczeń silnika wyniósł 3,93 mm. Sprawdzono wskazówkę obrotomierza, ruch głośnika, klap i wycieraczek oraz pojawienie się pary. |
+| Dźwięk | Wszystkie 17 plików dźwiękowych stanowiska i 2 ścieżki pokazu są osadzone. Obie sceny odtworzyły dźwięk z katalogu testowego bez zewnętrznego folderu audio. |
+| Film N32 | Zdekodowano pełne 19 sekund, 456 klatek H.264 1280 × 720, 24 klatki/s i dźwięk AAC stereo 48 kHz. Indeks MP4 znajduje się przed danymi filmu. |
+
+To próby dyskretne dla par wymienionych w skryptach. Nie obejmują wszystkich położeń i kombinacji. W stałych połączeniach występują przecięcia, między innymi na styku nadkola z błotnikiem, przy osłonie lampy i na mocowaniu rozpórki. Wykonaj osobną geometrię kolizji przed testem w Unity.
+
+### Powtórzenie kontroli
+
+Z katalogu `dev/source-assets/windows/vehicles` uruchom poniższe polecenia. Skrypty kontrolne pracują na oryginalnej pozycji spoczynkowej i kończą pracę bez zapisu zmian do pliku.
+
+```sh
+python restore_vyre.py n32 --blender blender
+blender -b vyre-n32/02_Sterowanie.blend -noaudio --python-exit-code 9 -P vyre-n32/check_roof.py
+blender -b vyre-n32/02_Sterowanie.blend -noaudio --python-exit-code 9 -P vyre-n32/check_n32.py
+blender -b vyre-n32/02_Sterowanie.blend -noaudio --python-exit-code 9 -P vyre-n32/check_mechanisms.py
+blender -b vyre-n32/01_Pokaz.blend -noaudio --python-exit-code 9 -P vyre-n32/check_mechanisms.py
 ```
