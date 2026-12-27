@@ -514,6 +514,6 @@ public sealed class BraxInterfejs : MonoBehaviour
         if (sluchacz.enabled == inny) sluchacz.enabled = !inny;
     }
     // sama wyspa wchodzi od razu, bez starego obrazu tytułowego
-    void Scena(Scene s, LoadSceneMode m) { if (s.name == "Wyspa_Gra") BraxEkranStartowy.PokazanyNaStarcie = true; Sluchacz(); }
+    void Scena(Scene s, LoadSceneMode m) { if (s.name == "Wyspa_Gra" || s.name == "R1_Gra") BraxEkranStartowy.PokazanyNaStarcie = true; Sluchacz(); }
 }
 #endif

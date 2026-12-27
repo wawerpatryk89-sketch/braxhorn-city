@@ -30,23 +30,23 @@ CBUFFER_START(UnityPerMaterial)
 CBUFFER_END
 float4 _BraxGraczWyspa;  // gdzie stoi gracz, w = 1 gdy jest
 
-static float3 rP0; static float rSk;      // miejsce i skala tej sztuki
+static float rPrz = 0.; static float3 rP0; static float rSk;      // miejsce i skala tej sztuki
 void MMWierzcholek(inout MMWierz v, out float4 wl1, out float4 wl2)
 {
     float3 sr;
 #ifdef BRAX_POSREDNIO
-    uint i = _BraxWidac[(uint)(_BraxBaza + .5) + v.nr]; float4 a = _BraxSztuki[i * 2], b = _BraxSztuki[i * 2 + 1]; float s, c; sincos(b.x, s, c); float3x3 ob = float3x3(c, 0, s, 0, 1, 0, -s, 0, c);
+    uint wi = _BraxWidac[(uint)(_BraxBaza + .5) + v.nr], i = wi & 0x1FFFFFu; rPrz = (float)(wi >> 21); float4 a = _BraxSztuki[i * 2], b = _BraxSztuki[i * 2 + 1]; float s, c; sincos(b.x, s, c); float3x3 ob = float3x3(c, 0, s, 0, 1, 0, -s, 0, c);
     rP0 = a.xyz; rSk = a.w; sr = a.xyz + mul(ob, _Srodek.xyz) * a.w; v.pos = float4(a.xyz + mul(ob, v.pos.xyz) * a.w, 1.); v.normal = mul(ob, v.normal); v.tangent.xyz = mul(ob, v.tangent.xyz);
 #else
     float4x4 m = GetObjectToWorldMatrix(); rP0 = float3(m._m03, m._m13, m._m23); rSk = max(length(float3(m._m01, m._m11, m._m21)), 1e-3); sr = mul(m, float4(_Srodek.xyz, 1.)).xyz;
 #endif
-    wl1 = float4(rP0, rSk); wl2 = float4(sr, max(_Srodek.w * rSk, .1));
+    wl1 = float4(rP0, rSk + 64. * rPrz); wl2 = float4(sr, max(_Srodek.w * rSk, .1));
 }
 float3 MMRuch(float3 ws, MMWierz v)
 {
     float3 p0 = rP0, r = ws - p0; float sk = rSk, H = max(_Wiatr.w * sk, .15), h = saturate(r.y / H), t = _Time.y;
     float2 k = _BraxWiatr.zw; k = dot(k, k) > .01 ? normalize(k) : float2(.8, .6); float2 bok = float2(-k.y, k.x);
-    float w = max(_BraxPogoda.z, .42), faza = dot(p0.xz, float2(.37, .23)), pod = BraxSzum(p0.xz * .022 - k * (_BraxWiatrT.y + t * 3.5) * .022), sila = w * (.30 + 1.1 * pod);
+    float w = max(_BraxPogoda.z * 1.05, .17), faza = dot(p0.xz, float2(.37, .23)), pod = BraxSzum(p0.xz * .022 - k * (_BraxWiatrT.y + t * 3.5) * .022), sila = w * (.30 + 1.1 * pod);
     if (_Trawa > 1.5)
     {
         // baner między dwoma drążkami: góra i dół trzymają, środek wydyma się i faluje
@@ -66,6 +66,10 @@ float3 MMRuch(float3 ws, MMWierz v)
     float3 l = _Wiatr.z * (.30 + 1.6 * sila) * float3(sin(t * 4.7 + dot(ws, float3(2.9, 2.1, 1.6))), .8 * sin(t * 5.6 + dot(ws, float3(-1.7, 2.6, 2.3))), cos(t * 4.2 + dot(ws, float3(1.9, -2.2, 2.7))));
     ws.xz += o; ws.y -= dot(o, o) / H * .5; return ws + b + l * smoothstep(.02, .2, h);
 }
+float RSkala(float w) { return w - 64. * floor(w / 64.); }
+// przenikanie dwóch poziomów szczegółów: jeden traci piksele, drugi dokładnie te same dostaje; wzór zmienia się co klatkę, więc wygładzanie robi z niego płynne przejście
+#define MM_PO_CIECIU(d, cs) RPrzejscie(d.wl1.w, cs)
+void RPrzejscie(float w, float4 cs) { float f = floor(w / 64. + .001); [branch] if (f < .5) return; float n = InterleavedGradientNoise(cs.xy, (int)(frac(_Time.y * .9375) * 64.)); if (f > 255.5) { float t = (f - 256.) / 255.; clip(t - n - 1e-4); } else clip(n - f / 255.); }
 float RKrycie(float2 uv, float a)
 {
     // z daleka liście nie znikają: krycie rośnie z odległością, brzeg liścia zawsze ostry
@@ -89,7 +93,7 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
     if (_Trawa > .5 && _Trawa < 1.5) n = normalize(lerp(n, float3(0., 1., 0.), .72));
     s.n = n; s.gladkosc = _Trawa > .5 ? .08 : _AlphaClip > .5 ? .30 : .20; s.metal = 0.; s.zaciem = 1.; return;
 #endif
-    float h = saturate((d.ws.y - p0.y) / max(_Wiatr.w * d.wl1.w, .1)); s.zaciem = 1.;
+    float h = saturate((d.ws.y - p0.y) / max(_Wiatr.w * RSkala(d.wl1.w), .1)); s.zaciem = 1.;
     if (_Kula > .01)
     {
         // korona świeci jak bryła, a nie jak tysiąc osobnych kartek: normalna od środka korony, w głębi ciemniej

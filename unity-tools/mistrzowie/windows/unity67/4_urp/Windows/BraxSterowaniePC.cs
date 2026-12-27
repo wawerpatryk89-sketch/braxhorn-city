@@ -23,6 +23,7 @@ public sealed partial class BraxTouchControls
         if (BraxChampionsLototoKupon.Otwarty || BraxChampionsZdrapka.Otwarta) { kupon = Time.frameCount; return; }
         if (Time.frameCount - kupon < 2) return;
         bool esc = Input.GetKeyDown(KeyCode.Escape), start = BraxPad.Wcisnal(BraxPad.P.Start), wstecz = BraxPad.Wcisnal(BraxPad.P.B);
+        if (BraxSafariMM.Trwa) { Stoj(); return; }
         if (trybZdjec)
         {
             Kamera();
@@ -159,6 +160,7 @@ public sealed partial class BraxTouchControls
 
     void HudPC()
     {
+        if (BraxSafariMM.Trwa) { akcjaG = new Rect(-1000, -1000, 0, 0); return; }
         if (AkcjaWidoczna) AkcjaPC(); else akcjaG = new Rect(-1000, -1000, 0, 0);
         float y = ukSafe.y + m * .5f;
         if (BraxUstawienia.Licznik && LicznikTekst.Length > 0) { Pasek(LicznikTekst, y, 1f); y += s * .055f; }

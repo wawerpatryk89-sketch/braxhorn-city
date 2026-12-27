@@ -42,12 +42,12 @@ public sealed class Stado : MonoBehaviour
     void Update()
     {
         while (ucieczki.Count > 0 && ucieczki.Peek().kiedy <= Time.time) { var u = ucieczki.Dequeue(); if (u.z && u.z.isActiveAndEnabled) { if (u.z.mozg != null) u.z.mozg.Alarm(u.od); else u.z.Uciekaj(u.od); } }
-        spr -= Time.deltaTime; if (spr > 0f) return; spr = .5f; var ka = Camera.main; if (!ka) return; bool blisko = (ka.transform.position - srodek).sqrMagnitude < (aktywne ? zasieg + 30f : zasieg) * (aktywne ? zasieg + 30f : zasieg); if (blisko != aktywne) { aktywne = blisko; foreach (var z in kto) if (z) z.gameObject.SetActive(blisko); } if (!aktywne) return;
+        if (aktywne) Styk(); spr -= Time.deltaTime; if (spr > 0f) return; spr = .5f; var ka = Camera.main; if (!ka) return; bool blisko = (ka.transform.position - srodek).sqrMagnitude < (aktywne ? zasieg + 30f : zasieg) * (aktywne ? zasieg + 30f : zasieg); if (blisko != aktywne) { aktywne = blisko; foreach (var z in kto) if (z) z.gameObject.SetActive(blisko); } if (!aktywne) return;
         Obrona(); if (Zajete) { nast = Mathf.Max(nast, Time.time + 25f); return; } Rozsun();
-        if (Wedruje) Prowadz(); if (Time.time < nast) return; nast = Time.time + Random.Range(70f, 180f); if (kto.Count > 0 && kto[0] is Ara) { Vector3 dr; for (int i = 0; i < 12; i++) { var k = Random.insideUnitCircle * teren; if (!Grunt(transform.position + new Vector3(k.x, 0f, k.y), out dr)) continue; srodek = dr; foreach (var z in kto) if (z) { z.Dom(dr); ((Ara)z).Odlec(dr + new Vector3(Random.Range(-3f, 3f), 0f, Random.Range(-3f, 3f))); } break; } return; }
+        if (kto.Count > 0 && kto[0] && kto[0].mozg != null && kto[0].mozg.dzien != null) { srodek = transform.position; return; } if (Wedruje) Prowadz(); if (Time.time < nast) return; nast = Time.time + Random.Range(70f, 180f); if (kto.Count > 0 && kto[0] is Ara) { Vector3 dr; for (int i = 0; i < 12; i++) { var k = Random.insideUnitCircle * teren; if (!Grunt(transform.position + new Vector3(k.x, 0f, k.y), out dr)) continue; srodek = dr; foreach (var z in kto) if (z) { z.Dom(dr); ((Ara)z).Odlec(dr + new Vector3(Random.Range(-3f, 3f), 0f, Random.Range(-3f, 3f))); } break; } return; }
         // rano i pod wieczor cale stado idzie do wody, w poludnie i noca zostaje, poza tym przenosi sie na nowa trawe
         float h = Natura.Godzina; if (Natura.Noc && !(wzor.GetComponent<Zwierze>() is Tygrys) && !(wzor.GetComponent<Zwierze>() is Hiena)) return; bool pic = h > 6f && h < 10f || h > 16f && h < 20f; if (pic && !PrzyWodzie && Random.value < .7f && ZnajdzBrzeg()) { Rusz(brzeg, true); return; }
-        for (int i = 0; i < 14; i++) { var k = Random.insideUnitCircle * teren; if (!Grunt(transform.position + new Vector3(k.x, 0f, k.y), out var p) || (p - srodek).magnitude > 45f || (p - srodek).magnitude < 10f) continue; Rusz(p, false); break; }
+        bool doDrogi = DrogiWyspy.Sa && Random.value < .65f; for (int i = 0; i < 22; i++) { var k = Random.insideUnitCircle * teren; if (!Grunt(transform.position + new Vector3(k.x, 0f, k.y), out var p) || (p - srodek).magnitude > 45f || (p - srodek).magnitude < 10f) continue; float od = doDrogi ? DrogiWyspy.Od(p) : 20f; if (i < 18 && (od < rozrzut * .8f + 4f || od > 30f * skala)) continue; Rusz(p, false); break; }
     }
     // ---- wedrowka: prowadzi najstarsza sztuka, reszta idzie za nia sladem, mlode w srodku
     bool wedruje, doWody; float odWedr; Vector3 dokad, brzeg; bool maBrzeg, brakBrzegu; readonly List<Vector3> slad = new List<Vector3>(); Zwierze wodz; int strazNr; float strazDo;
@@ -72,6 +72,10 @@ public sealed class Stado : MonoBehaviour
     }
     /// <summary>gdzie stanac do picia: najblizej wody, w ktora strone patrzy sztuka</summary>
     public Vector3 Brzeg(Vector3 p) { Vector3 naj = brzeg + (p - brzeg) * .25f; for (int a = 0; a < 12; a++) { var k = Quaternion.Euler(0f, a * 30f, 0f) * Vector3.forward; for (float d = 1f; d < 9f; d += 1f) { Vector3 w; if (!Grunt(p + k * d * skala, out w)) { if (d > 1f && Grunt(p + k * (d - 1f) * skala, out var s)) { if ((s - p).sqrMagnitude < (naj - p).sqrMagnitude) naj = s; } break; } } } return naj; }
+    /// <summary>najblizszy brzeg dla sztuki, ktora chodzi sama; false, gdy w poblizu nie ma wody</summary>
+    public bool DoWody(Vector3 p, out Vector3 b) { b = p; if (!ZnajdzBrzeg()) return false; b = (p - brzeg).sqrMagnitude < 900f ? Brzeg(p) : brzeg; return true; }
+    /// <summary>przenosi cale stado w inne miejsce (pokaz, ustawianie wyspy)</summary>
+    public void Przenies(Vector3 p) { transform.position = srodek = p; wedruje = PrzyWodzie = maBrzeg = brakBrzegu = false; slad.Clear(); for (int i = 0; i < kto.Count; i++) { var z = kto[i]; if (!z) continue; Vector3 q = p; for (int k = 0; k < 30; k++) { var u = Random.insideUnitCircle * rozrzut * (.5f + k * .05f); if (Grunt(p + new Vector3(u.x, 0f, u.y), out q) && z.Wolno(q)) break; } z.transform.position = q; z.Dom(q); miejsce[i] = q - p; if (z.mozg != null && z.mozg.dzien != null) z.mozg.dzien.Przerwij(); } }
     /// <summary>jedna sztuka na zmiane stoi na czatach, reszta spokojnie je albo spi</summary>
     public bool Czuwa(Zwierze z) { if (kto.Count < 3) return false; if (Time.time > strazDo) { strazDo = Time.time + Random.Range(25f, 50f); for (int i = 0; i < kto.Count; i++) { strazNr = (strazNr + 1) % kto.Count; if (kto[strazNr] && kto[strazNr].mozg_Zyje && !(kto[strazNr].mozg != null && kto[strazNr].mozg.mlode)) break; } } return kto[strazNr] == z; }
     public int Ilu(float r, Vector3 p) { int n = 0; foreach (var z in kto) if (z && z.isActiveAndEnabled && z.mozg_Zyje && (z.transform.position - p).sqrMagnitude < r * r) n++; return n; }
@@ -91,7 +95,9 @@ public sealed class Stado : MonoBehaviour
     // gdy dwie stojace sztuki jednak sie stykaja, jedna odchodzi na wolne miejsce, normalnym krokiem
     float rozsunNast; void Rozsun()
     {
-        if (Time.time < rozsunNast || !Natura.Blisko(srodek, 140f)) return; rozsunNast = Time.time + 1.5f; for (int i = 0; i < kto.Count; i++) for (int k = i + 1; k < kto.Count; k++)
+        if (Time.time < rozsunNast) return; rozsunNast = Time.time + 1.5f;
+        foreach (var b in kto) if (b && b.mozg_Zyje && b.mozg != null && b.Stan != "Chodzi" && b.Stan != "Biegnie" && b.Uwiezlo) { for (int q = 0; q < 14; q++) { var k = Random.insideUnitCircle.normalized * (b.Przod * 1.2f + Random.Range(1f, 4f) * skala); Vector3 w; if (!b.Grunt(b.transform.position + new Vector3(k.x, 0f, k.y), out w)) continue; b.RozkazIdz(w, false); b.Dom(w); break; } return; }
+ for (int i = 0; i < kto.Count; i++) for (int k = i + 1; k < kto.Count; k++)
         {
             Zwierze a = kto[i], b = kto[k]; if (!a || !b || !a.mozg_Zyje || !b.mozg_Zyje || b.mozg == null || b.Stan == "Chodzi" || b.Stan == "Biegnie" || (a.transform.position - b.transform.position).sqrMagnitude > 100f * skala || Zwierze.MiedzyCialami(a, b) > .05f) continue;
             var od = b.transform.position - a.transform.position; od.y = 0f; od = od.sqrMagnitude < .01f ? b.transform.right : od.normalized; for (int q = 0; q < 12; q++) { Vector3 w; if (!b.Grunt(b.transform.position + Quaternion.Euler(0f, Random.Range(-70f, 70f) * (1f + q * .1f), 0f) * od * (b.Przod + a.Przod + Random.Range(1f, 3f) * skala), out w)) continue; b.RozkazIdz(w, false); b.Dom(w); break; } return;
@@ -124,10 +130,10 @@ public sealed class Stado : MonoBehaviour
             case Straz.Straszy:
                 if (!przew || !przew.mozg_Zyje) { Pusc(); Straza(Straz.Spokoj); return; } float dp = Plasko(przew.transform.position, g);
                 if (stanelaOd < 0f) { przew.CelTeraz(g); if (przew.Stan != "Biegnie") przew.RozkazIdz(g, true, 1.6f); if (dp < przew.Przod + 4.2f * s || trwa > 6f || d > 1e8f) { stanelaOd = Time.time; przew.Rozkaz("Reaguje", 4.6f, .18f); } return; }
-                przew.ObrocDo(g, 30f); if (Time.time - stanelaOd < 3.6f) return; pozornaPo = Time.time + 14f; if (Natura.GraczPieszo && dp < 9f * s) { var q = przew; Odejdz(g, d); q.mozg.Naprawde(); przew = null; return; } Odejdz(g, d); return;
+                przew.ObrocDo(g, 30f); if (Time.time - stanelaOd < 3.6f) return; pozornaPo = Time.time + 6f; if (Natura.GraczPieszo && dp < 9f * s) { var q = przew; Odejdz(g, d); q.mozg.Naprawde(); przew = null; return; } Odejdz(g, d); return;
             case Straz.Odchodza:
                 bool wszyscy = true; foreach (var z in Zywe()) { if (!z.mozg.Komenda) continue; if (z == przew && !pogon) { wszyscy = false; if (trwa > 2.2f && !ZaBlisko(z, 6f * s)) { pogon = true; Rusz(z, d < 14f * s, 0f); } else if (z.KatDo(g) > 30f && z.Stan != "Chodzi") z.StanPrzodem(g); continue; } if (Plasko(z.transform.position, uciekaDo) > rozrzut * .9f + 5f * s && !(z.Skonczone && z.Stan == "Stoi" && trwa > 12f)) { wszyscy = false; if (z.Stan == "Stoi") Rusz(z, d < 24f * s, Random.Range(-1f, 1f)); } }
-                if (d < grozba * .75f && przew && przew.mozg_Zyje && Time.time > pozornaPo) { Strasz(g); return; } if (wszyscy || trwa > 26f) { srodek = uciekaDo; Pusc(); foreach (var z in Zywe()) z.Dom(z.transform.position); Straza(Straz.Spokoj); patrzPo = Time.time + 5f; przew = null; } return;
+                if (d < grozba * .75f && bl && Time.time > pozornaPo) { przew = bl; Strasz(g); return; } if (wszyscy || trwa > 26f) { srodek = uciekaDo; Pusc(); foreach (var z in Zywe()) z.Dom(z.transform.position); Straza(Straz.Spokoj); patrzPo = Time.time + 5f; przew = null; } return;
         }
     }
     bool ZaBlisko(Zwierze ja, float r) { foreach (var z in Zywe()) if (z != ja && Plasko(z.transform.position, ja.transform.position) < r && z.mozg.mlode) return true; return false; }
@@ -150,15 +156,30 @@ public sealed class Stado : MonoBehaviour
             if (z == przew) { if (z.Stan == "Stoi" || z.Skonczone) z.Rozkaz("Reaguje", 4.6f, .35f); } else if (z.Stan != "Rozglada_sie" || z.Skonczone) z.Rozkaz("Rozglada_sie", 8f, .5f);
         }
     }
+    // dokad odejsc: zawsze w strone przeciwna do czlowieka, nawet poza zwykly teren (przedtem cel bywal za jego plecami i slonie krazyly wokol niego)
+    Vector3 ZDala(Vector3 ja, Vector3 g, float ile)
+    {
+        var d = ja - g; d.y = 0f; d = d.sqrMagnitude < .04f ? Vector3.forward : d.normalized; Vector3 naj = ja; float oc = -1e9f; for (int i = 0; i < 26; i++) { float kat = Random.Range(-1f, 1f) * (12f + i * 3f); Vector3 q; if (!Grunt(ja + Quaternion.Euler(0f, kat, 0f) * d * ile * Random.Range(.65f, 1.1f), out q)) continue; float w = Plasko(q, g) - Mathf.Abs(kat) * .15f - Mathf.Max(0f, Plasko(q, transform.position) - teren * 2f) * .6f - Mathf.Abs(q.y - ja.y) * .4f; if (w > oc) { oc = w; naj = q; } } return naj;
+    }
     void Strasz(Vector3 g) { Straza(Straz.Straszy); stanelaOd = -1f; przew.mozg.Komenda = true; przew.GlosZ("Trabienie", 1f); przew.RozkazIdz(g, true, 1.6f); foreach (var z in Zywe()) if (z != przew) { z.mozg.Komenda = true; Rusz(z, true, Random.Range(-1f, 1f), g); } }
     void Odejdz(Vector3 g, float d)
     {
-        Straza(Straz.Odchodza); pogon = false; uciekaDo = Ucieczka(srodek, g, 48f * skala); foreach (var z in Zywe()) { z.mozg.Komenda = true; if (z != przew) Rusz(z, d < 24f * skala || z.mozg.mlode, Random.Range(-1f, 1f)); }
+        Straza(Straz.Odchodza); pogon = false; { var sr = Vector3.zero; int ile = 0; foreach (var z in Zywe()) { sr += z.transform.position; ile++; } uciekaDo = ZDala(ile > 0 ? sr / ile : srodek, g, 46f * skala); } foreach (var z in Zywe()) { z.mozg.Komenda = true; if (z != przew) Rusz(z, d < 24f * skala || z.mozg.mlode, Random.Range(-1f, 1f)); }
     }
     void Rusz(Zwierze z, bool biegiem, float bok, Vector3? od = null)
     {
-        var c = od.HasValue ? Ucieczka(z.transform.position, od.Value, 26f * skala) : uciekaDo; for (int i = 0; i < 12; i++) { var k = Random.insideUnitCircle * rozrzut * (.6f + i * .06f); Vector3 q; if (!Grunt(c + new Vector3(k.x, 0f, k.y), out q) || !z.Wolno(q)) continue; c = q; break; } z.RozkazIdz(c, biegiem, biegiem ? Random.Range(1.15f, 1.4f) : 1.3f);
+        var g = Natura.Gracz; var c = od.HasValue ? ZDala(z.transform.position, od.Value, 30f * skala) : uciekaDo; for (int i = 0; i < 12; i++) { var k = Random.insideUnitCircle * rozrzut * (.6f + i * .06f); Vector3 q; if (!Grunt(c + new Vector3(k.x, 0f, k.y), out q) || !z.Wolno(q)) continue; c = q; break; }
+        // tuz przy czlowieku najpierw odwraca sie w miejscu, dopiero potem rusza: inaczej zatacza kolo i wpada na niego
+        if (z.KatDo(c) > 70f && Plasko(z.transform.position, g) < 11f * skala) { z.StanPrzodem(c); return; } z.RozkazIdz(c, biegiem, biegiem ? Random.Range(1.15f, 1.4f) : 1.3f);
     }
+    // czlowiek przytulony do slonia: chwila cierpliwosci, potem cios; a gdy jakos znalazl sie w ciele, zostaje z niego wysuniety
+    float stykOd = -1f; void Styk()
+    {
+        if (kto.Count == 0 || !Natura.GraczPieszo) { stykOd = -1f; return; } var g = Natura.Gracz; Zwierze b = null; float naj = 1e9f; foreach (var z in Zywe()) { if (Mathf.Abs(z.transform.position.y - g.y) > 3f * skala || Plasko(z.transform.position, g) > z.Przod + z.Tyl + 3f) continue; float o = z.OdCzlowieka(g); if (o < naj) { naj = o; b = z; } }
+        if (!b) { stykOd = -1f; return; } if (naj < -.04f) { var k = g - b.transform.position; var f = b.transform.forward; k -= f * Mathf.Clamp(Vector3.Dot(k, f), -b.Tyl + b.Szer, b.Przod - b.Szer); k.y = 0f; Natura.Odepchnij((k.sqrMagnitude < .0004f ? b.transform.right : k.normalized) * Mathf.Min(-naj, 3.2f * Time.deltaTime)); }
+        if (!(b is Slon) || b.mozg.mlode || b.mozg.Poluje || naj > .9f * skala) { stykOd = -1f; return; } if (stykOd < 0f) stykOd = Time.time; if (Time.time - stykOd < 1.5f || Time.time < ciosPo) return; ciosPo = Time.time + 7f; stykOd = -1f; b.GlosZ("Trabienie", 1f); b.mozg.Naprawde();
+    }
+    float ciosPo;
 #if UNITY_EDITOR
     void OnDrawGizmosSelected() { Gizmos.color = new Color(1f, .7f, .2f, .6f); Gizmos.DrawWireSphere(transform.position, teren); Gizmos.color = Color.green; Gizmos.DrawWireSphere(transform.position, rozrzut); }
 #endif

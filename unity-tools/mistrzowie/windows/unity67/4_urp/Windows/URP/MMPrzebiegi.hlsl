@@ -1,5 +1,10 @@
 #ifndef MM_PRZEBIEGI_INCLUDED
 #define MM_PRZEBIEGI_INCLUDED
+#ifdef MM_PO_CIECIU
+#define MM_PRZEJSCIE(d, cs) MM_PO_CIECIU(d, cs)
+#else
+#define MM_PRZEJSCIE(d, cs)
+#endif
 // Przebiegi wspólne. Przed dołączeniem: MM_FORWARD, MM_CIEN, MM_GLEBIA, MM_NORMALNE albo MM_META.
 struct MMWyj
 {
@@ -84,7 +89,7 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 kolor : SV_Target0
 )
 {
     UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i);
-    MMDane d = MMZbierz(i, przod); MMPow p = MMPusta(d); MMPowierzchnia(d, p); clip(p.ciecie); LODFadeCrossFade(i.cs);
+    MMDane d = MMZbierz(i, przod); MMPow p = MMPusta(d); MMPowierzchnia(d, p); clip(p.ciecie); LODFadeCrossFade(i.cs); MM_PRZEJSCIE(d, i.cs);
     #ifndef MM_PRZEZROCZYSTE
     #define MM_PRZEZROCZYSTE false
     #endif
@@ -158,7 +163,7 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 n : SV_Target0
 #endif
 )
 {
-    UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); MMDane d = MMZbierz(i, przod); MMPow p = MMPusta(d); MMPowierzchnia(d, p); clip(p.ciecie); LODFadeCrossFade(i.cs);
+    UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); MMDane d = MMZbierz(i, przod); MMPow p = MMPusta(d); MMPowierzchnia(d, p); clip(p.ciecie); LODFadeCrossFade(i.cs); MM_PRZEJSCIE(d, i.cs);
     #ifndef MM_BEZ_POGODY
     MMPogoda(d, p);
     #endif
@@ -177,7 +182,7 @@ half4 MMFrag(MMWyj i, bool przod : SV_IsFrontFace) : SV_Target
     #ifdef MM_CIECIE
     MMDane d = MMZbierz(i, przod); clip(MMCiecie(d));
     #endif
-    LODFadeCrossFade(i.cs);
+    LODFadeCrossFade(i.cs); MM_PRZEJSCIE(d, i.cs);
     #if defined(MM_CIEN)
     return 0;
     #else

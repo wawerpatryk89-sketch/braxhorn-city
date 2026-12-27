@@ -91,3 +91,11 @@ Najnowsze na górze. Wzór:
 - **Napisane, jeszcze NIE wgrane i NIE widziane w Unity** (Shadow wyłączony): wejście zawodników jak w filmie (`BraxWejscieMM`, pilot `wejscie krov`), nagrywanie próby do mp4 (`BraxNagranieMM`, pilot `nagraj`), publiczność na trybunach (`BraxTrybunyMM`, `BraxTrybuny`, pilot `trybuny`), charaktery zwierząt, woda z trąby, rany od zwierząt i szpital (`BraxZdrowieMM`), próbny głos zapowiadającego.
 - Kolejność po włączeniu Shadowa: `wgraj` → `wgraj arena` → `nowezwierze ZolwOlbrzymi|ZolwMorski|Ara` → `prefaby` → `trybuny 12` → `migotanie napraw` → Play → `wejscie krov`.
 
+
+## 27.12.2026, 01:10 – Claude, konto 2
+- Zwierzęta: postawa na prawdziwym gruncie (`Postawa.cs`), długi charakter (`Dzien.cs`, `TygrysDzien.cs`, 20 scen tygrysa), spotkanie z człowiekiem bez ataku (`AtakujLudzi = false`), tygrys na masce jeepa (`SkokNaMaske.cs`), stada wzdłuż drogi (33), kamera safari (`BraxSafariMM.cs`, Y na padzie). Wgrane paczką 2196 bez błędów; w grze sprawdzone tylko to, że działa i że tygrysy wybierają sceny. Ruchu tygrysów nie obejrzałem.
+- Rośliny: płynne przejście LOD (compute + shader), wiatr słabszy, kolor dalekich kart dopasowany.
+- Miasto R1 (Stary Rynek, Bartodzieje): paczka z gałęzi `miasto-r1-budynki` pobrana i rozpakowana na Shadow (`paczki\miasto-r1`, 53 paczki). Napisany `BraxMiastoR1.cs` (pilot: `r1 tekstury|modele|scena|gra|graj`) i `BraxR1Podpis.cs`. **Nie wgrane i nie uruchomione w Unity.** Właściciel wstrzymał: najpierw wyspa.
+- Pomiar miasta 00:58–01:04: 15 kl/s w mżawce z pomiarem, 26 w słońcu; wyspa nie jest wtedy wczytana. Szczegóły w punkcie 254.
+- Reklama z obrazu startowego pod „Horns First” (16:9 nieruchoma, 9:16 montowana w rytm) oddana właścicielowi; plików nie ma w repozytorium.
+- Życzenia 238–256 dopisane. Zlecenia dla wykonawcy wyspy: `ZLECENIE_WYSPA_REALIZM.md`.

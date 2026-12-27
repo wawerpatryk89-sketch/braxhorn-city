@@ -276,3 +276,22 @@ Dopisane 25.12, 20:41–20:43:
 235. **Węże i żółwie wykonawcy w grze** (26.12, 22:22: „chciałbym zobaczyć, jak one reagują, jak syczą”): boa, zielony pyton, wąż koralowy, żółw olbrzymi, żółw morski.
 236. **Publiczność: włosy jak prawdziwe, z daleka nie może wyglądać sztucznie** (26.12, 22:44–22:45, zdjęcia dwóch próbnych osób). Kierunek dobry, do poprawy włosy, koszulka przy siedzeniu, szpary na dłoni i ustach. Po poprawkach posadzić tych dwoje w arenie i pokazać właścicielowi, dopiero potem pozostałe 22 osoby. Zlecenie poprawione: `TRYBUNY_ZLECENIE.md`.
 237. **Główna piosenka gry: „Horns First”, wykonawca Braxhorn City** (26.12, 23:05–23:09). To muzyka z ekranu startowego i motyw Braxa (126), dawniej „Championship Ready”, zrobiona przez właściciela w Suno. Wersja zapętlona 3 razy, 1:10, zaakceptowana („sztos”). Ma być znana z YouTube, zanim ktoś usłyszy ją w grze. Przed publikacją: sprawdzić plan Suno (darmowy nie daje praw do zarabiania) i zrobić pełną wersję 2–3 min. Pliku nie wrzucać do publicznego repozytorium.
+238. **Osobny, długi charakter każdego zwierzęcia, potem ludzi** (26.12, 23:52–23:54): „nie krótki, tylko długi, żeby nie było monotonii”. Tygrysy: zabawa, ryk, polowanie na hieny, na samym końcu atak na Braxa (skrada się, ryczy, daje czas na ucieczkę; na drzewo można uciec, tygrys czeka na dole).
+239. **Zwierzęta przy drogach, tygrys skacze na maskę albo dach jeepa** (26.12, 23:59 – 27.12, 00:02), ryczy w szybę i ucieka; więcej zwierząt na trasie.
+240. **Nic nie może się pojawiać przed graczem** (27.12, 00:03): trawa i drzewa.
+241. **Nowy wycieczkowiec na wyspie** zamiast starej AURELII (27.12, 00:13).
+242. **Woda na wyspie ma być wodą** (26.12, 23:42 – 27.12, 00:22): pod powierzchnią kolor i mgła, pływanie, nurkowanie, skok na główkę, skok z klifu. Animacje te same co w mieście. Dno: piasek zamiast trawy, brak twardej granicy między wodami.
+243. **Skutery na wyspie do jazdy** (27.12, 00:18).
+244. **Kamera ze środka jeepa** (27.12, 00:18), żeby widzieć nawigację na ekranie.
+245. **Wieże widokowe z wejściem na górę** (27.12, 00:25–00:26); schody są złe, kończą się pod deskami. Model: wykonawca.
+246. **Widok z góry i z daleka bez realizmu, drzewa i baobaby słabe** (27.12, 00:26–00:28). Modele: wykonawca, zlecenie przekazane właścicielowi.
+247. **Pokaz wszystkich zwierząt w jednym miejscu** (27.12, 00:27), żeby właściciel mógł je obejrzeć; brakuje sowy (gałąź `miasto-zwierzeta`).
+248. **Ślady po ataku** (27.12, 00:29): zebra zjedzona przez hieny leży cała, bez krwi i ran. Krew: gra, ranna zebra: zlecenie na model.
+249. **Dym z rury wydechowej** (27.12, 00:31): w jeepach i autach w mieście, na postoju, przy gazie i na zimnym silniku. Efekt w grze, nie model.
+250. **Modeli konto 2 nie poprawia** (27.12, 00:27): właściciel dostaje gotowe zlecenie dla wykonawcy.
+251. **Bartodzieje i Stary Rynek do obejścia i poprawek** (27.12, 00:16): paczka z gałęzi `miasto-r1-budynki`.
+252. **Restauracja przy Promenadowej: „Ristorante Sobczak”** (27.12, 00:59). Nazwa robocza, właściciel zmieni ją później.
+253. **W pomieszczeniach i pod daszkami nie może padać** (27.12, 01:00): w mieście deszcz pada także w środku budynków.
+254. **Miasto w Unity tnie** (27.12, 00:55–00:57: „strasznie tnie”, „nie idzie grać”). Pomiar 00:58, auto, mżawka, zachód: 15 kl/s, zaraz po wczytaniu 6. Własny czas na klatkę: SRPBatcher.Flush 12,5 ms, ApplyShader 6,9 ms, BraxChampionsTrawa3D.LateUpdate 4,2 ms, BraxFlagaMM.Update 2,2 ms, BraxTouchControls.Update 1,9 ms (sterowanie dotykowe na komputerze), skóra postaci 4,5 ms. Wczytanie miasta: 4 minuty z licznikiem na 0%.
+255. **Wyspa: kolizje w pustych miejscach** (27.12, 00:46): „nie można gdzieś przejść”. Do poprawki razem z wyspą.
+256. **Reklama gry 9:16 i 16:9** (27.12, 00:35–00:55): obraz z ekranu startowego pod „Horns First”, do udostępniania na forach; szybko, w rytm, Brax – logo – Nyxa, na końcu rozbłysk miasta.

@@ -114,7 +114,7 @@ public sealed class BraxPogodaMM : MonoBehaviour
         if (grzmotZa > 0f && (grzmotZa -= dt) <= 0f) Zagrzmij();
         Shader.SetGlobalVector(IdP, new Vector4(Zachmurzenie, Deszcz, Wiatr, Mokro)); Shader.SetGlobalVector(IdW, new Vector4(-chmury.x, -chmury.y, kier.x, kier.y)); Shader.SetGlobalVector(IdB, new Vector4(Blysk, piorun.Strona.x, piorun.Strona.y, 0f));
         Shader.SetGlobalVector(IdWT, new Vector4(czasWiatru, droga, Mathf.Repeat(dryf.x, 600f), Mathf.Repeat(dryf.y, 600f)));
-        float dach01 = PodDachem ? .35f : 1f, ul = Mathf.InverseLerp(.35f, .95f, Deszcz); Glos(sMzawka, Mathf.Min(1f, Deszcz * 3.2f) * (1f - .55f * ul) * dach01); Glos(sUlewa, ul * .95f * dach01); Glos(sWiatr, Mathf.Clamp01((Wiatr - .30f) * 1.35f) * (PodDachem ? .25f : .85f)); Glos(sLiscie, Mathf.Clamp01((Wiatr - .22f) * 1.1f) * (PodDachem ? .1f : .55f)); sWiatr.pitch = Mathf.Lerp(.92f, 1.08f, Wiatr);
+        float dach01 = PodDachem ? .35f : 1f, ul = Mathf.InverseLerp(.35f, .95f, Deszcz); Glos(sMzawka, Mathf.Min(1f, Deszcz * 3.2f) * (1f - .55f * ul) * dach01); Glos(sUlewa, ul * .95f * dach01); /* na wyspie zawsze słychać lekki wiatr w liściach, raz ciszej, raz mocniej (właściciel 26.12, 23:42) */ float szum = BraxWyspaGra.NaWyspie ? .055f + .075f * Mathf.PerlinNoise(Time.time * .11f, 3.7f) : 0f; Glos(sWiatr, Mathf.Max(szum * .6f, Mathf.Clamp01((Wiatr - .30f) * 1.35f) * (PodDachem ? .25f : .85f))); Glos(sLiscie, Mathf.Max(szum * 1.5f, Mathf.Clamp01((Wiatr - .22f) * 1.1f) * (PodDachem ? .1f : .55f))); sWiatr.pitch = Mathf.Lerp(.92f, 1.08f, Wiatr);
         cisza.cutoffFrequency = Mathf.MoveTowards(cisza.cutoffFrequency, PodDachem ? 1600f : 20000f, Time.unscaledDeltaTime * 30000f);
     }
     void Zagrzmij()

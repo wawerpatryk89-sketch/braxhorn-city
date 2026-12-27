@@ -35,6 +35,19 @@ public abstract class Zwierze : MonoBehaviour
         c.direction = 2; c.radius = B.szer; c.height = B.przod + B.tyl; c.center = new Vector3(0f, B.srodek, (B.przod - B.tyl) * .5f);
     }
 
+    // ---- ruch jak u zywego: zadne zwierze nie rusza ani nie staje w jednej chwili i nie obraca sie jak na talerzu (wlasciciel, 26.12.2026, 23:48: "zle sie ruszaja")
+    [NonSerialized] public Postawa postawa; [NonSerialized] public bool WPowietrzu; protected virtual bool Miekko { get { return false; } } float tempoT, rozped = 1f, katV; public float GruntY(Vector3 p) { return Ziemia(p).y; }
+    Vector3 skokOd, skokDo; float skokT = -1f, skokIle, skokWys; Action skokPo; public bool Skacze_ { get { return skokT >= 0f; } }
+    /// skok po luku: wybicie, lot z wyciagnietym cialem i miekkie ladowanie; po wszystkim wola "po"
+    public void Skocz(Vector3 dokad, float wysoko, float predkosc, Action po = null) { skokOd = transform.position; skokDo = dokad; float d = Vector3.Distance(skokOd, skokDo); skokIle = Mathf.Clamp(d / Mathf.Max(1f, predkosc * skala), .26f, .95f); skokWys = wysoko * skala; skokT = 0f; skokPo = po; if (stan != "Biegnie") Graj("Biegnie", 9f, .12f); else koniec = t + 9f; zlecone = "Biegnie"; }
+    void Lot(float dt)
+    {
+        skokT += dt; float u = Mathf.Clamp01(skokT / skokIle); var p = Vector3.Lerp(skokOd, skokDo, u); p.y = Mathf.Lerp(skokOd.y, skokDo.y, u) + 4f * u * (1f - u) * skokWys; var v = skokDo - skokOd; v.y = 0f; if (v.sqrMagnitude > .01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(v), 420f * dt); transform.position = p; WPowietrzu = u > .06f && u < .94f;
+        // w locie cialo zostaje wyciagniete: klatka z pelnego wybicia, przy ladowaniu lapy schodza sie do ziemi
+        if (teraz >= 0 && stan == "Biegnie") { odtwarzane[teraz].SetTime(Mathf.Lerp(.07f, .24f, u)); odtwarzane[teraz].SetSpeed(0); } if (u < 1f) return; skokT = -1f; WPowietrzu = false; if (teraz >= 0) odtwarzane[teraz].SetSpeed(1); var po = skokPo; skokPo = null; tempoT = predkoscPoSkoku; if (po != null) po(); else Graj("Stoi", 1.2f, .25f);
+    }
+    float predkoscPoSkoku { get { return Vector3.Distance(skokOd, skokDo) / skokIle * .5f; } }
+
     /// Stado, do ktorego nalezy sztuka (ustawia Stado.cs)
     [NonSerialized] public Stado stado; protected float skala = 1f;
     protected string stan = ""; protected float t, koniec, spokoj; protected Vector3 dom, cel; protected AudioSource au;
@@ -46,7 +59,7 @@ public abstract class Zwierze : MonoBehaviour
     protected virtual void OnEnable() { if (!Wszystkie.Contains(this)) Wszystkie.Add(this); } protected virtual void OnDisable() { Wszystkie.Remove(this); }
     string gatunek; public string Gatunek_ { get { return gatunek ?? (gatunek = GetType().Name); } } public bool mozg_Zyje { get { return mozg == null || mozg.Zyje; } }
     public float Skala { get { return skala; } } public string Stan { get { return stan; } } public bool Skonczone { get { return t >= koniec || zlecone != "" && stan != zlecone; } } public Vector3 DomP { get { return dom; } } public Vector3 CelP { get { return cel; } } string zlecone = "";
-    public void Rozkaz(string s, float czas, float plynnie = .3f) { mnoznik = 1f; wMiejscu = false; if (stan == s && !Jednorazowa(s) && s != "Reaguje") koniec = t + czas; else Graj(s, czas, plynnie); zlecone = s; }
+    public void Rozkaz(string s, float czas, float plynnie = .3f) { mnoznik = 1f; wMiejscu = false; if (stan == s && !Jednorazowa(s) && s != "Reaguje") koniec = t + czas; else Graj(s, czas, plynnie); zlecone = s; if (s != "Chodzi" && s != "Biegnie") tempoT = 0f; }
     /// drobnymi krokami w miejscu odwraca sie w strone punktu (duze zwierze nie kreci sie jak na talerzu)
     public void StanPrzodem(Vector3 p) { cel = p; if (stan != "Chodzi") Graj("Chodzi", 9f, .3f); else koniec = t + 9f; mnoznik = .9f; zlecone = "Chodzi"; wMiejscu = true; }
     public float KatDo(Vector3 p) { var d = p - transform.position; d.y = 0f; return d.sqrMagnitude < 1e-4f ? 0f : Vector3.Angle(transform.forward, d); }
@@ -67,7 +80,7 @@ public abstract class Zwierze : MonoBehaviour
         dom = transform.position; skala = transform.lossyScale.y; au = GetComponent<AudioSource>();
         if (!au) { au = gameObject.AddComponent<AudioSource>(); au.playOnAwake = false; au.spatialBlend = 1; au.minDistance = 1.5f; au.maxDistance = 35; }
         if (dzwieki != null) foreach (var d in dzwieki) if (d != null && d.nazwa != null) glosy[d.nazwa] = d.klipy;
-        zBryla = Bryly.ContainsKey(Gatunek_); B = BrylaDla(Gatunek_); NowaSkala(skala); Poziomy(gameObject); var gat = Gatunek.Dla(Gatunek_); if (gat != null && samodzielne) mozg = new Charakter(this, gat);
+        zBryla = Bryly.ContainsKey(Gatunek_); B = BrylaDla(Gatunek_); NowaSkala(skala); Poziomy(gameObject); var gat = Gatunek.Dla(Gatunek_); if (gat != null && samodzielne) mozg = new Charakter(this, gat); if (Miekko) postawa = Postawa.Dla(this);
         stare = GetComponentInChildren<Animation>(true);
         if (stare) { foreach (AnimationState s in stare) s.wrapMode = Jednorazowa(s.name) ? WrapMode.ClampForever : WrapMode.Loop; return; }
         var an = GetComponentInChildren<Animator>(true);
@@ -89,22 +102,25 @@ public abstract class Zwierze : MonoBehaviour
 
     protected virtual void Update()
     {
-        float dt = Time.deltaTime; bool idzie = teraz >= 0 && (stan == "Chodzi" || stan == "Biegnie"); t += idzie ? dt * mnoznik : dt; spokoj -= dt; if (idzie) odtwarzane[teraz].SetSpeed(mnoznik); Upadek(dt);
+        float dt = Time.deltaTime; bool idzie = teraz >= 0 && (stan == "Chodzi" || stan == "Biegnie"); float tm = Miekko && idzie ? mnoznik * Mathf.Clamp(rozped, .25f, 1.15f) : mnoznik; t += idzie ? dt * tm : dt; spokoj -= dt; if (idzie && skokT < 0f) odtwarzane[teraz].SetSpeed(tm); Upadek(dt);
         if (teraz >= 0)
         {
             float suma = 0; for (int k = 0; k < wagi.Length; k++) { wagi[k] = Mathf.MoveTowards(wagi[k], k == teraz ? 1 : 0, przejscie > 0 ? dt / przejscie : 1); suma += wagi[k]; }
             for (int k = 0; k < wagi.Length; k++) mikser.SetInputWeight(k, suma > 0 ? wagi[k] / suma : (k == teraz ? 1 : 0));
             if (Jednorazowa(stan) && odtwarzane[teraz].GetTime() >= klipy[teraz].length - .002f) { odtwarzane[teraz].SetTime(klipy[teraz].length - .002f); odtwarzane[teraz].SetSpeed(0); }
         }
-        Zachowanie(dt);
+        if (skokT >= 0f) { Lot(dt); if (mozg != null) mozg.Mysl(dt); return; } if (NaAucie) return; Zachowanie(dt);
     }
+    /// zwierze jedzie na masce auta: pozycje ustawia SkokNaMaske
+    [NonSerialized] public bool NaAucie;
     protected abstract void Zachowanie(float dt);
 
     // ---- dzwieki
-    protected AudioClip[] Klipy(string nazwa) { AudioClip[] k; return glosy.TryGetValue(nazwa, out k) ? k : null; }
+    AudioSource gardlo; protected AudioClip[] Klipy(string nazwa) { AudioClip[] k; return glosy.TryGetValue(nazwa, out k) ? k : null; }
     protected void Glos(string nazwa, float sila)
     {
         var k = Klipy(nazwa); if (k == null || k.Length == 0) return; var c = k[UnityEngine.Random.Range(0, k.Length)]; if (!c) return;
+        if (postawa) postawa.Glos(nazwa, c.length); if (nazwa == "Ryk" || nazwa == "Warczenie" || nazwa == "Syk" || nazwa == "Pomruk" || nazwa == "Trabienie") { if (!gardlo) { gardlo = gameObject.AddComponent<AudioSource>(); gardlo.playOnAwake = false; gardlo.spatialBlend = 1f; gardlo.dopplerLevel = 0f; gardlo.minDistance = 9f; gardlo.maxDistance = 260f; gardlo.priority = 40; } gardlo.pitch = UnityEngine.Random.Range(.93f, 1.03f); gardlo.PlayOneShot(c, Mathf.Clamp01(sila * glosnosc * (nazwa == "Ryk" ? 1.5f : 1.25f))); return; }
         au.pitch = UnityEngine.Random.Range(.97f, 1.03f); au.PlayOneShot(c, sila * glosnosc);
     }
     protected void Krok(float sila) { Glos(poPiasku && Klipy("Krok_piasek") != null ? "Krok_piasek" : "Krok", sila * UnityEngine.Random.Range(.75f, 1f)); }
@@ -123,6 +139,8 @@ public abstract class Zwierze : MonoBehaviour
         for (int i = 0; i < n; i++) { var h = trafy[i]; if (h.distance < naj && JestZiemia(h) && !h.transform.IsChildOf(transform)) { naj = h.distance; w = h.point; } }
         return w;
     }
+    /// czy zwierze stoi w pniu albo w skale
+    public bool Uwiezlo { get { if (!zBryla) return false; var f = transform.forward; for (int k = 0; k < 3; k++) { var p = transform.position + f * (k == 0 ? Przod - Szer : k == 1 ? 0f : -(Tyl - Szer)); int n = Physics.OverlapSphereNonAlloc(p + Vector3.up * (Szer + .5f * skala), Szer * .55f, blisko_, podloze, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!blisko_[i].attachedRigidbody && !(blisko_[i] is CharacterController) && !blisko_[i].transform.IsChildOf(transform)) return true; } return false; } }
     /// czy cale cialo zmiesci sie w tym miejscu: zadnego drzewa, skaly ani innego zwierzecia, takze takiego, ktore dopiero tam idzie
     public bool Wolno(Vector3 p)
     {
@@ -147,6 +165,19 @@ public abstract class Zwierze : MonoBehaviour
     /// odstep miedzy dwoma cialami w metrach (ujemny = jedno w drugim); cialo to odcinek od zadu do piersi z polowa szerokosci
     public static float MiedzyCialami(Zwierze a, Zwierze b) { Vector2 p, q, u, w; a.Os(out p, out q); b.Os(out u, out w); return Odcinki(p, q, u, w) - a.Szer - b.Szer; }
     void Os(out Vector2 p, out Vector2 q) { var c = transform.position; var f = transform.forward; float a = Mathf.Max(0f, Przod - Szer), b = Mathf.Max(0f, Tyl - Szer); p = new Vector2(c.x + f.x * a, c.z + f.z * a); q = new Vector2(c.x - f.x * b, c.z - f.z * b); }
+    /// odstep ciala od stojacego czlowieka (promien ramion 0,55 j.)
+    public float OdCzlowieka(Vector3 g) { Vector2 p, q; Os(out p, out q); return Od(new Vector2(g.x, g.z), p, q) - Szer - .55f; }
+    // sprawdza nowe ustawienie; gdy cialo weszloby glebiej niz przed krokiem, wraca do starego i zwraca true
+    bool Zderza(Vector3 p0, Quaternion r0)
+    {
+        var p1 = transform.position; var r1 = transform.rotation; foreach (var o in Wszystkie)
+        {
+            if (o == this || !o.zBryla || !o.mozg_Zyje) continue; var od = o.transform.position - p1; float za = Przod + Tyl + o.Przod + o.Tyl; if (od.x * od.x + od.z * od.z > za * za) continue; float po = MiedzyCialami(this, o); if (po > -.02f) continue;
+            transform.SetPositionAndRotation(p0, r0); if (po < MiedzyCialami(this, o) - 1e-4f) return true; transform.SetPositionAndRotation(p1, r1);
+        }
+        if (Natura.GraczPieszo) { var g = Natura.Gracz; if (Mathf.Abs(g.y - p1.y) < 2.5f * skala) { float po = OdCzlowieka(g); if (po < 0f) { transform.SetPositionAndRotation(p0, r0); if (po < OdCzlowieka(g) - 1e-4f) return true; transform.SetPositionAndRotation(p1, r1); } } }
+        return false;
+    }
     static float Od(Vector2 p, Vector2 a, Vector2 b) { var k = b - a; float l = k.sqrMagnitude; return (p - a - k * (l < 1e-6f ? 0f : Mathf.Clamp01(Vector2.Dot(p - a, k) / l))).magnitude; }
     static float Odcinki(Vector2 a, Vector2 b, Vector2 c, Vector2 d)
     {
@@ -170,6 +201,7 @@ public abstract class Zwierze : MonoBehaviour
     protected void Skret(Vector3 dokad, float stopnieNaSek)
     {
         var d = dokad - transform.position; d.y = 0; if (d.sqrMagnitude < 1e-4f) return;
+        if (Miekko) { float dt = Time.deltaTime, k = Mathf.DeltaAngle(transform.eulerAngles.y, Quaternion.LookRotation(d).eulerAngles.y), ch = Mathf.Clamp(k * 3.2f, -stopnieNaSek, stopnieNaSek); katV = Mathf.MoveTowards(katV, ch, stopnieNaSek * 3.4f * dt); float o = katV * dt; if (Mathf.Abs(o) > Mathf.Abs(k)) { o = k; katV = 0f; } transform.rotation = Quaternion.Euler(0f, transform.eulerAngles.y + o, 0f); return; }
         transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), stopnieNaSek * Time.deltaTime);
     }
     /// Idzie do celu z predkoscia zgodna z animacja. Zwraca true, gdy doszlo.
@@ -182,16 +214,18 @@ public abstract class Zwierze : MonoBehaviour
             var ku = cel; float przed = Omijanie(dt, predkosc, stopnieNaSek); if (przed != 0f) ku = ja + Quaternion.Euler(0f, przed, 0f) * (cel - ja); if (stado) { var od = stado.Odstep(this); if (od.sqrMagnitude > .0004f) ku = ja + (ku - ja).normalized + od; }
             Skret(ku, stopnieNaSek);
         }
+        if (Miekko)
+        {
+            bool bieg = stan == "Biegnie"; float pelna = Mathf.Max(.01f, predkosc), chce = pelna; float doc = new Vector2(cel.x - ja.x, cel.z - ja.z).magnitude, ham = (bieg ? 7.5f : 1.6f) * skala; if (!(mozg != null && mozg.Poluje)) chce = Mathf.Min(chce, Mathf.Sqrt(2f * ham * Mathf.Max(0f, doc - .1f)) + .12f * skala); float ka = KatDo(cel); if (!wMiejscu && ka > 55f) chce *= bieg ? .55f : .45f;
+            tempoT = Mathf.MoveTowards(tempoT, chce, (chce > tempoT ? (bieg ? 8.5f : 1.5f) : (bieg ? 11f : 2.4f)) * skala * dt); predkosc = tempoT; rozped = tempoT / pelna;
+        }
         // piers nie wchodzi w pien, w skale ani w drugie zwierze: staje i skreca, az znajdzie droge
         float krok = predkosc * dt; if (zBryla && krok > 0f && Natura.Blisko(ja, 130f)) { float r = Szer * .92f, zapas = .12f * skala + krok; if (Wolne(ja, transform.forward, r, Przod + zapas + .3f) < Przod + zapas) krok = 0f; }
         if (krok <= 0f) { zatkany += dt; if (zatkany > 2.4f) { zatkany = 0f; return true; } } else zatkany = Mathf.Max(0f, zatkany - dt * .5f);
         var p = ja + transform.forward * krok; if (stado && p.y > stado.poziomWody && Ziemia(p).y < stado.poziomWody + .1f) return true; // brzeg: dalej nie idzie
         p.y = Mathf.Lerp(ja.y, Ziemia(p).y, Mathf.Clamp01(dt * 14f)); transform.position = p;
-        // zaden krok ani obrot nie wprowadza ciala glebiej w drugie zwierze (przed 26.12, 23:15 przodownica wchodzila w sasiadke przy zawracaniu)
-        if (zBryla && !(mozg != null && mozg.Poluje) && Natura.Blisko(ja, 130f)) foreach (var o in Wszystkie)
-        {
-            if (o == this || !o.zBryla) continue; var od = o.transform.position - p; float za = Przod + Tyl + o.Przod + o.Tyl; if (od.x * od.x + od.z * od.z > za * za) continue; float po = MiedzyCialami(this, o); if (po > -.03f) continue; var obrot1 = transform.rotation; transform.SetPositionAndRotation(ja, obrot0); float przedtem = MiedzyCialami(this, o); if (po < przedtem - .001f) { zatkany += dt; if (zatkany > 2.4f) { zatkany = 0f; return true; } return t > koniec; } transform.SetPositionAndRotation(p, obrot1);
-        }
+        // zaden krok ani obrot nie wprowadza ciala glebiej w drugie zwierze ani w czlowieka (26.12, 23:39: slon zawracal i zadem nakrywal gracza)
+        if (zBryla && !(mozg != null && mozg.Poluje) && Zderza(ja, obrot0)) { zatkany += dt; if (zatkany > 1.6f) { zatkany = 0f; return true; } return t > koniec; }
         var rr = cel - p; rr.y = 0; return !wMiejscu && rr.magnitude < Mathf.Max(.15f, .3f * Przod) || t > koniec;
     }
     // drzewo, skala, mur albo inne zwierze na drodze: patrzy tak daleko, ile potrzebuje, zeby skrecic calym cialem, i wybiera wolny kierunek najblizszy celowi

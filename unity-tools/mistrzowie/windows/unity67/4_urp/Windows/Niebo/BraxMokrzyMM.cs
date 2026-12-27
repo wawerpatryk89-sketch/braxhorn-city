@@ -94,9 +94,9 @@ public sealed class BraxMokrzyMM : MonoBehaviour
             slady.Stopa(pp, pr, mk, s == os.lewa ? -1f : 1f, os.gracz ? 1.62f : 1f); int il = (int)(Mathf.Lerp(5f, 26f, m2) * Mathf.Lerp(1f, .15f, mk)); for (int i = 0; i < il; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.15f, .7f, L()) * (.6f + m2); Dodaj(pp + new Vector3(Mathf.Cos(a) * .05f, .01f, Mathf.Sin(a) * .09f), new Vector3(Mathf.Cos(a) * w, Mathf.Lerp(.3f, 1.3f, L()) * (.5f + m2 * .7f), Mathf.Sin(a) * w) - pr * (.5f + m2 * 1.5f) * L(), .5f, Mathf.Lerp(.0018f, .0045f, L()), 3); }
             if (BraxPogodaMM.Deszcz < .2f) return;
         }
-        if (!BraxPogodaMM.MokraZiemia(p)) return; float moc = Mathf.InverseLerp(.8f, 6f, os.szyb), kal = BraxPogodaMM.Kaluza(p) * BraxPogodaMM.Mokro; var ziemia = new Vector3(p.x, os.t.position.y + .015f, p.z); var przod = os.t.forward;
+        if (!BraxPogodaMM.MokraZiemia(p)) return; float moc = Mathf.InverseLerp(.8f, 6f, os.szyb), kal = BraxWyspaGra.NaWyspie ? 0f : BraxPogodaMM.Kaluza(p) * BraxPogodaMM.Mokro; var ziemia = new Vector3(p.x, os.t.position.y + .015f, p.z); var przod = os.t.forward;
         int ile = (int)Mathf.Lerp(7f, 24f, moc) + (int)(kal * 26f); for (int i = 0; i < ile; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.5f, 1.5f, L()) * (1f + moc * 1.1f + kal * .7f); Dodaj(ziemia + new Vector3(Mathf.Cos(a) * .07f, 0f, Mathf.Sin(a) * .13f), new Vector3(Mathf.Cos(a) * w * .8f, Mathf.Lerp(.7f, 2.0f, L()) * (.7f + moc * .8f + kal * .4f), Mathf.Sin(a) * w * .8f) + przod * (moc * .8f), .55f, Mathf.Lerp(.004f, .011f, L() * L()), 0); }
-        Dodaj(ziemia, Vector3.zero, .55f, .16f + .22f * kal + .08f * moc, 1); if (kal > .3f) Dodaj(ziemia, Vector3.zero, .85f, .42f, 1);
+        /* krąg robi się tylko na wodzie: w trawie i na bruku bez kałuży zostawały białe kółka (właściciel 26.12, 23:49) */ if (kal > .3f) Dodaj(ziemia, Vector3.zero, .55f, .16f + .22f * kal + .08f * moc, 1); if (kal > .3f) Dodaj(ziemia, Vector3.zero, .85f, .42f, 1);
         if (kroki.Length > 0) { int n = los.Next(kroki.Length); if (n == ostKrok) n = (n + 1) % kroki.Length; ostKrok = n; var g = glosy[nastGlos++ % glosy.Length]; g.transform.position = ziemia; g.pitch = .92f + .18f * L(); g.PlayOneShot(kroki[n], (os.gracz ? .55f : .30f) * (.45f + .35f * moc + .35f * kal)); }
     }
     static readonly RaycastHit[] traf = new RaycastHit[12];
