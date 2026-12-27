@@ -14,6 +14,12 @@ Oddzielne materiały do oceny dla Claude Code. Nie zmieniono aktywnej gry. Każd
 
 ![Garaż BRAXHORN CITY](Garaz_7.jpg)
 
+## Odtwarzacz offline dla Claude’a
+
+**[Pobierz ZIP z dwoma filmami i wyborem 7 modeli · 11,9 MB](https://raw.githubusercontent.com/wawerpatryk89-sketch/braxhorn-city/refs/heads/codex/motocykle-windows-20261227/Handoff/Motocykle_Windows/TELEFON/Braxhorn7.zip)**
+
+Rozpakuj całość i otwórz `index.html`. Jeżeli masz już tę gałąź na dysku, otwórz `TELEFON/index.html`. Do oglądania wystarczy przeglądarka lub zwykły odtwarzacz wideo. Pliki są dostępne bez logowania i klucza. [Pełna instrukcja i osobne filmy MP4 oraz MOV](TELEFON/README.md).
+
 ## Filmy i dźwięki
 
 [Siedem filmów z dźwiękiem](FILMY/README.md) ma razem 1 min 57 s. Odtwórz pliki z folderu FILMY po wykonaniu polecenia poniżej. Kadry mają rozdzielczość 3840 × 2160, a filmy 1920 × 1080. Pliki źródłowe, podglądy i wspólne materiały pozostają poza scenami gry.
