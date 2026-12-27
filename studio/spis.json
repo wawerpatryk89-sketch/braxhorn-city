@@ -1,0 +1,43 @@
+{
+ "paczka": "7cc7db0e9c5e539c",
+ "nazwa": "BRAXHORN Character Lab 71",
+ "iv": "2bc9794596cb6c46c7aaeae21c49bdb9",
+ "plikow": 1188,
+ "kawalki": [
+  {
+   "n": "studio-000.bin",
+   "b": 45000000,
+   "h": "6c319128238cddac39efcce53abe1327393395e90c79ef76236684edc931d720"
+  },
+  {
+   "n": "studio-001.bin",
+   "b": 45000000,
+   "h": "8bf0306578af34d01af4a64e42bbc61c7c2eb94ae84908543ed15658d0e78afd"
+  },
+  {
+   "n": "studio-002.bin",
+   "b": 45000000,
+   "h": "4ac8bf2b9d9b2f9258581f525cb694e12315881ed46e1ec4ed034f36286ebaeb"
+  },
+  {
+   "n": "studio-003.bin",
+   "b": 45000000,
+   "h": "62b5b1ea79fc23c62f060d50ad1014d4b3a049fbbefdaed3f345595b8e041d85"
+  },
+  {
+   "n": "studio-004.bin",
+   "b": 45000000,
+   "h": "1791a1c53aed1bac2861a5e96f3d30e7c94df5c5bed8242ee4c5c441e02063a9"
+  },
+  {
+   "n": "studio-005.bin",
+   "b": 45000000,
+   "h": "801686b4d3bb8a46cc5b546c185e504c74aa2b414bca0ba6ee6ec6c9e2ab01bc"
+  },
+  {
+   "n": "studio-006.bin",
+   "b": 6091104,
+   "h": "3ed98c5f6de2a4ff55db4554aec24d3871bf41d9c5a2d8afc870d750c39c8a74"
+  }
+ ]
+}
