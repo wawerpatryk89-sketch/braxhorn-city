@@ -1,7 +1,7 @@
-# wyspa: słonie na plaży (osobna scena wyspy, puszczony przegląd ruchów)
+# wyspa: słonie na plaży (osobna scena wyspy, stado rusza na polecenie „zwyspa safari:idz:Slon”)
 czas 3
-przed .5
+przed .8
 rzecz T klasa=Slon uspij=0
 obraz eksp=.1 kontrast=10 nasycenie=10 winieta=.2 bloom=.4
-kam t=0 p=-3.6,1.2,8.5 c=0,1.8,0 przyp=T fov=50 drganie=.8
-kam t=3 p=-2.2,1.5,6.8 c=0,1.8,0 przyp=T fov=48
+kam t=0 p=-4.2,1.2,9.5 c=0,1.9,0 przyp=T fov=50 drganie=.8
+kam t=3 p=-2.6,1.5,7.6 c=0,1.9,0 przyp=T fov=48

@@ -6,10 +6,10 @@ bezruchu 1
 gracz plan=800,318 y=1.4
 srodek plan 690 330 yaw=90
 slonce az=150 wys=36
-ruch n=8 trasa=8.2,-70;8.2,60;8.2,220 v=9 odstep=13 s=6 ziarno=5
-ruch n=9 trasa=5,-70;5,60;5,220 v=11 odstep=14 s=10 ziarno=3
-ruch n=9 trasa=1.8,-70;1.8,60;1.8,220 v=13 odstep=15 s=2 ziarno=8
-ruch n=9 trasa=-5,220;-5,60;-5,-70 v=12 odstep=16 s=20 ziarno=6
+ruch n=8 trasa=8.2,-70;8.2,60;8.2,220 v=9 odstep=13 s=6 ziarno=5 auta=gt_,metalik,roadster,graphite,vanta,hypergt
+ruch n=9 trasa=5,-70;5,60;5,220 v=11 odstep=14 s=10 ziarno=3 auta=roadster,vanta,metalik,grancoupe,s62,graphite
+ruch n=9 trasa=1.8,-70;1.8,60;1.8,220 v=13 odstep=15 s=2 ziarno=8 auta=graphite,roadster,vanta,s62,grancoupe
+ruch n=9 trasa=-5,220;-5,60;-5,-70 v=12 odstep=16 s=20 ziarno=6 auta=metalik,vanta,grancoupe,roadster
 tlum typ=spacer n=60 x=10.6..14.5 z=-20..41 ziarno=4
 tlum typ=spacer n=36 x=-15..-10.5 z=-14..50 ziarno=9
 tlum typ=stoja n=18 x=12..15 z=-6..40 ziarno=14

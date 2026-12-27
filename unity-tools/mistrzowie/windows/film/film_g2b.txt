@@ -1,0 +1,8 @@
+# wyspa: tygrys w dżungli
+czas 2
+przed .5
+rzecz T klasa=Tygrys uspij=0
+obraz eksp=.7 kontrast=10 nasycenie=10 winieta=.24 bloom=.4
+swiatlo przyp=T p=1.8,2.2,3.4 c=0,.6,0 e=1.4 d=4 kat=70 zasieg=12 kolor=ffe8c0
+kam t=0 p=2.2,.8,4.6 c=0,.68,0 przyp=T fov=42 drganie=.9
+kam t=3 p=1.6,.75,3.0 c=0,.7,0 przyp=T fov=42

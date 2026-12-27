@@ -16,6 +16,8 @@ public sealed class BraxSafariMM : MonoBehaviour
         if (!jest || !Application.isPlaying) return "najpierw graj"; var c = co.Split(' ', ':'); if (c.Length > 1 && c[1] == "slizg") { string w0 = slizgi.Length == 0 ? "brak pomiarów" : "ślizg stóp" + slizgi; slizgi.Clear(); return w0; } if (co == "safari koniec" || c.Length > 1 && c[1] == "koniec") { jest.Koniec(); return "koniec"; } if (!jest.trwa && !jest.Wlacz()) return "nie ma zwierząt albo gracz zajęty";
         if (c.Length > 2 && c[1] == "scena") { if (!jest.z || jest.z.DzienZ == null) return "to zwierzę nie ma scen"; return jest.z.DzienZ.Wymus(c[2]) ? jest.z.name + ": " + jest.z.DzienZ.scena : "nie ma sceny " + c[2]; }
         if (c.Length > 2 && c[1] == "seria") { int ile = c.Length > 3 && int.TryParse(c[3], out int q1) ? Mathf.Clamp(q1, 1, 12) : 6; float co2 = c.Length > 4 && float.TryParse(c[4], System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float q2) ? Mathf.Clamp(q2, .05f, 5f) : .25f; jest.StartCoroutine(jest.Seria(c[2], ile, co2)); return "seria " + ile + " zdjęć co " + co2 + " s"; }
+        // do zdjęć: całe stado rusza w jedną stronę: safari idz Slon 1 (1 = biegiem)
+        if (c.Length > 2 && c[1] == "idz") { if (jest.pokaz != null) { jest.StopCoroutine(jest.pokaz); jest.pokaz = null; } int gi = jest.grupy.FindIndex(x => x && x.name.Contains(c[2])); if (gi < 0) return "nie ma " + c[2]; jest.nr = gi; jest.sztuka = 0; jest.Na(); return jest.Rusz(c.Length > 3 && c[3] == "1"); }
         if (c.Length > 2 && c[1] == "przeglad") { if (jest.pokaz != null) jest.StopCoroutine(jest.pokaz); jest.pokaz = jest.StartCoroutine(jest.Przeglad(c[2], c.Length > 3 && int.TryParse(c[3], out int ps) ? ps : 0)); return "przegląd ruchów " + c[2]; }
         if (c.Length > 1 && c[1] == "pien")
         {
@@ -89,6 +91,13 @@ public sealed class BraxSafariMM : MonoBehaviour
     }
     // PRZEGLĄD RUCHÓW (właściciel 27.12.2026, 05:55: „masz każde ruchy sprawdzać, każdej postaci, czy zwierzęta, w Unity, czy to dobrze wygląda”):
     // wybrana sztuka robi po kolei każdy swój ruch, kamera patrzy z boku, zdjęcia idą do pilot\rv_<gatunek>_<ruch><nr>.png. Na końcu zwierzę wraca do swojego życia, a kamera oddaje sterowanie.
+    string Rusz(bool bieg)
+    {
+        var q0 = z; if (!q0) return "brak"; var stado = grupy[nr] as Stado; var l = stado ? stado.Sztuki.Where(x => x && (x.transform.position - q0.transform.position).magnitude < 45f).ToList() : new List<Zwierze> { q0 }; Vector3 kier = Vector3.zero; float naj = 0f;
+        for (int k = 0; k < 24; k++) { var d = Quaternion.Euler(0f, k * 15f, 0f) * q0.transform.forward; float m = 0f; for (int j = 1; j <= 8; j++) { float x = j * 5f; if (!q0.Grunt(q0.transform.position + d * x, out var g) || Physics.Linecast(q0.transform.position + Vector3.up * 1.2f, g + Vector3.up * 1.2f, ~(1 << 2 | 1 << 8), QueryTriggerInteraction.Ignore)) break; m = x; } m -= k * .01f; if (m > naj) { naj = m; kier = d; } }
+        if (naj < 8f) return "brak drogi dla " + q0.name; int n = 0; foreach (var q in l) { if (q.mozg != null) { q.mozg.dzien?.Przerwij(); q.mozg.Komenda = true; } else if (q.DzienZ != null) q.DzienZ.Przerwij(); if (q.Grunt(q.transform.position + kier * (naj - 1f), out var cel)) { q.RozkazIdz(cel, bieg, 1f); n++; } }
+        return q0.name + " i stado " + n + ", droga " + naj.ToString("F0") + " m, kierunek " + Quaternion.LookRotation(kier).eulerAngles.y.ToString("F0") + ", miejsce " + q0.transform.position.ToString("F0");
+    }
     System.Collections.IEnumerator Przeglad(string gat, int szt)
     {
         int i = grupy.FindIndex(x => x && x.name.Contains(gat)); if (i < 0) { pokaz = null; yield break; } nr = i; sztuka = szt; Na(); var q = z; if (!q) { pokaz = null; yield break; }

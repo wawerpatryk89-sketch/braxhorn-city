@@ -6,7 +6,7 @@ zasieg 2
 gracz 458 8 -430
 srodek obiekt BRAXHORN_Isola_dOro ziemia=0
 slonce az=215 wys=38
-tlum typ=stoja n=34 x=-20..20 z=-7..3 y=4 pula=plaza odstep=1.3 siatka=0 ziarno=4
-tlum typ=tancza n=14 x=-10..10 z=-5..1 y=4 pula=plaza odstep=1.2 siatka=0 ziarno=14
-kam t=0 p=-12,9,-26 c=2,4.5,-3 fov=54 drganie=.7
-kam t=2.4 p=-6,7.4,-24 c=3,4.8,-2 fov=54
+tlum typ=tancza n=22 x=-9..9 z=-9.6..-5.6 y=4 pula=plaza odstep=1 siatka=0 ziarno=14
+tlum typ=stoja n=20 x=-15..15 z=-9.6..-5.4 y=4 pula=plaza odstep=1.1 siatka=0 ziarno=4
+kam t=0 p=-9,6.4,-19.5 c=1,4.6,-6 fov=54 drganie=.7
+kam t=2.4 p=-4,5.8,-18 c=1.5,4.6,-6 fov=54

@@ -8,5 +8,5 @@ srodek plan 900 -430 y=0 ziemia=0 yaw=270
 slonce az=200 wys=34
 rzecz A klasa=BraxRejsStatku ma=W02 trasa=0,-2.0,-60;0,-2.0,20;0,-2.0,240 v=9
 dym przyp=A p=0,.4,50 roz=5,.3,3 r=1..3 ile=70 zycie=2.4 alfa=.35 kolor=ffffff
-kam t=0 p=-40,5,112 c=0,12,10 przyp=A fov=48 drganie=.7
-kam t=3.2 p=-52,14,84 c=0,12,4 przyp=A fov=50
+kam t=0 p=-44,5,118 c=0,13,30 przyp=A fov=44 drganie=.7
+kam t=3.2 p=-56,14,92 c=0,13,22 przyp=A fov=44

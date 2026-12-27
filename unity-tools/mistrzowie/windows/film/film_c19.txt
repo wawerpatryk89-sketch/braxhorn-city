@@ -5,5 +5,5 @@ wstaw dzien
 gracz miejsce=SALON
 srodek miejsce SALON
 tlum typ=stoja n=30 x=-7..15 z=-15..4 pula=goscie odstep=1.1 stopien=.3 odkamery=2.2 ziarno=3
-kam t=0 p=-.6,.8,-3.0 c=4.5,.75,-6.2 fov=50 drganie=.5
-kam t=2.4 p=1.2,.95,-9.4 c=4.6,.75,-6.2 fov=52
+kam t=0 p=-.6,.8,-3.0 c=5.0,.8,-6.0 fov=50 drganie=.5
+kam t=2.4 p=1.2,.95,-9.4 c=5.1,.8,-6.1 fov=52

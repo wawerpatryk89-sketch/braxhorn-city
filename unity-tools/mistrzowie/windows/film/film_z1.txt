@@ -17,6 +17,6 @@ cios t=1.35 kto=B kogo=C rodzaj=KopBok reakcja=TrafCialo sila=1.4
 wolno od=.8 do=1.0 x=.2
 tlum typ=stoja n=40 x=-9..9 z=1.5..9 odstep=.9 na=0,0,0 pary=0 klipy=Telefon,Oglada,StoiK1,Wiwat,Macha,Telefon ziarno=6
 tlum typ=spacer n=20 x=-25..25 z=9..26 ziarno=12
-swiatlo p=-2.5,3.6,-3 c=0,1.2,0 e=.8 d=5 kat=50 zasieg=12 kolor=ffe0b8
+swiatlo p=-2.5,3.4,-3.4 c=0,1.2,0 e=1.4 d=5 kat=56 zasieg=12 kolor=ffe0b8
 kam t=0 p=1.0,1.1,-2.9 c=0,1.25,.3 fov=52 drganie=2 przeslona=4
 kam t=3.2 p=-.3,.9,-3.2 c=.2,1.2,.3 fov=54

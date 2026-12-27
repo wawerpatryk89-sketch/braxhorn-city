@@ -11,5 +11,5 @@ auto X salon:vanta trasa=-2.7,0;-2.7,60;-2.7,320 v=36.6 s=-2.6 kierowca=salon1 r
 auto S salon:s2_spider trasa=2.7,0;2.7,60;2.7,320 v=35.6 s=-1.6 kierowca=vexa:m reflektory=1.2
 dym przyp=V p=0,.15,-2.3 roz=.8,.05,.2 r=.4..1.6 ile=60 zycie=1 alfa=.14
 swiatlo przyp=V p=-2.6,2.2,9 c=0,.5,0 e=2.2 d=8 kat=70 zasieg=18 kolor=ffe4c4
-kam t=0 p=1.3,.75,10.5 c=0,.75,0 przyp=V fov=54 drganie=1.3
-kam t=2.4 p=-1.2,.55,7.2 c=0,.7,0 przyp=V fov=56
+kam t=0 p=1.4,.42,9.6 c=0,1.75,0 przyp=V fov=54 drganie=1.3
+kam t=2.4 p=-1.2,.38,6.9 c=0,1.35,0 przyp=V fov=56

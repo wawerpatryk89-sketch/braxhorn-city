@@ -1,11 +1,13 @@
 # 24. kład w lesie
-czas 2.4
+czas 2.0
 przed .4
 wstaw dzien
+obraz eksp=.55 kontrast=14 nasycenie=16 winieta=.2 bloom=.4 prog=1
 gracz plan=318,240 y=1.4
 srodek plan 318 240 yaw=300
-slonce wzgl=150 wys=30
+slonce wzgl=205 wys=34
 rzecz Q klasa=BraxChampionsKlad trasa=0,0,-16;1.5,0,-4;-1,0,8;1,0,24 v=11 przechyl=.6 ziemia=1
-dym przyp=Q p=0,.15,-1 roz=.5,.05,.2 r=.4..1.5 ile=80 zycie=1.3 alfa=.32 kolor=9a8468
-kam t=0 p=1.6,.75,4.4 c=0,.8,0 przyp=Q fov=50 drganie=1.7
-kam t=2.4 p=-1.6,.6,3.2 c=0,.85,0 przyp=Q fov=52
+aktor M mateusz p=0,.86,-.3 yaw=0 klip=Kierowca przy=Q fotel=1
+dym przyp=Q p=0,.15,-1 roz=.5,.05,.2 r=.3..1.2 ile=140 zycie=1.2 alfa=.3 kolor=9a8468
+kam t=0 p=1.6,.7,4.8 c=0,1.05,0 przyp=Q fov=54 drganie=1.7
+kam t=2.0 p=-1.6,.6,3.6 c=0,1.05,0 przyp=Q fov=56

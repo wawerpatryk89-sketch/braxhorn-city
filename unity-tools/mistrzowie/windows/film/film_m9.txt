@@ -10,6 +10,7 @@ aktor B brax p=0,0,-1.5 yaw=0 klip=ChodTwardy
 B idz t=-2.3 p=0,0,14 v=1.45 klip=ChodTwardy stan=0
 tlum typ=kibice n=46 x=-3.6..-1.05 z=0..13 na=0,0,5 odstep=.66 ziarno=3
 tlum typ=kibice n=46 x=1.05..3.6 z=0..13 na=0,0,5 odstep=.66 ziarno=8
-swiatlo przyp=B p=-1.6,2.6,3.0 c=0,1.5,0 e=1.3 d=3.2 kat=50 zasieg=8 kolor=ffe2bd
-kam t=0 p=.5,.8,7.6 na=B c=0,-.25,0 fov=56 ost=B drganie=1 przeslona=4
-kam t=3.4 p=-.4,1.0,10.6 na=B c=0,-.2,0 fov=52 ost=B
+swiatlo przyp=B p=-1.6,2.6,3.0 c=0,1.5,0 e=2 d=3.2 kat=50 zasieg=8 kolor=ffe2bd
+swiatlo p=0,4.2,10 c=0,1.2,2 e=1.0 d=8 kat=80 zasieg=22 kolor=ffe8cc
+kam t=0 p=.6,.7,6.0 na=B c=0,.1,0 fov=54 ost=B drganie=1 przeslona=4
+kam t=3.4 p=-.4,.8,9.4 na=B c=0,.1,0 fov=52 ost=B
