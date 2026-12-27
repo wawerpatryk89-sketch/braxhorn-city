@@ -8,8 +8,8 @@ W Blenderze 4.3.2 na Linuksie odtworzono pliki z części. Dla każdej z sześci
 | G30 R3 sterowanie | 41 | 17 | 543 | Zgodne |
 | N34 R2 pokaz | 41 | 2 | 522 | Zgodne |
 | N34 R2 sterowanie | 41 | 17 | 541 | Zgodne |
-| M20 R3 pokaz, do oceny | 43 | 2 | 527 | Zgodne |
-| M20 R3 sterowanie, do oceny | 43 | 17 | 546 | Zgodne |
+| M20 R3 pokaz | 43 | 2 | 527 | Zgodne |
+| M20 R3 sterowanie | 43 | 17 | 546 | Zgodne |
 
 ## Dodatkowe kontrole N34 R2
 
@@ -18,9 +18,9 @@ W Blenderze 4.3.2 na Linuksie odtworzono pliki z części. Dla każdej z sześci
 - Odczytano 456 klatek demonstracji. Potwierdzono ruch silnika i membrany głośnika, powiązanie obrotomierza z obrotami, ruch wycieraczek i klap oraz parę po rozruchu. Sprawdzono wybór pięciu stacji, próbki widoczności zegarów z trzech wysokości i odtworzenie dźwięku bez dostępu do plików źródłowych.
 - Zdekodowano 19 s filmu H.264 w 1280 × 720, z dźwiękiem stereo AAC 48 kHz. Klatki studyjne i dźwięk demonstracji nie są testem wydajności gry.
 
-Polecenie `python restore_vyre.py --blender blender` powtarza kontrolę integralności i porównanie czterech zaakceptowanych scen z JSON. Dodatkowe kontrole N34 opisane powyżej wykonano osobno. Działania w edytorze Unity i na Windows nie zostały sprawdzone.
+Polecenie `python restore_vyre.py --blender blender` powtarza kontrolę integralności i porównanie sześciu zaakceptowanych scen z JSON. Dodatkowe kontrole N34 opisane powyżej wykonano osobno. Działania w edytorze Unity i na Windows nie zostały sprawdzone.
 
-## VYRE M20 R3 · kontrola wersji do oceny
+## VYRE M20 R3 · kontrola zaakceptowanego modelu
 
 Sceny odtworzono z czterech plików binarnych i porównano bajt po bajcie ze źródłami. Obie sceny otwarto także po rozpakowaniu ZIP. Panel sterowania i pokaz są odrębne.
 

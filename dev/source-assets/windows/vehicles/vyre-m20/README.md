@@ -1,6 +1,6 @@
-# VYRE M20 R3 · wersja do oceny
+# VYRE M20 R3 · model zaakceptowany
 
-Czerwone dwumiejscowe coupé dla BRAXHORN CITY na PC. Właściciel ocenia auta po kolei. G30 R3 i N34 R2 zostały zaakceptowane. M20 R3 czeka na decyzję. Kolejny model z listy to srebrne coupé przełomu lat osiemdziesiątych i dziewięćdziesiątych. Rozpocznij je po akceptacji M20.
+Czerwone dwumiejscowe coupé dla BRAXHORN CITY na PC. Zatwierdzony model źródłowy obejmuje pięcioczęściowy dach R3 i dwie dolne listwy. Dalsze prace prowadź na kopii sceny sterowania.
 
 [Podział w 6 s](VYRE_M20_R3_Podzial.mp4) · [Siatka](VYRE_M20_R3_Siatka.jpg) · [Dach z bliska](VYRE_M20_R3_Dach.jpg) · [Przód i tył](VYRE_M20_R3.jpg) · [Film 19 s](VYRE_M20_R3_Film.mp4) · [31 ujęć PDF](VYRE_M20_R3_Podglad.pdf) · [Instrukcja sterowania](START.txt)
 
@@ -52,7 +52,7 @@ Jeśli Blender nie znajduje się w PATH, podaj jego pełną ścieżkę zamiast o
 
 Jednostki, osie, kolejność części i sumy kontrolne znajdują się w [manifeście](../vyre.json) w sekcji `work_in_progress.m20`. Identyfikatory `Glass_RearN34`, `N34_Seals` i `N34_Headliner` pochodzą z bazy N34. Ich geometria jest dostosowana do M20. Używaj bieżących siatek i zachowaj punkty obrotu oraz przesunięcie podnoszonych lamp.
 
-Blender 4.3.2 na Linuksie służył do weryfikacji. Film wykorzystuje szybki podgląd geometrii studyjnej z własnym cieniowaniem. Do wykonania w Unity 6 pozostają eksport na kopii, LOD, fizyka jazdy, kolizje, kod interakcji, dźwięk przestrzenny i testy na Windows. Zachowaj wygląd oraz układ wnętrza. Nie dołączaj M20 do wydania przed zatwierdzeniem.
+Blender 4.3.2 na Linuksie służył do weryfikacji. Film wykorzystuje szybki podgląd geometrii studyjnej z własnym cieniowaniem. Do wykonania w Unity 6 pozostają eksport na kopii, LOD, fizyka jazdy, kolizje, kod interakcji, dźwięk przestrzenny i testy na Windows. Zachowaj wygląd oraz układ wnętrza. Integracja z grą i jej weryfikacja są osobnym etapem.
 
 ![Siatka R3](VYRE_M20_R3_Siatka.jpg)
 

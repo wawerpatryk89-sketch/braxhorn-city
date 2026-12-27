@@ -85,15 +85,13 @@
         }
       ],
       "integrated_into_unity": false
-    }
-  },
-  "work_in_progress": {
+    },
     "m20": {
       "revision": "R3",
       "directory": "vyre-m20",
-      "approved": false,
+      "approved": true,
       "integrated_into_unity": false,
-      "status": "awaiting visual approval",
+      "status": "approved Blender source",
       "scenes": [
         {
           "file": "01_Pokaz.blend",
@@ -133,5 +131,6 @@
         }
       ]
     }
-  }
+  },
+  "work_in_progress": {}
 }
