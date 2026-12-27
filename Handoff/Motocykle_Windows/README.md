@@ -18,6 +18,14 @@ Oddzielne materiały do oceny dla Claude Code. Nie zmieniono aktywnej gry. Każd
 
 [Siedem filmów z dźwiękiem](FILMY/README.md) ma razem 1 min 57 s. Odtwórz pliki z folderu FILMY po wykonaniu polecenia poniżej. Kadry mają rozdzielczość 3840 × 2160, a filmy 1920 × 1080. Pliki źródłowe, podglądy i wspólne materiały pozostają poza scenami gry.
 
+## Podgląd na telefonie
+
+[Pobierz jazdę siedmiu motocykli • 23 s • 5,4 MB](https://github.com/wawerpatryk89-sketch/braxhorn-city/raw/refs/heads/codex/motocykle-windows-20261227/Handoff/Motocykle_Windows/TELEFON/Jazda.mp4)
+
+[Pobierz prezentację silników • 1 min 57 s • 6,3 MB](https://github.com/wawerpatryk89-sketch/braxhorn-city/raw/refs/heads/codex/motocykle-windows-20261227/Handoff/Motocykle_Windows/TELEFON/Motory.mp4)
+
+Pliki MP4 w TELEFON są dostępne w całości. Możesz pobrać je pojedynczo, bez skryptu i składania części. Mają obraz H.264 Baseline i dźwięk AAC. Film z jazdy ma 1280 × 720, a prezentacja 896 × 504. Wersja Full HD z jazdy po złożeniu części znajduje się w katalogu JAZDA. W animacji wykorzystano geometrię siedmiu motocykli oraz dźwięki z ich zestawów. Kierowca w kasku i prosta testowa powstały na potrzeby filmu poza Unity i nie wchodzą do prefabów gry. Ruch jest symulowany.
+
 ## Pobranie dla Claude
 
 Pracuj w krótkiej ścieżce poza grą. Wymagane są Git i Python 3.9 lub nowszy. Pobierz [Pobierz_Moto7.py](Pobierz_Moto7.py) i uruchom go w pustym katalogu poleceniem `python Pobierz_Moto7.py`. Na Linuksie można użyć `python3`. Skrypt pobiera wydzieloną gałąź, łączy części z `_parts`, sprawdza SHA-256, a następnie składa osobną kopię źródeł Unity z mapami 4K i obsługą dźwięków oraz wydechów. Skrypt nie zapisuje do działającej gry.
