@@ -125,4 +125,7 @@ Najnowsze na górze. Wzór:
 - Padlinożerca nie zjada już własnego gatunku (hieny szły jeść zabitą hienę z klanu). Kamera pokazu polowania patrzy z góry (wcześniej siedziała w trawie).
 - Krab: usposobienie sztuki, w upał zakopuje się na dłużej, grozi szczypcami drugiemu krabowi (mniejszy ustępuje). Rekin: o świcie i zmierzchu częściej płetwa nad wodą i wyskok. Tylko skompilowane, w grze nieoglądane (`safari:Krab` nie znajduje krabów).
 - 04:48: właściciel chce teraz Stary Rynek i Bartodzieje w grze do obejrzenia. `rozstawienie.txt` wygenerowane (4641 powtarzanych obiektów obu dzielnic, bez lasu i stadionu), ruszył `r1 tekstury`.
+- 04:51–04:59 **Stary Rynek i Bartodzieje są w grze** (`BraxMiastoR1`): `r1 tekstury` (590 tekstur, 2470 MB, 165 s), `r1 modele` (766 modeli, 1090 MB, 57 s, wszystkie wczytane), `r1 scena` (706 obiektów, 4641 powtarzanych, w tym 937 drzew; 36,6 mln trójkątów, z tego 30 mln wnętrza; 11 390 kolizji; materiały 11 575 → 1558), `r1 gra`, `r1 graj`. W grze 40–55 kl/s. Sceny `Assets/R1/R1_Osiedle.unity` i `R1_Gra.unity`; przeniesienie `r1 rynek`, `r1 bartodzieje`. W lewym dolnym rogu nazwa obiektu, na który patrzy gracz (do poprawek dla wykonawcy).
+- Nie wstawione: las, stadion, wieże, Golden Dragon, muzeum, światła z `swiatla.json` (noc będzie ciemna), syntetyczny komentator (zakaz). Obejrzane tylko dwa zdjęcia (rynek, blok na Bartodziejach); wnętrza, kolizje i noc niesprawdzone.
+- Goryl Koro z GPT: życzenie 266, zlecenie na poprawę wspinaczki dane właścicielowi.
 
