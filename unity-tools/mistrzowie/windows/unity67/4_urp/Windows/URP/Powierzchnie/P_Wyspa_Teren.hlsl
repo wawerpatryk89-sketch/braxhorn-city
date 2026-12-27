@@ -45,17 +45,17 @@ void TWarstwa(int i, float2 uv, float2 dx, float2 dy, float w, float3 odc, float
 }
 void MMPowierzchnia(MMDane d, inout MMPow s)
 {
-    float2 uvM = TUv(d), xz = d.ws.xz; s.ciecie = MMCiecie(d); float4 m1 = SAMPLE_TEXTURE2D(_Maski1, sampler_Maski1, uvM); float3 m2 = SAMPLE_TEXTURE2D(_Maski2, sampler_Maski2, uvM).rgb;
+    float2 uvM = TUv(d), xz = d.ws.xz; s.ciecie = MMCiecie(d); float4 m1 = SAMPLE_TEXTURE2D(_Maski1, sampler_Maski1, uvM); float4 m2 = SAMPLE_TEXTURE2D(_Maski2, sampler_Maski2, uvM);
 #ifdef UNITY_INSTANCING_ENABLED
     float3 N = normalize(SAMPLE_TEXTURE2D(_TerrainNormalmapTexture, sampler_TerrainNormalmapTexture, (uvM / _TerrainHeightmapRecipSize.zw + .5) * _TerrainHeightmapRecipSize.xy).rgb * 2. - 1.);
 #else
     float3 N = normalize(d.n);
 #endif
     float odl = distance(d.ws, _WorldSpaceCameraPos), dal = smoothstep(30., 240., odl), szum = BraxSzum(xz * .55) * .6 + BraxSzum(xz * 1.9) * .4;
-    float mokro = m1.r * smoothstep(_Poziom + 1.05, _Poziom + .30, d.ws.y + (szum - .5) * .55); float su = m1.r * (1. - mokro);
+    float mokro = m1.r * smoothstep(_Poziom + 1.05, _Poziom + .30, d.ws.y + (szum - .5) * .55); float su = m1.r * (1. - saturate(mokro / max(m1.r, .01))); mokro = saturate(mokro + m2.a); float piach = saturate(m1.r + m2.a);      // mokry piasek: z maski kolegi i zawsze tuż nad wodą
 #if defined(MM_NORMALNE)
     // przebieg normalnych służy tylko zacienieniu i odbiciom: kształt terenu wystarcza, a osiem warstw gruntu liczyło się tu drugi raz (na sawannie 11 ms, 26.12.2026)
-    s.albedo = .5; s.n = N; s.zaciem = 1.; s.metal = 0.; s.gladkosc = lerp(.08, .58, mokro * saturate(m1.r)); s.alfa = 1.; return;
+    s.albedo = .5; s.n = N; s.zaciem = 1.; s.metal = 0.; s.gladkosc = lerp(.08, .58, mokro * piach); s.alfa = 1.; return;
 #else
     float2 dx = ddx(xz), dy = ddy(xz); TSuma t = (TSuma)0;
     TWarstwa(0, xz / _Kafle1.x, dx / _Kafle1.x, dy / _Kafle1.x, m1.g, _O0.rgb, dal, t); TWarstwa(1, xz / _Kafle1.y, dx / _Kafle1.y, dy / _Kafle1.y, su, _O1.rgb, dal, t); TWarstwa(2, xz / _Kafle1.z, dx / _Kafle1.z, dy / _Kafle1.z, m1.b, _O2.rgb, dal, t); TWarstwa(3, xz / _Kafle1.w, dx / _Kafle1.w, dy / _Kafle1.w, m1.a, _O3.rgb, dal, t);
@@ -73,13 +73,13 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
         float2 wf = float2(.83, .56); float ph = dot(xz, wf) * 21. + BraxSzum(xz * .75) * 7. + BraxSzum(xz * 2.6) * 2.2, am = smoothstep(.28, .72, BraxSzum(xz * .17 + 3.)) * su * bl; n += wf * (cos(ph) * .20 * am); k *= 1. + sin(ph) * .045 * am; k *= lerp(1., lerp(.93, 1.06, BraxSzum(xz * .33 + 7.)), su);
     }
     // odciski butów na piasku
-    float okno = _BraxSladyPar.w > .5 ? smoothstep(15.6, 14.2, max(abs(xz.x - _BraxSladyPar.x), abs(xz.y - _BraxSladyPar.y))) * saturate(m1.r) : 0.;
+    float okno = _BraxSladyPar.w > .5 ? smoothstep(15.6, 14.2, max(abs(xz.x - _BraxSladyPar.x), abs(xz.y - _BraxSladyPar.y))) * piach : 0.;
     if (okno > 0.)
     {
         float2 mp = SAMPLE_TEXTURE2D(_BraxSladyMapa, sampler_BraxSladyMapa, xz * _BraxSladyPar.z).rg; const float e = .016;
         float2 sp = float2(BraxWysSladu(xz + float2(e, 0)) - BraxWysSladu(xz - float2(e, 0)), BraxWysSladu(xz + float2(0, e)) - BraxWysSladu(xz - float2(0, e))) * okno; n -= sp * 2.9; k *= lerp(1., lerp(.50, .42, mokro), mp.r * okno) * (1. + mp.g * okno * .10);
     }
-    s.albedo = k; s.n = normalize(N + float3(n.x, 0., n.y) * lerp(1., .6, dal)); s.zaciem = lerp(1., orm.r, .7); s.metal = 0.; s.gladkosc = lerp(clamp((1. - orm.g) * .55, .02, .30), .58, mokro * saturate(m1.r)); s.alfa = 1.;
+    s.albedo = k; s.n = normalize(N + float3(n.x, 0., n.y) * lerp(1., .6, dal)); s.zaciem = lerp(1., orm.r, .7); s.metal = 0.; s.gladkosc = lerp(clamp((1. - orm.g) * .55, .02, .30), .58, mokro * piach); s.alfa = 1.;
 #endif
 }
 #endif

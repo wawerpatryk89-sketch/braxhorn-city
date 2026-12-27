@@ -1,0 +1,40 @@
+#if UNITY_EDITOR
+using System.Collections;
+using System.Collections.Generic;
+using System.Globalization;
+using System.IO;
+using System.Linq;
+using System.Reflection;
+using UnityEngine;
+
+/// <summary>OBCHÓD WYSPY: Brax staje w każdym miejscu z pliku pilot/obchod_wyspa.txt, patrzy we wskazaną stronę, robi krok; gra zapisuje zdjęcie, liczbę klatek i to, czy nie spadł. Linia z „&gt;” to ścieżka: idzie nią sam od początku do końca. Najpierw sprawdza Claude, dopiero potem właściciel.</summary>
+public sealed class BraxWyspaObchod : MonoBehaviour
+{
+    public string katalog = ""; const int W = 640, H = 360, Kol = 4, Rz = 4; const float K = 1.2944444f; public static string Stan = "nie było obchodu"; static readonly Vector3 Poz = new Vector3(700f, -2.59f, -6500f);
+    const BindingFlags F = BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public; static readonly FieldInfo Yaw = typeof(BraxGymPlayer).GetField("yaw", F), Pit = typeof(BraxGymPlayer).GetField("pitch", F);
+    static float L(string s) => float.Parse(s.Trim(), CultureInfo.InvariantCulture); static Vector3 M(string x, string y, string z) => Poz + new Vector3(L(x), L(y), L(z)) * K;
+    static void Kamera(BraxGymPlayer g, Vector3 cel) { var d = cel - (g.transform.position + Vector3.up * 1.7f * K); float y = Quaternion.LookRotation(new Vector3(d.x, 0f, d.z).sqrMagnitude < .01f ? Vector3.forward : new Vector3(d.x, 0f, d.z)).eulerAngles.y, p = -Mathf.Atan2(d.y, new Vector2(d.x, d.z).magnitude) * Mathf.Rad2Deg; Yaw?.SetValue(g, y + 180f); Pit?.SetValue(g, Mathf.Clamp(p, -35f, 50f)); }
+    IEnumerator Start()
+    {
+        var g = BraxChampionsGry.Gracz; string pl = Path.Combine(katalog, "obchod_wyspa.txt"); if (!g || !File.Exists(pl)) { Stan = "nie ma gracza albo listy"; Destroy(gameObject); yield break; } var op = new List<string>(); Texture2D a = null; int nr = 0, ark = 0, zle = 0;
+        void Zapisz() { if (!a) return; a.Apply(false); File.WriteAllBytes(Path.Combine(katalog, "obchod_Wyspa_" + ark++ + ".jpg"), a.EncodeToJPG(86)); Destroy(a); a = null; }
+        foreach (var l in File.ReadAllLines(pl).Select(x => x.Trim()).Where(x => x.Length > 3 && x[0] != '#'))
+        {
+            string uw = "", n; if (l[0] == '>')
+            {
+                var q = l.Substring(1).Split(';'); n = q[0]; var pu = q.Skip(1).Select(x => x.Split(',')).Where(x => x.Length == 3).Select(x => M(x[0], x[1], x[2])).ToList(); Stan = "ścieżka " + n; g.TravelTo(pu[0] + Vector3.up * .15f, 0f); yield return new WaitForSeconds(1.2f); int i = 1; float stoi = 0f, naj = 0f, dr = 0f; var os = g.transform.position; float t0 = Time.time; while (i < pu.Count && Time.time - t0 < 90f)
+                {
+                    var p = g.transform.position; var d = pu[i] - p; float dy = p.y - pu[i].y; d.y = 0f; if (d.magnitude < 1.1f * K) { naj = Mathf.Max(naj, Mathf.Abs(dy)); if (Mathf.Abs(dy) > 1.3f * K) uw += " pkt" + i + " " + (dy / K).ToString("F1") + " m"; i++; stoi = 0f; continue; } Yaw?.SetValue(g, Quaternion.LookRotation(d).eulerAngles.y + 180f); BraxGymPlayer.Proba = new Vector2(0f, 1f); BraxGymPlayer.ProbaDo = Time.time + .2f; yield return null; float kr = (g.transform.position - p).magnitude; dr += kr; stoi = kr < Time.deltaTime * .6f ? stoi + Time.deltaTime : 0f; if (stoi > 2.5f) { uw += " UTKNĄŁ przy punkcie " + i + " " + ((g.transform.position - Poz) / K).ToString("F1"); break; }
+                }
+                BraxGymPlayer.Proba = Vector2.zero; if (i < pu.Count && !uw.Contains("UTKN")) uw += " NIE DOSZEDŁ, punkt " + i + " z " + pu.Count; if (uw != "") zle++; op.Add("> " + n + ": " + (dr / K).ToString("F0") + " m, najdalej od linii w pionie " + (naj / K).ToString("F1") + " m" + uw); File.WriteAllLines(Path.Combine(katalog, "obchod_Wyspa.txt"), op); continue;
+            }
+            var c = l.Split(';'); n = c[0]; Stan = nr + " " + n; var m0 = M(c[1], c[2], c[3]); var cel = M(c[4], c[5], c[6]); string fl = c.Length > 7 ? c[7].Trim() : ""; bool woda = fl.Contains('w'), stoj = fl.Contains('s'); if (!woda && !fl.Contains('d')) { if (Physics.Raycast(m0 + Vector3.up * 1.6f * K, Vector3.down, out var h, 9f * K, ~(1 << 8), QueryTriggerInteraction.Ignore)) m0 = h.point; else uw += " NIE MA PODŁOGI"; } g.TravelTo(m0 + Vector3.up * .1f, 0f); yield return null; Kamera(g, cel); yield return new WaitForSeconds(2.2f); var p0 = g.transform.position;
+            if (!stoj) { BraxGymPlayer.Proba = new Vector2(0f, 1f); BraxGymPlayer.ProbaDo = Time.time + .7f; yield return new WaitForSeconds(1f); } var p1 = g.transform.position; if (!woda && p1.y < p0.y - 1.6f) uw += " SPADŁ " + (p0.y - p1.y).ToString("F1"); if (!woda && Mathf.Abs(p0.y - m0.y) > .8f) uw += " LĄDOWANIE " + (p0.y - m0.y).ToString("F1"); if (!stoj && !woda && (p1 - p0).magnitude < .2f) uw += " NIE MOŻE RUSZYĆ"; Kamera(g, cel); yield return new WaitForSeconds(.8f); int kl = 0; float tt = 0f, naj2 = 0f; while (tt < 1.2f) { yield return null; tt += Time.unscaledDeltaTime; naj2 = Mathf.Max(naj2, Time.unscaledDeltaTime); kl++; }
+            if (uw != "") zle++; op.Add(nr + " " + n + " " + (kl / tt).ToString("F0") + " kl/s (najdłuższa " + (naj2 * 1000f).ToString("F0") + " ms) " + ((p1 - Poz) / K).ToString("F1") + uw + " | " + BraxRoslinyMM.Rysowan);
+            yield return new WaitForEndOfFrame(); var o = ScreenCapture.CaptureScreenshotAsTexture(); if (fl.Contains('D')) File.WriteAllBytes(Path.Combine(katalog, "duze_" + n.Replace(' ', '_') + ".jpg"), o.EncodeToJPG(88)); var m = RenderTexture.GetTemporary(W, H, 0, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); Graphics.Blit(o, m); int j = nr % (Kol * Rz); if (j == 0) { Zapisz(); a = new Texture2D(W * Kol, H * Rz, TextureFormat.RGB24, false); }
+            var by = RenderTexture.active; RenderTexture.active = m; a.ReadPixels(new Rect(0, 0, W, H), j % Kol * W, (Rz - 1 - j / Kol) * H, false); RenderTexture.active = by; RenderTexture.ReleaseTemporary(m); Destroy(o); nr++; File.WriteAllLines(Path.Combine(katalog, "obchod_Wyspa.txt"), op);
+        }
+        Zapisz(); File.WriteAllLines(Path.Combine(katalog, "obchod_Wyspa.txt"), op); Stan = "obchód wyspy gotowy: miejsc " + nr + ", z uwagami " + zle; Destroy(gameObject);
+    }
+}
+#endif

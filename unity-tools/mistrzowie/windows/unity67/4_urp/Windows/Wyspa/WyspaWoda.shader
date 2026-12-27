@@ -33,9 +33,9 @@ Shader "Braxhorn/WyspaWoda"
             CBUFFER_START(UnityPerMaterial)
                 float4 _Barwa, _Pochlanianie; float _Typ, _Metnosc, _Fala, _Plyn;
             CBUFFER_END
-            struct We { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            struct Wy { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float oko : TEXCOORD3; UNITY_VERTEX_INPUT_INSTANCE_ID };
-            Wy W(We v) { Wy o = (Wy)0; UNITY_SETUP_INSTANCE_ID(v); UNITY_TRANSFER_INSTANCE_ID(v, o); o.ws = TransformObjectToWorld(v.p.xyz); o.n = TransformObjectToWorldNormal(v.n); o.uv = v.uv; o.cs = TransformWorldToHClip(o.ws); o.oko = o.cs.w; return o; }
+            struct We { float4 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 k : COLOR; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            struct Wy { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float oko : TEXCOORD3; float kry : TEXCOORD4; UNITY_VERTEX_INPUT_INSTANCE_ID };
+            Wy W(We v) { Wy o = (Wy)0; UNITY_SETUP_INSTANCE_ID(v); UNITY_TRANSFER_INSTANCE_ID(v, o); o.ws = TransformObjectToWorld(v.p.xyz); o.n = TransformObjectToWorldNormal(v.n); o.uv = v.uv; o.kry = v.k.a; o.cs = TransformWorldToHClip(o.ws); o.oko = o.cs.w; return o; }
             float2 Zm(float2 p) { return SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, p).xy * 2. - 1.; }
             float3 Niebo(float3 r) { r = normalize(float3(r.x, max(r.y, .02), r.z)); float3 c = MM127Niebo(float3(.35, .5, .75), r); return c; }
             // odbicie tego, co stoi nad wodą: promień idzie po obrazie i zatrzymuje się na drzewie albo skale
@@ -58,11 +58,11 @@ Shader "Braxhorn/WyspaWoda"
                 Light sl = GetMainLight(TransformWorldToShadowCoord(i.ws)); float cien = sl.shadowAttenuation; float3 L = sl.direction, slo = sl.color, amb = SampleSH(float3(0, 1, 0)); float4 wy;
                 if (_Typ > 1.5)
                 {
-                    // spadająca woda i kipiel: trzy smugi z różną prędkością, światło jak na pianie
-                    float2 u = i.uv; float a, k;
-                    if (_Typ < 2.5) { float3 A = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, u + float2(0, t * _Plyn)).rga, B = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, u * float2(1.7, .8) + float2(.37, t * _Plyn * 1.38)).rga, C = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, u * float2(.6, .45) + float2(.71, t * _Plyn * .8)).rga; a = saturate(A.z * .75 + B.z * .55 * A.z + C.z * .35); k = saturate(.62 + .5 * (A.x * .5 + B.x * .5) * (.5 + C.z * .5)); a *= .55 + .45 * smoothstep(.2, .7, BraxSzum(i.ws.xz * 1.3 + float2(0, i.ws.y * .35 + t * 3.1))); }
-                    else { float2 p = i.ws.xz; float A = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, p * .16 + t * float2(.03, .02)).a, B = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, p * .29 - t * float2(.04, .035)).a; float ob = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, u).a, puls = BraxSzum(p * .7 + t * float2(.5, .8)); a = ob * saturate(A * B * 1.7 + puls * .55); k = .92; }
-                    a *= smoothstep(0., .45, gr) * .92; float3 c = k * (slo * cien * (.45 + .4 * saturate(L.y)) * .32 + amb * .85); c = BlendDistanceFog(c, i.cs); return float4(c * GetPreExposureMultiplier(), a);
+                    // spadająca woda i kipiel z obliczeń kolegi: oś V to czas lotu, więc wszystkie warstwy idą z jedną prędkością i woda sama przyspiesza w dół; zanik na brzegach jest w kolorze wierzchołka
+                    float2 u = i.uv; float a, k; float3 nw = normalize(i.n);
+                    if (_Typ < 2.5) { float4 A = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, u + float2(0, t * _Plyn)); float2 zn = SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, u + float2(0, t * _Plyn)).xy * 2. - 1.; a = A.a * i.kry; k = dot(A.rgb, .3333) * (1. + zn.x * .35 * dot(cross(nw, float3(0, 1, 0)), L)); }
+                    else { float2 r2 = float2(.0125, .009) * t; float A = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, u + r2).a, B = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, u.yx * 1.31 - r2 * 1.4 + .37).a, puls = BraxSzum(i.ws.xz * .7 + t * float2(.5, .8)); a = saturate(lerp(A, max(A, B), puls) * i.kry * 1.15); k = .92; }
+                    a *= smoothstep(0., _Typ < 2.5 ? .45 : .06, gr) * (_Typ < 2.5 ? 1. : .92); float3 c = k * (slo * cien * (.45 + .4 * saturate(L.y)) * .32 + amb * .85); c = BlendDistanceFog(c, i.cs); return float4(c * GetPreExposureMultiplier(), a);
                 }
                 if (V.y < 0.) { float2 zz = Zm(i.ws.xz * .09 + t * .03) * .02; float3 sc = SampleSceneColor(scr + zz) / max(GetPreExposureMultiplier(), 1e-4); return float4(lerp(sc, _Barwa.rgb * (slo * .25 + amb), .45) * GetPreExposureMultiplier(), 1.); }      // spod wody
                 float2 p = i.ws.xz, pl = _Typ > .5 ? normalize(float2(ddy(i.uv.y) * ddx(p.x) - ddx(i.uv.y) * ddy(p.x), 1e-4)) * 0. : 0.; float bl = saturate(1. - odl / 140.);

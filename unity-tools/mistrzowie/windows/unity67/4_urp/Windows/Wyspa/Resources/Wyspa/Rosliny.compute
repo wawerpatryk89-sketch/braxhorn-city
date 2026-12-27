@@ -5,20 +5,20 @@
 #pragma kernel Proba
 #pragma kernel RozkazyT
 #pragma kernel RozkazyS
-struct Rodz { float4 odl; float4 inne; uint4 ad; };      // odl: koniec LOD0, LOD1, LOD2 (m modelu), promień; inne: środek y; ad: pierwszy, ile
+struct Rodz { float4 odl; float4 inne; uint4 ad; };      // odl: koniec LOD0, LOD1, LOD2 (m modelu), promień; inne: środek y, czy rzuca cień, koniec LOD3 (0 = trzy poziomy); ad: pierwszy, ile
 StructuredBuffer<float4> _Sztuki; StructuredBuffer<Rodz> _Rodzaje; RWStructuredBuffer<uint> _Widac, _Licznik; StructuredBuffer<uint> _Klucze; RWByteAddressBuffer _Args;
 float4 _Plaszcz[6]; float4 _Oko; int _Ile, _IleRoz, _IleKluczy, _Cien; float _Mnoz, _Blisko, _CienDokladny, _CienKrotnosc;
-[numthreads(64, 1, 1)] void Zeruj(uint3 id : SV_DispatchThreadID) { if ((int)id.x < _IleRoz * 3) _Licznik[id.x] = 0; }
+[numthreads(64, 1, 1)] void Zeruj(uint3 id : SV_DispatchThreadID) { if ((int)id.x < _IleRoz * 4) _Licznik[id.x] = 0; }
 // Poziomy szczegółów przenikają się (właściciel 27.12, 00:03: „jak to się rysuje słabo, przede mną wszystko, trawa”): w pasie przejścia sztuka jest na dwóch poziomach naraz, piksele dzielą się między nie szumem,
 // a każda kępa zmienia się w trochę innej odległości, więc nie ma linii idącej przed graczem. Numer sztuki: 21 bitów, wyżej 8 bitów przejścia i znak, czy poziom dopiero się pojawia.
 float Los1(uint n) { n = (n << 13) ^ n; n = n * (n * n * 15731u + 789221u) + 1376312589u; return (n & 0x7fffffffu) / 2147483647.; }
-void Daj(uint id, uint t, Rodz r, uint l, uint f) { uint n; InterlockedAdd(_Licznik[t * 3 + l], 1, n); _Widac[r.ad.x * 3 + l * r.ad.y + n] = id | (f << 21); }
+void Daj(uint id, uint t, Rodz r, uint l, uint f) { uint n; InterlockedAdd(_Licznik[t * 4 + l], 1, n); _Widac[r.ad.x * 4 + l * r.ad.y + n] = id | (f << 21); }
 [numthreads(64, 1, 1)] void Licz(uint3 id : SV_DispatchThreadID)
 {
     if ((int)id.x >= _Ile) return; float4 a = _Sztuki[id.x * 2], b = _Sztuki[id.x * 2 + 1]; uint t = (uint)(b.y + .5); Rodz r = _Rodzaje[t]; float ra = r.odl.w * a.w; float3 s = a.xyz + float3(0, r.inne.x * a.w, 0); float d = distance(s, _Oko.xyz), dm = d / (a.w * _Mnoz);
-    if (_Cien) { if (r.inne.y < .5) return; if (d > _Blisko + ra || d > ra * _CienKrotnosc || dm > r.odl.z) return; Daj(id.x, t, r, d < _CienDokladny + ra ? 1 : 2, 0); return; }      // cień: dokładny model tylko blisko, dalej uproszczony; małe rośliny z daleka cienia nie rzucają
-    float3 k = r.odl.xyz * lerp(.84, 1.12, Los1(id.x)); if (dm >= k.z) return; [unroll] for (int i = 0; i < 6; i++) if (dot(_Plaszcz[i].xyz, s) + _Plaszcz[i].w < -ra) return;
-    uint l = dm < k.x ? 0 : dm < k.y ? 1 : 2; float kon = l == 0 ? k.x : l == 1 ? k.y : k.z; uint q = (uint)(saturate((dm / kon - .78) / .22) * 255. + .5); Daj(id.x, t, r, l, q); if (l < 2 && q > 0) Daj(id.x, t, r, l + 1, q | 256u);
+    if (_Cien) { if (r.inne.y < .5) return; if (d > _Blisko + ra || d > ra * _CienKrotnosc || dm > max(r.odl.z, r.inne.z)) return; Daj(id.x, t, r, d < _CienDokladny + ra ? 1 : dm < r.odl.z ? 2 : 3, 0); return; }      // cień: dokładny model tylko blisko, dalej uproszczony; małe rośliny z daleka cienia nie rzucają
+    bool cz = r.inne.z > r.odl.z; float4 k = float4(r.odl.xyz, cz ? r.inne.z : r.odl.z) * lerp(.84, 1.12, Los1(id.x)); if (dm >= k.w) return; [unroll] for (int i = 0; i < 6; i++) if (dot(_Plaszcz[i].xyz, s) + _Plaszcz[i].w < -ra) return;
+    uint l = dm < k.x ? 0 : dm < k.y ? 1 : dm < k.z ? 2 : 3; float kon = l == 0 ? k.x : l == 1 ? k.y : l == 2 ? k.z : k.w; uint q = (uint)(saturate((dm / kon - .78) / .22) * 255. + .5); Daj(id.x, t, r, l, q); if (l < (cz ? 3u : 2u) && q > 0) Daj(id.x, t, r, l + 1, q | 256u);
 }
 [numthreads(64, 1, 1)] void Rozkazy(uint3 id : SV_DispatchThreadID) { if ((int)id.x < _IleKluczy) _Args.Store(id.x * 20 + 4, _Licznik[_Klucze[id.x]]); }
 

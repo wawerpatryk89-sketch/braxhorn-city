@@ -7,7 +7,7 @@ Shader "Braxhorn/WyspaTeren"
         [NoScaleOffset] _Reliefy ("Reliefy gruntów", 2DArray) = "" {}
         [NoScaleOffset] _Ormy ("Zaciemnienie i szorstkość", 2DArray) = "" {}
         [NoScaleOffset] _Maski1 ("Maski: piasek, trawa, ściółka, sucha trawa", 2D) = "red" {}
-        [NoScaleOffset] _Maski2 ("Maski: sucha ziemia, skała, droga", 2D) = "black" {}
+        [NoScaleOffset] _Maski2 ("Maski: sucha ziemia, skała, droga, mokry piasek", 2D) = "black" {}
         [NoScaleOffset] _Dziury ("Dziury", 2D) = "white" {}
         _MaDziury ("Dziury włączone", Float) = 0
         _Obszar ("Obszar", Vector) = (0,0,1,1)
