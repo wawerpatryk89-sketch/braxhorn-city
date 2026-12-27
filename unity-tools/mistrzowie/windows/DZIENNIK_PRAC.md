@@ -3,6 +3,13 @@
 Najnowsze na górze. Wzór:
 
 ```
+## 28.12.2026, 00:41 — Claude, konto 2: CAŁA NOWA WYSPA złożona, czeka na sprawdzenie w grze
+- Osiem paczek z `miasto-wyspa` w `Assets/WyspaZwierzat` (170 plików, 1349 MB; liście poprawione według `strony_lisci.py`, sumy sha256 zgodne). Kroki: `zwyspa nowa`, `wysokosci`, `obrazy`, `grunt`, `modele`, `skaly`, `rosliny`, `trawa`, `barwy`, `karta`, `budowle`, `pomost`, `jeziora`, `tory`, `koro`, `morze2`. Wszystkie wykonane i zapisane w scenie.
+- Moja droga z parkingu nałożona na nowy teren (`paczki/wjazd2`, tylko na Shadow).
+- Koro i Aurelia (`zwyspa koro`): model i ruchy właściciela, ryk i bicie w pierś to prawdziwe nagrania CC0 (freesound 397054, 367821), pomruk i oddech to niedźwiedź grizzly (519599). Koro ostrzega i szarżuje, ale Braxa nie rani.
+- **Jeszcze nieobejrzane w grze.** Pierwsze uruchomienie pokazało menu zamiast wyspy (wyścig z `playModeStartScene`, poprawione w `BraxWindowsPraca.cs`, niewgrane). O ok. 00:38 komputer Shadow przestał odpowiadać.
+- Następne: `zwyspa graj`, `zwyspa obchod` (40 miejsc z `pilot/obchod_wyspa.txt`), poprawki.
+
 ## 26.12.2026, 20:16–21:45 (Claude, konto 2) — PRACUJE
 - Wyspa według zdjęć kolegi (życzenia 211–231). Właściciel jeździ po niej jeepem na padzie. Obejrzane na zdjęciach z gry: dżungla i palmy, pomost z kładką aż do lądu, brama na słupach, drogowskazy, bar, parking z ośmioma jeepami, sawanna z zebrami, turkusowe morze, jezioro z wodospadem, kłębiaste chmury, odciski butów, ślady opon i kurz.
 - Rośliny rysuje karta (55 tys. sztuk). Dwie przyczyny, dla których nie było ich widać: `RWByteAddressBuffer` na buforze rozkazów nic nie zapisywał (teraz `RWBuffer<uint>`, skrypt sam sprawdza, która droga działa), a `RenderMeshIndirect` przesuwa wszystko o środek `worldBounds` (wierzchołek liczony od razu w świecie, `MM_SWIAT`).

@@ -22,7 +22,7 @@ public static class BraxWindowsPraca
     static BraxWindowsPraca()
     {
         ostatnie = EditorPrefs.GetString("BraxPilotOstatnie", ""); EditorApplication.update -= Tick; EditorApplication.update += Tick; Application.logMessageReceivedThreaded -= Dziennik; Application.logMessageReceivedThreaded += Dziennik;
-        EditorApplication.playModeStateChanged += s => Dopisz("TRYB " + s); foreach (var x in SessionState.GetString("BraxPilotKolejka", "").Split('\n')) if (x != "") Kolejka.Enqueue(x); SessionState.EraseString("BraxPilotKolejka"); AssemblyReloadEvents.beforeAssemblyReload += () => SessionState.SetString("BraxPilotKolejka", string.Join("\n", Kolejka)); EditorApplication.delayCall += () => { if (EditorSceneManager.playModeStartScene == null && File.Exists(Start)) EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Start); };
+        EditorApplication.playModeStateChanged += s => Dopisz("TRYB " + s); foreach (var x in SessionState.GetString("BraxPilotKolejka", "").Split('\n')) if (x != "") Kolejka.Enqueue(x); SessionState.EraseString("BraxPilotKolejka"); AssemblyReloadEvents.beforeAssemblyReload += () => SessionState.SetString("BraxPilotKolejka", string.Join("\n", Kolejka)); EditorApplication.delayCall += () => { if (!EditorApplication.isPlayingOrWillChangePlaymode && EditorSceneManager.playModeStartScene == null && File.Exists(Start)) EditorSceneManager.playModeStartScene = AssetDatabase.LoadAssetAtPath<SceneAsset>(Start); };
     }
 
     // pomiar fasad: na jakiej wysokości i co ile metrów są krawędzie szyb (z tego robimy piętra i pokoje za szkłem)
