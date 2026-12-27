@@ -80,7 +80,7 @@ public abstract class Zwierze : MonoBehaviour
         dom = transform.position; skala = transform.lossyScale.y; au = GetComponent<AudioSource>();
         if (!au) { au = gameObject.AddComponent<AudioSource>(); au.playOnAwake = false; au.spatialBlend = 1; au.minDistance = 1.5f; au.maxDistance = 35; }
         if (dzwieki != null) foreach (var d in dzwieki) if (d != null && d.nazwa != null) glosy[d.nazwa] = d.klipy;
-        zBryla = Bryly.ContainsKey(Gatunek_); B = BrylaDla(Gatunek_); NowaSkala(skala); Poziomy(gameObject); var gat = Gatunek.Dla(Gatunek_); if (gat != null && samodzielne) mozg = new Charakter(this, gat); if (Miekko) postawa = Postawa.Dla(this);
+        zBryla = Bryly.ContainsKey(Gatunek_); B = BrylaDla(Gatunek_); NowaSkala(skala); Poziomy(gameObject); var gat = Gatunek.Dla(Gatunek_); if (gat != null && samodzielne) mozg = new Charakter(this, gat); if (Miekko || Postawa.Wlaczona(Gatunek_)) postawa = Postawa.Dla(this);
         stare = GetComponentInChildren<Animation>(true);
         if (stare) { foreach (AnimationState s in stare) s.wrapMode = Jednorazowa(s.name) ? WrapMode.ClampForever : WrapMode.Loop; return; }
         var an = GetComponentInChildren<Animator>(true);

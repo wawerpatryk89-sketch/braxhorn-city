@@ -99,3 +99,11 @@ Najnowsze na górze. Wzór:
 - Pomiar miasta 00:58–01:04: 15 kl/s w mżawce z pomiarem, 26 w słońcu; wyspa nie jest wtedy wczytana. Szczegóły w punkcie 254.
 - Reklama z obrazu startowego pod „Horns First” (16:9 nieruchoma, 9:16 montowana w rytm) oddana właścicielowi; plików nie ma w repozytorium.
 - Życzenia 238–256 dopisane. Zlecenia dla wykonawcy wyspy: `ZLECENIE_WYSPA_REALIZM.md`.
+
+## 27.12.2026, 01:46 – Claude, konto 2
+- Długie charaktery: `DzienStadny.cs` (wspólne gesty stada), `HienaDzien`, `ZebraDzien`, `SlonDzien`, `ZyrafaDzien`, `MalpaDzien`, `KrokodylDzien`. Stado nadal wędruje i chodzi do wody, sceny dzieją się w przerwach (`Dzien.WStadzie`).
+- Poprawka: każda sztuka ma własne usposobienie (wcześniej całe stado miało jedno, bo przy narodzinach wszystkie nazywały się tak samo).
+- Postawa (głowa, szyja, łapy na gruncie) włączona także dla hieny, zebry, słonia i żyrafy: ten sam układ kości co tygrys, obejrzane w grze na zdjęciach, bez zniekształceń.
+- Drapieżnik z charakterem schodzi z drogi, gdy auto jedzie prosto na niego.
+- Hieny z charakterem nie skradają się do człowieka; polują stadem na zebry, małpy i żyrafy, chodzą za tygrysem.
+- Do sprawdzania: `zwyspa safari:Gatunek:kąt:odległość:sztuka:pochylenie`, `zwyspa safari:seria:nazwa:ile:co`, `zwyspa safari:scena:nazwa_sceny`, `zwyspa safari:koniec`, `zwyspa dni:Gatunek`, `zwyspa postawa:lista`.

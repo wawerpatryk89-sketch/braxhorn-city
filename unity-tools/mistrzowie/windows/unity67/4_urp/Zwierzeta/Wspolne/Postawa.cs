@@ -14,6 +14,8 @@ public sealed class Postawa : MonoBehaviour
     Noga[] nogi;
 
     static Transform Zn(Transform t, string n) { if (t.name == n) return t; foreach (Transform c in t) { var w = Zn(c, n); if (w) return w; } return null; }
+    // inne gatunki maja ten sam uklad kosci co tygrys; wlaczane po kolei, gdy sprawdzone w grze (pilot: zwyspa postawa:Hiena,Zebra)
+    static string lista; public static bool Wlaczona(string gatunek) { if (lista == null) lista = "," + PlayerPrefs.GetString("BraxPostawa", "Hiena,Zebra,Slon,Zyrafa") + ","; return lista.Contains("," + gatunek + ","); } public static void Ustaw(string gatunki) { PlayerPrefs.SetString("BraxPostawa", gatunki); PlayerPrefs.Save(); lista = null; }
     public static Postawa Dla(Zwierze z)
     {
         var r = z.transform; if (!Zn(r, "Szkielet") || !Zn(r, "Klatka") || !Zn(r, "Srodrecze_L") || !Zn(r, "Srodstopie_L")) return null; var p = z.gameObject.AddComponent<Postawa>(); p.z = z; p.sz = Zn(r, "Szkielet"); p.ledz = Zn(r, "Ledzwie"); p.klat = Zn(r, "Klatka"); p.sz1 = Zn(r, "Szyja1"); p.sz2 = Zn(r, "Szyja2"); p.gl = Zn(r, "Glowa"); p.zuch = Zn(r, "Zuchwa"); for (int i = 0; i < 8; i++) p.og[i] = Zn(r, "Ogon0" + (i + 1));
