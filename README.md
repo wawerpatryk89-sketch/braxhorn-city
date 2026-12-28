@@ -58,7 +58,9 @@ Cofnięcie: blok 30a z pierwszej paczki, blok 32a z próbki, dwa nowe obiekty us
 
 ## Realizm z 28.12: całe Bartodzieje i Stary Rynek (NAJNOWSZE)
 
-Folder `realizm`: 25 paczek, 1080 plików, po rozpakowaniu około 2,2 GB. **Zastępuje foldery `probka` i `ustawki`**: wystarczy pierwsza paczka i ta.
+**Wersja 2 (28.12, ok. 01:30).** Kto pobrał wcześniej, pobiera jeszcze raz do pustego folderu.
+
+Folder `realizm`: 26 paczek, 1085 plików, po rozpakowaniu około 2,3 GB. **Zastępuje foldery `probka` i `ustawki`**: wystarczy pierwsza paczka i ta.
 
 1. Skopiować `pobierz.ps1` i `klucz.xml` do kolejnego nowego folderu, bez podfolderu `pobrane`.
 2. Uruchomić:
