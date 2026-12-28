@@ -427,3 +427,8 @@ Dopisane 25.12, 20:41–20:43:
 380. (28.12, 20:00) Brax zapada się w ziemię, schody zasypane, kliny ziemi obok schodów.
 381. (28.12, 20:13) Wnętrze budynku powitalnego prześwietlone, wstawione postacie do usunięcia.
 382. (28.12, 20:25) Postacie w budynkach przystani nie miały żadnych animacji. Człowiek w grze pojawia się dopiero wtedy, gdy się rusza i został obejrzany w ruchu.
+383. (28.12, 20:24) Czat ma sam powiedzieć, kiedy przejść na nowy, zanim zacznie się psuć. Wszystko ma być pełnym realizmem: kolory, światła, ruch.
+384. (28.12, 20:38) Ciosy goryla mają naprawdę trafiać w postać i wyglądać jak najbardziej realistycznie.
+385. (28.12, 20:39) Schody na wyspie to „kpina”. Zrobić porządne od nowa.
+386. (28.12, 20:41) Zwierzęta latają w powietrzu.
+387. (28.12, 20:49) Gdy chodzi się po wodzie albo przy brzegu, woda ma bryzgać spod nóg. To tylko przykład: takie efekty to podstawa wszędzie (kurz, piach, liście, kroki).
