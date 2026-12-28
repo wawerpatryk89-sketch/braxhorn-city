@@ -426,3 +426,4 @@ Dopisane 25.12, 20:41–20:43:
 379. (28.12, 19:58) Więcej tygrysów i życia przy drogach, tygrys wskakuje na maskę; skok bez „połamańca”.
 380. (28.12, 20:00) Brax zapada się w ziemię, schody zasypane, kliny ziemi obok schodów.
 381. (28.12, 20:13) Wnętrze budynku powitalnego prześwietlone, wstawione postacie do usunięcia.
+382. (28.12, 20:25) Postacie w budynkach przystani nie miały żadnych animacji. Człowiek w grze pojawia się dopiero wtedy, gdy się rusza i został obejrzany w ruchu.

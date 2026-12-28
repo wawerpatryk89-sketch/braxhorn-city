@@ -69,7 +69,7 @@ Działa sama wyspa (`zwyspa graj`). Kompilacja bez błędów, przy obchodzie 25�
 5. **Tygrys skacze jak „połamaniec”** (19:59).
 6. **Światło we wnętrzach przystani**: ściany i podłogi wypalone na biało. Lampy w `BraxWyspaWnetrza.cs` mają `intensity = moc * 5.5` (dużo za mocno), a tynk zmieniłem na prawie biały.
 7. **Góra ziemi w środku wypożyczalni jeepów**, za ladą od wschodu.
-8. **Postacie we wnętrzach**: przy recepcji stoi wąsaty mężczyzna w różowej sukience, inni są prześwietleni. Wstawiłem je bez pokazania właścicielowi. Najprościej je wyłączyć (grupa „ludzie” w „Wyspa | wnętrza przystani”) i dodawać po jednej, po jego zgodzie.
+8. **Postacie we wnętrzach**: „ani animacji nie miały nic, tragedia” (20:25), stoją jak kukły. Przyczyna nieznana, w dzienniku pilota nie ma błędu ruchu. Prowadzi je `BraxObslugaMM.cs`, nowy skrypt, którego ruchu nikt nie obejrzał. Przy recepcji stoi wąsaty mężczyzna w różowej sukience, inni są prześwietleni. Wstawiłem je bez pokazania właścicielowi. Najprościej je wyłączyć (grupa „ludzie” w „Wyspa | wnętrza przystani”) i dodawać po jednej, po jego zgodzie.
 
 **B. Wygląd**
 9. **Skały przy drogach to „tragedia”** (19:21, 19:22): z bliska rozciągnięte, rozmyte pasy, ostre stożki, kamera auta wjeżdża w środek skały.
