@@ -4,6 +4,7 @@
 #define MM_WLASNE
 #define MM_CIECIE
 #include "Assets/Windows/URP/MMPodstawa.hlsl"
+#include "Assets/Windows/URP/BraxPekniecia.hlsl"
 TEXTURE2D_ARRAY(_Kolory); SAMPLER(sampler_Kolory); TEXTURE2D_ARRAY(_Reliefy); SAMPLER(sampler_Reliefy); TEXTURE2D_ARRAY(_Ormy); SAMPLER(sampler_Ormy);
 TEXTURE2D(_Maski1); SAMPLER(sampler_Maski1); TEXTURE2D(_Maski2); SAMPLER(sampler_Maski2); TEXTURE2D(_Dziury); SAMPLER(sampler_Dziury);
 CBUFFER_START(UnityPerMaterial)
@@ -79,7 +80,7 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
     [branch] if (m2.g > .05 && odl < 34.)
     {
         float3 b2 = abs(N); float2 ud = b2.y > max(b2.x, b2.z) ? d.ws.xz : b2.x > b2.z ? d.ws.zy : d.ws.xy; ud *= 5.3 / _Kafle2.y; float bl2 = saturate(1. - odl / 34.) * saturate(m2.g * 1.4); float3 dr = SAMPLE_TEXTURE2D_ARRAY(_Kolory, sampler_Kolory, ud, 5).rgb, ds = SAMPLE_TEXTURE2D_ARRAY_LOD(_Kolory, sampler_Kolory, ud, 5, 9.).rgb;
-        k *= lerp(1., clamp(dr / max(ds, .02), .5, 1.7), bl2 * .75); n += UnpackNormal(SAMPLE_TEXTURE2D_ARRAY(_Reliefy, sampler_Reliefy, ud, 5)).xy * bl2 * .8;
+        k *= lerp(1., clamp(dr / max(ds, .02), .5, 1.7), bl2 * .75); n += UnpackNormal(SAMPLE_TEXTURE2D_ARRAY(_Reliefy, sampler_Reliefy, ud, 5)).xy * bl2 * .8; float3 n3 = 0.; BSpekaj(d.ws, odl, saturate(m2.g * 1.5 - .3), k, n3, orm.r); n += float2(dot(n3, float3(1., 0., 0.)), dot(n3, float3(0., 0., 1.)));
     }
     [branch] if (mokro > .02) { float3 srM = SAMPLE_TEXTURE2D_ARRAY_LOD(_Kolory, sampler_Kolory, xz / _Kafle2.w, 7, 6.).rgb * _O7.rgb; k = lerp(k, srM * lerp(.94, 1.08, szum), mokro * .55); n *= 1. - mokro * .72; }      // pręgi na mokrym piasku ledwo widoczne
     k *= 1. + .34 * lag * saturate(su + mokro * .6);
