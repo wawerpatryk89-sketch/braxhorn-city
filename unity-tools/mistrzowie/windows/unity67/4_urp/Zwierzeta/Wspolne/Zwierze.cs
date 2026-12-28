@@ -183,7 +183,7 @@ public abstract class Zwierze : MonoBehaviour
         if (Time.time < nastRozejscie) return; nastRozejscie = Time.time + UnityEngine.Random.Range(.6f, .9f); if (!zBryla || SamoSteruje || NaAucie || Skacze_ || stan == "Chodzi" || stan == "Biegnie" || !Natura.Blisko(transform.position, 70f) || mozg != null && (mozg.Poluje || !mozg.Zyje || mozg.mlode && Gatunek_ != "Malpa")) return;
         foreach (var o in Wszystkie)
         {
-            if (o == this || !o.zBryla || o.SamoSteruje || !o.isActiveAndEnabled || o.mozg != null && !o.mozg.Zyje || o.Gatunek_ != Gatunek_ || GetInstanceID() < o.GetInstanceID() || (o.transform.position - transform.position).sqrMagnitude > 9f * skala * skala || MiedzyCialami(this, o) > -.30f * Mathf.Min(Szer, o.Szer)) continue;
+            if (o == this || !o.zBryla || o.SamoSteruje || !o.isActiveAndEnabled || o.mozg != null && !o.mozg.Zyje || o.Gatunek_ != Gatunek_ || GetHashCode() < o.GetHashCode() || (o.transform.position - transform.position).sqrMagnitude > 9f * skala * skala || MiedzyCialami(this, o) > -.30f * Mathf.Min(Szer, o.Szer)) continue;
             for (int i = 0; i < 10; i++) { var k = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f) * Vector3.forward * (Przod + o.Przod + Szer) * UnityEngine.Random.Range(1.2f, 2.2f); Vector3 g; if (!Grunt(transform.position + k, out g)) continue; if (mozg != null && mozg.dzien != null) mozg.dzien.Przerwij(); RozkazIdz(g, false, 1f); nastRozejscie = Time.time + 4f; return; }
         }
     }

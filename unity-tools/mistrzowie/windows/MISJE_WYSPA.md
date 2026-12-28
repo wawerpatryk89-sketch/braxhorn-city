@@ -29,3 +29,10 @@ Osobna przygoda fabularna w dżungli: trochę survivalu, tajemnic, akcji i niebe
 - Jedna historia: ekspedycja (2) szukała laboratorium (11), czarna skrzynka (3) ma jego współrzędne, plemię pilnuje Aurelii i zna wejście.
 - Gracz nie ma broni, więc kłusownicy i organizacja (5, 8) to skradanie i walka wręcz.
 - Od czego zacząć: słonie na drodze, tygrys w trawie i wąż na masce (zwierzęta już są), potem 7, 4, 6. Najcięższe: 9, 3, 11.
+
+## Ukryta wioska plemienia (właściciel 28.12.2026, 21:55)
+- Miejsce wybrane z pomiaru wyspy: **plan (46, -126), wysokość 19,2 m**, w świecie (759.5, 22.3, -6663.1). Równe koło o promieniu 20 m (różnica 2,6 m), 106 m od najbliższej drogi, dżungla dookoła (170 drzew w 45 m). Zapas: plan (184, -156) i (100, -156).
+- Wioska ma się zmieścić w kole o średnicy 36 m. Drzewa w środku usuwa ten, kto wstawia wioskę na wyspę.
+- Nie ma jej na mapie i nic na ekranie o niej nie mówi. Trafia się na nią przypadkiem.
+- Mieszkańcy: każdy ma swój charakter i zajęcie, myśliwi chodzą na polowania. Zasada gry „bez broni”: pytanie do właściciela, czy włócznie są dozwolone, czy tylko sieci i pułapki.
+- Propozycja misji: nieufność → zaginiony myśliwy → ślady → ranny przy tygrysie → odprowadzenie → starszy pokazuje przejście, którego nikt nie zna.
