@@ -19,6 +19,7 @@ Dział kreator: postać robiona przez gracza. Nick jest tylko na ekranie, sędzi
 Dział sceny: Brax i Nyxa razem na mieście. Zaczepka, spojrzenie, pytanie, odpowiedź i akcja w 13 wersjach, odpuszczanie, bójka, po bójce, zwykłe spacery oraz scena z rękawicami, gdy los da ich parę (nie walczą ze sobą).
 Dział miejsca: obsługa i klient w każdym miejscu (kasyno z każdą grą i liczbami, biuro nieruchomości, bary, sklepy, bank, hotel, szpital, komisariat, salon, stacja, taxi, tor, port).
 Dział grupki_na_ustawki: 12 zadymiarzy, Portowi, Blokowi i Nocni. Dział zapowiedz_gali: teksty z GLOSY_ZAPOWIADAJACY.md.
+wyspa_teksty_na_pozniej.json: szkic tekstów na wyspę, odłożony przez właściciela 28.12. Nie nagrywać i nie wkładać, dopóki nie wróci do tematu.
 Pole rekwizyt przy kwestii: bez tego przedmiotu na scenie kwestię pominąć. Wyglądu i ruchów postaci nie zmieniać.
 To same teksty: nic z tego nie jest nagrane i czeka na zgodę właściciela. Właściciel wybiera jeszcze między ElevenLabs a Sound z ChatGPT (gałąź glosy-sound-pl).
 

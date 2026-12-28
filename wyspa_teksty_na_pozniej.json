@@ -1,0 +1,3710 @@
+{
+ "stan_zlecenia": "ODŁOŻONE przez właściciela 28.12.2026, 23:29 („to potem zrobimy”). Nie nagrywać i nie wkładać do gry. Wrócić, gdy na wyspie będą postacie.",
+ "cel": "Każdy na wyspie ma co powiedzieć: obsługa, turyści, Brax i Nyxa przy każdym zwierzęciu, 11 misji właściciela, losowe zdarzenia i ukryta wioska Koraku.",
+ "stan": "Same teksty. Misje są pomysłem właściciela z MISJE_WYSPA.md, robić je dopiero po przyjęciu wyspy. Kto dokładnie stoi w którym budynku, trzeba dopasować do osób z Dane/wnetrza.txt; płeć głosu ma pasować do postaci.",
+ "zasady": [
+  "O wiosce Koraku nikt poza nią nie mówi ani słowa, nie ma jej w napisach ani na mapie.",
+  "O kwiecie wolno powiedzieć tylko, że goryl pilnuje i co kwiat daje. Nikt nie podpowiada, jak go zdobyć.",
+  "Koro i inne zwierzęta nie mówią. Mają prawdziwe odgłosy.",
+  "Bez broni i kradzieży: kłusownicy i transport to skradanie i walka wręcz, znalezionych pieniędzy i skarbu Brax nie zabiera.",
+  "Kwestie Nyxy tylko wtedy, gdy ona naprawdę idzie z Braxem. Bez niej mówi sam Brax.",
+  "Przy zwierzęciu jedno zdanie na spotkanie, ten sam gatunek najwcześniej po 10 minutach.",
+  "Podczas ataku kwestie atak_* lecą w tej kolejności: początek, trwa, słabnie albo koniec.",
+  "Koraku mówią normalnym, pełnym językiem. Są spokojni i dumni, nie są śmieszni. Misja „zaginiony myśliwy” to propozycja, czeka na zgodę właściciela."
+ ],
+ "osoby": [
+  {
+   "id": "bilety",
+   "imie": "Tosia",
+   "grupa": "Przystań",
+   "plec": "kobieta",
+   "wiek": 24,
+   "barwa": "jasny, żywy, uśmiechnięty",
+   "kim_jest": "sprzedaje bilety na prom i safari, mówi jak konduktorka na wakacjach"
+  },
+  {
+   "id": "bruno",
+   "imie": "Bruno",
+   "grupa": "Przystań",
+   "plec": "mężczyzna",
+   "wiek": 48,
+   "barwa": "spokojny, ziemisty, z suchym humorem",
+   "kim_jest": "przewodnik w domu powitalnym, mówi mało i zawsze prawdę"
+  },
+  {
+   "id": "gwidon",
+   "imie": "Gwidon",
+   "grupa": "Przystań",
+   "plec": "mężczyzna",
+   "wiek": 39,
+   "barwa": "szorstki, rozbawiony",
+   "kim_jest": "wypożycza jeepy, każdemu autu nadał imię"
+  },
+  {
+   "id": "malina",
+   "imie": "Malina",
+   "grupa": "Przystań",
+   "plec": "kobieta",
+   "wiek": 31,
+   "barwa": "ciepły, leniwy, wakacyjny",
+   "kim_jest": "beach bar, mówi jak fala, która się nie spieszy"
+  },
+  {
+   "id": "ignac",
+   "imie": "Ignac",
+   "grupa": "Przystań",
+   "plec": "mężczyzna",
+   "wiek": 60,
+   "barwa": "zachrypnięty, dobroduszny",
+   "kim_jest": "bar przy plaży, zna każdą opowieść i skraca je do jednego zdania"
+  },
+  {
+   "id": "iga",
+   "imie": "Iga",
+   "grupa": "Przystań",
+   "plec": "kobieta",
+   "wiek": 35,
+   "barwa": "konkretny, spokojny pod presją",
+   "kim_jest": "ratowniczka medyczna, liczy ludzi, bandaże i godziny"
+  },
+  {
+   "id": "olaf",
+   "imie": "Olaf",
+   "grupa": "Przystań",
+   "plec": "mężczyzna",
+   "wiek": 57,
+   "barwa": "gruby, morski, powolny",
+   "kim_jest": "sternik promu i łodzi, odpływa co do minuty"
+  },
+  {
+   "id": "zygmunt",
+   "imie": "Zygmunt",
+   "grupa": "Goście",
+   "plec": "mężczyzna",
+   "wiek": 65,
+   "barwa": "przejęty, trochę piskliwy ze strachu",
+   "kim_jest": "turysta z aparatem, zawsze o krok za blisko zwierzęcia"
+  },
+  {
+   "id": "kornelia",
+   "imie": "Kornelia",
+   "grupa": "Goście",
+   "plec": "kobieta",
+   "wiek": 27,
+   "barwa": "szybki, dramatyczny",
+   "kim_jest": "turystka, wszystko przeżywa na głos"
+  },
+  {
+   "id": "adela",
+   "imie": "Profesor Adela",
+   "grupa": "Misje",
+   "plec": "kobieta",
+   "wiek": 58,
+   "barwa": "niski, rzeczowy, bez paniki",
+   "kim_jest": "szefowa ekspedycji, notuje nawet w biegu"
+  },
+  {
+   "id": "igo",
+   "imie": "Igo",
+   "grupa": "Misje",
+   "plec": "mężczyzna",
+   "wiek": 23,
+   "barwa": "młody, nerwowy, żartuje ze strachu",
+   "kim_jest": "student z ekspedycji"
+  },
+  {
+   "id": "wiktor",
+   "imie": "Pilot Wiktor",
+   "grupa": "Misje",
+   "plec": "mężczyzna",
+   "wiek": 44,
+   "barwa": "zmęczony, z ironią",
+   "kim_jest": "pilot, który nie pytał, co wiezie"
+  },
+  {
+   "id": "kaleb",
+   "imie": "Kaleb",
+   "grupa": "Misje",
+   "plec": "mężczyzna",
+   "wiek": 46,
+   "barwa": "zimny, twardy",
+   "kim_jest": "szef kłusowników, liczy tylko pieniądze"
+  },
+  {
+   "id": "pomagier",
+   "imie": "Pomagier Kaleba",
+   "grupa": "Misje",
+   "plec": "mężczyzna",
+   "wiek": 30,
+   "barwa": "cienki, wystraszony",
+   "kim_jest": "pracuje dla Kaleba i bardzo tego żałuje"
+  },
+  {
+   "id": "dowodca",
+   "imie": "Dowódca",
+   "grupa": "Misje",
+   "plec": "mężczyzna",
+   "wiek": 51,
+   "barwa": "suchy, rozkazujący",
+   "kim_jest": "prowadzi nielegalny transport"
+  },
+  {
+   "id": "turbo",
+   "imie": "Turbo",
+   "grupa": "Misje",
+   "plec": "mężczyzna",
+   "wiek": 34,
+   "barwa": "krzykliwy, szczęśliwy",
+   "kim_jest": "organizuje wyścigi w błocie"
+  },
+  {
+   "id": "iskra",
+   "imie": "Iskra",
+   "grupa": "Misje",
+   "plec": "kobieta",
+   "wiek": 29,
+   "barwa": "zadziorny, pewny",
+   "kim_jest": "najlepsza na torze w dżungli"
+  },
+  {
+   "id": "nagranie",
+   "imie": "Głos z nagrania",
+   "grupa": "Misje",
+   "plec": "kobieta",
+   "wiek": 45,
+   "barwa": "cichy, zmęczony, jak ze starej taśmy",
+   "kim_jest": "badaczka z laboratorium, słychać ją tylko z głośników"
+  },
+  {
+   "id": "rokan",
+   "imie": "Rokan",
+   "grupa": "Koraku",
+   "plec": "mężczyzna",
+   "wiek": 33,
+   "barwa": "cichy, uważny",
+   "kim_jest": "tropiciel, czyta ziemię jak książkę, mówi szeptem nawet w wiosce"
+  },
+  {
+   "id": "nira",
+   "imie": "Nira",
+   "grupa": "Koraku",
+   "plec": "kobieta",
+   "wiek": 26,
+   "barwa": "bystry, szybki, ciekawski",
+   "kim_jest": "najlepsze oko w wiosce, pierwsza zadaje pytania"
+  },
+  {
+   "id": "arun",
+   "imie": "Arun",
+   "grupa": "Koraku",
+   "plec": "mężczyzna",
+   "wiek": 54,
+   "barwa": "głęboki, spokojny",
+   "kim_jest": "wódz, mówi krótko i czeka na odpowiedź"
+  },
+  {
+   "id": "seya",
+   "imie": "Seya",
+   "grupa": "Koraku",
+   "plec": "kobieta",
+   "wiek": 71,
+   "barwa": "miękki, stary, z uśmiechem",
+   "kim_jest": "starsza wioski, pamięta wszystko, żartuje bez uprzedzenia"
+  },
+  {
+   "id": "tarek",
+   "imie": "Tarek",
+   "grupa": "Koraku",
+   "plec": "mężczyzna",
+   "wiek": 38,
+   "barwa": "twardy, nieufny",
+   "kim_jest": "strażnik wejścia, lubi dopiero po trzeciej próbie"
+  }
+ ],
+ "dzialy": [
+  {
+   "rodzaj": "obsluga",
+   "id": "bilety",
+   "tytul": "budka z biletami",
+   "kiedy": "zawsze",
+   "kwestie": [
+    {
+     "id": "03ca7da8",
+     "kto": "bilety",
+     "sytuacja": "wchodzi",
+     "opis": "wyspa: budka z biletami",
+     "pl": "Dzień dobry na wyspie! Bilet w dwie strony? Polecam w dwie!",
+     "en": "Welcome to the island! A return ticket? I recommend return!",
+     "plik_pl": "bilety_03ca7da8.wav",
+     "plik_en": "bilety_03ca7da8_en.wav",
+     "emocja": "zywo",
+     "tempo": 1.1
+    },
+    {
+     "id": "72d5cad6",
+     "kto": "bilety",
+     "sytuacja": "wchodzi",
+     "opis": "wyspa: budka z biletami",
+     "pl": "Prom odpływa co do minuty. Olaf nie zna słowa „zaraz”.",
+     "en": "The ferry leaves on the minute. Olaf doesn't know the word “soon”.",
+     "plik_pl": "bilety_72d5cad6.wav",
+     "plik_en": "bilety_72d5cad6_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    },
+    {
+     "id": "1c24948a",
+     "kto": "bilety",
+     "sytuacja": "podaje",
+     "opis": "wyspa: budka z biletami",
+     "pl": "Proszę. Tygrysy biletów nie sprawdzają, więc pilnuj się sam.",
+     "en": "Here you go. The tigers don't check tickets, so watch out for yourself.",
+     "plik_pl": "bilety_1c24948a.wav",
+     "plik_en": "bilety_1c24948a_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    },
+    {
+     "id": "08be1a39",
+     "kto": "bilety",
+     "sytuacja": "ostatni_prom",
+     "opis": "wyspa: budka z biletami",
+     "pl": "Ostatni prom! Kto zostaje, ten zostaje z komarami!",
+     "en": "Last ferry! Anyone staying is staying with the mosquitoes!",
+     "plik_pl": "bilety_08be1a39.wav",
+     "plik_en": "bilety_08be1a39_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "d08b6257",
+     "kto": "bilety",
+     "sytuacja": "pa",
+     "opis": "wyspa: budka z biletami",
+     "pl": "Cały i zdrowy? Świetnie! Psujesz mi statystyki!",
+     "en": "Safe and sound? Great! You're ruining my statistics!",
+     "plik_pl": "bilety_d08b6257.wav",
+     "plik_en": "bilety_d08b6257_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "obsluga",
+   "id": "bruno",
+   "tytul": "dom powitalny i przewodnik",
+   "kiedy": "zawsze",
+   "kwestie": [
+    {
+     "id": "1ecce134",
+     "kto": "bruno",
+     "sytuacja": "wchodzi",
+     "opis": "wyspa: dom powitalny i przewodnik",
+     "pl": "Witaj. Trzy zasady: nie karm, nie dotykaj, nie uciekaj.",
+     "en": "Welcome. Three rules: don't feed, don't touch, don't run.",
+     "plik_pl": "bruno_1ecce134.wav",
+     "plik_en": "bruno_1ecce134_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "8a88f3d0",
+     "kto": "bruno",
+     "sytuacja": "mapa",
+     "opis": "wyspa: dom powitalny i przewodnik",
+     "pl": "Tu przystań, tu sawanna, tu wodospady. A tu nikt nie wraca po czapkę.",
+     "en": "Here's the harbor, here's the savanna, here are the falls. And here nobody goes back for a hat.",
+     "plik_pl": "bruno_8a88f3d0.wav",
+     "plik_en": "bruno_8a88f3d0_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "e9b2786e",
+     "kto": "bruno",
+     "sytuacja": "rada",
+     "opis": "wyspa: dom powitalny i przewodnik",
+     "pl": "Jak ptaki milkną, stajesz. One wiedzą pierwsze.",
+     "en": "When the birds go quiet, you stop. They know first.",
+     "plik_pl": "bruno_e9b2786e.wav",
+     "plik_en": "bruno_e9b2786e_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "297fc899",
+     "kto": "bruno",
+     "sytuacja": "rada",
+     "opis": "wyspa: dom powitalny i przewodnik",
+     "pl": "Tygrys widział cię godzinę temu. Ty jego dopiero teraz.",
+     "en": "The tiger saw you an hour ago. You're only seeing him now.",
+     "plik_pl": "bruno_297fc899.wav",
+     "plik_en": "bruno_297fc899_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "ae56c41a",
+     "kto": "bruno",
+     "sytuacja": "noc",
+     "opis": "wyspa: dom powitalny i przewodnik",
+     "pl": "Po zmroku siedzimy przy świetle. Dżungla ma wtedy swoje godziny pracy.",
+     "en": "After dark we stay by the light. That's when the jungle works its shift.",
+     "plik_pl": "bruno_ae56c41a.wav",
+     "plik_en": "bruno_ae56c41a_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "1b3ca543",
+     "kto": "bruno",
+     "sytuacja": "pa",
+     "opis": "wyspa: dom powitalny i przewodnik",
+     "pl": "Wróciłeś. Wpisuję. Lubię tę rubrykę.",
+     "en": "You're back. I'm writing it down. I like that column.",
+     "plik_pl": "bruno_1b3ca543.wav",
+     "plik_en": "bruno_1b3ca543_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "obsluga",
+   "id": "gwidon",
+   "tytul": "wypożyczalnia jeepów",
+   "kiedy": "zawsze",
+   "kwestie": [
+    {
+     "id": "2cb196de",
+     "kto": "gwidon",
+     "sytuacja": "wchodzi",
+     "opis": "wyspa: wypożyczalnia jeepów",
+     "pl": "Osiem jeepów, osiem charakterów! Ten trzeci to Helena, lubi pod górkę!",
+     "en": "Eight jeeps, eight characters! The third one's Helena, she likes going uphill!",
+     "plik_pl": "gwidon_2cb196de.wav",
+     "plik_en": "gwidon_2cb196de_en.wav",
+     "emocja": "zywo",
+     "tempo": 1.1
+    },
+    {
+     "id": "60ab0156",
+     "kto": "gwidon",
+     "sytuacja": "podaje",
+     "opis": "wyspa: wypożyczalnia jeepów",
+     "pl": "Kluczyki. Hamulec działa. Drugi hamulec to drzewo.",
+     "en": "Keys. The brake works. The second brake is a tree.",
+     "plik_pl": "gwidon_60ab0156.wav",
+     "plik_en": "gwidon_60ab0156_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "96929c8f",
+     "kto": "gwidon",
+     "sytuacja": "rada",
+     "opis": "wyspa: wypożyczalnia jeepów",
+     "pl": "Słoń na drodze ma pierwszeństwo. Tygrys też. Właściwie wszyscy oprócz ciebie.",
+     "en": "An elephant on the road has right of way. So does a tiger. Everyone does, really, except you.",
+     "plik_pl": "gwidon_96929c8f.wav",
+     "plik_en": "gwidon_96929c8f_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "b0bfe1b6",
+     "kto": "gwidon",
+     "sytuacja": "zwrot",
+     "opis": "wyspa: wypożyczalnia jeepów",
+     "pl": "Helena, moja biedna! Co on ci zrobił?",
+     "en": "Helena, my poor girl! What did he do to you?",
+     "plik_pl": "gwidon_b0bfe1b6.wav",
+     "plik_en": "gwidon_b0bfe1b6_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    },
+    {
+     "id": "33070d81",
+     "kto": "gwidon",
+     "sytuacja": "zniszczony",
+     "opis": "wyspa: wypożyczalnia jeepów",
+     "pl": "Koła były cztery. Oddajesz trzy. Policzmy razem.",
+     "en": "There were four wheels. You're returning three. Let's count together.",
+     "plik_pl": "gwidon_33070d81.wav",
+     "plik_en": "gwidon_33070d81_en.wav",
+     "emocja": "wzburzenie",
+     "tempo": 1.08
+    },
+    {
+     "id": "99634192",
+     "kto": "gwidon",
+     "sytuacja": "zamykamy",
+     "opis": "wyspa: wypożyczalnia jeepów",
+     "pl": "Zamknięte. W nocy jeżdżą tu tylko świetliki.",
+     "en": "Closed. At night only fireflies drive here.",
+     "plik_pl": "gwidon_99634192.wav",
+     "plik_en": "gwidon_99634192_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "obsluga",
+   "id": "malina",
+   "tytul": "beach bar",
+   "kiedy": "zawsze",
+   "kwestie": [
+    {
+     "id": "6432a192",
+     "kto": "malina",
+     "sytuacja": "wchodzi",
+     "opis": "wyspa: beach bar",
+     "pl": "Siadaj w cieniu. Lód mam, czas też.",
+     "en": "Sit in the shade. I've got ice, and I've got time.",
+     "plik_pl": "malina_6432a192.wav",
+     "plik_en": "malina_6432a192_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    },
+    {
+     "id": "e1e64740",
+     "kto": "malina",
+     "sytuacja": "zamowienie",
+     "opis": "wyspa: beach bar",
+     "pl": "Mango, kokos czy zimna woda i święty spokój?",
+     "en": "Mango, coconut, or cold water and some peace?",
+     "plik_pl": "malina_e1e64740.wav",
+     "plik_en": "malina_e1e64740_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    },
+    {
+     "id": "8ff26f70",
+     "kto": "malina",
+     "sytuacja": "podaje",
+     "opis": "wyspa: beach bar",
+     "pl": "Proszę. Słomkę trzymaj mocno, małpa zbiera.",
+     "en": "Here you go. Hold on to the straw, the monkey collects them.",
+     "plik_pl": "malina_8ff26f70.wav",
+     "plik_en": "malina_8ff26f70_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "1ee0784d",
+     "kto": "malina",
+     "sytuacja": "zart",
+     "opis": "wyspa: beach bar",
+     "pl": "Wczoraj ara zamówiła podwójne orzechy. Zapłaciła piórem.",
+     "en": "Yesterday a macaw ordered double nuts. Paid with a feather.",
+     "plik_pl": "malina_1ee0784d.wav",
+     "plik_en": "malina_1ee0784d_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "6689cab1",
+     "kto": "malina",
+     "sytuacja": "zamykamy",
+     "opis": "wyspa: beach bar",
+     "pl": "Zamykam. Zachód słońca jest za darmo.",
+     "en": "I'm closing. The sunset is free.",
+     "plik_pl": "malina_6689cab1.wav",
+     "plik_en": "malina_6689cab1_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "obsluga",
+   "id": "ignac",
+   "tytul": "bar przy plaży",
+   "kiedy": "zawsze",
+   "kwestie": [
+    {
+     "id": "1f8b70f6",
+     "kto": "ignac",
+     "sytuacja": "wchodzi",
+     "opis": "wyspa: bar przy plaży",
+     "pl": "Chodź, synu. Usiądź, zanim nogi zapytają.",
+     "en": "Come, son. Sit before your legs ask you to.",
+     "plik_pl": "ignac_1f8b70f6.wav",
+     "plik_en": "ignac_1f8b70f6_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    },
+    {
+     "id": "b15dc590",
+     "kto": "ignac",
+     "sytuacja": "podaje",
+     "opis": "wyspa: bar przy plaży",
+     "pl": "Zupa z ryby. Ryba pływała, zanim wstałeś.",
+     "en": "Fish soup. The fish was swimming before you got up.",
+     "plik_pl": "ignac_b15dc590.wav",
+     "plik_en": "ignac_b15dc590_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "ed8d5c99",
+     "kto": "ignac",
+     "sytuacja": "opowiesc",
+     "opis": "wyspa: bar przy plaży",
+     "pl": "Mieszkam tu trzydzieści lat. Tygrys mnie zna. Ja jego wolę nie.",
+     "en": "I've lived here thirty years. The tiger knows me. I'd rather not know him.",
+     "plik_pl": "ignac_ed8d5c99.wav",
+     "plik_en": "ignac_ed8d5c99_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "54cc1f1c",
+     "kto": "ignac",
+     "sytuacja": "opowiesc",
+     "opis": "wyspa: bar przy plaży",
+     "pl": "Był tu jeden, co się dżungli nie bał. Bardzo miło go wspominam.",
+     "en": "There was a man here who wasn't afraid of the jungle. I remember him fondly.",
+     "plik_pl": "ignac_54cc1f1c.wav",
+     "plik_en": "ignac_54cc1f1c_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "2e9c40b2",
+     "kto": "ignac",
+     "sytuacja": "zamykamy",
+     "opis": "wyspa: bar przy plaży",
+     "pl": "Kuchnia śpi. Rano będzie chleb.",
+     "en": "The kitchen's asleep. There'll be bread in the morning.",
+     "plik_pl": "ignac_2e9c40b2.wav",
+     "plik_en": "ignac_2e9c40b2_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "obsluga",
+   "id": "iga",
+   "tytul": "stacja ratownicza",
+   "kiedy": "zawsze",
+   "kwestie": [
+    {
+     "id": "d0074df1",
+     "kto": "iga",
+     "sytuacja": "wchodzi",
+     "opis": "wyspa: stacja ratownicza",
+     "pl": "Siadaj. Co ugryzło, kiedy i czy jeszcze trzyma?",
+     "en": "Sit down. What bit you, when, and is it still holding on?",
+     "plik_pl": "iga_d0074df1.wav",
+     "plik_en": "iga_d0074df1_en.wav",
+     "emocja": "sluzbowo",
+     "tempo": 1.03
+    },
+    {
+     "id": "e0b1442a",
+     "kto": "iga",
+     "sytuacja": "zabieg",
+     "opis": "wyspa: stacja ratownicza",
+     "pl": "Czyszczę. Będzie szczypać. Teraz.",
+     "en": "Cleaning it. It'll sting. Now.",
+     "plik_pl": "iga_e0b1442a.wav",
+     "plik_en": "iga_e0b1442a_en.wav",
+     "emocja": "sluzbowo",
+     "tempo": 1.03
+    },
+    {
+     "id": "f66d58c5",
+     "kto": "iga",
+     "sytuacja": "po_zwierzeciu",
+     "opis": "wyspa: stacja ratownicza",
+     "pl": "Miałeś szczęście. Nie przyzwyczajaj się.",
+     "en": "You were lucky. Don't get used to it.",
+     "plik_pl": "iga_f66d58c5.wav",
+     "plik_en": "iga_f66d58c5_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "f7c33370",
+     "kto": "iga",
+     "sytuacja": "budzi_sie",
+     "opis": "wyspa: stacja ratownicza",
+     "pl": "Oczy otwarte, dobrze. Jesteś na wyspie. Żyjesz. W tej kolejności.",
+     "en": "Eyes open, good. You're on the island. You're alive. In that order.",
+     "plik_pl": "iga_f7c33370.wav",
+     "plik_en": "iga_f7c33370_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "7bdce1bb",
+     "kto": "iga",
+     "sytuacja": "rada",
+     "opis": "wyspa: stacja ratownicza",
+     "pl": "Woda, czapka, telefon. Ludzie zapominają zawsze o wodzie.",
+     "en": "Water, hat, phone. People always forget the water.",
+     "plik_pl": "iga_7bdce1bb.wav",
+     "plik_en": "iga_7bdce1bb_en.wav",
+     "emocja": "sluzbowo",
+     "tempo": 1.03
+    }
+   ]
+  },
+  {
+   "rodzaj": "obsluga",
+   "id": "olaf",
+   "tytul": "prom i łodzie",
+   "kiedy": "zawsze",
+   "kwestie": [
+    {
+     "id": "8ac95df2",
+     "kto": "olaf",
+     "sytuacja": "wchodzi",
+     "opis": "wyspa: prom i łodzie",
+     "pl": "Wchodzić. Stopa na środek, nie na brzeg.",
+     "en": "Come aboard. Foot in the middle, not on the edge.",
+     "plik_pl": "olaf_8ac95df2.wav",
+     "plik_en": "olaf_8ac95df2_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "10808c63",
+     "kto": "olaf",
+     "sytuacja": "rejs",
+     "opis": "wyspa: prom i łodzie",
+     "pl": "Miasto za rufą. Teraz tylko woda.",
+     "en": "The city's behind us. Now it's only water.",
+     "plik_pl": "olaf_10808c63.wav",
+     "plik_en": "olaf_10808c63_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "92cfcfea",
+     "kto": "olaf",
+     "sytuacja": "doplywa",
+     "opis": "wyspa: prom i łodzie",
+     "pl": "Wyspa przed dziobem! Zbierać rzeczy!",
+     "en": "Island ahead! Gather your things!",
+     "plik_pl": "olaf_92cfcfea.wav",
+     "plik_en": "olaf_92cfcfea_en.wav",
+     "emocja": "krzyk",
+     "tempo": 1.1
+    },
+    {
+     "id": "f00c966d",
+     "kto": "olaf",
+     "sytuacja": "odplywa",
+     "opis": "wyspa: prom i łodzie",
+     "pl": "Cumy oddane! Kto nie wskoczył, ten macha!",
+     "en": "Lines off! If you didn't jump on, start waving!",
+     "plik_pl": "olaf_f00c966d.wav",
+     "plik_en": "olaf_f00c966d_en.wav",
+     "emocja": "krzyk",
+     "tempo": 1.1
+    },
+    {
+     "id": "5f083484",
+     "kto": "olaf",
+     "sytuacja": "sztorm",
+     "opis": "wyspa: prom i łodzie",
+     "pl": "Trzymać się poręczy! To jeszcze nie jest fala!",
+     "en": "Hold the rail! That's not even a wave yet!",
+     "plik_pl": "olaf_5f083484.wav",
+     "plik_en": "olaf_5f083484_en.wav",
+     "emocja": "krzyk",
+     "tempo": 1.1
+    }
+   ]
+  },
+  {
+   "rodzaj": "goscie",
+   "id": "goscie",
+   "tytul": "turyści na wyspie",
+   "kiedy": "zawsze",
+   "kwestie": [
+    {
+     "id": "5a788e37",
+     "kto": "zygmunt",
+     "sytuacja": "zaczepka",
+     "opis": "wyspa: turyści na wyspie",
+     "pl": "Przepraszam, może mi pan zrobić zdjęcie? Z tym krokodylem w tle!",
+     "en": "Excuse me, could you take my picture? With that crocodile in the background!",
+     "plik_pl": "zygmunt_5a788e37.wav",
+     "plik_en": "zygmunt_5a788e37_en.wav",
+     "emocja": "zywo",
+     "tempo": 1.1
+    },
+    {
+     "id": "aacf26bd",
+     "kto": "zygmunt",
+     "sytuacja": "zaczepka",
+     "opis": "wyspa: turyści na wyspie",
+     "pl": "On się nie rusza, prawda? Bo ja też się nie ruszam!",
+     "en": "It's not moving, right? Because I'm not moving either!",
+     "plik_pl": "zygmunt_aacf26bd.wav",
+     "plik_en": "zygmunt_aacf26bd_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "4c1701de",
+     "kto": "zygmunt",
+     "sytuacja": "zachwyt",
+     "opis": "wyspa: turyści na wyspie",
+     "pl": "Żyrafa! Prawdziwa! Zjadła mi kapelusz!",
+     "en": "A giraffe! A real one! It ate my hat!",
+     "plik_pl": "zygmunt_4c1701de.wav",
+     "plik_en": "zygmunt_4c1701de_en.wav",
+     "emocja": "radosc",
+     "tempo": 1.12
+    },
+    {
+     "id": "0fa858a7",
+     "kto": "kornelia",
+     "sytuacja": "zaczepka",
+     "opis": "wyspa: turyści na wyspie",
+     "pl": "Boże, jak tu pięknie! I jak tu wszystko gryzie!",
+     "en": "God, it's so beautiful here! And everything bites!",
+     "plik_pl": "kornelia_0fa858a7.wav",
+     "plik_en": "kornelia_0fa858a7_en.wav",
+     "emocja": "zywo",
+     "tempo": 1.1
+    },
+    {
+     "id": "e1cdbfc8",
+     "kto": "kornelia",
+     "sytuacja": "zachwyt",
+     "opis": "wyspa: turyści na wyspie",
+     "pl": "Widziałam słoniątko! Płakałam! Ono też chyba!",
+     "en": "I saw a baby elephant! I cried! I think it did too!",
+     "plik_pl": "kornelia_e1cdbfc8.wav",
+     "plik_en": "kornelia_e1cdbfc8_en.wav",
+     "emocja": "radosc",
+     "tempo": 1.12
+    },
+    {
+     "id": "989fcec2",
+     "kto": "kornelia",
+     "sytuacja": "strach",
+     "opis": "wyspa: turyści na wyspie",
+     "pl": "Coś mi chodzi po plecach. Niech to będzie liść. Niech to będzie liść!",
+     "en": "Something's crawling on my back. Let it be a leaf. Please let it be a leaf!",
+     "plik_pl": "kornelia_989fcec2.wav",
+     "plik_en": "kornelia_989fcec2_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    }
+   ]
+  },
+  {
+   "rodzaj": "razem",
+   "id": "przyplyniecie",
+   "tytul": "Brax i Nyxa na wyspie",
+   "kiedy": "przypłynięcie",
+   "kwestie": [
+    {
+     "id": "102bbcef",
+     "kto": "nyxa",
+     "sytuacja": "przyplyniecie",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Popatrz na ten kolor wody.",
+     "en": "Look at the color of that water.",
+     "plik_pl": "nyxa_102bbcef.wav",
+     "plik_en": "nyxa_102bbcef_en.wav",
+     "emocja": "cicha_radosc",
+     "tempo": 0.98
+    },
+    {
+     "id": "bb09691a",
+     "kto": "brax",
+     "sytuacja": "przyplyniecie",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Patrzę na dżunglę. Ona patrzy na nas.",
+     "en": "I'm looking at the jungle. It's looking at us.",
+     "plik_pl": "brax_bb09691a.wav",
+     "plik_en": "brax_bb09691a_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "razem",
+   "id": "jeep",
+   "tytul": "Brax i Nyxa na wyspie",
+   "kiedy": "jadą jeepem",
+   "kwestie": [
+    {
+     "id": "852ed86c",
+     "kto": "nyxa",
+     "sytuacja": "jeep",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Daj mi poprowadzić.",
+     "en": "Let me drive.",
+     "plik_pl": "nyxa_852ed86c.wav",
+     "plik_en": "nyxa_852ed86c_en.wav",
+     "emocja": "zaczepnie",
+     "tempo": 1.06
+    },
+    {
+     "id": "924b3450",
+     "kto": "brax",
+     "sytuacja": "jeep",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Na wyspie są tylko cztery proste. Szkoda ich.",
+     "en": "There are only four straight roads on this island. It'd be a shame.",
+     "plik_pl": "brax_924b3450.wav",
+     "plik_en": "brax_924b3450_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "razem",
+   "id": "upal",
+   "tytul": "Brax i Nyxa na wyspie",
+   "kiedy": "upał w dżungli",
+   "kwestie": [
+    {
+     "id": "f00370ad",
+     "kto": "brax",
+     "sytuacja": "upal",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Duszno jak w szatni.",
+     "en": "Stuffy as a locker room.",
+     "plik_pl": "brax_f00370ad.wav",
+     "plik_en": "brax_f00370ad_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "fb3fa33f",
+     "kto": "nyxa",
+     "sytuacja": "upal",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Tylko pachnie lepiej.",
+     "en": "Only it smells better.",
+     "plik_pl": "nyxa_fb3fa33f.wav",
+     "plik_en": "nyxa_fb3fa33f_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "razem",
+   "id": "wodospad",
+   "tytul": "Brax i Nyxa na wyspie",
+   "kiedy": "przy wodospadzie",
+   "kwestie": [
+    {
+     "id": "f540d9af",
+     "kto": "nyxa",
+     "sytuacja": "wodospad",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Skaczemy?!",
+     "en": "Shall we jump?!",
+     "plik_pl": "nyxa_f540d9af.wav",
+     "plik_en": "nyxa_f540d9af_en.wav",
+     "emocja": "radosc",
+     "tempo": 1.12
+    },
+    {
+     "id": "7dd2f456",
+     "kto": "brax",
+     "sytuacja": "wodospad",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Razem. Na trzy.",
+     "en": "Together. On three.",
+     "plik_pl": "brax_7dd2f456.wav",
+     "plik_en": "brax_7dd2f456_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "cb215292",
+     "kto": "nyxa",
+     "sytuacja": "wodospad",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Trzy!",
+     "en": "Three!",
+     "plik_pl": "nyxa_cb215292.wav",
+     "plik_en": "nyxa_cb215292_en.wav",
+     "emocja": "radosc",
+     "tempo": 1.12
+    }
+   ]
+  },
+  {
+   "rodzaj": "razem",
+   "id": "noc",
+   "tytul": "Brax i Nyxa na wyspie",
+   "kiedy": "noc",
+   "kwestie": [
+    {
+     "id": "38481a13",
+     "kto": "nyxa",
+     "sytuacja": "noc_wyspa",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Słyszysz? Wszystko tu żyje.",
+     "en": "Hear that? Everything here is alive.",
+     "plik_pl": "nyxa_38481a13.wav",
+     "plik_en": "nyxa_38481a13_en.wav",
+     "emocja": "noc",
+     "tempo": 0.93
+    },
+    {
+     "id": "ceea7447",
+     "kto": "brax",
+     "sytuacja": "noc_wyspa",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Oby każde u siebie.",
+     "en": "Let's hope each of them stays home.",
+     "plik_pl": "brax_ceea7447.wav",
+     "plik_en": "brax_ceea7447_en.wav",
+     "emocja": "noc",
+     "tempo": 0.93
+    }
+   ]
+  },
+  {
+   "rodzaj": "razem",
+   "id": "ulewa",
+   "tytul": "Brax i Nyxa na wyspie",
+   "kiedy": "tropikalna ulewa",
+   "kwestie": [
+    {
+     "id": "6478accb",
+     "kto": "brax",
+     "sytuacja": "ulewa",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Pod drzewo! Nie to! Tamto!",
+     "en": "Under the tree! Not that one! That one!",
+     "plik_pl": "brax_6478accb.wav",
+     "plik_en": "brax_6478accb_en.wav",
+     "emocja": "krzyk",
+     "tempo": 1.1
+    },
+    {
+     "id": "25b3176a",
+     "kto": "nyxa",
+     "sytuacja": "ulewa",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "I tak już pływamy!",
+     "en": "We're swimming already!",
+     "plik_pl": "nyxa_25b3176a.wav",
+     "plik_en": "nyxa_25b3176a_en.wav",
+     "emocja": "radosc",
+     "tempo": 1.12
+    }
+   ]
+  },
+  {
+   "rodzaj": "razem",
+   "id": "powrot",
+   "tytul": "Brax i Nyxa na wyspie",
+   "kiedy": "powrót promem",
+   "kwestie": [
+    {
+     "id": "116b63d9",
+     "kto": "nyxa",
+     "sytuacja": "powrot",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Wrócimy tu?",
+     "en": "Will we come back here?",
+     "plik_pl": "nyxa_116b63d9.wav",
+     "plik_en": "nyxa_116b63d9_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    },
+    {
+     "id": "1a81e57d",
+     "kto": "brax",
+     "sytuacja": "powrot",
+     "opis": "wyspa: Brax i Nyxa na wyspie",
+     "pl": "Jak mnie nie zje, to wrócimy.",
+     "en": "If it doesn't eat me first, we will.",
+     "plik_pl": "brax_1a81e57d.wav",
+     "plik_en": "brax_1a81e57d_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "slon",
+   "tytul": "słoń",
+   "kiedy": "z bliska",
+   "kwestie": [
+    {
+     "id": "ae9e685e",
+     "kto": "brax",
+     "sytuacja": "zwierze_slon",
+     "opis": "wyspa: słoń",
+     "pl": "Duży. Nie wchodzimy mu w drogę.",
+     "en": "Big one. We stay out of its way.",
+     "plik_pl": "brax_ae9e685e.wav",
+     "plik_en": "brax_ae9e685e_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "4b5bddd6",
+     "kto": "nyxa",
+     "sytuacja": "zwierze_slon",
+     "opis": "wyspa: słoń",
+     "pl": "Rozkłada uszy. Brax, cofamy się.",
+     "en": "It's spreading its ears. Brax, we're backing up.",
+     "plik_pl": "nyxa_4b5bddd6.wav",
+     "plik_en": "nyxa_4b5bddd6_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "tygrys",
+   "tytul": "tygrys",
+   "kiedy": "z daleka albo tuż obok",
+   "kwestie": [
+    {
+     "id": "b4d01733",
+     "kto": "brax",
+     "sytuacja": "zwierze_tygrys",
+     "opis": "wyspa: tygrys",
+     "pl": "Tygrys. Nie odwracaj się plecami.",
+     "en": "Tiger. Don't turn your back.",
+     "plik_pl": "brax_b4d01733.wav",
+     "plik_en": "brax_b4d01733_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "58712696",
+     "kto": "nyxa",
+     "sytuacja": "zwierze_tygrys",
+     "opis": "wyspa: tygrys",
+     "pl": "On udaje, że nas nie widzi.",
+     "en": "It's pretending not to see us.",
+     "plik_pl": "nyxa_58712696.wav",
+     "plik_en": "nyxa_58712696_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "lew",
+   "tytul": "lew",
+   "kiedy": "z daleka",
+   "kwestie": [
+    {
+     "id": "02d2941c",
+     "kto": "brax",
+     "sytuacja": "zwierze_lew",
+     "opis": "wyspa: lew",
+     "pl": "Leży jak Krov po obiedzie.",
+     "en": "Lying there like Krov after dinner.",
+     "plik_pl": "brax_02d2941c.wav",
+     "plik_en": "brax_02d2941c_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "hieny",
+   "tytul": "hieny",
+   "kiedy": "okrążają",
+   "kwestie": [
+    {
+     "id": "b3127645",
+     "kto": "nyxa",
+     "sytuacja": "zwierze_hieny",
+     "opis": "wyspa: hieny",
+     "pl": "Śmieją się. Nie podoba mi się ten śmiech.",
+     "en": "They're laughing. I don't like that laugh.",
+     "plik_pl": "nyxa_b3127645.wav",
+     "plik_en": "nyxa_b3127645_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "1f324e85",
+     "kto": "brax",
+     "sytuacja": "zwierze_hieny",
+     "opis": "wyspa: hieny",
+     "pl": "Plecami do mnie. Wszystkie naraz nie wejdą.",
+     "en": "Back to back with me. They won't all come at once.",
+     "plik_pl": "brax_1f324e85.wav",
+     "plik_en": "brax_1f324e85_en.wav",
+     "emocja": "zlosc",
+     "tempo": 1.13
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "krokodyl",
+   "tytul": "krokodyl",
+   "kiedy": "przy wodzie",
+   "kwestie": [
+    {
+     "id": "2790683d",
+     "kto": "brax",
+     "sytuacja": "zwierze_krokodyl",
+     "opis": "wyspa: krokodyl",
+     "pl": "Ta kłoda ma zęby.",
+     "en": "That log has teeth.",
+     "plik_pl": "brax_2790683d.wav",
+     "plik_en": "brax_2790683d_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "malpa",
+   "tytul": "małpy",
+   "kiedy": "na drzewach",
+   "kwestie": [
+    {
+     "id": "acb605ad",
+     "kto": "nyxa",
+     "sytuacja": "zwierze_malpa",
+     "opis": "wyspa: małpy",
+     "pl": "Ta z lewej wygląda jak Mateusz.",
+     "en": "The one on the left looks like Mateusz.",
+     "plik_pl": "nyxa_acb605ad.wav",
+     "plik_en": "nyxa_acb605ad_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "b2d4e287",
+     "kto": "brax",
+     "sytuacja": "zwierze_malpa",
+     "opis": "wyspa: małpy",
+     "pl": "I tak samo dużo gada.",
+     "en": "And talks just as much.",
+     "plik_pl": "brax_b2d4e287.wav",
+     "plik_en": "brax_b2d4e287_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "zyrafa",
+   "tytul": "żyrafa",
+   "kiedy": "z bliska",
+   "kwestie": [
+    {
+     "id": "fca802a7",
+     "kto": "nyxa",
+     "sytuacja": "zwierze_zyrafa",
+     "opis": "wyspa: żyrafa",
+     "pl": "Ma rzęsy ładniejsze ode mnie.",
+     "en": "Her lashes are prettier than mine.",
+     "plik_pl": "nyxa_fca802a7.wav",
+     "plik_en": "nyxa_fca802a7_en.wav",
+     "emocja": "cicha_radosc",
+     "tempo": 0.98
+    },
+    {
+     "id": "d599a175",
+     "kto": "brax",
+     "sytuacja": "zwierze_zyrafa",
+     "opis": "wyspa: żyrafa",
+     "pl": "Nie ma.",
+     "en": "They're not.",
+     "plik_pl": "brax_d599a175.wav",
+     "plik_en": "brax_d599a175_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "zebra",
+   "tytul": "zebry",
+   "kiedy": "stado",
+   "kwestie": [
+    {
+     "id": "15160d21",
+     "kto": "brax",
+     "sytuacja": "zwierze_zebra",
+     "opis": "wyspa: zebry",
+     "pl": "Sędzia przyprowadził rodzinę.",
+     "en": "The referee brought his family.",
+     "plik_pl": "brax_15160d21.wav",
+     "plik_en": "brax_15160d21_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "ara",
+   "tytul": "ary",
+   "kiedy": "przelatują",
+   "kwestie": [
+    {
+     "id": "e9675c7b",
+     "kto": "nyxa",
+     "sytuacja": "zwierze_ara",
+     "opis": "wyspa: ary",
+     "pl": "Popatrz w górę. Jak rozlana farba.",
+     "en": "Look up. Like spilled paint.",
+     "plik_pl": "nyxa_e9675c7b.wav",
+     "plik_en": "nyxa_e9675c7b_en.wav",
+     "emocja": "cicha_radosc",
+     "tempo": 0.98
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "zolw",
+   "tytul": "żółw olbrzymi",
+   "kiedy": "z bliska",
+   "kwestie": [
+    {
+     "id": "68a05c18",
+     "kto": "brax",
+     "sytuacja": "zwierze_zolw",
+     "opis": "wyspa: żółw olbrzymi",
+     "pl": "Sto lat i nigdzie się nie spieszy.",
+     "en": "A hundred years old and in no hurry.",
+     "plik_pl": "brax_68a05c18.wav",
+     "plik_en": "brax_68a05c18_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "zolw_morski",
+   "tytul": "żółw morski",
+   "kiedy": "pod wodą albo na plaży",
+   "kwestie": [
+    {
+     "id": "40cc13bd",
+     "kto": "nyxa",
+     "sytuacja": "zwierze_zolw_morski",
+     "opis": "wyspa: żółw morski",
+     "pl": "Zostawmy jej plażę. Dziś jest jej.",
+     "en": "Let's leave her the beach. Today it's hers.",
+     "plik_pl": "nyxa_40cc13bd.wav",
+     "plik_en": "nyxa_40cc13bd_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "waz",
+   "tytul": "wąż",
+   "kiedy": "na ścieżce",
+   "kwestie": [
+    {
+     "id": "7c6276f3",
+     "kto": "brax",
+     "sytuacja": "zwierze_waz",
+     "opis": "wyspa: wąż",
+     "pl": "Stój. Pod nogami.",
+     "en": "Stop. By your feet.",
+     "plik_pl": "brax_7c6276f3.wav",
+     "plik_en": "brax_7c6276f3_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "67f29850",
+     "kto": "nyxa",
+     "sytuacja": "zwierze_waz",
+     "opis": "wyspa: wąż",
+     "pl": "Widzę. On pierwszy, my drudzy.",
+     "en": "I see it. It goes first, we go second.",
+     "plik_pl": "nyxa_67f29850.wav",
+     "plik_en": "nyxa_67f29850_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "rekin",
+   "tytul": "rekin",
+   "kiedy": "w wodzie",
+   "kwestie": [
+    {
+     "id": "ea79ae23",
+     "kto": "brax",
+     "sytuacja": "zwierze_rekin",
+     "opis": "wyspa: rekin",
+     "pl": "Do brzegu. Równo i bez chlapania.",
+     "en": "To the shore. Steady, no splashing.",
+     "plik_pl": "brax_ea79ae23.wav",
+     "plik_en": "brax_ea79ae23_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "bielik",
+   "tytul": "bielik",
+   "kiedy": "na niebie",
+   "kwestie": [
+    {
+     "id": "654431f8",
+     "kto": "nyxa",
+     "sytuacja": "zwierze_bielik",
+     "opis": "wyspa: bielik",
+     "pl": "Widzi nas lepiej niż my jego.",
+     "en": "It sees us better than we see it.",
+     "plik_pl": "nyxa_654431f8.wav",
+     "plik_en": "nyxa_654431f8_en.wav",
+     "emocja": "cicha_radosc",
+     "tempo": 0.98
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "puchacz",
+   "tytul": "puchacz",
+   "kiedy": "nocą",
+   "kwestie": [
+    {
+     "id": "9e1d1ed2",
+     "kto": "brax",
+     "sytuacja": "zwierze_puchacz",
+     "opis": "wyspa: puchacz",
+     "pl": "To tylko sowa. Chyba.",
+     "en": "Just an owl. I think.",
+     "plik_pl": "brax_9e1d1ed2.wav",
+     "plik_en": "brax_9e1d1ed2_en.wav",
+     "emocja": "noc",
+     "tempo": 0.93
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "krab",
+   "tytul": "krab",
+   "kiedy": "na plaży",
+   "kwestie": [
+    {
+     "id": "7845246a",
+     "kto": "nyxa",
+     "sytuacja": "zwierze_krab",
+     "opis": "wyspa: krab",
+     "pl": "Staje do ciebie w gardzie, Brax.",
+     "en": "He's squaring up to you, Brax.",
+     "plik_pl": "nyxa_7845246a.wav",
+     "plik_en": "nyxa_7845246a_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "zwierze",
+   "id": "atak",
+   "tytul": "atak drapieżnika",
+   "kiedy": "gra pokazuje walkę o życie",
+   "kwestie": [
+    {
+     "id": "9ac26768",
+     "kto": "brax",
+     "sytuacja": "atak_poczatek",
+     "opis": "wyspa: atak drapieżnika",
+     "pl": "Nie! Nie!",
+     "en": "No! No!",
+     "plik_pl": "brax_9ac26768.wav",
+     "plik_en": "brax_9ac26768_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "0cca7fa0",
+     "kto": "brax",
+     "sytuacja": "atak_trwa",
+     "opis": "wyspa: atak drapieżnika",
+     "pl": "Złaź ze mnie!",
+     "en": "Get off me!",
+     "plik_pl": "brax_0cca7fa0.wav",
+     "plik_en": "brax_0cca7fa0_en.wav",
+     "emocja": "walka",
+     "tempo": 1.16
+    },
+    {
+     "id": "03ff25d0",
+     "kto": "brax",
+     "sytuacja": "atak_trwa",
+     "opis": "wyspa: atak drapieżnika",
+     "pl": "Puszczaj! No puszczaj!",
+     "en": "Let go! Let go!",
+     "plik_pl": "brax_03ff25d0.wav",
+     "plik_en": "brax_03ff25d0_en.wav",
+     "emocja": "walka",
+     "tempo": 1.16
+    },
+    {
+     "id": "b0028706",
+     "kto": "brax",
+     "sytuacja": "atak_trwa",
+     "opis": "wyspa: atak drapieżnika",
+     "pl": "Nie dzisiaj!",
+     "en": "Not today!",
+     "plik_pl": "brax_b0028706.wav",
+     "plik_en": "brax_b0028706_en.wav",
+     "emocja": "walka",
+     "tempo": 1.16
+    },
+    {
+     "id": "cfdf93c8",
+     "kto": "brax",
+     "sytuacja": "atak_slabnie",
+     "opis": "wyspa: atak drapieżnika",
+     "pl": "Nie mam... siły...",
+     "en": "I've got... nothing left...",
+     "plik_pl": "brax_cfdf93c8.wav",
+     "plik_en": "brax_cfdf93c8_en.wav",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "33a9e354",
+     "kto": "brax",
+     "sytuacja": "atak_koniec",
+     "opis": "wyspa: atak drapieżnika",
+     "pl": "Uciekł... Jestem cały. Prawie.",
+     "en": "It's gone... I'm in one piece. Almost.",
+     "plik_pl": "brax_33a9e354.wav",
+     "plik_en": "brax_33a9e354_en.wav",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "2b0e52fb",
+     "kto": "nyxa",
+     "sytuacja": "atak_pomoc",
+     "opis": "wyspa: atak drapieżnika",
+     "pl": "Zostaw go! Słyszysz?! Zostaw!",
+     "en": "Leave him! You hear me?! Leave him!",
+     "plik_pl": "nyxa_2b0e52fb.wav",
+     "plik_en": "nyxa_2b0e52fb_en.wav",
+     "emocja": "wsciekle",
+     "tempo": 1.22
+    },
+    {
+     "id": "e728e7fa",
+     "kto": "nyxa",
+     "sytuacja": "atak_po",
+     "opis": "wyspa: atak drapieżnika",
+     "pl": "Patrz na mnie. Oddychaj. Mam cię.",
+     "en": "Look at me. Breathe. I've got you.",
+     "plik_pl": "nyxa_e728e7fa.wav",
+     "plik_en": "nyxa_e728e7fa_en.wav",
+     "emocja": "pocieszenie",
+     "tempo": 0.9
+    }
+   ]
+  },
+  {
+   "rodzaj": "misja",
+   "id": "1",
+   "tytul": "Strażnik dżungli",
+   "kiedy": "goryl Koro i kwiat Aurelia",
+   "kwestie": [
+    {
+     "id": "644a94b5",
+     "kto": "bruno",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Strażnik dżungli",
+     "pl": "Za tą linią rządzi goryl. My mu nie przeszkadzamy.",
+     "en": "Beyond that line the gorilla rules. We don't disturb him.",
+     "plik_pl": "bruno_644a94b5.wav",
+     "plik_en": "bruno_644a94b5_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "2d74c0e8",
+     "kto": "bruno",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Strażnik dżungli",
+     "pl": "Pilnuje kwiatu. Aurelia. Kto ją ma, przez tydzień ma siłę za dwóch.",
+     "en": "He guards a flower. Aurelia. Whoever has it has the strength of two for a week.",
+     "plik_pl": "bruno_2d74c0e8.wav",
+     "plik_en": "bruno_2d74c0e8_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "44eae78f",
+     "kto": "brax",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Strażnik dżungli",
+     "pl": "Dużo osób próbowało?",
+     "en": "Have many people tried?",
+     "plik_pl": "brax_44eae78f.wav",
+     "plik_en": "brax_44eae78f_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "f178035b",
+     "kto": "bruno",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Strażnik dżungli",
+     "pl": "Zapisuję godzinę wyjścia. Rubryka „powrót” jest prawie pusta.",
+     "en": "I note the time they leave. The “return” column is nearly empty.",
+     "plik_pl": "bruno_f178035b.wav",
+     "plik_en": "bruno_f178035b_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "7a92632a",
+     "kto": "brax",
+     "sytuacja": "w_trakcie",
+     "opis": "wyspa: Strażnik dżungli",
+     "pl": "Ślady dłoni. Dwa razy większe od moich.",
+     "en": "Handprints. Twice the size of mine.",
+     "plik_pl": "brax_7a92632a.wav",
+     "plik_en": "brax_7a92632a_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "ff7866a6",
+     "kto": "brax",
+     "sytuacja": "w_trakcie",
+     "opis": "wyspa: Strażnik dżungli",
+     "pl": "Słyszę go. On mnie słyszał dawno temu.",
+     "en": "I can hear him. He heard me long ago.",
+     "plik_pl": "brax_ff7866a6.wav",
+     "plik_en": "brax_ff7866a6_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "2584ed80",
+     "kto": "brax",
+     "sytuacja": "spotkanie",
+     "opis": "wyspa: Strażnik dżungli",
+     "pl": "Spokojnie, wielki. Tylko patrzę.",
+     "en": "Easy, big guy. I'm only looking.",
+     "plik_pl": "brax_2584ed80.wav",
+     "plik_en": "brax_2584ed80_en.wav",
+     "emocja": "skupienie",
+     "tempo": 0.92
+    },
+    {
+     "id": "21104e63",
+     "kto": "brax",
+     "sytuacja": "ucieczka",
+     "opis": "wyspa: Strażnik dżungli",
+     "pl": "Dobra! Twoje! Wszystko twoje!",
+     "en": "Okay! It's yours! All yours!",
+     "plik_pl": "brax_21104e63.wav",
+     "plik_en": "brax_21104e63_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "f82ff596",
+     "kto": "brax",
+     "sytuacja": "udalo_sie",
+     "opis": "wyspa: Strażnik dżungli",
+     "pl": "Mam. Taki mały kwiat, a ręce mi się trzęsą.",
+     "en": "Got it. Such a small flower, and my hands are shaking.",
+     "plik_pl": "brax_f82ff596.wav",
+     "plik_en": "brax_f82ff596_en.wav",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "ea5845f4",
+     "kto": "bruno",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Strażnik dżungli",
+     "pl": "Wróciłeś. Z kwiatem. Usiądę na chwilę.",
+     "en": "You're back. With the flower. I need to sit down for a moment.",
+     "plik_pl": "bruno_ea5845f4.wav",
+     "plik_en": "bruno_ea5845f4_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "misja",
+   "id": "2",
+   "tytul": "Zaginiona ekspedycja",
+   "kiedy": "przewrócony jeep w dżungli",
+   "kwestie": [
+    {
+     "id": "b08ac649",
+     "kto": "brax",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Zaginiona ekspedycja",
+     "pl": "Silnik chodzi, a w środku nikogo.",
+     "en": "The engine's running and nobody's inside.",
+     "plik_pl": "brax_b08ac649.wav",
+     "plik_en": "brax_b08ac649_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "27b5bb11",
+     "kto": "brax",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Zaginiona ekspedycja",
+     "pl": "Krew. Niedużo. Ktoś poszedł o własnych siłach.",
+     "en": "Blood. Not much. Someone walked away on their own.",
+     "plik_pl": "brax_27b5bb11.wav",
+     "plik_en": "brax_27b5bb11_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "338d4129",
+     "kto": "brax",
+     "sytuacja": "szuka",
+     "opis": "wyspa: Zaginiona ekspedycja",
+     "pl": "Halo! Jest tu kto?!",
+     "en": "Hello! Anyone here?!",
+     "plik_pl": "brax_338d4129.wav",
+     "plik_en": "brax_338d4129_en.wav",
+     "emocja": "krzyk",
+     "tempo": 1.1
+    },
+    {
+     "id": "8431a085",
+     "kto": "igo",
+     "sytuacja": "znaleziony",
+     "opis": "wyspa: Zaginiona ekspedycja",
+     "pl": "Tutaj, na górze! Nie patrz na mnie, patrz za siebie!",
+     "en": "Up here! Don't look at me, look behind you!",
+     "plik_pl": "igo_8431a085.wav",
+     "plik_en": "igo_8431a085_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "effa0995",
+     "kto": "adela",
+     "sytuacja": "znaleziona",
+     "opis": "wyspa: Zaginiona ekspedycja",
+     "pl": "Proszę nie biec. Ono lubi, kiedy się biegnie.",
+     "en": "Please don't run. It likes it when you run.",
+     "plik_pl": "adela_effa0995.wav",
+     "plik_en": "adela_effa0995_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "50693392",
+     "kto": "igo",
+     "sytuacja": "znaleziony",
+     "opis": "wyspa: Zaginiona ekspedycja",
+     "pl": "Skręciłem kostkę. I trochę honor.",
+     "en": "I twisted my ankle. And my honor a little.",
+     "plik_pl": "igo_50693392.wav",
+     "plik_en": "igo_50693392_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "26e1483b",
+     "kto": "brax",
+     "sytuacja": "ratuje",
+     "opis": "wyspa: Zaginiona ekspedycja",
+     "pl": "Wskakuj na plecy.",
+     "en": "Climb on my back.",
+     "plik_pl": "brax_26e1483b.wav",
+     "plik_en": "brax_26e1483b_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "28af547d",
+     "kto": "adela",
+     "sytuacja": "zmrok",
+     "opis": "wyspa: Zaginiona ekspedycja",
+     "pl": "Mamy godzinę światła. Potem to już nie jest nasza dżungla.",
+     "en": "We have an hour of light. After that it's no longer our jungle.",
+     "plik_pl": "adela_28af547d.wav",
+     "plik_en": "adela_28af547d_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "d4e626ad",
+     "kto": "igo",
+     "sytuacja": "zmrok",
+     "opis": "wyspa: Zaginiona ekspedycja",
+     "pl": "Ściemnia się... Słyszycie to?",
+     "en": "It's getting dark... Do you hear that?",
+     "plik_pl": "igo_d4e626ad.wav",
+     "plik_en": "igo_d4e626ad_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "94d08c93",
+     "kto": "adela",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Zaginiona ekspedycja",
+     "pl": "Uratował pan dwoje ludzi i trzy zeszyty. Bardzo dziękuję za zeszyty.",
+     "en": "You saved two people and three notebooks. Thank you ever so much for the notebooks.",
+     "plik_pl": "adela_94d08c93.wav",
+     "plik_en": "adela_94d08c93_en.wav",
+     "emocja": "cicha_radosc",
+     "tempo": 0.98
+    },
+    {
+     "id": "5b07268d",
+     "kto": "adela",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Zaginiona ekspedycja",
+     "pl": "Nie szukaliśmy zwierząt. Szukaliśmy drzwi.",
+     "en": "We weren't looking for animals. We were looking for a door.",
+     "plik_pl": "adela_5b07268d.wav",
+     "plik_en": "adela_5b07268d_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    }
+   ]
+  },
+  {
+   "rodzaj": "misja",
+   "id": "3",
+   "tytul": "Czarna skrzynka",
+   "kiedy": "samolot spada do dżungli",
+   "kwestie": [
+    {
+     "id": "83846042",
+     "kto": "brax",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Czarna skrzynka",
+     "pl": "Samolot. On nie ląduje, on spada!",
+     "en": "A plane. It's not landing, it's falling!",
+     "plik_pl": "brax_83846042.wav",
+     "plik_en": "brax_83846042_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "15a96d3c",
+     "kto": "nyxa",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Czarna skrzynka",
+     "pl": "Dym jest za rzeką! Jedziemy!",
+     "en": "The smoke's across the river! Let's go!",
+     "plik_pl": "nyxa_15a96d3c.wav",
+     "plik_en": "nyxa_15a96d3c_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "4a160e60",
+     "kto": "wiktor",
+     "sytuacja": "znaleziony",
+     "opis": "wyspa: Czarna skrzynka",
+     "pl": "Tutaj... W kabinie... Pas się zaciął!",
+     "en": "Here... In the cockpit... The belt's stuck!",
+     "plik_pl": "wiktor_4a160e60.wav",
+     "plik_en": "wiktor_4a160e60_en.wav",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "230fab4c",
+     "kto": "brax",
+     "sytuacja": "ratuje",
+     "opis": "wyspa: Czarna skrzynka",
+     "pl": "Mam cię. Nie ruszaj głową.",
+     "en": "I've got you. Don't move your head.",
+     "plik_pl": "brax_230fab4c.wav",
+     "plik_en": "brax_230fab4c_en.wav",
+     "emocja": "skupienie",
+     "tempo": 0.92
+    },
+    {
+     "id": "379ac7d2",
+     "kto": "wiktor",
+     "sytuacja": "ratuje",
+     "opis": "wyspa: Czarna skrzynka",
+     "pl": "Najpierw skrzynka! Pomarańczowa!",
+     "en": "The box first! The orange one!",
+     "plik_pl": "wiktor_379ac7d2.wav",
+     "plik_en": "wiktor_379ac7d2_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "7af45eab",
+     "kto": "brax",
+     "sytuacja": "ratuje",
+     "opis": "wyspa: Czarna skrzynka",
+     "pl": "Najpierw ty.",
+     "en": "You first.",
+     "plik_pl": "brax_7af45eab.wav",
+     "plik_en": "brax_7af45eab_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "d003c93a",
+     "kto": "brax",
+     "sytuacja": "ogien",
+     "opis": "wyspa: Czarna skrzynka",
+     "pl": "Paliwo! Uciekamy, już!",
+     "en": "Fuel! We're leaving, now!",
+     "plik_pl": "brax_d003c93a.wav",
+     "plik_en": "brax_d003c93a_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "1c25216b",
+     "kto": "wiktor",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Czarna skrzynka",
+     "pl": "Mówili, że wiozę ananasy. Ananasy nie buczą.",
+     "en": "They said I was flying pineapples. Pineapples don't hum.",
+     "plik_pl": "wiktor_1c25216b.wav",
+     "plik_en": "wiktor_1c25216b_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "e7775c4f",
+     "kto": "wiktor",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Czarna skrzynka",
+     "pl": "Nie otwieraj tego. Ja bym nie otwierał.",
+     "en": "Don't open it. I wouldn't open it.",
+     "plik_pl": "wiktor_e7775c4f.wav",
+     "plik_en": "wiktor_e7775c4f_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    }
+   ]
+  },
+  {
+   "rodzaj": "misja",
+   "id": "4",
+   "tytul": "Król bagien",
+   "kiedy": "motorówka i krokodyle",
+   "kwestie": [
+    {
+     "id": "81278cba",
+     "kto": "olaf",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Król bagien",
+     "pl": "Łódź jest dobra. Silnik miewa humory.",
+     "en": "The boat's good. The engine has its moods.",
+     "plik_pl": "olaf_81278cba.wav",
+     "plik_en": "olaf_81278cba_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "9e39f263",
+     "kto": "olaf",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Król bagien",
+     "pl": "Jedna rada: na bagnach nie wiosłuj rękami.",
+     "en": "One piece of advice: don't paddle with your hands in the swamp.",
+     "plik_pl": "olaf_9e39f263.wav",
+     "plik_en": "olaf_9e39f263_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "b0a4d45b",
+     "kto": "brax",
+     "sytuacja": "awaria",
+     "opis": "wyspa: Król bagien",
+     "pl": "Zgasł. Oczywiście, że tutaj.",
+     "en": "It died. Of course, right here.",
+     "plik_pl": "brax_b0a4d45b.wav",
+     "plik_en": "brax_b0a4d45b_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "2a31366a",
+     "kto": "nyxa",
+     "sytuacja": "awaria",
+     "opis": "wyspa: Król bagien",
+     "pl": "Brax. Ta kłoda mruga.",
+     "en": "Brax. That log just blinked.",
+     "plik_pl": "nyxa_2a31366a.wav",
+     "plik_en": "nyxa_2a31366a_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "7b3ce57c",
+     "kto": "brax",
+     "sytuacja": "naprawia",
+     "opis": "wyspa: Król bagien",
+     "pl": "Trawa w śrubie. Daj mi minutę.",
+     "en": "Weeds in the propeller. Give me a minute.",
+     "plik_pl": "brax_7b3ce57c.wav",
+     "plik_en": "brax_7b3ce57c_en.wav",
+     "emocja": "skupienie",
+     "tempo": 0.92
+    },
+    {
+     "id": "2295f4d0",
+     "kto": "nyxa",
+     "sytuacja": "naprawia",
+     "opis": "wyspa: Król bagien",
+     "pl": "Masz pół! Jest ich pięć!",
+     "en": "You've got half! There are five of them!",
+     "plik_pl": "nyxa_2295f4d0.wav",
+     "plik_en": "nyxa_2295f4d0_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "866c6909",
+     "kto": "brax",
+     "sytuacja": "udalo_sie",
+     "opis": "wyspa: Król bagien",
+     "pl": "Chodzi! Trzymaj się!",
+     "en": "It's running! Hold on!",
+     "plik_pl": "brax_866c6909.wav",
+     "plik_en": "brax_866c6909_en.wav",
+     "emocja": "krzyk",
+     "tempo": 1.1
+    },
+    {
+     "id": "ff290fb9",
+     "kto": "olaf",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Król bagien",
+     "pl": "Łódź wróciła. Palce wszystkie? To był dobry dzień.",
+     "en": "The boat's back. All your fingers? Then it was a good day.",
+     "plik_pl": "olaf_ff290fb9.wav",
+     "plik_en": "olaf_ff290fb9_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "misja",
+   "id": "5",
+   "tytul": "Kłusownicy",
+   "kiedy": "nocny obóz",
+   "kwestie": [
+    {
+     "id": "5a9866e6",
+     "kto": "bruno",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "W nocy świeci się tam, gdzie nie ma żadnej drogi.",
+     "en": "At night there's a light where there is no road.",
+     "plik_pl": "bruno_5a9866e6.wav",
+     "plik_en": "bruno_5a9866e6_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "7812b0d2",
+     "kto": "brax",
+     "sytuacja": "podchodzi",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "Klatki. Małe klatki na duże zwierzęta.",
+     "en": "Cages. Small cages for big animals.",
+     "plik_pl": "brax_7812b0d2.wav",
+     "plik_en": "brax_7812b0d2_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "1b2ad27f",
+     "kto": "kaleb",
+     "sytuacja": "podchodzi",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "Rano przypływa łódź. Do tego czasu nikt nie śpi.",
+     "en": "The boat comes at dawn. Until then nobody sleeps.",
+     "plik_pl": "kaleb_1b2ad27f.wav",
+     "plik_en": "kaleb_1b2ad27f_en.wav",
+     "emocja": "zimna_zlosc",
+     "tempo": 0.9
+    },
+    {
+     "id": "51186b52",
+     "kto": "pomagier",
+     "sytuacja": "podchodzi",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "Szefie, ten tygrys na mnie patrzy.",
+     "en": "Boss, that tiger's looking at me.",
+     "plik_pl": "pomagier_51186b52.wav",
+     "plik_en": "pomagier_51186b52_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "323b778c",
+     "kto": "kaleb",
+     "sytuacja": "podchodzi",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "To ty na niego nie patrz.",
+     "en": "Then don't look at it.",
+     "plik_pl": "kaleb_323b778c.wav",
+     "plik_en": "kaleb_323b778c_en.wav",
+     "emocja": "zimna_zlosc",
+     "tempo": 0.9
+    },
+    {
+     "id": "d503c64a",
+     "kto": "brax",
+     "sytuacja": "uwalnia",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "Idź. No idź. Nie oglądaj się.",
+     "en": "Go. Go on. Don't look back.",
+     "plik_pl": "brax_d503c64a.wav",
+     "plik_en": "brax_d503c64a_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    },
+    {
+     "id": "cac42a73",
+     "kto": "pomagier",
+     "sytuacja": "alarm",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "Klatki są puste! Szefie! WSZYSTKIE PUSTE!",
+     "en": "The cages are empty! Boss! ALL OF THEM!",
+     "plik_pl": "pomagier_cac42a73.wav",
+     "plik_en": "pomagier_cac42a73_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "6eda99ab",
+     "kto": "kaleb",
+     "sytuacja": "alarm",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "Do jeepa! Zostawić wszystko!",
+     "en": "To the jeep! Leave everything!",
+     "plik_pl": "kaleb_6eda99ab.wav",
+     "plik_en": "kaleb_6eda99ab_en.wav",
+     "emocja": "wsciekle",
+     "tempo": 1.22
+    },
+    {
+     "id": "49e938ae",
+     "kto": "brax",
+     "sytuacja": "poscig",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "Nie tym razem.",
+     "en": "Not this time.",
+     "plik_pl": "brax_49e938ae.wav",
+     "plik_en": "brax_49e938ae_en.wav",
+     "emocja": "zlosc",
+     "tempo": 1.13
+    },
+    {
+     "id": "0d707e60",
+     "kto": "kaleb",
+     "sytuacja": "zlapany",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "Wiesz, ile to było warte?",
+     "en": "Do you know what that was worth?",
+     "plik_pl": "kaleb_0d707e60.wav",
+     "plik_en": "kaleb_0d707e60_en.wav",
+     "emocja": "zimna_zlosc",
+     "tempo": 0.9
+    },
+    {
+     "id": "609caa44",
+     "kto": "brax",
+     "sytuacja": "zlapany",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "Wiem, że ważyło mniej niż twoje kraty.",
+     "en": "I know it weighed less than your bars.",
+     "plik_pl": "brax_609caa44.wav",
+     "plik_en": "brax_609caa44_en.wav",
+     "emocja": "zimna_zlosc",
+     "tempo": 0.9
+    },
+    {
+     "id": "e464b0eb",
+     "kto": "pomagier",
+     "sytuacja": "zlapany",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "Ja się poddaję. Od poniedziałku się poddaję.",
+     "en": "I surrender. I've been surrendering since Monday.",
+     "plik_pl": "pomagier_e464b0eb.wav",
+     "plik_en": "pomagier_e464b0eb_en.wav",
+     "emocja": "cicha_radosc",
+     "tempo": 0.98
+    },
+    {
+     "id": "2d05830d",
+     "kto": "bruno",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Kłusownicy",
+     "pl": "Dziś w nocy słyszałem słonie. Dawno ich tu nie było.",
+     "en": "I heard elephants last night. They haven't been here in a long time.",
+     "plik_pl": "bruno_2d05830d.wav",
+     "plik_en": "bruno_2d05830d_en.wav",
+     "emocja": "cicha_radosc",
+     "tempo": 0.98
+    }
+   ]
+  },
+  {
+   "rodzaj": "misja",
+   "id": "6",
+   "tytul": "Skarb za wodospadem",
+   "kiedy": "ukryta świątynia",
+   "kwestie": [
+    {
+     "id": "579f0940",
+     "kto": "brax",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Skarb za wodospadem",
+     "pl": "Za wodą jest przejście.",
+     "en": "There's a passage behind the water.",
+     "plik_pl": "brax_579f0940.wav",
+     "plik_en": "brax_579f0940_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "8e587906",
+     "kto": "nyxa",
+     "sytuacja": "w_srodku",
+     "opis": "wyspa: Skarb za wodospadem",
+     "pl": "Nikt tu nie wchodził od bardzo dawna.",
+     "en": "Nobody's been in here for a very long time.",
+     "plik_pl": "nyxa_8e587906.wav",
+     "plik_en": "nyxa_8e587906_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "9b742c5e",
+     "kto": "brax",
+     "sytuacja": "pulapka",
+     "opis": "wyspa: Skarb za wodospadem",
+     "pl": "Podłoga! Podłoga się rusza!",
+     "en": "The floor! The floor's moving!",
+     "plik_pl": "brax_9b742c5e.wav",
+     "plik_en": "brax_9b742c5e_en.wav",
+     "emocja": "odruch",
+     "tempo": 1.14
+    },
+    {
+     "id": "9a8ea69a",
+     "kto": "nyxa",
+     "sytuacja": "zagadka",
+     "opis": "wyspa: Skarb za wodospadem",
+     "pl": "Znaki się powtarzają. Słońce, ptak, woda.",
+     "en": "The signs repeat. Sun, bird, water.",
+     "plik_pl": "nyxa_9a8ea69a.wav",
+     "plik_en": "nyxa_9a8ea69a_en.wav",
+     "emocja": "skupienie",
+     "tempo": 0.92
+    },
+    {
+     "id": "6c300cb5",
+     "kto": "brax",
+     "sytuacja": "zagadka",
+     "opis": "wyspa: Skarb za wodospadem",
+     "pl": "Pchaj w prawo. Razem ze mną.",
+     "en": "Push right. Together with me.",
+     "plik_pl": "brax_6c300cb5.wav",
+     "plik_en": "brax_6c300cb5_en.wav",
+     "emocja": "skupienie",
+     "tempo": 0.92
+    },
+    {
+     "id": "b3b2d1cf",
+     "kto": "nyxa",
+     "sytuacja": "pulapka",
+     "opis": "wyspa: Skarb za wodospadem",
+     "pl": "Ściana idzie na nas! Szybciej!",
+     "en": "The wall's closing in! Faster!",
+     "plik_pl": "nyxa_b3b2d1cf.wav",
+     "plik_en": "nyxa_b3b2d1cf_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "ee24a979",
+     "kto": "nyxa",
+     "sytuacja": "pochodnia",
+     "opis": "wyspa: Skarb za wodospadem",
+     "pl": "Płomień się pochyla. Tam jest wyjście.",
+     "en": "The flame is leaning. That's where the way out is.",
+     "plik_pl": "nyxa_ee24a979.wav",
+     "plik_en": "nyxa_ee24a979_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "092bc5ee",
+     "kto": "nyxa",
+     "sytuacja": "skarb",
+     "opis": "wyspa: Skarb za wodospadem",
+     "pl": "Brax... to wszystko świeci.",
+     "en": "Brax... it's all glowing.",
+     "plik_pl": "nyxa_092bc5ee.wav",
+     "plik_en": "nyxa_092bc5ee_en.wav",
+     "emocja": "cicha_radosc",
+     "tempo": 0.98
+    },
+    {
+     "id": "e86b2c92",
+     "kto": "brax",
+     "sytuacja": "skarb",
+     "opis": "wyspa: Skarb za wodospadem",
+     "pl": "Nie zabieramy. Wyspa powinna mieć muzeum.",
+     "en": "We're not taking it. This island should have a museum.",
+     "plik_pl": "brax_e86b2c92.wav",
+     "plik_en": "brax_e86b2c92_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "88af393f",
+     "kto": "bruno",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Skarb za wodospadem",
+     "pl": "Świątynia?! Trzydzieści lat chodziłem obok!",
+     "en": "A temple?! I've been walking past it for thirty years!",
+     "plik_pl": "bruno_88af393f.wav",
+     "plik_en": "bruno_88af393f_en.wav",
+     "emocja": "radosc",
+     "tempo": 1.12
+    }
+   ]
+  },
+  {
+   "rodzaj": "misja",
+   "id": "7",
+   "tytul": "Noc przetrwania",
+   "kiedy": "awaria jeepa po zmroku",
+   "kwestie": [
+    {
+     "id": "ffbdb4d7",
+     "kto": "brax",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Noc przetrwania",
+     "pl": "Nie odpali. Zostajemy.",
+     "en": "It won't start. We're staying.",
+     "plik_pl": "brax_ffbdb4d7.wav",
+     "plik_en": "brax_ffbdb4d7_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "4fb629f3",
+     "kto": "nyxa",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Noc przetrwania",
+     "pl": "Jest zasięg?",
+     "en": "Any signal?",
+     "plik_pl": "nyxa_4fb629f3.wav",
+     "plik_en": "nyxa_4fb629f3_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "d599a175",
+     "kto": "brax",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Noc przetrwania",
+     "pl": "Nie ma.",
+     "en": "No.",
+     "plik_pl": "brax_d599a175.wav",
+     "plik_en": "brax_d599a175_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "306e56cc",
+     "kto": "nyxa",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Noc przetrwania",
+     "pl": "A kolacja?",
+     "en": "And dinner?",
+     "plik_pl": "nyxa_306e56cc.wav",
+     "plik_en": "nyxa_306e56cc_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "07e51d30",
+     "kto": "brax",
+     "sytuacja": "ognisko",
+     "opis": "wyspa: Noc przetrwania",
+     "pl": "Suche drewno, kora do środka. Pali się.",
+     "en": "Dry wood, bark in the middle. It's burning.",
+     "plik_pl": "brax_07e51d30.wav",
+     "plik_en": "brax_07e51d30_en.wav",
+     "emocja": "skupienie",
+     "tempo": 0.92
+    },
+    {
+     "id": "6daecfad",
+     "kto": "nyxa",
+     "sytuacja": "oczy",
+     "opis": "wyspa: Noc przetrwania",
+     "pl": "Tam są oczy.",
+     "en": "There are eyes over there.",
+     "plik_pl": "nyxa_6daecfad.wav",
+     "plik_en": "nyxa_6daecfad_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "635044ee",
+     "kto": "brax",
+     "sytuacja": "oczy",
+     "opis": "wyspa: Noc przetrwania",
+     "pl": "Dopóki są daleko, niech patrzą.",
+     "en": "As long as they're far away, let them look.",
+     "plik_pl": "brax_635044ee.wav",
+     "plik_en": "brax_635044ee_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "403195bc",
+     "kto": "brax",
+     "sytuacja": "oczy",
+     "opis": "wyspa: Noc przetrwania",
+     "pl": "Dorzuć! Ogień nie może zgasnąć!",
+     "en": "More wood! The fire can't go out!",
+     "plik_pl": "brax_403195bc.wav",
+     "plik_en": "brax_403195bc_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "e7fcc378",
+     "kto": "nyxa",
+     "sytuacja": "warta",
+     "opis": "wyspa: Noc przetrwania",
+     "pl": "Śpij. Popilnuję godzinę.",
+     "en": "Sleep. I'll keep watch for an hour.",
+     "plik_pl": "nyxa_e7fcc378.wav",
+     "plik_en": "nyxa_e7fcc378_en.wav",
+     "emocja": "noc",
+     "tempo": 0.93
+    },
+    {
+     "id": "69cf03ed",
+     "kto": "brax",
+     "sytuacja": "swit",
+     "opis": "wyspa: Noc przetrwania",
+     "pl": "Świta. Daliśmy radę.",
+     "en": "It's dawn. We made it.",
+     "plik_pl": "brax_69cf03ed.wav",
+     "plik_en": "brax_69cf03ed_en.wav",
+     "emocja": "cicha_radosc",
+     "tempo": 0.98
+    },
+    {
+     "id": "78ddd466",
+     "kto": "nyxa",
+     "sytuacja": "swit",
+     "opis": "wyspa: Noc przetrwania",
+     "pl": "Nigdy więcej biwaku. Chyba że z tobą.",
+     "en": "No more camping. Unless it's with you.",
+     "plik_pl": "nyxa_78ddd466.wav",
+     "plik_en": "nyxa_78ddd466_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "misja",
+   "id": "8",
+   "tytul": "Nielegalny transport",
+   "kiedy": "ukryte lądowisko",
+   "kwestie": [
+    {
+     "id": "d9e63fb8",
+     "kto": "brax",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Nielegalny transport",
+     "pl": "Lądowisko. Na mapie go nie ma.",
+     "en": "A landing strip. It's not on the map.",
+     "plik_pl": "brax_d9e63fb8.wav",
+     "plik_en": "brax_d9e63fb8_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "80553a86",
+     "kto": "dowodca",
+     "sytuacja": "podchodzi",
+     "opis": "wyspa: Nielegalny transport",
+     "pl": "Skrzynie na pokład! Śmigłowiec czeka pięć minut!",
+     "en": "Crates on board! The helicopter waits five minutes!",
+     "plik_pl": "dowodca_80553a86.wav",
+     "plik_en": "dowodca_80553a86_en.wav",
+     "emocja": "zlosc",
+     "tempo": 1.13
+    },
+    {
+     "id": "5b01bb0d",
+     "kto": "brax",
+     "sytuacja": "podchodzi",
+     "opis": "wyspa: Nielegalny transport",
+     "pl": "Dwóch przy bramie. Jeden śpi.",
+     "en": "Two at the gate. One's asleep.",
+     "plik_pl": "brax_5b01bb0d.wav",
+     "plik_en": "brax_5b01bb0d_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "7d6175dc",
+     "kto": "dowodca",
+     "sytuacja": "alarm",
+     "opis": "wyspa: Nielegalny transport",
+     "pl": "Zamknąć bramę! On stąd nie wychodzi!",
+     "en": "Close the gate! He's not getting out of here!",
+     "plik_pl": "dowodca_7d6175dc.wav",
+     "plik_en": "dowodca_7d6175dc_en.wav",
+     "emocja": "wsciekle",
+     "tempo": 1.22
+    },
+    {
+     "id": "e4e60f43",
+     "kto": "brax",
+     "sytuacja": "alarm",
+     "opis": "wyspa: Nielegalny transport",
+     "pl": "Wychodzę.",
+     "en": "I'm getting out.",
+     "plik_pl": "brax_e4e60f43.wav",
+     "plik_en": "brax_e4e60f43_en.wav",
+     "emocja": "zimna_zlosc",
+     "tempo": 0.9
+    },
+    {
+     "id": "d1a43d8b",
+     "kto": "wiktor",
+     "sytuacja": "ucieczka",
+     "opis": "wyspa: Nielegalny transport",
+     "pl": "Wsiadaj! Tym razem wiem, co wiozę!",
+     "en": "Get in! This time I know what I'm carrying!",
+     "plik_pl": "wiktor_d1a43d8b.wav",
+     "plik_en": "wiktor_d1a43d8b_en.wav",
+     "emocja": "krzyk",
+     "tempo": 1.1
+    },
+    {
+     "id": "47fe5697",
+     "kto": "brax",
+     "sytuacja": "ucieczka",
+     "opis": "wyspa: Nielegalny transport",
+     "pl": "Umiesz tym latać?!",
+     "en": "Can you fly this thing?!",
+     "plik_pl": "brax_47fe5697.wav",
+     "plik_en": "brax_47fe5697_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "3c3f7940",
+     "kto": "wiktor",
+     "sytuacja": "ucieczka",
+     "opis": "wyspa: Nielegalny transport",
+     "pl": "Latać tak. Z lądowaniem bywa różnie.",
+     "en": "Flying, yes. Landing's a mixed bag.",
+     "plik_pl": "wiktor_3c3f7940.wav",
+     "plik_en": "wiktor_3c3f7940_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "9e62a98f",
+     "kto": "wiktor",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Nielegalny transport",
+     "pl": "Obaj cali. Śmigłowiec mniej.",
+     "en": "We're both in one piece. The helicopter less so.",
+     "plik_pl": "wiktor_9e62a98f.wav",
+     "plik_en": "wiktor_9e62a98f_en.wav",
+     "emocja": "cicha_radosc",
+     "tempo": 0.98
+    }
+   ]
+  },
+  {
+   "rodzaj": "misja",
+   "id": "9",
+   "tytul": "Wielka powódź",
+   "kiedy": "burza tropikalna",
+   "kwestie": [
+    {
+     "id": "4ca68c1f",
+     "kto": "iga",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Wielka powódź",
+     "pl": "Rzeka wylała! Wszyscy na prom, natychmiast!",
+     "en": "The river's flooded! Everyone to the ferry, now!",
+     "plik_pl": "iga_4ca68c1f.wav",
+     "plik_en": "iga_4ca68c1f_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "65283d22",
+     "kto": "olaf",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Wielka powódź",
+     "pl": "Odpływam za dziesięć minut! Ani minuty później!",
+     "en": "I leave in ten minutes! Not a minute later!",
+     "plik_pl": "olaf_65283d22.wav",
+     "plik_en": "olaf_65283d22_en.wav",
+     "emocja": "krzyk",
+     "tempo": 1.1
+    },
+    {
+     "id": "34d2bd94",
+     "kto": "zygmunt",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Wielka powódź",
+     "pl": "Kornelia została w domku! Tam, przy moście!",
+     "en": "Kornelia's still in the cabin! Over there, by the bridge!",
+     "plik_pl": "zygmunt_34d2bd94.wav",
+     "plik_en": "zygmunt_34d2bd94_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "82be9c81",
+     "kto": "brax",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Wielka powódź",
+     "pl": "Zostań tu. Ja idę.",
+     "en": "Stay here. I'm going.",
+     "plik_pl": "brax_82be9c81.wav",
+     "plik_en": "brax_82be9c81_en.wav",
+     "emocja": "skupienie",
+     "tempo": 0.92
+    },
+    {
+     "id": "78b4ba7b",
+     "kto": "brax",
+     "sytuacja": "most",
+     "opis": "wyspa: Wielka powódź",
+     "pl": "Mostu nie ma. Górą.",
+     "en": "The bridge is gone. The high way, then.",
+     "plik_pl": "brax_78b4ba7b.wav",
+     "plik_en": "brax_78b4ba7b_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "70750221",
+     "kto": "kornelia",
+     "sytuacja": "ratunek",
+     "opis": "wyspa: Wielka powódź",
+     "pl": "Nie puszczę się! Nie puszczę!",
+     "en": "I won't let go! I won't!",
+     "plik_pl": "kornelia_70750221.wav",
+     "plik_en": "kornelia_70750221_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "d1e2d314",
+     "kto": "brax",
+     "sytuacja": "ratunek",
+     "opis": "wyspa: Wielka powódź",
+     "pl": "Puść się. Złapię cię.",
+     "en": "Let go. I'll catch you.",
+     "plik_pl": "brax_d1e2d314.wav",
+     "plik_en": "brax_d1e2d314_en.wav",
+     "emocja": "skupienie",
+     "tempo": 0.92
+    },
+    {
+     "id": "1a0c19ab",
+     "kto": "iga",
+     "sytuacja": "liczy",
+     "opis": "wyspa: Wielka powódź",
+     "pl": "Ilu brakuje?",
+     "en": "How many are missing?",
+     "plik_pl": "iga_1a0c19ab.wav",
+     "plik_en": "iga_1a0c19ab_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "0d68cbb9",
+     "kto": "brax",
+     "sytuacja": "liczy",
+     "opis": "wyspa: Wielka powódź",
+     "pl": "Nikogo.",
+     "en": "Nobody.",
+     "plik_pl": "brax_0d68cbb9.wav",
+     "plik_en": "brax_0d68cbb9_en.wav",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "0281889d",
+     "kto": "olaf",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Wielka powódź",
+     "pl": "Policzyłem dwa razy. Wszyscy są.",
+     "en": "I've counted twice. Everyone's here.",
+     "plik_pl": "olaf_0281889d.wav",
+     "plik_en": "olaf_0281889d_en.wav",
+     "emocja": "cicha_radosc",
+     "tempo": 0.98
+    },
+    {
+     "id": "50687f4e",
+     "kto": "kornelia",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Wielka powódź",
+     "pl": "Nigdy tu nie wrócę! Za rok o tej samej porze?",
+     "en": "I'm never coming back! Same time next year?",
+     "plik_pl": "kornelia_50687f4e.wav",
+     "plik_en": "kornelia_50687f4e_en.wav",
+     "emocja": "radosc",
+     "tempo": 1.12
+    }
+   ]
+  },
+  {
+   "rodzaj": "misja",
+   "id": "10",
+   "tytul": "Wyścig śmierci",
+   "kiedy": "błoto, skocznie, brak mostu",
+   "kwestie": [
+    {
+     "id": "e2fddd17",
+     "kto": "turbo",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Wyścig śmierci",
+     "pl": "Błoto, skocznie i most, którego nie ma! Pytania?!",
+     "en": "Mud, jumps and a bridge that isn't there! Questions?!",
+     "plik_pl": "turbo_e2fddd17.wav",
+     "plik_en": "turbo_e2fddd17_en.wav",
+     "emocja": "zywo",
+     "tempo": 1.1
+    },
+    {
+     "id": "17892c4f",
+     "kto": "turbo",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Wyścig śmierci",
+     "pl": "Zasada jest jedna: kto dojedzie, ten dojechał!",
+     "en": "There's only one rule: if you make it, you made it!",
+     "plik_pl": "turbo_17892c4f.wav",
+     "plik_en": "turbo_17892c4f_en.wav",
+     "emocja": "zywo",
+     "tempo": 1.1
+    },
+    {
+     "id": "f3cdb562",
+     "kto": "iskra",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Wyścig śmierci",
+     "pl": "Ładne buty. Szkoda ich na drugie miejsce.",
+     "en": "Nice shoes. Shame to waste them on second place.",
+     "plik_pl": "iskra_f3cdb562.wav",
+     "plik_en": "iskra_f3cdb562_en.wav",
+     "emocja": "zaczepnie",
+     "tempo": 1.06
+    },
+    {
+     "id": "d82b7a70",
+     "kto": "turbo",
+     "sytuacja": "start",
+     "opis": "wyspa: Wyścig śmierci",
+     "pl": "Trzy! Dwa! Błoto!",
+     "en": "Three! Two! Mud!",
+     "plik_pl": "turbo_d82b7a70.wav",
+     "plik_en": "turbo_d82b7a70_en.wav",
+     "emocja": "krzyk",
+     "tempo": 1.1
+    },
+    {
+     "id": "1e702945",
+     "kto": "iskra",
+     "sytuacja": "w_trakcie",
+     "opis": "wyspa: Wyścig śmierci",
+     "pl": "Z drogi, byku!",
+     "en": "Out of the way, bull!",
+     "plik_pl": "iskra_1e702945.wav",
+     "plik_en": "iskra_1e702945_en.wav",
+     "emocja": "krzyk",
+     "tempo": 1.1
+    },
+    {
+     "id": "4f248c2f",
+     "kto": "brax",
+     "sytuacja": "w_trakcie",
+     "opis": "wyspa: Wyścig śmierci",
+     "pl": "Droga jest szeroka.",
+     "en": "The road's wide enough.",
+     "plik_pl": "brax_4f248c2f.wav",
+     "plik_en": "brax_4f248c2f_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "90016b98",
+     "kto": "iskra",
+     "sytuacja": "w_trakcie",
+     "opis": "wyspa: Wyścig śmierci",
+     "pl": "Hamuj! Tam nie ma mostu!",
+     "en": "Brake! There's no bridge!",
+     "plik_pl": "iskra_90016b98.wav",
+     "plik_en": "iskra_90016b98_en.wav",
+     "emocja": "krzyk",
+     "tempo": 1.1
+    },
+    {
+     "id": "2b18c443",
+     "kto": "brax",
+     "sytuacja": "w_trakcie",
+     "opis": "wyspa: Wyścig śmierci",
+     "pl": "To skaczemy.",
+     "en": "Then we jump.",
+     "plik_pl": "brax_2b18c443.wav",
+     "plik_en": "brax_2b18c443_en.wav",
+     "emocja": "skupienie",
+     "tempo": 0.92
+    },
+    {
+     "id": "8e9053e8",
+     "kto": "turbo",
+     "sytuacja": "wygrana",
+     "opis": "wyspa: Wyścig śmierci",
+     "pl": "Mamy nowego króla błota! Nagroda i prysznic!",
+     "en": "We have a new king of mud! Prize money and a shower!",
+     "plik_pl": "turbo_8e9053e8.wav",
+     "plik_en": "turbo_8e9053e8_en.wav",
+     "emocja": "radosc",
+     "tempo": 1.12
+    },
+    {
+     "id": "e3c956b2",
+     "kto": "iskra",
+     "sytuacja": "wygrana",
+     "opis": "wyspa: Wyścig śmierci",
+     "pl": "Dobra jazda. Następnym razem ja.",
+     "en": "Good driving. Next time it's me.",
+     "plik_pl": "iskra_e3c956b2.wav",
+     "plik_en": "iskra_e3c956b2_en.wav",
+     "emocja": "cicha_radosc",
+     "tempo": 0.98
+    },
+    {
+     "id": "943af032",
+     "kto": "iskra",
+     "sytuacja": "przegrana",
+     "opis": "wyspa: Wyścig śmierci",
+     "pl": "Mówiłam. Szkoda butów.",
+     "en": "I told you. Shame about the shoes.",
+     "plik_pl": "iskra_943af032.wav",
+     "plik_en": "iskra_943af032_en.wav",
+     "emocja": "zaczepnie",
+     "tempo": 1.06
+    },
+    {
+     "id": "dd1e416b",
+     "kto": "brax",
+     "sytuacja": "przegrana",
+     "opis": "wyspa: Wyścig śmierci",
+     "pl": "Zjadłem pół toru.",
+     "en": "I ate half the track.",
+     "plik_pl": "brax_dd1e416b.wav",
+     "plik_en": "brax_dd1e416b_en.wav",
+     "emocja": "przygaszony",
+     "tempo": 0.92
+    }
+   ]
+  },
+  {
+   "rodzaj": "misja",
+   "id": "11",
+   "tytul": "Podziemne laboratorium",
+   "kiedy": "zarośnięta brama",
+   "kwestie": [
+    {
+     "id": "9e369e25",
+     "kto": "brax",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "Brama. Zarośnięta od lat.",
+     "en": "A gate. Overgrown for years.",
+     "plik_pl": "brax_9e369e25.wav",
+     "plik_en": "brax_9e369e25_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "125294aa",
+     "kto": "nyxa",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "To dlaczego w środku pali się światło?",
+     "en": "Then why is there a light on inside?",
+     "plik_pl": "nyxa_125294aa.wav",
+     "plik_en": "nyxa_125294aa_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "d80c5970",
+     "kto": "nagranie",
+     "sytuacja": "nagranie",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "Dzień sto dwunasty. Zamykamy dolny poziom. Na zawsze.",
+     "en": "Day one hundred and twelve. We are closing the lower level. For good.",
+     "plik_pl": "nagranie_d80c5970.wav",
+     "plik_en": "nagranie_d80c5970_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "e64fcc82",
+     "kto": "nagranie",
+     "sytuacja": "nagranie",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "Jeśli ktoś tego słucha, proszę nie zjeżdżać windą.",
+     "en": "If anyone is listening to this, please do not take the elevator.",
+     "plik_pl": "nagranie_e64fcc82.wav",
+     "plik_en": "nagranie_e64fcc82_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "70e29488",
+     "kto": "nyxa",
+     "sytuacja": "winda",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "Zjedziemy windą, prawda?",
+     "en": "We're taking the elevator, aren't we?",
+     "plik_pl": "nyxa_70e29488.wav",
+     "plik_en": "nyxa_70e29488_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "40817834",
+     "kto": "brax",
+     "sytuacja": "winda",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "Nie działa. Schodami.",
+     "en": "It's broken. We'll take the stairs.",
+     "plik_pl": "brax_40817834.wav",
+     "plik_en": "brax_40817834_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "66f58157",
+     "kto": "nagranie",
+     "sytuacja": "nagranie",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "Ono nas słuchało. Cały czas nas słuchało.",
+     "en": "It was listening to us. It was listening the whole time.",
+     "plik_pl": "nagranie_66f58157.wav",
+     "plik_en": "nagranie_66f58157_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "e8171113",
+     "kto": "brax",
+     "sytuacja": "w_glebi",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "Coś oddycha. Za ścianą.",
+     "en": "Something's breathing. Behind the wall.",
+     "plik_pl": "brax_e8171113.wav",
+     "plik_en": "brax_e8171113_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "fb6170b0",
+     "kto": "nyxa",
+     "sytuacja": "w_glebi",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "Światła gasną. Od końca korytarza.",
+     "en": "The lights are going out. From the end of the corridor.",
+     "plik_pl": "nyxa_fb6170b0.wav",
+     "plik_en": "nyxa_fb6170b0_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "a80252af",
+     "kto": "brax",
+     "sytuacja": "w_glebi",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "Idź za mną. Nie biegnij.",
+     "en": "Follow me. Don't run.",
+     "plik_pl": "brax_a80252af.wav",
+     "plik_en": "brax_a80252af_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "1d7be287",
+     "kto": "brax",
+     "sytuacja": "ucieczka",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "Biegnij!",
+     "en": "Run!",
+     "plik_pl": "brax_1d7be287.wav",
+     "plik_en": "brax_1d7be287_en.wav",
+     "emocja": "pospiech",
+     "tempo": 1.24
+    },
+    {
+     "id": "f09dab12",
+     "kto": "nyxa",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "Powiemy komuś?",
+     "en": "Do we tell anyone?",
+     "plik_pl": "nyxa_f09dab12.wav",
+     "plik_en": "nyxa_f09dab12_en.wav",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "3a8e13c3",
+     "kto": "brax",
+     "sytuacja": "koniec",
+     "opis": "wyspa: Podziemne laboratorium",
+     "pl": "Najpierw zamkniemy tę bramę.",
+     "en": "First we close that gate.",
+     "plik_pl": "brax_3a8e13c3.wav",
+     "plik_en": "brax_3a8e13c3_en.wav",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    }
+   ]
+  },
+  {
+   "rodzaj": "losowe",
+   "id": "malpa",
+   "tytul": "małpa zabrała telefon",
+   "kiedy": "jazda albo spacer",
+   "kwestie": [
+    {
+     "id": "e30b8e9f",
+     "kto": "brax",
+     "sytuacja": "malpa",
+     "opis": "wyspa: małpa zabrała telefon",
+     "pl": "Ej! To mój telefon!",
+     "en": "Hey! That's my phone!",
+     "plik_pl": "brax_e30b8e9f.wav",
+     "plik_en": "brax_e30b8e9f_en.wav",
+     "emocja": "odruch",
+     "tempo": 1.14
+    },
+    {
+     "id": "534db5c5",
+     "kto": "brax",
+     "sytuacja": "malpa",
+     "opis": "wyspa: małpa zabrała telefon",
+     "pl": "Wymieńmy się. Ty mi telefon, ja ci banana.",
+     "en": "Let's trade. You give me the phone, I give you a banana.",
+     "plik_pl": "brax_534db5c5.wav",
+     "plik_en": "brax_534db5c5_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "833efe9b",
+     "kto": "nyxa",
+     "sytuacja": "malpa",
+     "opis": "wyspa: małpa zabrała telefon",
+     "pl": "Dzwoni do mnie małpa. Z twojego numeru.",
+     "en": "A monkey's calling me. From your number.",
+     "plik_pl": "nyxa_833efe9b.wav",
+     "plik_en": "nyxa_833efe9b_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "losowe",
+   "id": "slonie",
+   "tytul": "słonie na drodze",
+   "kiedy": "jazda",
+   "kwestie": [
+    {
+     "id": "2ed6bff1",
+     "kto": "brax",
+     "sytuacja": "slonie",
+     "opis": "wyspa: słonie na drodze",
+     "pl": "Stoimy. One były tu pierwsze.",
+     "en": "We wait. They were here first.",
+     "plik_pl": "brax_2ed6bff1.wav",
+     "plik_en": "brax_2ed6bff1_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "c5158bb0",
+     "kto": "nyxa",
+     "sytuacja": "slonie",
+     "opis": "wyspa: słonie na drodze",
+     "pl": "Jeden trąbi. Tylko nie odpowiadaj.",
+     "en": "One's trumpeting. Just don't answer.",
+     "plik_pl": "nyxa_c5158bb0.wav",
+     "plik_en": "nyxa_c5158bb0_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "losowe",
+   "id": "waz",
+   "tytul": "wąż na masce",
+   "kiedy": "jazda",
+   "kwestie": [
+    {
+     "id": "d479cc91",
+     "kto": "brax",
+     "sytuacja": "waz_na_masce",
+     "opis": "wyspa: wąż na masce",
+     "pl": "Mamy pasażera. Na masce.",
+     "en": "We've got a passenger. On the hood.",
+     "plik_pl": "brax_d479cc91.wav",
+     "plik_en": "brax_d479cc91_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "e301d225",
+     "kto": "nyxa",
+     "sytuacja": "waz_na_masce",
+     "opis": "wyspa: wąż na masce",
+     "pl": "Wycieraczki! Włącz wycieraczki!",
+     "en": "The wipers! Turn on the wipers!",
+     "plik_pl": "nyxa_e301d225.wav",
+     "plik_en": "nyxa_e301d225_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    }
+   ]
+  },
+  {
+   "rodzaj": "losowe",
+   "id": "tygrys",
+   "tytul": "tygrys w trawie",
+   "kiedy": "spacer",
+   "kwestie": [
+    {
+     "id": "e31e8067",
+     "kto": "brax",
+     "sytuacja": "tygrys_w_trawie",
+     "opis": "wyspa: tygrys w trawie",
+     "pl": "Nie ruszaj się. Trawa, na lewo.",
+     "en": "Don't move. In the grass, on the left.",
+     "plik_pl": "brax_e31e8067.wav",
+     "plik_en": "brax_e31e8067_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "c29a0764",
+     "kto": "nyxa",
+     "sytuacja": "tygrys_w_trawie",
+     "opis": "wyspa: tygrys w trawie",
+     "pl": "Widzę. Dwa kroki w tył. Powoli.",
+     "en": "I see it. Two steps back. Slowly.",
+     "plik_pl": "nyxa_c29a0764.wav",
+     "plik_en": "nyxa_c29a0764_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    }
+   ]
+  },
+  {
+   "rodzaj": "losowe",
+   "id": "bagaznik",
+   "tytul": "porzucone auto z pieniędzmi",
+   "kiedy": "spacer",
+   "kwestie": [
+    {
+     "id": "82bdf5b3",
+     "kto": "brax",
+     "sytuacja": "bagaznik",
+     "opis": "wyspa: porzucone auto z pieniędzmi",
+     "pl": "Pełny bagażnik i nikogo dookoła.",
+     "en": "A full trunk and nobody around.",
+     "plik_pl": "brax_82bdf5b3.wav",
+     "plik_en": "brax_82bdf5b3_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "f85ef636",
+     "kto": "nyxa",
+     "sytuacja": "bagaznik",
+     "opis": "wyspa: porzucone auto z pieniędzmi",
+     "pl": "To śmierdzi bardziej niż bagno.",
+     "en": "This stinks worse than the swamp.",
+     "plik_pl": "nyxa_f85ef636.wav",
+     "plik_en": "nyxa_f85ef636_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "fc927529",
+     "kto": "brax",
+     "sytuacja": "bagaznik",
+     "opis": "wyspa: porzucone auto z pieniędzmi",
+     "pl": "Nie nasze. Oddamy Idze, ona ma radio.",
+     "en": "Not ours. We'll hand it to Iga, she has a radio.",
+     "plik_pl": "brax_fc927529.wav",
+     "plik_en": "brax_fc927529_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "losowe",
+   "id": "swiatla",
+   "tytul": "światła w lesie",
+   "kiedy": "noc",
+   "kwestie": [
+    {
+     "id": "6d867c55",
+     "kto": "nyxa",
+     "sytuacja": "swiatla",
+     "opis": "wyspa: światła w lesie",
+     "pl": "Tam coś świeciło.",
+     "en": "Something was glowing over there.",
+     "plik_pl": "nyxa_6d867c55.wav",
+     "plik_en": "nyxa_6d867c55_en.wav",
+     "emocja": "noc",
+     "tempo": 0.93
+    },
+    {
+     "id": "29ae07a2",
+     "kto": "brax",
+     "sytuacja": "swiatla",
+     "opis": "wyspa: światła w lesie",
+     "pl": "Świetliki.",
+     "en": "Fireflies.",
+     "plik_pl": "brax_29ae07a2.wav",
+     "plik_en": "brax_29ae07a2_en.wav",
+     "emocja": "noc",
+     "tempo": 0.93
+    },
+    {
+     "id": "561e6d1f",
+     "kto": "nyxa",
+     "sytuacja": "swiatla",
+     "opis": "wyspa: światła w lesie",
+     "pl": "Świetliki nie gasną wszystkie naraz.",
+     "en": "Fireflies don't all go out at once.",
+     "plik_pl": "nyxa_561e6d1f.wav",
+     "plik_en": "nyxa_561e6d1f_en.wav",
+     "emocja": "noc",
+     "tempo": 0.93
+    }
+   ]
+  },
+  {
+   "rodzaj": "losowe",
+   "id": "turysta",
+   "tytul": "turysta na drzewie",
+   "kiedy": "spacer",
+   "kwestie": [
+    {
+     "id": "5ac9f08f",
+     "kto": "zygmunt",
+     "sytuacja": "turysta",
+     "opis": "wyspa: turysta na drzewie",
+     "pl": "Halo! Tu, na drzewie! Siedzę tu od śniadania!",
+     "en": "Hello! Here, in the tree! I've been up here since breakfast!",
+     "plik_pl": "zygmunt_5ac9f08f.wav",
+     "plik_en": "zygmunt_5ac9f08f_en.wav",
+     "emocja": "krzyk",
+     "tempo": 1.1
+    },
+    {
+     "id": "5cdefc13",
+     "kto": "brax",
+     "sytuacja": "turysta",
+     "opis": "wyspa: turysta na drzewie",
+     "pl": "Schodź. Już poszedł.",
+     "en": "Come down. It's gone.",
+     "plik_pl": "brax_5cdefc13.wav",
+     "plik_en": "brax_5cdefc13_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "faec6fdd",
+     "kto": "zygmunt",
+     "sytuacja": "turysta",
+     "opis": "wyspa: turysta na drzewie",
+     "pl": "Na pewno? A poszedł daleko czy tak tylko trochę?",
+     "en": "Are you sure? Did it go far, or just a little?",
+     "plik_pl": "zygmunt_faec6fdd.wav",
+     "plik_en": "zygmunt_faec6fdd_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    }
+   ]
+  },
+  {
+   "rodzaj": "plemie",
+   "id": "wejscie",
+   "tytul": "wioska Koraku",
+   "kiedy": "pierwsze spotkanie",
+   "kwestie": [
+    {
+     "id": "88a52e7c",
+     "kto": "tarek",
+     "sytuacja": "pierwsze_spotkanie",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Dalej nie.",
+     "en": "No further.",
+     "plik_pl": "tarek_88a52e7c.wav",
+     "plik_en": "tarek_88a52e7c_en.wav",
+     "emocja": "zimna_zlosc",
+     "tempo": 0.9
+    },
+    {
+     "id": "4526e639",
+     "kto": "tarek",
+     "sytuacja": "pierwsze_spotkanie",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Ręce tak, żebym je widział.",
+     "en": "Hands where I can see them.",
+     "plik_pl": "tarek_4526e639.wav",
+     "plik_en": "tarek_4526e639_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "4299de77",
+     "kto": "brax",
+     "sytuacja": "pierwsze_spotkanie",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Zgubiłem drogę. Nie szukam kłopotów.",
+     "en": "I lost my way. I'm not looking for trouble.",
+     "plik_pl": "brax_4299de77.wav",
+     "plik_en": "brax_4299de77_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "37509274",
+     "kto": "tarek",
+     "sytuacja": "pierwsze_spotkanie",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Kłopoty też tak mówią.",
+     "en": "That's what trouble always says.",
+     "plik_pl": "tarek_37509274.wav",
+     "plik_en": "tarek_37509274_en.wav",
+     "emocja": "zimna_zlosc",
+     "tempo": 0.9
+    },
+    {
+     "id": "02ff569f",
+     "kto": "nira",
+     "sytuacja": "pierwsze_spotkanie",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Tarek, on jest szerszy od ciebie! Zostawmy go!",
+     "en": "Tarek, he's wider than you! Let's keep him!",
+     "plik_pl": "nira_02ff569f.wav",
+     "plik_en": "nira_02ff569f_en.wav",
+     "emocja": "zywo",
+     "tempo": 1.1
+    },
+    {
+     "id": "6dc79b19",
+     "kto": "arun",
+     "sytuacja": "pierwsze_spotkanie",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Kto trafił tu sam, może usiąść. Kto wróci z innymi, już nie.",
+     "en": "Whoever found us alone may sit. Whoever returns with others may not.",
+     "plik_pl": "arun_6dc79b19.wav",
+     "plik_en": "arun_6dc79b19_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "ee3b67fc",
+     "kto": "brax",
+     "sytuacja": "pierwsze_spotkanie",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Nikomu nie powiem.",
+     "en": "I won't tell anyone.",
+     "plik_pl": "brax_ee3b67fc.wav",
+     "plik_en": "brax_ee3b67fc_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "plemie",
+   "id": "codziennie",
+   "tytul": "wioska Koraku",
+   "kiedy": "na co dzień",
+   "kwestie": [
+    {
+     "id": "38cad71d",
+     "kto": "rokan",
+     "sytuacja": "na_co_dzien",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Ciszej stawiaj pięty. Cały las cię liczy.",
+     "en": "Set your heels down softer. The whole forest is counting you.",
+     "plik_pl": "rokan_38cad71d.wav",
+     "plik_en": "rokan_38cad71d_en.wav",
+     "emocja": "noc",
+     "tempo": 0.93
+    },
+    {
+     "id": "08fb73f3",
+     "kto": "rokan",
+     "sytuacja": "na_co_dzien",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Ten ślad jest z rana. Szła zmęczona, niosła młode.",
+     "en": "This track is from the morning. She was tired, carrying a cub.",
+     "plik_pl": "rokan_08fb73f3.wav",
+     "plik_en": "rokan_08fb73f3_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "35d584fb",
+     "kto": "rokan",
+     "sytuacja": "przed_polowaniem",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Bierzemy tyle, ile zjemy. Reszta ma dożyć jutra.",
+     "en": "We take what we eat. The rest should live to see tomorrow.",
+     "plik_pl": "rokan_35d584fb.wav",
+     "plik_en": "rokan_35d584fb_en.wav",
+     "emocja": "skupienie",
+     "tempo": 0.92
+    },
+    {
+     "id": "2bb4d274",
+     "kto": "rokan",
+     "sytuacja": "po_polowaniu",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Dziś las powiedział nie. Też trzeba słuchać.",
+     "en": "Today the forest said no. You have to listen to that too.",
+     "plik_pl": "rokan_2bb4d274.wav",
+     "plik_en": "rokan_2bb4d274_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "9c0fc519",
+     "kto": "nira",
+     "sytuacja": "na_co_dzien",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Naprawdę bijecie się w klatce? Dla zabawy? I potem jecie razem?",
+     "en": "You really fight in a cage? For fun? And then you eat together?",
+     "plik_pl": "nira_9c0fc519.wav",
+     "plik_en": "nira_9c0fc519_en.wav",
+     "emocja": "zywo",
+     "tempo": 1.1
+    },
+    {
+     "id": "a39f5f06",
+     "kto": "nira",
+     "sytuacja": "na_co_dzien",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Trafiam w liść z trzydziestu kroków. A ty w co trafiasz?",
+     "en": "I hit a leaf from thirty paces. What do you hit?",
+     "plik_pl": "nira_a39f5f06.wav",
+     "plik_en": "nira_a39f5f06_en.wav",
+     "emocja": "zaczepnie",
+     "tempo": 1.06
+    },
+    {
+     "id": "cfad876b",
+     "kto": "nira",
+     "sytuacja": "na_co_dzien",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Opowiedz o mieście. Tylko bez tych kłamstw o ruchomych schodach.",
+     "en": "Tell me about the city. But no more lies about moving stairs.",
+     "plik_pl": "nira_cfad876b.wav",
+     "plik_en": "nira_cfad876b_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    },
+    {
+     "id": "238c2427",
+     "kto": "arun",
+     "sytuacja": "na_co_dzien",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Silny jesteś. A umiesz siedzieć w ciszy?",
+     "en": "You are strong. But can you sit in silence?",
+     "plik_pl": "arun_238c2427.wav",
+     "plik_en": "arun_238c2427_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "ad54d9f7",
+     "kto": "arun",
+     "sytuacja": "na_co_dzien",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "U nas wódz je ostatni. Dlatego wszyscy jedzą.",
+     "en": "Here the chief eats last. That is why everyone eats.",
+     "plik_pl": "arun_ad54d9f7.wav",
+     "plik_en": "arun_ad54d9f7_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "a03021a6",
+     "kto": "seya",
+     "sytuacja": "na_co_dzien",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Chodź bliżej, oczy mam stare. O, jaki poobijany.",
+     "en": "Come closer, my eyes are old. Oh, how battered you are.",
+     "plik_pl": "seya_a03021a6.wav",
+     "plik_en": "seya_a03021a6_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    },
+    {
+     "id": "f061e41f",
+     "kto": "seya",
+     "sytuacja": "na_co_dzien",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Miałam trzech mężów. Tylko jeden słuchał. Tego pamiętam najmniej.",
+     "en": "I had three husbands. Only one listened. He's the one I remember least.",
+     "plik_pl": "seya_f061e41f.wav",
+     "plik_en": "seya_f061e41f_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    },
+    {
+     "id": "43bd3f63",
+     "kto": "seya",
+     "sytuacja": "noc",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Ogień opowiada to samo co wieczór. Dopiero na starość słychać, o czym.",
+     "en": "The fire tells the same story every evening. Only in old age can you hear what it's about.",
+     "plik_pl": "seya_43bd3f63.wav",
+     "plik_en": "seya_43bd3f63_en.wav",
+     "emocja": "noc",
+     "tempo": 0.93
+    },
+    {
+     "id": "52bf238b",
+     "kto": "tarek",
+     "sytuacja": "na_co_dzien",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Znowu ty. Dobrze. Policzyłem kroki, jesteś sam.",
+     "en": "You again. Good. I counted the steps, you're alone.",
+     "plik_pl": "tarek_52bf238b.wav",
+     "plik_en": "tarek_52bf238b_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "847a4176",
+     "kto": "tarek",
+     "sytuacja": "na_co_dzien",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Nie lubię cię trochę mniej niż wczoraj.",
+     "en": "I dislike you a little less than yesterday.",
+     "plik_pl": "tarek_847a4176.wav",
+     "plik_en": "tarek_847a4176_en.wav",
+     "emocja": "zart",
+     "tempo": 1.0
+    }
+   ]
+  },
+  {
+   "rodzaj": "plemie",
+   "id": "mysliwy",
+   "tytul": "wioska Koraku",
+   "kiedy": "misja: zaginiony myśliwy (propozycja, czeka na zgodę właściciela)",
+   "kwestie": [
+    {
+     "id": "46f6e75e",
+     "kto": "nira",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Rokan nie wrócił. On zawsze wraca przed deszczem.",
+     "en": "Rokan hasn't come back. He always comes back before the rain.",
+     "plik_pl": "nira_46f6e75e.wav",
+     "plik_en": "nira_46f6e75e_en.wav",
+     "emocja": "strach",
+     "tempo": 1.16
+    },
+    {
+     "id": "e3920dd8",
+     "kto": "arun",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Las go zna. Ale tygrysica ma młode i nikogo teraz nie zna.",
+     "en": "The forest knows him. But the tigress has cubs, and now she knows no one.",
+     "plik_pl": "arun_e3920dd8.wav",
+     "plik_en": "arun_e3920dd8_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "2656c37e",
+     "kto": "tarek",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Obcy nie pójdzie.",
+     "en": "The stranger isn't going.",
+     "plik_pl": "tarek_2656c37e.wav",
+     "plik_en": "tarek_2656c37e_en.wav",
+     "emocja": "zimna_zlosc",
+     "tempo": 0.9
+    },
+    {
+     "id": "fbbe3224",
+     "kto": "brax",
+     "sytuacja": "poczatek",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Obcy już idzie.",
+     "en": "The stranger's already on his way.",
+     "plik_pl": "brax_fbbe3224.wav",
+     "plik_en": "brax_fbbe3224_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "2d7009e7",
+     "kto": "brax",
+     "sytuacja": "slady",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Szedł tędy. Tu się zatrzymał. Tu upadł.",
+     "en": "He came this way. He stopped here. He fell here.",
+     "plik_pl": "brax_2d7009e7.wav",
+     "plik_en": "brax_2d7009e7_en.wav",
+     "emocja": "czujnie",
+     "tempo": 0.95
+    },
+    {
+     "id": "033ff463",
+     "kto": "rokan",
+     "sytuacja": "znaleziony",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Ciii. Jest nad nami. Noga nie chce iść.",
+     "en": "Shhh. She's above us. My leg won't walk.",
+     "plik_pl": "rokan_033ff463.wav",
+     "plik_en": "rokan_033ff463_en.wav",
+     "emocja": "noc",
+     "tempo": 0.93
+    },
+    {
+     "id": "5619a0eb",
+     "kto": "brax",
+     "sytuacja": "znaleziony",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "To pójdą moje.",
+     "en": "Then mine will.",
+     "plik_pl": "brax_5619a0eb.wav",
+     "plik_en": "brax_5619a0eb_en.wav",
+     "emocja": "noc",
+     "tempo": 0.93
+    },
+    {
+     "id": "d87b0e1c",
+     "kto": "rokan",
+     "sytuacja": "droga",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Teraz stawiasz pięty dobrze.",
+     "en": "Now you're setting your heels down right.",
+     "plik_pl": "rokan_d87b0e1c.wav",
+     "plik_en": "rokan_d87b0e1c_en.wav",
+     "emocja": "noc",
+     "tempo": 0.93
+    },
+    {
+     "id": "443e5c01",
+     "kto": "nira",
+     "sytuacja": "koniec",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Rokan! Żyjesz! Mogę teraz na ciebie nakrzyczeć?!",
+     "en": "Rokan! You're alive! Can I yell at you now?!",
+     "plik_pl": "nira_443e5c01.wav",
+     "plik_en": "nira_443e5c01_en.wav",
+     "emocja": "radosc",
+     "tempo": 1.12
+    },
+    {
+     "id": "4d0a41a4",
+     "kto": "tarek",
+     "sytuacja": "koniec",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Wejście jest dla ciebie otwarte. Zawsze.",
+     "en": "The entrance is open to you. Always.",
+     "plik_pl": "tarek_4d0a41a4.wav",
+     "plik_en": "tarek_4d0a41a4_en.wav",
+     "emocja": "spokojnie",
+     "tempo": 1.0
+    },
+    {
+     "id": "5282c32b",
+     "kto": "seya",
+     "sytuacja": "koniec",
+     "opis": "wyspa: wioska Koraku",
+     "pl": "Pokażę ci przejście. Ostatni raz pokazywałam je mojej córce.",
+     "en": "I will show you a passage. The last time I showed it was to my daughter.",
+     "plik_pl": "seya_5282c32b.wav",
+     "plik_en": "seya_5282c32b_en.wav",
+     "emocja": "cieplo",
+     "tempo": 1.0
+    }
+   ]
+  }
+ ]
+}
