@@ -3,6 +3,22 @@
 Najnowsze na górze. Wzór:
 
 ```
+## 29.12.2026, 00:10 — Claude, czat z 20:24 — ZROBIONE, W TRAKCIE (kolejka pilota 2421)
+- **Shadow wyłączył się o 22:50 i wrócił o 22:54.** Po 6 godzinach wyłącza się sam, czyli ok. **4:54**. Przypomnienie w czacie stoi na 4:20: zatrzymać grę, zapisać, wypchnąć.
+- Po restarcie Unity zapisane siatki tracą nazwę: przez to krok `skaly3` zgubił ścianę przy schodach i 52 skały. Naprawione krokiem **`zwyspa skaly4`** (przywraca wzory, potem cofnięcie, zagęszczenie i ściana). Pochodzenie cięć siedzi teraz w `Dane/ciecia_spis.txt`.
+- Kroki wyspy można łączyć za jednym otwarciem sceny: `zwyspa koro+rosliny+karta+zwierzeta+gady`.
+- Właściciel grał 23:41–23:57 i zgłosił punkty 416–425 (`NASTEPNA_AKTUALIZACJA.md`). Napisane i wgrane, **jeszcze nieobejrzane w ruchu**:
+  - mgła w lesie tylko o świcie i po deszczu (`BraxOkoMM`), przejście między mapami cienia szumem (`MMPodstawa.hlsl`, `BraxCienWsp`), cienie roślin gasną stopniowo (`Rosliny.compute`), mapa cieni 4096 i dalsze kaskady (`BraxWyspaGra.Glebia`);
+  - rośliny zdejmowane z pasa drogi przy każdym kroku `rosliny` (`BraxWyspaZw.ZDrogi`, zdjęło 288 sztuk);
+  - jeep: przejeżdża po rzeczach do 55 cm, koło bierze najwyższą ziemię (`BraxAutoWyspa`), silnik pali po zamknięciu drzwi (`Odpal`), **wsiadanie i wysiadanie od nowa** (`Mistrzowie/BraxWsiadanieWyspa.cs`);
+  - Koro: auto jest intruzem, wali pięściami w maskę (`WAuto`), obce zwierzęta goni; kwiat Aurelia w jaskini pod świetlikiem;
+  - tygrys podkrada się do stojącego jeepa i wskakuje na maskę (`SkokNaMaske.Podchody`, `Rezyser`);
+  - **kto może zabić** (`BraxZdrowieMM.Zabojcy`): tygrys, hiena, Koro, rekin, krokodyl. Słoń i reszta tylko odpychają. W aucie się nie ginie. Nie zmieniać bez właściciela;
+  - słonie się rozpychają (`Zwierze.Rozpychaj`), drapieżnik staje o długość pyska przed ofiarą (`Charakter.Dosieg`), tygrys powala już przy pierwszym trafieniu.
+- **Wpadka 00:05:** dopisałem `_BraxWyspa` w `MMPodstawa.hlsl`, a ta nazwa jest już w `BraxNoc.cginc`. Wszystkie shadery wyspy przestały się kompilować i ekran był różowy. Poprawione w 2421. Nauka: przed dodaniem nazwy do wspólnego pliku szukać jej w `*.cginc` i `*.hlsl`.
+- Czeka na następne wgranie: kałuże bez białych obwódek (`_BraxKaluze` w `MiastoPBR.hlsl`, ustawiane w `BraxWyspaGra` dla materiałów `bud_droga*`).
+- Nie zrobione: bryzgi przy brzegu, twardy biały pas na fali, twarz Braxa przy ataku (siatka do obejrzenia: `zwyspa glowa`), postacie Koraku (czekają na „pasują” właściciela; źródła pobrane do `paczki\koraku-zrodla`), lwy (do kupienia w Fab albo Asset Store).
+
 ## 28.12.2026, 22:40 — Claude, czat z 20:24 — ZROBIONE, W TRAKCIE (kolejka pilota 2407)
 **Obejrzane w grze:**
 - Tygrys powala Braxa, staje nad nim i gryzie do końca, ciało leży na trawie (`Powalenie.cs`, próba: `zwyspa powal`).

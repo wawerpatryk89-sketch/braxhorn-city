@@ -12,7 +12,7 @@ TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex); TEXTURE2D(_BumpMap); SAMPLER(samp
 CBUFFER_START(UnityPerMaterial)
     float4 _MainTex_ST, _BumpMap_ST, _ARM_ST, _OcclusionMap_ST, _EmissionMap_ST, _MainTex_Rotation, _BumpMap_Rotation, _ARM_Rotation, _OcclusionMap_Rotation, _EmissionMap_Rotation;
     float4 _Color, _EmissionColor, _GlassF0, _SalonProfilLakieru, _SalonKolor, _SunDirection, _SunColor, _SkyColor, _GroundColor;
-    float _MainTex_texCoord, _BumpMap_texCoord, _ARM_texCoord, _OcclusionMap_texCoord, _EmissionMap_texCoord, _SalonLakierAktywny, _BraxWarstwa, _BraxLisc;
+    float _MainTex_texCoord, _BumpMap_texCoord, _ARM_texCoord, _OcclusionMap_texCoord, _EmissionMap_texCoord, _SalonLakierAktywny, _BraxWarstwa, _BraxLisc, _BraxKaluze;
     float _BumpScale, _NormalEncoding, _Roughness, _Metallic, _UseARMForAO, _OcclusionStrength, _VertexTint, _Cutoff, _AlphaClip, _Cull, _SrcBlend, _DstBlend, _ZWrite, _Transparent, _OffsetFactor, _OffsetUnits;
     float _SunIntensity, _AmbientIntensity, _ReflectionStrength, _SkyGlass, _SkyRotation, _SkyExposure;
 CBUFFER_END
@@ -44,6 +44,9 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
     #else
     #endif
     s.gladkosc = 1. - szorst;
+    // KAŁUŻE NA DRODZE WYSPY (właściciel 28.12.2026, 23:48: białe obwódki na drodze). Woda stoi równo, więc w kałuży liczy się płaska droga, a nie odcisk opony pod wodą; brzeg kałuży jest matowy jak ziemia, a nie półbłyszczący.
+    // Tylko materiały drogi (BraxWyspaGra ustawia _BraxKaluze), reszta miasta bez zmian.
+    if (_BraxKaluze > .5) { float wod = smoothstep(.62, .76, s.gladkosc); s.gladkosc = lerp(min(s.gladkosc, .2), s.gladkosc, wod); s.n = normalize(lerp(s.n, normalize(d.n), wod)); }
     float ao = SAMPLE_TEXTURE2D(_OcclusionMap, sampler_OcclusionMap, MMUV(d.uv, _OcclusionMap_ST, _OcclusionMap_Rotation.xy, _OcclusionMap_texCoord)).r; s.zaciem = lerp(1., lerp(ao, arm.r, _UseARMForAO), _OcclusionStrength) * lerp(.35, 1., saturate(d.zap.y));
     if (dot(_EmissionColor.rgb, _EmissionColor.rgb) > 0.) s.emisja = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, MMUV(d.uv, _EmissionMap_ST, _EmissionMap_Rotation.xy, _EmissionMap_texCoord)).rgb * _EmissionColor.rgb;
 }
