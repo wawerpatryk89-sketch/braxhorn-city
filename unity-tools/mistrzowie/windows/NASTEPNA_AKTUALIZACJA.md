@@ -363,3 +363,5 @@ Dopisane 25.12, 20:41–20:43:
 318. **Głosy z ElevenLabs** (28.12, 16:08): dotychczasowe śmieszne głosy w grze są do wyrzucenia, wchodzą głosy z ElevenLabs, które właściciel robi w osobnym czacie (19 głównych postaci po 3 wersje). Zasada „bez sztucznych głosów” nie dotyczy tych nagrań.
 319. **Nad wodospadem prawdziwe jeziorko** (28.12, 16:08–16:09): niebieskiej płyty nie ma prawa być widać; u góry woda ma wchodzić w głąb terenu, z brzegami i dnem. Zmierzone: tafla górnego jeziora wystaje 10 m poza krawędź skały, a ostatnie 11 m przed progiem ziemia leży pół metra nad wodą.
 320. **Znajomi mężczyźni: ciało ze studia Character Lab, wykonawcy robią tylko twarz** (28.12, 16:10–16:11). Zapisane w `POSTACIE_LISTA.md`.
+321. **Jakość pilnuje Claude, konto 2** (28.12, 16:21): „wszystko dopieścić”, „że ktoś tam stworzył, to nie znaczy, że to musi być dobrze”. Każdą rzecz od wykonawcy wstawić, obejrzeć w Unity z bliska i poprawić, dopiero potem pokazać.
+322. **Rośliny z bliska rozmazane i cytrynowe** (28.12, 16:11, film z dżungli): wektory ruchu dla liści, ciemniejsza, naturalna zieleń.

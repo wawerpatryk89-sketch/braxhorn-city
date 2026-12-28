@@ -30,10 +30,17 @@ CBUFFER_START(UnityPerMaterial)
 CBUFFER_END
 float4 _BraxGraczWyspa;  // gdzie stoi gracz, w = 1 gdy jest
 
-static float rPrz = 0.; static float3 rP0; static float rSk;      // miejsce i skala tej sztuki
+float4 _BraxOkoGracz;      // głowa gracza, w = 1 gdy kamera patrzy zza jego pleców
+// KRZAK MIĘDZY KAMERĄ A GRACZEM (28.12.2026, 16:11, film z dżungli): znika w całości i miękko, a nie dziurami w liściach. Drzewa zostają, im rozstępuje się tylko to, co tuż przed kamerą (RBlisko).
+float RSztuka(float3 p0, float H, float ra)
+{
+    [branch] if (H > 7.2 || H < .85) return 1.; float3 A = _WorldSpaceCameraPos, B = _BraxOkoGracz.w > .5 ? _BraxOkoGracz.xyz : A; float2 q = p0.xz - A.xz, e = B.xz - A.xz; [branch] if (dot(q, q) > 400.) return 1.; ra = clamp(ra, .35, 2.2);
+    float t = saturate(dot(q, e) / max(dot(e, e), .01)); float3 C = lerp(A, B, t); float g = max(0., C.y - p0.y - H), d = sqrt(dot(p0.xz - C.xz, p0.xz - C.xz) + g * g); float a = smoothstep(ra * .55 + .10, ra * .95 + .50, d); return _BraxOkoGracz.w > .5 ? max(a, smoothstep(.86, .97, t)) : a;
+}
+static float rPrz = 0., rCzas = 0.; static float3 rP0; static float rSk;      // miejsce i skala tej sztuki
 void MMWierzcholek(inout MMWierz v, out float4 wl1, out float4 wl2)
 {
-    float3 sr;
+    float3 sr; rCzas = _Time.y;
 #ifdef BRAX_POSREDNIO
     uint wi = _BraxWidac[(uint)(_BraxBaza + .5) + v.nr], i = wi & 0x1FFFFFu; rPrz = (float)(wi >> 21); float4 a = _BraxSztuki[i * 2], b = _BraxSztuki[i * 2 + 1]; float s, c; sincos(b.x, s, c); float3x3 ob = float3x3(c, 0, s, 0, 1, 0, -s, 0, c);
     rP0 = a.xyz; rSk = a.w; sr = a.xyz + mul(ob, _Srodek.xyz) * a.w; v.pos = float4(a.xyz + mul(ob, v.pos.xyz) * a.w, 1.); v.normal = mul(ob, v.normal); v.tangent.xyz = mul(ob, v.tangent.xyz);
@@ -41,10 +48,13 @@ void MMWierzcholek(inout MMWierz v, out float4 wl1, out float4 wl2)
     float4x4 m = GetObjectToWorldMatrix(); rP0 = float3(m._m03, m._m13, m._m23); rSk = max(length(float3(m._m01, m._m11, m._m21)), 1e-3); sr = mul(m, float4(_Srodek.xyz, 1.)).xyz;
 #endif
     wl1 = float4(rP0, rSk + 64. * rPrz); wl2 = float4(sr, max(_Srodek.w * rSk, .1));
+#if !defined(MM_CIEN) && defined(BRAX_POSREDNIO)
+    if (RSztuka(rP0, _Wiatr.w * rSk, wl2.w) <= 0.) v.pos.xyz = rP0;      // schowany krzak nic nie rysuje
+#endif
 }
 float3 MMRuch(float3 ws, MMWierz v)
 {
-    float3 p0 = rP0, r = ws - p0; float sk = rSk, H = max(_Wiatr.w * sk, .15), h = saturate(r.y / H), t = _Time.y;
+    float3 p0 = rP0, r = ws - p0; float sk = rSk, H = max(_Wiatr.w * sk, .15), h = saturate(r.y / H), t = rCzas;
     float2 k = _BraxWiatr.zw; k = dot(k, k) > .01 ? normalize(k) : float2(.8, .6); float2 bok = float2(-k.y, k.x);
     float w = max(_BraxPogoda.z * 1.05, .17), faza = dot(p0.xz, float2(.37, .23)), pod = BraxSzum(p0.xz * .022 - k * (_BraxWiatrT.y + t * 3.5) * .022), sila = w * (.30 + 1.1 * pod);
     if (_Trawa > 1.5)
@@ -68,13 +78,12 @@ float3 MMRuch(float3 ws, MMWierz v)
 }
 float RSkala(float w) { return w - 64. * floor(w / 64.); }
 // przenikanie dwóch poziomów szczegółów: jeden traci piksele, drugi dokładnie te same dostaje; wzór zmienia się co klatkę, więc wygładzanie robi z niego płynne przejście
-#define MM_PO_CIECIU(d, cs) RPrzejscie(d.wl1.w, cs); RPrzyKamerze(d.ws, cs)
-float4 _BraxOkoGracz;      // głowa gracza, w = 1 gdy kamera patrzy zza jego pleców
+#define MM_PO_CIECIU(d, cs) RPrzejscie(d.wl1.w, cs); RPrzyKamerze(d.ws, cs, RSztuka(d.wl1.xyz, _Wiatr.w * RSkala(d.wl1.w), d.wl2.w))
 float RBlisko(float3 ws)
 {
-    float3 o = _WorldSpaceCameraPos, r = ws - o; float d2 = dot(r, r); [branch] if (d2 > 60.) return 1.; float a = smoothstep(.55, 1.5, sqrt(d2)); [branch] if (_BraxOkoGracz.w > .5) { float3 g = _BraxOkoGracz.xyz - o; float gg = max(dot(g, g), .01), t = dot(r, g) / gg; if (t < .93) { float b = length(r - g * saturate(t)); a = min(a, max(smoothstep(.45, 1.15, b), smoothstep(.80, .93, t))); } } return a;
+    float3 o = _WorldSpaceCameraPos, r = ws - o; float d2 = dot(r, r); [branch] if (d2 > 60.) return 1.; float a = smoothstep(.40, 1.0, sqrt(d2)); [branch] if (_BraxOkoGracz.w > .5) { float3 g = _BraxOkoGracz.xyz - o; float gg = max(dot(g, g), .01), t = dot(r, g) / gg; if (t < .93) { float b = length(r - g * saturate(t)); a = min(a, max(smoothstep(.45, 1.15, b), smoothstep(.80, .93, t))); } } return a;
 }
-void RPrzyKamerze(float3 ws, float4 cs) { float a = RBlisko(ws); [branch] if (a < .999) clip(a - InterleavedGradientNoise(cs.xy, (int)(frac(_Time.y * .9375) * 64.)) - 1e-3); }
+void RPrzyKamerze(float3 ws, float4 cs, float sz) { float a = min(sz, RBlisko(ws)); [branch] if (a < .999) clip(a - InterleavedGradientNoise(cs.xy, (int)(frac(_Time.y * .9375) * 64.)) - 1e-3); }
 void RPrzejscie(float w, float4 cs) { float f = floor(w / 64. + .001); [branch] if (f < .5) return; float n = InterleavedGradientNoise(cs.xy, (int)(frac(_Time.y * .9375) * 64.)); if (f > 255.5) { float t = (f - 256.) / 255.; clip(t - n - 1e-4); } else clip(n - f / 255.); }
 float RKrycie(float2 uv, float a)
 {
@@ -108,9 +117,18 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
         float3 q = d.ws * .85; float ke = BraxSzum(q.xz + q.y * .73) * .6 + BraxSzum(q.zy * 2.7 + q.x) * .4; s.albedo *= lerp(.58, 1.28, smoothstep(.18, .82, ke)) * lerp(.62, 1.08, smoothstep(.25, .95, od)); s.albedo = lerp(s.albedo, s.albedo * float3(1.22, 1.08, .72), smoothstep(.72, 1., od) * smoothstep(.45, .8, ke) * .55);
     }
     if (_Trawa > .5 && _Trawa < 1.5) { n = normalize(lerp(n, float3(0., 1., 0.), .72)); s.zaciem = lerp(.42, 1., smoothstep(0., .55, h)); s.albedo *= lerp(.62, 1.06, smoothstep(0., .8, h)); }
+    [branch] if (_Trawa > .5 && _Trawa < 1.5)      // źdźbła nie są jednego koloru: świeże, zeschłe i przygięte rosną obok siebie, a suche łany nie są cytrynowe
+    {
+        float z1 = BraxSzum(d.ws.xz * 4.7 + d.ws.y * 1.3), z2 = BraxSzum(d.ws.xz * .23 + 11.); s.albedo *= lerp(float3(.66, .63, .60), 1.04, smoothstep(.2, .75, z1)); s.albedo *= lerp(float3(.90, .97, 1.), float3(1.04, .98, .90), z2);
+        float zo = saturate((c.r - c.g * .92) * 9.); float sz = dot(s.albedo, float3(.3, .59, .11)); s.albedo = lerp(s.albedo, lerp(s.albedo, sz.xxx * float3(1.10, 1., .80), .38) * .86, zo);
+    }
     if (_Trawa > .5 && _Trawa < 1.5) s.albedo *= lerp(1., .70, smoothstep(26., 110., distance(d.ws, _WorldSpaceCameraPos)));      // kępy z daleka nie świecą jak kulki waty
+    [branch] if (_Trawa < 1.5 && (_AlphaClip > .5 || _Trawa > .5))      // prawdziwy liść odbija mało światła i nie jest cytrynowy (właściciel 28.12.2026, 16:11, film z dżungli)
+    {
+        float3 q = s.albedo; if (q.r < q.g) q.r = min(q.r, q.g * .78); float m = max(q.r, q.g), pr = _Trawa > .5 ? .17 : .115; q *= m > pr ? (pr + (m - pr) * .38) / m : 1.; s.albedo = lerp(dot(q, float3(.3, .59, .11)).xxx, q, .86);
+    }
     s.n = n; float r = _Szorstkosc; if (_AlphaClip < .5 && _Trawa < .5) { float3 orm = SAMPLE_TEXTURE2D(_Orm, sampler_Orm, uv).rgb; r *= orm.g; s.zaciem *= orm.r; s.zaciem *= lerp(.55, 1., smoothstep(0., .06, h)); }
-    if (_Trawa > .5) r = max(r, .92); else if (_AlphaClip > .5) r = max(r, .56); s.gladkosc = 1. - clamp(r, .30, 1.); s.metal = 0.; s.f0 = .04; s.przeswit = _Przeswit; s.owiniecie = _Przeswit * .8;
+    if (_Trawa > .5) r = max(r, .92); else if (_AlphaClip > .5) r = max(r, .56); s.gladkosc = 1. - clamp(r, .30, 1.); s.metal = 0.; s.f0 = .04; s.przeswit = _Przeswit * .75; s.owiniecie = _Przeswit * .7;
 }
 // CHUDE PRZEBIEGI (28.12.2026): cień i głębia niosły z wierzchołka po czterdzieści liczb, z których potrzebne są cztery; przy milionach listków to był główny koszt karty w dżungli
 #ifdef MM_CHUDE
@@ -119,7 +137,7 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
 #endif
 struct RChude
 {
-    precise float4 cs : SV_POSITION; float2 uv : TEXCOORD0; nointerpolation float w : TEXCOORD1;
+    precise float4 cs : SV_POSITION; float2 uv : TEXCOORD0; nointerpolation float2 w : TEXCOORD1;
 #if defined(MM_NORMALNE)
     float3 n : TEXCOORD2; float3 ws : TEXCOORD3; nointerpolation float4 sr : TEXCOORD4;
 #endif
@@ -135,7 +153,7 @@ RChude RVert(MMWierz v)
 #else
     float3 ws = MMRuch(TransformObjectToWorld(v.pos.xyz), v), n = TransformObjectToWorldNormal(v.normal);
 #endif
-    o.uv = v.uv0 * _MainTex_ST.xy + _MainTex_ST.zw; o.w = w1.w;
+    o.uv = v.uv0 * _MainTex_ST.xy + _MainTex_ST.zw; o.w = float2(w1.w, RSztuka(rP0, _Wiatr.w * rSk, w2.w));
 #if defined(MM_CIEN)
     #if _CASTING_PUNCTUAL_LIGHT_SHADOW
     float3 L = normalize(_LightPosition - ws);
@@ -156,7 +174,7 @@ half4 RFrag(RChude i) : SV_Target { [branch] if (_AlphaClip > .5) clip(SAMPLE_TE
 #elif defined(MM_NORMALNE)
 half4 RFrag(RChude i, bool przod : SV_IsFrontFace) : SV_Target0
 {
-    [branch] if (_AlphaClip > .5) clip(RKrycie(i.uv, SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Color.a) - .5); RPrzejscie(i.w, i.cs); RPrzyKamerze(i.ws, i.cs); float3 n = normalize(i.n); if (!przod) n = -n;
+    [branch] if (_AlphaClip > .5) clip(RKrycie(i.uv, SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Color.a) - .5); RPrzejscie(i.w.x, i.cs); RPrzyKamerze(i.ws, i.cs, i.w.y); float3 n = normalize(i.n); if (!przod) n = -n;
     if (_Kula > .01) n = normalize(lerp(n, normalize(i.ws - i.sr.xyz + float3(0., i.sr.w * .25, 0.)), _Kula)); if (_Trawa > .5 && _Trawa < 1.5) n = normalize(lerp(n, float3(0., 1., 0.), .72));
     half4 o = half4(PackNormalWSToTexture(n), 0.);
     #if defined(_WRITE_SMOOTHNESS)
@@ -165,7 +183,24 @@ half4 RFrag(RChude i, bool przod : SV_IsFrontFace) : SV_Target0
     return o;
 }
 #else
-half4 RFrag(RChude i) : SV_Target { [branch] if (_AlphaClip > .5) clip(RKrycie(i.uv, SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Color.a) - .5); RPrzejscie(i.w, i.cs); return i.cs.z; }
+half4 RFrag(RChude i) : SV_Target { [branch] if (_AlphaClip > .5) clip(RKrycie(i.uv, SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Color.a) - .5); RPrzejscie(i.w.x, i.cs); return i.cs.z; }
 #endif
+#endif
+// WEKTORY RUCHU (28.12.2026, 15:56: „jak się ruszają, to się rozmazują”): wygładzanie obrazu musi wiedzieć, dokąd wiatr przesunął każdy liść, inaczej skleja kolejne klatki w smugę
+#ifdef MM_RUCH
+struct RRuch { precise float4 cs : SV_POSITION; float2 uv : TEXCOORD0; nointerpolation float2 w : TEXCOORD1; float3 ws : TEXCOORD2; float3 teraz : TEXCOORD3; float3 przed : TEXCOORD4; };
+RRuch RuchVert(MMWierz v)
+{
+    RRuch o = (RRuch)0; float4 w1, w2; MMWierzcholek(v, w1, w2); float3 ws = MMRuch(v.pos.xyz, v); o.uv = v.uv0 * _MainTex_ST.xy + _MainTex_ST.zw; o.w = float2(w1.w, RSztuka(rP0, _Wiatr.w * rSk, w2.w)); o.ws = ws; o.cs = TransformWorldToHClip(ws); o.teraz = mul(_NonJitteredViewProjMatrix, float4(ws, 1.)).xyw;
+    rCzas = _LastTimeParameters.x; float3 wp = MMRuch(v.pos.xyz, v); o.przed = mul(_PrevViewProjMatrix, float4(wp, 1.)).xyw; return o;
+}
+float4 RuchFrag(RRuch i) : SV_Target
+{
+    [branch] if (_AlphaClip > .5) clip(RKrycie(i.uv, SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Color.a) - .5); RPrzejscie(i.w.x, i.cs); RPrzyKamerze(i.ws, i.cs, i.w.y); float2 r = i.teraz.xy / i.teraz.z - i.przed.xy / i.przed.z;
+    #if UNITY_UV_STARTS_AT_TOP
+    r.y = -r.y;
+    #endif
+    return float4(r * .5, 0., 0.);
+}
 #endif
 #endif

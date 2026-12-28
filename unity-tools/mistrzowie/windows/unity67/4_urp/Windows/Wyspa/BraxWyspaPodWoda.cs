@@ -8,7 +8,7 @@ using UnityEngine;
 public sealed class BraxWyspaPodWoda : MonoBehaviour
 {
     public static bool Pod { get; private set; }
-    static readonly Color Woda = new Color(.05f, .30f, .36f);
+    static readonly int IdPod = Shader.PropertyToID("_BraxKamPodWoda"); static readonly Color Woda = new Color(.05f, .30f, .36f);
     bool byl, fogByl; FogMode fogTryb; CameraClearFlags clear; Color tlo; Camera kam; GameObject zaslona; Material ekran;
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)]
@@ -25,7 +25,7 @@ public sealed class BraxWyspaPodWoda : MonoBehaviour
             if (!BraxStatekMost.WKadlubie(p) && BraxWyspaGra.Woda(p, out tafla) && p.y < tafla - .06f) { var t = Terrain.activeTerrain; if (!t || t.SampleHeight(p) + t.transform.position.y < tafla) { pod = true; gl = tafla - p.y; } }
         }
         if (pod != byl || (pod && k != kam)) Przelacz(pod, k);
-        Pod = pod; if (!pod) return;
+        Pod = pod; Shader.SetGlobalFloat(IdPod, pod ? 1f : 0f); if (!pod) return;
         float h = Natura.Godzina, dzien = h > 7f && h < 18.5f ? 1f : h > 5.5f && h < 20.2f ? .5f : .16f; var c = Woda * (dzien * Mathf.Lerp(1f, .55f, Mathf.Clamp01(gl / 12f))); c.a = 1f;
         RenderSettings.fog = true; RenderSettings.fogMode = FogMode.ExponentialSquared; RenderSettings.fogColor = c; RenderSettings.fogDensity = Mathf.Lerp(.035f, .06f, Mathf.Clamp01(gl / 8f)); if (kam) kam.backgroundColor = c;
     }

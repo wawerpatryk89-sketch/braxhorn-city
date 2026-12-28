@@ -54,12 +54,23 @@ public sealed class BraxWarstwaWody : ScriptableRendererFeature
             using (var b = g.AddComputePass<Dane>("BRAX oko", out var d)) { d.cs = o.Cs; d.o = res.activeColorTexture; d.b = g.ImportBuffer(o.Bufor); b.UseTexture(d.o); b.UseBuffer(d.b, AccessFlags.ReadWrite); b.AllowPassCulling(false); b.SetRenderFunc(static (Dane q, ComputeGraphContext c) => { c.cmd.SetComputeTextureParam(q.cs, 0, "_Obraz", q.o); c.cmd.SetComputeBufferParam(q.cs, 0, "_Wynik", (GraphicsBuffer)q.b); c.cmd.DispatchCompute(q.cs, 0, 1, 1, 1); }); }
         }
     }
-    Przebieg p; GlebiaP gl; OkoP ok; Material mat;
-    public override void Create() { p = new Przebieg { renderPassEvent = RenderPassEvent.AfterRenderingOpaques }; gl = new GlebiaP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; gl.ConfigureInput(ScriptableRenderPassInput.Depth); ok = new OkoP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; }
+    // ruch najbliższych roślin do bufora wektorów ruchu (rośliny rysuje karta, więc Unity o ich ruchu nie wie)
+    sealed class RuchP : ScriptableRenderPass
+    {
+        sealed class Dane { public BraxRoslinyMM r; }
+        public override void RecordRenderGraph(RenderGraph g, ContextContainer f)
+        {
+            var res = f.Get<UniversalResourceData>(); var r = BraxRoslinyMM.Jest; if (!r || !res.motionVectorColor.IsValid() || !res.motionVectorDepth.IsValid()) return;
+            using (var b = g.AddRasterRenderPass<Dane>("BRAX ruch roślin", out var d)) { d.r = r; b.SetRenderAttachment(res.motionVectorColor, 0, AccessFlags.ReadWrite); b.SetRenderAttachmentDepth(res.motionVectorDepth, AccessFlags.Read); b.AllowPassCulling(false); b.AllowGlobalStateModification(true); b.SetRenderFunc(static (Dane q, RasterGraphContext c) => q.r.RysujRuch(c.cmd)); }
+        }
+    }
+    Przebieg p; GlebiaP gl; OkoP ok; RuchP ru; Material mat;
+    public override void Create() { p = new Przebieg { renderPassEvent = RenderPassEvent.AfterRenderingOpaques }; gl = new GlebiaP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; gl.ConfigureInput(ScriptableRenderPassInput.Depth); ru = new RuchP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; ru.ConfigureInput(ScriptableRenderPassInput.Motion); ok = new OkoP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; }
     public override void AddRenderPasses(ScriptableRenderer r, ref RenderingData d)
     {
         if (BraxOkoMM.Jest && BraxOkoMM.Tutaj && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) r.EnqueuePass(ok);
         if (BraxRoslinyMM.Jest && BraxRoslinyMM.Zaslanianie && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) r.EnqueuePass(gl);
+        if (BraxRoslinyMM.Jest && BraxRoslinyMM.Ruchy && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) r.EnqueuePass(ru);
         if (!BraxMokrzyMM.Aktywne || d.cameraData.cameraType != CameraType.Game) return; if (!mat) { var s = Resources.Load<Shader>("Niebo/Mokry"); if (!s) return; mat = new Material(s) { hideFlags = HideFlags.HideAndDontSave }; } p.mat = mat; r.EnqueuePass(p);
     }
     protected override void Dispose(bool b) { if (mat) CoreUtils.Destroy(mat); mat = null; }

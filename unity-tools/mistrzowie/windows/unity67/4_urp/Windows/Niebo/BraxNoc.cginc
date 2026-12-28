@@ -16,6 +16,7 @@ float4 _BraxSiatkaPar;   // początek x, z, 1 / kratka, liczba kratek w boku (0 
 float4 _BraxDachPar;     // środek x, z, 1 / kratka, liczba kratek w boku
 float4 _BraxReflPoz[24], _BraxReflKier[24]; float _BraxReflIle;
 float _BraxLampyMoc;
+Texture2D<float4> _BraxChmuryFoto; SamplerState brax_linear_repeatU_clampV_sampler; float4 _BraxFoto;      // x: jest, y: obrót (0..1), z: jasność
 #endif
 
 // Powierzchnie leżące w tej samej płaszczyźnie migotały, bo karta losowo wybierała wierzch. Każda dostaje poziom i sama głębia (nie obraz) przesuwa się o kilka milimetrów.
@@ -168,6 +169,15 @@ inline float4 BraxChmuryWarstwa(float3 d, float noc, float3 slonce, float3 barwa
 }
 inline float4 BraxChmury(float3 d, float noc, float3 slonce, float3 barwaS, float blask, float otocz)
 {
+    // CHMURY Z PRAWDZIWEGO ZDJĘCIA NIEBA (właściciel 28.12.2026, 15:57: „chmurę to trzeba dać panoramę”). Poly Haven „Kloofendal 48d Partly Cloudy (Pure Sky)”, CC0: same chmury wycięte z błękitu, pogoda i pora dnia barwią je jak resztę nieba.
+#if defined(SHADER_API_D3D11)
+    if (_BraxFoto.x > .5)
+    {
+        if (d.y < .004) return 0; float ja = saturate(1.25 - _BraxPogoda.x * 2.0); float4 q = 0; if (ja > .01) { q = _BraxChmuryFoto.SampleLevel(brax_linear_repeatU_clampV_sampler, float2(frac(atan2(d.x, d.z) * .15915494 + _BraxFoto.y), asin(saturate(d.y)) * .63661977), 0); float3 kol = q.rgb * 1.2 * _BraxFoto.z; float jj = dot(kol, .3333); 
+            float3 sw = lerp(otocz.xxx * float3(.86, .93, 1.06) * .8, barwaS * (.25 + .75 * blask), saturate(jj * 1.15)); float s8 = saturate(dot(d, slonce)); kol = kol * sw + barwaS * blask * pow(s8, 12) * .30 * q.a; q.rgb = lerp(kol, kol * float3(.030, .040, .066) + float3(.045, .028, .014) * exp(-d.y * 6) * .6, noc); q.a *= ja * lerp(1, .75, noc); }
+        if (ja > .985) return q; float4 wa = BraxChmuryWarstwa(d, noc, slonce, barwaS, blask, otocz); wa.a *= 1 - ja * .9; float aa = q.a + wa.a * (1 - q.a); return aa < .002 ? 0 : float4((q.rgb * q.a + wa.rgb * wa.a * (1 - q.a)) / aa, aa);
+    }
+#endif
     float4 w = BraxChmuryWarstwa(d, noc, slonce, barwaS, blask, otocz); if (_BraxWyspa.x < .5 || d.y < .01) return w; float jest = saturate(1.15 - _BraxPogoda.x * 1.9); if (jest < .02) return w;
     w.a *= lerp(1, .62, jest); float4 o = 0; float swi = lerp(1, .045, noc); float3 ci = float3(.47, .55, .69) * otocz * swi, ja = barwaS * float3(1.16, 1.14, 1.12) * (.25 + .75 * blask) * swi; BraxKleby(d, 14, float2(.06, .24), float2(.13, .27), .18, 3, slonce, ci, ja, o); BraxKleby(d, 9, float2(.36, .75), float2(.20, .36), .35, 11, slonce, ci, ja, o); o *= jest;
     float al = o.a + w.a * (1 - o.a); return al < .002 ? 0 : float4((o.rgb + w.rgb * w.a * (1 - o.a)) / al, al);

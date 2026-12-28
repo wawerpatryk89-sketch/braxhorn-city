@@ -34,10 +34,10 @@ public sealed class BraxMokrzyMM : MonoBehaviour
     void Update()
     {
         var k = Camera.main; if (!k) return; var o = k.transform.position; float dt = Time.deltaTime; bool pada = BraxPogodaMM.Deszcz > .02f, mokro = BraxPogodaMM.Mokro > .25f;
-        if ((pada || Aktywne || mokro || plaza || BraxWyspaGra.NaWyspie) && Time.unscaledTime > nastSpis) { nastSpis = Time.unscaledTime + 2.5f; Spis(o); }
+        if (Time.unscaledTime > nastSpis) { nastSpis = Time.unscaledTime + (pada || Aktywne || mokro || plaza || BraxWyspaGra.NaWyspie ? 2.5f : 4f); Spis(o); }
         if (Time.unscaledTime > nastMokro) { float d = Mathf.Min(1f, Time.unscaledTime - bylMokro); bylMokro = Time.unscaledTime; nastMokro = Time.unscaledTime + .25f; Mokniecie(d, o); }
         var gr = BraxChampionsGry.Gracz; if (gr) { if (Time.unscaledTime > nastPlaza) { nastPlaza = Time.unscaledTime + .5f; plaza = Piasek(gr.transform.position, out _) || plaza && (gr.transform.position - ostPiasek).sqrMagnitude < 60f * 60f; if (Piasek(gr.transform.position, out var pk)) ostPiasek = pk; } }
-        if (dt > 0f) { if (mokro || plaza || BraxWyspaGra.NaWyspie) Kroki(dt, o); if (mokro) Kola(dt, o); if (gr && (plaza || BraxWyspaGra.NaWyspie)) KolaPiasek(gr, dt); Lot(dt); if (gr) slady.Klatka(gr.transform.position, plaza, BraxPogodaMM.Wiatr); }
+        if (dt > 0f) { Kroki(dt, o); if (mokro) Kola(dt, o); if (gr && (plaza || BraxWyspaGra.NaWyspie)) KolaPiasek(gr, dt); Lot(dt); if (gr) slady.Klatka(gr.transform.position, plaza, BraxPogodaMM.Wiatr); }
     }
     float nastPlaza; Vector3 ostPiasek;
     /// <summary>dla pilota: co jest pod nogami gracza i czy ślady działają</summary>
@@ -85,7 +85,7 @@ public sealed class BraxMokrzyMM : MonoBehaviour
     }
     void Krok(Osoba os, Stopa s, float dt)
     {
-        if (s == null || !s.t) return; var p = s.t.position; float vy = (p.y - s.y) / dt; s.y = p.y; s.v = Mathf.Lerp(s.v, vy, .6f); if (s.v > .25f || vy > .5f) { if (!s.leci) s.opada = false; s.leci = true; } if (s.leci && vy < -.25f) s.opada = true; if (!s.leci || !s.opada || vy < -.22f || os.szyb < .5f) return; if (!Grunt(p + Vector3.up * .5f, 1.4f, os.t, out var gr) || p.y - gr.point.y > .40f) return; s.leci = s.opada = false; var pp = gr.point; int rodz = plaza || BraxWyspaGra.NaWyspie ? Podloze(gr) : 0; if (rodz == 1) krokow++; ostGrunt = gr.collider.name + " " + rodz;
+        if (s == null || !s.t) return; var p = s.t.position; float vy = (p.y - s.y) / dt; s.y = p.y; s.v = Mathf.Lerp(s.v, vy, .6f); if (s.v > .25f || vy > .5f) { if (!s.leci) s.opada = false; s.leci = true; } if (s.leci && vy < -.25f) s.opada = true; if (!s.leci || !s.opada || vy < -.22f || os.szyb < .5f) return; if (!Grunt(p + Vector3.up * .5f, 1.4f, os.t, out var gr) || p.y - gr.point.y > .40f) return; s.leci = s.opada = false; var pp = gr.point; BraxKrokiMM.Krok(pp, gr, os.szyb, os.gracz); int rodz = plaza || BraxWyspaGra.NaWyspie ? Podloze(gr) : 0; if (rodz == 1) krokow++; ostGrunt = gr.collider.name + " " + rodz;
         if (rodz == 2 && BraxPogodaMM.Mokro < .25f) { float mp = Mathf.InverseLerp(2f, 7f, os.szyb); int kz = (int)Mathf.Lerp(1f, 6f, mp); for (int i = 0; i < kz; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.2f, .8f, L()) * (.5f + mp); Dodaj(pp + new Vector3(Mathf.Cos(a) * .06f, .015f, Mathf.Sin(a) * .1f), new Vector3(Mathf.Cos(a) * w, Mathf.Lerp(.3f, 1.2f, L()) * (.4f + mp * .6f), Mathf.Sin(a) * w), .45f, Mathf.Lerp(.002f, .005f, L()), 3); } if (L() < .35f + .65f * mp) Dodaj(pp + Vector3.up * .05f, os.kier * (os.szyb * .12f) + Vector3.up * .25f, Mathf.Lerp(.5f, 1.0f, mp), Mathf.Lerp(.07f, .16f, mp), 5); }
         if (rodz == 1)
         {

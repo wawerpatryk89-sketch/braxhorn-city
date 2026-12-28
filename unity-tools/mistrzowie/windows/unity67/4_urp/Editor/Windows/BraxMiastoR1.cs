@@ -24,6 +24,7 @@ public static class BraxMiastoR1
     public static string Krok(string co)
     {
         if (co == "obchod") { if (!Application.isPlaying) return "najpierw graj"; var o = new GameObject("obchód").AddComponent<BraxR1Obchod>(); o.lista = Trasa; o.katalog = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "pilot")); return "idę po dzielnicach"; }
+        if (co == "trasa") { if (!Application.isPlaying) return "najpierw graj"; var o = new GameObject("obchód R1").AddComponent<BraxWyspaObchod>(); o.plik = "trasa_r1.txt"; o.nazwa = "R1"; o.katalog = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "pilot")); return "idę po dzielnicach"; }
         if (co == "stan") return Application.isPlaying ? BraxR1Obchod.Stan : "gra nie chodzi";
         if (co == "rynek" || co == "bartodzieje") return Idz(co);
         if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop";

@@ -20,7 +20,15 @@ public sealed class BraxWyspaGra : MonoBehaviour
     void LateUpdate()
     {
         Swiatlo();
-        var g = BraxChampionsGry.Gracz; if (!g) { if (byl) Shader.SetGlobalVector(Id, Vector4.zero); byl = false; return; } var p = g.transform.position; if (!byl) gdzie = p; byl = true; gdzie = Vector3.Lerp(gdzie, p, 1f - Mathf.Exp(-Time.deltaTime * 9f)); Shader.SetGlobalVector(Id, new Vector4(gdzie.x, gdzie.y, gdzie.z, 1f));
+        Plywanie(); var g = BraxChampionsGry.Gracz; if (!g) { if (byl) Shader.SetGlobalVector(Id, Vector4.zero); byl = false; return; } var p = g.transform.position; if (!byl) gdzie = p; byl = true; gdzie = Vector3.Lerp(gdzie, p, 1f - Mathf.Exp(-Time.deltaTime * 9f)); Shader.SetGlobalVector(Id, new Vector4(gdzie.x, gdzie.y, gdzie.z, 1f));
+    }
+    // JEZIORA WYSPY: gdy woda sięga piersi, Brax płynie zamiast chodzić po dnie (28.12.2026: pod wielkim wodospadem zsunął się do niecki i szedł po dnie)
+    const int Strefa = 770077; bool plynie;
+    void Plywanie()
+    {
+        var g = BraxChampionsGry.Gracz; if (!g) { plynie = false; return; } if (!NaWyspie || g.vessel || g.seat || g.championsCar || g.Martwy) { if (plynie) g.ExitSwimmingZone(Strefa); plynie = false; return; }
+        var p = g.transform.position; bool w = BraxWyspaJeziora.Tafla(p, out float ta); float gl = 0f; if (w) gl = Physics.Raycast(new Vector3(p.x, ta + .1f, p.z), Vector3.down, out var h, 16f, ~((1 << 2) | (1 << 8)), QueryTriggerInteraction.Ignore) ? h.distance - .1f : 16f;
+        if (!plynie && w && !g.Swimming && ta - p.y > 1.18f && gl > 1.30f) plynie = true; else if (plynie && (!w || gl < 1.12f)) { g.ExitSwimmingZone(Strefa); plynie = false; } if (plynie) g.EnterSwimmingZone(Strefa, ta);
     }
     void OnDestroy() { Shader.SetGlobalVector(Id, Vector4.zero); Shader.SetGlobalVector(IdW, Vector4.zero); BraxSwiatloURP.MocSlonca = BraxSwiatloURP.MocNieba = 1f; }
 }
