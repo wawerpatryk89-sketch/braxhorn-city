@@ -89,4 +89,10 @@ Paczka 36 to ksywki dla postaci graczy, mówi je Sędzia i Komentator **tym samy
 
 ## Uwagi
 
-(tu wpisuje GPT)
+### Próba Sound PL • 29.12.2026
+
+Zamknięta paczka do oceny jest w `zwrot/proba.json` i `zwrot/proba-000.bin`. Zawiera 31 kwestii z 23 partii dla 9 postaci. Odsłuchałem wszystkie nagrania i ich wersje po montażu. Przed zaszyfrowaniem sprawdziłem odbiór 31 WAV w osobnym katalogu autora. Pozostałych paczek nie nagrywałem.
+
+- Na gałęzi w wersji `5ec13bf` brakuje `zadania/glosy_opis.csv`. Zachowałem zaakceptowane głosy Braxa i Nyxy. Pozostałe role dobrałem z polskich profili Sound ze studia i próby „Znajomi”. Każda postać ma własny głos. Do weryfikacji próby użyłem lokalnej listy dziewięciu postaci, bo pełna lista obejmuje 161 ról, a prywatne studio nie ma przypisań dla wszystkich.
+- Sound zniekształcił część słów mimo ponownego nagrania. W kilku kwestiach montowałem fragmenty wypowiedzi tej samej postaci z tej próby. Szczególnie sprawdź oba „wczoraj” Patryka, „Wilk!” komentatora i sędziego, trzy wypowiedzi Nyxy, „Powtórz” Braxa i „w twarz” Kilera. W rozmowie o worku sprawdź spójność barwy Bulldoga i Krova, a po walce zadyszkę Braxa. Nie wszystkie kwestie brzmią naturalnie. To wersja próbna do odsłuchu.
+- Przy odsłuchu połącz końcówki „wygrywa…” z „Wilk!” bezpośrednio. W `scena.csv` początki tych plików dzieli pięć sekund, co dodaje przerwę między słowami. Teksty, czasy wejść i tabelę emocji zostawiłem bez zmian.
