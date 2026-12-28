@@ -439,3 +439,10 @@ Dopisane 25.12, 20:41–20:43:
 392. (28.12, 21:05) Na dole wodospadu ma być widać uderzenie wody: piana, mgła, bryzgi.
 393. (28.12, 21:06) Policzyć zwierzęta i rozstawić je tak, żeby się je spotykało, a nie rzadko. Węża właściciel nie widział ani razu.
 394. (28.12, 21:06) Wymyślić więcej ciekawych misji na wyspie, nie tylko goryl.
+395. (28.12, 21:14) W walkach „trochę odskok może być”: po ciosie krótki odskok ciała, bez przesady.
+396. (28.12, 21:17) Przy brzegu woda nie może wyglądać, jakby nikt po niej nie szedł. Chlapanie ma być widać.
+397. (28.12, 21:18) Nadepnięta kałuża też ma chlapnąć (dotyczy też kół auta).
+398. (28.12, 21:23 i nagranie z 21:25) Wodospad na wzór prawdziwego: gęsta biała woda, na dole kotłująca się piana, chmura kropel, piana i fale idące po jeziorze.
+399. (28.12, 21:29, zdjęcie z platformy nad wodospadem) Gładkie szare kawałki skał bez faktury i ostra granica koloru w wodzie. Do sprawdzenia, czy nadal widać.
+400. (28.12, 21:32) Liście i krzaki wiszą w powietrzu przy skałach.
+401. (28.12, 21:17) Na koniec pracy nad wyspą zaproponować, co jeszcze dopracować, żeby było jak najbardziej realistycznie.

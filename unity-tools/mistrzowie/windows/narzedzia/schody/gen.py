@@ -1,7 +1,7 @@
 from wy import *
 import pickle
 from scipy.spatial import cKDTree
-rng=np.random.default_rng(281226); Hn=np.load('/tmp/Hn.npy'); BIEGI=pickle.load(open('/tmp/biegi.pkl','rb'))
+rng=np.random.default_rng(281226); Hn=np.load('/tmp/Hn2.npy'); BIEGI=pickle.load(open('/tmp/biegi.pkl','rb'))
 # skala obok: gdzie jest lita skala, slupka nie ma
 K=[]
 for f in('kolizje_klify','kolizje_skany_na_klifach','kolizje_skaly_wodospadow'):
@@ -127,13 +127,23 @@ for nm,o in BIEGI.items():
         if r1.k: c1.append(('porecz_lina',*r1.m()))
         zapisz_czesc('ks_%03d_LOD0'%nr,c0); c=WE[-1][2]; WE.append(('ks_%03d_LOD1'%nr,[(m,v-c,n_,u,t) for m,v,n_,u,t in c1],c)); nr+=1
     # rampa do chodzenia: gladka, od ziemi pod pierwszym stopniem do ostatniego
-    A=C[0]-kg[0]*.42; A[1]=min(C[0,1]-.12,float(g(Hn,A[0],A[2]))-.05); B=C[-1]+kg[-1]*.45; B[1]=C[-1,1]-.02; Rr=np.vstack([A,C,B]); kk=np.vstack([kg[0],kg,kg[-1]]); L_=np.stack([Rr[:,0]+kk[:,2]*hw,Rr[:,1],Rr[:,2]-kk[:,0]*hw],1); P_=np.stack([Rr[:,0]-kk[:,2]*hw,Rr[:,1],Rr[:,2]+kk[:,0]*hw],1); n=len(Rr); V=np.concatenate([L_,P_,L_-[0,1.2,0],P_-[0,1.2,0]]); T=[]
+    A=C[0]-kg[0]*.42; A[1]=min(C[0,1]-.12,float(g(Hn,A[0],A[2]))-.05); B=C[-1]+kg[-1]*.45; B[1]=C[-1,1]-.02; Cw=np.stack([np.convolve(np.pad(C[:,q],3,mode='reflect',reflect_type='odd'),[.08,.14,.18,.20,.18,.14,.08],'valid') for q in range(3)],1); Rr=np.vstack([A,Cw,B]); kk=np.vstack([kg[0],kg,kg[-1]]); L_=np.stack([Rr[:,0]+kk[:,2]*hw,Rr[:,1],Rr[:,2]-kk[:,0]*hw],1); P_=np.stack([Rr[:,0]-kk[:,2]*hw,Rr[:,1],Rr[:,2]+kk[:,0]*hw],1); n=len(Rr); V=np.concatenate([L_,P_,L_-[0,1.2,0],P_-[0,1.2,0]]); T=[]
     for i in range(n-1):
         a,b,c_,d_=i,i+1,n+i,n+i+1; q=[[a,b,c_],[b,d_,c_],[2*n+a,2*n+b,a],[2*n+b,b,a],[c_,d_,2*n+c_],[d_,2*n+d_,2*n+c_]]; T+=q
     T+=[[0,n,2*n],[n,3*n,2*n],[n-1,3*n-1,2*n-1],[2*n-1,3*n-1,4*n-1]]; T=np.array(T); f=np.cross(V[T[0,1]]-V[T[0,0]],V[T[0,2]]-V[T[0,0]]); 
     if f[1]<0: T=T[:,::-1]
     zapisz_czesc('KOL_kamienne_'+nm,[('kolizja',V,normalne(V,T),V[:,[0,2]],T)])
     raport.append((nm,len(C),ns,pominiete))
+# podpory, ktore wisialy w powietrzu, dochodza do skaly
+SL=pickle.load(open('/tmp/slupy.pkl','rb')); gr_={}
+for x,y0,z,gr,a,nz in SL: gr_.setdefault((nz,round(z/12)),[]).append((x,y0,z,gr,a))
+for kl,li in gr_.items():
+    q=Si()
+    for x,y0,z,gr,a in li:
+        g2=G2[0].astype(float)-1; v=g2*[a/2*1.06,(y0+.35-gr+.5)/2,a/2*1.06]+[x,(y0+.35+gr-.5)/2,z]; t=G2[1]; H_=y0+.35-gr+.5
+        # osobne wierzcholki na scianach, zeby krawedzie byly ostre, a slaj biegl w gore
+        vv=v[t].reshape(-1,3); tt=np.arange(len(vv)).reshape(-1,3); n=np.repeat(np.cross(vv[tt[:,1]]-vv[tt[:,0]],vv[tt[:,2]]-vv[tt[:,0]]),3,0); n/=np.linalg.norm(n,axis=1,keepdims=True); u=np.stack([np.where(abs(n[:,0])>.5,vv[:,2],vv[:,0])*1.1,vv[:,1]*.5],1); q.dodaj(vv,tt,n,u)
+    zapisz_czesc('ks_%03d_LOD0'%nr,[('podpora_szare',*q.m())]); c=WE[-1][2]; WE.append(('ks_%03d_LOD1'%nr,WE[-1][1],c)); nr+=1
 print('kawalkow',nr,'stopni',sum(r[1] for r in raport),'slupkow',sum(r[2] for r in raport),'pominietych przy skale',sum(r[3] for r in raport)); print('trojkatow LOD0 %d LOD1 %d'%tuple(sum(len(t) for n,cz,c in WE if n.endswith(l) for *_,t in cz) for l in('LOD0','LOD1')))
 def zapisz_glb(p,WE):
     mats=sorted({m for _,cz,_ in WE for m,*_ in cz}); bufs=[];bv=[];ac=[];me=[];no=[]; of=0
@@ -149,7 +159,7 @@ def zapisz_glb(p,WE):
         me.append({'name':nz,'primitives':pr}); no.append({'name':nz,'mesh':len(me)-1,'translation':[-float(c[0]),float(c[1]),float(c[2])]})
     j={'asset':{'version':'2.0','generator':'braxhorn'},'scene':0,'scenes':[{'nodes':list(range(len(no)))}],'nodes':no,'meshes':me,'materials':[{'name':m,'pbrMetallicRoughness':{'baseColorFactor':[.5,.5,.5,1],'metallicFactor':0,'roughnessFactor':.9}} for m in mats],'accessors':ac,'bufferViews':bv,'buffers':[{'byteLength':of}]}
     js=json.dumps(j).encode(); js+=b' '*(-len(js)%4); bb=b''.join(bufs); open(p,'wb').write(struct.pack('<III',0x46546C67,2,20+len(js)+8+len(bb))+struct.pack('<II',len(js),0x4E4F534A)+js+struct.pack('<II',len(bb),0x004E4942)+bb); print(p,(20+len(js)+8+len(bb))//1048576,'MB')
-cz=len(WE)//3; [zapisz_glb("/tmp/schody_kamienne_%d.glb"%(i+1),WE_) for i,WE_ in enumerate((WE[:cz//2*2],WE[cz//2*2:2*cz],WE[2*cz:]))]; zapisz_glb("/tmp/schody_kamienne.glb",WE)
+WE=sorted(WE,key=lambda w:w[0].startswith("KOL")); cz=len(WE)//3; [zapisz_glb("/tmp/schody_kamienne_%d.glb"%(i+1),WE_) for i,WE_ in enumerate((WE[:cz//2*2],WE[cz//2*2:2*cz],WE[2*cz:]))]; zapisz_glb("/tmp/schody_kamienne.glb",WE)
 # kierunek trojkatow: gora plyty ma patrzec w gore
 for nz,cz,c in WE[:1]+[w for w in WE if w[0].startswith('KOL')][:1]:
     m,v,n,u,t=cz[0]; f=np.cross(v[t[:,1]]-v[t[:,0]],v[t[:,2]]-v[t[:,0]]); print(nz,'normalne w gore',(f[:,1]>1e-6).sum(),'w dol',(f[:,1]<-1e-6).sum(), 'n.y sr',n[:,1].mean().round(2))

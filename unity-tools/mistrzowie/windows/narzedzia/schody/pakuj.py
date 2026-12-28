@@ -7,7 +7,7 @@ elif sys.argv[1]=='wszystko':
     li=[]; n='paczka'
     for d,_,fs in os.walk(B):
         for f in fs:
-            if f.endswith(('.cs','.shader','.hlsl','.cginc','.txt','.compute')) and f not in('ZRODLA.txt','wnetrza.txt') or f=='ruchy2.bytes': li.append((os.path.join(d,f),os.path.relpath(os.path.join(d,f),B)))
+            if f.endswith(('.cs','.shader','.hlsl','.cginc','.txt','.compute')) and f not in('ZRODLA.txt','wnetrza.txt') or f in('ruchy2.bytes','kaluze.bytes'): li.append((os.path.join(d,f),os.path.relpath(os.path.join(d,f),B)))
     li.sort()
 else: n=sys.argv[2]; li=[a.split('=') for a in sys.argv[3:]]
 with zipfile.ZipFile(O+n+'.zip','w',zipfile.ZIP_DEFLATED,compresslevel=9) as z:

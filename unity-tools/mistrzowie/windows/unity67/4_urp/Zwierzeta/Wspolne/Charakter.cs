@@ -46,7 +46,7 @@ public sealed class Charakter
     /// <summary>do sprawdzania: czym skonczylo sie ostatnie polowanie</summary>
     public string koniecLowow = "";
     public void Zapoluj(Zwierze o) { if (!Zyje || !o || !o.mozg_Zyje) return; koniecLowow = ""; dzien?.Przerwij(); ofiara = o; naGracza = false; wolnyDo = 0f; sily = 1f; Ustaw(Zamiar.Skrada); }
-    void Ustaw(Zamiar n) { if (co == n) return; co = n; odCo = Time.time; if (dzien != null && n != Zamiar.Spokoj && n != Zamiar.Idzie && n != Zamiar.Cien && n != Zamiar.Spi) dzien.Przerwij(); } float Trwa { get { return Time.time - odCo; } }
+    void Ustaw(Zamiar n) { if (co == n) return; if (co == Zamiar.Skok) z.KoniecLotu(); co = n; odCo = Time.time; if (dzien != null && n != Zamiar.Spokoj && n != Zamiar.Idzie && n != Zamiar.Cien && n != Zamiar.Spi) dzien.Przerwij(); } float Trwa { get { return Time.time - odCo; } }
     static float Plasko(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
     float S { get { return z.stado ? z.stado.skala : z.Skala; } }
 
@@ -209,7 +209,7 @@ public sealed class Charakter
     // skok na ofiare: lot po luku w tempie biegu, zeby zebami i lapami trafic w cialo, a nie w powietrze
     void Skacze(float dt)
     {
-        float czas = Mathf.Clamp(Plasko(skokOd, skokDo) / (9.5f * S), .22f, .5f), u = Mathf.Clamp01(Trwa / czas); var c = CelPoz(); if (u < .6f) { var k = c - skokOd; k.y = 0f; skokDo = Vector3.Lerp(skokDo, c - k.normalized * (g.masa > 150f ? .85f : .55f) * S, dt * 8f); } var q = Vector3.Lerp(skokOd, skokDo, u); Vector3 zi; float y = z.Grunt(q, out zi) ? zi.y : Mathf.Lerp(skokOd.y, skokDo.y, u); q.y = y + Mathf.Sin(u * Mathf.PI) * (g.masa > 150f ? .75f : .4f) * S; z.transform.position = q; z.ObrocDo(c, 360f); if (u < 1f) return;
+        float czas = Mathf.Clamp(Plasko(skokOd, skokDo) / (9.5f * S), .22f, .5f), u = Mathf.Clamp01(Trwa / czas); var c = CelPoz(); if (u < .6f) { var k = c - skokOd; k.y = 0f; skokDo = Vector3.Lerp(skokDo, c - k.normalized * (g.masa > 150f ? .85f : .55f) * S, dt * 8f); } var q = Vector3.Lerp(skokOd, skokDo, u); Vector3 zi; float y = z.Grunt(q, out zi) ? zi.y : Mathf.Lerp(skokOd.y, skokDo.y, u); q.y = y + Mathf.Sin(u * Mathf.PI) * (g.masa > 150f ? .95f : .45f) * S; z.transform.position = q; z.ObrocDo(c, 360f); z.KlatkaLotu(u, Mathf.Cos(u * Mathf.PI) * Mathf.PI * (g.masa > 150f ? .95f : .45f) * S / czas, Plasko(skokOd, skokDo) / czas); if (u < 1f) return; z.KoniecLotu();
         if (!trafil)
         {
             trafil = true; float d = Plasko(z.transform.position, c); koniecLowow = "skok: pudlo, " + d.ToString("F1") + " j."; if (naGracza) { if (d < g.zasiegUgryzienia * 1.25f * S && Natura.GraczPieszo) { bool lezy = Natura.Zran(g.ugryzienie * Random.Range(.8f, 1.15f), z.transform.position, z.Gatunek_); if (lezy) { naGracza = false; glod = .2f; wolnyDo = Time.time + 60f; Ustaw(Zamiar.Wraca); z.Rozkaz("Rozglada_sie", 5f, .3f); return; } } }

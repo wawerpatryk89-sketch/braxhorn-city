@@ -390,6 +390,38 @@ public static class BraxWyspaWyglad
         return "źródeł cząsteczek " + n + (brak.Count > 0 ? ", brak obrazów " + string.Join(", ", brak.Distinct()) : "");
     }
 
+    // ---------------- piana, bryzgi i mgła tam, gdzie woda uderza (właściciel 28.12.2026, 21:05: „woda na dole wodospadu powinna mieć efekt”) ----------------
+    public static string Piana(Scene s)
+    {
+        const string nazwa = "Wyspa | piana wodospadów"; foreach (var x in s.GetRootGameObjects().Where(x => x.name == nazwa).ToList()) Object.DestroyImmediate(x); var kor = new GameObject(nazwa).transform; SceneManager.MoveGameObjectToScene(kor.gameObject, s); var d = JsonUtility.FromJson<CPlik>(File.ReadAllText(R + "Efekty/wodospady_czasteczki.json")); int n = 0; var brak = new List<string>();
+        // nazwa, obraz, na sekundę, życie od–do, rozmiar od–do (m), prędkość od–do, ciężar, krycie, kąt wyrzutu w górę, rodzaj (0 kłęby, 1 krople, 2 mgła, 3 piana na lustrze)
+        var war = new (string n, string t, float il, float z0, float z1, float r0, float r1, float v0, float v1, float g, float al, float kat, int rodz)[]
+        {
+            ("kleby", "wodospad_kleby_4x4.png", 52f, 1.1f, 2.1f, 2.4f, 5.4f, 2.6f, 6.4f, .55f, .62f, 58f, 0),
+            ("plusk", "plusk_4x4.png", 78f, .7f, 1.15f, 1.8f, 4.0f, 1.0f, 3.2f, .45f, .70f, 66f, 0),
+            ("krople", "krople_4x4.png", 240f, 1.0f, 1.8f, .22f, .60f, 5.0f, 10.5f, 1f, .60f, 56f, 1),
+            ("mgla", "mgla_wodospadu_4x4.png", 20f, 5.0f, 8.0f, 5.0f, 12.0f, .9f, 2.8f, -.012f, .30f, 34f, 2),
+            ("lustro", "wodospad_kleby_4x4.png", 40f, 2.6f, 4.6f, 2.2f, 4.8f, 1.2f, 3.2f, 0f, .55f, 0f, 3),
+        };
+        foreach (var w in d.wodospady)
+        {
+            var ki = new Vector3(w.kierunek[0], 0f, w.kierunek[2]).normalized; float maly = Mathf.Lerp(.62f, 1f, Mathf.InverseLerp(10f, 60f, w.wysokosc)), szer = w.szerokosc;
+            foreach (var c in war)
+            {
+                bool krople = c.rodz == 1, mgla = c.rodz == 2, lustro = c.rodz == 3; var mz = Czastka(c.t, c.al, mgla); if (!mz) { brak.Add(c.t); continue; } var mat = Mat("piana_" + c.n, "Braxhorn/WyspaCzastka"); mat.SetTexture("_MainTex", mz.GetTexture("_MainTex")); mat.SetFloat("_Alfa", c.al); mat.SetFloat("_Miekko", mgla ? 3.5f : lustro ? .12f : .9f); mat.renderQueue = mgla ? 3010 : lustro ? 3003 : 3006; EditorUtility.SetDirty(mat);
+                var go = new GameObject(w.nazwa + " " + c.n); go.transform.SetParent(kor, false); go.transform.SetPositionAndRotation(Poz + new Vector3(w.podstawa.x, w.podstawa.y, w.podstawa.z) * K + Vector3.up * (lustro ? .07f : .15f) + ki * (mgla ? 1.5f : .4f), Quaternion.LookRotation(ki, Vector3.up)); var ps = go.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+                var m = ps.main; m.loop = true; m.prewarm = true; m.playOnAwake = true; m.simulationSpace = ParticleSystemSimulationSpace.World; m.scalingMode = ParticleSystemScalingMode.Local; m.startLifetime = new ParticleSystem.MinMaxCurve(c.z0, c.z1); m.startSize = new ParticleSystem.MinMaxCurve(c.r0 * K * maly, c.r1 * K * maly); m.startSpeed = new ParticleSystem.MinMaxCurve(c.v0 * K * maly, c.v1 * K * maly); m.gravityModifier = c.g * K * .92f; m.startRotation = new ParticleSystem.MinMaxCurve(0f, krople ? .3f : 6.28f); float il = c.il * Mathf.Clamp(szer / 15f, .8f, 1.3f); m.maxParticles = Mathf.CeilToInt(il * c.z1 * 1.2f); m.cullingMode = ParticleSystemCullingMode.PauseAndCatchup;
+                var e = ps.emission; e.rateOverTime = il; var sh = ps.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(szer * (lustro ? 1.15f : 1.02f), lustro ? .02f : .3f, lustro ? 4.5f : 3f) * K; sh.rotation = new Vector3(-c.kat, 0f, 0f); sh.randomDirectionAmount = lustro ? 0f : krople ? .30f : .38f;
+                if (lustro) { var vl = ps.velocityOverLifetime; vl.enabled = true; vl.space = ParticleSystemSimulationSpace.Local; vl.x = new ParticleSystem.MinMaxCurve(-1.5f * K, 1.5f * K); vl.y = new ParticleSystem.MinMaxCurve(0f, 0f); vl.z = new ParticleSystem.MinMaxCurve(0f, 0f); var li = ps.limitVelocityOverLifetime; li.enabled = true; li.limit = .35f * K; li.dampen = .035f; }
+                var tx = ps.textureSheetAnimation; tx.enabled = true; tx.numTilesX = 4; tx.numTilesY = 4; if (krople || c.t.StartsWith("wodospad_kleby")) { tx.startFrame = new ParticleSystem.MinMaxCurve(0f, .999f); tx.frameOverTime = new ParticleSystem.MinMaxCurve(0f); }
+                var kl = ps.colorOverLifetime; kl.enabled = true; var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(0f, 0f), new GradientAlphaKey(1f, mgla ? .3f : .10f), new GradientAlphaKey(.7f, .55f), new GradientAlphaKey(0f, 1f) }); kl.color = g;
+                var ro = ps.sizeOverLifetime; ro.enabled = true; ro.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, krople ? 1f : mgla ? .45f : .5f, 1f, krople ? .7f : lustro ? 1.7f : 1.3f)); if (!krople) { var rv = ps.rotationOverLifetime; rv.enabled = true; rv.z = new ParticleSystem.MinMaxCurve(-.22f, .22f); }
+                var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = mat; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.sortMode = ParticleSystemSortMode.None; r.maxParticleSize = 3f; if (krople) { r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = .035f; r.lengthScale = 1.5f; } else if (lustro) r.renderMode = ParticleSystemRenderMode.HorizontalBillboard; n++;
+            }
+        }
+        return "piana i bryzgi u dołu wodospadów: źródeł " + n + (brak.Count > 0 ? ", brak obrazów " + string.Join(", ", brak.Distinct()) : "");
+    }
+
     // ---------------- spis roślin dla karty graficznej ----------------
     // daleki obraz rośliny ma mieć tę samą jasność i barwę co jej liście z bliska (27.12, 00:03: z daleka kępy były jaśniejsze i nagle ciemniały)
     static readonly Dictionary<Texture, Color[]> maleKolory = new Dictionary<Texture, Color[]>();

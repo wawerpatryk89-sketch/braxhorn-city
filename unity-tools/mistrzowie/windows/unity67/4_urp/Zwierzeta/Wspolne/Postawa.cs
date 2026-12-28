@@ -8,7 +8,7 @@ public sealed class Postawa : MonoBehaviour
 {
     // czego chce zachowanie (0..1), wartosci dochodza plynnie
     [System.NonSerialized] public float Przysiad, SzyjaDol, Uklon, OgonGora; [System.NonSerialized] public Vector3 PatrzNa; [System.NonSerialized] public float Patrz;
-    float przys, dol, ukl, ogg, patrz, katY, katX, pochyl, skret, poprzYaw, paszcza, paszczaDo, paszczaIle, stoiNa, faza; bool gotowe;
+    float przys, dol, ukl, ogg, patrz, katY, katX, pochyl, skret, poprzYaw, paszcza, paszczaDo, paszczaIle, stoiNa, faza, lot, lotK, lotU, lad; bool gotowe, byl;
     Transform sz, ledz, klat, sz1, sz2, gl, zuch; readonly Transform[] og = new Transform[8]; Zwierze z;
     struct Noga { public Transform a, b, c, d, pa, pb, pc; public float off; public Quaternion ra, rb, rc, qa, qb, qc; public Vector3 lapa; }
     Noga[] nogi;
@@ -44,11 +44,22 @@ public sealed class Postawa : MonoBehaviour
     {
         if (!gotowe || !z || !z.mozg_Zyje) return; Cofnij(); float dt = Mathf.Min(Time.deltaTime, .1f); if (dt <= 0f || !Natura.Blisko(transform.position, 85f)) { poprzYaw = transform.eulerAngles.y; return; }
         Zapamietaj(); float s = transform.lossyScale.y, yaw = transform.eulerAngles.y, wy = Mathf.DeltaAngle(poprzYaw, yaw) / dt; poprzYaw = yaw; string st = z.Stan; bool lezy = st == "Spi" || st == "Je", bieg = st == "Biegnie"; skret = Do(skret, Mathf.Clamp(wy / (bieg ? 90f : 55f), -1f, 1f), bieg ? 7f : 4f, dt);
-        przys = Do(przys, lezy ? 0f : Przysiad, 3.2f, dt); dol = Do(dol, lezy ? 0f : SzyjaDol, 3f, dt); ukl = Do(ukl, lezy ? 0f : Uklon, 3.4f, dt); ogg = Do(ogg, OgonGora, 2.6f, dt); paszcza = Do(paszcza, Time.time < paszczaDo ? paszczaIle * (.86f + .14f * Mathf.Sin(Time.time * 21f)) : 0f, Time.time < paszczaDo ? 14f : 7f, dt); stoiNa = Mathf.MoveTowards(stoiNa, lezy || z.WPowietrzu ? 0f : 1f, dt * 3f);
+        przys = Do(przys, lezy ? 0f : z.Skacze_ && !z.WPowietrzu ? 1f : Przysiad, z.Skacze_ ? 11f : 3.2f, dt); dol = Do(dol, lezy ? 0f : SzyjaDol, 3f, dt); ukl = Do(ukl, lezy ? 0f : Uklon, 3.4f, dt); ogg = Do(ogg, OgonGora, 2.6f, dt); paszcza = Do(paszcza, Time.time < paszczaDo ? paszczaIle * (.86f + .14f * Mathf.Sin(Time.time * 21f)) : 0f, Time.time < paszczaDo ? 14f : 7f, dt); stoiNa = Mathf.MoveTowards(stoiNa, lezy || z.WPowietrzu ? 0f : 1f, dt * (z.WPowietrzu ? 16f : lad > .05f ? 9f : 3f));
+        // skok: wybicie z zadu, wyciagniety lot, przednie lapy pierwsze do ziemi i ugiecie po ladowaniu
+        bool leci = z.LotU >= 0f && z.WPowietrzu; if (byl && !leci) lad = 1f; byl = leci; if (leci) lotU = z.LotU; lot = Mathf.MoveTowards(lot, leci ? 1f : 0f, dt * (leci ? 13f : 6.5f)); lotK = Do(lotK, leci ? z.LotKat : 0f, 15f, dt); lad = Mathf.MoveTowards(lad, 0f, dt * 2.9f); float ugiecie = lad * lad * (3f - 2f * lad) * (1f - lot);
         var p0 = transform.position; var f = transform.forward; var pr = transform.right; var up = Vector3.up; for (int i = 0; i < 4; i++) { var n = nogi[i]; n.lapa = n.d.position; n.ra = n.a.rotation; n.rb = n.b.rotation; n.rc = n.c.rotation; if (n.pa) n.qa = n.pa.rotation; if (n.pb) n.qb = n.pb.rotation; if (n.pc) n.qc = n.pc.rotation; nogi[i] = n; }
         // tulow ze zboczem: nachylenie miedzy gruntem pod piersia i pod zadem
         float dp = z.Przod * .55f, dt_ = z.Tyl * .6f, gp = z.GruntY(p0 + f * dp), gt = z.GruntY(p0 - f * dt_), nach = z.WPowietrzu ? 0f : Mathf.Clamp(Mathf.Atan2(gt - gp, dp + dt_) * Mathf.Rad2Deg, -28f, 28f); pochyl = Do(pochyl, nach, 6f, dt);
-        var q = Quaternion.AngleAxis(pochyl + ukl * 13f, pr) * Quaternion.AngleAxis(-skret * (bieg ? 9f : 2.5f), f); sz.position = p0 + q * (sz.position - p0) - up * ((przys * .24f + ukl * .10f) * s); sz.rotation = q * sz.rotation;
+        var q = Quaternion.AngleAxis(pochyl + ukl * 13f, pr) * Quaternion.AngleAxis(-skret * (bieg ? 9f : 2.5f), f); sz.position = p0 + q * (sz.position - p0) - up * ((przys * .24f + ukl * .10f + ugiecie * .17f) * s); sz.rotation = q * sz.rotation;
+        if (Mathf.Abs(lotK) > .1f || ugiecie > .01f) { var ql = Quaternion.AngleAxis(lotK + ugiecie * 7f, pr); var os = p0 + up * (.62f * s) + f * (lotK < 0f ? -.35f : .30f) * s; sz.position = os + ql * (sz.position - os); sz.rotation = ql * sz.rotation; }
+        if (lot > .01f)
+        {
+            float wyb = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.05f, .45f, lotU)), zes = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.5f, .95f, lotU)), prz = Mathf.Lerp(-20f, -30f, zes) + wyb * 26f, tyl = Mathf.Lerp(20f, -34f, zes) + wyb * 12f;
+            for (int i = 0; i < 4; i++) { var n = nogi[i]; bool przednia = i < 2; float roz = i % 2 == 0 ? 4f : -4f; Obroc(n.a, Quaternion.AngleAxis(((przednia ? prz : tyl) + roz) * lot, pr)); Obroc(n.b, Quaternion.AngleAxis((przednia ? wyb * 20f - zes * 8f : -zes * 10f + wyb * 6f) * lot, pr)); Obroc(n.c, Quaternion.AngleAxis((przednia ? wyb * 24f : wyb * 16f) * lot, pr)); if (stoiNa <= .01f) { Pom(n.pa, n.a, n.ra, n.qa); Pom(n.pb, n.b, n.rb, n.qb); Pom(n.pc, n.c, n.rc, n.qc); } }
+            Obroc(ledz, Quaternion.AngleAxis((zes * 13f - wyb * 7f) * lot, pr)); for (int i = 0; i < 4; i++) if (og[i]) Obroc(og[i], Quaternion.AngleAxis((wyb * 7f - zes * 9f) * lot, pr));
+            // glowa patrzy tam, gdzie wyladuje
+            Obroc(sz1, Quaternion.AngleAxis(-lotK * .35f, pr)); Obroc(gl, Quaternion.AngleAxis(-lotK * .40f, pr));
+        }
         // wygiecie w skrecie: przod idzie w strone skretu, ogon zostaje z tylu
         float w = skret * (lezy ? 0f : 1f); Obroc(ledz, Quaternion.AngleAxis(w * 6f, up)); Obroc(klat, Quaternion.AngleAxis(w * 7f, up)); Obroc(sz1, Quaternion.AngleAxis(w * 6f, up)); Obroc(sz2, Quaternion.AngleAxis(w * 5f, up));
         float drg = przys > .3f ? Mathf.Sin(Time.time * 5.2f + faza) * przys : 0f; for (int i = 0; i < 8; i++) if (og[i]) Obroc(og[i], Quaternion.AngleAxis(-w * 5f + (i > 4 ? drg * 9f : drg * 1.5f), up) * Quaternion.AngleAxis(ogg * (i < 3 ? 17f : i > 5 ? -9f : 4f), pr));

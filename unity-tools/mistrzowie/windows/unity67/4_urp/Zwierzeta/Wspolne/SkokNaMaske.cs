@@ -11,7 +11,7 @@ public sealed class SkokNaMaske : MonoBehaviour
     /// <summary>czy teraz jest dobra chwila: jeep jedzie blisko, tygrys ma wolne i stoi przy drodze</summary>
     public static bool Sprobuj(Zwierze z, bool zawsze = false)
     {
-        var c = Auto(); if (!c) return false; float s = z.Skala; var d = c.transform.position - z.transform.position; d.y = 0f; if (!zawsze) { if (Time.time - ostatni < Przerwa || d.magnitude > 30f * s || c.SpeedKph < 7f || c.SpeedKph > 55f || Vector3.Dot(c.transform.forward, -d) < 1.5f * s || DrogiWyspy.Od(z.transform.position) > 24f * s) return false; if (Random.value > .35f) { ostatni = Time.time - Przerwa + 25f; return false; } }
+        var c = Auto(); if (!c) return false; float s = z.Skala; var d = c.transform.position - z.transform.position; d.y = 0f; if (!zawsze) { if (Time.time - ostatni < Przerwa || d.magnitude > 30f * s || c.SpeedKph < 7f || c.SpeedKph > 55f || Vector3.Dot(c.transform.forward, -d) < 1.5f * s || DrogiWyspy.Od(z.transform.position) > 24f * s) return false; if (Random.value > .6f) { ostatni = Time.time - Przerwa + 25f; return false; } }
         ostatni = Time.time; var k = z.gameObject.AddComponent<SkokNaMaske>(); k.z = z; k.a = c; k.K = c.worldScale; k.dach = Random.value < .25f; k.e = E.Biegnie; k.od = Time.time; k.strona = Vector3.Dot(z.transform.position - c.transform.position, c.transform.right) < 0f ? -1f : 1f; k.pp = c.transform.position; z.mozg.dzien?.Przerwij(); z.mozg.Komenda = true; z.GlosZ("Warczenie", 1f); z.RozkazIdz(k.Cel(.8f), true, 1.45f);
         if (z.stado) foreach (var o in z.stado.Sztuki) if (o && o != z && o.mozg != null && o.mozg.Wolny && o.isActiveAndEnabled) { k.drugi = o; o.mozg.dzien?.Przerwij(); o.mozg.Komenda = true; break; } return true;
     }
@@ -34,7 +34,7 @@ public sealed class SkokNaMaske : MonoBehaviour
         if (!a || !z) return; float dt = Time.deltaTime, T = Time.time - od; var siad = a.transform.TransformPoint(Lok); var obr = a.transform.rotation * Quaternion.Euler(0f, 180f, 0f);
         if (e == E.Leci)
         {
-            float u = Mathf.Clamp01(T / ile); var p = Vector3.Lerp(start, siad, Mathf.SmoothStep(0f, 1f, u)); p.y = Mathf.Lerp(start.y, siad.y, u) + 4f * u * (1f - u) * wys; var kier = siad - start; kier.y = 0f; z.transform.SetPositionAndRotation(p, Quaternion.Slerp(kier.sqrMagnitude > .1f ? Quaternion.LookRotation(kier) : obr, obr, Mathf.InverseLerp(.35f, 1f, u))); if (u >= 1f) { Nowy(E.Siedzi); ile = Random.Range(3.6f, 5.2f); nastR = 0f; kolys = 1f; z.Rozkaz("Reaguje", 9f, .12f); z.GlosZ("Lup", 1f); BraxGlosy.Zagraj(BraxGlosy.Kop, siad, 1f); ryk = Time.time + .25f; }
+            float u = Mathf.Clamp01(T / ile); var p = Vector3.Lerp(start, siad, Mathf.SmoothStep(0f, 1f, u)); p.y = Mathf.Lerp(start.y, siad.y, u) + 4f * u * (1f - u) * wys; var kier = siad - start; kier.y = 0f; z.transform.SetPositionAndRotation(p, Quaternion.Slerp(kier.sqrMagnitude > .1f ? Quaternion.LookRotation(kier) : obr, obr, Mathf.InverseLerp(.35f, 1f, u))); z.KlatkaLotu(Mathf.Min(u, .9f), (4f * wys * (1f - 2f * u) + siad.y - start.y) / ile, kier.magnitude / ile); if (u >= 1f) { z.KoniecLotu(); z.WPowietrzu = true; Nowy(E.Siedzi); ile = Random.Range(3.6f, 5.2f); nastR = 0f; kolys = 1f; z.Rozkaz("Reaguje", 9f, .12f); z.GlosZ("Lup", 1f); BraxGlosy.Zagraj(BraxGlosy.Kop, siad, 1f); ryk = Time.time + .25f; }
         }
         else if (e == E.Siedzi)
         {
@@ -44,12 +44,12 @@ public sealed class SkokNaMaske : MonoBehaviour
         }
         else if (e == E.Zeskok)
         {
-            float u = Mathf.Clamp01(T / ile); var p = Vector3.Lerp(start, ziem, u); p.y = Mathf.Lerp(start.y, ziem.y, u) + 4f * u * (1f - u) * .7f * K; var kier = ziem - start; kier.y = 0f; z.transform.SetPositionAndRotation(p, Quaternion.Slerp(z.transform.rotation, Quaternion.LookRotation(kier), dt * 9f)); if (u < 1f) return; z.NaAucie = false; z.WPowietrzu = false; if (kap) kap.enabled = true; if (z.postawa) z.postawa.Zeruj(); Nowy(E.Ucieka); Vector3 q; var las = z.transform.position + (kier.normalized + Vector3.up * 0f) * 34f * z.Skala; for (int i = 0; i < 10; i++) { if (z.Grunt(z.transform.position + Quaternion.Euler(0f, Random.Range(-40f, 40f), 0f) * kier.normalized * Random.Range(24f, 40f) * z.Skala, out q)) { las = q; break; } } z.RozkazIdz(las, true, 1.1f); if (drugi && drugi.isActiveAndEnabled) { if (drugi.Grunt(drugi.transform.position - kier.normalized * 26f * z.Skala, out q)) drugi.RozkazIdz(q, true, 1f); }
+            float u = Mathf.Clamp01(T / ile); var p = Vector3.Lerp(start, ziem, u); p.y = Mathf.Lerp(start.y, ziem.y, u) + 4f * u * (1f - u) * .7f * K; var kier = ziem - start; kier.y = 0f; z.transform.SetPositionAndRotation(p, Quaternion.Slerp(z.transform.rotation, Quaternion.LookRotation(kier), dt * 9f)); z.KlatkaLotu(u, (4f * (1f - 2f * u) * .7f * K + ziem.y - start.y) / ile, kier.magnitude / ile); if (u < 1f) return; z.KoniecLotu(); z.NaAucie = false; z.WPowietrzu = false; if (kap) kap.enabled = true; if (z.postawa) z.postawa.Zeruj(); Nowy(E.Ucieka); Vector3 q; var las = z.transform.position + (kier.normalized + Vector3.up * 0f) * 34f * z.Skala; for (int i = 0; i < 10; i++) { if (z.Grunt(z.transform.position + Quaternion.Euler(0f, Random.Range(-40f, 40f), 0f) * kier.normalized * Random.Range(24f, 40f) * z.Skala, out q)) { las = q; break; } } z.RozkazIdz(las, true, 1.1f); if (drugi && drugi.isActiveAndEnabled) { if (drugi.Grunt(drugi.transform.position - kier.normalized * 26f * z.Skala, out q)) drugi.RozkazIdz(q, true, 1f); }
         }
     }
     float ryk; Vector3 ziem;
     void Zeskocz() { if (e == E.Zeskok || e == E.Ucieka) return; Nowy(E.Zeskok); start = z.transform.position; ile = .5f; z.WPowietrzu = true; var b = a ? a.transform.right * strona : z.transform.right; var c = start + b * 4.4f * K + v * .5f; Vector3 q; ziem = z.Grunt(c, out q) ? q : new Vector3(c.x, z.GruntY(c), c.z); z.Rozkaz("Biegnie", 3f, .1f); }
-    void Koniec() { z.NaAucie = false; z.WPowietrzu = false; if (kap) kap.enabled = true; if (z.postawa) z.postawa.Zeruj(); z.mozg.Luz(); if (drugi && drugi.mozg != null) drugi.mozg.Luz(); Destroy(this); }
-    void OnDisable() { if (z) { z.NaAucie = false; z.WPowietrzu = false; if (kap) kap.enabled = true; if (z.mozg != null) z.mozg.Luz(); } if (drugi && drugi.mozg != null) drugi.mozg.Luz(); Destroy(this); }
+    void Koniec() { z.KoniecLotu(); z.NaAucie = false; z.WPowietrzu = false; if (kap) kap.enabled = true; if (z.postawa) z.postawa.Zeruj(); z.mozg.Luz(); if (drugi && drugi.mozg != null) drugi.mozg.Luz(); Destroy(this); }
+    void OnDisable() { if (z) { z.KoniecLotu(); z.NaAucie = false; z.WPowietrzu = false; if (kap) kap.enabled = true; if (z.mozg != null) z.mozg.Luz(); } if (drugi && drugi.mozg != null) drugi.mozg.Luz(); Destroy(this); }
 #endif
 }

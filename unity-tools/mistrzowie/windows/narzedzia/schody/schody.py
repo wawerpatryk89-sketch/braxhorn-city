@@ -38,3 +38,7 @@ if 'stopnie_klif_burz_01' in BIEGI: BIEGI.pop('stopnie_klif_burz_01')     # te s
 for n,o in BIEGI.items():
     P=np.array([e[0] for e in o]); d=np.diff(P,axis=0); print('%-34s stopni %d y %.1f-%.1f wzrost %.2f/%.2f bieg %.2f/%.2f szer %.2f'%(n,len(o),P[0,1],P[-1,1],np.median(d[:,1]),d[:,1].max(),np.median(np.hypot(d[:,0],d[:,2])),np.hypot(d[:,0],d[:,2]).max(),2*np.median([e[2] for e in o])))
 import pickle; pickle.dump(BIEGI,open('/tmp/biegi.pkl','wb'))
+# przelozenie dolnego biegu przy drodze do domku: pierwsze stopnie lezaly na srodku jezdni (wlasciciel 28.12.2026, 21:04)
+o=BIEGI['schody_szlak_domek']; z=np.linspace(244.1,248.1,11); y=np.linspace(39.47,41.42,11); kx=np.array([1.,0.])
+BIEGI['schody_szlak_domek']=[(np.array([125.75,yy,zz]),kx,.95,.45) for zz,yy in zip(z,y)]+[(np.array([125.75,41.55,248.52]),kx,.95,.45),(np.array([125.74,41.74,248.86]),kx,.95,.4),(np.array([125.73,41.95,249.10]),kx,.95,.4)]+o[15:]
+pickle.dump(BIEGI,open('/tmp/biegi.pkl','wb'))

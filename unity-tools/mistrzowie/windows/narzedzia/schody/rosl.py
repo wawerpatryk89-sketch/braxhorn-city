@@ -1,7 +1,7 @@
 from wy import *
 from scipy.spatial import cKDTree
 import collections
-Hn=np.load('/tmp/Hn.npy'); h1=raw(U+'Teren/wysokosc_4097_16bit.raw'); S=np.load('/tmp/S.npy'); T=cKDTree(S[:,[0,2]]); L=open(PI+'rozmieszczenie_roslin.csv').read().split('\n'); out=[];us=collections.Counter();pr=0
+Hn=np.load('/tmp/Hn2.npy'); h1=raw(U+'Teren/wysokosc_4097_16bit.raw'); S=np.load('/tmp/S.npy'); T=cKDTree(S[:,[0,2]]); L=open(PI+'rozmieszczenie_roslin.csv').read().split('\n'); out=[];us=collections.Counter();pr=0
 for l in L:
     c=l.split(';')
     if len(c)==6 and c[0]!='model':

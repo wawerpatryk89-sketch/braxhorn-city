@@ -19,6 +19,9 @@ public sealed class BraxZdrowieMM : MonoBehaviour
     BraxCialo wC; BraxGymPlayer wG; BraxCialo Cialo(BraxGymPlayer g) { var w = BraxWalkaMM.Jest; if (w && w.cialoGracza) return w.cialoGracza; if (wG != g) { wG = g; wC = g ? g.GetComponentInChildren<BraxCialo>(true) : null; } return wC; }
     static float KK => BraxZycie.Jest ? BraxZycie.Jest.K : 1.2944444f; static bool Poza(BraxGymPlayer g) => !g || g.Martwy || g.championsCar || g.vessel || BraxWalkaMM.Aktywna || BraxWejscieMM.Trwa;
 
+    /// <summary>uderzenie w aucie (koziołkowanie, spadek ze skarpy): boli, ale kierowca zostaje za kierownicą</summary>
+    public static void Potluczony(float ile) { var j = Daj(); if (j.padl > 0f || Time.time - j.ostatni < .35f) return; j.ostatni = Time.time; Hp = Mathf.Max(6f, Hp - ile * Twardy); j.blysk = Mathf.Max(j.blysk, Mathf.Clamp01(.25f + ile / 45f)); }
+
     /// <summary>zwierzę trafiło gracza; true, gdy Brax padł</summary>
     public static bool Zran(float ile, Vector3 skad, string kto)
     {

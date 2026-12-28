@@ -7,8 +7,8 @@ def rys(li,oko,cel,W=1100,H=700,fov=60):
 def grunt(h,x,z,r):
     X=np.arange(np.floor(x-r),x+r,.5); Z=np.arange(np.floor(z-r),z+r,.5); XX,ZZ=np.meshgrid(X,Z); V=np.stack([XX,g(h,XX,ZZ),ZZ],-1).reshape(-1,3); n=len(X); a=(np.arange(len(Z)-1)[:,None]*n+np.arange(n-1)).ravel(); return V,np.concatenate([np.stack([a,a+n,a+1],1),np.stack([a+1,a+n,a+n+1],1)])
 if __name__=='__main__':
-    Hn=np.load('/tmp/Hn.npy'); K={'schody_kamien':(150,160,165),'porecz_drewno':(70,100,130),'porecz_lina':(90,150,190),'kolizja':(0,0,200)}
+    Hn=np.load('/tmp/Hn2.npy'); K={'schody_kamien':(150,160,165),'porecz_drewno':(70,100,130),'porecz_lina':(90,150,190),'kolizja':(0,0,200)}
     o=glb('/tmp/schody_kamienne.glb'); print(len(o)); R=[]
-    for oko,cel in(((116.5,40.6,252.5),(126,42.5,249)),((119,46,244),(128,45,252)),((174,37.5,-25),(166,41,-10))):
+    for oko,cel in(((121.5,41.5,240),(125.7,40.5,246)),((119,46,244),(128,45,252)),((174,37.5,-25),(166,41,-10))):
         c=np.array(cel); li=[(v,t[:,::-1],K[m]) for n,m,v,t in o if n.endswith('LOD0') and np.hypot(*(v.mean(0)-c)[[0,2]])<22]; vg,tg=grunt(Hn,c[0],c[2],14); li.append((vg,tg,(60,110,90))); R.append(rys(li,np.array(oko),c))
     cv2.imwrite('/tmp/pod.jpg',np.hstack(R))

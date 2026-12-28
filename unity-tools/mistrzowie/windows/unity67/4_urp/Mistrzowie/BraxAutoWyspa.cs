@@ -75,6 +75,6 @@ public sealed partial class BraxChampionsCar
     void WrocNaMiejsce() { if (driver) return; Wyladowal(false); physicsBody.position = dom; physicsBody.rotation = domObrot; transform.SetPositionAndRotation(dom, domObrot); pochX = pochZ = 0f; }
     void OnCollisionEnter(Collision c)
     {
-        if (!Spada || c.contactCount == 0) return; float v = Mathf.Abs(Vector3.Dot(c.relativeVelocity, c.GetContact(0).normal)); if (v < 2.2f) return; float moc = Mathf.InverseLerp(2f, 17f, v); var p = c.GetContact(0).point; Huk(p + Vector3.up * groundPivotOffset, moc); if (driver && v > 7f) BraxZdrowieMM.Zran(Mathf.Lerp(4f, 46f, Mathf.InverseLerp(7f, 24f, v)), p, "upadek");
+        if (!Spada || c.contactCount == 0) return; float v = Mathf.Abs(Vector3.Dot(c.relativeVelocity, c.GetContact(0).normal)); if (v < 2.2f) return; float moc = Mathf.InverseLerp(2f, 17f, v); var p = c.GetContact(0).point; Huk(p + Vector3.up * groundPivotOffset, moc); if (driver && v > 7f) BraxZdrowieMM.Potluczony(Mathf.Lerp(4f, 46f, Mathf.InverseLerp(7f, 24f, v)));
     }
 }

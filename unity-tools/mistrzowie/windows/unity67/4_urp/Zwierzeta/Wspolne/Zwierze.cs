@@ -36,7 +36,14 @@ public abstract class Zwierze : MonoBehaviour
     }
 
     // ---- ruch jak u zywego: zadne zwierze nie rusza ani nie staje w jednej chwili i nie obraca sie jak na talerzu (wlasciciel, 26.12.2026, 23:48: "zle sie ruszaja")
-    [NonSerialized] public Postawa postawa; [NonSerialized] public bool WPowietrzu; protected virtual bool Miekko { get { return false; } } float tempoT, rozped = 1f, katV; public float GruntY(Vector3 p) { return Ziemia(p).y; }
+    [NonSerialized] public Postawa postawa; [NonSerialized] public bool WPowietrzu; [NonSerialized] public float LotKat, LotU = -1f;
+    /// <summary>jedna klatka lotu: łapy odrywają się od ziemi, przód idzie w górę przy wybiciu i w dół przy lądowaniu, zegar biegu stoi (właściciel 28.12.2026: „tygrys skacze jak zepsuty”)</summary>
+    public void KlatkaLotu(float u, float vy, float vh)
+    {
+        WPowietrzu = u > .02f && u < .97f; LotU = u; LotKat = Mathf.Clamp(-Mathf.Atan2(vy, Mathf.Max(.5f, vh)) * Mathf.Rad2Deg * .85f, -36f, 30f); if (teraz >= 0 && stan == "Biegnie" && !stare) { odtwarzane[teraz].SetTime(Mathf.Lerp(.07f, .24f, u)); odtwarzane[teraz].SetSpeed(0); }
+    }
+    public void KoniecLotu() { if (LotU < 0f) return; WPowietrzu = false; LotU = -1f; LotKat = 0f; if (teraz >= 0 && !stare) odtwarzane[teraz].SetSpeed(1); }
+    protected virtual bool Miekko { get { return false; } } float tempoT, rozped = 1f, katV; public float GruntY(Vector3 p) { return Ziemia(p).y; }
     Vector3 skokOd, skokDo; float skokT = -1f, skokIle, skokWys; Action skokPo; public bool Skacze_ { get { return skokT >= 0f || czekaOd > 0f; } }
     /// skok po luku: wybicie, lot z wyciagnietym cialem i miekkie ladowanie; po wszystkim wola "po"
     /// Najpierw na cztery nogi i przodem do celu, dopiero potem wybicie: skok z lezenia albo bokiem wygladal, jakby tygrys lecial na boku w powietrzu (wlasciciel, 28.12.2026, 19:00)
@@ -54,9 +61,9 @@ public abstract class Zwierze : MonoBehaviour
     void Wybij(Vector3 dokad, float wysoko, float predkosc, Action po) { skokOd = transform.position; skokDo = dokad; float d = Vector3.Distance(skokOd, skokDo); skokIle = Mathf.Clamp(d / Mathf.Max(1f, predkosc * skala), .26f, .95f); skokWys = wysoko * skala; skokT = 0f; skokPo = po; if (stan != "Biegnie") Graj("Biegnie", 9f, .12f); else koniec = t + 9f; zlecone = "Biegnie"; }
     void Lot(float dt)
     {
-        skokT += dt; float u = Mathf.Clamp01(skokT / skokIle); var p = Vector3.Lerp(skokOd, skokDo, u); p.y = Mathf.Lerp(skokOd.y, skokDo.y, u) + 4f * u * (1f - u) * skokWys; var v = skokDo - skokOd; v.y = 0f; if (v.sqrMagnitude > .01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(v), 420f * dt); transform.position = p; WPowietrzu = u > .06f && u < .94f;
+        skokT += dt; float u = Mathf.Clamp01(skokT / skokIle); var p = Vector3.Lerp(skokOd, skokDo, u); p.y = Mathf.Lerp(skokOd.y, skokDo.y, u) + 4f * u * (1f - u) * skokWys; var v = skokDo - skokOd; v.y = 0f; if (v.sqrMagnitude > .01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(v), 420f * dt); transform.position = p;
         // w locie cialo zostaje wyciagniete: klatka z pelnego wybicia, przy ladowaniu lapy schodza sie do ziemi
-        if (teraz >= 0 && stan == "Biegnie") { odtwarzane[teraz].SetTime(Mathf.Lerp(.07f, .24f, u)); odtwarzane[teraz].SetSpeed(0); } if (u < 1f) return; skokT = -1f; WPowietrzu = false; if (teraz >= 0) odtwarzane[teraz].SetSpeed(1); var po = skokPo; skokPo = null; tempoT = predkoscPoSkoku; if (po != null) po(); else Graj("Stoi", 1.2f, .25f);
+        KlatkaLotu(u, (4f * skokWys * (1f - 2f * u) + skokDo.y - skokOd.y) / skokIle, v.magnitude / skokIle); if (u < 1f) return; skokT = -1f; KoniecLotu(); var po = skokPo; skokPo = null; tempoT = predkoscPoSkoku; if (po != null) po(); else Graj("Stoi", 1.2f, .25f);
     }
     float predkoscPoSkoku { get { return Vector3.Distance(skokOd, skokDo) / skokIle * .5f; } }
 
