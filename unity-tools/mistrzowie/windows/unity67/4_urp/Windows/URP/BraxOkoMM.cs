@@ -6,7 +6,7 @@ using UnityEngine.Rendering.Universal;
 // OKO PRZYZWYCZAJA SIĘ DO ŚWIATŁA (28.12.2026: w cieniu dżungli, w jaskini i pod dachem Brax był czarną plamą). Po wejściu w cień obraz w ok. sekundę jaśnieje, po wyjściu na słońce wraca, jak w kamerze i w oku.
 public sealed class BraxOkoMM : MonoBehaviour
 {
-    public static BraxOkoMM Jest { get; private set; } public static bool Wlaczone = true; public static float Srodek = -2.1f, Sila = .55f, Gora = 1.25f, Dol = -.35f; public GraphicsBuffer Bufor { get; private set; } public ComputeShader Cs { get; private set; } public float Jasnosc { get; private set; } = -2.1f; public float Ev { get; private set; }
+    public static BraxOkoMM Jest { get; private set; } public static bool Wlaczone = true; public static float Srodek = -2.1f, Sila = .70f, Gora = 2.1f, Dol = -.35f; public GraphicsBuffer Bufor { get; private set; } public ComputeShader Cs { get; private set; } public float Jasnosc { get; private set; } = -2.1f; public float Ev { get; private set; }
     Volume v; ColorAdjustments k; bool czeka; bool maPomiar;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Zacznij() { var g = new GameObject("BRAXHORN oko"); DontDestroyOnLoad(g); g.AddComponent<BraxOkoMM>(); }
     void OnEnable()

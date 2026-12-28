@@ -20,7 +20,7 @@ public static class BraxWyspaPrzejscia
     static bool Wczytaj()
     {
         string f = Pilot("przejscia.bytes"); if (!File.Exists(f)) return false; using (var b = new BinaryReader(File.OpenRead(f))) { int n = b.ReadInt32(); pu = new Vector4[n * 2]; for (int i = 0; i < n; i++) { pu[i * 2] = new Vector4(b.ReadSingle(), b.ReadSingle(), b.ReadSingle(), b.ReadSingle()); pu[i * 2 + 1] = new Vector4(b.ReadSingle(), 0f, 0f, 0f); } }
-        kr = new Dictionary<Vector2Int, List<int>>(); for (int i = 0; i < pu.Length / 2; i++) { var k = new Vector2Int(Mathf.FloorToInt(pu[i * 2].x / 4f), Mathf.FloorToInt(pu[i * 2].z / 4f)); if (!kr.TryGetValue(k, out var l)) kr[k] = l = new List<int>(); l.Add(i); } return true;
+        kr = new Dictionary<Vector2Int, List<int>>(); for (int i = 0; i < pu.Length / 2; i++) { if (pu[i * 2 + 1].x > 2.5f) continue;      /* łagodny brzeg jeziora: tylko dla terenu */ var k = new Vector2Int(Mathf.FloorToInt(pu[i * 2].x / 4f), Mathf.FloorToInt(pu[i * 2].z / 4f)); if (!kr.TryGetValue(k, out var l)) kr[k] = l = new List<int>(); l.Add(i); } return true;
     }
     static IEnumerable<int> Blisko(float x, float z) { int a = Mathf.FloorToInt(x / 4f), b = Mathf.FloorToInt(z / 4f); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (kr.TryGetValue(new Vector2Int(a + i, b + j), out var l)) foreach (int q in l) yield return q; }
     public static string Teren(Scene s)

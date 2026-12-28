@@ -15,7 +15,8 @@ public sealed class BraxWyspaGra : MonoBehaviour
     static void Jeziora() { jeziora.Clear(); foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None)) { var m = r.sharedMaterial; if (m && m.shader.name == "Braxhorn/WyspaWoda" && m.GetFloat("_Typ") < .5f) jeziora.Add(r.bounds); } }
     // na wyspie jest się wtedy, gdy gra jej scena, a miasta nie ma (rejs podmienia sceny) albo gdy gracz stoi na jej ziemi
     // liście zasłaniają się wiele razy: najpierw sama głębia, potem barwa tylko tego, co widać. W mieście wyłączone, bo część rzeczy nie ma tam własnej głębi
-    public static void Glebia(bool t) { try { if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset a && a.GetRenderer(0) is UnityEngine.Rendering.Universal.UniversalRenderer r) r.depthPrimingMode = t ? UnityEngine.Rendering.Universal.DepthPrimingMode.Forced : UnityEngine.Rendering.Universal.DepthPrimingMode.Disabled; } catch (System.Exception e) { Debug.LogWarning("BRAX_WYSPA głębia: " + e.Message); } }
+    static int cienByl;      // mapa cieni w dżungli: liście z dziurami wypełniają ją wiele razy, 4096 kosztowało 17 ms na klatkę, 2048 ok. 6 ms przy tej samej ostrości z bliska
+    public static void Glebia(bool t) { try { if (UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset a) { if (a.GetRenderer(0) is UnityEngine.Rendering.Universal.UniversalRenderer r) r.depthPrimingMode = t ? UnityEngine.Rendering.Universal.DepthPrimingMode.Forced : UnityEngine.Rendering.Universal.DepthPrimingMode.Disabled; if (t && cienByl == 0) { cienByl = a.mainLightShadowmapResolution; a.mainLightShadowmapResolution = Mathf.Min(cienByl, 2048); } else if (!t && cienByl > 0) { a.mainLightShadowmapResolution = cienByl; cienByl = 0; } } } catch (System.Exception e) { Debug.LogWarning("BRAX_WYSPA głębia: " + e.Message); } }
     void Swiatlo() { if (Time.unscaledTime < nast) return; nast = Time.unscaledTime + 1f; var s = SceneManager.GetSceneByName("Wyspa_Zwierzat"); var g = BraxChampionsGry.Gracz; bool t = s.isLoaded && (SceneManager.GetSceneByName("Wyspa_Gra").isLoaded || g && g.transform.position.z < -4000f); if (t == wyspa) return; NaWyspie = wyspa = t; if (t) Jeziora(); BraxSwiatloURP.MocSlonca = t ? 1.75f : 1f; BraxSwiatloURP.MocNieba = t ? 1.75f : 1f; Glebia(t); Shader.SetGlobalVector(IdW, new Vector4(t ? 1f : 0f, 0f, 0f, 0f)); }
     void LateUpdate()
     {
@@ -30,6 +31,6 @@ public sealed class BraxWyspaGra : MonoBehaviour
         var p = g.transform.position; bool w = BraxWyspaJeziora.Tafla(p, out float ta); float gl = 0f; if (w) gl = Physics.Raycast(new Vector3(p.x, ta + .1f, p.z), Vector3.down, out var h, 16f, ~((1 << 2) | (1 << 8)), QueryTriggerInteraction.Ignore) ? h.distance - .1f : 16f;
         if (!plynie && w && !g.Swimming && ta - p.y > 1.18f && gl > 1.30f) plynie = true; else if (plynie && (!w || gl < 1.12f)) { g.ExitSwimmingZone(Strefa); plynie = false; } if (plynie) g.EnterSwimmingZone(Strefa, ta);
     }
-    void OnDestroy() { Shader.SetGlobalVector(Id, Vector4.zero); Shader.SetGlobalVector(IdW, Vector4.zero); BraxSwiatloURP.MocSlonca = BraxSwiatloURP.MocNieba = 1f; }
+    void OnDestroy() { if (wyspa) Glebia(false); Shader.SetGlobalVector(Id, Vector4.zero); Shader.SetGlobalVector(IdW, Vector4.zero); BraxSwiatloURP.MocSlonca = BraxSwiatloURP.MocNieba = 1f; }
 }
 #endif

@@ -136,6 +136,18 @@ public static class BraxWindowsPraca
         if (n == 0) return "brak klatek"; var b = new System.Text.StringBuilder("klatek " + n + ", średnio " + (razem / n).ToString("F1") + " ms\n--- własny czas\n"); foreach (var x in w.OrderByDescending(x => x.Value).Take(45)) b.AppendLine((x.Value / n).ToString("F2") + " ms | " + x.Key); b.AppendLine("--- razem z podrzędnymi"); foreach (var x in c.OrderByDescending(x => x.Value).Take(60)) b.AppendLine((x.Value / n).ToString("F2") + " ms | " + x.Key);
         if (rn > 0) { b.AppendLine("--- wątek rysowania, praca " + (rr / rn).ToString("F1") + " ms"); foreach (var x in rw.OrderByDescending(x => x.Value).Take(30)) b.AppendLine((x.Value / rn).ToString("F2") + " ms | " + x.Key); } File.WriteAllText(Path.Combine(Kat, "profil.txt"), b.ToString()); return "średnio " + (razem / n).ToString("F1") + " ms, wątek rysowania " + (rn > 0 ? (rr / rn).ToString("F1") : "?") + " ms";
     }
+    // po „profil 1”: co dzieje się w wątku rysowania między nazwanymi miejscami (dziury dłuższe niż 0,4 ms), z trzech ostatnich klatek
+    static string Luki()
+    {
+        UnityEngine.Profiling.Profiler.enabled = false; UnityEditorInternal.ProfilerDriver.enabled = false; int k = UnityEditorInternal.ProfilerDriver.lastFrameIndex; var b = new System.Text.StringBuilder();
+        for (int f = k - 3; f < k; f++) for (int th = 0; th < 40; th++) using (var v = UnityEditorInternal.ProfilerDriver.GetRawFrameDataView(f, th))
+        {
+            if (v == null || !v.valid) break; if (v.threadName != "Render Thread") continue; b.AppendLine("== klatka " + f + " " + v.frameTimeMs.ToString("F1") + " ms, próbek " + v.sampleCount); int n = v.sampleCount; double kon = -1; string byl = "początek"; double zero = v.frameStartTimeMs;
+            for (int i = 1; i < n; i++) { if (v.GetSampleChildrenCount(i) > 0) { string na = v.GetSampleName(i); double s0 = v.GetSampleStartTimeMs(i) - zero; if (v.GetSampleTimeMs(i) > .4f) b.AppendLine("   [" + s0.ToString("F1") + "] " + na + " " + v.GetSampleTimeMs(i).ToString("F1") + " ms, w środku " + v.GetSampleChildrenCount(i)); if (kon >= 0 && s0 - kon > .4) b.AppendLine("  DZIURA " + (s0 - kon).ToString("F1") + " ms po „" + byl + "”, przed „" + na + "”"); if (s0 > kon) { kon = s0; byl = na; } continue; } string nz = v.GetSampleName(i); double s = v.GetSampleStartTimeMs(i) - zero, d = v.GetSampleTimeMs(i); if (kon >= 0 && s - kon > .4) b.AppendLine("  DZIURA " + (s - kon).ToString("F1") + " ms po „" + byl + "”, przed „" + nz + "” [" + s.ToString("F1") + "]"); if (d > .4) b.AppendLine("  [" + s.ToString("F1") + "] " + nz + " " + d.ToString("F1") + " ms"); if (s + d > kon) { kon = s + d; byl = nz; } }
+            break;
+        }
+        File.WriteAllText(Path.Combine(Kat, "luki.txt"), b.ToString()); return "zapisane luki.txt, znaków " + b.Length;
+    }
     // spis budynków i miejsc z położeniem, żeby pilot wiedział, dokąd iść
     static void Miejsca()
     {
@@ -218,6 +230,7 @@ public static class BraxWindowsPraca
             case "rozowe": return Rozowe();
             case "kopia": return BraxKopia.Rob(c.Length > 1 ? c[1] : "rob");
             case "profil": if (c[1] == "1" || c[1] == "2") { UnityEditorInternal.ProfilerDriver.ClearAllFrames(); UnityEditorInternal.ProfilerDriver.profileEditor = c[1] == "2"; UnityEditorInternal.ProfilerDriver.enabled = true; UnityEngine.Profiling.Profiler.enabled = true; return "mierzę"; } return Profil();
+            case "luki": return Luki();
             case "obraz": return BraxURP.Strojenie(c[1], L(c[2]));
             case "odbite": return BraxSwiatloURP.WybierzOdbicia(L(c[1]), (int)L(c[2]));
             case "stan": return (1f / Mathf.Max(.0001f, Time.smoothDeltaTime)).ToString("F0") + " kl/s, gra " + Application.isPlaying + ", kompiluje " + EditorApplication.isCompiling + ", błędy skryptów " + EditorUtility.scriptCompilationFailed + (g ? ", gracz " + g.transform.position.ToString("F1") : "") + ", RAM " + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20) + " MB, tekstury " + (Texture.currentTextureMemory >> 20) + " MB, " + SystemInfo.graphicsDeviceName;
