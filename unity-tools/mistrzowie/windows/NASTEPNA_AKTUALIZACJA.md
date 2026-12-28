@@ -457,3 +457,6 @@ Dopisane 25.12, 20:41–20:43:
 410. (28.12, 22:22) Brax ma skakać na główkę z pomostów, bo animacja już była („WaterDive” z łodzi i basenu).
 411. (28.12, 22:22) Skały trochę lepsze, ale widać na nich piksele.
 412. (28.12, 22:22) Piana ma się zbierać także tam, gdzie woda dopływa do wodospadu.
+413. (28.12, 22:29–22:57) Reakcja Braxa na atak tygrysa była tragiczna, mimika masakra. Ma reagować jak w filmie: zasłaniać się, odpychać, krzyczeć, słabnąć. Walka przepisana, czeka na obejrzenie w grze.
+414. (28.12, 22:41–22:43) Kurz spod jeepa ma być jak na filmie z ciężarówkami w dżungli: ciepły, wysoki, długo wisi. Nie może zasłaniać widoku podczas jazdy. Dbać o każdy szczegół efektu.
+415. (28.12, 22:45) Każde zwierzę ma swój charakter i zajęcie. Tygrysy czają się, śledzą auto, polują na oczach gracza i bawią się na tylnych łapach. Zwierzęta na siebie nie wchodzą. Ptaki latają (także ary nad plażą), nie siedzą na ziemi. Są węże, a dżungla jest pełna zwierząt.
