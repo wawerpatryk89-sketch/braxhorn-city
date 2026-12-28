@@ -111285,6 +111285,4101 @@
    }
   ]
  },
+ "tlum": {
+  "cel": "Zwykli ludzie bez imienia w każdym miejscu: plaża, ulica, kolejki, PULS, kino. Mówią do siebie, do telefonu i czasem zaczepiają Braxa.",
+  "zasady": [
+   "To są głosy dla ludzi, którzy nie mają własnej karty. Dwunastu osobom głos przydzielić według płci i wieku postaci, jeden człowiek ma zawsze ten sam.",
+   "Dwie osoby z tym samym głosem nie stoją obok siebie.",
+   "W promieniu 15 m mówi naraz najwyżej jedna osoba albo jedna para, przerwa 8–25 s. To samo zdanie najwcześniej po dwóch dniach gry.",
+   "Zaczepki Braxa: najwyżej jedna na 5 minut chodzenia. To żarty, nie bójka, walkę zaczynają tylko zadymiarze.",
+   "Rozmowa: dwie osoby stoją obok siebie i patrzą na siebie.",
+   "Trybuny: tylko krótkie okrzyki, reszta to zwykły szum hali. Bez dymków."
+  ],
+  "glosy": [
+   {
+    "id": "tm1",
+    "imie": "Tłum: chłopak",
+    "plec": "mężczyzna",
+    "wiek": 21,
+    "barwa": "jasny, luźny, szybki"
+   },
+   {
+    "id": "tm2",
+    "imie": "Tłum: facet",
+    "plec": "mężczyzna",
+    "wiek": 32,
+    "barwa": "zwyczajny, pogodny"
+   },
+   {
+    "id": "tm3",
+    "imie": "Tłum: pan z wąsem",
+    "plec": "mężczyzna",
+    "wiek": 44,
+    "barwa": "pełny, swojski, trochę głośny"
+   },
+   {
+    "id": "tm4",
+    "imie": "Tłum: basowy",
+    "plec": "mężczyzna",
+    "wiek": 52,
+    "barwa": "bardzo niski, spokojny"
+   },
+   {
+    "id": "tm5",
+    "imie": "Tłum: starszy pan",
+    "plec": "mężczyzna",
+    "wiek": 69,
+    "barwa": "starszy, ciepły, zachrypnięty"
+   },
+   {
+    "id": "tm6",
+    "imie": "Tłum: urzędnik",
+    "plec": "mężczyzna",
+    "wiek": 38,
+    "barwa": "suchy, wyraźny, lekko znudzony"
+   },
+   {
+    "id": "tk1",
+    "imie": "Tłum: dziewczyna",
+    "plec": "kobieta",
+    "wiek": 21,
+    "barwa": "jasny, żywy, roześmiany"
+   },
+   {
+    "id": "tk2",
+    "imie": "Tłum: kobieta",
+    "plec": "kobieta",
+    "wiek": 30,
+    "barwa": "zwyczajny, ciepły"
+   },
+   {
+    "id": "tk3",
+    "imie": "Tłum: energiczna",
+    "plec": "kobieta",
+    "wiek": 40,
+    "barwa": "mocny, konkretny"
+   },
+   {
+    "id": "tk4",
+    "imie": "Tłum: niska",
+    "plec": "kobieta",
+    "wiek": 47,
+    "barwa": "niski jak na kobietę, spokojny"
+   },
+   {
+    "id": "tk5",
+    "imie": "Tłum: starsza pani",
+    "plec": "kobieta",
+    "wiek": 71,
+    "barwa": "starszy, miękki, z uśmiechem"
+   },
+   {
+    "id": "tk6",
+    "imie": "Tłum: elegancka",
+    "plec": "kobieta",
+    "wiek": 36,
+    "barwa": "gładki, trochę z góry"
+   }
+  ],
+  "miejsca": [
+   {
+    "miejsce": "PLAZA",
+    "tytul": "plaża",
+    "zdania": [
+     {
+      "id": "4bdce46c",
+      "kto": "tm2",
+      "sytuacja": "lezy",
+      "opis": "plaża",
+      "pl": "Obudź mnie, jak będzie wrzesień.",
+      "en": "Wake me up when it's September.",
+      "plik_pl": "tm2_4bdce46c.wav",
+      "plik_en": "tm2_4bdce46c_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "4bdce46c",
+      "kto": "tk2",
+      "sytuacja": "lezy",
+      "opis": "plaża",
+      "pl": "Obudź mnie, jak będzie wrzesień.",
+      "en": "Wake me up when it's September.",
+      "plik_pl": "tk2_4bdce46c.wav",
+      "plik_en": "tk2_4bdce46c_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "de995eaa",
+      "kto": "tm3",
+      "sytuacja": "lezy",
+      "opis": "plaża",
+      "pl": "Jeszcze pięć minut na brzuchu i się obracam.",
+      "en": "Five more minutes on my stomach and I'm turning over.",
+      "plik_pl": "tm3_de995eaa.wav",
+      "plik_en": "tm3_de995eaa_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "de995eaa",
+      "kto": "tk3",
+      "sytuacja": "lezy",
+      "opis": "plaża",
+      "pl": "Jeszcze pięć minut na brzuchu i się obracam.",
+      "en": "Five more minutes on my stomach and I'm turning over.",
+      "plik_pl": "tk3_de995eaa.wav",
+      "plik_en": "tk3_de995eaa_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "c02b3388",
+      "kto": "tm4",
+      "sytuacja": "lezy",
+      "opis": "plaża",
+      "pl": "Wciągam brzuch od rana. Boli mnie wszystko.",
+      "en": "I've been sucking in my belly since morning. Everything hurts.",
+      "plik_pl": "tm4_c02b3388.wav",
+      "plik_en": "tm4_c02b3388_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "f312c63f",
+      "kto": "tk4",
+      "sytuacja": "lezy",
+      "opis": "plaża",
+      "pl": "Zdjęcie robimy, zanim się spieczemy, nie po.",
+      "en": "We take the photo before we burn, not after.",
+      "plik_pl": "tk4_f312c63f.wav",
+      "plik_en": "tk4_f312c63f_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "dd405b92",
+      "kto": "tm6",
+      "sytuacja": "krem",
+      "opis": "plaża",
+      "pl": "Kto ma krem? Czuję, jak skwierczę!",
+      "en": "Who's got sunscreen? I can feel myself sizzling!",
+      "plik_pl": "tm6_dd405b92.wav",
+      "plik_en": "tm6_dd405b92_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "dd405b92",
+      "kto": "tk6",
+      "sytuacja": "krem",
+      "opis": "plaża",
+      "pl": "Kto ma krem? Czuję, jak skwierczę!",
+      "en": "Who's got sunscreen? I can feel myself sizzling!",
+      "plik_pl": "tk6_dd405b92.wav",
+      "plik_en": "tk6_dd405b92_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "e2092700",
+      "kto": "tk5",
+      "sytuacja": "krem",
+      "opis": "plaża",
+      "pl": "Plecy mi posmaruj. Tylko bez rysowania uśmiechów.",
+      "en": "Do my back. And no drawing smiley faces.",
+      "plik_pl": "tk5_e2092700.wav",
+      "plik_en": "tk5_e2092700_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "7ba34c8b",
+      "kto": "tm5",
+      "sytuacja": "piasek",
+      "opis": "plaża",
+      "pl": "Piasek w kanapce. Piasek w bucie. Piasek w telefonie.",
+      "en": "Sand in my sandwich. Sand in my shoe. Sand in my phone.",
+      "plik_pl": "tm5_7ba34c8b.wav",
+      "plik_en": "tm5_7ba34c8b_en.wav",
+      "emocja": "wzburzenie",
+      "tempo": 1.08
+     },
+     {
+      "id": "7ba34c8b",
+      "kto": "tk1",
+      "sytuacja": "piasek",
+      "opis": "plaża",
+      "pl": "Piasek w kanapce. Piasek w bucie. Piasek w telefonie.",
+      "en": "Sand in my sandwich. Sand in my shoe. Sand in my phone.",
+      "plik_pl": "tk1_7ba34c8b.wav",
+      "plik_en": "tk1_7ba34c8b_en.wav",
+      "emocja": "wzburzenie",
+      "tempo": 1.08
+     },
+     {
+      "id": "7d7ec465",
+      "kto": "tm1",
+      "sytuacja": "recznik",
+      "opis": "plaża",
+      "pl": "Przepraszam, to mój ręcznik. Ten z flamingiem.",
+      "en": "Excuse me, that's my towel. The one with the flamingo.",
+      "plik_pl": "tm1_7d7ec465.wav",
+      "plik_en": "tm1_7d7ec465_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "7d7ec465",
+      "kto": "tk2",
+      "sytuacja": "recznik",
+      "opis": "plaża",
+      "pl": "Przepraszam, to mój ręcznik. Ten z flamingiem.",
+      "en": "Excuse me, that's my towel. The one with the flamingo.",
+      "plik_pl": "tk2_7d7ec465.wav",
+      "plik_en": "tk2_7d7ec465_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "ce6770d1",
+      "kto": "tm2",
+      "sytuacja": "mewa",
+      "opis": "plaża",
+      "pl": "Mewa zabrała mi frytki! Całe!",
+      "en": "A seagull took my fries! All of them!",
+      "plik_pl": "tm2_ce6770d1.wav",
+      "plik_en": "tm2_ce6770d1_en.wav",
+      "emocja": "odruch",
+      "tempo": 1.14
+     },
+     {
+      "id": "ea59dd83",
+      "kto": "tk3",
+      "sytuacja": "parawan",
+      "opis": "plaża",
+      "pl": "Ten parawan ma już własny kod pocztowy.",
+      "en": "That windbreak has its own zip code by now.",
+      "plik_pl": "tk3_ea59dd83.wav",
+      "plik_en": "tk3_ea59dd83_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "9a75d3ac",
+      "kto": "tm3",
+      "sytuacja": "slonce",
+      "opis": "plaża",
+      "pl": "I po co komu biuro?",
+      "en": "Who needs an office anyway?",
+      "plik_pl": "tm3_9a75d3ac.wav",
+      "plik_en": "tm3_9a75d3ac_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "9a75d3ac",
+      "kto": "tk4",
+      "sytuacja": "slonce",
+      "opis": "plaża",
+      "pl": "I po co komu biuro?",
+      "en": "Who needs an office anyway?",
+      "plik_pl": "tk4_9a75d3ac.wav",
+      "plik_en": "tk4_9a75d3ac_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "ae5d2874",
+      "kto": "tm4",
+      "sytuacja": "wieczor",
+      "opis": "plaża",
+      "pl": "Zostańmy do zachodu. Za to nikt nie liczy.",
+      "en": "Let's stay till sunset. Nobody charges for that.",
+      "plik_pl": "tm4_ae5d2874.wav",
+      "plik_en": "tm4_ae5d2874_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "ae5d2874",
+      "kto": "tk6",
+      "sytuacja": "wieczor",
+      "opis": "plaża",
+      "pl": "Zostańmy do zachodu. Za to nikt nie liczy.",
+      "en": "Let's stay till sunset. Nobody charges for that.",
+      "plik_pl": "tk6_ae5d2874.wav",
+      "plik_en": "tk6_ae5d2874_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "55605fb9",
+      "kto": "tm6",
+      "sytuacja": "deszcz",
+      "opis": "plaża",
+      "pl": "Pada! Zwijaj koc! Nie, najpierw jedzenie!",
+      "en": "It's raining! Grab the blanket! No, the food first!",
+      "plik_pl": "tm6_55605fb9.wav",
+      "plik_en": "tm6_55605fb9_en.wav",
+      "emocja": "pospiech",
+      "tempo": 1.24
+     },
+     {
+      "id": "55605fb9",
+      "kto": "tk5",
+      "sytuacja": "deszcz",
+      "opis": "plaża",
+      "pl": "Pada! Zwijaj koc! Nie, najpierw jedzenie!",
+      "en": "It's raining! Grab the blanket! No, the food first!",
+      "plik_pl": "tk5_55605fb9.wav",
+      "plik_en": "tk5_55605fb9_en.wav",
+      "emocja": "pospiech",
+      "tempo": 1.24
+     },
+     {
+      "id": "58e8e278",
+      "kto": "tm5",
+      "sytuacja": "brax",
+      "opis": "plaża",
+      "pl": "Ty, to Brax! On też się opala?",
+      "en": "Hey, it's Brax! He sunbathes too?",
+      "plik_pl": "tm5_58e8e278.wav",
+      "plik_en": "tm5_58e8e278_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "58e8e278",
+      "kto": "tk1",
+      "sytuacja": "brax",
+      "opis": "plaża",
+      "pl": "Ty, to Brax! On też się opala?",
+      "en": "Hey, it's Brax! He sunbathes too?",
+      "plik_pl": "tk1_58e8e278.wav",
+      "plik_en": "tk1_58e8e278_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     }
+    ],
+    "rozmowy": [
+     {
+      "temat": "kto idzie do wody",
+      "zdania": [
+       {
+        "id": "ffc9de47",
+        "kto": "tk2",
+        "sytuacja": "rozmowa",
+        "opis": "plaża: kto idzie do wody",
+        "pl": "Idziesz do wody?",
+        "en": "Coming in the water?",
+        "plik_pl": "tk2_ffc9de47.wav",
+        "plik_en": "tk2_ffc9de47_en.wav",
+        "emocja": "zywo",
+        "tempo": 1.1
+       },
+       {
+        "id": "93d1e611",
+        "kto": "tm1",
+        "sytuacja": "rozmowa",
+        "opis": "plaża: kto idzie do wody",
+        "pl": "Czekam, aż się nagrzeje.",
+        "en": "I'm waiting for it to warm up.",
+        "plik_pl": "tm1_93d1e611.wav",
+        "plik_en": "tm1_93d1e611_en.wav",
+        "emocja": "spokojnie",
+        "tempo": 1.0
+       },
+       {
+        "id": "5db98246",
+        "kto": "tk2",
+        "sytuacja": "rozmowa",
+        "opis": "plaża: kto idzie do wody",
+        "pl": "Morze?",
+        "en": "The sea?",
+        "plik_pl": "tk2_5db98246.wav",
+        "plik_en": "tk2_5db98246_en.wav",
+        "emocja": "zart",
+        "tempo": 1.0
+       },
+       {
+        "id": "b851a4bc",
+        "kto": "tm1",
+        "sytuacja": "rozmowa",
+        "opis": "plaża: kto idzie do wody",
+        "pl": "Ja.",
+        "en": "Me.",
+        "plik_pl": "tm1_b851a4bc.wav",
+        "plik_en": "tm1_b851a4bc_en.wav",
+        "emocja": "spokojnie",
+        "tempo": 1.0
+       }
+      ]
+     },
+     {
+      "temat": "zgubiony klapek",
+      "zdania": [
+       {
+        "id": "ec3f0257",
+        "kto": "tm2",
+        "sytuacja": "rozmowa",
+        "opis": "plaża: zgubiony klapek",
+        "pl": "Gdzie jest mój drugi klapek?",
+        "en": "Where's my other flip-flop?",
+        "plik_pl": "tm2_ec3f0257.wav",
+        "plik_en": "tm2_ec3f0257_en.wav",
+        "emocja": "wzburzenie",
+        "tempo": 1.08
+       },
+       {
+        "id": "0939fc5c",
+        "kto": "tk3",
+        "sytuacja": "rozmowa",
+        "opis": "plaża: zgubiony klapek",
+        "pl": "Popłynął.",
+        "en": "It sailed away.",
+        "plik_pl": "tk3_0939fc5c.wav",
+        "plik_en": "tk3_0939fc5c_en.wav",
+        "emocja": "spokojnie",
+        "tempo": 1.0
+       },
+       {
+        "id": "8094f2c6",
+        "kto": "tm2",
+        "sytuacja": "rozmowa",
+        "opis": "plaża: zgubiony klapek",
+        "pl": "Sam?",
+        "en": "By itself?",
+        "plik_pl": "tm2_8094f2c6.wav",
+        "plik_en": "tm2_8094f2c6_en.wav",
+        "emocja": "wahanie",
+        "tempo": 0.9
+       },
+       {
+        "id": "9bbde751",
+        "kto": "tk3",
+        "sytuacja": "rozmowa",
+        "opis": "plaża: zgubiony klapek",
+        "pl": "Nie, z twoją czapką.",
+        "en": "No, with your hat.",
+        "plik_pl": "tk3_9bbde751.wav",
+        "plik_en": "tk3_9bbde751_en.wav",
+        "emocja": "zart",
+        "tempo": 1.0
+       }
+      ]
+     },
+     {
+      "temat": "leżak",
+      "zdania": [
+       {
+        "id": "084ff176",
+        "kto": "tm3",
+        "sytuacja": "rozmowa",
+        "opis": "plaża: leżak",
+        "pl": "Ten leżak wolny?",
+        "en": "Is this lounger free?",
+        "plik_pl": "tm3_084ff176.wav",
+        "plik_en": "tm3_084ff176_en.wav",
+        "emocja": "zywo",
+        "tempo": 1.1
+       },
+       {
+        "id": "a6b6566d",
+        "kto": "tk4",
+        "sytuacja": "rozmowa",
+        "opis": "plaża: leżak",
+        "pl": "Leżak tak. Cień nie.",
+        "en": "The lounger is. The shade isn't.",
+        "plik_pl": "tk4_a6b6566d.wav",
+        "plik_en": "tk4_a6b6566d_en.wav",
+        "emocja": "spokojnie",
+        "tempo": 1.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "miejsce": "MORZE",
+    "tytul": "w wodzie",
+    "zdania": [
+     {
+      "id": "8f96048c",
+      "kto": "tm4",
+      "sytuacja": "wchodzi",
+      "opis": "w wodzie",
+      "pl": "Zimna! Zimna, zimna, zimna!",
+      "en": "Cold! Cold, cold, cold!",
+      "plik_pl": "tm4_8f96048c.wav",
+      "plik_en": "tm4_8f96048c_en.wav",
+      "emocja": "odruch",
+      "tempo": 1.14
+     },
+     {
+      "id": "8f96048c",
+      "kto": "tk6",
+      "sytuacja": "wchodzi",
+      "opis": "w wodzie",
+      "pl": "Zimna! Zimna, zimna, zimna!",
+      "en": "Cold! Cold, cold, cold!",
+      "plik_pl": "tk6_8f96048c.wav",
+      "plik_en": "tk6_8f96048c_en.wav",
+      "emocja": "odruch",
+      "tempo": 1.14
+     },
+     {
+      "id": "f35050c3",
+      "kto": "tm6",
+      "sytuacja": "plywa",
+      "opis": "w wodzie",
+      "pl": "Chodź, jest cudownie, tylko nie czuję nóg!",
+      "en": "Come in, it's wonderful, I just can't feel my legs!",
+      "plik_pl": "tm6_f35050c3.wav",
+      "plik_en": "tm6_f35050c3_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "f35050c3",
+      "kto": "tk5",
+      "sytuacja": "plywa",
+      "opis": "w wodzie",
+      "pl": "Chodź, jest cudownie, tylko nie czuję nóg!",
+      "en": "Come in, it's wonderful, I just can't feel my legs!",
+      "plik_pl": "tk5_f35050c3.wav",
+      "plik_en": "tk5_f35050c3_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "5a32bb3c",
+      "kto": "tm5",
+      "sytuacja": "fala",
+      "opis": "w wodzie",
+      "pl": "Fala idzie! Duża! Teraz!",
+      "en": "A wave's coming! A big one! Now!",
+      "plik_pl": "tm5_5a32bb3c.wav",
+      "plik_en": "tm5_5a32bb3c_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "816cc857",
+      "kto": "tk1",
+      "sytuacja": "cos_w_wodzie",
+      "opis": "w wodzie",
+      "pl": "Coś mi dotknęło nogi. Powiedz, że to ty.",
+      "en": "Something touched my leg. Tell me it was you.",
+      "plik_pl": "tk1_816cc857.wav",
+      "plik_en": "tk1_816cc857_en.wav",
+      "emocja": "strach",
+      "tempo": 1.16
+     },
+     {
+      "id": "a41bbd9a",
+      "kto": "tm1",
+      "sytuacja": "wychodzi",
+      "opis": "w wodzie",
+      "pl": "Trzęsę się, ale było warto.",
+      "en": "I'm shivering, but it was worth it.",
+      "plik_pl": "tm1_a41bbd9a.wav",
+      "plik_en": "tm1_a41bbd9a_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "a41bbd9a",
+      "kto": "tk2",
+      "sytuacja": "wychodzi",
+      "opis": "w wodzie",
+      "pl": "Trzęsę się, ale było warto.",
+      "en": "I'm shivering, but it was worth it.",
+      "plik_pl": "tk2_a41bbd9a.wav",
+      "plik_en": "tk2_a41bbd9a_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "SIATKA",
+    "tytul": "siatkówka na plaży",
+    "zdania": [
+     {
+      "id": "c6e5edca",
+      "kto": "tm2",
+      "sytuacja": "gra",
+      "opis": "siatkówka na plaży",
+      "pl": "Moja! Moja! Dobra, twoja!",
+      "en": "Mine! Mine! Okay, yours!",
+      "plik_pl": "tm2_c6e5edca.wav",
+      "plik_en": "tm2_c6e5edca_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "c6e5edca",
+      "kto": "tk3",
+      "sytuacja": "gra",
+      "opis": "siatkówka na plaży",
+      "pl": "Moja! Moja! Dobra, twoja!",
+      "en": "Mine! Mine! Okay, yours!",
+      "plik_pl": "tk3_c6e5edca.wav",
+      "plik_en": "tk3_c6e5edca_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "56b2b17f",
+      "kto": "tm3",
+      "sytuacja": "gra",
+      "opis": "siatkówka na plaży",
+      "pl": "Aut! Było pół metra!",
+      "en": "Out! By half a meter!",
+      "plik_pl": "tm3_56b2b17f.wav",
+      "plik_en": "tm3_56b2b17f_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "618a65b2",
+      "kto": "tk4",
+      "sytuacja": "gra",
+      "opis": "siatkówka na plaży",
+      "pl": "Linia! Piasek się ruszył, widziałam!",
+      "en": "On the line! The sand moved, I saw it!",
+      "plik_pl": "tk4_618a65b2.wav",
+      "plik_en": "tk4_618a65b2_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "6adb4d17",
+      "kto": "tm4",
+      "sytuacja": "wygrana",
+      "opis": "siatkówka na plaży",
+      "pl": "Kto przegrał, ten kupuje lody!",
+      "en": "Losers buy the ice cream!",
+      "plik_pl": "tm4_6adb4d17.wav",
+      "plik_en": "tm4_6adb4d17_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "6adb4d17",
+      "kto": "tk6",
+      "sytuacja": "wygrana",
+      "opis": "siatkówka na plaży",
+      "pl": "Kto przegrał, ten kupuje lody!",
+      "en": "Losers buy the ice cream!",
+      "plik_pl": "tk6_6adb4d17.wav",
+      "plik_en": "tk6_6adb4d17_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "8e241ca1",
+      "kto": "tm6",
+      "sytuacja": "przegrana",
+      "opis": "siatkówka na plaży",
+      "pl": "Słońce mi świeciło. I przeciwnik grał.",
+      "en": "The sun was in my eyes. And the other team was playing.",
+      "plik_pl": "tm6_8e241ca1.wav",
+      "plik_en": "tm6_8e241ca1_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "8e241ca1",
+      "kto": "tk5",
+      "sytuacja": "przegrana",
+      "opis": "siatkówka na plaży",
+      "pl": "Słońce mi świeciło. I przeciwnik grał.",
+      "en": "The sun was in my eyes. And the other team was playing.",
+      "plik_pl": "tk5_8e241ca1.wav",
+      "plik_en": "tk5_8e241ca1_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "DJ_PLAZA",
+    "tytul": "scena na plaży",
+    "zdania": [
+     {
+      "id": "6d1f51c0",
+      "kto": "tm5",
+      "sytuacja": "tanczy",
+      "opis": "scena na plaży",
+      "pl": "To jest mój kawałek!",
+      "en": "This is my song!",
+      "plik_pl": "tm5_6d1f51c0.wav",
+      "plik_en": "tm5_6d1f51c0_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "6d1f51c0",
+      "kto": "tk1",
+      "sytuacja": "tanczy",
+      "opis": "scena na plaży",
+      "pl": "To jest mój kawałek!",
+      "en": "This is my song!",
+      "plik_pl": "tk1_6d1f51c0.wav",
+      "plik_en": "tk1_6d1f51c0_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "44bcd79b",
+      "kto": "tk2",
+      "sytuacja": "tanczy",
+      "opis": "scena na plaży",
+      "pl": "Chodź, nikt nas tu nie zna!",
+      "en": "Come on, nobody knows us here!",
+      "plik_pl": "tk2_44bcd79b.wav",
+      "plik_en": "tk2_44bcd79b_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "9dd4968f",
+      "kto": "tm1",
+      "sytuacja": "tanczy",
+      "opis": "scena na plaży",
+      "pl": "Tańczę. Tak to się u mnie nazywa.",
+      "en": "I'm dancing. That's what I call it.",
+      "plik_pl": "tm1_9dd4968f.wav",
+      "plik_en": "tm1_9dd4968f_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "028af48d",
+      "kto": "tm2",
+      "sytuacja": "przerwa",
+      "opis": "scena na plaży",
+      "pl": "Wody. Dużo. Potem tańczę dalej.",
+      "en": "Water. Lots. Then I'll dance some more.",
+      "plik_pl": "tm2_028af48d.wav",
+      "plik_en": "tm2_028af48d_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "028af48d",
+      "kto": "tk3",
+      "sytuacja": "przerwa",
+      "opis": "scena na plaży",
+      "pl": "Wody. Dużo. Potem tańczę dalej.",
+      "en": "Water. Lots. Then I'll dance some more.",
+      "plik_pl": "tk3_028af48d.wav",
+      "plik_en": "tk3_028af48d_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "PROMENADA",
+    "tytul": "promenada",
+    "zdania": [
+     {
+      "id": "a503609e",
+      "kto": "tm3",
+      "sytuacja": "spacer",
+      "opis": "promenada",
+      "pl": "Pachnie goframi. Trzymaj mnie za rękę.",
+      "en": "It smells of waffles. Hold my hand.",
+      "plik_pl": "tm3_a503609e.wav",
+      "plik_en": "tm3_a503609e_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "a503609e",
+      "kto": "tk4",
+      "sytuacja": "spacer",
+      "opis": "promenada",
+      "pl": "Pachnie goframi. Trzymaj mnie za rękę.",
+      "en": "It smells of waffles. Hold my hand.",
+      "plik_pl": "tk4_a503609e.wav",
+      "plik_en": "tk4_a503609e_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "9e079138",
+      "kto": "tm4",
+      "sytuacja": "spacer",
+      "opis": "promenada",
+      "pl": "Do latarni i z powrotem. Codziennie mówię, że dalej.",
+      "en": "To the lighthouse and back. Every day I say I'll go further.",
+      "plik_pl": "tm4_9e079138.wav",
+      "plik_en": "tm4_9e079138_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "9e079138",
+      "kto": "tk6",
+      "sytuacja": "spacer",
+      "opis": "promenada",
+      "pl": "Do latarni i z powrotem. Codziennie mówię, że dalej.",
+      "en": "To the lighthouse and back. Every day I say I'll go further.",
+      "plik_pl": "tk6_9e079138.wav",
+      "plik_en": "tk6_9e079138_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "f62a2a0c",
+      "kto": "tm5",
+      "sytuacja": "spacer",
+      "opis": "promenada",
+      "pl": "Kiedyś tu były tylko mewy i my.",
+      "en": "There used to be only seagulls and us here.",
+      "plik_pl": "tm5_f62a2a0c.wav",
+      "plik_en": "tm5_f62a2a0c_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "cfc284cb",
+      "kto": "tk5",
+      "sytuacja": "spacer",
+      "opis": "promenada",
+      "pl": "Popatrz, jaki piesek! Dzień dobry, piesku!",
+      "en": "Look at that doggy! Hello, doggy!",
+      "plik_pl": "tk5_cfc284cb.wav",
+      "plik_en": "tk5_cfc284cb_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "00849795",
+      "kto": "tm6",
+      "sytuacja": "biega",
+      "opis": "promenada",
+      "pl": "Jeszcze... do tamtej... ławki.",
+      "en": "Just... to that... bench.",
+      "plik_pl": "tm6_00849795.wav",
+      "plik_en": "tm6_00849795_en.wav",
+      "emocja": "zdyszany_spokoj",
+      "tempo": 0.95
+     },
+     {
+      "id": "00849795",
+      "kto": "tk1",
+      "sytuacja": "biega",
+      "opis": "promenada",
+      "pl": "Jeszcze... do tamtej... ławki.",
+      "en": "Just... to that... bench.",
+      "plik_pl": "tk1_00849795.wav",
+      "plik_en": "tk1_00849795_en.wav",
+      "emocja": "zdyszany_spokoj",
+      "tempo": 0.95
+     },
+     {
+      "id": "76efc548",
+      "kto": "tm5",
+      "sytuacja": "zdjecie",
+      "opis": "promenada",
+      "pl": "Zrób mi z morzem! Nie, z tamtym morzem!",
+      "en": "Take one with the sea! No, with that sea!",
+      "plik_pl": "tm5_76efc548.wav",
+      "plik_en": "tm5_76efc548_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "76efc548",
+      "kto": "tk2",
+      "sytuacja": "zdjecie",
+      "opis": "promenada",
+      "pl": "Zrób mi z morzem! Nie, z tamtym morzem!",
+      "en": "Take one with the sea! No, with that sea!",
+      "plik_pl": "tk2_76efc548.wav",
+      "plik_en": "tk2_76efc548_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "fa18eede",
+      "kto": "tm1",
+      "sytuacja": "rower",
+      "opis": "promenada",
+      "pl": "Uwaga, jadę!",
+      "en": "Watch out, coming through!",
+      "plik_pl": "tm1_fa18eede.wav",
+      "plik_en": "tm1_fa18eede_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "fa18eede",
+      "kto": "tk3",
+      "sytuacja": "rower",
+      "opis": "promenada",
+      "pl": "Uwaga, jadę!",
+      "en": "Watch out, coming through!",
+      "plik_pl": "tk3_fa18eede.wav",
+      "plik_en": "tk3_fa18eede_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     }
+    ],
+    "rozmowy": [
+     {
+      "temat": "zdjęcie",
+      "zdania": [
+       {
+        "id": "f40c94dc",
+        "kto": "tk4",
+        "sytuacja": "rozmowa",
+        "opis": "promenada: zdjęcie",
+        "pl": "I jak wyszłam?",
+        "en": "So how do I look?",
+        "plik_pl": "tk4_f40c94dc.wav",
+        "plik_en": "tk4_f40c94dc_en.wav",
+        "emocja": "zywo",
+        "tempo": 1.1
+       },
+       {
+        "id": "c5005fbd",
+        "kto": "tm2",
+        "sytuacja": "rozmowa",
+        "opis": "promenada: zdjęcie",
+        "pl": "Ładnie... Kciuk też wyszedł.",
+        "en": "Nice... My thumb came out too.",
+        "plik_pl": "tm2_c5005fbd.wav",
+        "plik_en": "tm2_c5005fbd_en.wav",
+        "emocja": "wahanie",
+        "tempo": 0.9
+       },
+       {
+        "id": "af835a61",
+        "kto": "tk4",
+        "sytuacja": "rozmowa",
+        "opis": "promenada: zdjęcie",
+        "pl": "Na całe morze?",
+        "en": "Across the whole sea?",
+        "plik_pl": "tk4_af835a61.wav",
+        "plik_en": "tk4_af835a61_en.wav",
+        "emocja": "zart",
+        "tempo": 1.0
+       }
+      ]
+     },
+     {
+      "temat": "latarnia",
+      "zdania": [
+       {
+        "id": "6dbf8edb",
+        "kto": "tk6",
+        "sytuacja": "rozmowa",
+        "opis": "promenada: latarnia",
+        "pl": "Ile to schodów na górę?",
+        "en": "How many steps to the top?",
+        "plik_pl": "tk6_6dbf8edb.wav",
+        "plik_en": "tk6_6dbf8edb_en.wav",
+        "emocja": "cieplo",
+        "tempo": 1.0
+       },
+       {
+        "id": "d622d2a3",
+        "kto": "tm3",
+        "sytuacja": "rozmowa",
+        "opis": "promenada: latarnia",
+        "pl": "Doszedłem do osiemdziesięciu i usiadłem.",
+        "en": "I got to eighty and sat down.",
+        "plik_pl": "tm3_d622d2a3.wav",
+        "plik_en": "tm3_d622d2a3_en.wav",
+        "emocja": "zdyszany_spokoj",
+        "tempo": 0.95
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "miejsce": "PARK",
+    "tytul": "park",
+    "zdania": [
+     {
+      "id": "c7fdbaa9",
+      "kto": "tm4",
+      "sytuacja": "lawka",
+      "opis": "park",
+      "pl": "Najlepsza ławka w mieście. Nikomu nie mów.",
+      "en": "The best bench in the city. Don't tell anyone.",
+      "plik_pl": "tm4_c7fdbaa9.wav",
+      "plik_en": "tm4_c7fdbaa9_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "c7fdbaa9",
+      "kto": "tk5",
+      "sytuacja": "lawka",
+      "opis": "park",
+      "pl": "Najlepsza ławka w mieście. Nikomu nie mów.",
+      "en": "The best bench in the city. Don't tell anyone.",
+      "plik_pl": "tk5_c7fdbaa9.wav",
+      "plik_en": "tk5_c7fdbaa9_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "b37fa2ec",
+      "kto": "tm6",
+      "sytuacja": "lawka",
+      "opis": "park",
+      "pl": "Posłuchaj. Nic nie słychać. Pięknie.",
+      "en": "Listen. You can't hear a thing. Beautiful.",
+      "plik_pl": "tm6_b37fa2ec.wav",
+      "plik_en": "tm6_b37fa2ec_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "b37fa2ec",
+      "kto": "tk1",
+      "sytuacja": "lawka",
+      "opis": "park",
+      "pl": "Posłuchaj. Nic nie słychać. Pięknie.",
+      "en": "Listen. You can't hear a thing. Beautiful.",
+      "plik_pl": "tk1_b37fa2ec.wav",
+      "plik_en": "tk1_b37fa2ec_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "31dc1143",
+      "kto": "tk5",
+      "sytuacja": "spacer",
+      "opis": "park",
+      "pl": "Lekarz kazał dziesięć tysięcy kroków. Mam siedemset.",
+      "en": "The doctor said ten thousand steps. I'm at seven hundred.",
+      "plik_pl": "tk5_31dc1143.wav",
+      "plik_en": "tk5_31dc1143_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "509761cc",
+      "kto": "tm5",
+      "sytuacja": "trening",
+      "opis": "park",
+      "pl": "Pompka to też spacer. Tylko w dół.",
+      "en": "A push-up is a walk too. Just downwards.",
+      "plik_pl": "tm5_509761cc.wav",
+      "plik_en": "tm5_509761cc_en.wav",
+      "emocja": "zdyszany_spokoj",
+      "tempo": 0.95
+     },
+     {
+      "id": "9dbd4088",
+      "kto": "tm1",
+      "sytuacja": "kaczki",
+      "opis": "park",
+      "pl": "Kaczki mnie poznają! Widzisz?",
+      "en": "The ducks recognize me! See?",
+      "plik_pl": "tm1_9dbd4088.wav",
+      "plik_en": "tm1_9dbd4088_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "9dbd4088",
+      "kto": "tk2",
+      "sytuacja": "kaczki",
+      "opis": "park",
+      "pl": "Kaczki mnie poznają! Widzisz?",
+      "en": "The ducks recognize me! See?",
+      "plik_pl": "tk2_9dbd4088.wav",
+      "plik_en": "tk2_9dbd4088_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "0655719d",
+      "kto": "tm2",
+      "sytuacja": "piknik",
+      "opis": "park",
+      "pl": "Kto wziął koc, a zapomniał jedzenia?",
+      "en": "Who brought the blanket and forgot the food?",
+      "plik_pl": "tm2_0655719d.wav",
+      "plik_en": "tm2_0655719d_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "0655719d",
+      "kto": "tk3",
+      "sytuacja": "piknik",
+      "opis": "park",
+      "pl": "Kto wziął koc, a zapomniał jedzenia?",
+      "en": "Who brought the blanket and forgot the food?",
+      "plik_pl": "tk3_0655719d.wav",
+      "plik_en": "tk3_0655719d_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": [
+     {
+      "temat": "jesień życia",
+      "zdania": [
+       {
+        "id": "77f04ffd",
+        "kto": "tm5",
+        "sytuacja": "rozmowa",
+        "opis": "park: jesień życia",
+        "pl": "Czterdzieści lat chodzimy tą alejką.",
+        "en": "We've been walking this path for forty years.",
+        "plik_pl": "tm5_77f04ffd.wav",
+        "plik_en": "tm5_77f04ffd_en.wav",
+        "emocja": "spokojnie",
+        "tempo": 1.0
+       },
+       {
+        "id": "f1ed56b1",
+        "kto": "tk5",
+        "sytuacja": "rozmowa",
+        "opis": "park: jesień życia",
+        "pl": "I dalej idziesz po złej stronie.",
+        "en": "And you still walk on the wrong side.",
+        "plik_pl": "tk5_f1ed56b1.wav",
+        "plik_en": "tk5_f1ed56b1_en.wav",
+        "emocja": "cieplo",
+        "tempo": 1.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "miejsce": "RYNEK",
+    "tytul": "rynek i ulica",
+    "zdania": [
+     {
+      "id": "08a0bb00",
+      "kto": "tm3",
+      "sytuacja": "idzie",
+      "opis": "rynek i ulica",
+      "pl": "Spóźnię się. Już się spóźniam!",
+      "en": "I'll be late. I'm late already!",
+      "plik_pl": "tm3_08a0bb00.wav",
+      "plik_en": "tm3_08a0bb00_en.wav",
+      "emocja": "w_marszu",
+      "tempo": 1.08
+     },
+     {
+      "id": "08a0bb00",
+      "kto": "tk4",
+      "sytuacja": "idzie",
+      "opis": "rynek i ulica",
+      "pl": "Spóźnię się. Już się spóźniam!",
+      "en": "I'll be late. I'm late already!",
+      "plik_pl": "tk4_08a0bb00.wav",
+      "plik_en": "tk4_08a0bb00_en.wav",
+      "emocja": "w_marszu",
+      "tempo": 1.08
+     },
+     {
+      "id": "fa3f7433",
+      "kto": "tm4",
+      "sytuacja": "telefon",
+      "opis": "rynek i ulica",
+      "pl": "Jestem za pięć minut! No, za dziesięć!",
+      "en": "I'll be there in five! Okay, ten!",
+      "plik_pl": "tm4_fa3f7433.wav",
+      "plik_en": "tm4_fa3f7433_en.wav",
+      "emocja": "w_marszu",
+      "tempo": 1.08
+     },
+     {
+      "id": "fa3f7433",
+      "kto": "tk6",
+      "sytuacja": "telefon",
+      "opis": "rynek i ulica",
+      "pl": "Jestem za pięć minut! No, za dziesięć!",
+      "en": "I'll be there in five! Okay, ten!",
+      "plik_pl": "tk6_fa3f7433.wav",
+      "plik_en": "tk6_fa3f7433_en.wav",
+      "emocja": "w_marszu",
+      "tempo": 1.08
+     },
+     {
+      "id": "4dd813f9",
+      "kto": "tm6",
+      "sytuacja": "telefon",
+      "opis": "rynek i ulica",
+      "pl": "Nie krzyczę, tak brzmię!",
+      "en": "I'm not yelling, this is how I sound!",
+      "plik_pl": "tm6_4dd813f9.wav",
+      "plik_en": "tm6_4dd813f9_en.wav",
+      "emocja": "w_marszu",
+      "tempo": 1.08
+     },
+     {
+      "id": "a0e9b512",
+      "kto": "tk1",
+      "sytuacja": "telefon",
+      "opis": "rynek i ulica",
+      "pl": "Mamo, jadłam. Tak, ciepłe. Mamo, kebab jest ciepły.",
+      "en": "Mom, I've eaten. Yes, something warm. Mom, kebab is warm.",
+      "plik_pl": "tk1_a0e9b512.wav",
+      "plik_en": "tk1_a0e9b512_en.wav",
+      "emocja": "w_marszu",
+      "tempo": 1.08
+     },
+     {
+      "id": "f8b21559",
+      "kto": "tk5",
+      "sytuacja": "zakupy",
+      "opis": "rynek i ulica",
+      "pl": "Po chleb wyszłam pół dnia temu i dalej nie mam chleba.",
+      "en": "I went out for bread half a day ago and still have no bread.",
+      "plik_pl": "tk5_f8b21559.wav",
+      "plik_en": "tk5_f8b21559_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "e926aafe",
+      "kto": "tm5",
+      "sytuacja": "droga",
+      "opis": "rynek i ulica",
+      "pl": "Przepraszam, jak dojść do areny?",
+      "en": "Excuse me, how do I get to the arena?",
+      "plik_pl": "tm5_e926aafe.wav",
+      "plik_en": "tm5_e926aafe_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "e926aafe",
+      "kto": "tk1",
+      "sytuacja": "droga",
+      "opis": "rynek i ulica",
+      "pl": "Przepraszam, jak dojść do areny?",
+      "en": "Excuse me, how do I get to the arena?",
+      "plik_pl": "tk1_e926aafe.wav",
+      "plik_en": "tk1_e926aafe_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "08856383",
+      "kto": "tm1",
+      "sytuacja": "droga",
+      "opis": "rynek i ulica",
+      "pl": "Prosto, w lewo i za tłumem.",
+      "en": "Straight on, left, and follow the crowd.",
+      "plik_pl": "tm1_08856383.wav",
+      "plik_en": "tm1_08856383_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "08856383",
+      "kto": "tk2",
+      "sytuacja": "droga",
+      "opis": "rynek i ulica",
+      "pl": "Prosto, w lewo i za tłumem.",
+      "en": "Straight on, left, and follow the crowd.",
+      "plik_pl": "tk2_08856383.wav",
+      "plik_en": "tk2_08856383_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "d4e61ac0",
+      "kto": "tm2",
+      "sytuacja": "swiatla",
+      "opis": "rynek i ulica",
+      "pl": "Zielone! No idź, człowieku, zielone!",
+      "en": "Green! Walk, man, it's green!",
+      "plik_pl": "tm2_d4e61ac0.wav",
+      "plik_en": "tm2_d4e61ac0_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "81d62745",
+      "kto": "tm3",
+      "sytuacja": "plotka",
+      "opis": "rynek i ulica",
+      "pl": "Nie patrz teraz. Mówię, nie patrz!",
+      "en": "Don't look now. I said don't look!",
+      "plik_pl": "tm3_81d62745.wav",
+      "plik_en": "tm3_81d62745_en.wav",
+      "emocja": "noc",
+      "tempo": 0.93
+     },
+     {
+      "id": "81d62745",
+      "kto": "tk3",
+      "sytuacja": "plotka",
+      "opis": "rynek i ulica",
+      "pl": "Nie patrz teraz. Mówię, nie patrz!",
+      "en": "Don't look now. I said don't look!",
+      "plik_pl": "tk3_81d62745.wav",
+      "plik_en": "tk3_81d62745_en.wav",
+      "emocja": "noc",
+      "tempo": 0.93
+     }
+    ],
+    "rozmowy": [
+     {
+      "temat": "parkowanie",
+      "zdania": [
+       {
+        "id": "8472c75a",
+        "kto": "tm4",
+        "sytuacja": "rozmowa",
+        "opis": "rynek i ulica: parkowanie",
+        "pl": "Zmieszczę się tu?",
+        "en": "Will I fit in here?",
+        "plik_pl": "tm4_8472c75a.wav",
+        "plik_en": "tm4_8472c75a_en.wav",
+        "emocja": "zywo",
+        "tempo": 1.1
+       },
+       {
+        "id": "5cd787ef",
+        "kto": "tk4",
+        "sytuacja": "rozmowa",
+        "opis": "rynek i ulica: parkowanie",
+        "pl": "Zmieścisz.",
+        "en": "You will.",
+        "plik_pl": "tk4_5cd787ef.wav",
+        "plik_en": "tk4_5cd787ef_en.wav",
+        "emocja": "spokojnie",
+        "tempo": 1.0
+       },
+       {
+        "id": "cdaf0e84",
+        "kto": "tm4",
+        "sytuacja": "rozmowa",
+        "opis": "rynek i ulica: parkowanie",
+        "pl": "Ej! A zderzak?",
+        "en": "Hey! What about the bumper?",
+        "plik_pl": "tm4_cdaf0e84.wav",
+        "plik_en": "tm4_cdaf0e84_en.wav",
+        "emocja": "odruch",
+        "tempo": 1.14
+       },
+       {
+        "id": "dd6e0d9e",
+        "kto": "tk4",
+        "sytuacja": "rozmowa",
+        "opis": "rynek i ulica: parkowanie",
+        "pl": "Zderzak nie.",
+        "en": "Not the bumper.",
+        "plik_pl": "tk4_dd6e0d9e.wav",
+        "plik_en": "tk4_dd6e0d9e_en.wav",
+        "emocja": "zart",
+        "tempo": 1.0
+       }
+      ]
+     },
+     {
+      "temat": "która godzina",
+      "zdania": [
+       {
+        "id": "aabc72fb",
+        "kto": "tm6",
+        "sytuacja": "rozmowa",
+        "opis": "rynek i ulica: która godzina",
+        "pl": "Przepraszam, która godzina?",
+        "en": "Excuse me, what time is it?",
+        "plik_pl": "tm6_aabc72fb.wav",
+        "plik_en": "tm6_aabc72fb_en.wav",
+        "emocja": "spokojnie",
+        "tempo": 1.0
+       },
+       {
+        "id": "6a057d58",
+        "kto": "tk6",
+        "sytuacja": "rozmowa",
+        "opis": "rynek i ulica: która godzina",
+        "pl": "Za wczesna na wszystko.",
+        "en": "Too early for everything.",
+        "plik_pl": "tk6_6a057d58.wav",
+        "plik_en": "tk6_6a057d58_en.wav",
+        "emocja": "zart",
+        "tempo": 1.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "miejsce": "ULICA",
+    "tytul": "gdy widzą Braxa",
+    "zdania": [
+     {
+      "id": "394ae633",
+      "kto": "tm5",
+      "sytuacja": "poznaje",
+      "opis": "gdy widzą Braxa",
+      "pl": "To Brax! Prawdziwy! Chodź, chodź!",
+      "en": "It's Brax! The real one! Come on, come on!",
+      "plik_pl": "tm5_394ae633.wav",
+      "plik_en": "tm5_394ae633_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "394ae633",
+      "kto": "tk5",
+      "sytuacja": "poznaje",
+      "opis": "gdy widzą Braxa",
+      "pl": "To Brax! Prawdziwy! Chodź, chodź!",
+      "en": "It's Brax! The real one! Come on, come on!",
+      "plik_pl": "tk5_394ae633.wav",
+      "plik_en": "tk5_394ae633_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "e5413238",
+      "kto": "tm1",
+      "sytuacja": "poznaje",
+      "opis": "gdy widzą Braxa",
+      "pl": "Czy to... Nie. Tak! To on!",
+      "en": "Is that... No. Yes! It's him!",
+      "plik_pl": "tm1_e5413238.wav",
+      "plik_en": "tm1_e5413238_en.wav",
+      "emocja": "wahanie",
+      "tempo": 0.9
+     },
+     {
+      "id": "e5413238",
+      "kto": "tk1",
+      "sytuacja": "poznaje",
+      "opis": "gdy widzą Braxa",
+      "pl": "Czy to... Nie. Tak! To on!",
+      "en": "Is that... No. Yes! It's him!",
+      "plik_pl": "tk1_e5413238.wav",
+      "plik_en": "tk1_e5413238_en.wav",
+      "emocja": "wahanie",
+      "tempo": 0.9
+     },
+     {
+      "id": "c3f67a53",
+      "kto": "tm2",
+      "sytuacja": "poznaje",
+      "opis": "gdy widzą Braxa",
+      "pl": "Brax! Lewa ręka, mistrzu! Lewa!",
+      "en": "Brax! The left hand, champ! The left!",
+      "plik_pl": "tm2_c3f67a53.wav",
+      "plik_en": "tm2_c3f67a53_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "77a32223",
+      "kto": "tk3",
+      "sytuacja": "poznaje",
+      "opis": "gdy widzą Braxa",
+      "pl": "Mój syn ma cię na ścianie. Ja też. Znaczy, w salonie.",
+      "en": "My son has you on his wall. So do I. I mean, in the living room.",
+      "plik_pl": "tk3_77a32223.wav",
+      "plik_en": "tk3_77a32223_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "ff430425",
+      "kto": "tm3",
+      "sytuacja": "selfie",
+      "opis": "gdy widzą Braxa",
+      "pl": "Jedno zdjęcie, proszę! Drugie na zapas!",
+      "en": "One picture, please! And one spare!",
+      "plik_pl": "tm3_ff430425.wav",
+      "plik_en": "tm3_ff430425_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "ff430425",
+      "kto": "tk2",
+      "sytuacja": "selfie",
+      "opis": "gdy widzą Braxa",
+      "pl": "Jedno zdjęcie, proszę! Drugie na zapas!",
+      "en": "One picture, please! And one spare!",
+      "plik_pl": "tk2_ff430425.wav",
+      "plik_en": "tk2_ff430425_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "4d34c314",
+      "kto": "tm4",
+      "sytuacja": "selfie",
+      "opis": "gdy widzą Braxa",
+      "pl": "Zrób groźną minę. Aha, to już ona.",
+      "en": "Make a scary face. Oh, that is the face.",
+      "plik_pl": "tm4_4d34c314.wav",
+      "plik_en": "tm4_4d34c314_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "4d34c314",
+      "kto": "tk3",
+      "sytuacja": "selfie",
+      "opis": "gdy widzą Braxa",
+      "pl": "Zrób groźną minę. Aha, to już ona.",
+      "en": "Make a scary face. Oh, that is the face.",
+      "plik_pl": "tk3_4d34c314.wav",
+      "plik_en": "tk3_4d34c314_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "333e121c",
+      "kto": "tm6",
+      "sytuacja": "wygral",
+      "opis": "gdy widzą Braxa",
+      "pl": "Widzieliśmy wszystko! Cała klatka schodowa krzyczała!",
+      "en": "We saw it all! The whole stairwell was screaming!",
+      "plik_pl": "tm6_333e121c.wav",
+      "plik_en": "tm6_333e121c_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "333e121c",
+      "kto": "tk4",
+      "sytuacja": "wygral",
+      "opis": "gdy widzą Braxa",
+      "pl": "Widzieliśmy wszystko! Cała klatka schodowa krzyczała!",
+      "en": "We saw it all! The whole stairwell was screaming!",
+      "plik_pl": "tk4_333e121c.wav",
+      "plik_en": "tk4_333e121c_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "c2e8bee6",
+      "kto": "tm5",
+      "sytuacja": "wygral",
+      "opis": "gdy widzą Braxa",
+      "pl": "Gratulacje, mistrzu! Straciłem głos!",
+      "en": "Congratulations, champ! I lost my voice!",
+      "plik_pl": "tm5_c2e8bee6.wav",
+      "plik_en": "tm5_c2e8bee6_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "712c0cb8",
+      "kto": "tm1",
+      "sytuacja": "przegral",
+      "opis": "gdy widzą Braxa",
+      "pl": "Głowa do góry. I tak przyjdziemy następnym razem.",
+      "en": "Chin up. We'll still come next time.",
+      "plik_pl": "tm1_712c0cb8.wav",
+      "plik_en": "tm1_712c0cb8_en.wav",
+      "emocja": "pocieszenie",
+      "tempo": 0.9
+     },
+     {
+      "id": "712c0cb8",
+      "kto": "tk6",
+      "sytuacja": "przegral",
+      "opis": "gdy widzą Braxa",
+      "pl": "Głowa do góry. I tak przyjdziemy następnym razem.",
+      "en": "Chin up. We'll still come next time.",
+      "plik_pl": "tk6_712c0cb8.wav",
+      "plik_en": "tk6_712c0cb8_en.wav",
+      "emocja": "pocieszenie",
+      "tempo": 0.9
+     },
+     {
+      "id": "65b68c3b",
+      "kto": "tm2",
+      "sytuacja": "przegral",
+      "opis": "gdy widzą Braxa",
+      "pl": "Jeden gorszy wieczór. Ja mam takie co wtorek.",
+      "en": "One bad night. I have one every Tuesday.",
+      "plik_pl": "tm2_65b68c3b.wav",
+      "plik_en": "tm2_65b68c3b_en.wav",
+      "emocja": "pocieszenie",
+      "tempo": 0.9
+     },
+     {
+      "id": "642a6665",
+      "kto": "tm3",
+      "sytuacja": "z_nyxa",
+      "opis": "gdy widzą Braxa",
+      "pl": "Ładna z was para. I trochę straszna.",
+      "en": "You're a lovely couple. And a bit scary.",
+      "plik_pl": "tm3_642a6665.wav",
+      "plik_en": "tm3_642a6665_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "642a6665",
+      "kto": "tk5",
+      "sytuacja": "z_nyxa",
+      "opis": "gdy widzą Braxa",
+      "pl": "Ładna z was para. I trochę straszna.",
+      "en": "You're a lovely couple. And a bit scary.",
+      "plik_pl": "tk5_642a6665.wav",
+      "plik_en": "tk5_642a6665_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "678b953d",
+      "kto": "tk3",
+      "sytuacja": "do_nyxy",
+      "opis": "gdy widzą Braxa",
+      "pl": "Nyxa! Moja córka chce być tobą!",
+      "en": "Nyxa! My daughter wants to be you!",
+      "plik_pl": "tk3_678b953d.wav",
+      "plik_en": "tk3_678b953d_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "a9669a40",
+      "kto": "tm4",
+      "sytuacja": "wpada",
+      "opis": "gdy widzą Braxa",
+      "pl": "Oj! Jak w ścianę!",
+      "en": "Oof! Like hitting a wall!",
+      "plik_pl": "tm4_a9669a40.wav",
+      "plik_en": "tm4_a9669a40_en.wav",
+      "emocja": "odruch",
+      "tempo": 1.14
+     },
+     {
+      "id": "a9669a40",
+      "kto": "tk1",
+      "sytuacja": "wpada",
+      "opis": "gdy widzą Braxa",
+      "pl": "Oj! Jak w ścianę!",
+      "en": "Oof! Like hitting a wall!",
+      "plik_pl": "tk1_a9669a40.wav",
+      "plik_en": "tk1_a9669a40_en.wav",
+      "emocja": "odruch",
+      "tempo": 1.14
+     },
+     {
+      "id": "45eb2457",
+      "kto": "tm6",
+      "sytuacja": "wpada",
+      "opis": "gdy widzą Braxa",
+      "pl": "Przepraszam. To znaczy... pan też przepraszam.",
+      "en": "Sorry. I mean... you're sorry too.",
+      "plik_pl": "tm6_45eb2457.wav",
+      "plik_en": "tm6_45eb2457_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "45eb2457",
+      "kto": "tk2",
+      "sytuacja": "wpada",
+      "opis": "gdy widzą Braxa",
+      "pl": "Przepraszam. To znaczy... pan też przepraszam.",
+      "en": "Sorry. I mean... you're sorry too.",
+      "plik_pl": "tk2_45eb2457.wav",
+      "plik_en": "tk2_45eb2457_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "ULICA",
+    "tytul": "zwykli ludzie zaczepiają Braxa",
+    "zdania": [
+     {
+      "id": "a7f23e0d",
+      "kto": "tm5",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "Te, duży! Drzwi ci w domu poszerzali?",
+      "en": "Hey, big guy! Did they have to widen your doors at home?",
+      "plik_pl": "tm5_a7f23e0d.wav",
+      "plik_en": "tm5_a7f23e0d_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "7f03e046",
+      "kto": "tm1",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "W telewizji wyglądasz na większego.",
+      "en": "You look bigger on TV.",
+      "plik_pl": "tm1_7f03e046.wav",
+      "plik_en": "tm1_7f03e046_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "9d93b275",
+      "kto": "tk3",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "W telewizji byłeś jakiś milszy.",
+      "en": "You were somehow nicer on TV.",
+      "plik_pl": "tk3_9d93b275.wav",
+      "plik_en": "tk3_9d93b275_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "50268f12",
+      "kto": "tk4",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "Zajmujesz cały chodnik, wiesz o tym?",
+      "en": "You're taking up the whole sidewalk, you know that?",
+      "plik_pl": "tk4_50268f12.wav",
+      "plik_en": "tk4_50268f12_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "b4cfed68",
+      "kto": "tm2",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "Mój szwagier by cię położył. Tylko kolano mu siada.",
+      "en": "My brother-in-law would floor you. If it weren't for his knee.",
+      "plik_pl": "tm2_b4cfed68.wav",
+      "plik_en": "tm2_b4cfed68_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "1d00361c",
+      "kto": "tm3",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "Postawiłem na ciebie. Przegrałem rower!",
+      "en": "I bet on you. I lost my bike!",
+      "plik_pl": "tm3_1d00361c.wav",
+      "plik_en": "tm3_1d00361c_en.wav",
+      "emocja": "wzburzenie",
+      "tempo": 1.08
+     },
+     {
+      "id": "51199c9e",
+      "kto": "tm4",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "Siłujemy się na rękę? Nie? No i dobrze.",
+      "en": "Arm wrestle? No? Well, good.",
+      "plik_pl": "tm4_51199c9e.wav",
+      "plik_en": "tm4_51199c9e_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "c91faf29",
+      "kto": "tk6",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "Uśmiechnij się, to nie boli. Chyba że u ciebie boli.",
+      "en": "Smile, it doesn't hurt. Unless with you it does.",
+      "plik_pl": "tk6_c91faf29.wav",
+      "plik_en": "tk6_c91faf29_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "f15d79ae",
+      "kto": "tk5",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "Przesuń się, byku, robię zdjęcie!",
+      "en": "Move over, bull, I'm taking a picture!",
+      "plik_pl": "tk5_f15d79ae.wav",
+      "plik_en": "tk5_f15d79ae_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "1e1d8ace",
+      "kto": "tm6",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "A „dzień dobry” to gdzie?",
+      "en": "And where's my “good morning”?",
+      "plik_pl": "tm6_1e1d8ace.wav",
+      "plik_en": "tm6_1e1d8ace_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "1e1d8ace",
+      "kto": "tk1",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "A „dzień dobry” to gdzie?",
+      "en": "And where's my “good morning”?",
+      "plik_pl": "tk1_1e1d8ace.wav",
+      "plik_en": "tk1_1e1d8ace_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "6af78394",
+      "kto": "tm5",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "Podpisz się! Tutaj, na paragonie!",
+      "en": "Sign it! Here, on the receipt!",
+      "plik_pl": "tm5_6af78394.wav",
+      "plik_en": "tm5_6af78394_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "6af78394",
+      "kto": "tk2",
+      "sytuacja": "zaczepka",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "Podpisz się! Tutaj, na paragonie!",
+      "en": "Sign it! Here, on the receipt!",
+      "plik_pl": "tk2_6af78394.wav",
+      "plik_en": "tk2_6af78394_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "fbe8c05b",
+      "kto": "tm5",
+      "sytuacja": "zaczepka_starszy",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "Za moich czasów takich karków nie robili.",
+      "en": "In my day they didn't make necks like that.",
+      "plik_pl": "tm5_fbe8c05b.wav",
+      "plik_en": "tm5_fbe8c05b_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "ae1af7a2",
+      "kto": "tk5",
+      "sytuacja": "zaczepka_starsza",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "Synku, czapkę byś założył.",
+      "en": "Sonny, you should put on a hat.",
+      "plik_pl": "tk5_ae1af7a2.wav",
+      "plik_en": "tk5_ae1af7a2_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "b0f23ad4",
+      "kto": "tm3",
+      "sytuacja": "zaczepka_podpity",
+      "opis": "zwykli ludzie zaczepiają Braxa",
+      "pl": "Stój prosto... Nie, to ja stoję krzywo.",
+      "en": "Stand up straight... No, I'm the one who's crooked.",
+      "plik_pl": "tm3_b0f23ad4.wav",
+      "plik_en": "tm3_b0f23ad4_en.wav",
+      "emocja": "wahanie",
+      "tempo": 0.9
+     }
+    ],
+    "rozmowy": [
+     {
+      "temat": "zaczepka: rower",
+      "zdania": [
+       {
+        "id": "385c61d5",
+        "kto": "tm1",
+        "sytuacja": "rozmowa",
+        "opis": "zwykli ludzie zaczepiają Braxa: zaczepka: rower",
+        "pl": "Przez ciebie przegrałem zakład!",
+        "en": "I lost a bet because of you!",
+        "plik_pl": "tm1_385c61d5.wav",
+        "plik_en": "tm1_385c61d5_en.wav",
+        "emocja": "wzburzenie",
+        "tempo": 1.08
+       },
+       {
+        "id": "ad47f74d",
+        "kto": "brax",
+        "sytuacja": "rozmowa",
+        "opis": "zwykli ludzie zaczepiają Braxa: zaczepka: rower",
+        "pl": "Obstawiaj rozsądniej.",
+        "en": "Bet smarter.",
+        "plik_pl": "brax_ad47f74d.wav",
+        "plik_en": "brax_ad47f74d_en.wav",
+        "emocja": "spokojnie",
+        "tempo": 1.0
+       }
+      ]
+     },
+     {
+      "temat": "zaczepka: szwagier",
+      "zdania": [
+       {
+        "id": "c7c9c0b3",
+        "kto": "tm2",
+        "sytuacja": "rozmowa",
+        "opis": "zwykli ludzie zaczepiają Braxa: zaczepka: szwagier",
+        "pl": "Mój szwagier dałby ci radę!",
+        "en": "My brother-in-law could take you!",
+        "plik_pl": "tm2_c7c9c0b3.wav",
+        "plik_en": "tm2_c7c9c0b3_en.wav",
+        "emocja": "zaczepnie",
+        "tempo": 1.06
+       },
+       {
+        "id": "59b7c96e",
+        "kto": "brax",
+        "sytuacja": "rozmowa",
+        "opis": "zwykli ludzie zaczepiają Braxa: zaczepka: szwagier",
+        "pl": "To pozdrów szwagra.",
+        "en": "Then say hi to your brother-in-law.",
+        "plik_pl": "brax_59b7c96e.wav",
+        "plik_en": "brax_59b7c96e_en.wav",
+        "emocja": "spokojnie",
+        "tempo": 1.0
+       }
+      ]
+     },
+     {
+      "temat": "zaczepka: autograf",
+      "zdania": [
+       {
+        "id": "5d669da7",
+        "kto": "tk3",
+        "sytuacja": "rozmowa",
+        "opis": "zwykli ludzie zaczepiają Braxa: zaczepka: autograf",
+        "pl": "Napisz: dla Halinki, z miłością!",
+        "en": "Write: to Halinka, with love!",
+        "plik_pl": "tk3_5d669da7.wav",
+        "plik_en": "tk3_5d669da7_en.wav",
+        "emocja": "zywo",
+        "tempo": 1.1
+       },
+       {
+        "id": "8579f9da",
+        "kto": "brax",
+        "sytuacja": "rozmowa",
+        "opis": "zwykli ludzie zaczepiają Braxa: zaczepka: autograf",
+        "pl": "Napiszę: dla Halinki. Nyxa patrzy.",
+        "en": "I'll write: to Halinka. Nyxa's watching.",
+        "plik_pl": "brax_8579f9da.wav",
+        "plik_en": "brax_8579f9da_en.wav",
+        "emocja": "zart",
+        "tempo": 1.0
+       }
+      ]
+     },
+     {
+      "temat": "zaczepka: mina",
+      "zdania": [
+       {
+        "id": "722d95fc",
+        "kto": "tm3",
+        "sytuacja": "rozmowa",
+        "opis": "zwykli ludzie zaczepiają Braxa: zaczepka: mina",
+        "pl": "Co ty taki poważny?",
+        "en": "Why so serious?",
+        "plik_pl": "tm3_722d95fc.wav",
+        "plik_en": "tm3_722d95fc_en.wav",
+        "emocja": "zaczepnie",
+        "tempo": 1.06
+       },
+       {
+        "id": "d71587c6",
+        "kto": "brax",
+        "sytuacja": "rozmowa",
+        "opis": "zwykli ludzie zaczepiają Braxa: zaczepka: mina",
+        "pl": "To jest wesoła mina.",
+        "en": "This is my happy face.",
+        "plik_pl": "brax_d71587c6.wav",
+        "plik_en": "brax_d71587c6_en.wav",
+        "emocja": "zart",
+        "tempo": 1.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "miejsce": "ULICA",
+    "tytul": "przechodnie między sobą",
+    "zdania": [],
+    "rozmowy": [
+     {
+      "temat": "zderzenie na chodniku",
+      "zdania": [
+       {
+        "id": "f6a033ff",
+        "kto": "tm4",
+        "sytuacja": "rozmowa",
+        "opis": "przechodnie między sobą: zderzenie na chodniku",
+        "pl": "Patrz, jak chodzisz!",
+        "en": "Watch where you're going!",
+        "plik_pl": "tm4_f6a033ff.wav",
+        "plik_en": "tm4_f6a033ff_en.wav",
+        "emocja": "zaczepnie",
+        "tempo": 1.06
+       },
+       {
+        "id": "1387148d",
+        "kto": "tk4",
+        "sytuacja": "rozmowa",
+        "opis": "przechodnie między sobą: zderzenie na chodniku",
+        "pl": "Patrzę. Na pana, bo pan zasłania.",
+        "en": "I am watching. You, because you're in the way.",
+        "plik_pl": "tk4_1387148d.wav",
+        "plik_en": "tk4_1387148d_en.wav",
+        "emocja": "zaczepnie",
+        "tempo": 1.06
+       }
+      ]
+     },
+     {
+      "temat": "miejsce w kolejce",
+      "zdania": [
+       {
+        "id": "dab944c6",
+        "kto": "tk6",
+        "sytuacja": "rozmowa",
+        "opis": "przechodnie między sobą: miejsce w kolejce",
+        "pl": "Ja tu stałam!",
+        "en": "I was standing here!",
+        "plik_pl": "tk6_dab944c6.wav",
+        "plik_en": "tk6_dab944c6_en.wav",
+        "emocja": "zaczepnie",
+        "tempo": 1.06
+       },
+       {
+        "id": "1cf7518d",
+        "kto": "tm6",
+        "sytuacja": "rozmowa",
+        "opis": "przechodnie między sobą: miejsce w kolejce",
+        "pl": "Pani stała. Kolejka poszła.",
+        "en": "You were standing. The line moved.",
+        "plik_pl": "tm6_1cf7518d.wav",
+        "plik_en": "tm6_1cf7518d_en.wav",
+        "emocja": "spokojnie",
+        "tempo": 1.0
+       }
+      ]
+     },
+     {
+      "temat": "pies na smyczy",
+      "zdania": [
+       {
+        "id": "c3b35e88",
+        "kto": "tm5",
+        "sytuacja": "rozmowa",
+        "opis": "przechodnie między sobą: pies na smyczy",
+        "pl": "Kto kogo wyprowadza?",
+        "en": "Who's walking whom?",
+        "plik_pl": "tm5_c3b35e88.wav",
+        "plik_en": "tm5_c3b35e88_en.wav",
+        "emocja": "zart",
+        "tempo": 1.0
+       },
+       {
+        "id": "32b9ae55",
+        "kto": "tk5",
+        "sytuacja": "rozmowa",
+        "opis": "przechodnie między sobą: pies na smyczy",
+        "pl": "On mnie. Od godziny.",
+        "en": "He's walking me. For an hour now.",
+        "plik_pl": "tk5_32b9ae55.wav",
+        "plik_en": "tk5_32b9ae55_en.wav",
+        "emocja": "zdyszany_spokoj",
+        "tempo": 0.95
+       }
+      ]
+     },
+     {
+      "temat": "hałas pod oknem",
+      "zdania": [
+       {
+        "id": "cecca478",
+        "kto": "tk1",
+        "sytuacja": "rozmowa",
+        "opis": "przechodnie między sobą: hałas pod oknem",
+        "pl": "Ciszej tam! Ludzie jutro pracują!",
+        "en": "Keep it down! People work tomorrow!",
+        "plik_pl": "tk1_cecca478.wav",
+        "plik_en": "tk1_cecca478_en.wav",
+        "emocja": "krzyk",
+        "tempo": 1.1
+       },
+       {
+        "id": "51029d6b",
+        "kto": "tm1",
+        "sytuacja": "rozmowa",
+        "opis": "przechodnie między sobą: hałas pod oknem",
+        "pl": "A my właśnie z pracy!",
+        "en": "And we've just come from work!",
+        "plik_pl": "tm1_51029d6b.wav",
+        "plik_en": "tm1_51029d6b_en.wav",
+        "emocja": "krzyk",
+        "tempo": 1.1
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "miejsce": "ULICA",
+    "tytul": "bójka, policja, strach",
+    "zdania": [
+     {
+      "id": "e5e7f7b4",
+      "kto": "tm2",
+      "sytuacja": "bojka",
+      "opis": "bójka, policja, strach",
+      "pl": "Biją się! Ludzie, biją się!",
+      "en": "They're fighting! People, they're fighting!",
+      "plik_pl": "tm2_e5e7f7b4.wav",
+      "plik_en": "tm2_e5e7f7b4_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "e5e7f7b4",
+      "kto": "tk2",
+      "sytuacja": "bojka",
+      "opis": "bójka, policja, strach",
+      "pl": "Biją się! Ludzie, biją się!",
+      "en": "They're fighting! People, they're fighting!",
+      "plik_pl": "tk2_e5e7f7b4.wav",
+      "plik_en": "tk2_e5e7f7b4_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "8c91a4ba",
+      "kto": "tm3",
+      "sytuacja": "bojka",
+      "opis": "bójka, policja, strach",
+      "pl": "Zostaw to! Chodź na drugą stronę!",
+      "en": "Leave it! Let's cross the street!",
+      "plik_pl": "tm3_8c91a4ba.wav",
+      "plik_en": "tm3_8c91a4ba_en.wav",
+      "emocja": "pospiech",
+      "tempo": 1.24
+     },
+     {
+      "id": "8c91a4ba",
+      "kto": "tk3",
+      "sytuacja": "bojka",
+      "opis": "bójka, policja, strach",
+      "pl": "Zostaw to! Chodź na drugą stronę!",
+      "en": "Leave it! Let's cross the street!",
+      "plik_pl": "tk3_8c91a4ba.wav",
+      "plik_en": "tk3_8c91a4ba_en.wav",
+      "emocja": "pospiech",
+      "tempo": 1.24
+     },
+     {
+      "id": "90eec687",
+      "kto": "tk4",
+      "sytuacja": "bojka",
+      "opis": "bójka, policja, strach",
+      "pl": "Przestańcie! Tu ludzie chodzą!",
+      "en": "Stop it! People walk here!",
+      "plik_pl": "tk4_90eec687.wav",
+      "plik_en": "tk4_90eec687_en.wav",
+      "emocja": "wsciekle",
+      "tempo": 1.22
+     },
+     {
+      "id": "ded502b6",
+      "kto": "tm4",
+      "sytuacja": "bojka",
+      "opis": "bójka, policja, strach",
+      "pl": "Stawiam na tego w czarnym.",
+      "en": "My money's on the one in black.",
+      "plik_pl": "tm4_ded502b6.wav",
+      "plik_en": "tm4_ded502b6_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "03cbae1a",
+      "kto": "tm6",
+      "sytuacja": "po_bojce",
+      "opis": "bójka, policja, strach",
+      "pl": "Nic pan nie widział? Ja też nie. Wszystko widziałem.",
+      "en": "You didn't see anything? Me neither. I saw everything.",
+      "plik_pl": "tm6_03cbae1a.wav",
+      "plik_en": "tm6_03cbae1a_en.wav",
+      "emocja": "czujnie",
+      "tempo": 0.95
+     },
+     {
+      "id": "5313d2a8",
+      "kto": "tm5",
+      "sytuacja": "syrena",
+      "opis": "bójka, policja, strach",
+      "pl": "Syrena! Rozejść się, zanim będą pytać!",
+      "en": "A siren! Let's go before they start asking!",
+      "plik_pl": "tm5_5313d2a8.wav",
+      "plik_en": "tm5_5313d2a8_en.wav",
+      "emocja": "pospiech",
+      "tempo": 1.24
+     },
+     {
+      "id": "5313d2a8",
+      "kto": "tk6",
+      "sytuacja": "syrena",
+      "opis": "bójka, policja, strach",
+      "pl": "Syrena! Rozejść się, zanim będą pytać!",
+      "en": "A siren! Let's go before they start asking!",
+      "plik_pl": "tk6_5313d2a8.wav",
+      "plik_en": "tk6_5313d2a8_en.wav",
+      "emocja": "pospiech",
+      "tempo": 1.24
+     },
+     {
+      "id": "b4fb0399",
+      "kto": "tm1",
+      "sytuacja": "noc_strach",
+      "opis": "bójka, policja, strach",
+      "pl": "Ktoś za nami idzie. Nie odwracaj się.",
+      "en": "Someone's following us. Don't turn around.",
+      "plik_pl": "tm1_b4fb0399.wav",
+      "plik_en": "tm1_b4fb0399_en.wav",
+      "emocja": "strach",
+      "tempo": 1.16
+     },
+     {
+      "id": "b4fb0399",
+      "kto": "tk5",
+      "sytuacja": "noc_strach",
+      "opis": "bójka, policja, strach",
+      "pl": "Ktoś za nami idzie. Nie odwracaj się.",
+      "en": "Someone's following us. Don't turn around.",
+      "plik_pl": "tk5_b4fb0399.wav",
+      "plik_en": "tk5_b4fb0399_en.wav",
+      "emocja": "strach",
+      "tempo": 1.16
+     },
+     {
+      "id": "25d99adb",
+      "kto": "tm2",
+      "sytuacja": "auto",
+      "opis": "bójka, policja, strach",
+      "pl": "Jak jedziesz, człowieku?!",
+      "en": "Watch where you're driving!",
+      "plik_pl": "tm2_25d99adb.wav",
+      "plik_en": "tm2_25d99adb_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "25d99adb",
+      "kto": "tk1",
+      "sytuacja": "auto",
+      "opis": "bójka, policja, strach",
+      "pl": "Jak jedziesz, człowieku?!",
+      "en": "Watch where you're driving!",
+      "plik_pl": "tk1_25d99adb.wav",
+      "plik_en": "tk1_25d99adb_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "ULICA",
+    "tytul": "pogoda i pora dnia",
+    "zdania": [
+     {
+      "id": "63e2ec39",
+      "kto": "tm3",
+      "sytuacja": "upal",
+      "opis": "pogoda i pora dnia",
+      "pl": "Roztapiam się. Mów do mnie szybko.",
+      "en": "I'm melting. Talk to me quickly.",
+      "plik_pl": "tm3_63e2ec39.wav",
+      "plik_en": "tm3_63e2ec39_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "63e2ec39",
+      "kto": "tk2",
+      "sytuacja": "upal",
+      "opis": "pogoda i pora dnia",
+      "pl": "Roztapiam się. Mów do mnie szybko.",
+      "en": "I'm melting. Talk to me quickly.",
+      "plik_pl": "tk2_63e2ec39.wav",
+      "plik_en": "tk2_63e2ec39_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "c38f0d3f",
+      "kto": "tm4",
+      "sytuacja": "deszcz",
+      "opis": "pogoda i pora dnia",
+      "pl": "Pod daszek! Wszyscy pod daszek!",
+      "en": "Under the awning! Everybody under the awning!",
+      "plik_pl": "tm4_c38f0d3f.wav",
+      "plik_en": "tm4_c38f0d3f_en.wav",
+      "emocja": "pospiech",
+      "tempo": 1.24
+     },
+     {
+      "id": "c38f0d3f",
+      "kto": "tk3",
+      "sytuacja": "deszcz",
+      "opis": "pogoda i pora dnia",
+      "pl": "Pod daszek! Wszyscy pod daszek!",
+      "en": "Under the awning! Everybody under the awning!",
+      "plik_pl": "tk3_c38f0d3f.wav",
+      "plik_en": "tk3_c38f0d3f_en.wav",
+      "emocja": "pospiech",
+      "tempo": 1.24
+     },
+     {
+      "id": "ffb425f7",
+      "kto": "tm6",
+      "sytuacja": "deszcz",
+      "opis": "pogoda i pora dnia",
+      "pl": "Parasol mam. W domu. Suchy.",
+      "en": "I have an umbrella. At home. Dry.",
+      "plik_pl": "tm6_ffb425f7.wav",
+      "plik_en": "tm6_ffb425f7_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "ffb425f7",
+      "kto": "tk4",
+      "sytuacja": "deszcz",
+      "opis": "pogoda i pora dnia",
+      "pl": "Parasol mam. W domu. Suchy.",
+      "en": "I have an umbrella. At home. Dry.",
+      "plik_pl": "tk4_ffb425f7.wav",
+      "plik_en": "tk4_ffb425f7_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "bd94be18",
+      "kto": "tm5",
+      "sytuacja": "burza",
+      "opis": "pogoda i pora dnia",
+      "pl": "Policz do trzech od błysku. Raz... oj!",
+      "en": "Count to three after the flash. One... whoa!",
+      "plik_pl": "tm5_bd94be18.wav",
+      "plik_en": "tm5_bd94be18_en.wav",
+      "emocja": "strach",
+      "tempo": 1.16
+     },
+     {
+      "id": "bd94be18",
+      "kto": "tk6",
+      "sytuacja": "burza",
+      "opis": "pogoda i pora dnia",
+      "pl": "Policz do trzech od błysku. Raz... oj!",
+      "en": "Count to three after the flash. One... whoa!",
+      "plik_pl": "tk6_bd94be18.wav",
+      "plik_en": "tk6_bd94be18_en.wav",
+      "emocja": "strach",
+      "tempo": 1.16
+     },
+     {
+      "id": "2f15ec21",
+      "kto": "tm1",
+      "sytuacja": "wiatr",
+      "opis": "pogoda i pora dnia",
+      "pl": "Trzymaj czapkę!",
+      "en": "Hold on to your hat!",
+      "plik_pl": "tm1_2f15ec21.wav",
+      "plik_en": "tm1_2f15ec21_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "2f15ec21",
+      "kto": "tk5",
+      "sytuacja": "wiatr",
+      "opis": "pogoda i pora dnia",
+      "pl": "Trzymaj czapkę!",
+      "en": "Hold on to your hat!",
+      "plik_pl": "tk5_2f15ec21.wav",
+      "plik_en": "tk5_2f15ec21_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "3d75dfa4",
+      "kto": "tm2",
+      "sytuacja": "rano",
+      "opis": "pogoda i pora dnia",
+      "pl": "Nie mów do mnie przed kawą.",
+      "en": "Don't talk to me before coffee.",
+      "plik_pl": "tm2_3d75dfa4.wav",
+      "plik_en": "tm2_3d75dfa4_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "3d75dfa4",
+      "kto": "tk1",
+      "sytuacja": "rano",
+      "opis": "pogoda i pora dnia",
+      "pl": "Nie mów do mnie przed kawą.",
+      "en": "Don't talk to me before coffee.",
+      "plik_pl": "tk1_3d75dfa4.wav",
+      "plik_en": "tk1_3d75dfa4_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "3b7c460c",
+      "kto": "tm3",
+      "sytuacja": "wieczor",
+      "opis": "pogoda i pora dnia",
+      "pl": "Jak te światła się zapalą, to jest najładniejsze miasto.",
+      "en": "When those lights come on, it's the prettiest city.",
+      "plik_pl": "tm3_3b7c460c.wav",
+      "plik_en": "tm3_3b7c460c_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "3b7c460c",
+      "kto": "tk2",
+      "sytuacja": "wieczor",
+      "opis": "pogoda i pora dnia",
+      "pl": "Jak te światła się zapalą, to jest najładniejsze miasto.",
+      "en": "When those lights come on, it's the prettiest city.",
+      "plik_pl": "tk2_3b7c460c.wav",
+      "plik_en": "tk2_3b7c460c_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "6b5062e1",
+      "kto": "tm4",
+      "sytuacja": "noc",
+      "opis": "pogoda i pora dnia",
+      "pl": "Ciszej, ludzie śpią. Ja też bym chciał.",
+      "en": "Quiet, people are asleep. I'd like to be too.",
+      "plik_pl": "tm4_6b5062e1.wav",
+      "plik_en": "tm4_6b5062e1_en.wav",
+      "emocja": "noc",
+      "tempo": 0.93
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "GALERIA",
+    "tytul": "galeria handlowa",
+    "zdania": [
+     {
+      "id": "7c0cf50c",
+      "kto": "tk3",
+      "sytuacja": "zakupy",
+      "opis": "galeria handlowa",
+      "pl": "Minus pięćdziesiąt! Trzymaj torbę!",
+      "en": "Fifty percent off! Hold my bag!",
+      "plik_pl": "tk3_7c0cf50c.wav",
+      "plik_en": "tk3_7c0cf50c_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "b4cdb797",
+      "kto": "tm6",
+      "sytuacja": "zakupy",
+      "opis": "galeria handlowa",
+      "pl": "Mieliśmy wejść po skarpetki.",
+      "en": "We came in for socks.",
+      "plik_pl": "tm6_b4cdb797.wav",
+      "plik_en": "tm6_b4cdb797_en.wav",
+      "emocja": "przygaszony",
+      "tempo": 0.92
+     },
+     {
+      "id": "e27cec0f",
+      "kto": "tm5",
+      "sytuacja": "zakupy",
+      "opis": "galeria handlowa",
+      "pl": "Przymierzę tylko jedno. I to drugie. I tamto.",
+      "en": "I'll try on just one. And this one. And that one.",
+      "plik_pl": "tm5_e27cec0f.wav",
+      "plik_en": "tm5_e27cec0f_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "e27cec0f",
+      "kto": "tk4",
+      "sytuacja": "zakupy",
+      "opis": "galeria handlowa",
+      "pl": "Przymierzę tylko jedno. I to drugie. I tamto.",
+      "en": "I'll try on just one. And this one. And that one.",
+      "plik_pl": "tk4_e27cec0f.wav",
+      "plik_en": "tk4_e27cec0f_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "279d127e",
+      "kto": "tm1",
+      "sytuacja": "schody",
+      "opis": "galeria handlowa",
+      "pl": "Schody jadą, a ja i tak się męczę.",
+      "en": "The escalator's moving and I'm still out of breath.",
+      "plik_pl": "tm1_279d127e.wav",
+      "plik_en": "tm1_279d127e_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "279d127e",
+      "kto": "tk6",
+      "sytuacja": "schody",
+      "opis": "galeria handlowa",
+      "pl": "Schody jadą, a ja i tak się męczę.",
+      "en": "The escalator's moving and I'm still out of breath.",
+      "plik_pl": "tk6_279d127e.wav",
+      "plik_en": "tk6_279d127e_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "f68f2fe5",
+      "kto": "tm2",
+      "sytuacja": "lawka",
+      "opis": "galeria handlowa",
+      "pl": "Siedzę i pilnuję toreb. Taka praca.",
+      "en": "I sit and guard the bags. It's a job.",
+      "plik_pl": "tm2_f68f2fe5.wav",
+      "plik_en": "tm2_f68f2fe5_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "f68f2fe5",
+      "kto": "tk5",
+      "sytuacja": "lawka",
+      "opis": "galeria handlowa",
+      "pl": "Siedzę i pilnuję toreb. Taka praca.",
+      "en": "I sit and guard the bags. It's a job.",
+      "plik_pl": "tk5_f68f2fe5.wav",
+      "plik_en": "tk5_f68f2fe5_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": [
+     {
+      "temat": "buty",
+      "zdania": [
+       {
+        "id": "0142937a",
+        "kto": "tk1",
+        "sytuacja": "rozmowa",
+        "opis": "galeria handlowa: buty",
+        "pl": "Które ładniejsze?",
+        "en": "Which ones are nicer?",
+        "plik_pl": "tk1_0142937a.wav",
+        "plik_en": "tk1_0142937a_en.wav",
+        "emocja": "cieplo",
+        "tempo": 1.0
+       },
+       {
+        "id": "c5b542e1",
+        "kto": "tm3",
+        "sytuacja": "rozmowa",
+        "opis": "galeria handlowa: buty",
+        "pl": "Te... Nie? Tamte. Znaczy, obie.",
+        "en": "Those... No? The other ones. I mean, both.",
+        "plik_pl": "tm3_c5b542e1.wav",
+        "plik_en": "tm3_c5b542e1_en.wav",
+        "emocja": "wahanie",
+        "tempo": 0.9
+       },
+       {
+        "id": "a4ad6c9c",
+        "kto": "tk1",
+        "sytuacja": "rozmowa",
+        "opis": "galeria handlowa: buty",
+        "pl": "Biorę obie!",
+        "en": "I'll take both!",
+        "plik_pl": "tk1_a4ad6c9c.wav",
+        "plik_en": "tk1_a4ad6c9c_en.wav",
+        "emocja": "radosc",
+        "tempo": 1.12
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "miejsce": "DWORZEC",
+    "tytul": "dworzec i przystanek",
+    "zdania": [
+     {
+      "id": "4e098d90",
+      "kto": "tm4",
+      "sytuacja": "czeka",
+      "opis": "dworzec i przystanek",
+      "pl": "Przyjedzie. Zawsze przyjeżdża. Kiedyś.",
+      "en": "It'll come. It always comes. Eventually.",
+      "plik_pl": "tm4_4e098d90.wav",
+      "plik_en": "tm4_4e098d90_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "4e098d90",
+      "kto": "tk2",
+      "sytuacja": "czeka",
+      "opis": "dworzec i przystanek",
+      "pl": "Przyjedzie. Zawsze przyjeżdża. Kiedyś.",
+      "en": "It'll come. It always comes. Eventually.",
+      "plik_pl": "tk2_4e098d90.wav",
+      "plik_en": "tk2_4e098d90_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "4faf5680",
+      "kto": "tm6",
+      "sytuacja": "spieszy_sie",
+      "opis": "dworzec i przystanek",
+      "pl": "Który peron?! Który peron?!",
+      "en": "Which platform?! Which platform?!",
+      "plik_pl": "tm6_4faf5680.wav",
+      "plik_en": "tm6_4faf5680_en.wav",
+      "emocja": "pospiech",
+      "tempo": 1.24
+     },
+     {
+      "id": "4faf5680",
+      "kto": "tk3",
+      "sytuacja": "spieszy_sie",
+      "opis": "dworzec i przystanek",
+      "pl": "Który peron?! Który peron?!",
+      "en": "Which platform?! Which platform?!",
+      "plik_pl": "tk3_4faf5680.wav",
+      "plik_en": "tk3_4faf5680_en.wav",
+      "emocja": "pospiech",
+      "tempo": 1.24
+     },
+     {
+      "id": "8eef4a75",
+      "kto": "tk4",
+      "sytuacja": "zegna",
+      "opis": "dworzec i przystanek",
+      "pl": "Zadzwoń, jak dojedziesz. I jak wsiądziesz. I w połowie.",
+      "en": "Call when you get there. And when you get on. And halfway.",
+      "plik_pl": "tk4_8eef4a75.wav",
+      "plik_en": "tk4_8eef4a75_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "4651e48a",
+      "kto": "tm5",
+      "sytuacja": "wita",
+      "opis": "dworzec i przystanek",
+      "pl": "No nareszcie! Daj te walizki! Co ty tam masz, cegły?",
+      "en": "Finally! Give me those bags! What's in here, bricks?",
+      "plik_pl": "tm5_4651e48a.wav",
+      "plik_en": "tm5_4651e48a_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "20af25ba",
+      "kto": "tm1",
+      "sytuacja": "autobus",
+      "opis": "dworzec i przystanek",
+      "pl": "Przesuńmy się do środka. Środek też jedzie.",
+      "en": "Let's move down inside. The middle is going too.",
+      "plik_pl": "tm1_20af25ba.wav",
+      "plik_en": "tm1_20af25ba_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "20af25ba",
+      "kto": "tk4",
+      "sytuacja": "autobus",
+      "opis": "dworzec i przystanek",
+      "pl": "Przesuńmy się do środka. Środek też jedzie.",
+      "en": "Let's move down inside. The middle is going too.",
+      "plik_pl": "tk4_20af25ba.wav",
+      "plik_en": "tk4_20af25ba_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "KOLEJKA",
+    "tytul": "w kolejce i przy jedzeniu",
+    "zdania": [
+     {
+      "id": "10580d15",
+      "kto": "tm2",
+      "sytuacja": "kolejka",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Pan był przede mną? To dlaczego jest pan za mną?",
+      "en": "Were you ahead of me? Then why are you behind me?",
+      "plik_pl": "tm2_10580d15.wav",
+      "plik_en": "tm2_10580d15_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "10580d15",
+      "kto": "tk6",
+      "sytuacja": "kolejka",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Pan był przede mną? To dlaczego jest pan za mną?",
+      "en": "Were you ahead of me? Then why are you behind me?",
+      "plik_pl": "tk6_10580d15.wav",
+      "plik_en": "tk6_10580d15_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "ca3b1cad",
+      "kto": "tm3",
+      "sytuacja": "kolejka",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Pachnie tak, że poczekam.",
+      "en": "It smells so good I'll wait.",
+      "plik_pl": "tm3_ca3b1cad.wav",
+      "plik_en": "tm3_ca3b1cad_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "ca3b1cad",
+      "kto": "tk5",
+      "sytuacja": "kolejka",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Pachnie tak, że poczekam.",
+      "en": "It smells so good I'll wait.",
+      "plik_pl": "tk5_ca3b1cad.wav",
+      "plik_en": "tk5_ca3b1cad_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "1c7dd463",
+      "kto": "tm4",
+      "sytuacja": "zamawia",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Poproszę to, co ten pan. Tylko większe.",
+      "en": "I'll have what he's having. Only bigger.",
+      "plik_pl": "tm4_1c7dd463.wav",
+      "plik_en": "tm4_1c7dd463_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "1c7dd463",
+      "kto": "tk1",
+      "sytuacja": "zamawia",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Poproszę to, co ten pan. Tylko większe.",
+      "en": "I'll have what he's having. Only bigger.",
+      "plik_pl": "tk1_1c7dd463.wav",
+      "plik_en": "tk1_1c7dd463_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "679f0778",
+      "kto": "tk2",
+      "sytuacja": "zamawia",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Bez cukru, bez pianki, z ciastkiem.",
+      "en": "No sugar, no foam, with a cookie.",
+      "plik_pl": "tk2_679f0778.wav",
+      "plik_en": "tk2_679f0778_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "ffdf4bd0",
+      "kto": "tm1",
+      "sytuacja": "zamawia",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Ostry! Najostrzejszy! Dziewczyna patrzy!",
+      "en": "Spicy! The spiciest! My girlfriend's watching!",
+      "plik_pl": "tm1_ffdf4bd0.wav",
+      "plik_en": "tm1_ffdf4bd0_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "5b1460f6",
+      "kto": "tm6",
+      "sytuacja": "je",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Nie mów do mnie. Jem coś pięknego.",
+      "en": "Don't talk to me. I'm eating something beautiful.",
+      "plik_pl": "tm6_5b1460f6.wav",
+      "plik_en": "tm6_5b1460f6_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "5b1460f6",
+      "kto": "tk3",
+      "sytuacja": "je",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Nie mów do mnie. Jem coś pięknego.",
+      "en": "Don't talk to me. I'm eating something beautiful.",
+      "plik_pl": "tk3_5b1460f6.wav",
+      "plik_en": "tk3_5b1460f6_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "1d22964d",
+      "kto": "tm5",
+      "sytuacja": "je",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Ostre... Wody... Uśmiecham się, widzisz?",
+      "en": "Spicy... Water... I'm smiling, see?",
+      "plik_pl": "tm5_1d22964d.wav",
+      "plik_en": "tm5_1d22964d_en.wav",
+      "emocja": "strach",
+      "tempo": 1.16
+     },
+     {
+      "id": "48dd1055",
+      "kto": "tm1",
+      "sytuacja": "placi",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Dzisiaj ja stawiam. Zapamiętaj ten dzień.",
+      "en": "It's on me today. Remember this day.",
+      "plik_pl": "tm1_48dd1055.wav",
+      "plik_en": "tm1_48dd1055_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "48dd1055",
+      "kto": "tk4",
+      "sytuacja": "placi",
+      "opis": "w kolejce i przy jedzeniu",
+      "pl": "Dzisiaj ja stawiam. Zapamiętaj ten dzień.",
+      "en": "It's on me today. Remember this day.",
+      "plik_pl": "tk4_48dd1055.wav",
+      "plik_en": "tk4_48dd1055_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": [
+     {
+      "temat": "frytki",
+      "zdania": [
+       {
+        "id": "bcfe646c",
+        "kto": "tk6",
+        "sytuacja": "rozmowa",
+        "opis": "w kolejce i przy jedzeniu: frytki",
+        "pl": "Nie jestem głodna, wezmę tylko jedną frytkę.",
+        "en": "I'm not hungry, I'll just take one fry.",
+        "plik_pl": "tk6_bcfe646c.wav",
+        "plik_en": "tk6_bcfe646c_en.wav",
+        "emocja": "zart",
+        "tempo": 1.0
+       },
+       {
+        "id": "5706d843",
+        "kto": "tm2",
+        "sytuacja": "rozmowa",
+        "opis": "w kolejce i przy jedzeniu: frytki",
+        "pl": "To była połowa.",
+        "en": "That was half of them.",
+        "plik_pl": "tm2_5706d843.wav",
+        "plik_en": "tm2_5706d843_en.wav",
+        "emocja": "przygaszony",
+        "tempo": 0.92
+       },
+       {
+        "id": "0d866fb4",
+        "kto": "tk6",
+        "sytuacja": "rozmowa",
+        "opis": "w kolejce i przy jedzeniu: frytki",
+        "pl": "Długa była.",
+        "en": "It was a long one.",
+        "plik_pl": "tk6_0d866fb4.wav",
+        "plik_en": "tk6_0d866fb4_en.wav",
+        "emocja": "spokojnie",
+        "tempo": 1.0
+       }
+      ]
+     }
+    ]
+   },
+   {
+    "miejsce": "PULS",
+    "tytul": "dyskoteka i kolejka do wejścia",
+    "zdania": [
+     {
+      "id": "5cf8f448",
+      "kto": "tm3",
+      "sytuacja": "kolejka",
+      "opis": "dyskoteka i kolejka do wejścia",
+      "pl": "Jesteśmy na liście! Na jakiejś na pewno!",
+      "en": "We're on the list! On some list, surely!",
+      "plik_pl": "tm3_5cf8f448.wav",
+      "plik_en": "tm3_5cf8f448_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "5cf8f448",
+      "kto": "tk5",
+      "sytuacja": "kolejka",
+      "opis": "dyskoteka i kolejka do wejścia",
+      "pl": "Jesteśmy na liście! Na jakiejś na pewno!",
+      "en": "We're on the list! On some list, surely!",
+      "plik_pl": "tk5_5cf8f448.wav",
+      "plik_en": "tk5_5cf8f448_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "fb9cce66",
+      "kto": "tk1",
+      "sytuacja": "kolejka",
+      "opis": "dyskoteka i kolejka do wejścia",
+      "pl": "Te buty są do stania, nie do tańczenia. I nie do stania.",
+      "en": "These shoes are for standing, not dancing. And not for standing either.",
+      "plik_pl": "tk1_fb9cce66.wav",
+      "plik_en": "tk1_fb9cce66_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "6d26723d",
+      "kto": "tm4",
+      "sytuacja": "parkiet",
+      "opis": "dyskoteka i kolejka do wejścia",
+      "pl": "Co?! Nic nie słyszę!",
+      "en": "What?! I can't hear a thing!",
+      "plik_pl": "tm4_6d26723d.wav",
+      "plik_en": "tm4_6d26723d_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "6d26723d",
+      "kto": "tk2",
+      "sytuacja": "parkiet",
+      "opis": "dyskoteka i kolejka do wejścia",
+      "pl": "Co?! Nic nie słyszę!",
+      "en": "What?! I can't hear a thing!",
+      "plik_pl": "tk2_6d26723d.wav",
+      "plik_en": "tk2_6d26723d_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "90c3aa26",
+      "kto": "tm6",
+      "sytuacja": "parkiet",
+      "opis": "dyskoteka i kolejka do wejścia",
+      "pl": "Jeszcze jeden! Jeszcze jeden!",
+      "en": "One more! One more!",
+      "plik_pl": "tm6_90c3aa26.wav",
+      "plik_en": "tm6_90c3aa26_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "90c3aa26",
+      "kto": "tk3",
+      "sytuacja": "parkiet",
+      "opis": "dyskoteka i kolejka do wejścia",
+      "pl": "Jeszcze jeden! Jeszcze jeden!",
+      "en": "One more! One more!",
+      "plik_pl": "tk3_90c3aa26.wav",
+      "plik_en": "tk3_90c3aa26_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "a811316a",
+      "kto": "tm5",
+      "sytuacja": "bar",
+      "opis": "dyskoteka i kolejka do wejścia",
+      "pl": "Dwie wody! Nie głowy! WODY!",
+      "en": "Two waters! Not daughters! WATERS!",
+      "plik_pl": "tm5_a811316a.wav",
+      "plik_en": "tm5_a811316a_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "7343c97a",
+      "kto": "tm1",
+      "sytuacja": "wychodzi",
+      "opis": "dyskoteka i kolejka do wejścia",
+      "pl": "Dzwoni mi w uszach. Odbierzesz?",
+      "en": "My ears are ringing. Will you get it?",
+      "plik_pl": "tm1_7343c97a.wav",
+      "plik_en": "tm1_7343c97a_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "7343c97a",
+      "kto": "tk4",
+      "sytuacja": "wychodzi",
+      "opis": "dyskoteka i kolejka do wejścia",
+      "pl": "Dzwoni mi w uszach. Odbierzesz?",
+      "en": "My ears are ringing. Will you get it?",
+      "plik_pl": "tk4_7343c97a.wav",
+      "plik_en": "tk4_7343c97a_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "f1a160d2",
+      "kto": "tm2",
+      "sytuacja": "wychodzi",
+      "opis": "dyskoteka i kolejka do wejścia",
+      "pl": "Było super. Gdzie są moje stopy?",
+      "en": "That was great. Where are my feet?",
+      "plik_pl": "tm2_f1a160d2.wav",
+      "plik_en": "tm2_f1a160d2_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "f1a160d2",
+      "kto": "tk6",
+      "sytuacja": "wychodzi",
+      "opis": "dyskoteka i kolejka do wejścia",
+      "pl": "Było super. Gdzie są moje stopy?",
+      "en": "That was great. Where are my feet?",
+      "plik_pl": "tk6_f1a160d2.wav",
+      "plik_en": "tk6_f1a160d2_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "KASYNO",
+    "tytul": "goście kasyna",
+    "zdania": [
+     {
+      "id": "294d67bf",
+      "kto": "tm3",
+      "sytuacja": "gra",
+      "opis": "goście kasyna",
+      "pl": "Teraz. Czuję to. Teraz.",
+      "en": "Now. I can feel it. Now.",
+      "plik_pl": "tm3_294d67bf.wav",
+      "plik_en": "tm3_294d67bf_en.wav",
+      "emocja": "skupienie",
+      "tempo": 0.92
+     },
+     {
+      "id": "294d67bf",
+      "kto": "tk5",
+      "sytuacja": "gra",
+      "opis": "goście kasyna",
+      "pl": "Teraz. Czuję to. Teraz.",
+      "en": "Now. I can feel it. Now.",
+      "plik_pl": "tk5_294d67bf.wav",
+      "plik_en": "tk5_294d67bf_en.wav",
+      "emocja": "skupienie",
+      "tempo": 0.92
+     },
+     {
+      "id": "0e82183c",
+      "kto": "tm4",
+      "sytuacja": "wygrywa",
+      "opis": "goście kasyna",
+      "pl": "Mam! Mam! Nie dotykajcie mnie, mam!",
+      "en": "Got it! Got it! Don't touch me, I've got it!",
+      "plik_pl": "tm4_0e82183c.wav",
+      "plik_en": "tm4_0e82183c_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "0e82183c",
+      "kto": "tk1",
+      "sytuacja": "wygrywa",
+      "opis": "goście kasyna",
+      "pl": "Mam! Mam! Nie dotykajcie mnie, mam!",
+      "en": "Got it! Got it! Don't touch me, I've got it!",
+      "plik_pl": "tk1_0e82183c.wav",
+      "plik_en": "tk1_0e82183c_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "a17ad90b",
+      "kto": "tm6",
+      "sytuacja": "przegrywa",
+      "opis": "goście kasyna",
+      "pl": "To były pieniądze na opony.",
+      "en": "That was the tire money.",
+      "plik_pl": "tm6_a17ad90b.wav",
+      "plik_en": "tm6_a17ad90b_en.wav",
+      "emocja": "przygaszony",
+      "tempo": 0.92
+     },
+     {
+      "id": "a17ad90b",
+      "kto": "tk2",
+      "sytuacja": "przegrywa",
+      "opis": "goście kasyna",
+      "pl": "To były pieniądze na opony.",
+      "en": "That was the tire money.",
+      "plik_pl": "tk2_a17ad90b.wav",
+      "plik_en": "tk2_a17ad90b_en.wav",
+      "emocja": "przygaszony",
+      "tempo": 0.92
+     },
+     {
+      "id": "940869d7",
+      "kto": "tk3",
+      "sytuacja": "oglada",
+      "opis": "goście kasyna",
+      "pl": "Ja tylko patrzę. To najtańsza gra.",
+      "en": "I'm just watching. It's the cheapest game.",
+      "plik_pl": "tk3_940869d7.wav",
+      "plik_en": "tk3_940869d7_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "26f25a9f",
+      "kto": "tm5",
+      "sytuacja": "konczy",
+      "opis": "goście kasyna",
+      "pl": "Wychodzę na zero. To dziś mój sukces.",
+      "en": "I'm breaking even. That's my victory today.",
+      "plik_pl": "tm5_26f25a9f.wav",
+      "plik_en": "tm5_26f25a9f_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "ARENA",
+    "tytul": "przed galą, w kolejce",
+    "zdania": [
+     {
+      "id": "b5493233",
+      "kto": "tm1",
+      "sytuacja": "kolejka",
+      "opis": "przed galą, w kolejce",
+      "pl": "Pół nocy stania dla dziesięciu sekund. Kocham to!",
+      "en": "Half the night in line for ten seconds. I love it!",
+      "plik_pl": "tm1_b5493233.wav",
+      "plik_en": "tm1_b5493233_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "b5493233",
+      "kto": "tk4",
+      "sytuacja": "kolejka",
+      "opis": "przed galą, w kolejce",
+      "pl": "Pół nocy stania dla dziesięciu sekund. Kocham to!",
+      "en": "Half the night in line for ten seconds. I love it!",
+      "plik_pl": "tk4_b5493233.wav",
+      "plik_en": "tk4_b5493233_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "fc633af3",
+      "kto": "tm2",
+      "sytuacja": "typuje",
+      "opis": "przed galą, w kolejce",
+      "pl": "Pierwsza runda. Mówię ci, pierwsza!",
+      "en": "First round. I'm telling you, first!",
+      "plik_pl": "tm2_fc633af3.wav",
+      "plik_en": "tm2_fc633af3_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "fc633af3",
+      "kto": "tk6",
+      "sytuacja": "typuje",
+      "opis": "przed galą, w kolejce",
+      "pl": "Pierwsza runda. Mówię ci, pierwsza!",
+      "en": "First round. I'm telling you, first!",
+      "plik_pl": "tk6_fc633af3.wav",
+      "plik_en": "tk6_fc633af3_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "9bfe4530",
+      "kto": "tm3",
+      "sytuacja": "typuje",
+      "opis": "przed galą, w kolejce",
+      "pl": "Krov go zje. I nawet nie popije.",
+      "en": "Krov will eat him up. And won't even need a drink.",
+      "plik_pl": "tm3_9bfe4530.wav",
+      "plik_en": "tm3_9bfe4530_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "52c7ab0c",
+      "kto": "tk5",
+      "sytuacja": "typuje",
+      "opis": "przed galą, w kolejce",
+      "pl": "Zobaczysz, Nyxa zrobi to jednym kolanem.",
+      "en": "You'll see, Nyxa will do it with one knee.",
+      "plik_pl": "tk5_52c7ab0c.wav",
+      "plik_en": "tk5_52c7ab0c_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "56c19147",
+      "kto": "tk1",
+      "sytuacja": "bilet",
+      "opis": "przed galą, w kolejce",
+      "pl": "Gdzie są bilety? Miałeś mieć bilety!",
+      "en": "Where are the tickets? You were supposed to have the tickets!",
+      "plik_pl": "tk1_56c19147.wav",
+      "plik_en": "tk1_56c19147_en.wav",
+      "emocja": "strach",
+      "tempo": 1.16
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "ARENA",
+    "tytul": "na trybunach, tylko krótkie okrzyki",
+    "zdania": [
+     {
+      "id": "47f591c0",
+      "kto": "tm4",
+      "sytuacja": "okrzyk",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Brax! Brax! Brax!",
+      "en": "Brax! Brax! Brax!",
+      "plik_pl": "tm4_47f591c0.wav",
+      "plik_en": "tm4_47f591c0_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "47f591c0",
+      "kto": "tk2",
+      "sytuacja": "okrzyk",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Brax! Brax! Brax!",
+      "en": "Brax! Brax! Brax!",
+      "plik_pl": "tk2_47f591c0.wav",
+      "plik_en": "tk2_47f591c0_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "6fb59955",
+      "kto": "tm6",
+      "sytuacja": "okrzyk",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Nyxa! Nyxa! Nyxa!",
+      "en": "Nyxa! Nyxa! Nyxa!",
+      "plik_pl": "tm6_6fb59955.wav",
+      "plik_en": "tm6_6fb59955_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "6fb59955",
+      "kto": "tk3",
+      "sytuacja": "okrzyk",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Nyxa! Nyxa! Nyxa!",
+      "en": "Nyxa! Nyxa! Nyxa!",
+      "plik_pl": "tk3_6fb59955.wav",
+      "plik_en": "tk3_6fb59955_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "e9b1151a",
+      "kto": "tm5",
+      "sytuacja": "cios",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Tak! Jeszcze raz!",
+      "en": "Yes! Again!",
+      "plik_pl": "tm5_e9b1151a.wav",
+      "plik_en": "tm5_e9b1151a_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "e9b1151a",
+      "kto": "tk4",
+      "sytuacja": "cios",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Tak! Jeszcze raz!",
+      "en": "Yes! Again!",
+      "plik_pl": "tk4_e9b1151a.wav",
+      "plik_en": "tk4_e9b1151a_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "820a3be1",
+      "kto": "tm1",
+      "sytuacja": "cios",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Uuu, to bolało nawet tutaj!",
+      "en": "Ooh, I felt that up here!",
+      "plik_pl": "tm1_820a3be1.wav",
+      "plik_en": "tm1_820a3be1_en.wav",
+      "emocja": "odruch",
+      "tempo": 1.14
+     },
+     {
+      "id": "820a3be1",
+      "kto": "tk6",
+      "sytuacja": "cios",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Uuu, to bolało nawet tutaj!",
+      "en": "Ooh, I felt that up here!",
+      "plik_pl": "tk6_820a3be1.wav",
+      "plik_en": "tk6_820a3be1_en.wav",
+      "emocja": "odruch",
+      "tempo": 1.14
+     },
+     {
+      "id": "c7a06796",
+      "kto": "tm2",
+      "sytuacja": "garda",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Ręce wyżej! Ręce!",
+      "en": "Hands up! Hands!",
+      "plik_pl": "tm2_c7a06796.wav",
+      "plik_en": "tm2_c7a06796_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "c7a06796",
+      "kto": "tk5",
+      "sytuacja": "garda",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Ręce wyżej! Ręce!",
+      "en": "Hands up! Hands!",
+      "plik_pl": "tk5_c7a06796.wav",
+      "plik_en": "tk5_c7a06796_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "4499acb2",
+      "kto": "tm3",
+      "sytuacja": "wstawaj",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Wstawaj! Wstawaj!",
+      "en": "Get up! Get up!",
+      "plik_pl": "tm3_4499acb2.wav",
+      "plik_en": "tm3_4499acb2_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "4499acb2",
+      "kto": "tk1",
+      "sytuacja": "wstawaj",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Wstawaj! Wstawaj!",
+      "en": "Get up! Get up!",
+      "plik_pl": "tk1_4499acb2.wav",
+      "plik_en": "tk1_4499acb2_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "55cf5589",
+      "kto": "tm4",
+      "sytuacja": "nudno",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Bić się, a nie przytulać!",
+      "en": "Fight, don't cuddle!",
+      "plik_pl": "tm4_55cf5589.wav",
+      "plik_en": "tm4_55cf5589_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "55cf5589",
+      "kto": "tk2",
+      "sytuacja": "nudno",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "Bić się, a nie przytulać!",
+      "en": "Fight, don't cuddle!",
+      "plik_pl": "tk2_55cf5589.wav",
+      "plik_en": "tk2_55cf5589_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "1a626142",
+      "kto": "tm6",
+      "sytuacja": "koniec",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "O matko! Koniec! Po walce!",
+      "en": "Oh my! That's it! Fight's over!",
+      "plik_pl": "tm6_1a626142.wav",
+      "plik_en": "tm6_1a626142_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "1a626142",
+      "kto": "tk3",
+      "sytuacja": "koniec",
+      "opis": "na trybunach, tylko krótkie okrzyki",
+      "pl": "O matko! Koniec! Po walce!",
+      "en": "Oh my! That's it! Fight's over!",
+      "plik_pl": "tk3_1a626142.wav",
+      "plik_en": "tk3_1a626142_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "SILOWNIA",
+    "tytul": "siłownia",
+    "zdania": [
+     {
+      "id": "dcc2a47e",
+      "kto": "tm5",
+      "sytuacja": "trening",
+      "opis": "siłownia",
+      "pl": "Ostatnie... powtórzenie... kłamałem, jeszcze jedno!",
+      "en": "Last... rep... I lied, one more!",
+      "plik_pl": "tm5_dcc2a47e.wav",
+      "plik_en": "tm5_dcc2a47e_en.wav",
+      "emocja": "walka",
+      "tempo": 1.16
+     },
+     {
+      "id": "715c66f0",
+      "kto": "tk4",
+      "sytuacja": "trening",
+      "opis": "siłownia",
+      "pl": "Kto wymyślił brzuszki, ten nie miał brzucha.",
+      "en": "Whoever invented crunches never had a belly.",
+      "plik_pl": "tk4_715c66f0.wav",
+      "plik_en": "tk4_715c66f0_en.wav",
+      "emocja": "zdyszany_spokoj",
+      "tempo": 0.95
+     },
+     {
+      "id": "0821edd9",
+      "kto": "tm1",
+      "sytuacja": "sprzet",
+      "opis": "siłownia",
+      "pl": "Dużo ci zostało? Bo stoję i udaję, że się rozciągam.",
+      "en": "Got many left? I'm standing here pretending to stretch.",
+      "plik_pl": "tm1_0821edd9.wav",
+      "plik_en": "tm1_0821edd9_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "0821edd9",
+      "kto": "tk6",
+      "sytuacja": "sprzet",
+      "opis": "siłownia",
+      "pl": "Dużo ci zostało? Bo stoję i udaję, że się rozciągam.",
+      "en": "Got many left? I'm standing here pretending to stretch.",
+      "plik_pl": "tk6_0821edd9.wav",
+      "plik_en": "tk6_0821edd9_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "64351511",
+      "kto": "tm2",
+      "sytuacja": "lustro",
+      "opis": "siłownia",
+      "pl": "Rośnie. Prawa trochę szybciej.",
+      "en": "It's growing. The right one a bit faster.",
+      "plik_pl": "tm2_64351511.wav",
+      "plik_en": "tm2_64351511_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "SZPITAL",
+    "tytul": "poczekalnia w szpitalu",
+    "zdania": [
+     {
+      "id": "1c01b730",
+      "kto": "tm3",
+      "sytuacja": "czeka",
+      "opis": "poczekalnia w szpitalu",
+      "pl": "Pan też na dziesiątą? To już nas ośmioro.",
+      "en": "You too at ten o'clock? That makes eight of us.",
+      "plik_pl": "tm3_1c01b730.wav",
+      "plik_en": "tm3_1c01b730_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "1c01b730",
+      "kto": "tk5",
+      "sytuacja": "czeka",
+      "opis": "poczekalnia w szpitalu",
+      "pl": "Pan też na dziesiątą? To już nas ośmioro.",
+      "en": "You too at ten o'clock? That makes eight of us.",
+      "plik_pl": "tk5_1c01b730.wav",
+      "plik_en": "tk5_1c01b730_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "0b5fa474",
+      "kto": "tm4",
+      "sytuacja": "czeka",
+      "opis": "poczekalnia w szpitalu",
+      "pl": "To nic, tylko drzwi mnie oddały.",
+      "en": "It's nothing, a door hit me back.",
+      "plik_pl": "tm4_0b5fa474.wav",
+      "plik_en": "tm4_0b5fa474_en.wav",
+      "emocja": "zart",
+      "tempo": 1.0
+     },
+     {
+      "id": "9f67e4f7",
+      "kto": "tk1",
+      "sytuacja": "czeka",
+      "opis": "poczekalnia w szpitalu",
+      "pl": "Nie czytaj o tym w telefonie. Proszę cię.",
+      "en": "Don't read about it on your phone. Please.",
+      "plik_pl": "tk1_9f67e4f7.wav",
+      "plik_en": "tk1_9f67e4f7_en.wav",
+      "emocja": "czujnie",
+      "tempo": 0.95
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "BANK",
+    "tytul": "kolejka w banku",
+    "zdania": [
+     {
+      "id": "c38c9ae9",
+      "kto": "tm6",
+      "sytuacja": "kolejka",
+      "opis": "kolejka w banku",
+      "pl": "Numerek dwieście jedenaście. Obsługują czternasty.",
+      "en": "Ticket two hundred eleven. They're serving fourteen.",
+      "plik_pl": "tm6_c38c9ae9.wav",
+      "plik_en": "tm6_c38c9ae9_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "c38c9ae9",
+      "kto": "tk2",
+      "sytuacja": "kolejka",
+      "opis": "kolejka w banku",
+      "pl": "Numerek dwieście jedenaście. Obsługują czternasty.",
+      "en": "Ticket two hundred eleven. They're serving fourteen.",
+      "plik_pl": "tk2_c38c9ae9.wav",
+      "plik_en": "tk2_c38c9ae9_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "650bbb58",
+      "kto": "tk3",
+      "sytuacja": "okienko",
+      "opis": "kolejka w banku",
+      "pl": "Chcę zapytać, gdzie się podziała moja wypłata.",
+      "en": "I'd like to ask where my salary went.",
+      "plik_pl": "tk3_650bbb58.wav",
+      "plik_en": "tk3_650bbb58_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "HOTEL",
+    "tytul": "goście hotelu",
+    "zdania": [
+     {
+      "id": "ca0f98af",
+      "kto": "tm5",
+      "sytuacja": "melduje_sie",
+      "opis": "goście hotelu",
+      "pl": "Dzień dobry! Pokój z widokiem i bez dzieci za ścianą!",
+      "en": "Hello! A room with a view and no kids next door!",
+      "plik_pl": "tm5_ca0f98af.wav",
+      "plik_en": "tm5_ca0f98af_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "ca0f98af",
+      "kto": "tk4",
+      "sytuacja": "melduje_sie",
+      "opis": "goście hotelu",
+      "pl": "Dzień dobry! Pokój z widokiem i bez dzieci za ścianą!",
+      "en": "Hello! A room with a view and no kids next door!",
+      "plik_pl": "tk4_ca0f98af.wav",
+      "plik_en": "tk4_ca0f98af_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "5cac81bc",
+      "kto": "tm1",
+      "sytuacja": "winda",
+      "opis": "goście hotelu",
+      "pl": "Które piętro? Ja jadę tam, gdzie śniadanie.",
+      "en": "Which floor? I'm going wherever breakfast is.",
+      "plik_pl": "tm1_5cac81bc.wav",
+      "plik_en": "tm1_5cac81bc_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "105dc9b4",
+      "kto": "tk6",
+      "sytuacja": "sniadanie",
+      "opis": "goście hotelu",
+      "pl": "Weź dwie bułki. Jedną do torebki. Szybko.",
+      "en": "Take two rolls. One for my purse. Quick.",
+      "plik_pl": "tk6_105dc9b4.wav",
+      "plik_en": "tk6_105dc9b4_en.wav",
+      "emocja": "noc",
+      "tempo": 0.93
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "SALON",
+    "tytul": "oglądają auta",
+    "zdania": [
+     {
+      "id": "50f9470e",
+      "kto": "tm2",
+      "sytuacja": "oglada",
+      "opis": "oglądają auta",
+      "pl": "Nie dotykam. Oddycham tylko w jego stronę.",
+      "en": "I'm not touching. Just breathing in its direction.",
+      "plik_pl": "tm2_50f9470e.wav",
+      "plik_en": "tm2_50f9470e_en.wav",
+      "emocja": "cicha_radosc",
+      "tempo": 0.98
+     },
+     {
+      "id": "c5b780f2",
+      "kto": "tk5",
+      "sytuacja": "oglada",
+      "opis": "oglądają auta",
+      "pl": "Ładny. A gdzie się wkłada zakupy?",
+      "en": "Pretty. And where do the groceries go?",
+      "plik_pl": "tk5_c5b780f2.wav",
+      "plik_en": "tk5_c5b780f2_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "8ea59dc5",
+      "kto": "tm3",
+      "sytuacja": "marzy",
+      "opis": "oglądają auta",
+      "pl": "Jeszcze tylko trzydzieści lat rat.",
+      "en": "Just thirty more years of installments.",
+      "plik_pl": "tm3_8ea59dc5.wav",
+      "plik_en": "tm3_8ea59dc5_en.wav",
+      "emocja": "przygaszony",
+      "tempo": 0.92
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "PORT",
+    "tytul": "port i statki",
+    "zdania": [
+     {
+      "id": "67030d4d",
+      "kto": "tm4",
+      "sytuacja": "oglada",
+      "opis": "port i statki",
+      "pl": "Zawsze macham statkom. Kiedyś ktoś odmachał.",
+      "en": "I always wave at the ships. Once somebody waved back.",
+      "plik_pl": "tm4_67030d4d.wav",
+      "plik_en": "tm4_67030d4d_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "67030d4d",
+      "kto": "tk1",
+      "sytuacja": "oglada",
+      "opis": "port i statki",
+      "pl": "Zawsze macham statkom. Kiedyś ktoś odmachał.",
+      "en": "I always wave at the ships. Once somebody waved back.",
+      "plik_pl": "tk1_67030d4d.wav",
+      "plik_en": "tk1_67030d4d_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     },
+     {
+      "id": "7b4290dd",
+      "kto": "tm6",
+      "sytuacja": "oglada",
+      "opis": "port i statki",
+      "pl": "Taki wielki i pływa. A ja w wannie tonę.",
+      "en": "That big, and it floats. And I sink in the bathtub.",
+      "plik_pl": "tm6_7b4290dd.wav",
+      "plik_en": "tm6_7b4290dd_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     },
+     {
+      "id": "ff13e1b2",
+      "kto": "tm5",
+      "sytuacja": "rejs",
+      "opis": "port i statki",
+      "pl": "Bierz aparat, bierz kurtkę, płyniemy!",
+      "en": "Grab the camera, grab a jacket, we're sailing!",
+      "plik_pl": "tm5_ff13e1b2.wav",
+      "plik_en": "tm5_ff13e1b2_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "ff13e1b2",
+      "kto": "tk2",
+      "sytuacja": "rejs",
+      "opis": "port i statki",
+      "pl": "Bierz aparat, bierz kurtkę, płyniemy!",
+      "en": "Grab the camera, grab a jacket, we're sailing!",
+      "plik_pl": "tk2_ff13e1b2.wav",
+      "plik_en": "tk2_ff13e1b2_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "TOR",
+    "tytul": "na torze kładów",
+    "zdania": [
+     {
+      "id": "0651cf4d",
+      "kto": "tm1",
+      "sytuacja": "kibicuje",
+      "opis": "na torze kładów",
+      "pl": "Gazu! Gazu! Zakręt! ZAKRĘT!",
+      "en": "Go! Go! Corner! CORNER!",
+      "plik_pl": "tm1_0651cf4d.wav",
+      "plik_en": "tm1_0651cf4d_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "0651cf4d",
+      "kto": "tk3",
+      "sytuacja": "kibicuje",
+      "opis": "na torze kładów",
+      "pl": "Gazu! Gazu! Zakręt! ZAKRĘT!",
+      "en": "Go! Go! Corner! CORNER!",
+      "plik_pl": "tk3_0651cf4d.wav",
+      "plik_en": "tk3_0651cf4d_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "a4d10767",
+      "kto": "tm2",
+      "sytuacja": "po_jezdzie",
+      "opis": "na torze kładów",
+      "pl": "Mam błoto w zębach! Jeszcze raz!",
+      "en": "I've got mud in my teeth! Again!",
+      "plik_pl": "tm2_a4d10767.wav",
+      "plik_en": "tm2_a4d10767_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "a4d10767",
+      "kto": "tk4",
+      "sytuacja": "po_jezdzie",
+      "opis": "na torze kładów",
+      "pl": "Mam błoto w zębach! Jeszcze raz!",
+      "en": "I've got mud in my teeth! Again!",
+      "plik_pl": "tk4_a4d10767.wav",
+      "plik_en": "tk4_a4d10767_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "RANCZO",
+    "tytul": "pokaz byków",
+    "zdania": [
+     {
+      "id": "930649ba",
+      "kto": "tm3",
+      "sytuacja": "oglada",
+      "opis": "pokaz byków",
+      "pl": "On na mnie popatrzył. Widzieliście?",
+      "en": "He looked at me. Did you see?",
+      "plik_pl": "tm3_930649ba.wav",
+      "plik_en": "tm3_930649ba_en.wav",
+      "emocja": "odruch",
+      "tempo": 1.14
+     },
+     {
+      "id": "930649ba",
+      "kto": "tk6",
+      "sytuacja": "oglada",
+      "opis": "pokaz byków",
+      "pl": "On na mnie popatrzył. Widzieliście?",
+      "en": "He looked at me. Did you see?",
+      "plik_pl": "tk6_930649ba.wav",
+      "plik_en": "tk6_930649ba_en.wav",
+      "emocja": "odruch",
+      "tempo": 1.14
+     },
+     {
+      "id": "a40c77a7",
+      "kto": "tk5",
+      "sytuacja": "oglada",
+      "opis": "pokaz byków",
+      "pl": "Taki duży, a rzęsy jak z reklamy.",
+      "en": "So big, and lashes like in a commercial.",
+      "plik_pl": "tk5_a40c77a7.wav",
+      "plik_en": "tk5_a40c77a7_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "KINO",
+    "tytul": "kino",
+    "zdania": [
+     {
+      "id": "1f7b227a",
+      "kto": "tm4",
+      "sytuacja": "przed",
+      "opis": "kino",
+      "pl": "Duży popcorn. Większy. Ten, co wygląda jak wiadro.",
+      "en": "Large popcorn. Larger. The one that looks like a bucket.",
+      "plik_pl": "tm4_1f7b227a.wav",
+      "plik_en": "tm4_1f7b227a_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "1f7b227a",
+      "kto": "tk1",
+      "sytuacja": "przed",
+      "opis": "kino",
+      "pl": "Duży popcorn. Większy. Ten, co wygląda jak wiadro.",
+      "en": "Large popcorn. Larger. The one that looks like a bucket.",
+      "plik_pl": "tk1_1f7b227a.wav",
+      "plik_en": "tk1_1f7b227a_en.wav",
+      "emocja": "zywo",
+      "tempo": 1.1
+     },
+     {
+      "id": "5f3d461b",
+      "kto": "tm6",
+      "sytuacja": "w_trakcie",
+      "opis": "kino",
+      "pl": "Ciii! Teraz najważniejsze!",
+      "en": "Shhh! This is the important part!",
+      "plik_pl": "tm6_5f3d461b.wav",
+      "plik_en": "tm6_5f3d461b_en.wav",
+      "emocja": "noc",
+      "tempo": 0.93
+     },
+     {
+      "id": "5f3d461b",
+      "kto": "tk2",
+      "sytuacja": "w_trakcie",
+      "opis": "kino",
+      "pl": "Ciii! Teraz najważniejsze!",
+      "en": "Shhh! This is the important part!",
+      "plik_pl": "tk2_5f3d461b.wav",
+      "plik_en": "tk2_5f3d461b_en.wav",
+      "emocja": "noc",
+      "tempo": 0.93
+     },
+     {
+      "id": "ed30279b",
+      "kto": "tm5",
+      "sytuacja": "w_trakcie",
+      "opis": "kino",
+      "pl": "To jej brat bliźniak. Zobaczysz. Od początku mówię.",
+      "en": "It's her twin brother. You'll see. I've been saying it from the start.",
+      "plik_pl": "tm5_ed30279b.wav",
+      "plik_en": "tm5_ed30279b_en.wav",
+      "emocja": "noc",
+      "tempo": 0.93
+     },
+     {
+      "id": "b97fe3c4",
+      "kto": "tk3",
+      "sytuacja": "po",
+      "opis": "kino",
+      "pl": "Płakałam tylko raz. Od początku do końca.",
+      "en": "I only cried once. From start to finish.",
+      "plik_pl": "tk3_b97fe3c4.wav",
+      "plik_en": "tk3_b97fe3c4_en.wav",
+      "emocja": "cieplo",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": []
+   },
+   {
+    "miejsce": "KREGLE",
+    "tytul": "kręgle i bilard",
+    "zdania": [
+     {
+      "id": "e1137e62",
+      "kto": "tm1",
+      "sytuacja": "rzut",
+      "opis": "kręgle i bilard",
+      "pl": "Prosto! Prosto! No i rynna.",
+      "en": "Straight! Straight! And... gutter.",
+      "plik_pl": "tm1_e1137e62.wav",
+      "plik_en": "tm1_e1137e62_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "e1137e62",
+      "kto": "tk4",
+      "sytuacja": "rzut",
+      "opis": "kręgle i bilard",
+      "pl": "Prosto! Prosto! No i rynna.",
+      "en": "Straight! Straight! And... gutter.",
+      "plik_pl": "tk4_e1137e62.wav",
+      "plik_en": "tk4_e1137e62_en.wav",
+      "emocja": "krzyk",
+      "tempo": 1.1
+     },
+     {
+      "id": "fc823c7f",
+      "kto": "tm2",
+      "sytuacja": "strike",
+      "opis": "kręgle i bilard",
+      "pl": "Wszystkie! Wszystkie leżą!",
+      "en": "All of them! They're all down!",
+      "plik_pl": "tm2_fc823c7f.wav",
+      "plik_en": "tm2_fc823c7f_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "fc823c7f",
+      "kto": "tk6",
+      "sytuacja": "strike",
+      "opis": "kręgle i bilard",
+      "pl": "Wszystkie! Wszystkie leżą!",
+      "en": "All of them! They're all down!",
+      "plik_pl": "tk6_fc823c7f.wav",
+      "plik_en": "tk6_fc823c7f_en.wav",
+      "emocja": "radosc",
+      "tempo": 1.12
+     },
+     {
+      "id": "264efd87",
+      "kto": "tm3",
+      "sytuacja": "bilard",
+      "opis": "kręgle i bilard",
+      "pl": "Bila do rogu. Mówię, do którego, jak wpadnie.",
+      "en": "Ball in the corner. I'll tell you which one once it drops.",
+      "plik_pl": "tm3_264efd87.wav",
+      "plik_en": "tm3_264efd87_en.wav",
+      "emocja": "zaczepnie",
+      "tempo": 1.06
+     },
+     {
+      "id": "d127febc",
+      "kto": "tk5",
+      "sytuacja": "bilard",
+      "opis": "kręgle i bilard",
+      "pl": "Nie pukaj w stół. I tak trafię.",
+      "en": "Don't knock on the table. I'll make it anyway.",
+      "plik_pl": "tk5_d127febc.wav",
+      "plik_en": "tk5_d127febc_en.wav",
+      "emocja": "spokojnie",
+      "tempo": 1.0
+     }
+    ],
+    "rozmowy": []
+   }
+  ]
+ },
  "zapowiedz_gali": {
   "opis": "Teksty z GLOSY_ZAPOWIADAJACY.md bez zmian. mowione = jak przeciągnąć imię na nagraniu, na ekranie zwykłe imię.",
   "kwestie": [
