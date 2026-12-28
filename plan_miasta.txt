@@ -169,7 +169,7 @@ D|6 T07 dom;9.5 BANK praca_ochrona;13.5 BANK kawa;14.5 BANK praca_ochrona;17.5 P
 D|6 T07 dom;7.5 BANK praca_ochrona;11 BANK kawa;12 BANK praca_ochrona;14.5 RYNEK stoi;16.5 T07 dom;21.5 T07 spi
 O|kelner|Kelner Adam
 D|6 T06 dom;10 MARINA praca_kelner;15 MARINA je;16 MARINA praca_kelner;21.5 T06 dom;23 T06 spi
-D|6 T06 dom;10.5 MARINA praca_kelner;15.5 BURGER je;16.5 MARINA praca_kelner;21.5 T06 dom;23 T06 spi
+D|6 T06 dom;10.5 MARINA praca_kelner;15.5 BIURO zalatwia;16.5 MARINA praca_kelner;21.5 MARINA je;22.5 T06 spi
 D|6 T06 dom;10 MARINA praca_kelner;14.5 KEBAB je;15.75 MARINA praca_kelner;21 RYNEK rozmawia;22.5 T06 spi
 O|barman|Barman Czarek
 D|6 T04 spi;14 T04 dom;16 PIZZA je;17.5 T04 dom;21.5 PULS_BAR praca_bar;29.5 T04 spi
@@ -188,7 +188,7 @@ D|6 T05 spi;11 T05 dom;14 KASYNO praca_karty;18.5 KASYNO kawa;19.5 KASYNO praca_
 D|6 T05 spi;11 T05 dom;13 GALERIA zakupy;15.5 KASYNO praca_karty;20 KASYNO rozmawia;21 KASYNO praca_karty;25 T05 spi
 D|6 T05 spi;11 T05 dom;13.5 KASYNO praca_karty;17.5 KASYNO telefon;18.5 KASYNO praca_karty;22 T05 dom;24 T05 spi
 O|recepcja|Recepcjonistka Lena
-D|6 T04 dom;7 HOTEL praca_lada;11 HOTEL kawa;12 HOTEL praca_lada;15 GALERIA zakupy;17 T04 dom;20 BAR piwo;22.5 T04 spi
+D|6 T04 dom;7 HOTEL praca_lada;11 HOTEL kawa;12 HOTEL praca_lada;15 BIURO zalatwia;16 GALERIA zakupy;17 T04 dom;20 BAR piwo;22.5 T04 spi
 D|6 T04 dom;8.5 HOTEL praca_lada;12.5 HOTEL telefon;13.5 HOTEL praca_lada;16.5 BAR rozmawia;18.5 T04 spi
 D|6 T04 dom;6.5 HOTEL praca_lada;10 HOTEL rozmawia;11 HOTEL praca_lada;13.5 PROMENADA_S spacer;15.5 T04 dom;20.25 PROMENADA_Z spacer;22 T04 spi
 O|pokojowka|Hania z hotelu
@@ -222,7 +222,7 @@ D|6 T07 dom;7.5 BANK praca_lada;11 BANK telefon;12 BANK praca_lada;14.5 BAR kawa
 O|dyrektor|Dyrektor Halicki
 D|6 P1 dom;9 BANK praca_biuro;12 BANK kawa;13 BANK praca_biuro;15 KASYNO stol;17 P1 dom;19 RYNEK rozmawia;22.25 PULS rozmawia;24.75 P1 spi
 D|6 P1 dom;10.5 BANK praca_biuro;13.5 BANK telefon;14.5 BANK praca_biuro;16.5 PORT oglada;18.5 P1 spi
-D|6 P1 dom;8.5 BANK praca_biuro;11 BANK telefon;12 BANK praca_biuro;13.5 SALON oglada;15.5 P1 dom;19 PARK rozmawia;22 PULS tanczy;25 P1 spi
+D|6 P1 dom;8.5 BANK praca_biuro;11 BANK telefon;12 BANK praca_biuro;13.5 SALON oglada;15.25 BIURO zalatwia;16.25 P1 dom;19 PARK rozmawia;22 PULS tanczy;25 P1 spi
 O|kasjerd|Informacja Dworzec
 D|6 DWORZEC praca_lada;10 DWORZEC kawa;11 DWORZEC praca_lada;14 PARK spacer;16 P3 dom;19.75 PROMENADA_S spacer;21.75 P3 spi
 D|6 P3 dom;7.5 DWORZEC praca_lada;11.5 DWORZEC telefon;12.5 DWORZEC praca_lada;15.5 GALERIA zakupy;17.5 P3 dom;20.25 PROMENADA_Z spacer;22 P3 spi
@@ -308,7 +308,7 @@ D|6 T06 dom;7.25 KAWIARNIA praca_sprzedaz;15 GALERIA zakupy;17 PROMENADA_S space
 D|6 T06 dom;7.25 KAWIARNIA praca_sprzedaz;15 PARK rozmawia;17 LODY je;18.5 T06 dom;21.5 T06 spi
 D|6 T06 dom;7.25 KAWIARNIA praca_sprzedaz;15.5 MARINA je;17.5 PROMENADA_W spacer;19 T06 dom;22 T06 spi
 O|celina|Celina
-D|6 P3 dom;8 PROMENADA_W stoi;11.5 KEBAB je;13 PORT stoi;16 GALERIA zakupy;18 P3 dom;21.5 P3 spi
+D|6 P3 dom;8 PROMENADA_W stoi;11.5 KEBAB je;13 PORT stoi;16 BIURO zalatwia;17 GALERIA zakupy;18 P3 dom;21.5 P3 spi
 D|6 P3 dom;8.5 LAS spacer;10.5 PARK stoi;13 P3 dom;15 PORT stoi;18 PIZZA je;19.5 P3 dom;21.5 P3 spi
 D|6 P3 dom;8 PROMENADA_W stoi;11 KAWIARNIA kawa;12.75 RYNEK stoi;15 P3 dom;18 PROMENADA_Z spacer;20 P3 dom;21.5 P3 spi
 O|dorota|Dorota
@@ -334,11 +334,11 @@ D|6 P2 spi;13 P2 dom;14 GALERIA zakupy;16 BAR je;17.5 P2 dom;20.5 PORT stoi;28.5
 O|karol|Karol
 D|6 T06 dom;8 DWORZEC stoi;10 PARK rozmawia;12.5 T06 dom;15 PARK rozmawia;17.5 BURGER je;18.5 T06 dom;21.5 T06 spi
 D|6 T06 dom;7.5 DWORZEC stoi;9.5 SZPITAL siedzi;11 PARK rozmawia;13 T06 dom;15.5 PORT oglada;17.5 PARK rozmawia;19 T06 dom;21.5 T06 spi
-D|6 T06 dom;8 DWORZEC stoi;10 PARK rozmawia;12.5 KEBAB je;14 T06 dom;16.5 RYNEK rozmawia;18.5 T06 dom;21.5 T06 spi
+D|6 T06 dom;8 DWORZEC stoi;10 PARK rozmawia;12.5 KEBAB je;14 BIURO zalatwia;15 T06 dom;16.5 RYNEK rozmawia;18.5 T06 dom;21.5 T06 spi
 O|leszek|Lechu
 D|6 P4 dom;6.75 PORT stoi;11 KAWIARNIA kawa;12.5 P4 dom;15.5 PORT stoi;19.75 BAR piwo;21.75 P4 dom;23 P4 spi
 D|6 P4 dom;6.75 PROMENADA_Z stoi;10.5 P4 dom;13 MARINA je;15 PORT stoi;18 P4 dom;21.5 P4 spi
-D|6 P4 dom;8 SZPITAL siedzi;10 PROMENADA_W stoi;13 KEBAB je;14.5 P4 dom;17 PORT stoi;20 P4 dom;22 P4 spi
+D|6 P4 dom;8 SZPITAL siedzi;10 BIURO zalatwia;11 PROMENADA_W stoi;13 KEBAB je;14.5 P4 dom;17 PORT stoi;20 P4 dom;22 P4 spi
 O|mirek|Mirek
 D|6 T07 spi;8 T07 dom;9.5 PORT oglada;11 BAR praca_sprzedaz;12.5 BAR kawa;13.25 BAR praca_sprzedaz;22 T07 dom;23 T07 spi
 D|6 T07 spi;8 T07 dom;9 GALERIA zakupy;11 BAR praca_sprzedaz;12.5 BAR kawa;13.25 BAR praca_sprzedaz;22 T07 dom;23 T07 spi
@@ -349,7 +349,7 @@ D|6 T04 dom;8 PARK rozmawia;10 BURGER praca_sprzedaz;12.5 BURGER kawa;13.25 BURG
 D|6 T04 dom;8 KAWIARNIA kawa;10 BURGER praca_sprzedaz;18.5 T04 dom;20.5 RYNEK rozmawia;22.5 T04 spi
 O|prezes|Prezes Nowak
 D|6 P1 dom;8 KAWIARNIA kawa;10 BIURO_T12 rozmawia;12.5 HOTEL kawa;14.25 PIZZA je;16.25 BANK zalatwia;18 P1 dom;20 PROMENADA_S spacer;21.5 P1 spi
-D|6 P1 dom;8.5 BIURO_T12 telefon;12 MARINA je;14 BIURO rozmawia;16 SALON oglada;18 P1 dom;22 P1 spi
+D|6 P1 dom;8.5 BIURO_T12 telefon;12 MARINA je;14 PROMENADA_S spacer;15.5 BIURO rozmawia;16.75 SALON oglada;18 P1 dom;22 P1 spi
 D|6 P1 dom;7 PARK biega;9 BANK zalatwia;11 BIURO_T12 rozmawia;13 HOTEL telefon;15 BURGER je;17 P1 dom;20 KASYNO automaty;22 P1 spi
 O|mecenas|Mecenas Lipska
 D|6 T05 dom;8.5 KOMISARIAT rozmawia;10.5 BIURO_T12 rozmawia;13 MARINA je;15 BANK zalatwia;17 T05 dom;19 RYNEK spacer;21 T05 dom;22 T05 spi
@@ -380,7 +380,7 @@ D|6 T07 spi;8.5 T07 dom;10 KEBAB praca_sprzedaz;19.5 T07 dom;22 PULS rozmawia;24
 D|6 T07 spi;8.5 T07 dom;10 KEBAB praca_sprzedaz;12.5 KEBAB kawa;13.25 KEBAB praca_sprzedaz;19.5 PROMENADA_W spacer;21 T07 dom;22.5 T07 spi
 D|6 T07 spi;8.5 T07 dom;10 KEBAB praca_sprzedaz;12.5 KEBAB kawa;13.25 KEBAB praca_sprzedaz;19.5 KASYNO automaty;21.5 T07 dom;23 T07 spi
 O|sportowiec|Sławek
-D|6 P4 dom;7.5 PARK trening;10 P4 dom;12 GALERIA zakupy;14 SIATKA siatka;16 PARK trening;18.5 P4 dom;22 P4 spi
+D|6 P4 dom;7.5 PARK trening;10 BIURO zalatwia;11.75 GALERIA zakupy;14 SIATKA siatka;16 PARK trening;18.5 P4 dom;22 P4 spi
 D|6 P4 dom;7 PROMENADA_S biega;9 PARK trening;11.5 PIZZA je;13 P4 dom;16 AKADEMIA rozmawia;18 PARK trening;20 P4 dom;22 P4 spi
 D|6 P4 dom;7.5 PARK trening;10 KAWIARNIA kawa;12 PLAZA trening;14.5 BURGER je;16 P4 dom;18.5 BOKS worek;20.5 P4 dom;22 P4 spi
 O|biegaczka|Renia
@@ -489,7 +489,7 @@ D|6 PLAZA2 poza;8.5 PROMENADA_Z stoi;11 PLAZA leniuchuje;13 PIZZA je;14.5 PLAZA 
 D|6 PLAZA2 poza;10 PLAZA stoi;13 BURGER je;14.5 PLAZA2 leniuchuje;16 PLAZA stoi;19 MORZE plywa;20.5 PLAZA2 poza
 O|laura|Laura
 D|6 PLAZA2 poza;10 PLAZA2 opala;12.5 PROMENADA_W spacer;14 PIZZA je;15.5 PLAZA2 rozmawia;18.5 PROMENADA_S spacer;20.5 PLAZA2 poza
-D|6 PLAZA2 poza;10.5 PROMENADA_S spacer;12.5 PLAZA2 opala;14.5 BURGER je;16 PLAZA2 opala;19 PLAZA2 rozmawia;21 PLAZA2 poza
+D|6 PLAZA2 poza;10.25 PROMENADA_S spacer;11.25 BIURO zalatwia;12.5 PLAZA2 opala;14.5 BURGER je;16 PLAZA2 opala;19 PLAZA2 rozmawia;21 PLAZA2 poza
 D|6 PLAZA2 poza;10 PLAZA2 rozmawia;12 MORZE plywa;13.5 LODY je;15 PLAZA2 opala;18 PROMENADA_W oglada;20.5 PLAZA2 poza
 O|zuza|Zuza
 D|6 PLAZA2 poza;11.5 PLAZA leniuchuje;13.5 LODY je;15.5 PLAZA leniuchuje;18 PROMENADA_S spacer;21 PLAZA2 poza

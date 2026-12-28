@@ -10,12 +10,15 @@ WAV, mono, 48 kHz, 16 bitów, szczyt -3 dB. Nazwy według GLOSY_LISTA.md: <głos
 Pliki leżą w GlosyElevenLabs/Resources/ZycieMM/Glosy, czyli tam, skąd czyta je BraxGlosy.cs. Spis wszystkich paczek: spis.csv obok tego pliku.
 
 CHARAKTERY I TEKSTY: charaktery.json (28.12.2026, komplet)
-Wszystkie 129 osób jest gotowych: Liga 12, Znajomi 9, Mieszkańcy 108. Każda ma kartę, plan na 3 dni, reakcje na deszcz i policję, opis głosu i kwestie po polsku i angielsku. Razem 5592 zdania i 188 rozmów. Karty są wymyślone na potrzeby gry i nie opisują prawdziwych osób.
+Wszystkie 129 osób jest gotowych: Liga 12, Znajomi 9, Mieszkańcy 108. Każda ma kartę, plan na 3 dni, reakcje na deszcz i policję, opis głosu i kwestie po polsku i angielsku. Razem 5647 zdań i 197 rozmów, a z dodatkowymi działami 7130 zdań. Karty są wymyślone na potrzeby gry i nie opisują prawdziwych osób.
 plan_miasta.txt: ten sam plan dnia w formacie plan.txt, do wklejenia (128 osób po 3 dni).
 Dział silnik_zycia w charaktery.json: jak mieszkańcy mają działać (kolejność decyzji, godziny otwarcia, obsada, deszcz, policja, rozmowy, testy). Lista rzeczy do sprawdzenia w Unity jest na końcu działu.
 Przy każdej kwestii jest pole emocja i tempo (1,22 = o 22% szybciej). Kto się wścieka, mówi szybciej; 17 najspokojniejszych osób w złości cichnie i zwalnia. Opisy gry są w dziale emocje.
 Dział po_walce: co po kolei mówią sędzia, komentator, zwycięzca i pokonany i co ma być na ekranie (kto wygrał, kto przegrał, jak). Sędzia ma każdą parę, oba narożniki, każde imię i każdy koniec walki. Dział gra_w_sieci: zasady i kwestie, gdy dwóch graczy bierze tę samą postać albo ktoś się rozłączy. W Unity jeszcze niezrobione.
 Dział kreator: postać robiona przez gracza. Nick jest tylko na ekranie, sędzia mówi ksywkę wybraną z listy 100, a postać dostaje jeden z 8 głosów (dodatkowe 507 kwestii, poza liczbą 5592).
+Dział sceny: Brax i Nyxa razem na mieście. Zaczepka, spojrzenie, pytanie, odpowiedź i akcja w 13 wersjach, odpuszczanie, bójka, po bójce, zwykłe spacery oraz scena z rękawicami, gdy los da ich parę (nie walczą ze sobą).
+Dział miejsca: obsługa i klient w każdym miejscu (kasyno z każdą grą i liczbami, biuro nieruchomości, bary, sklepy, bank, hotel, szpital, komisariat, salon, stacja, taxi, tor, port).
+Dział grupki_na_ustawki: 12 zadymiarzy, Portowi, Blokowi i Nocni. Dział zapowiedz_gali: teksty z GLOSY_ZAPOWIADAJACY.md.
 Pole rekwizyt przy kwestii: bez tego przedmiotu na scenie kwestię pominąć. Wyglądu i ruchów postaci nie zmieniać.
 To same teksty: nic z tego nie jest nagrane i czeka na zgodę właściciela. Właściciel wybiera jeszcze między ElevenLabs a Sound z ChatGPT (gałąź glosy-sound-pl).
 
