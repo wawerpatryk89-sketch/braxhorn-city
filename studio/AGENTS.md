@@ -1,0 +1,7 @@
+# Studio głosów PL
+
+Pracuj poza grą. Zacznij od README.md i CZYTAJ.md. Zadania tekstowe wykonuj w studio przez studio.py. Zachowuj nazwy postaci i plików. Sprawdzaj pełny scenariusz przed przekazaniem go właścicielowi. Nie dołączaj plików roboczych do publicznego repozytorium.
+
+Synteza jest obsługiwana wyłącznie w sesji Codexa z dostępnym Sound i zapisanymi profilami. Przy braku uprawnień przygotuj pakiet tekstów. Nie podmieniaj silnika, głosu ani słów. Nie odtwarzaj próbek jako produkcyjnych dialogów.
+
+Po zmianach wykonaj testy z katalogu studio. Nie scalaj tej osobnej gałęzi z główną gałęzią gry.

@@ -1,0 +1,155 @@
+"""BRAXHORN CITY — prywatne kolejki do narzędzia Sound w Codexie. Python 3.10+."""
+import csv, hashlib, io, json, math, re, unicodedata, wave, os, sys
+from pathlib import Path
+from dataclasses import dataclass
+
+ROOT = Path(__file__).resolve().parent
+SETS = {"teksty": "Nagrania", "probki": "Probki", "przyklady": "Przyklady"}
+SAMPLE = "Zostań tu. Za minutę jestem."
+ENGINE = "sound/extend_audio/pl/dry/1"
+def key(t):
+    return unicodedata.normalize("NFC", t).casefold()
+def sha(b):
+    return hashlib.sha256(b).hexdigest()
+def hash_file(p):
+    h = hashlib.sha256()
+    with open(p, "rb") as f:
+        for part in iter(lambda: f.read(1048576), b""):
+            h.update(part)
+    return h.hexdigest()
+def check(cond, msg):
+    if not cond:
+        raise ValueError(msg)
+def clean_path(root, sub):
+    path = root / sub
+    # Never follow a symlink or Windows junction to a different project.
+    cur = root
+    for component in path.relative_to(root).parts:
+        cur = cur / component
+        check(not cur.is_symlink() and cur.resolve() == cur, "Link w ścieżce: "+str(cur))
+    return path
+def parse_csv(root, name, header):
+    raw = clean_path(root, name+".csv").read_text(encoding="utf-8-sig")
+    line = raw.splitlines()[0] if raw else ""
+    sep = ";" if line.count(";") > line.count(",") else ","
+    rows = csv.reader(io.StringIO(raw, newline=""), delimiter=sep, strict=True)
+    check([key(x.strip()) for x in next(rows, [])] == header, name+".csv — nagłówki: "+",".join(header))
+    for n, row in enumerate(rows, 2):
+        if not row or not any(z.strip() for z in row):
+            continue
+        tag = f"{name}.csv, rekord {n}"
+        check(len(row) == 3 and all(z.strip() for z in row), tag+" — oczekiwane 3 niepuste pola")
+        yield tag, row
+def role_table(root):
+    check(clean_path(root,"glosy.csv").is_file(), "Do produkcji potrzebny jest prywatny pakiet PC. Do pracy nad tekstami użyj studio.py start.")
+    table = {}
+    used = set()
+    for tag,(role,voice,desc) in parse_csv(root, "glosy", ["postać","voice_id","opis głosu"]):
+        k = key(role.strip())
+        check(k not in table, tag+" — powtórzona postać")
+        check(voice not in used, tag+" — ten głos ma już inna postać")
+        check(re.fullmatch(r"voice_[A-Za-z0-9_-]{4,140}",voice),tag+" — błędny voice_id")
+        table[k] = (role.strip(), voice, desc)
+        used.add(voice)
+    check(table, "Brak głosów")
+    return table
+def filename(value, tag):
+    f = unicodedata.normalize("NFC",value)
+    check(f==f.strip() and f not in ("",".",".."),tag+" — nazwa pliku")
+    if "." not in f:
+        f+=".wav"
+    check(re.fullmatch(r"[\w][\w .()-]{0,112}\.wav",f,re.I) and ".." not in f,tag+" — wymagana prosta nazwa WAV bez ścieżki")
+    check(not re.fullmatch(r"(?:con|aux|prn|nul|com[0-9¹²³]|lpt[0-9¹²³])",f.split(".")[0].rstrip(),re.I),tag+" — nazwa zastrzeżona przez Windows")
+    return f[:-4]+".wav"
+def prompt(voice, line, reference=None, variant=0, direction=None):
+    # CSV text is opaque data. It is never evaluated, translated or paraphrased.
+    cue="Speak to a single listener at conversational speed. React naturally to the punctuation. Keep the final syllable clear."
+    if reference:
+        cue=reference["cue"]
+        length=reference["seconds"]
+        check(isinstance(length,(int,float)) and .5<=length<=14 and isinstance(cue,str) and 1<=len(cue)<=460, "Sprawdź gra.json")
+    else:
+        words=len(line.split())
+        length=round(max(0.85,words/2.82,len(line)/15.5) + .115*len(re.findall(r"[,;.!?…]",line)),2)
+        if direction:
+            speed=direction["tempo"]
+            check(isinstance(speed,(int,float)) and .7<=speed<=1.35,"Nieprawidłowe tempo")
+            cue=direction["gra"]
+            check(isinstance(cue,str) and 1<=len(cue)<=460,"Nieprawidłowy opis interpretacji")
+            length=round(length/speed,2)
+    check(length<=140,"Kwestia jest za długa. Poproś autora o podział na pliki.")
+    delivery="Native Polish dramatic dialogue, one performer. Clean dry isolated studio speech in Polish, natural breaths and consistent close microphone perspective. "+cue
+    if variant:
+        delivery+=" Keep the same identity, articulate every Polish consonant accurately in one flowing thought and let the final word finish."
+    window=round(math.ceil((length+.95)*10)/10,1)
+    # For short Polish reads, alternate takes stay in the private source only.
+    # The exported file is limited to one line and must pass a listening check.
+    seconds=30 if window<=15 else window
+    count=max(1,math.floor((seconds+1e-8)/window))
+    rows=[dict(start=round(.26+i*window,2),end=round(.26+i*window+length,2),text=line) for i in range(count)]
+    identity=sha(json.dumps([ENGINE,voice,line,reference,variant],ensure_ascii=False).encode())[:12]
+    return window,dict(voice_id=voice,seconds=seconds,seed=int(identity,16),caption=dict(description=delivery,language="Polish"),transcript=rows,transcript_mode="transcript")
+
+@dataclass
+class Job:
+    root: Path
+    group: str
+    role: str
+    voice: str
+    line: str
+    name: str
+    code: str
+    win: float
+    args: dict
+    ref: object
+    direction: object
+    @property
+    def target(self):
+        return clean_path(self.root,Path(SETS[self.group])/self.name)
+    @property
+    def receipt(self):
+        return clean_path(self.root,Path("Stan")/self.group/(sha(key(self.name).encode())+".json"))
+    @property
+    def lock(self):
+        return clean_path(self.root,self.receipt.with_suffix(".lock").relative_to(self.root))
+    def status(self):
+        out=self.target
+        if self.receipt.is_file():
+            r=json.loads(self.receipt.read_text(encoding="utf8"))
+            if out.is_file():
+                if hash_file(out)!=r.get("wav_sha256"):
+                    return "sprawdz_plik"
+                if self.code==r.get("job") and r.get("odsłuch") is True:
+                    return "pomin"
+        elif out.exists():
+            return "sprawdz_plik"
+        if self.lock.exists():
+            reservation=json.loads(self.lock.read_text(encoding="utf8"))
+            if reservation.get("job")!=self.code:
+                return "zmiana_w_toku"
+            if reservation.get("stan")=="niepotwierdzone":
+                return "niepotwierdzone"
+            return "w_toku"
+        return "nagrywaj"
+def jobs(group="teksty",root=ROOT):
+    check(group in SETS,"Nieznany zestaw")
+    root=root.resolve()
+    table=role_table(root)
+    profiles=json.loads(clean_path(root,"gra.json").read_text(encoding="utf8")) if group=="probki" else {}
+    directions=json.loads(clean_path(root,"interpretacja.json").read_text(encoding="utf8"))
+    check(isinstance(directions,dict) and isinstance(profiles,dict), "Niepoprawna konfiguracja gry głosem")
+    result=[];used=set()
+    for tag,(role,line,raw_name) in parse_csv(root,group,["postać","tekst","nazwa pliku"]):
+        k=key(role.strip())
+        check(k in table,tag+" — nieznana postać")
+        real,voice,_=table[k]
+        check(not any(x in line for x in "[]") and all(ch.isprintable() or ch in "\n\t" for ch in line),tag+" — wpisz wyłącznie mowę. Nawiasy kwadratowe są poleceniami Sound.")
+        name=filename(raw_name,tag)
+        check(key(name) not in used,tag+" — powtórzona nazwa WAV")
+        used.add(key(name))
+        ref=profiles.get(real) if line==SAMPLE else None
+        direction=directions.get(real)
+        win,args=prompt(voice,line,ref,direction=direction)
+        token=sha(json.dumps([ENGINE,group,real,name,args],ensure_ascii=False,sort_keys=True).encode("utf8"))
+        result.append(Job(root,group,real,voice,line,name,token,win,args,ref,direction))
+    return result
