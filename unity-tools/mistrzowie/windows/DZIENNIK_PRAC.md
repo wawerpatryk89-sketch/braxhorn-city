@@ -199,3 +199,9 @@ Najnowsze na górze. Wzór:
 
 - [Character Lab 71 dla wykonawców Claude](https://github.com/wawerpatryk89-sketch/braxhorn-city/tree/character-lab-claude) zawiera kompletny edytor, sklepik, garderobę z 76 modelami, ruchy i kod źródłowy. Paczka jest zamknięta, a przydziały obejmują wszystkie kategorie. Poprzednie gałęzie i przydział do starszej paczki pozostały dostępne.
 - Sprawdzono lokalne otwarcie, dodanie kolejnego odbiorcy oraz porównanie wszystkich 1 258 plików po rozpakowaniu. Testowano na kluczach próbnych. Nie uruchamiano Unity ani Shadow. Rejestracja nowych czatów jest opisana w README gałęzi `character-lab-claude`.
+
+### 28.12.2026, 20:20 — KOŃCZĘ, przekazanie do nowego czatu (Claude, konto 2)
+- Właściciel przerwał pracę o 20:14: gra się psuje, zmienia czat. Pełny stan i lista napraw: `PRZEKAZANIE.md`, rozdział „Stan 28.12.2026, 20:20”.
+- Wgrane dziś i nieprzyjęte: wnętrza przystani z ludźmi, drogowskazy, wzgórze nad legowiskiem, liny, skoki. Przeskok przez przeszkody w próbie nie zadziałał.
+- Moje błędy: za mocne lampy we wnętrzach, postacie wstawione bez pokazania, kilka dużych rzeczy naraz bez obejrzenia, pomiar zwierząt, który nie pokazał tego, co widać na jego filmach.
+- Kolejka pilota skończona na 2382, następny numer 2383. Nic mojego nie jest zaplanowane na później.

@@ -413,3 +413,16 @@ Dopisane 25.12, 20:41–20:43:
 368. (28.12) DROGOWSKAZY NA ROZSTAJACH: 45 dębowych słupów, deski-strzałki pokazują prawdziwy kierunek i odległość do najbliższych miejsc (PL i EN).
 369. (28.12) LUDZIE NA PLAŻY: na leżakach, przy barach i na spacerze brzegiem; głosy po wstawieniu nagrań ElevenLabs.
 370. (28.12, 19:43) Kamera sceny z Koro omija krzaki.
+
+**Uwaga do 367–370 (28.12, 20:20): nic z tego nie jest przyjęte przez właściciela.** 367 wgrane, ale prześwietlone i z postaciami do usunięcia; stacja ratownicza i bar przy plaży niewgrane. 368 wgrane, nieobejrzane. 369 niewgrane. 370 wgrane, niesprawdzone.
+371. (28.12, 19:21) Skały przy drogach „tragedia”: rozciągnięte pasy z bliska, ostre stożki, kamera auta w środku skały.
+372. (28.12, 19:22) Auto może wypaść z drogi i spada w dół odpowiednio do każdego miejsca.
+373. (28.12, 19:23) Napis „WYSIĄDŹ / WSIADANIE” na pół ekranu ma się w ogóle nie pokazywać.
+374. (28.12, 19:24) Dojście na wielki wodospad: Brax musi wchodzić po schodach.
+375. (28.12, 19:43) Goryl jeszcze bardziej realistyczny, ruchy są słabe.
+376. (28.12, 19:50) Kolorowe klocki znikają z każdego budynku na wyspie.
+377. (28.12, 19:55) Zwierzęta: żyrafy i duże szare zwierzę na drodze wyginają się, przewracają i znikają (dwa filmy).
+378. (28.12, 19:56) Czarna rama wisząca w powietrzu obok jadącego auta.
+379. (28.12, 19:58) Więcej tygrysów i życia przy drogach, tygrys wskakuje na maskę; skok bez „połamańca”.
+380. (28.12, 20:00) Brax zapada się w ziemię, schody zasypane, kliny ziemi obok schodów.
+381. (28.12, 20:13) Wnętrze budynku powitalnego prześwietlone, wstawione postacie do usunięcia.

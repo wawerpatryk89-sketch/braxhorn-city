@@ -34,7 +34,92 @@ ChatGPT Work: jeśli nie masz dostępu do Unity na tym komputerze, nie zastępuj
 
 Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 26.12.2026, 22:00 (konto 2) — NAJNOWSZY: WYSPA ZWIERZĄT
+## Stan 28.12.2026, 20:20 (konto 2) — NAJNOWSZY: PRZEKAZANIE DO NOWEGO CZATU
+
+Właściciel zmienia czat, bo gra się psuje zamiast iść do przodu. Ma rację w jednym: konto 2 dokładało nowe rzeczy, zanim stare były sprawdzone na jego ekranie. **Nowy czat zaczyna od naprawy, nie od dokładania.**
+
+### 1. Jak zacząć
+1. Przeczytaj `AGENTS.md`, `OGLOSZENIA.md`, ten rozdział i ostatni wpis w `DZIENNIK_PRAC.md`. Wpisz „ZACZYNAM”.
+2. Poproś właściciela o podłączenie: GitHub, komputer Shadow z folderem `C:\Users\Shadow\BRAXHORN`, zgoda na Unity. Zgody nie przechodzą między czatami.
+3. Obejrzyj grę sam i napraw listę z punktu 3 **po kolei, jedno miejsce do końca**. Po każdym miejscu obejrzyj prawdziwy obraz z jego ekranu (`zdjecie`, `zwyspa obchod`), dopiero potem mu mów, że gotowe.
+4. Zanim zatrzymasz grę, powiedz mu to. Gdy gra, nie przenoś jego postaci.
+
+### 2. Co jest teraz na Shadow (kolejka 2382, następny wolny numer 2383)
+Działa sama wyspa (`zwyspa graj`). Kompilacja bez błędów, przy obchodzie 25–44 kl/s.
+
+| Rzecz | Prawdziwy stan |
+|---|---|
+| Wnętrza przystani (561 rzeczy, 14 ludzi, 15 lamp) | **Wgrane, właściciel ich nie przyjął.** Klocki z półek wycięte, ale światło prześwietla wszystko na biało |
+| Skok i przeskakiwanie | Skok działa. **Przeskok nie działa:** przy głazach 0,42 m i 0,90 m próba pokazała „wolna droga”, przy 1,10 m wskakuje na głaz |
+| Scena z Koro | Działa cała (ok. 8 s), właściciel: ruchy słabe |
+| Liny przy schodach | Wgrane, na jego zdjęciu stoją słupki bez lin |
+| Legowisko pantery | W środku jaskinia. Wejścia z przodu nadal nie widać |
+| Drogowskazy na rozstajach (45) | Wgrane, **żaden nie był widziany na zdjęciu** |
+| Mapa i zadania, kurz, pryskanie wody, kroki po deskach | Wgrane, niesprawdzone obrazem ani uchem |
+| Poprawka kamery Koro (omija krzaki) | Wgrana, niesprawdzona |
+
+**Niewgrane, tylko przygotowane:** stacja ratownicza, bar przy plaży, ludzie na leżakach i spacerowicze. Modele i układ leżą na Shadow w `pilot\przekazanie_28_12`. Skrypty są w repozytorium, ale w tej wersji nie były uruchomione w Unity.
+
+### 3. DO NAPRAWY — jego uwagi z 28.12, 19:18–20:16
+**A. Psuje grę, najpierw to**
+1. **Brax zapada się w ziemię** po pas przy schodach obok drogi (zdjęcie 20:00). Prawdopodobnie ziemia widoczna i ziemia do chodzenia mają inną wysokość po zmianach terenu (`BraxWyspaPrzejscia.Teren()`). Sprawdzić wszystkie miejsca zmieniane tym krokiem.
+2. **Schody zasypane ziemią**, obok sterczą ostre kliny ziemi, słupki bez lin (zdjęcia 19:59 i 20:00).
+3. **Nie da się dojść na wielki wodospad**, Brax nie wchodzi po schodach („on tam nawet po schodach nie chodzi”, 19:24).
+4. **Zwierzęta: „Masakra”** (filmy 19:52 i 19:55). Żyrafy przy baobabie wyginają się, kładą, znikają i pojawiają w ciągu 3 sekund. Duże szare zwierzę na drodze przed autem skręca się, przewraca i staje na tylnych nogach. Mój pomiar `zwkontrola` pokazywał, że jest dobrze, więc **nie wolno na nim polegać**, trzeba oglądać film z auta.
+5. **Tygrys skacze jak „połamaniec”** (19:59).
+6. **Światło we wnętrzach przystani**: ściany i podłogi wypalone na biało. Lampy w `BraxWyspaWnetrza.cs` mają `intensity = moc * 5.5` (dużo za mocno), a tynk zmieniłem na prawie biały.
+7. **Góra ziemi w środku wypożyczalni jeepów**, za ladą od wschodu.
+8. **Postacie we wnętrzach**: przy recepcji stoi wąsaty mężczyzna w różowej sukience, inni są prześwietleni. Wstawiłem je bez pokazania właścicielowi. Najprościej je wyłączyć (grupa „ludzie” w „Wyspa | wnętrza przystani”) i dodawać po jednej, po jego zgodzie.
+
+**B. Wygląd**
+9. **Skały przy drogach to „tragedia”** (19:21, 19:22): z bliska rozciągnięte, rozmyte pasy, ostre stożki, kamera auta wjeżdża w środek skały.
+10. **Głaz wisi w powietrzu** na ścianie przy schodach wodospadu (zdjęcie 19:23).
+11. **Napis „WYSIĄDŹ / WSIADANIE” na pół ekranu ma w ogóle się nie pokazywać** (19:23).
+12. **Czarna rama wisi w powietrzu** po lewej stronie jadącego auta (zdjęcie 19:56).
+13. Rośliny wyrastają przez deski pomostu przy przystani.
+14. „Żadnych takich g…” (19:50): kolorowe klocki mają zniknąć **wszędzie**. W przystani wycięte, w stacji ratowniczej i barze przy plaży jeszcze są. Sprawdzić każdy budynek wyspy.
+15. Do obejrzenia, przysłał bez opisu: rozstaj w dżungli (19:20) i drewniany most z autem (19:57, 19:58).
+
+**C. Czego brakuje**
+16. **Auto ma móc wypaść z drogi i spaść w dół**, odpowiednio do każdego miejsca (19:22).
+17. **Tygrysów prawie nie widać, przy drogach nic nie ma** (19:58). Mają wskakiwać na maskę auta.
+18. **Goryl ma być jeszcze bardziej realistyczny**, ruchy są słabe (19:43).
+19. **Wejścia do budynków**: do kasy raz wszedłem, w ostatniej próbie nie. Do toalet nie wszedłem ani razu, postać staje przed stopniem.
+20. Przeskoki przez murki i skałki, z ręką (19:00).
+
+### 4. Czego nie wolno
+- Żadnych wielkich ani czerwonych napisów na ekranie. O misji tylko z mapy albo zadań. Nigdy nie podpowiadać, że goryla ma odciągnąć ekipa.
+- Nie ruszać zawodników ligi. Brax nie jest do zmiany. Animacje i postacie bierzemy jego gotowe.
+- Żadnych buildów, tylko Windows, bez broni i bez kradzieży.
+- Repozytorium jest publiczne: bez haseł, kluczy, modeli, zdjęć, nagrań, jego animacji i wizerunków ludzi. Nie wpisywać miejscowości, w której mieszka.
+- `pobieranie\klucz.xml` nie publikować i nie kasować.
+- Na komputerze pracuje tylko jeden czat naraz.
+
+### 5. Kolejność całej pracy (właściciel, 28.12)
+1. Wyspa do samego końca (punkt 3).
+2. Bartodzieje i cały Stary Rynek (`miasto-r1-realizm`), gęsta trawa, normalne drzewa, żeby nie było pusto. Nic nie pokazywać przed jednym dobrym zdjęciem.
+3. 15 wieżowców i Muzeum BRAXHORN z R1. Żaden pusty ani zamknięty. `Wieza_szklana_*` mają nieustalonego autora.
+4. Wycieczkowce (Divina przy molo), co najmniej 30 kl/s.
+5. Auta jeżdżące po mieście, otwierane drzwi, ludzie dobrze posadzeni.
+6. Salon autobusów SCANDAL na łące przy ul. Sportowej.
+7. Prace wykonawców z GitHuba i postacie (wzór jakości: Monika). Każdą postać najpierw sprawdzić w Unity. Głosy ElevenLabs: gałąź `glosy-elevenlabs`, wybór głosu Braxa i Michała należy do właściciela.
+8. Jego dom (mieszkanie Braxa i Nyxy) obok Bartodziejów. Paczka wykonawcy jest gotowa, do niej 13 zadań w PDF.
+9. Dać mu znać, że gotowe. Wtedy czat od reklamy dostaje Shadow na 2–3 godziny i nikt inny nic tam nie rusza.
+10. Na końcu film wejścia Braxa (16:9). Każda walka zaczyna się od wejścia zawodników, komentator i sędzia mówią.
+
+Po wstawieniu postaci przyjaciół: misja kwiatu Aurelia z ekipą (życzenia 342–366).
+
+### 6. Narzędzia
+- **Pilot:** `C:\Users\Shadow\BRAXHORN\pilot\polecenie.txt`, pierwszy wiersz to numer, potem polecenia. Wyniki `wynik.txt`, błędy `dziennik.txt`. `odnowa` czyści kolejkę. `stop` trwa ok. 100 s, ponowny start ok. 100 s.
+- **Pełne składanie wyspy:** `stop, czekaj 2, wgraj, czekaj 60, stan, zwyspa przejscia, rosliny, trawa, sciezki, skala, liny, wnetrza, barwy2, karta, niebo, graj, czekaj 100, stan`. `barwy2` zawsze przed `karta`.
+- **Oglądanie:** `zdjecie nazwa` (dokładnie jego ekran), `zwyspa obchod` według `pilot\trasa_wyspa.txt` (przenosi gracza, zdjęcia `duze_*.jpg`), `zwyspa zwfilm:Gatunek:co ile s`, `zwyspa zwfilm:skok`.
+- **Układ:** plan w metrach (x wschód, z północ) → świat `(700, -2.59, -6500) + m × 1,2944`.
+- **Wnętrza:** `Assets/WyspaZwierzat/Dane/wnetrza.txt` (R rzecz, U wycięcie, L lampa, O osoba), krok `zwyspa wnetrza`. Skrypty, które to robią: `wnetrza_przystani/`.
+- **Na Shadow w `pilot\przekazanie_28_12`:** nowsze modele i układ wnętrz oraz `narzedzia.zip` (sprawdzanie skryptów i shaderów, generatory).
+- Studio postaci: nowy czat rejestruje własny dostęp według README gałęzi `character-lab-claude`.
+- Shadow wyłącza się po ok. 30 minutach bez ruchu myszy.
+
+## Stan 26.12.2026, 22:00 (konto 2) — WYSPA ZWIERZĄT
 Wzór wyglądu: zdjęcia kolegi (`Zdjecia/g_*.jpg`, `sklad_*.jpg`, `jeep_*.jpg` w jego paczce). Właściciel gra na padzie, ogląda na telewizorze, pisze z telefonu.
 
 - **Uruchomienie:** pilot `zwyspa graj` (scena `Wyspa_Gra` + `Wyspa_Zwierzat`, bez miasta, bo razem nie mieszczą się w 16 GB). Powrót do miasta: `stop`, `zwyspa koniec`.
