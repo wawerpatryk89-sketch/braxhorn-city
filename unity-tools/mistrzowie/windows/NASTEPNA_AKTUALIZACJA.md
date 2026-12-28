@@ -409,3 +409,7 @@ Dopisane 25.12, 20:41–20:43:
 364. **Przystań i plaża przy pomoście** (28.12, 19:18, zdjęcie: „ślepy jesteś, nie widzisz tych wszystkich buraków”): pomarańczowa ścieżka przecięta na białym piasku, piasek wypalony, paski w cieniu pod pomostem, belki czarne, smuga przy nogach.
 365. **Budka BILETY i wszystkie budynki przystani** (28.12, 19:18, zdjęcie: „tragedia”, „nie możesz tam wejść i nic”): płaskie ściany, klocki zamiast towaru, nikogo w środku, białe drewno bez detalu, powtarzalny kamień, neonowa trawa. Do każdego budynku ma się dać wejść, w środku ma być urządzony i mieć obsługę.
 366. **Kurz spod kół „jak z gry sprzed 30 lat”** (28.12, 19:20, film): zamiast świecących smug prawdziwe kłęby, które rosną, wiszą i lecą z wiatrem, plus kamyki i grudy.
+367. (28.12, 19:18) PRZYSTAŃ BEZ „BURAKÓW”: budka z biletami, budynek powitalny, wypożyczalnia jeepów, toalety, beach bar, stacja ratownicza, bar przy plaży. Kolorowe klocki wycięte, na półkach prawdziwy towar (Poly Haven CC0 i własne modele), plakaty z miejsc wyspy, makieta wyspy z prawdziwego terenu, światło, obsługa i goście. Układ: Dane/wnetrza.txt, krok „zwyspa wnetrza”.
+368. (28.12) DROGOWSKAZY NA ROZSTAJACH: 45 dębowych słupów, deski-strzałki pokazują prawdziwy kierunek i odległość do najbliższych miejsc (PL i EN).
+369. (28.12) LUDZIE NA PLAŻY: na leżakach, przy barach i na spacerze brzegiem; głosy po wstawieniu nagrań ElevenLabs.
+370. (28.12, 19:43) Kamera sceny z Koro omija krzaki.
