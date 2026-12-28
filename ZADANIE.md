@@ -2,27 +2,27 @@
 
 Tu są wszystkie zlecenia nagrań. Właściciel mówi tylko: „zrób zadanie z ZADANIE.md”. Teksty, emocje i tempo przygotował Claude. Plików nikt nie przenosi ręcznie, wszystko idzie przez tę gałąź.
 
-**W katalogu `zadania` leżą już wszystkie teksty: 129 osób, 5589 kwestii, 1907 nagrań Sound, około 5.9 h dźwięku.**
+**W katalogu `zadania` leżą już wszystkie teksty: 129 osób i 8 głosów do kreatora postaci, 6096 kwestii, 1972 nagrań Sound, około 6.2 h dźwięku.**
 
 ## Stan
 
 - [ ] `proba`: **do nagrania teraz**
 - [ ] całość (tabela niżej): **NIE nagrywać, dopóki Claude nie wpisze tu „ZGODA WŁAŚCICIELA” z datą**
 
-## Teraz: `proba` (25 kwestii, 20 krótkich nagrań)
+## Teraz: `proba` (29 kwestii, 21 krótkich nagrań)
 
-Cel: sprawdzić, czy postać brzmi jak ta sama osoba w różnych emocjach, czy złość naprawdę przyspiesza i jak wypada koniec walki (sędzia, komentator, zwycięzca, pokonany).
+Cel: sprawdzić, czy postać brzmi jak ta sama osoba w różnych emocjach, czy złość naprawdę przyspiesza jak wypada koniec walki (sędzia, komentator, zwycięzca, pokonany) i czy sklejona ksywka brzmi naturalnie („…wygrywa…” + „Wilk!”).
 
-1. Pobierz najnowszą gałąź `glosy-sound-pl`. Do katalogu `studio` skopiuj z prywatnego projektu `glosy.csv` i `interpretacja.json` (oba są w .gitignore). `postacie.csv` ma teraz komplet, 129 osób.
+1. Pobierz najnowszą gałąź `glosy-sound-pl`. Do katalogu `studio` skopiuj z prywatnego projektu `glosy.csv` i `interpretacja.json` (oba są w .gitignore). `postacie.csv` ma teraz komplet, 129 osób i 8 głosów kreatora.
 2. Do próby potrzeba dziewięciu głosów: Brax, Nyxa, Krov, Pitbull, Bulldog, Komentator, Sędzia, Patryk, Kiler. Brax i Nyxa zostają z pierwszej próbki. Resztę dobierz z katalogu Sound według `zadania/glosy_opis.csv` (płeć, wiek, barwa, sposób mówienia). Głosy mają się wyraźnie różnić i brzmieć normalnie, nie śmiesznie.
-3. `cd studio`, potem `python3 studio.py przyjmij ../zadania/proba.zip --zastap` i `python3 studio.py sprawdz`. Ma być 25 kwestii, wszystkie z emocją i tempem.
+3. `cd studio`, potem `python3 studio.py przyjmij ../zadania/proba.zip --zastap` i `python3 studio.py sprawdz`. Ma być 29 kwestii, wszystkie z emocją i tempem.
 4. Nagraj przez Sound wszystkie partie z `python3 partie.py plan`, według `.agents/skills/braxhorn-sound/SKILL.md`. Żaden inny lektor, także nie Piper z katalogu `lokalne`.
 5. Odsłuchaj każdą kwestię. Słowa bez zmian. Złość ma być szybsza i ostrzejsza od zwykłej mowy, strach szybszy i cichszy, noc wolniejsza, sędzia przez mikrofon dostojny, po walce słychać zmęczenie.
 6. `python3 studio.py zwroc`, potem `python3 wyslij.py proba`. Powstanie zamknięta paczka w katalogu `zwrot`, którą otworzy tylko Claude.
 7. Wypchnij na tę gałąź **wyłącznie** katalog `zwrot`. Otwartych WAV, `glosy.csv`, `interpretacja.json` ani numerów głosów nie wgrywać.
 8. Napisz właścicielowi jedno zdanie: „Próba nagrana, Claude może sprawdzić”.
 
-Kto zaczął ze starszą wersją `proba.zip` (19 kwestii), może ją dokończyć i oddać. Też się przyda.
+Kto zaczął ze starszą wersją `proba.zip` (19 albo 25 kwestii), może ją dokończyć i oddać. Też się przyda.
 
 Jeżeli czegoś nie da się zrobić, dopisz powód na dole tego pliku w dziale „Uwagi” i wypchnij. Nie pytaj właściciela o sprawy techniczne.
 
@@ -67,15 +67,19 @@ Każdy wiersz to osobna paczka `zadania/<nazwa>.zip`. Kolejność z góry na dó
 | `33-osiedle-i-park` | Osiedle i park | 7 | 163 | 86 | 12 min |
 | `34-nocne-zycie` | Nocne życie | 11 | 223 | 121 | 16 min |
 | `35-turysci` | Turyści | 20 | 364 | 213 | 26 min |
+| `36-kreator-ksywki` | Kreator: ksywki | 2 | 315 | 23 | 10 min |
+| `37-kreator-glosy` | Kreator: głosy | 8 | 192 | 42 | 8 min |
 
 Od paczki 22 przechodnie mogą dzielić głos. Wtedy opis w `glosy.csv` zaczyna się od słowa „wspólny”. Dwie osoby z tym samym głosem nie mogą rozmawiać ze sobą ani stać w tym samym miejscu. Liga i Znajomi (1–21) mają głosy tylko dla siebie.
+
+Paczka 36 to ksywki dla postaci graczy, mówi je Sędzia i Komentator **tym samym głosem co w paczkach 11 i 12**. Początki kończą się trzema kropkami: głos ma zawisnąć, bo zaraz po nim gra doklei ksywkę. Ksywkę mówić od razu, bez wstępu i bez ciszy na początku. Paczka 37 to osiem głosów do wyboru w kreatorze, każdy inny.
 
 ## Co nowego w studiu (Claude, 28.12.2026)
 
 - `emocje.csv`: nazwa pliku, emocja, tempo. Opisy gry są w `studio/emocje.json`. Emocja idzie do opisu nagrania, tempo zmienia długość kwestii. W jednej partii jest zawsze jedna postać i jedna emocja.
 - Tempo z `emocje.csv` mnoży się przez tempo postaci z `interpretacja.json`, w granicach 0,70–1,35. Bez pliku `emocje.csv` studio działa jak dotąd.
 - `wyslij.py`: zamyka `Dla_Claude.zip` kluczem publicznym Claude'a i pakuje bez strat.
-- `postacie.csv`: 129 osób, opis każdego głosu w `zadania/glosy_opis.csv`.
+- `postacie.csv`: 129 osób i 8 głosów kreatora, opis każdego głosu w `zadania/glosy_opis.csv`.
 - Testy: `python3 -m unittest discover -s testy -b`.
 
 ## Uwagi

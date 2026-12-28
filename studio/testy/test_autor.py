@@ -22,7 +22,7 @@ class Autor(unittest.TestCase):
         (self.root/"scena.csv").write_bytes(s.csv_data(s.EVENT,self.timeline))
     def test_complete_transfer(self):
         s.init(self.root)
-        self.assertEqual(len(s.roster(self.root)),129)
+        self.assertEqual(len(s.roster(self.root)),137)
         s.export(self.root)
         with zipfile.ZipFile(self.root/"Do_Sound.zip") as z:
             self.assertEqual(sorted(z.namelist()),["scena.csv","teksty.csv"])
