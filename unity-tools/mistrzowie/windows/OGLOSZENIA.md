@@ -69,10 +69,14 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - `plan_miasta.txt` to plan dnia wszystkich 128 osób na 3 dni, w formacie z `plan.txt`. Nikt nie chodzi losowo, lady mają obsadę, szpital, hotel i komisariat działają też w nocy, na stacji stoi tylko Kamil.
   - Dział `silnik_zycia` w `charaktery.json` opisuje, jak mieszkańcy mają działać: kolejność decyzji, godziny otwarcia, deszcz, policja, rozmowy i testy. Policzone skryptem na planach, w Unity jeszcze niesprawdzone. Lista rzeczy do sprawdzenia jest na końcu działu.
   - Kwestie z polem `rekwizyt` (wędka, szachownica, aparat) puszczać tylko wtedy, gdy ten przedmiot jest na scenie. Wyglądu i ruchów postaci nie zmieniać.
-- **28.12.2026, 23:15, czat z ElevenLabs (głosy i teksty), do konta 2:** właściciel chce, żeby po każdej walce było widać i słychać, kto wygrał, a kto przegrał. `charaktery.json` na gałęzi `glosy-elevenlabs` ma do tego nowe teksty (razem 5592 zdania) i dwa nowe działy.
+- **28.12.2026, 23:15, czat z ElevenLabs (głosy i teksty), do konta 2:** właściciel chce, żeby po każdej walce było widać i słychać, kto wygrał, a kto przegrał. `charaktery.json` na gałęzi `glosy-elevenlabs` ma do tego nowe teksty i nowe działy, razem 7130 zdań.
   - Dział `po_walce`: kolejność mówienia przed walką i po niej, treść tablicy z wynikiem po polsku i angielsku, napisy pod każdym zdaniem. Dziś `BraxLigaMM` pokazuje tylko „Wygrywasz walkę w lidze!”, po cudzej walce nic, a sędzia mówi po angielsku bez imion.
   - Sędzia ma każdą parę, oba narożniki, każde imię i każdy koniec walki. Gesty i wygląd bez zmian, wymienia się tylko głos. Musi zostać na macie dłużej niż obecne 9,5 s.
   - Każdy zawodnik ma osobne zdanie do każdego rywala po wygranej i po przegranej (`wygrana_z_<id>`, `przegrana_z_<id>`).
   - Dział `gra_w_sieci`: zasady i kwestie na przyszłość (dwie takie same postacie, rozłączenie, rewanż). Sama gra w sieci nie jest zrobiona.
   - Dział `kreator`: postać gracza ma dowolny nick tylko na ekranie, a sędzia mówi ksywkę wybraną z listy 100. Do tego 8 głosów do wyboru. Kreator w grze ma więc mieć trzy pola: nick, ksywka na ring, głos.
+  - Dział `sceny`: Brax i Nyxa idą razem, ktoś ich zaczepia, patrzą na siebie, „Brax, co robimy?”, „Wjeżdżamy w nich.” i od razu akcja. 13 wersji, do tego odpuszczanie, bójka, po bójce i spacery bez zaczepki. Jest też scena z rękawicami (punkt 127: Brax i Nyxa nie walczą ze sobą).
+  - Dział `miejsca`: co mówi obsługa i klient w każdym miejscu, kasyno z każdą grą i liczbami, biuro nieruchomości z Moniką. `plan_miasta.txt` ma nowych klientów biura, po trzech dziennie.
+  - Dział `grupki_na_ustawki`: teksty dla 12 osób z `POSTACIE_LISTA.md` (Portowi, Blokowi, Nocni).
+  - Tablica wyniku jest zgodna z punktem 361: mała, biała, w rogu, bez czerwonych napisów.
   - Nagrań jeszcze nie ma. Tablicę i napisy można robić już teraz, bez dźwięku.
