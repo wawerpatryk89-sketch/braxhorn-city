@@ -4,14 +4,23 @@ Pięć postaci do sprawdzenia przez Claude’a na komputerze gry.
 Każda czeka na osobną ocenę właściciela. Materiał do przeglądu.
 Gałąź postac-plemie służy do odbioru paczek. Nie scalaj jej z grą.
 
+Ruch postaci jest w nowej, samodzielnej paczce koraku-ruch. Jeśli
+masz pozostałe cztery paczki, wystarczy pobrać tę jedną. Wcześniejsze
+pliki i nagrania są bez zmian. Do szybkiej oceny użyj najpierw
+Blender/Koraku_Ruch.blend i filmów z pakietu koraku-filmy.
+
 W katalogu unity-tools/mistrzowie/windows/paczka_pc z gałęzi
 claude/mm-windows-20261222 uruchom w PowerShell na komputerze gry
 
+.\pobierz_paczke.ps1 -Galaz postac-plemie -Nazwa koraku-ruch
 .\pobierz_paczke.ps1 -Galaz postac-plemie -Nazwa koraku-zrodla
 .\pobierz_paczke.ps1 -Galaz postac-plemie -Nazwa koraku-filmy
 .\pobierz_paczke.ps1 -Galaz postac-plemie -Nazwa koraku-fbx
 .\pobierz_paczke.ps1 -Galaz postac-plemie -Nazwa koraku-poza-t
 
+koraku-ruch     Samodzielny pokaz w Blenderze i pięć modeli FBX
+                z teksturami i 17 klipami na 65 kościach. Zmienione
+                wagi dolnej części strojów. Szczegóły w START_Ruch.txt.
 koraku-zrodla   Pięć samodzielnych scen Blendera z głosem, scena
                 grupowa, pliki WAV i instrukcja START_Blender.txt.
                 Wszystkie pliki .blend trzymaj w jednym katalogu.
@@ -24,9 +33,17 @@ koraku-poza-t   Pięć GLB z osadzonymi mapami i pięć FBX w pozie T.
                 Wersja FBX wymaga folderu Textures danej postaci z pakietu
                 koraku-fbx. Opis umieszczono w POZA_T.txt.
 
-Oba warianty przedstawiają tych samych pięć osób. Do sprawdzenia głosów
+Warianty przedstawiają tych samych pięć osób. Do sprawdzenia głosów
 i twarzy służy FBX z alarmem, do prób mapowania Humanoid użyj wersji T.
 Każdy odmienny układ kości wymaga własnego przypisania ruchu.
+
+Próba ruchu w Blenderze przy 24 kl./s
+Od klatki 1 czuwanie, od 97 chód, od 181 akcje z wyposażeniem i unik.
+Od 238 zatrzymanie i odprowadzenie. W tej scenie Tarek prowadzi
+nieuzbrojonego Rokana, który na potrzeby próby gra dorosłego NPC.
+Przed zmianą aktora sprawdź pozycję chwytu. W FBX obie animacje
+trwają po 5,5 s i muszą wystartować razem. Przesunięcie postaci
+w grze należy do kontrolera. Ustawienia podano w Klipy.json.
 
 Kolejność oceny
 01 Rokan   tropiciel, kij i torba
@@ -43,10 +60,15 @@ bez LOD. Do oceny z bliska pozostają włosy, dłonie, oczy i skóra.
 
 Na komputerze gry trzeba potwierdzić otwarcie paczek, skalę, materiały,
 uchwyty rekwizytów, ruch twarzy i synchronizację głosu. Sprawdzić koszt
-renderowania i dopasowanie animacji gry. Brak chodu, walki, porwania
-i logiki misji. Bez zmian w scenach gry i bez uruchamiania buildu.
+renderowania i dopasowanie animacji gry. Pakiet obejmuje ruch postaci.
+Wypuszczanie strzał, trafienia, zachowanie NPC i logika misji pozostają
+do wykonania w grze. Bez zmian w scenach gry i bez uruchamiania buildu.
 
 Kontrola przed przekazaniem
+Po ponownym imporcie pięciu nowych FBX do Blendera porównano 12 punktów
+szkieletu w każdej z 1181 próbek 17 klipów z ich wersjami źródłowymi.
+Sprawdzono zamknięcie pętli chodu i czuwania, punkty podparcia stóp
+i kontakt dłoni z ramieniem w pokazie. Dane pomiarowe są w Klipy.json.
 Ponownie otwarto w Blenderze 4.3.2 pięć animowanych FBX i sprawdzono
 krzywe sygnału. Po ponownym wczytaniu dziesięciu plików w pozie T
 sprawdzono w każdym obecność map, liczbę kości, ruch ramienia,
