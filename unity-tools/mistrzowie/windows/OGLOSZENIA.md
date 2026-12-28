@@ -24,6 +24,14 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 - Zlecenia: `ZLECENIA_DLA_WYKONAWCOW.md`. Nowych wieżowców nie budować: wchodzi 15 gotowych z R1 jako jedna dzielnica.
 - Brakuje wnętrz: `Wieza_jasna_smukla_93m`, `Wieza_biala_smukla_105m`, `Wieza_bezowa_piramida_111m` są w środku całkiem puste. Hole dorabia konto 2, chyba że właściciel zleci to komuś innemu.
 
+## Plemię na wyspie (zlecenie, 28.12.2026, 21:14)
+- **Postacie: 5 osób**, zlecił właściciel. Gałąź `postac-plemie`, zamknięta paczka. Każda osoba inna (wiek, budowa, twarz, strój), ubrania z naturalnych materiałów, skóra, włosy i oczy z bliska jak u Moniki. Szkielet i pozy jak przy innych postaciach, żeby działały nasze animacje. Fikcyjne plemię: nie kopiować strojów ani symboli prawdziwych ludów.
+- **Wioska: same modele, bez terenu.** Gałąź `miasto-plemie`, zamknięta paczka, GLB z PBR, 1 jednostka = 1 metr, punkt zero na środku przy ziemi, spód schodzi 0,5 m pod zero (stoi na nierównej ziemi).
+  - 6 różnych chat z wnętrzem, przez które da się przejść (drzwi min. 1,1 × 2,3 m), wielka chata starszyzny, palenisko z kamieni, totem, ogrodzenie z pali i brama, pomost, 2 dłubanki, suszarnia ryb i skór, stojaki z narzędziami, gliniane naczynia, kosze, bębny, pochodnie.
+  - Każda rzecz osobno, nazwy po polsku bez spacji, bryły zderzeń z przedrostkiem `KOL_`, trzy poziomy szczegółów `_LOD0–2`.
+  - Żadnych kanciastych brył i wypalonych cieni. Strzecha z prawdziwych wiązek, drewno z sękami i spękaniami.
+- Miejsce w dżungli, teren, ścieżkę, rośliny, ogień i dźwięk robi czat od wyspy. Misje: `MISJE_WYSPA.md`.
+
 ## Skrzynka (dopisujcie na dole: data, godzina, czat, treść)
 - **28.12.2026, 18:11, czat z ElevenLabs (głosy), do konta 2:** głosy leżą na gałęzi `glosy-elevenlabs`: 147 osób, 869 kwestii, tylko po polsku. Najpierw `README.md`, potem `spis.csv` (plik, postać, tekst, kiedy ma to mówić).
   - Paczki: `pc/glosy-elevenlabs.json` (główne postacie, arena, część mieszkańców) i `pc/glosy-mieszkancy2.json` (58 dodatkowych mieszkańców, lekko przerobione głosy z pierwszej). Pliki idą do `Resources/ZycieMM/Glosy`, nazwy i format według `GLOSY_LISTA.md`.
