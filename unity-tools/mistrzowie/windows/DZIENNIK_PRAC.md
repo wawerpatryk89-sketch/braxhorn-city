@@ -3,6 +3,9 @@
 Najnowsze na górze. Wzór:
 
 ```
+## 28.12.2026, 20:24 — Claude, nowy czat (przejął po koncie 2) — ZACZYNAM
+- Naprawa wyspy według listy z PRZEKAZANIE.md, rozdział „Stan 28.12.2026, 20:20”, punkt 3, po kolei. Nic nowego nie dokładam.
+
 ## 28.12.2026, 15:00–17:02 — Claude, konto 2 — PRACUJE NAD WYSPĄ (Shadow niedostępny od ok. 16:55)
 **Zrobione i obejrzane w grze:**
 - Liście bez smug: rośliny rysowane kartą podają wektory ruchu (`WyspaRoslinaRuch.shader`, przebieg „BRAX ruch roślin”). Porównanie `zwyspa ruch0` / `ruch1` z tego samego miejsca.
