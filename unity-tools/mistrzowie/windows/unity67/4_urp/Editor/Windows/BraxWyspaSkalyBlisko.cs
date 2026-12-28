@@ -63,13 +63,13 @@ public static class BraxWyspaSkalyBlisko
     /// <summary>skały, które straciły siatkę: wraca kształt z pliku kolegi, potem trzy kroki od początku (cofnięcie z drogi, zagęszczenie, ściana przy schodach)</summary>
     public static string Napraw(Scene s)
     {
-        int f = 0, k = 0, bez = 0; var go = new Dictionary<string, Mesh>(); foreach (var q in new[] { "Modele/skaly/klify.glb", "Modele/skaly/skany_na_klifach.glb", "Modele/skaly/skaly_wodospadow.glb", "Kolizje/kolizje_klify.glb", "Kolizje/kolizje_skany_na_klifach.glb", "Kolizje/kolizje_skaly_wodospadow.glb" }) foreach (var m in AssetDatabase.LoadAllAssetsAtPath(R + q).OfType<Mesh>()) go[(q.StartsWith("Kol") ? "k:" : "m:") + m.name] = m;
+        int f = 0, k = 0, bez = 0; var ktore = new List<string>(); var go = new Dictionary<string, Mesh>(); foreach (var q in new[] { "Modele/skaly/klify.glb", "Modele/skaly/skany_na_klifach.glb", "Modele/skaly/skaly_wodospadow.glb", "Kolizje/kolizje_klify.glb", "Kolizje/kolizje_skany_na_klifach.glb", "Kolizje/kolizje_skaly_wodospadow.glb" }) foreach (var m in AssetDatabase.LoadAllAssetsAtPath(R + q).OfType<Mesh>()) go[(q.StartsWith("Kol") ? "k:" : "m:") + m.name] = m;
         foreach (var t in s.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).Where(t => t.name.StartsWith("klif_") || t.name.StartsWith("skan_klif_") || t.name.StartsWith("KOL_klif_") || t.name.StartsWith("kol_skan_klif_")))
         {
-            if (t.TryGetComponent(out MeshFilter mf) && !Zrodlo(mf.sharedMesh)) { var o = PrefabUtility.GetCorrespondingObjectFromOriginalSource(mf); var m = o ? o.sharedMesh : null; if (!m) go.TryGetValue("m:" + t.name, out m); if (m) { mf.sharedMesh = m; EditorUtility.SetDirty(mf); f++; } else bez++; }
-            if (t.TryGetComponent(out MeshCollider mc) && !Zrodlo(mc.sharedMesh)) { var o = PrefabUtility.GetCorrespondingObjectFromOriginalSource(mc); var m = o ? o.sharedMesh : null; if (!m) go.TryGetValue("k:" + t.name, out m); if (!m) go.TryGetValue("m:" + t.name, out m); if (m) { mc.sharedMesh = m; EditorUtility.SetDirty(mc); k++; } else bez++; }
+            if (t.TryGetComponent(out MeshFilter mf) && !Zrodlo(mf.sharedMesh)) { var o = PrefabUtility.GetCorrespondingObjectFromOriginalSource(mf); var m = o ? o.sharedMesh : null; if (!m) go.TryGetValue("m:" + t.name, out m); if (m) { mf.sharedMesh = m; EditorUtility.SetDirty(mf); f++; } else { bez++; ktore.Add(t.name); } }
+            if (t.TryGetComponent(out MeshCollider mc) && !Zrodlo(mc.sharedMesh)) { var o = PrefabUtility.GetCorrespondingObjectFromOriginalSource(mc); var m = o ? o.sharedMesh : null; if (!m) go.TryGetValue("k:" + t.name, out m); if (!m) go.TryGetValue("m:" + t.name, out m); if (m) { mc.sharedMesh = m; EditorUtility.SetDirty(mc); k++; } else { bez++; ktore.Add(t.name); } }
         }
-        return "przywróconych skał " + f + ", brył " + k + ", bez wzoru " + bez + " | " + BraxWyspaPrzejscia.Skaly(s) + " | " + Zrob(s) + " | " + Schody(s);
+        return "przywróconych skał " + f + ", brył " + k + ", bez wzoru " + bez + " (" + string.Join(" ", ktore.Take(20)) + ") | " + BraxWyspaPrzejscia.Skaly(s) + " | " + Zrob(s) + " | " + Schody(s);
     }
     const float Gk = .3f, Zas = 8.6f; static Dictionary<long, int> ko1; static List<float> od1, zi1, to1, ts1, d1, ds1; static long Kl(int x, int z) => ((long)x << 32) ^ (uint)z;
     static float Mur(float od, float x, float z) => Mathf.Max(0f, od - 1.5f) * (2.1f + .9f * Sz(x * .55f, od * .3f, z * .55f)) * Mathf.Lerp(1f, 2.4f, Mathf.InverseLerp(4.5f, 7f, od));
