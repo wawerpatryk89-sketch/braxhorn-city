@@ -44,8 +44,6 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
     #else
     #endif
     s.gladkosc = 1. - szorst;
-    // ziemia na wyspie jest albo sucha, albo jest kałużą: brzeg kałuży miał gładkość pośrednią i odbijał jasne niebo, stąd białe obwódki na drodze (właściciel 28.12.2026, 23:48)
-    if (_BraxWyspa.x > .5 && d.n.y > .75 && s.metal < .3) s.gladkosc = lerp(min(s.gladkosc, .24), s.gladkosc, smoothstep(.60, .74, s.gladkosc));
     float ao = SAMPLE_TEXTURE2D(_OcclusionMap, sampler_OcclusionMap, MMUV(d.uv, _OcclusionMap_ST, _OcclusionMap_Rotation.xy, _OcclusionMap_texCoord)).r; s.zaciem = lerp(1., lerp(ao, arm.r, _UseARMForAO), _OcclusionStrength) * lerp(.35, 1., saturate(d.zap.y));
     if (dot(_EmissionColor.rgb, _EmissionColor.rgb) > 0.) s.emisja = SAMPLE_TEXTURE2D(_EmissionMap, sampler_EmissionMap, MMUV(d.uv, _EmissionMap_ST, _EmissionMap_Rotation.xy, _EmissionMap_texCoord)).rgb * _EmissionColor.rgb;
 }
