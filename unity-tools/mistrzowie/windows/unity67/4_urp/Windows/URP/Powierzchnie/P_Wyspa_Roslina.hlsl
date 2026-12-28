@@ -26,10 +26,18 @@ CBUFFER_START(UnityPerMaterial)
     float4 _MainTex_ST, _MainTex_TexelSize, _Color;
     float4 _Srodek;      // środek korony w układzie modelu, w = promień
     float4 _Wiatr;       // pień, gałęzie, liść (m), wysokość rośliny (m)
-    float _Cutoff, _AlphaClip, _Kula, _Szorstkosc, _Przeswit, _Trawa, _Relief, _Cull, _Mech;
+    float _Cutoff, _AlphaClip, _Kula, _Szorstkosc, _Przeswit, _Trawa, _Relief, _Cull, _Mech, _Pien;
 CBUFFER_END
 float4 _BraxGraczWyspa;  // gdzie stoi gracz, w = 1 gdy jest
 
+float4 _BraxPrz[8]; float _BraxPrzN;      // ciała w liściach: gracz, jego ślad (wracająca gałązka) i zwierzęta; w = siła
+// LIŚCIE USTĘPUJĄ CIAŁU (właściciel 28.12.2026, 18:08): każdy wierzchołek w zasięgu ciała odchodzi na bok i trochę w dół; pień i grube konary stoją.
+float3 ROdchyl(float3 ws, float3 p0, float waga)
+{
+    [branch] if (_BraxPrzN < .5 || waga < .01) return 0.; float2 o = p0.xz - _BraxPrz[0].xz; [branch] if (dot(o, o) > 1200.) return 0.; float3 s = 0.; int n = (int)_BraxPrzN;
+    [loop] for (int i = 0; i < n; i++) { float4 q = _BraxPrz[i]; float3 d = ws - q.xyz; float r = length(d.xz); if (r > 1.75 || d.y < -.3 || d.y > 3.6) continue; float a = 1. - r / 1.75, f = smoothstep(-.1, .5, d.y) * (1. - smoothstep(2.7, 3.5, d.y)) * q.w; a = a * a * (3. - 2. * a); s.xz += (r > .04 ? d.xz / r : float2(.7, .7)) * (a * 1.15 * f); s.y -= a * .38 * abs(f); }
+    float l = length(s); return s * (waga * (l > 1.3 ? 1.3 / l : 1.));
+}
 float4 _BraxOkoGracz;      // głowa gracza, w = 1 gdy kamera patrzy zza jego pleców
 // KRZAK MIĘDZY KAMERĄ A GRACZEM (28.12.2026, 16:11, film z dżungli): znika w całości i miękko, a nie dziurami w liściach. Drzewa zostają, im rozstępuje się tylko to, co tuż przed kamerą (RBlisko).
 float RSztuka(float3 p0, float H, float ra)
@@ -71,10 +79,10 @@ float3 MMRuch(float3 ws, MMWierz v)
         ws.xz += o; ws.y -= dot(o, o) / max(H, .2) * .5 * h; return ws;
     }
     float ram = length(r.xz), s = h * h; float2 o = k * (sila * _Wiatr.x * H * s * (.55 + .45 * sin(t * 1.15 + faza))) + bok * (sila * _Wiatr.x * H * s * .45 * sin(t * .87 + faza * 1.7));
-    float g = saturate(ram / max(H * .34, .2)); g = g * g * (3. - 2. * g) * smoothstep(.05, .35, h); float f2 = faza + dot(r, float3(.31, .23, .37)) * (7. / H); float A = _Wiatr.y * H * g * sila;
+    float pie = _Pien * sk, g = saturate((ram - pie) / max(H * .34, .2)); g = g * g * (3. - 2. * g) * (_Pien > .9 ? smoothstep(.38, .72, h) : smoothstep(.05, .35, h)); /* gruby pień stoi jak skała, ruszają się dopiero gałęzie (właściciel 28.12, 17:55, baobab) */ float f2 = faza + dot(r, float3(.31, .23, .37)) * (7. / H); float A = _Wiatr.y * H * g * sila;
     float3 b = float3(0., (sin(t * 1.75 + f2) * .75 + sin(t * 2.9 + f2 * 1.9) * .35) * A, 0.); b.xz = k * (sin(t * 1.45 + f2 * 1.3) * A * .7 + A * .35) + bok * (sin(t * 1.95 + f2 * .8) * A * .55);
     float3 l = _Wiatr.z * (.30 + 1.6 * sila) * float3(sin(t * 4.7 + dot(ws, float3(2.9, 2.1, 1.6))), .8 * sin(t * 5.6 + dot(ws, float3(-1.7, 2.6, 2.3))), cos(t * 4.2 + dot(ws, float3(1.9, -2.2, 2.7))));
-    ws.xz += o; ws.y -= dot(o, o) / H * .5; return ws + b + l * smoothstep(.02, .2, h);
+    ws.xz += o; ws.y -= dot(o, o) / H * .5; ws += b + l * smoothstep(.02, .2, h); float wo = H < 7.2 && _Pien < .3 ? smoothstep(.0, .30, h) : smoothstep(pie + .30, pie + 1.3, ram) * (_AlphaClip > .5 ? 1. : .75); return ws + ROdchyl(ws, p0, wo);
 }
 float RSkala(float w) { return w - 64. * floor(w / 64.); }
 // przenikanie dwóch poziomów szczegółów: jeden traci piksele, drugi dokładnie te same dostaje; wzór zmienia się co klatkę, więc wygładzanie robi z niego płynne przejście
@@ -89,6 +97,18 @@ float RKrycie(float2 uv, float a)
 {
     // z daleka liście nie znikają: krycie rośnie z odległością, brzeg liścia zawsze ostry
     float2 p = uv * _MainTex_TexelSize.zw; float lod = max(0., .5 * log2(max(max(dot(ddx(p), ddx(p)), dot(ddy(p), ddy(p))), 1e-8))); a *= 1. + lod * (_Trawa > .5 ? .02 : .09); return (a - _Cutoff) / max(fwidth(a), 1e-3) * .5 + .5;
+}
+// KROPLE NA LIŚCIACH (właściciel 28.12.2026, 17:56): w deszczu spływają po blaszce w dół, zatrzymują się i ruszają dalej, za każdą zostaje mokry ślad. xy = nachylenie, z = połysk
+float3 RKrople(float2 uv, float3 ws, float ile)
+{
+    float2 px = uv * _MainTex_TexelSize.zw / 46., a = ddx(px), b = ddy(px); float yx = ddx(ws.y), yy = ddy(ws.y), de = a.x * b.y - a.y * b.x; float2 dol = -float2(yx * b.y - yy * a.y, yy * a.x - yx * b.x) * sign(de); float dl = length(dol); [branch] if (dl < 1e-9) return 0.; dol /= dl; float2 bok = float2(-dol.y, dol.x); float3 w = 0.;
+    [unroll] for (int k = 0; k < 2; k++)
+    {
+        float2 p = float2(dot(px, bok), dot(px, dol)) * (k ? 1.7 : 1.) + k * 3.7; float ko = floor(p.x), h0 = BraxHasz(float2(ko, 7.3 + k)), t = _Time.y * lerp(.10, .26, h0) + h0 * 9., st = t + .32 * sin(t * 6.2832) / 6.2832 * 2.6; float y = p.y * .30 - st, rz = floor(y), h1 = BraxHasz(float2(ko * 1.7, rz)); if (h1 > ile * .75) continue;
+        float2 q = float2(frac(p.x) - .5 - (h1 / max(ile, .01) - .4) * .35, (frac(y) - .72) * 3.33); float r = length(q * float2(1., .8)), R = .17 + .09 * h0, g = saturate(1. - r / R); float sl = saturate(1. - abs(q.x) / .055) * step(q.y, 0.) * saturate(1. + q.y / 1.9);
+        w.xy += (bok * q.x + dol * q.y) / R * smoothstep(0., .5, g) * (1. - g) * 1.6; w.z = max(w.z, max(smoothstep(0., .25, g), sl * .55));
+    }
+    return w;
 }
 float MMCiecie(MMDane d)
 {
@@ -134,7 +154,11 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
         float me = smoothstep(.50, .66, z + n.y * .30 + dot(n.xz, float2(-.09, .13)) + (1. - smoothstep(.0, .42, h)) * .16 + (1. - s.zaciem) * .10 - .07 + (dr - .5) * .10) * _Mech;
         s.albedo = lerp(s.albedo, lerp(float3(.022, .036, .008), float3(.088, .118, .026), dr * .75 + z * .25), me * .90); r = lerp(r, .97, me); s.n = normalize(lerp(n, normalize(d.n), me * .45) + (dr - .5) * .22 * me);
     }
-    if (_Trawa > .5) r = max(r, .92); else if (_AlphaClip > .5) r = max(r, .56); s.gladkosc = 1. - clamp(r, .30, 1.); s.metal = 0.; s.f0 = .04; s.przeswit = _Przeswit * .75; s.owiniecie = _Przeswit * .7;
+    [branch] if (_BraxPogoda.w > .03 && _AlphaClip > .5 && _Trawa < .5)
+    {
+        float mo = saturate(_BraxPogoda.w * 1.3), od = distance(d.ws, _WorldSpaceCameraPos); s.albedo *= lerp(1., .80, mo); r = lerp(max(r, .56), .34, mo); [branch] if (od < 13.) { float3 kr = RKrople(uv, d.ws, saturate(max(_BraxPogoda.y * 1.5, mo * .45))) * saturate(2.6 - od / 5.); float3 T = normalize(cross(n, float3(.31, .2, .93))), B = cross(n, T); s.n = normalize(s.n + (T * kr.x + B * kr.y) * .55); r = lerp(r, .07, kr.z); s.albedo *= 1. - .25 * kr.z; }
+    }
+    else if (_Trawa > .5) r = max(r, .92); else if (_AlphaClip > .5) r = max(r, .56); s.gladkosc = 1. - clamp(r, _BraxPogoda.w > .03 ? .07 : .30, 1.); s.metal = 0.; s.f0 = .04; s.przeswit = _Przeswit * .75; s.owiniecie = _Przeswit * .7;
 }
 // CHUDE PRZEBIEGI (28.12.2026): cień i głębia niosły z wierzchołka po czterdzieści liczb, z których potrzebne są cztery; przy milionach listków to był główny koszt karty w dżungli
 #ifdef MM_CHUDE

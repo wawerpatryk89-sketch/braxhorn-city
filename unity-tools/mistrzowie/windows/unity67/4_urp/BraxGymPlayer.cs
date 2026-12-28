@@ -63,7 +63,8 @@ public sealed class BraxGymPlayer : MonoBehaviour
     const float Pochylenie = 9f;   // właściciel 26.12: kamera nie patrzy już w kostkę, widać miasto i sylwetkę (było 19°)
     private float yaw, pitch = Pochylenie, distance = BraxKameraStandard.Pieszo, vertical, speed;   // ZASADY 10.8: camera numbers only from the standard
     private float actionEnd, hitAt, stateAt;
-    private string action = "Idle";
+    private string action = "Idle"; /// <summary>co teraz robi postać (tylko do odczytu: dźwięki, ręka w liściach)</summary>
+    public string RuchPC => action; public bool WAkcjiPC => Time.time < actionEnd;
     private float combatUntil;
     private bool hitPending, doorOpen, paused, runEnabled = true, soundEnabled = true;
     // SKOK (właściciel 1.11, 18:23: „skok zjebany, jakiś podwójny”): klip Jump sam podnosił biodra, a fizyka od razu wybijała

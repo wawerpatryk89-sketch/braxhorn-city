@@ -22,7 +22,7 @@ public sealed class BraxPogodaMM : MonoBehaviour
         Stan.Ulewa => los.Next(100) < 25 ? Stan.Burza : Stan.Schnie, Stan.Wichura => los.Next(100) < 25 ? Stan.Burza : Stan.Slonce, Stan.Burza => los.Next(100) < 8 ? Stan.Huragan : Stan.Schnie, Stan.Huragan => Stan.Burza, _ => Stan.Slonce,
     };
     public static Stan Teraz { get; private set; }
-    public static float Zachmurzenie { get; private set; } public static float Deszcz { get; private set; } public static float Wiatr { get; private set; } public static float Mokro { get; private set; } public static float Blysk { get; private set; }
+    public static float Zachmurzenie { get; private set; } public static float Deszcz { get; private set; } public static float Wiatr { get; private set; } public static float Mokro { get; private set; } static float nasiaklo; public static float Blysk { get; private set; }
     /// <summary>0..1: tęcza po deszczu, gdy wychodzi słońce</summary>
     public static float Tecza { get; private set; }
     /// <summary>kamera pod dachem: deszcz słychać ciszej</summary>
@@ -45,7 +45,7 @@ public sealed class BraxPogodaMM : MonoBehaviour
     /// <summary>próba: piorun na wprost kamery, zatrzymany na chwilę do zdjęcia</summary>
     public static void Piorun(float trzymaj) { if (!inst) return; inst.grzmotMoc = inst.piorun.Uderz(Camera.main, true); inst.blyskT = Time.time; inst.trzymaj = Time.time + trzymaj; inst.grzmotZa = inst.piorun.Odleglosc / 340f; }
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Zeruj() { inst = null; Teraz = Stan.Slonce; Zachmurzenie = .06f; Deszcz = Mokro = Blysk = 0f; Wiatr = .2f; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Zeruj() { inst = null; Teraz = Stan.Slonce; Zachmurzenie = .06f; Deszcz = Mokro = Blysk = nasiaklo = 0f; Wiatr = .2f; }
 
     const int Kropli = 42000, Bryzgi = 12000, Mgiel = 420, DachBok = 64; const float DachKrok = .75f;
     float koniec, trzymaj, pogodnie = .05f, nastPogodnie, nastBlysk, blyskT = -9f, grzmotZa = -1f, grzmotMoc; Vector2 chmury; float kat = 40f; System.Random los = new System.Random();
@@ -57,7 +57,7 @@ public sealed class BraxPogodaMM : MonoBehaviour
 
     void Awake()
     {
-        inst = this; koniec = NaProbe ? 150f : 2400f; dach = new Texture2D(DachBok, DachBok, TextureFormat.RFloat, false, true) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat, hideFlags = HideFlags.HideAndDontSave };
+        inst = this; koniec = NaProbe ? 900f : 2400f; dach = new Texture2D(DachBok, DachBok, TextureFormat.RFloat, false, true) { filterMode = FilterMode.Point, wrapMode = TextureWrapMode.Repeat, hideFlags = HideFlags.HideAndDontSave };
         wys = new float[DachBok * DachBok]; czyja = new Vector2Int[wys.Length]; for (int i = 0; i < wys.Length; i++) { wys[i] = -1e4f; czyja[i] = new Vector2Int(int.MinValue, 0); }
         krople = Chmura(Kropli, 1); bryzgi = Chmura(Bryzgi, 2); mgielka = Chmura(Mgiel, 4); zaslona = Walce(); var s = Resources.Load<Shader>("Niebo/Deszcz");
         if (s && s.isSupported) { mKrople = Mat(s, null); mBryzgi = Mat(s, "BRYZGI"); mZaslona = Mat(s, "ZASLONA"); mMgielka = Mat(s, "MGIELKA"); mZaslona.renderQueue = 3029; mMgielka.renderQueue = 3028; } else Debug.LogWarning("BRAX_POGODA brak shadera deszczu");
@@ -86,7 +86,7 @@ public sealed class BraxPogodaMM : MonoBehaviour
     {
         if (!BraxUstawieniaPC.Pogoda) s = Stan.Slonce;      // ustawienie gracza „Deszcz i wiatr: wyłączone”
         Teraz = s; float x = (float)los.NextDouble();
-        koniec = NaProbe ? s switch { Stan.Slonce => 240f + 90f * x, Stan.Chmury => 70f, Stan.Schnie => 60f, _ => 90f + 50f * x }
+        koniec = NaProbe ? s switch { Stan.Slonce => 1100f + 500f * x, Stan.Chmury => 90f, Stan.Schnie => 90f, _ => 90f + 50f * x }
             : s switch { Stan.Slonce => 2400f + 3600f * x, Stan.Chmury => 180f, Stan.Mzawka => 240f + 360f * x, Stan.Schnie => 180f, _ => 200f + 240f * x };
         if (s == Stan.Chmury) kat += 40f * (x - .5f); if (s == Stan.Burza || s == Stan.Huragan) nastBlysk = 4f + 6f * x; Debug.Log("BRAX_POGODA " + s + " na " + koniec.ToString("0") + " s");
     }
@@ -101,7 +101,9 @@ public sealed class BraxPogodaMM : MonoBehaviour
         if (Teraz == Stan.Slonce && (nastPogodnie -= dt) <= 0f) { nastPogodnie = 60f + 80f * (float)los.NextDouble(); double q = los.NextDouble(); pogodnie = q < .35 ? .0f : q < .75 ? .06f + .08f * (float)los.NextDouble() : .16f + .14f * (float)los.NextDouble(); }
         float cz = Teraz switch { Stan.Slonce => pogodnie, Stan.Chmury => .74f, Stan.Mzawka => .84f, Stan.Ulewa => .97f, Stan.Wichura => .78f, Stan.Burza => 1f, Stan.Huragan => 1f, _ => .42f },
             cd = Teraz switch { Stan.Mzawka => .26f, Stan.Ulewa => 1f, Stan.Burza => .9f, Stan.Huragan => 1f, _ => 0f }, cw = Teraz switch { Stan.Slonce => .18f, Stan.Chmury => .40f, Stan.Mzawka => .28f, Stan.Ulewa => .52f, Stan.Wichura => .95f, Stan.Burza => .9f, Stan.Huragan => 1.35f, _ => .3f };
-        Zachmurzenie = Mathf.MoveTowards(Zachmurzenie, cz, dt / (Teraz == Stan.Slonce ? 90f : Teraz == Stan.Chmury ? 80f : 32f)); Deszcz = Mathf.MoveTowards(Deszcz, Zachmurzenie > .7f ? cd : 0f, dt / 14f); Mokro = Mathf.MoveTowards(Mokro, Deszcz > .05f ? 1f : 0f, dt / (Deszcz > .05f ? 28f : 110f));
+        Zachmurzenie = Mathf.MoveTowards(Zachmurzenie, cz, dt / (Teraz == Stan.Slonce ? 90f : Teraz == Stan.Chmury ? 80f : 32f)); Deszcz = Mathf.MoveTowards(Deszcz, Zachmurzenie > .7f ? cd : 0f, dt / 14f); if (Deszcz > .05f) nasiaklo = Mathf.Max(nasiaklo, Deszcz); else if (Mokro <= 0f) nasiaklo = 0f;
+        // po deszczu długo jest mokro (właściciel 28.12.2026, 17:59: „żeby nie było, że od razu schnie”): po mżawce ok. 5 minut gry na zegarze gracza, po ulewie ok. 13; słońce suszy szybciej, noc i chmury wolniej
+        Mokro = Mathf.MoveTowards(Mokro, Deszcz > .05f ? 1f : 0f, dt / (Deszcz > .05f ? 28f : Mathf.Lerp(300f, 780f, nasiaklo) * Mathf.Lerp(.75f, 1.3f, Zachmurzenie)));
         float poryw = Teraz == Stan.Burza || Teraz == Stan.Wichura || Teraz == Stan.Huragan ? .25f * Mathf.Sin(Time.time * .7f) * Mathf.Sin(Time.time * .23f + 1f) + .12f * Mathf.Sin(Time.time * 1.9f) : 0f; Wiatr = Mathf.MoveTowards(Wiatr, Mathf.Clamp(cw + poryw, 0f, 1.6f), dt * .25f);
         var kier = new Vector2(Mathf.Sin(kat * Mathf.Deg2Rad), Mathf.Cos(kat * Mathf.Deg2Rad)); chmury += kier * dt * Mathf.Lerp(6f, 34f, Wiatr); Burzowo = Mathf.MoveTowards(Burzowo, Teraz == Stan.Burza || Teraz == Stan.Huragan ? 1f : 0f, dt / 20f);
         Tecza = Mathf.MoveTowards(Tecza, Mokro > .35f && Zachmurzenie < .72f && Deszcz < .25f && Teraz != Stan.Wichura ? 1f : 0f, dt / 14f);

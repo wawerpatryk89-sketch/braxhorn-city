@@ -373,3 +373,14 @@ Dopisane 25.12, 20:41–20:43:
 328. **Telewizor psuje obraz** (28.12, 17:30–17:38): rozjaśnia i mocno wyostrza (białe obwódki). Właściciel dostał ustawienia: ostrość 0, tryb Film albo Gra, SDR i dopasowanie treści w Google TV. Sprawdzić na następnym zdjęciu.
 329. **Dach domu powitalnego jak tynk, gałąź przed tablicą JEEPY** (28.12, 17:37): ciepła, ciemniejsza strzecha; nic nie rośnie przed drogowskazami.
 330. **Kreska na morzu przy pomoście** (28.12, 17:38): dwie wody stykały się prostą linią. **Woda w morzu ma być jednakowa w całej grze**; zmienia się tylko z głębokością, płynnie.
+331. **Mgła w dżungli nad ranem** (28.12, 17:50): gęsta między drzewami przed świtem, po 9 opada; chłodna, mleczna.
+332. **Zwierzęta: dziwne ruchy** (28.12, 17:51–17:58: „żyrafy z ziemi wyrastały”, „podskakuje”, „w powietrzu latają”, „ogłupiałe”): przyczyna to zrywanie się z leżenia. Żyrafy w dzień śpią na stojąco, każdy najpierw wstaje, potem idzie. Sprawdzić gatunek po gatunku na serii zdjęć.
+333. **Baobab: gruby pień ma stać** (28.12, 17:55–17:58), ruszają się tylko gałęzie i liście.
+334. **Węży co najmniej 50** (28.12, 17:52): było 34, jest 56 (boa, koralowy, zielony pyton).
+335. **Łódki pływają po rzece i lagunie, nie stoją przy pomoście; wyglądały jak z gumy** (28.12, 17:49).
+336. **Krople spływają po liściach w deszczu** (28.12, 17:56).
+337. **Po deszczu długo mokro** (28.12, 17:59): po mżawce ok. 5 minut, po ulewie ok. 13; w całej grze.
+338. **Liście odchylają się, gdy przechodzi, i szeleszczą** (28.12, 18:08).
+339. **Brax odgarnia krzaki ręką, chociaż jedną** (28.12, 18:09).
+340. **Unity Asset Store: brać darmowe rzeczy, które się przydadzą** (28.12, 17:46). Pobranie i licencja za zgodą właściciela na krótką listę; pliki zostają na Shadow, nie w publicznym repozytorium. Kandydaci do obejrzenia: „Free URP Riverside Plants & Trees”, „Scanned Rocks with Moss and Snow”, „Realistic rock pack”, „Rocks and Vegetation Pack URP”.
+341. **Głosy gotowe** (28.12, 18:08): gałąź `glosy-elevenlabs`, 147 osób, 869 kwestii; ten sam głos może mówić u kilku przechodniów. Brakuje wyboru właściciela dla Braxa i Michała. Wstawić po wyspie, stare wyrzucić.

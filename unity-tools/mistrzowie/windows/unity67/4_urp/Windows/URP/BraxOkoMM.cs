@@ -18,10 +18,14 @@ public sealed class BraxOkoMM : MonoBehaviour
     void Update()
     {
         if (Time.unscaledTime > nast) { nast = Time.unscaledTime + 1f; Dzielnica = UnityEngine.SceneManagement.SceneManager.GetSceneByName("R1_Osiedle").isLoaded; } bool t = Tutaj; if (v.enabled != t) v.enabled = t; if (!t || !BraxWyspaGra.NaWyspie) { if (mg != 0f) { mg = 0f; Shader.SetGlobalVector(MglaLasu, Vector4.zero); } } if (!t) return;
-        if (BraxWyspaGra.NaWyspie) { mg = Mathf.MoveTowards(mg, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.28f, .85f, BraxNaturaMM.LasTu)) * Mgielka + .00001f, Time.unscaledDeltaTime * .0022f); var kl = RenderSettings.fogColor.linear; Shader.SetGlobalVector(MglaLasu, new Vector4(kl.r * .40f, kl.g * .50f, kl.b * .40f, mg)); }
+        if (BraxWyspaGra.NaWyspie) { mg = Mathf.MoveTowards(mg, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.28f, .85f, BraxNaturaMM.LasTu)) * Mgielka * (1f + 2.4f * Ranek + 1.6f * Mathf.Clamp01(BraxPogodaMM.Deszcz)) + .00001f, Time.unscaledDeltaTime * .0045f); var kl = RenderSettings.fogColor.linear; Shader.SetGlobalVector(MglaLasu, Barwa(kl, mg)); }
         if (!czeka) { czeka = true; AsyncGPUReadback.Request(Bufor, r => { czeka = false; if (r.hasError || !this) return; var d = r.GetData<float>(); if (d.Length > 1 && d[1] > 1f && !float.IsNaN(d[0])) { float n = Mathf.Clamp(d[0], -12f, 2f); if (!maPomiar) { maPomiar = true; Jasnosc = n; Ev = Cel(); } else Jasnosc = n; } }); }
         float c = Cel(), tempo = c > Ev ? .9f : 1.9f; Ev = Mathf.MoveTowards(Ev, c, Time.unscaledDeltaTime * tempo * Mathf.Clamp(Mathf.Abs(c - Ev) * 2.2f, .15f, 1.4f)); k.postExposure.value = (BraxWyspaGra.NaWyspie ? Baza : .55f) + Ev;
     }
+    // barwa mgły: rano chłodna i mleczna, z odrobiną wschodzącego słońca (sama barwa nieba o świcie robiła z lasu pomarańczową ścianę)
+    static Vector4 Barwa(Color k, float w) { float l = k.r * .3f + k.g * .59f + k.b * .11f, r = Ranek; var z = new Vector3(k.r * .40f, k.g * .50f, k.b * .40f); var c = Vector3.Lerp(new Vector3(l * .50f, l * .58f, l * .57f), new Vector3(k.r, k.g, k.b) * .55f, .14f); var m = Vector3.Lerp(z, c, r); return new Vector4(m.x, m.y, m.z, w); }
+    /// <summary>poranna mgła w dżungli: wstaje przed świtem, najgęstsza ok. 6, po 9 opada</summary>
+    public static float Ranek { get { float h = Natura.Godzina; return Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(3.6f, 5.4f, h)) * (1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(7.2f, 9.6f, h))); } }
     static float Dzien => Mathf.Clamp01(Natura.Godzina < 12f ? (Natura.Godzina - 5.2f) / 1.6f : (20.6f - Natura.Godzina) / 1.6f);
     float Cel() => Mathf.Clamp((Srodek - Jasnosc) * Sila, Dol, Mathf.Lerp(.30f, Gora, Dzien));
     void OnDisable() { if (Jest == this) Jest = null; Bufor?.Release(); Bufor = null; }

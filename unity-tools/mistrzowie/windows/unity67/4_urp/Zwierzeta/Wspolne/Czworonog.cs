@@ -1,5 +1,6 @@
 // Zachowanie duzych zwierzat na czterech nogach. Kazdy gatunek podaje w swoim skrypcie predkosci, chwile krokow i dzwieki.
 // Animacje sa "w miejscu", ten skrypt przesuwa zwierze z predkoscia zgodna z krokiem, wiec stopy sie nie slizgaja.
+using System.Collections.Generic;
 using UnityEngine;
 
 public abstract class Czworonog : Zwierze
@@ -37,7 +38,17 @@ public abstract class Czworonog : Zwierze
         au.minDistance = 3f; au.maxDistance = 60f;
         float w = Random.Range(1f - rozrzutWielkosci, 1f + rozrzutWielkosci * .6f); transform.localScale *= w; predkoscChodu *= w; predkoscBiegu *= w; Graj("Stoi", Random.Range(1f, 6f), 0f);
     }
-    protected override void Graj(string s, float czas, float plynnie = .30f) { nr = 0; poprz = -1e-4f; base.Graj(s, czas, plynnie); }
+    // WSTAWANIE (wlasciciel 28.12.2026, 17:51-17:55: "zyrafy z ziemi wyrastaly", "podskakuje dziwnie", "w powietrzu lataja"): kto lezal, najpierw wstaje na cztery nogi, dopiero potem idzie.
+    // Duze zwierzeta (zyrafa, slon, zebra) przy czlowieku i w dzien spia na stojaco, jak prawdziwe.
+    float wstaje; static readonly HashSet<string> Duze = new HashSet<string> { "Zyrafa", "Slon", "Zebra" };
+    bool NaStojaco { get { if (!Duze.Contains(Gatunek_)) return false; if (Gatunek_ == "Zyrafa" && !Natura.Noc) return true; var k = Camera.main; return k && (k.transform.position - transform.position).magnitude < 210f * Mathf.Max(.5f, skala); } }
+    protected override void Graj(string s, float czas, float plynnie = .30f)
+    {
+        if (s == "Spi" && czas < 1e8f && NaStojaco) { s = "Stoi"; if (stan == "Stoi") { koniec = t + czas; return; } }
+        if (stan == "Spi" && s != "Spi" && t > .5f) { wstaje = Duze.Contains(Gatunek_) ? 2.2f : 1.2f; plynnie = Mathf.Max(plynnie, wstaje); } else if (s == "Spi") { wstaje = 0f; if (Duze.Contains(Gatunek_) && czas < 1e8f) plynnie = Mathf.Max(plynnie, 2.2f); }
+        nr = 0; poprz = -1e-4f; base.Graj(s, czas, plynnie);
+    }
+    float Rusza(float dt) { if (wstaje > 0f) wstaje -= dt; return wstaje <= 0f ? 1f : wstaje > .5f ? 0f : 1f - wstaje * 2f; }
 
     // Do wywolania z innych skryptow
     public void Stoj() { Graj("Stoi", Random.Range(5f, 11f), .40f); }
@@ -64,10 +75,11 @@ public abstract class Czworonog : Zwierze
 
     protected override void Zachowanie(float dt)
     {
+        float ru = Rusza(dt); if (ru <= 0f && (stan == "Chodzi" || stan == "Biegnie")) { if (mozg != null && samodzielne) mozg.Mysl(dt); return; }
         switch (stan)
         {
-            case "Chodzi": KrokiCyklu(FazyChodu, CyklChodu, .7f); if (IdzDoCelu(predkoscChodu, zwrotChod, dt)) Graj("Stoi", Random.Range(2f, 7f), .40f); break;
-            case "Biegnie": KrokiCyklu(FazyBiegu, CyklBiegu, 1f); if (IdzDoCelu(predkoscBiegu, zwrotBieg, dt)) Graj("Stoi", Random.Range(2f, 5f), .40f); break;
+            case "Chodzi": KrokiCyklu(FazyChodu, CyklChodu, .7f); if (IdzDoCelu(predkoscChodu * ru, zwrotChod, dt)) Graj("Stoi", Random.Range(2f, 7f), .40f); break;
+            case "Biegnie": KrokiCyklu(FazyBiegu, CyklBiegu, 1f); if (IdzDoCelu(predkoscBiegu * ru, zwrotBieg, dt)) Graj("Stoi", Random.Range(2f, 5f), .40f); break;
             case "Je": Odgrywaj(PrzyJedzeniu, CzasJe, jedzenie); break;
             case "Reaguje": Odgrywaj(PrzyReakcji, 0, glos); break;
             case "Rozglada_sie": Odgrywaj(PrzyPatrzeniu, 0, glos * .7f); break;

@@ -33,7 +33,7 @@ public sealed class BraxKrokiMM : MonoBehaviour
         var q = Jest; if (!q || !q.gotowe || AudioListener.pause) return; var po = q.Podloze(gr, p); int i = (int)po; float bieg = Mathf.InverseLerp(1.2f, 7.5f, szyb), moc = Glosno[i] * Mathf.Lerp(.42f, 1f, bieg) * (gracz ? 1f : .55f) * (.88f + .24f * q.L()); if (gracz) { krokow++; ost = po + " " + gr.collider.name; }
         q.Graj(q.klipy[i], ref q.ostK, p, moc, Mathf.Lerp(.94f, 1.05f, bieg) * (.95f + .10f * q.L()));
         // w trawie po kolana każdy krok ociera się o źdźbła
-        if (gracz && (po == P.Trawa || po == P.Liscie)) { float t = q.Wysoka(p); if (t > .05f) { szelestow++; q.Graj(q.szelest, ref q.ostS, p + Vector3.up * .4f, t * Mathf.Lerp(.10f, .34f, bieg), 1.05f + .2f * q.L()); } }
+        if (gracz && (po == P.Trawa || po == P.Liscie)) { float t = q.Wysoka(p); if (t > .05f) { szelestow++; q.Graj(q.szelest, ref q.ostS, p + Vector3.up * .4f, t * Mathf.Lerp(.22f, .62f, bieg), 1.05f + .2f * q.L()); } }
     }
 
     // ---------------- co jest pod butem ----------------
@@ -60,6 +60,13 @@ public sealed class BraxKrokiMM : MonoBehaviour
 
     // ---------------- krzaki, których dotyka gracz ----------------
     BraxRoslinySpis spis; const float Kr = 4f; readonly Dictionary<Vector2Int, List<Vector4>> siec = new Dictionary<Vector2Int, List<Vector4>>(); readonly Dictionary<Vector2, float> dotkniete = new Dictionary<Vector2, float>(); Vector3 byl; float nastKrzak, pr;
+    /// <summary>czy tuż przed ciałem (do ok. 1,3 m) jest krzak albo wysoka trawa; strona &lt; 0 = z lewej</summary>
+    public static bool KrzakPrzed(Vector3 p, Vector3 przod, out float strona)
+    {
+        strona = 0f; var q = Jest; if (!q || q.siec.Count == 0) return false; przod.y = 0f; przod.Normalize(); var c = p + przod * .85f; var bok = new Vector2(przod.z, -przod.x); int cx = Mathf.FloorToInt(c.x / Kr), cz = Mathf.FloorToInt(c.z / Kr); float naj = 0f; bool jest = false;
+        for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (q.siec.TryGetValue(new Vector2Int(cx + i, cz + j), out var l)) foreach (var a in l) { if (Mathf.Abs(a.y - p.y) > 1.8f) continue; float dx = a.x - c.x, dz = a.z - c.z, d = Mathf.Sqrt(dx * dx + dz * dz), ro = a.w * 1.15f + .45f; if (d > ro) continue; float w = 1f - d / ro; strona += (dx * bok.x + dz * bok.y) * w; if (w > naj) naj = w; jest = true; }
+        return jest && naj > .08f;
+    }
     static float Promien(string n) => n.StartsWith("krzew") || n.Contains("krzak") ? .95f : n.StartsWith("dz_sredni") ? .9f : n.StartsWith("paproc") || n.StartsWith("s_paprotka") || n.StartsWith("s_podszyt") || n.StartsWith("podszyt") ? .75f : n.StartsWith("banan") ? .8f : n.StartsWith("papirus") || n.StartsWith("trzcina") ? .8f : n.StartsWith("trawa_sucha") ? .7f : n.StartsWith("namorzyn") ? 1.1f : 0f;
     void Siec(BraxRoslinySpis s)
     {
@@ -75,8 +82,8 @@ public sealed class BraxKrokiMM : MonoBehaviour
         var g = BraxChampionsGry.Gracz; if (!g || siec.Count == 0) return; var p = g.transform.position; float dt = Mathf.Max(Time.deltaTime, 1e-4f), v = Mathf.Min(new Vector2(p.x - byl.x, p.z - byl.z).magnitude / dt, 30f); byl = p; pr = Mathf.Lerp(pr, v, 1f - Mathf.Exp(-dt * 8f)); if (pr < .5f || pr > 16f || Time.time < nastKrzak) return;
         int cx = Mathf.FloorToInt(p.x / Kr), cz = Mathf.FloorToInt(p.z / Kr); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (siec.TryGetValue(new Vector2Int(cx + i, cz + j), out var l)) foreach (var a in l)
         {
-            if (Mathf.Abs(a.y - p.y) > 1.8f) continue; float dx = a.x - p.x, dz = a.z - p.z, ro = a.w + .28f; if (dx * dx + dz * dz > ro * ro) continue; var id = new Vector2(a.x, a.z); if (dotkniete.TryGetValue(id, out float kiedy) && Time.time - kiedy < .55f) continue; dotkniete[id] = Time.time; nastKrzak = Time.time + .07f; float b = Mathf.InverseLerp(.8f, 7.5f, pr); szelestow++; ost = "krzak";
-            Graj(szelest, ref ostS, new Vector3(Mathf.Lerp(p.x, a.x, .5f), p.y + 1f, Mathf.Lerp(p.z, a.z, .5f)), Mathf.Lerp(.16f, .62f, b) * (.8f + .4f * L()), Mathf.Lerp(.86f, 1.12f, b) * (.94f + .12f * L())); return;
+            if (Mathf.Abs(a.y - p.y) > 1.8f) continue; float dx = a.x - p.x, dz = a.z - p.z, ro = a.w * 1.1f + .34f; if (dx * dx + dz * dz > ro * ro) continue; var id = new Vector2(a.x, a.z); if (dotkniete.TryGetValue(id, out float kiedy) && Time.time - kiedy < Mathf.Lerp(.6f, .30f, Mathf.InverseLerp(1f, 6f, pr))) continue; dotkniete[id] = Time.time; nastKrzak = Time.time + .07f; float b = Mathf.InverseLerp(.8f, 7.5f, pr); szelestow++; ost = "krzak";
+            Graj(szelest, ref ostS, new Vector3(Mathf.Lerp(p.x, a.x, .5f), p.y + 1f, Mathf.Lerp(p.z, a.z, .5f)), Mathf.Lerp(.34f, 1f, b) * (.82f + .3f * L()), Mathf.Lerp(.86f, 1.12f, b) * (.94f + .12f * L())); return;
         }
     }
 }

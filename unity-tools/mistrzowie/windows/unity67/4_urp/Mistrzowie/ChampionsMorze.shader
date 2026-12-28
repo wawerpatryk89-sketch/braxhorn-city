@@ -179,7 +179,7 @@ Shader "Braxhorn/ChampionsMorze"
                 // full precision for world positions, time and derivatives on GLES3
                 float2 w = i.world.xz;
                 if (BraxSucho(w)) discard;
-                if (_BraxFaleRect.z > 0) { float2 fp = float2(w.x - _BraxFaleRect.x, _BraxFaleRect.y - w.y) * _BraxFaleRect.zw; float pasB = _BraxWyspa.x > .5 ? 38 * _BraxFaleRect.z : 0, pasS = _BraxWyspa.x > .5 ? 58 * _BraxFaleRect.w : 0; if (all(fp > float2(.0004 + pasB, .0004)) && all(fp < float2(.9996 - pasB, .9996 - pasS))) discard; }      // przy wyspie na bokach pasa oba morza zachodzą na siebie, przejście robi woda z filmu
+                if (_BraxFaleRect.z > 0) { float2 fp = float2(w.x - _BraxFaleRect.x, _BraxFaleRect.y - w.y) * _BraxFaleRect.zw; float pasB = _BraxWyspa.x > .5 ? 38 * _BraxFaleRect.z : 0, pasM = _BraxWyspa.x > .5 ? 58 * _BraxFaleRect.w : 0; if (all(fp > float2(.0004 + pasB, .0004)) && all(fp < float2(.9996 - pasB, .9996 - pasM))) discard; }      // przy wyspie na bokach pasa oba morza zachodzą na siebie, przejście robi woda z filmu
                 float3 eye = _WorldSpaceCameraPos.xyz - i.world;
                 float dist = max(length(eye), .001);
                 float3 V = eye / dist;

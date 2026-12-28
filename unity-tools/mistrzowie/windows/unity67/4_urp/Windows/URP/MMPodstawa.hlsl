@@ -11,8 +11,8 @@
 float4 _BraxMglaLasu;
 float3 BraxMgielka(float3 c, float3 ws)
 {
-    [branch] if (_BraxMglaLasu.w < 1e-6) return c; float d = max(0., distance(ws, _WorldSpaceCameraPos) - 11.), g = 1. - exp(-d * _BraxMglaLasu.w * lerp(1.15, .45, saturate((ws.y - _WorldSpaceCameraPos.y) * .06)));
-    return lerp(c, _BraxMglaLasu.xyz, min(g, .62));
+    [branch] if (_BraxMglaLasu.w < 1e-6) return c; float ge = saturate((_BraxMglaLasu.w - .009) * 38.), d = max(0., distance(ws, _WorldSpaceCameraPos) - lerp(11., 6., ge)), g = 1. - exp(-d * _BraxMglaLasu.w * lerp(1.15, .45, saturate((ws.y - _WorldSpaceCameraPos.y) * .06)));
+    return lerp(c, _BraxMglaLasu.xyz, min(g, lerp(.62, .84, ge)));      // rano gęsto (właściciel 28.12, 17:50)
 }
 struct MMWierz
 {
