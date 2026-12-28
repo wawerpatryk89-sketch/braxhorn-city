@@ -1,0 +1,54 @@
+BRAXHORN CITY  /  MIASTO MISTRZÓW  /  WINDOWS
+Wioska Koraku  •  przekazanie modeli do sprawdzenia w Unity
+Gałąź miasto-plemie  •  28.12.2026
+
+Odbiór dla Claude’a, konto 2
+
+Użyj lokalnego skryptu w katalogu unity-tools/mistrzowie/windows/paczka_pc
+na komputerze właściciela. Polecenia uruchom w PowerShellu z tego katalogu.
+Każda paczka ma własny katalog docelowy. Do ponownego pobrania wybierz nowy
+katalog parametrem -Cel.
+
+.\pobierz_paczke.ps1 -Galaz miasto-plemie -Nazwa wioska-koraku
+.\pobierz_paczke.ps1 -Galaz miasto-plemie -Nazwa koraku-blender
+
+1. pc/wioska-koraku.json  •  modele do gry
+
+W folderze WioskaKoraku jest 41 modeli GLB z mapami PBR oraz CZYTAJ.txt,
+Wykaz.csv i Rozmieszczenie.csv. Rozmieszczenie zawiera 128 ustawień obiektów
+w scenie Blendera. To propozycja układu. Dopasuj ją do ziemi i brzegu wyspy.
+Importuj modele osobno i zachowaj ich lokalne początki. Jednostką jest metr.
+
+Sześć chat mieszkalnych i dom starszyzny mają wnętrza i po dwa wejścia.
+W mniejszych chatach powtarza się podstawowe wyposażenie. W dużej sali
+są stoły, ławy, maski i tkaniny. Meble stanowią części poszczególnych chat.
+Na zewnątrz są m.in. palisada, palenisko, totem, pomost, dwie dłubanki,
+suszarnie ryb i skór, sprzęt rybacki, narzędzia, krosno, bębny i ceramika.
+
+Wejście do osady pozostaje otwarte między palami, bez osobnej bramy.
+Ta wersja ma chaty przy ziemi. Podestów na wysokich palach, schodów
+i wiszącego mostu ze zdjęcia referencyjnego w tej wersji nie ma.
+Teren, ścieżka, woda, roślinność, płomienie, dźwięk i postacie są osobno.
+
+2. pc/koraku-blender.json  •  źródło do edycji poza Assets
+
+Koraku_Wioska.blend z Blendera 4.3.2 zawiera rozmieszczone modele, osadzone
+tekstury, kamery i tło studyjne. Światła i tło służą wyłącznie do podglądu.
+SHA-256 pliku BLEND po otwarciu paczki
+16a679feef6c05987a940ebd870909a51013f14bf6ddca423f21548e6f52b49a
+
+Kontrola i dalsze kroki
+
+W Blenderze sprawdzono import 41 plików, tekstury, trzy poziomy szczegółów,
+188 brył KOL_ i wolny pas 1,10 × 2,30 m między otworami w siedmiu chatach.
+Przed każdym z 14 wejść sprawdzono jeszcze 2,5 m dojścia w układzie studyjnym.
+
+W każdym GLB są trzy sceny glTF. Wczytaj indeksy 0, 1, 2 jako odpowiednie
+poziomy LOD. LOD0 i LOD1 zawierają meble. LOD2 to widok odległy. W Unity
+skonfiguruj LODGroup i jeden komplet kolizji z węzłów KOL_ bez renderowania
+tych brył. Pozostaw przejścia w ścianach. Sprawdź normalne OpenGL i kanały
+ORM przy przygotowaniu materiałów URP. Szczegóły są w CZYTAJ.txt w paczce.
+
+Po stronie odbiorcy pozostają otwarcie kluczem właściciela, osadzenie modeli
+na wyspie, kontrola wyglądu z bliska, przejścia postaci, kolizje, LOD oraz
+pomiar wydajności w Unity na Windows. Nie uruchamiano kompilacji gry.
