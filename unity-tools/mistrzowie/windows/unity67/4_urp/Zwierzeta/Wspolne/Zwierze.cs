@@ -219,8 +219,8 @@ public abstract class Zwierze : MonoBehaviour
     /// czy cale cialo zmiesci sie w tym miejscu: zadnego drzewa, skaly ani innego zwierzecia, takze takiego, ktore dopiero tam idzie
     // BUDYNKI, TARASY, POMOSTY I SCHODY NIE SA DLA ZWIERZAT (wlasciciel, 29.12.2026, 00:40: tygrysy na tarasie przystani, leb w slupie). Podloga z pliku kolizje_budowli nie jest dla nich ziemia: nie wybieraja tam celu,
     // nie wchodza na nia w marszu, a kto juz tam stoi, schodzi najblizsza droga. Malpy i ptaki moga.
-    static readonly Dictionary<int, bool> budowle = new Dictionary<int, bool>(); static readonly RaycastHit[] trafyB = new RaycastHit[12]; int ladowe = -1; float nastBud;
-    static bool Budowla(Collider c) { int id = c.GetInstanceID(); bool w; if (budowle.TryGetValue(id, out w)) return w; w = false; for (var t = c.transform; t; t = t.parent) if (t.name.StartsWith("kolizje_budowli")) { w = true; break; } budowle[id] = w; return w; }
+    static readonly Dictionary<Collider, bool> budowle = new Dictionary<Collider, bool>(); static readonly RaycastHit[] trafyB = new RaycastHit[12]; int ladowe = -1; float nastBud;
+    static bool Budowla(Collider c) { bool w; if (budowle.TryGetValue(c, out w)) return w; w = false; for (var t = c.transform; t; t = t.parent) if (t.name.StartsWith("kolizje_budowli")) { w = true; break; } budowle[c] = w; return w; }
     bool Ladowe { get { if (ladowe < 0) { string g = Gatunek_; ladowe = g == "Tygrys" || g == "Hiena" || g == "Zebra" || g == "Zyrafa" || g == "Slon" ? 1 : 0; } return ladowe == 1; } }
     public bool NaBudowli(Vector3 p) { if (!Ladowe) return false; int n = Physics.RaycastNonAlloc(p + Vector3.up * 3f, Vector3.down, trafyB, 14f, podloze, QueryTriggerInteraction.Ignore); float naj = 1e9f; bool w = false; for (int i = 0; i < n; i++) { var h = trafyB[i]; if (h.distance < naj && JestZiemia(h) && !h.transform.IsChildOf(transform)) { naj = h.distance; w = Budowla(h.collider); } } return w; }
     void ZBudowli()

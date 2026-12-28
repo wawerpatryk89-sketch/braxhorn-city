@@ -486,3 +486,4 @@ Dopisane 25.12, 20:41–20:43:
 439. **Węże atakują, gdy wejdzie się w busz** (29.12, 00:45).
 440. **Zebry stoją jak posągi na drodze, źrebak wchodzi w matkę** (29.12, 00:45, film).
 441. **Rekin w kamerze safari: z bliska jak plastik, dookoła sam piasek bez wody** (29.12, 00:46, film). „Ciężko znaleźć jedną rzecz, żeby była bez błędów.”
+442. **Kamera zwierząt jako funkcja gry** (29.12, 00:48: „wchodzę sobie w kamerę zwierząt i oglądam, co one robią, można sobie pooglądać, wysłać”). Kamera safari (Y na padzie) ma zostać w grze jako opcja z robieniem zdjęcia albo krótkiego filmu do wysłania. Warunek od właściciela: zwierzęta muszą wtedy coś robić między sobą, „a nie ktoś wejdzie, zobaczy, a nic nie ma”.
