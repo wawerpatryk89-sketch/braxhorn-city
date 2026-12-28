@@ -1,5 +1,7 @@
 # BRAXHORN CITY · Studio głosów PL
 
+> **GPT: bieżące zlecenie nagrań jest w [ZADANIE.md](ZADANIE.md).** Teksty, emocje i tempo są gotowe, nagrania wracają zamkniętą paczką w katalogu `zwrot`.
+
 ## Generowanie głosu przez Claude’a
 
 [**Pobierz kod**](https://github.com/wawerpatryk89-sketch/braxhorn-city/archive/refs/heads/glosy-sound-pl.zip) · [**Start dla Claude’a**](CLAUDE.md) · [**Edytor i nagrywanie**](lokalne/README.md)

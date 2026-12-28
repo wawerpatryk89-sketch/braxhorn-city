@@ -8,10 +8,11 @@ import sys
 import tempfile
 import zipfile
 from pathlib import Path
-from silnik import ROOT, SETS, check, key, clean_path, parse_csv, filename, prompt, role_table
+from silnik import ROOT, SETS, check, key, clean_path, parse_csv, filename, prompt, role_table, emotions
 
 DIALOG=["postać","tekst","nazwa pliku"]
 EVENT=["zestaw","postać","nazwa pliku","start_ms","głośność_db"]
+EMOTION=["nazwa pliku","emocja","tempo"]
 
 def roster(root):
     with clean_path(root,"postacie.csv").open(encoding="utf-8-sig",newline="") as f:
@@ -50,6 +51,7 @@ def lines(root,group,roles):
 def validate(root,production=False):
     roles=roster(root)
     cache={"teksty":lines(root,"teksty",roles)}
+    check(emotions(root).keys()<=cache["teksty"].keys(),"emocje.csv wymienia plik, którego nie ma w teksty.csv")
     path=clean_path(root,"scena.csv")
     timeline=[]
     if path.exists():
@@ -86,6 +88,8 @@ def export(root):
     with zipfile.ZipFile(out,"x",compression=zipfile.ZIP_DEFLATED) as z:
         z.writestr("teksty.csv",csv_data(DIALOG,entries.values()))
         z.writestr("scena.csv",csv_data(EVENT,events))
+        if clean_path(root,"emocje.csv").is_file():
+            z.writestr("emocje.csv",clean_path(root,"emocje.csv").read_bytes())
     print(out.name,"• kwestie",len(entries),"• wejścia",len(events))
 
 def import_set(root,path,replace=False):
@@ -93,13 +97,16 @@ def import_set(root,path,replace=False):
         tmp=Path(td)
         (tmp/"postacie.csv").write_bytes(clean_path(root,"postacie.csv").read_bytes())
         with zipfile.ZipFile(path) as z:
-            check(sorted(z.namelist())==["scena.csv","teksty.csv"],"Oczekiwano dokładnie scena.csv i teksty.csv")
+            names=sorted(z.namelist())
+            check(names in (["scena.csv","teksty.csv"],["emocje.csv","scena.csv","teksty.csv"]),"Oczekiwano scena.csv, teksty.csv i ewentualnie emocje.csv")
             for info in z.infolist():
                 check(info.file_size<=16000000,"Zbyt duży CSV")
                 (tmp/info.filename).write_bytes(z.read(info))
         lineset,events=validate(tmp)
         check(lineset and all(e[0]=="teksty" for e in events),"Pusta lub demonstracyjna paczka")
-        dest=[clean_path(root,n) for n in ("teksty.csv","scena.csv")]
+        if "emocje.csv" not in names:
+            check(not clean_path(root,"emocje.csv").exists(),"Projekt ma emocje.csv, a paczka nie. Dołącz emocje.csv do paczki.")
+        dest=[clean_path(root,n) for n in ("teksty.csv","scena.csv","emocje.csv") if n in names]
         glosy=clean_path(root,"glosy.csv")
         if glosy.exists():
             from silnik import jobs
@@ -108,7 +115,7 @@ def import_set(root,path,replace=False):
             jobs("teksty",tmp)
         old={p:p.read_bytes() for p in dest if p.exists()}
         if all(p in old and old[p]==(tmp/p.name).read_bytes() for p in dest):
-            print("Oba pliki są już aktualne.")
+            print("Pliki są już aktualne.")
             return
         if clean_path(root,"Stan/teksty").exists():
             check(not any((root/"Stan/teksty").glob("*.lock")),"W toku jest zlecenie produkcyjne")
@@ -140,7 +147,7 @@ def status(root):
         print("Rozpocznij pracę poleceniem studio.py start")
         return
     entries,events=validate(root)
-    print("Kwestie do gry",len(entries),"• zdarzenia na osi",len(events))
+    print("Kwestie do gry",len(entries),"• zdarzenia na osi",len(events),"• z emocją i tempem",len(emotions(root)))
     if private:
         from silnik import jobs
         print("WAV bez zmian",sum(j.status()=="pomin" for j in jobs("teksty",root)))

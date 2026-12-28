@@ -34,3 +34,10 @@ __pycache__/
 !/lokalne/modules/licencje.txt
 !/lokalne/modules/font-license.txt
 /lokalne/tmp*/
+
+# Zadania od Claude'a i zaszyfrowany zwrot nagrań
+!studio/emocje.json
+!studio/klucz_claude.pub
+!zadania/*.zip
+!zwrot/*.json
+!zwrot/*.bin

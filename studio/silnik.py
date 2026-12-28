@@ -53,6 +53,31 @@ def role_table(root):
         used.add(voice)
     check(table, "Brak głosów")
     return table
+def emotions(root):
+    """Opcjonalne emocje.csv: nazwa pliku, emocja z emocje.json, tempo (1.00 = zwykłe tempo postaci)."""
+    if not clean_path(root,"emocje.csv").is_file():
+        return {}
+    legend=json.loads((ROOT/"emocje.json").read_text(encoding="utf8"))
+    table={}
+    for tag,(name,emo,speed) in parse_csv(root,"emocje",["nazwa pliku","emocja","tempo"]):
+        k=key(filename(name,tag))
+        check(k not in table,tag+" — powtórzona nazwa pliku")
+        check(emo.strip() in legend,tag+" — nieznana emocja "+emo)
+        speed=float(speed.replace(",","."))
+        check(.7<=speed<=1.35,tag+" — tempo poza zakresem 0,70–1,35")
+        table[k]=(emo.strip(),speed,legend[emo.strip()]["gra"])
+    return table
+def perform(role, emotion):
+    """Łączy stały charakter głosu z emocją jednej kwestii. Emocja idzie pierwsza, bo ma być słyszalna."""
+    if not emotion:
+        return role
+    _,speed,cue=emotion
+    base=role["tempo"] if role else 1
+    text=cue+" Same speaker identity in every emotion. Keep the final syllable clear."
+    for sentence in re.split(r"(?<=[.!?])\s+",role["gra"] if role else ""):
+        if sentence and len(text)+1+len(sentence)<=460:
+            text+=" "+sentence
+    return dict(tempo=round(min(1.35,max(.7,base*speed)),3),gra=text)
 def filename(value, tag):
     f = unicodedata.normalize("NFC",value)
     check(f==f.strip() and f not in ("",".",".."),tag+" — nazwa pliku")
@@ -136,6 +161,7 @@ def jobs(group="teksty",root=ROOT):
     profiles=json.loads(clean_path(root,"gra.json").read_text(encoding="utf8")) if group=="probki" else {}
     directions=json.loads(clean_path(root,"interpretacja.json").read_text(encoding="utf8"))
     check(isinstance(directions,dict) and isinstance(profiles,dict), "Niepoprawna konfiguracja gry głosem")
+    feelings=emotions(root) if group=="teksty" else {}
     result=[];used=set()
     for tag,(role,line,raw_name) in parse_csv(root,group,["postać","tekst","nazwa pliku"]):
         k=key(role.strip())
@@ -146,7 +172,7 @@ def jobs(group="teksty",root=ROOT):
         check(key(name) not in used,tag+" — powtórzona nazwa WAV")
         used.add(key(name))
         ref=profiles.get(real) if line==SAMPLE else None
-        direction=directions.get(real)
+        direction=perform(directions.get(real),feelings.get(key(name)))
         win,args=prompt(voice,line,ref,direction=direction)
         token=sha(json.dumps([ENGINE,group,real,name,args],ensure_ascii=False,sort_keys=True).encode("utf8"))
         # Czytaj istniejące potwierdzenia i blokady wersji 1. Stary format

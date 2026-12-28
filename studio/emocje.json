@@ -1,0 +1,177 @@
+{
+ "spokojnie": {
+  "nazwa": "spokojnie",
+  "tempo": 1.0,
+  "gra": "Relaxed everyday talk, natural and unforced."
+ },
+ "cieplo": {
+  "nazwa": "ciepło",
+  "tempo": 1.0,
+  "gra": "Warm and friendly, a slight smile in the voice."
+ },
+ "zywo": {
+  "nazwa": "żywo",
+  "tempo": 1.1,
+  "gra": "Lively and energetic, bright, quick to react."
+ },
+ "zaczepnie": {
+  "nazwa": "zaczepnie",
+  "tempo": 1.06,
+  "gra": "Teasing and cocky, a playful challenge."
+ },
+ "wsciekle": {
+  "nazwa": "wściekle",
+  "tempo": 1.22,
+  "gra": "Furious. Fast and loud, clipped words pushing into each other, breath short with anger, no pauses between phrases."
+ },
+ "zlosc": {
+  "nazwa": "ze złością",
+  "tempo": 1.13,
+  "gra": "Openly angry, sharp and hard, pressure rising, quicker than usual."
+ },
+ "zimna_zlosc": {
+  "nazwa": "zimna złość",
+  "tempo": 0.9,
+  "gra": "Cold contained anger. Low and quiet, slow, every word weighed, no shouting."
+ },
+ "wzburzenie": {
+  "nazwa": "wzburzenie nieśmiałego",
+  "tempo": 1.08,
+  "gra": "Flustered and upset, a shy person trying to be firm, voice wavering."
+ },
+ "strach": {
+  "nazwa": "strach",
+  "tempo": 1.16,
+  "gra": "Scared. Hushed and quick, shallow breathing, a slight tremble."
+ },
+ "czujnie": {
+  "nazwa": "czujnie",
+  "tempo": 0.95,
+  "gra": "Uneasy but controlled, lowered voice, alert, listening between phrases."
+ },
+ "radosc": {
+  "nazwa": "radość",
+  "tempo": 1.12,
+  "gra": "Excited and proud, bright and loud, laughing energy."
+ },
+ "cicha_radosc": {
+  "nazwa": "cicha radość",
+  "tempo": 0.98,
+  "gra": "Quietly pleased, restrained, a small smile you can hear."
+ },
+ "pocieszenie": {
+  "nazwa": "pocieszenie",
+  "tempo": 0.9,
+  "gra": "Gentle and sincere, softer and slower, comforting."
+ },
+ "przygaszony": {
+  "nazwa": "przygaszony",
+  "tempo": 0.92,
+  "gra": "Disappointed but calm, a bit tired, no self-pity."
+ },
+ "zart": {
+  "nazwa": "żart",
+  "tempo": 1.0,
+  "gra": "Dry humor, deadpan, a tiny pause before the last phrase."
+ },
+ "noc": {
+  "nazwa": "cicho, nocą",
+  "tempo": 0.93,
+  "gra": "Quiet night voice, close and low, unhurried."
+ },
+ "odruch": {
+  "nazwa": "zaskoczenie",
+  "tempo": 1.14,
+  "gra": "Startled reflex, sudden and quick."
+ },
+ "krzyk": {
+  "nazwa": "krzyk",
+  "tempo": 1.1,
+  "gra": "Shouting over noise to someone far away, projected full voice."
+ },
+ "pospiech": {
+  "nazwa": "pośpiech",
+  "tempo": 1.24,
+  "gra": "In a rush, urgent, words tumbling out."
+ },
+ "skupienie": {
+  "nazwa": "skupienie",
+  "tempo": 0.92,
+  "gra": "Low, focused, tense calm just before a fight."
+ },
+ "walka": {
+  "nazwa": "w walce",
+  "tempo": 1.16,
+  "gra": "In the middle of a fight, gritted teeth, short bursts between breaths."
+ },
+ "zdyszany_radosc": {
+  "nazwa": "zdyszany, po wygranej",
+  "tempo": 1.04,
+  "gra": "Out of breath right after winning a hard fight, heavy breathing between phrases, relief and pride."
+ },
+ "zdyszany_smutek": {
+  "nazwa": "zdyszany, po przegranej",
+  "tempo": 0.88,
+  "gra": "Out of breath right after losing, heavy and slow, disappointed but dignified."
+ },
+ "sluzbowo": {
+  "nazwa": "w pracy",
+  "tempo": 1.03,
+  "gra": "At work, clear and professional, used to saying this many times a day."
+ },
+ "zeznanie": {
+  "nazwa": "do policjanta",
+  "tempo": 0.98,
+  "gra": "Answering a police officer, careful and matter of fact."
+ },
+ "zza_krat": {
+  "nazwa": "zza krat",
+  "tempo": 0.92,
+  "gra": "Bored and resigned, sitting in a cell, talking through the bars."
+ },
+ "w_marszu": {
+  "nazwa": "w marszu",
+  "tempo": 1.08,
+  "gra": "Talking while walking briskly, light breath."
+ },
+ "wahanie": {
+  "nazwa": "z wahaniem",
+  "tempo": 0.9,
+  "gra": "Hesitant, searching for words, trailing off."
+ },
+ "sedzia_ostro": {
+  "nazwa": "sędzia, ostro",
+  "tempo": 1.12,
+  "gra": "Cage referee giving sharp loud commands over the crowd."
+ },
+ "sedzia_rowno": {
+  "nazwa": "sędzia, równo",
+  "tempo": 0.98,
+  "gra": "Cage referee speaking loudly, evenly and firmly."
+ },
+ "kom_wybuch": {
+  "nazwa": "komentator, wybuch",
+  "tempo": 1.28,
+  "gra": "Live sports commentator exploding with excitement, full voice, almost losing control."
+ },
+ "kom_szybko": {
+  "nazwa": "komentator, szybko",
+  "tempo": 1.18,
+  "gra": "Live sports commentator following fast action, tense and quick."
+ },
+ "kom_napiecie": {
+  "nazwa": "komentator, napięcie",
+  "tempo": 1.02,
+  "gra": "Live sports commentator holding back, suspense building."
+ },
+ "kom_luz": {
+  "nazwa": "komentator, luźno",
+  "tempo": 1.0,
+  "gra": "Live sports commentator between the action, relaxed and witty."
+ },
+ "kom_zachrypniety": {
+  "nazwa": "komentator, zachrypnięty",
+  "tempo": 0.94,
+  "gra": "Live sports commentator at the end of the night, hoarse and satisfied."
+ }
+}
