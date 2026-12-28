@@ -28,3 +28,9 @@ __pycache__/
 **/Odsluch.html
 **/Braxhorn_Sound_PL/
 **/PRYWATNE/
+
+# Lokalne dane modeli i nagrania
+/lokalne/modules/*
+!/lokalne/modules/licencje.txt
+!/lokalne/modules/font-license.txt
+/lokalne/tmp*/

@@ -82,11 +82,9 @@ def prompt(voice, line, reference=None, variant=0, direction=None):
     if variant:
         delivery+=" Keep the same identity, articulate every Polish consonant accurately in one flowing thought and let the final word finish."
     window=round(math.ceil((length+.95)*10)/10,1)
-    # For short Polish reads, alternate takes stay in the private source only.
-    # The exported file is limited to one line and must pass a listening check.
-    seconds=30 if window<=15 else window
-    count=max(1,math.floor((seconds+1e-8)/window))
-    rows=[dict(start=round(.26+i*window,2),end=round(.26+i*window+length,2),text=line) for i in range(count)]
+    check(window<=30, "Kwestia przekracza 30 s z pauzą. Podziel ją na krótsze wypowiedzi.")
+    seconds=window
+    rows=[dict(start=.26,end=round(.26+length,2),text=line)]
     identity=sha(json.dumps([ENGINE,voice,line,reference,variant],ensure_ascii=False).encode())[:12]
     return window,dict(voice_id=voice,seconds=seconds,seed=int(identity,16),caption=dict(description=delivery,language="Polish"),transcript=rows,transcript_mode="transcript")
 
@@ -151,5 +149,22 @@ def jobs(group="teksty",root=ROOT):
         direction=directions.get(real)
         win,args=prompt(voice,line,ref,direction=direction)
         token=sha(json.dumps([ENGINE,group,real,name,args],ensure_ascii=False,sort_keys=True).encode("utf8"))
+        # Czytaj istniejące potwierdzenia i blokady wersji 1. Stary format
+        # służy tylko do porównania sum, nigdy do konstruowania żądania.
+        if win<=15:
+            folder=Path("Stan")/group
+            stem=sha(key(name).encode())
+            for ext in (".lock",".json"):
+                record=clean_path(root,folder/(stem+ext))
+                if not record.exists():continue
+                stored=json.loads(record.read_text(encoding="utf8")).get("job")
+                if stored!=token:
+                    length=round(args["transcript"][0]["end"]-.26,2)
+                    previous=dict(args,seconds=30,transcript=[
+                        dict(start=round(.26+i*win,2),end=round(.26+i*win+length,2),text=line)
+                        for i in range(int(30/win+1e-8))])
+                    old=sha(json.dumps([ENGINE,group,real,name,previous],ensure_ascii=False,sort_keys=True).encode())
+                    if stored==old: token=old
+                break
         result.append(Job(root,group,real,voice,line,name,token,win,args,ref,direction))
     return result

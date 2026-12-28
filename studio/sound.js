@@ -7,7 +7,7 @@
   if (opts.job != null && !/^[a-f0-9]{64}$/.test(opts.job)) throw Error("Zły identyfikator");
   const run = async (op) => {
     const res = await tools.exec_command({
-      cmd: runtime + " glosy.py " + op + " --zestaw " + group,
+      cmd: runtime + (group === "teksty" ? " partie.py " + op : " glosy.py " + op + " --zestaw " + group),
       workdir: root, max_output_tokens: 50000, yield_time_ms: 30000
     });
     if (res.exit_code !== 0) throw Error("Sprawdź kolejkę. Wysłanie wstrzymane.");
@@ -23,9 +23,11 @@
   const x = data.sound;
   if (data.job !== todo.job || !x || !/^voice_[A-Za-z0-9_-]+$/.test(x.voice_id) ||
       x.caption.language !== "Polish" || x.transcript_mode !== "transcript" ||
-      !x.transcript.length || x.transcript.some(t => t.text !== x.transcript[0].text) ||
+      !x.transcript.length || !(x.seconds > 0 && x.seconds <= 30) ||
+      new Set(x.transcript.map(t => t.text)).size !== x.transcript.length ||
+      x.transcript.some((t,i) => !(t.start >= (i ? x.transcript[i-1].end : 0) && t.start < t.end && t.end <= x.seconds)) ||
       x.source_state || x.retry_task_id) throw Error("Sprawdź ręcznie zarezerwowaną kwestię.");
   // Nie powtarzaj po zerwaniu połączenia. Pozostaw blokadę do sprawdzenia historii.
   const result = await tools.mcp__codex_apps__sound_extend_audio(x);
-  return {job:data.job, filename:data.plik, firstSeconds:data["próbka_s"], result};
+  return {job:data.job, filenames:data.pliki || [data.plik], seconds:x.seconds, result};
 })

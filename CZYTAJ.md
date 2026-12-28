@@ -1,6 +1,8 @@
 # Wykonawca Windows · kompletne studio Sound PL
 
-Paczka `glosy-sound-pl` zawiera pełny prywatny katalog **Braxhorn_Sound_PL** z kodem, testami, mapą 12 postaci na profile, nagraniami demonstracyjnymi, panelem odsłuchu, historią odbioru i osią czasu. Odblokowuje się dotychczasowym lokalnym kluczem komputera właściciela. Nie wysyłaj tego klucza ani danych logowania. Nie umieszczaj katalogu studia w Assets.
+Do samodzielnej syntezy użyj [lokalnego edytora](lokalne/README.md). Wymagania dotyczące klucza poniżej dotyczą tylko wcześniejszej paczki Sound.
+
+Pierwotna paczka `glosy-sound-pl` zawiera pełny prywatny katalog **Braxhorn_Sound_PL** z kodem, testami, mapą 12 postaci na profile, nagraniami demonstracyjnymi, panelem odsłuchu, historią odbioru i osią czasu. Odblokowuje się dotychczasowym lokalnym kluczem komputera właściciela. Nie wysyłaj tego klucza ani danych logowania. Nie umieszczaj katalogu studia w Assets.
 
 ## Otwieranie na komputerze projektu
 
@@ -45,6 +47,6 @@ Przekaż prywatnie tylko plik `Dla_Claude.zip` z katalogu `$projekt`. Gdy dane s
 
 - Oczekiwane jest 12 próbek porównawczych, 10 dodatkowych scenek i 0 tekstów produkcyjnych. Dla dwóch dodatkowych scen nie ma potwierdzenia wykonania. Nie zlecaj ich ponownie bez rozstrzygnięcia poprzedniego stanu. Obsada czeka na wybór właściciela.
 - Wybierz `Odsluch.html` lub `START.cmd`. Wyeksportuj uwagi jako CSV. Dla próby dialogu uruchom `Odsluch_sceny.cmd`. Powstaje odsłuch 9,3 s i `Scena/os_czasu.json`.
-- Przyjmij wyłącznie uzgodniony pełny scenariusz. Do tworzenia nowych dialogów potrzebna jest sesja Codexa z Sound i zapisanymi głosami. Python, Claude i GitHub samodzielnie nie generują głosu.
+- Przyjmij wyłącznie uzgodniony pełny scenariusz. Do tworzenia nowych dialogów potrzebna jest sesja Codexa z Sound i zapisanymi głosami. Lokalny generator Piper stanowi oddzielny tryb.
 - Do gry mają trafić dopiero przyjęte nagrania produkcyjne, mono, PCM 16-bit, 48 kHz, z nazwami z tabeli kwestii. Zweryfikuj w grze poziom, ciszę na brzegach, synchronizację ust oraz odtwarzanie na równoczesnych źródłach.
-- Pierwotny pakiet ma 24 testy. Zaktualizowany kod z danymi właściciela ma 36 testów, w tym przekazanie i ponowny montaż. Otwarcie właściwym kluczem Windows, uruchomienie na Windows i import do Unity pozostają do potwierdzenia na komputerze projektu. Nie uruchamiaj kompilacji gry w ramach przekazania narzędzia.
+- Pierwotny pakiet ma 24 testy. Zaktualizowany kod z danymi właściciela ma 44 testy, w tym przekazanie i ponowny montaż. Otwarcie właściwym kluczem Windows, uruchomienie na Windows i import do Unity pozostają do potwierdzenia na komputerze projektu. Nie uruchamiaj kompilacji gry w ramach przekazania narzędzia.
