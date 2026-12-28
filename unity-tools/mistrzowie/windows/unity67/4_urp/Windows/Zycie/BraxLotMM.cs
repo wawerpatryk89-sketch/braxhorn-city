@@ -29,12 +29,42 @@ public sealed class BraxLotMM : MonoBehaviour
     {
         if (!uA || !r[KLATKA]) return; var m = uB ? (uA.position + uB.position) * .5f : uA.position; float dt = Time.fixedDeltaTime; var d = m - r[KLATKA].position; r[KLATKA].linearVelocity = Vector3.ClampMagnitude(d / Mathf.Max(dt, .005f) * .42f, 22f * K); if (uB) { var bok = uB.position - uA.position; bok.y *= .5f; if (bok.sqrMagnitude > .01f) { var q = Quaternion.FromToRotation(b[KLATKA].right, Vector3.Dot(b[KLATKA].right, bok) < 0f ? -bok : bok); q.ToAngleAxis(out float a, out var os); if (a > 180f) a -= 360f; r[KLATKA].angularVelocity = Vector3.Lerp(r[KLATKA].angularVelocity, os * Mathf.Clamp(a * Mathf.Deg2Rad * 9f, -9f, 9f), .5f); } }
     }
+    // WALKA O ŻYCIE (właściciel 28.12.2026, 22:55: „reakcja Braxa to jest tragedia”): dopóki ma siły, leży na plecach przodem do zwierzęcia, odpycha pysk rękami, kopie, podnosi głowę; złapana część ciała idzie za pyskiem.
+    [NonSerialized] public float sila; [NonSerialized] public Vector3 pysk; [NonSerialized] public int gryzie = -1; float[] dlu; float kopPo; int kopie = -1; float kopOd;
+    /// <summary>koniec kończyny: dłoń (4, 6) albo stopa (8, 10)</summary>
+    Vector3 Koniec(int i) => b[i].position + b[i].rotation * (i >= UDO ? Vector3.down : i <= 4 ? Vector3.left : Vector3.right) * (dlu != null ? dlu[i] : .3f);
+    public Vector3 Czesc(int i) => !b[KLATKA] ? transform.position : i == GLOWA ? Vector3.Lerp(b[GLOWA].position, b[KLATKA].position, .35f) : i == 4 || i == 6 ? Vector3.Lerp(b[i].position, Koniec(i), .55f) : i >= 0 ? b[i].position : b[KLATKA].position;
+    /// <summary>ręka, którą się zasłania (bliżej pyska)</summary>
+    public int BlizszaReka() => !b[4] || !b[6] ? 4 : (Koniec(4) - pysk).sqrMagnitude < (Koniec(6) - pysk).sqrMagnitude ? 4 : 6;
+    void Ciagnij(int i, Vector3 gdzie, Vector3 dokad, float k, float maks) { var v = r[i].GetPointVelocity(gdzie); var a = Vector3.ClampMagnitude((dokad - gdzie) * k - v * (2f * Mathf.Sqrt(k) * .55f), maks * K); r[i].AddForceAtPosition(a, gdzie, ForceMode.Acceleration); }
+    void Walcz()
+    {
+        if (uA || t < .12f || dlu == null) return; float dt = Time.fixedDeltaTime; var kl = b[KLATKA]; var ku = pysk - kl.position; float odl = ku.magnitude; var kk = odl > .05f ? ku / odl : Vector3.up;
+        // złapane przez zęby: idzie za pyskiem, a zwierzę trzęsie głową
+        if (gryzie >= 0 && gryzie < 11) { var c = Czesc(gryzie); var v = Vector3.ClampMagnitude((pysk - c) * 13f, 6.5f * K); r[gryzie].linearVelocity = Vector3.Lerp(r[gryzie].linearVelocity, v, .42f); r[KLATKA].linearVelocity = Vector3.Lerp(r[KLATKA].linearVelocity, v * .45f, .10f); }
+        if (sila < .02f) return; float s = Mathf.Clamp01(sila), tw = Time.time;
+        // obraca się na plecy, przodem do napastnika
+        var chce = (Vector3.up * .8f + new Vector3(kk.x, 0f, kk.z) * .45f).normalized; for (int i = 0; i < 2; i++) { var m = Vector3.Cross(b[i].forward, chce); r[i].AddTorque(Vector3.ClampMagnitude(m * 42f, 42f) * s - r[i].angularVelocity * (2.2f * s), ForceMode.Acceleration); }
+        // unosi głowę i patrzy
+        r[GLOWA].AddForceAtPosition((kl.forward * .5f + kk * .5f) * (16f * s * K), b[GLOWA].position + b[GLOWA].up * .2f * K, ForceMode.Acceleration);
+        // ręce: zasłania się i odpycha pysk; złapanej ręki nie ma, więc wali drugą
+        for (int q = 0; q < 2; q++)
+        {
+            int i = q == 0 ? 4 : 6; if (gryzie == i || gryzie == i - 1) continue; float bok = q == 0 ? -1f : 1f; var d = Koniec(i); var drz = new Vector3(Mathf.PerlinNoise(tw * 5f, q * 7f) - .5f, Mathf.PerlinNoise(q * 3f, tw * 5f) - .5f, Mathf.PerlinNoise(tw * 4f, q + 9f) - .5f) * (.30f * K); float cios = gryzie >= 0 ? Mathf.Sin(tw * 13f + q * 1.6f) : Mathf.Sin(tw * 6.5f + q * 3.1f) * .5f; var cel = odl < 1.15f * K ? pysk + kl.right * (bok * .15f * K) + kk * ((cios * .22f - .04f) * K) : kl.position + (kk * .62f + kl.right * (bok * .22f)) * K; cel += drz; Ciagnij(i, d, cel, 190f * s, 95f * Mathf.Sqrt(s)); r[KLATKA].AddForce(-kk * (3.2f * s * K), ForceMode.Acceleration);
+        }
+        // nogi: na zmianę podciąga kolano i kopie, druga zapiera się o ziemię
+        if (tw > kopPo) { kopie = kopie == 8 ? 10 : 8; kopOd = tw; kopPo = tw + Random_(.42f, .72f) / Mathf.Lerp(.55f, 1f, s); }
+        for (int i = 8; i <= 10; i += 2) { if (gryzie == i || gryzie == i - 1) continue; float f = (tw - kopOd) / .42f; var st = Koniec(i); var bio = b[MIED]; if (i == kopie && f < 1f) { if (f < .42f) Ciagnij(i - 1, b[i].position, bio.position + (bio.forward * .42f + bio.up * .16f) * K, 150f * s, 80f); else Ciagnij(i, st, bio.position + (kk * .35f + bio.forward * .55f - bio.up * .65f) * K, 230f * s, 120f); } else Ciagnij(i, st, bio.position - bio.up * (.62f * K) + bio.right * ((i == 8 ? -.24f : .24f) * K) - Vector3.up * .12f * K, 60f * s, 40f); }
+        for (int i = 0; i < 11; i++) if (r[i].linearVelocity.sqrMagnitude > 81f * K * K) r[i].linearVelocity = r[i].linearVelocity.normalized * (9f * K);
+    }
+    static float Random_(float a, float b) => UnityEngine.Random.Range(a, b);
     Quaternion Rama(int kosc) => c.kosc[kosc].rotation * Quaternion.Inverse(c.spocz[kosc]);
     void Zbuduj(Vector3 v, Vector3 w, Collider pomin)
     {
-        t = spokoj = 0f; zamrozony = uderzyl = trzymaj = stoki = false; uA = uB = null; ziemia = korzen.position.y; kosz = new GameObject("lot | " + c.name); int warstwa = !Physics.GetIgnoreLayerCollision(29, 0) ? 29 : 0; var R = korzen.rotation; var poz = new Vector3[11]; var obr = new Quaternion[11]; var lok = new Vector3[11]; var dl = new float[11];
+        t = spokoj = 0f; zamrozony = uderzyl = trzymaj = stoki = false; uA = uB = null; sila = 0f; gryzie = -1; kopie = -1; ziemia = korzen.position.y; kosz = new GameObject("lot | " + c.name); int warstwa = !Physics.GetIgnoreLayerCollision(29, 0) ? 29 : 0; var R = korzen.rotation; var poz = new Vector3[11]; var obr = new Quaternion[11]; var lok = new Vector3[11]; var dl = new float[11];
         for (int i = 0; i < 11; i++) { poz[i] = c.kosc[KoscB[i]].position; obr[i] = Rama(KoscB[i]); } bark0 = Quaternion.Inverse(obr[KLATKA]) * Rama(6); bark1 = Quaternion.Inverse(obr[KLATKA]) * Rama(14); poz[GLOWA] = c.kosc[4].position;
         for (int i = 0; i < 11; i++) { lok[i] = Rodz[i] < 0 ? Vector3.zero : Quaternion.Inverse(obr[Rodz[i]]) * (poz[i] - poz[Rodz[i]]); dl[i] = Dziecko[i] >= 0 ? Vector3.Distance(poz[i], c.kosc[Dziecko[i]].position) : 0f; }
+        dlu = new float[11]; for (int i = 3; i < 11; i++) dlu[i] = dl[i] * (i == 4 || i == 6 ? 1.2f : i == 8 || i == 10 ? 1.08f : 1f);
         float bar = Vector3.Distance(c.kosc[7].position, c.kosc[15].position), bio = Vector3.Distance(c.kosc[10].position, c.kosc[18].position), tul = Mathf.Max(.1f, lok[KLATKA].magnitude), gl = Mathf.Max(.1f, Vector3.Distance(c.kosc[4].position, c.kosc[5].position));
         // najpierw poza wzorcowa (ramiona w bok, nogi w dół): od niej liczą się zakresy stawów
         for (int i = 0; i < 11; i++)
@@ -65,13 +95,13 @@ public sealed class BraxLotMM : MonoBehaviour
     internal void Dotyk(Collision k) { if (uderzyl || t < .06f) return; float p = k.relativeVelocity.magnitude; if (p > 2.2f * K) { uderzyl = true; naUderzenie?.Invoke(p); } }
     void FixedUpdate()
     {
-        if (!Trwa) return; Uchwyt(); naLocie?.Invoke(this); if (!Trwa) return;
+        if (!Trwa) return; Uchwyt(); Walcz(); naLocie?.Invoke(this); if (!Trwa) return;
         // siatka klatki: odbija, nie przepuszcza
         if (promien > 0f) for (int i = 0; i < 11; i++) { var p = r[i].position - srodek; p.y = 0f; float m = p.magnitude; if (m > promien) { var n = p / m; var v = r[i].linearVelocity; float g = Vector3.Dot(v, n); if (g > 0f) { r[i].linearVelocity = v - n * g * 1.25f; if (!uderzyl && g > 2f * K) { uderzyl = true; naUderzenie?.Invoke(g); } } r[i].position -= n * (m - promien); } }
         // mięśnie trzymają trochę pozę, potem puszczają
         float ton = Mathf.Lerp(2.2f, .5f, t / .8f); for (int i = 1; i < 11; i++) { var a = r[i].angularVelocity - r[Rodz[i]].angularVelocity; r[i].AddTorque(-a * ton * r[i].mass * .012f * K * K, ForceMode.Force); }
         // leżące ciało rozluźnia się i prostuje: zostawało zgięte w obręcz, z głową przy stopach (film 28.12.2026, 22:48)
-        if (t > .5f && !uA && r[MIED].linearVelocity.sqrMagnitude < 2.2f * K * K) for (int i = 1; i < 11; i++) { if (i > 2 && i < UDO) continue; var q = r[i].rotation * Quaternion.Inverse(r[Rodz[i]].rotation); q.ToAngleAxis(out float kat, out var os); if (kat > 180f) kat -= 360f; float luz = i == KLATKA ? 7f : i == GLOWA ? 16f : i == 7 || i == 9 ? 24f : 20f, nad = Mathf.Abs(kat) - luz; if (nad <= 0f || float.IsNaN(os.x) || float.IsInfinity(os.x)) continue; var m = os * (-Mathf.Sign(kat) * Mathf.Min(nad, 60f) * Mathf.Deg2Rad * (i == KLATKA ? 46f : 30f)); r[i].AddTorque(m, ForceMode.Acceleration); r[Rodz[i]].AddTorque(-m * (r[i].mass / Mathf.Max(1f, r[Rodz[i]].mass)) * .6f, ForceMode.Acceleration); }
+        if (t > .5f && !uA && sila < .25f && r[MIED].linearVelocity.sqrMagnitude < 2.2f * K * K) for (int i = 1; i < 11; i++) { if (i > 2 && i < UDO) continue; var q = r[i].rotation * Quaternion.Inverse(r[Rodz[i]].rotation); q.ToAngleAxis(out float kat, out var os); if (kat > 180f) kat -= 360f; float luz = i == KLATKA ? 7f : i == GLOWA ? 16f : i == 7 || i == 9 ? 24f : 20f, nad = Mathf.Abs(kat) - luz; if (nad <= 0f || float.IsNaN(os.x) || float.IsInfinity(os.x)) continue; var m = os * (-Mathf.Sign(kat) * Mathf.Min(nad, 60f) * Mathf.Deg2Rad * (i == KLATKA ? 46f : 30f)); r[i].AddTorque(m, ForceMode.Acceleration); r[Rodz[i]].AddTorque(-m * (r[i].mass / Mathf.Max(1f, r[Rodz[i]].mass)) * .6f, ForceMode.Acceleration); }
     }
     void LateUpdate()
     {

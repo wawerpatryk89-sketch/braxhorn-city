@@ -45,6 +45,19 @@ public static class BraxGlosy
     public static AudioClip Kop => kop ? kop : kop = Zrob("kop", .3f, (t, r) => Mathf.Sin(2f * Mathf.PI * (72f - 110f * t) * t) * Mathf.Exp(-t * 17f) + Szum(r) * Mathf.Exp(-t * 60f) * .6f);
     public static AudioClip Blok => blok ? blok : blok = Zrob("blok", .14f, (t, r) => Mathf.Sin(2f * Mathf.PI * 150f * t) * Mathf.Exp(-t * 45f) * .5f + Szum(r) * Mathf.Exp(-t * 70f) * .5f);
     public static AudioClip Upadek => upadek ? upadek : upadek = Zrob("upadek", .5f, (t, r) => Mathf.Sin(2f * Mathf.PI * 52f * t) * Mathf.Exp(-t * 11f) + Szum(r) * Mathf.Exp(-t * 22f) * .35f);
+    // ryk bólu Braxa: byk, więc niski głos z gardłowym warkotem; ton opada, a formanty zmieniają się jak przy otwieraniu pyska (właściciel 28.12.2026, 22:55)
+    static AudioClip[] bol; static AudioClip Bol_(string n, float dl, float f0, float f1, float chryp)
+    {
+        const int sr = 32000; int m = (int)(dl * sr); var x = new float[m]; var r = new System.Random(n.Length * 77 + (int)(f0 * 10f)); float faza = 0f, dr = 0f, sz = 0f; var y1 = new float[3]; var y2 = new float[3]; float mx = 1e-4f;
+        for (int i = 0; i < m; i++)
+        {
+            float t = i / (float)sr, u = t / dl; dr += (Szum(r) - dr) * .004f; float ob = Mathf.Min(1f, t * 14f) * Mathf.Pow(Mathf.Clamp01(1f - u), .75f), ton = Mathf.Lerp(f0, f1, Mathf.Pow(u, 1.3f)) * (1f + dr * 1.6f + .035f * Mathf.Sin(t * 41f)) * (1f + .16f * Mathf.Sin(Mathf.PI * Mathf.Min(1f, u * 2.4f))); faza += ton / sr; faza -= Mathf.Floor(faza); float pila = faza < .42f ? Mathf.Sin(Mathf.PI * faza / .42f) : -.28f * Mathf.Exp(-(faza - .42f) * 7f); float war = 1f - chryp * (.5f + .5f * Mathf.Sin(6.2832f * (27f + 6f * dr) * t)); sz += (Szum(r) - sz) * .5f; float zr = pila * war + sz * (.10f + .16f * chryp), su = 0f; float ot = Mathf.Sin(Mathf.PI * Mathf.Clamp01(u * 1.15f));
+            for (int k = 0; k < 3; k++) { float fo = k == 0 ? 330f + 330f * ot : k == 1 ? 820f + 330f * ot : 2150f, bw = k == 0 ? 95f : k == 1 ? 140f : 260f, R = Mathf.Exp(-Mathf.PI * bw / sr), a1 = 2f * R * Mathf.Cos(6.2832f * fo / sr); float y = zr * (1f - R) * (k == 0 ? 1f : k == 1 ? .75f : .35f) + a1 * y1[k] - R * R * y2[k]; y2[k] = y1[k]; y1[k] = y; su += y; } x[i] = su * ob; mx = Mathf.Max(mx, Mathf.Abs(x[i]));
+        }
+        for (int i = 0; i < m; i++) { float q = x[i] / mx * 1.5f; x[i] = q / (1f + Mathf.Abs(q)) * 1.35f; } var c = AudioClip.Create(n, m, 1, sr, false); c.SetData(x, 0); return c;
+    }
+    /// <summary>nr 0–2 ryk, 3–4 krótki jęk</summary>
+    public static AudioClip Bol(int nr) { if (bol == null) bol = new[] { Bol_("bol1", 1.15f, 168f, 92f, .45f), Bol_("bol2", .82f, 196f, 118f, .30f), Bol_("bol3", 1.45f, 150f, 74f, .62f), Bol_("bol4", .42f, 128f, 96f, .25f), Bol_("bol5", .60f, 112f, 70f, .55f) }; return bol[Mathf.Clamp(nr, 0, bol.Length - 1)]; }
     public static AudioClip Pilka => pilka ? pilka : pilka = Zrob("pilka", .16f, (t, r) => Mathf.Sin(2f * Mathf.PI * (240f - 500f * t) * t) * Mathf.Exp(-t * 32f) * .6f + Szum(r) * Mathf.Exp(-t * 120f) * .25f);
     public static AudioClip Gwizdek => gwizd ? gwizd : gwizd = Zrob("gwizdek", .55f, (t, r) => Mathf.Sin(2f * Mathf.PI * (2650f + 90f * Mathf.Sin(t * 260f)) * t) * Mathf.Min(1f, t * 40f) * Mathf.Min(1f, (.55f - t) * 14f) * .35f);
     /// <summary>pętla tłumu: wiele niezależnych głosów szumowych w paśmie mowy, fale głośności</summary>

@@ -38,6 +38,8 @@ public sealed class Postawa : MonoBehaviour
     public void Glos(string n, float dlugo) { float ile = n == "Ryk" ? 1f : n == "Syk" ? .55f : n == "Warczenie" ? .38f : n == "Kes" ? .5f : n == "Zucie" ? .22f : 0f; if (ile <= 0f) return; paszczaIle = ile; paszczaDo = Time.time + Mathf.Min(dlugo * .8f, 2.2f); }
     public void Zeruj() { Przysiad = SzyjaDol = Uklon = OgonGora = Patrz = 0f; }
     static float Do(float a, float b, float ile, float dt) { return Mathf.Lerp(a, b, 1f - Mathf.Exp(-dt * ile)); }
+    /// <summary>czubek pyska: tam, gdzie sa zeby</summary>
+    public Vector3 Pysk { get { return zuch ? zuch.position + transform.forward * (.14f * (z ? z.Skala : 1f)) : gl ? gl.position + transform.forward * (.2f * (z ? z.Skala : 1f)) : transform.position + transform.forward + Vector3.up; } }
     static void Obroc(Transform t, Quaternion q) { if (t) t.rotation = q * t.rotation; }
 
     void LateUpdate()

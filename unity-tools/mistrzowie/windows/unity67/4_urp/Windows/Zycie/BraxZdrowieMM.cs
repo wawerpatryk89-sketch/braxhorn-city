@@ -42,18 +42,25 @@ public sealed class BraxZdrowieMM : MonoBehaviour
     // Całą sceną rządzi BraxKoro, tu jest tylko ciało gracza: od pierwszego uderzenia liczy je fizyka (BraxLotMM), aż do ściemnienia.
     Transform trzyma; float trzymaOd, czernOd = 3.4f, wstajeOd = 5.4f; BraxLotMM lot; bool plama; public static bool Trzymany => Jest && Jest.trzyma; public static Vector3 Klatka_ => Jest && Jest.lot ? Jest.lot.Klatka : BraxChampionsGry.Gracz ? BraxChampionsGry.Gracz.transform.position + Vector3.up * (1.35f * KK) : Vector3.zero; public static Vector3 Cialo_ => Jest && Jest.lot ? Jest.lot.Miednica : BraxChampionsGry.Gracz ? BraxChampionsGry.Gracz.transform.position + Vector3.up : Vector3.zero;
     /// <summary>początek sceny: cios barkiem zwala z nóg; false, gdy gracza nie można teraz złapać</summary>
-    public static bool Powal(Transform kto_, Vector3 v, string gatunek)
+    public static bool Powal(Transform kto_, Vector3 v, string gatunek, float obrot = -3f)
     {
         var g = BraxChampionsGry.Gracz; if (Poza(g)) return false; var j = Daj(); if (j.padl > 0f || j.trzyma) return false; var c = j.Cialo(g); if (!c || !c.gotowe) return false; j.trzyma = kto_; j.trzymaOd = Time.time; j.kto = gatunek; j.ostatni = Time.time; j.skad = kto_.position; j.plama = false; g.MoveInput("0,0"); if (g.body) g.body.enabled = false;
-        c.enabled = true; if (c.Ruch == null) c.PrzejmijPoze(); c.PrzejmijPoze(); j.lot = BraxLotMM.Rzuc(c, g.transform, v, Vector3.Cross(Vector3.up, v.normalized) * -3f, KK); if (!j.lot) { j.trzyma = null; if (g.body) g.body.enabled = true; return false; } j.lot.trzymaj = true; j.Rana(v.normalized, .5f, 14f); return true;
+        c.enabled = true; if (c.Ruch == null) c.PrzejmijPoze(); c.PrzejmijPoze(); j.lot = BraxLotMM.Rzuc(c, g.transform, v, Vector3.Cross(Vector3.up, v.normalized) * obrot, KK); if (!j.lot) { j.trzyma = null; if (g.body) g.body.enabled = true; return false; } j.lot.trzymaj = true; j.Rana(v.normalized, .5f, 14f); return true;
     }
     void Rana(Vector3 kier, float sila, float ile) { blysk = Mathf.Max(blysk, .35f + .5f * sila); ostatni = Time.time; Hp = Mathf.Max(1f, Hp - ile * Twardy); var p = lot ? lot.Klatka : Cialo_; for (int i = 0; i < 2; i++) Krew.Sprysk(p + Random.insideUnitSphere * .22f * KK, (kier + Random.insideUnitSphere * .8f).normalized, 1.25f * sila); Krew.Rozlej(new Vector3(p.x, p.y, p.z) + kier * .3f, Mathf.Lerp(.5f, 1.5f, sila) * KK, 150f); BraxGlosy.Zagraj(BraxGlosy.Cios, p, Mathf.Clamp01(.6f + .5f * sila)); }
     /// <summary>cios pięściami w leżącego</summary>
     public static void Tlucz(Vector3 kier, float sila) { var j = Jest; if (!j || !j.trzyma || !j.lot) return; j.lot.Impuls((Vector3.down * 2.2f + Vector3.up * 3.4f * sila + kier * 1.1f) * KK, 1.35f, .55f); j.Rana(kier, sila, 16f); }
     /// <summary>goryl bierze go w obie dłonie; od tej chwili ciało wisi i macha</summary>
     public static void Podnies(Transform a, Transform b) { var j = Jest; if (!j || !j.lot) return; j.lot.uA = a; j.lot.uB = b; j.ostatni = Time.time; }
+    /// <summary>widzi, że zwierzę staje na łapach: podnosi ręce, cofa się i odwraca przodem do niego</summary>
+    public static void Zaslon(Vector3 skad, float dt) { var g = BraxChampionsGry.Gracz; var j = Daj(); if (!g || j.trzyma || j.padl > 0f) return; var c = j.Cialo(g); var d = skad - g.transform.position; d.y = 0f; if (d.sqrMagnitude > .01f) g.transform.rotation = Quaternion.RotateTowards(g.transform.rotation, Quaternion.LookRotation(d), 620f * dt); if (g.body && g.body.enabled) g.body.Move(-d.normalized * (1.15f * KK * dt) + Vector3.down * dt); if (c && c.gotowe && j.trafiony <= 0f) { c.enabled = true; if (c.Ruch == null) c.PrzejmijPoze(); c.Graj("Blok", .10f, 1.25f, true); c.Wstrzasnij(-d.normalized, .35f); j.trafiony = .9f; } }
+    /// <summary>walka o życie na ziemi: gdzie jest pysk, ile Brax ma siły i co zwierzę trzyma w zębach (-1 nic)</summary>
+    public static void Bron(Vector3 pysk, float sila, int gryzie) { var j = Jest; if (!j || !j.lot || !j.trzyma) return; j.lot.pysk = pysk; j.lot.sila = sila; j.lot.gryzie = gryzie; }
+    public static BraxLotMM Lot_ => Jest ? Jest.lot : null;
+    /// <summary>ugryzienie bez szarpania całym ciałem: rana i krew w złapanym miejscu</summary>
+    public static void Ugryz(Vector3 p, Vector3 kier, float ile) { var j = Jest; if (!j || !j.trzyma) return; j.blysk = Mathf.Max(j.blysk, .7f); j.ostatni = Time.time; Hp = Mathf.Max(1f, Hp - ile * Twardy); for (int i = 0; i < 2; i++) Krew.Sprysk(p, (kier + Random.insideUnitSphere * .8f).normalized, .55f); Krew.Rozlej(new Vector3(p.x, p.y, p.z) + kier * .2f, .75f * KK, 150f); BraxGlosy.Zagraj(BraxGlosy.Cios, p, .7f); }
     /// <summary>ostatnie ugryzienie: ciało zostaje tam, gdzie leży, dalej ściemnienie i ratownicy</summary>
-    public static void Dobij() { var j = Jest; if (!j || !j.trzyma) return; j.trzyma = null; Hp = 0f; j.padl = .001f; j.czernOd = 3.4f; j.wstajeOd = 5.4f; Krew.Rozlej(Cialo_, 2.4f * KK, 160f); }
+    public static void Dobij() { var j = Jest; if (!j || !j.trzyma) return; if (j.lot) { j.lot.sila = 0f; j.lot.gryzie = -1; } j.trzyma = null; Hp = 0f; j.padl = .001f; j.czernOd = 3.8f; j.wstajeOd = 5.8f; Krew.Rozlej(Cialo_, 2.4f * KK, 160f); }
     /// <summary>szarpnięcie w dłoniach</summary>
     public static void Szarpnij(Vector3 kier, float sila) { var j = Jest; if (!j || !j.trzyma || !j.lot) return; j.lot.Impuls(kier.normalized * (3.2f * sila * KK), 1.5f, 1.9f); j.Rana(kier.normalized, sila, 12f); }
     public static void Pusc() { var j = Jest; if (!j || !j.trzyma) return; j.trzyma = null; if (j.lot) j.lot.Skoncz(); j.lot = null; var g = BraxChampionsGry.Gracz; var c = j.Cialo(g); if (c) c.enabled = false; if (g && g.body) g.body.enabled = true; }
