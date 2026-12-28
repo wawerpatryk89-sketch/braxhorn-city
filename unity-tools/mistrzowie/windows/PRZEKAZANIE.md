@@ -34,7 +34,27 @@ ChatGPT Work: jeśli nie masz dostępu do Unity na tym komputerze, nie zastępuj
 
 Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 28.12.2026, 20:20 (konto 2) — NAJNOWSZY: PRZEKAZANIE DO NOWEGO CZATU
+## Stan 28.12.2026, 22:05 — NAJNOWSZY (czat z 20:24)
+
+Kolejka pilota: ostatni numer w `DZIENNIK_PRAC.md`. Gra chodzi z `zwyspa graj`. Narzędzia do liczenia poza Unity: `narzedzia/schody/` (potrzebują plików z Shadow w tych samych katalogach co w `wy.py`).
+
+### Co jest zrobione i widziane na zdjęciu z gry
+- Schody z kamienia od nowa, droga nie wchodzi na skarpę, ziemia nie wchodzi do budynków.
+- Wnętrza bez wypalonego światła, wejścia do kasy i toalet, klocki wycięte także w barze przy plaży i w stacji ratowniczej.
+- Wielki wodospad: gęsta woda, piana, mgła i bryzgi u dołu.
+
+### Wgrane, do sprawdzenia w ruchu (właściciel jeszcze nie przyjął)
+- Skok tygrysa (`Postawa.cs`, `KlatkaLotu`), stroma skała jako ściana (`Zwierze.Stromo`), rozchodzenie się sztuk (`Rozejdz`), 18 stad tygrysów i węże przy drogach.
+- Jeep wypada z drogi (`BraxAutoWyspa.cs`), upadek i turlanie Braxa (`BraxUpadekMM.cs`), ciosy Koro trafiające w ciało (`BraxKoro.Rece`), przeskok przez obły głaz (`BraxSkokMM`).
+- Pływanie: poza i bryzgi (`BraxChampionsWater`, `BraxMokrzyMM.Plywanie`), kałuże (`BraxKaluzeMM`).
+- Krok `zwyspa skaly3`: skała nie wchodzi w bieg schodów. Zawsze po `skaly2`. Skany są przycinane, nie przesuwane.
+
+### Zostało z listy
+- Czarna rama po lewej stronie jadącego auta, skrzyżowanie w dżungli i drewniany most z autem, głaz przy schodach wodospadu.
+- Gładkie szare kawałki skał widziane z platformy nad wielkim wodospadem (zdjęcie właściciela 21:29).
+- Punkty 383–405 w `NASTEPNA_AKTUALIZACJA.md`, misje i miejsce na wioskę w `MISJE_WYSPA.md`.
+
+## Stan 28.12.2026, 20:20 (konto 2) — starszy: PRZEKAZANIE DO NOWEGO CZATU
 
 Właściciel zmienia czat, bo gra się psuje zamiast iść do przodu. Ma rację w jednym: konto 2 dokładało nowe rzeczy, zanim stare były sprawdzone na jego ekranie. **Nowy czat zaczyna od naprawy, nie od dokładania.**
 
