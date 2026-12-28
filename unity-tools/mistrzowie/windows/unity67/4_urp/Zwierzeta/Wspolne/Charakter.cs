@@ -46,7 +46,7 @@ public sealed class Charakter
     /// <summary>do sprawdzania: czym skonczylo sie ostatnie polowanie</summary>
     public string koniecLowow = "";
     public void Zapoluj(Zwierze o) { if (!Zyje || !o || !o.mozg_Zyje) return; koniecLowow = ""; dzien?.Przerwij(); ofiara = o; naGracza = false; wolnyDo = 0f; sily = 1f; Ustaw(Zamiar.Skrada); }
-    void Ustaw(Zamiar n) { if (co == n) return; if (co == Zamiar.Skok) z.KoniecLotu(); co = n; odCo = Time.time; if (dzien != null && n != Zamiar.Spokoj && n != Zamiar.Idzie && n != Zamiar.Cien && n != Zamiar.Spi) dzien.Przerwij(); } float Trwa { get { return Time.time - odCo; } }
+    float wysokoOd; void Ustaw(Zamiar n) { if (co == n) return; if (co == Zamiar.Skok) z.KoniecLotu(); co = n; odCo = Time.time; if (dzien != null && n != Zamiar.Spokoj && n != Zamiar.Idzie && n != Zamiar.Cien && n != Zamiar.Spi) dzien.Przerwij(); } float Trwa { get { return Time.time - odCo; } }
     static float Plasko(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
     float S { get { return z.stado ? z.stado.skala : z.Skala; } }
 
@@ -203,7 +203,7 @@ public sealed class Charakter
     void Goni(float dt)
     {
         var c = CelPoz(); var p = z.transform.position; float d = Plasko(p, c); sily -= dt / g.sprint; bool koniec = naGracza ? !Natura.GraczPieszo || Natura.GraczWWodzie : !ofiara || !ofiara.mozg_Zyje || ofiara.Niedostepne; if (koniec || sily <= 0f || d > g.wzrok * 1.6f * S) { koniecLowow = "poscig: " + (koniec ? (ofiara && ofiara.Niedostepne ? "ofiara uciekla na drzewo" : "ofiara znikla") : sily <= 0f ? "bez sil, zostalo " + d.ToString("F0") + " j." : "za daleko"); bool byl = naGracza; naGracza = false; ofiara = null; wolnyDo = Time.time + (byl ? 25f : 15f); Ustaw(Zamiar.Odpoczywa); z.Rozkaz("Rozglada_sie", 10f, .6f); return; }
-        if (z.Stan != "Biegnie") z.RozkazIdz(c, true, 1f); z.CelTeraz(c + (naGracza ? Natura.GraczPredkosc : ofiara.transform.forward * 4f) * Mathf.Clamp(d / (9f * S), 0f, .5f)); float zas = g.zasiegUgryzienia * S; if (d > zas * 2.6f || Vector3.Angle(z.transform.forward, c - p) > 40f && d > zas) return;
+        if (z.Stan != "Biegnie") z.RozkazIdz(c, true, 1f); z.CelTeraz(c + (naGracza ? Natura.GraczPredkosc : ofiara.transform.forward * 4f) * Mathf.Clamp(d / (9f * S), 0f, .5f)); float zas = g.zasiegUgryzienia * S; if (d > zas * 2.6f || Vector3.Angle(z.transform.forward, c - p) > 40f && d > zas) return; if (Mathf.Abs(c.y - p.y) > 2.2f * S) { wysokoOd += dt; if (wysokoOd > 2.5f) { wysokoOd = 0f; koniecLowow = "zdobycz za wysoko na skale"; naGracza = false; ofiara = null; wolnyDo = Time.time + 20f; Ustaw(Zamiar.Odpoczywa); z.Rozkaz("Rozglada_sie", 8f, .5f); } return; }
         Ustaw(Zamiar.Skok); skokOd = p; var k = c - p; k.y = 0f; skokDo = c - k.normalized * (g.masa > 150f ? .85f : .55f) * S; trafil = false;
     }
     // skok na ofiare: lot po luku w tempie biegu, zeby zebami i lapami trafic w cialo, a nie w powietrze

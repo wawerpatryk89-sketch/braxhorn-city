@@ -7,7 +7,7 @@ using UnityEngine;
 [DefaultExecutionOrder(5310)]
 public sealed class BraxSkokMM : MonoBehaviour
 {
-    static BraxSkokMM j; public static bool Trwa => j && j.stan != 0; public static string Opis = "nie było skoku";
+    static BraxSkokMM j; public static bool Trwa => j && j.stan != 0; public static float SpadV => j && j.stan == 3 ? j.spadV : 0f; public static void Porzuc() { if (j && j.stan != 0) { j.stan = 0; j.zapisana = false; } } public static string Opis = "nie było skoku";
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Czysto() { j = null; Opis = "nie było skoku"; }
     BraxGymPlayer g; BraxCialo c; int stan; /* 1 dobieg, 2 lot, 3 spada, 4 wyjście */ float t, v, od, extra, y0, yL, T, wzl, lad, katReki, dobieg; bool reka, lewa, daleki; Vector3 kier, chwyt, start; float K, spadV; readonly RaycastHit[] tr = new RaycastHit[16];
     Quaternion[] poza; Vector3 bio; float wyj; bool zapisana;
@@ -26,6 +26,8 @@ public sealed class BraxSkokMM : MonoBehaviour
         kier = g.transform.forward; kier.y = 0f; kier.Normalize(); var p = g.transform.position; y0 = p.y; v = Mathf.Max(speed, 3.6f); extra = 0f; reka = false; dobieg = 0f; katReki = 0f; daleki = speed > 4.4f; T = 0f; string co = "wolna droga";
         // najbliższa ściana przeszkody: promienie od łydki do piersi
         float d = 99f; for (int i = 0; i < 5; i++) if (Promien(p + Vector3.up * (.28f + i * .26f) * K, kier, 3.4f * K, out var h) && h.normal.y < .62f && h.distance < d) d = h.distance;
+        // obły głaz, kłoda i kopczyk nie mają pionowej ściany, więc promień z przodu ich nie widział („wolna droga” przy głazach 0,42 i 0,90 m): drugi pomiar idzie z góry, po profilu terenu
+        { float s0 = 0f; if (Dol(p + kier * .35f * K, 1.6f * K, 1.6f * K, out float yb)) s0 = Mathf.Clamp((yb - y0) / (.35f * K), -.9f, .9f); float pop = y0; for (float x = .35f * K; x < 3.4f * K && x < d; x += .12f * K) { if (!Dol(p + kier * x, 2.4f * K, 2.4f * K, out float y)) break; if (y - (y0 + s0 * x) > .27f * K && y - y0 > .24f * K && y - pop > .035f * K) { d = Mathf.Min(d, Mathf.Max(.2f * K, x - .10f * K)); break; } pop = y; } }
         float dal = d + 9f; if (d < 90f)
         {
             float szcz = 0f; dal = d; bool koniec = false; for (float x = .06f; x < 2.9f * K; x += .16f * K) { if (!Dol(p + kier * (d + x), 2.6f * K, 2.6f * K, out float y)) { koniec = true; break; } float w = (y - y0) / K; if (w > szcz) szcz = w; if (x > .2f * K && w < Mathf.Max(.30f, szcz * .45f)) { koniec = true; break; } dal = d + x; }

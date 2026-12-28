@@ -64,13 +64,34 @@ public sealed class BraxKoro : MonoBehaviour
     /// <summary>kto odciąga jego uwagę (ekipa w misji): goryl idzie do najbliższego, ale do kwiatu wraca zawsze</summary>
     public static readonly System.Collections.Generic.List<Transform> Ekipa = new System.Collections.Generic.List<Transform>();
     public void Zly(float ile) { zl = Mathf.Clamp01(zl + ile); }
-    void Dlonie() { if (dl1) return; foreach (var t in GetComponentsInChildren<Transform>(true)) { if (t.name == "Palm.L") dl1 = t; else if (t.name == "Palm.R") dl2 = t; } }
+    // CIOS TRAFIA W CIAŁO (właściciel 28.12.2026, 20:38): dłonie w chwili uderzenia dochodzą do klatki piersiowej, a przy trafieniu ruch zatrzymuje się na mgnienie, jak przy prawdziwym ciężarze
+    Vector3 ciosM = new Vector3(0f, .6f, 1.35f); float stopklatka, bylaSzyb = -1f; struct Reka { public Transform a, b, c; } readonly Reka[] rece = new Reka[2]; float wagaR; Vector3 celR;
+    void Zmierz()
+    {
+        foreach (var t in GetComponentsInChildren<Transform>(true)) { int i = t.name.EndsWith(".L") ? 0 : t.name.EndsWith(".R") ? 1 : -1; if (i < 0) continue; if (t.name.StartsWith("Upper.")) rece[i].a = t; else if (t.name.StartsWith("Fore.")) rece[i].b = t; else if (t.name.StartsWith("Palm.")) rece[i].c = t; }
+        var k = ruch["Smash"]; if (k == null || !dl1 || !dl2) return; k.clip.SampleAnimation(ruch.gameObject, 13f / 24f); ciosM = Quaternion.Inverse(transform.rotation) * ((dl1.position + dl2.position) * .5f - transform.position) / K; ciosM.y = 0f; var te = ruch[N[(int)s]]; if (te != null) te.clip.SampleAnimation(ruch.gameObject, te.time);
+    }
+    void Stopklatka(float dt)
+    {
+        var k = ruch["Smash"]; if (k == null) return; if (stopklatka > 0f && s == S.Smash) { if (bylaSzyb < 0f) bylaSzyb = k.speed; k.speed = .04f; stopklatka -= dt; if (stopklatka > 0f) return; } if (bylaSzyb >= 0f) { if (s == S.Smash && k.speed < .1f) k.speed = bylaSzyb; bylaSzyb = -1f; } stopklatka = 0f;
+    }
+    void RekaDo(Reka r, Vector3 cel, float w)
+    {
+        if (!r.a || !r.b || !r.c || w <= 0f) return; Vector3 A = r.a.position, B = r.b.position, C = r.c.position; cel = Vector3.Lerp(C, cel, w); var k = cel - A; float l1 = (B - A).magnitude, l2 = (C - B).magnitude, L = Mathf.Clamp(k.magnitude, Mathf.Abs(l1 - l2) * 1.05f, (l1 + l2) * .985f); if (k.sqrMagnitude < 1e-6f) return; k.Normalize();
+        var n = Quaternion.FromToRotation(C - A, k) * (B - A - Vector3.Project(B - A, C - A)); n -= Vector3.Project(n, k); if (n.sqrMagnitude < 1e-8f) return; n.Normalize(); float x = (l1 * l1 + L * L - l2 * l2) / (2f * L), y = Mathf.Sqrt(Mathf.Max(0f, l1 * l1 - x * x)); var B2 = A + k * x + n * y; var rc = r.c.rotation; r.a.rotation = Quaternion.FromToRotation(B - A, B2 - A) * r.a.rotation; r.b.rotation = Quaternion.FromToRotation(r.c.position - r.b.position, A + k * L - r.b.position) * r.b.rotation; r.c.rotation = rc;
+    }
+    void Rece()
+    {
+        float w = 0f; if (s == S.Smash && ruch["Smash"] != null && atak) { float t = ruch["Smash"].time - 13f / 24f; w = t < 0f ? Mathf.SmoothStep(0f, 1f, 1f + t / .15f) : Mathf.SmoothStep(1f, 0f, (t - .05f) / .22f); celR = BraxZdrowieMM.Klatka_ + Vector3.up * (.10f * K); if ((celR - transform.position).sqrMagnitude > 9f * K * K) w = 0f; }
+        wagaR = Mathf.MoveTowards(wagaR, w, Time.deltaTime * 14f); if (wagaR <= .01f || !rece[0].a) return; for (int i = 0; i < 2; i++) { var c = celR + transform.right * ((i == 0 ? -.13f : .13f) * K); if (rece[i].c && Vector3.Dot(rece[i].c.position - transform.position, transform.right) * (i == 0 ? -1f : 1f) < 0f) c = celR - transform.right * ((i == 0 ? -.13f : .13f) * K); if ((c - rece[i].c.position).magnitude < 1.5f * K) RekaDo(rece[i], c, wagaR); }
+    }
+    void Dlonie() { if (dl1) return; foreach (var t in GetComponentsInChildren<Transform>(true)) { if (t.name == "Palm.L") dl1 = t; else if (t.name == "Palm.R") dl2 = t; } Zmierz(); }
     bool Swit => Natura.Godzina > 5f && Natura.Godzina < 7.5f; bool Upal => Natura.Godzina > 11.5f && Natura.Godzina < 14.5f; bool Wieczor => Natura.Godzina > 18.5f && Natura.Godzina < 21f; bool Noc => Natura.Godzina >= 21.5f || Natura.Godzina < 5f;
     void Update()
     {
         float dt = Time.deltaTime; var g = BraxChampionsGry.Gracz; if (dt <= 0f) return; var gp = g ? g.transform.position : Vector3.one * 1e6f; float dal = Vector3.Distance(gp, transform.position); bool licz = dal < 260f; if (ruch.enabled != licz) ruch.enabled = licz; if (!licz) return;
         bool wolnyG = g && Natura.GraczPieszo && !BraxZdrowieMM.Lezy; var celP = gp; Transform kogo = wolnyG ? g.transform : null; float zas = wolnyG ? dal : 1e9f; foreach (var e in Ekipa) if (e && e.gameObject.activeInHierarchy) { float d0 = Vector3.Distance(e.position, transform.position); if (d0 < zas * .8f) { zas = d0; celP = e.position; kogo = e; } }
-        wiek += dt; Odglosy(); if (kierunek.sqrMagnitude < .1f) kierunek = transform.forward; bool teren = kogo && WTerenie(celP, 0f), blisko = kogo && !teren && WTerenie(celP, 9f * K); float doKwiatu = wolnyG && BraxAurelia.Kwitnie ? Vector3.Distance(gp, kwiat) : 1e9f; bool szybko = Natura.GraczBiegnie;
+        wiek += dt; Stopklatka(dt); Odglosy(); if (kierunek.sqrMagnitude < .1f) kierunek = transform.forward; bool teren = kogo && WTerenie(celP, 0f), blisko = kogo && !teren && WTerenie(celP, 9f * K); float doKwiatu = wolnyG && BraxAurelia.Kwitnie ? Vector3.Distance(gp, kwiat) : 1e9f; bool szybko = Natura.GraczBiegnie;
         // śpi w nocy: słyszy bieg z daleka, skradanie dopiero z bliska
         if (spi) { if (!Noc || kogo && zas < (szybko ? 24f : 6.5f) * K || doKwiatu < 1.9f * K) { spi = false; budzik = 1.1f; Graj(S.Alert); zl = Mathf.Max(zl, .35f); } else { if (s != S.Idle) Graj(S.Idle); Postaw(dt); Zlosc = zl; return; } } if (budzik > 0f) { budzik -= dt; if (kogo) Obroc(celP - transform.position, 120f, dt); Postaw(dt); return; }
         if (etap > 0) { Scena(dt); return; }
@@ -112,7 +133,7 @@ public sealed class BraxKoro : MonoBehaviour
         Dlonie(); if (etap > 0) { Scena(dt); return; } bool gracz = g && kogo == g.transform; var d = cp - transform.position; d.y = 0f; float o = d.magnitude; pogon += dt;
         if (s == S.Smash)      // machnięcie łapą
         {
-            Obroc(d, wiek < .4f ? 220f : 20f, dt); if (!zlapal && wiek > 13f / 24f / 1.15f) { zlapal = true; if (gracz && o < 2.9f * K && Vector3.Dot(transform.forward, d.normalized) > .1f) { BraxZdrowieMM.Zran(24f, transform.position, "Koro"); g.body.Move(d.normalized * 1.1f * K); machnalOd = Time.time; } else if (!gracz && kogo && o < 3f * K) kogo.SendMessage("Oberwij", 45f, SendMessageOptions.DontRequireReceiver); } if (wiek < dl * .85f) { Postaw(dt); return; }
+            Obroc(d, wiek < .4f ? 220f : 20f, dt); if (!zlapal && wiek > 13f / 24f / 1.15f) { zlapal = true; if (gracz && o < 2.9f * K && Vector3.Dot(transform.forward, d.normalized) > .1f) { BraxZdrowieMM.Zran(24f, transform.position, "Koro"); BraxZdrowieMM.Odepchnij(d.normalized * 1.1f * K); stopklatka = .07f; BraxKamAtak.Wstrzas(.45f); D(piesc, 1f); machnalOd = Time.time; } else if (!gracz && kogo && o < 3f * K) kogo.SendMessage("Oberwij", 45f, SendMessageOptions.DontRequireReceiver); } if (wiek < dl * .85f) { Postaw(dt); return; }
             Graj(S.Roar); Postaw(dt); return;
         }
         if (s == S.Roar && Time.time - machnalOd < 6f && wiek < Mathf.Min(dl, 1.7f)) { Obroc(d, 120f, dt); Postaw(dt); return; }      // ryczy mu w twarz: to jest ta chwila na ucieczkę
@@ -132,7 +153,8 @@ public sealed class BraxKoro : MonoBehaviour
             case 2:      // staje nad leżącym
                 if (E < 2.2f && !Idz(new Vector3(cia.x, transform.position.y, cia.z), true, 1.35f * K, dt)) break; Obroc(d, 400f, dt); Graj(S.Smash); ruch["Smash"].speed = 1.30f; uderzen++; Etap(3); break;
             case 3:      // tłucze oburącz: trzy, cztery razy
-                Obroc(d, 200f, dt); if (o > 1.5f * K) transform.position += d.normalized * Mathf.Min((o - 1.4f * K), 2.4f * K * dt); if (!zrobil && ruch["Smash"].time > 13f / 24f) { zrobil = true; BraxZdrowieMM.Tlucz(kierunek + transform.right * Random.Range(-.9f, .9f), Mathf.Min(1f, .55f + uderzen * .17f)); BraxKamAtak.Wstrzas(.55f + .1f * uderzen); D(piesc, 1f); if (uderzen > 1) D(zryw, .9f); }
+                Obroc(d, 200f, dt);
+                if (!zrobil) { /* pięści mają spaść na ciało, a nie obok: zanim uderzy, podsuwa się tak, żeby dłonie z tej animacji trafiły w klatkę */ var kl = BraxZdrowieMM.Klatka_; var gdzie = kl - transform.rotation * (ciosM * K); gdzie.y = transform.position.y; var br = gdzie - transform.position; transform.position += Vector3.ClampMagnitude(br, 3.2f * K * dt); }  if (!zrobil && ruch["Smash"].time > 13f / 24f) { zrobil = true; BraxZdrowieMM.Tlucz(kierunek + transform.right * Random.Range(-.9f, .9f), Mathf.Min(1f, .55f + uderzen * .17f)); stopklatka = .08f; BraxKamAtak.Wstrzas(.55f + .1f * uderzen); D(piesc, 1f); if (uderzen > 1) D(zryw, .9f); }
                 if (ruch["Smash"].time >= dl * .80f) { if (uderzen < 4) { Graj(S.Smash); ruch.Play("Smash"); ruch["Smash"].time = dl * .16f; ruch["Smash"].speed = 1.30f + .08f * uderzen; uderzen++; Etap(3); } else { Graj(S.RendThrow); ruch["RendThrow"].speed = .62f; Etap(4); } } break;
             case 4:      // schyla się, chwyta w obie dłonie i podnosi
                 Obroc(d, 120f, dt); if (!zrobil && ruch["RendThrow"].time > .26f) { zrobil = true; BraxZdrowieMM.Podnies(dl1, dl2); D(pomruk, 1f); } if (ruch["RendThrow"].time > .60f) { szarpOd = 0f; uderzen = 0; Etap(5); } break;
@@ -158,6 +180,6 @@ public sealed class BraxKoro : MonoBehaviour
     // w jaskini jest półmrok: niebo nie dochodzi do środka, świeci tylko słońce przez świetlik i to, co wpada wejściem
     void LateUpdate()
     {
-        var k = Camera.main; if (!k) return; float o = Vector3.Distance(k.transform.position, komora) / K, c = Mathf.Lerp(.30f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(9f, 19f, o))); if (c >= 1f && wn >= 1f) return; wn = Mathf.MoveTowards(wn, c, Time.deltaTime * .8f); BraxSwiatloURP.Wnetrze = wn;
+        if (ruch.enabled) Rece(); var k = Camera.main; if (!k) return; float o = Vector3.Distance(k.transform.position, komora) / K, c = Mathf.Lerp(.30f, 1f, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(9f, 19f, o))); if (c >= 1f && wn >= 1f) return; wn = Mathf.MoveTowards(wn, c, Time.deltaTime * .8f); BraxSwiatloURP.Wnetrze = wn;
     }
 }

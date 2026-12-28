@@ -571,7 +571,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         // No hard minimum that could push the lens through a wall or ceiling.
 #if BRAX_WINDOWS
         // gruby pień albo głaz za plecami: kamera obchodzi go bokiem, zamiast wjeżdżać bohaterowi w plecy (właściciel 28.12.2026, 18:22)
-        if(BraxRoslinyMM.Jest&&!championsCar&&!vessel&&!fotel&&!Martwy&&szerokoscUjecia<=0f&&dist>2f)
+        if(BraxRoslinyMM.Jest&&!vessel&&!fotel&&!Martwy&&szerokoscUjecia<=0f&&dist>2f)
         {
             Vector3 d0=offset.normalized;float wolne=cameraGuard.Limit(cameraTarget,d0,dist);
             if(wolne<dist*(obejscieCel!=0f?.92f:.66f))
@@ -589,6 +589,10 @@ public sealed class BraxGymPlayer : MonoBehaviour
         Vector3 dir=offset.normalized;
         float requested=snap || camNear<0f ? dist : Mathf.Min(dist,camNear+dt*(szerokoscUjecia>0f?14f:3.5f));
         float near=cameraGuard.Limit(cameraTarget,dir,requested);
+#if BRAX_WINDOWS
+        // skała przy drodze ma załamania wystające przed swoją bryłę zderzeń: kamera auta trzyma zapas, żeby nie wjechała w kamień (właściciel 28.12.2026, 19:21)
+        if(championsCar&&BraxWyspaGra.NaWyspie)near=Mathf.Min(near,Mathf.Max(1.6f,cameraGuard.Limit(cameraTarget,dir,requested+.9f)-.9f));
+#endif
         camNear=near;
         if (dir.sqrMagnitude>.5f)
             view.transform.SetPositionAndRotation(cameraTarget+dir*near,Quaternion.LookRotation(-dir,Vector3.up));

@@ -5,7 +5,7 @@ using UnityEngine;
 // i budzi się w szpitalu kilka godzin później. Ciosy i kopnięcia gracza trafiają też zwierzęta.
 public sealed class BraxZdrowieMM : MonoBehaviour
 {
-    public static BraxZdrowieMM Jest { get; private set; } public static bool Lezy => Jest && Jest.padl > 0f;
+    public static BraxZdrowieMM Jest { get; private set; } public static bool Lezy => Jest && Jest.padl > 0f || BraxUpadekMM.Trwa; public static bool Zyje => !Jest || Jest.padl <= 0f;
     float blysk, trafiony, padl, czern, ostatni = -99f; Vector3 skad; string kto = ""; bool obudz;
     void Awake() { Jest = this; } void OnDestroy() { if (Jest == this) Jest = null; } void OnEnable() { BraxGymPlayer.OnCios += Cios; } void OnDisable() { BraxGymPlayer.OnCios -= Cios; }
     void Cios(Vector3 p, Vector3 f, bool noga) { if (!BraxWalkaMM.Aktywna) if (Natura.Cios(p, f, noga)) BraxGlosy.Zagraj(noga ? BraxGlosy.Kop : BraxGlosy.Cios, p + f + Vector3.up, .8f); }
@@ -19,6 +19,11 @@ public sealed class BraxZdrowieMM : MonoBehaviour
     BraxCialo wC; BraxGymPlayer wG; BraxCialo Cialo(BraxGymPlayer g) { var w = BraxWalkaMM.Jest; if (w && w.cialoGracza) return w.cialoGracza; if (wG != g) { wG = g; wC = g ? g.GetComponentInChildren<BraxCialo>(true) : null; } return wC; }
     static float KK => BraxZycie.Jest ? BraxZycie.Jest.K : 1.2944444f; static bool Poza(BraxGymPlayer g) => !g || g.Martwy || g.championsCar || g.vessel || BraxWalkaMM.Aktywna || BraxWejscieMM.Trwa;
 
+    /// <summary>spadł ze skały: ciało już liczy fizyka; true, gdy tego nie przeżył i dalej prowadzi go zdrowie (ściemnienie, ratownicy)</summary>
+    public static bool Upadl(float ile, BraxLotMM l) { var j = Daj(); if (j.padl > 0f) return true; j.ostatni = Time.time; j.kto = "Upadek"; Hp -= ile * Twardy; j.blysk = Mathf.Max(j.blysk, Mathf.Clamp01(.2f + ile / 55f)); if (ile > 22f) Krew.Sprysk(Klatka_, Vector3.up, Mathf.Clamp(ile / 45f, .4f, 1.2f)); if (Hp > 0f) return false; j.lot = l; j.padl = .001f; j.czernOd = 3.8f; j.wstajeOd = 5.8f; Krew.Rozlej(l ? l.Miednica : Cialo_, 1.6f * KK, 120f); return true; }
+    // odskok po ciosie rozłożony na ćwierć sekundy: wcześniej ciało przeskakiwało o metr w jednej klatce (właściciel 28.12.2026, 21:14: „trochę odskok może być”)
+    Vector3 pcha; public static void Odepchnij(Vector3 o) { var j = Daj(); j.pcha = Vector3.ClampMagnitude(j.pcha + o, 1.9f * KK); }
+    void Pchnij(BraxGymPlayer g, float dt) { if (pcha.sqrMagnitude < 1e-5f) return; if (!g.body || !g.body.enabled || trzyma || g.championsCar || g.vessel) { pcha = Vector3.zero; return; } var k = pcha * (1f - Mathf.Exp(-dt * 10f)); pcha -= k; g.body.Move(k + Vector3.down * (dt * .6f)); }
     /// <summary>uderzenie w aucie (koziołkowanie, spadek ze skarpy): boli, ale kierowca zostaje za kierownicą</summary>
     public static void Potluczony(float ile) { var j = Daj(); if (j.padl > 0f || Time.time - j.ostatni < .35f) return; j.ostatni = Time.time; Hp = Mathf.Max(6f, Hp - ile * Twardy); j.blysk = Mathf.Max(j.blysk, Mathf.Clamp01(.25f + ile / 45f)); }
 
@@ -26,13 +31,13 @@ public sealed class BraxZdrowieMM : MonoBehaviour
     public static bool Zran(float ile, Vector3 skad, string kto)
     {
         var g = BraxChampionsGry.Gracz; if (Poza(g)) return false; var j = Daj(); if (j.padl > 0f || j.trzyma || Time.time - j.ostatni < .5f) return false; ile *= Twardy;
-        j.ostatni = Time.time; j.skad = skad; j.kto = kto; Hp -= ile; j.blysk = 1f; BraxGlosy.Zagraj(BraxGlosy.Cios, g.transform.position + Vector3.up * 1.2f, 1f); var d = g.transform.position - skad; d.y = 0f; d.Normalize(); if (g.body.enabled) g.body.Move(d * Mathf.Clamp(ile * .012f, .1f, .7f) * KK); Krew.Sprysk(g.transform.position + Vector3.up * 1.25f * KK, d, Mathf.Clamp(ile / 30f, .4f, 1.4f)); if (ile > 9f) Krew.Rozlej(g.transform.position + d * .4f, Mathf.Lerp(.35f, 1.1f, ile / 50f) * KK, 90f);
+        j.ostatni = Time.time; j.skad = skad; j.kto = kto; Hp -= ile; j.blysk = 1f; BraxGlosy.Zagraj(BraxGlosy.Cios, g.transform.position + Vector3.up * 1.2f, 1f); var d = g.transform.position - skad; d.y = 0f; d.Normalize(); Odepchnij(d * Mathf.Clamp(ile * .016f, .12f, .9f) * KK); Krew.Sprysk(g.transform.position + Vector3.up * 1.25f * KK, d, Mathf.Clamp(ile / 30f, .4f, 1.4f)); if (ile > 9f) Krew.Rozlej(g.transform.position + d * .4f, Mathf.Lerp(.35f, 1.1f, ile / 50f) * KK, 90f);
         var c = j.Cialo(g); bool koniec = Hp <= 0f; if (c) { c.enabled = true; c.Graj(koniec ? "Pada" : ile > 30f ? "TrafCialo" : "TrafGlowa2", .07f, koniec ? 1.4f : 1.3f, true); c.Wstrzasnij(d, .9f); j.trafiony = koniec ? 0f : .62f; } if (koniec) { j.padl = .001f; g.MoveInput("0,0"); Krew.Rozlej(g.transform.position, 2.2f * KK, 120f); return true; } return false;
     }
 
     // ---------------- KORO: taranuje, tłucze, podnosi, szarpie, rzuca (właściciel 28.12.2026, 18:45, 19:15–19:16) ----------------
     // Całą sceną rządzi BraxKoro, tu jest tylko ciało gracza: od pierwszego uderzenia liczy je fizyka (BraxLotMM), aż do ściemnienia.
-    Transform trzyma; float trzymaOd, czernOd = 3.4f, wstajeOd = 5.4f; BraxLotMM lot; bool plama; public static bool Trzymany => Jest && Jest.trzyma; public static Vector3 Cialo_ => Jest && Jest.lot ? Jest.lot.Miednica : BraxChampionsGry.Gracz ? BraxChampionsGry.Gracz.transform.position + Vector3.up : Vector3.zero;
+    Transform trzyma; float trzymaOd, czernOd = 3.4f, wstajeOd = 5.4f; BraxLotMM lot; bool plama; public static bool Trzymany => Jest && Jest.trzyma; public static Vector3 Klatka_ => Jest && Jest.lot ? Jest.lot.Klatka : BraxChampionsGry.Gracz ? BraxChampionsGry.Gracz.transform.position + Vector3.up * (1.35f * KK) : Vector3.zero; public static Vector3 Cialo_ => Jest && Jest.lot ? Jest.lot.Miednica : BraxChampionsGry.Gracz ? BraxChampionsGry.Gracz.transform.position + Vector3.up : Vector3.zero;
     /// <summary>początek sceny: cios barkiem zwala z nóg; false, gdy gracza nie można teraz złapać</summary>
     public static bool Powal(Transform kto_, Vector3 v, string gatunek)
     {
@@ -55,9 +60,9 @@ public sealed class BraxZdrowieMM : MonoBehaviour
     }
     void Update()
     {
-        BraxLotMM.Zegar(); if (trzyma && Time.time - trzymaOd > 22f) Pusc(); float dt = Time.deltaTime; blysk = Mathf.MoveTowards(blysk, 0f, dt * 1.1f); var g = BraxChampionsGry.Gracz; if (!g) return; if (!BraxWalkaMM.Jest && padl <= 0f && !trzyma && Time.time - ostatni > 9f) wlasne = Mathf.Min(100f, wlasne + dt * 4f * BraxAurelia.Gojenie); if (trafiony > 0f && padl <= 0f && !trzyma) { trafiony -= dt; if (trafiony <= 0f && !BraxWalkaMM.Aktywna && !BraxWejscieMM.Trwa) { var c0 = Cialo(g); if (c0) c0.enabled = false; } }
+        BraxLotMM.Zegar(); if (trzyma && Time.time - trzymaOd > 22f) Pusc(); float dt = Time.deltaTime; blysk = Mathf.MoveTowards(blysk, 0f, dt * 1.1f); var g = BraxChampionsGry.Gracz; if (!g) return; Pchnij(g, dt); if (!BraxWalkaMM.Jest && padl <= 0f && !trzyma && Time.time - ostatni > 9f) wlasne = Mathf.Min(100f, wlasne + dt * 4f * BraxAurelia.Gojenie); if (trafiony > 0f && padl <= 0f && !trzyma) { trafiony -= dt; if (trafiony <= 0f && !BraxWalkaMM.Aktywna && !BraxWejscieMM.Trwa) { var c0 = Cialo(g); if (c0) c0.enabled = false; } }
         if (padl <= 0f) { czern = Mathf.MoveTowards(czern, 0f, dt * .7f); return; } padl += dt; g.MoveInput("0,0"); czern = Mathf.Clamp01((padl - czernOd) / 1.1f); if (padl < wstajeOd || obudz) return; obudz = true;
-        if (lot) lot.Skoncz(); lot = null; if (g.visual) g.visual.localRotation = Quaternion.identity; var c1 = Cialo(g); if (c1) c1.enabled = false; string ran = Kto() + " cię pokiereszował" + (kto == "Hiena" || kto == "Zebra" || kto == "Zyrafa" || kto == "Zmija" ? "a" : "") + ".";
+        if (lot) lot.Skoncz(); lot = null; if (g.visual) g.visual.localRotation = Quaternion.identity; var c1 = Cialo(g); if (c1) c1.enabled = false; string ran = kto == "Upadek" ? "Spadłeś ze skały." : Kto() + " cię pokiereszował" + (kto == "Hiena" || kto == "Zebra" || kto == "Zyrafa" || kto == "Zmija" ? "a" : "") + ".";
         if (BraxZycie.Jest)
         {   // szpital: kilka godzin później, zdrowy, z rachunkiem
             var m = BraxZycie.Jest.M("SZPITAL"); var p = m != null ? m.wejscie : g.transform.position; float h = BraxZycie.Godzina + 4f; bool jutro = h >= 30f; BraxZycie.Jest.Przeskocz(jutro ? h - 24f : h, jutro); g.TravelTo(p + Vector3.up * .1f); BraxChampionsGry.Pokaz("Obudziłeś się w szpitalu. " + ran, 6f);

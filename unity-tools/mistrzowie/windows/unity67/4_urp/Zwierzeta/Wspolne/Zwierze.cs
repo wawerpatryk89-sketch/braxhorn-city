@@ -131,7 +131,7 @@ public abstract class Zwierze : MonoBehaviour
             for (int k = 0; k < wagi.Length; k++) mikser.SetInputWeight(k, suma > 0 ? wagi[k] / suma : (k == teraz ? 1 : 0));
             if (Jednorazowa(stan) && odtwarzane[teraz].GetTime() >= klipy[teraz].length - .002f) { odtwarzane[teraz].SetTime(klipy[teraz].length - .002f); odtwarzane[teraz].SetSpeed(0); }
         }
-        if (skokT >= 0f) { Lot(dt); if (mozg != null) mozg.Mysl(dt); stoiKlip = false; return; } if (czekaOd > 0f) PrzedSkokiem(dt); if (NaAucie) return; var bylo = transform.position; Zachowanie(dt); NieWMiejscu(bylo, dt);
+        if (skokT >= 0f) { Lot(dt); if (mozg != null) mozg.Mysl(dt); stoiKlip = false; return; } if (czekaOd > 0f) PrzedSkokiem(dt); if (NaAucie) return; var bylo = transform.position; Zachowanie(dt); NieWMiejscu(bylo, dt); Rozejdz();
     }
     // ---- zadne zwierze nie przebiera nogami w miejscu (wlasciciel, 28.12.2026, 21:03: "chodzi w miejscu"): zablokowane staje, a gdy ruszy, wraca do kroku
     bool stoiKlip; float ruchM = 1f, stoiCzas; float obejdzDo = -1f, obejdzKat;
@@ -175,6 +175,30 @@ public abstract class Zwierze : MonoBehaviour
         int n = Physics.RaycastNonAlloc(p + Vector3.up * 3f, Vector3.down, trafy, 60f, podloze, QueryTriggerInteraction.Ignore); float naj = 1e9f; Vector3 w = new Vector3(p.x, dom.y, p.z);
         for (int i = 0; i < n; i++) { var h = trafy[i]; if (h.distance < naj && JestZiemia(h) && !h.transform.IsChildOf(transform)) { naj = h.distance; w = h.point; } }
         return w;
+    }
+    /// dwa ciala w tym samym miejscu (wlasciciel, 28.12.2026, 21:44, film: malpy wchodza jedna w druga po zejsciu z drzewa): jedno wstaje i odchodzi obok
+    float nastRozejscie;
+    void Rozejdz()
+    {
+        if (Time.time < nastRozejscie) return; nastRozejscie = Time.time + UnityEngine.Random.Range(.6f, .9f); if (!zBryla || SamoSteruje || NaAucie || Skacze_ || stan == "Chodzi" || stan == "Biegnie" || !Natura.Blisko(transform.position, 70f) || mozg != null && (mozg.Poluje || !mozg.Zyje || mozg.mlode && Gatunek_ != "Malpa")) return;
+        foreach (var o in Wszystkie)
+        {
+            if (o == this || !o.zBryla || o.SamoSteruje || !o.isActiveAndEnabled || o.mozg != null && !o.mozg.Zyje || o.Gatunek_ != Gatunek_ || GetInstanceID() < o.GetInstanceID() || (o.transform.position - transform.position).sqrMagnitude > 9f * skala * skala || MiedzyCialami(this, o) > -.30f * Mathf.Min(Szer, o.Szer)) continue;
+            for (int i = 0; i < 10; i++) { var k = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f) * Vector3.forward * (Przod + o.Przod + Szer) * UnityEngine.Random.Range(1.2f, 2.2f); Vector3 g; if (!Grunt(transform.position + k, out g)) continue; if (mozg != null && mozg.dzien != null) mozg.dzien.Przerwij(); RozkazIdz(g, false, 1f); nastRozejscie = Time.time + 4f; return; }
+        }
+    }
+    /// STROMA SKALA TO SCIANA (wlasciciel 28.12.2026, 21:44, film: tygrysy wbiegaly po pionowym klifie). Mierzy grunt przed piersia; gdy jest za stromo, zwierze staje i obchodzi, a tygrys wskakuje na niska, plaska polke.
+    bool JestGrunt(Vector3 p, out Vector3 w)
+    {
+        int n = Physics.RaycastNonAlloc(p + Vector3.up * 3f, Vector3.down, trafy, 40f, podloze, QueryTriggerInteraction.Ignore); float naj = 1e9f; w = p; for (int i = 0; i < n; i++) { var h = trafy[i]; if (h.distance < naj && JestZiemia(h) && !h.transform.IsChildOf(transform)) { naj = h.distance; w = h.point; } } return naj < 1e8f;
+    }
+    float nastPolka;
+    bool Stromo(Vector3 ja, out Vector3 polka)
+    {
+        polka = default; var f = transform.forward; float L = Mathf.Max(Przod * .9f, .7f * skala); Vector3 a; bool jest = JestGrunt(ja + f * L, out a); float na = jest ? (a.y - ja.y) / L : 9f; if (na < .82f && na > -1.25f) return false;
+        if (na < 0f) { Vector3 t; if (JestGrunt(ja - f * (.45f * skala), out t) && t.y - ja.y > .40f * skala) return false; return true; }      // juz na zboczu: w dol wolno zejsc
+        if (Gatunek_ == "Tygrys" && Time.time > nastPolka && skokT < 0f && czekaOd < 0f) { nastPolka = Time.time + .6f; for (int i = 0; i < 4; i++) { Vector3 b, c; float x = L + (.5f + i * .7f) * skala; if (!JestGrunt(ja + f * x, out b)) continue; float h = b.y - ja.y; if (h < .45f * skala || h > 2.1f * skala || !JestGrunt(ja + f * (x + .9f * skala), out c) || Mathf.Abs(c.y - b.y) > .38f * skala || !Wolno(b)) continue; polka = b; return true; } }
+        return true;
     }
     /// czy zwierze stoi w pniu albo w skale
     public bool Uwiezlo { get { if (!zBryla || SamoSteruje) return false; var f = transform.forward; for (int k = 0; k < 3; k++) { var p = transform.position + f * (k == 0 ? Przod - Szer : k == 1 ? 0f : -(Tyl - Szer)); int n = Physics.OverlapSphereNonAlloc(p + Vector3.up * (Szer + .5f * skala), Szer * .55f, blisko_, podloze, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!blisko_[i].attachedRigidbody && !(blisko_[i] is CharacterController) && !blisko_[i].transform.IsChildOf(transform)) return true; } return false; } }
@@ -258,6 +282,7 @@ public abstract class Zwierze : MonoBehaviour
         }
         // piers nie wchodzi w pien, w skale ani w drugie zwierze: staje i skreca, az znajdzie droge
         float krok = predkosc * dt; if (zBryla && krok > 0f && Natura.Blisko(ja, 130f)) { float r = Szer * .92f, zapas = .12f * skala + krok; if (Wolne(ja, transform.forward, r, Przod + zapas + .3f) < Przod + zapas) krok = 0f; }
+        Vector3 polka_; if (krok > 0f && !NaAucie && Natura.Blisko(ja, 130f) && Stromo(ja, out polka_)) { krok = 0f; tempoT = Mathf.MoveTowards(tempoT, 0f, 14f * skala * dt); if (polka_ != default(Vector3)) { var c0 = cel; bool b0 = stan == "Biegnie"; Skocz(polka_, .55f, 7.5f, () => RozkazIdz(c0, b0, 1f)); return false; } }
         if (krok <= 0f) { zatkany += dt; if (zatkany > .8f && Time.time > obejdzDo + 1.2f) { obejdzDo = Time.time + UnityEngine.Random.Range(1.3f, 2.2f); obejdzKat = (UnityEngine.Random.value < .5f ? -1f : 1f) * UnityEngine.Random.Range(65f, 125f); }      /* ktos stoi na drodze: obchodzi go bokiem */ if (zatkany > 4f) { zatkany = 0f; return true; } } else zatkany = Mathf.Max(0f, zatkany - dt * .5f);
         var p = ja + transform.forward * krok; if (stado && p.y > stado.poziomWody && Ziemia(p).y < stado.poziomWody + .1f) return true; // brzeg: dalej nie idzie
         p.y = Mathf.Lerp(ja.y, Ziemia(p).y, Mathf.Clamp01(dt * 14f)); transform.position = p;

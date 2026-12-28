@@ -446,3 +446,4 @@ Dopisane 25.12, 20:41–20:43:
 399. (28.12, 21:29, zdjęcie z platformy nad wodospadem) Gładkie szare kawałki skał bez faktury i ostra granica koloru w wodzie. Do sprawdzenia, czy nadal widać.
 400. (28.12, 21:32) Liście i krzaki wiszą w powietrzu przy skałach.
 401. (28.12, 21:17) Na koniec pracy nad wyspą zaproponować, co jeszcze dopracować, żeby było jak najbardziej realistycznie.
+402. (28.12, 21:44, pięć filmów) Tygrysy wbiegają po pionowej skale. Małpy wchodzą jedna w drugą. Kto spada ze skały, ten się turla po zboczu.
