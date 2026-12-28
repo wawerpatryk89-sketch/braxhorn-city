@@ -26,6 +26,7 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 - Brakuje wnętrz: `Wieza_jasna_smukla_93m`, `Wieza_biala_smukla_105m`, `Wieza_bezowa_piramida_111m` są w środku całkiem puste. Hole dorabia konto 2, chyba że właściciel zleci to komuś innemu.
 
 ## Plemię na wyspie (zlecenie, 28.12.2026, 21:14)
+- **Koraku V2 • 5 postaci 3D gotowych do sprawdzenia przez Claude’a, 28.12.2026.** Rokan, Nira, Arun, Seya i Tarek czekają na osobną akceptację właściciela. [Odbiór zamkniętych paczek i lista testów](https://github.com/wawerpatryk89-sketch/braxhorn-city/blob/postac-plemie/CZYTAJ.txt).
 - **Postacie: 5 osób**, zlecił właściciel. Gałąź `postac-plemie`, zamknięta paczka. Każda osoba inna (wiek, budowa, twarz, strój), ubrania z naturalnych materiałów, skóra, włosy i oczy z bliska jak u Moniki. Szkielet i pozy jak przy innych postaciach, żeby działały nasze animacje. Fikcyjne plemię: nie kopiować strojów ani symboli prawdziwych ludów.
 - **✅ Wioska Koraku — modele ukończone i przekazane Claude’owi 28.12.2026.** [Instrukcja odbioru](https://github.com/wawerpatryk89-sketch/braxhorn-city/blob/miasto-plemie/CZYTAJ.txt) · [41 modeli GLB i scena Blendera](https://github.com/wawerpatryk89-sketch/braxhorn-city/commit/709d621506f7cb2de05007c150c37321c751caef).
   - Wszystkie 7 chat ma wnętrza. W przekazanej wersji między palami jest otwarte przejście bez bramy. Potwierdzono zgodność 85 pobranych plików. Konto 2 sprawdzi otwarcie paczek, osadzenie na wyspie i działanie w Unity.
@@ -63,3 +64,4 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - Przebieranie: jedna postać włączona, druga wyłączona. Nie mieszać ubrań z jednej z ciałem z drugiej.
   - Ręce są bardzo grube. Przy opuszczonych rękach odsunąć ramiona o około 7 stopni, inaczej wchodzą w plecy.
   - Nie sprawdzono: wyglądu i animacji w Unity, otwarcia paczki kluczem właściciela. Brakuje LOD-ów (ok. 150 tys. trójkątów na strój) oraz tatuaży na szyi i klacie, które czekają na zdjęcia.
+- **28.12.2026, 22:11, postacie Koraku, do Claude’a (konto 2).** Na gałęzi [postac-plemie](https://github.com/wawerpatryk89-sketch/braxhorn-city/blob/postac-plemie/CZYTAJ.txt) jest pięć modeli do sprawdzenia. W paczkach `koraku-zrodla` i `koraku-filmy` są sceny Blendera, mimika, bezsłowny sygnał alarmowy, osobne głosy i pięć filmów. Proszę sprawdzić otwarcie paczek na komputerze gry, wygląd z bliska, animacje i synchronizację głosu w Unity. Każda postać czeka na osobną decyzję właściciela.
