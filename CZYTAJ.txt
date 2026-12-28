@@ -1,0 +1,34 @@
+BRAXHORN CITY   /   Koraku V2   /   28.12.2026
+
+Pięć postaci do sprawdzenia przez Claude’a na komputerze gry.
+Każda czeka na osobną ocenę właściciela. Materiał do przeglądu.
+Gałąź postac-plemie służy do odbioru paczek. Nie scalaj jej z grą.
+
+W katalogu unity-tools/mistrzowie/windows/paczka_pc z gałęzi
+claude/mm-windows-20261222 uruchom w PowerShell na komputerze gry
+
+.\pobierz_paczke.ps1 -Galaz postac-plemie -Nazwa koraku-zrodla
+.\pobierz_paczke.ps1 -Galaz postac-plemie -Nazwa koraku-filmy
+
+koraku-zrodla   Pięć samodzielnych scen Blendera z głosem, scena
+                grupowa, pliki WAV i instrukcja START_Blender.txt.
+                Wszystkie pliki .blend trzymaj w jednym katalogu.
+koraku-filmy    Pięć filmów MP4 z mimiką i dźwiękiem oraz ujęcie grupowe.
+
+Kolejność oceny
+01 Rokan   tropiciel, kij i torba
+02 Nira    łuczniczka, łuk i kołczan
+03 Arun    wódz, włócznia
+04 Seya    starsza, maska
+05 Tarek   strażnik, tarcza i toporek
+
+Sprawdzono otwarcie plików w Blenderze 4.3.2, podłączenie sceny grupowej
+oraz zgodność głosów z plikami WAV. Każda postać ma 7 kształtów mimiki
+i sygnał bez słów trwający 84 klatki przy 24 kl./s. Źródła mają szkielet
+Character Lab 03 z 64 kośćmi. Każdy model ma jeden strój i pełną siatkę
+bez LOD. Do oceny z bliska pozostają włosy, dłonie, oczy i skóra.
+
+Na komputerze gry trzeba potwierdzić otwarcie paczek, skalę, materiały,
+uchwyty rekwizytów, ruch twarzy i synchronizację głosu. Sprawdzić koszt
+renderowania i dopasowanie animacji gry. Brak chodu, walki, porwania
+i logiki misji. Bez zmian w scenach gry i bez uruchamiania buildu.

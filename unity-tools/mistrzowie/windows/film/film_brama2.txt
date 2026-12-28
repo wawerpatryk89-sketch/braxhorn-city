@@ -1,7 +1,0 @@
-# czerwony dym i światło w bramie: wejście Krova
-dym p=0,1.4,21.5 roz=2.4,1.0,1.0 r=1.2..2.8 ile=90 zycie=2.8 alfa=.36 kolor=f0a898
-dym p=0,1.1,19.3 roz=2.2,.4,1.4 r=.8..2.4 ile=80 zycie=2.6 alfa=.26 kolor=ffd8cc
-swiatlo p=-1.0,3.4,23 c=0,2.0,18 e=3.2 d=5 kat=70 zasieg=16 kolor=ff3a20
-swiatlo p=1.0,3.6,23 c=0,2.0,18 e=2.6 d=5 kat=70 zasieg=16 kolor=ffb08a
-snop p=-1.6,4.4,21 c=-.6,1,13 kat=12 dl=11 e=1.6 dym=.9 kolor=ff3a20 ruch=5
-snop p=1.6,4.4,21 c=.6,1,13 kat=12 dl=11 e=1.6 dym=.9 kolor=ff8a60 ruch=5

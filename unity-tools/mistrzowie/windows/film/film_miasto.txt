@@ -1,4 +1,0 @@
-# wspólne dla zdjęć na mieście: czyste niebo, złota godzina
-pora 3440
-pogoda 0
-obraz eksp=.75 kontrast=14 nasycenie=12 winieta=.24 bloom=.5 prog=.95 cieple=8

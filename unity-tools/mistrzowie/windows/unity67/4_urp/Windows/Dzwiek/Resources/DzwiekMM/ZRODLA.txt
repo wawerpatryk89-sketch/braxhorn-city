@@ -1,5 +1,0 @@
-Dźwięki wyspy i kroki: prawdziwe nagrania z freesound.org, licencja CC0 (domena publiczna). Numer = adres https://freesound.org/s/<numer>/
-wodospad_blisko 411813, wodospad_srodek 564196, wodospad_daleko 516298
-dzungla1 424763, dzungla2 737513, dzungla3 333225, noc 466955 (felix.blume), sawanna 139337 (felix.blume), drzewa 523389, fale 463249, brzeg 318064
-trawa 395564 556042; liscie 264470 274833 395562; piasek 383490 384082; ziemia 352870 411206; drewno 459970 235718; kamien 677069 244592; woda 539175; skrzyp (deski) 649076 389645 506665 646695; szelest 117884 347557 106114 362253
-Obróbka: skrypt wys.py (cięcie, wyrównanie głośności, pętle). Nic nie jest liczone ani wymyślone.

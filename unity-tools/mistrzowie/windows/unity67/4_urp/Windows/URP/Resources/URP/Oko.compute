@@ -1,9 +1,0 @@
-// OKO: średnia jasność obrazu przed obróbką (logarytm), środek kadru waży więcej, bardzo jasne niebo jest przycięte
-#pragma kernel Oko
-Texture2D<float4> _Obraz; RWStructuredBuffer<float> _Wynik;
-[numthreads(1, 1, 1)] void Oko(uint3 id : SV_DispatchThreadID)
-{
-    uint w, h; _Obraz.GetDimensions(w, h); float s = 0., n = 0.;
-    for (int y = 0; y < 27; y++) for (int x = 0; x < 48; x++) { float2 u = (float2(x, y) + .5) / float2(48, 27), r = (u - .5) * 2.; float3 c = _Obraz.Load(int3(u * float2(w, h), 0)).rgb; float l = dot(c, float3(.2126, .7152, .0722)); if (!(l >= 0.)) l = 0.; l = clamp(l, .0004, 1.1); float g = exp(-dot(r, r) * 1.1); s += log2(l) * g; n += g; }
-    _Wynik[0] = s / n; _Wynik[1] = n;
-}
