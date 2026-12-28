@@ -15,6 +15,7 @@ plan_miasta.txt: ten sam plan dnia w formacie plan.txt, do wklejenia (128 osób 
 Dział silnik_zycia w charaktery.json: jak mieszkańcy mają działać (kolejność decyzji, godziny otwarcia, obsada, deszcz, policja, rozmowy, testy). Lista rzeczy do sprawdzenia w Unity jest na końcu działu.
 Przy każdej kwestii jest pole emocja i tempo (1,22 = o 22% szybciej). Kto się wścieka, mówi szybciej; 17 najspokojniejszych osób w złości cichnie i zwalnia. Opisy gry są w dziale emocje.
 Dział po_walce: co po kolei mówią sędzia, komentator, zwycięzca i pokonany i co ma być na ekranie (kto wygrał, kto przegrał, jak). Sędzia ma każdą parę, oba narożniki, każde imię i każdy koniec walki. Dział gra_w_sieci: zasady i kwestie, gdy dwóch graczy bierze tę samą postać albo ktoś się rozłączy. W Unity jeszcze niezrobione.
+Dział kreator: postać robiona przez gracza. Nick jest tylko na ekranie, sędzia mówi ksywkę wybraną z listy 100, a postać dostaje jeden z 8 głosów (dodatkowe 507 kwestii, poza liczbą 5592).
 Pole rekwizyt przy kwestii: bez tego przedmiotu na scenie kwestię pominąć. Wyglądu i ruchów postaci nie zmieniać.
 To same teksty: nic z tego nie jest nagrane i czeka na zgodę właściciela. Właściciel wybiera jeszcze między ElevenLabs a Sound z ChatGPT (gałąź glosy-sound-pl).
 
