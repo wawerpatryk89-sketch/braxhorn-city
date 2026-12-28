@@ -60,7 +60,7 @@ public static class BraxWyspaSkalyBlisko
     {
         if (!Osie()) return "nie ma schody_osie.bytes"; var te = s.GetRootGameObjects().Select(x => x.GetComponent<Terrain>()).FirstOrDefault(x => x); if (!te) return "nie ma terenu"; float Zie(Vector3 p) => (te.SampleHeight(Poz + p * K) + te.transform.position.y - Poz.y) / K;
         foreach (var x in AssetDatabase.FindAssets("ciecie_ t:Mesh", new[] { KA.TrimEnd('/') }).Select(AssetDatabase.GUIDToAssetPath)) uzyte0.Add(x); int nr = 0, wid = 0, bry = 0, pun = 0; var uz = new HashSet<string>();
-        Mesh Tnij(Mesh m, Matrix4x4 l2, Matrix4x4 w2, bool bryla)
+        Mesh Tnij(Mesh m, Matrix4x4 l2, Matrix4x4 w2, bool bryla, bool skan)
         {
             var v0 = m.vertices; if (v0.Length == 0) return null; var p = v0.Select(q => (l2.MultiplyPoint3x4(q) - Poz) / K).ToList(); var od = p.Select(OdOsi).ToList(); bool blisko = false; for (int i = 0; i < p.Count && !blisko; i++) blisko = od[i] < 7f; if (!blisko) return null;
             var uv = bryla ? null : m.uv.Length == v0.Length ? m.uv.ToList() : null; var no = bryla ? null : m.normals.Length == v0.Length ? m.normals.ToList() : null; var ko = bryla ? null : m.colors.Length == v0.Length ? m.colors.ToList() : null; int sm = m.subMeshCount; var tt = Enumerable.Range(0, sm).Select(i => m.GetTriangles(i).ToList()).ToArray();
@@ -83,6 +83,12 @@ public static class BraxWyspaSkalyBlisko
                 }
                 if (!zm) break;
             }
+            if (skan)
+            {
+                // skan ma własny obraz na UV: przesunięty rozciągał się w pionowe smugi (zdjęcie 28.12.2026, 21:52), więc to, co wchodzi w światło schodów, po prostu znika, a za nim stoi klif
+                int zd = 0; for (int q = 0; q < sm; q++) { var nt = new List<int>(tt[q].Count); for (int i = 0; i < tt[q].Count; i += 3) { bool w = false; for (int k = 0; k < 3; k++) { int a = tt[q][i + k]; if (od[a] > 1.75f) continue; float y = p[a].y - Zie(p[a]); if (y > -.05f && y < 16f) w = true; } if (w) { zd++; continue; } nt.Add(tt[q][i]); nt.Add(tt[q][i + 1]); nt.Add(tt[q][i + 2]); } tt[q] = nt; } if (zd == 0) return null; pun += zd;
+                var ns = new Mesh { name = "c|" + AssetDatabase.GetAssetPath(m) + "|" + m.name, indexFormat = p.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; ns.vertices = p.Select(q => w2.MultiplyPoint3x4(Poz + q * K)).ToArray(); ns.subMeshCount = sm; for (int q = 0; q < sm; q++) ns.SetTriangles(tt[q], q); if (uv != null) ns.SetUVs(0, uv); if (ko != null) ns.SetColors(ko); if (no != null) ns.SetNormals(no); else if (!bryla) ns.RecalculateNormals(); if (!bryla && m.tangents.Length > 0 && uv != null) ns.RecalculateTangents(); ns.RecalculateBounds(); string ps = KA + "ciecie_" + nr++ + ".asset"; AssetDatabase.DeleteAsset(ps); AssetDatabase.CreateAsset(ns, ps); uz.Add(ps); return ns;
+            }
             var ru = new bool[p.Count]; int ile2 = 0; for (int i = 0; i < p.Count; i++) { float w = 1f - Mathf.SmoothStep(0f, 1f, (od[i] - 1.45f) / 1.25f); if (w <= 0f) continue; float z = Zie(p[i]) - .15f, y = p[i].y; if (y <= z || y - z > 16f) continue; p[i] = new Vector3(p[i].x, Mathf.Lerp(y, z, w), p[i].z); ru[i] = true; ile2++; } if (ile2 == 0) return null; pun += ile2;
             var nm = new Mesh { name = "c|" + AssetDatabase.GetAssetPath(m) + "|" + m.name, indexFormat = p.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; nm.vertices = p.Select(q => w2.MultiplyPoint3x4(Poz + q * K)).ToArray(); nm.subMeshCount = sm; for (int q = 0; q < sm; q++) nm.SetTriangles(tt[q], q);
             if (!bryla)
@@ -95,8 +101,8 @@ public static class BraxWyspaSkalyBlisko
         var co = new List<string>(); foreach (var t in s.GetRootGameObjects().SelectMany(g => g.GetComponentsInChildren<Transform>(true)).ToList())
         {
             string n = t.name; bool sk = (n.StartsWith("klif_") || n.StartsWith("skan_klif_")) && (n.EndsWith("_LOD0") || n.StartsWith("skan_")), kl = n.StartsWith("KOL_klif_") || n.StartsWith("kol_skan_klif_"); if (!sk && !kl) continue;
-            if (sk && t.TryGetComponent(out MeshFilter mf) && mf.sharedMesh) { var z = Zrodlo(mf.sharedMesh); if (!z) continue; var w = Tnij(z, t.localToWorldMatrix, t.worldToLocalMatrix, false); if (w) { mf.sharedMesh = w; wid++; co.Add(n); } else if (mf.sharedMesh != z) mf.sharedMesh = z; EditorUtility.SetDirty(mf); }
-            if (t.TryGetComponent(out MeshCollider mc) && mc.sharedMesh) { var z = Zrodlo(mc.sharedMesh); if (!z) continue; var w = Tnij(z, t.localToWorldMatrix, t.worldToLocalMatrix, true); if (w) { mc.sharedMesh = w; bry++; } else if (mc.sharedMesh != z) mc.sharedMesh = z; EditorUtility.SetDirty(mc); }
+            if (sk && t.TryGetComponent(out MeshFilter mf) && mf.sharedMesh) { var z = Zrodlo(mf.sharedMesh); if (!z) continue; var w = Tnij(z, t.localToWorldMatrix, t.worldToLocalMatrix, false, n.StartsWith("skan_")); if (w) { mf.sharedMesh = w; wid++; co.Add(n); } else if (mf.sharedMesh != z) mf.sharedMesh = z; EditorUtility.SetDirty(mf); }
+            if (t.TryGetComponent(out MeshCollider mc) && mc.sharedMesh) { var z = Zrodlo(mc.sharedMesh); if (!z) continue; var w = Tnij(z, t.localToWorldMatrix, t.worldToLocalMatrix, true, n.StartsWith("kol_skan_")); if (w) { mc.sharedMesh = w; bry++; } else if (mc.sharedMesh != z) mc.sharedMesh = z; EditorUtility.SetDirty(mc); }
         }
         foreach (var x in uzyte0) if (!uz.Contains(x)) AssetDatabase.DeleteAsset(x); uzyte0.Clear(); return "światło schodów: skał przyciętych " + wid + ", brył " + bry + ", punktów " + pun + " (" + string.Join(", ", co.Take(14)) + ")";
     }
