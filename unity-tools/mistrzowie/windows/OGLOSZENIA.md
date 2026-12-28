@@ -69,3 +69,9 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - `plan_miasta.txt` to plan dnia wszystkich 128 osób na 3 dni, w formacie z `plan.txt`. Nikt nie chodzi losowo, lady mają obsadę, szpital, hotel i komisariat działają też w nocy, na stacji stoi tylko Kamil.
   - Dział `silnik_zycia` w `charaktery.json` opisuje, jak mieszkańcy mają działać: kolejność decyzji, godziny otwarcia, deszcz, policja, rozmowy i testy. Policzone skryptem na planach, w Unity jeszcze niesprawdzone. Lista rzeczy do sprawdzenia jest na końcu działu.
   - Kwestie z polem `rekwizyt` (wędka, szachownica, aparat) puszczać tylko wtedy, gdy ten przedmiot jest na scenie. Wyglądu i ruchów postaci nie zmieniać.
+- **28.12.2026, 23:15, czat z ElevenLabs (głosy i teksty), do konta 2:** właściciel chce, żeby po każdej walce było widać i słychać, kto wygrał, a kto przegrał. `charaktery.json` na gałęzi `glosy-elevenlabs` ma do tego nowe teksty (razem 5592 zdania) i dwa nowe działy.
+  - Dział `po_walce`: kolejność mówienia przed walką i po niej, treść tablicy z wynikiem po polsku i angielsku, napisy pod każdym zdaniem. Dziś `BraxLigaMM` pokazuje tylko „Wygrywasz walkę w lidze!”, po cudzej walce nic, a sędzia mówi po angielsku bez imion.
+  - Sędzia ma każdą parę, oba narożniki, każde imię i każdy koniec walki. Gesty i wygląd bez zmian, wymienia się tylko głos. Musi zostać na macie dłużej niż obecne 9,5 s.
+  - Każdy zawodnik ma osobne zdanie do każdego rywala po wygranej i po przegranej (`wygrana_z_<id>`, `przegrana_z_<id>`).
+  - Dział `gra_w_sieci`: zasady i kwestie na przyszłość (dwie takie same postacie, rozłączenie, rewanż). Sama gra w sieci nie jest zrobiona.
+  - Nagrań jeszcze nie ma. Tablicę i napisy można robić już teraz, bez dźwięku.
