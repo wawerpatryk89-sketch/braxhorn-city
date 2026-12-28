@@ -22,7 +22,9 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
 #if defined(MM_NORMALNE)
     s.n = N; s.gladkosc = .15; s.metal = 0.; s.zaciem = 1.; return;
 #endif
-    float3 px = ddx(d.ws), py = ddy(d.ws), b = pow(abs(N), 5.); b /= b.x + b.y + b.z; float odl = distance(d.ws, _WorldSpaceCameraPos), z1 = BraxSzum(d.ws.xz * .045 + d.ws.y * .03), z2 = BraxSzum(d.ws.zx * .19 + d.ws.y * .13 + 5.);
+    float3 px = ddx(d.ws), py = ddy(d.ws);
+    // strona, z której pada kamień, idzie z prawdziwego nachylenia trójkąta: wygładzona normalna kłamała na rzadkiej siatce i tekstura rozciągała się w pasy (28.12.2026, 21:05)
+    float3 Ng = normalize(cross(py, px)); Ng *= dot(Ng, N) < 0. ? -1. : 1.; float3 b = pow(abs(normalize(lerp(N, Ng, .85))), 4.); b /= b.x + b.y + b.z; float odl = distance(d.ws, _WorldSpaceCameraPos), z1 = BraxSzum(d.ws.xz * .045 + d.ws.y * .03), z2 = BraxSzum(d.ws.zx * .19 + d.ws.y * .13 + 5.);
     // warstwy skały lekko pofalowane, żeby kafel nie układał się w proste pasy
     float3 p = d.ws + float3(0., (z1 - .5) * 3.2 + (z2 - .5) * .7, 0.); float q = 1. / _Kafel; SSuma a = SKamien(p * q, px * q, py * q, b, N); float3 k = a.k, n = a.n * _Relief, o = a.o;
     // drugi raz ten sam kamień w innej skali: z daleka duże spękane ściany, z bliska ziarno i rysy pod ręką

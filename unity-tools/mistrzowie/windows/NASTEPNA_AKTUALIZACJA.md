@@ -432,3 +432,10 @@ Dopisane 25.12, 20:41–20:43:
 385. (28.12, 20:39) Schody na wyspie to „kpina”. Zrobić porządne od nowa.
 386. (28.12, 20:41) Zwierzęta latają w powietrzu.
 387. (28.12, 20:49) Gdy chodzi się po wodzie albo przy brzegu, woda ma bryzgać spod nóg. To tylko przykład: takie efekty to podstawa wszędzie (kurz, piach, liście, kroki).
+388. (28.12, 21:03) Zwierzęta chodzą w miejscu. Żadne nie może przebierać nogami, gdy stoi.
+389. (28.12, 21:03–21:04) Każda sztuka ma własny charakter (5 żyraf = 5 różnych), zwierzęta stadne żyją w stadzie, drapieżniki polują, wszystko jak w naturze.
+390. (28.12, 21:04) Schody do domku wchodziły na drogę.
+391. (28.12, 21:05) Budynki przystani dopracować do pełnego realizmu.
+392. (28.12, 21:05) Na dole wodospadu ma być widać uderzenie wody: piana, mgła, bryzgi.
+393. (28.12, 21:06) Policzyć zwierzęta i rozstawić je tak, żeby się je spotykało, a nie rzadko. Węża właściciel nie widział ani razu.
+394. (28.12, 21:06) Wymyślić więcej ciekawych misji na wyspie, nie tylko goryl.

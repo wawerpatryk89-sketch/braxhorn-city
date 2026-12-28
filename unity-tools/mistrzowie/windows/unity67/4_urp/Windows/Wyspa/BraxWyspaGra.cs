@@ -21,7 +21,7 @@ public sealed class BraxWyspaGra : MonoBehaviour
     void LateUpdate()
     {
         Swiatlo();
-        Plywanie(); var g = BraxChampionsGry.Gracz; if (!g) { if (byl) Shader.SetGlobalVector(Id, Vector4.zero); byl = false; return; } var p = g.transform.position; if (!byl) gdzie = p; byl = true; gdzie = Vector3.Lerp(gdzie, p, 1f - Mathf.Exp(-Time.deltaTime * 9f)); Shader.SetGlobalVector(Id, new Vector4(gdzie.x, gdzie.y, gdzie.z, 1f));
+        Plywanie(); var g = BraxChampionsGry.Gracz; if (!g) { if (byl) Shader.SetGlobalVector(Id, Vector4.zero); byl = false; return; } if (NaWyspie && g.body && g.body.slopeLimit < 57f) { g.body.slopeLimit = 58f; g.body.stepOffset = Mathf.Max(g.body.stepOffset, .42f); }      /* górskie schody mają do 48 stopni, a gracz stawał na 45 (28.12.2026) */ var p = g.transform.position; if (!byl) gdzie = p; byl = true; gdzie = Vector3.Lerp(gdzie, p, 1f - Mathf.Exp(-Time.deltaTime * 9f)); Shader.SetGlobalVector(Id, new Vector4(gdzie.x, gdzie.y, gdzie.z, 1f));
     }
     // JEZIORA WYSPY: gdy woda sięga piersi, Brax płynie zamiast chodzić po dnie (28.12.2026: pod wielkim wodospadem zsunął się do niecki i szedł po dnie)
     const int Strefa = 770077; bool plynie;
