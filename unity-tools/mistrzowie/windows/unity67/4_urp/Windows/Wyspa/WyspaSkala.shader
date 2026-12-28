@@ -10,6 +10,7 @@ Shader "Braxhorn/WyspaSkala"
         _Kafel ("Metry gry na kafel", Float) = 8
         _Mech ("Mech", Range(0,1)) = .7
         _Relief ("Siła reliefu", Range(0,3)) = 1.5
+        _Mokro ("Wilgoć w grocie", Range(0,1)) = 0
     }
     SubShader
     {

@@ -32,11 +32,11 @@ Shader "Braxhorn/KurzMM"
             {
                 float r2 = dot(i.uv.xy, i.uv.xy); if (r2 > 1.) discard; float wiek = i.los.y, los = i.los.x * 61.; float2 q = i.uv.zw * 1.55 + los + float2(0., -wiek * .55); float wir = Klab(q * .8 + 3.7); float n = Klab(q + (wir - .5) * 1.5);
                 // brzeg zjada szum: im starszy kłąb, tym bardziej poszarpany i rzadszy
-                float ksz = 1. - r2, g = saturate((ksz * 1.25 + (n - .52) * lerp(1.7, 2.6, wiek) - lerp(.12, .42, wiek)) * 1.5); g *= g * (3. - 2. * g); float zd = LinearEyeDepth(SampleSceneDepth(i.cs.xy / _ScaledScreenParams.xy), _ZBufferParams); float a = g * i.k.a * _Moc * saturate((zd - i.cs.w) * 1.7) * smoothstep(.5, 1.9, i.cs.w); if (a < .004) discard;
+                float ksz = 1. - r2, g = saturate((ksz * 1.25 + (n - .52) * lerp(1.7, 1.15, smoothstep(0., .45, wiek)) - lerp(.12, .30, wiek)) * lerp(1.5, 1.05, wiek)); g *= g * (3. - 2. * g); float zd = LinearEyeDepth(SampleSceneDepth(i.cs.xy / _ScaledScreenParams.xy), _ZBufferParams); float a = g * i.k.a * _Moc * saturate((zd - i.cs.w) * 1.7) * smoothstep(.5, 1.9, i.cs.w); if (a < .004) discard;
                 // bryła: normalna kuli pomarszczona szumem, słońce od swojej strony, a pod słońce prześwituje
-                float e = .16; float2 gr = float2(Klab(q + float2(e, 0.) + (wir - .5) * 1.5) - n, Klab(q + float2(0., e) + (wir - .5) * 1.5) - n) / e; float3 V = GetWorldSpaceNormalizeViewDir(i.ws); float3 N = normalize(i.pr * (i.uv.x - gr.x * .75) + i.go * (i.uv.y - gr.y * .75) + V * sqrt(max(0., 1. - r2)) * .9);
-                Light s = GetMainLight(); float nl = saturate(dot(N, s.direction) * .62 + .38), prz = pow(saturate(dot(V, -s.direction)), 5.) * (1. - g * .6); float gest = lerp(1., .72, g * saturate(1. - n));
-                float3 c = i.k.rgb * (s.color * i.cien * (nl * .78 + prz * .55) / 1.35 + SampleSH(float3(0, 1, 0)) * lerp(.62, 1., saturate(N.y * .5 + .5))) * gest; return float4(BlendDistanceFog(c, i.cs) * GetPreExposureMultiplier(), saturate(a));
+                float e = .16; float2 gr = 0.; [branch] if (wiek < .55) gr = float2(Klab(q + float2(e, 0.) + (wir - .5) * 1.5) - n, Klab(q + float2(0., e) + (wir - .5) * 1.5) - n) / e * smoothstep(.55, .25, wiek); float3 V = GetWorldSpaceNormalizeViewDir(i.ws); float3 N = normalize(i.pr * (i.uv.x - gr.x * .75) + i.go * (i.uv.y - gr.y * .75) + V * sqrt(max(0., 1. - r2)) * .9);
+                Light s = GetMainLight(); float nl = saturate(dot(N, s.direction) * .62 + .38), prz = pow(saturate(dot(V, -s.direction)), 5.) * (1. - g * .6); float gest = lerp(1., .72, g * saturate(1. - n) * (1. - .6 * wiek)); float jas = max(max(s.color.r, s.color.g), max(s.color.b, 1.)); float3 slo = s.color / jas * min(jas, 2.2);
+                float3 c = i.k.rgb * (slo * i.cien * (nl * .78 + prz * .55) / 1.35 + SampleSH(float3(0, 1, 0)) * lerp(.62, 1., saturate(N.y * .5 + .5))) * gest; return float4(BlendDistanceFog(c, i.cs) * GetPreExposureMultiplier(), saturate(a));
             }
             ENDHLSL
         }

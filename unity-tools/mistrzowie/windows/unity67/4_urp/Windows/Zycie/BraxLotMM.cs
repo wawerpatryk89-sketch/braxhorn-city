@@ -70,6 +70,8 @@ public sealed class BraxLotMM : MonoBehaviour
         if (promien > 0f) for (int i = 0; i < 11; i++) { var p = r[i].position - srodek; p.y = 0f; float m = p.magnitude; if (m > promien) { var n = p / m; var v = r[i].linearVelocity; float g = Vector3.Dot(v, n); if (g > 0f) { r[i].linearVelocity = v - n * g * 1.25f; if (!uderzyl && g > 2f * K) { uderzyl = true; naUderzenie?.Invoke(g); } } r[i].position -= n * (m - promien); } }
         // mięśnie trzymają trochę pozę, potem puszczają
         float ton = Mathf.Lerp(2.2f, .5f, t / .8f); for (int i = 1; i < 11; i++) { var a = r[i].angularVelocity - r[Rodz[i]].angularVelocity; r[i].AddTorque(-a * ton * r[i].mass * .012f * K * K, ForceMode.Force); }
+        // leżące ciało rozluźnia się i prostuje: zostawało zgięte w obręcz, z głową przy stopach (film 28.12.2026, 22:48)
+        if (t > .5f && !uA && r[MIED].linearVelocity.sqrMagnitude < 2.2f * K * K) for (int i = 1; i < 11; i++) { if (i > 2 && i < UDO) continue; var q = r[i].rotation * Quaternion.Inverse(r[Rodz[i]].rotation); q.ToAngleAxis(out float kat, out var os); if (kat > 180f) kat -= 360f; float luz = i == KLATKA ? 7f : i == GLOWA ? 16f : i == 7 || i == 9 ? 24f : 20f, nad = Mathf.Abs(kat) - luz; if (nad <= 0f || float.IsNaN(os.x) || float.IsInfinity(os.x)) continue; var m = os * (-Mathf.Sign(kat) * Mathf.Min(nad, 60f) * Mathf.Deg2Rad * (i == KLATKA ? 46f : 30f)); r[i].AddTorque(m, ForceMode.Acceleration); r[Rodz[i]].AddTorque(-m * (r[i].mass / Mathf.Max(1f, r[Rodz[i]].mass)) * .6f, ForceMode.Acceleration); }
     }
     void LateUpdate()
     {

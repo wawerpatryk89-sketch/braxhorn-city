@@ -4,7 +4,7 @@
 #include "Assets/Windows/URP/MMPodstawa.hlsl"
 TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex); TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap); TEXTURE2D(_ARM); SAMPLER(sampler_ARM);
 CBUFFER_START(UnityPerMaterial)
-    float4 _Color; float _Kafel, _Mech, _Relief;
+    float4 _Color; float _Kafel, _Mech, _Relief, _Mokro;
 CBUFFER_END
 struct SSuma { float3 k, n, o; };
 void SStrona(float2 uv, float2 dx, float2 dy, float w, float3 N, int os, inout SSuma s)
@@ -24,7 +24,7 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
 #endif
     float3 px = ddx(d.ws), py = ddy(d.ws);
     // strona, z której pada kamień, idzie z prawdziwego nachylenia trójkąta: wygładzona normalna kłamała na rzadkiej siatce i tekstura rozciągała się w pasy (28.12.2026, 21:05)
-    float3 Ng = normalize(cross(py, px)); Ng *= dot(Ng, N) < 0. ? -1. : 1.; float3 b = pow(abs(normalize(lerp(N, Ng, .85))), 4.); b /= b.x + b.y + b.z; float odl = distance(d.ws, _WorldSpaceCameraPos), z1 = BraxSzum(d.ws.xz * .045 + d.ws.y * .03), z2 = BraxSzum(d.ws.zx * .19 + d.ws.y * .13 + 5.);
+    float3 Ng = normalize(cross(py, px)); Ng *= dot(Ng, N) < 0. ? -1. : 1.; float3 b = pow(abs(normalize(lerp(N, Ng, lerp(.12, .85, smoothstep(.93, .62, dot(N, Ng)))))), 4.); b /= b.x + b.y + b.z; float odl = distance(d.ws, _WorldSpaceCameraPos), z1 = BraxSzum(d.ws.xz * .045 + d.ws.y * .03), z2 = BraxSzum(d.ws.zx * .19 + d.ws.y * .13 + 5.);
     // warstwy skały lekko pofalowane, żeby kafel nie układał się w proste pasy
     float3 p = d.ws + float3(0., (z1 - .5) * 3.2 + (z2 - .5) * .7, 0.); float q = 1. / _Kafel; SSuma a = SKamien(p * q, px * q, py * q, b, N); float3 k = a.k, n = a.n * _Relief, o = a.o;
     // drugi raz ten sam kamień w innej skali: z daleka duże spękane ściany, z bliska ziarno i rysy pod ręką
@@ -34,6 +34,6 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
     // mech i porosty: na półkach, w szczelinach i tam, gdzie woda spływa; ściana zostaje goła
     float dr = BraxSzum(d.ws.xz * 23. + d.ws.y * 19.) * .5 + BraxSzum(d.ws.zy * 61. + d.ws.x * 37.) * .5, me = smoothstep(.52, .70, nn.y * .46 + z2 * .34 + z1 * .24 + (1. - o.r) * .30 + (dr - .5) * .16 - .06) * _Mech; float3 zi = lerp(float3(.020, .034, .008), float3(.095, .125, .030), dr * .8 + z2 * .2); k = lerp(k, zi, me * .90); nn = normalize(lerp(nn, N, me * .5) + (dr - .5) * .25 * me);
     float por = smoothstep(.66, .80, BraxSzum(d.ws.xy * 1.7 + d.ws.z * 1.3)) * (1. - me) * .22; k = lerp(k, float3(.36, .37, .30), por);
-    s.albedo = k; s.n = nn; s.metal = 0.; s.gladkosc = lerp(clamp((1. - o.g) * .6, .04, .32), .03, me); s.f0 = .04;
+    s.albedo = k; s.n = nn; s.metal = 0.; s.gladkosc = lerp(clamp((1. - o.g) * .6, .04, .32), .03, me); [branch] if (_Mokro > .01) { /* grota: woda sączy się po ścianie smugami, mokry kamień jest ciemniejszy i lekko błyszczy, reszta matowa */ float sm = smoothstep(.42, .74, BraxSzum(float2(d.ws.x * .9 + d.ws.z * .7, d.ws.y * .16 + z1)) * .7 + BraxSzum(d.ws.zx * .5 + d.ws.y * .2) * .4) * _Mokro; s.albedo *= lerp(.82, .48, sm); s.gladkosc = lerp(s.gladkosc, .62, sm); s.n = normalize(lerp(s.n, N, sm * .35)); } s.f0 = .04;
 }
 #endif
