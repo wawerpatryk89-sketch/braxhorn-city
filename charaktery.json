@@ -9,13 +9,13 @@
  ],
  "koszt_nagrania": {
   "narzedzie": "ElevenLabs, model eleven_v4: 1 kredyt za znak, eleven_flash_v2_5: 0,5 kredytu za znak (sprawdzone wyceną w narzędziu 28.12.2026)",
-  "razem_pl": 200227,
-  "razem_en": 215564,
+  "razem_pl": 217516,
+  "razem_en": 233774,
   "grupy": {
    "liga": {
-    "pl": 63298,
-    "en": 67771,
-    "zdan": 1901
+    "pl": 80414,
+    "en": 85826,
+    "zdan": 2355
    },
    "znajomi": {
     "pl": 32452,
@@ -57,6 +57,7 @@
   "Kwestie w klatce i komentarz nie zdradzają płci rywala, więc pasują do każdej pary.",
   "id to pierwsze 8 znaków md5 z polskiego tekstu, tak jak w kwestie.txt. Zmiana tekstu zmienia id i nazwę pliku.",
   "emocja i tempo przy kwestii mówią, jak ją zagrać. Tempo mnoży się przez tempo_postaci; opis gry jest w dziale emocje.",
+  "Po walce najpierw kolejka z działu po_walce, dopiero potem ogólne kwestie wygrana i przegrana. Pole tylko_po: nokaut znaczy, że zdanie pasuje tylko po nokaucie.",
   "policja.kod: ucieka, zostaje, odchodzi_spokojnie, rozmawia, decyduje_gracz."
  ],
  "emocje": {
@@ -174,6 +175,26 @@
    "nazwa": "zdyszany, po przegranej",
    "tempo": 0.88,
    "gra": "Out of breath right after losing, heavy and slow, disappointed but dignified."
+  },
+  "zdyszany_spokoj": {
+   "nazwa": "zdyszany, z szacunkiem",
+   "tempo": 0.95,
+   "gra": "Out of breath right after a fight, standing close to the opponent, quiet, calm and respectful."
+  },
+  "zdyszany_glosno": {
+   "nazwa": "zdyszany, głośno",
+   "tempo": 1.08,
+   "gra": "Out of breath right after losing, loud and frustrated but without hatred, quick bursts between breaths."
+  },
+  "zapowiedz": {
+   "nazwa": "zapowiedź przez mikrofon",
+   "tempo": 0.94,
+   "gra": "Ring announcer on the arena microphone. Big, proud, ceremonial, rising toward the name and holding the name long."
+  },
+  "kom_szacunek": {
+   "nazwa": "komentator, z szacunkiem",
+   "tempo": 0.94,
+   "gra": "Live sports commentator after a defeat, quieter, warm and respectful, no mockery."
   },
   "sluzbowo": {
    "nazwa": "w pracy",
@@ -401,6 +422,136 @@
    "nazwa": "po przegranej",
    "kiedy": "zaraz po porażce",
    "jak_mowic": "zdyszany, ciszej"
+  },
+  "wygrana_z": {
+   "nazwa": "po wygranej: do pokonanego",
+   "kiedy": "zaraz po walce, zwycięzca mówi do tego rywala; ta sama postać po obu stronach = gra w sieci",
+   "jak_mowic": "zdyszany, blisko rywala"
+  },
+  "przegrana_z": {
+   "nazwa": "po przegranej: do zwycięzcy",
+   "kiedy": "zaraz po walce, pokonany mówi do tego, z kim przegrał",
+   "jak_mowic": "zdyszany, ciszej"
+  },
+  "zap": {
+   "nazwa": "sędzia: otwarcie gali",
+   "kiedy": "przed pierwszą walką i przed walką wieczoru",
+   "jak_mowic": "przez mikrofon"
+  },
+  "para": {
+   "nazwa": "sędzia: zapowiedź pary",
+   "kiedy": "gdy oboje stoją w klatce; kolejność imion nie ma znaczenia",
+   "jak_mowic": "przez mikrofon"
+  },
+  "czerwony": {
+   "nazwa": "sędzia: czerwony narożnik",
+   "kiedy": "gest First",
+   "jak_mowic": "przez mikrofon"
+  },
+  "niebieski": {
+   "nazwa": "sędzia: niebieski narożnik",
+   "kiedy": "gest Second",
+   "jak_mowic": "przez mikrofon"
+  },
+  "gotowy": {
+   "nazwa": "sędzia: pytanie o gotowość",
+   "kiedy": "gesty Ready i ReadyBlue",
+   "jak_mowic": "głośno, bez mikrofonu"
+  },
+  "klatka_start": {
+   "nazwa": "sędzia: start",
+   "kiedy": "gest Fight",
+   "jak_mowic": "ostro"
+  },
+  "klatka_runda": {
+   "nazwa": "sędzia: numer rundy",
+   "kiedy": "początek rundy, gdy walka ma więcej niż jedną",
+   "jak_mowic": "przez mikrofon"
+  },
+  "klatka_stop": {
+   "nazwa": "sędzia: komendy",
+   "kiedy": "gesty Break, Corners, Resume",
+   "jak_mowic": "ostro"
+  },
+  "ostrzezenie": {
+   "nazwa": "sędzia: ostrzeżenie po imieniu",
+   "kiedy": "faul tej osoby",
+   "jak_mowic": "ostro"
+  },
+  "liczy": {
+   "nazwa": "sędzia: liczenie po imieniu",
+   "kiedy": "ta osoba leży po nokdaunie",
+   "jak_mowic": "głośno, równo"
+  },
+  "bron": {
+   "nazwa": "sędzia: broń się",
+   "kiedy": "ta osoba nie odpowiada na ciosy",
+   "jak_mowic": "krzyk"
+  },
+  "nokaut": {
+   "nazwa": "sędzia: wygrana przez nokaut",
+   "kiedy": "po gescie End, wynik przez nokaut",
+   "jak_mowic": "przez mikrofon"
+  },
+  "punkty": {
+   "nazwa": "sędzia: wygrana na punkty",
+   "kiedy": "po gescie End, skończył się czas",
+   "jak_mowic": "przez mikrofon"
+  },
+  "walkower": {
+   "nazwa": "sędzia: walkower",
+   "kiedy": "druga strona nie przyszła",
+   "jak_mowic": "przez mikrofon"
+  },
+  "zwyciezca": {
+   "nazwa": "sędzia: ręka w górę",
+   "kiedy": "po każdym innym zakończeniu z działu wynik",
+   "jak_mowic": "przez mikrofon"
+  },
+  "pokonany": {
+   "nazwa": "sędzia: przegrany",
+   "kiedy": "po ogłoszeniu zwycięzcy",
+   "jak_mowic": "z szacunkiem"
+  },
+  "wynik": {
+   "nazwa": "sędzia: jak skończyła się walka",
+   "kiedy": "rzadsze zakończenia, po nich kwestia zwyciezca",
+   "jak_mowic": "przez mikrofon"
+  },
+  "mistrz": {
+   "nazwa": "sędzia: mistrz ligi",
+   "kiedy": "koniec sezonu",
+   "jak_mowic": "przez mikrofon"
+  },
+  "druzyna": {
+   "nazwa": "sędzia: wygrywa drużyna",
+   "kiedy": "gra w sieci, dwie drużyny",
+   "jak_mowic": "przez mikrofon"
+  },
+  "siec": {
+   "nazwa": "sędzia: gra w sieci",
+   "kiedy": "czekanie, wyjście gracza, przerwa, rewanż",
+   "jak_mowic": "głośno"
+  },
+  "wygral": {
+   "nazwa": "komentarz: kto wygrał",
+   "kiedy": "zaraz po sędzim",
+   "jak_mowic": "krzyk"
+  },
+  "przegral": {
+   "nazwa": "komentarz: kto przegrał",
+   "kiedy": "po kwestii wygral",
+   "jak_mowic": "ciszej, z szacunkiem"
+  },
+  "kom_lustro": {
+   "nazwa": "komentarz: dwie takie same postacie",
+   "kiedy": "gra w sieci",
+   "jak_mowic": "z rozbawieniem"
+  },
+  "kom_wyszedl": {
+   "nazwa": "komentarz: gracz wyszedł",
+   "kiedy": "gra w sieci",
+   "jak_mowic": "z niedowierzaniem"
   },
   "do": {
    "nazwa": "do konkretnej osoby",
@@ -1304,6 +1455,7 @@
      "en": "Good fight. Up you get, I'll help.",
      "plik_pl": "brax_d9f955d4.wav",
      "plik_en": "brax_d9f955d4_en.wav",
+     "tylko_po": "nokaut",
      "emocja": "zdyszany_radosc",
      "tempo": 1.04
     },
@@ -1348,6 +1500,7 @@
      "en": "Give me a second. I'll get up.",
      "plik_pl": "brax_a348b8f5.wav",
      "plik_en": "brax_a348b8f5_en.wav",
+     "tylko_po": "nokaut",
      "emocja": "zdyszany_smutek",
      "tempo": 0.88
     },
@@ -2044,6 +2197,246 @@
      "plik_en": "brax_5f83eda7_en.wav",
      "emocja": "spokojnie",
      "tempo": 1.0
+    },
+    {
+     "id": "6dc700dd",
+     "sytuacja": "wygrana_z_nyxa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "W domu i tak ty rządzisz. Daj rękę.",
+     "en": "You still run things at home. Give me your hand.",
+     "plik_pl": "brax_6dc700dd.wav",
+     "plik_en": "brax_6dc700dd_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "f00fbef4",
+     "sytuacja": "wygrana_z_krov",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Dobra walka, Krov. Równa do końca.",
+     "en": "Good fight, Krov. Even to the end.",
+     "plik_pl": "brax_f00fbef4.wav",
+     "plik_en": "brax_f00fbef4_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "9ba1b5d6",
+     "sytuacja": "wygrana_z_vexa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Klatka była mała. Mówiłem.",
+     "en": "The cage was small. I told you.",
+     "plik_pl": "brax_9ba1b5d6.wav",
+     "plik_en": "brax_9ba1b5d6_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "1eb7831a",
+     "sytuacja": "wygrana_z_danny",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Zapisz, że było ciężko. Bo było.",
+     "en": "Write down that it was hard. Because it was.",
+     "plik_pl": "brax_1eb7831a.wav",
+     "plik_en": "brax_1eb7831a_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "ad85e8b8",
+     "sytuacja": "wygrana_z_nina",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Połowy twoich ciosów nie widziałem.",
+     "en": "I never saw half of your punches.",
+     "plik_pl": "brax_ad85e8b8.wav",
+     "plik_en": "brax_ad85e8b8_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "4ac7f009",
+     "sytuacja": "wygrana_z_bokser",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Masz talent. Teraz naucz się ciszy.",
+     "en": "You've got talent. Now learn to be quiet.",
+     "plik_pl": "brax_4ac7f009.wav",
+     "plik_en": "brax_4ac7f009_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "c1bc3803",
+     "sytuacja": "wygrana_z_pitbull",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Już po wszystkim. Usiądź, przyniosę ci wodę.",
+     "en": "It's all over. Sit down, I'll get you some water.",
+     "plik_pl": "brax_c1bc3803.wav",
+     "plik_en": "brax_c1bc3803_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "51d693d7",
+     "sytuacja": "wygrana_z_goryl",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Oprzyj się, wielkoludzie. Sam cię nie uniosę.",
+     "en": "Lean on me, big man. I can't carry you alone.",
+     "plik_pl": "brax_51d693d7.wav",
+     "plik_en": "brax_51d693d7_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "981dfd68",
+     "sytuacja": "wygrana_z_bulldog",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie odpuściłeś ani na moment. Szacunek.",
+     "en": "You never let up, not for a moment. Respect.",
+     "plik_pl": "brax_981dfd68.wav",
+     "plik_en": "brax_981dfd68_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "124febf1",
+     "sytuacja": "przegrana_z_nyxa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie ciesz się tak. Dobra, ciesz się.",
+     "en": "Don't look so happy. Fine, be happy.",
+     "plik_pl": "brax_124febf1.wav",
+     "plik_en": "brax_124febf1_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "0ab17a7a",
+     "sytuacja": "przegrana_z_krov",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Dziś ty, Krov. Do następnego razu.",
+     "en": "Today it's you, Krov. Until next time.",
+     "plik_pl": "brax_0ab17a7a.wav",
+     "plik_en": "brax_0ab17a7a_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "df76f2a9",
+     "sytuacja": "przegrana_z_vexa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie dogoniłem cię. Przyznaję.",
+     "en": "I couldn't catch you. I admit it.",
+     "plik_pl": "brax_df76f2a9.wav",
+     "plik_en": "brax_df76f2a9_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "9188ca9a",
+     "sytuacja": "przegrana_z_danny",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Cierpliwość wygrała. Co robiłem źle?",
+     "en": "Patience won. What was I doing wrong?",
+     "plik_pl": "brax_9188ca9a.wav",
+     "plik_en": "brax_9188ca9a_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "c9c2840a",
+     "sytuacja": "przegrana_z_nina",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie usłyszałem, kiedy podeszłaś.",
+     "en": "I never heard you come in.",
+     "plik_pl": "brax_c9c2840a.wav",
+     "plik_en": "brax_c9c2840a_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "b76c8838",
+     "sytuacja": "przegrana_z_bokser",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Dobra, młody. Dzisiaj możesz gadać.",
+     "en": "All right, kid. Today you can talk.",
+     "plik_pl": "brax_b76c8838.wav",
+     "plik_en": "brax_b76c8838_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "3fb91c75",
+     "sytuacja": "przegrana_z_pitbull",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Szybki jesteś. Zasłużyłeś.",
+     "en": "You're fast. You earned it.",
+     "plik_pl": "brax_3fb91c75.wav",
+     "plik_en": "brax_3fb91c75_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "d06c4935",
+     "sytuacja": "przegrana_z_goryl",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Masz ciężką rękę. Dalej mi dzwoni w uszach.",
+     "en": "You've got a heavy hand. My ears are still ringing.",
+     "plik_pl": "brax_d06c4935.wav",
+     "plik_en": "brax_d06c4935_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "673738ba",
+     "sytuacja": "przegrana_z_bulldog",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Ty się nie cofnąłeś. Ja chyba tak.",
+     "en": "You didn't step back. I think I did.",
+     "plik_pl": "brax_673738ba.wav",
+     "plik_en": "brax_673738ba_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "879e547c",
+     "sytuacja": "wygrana_z_brax",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Znam ten cios. Sam go wymyśliłem.",
+     "en": "I know that punch. I came up with it.",
+     "plik_pl": "brax_879e547c.wav",
+     "plik_en": "brax_879e547c_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "5ab72185",
+     "sytuacja": "przegrana_z_brax",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nikt nie zna mnie tak jak ja.",
+     "en": "Nobody knows me like I do.",
+     "plik_pl": "brax_5ab72185.wav",
+     "plik_en": "brax_5ab72185_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
     }
    ],
    "juz_nagrane": [
@@ -3906,6 +4299,246 @@
      "miejsce": "PULS",
      "emocja": "zywo",
      "tempo": 1.1
+    },
+    {
+     "id": "75c99b97",
+     "sytuacja": "wygrana_z_brax",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Kocham cię. Lód jest w zamrażarce.",
+     "en": "I love you. There's ice in the freezer.",
+     "plik_pl": "nyxa_75c99b97.wav",
+     "plik_en": "nyxa_75c99b97_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "e56d47ca",
+     "sytuacja": "wygrana_z_krov",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie rób takiej miny, lwie. Walczyłeś pięknie.",
+     "en": "Don't make that face, lion. You fought beautifully.",
+     "plik_pl": "nyxa_e56d47ca.wav",
+     "plik_en": "nyxa_e56d47ca_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "e2bfd8e3",
+     "sytuacja": "wygrana_z_vexa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Ty płacisz za wieczór. I bez marudzenia.",
+     "en": "You're paying for tonight. And no whining.",
+     "plik_pl": "nyxa_e2bfd8e3.wav",
+     "plik_en": "nyxa_e2bfd8e3_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "f3858618",
+     "sytuacja": "wygrana_z_danny",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Byłeś równy przez całą walkę. Ja byłam o włos lepsza.",
+     "en": "You were steady the whole fight. I was a hair better.",
+     "plik_pl": "nyxa_f3858618.wav",
+     "plik_en": "nyxa_f3858618_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "4afe8d30",
+     "sytuacja": "wygrana_z_nina",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Sama mnie tego nauczyłaś. Dziękuję, Nina.",
+     "en": "You taught me that yourself. Thank you, Nina.",
+     "plik_pl": "nyxa_4afe8d30.wav",
+     "plik_en": "nyxa_4afe8d30_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "b7669ab6",
+     "sytuacja": "wygrana_z_bokser",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Zadzwoń do mamy i powiedz, że nic ci nie jest.",
+     "en": "Call your mom and tell her you're fine.",
+     "plik_pl": "nyxa_b7669ab6.wav",
+     "plik_en": "nyxa_b7669ab6_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "4187d96f",
+     "sytuacja": "wygrana_z_pitbull",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "No już, cichutko. Zaraz ci przejdzie.",
+     "en": "There, there. It'll pass in a minute.",
+     "plik_pl": "nyxa_4187d96f.wav",
+     "plik_en": "nyxa_4187d96f_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "ef4358e5",
+     "sytuacja": "wygrana_z_goryl",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Głowa do góry, Goryl. Kolację stawiam ja.",
+     "en": "Chin up, Goryl. Dinner's on me.",
+     "plik_pl": "nyxa_ef4358e5.wav",
+     "plik_en": "nyxa_ef4358e5_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "715c832b",
+     "sytuacja": "wygrana_z_bulldog",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Mówiłam, że wejdziesz mi na kolano.",
+     "en": "I told you you'd walk right into my knee.",
+     "plik_pl": "nyxa_715c832b.wav",
+     "plik_en": "nyxa_715c832b_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "3dc9c5f1",
+     "sytuacja": "przegrana_z_brax",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Cieszę się. A w domu i tak pogadamy.",
+     "en": "I'm glad. We'll still talk about it at home.",
+     "plik_pl": "nyxa_3dc9c5f1.wav",
+     "plik_en": "nyxa_3dc9c5f1_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "258b024a",
+     "sytuacja": "przegrana_z_krov",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Dobrze to zrobiłeś. Drugi raz się nie nabiorę.",
+     "en": "Well done. I won't fall for it twice.",
+     "plik_pl": "nyxa_258b024a.wav",
+     "plik_en": "nyxa_258b024a_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "a0a092da",
+     "sytuacja": "przegrana_z_vexa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Dobra, płacę. Ale muzykę wybieram ja.",
+     "en": "Fine, I'm paying. But I pick the music.",
+     "plik_pl": "nyxa_a0a092da.wav",
+     "plik_en": "nyxa_a0a092da_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "06a904a6",
+     "sytuacja": "przegrana_z_danny",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Cierpliwy jesteś. To było nieznośne.",
+     "en": "You're patient. It was unbearable.",
+     "plik_pl": "nyxa_06a904a6.wav",
+     "plik_en": "nyxa_06a904a6_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "3860513d",
+     "sytuacja": "przegrana_z_nina",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Znowu mnie czegoś nauczyłaś. Boli ta nauka.",
+     "en": "You taught me something again. That lesson hurts.",
+     "plik_pl": "nyxa_3860513d.wav",
+     "plik_en": "nyxa_3860513d_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "574f8571",
+     "sytuacja": "przegrana_z_bokser",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nic nie mów. Jeszcze pięć minut nic nie mów.",
+     "en": "Don't say anything. Five more minutes of nothing.",
+     "plik_pl": "nyxa_574f8571.wav",
+     "plik_en": "nyxa_574f8571_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "f5d1e85a",
+     "sytuacja": "przegrana_z_pitbull",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Miałeś się zmęczyć. A ja na to czekałam.",
+     "en": "You were supposed to get tired. I was counting on it.",
+     "plik_pl": "nyxa_f5d1e85a.wav",
+     "plik_en": "nyxa_f5d1e85a_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "c92192b5",
+     "sytuacja": "przegrana_z_goryl",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Przeproś mnie jeszcze raz, a naprawdę się obrażę.",
+     "en": "Apologize one more time and I really will be offended.",
+     "plik_pl": "nyxa_c92192b5.wav",
+     "plik_en": "nyxa_c92192b5_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "93795e0f",
+     "sytuacja": "przegrana_z_bulldog",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Uparty jesteś bardziej niż Brax. Wygrałeś.",
+     "en": "You're more stubborn than Brax. You win.",
+     "plik_pl": "nyxa_93795e0f.wav",
+     "plik_en": "nyxa_93795e0f_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "69e6f94f",
+     "sytuacja": "wygrana_z_nyxa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Jest miejsce tylko dla jednej królowej.",
+     "en": "There is only room for one queen.",
+     "plik_pl": "nyxa_69e6f94f.wav",
+     "plik_en": "nyxa_69e6f94f_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "86f7cf8e",
+     "sytuacja": "przegrana_z_nyxa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Dobrze wyglądam, nawet kiedy przegrywam.",
+     "en": "I look good even when I lose.",
+     "plik_pl": "nyxa_86f7cf8e.wav",
+     "plik_en": "nyxa_86f7cf8e_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
     }
    ],
    "juz_nagrane": [
@@ -5616,6 +6249,246 @@
      "miejsce": "PARK",
      "emocja": "spokojnie",
      "tempo": 1.0
+    },
+    {
+     "id": "836d415a",
+     "sytuacja": "wygrana_z_brax",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Ciebie zapamiętam.",
+     "en": "You, I'll remember.",
+     "plik_pl": "krov_836d415a.wav",
+     "plik_en": "krov_836d415a_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "82419ca3",
+     "sytuacja": "wygrana_z_nyxa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Byłaś najgroźniejsza.",
+     "en": "You were the most dangerous.",
+     "plik_pl": "krov_82419ca3.wav",
+     "plik_en": "krov_82419ca3_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "c9edd06b",
+     "sytuacja": "wygrana_z_vexa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Zmęczyłaś się.",
+     "en": "You got tired.",
+     "plik_pl": "krov_c9edd06b.wav",
+     "plik_en": "krov_c9edd06b_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "972c86f9",
+     "sytuacja": "wygrana_z_danny",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "To też zapisz.",
+     "en": "Write that down too.",
+     "plik_pl": "krov_972c86f9.wav",
+     "plik_en": "krov_972c86f9_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "bd8caff0",
+     "sytuacja": "wygrana_z_nina",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Dobra cisza.",
+     "en": "Good silence.",
+     "plik_pl": "krov_bd8caff0.wav",
+     "plik_en": "krov_bd8caff0_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "41748a53",
+     "sytuacja": "wygrana_z_bokser",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Teraz jesteś cicho.",
+     "en": "Now you're quiet.",
+     "plik_pl": "krov_41748a53.wav",
+     "plik_en": "krov_41748a53_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "2947db7c",
+     "sytuacja": "wygrana_z_pitbull",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Już nie szczekasz.",
+     "en": "Not barking now.",
+     "plik_pl": "krov_2947db7c.wav",
+     "plik_en": "krov_2947db7c_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "e2830759",
+     "sytuacja": "wygrana_z_goryl",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Ciężki jesteś. Szanuję.",
+     "en": "You're heavy. I respect that.",
+     "plik_pl": "krov_e2830759.wav",
+     "plik_en": "krov_e2830759_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "60c283ab",
+     "sytuacja": "wygrana_z_bulldog",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Cofnąłeś się. Raz.",
+     "en": "You stepped back. Once.",
+     "plik_pl": "krov_60c283ab.wav",
+     "plik_en": "krov_60c283ab_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "80768850",
+     "sytuacja": "przegrana_z_brax",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Dobrze, byku. Jeszcze się spotkamy.",
+     "en": "Good, bull. We'll meet again.",
+     "plik_pl": "krov_80768850.wav",
+     "plik_en": "krov_80768850_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "69a7e069",
+     "sytuacja": "przegrana_z_nyxa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie odpuściłaś. Dobrze.",
+     "en": "You didn't let up. Good.",
+     "plik_pl": "krov_69a7e069.wav",
+     "plik_en": "krov_69a7e069_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "d4be307a",
+     "sytuacja": "przegrana_z_vexa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Za szybka. Dzisiaj.",
+     "en": "Too fast. Today.",
+     "plik_pl": "krov_d4be307a.wav",
+     "plik_en": "krov_d4be307a_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "60abd674",
+     "sytuacja": "przegrana_z_danny",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Zeszyt jednak pomógł.",
+     "en": "The notebook helped after all.",
+     "plik_pl": "krov_60abd674.wav",
+     "plik_en": "krov_60abd674_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "ce781853",
+     "sytuacja": "przegrana_z_nina",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie widziałem cię.",
+     "en": "I didn't see you.",
+     "plik_pl": "krov_ce781853.wav",
+     "plik_en": "krov_ce781853_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "207631b0",
+     "sytuacja": "przegrana_z_bokser",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Bez zdjęć. Idź.",
+     "en": "No photos. Go.",
+     "plik_pl": "krov_207631b0.wav",
+     "plik_en": "krov_207631b0_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "05376551",
+     "sytuacja": "przegrana_z_pitbull",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Ugryzłeś. Przyznaję.",
+     "en": "You bit. I admit it.",
+     "plik_pl": "krov_05376551.wav",
+     "plik_en": "krov_05376551_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "9d2a664c",
+     "sytuacja": "przegrana_z_goryl",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Twoja ręka cięższa.",
+     "en": "Your hand's heavier.",
+     "plik_pl": "krov_9d2a664c.wav",
+     "plik_en": "krov_9d2a664c_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "cbf898f3",
+     "sytuacja": "przegrana_z_bulldog",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Przejścia nie było.",
+     "en": "There was no way through.",
+     "plik_pl": "krov_cbf898f3.wav",
+     "plik_en": "krov_cbf898f3_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "ee0db8fa",
+     "sytuacja": "wygrana_z_krov",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Jeden lew.",
+     "en": "One lion.",
+     "plik_pl": "krov_ee0db8fa.wav",
+     "plik_en": "krov_ee0db8fa_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "53976d3d",
+     "sytuacja": "przegrana_z_krov",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie lubię luster.",
+     "en": "I don't like mirrors.",
+     "plik_pl": "krov_53976d3d.wav",
+     "plik_en": "krov_53976d3d_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
     }
    ],
    "juz_nagrane": [
@@ -7373,6 +8246,246 @@
      "miejsce": "TOR",
      "emocja": "spokojnie",
      "tempo": 1.0
+    },
+    {
+     "id": "5f529eb0",
+     "sytuacja": "wygrana_z_brax",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Za wolno, byku! Ale ładnie próbowałeś!",
+     "en": "Too slow, bull! Nice try, though!",
+     "plik_pl": "vexa_5f529eb0.wav",
+     "plik_en": "vexa_5f529eb0_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "05342b52",
+     "sytuacja": "wygrana_z_nyxa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Płacisz! Za wszystko płacisz! Kocham cię!",
+     "en": "You're paying! For everything! Love you!",
+     "plik_pl": "vexa_05342b52.wav",
+     "plik_en": "vexa_05342b52_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "5d3fff7b",
+     "sytuacja": "wygrana_z_krov",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Obudziłam cię w końcu?",
+     "en": "Did I finally wake you up?",
+     "plik_pl": "vexa_5d3fff7b.wav",
+     "plik_en": "vexa_5d3fff7b_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "31a9c5d4",
+     "sytuacja": "wygrana_z_danny",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Zapisałeś? Bo mogę powtórzyć wolniej!",
+     "en": "Got it written down? I can repeat it slower!",
+     "plik_pl": "vexa_31a9c5d4.wav",
+     "plik_en": "vexa_31a9c5d4_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "6a677708",
+     "sytuacja": "wygrana_z_nina",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Prawie mnie miałaś! Nikt mnie tak nie łapie!",
+     "en": "You almost had me! Nobody catches me like that!",
+     "plik_pl": "vexa_6a677708.wav",
+     "plik_en": "vexa_6a677708_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "ca1cbbe8",
+     "sytuacja": "wygrana_z_bokser",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "I jak tam twoja pierwsza runda, gwiazdo?",
+     "en": "So how was that first round of yours, superstar?",
+     "plik_pl": "vexa_ca1cbbe8.wav",
+     "plik_en": "vexa_ca1cbbe8_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "d49e6500",
+     "sytuacja": "wygrana_z_pitbull",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Mówiłam, że to dobre na kondycję!",
+     "en": "I told you it was good for your cardio!",
+     "plik_pl": "vexa_d49e6500.wav",
+     "plik_en": "vexa_d49e6500_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "b4d3877f",
+     "sytuacja": "wygrana_z_goryl",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nic ci nie jest? Stawiam pizzę! Dwie stawiam!",
+     "en": "You okay? Pizza's on me! Make it two!",
+     "plik_pl": "vexa_b4d3877f.wav",
+     "plik_en": "vexa_b4d3877f_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "b4228b89",
+     "sytuacja": "wygrana_z_bulldog",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Bokami, Bulldog! Tu się chodzi bokami!",
+     "en": "Sideways, Bulldog! In here you go sideways!",
+     "plik_pl": "vexa_b4228b89.wav",
+     "plik_en": "vexa_b4228b89_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "012fc179",
+     "sytuacja": "przegrana_z_brax",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Jak ty mnie dogoniłeś?! No jak?!",
+     "en": "How did you catch me?! How?!",
+     "plik_pl": "vexa_012fc179.wav",
+     "plik_en": "vexa_012fc179_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "63be99d9",
+     "sytuacja": "przegrana_z_nyxa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Dobra, płacę! Ale tańczymy do rana!",
+     "en": "Fine, I'm paying! But we dance till morning!",
+     "plik_pl": "vexa_63be99d9.wav",
+     "plik_en": "vexa_63be99d9_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "1050b0ab",
+     "sytuacja": "przegrana_z_krov",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Przespałeś pół walki i wygrałeś. Nie znoszę cię.",
+     "en": "You slept through half the fight and won. I can't stand you.",
+     "plik_pl": "vexa_1050b0ab.wav",
+     "plik_en": "vexa_1050b0ab_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "975e2f50",
+     "sytuacja": "przegrana_z_danny",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Byłeś wszędzie tam, gdzie chciałam być.",
+     "en": "You were everywhere I wanted to be.",
+     "plik_pl": "vexa_975e2f50.wav",
+     "plik_en": "vexa_975e2f50_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "e3926cf7",
+     "sytuacja": "przegrana_z_nina",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Stanęłam na sekundę. Na jedną sekundę!",
+     "en": "I stopped for a second. One second!",
+     "plik_pl": "vexa_e3926cf7.wav",
+     "plik_en": "vexa_e3926cf7_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "20c633e7",
+     "sytuacja": "przegrana_z_bokser",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Ani słowa, bo cię pogonię aż na parking!",
+     "en": "Not a word, or I'll chase you all the way to the parking lot!",
+     "plik_pl": "vexa_20c633e7.wav",
+     "plik_en": "vexa_20c633e7_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "f4c33792",
+     "sytuacja": "przegrana_z_pitbull",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Dogoniłeś mnie?! Ty?!",
+     "en": "You caught me?! You?!",
+     "plik_pl": "vexa_f4c33792.wav",
+     "plik_en": "vexa_f4c33792_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "fca60d1c",
+     "sytuacja": "przegrana_z_goryl",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Ja biegałam, a ty po prostu stałeś.",
+     "en": "I did all the running and you just stood there.",
+     "plik_pl": "vexa_fca60d1c.wav",
+     "plik_en": "vexa_fca60d1c_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "0773310f",
+     "sytuacja": "przegrana_z_bulldog",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Cały środek twój. Weź go sobie.",
+     "en": "The whole middle is yours. Keep it.",
+     "plik_pl": "vexa_0773310f.wav",
+     "plik_en": "vexa_0773310f_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "1d116ae7",
+     "sytuacja": "wygrana_z_vexa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Wiedziałam, że jestem szybsza ode mnie!",
+     "en": "I knew I was faster than me!",
+     "plik_pl": "vexa_1d116ae7.wav",
+     "plik_en": "vexa_1d116ae7_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "50e40f83",
+     "sytuacja": "przegrana_z_vexa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Prześcignęłam samą siebie! To się liczy?",
+     "en": "I outran myself! Does that count?",
+     "plik_pl": "vexa_50e40f83.wav",
+     "plik_en": "vexa_50e40f83_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
     }
    ],
    "juz_nagrane": [
@@ -8951,6 +10064,246 @@
      "miejsce": "PROMENADA_S",
      "emocja": "spokojnie",
      "tempo": 1.0
+    },
+    {
+     "id": "02bc98e1",
+     "sytuacja": "wygrana_z_brax",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Po ciosie stoisz za nisko. Pokażę ci na sali.",
+     "en": "You stand too low after a punch. I'll show you at the gym.",
+     "plik_pl": "danny_02bc98e1.wav",
+     "plik_en": "danny_02bc98e1_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "15cc87aa",
+     "sytuacja": "wygrana_z_nyxa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Walczyłaś świetnie. Nie odpuściłem ani na chwilę.",
+     "en": "You fought great. I didn't ease up for a second.",
+     "plik_pl": "danny_15cc87aa.wav",
+     "plik_en": "danny_15cc87aa_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "f2f4a2af",
+     "sytuacja": "wygrana_z_krov",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Dziękuję za walkę, Krov. Nie musisz odpowiadać.",
+     "en": "Thank you for the fight, Krov. You don't have to answer.",
+     "plik_pl": "danny_f2f4a2af.wav",
+     "plik_en": "danny_f2f4a2af_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "db92c680",
+     "sytuacja": "wygrana_z_vexa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "W końcu wbiegłaś tam, gdzie stałem.",
+     "en": "In the end you ran right to where I was standing.",
+     "plik_pl": "danny_db92c680.wav",
+     "plik_en": "danny_db92c680_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "de3e191c",
+     "sytuacja": "wygrana_z_nina",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Znałaś wszystkie moje kombinacje. Wymyśliłem nową.",
+     "en": "You knew all my combinations. So I made up a new one.",
+     "plik_pl": "danny_de3e191c.wav",
+     "plik_en": "danny_de3e191c_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "ecca2077",
+     "sytuacja": "wygrana_z_bokser",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Garda była dobra. Jestem z ciebie dumny.",
+     "en": "Your guard was good. I'm proud of you.",
+     "plik_pl": "danny_ecca2077.wav",
+     "plik_en": "danny_ecca2077_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "de538160",
+     "sytuacja": "wygrana_z_pitbull",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Usiądź. Wdech nosem, wydech ustami. Dobrze.",
+     "en": "Sit down. In through the nose, out through the mouth. Good.",
+     "plik_pl": "danny_de538160.wav",
+     "plik_en": "danny_de538160_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "7efb4ff2",
+     "sytuacja": "wygrana_z_goryl",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Bark cię zdradził. Popracujemy nad tym razem.",
+     "en": "Your shoulder gave you away. We'll work on it together.",
+     "plik_pl": "danny_7efb4ff2.wav",
+     "plik_en": "danny_7efb4ff2_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "9d1357ba",
+     "sytuacja": "wygrana_z_bulldog",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Szedłeś do przodu do samego końca. Brawo.",
+     "en": "You kept coming to the very end. Well done.",
+     "plik_pl": "danny_9d1357ba.wav",
+     "plik_en": "danny_9d1357ba_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "02bded1f",
+     "sytuacja": "przegrana_z_brax",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Siła wygrała z cierpliwością. Zapisuję.",
+     "en": "Strength beat patience. I'm writing that down.",
+     "plik_pl": "danny_02bded1f.wav",
+     "plik_en": "danny_02bded1f_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "1a08289f",
+     "sytuacja": "przegrana_z_nyxa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Zasłużenie, Nyxa. Byłaś dokładniejsza.",
+     "en": "Well earned, Nyxa. You were sharper.",
+     "plik_pl": "danny_1a08289f.wav",
+     "plik_en": "danny_1a08289f_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "8bd79004",
+     "sytuacja": "przegrana_z_krov",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Uczciwa walka. Dziękuję. Naprawdę.",
+     "en": "A fair fight. Thank you. Really.",
+     "plik_pl": "danny_8bd79004.wav",
+     "plik_en": "danny_8bd79004_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "ed8690e0",
+     "sytuacja": "przegrana_z_vexa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Na miejscu byłem. Tylko ciebie tam nie było.",
+     "en": "I was in the right place. You just weren't there.",
+     "plik_pl": "danny_ed8690e0.wav",
+     "plik_en": "danny_ed8690e0_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "e3a59096",
+     "sytuacja": "przegrana_z_nina",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Znasz mój zeszyt lepiej niż ja.",
+     "en": "You know my notebook better than I do.",
+     "plik_pl": "danny_e3a59096.wav",
+     "plik_en": "danny_e3a59096_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "55379585",
+     "sytuacja": "przegrana_z_bokser",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Byłeś lepszy. Jutro o ósmej i tak trening.",
+     "en": "You were better. Training's still at eight tomorrow.",
+     "plik_pl": "danny_55379585.wav",
+     "plik_en": "danny_55379585_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "49ef2f75",
+     "sytuacja": "przegrana_z_pitbull",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Oddychałeś przez całą walkę. Gratuluję.",
+     "en": "You kept breathing the whole fight. Congratulations.",
+     "plik_pl": "danny_49ef2f75.wav",
+     "plik_en": "danny_49ef2f75_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "dc9d5bc2",
+     "sytuacja": "przegrana_z_goryl",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Widziałem ten bark. Zobaczyłem go za późno.",
+     "en": "I saw that shoulder. I saw it too late.",
+     "plik_pl": "danny_dc9d5bc2.wav",
+     "plik_en": "danny_dc9d5bc2_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "bb2a39c1",
+     "sytuacja": "przegrana_z_bulldog",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Odchodziłem, odchodziłem i skończyło mi się miejsce.",
+     "en": "I kept moving away and then I ran out of room.",
+     "plik_pl": "danny_bb2a39c1.wav",
+     "plik_en": "danny_bb2a39c1_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "0c1841fe",
+     "sytuacja": "wygrana_z_danny",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Znałem każdy twój ruch. Są w moim zeszycie.",
+     "en": "I knew your every move. They're in my notebook.",
+     "plik_pl": "danny_0c1841fe.wav",
+     "plik_en": "danny_0c1841fe_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "ec374abc",
+     "sytuacja": "przegrana_z_danny",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Oddaj mi zeszyt. Widzę, że go czytałeś.",
+     "en": "Give me back my notebook. I can tell you've read it.",
+     "plik_pl": "danny_ec374abc.wav",
+     "plik_en": "danny_ec374abc_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
     }
    ],
    "juz_nagrane": [
@@ -10615,6 +11968,246 @@
      "miejsce": "PROMENADA_S",
      "emocja": "spokojnie",
      "tempo": 1.0
+    },
+    {
+     "id": "58982552",
+     "sytuacja": "wygrana_z_brax",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Oddychałeś za głośno. Dobra walka.",
+     "en": "You were breathing too loud. Good fight.",
+     "plik_pl": "nina_58982552.wav",
+     "plik_en": "nina_58982552_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "9507b212",
+     "sytuacja": "wygrana_z_nyxa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Biodra, Nyxa. Zawsze biodra.",
+     "en": "Hips, Nyxa. Always the hips.",
+     "plik_pl": "nina_9507b212.wav",
+     "plik_en": "nina_9507b212_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "881b8676",
+     "sytuacja": "wygrana_z_krov",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Dziękuję za ciszę.",
+     "en": "Thank you for the quiet.",
+     "plik_pl": "nina_881b8676.wav",
+     "plik_en": "nina_881b8676_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "be2726c1",
+     "sytuacja": "wygrana_z_vexa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Stanęłaś.",
+     "en": "You stopped.",
+     "plik_pl": "nina_be2726c1.wav",
+     "plik_en": "nina_be2726c1_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "b946adad",
+     "sytuacja": "wygrana_z_danny",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Strona dwunasta, trzecia linijka.",
+     "en": "Page twelve, line three.",
+     "plik_pl": "nina_b946adad.wav",
+     "plik_en": "nina_b946adad_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "261b3c97",
+     "sytuacja": "wygrana_z_bokser",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Widzisz? Już się nie boisz.",
+     "en": "See? You're not scared anymore.",
+     "plik_pl": "nina_261b3c97.wav",
+     "plik_en": "nina_261b3c97_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "368f2162",
+     "sytuacja": "wygrana_z_pitbull",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Możesz krzyczeć. Nie przeszkadza mi.",
+     "en": "You can shout. I don't mind.",
+     "plik_pl": "nina_368f2162.wav",
+     "plik_en": "nina_368f2162_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "1b08147a",
+     "sytuacja": "wygrana_z_goryl",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Oprzyj się. Powoli.",
+     "en": "Lean on me. Slowly.",
+     "plik_pl": "nina_1b08147a.wav",
+     "plik_en": "nina_1b08147a_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "5897269d",
+     "sytuacja": "wygrana_z_bulldog",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Obeszłam.",
+     "en": "I went around.",
+     "plik_pl": "nina_5897269d.wav",
+     "plik_en": "nina_5897269d_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "87db5518",
+     "sytuacja": "przegrana_z_brax",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Byłeś cichy. Nauczyłeś się.",
+     "en": "You were quiet. You learned.",
+     "plik_pl": "nina_87db5518.wav",
+     "plik_en": "nina_87db5518_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "0aef45c5",
+     "sytuacja": "przegrana_z_nyxa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Patrzyłaś mi w oczy, nie na biodra. Dobrze.",
+     "en": "You watched my eyes, not my hips. Good.",
+     "plik_pl": "nina_0aef45c5.wav",
+     "plik_en": "nina_0aef45c5_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "5dada877",
+     "sytuacja": "przegrana_z_krov",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie usłyszałam twojego kroku.",
+     "en": "I didn't hear your step.",
+     "plik_pl": "nina_5dada877.wav",
+     "plik_en": "nina_5dada877_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "fb620b30",
+     "sytuacja": "przegrana_z_vexa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie stanęłaś ani razu.",
+     "en": "You never stopped once.",
+     "plik_pl": "nina_fb620b30.wav",
+     "plik_en": "nina_fb620b30_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "c471ae54",
+     "sytuacja": "przegrana_z_danny",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Zmieniłeś kolejność. Ładnie.",
+     "en": "You changed the order. Nice.",
+     "plik_pl": "nina_c471ae54.wav",
+     "plik_en": "nina_c471ae54_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "b0d21368",
+     "sytuacja": "przegrana_z_bokser",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Mniej mówiłeś. Dlatego wygrałeś.",
+     "en": "You talked less. That's why you won.",
+     "plik_pl": "nina_b0d21368.wav",
+     "plik_en": "nina_b0d21368_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "10c14d11",
+     "sytuacja": "przegrana_z_pitbull",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Poczekałeś. Pierwszy raz.",
+     "en": "You waited. For the first time.",
+     "plik_pl": "nina_10c14d11.wav",
+     "plik_en": "nina_10c14d11_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "981f3f9e",
+     "sytuacja": "przegrana_z_goryl",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Drzewo oddało.",
+     "en": "The tree hit back.",
+     "plik_pl": "nina_981f3f9e.wav",
+     "plik_en": "nina_981f3f9e_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "8596a1b8",
+     "sytuacja": "przegrana_z_bulldog",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie dało się obejść.",
+     "en": "There was no way around.",
+     "plik_pl": "nina_8596a1b8.wav",
+     "plik_en": "nina_8596a1b8_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "f5f384cf",
+     "sytuacja": "wygrana_z_nina",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Lustro było wolniejsze.",
+     "en": "The mirror was slower.",
+     "plik_pl": "nina_f5f384cf.wav",
+     "plik_en": "nina_f5f384cf_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "00e15a82",
+     "sytuacja": "przegrana_z_nina",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Lustro było szybsze.",
+     "en": "The mirror was faster.",
+     "plik_pl": "nina_00e15a82.wav",
+     "plik_en": "nina_00e15a82_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
     }
    ],
    "juz_nagrane": [
@@ -12326,6 +13919,246 @@
      "miejsce": "PRZED_PULS",
      "emocja": "spokojnie",
      "tempo": 1.0
+    },
+    {
+     "id": "b73daa13",
+     "sytuacja": "wygrana_z_brax",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Podpiszę ci plakat! Znaczy, ty podpisz mnie! Proszę!",
+     "en": "I'll sign your poster! I mean, you sign mine! Please!",
+     "plik_pl": "bokser_b73daa13.wav",
+     "plik_en": "bokser_b73daa13_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "000bf553",
+     "sytuacja": "wygrana_z_nyxa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie mów Braxowi! Albo powiedz! Nie, nie mów!",
+     "en": "Don't tell Brax! Or do! No, don't!",
+     "plik_pl": "bokser_000bf553.wav",
+     "plik_en": "bokser_000bf553_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "9a1e1a79",
+     "sytuacja": "wygrana_z_krov",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Zdjęcie, lwie? Jedno! Możesz się nie uśmiechać.",
+     "en": "A photo, lion? Just one! You don't have to smile.",
+     "plik_pl": "bokser_9a1e1a79.wav",
+     "plik_en": "bokser_9a1e1a79_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "54436a2e",
+     "sytuacja": "wygrana_z_vexa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Zatrzymałem cię twarzą! Dosłownie, trochę boli.",
+     "en": "I stopped you with my face! Literally, it hurts a bit.",
+     "plik_pl": "bokser_54436a2e.wav",
+     "plik_en": "bokser_54436a2e_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "9e817cd5",
+     "sytuacja": "wygrana_z_danny",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Trenerze, to wszystko twoje! Garda, nogi, wszystko!",
+     "en": "Coach, it's all yours! The guard, the feet, everything!",
+     "plik_pl": "bokser_9e817cd5.wav",
+     "plik_en": "bokser_9e817cd5_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "4e1a5792",
+     "sytuacja": "wygrana_z_nina",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Powiedz, że byłem dobry! Kiwnij chociaż!",
+     "en": "Say I was good! At least nod!",
+     "plik_pl": "bokser_4e1a5792.wav",
+     "plik_en": "bokser_4e1a5792_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "6b7506e0",
+     "sytuacja": "wygrana_z_pitbull",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Dobry piesek! Żartuję! Tylko nie gryź!",
+     "en": "Good boy! Kidding! Just don't bite!",
+     "plik_pl": "bokser_6b7506e0.wav",
+     "plik_en": "bokser_6b7506e0_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "ce2888af",
+     "sytuacja": "wygrana_z_goryl",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Ja i taki wielki! Fani, widzieliście to?!",
+     "en": "Me against a guy that big! Fans, did you see that?!",
+     "plik_pl": "bokser_ce2888af.wav",
+     "plik_en": "bokser_ce2888af_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "027e00f5",
+     "sytuacja": "wygrana_z_bulldog",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Przesunąłem cię! Kawałek, ale przesunąłem!",
+     "en": "I moved you! Only a bit, but I moved you!",
+     "plik_pl": "bokser_027e00f5.wav",
+     "plik_en": "bokser_027e00f5_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "c9085b30",
+     "sytuacja": "przegrana_z_brax",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Plakat dalej wisi, jasne? Nic się nie zmienia.",
+     "en": "The poster stays up, okay? Nothing changes.",
+     "plik_pl": "bokser_c9085b30.wav",
+     "plik_en": "bokser_c9085b30_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "7ee73a19",
+     "sytuacja": "przegrana_z_nyxa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Mama dzwoni. Powiem jej, że byłaś miła.",
+     "en": "My mom's calling. I'll tell her you were nice.",
+     "plik_pl": "bokser_7ee73a19.wav",
+     "plik_en": "bokser_7ee73a19_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "6c095b20",
+     "sytuacja": "przegrana_z_krov",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Mogłeś chociaż udawać, że było ciężko.",
+     "en": "You could at least pretend it was hard.",
+     "plik_pl": "bokser_6c095b20.wav",
+     "plik_en": "bokser_6c095b20_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "0524a37c",
+     "sytuacja": "przegrana_z_vexa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Rewanż na plaży! W siatkę też przegram, wiem.",
+     "en": "Rematch on the beach! I'll lose at volleyball too, I know.",
+     "plik_pl": "bokser_0524a37c.wav",
+     "plik_en": "bokser_0524a37c_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "b8217561",
+     "sytuacja": "przegrana_z_danny",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Garda mi opadła. Wiem. Nie mów tego głośno.",
+     "en": "My guard dropped. I know. Don't say it out loud.",
+     "plik_pl": "bokser_b8217561.wav",
+     "plik_en": "bokser_b8217561_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "fa7af72c",
+     "sytuacja": "przegrana_z_nina",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nic nie powiedziałaś i to było najgorsze!",
+     "en": "You didn't say a thing, and that was the worst part!",
+     "plik_pl": "bokser_fa7af72c.wav",
+     "plik_en": "bokser_fa7af72c_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "b398f857",
+     "sytuacja": "przegrana_z_pitbull",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie mówię już „do nogi”. Słowo.",
+     "en": "I'm done saying “heel”. I promise.",
+     "plik_pl": "bokser_b398f857.wav",
+     "plik_en": "bokser_b398f857_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "edf6ed8c",
+     "sytuacja": "przegrana_z_goryl",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Bolało. Miałem powiedzieć, to mówię.",
+     "en": "It hurt. You said to tell you, so I'm telling you.",
+     "plik_pl": "bokser_edf6ed8c.wav",
+     "plik_en": "bokser_edf6ed8c_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "1fae81f6",
+     "sytuacja": "przegrana_z_bulldog",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Zasłoniłeś mi światło. Całe.",
+     "en": "You blocked my light. All of it.",
+     "plik_pl": "bokser_1fae81f6.wav",
+     "plik_en": "bokser_1fae81f6_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "a17c30b3",
+     "sytuacja": "wygrana_z_bokser",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Zostaje ten przystojniejszy! Czyli ja!",
+     "en": "The handsome one stays! That means me!",
+     "plik_pl": "bokser_a17c30b3.wav",
+     "plik_en": "bokser_a17c30b3_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "625e1bff",
+     "sytuacja": "przegrana_z_bokser",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Przegrałem z najprzystojniejszym! Da się przeżyć!",
+     "en": "I lost to the most handsome one! I can live with that!",
+     "plik_pl": "bokser_625e1bff.wav",
+     "plik_en": "bokser_625e1bff_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
     }
    ],
    "juz_nagrane": [
@@ -13954,6 +15787,246 @@
      "miejsce": "PLAZA",
      "emocja": "zywo",
      "tempo": 1.1
+    },
+    {
+     "id": "eb30863e",
+     "sytuacja": "wygrana_z_brax",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "I gdzie ten twój spokój?! Nic ci nie jest? No mów!",
+     "en": "So where's that calm of yours?! You okay? Talk to me!",
+     "plik_pl": "pitbull_eb30863e.wav",
+     "plik_en": "pitbull_eb30863e_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "9fffcfb0",
+     "sytuacja": "wygrana_z_nyxa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Teraz możesz się uśmiechać! Już można!",
+     "en": "Now you can smile! It's allowed now!",
+     "plik_pl": "pitbull_9fffcfb0.wav",
+     "plik_en": "pitbull_9fffcfb0_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "76b348f6",
+     "sytuacja": "wygrana_z_krov",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Teraz mnie widzisz?! Widzisz mnie?! No!",
+     "en": "Do you see me now?! Do you?! There!",
+     "plik_pl": "pitbull_76b348f6.wav",
+     "plik_en": "pitbull_76b348f6_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "b16fde75",
+     "sytuacja": "wygrana_z_vexa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Mam cię! Mam cię! Nareszcie stoisz!",
+     "en": "Got you! Got you! Finally you're standing still!",
+     "plik_pl": "pitbull_b16fde75.wav",
+     "plik_en": "pitbull_b16fde75_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "b907c9a8",
+     "sytuacja": "wygrana_z_danny",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Oddychałem! Słyszałeś?! Cały czas oddychałem!",
+     "en": "I was breathing! Did you hear?! The whole time!",
+     "plik_pl": "pitbull_b907c9a8.wav",
+     "plik_en": "pitbull_b907c9a8_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "d0da7209",
+     "sytuacja": "wygrana_z_nina",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Znalazłem cię! Tym razem cię znalazłem!",
+     "en": "Found you! This time I found you!",
+     "plik_pl": "pitbull_d0da7209.wav",
+     "plik_en": "pitbull_d0da7209_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "89af9a2b",
+     "sytuacja": "wygrana_z_bokser",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "I kto tu jest do nogi?! Dawaj rękę, młody!",
+     "en": "So who's at heel now?! Give me your hand, kid!",
+     "plik_pl": "pitbull_89af9a2b.wav",
+     "plik_en": "pitbull_89af9a2b_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "5b7ea625",
+     "sytuacja": "wygrana_z_goryl",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Ale szafa! Ale robota! Żyjesz?!",
+     "en": "What a wardrobe! What a job! You alive?!",
+     "plik_pl": "pitbull_5b7ea625.wav",
+     "plik_en": "pitbull_5b7ea625_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "8e594803",
+     "sytuacja": "wygrana_z_bulldog",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Kebab stawiam ja! Nie kłóć się! Ja!",
+     "en": "Kebab's on me! Don't argue! On me!",
+     "plik_pl": "pitbull_8e594803.wav",
+     "plik_en": "pitbull_8e594803_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "50a1cdeb",
+     "sytuacja": "przegrana_z_brax",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Jak ty to robisz?! Jak można być tak spokojnym?!",
+     "en": "How do you do it?! How can anyone be that calm?!",
+     "plik_pl": "pitbull_50a1cdeb.wav",
+     "plik_en": "pitbull_50a1cdeb_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "41640fc0",
+     "sytuacja": "przegrana_z_nyxa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Dobra, uśmiechaj się! Zasłużyłaś!",
+     "en": "Fine, smile! You earned it!",
+     "plik_pl": "pitbull_41640fc0.wav",
+     "plik_en": "pitbull_41640fc0_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "1ca87ce7",
+     "sytuacja": "przegrana_z_krov",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Powiedz coś! Wygrałeś, to powiedz coś!",
+     "en": "Say something! You won, so say something!",
+     "plik_pl": "pitbull_1ca87ce7.wav",
+     "plik_en": "pitbull_1ca87ce7_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "4150a86b",
+     "sytuacja": "przegrana_z_vexa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Stój! Już po walce, a ty dalej skaczesz!",
+     "en": "Stand still! The fight's over and you're still hopping!",
+     "plik_pl": "pitbull_4150a86b.wav",
+     "plik_en": "pitbull_4150a86b_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "772a514e",
+     "sytuacja": "przegrana_z_danny",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Wiem! Miałem oddychać! Zapomniałem!",
+     "en": "I know! I was supposed to breathe! I forgot!",
+     "plik_pl": "pitbull_772a514e.wav",
+     "plik_en": "pitbull_772a514e_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "289a8bb0",
+     "sytuacja": "przegrana_z_nina",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Gdzie ty byłaś?! Cały czas cię szukałem!",
+     "en": "Where were you?! I was looking for you the whole time!",
+     "plik_pl": "pitbull_289a8bb0.wav",
+     "plik_en": "pitbull_289a8bb0_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "08693079",
+     "sytuacja": "przegrana_z_bokser",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie mów tego! Nawet o tym nie myśl!",
+     "en": "Don't say it! Don't even think it!",
+     "plik_pl": "pitbull_08693079.wav",
+     "plik_en": "pitbull_08693079_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "958d2ab8",
+     "sytuacja": "przegrana_z_goryl",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Jakbym wpadł na autobus! Na dwa autobusy!",
+     "en": "Like running into a bus! Into two buses!",
+     "plik_pl": "pitbull_958d2ab8.wav",
+     "plik_en": "pitbull_958d2ab8_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "d5323971",
+     "sytuacja": "przegrana_z_bulldog",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Uparciuch! Dobra! Kebab o tej samej porze!",
+     "en": "Stubborn old mule! Fine! Kebab, same time as always!",
+     "plik_pl": "pitbull_d5323971.wav",
+     "plik_en": "pitbull_d5323971_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
+    },
+    {
+     "id": "9f72716c",
+     "sytuacja": "wygrana_z_pitbull",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie udawaj mnie! Ja jestem ja!",
+     "en": "Don't pretend to be me! I'm me!",
+     "plik_pl": "pitbull_9f72716c.wav",
+     "plik_en": "pitbull_9f72716c_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_radosc",
+     "tempo": 1.04
+    },
+    {
+     "id": "1fe95a5c",
+     "sytuacja": "przegrana_z_pitbull",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Kto to był?! To byłem ja?!",
+     "en": "Who was that?! Was that me?!",
+     "plik_pl": "pitbull_1fe95a5c.wav",
+     "plik_en": "pitbull_1fe95a5c_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_glosno",
+     "tempo": 1.08
     }
    ],
    "juz_nagrane": [
@@ -14880,6 +16953,7 @@
      "en": "Help me up. It'll take four of you.",
      "plik_pl": "goryl_27c77d14.wav",
      "plik_en": "goryl_27c77d14_en.wav",
+     "tylko_po": "nokaut",
      "emocja": "zdyszany_smutek",
      "tempo": 0.88
     },
@@ -15569,6 +17643,246 @@
      "miejsce": "RANCZO",
      "emocja": "spokojnie",
      "tempo": 1.0
+    },
+    {
+     "id": "9cb0a13a",
+     "sytuacja": "wygrana_z_brax",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Przepraszam, Brax. Zjemy coś razem?",
+     "en": "Sorry, Brax. Shall we eat something together?",
+     "plik_pl": "goryl_9cb0a13a.wav",
+     "plik_en": "goryl_9cb0a13a_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "9a4d03f2",
+     "sytuacja": "wygrana_z_nyxa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Powiedz Braxowi, że uważałem.",
+     "en": "Tell Brax I was careful.",
+     "plik_pl": "goryl_9a4d03f2.wav",
+     "plik_en": "goryl_9a4d03f2_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "dbadebe1",
+     "sytuacja": "wygrana_z_krov",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Moja ręka cięższa. Ale tylko trochę.",
+     "en": "My hand's heavier. But only a little.",
+     "plik_pl": "goryl_dbadebe1.wav",
+     "plik_en": "goryl_dbadebe1_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "6badbd52",
+     "sytuacja": "wygrana_z_vexa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Dobrze, że stanęłaś. Kręciło mi się w głowie.",
+     "en": "Good thing you stopped. My head was spinning.",
+     "plik_pl": "goryl_6badbd52.wav",
+     "plik_en": "goryl_6badbd52_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "2bd44f99",
+     "sytuacja": "wygrana_z_danny",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Zapisz, że nie chciałem tak mocno.",
+     "en": "Write that I didn't mean to hit that hard.",
+     "plik_pl": "goryl_2bd44f99.wav",
+     "plik_en": "goryl_2bd44f99_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "92ecc02d",
+     "sytuacja": "wygrana_z_nina",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Zapukałaś. Dziękuję. Nic cię nie boli?",
+     "en": "You knocked. Thank you. Does anything hurt?",
+     "plik_pl": "goryl_92ecc02d.wav",
+     "plik_en": "goryl_92ecc02d_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "5f61890f",
+     "sytuacja": "wygrana_z_bokser",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Dzielny byłeś, młody. Chcesz mojego burgera?",
+     "en": "You were brave, kid. Want my burger?",
+     "plik_pl": "goryl_5f61890f.wav",
+     "plik_en": "goryl_5f61890f_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "6b00d48a",
+     "sytuacja": "wygrana_z_pitbull",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Już nie krzycz. Chodź, jest kebab.",
+     "en": "No more shouting. Come on, there's kebab.",
+     "plik_pl": "goryl_6b00d48a.wav",
+     "plik_en": "goryl_6b00d48a_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "93088b32",
+     "sytuacja": "wygrana_z_bulldog",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Pchałeś ładnie. Ja się nie nudziłem.",
+     "en": "You pushed nicely. I wasn't bored at all.",
+     "plik_pl": "goryl_93088b32.wav",
+     "plik_en": "goryl_93088b32_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "cf3c5137",
+     "sytuacja": "przegrana_z_brax",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nic mi nie jest. Głodny jestem, to wszystko.",
+     "en": "I'm fine. I'm hungry, that's all.",
+     "plik_pl": "goryl_cf3c5137.wav",
+     "plik_en": "goryl_cf3c5137_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "725c72f9",
+     "sytuacja": "przegrana_z_nyxa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Mocna jesteś. Brax ma szczęście. I trochę się boi.",
+     "en": "You're strong. Brax is lucky. And a little scared.",
+     "plik_pl": "goryl_725c72f9.wav",
+     "plik_en": "goryl_725c72f9_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "32424429",
+     "sytuacja": "przegrana_z_krov",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Przegrałem. Zjesz ze mną stek?",
+     "en": "I lost. Will you have a steak with me?",
+     "plik_pl": "goryl_32424429.wav",
+     "plik_en": "goryl_32424429_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "1246521c",
+     "sytuacja": "przegrana_z_vexa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Obiegłaś mnie. Nie liczyłem, ile razy.",
+     "en": "You ran circles around me. I lost count.",
+     "plik_pl": "goryl_1246521c.wav",
+     "plik_en": "goryl_1246521c_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "22fbafff",
+     "sytuacja": "przegrana_z_danny",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Muszę coś zrobić z tym barkiem.",
+     "en": "I've got to do something about that shoulder.",
+     "plik_pl": "goryl_22fbafff.wav",
+     "plik_en": "goryl_22fbafff_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "cc4c9c17",
+     "sytuacja": "przegrana_z_nina",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie usłyszałem pukania.",
+     "en": "I didn't hear you knock.",
+     "plik_pl": "goryl_cc4c9c17.wav",
+     "plik_en": "goryl_cc4c9c17_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "860fe284",
+     "sytuacja": "przegrana_z_bokser",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Brawo, młody. Możesz się chwalić.",
+     "en": "Well done, kid. You can brag.",
+     "plik_pl": "goryl_860fe284.wav",
+     "plik_en": "goryl_860fe284_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "639c7c42",
+     "sytuacja": "przegrana_z_pitbull",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Wygrałeś. To teraz mogę jeść?",
+     "en": "You won. So can I eat now?",
+     "plik_pl": "goryl_639c7c42.wav",
+     "plik_en": "goryl_639c7c42_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "63f04542",
+     "sytuacja": "przegrana_z_bulldog",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Znudziłem się pierwszy. Przesunąłeś mnie.",
+     "en": "I got bored first. You moved me.",
+     "plik_pl": "goryl_63f04542.wav",
+     "plik_en": "goryl_63f04542_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "a20f921a",
+     "sytuacja": "wygrana_z_goryl",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Dwóch takich. Kto nas wykarmi?",
+     "en": "Two of us. Who is going to feed us?",
+     "plik_pl": "goryl_a20f921a.wav",
+     "plik_en": "goryl_a20f921a_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "a1677e79",
+     "sytuacja": "przegrana_z_goryl",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Duży byłeś. Teraz wiem, jak to jest.",
+     "en": "You were big. Now I know what it feels like.",
+     "plik_pl": "goryl_a1677e79.wav",
+     "plik_en": "goryl_a1677e79_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
     }
    ],
    "juz_nagrane": [
@@ -16472,6 +18786,7 @@
      "en": "I didn't lose. I just lay down.",
      "plik_pl": "bulldog_ebacd769.wav",
      "plik_en": "bulldog_ebacd769_en.wav",
+     "tylko_po": "nokaut",
      "emocja": "zdyszany_smutek",
      "tempo": 0.88
     },
@@ -16494,6 +18809,7 @@
      "en": "I fell forward. That counts.",
      "plik_pl": "bulldog_9265ce94.wav",
      "plik_en": "bulldog_9265ce94_en.wav",
+     "tylko_po": "nokaut",
      "emocja": "zdyszany_smutek",
      "tempo": 0.88
     },
@@ -17183,6 +19499,246 @@
      "miejsce": "PLAZA",
      "emocja": "spokojnie",
      "tempo": 1.0
+    },
+    {
+     "id": "3d3758cf",
+     "sytuacja": "wygrana_z_brax",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie mówiłem? Byk też staje.",
+     "en": "Didn't I say so? Even a bull stops.",
+     "plik_pl": "bulldog_3d3758cf.wav",
+     "plik_en": "bulldog_3d3758cf_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "43368c48",
+     "sytuacja": "wygrana_z_nyxa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie było łagodniej. I tak ma być.",
+     "en": "I didn't go easy. That's how it should be.",
+     "plik_pl": "bulldog_43368c48.wav",
+     "plik_en": "bulldog_43368c48_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "fa9a078b",
+     "sytuacja": "wygrana_z_krov",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie przeszedłeś. Nikt nie przechodzi.",
+     "en": "You didn't get through. Nobody does.",
+     "plik_pl": "bulldog_fa9a078b.wav",
+     "plik_en": "bulldog_fa9a078b_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "89b99c49",
+     "sytuacja": "wygrana_z_vexa",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie da się skakać bez końca. Sprawdziłem.",
+     "en": "You can't hop forever. I checked.",
+     "plik_pl": "bulldog_89b99c49.wav",
+     "plik_en": "bulldog_89b99c49_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "0c6de9cd",
+     "sytuacja": "wygrana_z_danny",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie zatrzymały mnie. Ale policz, ile ich było.",
+     "en": "They didn't stop me. But count how many there were.",
+     "plik_pl": "bulldog_0c6de9cd.wav",
+     "plik_en": "bulldog_0c6de9cd_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "9975a59c",
+     "sytuacja": "wygrana_z_nina",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie słyszałem cię. Ale stałem, gdzie trzeba.",
+     "en": "I didn't hear you. But I stood in the right place.",
+     "plik_pl": "bulldog_9975a59c.wav",
+     "plik_en": "bulldog_9975a59c_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "a2c908c7",
+     "sytuacja": "wygrana_z_bokser",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie mazgaj się. Za dwadzieścia lat też tak postoisz.",
+     "en": "Don't sulk. In twenty years you'll stand like this too.",
+     "plik_pl": "bulldog_a2c908c7.wav",
+     "plik_en": "bulldog_a2c908c7_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "7a1e6158",
+     "sytuacja": "wygrana_z_pitbull",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie wierciłbyś się, tobyś wygrał. Kebab?",
+     "en": "If you hadn't fidgeted, you'd have won. Kebab?",
+     "plik_pl": "bulldog_7a1e6158.wav",
+     "plik_en": "bulldog_7a1e6158_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "38e8b8fe",
+     "sytuacja": "wygrana_z_goryl",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie ma za ciężkich. Są tylko źle ustawieni.",
+     "en": "Nobody's too heavy. They're just badly placed.",
+     "plik_pl": "bulldog_38e8b8fe.wav",
+     "plik_en": "bulldog_38e8b8fe_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "d88d8f54",
+     "sytuacja": "przegrana_z_brax",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie cofnąłem się. Ty też nie. Może być.",
+     "en": "I didn't step back. Neither did you. Fair enough.",
+     "plik_pl": "bulldog_d88d8f54.wav",
+     "plik_en": "bulldog_d88d8f54_en.wav",
+     "do_kogo": "brax",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "17d3aa19",
+     "sytuacja": "przegrana_z_nyxa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie powiem, że byłaś lepsza. No dobra, byłaś.",
+     "en": "I won't say you were better. All right, you were.",
+     "plik_pl": "bulldog_17d3aa19.wav",
+     "plik_en": "bulldog_17d3aa19_en.wav",
+     "do_kogo": "nyxa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "c82d76a7",
+     "sytuacja": "przegrana_z_krov",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie zgadzam się z wynikiem. Z tobą mogę.",
+     "en": "I don't agree with the result. With you, I might.",
+     "plik_pl": "bulldog_c82d76a7.wav",
+     "plik_en": "bulldog_c82d76a7_en.wav",
+     "do_kogo": "krov",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "4fd1ae4a",
+     "sytuacja": "przegrana_z_vexa",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie trafiłem, bo ty nie stoisz. To się nie liczy.",
+     "en": "I missed because you never stand still. It doesn't count.",
+     "plik_pl": "bulldog_4fd1ae4a.wav",
+     "plik_en": "bulldog_4fd1ae4a_en.wav",
+     "do_kogo": "vexa",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "683a0e07",
+     "sytuacja": "przegrana_z_danny",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie liczyłem twoich lewych. Po czterdziestym mnie znudziło.",
+     "en": "I didn't count your left hands. I got bored after forty.",
+     "plik_pl": "bulldog_683a0e07.wav",
+     "plik_en": "bulldog_683a0e07_en.wav",
+     "do_kogo": "danny",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "caaeb3ba",
+     "sytuacja": "przegrana_z_nina",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie obeszłaś mnie. Dobra, obeszłaś.",
+     "en": "You didn't get around me. Fine, you did.",
+     "plik_pl": "bulldog_caaeb3ba.wav",
+     "plik_en": "bulldog_caaeb3ba_en.wav",
+     "do_kogo": "nina",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "00e15d66",
+     "sytuacja": "przegrana_z_bokser",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie bądź taki cichy. Dziś wolno ci krzyczeć.",
+     "en": "Don't be so quiet. Today you're allowed to shout.",
+     "plik_pl": "bulldog_00e15d66.wav",
+     "plik_en": "bulldog_00e15d66_en.wav",
+     "do_kogo": "bokser",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "a5ac7eed",
+     "sytuacja": "przegrana_z_pitbull",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie płacę za kebab. Wygrałeś, to stawiasz.",
+     "en": "I'm not paying for the kebab. You won, so you're buying.",
+     "plik_pl": "bulldog_a5ac7eed.wav",
+     "plik_en": "bulldog_a5ac7eed_en.wav",
+     "do_kogo": "pitbull",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "062fd4b2",
+     "sytuacja": "przegrana_z_goryl",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie przesunąłeś mnie. Sam się przesunąłem.",
+     "en": "You didn't move me. I moved myself.",
+     "plik_pl": "bulldog_062fd4b2.wav",
+     "plik_en": "bulldog_062fd4b2_en.wav",
+     "do_kogo": "goryl",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
+    },
+    {
+     "id": "3a79d8f2",
+     "sytuacja": "wygrana_z_bulldog",
+     "opis": "po wygranej: do pokonanego",
+     "pl": "Nie ma dwóch. Jest jeden i stoi.",
+     "en": "There aren't two. There's one, and he's standing.",
+     "plik_pl": "bulldog_3a79d8f2.wav",
+     "plik_en": "bulldog_3a79d8f2_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_spokoj",
+     "tempo": 0.95
+    },
+    {
+     "id": "08c913ec",
+     "sytuacja": "przegrana_z_bulldog",
+     "opis": "po przegranej: do zwycięzcy",
+     "pl": "Nie zgadzam się ze sobą. Pierwszy raz.",
+     "en": "I don't agree with myself. First time ever.",
+     "plik_pl": "bulldog_08c913ec.wav",
+     "plik_en": "bulldog_08c913ec_en.wav",
+     "do_kogo": "bulldog",
+     "emocja": "zdyszany_smutek",
+     "tempo": 0.88
     }
    ],
    "juz_nagrane": [
@@ -18657,6 +21213,2980 @@
      "miejsce": "GALERIA",
      "emocja": "spokojnie",
      "tempo": 1.0
+    },
+    {
+     "id": "f9de4e51",
+     "sytuacja": "zap_start",
+     "opis": "sędzia: otwarcie gali",
+     "pl": "Szanowni państwo, Liga Braxhorn! Zapraszam do klatki!",
+     "en": "Ladies and gentlemen, the Braxhorn League! Fighters to the cage!",
+     "plik_pl": "sedzia_f9de4e51.wav",
+     "plik_en": "sedzia_f9de4e51_en.wav",
+     "rodzaj": "start",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "180e8900",
+     "sytuacja": "zap_start",
+     "opis": "sędzia: otwarcie gali",
+     "pl": "Dobry wieczór! Klatka gotowa, sędzia gotowy. Zaczynamy galę!",
+     "en": "Good evening! The cage is ready, the referee is ready. Let the gala begin!",
+     "plik_pl": "sedzia_180e8900.wav",
+     "plik_en": "sedzia_180e8900_en.wav",
+     "rodzaj": "start",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "03de71c1",
+     "sytuacja": "zap_start",
+     "opis": "sędzia: otwarcie gali",
+     "pl": "Proszę państwa o ciszę! Zawodnicy wchodzą do klatki!",
+     "en": "Ladies and gentlemen, quiet please! The fighters are entering the cage!",
+     "plik_pl": "sedzia_03de71c1.wav",
+     "plik_en": "sedzia_03de71c1_en.wav",
+     "rodzaj": "start",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "1460d506",
+     "sytuacja": "zap_wieczoru",
+     "opis": "sędzia: otwarcie gali",
+     "pl": "Walka wieczoru! Na to państwo czekali!",
+     "en": "The main event! This is what you came for!",
+     "plik_pl": "sedzia_1460d506.wav",
+     "plik_en": "sedzia_1460d506_en.wav",
+     "rodzaj": "wieczoru",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "780c7c19",
+     "sytuacja": "para_brax_nyxa",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Następna walka: Brax i Nyxa!",
+     "en": "Next fight: Brax and Nyxa!",
+     "plik_pl": "sedzia_780c7c19.wav",
+     "plik_en": "sedzia_780c7c19_en.wav",
+     "para": [
+      "brax",
+      "nyxa"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "c5bafa51",
+     "sytuacja": "para_brax_krov",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Brax kontra Krov!",
+     "en": "Brax versus Krov!",
+     "plik_pl": "sedzia_c5bafa51.wav",
+     "plik_en": "sedzia_c5bafa51_en.wav",
+     "para": [
+      "brax",
+      "krov"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "7782bd56",
+     "sytuacja": "para_brax_vexa",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Przed państwem Brax i Vexa!",
+     "en": "Ladies and gentlemen, Brax and Vexa!",
+     "plik_pl": "sedzia_7782bd56.wav",
+     "plik_en": "sedzia_7782bd56_en.wav",
+     "para": [
+      "brax",
+      "vexa"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "64589e28",
+     "sytuacja": "para_brax_danny",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Do klatki wchodzą Brax i Danny!",
+     "en": "Entering the cage: Brax and Danny!",
+     "plik_pl": "sedzia_64589e28.wav",
+     "plik_en": "sedzia_64589e28_en.wav",
+     "para": [
+      "brax",
+      "danny"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "671f6c03",
+     "sytuacja": "para_brax_nina",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Brax, Nina i jedna klatka!",
+     "en": "Brax, Nina and one cage!",
+     "plik_pl": "sedzia_671f6c03.wav",
+     "plik_en": "sedzia_671f6c03_en.wav",
+     "para": [
+      "brax",
+      "nina"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "ab5f743a",
+     "sytuacja": "para_brax_bokser",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Następna walka: Brax i Bokser!",
+     "en": "Next fight: Brax and Bokser!",
+     "plik_pl": "sedzia_ab5f743a.wav",
+     "plik_en": "sedzia_ab5f743a_en.wav",
+     "para": [
+      "brax",
+      "bokser"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "4116e65f",
+     "sytuacja": "para_brax_pitbull",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Brax kontra Pitbull!",
+     "en": "Brax versus Pitbull!",
+     "plik_pl": "sedzia_4116e65f.wav",
+     "plik_en": "sedzia_4116e65f_en.wav",
+     "para": [
+      "brax",
+      "pitbull"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "4a484bac",
+     "sytuacja": "para_brax_goryl",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Przed państwem Brax i Goryl!",
+     "en": "Ladies and gentlemen, Brax and Goryl!",
+     "plik_pl": "sedzia_4a484bac.wav",
+     "plik_en": "sedzia_4a484bac_en.wav",
+     "para": [
+      "brax",
+      "goryl"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "d61851d1",
+     "sytuacja": "para_brax_bulldog",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Do klatki wchodzą Brax i Bulldog!",
+     "en": "Entering the cage: Brax and Bulldog!",
+     "plik_pl": "sedzia_d61851d1.wav",
+     "plik_en": "sedzia_d61851d1_en.wav",
+     "para": [
+      "brax",
+      "bulldog"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "1bbead65",
+     "sytuacja": "para_krov_nyxa",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Krov, Nyxa i jedna klatka!",
+     "en": "Krov, Nyxa and one cage!",
+     "plik_pl": "sedzia_1bbead65.wav",
+     "plik_en": "sedzia_1bbead65_en.wav",
+     "para": [
+      "krov",
+      "nyxa"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "775c588f",
+     "sytuacja": "para_nyxa_vexa",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Następna walka: Nyxa i Vexa!",
+     "en": "Next fight: Nyxa and Vexa!",
+     "plik_pl": "sedzia_775c588f.wav",
+     "plik_en": "sedzia_775c588f_en.wav",
+     "para": [
+      "nyxa",
+      "vexa"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "2989a5ff",
+     "sytuacja": "para_danny_nyxa",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Danny kontra Nyxa!",
+     "en": "Danny versus Nyxa!",
+     "plik_pl": "sedzia_2989a5ff.wav",
+     "plik_en": "sedzia_2989a5ff_en.wav",
+     "para": [
+      "danny",
+      "nyxa"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "c19aedbd",
+     "sytuacja": "para_nyxa_nina",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Przed państwem Nyxa i Nina!",
+     "en": "Ladies and gentlemen, Nyxa and Nina!",
+     "plik_pl": "sedzia_c19aedbd.wav",
+     "plik_en": "sedzia_c19aedbd_en.wav",
+     "para": [
+      "nyxa",
+      "nina"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "94b3122b",
+     "sytuacja": "para_bokser_nyxa",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Do klatki wchodzą Bokser i Nyxa!",
+     "en": "Entering the cage: Bokser and Nyxa!",
+     "plik_pl": "sedzia_94b3122b.wav",
+     "plik_en": "sedzia_94b3122b_en.wav",
+     "para": [
+      "bokser",
+      "nyxa"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "8bff6578",
+     "sytuacja": "para_nyxa_pitbull",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Nyxa, Pitbull i jedna klatka!",
+     "en": "Nyxa, Pitbull and one cage!",
+     "plik_pl": "sedzia_8bff6578.wav",
+     "plik_en": "sedzia_8bff6578_en.wav",
+     "para": [
+      "nyxa",
+      "pitbull"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "149af77e",
+     "sytuacja": "para_goryl_nyxa",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Następna walka: Goryl i Nyxa!",
+     "en": "Next fight: Goryl and Nyxa!",
+     "plik_pl": "sedzia_149af77e.wav",
+     "plik_en": "sedzia_149af77e_en.wav",
+     "para": [
+      "goryl",
+      "nyxa"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "3a3251fe",
+     "sytuacja": "para_nyxa_bulldog",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Nyxa kontra Bulldog!",
+     "en": "Nyxa versus Bulldog!",
+     "plik_pl": "sedzia_3a3251fe.wav",
+     "plik_en": "sedzia_3a3251fe_en.wav",
+     "para": [
+      "nyxa",
+      "bulldog"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "9a733040",
+     "sytuacja": "para_vexa_krov",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Przed państwem Vexa i Krov!",
+     "en": "Ladies and gentlemen, Vexa and Krov!",
+     "plik_pl": "sedzia_9a733040.wav",
+     "plik_en": "sedzia_9a733040_en.wav",
+     "para": [
+      "vexa",
+      "krov"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "08f61163",
+     "sytuacja": "para_krov_danny",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Do klatki wchodzą Krov i Danny!",
+     "en": "Entering the cage: Krov and Danny!",
+     "plik_pl": "sedzia_08f61163.wav",
+     "plik_en": "sedzia_08f61163_en.wav",
+     "para": [
+      "krov",
+      "danny"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "0e11eeb5",
+     "sytuacja": "para_nina_krov",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Nina, Krov i jedna klatka!",
+     "en": "Nina, Krov and one cage!",
+     "plik_pl": "sedzia_0e11eeb5.wav",
+     "plik_en": "sedzia_0e11eeb5_en.wav",
+     "para": [
+      "nina",
+      "krov"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "31cca680",
+     "sytuacja": "para_krov_bokser",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Następna walka: Krov i Bokser!",
+     "en": "Next fight: Krov and Bokser!",
+     "plik_pl": "sedzia_31cca680.wav",
+     "plik_en": "sedzia_31cca680_en.wav",
+     "para": [
+      "krov",
+      "bokser"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "0cf446fc",
+     "sytuacja": "para_pitbull_krov",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Pitbull kontra Krov!",
+     "en": "Pitbull versus Krov!",
+     "plik_pl": "sedzia_0cf446fc.wav",
+     "plik_en": "sedzia_0cf446fc_en.wav",
+     "para": [
+      "pitbull",
+      "krov"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "e6649fc2",
+     "sytuacja": "para_krov_goryl",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Przed państwem Krov i Goryl!",
+     "en": "Ladies and gentlemen, Krov and Goryl!",
+     "plik_pl": "sedzia_e6649fc2.wav",
+     "plik_en": "sedzia_e6649fc2_en.wav",
+     "para": [
+      "krov",
+      "goryl"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "f2a1e9fb",
+     "sytuacja": "para_bulldog_krov",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Do klatki wchodzą Bulldog i Krov!",
+     "en": "Entering the cage: Bulldog and Krov!",
+     "plik_pl": "sedzia_f2a1e9fb.wav",
+     "plik_en": "sedzia_f2a1e9fb_en.wav",
+     "para": [
+      "bulldog",
+      "krov"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "a5c4068c",
+     "sytuacja": "para_vexa_danny",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Vexa, Danny i jedna klatka!",
+     "en": "Vexa, Danny and one cage!",
+     "plik_pl": "sedzia_a5c4068c.wav",
+     "plik_en": "sedzia_a5c4068c_en.wav",
+     "para": [
+      "vexa",
+      "danny"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "a8d531ce",
+     "sytuacja": "para_nina_vexa",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Następna walka: Nina i Vexa!",
+     "en": "Next fight: Nina and Vexa!",
+     "plik_pl": "sedzia_a8d531ce.wav",
+     "plik_en": "sedzia_a8d531ce_en.wav",
+     "para": [
+      "nina",
+      "vexa"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "6264df02",
+     "sytuacja": "para_vexa_bokser",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Vexa kontra Bokser!",
+     "en": "Vexa versus Bokser!",
+     "plik_pl": "sedzia_6264df02.wav",
+     "plik_en": "sedzia_6264df02_en.wav",
+     "para": [
+      "vexa",
+      "bokser"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "d4669687",
+     "sytuacja": "para_pitbull_vexa",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Przed państwem Pitbull i Vexa!",
+     "en": "Ladies and gentlemen, Pitbull and Vexa!",
+     "plik_pl": "sedzia_d4669687.wav",
+     "plik_en": "sedzia_d4669687_en.wav",
+     "para": [
+      "pitbull",
+      "vexa"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "eef8d5a6",
+     "sytuacja": "para_vexa_goryl",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Do klatki wchodzą Vexa i Goryl!",
+     "en": "Entering the cage: Vexa and Goryl!",
+     "plik_pl": "sedzia_eef8d5a6.wav",
+     "plik_en": "sedzia_eef8d5a6_en.wav",
+     "para": [
+      "vexa",
+      "goryl"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "21a9a45d",
+     "sytuacja": "para_bulldog_vexa",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Bulldog, Vexa i jedna klatka!",
+     "en": "Bulldog, Vexa and one cage!",
+     "plik_pl": "sedzia_21a9a45d.wav",
+     "plik_en": "sedzia_21a9a45d_en.wav",
+     "para": [
+      "bulldog",
+      "vexa"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "0783b3e9",
+     "sytuacja": "para_danny_nina",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Następna walka: Danny i Nina!",
+     "en": "Next fight: Danny and Nina!",
+     "plik_pl": "sedzia_0783b3e9.wav",
+     "plik_en": "sedzia_0783b3e9_en.wav",
+     "para": [
+      "danny",
+      "nina"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "dd8d56d6",
+     "sytuacja": "para_bokser_danny",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Bokser kontra Danny!",
+     "en": "Bokser versus Danny!",
+     "plik_pl": "sedzia_dd8d56d6.wav",
+     "plik_en": "sedzia_dd8d56d6_en.wav",
+     "para": [
+      "bokser",
+      "danny"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "85998be6",
+     "sytuacja": "para_danny_pitbull",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Przed państwem Danny i Pitbull!",
+     "en": "Ladies and gentlemen, Danny and Pitbull!",
+     "plik_pl": "sedzia_85998be6.wav",
+     "plik_en": "sedzia_85998be6_en.wav",
+     "para": [
+      "danny",
+      "pitbull"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "91a27527",
+     "sytuacja": "para_goryl_danny",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Do klatki wchodzą Goryl i Danny!",
+     "en": "Entering the cage: Goryl and Danny!",
+     "plik_pl": "sedzia_91a27527.wav",
+     "plik_en": "sedzia_91a27527_en.wav",
+     "para": [
+      "goryl",
+      "danny"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "5e3867bf",
+     "sytuacja": "para_danny_bulldog",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Danny, Bulldog i jedna klatka!",
+     "en": "Danny, Bulldog and one cage!",
+     "plik_pl": "sedzia_5e3867bf.wav",
+     "plik_en": "sedzia_5e3867bf_en.wav",
+     "para": [
+      "danny",
+      "bulldog"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "04fea458",
+     "sytuacja": "para_bokser_nina",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Następna walka: Bokser i Nina!",
+     "en": "Next fight: Bokser and Nina!",
+     "plik_pl": "sedzia_04fea458.wav",
+     "plik_en": "sedzia_04fea458_en.wav",
+     "para": [
+      "bokser",
+      "nina"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "eaec9242",
+     "sytuacja": "para_nina_pitbull",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Nina kontra Pitbull!",
+     "en": "Nina versus Pitbull!",
+     "plik_pl": "sedzia_eaec9242.wav",
+     "plik_en": "sedzia_eaec9242_en.wav",
+     "para": [
+      "nina",
+      "pitbull"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "b6688713",
+     "sytuacja": "para_goryl_nina",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Przed państwem Goryl i Nina!",
+     "en": "Ladies and gentlemen, Goryl and Nina!",
+     "plik_pl": "sedzia_b6688713.wav",
+     "plik_en": "sedzia_b6688713_en.wav",
+     "para": [
+      "goryl",
+      "nina"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "1508f362",
+     "sytuacja": "para_nina_bulldog",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Do klatki wchodzą Nina i Bulldog!",
+     "en": "Entering the cage: Nina and Bulldog!",
+     "plik_pl": "sedzia_1508f362.wav",
+     "plik_en": "sedzia_1508f362_en.wav",
+     "para": [
+      "nina",
+      "bulldog"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "c10ec6d7",
+     "sytuacja": "para_pitbull_bokser",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Pitbull, Bokser i jedna klatka!",
+     "en": "Pitbull, Bokser and one cage!",
+     "plik_pl": "sedzia_c10ec6d7.wav",
+     "plik_en": "sedzia_c10ec6d7_en.wav",
+     "para": [
+      "pitbull",
+      "bokser"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "7ee718fa",
+     "sytuacja": "para_bokser_goryl",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Następna walka: Bokser i Goryl!",
+     "en": "Next fight: Bokser and Goryl!",
+     "plik_pl": "sedzia_7ee718fa.wav",
+     "plik_en": "sedzia_7ee718fa_en.wav",
+     "para": [
+      "bokser",
+      "goryl"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "f90ee16d",
+     "sytuacja": "para_bulldog_bokser",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Bulldog kontra Bokser!",
+     "en": "Bulldog versus Bokser!",
+     "plik_pl": "sedzia_f90ee16d.wav",
+     "plik_en": "sedzia_f90ee16d_en.wav",
+     "para": [
+      "bulldog",
+      "bokser"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "21fe9f5b",
+     "sytuacja": "para_pitbull_goryl",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Przed państwem Pitbull i Goryl!",
+     "en": "Ladies and gentlemen, Pitbull and Goryl!",
+     "plik_pl": "sedzia_21fe9f5b.wav",
+     "plik_en": "sedzia_21fe9f5b_en.wav",
+     "para": [
+      "pitbull",
+      "goryl"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "a680673b",
+     "sytuacja": "para_bulldog_pitbull",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Do klatki wchodzą Bulldog i Pitbull!",
+     "en": "Entering the cage: Bulldog and Pitbull!",
+     "plik_pl": "sedzia_a680673b.wav",
+     "plik_en": "sedzia_a680673b_en.wav",
+     "para": [
+      "bulldog",
+      "pitbull"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "8f09e427",
+     "sytuacja": "para_goryl_bulldog",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Goryl, Bulldog i jedna klatka!",
+     "en": "Goryl, Bulldog and one cage!",
+     "plik_pl": "sedzia_8f09e427.wav",
+     "plik_en": "sedzia_8f09e427_en.wav",
+     "para": [
+      "goryl",
+      "bulldog"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "4f6dd45c",
+     "sytuacja": "czerwony_brax",
+     "opis": "sędzia: czerwony narożnik",
+     "pl": "W czerwonym narożniku Brax! Byk z naszego miasta!",
+     "en": "In the red corner, Brax! The bull from our city!",
+     "plik_pl": "sedzia_4f6dd45c.wav",
+     "plik_en": "sedzia_4f6dd45c_en.wav",
+     "o_kim": "brax",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "6fffbbc7",
+     "sytuacja": "niebieski_brax",
+     "opis": "sędzia: niebieski narożnik",
+     "pl": "W niebieskim narożniku Brax! Mało mówi, dużo robi!",
+     "en": "In the blue corner, Brax! Says little, does a lot!",
+     "plik_pl": "sedzia_6fffbbc7.wav",
+     "plik_en": "sedzia_6fffbbc7_en.wav",
+     "o_kim": "brax",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "6bd76176",
+     "sytuacja": "czerwony_nyxa",
+     "opis": "sędzia: czerwony narożnik",
+     "pl": "W czerwonym narożniku Nyxa! Królowa tej klatki!",
+     "en": "In the red corner, Nyxa! The queen of this cage!",
+     "plik_pl": "sedzia_6bd76176.wav",
+     "plik_en": "sedzia_6bd76176_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "5e2ac9cf",
+     "sytuacja": "niebieski_nyxa",
+     "opis": "sędzia: niebieski narożnik",
+     "pl": "W niebieskim narożniku Nyxa! Uśmiech ma miły, kolano mniej!",
+     "en": "In the blue corner, Nyxa! A kind smile and a less kind knee!",
+     "plik_pl": "sedzia_5e2ac9cf.wav",
+     "plik_en": "sedzia_5e2ac9cf_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "eca44485",
+     "sytuacja": "czerwony_krov",
+     "opis": "sędzia: czerwony narożnik",
+     "pl": "W czerwonym narożniku Krov! Lew, który nie powtarza dwa razy!",
+     "en": "In the red corner, Krov! The lion who never says it twice!",
+     "plik_pl": "sedzia_eca44485.wav",
+     "plik_en": "sedzia_eca44485_en.wav",
+     "o_kim": "krov",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "8148bf94",
+     "sytuacja": "niebieski_krov",
+     "opis": "sędzia: niebieski narożnik",
+     "pl": "W niebieskim narożniku Krov! Najcichszy lew na świecie!",
+     "en": "In the blue corner, Krov! The quietest lion in the world!",
+     "plik_pl": "sedzia_8148bf94.wav",
+     "plik_en": "sedzia_8148bf94_en.wav",
+     "o_kim": "krov",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "7714225b",
+     "sytuacja": "czerwony_vexa",
+     "opis": "sędzia: czerwony narożnik",
+     "pl": "W czerwonym narożniku Vexa! Najszybsze nogi w lidze!",
+     "en": "In the red corner, Vexa! The fastest feet in the league!",
+     "plik_pl": "sedzia_7714225b.wav",
+     "plik_en": "sedzia_7714225b_en.wav",
+     "o_kim": "vexa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "2b865d06",
+     "sytuacja": "niebieski_vexa",
+     "opis": "sędzia: niebieski narożnik",
+     "pl": "W niebieskim narożniku Vexa! Proszę nie mrugać, bo zniknie!",
+     "en": "In the blue corner, Vexa! Do not blink or she is gone!",
+     "plik_pl": "sedzia_2b865d06.wav",
+     "plik_en": "sedzia_2b865d06_en.wav",
+     "o_kim": "vexa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "f2df2abe",
+     "sytuacja": "czerwony_danny",
+     "opis": "sędzia: czerwony narożnik",
+     "pl": "W czerwonym narożniku Danny! Pięściarz z żelazną gardą!",
+     "en": "In the red corner, Danny! The boxer with the iron guard!",
+     "plik_pl": "sedzia_f2df2abe.wav",
+     "plik_en": "sedzia_f2df2abe_en.wav",
+     "o_kim": "danny",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "efe8354f",
+     "sytuacja": "niebieski_danny",
+     "opis": "sędzia: niebieski narożnik",
+     "pl": "W niebieskim narożniku Danny! Pierwszy na sali, ostatni pod prysznicem!",
+     "en": "In the blue corner, Danny! First in the gym, last in the shower!",
+     "plik_pl": "sedzia_efe8354f.wav",
+     "plik_en": "sedzia_efe8354f_en.wav",
+     "o_kim": "danny",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "61821df9",
+     "sytuacja": "czerwony_nina",
+     "opis": "sędzia: czerwony narożnik",
+     "pl": "W czerwonym narożniku Nina! Cicha, szybka i dokładna!",
+     "en": "In the red corner, Nina! Quiet, quick and precise!",
+     "plik_pl": "sedzia_61821df9.wav",
+     "plik_en": "sedzia_61821df9_en.wav",
+     "o_kim": "nina",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "5fc44604",
+     "sytuacja": "niebieski_nina",
+     "opis": "sędzia: niebieski narożnik",
+     "pl": "W niebieskim narożniku Nina! Nie usłyszą jej państwo, ale zobaczą!",
+     "en": "In the blue corner, Nina! You will not hear her, but you will see her!",
+     "plik_pl": "sedzia_5fc44604.wav",
+     "plik_en": "sedzia_5fc44604_en.wav",
+     "o_kim": "nina",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "8295b414",
+     "sytuacja": "czerwony_bokser",
+     "opis": "sędzia: czerwony narożnik",
+     "pl": "W czerwonym narożniku Bokser! Najmłodszy w całej lidze!",
+     "en": "In the red corner, Bokser! The youngest in the whole league!",
+     "plik_pl": "sedzia_8295b414.wav",
+     "plik_en": "sedzia_8295b414_en.wav",
+     "o_kim": "bokser",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "e6df879d",
+     "sytuacja": "niebieski_bokser",
+     "opis": "sędzia: niebieski narożnik",
+     "pl": "W niebieskim narożniku Bokser! Zdjęcia dopiero po walce!",
+     "en": "In the blue corner, Bokser! Photos only after the fight!",
+     "plik_pl": "sedzia_e6df879d.wav",
+     "plik_en": "sedzia_e6df879d_en.wav",
+     "o_kim": "bokser",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "8226f7b3",
+     "sytuacja": "czerwony_pitbull",
+     "opis": "sędzia: czerwony narożnik",
+     "pl": "W czerwonym narożniku Pitbull! Proszę go jeszcze chwilę przytrzymać!",
+     "en": "In the red corner, Pitbull! Please hold him just a moment longer!",
+     "plik_pl": "sedzia_8226f7b3.wav",
+     "plik_en": "sedzia_8226f7b3_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "49a156f5",
+     "sytuacja": "niebieski_pitbull",
+     "opis": "sędzia: niebieski narożnik",
+     "pl": "W niebieskim narożniku Pitbull! Czeka na gong od rana!",
+     "en": "In the blue corner, Pitbull! He has been waiting for the bell since morning!",
+     "plik_pl": "sedzia_49a156f5.wav",
+     "plik_en": "sedzia_49a156f5_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "c85dccbc",
+     "sytuacja": "czerwony_goryl",
+     "opis": "sędzia: czerwony narożnik",
+     "pl": "W czerwonym narożniku Goryl! Sto dwadzieścia osiem kilogramów!",
+     "en": "In the red corner, Goryl! One hundred and twenty-eight kilograms!",
+     "plik_pl": "sedzia_c85dccbc.wav",
+     "plik_en": "sedzia_c85dccbc_en.wav",
+     "o_kim": "goryl",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "804106fb",
+     "sytuacja": "niebieski_goryl",
+     "opis": "sędzia: niebieski narożnik",
+     "pl": "W niebieskim narożniku Goryl! Najsilniejszy człowiek w tej hali!",
+     "en": "In the blue corner, Goryl! The strongest man in this arena!",
+     "plik_pl": "sedzia_804106fb.wav",
+     "plik_en": "sedzia_804106fb_en.wav",
+     "o_kim": "goryl",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "d869fb79",
+     "sytuacja": "czerwony_bulldog",
+     "opis": "sędzia: czerwony narożnik",
+     "pl": "W czerwonym narożniku Bulldog! Nie cofa się przed nikim!",
+     "en": "In the red corner, Bulldog! He backs away from no one!",
+     "plik_pl": "sedzia_d869fb79.wav",
+     "plik_en": "sedzia_d869fb79_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "4e1abed7",
+     "sytuacja": "niebieski_bulldog",
+     "opis": "sędzia: niebieski narożnik",
+     "pl": "W niebieskim narożniku Bulldog! Czterdzieści jeden lat i ani kroku w tył!",
+     "en": "In the blue corner, Bulldog! Forty-one years old and not one step back!",
+     "plik_pl": "sedzia_4e1abed7.wav",
+     "plik_en": "sedzia_4e1abed7_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "3e83ce49",
+     "sytuacja": "czerwony",
+     "opis": "sędzia: czerwony narożnik",
+     "pl": "W czerwonym narożniku!",
+     "en": "In the red corner!",
+     "plik_pl": "sedzia_3e83ce49.wav",
+     "plik_en": "sedzia_3e83ce49_en.wav",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "de439017",
+     "sytuacja": "niebieski",
+     "opis": "sędzia: niebieski narożnik",
+     "pl": "W niebieskim narożniku!",
+     "en": "In the blue corner!",
+     "plik_pl": "sedzia_de439017.wav",
+     "plik_en": "sedzia_de439017_en.wav",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "b5c4c010",
+     "sytuacja": "gotowy_brax",
+     "opis": "sędzia: pytanie o gotowość",
+     "pl": "Panie Brax, gotowy?",
+     "en": "Mr. Brax, ready?",
+     "plik_pl": "sedzia_b5c4c010.wav",
+     "plik_en": "sedzia_b5c4c010_en.wav",
+     "o_kim": "brax",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "86e4f305",
+     "sytuacja": "gotowy_nyxa",
+     "opis": "sędzia: pytanie o gotowość",
+     "pl": "Pani Nyxo, gotowa?",
+     "en": "Ms. Nyxa, ready?",
+     "plik_pl": "sedzia_86e4f305.wav",
+     "plik_en": "sedzia_86e4f305_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "c4f02789",
+     "sytuacja": "gotowy_krov",
+     "opis": "sędzia: pytanie o gotowość",
+     "pl": "Panie Krov, gotowy?",
+     "en": "Mr. Krov, ready?",
+     "plik_pl": "sedzia_c4f02789.wav",
+     "plik_en": "sedzia_c4f02789_en.wav",
+     "o_kim": "krov",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "40e2432d",
+     "sytuacja": "gotowy_vexa",
+     "opis": "sędzia: pytanie o gotowość",
+     "pl": "Pani Vexo, gotowa?",
+     "en": "Ms. Vexa, ready?",
+     "plik_pl": "sedzia_40e2432d.wav",
+     "plik_en": "sedzia_40e2432d_en.wav",
+     "o_kim": "vexa",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "f47a35c3",
+     "sytuacja": "gotowy_danny",
+     "opis": "sędzia: pytanie o gotowość",
+     "pl": "Panie Danny, gotowy?",
+     "en": "Mr. Danny, ready?",
+     "plik_pl": "sedzia_f47a35c3.wav",
+     "plik_en": "sedzia_f47a35c3_en.wav",
+     "o_kim": "danny",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "527c05aa",
+     "sytuacja": "gotowy_nina",
+     "opis": "sędzia: pytanie o gotowość",
+     "pl": "Pani Nino, gotowa?",
+     "en": "Ms. Nina, ready?",
+     "plik_pl": "sedzia_527c05aa.wav",
+     "plik_en": "sedzia_527c05aa_en.wav",
+     "o_kim": "nina",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "cfdbafd4",
+     "sytuacja": "gotowy_bokser",
+     "opis": "sędzia: pytanie o gotowość",
+     "pl": "Panie Bokser, gotowy?",
+     "en": "Mr. Bokser, ready?",
+     "plik_pl": "sedzia_cfdbafd4.wav",
+     "plik_en": "sedzia_cfdbafd4_en.wav",
+     "o_kim": "bokser",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "a74451b2",
+     "sytuacja": "gotowy_pitbull",
+     "opis": "sędzia: pytanie o gotowość",
+     "pl": "Panie Pitbull, gotowy?",
+     "en": "Mr. Pitbull, ready?",
+     "plik_pl": "sedzia_a74451b2.wav",
+     "plik_en": "sedzia_a74451b2_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "6e8e4006",
+     "sytuacja": "gotowy_goryl",
+     "opis": "sędzia: pytanie o gotowość",
+     "pl": "Panie Goryl, gotowy?",
+     "en": "Mr. Goryl, ready?",
+     "plik_pl": "sedzia_6e8e4006.wav",
+     "plik_en": "sedzia_6e8e4006_en.wav",
+     "o_kim": "goryl",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "0e59b381",
+     "sytuacja": "gotowy_bulldog",
+     "opis": "sędzia: pytanie o gotowość",
+     "pl": "Panie Bulldog, gotowy?",
+     "en": "Mr. Bulldog, ready?",
+     "plik_pl": "sedzia_0e59b381.wav",
+     "plik_en": "sedzia_0e59b381_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "40bd5107",
+     "sytuacja": "klatka_start",
+     "opis": "sędzia: start",
+     "pl": "Walka!",
+     "en": "Fight!",
+     "plik_pl": "sedzia_40bd5107.wav",
+     "plik_en": "sedzia_40bd5107_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "098fe86e",
+     "sytuacja": "klatka_start",
+     "opis": "sędzia: start",
+     "pl": "Zaczynamy! Walka!",
+     "en": "Here we go! Fight!",
+     "plik_pl": "sedzia_098fe86e.wav",
+     "plik_en": "sedzia_098fe86e_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "fdce992d",
+     "sytuacja": "klatka_start",
+     "opis": "sędzia: start",
+     "pl": "Naprzód!",
+     "en": "Go!",
+     "plik_pl": "sedzia_fdce992d.wav",
+     "plik_en": "sedzia_fdce992d_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "d846c742",
+     "sytuacja": "klatka_runda",
+     "opis": "sędzia: numer rundy",
+     "pl": "Runda pierwsza!",
+     "en": "Round one!",
+     "plik_pl": "sedzia_d846c742.wav",
+     "plik_en": "sedzia_d846c742_en.wav",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "d167326c",
+     "sytuacja": "klatka_runda",
+     "opis": "sędzia: numer rundy",
+     "pl": "Runda druga!",
+     "en": "Round two!",
+     "plik_pl": "sedzia_d167326c.wav",
+     "plik_en": "sedzia_d167326c_en.wav",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "866e18e7",
+     "sytuacja": "klatka_runda",
+     "opis": "sędzia: numer rundy",
+     "pl": "Runda trzecia!",
+     "en": "Round three!",
+     "plik_pl": "sedzia_866e18e7.wav",
+     "plik_en": "sedzia_866e18e7_en.wav",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "c2375f1b",
+     "sytuacja": "klatka_runda",
+     "opis": "sędzia: numer rundy",
+     "pl": "Runda czwarta!",
+     "en": "Round four!",
+     "plik_pl": "sedzia_c2375f1b.wav",
+     "plik_en": "sedzia_c2375f1b_en.wav",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "03df23ea",
+     "sytuacja": "klatka_runda",
+     "opis": "sędzia: numer rundy",
+     "pl": "Runda piąta!",
+     "en": "Round five!",
+     "plik_pl": "sedzia_03df23ea.wav",
+     "plik_en": "sedzia_03df23ea_en.wav",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "834a951f",
+     "sytuacja": "klatka_runda",
+     "opis": "sędzia: numer rundy",
+     "pl": "Ostatnia runda! Wszystko, co macie!",
+     "en": "Final round! Everything you have got!",
+     "plik_pl": "sedzia_834a951f.wav",
+     "plik_en": "sedzia_834a951f_en.wav",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "b05b30a7",
+     "sytuacja": "klatka_stop",
+     "opis": "sędzia: komendy",
+     "pl": "Stop!",
+     "en": "Stop!",
+     "plik_pl": "sedzia_b05b30a7.wav",
+     "plik_en": "sedzia_b05b30a7_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "6366bc06",
+     "sytuacja": "klatka_stop",
+     "opis": "sędzia: komendy",
+     "pl": "Stop! Rozejść się!",
+     "en": "Stop! Break!",
+     "plik_pl": "sedzia_6366bc06.wav",
+     "plik_en": "sedzia_6366bc06_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "c0290e93",
+     "sytuacja": "klatka_stop",
+     "opis": "sędzia: komendy",
+     "pl": "Do narożników!",
+     "en": "To your corners!",
+     "plik_pl": "sedzia_c0290e93.wav",
+     "plik_en": "sedzia_c0290e93_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "a2d10fe1",
+     "sytuacja": "klatka_stop",
+     "opis": "sędzia: komendy",
+     "pl": "Wracamy! Walka!",
+     "en": "Back to it! Fight!",
+     "plik_pl": "sedzia_a2d10fe1.wav",
+     "plik_en": "sedzia_a2d10fe1_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "c869bc8c",
+     "sytuacja": "klatka_stop",
+     "opis": "sędzia: komendy",
+     "pl": "Koniec przerwy! Na środek!",
+     "en": "Break is over! To the center!",
+     "plik_pl": "sedzia_c869bc8c.wav",
+     "plik_en": "sedzia_c869bc8c_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "87a4a77d",
+     "sytuacja": "klatka_faul",
+     "opis": "sędzia: faul",
+     "pl": "Nie trzymać siatki!",
+     "en": "Do not hold the fence!",
+     "plik_pl": "sedzia_87a4a77d.wav",
+     "plik_en": "sedzia_87a4a77d_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "d83f953d",
+     "sytuacja": "klatka_faul",
+     "opis": "sędzia: faul",
+     "pl": "Cios po komendzie! Ostrzeżenie!",
+     "en": "Strike after the command! Warning!",
+     "plik_pl": "sedzia_d83f953d.wav",
+     "plik_en": "sedzia_d83f953d_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "df7da759",
+     "sytuacja": "klatka_faul",
+     "opis": "sędzia: faul",
+     "pl": "Tył głowy! Tam się nie bije!",
+     "en": "Back of the head! No strikes there!",
+     "plik_pl": "sedzia_df7da759.wav",
+     "plik_en": "sedzia_df7da759_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "6ed65dcc",
+     "sytuacja": "klatka_faul",
+     "opis": "sędzia: faul",
+     "pl": "Palce! Dłonie zamknięte!",
+     "en": "Fingers! Closed hands!",
+     "plik_pl": "sedzia_6ed65dcc.wav",
+     "plik_en": "sedzia_6ed65dcc_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "b84066e4",
+     "sytuacja": "klatka_faul",
+     "opis": "sędzia: faul",
+     "pl": "Cios poniżej pasa! Przerwa!",
+     "en": "Low blow! Time out!",
+     "plik_pl": "sedzia_b84066e4.wav",
+     "plik_en": "sedzia_b84066e4_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "be4b374b",
+     "sytuacja": "klatka_faul",
+     "opis": "sędzia: faul",
+     "pl": "Leżącego się nie kopie!",
+     "en": "No kicking a downed opponent!",
+     "plik_pl": "sedzia_be4b374b.wav",
+     "plik_en": "sedzia_be4b374b_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "ae07f1e6",
+     "sytuacja": "klatka_faul",
+     "opis": "sędzia: faul",
+     "pl": "Ostatnie ostrzeżenie! Potem koniec walki!",
+     "en": "Last warning! After that the fight is over!",
+     "plik_pl": "sedzia_ae07f1e6.wav",
+     "plik_en": "sedzia_ae07f1e6_en.wav",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "ee11757a",
+     "sytuacja": "ostrzezenie_brax",
+     "opis": "sędzia: ostrzeżenie po imieniu",
+     "pl": "Panie Brax, ostrzeżenie!",
+     "en": "Mr. Brax, warning!",
+     "plik_pl": "sedzia_ee11757a.wav",
+     "plik_en": "sedzia_ee11757a_en.wav",
+     "o_kim": "brax",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "d95127cf",
+     "sytuacja": "ostrzezenie_nyxa",
+     "opis": "sędzia: ostrzeżenie po imieniu",
+     "pl": "Pani Nyxo, ostrzeżenie!",
+     "en": "Ms. Nyxa, warning!",
+     "plik_pl": "sedzia_d95127cf.wav",
+     "plik_en": "sedzia_d95127cf_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "4849dd89",
+     "sytuacja": "ostrzezenie_krov",
+     "opis": "sędzia: ostrzeżenie po imieniu",
+     "pl": "Panie Krov, ostrzeżenie!",
+     "en": "Mr. Krov, warning!",
+     "plik_pl": "sedzia_4849dd89.wav",
+     "plik_en": "sedzia_4849dd89_en.wav",
+     "o_kim": "krov",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "92f2ecaa",
+     "sytuacja": "ostrzezenie_vexa",
+     "opis": "sędzia: ostrzeżenie po imieniu",
+     "pl": "Pani Vexo, ostrzeżenie!",
+     "en": "Ms. Vexa, warning!",
+     "plik_pl": "sedzia_92f2ecaa.wav",
+     "plik_en": "sedzia_92f2ecaa_en.wav",
+     "o_kim": "vexa",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "ad5ac3c0",
+     "sytuacja": "ostrzezenie_danny",
+     "opis": "sędzia: ostrzeżenie po imieniu",
+     "pl": "Panie Danny, ostrzeżenie!",
+     "en": "Mr. Danny, warning!",
+     "plik_pl": "sedzia_ad5ac3c0.wav",
+     "plik_en": "sedzia_ad5ac3c0_en.wav",
+     "o_kim": "danny",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "5ad64b97",
+     "sytuacja": "ostrzezenie_nina",
+     "opis": "sędzia: ostrzeżenie po imieniu",
+     "pl": "Pani Nino, ostrzeżenie!",
+     "en": "Ms. Nina, warning!",
+     "plik_pl": "sedzia_5ad64b97.wav",
+     "plik_en": "sedzia_5ad64b97_en.wav",
+     "o_kim": "nina",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "175faf3a",
+     "sytuacja": "ostrzezenie_bokser",
+     "opis": "sędzia: ostrzeżenie po imieniu",
+     "pl": "Panie Bokser, ostrzeżenie!",
+     "en": "Mr. Bokser, warning!",
+     "plik_pl": "sedzia_175faf3a.wav",
+     "plik_en": "sedzia_175faf3a_en.wav",
+     "o_kim": "bokser",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "93a7edd8",
+     "sytuacja": "ostrzezenie_pitbull",
+     "opis": "sędzia: ostrzeżenie po imieniu",
+     "pl": "Panie Pitbull, ostrzeżenie!",
+     "en": "Mr. Pitbull, warning!",
+     "plik_pl": "sedzia_93a7edd8.wav",
+     "plik_en": "sedzia_93a7edd8_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "9aec541f",
+     "sytuacja": "ostrzezenie_goryl",
+     "opis": "sędzia: ostrzeżenie po imieniu",
+     "pl": "Panie Goryl, ostrzeżenie!",
+     "en": "Mr. Goryl, warning!",
+     "plik_pl": "sedzia_9aec541f.wav",
+     "plik_en": "sedzia_9aec541f_en.wav",
+     "o_kim": "goryl",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "97041908",
+     "sytuacja": "ostrzezenie_bulldog",
+     "opis": "sędzia: ostrzeżenie po imieniu",
+     "pl": "Panie Bulldog, ostrzeżenie!",
+     "en": "Mr. Bulldog, warning!",
+     "plik_pl": "sedzia_97041908.wav",
+     "plik_en": "sedzia_97041908_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "5b25743c",
+     "sytuacja": "liczy_brax",
+     "opis": "sędzia: liczenie po imieniu",
+     "pl": "Panie Brax, słychać mnie? Wstajemy!",
+     "en": "Mr. Brax, can you hear me? Get up!",
+     "plik_pl": "sedzia_5b25743c.wav",
+     "plik_en": "sedzia_5b25743c_en.wav",
+     "o_kim": "brax",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "9c46ff77",
+     "sytuacja": "liczy_nyxa",
+     "opis": "sędzia: liczenie po imieniu",
+     "pl": "Pani Nyxo, patrzeć na mnie! Osiem!",
+     "en": "Ms. Nyxa, look at me! Eight!",
+     "plik_pl": "sedzia_9c46ff77.wav",
+     "plik_en": "sedzia_9c46ff77_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "08d2a94b",
+     "sytuacja": "liczy_krov",
+     "opis": "sędzia: liczenie po imieniu",
+     "pl": "Panie Krov, słychać mnie? Wstajemy!",
+     "en": "Mr. Krov, can you hear me? Get up!",
+     "plik_pl": "sedzia_08d2a94b.wav",
+     "plik_en": "sedzia_08d2a94b_en.wav",
+     "o_kim": "krov",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "21ef1533",
+     "sytuacja": "liczy_vexa",
+     "opis": "sędzia: liczenie po imieniu",
+     "pl": "Pani Vexo, patrzeć na mnie! Osiem!",
+     "en": "Ms. Vexa, look at me! Eight!",
+     "plik_pl": "sedzia_21ef1533.wav",
+     "plik_en": "sedzia_21ef1533_en.wav",
+     "o_kim": "vexa",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "1b0bcd43",
+     "sytuacja": "liczy_danny",
+     "opis": "sędzia: liczenie po imieniu",
+     "pl": "Panie Danny, słychać mnie? Wstajemy!",
+     "en": "Mr. Danny, can you hear me? Get up!",
+     "plik_pl": "sedzia_1b0bcd43.wav",
+     "plik_en": "sedzia_1b0bcd43_en.wav",
+     "o_kim": "danny",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "6331f900",
+     "sytuacja": "liczy_nina",
+     "opis": "sędzia: liczenie po imieniu",
+     "pl": "Pani Nino, patrzeć na mnie! Osiem!",
+     "en": "Ms. Nina, look at me! Eight!",
+     "plik_pl": "sedzia_6331f900.wav",
+     "plik_en": "sedzia_6331f900_en.wav",
+     "o_kim": "nina",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "9841741e",
+     "sytuacja": "liczy_bokser",
+     "opis": "sędzia: liczenie po imieniu",
+     "pl": "Panie Bokser, słychać mnie? Wstajemy!",
+     "en": "Mr. Bokser, can you hear me? Get up!",
+     "plik_pl": "sedzia_9841741e.wav",
+     "plik_en": "sedzia_9841741e_en.wav",
+     "o_kim": "bokser",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "5961becb",
+     "sytuacja": "liczy_pitbull",
+     "opis": "sędzia: liczenie po imieniu",
+     "pl": "Panie Pitbull, patrzeć na mnie! Osiem!",
+     "en": "Mr. Pitbull, look at me! Eight!",
+     "plik_pl": "sedzia_5961becb.wav",
+     "plik_en": "sedzia_5961becb_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "be33a556",
+     "sytuacja": "liczy_goryl",
+     "opis": "sędzia: liczenie po imieniu",
+     "pl": "Panie Goryl, słychać mnie? Wstajemy!",
+     "en": "Mr. Goryl, can you hear me? Get up!",
+     "plik_pl": "sedzia_be33a556.wav",
+     "plik_en": "sedzia_be33a556_en.wav",
+     "o_kim": "goryl",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "c9bc691d",
+     "sytuacja": "liczy_bulldog",
+     "opis": "sędzia: liczenie po imieniu",
+     "pl": "Panie Bulldog, patrzeć na mnie! Osiem!",
+     "en": "Mr. Bulldog, look at me! Eight!",
+     "plik_pl": "sedzia_c9bc691d.wav",
+     "plik_en": "sedzia_c9bc691d_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "8b948a8b",
+     "sytuacja": "bron_brax",
+     "opis": "sędzia: broń się",
+     "pl": "Panie Brax, bronić się, bo przerywam!",
+     "en": "Mr. Brax, defend yourself or I stop it!",
+     "plik_pl": "sedzia_8b948a8b.wav",
+     "plik_en": "sedzia_8b948a8b_en.wav",
+     "o_kim": "brax",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "a460ab25",
+     "sytuacja": "bron_nyxa",
+     "opis": "sędzia: broń się",
+     "pl": "Pani Nyxo, bronić się, bo przerywam!",
+     "en": "Ms. Nyxa, defend yourself or I stop it!",
+     "plik_pl": "sedzia_a460ab25.wav",
+     "plik_en": "sedzia_a460ab25_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "1fb4f96c",
+     "sytuacja": "bron_krov",
+     "opis": "sędzia: broń się",
+     "pl": "Panie Krov, bronić się, bo przerywam!",
+     "en": "Mr. Krov, defend yourself or I stop it!",
+     "plik_pl": "sedzia_1fb4f96c.wav",
+     "plik_en": "sedzia_1fb4f96c_en.wav",
+     "o_kim": "krov",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "0db40a24",
+     "sytuacja": "bron_vexa",
+     "opis": "sędzia: broń się",
+     "pl": "Pani Vexo, bronić się, bo przerywam!",
+     "en": "Ms. Vexa, defend yourself or I stop it!",
+     "plik_pl": "sedzia_0db40a24.wav",
+     "plik_en": "sedzia_0db40a24_en.wav",
+     "o_kim": "vexa",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "b3dad380",
+     "sytuacja": "bron_danny",
+     "opis": "sędzia: broń się",
+     "pl": "Panie Danny, bronić się, bo przerywam!",
+     "en": "Mr. Danny, defend yourself or I stop it!",
+     "plik_pl": "sedzia_b3dad380.wav",
+     "plik_en": "sedzia_b3dad380_en.wav",
+     "o_kim": "danny",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "76b9cec0",
+     "sytuacja": "bron_nina",
+     "opis": "sędzia: broń się",
+     "pl": "Pani Nino, bronić się, bo przerywam!",
+     "en": "Ms. Nina, defend yourself or I stop it!",
+     "plik_pl": "sedzia_76b9cec0.wav",
+     "plik_en": "sedzia_76b9cec0_en.wav",
+     "o_kim": "nina",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "be516bf3",
+     "sytuacja": "bron_bokser",
+     "opis": "sędzia: broń się",
+     "pl": "Panie Bokser, bronić się, bo przerywam!",
+     "en": "Mr. Bokser, defend yourself or I stop it!",
+     "plik_pl": "sedzia_be516bf3.wav",
+     "plik_en": "sedzia_be516bf3_en.wav",
+     "o_kim": "bokser",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "b85f15bc",
+     "sytuacja": "bron_pitbull",
+     "opis": "sędzia: broń się",
+     "pl": "Panie Pitbull, bronić się, bo przerywam!",
+     "en": "Mr. Pitbull, defend yourself or I stop it!",
+     "plik_pl": "sedzia_b85f15bc.wav",
+     "plik_en": "sedzia_b85f15bc_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "a82556c2",
+     "sytuacja": "bron_goryl",
+     "opis": "sędzia: broń się",
+     "pl": "Panie Goryl, bronić się, bo przerywam!",
+     "en": "Mr. Goryl, defend yourself or I stop it!",
+     "plik_pl": "sedzia_a82556c2.wav",
+     "plik_en": "sedzia_a82556c2_en.wav",
+     "o_kim": "goryl",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "c26e6f4b",
+     "sytuacja": "bron_bulldog",
+     "opis": "sędzia: broń się",
+     "pl": "Panie Bulldog, bronić się, bo przerywam!",
+     "en": "Mr. Bulldog, defend yourself or I stop it!",
+     "plik_pl": "sedzia_c26e6f4b.wav",
+     "plik_en": "sedzia_c26e6f4b_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "c9c6ecdb",
+     "sytuacja": "zwyciezca_brax",
+     "opis": "sędzia: ręka w górę",
+     "pl": "Ręka w górę! Wygrywa Brax!",
+     "en": "Raise that hand! The winner is Brax!",
+     "plik_pl": "sedzia_c9c6ecdb.wav",
+     "plik_en": "sedzia_c9c6ecdb_en.wav",
+     "o_kim": "brax",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "29e55e72",
+     "sytuacja": "nokaut_brax",
+     "opis": "sędzia: wygrana przez nokaut",
+     "pl": "Koniec walki! Przez nokaut wygrywa Brax!",
+     "en": "The fight is over! The winner by knockout, Brax!",
+     "plik_pl": "sedzia_29e55e72.wav",
+     "plik_en": "sedzia_29e55e72_en.wav",
+     "o_kim": "brax",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "cc71abcd",
+     "sytuacja": "punkty_brax",
+     "opis": "sędzia: wygrana na punkty",
+     "pl": "Pełny dystans! Na punkty wygrywa Brax!",
+     "en": "The full distance! The winner on points, Brax!",
+     "plik_pl": "sedzia_cc71abcd.wav",
+     "plik_en": "sedzia_cc71abcd_en.wav",
+     "o_kim": "brax",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "4127a639",
+     "sytuacja": "walkower_brax",
+     "opis": "sędzia: walkower",
+     "pl": "Druga strona nie stawiła się w klatce. Walkowerem wygrywa Brax.",
+     "en": "The other side did not show up in the cage. Brax wins by walkover.",
+     "plik_pl": "sedzia_4127a639.wav",
+     "plik_en": "sedzia_4127a639_en.wav",
+     "o_kim": "brax",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "a88da26f",
+     "sytuacja": "zwyciezca_nyxa",
+     "opis": "sędzia: ręka w górę",
+     "pl": "Ręka w górę! Wygrywa Nyxa!",
+     "en": "Raise that hand! The winner is Nyxa!",
+     "plik_pl": "sedzia_a88da26f.wav",
+     "plik_en": "sedzia_a88da26f_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "049263ea",
+     "sytuacja": "nokaut_nyxa",
+     "opis": "sędzia: wygrana przez nokaut",
+     "pl": "Koniec walki! Przez nokaut wygrywa Nyxa!",
+     "en": "The fight is over! The winner by knockout, Nyxa!",
+     "plik_pl": "sedzia_049263ea.wav",
+     "plik_en": "sedzia_049263ea_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "cc68a81f",
+     "sytuacja": "punkty_nyxa",
+     "opis": "sędzia: wygrana na punkty",
+     "pl": "Pełny dystans! Na punkty wygrywa Nyxa!",
+     "en": "The full distance! The winner on points, Nyxa!",
+     "plik_pl": "sedzia_cc68a81f.wav",
+     "plik_en": "sedzia_cc68a81f_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "9521f92f",
+     "sytuacja": "walkower_nyxa",
+     "opis": "sędzia: walkower",
+     "pl": "Druga strona nie stawiła się w klatce. Walkowerem wygrywa Nyxa.",
+     "en": "The other side did not show up in the cage. Nyxa wins by walkover.",
+     "plik_pl": "sedzia_9521f92f.wav",
+     "plik_en": "sedzia_9521f92f_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "315b121a",
+     "sytuacja": "zwyciezca_krov",
+     "opis": "sędzia: ręka w górę",
+     "pl": "Ręka w górę! Wygrywa Krov!",
+     "en": "Raise that hand! The winner is Krov!",
+     "plik_pl": "sedzia_315b121a.wav",
+     "plik_en": "sedzia_315b121a_en.wav",
+     "o_kim": "krov",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "758bbe9f",
+     "sytuacja": "nokaut_krov",
+     "opis": "sędzia: wygrana przez nokaut",
+     "pl": "Koniec walki! Przez nokaut wygrywa Krov!",
+     "en": "The fight is over! The winner by knockout, Krov!",
+     "plik_pl": "sedzia_758bbe9f.wav",
+     "plik_en": "sedzia_758bbe9f_en.wav",
+     "o_kim": "krov",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "84086300",
+     "sytuacja": "punkty_krov",
+     "opis": "sędzia: wygrana na punkty",
+     "pl": "Pełny dystans! Na punkty wygrywa Krov!",
+     "en": "The full distance! The winner on points, Krov!",
+     "plik_pl": "sedzia_84086300.wav",
+     "plik_en": "sedzia_84086300_en.wav",
+     "o_kim": "krov",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "88c8a63f",
+     "sytuacja": "walkower_krov",
+     "opis": "sędzia: walkower",
+     "pl": "Druga strona nie stawiła się w klatce. Walkowerem wygrywa Krov.",
+     "en": "The other side did not show up in the cage. Krov wins by walkover.",
+     "plik_pl": "sedzia_88c8a63f.wav",
+     "plik_en": "sedzia_88c8a63f_en.wav",
+     "o_kim": "krov",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "75bbbb39",
+     "sytuacja": "zwyciezca_vexa",
+     "opis": "sędzia: ręka w górę",
+     "pl": "Ręka w górę! Wygrywa Vexa!",
+     "en": "Raise that hand! The winner is Vexa!",
+     "plik_pl": "sedzia_75bbbb39.wav",
+     "plik_en": "sedzia_75bbbb39_en.wav",
+     "o_kim": "vexa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "370ed5e5",
+     "sytuacja": "nokaut_vexa",
+     "opis": "sędzia: wygrana przez nokaut",
+     "pl": "Koniec walki! Przez nokaut wygrywa Vexa!",
+     "en": "The fight is over! The winner by knockout, Vexa!",
+     "plik_pl": "sedzia_370ed5e5.wav",
+     "plik_en": "sedzia_370ed5e5_en.wav",
+     "o_kim": "vexa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "650e7115",
+     "sytuacja": "punkty_vexa",
+     "opis": "sędzia: wygrana na punkty",
+     "pl": "Pełny dystans! Na punkty wygrywa Vexa!",
+     "en": "The full distance! The winner on points, Vexa!",
+     "plik_pl": "sedzia_650e7115.wav",
+     "plik_en": "sedzia_650e7115_en.wav",
+     "o_kim": "vexa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "5d16aba5",
+     "sytuacja": "walkower_vexa",
+     "opis": "sędzia: walkower",
+     "pl": "Druga strona nie stawiła się w klatce. Walkowerem wygrywa Vexa.",
+     "en": "The other side did not show up in the cage. Vexa wins by walkover.",
+     "plik_pl": "sedzia_5d16aba5.wav",
+     "plik_en": "sedzia_5d16aba5_en.wav",
+     "o_kim": "vexa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "965ed5aa",
+     "sytuacja": "zwyciezca_danny",
+     "opis": "sędzia: ręka w górę",
+     "pl": "Ręka w górę! Wygrywa Danny!",
+     "en": "Raise that hand! The winner is Danny!",
+     "plik_pl": "sedzia_965ed5aa.wav",
+     "plik_en": "sedzia_965ed5aa_en.wav",
+     "o_kim": "danny",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "6e633629",
+     "sytuacja": "nokaut_danny",
+     "opis": "sędzia: wygrana przez nokaut",
+     "pl": "Koniec walki! Przez nokaut wygrywa Danny!",
+     "en": "The fight is over! The winner by knockout, Danny!",
+     "plik_pl": "sedzia_6e633629.wav",
+     "plik_en": "sedzia_6e633629_en.wav",
+     "o_kim": "danny",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "cbc6d550",
+     "sytuacja": "punkty_danny",
+     "opis": "sędzia: wygrana na punkty",
+     "pl": "Pełny dystans! Na punkty wygrywa Danny!",
+     "en": "The full distance! The winner on points, Danny!",
+     "plik_pl": "sedzia_cbc6d550.wav",
+     "plik_en": "sedzia_cbc6d550_en.wav",
+     "o_kim": "danny",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "fef094da",
+     "sytuacja": "walkower_danny",
+     "opis": "sędzia: walkower",
+     "pl": "Druga strona nie stawiła się w klatce. Walkowerem wygrywa Danny.",
+     "en": "The other side did not show up in the cage. Danny wins by walkover.",
+     "plik_pl": "sedzia_fef094da.wav",
+     "plik_en": "sedzia_fef094da_en.wav",
+     "o_kim": "danny",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "3d249459",
+     "sytuacja": "zwyciezca_nina",
+     "opis": "sędzia: ręka w górę",
+     "pl": "Ręka w górę! Wygrywa Nina!",
+     "en": "Raise that hand! The winner is Nina!",
+     "plik_pl": "sedzia_3d249459.wav",
+     "plik_en": "sedzia_3d249459_en.wav",
+     "o_kim": "nina",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "be425989",
+     "sytuacja": "nokaut_nina",
+     "opis": "sędzia: wygrana przez nokaut",
+     "pl": "Koniec walki! Przez nokaut wygrywa Nina!",
+     "en": "The fight is over! The winner by knockout, Nina!",
+     "plik_pl": "sedzia_be425989.wav",
+     "plik_en": "sedzia_be425989_en.wav",
+     "o_kim": "nina",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "11c96005",
+     "sytuacja": "punkty_nina",
+     "opis": "sędzia: wygrana na punkty",
+     "pl": "Pełny dystans! Na punkty wygrywa Nina!",
+     "en": "The full distance! The winner on points, Nina!",
+     "plik_pl": "sedzia_11c96005.wav",
+     "plik_en": "sedzia_11c96005_en.wav",
+     "o_kim": "nina",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "0a85dea8",
+     "sytuacja": "walkower_nina",
+     "opis": "sędzia: walkower",
+     "pl": "Druga strona nie stawiła się w klatce. Walkowerem wygrywa Nina.",
+     "en": "The other side did not show up in the cage. Nina wins by walkover.",
+     "plik_pl": "sedzia_0a85dea8.wav",
+     "plik_en": "sedzia_0a85dea8_en.wav",
+     "o_kim": "nina",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "bc26192d",
+     "sytuacja": "zwyciezca_bokser",
+     "opis": "sędzia: ręka w górę",
+     "pl": "Ręka w górę! Wygrywa Bokser!",
+     "en": "Raise that hand! The winner is Bokser!",
+     "plik_pl": "sedzia_bc26192d.wav",
+     "plik_en": "sedzia_bc26192d_en.wav",
+     "o_kim": "bokser",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "f307ccb3",
+     "sytuacja": "nokaut_bokser",
+     "opis": "sędzia: wygrana przez nokaut",
+     "pl": "Koniec walki! Przez nokaut wygrywa Bokser!",
+     "en": "The fight is over! The winner by knockout, Bokser!",
+     "plik_pl": "sedzia_f307ccb3.wav",
+     "plik_en": "sedzia_f307ccb3_en.wav",
+     "o_kim": "bokser",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "1d7d0266",
+     "sytuacja": "punkty_bokser",
+     "opis": "sędzia: wygrana na punkty",
+     "pl": "Pełny dystans! Na punkty wygrywa Bokser!",
+     "en": "The full distance! The winner on points, Bokser!",
+     "plik_pl": "sedzia_1d7d0266.wav",
+     "plik_en": "sedzia_1d7d0266_en.wav",
+     "o_kim": "bokser",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "d138b636",
+     "sytuacja": "walkower_bokser",
+     "opis": "sędzia: walkower",
+     "pl": "Druga strona nie stawiła się w klatce. Walkowerem wygrywa Bokser.",
+     "en": "The other side did not show up in the cage. Bokser wins by walkover.",
+     "plik_pl": "sedzia_d138b636.wav",
+     "plik_en": "sedzia_d138b636_en.wav",
+     "o_kim": "bokser",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "f3d18e72",
+     "sytuacja": "zwyciezca_pitbull",
+     "opis": "sędzia: ręka w górę",
+     "pl": "Ręka w górę! Wygrywa Pitbull!",
+     "en": "Raise that hand! The winner is Pitbull!",
+     "plik_pl": "sedzia_f3d18e72.wav",
+     "plik_en": "sedzia_f3d18e72_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "66d66414",
+     "sytuacja": "nokaut_pitbull",
+     "opis": "sędzia: wygrana przez nokaut",
+     "pl": "Koniec walki! Przez nokaut wygrywa Pitbull!",
+     "en": "The fight is over! The winner by knockout, Pitbull!",
+     "plik_pl": "sedzia_66d66414.wav",
+     "plik_en": "sedzia_66d66414_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "12189086",
+     "sytuacja": "punkty_pitbull",
+     "opis": "sędzia: wygrana na punkty",
+     "pl": "Pełny dystans! Na punkty wygrywa Pitbull!",
+     "en": "The full distance! The winner on points, Pitbull!",
+     "plik_pl": "sedzia_12189086.wav",
+     "plik_en": "sedzia_12189086_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "ef96c9c5",
+     "sytuacja": "walkower_pitbull",
+     "opis": "sędzia: walkower",
+     "pl": "Druga strona nie stawiła się w klatce. Walkowerem wygrywa Pitbull.",
+     "en": "The other side did not show up in the cage. Pitbull wins by walkover.",
+     "plik_pl": "sedzia_ef96c9c5.wav",
+     "plik_en": "sedzia_ef96c9c5_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "9ae7a54a",
+     "sytuacja": "zwyciezca_goryl",
+     "opis": "sędzia: ręka w górę",
+     "pl": "Ręka w górę! Wygrywa Goryl!",
+     "en": "Raise that hand! The winner is Goryl!",
+     "plik_pl": "sedzia_9ae7a54a.wav",
+     "plik_en": "sedzia_9ae7a54a_en.wav",
+     "o_kim": "goryl",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "49940d54",
+     "sytuacja": "nokaut_goryl",
+     "opis": "sędzia: wygrana przez nokaut",
+     "pl": "Koniec walki! Przez nokaut wygrywa Goryl!",
+     "en": "The fight is over! The winner by knockout, Goryl!",
+     "plik_pl": "sedzia_49940d54.wav",
+     "plik_en": "sedzia_49940d54_en.wav",
+     "o_kim": "goryl",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "75f08345",
+     "sytuacja": "punkty_goryl",
+     "opis": "sędzia: wygrana na punkty",
+     "pl": "Pełny dystans! Na punkty wygrywa Goryl!",
+     "en": "The full distance! The winner on points, Goryl!",
+     "plik_pl": "sedzia_75f08345.wav",
+     "plik_en": "sedzia_75f08345_en.wav",
+     "o_kim": "goryl",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "8412b4ac",
+     "sytuacja": "walkower_goryl",
+     "opis": "sędzia: walkower",
+     "pl": "Druga strona nie stawiła się w klatce. Walkowerem wygrywa Goryl.",
+     "en": "The other side did not show up in the cage. Goryl wins by walkover.",
+     "plik_pl": "sedzia_8412b4ac.wav",
+     "plik_en": "sedzia_8412b4ac_en.wav",
+     "o_kim": "goryl",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "497ad10e",
+     "sytuacja": "zwyciezca_bulldog",
+     "opis": "sędzia: ręka w górę",
+     "pl": "Ręka w górę! Wygrywa Bulldog!",
+     "en": "Raise that hand! The winner is Bulldog!",
+     "plik_pl": "sedzia_497ad10e.wav",
+     "plik_en": "sedzia_497ad10e_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "3fa1c53c",
+     "sytuacja": "nokaut_bulldog",
+     "opis": "sędzia: wygrana przez nokaut",
+     "pl": "Koniec walki! Przez nokaut wygrywa Bulldog!",
+     "en": "The fight is over! The winner by knockout, Bulldog!",
+     "plik_pl": "sedzia_3fa1c53c.wav",
+     "plik_en": "sedzia_3fa1c53c_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "1abfa9f1",
+     "sytuacja": "punkty_bulldog",
+     "opis": "sędzia: wygrana na punkty",
+     "pl": "Pełny dystans! Na punkty wygrywa Bulldog!",
+     "en": "The full distance! The winner on points, Bulldog!",
+     "plik_pl": "sedzia_1abfa9f1.wav",
+     "plik_en": "sedzia_1abfa9f1_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "d527fab6",
+     "sytuacja": "walkower_bulldog",
+     "opis": "sędzia: walkower",
+     "pl": "Druga strona nie stawiła się w klatce. Walkowerem wygrywa Bulldog.",
+     "en": "The other side did not show up in the cage. Bulldog wins by walkover.",
+     "plik_pl": "sedzia_d527fab6.wav",
+     "plik_en": "sedzia_d527fab6_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "2a9fc9b9",
+     "sytuacja": "pokonany_brax",
+     "opis": "sędzia: przegrany",
+     "pl": "Przegrywa Brax. Panie Brax, głowa do góry.",
+     "en": "Brax loses. Mr. Brax, chin up.",
+     "plik_pl": "sedzia_2a9fc9b9.wav",
+     "plik_en": "sedzia_2a9fc9b9_en.wav",
+     "o_kim": "brax",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "5d6fff49",
+     "sytuacja": "pokonany_nyxa",
+     "opis": "sędzia: przegrany",
+     "pl": "Przegrywa Nyxa. Wielkie brawa za serce.",
+     "en": "Nyxa loses. A big hand for all that heart.",
+     "plik_pl": "sedzia_5d6fff49.wav",
+     "plik_en": "sedzia_5d6fff49_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "29c3d60b",
+     "sytuacja": "pokonany_krov",
+     "opis": "sędzia: przegrany",
+     "pl": "Przegrywa Krov. Proszę nie gwizdać, walka była uczciwa.",
+     "en": "Krov loses. No booing, please, it was an honest fight.",
+     "plik_pl": "sedzia_29c3d60b.wav",
+     "plik_en": "sedzia_29c3d60b_en.wav",
+     "o_kim": "krov",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "947c7702",
+     "sytuacja": "pokonany_vexa",
+     "opis": "sędzia: przegrany",
+     "pl": "Przegrywa Vexa. Pani Vexo, proszę na chwilę usiąść.",
+     "en": "Vexa loses. Ms. Vexa, please sit down for a moment.",
+     "plik_pl": "sedzia_947c7702.wav",
+     "plik_en": "sedzia_947c7702_en.wav",
+     "o_kim": "vexa",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "785c992f",
+     "sytuacja": "pokonany_danny",
+     "opis": "sędzia: przegrany",
+     "pl": "Przegrywa Danny. Jak zawsze bez jednego faulu.",
+     "en": "Danny loses. As always, without a single foul.",
+     "plik_pl": "sedzia_785c992f.wav",
+     "plik_en": "sedzia_785c992f_en.wav",
+     "o_kim": "danny",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "74053b34",
+     "sytuacja": "pokonany_nina",
+     "opis": "sędzia: przegrany",
+     "pl": "Przegrywa Nina. Nie lubi braw, ale jej się należą.",
+     "en": "Nina loses. She does not like applause, but she deserves it.",
+     "plik_pl": "sedzia_74053b34.wav",
+     "plik_en": "sedzia_74053b34_en.wav",
+     "o_kim": "nina",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "4f76f283",
+     "sytuacja": "pokonany_bokser",
+     "opis": "sędzia: przegrany",
+     "pl": "Przegrywa Bokser. Jest najmłodszy, ma czas.",
+     "en": "Bokser loses. He is the youngest, he has time.",
+     "plik_pl": "sedzia_4f76f283.wav",
+     "plik_en": "sedzia_4f76f283_en.wav",
+     "o_kim": "bokser",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "cf5fd4da",
+     "sytuacja": "pokonany_pitbull",
+     "opis": "sędzia: przegrany",
+     "pl": "Przegrywa Pitbull. Panie Pitbull, gong już był.",
+     "en": "Pitbull loses. Mr. Pitbull, the bell has already rung.",
+     "plik_pl": "sedzia_cf5fd4da.wav",
+     "plik_en": "sedzia_cf5fd4da_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "1f53fa0d",
+     "sytuacja": "pokonany_goryl",
+     "opis": "sędzia: przegrany",
+     "pl": "Przegrywa Goryl. Proszę cztery osoby do pomocy.",
+     "en": "Goryl loses. I need four people to help, please.",
+     "plik_pl": "sedzia_1f53fa0d.wav",
+     "plik_en": "sedzia_1f53fa0d_en.wav",
+     "o_kim": "goryl",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "cdb724f4",
+     "sytuacja": "pokonany_bulldog",
+     "opis": "sędzia: przegrany",
+     "pl": "Przegrywa Bulldog. Protestu nie przyjmuję, panie Bulldog.",
+     "en": "Bulldog loses. I do not accept the protest, Mr. Bulldog.",
+     "plik_pl": "sedzia_cdb724f4.wav",
+     "plik_en": "sedzia_cdb724f4_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "5f8097e6",
+     "sytuacja": "wynik_nokaut",
+     "opis": "sędzia: jak skończyła się walka",
+     "pl": "Koniec walki! Nokaut!",
+     "en": "The fight is over! Knockout!",
+     "plik_pl": "sedzia_5f8097e6.wav",
+     "plik_en": "sedzia_5f8097e6_en.wav",
+     "rodzaj": "nokaut",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "0f61925a",
+     "sytuacja": "wynik_przerwanie",
+     "opis": "sędzia: jak skończyła się walka",
+     "pl": "Wystarczy! Przerywam walkę!",
+     "en": "That is enough! I am stopping the fight!",
+     "plik_pl": "sedzia_0f61925a.wav",
+     "plik_en": "sedzia_0f61925a_en.wav",
+     "rodzaj": "przerwanie",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "0564afea",
+     "sytuacja": "wynik_lekarz",
+     "opis": "sędzia: jak skończyła się walka",
+     "pl": "Lekarz nie pozwala walczyć dalej. Koniec walki.",
+     "en": "The doctor will not allow it to continue. The fight is over.",
+     "plik_pl": "sedzia_0564afea.wav",
+     "plik_en": "sedzia_0564afea_en.wav",
+     "rodzaj": "lekarz",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "12af8519",
+     "sytuacja": "wynik_naroznik",
+     "opis": "sędzia: jak skończyła się walka",
+     "pl": "Narożnik poddaje walkę. Ręcznik na macie.",
+     "en": "The corner gives up the fight. The towel is on the mat.",
+     "plik_pl": "sedzia_12af8519.wav",
+     "plik_en": "sedzia_12af8519_en.wav",
+     "rodzaj": "naroznik",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "6c5f615b",
+     "sytuacja": "wynik_poddanie",
+     "opis": "sędzia: jak skończyła się walka",
+     "pl": "Klepie! Koniec walki! Poddanie!",
+     "en": "That is a tap! The fight is over! Submission!",
+     "plik_pl": "sedzia_6c5f615b.wav",
+     "plik_en": "sedzia_6c5f615b_en.wav",
+     "rodzaj": "poddanie",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "7a63472e",
+     "sytuacja": "wynik_punkty",
+     "opis": "sędzia: jak skończyła się walka",
+     "pl": "Koniec czasu! Decydują punkty!",
+     "en": "Time is up! It goes to the points!",
+     "plik_pl": "sedzia_7a63472e.wav",
+     "plik_en": "sedzia_7a63472e_en.wav",
+     "rodzaj": "punkty",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "bfccfb5b",
+     "sytuacja": "wynik_jednoglosnie",
+     "opis": "sędzia: jak skończyła się walka",
+     "pl": "Decyzja sędziów jest jednogłośna!",
+     "en": "The judges are unanimous!",
+     "plik_pl": "sedzia_bfccfb5b.wav",
+     "plik_en": "sedzia_bfccfb5b_en.wav",
+     "rodzaj": "jednoglosnie",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "483637fd",
+     "sytuacja": "wynik_niejednoglosnie",
+     "opis": "sędzia: jak skończyła się walka",
+     "pl": "Sędziowie nie są zgodni! Dwa głosy do jednego!",
+     "en": "The judges do not agree! Two votes to one!",
+     "plik_pl": "sedzia_483637fd.wav",
+     "plik_en": "sedzia_483637fd_en.wav",
+     "rodzaj": "niejednoglosnie",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "de4c9199",
+     "sytuacja": "wynik_dyskwalifikacja",
+     "opis": "sędzia: jak skończyła się walka",
+     "pl": "Trzecie ostrzeżenie. Dyskwalifikacja.",
+     "en": "Third warning. Disqualification.",
+     "plik_pl": "sedzia_de4c9199.wav",
+     "plik_en": "sedzia_de4c9199_en.wav",
+     "rodzaj": "dyskwalifikacja",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "ed4dbd7b",
+     "sytuacja": "wynik_remis",
+     "opis": "sędzia: jak skończyła się walka",
+     "pl": "Remis! Obie ręce w górę!",
+     "en": "A draw! Both hands up!",
+     "plik_pl": "sedzia_ed4dbd7b.wav",
+     "plik_en": "sedzia_ed4dbd7b_en.wav",
+     "rodzaj": "remis",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "c4623658",
+     "sytuacja": "wynik_nierozstrzygnieta",
+     "opis": "sędzia: jak skończyła się walka",
+     "pl": "Walka nierozstrzygnięta. Nikt nie przegrał.",
+     "en": "No contest. Nobody lost.",
+     "plik_pl": "sedzia_c4623658.wav",
+     "plik_en": "sedzia_c4623658_en.wav",
+     "rodzaj": "nierozstrzygnieta",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "8dec5220",
+     "sytuacja": "wynik_walkower",
+     "opis": "sędzia: jak skończyła się walka",
+     "pl": "Klatka czekała, nikt nie przyszedł. Walkower.",
+     "en": "The cage waited, nobody came. Walkover.",
+     "plik_pl": "sedzia_8dec5220.wav",
+     "plik_en": "sedzia_8dec5220_en.wav",
+     "rodzaj": "walkower",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "ee88eb3a",
+     "sytuacja": "para_brax_brax",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Dwa razy Brax! Czerwony narożnik i niebieski narożnik!",
+     "en": "Brax twice! One in the red corner, one in the blue!",
+     "plik_pl": "sedzia_ee88eb3a.wav",
+     "plik_en": "sedzia_ee88eb3a_en.wav",
+     "para": [
+      "brax",
+      "brax"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "4ee58103",
+     "sytuacja": "para_nyxa_nyxa",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Dwa razy Nyxa! Czerwony narożnik i niebieski narożnik!",
+     "en": "Nyxa twice! One in the red corner, one in the blue!",
+     "plik_pl": "sedzia_4ee58103.wav",
+     "plik_en": "sedzia_4ee58103_en.wav",
+     "para": [
+      "nyxa",
+      "nyxa"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "4ca37c0f",
+     "sytuacja": "para_krov_krov",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Dwa razy Krov! Czerwony narożnik i niebieski narożnik!",
+     "en": "Krov twice! One in the red corner, one in the blue!",
+     "plik_pl": "sedzia_4ca37c0f.wav",
+     "plik_en": "sedzia_4ca37c0f_en.wav",
+     "para": [
+      "krov",
+      "krov"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "93dff204",
+     "sytuacja": "para_vexa_vexa",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Dwa razy Vexa! Czerwony narożnik i niebieski narożnik!",
+     "en": "Vexa twice! One in the red corner, one in the blue!",
+     "plik_pl": "sedzia_93dff204.wav",
+     "plik_en": "sedzia_93dff204_en.wav",
+     "para": [
+      "vexa",
+      "vexa"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "87abc673",
+     "sytuacja": "para_danny_danny",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Dwa razy Danny! Czerwony narożnik i niebieski narożnik!",
+     "en": "Danny twice! One in the red corner, one in the blue!",
+     "plik_pl": "sedzia_87abc673.wav",
+     "plik_en": "sedzia_87abc673_en.wav",
+     "para": [
+      "danny",
+      "danny"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "9be7f003",
+     "sytuacja": "para_nina_nina",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Dwa razy Nina! Czerwony narożnik i niebieski narożnik!",
+     "en": "Nina twice! One in the red corner, one in the blue!",
+     "plik_pl": "sedzia_9be7f003.wav",
+     "plik_en": "sedzia_9be7f003_en.wav",
+     "para": [
+      "nina",
+      "nina"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "474c6d10",
+     "sytuacja": "para_bokser_bokser",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Dwa razy Bokser! Czerwony narożnik i niebieski narożnik!",
+     "en": "Bokser twice! One in the red corner, one in the blue!",
+     "plik_pl": "sedzia_474c6d10.wav",
+     "plik_en": "sedzia_474c6d10_en.wav",
+     "para": [
+      "bokser",
+      "bokser"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "24289f58",
+     "sytuacja": "para_pitbull_pitbull",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Dwa razy Pitbull! Czerwony narożnik i niebieski narożnik!",
+     "en": "Pitbull twice! One in the red corner, one in the blue!",
+     "plik_pl": "sedzia_24289f58.wav",
+     "plik_en": "sedzia_24289f58_en.wav",
+     "para": [
+      "pitbull",
+      "pitbull"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "d7f5c94d",
+     "sytuacja": "para_goryl_goryl",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Dwa razy Goryl! Czerwony narożnik i niebieski narożnik!",
+     "en": "Goryl twice! One in the red corner, one in the blue!",
+     "plik_pl": "sedzia_d7f5c94d.wav",
+     "plik_en": "sedzia_d7f5c94d_en.wav",
+     "para": [
+      "goryl",
+      "goryl"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "00496ad2",
+     "sytuacja": "para_bulldog_bulldog",
+     "opis": "sędzia: zapowiedź pary",
+     "pl": "Dwa razy Bulldog! Czerwony narożnik i niebieski narożnik!",
+     "en": "Bulldog twice! One in the red corner, one in the blue!",
+     "plik_pl": "sedzia_00496ad2.wav",
+     "plik_en": "sedzia_00496ad2_en.wav",
+     "para": [
+      "bulldog",
+      "bulldog"
+     ],
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "8421affe",
+     "sytuacja": "gotowy_czerwony",
+     "opis": "sędzia: pytanie o gotowość",
+     "pl": "Czerwony narożnik, gotowość?",
+     "en": "Red corner, ready?",
+     "plik_pl": "sedzia_8421affe.wav",
+     "plik_en": "sedzia_8421affe_en.wav",
+     "naroznik": "czerwony",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "85de7d38",
+     "sytuacja": "ostrzezenie_czerwony",
+     "opis": "sędzia: ostrzeżenie po imieniu",
+     "pl": "Czerwony narożnik, ostrzeżenie!",
+     "en": "Red corner, warning!",
+     "plik_pl": "sedzia_85de7d38.wav",
+     "plik_en": "sedzia_85de7d38_en.wav",
+     "naroznik": "czerwony",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "f47ee914",
+     "sytuacja": "zwyciezca_czerwony",
+     "opis": "sędzia: ręka w górę",
+     "pl": "Ręka w górę! Wygrywa czerwony narożnik!",
+     "en": "Raise that hand! The red corner wins!",
+     "plik_pl": "sedzia_f47ee914.wav",
+     "plik_en": "sedzia_f47ee914_en.wav",
+     "naroznik": "czerwony",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "c2ad934e",
+     "sytuacja": "nokaut_czerwony",
+     "opis": "sędzia: wygrana przez nokaut",
+     "pl": "Koniec walki! Przez nokaut wygrywa czerwony narożnik!",
+     "en": "The fight is over! The red corner wins by knockout!",
+     "plik_pl": "sedzia_c2ad934e.wav",
+     "plik_en": "sedzia_c2ad934e_en.wav",
+     "naroznik": "czerwony",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "4add7d9f",
+     "sytuacja": "punkty_czerwony",
+     "opis": "sędzia: wygrana na punkty",
+     "pl": "Pełny dystans! Na punkty wygrywa czerwony narożnik!",
+     "en": "The full distance! The red corner wins on points!",
+     "plik_pl": "sedzia_4add7d9f.wav",
+     "plik_en": "sedzia_4add7d9f_en.wav",
+     "naroznik": "czerwony",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "7354d4e6",
+     "sytuacja": "walkower_czerwony",
+     "opis": "sędzia: walkower",
+     "pl": "Walkower. Wygrywa czerwony narożnik.",
+     "en": "Walkover. The red corner wins.",
+     "plik_pl": "sedzia_7354d4e6.wav",
+     "plik_en": "sedzia_7354d4e6_en.wav",
+     "naroznik": "czerwony",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "6033120b",
+     "sytuacja": "pokonany_czerwony",
+     "opis": "sędzia: przegrany",
+     "pl": "Przegrywa czerwony narożnik. Proszę o brawa dla obu stron.",
+     "en": "The red corner loses. Applause for both sides, please.",
+     "plik_pl": "sedzia_6033120b.wav",
+     "plik_en": "sedzia_6033120b_en.wav",
+     "naroznik": "czerwony",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "7b0415f6",
+     "sytuacja": "druzyna_czerwony",
+     "opis": "sędzia: wygrywa drużyna",
+     "pl": "Wygrywa drużyna, czerwony narożnik!",
+     "en": "The team in the red corner wins!",
+     "plik_pl": "sedzia_7b0415f6.wav",
+     "plik_en": "sedzia_7b0415f6_en.wav",
+     "naroznik": "czerwony",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "84be5c1e",
+     "sytuacja": "gotowy_niebieski",
+     "opis": "sędzia: pytanie o gotowość",
+     "pl": "Niebieski narożnik, gotowość?",
+     "en": "Blue corner, ready?",
+     "plik_pl": "sedzia_84be5c1e.wav",
+     "plik_en": "sedzia_84be5c1e_en.wav",
+     "naroznik": "niebieski",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "be9f5e99",
+     "sytuacja": "ostrzezenie_niebieski",
+     "opis": "sędzia: ostrzeżenie po imieniu",
+     "pl": "Niebieski narożnik, ostrzeżenie!",
+     "en": "Blue corner, warning!",
+     "plik_pl": "sedzia_be9f5e99.wav",
+     "plik_en": "sedzia_be9f5e99_en.wav",
+     "naroznik": "niebieski",
+     "emocja": "sedzia_ostro",
+     "tempo": 1.12
+    },
+    {
+     "id": "534c6191",
+     "sytuacja": "zwyciezca_niebieski",
+     "opis": "sędzia: ręka w górę",
+     "pl": "Ręka w górę! Wygrywa niebieski narożnik!",
+     "en": "Raise that hand! The blue corner wins!",
+     "plik_pl": "sedzia_534c6191.wav",
+     "plik_en": "sedzia_534c6191_en.wav",
+     "naroznik": "niebieski",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "f41d2a09",
+     "sytuacja": "nokaut_niebieski",
+     "opis": "sędzia: wygrana przez nokaut",
+     "pl": "Koniec walki! Przez nokaut wygrywa niebieski narożnik!",
+     "en": "The fight is over! The blue corner wins by knockout!",
+     "plik_pl": "sedzia_f41d2a09.wav",
+     "plik_en": "sedzia_f41d2a09_en.wav",
+     "naroznik": "niebieski",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "60d8ce9a",
+     "sytuacja": "punkty_niebieski",
+     "opis": "sędzia: wygrana na punkty",
+     "pl": "Pełny dystans! Na punkty wygrywa niebieski narożnik!",
+     "en": "The full distance! The blue corner wins on points!",
+     "plik_pl": "sedzia_60d8ce9a.wav",
+     "plik_en": "sedzia_60d8ce9a_en.wav",
+     "naroznik": "niebieski",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "28dd1319",
+     "sytuacja": "walkower_niebieski",
+     "opis": "sędzia: walkower",
+     "pl": "Walkower. Wygrywa niebieski narożnik.",
+     "en": "Walkover. The blue corner wins.",
+     "plik_pl": "sedzia_28dd1319.wav",
+     "plik_en": "sedzia_28dd1319_en.wav",
+     "naroznik": "niebieski",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "3d143944",
+     "sytuacja": "pokonany_niebieski",
+     "opis": "sędzia: przegrany",
+     "pl": "Przegrywa niebieski narożnik. Proszę o brawa dla obu stron.",
+     "en": "The blue corner loses. Applause for both sides, please.",
+     "plik_pl": "sedzia_3d143944.wav",
+     "plik_en": "sedzia_3d143944_en.wav",
+     "naroznik": "niebieski",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "f79db8d4",
+     "sytuacja": "druzyna_niebieski",
+     "opis": "sędzia: wygrywa drużyna",
+     "pl": "Wygrywa drużyna, niebieski narożnik!",
+     "en": "The team in the blue corner wins!",
+     "plik_pl": "sedzia_f79db8d4.wav",
+     "plik_en": "sedzia_f79db8d4_en.wav",
+     "naroznik": "niebieski",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "8c9f747f",
+     "sytuacja": "siec_czeka",
+     "opis": "sędzia: gra w sieci",
+     "pl": "Czekamy na drugą stronę. Proszę o cierpliwość.",
+     "en": "We are waiting for the other side. Please be patient.",
+     "plik_pl": "sedzia_8c9f747f.wav",
+     "plik_en": "sedzia_8c9f747f_en.wav",
+     "rodzaj": "czeka",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "89cc1d2d",
+     "sytuacja": "siec_wyszedl",
+     "opis": "sędzia: gra w sieci",
+     "pl": "Ktoś opuścił klatkę przed końcem. Walka zakończona.",
+     "en": "Someone left the cage early. The fight is over.",
+     "plik_pl": "sedzia_89cc1d2d.wav",
+     "plik_en": "sedzia_89cc1d2d_en.wav",
+     "rodzaj": "wyszedl",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "269da7be",
+     "sytuacja": "siec_przerwa",
+     "opis": "sędzia: gra w sieci",
+     "pl": "Przerwa techniczna! Nikt się nie rusza!",
+     "en": "Technical break! Nobody moves!",
+     "plik_pl": "sedzia_269da7be.wav",
+     "plik_en": "sedzia_269da7be_en.wav",
+     "rodzaj": "przerwa",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "279cfb7c",
+     "sytuacja": "siec_wraca",
+     "opis": "sędzia: gra w sieci",
+     "pl": "Wszyscy na miejscach. Wracamy!",
+     "en": "Everyone is back in place. We continue!",
+     "plik_pl": "sedzia_279cfb7c.wav",
+     "plik_en": "sedzia_279cfb7c_en.wav",
+     "rodzaj": "wraca",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "f691ba6f",
+     "sytuacja": "siec_rewanz",
+     "opis": "sędzia: gra w sieci",
+     "pl": "Rewanż przyjęty! Te same narożniki, nowa walka!",
+     "en": "Rematch accepted! Same corners, new fight!",
+     "plik_pl": "sedzia_f691ba6f.wav",
+     "plik_en": "sedzia_f691ba6f_en.wav",
+     "rodzaj": "rewanz",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "cc8f959e",
+     "sytuacja": "siec_widzowie",
+     "opis": "sędzia: gra w sieci",
+     "pl": "Widzowie zostają za siatką. Tak jest bezpieczniej.",
+     "en": "Spectators stay behind the fence. It is safer that way.",
+     "plik_pl": "sedzia_cc8f959e.wav",
+     "plik_en": "sedzia_cc8f959e_en.wav",
+     "rodzaj": "widzowie",
+     "emocja": "sedzia_rowno",
+     "tempo": 0.98
+    },
+    {
+     "id": "88864289",
+     "sytuacja": "mistrz_brax",
+     "opis": "sędzia: mistrz ligi",
+     "pl": "Mistrzem Ligi Braxhorn zostaje Brax! Pas do klatki!",
+     "en": "The champion of the Braxhorn League is Brax! Bring in the belt!",
+     "plik_pl": "sedzia_88864289.wav",
+     "plik_en": "sedzia_88864289_en.wav",
+     "o_kim": "brax",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "bddba328",
+     "sytuacja": "mistrz_nyxa",
+     "opis": "sędzia: mistrz ligi",
+     "pl": "Mistrzynią Ligi Braxhorn zostaje Nyxa! Pas do klatki!",
+     "en": "The champion of the Braxhorn League is Nyxa! Bring in the belt!",
+     "plik_pl": "sedzia_bddba328.wav",
+     "plik_en": "sedzia_bddba328_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "6f59ccb1",
+     "sytuacja": "mistrz_krov",
+     "opis": "sędzia: mistrz ligi",
+     "pl": "Mistrzem Ligi Braxhorn zostaje Krov! Pas do klatki!",
+     "en": "The champion of the Braxhorn League is Krov! Bring in the belt!",
+     "plik_pl": "sedzia_6f59ccb1.wav",
+     "plik_en": "sedzia_6f59ccb1_en.wav",
+     "o_kim": "krov",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "e6ef5136",
+     "sytuacja": "mistrz_vexa",
+     "opis": "sędzia: mistrz ligi",
+     "pl": "Mistrzynią Ligi Braxhorn zostaje Vexa! Pas do klatki!",
+     "en": "The champion of the Braxhorn League is Vexa! Bring in the belt!",
+     "plik_pl": "sedzia_e6ef5136.wav",
+     "plik_en": "sedzia_e6ef5136_en.wav",
+     "o_kim": "vexa",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "d756b6d7",
+     "sytuacja": "mistrz_danny",
+     "opis": "sędzia: mistrz ligi",
+     "pl": "Mistrzem Ligi Braxhorn zostaje Danny! Pas do klatki!",
+     "en": "The champion of the Braxhorn League is Danny! Bring in the belt!",
+     "plik_pl": "sedzia_d756b6d7.wav",
+     "plik_en": "sedzia_d756b6d7_en.wav",
+     "o_kim": "danny",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "46fdbdd1",
+     "sytuacja": "mistrz_nina",
+     "opis": "sędzia: mistrz ligi",
+     "pl": "Mistrzynią Ligi Braxhorn zostaje Nina! Pas do klatki!",
+     "en": "The champion of the Braxhorn League is Nina! Bring in the belt!",
+     "plik_pl": "sedzia_46fdbdd1.wav",
+     "plik_en": "sedzia_46fdbdd1_en.wav",
+     "o_kim": "nina",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "aa460973",
+     "sytuacja": "mistrz_bokser",
+     "opis": "sędzia: mistrz ligi",
+     "pl": "Mistrzem Ligi Braxhorn zostaje Bokser! Pas do klatki!",
+     "en": "The champion of the Braxhorn League is Bokser! Bring in the belt!",
+     "plik_pl": "sedzia_aa460973.wav",
+     "plik_en": "sedzia_aa460973_en.wav",
+     "o_kim": "bokser",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "f87581ab",
+     "sytuacja": "mistrz_pitbull",
+     "opis": "sędzia: mistrz ligi",
+     "pl": "Mistrzem Ligi Braxhorn zostaje Pitbull! Pas do klatki!",
+     "en": "The champion of the Braxhorn League is Pitbull! Bring in the belt!",
+     "plik_pl": "sedzia_f87581ab.wav",
+     "plik_en": "sedzia_f87581ab_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "a9ddf203",
+     "sytuacja": "mistrz_goryl",
+     "opis": "sędzia: mistrz ligi",
+     "pl": "Mistrzem Ligi Braxhorn zostaje Goryl! Pas do klatki!",
+     "en": "The champion of the Braxhorn League is Goryl! Bring in the belt!",
+     "plik_pl": "sedzia_a9ddf203.wav",
+     "plik_en": "sedzia_a9ddf203_en.wav",
+     "o_kim": "goryl",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
+    },
+    {
+     "id": "6339731d",
+     "sytuacja": "mistrz_bulldog",
+     "opis": "sędzia: mistrz ligi",
+     "pl": "Mistrzem Ligi Braxhorn zostaje Bulldog! Pas do klatki!",
+     "en": "The champion of the Braxhorn League is Bulldog! Bring in the belt!",
+     "plik_pl": "sedzia_6339731d.wav",
+     "plik_en": "sedzia_6339731d_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "zapowiedz",
+     "tempo": 0.94
     }
    ],
    "juz_nagrane": [
@@ -21301,6 +26831,316 @@
      "miejsce": "KASYNO",
      "emocja": "spokojnie",
      "tempo": 1.0
+    },
+    {
+     "id": "fb8b17c9",
+     "sytuacja": "wygral_brax",
+     "opis": "komentarz: kto wygrał",
+     "pl": "Brax wygrywa! I nawet się nie uśmiechnął! Cały Brax!",
+     "en": "Brax wins! And he didn't even smile! That's Brax!",
+     "plik_pl": "komentator_fb8b17c9.wav",
+     "plik_en": "komentator_fb8b17c9_en.wav",
+     "o_kim": "brax",
+     "emocja": "kom_wybuch",
+     "tempo": 1.28
+    },
+    {
+     "id": "0e2fe3d8",
+     "sytuacja": "wygral_nyxa",
+     "opis": "komentarz: kto wygrał",
+     "pl": "Nyxa wygrywa! Proszę wstać, to jest królowa!",
+     "en": "Nyxa wins! On your feet, that's the queen!",
+     "plik_pl": "komentator_0e2fe3d8.wav",
+     "plik_en": "komentator_0e2fe3d8_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "kom_wybuch",
+     "tempo": 1.28
+    },
+    {
+     "id": "0e92da92",
+     "sytuacja": "wygral_krov",
+     "opis": "komentarz: kto wygrał",
+     "pl": "Krov wygrywa! Wywiadu nie będzie, wystarczy wynik!",
+     "en": "Krov wins! No interview, the result will do!",
+     "plik_pl": "komentator_0e92da92.wav",
+     "plik_en": "komentator_0e92da92_en.wav",
+     "o_kim": "krov",
+     "emocja": "kom_wybuch",
+     "tempo": 1.28
+    },
+    {
+     "id": "a620f318",
+     "sytuacja": "wygral_vexa",
+     "opis": "komentarz: kto wygrał",
+     "pl": "Vexa wygrywa! Macie ją w kadrze?! Już jej nie ma!",
+     "en": "Vexa wins! Got her on camera?! She's already gone!",
+     "plik_pl": "komentator_a620f318.wav",
+     "plik_en": "komentator_a620f318_en.wav",
+     "o_kim": "vexa",
+     "emocja": "kom_wybuch",
+     "tempo": 1.28
+    },
+    {
+     "id": "e9aed50c",
+     "sytuacja": "wygral_danny",
+     "opis": "komentarz: kto wygrał",
+     "pl": "Danny wygrywa! Spokojnie, uczciwie, jak z zeszytu!",
+     "en": "Danny wins! Calm, honest, straight from the notebook!",
+     "plik_pl": "komentator_e9aed50c.wav",
+     "plik_en": "komentator_e9aed50c_en.wav",
+     "o_kim": "danny",
+     "emocja": "kom_wybuch",
+     "tempo": 1.28
+    },
+    {
+     "id": "89be9f0f",
+     "sytuacja": "wygral_nina",
+     "opis": "komentarz: kto wygrał",
+     "pl": "Nina wygrywa! Zrobiła to ciszej, niż ja oddycham!",
+     "en": "Nina wins! She did it quieter than I breathe!",
+     "plik_pl": "komentator_89be9f0f.wav",
+     "plik_en": "komentator_89be9f0f_en.wav",
+     "o_kim": "nina",
+     "emocja": "kom_wybuch",
+     "tempo": 1.28
+    },
+    {
+     "id": "2f12cdc1",
+     "sytuacja": "wygral_bokser",
+     "opis": "komentarz: kto wygrał",
+     "pl": "Bokser wygrywa! Będzie o tym mówił do wiosny!",
+     "en": "Bokser wins! He'll be talking about it until spring!",
+     "plik_pl": "komentator_2f12cdc1.wav",
+     "plik_en": "komentator_2f12cdc1_en.wav",
+     "o_kim": "bokser",
+     "emocja": "kom_wybuch",
+     "tempo": 1.28
+    },
+    {
+     "id": "148f0ded",
+     "sytuacja": "wygral_pitbull",
+     "opis": "komentarz: kto wygrał",
+     "pl": "Pitbull wygrywa! Niech mu ktoś powie, że już po gongu!",
+     "en": "Pitbull wins! Somebody tell him the bell has rung!",
+     "plik_pl": "komentator_148f0ded.wav",
+     "plik_en": "komentator_148f0ded_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "kom_wybuch",
+     "tempo": 1.28
+    },
+    {
+     "id": "fdbdc39e",
+     "sytuacja": "wygral_goryl",
+     "opis": "komentarz: kto wygrał",
+     "pl": "Goryl wygrywa! Hala się trzęsie, a kuchnia już grzeje!",
+     "en": "Goryl wins! The arena's shaking and the kitchen's heating up!",
+     "plik_pl": "komentator_fdbdc39e.wav",
+     "plik_en": "komentator_fdbdc39e_en.wav",
+     "o_kim": "goryl",
+     "emocja": "kom_wybuch",
+     "tempo": 1.28
+    },
+    {
+     "id": "ca1b4202",
+     "sytuacja": "wygral_bulldog",
+     "opis": "komentarz: kto wygrał",
+     "pl": "Bulldog wygrywa! Do przodu, do przodu i jeszcze raz do przodu!",
+     "en": "Bulldog wins! Forward, forward and forward again!",
+     "plik_pl": "komentator_ca1b4202.wav",
+     "plik_en": "komentator_ca1b4202_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "kom_wybuch",
+     "tempo": 1.28
+    },
+    {
+     "id": "cf32f54c",
+     "sytuacja": "przegral_brax",
+     "opis": "komentarz: kto przegrał",
+     "pl": "Brax dziś przegrywa. Znam go, rano będzie na sali.",
+     "en": "Brax loses tonight. I know him, he'll be at the gym by morning.",
+     "plik_pl": "komentator_cf32f54c.wav",
+     "plik_en": "komentator_cf32f54c_en.wav",
+     "o_kim": "brax",
+     "emocja": "kom_szacunek",
+     "tempo": 0.94
+    },
+    {
+     "id": "968bdcf4",
+     "sytuacja": "przegral_nyxa",
+     "opis": "komentarz: kto przegrał",
+     "pl": "Nyxa przegrywa. Schodzi sama, z podniesioną głową.",
+     "en": "Nyxa loses. She walks off on her own, head held high.",
+     "plik_pl": "komentator_968bdcf4.wav",
+     "plik_en": "komentator_968bdcf4_en.wav",
+     "o_kim": "nyxa",
+     "emocja": "kom_szacunek",
+     "tempo": 0.94
+    },
+    {
+     "id": "26c80165",
+     "sytuacja": "przegral_krov",
+     "opis": "komentarz: kto przegrał",
+     "pl": "Krov przegrywa. Nic nie powie, ale zapamięta wszystko.",
+     "en": "Krov loses. He won't say a thing, but he'll remember everything.",
+     "plik_pl": "komentator_26c80165.wav",
+     "plik_en": "komentator_26c80165_en.wav",
+     "o_kim": "krov",
+     "emocja": "kom_szacunek",
+     "tempo": 0.94
+    },
+    {
+     "id": "358715b0",
+     "sytuacja": "przegral_vexa",
+     "opis": "komentarz: kto przegrał",
+     "pl": "Vexa przegrywa. Pierwszy raz widzę, że stoi w miejscu.",
+     "en": "Vexa loses. First time I've ever seen her standing still.",
+     "plik_pl": "komentator_358715b0.wav",
+     "plik_en": "komentator_358715b0_en.wav",
+     "o_kim": "vexa",
+     "emocja": "kom_szacunek",
+     "tempo": 0.94
+    },
+    {
+     "id": "59b69f95",
+     "sytuacja": "przegral_danny",
+     "opis": "komentarz: kto przegrał",
+     "pl": "Danny przegrywa i pierwszy gratuluje. Klasa.",
+     "en": "Danny loses, and he's the first to say congratulations. Class.",
+     "plik_pl": "komentator_59b69f95.wav",
+     "plik_en": "komentator_59b69f95_en.wav",
+     "o_kim": "danny",
+     "emocja": "kom_szacunek",
+     "tempo": 0.94
+    },
+    {
+     "id": "39dd6b02",
+     "sytuacja": "przegral_nina",
+     "opis": "komentarz: kto przegrał",
+     "pl": "Nina przegrywa. Kiwnęła głową i to cały jej komentarz.",
+     "en": "Nina loses. She nodded, and that's all the comment you'll get.",
+     "plik_pl": "komentator_39dd6b02.wav",
+     "plik_en": "komentator_39dd6b02_en.wav",
+     "o_kim": "nina",
+     "emocja": "kom_szacunek",
+     "tempo": 0.94
+    },
+    {
+     "id": "44cfc773",
+     "sytuacja": "przegral_bokser",
+     "opis": "komentarz: kto przegrał",
+     "pl": "Bokser przegrywa. Wróci mądrzejszy. Może trochę cichszy.",
+     "en": "Bokser loses. He'll come back wiser. Maybe a bit quieter.",
+     "plik_pl": "komentator_44cfc773.wav",
+     "plik_en": "komentator_44cfc773_en.wav",
+     "o_kim": "bokser",
+     "emocja": "kom_szacunek",
+     "tempo": 0.94
+    },
+    {
+     "id": "f99abeeb",
+     "sytuacja": "przegral_pitbull",
+     "opis": "komentarz: kto przegrał",
+     "pl": "Pitbull przegrywa. Serca miał dzisiaj za dwóch.",
+     "en": "Pitbull loses. He had the heart of two fighters tonight.",
+     "plik_pl": "komentator_f99abeeb.wav",
+     "plik_en": "komentator_f99abeeb_en.wav",
+     "o_kim": "pitbull",
+     "emocja": "kom_szacunek",
+     "tempo": 0.94
+    },
+    {
+     "id": "fca19837",
+     "sytuacja": "przegral_goryl",
+     "opis": "komentarz: kto przegrał",
+     "pl": "Goryl przegrywa. Wielki człowiek i wielkie brawa.",
+     "en": "Goryl loses. A big man and a big round of applause.",
+     "plik_pl": "komentator_fca19837.wav",
+     "plik_en": "komentator_fca19837_en.wav",
+     "o_kim": "goryl",
+     "emocja": "kom_szacunek",
+     "tempo": 0.94
+    },
+    {
+     "id": "b5a18fba",
+     "sytuacja": "przegral_bulldog",
+     "opis": "komentarz: kto przegrał",
+     "pl": "Bulldog przegrywa. Nie pytajcie go o to, bo zaprzeczy.",
+     "en": "Bulldog loses. Don't ask him about it, he'll deny it.",
+     "plik_pl": "komentator_b5a18fba.wav",
+     "plik_en": "komentator_b5a18fba_en.wav",
+     "o_kim": "bulldog",
+     "emocja": "kom_szacunek",
+     "tempo": 0.94
+    },
+    {
+     "id": "77a0e726",
+     "sytuacja": "wygral_czerwony",
+     "opis": "komentarz: kto wygrał",
+     "pl": "Czerwony narożnik wygrywa! Co to była za walka!",
+     "en": "The red corner wins! What a fight that was!",
+     "plik_pl": "komentator_77a0e726.wav",
+     "plik_en": "komentator_77a0e726_en.wav",
+     "naroznik": "czerwony",
+     "emocja": "kom_wybuch",
+     "tempo": 1.28
+    },
+    {
+     "id": "bdb4befb",
+     "sytuacja": "wygral_niebieski",
+     "opis": "komentarz: kto wygrał",
+     "pl": "Niebieski narożnik wygrywa! Hala oszalała!",
+     "en": "The blue corner wins! The arena has gone wild!",
+     "plik_pl": "komentator_bdb4befb.wav",
+     "plik_en": "komentator_bdb4befb_en.wav",
+     "naroznik": "niebieski",
+     "emocja": "kom_wybuch",
+     "tempo": 1.28
+    },
+    {
+     "id": "8bd4741f",
+     "sytuacja": "przegral_czerwony",
+     "opis": "komentarz: kto przegrał",
+     "pl": "Czerwony narożnik przegrywa. Ale wstydu tu nie ma.",
+     "en": "The red corner loses. But there's no shame in it.",
+     "plik_pl": "komentator_8bd4741f.wav",
+     "plik_en": "komentator_8bd4741f_en.wav",
+     "naroznik": "czerwony",
+     "emocja": "kom_szacunek",
+     "tempo": 0.94
+    },
+    {
+     "id": "67868d8c",
+     "sytuacja": "przegral_niebieski",
+     "opis": "komentarz: kto przegrał",
+     "pl": "Niebieski narożnik przegrywa. Do rewanżu jeden krok.",
+     "en": "The blue corner loses. A rematch is one step away.",
+     "plik_pl": "komentator_67868d8c.wav",
+     "plik_en": "komentator_67868d8c_en.wav",
+     "naroznik": "niebieski",
+     "emocja": "kom_szacunek",
+     "tempo": 0.94
+    },
+    {
+     "id": "6c6d71a7",
+     "sytuacja": "kom_lustro",
+     "opis": "komentarz: dwie takie same postacie",
+     "pl": "Proszę nie regulować odbiorników! Oni naprawdę są tacy sami!",
+     "en": "Do not adjust your sets! They really are the same!",
+     "plik_pl": "komentator_6c6d71a7.wav",
+     "plik_en": "komentator_6c6d71a7_en.wav",
+     "emocja": "kom_szybko",
+     "tempo": 1.18
+    },
+    {
+     "id": "9061afa0",
+     "sytuacja": "kom_wyszedl",
+     "opis": "komentarz: gracz wyszedł",
+     "pl": "Jeden narożnik jest pusty! Tego jeszcze nie komentowałem!",
+     "en": "One corner is empty! I've never called this before!",
+     "plik_pl": "komentator_9061afa0.wav",
+     "plik_en": "komentator_9061afa0_en.wav",
+     "emocja": "kom_szybko",
+     "tempo": 1.18
     }
    ],
    "juz_nagrane": [
@@ -88366,6 +94206,188 @@
    ]
   }
  ],
+ "po_walce": {
+  "cel": "Po każdej walce gracz widzi i słyszy, kto wygrał, kto przegrał i jak. Dotyczy też walk, w których Brax nie walczy.",
+  "stan_dzis": [
+   "BraxLigaMM: po walce Braxa jest tylko napis „Wygrywasz walkę w lidze!” albo „Przegrywasz. Liczy się następna.”, po cudzej walce nie ma nic.",
+   "Sędzia ma nagrania po angielsku i bez imion (First, Second, Winner, Red, Blue). Second mówi „his opponent” także o Nyxie, Vexie i Ninie.",
+   "Sędzia znika 9,5 s po walce, to za krótko na całą kolejkę."
+  ],
+  "zasady": [
+   "Każdy krok rusza, gdy skończy się nagranie poprzedniego, plus 0,3 s. Bez nagrania: 1,8 s i 0,06 s na znak.",
+   "Każde zdanie ma napis z imieniem mówiącego na dole ekranu, w języku gry, przez cały czas nagrania. Napisów nie wolno wyłączyć razem z dźwiękiem.",
+   "Przycisk pomija mowę. Tablica z wynikiem zostaje wtedy jeszcze 4 s.",
+   "Gesty, wygląd i ruchy sędziego bez zmian, wymienia się tylko głos. Gest trzyma się tak długo, jak trwa nagranie.",
+   "Sędzia i kamera zostają do końca kolejki (Sprzatnij dopiero po ostatnim kroku)."
+  ],
+  "przed_walka": [
+   {
+    "gest": "Welcome",
+    "kto": "sedzia",
+    "kwestia": "zap_start przed pierwszą walką gali, zap_wieczoru przed walką w Champion Arenie"
+   },
+   {
+    "kto": "sedzia",
+    "kwestia": "para_<a>_<b>, szukać w obu kolejnościach imion",
+    "ekran": "A  PRZECIWKO  B, bilans obu z tabeli"
+   },
+   {
+    "gest": "First",
+    "kto": "sedzia",
+    "kwestia": "czerwony_<a>",
+    "ekran": "imię, wiek, bilans, czerwony pasek"
+   },
+   {
+    "gest": "Second",
+    "kto": "sedzia",
+    "kwestia": "niebieski_<b>",
+    "ekran": "imię, wiek, bilans, niebieski pasek"
+   },
+   {
+    "gest": "Rules",
+    "kto": "sedzia",
+    "kwestia": "klatka_zasady"
+   },
+   {
+    "kto": "zawodnicy",
+    "kwestia": "do_<rywal> albo przed"
+   },
+   {
+    "gest": "Ready",
+    "kto": "sedzia",
+    "kwestia": "gotowy_<a>"
+   },
+   {
+    "gest": "ReadyBlue",
+    "kto": "sedzia",
+    "kwestia": "gotowy_<b>"
+   },
+   {
+    "gest": "Fight",
+    "kto": "sedzia",
+    "kwestia": "klatka_start"
+   }
+  ],
+  "po_walce": [
+   {
+    "gest": "End",
+    "kto": "komentator",
+    "kwestia": "kom_nokaut po nokaucie, kom_decyzja po czasie"
+   },
+   {
+    "gest": "Winner",
+    "kto": "sedzia",
+    "kwestia": "nokaut_<zwyciezca>, punkty_<zwyciezca> albo walkower_<zwyciezca>; przy innym końcu wynik_<rodzaj> i zwyciezca_<zwyciezca>",
+    "ekran": "TABLICA"
+   },
+   {
+    "kto": "komentator",
+    "kwestia": "wygral_<zwyciezca>"
+   },
+   {
+    "kto": "sedzia",
+    "kwestia": "pokonany_<przegrany>"
+   },
+   {
+    "kto": "zwyciezca",
+    "kwestia": "wygrana_z_<przegrany>"
+   },
+   {
+    "kto": "przegrany",
+    "kwestia": "przegrana_z_<zwyciezca>"
+   },
+   {
+    "kto": "komentator",
+    "kwestia": "przegral_<przegrany>"
+   },
+   {
+    "gest": "Watch",
+    "kto": "sedzia",
+    "kwestia": "klatka_koniec"
+   }
+  ],
+  "tablica": {
+   "pl": [
+    "WYGRYWA: {zwyciezca}",
+    "PRZEGRYWA: {przegrany}",
+    "{sposob} · {czas}",
+    "Punkty w lidze: {zwyciezca} {pkt}, miejsce {miejsce}",
+    "Następna walka: {data}, {rywal}"
+   ],
+   "en": [
+    "WINNER: {zwyciezca}",
+    "DEFEATED: {przegrany}",
+    "{sposob} · {czas}",
+    "League points: {zwyciezca} {pkt}, rank {miejsce}",
+    "Next fight: {data}, {rywal}"
+   ],
+   "sposob": {
+    "ko": [
+     "NOKAUT",
+     "KNOCKOUT"
+    ],
+    "punkty": [
+     "NA PUNKTY",
+     "ON POINTS"
+    ],
+    "walkower": [
+     "WALKOWER",
+     "WALKOVER"
+    ],
+    "przerwanie": [
+     "PRZERWANA PRZEZ SĘDZIEGO",
+     "REFEREE STOPPAGE"
+    ],
+    "lekarz": [
+     "DECYZJA LEKARZA",
+     "DOCTOR STOPPAGE"
+    ],
+    "naroznik": [
+     "PODDANA PRZEZ NAROŻNIK",
+     "CORNER STOPPAGE"
+    ],
+    "poddanie": [
+     "PODDANIE",
+     "SUBMISSION"
+    ],
+    "dyskwalifikacja": [
+     "DYSKWALIFIKACJA",
+     "DISQUALIFICATION"
+    ],
+    "remis": [
+     "REMIS",
+     "DRAW"
+    ],
+    "nierozstrzygnieta": [
+     "NIEROZSTRZYGNIĘTA",
+     "NO CONTEST"
+    ]
+   },
+   "uwagi": [
+    "Imiona zawsze w mianowniku, więc nic się nie odmienia.",
+    "Zwycięzca większy i na górze, przegrany pod nim, bez wyśmiewania.",
+    "Walka Braxa: dodatkowo nagroda, którą gra już wypłaca (5000 nokaut, 3000 punkty, 500 przegrana).",
+    "Te same dane pokazać na telebimie w arenie i w telewizorach."
+   ]
+  },
+  "cudza_walka": "Gdy gracz jest daleko od areny: krótki napis „Wygrywa {zwyciezca}, przegrywa {przegrany}. {sposob}.” na 5 s, bez głosu.",
+  "koniec_sezonu": "mistrz_<id> i tablica z całą tabelą ligi.",
+  "czego_dzis_nie_ma": "W lidze są dziś nokaut, punkty i walkower. Pozostałe zakończenia, rundy 1–5 i drużyny mają gotowe kwestie na później. Nic nie trzeba przez to zmieniać w walce."
+ },
+ "gra_w_sieci": {
+  "stan": "Same teksty i zasady. Gra w sieci nie jest zrobiona.",
+  "zasady": [
+   "Kwestię wybiera jeden komputer (gospodarz walki) i wysyła wszystkim tylko jej id i godzinę startu. Każdy odtwarza ją u siebie w swoim języku, bo id jest wspólne dla polskiego i angielskiego.",
+   "Zawodnik mówi swoim głosem, bez względu na to, kto nim gra. Nazwy graczy są tylko na ekranie, nie da się ich nagrać: „WYGRYWA: Nazwa (Krov)”.",
+   "Własna nazwa gracza idzie na ekran po filtrze brzydkich słów.",
+   "Dwie takie same postacie: para_<id>_<id>, potem wersje z narożnikiem (nokaut_czerwony, punkty_niebieski, pokonany_czerwony), a zawodnicy mówią wygrana_z_<swoje id> i przegrana_z_<swoje id>.",
+   "Drużyny: druzyna_czerwony albo druzyna_niebieski.",
+   "Każdy gracz widzi u siebie WYGRANA albo PRZEGRANA, widzowie widzą WYGRYWA i PRZEGRYWA.",
+   "Gracz traci połączenie: siec_przerwa, czekanie 20 s, powrót = siec_wraca, brak powrotu = siec_wyszedl i walkower_<zostal>.",
+   "Kwestii do Braxa jako gospodarza miasta nie puszczać, gdy gracz gra inną postacią."
+  ],
+  "kwestie": "siec_czeka, siec_wyszedl, siec_przerwa, siec_wraca, siec_rewanz, siec_widzowie, kom_lustro, kom_wyszedl"
+ },
  "silnik_zycia": {
   "cel": "Każda ze 128 osób ma swój powód, żeby być tam, gdzie jest: pracę, posiłek, znajomych, sen. Nikt nie chodzi losowo i nikt nie stoi w dwóch miejscach naraz.",
   "kolejnosc_decyzji": [
