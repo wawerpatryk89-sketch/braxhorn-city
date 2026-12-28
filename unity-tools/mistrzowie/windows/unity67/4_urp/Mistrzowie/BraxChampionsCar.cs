@@ -6,7 +6,7 @@ using UnityEngine;
 // Interacts through the EXISTING city action button + joystick + follow camera.
 // No invisible barrier, new road, traffic NPC or substitute car mesh is generated.
 [DisallowMultipleComponent]
-public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
+public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
 {
     public Transform driverSeat, doorApproach, doorHinge;
     public bool tylkoSPKP;
@@ -855,6 +855,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
 
     void FixedUpdate()
     {
+        if (Spada && physicsBody && bodyCollider) { KrokUpadku(Time.fixedDeltaTime); return; }
         if (Proxy || !driver || transition || !physicsBody || !bodyCollider) return;
         if (!KierowcaSPKP(driver)) { speed = 0f; control = Vector2.zero; steerInput = 0f; return; }
         float dt = Time.fixedDeltaTime;
@@ -889,7 +890,8 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         float yawCap = Mathf.Lerp(Mathf.Min(lowSpeedYawRate, maxYawRate), maxYawRate, Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(lowYawKph, fullYawKph, SpeedKph)));
         maxTurn = Mathf.Min(maxTurn, yawCap * Mathf.Deg2Rad * (sliding ? driftLateralFactor : 1f));
         turn = Mathf.Clamp(turn, -maxTurn, maxTurn);
-        var nextRotation = physicsBody.rotation * Quaternion.Euler(0, turn * Mathf.Rad2Deg * dt, 0);
+        bool teren = WTerenie;
+        var nextRotation = (teren ? Quaternion.Euler(0f, physicsBody.rotation.eulerAngles.y, 0f) : physicsBody.rotation) * Quaternion.Euler(0, turn * Mathf.Rad2Deg * dt, 0);
         // The car travels along travelDir, which follows the body heading at the tyres' grip rate: instantly on
         // grip, slowly with the handbrake pulled -> the body swings round while the car keeps sliding (drift).
         Vector3 heading = nextRotation * Vector3.forward;
@@ -898,9 +900,9 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         Vector3 delta = travelDir * speed * dt;
         var next = physicsBody.position + delta;
 
-        bool hasGround = DriveableGround(next, nextRotation, out Vector3 grounded);
-        RaycastHit blocker = default;
-        bool blocked = hasGround && ObstacleOnVisibleCarPath(delta, nextRotation, out blocker);
+        RaycastHit blocker = default; Vector3 grounded = next; bool hasGround, blocked;
+        if (teren) { bool jedzie = KrokTerenu(delta, nextRotation, turn, dt, out string powod, out blocker); hasGround = jedzie || powod == "obstacle"; blocked = !jedzie; if (Spada) return; }
+        else { hasGround = DriveableGround(next, nextRotation, out grounded); blocked = hasGround && ObstacleOnVisibleCarPath(delta, nextRotation, out blocker); }
         if (!hasGround || blocked)
         {
             speed = Mathf.MoveTowards(speed, 0f, braking * dt);
@@ -908,8 +910,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
             return;
         }
 
-        physicsBody.MoveRotation(nextRotation);
-        physicsBody.MovePosition(grounded);
+        if (!teren) { physicsBody.MoveRotation(nextRotation); physicsBody.MovePosition(grounded); }
         // Prędkość jest podana w skali świata K, promień koła w metrach modelu.
         wheelAngle += speed * dt * Mathf.Rad2Deg / (promienToczenia * Mathf.Max(.01f, worldScale));
         foreach (var wheel in rollingWheels)

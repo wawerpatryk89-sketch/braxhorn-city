@@ -510,6 +510,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         }
         if(since<AutoCameraDelay)return;
         if(camSpeed<(water?.8f:.6f))return;
+        if(championsCar&&championsCar.Spada)return;   // auto koziołkuje: kamera patrzy, a nie kręci się z nim
         Vector3 f=championsCar?championsCar.transform.forward:vessel?vessel.transform.forward:transform.forward;f.y=0;if(f.sqrMagnitude<.01f)return;
         float wantYaw=Mathf.Atan2(-f.x,-f.z)*Mathf.Rad2Deg;   // kamera po przeciwnej stronie niż przód postaci
         float delta=Mathf.DeltaAngle(yaw,wantYaw);
