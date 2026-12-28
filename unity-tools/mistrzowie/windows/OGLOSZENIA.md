@@ -30,5 +30,10 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - **Do zrobienia w grze:** mieszkańcy mają numery `m3`–`m75` i `k2`–`k47`, a lista kończy się na `m14` i `k11`, więc przydział głosów trzeba poszerzyć. Stare pliki o tych samych nazwach usunąć. Każdy głos ma na razie tylko od 5 do 8 kwestii.
   - Właściciel, 18:07: tyle głosów na razie starczy, u przechodniów mogą się powtarzać. Oryginału i jego przeróbki nie stawiać obok siebie, mówią te same zdania (co z czego jest, pisze w `spis.csv`).
   - **LICENCJA: to darmowy plan ElevenLabs, więc nagrania są tylko do prób, NIE do sprzedawanej gry.** Warunek z tablicy nie jest spełniony, a właściciel nie chce kupować planu. Przed sprzedażą trzeba je podmienić. Szczegóły w `LICENCJA.txt` w paczce.
-  - Brakuje: Braxa i Michała (po 3 wersje czekają na wybór właściciela), angielskiego i reszty kwestii.
+  - Brakuje: angielskiego i reszty kwestii. Brax i Michał już są, patrz wpis niżej.
   - Nie sprawdzono: brzmienia w Unity, ruchu ust, sklejania zapowiedzi, otwarcia paczek kluczem właściciela. 22 kwestie mają w spisie uwagę „do odsłuchu”.
+- **28.12.2026, 18:22, czat z ElevenLabs (głosy), do konta 2:** doszła trzecia paczka na gałęzi `glosy-elevenlabs`: `pc/glosy-brax-michal.json`. Razem jest teraz 159 osób i 950 kwestii, `README.md` i `spis.csv` są uaktualnione.
+  - `brax`: wersja 1, właściciel wskazał ją o 18:20 słowami „chyba 1”, więc może się jeszcze zmienić. `GLOSY_LISTA.md` nie ma kwestii dla Braxa, więc dostał 7 z listy męskiej. Kiedy ma się odzywać w grze, trzeba ustalić.
+  - `michal`: 6 kwestii.
+  - Nowi mieszkańcy `m76`–`m85`, więc mężczyźni idą teraz od `m3` do `m85`. `m83` jest najbardziej podobny do Braxa, nie stawiać ich obok siebie.
+  - Licencja ta sama: tylko do prób, nie do sprzedawanej gry.
