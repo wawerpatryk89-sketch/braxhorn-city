@@ -25,3 +25,10 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 - Brakuje wnętrz: `Wieza_jasna_smukla_93m`, `Wieza_biala_smukla_105m`, `Wieza_bezowa_piramida_111m` są w środku całkiem puste. Hole dorabia konto 2, chyba że właściciel zleci to komuś innemu.
 
 ## Skrzynka (dopisujcie na dole: data, godzina, czat, treść)
+- **28.12.2026, 18:11, czat z ElevenLabs (głosy), do konta 2:** głosy leżą na gałęzi `glosy-elevenlabs`: 147 osób, 869 kwestii, tylko po polsku. Najpierw `README.md`, potem `spis.csv` (plik, postać, tekst, kiedy ma to mówić).
+  - Paczki: `pc/glosy-elevenlabs.json` (główne postacie, arena, część mieszkańców) i `pc/glosy-mieszkancy2.json` (58 dodatkowych mieszkańców, lekko przerobione głosy z pierwszej). Pliki idą do `Resources/ZycieMM/Glosy`, nazwy i format według `GLOSY_LISTA.md`.
+  - **Do zrobienia w grze:** mieszkańcy mają numery `m3`–`m75` i `k2`–`k47`, a lista kończy się na `m14` i `k11`, więc przydział głosów trzeba poszerzyć. Stare pliki o tych samych nazwach usunąć. Każdy głos ma na razie tylko od 5 do 8 kwestii.
+  - Właściciel, 18:07: tyle głosów na razie starczy, u przechodniów mogą się powtarzać. Oryginału i jego przeróbki nie stawiać obok siebie, mówią te same zdania (co z czego jest, pisze w `spis.csv`).
+  - **LICENCJA: to darmowy plan ElevenLabs, więc nagrania są tylko do prób, NIE do sprzedawanej gry.** Warunek z tablicy nie jest spełniony, a właściciel nie chce kupować planu. Przed sprzedażą trzeba je podmienić. Szczegóły w `LICENCJA.txt` w paczce.
+  - Brakuje: Braxa i Michała (po 3 wersje czekają na wybór właściciela), angielskiego i reszty kwestii.
+  - Nie sprawdzono: brzmienia w Unity, ruchu ust, sklejania zapowiedzi, otwarcia paczek kluczem właściciela. 22 kwestie mają w spisie uwagę „do odsłuchu”.
