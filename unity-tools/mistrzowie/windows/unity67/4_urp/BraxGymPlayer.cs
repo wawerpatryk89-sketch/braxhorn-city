@@ -62,6 +62,11 @@ public sealed class BraxGymPlayer : MonoBehaviour
     private Vector2 move;
     const float Pochylenie = 9f;   // właściciel 26.12: kamera nie patrzy już w kostkę, widać miasto i sylwetkę (było 19°)
     private float yaw, pitch = Pochylenie, distance = BraxKameraStandard.Pieszo, vertical, speed;   // ZASADY 10.8: camera numbers only from the standard
+#if BRAX_WINDOWS
+    // dla BraxSkokMM: skok oddaje graczowi pęd i od razu wraca do biegu
+    public float PredkoscMM { get => speed; set => speed = value; } public float PionMM { get => vertical; set => vertical = value; }
+    public void PoSkokuMM() { actionEnd = 0f; jumpPending = false; if (clips && clips["Run"] != null) { action = "Run"; clips["Run"].wrapMode = WrapMode.Loop; clips["Run"].speed = Mathf.Max(.65f, speed / 5f); clips.Play("Run", PlayMode.StopAll); } }
+#endif
     private float actionEnd, hitAt, stateAt;
     private string action = "Idle"; /// <summary>co teraz robi postać (tylko do odczytu: dźwięki, ręka w liściach)</summary>
     public string RuchPC => action; public bool WAkcjiPC => Time.time < actionEnd;
@@ -206,6 +211,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
         if(Time.time<actionEnd||vessel||seat||championsCar)return;
         if(key=="punch")StartAction("Punch",1.25f,.43f);
         else if(key=="kick")StartAction("Kick",1.2f,.60f);
+#if BRAX_WINDOWS
+        else if(key=="jump" && body.isGrounded && !jumpPending && !Swimming && BraxSkokMM.Sprobuj(this,speed)){}   // w biegu: nagrany skok albo przeskok przez przeszkodę
+#endif
         else if(key=="jump" && body.isGrounded && !jumpPending){StartAction("Jump",1.35f,-1);jumpPending=true;jumpDeadline=Time.time+.30f;hipsPrevY=float.NaN;}
     }
     public bool UgryzienieRekina(float dno,float tafla,Vector3 kierunek)
@@ -302,6 +310,10 @@ public sealed class BraxGymPlayer : MonoBehaviour
         float dt=Mathf.Min(Time.deltaTime,.12f);
         simulationTime+=dt;
         if(Martwy){OpadajPoUgryzieniu(dt);return;}
+#if BRAX_WINDOWS
+        if(BraxZdrowieMM.Trzymany||BraxZdrowieMM.Lezy){speed=0;vertical=0;move=Vector2.zero;return;}
+        if(BraxSkokMM.Krok(this,dt))return;
+#endif
         if(BraxRejsStatku.Wiezie(this)){move=Vector2.zero;speed=0;vertical=0;return;}
         if(waterMotion && waterMotion.Busy){waterMotion.Step(dt);return;}
         if(rivaRide){rivaRide.Drive(move,dt);speed=vertical=0;return;}
@@ -362,7 +374,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
         }
         Vector3 moveDir=jumping&&direction.sqrMagnitude<.01f?transform.forward:direction.normalized;
         Vector3 step=(moveDir*speed+Vector3.up*vertical)*dt;
-        int n=Mathf.Max(1,Mathf.CeilToInt(step.magnitude/.16f));for(int i=0;i<n;i++)body.Move(step/n);
+        int n=Mathf.Max(1,Mathf.CeilToInt(step.magnitude/.16f));if(body.enabled)for(int i=0;i<n;i++)body.Move(step/n);
         // SIATKA BEZPIECZEŃSTWA (pkt 15c): ostatnia bezpieczna pozycja co 1 s; spadek w pustkę / poza świat → powrót tam
         if(cityWorld&&Time.time>=bezpNast){bezpNast=Time.time+1f;var bp=transform.position;if(body.isGrounded&&!seat&&bp.y>-19f&&(cityWorld.area=="mistrzowie"||BraxAkwen.Prad(bp)<1f)){bezpieczna=bp;bezpJest=true;}}
         bool pustka=cityWorld&&cityWorld.area!="mistrzowie"&&!body.isGrounded&&vertical<-9f&&transform.position.y<BraxAkwen.WodaY-5f&&!Physics.Raycast(transform.position,Vector3.down,6f,~(1<<8),QueryTriggerInteraction.Ignore);
@@ -370,7 +382,13 @@ public sealed class BraxGymPlayer : MonoBehaviour
         // for 60 units (a floor with no collider over a hole) he is back on his last firm ground after about 4 m, not at -20
         if(cityWorld&&cityWorld.area=="mistrzowie"&&!body.isGrounded&&!championsCar&&!vessel&&!seat&&!Swimming&&vertical<-14f&&!Physics.Raycast(transform.position,Vector3.down,60f,~(1<<8),QueryTriggerInteraction.Ignore))pustka=true;
         bool poza=cityWorld&&cityWorld.area!="mistrzowie"&&BraxAkwen.Prad(transform.position)>=1.6f;
-        if(cityWorld&&bezpJest&&(pustka||poza||(transform.position.y<-20f&&!(waterMotion&&Swimming)))){Debug.Log("BRAXHORN_SIATKA_BEZP powrót z "+transform.position.ToString("F1")+" ("+(pustka?"spadek w pustkę":poza?"poza akwenem":"poniżej świata")+") na "+bezpieczna.ToString("F1"));TravelTo(bezpieczna+Vector3.up*.1f);}
+        if(cityWorld&&bezpJest&&(pustka||poza||(transform.position.y<-20f&&!(waterMotion&&Swimming)))){Debug.Log("BRAXHORN_SIATKA_BEZP powrót z "+transform.position.ToString("F1")+" ("+(pustka?"spadek w pustkę":poza?"poza akwenem":"poniżej świata")+") na "+bezpieczna.ToString("F1"));
+#if BRAX_WINDOWS
+            // drugi raz w tym samym miejscu w ciągu minuty: to miejsce więzi gracza, więc najbliższa droga, a nie znowu to samo (właściciel 28.12.2026, 18:34)
+            if(BraxWyspaGra.NaWyspie&&Time.time-bezpPowrot<60f&&(bezpieczna-bezpMiejsce).sqrMagnitude<9f&&BraxUtknalem.NaDroge(bezpieczna,body.radius,body.height,out var nd))bezpieczna=nd;
+            bezpPowrot=Time.time;bezpMiejsce=bezpieczna;
+#endif
+            TravelTo(bezpieczna+Vector3.up*.1f);}
         else if(!(waterMotion&&Swimming)&&transform.position.y<(cityWorld?-20f:-3f))Command("reset");
         if(!cityWorld&&transform.position.z>20.2f){body.enabled=false;var q=transform.position;q.z=20.2f;transform.position=q;body.enabled=true;}
         if(hitPending&&Time.time>=hitAt){hitPending=false;HitBag();OnCios?.Invoke(transform.position,transform.forward,action=="Kick");}
@@ -458,6 +476,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
     private float lastLook=-99f,camSpeed,camNear=-1f;private Vector3 camPrevPos;private bool camPrevOk;
     private Vector3 bezpieczna;private bool bezpJest;private float bezpNast;   // siatka bezpieczeństwa (pkt 15c)
     private float joyRefYaw,joyStart=-99f;private bool joyHeld;
+#if BRAX_WINDOWS
+    private float obejscie,obejscieCel,obejscieV,bezpPowrot=-99f;private Vector3 bezpMiejsce;
+#endif
     private readonly BraxChampionsCameraGuard cameraGuard = new BraxChampionsCameraGuard();
     // Kamera za plecami (E22 z osiedla): wygładzenie powrotu za plecy — stała czasu 0.32 s, martwa strefa 4°, maks. 220°/s.
     public const float ZaPlecamiTau=.32f,ZaPlecamiMartwa=4f,ZaPlecamiMaks=220f;
@@ -505,6 +526,9 @@ public sealed class BraxGymPlayer : MonoBehaviour
     float poczatkowyYaw,poczatkowyPitch;
     private void UpdateCamera(float dt)
     {
+#if BRAX_WINDOWS
+        if(BraxKamAtak.Trwa){if(hiddenClose){hiddenClose=false;foreach(var r in visual.GetComponentsInChildren<Renderer>(true))r.shadowCastingMode=UnityEngine.Rendering.ShadowCastingMode.On;}return;}   // scena z gorylem ma swoją kamerę
+#endif
         bool snap=dt>=.5f;   // Start, reset, teleport: kamera od razu na miejscu
         AutoYaw(dt,snap);
         szerokoscUjecia=Martwy?Mathf.MoveTowards(szerokoscUjecia,trzymanyPrzezRekina?1f:0f,dt*(trzymanyPrzezRekina?3.6f:1.2f)):0f;
@@ -544,6 +568,23 @@ public sealed class BraxGymPlayer : MonoBehaviour
         }
         // Limit the actual damped arm each frame. Retraction is immediate.
         // No hard minimum that could push the lens through a wall or ceiling.
+#if BRAX_WINDOWS
+        // gruby pień albo głaz za plecami: kamera obchodzi go bokiem, zamiast wjeżdżać bohaterowi w plecy (właściciel 28.12.2026, 18:22)
+        if(BraxRoslinyMM.Jest&&!championsCar&&!vessel&&!fotel&&!Martwy&&szerokoscUjecia<=0f&&dist>2f)
+        {
+            Vector3 d0=offset.normalized;float wolne=cameraGuard.Limit(cameraTarget,d0,dist);
+            if(wolne<dist*(obejscieCel!=0f?.92f:.66f))
+            {
+                float naj=wolne+(obejscieCel==0f?.35f:0f),cel=0f;
+                for(int i=1;i<=4;i++)for(int z=-1;z<=1;z+=2){float kat=i*17f*z,o=cameraGuard.Limit(cameraTarget,Quaternion.Euler(0f,kat,0f)*d0,dist)-i*.16f+(Mathf.Abs(kat-obejscieCel)<1f?.45f:0f);if(o>naj){naj=o;cel=kat;}}
+                obejscieCel=cel;
+            }
+            else obejscieCel=0f;
+        }
+        else obejscieCel=0f;
+        obejscie=snap?obejscieCel:Mathf.SmoothDamp(obejscie,obejscieCel,ref obejscieV,.16f,400f,Mathf.Max(dt,1e-4f));
+        if(Mathf.Abs(obejscie)>.05f)offset=Quaternion.Euler(0f,obejscie,0f)*offset;
+#endif
         Vector3 dir=offset.normalized;
         float requested=snap || camNear<0f ? dist : Mathf.Min(dist,camNear+dt*(szerokoscUjecia>0f?14f:3.5f));
         float near=cameraGuard.Limit(cameraTarget,dir,requested);
@@ -565,7 +606,7 @@ public sealed class BraxGymPlayer : MonoBehaviour
             var obrot=Quaternion.Euler(Mathf.Clamp(8f+pitch-poczatkowyPitch,-35f,60f),yaw-poczatkowyYaw,0f);
             view.transform.SetPositionAndRotation(fotel.transform.TransformPoint(fotel.oczy),fotel.transform.rotation*obrot);
         }
-        bool close=!Martwy&&hideWhenCameraClose&&(near<1.1f||OdlegloscOdCiala(view.transform.position)<.55f);
+        bool close=!Martwy&&hideWhenCameraClose&&(near<(hiddenClose?1.5f:1.32f)||OdlegloscOdCiala(view.transform.position)<(hiddenClose?.92f:.78f));
         if(close!=hiddenClose){hiddenClose=close;foreach(var r in visual.GetComponentsInChildren<Renderer>(true))r.shadowCastingMode=close?UnityEngine.Rendering.ShadowCastingMode.ShadowsOnly:UnityEngine.Rendering.ShadowCastingMode.On;}
         if(contactShadow){var p=transform.position;
             if(cityWorld&&Physics.Raycast(p+Vector3.up*.25f,Vector3.down,out RaycastHit floor,30,~((1<<8)|(1<<29)),QueryTriggerInteraction.Ignore))p.y=floor.point.y+.018f;

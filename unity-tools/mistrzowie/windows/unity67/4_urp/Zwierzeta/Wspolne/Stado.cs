@@ -89,8 +89,17 @@ public sealed class Stado : MonoBehaviour
     /// <summary>jedna sztuka sie sploszyla: reszta rusza za nia po ulamku sekundy</summary>
     public void Sploszone(Zwierze pierwsze, Vector3 od) { if (ucieczki.Count > 0) return; float t = Time.time; foreach (var z in kto) if (z && z != pierwsze) { t += Random.Range(.03f, .16f); ucieczki.Enqueue((t, z, od)); } }
     /// <summary>dokad uciekac: od zagrozenia, ale nie poza swoj teren; przy jego brzegu stado zatacza luk i wraca</summary>
+    // CALE STADO UCIEKA W JEDNA STRONE (wlasciciel 28.12.2026, 18:38-18:39): przedtem kazda sztuka losowala swoj kierunek, a po chwili wracala do starego srodka, czyli na czlowieka. Teraz stado wybiera jedno miejsce daleko od zagrozenia, biegnie tam razem i tam zostaje.
+    Vector3 ucCel; float ucDo; public bool UciekaRazem { get { return Time.time < ucDo; } }
+    bool Wspolny(Vector3 od, float ile)
+    {
+        var ja = srodek; var w = Wodz; if (w) ja = w.transform.position; var d = ja - od; d.y = 0f; if (d.sqrMagnitude < .01f) d = Vector3.forward; d.Normalize(); var dom = transform.position; float oc = 1e9f; Vector3 naj = default; bool jest = false; float chce = (ja - od).magnitude + ile;
+        for (int i = 0; i < 26; i++) { float kat = (i % 2 == 0 ? 1f : -1f) * (i / 2) * 11f; var p = ja + Quaternion.Euler(0f, kat, 0f) * d * ile * Random.Range(.85f, 1.15f); Vector3 g; if (!Grunt(p, out g)) continue; float o = Mathf.Max(0f, chce * .8f - (g - od).magnitude) * 1.6f + Mathf.Max(0f, (g - dom).magnitude - teren * 1.7f) * 1.1f + Mathf.Abs(kat) * .10f; if (DrogiWyspy.Sa) o += Mathf.Max(0f, 9f * skala - DrogiWyspy.Od(g)) * 1.2f; if (o < oc) { oc = o; naj = g; jest = true; } }
+        if (!jest) return false; ucCel = naj; ucDo = Time.time + 9f; srodek = naj; wedruje = PrzyWodzie = false; nast = Time.time + Random.Range(45f, 90f); for (int i = 0; i < kto.Count; i++) if (kto[i] && Grunt(naj + miejsce[i], out var q)) kto[i].Dom(q); return true;
+    }
     public Vector3 Ucieczka(Vector3 ja, Vector3 od, float ile)
     {
+        if (!(kto.Count > 0 && kto[0] is Ara) && (UciekaRazem && (ucCel - od).sqrMagnitude > ile * ile * .2f || Wspolny(od, Mathf.Max(ile, 46f * skala)))) { int nrM = 0; float bm = 1e9f; for (int i = 0; i < kto.Count; i++) if (kto[i]) { float dm = (kto[i].transform.position - ja).sqrMagnitude; if (dm < bm) { bm = dm; nrM = i; } } Vector3 g2; if (nrM < miejsce.Count && Grunt(ucCel + miejsce[nrM], out g2)) return g2; return ucCel; }
         var d = ja - od; d.y = 0f; if (d.sqrMagnitude < .01f) d = Vector3.forward; d.Normalize(); var dom = transform.position; Vector3 naj = srodek; float oc = 1e9f; for (int i = 0; i < 14; i++) { var p = ja + Quaternion.Euler(0f, Random.Range(-14f, 14f) * (1 + i), 0f) * d * ile * Random.Range(.8f, 1.2f); Vector3 g; if (!Grunt(p, out g)) continue; float poza = Mathf.Max(0f, (g - dom).magnitude - teren), blisko = Mathf.Max(0f, (ja - od).magnitude + ile * .35f - (g - od).magnitude), w = poza * 1.6f + blisko * 1.2f + (g - srodek).magnitude * .12f + i * .4f; if (w < oc) { oc = w; naj = g; } } return naj;
     }
     /// <summary>odsuniecie od innych sztuk idacych bokiem przy boku, liczone miedzy cialami, a nie miedzy srodkami</summary>

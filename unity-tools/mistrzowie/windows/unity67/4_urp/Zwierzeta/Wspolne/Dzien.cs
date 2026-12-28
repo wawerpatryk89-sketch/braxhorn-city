@@ -6,7 +6,7 @@ using System; using System.Collections; using System.Collections.Generic; using 
 public abstract class Dzien
 {
     public struct Sc { public string n; public float waga, przerwa; public Func<IEnumerator> f; public Sc(string nazwa, float w, float p, Func<IEnumerator> co) { n = nazwa; waga = w; przerwa = p; f = co; } }
-    protected readonly Zwierze z; protected readonly Charakter m; public readonly float odwazny, leniwy, ciekawski, wesoly, gadula; public string scena = "";
+    protected readonly Zwierze z; protected readonly Charakter m; public float odwazny, leniwy, ciekawski, wesoly, gadula; public string scena = "";
     // ŻYWOŚĆ (właściciel 27.12.2026, 05:47–05:48: „hieny chodzą, ale nie biegają, nic nie robią”, „tygrysy śpią, w ogóle się nie bawią”, „wszyscy biegać, skakać”):
     // gdy człowiek patrzy (kamera bliżej niż ok. 100–170 m), zwierzę wybiera sceny z ruchem trzy razy chętniej, leżenie i sen prawie wcale, przerwy między scenami są krótkie,
     // a zaczęte leżenie kończy po kilku sekundach. Daleko od człowieka żyje po swojemu. Nocą gatunki dzienne dalej śpią.
@@ -20,11 +20,14 @@ public abstract class Dzien
     protected Dzien(Zwierze kto, Charakter mozg)
     {
         z = kto; m = mozg; int h = 17; var ro = kto.transform.parent; foreach (char c in kto.GetType().Name + (ro ? ro.name + ro.childCount : kto.transform.position.ToString())) h = h * 31 + c; /* przy narodzinach wszystkie sztuki nazywaja sie jeszcze tak samo: rozni je kolejnosc w stadzie */ var r = new System.Random(h); odwazny = (float)r.NextDouble(); leniwy = (float)r.NextDouble(); ciekawski = (float)r.NextDouble(); wesoly = .25f + .75f * (float)r.NextDouble(); gadula = (float)r.NextDouble();
+        var o = mozg != null ? mozg.osoba : null; if (o != null) Nadaj(o);
     }
+    /// <summary>osobowosc tej jednej sztuki (Osobowosc.cs)</summary>
+    public void Nadaj(Osobowosc o) { odwazny = o.odwaga; leniwy = o.lenistwo; ciekawski = o.ciekawosc; wesoly = Mathf.Max(.12f, o.wesolosc); gadula = o.gadula; }
     protected abstract IEnumerable<Sc> Sceny(float h);
     /// <summary>gatunek zyje stadem: stado nadal wedruje i chodzi do wody, a sceny dzieja sie w przerwach</summary>
     public virtual bool WStadzie { get { return false; } }
-    public string Opis { get { return (scena == "" ? "mysli" : scena) + " (odwaga " + odwazny.ToString("F1") + ", lenistwo " + leniwy.ToString("F1") + ", wesolosc " + wesoly.ToString("F1") + ")" + (z is Malpa mp && mp.Drzewo_ != Malpa.Dr.Nie ? ", drzewo: " + mp.Drzewo_ + " " + mp.Wysoko.ToString("F1") + " m" : ""); } }
+    public string Opis { get { return (m != null && m.osoba != null ? m.osoba.glowna.n + "+" + m.osoba.poboczna.n + ": " : "") + (scena == "" ? "mysli" : scena) + " (odwaga " + odwazny.ToString("F1") + ", lenistwo " + leniwy.ToString("F1") + ", wesolosc " + wesoly.ToString("F1") + ")" + (z is Malpa mp && mp.Drzewo_ != Malpa.Dr.Nie ? ", drzewo: " + mp.Drzewo_ + " " + mp.Wysoko.ToString("F1") + " m" : ""); } }
     public void Przerwij() { if (stos.Count == 0 && gospodarz == null) return; stos.Clear(); czeka = null; scena = ""; if (z.postawa) z.postawa.Zeruj(); if (gosc != null) { var g = gosc; gosc = null; g.gospodarz = null; g.Przerwij(); } if (gospodarz != null) { var g = gospodarz; gospodarz = null; g.gosc = null; g.Przerwij(); } }
     public void Zacznij(string n, IEnumerator e) { Przerwij(); scena = n; kiedy[n] = Time.time; stos.Push(e); czeka = null; }
     public void Krok()
@@ -43,7 +46,7 @@ public abstract class Dzien
     public bool Wymus(string nazwa) { nazwa = nazwa.Replace('_', ' '); foreach (var s in Sceny(Natura.Godzina)) if (s.n.StartsWith(nazwa)) { Zacznij(s.n, s.f()); return true; } return false; }
     void Wybierz()
     {
-        float suma = 0f, zw = Zywo; var l = new List<Sc>(); foreach (var s in Sceny(Natura.Godzina)) { float w = s.waga, k; if (w <= 0f) continue; bool ru = Ma(s.n, Ruch), be = !ru && Ma(s.n, Bezruch); float prz = s.przerwa * (ru ? Mathf.Lerp(1f, .28f, zw) : 1f); if (ru) w *= Mathf.Lerp(1f, 3.4f, zw); else if (be) w *= Mathf.Lerp(1f, .12f, zw); if (kiedy.TryGetValue(s.n, out k) && Time.time - k < prz) { if (Time.time - k < prz * .4f) continue; w *= .1f; } /* niedawna scena wraca rzadko, ale rzadkie sceny nie wygrywaja tylko dlatego, ze reszta odpoczywa */ if (s.n == ostatnia) w *= .15f; else if (s.n == przedostatnia) w *= .5f; var q = s; q.waga = w; l.Add(q); suma += w; }
+        float suma = 0f, zw = Zywo; var l = new List<Sc>(); foreach (var s in Sceny(Natura.Godzina)) { float w = s.waga * (m != null && m.osoba != null ? m.osoba.Waga(s.n) : 1f), k; if (w <= 0f) continue; bool ru = Ma(s.n, Ruch), be = !ru && Ma(s.n, Bezruch); float prz = s.przerwa * (ru ? Mathf.Lerp(1f, .28f, zw) : 1f); if (ru) w *= Mathf.Lerp(1f, 3.4f, zw); else if (be) w *= Mathf.Lerp(1f, .12f, zw); if (kiedy.TryGetValue(s.n, out k) && Time.time - k < prz) { if (Time.time - k < prz * .4f) continue; w *= .1f; } /* niedawna scena wraca rzadko, ale rzadkie sceny nie wygrywaja tylko dlatego, ze reszta odpoczywa */ if (s.n == ostatnia) w *= .15f; else if (s.n == przedostatnia) w *= .5f; var q = s; q.waga = w; l.Add(q); suma += w; }
         if (l.Count == 0) return; float x = Random.value * suma; foreach (var s in l) { x -= s.waga; if (x > 0f) continue; Start_(s); return; } Start_(l[l.Count - 1]);
     }
     void Start_(Sc s) { scena = s.n; kiedy[s.n] = Time.time; pasywna = !Ma(s.n, Ruch) && Ma(s.n, Bezruch); koniecPas = Time.time + Random.Range(7f, 13f); stos.Push(s.f()); czeka = null;

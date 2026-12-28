@@ -21,10 +21,18 @@ public sealed class BraxLotMM : MonoBehaviour
     {
         if (!c || !c.gotowe || c.kosc.Length < 21) return null; foreach (int i in KoscB) if (!c.kosc[i]) return null; var l = c.GetComponent<BraxLotMM>(); if (l) l.Skoncz(); else l = c.gameObject.AddComponent<BraxLotMM>(); l.enabled = true; l.c = c; l.korzen = korzen; l.K = K; l.srodek = srodek; l.promien = promien; l.prowadz = prowadzKorzen; l.Zbuduj(predkosc, obrot, pomin); if (!Wszystkie.Contains(l)) Wszystkie.Add(l); return l;
     }
+    // GORYL (właściciel 28.12.2026, 19:15: „musi mnie porządnie złapać, rozszarpać”): ciało cały czas liczy fizyka, więc tłuczone podskakuje, a szarpane bezwładnie macha rękami i nogami
+    [NonSerialized] public bool trzymaj; [NonSerialized] public Transform uA, uB; public Vector3 Miednica => b[MIED] ? b[MIED].position : c ? c.Biodra : transform.position;
+    public void Impuls(Vector3 v, float glowa, float nogi) { for (int i = 0; i < 11; i++) if (r[i]) r[i].linearVelocity += v * (i == GLOWA ? glowa : i >= UDO ? nogi : i < 2 ? 1f : .8f); }
+    public void Wypusc(Vector3 v, Vector3 w) { uA = uB = null; for (int i = 0; i < 11; i++) if (r[i]) { r[i].linearVelocity = v * (i == KLATKA || i == GLOWA ? 1.05f : 1f); if (i < 3) r[i].angularVelocity = w; } uderzyl = false; t = .1f; spokoj = 0f; }
+    void Uchwyt()
+    {
+        if (!uA || !r[KLATKA]) return; var m = uB ? (uA.position + uB.position) * .5f : uA.position; float dt = Time.fixedDeltaTime; var d = m - r[KLATKA].position; r[KLATKA].linearVelocity = Vector3.ClampMagnitude(d / Mathf.Max(dt, .005f) * .42f, 22f * K); if (uB) { var bok = uB.position - uA.position; bok.y *= .5f; if (bok.sqrMagnitude > .01f) { var q = Quaternion.FromToRotation(b[KLATKA].right, Vector3.Dot(b[KLATKA].right, bok) < 0f ? -bok : bok); q.ToAngleAxis(out float a, out var os); if (a > 180f) a -= 360f; r[KLATKA].angularVelocity = Vector3.Lerp(r[KLATKA].angularVelocity, os * Mathf.Clamp(a * Mathf.Deg2Rad * 9f, -9f, 9f), .5f); } }
+    }
     Quaternion Rama(int kosc) => c.kosc[kosc].rotation * Quaternion.Inverse(c.spocz[kosc]);
     void Zbuduj(Vector3 v, Vector3 w, Collider pomin)
     {
-        t = spokoj = 0f; zamrozony = uderzyl = false; ziemia = korzen.position.y; kosz = new GameObject("lot | " + c.name); int warstwa = !Physics.GetIgnoreLayerCollision(29, 0) ? 29 : 0; var R = korzen.rotation; var poz = new Vector3[11]; var obr = new Quaternion[11]; var lok = new Vector3[11]; var dl = new float[11];
+        t = spokoj = 0f; zamrozony = uderzyl = trzymaj = false; uA = uB = null; ziemia = korzen.position.y; kosz = new GameObject("lot | " + c.name); int warstwa = !Physics.GetIgnoreLayerCollision(29, 0) ? 29 : 0; var R = korzen.rotation; var poz = new Vector3[11]; var obr = new Quaternion[11]; var lok = new Vector3[11]; var dl = new float[11];
         for (int i = 0; i < 11; i++) { poz[i] = c.kosc[KoscB[i]].position; obr[i] = Rama(KoscB[i]); } bark0 = Quaternion.Inverse(obr[KLATKA]) * Rama(6); bark1 = Quaternion.Inverse(obr[KLATKA]) * Rama(14); poz[GLOWA] = c.kosc[4].position;
         for (int i = 0; i < 11; i++) { lok[i] = Rodz[i] < 0 ? Vector3.zero : Quaternion.Inverse(obr[Rodz[i]]) * (poz[i] - poz[Rodz[i]]); dl[i] = Dziecko[i] >= 0 ? Vector3.Distance(poz[i], c.kosc[Dziecko[i]].position) : 0f; }
         float bar = Vector3.Distance(c.kosc[7].position, c.kosc[15].position), bio = Vector3.Distance(c.kosc[10].position, c.kosc[18].position), tul = Mathf.Max(.1f, lok[KLATKA].magnitude), gl = Mathf.Max(.1f, Vector3.Distance(c.kosc[4].position, c.kosc[5].position));
@@ -57,7 +65,7 @@ public sealed class BraxLotMM : MonoBehaviour
     internal void Dotyk(Collision k) { if (uderzyl || t < .06f) return; float p = k.relativeVelocity.magnitude; if (p > 2.2f * K) { uderzyl = true; naUderzenie?.Invoke(p); } }
     void FixedUpdate()
     {
-        if (!Trwa) return; naLocie?.Invoke(this); if (!Trwa) return;
+        if (!Trwa) return; Uchwyt(); naLocie?.Invoke(this); if (!Trwa) return;
         // siatka klatki: odbija, nie przepuszcza
         if (promien > 0f) for (int i = 0; i < 11; i++) { var p = r[i].position - srodek; p.y = 0f; float m = p.magnitude; if (m > promien) { var n = p / m; var v = r[i].linearVelocity; float g = Vector3.Dot(v, n); if (g > 0f) { r[i].linearVelocity = v - n * g * 1.25f; if (!uderzyl && g > 2f * K) { uderzyl = true; naUderzenie?.Invoke(g); } } r[i].position -= n * (m - promien); } }
         // mięśnie trzymają trochę pozę, potem puszczają
@@ -66,7 +74,7 @@ public sealed class BraxLotMM : MonoBehaviour
     void LateUpdate()
     {
         if (!kosz || !c || zamrozony) return; float dt = Time.deltaTime; t += dt; var mie = b[MIED].position; if (Physics.Raycast(mie + Vector3.up * .3f * K, Vector3.down, out var h, 4f * K, ~((1 << 8) | (1 << 29)), QueryTriggerInteraction.Ignore) && !h.collider.transform.IsChildOf(kosz.transform) && h.normal.y > .5f) ziemia = h.point.y; if (mie.y < ziemia - 3f * K) { Zamroz(); return; }
-        if (prowadz) korzen.position = new Vector3(mie.x, ziemia, mie.z); Poza(); float s = 0f; for (int i = 0; i < 3; i++) s = Mathf.Max(s, r[i].linearVelocity.magnitude); spokoj = s < .22f * K ? spokoj + dt : 0f; if (spokoj > .45f || t > 5f) Zamroz();
+        if (prowadz) korzen.position = new Vector3(mie.x, ziemia, mie.z); Poza(); float s = 0f; for (int i = 0; i < 3; i++) s = Mathf.Max(s, r[i].linearVelocity.magnitude); spokoj = s < .22f * K ? spokoj + dt : 0f; if (!trzymaj && (spokoj > .45f || t > 5f)) Zamroz();
     }
     void Poza()
     {

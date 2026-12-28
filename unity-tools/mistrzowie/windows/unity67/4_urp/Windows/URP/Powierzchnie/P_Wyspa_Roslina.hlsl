@@ -21,22 +21,26 @@ StructuredBuffer<uint> _BraxWidac; StructuredBuffer<float4> _BraxSztuki; float _
 #else
 #include "Assets/Windows/URP/MMPodstawa.hlsl"
 #endif
-TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex); TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap); TEXTURE2D(_Orm); SAMPLER(sampler_Orm);
+TEXTURE2D(_MainTex); SAMPLER(sampler_MainTex); TEXTURE2D(_BumpMap); SAMPLER(sampler_BumpMap); TEXTURE2D(_Orm); SAMPLER(sampler_Orm); TEXTURE2D(_DetalK); TEXTURE2D(_DetalN);
 CBUFFER_START(UnityPerMaterial)
     float4 _MainTex_ST, _MainTex_TexelSize, _Color;
     float4 _Srodek;      // środek korony w układzie modelu, w = promień
     float4 _Wiatr;       // pień, gałęzie, liść (m), wysokość rośliny (m)
-    float _Cutoff, _AlphaClip, _Kula, _Szorstkosc, _Przeswit, _Trawa, _Relief, _Cull, _Mech, _Pien;
+    float _Cutoff, _AlphaClip, _Kula, _Szorstkosc, _Przeswit, _Trawa, _Relief, _Cull, _Mech, _Pien, _Detal;
 CBUFFER_END
 float4 _BraxGraczWyspa;  // gdzie stoi gracz, w = 1 gdy jest
 
 float4 _BraxPrz[8]; float _BraxPrzN;      // ciała w liściach: gracz, jego ślad (wracająca gałązka) i zwierzęta; w = siła
-// LIŚCIE USTĘPUJĄ CIAŁU (właściciel 28.12.2026, 18:08): każdy wierzchołek w zasięgu ciała odchodzi na bok i trochę w dół; pień i grube konary stoją.
-float3 ROdchyl(float3 ws, float3 p0, float waga)
+// LIŚCIE USTĘPUJĄ CIAŁU (właściciel 28.12.2026, 18:08). Cała gałąź odchodzi w jedną stronę: krzak od ciała ku swojemu środkowi, liść nad głową na boki; siła rośnie łagodnie, więc liście się nie rozciągają. Pień i grube konary stoją.
+float3 ROdchyl(float3 ws, float3 p0, float waga, float niski)
 {
     [branch] if (_BraxPrzN < .5 || waga < .01) return 0.; float2 o = p0.xz - _BraxPrz[0].xz; [branch] if (dot(o, o) > 1200.) return 0.; float3 s = 0.; int n = (int)_BraxPrzN;
-    [loop] for (int i = 0; i < n; i++) { float4 q = _BraxPrz[i]; float3 d = ws - q.xyz; float r = length(d.xz); if (r > 1.75 || d.y < -.3 || d.y > 3.6) continue; float a = 1. - r / 1.75, f = smoothstep(-.1, .5, d.y) * (1. - smoothstep(2.7, 3.5, d.y)) * q.w; a = a * a * (3. - 2. * a); s.xz += (r > .04 ? d.xz / r : float2(.7, .7)) * (a * 1.15 * f); s.y -= a * .38 * abs(f); }
-    float l = length(s); return s * (waga * (l > 1.3 ? 1.3 / l : 1.));
+    [loop] for (int i = 0; i < n; i++)
+    {
+        float4 q = _BraxPrz[i]; float3 d = ws - q.xyz; float r = length(d.xz); if (r > 2.3 || d.y < -.4 || d.y > 4.) continue; float a = 1. - r / 2.3, f = smoothstep(-.3, .7, d.y) * (1. - smoothstep(2.6, 4., d.y)) * q.w; a = a * a * (3. - 2. * a);
+        float2 k = p0.xz - q.xz; k /= max(length(k), .75); s.xz += (d.xz / max(r, 1.15) * .42 + k * (.46 * niski)) * (a * f); s.y -= a * .20 * abs(f);
+    }
+    float l = length(s); return s * (waga * (l > .8 ? .8 / l : 1.));
 }
 float4 _BraxOkoGracz;      // głowa gracza, w = 1 gdy kamera patrzy zza jego pleców
 // KRZAK MIĘDZY KAMERĄ A GRACZEM (28.12.2026, 16:11, film z dżungli): znika w całości i miękko, a nie dziurami w liściach. Drzewa zostają, im rozstępuje się tylko to, co tuż przed kamerą (RBlisko).
@@ -82,7 +86,7 @@ float3 MMRuch(float3 ws, MMWierz v)
     float pie = _Pien * sk, g = saturate((ram - pie) / max(H * .34, .2)); g = g * g * (3. - 2. * g) * (_Pien > .9 ? smoothstep(.38, .72, h) : smoothstep(.05, .35, h)); /* gruby pień stoi jak skała, ruszają się dopiero gałęzie (właściciel 28.12, 17:55, baobab) */ float f2 = faza + dot(r, float3(.31, .23, .37)) * (7. / H); float A = _Wiatr.y * H * g * sila;
     float3 b = float3(0., (sin(t * 1.75 + f2) * .75 + sin(t * 2.9 + f2 * 1.9) * .35) * A, 0.); b.xz = k * (sin(t * 1.45 + f2 * 1.3) * A * .7 + A * .35) + bok * (sin(t * 1.95 + f2 * .8) * A * .55);
     float3 l = _Wiatr.z * (.30 + 1.6 * sila) * float3(sin(t * 4.7 + dot(ws, float3(2.9, 2.1, 1.6))), .8 * sin(t * 5.6 + dot(ws, float3(-1.7, 2.6, 2.3))), cos(t * 4.2 + dot(ws, float3(1.9, -2.2, 2.7))));
-    ws.xz += o; ws.y -= dot(o, o) / H * .5; ws += b + l * smoothstep(.02, .2, h); float wo = H < 7.2 && _Pien < .3 ? smoothstep(.0, .30, h) : smoothstep(pie + .30, pie + 1.3, ram) * (_AlphaClip > .5 ? 1. : .75); return ws + ROdchyl(ws, p0, wo);
+    ws.xz += o; ws.y -= dot(o, o) / H * .5; ws += b + l * smoothstep(.02, .2, h); float wo = H < 7.2 && _Pien < .3 ? smoothstep(.0, .30, h) : smoothstep(pie + .30, pie + 1.3, ram) * (_AlphaClip > .5 ? 1. : .75); return ws + ROdchyl(ws, p0, wo, H < 7.2 ? 1. : 0.);
 }
 float RSkala(float w) { return w - 64. * floor(w / 64.); }
 // przenikanie dwóch poziomów szczegółów: jeden traci piksele, drugi dokładnie te same dostaje; wzór zmienia się co klatkę, więc wygładzanie robi z niego płynne przejście
@@ -91,7 +95,15 @@ float RBlisko(float3 ws)
 {
     float3 o = _WorldSpaceCameraPos, r = ws - o; float d2 = dot(r, r); [branch] if (d2 > 60.) return 1.; float a = smoothstep(.40, 1.0, sqrt(d2)); [branch] if (_BraxOkoGracz.w > .5) { float3 g = _BraxOkoGracz.xyz - o; float gg = max(dot(g, g), .01), t = dot(r, g) / gg; if (t < .93) { float b = length(r - g * saturate(t)); a = min(a, max(smoothstep(.45, 1.15, b), smoothstep(.80, .93, t))); } } return a;
 }
-void RPrzyKamerze(float3 ws, float4 cs, float sz) { float a = min(sz, RBlisko(ws)); [branch] if (a < .999) clip(a - InterleavedGradientNoise(cs.xy, (int)(frac(_Time.y * .9375) * 64.)) - 1e-3); }
+// Liście tuż przed kamerą znikają całymi kawałkami o gładkim brzegu. Wcześniej były to kropki na liściu, a wygładzanie robiło z nich rozmazaną plamę (właściciel 28.12.2026, 18:42, zdjęcie krzaka z bliska).
+void RPrzyKamerze(float3 ws, float4 cs, float sz)
+{
+    float a = min(sz, RBlisko(ws)); [branch] if (a < .999)
+    {
+        float n = .5 * BraxSzum(ws.xz * 6.5 + ws.y * 4.7) + .5 * BraxSzum(ws.zy * 7.3 - ws.x * 5.1), ig = InterleavedGradientNoise(cs.xy, (int)(frac(_Time.y * .9375) * 64.)); n = saturate((n - .5) * 1.7 + .5);
+        clip(a * 1.06 - .03 - lerp(n, ig, .05) - 1e-3);
+    }
+}
 void RPrzejscie(float w, float4 cs) { float f = floor(w / 64. + .001); [branch] if (f < .5) return; float n = InterleavedGradientNoise(cs.xy, (int)(frac(_Time.y * .9375) * 64.)); if (f > 255.5) { float t = (f - 256.) / 255.; clip(t - n - 1e-4); } else clip(n - f / 255.); }
 float RKrycie(float2 uv, float a)
 {
@@ -132,9 +144,9 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
     if (_Kula > .01)
     {
         // korona świeci jak bryła, a nie jak tysiąc osobnych kartek: normalna od środka korony, w głębi ciemniej
-        float3 k = d.ws - d.wl2.xyz; float ra = d.wl2.w, od = length(k) / ra; float3 kn = normalize(k + float3(0., ra * .25, 0.)); n = normalize(lerp(n, kn, _Kula)); s.zaciem = lerp(.22, 1., smoothstep(.10, .92, od)) * lerp(.55, 1., smoothstep(-.7, .6, kn.y));
+        float3 k = d.ws - d.wl2.xyz; float ra = d.wl2.w, od = length(k) / ra; float3 kn = normalize(k + float3(0., ra * .25, 0.)); n = normalize(lerp(n, kn, _Kula)); s.zaciem = lerp(.46, 1., smoothstep(.10, .92, od)) * lerp(.76, 1., smoothstep(-.7, .6, kn.y));
         // kępy jaśniejszych i ciemniejszych liści, w głębi korony ciemno, na wierzchu młode, żółtsze
-        float3 q = d.ws * .85; float ke = BraxSzum(q.xz + q.y * .73) * .6 + BraxSzum(q.zy * 2.7 + q.x) * .4; s.albedo *= lerp(.58, 1.28, smoothstep(.18, .82, ke)) * lerp(.62, 1.08, smoothstep(.25, .95, od)); s.albedo = lerp(s.albedo, s.albedo * float3(1.22, 1.08, .72), smoothstep(.72, 1., od) * smoothstep(.45, .8, ke) * .55);
+        float3 q = d.ws * .85; float ke = BraxSzum(q.xz + q.y * .73) * .6 + BraxSzum(q.zy * 2.7 + q.x) * .4; s.albedo *= lerp(.70, 1.24, smoothstep(.18, .82, ke)) * lerp(.80, 1.06, smoothstep(.25, .95, od)); s.albedo = lerp(s.albedo, s.albedo * float3(1.22, 1.08, .72), smoothstep(.72, 1., od) * smoothstep(.45, .8, ke) * .55);
     }
     if (_Trawa > .5 && _Trawa < 1.5) { n = normalize(lerp(n, float3(0., 1., 0.), .72)); s.zaciem = lerp(.42, 1., smoothstep(0., .55, h)); s.albedo *= lerp(.62, 1.06, smoothstep(0., .8, h)); }
     [branch] if (_Trawa > .5 && _Trawa < 1.5)      // źdźbła nie są jednego koloru: świeże, zeschłe i przygięte rosną obok siebie, a suche łany nie są cytrynowe
@@ -148,6 +160,23 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
         float3 q = s.albedo; if (q.r < q.g) q.r = min(q.r, q.g * .78); float m = max(q.r, q.g), pr = _Trawa > .5 ? .17 : .115; q *= m > pr ? (pr + (m - pr) * .38) / m : 1.; s.albedo = lerp(dot(q, float3(.3, .59, .11)).xxx, q, .86);
     }
     s.n = n; float r = _Szorstkosc; if (_AlphaClip < .5 && _Trawa < .5) { float3 orm = SAMPLE_TEXTURE2D(_Orm, sampler_Orm, uv).rgb; r *= orm.g; s.zaciem *= orm.r; s.zaciem *= lerp(.55, 1., smoothstep(0., .06, h)); }
+    [branch] if (_Detal > .01)      // GŁAZY Z BLISKA (właściciel 28.12.2026, 19:00, zdjęcie z dżungli): skan ma jeden obraz na cały kamień, więc pod nogami był rozmazany; ziarno i rysy dochodzą z trzech stron z obrazu skały
+    {
+        float3 q = d.ws - p0; float od = distance(d.ws, _WorldSpaceCameraPos), bl = saturate(1. - od / 46.) * _Detal; float3 px = ddx(d.ws), py = ddy(d.ws);
+        [branch] if (bl > .01)
+        {
+            float3 N = n, b = pow(abs(N), 5.); b /= b.x + b.y + b.z; float3 sr = SAMPLE_TEXTURE2D_LOD(_DetalK, sampler_MainTex, float2(.5, .5), 11.).rgb, dn = 0., dk = 1.;
+            [unroll] for (int i = 0; i < 2; i++)
+            {
+                float g = i ? 1.45 : .37; float3 k = 0., m = 0.;
+                [branch] if (b.x > .004) { k += SAMPLE_TEXTURE2D_GRAD(_DetalK, sampler_MainTex, q.zy * g, px.zy * g, py.zy * g).rgb * b.x; float2 t = SAMPLE_TEXTURE2D_GRAD(_DetalN, sampler_MainTex, q.zy * g, px.zy * g, py.zy * g).xy * 2. - 1.; m += float3(0., t.y, t.x) * b.x; }
+                [branch] if (b.y > .004) { k += SAMPLE_TEXTURE2D_GRAD(_DetalK, sampler_MainTex, q.xz * g, px.xz * g, py.xz * g).rgb * b.y; float2 t = SAMPLE_TEXTURE2D_GRAD(_DetalN, sampler_MainTex, q.xz * g, px.xz * g, py.xz * g).xy * 2. - 1.; m += float3(t.x, 0., t.y) * b.y; }
+                [branch] if (b.z > .004) { k += SAMPLE_TEXTURE2D_GRAD(_DetalK, sampler_MainTex, q.xy * g, px.xy * g, py.xy * g).rgb * b.z; float2 t = SAMPLE_TEXTURE2D_GRAD(_DetalN, sampler_MainTex, q.xy * g, px.xy * g, py.xy * g).xy * 2. - 1.; m += float3(t.x, t.y, 0.) * b.z; }
+                float w = i ? saturate(1. - od / 16.) : 1.; dk *= lerp(1., clamp(dot(k, .3333) / max(dot(sr, .3333), .02), .42, 1.8), .80 * w); dn += m * (i ? .9 : 1.2) * w;
+            }
+            s.albedo *= lerp(1., dk, bl); dn -= N * dot(dn, N); n = normalize(N + dn * bl); s.n = n;
+        }
+    }
     [branch] if (_Mech > .01 && _AlphaClip < .5 && _Trawa < .5)      // MECH: siada w szczelinach kory, na tym, co leży lub patrzy w górę, i gęściej przy ziemi
     {
         float3 q = d.ws; float z = BraxSzum(q.xz * 1.1 + q.y * .8) * .45 + BraxSzum(q.zy * 3.1 + q.x * 1.9) * .33 + BraxSzum(q.xy * 9. + q.z * 6.) * .22, dr = BraxSzum(q.xz * 43. + q.y * 37.) * .5 + BraxSzum(q.zy * 91. + q.x * 57.) * .5;

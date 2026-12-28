@@ -10,26 +10,64 @@ public sealed class BraxZdrowieMM : MonoBehaviour
     void Awake() { Jest = this; } void OnDestroy() { if (Jest == this) Jest = null; } void OnEnable() { BraxGymPlayer.OnCios += Cios; } void OnDisable() { BraxGymPlayer.OnCios -= Cios; }
     void Cios(Vector3 p, Vector3 f, bool noga) { if (!BraxWalkaMM.Aktywna) if (Natura.Cios(p, f, noga)) BraxGlosy.Zagraj(noga ? BraxGlosy.Kop : BraxGlosy.Cios, p + f + Vector3.up, .8f); }
 
+    // WYSPA GRA BEZ LUDZI MIASTA (BraxZycie): zdrowie i ciało gracza muszą działać same. Bez tego żadne zwierzę na wyspie nie robiło Braxowi krzywdy (właściciel 28.12.2026, 18:39: „atakują, to atakują”).
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Czysto() { Jest = null; }
+    static BraxZdrowieMM Daj() { if (!Jest) { var o = new GameObject("BRAXHORN zdrowie"); DontDestroyOnLoad(o); o.AddComponent<BraxZdrowieMM>(); } return Jest; }
+    float wlasne = 100f; public static float Hp { get { var w = BraxWalkaMM.Jest; return w ? w.Zdrowie : Jest ? Jest.wlasne : 100f; } set { var w = BraxWalkaMM.Jest; if (w) w.Zdrowie = value; else Daj().wlasne = Mathf.Clamp(value, 0f, 100f); } }
+    /// <summary>nagroda za Aurelię: przez tydzień rany bolą o połowę mniej</summary>
+    public static float Twardy => BraxAurelia.Zdobyta ? .55f : 1f;
+    BraxCialo wC; BraxGymPlayer wG; BraxCialo Cialo(BraxGymPlayer g) { var w = BraxWalkaMM.Jest; if (w && w.cialoGracza) return w.cialoGracza; if (wG != g) { wG = g; wC = g ? g.GetComponentInChildren<BraxCialo>(true) : null; } return wC; }
+    static float KK => BraxZycie.Jest ? BraxZycie.Jest.K : 1.2944444f; static bool Poza(BraxGymPlayer g) => !g || g.Martwy || g.championsCar || g.vessel || BraxWalkaMM.Aktywna || BraxWejscieMM.Trwa;
+
     /// <summary>zwierzę trafiło gracza; true, gdy Brax padł</summary>
     public static bool Zran(float ile, Vector3 skad, string kto)
     {
-        var j = Jest; var w = BraxWalkaMM.Jest; var g = BraxChampionsGry.Gracz; if (!j || !w || !g || j.padl > 0f || g.Martwy || g.championsCar || g.vessel || BraxWalkaMM.Aktywna || BraxWejscieMM.Trwa || Time.time - j.ostatni < .5f) return false;
-        j.ostatni = Time.time; j.skad = skad; j.kto = kto; w.Zdrowie -= ile; j.blysk = 1f; BraxGlosy.Zagraj(BraxGlosy.Cios, g.transform.position + Vector3.up * 1.2f, 1f); var d = g.transform.position - skad; d.y = 0f; d.Normalize(); if (g.body.enabled) g.body.Move(d * Mathf.Clamp(ile * .012f, .1f, .7f) * BraxZycie.Jest.K);
-        var c = w.cialoGracza; if (c) { c.enabled = true; bool koniec = w.Zdrowie <= 0f; c.Graj(koniec ? "Pada" : ile > 30f ? "TrafCialo" : "TrafGlowa2", .07f, koniec ? 1.4f : 1.3f, true); c.Wstrzasnij(d, .9f); j.trafiony = koniec ? 0f : .62f; if (koniec) { j.padl = .001f; g.MoveInput("0,0"); return true; } } return false;
+        var g = BraxChampionsGry.Gracz; if (Poza(g)) return false; var j = Daj(); if (j.padl > 0f || j.trzyma || Time.time - j.ostatni < .5f) return false; ile *= Twardy;
+        j.ostatni = Time.time; j.skad = skad; j.kto = kto; Hp -= ile; j.blysk = 1f; BraxGlosy.Zagraj(BraxGlosy.Cios, g.transform.position + Vector3.up * 1.2f, 1f); var d = g.transform.position - skad; d.y = 0f; d.Normalize(); if (g.body.enabled) g.body.Move(d * Mathf.Clamp(ile * .012f, .1f, .7f) * KK); Krew.Sprysk(g.transform.position + Vector3.up * 1.25f * KK, d, Mathf.Clamp(ile / 30f, .4f, 1.4f)); if (ile > 9f) Krew.Rozlej(g.transform.position + d * .4f, Mathf.Lerp(.35f, 1.1f, ile / 50f) * KK, 90f);
+        var c = j.Cialo(g); bool koniec = Hp <= 0f; if (c) { c.enabled = true; c.Graj(koniec ? "Pada" : ile > 30f ? "TrafCialo" : "TrafGlowa2", .07f, koniec ? 1.4f : 1.3f, true); c.Wstrzasnij(d, .9f); j.trafiony = koniec ? 0f : .62f; } if (koniec) { j.padl = .001f; g.MoveInput("0,0"); Krew.Rozlej(g.transform.position, 2.2f * KK, 120f); return true; } return false;
+    }
+
+    // ---------------- KORO: taranuje, tłucze, podnosi, szarpie, rzuca (właściciel 28.12.2026, 18:45, 19:15–19:16) ----------------
+    // Całą sceną rządzi BraxKoro, tu jest tylko ciało gracza: od pierwszego uderzenia liczy je fizyka (BraxLotMM), aż do ściemnienia.
+    Transform trzyma; float trzymaOd, czernOd = 3.4f, wstajeOd = 5.4f; BraxLotMM lot; bool plama; public static bool Trzymany => Jest && Jest.trzyma; public static Vector3 Cialo_ => Jest && Jest.lot ? Jest.lot.Miednica : BraxChampionsGry.Gracz ? BraxChampionsGry.Gracz.transform.position + Vector3.up : Vector3.zero;
+    /// <summary>początek sceny: cios barkiem zwala z nóg; false, gdy gracza nie można teraz złapać</summary>
+    public static bool Powal(Transform kto_, Vector3 v, string gatunek)
+    {
+        var g = BraxChampionsGry.Gracz; if (Poza(g)) return false; var j = Daj(); if (j.padl > 0f || j.trzyma) return false; var c = j.Cialo(g); if (!c || !c.gotowe) return false; j.trzyma = kto_; j.trzymaOd = Time.time; j.kto = gatunek; j.ostatni = Time.time; j.skad = kto_.position; j.plama = false; g.MoveInput("0,0"); if (g.body) g.body.enabled = false;
+        c.enabled = true; if (c.Ruch == null) c.PrzejmijPoze(); c.PrzejmijPoze(); j.lot = BraxLotMM.Rzuc(c, g.transform, v, Vector3.Cross(Vector3.up, v.normalized) * -3f, KK); if (!j.lot) { j.trzyma = null; if (g.body) g.body.enabled = true; return false; } j.lot.trzymaj = true; j.Rana(v.normalized, .5f, 14f); return true;
+    }
+    void Rana(Vector3 kier, float sila, float ile) { blysk = Mathf.Max(blysk, .35f + .5f * sila); ostatni = Time.time; Hp = Mathf.Max(1f, Hp - ile * Twardy); var p = lot ? lot.Klatka : Cialo_; for (int i = 0; i < 2; i++) Krew.Sprysk(p + Random.insideUnitSphere * .22f * KK, (kier + Random.insideUnitSphere * .8f).normalized, 1.25f * sila); Krew.Rozlej(new Vector3(p.x, p.y, p.z) + kier * .3f, Mathf.Lerp(.5f, 1.5f, sila) * KK, 150f); BraxGlosy.Zagraj(BraxGlosy.Cios, p, Mathf.Clamp01(.6f + .5f * sila)); }
+    /// <summary>cios pięściami w leżącego</summary>
+    public static void Tlucz(Vector3 kier, float sila) { var j = Jest; if (!j || !j.trzyma || !j.lot) return; j.lot.Impuls((Vector3.down * 2.2f + Vector3.up * 3.4f * sila + kier * 1.1f) * KK, 1.35f, .55f); j.Rana(kier, sila, 16f); }
+    /// <summary>goryl bierze go w obie dłonie; od tej chwili ciało wisi i macha</summary>
+    public static void Podnies(Transform a, Transform b) { var j = Jest; if (!j || !j.lot) return; j.lot.uA = a; j.lot.uB = b; j.ostatni = Time.time; }
+    /// <summary>szarpnięcie w dłoniach</summary>
+    public static void Szarpnij(Vector3 kier, float sila) { var j = Jest; if (!j || !j.trzyma || !j.lot) return; j.lot.Impuls(kier.normalized * (3.2f * sila * KK), 1.5f, 1.9f); j.Rana(kier.normalized, sila, 12f); }
+    public static void Pusc() { var j = Jest; if (!j || !j.trzyma) return; j.trzyma = null; if (j.lot) j.lot.Skoncz(); j.lot = null; var g = BraxChampionsGry.Gracz; var c = j.Cialo(g); if (c) c.enabled = false; if (g && g.body) g.body.enabled = true; }
+    /// <summary>wyrzut w powietrze: ciało leci bezwładnie, spada, toczy się i już nie wstaje</summary>
+    public static void Rzuc(Vector3 v)
+    {
+        var j = Jest; var g = BraxChampionsGry.Gracz; if (!j || !j.trzyma || !g) return; j.trzyma = null; Hp = 0f; j.padl = .001f; j.czernOd = 6.6f; j.wstajeOd = 8.4f; BraxAurelia.Nieudana(); if (!j.lot) return; j.Rana(v.normalized, 1f, 0f); j.lot.Wypusc(v, Vector3.Cross(Vector3.up, v.normalized) * 7f + Random.insideUnitSphere * 3f); BraxLotMM.Zwolnij(.36f, 1.5f);
+        j.lot.naUderzenie = si => { var p = Cialo_; BraxGlosy.Zagraj(BraxGlosy.Cios, p, 1f); Krew.Rozlej(p, 2.7f * KK, 180f); Krew.Sprysk(p, Vector3.up, 1.5f); BraxKamAtak.Wstrzas(.9f); };
     }
     void Update()
     {
-        float dt = Time.deltaTime; blysk = Mathf.MoveTowards(blysk, 0f, dt * 1.1f); var w = BraxWalkaMM.Jest; var g = BraxChampionsGry.Gracz; if (!w || !g) return; if (trafiony > 0f && padl <= 0f) { trafiony -= dt; if (trafiony <= 0f && w.cialoGracza && !BraxWalkaMM.Aktywna && !BraxWejscieMM.Trwa) w.cialoGracza.enabled = false; }
-        if (padl <= 0f) { czern = Mathf.MoveTowards(czern, 0f, dt * .7f); return; } padl += dt; g.MoveInput("0,0"); czern = Mathf.Clamp01((padl - 2.6f) / 1.1f); if (padl < 4.6f || obudz) return; obudz = true;
-        // szpital: kilka godzin później, zdrowy, z rachunkiem
-        var m = BraxZycie.Jest.M("SZPITAL"); var p = m != null ? m.wejscie : g.transform.position; if (w.cialoGracza) w.cialoGracza.enabled = false; float h = BraxZycie.Godzina + 4f; bool jutro = h >= 30f; BraxZycie.Jest.Przeskocz(jutro ? h - 24f : h, jutro); g.TravelTo(p + Vector3.up * .1f); w.Zdrowie = 100f; padl = 0f; obudz = false; czern = 1f; blysk = 0f; BraxChampionsGry.Pokaz("Obudziłeś się w szpitalu. " + Kto() + " cię pokiereszował" + (kto == "Hiena" || kto == "Zebra" || kto == "Zyrafa" || kto == "Zmija" ? "a" : "") + ".", 6f);
+        BraxLotMM.Zegar(); if (trzyma && Time.time - trzymaOd > 22f) Pusc(); float dt = Time.deltaTime; blysk = Mathf.MoveTowards(blysk, 0f, dt * 1.1f); var g = BraxChampionsGry.Gracz; if (!g) return; if (!BraxWalkaMM.Jest && padl <= 0f && !trzyma && Time.time - ostatni > 9f) wlasne = Mathf.Min(100f, wlasne + dt * 4f * BraxAurelia.Gojenie); if (trafiony > 0f && padl <= 0f && !trzyma) { trafiony -= dt; if (trafiony <= 0f && !BraxWalkaMM.Aktywna && !BraxWejscieMM.Trwa) { var c0 = Cialo(g); if (c0) c0.enabled = false; } }
+        if (padl <= 0f) { czern = Mathf.MoveTowards(czern, 0f, dt * .7f); return; } padl += dt; g.MoveInput("0,0"); czern = Mathf.Clamp01((padl - czernOd) / 1.1f); if (padl < wstajeOd || obudz) return; obudz = true;
+        if (lot) lot.Skoncz(); lot = null; if (g.visual) g.visual.localRotation = Quaternion.identity; var c1 = Cialo(g); if (c1) c1.enabled = false; string ran = Kto() + " cię pokiereszował" + (kto == "Hiena" || kto == "Zebra" || kto == "Zyrafa" || kto == "Zmija" ? "a" : "") + ".";
+        if (BraxZycie.Jest)
+        {   // szpital: kilka godzin później, zdrowy, z rachunkiem
+            var m = BraxZycie.Jest.M("SZPITAL"); var p = m != null ? m.wejscie : g.transform.position; float h = BraxZycie.Godzina + 4f; bool jutro = h >= 30f; BraxZycie.Jest.Przeskocz(jutro ? h - 24f : h, jutro); g.TravelTo(p + Vector3.up * .1f); BraxChampionsGry.Pokaz("Obudziłeś się w szpitalu. " + ran, 6f);
+        }
+        else { var p = new Vector3(476.1f, 3.4f, -6868.0f); if (Physics.Raycast(p + Vector3.up * 6f, Vector3.down, out var hp, 14f, ~((1 << 8) | (1 << 29)), QueryTriggerInteraction.Ignore)) p = hp.point; g.TravelTo(p + Vector3.up * .15f, 0f); bool pol = BraxTeksty.Kod == "pl"; BraxChampionsGry.Pokaz(kto == "Koro" ? pol ? "Koro cię dorwał. Ratownicy znaleźli cię na skraju dżungli." : BraxTeksty.Swiat("Koro got you. The rescuers found you at the edge of the jungle.") : "Ratownicy znaleźli cię w dżungli. " + ran, 6f); }
+        Hp = 100f; padl = 0f; czernOd = 3.4f; wstajeOd = 5.4f; obudz = false; czern = 1f; blysk = 0f; ostatni = Time.time;
     }
-    string Kto() { switch (kto) { case "Tygrys": return "Tygrys"; case "Hiena": return "Hiena"; case "Krokodyl": return "Krokodyl"; case "Slon": return "Słoń"; case "Zebra": return "Zebra"; case "Zyrafa": return "Żyrafa"; case "Pyton": return "Pyton"; case "Zmija": return "Żmija"; case "Waran": return "Waran"; case "Rekin": return "Rekin"; case "Waz": return "Wąż"; default: return "Dziki zwierz"; } }
+    string Kto() { switch (kto) { case "Tygrys": return "Tygrys"; case "Hiena": return "Hiena"; case "Krokodyl": return "Krokodyl"; case "Slon": return "Słoń"; case "Zebra": return "Zebra"; case "Zyrafa": return "Żyrafa"; case "Pyton": return "Pyton"; case "Zmija": return "Żmija"; case "Waran": return "Waran"; case "Rekin": return "Rekin"; case "Waz": return "Wąż"; case "Koro": return "Goryl Koro"; default: return "Dziki zwierz"; } }
 
     static Texture2D ramka; static Texture2D Ramka() { if (ramka) return ramka; const int n = 96; ramka = new Texture2D(n, n, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp }; var p = new Color32[n * n]; for (int y = 0; y < n; y++) for (int x = 0; x < n; x++) { float a = Mathf.Abs(x / (n - 1f) * 2f - 1f), b = Mathf.Abs(y / (n - 1f) * 2f - 1f), r = Mathf.Clamp01((Mathf.Sqrt(a * a * a + b * b * b) - .62f) / .75f); p[y * n + x] = new Color32(255, 255, 255, (byte)(r * r * 255f)); } ramka.SetPixels32(p); ramka.Apply(false, true); return ramka; }
     void OnGUI()
     {
-        if (Event.current.type != EventType.Repaint || BraxWejscieMM.Trwa) return; var w = BraxWalkaMM.Jest; float zdr = w ? w.Zdrowie : 100f, slab = BraxWalkaMM.Aktywna ? 0f : Mathf.Clamp01((45f - zdr) / 45f) * (.45f + .15f * Mathf.Sin(Time.time * 4.6f)), a = Mathf.Max(blysk * .85f, slab); var r = new Rect(0f, 0f, Screen.width, Screen.height); var c = GUI.color;
+        if (Event.current.type != EventType.Repaint || BraxWejscieMM.Trwa) return; float zdr = Hp, slab = BraxWalkaMM.Aktywna ? 0f : Mathf.Clamp01((45f - zdr) / 45f) * (.45f + .15f * Mathf.Sin(Time.time * 4.6f)), a = Mathf.Max(blysk * .85f, slab); var r = new Rect(0f, 0f, Screen.width, Screen.height); var c = GUI.color;
         if (a > .01f) { GUI.color = new Color(.55f, .02f, .01f, a); GUI.DrawTexture(r, Ramka()); } if (Time.time - ostatni < 12f && zdr < 99f && padl <= 0f && !BraxWalkaMM.Aktywna) { float H = Screen.height, s = H * .22f, x = (Screen.width - s) * .5f, y = H * .93f; GUI.color = new Color(0f, 0f, 0f, .55f); GUI.DrawTexture(new Rect(x - 2f, y - 2f, s + 4f, H * .009f + 4f), Texture2D.whiteTexture); GUI.color = zdr > 50f ? new Color(.85f, .9f, .88f) : new Color(.92f, .24f, .2f); GUI.DrawTexture(new Rect(x, y, s * zdr / 100f, H * .009f), Texture2D.whiteTexture); }
         if (czern > 0f) { GUI.color = new Color(0f, 0f, 0f, czern); GUI.DrawTexture(r, Texture2D.whiteTexture); } GUI.color = c;
     }

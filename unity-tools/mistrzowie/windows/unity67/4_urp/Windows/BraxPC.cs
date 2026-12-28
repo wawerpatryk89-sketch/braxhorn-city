@@ -105,7 +105,7 @@ public sealed class BraxPC : MonoBehaviour
         bool quad = BraxChampionsKlad.Jedzie, stol = BraxChampionsStanowisko.Aktywne;
         bool gramy = ster && ster.Gracz && !BraxStart.Pokazuje && !BraxEkranStartowy.Czeka;
         // menu, kupon, winda i okna rejonu (wyłączają chodzenie) = kursor; ALT albo LB na padzie = kursor w dowolnej chwili, TAB przełącza
-        bool okienko = BraxPadKreator.Otwarty || gramy && (ster.WPauzie || ster.Gracz.Martwy || stol || BraxWinda.OtwartyPanel || BraxMapaMM.Otwarta || !quad && !ster.isActiveAndEnabled);
+        bool okienko = BraxPadKreator.Otwarty || gramy && (ster.WPauzie || ster.Gracz.Martwy || stol || BraxWinda.OtwartyPanel || BraxMapaMM.Otwarta || BraxMapaWyspyMM.Otwarta || !quad && !ster.isActiveAndEnabled);
         bool alt = Input.GetKey(KeyCode.LeftAlt) || BraxPad.Trzyma(BraxPad.P.LB) && !quad;
         if (gramy && !okienko && Input.GetKeyDown(KeyCode.Tab)) przelacznik = !przelacznik;
         if (okienko || !gramy) przelacznik = false;

@@ -52,7 +52,9 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
     float3 N = normalize(d.n);
 #endif
     float odl = distance(d.ws, _WorldSpaceCameraPos), dal = smoothstep(30., 240., odl), szum = BraxSzum(xz * .55) * .6 + BraxSzum(xz * 1.9) * .4;
-    float mokro = m1.r * smoothstep(_Poziom + 1.05, _Poziom + .30, d.ws.y + (szum - .5) * .55); float su = m1.r * (1. - saturate(mokro / max(m1.r, .01))); mokro = saturate(mokro + m2.a); float piach = saturate(m1.r + m2.a);      // mokry piasek: z maski kolegi i zawsze tuż nad wodą
+    // laguna: woda stoi, więc piasek jest jasny i suchy prawie do samej wody, bez pręg od fal (zdjęcie właściciela 28.12.2026, 17:32)
+    float2 lg = (xz - float2(700., -6500.)) / 1.2944444, la = smoothstep(float2(-560., 165.), float2(-535., 185.), lg) * (1. - smoothstep(float2(-150., 384.), float2(-130., 400.), lg)); float lag = la.x * la.y; m2.a *= 1. - .85 * lag;
+    float mokro = m1.r * smoothstep(_Poziom + lerp(1.05, .34, lag), _Poziom + lerp(.30, .06, lag), d.ws.y + (szum - .5) * lerp(.55, .16, lag)); float su = m1.r * (1. - saturate(mokro / max(m1.r, .01))); mokro = saturate(mokro + m2.a); float piach = saturate(m1.r + m2.a);      // mokry piasek: z maski kolegi i zawsze tuż nad wodą
 #if defined(MM_NORMALNE)
     // przebieg normalnych służy tylko zacienieniu i odbiciom: kształt terenu wystarcza, a osiem warstw gruntu liczyło się tu drugi raz (na sawannie 11 ms, 26.12.2026)
     s.albedo = .5; s.n = N; s.zaciem = 1.; s.metal = 0.; s.gladkosc = lerp(.08, .58, mokro * piach); s.alfa = 1.; return;
@@ -73,6 +75,8 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
         float3 b2 = abs(N); float2 ud = b2.y > max(b2.x, b2.z) ? d.ws.xz : b2.x > b2.z ? d.ws.zy : d.ws.xy; ud *= 5.3 / _Kafle2.y; float bl2 = saturate(1. - odl / 34.) * saturate(m2.g * 1.4); float3 dr = SAMPLE_TEXTURE2D_ARRAY(_Kolory, sampler_Kolory, ud, 5).rgb, ds = SAMPLE_TEXTURE2D_ARRAY_LOD(_Kolory, sampler_Kolory, ud, 5, 9.).rgb;
         k *= lerp(1., clamp(dr / max(ds, .02), .5, 1.7), bl2 * .75); n += UnpackNormal(SAMPLE_TEXTURE2D_ARRAY(_Reliefy, sampler_Reliefy, ud, 5)).xy * bl2 * .8;
     }
+    [branch] if (mokro > .02) { float3 srM = SAMPLE_TEXTURE2D_ARRAY_LOD(_Kolory, sampler_Kolory, xz / _Kafle2.w, 7, 6.).rgb * _O7.rgb; k = lerp(k, srM * lerp(.94, 1.08, szum), mokro * .55); n *= 1. - mokro * .72; }      // pręgi na mokrym piasku ledwo widoczne
+    k *= 1. + .34 * lag * saturate(su + mokro * .6);
     // sawanna z daleka: między kępami widać suchą trawę, nie gołą pomarańczową ziemię
     { float slo = saturate(m1.a * 1.1 + m2.r * .55) * smoothstep(22., 120., odl); k = lerp(k, float3(.40, .29, .105) * lerp(.72, 1.18, szum), slo * .82); }
     // suchy piasek z bliska: drobniejsze ziarno i łagodne fałdy od wiatru zamiast popękanej ziemi (właściciel 26.12, 21:24: „plaża wygląda słabo”)
@@ -82,7 +86,7 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
         float2 wf = float2(.83, .56); float ph = dot(xz, wf) * 21. + BraxSzum(xz * .75) * 7. + BraxSzum(xz * 2.6) * 2.2, am = smoothstep(.28, .72, BraxSzum(xz * .17 + 3.)) * su * bl; n += wf * (cos(ph) * .20 * am); k *= 1. + sin(ph) * .045 * am; k *= lerp(1., lerp(.93, 1.06, BraxSzum(xz * .33 + 7.)), su);
     }
     // odciski butów na piasku
-    float okno = _BraxSladyPar.w > .5 ? smoothstep(15.6, 14.2, max(abs(xz.x - _BraxSladyPar.x), abs(xz.y - _BraxSladyPar.y))) * piach : 0.;
+    float okno = _BraxSladyPar.w > .5 ? smoothstep(15.6, 14.2, max(abs(xz.x - _BraxSladyPar.x), abs(xz.y - _BraxSladyPar.y))) * saturate(piach + (m2.b + m2.r + m1.b * .6) * lerp(.44, .85, saturate(_BraxPogoda.w * 1.3))) : 0.;
     if (okno > 0.)
     {
         float2 mp = SAMPLE_TEXTURE2D(_BraxSladyMapa, sampler_BraxSladyMapa, xz * _BraxSladyPar.z).rg; const float e = .016;

@@ -1,0 +1,54 @@
+#if BRAX_WINDOWS
+using UnityEngine;
+
+// MAPA WYSPY I PLAN ZADAŃ (właściciel 28.12.2026, 19:16: „o misji trzeba się dowiedzieć w jakiejś mapce czy w planie”). M albo WSTECZ na padzie otwiera mapę, J zadania, LB i RB przełączają.
+// Obraz mapy powstaje z prawdziwego terenu wyspy (rzeźba, las, drogi, ścieżki, woda). Nic nie wyskakuje na ekran w czasie gry.
+public sealed class BraxMapaWyspyMM : MonoBehaviour
+{
+    public static BraxMapaWyspyMM Jest { get; private set; } public static bool Otwarta => Jest && Jest.otwarta; bool otwarta; int karta, wybor = -1; float od, zoom = 1.75f; Vector2 srodek, mysz; bool ciagnie; Texture2D mapa; const float K = 1.2944444f; static readonly Vector3 Poz = new Vector3(700f, -2.59f, -6500f);
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Boot() { var g = new GameObject("BRAXHORN mapa wyspy"); DontDestroyOnLoad(g); g.AddComponent<BraxMapaWyspyMM>(); }
+    readonly struct P { public readonly string pl, en; public readonly float x, z; public readonly int k; public P(string pl, string en, float x, float z, int k) { this.pl = pl; this.en = en; this.x = x; this.z = z; this.k = k; } }
+    static readonly Color[] Kol = { new Color(.95f, .80f, .45f), new Color(.45f, .85f, .95f), new Color(.62f, .92f, .50f), new Color(1f, .62f, .35f) };      // przystań i usługi, woda, widoki i wyprawy, zwierzęta
+    static readonly P[] M = {
+        new P("Przystań", "Harbour", -20, -395, 0), new P("Dom powitalny", "Welcome house", -8, -278, 0), new P("Bilety", "Tickets", 36, -286, 0), new P("Wypożyczalnia jeepów", "Jeep rental", 122, -267, 0), new P("Beach bar", "Beach bar", -62, -305, 0), new P("Bar na plaży", "Beach restaurant", -352, -206, 0), new P("Ratownicy", "Lifeguards", -172, -274, 0), new P("Lądowisko", "Helipad", -222, -222, 0),
+        new P("Laguna", "Lagoon", -206, 215, 1), new P("Wielki wodospad", "Great waterfall", 240, 146, 1), new P("Jezioro", "Lake", 176, 112, 1), new P("Wodospad do morza", "Sea waterfall", 499, 92, 1), new P("Wrak statku", "Shipwreck", -560, 404, 1), new P("Morska grota", "Sea cave", 520, 48, 1),
+        new P("Szczyt, paralotnie", "Summit, paragliding", 347, 187, 2), new P("Stara kopalnia", "Old mine", 205, 275, 2), new P("Ruiny świątyni", "Temple ruins", 130, 330, 2), new P("Domek na drzewie", "Tree house", 164, 262, 2), new P("Most wiszący", "Rope bridge", 95, 72, 2), new P("Orli Klif", "Eagle Cliff", 344, 372, 2), new P("Klif Burz", "Storm Cliff", 464, 352, 2), new P("Cypel", "The Cape", 474, -274, 2), new P("Domek strażnika", "Ranger hut", -196, -140, 2), new P("Obozowisko", "Camp", -34, -66, 2), new P("Meta rajdu", "Rally finish", 148, -248, 2),
+        new P("Sawanna, wodopój", "Savanna waterhole", -349, -12, 3), new P("Legowisko pantery", "Panther's lair", 258, 62, 3) };
+    static readonly Vector2 Koro = new Vector2(492f, -112f);
+    void Awake() { Jest = this; } void OnDestroy() { if (Jest == this) Jest = null; }
+    public static bool Otworz(int k) { var j = Jest; if (!j || !BraxWyspaGra.NaWyspie || BraxZycie.Jest || BraxZdrowieMM.Lezy || BraxZdrowieMM.Trzymany) return false; j.otwarta = true; j.karta = k; j.od = Time.unscaledTime; j.wybor = -1; var g = BraxChampionsGry.Gracz; j.srodek = g ? new Vector2((g.transform.position.x - Poz.x) / K, (g.transform.position.z - Poz.z) / K) : Vector2.zero; return true; }
+    public static void Zamknij() { if (Jest) Jest.otwarta = false; }
+    public static void Klawisze()
+    {
+        var j = Jest; if (!j || Time.unscaledTime - j.od < .12f) return; if (Input.GetKeyDown(KeyCode.Escape) || BraxPad.Wcisnal(BraxPad.P.B) || BraxPad.Wcisnal(BraxPad.P.Wstecz) || Input.GetKeyDown(KeyCode.M) && j.karta == 0 || Input.GetKeyDown(KeyCode.J) && j.karta == 1) { Zamknij(); return; }
+        if (Input.GetKeyDown(KeyCode.M)) j.karta = 0; if (Input.GetKeyDown(KeyCode.J)) j.karta = 1; if (Input.GetKeyDown(KeyCode.Tab) || BraxPad.Wcisnal(BraxPad.P.RB) || BraxPad.Wcisnal(BraxPad.P.LB)) j.karta = 1 - j.karta; if (j.karta == 1) { if (BraxPad.Wcisnal(BraxPad.P.A) || Input.GetKeyDown(KeyCode.Return)) j.PokazKwiat(); return; }
+        float dt = Mathf.Min(Time.unscaledDeltaTime, .05f), kr = Input.mouseScrollDelta.y * .12f + (BraxPad.RT - BraxPad.LT) * dt * 1.6f; if (kr != 0f) j.zoom = Mathf.Clamp(j.zoom * (1f + kr), 1f, 9f); var v = BraxPad.L; if (v != Vector2.zero) j.srodek += v * 900f / j.zoom * dt;
+    }
+    void PokazKwiat() { karta = 0; srodek = Koro; zoom = 4f; }
+    static string T(string pl, string en) => BraxTeksty.Kod == "pl" ? pl : BraxTeksty.Swiat(en);
+    static readonly Color Zloto = new Color(.93f, .76f, .42f), Bialy = new Color(.96f, .95f, .91f), Szary = new Color(.70f, .74f, .71f); static GUIStyle S(float r, bool g, TextAnchor a = TextAnchor.MiddleLeft, bool zaw = false) => BraxGui.Styl(Mathf.RoundToInt(r), g, a, zaw); static void N(Rect r, string t, float roz, bool g, Color c, TextAnchor a = TextAnchor.MiddleLeft, bool zaw = false) => BraxGui.Napis(r, t, S(roz, g, a, zaw), c, false);
+    static void Kropka(Vector2 p, float r, Color c) { BraxGui.Zaokraglony(new Rect(p.x - r - 2.5f, p.y - r - 1.5f, 2 * r + 5, 2 * r + 5), r + 2.5f, new Color(0, 0, 0, .55f)); BraxGui.Zaokraglony(new Rect(p.x - r, p.y - r, 2 * r, 2 * r), r, c); }
+    void OnGUI()
+    {
+        if (!otwarta) return; if (!BraxWyspaGra.NaWyspie) { otwarta = false; return; } GUI.depth = -900; float W = Screen.width, H = Screen.height, u = H / 1080f, gora = 92 * u; if (!mapa) mapa = Resources.Load<Texture2D>("MapaMM/MapaWyspy"); BraxGui.Prostokat(new Rect(0, 0, W, H), new Color(.078f, .243f, .33f, 1f)); if (karta == 0) Mapa(new Rect(0, gora, W, H - gora), u); else Zadania(new Rect(0, gora, W, H - gora), u);
+        BraxGui.Prostokat(new Rect(0, 0, W, gora), new Color(.012f, .022f, .025f, 1f)); BraxGui.Prostokat(new Rect(0, gora - 2 * u, W, 2 * u), new Color(Zloto.r, Zloto.g, Zloto.b, .55f)); N(new Rect(44 * u, 0, 560 * u, gora), "BRAXHORN ISLAND", 34 * u, true, Bialy); string[] kk = { T("MAPA", "MAP"), T("ZADANIA", "TASKS") };
+        for (int i = 0; i < 2; i++) { var r = new Rect(W * .5f + (i - 1) * 262 * u, 0, 256 * u, gora - 2 * u); bool a = karta == i; N(r, kk[i], 25 * u, true, a ? Zloto : Szary, TextAnchor.MiddleCenter); if (a) BraxGui.Prostokat(new Rect(r.x + 30 * u, gora - 6 * u, r.width - 60 * u, 6 * u), Zloto); if (GUI.Button(r, GUIContent.none, GUIStyle.none)) karta = i; }
+        int go = (int)Natura.Godzina, mi = (int)(Natura.Godzina % 1f * 60f); N(new Rect(W - 320 * u, 0, 276 * u, gora), go + ":" + mi.ToString("00"), 30 * u, true, Bialy, TextAnchor.MiddleRight); string dol = BraxPC.Pad ? BraxPad.Podpisz(T("{LB} {RB} zakładki  ·  {LT} {RT} przybliż  ·  {B} zamknij", "{LB} {RB} tabs  ·  {LT} {RT} zoom  ·  {B} close")) : T("M mapa  ·  J zadania  ·  kółko przybliża  ·  ESC zamknij", "M map  ·  J tasks  ·  wheel zooms  ·  ESC close"); BraxGui.Prostokat(new Rect(0, H - 46 * u, W, 46 * u), new Color(.012f, .022f, .025f, .82f)); N(new Rect(44 * u, H - 44 * u, W - 88 * u, 42 * u), dol, 19 * u, false, Szary);
+    }
+    void Mapa(Rect o, float u)
+    {
+        var e = Event.current; float px = o.height / 2048f * zoom, wx = o.width / px, wz = o.height / px; srodek.x = Mathf.Clamp(srodek.x, -720f, 720f); srodek.y = Mathf.Clamp(srodek.y, -480f, 520f); GUI.BeginGroup(o); Vector2 E(float x, float z) => new Vector2(o.width * .5f + (x - srodek.x) * px, o.height * .5f - (z - srodek.y) * px);
+        if (mapa && e.type == EventType.Repaint) { var a = E(-1024f, 1024f); GUI.DrawTexture(new Rect(a.x, a.y, 2048f * px, 2048f * px), mapa, ScaleMode.StretchToFill, false); }
+        for (int i = 0; i < M.Length; i++) { var m = M[i]; var p = E(m.x, m.z); if (p.x < -80 || p.y < -60 || p.x > o.width + 80 || p.y > o.height + 60) continue; Kropka(p, 7.5f * u, Kol[m.k]); if (zoom > 1.45f) { var st = S(18 * u, true, TextAnchor.MiddleLeft); string t = T(m.pl, m.en); float sw = BraxGui.Szerokosc(t, st) + 14 * u; var r = new Rect(p.x + 13 * u, p.y - 13 * u, sw, 26 * u); BraxGui.Zaokraglony(r, 7 * u, new Color(0, 0, 0, .46f)); BraxGui.Napis(new Rect(r.x + 7 * u, r.y, r.width, r.height), t, st, Bialy, false); } }
+        // zadanie: magiczny kwiat
+        { var p = E(Koro.x, Koro.y); float r = 15 * u; Kropka(p, r, BraxAurelia.Zdobyta ? new Color(.45f, .80f, .70f) : new Color(.35f, 1f, .78f)); N(new Rect(p.x - r, p.y - r, 2 * r, 2 * r), "!", 22 * u, true, new Color(.03f, .12f, .10f), TextAnchor.MiddleCenter); var st = S(19 * u, true, TextAnchor.MiddleLeft); string t = BraxAurelia.Tytul; float sw = BraxGui.Szerokosc(t, st) + 16 * u; var q = new Rect(p.x + 21 * u, p.y - 15 * u, sw, 30 * u); BraxGui.Zaokraglony(q, 8 * u, new Color(0, .10f, .08f, .74f)); BraxGui.Napis(new Rect(q.x + 8 * u, q.y, q.width, q.height), t, st, new Color(.62f, 1f, .86f), false); if (GUI.Button(new Rect(p.x - r, p.y - r, 2 * r + 21 * u + sw, 2 * r), GUIContent.none, GUIStyle.none)) karta = 1; }
+        var g = BraxChampionsGry.Gracz; if (g) { var p = E((g.transform.position.x - Poz.x) / K, (g.transform.position.z - Poz.z) / K); float pu = (17f + 3f * Mathf.Sin(Time.unscaledTime * 4f)) * u; BraxGui.Zaokraglony(new Rect(p.x - pu, p.y - pu, 2 * pu, 2 * pu), pu, new Color(.55f, 1f, .2f, .28f)); float kat = g.view ? g.view.transform.eulerAngles.y : 0f; var d = new Vector2(Mathf.Sin(kat * Mathf.Deg2Rad), -Mathf.Cos(kat * Mathf.Deg2Rad)); Kropka(p + d * 11f * u, 4.5f * u, new Color(.62f, 1f, .25f)); Kropka(p, 9f * u, new Color(.62f, 1f, .25f)); }
+        if (e.type == EventType.MouseDown && e.button == 0) { ciagnie = true; mysz = e.mousePosition; } else if (e.type == EventType.MouseDrag && ciagnie) srodek -= new Vector2(e.delta.x, -e.delta.y) / px; else if (e.rawType == EventType.MouseUp) ciagnie = false; GUI.EndGroup();
+    }
+    void Zadania(Rect r, float u)
+    {
+        float w = Mathf.Min(980 * u, r.width - 88 * u), x = r.x + (r.width - w) * .5f, y = r.y + 60 * u; var st = S(22 * u, false, TextAnchor.UpperLeft, true); string op = BraxAurelia.Opis_; float ho = st.CalcHeight(new GUIContent(op), w - 60 * u), h = 74 * u + ho + 78 * u; var o = new Rect(x, y, w, h); BraxGui.Zaokraglony(o, 16 * u, new Color(.012f, .035f, .042f, .86f)); BraxGui.ObrysZaokraglony(o, 16 * u, new Color(.35f, 1f, .78f, .45f));
+        N(new Rect(x + 30 * u, y + 20 * u, w - 60 * u, 40 * u), BraxAurelia.Tytul, 29 * u, true, new Color(.62f, 1f, .86f)); BraxGui.Napis(new Rect(x + 30 * u, y + 70 * u, w - 60 * u, ho), op, st, Bialy, false); N(new Rect(x + 30 * u, y + 84 * u + ho, w * .5f, 44 * u), BraxAurelia.StanOpis, 20 * u, true, Zloto); var b = new Rect(x + w - 290 * u, y + 82 * u + ho, 260 * u, 46 * u); BraxGui.ObrysZaokraglony(b, 10 * u, new Color(Zloto.r, Zloto.g, Zloto.b, .7f)); N(b, T("Pokaż na mapie", "Show on the map") + (BraxPC.Pad ? "  " + BraxPad.Podpisz("{A}") : ""), 19 * u, true, Zloto, TextAnchor.MiddleCenter); if (GUI.Button(b, GUIContent.none, GUIStyle.none)) PokazKwiat();
+    }
+}
+#endif

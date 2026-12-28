@@ -36,12 +36,12 @@ public sealed partial class BraxTouchControls
             return;
         }
         // życie miasta: mapa i dziennik, panel wyboru, walka
-        if (BraxMapaMM.Otwarta) { Stoj(); BraxMapaMM.Klawisze(); return; }
+        if (BraxMapaMM.Otwarta) { Stoj(); BraxMapaMM.Klawisze(); return; } if (BraxMapaWyspyMM.Otwarta) { Stoj(); BraxMapaWyspyMM.Klawisze(); return; }
         if (BraxWyborMM.Klawisze()) { Stoj(); return; }
         if (esc || start) { Stoj(); Pauza(true); return; }
         if (podpowiedzPC < 0f) podpowiedzPC = Time.unscaledTime + 14f;
-        if (Input.GetKeyDown(KeyCode.M) || BraxPad.Wcisnal(BraxPad.P.Wstecz)) { Stoj(); if (!BraxMapaMM.Otworz(0)) OtworzEkran(BraxMenuGry.Ekran.Mapa); return; }
-        if (!BraxWalkaMM.Aktywna && Input.GetKeyDown(KeyCode.J) && !BraxChampionsKlad.Jedzie && BraxMapaMM.Otworz(1)) { Stoj(); return; }
+        if (Input.GetKeyDown(KeyCode.M) || BraxPad.Wcisnal(BraxPad.P.Wstecz)) { Stoj(); if (!BraxMapaMM.Otworz(0) && !BraxMapaWyspyMM.Otworz(0)) OtworzEkran(BraxMenuGry.Ekran.Mapa); return; }
+        if (!BraxWalkaMM.Aktywna && Input.GetKeyDown(KeyCode.J) && !BraxChampionsKlad.Jedzie && (BraxMapaMM.Otworz(1) || BraxMapaWyspyMM.Otworz(1))) { Stoj(); return; }
         bool kursor = BraxPC.KursorWolny, pasazer = Pasazer;
         if (kursor && Input.GetMouseButtonDown(0) && W(Input.mousePosition, cMenu, rMenu * 1.6f)) { Stoj(); Pauza(true); return; }
         if (PlanWidoczny && (Input.GetKeyDown(KeyCode.P) || BraxPad.Wcisnal(BraxPad.P.Y) || kursor && Input.GetMouseButtonDown(0) && planG.Contains(G(Input.mousePosition))))

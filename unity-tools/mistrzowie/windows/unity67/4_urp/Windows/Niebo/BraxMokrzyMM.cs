@@ -37,7 +37,7 @@ public sealed class BraxMokrzyMM : MonoBehaviour
         if (Time.unscaledTime > nastSpis) { nastSpis = Time.unscaledTime + (pada || Aktywne || mokro || plaza || BraxWyspaGra.NaWyspie ? 2.5f : 4f); Spis(o); }
         if (Time.unscaledTime > nastMokro) { float d = Mathf.Min(1f, Time.unscaledTime - bylMokro); bylMokro = Time.unscaledTime; nastMokro = Time.unscaledTime + .25f; Mokniecie(d, o); }
         var gr = BraxChampionsGry.Gracz; if (gr) { if (Time.unscaledTime > nastPlaza) { nastPlaza = Time.unscaledTime + .5f; plaza = Piasek(gr.transform.position, out _) || plaza && (gr.transform.position - ostPiasek).sqrMagnitude < 60f * 60f; if (Piasek(gr.transform.position, out var pk)) ostPiasek = pk; } }
-        if (dt > 0f) { Kroki(dt, o); if (mokro) Kola(dt, o); if (gr && (plaza || BraxWyspaGra.NaWyspie)) KolaPiasek(gr, dt); Lot(dt); if (gr) slady.Klatka(gr.transform.position, plaza, BraxPogodaMM.Wiatr); }
+        if (dt > 0f) { Kroki(dt, o); if (mokro) Kola(dt, o); if (gr && (plaza || BraxWyspaGra.NaWyspie)) KolaPiasek(gr, dt); Lot(dt); if (gr) slady.Klatka(gr.transform.position, plaza || BraxWyspaGra.NaWyspie, BraxPogodaMM.Wiatr); }
     }
     float nastPlaza; Vector3 ostPiasek;
     /// <summary>dla pilota: co jest pod nogami gracza i czy ślady działają</summary>
@@ -86,7 +86,15 @@ public sealed class BraxMokrzyMM : MonoBehaviour
     void Krok(Osoba os, Stopa s, float dt)
     {
         if (s == null || !s.t) return; var p = s.t.position; float vy = (p.y - s.y) / dt; s.y = p.y; s.v = Mathf.Lerp(s.v, vy, .6f); if (s.v > .25f || vy > .5f) { if (!s.leci) s.opada = false; s.leci = true; } if (s.leci && vy < -.25f) s.opada = true; if (!s.leci || !s.opada || vy < -.22f || os.szyb < .5f) return; if (!Grunt(p + Vector3.up * .5f, 1.4f, os.t, out var gr) || p.y - gr.point.y > .40f) return; s.leci = s.opada = false; var pp = gr.point; BraxKrokiMM.Krok(pp, gr, os.szyb, os.gracz); int rodz = plaza || BraxWyspaGra.NaWyspie ? Podloze(gr) : 0; if (rodz == 1) krokow++; ostGrunt = gr.collider.name + " " + rodz;
-        if (rodz == 2 && BraxPogodaMM.Mokro < .25f) { float mp = Mathf.InverseLerp(2f, 7f, os.szyb); int kz = (int)Mathf.Lerp(1f, 6f, mp); for (int i = 0; i < kz; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.2f, .8f, L()) * (.5f + mp); Dodaj(pp + new Vector3(Mathf.Cos(a) * .06f, .015f, Mathf.Sin(a) * .1f), new Vector3(Mathf.Cos(a) * w, Mathf.Lerp(.3f, 1.2f, L()) * (.4f + mp * .6f), Mathf.Sin(a) * w), .45f, Mathf.Lerp(.002f, .005f, L()), 3); } if (L() < .35f + .65f * mp) Dodaj(pp + Vector3.up * .05f, os.kier * (os.szyb * .12f) + Vector3.up * .25f, Mathf.Lerp(.5f, 1.0f, mp), Mathf.Lerp(.07f, .16f, mp), 5); }
+        // BRODZENIE (właściciel 28.12.2026, 19:14: „jak idę do morza i przy brzegu biegnę, woda powinna pryskać”): morze, jeziora i rzeka; fala podchodzi wyżej niż spokojna tafla, więc liczy się też pas nad nią
+        bool wo = false; float ta = morze; if (BraxWyspaGra.NaWyspie) wo = BraxWyspaGra.Woda(pp, out ta); else wo = plaza; float gl = ta + (ta <= morze + .02f ? .13f : .02f) - pp.y; if (wo && gl > 0f && gl < 1.75f)
+        {
+            float mb = Mathf.InverseLerp(.8f, 6.5f, os.szyb), pl = Mathf.Clamp01(gl / .25f) * Mathf.InverseLerp(1.7f, .7f, gl); var po = new Vector3(pp.x, Mathf.Max(ta, pp.y) + .03f, pp.z); var kr = os.kier.sqrMagnitude > .01f ? os.kier : os.t.forward; int il = (int)(Mathf.Lerp(14f, 105f, mb) * (.35f + .65f * pl) * (os.gracz ? 1f : .5f));
+            for (int i = 0; i < il; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.35f, 1.5f, L()) * (.6f + 1.5f * mb); Dodaj(po + new Vector3(Mathf.Cos(a) * .13f, 0f, Mathf.Sin(a) * .13f), new Vector3(Mathf.Cos(a) * w, Mathf.Lerp(.7f, 3.4f, L() * L()) * (.55f + .85f * mb), Mathf.Sin(a) * w) + kr * (Mathf.Lerp(-.2f, 2.3f, L()) * mb), .8f, Mathf.Lerp(.005f, .017f, L() * L()), (byte)(L() < .25f + .3f * mb ? 4 : 0)); }
+            for (int i = 0; i < 1 + (int)(2.9f * mb); i++) Dodaj(po + new Vector3(S() * .15f, .08f, S() * .15f) + kr * (.15f * i), kr * (os.szyb * .25f) + Vector3.up * Mathf.Lerp(.4f, 1.1f, mb), Mathf.Lerp(.35f, .7f, mb), Mathf.Lerp(.10f, .26f, mb) * (.5f + .5f * pl), 2); Dodaj(po, Vector3.zero, .8f, .30f + .25f * mb, 1); Dodaj(po + kr * .1f, Vector3.zero, 1.15f, .55f + .4f * mb, 1); if (gl > .10f) return;
+        }
+        if (rodz == 2 && BraxPogodaMM.Mokro < .25f) { float mp = Mathf.InverseLerp(2f, 7f, os.szyb); int kz = (int)Mathf.Lerp(4f, 22f, mp); /* piasek i drobny żużel sypie się spod buta do tyłu (właściciel 28.12.2026, 18:37) */ var tyl0 = os.kier.sqrMagnitude > .01f ? -os.kier : -os.t.forward; for (int i = 0; i < kz; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.2f, .9f, L()) * (.5f + mp); Dodaj(pp + new Vector3(Mathf.Cos(a) * .07f, .015f, Mathf.Sin(a) * .11f), new Vector3(Mathf.Cos(a) * w, Mathf.Lerp(.4f, 1.7f, L()) * (.4f + mp * .7f), Mathf.Sin(a) * w) + tyl0 * ((.3f + 1.6f * mp) * L()), .6f, Mathf.Lerp(.0025f, .0075f, L() * L()), 3); } if (L() < .35f + .5f * mp) BraxKurzMM.Kurz(pp + Vector3.up * .05f, os.kier * (os.szyb * .08f) + Vector3.up * .22f, Mathf.Lerp(.7f, 1.5f, mp), .07f, Mathf.Lerp(.22f, .55f, mp), Mathf.Lerp(.08f, .20f, mp), 0); }
+        if (rodz == 2) slady.Stopa(pp, os.szyb > .3f && os.kier.sqrMagnitude > .01f ? os.kier : os.t.forward, Mathf.Lerp(.55f, 1f, BraxPogodaMM.Mokro), s == os.lewa ? -1f : 1f, os.gracz ? 1.62f : 1f);      // na twardej drodze delikatny odcisk, w błocie wyraźny (właściciel 28.12.2026, 18:37)
         if (rodz == 1)
         {
             // mokry piasek jest przy wodzie i w deszczu: ubija się i trzyma odcisk; suchy osypuje się i pryska spod buta
@@ -105,7 +113,7 @@ public sealed class BraxMokrzyMM : MonoBehaviour
     {
         int n = Physics.RaycastNonAlloc(od, Vector3.down, traf, ile, ~(1 << 2), QueryTriggerInteraction.Ignore); h = default; float naj = 1e9f; bool jest = false; for (int i = 0; i < n; i++) { var c = traf[i].collider; if (traf[i].distance >= naj || c is CharacterController || c is CapsuleCollider || c.attachedRigidbody || kto && (c.transform.IsChildOf(kto) || kto.IsChildOf(c.transform))) continue; naj = traf[i].distance; h = traf[i]; jest = true; } return jest;
     }
-    static string ostGrunt = "-"; static int krokow, opon; float droga; int ktore;
+    static string ostGrunt = "-"; static int krokow, opon; float droga, sumaDrogi; int ktore;
     /// <summary>co jest pod butem albo kołem: 1 piasek, 2 ruda sucha ziemia, 0 reszta</summary>
     static int Podloze(RaycastHit h)
     {
@@ -114,15 +122,16 @@ public sealed class BraxMokrzyMM : MonoBehaviour
     // jeep po piasku i rudej ziemi: opony zostawiają ślad, spod kół leci piasek i kurz
     void KolaPiasek(BraxGymPlayer g, float dt)
     {
-        var c = g.championsCar; if (!c || c.rollingWheels == null || c.rollingWheels.Length == 0) return; float sz = Mathf.Abs(c.Speed); if (sz < .4f || sz > 90f) return; droga += sz * dt; bool odcisk = droga > .30f; if (odcisk) droga = 0f; float m = Mathf.InverseLerp(1.5f, 22f, sz); var f = c.transform.forward * Mathf.Sign(c.Speed); int kol = 0;
+        var c = g.championsCar; if (!c || c.rollingWheels == null || c.rollingWheels.Length == 0) return; float sz = Mathf.Abs(c.Speed); if (sz < .4f || sz > 90f) return; droga += sz * dt; float dlugo = droga; bool odcisk = droga > .30f; if (odcisk) { sumaDrogi += droga; droga = 0f; } float m = Mathf.InverseLerp(1.5f, 22f, sz); var f = c.transform.forward * Mathf.Sign(c.Speed); int kol = 0;
         foreach (var w in c.rollingWheels)
         {
             if (!w) continue; bool tyl = Vector3.Dot(w.position - c.transform.position, c.transform.forward) < 0f; kol++; if (!Grunt(w.position + Vector3.up * .3f, 2.2f, c.transform, out var h)) continue; int r = Podloze(h); if (r == 0) continue; float mk = Mathf.Max(Mathf.InverseLerp(morze + .75f, morze + .30f, h.point.y), BraxPogodaMM.Mokro); if (h.point.y < morze - .04f) continue;
-            if (r == 1 && odcisk) { slady.Stopa(h.point, c.transform.forward, mk, 0f, 1.25f); opon++; }
-            float ile = Mathf.Lerp(8f, 150f, m) * (tyl ? 1f : .35f) * (1f - .8f * mk) * dt; int n1 = (int)ile + (L() < ile - (int)ile ? 1 : 0); for (int i = 0; i < n1; i++) Dodaj(h.point + new Vector3(S() * .12f, .03f, S() * .12f), -f * (sz * .28f * L()) + new Vector3(S() * (.4f + 1.4f * m), Mathf.Lerp(.5f, 3.0f, L()) * (.4f + m), S() * (.4f + 1.4f * m)), .7f, Mathf.Lerp(.003f, .009f, L()), 3);
-            if (tyl && L() < Mathf.Lerp(5f, 26f, m) * (1f - mk) * dt) Dodaj(h.point + new Vector3(S() * .15f, .18f, S() * .15f), f * (sz * .22f) + Vector3.up * Mathf.Lerp(.3f, .9f, L()), Mathf.Lerp(.9f, 2.4f, m), Mathf.Lerp(.22f, .55f, m), (byte)(r == 1 ? 6 : 5));
+            if (odcisk) { /* ślad opony z bieżnikiem, ciągły: na piasku głęboki, na ziemi i drodze płytki (właściciel 28.12.2026, 18:31) */ int il = Mathf.Clamp(Mathf.CeilToInt(dlugo / .7f), 1, 6); for (int i = 0; i < il; i++) { float wst = dlugo * i / il; slady.Stopa(h.point - f * wst, c.transform.forward, mk, 2f + Mathf.Repeat((sumaDrogi - wst) * Mathf.Sign(c.Speed) / .15f, 1f), 1.25f); } opon++; }
+            if (mk < .5f) { int kk = Mathf.Min(kol, dlugKol.Length) - 1; float poslizg = Mathf.Clamp01(Mathf.Abs(sz - bylaSz) / Mathf.Max(dt, .001f) / 9f); BraxKurzMM.Kolo(h.point, f, sz, poslizg * (1f - mk), tyl, r == 1 ? 1 : 0, dt * (1f - mk), ref dlugKol[kk]); }
         }
+        bylaSz = sz;
     }
+    readonly float[] dlugKol = new float[8]; float bylaSz;
     // ---------------- auta ----------------
     void Kola(float dt, Vector3 o)
     {

@@ -11,12 +11,12 @@ public sealed class BraxKrokiMM : MonoBehaviour
 {
     public enum P { Trawa, Liscie, Piasek, Ziemia, Drewno, Kamien, Woda } static readonly string[] Pliki = { "trawa", "liscie", "piasek", "ziemia", "drewno", "kamien", "woda" };
     static readonly float[] Glosno = { .55f, .60f, .50f, .55f, .62f, .46f, .80f };
-    public static BraxKrokiMM Jest { get; private set; } readonly AudioClip[][] klipy = new AudioClip[7][]; AudioClip[] szelest; AudioSource[] gl; int nast, ostK = -1, ostS = -1; bool gotowe; float nastSprawdz; readonly System.Random los = new System.Random(); float L() => (float)los.NextDouble(); static int krokow, szelestow; static string ost = "-";
+    public static BraxKrokiMM Jest { get; private set; } readonly AudioClip[][] klipy = new AudioClip[7][]; AudioClip[] szelest, skrzyp; AudioSource[] gl; int ostD = -1; float nastSkrzyp; int nast, ostK = -1, ostS = -1; bool gotowe; float nastSprawdz; readonly System.Random los = new System.Random(); float L() => (float)los.NextDouble(); static int krokow, szelestow; static string ost = "-";
     readonly Dictionary<Collider, P> pamiec = new Dictionary<Collider, P>();
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Boot() { var g = new GameObject("BRAXHORN kroki i szelest"); DontDestroyOnLoad(g); g.AddComponent<BraxKrokiMM>(); krokow = szelestow = 0; ost = "-"; }
     void Awake()
     {
-        Jest = this; int ile = 0; for (int i = 0; i < 7; i++) klipy[i] = Wczytaj(Pliki[i], 12, ref ile); szelest = Wczytaj("szelest", 16, ref ile); gotowe = ile > 20;
+        Jest = this; int ile = 0; for (int i = 0; i < 7; i++) klipy[i] = Wczytaj(Pliki[i], 12, ref ile); szelest = Wczytaj("szelest", 16, ref ile); skrzyp = Wczytaj("skrzyp", 12, ref ile); gotowe = ile > 20;
         gl = new AudioSource[14]; for (int i = 0; i < gl.Length; i++) { var g = new GameObject("krok " + i); g.transform.SetParent(transform, false); var a = g.AddComponent<AudioSource>(); a.playOnAwake = false; a.spatialBlend = 1f; a.minDistance = 4.5f; a.maxDistance = 34f; a.rolloffMode = AudioRolloffMode.Linear; a.dopplerLevel = 0f; a.spread = 40f; a.priority = 70; gl[i] = a; }
         SceneManager.sceneLoaded += Nowa; SceneManager.sceneUnloaded += Stara;
     }
@@ -32,6 +32,8 @@ public sealed class BraxKrokiMM : MonoBehaviour
     {
         var q = Jest; if (!q || !q.gotowe || AudioListener.pause) return; var po = q.Podloze(gr, p); int i = (int)po; float bieg = Mathf.InverseLerp(1.2f, 7.5f, szyb), moc = Glosno[i] * Mathf.Lerp(.42f, 1f, bieg) * (gracz ? 1f : .55f) * (.88f + .24f * q.L()); if (gracz) { krokow++; ost = po + " " + gr.collider.name; }
         q.Graj(q.klipy[i], ref q.ostK, p, moc, Mathf.Lerp(.94f, 1.05f, bieg) * (.95f + .10f * q.L()));
+        // stara deska ugina się i co kilka kroków cicho skrzypnie (właściciel 28.12.2026, 18:40: „po schodach drewnianych też powinien być odgłos desek, lekko”)
+        if (po == P.Drewno && BraxWyspaGra.NaWyspie && Time.time > q.nastSkrzyp && q.L() < .38f) { q.nastSkrzyp = Time.time + 1.1f + 1.6f * q.L(); q.Graj(q.skrzyp, ref q.ostD, p, (gracz ? .30f : .16f) * (.7f + .6f * q.L()), .86f + .22f * q.L()); }
         // w trawie po kolana każdy krok ociera się o źdźbła
         if (gracz && (po == P.Trawa || po == P.Liscie)) { float t = q.Wysoka(p); if (t > .05f) { szelestow++; q.Graj(q.szelest, ref q.ostS, p + Vector3.up * .4f, t * Mathf.Lerp(.22f, .62f, bieg), 1.05f + .2f * q.L()); } }
     }
@@ -44,8 +46,10 @@ public sealed class BraxKrokiMM : MonoBehaviour
     static bool Slowo(string n, out P p) { n = n.ToLowerInvariant(); foreach (var (s, w) in Slowa) if (n.Contains(s)) { p = w; return true; } p = P.Kamien; return false; }
     P Podloze(RaycastHit h, Vector3 p)
     {
-        if (BraxWyspaGra.NaWyspie && BraxWyspaGra.Woda(p, out float ta) && ta > p.y - .02f && ta < p.y + 2.2f) return P.Woda; var c = h.collider; var t = c as TerrainCollider; if (t) return Teren(c.GetComponent<Terrain>(), h.point);
-        if (pamiec.TryGetValue(c, out var z)) return z; var mc = c as MeshCollider; var r = c.GetComponent<Renderer>(); if (!r) r = c.GetComponentInParent<Renderer>(); P w; Material[] ma = r ? r.sharedMaterials : null;
+        if (BraxWyspaGra.NaWyspie && BraxWyspaGra.Woda(p, out float ta) && ta + (ta < -2.5f ? .13f : .02f) > p.y && ta < p.y + 2.2f) return P.Woda; var c = h.collider; var t = c as TerrainCollider; if (t) return Teren(c.GetComponent<Terrain>(), h.point);
+        if (pamiec.TryGetValue(c, out var z)) return z;
+        // budowle wyspy mają osobne, niewidoczne bryły do zderzeń bez materiału: decyduje nazwa (sprawdzone w modelach: co ma deski pod nogami, a co kamień albo beton). Wcześniej wszystko grało jak kamień.
+        if (c.name.StartsWith("KOL_")) { string n = c.name; bool tw = n.Contains("klif") && !n.Contains("widok") && !n.Contains("taras") && !n.Contains("stopnie") || n.Contains("ruiny") && !n.Contains("stopnie") || n.Contains("szlak") || n.Contains("ladowisko") || n.Contains("toalety") || n.Contains("stary_szyb"); return pamiec[c] = tw ? P.Kamien : P.Drewno; } var mc = c as MeshCollider; var r = c.GetComponent<Renderer>(); if (!r) r = c.GetComponentInParent<Renderer>(); P w; Material[] ma = r ? r.sharedMaterials : null;
         // kilka materiałów na jednej bryle: liczy się ten, na którym stoi but
         if (mc && ma != null && ma.Length > 1 && mc.sharedMesh && h.triangleIndex >= 0) { var f = r.GetComponent<MeshFilter>(); if (f && f.sharedMesh == mc.sharedMesh) { var m = mc.sharedMesh; uint i = (uint)h.triangleIndex * 3; for (int k = 0; k < m.subMeshCount && k < ma.Length; k++) { var s = m.GetSubMesh(k); if (i >= s.indexStart && i < s.indexStart + s.indexCount) return ma[k] && Slowo(ma[k].name, out w) ? w : Slowo(c.name, out w) ? w : P.Kamien; } } }
         w = P.Kamien; bool jest = false; if (ma != null && ma.Length > 0 && ma[0]) jest = Slowo(ma[0].name, out w); if (!jest) jest = Slowo(c.name, out w); if (!jest && c.transform.parent) jest = Slowo(c.transform.parent.name, out w); if (!jest) w = P.Kamien; if (pamiec.Count > 4000) pamiec.Clear(); pamiec[c] = w; return w;

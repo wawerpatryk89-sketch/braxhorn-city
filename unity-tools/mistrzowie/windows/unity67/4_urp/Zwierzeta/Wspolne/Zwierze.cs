@@ -37,9 +37,21 @@ public abstract class Zwierze : MonoBehaviour
 
     // ---- ruch jak u zywego: zadne zwierze nie rusza ani nie staje w jednej chwili i nie obraca sie jak na talerzu (wlasciciel, 26.12.2026, 23:48: "zle sie ruszaja")
     [NonSerialized] public Postawa postawa; [NonSerialized] public bool WPowietrzu; protected virtual bool Miekko { get { return false; } } float tempoT, rozped = 1f, katV; public float GruntY(Vector3 p) { return Ziemia(p).y; }
-    Vector3 skokOd, skokDo; float skokT = -1f, skokIle, skokWys; Action skokPo; public bool Skacze_ { get { return skokT >= 0f; } }
+    Vector3 skokOd, skokDo; float skokT = -1f, skokIle, skokWys; Action skokPo; public bool Skacze_ { get { return skokT >= 0f || czekaOd > 0f; } }
     /// skok po luku: wybicie, lot z wyciagnietym cialem i miekkie ladowanie; po wszystkim wola "po"
-    public void Skocz(Vector3 dokad, float wysoko, float predkosc, Action po = null) { skokOd = transform.position; skokDo = dokad; float d = Vector3.Distance(skokOd, skokDo); skokIle = Mathf.Clamp(d / Mathf.Max(1f, predkosc * skala), .26f, .95f); skokWys = wysoko * skala; skokT = 0f; skokPo = po; if (stan != "Biegnie") Graj("Biegnie", 9f, .12f); else koniec = t + 9f; zlecone = "Biegnie"; }
+    /// Najpierw na cztery nogi i przodem do celu, dopiero potem wybicie: skok z lezenia albo bokiem wygladal, jakby tygrys lecial na boku w powietrzu (wlasciciel, 28.12.2026, 19:00)
+    protected virtual bool NaNogach { get { return stan != "Spi"; } } float czekaOd = -1f, czWys, czPr; Vector3 czDo; Action czPo;
+    void PrzedSkokiem(float dt)
+    {
+        var d = czDo - transform.position; d.y = 0f; float kat = d.sqrMagnitude < .01f ? 0f : Vector3.Angle(transform.forward, d); bool stoi = NaNogach; if (!stoi && stan == "Spi") Graj("Stoi", 3f, .5f); if (stoi && kat > 26f) { katV = 0f; transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(d), 330f * dt); }
+        if ((!stoi || kat > 26f) && Time.time - czekaOd < 3f) return; czekaOd = -1f; if (stoi) Wybij(czDo, czWys, czPr, czPo); else { var po = czPo; if (po != null) po(); }
+    }
+    public void Skocz(Vector3 dokad, float wysoko, float predkosc, Action po = null)
+    {
+        if (skokT >= 0f) return; var d = dokad - transform.position; d.y = 0f; if (NaNogach && (d.sqrMagnitude < .01f || Vector3.Angle(transform.forward, d) <= 26f)) { czekaOd = -1f; Wybij(dokad, wysoko, predkosc, po); return; }
+        czDo = dokad; czWys = wysoko; czPr = predkosc; czPo = po; czekaOd = Mathf.Max(.001f, Time.time); if (stan == "Spi") Graj("Stoi", 3f, .5f); else if (stan != "Stoi") Graj("Stoi", 3f, .16f); else koniec = t + 3f; zlecone = "Stoi"; tempoT = 0f;
+    }
+    void Wybij(Vector3 dokad, float wysoko, float predkosc, Action po) { skokOd = transform.position; skokDo = dokad; float d = Vector3.Distance(skokOd, skokDo); skokIle = Mathf.Clamp(d / Mathf.Max(1f, predkosc * skala), .26f, .95f); skokWys = wysoko * skala; skokT = 0f; skokPo = po; if (stan != "Biegnie") Graj("Biegnie", 9f, .12f); else koniec = t + 9f; zlecone = "Biegnie"; }
     void Lot(float dt)
     {
         skokT += dt; float u = Mathf.Clamp01(skokT / skokIle); var p = Vector3.Lerp(skokOd, skokDo, u); p.y = Mathf.Lerp(skokOd.y, skokDo.y, u) + 4f * u * (1f - u) * skokWys; var v = skokDo - skokOd; v.y = 0f; if (v.sqrMagnitude > .01f) transform.rotation = Quaternion.RotateTowards(transform.rotation, Quaternion.LookRotation(v), 420f * dt); transform.position = p; WPowietrzu = u > .06f && u < .94f;
@@ -101,6 +113,8 @@ public abstract class Zwierze : MonoBehaviour
         teraz = i; przejscie = plynnie; if (plynnie <= 0f) for (int k = 0; k < wagi.Length; k++) wagi[k] = k == i ? 1 : 0;
     }
 
+    // stan juz jest nowy (np. bieg), ale cialo najpierw robi cos innego (np. staje na nogi)
+    protected void NajpierwKlip(string s, float plynnie) { if (stare) { if (stare[s]) stare.CrossFade(s, plynnie); return; } int i; if (!nr.TryGetValue(s, out i)) return; if (i != teraz) { odtwarzane[i].SetTime(0); odtwarzane[i].SetTime(0); } odtwarzane[i].SetSpeed(1); teraz = i; przejscie = plynnie; }
     protected virtual void Update()
     {
         float dt = Time.deltaTime; bool idzie = teraz >= 0 && (stan == "Chodzi" || stan == "Biegnie"); float tm = Miekko && idzie ? mnoznik * Mathf.Clamp(rozped, .25f, 1.15f) : mnoznik; t += idzie ? dt * tm : dt; spokoj -= dt; if (idzie && skokT < 0f) odtwarzane[teraz].SetSpeed(tm); Upadek(dt);
@@ -110,7 +124,7 @@ public abstract class Zwierze : MonoBehaviour
             for (int k = 0; k < wagi.Length; k++) mikser.SetInputWeight(k, suma > 0 ? wagi[k] / suma : (k == teraz ? 1 : 0));
             if (Jednorazowa(stan) && odtwarzane[teraz].GetTime() >= klipy[teraz].length - .002f) { odtwarzane[teraz].SetTime(klipy[teraz].length - .002f); odtwarzane[teraz].SetSpeed(0); }
         }
-        if (skokT >= 0f) { Lot(dt); if (mozg != null) mozg.Mysl(dt); return; } if (NaAucie) return; Zachowanie(dt);
+        if (skokT >= 0f) { Lot(dt); if (mozg != null) mozg.Mysl(dt); return; } if (czekaOd > 0f) PrzedSkokiem(dt); if (NaAucie) return; Zachowanie(dt);
     }
     /// poza zasiegiem drapieznika (malpa wysoko na pniu): nie wybiera sie go na zdobycz, a poscig za nim sie konczy
     public virtual bool Niedostepne { get { return false; } }

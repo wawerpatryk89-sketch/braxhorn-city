@@ -4,6 +4,7 @@ using System.Collections.Generic; using UnityEngine;
 public sealed class DrogiWyspy : MonoBehaviour
 {
     public Vector3[] punkty = new Vector3[0]; static DrogiWyspy jest; void OnEnable() { jest = this; } void OnDisable() { if (jest == this) jest = null; }
+    public static Vector3[] Lista { get { return Sa ? jest.punkty : new Vector3[0]; } }
     public static bool Sa { get { return jest && jest.punkty.Length > 4; } }
     public static int Nr(Vector3 p) { int b = 0; float bd = 1e12f; var l = jest.punkty; for (int i = 0; i < l.Length; i++) { float x = l[i].x - p.x, z = l[i].z - p.z, d = x * x + z * z; if (d < bd) { bd = d; b = i; } } return b; }
     public static Vector3 Najblizszy(Vector3 p) { return Sa ? jest.punkty[Nr(p)] : p + Vector3.forward * 10f; }

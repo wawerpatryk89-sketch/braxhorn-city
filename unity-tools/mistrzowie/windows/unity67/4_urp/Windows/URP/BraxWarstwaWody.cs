@@ -44,6 +44,21 @@ public sealed class BraxWarstwaWody : ScriptableRendererFeature
             r.PoKlatce(k, kam.GetViewMatrix(), kam.GetProjectionMatrix());
         }
     }
+    // OBRAZ POPRZEDNIEJ KLATKI dla odbić w spokojnej wodzie laguny (ChampionsMorze.shader); połowa rozdzielczości, tylko gdy kamera jest przy lagunie
+    sealed class PoprzP : ScriptableRenderPass
+    {
+        sealed class Dane { public TextureHandle o; } RTHandle rt; RenderTexture tx; Matrix4x4 ost; int klatka = -9; static readonly int IdO = Shader.PropertyToID("_BraxPoprz"), IdM = Shader.PropertyToID("_BraxPoprzVP"), IdJ = Shader.PropertyToID("_BraxPoprzJest");
+        public static bool Tu(Camera k) { if (!k || !BraxWyspaGra.NaWyspie) return false; var p = k.transform.position; float x = (p.x - 700f) / 1.2944444f, z = (p.z + 6500f) / 1.2944444f; return x > -720f && x < 10f && z > 40f && z < 560f; }
+        public static void Wylacz() => Shader.SetGlobalFloat(IdJ, 0f);
+        public override void RecordRenderGraph(RenderGraph g, ContextContainer f)
+        {
+            var res = f.Get<UniversalResourceData>(); var kam = f.Get<UniversalCameraData>(); if (!res.activeColorTexture.IsValid() || res.isActiveTargetBackBuffer) { Wylacz(); return; } int w = Mathf.Max(64, kam.cameraTargetDescriptor.width / 2), h = Mathf.Max(64, kam.cameraTargetDescriptor.height / 2);
+            if (rt == null || !tx || tx.width != w || tx.height != h) { Zwolnij(); tx = new RenderTexture(w, h, 0, RenderTextureFormat.RGB111110Float, RenderTextureReadWrite.Linear) { name = "BRAX poprzednia klatka", filterMode = FilterMode.Bilinear, wrapMode = TextureWrapMode.Clamp, hideFlags = HideFlags.HideAndDontSave }; tx.Create(); rt = RTHandles.Alloc(tx); klatka = -9; }
+            bool dobra = Time.frameCount - klatka <= 2; Shader.SetGlobalFloat(IdJ, dobra ? 1f : 0f); Shader.SetGlobalTexture(IdO, tx); Shader.SetGlobalMatrix(IdM, ost); ost = GL.GetGPUProjectionMatrix(kam.GetProjectionMatrix(), true) * kam.GetViewMatrix(); klatka = Time.frameCount;
+            using (var b = g.AddRasterRenderPass<Dane>("BRAX poprzednia klatka", out var d)) { d.o = res.activeColorTexture; b.UseTexture(d.o); b.SetRenderAttachment(g.ImportTexture(rt), 0, AccessFlags.Write); b.AllowPassCulling(false); b.SetRenderFunc(static (Dane q, RasterGraphContext c) => Blitter.BlitTexture(c.cmd, q.o, new Vector4(1f, 1f, 0f, 0f), 0f, true)); }
+        }
+        public void Zwolnij() { rt?.Release(); rt = null; if (tx) { tx.Release(); CoreUtils.Destroy(tx); } tx = null; Wylacz(); }
+    }
     // pomiar jasności obrazu dla BraxOkoMM
     sealed class OkoP : ScriptableRenderPass
     {
@@ -64,15 +79,16 @@ public sealed class BraxWarstwaWody : ScriptableRendererFeature
             using (var b = g.AddRasterRenderPass<Dane>("BRAX ruch roślin", out var d)) { d.r = r; b.SetRenderAttachment(res.motionVectorColor, 0, AccessFlags.ReadWrite); b.SetRenderAttachmentDepth(res.motionVectorDepth, AccessFlags.Read); b.AllowPassCulling(false); b.AllowGlobalStateModification(true); b.SetRenderFunc(static (Dane q, RasterGraphContext c) => q.r.RysujRuch(c.cmd)); }
         }
     }
-    Przebieg p; GlebiaP gl; OkoP ok; RuchP ru; Material mat;
-    public override void Create() { p = new Przebieg { renderPassEvent = RenderPassEvent.AfterRenderingOpaques }; gl = new GlebiaP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; gl.ConfigureInput(ScriptableRenderPassInput.Depth); ru = new RuchP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; ru.ConfigureInput(ScriptableRenderPassInput.Motion); ok = new OkoP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; }
+    Przebieg p; GlebiaP gl; OkoP ok; RuchP ru; PoprzP po; Material mat;
+    public override void Create() { p = new Przebieg { renderPassEvent = RenderPassEvent.AfterRenderingOpaques }; gl = new GlebiaP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; gl.ConfigureInput(ScriptableRenderPassInput.Depth); ru = new RuchP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; ru.ConfigureInput(ScriptableRenderPassInput.Motion); ok = new OkoP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; po?.Zwolnij(); po = new PoprzP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; po.ConfigureInput(ScriptableRenderPassInput.Depth); }
     public override void AddRenderPasses(ScriptableRenderer r, ref RenderingData d)
     {
+        if (d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) { if (PoprzP.Tu(d.cameraData.camera)) r.EnqueuePass(po); else PoprzP.Wylacz(); }
         if (BraxOkoMM.Jest && BraxOkoMM.Tutaj && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) r.EnqueuePass(ok);
         if (BraxRoslinyMM.Jest && BraxRoslinyMM.Zaslanianie && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) r.EnqueuePass(gl);
         if (BraxRoslinyMM.Jest && BraxRoslinyMM.Ruchy && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) r.EnqueuePass(ru);
         if (!BraxMokrzyMM.Aktywne || d.cameraData.cameraType != CameraType.Game) return; if (!mat) { var s = Resources.Load<Shader>("Niebo/Mokry"); if (!s) return; mat = new Material(s) { hideFlags = HideFlags.HideAndDontSave }; } p.mat = mat; r.EnqueuePass(p);
     }
-    protected override void Dispose(bool b) { if (mat) CoreUtils.Destroy(mat); mat = null; }
+    protected override void Dispose(bool b) { po?.Zwolnij(); if (mat) CoreUtils.Destroy(mat); mat = null; }
 }
 #endif

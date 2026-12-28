@@ -51,6 +51,7 @@ public static class BraxRuchy
     {
         if (d != null) return;
         d = new Dictionary<string, Ruch>(); if (!Doczytaj("ZycieMM/ruchy")) { Kosci = new string[0]; Debug.LogError("BRAX_ZYCIE brak biblioteki ruchów"); return; }
+        Doczytaj("ZycieMM/ruchy3"); // skoki w biegu z biblioteki właściciela: Jump (1), Jump (2)
         Doczytaj("ZycieMM/ruchy2"); // dołożone z biblioteki właściciela: walka z cieniem, truchcik, luźny chód
     }
     static bool Doczytaj(string plik)

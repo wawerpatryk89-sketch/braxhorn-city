@@ -384,3 +384,28 @@ Dopisane 25.12, 20:41–20:43:
 339. **Brax odgarnia krzaki ręką, chociaż jedną** (28.12, 18:09).
 340. **Unity Asset Store: brać darmowe rzeczy, które się przydadzą** (28.12, 17:46). Pobranie i licencja za zgodą właściciela na krótką listę; pliki zostają na Shadow, nie w publicznym repozytorium. Kandydaci do obejrzenia: „Free URP Riverside Plants & Trees”, „Scanned Rocks with Moss and Snow”, „Realistic rock pack”, „Rocks and Vegetation Pack URP”.
 341. **Głosy gotowe** (28.12, 18:08): gałąź `glosy-elevenlabs`, 147 osób, 869 kwestii; ten sam głos może mówić u kilku przechodniów. Brakuje wyboru właściciela dla Braxa i Michała. Wstawić po wyspie, stare wyrzucić.
+342. **Ludzie z trybun tylko na trybunach** (28.12, 18:23–18:24): nigdzie indziej ich nie stawiać. Łodzie żaglowe schowane, wrócą dopiero z porządnym sternikiem.
+343. **Więcej ścieżek w dżungli** (28.12, 18:28–18:30): gdziekolwiek wbiegnie w dzicz, ma w końcu trafić na ścieżkę.
+344. **Jeepy zostawiają na piasku ślad bieżnika** (28.12, 18:31).
+345. **Skały są słabe** (28.12, 18:32 i 18:42): prawdziwa faktura, mech, detal z bliska.
+346. **Skok w biegu** (28.12, 18:33, film): dziś hamuje, rozkłada ręce jak samolot i ląduje na baczność. Ma się wybić z jednej nogi, przelecieć i biec dalej.
+347. **UTKNĄŁEM zawsze przenosi na najbliższe normalne miejsce na drodze** (28.12, 18:34).
+348. **Twarda droga żużlowa: delikatny odcisk i piasek spod nóg** (28.12, 18:37).
+349. **Każde zwierzę osobno, z własnym charakterem** (28.12, 18:39): pięć tygrysów to pięć różnych charakterów; każde wie, co robić, z kim się bawić, na kogo polować. Płochliwe uciekają, odważne naprawdę atakują.
+350. **Odgłos desek** (28.12, 18:40): drewniane schody, pomosty, kładki.
+351. **Liny przy schodach do samego końca** (28.12, 18:40): dziś kończą się w połowie.
+352. **Kolce ziemi przebijają schody** (28.12, 18:41, dwa zdjęcia).
+353. **Jaskinia pantery ma być prawdziwa, w ziemi, w zboczu** (28.12, 18:42), nie sztuczny kamienny portal na trawie.
+354. **Drogowskazy na rozstajach** (28.12, 18:44): „trzy drogi się rozwidlają”, gracz ma wiedzieć, dokąd idzie.
+355. **Koro: głos i pełny, szczegółowy charakter** (28.12, 18:44).
+356. **Magiczny kwiat Aurelia** (28.12, 18:45, 18:51, 18:54): zdobyty daje na tydzień gry mniejsze zużycie energii i mocniejsze ciosy; można go zdobyć raz na długi czas i nie od razu, dopiero po upływie czasu. Goryl jest czujny; kogo dorwie, tego bije rękami, ciało leci w powietrze, krew, ginie od razu. Potrzebna ekipa, która odwróci jego uwagę, **ale gra tego nie podpowiada**: wolno napisać tylko, że goryl pilnuje i co kwiat daje. Ekipa po wstawieniu postaci znajomych.
+357. **Przeskakiwanie przeszkód w całej grze** (28.12, 19:00, zdjęcie): skałki, kłody, murki, płotki, ławki, barierki. Niskie przeskakuje normalnie w biegu, wyższe z ręką opartą o przeszkodę i ciałem przerzuconym bokiem. Razem ze skokiem w biegu (346).
+358. **Tygrys „leciał bokiem w powietrzu”** (28.12, 19:00). Każdy gatunek obejrzeć klatka po klatce przed oddaniem.
+359. **Głaz w dżungli dalej rozmazany** (28.12, 19:00, zdjęcie), mimo nowych skał.
+360. **Woda przy brzegu morza** (28.12, 19:14): gdy biegnie albo idzie po płytkiej wodzie, woda pryska spod nóg i słychać chlupanie. Działało tylko w jeziorach i rzece.
+361. **ZAKAZ: żadnych wielkich czerwonych napisów na ekranie, nigdy** (28.12, 19:16: „masz zakaz”). O misji gracz dowiaduje się z mapki albo z planu zadań, nie z napisu. Konieczne komunikaty małe, białe, w rogu.
+362. **Atak Koro dłuższy i bardziej realistyczny** (28.12, 19:15): taranuje, tłucze pięściami leżącego, podnosi i szarpie, rzuca, ryczy nad ciałem; ok. 10 sekund, kamera z boku.
+363. **Koro: najpierw machnięcie, potem dopiero chwyt** (28.12, 19:16): lekkie uderzenie łapą nie zabija; zabija dopiero, gdy porządnie złapie i rozszarpie.
+364. **Przystań i plaża przy pomoście** (28.12, 19:18, zdjęcie: „ślepy jesteś, nie widzisz tych wszystkich buraków”): pomarańczowa ścieżka przecięta na białym piasku, piasek wypalony, paski w cieniu pod pomostem, belki czarne, smuga przy nogach.
+365. **Budka BILETY i wszystkie budynki przystani** (28.12, 19:18, zdjęcie: „tragedia”, „nie możesz tam wejść i nic”): płaskie ściany, klocki zamiast towaru, nikogo w środku, białe drewno bez detalu, powtarzalny kamień, neonowa trawa. Do każdego budynku ma się dać wejść, w środku ma być urządzony i mieć obsługę.
+366. **Kurz spod kół „jak z gry sprzed 30 lat”** (28.12, 19:20, film): zamiast świecących smug prawdziwe kłęby, które rosną, wiszą i lecą z wiatrem, plus kamyki i grudy.

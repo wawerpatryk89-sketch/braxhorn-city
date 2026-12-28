@@ -18,6 +18,9 @@ Shader "Braxhorn/WyspaRoslinaRuch"
         _Trawa ("Trawa", Float) = 0
         _Pien ("Gruby pień: promień, który się nie rusza (m)", Float) = 0
         _Mech ("Mech na korze i skale", Range(0,1)) = 0
+        [NoScaleOffset] _DetalK ("Ziarno skały: kolor", 2D) = "gray" {}
+        [NoScaleOffset] _DetalN ("Ziarno skały: relief", 2D) = "gray" {}
+        _Detal ("Ziarno skały z bliska", Range(0,1)) = 0
         _Cull ("Strony", Float) = 0
     }
     SubShader

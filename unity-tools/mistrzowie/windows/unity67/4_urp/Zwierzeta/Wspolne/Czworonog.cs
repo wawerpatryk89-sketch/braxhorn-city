@@ -45,10 +45,14 @@ public abstract class Czworonog : Zwierze
     protected override void Graj(string s, float czas, float plynnie = .30f)
     {
         if (s == "Spi" && czas < 1e8f && NaStojaco) { s = "Stoi"; if (stan == "Stoi") { koniec = t + czas; return; } }
-        if (stan == "Spi" && s != "Spi" && t > .5f) { wstaje = Duze.Contains(Gatunek_) ? 2.2f : 1.2f; plynnie = Mathf.Max(plynnie, wstaje); } else if (s == "Spi") { wstaje = 0f; if (Duze.Contains(Gatunek_) && czas < 1e8f) plynnie = Mathf.Max(plynnie, 2.2f); }
-        nr = 0; poprz = -1e-4f; base.Graj(s, czas, plynnie);
+        bool zLezenia = stan == "Spi" && s != "Spi" && t > .5f; if (zLezenia) { wstaje = Duze.Contains(Gatunek_) ? 2.2f : s == "Biegnie" ? .95f : 1.3f; if (s != "Chodzi" && s != "Biegnie") plynnie = Mathf.Max(plynnie, wstaje); } else if (wstaje > .4f && stan != "Spi" && (s == "Chodzi" || s == "Biegnie")) zLezenia = true;      /* zmiana zdania w polowie wstawania: dalej najpierw wstaje */ if (zLezenia) { } else if (s == "Spi") { wstaje = 0f; if (Duze.Contains(Gatunek_) && czas < 1e8f) plynnie = Mathf.Max(plynnie, 2.2f); }
+        nr = 0; poprz = -1e-4f; base.Graj(s, czas, plynnie); if (zLezenia && (s == "Chodzi" || s == "Biegnie")) { NajpierwKlip("Stoi", wstaje * .75f); wstal = false; } else wstal = true;
     }
-    float Rusza(float dt) { if (wstaje > 0f) wstaje -= dt; return wstaje <= 0f ? 1f : wstaje > .5f ? 0f : 1f - wstaje * 2f; }
+    // z ziemi wychodzi na nogi, dopiero stojac rusza: bieg nalozony na lezace cialo wygladal, jakby zwierze wyskakiwalo z trawy (film wlasciciela 28.12.2026, 18:38)
+    bool wstal = true;
+    float Rusza(float dt) { if (wstaje > 0f) wstaje -= dt; if (!wstal && wstaje < .32f) { wstal = true; if (stan == "Chodzi" || stan == "Biegnie") NajpierwKlip(stan, .30f); } return wstaje <= 0f ? 1f : wstaje > .5f ? 0f : 1f - wstaje * 2f; }
+
+    protected override bool NaNogach { get { return stan != "Spi" && wstaje <= .05f && wstal; } }
 
     // Do wywolania z innych skryptow
     public void Stoj() { Graj("Stoi", Random.Range(5f, 11f), .40f); }
