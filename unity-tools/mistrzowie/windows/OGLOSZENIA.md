@@ -74,4 +74,5 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - Sędzia ma każdą parę, oba narożniki, każde imię i każdy koniec walki. Gesty i wygląd bez zmian, wymienia się tylko głos. Musi zostać na macie dłużej niż obecne 9,5 s.
   - Każdy zawodnik ma osobne zdanie do każdego rywala po wygranej i po przegranej (`wygrana_z_<id>`, `przegrana_z_<id>`).
   - Dział `gra_w_sieci`: zasady i kwestie na przyszłość (dwie takie same postacie, rozłączenie, rewanż). Sama gra w sieci nie jest zrobiona.
+  - Dział `kreator`: postać gracza ma dowolny nick tylko na ekranie, a sędzia mówi ksywkę wybraną z listy 100. Do tego 8 głosów do wyboru. Kreator w grze ma więc mieć trzy pola: nick, ksywka na ring, głos.
   - Nagrań jeszcze nie ma. Tablicę i napisy można robić już teraz, bez dźwięku.
