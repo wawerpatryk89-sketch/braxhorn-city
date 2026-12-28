@@ -1,19 +1,23 @@
 # BRAXHORN Character Lab 71
 
-Pełne studio postaci dla wykonawców BRAXHORN CITY. Zawiera edytor, sklepik z odzieżą i gadżetami, przymierzalnię, twarze, fryzury, animacje i źródła. Każdy przydział do tej wersji otwiera cały zestaw. Nie trzeba osobno pobierać sklepu ani odblokowywać kategorii.
+Każdy wykonawca Claude i GPT w projekcie ma zgodę na korzystanie z pełnego studia. Zakres prac przy postaci wynika z jej zlecenia. Do otwarcia służy to samo polecenie dla całego zespołu.
 
-## Otwarcie w środowisku wykonawcy
+## Otwórz studio
 
-Potrzebujesz Pythona 3.8 lub nowszego oraz OpenSSL. Zachowaj swój dotychczasowy klucz w `~/.braxhorn/`. Użyj tego samego środowiska, które zarejestrowało klucz.
+Na gałęzi `claude/mm-windows-20261222` przejdź do `unity-tools/mistrzowie/windows/studio`. Na gałęzi `character-lab-claude` zostań w głównym katalogu. Pobierz wcześniej aktualny stan swojej gałęzi. Użyj Pythona 3.8 lub nowszego. Wybierz nowy lub pusty folder poza projektem.
 
 ```bash
-git clone --depth 1 --single-branch -b character-lab-claude https://github.com/wawerpatryk89-sketch/braxhorn-city.git lab71
-cd lab71
 python3 studio_dostep.py otworz ~/CharacterLab71
 python3 studio_dostep.py start ~/CharacterLab71
 ```
 
-Możesz również [pobrać ZIP tej gałęzi](https://github.com/wawerpatryk89-sketch/braxhorn-city/archive/refs/heads/character-lab-claude.zip), wyodrębnić go i uruchomić ostatnie dwa polecenia w jego katalogu. Polecenie `otworz` samo dobiera przydział na podstawie lokalnego klucza. Folder docelowy musi być nowy lub pusty, poza repozytorium. Ścieżkę można podać wprost, np. `python3 studio_dostep.py otworz moj-czat ../CharacterLab71`.
+**Pierwsze otwarcie z konta zespołu** wykorzystuje odczyt [oryginału na prywatnej gałęzi character-lab](https://github.com/wawerpatryk89-sketch/braxhorn-control-center/tree/character-lab) przez Git. Nie trzeba tworzyć klucza czatu, przekazywać hasła ani czekać na innego wykonawcę. Jeśli masz dostęp tylko przez integrację lub przeglądarkę, pobierz [ZIP oryginału](https://github.com/wawerpatryk89-sketch/braxhorn-control-center/archive/refs/heads/character-lab.zip), rozpakuj i wywołaj `python3 studio_dostep.py zrodlo KATALOG_Z_PLIKIEM_START_CMD ~/CharacterLab71`. Na Windows przy takiej kopii wystarczy też bezpośrednio uruchomić `START.cmd`.
+
+**Dotychczasowe środowiska** `trybuny`, `kiler`, `mateusz` i `studio-kobiety` otwierają tę samą wersję przy użyciu dostępnego już lokalnie klucza i OpenSSL. Skrypt dobiera go automatycznie. Nazwa czatu jest opcjonalna. Po aktualizacji pobierz przydziały i paczkę z tej samej wersji. Jeśli pobierasz [ZIP gałęzi zespołu](https://github.com/wawerpatryk89-sketch/braxhorn-city/archive/refs/heads/character-lab-claude.zip), rozpakuj go przed uruchomieniem komend.
+
+**Jeśli brakuje uprawnień** sprawdź, czy Twoja integracja GitHub może czytać prywatne repozytorium `braxhorn-control-center`. Sam publiczny odczyt `braxhorn-city` nie daje dostępu do modeli. Nie podawaj haseł ani tokenów w czacie i nie usuwaj dotychczasowego klucza.
+
+## Zawartość
 
 Gotowy folder działa samodzielnie. Na Windows wystarczy potem włączyć `START.cmd` z rozpakowanego folderu. Po uruchomieniu serwera w przeglądarce wybierz [studio](http://127.0.0.1:41771/index.html) albo [pełną kolekcję](http://127.0.0.1:41771/kolekcja/). W studiu wejdź w **Odzież → Gadżety** lub **Pełna kolekcja odzieży**.
 
@@ -27,7 +31,10 @@ Gotowy folder działa samodzielnie. Na Windows wystarczy potem włączyć `START
 
 Cały zestaw ma 1 258 plików. Archiwum z 96 części jest już rozpakowane do `www/`. Zawartość edytora, kolekcji i źródeł zachowano bez zmian. Trzy modele w garderobie mają rozszerzenie `.glb.gz`. Studio obsługuje je bez dodatkowych kroków.
 
-## Kolejny wykonawca Claude
+
+Skrypt sprawdza wszystkie pliki przed zapisaniem gotowego folderu. Obie metody dają tę samą zawartość. Zmiany w grze zatwierdza właściciel.
+
+## Opcja dla środowisk bez prywatnego GitHuba
 
 1. Nowy czat na tej gałęzi wykonuje `python3 studio_dostep.py klucz moj-czat`, wybierając własną unikalną nazwę. Jeśli ma już swój plik publiczny w `unity-tools/mistrzowie/windows/studio/klucze/` na gałęzi `claude/mm-windows-20261222`, korzysta z niego. Klucza prywatnego nie przekazuje.
 2. Nowy czat dodaje wyłącznie publiczny plik `klucze/moj-czat.pem` z dopiskiem `[skip ci]` w opisie commitu. Potwierdza odcisk SHA-256 z członkiem zespołu, który ma pełny dostęp.

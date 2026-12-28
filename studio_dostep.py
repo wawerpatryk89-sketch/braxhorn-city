@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """BRAXHORN Character Lab 71 | pełna wersja dla zespołu
 python3 studio_dostep.py otworz ~/CharacterLab71
+python3 studio_dostep.py zrodlo <kopia> ~/CharacterLab71
 python3 studio_dostep.py otworz <czat> ~/CharacterLab71
 python3 studio_dostep.py start ~/CharacterLab71
 python3 studio_dostep.py klucz <nowy-czat>
@@ -66,12 +67,14 @@ def prawo(n):
         raise SystemExit('Błędna długość klucza paczki.')
     return aes
 
-def automatycznie():
-    for f in sorted((TU / 'dostep').glob('*.json')):
-        pr=TAJNE/(nazwa(f.stem)+'.key')
-        if pr.is_file() and skrot(openssl('pkey','-in',pr,'-pubout','-outform','DER'))==json.loads(f.read_bytes())['odbiorca_sha256']:
-            return f.stem
-    raise SystemExit('Nie ma tu klucza zespołu z przydziałem. Nowy czat rejestruje się raz według README.md.')
+
+def zespol(cel, nazwa_czatu=None):
+    from studio_zespol import open_team, registered
+    kto = registered(TU / 'dostep', TAJNE, nazwa_czatu)
+    if kto is None:
+        open_team(cel)
+    else:
+        otworz(kto, cel)
 
 def udostepnij(n, nowy, plik):
     aes = prawo(n)
@@ -100,11 +103,8 @@ def udostepnij(n, nowy, plik):
     print('Na gałąź',GALAZ,'dodaj wyłącznie',doc)
 
 def otworz(n, cel):
-    cel = Path(cel).expanduser().resolve()
-    if TU==cel or TU in cel.parents:
-        raise SystemExit('Wybierz pusty folder poza repozytorium.')
-    if cel.exists() and (not cel.is_dir() or any(cel.iterdir())):
-        raise SystemExit('Wskaż nowy lub pusty folder.')
+    from studio_zespol import target, finish
+    cel = target(cel)
     aes=prawo(n)
     spis=json.loads(SPIS.read_bytes())
     cel.parent.mkdir(parents=True,exist_ok=True)
@@ -146,11 +146,7 @@ def otworz(n, cel):
         for path in ['START.cmd','serwer.ps1','www/index.html','www/kolekcja/index.html','www/przymiarka/atleta-baza.glb','src/build.mjs']:
             if not (folder/path).is_file():
                 raise SystemExit('Brak '+path)
-        if cel.exists():
-            cel.rmdir()
-        folder.rename(cel)
-    print('GOTOWE',ile,'plików w',cel)
-    print('Uruchom START.cmd albo python3 studio_dostep.py start',cel)
+        finish(folder, cel)
 
 def start(cel):
     katalog = Path(cel).expanduser().resolve() / 'www'
@@ -164,8 +160,11 @@ if __name__=='__main__':
     os.umask(0o077)
     a=sys.argv[1:]
     if len(a)==2 and a[0]=='klucz':klucz(nazwa(a[1]))
-    elif len(a)==2 and a[0]=='otworz':otworz(automatycznie(),a[1])
-    elif len(a)==3 and a[0]=='otworz':otworz(nazwa(a[1]),a[2])
+    elif len(a)==2 and a[0]=='otworz':zespol(a[1])
+    elif len(a)==3 and a[0]=='otworz':zespol(a[2], nazwa(a[1]))
     elif len(a)==4 and a[0]=='udostepnij':udostepnij(nazwa(a[1]),nazwa(a[2]),a[3])
+    elif len(a)==3 and a[0]=='zrodlo':
+        from studio_zespol import open_team
+        open_team(a[2], a[1])
     elif len(a)==2 and a[0]=='start':start(a[1])
     else:raise SystemExit(__doc__)
