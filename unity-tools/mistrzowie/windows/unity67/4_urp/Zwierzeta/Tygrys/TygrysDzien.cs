@@ -148,6 +148,88 @@ public sealed class TygrysDzien : Dzien
 #endif
         yield return Walka(d); yield return Koniec(d);
     }
+    // ---------------- REAKCJA NA AUTO (wlasciciel, 29.12.2026, 00:16-00:21: "jade samochodem, nawet z drogi nie zejda, nie uciekna"; "nawet reakcji nie maja na nic, na to, ze ktos podjechal samochodem")
+    // Slyszy silnik z daleka: przerywa to, co robil, wstaje, leb w strone auta. Auto jedzie na niego: biegiem w bok z drogi i patrzy z krzakow. Auto mija: odwazny biegnie obok i ryczy za nim, ostrozny przypada do ziemi.
+    // Auto staje blisko: odwazny podchodzi nisko, okraza je, staje przodem i ryczy (z tego bierze sie potem skok na maske); ostrozny cofa sie w krzaki i patrzy stamtad; sredni stoi, bije ogonem, robi krok blizej albo dalej.
+    float autoPo, znamDo; Vector3 znamGdzie; Vector3 AutoP { get { return Natura.Gracz + Vector3.up * 1.1f * S; } }
+    /// <summary>wolane z mozgu, gdy gracz siedzi w aucie: czy zaczac reakcje na auto</summary>
+    public bool Auto()
+    {
+        if (scena == "auto" || Time.time < autoPo) return false; var g = Natura.Gracz; var v = Natura.GraczPredkosc; v.y = 0f; float sp = v.magnitude, d = Pl(g, P);
+        if (d > (sp > 1.5f ? 55f : 30f) * S) return false; if (sp < 1.5f && Time.time < znamDo && Pl(g, znamGdzie) < 8f * S) return false;      // stojace auto, ktore juz obejrzal
+        autoPo = Time.time + 8f; Zacznij("auto", NaAuto()); return true;
+    }
+    IEnumerator NaAuto()
+    {
+        Vector3 q; bool lezal = z.Stan == "Spi" || z.Stan == "Je";
+        // 1. zauwaza: leb w strone silnika, wstaje, staje przodem
+        Patrz(AutoP, 1f); if (lezal) { yield return Czekaj(L(.4f, .9f)); z.Rozkaz("Stoi", 9f, .9f); yield return Czekaj(1.1f); } else { z.Rozkaz("Stoi", 9f, .3f); yield return Czekaj(L(.3f, .6f)); }
+        if (z.KatDo(Natura.Gracz) > 55f) { z.StanPrzodem(Natura.Gracz); yield return Az(() => z.KatDo(Natura.Gracz) < 22f, 2.2f); z.Rozkaz("Stoi", 9f, .3f); }
+        if (Po) Po.OgonGora = .5f; if (Los(.45f + gadula * .4f)) Glos(odwazny > .5f ? "Warczenie" : "Pomruk", .8f);
+        // 2. ocenia, dopoki auto jest blisko
+        float kon = Time.time + L(30f, 46f), stoiOd = -1f, nastGlos = Time.time + L(2f, 5f); int kolo = 0; bool minelo = false;
+        while (Time.time < kon && Natura.GraczAuto)
+        {
+            var g = Natura.Gracz; var v = Natura.GraczPredkosc; v.y = 0f; float sp = v.magnitude, d = Pl(g, P); if (d > 75f * S) break; Patrz(AutoP, 1f);
+            if (sp > 2f)
+            {
+                stoiOd = -1f; var kier = v / sp; var doMnie = P - g; doMnie.y = 0f; float wzdluz = Vector3.Dot(doMnie, kier); var poprzek = Vector3.Cross(Vector3.up, kier); float bok = Vector3.Dot(doMnie, poprzek);
+                // jedzie na niego: biegiem w bok, potem staje i patrzy za autem
+                if (wzdluz > 0f && wzdluz / sp < 3.4f && Mathf.Abs(bok) < 4.6f * S)
+                {
+                    bool jest = false; q = P; for (int i = 0; i < 8 && !jest; i++) { float zn = (bok >= 0f ? 1f : -1f) * (i < 5 ? 1f : -1f); jest = z.Grunt(P + poprzek * zn * L(8f, 14f) * S + kier * L(0f, 5f) * S, out q); }
+                    if (jest) { if (Po) { Po.Przysiad = 0f; Po.SzyjaDol = 0f; } Glos(Los(.5f) ? "Syk" : "Warczenie", 1f); yield return Idz(q, 1.3f, true); z.StanPrzodem(Natura.Gracz); yield return Az(() => z.KatDo(Natura.Gracz) < 25f, 1.6f); z.Rozkaz("Stoi", 9f, .3f); if (Los(.5f)) Glos("Ryk", 1f); yield return Czekaj(.4f); continue; }
+                }
+                // mija go bokiem
+                if (d < 24f * S && !minelo)
+                {
+                    minelo = true;
+                    if (odwazny > .5f && Los(.7f))
+                    {
+                        // biegnie obok miedzy drzewami, potem odpuszcza i ryczy za nim
+                        Glos("Warczenie", .9f); float strona = bok < 0f ? -1f : 1f, doKiedy = Time.time + L(4.5f, 8f);
+                        while (Time.time < doKiedy && Natura.GraczAuto) { var gv = Natura.GraczPredkosc; gv.y = 0f; if (gv.magnitude < 1.5f) break; var f = gv.normalized; var c = Natura.Gracz + Vector3.Cross(Vector3.up, f) * strona * L(6.5f, 8.5f) * S + f * 5f * S + gv * .5f; if (z.Grunt(c, out q)) z.RozkazIdz(q, true, 1.35f); Patrz(AutoP, .7f); yield return Czekaj(.3f); }
+                        z.Rozkaz("Stoi", 6f, .35f); yield return Czekaj(.5f); Patrz(AutoP, 1f); if (Los(.7f)) Glos("Ryk", 1f); yield return Czekaj(L(1.5f, 2.6f)); continue;
+                    }
+                    if (Po) { Po.Przysiad = 1f; Po.SzyjaDol = .3f; } yield return Az(() => Pl(Natura.Gracz, P) > 26f * S || Natura.GraczPredkosc.sqrMagnitude < 2f, 6f); if (Po) { Po.Przysiad = 0f; Po.SzyjaDol = 0f; } continue;
+                }
+            }
+            else
+            {
+                if (stoiOd < 0f) stoiOd = Time.time;
+                // auto stanelo blisko
+                if (d < 34f * S && Time.time - stoiOd > 1.2f)
+                {
+                    var odAuta = P - g; odAuta.y = 0f; odAuta = odAuta.sqrMagnitude < .01f ? Vector3.forward : odAuta.normalized;
+                    if (odwazny > .5f)
+                    {
+                        // podchodzi nisko, okraza auto, staje przodem i ryczy
+                        if (kolo >= 4) break; var c = g + Quaternion.Euler(0f, L(35f, 100f) * (Los(.5f) ? 1f : -1f), 0f) * odAuta * L(6.5f, 9.5f) * S;
+                        if (z.Grunt(c, out q) && Pl(q, g) > 4.5f * S)
+                        {
+                            kolo++; if (Po) { Po.Przysiad = .75f; Po.SzyjaDol = .25f; Po.OgonGora = 0f; } z.RozkazIdz(q, false, d > 16f * S ? 1.25f : .85f); yield return Az(() => { Patrz(AutoP, 1f); return z.Stan != "Chodzi" || Natura.GraczPredkosc.sqrMagnitude > 6f; }, 14f); if (Natura.GraczPredkosc.sqrMagnitude > 6f) continue;
+                            if (Po) { Po.Przysiad = .35f; Po.SzyjaDol = 0f; Po.OgonGora = .7f; } z.StanPrzodem(Natura.Gracz); yield return Az(() => z.KatDo(Natura.Gracz) < 18f, 2f); z.Rozkaz("Reaguje", 4f, .25f); Glos(Los(.6f) ? "Ryk" : "Warczenie", 1f); yield return Az(() => Natura.GraczPredkosc.sqrMagnitude > 6f, L(2.2f, 4f)); continue;
+                        }
+                    }
+                    else if (odwazny < .32f && d < 20f * S)
+                    {
+                        // ostrozny: cofa sie w krzaki i patrzy stamtad przyczajony
+                        bool jest = false; q = P; for (int i = 0; i < 8 && !jest; i++) jest = z.Grunt(P + Quaternion.Euler(0f, L(-40f, 40f), 0f) * odAuta * L(10f, 18f) * S, out q);
+                        if (jest) { yield return Idz(q, 1.15f, d < 9f * S); z.StanPrzodem(Natura.Gracz); yield return Az(() => z.KatDo(Natura.Gracz) < 25f, 1.8f); z.Rozkaz("Stoi", 12f, .4f); if (Po) { Po.Przysiad = 1f; Po.SzyjaDol = .3f; } yield return Az(() => Natura.GraczPredkosc.sqrMagnitude > 6f || Pl(Natura.Gracz, P) < 7f * S, L(5f, 9f)); if (Po) { Po.Przysiad = 0f; Po.SzyjaDol = 0f; } continue; }
+                    }
+                    else if (Los(.3f)) { if (z.Grunt(P + (Los(.6f) ? -1f : 1f) * odAuta * L(2.5f, 5f) * S, out q) && Pl(q, g) > 6f * S) { yield return Idz(q, .9f); z.StanPrzodem(Natura.Gracz); yield return Az(() => z.KatDo(Natura.Gracz) < 20f, 1.8f); z.Rozkaz("Stoi", 9f, .3f); } }      // sredni: krok blizej albo dalej
+                    else if (Los(.25f)) { z.Rozkaz("Rozglada_sie", 4f, .4f); yield return Czekaj(L(2f, 3.2f)); z.Rozkaz("Stoi", 9f, .4f); }
+                }
+                if (Time.time > nastGlos) { nastGlos = Time.time + L(3.5f, 8f); Glos(odwazny > .5f ? (Los(.4f) ? "Ryk" : "Warczenie") : "Pomruk", .85f); }
+                if (z.Stan != "Stoi" && z.Stan != "Reaguje" && z.Stan != "Rozglada_sie" && z.Stan != "Chodzi" && z.Stan != "Biegnie") z.Rozkaz("Stoi", 9f, .4f);
+                if (z.Stan == "Stoi" && z.KatDo(Natura.Gracz) > 60f) { z.StanPrzodem(Natura.Gracz); yield return Az(() => z.KatDo(Natura.Gracz) < 20f, 2f); z.Rozkaz("Stoi", 9f, .3f); }
+            }
+            yield return Czekaj(.25f);
+        }
+        // 3. auto odjechalo albo sie napatrzyl: patrzy jeszcze chwile i wraca do swojego
+        if (Po) { Po.Przysiad = 0f; Po.SzyjaDol = 0f; Po.OgonGora = 0f; } znamDo = Time.time + 70f; znamGdzie = Natura.Gracz; autoPo = Time.time + L(10f, 18f);
+        if (Natura.GraczAuto && Pl(Natura.Gracz, P) < 80f * S) { z.Rozkaz("Stoi", 5f, .4f); Patrz(AutoP, 1f); yield return Czekaj(L(1.4f, 2.6f)); } NiePatrz();
+    }
     // czai sie w krzakach przy drodze przed jadacym autem; gdy auto minie, biegnie obok miedzy drzewami, a potem odpuszcza i ryczy za nim
     IEnumerator Zasadzka()
     {

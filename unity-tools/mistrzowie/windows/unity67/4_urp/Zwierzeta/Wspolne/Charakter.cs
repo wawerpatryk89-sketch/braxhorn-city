@@ -155,8 +155,10 @@ public sealed class Charakter
 #if BRAX_WINDOWS
         if (dzien != null && g.nazwa == "Tygrys" && Wolny && Natura.GraczAuto && !mlode && SkokNaMaske.Sprobuj(z)) return true;
 #endif
+        // tygrys ma na auto cala scene (TygrysDzien.NaAuto): zauwaza, schodzi z drogi biegiem, biegnie obok albo podchodzi i okraza
+        if (Natura.GraczAuto && !mlode && !z.NaAucie && Wolny && dzien is TygrysDzien tdA) tdA.Auto();
         // auto jedzie prosto na zwierze: wstaje i schodzi z drogi na bok (27.12: tygrysy klada sie na drodze)
-        if (dzien != null && Natura.GraczAuto && Time.time > zDrogiPo && co != Zamiar.Goni && co != Zamiar.Skok && co != Zamiar.Skrada && co != Zamiar.Okraza && !z.NaAucie)
+        if (dzien != null && dzien.scena != "auto" && Natura.GraczAuto && Time.time > zDrogiPo && co != Zamiar.Goni && co != Zamiar.Skok && co != Zamiar.Skrada && co != Zamiar.Okraza && !z.NaAucie)
         {
             var ja = z.transform.position; var gp = Natura.Gracz; var v = Natura.GraczPredkosc; v.y = 0f; float ga = Plasko(ja, gp); if (ga < 22f * S && v.sqrMagnitude > 2.5f) { var kier = v.normalized; var doMnie = ja - gp; doMnie.y = 0f; float wzdluz = Vector3.Dot(doMnie, kier); var poprzek = Vector3.Cross(Vector3.up, kier); float bok = Vector3.Dot(doMnie, poprzek);
                 if (wzdluz > 0f && Mathf.Abs(bok) < 3.2f * S) { zDrogiPo = Time.time + 7f; dzien.Przerwij(); Vector3 q; for (int i = 0; i < 2; i++) { float zn = (bok >= 0f ? 1f : -1f) * (i == 0 ? 1f : -1f); if (z.Grunt(ja + poprzek * zn * Random.Range(6f, 9f) * S + kier * 2f * S, out q)) { Ustaw(Zamiar.Wraca); z.RozkazIdz(q, ga < 11f * S, 1.2f); if (Random.value < .6f) z.GlosZ(g.nazwa == "Hiena" ? "Chichot" : "Warczenie", .7f); return true; } } } }

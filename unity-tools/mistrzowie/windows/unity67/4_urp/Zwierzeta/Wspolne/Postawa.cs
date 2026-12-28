@@ -8,6 +8,10 @@ public sealed class Postawa : MonoBehaviour
 {
     // czego chce zachowanie (0..1), wartosci dochodza plynnie
     [System.NonSerialized] public float Przysiad, SzyjaDol, Uklon, OgonGora, Deba; [System.NonSerialized] public Vector3 PatrzNa; [System.NonSerialized] public float Patrz;
+    // NA MASCE (wlasciciel, 29.12.2026, 00:18: "na nogach tych przednich lekko w dol, groznie, ryczec, morde otworzyc"): Czai = przod nisko na ugietych przednich lapach, zad zostaje; Pysk01 = pysk uchylony takze miedzy rykami;
+    // Plaszczyzna = lapy stoja na tej plaszczyznie (maska auta), a nie na ziemi pod autem
+    [System.NonSerialized] public float Czai, Pysk01; [System.NonSerialized] public bool Plaszczyzna; [System.NonSerialized] public Vector3 PlP, PlN = Vector3.up; float czai;
+    float PlY(Vector3 p) { return Mathf.Abs(PlN.y) < .2f ? PlP.y : PlP.y - (PlN.x * (p.x - PlP.x) + PlN.z * (p.z - PlP.z)) / PlN.y; }
     float przys, dol, ukl, ogg, patrz, katY, katX, pochyl, skret, poprzYaw, paszcza, paszczaDo, paszczaIle, stoiNa, faza, lot, lotK, lotU, lad, deba; bool gotowe, byl;
     Transform sz, ledz, klat, sz1, sz2, gl, zuch; readonly Transform[] og = new Transform[8]; Zwierze z;
     struct Noga { public Transform a, b, c, d, pa, pb, pc; public float off; public Quaternion ra, rb, rc, qa, qb, qc; public Vector3 lapa; }
@@ -36,7 +40,7 @@ public sealed class Postawa : MonoBehaviour
     }
     /// <summary>pysk otwarty przez czas nagrania: ryk szeroko, warczenie lekko</summary>
     public void Glos(string n, float dlugo) { float ile = n == "Ryk" ? 1f : n == "Syk" ? .55f : n == "Warczenie" ? .38f : n == "Kes" ? .5f : n == "Zucie" ? .22f : 0f; if (ile <= 0f) return; paszczaIle = ile; paszczaDo = Time.time + Mathf.Min(dlugo * .8f, 2.2f); }
-    public void Zeruj() { Przysiad = SzyjaDol = Uklon = OgonGora = Patrz = 0f; }
+    public void Zeruj() { Przysiad = SzyjaDol = Uklon = OgonGora = Patrz = Czai = Pysk01 = 0f; Plaszczyzna = false; }
     static float Do(float a, float b, float ile, float dt) { return Mathf.Lerp(a, b, 1f - Mathf.Exp(-dt * ile)); }
     /// <summary>czubek pyska: tam, gdzie sa zeby</summary>
     public Vector3 Pysk { get { return zuch ? zuch.position + transform.forward * (.14f * (z ? z.Skala : 1f)) : gl ? gl.position + transform.forward * (.2f * (z ? z.Skala : 1f)) : transform.position + transform.forward + Vector3.up; } }
@@ -46,7 +50,7 @@ public sealed class Postawa : MonoBehaviour
     {
         if (!gotowe || !z || !z.mozg_Zyje) return; Cofnij(); float dt = Mathf.Min(Time.deltaTime, .1f); if (dt <= 0f || !Natura.Blisko(transform.position, 85f)) { poprzYaw = transform.eulerAngles.y; return; }
         Zapamietaj(); float s = transform.lossyScale.y, yaw = transform.eulerAngles.y, wy = Mathf.DeltaAngle(poprzYaw, yaw) / dt; poprzYaw = yaw; string st = z.Stan; bool lezy = st == "Spi" || st == "Je", bieg = st == "Biegnie"; skret = Do(skret, Mathf.Clamp(wy / (bieg ? 90f : 55f), -1f, 1f), bieg ? 7f : 4f, dt);
-        przys = Do(przys, lezy ? 0f : z.Skacze_ && !z.WPowietrzu ? 1f : Przysiad, z.Skacze_ ? 11f : 3.2f, dt); dol = Do(dol, lezy ? 0f : SzyjaDol, 3f, dt); ukl = Do(ukl, lezy ? 0f : Uklon, 3.4f, dt); ogg = Do(ogg, OgonGora, 2.6f, dt); paszcza = Do(paszcza, Time.time < paszczaDo ? paszczaIle * (.86f + .14f * Mathf.Sin(Time.time * 21f)) : 0f, Time.time < paszczaDo ? 14f : 7f, dt); stoiNa = Mathf.MoveTowards(stoiNa, lezy || z.WPowietrzu ? 0f : 1f, dt * (z.WPowietrzu ? 16f : lad > .05f ? 9f : 3f));
+        przys = Do(przys, lezy ? 0f : z.Skacze_ && !z.WPowietrzu ? 1f : Przysiad, z.Skacze_ ? 11f : 3.2f, dt); dol = Do(dol, lezy ? 0f : SzyjaDol, 3f, dt); ukl = Do(ukl, lezy ? 0f : Uklon, 3.4f, dt); ogg = Do(ogg, OgonGora, 2.6f, dt); paszcza = Do(paszcza, Time.time < paszczaDo ? Mathf.Max(Pysk01, paszczaIle) * (.86f + .14f * Mathf.Sin(Time.time * 21f)) : Pysk01 * (.9f + .1f * Mathf.Sin(Time.time * 7f + faza)), Time.time < paszczaDo ? 14f : 7f, dt); czai = Do(czai, lezy ? 0f : Czai, 5.5f, dt); stoiNa = Mathf.MoveTowards(stoiNa, lezy || z.WPowietrzu && !Plaszczyzna ? 0f : 1f, dt * (z.WPowietrzu ? 16f : lad > .05f ? 9f : 3f));
         // skok: wybicie z zadu, wyciagniety lot, przednie lapy pierwsze do ziemi i ugiecie po ladowaniu
         bool leci = z.LotU >= 0f && z.WPowietrzu; if (byl && !leci) lad = 1f; byl = leci; if (leci) lotU = z.LotU; lot = Mathf.MoveTowards(lot, leci ? 1f : 0f, dt * (leci ? 13f : 6.5f)); lotK = Do(lotK, leci ? z.LotKat : 0f, 15f, dt); lad = Mathf.MoveTowards(lad, 0f, dt * 2.9f); float ugiecie = lad * lad * (3f - 2f * lad) * (1f - lot);
         var p0 = transform.position; var f = transform.forward; var pr = transform.right; var up = Vector3.up; for (int i = 0; i < 4; i++) { var n = nogi[i]; n.lapa = n.d.position; n.ra = n.a.rotation; n.rb = n.b.rotation; n.rc = n.c.rotation; if (n.pa) n.qa = n.pa.rotation; if (n.pb) n.qb = n.pb.rotation; if (n.pc) n.qc = n.pc.rotation; nogi[i] = n; }
@@ -54,6 +58,8 @@ public sealed class Postawa : MonoBehaviour
         float dp = z.Przod * .55f, dt_ = z.Tyl * .6f, gp = z.GruntY(p0 + f * dp), gt = z.GruntY(p0 - f * dt_), nach = z.WPowietrzu ? 0f : Mathf.Clamp(Mathf.Atan2(gt - gp, dp + dt_) * Mathf.Rad2Deg, -28f, 28f); pochyl = Do(pochyl, nach, 6f, dt);
         var q = Quaternion.AngleAxis(pochyl + ukl * 13f, pr) * Quaternion.AngleAxis(-skret * (bieg ? 9f : 2.5f), f); sz.position = p0 + q * (sz.position - p0) - up * ((przys * .24f + ukl * .10f + ugiecie * .17f) * s); sz.rotation = q * sz.rotation;
         if (Mathf.Abs(lotK) > .1f || ugiecie > .01f) { var ql = Quaternion.AngleAxis(lotK + ugiecie * 7f, pr); var os = p0 + up * (.62f * s) + f * (lotK < 0f ? -.35f : .30f) * s; sz.position = os + ql * (sz.position - os); sz.rotation = ql * sz.rotation; }
+        // przod nisko: tulow obraca sie wokol zadu, barki schodza miedzy lopatki, przednie lapy uginaja sie w lokciach (lapy trzyma w miejscu krok nizej), kark trzyma glowe prosto na cel
+        if (czai > .01f) { var osc = p0 - f * (z.Tyl * .55f) + up * (.34f * s); var qc = Quaternion.AngleAxis(17f * czai, pr); sz.position = osc + qc * (sz.position - osc) - up * (.03f * czai * s); sz.rotation = qc * sz.rotation; Obroc(sz1, Quaternion.AngleAxis(-8f * czai, pr)); Obroc(sz2, Quaternion.AngleAxis(-7f * czai, pr)); Obroc(gl, Quaternion.AngleAxis(-4f * czai, pr)); }
         if (lot > .01f)
         {
             float wyb = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.05f, .45f, lotU)), zes = Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.5f, .95f, lotU)), prz = Mathf.Lerp(-20f, -30f, zes) + wyb * 26f, tyl = Mathf.Lerp(20f, -34f, zes) + wyb * 12f;
@@ -71,18 +77,18 @@ public sealed class Postawa : MonoBehaviour
         }
         // wygiecie w skrecie: przod idzie w strone skretu, ogon zostaje z tylu
         float w = skret * (lezy ? 0f : 1f); Obroc(ledz, Quaternion.AngleAxis(w * 6f, up)); Obroc(klat, Quaternion.AngleAxis(w * 7f, up)); Obroc(sz1, Quaternion.AngleAxis(w * 6f, up)); Obroc(sz2, Quaternion.AngleAxis(w * 5f, up));
-        float drg = przys > .3f ? Mathf.Sin(Time.time * 5.2f + faza) * przys : 0f; for (int i = 0; i < 8; i++) if (og[i]) Obroc(og[i], Quaternion.AngleAxis(-w * 5f + (i > 4 ? drg * 9f : drg * 1.5f), up) * Quaternion.AngleAxis(ogg * (i < 3 ? 17f : i > 5 ? -9f : 4f), pr));
+        float drg = przys > .3f || czai > .3f ? Mathf.Sin(Time.time * 5.2f + faza) * Mathf.Max(przys, czai) : 0f; for (int i = 0; i < 8; i++) if (og[i]) Obroc(og[i], Quaternion.AngleAxis(-w * 5f + (i > 4 ? drg * 9f : drg * 1.5f), up) * Quaternion.AngleAxis(ogg * (i < 3 ? 17f : i > 5 ? -9f : 4f), pr));
         // lapy zostaja tam, gdzie postawila je animacja, tylko na wysokosci prawdziwego gruntu
         if (stoiNa > .01f) for (int i = deba > .05f ? 2 : 0; i < 4; i++)
         {
-            var n = nogi[i]; float g = Mathf.Clamp(z.GruntY(n.lapa) - p0.y, -.34f * s, .34f * s); n.off = Do(n.off, g, 16f, dt); var cel = n.lapa + up * n.off; var c = Vector3.Lerp(n.c.position, n.c.position + (cel - n.d.position), stoiNa); Zegnij(n.a, n.b, n.c, c);
+            var n = nogi[i]; float g = Mathf.Clamp((Plaszczyzna ? PlY(n.lapa) : z.GruntY(n.lapa)) - p0.y, -.34f * s, .34f * s); n.off = Do(n.off, g, 16f, dt); var cel = n.lapa + up * n.off; var c = Vector3.Lerp(n.c.position, n.c.position + (cel - n.d.position), stoiNa); Zegnij(n.a, n.b, n.c, c);
             Pom(n.pa, n.a, n.ra, n.qa); Pom(n.pb, n.b, n.rb, n.qb); Pom(n.pc, n.c, n.rc, n.qc); nogi[i] = n;
         }
         // glowa: najpierw w dol (wachanie, picie), potem uwaga; zawsze w granicach karku
         if (dol > .01f) { Obroc(sz1, Quaternion.AngleAxis(dol * 38f, pr)); Obroc(sz2, Quaternion.AngleAxis(dol * 26f, pr)); Obroc(gl, Quaternion.AngleAxis(dol * (6f + 5f * Mathf.Sin(Time.time * 3.1f + faza)), pr)); }
         float chceY = 0f, chceX = 0f; if (Patrz > .01f) { var k = PatrzNa - gl.position; var l = Quaternion.Inverse(Quaternion.LookRotation(f)) * k; chceY = Mathf.Clamp(Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg, -78f, 78f); chceX = Mathf.Clamp(-Mathf.Atan2(l.y, new Vector2(l.x, l.z).magnitude) * Mathf.Rad2Deg, -42f, 34f); if (l.z < 0f && Mathf.Abs(l.x) < .4f * s) chceY = katY; }
         patrz = Do(patrz, Patrz, 3.5f, dt); katY = Mathf.MoveTowards(Do(katY, chceY, 5f, dt), chceY, dt * 6f); katX = Do(katX, chceX, 5f, dt); if (patrz > .01f) { float a = katY * patrz, b = katX * patrz; Obroc(sz1, Quaternion.AngleAxis(a * .27f, up) * Quaternion.AngleAxis(b * .25f, pr)); Obroc(sz2, Quaternion.AngleAxis(a * .33f, up) * Quaternion.AngleAxis(b * .30f, pr)); Obroc(gl, Quaternion.AngleAxis(a * .40f, up) * Quaternion.AngleAxis(b * .45f, pr)); }
-        if (paszcza > .005f) { Obroc(gl, Quaternion.AngleAxis(-paszcza * 9f, gl.right * Mathf.Sign(Vector3.Dot(gl.right, pr)))); if (zuch) { var os = gl.right * Mathf.Sign(Vector3.Dot(gl.right, pr)); Obroc(zuch, Quaternion.AngleAxis(paszcza * 27f, os)); } }
+        if (paszcza > .005f) { Obroc(gl, Quaternion.AngleAxis(-paszcza * 9f, gl.right * Mathf.Sign(Vector3.Dot(gl.right, pr)))); if (zuch) { var os = gl.right * Mathf.Sign(Vector3.Dot(gl.right, pr)); Obroc(zuch, Quaternion.AngleAxis(paszcza * (27f + 8f * czai), os)); } }
         Zostaw();
     }
     // kosc pomocnicza w stawie idzie w polowie drogi miedzy rodzicem a koscia, tak jak w animacjach z GLB

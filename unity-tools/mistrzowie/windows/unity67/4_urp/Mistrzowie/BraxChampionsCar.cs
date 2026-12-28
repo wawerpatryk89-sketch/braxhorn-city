@@ -185,7 +185,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         if (Proxy) return helikopter.Wykonaj(position);
         if (driver)
         {
-            if (!transition && Mathf.Abs(speed) < .25f)
+            if (!transition && (Mathf.Abs(speed) < .25f || Time.time - wstrzasOd < 1.6f && Mathf.Abs(speed) < 4f * worldScale))   /* 29.12, 00:25: "nie moge wyjsc z samochodu" - cios goryla popychal auto, a wysiasc wolno bylo tylko ze stojacego */
             {
                 Vector3 exit;
                 if (SafeExit(out exit)) StartCoroutine(Exit(exit));

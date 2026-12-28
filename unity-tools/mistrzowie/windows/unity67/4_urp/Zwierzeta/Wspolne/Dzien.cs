@@ -29,7 +29,7 @@ public abstract class Dzien
     public virtual bool WStadzie { get { return false; } }
     public string Opis { get { return (m != null && m.osoba != null ? m.osoba.glowna.n + "+" + m.osoba.poboczna.n + ": " : "") + (scena == "" ? "mysli" : scena) + " (odwaga " + odwazny.ToString("F1") + ", lenistwo " + leniwy.ToString("F1") + ", wesolosc " + wesoly.ToString("F1") + ")" + (z is Malpa mp && mp.Drzewo_ != Malpa.Dr.Nie ? ", drzewo: " + mp.Drzewo_ + " " + mp.Wysoko.ToString("F1") + " m" : ""); } }
     public void Przerwij() { if (stos.Count == 0 && gospodarz == null) return; stos.Clear(); czeka = null; scena = ""; if (z.postawa) z.postawa.Zeruj(); if (gosc != null) { var g = gosc; gosc = null; g.gospodarz = null; g.Przerwij(); } if (gospodarz != null) { var g = gospodarz; gospodarz = null; g.gosc = null; g.Przerwij(); } }
-    public void Zacznij(string n, IEnumerator e) { Przerwij(); scena = n; kiedy[n] = Time.time; stos.Push(e); czeka = null; }
+    public void Zacznij(string n, IEnumerator e) { Przerwij(); pasywna = false; scena = n; kiedy[n] = Time.time; stos.Push(e); czeka = null; }
     public void Krok()
     {
         if (gospodarz != null) { if (gospodarz.gosc != this || !gospodarz.z || !gospodarz.z.isActiveAndEnabled) { gospodarz = null; Przerwij(); } return; }      // zaproszony: prowadzi ten, kto zaprosil

@@ -20,7 +20,7 @@ public sealed partial class BraxChampionsCar
         if (!WTerenie || Spada) return false; pion = 0f; Wypadl(Vector3.zero, Quaternion.Euler(0f, transform.eulerAngles.y, 0f), 0); physicsBody.linearVelocity = pchnij; physicsBody.angularVelocity = obrot; speed = 0f; Huk(physicsBody.position, 1f); return true;
     }
     /// <summary>cios w maskę bez wywrotki: auto siada na resorach i cofa się</summary>
-    public void Wstrzasnij(Vector3 skad, float moc) { var d = transform.InverseTransformDirection(transform.position - skad); vPochX += Mathf.Sign(-d.z) * -95f * moc; vPochZ += Mathf.Sign(d.x) * -40f * moc; speed = -Mathf.Sign(d.z) * -2.2f * moc * worldScale; if (physicsBody) Huk(physicsBody.position, moc); }
+    [System.NonSerialized] public float wstrzasOd = -9f; public void Wstrzasnij(Vector3 skad, float moc) { wstrzasOd = Time.time; var d = transform.InverseTransformDirection(transform.position - skad); vPochX += Mathf.Sign(-d.z) * -95f * moc; vPochZ += Mathf.Sign(d.x) * -40f * moc; speed = -Mathf.Sign(d.z) * -2.2f * moc * worldScale; if (physicsBody) Huk(physicsBody.position, moc); }
 
     // cztery koła na prawdziwej ziemi; nisko = ile kół wisi nad pustką, wysoko = ile trafia na ścianę
     int Kola(Vector3 next, Quaternion kurs, float podstawa, out float y, out float pit, out float rol, out int nisko, out int wysoko)
