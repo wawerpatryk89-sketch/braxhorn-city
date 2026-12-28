@@ -447,3 +447,6 @@ Dopisane 25.12, 20:41–20:43:
 400. (28.12, 21:32) Liście i krzaki wiszą w powietrzu przy skałach.
 401. (28.12, 21:17) Na koniec pracy nad wyspą zaproponować, co jeszcze dopracować, żeby było jak najbardziej realistycznie.
 402. (28.12, 21:44, pięć filmów) Tygrysy wbiegają po pionowej skale. Małpy wchodzą jedna w drugą. Kto spada ze skały, ten się turla po zboczu.
+403. (28.12, 21:53, zdjęcie) Pionowe rozciągnięte pasy zamiast skały przy schodach na szczyt: błąd z kroku „skaly3”, poprawiony (skany nie są już przesuwane, tylko przycinane).
+404. (28.12, 21:54, film) Pływanie: ciało leży na wodzie jak na szkle, nogi za szeroko i nad wodą, twarz cały czas w wodzie, brak kręgów i bryzgów.
+405. (28.12, 21:55) Wioska plemienia ma być ukryta głęboko w lesie, w buszu. Mieszkańcy mają swoje charaktery i polują na zwierzęta. Kto znajdzie wioskę przypadkiem, dostaje misję. Bez podpowiedzi na ekranie, że wioska istnieje.

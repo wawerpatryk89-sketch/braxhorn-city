@@ -42,7 +42,11 @@ public sealed class BraxChampionsWater : MonoBehaviour
         if (BraxChampionsPodWoda.Glebokosc > 0f) return Wypor(taflaLubCel, y, h);
         // The head pivot is at the base of the skull. With the prone stroke
         // Brax looks down and the open-water shader adds up to .10 of swell.
+#if BRAX_WINDOWS
+        float zapas = player.clips.IsPlaying("WaterSwim") ? Mathf.Lerp(.115f, .135f, skos) : .075f;
+#else
         float zapas = player.clips.IsPlaying("WaterSwim") ? .115f : .075f;
+#endif
         float blad = taflaLubCel + h * zapas - y;
         float dt = Mathf.Clamp(Time.deltaTime, .001f, .12f);
         float reakcja = 1f - Mathf.Exp(-(blad > 0f ? 15f : 7f) * dt);
@@ -305,6 +309,27 @@ public sealed class BraxChampionsWater : MonoBehaviour
         phase = null; boat = null; rama = null; brzeg = null;
     }
     void OnDisable() { if (player) Cancel(); }
+
+#if BRAX_WINDOWS
+    // PŁYWANIE (właściciel 28.12.2026, 21:54, film: „dziwnie pływa”): ciało leżało na wodzie jak na szkle, stopy nad lustrem, twarz cały czas pod wodą. Teraz biodra i nogi są niżej, klatka i głowa wyżej,
+    // patrzy przed siebie i zanurza twarz tylko przy wyciągnięciu rąk. Sam ruch rąk i nóg zostaje z jego nagrania.
+    float skos; Transform biodra, szyja, udoL, udoP;
+    void LateUpdate()
+    {
+        if (!player || !head || !player.visual) return; bool plynie = player.Swimming && !Busy && BraxChampionsPodWoda.Glebokosc <= 0f && player.clips.enabled && player.clips.IsPlaying("WaterSwim"); skos = Mathf.MoveTowards(skos, plynie ? 1f : 0f, Time.deltaTime * 2.6f); if (skos <= .001f) return;
+        if (!biodra) foreach (Transform t in player.visual.GetComponentsInChildren<Transform>(true)) { if (t.name.EndsWith("Hips", StringComparison.Ordinal)) biodra = t; else if (t.name.EndsWith("Neck", StringComparison.Ordinal)) szyja = t; else if (t.name.EndsWith("LeftUpLeg", StringComparison.Ordinal)) udoL = t; else if (t.name.EndsWith("RightUpLeg", StringComparison.Ordinal)) udoP = t; } if (!biodra) return;
+        float w = skos * skos * (3f - 2f * skos); var pr = transform.right; var f = transform.forward; biodra.rotation = Quaternion.AngleAxis(-11f * w, pr) * biodra.rotation;
+        // ręce daleko z przodu = wyciągnięcie, twarz schodzi do wody; ręce przy klatce = wdech, głowa w górę
+        float przed = Vector3.Dot((leftHand.position + rightHand.position) * .5f - biodra.position, f) / player.body.height, wdech = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(.38f, .62f, przed)); float glowa = Mathf.Lerp(-14f, -34f, wdech) * w; if (szyja) szyja.rotation = Quaternion.AngleAxis(glowa * .45f, pr) * szyja.rotation; head.rotation = Quaternion.AngleAxis(glowa * .55f, pr) * head.rotation;
+        // kopnięcie węższe i pod wodą: rozstaw ud najwyżej jak u człowieka
+        Uda(udoL, leftFoot, w, pr, f); Uda(udoP, rightFoot, w, pr, f);
+    }
+    void Uda(Transform udo, Transform stopa, float w, Vector3 pr, Vector3 f)
+    {
+        if (!udo || !stopa) return; var d = stopa.position - udo.position; float bok = Vector3.Dot(d, pr), tyl = -Vector3.Dot(d, f), kat = Mathf.Atan2(Mathf.Abs(bok), Mathf.Max(.05f, tyl)) * Mathf.Rad2Deg; if (kat > 30f) { float za = Mathf.Min(kat - 30f, 32f) * .8f * w; udo.rotation = Quaternion.AngleAxis(Mathf.Sign(bok) * za, Vector3.up) * udo.rotation; }
+        float nad = stopa.position.y - (player.TaflaPlywania - .06f * player.body.height); if (nad > 0f) { float dl = Mathf.Max(.2f, Vector3.Distance(stopa.position, udo.position)); udo.rotation = Quaternion.AngleAxis(-Mathf.Min(30f, Mathf.Asin(Mathf.Clamp01(nad / dl)) * Mathf.Rad2Deg) * w, pr) * udo.rotation; }
+    }
+#endif
 
     public void Step(float dt)
     {

@@ -37,7 +37,22 @@ public sealed class BraxMokrzyMM : MonoBehaviour
         if (Time.unscaledTime > nastSpis) { nastSpis = Time.unscaledTime + (pada || Aktywne || mokro || plaza || BraxWyspaGra.NaWyspie ? 2.5f : 4f); Spis(o); }
         if (Time.unscaledTime > nastMokro) { float d = Mathf.Min(1f, Time.unscaledTime - bylMokro); bylMokro = Time.unscaledTime; nastMokro = Time.unscaledTime + .25f; Mokniecie(d, o); }
         var gr = BraxChampionsGry.Gracz; if (gr) { if (Time.unscaledTime > nastPlaza) { nastPlaza = Time.unscaledTime + .5f; plaza = Piasek(gr.transform.position, out _) || plaza && (gr.transform.position - ostPiasek).sqrMagnitude < 60f * 60f; if (Piasek(gr.transform.position, out var pk)) ostPiasek = pk; } }
-        if (dt > 0f) { Kroki(dt, o); if (mokro) Kola(dt, o); if (gr && gr.championsCar && BraxWyspaGra.NaWyspie) KolaWoda(gr.championsCar, dt); if (gr && (plaza || BraxWyspaGra.NaWyspie)) KolaPiasek(gr, dt); Lot(dt); if (gr) slady.Klatka(gr.transform.position, plaza || BraxWyspaGra.NaWyspie, BraxPogodaMM.Wiatr); }
+        if (dt > 0f) { Kroki(dt, o); if (mokro) Kola(dt, o); if (gr && gr.championsCar && BraxWyspaGra.NaWyspie) KolaWoda(gr.championsCar, dt); if (gr) Plywanie(gr, dt); if (gr && (plaza || BraxWyspaGra.NaWyspie)) KolaPiasek(gr, dt); Lot(dt); if (gr) slady.Klatka(gr.transform.position, plaza || BraxWyspaGra.NaWyspie, BraxPogodaMM.Wiatr); }
+    }
+    // pływanie: krople spod dłoni, piana po kopnięciu, kręgi i smuga za barkami (właściciel 28.12.2026, 21:54)
+    Transform plW, plL, plP, plSL, plSP, plKl; Vector3 bL, bP, bSL, bSP, bCi; float nastKrag;
+    void Plywanie(BraxGymPlayer g, float dt)
+    {
+        if (!g.Swimming || !g.visual || dt <= 0f) { bL = bP = bSL = bSP = Vector3.zero; return; } if (plW != g.visual) { plW = g.visual; foreach (var t in g.visual.GetComponentsInChildren<Transform>(true)) { var n = t.name; if (n.EndsWith("LeftHand")) plL = t; else if (n.EndsWith("RightHand")) plP = t; else if (n.EndsWith("LeftFoot")) plSL = t; else if (n.EndsWith("RightFoot")) plSP = t; else if (n.EndsWith("Spine2") || n.EndsWith("Chest")) plKl = t; } } if (!plL || !plP) return;
+        float ta = g.TaflaPlywania + .02f; var ci = g.transform.position; var v = bCi == Vector3.zero ? Vector3.zero : (ci - bCi) / dt; v.y = 0f; bCi = ci; float sz = Mathf.Min(v.magnitude, 6f); Konczyna(plL, ref bL, ta, dt, 1f); Konczyna(plP, ref bP, ta, dt, 1f); if (plSL) Konczyna(plSL, ref bSL, ta, dt, 1.5f); if (plSP) Konczyna(plSP, ref bSP, ta, dt, 1.5f);
+        var kl = plKl ? plKl.position : ci; if (Mathf.Abs(kl.y - ta) > .9f) return; var kp = new Vector3(kl.x, ta, kl.z); if (Time.time > nastKrag) { nastKrag = Time.time + Mathf.Lerp(.75f, .22f, sz / 2.6f); Dodaj(kp, Vector3.zero, 1.9f, .75f + .22f * sz, 1); if (sz > .5f) { var bok = g.transform.right * .42f; Dodaj(kp + bok, g.transform.right * .35f, 1.5f, .42f, 1); Dodaj(kp - bok, -g.transform.right * .35f, 1.5f, .42f, 1); } }
+        if (sz > .7f) { int ile = L() < sz * dt * 26f ? 2 : 0; for (int i = 0; i < ile; i++) Dodaj(kp + g.transform.forward * .30f + g.transform.right * (S() * .34f), g.transform.forward * (sz * .5f) + g.transform.right * (S() * .8f) + Vector3.up * Mathf.Lerp(.4f, 1.3f, L()), .5f, Mathf.Lerp(.006f, .018f, L() * L()), (byte)(L() < .4f ? 4 : 0)); }
+    }
+    void Konczyna(Transform t, ref Vector3 b, float ta, float dt, float sila)
+    {
+        var p = t.position; if (b == Vector3.zero) { b = p; return; } var v = (p - b) / dt; float y0 = b.y - ta, y1 = p.y - ta, m = v.magnitude; b = p; if (m > 14f || m < 1.1f) return; bool przez = y0 * y1 < 0f; if (!przez && (y1 > .10f || y1 < -.34f)) return; float moc = Mathf.InverseLerp(1.1f, 6f, m) * sila; var po = new Vector3(p.x, ta, p.z); float bl = przez ? 1f : Mathf.Clamp01(1f + y1 / .34f);
+        int ile = przez ? (int)(10f + 34f * moc) : L() < bl * moc * dt * 70f ? 3 : 0; var kr = v; kr.y = 0f; kr = kr.sqrMagnitude > .01f ? kr.normalized : Vector3.zero; for (int i = 0; i < ile; i++) { float a = L() * 6.2832f; Dodaj(po + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * .09f, new Vector3(Mathf.Cos(a) * .9f, Mathf.Lerp(.8f, 3.1f, L() * L()) * (.5f + .6f * moc), Mathf.Sin(a) * .9f) + kr * (moc * 1.1f), .75f, Mathf.Lerp(.007f, .026f, L() * L()), (byte)(L() < .45f ? 4 : 0)); }
+        if (przez) Dodaj(po, Vector3.zero, 1.1f, .34f + .3f * moc, 1); else if (L() < bl * moc * dt * 5f) Dodaj(po, Vector3.zero, 1.2f, .5f, 1);
     }
     // auto przez kałużę, bród i brzeg: fontanny spod kół, tym wyższe, im szybciej
     void KolaWoda(BraxChampionsCar c, float dt)
