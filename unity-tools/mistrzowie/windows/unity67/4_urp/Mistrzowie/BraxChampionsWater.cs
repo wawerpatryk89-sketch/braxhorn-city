@@ -174,6 +174,44 @@ public sealed class BraxChampionsWater : MonoBehaviour
         return !float.IsPositiveInfinity(closest);
     }
 
+#if BRAX_WINDOWS
+    // NA GŁÓWKĘ Z POMOSTU, KŁADKI I SKAŁY NA WYSPIE (właściciel 28.12.2026, 22:22: „żeby na główkę skakał Brax, bo była już animacja”). Ten sam nagrany skok co z łodzi i do basenu. Rozbieg kończy się dokładnie na krawędzi,
+    // a gdy woda jest niżej, dłużej leci. Tylko gdy droga jest wolna, a woda dość głęboka.
+    Transform ramaS; float wysS = -1f, u0S, tLot, spS, pionS, czasS; Vector3 odS; const float Wybicie = 2.36f; static readonly RaycastHit[] trS = new RaycastHit[16];
+    bool SkokZBrzegu(out Vector3 kier, out float brzegOd, out float wys)
+    {
+        kier = Vector3.ProjectOnPlane(transform.forward, Vector3.up).normalized; brzegOd = 0f; wys = 0f; if (!BraxWyspaGra.NaWyspie || Busy || player.Swimming || player.vessel || player.seat || player.championsCar || !player.body.enabled || !player.body.isGrounded || BraxZdrowieMM.Trzymany || BraxZdrowieMM.Lezy) return false;
+        const int maska = ~((1 << 8) | (1 << 29) | (1 << 2)); float H = player.body.height, r = player.body.radius; var st = transform.position; bool Ziemia(Vector3 p, float gleb, out RaycastHit h) => Physics.Raycast(p, Vector3.down, out h, gleb, maska, QueryTriggerInteraction.Ignore);
+        // krawędź: pierwsze miejsce, gdzie przez pół metra dalej nie ma już podłogi
+        float kr = -1f; for (float x = .15f; x <= 3.4f; x += .15f) { if (Ziemia(st + kier * x + Vector3.up * .9f, 1.5f, out var h) && h.point.y > st.y - .55f) { if (h.point.y > st.y + .45f) return false; continue; } if (Ziemia(st + kier * (x + .4f) + Vector3.up * .9f, 1.5f, out _)) continue; kr = x; break; } if (kr < 0f) return false; brzegOd = kr;
+        // tafla i głębokość tam, gdzie wpada
+        float lot = DivePath[DivePath.Length - 1].x - Wybicie; for (int i = 0; i < 3; i++) { var p = st + kier * (kr + lot * (.72f + .28f * i)); if (!BraxWyspaGra.Woda(new Vector3(p.x, st.y - 1f, p.z), out float ta)) return false; float w = st.y - ta; if (i == 0) wys = w; if (w < .35f || w > 13f) return false; if (Ziemia(new Vector3(p.x, st.y + .5f, p.z), w + .5f + Mathf.Lerp(1.45f, 2.6f, w / 8f) * H / 1.8f, out _)) return false; }
+        // poręcz, skała albo gałąź na drodze
+        int n = Physics.CapsuleCastNonAlloc(st + Vector3.up * (r + .35f), st + Vector3.up * (H - r), r * .8f, kier, trS, kr + lot * .8f, maska, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!trS[i].transform.IsChildOf(transform) && !(trS[i].collider is CharacterController) && trS[i].distance > 0f) return false; return true;
+    }
+    void ZacznijSkok(Vector3 kier, float brzegOd, float wys)
+    {
+        if (!ramaS) { ramaS = new GameObject("BRAXHORN skok na główkę").transform; ramaS.gameObject.hideFlags = HideFlags.DontSave; } ramaS.SetPositionAndRotation(transform.position + kier * brzegOd, Quaternion.LookRotation(-kier)); boat = null; brzeg = null; rama = ramaS; edge = Vector3.zero; ladder = false; skok = 1f; start = ramaS.InverseTransformPoint(transform.position); startFacing = Quaternion.Inverse(ramaS.rotation) * transform.rotation; diveStart = transform.position;
+        // stoi blisko brzegu: rozbieg zaczyna się w połowie; dalej od brzegu: dobiega
+        u0S = 0f; for (float u = 0f; u < .4f; u += .005f) if (Wybicie - DiveTravel(u).x > brzegOd - .12f) u0S = u; Begin("WaterDive"); elapsed = u0S * player.clips["WaterDive"].length; spS = Mathf.Max(1f, (brzegOd - .12f) / Mathf.Max(.2f, Wybicie - DiveTravel(u0S).x)); wysS = wys; czasS = 0f; pionS = 0f;
+    }
+    void KrokSkoku(float dt)
+    {
+        var st = player.clips["WaterDive"]; float len = st.length, uW = 0f; for (int i = 0; i < DivePath.Length; i++) if (DivePath[i].x >= Wybicie) { uW = i / (float)(DivePath.Length - 1); break; } float u = elapsed / len; var kier = -ramaS.forward; transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(kier), 1f - Mathf.Exp(-dt * 12f)); Vector3 cel; float g = 9.81f * player.body.height / 1.8f, x0 = DiveTravel(u0S).x;
+        if (u < uW) { elapsed = Mathf.Min(elapsed + dt / Mathf.Max(1f, spS * .8f), uW * len + .0001f); u = elapsed / len; cel = diveStart + kier * ((DiveTravel(u).x - x0) * spS); cel.y = transform.position.y - 2f * dt; odS = transform.position; pionS = 0f; tLot = 0f; }
+        else
+        {
+            // lot po łuku: im wyżej stoi, tym dłużej ciało jest w powietrzu; obrót do wody rozkłada się na cały lot
+            if (tLot == 0f) { odS = transform.position; pionS = 1.55f * player.body.height / 1.8f; } tLot += dt; float dol = wysS + .30f * player.body.height, T = (pionS + Mathf.Sqrt(pionS * pionS + 2f * g * dol)) / g, k = Mathf.Clamp01(tLot / T), dal = (DivePath[DivePath.Length - 1].x - Wybicie) * Mathf.Lerp(1f, 1.35f, wysS / 10f); elapsed = Mathf.Lerp(uW, .97f, Mathf.Pow(k, wysS > 3f ? .8f : 1f)) * len; u = elapsed / len; cel = odS + kier * (dal * tLot / T) + Vector3.up * (pionS * tLot - .5f * g * tLot * tLot);
+            if (tLot >= T) { float v = g * T - pionS; Koniec(); BraxMokrzyMM.Wskok(transform.position, kier, Mathf.Clamp01(v / 13f + .25f)); return; }
+        }
+        st.speed = 0f; st.time = elapsed; player.clips.Sample(); player.body.Move(cel - transform.position); czasS += dt; if (czasS > 6f) Koniec();
+    }
+    void Koniec()
+    {
+        wysS = -1f; Cancel(); BraxChampionsPoolSwimVolume st = null; foreach (var z in BraxChampionsPodWoda.Strefy) if (z && z.allowsSwimming && z.waterSurface && z.Obszar.Contains(transform.position) && z.WObrysie(transform.position)) st = z; if (st) player.EnterSwimmingZone(st.Numer(), st.waterSurface.position.y); player.FinishWaterAction(true);
+    }
+#endif
     public string Prompt()
     {
         var ratunek = BraxLinaStatku.Znajdz(player);
@@ -181,6 +219,9 @@ public sealed class BraxChampionsWater : MonoBehaviour
         if (!Find(out var przyBurcie, out _, out bool atLadder, out bool deck))
         {
             // (owner 7.12 23:34 "w basenie tak samo") a pool's edge
+#if BRAX_WINDOWS
+            if (Time.unscaledTime > pytS) { pytS = Time.unscaledTime + .2f; mozeS = SkokZBrzegu(out _, out _, out _); } if (mozeS && !player.Swimming) return "SKOCZ NA GŁÓWKĘ";
+#endif
             if (!FindBasen(out var brzegBasenu, out _, out bool naBrzegu)) return null;
             return naBrzegu ? "SKOCZ DO WODY" : brzegBasenu.drabinka ? "WEJDŹ PO DRABINCE" : "WYJDŹ Z WODY";
         }
@@ -223,7 +264,13 @@ public sealed class BraxChampionsWater : MonoBehaviour
             if ((!player.Swimming || key == "action") && ratunek.Zacznij(player)) lina = ratunek;
             return true;
         }
-        if (!Find(out var picked, out var lip, out bool atLadder, out bool deck)) return AkcjaBasenu(key);
+        if (!Find(out var picked, out var lip, out bool atLadder, out bool deck))
+        {
+#if BRAX_WINDOWS
+            if (SkokZBrzegu(out var kierS, out float brzegS, out float wysokoS)) { ZacznijSkok(kierS, brzegS, wysokoS); return true; }
+#endif
+            return AkcjaBasenu(key);
+        }
         if (deck && key == "action" && DoSteru(picked)) { picked.Board(player); return true; }
         if (deck && Pomost(picked, out var stopy))
         {
@@ -307,8 +354,14 @@ public sealed class BraxChampionsWater : MonoBehaviour
         if (phase != "StandOnDeck") player.clips.Stop(phase);
         if (!player.body.enabled) player.body.enabled = true;
         phase = null; boat = null; rama = null; brzeg = null;
+#if BRAX_WINDOWS
+        wysS = -1f;
+#endif
     }
     void OnDisable() { if (player) Cancel(); }
+#if BRAX_WINDOWS
+    float pytS; bool mozeS;
+#endif
 
 #if BRAX_WINDOWS
     // PŁYWANIE (właściciel 28.12.2026, 21:54, film: „dziwnie pływa”): ciało leżało na wodzie jak na szkle, stopy nad lustrem, twarz cały czas pod wodą. Teraz biodra i nogi są niżej, klatka i głowa wyżej,
@@ -334,6 +387,9 @@ public sealed class BraxChampionsWater : MonoBehaviour
     public void Step(float dt)
     {
         if (lina) { if (!lina.Krok(dt)) lina = null; return; }
+#if BRAX_WINDOWS
+        if (wysS >= 0f && phase == "WaterDive") { KrokSkoku(dt); return; }
+#endif
         if (!rama || !rama.gameObject.activeInHierarchy || (boat && !boat.isActiveAndEnabled)) { Cancel(); return; }
         if (phase == "StandOnDeck")
         {

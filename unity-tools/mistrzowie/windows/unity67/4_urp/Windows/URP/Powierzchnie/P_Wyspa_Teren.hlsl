@@ -56,6 +56,8 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
     float odl = distance(d.ws, _WorldSpaceCameraPos), dal = smoothstep(30., 240., odl), szum = BraxSzum(xz * .55) * .6 + BraxSzum(xz * 1.9) * .4;
     // laguna: woda stoi, więc piasek jest jasny i suchy prawie do samej wody, bez pręg od fal (zdjęcie właściciela 28.12.2026, 17:32)
     float2 lg = (xz - float2(700., -6500.)) / 1.2944444, la = smoothstep(float2(-560., 165.), float2(-535., 185.), lg) * (1. - smoothstep(float2(-150., 384.), float2(-130., 400.), lg)); float lag = la.x * la.y; m2.a *= 1. - .85 * lag;
+    // ukryta wioska: ziemia ubita stopami, z brzegu przechodzi w sciolke, waska sciezka ginie w krzakach (28.12.2026, 22:20)
+    { float2 wi = lg - float2(46., -126.); float od = length(wi); [branch] if (od < 44.) { float sz2 = BraxSzum(lg * .42) * 3.2 + BraxSzum(lg * 1.7) * .9 - 2.; float plac = 1. - smoothstep(12.5, 17.5, od + sz2); float kr = 1. - smoothstep(16., 21., od + sz2); m1.g *= 1. - kr; m1.a *= 1. - kr; m2.gba *= 1. - kr; m1.r *= 1. - kr; m1.b = max(m1.b * (1. - plac), kr * (1. - plac)); m2.r = max(m2.r * (1. - kr), plac); } }
     float mokro = m1.r * smoothstep(_Poziom + lerp(1.05, .34, lag), _Poziom + lerp(.30, .06, lag), d.ws.y + (szum - .5) * lerp(.55, .16, lag)); float su = m1.r * (1. - saturate(mokro / max(m1.r, .01))); mokro = saturate(mokro + m2.a); float piach = saturate(m1.r + m2.a);      // mokry piasek: z maski kolegi i zawsze tuż nad wodą
 #if defined(MM_NORMALNE)
     // przebieg normalnych służy tylko zacienieniu i odbiciom: kształt terenu wystarcza, a osiem warstw gruntu liczyło się tu drugi raz (na sawannie 11 ms, 26.12.2026)

@@ -24,7 +24,7 @@ public sealed class Powalenie : MonoBehaviour
         if (e == E.Staje)
         {
             if (BraxZdrowieMM.Lezy || g.championsCar) { Destroy(this); return; } po.Deba = Mathf.SmoothStep(0f, 1f, T / .42f); po.PatrzNa = g.transform.position + Vector3.up * 1.5f * K; po.Patrz = .8f; Stan(g.transform.position, z.Tyl * .35f + .62f * K, 5.5f, dt); g.MoveInput("0,0");
-            if (T < .56f) return; if (!BraxZdrowieMM.Powal(z.transform, (kier * 3.3f + Vector3.up * .7f) * K, z.Gatunek_)) { Destroy(this); return; } BraxKamAtak.Zacznij(z.transform, K); BraxKamAtak.Wstrzas(.5f); z.GlosZ("Lup", 1f); Nowy(E.Wali); return;
+            if (T < .56f) return; if (!BraxZdrowieMM.Powal(z.transform, (kier * 5.4f + Vector3.up * 1.5f) * K, z.Gatunek_)) { Destroy(this); return; } BraxKamAtak.Zacznij(z.transform, K * .72f); BraxKamAtak.Wstrzas(.5f); z.GlosZ("Lup", 1f); Nowy(E.Wali); return;
         }
         var kl = BraxZdrowieMM.Klatka_;
         if (e == E.Wali) { po.Deba = 1f - Mathf.SmoothStep(0f, 1f, (T - .12f) / .55f); po.PatrzNa = kl; po.Patrz = 1f; Stan(kl, z.Przod * .80f, 3.6f, dt); if (T > .75f) { nast = Time.time + .25f; Nowy(E.Gryzie); } return; }

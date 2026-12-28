@@ -57,6 +57,9 @@ public sealed class BraxMokrzyMM : MonoBehaviour
         e = new ParticleSystem.EmitParams { position = p + k * (.08f * skala), velocity = k * (.35f * moc), startLifetime = Mathf.Lerp(.42f, .62f, moc), startSize = Mathf.Lerp(.55f, 1.35f, moc) * skala }; psP.Emit(e, 1); if (moc > .45f) { e.position = p + k * (.34f * skala); e.startSize *= .8f; e.startLifetime *= 1.15f; psP.Emit(e, 1); }
     }
 
+    /// <summary>skok do wody: słup wody, strzępy na boki, kręgi i dźwięk</summary>
+    public static void Wskok(Vector3 p, Vector3 k, float moc) { var j = jest; if (!j) return; float ta = p.y; if (BraxWyspaGra.NaWyspie && BraxWyspaGra.Woda(p, out float t2)) ta = t2; p.y = ta + .04f; j.Rozbryzg(p, k * .5f, 1f, 1.5f + 1.3f * moc); j.Rozbryzg(p + k * .5f, -k * .2f, .8f, 1.2f + moc); j.Rozbryzg(p, Vector3.zero, .7f, 2f + 1.4f * moc); for (int i = 0; i < 5; i++) j.Dodaj(p, Vector3.zero, 1.3f + i * .35f, 1.1f + i * .55f, 1); int n = (int)(260f + 260f * moc); for (int i = 0; i < n; i++) { float a = j.L() * 6.2832f, w = Mathf.Lerp(.4f, 2.6f, j.L()); j.Dodaj(p + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * .35f, new Vector3(Mathf.Cos(a) * w, Mathf.Lerp(1.5f, 6.2f, j.L() * j.L()) * (.6f + .6f * moc), Mathf.Sin(a) * w), 1.3f, Mathf.Lerp(.010f, .034f, j.L() * j.L()), (byte)(j.L() < .6f ? 4 : 0)); } }
+
     // pływanie: krople spod dłoni, piana po kopnięciu, kręgi i smuga za barkami (właściciel 28.12.2026, 21:54)
     Transform plW, plL, plP, plSL, plSP, plKl; Vector3 bL, bP, bSL, bSP, bCi; float nastKrag;
     void Plywanie(BraxGymPlayer g, float dt)
