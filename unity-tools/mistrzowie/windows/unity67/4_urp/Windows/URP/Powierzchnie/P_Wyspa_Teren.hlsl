@@ -66,6 +66,14 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
         TWarstwa(5, d.ws.zy * q, px.zy * q, py.zy * q, m2.g * b.x, _O5.rgb, dal, t); TWarstwa(5, d.ws.xz * q, px.xz * q, py.xz * q, m2.g * b.y, _O5.rgb, dal, t); TWarstwa(5, d.ws.xy * q, px.xy * q, py.xy * q, m2.g * b.z, _O5.rgb, dal, t);
     }
     float iw = 1. / max(t.w, 1e-5); float3 k = t.k * iw, orm = t.o * iw; float2 n = t.n * iw;
+    // skała ma teraz duży kafel (18 m, jak klify kolegi): z bliska dochodzi drobne spękanie tej samej skały, inaczej pod nogami jest rozmyta
+    [branch] if (m2.g > .05 && odl < 34.)
+    {
+        float3 b2 = abs(N); float2 ud = b2.y > max(b2.x, b2.z) ? d.ws.xz : b2.x > b2.z ? d.ws.zy : d.ws.xy; ud *= 5.3 / _Kafle2.y; float bl2 = saturate(1. - odl / 34.) * saturate(m2.g * 1.4); float3 dr = SAMPLE_TEXTURE2D_ARRAY(_Kolory, sampler_Kolory, ud, 5).rgb, ds = SAMPLE_TEXTURE2D_ARRAY_LOD(_Kolory, sampler_Kolory, ud, 5, 9.).rgb;
+        k *= lerp(1., clamp(dr / max(ds, .02), .5, 1.7), bl2 * .75); n += UnpackNormal(SAMPLE_TEXTURE2D_ARRAY(_Reliefy, sampler_Reliefy, ud, 5)).xy * bl2 * .8;
+    }
+    // sawanna z daleka: między kępami widać suchą trawę, nie gołą pomarańczową ziemię
+    { float slo = saturate(m1.a * 1.1 + m2.r * .55) * smoothstep(22., 120., odl); k = lerp(k, float3(.40, .29, .105) * lerp(.72, 1.18, szum), slo * .82); }
     // suchy piasek z bliska: drobniejsze ziarno i łagodne fałdy od wiatru zamiast popękanej ziemi (właściciel 26.12, 21:24: „plaża wygląda słabo”)
     [branch] if (su > .02)
     {

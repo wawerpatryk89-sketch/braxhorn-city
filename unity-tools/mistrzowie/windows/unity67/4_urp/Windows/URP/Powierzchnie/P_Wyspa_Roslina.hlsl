@@ -68,7 +68,13 @@ float3 MMRuch(float3 ws, MMWierz v)
 }
 float RSkala(float w) { return w - 64. * floor(w / 64.); }
 // przenikanie dwóch poziomów szczegółów: jeden traci piksele, drugi dokładnie te same dostaje; wzór zmienia się co klatkę, więc wygładzanie robi z niego płynne przejście
-#define MM_PO_CIECIU(d, cs) RPrzejscie(d.wl1.w, cs)
+#define MM_PO_CIECIU(d, cs) RPrzejscie(d.wl1.w, cs); RPrzyKamerze(d.ws, cs)
+float4 _BraxOkoGracz;      // głowa gracza, w = 1 gdy kamera patrzy zza jego pleców
+float RBlisko(float3 ws)
+{
+    float3 o = _WorldSpaceCameraPos, r = ws - o; float d2 = dot(r, r); [branch] if (d2 > 60.) return 1.; float a = smoothstep(.55, 1.5, sqrt(d2)); [branch] if (_BraxOkoGracz.w > .5) { float3 g = _BraxOkoGracz.xyz - o; float gg = max(dot(g, g), .01), t = dot(r, g) / gg; if (t < .93) { float b = length(r - g * saturate(t)); a = min(a, max(smoothstep(.45, 1.15, b), smoothstep(.80, .93, t))); } } return a;
+}
+void RPrzyKamerze(float3 ws, float4 cs) { float a = RBlisko(ws); [branch] if (a < .999) clip(a - InterleavedGradientNoise(cs.xy, (int)(frac(_Time.y * .9375) * 64.)) - 1e-3); }
 void RPrzejscie(float w, float4 cs) { float f = floor(w / 64. + .001); [branch] if (f < .5) return; float n = InterleavedGradientNoise(cs.xy, (int)(frac(_Time.y * .9375) * 64.)); if (f > 255.5) { float t = (f - 256.) / 255.; clip(t - n - 1e-4); } else clip(n - f / 255.); }
 float RKrycie(float2 uv, float a)
 {
@@ -102,7 +108,64 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
         float3 q = d.ws * .85; float ke = BraxSzum(q.xz + q.y * .73) * .6 + BraxSzum(q.zy * 2.7 + q.x) * .4; s.albedo *= lerp(.58, 1.28, smoothstep(.18, .82, ke)) * lerp(.62, 1.08, smoothstep(.25, .95, od)); s.albedo = lerp(s.albedo, s.albedo * float3(1.22, 1.08, .72), smoothstep(.72, 1., od) * smoothstep(.45, .8, ke) * .55);
     }
     if (_Trawa > .5 && _Trawa < 1.5) { n = normalize(lerp(n, float3(0., 1., 0.), .72)); s.zaciem = lerp(.42, 1., smoothstep(0., .55, h)); s.albedo *= lerp(.62, 1.06, smoothstep(0., .8, h)); }
+    if (_Trawa > .5 && _Trawa < 1.5) s.albedo *= lerp(1., .70, smoothstep(26., 110., distance(d.ws, _WorldSpaceCameraPos)));      // kępy z daleka nie świecą jak kulki waty
     s.n = n; float r = _Szorstkosc; if (_AlphaClip < .5 && _Trawa < .5) { float3 orm = SAMPLE_TEXTURE2D(_Orm, sampler_Orm, uv).rgb; r *= orm.g; s.zaciem *= orm.r; s.zaciem *= lerp(.55, 1., smoothstep(0., .06, h)); }
     if (_Trawa > .5) r = max(r, .92); else if (_AlphaClip > .5) r = max(r, .56); s.gladkosc = 1. - clamp(r, .30, 1.); s.metal = 0.; s.f0 = .04; s.przeswit = _Przeswit; s.owiniecie = _Przeswit * .8;
 }
+// CHUDE PRZEBIEGI (28.12.2026): cień i głębia niosły z wierzchołka po czterdzieści liczb, z których potrzebne są cztery; przy milionach listków to był główny koszt karty w dżungli
+#ifdef MM_CHUDE
+#if defined(MM_NORMALNE)
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/PackNormalsTexture.hlsl"
+#endif
+struct RChude
+{
+    precise float4 cs : SV_POSITION; float2 uv : TEXCOORD0; nointerpolation float w : TEXCOORD1;
+#if defined(MM_NORMALNE)
+    float3 n : TEXCOORD2; float3 ws : TEXCOORD3; nointerpolation float4 sr : TEXCOORD4;
+#endif
+};
+#if defined(MM_CIEN)
+float3 _LightDirection, _LightPosition;
+#endif
+RChude RVert(MMWierz v)
+{
+    RChude o = (RChude)0; UNITY_SETUP_INSTANCE_ID(v); float4 w1, w2; MMWierzcholek(v, w1, w2);
+#ifdef MM_SWIAT
+    float3 ws = MMRuch(v.pos.xyz, v), n = v.normal * rsqrt(max(dot(v.normal, v.normal), 1e-12));
+#else
+    float3 ws = MMRuch(TransformObjectToWorld(v.pos.xyz), v), n = TransformObjectToWorldNormal(v.normal);
+#endif
+    o.uv = v.uv0 * _MainTex_ST.xy + _MainTex_ST.zw; o.w = w1.w;
+#if defined(MM_CIEN)
+    #if _CASTING_PUNCTUAL_LIGHT_SHADOW
+    float3 L = normalize(_LightPosition - ws);
+    #else
+    float3 L = _LightDirection;
+    #endif
+    o.cs = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(ws, n, L)));
+#else
+    o.cs = TransformWorldToHClip(ws);
+#endif
+#if defined(MM_NORMALNE)
+    o.n = n; o.ws = ws; o.sr = w2;
+#endif
+    return o;
+}
+#if defined(MM_CIEN)
+half4 RFrag(RChude i) : SV_Target { [branch] if (_AlphaClip > .5) clip(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Color.a - _Cutoff); return 0; }
+#elif defined(MM_NORMALNE)
+half4 RFrag(RChude i, bool przod : SV_IsFrontFace) : SV_Target0
+{
+    [branch] if (_AlphaClip > .5) clip(RKrycie(i.uv, SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Color.a) - .5); RPrzejscie(i.w, i.cs); RPrzyKamerze(i.ws, i.cs); float3 n = normalize(i.n); if (!przod) n = -n;
+    if (_Kula > .01) n = normalize(lerp(n, normalize(i.ws - i.sr.xyz + float3(0., i.sr.w * .25, 0.)), _Kula)); if (_Trawa > .5 && _Trawa < 1.5) n = normalize(lerp(n, float3(0., 1., 0.), .72));
+    half4 o = half4(PackNormalWSToTexture(n), 0.);
+    #if defined(_WRITE_SMOOTHNESS)
+    o.a = _Trawa > .5 ? .08 : _AlphaClip > .5 ? .30 : .20;
+    #endif
+    return o;
+}
+#else
+half4 RFrag(RChude i) : SV_Target { [branch] if (_AlphaClip > .5) clip(RKrycie(i.uv, SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Color.a) - .5); RPrzejscie(i.w, i.cs); return i.cs.z; }
+#endif
+#endif
 #endif

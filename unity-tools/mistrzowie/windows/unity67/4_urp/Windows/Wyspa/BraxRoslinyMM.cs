@@ -12,8 +12,8 @@ public sealed class BraxRoslinyMM : MonoBehaviour
     sealed class Rys { public int rodzaj, poziom, sub, klucz; public Mesh siatka; public Material mat; public MaterialPropertyBlock mpb; }
     sealed class Kratka { public Bounds b; }
     ComputeShader cs; GraphicsBuffer bSzt, bRodz, bWid, bWidC, bLicz, bLiczC, bKl, bKlC, bArg, bArgC; readonly List<Rys> rys = new List<Rys>(), rysC = new List<Rys>(); List<Kratka>[] kratki; int kLicz, kRoz, kZer; readonly Plane[] pl = new Plane[6]; readonly Vector4[] plv = new Vector4[6]; Vector4[] sh = new Vector4[7]; bool[] jest, jestC; Terrain teren; float staryZasieg, staraTrawa; Vector4[] sztuki_; BraxRoslinySpis.Rodzaj[] rodzaje_;
-    static readonly int IdBaza = Shader.PropertyToID("_BraxBaza"), IdWid = Shader.PropertyToID("_BraxWidac"), IdSzt = Shader.PropertyToID("_BraxSztuki"); static readonly int[] IdSH = { Shader.PropertyToID("unity_SHAr"), Shader.PropertyToID("unity_SHAg"), Shader.PropertyToID("unity_SHAb"), Shader.PropertyToID("unity_SHBr"), Shader.PropertyToID("unity_SHBg"), Shader.PropertyToID("unity_SHBb"), Shader.PropertyToID("unity_SHC") };
-    readonly Dictionary<Material, Material> kopie = new Dictionary<Material, Material>();
+    static readonly int IdOko = Shader.PropertyToID("_BraxOkoGracz"), IdBaza = Shader.PropertyToID("_BraxBaza"), IdWid = Shader.PropertyToID("_BraxWidac"), IdSzt = Shader.PropertyToID("_BraxSztuki"); static readonly int[] IdSH = { Shader.PropertyToID("unity_SHAr"), Shader.PropertyToID("unity_SHAg"), Shader.PropertyToID("unity_SHAb"), Shader.PropertyToID("unity_SHBr"), Shader.PropertyToID("unity_SHBg"), Shader.PropertyToID("unity_SHBb"), Shader.PropertyToID("unity_SHC") };
+    readonly Dictionary<(Material, int), Material> kopie = new Dictionary<(Material, int), Material>();
     /// <summary>ile rysowań poszło w ostatniej klatce (obraz, cienie)</summary>
     public static Vector2Int Rysowan { get; private set; }
 
@@ -23,9 +23,11 @@ public sealed class BraxRoslinyMM : MonoBehaviour
         if (!Jest || Jest.bArg == null) return "nie działa"; int[] Suma(GraphicsBuffer ar, List<Rys> l) { var a = new uint[l.Count * 5]; ar.GetData(a); var w = new int[5]; for (int i = 0; i < l.Count; i++) { int n = (int)a[i * 5 + 1]; if (l[i].sub == 0) w[l[i].poziom] += n; w[4] += (int)((long)n * a[i * 5] / 3000L); } return w; }
         var q0 = Jest; string dg = ""; try { var ku = new uint[q0.rodzaje_.Length * 4]; q0.bLicz.GetData(ku); long su = 0; foreach (var x in ku) su += x; var ar0 = new uint[10]; q0.bArg.GetData(ar0, 0, 0, 10); var wi = new uint[4]; q0.bWid.GetData(wi, 0, 0, 4); int kp = q0.cs.FindKernel("Proba"); using (var bw = new GraphicsBuffer(GraphicsBuffer.Target.Structured, 10, 16)) { q0.cs.SetBuffer(kp, "_Wynik", bw); q0.cs.SetBuffer(kp, "_Sztuki", q0.bSzt); q0.cs.SetBuffer(kp, "_Rodzaje", q0.bRodz); q0.cs.Dispatch(kp, 1, 1, 1); var w = new Vector4[10]; bw.GetData(w); dg = " | licznik " + su + ", rozkazy " + string.Join(",", ar0) + ", widać " + string.Join(",", wi) + ", obsługa " + q0.cs.IsSupported(q0.kLicz) + q0.cs.IsSupported(q0.kRoz) + q0.cs.IsSupported(q0.kZer) + ", karta dostała " + string.Join(" ", System.Array.ConvertAll(w, x => x.ToString("F1"))); } } catch (System.Exception e) { dg = " | próba: " + e.Message; }
         { var k = Camera.main; var oko = k.transform.position; int na = 0, da = 0; for (int i = 0; i < q0.sztuki_.Length; i += 2) { var a = q0.sztuki_[i]; var r = q0.rodzaje_[(int)(q0.sztuki_[i + 1].y + .5f)]; float d = Vector3.Distance(new Vector3(a.x, a.y, a.z), oko); if (d < 210f) na++; if (d < Mathf.Max(r.odl.z, r.koniec) * a.w) da++; } dg += " | procesor liczy: bliżej niż 210 " + na + ", w zasięgu " + da; }
-        var o = Suma(Jest.bArg, Jest.rys); var c = Suma(Jest.bArgC, Jest.rysC); return "obraz: blisko " + o[0] + ", średnio " + o[1] + ", daleko " + o[2] + ", bardzo daleko " + o[3] + ", trójkątów " + o[4] + " tys. | cienie: " + c[1] + " + " + c[2] + " + " + c[3] + ", trójkątów " + c[4] + " tys. | zleceń " + Rysowan + dg;
+        string Kto(GraphicsBuffer ar, List<Rys> l) { var a = new uint[l.Count * 5]; ar.GetData(a); var kto = new List<(double t, string n)>(); var pz = new double[4]; for (int i = 0; i < l.Count; i++) { double t = (double)a[i * 5 + 1] * a[i * 5] / 3e3; pz[l[i].poziom] += t; kto.Add((t, Jest.rodzaje_[l[i].rodzaj].nazwa + "/" + l[i].poziom + " " + a[i * 5 + 1] + "x" + a[i * 5] / 3)); } kto.Sort((x, y) => y.t.CompareTo(x.t)); string w = " trójkąty wg poziomów (tys.) " + string.Join(" ", System.Array.ConvertAll(pz, x => x.ToString("F0"))) + "; najwięcej: "; for (int i = 0; i < 10 && i < kto.Count; i++) w += kto[i].n + " = " + kto[i].t.ToString("F0") + ", "; return w; }
+        dg += " | pustych zleceń " + Puste(Jest.bArg, Jest.rys, Jest.jest) + " i cieni " + Puste(Jest.bArgC, Jest.rysC, Jest.jestC) + " | zasłanianie " + (Jest.zasl ? "działa" : "nie działa") + " |" + Kto(Jest.bArg, Jest.rys) + " | cienie" + Kto(Jest.bArgC, Jest.rysC); var o = Suma(Jest.bArg, Jest.rys); var c = Suma(Jest.bArgC, Jest.rysC); return "obraz: blisko " + o[0] + ", średnio " + o[1] + ", daleko " + o[2] + ", bardzo daleko " + o[3] + ", trójkątów " + o[4] + " tys. | cienie: " + c[1] + " + " + c[2] + " + " + c[3] + ", trójkątów " + c[4] + " tys. | zleceń " + Rysowan + dg;
     }
 
+    static int Puste(GraphicsBuffer ar, List<Rys> l, bool[] je) { var a = new uint[l.Count * 5]; ar.GetData(a); int n = 0; for (int i = 0; i < l.Count; i++) if (a[i * 5 + 1] == 0 && je[l[i].rodzaj * 4 + l[i].poziom]) n++; return n; }
     void OnEnable()
     {
         Jest = this; cs = Resources.Load<ComputeShader>("Wyspa/Rosliny"); if (!spis || spis.rodzaje == null || !cs || !SystemInfo.supportsComputeShaders) { Debug.LogWarning("BRAX_ROSLINY karta ich nie narysuje, zostają na terenie"); enabled = false; return; }
@@ -65,13 +67,13 @@ public sealed class BraxRoslinyMM : MonoBehaviour
     }
     void Zbierz(List<Rys> l, bool cien, GraphicsBuffer wid, out GraphicsBuffer kl, out GraphicsBuffer ar)
     {
-        l.Clear(); var kk = new List<uint>(); var da = new List<GraphicsBuffer.IndirectDrawIndexedArgs>(); for (int i = 0; i < rodzaje_.Length; i++)
+        l.Clear(); var kk = new List<uint>(); var da = new List<GraphicsBuffer.IndirectDrawIndexedArgs>(); var kolej = new int[rodzaje_.Length]; for (int i = 0; i < kolej.Length; i++) kolej[i] = i; System.Array.Sort(kolej, (x, y) => rodzaje_[y].odl.w.CompareTo(rodzaje_[x].odl.w)); foreach (int i in kolej)
         {
             var q = rodzaje_[i]; if (cien && !q.cien) continue; for (int p = cien ? 1 : 0; p < 4 && p < q.poziomy.Length; p++)
             {
                 var z = q.poziomy[p]; if (!z.siatka) continue; for (int s = 0; s < z.siatka.subMeshCount && s < z.mat.Length; s++)
                 {
-                    if (!z.mat[s]) continue; if (!kopie.TryGetValue(z.mat[s], out var mk)) { mk = new Material(z.mat[s]) { hideFlags = HideFlags.HideAndDontSave, enableInstancing = false }; mk.EnableKeyword("BRAX_POSREDNIO"); kopie[z.mat[s]] = mk; }
+                    if (!z.mat[s]) continue; if (!kopie.TryGetValue((z.mat[s], p), out var mk)) { mk = new Material(z.mat[s]) { hideFlags = HideFlags.HideAndDontSave, enableInstancing = false }; mk.EnableKeyword("BRAX_POSREDNIO"); /* najbliższe rośliny idą pierwsze, przed ziemią: zasłaniają resztę, zanim karta policzy jej piksele */ mk.renderQueue = p == 0 ? 1980 : p == 1 ? 1985 : 2440 + p * 5; kopie[(z.mat[s], p)] = mk; }
                     var b = new MaterialPropertyBlock(); b.SetFloat(IdBaza, q.pierwszy * 4 + p * q.ile); b.SetBuffer(IdWid, wid); b.SetBuffer(IdSzt, bSzt); l.Add(new Rys { rodzaj = i, poziom = p, sub = s, klucz = l.Count, siatka = z.siatka, mat = mk, mpb = b }); kk.Add((uint)(i * 4 + p)); da.Add(new GraphicsBuffer.IndirectDrawIndexedArgs { indexCountPerInstance = z.siatka.GetIndexCount(s), instanceCount = 0, startIndex = z.siatka.GetIndexStart(s), baseVertexIndex = z.siatka.GetBaseVertex(s), startInstance = 0 });
                 }
             }
@@ -90,14 +92,21 @@ public sealed class BraxRoslinyMM : MonoBehaviour
     }
     void LateUpdate()
     {
-        var k = Camera.main; if (!k) return; Otoczenie(); var o = k.transform.position; GeometryUtility.CalculateFrustumPlanes(k, pl); for (int i = 0; i < 6; i++) plv[i] = new Vector4(pl[i].normal.x, pl[i].normal.y, pl[i].normal.z, pl[i].distance); float mn = Mathf.Clamp(QualitySettings.lodBias, .6f, 1.6f), cien = Mathf.Min(zasiegCieni, QualitySettings.shadowDistance > 1f ? 260f : zasiegCieni); System.Array.Clear(jest, 0, jest.Length); System.Array.Clear(jestC, 0, jestC.Length);
+        var k = Camera.main; if (!k) return; Otoczenie(); var o = k.transform.position; { var gr = BraxChampionsGry.Gracz; var gl = gr ? gr.transform.position + Vector3.up * 1.9f : o; float dg = (gl - o).magnitude; Shader.SetGlobalVector(IdOko, new Vector4(gl.x, gl.y, gl.z, gr && gr.enabled && gr.view == k && dg > .6f && dg < 14f ? 1f : 0f)); } GeometryUtility.CalculateFrustumPlanes(k, pl); for (int i = 0; i < 6; i++) plv[i] = new Vector4(pl[i].normal.x, pl[i].normal.y, pl[i].normal.z, pl[i].distance); float mn = Mathf.Clamp(QualitySettings.lodBias, .6f, 1.6f), cien = Mathf.Min(zasiegCieni, QualitySettings.shadowDistance > 1f ? 260f : zasiegCieni); System.Array.Clear(jest, 0, jest.Length); System.Array.Clear(jestC, 0, jestC.Length);
         for (int i = 0; i < kratki.Length; i++) { var q = rodzaje_[i]; foreach (var c in kratki[i]) { float bl = Mathf.Sqrt(c.b.SqrDistance(o)), da = bl + c.b.size.magnitude, s0 = .62f * mn, s1 = 1.95f * mn; bool cz = q.koniec > q.odl.z; if (bl > (cz ? q.koniec : q.odl.z) * s1) continue; if (q.cien && bl < cien) { if (bl < CienDokladny + 25f) jestC[i * 4 + 1] = true; if (da > CienDokladny) jestC[i * 4 + 2] = true; if (cz && da > q.odl.z * s0) jestC[i * 4 + 3] = true; } if (!GeometryUtility.TestPlanesAABB(pl, c.b)) continue; if (bl < q.odl.x * s1) jest[i * 4] = true; if (bl < q.odl.y * s1 && da > q.odl.x * s0) jest[i * 4 + 1] = true; if (bl < q.odl.z * s1 && da > q.odl.y * s0) jest[i * 4 + 2] = true; if (cz && da > q.odl.z * s0) jest[i * 4 + 3] = true; } }
         Policz(false, bWid, bLicz, bKl, bArg, rys.Count, o, mn, cien); Policz(true, bWidC, bLiczC, bKlC, bArgC, rysC.Count, o, mn, cien);
         var caly = new Bounds(o, Vector3.one * 6000f); int a1 = 0, a2 = 0; foreach (var r in rys) if (Obraz && jest[r.rodzaj * 4 + r.poziom]) { Rysuj(r, bArg, caly, ShadowCastingMode.Off); a1++; } var bC = new Bounds(o, Vector3.one * (cien * 2f)); foreach (var r in rysC) if (Cienie && jestC[r.rodzaj * 4 + r.poziom]) { Rysuj(r, bArgC, bC, ShadowCastingMode.ShadowsOnly); a2++; } Rysowan = new Vector2Int(a1, a2);
     }
+    // zasłanianie: piramidę głębi robi BraxWarstwaWody po narysowaniu klatki, tu idzie do wyboru roślin w następnej
+    public const int GlebiaIle = 43680; public static bool Zaslanianie = true; public GraphicsBuffer Glebia { get; private set; } public ComputeShader Licznik => cs; Matrix4x4 stWidok; Vector4 stRzut; Vector3 stOko; int stKlatka = -9; bool zasl; Light slonce;
+    public void PoKlatce(Camera k, Matrix4x4 widok, Matrix4x4 rzut) { stWidok = widok; stRzut = new Vector4(rzut.m00, rzut.m11, 0f, 0f); stOko = k.transform.position; stKlatka = Time.frameCount; }
+    /// <summary>dla pilota: siatka głębi do obrazka</summary>
+    public float[] CzytajGlebie() { if (Glebia == null) return null; var t = new float[GlebiaIle]; Glebia.GetData(t); return t; }
     void Policz(bool cien, GraphicsBuffer wid, GraphicsBuffer lic, GraphicsBuffer kl, GraphicsBuffer ar, int ile, Vector3 o, float mn, float bl)
     {
         int n = sztuki_.Length / 2, m = rodzaje_.Length; cs.SetInt("_Ile", n); cs.SetInt("_IleRoz", m); cs.SetInt("_IleKluczy", ile); cs.SetInt("_Cien", cien ? 1 : 0); cs.SetFloat("_Mnoz", mn); cs.SetFloat("_Blisko", bl); cs.SetFloat("_CienDokladny", CienDokladny); cs.SetFloat("_CienKrotnosc", CienKrotnosc); cs.SetVector("_Oko", o); cs.SetVectorArray("_Plaszcz", plv);
+        if (Glebia == null) Glebia = new GraphicsBuffer(GraphicsBuffer.Target.Structured, GlebiaIle, 4); if (!cien) zasl = Zaslanianie && Time.frameCount - stKlatka <= 1 && (o - stOko).sqrMagnitude < 6f; cs.SetInt("_Zasl", !cien && zasl ? 1 : 0); cs.SetBuffer(kLicz, "_Glebia", Glebia); cs.SetMatrix("_StWidok", stWidok); cs.SetVector("_StRzut", stRzut);
+        if (cien) { if (!slonce || !slonce.isActiveAndEnabled) { slonce = RenderSettings.sun; if (!slonce) foreach (var l in FindObjectsByType<Light>(FindObjectsSortMode.None)) if (l.type == LightType.Directional && (!slonce || l.intensity > slonce.intensity)) slonce = l; } var sd = slonce ? slonce.transform.forward : Vector3.down; cs.SetVector("_Slonce", new Vector4(sd.x, sd.y, sd.z, 2.6f / Mathf.Max(.12f, -sd.y))); }
         cs.SetBuffer(kZer, "_Licznik", lic); cs.Dispatch(kZer, (m * 4 + 63) / 64, 1, 1); cs.SetBuffer(kLicz, "_Sztuki", bSzt); cs.SetBuffer(kLicz, "_Rodzaje", bRodz); cs.SetBuffer(kLicz, "_Widac", wid); cs.SetBuffer(kLicz, "_Licznik", lic); cs.Dispatch(kLicz, (n + 63) / 64, 1, 1); cs.SetBuffer(kRoz, "_Licznik", lic); cs.SetBuffer(kRoz, "_Klucze", kl); var cel = droga == 3 ? cien ? bPosC : bPos : ar; cs.SetBuffer(kRoz, droga == 0 ? "_ArgsT" : droga == 2 ? "_Args" : "_ArgsS", cel); cs.Dispatch(kRoz, (ile + 63) / 64, 1, 1); if (droga == 3) Graphics.CopyBuffer(cel, ar);
     }
     void Rysuj(Rys r, GraphicsBuffer ar, Bounds b, ShadowCastingMode c)
@@ -106,7 +115,7 @@ public sealed class BraxRoslinyMM : MonoBehaviour
     }
     void OnDisable()
     {
-        if (Jest == this) Jest = null; foreach (var b in new[] { bSzt, bRodz, bWid, bWidC, bLicz, bLiczC, bKl, bKlC, bArg, bArgC, bPos, bPosC }) b?.Release(); bSzt = null; foreach (var m in kopie.Values) if (m) Destroy(m); kopie.Clear(); rys.Clear(); rysC.Clear(); if (teren) { teren.treeDistance = staryZasieg; teren.detailObjectDistance = staraTrawa; }
+        if (Jest == this) Jest = null; foreach (var b in new[] { bSzt, bRodz, bWid, bWidC, bLicz, bLiczC, bKl, bKlC, bArg, bArgC, bPos, bPosC, Glebia }) b?.Release(); bSzt = null; Glebia = null; stKlatka = -9; foreach (var m in kopie.Values) if (m) Destroy(m); kopie.Clear(); rys.Clear(); rysC.Clear(); if (teren) { teren.treeDistance = staryZasieg; teren.detailObjectDistance = staraTrawa; }
     }
 }
 #endif

@@ -132,8 +132,9 @@ public static class BraxWindowsPraca
             if (v == null || !v.valid) continue; n++; razem += v.frameTimeMs; var stos = new Stack<int>(); stos.Push(v.GetRootItemID()); var dz = new List<int>();
             while (stos.Count > 0) { int id = stos.Pop(); string na = v.GetItemName(id); w.TryGetValue(na, out float x); w[na] = x + v.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime); c.TryGetValue(na, out x); c[na] = x + v.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnTotalTime); if (v.HasItemChildren(id)) { v.GetItemChildren(id, dz); foreach (var d in dz) stos.Push(d); } }
         }
+        var rw = new Dictionary<string, float>(); float rr = 0f; int rn = 0; for (int f = p; f <= k; f++) for (int th = 1; th < 40; th++) using (var v = UnityEditorInternal.ProfilerDriver.GetHierarchyFrameDataView(f, th, UnityEditor.Profiling.HierarchyFrameDataView.ViewModes.MergeSamplesWithTheSameName, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime, false)) { if (v == null || !v.valid) break; if (v.threadName != "Render Thread") continue; rn++; var stos = new Stack<int>(); stos.Push(v.GetRootItemID()); var dz = new List<int>(); while (stos.Count > 0) { int id = stos.Pop(); string na = v.GetItemName(id); float t = v.GetItemColumnDataAsFloat(id, UnityEditor.Profiling.HierarchyFrameDataView.columnSelfTime); rw.TryGetValue(na, out float x); rw[na] = x + t; if (!na.Contains("Idle") && !na.Contains("Wait") && !na.Contains("Semaphore")) rr += t; if (v.HasItemChildren(id)) { v.GetItemChildren(id, dz); foreach (var d in dz) stos.Push(d); } } break; }
         if (n == 0) return "brak klatek"; var b = new System.Text.StringBuilder("klatek " + n + ", średnio " + (razem / n).ToString("F1") + " ms\n--- własny czas\n"); foreach (var x in w.OrderByDescending(x => x.Value).Take(45)) b.AppendLine((x.Value / n).ToString("F2") + " ms | " + x.Key); b.AppendLine("--- razem z podrzędnymi"); foreach (var x in c.OrderByDescending(x => x.Value).Take(60)) b.AppendLine((x.Value / n).ToString("F2") + " ms | " + x.Key);
-        File.WriteAllText(Path.Combine(Kat, "profil.txt"), b.ToString()); return "średnio " + (razem / n).ToString("F1") + " ms";
+        if (rn > 0) { b.AppendLine("--- wątek rysowania, praca " + (rr / rn).ToString("F1") + " ms"); foreach (var x in rw.OrderByDescending(x => x.Value).Take(30)) b.AppendLine((x.Value / rn).ToString("F2") + " ms | " + x.Key); } File.WriteAllText(Path.Combine(Kat, "profil.txt"), b.ToString()); return "średnio " + (razem / n).ToString("F1") + " ms, wątek rysowania " + (rn > 0 ? (rr / rn).ToString("F1") : "?") + " ms";
     }
     // spis budynków i miejsc z położeniem, żeby pilot wiedział, dokąd iść
     static void Miejsca()
@@ -187,7 +188,7 @@ public static class BraxWindowsPraca
             case "bramka": return BraxBramka.Wytnij();
             case "statki": return BraxStatki.Krok(c.Length > 1 ? c[1] : "stan", c.Length > 2 ? c[2] : "statek");
             case "r1": return BraxMiastoR1.Krok(c.Length > 1 ? c[1] : "spis");
-            case "zwyspa": return BraxWyspaZw.Krok(c.Length > 1 ? c[1] : "spis");
+            case "zwyspa": return BraxWyspaZw.Krok(c.Length > 1 ? string.Join(" ", c.Skip(1)) : "spis");
             case "sprawdz": return c.Length > 1 && c[1] == "sedzia" ? BraxProba.Sedzia() : c.Length > 1 && c[1] == "napraw" ? BraxProba.Napraw() : BraxProba.Brax();
             case "trybuny": return BraxTrybuny.Zapiecz(c.Length > 1 ? (int)L(c[1]) : 12);
             case "nowezwierze": return NoweZwierze(c[1]);

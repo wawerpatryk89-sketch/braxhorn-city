@@ -20,6 +20,8 @@ public sealed class BraxWyspaPodWoda : MonoBehaviour
         if (k && BraxWyspaGra.NaWyspie)
         {
             var p = k.transform.position; float tafla;
+            // gracz stoi na brzegu i patrzy w górę: kamera za jego plecami nie wpada pod wodę (28.12.2026, przy obu wodospadach)
+            var gr = BraxChampionsGry.Gracz; if (gr && !BraxStatekMost.WKadlubie(p) && BraxWyspaGra.Woda(p, out float ta0) && p.y < ta0 + .22f && p.y > ta0 - 6f) { var gp = gr.transform.position; bool nad = !BraxWyspaGra.Woda(gp, out float tg) || gp.y + 1.35f > tg; if (nad) { p.y = ta0 + .22f; k.transform.position = p; } }
             if (!BraxStatekMost.WKadlubie(p) && BraxWyspaGra.Woda(p, out tafla) && p.y < tafla - .06f) { var t = Terrain.activeTerrain; if (!t || t.SampleHeight(p) + t.transform.position.y < tafla) { pod = true; gl = tafla - p.y; } }
         }
         if (pod != byl || (pod && k != kam)) Przelacz(pod, k);

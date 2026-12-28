@@ -43,16 +43,16 @@ Shader "Braxhorn/WyspaRoslina"
             ZWrite On ZTest LEqual ColorMask 0
             HLSLPROGRAM
             #pragma target 4.5
-            #pragma vertex MMVert
-            #pragma fragment MMFrag
+            #pragma vertex RVert
+            #pragma fragment RFrag
             #pragma multi_compile_local _ BRAX_POSREDNIO
             #pragma multi_compile_instancing
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #pragma multi_compile_vertex _ _CASTING_PUNCTUAL_LIGHT_SHADOW
             #define MM_CIEN
+            #define MM_CHUDE
             #include "Assets/Windows/URP/Powierzchnie/P_Wyspa_Roslina.hlsl"
-            #include "Assets/Windows/URP/MMPrzebiegi.hlsl"
             ENDHLSL
         }
         Pass
@@ -61,15 +61,15 @@ Shader "Braxhorn/WyspaRoslina"
             ZWrite On ColorMask R
             HLSLPROGRAM
             #pragma target 4.5
-            #pragma vertex MMVert
-            #pragma fragment MMFrag
+            #pragma vertex RVert
+            #pragma fragment RFrag
             #pragma multi_compile_local _ BRAX_POSREDNIO
             #pragma multi_compile_instancing
             #pragma multi_compile _ LOD_FADE_CROSSFADE
             #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
             #define MM_GLEBIA
+            #define MM_CHUDE
             #include "Assets/Windows/URP/Powierzchnie/P_Wyspa_Roslina.hlsl"
-            #include "Assets/Windows/URP/MMPrzebiegi.hlsl"
             ENDHLSL
         }
         Pass
@@ -78,8 +78,8 @@ Shader "Braxhorn/WyspaRoslina"
             ZWrite On
             HLSLPROGRAM
             #pragma target 4.5
-            #pragma vertex MMVert
-            #pragma fragment MMFrag
+            #pragma vertex RVert
+            #pragma fragment RFrag
             #pragma multi_compile_local _ BRAX_POSREDNIO
             #pragma multi_compile_instancing
             #pragma multi_compile _ LOD_FADE_CROSSFADE
@@ -88,8 +88,8 @@ Shader "Braxhorn/WyspaRoslina"
             #pragma multi_compile _ _WRITE_SMOOTHNESS
             #pragma multi_compile_fragment _ _GBUFFER_NORMALS_OCT
             #define MM_NORMALNE
+            #define MM_CHUDE
             #include "Assets/Windows/URP/Powierzchnie/P_Wyspa_Roslina.hlsl"
-            #include "Assets/Windows/URP/MMPrzebiegi.hlsl"
             ENDHLSL
         }
     }

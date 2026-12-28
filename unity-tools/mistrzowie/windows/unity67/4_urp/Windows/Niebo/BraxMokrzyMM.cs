@@ -148,7 +148,7 @@ public sealed class BraxMokrzyMM : MonoBehaviour
             int b = v.Count; for (int c = 0; c < 4; c++) { v.Add(q.p); n.Add(q.rodzaj == 0 || q.rodzaj == 3 || q.rodzaj == 4 ? q.v : Vector3.zero); u.Add(new Vector4((c & 1) * 2 - 1, (c >> 1) * 2 - 1, q.wiel, q.rodzaj + Mathf.Clamp(w, 0f, .999f))); } tr.Add(b); tr.Add(b + 1); tr.Add(b + 2); tr.Add(b + 2); tr.Add(b + 1); tr.Add(b + 3);
         }
         if (zywe == 0) { ileKr = nastKr = 0; return; } if (!mat) return; siatka.Clear(false); siatka.indexFormat = IndexFormat.UInt32; siatka.SetVertices(v); siatka.SetNormals(n); siatka.SetUVs(0, u); siatka.SetTriangles(tr, 0, false); siatka.bounds = new Bounds(Vector3.zero, Vector3.one * 40000f);
-        Graphics.DrawMesh(siatka, Matrix4x4.identity, mat, 0, null, 0, null, ShadowCastingMode.Off, false);
+        if (!BraxWyspaPodWoda.Pod) Graphics.DrawMesh(siatka, Matrix4x4.identity, mat, 0, null, 0, null, ShadowCastingMode.Off, false);      // pod wodą krople nie lecą
     }
 }
 #endif

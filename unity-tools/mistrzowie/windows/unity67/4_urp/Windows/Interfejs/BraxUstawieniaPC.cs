@@ -36,7 +36,8 @@ public static class BraxUstawieniaPC
 
     static void Tempo()
     {
-        QualitySettings.vSyncCount = klatki == 0 ? 1 : 0; Application.targetFrameRate = klatki == 0 ? -1 : klatki;
+        // 28.12.2026: czekanie na odświeżenie ekranu robiło z 24 klatek 15 (obraz czekał na co czwarte odświeżenie), więc zamiast tego limit równy odświeżaniu ekranu
+        int hz = Mathf.Clamp(Mathf.RoundToInt((float)Screen.currentResolution.refreshRateRatio.value), 60, 144); QualitySettings.vSyncCount = 0; Application.targetFrameRate = klatki == 0 ? hz : klatki;
     }
 
     /// <summary>wołane na końcu BraxGrafika.Zastosuj: tryb właśnie ustawił wartości wyjściowe</summary>

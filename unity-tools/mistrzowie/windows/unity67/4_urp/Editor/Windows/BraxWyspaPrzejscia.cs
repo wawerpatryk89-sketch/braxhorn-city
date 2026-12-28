@@ -1,0 +1,111 @@
+// PRZEJŚCIA NA WYSPIE (właściciel 28.12.2026, 15:36–15:37: „te poręcze miały problem”, „jakby z lin, sztuczny”, „poprawiaj od razu”).
+// 1. Ziemia i skały nie wchodzą na ścieżki ani w schody (pomiar: 17 schodów miało w sobie teren, przy schronieniu nad morzem i przy szybie drogę zamykała skała).
+// 2. Poręcze z lin: skręcona lina konopna ze zwisem, owinięta na słupkach, zamiast białych rurek. 3. Brakujące stopnie na podest domku i ruin.
+// Dane: pilot/przejscia.bytes (punkty ścieżek i stopni z plików kolegi), pilot/rozmieszczenie_roslin.csv (bez krzaków na przejściach).
+using System;
+using System.Collections.Generic;
+using System.IO;
+using System.Linq;
+using UnityEditor;
+using UnityEngine;
+using UnityEngine.Rendering;
+using UnityEngine.SceneManagement;
+using Object = UnityEngine.Object;
+
+public static class BraxWyspaPrzejscia
+{
+    const string R = "Assets/WyspaZwierzat/", KA = R + "Przejscia/"; const float K = 1.2944444f, Bok = 1024f; const int N = 4097; static readonly Vector3 Poz = new Vector3(700f, -2.59f, -6500f);
+    static string Pilot(string n) => Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "pilot", n));
+    static Vector4[] pu; static Dictionary<Vector2Int, List<int>> kr;
+    static bool Wczytaj()
+    {
+        string f = Pilot("przejscia.bytes"); if (!File.Exists(f)) return false; using (var b = new BinaryReader(File.OpenRead(f))) { int n = b.ReadInt32(); pu = new Vector4[n * 2]; for (int i = 0; i < n; i++) { pu[i * 2] = new Vector4(b.ReadSingle(), b.ReadSingle(), b.ReadSingle(), b.ReadSingle()); pu[i * 2 + 1] = new Vector4(b.ReadSingle(), 0f, 0f, 0f); } }
+        kr = new Dictionary<Vector2Int, List<int>>(); for (int i = 0; i < pu.Length / 2; i++) { var k = new Vector2Int(Mathf.FloorToInt(pu[i * 2].x / 4f), Mathf.FloorToInt(pu[i * 2].z / 4f)); if (!kr.TryGetValue(k, out var l)) kr[k] = l = new List<int>(); l.Add(i); } return true;
+    }
+    static IEnumerable<int> Blisko(float x, float z) { int a = Mathf.FloorToInt(x / 4f), b = Mathf.FloorToInt(z / 4f); for (int i = -1; i <= 1; i++) for (int j = -1; j <= 1; j++) if (kr.TryGetValue(new Vector2Int(a + i, b + j), out var l)) foreach (int q in l) yield return q; }
+    public static string Teren(Scene s)
+    {
+        if (!Wczytaj()) return "nie ma pilot/przejscia.bytes"; string ra = R + "Teren/wysokosc_4097_16bit.raw", za = Pilot("wysokosc_przed_przejsciami.raw"); if (!File.Exists(za)) File.Copy(ra, za); var r = File.ReadAllBytes(za); float H(int i) => (r[i * 2] | (r[i * 2 + 1] << 8)) / 65535f * 250f - 50f; var lim = new Dictionary<int, float>();
+        for (int p = 0; p < pu.Length / 2; p++)
+        {
+            var c = pu[p * 2]; float tol = pu[p * 2 + 1].x < .5f ? .22f : -.05f, ro = c.w + 2.2f; int x0 = Mathf.CeilToInt((c.x - ro + Bok) * 2f), x1 = Mathf.FloorToInt((c.x + ro + Bok) * 2f), z0 = Mathf.CeilToInt((c.z - ro + Bok) * 2f), z1 = Mathf.FloorToInt((c.z + ro + Bok) * 2f);
+            for (int z = z0; z <= z1; z++) for (int x = x0; x <= x1; x++) { float d = new Vector2(x * .5f - Bok - c.x, z * .5f - Bok - c.z).magnitude; if (d > ro) continue; float l = c.y + tol + Mathf.Max(0f, d - c.w) * 2.6f; int k = z * N + x; if (!lim.TryGetValue(k, out float o) || l < o) lim[k] = l; }
+        }
+        int n = 0; float naj = 0f; foreach (var q in lim) { float h = H(q.Key); if (h <= q.Value + .02f || h - q.Value > 6f) continue; naj = Mathf.Max(naj, h - q.Value); int v = Mathf.Clamp(Mathf.RoundToInt((q.Value + 50f) / 250f * 65535f), 0, 65535); r[q.Key * 2] = (byte)v; r[q.Key * 2 + 1] = (byte)(v >> 8); n++; } File.WriteAllBytes(ra, r);
+        var te = s.GetRootGameObjects().Select(x => x.GetComponent<Terrain>()).FirstOrDefault(x => x); if (!te) return "nie ma terenu"; var da = te.terrainData; const int Pas = 256; for (int z0 = 0; z0 < N; z0 += Pas) { int ile = Mathf.Min(Pas, N - z0); var h = new float[ile, N]; for (int z = 0; z < ile; z++) for (int x = 0; x < N; x++) { int i = ((z0 + z) * N + x) * 2; h[z, x] = (r[i] | (r[i + 1] << 8)) / 65535f; } da.SetHeightsDelayLOD(0, z0, h); } da.SyncHeightmap(); EditorUtility.SetDirty(da);
+        string cs = Pilot("rozmieszczenie_roslin.csv"); if (File.Exists(cs)) File.Copy(cs, R + "Dane/rozmieszczenie_roslin.csv", true); return "teren obniżony w " + n + " punktach, najwięcej " + naj.ToString("F1") + " m";
+    }
+    static void Katalog() { if (!AssetDatabase.IsValidFolder(KA.TrimEnd('/'))) AssetDatabase.CreateFolder(R.TrimEnd('/'), "Przejscia"); }
+    static readonly Dictionary<Mesh, Mesh> wzor = new Dictionary<Mesh, Mesh>();
+    static Mesh Oryginal(Mesh m, Dictionary<string, Mesh> spis) { string p = AssetDatabase.GetAssetPath(m); return p.StartsWith(KA) && spis.TryGetValue(m.name, out var o) ? o : m; }
+    // skała, która wchodzi w przejście, cofa się: punkty w korytarzu schodzą pod ścieżkę, obok zostaje stroma ściana
+    public static string Skaly(Scene s)
+    {
+        if (!Wczytaj()) return "nie ma pilot/przejscia.bytes"; Katalog(); var spis = new Dictionary<string, Mesh>(); foreach (var f in new[] { "Modele/skaly/klify.glb", "Modele/skaly/skany_na_klifach.glb", "Modele/skaly/skaly_wodospadow.glb", "Kolizje/kolizje_klify.glb", "Kolizje/kolizje_skany_na_klifach.glb", "Kolizje/kolizje_skaly_wodospadow.glb" }) foreach (var m in AssetDatabase.LoadAllAssetsAtPath(R + f).OfType<Mesh>()) spis[f.Substring(f.LastIndexOf('/') + 1) + ":" + m.name] = m;
+        int zm = 0, zn = 0, nr = 0, pun = 0; var op = new List<string>(); var goto_ = new List<Transform>(); foreach (var go in s.GetRootGameObjects()) goto_.AddRange(go.GetComponentsInChildren<Transform>(true));
+        foreach (var t in goto_)
+        {
+            var mf = t.GetComponent<MeshFilter>(); var mc = t.GetComponent<MeshCollider>(); var m = mf ? mf.sharedMesh : mc ? mc.sharedMesh : null; if (!m) continue; string sc = AssetDatabase.GetAssetPath(m); bool moje = sc.StartsWith(KA); if (!moje && !(sc.Contains("klify") || sc.Contains("skany_na_klifach") || sc.Contains("skaly_wodospadow"))) continue; if (moje && !m.name.Contains(".glb:")) continue; if (moje) m = spis.TryGetValue(m.name, out var o) ? o : m; string na = moje ? m.name : sc.Substring(sc.LastIndexOf('/') + 1) + ":" + m.name;
+            var b = m.bounds; var l2w = t.localToWorldMatrix; Vector3 W(Vector3 v) => (l2w.MultiplyPoint3x4(v) - Poz) / K; var bw = new Bounds(W(b.center), Vector3.zero); for (int i = 0; i < 8; i++) bw.Encapsulate(W(b.center + Vector3.Scale(b.extents, new Vector3((i & 1) * 2 - 1, (i >> 1 & 1) * 2 - 1, (i >> 2 & 1) * 2 - 1)))); bool moze = false; for (float x = bw.min.x - 2f; x <= bw.max.x + 6f && !moze; x += 4f) for (float z = bw.min.z - 2f; z <= bw.max.z + 6f && !moze; z += 4f) moze = kr.ContainsKey(new Vector2Int(Mathf.FloorToInt(x / 4f), Mathf.FloorToInt(z / 4f))); if (!moze) continue;
+            var v0 = m.vertices; var w2l = t.worldToLocalMatrix; int ruszone = 0; var v1 = (Vector3[])v0.Clone(); for (int i = 0; i < v0.Length; i++) { var p = W(v0[i]); float naj = p.y; foreach (int q in Blisko(p.x, p.z)) { var c = pu[q * 2]; if (p.y < c.y - .1f || p.y > c.y + 2.9f) continue; float d = new Vector2(p.x - c.x, p.z - c.z).magnitude, w = c.w + .25f; if (d > w + 1.3f) continue; float l = c.y - .22f + Mathf.Max(0f, d - w) * 2.6f; if (l < naj) naj = l; } if (naj < p.y - .02f) { p.y = naj; v1[i] = w2l.MultiplyPoint3x4(Poz + p * K); ruszone++; } }
+            if (ruszone == 0) { if (moje) { if (mf) mf.sharedMesh = m; if (mc) mc.sharedMesh = m; } continue; } pun += ruszone; if (Mathf.Max(bw.size.x, bw.size.z) < 4.5f && ruszone > v0.Length * .12f && !sc.Contains("klify")) { t.gameObject.SetActive(false); zn++; continue; }
+            var nm = Object.Instantiate(m); nm.name = na; nm.vertices = v1; nm.RecalculateNormals(); nm.RecalculateBounds(); AssetDatabase.CreateAsset(nm, AssetDatabase.GenerateUniqueAssetPath(KA + "skala_" + nr++ + ".asset")); if (mf) mf.sharedMesh = nm; if (mc) mc.sharedMesh = nm; EditorUtility.SetDirty(t.gameObject); zm++; if (op.Count < 12) op.Add(m.name + " " + ruszone);
+        }
+        return "skał cofniętych " + zm + ", małych schowanych " + zn + ", punktów " + pun + ": " + string.Join(", ", op);
+    }
+
+    // ---------------- liny ----------------
+    static Material konopie; static Material Konopie()
+    {
+        if (konopie) return konopie; foreach (var n in new[] { "lina_kolor.png", "lina_relief.png" }) { string c = KA + n; if (File.Exists(Pilot(n))) { File.Copy(Pilot(n), c, true); AssetDatabase.ImportAsset(c); } if (AssetImporter.GetAtPath(c) is TextureImporter i) { i.textureType = n.Contains("relief") ? TextureImporterType.NormalMap : TextureImporterType.Default; i.sRGBTexture = !n.Contains("relief"); i.wrapMode = TextureWrapMode.Repeat; i.anisoLevel = 8; i.maxTextureSize = 1024; i.SaveAndReimport(); } }
+        string p = KA + "lina_konopna.mat"; var m = AssetDatabase.LoadAssetAtPath<Material>(p); if (!m) { m = new Material(Shader.Find("Braxhorn/ChampionsPBR")); AssetDatabase.CreateAsset(m, p); } m.SetTexture("_MainTex", AssetDatabase.LoadAssetAtPath<Texture2D>(KA + "lina_kolor.png")); m.SetColor("_Color", Color.white); m.SetTexture("_BumpMap", AssetDatabase.LoadAssetAtPath<Texture2D>(KA + "lina_relief.png")); m.SetFloat("_BumpScale", 1f); m.SetFloat("_NormalEncoding", 0f); m.SetFloat("_Roughness", .95f); m.SetFloat("_Metallic", 0f); m.SetFloat("_VertexTint", 0f); m.SetFloat("_UseARMForAO", 0f); m.SetColor("_EmissionColor", Color.black); m.enableInstancing = true; EditorUtility.SetDirty(m); return konopie = m;
+    }
+    sealed class Siatka { public List<Vector3> v = new List<Vector3>(), n = new List<Vector3>(); public List<Vector2> u = new List<Vector2>(); public List<int> t = new List<int>(); public Mesh M(string na) { var m = new Mesh { name = na, indexFormat = v.Count > 65000 ? IndexFormat.UInt32 : IndexFormat.UInt16 }; m.SetVertices(v); m.SetNormals(n); m.SetUVs(0, u); m.SetTriangles(t, 0); m.RecalculateBounds(); m.RecalculateTangents(); return m; } }
+    // trzy skręcone żyły: pierścień obraca się razem ze skrętem, więc krawędzie siatki biegną wzdłuż żył
+    static void Rura(Siatka s, List<Vector3> os, float ro, bool blisko)
+    {
+        const float Skok = .17f; int kol = blisko ? 12 : 5; float dl = 0f; var pun = new List<(Vector3 p, float s)>(); float krok = blisko ? Skok / 10f : .28f; for (int i = 0; i + 1 < os.Count; i++) { float d = Vector3.Distance(os[i], os[i + 1]); int n = Mathf.Max(1, Mathf.CeilToInt(d / krok)); for (int j = 0; j < n; j++) pun.Add((Vector3.Lerp(os[i], os[i + 1], j / (float)n), dl + d * j / n)); dl += d; } pun.Add((os[os.Count - 1], dl)); if (pun.Count < 2) return; int b = s.v.Count; var up = Vector3.up;
+        for (int i = 0; i < pun.Count; i++)
+        {
+            var k = (pun[Mathf.Min(i + 1, pun.Count - 1)].p - pun[Mathf.Max(i - 1, 0)].p).normalized; var bo = Vector3.Cross(up, k); if (bo.sqrMagnitude < 1e-4f) bo = Vector3.Cross(Vector3.right, k); bo.Normalize(); up = Vector3.Cross(k, bo); float ob = blisko ? pun[i].s / Skok * 2f * Mathf.PI : 0f; for (int j = 0; j <= kol; j++) { float f = j / (float)kol, a = f * 2f * Mathf.PI, z = blisko ? .74f + .28f * Mathf.Abs(Mathf.Cos(1.5f * a)) : .93f; var q = bo * Mathf.Cos(a + ob) + up * Mathf.Sin(a + ob); s.v.Add(pun[i].p + q * (ro * z)); float sk = blisko ? Mathf.Sin(3f * a) * .55f : 0f; var st = Vector3.Cross(k, q); s.n.Add((q + st * sk).normalized); s.u.Add(new Vector2(f, pun[i].s / Skok)); }
+            if (i == 0) continue; int w = kol + 1; for (int j = 0; j < kol; j++) { int A = b + (i - 1) * w + j, B = A + 1, C = A + w, D = C + 1; s.t.Add(A); s.t.Add(B); s.t.Add(C); s.t.Add(B); s.t.Add(D); s.t.Add(C); }
+        }
+    }
+    static List<List<int>> Czesci(Vector3[] v, int[] t)
+    {
+        var o = new Dictionary<int, int>(); var ten = new Dictionary<(int, int, int), int>(); var id = new Dictionary<int, int>(); int Id(int i) { if (id.TryGetValue(i, out int j)) return j; var k = (Mathf.RoundToInt(v[i].x * 2000f), Mathf.RoundToInt(v[i].y * 2000f), Mathf.RoundToInt(v[i].z * 2000f)); if (!ten.TryGetValue(k, out j)) { ten[k] = j = i; o[i] = i; } return id[i] = j; } int Z(int i) { while (o[i] != i) { o[i] = o[o[i]]; i = o[i]; } return i; }
+        for (int i = 0; i < t.Length; i += 3) { int a = Z(Id(t[i])), b = Z(Id(t[i + 1])); o[b] = a; int c = Z(Id(t[i + 2])); o[c] = Z(a); } var w = new Dictionary<int, List<int>>(); foreach (int i in ten.Values) { int k = Z(i); if (!w.TryGetValue(k, out var l)) w[k] = l = new List<int>(); l.Add(i); } return w.Values.ToList();
+    }
+    public static string Liny(Scene s)
+    {
+        Katalog(); var mat = Konopie(); foreach (var x in s.GetRootGameObjects().Where(x => x.name == "Wyspa | liny").ToList()) Object.DestroyImmediate(x); var kor = new GameObject("Wyspa | liny").transform; SceneManager.MoveGameObjectToScene(kor.gameObject, s); int nr = 0, ob = 0, lin = 0, owi = 0, tylko = 0; long tr = 0; var spis = new Dictionary<string, Mesh>(); foreach (var f in Directory.GetFiles(R + "Modele/budowle", "*.glb")) foreach (var m in AssetDatabase.LoadAllAssetsAtPath(f.Replace('\\', '/')).OfType<Mesh>()) spis[Path.GetFileName(f) + ":" + m.name] = m;
+        foreach (var mf in s.GetRootGameObjects().SelectMany(x => x.GetComponentsInChildren<MeshFilter>(true)).ToList())
+        {
+            var mr = mf.GetComponent<MeshRenderer>(); if (!mr || !mf.sharedMesh || !mr.sharedMaterials.Any(q => q && (q.name.StartsWith("bud_lina_") || q == mat))) continue; string sc = AssetDatabase.GetAssetPath(mf.sharedMesh); var m = mf.sharedMesh; if (sc.StartsWith(KA)) { if (!spis.TryGetValue(m.name, out m)) continue; } string na = sc.StartsWith(KA) ? mf.sharedMesh.name : Path.GetFileName(sc) + ":" + m.name; var ms = mr.sharedMaterials; int si = Array.FindIndex(ms, q => q && (q.name.StartsWith("bud_lina_") || q == mat)); if (si < 0 || si >= m.subMeshCount) continue; string ln = mf.name.ToLowerInvariant();
+            if (!(ln.Contains("schody") || ln.Contains("stopnie") || ln.Contains("widok") || ln.Contains("kladka"))) { ms[si] = mat; mr.sharedMaterials = ms; tylko++; continue; }
+            var v = m.vertices; if (!ln.EndsWith("_lod1") && !ln.EndsWith("_lod2"))
+            {
+                // słupki: wąskie i wysokie części drewna
+                var sl = new List<(Vector3 sr, float r, float dol, float gora)>(); for (int i = 0; i < m.subMeshCount; i++) if (i != si) foreach (var c in Czesci(v, m.GetTriangles(i))) { var b = new Bounds(v[c[0]], Vector3.zero); foreach (int q in c) b.Encapsulate(v[q]); var t = mf.transform; float sy = b.size.y; if (sy > .5f && Mathf.Max(b.size.x, b.size.z) < .36f && sy > 2.4f * Mathf.Max(b.size.x, b.size.z)) sl.Add((b.center, Mathf.Max(b.extents.x, b.extents.z), b.min.y, b.max.y)); }
+                var bl = new Siatka(); var da = new Siatka(); foreach (var c in Czesci(v, m.GetTriangles(si)))
+                {
+                    if (c.Count < 6) continue; int i0 = c[0]; foreach (int q in c) if ((v[q] - v[c[0]]).sqrMagnitude > (v[i0] - v[c[0]]).sqrMagnitude) i0 = q; int i1 = c[0]; foreach (int q in c) if ((v[q] - v[i0]).sqrMagnitude > (v[i1] - v[i0]).sqrMagnitude) i1 = q; Vector3 Sr(Vector3 k) { var w = Vector3.zero; int n = 0; foreach (int q in c) if ((v[q] - k).sqrMagnitude < .06f * .06f) { w += v[q]; n++; } return w / Mathf.Max(1, n); } Vector3 A = Sr(v[i0]), B = Sr(v[i1]); float L = Vector3.Distance(A, B); if (L < .45f || L > 16f) { continue; }
+                    const float ro = .025f; (Vector3 sr, float r, float dol, float gora)? Slup(Vector3 e) { float naj = .34f; (Vector3, float, float, float)? w = null; foreach (var q in sl) { float d = new Vector2(q.sr.x - e.x, q.sr.z - e.z).magnitude; if (d < naj && e.y > q.dol - .1f && e.y < q.gora + .25f) { naj = d; w = q; } } return w; }
+                    void Owin(ref Vector3 e, Siatka gdzie, bool dok) { var q = Slup(e); if (q == null) return; var w = q.Value; e = new Vector3(w.sr.x, Mathf.Min(e.y, w.gora - .11f), w.sr.z); float r = w.r * 1.12f + ro * .8f; var he = new List<Vector3>(); int kr2 = dok ? 44 : 14; for (int i = 0; i <= kr2; i++) { float f = i / (float)kr2, a = f * Mathf.PI * 2f * 2.35f; he.Add(e + new Vector3(Mathf.Cos(a) * r, (f - .5f) * .105f, Mathf.Sin(a) * r)); } Rura(gdzie, he, ro * .92f, dok); if (dok) owi++; }
+                    Vector3 a1 = A, b1 = B; Owin(ref a1, bl, true); Owin(ref b1, bl, true); var a2 = A; var b2 = B; Owin(ref a2, da, false); Owin(ref b2, da, false); float zw = Mathf.Clamp(.05f * L + .02f, .04f, .34f); var os = new List<Vector3>(); int n0 = Mathf.Max(6, Mathf.CeilToInt(L / .2f)); for (int i = 0; i <= n0; i++) { float f = i / (float)n0; os.Add(Vector3.Lerp(a1, b1, f) + Vector3.down * (zw * 4f * f * (1f - f))); } Rura(bl, os, ro, true); Rura(da, os, ro, false); lin++;
+                }
+                if (bl.v.Count > 0) { var o = new GameObject("liny " + mf.name).transform; o.SetParent(kor, false); o.SetPositionAndRotation(mf.transform.position, mf.transform.rotation); o.localScale = mf.transform.lossyScale; Renderer D(Siatka x, string n) { var g = new GameObject(n); g.transform.SetParent(o, false); var me = x.M("liny_" + nr + "_" + n); AssetDatabase.CreateAsset(me, AssetDatabase.GenerateUniqueAssetPath(KA + "liny_" + nr++ + ".asset")); g.AddComponent<MeshFilter>().sharedMesh = me; var r = g.AddComponent<MeshRenderer>(); r.sharedMaterial = mat; tr += x.t.Count / 3; return r; } var r0 = D(bl, "blisko"); var r1 = D(da, "daleko"); var lg = o.gameObject.AddComponent<LODGroup>(); lg.SetLODs(new[] { new LOD(.5f, new[] { r0 }), new LOD(.01f, new[] { r1 }) }); lg.RecalculateBounds(); float wi = lg.size * K; float Pr(float d) => Mathf.Clamp(wi / ((wi * .35f + d) * 1.1547f), .003f, .97f); float p0 = Pr(16f * K); lg.SetLODs(new[] { new LOD(p0, new[] { r0 }), new LOD(Mathf.Min(p0 - .01f, Pr(150f)), new[] { r1 }) }); ob++; }
+            }
+            var nm = Object.Instantiate(m); nm.name = na; nm.SetTriangles(new int[0], si); AssetDatabase.CreateAsset(nm, AssetDatabase.GenerateUniqueAssetPath(KA + "bez_lin_" + nr++ + ".asset")); mf.sharedMesh = nm; EditorUtility.SetDirty(mf);
+        }
+        return "lin " + lin + ", owinięć na słupkach " + owi + ", obiektów " + ob + ", tylko nowa barwa " + tylko + ", trójkątów " + tr / 1000 + " tys. | " + Stopnie(s);
+    }
+    // dwa stopnie na podest domku strażnika i kamień przed ruinami: bez nich trzeba było podskoczyć
+    static string Stopnie(Scene s)
+    {
+        foreach (var x in s.GetRootGameObjects().Where(x => x.name == "Wyspa | dodatkowe stopnie").ToList()) Object.DestroyImmediate(x); var kor = new GameObject("Wyspa | dodatkowe stopnie").transform; SceneManager.MoveGameObjectToScene(kor.gameObject, s); kor.position = Poz; kor.localScale = Vector3.one * K; Material M(string f, params string[] n) => n.Select(q => BraxWyspaWyglad.Budowlany(R + "Modele/budowle/" + f, q)).FirstOrDefault(q => q); var de = M("3_sawanna_i_las.glb", "deska", "drewno", "bal"); var ka = M("4_dzungla_i_gory.glb", "kamien_stary", "kamien");
+        void Klocek(string n, Vector3 p, Vector3 roz, float yaw, Material m) { var g = GameObject.CreatePrimitive(PrimitiveType.Cube); g.name = n; g.transform.SetParent(kor, false); g.transform.localPosition = p; g.transform.localRotation = Quaternion.Euler(0f, yaw, 0f); g.transform.localScale = roz; g.GetComponent<MeshRenderer>().sharedMaterial = m; g.isStatic = true; }
+        // krawędź podestu biegnie (-0,5; 0,866), na zewnątrz (-0,866; -0,5)
+        var na = new Vector3(-.866f, 0f, -.5f); float y = Mathf.Atan2(-.5f, .866f) * Mathf.Rad2Deg; var sr = new Vector3(-197.67f, 0f, -144.31f); Klocek("stopień górny", sr + na * .17f + Vector3.up * 15.96f, new Vector3(.36f, .26f, 1.9f), y, de); Klocek("stopień dolny", sr + na * .50f + Vector3.up * 15.80f, new Vector3(.36f, .24f, 2f), y, de); Klocek("kamień przed ruinami", new Vector3(122.15f, 30.16f, 322.44f), new Vector3(2.1f, .30f, .56f), 3f, ka); return "stopnie: 3";
+    }
+}
