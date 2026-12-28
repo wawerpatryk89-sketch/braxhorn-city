@@ -9,6 +9,10 @@ Druga paczka to lekkie przeróbki głosów mieszkańców z pierwszej: trochę ni
 WAV, mono, 48 kHz, 16 bitów, szczyt -3 dB. Nazwy według GLOSY_LISTA.md: <głos>_<numer>.wav
 Pliki leżą w GlosyElevenLabs/Resources/ZycieMM/Glosy, czyli tam, skąd czyta je BraxGlosy.cs. Spis wszystkich paczek: spis.csv obok tego pliku.
 
+CHARAKTERY I TEKSTY: charaktery.json (28.12.2026)
+Liga jest gotowa: Brax, 9 zawodników, sędzia i komentator. Każdy ma kartę, plan na 3 dni, reakcje na deszcz i policję, głos i od 86 do 113 kwestii po polsku i angielsku, do tego 62 rozmowy. Razem 1524 zdania.
+To same teksty: nic z tego nie jest nagrane i czeka na zgodę właściciela. Zasady wyboru kwestii i uwagi dla konta 2 są na początku pliku. Znajomi i reszta miasta dojdą później do tego samego pliku.
+
 WAŻNE: to nagrania z darmowego planu, tylko do prób w grze, nie do sprzedaży. Szczegóły w LICENCJA.txt.
 
 Kto jest w paczce
