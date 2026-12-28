@@ -114,6 +114,26 @@
   "tempo": 0.88,
   "gra": "Out of breath right after losing, heavy and slow, disappointed but dignified."
  },
+ "zdyszany_spokoj": {
+  "nazwa": "zdyszany, z szacunkiem",
+  "tempo": 0.95,
+  "gra": "Out of breath right after a fight, standing close to the opponent, quiet, calm and respectful."
+ },
+ "zdyszany_glosno": {
+  "nazwa": "zdyszany, głośno",
+  "tempo": 1.08,
+  "gra": "Out of breath right after losing, loud and frustrated but without hatred, quick bursts between breaths."
+ },
+ "zapowiedz": {
+  "nazwa": "zapowiedź przez mikrofon",
+  "tempo": 0.94,
+  "gra": "Ring announcer on the arena microphone. Big, proud, ceremonial, rising toward the name and holding the name long."
+ },
+ "kom_szacunek": {
+  "nazwa": "komentator, z szacunkiem",
+  "tempo": 0.94,
+  "gra": "Live sports commentator after a defeat, quieter, warm and respectful, no mockery."
+ },
  "sluzbowo": {
   "nazwa": "w pracy",
   "tempo": 1.03,

@@ -47,7 +47,8 @@ def role_table(root):
     for tag,(role,voice,desc) in parse_csv(root, "glosy", ["postać","voice_id","opis głosu"]):
         k = key(role.strip())
         check(k not in table, tag+" — powtórzona postać")
-        check(voice not in used, tag+" — ten głos ma już inna postać")
+        # przechodnie mogą dzielić głos, jeśli opis zaczyna się od słowa „wspólny”
+        check(voice not in used or key(desc).startswith("wspólny"), tag+" — ten głos ma już inna postać")
         check(re.fullmatch(r"voice_[A-Za-z0-9_-]{4,140}",voice),tag+" — błędny voice_id")
         table[k] = (role.strip(), voice, desc)
         used.add(voice)

@@ -1,31 +1,82 @@
 # ZADANIE DLA GPT (Codex z Sound)
 
-Tu są bieżące zlecenia nagrań. Właściciel mówi tylko: „zrób zadanie z ZADANIE.md”. Teksty, emocje i tempo przygotował Claude. Plików nikt nie przenosi ręcznie, wszystko idzie przez tę gałąź.
+Tu są wszystkie zlecenia nagrań. Właściciel mówi tylko: „zrób zadanie z ZADANIE.md”. Teksty, emocje i tempo przygotował Claude. Plików nikt nie przenosi ręcznie, wszystko idzie przez tę gałąź.
 
-## Teraz: `proba` (19 kwestii, około 15 krótkich nagrań)
+**W katalogu `zadania` leżą już wszystkie teksty: 129 osób, 5589 kwestii, 1907 nagrań Sound, około 5.9 h dźwięku.**
 
-Cel: sprawdzić, czy postać brzmi jak ta sama osoba w różnych emocjach i czy złość naprawdę przyspiesza. **Całej Ligi jeszcze nie nagrywać.**
+## Stan
 
-1. Pobierz najnowszą gałąź `glosy-sound-pl`. Do katalogu `studio` skopiuj z prywatnego projektu `glosy.csv` i `interpretacja.json` (oba są w .gitignore). Jeśli nowe postacie nie mają jeszcze głosu, dobierz im głos z katalogu Sound. Głosy Braxa i Nyxy zostają te z pierwszej próbki.
-2. `cd studio`, potem `python3 studio.py przyjmij ../zadania/proba.zip --zastap` i `python3 studio.py sprawdz`. Ma być 19 kwestii, wszystkie z emocją i tempem.
-3. Nagraj przez Sound wszystkie partie z `python3 partie.py plan`, według `.agents/skills/braxhorn-sound/SKILL.md`. Żaden inny lektor, także nie Piper z katalogu `lokalne`.
-4. Odsłuchaj każdą kwestię. Słowa bez zmian. Złość ma być szybsza i ostrzejsza od zwykłej mowy, strach szybszy i cichszy, noc wolniejsza.
-5. `python3 studio.py zwroc`, potem `python3 wyslij.py proba`. Powstanie zamknięta paczka w katalogu `zwrot`, którą otworzy tylko Claude.
-6. Wypchnij na tę gałąź **wyłącznie** katalog `zwrot`. Otwartych WAV, `glosy.csv`, `interpretacja.json` ani numerów głosów nie wgrywać.
-7. Napisz właścicielowi jedno zdanie: „Próba nagrana, Claude może sprawdzić”.
+- [ ] `proba`: **do nagrania teraz**
+- [ ] całość (tabela niżej): **NIE nagrywać, dopóki Claude nie wpisze tu „ZGODA WŁAŚCICIELA” z datą**
+
+## Teraz: `proba` (25 kwestii, 20 krótkich nagrań)
+
+Cel: sprawdzić, czy postać brzmi jak ta sama osoba w różnych emocjach, czy złość naprawdę przyspiesza i jak wypada koniec walki (sędzia, komentator, zwycięzca, pokonany).
+
+1. Pobierz najnowszą gałąź `glosy-sound-pl`. Do katalogu `studio` skopiuj z prywatnego projektu `glosy.csv` i `interpretacja.json` (oba są w .gitignore). `postacie.csv` ma teraz komplet, 129 osób.
+2. Do próby potrzeba dziewięciu głosów: Brax, Nyxa, Krov, Pitbull, Bulldog, Komentator, Sędzia, Patryk, Kiler. Brax i Nyxa zostają z pierwszej próbki. Resztę dobierz z katalogu Sound według `zadania/glosy_opis.csv` (płeć, wiek, barwa, sposób mówienia). Głosy mają się wyraźnie różnić i brzmieć normalnie, nie śmiesznie.
+3. `cd studio`, potem `python3 studio.py przyjmij ../zadania/proba.zip --zastap` i `python3 studio.py sprawdz`. Ma być 25 kwestii, wszystkie z emocją i tempem.
+4. Nagraj przez Sound wszystkie partie z `python3 partie.py plan`, według `.agents/skills/braxhorn-sound/SKILL.md`. Żaden inny lektor, także nie Piper z katalogu `lokalne`.
+5. Odsłuchaj każdą kwestię. Słowa bez zmian. Złość ma być szybsza i ostrzejsza od zwykłej mowy, strach szybszy i cichszy, noc wolniejsza, sędzia przez mikrofon dostojny, po walce słychać zmęczenie.
+6. `python3 studio.py zwroc`, potem `python3 wyslij.py proba`. Powstanie zamknięta paczka w katalogu `zwrot`, którą otworzy tylko Claude.
+7. Wypchnij na tę gałąź **wyłącznie** katalog `zwrot`. Otwartych WAV, `glosy.csv`, `interpretacja.json` ani numerów głosów nie wgrywać.
+8. Napisz właścicielowi jedno zdanie: „Próba nagrana, Claude może sprawdzić”.
+
+Kto zaczął ze starszą wersją `proba.zip` (19 kwestii), może ją dokończyć i oddać. Też się przyda.
 
 Jeżeli czegoś nie da się zrobić, dopisz powód na dole tego pliku w dziale „Uwagi” i wypchnij. Nie pytaj właściciela o sprawy techniczne.
+
+## Potem: całość, po zgodzie
+
+Każdy wiersz to osobna paczka `zadania/<nazwa>.zip`. Kolejność z góry na dół. Dla każdej: `przyjmij ../zadania/<nazwa>.zip --zastap`, nagraj, `zwroc`, `wyslij.py <nazwa>`, wypchnij `zwrot`, następna. Każda paczka zamknięta to zapisany postęp, więc można przerwać i wrócić.
+
+| Paczka | Kto | Osób | Kwestii | Nagrań | Dźwięk |
+| --- | --- | --- | --- | --- | --- |
+| `01-brax` | Brax | 1 | 202 | 31 | 10 min |
+| `02-nyxa` | Nyxa | 1 | 191 | 38 | 12 min |
+| `03-krov` | Krov | 1 | 182 | 28 | 8 min |
+| `04-vexa` | Vexa | 1 | 192 | 38 | 11 min |
+| `05-danny` | Danny | 1 | 168 | 30 | 10 min |
+| `06-nina` | Nina | 1 | 168 | 27 | 8 min |
+| `07-bokser` | Bokser | 1 | 186 | 38 | 11 min |
+| `08-pitbull` | Pitbull | 1 | 182 | 36 | 10 min |
+| `09-goryl` | Goryl | 1 | 183 | 33 | 10 min |
+| `10-bulldog` | Bulldog | 1 | 177 | 32 | 11 min |
+| `11-sedzia` | Sędzia | 1 | 369 | 61 | 24 min |
+| `12-komentator` | Komentator | 1 | 258 | 50 | 17 min |
+| `13-patryk` | Patryk | 1 | 102 | 26 | 7 min |
+| `14-michal` | Michał | 1 | 98 | 21 | 6 min |
+| `15-monika` | Monika | 1 | 93 | 26 | 6 min |
+| `16-aneta` | Aneta | 1 | 102 | 25 | 6 min |
+| `17-kamil` | Kamil | 1 | 93 | 22 | 6 min |
+| `18-gitara` | Gitara | 1 | 84 | 22 | 5 min |
+| `19-mateusz` | Mateusz | 1 | 90 | 25 | 6 min |
+| `20-kiler` | Kiler | 1 | 113 | 23 | 6 min |
+| `21-artur` | Artur | 1 | 105 | 23 | 6 min |
+| `22-zadymiarze` | Zadymiarze | 8 | 180 | 100 | 11 min |
+| `23-ranczo` | Ranczo | 3 | 77 | 40 | 5 min |
+| `24-policja-i-ochrona` | Policja i ochrona | 6 | 127 | 68 | 9 min |
+| `25-szpital` | Szpital | 6 | 125 | 72 | 9 min |
+| `26-puls-i-kasyno` | PULS i kasyno | 4 | 86 | 42 | 6 min |
+| `27-hotel` | Hotel | 4 | 85 | 48 | 6 min |
+| `28-jedzenie` | Jedzenie | 7 | 146 | 82 | 10 min |
+| `29-sklepy-i-biura` | Sklepy i biura | 14 | 304 | 170 | 22 min |
+| `30-trenerzy` | Trenerzy | 5 | 101 | 60 | 7 min |
+| `31-port-i-plaza` | Port i plaża | 9 | 190 | 107 | 13 min |
+| `32-kierowcy` | Kierowcy | 4 | 80 | 43 | 6 min |
+| `33-osiedle-i-park` | Osiedle i park | 7 | 163 | 86 | 12 min |
+| `34-nocne-zycie` | Nocne życie | 11 | 223 | 121 | 16 min |
+| `35-turysci` | Turyści | 20 | 364 | 213 | 26 min |
+
+Od paczki 22 przechodnie mogą dzielić głos. Wtedy opis w `glosy.csv` zaczyna się od słowa „wspólny”. Dwie osoby z tym samym głosem nie mogą rozmawiać ze sobą ani stać w tym samym miejscu. Liga i Znajomi (1–21) mają głosy tylko dla siebie.
 
 ## Co nowego w studiu (Claude, 28.12.2026)
 
 - `emocje.csv`: nazwa pliku, emocja, tempo. Opisy gry są w `studio/emocje.json`. Emocja idzie do opisu nagrania, tempo zmienia długość kwestii. W jednej partii jest zawsze jedna postać i jedna emocja.
 - Tempo z `emocje.csv` mnoży się przez tempo postaci z `interpretacja.json`, w granicach 0,70–1,35. Bez pliku `emocje.csv` studio działa jak dotąd.
-- `wyslij.py`: zamyka `Dla_Claude.zip` kluczem publicznym Claude'a.
+- `wyslij.py`: zamyka `Dla_Claude.zip` kluczem publicznym Claude'a i pakuje bez strat.
+- `postacie.csv`: 129 osób, opis każdego głosu w `zadania/glosy_opis.csv`.
 - Testy: `python3 -m unittest discover -s testy -b`.
-
-## Potem
-
-Gdy właściciel powie, że próba pasuje, Claude doda tu następne zadania: Liga (1996 kwestii), Znajomi (880), Mieszkańcy.
 
 ## Uwagi
 
