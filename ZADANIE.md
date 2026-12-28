@@ -96,3 +96,12 @@ Zamknięta paczka do oceny jest w `zwrot/proba.json` i `zwrot/proba-000.bin`. Za
 - Na gałęzi w wersji `5ec13bf` brakuje `zadania/glosy_opis.csv`. Zachowałem zaakceptowane głosy Braxa i Nyxy. Pozostałe role dobrałem z polskich profili Sound ze studia i próby „Znajomi”. Każda postać ma własny głos. Do weryfikacji próby użyłem lokalnej listy dziewięciu postaci, bo pełna lista obejmuje 161 ról, a prywatne studio nie ma przypisań dla wszystkich.
 - Sound zniekształcił część słów mimo ponownego nagrania. W kilku kwestiach montowałem fragmenty wypowiedzi tej samej postaci z tej próby. Szczególnie sprawdź oba „wczoraj” Patryka, „Wilk!” komentatora i sędziego, trzy wypowiedzi Nyxy, „Powtórz” Braxa i „w twarz” Kilera. W rozmowie o worku sprawdź spójność barwy Bulldoga i Krova, a po walce zadyszkę Braxa. Nie wszystkie kwestie brzmią naturalnie. To wersja próbna do odsłuchu.
 - Przy odsłuchu połącz końcówki „wygrywa…” z „Wilk!” bezpośrednio. W `scena.csv` początki tych plików dzieli pięć sekund, co dodaje przerwę między słowami. Teksty, czasy wejść i tabelę emocji zostawiłem bez zmian.
+
+### Ponowny odsłuch • 29.12.2026
+
+Próba wymaga poprawy przed nagraniem całości. Właściciel zwrócił uwagę na brak emocji, zadyszkę i wymowę Nyxy. Po ponownym odsłuchu 31 kwestii oceniam, że ta wersja nie spełnia wymagań. Numery poniżej odpowiadają kolejności wierszy w `teksty.csv` bez nagłówka.
+
+- Brax (05 i 23) mówi płynnie, z pauzami. W obu podejściach Sound brakuje wyraźnego łapania oddechu. U Krova (24) słychać jeden wdech i cichy głos. W obu rolach powinno być słychać wysiłek w trakcie mówienia.
+- Nyxa przekręca „Wyglądasz na zmęczonego” (10). Montaż nie przywrócił naturalnej wymowy. Brakuje wiarygodnego strachu w 11, a pytanie w 26 brzmi nienaturalnie. Zachować dotychczasowe profile Nyxy i Braxa.
+- W 02–03 za mało złości, w 08–09 za mało wściekłości. Komentator w 12 dobrze akcentuje koniec walki, lecz w 25 zbyt mocno podnosi głos w końcówce. W 29 i 31 wyraźnie słychać cięcia w „Wilk!”.
+- W `studio/silnik.py` funkcja `perform` dopisuje wskazówki z prywatnej interpretacji roli do emocji kwestii. W odtworzonych zleceniach Nyxa ma się bać i powstrzymywać śmiech, a Brax ma równocześnie okazać i tłumić złość. Wskazówki do spokojnego komentarza po porażce każą też zakończyć go wybuchem radości. Przy poprawce zachować tożsamość głosu i tempo. Dla każdej kwestii podawać spójne wskazówki i przewidzieć czas na oddech. Przesłuchać wynik bez podglądu etykiet emocji.
