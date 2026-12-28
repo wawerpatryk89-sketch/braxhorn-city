@@ -22,4 +22,6 @@ public class Tygrys : Czworonog
     protected override Odglos[] PrzyPatrzeniu { get { return Patrzenie; } }
     protected override bool Drapieznik { get { return true; } }
     protected override bool Miekko { get { return true; } }
+    // wlasciciel, 29.12.2026, 00:16: "chodza zamulone"
+    protected override float Zwawosc { get { return 1.22f; } }
 }

@@ -43,6 +43,8 @@ public abstract class Zwierze : MonoBehaviour
         WPowietrzu = u > .02f && u < .97f; LotU = u; LotKat = Mathf.Clamp(-Mathf.Atan2(vy, Mathf.Max(.5f, vh)) * Mathf.Rad2Deg * .85f, -36f, 30f); if (teraz >= 0 && stan == "Biegnie" && !stare) { odtwarzane[teraz].SetTime(Mathf.Lerp(.07f, .24f, u)); odtwarzane[teraz].SetSpeed(0); }
     }
     public void KoniecLotu() { if (LotU < 0f) return; WPowietrzu = false; LotU = -1f; LotKat = 0f; if (teraz >= 0 && !stare) odtwarzane[teraz].SetSpeed(1); }
+    /// <summary>jak zwawo chodzi (animacja i predkosc razem, stopy sie nie slizgaja)</summary>
+    protected virtual float Zwawosc { get { return 1f; } }
     protected virtual bool Miekko { get { return false; } } float tempoT, rozped = 1f, katV; public float GruntY(Vector3 p) { return Ziemia(p).y; }
     Vector3 skokOd, skokDo; float skokT = -1f, skokIle, skokWys; Action skokPo; public bool Skacze_ { get { return skokT >= 0f || czekaOd > 0f; } }
     /// skok po luku: wybicie, lot z wyciagnietym cialem i miekkie ladowanie; po wszystkim wola "po"
@@ -81,9 +83,9 @@ public abstract class Zwierze : MonoBehaviour
     public float Skala { get { return skala; } } public string Stan { get { return stan; } } public bool Skonczone { get { return t >= koniec || zlecone != "" && stan != zlecone; } } public Vector3 DomP { get { return dom; } } public Vector3 CelP { get { return cel; } } string zlecone = "";
     public void Rozkaz(string s, float czas, float plynnie = .3f) { mnoznik = 1f; wMiejscu = false; if (stan == s && !Jednorazowa(s) && s != "Reaguje") koniec = t + czas; else Graj(s, czas, plynnie); zlecone = s; if (s != "Chodzi" && s != "Biegnie") tempoT = 0f; }
     /// drobnymi krokami w miejscu odwraca sie w strone punktu (duze zwierze nie kreci sie jak na talerzu)
-    public void StanPrzodem(Vector3 p) { cel = p; if (stan != "Chodzi") Graj("Chodzi", 9f, .3f); else koniec = t + 9f; mnoznik = .9f; zlecone = "Chodzi"; wMiejscu = true; }
+    float wMiejscuDo; public void StanPrzodem(Vector3 p) { wMiejscuDo = Time.time + 6f; cel = p; if (stan != "Chodzi") Graj("Chodzi", 9f, .3f); else koniec = t + 9f; mnoznik = .9f; zlecone = "Chodzi"; wMiejscu = true; }
     public float KatDo(Vector3 p) { var d = p - transform.position; d.y = 0f; return d.sqrMagnitude < 1e-4f ? 0f : Vector3.Angle(transform.forward, d); }
-    public void RozkazIdz(Vector3 p, bool biegiem, float tempo = 1f) { wMiejscu = false; cel = Ziemia(p); string s = biegiem ? "Biegnie" : "Chodzi"; if (stan != s) Graj(s, 60f, biegiem ? .2f : .35f); else koniec = t + 60f; mnoznik = tempo; zlecone = s; }
+    public void RozkazIdz(Vector3 p, bool biegiem, float tempo = 1f) { wMiejscu = false; cel = Ziemia(p); string s = biegiem ? "Biegnie" : "Chodzi"; if (stan != s) Graj(s, 60f, biegiem ? .2f : .35f); else koniec = t + 60f; mnoznik = tempo * (biegiem ? 1f : Zwawosc); zlecone = s; }
     public void CelTeraz(Vector3 p) { cel = p; } public void ObrocDo(Vector3 p, float stopnie) { Skret(p, stopnie); } public void GlosZ(string n, float sila) { Glos(n, sila); } public Vector3 LosoweP(float r) { return Losowe(r); }
     public bool Grunt(Vector3 p, out Vector3 w) { if (stado) return stado.Grunt(p, out w) && Wolno(w); w = Ziemia(p); return Wolno(w); }
     /// po upadku zwierze nieruchomieje; te, ktore spia na stojaco, przewracaja sie na bok
@@ -131,14 +133,16 @@ public abstract class Zwierze : MonoBehaviour
             for (int k = 0; k < wagi.Length; k++) mikser.SetInputWeight(k, suma > 0 ? wagi[k] / suma : (k == teraz ? 1 : 0));
             if (Jednorazowa(stan) && odtwarzane[teraz].GetTime() >= klipy[teraz].length - .002f) { odtwarzane[teraz].SetTime(klipy[teraz].length - .002f); odtwarzane[teraz].SetSpeed(0); }
         }
-        if (skokT >= 0f) { Lot(dt); if (mozg != null) mozg.Mysl(dt); stoiKlip = false; return; } if (czekaOd > 0f) PrzedSkokiem(dt); if (NaAucie) return; var bylo = transform.position; Zachowanie(dt); NieWMiejscu(bylo, dt); Rozejdz(); Rozpychaj(dt);
+        if (skokT >= 0f) { Lot(dt); if (mozg != null) mozg.Mysl(dt); stoiKlip = false; return; } if (czekaOd > 0f) PrzedSkokiem(dt); if (NaAucie) return; var bylo = transform.position; Zachowanie(dt); NieWMiejscu(bylo, dt); Rozejdz(); Rozpychaj(dt); ZBudowli();
     }
     // ---- zadne zwierze nie przebiera nogami w miejscu (wlasciciel, 28.12.2026, 21:03: "chodzi w miejscu"): zablokowane staje, a gdy ruszy, wraca do kroku
-    bool stoiKlip; float ruchM = 1f, stoiCzas; float obejdzDo = -1f, obejdzKat;
+    bool stoiKlip; float ruchM = 1f, stoiCzas; float obejdzDo = -1f, obejdzKat; public bool StoiKlip { get { return stoiKlip; } }
     void NieWMiejscu(Vector3 bylo, float dt)
     {
         if (dt <= 0f || stare || SamoSteruje || Skacze_ || stan != "Chodzi" && stan != "Biegnie" || !nr.ContainsKey("Stoi")) { stoiKlip = false; ruchM = 1f; stoiCzas = 0f; return; }
-        var d = transform.position - bylo; d.y = 0f; ruchM = Mathf.Lerp(ruchM, d.magnitude / dt / Mathf.Max(.2f, skala), 1f - Mathf.Exp(-dt * 7f)); if (wMiejscu) { stoiCzas = 0f; if (stoiKlip) { stoiKlip = false; NajpierwKlip(stan, .3f); } return; }
+        var d = transform.position - bylo; d.y = 0f; ruchM = Mathf.Lerp(ruchM, d.magnitude / dt / Mathf.Max(.2f, skala), 1f - Mathf.Exp(-dt * 7f));
+        // obrot w miejscu: kto ma lapy trzymajace ziemie (Postawa), ten stoi i przestawia je krokami, zamiast przebierac nimi w zwolnionym chodzie (29.12.2026, 00:40: "slizgaja sie")
+        if (wMiejscu) { stoiCzas = 0f; if (postawa && Postawa.L[0] > .5f) { if (!stoiKlip) { stoiKlip = true; NajpierwKlip("Stoi", .25f); } } else if (stoiKlip) { stoiKlip = false; NajpierwKlip(stan, .3f); } return; }
         stoiCzas = ruchM < .16f ? stoiCzas + dt : 0f; if (!stoiKlip && stoiCzas > .22f) { stoiKlip = true; NajpierwKlip("Stoi", .32f); } else if (stoiKlip && ruchM > .24f) { stoiKlip = false; NajpierwKlip(stan, .28f); }
     }
     /// poza zasiegiem drapieznika (malpa wysoko na pniu): nie wybiera sie go na zdobycz, a poscig za nim sie konczy
@@ -213,9 +217,21 @@ public abstract class Zwierze : MonoBehaviour
     /// czy zwierze stoi w pniu albo w skale
     public bool Uwiezlo { get { if (!zBryla || SamoSteruje) return false; var f = transform.forward; for (int k = 0; k < 3; k++) { var p = transform.position + f * (k == 0 ? Przod - Szer : k == 1 ? 0f : -(Tyl - Szer)); int n = Physics.OverlapSphereNonAlloc(p + Vector3.up * (Szer + .5f * skala), Szer * .55f, blisko_, podloze, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!blisko_[i].attachedRigidbody && !(blisko_[i] is CharacterController) && !blisko_[i].transform.IsChildOf(transform)) return true; } return false; } }
     /// czy cale cialo zmiesci sie w tym miejscu: zadnego drzewa, skaly ani innego zwierzecia, takze takiego, ktore dopiero tam idzie
+    // BUDYNKI, TARASY, POMOSTY I SCHODY NIE SA DLA ZWIERZAT (wlasciciel, 29.12.2026, 00:40: tygrysy na tarasie przystani, leb w slupie). Podloga z pliku kolizje_budowli nie jest dla nich ziemia: nie wybieraja tam celu,
+    // nie wchodza na nia w marszu, a kto juz tam stoi, schodzi najblizsza droga. Malpy i ptaki moga.
+    static readonly Dictionary<int, bool> budowle = new Dictionary<int, bool>(); static readonly RaycastHit[] trafyB = new RaycastHit[12]; int ladowe = -1; float nastBud;
+    static bool Budowla(Collider c) { int id = c.GetInstanceID(); bool w; if (budowle.TryGetValue(id, out w)) return w; w = false; for (var t = c.transform; t; t = t.parent) if (t.name.StartsWith("kolizje_budowli")) { w = true; break; } budowle[id] = w; return w; }
+    bool Ladowe { get { if (ladowe < 0) { string g = Gatunek_; ladowe = g == "Tygrys" || g == "Hiena" || g == "Zebra" || g == "Zyrafa" || g == "Slon" ? 1 : 0; } return ladowe == 1; } }
+    public bool NaBudowli(Vector3 p) { if (!Ladowe) return false; int n = Physics.RaycastNonAlloc(p + Vector3.up * 3f, Vector3.down, trafyB, 14f, podloze, QueryTriggerInteraction.Ignore); float naj = 1e9f; bool w = false; for (int i = 0; i < n; i++) { var h = trafyB[i]; if (h.distance < naj && JestZiemia(h) && !h.transform.IsChildOf(transform)) { naj = h.distance; w = Budowla(h.collider); } } return w; }
+    void ZBudowli()
+    {
+        if (Time.time < nastBud) return; nastBud = Time.time + UnityEngine.Random.Range(.7f, 1.1f); if (!Ladowe || NaAucie || Skacze_ || !Natura.Blisko(transform.position, 170f) || mozg != null && (!mozg.Zyje || mozg.Komenda) || !NaBudowli(transform.position)) return;
+        if ((stan == "Chodzi" || stan == "Biegnie") && !wMiejscu && !NaBudowli(cel)) return;      // juz schodzi
+        for (int i = 0; i < 44; i++) { var k = Quaternion.Euler(0f, UnityEngine.Random.Range(0f, 360f), 0f) * Vector3.forward * (3f + i * .7f) * skala; Vector3 g; if (!Grunt(transform.position + k, out g)) continue; if (mozg != null && mozg.dzien != null) mozg.dzien.Przerwij(); RozkazIdz(g, false, 1.2f); nastBud = Time.time + 5f; return; }
+    }
     public bool Wolno(Vector3 p)
     {
-        if (!zBryla) return true; float r = Mathf.Max(B.szer * 1.15f, B.przod * .6f) * skala; int n = Physics.OverlapSphereNonAlloc(p + Vector3.up * (r * 1.15f + .45f * skala), r, blisko_, podloze, QueryTriggerInteraction.Ignore);
+        if (NaBudowli(p)) return false; if (!zBryla) return true; float r = Mathf.Max(B.szer * 1.15f, B.przod * .6f) * skala; int n = Physics.OverlapSphereNonAlloc(p + Vector3.up * (r * 1.15f + .45f * skala), r, blisko_, podloze, QueryTriggerInteraction.Ignore);
         for (int i = 0; i < n; i++) if (!blisko_[i].transform.IsChildOf(transform) && !(blisko_[i] is CharacterController)) return false;
         foreach (var o in Wszystkie) { if (o == this || !o.zBryla) continue; float m = r + Mathf.Max(o.B.szer * 1.15f, o.B.przod * .6f) * o.skala; var d = o.transform.position - p; d.y = 0f; if (d.sqrMagnitude < m * m) return false; if (o.stan != "Chodzi" && o.stan != "Biegnie") continue; d = o.cel - p; d.y = 0f; if (d.sqrMagnitude < m * m) return false; }
         return true;
@@ -279,7 +295,7 @@ public abstract class Zwierze : MonoBehaviour
     protected bool IdzDoCelu(float predkosc, float stopnieNaSek, float dt)
     {
         predkosc *= skala * mnoznik; var ja = transform.position; var obrot0 = transform.rotation;
-        if (wMiejscu) { if (KatDo(cel) < 9f || t > koniec) { wMiejscu = false; return true; } Skret(cel, stopnieNaSek * 1.6f); predkosc *= .2f; }
+        if (wMiejscu) { if (KatDo(cel) < 9f || t > koniec || Time.time > wMiejscuDo) { wMiejscu = false; return true; } Skret(cel, postawa ? Mathf.Min(stopnieNaSek * 1.6f, 88f) : stopnieNaSek * 1.6f); predkosc *= postawa ? 0f : .2f; }
         else
         {
             var ku = cel; float przed = Omijanie(dt, predkosc, stopnieNaSek); if (Time.time < obejdzDo) przed = obejdzKat; if (przed != 0f) ku = ja + Quaternion.Euler(0f, przed, 0f) * (cel - ja); if (stado) { var od = stado.Odstep(this); if (od.sqrMagnitude > .0004f) ku = ja + (ku - ja).normalized + od; }
@@ -292,6 +308,7 @@ public abstract class Zwierze : MonoBehaviour
         }
         // piers nie wchodzi w pien, w skale ani w drugie zwierze: staje i skreca, az znajdzie droge
         float krok = predkosc * dt; if (zBryla && krok > 0f && Natura.Blisko(ja, 130f)) { float r = Szer * .92f, zapas = .12f * skala + krok; if (Wolne(ja, transform.forward, r, Przod + zapas + .3f) < Przod + zapas) krok = 0f; }
+        if (krok > 0f && Ladowe && Natura.Blisko(ja, 130f) && NaBudowli(ja + transform.forward * (Przod * .7f + krok)) && !NaBudowli(ja)) krok = 0f;
         Vector3 polka_; if (krok > 0f && !NaAucie && Natura.Blisko(ja, 130f) && Stromo(ja, out polka_)) { krok = 0f; tempoT = Mathf.MoveTowards(tempoT, 0f, 14f * skala * dt); if (polka_ != default(Vector3)) { var c0 = cel; bool b0 = stan == "Biegnie"; Skocz(polka_, .55f, 7.5f, () => RozkazIdz(c0, b0, 1f)); return false; } }
         if (krok <= 0f) { zatkany += dt; if (zatkany > .8f && Time.time > obejdzDo + 1.2f) { obejdzDo = Time.time + UnityEngine.Random.Range(1.3f, 2.2f); obejdzKat = (UnityEngine.Random.value < .5f ? -1f : 1f) * UnityEngine.Random.Range(65f, 125f); }      /* ktos stoi na drodze: obchodzi go bokiem */ if (zatkany > 4f) { zatkany = 0f; return true; } } else zatkany = Mathf.Max(0f, zatkany - dt * .5f);
         var p = ja + transform.forward * krok; if (stado && p.y > stado.poziomWody && Ziemia(p).y < stado.poziomWody + .1f) return true; // brzeg: dalej nie idzie

@@ -14,7 +14,11 @@ public sealed class Postawa : MonoBehaviour
     float PlY(Vector3 p) { return Mathf.Abs(PlN.y) < .2f ? PlP.y : PlP.y - (PlN.x * (p.x - PlP.x) + PlN.z * (p.z - PlP.z)) / PlN.y; }
     float przys, dol, ukl, ogg, patrz, katY, katX, pochyl, skret, poprzYaw, paszcza, paszczaDo, paszczaIle, stoiNa, faza, lot, lotK, lotU, lad, deba; bool gotowe, byl;
     Transform sz, ledz, klat, sz1, sz2, gl, zuch; readonly Transform[] og = new Transform[8]; Zwierze z;
-    struct Noga { public Transform a, b, c, d, pa, pb, pc; public float off; public Quaternion ra, rb, rc, qa, qb, qc; public Vector3 lapa; }
+    struct Noga { public Transform a, b, c, d, pa, pb, pc; public float off; public Quaternion ra, rb, rc, qa, qb, qc; public Vector3 lapa, zam, krokOd, poprz, vl; public bool trzyma, byl; public float krok, minH, mies; }
+    // LAPY TRZYMAJA ZIEMIE (wlasciciel, 29.12.2026, 00:40: "nie chodza naturalnie, oni sie slizgaja"). Lapa, ktora stoi, zostaje w tym samym miejscu na ziemi, chocby cialo sie obracalo, przesuwalo albo ktos je odepchnal;
+    // gdy cialo odejdzie od niej za daleko, lapa robi krok (unosi sie i staje na nowym miejscu), najwyzej dwie naraz i nigdy obie przednie albo obie tylne razem. W chodzie trzyma te lapy, ktore w animacji sa na ziemi.
+    /// <summary>strojenie na zywo (pilot: zwyspa lapy nr wartosc): 0 stojac, 1 w chodzie, 2 prog kroku stojac, 3 prog kroku w chodzie, 4 czas kroku stojac, 5 czas kroku w chodzie, 6 wysokosc kroku, 7 jak nisko lapa w animacji = stoi, 8 wyprzedzenie kroku</summary>
+    public static readonly float[] L = { 1f, 1f, .13f, .30f, .21f, .12f, .075f, .045f, .6f };
     Noga[] nogi;
 
     // POZA PRZED POPRAWKAMI: zwierze poza ekranem nie ma liczonej animacji, a poprawki dokladaly sie wtedy co klatke jedna na druga. Cialo skrecalo sie w precel, bryla widocznosci odjezdzala razem z nim,
@@ -79,9 +83,20 @@ public sealed class Postawa : MonoBehaviour
         float w = skret * (lezy ? 0f : 1f); Obroc(ledz, Quaternion.AngleAxis(w * 6f, up)); Obroc(klat, Quaternion.AngleAxis(w * 7f, up)); Obroc(sz1, Quaternion.AngleAxis(w * 6f, up)); Obroc(sz2, Quaternion.AngleAxis(w * 5f, up));
         float drg = przys > .3f || czai > .3f ? Mathf.Sin(Time.time * 5.2f + faza) * Mathf.Max(przys, czai) : 0f; for (int i = 0; i < 8; i++) if (og[i]) Obroc(og[i], Quaternion.AngleAxis(-w * 5f + (i > 4 ? drg * 9f : drg * 1.5f), up) * Quaternion.AngleAxis(ogg * (i < 3 ? 17f : i > 5 ? -9f : 4f), pr));
         // lapy zostaja tam, gdzie postawila je animacja, tylko na wysokosci prawdziwego gruntu
+        bool chod = st == "Chodzi" && !z.StoiKlip, zamki = !lezy && !bieg && !z.WPowietrzu && !z.NaAucie && !Plaszczyzna && !z.Skacze_ && lot < .01f && L[chod ? 1 : 0] > .5f; int kroczy = 0; for (int i = 0; i < 4; i++) if (nogi[i].trzyma && nogi[i].krok < 1f) kroczy++;
         if (stoiNa > .01f) for (int i = deba > .05f ? 2 : 0; i < 4; i++)
         {
-            var n = nogi[i]; float g = Mathf.Clamp((Plaszczyzna ? PlY(n.lapa) : z.GruntY(n.lapa)) - p0.y, -.34f * s, .34f * s); n.off = Do(n.off, g, 16f, dt); var cel = n.lapa + up * n.off; var c = Vector3.Lerp(n.c.position, n.c.position + (cel - n.d.position), stoiNa); Zegnij(n.a, n.b, n.c, c);
+            var n = nogi[i]; float hL = n.lapa.y - p0.y; if (!n.byl) { n.byl = true; n.minH = hL; n.poprz = n.lapa; } n.minH = Mathf.Min(n.minH + dt * .01f * s, hL); var vl = (n.lapa - n.poprz) / dt; vl.y = 0f; n.poprz = n.lapa; n.vl = Vector3.Lerp(n.vl, Vector3.ClampMagnitude(vl, 4f * s), 1f - Mathf.Exp(-dt * 10f));
+            bool naZiemi = zamki && (!chod || hL - n.minH < L[7] * s); if (naZiemi && !n.trzyma) { n.trzyma = true; n.zam = n.lapa; n.krok = 1f; } else if (!naZiemi) n.trzyma = false; n.mies = Mathf.MoveTowards(n.mies, n.trzyma ? 1f : 0f, dt * (n.trzyma ? 14f : 8f)); float unies = 0f;
+            if (n.trzyma)
+            {
+                var odl = n.lapa - n.zam; odl.y = 0f; float o = odl.magnitude, prog = L[chod ? 3 : 2] * s, czasK = L[chod ? 5 : 4];
+                if (o > 3f * prog + .25f * s) { n.zam = n.lapa; n.krok = 1f; }      // wrocil spoza ekranu albo przeskoczyl: bez kroku przez pol polany
+                else if (n.krok >= 1f && o > prog) { bool para = nogi[i ^ 1].trzyma && nogi[i ^ 1].krok < 1f; if (!para && kroczy < 2 || o > prog * 2.1f) { n.krok = 0f; n.krokOd = n.zam; kroczy++; } }
+                if (n.krok < 1f) { n.krok = Mathf.Min(1f, n.krok + dt / czasK); float u = n.krok * n.krok * (3f - 2f * n.krok); var celK = n.lapa + Vector3.ClampMagnitude(n.vl * czasK * L[8], prog * .9f); n.zam = Vector3.Lerp(n.krokOd, celK, u); unies = Mathf.Sin(n.krok * Mathf.PI) * L[6] * s; }
+            }
+            var stopa = n.mies > .001f ? Vector3.Lerp(n.lapa, new Vector3(n.zam.x, n.lapa.y, n.zam.z), n.mies) : n.lapa;
+            float g = Mathf.Clamp((Plaszczyzna ? PlY(stopa) : z.GruntY(stopa)) - p0.y, -.34f * s, .34f * s); n.off = Do(n.off, g, 16f, dt); var cel = stopa + up * (n.off + unies); var c = Vector3.Lerp(n.c.position, n.c.position + (cel - n.d.position), stoiNa); Zegnij(n.a, n.b, n.c, c);
             Pom(n.pa, n.a, n.ra, n.qa); Pom(n.pb, n.b, n.rb, n.qb); Pom(n.pc, n.c, n.rc, n.qc); nogi[i] = n;
         }
         // glowa: najpierw w dol (wachanie, picie), potem uwaga; zawsze w granicach karku

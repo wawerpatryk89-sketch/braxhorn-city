@@ -479,3 +479,10 @@ Dopisane 25.12, 20:41–20:43:
 432. **Schody przy wodospadzie nie do przejścia, wejście na podest widokowy zastawione barierką** (29.12, 00:28–00:30: „ktoś zabarykadował specjalnie”). Po przebudowie skał (`skaly4`) nie było to sprawdzone w grze.
 433. **„Skocz na główkę” pokazuje się tam, gdzie nie ma** (29.12, 00:30). Ma być tylko na pomostach i kładkach nad głęboką wodą.
 434. **Morze liczone (fale z filmu) na całym brzegu wyspy, nie tylko przy pomoście** (29.12, 00:31–00:32: „ma wszędzie być takie morze”; z góry reszta wygląda sztucznie: płaska woda, białe pasy). Stan w kodzie: `BraxMorzeFale` liczy pas 448 × 90 m przy plaży przystani, reszta to płaska siatka `morze_wyspa`.
+435. **Tygrysy się ślizgają, przechodzą przez słup, stoją na tarasie przystani** (29.12, 00:40–00:41: „nie chodzą naturalnie, oni się ślizgają”, „praktycznie życia nie mają”). Stan: łapy trzymają ziemię i kroczą (`Postawa.L`, strojenie `zwyspa lapy nr wartość`), obrót w miejscu na klipie stania, chód 1,22×, budowle zakazane dla tygrysa, hieny, zebry, żyrafy i słonia (`Zwierze.NaBudowli`), wgrane 00:48, do obejrzenia.
+436. **Różowe budynki i pomost po wgraniu 00:32** (29.12, 00:38): poprawka kałuż w `MiastoPBR.hlsl` (`_BraxKaluze`) psuła shader budowli. Cofnięta 00:40 na żywo. Białe obwódki kałuż (punkt 417) wracają jako niezrobione; następna próba tylko po sprawdzeniu w grze.
+437. **Żółw morski na suchym piasku, morze za nim płaskie w plamy** (29.12, 00:42, zdjęcie).
+438. **Małpa wisi w powietrzu między liśćmi** (29.12, 00:43, film).
+439. **Węże atakują, gdy wejdzie się w busz** (29.12, 00:45).
+440. **Zebry stoją jak posągi na drodze, źrebak wchodzi w matkę** (29.12, 00:45, film).
+441. **Rekin w kamerze safari: z bliska jak plastik, dookoła sam piasek bez wody** (29.12, 00:46, film). „Ciężko znaleźć jedną rzecz, żeby była bez błędów.”
