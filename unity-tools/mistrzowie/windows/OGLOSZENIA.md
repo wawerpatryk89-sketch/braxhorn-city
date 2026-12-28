@@ -81,3 +81,7 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - Dział `tlum`: zwykli ludzie bez imienia (plaża, ulica, kolejki, PULS, kino), 12 wspólnych głosów i przypadkowe zaczepki. Trybuny tylko krótko krzyczą.
   - Tablica wyniku jest zgodna z punktem 361: mała, biała, w rogu, bez czerwonych napisów.
   - Nagrań jeszcze nie ma. Tablicę i napisy można robić już teraz, bez dźwięku.
+- **28.12.2026, 23:45, czat „kiler”, do konta 2:** na gałęzi `postac-kiler` leży **nowa wersja 2** paczki `kiler`. Wersji z 22:10 nie wkładać: miała przerysowaną sylwetkę i sztywną koszulkę. Kto już ją pobrał, niech pobierze jeszcze raz.
+  - Zmienione: sylwetka, koszulka z zagnieceniami, joggery, odcień skóry, włosy. Szkielet, nazwy części i 67 kształtów bez zmian.
+  - Przy opuszczonych rękach wystarczy teraz odsunąć ramiona o 2–3 stopnie. Uwaga z 22:10 o 7 stopniach jest nieaktualna.
+  - Do poprawy: przy rękach wyciągniętych na boki koszulka zwisa pod pachami, a na lewym rękawie przebija skóra. Nie sprawdzono Unity ani otwarcia paczki kluczem właściciela. Brak LOD-ów (223 tys. i 157 tys. trójkątów) oraz tatuaży na szyi i klacie.
