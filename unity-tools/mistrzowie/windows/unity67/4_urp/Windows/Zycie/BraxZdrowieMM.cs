@@ -52,6 +52,8 @@ public sealed class BraxZdrowieMM : MonoBehaviour
     public static void Tlucz(Vector3 kier, float sila) { var j = Jest; if (!j || !j.trzyma || !j.lot) return; j.lot.Impuls((Vector3.down * 2.2f + Vector3.up * 3.4f * sila + kier * 1.1f) * KK, 1.35f, .55f); j.Rana(kier, sila, 16f); }
     /// <summary>goryl bierze go w obie dłonie; od tej chwili ciało wisi i macha</summary>
     public static void Podnies(Transform a, Transform b) { var j = Jest; if (!j || !j.lot) return; j.lot.uA = a; j.lot.uB = b; j.ostatni = Time.time; }
+    /// <summary>ostatnie ugryzienie: ciało zostaje tam, gdzie leży, dalej ściemnienie i ratownicy</summary>
+    public static void Dobij() { var j = Jest; if (!j || !j.trzyma) return; j.trzyma = null; Hp = 0f; j.padl = .001f; j.czernOd = 3.4f; j.wstajeOd = 5.4f; Krew.Rozlej(Cialo_, 2.4f * KK, 160f); }
     /// <summary>szarpnięcie w dłoniach</summary>
     public static void Szarpnij(Vector3 kier, float sila) { var j = Jest; if (!j || !j.trzyma || !j.lot) return; j.lot.Impuls(kier.normalized * (3.2f * sila * KK), 1.5f, 1.9f); j.Rana(kier.normalized, sila, 12f); }
     public static void Pusc() { var j = Jest; if (!j || !j.trzyma) return; j.trzyma = null; if (j.lot) j.lot.Skoncz(); j.lot = null; var g = BraxChampionsGry.Gracz; var c = j.Cialo(g); if (c) c.enabled = false; if (g && g.body) g.body.enabled = true; }

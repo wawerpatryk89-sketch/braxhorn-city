@@ -7,8 +7,8 @@ using UnityEngine;
 public sealed class Postawa : MonoBehaviour
 {
     // czego chce zachowanie (0..1), wartosci dochodza plynnie
-    [System.NonSerialized] public float Przysiad, SzyjaDol, Uklon, OgonGora; [System.NonSerialized] public Vector3 PatrzNa; [System.NonSerialized] public float Patrz;
-    float przys, dol, ukl, ogg, patrz, katY, katX, pochyl, skret, poprzYaw, paszcza, paszczaDo, paszczaIle, stoiNa, faza, lot, lotK, lotU, lad; bool gotowe, byl;
+    [System.NonSerialized] public float Przysiad, SzyjaDol, Uklon, OgonGora, Deba; [System.NonSerialized] public Vector3 PatrzNa; [System.NonSerialized] public float Patrz;
+    float przys, dol, ukl, ogg, patrz, katY, katX, pochyl, skret, poprzYaw, paszcza, paszczaDo, paszczaIle, stoiNa, faza, lot, lotK, lotU, lad, deba; bool gotowe, byl;
     Transform sz, ledz, klat, sz1, sz2, gl, zuch; readonly Transform[] og = new Transform[8]; Zwierze z;
     struct Noga { public Transform a, b, c, d, pa, pb, pc; public float off; public Quaternion ra, rb, rc, qa, qb, qc; public Vector3 lapa; }
     Noga[] nogi;
@@ -60,11 +60,18 @@ public sealed class Postawa : MonoBehaviour
             // glowa patrzy tam, gdzie wyladuje
             Obroc(sz1, Quaternion.AngleAxis(-lotK * .35f, pr)); Obroc(gl, Quaternion.AngleAxis(-lotK * .40f, pr));
         }
+        // staje na dwoch lapach: tulow obraca sie wokol zadnich stop, przednie lapy siegaja do przodu, glowa patrzy na ofiare
+        deba = Mathf.MoveTowards(deba, Deba, dt * 4.5f); if (deba > .01f)
+        {
+            float db = deba * deba * (3f - 2f * deba); var os = p0 - f * (z.Tyl * .52f) + up * (.10f * s); var qd = Quaternion.AngleAxis(-60f * db, pr); sz.position = os + qd * (sz.position - os); sz.rotation = qd * sz.rotation; Obroc(ledz, Quaternion.AngleAxis(7f * db, pr)); Obroc(klat, Quaternion.AngleAxis(9f * db, pr)); Obroc(sz1, Quaternion.AngleAxis(20f * db, pr)); Obroc(sz2, Quaternion.AngleAxis(16f * db, pr));
+            for (int i = 0; i < 2; i++) { var n = nogi[i]; float mach = Mathf.Sin(Time.time * 9f + i * 2.4f) * 7f; Obroc(n.a, Quaternion.AngleAxis((-30f + mach) * db, pr)); Obroc(n.b, Quaternion.AngleAxis(-14f * db, pr)); Obroc(n.c, Quaternion.AngleAxis(26f * db, pr)); Pom(n.pa, n.a, n.ra, n.qa); Pom(n.pb, n.b, n.rb, n.qb); Pom(n.pc, n.c, n.rc, n.qc); }
+            for (int i = 0; i < 5; i++) if (og[i]) Obroc(og[i], Quaternion.AngleAxis(-9f * db, pr));
+        }
         // wygiecie w skrecie: przod idzie w strone skretu, ogon zostaje z tylu
         float w = skret * (lezy ? 0f : 1f); Obroc(ledz, Quaternion.AngleAxis(w * 6f, up)); Obroc(klat, Quaternion.AngleAxis(w * 7f, up)); Obroc(sz1, Quaternion.AngleAxis(w * 6f, up)); Obroc(sz2, Quaternion.AngleAxis(w * 5f, up));
         float drg = przys > .3f ? Mathf.Sin(Time.time * 5.2f + faza) * przys : 0f; for (int i = 0; i < 8; i++) if (og[i]) Obroc(og[i], Quaternion.AngleAxis(-w * 5f + (i > 4 ? drg * 9f : drg * 1.5f), up) * Quaternion.AngleAxis(ogg * (i < 3 ? 17f : i > 5 ? -9f : 4f), pr));
         // lapy zostaja tam, gdzie postawila je animacja, tylko na wysokosci prawdziwego gruntu
-        if (stoiNa > .01f) for (int i = 0; i < 4; i++)
+        if (stoiNa > .01f) for (int i = deba > .05f ? 2 : 0; i < 4; i++)
         {
             var n = nogi[i]; float g = Mathf.Clamp(z.GruntY(n.lapa) - p0.y, -.34f * s, .34f * s); n.off = Do(n.off, g, 16f, dt); var cel = n.lapa + up * n.off; var c = Vector3.Lerp(n.c.position, n.c.position + (cel - n.d.position), stoiNa); Zegnij(n.a, n.b, n.c, c);
             Pom(n.pa, n.a, n.ra, n.qa); Pom(n.pb, n.b, n.rb, n.qb); Pom(n.pc, n.c, n.rc, n.qc); nogi[i] = n;

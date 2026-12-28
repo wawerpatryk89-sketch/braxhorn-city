@@ -39,6 +39,24 @@ public sealed class BraxMokrzyMM : MonoBehaviour
         var gr = BraxChampionsGry.Gracz; if (gr) { if (Time.unscaledTime > nastPlaza) { nastPlaza = Time.unscaledTime + .5f; plaza = Piasek(gr.transform.position, out _) || plaza && (gr.transform.position - ostPiasek).sqrMagnitude < 60f * 60f; if (Piasek(gr.transform.position, out var pk)) ostPiasek = pk; } }
         if (dt > 0f) { Kroki(dt, o); if (mokro) Kola(dt, o); if (gr && gr.championsCar && BraxWyspaGra.NaWyspie) KolaWoda(gr.championsCar, dt); if (gr) Plywanie(gr, dt); if (gr && (plaza || BraxWyspaGra.NaWyspie)) KolaPiasek(gr, dt); Lot(dt); if (gr) slady.Klatka(gr.transform.position, plaza || BraxWyspaGra.NaWyspie, BraxPogodaMM.Wiatr); }
     }
+    // PRAWDZIWE BRYZGI (właściciel 28.12.2026, 22:10–22:11: „te bryzgi są takie mało realistyczne”): zamiast pojedynczych kresek strzępy wody i rozprysk z tych samych obrazów co wodospad, ze światłem i cieniem,
+    // więc widać je też na jasnej płyciźnie. Strzępy lecą po łuku na boki i do przodu, rozprysk rośnie i opada w miejscu stopy.
+    ParticleSystem psS, psP; float nastPs;
+    bool Bryzgi()
+    {
+        if (psS && psP) return true; if (Time.unscaledTime < nastPs) return false; nastPs = Time.unscaledTime + 3f; var zr = GameObject.Find("Wyspa | piana wodospadów"); if (!zr) return false; Material a = null, b = null; foreach (var r in zr.GetComponentsInChildren<ParticleSystemRenderer>(true)) { if (!a && r.name.EndsWith(" krople")) a = r.sharedMaterial; if (!b && r.name.EndsWith(" plusk")) b = r.sharedMaterial; } if (!a || !b) return false;
+        ParticleSystem Zrob(string n, Material m0, float al, bool lec) { var g = new GameObject(n); g.transform.SetParent(transform, false); var ps = g.AddComponent<ParticleSystem>(); ps.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear); var m = ps.main; m.loop = false; m.playOnAwake = false; m.simulationSpace = ParticleSystemSimulationSpace.World; m.maxParticles = 900; m.gravityModifier = lec ? 1f : 0f; var e = ps.emission; e.enabled = false; var sh = ps.shape; sh.enabled = false; var tx = ps.textureSheetAnimation; tx.enabled = true; tx.numTilesX = 4; tx.numTilesY = 4; if (lec) { tx.startFrame = new ParticleSystem.MinMaxCurve(0f, .999f); tx.frameOverTime = new ParticleSystem.MinMaxCurve(0f); }
+            var kl = ps.colorOverLifetime; kl.enabled = true; var gr = new Gradient(); gr.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, lec ? new[] { new GradientAlphaKey(.2f, 0f), new GradientAlphaKey(1f, .08f), new GradientAlphaKey(.85f, .5f), new GradientAlphaKey(0f, 1f) } : new[] { new GradientAlphaKey(.9f, 0f), new GradientAlphaKey(.8f, .5f), new GradientAlphaKey(0f, 1f) }); kl.color = gr; var ro = ps.sizeOverLifetime; ro.enabled = true; ro.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, lec ? .45f : .8f, 1f, lec ? 1.35f : 1.1f));
+            var r = g.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = new Material(m0) { hideFlags = HideFlags.HideAndDontSave, renderQueue = 3029 }; r.sharedMaterial.SetFloat("_Alfa", al); r.sharedMaterial.SetFloat("_Miekko", .10f); r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.sortMode = ParticleSystemSortMode.Distance; r.maxParticleSize = 2f; if (lec) { r.renderMode = ParticleSystemRenderMode.Stretch; r.velocityScale = .045f; r.lengthScale = 1.15f; } else { r.renderMode = ParticleSystemRenderMode.Billboard; r.pivot = new Vector3(0f, .34f, 0f); } ps.Play(); return ps; }
+        psS = Zrob("bryzgi strzępy", a, .95f, true); psP = Zrob("bryzgi rozprysk", b, .70f, false); return true;
+    }
+    /// <summary>uderzenie w wodę: p na lustrze, k kierunek ruchu, moc 0–1, skala w metrach</summary>
+    void Rozbryzg(Vector3 p, Vector3 k, float moc, float skala)
+    {
+        if (!Bryzgi()) return; var e = new ParticleSystem.EmitParams(); int ile = (int)Mathf.Lerp(5f, 17f, moc); for (int i = 0; i < ile; i++) { float a = i * 6.2832f / ile + S() * .35f, w = Mathf.Lerp(.7f, 2.1f, L()) * (.55f + .75f * moc) * skala; e.position = p + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * (.12f * skala) + Vector3.up * .05f; e.velocity = new Vector3(Mathf.Cos(a) * w, Mathf.Lerp(1.1f, 3.3f, L()) * (.5f + .7f * moc) * Mathf.Sqrt(skala), Mathf.Sin(a) * w) + k * (Mathf.Lerp(.2f, 2.4f, L()) * moc); e.startLifetime = Mathf.Lerp(.38f, .72f, L()); e.startSize = Mathf.Lerp(.16f, .46f, L()) * (.6f + .7f * moc) * skala; e.rotation = 0f; psS.Emit(e, 1); }
+        e = new ParticleSystem.EmitParams { position = p + k * (.08f * skala), velocity = k * (.35f * moc), startLifetime = Mathf.Lerp(.42f, .62f, moc), startSize = Mathf.Lerp(.55f, 1.35f, moc) * skala }; psP.Emit(e, 1); if (moc > .45f) { e.position = p + k * (.34f * skala); e.startSize *= .8f; e.startLifetime *= 1.15f; psP.Emit(e, 1); }
+    }
+
     // pływanie: krople spod dłoni, piana po kopnięciu, kręgi i smuga za barkami (właściciel 28.12.2026, 21:54)
     Transform plW, plL, plP, plSL, plSP, plKl; Vector3 bL, bP, bSL, bSP, bCi; float nastKrag;
     void Plywanie(BraxGymPlayer g, float dt)
@@ -52,7 +70,7 @@ public sealed class BraxMokrzyMM : MonoBehaviour
     {
         var p = t.position; if (b == Vector3.zero) { b = p; return; } var v = (p - b) / dt; float y0 = b.y - ta, y1 = p.y - ta, m = v.magnitude; b = p; if (m > 14f || m < 1.1f) return; bool przez = y0 * y1 < 0f; if (!przez && (y1 > .10f || y1 < -.34f)) return; float moc = Mathf.InverseLerp(1.1f, 6f, m) * sila; var po = new Vector3(p.x, ta, p.z); float bl = przez ? 1f : Mathf.Clamp01(1f + y1 / .34f);
         int ile = przez ? (int)(10f + 34f * moc) : L() < bl * moc * dt * 70f ? 3 : 0; var kr = v; kr.y = 0f; kr = kr.sqrMagnitude > .01f ? kr.normalized : Vector3.zero; for (int i = 0; i < ile; i++) { float a = L() * 6.2832f; Dodaj(po + new Vector3(Mathf.Cos(a), 0f, Mathf.Sin(a)) * .09f, new Vector3(Mathf.Cos(a) * .9f, Mathf.Lerp(.8f, 3.1f, L() * L()) * (.5f + .6f * moc), Mathf.Sin(a) * .9f) + kr * (moc * 1.1f), .75f, Mathf.Lerp(.007f, .026f, L() * L()), (byte)(L() < .45f ? 4 : 0)); }
-        if (przez) Dodaj(po, Vector3.zero, 1.1f, .34f + .3f * moc, 1); else if (L() < bl * moc * dt * 5f) Dodaj(po, Vector3.zero, 1.2f, .5f, 1);
+        if (przez) { Rozbryzg(po, kr, Mathf.Clamp01(moc), .75f); Dodaj(po, Vector3.zero, 1.1f, .34f + .3f * moc, 1); } else if (L() < bl * moc * dt * 5f) Dodaj(po, Vector3.zero, 1.2f, .5f, 1);
     }
     // auto przez kałużę, bród i brzeg: fontanny spod kół, tym wyższe, im szybciej
     void KolaWoda(BraxChampionsCar c, float dt)
@@ -62,7 +80,7 @@ public sealed class BraxMokrzyMM : MonoBehaviour
         {
             if (!w) continue; var p = w.position; float b = t.InverseTransformPoint(p).x < 0f ? -1f : 1f; if (!Grunt(p + Vector3.up * .8f, 3f, t, out var h)) continue; p = h.point; bool wo = BraxWyspaGra.Woda(p, out float ta) && ta - p.y > -.02f && ta - p.y < 1.1f; if (!wo) { if (!BraxKaluzeMM.Jest(p, .3f)) continue; ta = p.y + .02f; } float gl = Mathf.Clamp01((ta - p.y) / .35f), ile = Mathf.Lerp(70f, 420f, m) * (.45f + .55f * gl) * dt; var po = new Vector3(p.x, ta + .03f, p.z);
             for (float q = ile; q > 0f; q -= 1f) { if (q < 1f && L() > q) break; Dodaj(po + bok * (S() * .16f) + prz * (S() * .3f), bok * (b * Mathf.Lerp(.8f, 4.6f, L()) * (.4f + m)) + Vector3.up * (Mathf.Lerp(.8f, 4.4f, L() * L()) * (.45f + m)) + prz * (sz * .22f * L()), 1.05f, Mathf.Lerp(.010f, .045f, L() * L()), (byte)(L() < .5f ? 4 : 0)); }
-            if (L() < dt * (10f + 26f * m)) Dodaj(po + bok * (b * .3f), bok * (b * (.8f + 1.8f * m)) + Vector3.up * (.7f + 1.1f * m) + prz * (sz * .15f), .75f, Mathf.Lerp(.22f, .55f, m), 2); if (L() < dt * 9f) Dodaj(po, Vector3.zero, 1.2f, .7f + .5f * m, 1);
+            if (L() < dt * (10f + 26f * m)) Dodaj(po + bok * (b * .3f), bok * (b * (.8f + 1.8f * m)) + Vector3.up * (.7f + 1.1f * m) + prz * (sz * .15f), .75f, Mathf.Lerp(.22f, .55f, m), 2); if (L() < dt * 9f) Dodaj(po, Vector3.zero, 1.2f, .7f + .5f * m, 1); if (L() < dt * (9f + 13f * m)) Rozbryzg(po, bok * (b * .8f) + prz * .25f, m, 1.5f + .7f * gl);
         }
     }
     float nastPlaza; Vector3 ostPiasek;
@@ -117,6 +135,7 @@ public sealed class BraxMokrzyMM : MonoBehaviour
         {
             float mb = Mathf.InverseLerp(.8f, 6.5f, os.szyb), pl = Mathf.Clamp01(gl / .25f) * Mathf.InverseLerp(1.7f, .7f, gl); var po = new Vector3(pp.x, Mathf.Max(ta, pp.y) + .03f, pp.z); var kr = os.kier.sqrMagnitude > .01f ? os.kier : os.t.forward; int il = (int)(Mathf.Lerp(26f, 150f, mb) * (.45f + .55f * pl) * (os.gracz ? 1f : .5f));
             for (int i = 0; i < il; i++) { float a = L() * 6.2832f, w = Mathf.Lerp(.35f, 1.5f, L()) * (.6f + 1.5f * mb); Dodaj(po + new Vector3(Mathf.Cos(a) * .13f, 0f, Mathf.Sin(a) * .13f), new Vector3(Mathf.Cos(a) * w, Mathf.Lerp(.7f, 3.4f, L() * L()) * (.55f + .85f * mb), Mathf.Sin(a) * w) + kr * (Mathf.Lerp(-.2f, 2.3f, L()) * mb), .95f, Mathf.Lerp(.008f, .031f, L() * L()), (byte)(L() < .30f + .3f * mb ? 4 : 0)); }
+            Rozbryzg(po, kr, mb * (.35f + .65f * pl), os.gracz ? 1.15f : .85f);
             // korona wody wokół buta i smuga do przodu: w biegu wysoka po kolano (właściciel 28.12.2026, 21:17: „nie może być chodzić po wodzie, jakby nic nie było”)
             int kor = (int)((os.gracz ? 34f : 14f) * (.3f + mb)); for (int i = 0; i < kor; i++) { float a = i * 6.2832f / kor + L() * .3f, wg = Mathf.Lerp(1.6f, 3.6f, mb) * (.55f + .45f * L()); Dodaj(po + new Vector3(Mathf.Cos(a) * .17f, .01f, Mathf.Sin(a) * .17f), new Vector3(Mathf.Cos(a) * .9f, wg, Mathf.Sin(a) * .9f) + kr * (mb * 1.5f), .9f, Mathf.Lerp(.012f, .040f, L() * L()), (byte)(L() < .5f ? 4 : 0)); }
             for (int i = 0; i < 2 + (int)(4.9f * mb); i++) Dodaj(po + new Vector3(S() * .15f, .08f, S() * .15f) + kr * (.15f * i), kr * (os.szyb * .25f) + Vector3.up * Mathf.Lerp(.4f, 1.1f, mb), Mathf.Lerp(.35f, .7f, mb), Mathf.Lerp(.10f, .26f, mb) * (.5f + .5f * pl), 2); Dodaj(po, Vector3.zero, .8f, .30f + .25f * mb, 1); Dodaj(po + kr * .1f, Vector3.zero, 1.15f, .55f + .4f * mb, 1); if (gl > .10f) return;
