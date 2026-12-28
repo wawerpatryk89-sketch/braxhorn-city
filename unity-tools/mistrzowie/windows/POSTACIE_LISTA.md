@@ -44,7 +44,7 @@ Klucz prywatny zostaje u Ciebie w `~/.braxhorn/`, nie wklejać go nigdzie. Otwar
 
 **Najpierw jedna postać na próbę.** Pokazujesz właścicielowi twarz z bliska i sylwetkę z 4 stron. Następna dopiero po jego zgodzie.
 
-### Zlecenie: studio dla kobiet (właściciel, 27.12.2026, 07:09) — WOLNE, dla autora Character Lab
+### Zlecenie: studio dla kobiet (właściciel, 27.12.2026, 07:09) — W ROBOCIE: Claude, czat „studio-kobiety”, 28.12.2026, 15:15
 Zrobić takie samo studio dla kobiet, w tym samym programie, z przełącznikiem mężczyzna / kobieta.
 1. **Ciało kobiety** od podstaw, naturalne proporcje, a nie męska baza po przeróbce. Szkielet Mixamo 65 kości z tymi samymi nazwami co u mężczyzny, żeby działały animacje z gry.
 2. **Sylwetka w obie strony od bazy:** szczupła, zwykła, wysportowana, pełniejsza; wzrost 150–190 cm; osobno biust, talia, biodra, uda, ramiona.
@@ -53,7 +53,7 @@ Zrobić takie samo studio dla kobiet, w tym samym programie, z przełącznikiem 
 5. **Ubrania dopasowane do kobiecej sylwetki, bez przenikania ciała:** codzienne, eleganckie, sportowe, plażowe, wieczorowe; buty płaskie, sportowe i na obcasie; torebki, okulary, biżuteria. Bez prawdziwych marek.
 6. **Dorosłe postacie.**
 
-### Zlecenie: poprawki w studiu dla mężczyzn — WOLNE, dla autora Character Lab
+### Zlecenie: poprawki w studiu dla mężczyzn — W ROBOCIE: Claude, czat „studio-kobiety”, 28.12.2026, 15:15
 1. Suwaki sylwetki także **w dół od bazy**: dziś działają od 0 do 100, więc szczupłej osoby nie da się zrobić.
 2. **Eksport gotowej postaci do GLB** ze szkieletem, morfami twarzy, ubraniem i teksturami. Dziś zapisuje się tylko profil JSON.
 3. Mimika i mowa jak u postaci ekipy (zęby, język, kształty mowy). Dziś są 4 kształty mimiki.
