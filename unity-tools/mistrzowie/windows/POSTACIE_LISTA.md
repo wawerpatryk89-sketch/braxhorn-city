@@ -91,7 +91,7 @@ Zrobić takie samo studio dla kobiet, w tym samym programie, z przełącznikiem 
 | 3 | Gitara | `gitara.zip` | W ROBOCIE (najpierw sama twarz) | Claude, czat „Kamil”, 27.12.2026, 06:31 | |
 | 4 | Monika | `Monika.zip`, `Monika_oryginal_20261114.zip` | GOTOWE (strój 1 i strój 2), wygląd zaakceptowany przez właściciela na podglądzie, Unity niesprawdzone | Claude, czat „Monika”, 28.12.2026, 21:25 | gałąź `postac-monika`, paczki `monika` (strój 1) i `monika-stroj2` (strój 2: biały top, czarne jeansy, okulary do zakładania): model ze szkieletem Mixamo 65, kośćmi włosów, mimiką i mową (67 kształtów), zębami i językiem; bez LOD-ów, w Unity jeszcze nie sprawdzana |
 | 5 | Aneta | `Aneta_globalna_Unity.zip` (oryginał zostaje) | GOTOWE, oba stroje zaakceptowane przez właściciela na podglądzie 27.12, 06:22 (Unity niesprawdzone). Wersji z 26.12, 16:32 nie wkładać do gry | **Wykonawca: Claude, czat „Kamil”**, 27.12.2026, 06:31 | gałąź `postac-aneta`, paczka `aneta` (dwie całe postacie: strój recepcji i strój wieczorowy do PULS; szkielet Mixamo 65, mimika i mowa 67 kształtów; uwagi do Unity w `CZYTAJ.txt` w paczce) |
-| 6 | Kiler | `kiler.zip`; nowe zdjęcia dał właściciel 26.12, 14:29 | W ROBOCIE: twarz zostaje, sylwetka i ubranie ze studia Character Lab (właściciel, 28.12.2026, 16:12) | Claude, czat „kiler”, 28.12.2026, 16:15 (wcześniej czat „Michał”, wersja z 26.12, 16:01) | |
+| 6 | Kiler | `kiler.zip`; nowe zdjęcia dał właściciel 26.12, 14:29 i 28.12 | DO AKCEPTACJI (stroje). Twarz i sylwetkę właściciel zaakceptował na podglądzie 28.12.2026, 21:45. Unity niesprawdzone | Claude, czat „kiler”, 28.12.2026, 22:10 (wcześniej czat „Michał”, wersja z 26.12, 16:01) | gałąź `postac-kiler`, paczka `kiler` (dwie całe postacie: strój codzienny i sportowy; szkielet Mixamo 65, mimika i mowa 67 kształtów; uwagi w `CZYTAJ.txt` w paczce) |
 | 8 | Michał | podaje właściciel | GOTOWE, wygląd zaakceptowany na podglądzie (Unity niesprawdzone) | Claude, czat „Michał”, 26.12.2026, 14:27 | gałąź `postac-michal`, paczka `michal` (dwa stroje: codzienny i sportowy) |
 | 9 | Artur | zdjęcia dał właściciel w czacie wykonawcy | W ROBOCIE, pierwsza wersja ODRZUCONA 26.12, 16:13: zrobić od nowa 1 do 1 | czat, który robił Artura, Danny’ego i Braxa naraz; teraz robi tylko Artura | |
 | 7 | Mateusz | `mateusz.zip` | WOLNE (potwierdzić z właścicielem) | | |
@@ -104,7 +104,7 @@ Dotyczy też osób już oddanych: dorobić i oddać poprawioną paczkę. Pierwsz
 | Patryk | obecny: polo i spodnie | sportowy na siłownię; mile widziany trzeci: elegancki do salonu samochodowego |
 | Michał | codzienny | sportowy, gotowy |
 | Kamil | codzienny | roboczy na stację paliw |
-| Kiler | codzienny | na ustawkę: bluza z kapturem, dresowe spodnie, owinięte dłonie |
+| Kiler | codzienny: koszulka, joggery, trampki | sportowy: goły tors, spodenki, wysokie buty (właściciel, 28.12.2026, 21:45: „sportowy i codzienny”) |
 | Monika | elegancki do biura nieruchomości | codzienny na plażę i promenadę |
 | Aneta | strój recepcji Centrum Fitness | wieczorowy do PULS |
 | Gitara | wieczorowy do dyskoteki PULS | codzienny |
