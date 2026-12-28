@@ -134,6 +134,16 @@
   "tempo": 0.94,
   "gra": "Live sports commentator after a defeat, quieter, warm and respectful, no mockery."
  },
+ "krzyk_imie": {
+  "nazwa": "wykrzyczane imię",
+  "tempo": 0.75,
+  "gra": "MMA ring announcer: a low, hard, raspy male voice roars the name into the microphone, stretching the vowel for about three seconds, rising, full power. No singing, no echo."
+ },
+ "krupier": {
+  "nazwa": "krupier, równo",
+  "tempo": 0.97,
+  "gra": "Casino dealer: smooth, formal, unhurried, precise."
+ },
  "sluzbowo": {
   "nazwa": "w pracy",
   "tempo": 1.03,
