@@ -16,6 +16,8 @@ using Object = UnityEngine.Object;
 public static class BraxWyspaWnetrza
 {
     const string R = "Assets/WyspaZwierzat/", KA = R + "Modele/wnetrza"; const float K = 1.2944444f; static Vector3 Poz => BraxWyspaZw.Poz; static readonly CultureInfo Inv = CultureInfo.InvariantCulture; static float F(string s) => float.Parse(s, Inv);
+    /// <summary>właściciel 28.12.2026, 20:25: „ani animacji nie miały nic, tragedia”. Człowiek wraca dopiero, gdy się rusza i właściciel go zaakceptuje.</summary>
+    public static bool LudzieWlaczeni = false;
     public static string Zrob(Scene s)
     {
         string pl = R + "Dane/wnetrza.txt"; if (!File.Exists(pl) || !AssetDatabase.IsValidFolder(KA)) return "nie ma pliku wnętrz"; var li = File.ReadAllLines(pl).Select(x => x.Trim().Split(';')).Where(x => x.Length > 3).ToArray(); var glb = Directory.GetFiles(KA, "*.glb").Select(x => x.Replace('\\', '/')).OrderBy(x => x).ToArray(); string ob = BraxWyspaWyglad.ObrazyZ(glb.Append(R + "Modele/budowle/1_przystan.glb").Append(R + "Modele/budowle/2_plaza.glb"));
@@ -32,13 +34,13 @@ public static class BraxWyspaWnetrza
             if (f[8] == "S") { var c = o.AddComponent<CapsuleCollider>(); c.radius = .1f; c.height = 2.2f; c.center = Vector3.up * 1.1f; } else if (f[8] == "1") { var c = o.AddComponent<BoxCollider>(); c.center = b.center; c.size = new Vector3(b.size.x * .94f, b.size.y, b.size.z * .94f); }
             var lg = o.AddComponent<LODGroup>(); lg.SetLODs(new[] { new LOD(.5f, rs) }); lg.RecalculateBounds(); float h = lg.size * o.transform.lossyScale.x / (2f * zas * Mathf.Tan(30f * Mathf.Deg2Rad)) * Mathf.Max(.5f, QualitySettings.lodBias); lg.SetLODs(new[] { new LOD(Mathf.Clamp(h, .0015f, .6f), rs) }); rz++;
         }
-        foreach (var f in li.Where(x => x[0] == "L")) { var o = new GameObject("lampa"); o.transform.SetParent(Gr("lampy"), false); o.transform.localPosition = new Vector3(F(f[1]), F(f[2]), F(f[3])) * K; var l = o.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, .83f, .62f); l.intensity = F(f[4]) * 5.5f; l.range = F(f[5]) * K; l.shadows = LightShadows.None; l.renderMode = LightRenderMode.Auto; sw++; }
+        foreach (var f in li.Where(x => x[0] == "L")) { var o = new GameObject("lampa"); o.transform.SetParent(Gr("lampy"), false); o.transform.localPosition = new Vector3(F(f[1]), F(f[2]), F(f[3])) * K; var l = o.AddComponent<Light>(); l.type = LightType.Point; l.color = new Color(1f, .83f, .62f); l.intensity = F(f[4]) * 1.15f;      /* 5,5 wypalało ściany i podłogi na biało (właściciel 28.12.2026, 19:18) */ l.range = F(f[5]) * K; l.shadows = LightShadows.None; l.renderMode = LightRenderMode.Auto; sw++; }
         // ludzie: ubiera ich ten sam montaż co w mieście, z gotowych materiałów miasta (nic w mieście się nie zmienia)
         try
         {
             var tz = AppDomain.CurrentDomain.GetAssemblies().Select(a => a.GetType("BraxWindowsZycie")).FirstOrDefault(t => t != null); var fl = BindingFlags.Static | BindingFlags.NonPublic | BindingFlags.Public; var mC = tz?.GetMethod("Cialo", fl); var sl = tz?.GetField("materialy", fl)?.GetValue(null) as Dictionary<string, Material>; string kat = tz?.GetField("Kat", fl)?.GetRawConstantValue() as string; if (mC == null || sl == null || kat == null) throw new Exception("nie ma montażu mieszkańców");
             foreach (var m in Directory.GetFiles(kat, "*.mat")) { var a = AssetDatabase.LoadAssetAtPath<Material>(m.Replace('\\', '/')); if (a) sl[Path.GetFileNameWithoutExtension(m)] = a; } var ruchy = Gr("ludzie");
-            foreach (var f in li.Where(x => x[0] == "O"))
+            foreach (var f in li.Where(x => LudzieWlaczeni && x[0] == "O"))
             {
                 string id = f[1]; GameObject g = null; try
                 {

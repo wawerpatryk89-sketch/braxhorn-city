@@ -159,9 +159,7 @@ public sealed class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     {
         if (Proxy) return helikopter.Kontekst(position);    // the AKCJA label while flying (BraxGymPlayer.Context asks the hook)
         if (driver)
-            return transition ? "WSIADANIE / WYSIADANIE"
-                : Mathf.Abs(speed) > .25f ? "ZATRZYMAJ AUTO, ABY WYSIĄŚĆ"
-                : "WYSIĄDŹ · AUTO BRAXHORN";
+            return "";      // żadnego napisu w aucie (właściciel 28.12.2026, 19:23)
         if (transition || !doorApproach) return "";
         if (tylkoSPKP)
         {

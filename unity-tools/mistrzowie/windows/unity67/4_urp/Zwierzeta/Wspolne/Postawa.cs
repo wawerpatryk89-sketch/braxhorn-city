@@ -13,6 +13,18 @@ public sealed class Postawa : MonoBehaviour
     struct Noga { public Transform a, b, c, d, pa, pb, pc; public float off; public Quaternion ra, rb, rc, qa, qb, qc; public Vector3 lapa; }
     Noga[] nogi;
 
+    // POZA PRZED POPRAWKAMI: zwierze poza ekranem nie ma liczonej animacji, a poprawki dokladaly sie wtedy co klatke jedna na druga. Cialo skrecalo sie w precel, bryla widocznosci odjezdzala razem z nim,
+    // wiec zwierze znikalo, wracalo i lezalo powyginane (wlasciciel, 28.12.2026, 19:52 i 19:55: zyrafy przy baobabie, szare zwierze na drodze). Kosc, ktorej animacja nie ruszyla od ostatniej klatki, najpierw wraca do pozy sprzed poprawek.
+    Transform[] ko; Quaternion[] przedR, poR; Vector3[] przedP, poP; bool jestPo;
+    void Kosci()
+    {
+        var l = new System.Collections.Generic.List<Transform> { sz, ledz, klat, sz1, sz2, gl, zuch }; l.AddRange(og); foreach (var n in nogi) l.AddRange(new[] { n.a, n.b, n.c, n.d, n.pa, n.pb, n.pc }); l.RemoveAll(q => !q); ko = l.ToArray(); przedR = new Quaternion[ko.Length]; poR = new Quaternion[ko.Length]; przedP = new Vector3[ko.Length]; poP = new Vector3[ko.Length];
+    }
+    static bool Ta(Quaternion a, Quaternion b) { return a.x == b.x && a.y == b.y && a.z == b.z && a.w == b.w; } static bool Ta(Vector3 a, Vector3 b) { return a.x == b.x && a.y == b.y && a.z == b.z; }
+    void Cofnij() { if (jestPo) for (int i = 0; i < ko.Length; i++) { if (Ta(ko[i].localRotation, poR[i])) ko[i].localRotation = przedR[i]; if (Ta(ko[i].localPosition, poP[i])) ko[i].localPosition = przedP[i]; } jestPo = false; }
+    void Zapamietaj() { for (int i = 0; i < ko.Length; i++) { przedR[i] = ko[i].localRotation; przedP[i] = ko[i].localPosition; } }
+    void Zostaw() { for (int i = 0; i < ko.Length; i++) { poR[i] = ko[i].localRotation; poP[i] = ko[i].localPosition; } jestPo = true; }
+
     static Transform Zn(Transform t, string n) { if (t.name == n) return t; foreach (Transform c in t) { var w = Zn(c, n); if (w) return w; } return null; }
     // inne gatunki maja ten sam uklad kosci co tygrys; wlaczane po kolei, gdy sprawdzone w grze (pilot: zwyspa postawa:Hiena,Zebra)
     static string lista; public static bool Wlaczona(string gatunek) { if (lista == null) lista = "," + PlayerPrefs.GetString("BraxPostawa", "Hiena,Zebra,Slon,Zyrafa") + ","; return lista.Contains("," + gatunek + ","); } public static void Ustaw(string gatunki) { PlayerPrefs.SetString("BraxPostawa", gatunki); PlayerPrefs.Save(); lista = null; }
@@ -20,7 +32,7 @@ public sealed class Postawa : MonoBehaviour
     {
         var r = z.transform; if (!Zn(r, "Szkielet") || !Zn(r, "Klatka") || !Zn(r, "Srodrecze_L") || !Zn(r, "Srodstopie_L")) return null; var p = z.gameObject.AddComponent<Postawa>(); p.z = z; p.sz = Zn(r, "Szkielet"); p.ledz = Zn(r, "Ledzwie"); p.klat = Zn(r, "Klatka"); p.sz1 = Zn(r, "Szyja1"); p.sz2 = Zn(r, "Szyja2"); p.gl = Zn(r, "Glowa"); p.zuch = Zn(r, "Zuchwa"); for (int i = 0; i < 8; i++) p.og[i] = Zn(r, "Ogon0" + (i + 1));
         p.nogi = new Noga[4]; for (int i = 0; i < 4; i++) { string s = i % 2 == 0 ? "_L" : "_P"; string[] k = i < 2 ? new[] { "Ramie", "Przedramie", "Srodrecze", "Palce_P" } : new[] { "Udo", "Podudzie", "Srodstopie", "Palce_T" }; p.nogi[i] = new Noga { a = Zn(r, k[0] + s), b = Zn(r, k[1] + s), c = Zn(r, k[2] + s), d = Zn(r, k[3] + s), pa = Zn(r, k[0] + "_pom" + s), pb = Zn(r, k[1] + "_pom" + s), pc = Zn(r, k[2] + "_pom" + s) }; if (!p.nogi[i].a || !p.nogi[i].b || !p.nogi[i].c || !p.nogi[i].d) { Destroy(p); return null; } }
-        p.gotowe = p.ledz && p.klat && p.sz1 && p.sz2 && p.gl; p.poprzYaw = r.eulerAngles.y; p.faza = Random.value * 10f; return p.gotowe ? p : null;
+        p.gotowe = p.ledz && p.klat && p.sz1 && p.sz2 && p.gl; p.poprzYaw = r.eulerAngles.y; p.faza = Random.value * 10f; if (p.gotowe) p.Kosci(); return p.gotowe ? p : null;
     }
     /// <summary>pysk otwarty przez czas nagrania: ryk szeroko, warczenie lekko</summary>
     public void Glos(string n, float dlugo) { float ile = n == "Ryk" ? 1f : n == "Syk" ? .55f : n == "Warczenie" ? .38f : n == "Kes" ? .5f : n == "Zucie" ? .22f : 0f; if (ile <= 0f) return; paszczaIle = ile; paszczaDo = Time.time + Mathf.Min(dlugo * .8f, 2.2f); }
@@ -30,8 +42,8 @@ public sealed class Postawa : MonoBehaviour
 
     void LateUpdate()
     {
-        if (!gotowe || !z || !z.mozg_Zyje) return; float dt = Mathf.Min(Time.deltaTime, .1f); if (dt <= 0f || !Natura.Blisko(transform.position, 85f)) { poprzYaw = transform.eulerAngles.y; return; }
-        float s = transform.lossyScale.y, yaw = transform.eulerAngles.y, wy = Mathf.DeltaAngle(poprzYaw, yaw) / dt; poprzYaw = yaw; string st = z.Stan; bool lezy = st == "Spi" || st == "Je", bieg = st == "Biegnie"; skret = Do(skret, Mathf.Clamp(wy / (bieg ? 90f : 55f), -1f, 1f), bieg ? 7f : 4f, dt);
+        if (!gotowe || !z || !z.mozg_Zyje) return; Cofnij(); float dt = Mathf.Min(Time.deltaTime, .1f); if (dt <= 0f || !Natura.Blisko(transform.position, 85f)) { poprzYaw = transform.eulerAngles.y; return; }
+        Zapamietaj(); float s = transform.lossyScale.y, yaw = transform.eulerAngles.y, wy = Mathf.DeltaAngle(poprzYaw, yaw) / dt; poprzYaw = yaw; string st = z.Stan; bool lezy = st == "Spi" || st == "Je", bieg = st == "Biegnie"; skret = Do(skret, Mathf.Clamp(wy / (bieg ? 90f : 55f), -1f, 1f), bieg ? 7f : 4f, dt);
         przys = Do(przys, lezy ? 0f : Przysiad, 3.2f, dt); dol = Do(dol, lezy ? 0f : SzyjaDol, 3f, dt); ukl = Do(ukl, lezy ? 0f : Uklon, 3.4f, dt); ogg = Do(ogg, OgonGora, 2.6f, dt); paszcza = Do(paszcza, Time.time < paszczaDo ? paszczaIle * (.86f + .14f * Mathf.Sin(Time.time * 21f)) : 0f, Time.time < paszczaDo ? 14f : 7f, dt); stoiNa = Mathf.MoveTowards(stoiNa, lezy || z.WPowietrzu ? 0f : 1f, dt * 3f);
         var p0 = transform.position; var f = transform.forward; var pr = transform.right; var up = Vector3.up; for (int i = 0; i < 4; i++) { var n = nogi[i]; n.lapa = n.d.position; n.ra = n.a.rotation; n.rb = n.b.rotation; n.rc = n.c.rotation; if (n.pa) n.qa = n.pa.rotation; if (n.pb) n.qb = n.pb.rotation; if (n.pc) n.qc = n.pc.rotation; nogi[i] = n; }
         // tulow ze zboczem: nachylenie miedzy gruntem pod piersia i pod zadem
@@ -51,6 +63,7 @@ public sealed class Postawa : MonoBehaviour
         float chceY = 0f, chceX = 0f; if (Patrz > .01f) { var k = PatrzNa - gl.position; var l = Quaternion.Inverse(Quaternion.LookRotation(f)) * k; chceY = Mathf.Clamp(Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg, -78f, 78f); chceX = Mathf.Clamp(-Mathf.Atan2(l.y, new Vector2(l.x, l.z).magnitude) * Mathf.Rad2Deg, -42f, 34f); if (l.z < 0f && Mathf.Abs(l.x) < .4f * s) chceY = katY; }
         patrz = Do(patrz, Patrz, 3.5f, dt); katY = Mathf.MoveTowards(Do(katY, chceY, 5f, dt), chceY, dt * 6f); katX = Do(katX, chceX, 5f, dt); if (patrz > .01f) { float a = katY * patrz, b = katX * patrz; Obroc(sz1, Quaternion.AngleAxis(a * .27f, up) * Quaternion.AngleAxis(b * .25f, pr)); Obroc(sz2, Quaternion.AngleAxis(a * .33f, up) * Quaternion.AngleAxis(b * .30f, pr)); Obroc(gl, Quaternion.AngleAxis(a * .40f, up) * Quaternion.AngleAxis(b * .45f, pr)); }
         if (paszcza > .005f) { Obroc(gl, Quaternion.AngleAxis(-paszcza * 9f, gl.right * Mathf.Sign(Vector3.Dot(gl.right, pr)))); if (zuch) { var os = gl.right * Mathf.Sign(Vector3.Dot(gl.right, pr)); Obroc(zuch, Quaternion.AngleAxis(paszcza * 27f, os)); } }
+        Zostaw();
     }
     // kosc pomocnicza w stawie idzie w polowie drogi miedzy rodzicem a koscia, tak jak w animacjach z GLB
     static void Pom(Transform p, Transform k, Quaternion k0, Quaternion p0) { if (!p) return; p.position = k.position; p.rotation = Quaternion.Slerp(p.rotation, k.rotation * Quaternion.Inverse(k0) * p0, .5f); }

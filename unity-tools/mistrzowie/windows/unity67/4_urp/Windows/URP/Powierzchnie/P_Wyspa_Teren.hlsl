@@ -51,6 +51,8 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
 #else
     float3 N = normalize(d.n);
 #endif
+    // stromy brzeg to lita skała, a nie pionowa ściana z ziemi i trawy (właściciel 28.12.2026, 19:59: „ostre kliny ziemi”)
+    { float str = smoothstep(.76, .58, N.y); m1 *= 1. - str; m2.rba *= 1. - str; m2.g = lerp(m2.g, 1., str); }
     float odl = distance(d.ws, _WorldSpaceCameraPos), dal = smoothstep(30., 240., odl), szum = BraxSzum(xz * .55) * .6 + BraxSzum(xz * 1.9) * .4;
     // laguna: woda stoi, więc piasek jest jasny i suchy prawie do samej wody, bez pręg od fal (zdjęcie właściciela 28.12.2026, 17:32)
     float2 lg = (xz - float2(700., -6500.)) / 1.2944444, la = smoothstep(float2(-560., 165.), float2(-535., 185.), lg) * (1. - smoothstep(float2(-150., 384.), float2(-130., 400.), lg)); float lag = la.x * la.y; m2.a *= 1. - .85 * lag;
