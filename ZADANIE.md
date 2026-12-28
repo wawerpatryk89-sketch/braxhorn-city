@@ -2,7 +2,7 @@
 
 Tu są wszystkie zlecenia nagrań. Właściciel mówi tylko: „zrób zadanie z ZADANIE.md”. Teksty, emocje i tempo przygotował Claude. Plików nikt nie przenosi ręcznie, wszystko idzie przez tę gałąź.
 
-**W katalogu `zadania` leżą już wszystkie teksty: 129 mieszkańców, 12 zadymiarzy z grupek na ustawki i 8 głosów do kreatora postaci, 7130 kwestii, 2143 nagrań Sound, około 7.1 h dźwięku.**
+**W katalogu `zadania` leżą już wszystkie teksty: 129 osób z imieniem, 12 zadymiarzy na ustawki, 12 głosów zwykłych ludzi i 8 głosów do kreatora, 7438 kwestii, 2283 nagrań Sound, około 7.4 h dźwięku.**
 
 ## Stan
 
@@ -13,7 +13,7 @@ Tu są wszystkie zlecenia nagrań. Właściciel mówi tylko: „zrób zadanie z 
 
 Cel: sprawdzić, czy postać brzmi jak ta sama osoba w różnych emocjach, czy złość naprawdę przyspiesza jak wypada koniec walki (sędzia, komentator, zwycięzca, pokonany) i czy sklejona ksywka brzmi naturalnie („…wygrywa…” + „Wilk!”).
 
-1. Pobierz najnowszą gałąź `glosy-sound-pl`. Do katalogu `studio` skopiuj z prywatnego projektu `glosy.csv` i `interpretacja.json` (oba są w .gitignore). `postacie.csv` ma teraz komplet, 149 głosów.
+1. Pobierz najnowszą gałąź `glosy-sound-pl`. Do katalogu `studio` skopiuj z prywatnego projektu `glosy.csv` i `interpretacja.json` (oba są w .gitignore). `postacie.csv` ma teraz komplet, 161 głosów.
 2. Do próby potrzeba dziewięciu głosów: Brax, Nyxa, Krov, Pitbull, Bulldog, Komentator, Sędzia, Patryk, Kiler. Brax i Nyxa zostają z pierwszej próbki. Resztę dobierz z katalogu Sound według `zadania/glosy_opis.csv` (płeć, wiek, barwa, sposób mówienia). Głosy mają się wyraźnie różnić i brzmieć normalnie, nie śmiesznie.
 3. `cd studio`, potem `python3 studio.py przyjmij ../zadania/proba.zip --zastap` i `python3 studio.py sprawdz`. Ma być 31 kwestii, wszystkie z emocją i tempem.
 4. Nagraj przez Sound wszystkie partie z `python3 partie.py plan`, według `.agents/skills/braxhorn-sound/SKILL.md`. Żaden inny lektor, także nie Piper z katalogu `lokalne`.
@@ -32,7 +32,7 @@ Każdy wiersz to osobna paczka `zadania/<nazwa>.zip`. Kolejność z góry na dó
 
 | Paczka | Kto | Osób | Kwestii | Nagrań | Dźwięk |
 | --- | --- | --- | --- | --- | --- |
-| `01-brax` | Brax | 1 | 286 | 40 | 13 min |
+| `01-brax` | Brax | 1 | 290 | 41 | 14 min |
 | `02-nyxa` | Nyxa | 1 | 242 | 44 | 14 min |
 | `03-krov` | Krov | 1 | 182 | 28 | 8 min |
 | `04-vexa` | Vexa | 1 | 192 | 38 | 11 min |
@@ -73,17 +73,18 @@ Każdy wiersz to osobna paczka `zadania/<nazwa>.zip`. Kolejność z góry na dó
 | `39-ustawki-portowi` | Ustawki: Portowi | 4 | 32 | 23 | 2 min |
 | `40-ustawki-blokowi` | Ustawki: Blokowi | 4 | 32 | 22 | 2 min |
 | `41-ustawki-nocni` | Ustawki: Nocni | 4 | 32 | 24 | 2 min |
+| `42-zwykli-ludzie` | Zwykli ludzie | 12 | 304 | 139 | 17 min |
 
 Od paczki 22 przechodnie mogą dzielić głos. Wtedy opis w `glosy.csv` zaczyna się od słowa „wspólny”. Dwie osoby z tym samym głosem nie mogą rozmawiać ze sobą ani stać w tym samym miejscu. Liga i Znajomi (1–21) mają głosy tylko dla siebie.
 
-Paczka 36 to ksywki dla postaci graczy, mówi je Sędzia i Komentator **tym samym głosem co w paczkach 11 i 12**. Początki kończą się trzema kropkami: głos ma zawisnąć, bo zaraz po nim gra doklei ksywkę. Ksywkę mówić od razu, bez wstępu i bez ciszy na początku. Paczka 37 to osiem głosów do wyboru w kreatorze, każdy inny. Paczka 38 to pełna zapowiedź gali, mówi ją Sędzia tym samym głosem co w paczce 11: nisko, twardo, z chrypą. Imiona z powtórzoną samogłoską („Braaaaaaaaaax!”) są wykrzyczane i przeciągnięte na około 3 sekundy. Paczki 39–41 to trzy grupki na ustawki, głosy tylko dla nich.
+Paczka 36 to ksywki dla postaci graczy, mówi je Sędzia i Komentator **tym samym głosem co w paczkach 11 i 12**. Początki kończą się trzema kropkami: głos ma zawisnąć, bo zaraz po nim gra doklei ksywkę. Ksywkę mówić od razu, bez wstępu i bez ciszy na początku. Paczka 37 to osiem głosów do wyboru w kreatorze, każdy inny. Paczka 38 to pełna zapowiedź gali, mówi ją Sędzia tym samym głosem co w paczce 11: nisko, twardo, z chrypą. Imiona z powtórzoną samogłoską („Braaaaaaaaaax!”) są wykrzyczane i przeciągnięte na około 3 sekundy. Paczki 39–41 to trzy grupki na ustawki, głosy tylko dla nich. Paczka 42 to zwykli ludzie bez imienia: 12 zwyczajnych głosów w różnym wieku, każdy inny, bez aktorzenia.
 
 ## Co nowego w studiu (Claude, 28.12.2026)
 
 - `emocje.csv`: nazwa pliku, emocja, tempo. Opisy gry są w `studio/emocje.json`. Emocja idzie do opisu nagrania, tempo zmienia długość kwestii. W jednej partii jest zawsze jedna postać i jedna emocja.
 - Tempo z `emocje.csv` mnoży się przez tempo postaci z `interpretacja.json`, w granicach 0,70–1,35. Bez pliku `emocje.csv` studio działa jak dotąd.
 - `wyslij.py`: zamyka `Dla_Claude.zip` kluczem publicznym Claude'a i pakuje bez strat.
-- `postacie.csv`: 149 głosów, opis każdego głosu w `zadania/glosy_opis.csv`.
+- `postacie.csv`: 161 głosów, opis każdego głosu w `zadania/glosy_opis.csv`.
 - Testy: `python3 -m unittest discover -s testy -b`.
 
 ## Uwagi
