@@ -527,6 +527,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         // hide every fight button (JUMP too) while driving, so the car draws its own HAMULEC button.
         if (!GetComponent<BraxChampionsCarHud>()) gameObject.AddComponent<BraxChampionsCarHud>().car = this;
         p.body.enabled = false;
+        if (WysokieAuto && KosciWs(p.transform)) { yield return WsiadzTeren(p); yield break; }      // jeep na wyspie: BraxWsiadanieWyspa
         var t = p.transform;
         var clip = p.clips.GetClip("EnteringCar");
         var ruch = p.GetComponentInChildren<BraxPojazdRuch>(true);
@@ -668,6 +669,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
 
     IEnumerator Exit(Vector3 spot)
     {
+        if (WysokieAuto && driver && KosciWs(driver.transform) && WolneMiejsce(W_(WsStoi.x, 0f, WsStoi.z), out var wolne)) { yield return WysiadzTeren(driver, wolne); yield break; }
         transition = true;
         control = Vector2.zero;
         speed = 0f;
@@ -727,7 +729,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     public void EmergencyExit()
     {
         if (Proxy) { helikopter.EmergencyExit(); return; }
-        StopAllCoroutines();
+        StopAllCoroutines(); wsT = -1f;
         if (driver)
         {
             var p = driver;

@@ -136,6 +136,7 @@ public sealed partial class BraxTouchControls
 
     string Legenda()
     {
+        if (player.championsCar && player.championsCar.Transitioning) return "";      // podpowiedzi do jazdy dopiero, gdy siedzi
         int tryb = BraxWalkaMM.Aktywna ? 5 : Helikopter ? 3 : player.championsCar ? 1 : player.vessel || player.rivaRide ? 2 : player.Swimming ? 4 : 0;
         int klucz = tryb * 16 + (BraxPC.Pad ? 2 + 4 * (int)BraxPad.Rodzaj : 0) + (En ? 1 : 0);
         if (klucz == legendaKlucz) return legenda;
