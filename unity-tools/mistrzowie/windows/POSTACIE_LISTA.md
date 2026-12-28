@@ -14,6 +14,13 @@
 
 Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dopiero potem bierze następną. Nikt nie robi osoby zajętej przez kogoś innego.
 
+## POLECENIE WŁAŚCICIELA DLA WSZYSTKICH: PRACUJEMY NA STUDIU (28.12.2026, 16:15 i 16:33)
+**Studio Character Lab 71 jest odblokowane od 16:36. Wszystkie czaty od postaci pracują teraz na nim.** Sprawdzone przez czat „kiler”: paczka otwiera się w całości (1258 plików), studio działa, sylwetka i ubrania się ładują.
+1. **Każdy znajomy mężczyzna ma sylwetkę ze studia.** Wykonawca dorabia tylko twarz, 1 do 1 ze zdjęć. Ubranie i buty też ze studia.
+2. **Inne postacie również robimy w studiu**, przerabiając jego sylwetkę, twarz, włosy i ubrania. Jest tam też mimika.
+3. **Jeden czat robi jedną postać.** Zakazy z góry tego pliku dalej obowiązują: zawodników ligi nie ruszać, zaakceptowanych postaci nie robić od nowa, kobiety robi się osobno.
+4. Wejście: gałąź `character-lab-claude`, instrukcja w jej README.md. Dostęp mają już czaty `kiler`, `mateusz` i `studio-kobiety`. Pozostali wypychają swój klucz publiczny i proszą o przydział według README.
+
 ## WAŻNE DLA WSZYSTKICH CZATÓW OD POSTACI (właściciel, 28.12.2026, 16:10–16:11)
 **Znajomi mężczyźni: sylwetka ze studia, Wy robicie tylko twarz.**
 - **Ciało bierzecie gotowe ze studia Character Lab**: normalna, muskularna sylwetka (`www/przymiarka/atleta-baza.glb`, szkielet Mixamo 65 kości). Nie rzeźbić ciała od nowa.
