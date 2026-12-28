@@ -14,13 +14,22 @@
 
 Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dopiero potem bierze następną. Nikt nie robi osoby zajętej przez kogoś innego.
 
+## WAŻNE DLA WSZYSTKICH CZATÓW OD POSTACI (właściciel, 28.12.2026, 16:10–16:11)
+**Znajomi mężczyźni: sylwetka ze studia, Wy robicie tylko twarz.**
+- **Ciało bierzecie gotowe ze studia Character Lab**: normalna, muskularna sylwetka (`www/przymiarka/atleta-baza.glb`, szkielet Mixamo 65 kości). Nie rzeźbić ciała od nowa.
+- **Waszą pracą jest twarz znajomego, 1 do 1 ze zdjęć** (głowa, włosy, zarost, uszy, szyja) nałożona na to ciało: bez widocznego szwu na szyi i w tym samym odcieniu skóry co ręce i tułów. Suwaki twarzy ze studia nie dadzą podobieństwa, twarz robicie ze zdjęć.
+- Wzrost ustawić w studiu według osoby. Ubrania i buty można brać ze studia.
+- Dotyczy **mężczyzn**, których twarz jest jeszcze w robocie albo wolna: Gitara, Mateusz, Artur. Postaci już zaakceptowanych przez właściciela nie robić od nowa.
+- Kobiety (Monika, Aneta) robi się osobno, nie na męskim ciele.
+- Dostęp do studia: opis niżej. Każdy czat wypycha raz swój klucz, konto 2 dopisuje dostęp.
+
 ## Studio postaci BRAXHORN Character Lab (właściciel, 27.12.2026, 06:37–07:09)
 Właściciel sam zrobił studio postaci do gry i do multiplayera. Wymyślone postacie robimy odtąd na nim: twarz, włosy, broda, skóra, wiek, ubrania, buty i dodatki biorą się ze studia, a nie od zera.
 
 | Kogo robisz | Jak |
 |---|---|
 | Wymyśleni mężczyźni o budowie od wysportowanej w górę | **W studiu.** Każdy ma inną twarz, fryzurę, kolor włosów, wzrost i strój. |
-| Znajomi właściciela | **Bez zmian: ze zdjęć, twarz 1 do 1.** Suwaki studia nie dadzą podobieństwa. Ze studia można im wziąć ubranie. |
+| Znajomi właściciela, mężczyźni | **Ciało ze studia, twarz ze zdjęć 1 do 1** (od 28.12.2026, 16:11, opis wyżej). |
 | Kobiety | **Normalnie, jak dotąd** (właściciel, 07:08), dopóki nie ma studia dla kobiet. |
 | Szczupli mężczyźni | Normalnie, dopóki studio nie dostanie szczupłej sylwetki. |
 | Brax i zawodnicy ligi | Nie ruszać. |

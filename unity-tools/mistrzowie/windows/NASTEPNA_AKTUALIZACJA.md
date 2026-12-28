@@ -353,3 +353,13 @@ Dopisane 25.12, 20:41–20:43:
 308. **Postacie** (28.12, 15:29): wstawić wszystkie, które mamy, i te nowe. „Wszystko na najwyższych obrotach.”
 309. **Kamil, Gitara, Mateusz też** (28.12, 15:30). Kamil: wykonawca ma gotowego, paczki na GitHubie nie ma; Gitara: sama twarz; Mateusz: wolny. Zlecenie dla czatu „Kamil” podane właścicielowi (gałęzie `postac-kamil`, `postac-gitara`, `postac-mateusz`).
 310. **Poręcze przy schodach na wyspie mają problem** (28.12, 15:36, patrzył na żywo na obchód): sprawdzić z bliska i naprawić.
+311. **Chmura wygląda sztucznie** (28.12, 15:54, zdjęcie z telewizora): twarde, wycięte brzegi, płaska biel. Zrobić miękkie chmury z cieniem i prześwietlonym brzegiem. Przy okazji: drzewa w oddali jak malowane (za duże liście), pomost za jasny.
+312. **Rośliny z bliska rozmazują się, gdy się ruszają** (28.12, 15:56). Wygładzanie obrazu nie zna ruchu roślin rysowanych przez kartę: dać im wektory ruchu.
+313. **Chmury: panorama, prawdziwe zdjęcie nieba** (28.12, 15:57), nie robić chmur od zera.
+314. **Duży wodospad z daleka „chyba dobry jest”** (28.12, 15:57): pokazać jeszcze raz.
+315. **Dźwięk na wyspie** (28.12, 15:57): „nic nie ma dźwięku”. Wodospad musi szumieć, natura też ma mieć dźwięk. Tylko prawdziwe nagrania.
+316. **Dźwięki w całej grze** (28.12, 15:59): kroki słychać, gdy biegnie (każde podłoże inaczej), szelest liści, gdy biegnie przez krzaki i trawę. „Takie małe akcenty, a dużo robią.”
+317. **Wodospad i jezioro** (28.12, 16:02, zdjęcie z telewizora): turkusowa płyta u góry wodospadu (brzeg górnego jeziora widziany od spodu) i kropki, piksele na wodzie jeziora z daleka. Naprawić oba.
+318. **Głosy z ElevenLabs** (28.12, 16:08): dotychczasowe śmieszne głosy w grze są do wyrzucenia, wchodzą głosy z ElevenLabs, które właściciel robi w osobnym czacie (19 głównych postaci po 3 wersje). Zasada „bez sztucznych głosów” nie dotyczy tych nagrań.
+319. **Nad wodospadem prawdziwe jeziorko** (28.12, 16:08–16:09): niebieskiej płyty nie ma prawa być widać; u góry woda ma wchodzić w głąb terenu, z brzegami i dnem. Zmierzone: tafla górnego jeziora wystaje 10 m poza krawędź skały, a ostatnie 11 m przed progiem ziemia leży pół metra nad wodą.
+320. **Znajomi mężczyźni: ciało ze studia Character Lab, wykonawcy robią tylko twarz** (28.12, 16:10–16:11). Zapisane w `POSTACIE_LISTA.md`.
