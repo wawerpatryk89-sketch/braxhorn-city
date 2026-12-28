@@ -1,0 +1,3 @@
+studio/*.bin -text
+studio/spis.json -text
+*.py text eol=lf

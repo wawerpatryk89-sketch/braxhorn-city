@@ -1,43 +1,523 @@
 {
- "paczka": "7cc7db0e9c5e539c",
+ "paczka": "111850f5372e6e0c",
  "nazwa": "BRAXHORN Character Lab 71",
- "iv": "2bc9794596cb6c46c7aaeae21c49bdb9",
- "plikow": 1188,
+ "iv": "18e5a3dc54a69d565432fc3419a294ed",
+ "plikow": 1258,
  "kawalki": [
   {
    "n": "studio-000.bin",
-   "b": 45000000,
-   "h": "6c319128238cddac39efcce53abe1327393395e90c79ef76236684edc931d720"
+   "b": 2700000,
+   "h": "31b9f5ed938b9e918bfd7fd48bdd8483dd3a455b1f6948d544f4dc679a841600"
   },
   {
    "n": "studio-001.bin",
-   "b": 45000000,
-   "h": "8bf0306578af34d01af4a64e42bbc61c7c2eb94ae84908543ed15658d0e78afd"
+   "b": 2700000,
+   "h": "4aed2ac3caea6ae3571feb1255c68d79cfa14a8f44e1aa19b96890dad992dbdb"
   },
   {
    "n": "studio-002.bin",
-   "b": 45000000,
-   "h": "4ac8bf2b9d9b2f9258581f525cb694e12315881ed46e1ec4ed034f36286ebaeb"
+   "b": 2700000,
+   "h": "1671a62c0205750d2ad822a03e77e6872fd365b3f992b8559f10ee990bd0dd77"
   },
   {
    "n": "studio-003.bin",
-   "b": 45000000,
-   "h": "62b5b1ea79fc23c62f060d50ad1014d4b3a049fbbefdaed3f345595b8e041d85"
+   "b": 2700000,
+   "h": "a151b5903012b6f033a63d7b616767d90183f84f68250eea482d30e0f296d4bf"
   },
   {
    "n": "studio-004.bin",
-   "b": 45000000,
-   "h": "1791a1c53aed1bac2861a5e96f3d30e7c94df5c5bed8242ee4c5c441e02063a9"
+   "b": 2700000,
+   "h": "cd72f87a58e9971b3e8900ac641a6c99f20e1cd80ff296b06916f4111b0c21e0"
   },
   {
    "n": "studio-005.bin",
-   "b": 45000000,
-   "h": "801686b4d3bb8a46cc5b546c185e504c74aa2b414bca0ba6ee6ec6c9e2ab01bc"
+   "b": 2700000,
+   "h": "a826252fa93beeede716ee286484ea1adf76abb009ca7ab3f4df51c6c106db0f"
   },
   {
    "n": "studio-006.bin",
-   "b": 6091104,
-   "h": "3ed98c5f6de2a4ff55db4554aec24d3871bf41d9c5a2d8afc870d750c39c8a74"
+   "b": 2700000,
+   "h": "e1c5decc44a429b38c3762f7b7825dfac4a6da990bb5942d8442bdfa38332f6f"
+  },
+  {
+   "n": "studio-007.bin",
+   "b": 2700000,
+   "h": "3e860d4f87517f7c897cb45277fc498c3fbd0a078356915e7f1fcb64756fc772"
+  },
+  {
+   "n": "studio-008.bin",
+   "b": 2700000,
+   "h": "b866c1458c414ed82c6e60724ba65f3ae85fa6a75954bbcab1d2afb96a698fa2"
+  },
+  {
+   "n": "studio-009.bin",
+   "b": 2700000,
+   "h": "b377323e3d39828f59428f04cbd21da4f26fffeded5b82a36f2bfcf1dfdee78a"
+  },
+  {
+   "n": "studio-010.bin",
+   "b": 2700000,
+   "h": "7f6ac247811405e00d4d305ce7c3ce59d591bec83a8bcf5562b502677194b8c0"
+  },
+  {
+   "n": "studio-011.bin",
+   "b": 2700000,
+   "h": "e616be0c5e3ca56e90a7c6d885929e507f44363a964c5c6301a6f0b8643c59a2"
+  },
+  {
+   "n": "studio-012.bin",
+   "b": 2700000,
+   "h": "107182c39e7490f7454e55798edb38c3a7576c1bb00c7381fcc42ae145a3c2c6"
+  },
+  {
+   "n": "studio-013.bin",
+   "b": 2700000,
+   "h": "5a6935a94b3a94ad57f5b9ea507bb998424b3e740b2360863d0d193a1f4a6518"
+  },
+  {
+   "n": "studio-014.bin",
+   "b": 2700000,
+   "h": "1746a37bb51318b22d5236bb3840d730dc4d70d1094129f36d6d79097aa2db6f"
+  },
+  {
+   "n": "studio-015.bin",
+   "b": 2700000,
+   "h": "903ee7ba74c9c5bd6945d005a9229861b9008b13e9f7f7c4a3976ea18de16c84"
+  },
+  {
+   "n": "studio-016.bin",
+   "b": 2700000,
+   "h": "8deae4907197aec8e9b5fc7adc5c9b071d1c5eccf7ce64888584746f1515249a"
+  },
+  {
+   "n": "studio-017.bin",
+   "b": 2700000,
+   "h": "58024f469bdc6f41d20545c25d3ceeedf50040b07f46c6ff70d837d732cbdd64"
+  },
+  {
+   "n": "studio-018.bin",
+   "b": 2700000,
+   "h": "bb4653be1059490463241f7fe509e8083202580b332b048336d861dd9976e06f"
+  },
+  {
+   "n": "studio-019.bin",
+   "b": 2700000,
+   "h": "858f4968132ae75f54517bc28d2b3a8ed2b012b9542ca6c580f056f1a565f1b4"
+  },
+  {
+   "n": "studio-020.bin",
+   "b": 2700000,
+   "h": "fd316aa73ae27e0a4a069e684135a071476e2fcb32e7f861cfa560a898cf5198"
+  },
+  {
+   "n": "studio-021.bin",
+   "b": 2700000,
+   "h": "693d1c8f112e0a7109d37ef87d69aeadb8a4b45a6475462cce7e2428becbe8e4"
+  },
+  {
+   "n": "studio-022.bin",
+   "b": 2700000,
+   "h": "d5945df246b0c0823d8ef8c1ce9d59cd4666a90a5eb619d5db83d00225ec4258"
+  },
+  {
+   "n": "studio-023.bin",
+   "b": 2700000,
+   "h": "c2df84b79b074a3533d74205ba6a5830ed911add623d390b0e5207ef4f13432e"
+  },
+  {
+   "n": "studio-024.bin",
+   "b": 2700000,
+   "h": "ffea23a8682c4640b2fa696f5f4ad7c703dc8afade5eed0a274853b4c1e12fd5"
+  },
+  {
+   "n": "studio-025.bin",
+   "b": 2700000,
+   "h": "5426e9044743125235266452122612eb1fc5c24ea6c5bc97c50d0dff6a9d4e00"
+  },
+  {
+   "n": "studio-026.bin",
+   "b": 2700000,
+   "h": "d9c45e085104892b0c51fbf63ac63b5938e2acb6f36ef0489a5a76e3a3508c14"
+  },
+  {
+   "n": "studio-027.bin",
+   "b": 2700000,
+   "h": "7e07c72116516956f83c6a57af820d2daede185c2a7664126e54b1d314f6cefa"
+  },
+  {
+   "n": "studio-028.bin",
+   "b": 2700000,
+   "h": "575a998111c2b1594a4d53bd8379c59b19566f30fe775226e8ceb4a01270d623"
+  },
+  {
+   "n": "studio-029.bin",
+   "b": 2700000,
+   "h": "12e953d431c15f434e7e42914e3f0c6fd225d12731000ec104fc162d46412568"
+  },
+  {
+   "n": "studio-030.bin",
+   "b": 2700000,
+   "h": "5a9837c34ca4df87d18960283139c1469dcf86a4cf70d15967eae6ef1a00bcbb"
+  },
+  {
+   "n": "studio-031.bin",
+   "b": 2700000,
+   "h": "95b49a8fc701d7ed516a59f142dc31837d5267d1744835e03d1e27caf9c143b0"
+  },
+  {
+   "n": "studio-032.bin",
+   "b": 2700000,
+   "h": "c8163ed69d85436d2d9e9cfcbdc389d7957a8a076ea161225e089446fc0db7b2"
+  },
+  {
+   "n": "studio-033.bin",
+   "b": 2700000,
+   "h": "0b49b372ada9bf583947bbc9e43e0906136245438c5cd0d505d0a6bdb07a733e"
+  },
+  {
+   "n": "studio-034.bin",
+   "b": 2700000,
+   "h": "10fb8769f74cb66bfdb0323d99956f61c44949c1285ef263e5477dc57a64b7e1"
+  },
+  {
+   "n": "studio-035.bin",
+   "b": 2700000,
+   "h": "c1d2c6050570e7d1b7e728dabdd5ae463656e32e21139a92ccc2ada76d611809"
+  },
+  {
+   "n": "studio-036.bin",
+   "b": 2700000,
+   "h": "5bc598239d6d957ec7fe48e3427c433f55a4e861dde05854ad36d67d717468b2"
+  },
+  {
+   "n": "studio-037.bin",
+   "b": 2700000,
+   "h": "2ad14a30d2a40ae0296cd2ae68819924dd29f1e21f5a024b3ef6259d81fa53a7"
+  },
+  {
+   "n": "studio-038.bin",
+   "b": 2700000,
+   "h": "c8d460deb861b095a807bdf1de47c8e64a97a5f5469bb761c74994b0927cbb46"
+  },
+  {
+   "n": "studio-039.bin",
+   "b": 2700000,
+   "h": "14a81da030f98e9745a0c9855b7fd426917e61bdee7ec6b79a0f63b3af377e18"
+  },
+  {
+   "n": "studio-040.bin",
+   "b": 2700000,
+   "h": "b170b8673de5d8d04e81fbd61af7d31fa553a83c7b12a8fb976e6b24cae3df71"
+  },
+  {
+   "n": "studio-041.bin",
+   "b": 2700000,
+   "h": "cc6c44c1ad7c13f674a43bfbd535f936152cfd5110fd97e5ec22598e83c5ab83"
+  },
+  {
+   "n": "studio-042.bin",
+   "b": 2700000,
+   "h": "22ed56772a993a9f73ff3751076a936cbaaf4968267ef36ee6469d1013484c8f"
+  },
+  {
+   "n": "studio-043.bin",
+   "b": 2700000,
+   "h": "f6c7ac89034da525ef9baa874f9882d1915a2c604e0f4aeeade65254b4d6c6a0"
+  },
+  {
+   "n": "studio-044.bin",
+   "b": 2700000,
+   "h": "9c8b478aacba14b1ab2c9a21d16f239977f923c05433d48766b7649f822b79c4"
+  },
+  {
+   "n": "studio-045.bin",
+   "b": 2700000,
+   "h": "b4465087266c14e649be3c50199227d3c69d32947854505caca2db912ffc4d1b"
+  },
+  {
+   "n": "studio-046.bin",
+   "b": 2700000,
+   "h": "974038e6ce8f7e3fcf3f55ba1360663e5553e456adeec717bc0c544d797c696c"
+  },
+  {
+   "n": "studio-047.bin",
+   "b": 2700000,
+   "h": "dc14a2f4ef63286c614cf6db4da19dc3794bd034b686cb0c562cb18662d9601b"
+  },
+  {
+   "n": "studio-048.bin",
+   "b": 2700000,
+   "h": "dd13720e1c99f24fd10d3a4add1c88944322c04e779076ad71b5bc2fec3d74c2"
+  },
+  {
+   "n": "studio-049.bin",
+   "b": 2700000,
+   "h": "967f70434c3e81a1c9d601c61570d86462141fdd3d8566dde8c6f1db67057a33"
+  },
+  {
+   "n": "studio-050.bin",
+   "b": 2700000,
+   "h": "b97a7ed25f486253e6b5b135aeb954475ea00b329c438a89c4550fc44728f1f2"
+  },
+  {
+   "n": "studio-051.bin",
+   "b": 2700000,
+   "h": "05052e1e956ab1e5fd37866f0c8c7178d20daec74da13a62e76e9a3ebd261ece"
+  },
+  {
+   "n": "studio-052.bin",
+   "b": 2700000,
+   "h": "e77f88ebacc6d127529326da23af10b5fb50e2e438872013347fda0ed38d9bb6"
+  },
+  {
+   "n": "studio-053.bin",
+   "b": 2700000,
+   "h": "0c5ffe27a46d59b5e2c44abfcebfbc5187e5c944affab581e144635e0a5abe6a"
+  },
+  {
+   "n": "studio-054.bin",
+   "b": 2700000,
+   "h": "80b1a8265e24711a11f8a38c048c7df8d441e3eea1150c05231fc8ebec9ed455"
+  },
+  {
+   "n": "studio-055.bin",
+   "b": 2700000,
+   "h": "a1e115b0c8bf3d135b436f62a03799242d1f73398d6528fcc0755514a13eb965"
+  },
+  {
+   "n": "studio-056.bin",
+   "b": 2700000,
+   "h": "a43afb8c3ad7db1b009b78c00add70612f53ca411a90e5cc3ce050ed39b95451"
+  },
+  {
+   "n": "studio-057.bin",
+   "b": 2700000,
+   "h": "ee7c08aead1e42b4bc1a81624736891cab6e12859a45c7218df73e04070eceab"
+  },
+  {
+   "n": "studio-058.bin",
+   "b": 2700000,
+   "h": "3771d8f0a90bda7a8e71d3a393ea70503249f5db2f243afc7deae2510bce197a"
+  },
+  {
+   "n": "studio-059.bin",
+   "b": 2700000,
+   "h": "1e6a143fa7f0993a9dfa06414be69710deaf5ad3bb9e52c920a2b599104193a7"
+  },
+  {
+   "n": "studio-060.bin",
+   "b": 2700000,
+   "h": "0fc37edcbe6be1e658f61dba3000fcc899fc7ecbf1b5571cdee541cde96bbbe4"
+  },
+  {
+   "n": "studio-061.bin",
+   "b": 2700000,
+   "h": "934bf78919a980177e1cc5e83f5aff5fb9f5a9612abe445fe61db9c465a3b280"
+  },
+  {
+   "n": "studio-062.bin",
+   "b": 2700000,
+   "h": "a9b023f0dbb4620b9ddf830700ff95b7acda7914ef49a0fa19d13fe190b35572"
+  },
+  {
+   "n": "studio-063.bin",
+   "b": 2700000,
+   "h": "8e0963cbaf60668eda3f1fde53cf3ae42565f9efff9acf9a625f3734ac77fcd4"
+  },
+  {
+   "n": "studio-064.bin",
+   "b": 2700000,
+   "h": "1cf5752af20eb72af773f2ee7375afdc0e6efdc5d0c20261687cdac4f9bfa572"
+  },
+  {
+   "n": "studio-065.bin",
+   "b": 2700000,
+   "h": "9fb453cc8cda0df05f6f8d54be1b23b46b2a420377dc5370ab1d15fe0d901225"
+  },
+  {
+   "n": "studio-066.bin",
+   "b": 2700000,
+   "h": "bf3242e88f5f092c9a13d88bf15d325aec1fa283cfec447fefb09b2a12a0d6cf"
+  },
+  {
+   "n": "studio-067.bin",
+   "b": 2700000,
+   "h": "f05cc48b9b63c8857f20e6397eae8b50f1fa09048b47677dd3011b2b0130c977"
+  },
+  {
+   "n": "studio-068.bin",
+   "b": 2700000,
+   "h": "5ac3ab332ee5f31421266fc2d2a732a472dccb16ed1561119f9f15721b4ef879"
+  },
+  {
+   "n": "studio-069.bin",
+   "b": 2700000,
+   "h": "44627cb06f63cffab14e3021de909f6ba4f10061458f44e9a74844846f12e838"
+  },
+  {
+   "n": "studio-070.bin",
+   "b": 2700000,
+   "h": "2eaee48de6cde01e804377236e27ab8f22bd17979c797ff464303d3e126c3614"
+  },
+  {
+   "n": "studio-071.bin",
+   "b": 2700000,
+   "h": "f887be4e7f48602d41ec020efdf7cff9e26fa09e970f16acf35aecc82502b894"
+  },
+  {
+   "n": "studio-072.bin",
+   "b": 2700000,
+   "h": "44680f4d32444297036e2e62aca662e5da2c4dee5d6cfece894fef397206df2b"
+  },
+  {
+   "n": "studio-073.bin",
+   "b": 2700000,
+   "h": "10d558558a22c56b023d3fddfd7a0144b51a37adc1fcf817b7f484660683d0a5"
+  },
+  {
+   "n": "studio-074.bin",
+   "b": 2700000,
+   "h": "dd37420ac711ed43b4d364a3840f48f9871e224a28b3f8d527898c772e9099d7"
+  },
+  {
+   "n": "studio-075.bin",
+   "b": 2700000,
+   "h": "5c1b6aa5838c64c03926dbf8b0db0befedb64640240602263c649f0653c52663"
+  },
+  {
+   "n": "studio-076.bin",
+   "b": 2700000,
+   "h": "bd58c551e4167efc9f45dc093de7e1150d28a4ee3a6b2b6b43c65e9d8689e52a"
+  },
+  {
+   "n": "studio-077.bin",
+   "b": 2700000,
+   "h": "0b7a35372c3c199f256bceb4cdb910f1ba351d47c1961fa21fae678399ff99db"
+  },
+  {
+   "n": "studio-078.bin",
+   "b": 2700000,
+   "h": "0644248794553c8534b23b55a40dddad4f80fe205de086f8b6ec42c5d38b9e4b"
+  },
+  {
+   "n": "studio-079.bin",
+   "b": 2700000,
+   "h": "e1850fc3f30b1f50d903d46f46e8d55af31b379e5eea3184cf1f1918796561e3"
+  },
+  {
+   "n": "studio-080.bin",
+   "b": 2700000,
+   "h": "6ca1f4a7f5c863d1f51b02487b770591010c826063064102e73a8128526f35ab"
+  },
+  {
+   "n": "studio-081.bin",
+   "b": 2700000,
+   "h": "ab00fee3251ecc16ab5349e74e2d66b407534d96c47ed67a9ee05585ebe3a1b9"
+  },
+  {
+   "n": "studio-082.bin",
+   "b": 2700000,
+   "h": "abb1ae2fca68d4f3fd969d1279a00e85513df0908e7858581596353c1e421509"
+  },
+  {
+   "n": "studio-083.bin",
+   "b": 2700000,
+   "h": "d6259e6eaf4ca1d81788e6d5a49b49982cb8295c5d489df7a82738f1e1256c6d"
+  },
+  {
+   "n": "studio-084.bin",
+   "b": 2700000,
+   "h": "d1412e9f4e17acd2711505caff17475e5d87d8baa05782aecd2164a0655d1313"
+  },
+  {
+   "n": "studio-085.bin",
+   "b": 2700000,
+   "h": "fc5238d7ebb43a5a67cedfc552ae05ef35f7b77cbab69a638a906f9815fdd68d"
+  },
+  {
+   "n": "studio-086.bin",
+   "b": 2700000,
+   "h": "5e8adf6160833b86c8640d54fd7d68759be0035c8cbdc51eb22cbbaa749d9b9f"
+  },
+  {
+   "n": "studio-087.bin",
+   "b": 2700000,
+   "h": "2782ce8fabc459f6b771f3da8228a42e40cea5b719b9be35780222eb2f72bb91"
+  },
+  {
+   "n": "studio-088.bin",
+   "b": 2700000,
+   "h": "63f9a9565b00efed3cc9a9e790269d2e79f396e57e9e5272e1a24a2e818a38cf"
+  },
+  {
+   "n": "studio-089.bin",
+   "b": 2700000,
+   "h": "c0bf79553c4057d2e6045926b440333b030f42047b39600e9112c06d56b7e977"
+  },
+  {
+   "n": "studio-090.bin",
+   "b": 2700000,
+   "h": "66bae95777d5e6bcd4e8212904edab4e292aab0f74b32c06b675aba40c50445b"
+  },
+  {
+   "n": "studio-091.bin",
+   "b": 2700000,
+   "h": "1a8e4b170cd863ec76e6e9a027eb3dfd3ca3cd4c25eb157bd9fa6f5c457283ce"
+  },
+  {
+   "n": "studio-092.bin",
+   "b": 2700000,
+   "h": "e6ef989ab8f42ae22454513d94ec3cb4ff5bcaeaa50a2f4ca7cde6669f82b4e8"
+  },
+  {
+   "n": "studio-093.bin",
+   "b": 2700000,
+   "h": "cb83f380313ed458256a5f2a41ee5e1b37a381676f643b657a326233d1821a98"
+  },
+  {
+   "n": "studio-094.bin",
+   "b": 2700000,
+   "h": "1742a0fb15dcb3e4ea32f7d427a8b9444b412179504855bb8d954cd36afa7029"
+  },
+  {
+   "n": "studio-095.bin",
+   "b": 2700000,
+   "h": "2b04d0a9e1c0c7a7dd97c21aa98086fd3db6338db8caadcc11af49a764829acc"
+  },
+  {
+   "n": "studio-096.bin",
+   "b": 2700000,
+   "h": "e2f8c6c7ecfff6e40eb41f15440cebbc10e6451b2b8acdc92294a777c9683a85"
+  },
+  {
+   "n": "studio-097.bin",
+   "b": 2700000,
+   "h": "9ae3281b21516a0f7a6c84505756e58cb07bf10f8949db25fb153b1ffb3c8cbd"
+  },
+  {
+   "n": "studio-098.bin",
+   "b": 2700000,
+   "h": "e792a7d48f442b13997be612c7e159d29e754266a46d37522ba571b4e65170d9"
+  },
+  {
+   "n": "studio-099.bin",
+   "b": 2700000,
+   "h": "2adb17cd0d575b4b3218c65c7a4df3c91f95b046111010f83ce4b25c3634a4f1"
+  },
+  {
+   "n": "studio-100.bin",
+   "b": 2700000,
+   "h": "78c53be5dc1c4c898d6dfbee30d5deebaed2f49f0d8d563714707ebb7e5d65fc"
+  },
+  {
+   "n": "studio-101.bin",
+   "b": 2700000,
+   "h": "b2f4e9e96b3ab948e963eaed280f80e97709115b7a3481c52a4c5ff3e495164b"
+  },
+  {
+   "n": "studio-102.bin",
+   "b": 1012112,
+   "h": "b27321e71fa6c925a1397695ce888a26731f18f618a2c1825c92fbf0a49a3008"
   }
  ]
 }
