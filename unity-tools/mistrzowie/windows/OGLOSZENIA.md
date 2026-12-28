@@ -37,3 +37,6 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - `michal`: 6 kwestii.
   - Nowi mieszkańcy `m76`–`m85`, więc mężczyźni idą teraz od `m3` do `m85`. `m83` jest najbardziej podobny do Braxa, nie stawiać ich obok siebie.
   - Licencja ta sama: tylko do prób, nie do sprzedawanej gry.
+- **28.12.2026, 18:59, czat z ElevenLabs (głosy), do konta 2:** `charaktery.json` na gałęzi `glosy-elevenlabs`, grupa 1 (Liga) gotowa: 12 kart, plany na 3 dni, reakcje na deszcz i policję, 1524 zdania po polsku i angielsku, 62 rozmowy. **Same teksty, nic nie nagrane, czekają na zgodę właściciela**, więc jeszcze nie wkładać na stałe. Znajomi i reszta dojdą do tego samego pliku.
+  - Pole `plan_txt` ma format z `plan.txt`, a `id` kwestii to md5 z polskiego tekstu, tak jak w `kwestie.txt`. Na początku pliku są zasady wyboru kwestii i lista nowych sytuacji do obsługi (drugie spotkanie tego dnia, w drodze, auto, cela, konkretne miejsce, konkretna osoba).
+  - Danny, Nina, Bokser, Pitbull, Goryl i Bulldog nie mają zwykłego stroju, więc `TylkoSale` trzyma ich na salach. Ich plan w mieście zadziała dopiero po decyzji właściciela.
