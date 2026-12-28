@@ -12,7 +12,10 @@ public sealed class AraDzien : Dzien
         bool noc = h > 19.8f || h < 5.6f, swit = h >= 5.6f && h < 7.6f, zmierzch = h > 18.2f && h <= 19.8f, upal = Natura.Upal; float gd = Pl(P, Natura.Gracz);
         if (noc) { yield return new Sc("sen przy stadzie", 9f, 0f, Sen); yield return new Sc("czuwanie", .35f, 90f, Czujka); yield break; }
         if (Daleko) { yield return new Sc("powrot do stada", 20f, 0f, Powrot); yield break; }
-        yield return new Sc("zerowanie", 3f, 0f, Zerowanie);
+        // wiekszosc dnia w powietrzu: stado zrywa sie, robi rundy nad koronami albo plaza i siada na krotko (28.12.2026, 22:45)
+        yield return new Sc("lot stada", 4.5f + wesoly * 2f, 24f, LotStada);
+        yield return new Sc("lot po okolicy", 3f + ciekawski * 2f, 20f, LotSamej);
+        yield return new Sc("zerowanie", 1.3f, 14f, Zerowanie);
         yield return new Sc("czujka", .5f + odwazny * .8f, 45f, Czujka);
         yield return new Sc("nawolywanie", (swit ? 3f : zmierzch ? 1.5f : .45f) + gadula * 1.5f, 40f, Nawolywanie);
         yield return new Sc("we dwoje", .6f + wesoly * .9f, 55f, WeDwoje);
@@ -51,6 +54,13 @@ public sealed class AraDzien : Dzien
     }
 
     // ---------------- sceny ----------------
+    List<Vector3> Runda(float r0, float r1, int n) { var l = new List<Vector3>(); var c = a.DomP; float k = L(0f, 360f), zn = Los(.5f) ? 1f : -1f, r = L(r0, r1) * S; for (int i = 0; i < n; i++) { k += zn * L(48f, 82f); l.Add(c + Quaternion.Euler(0f, k, 0f) * Vector3.forward * r * L(.75f, 1.25f)); } Vector3 w; PrzyDomu(Rozrzut * .8f, out w); l.Add(w); return l; }
+    // cale stado zrywa sie jedna po drugiej i razem robi rundy
+    IEnumerator LotStada()
+    {
+        if (!z.stado) { yield return LotSamej(); yield break; } Glos("Zew", G(1f)); yield return Rob("Stoi", L(.3f, .7f), .2f); var tr = Runda(26f, 62f, Random.Range(5, 9)); int n = 1; foreach (var q in new List<Zwierze>(z.stado.Sztuki)) { var o = q as Ara; if (!o || o == a || !o.isActiveAndEnabled || o.WLocie || o.MaTrase || Los(.12f)) continue; o.LecTrasa(tr, .25f * n + L(0f, .3f), new Vector3(L(-1f, 1f) * (1.4f + .4f * n), 0f, L(-1f, 1f) * (1.4f + .4f * n))); n++; } a.LecTrasa(tr, .01f, Vector3.zero); yield return Czekaj(1f);
+    }
+    IEnumerator LotSamej() { if (Los(.5f + gadula * .4f)) Glos("Zew", G(1f)); yield return Rob("Stoi", L(.3f, .8f), .2f); a.LecTrasa(Runda(18f, 48f, Random.Range(3, 7)), .01f, Vector3.zero); yield return Czekaj(1f); }
     // chodzi po ziemi i dziobie: kilka miejsc po kolei, miedzy nimi rozglada sie albo chwile stoi
     IEnumerator Zerowanie()
     {

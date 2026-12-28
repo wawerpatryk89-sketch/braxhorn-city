@@ -41,6 +41,9 @@ public class Ara : Zwierze
     /// lot w ramach sceny dnia (nie przerywa sceny)
     public void Lec(Vector3 dokad) { cel = Ziemia(dokad); Graj("Start", CzasStartu); if (auSkrzydla.clip) { auSkrzydla.volume = skrzydla * glosnosc; auSkrzydla.PlayDelayed(.30f); } nastepnyZew = Random.Range(1.5f, 5f); }
 
+    // LOT PO TRASIE (wlasciciel, 28.12.2026, 22:45: "ptaki nie na ziemi, tylko maja latac"): kilka punktow po kolei bez siadania, dopiero ostatni to ladowanie
+    readonly System.Collections.Generic.Queue<Vector3> trasa = new System.Collections.Generic.Queue<Vector3>(); float trasaPo = -1f, fala; public bool MaTrase { get { return trasa.Count > 0 || trasaPo > 0f; } }
+    public void LecTrasa(System.Collections.Generic.IList<Vector3> p, float po, Vector3 obok) { trasa.Clear(); if (p.Count == 0) return; foreach (var q in p) trasa.Enqueue(q + obok); if (dzien != null) dzien.Przerwij(); trasaPo = Time.time + Mathf.Max(.01f, po); fala = Random.value * 6.28f; }
     public override void Uciekaj(Vector3 od) { if (WLocie) return; spokoj = 4f; Odlec(Dokad(od, 24f)); }
     /// jedna zrywa sie przed czlowiekiem, reszta stada w poblizu leci za nia po chwili, kazda troche gdzie indziej
     void Poderwij(Vector3 dokad) { if (!stado) return; foreach (var q in stado.Sztuki) { var o = q as Ara; if (!o || o == this || o.WLocie || !o.isActiveAndEnabled || (o.transform.position - transform.position).sqrMagnitude > 81f) continue; o.ploszPo = Time.time + Random.Range(.15f, .9f); o.ploszDo = dokad + new Vector3(Random.Range(-3.5f, 3.5f), 0f, Random.Range(-3.5f, 3.5f)); } }
@@ -63,10 +66,11 @@ public class Ara : Zwierze
             case "Leci":
                 auSkrzydla.volume = Mathf.MoveTowards(auSkrzydla.volume, skrzydla * glosnosc * .55f, dt * .06f);                  // w rownym locie jeszcze ciszej niz przy starcie
                 nastepnyZew -= dt; if (nastepnyZew <= 0f) { nastepnyZew = Random.Range(7f, 15f); Glos("Zew", glos); }
-                Skret(cel, 100); var p = transform.position; var plasko = cel - p; plasko.y = 0; float odl = plasko.magnitude;
-                float docelowa = odl > 6f ? cel.y + wysokoscLotu : cel.y + .55f + odl * .35f, vv = Mathf.Lerp(predkoscLotu * .35f, predkoscLotu, Mathf.Clamp01(odl / 8f));
+                if (trasa.Count > 0 && (new Vector2(cel.x - transform.position.x, cel.z - transform.position.z)).sqrMagnitude < 81f) { cel = trasa.Count > 1 ? trasa.Dequeue() : Ziemia(trasa.Dequeue()); koniec = t + 60f; }
+                Skret(cel, trasa.Count > 0 ? 62f : 100f); var p = transform.position; var plasko = cel - p; plasko.y = 0; float odl = plasko.magnitude;
+                float docelowa = trasa.Count > 0 ? Mathf.Max(Ziemia(p).y, cel.y) + wysokoscLotu + Mathf.Sin(Time.time * .7f + fala) * 1.6f : odl > 6f ? Mathf.Max(cel.y + Mathf.Min(wysokoscLotu, 2f + odl * .42f), cel.y) : cel.y + .55f + odl * .35f, vv = Mathf.Lerp(predkoscLotu * .35f, predkoscLotu, Mathf.Clamp01(odl / 8f));
                 p += transform.forward * vv * dt; p.y = Mathf.MoveTowards(p.y, docelowa, 2.4f * dt); transform.position = p;
-                if ((odl < 1.3f && p.y < cel.y + 1.2f) || t > koniec) { hC = p.y; cel = Ziemia(p + transform.forward * .9f); Graj("Ladowanie", CzasLadowania, .08f); }
+                if (trasa.Count == 0 && odl < 1.3f && p.y < cel.y + 1.2f || t > koniec) { hC = p.y; cel = Ziemia(p + transform.forward * .9f); Graj("Ladowanie", CzasLadowania, .08f); }
                 return;
             case "Ladowanie":
                 float a = Mathf.Clamp01(t / DotkniecieZiemi), s = a * a * (3 - 2 * a); var q = transform.position; var w = cel - q; w.y = 0;
@@ -86,6 +90,7 @@ public class Ara : Zwierze
                 break;
         }
         if (!samodzielne) { if (t >= koniec && stan != "Stoi" && stan != "Spi") Graj("Stoi", 1e9f); return; }
+        if (trasaPo > 0f && Time.time >= trasaPo) { trasaPo = -1f; if (!WLocie && trasa.Count > 0) { spokoj = 6f; Lec(trasa.Dequeue()); return; } }
         if (ploszPo > 0f && Time.time >= ploszPo) { ploszPo = -1f; spokoj = 6f; Odlec(ploszDo); return; }
         var g = Gracz();
         if (g && spokoj <= 0)

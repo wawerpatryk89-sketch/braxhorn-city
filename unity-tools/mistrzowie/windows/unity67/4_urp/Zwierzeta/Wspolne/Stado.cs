@@ -55,6 +55,8 @@ public sealed class Stado : MonoBehaviour
     /// <summary>ten marsz stado robi biegiem: klan hien truchtem, zebry galopem (właściciel 27.12, 05:47: „hieny chodzą, ale nie biegają”)</summary>
     public bool Biegiem { get; private set; }
     float SzansaBiegu() { var t = wzor ? wzor.GetComponent<Zwierze>() : null; float w = t is Hiena ? .8f : t is Zebra ? .6f : t is Malpa ? .65f : t is Zyrafa ? .4f : t is Tygrys ? .4f : t is Slon ? .08f : .3f; var k = Camera.main; return k && (k.transform.position - srodek).magnitude < 170f * skala ? w : w * .5f; }
+    /// <summary>Rezyser: cale stado idzie w to miejsce (np. przez droge przed jeepem)</summary>
+    public void PrzejdzDo(Vector3 p, bool biegiem) { Rusz(p, false); Biegiem = biegiem; }
     void Rusz(Vector3 p, bool woda) { Biegiem = Random.value < SzansaBiegu() * (woda ? .5f : 1f); wodz = null; foreach (var z in kto) if (z && z.mozg_Zyje && (z.mozg == null || !z.mozg.mlode)) { wodz = z; break; } if (!wodz) return; dokad = p; doWody = woda; wedruje = true; PrzyWodzie = false; odWedr = Time.time; slad.Clear(); slad.Add(wodz.transform.position); wodz.Dom(p); }
     void Prowadz()
     {

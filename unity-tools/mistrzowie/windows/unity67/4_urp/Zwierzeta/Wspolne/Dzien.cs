@@ -11,7 +11,7 @@ public abstract class Dzien
     // gdy człowiek patrzy (kamera bliżej niż ok. 100–170 m), zwierzę wybiera sceny z ruchem trzy razy chętniej, leżenie i sen prawie wcale, przerwy między scenami są krótkie,
     // a zaczęte leżenie kończy po kilku sekundach. Daleko od człowieka żyje po swojemu. Nocą gatunki dzienne dalej śpią.
     static int wKl = -1; static Vector3 wKam; bool pasywna; float koniecPas;
-    static readonly string[] Ruch = { "zabaw", "berk", "gonit", "galop", "polowan", "sprint", "zapasy", "sparing", "proba sil", "walka", "klotni", "podchod", "czajka", "bryk", "szarz", "przepych", "wypedz", "przeciag", "tropien", "lot", "skok", "ryk", "trabien", "kapiel", "prysznic", "zabran", "wolani", "nawolyw", "tygrysa", "powitan", "ogier", "wspin" };
+    static readonly string[] Ruch = { "zabaw", "berk", "gonit", "galop", "polowan", "sprint", "zapasy", "boks", "zasadzk", "sparing", "proba sil", "walka", "klotni", "podchod", "czajka", "bryk", "szarz", "przepych", "wypedz", "przeciag", "tropien", "lot", "skok", "ryk", "trabien", "kapiel", "prysznic", "zabran", "wolani", "nawolyw", "tygrysa", "powitan", "ogier", "wspin" };
     static readonly string[] Bezruch = { "legowisk", "drzemk", "sen", "odpoczyn", "cien", "lezen", "przezuw", "wygrzew", "mycie", "wpatrz", "nasluch", "czuwan", "warta", "patrzy", "pod matka", "przy matce", "przy doroslym" };
     static bool Ma(string n, string[] l) { foreach (var x in l) if (n.Contains(x)) return true; return false; }
     /// <summary>0 = nikt nie patrzy, 1 = człowiek jest blisko</summary>

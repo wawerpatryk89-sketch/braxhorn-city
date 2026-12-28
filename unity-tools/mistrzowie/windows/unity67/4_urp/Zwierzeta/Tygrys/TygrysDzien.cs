@@ -19,6 +19,8 @@ public sealed class TygrysDzien : Dzien
         yield return new Sc("zabawa w berka", 2.2f * wesoly * (upal ? .5f : 1f), 80f, Berek);
         yield return new Sc("czajka na drugiego", 2.4f * wesoly * (upal ? .5f : 1f), 90f, Czajka);
         yield return new Sc("zapasy", 2.2f * wesoly * (upal ? .4f : 1f), 95f, Zapasy);
+        yield return new Sc("boks na lapach", 2.4f * wesoly * (upal ? .5f : 1f), 85f, Boks);
+        yield return new Sc("zasadzka na auto", Natura.GraczAuto && DrogiWyspy.Od(P) < 34f * S ? 5f * (.5f + odwazny) : 0f, 45f, Zasadzka);
         yield return new Sc("powitanie", 1.4f, 120f, Powitanie);
         yield return new Sc("lezenie razem", 1.1f * (.4f + leniwy), 200f, Razem);
         yield return new Sc("polowanie", g > .28f ? (swit || zmierzch || noc ? 4.2f : 1.7f) * (.4f + g) : .3f, 110f, Polowanie);
@@ -137,6 +139,23 @@ public sealed class TygrysDzien : Dzien
         }
     }
     void Umyka(Zwierze k, Zwierze od, float zak) { var u = k.transform.position - od.transform.position; u.y = 0f; u = u.sqrMagnitude < .1f ? k.transform.forward : u.normalized; var dom = z.stado ? z.stado.transform.position : k.transform.position; for (int i = 0; i < 10; i++) { var v = Quaternion.Euler(0f, zak * L(15f, 55f) + (i > 3 ? L(-90f, 90f) : 0f), 0f) * u; Vector3 q; if (k.Grunt(k.transform.position + v * L(9f, 15f) * S, out q) && (!z.stado || Pl(q, dom) < z.stado.teren * 1.1f)) { k.RozkazIdz(q, true, L(.9f, 1f)); return; } } k.RozkazIdz(dom, true, .9f); }
+    // na zadnich lapach, piers w piers (NaLapach.cs)
+    IEnumerator Boks()
+    {
+        var d = Najblizszy(70f * S); if (!Zapros(d, 1.6f)) { yield return Odmowa(d); yield break; } yield return Zacheta(d);
+#if BRAX_WINDOWS
+        if (NaLapach.Zacznij(z, d.Zw)) { yield return Az(() => !NaLapach.Trwa(z), 40f); if (d.Zw && Los(.6f)) yield return Gonitwa(d); yield return Koniec(d); yield break; }
+#endif
+        yield return Walka(d); yield return Koniec(d);
+    }
+    // czai sie w krzakach przy drodze przed jadacym autem; gdy auto minie, biegnie obok miedzy drzewami, a potem odpuszcza i ryczy za nim
+    IEnumerator Zasadzka()
+    {
+        var v = Natura.GraczPredkosc; v.y = 0f; var na = Natura.Gracz + Vector3.ClampMagnitude(v * 4f, 46f * S); Vector3 q; if (!DrogiWyspy.Obok(Pl(na, P) < 60f * S ? na : P, L(6.5f, 10f) * S, 40f * S, z, out q)) yield break; if (Pl(q, P) < 45f * S) yield return Idz(q, 1.2f, Pl(q, P) > 14f * S); var dr = DrogiWyspy.Najblizszy(P); z.StanPrzodem(dr); yield return Az(() => z.KatDo(dr) < 16f, 3f); z.Rozkaz("Stoi", 40f, .4f); if (Po) { Po.Przysiad = 1f; Po.SzyjaDol = .35f; }
+        float kon = Time.time + 24f, min = 1e9f; while (Time.time < kon && Natura.GraczAuto) { float g = Pl(Natura.Gracz, P); Patrz(Natura.Gracz + Vector3.up * 1.2f, 1f); if (z.KatDo(Natura.Gracz) > 70f) z.ObrocDo(Natura.Gracz, 60f); min = Mathf.Min(min, g); if (g < 15f * S || min < 32f * S && g > min + 5f * S) break; yield return Czekaj(.2f); }
+        if (Po) Po.Zeruj(); if (!Natura.GraczAuto || Pl(Natura.Gracz, P) > 60f * S) { yield return Przeciaga(); yield break; } Glos("Warczenie", .9f); float strona = 0f; kon = Time.time + L(5.5f, 9.5f); while (Time.time < kon && Natura.GraczAuto) { var gv = Natura.GraczPredkosc; gv.y = 0f; if (gv.magnitude < 1.5f) break; var f = gv.normalized; var bok = Vector3.Cross(Vector3.up, f); if (strona == 0f) strona = Vector3.Dot(P - Natura.Gracz, bok) < 0f ? -1f : 1f; var c = Natura.Gracz + bok * strona * L(6.5f, 8.5f) * S + f * 5f * S + gv * .5f; if (z.Grunt(c, out q)) z.RozkazIdz(q, true, 1.35f); yield return Czekaj(.3f); }
+        z.Rozkaz("Stoi", 5f, .35f); z.StanPrzodem(Natura.Gracz); yield return Czekaj(.8f); z.Rozkaz("Stoi", 5f, .35f); Patrz(Natura.Gracz + Vector3.up); if (Los(.65f)) Glos("Ryk", 1f); yield return Czekaj(L(2f, 3.5f)); NiePatrz(); if (Miejsce(8f, 18f, out q)) yield return Idz(q);
+    }
     IEnumerator Zapasy() { var d = Najblizszy(70f * S); if (!Zapros(d, 1f)) { yield return Odmowa(d); yield break; } yield return Zacheta(d); yield return Walka(d); if (Los(.4f)) yield return Gonitwa(d); yield return Koniec(d); }
     // zapasy na niby: naprzeciw siebie, przypad, doskok, odskok; warczenie, ale zebow nie uzywa
     IEnumerator Walka(Dzien d)
@@ -172,6 +191,6 @@ public sealed class TygrysDzien : Dzien
     {
         var o = m.Zwierzyna(170f * S); if (!o) { yield return Trop(); yield break; } yield return Spojrz(Glowa(o), L(1.5f, 3f)); float kon = Time.time + 70f; while (o && o.mozg_Zyje && Time.time < kon && Pl(P, o.transform.position) > 42f * S) { Patrz(Glowa(o), .8f); z.RozkazIdz(Przed(z, o, 34f * S), false, 1.25f); yield return Czekaj(L(2f, 3.5f)); if (Los(.25f)) { z.Rozkaz("Stoi", 3f, .4f); yield return Czekaj(L(1f, 2f)); } } NiePatrz(); if (o && o.mozg_Zyje && Pl(P, o.transform.position) < 60f * S) m.Zapoluj(o);
     }
-    public IEnumerator Pokaz_Zabawa() { var d = Najblizszy(200f * S); if (d == null) yield break; d.Przerwij(); gosc = d; Przejmij(d); yield return Zacheta(d); yield return Gonitwa(d); yield return Walka(d); yield return Gonitwa(d); yield return Obok(d, 14f); }
+    public IEnumerator Pokaz_Zabawa() { var d = Najblizszy(200f * S); if (d == null) yield break; d.Przerwij(); gosc = d; Przejmij(d); yield return Zacheta(d); yield return Gonitwa(d); yield return Boks(); }
     public IEnumerator Pokaz_Ryk() { yield return Ryk(); }
 }
