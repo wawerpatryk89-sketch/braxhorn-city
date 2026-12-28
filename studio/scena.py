@@ -7,6 +7,13 @@ RATE = 48000
 
 def render(root=ROOT):
     root=root.resolve()
+    public = not clean_path(root, "glosy.csv").exists()
+    if public:
+        from studio import validate
+        from zwrot import verify
+        entries, _ = validate(root)
+        received = clean_path(root, "Odbior")
+        clips = verify(received, entries)
     raw=clean_path(root,"scena.csv").read_text(encoding="utf-8-sig")
     reader=csv.reader(io.StringIO(raw,newline=""),delimiter=";" if ";" in raw.split("\n")[0] else ",",strict=True)
     check(next(reader,[])==["zestaw","postać","nazwa pliku","start_ms","głośność_db"],"Sprawdź nagłówek scena.csv")
@@ -17,19 +24,25 @@ def render(root=ROOT):
         check(len(row)==5,msg+" — oczekuję 5 pól")
         group,role,name,start,db=[v.strip() for v in row]
         check(group in SETS,msg+" — nieznany zestaw")
-        if group not in cache:
-            cache[group]={key(j.name):j for j in jobs(group,root)}
-        j=cache[group].get(key(filename(name,msg)))
-        check(j and key(role)==key(j.role),msg+" — brak takiej kwestii u tej postaci")
-        check(j.status()=="pomin",msg+" — nagranie nie jest gotowe lub zmieniło się")
+        k=key(filename(name,msg))
+        if public:
+            check(group=="teksty" and k in clips,msg+" — oczekiwano nagrania produkcyjnego")
+            actor,target,digest=clips[k]
+        else:
+            if group not in cache:
+                cache[group]={key(j.name):j for j in jobs(group,root)}
+            j=cache[group].get(k)
+            check(j and j.status()=="pomin",msg+" — nagranie nie jest gotowe lub zmieniło się")
+            actor,target,digest=j.role,j.target,hash_file(j.target)
+        check(key(role)==key(actor),msg+" — brak takiej kwestii u tej postaci")
         ms=int(start); db=float(db.replace(",","."))
         check(0<=ms<900000 and -60<=db<=12,msg+" — start 0–899999 ms, poziom od -60 do +12 dB")
-        with wave.open(str(j.target),'rb') as w:
+        with wave.open(str(target),'rb') as w:
             check(w.getframerate()==RATE and w.getnchannels()==1 and w.getsampwidth()==2,msg+" — wymagany WAV z tego studia")
             count=w.getnframes()
         first=ms*48
         check(first+count<=900*RATE,msg+" — scena przekracza 15 minut")
-        rows.append((first,count,db,j,hash_file(j.target)))
+        rows.append((first,count,db,actor,target,digest))
     check(rows,"Brak kwestii do złożenia")
     rows.sort(key=lambda r:r[0])
     total=max(s+n for s,n,*_ in rows)
@@ -37,15 +50,15 @@ def render(root=ROOT):
     dest=[clean_path(root,Path("Scena")/f) for f in ("rozmowa.wav","os_czasu.json")]
     meta={"sampleRate":RATE,"durationSamples":total,"events":[]}
     mix=array.array("f",[0])*total
-    for start,count,db,j,digest in rows:
-        with wave.open(str(j.target),"rb") as w:
+    for start,count,db,actor,target,digest in rows:
+        with wave.open(str(target),"rb") as w:
             pcm=array.array("h",w.readframes(count))
-        check(len(pcm)==count and hash_file(j.target)==digest,"Plik zmienił się w czasie montażu")
+        check(len(pcm)==count and hash_file(target)==digest,"Plik zmienił się w czasie montażu")
         if sys.byteorder!="little":pcm.byteswap()
         gain=10**(db/20)
         for i,x in enumerate(pcm):
             mix[start+i]+=x*gain
-        meta["events"].append(dict(character=j.role,clip=j.target.relative_to(root).as_posix(),
+        meta["events"].append(dict(character=actor,clip=target.relative_to(received if public else root).as_posix(),
             startMs=start//48,startSample=start,durationSamples=count,endSample=start+count,
             gainDb=db,sha256=digest))
     peak=max(abs(min(mix)),abs(max(mix)))

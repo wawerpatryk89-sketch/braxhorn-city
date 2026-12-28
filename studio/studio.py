@@ -150,17 +150,27 @@ def main():
     for out in (sys.stdout,sys.stderr):
         if hasattr(out,"reconfigure"):out.reconfigure(encoding="utf-8")
     p=argparse.ArgumentParser(description="BRAXHORN CITY • studio głosów PL")
-    p.add_argument("akcja",choices=["start","sprawdz","oddaj","przyjmij","postacie"],nargs="?",default="sprawdz")
+    p.add_argument("akcja",choices=["start","sprawdz","oddaj","przyjmij","postacie","zwroc","odbierz"],nargs="?",default="sprawdz")
     p.add_argument("zip",nargs="?",type=Path)
     p.add_argument("--zastap",action="store_true")
+    p.add_argument("--projekt",type=Path,help="Katalog danych, także z dotychczasowej paczki Windows")
     a=p.parse_args()
-    if a.akcja=="postacie":print("\n".join(roster(ROOT).values()));return
-    if a.akcja=="oddaj":export(ROOT);return
+    root=a.projekt.resolve(strict=True) if a.projekt else ROOT
+    if a.akcja=="postacie":print("\n".join(roster(root).values()));return
+    if a.akcja=="oddaj":export(root);return
+    if a.akcja=="zwroc":
+        from zwrot import send
+        send(root)
+        return
+    if a.akcja=="odbierz":
+        from zwrot import receive
+        receive(root,a.zip or root/"Dla_Claude.zip",a.zastap)
+        return
     if a.akcja=="przyjmij":
         check(a.zip is not None,"Podaj ścieżkę do Do_Sound.zip")
-        import_set(ROOT,a.zip,a.zastap)
-    if a.akcja=="start":init(ROOT)
-    status(ROOT)
+        import_set(root,a.zip,a.zastap)
+    if a.akcja=="start":init(root)
+    status(root)
 
 if __name__=="__main__":
     try:main()
