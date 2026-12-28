@@ -28,8 +28,8 @@ public sealed class BraxWyspaGra : MonoBehaviour
     void Plywanie()
     {
         var g = BraxChampionsGry.Gracz; if (!g) { plynie = false; return; } if (!NaWyspie || g.vessel || g.seat || g.championsCar || g.Martwy) { if (plynie) g.ExitSwimmingZone(Strefa); plynie = false; return; }
-        var p = g.transform.position; bool w = BraxWyspaJeziora.Tafla(p, out float ta); float gl = 0f; if (w) gl = Physics.Raycast(new Vector3(p.x, ta + .1f, p.z), Vector3.down, out var h, 16f, ~((1 << 2) | (1 << 8)), QueryTriggerInteraction.Ignore) ? h.distance - .1f : 16f;
-        if (!plynie && w && !g.Swimming && ta - p.y > 1.18f && gl > 1.30f) plynie = true; else if (plynie && (!w || gl < 1.12f)) { g.ExitSwimmingZone(Strefa); plynie = false; } if (plynie) g.EnterSwimmingZone(Strefa, ta);
+        var p = g.transform.position; bool w = BraxWyspaJeziora.Tafla(p, out float ta); if (!w && p.y < -2.59f) { w = true; ta = -2.59f; /* morze: poza strefą przy przystani Brax szedł po dnie pod wodą (film 28.12.2026, 22:49) */ } float gl = 0f; if (w) gl = Physics.Raycast(new Vector3(p.x, ta + .1f, p.z), Vector3.down, out var h, 16f, ~((1 << 2) | (1 << 8)), QueryTriggerInteraction.Ignore) ? h.distance - .1f : 16f;
+        if (!plynie && w && !g.Swimming && ta - p.y > 1.18f && gl > 1.30f) plynie = true; else if (plynie && (!w || gl < 1.12f)) { g.ExitSwimmingZone(Strefa); plynie = false; } if (plynie) { BraxChampionsPodWoda.PlywaDo = Time.time + .3f; g.EnterSwimmingZone(Strefa, ta - Mathf.Max(0f, BraxChampionsPodWoda.Glebokosc)); }
     }
     void OnDestroy() { if (wyspa) Glebia(false); Shader.SetGlobalVector(Id, Vector4.zero); Shader.SetGlobalVector(IdW, Vector4.zero); BraxSwiatloURP.MocSlonca = BraxSwiatloURP.MocNieba = 1f; }
 }
