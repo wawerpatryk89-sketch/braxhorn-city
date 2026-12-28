@@ -73,7 +73,10 @@ public sealed class BraxLotMM : MonoBehaviour
     }
     void LateUpdate()
     {
-        if (!kosz || !c || zamrozony) return; float dt = Time.deltaTime; t += dt; var mie = b[MIED].position; if (Physics.Raycast(mie + Vector3.up * .3f * K, Vector3.down, out var h, 4f * K, ~((1 << 8) | (1 << 29)), QueryTriggerInteraction.Ignore) && !h.collider.transform.IsChildOf(kosz.transform) && (stoki || h.normal.y > .5f)) ziemia = h.point.y; else if (stoki) ziemia = Mathf.Min(ziemia, mie.y - 1.2f * K); if (mie.y < ziemia - 3f * K) { Zamroz(); return; }
+        if (!kosz || !c || zamrozony) return; float dt = Time.deltaTime; t += dt; var mie = b[MIED].position; if (Physics.Raycast(mie + Vector3.up * .3f * K, Vector3.down, out var h, 4f * K, ~((1 << 8) | (1 << 29)), QueryTriggerInteraction.Ignore) && !h.collider.transform.IsChildOf(kosz.transform) && (stoki || h.normal.y > .5f)) ziemia = h.point.y; else if (stoki)
+        {   // nic pod nim nie ma: albo jeszcze leci, albo wcisnęło go pod teren; wtedy wraca na wierzch
+            var te = Terrain.activeTerrain; float hT = te ? te.SampleHeight(mie) + te.transform.position.y : -1e9f; if (te && mie.y < hT - .15f * K && mie.y > hT - 6f * K) { var o = Vector3.up * (hT + .22f * K - mie.y); for (int i = 0; i < 11; i++) if (r[i]) { r[i].position += o; var vv = r[i].linearVelocity; if (vv.y < 0f) vv.y = 0f; r[i].linearVelocity = vv; } ziemia = hT; } else ziemia = Mathf.Min(ziemia, mie.y - 1.2f * K);
+        } if (mie.y < ziemia - 3f * K) { Zamroz(); return; }
         if (prowadz) korzen.position = new Vector3(mie.x, ziemia, mie.z); Poza(); float s = 0f; for (int i = 0; i < 3; i++) s = Mathf.Max(s, r[i].linearVelocity.magnitude); spokoj = s < .22f * K ? spokoj + dt : 0f; if (!trzymaj && (spokoj > .45f || t > 5f)) Zamroz();
     }
     void Poza()

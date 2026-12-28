@@ -450,3 +450,4 @@ Dopisane 25.12, 20:41–20:43:
 403. (28.12, 21:53, zdjęcie) Pionowe rozciągnięte pasy zamiast skały przy schodach na szczyt: błąd z kroku „skaly3”, poprawiony (skany nie są już przesuwane, tylko przycinane).
 404. (28.12, 21:54, film) Pływanie: ciało leży na wodzie jak na szkle, nogi za szeroko i nad wodą, twarz cały czas w wodzie, brak kręgów i bryzgów.
 405. (28.12, 21:55) Wioska plemienia ma być ukryta głęboko w lesie, w buszu. Mieszkańcy mają swoje charaktery i polują na zwierzęta. Kto znajdzie wioskę przypadkiem, dostaje misję. Bez podpowiedzi na ekranie, że wioska istnieje.
+406. (28.12, 22:09) Po ataku zwierzęcia ciało zapadło się pod ziemię. Skałki mają wyglądać bardziej realistycznie. Lwy też mają atakować (nie ma jeszcze modelu lwa).
