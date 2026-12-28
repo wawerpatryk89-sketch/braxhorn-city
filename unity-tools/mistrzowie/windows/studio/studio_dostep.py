@@ -1,18 +1,16 @@
 #!/usr/bin/env python3
 """Dostęp do BRAXHORN Character Lab 71 z pełną kolekcją i źródłami.
-Pełna gałąź character-lab-claude umożliwia też przydzielanie dostępu kolejnym wykonawcom.
-W tym katalogu zachowano obsługę wcześniejszych przydziałów.
-
-    python3 studio_dostep.py klucz  <czat>            1. robi Twój klucz; wypchnij plik klucze/<czat>.pem z [skip ci]
-    python3 studio_dostep.py otworz <czat> <folder>   2. gdy jest dostep/<czat>.json: pobiera i otwiera studio w <folder>
+    python3 studio_dostep.py otworz <folder>   otwiera studio w pustym katalogu poza projektem
+    python3 studio_dostep.py zrodlo <kopia> <folder>   otwiera już pobraną gałąź character-lab
+    python3 studio_dostep.py otworz <czat> <folder>   zgodność ze starszą komendą
     python3 studio_dostep.py start  <folder>          3. włącza studio: http://127.0.0.1:41771/index.html
     python3 studio_dostep.py zdjecie <folder> ustawienia.json obraz.jpg [front|side|back|face|headSide|headBack]
                                                       zdjęcie postaci bez okna (Linux, Playwright i Chrome)
 
 <czat> to nazwa Twojego czatu małymi literami, na przykład: kamil, monika, artur.
 Klucz prywatny zostaje tylko u Ciebie w ~/.braxhorn/. Nigdy go nie wypychać ani nie wklejać do czatu. Otwartego studia nie wrzucać do repozytorium.
-Potrzebny jest Python 3.8+, git i openssl."""
-import hashlib, json, os, re, subprocess as sp, sys, tarfile
+Potrzebny jest Python 3.8+ oraz Git. Istniejące klucze wykorzystują też OpenSSL."""
+import hashlib, json, os, re, subprocess as sp, sys, tarfile, tempfile
 from pathlib import Path
 
 TU = Path(__file__).resolve().parent; GALAZ = 'character-lab-wykonawcy'; TAJNE = Path.home() / '.braxhorn'
@@ -40,7 +38,25 @@ def klucz(n):
 def git(*a, **k): return sp.run(['git', '-C', str(TU), *a], check=True, capture_output=True, **k).stdout
 
 
+
+def zespol(cel, nazwa_czatu=None):
+    from studio_zespol import open_team, registered
+    kto = registered(TU / 'dostep', TAJNE, nazwa_czatu)
+    if kto is None:
+        open_team(cel)
+    else:
+        otworz(kto, cel)
+
 def otworz(n, cel):
+    from studio_zespol import target, finish
+    dest = target(cel)
+    with tempfile.TemporaryDirectory(dir=dest.parent) as tmp:
+        stage = Path(tmp) / 'studio'
+        pobierz(n, stage)
+        finish(stage, dest)
+
+
+def pobierz(n, cel):
     pr, moj = TAJNE / (n + '.key'), TU / 'dostep' / (n + '.json')
     if not pr.exists(): raise SystemExit('Nie ma Twojego klucza. Najpierw: studio_dostep.py klucz ' + n)
     if not moj.exists(): raise SystemExit('Jeszcze nie ma dostep/' + n + '.json. Zrób git pull za chwilę.')
@@ -77,7 +93,7 @@ def otworz(n, cel):
     q.stdout.read(); q.wait(); tmp.unlink()
     if q.returncode: raise SystemExit('Nie udało się otworzyć całej paczki.')
     if ile != spis['plikow']: raise SystemExit('Niepełne: %d z %d plików' % (ile, spis['plikow']))
-    print('GOTOWE', ile, 'plików w', cel, '\nDalej: studio_dostep.py start', cel)
+
 
 
 def serwer(cel): return [sys.executable, '-I', '-m', 'http.server', '41771', '--bind', '127.0.0.1', '--directory', str(Path(cel).resolve() / 'www')]
@@ -100,9 +116,14 @@ def zdjecie(cel, ust, obraz, widok='front'):
 
 
 if __name__ == '__main__':
+    os.umask(0o077)
     a = sys.argv[1:]
     if len(a) == 2 and a[0] == 'klucz': klucz(nazwa(a[1]))
-    elif len(a) == 3 and a[0] == 'otworz': otworz(nazwa(a[1]), a[2])
+    elif len(a) == 2 and a[0] == 'otworz': zespol(a[1])
+    elif len(a) == 3 and a[0] == 'otworz': zespol(a[2], nazwa(a[1]))
+    elif len(a) == 3 and a[0] == 'zrodlo':
+        from studio_zespol import open_team
+        open_team(a[2], a[1])
     elif len(a) == 2 and a[0] == 'start': print('http://127.0.0.1:41771/index.html'); sp.run(serwer(a[1]))
     elif len(a) in (4, 5) and a[0] == 'zdjecie': zdjecie(*a[1:])
     else: raise SystemExit(__doc__)
