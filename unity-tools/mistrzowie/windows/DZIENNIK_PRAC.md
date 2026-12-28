@@ -3,6 +3,13 @@
 Najnowsze na górze. Wzór:
 
 ```
+## 28.12.2026, 22:40 — Claude, czat z 20:24 — ZROBIONE, W TRAKCIE (kolejka pilota 2407)
+**Obejrzane w grze:**
+- Tygrys powala Braxa, staje nad nim i gryzie do końca, ciało leży na trawie (`Powalenie.cs`, próba: `zwyspa powal`).
+- Schody domek/szczyt/oko odsłonięte, szlak na szczyt przechodzi się 37 m bez zacięcia.
+**Wgrane, jeszcze niesprawdzone:** wioska Koraku (`zwyspa wioska`, potem `rosliny` i `karta`), ognisko i pochodnie (`BraxOgienMM`), ściana skał przy schodach od nowa (`skaly3`), piana przed wodospadem, duże bryzgi (`Rozbryzg`), skok na główkę (`SkokZBrzegu`).
+**Narzędzia:** `nagraj nazwa sekundy 720` nagrywa film z gry do `pilot\nazwa.mp4`; `zwyspa pasek nazwa ile co [kąt biegu] [zwłoka] [przycisk]` robi klatki ruchu na jednym obrazie.
+
 ## 28.12.2026, 20:24 — Claude, nowy czat (przejął po koncie 2) — ZACZYNAM
 - Naprawa wyspy według listy z PRZEKAZANIE.md, rozdział „Stan 28.12.2026, 20:20”, punkt 3, po kolei. Nic nowego nie dokładam.
 

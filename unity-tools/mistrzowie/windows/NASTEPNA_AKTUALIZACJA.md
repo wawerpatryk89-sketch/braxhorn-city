@@ -451,3 +451,9 @@ Dopisane 25.12, 20:41–20:43:
 404. (28.12, 21:54, film) Pływanie: ciało leży na wodzie jak na szkle, nogi za szeroko i nad wodą, twarz cały czas w wodzie, brak kręgów i bryzgów.
 405. (28.12, 21:55) Wioska plemienia ma być ukryta głęboko w lesie, w buszu. Mieszkańcy mają swoje charaktery i polują na zwierzęta. Kto znajdzie wioskę przypadkiem, dostaje misję. Bez podpowiedzi na ekranie, że wioska istnieje.
 406. (28.12, 22:09) Po ataku zwierzęcia ciało zapadło się pod ziemię. Skałki mają wyglądać bardziej realistycznie. Lwy też mają atakować (nie ma jeszcze modelu lwa).
+407. (28.12, 22:10) Ofiara ma reagować na gryzienie. Wielki kot staje na dwóch łapach, przewraca, staje nad leżącym i gryzie, dopiero wtedy postać umiera. Tygrys zrobiony (`Zwierzeta/Wspolne/Powalenie.cs`), lew dostanie to samo, gdy będzie model.
+408. (28.12, 22:10–22:11) Bryzgi przy brzegu za małe i mało realistyczne.
+409. (28.12, 22:17) Brakujące modele bierzemy też z Asset Store. Po wyspie idziemy dokończyć miasto: Stary Rynek i następną dzielnicę.
+410. (28.12, 22:22) Brax ma skakać na główkę z pomostów, bo animacja już była („WaterDive” z łodzi i basenu).
+411. (28.12, 22:22) Skały trochę lepsze, ale widać na nich piksele.
+412. (28.12, 22:22) Piana ma się zbierać także tam, gdzie woda dopływa do wodospadu.

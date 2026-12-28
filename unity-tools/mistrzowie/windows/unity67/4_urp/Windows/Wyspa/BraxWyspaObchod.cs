@@ -40,10 +40,10 @@ public sealed class BraxWyspaObchod : MonoBehaviour
 /// <summary>PASEK KLATEK: kilka zdjęć ruchu na jednym obrazie (pilot/pasek_NAZWA.jpg). Z „bieg” Brax w tym czasie biegnie w podaną stronę.</summary>
 public sealed class BraxPasek : MonoBehaviour
 {
-    public string plik; public int ile = 12; public float co = .2f, yaw = -1f, zwloka = 0f; static readonly FieldInfo Yaw = typeof(BraxGymPlayer).GetField("yaw", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
+    public string plik, klawisz = ""; public int ile = 12; public float co = .2f, yaw = -1f, zwloka = 0f; static readonly FieldInfo Yaw = typeof(BraxGymPlayer).GetField("yaw", BindingFlags.Instance | BindingFlags.NonPublic | BindingFlags.Public);
     IEnumerator Start()
     {
-        const int W = 960, H = 540, Kol = 3; int rz = (ile + Kol - 1) / Kol; var a = new Texture2D(W * Kol, H * rz, TextureFormat.RGB24, false); var g = BraxChampionsGry.Gracz; if (yaw >= 0f && g) { Yaw?.SetValue(g, yaw + 180f); g.LookDelta(0f, 0f); } float t0 = Time.time; while (Time.time - t0 < zwloka) { Bieg(); yield return null; }
+        const int W = 960, H = 540, Kol = 3; int rz = (ile + Kol - 1) / Kol; var a = new Texture2D(W * Kol, H * rz, TextureFormat.RGB24, false); var g = BraxChampionsGry.Gracz; if (yaw >= 0f && g) { Yaw?.SetValue(g, yaw + 180f); g.LookDelta(0f, 0f); } float t0 = Time.time; while (Time.time - t0 < zwloka) { Bieg(); yield return null; } if (klawisz != "" && g) { File.AppendAllText(Path.Combine(Path.GetDirectoryName(plik), "wynik.txt"), "    " + Path.GetFileName(plik) + ": podpis " + (g.GetComponent<BraxChampionsWater>() ? g.GetComponent<BraxChampionsWater>().Prompt() : "?") + ", miejsce " + g.transform.position.ToString("F1") + "\n"); g.Command(klawisz); yaw = -1f; }
         for (int i = 0; i < ile; i++) { float t = Time.time; while (Time.time - t < co) { Bieg(); yield return null; } yield return new WaitForEndOfFrame(); var o = ScreenCapture.CaptureScreenshotAsTexture(); var m = RenderTexture.GetTemporary(W, H, 0, RenderTextureFormat.ARGB32, o.isDataSRGB ? RenderTextureReadWrite.sRGB : RenderTextureReadWrite.Linear); Graphics.Blit(o, m); var by = RenderTexture.active; RenderTexture.active = m; a.ReadPixels(new Rect(0, 0, W, H), i % Kol * W, (rz - 1 - i / Kol) * H, false); RenderTexture.active = by; RenderTexture.ReleaseTemporary(m); Destroy(o); }
         BraxGymPlayer.Proba = Vector2.zero; a.Apply(false); File.WriteAllBytes(plik, a.EncodeToJPG(88)); Destroy(a); Destroy(gameObject);
     }

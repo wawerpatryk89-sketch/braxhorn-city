@@ -184,11 +184,14 @@ public sealed class BraxChampionsWater : MonoBehaviour
         const int maska = ~((1 << 8) | (1 << 29) | (1 << 2)); float H = player.body.height, r = player.body.radius; var st = transform.position; bool Ziemia(Vector3 p, float gleb, out RaycastHit h) => Physics.Raycast(p, Vector3.down, out h, gleb, maska, QueryTriggerInteraction.Ignore);
         // krawędź: pierwsze miejsce, gdzie przez pół metra dalej nie ma już podłogi
         float kr = -1f; for (float x = .15f; x <= 3.4f; x += .15f) { if (Ziemia(st + kier * x + Vector3.up * .9f, 1.5f, out var h) && h.point.y > st.y - .55f) { if (h.point.y > st.y + .45f) return false; continue; } if (Ziemia(st + kier * (x + .4f) + Vector3.up * .9f, 1.5f, out _)) continue; kr = x; break; } if (kr < 0f) return false; brzegOd = kr;
-        // tafla i głębokość tam, gdzie wpada
-        float lot = DivePath[DivePath.Length - 1].x - Wybicie; for (int i = 0; i < 3; i++) { var p = st + kier * (kr + lot * (.72f + .28f * i)); if (!BraxWyspaGra.Woda(new Vector3(p.x, st.y - 1f, p.z), out float ta)) return false; float w = st.y - ta; if (i == 0) wys = w; if (w < .35f || w > 13f) return false; if (Ziemia(new Vector3(p.x, st.y + .5f, p.z), w + .5f + Mathf.Lerp(1.45f, 2.6f, w / 8f) * H / 1.8f, out _)) return false; }
+        // tafla i głębokość tam, gdzie wpada; z wysokiego pomostu nad wodospadem leci się kilka sekund i kilkanaście metrów w przód
+        var pk = st + kier * (kr + 2.6f); float t0 = BraxWyspaJeziora.TaflaPod(pk); wys = st.y - t0; if (wys < .35f || wys > 105f) return false; float lot = Lot(wys, out float T); for (int i = 0; i < 3; i++) { var p = st + kier * (kr + lot * (.8f + .2f * i)); float ta = BraxWyspaJeziora.TaflaPod(new Vector3(p.x, st.y, p.z)); if (Mathf.Abs(ta - t0) > 1.5f && i > 0) return false; if (i == 0) wys = st.y - ta; if (Ziemia(new Vector3(p.x, ta + .6f, p.z), .6f + Mathf.Lerp(1.35f, 2.4f, wys / 12f) * H / 1.8f, out _)) return false; t0 = ta; }
         // poręcz, skała albo gałąź na drodze
-        int n = Physics.CapsuleCastNonAlloc(st + Vector3.up * (r + .35f), st + Vector3.up * (H - r), r * .8f, kier, trS, kr + lot * .8f, maska, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!trS[i].transform.IsChildOf(transform) && !(trS[i].collider is CharacterController) && trS[i].distance > 0f) return false; return true;
+        int n = Physics.CapsuleCastNonAlloc(st + Vector3.up * (r + .35f), st + Vector3.up * (H - r), r * .8f, kier, trS, kr + 1.6f, maska, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (!trS[i].transform.IsChildOf(transform) && !(trS[i].collider is CharacterController) && trS[i].distance > 0f) return false;
+        float g = 9.81f * H / 1.8f, v0 = 1.55f * H / 1.8f; for (int i = 3; i < 12; i++) { float t = T * i / 12f; if (Physics.CheckSphere(st + kier * (kr + lot * t / T) + Vector3.up * (v0 * t - .5f * g * t * t + .5f * H), r * 1.1f, maska, QueryTriggerInteraction.Ignore)) return false; } return true;
     }
+    // jak daleko i jak długo leci z danej wysokości
+    float Lot(float w, out float T) { float g = 9.81f * player.body.height / 1.8f, v0 = 1.55f * player.body.height / 1.8f; T = (v0 + Mathf.Sqrt(v0 * v0 + 2f * g * (w + .30f * player.body.height))) / g; return Mathf.Max(DivePath[DivePath.Length - 1].x - Wybicie, 3.4f * T); }
     void ZacznijSkok(Vector3 kier, float brzegOd, float wys)
     {
         if (!ramaS) { ramaS = new GameObject("BRAXHORN skok na główkę").transform; ramaS.gameObject.hideFlags = HideFlags.DontSave; } ramaS.SetPositionAndRotation(transform.position + kier * brzegOd, Quaternion.LookRotation(-kier)); boat = null; brzeg = null; rama = ramaS; edge = Vector3.zero; ladder = false; skok = 1f; start = ramaS.InverseTransformPoint(transform.position); startFacing = Quaternion.Inverse(ramaS.rotation) * transform.rotation; diveStart = transform.position;
@@ -202,10 +205,10 @@ public sealed class BraxChampionsWater : MonoBehaviour
         else
         {
             // lot po łuku: im wyżej stoi, tym dłużej ciało jest w powietrzu; obrót do wody rozkłada się na cały lot
-            if (tLot == 0f) { odS = transform.position; pionS = 1.55f * player.body.height / 1.8f; } tLot += dt; float dol = wysS + .30f * player.body.height, T = (pionS + Mathf.Sqrt(pionS * pionS + 2f * g * dol)) / g, k = Mathf.Clamp01(tLot / T), dal = (DivePath[DivePath.Length - 1].x - Wybicie) * Mathf.Lerp(1f, 1.35f, wysS / 10f); elapsed = Mathf.Lerp(uW, .97f, Mathf.Pow(k, wysS > 3f ? .8f : 1f)) * len; u = elapsed / len; cel = odS + kier * (dal * tLot / T) + Vector3.up * (pionS * tLot - .5f * g * tLot * tLot);
+            if (tLot == 0f) { odS = transform.position; pionS = 1.55f * player.body.height / 1.8f; } tLot += dt; float dal = Lot(wysS, out float T), k = Mathf.Clamp01(tLot / T), dl = 1.9f; if (T > 1.1f) k = Mathf.Lerp((1f - Mathf.Exp(-tLot * dl)) / (1f - Mathf.Exp(-T * dl)), k, .25f); elapsed = Mathf.Lerp(uW, .97f, k) * len; u = elapsed / len; cel = odS + kier * (dal * tLot / T) + Vector3.up * (pionS * tLot - .5f * g * tLot * tLot);
             if (tLot >= T) { float v = g * T - pionS; Koniec(); BraxMokrzyMM.Wskok(transform.position, kier, Mathf.Clamp01(v / 13f + .25f)); return; }
         }
-        st.speed = 0f; st.time = elapsed; player.clips.Sample(); player.body.Move(cel - transform.position); czasS += dt; if (czasS > 6f) Koniec();
+        st.speed = 0f; st.time = elapsed; player.clips.Sample(); player.body.Move(cel - transform.position); czasS += dt; if (czasS > 9f) Koniec();
     }
     void Koniec()
     {
