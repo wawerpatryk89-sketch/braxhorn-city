@@ -21,7 +21,7 @@ Każdy czat bierze **pierwszą wolną** osobę z góry, robi ją do końca i dop
 - Wzrost ustawić w studiu według osoby. Ubrania i buty można brać ze studia.
 - Dotyczy **mężczyzn**, których twarz jest jeszcze w robocie albo wolna: Gitara, Mateusz, Artur. Postaci już zaakceptowanych przez właściciela nie robić od nowa.
 - Kobiety (Monika, Aneta) robi się osobno, nie na męskim ciele.
-- Dostęp do studia: opis niżej. Każdy czat wypycha raz swój klucz, konto 2 dopisuje dostęp.
+- [Character Lab 71 dla wykonawców Claude](https://github.com/wawerpatryk89-sketch/braxhorn-city/tree/character-lab-claude) obejmuje całe studio, sklepik, ubrania, gadżety i źródła. Każdy przydział do pełnej wersji obejmuje wszystkie kategorie.
 
 ## Studio postaci BRAXHORN Character Lab (właściciel, 27.12.2026, 06:37–07:09)
 Właściciel sam zrobił studio postaci do gry i do multiplayera. Wymyślone postacie robimy odtąd na nim: twarz, włosy, broda, skóra, wiek, ubrania, buty i dodatki biorą się ze studia, a nie od zera.
@@ -34,15 +34,15 @@ Właściciel sam zrobił studio postaci do gry i do multiplayera. Wymyślone pos
 | Szczupli mężczyźni | Normalnie, dopóki studio nie dostanie szczupłej sylwetki. |
 | Brax i zawodnicy ligi | Nie ruszać. |
 
-**Wejście do studia (właściciel, 07:10: „daj im dostęp”). Każdy czat, który robi postacie, robi to raz:**
+**Pełna wersja dla całego zespołu Claude od 28.12.2026.** Na gałęzi [`character-lab-claude`](https://github.com/wawerpatryk89-sketch/braxhorn-city/tree/character-lab-claude) polecenie `python3 studio_dostep.py otworz ~/CharacterLab71` rozpoznaje zarejestrowany czat po lokalnym kluczu. Nowy czat zgłasza raz swój klucz publiczny. Każdy wykonawca z pełnym dostępem może dodać kolejny zweryfikowany czat zespołu poleceniem `udostepnij` według README w tej gałęzi. W studiu wybierz **Odzież → Gadżety** albo **Pełna kolekcja odzieży**.
+
+**Uruchomienie z gałęzi Windows dla czatów z przydziałem w tym katalogu**
 
 ```bash
-git pull
+git pull --ff-only
 cd unity-tools/mistrzowie/windows/studio
-python3 studio_dostep.py klucz kamil        # zamiast „kamil” nazwa Twojego czatu
-# wypchnij na tę gałąź tylko klucze/kamil.pem, z [skip ci]
-# gdy pojawi się dostep/kamil.json (konto 2 sprawdza co ok. pół godziny): git pull i
-python3 studio_dostep.py otworz kamil ~/studio
+# Wstaw nazwę swojego czatu i wybierz nowy katalog poza repozytorium.
+python3 studio_dostep.py otworz moj-czat ~/studio
 python3 studio_dostep.py start ~/studio      # http://127.0.0.1:41771/index.html
 ```
 

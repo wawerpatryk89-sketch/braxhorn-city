@@ -182,3 +182,8 @@ Najnowsze na górze. Wzór:
 - Shadow był odłączony do 12:52. Po podłączeniu otwarte Unity (Keep Backups) i pobrana paczka `scandal-salon-r2`: GLB 402 MB, 5,84 mln trójkątów z wystąpieniami, 39 tekstur 4096, 113 materiałów, posadzka parteru 16,52 × 12,22 m. Obejrzane dwa zdjęcia wykonawcy; w Unity jeszcze nie importowany. Przed wstawieniem: odchudzić (LOD, tekstury 2K, vany jako wspólna siatka).
 - Miejsce policzone z planu R1 (`plan_ustawienia.json`, `SPIS.csv`): `laka_przy_Sportowej`, 68 × 86 m, 329 m od Starego Rynku i 432 m od marketu na Bartodziejach. Do usunięcia albo przesunięcia ok. 38 drzew; róg `budynek_osiedle_117` (59 × 25 m) zachodzi na zachodni brzeg. Na Starym Rynku zabudowa jest zbyt gęsta. Dojazdu i wysokości terenu w Unity nie sprawdzałem.
 - Doszło też: SCANDAL S8 R3 (biały bus), motocykle: siedem sztuk i próba jazdy, VYRE N32 R1 do oceny, sześć drzew sawanny od wykonawcy wyspy, paczki publiczności 03 i 05. Nic z tego jeszcze nie pobrane. Kluczy wykonawców do studia postaci brak.
+
+### 28.12.2026 — dostęp do Character Lab 71 dla zespołu Claude (ChatGPT Work)
+
+- [Character Lab 71 dla wykonawców Claude](https://github.com/wawerpatryk89-sketch/braxhorn-city/tree/character-lab-claude) zawiera kompletny edytor, sklepik, garderobę z 76 modelami, ruchy i kod źródłowy. Paczka jest zamknięta, a przydziały obejmują wszystkie kategorie. Poprzednie gałęzie i przydział do starszej paczki pozostały dostępne.
+- Sprawdzono lokalne otwarcie, dodanie kolejnego odbiorcy oraz porównanie wszystkich 1 258 plików po rozpakowaniu. Testowano na kluczach próbnych. Nie uruchamiano Unity ani Shadow. Rejestracja nowych czatów jest opisana w README gałęzi `character-lab-claude`.

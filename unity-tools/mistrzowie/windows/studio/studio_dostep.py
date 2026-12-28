@@ -1,5 +1,7 @@
 #!/usr/bin/env python3
-"""Dostęp wykonawców do studia postaci BRAXHORN Character Lab (na polecenie właściciela, 27.12.2026, 07:10).
+"""Dostęp do BRAXHORN Character Lab 71 z pełną kolekcją i źródłami.
+Pełna gałąź character-lab-claude umożliwia też przydzielanie dostępu kolejnym wykonawcom.
+W tym katalogu zachowano obsługę wcześniejszych przydziałów.
 
     python3 studio_dostep.py klucz  <czat>            1. robi Twój klucz; wypchnij plik klucze/<czat>.pem z [skip ci]
     python3 studio_dostep.py otworz <czat> <folder>   2. gdy jest dostep/<czat>.json: pobiera i otwiera studio w <folder>
@@ -24,10 +26,15 @@ def nazwa(n):
 
 def klucz(n):
     TAJNE.mkdir(mode=0o700, exist_ok=True); pr = TAJNE / (n + '.key'); pub = TU / 'klucze' / (n + '.pem'); pub.parent.mkdir(exist_ok=True)
+    if not pr.exists() and (pub.exists() or (TU / 'dostep' / (n + '.json')).exists()):
+        raise SystemExit('Ta nazwa jest zajęta. Użyj oryginalnego środowiska albo nowej nazwy czatu.')
     if not pr.exists():
         os.umask(0o077); sp.run(['openssl', 'genpkey', '-algorithm', 'RSA', '-pkeyopt', 'rsa_keygen_bits:3072', '-out', str(pr)], check=True, capture_output=True); pr.chmod(0o600)
-    sp.run(['openssl', 'pkey', '-in', str(pr), '-pubout', '-out', str(pub)], check=True); pub.chmod(0o644)
-    print('Wypchnij na claude/mm-windows-20261222 TYLKO ten plik:', pub, '\nClaude, konto 2 sprawdza nowe klucze co ok. pół godziny i dopisuje dostep/' + n + '.json.')
+    pem = sp.run(['openssl', 'pkey', '-in', str(pr), '-pubout'], check=True, capture_output=True).stdout
+    if pub.exists() and pub.read_bytes().replace(b'\r\n', b'\n') != pem.replace(b'\r\n', b'\n'):
+        raise SystemExit('Ta nazwa ma już inny klucz publiczny. Nie nadpisano.')
+    pub.write_bytes(pem); pub.chmod(0o644)
+    print('Wypchnij na claude/mm-windows-20261222 TYLKO ten plik:', pub, '\nPełna wersja: character-lab-claude, instrukcja w README.md.')
 
 
 def git(*a, **k): return sp.run(['git', '-C', str(TU), *a], check=True, capture_output=True, **k).stdout
@@ -39,7 +46,17 @@ def otworz(n, cel):
     if not moj.exists(): raise SystemExit('Jeszcze nie ma dostep/' + n + '.json. Zrób git pull za chwilę.')
     cel = Path(cel).resolve(); cel.mkdir(parents=True, exist_ok=True)
     if any(cel.iterdir()): raise SystemExit('Folder nie jest pusty: ' + str(cel))
-    git('fetch', '--depth=1', 'origin', GALAZ); wersja = git('rev-parse', 'FETCH_HEAD', text=True).strip(); spis = json.loads(git('show', wersja + ':studio/spis.json')); d = json.loads(moj.read_text())
+    d = json.loads(moj.read_bytes())
+    d = d.get('pelne', d)
+    galaz = d.get('galaz', GALAZ)
+    if galaz not in (GALAZ, 'character-lab-claude'):
+        raise SystemExit('Nieznana gałąź studia.')
+    git('fetch', '--depth=1', 'origin', galaz)
+    wersja = git('rev-parse', 'FETCH_HEAD', text=True).strip()
+    b_spisu = git('show', wersja + ':studio/spis.json')
+    if galaz == 'character-lab-claude' and hashlib.sha256(b_spisu).hexdigest() != d.get('spis_sha256'):
+        raise SystemExit('Inny spis studia. Pobierz aktualne przydziały z gałęzi character-lab-claude.')
+    spis = json.loads(b_spisu)
     if d['paczka'] != spis['paczka']: raise SystemExit('Studio ma nowszą paczkę niż Twój dostęp. Poczekaj na odświeżenie dostep/' + n + '.json.')
     aes = sp.run(['openssl', 'pkeyutl', '-decrypt', '-inkey', str(pr), '-pkeyopt', 'rsa_padding_mode:oaep', '-pkeyopt', 'rsa_oaep_md:sha256'], input=bytes.fromhex(d['klucz']), check=True, capture_output=True).stdout
     tmp = cel / '_paczka.bin'
@@ -58,6 +75,7 @@ def otworz(n, cel):
                 while x := r.read(1 << 20): w.write(x)
             ile += 1
     q.stdout.read(); q.wait(); tmp.unlink()
+    if q.returncode: raise SystemExit('Nie udało się otworzyć całej paczki.')
     if ile != spis['plikow']: raise SystemExit('Niepełne: %d z %d plików' % (ile, spis['plikow']))
     print('GOTOWE', ile, 'plików w', cel, '\nDalej: studio_dostep.py start', cel)
 
