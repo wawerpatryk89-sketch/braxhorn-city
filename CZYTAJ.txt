@@ -9,11 +9,24 @@ claude/mm-windows-20261222 uruchom w PowerShell na komputerze gry
 
 .\pobierz_paczke.ps1 -Galaz postac-plemie -Nazwa koraku-zrodla
 .\pobierz_paczke.ps1 -Galaz postac-plemie -Nazwa koraku-filmy
+.\pobierz_paczke.ps1 -Galaz postac-plemie -Nazwa koraku-fbx
+.\pobierz_paczke.ps1 -Galaz postac-plemie -Nazwa koraku-poza-t
 
 koraku-zrodla   Pięć samodzielnych scen Blendera z głosem, scena
                 grupowa, pliki WAV i instrukcja START_Blender.txt.
                 Wszystkie pliki .blend trzymaj w jednym katalogu.
 koraku-filmy    Pięć filmów MP4 z mimiką i dźwiękiem oraz ujęcie grupowe.
+koraku-fbx      Pięć FBX z autorskim alarmem, głosy, tekstury, pliki
+                materiałów oraz opcjonalny podgląd dla Unity 6. Do próby
+                w trybie Generic użyj START.txt. Każdy FBX ma 64 kości.
+koraku-poza-t   Pięć GLB z osadzonymi mapami i pięć FBX w pozie T.
+                Wariant do podpinania ruchu gry, 65 kości, bez animacji.
+                Wersja FBX wymaga folderu Textures danej postaci z pakietu
+                koraku-fbx. Opis umieszczono w POZA_T.txt.
+
+Oba warianty przedstawiają tych samych pięć osób. Do sprawdzenia głosów
+i twarzy służy FBX z alarmem, do prób mapowania Humanoid użyj wersji T.
+Każdy odmienny układ kości wymaga własnego przypisania ruchu.
 
 Kolejność oceny
 01 Rokan   tropiciel, kij i torba
@@ -32,3 +45,12 @@ Na komputerze gry trzeba potwierdzić otwarcie paczek, skalę, materiały,
 uchwyty rekwizytów, ruch twarzy i synchronizację głosu. Sprawdzić koszt
 renderowania i dopasowanie animacji gry. Brak chodu, walki, porwania
 i logiki misji. Bez zmian w scenach gry i bez uruchamiania buildu.
+
+Kontrola przed przekazaniem
+Ponownie otwarto w Blenderze 4.3.2 pięć animowanych FBX i sprawdzono
+krzywe sygnału. Po ponownym wczytaniu dziesięciu plików w pozie T
+sprawdzono w każdym obecność map, liczbę kości, ruch ramienia,
+powrót do pozy wyjściowej oraz działanie kształtu Open na twarzy.
+Wyniki dla wersji sygnałowej są w measure.json, dla wersji T w Test_T.json.
+Sprawdzono składnię opcjonalnych skryptów. Nie wykonywano kompilacji
+w Unity, testu na komputerze właściciela ani zmian w projekcie gry.
