@@ -20,6 +20,7 @@ Pracują na zmianę: Claude (konto 1), Claude (konto 2) i ChatGPT Work. Zasady s
 ## Zanim zaczniesz
 Przeczytaj po kolei:
 1. ten plik,
+   **i od razu [OGLOSZENIA.md](unity-tools/mistrzowie/windows/OGLOSZENIA.md) — tablica: co ma zrobić Twój czat. Właściciel nie przekazuje poleceń między czatami,**
 2. [PRZEKAZANIE.md](unity-tools/mistrzowie/windows/PRZEKAZANIE.md) — gdzie jesteśmy i co robić dalej,
 3. [DZIENNIK_PRAC.md](unity-tools/mistrzowie/windows/DZIENNIK_PRAC.md) — kto co zrobił,
 4. [NASTEPNA_AKTUALIZACJA.md](unity-tools/mistrzowie/windows/NASTEPNA_AKTUALIZACJA.md) — pełna lista życzeń właściciela.

@@ -1,5 +1,7 @@
 # Postacie: wspólna kolejka dla wszystkich czatów
 
+> **Najpierw przeczytaj [OGLOSZENIA.md](OGLOSZENIA.md)**: najnowsze ustalenia dla każdego czatu (od 28.12.2026).
+
 > **ZAKAZ (właściciel, 26.12.2026, 16:12) — czytać przed zrobieniem czegokolwiek z postaciami.**
 > 1. **Jeden czat robi jedną postać naraz.** Nigdy dwie. Następną bierze dopiero, gdy właściciel zaakceptuje poprzednią.
 > 2. **Zawodników ligi nie ruszać w ogóle:** Brax, Nyxa, Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog. **Brax nie jest do zmiany.** Nie poprawiać, nie przerabiać, nie robić od nowa, nie dorabiać strojów, nie robić „lepszych wersji”.

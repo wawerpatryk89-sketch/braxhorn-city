@@ -1,5 +1,7 @@
 # Zlecenia dla wykonawców
 
+> **Najpierw przeczytaj [OGLOSZENIA.md](OGLOSZENIA.md)**: najnowsze ustalenia dla każdego czatu (od 28.12.2026).
+
 Życzenie właściciela (27.12.2026, 23:33): uwagi dla wykonawców mają leżeć na GitHubie, żeby ich Claude sam je odczytał.
 Gałąź `claude/mm-windows-20261222`, folder `unity-tools/mistrzowie/windows`. Każdy czyta tylko swoje zlecenie i oddaje pracę na swojej gałęzi, spakowaną i zaszyfrowaną tak jak poprzednio. Tej gałęzi nie zmieniać.
 
