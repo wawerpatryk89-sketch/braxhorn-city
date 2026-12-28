@@ -28,13 +28,31 @@ public static class BraxMiastoR1
         if (co == "stan") return Application.isPlaying ? BraxR1Obchod.Stan : "gra nie chodzi";
         if (co == "rynek" || co == "bartodzieje") return Idz(co);
         if (EditorApplication.isPlayingOrWillChangePlaymode) return "najpierw stop";
+        if (co.StartsWith("wieze")) return Wieze(co);
         switch (co) { case "tekstury": return Tekstury(); case "modele": return Modele(); case "scena": return Scena(); case "nakladka": return Nakladka(); case "zielen": { var sz = EditorSceneManager.OpenScene(SO, OpenSceneMode.Single); string w = BraxR1Rosliny.Zrob(sz, Poz, K); EditorSceneManager.SaveScene(sz); return w; } case "gra": return Gra(); case "graj": return Graj(); default: return "tekstur " + Ile("*.jpg") + "+" + Ile("*.png") + ", modeli " + Ile("*.glb") + ", scena " + File.Exists(SO) + ", gra " + File.Exists(SG); }
     }
     static int Ile(string w) => Directory.Exists(R) ? Directory.GetFiles(R, w, SearchOption.AllDirectories).Length : 0;
 
+    // ---------------- wieżowce z R1 (właściciel 28.12.2026, 16:30–16:31: „wszystkie takie wieżowce powstawiać”, „park tych wieżowców, żeby koło siebie stały”) ----------------
+    // Pilot: r1 wieze-tekstury → r1 wieze-modele → r1 wieze-scena. Miejsca: pilot/wieze_plan.txt, pierwsza linia: środek dzielnicy w świecie i obrót (x y z obrót), dalej: nazwa x z obrót (metry od środka).
+    static bool wieze; const string SW = R + "R1_Wieze.unity";
+    static string Wieze(string co)
+    {
+        wieze = true; try { if (co == "wieze-tekstury") return Tekstury(); if (co == "wieze-modele") return Modele(); if (co != "wieze-scena") return "nie znam " + co; } finally { wieze = false; }
+        string pl = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "pilot", "wieze_plan.txt")); if (!File.Exists(pl)) return "nie ma pilot/wieze_plan.txt"; var li = File.ReadAllLines(pl).Select(x => x.Trim()).Where(x => x.Length > 0 && x[0] != '#').Select(x => x.Split(' ')).ToList(); float F(string x) => float.Parse(x, CultureInfo.InvariantCulture); wzory.Clear(); wspolne.Clear(); var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
+        var kor = new GameObject("Dzielnica wieżowców").transform; kor.position = new Vector3(F(li[0][0]), F(li[0][1]), F(li[0][2])); kor.rotation = Quaternion.Euler(0f, F(li[0][3]), 0f); kor.localScale = Vector3.one * K; kor.gameObject.AddComponent<BraxR1Podpis>(); var op = new List<string>(); int kol = 0;
+        foreach (var c in li.Skip(1))
+        {
+            var z = AssetDatabase.LoadAssetAtPath<GameObject>(R + c[0] + "/" + c[0] + ".glb"); if (!z) { op.Add("BRAK " + c[0]); continue; } var g = Object.Instantiate(z, kor); g.name = c[0]; g.transform.localPosition = new Vector3(F(c[1]), 0f, F(c[2])); g.transform.localRotation = Quaternion.Euler(0f, F(c[3]), 0f); kol += Kolizje(g.transform); long razem = Tr(g.transform), wn = 0; Lody(g.transform, 9f, 22f, 60f); string cz = "";
+            foreach (var q in g.transform.Cast<Transform>().ToList()) { cz += q.name + " "; if (Skorupa(q.name) || q.GetComponentInChildren<LODGroup>(true) || Poz_LOD.IsMatch(q.name)) continue; long n = Tr(q); if (n < 300) continue; Zasieg(q, q.name.StartsWith("postac") ? 60f : 70f); wn += n; } op.Add(c[0] + " " + razem / 1000 + "k, w środku " + wn / 1000 + "k, części: " + (cz.Length > 160 ? cz.Substring(0, 160) : cz));
+        }
+        foreach (var r in kor.GetComponentsInChildren<Renderer>(true)) { var m = r.sharedMaterials; for (int i = 0; i < m.Length; i++) m[i] = Wspolny(m[i]); r.sharedMaterials = m; } EditorSceneManager.SaveScene(s, SW); AssetDatabase.SaveAssets(); return "wieżowców " + (li.Count - 1) + ", kolizji " + kol + ", materiałów " + wspolne.Count + " → " + wzory.Count + " | " + string.Join(" | ", op);
+    }
+
     // ---------------- pliki ----------------
     static List<string> Pliki()
     {
+        if (wieze) return Directory.GetDirectories(Zr).Where(k => Path.GetFileName(k).StartsWith("Wieza_") || Path.GetFileName(k).StartsWith("Muzeum")).SelectMany(k => Directory.GetFiles(k, "*.glb", SearchOption.AllDirectories)).ToList();
         var l = new List<string>(); foreach (var k in new[] { "Stary_Rynek", "Bartodzieje", "Teren_i_las/teren", "Teren_i_las/_wzory/zapora", "Teren_i_las/_wzory/blok_betonowy" }) if (Directory.Exists(Path.Combine(Zr, k))) l.AddRange(Directory.GetFiles(Path.Combine(Zr, k), "*.glb", SearchOption.AllDirectories)); return l;
     }
     [Serializable] class GTex { public int index = -1; } [Serializable] class GPbr { public GTex baseColorTexture = new GTex(), metallicRoughnessTexture = new GTex(); } [Serializable] class GMat { public string alphaMode; public GPbr pbrMetallicRoughness = new GPbr(); public GTex normalTexture = new GTex(), occlusionTexture = new GTex(), emissiveTexture = new GTex(); }
@@ -65,7 +83,7 @@ public static class BraxMiastoR1
     internal static string Meta(string n, int ro, bool wycinana) => "fileFormatVersion: 2\nguid: " + Guid(n) + "\nTextureImporter:\n  internalIDToNameTable: []\n  externalObjects: {}\n  serializedVersion: 13\n  mipmaps:\n    mipMapMode: 0\n    enableMipMap: 1\n    sRGBTexture: " + (ro == 1 ? 1 : 0) + "\n    linearTexture: 0\n    fadeOut: 0\n    borderMipMap: 0\n    mipMapsPreserveCoverage: " + (wycinana ? 1 : 0) + "\n    alphaTestReferenceValue: 0.5\n    mipMapFadeDistanceStart: 1\n    mipMapFadeDistanceEnd: 3\n  bumpmap:\n    convertToNormalMap: 0\n    externalNormalMap: 0\n    heightScale: 0.25\n    normalMapFilter: 0\n    flipGreenChannel: 0\n  isReadable: 0\n  streamingMipmaps: 1\n  streamingMipmapsPriority: 0\n  textureFormat: 1\n  maxTextureSize: 2048\n  textureSettings:\n    serializedVersion: 2\n    filterMode: 2\n    aniso: 8\n    mipBias: 0\n    wrapU: 0\n    wrapV: 0\n    wrapW: 0\n  nPOTScale: 1\n  compressionQuality: 50\n  spriteMode: 0\n  alphaUsage: 1\n  alphaIsTransparency: " + (wycinana ? 1 : 0) + "\n  textureType: " + (ro == 2 ? 1 : 0) + "\n  textureShape: 1\n  platformSettings:\n  - serializedVersion: 4\n    buildTarget: DefaultTexturePlatform\n    maxTextureSize: 2048\n    resizeAlgorithm: 0\n    textureFormat: -1\n    textureCompression: 1\n    compressionQuality: 50\n    crunchedCompression: 0\n    allowsAlphaSplitting: 0\n    overridden: 0\n  userData: \n  assetBundleName: \n  assetBundleVariant: \n";
     static string Modele()
     {
-        if (Ile("*.jpg") < 50) return "najpierw r1 tekstury"; int n = 0; long b = 0; foreach (var f in Pliki()) { string c = R + f.Substring(Zr.Length + 1).Replace('\\', '/'); if (File.Exists(c)) continue; Directory.CreateDirectory(Path.GetDirectoryName(c)); File.Copy(f, c); n++; b += new FileInfo(c).Length; }
+        if (Ile("*.jpg") < 5) return "najpierw r1 tekstury"; int n = 0; long b = 0; foreach (var f in Pliki()) { string c = R + f.Substring(Zr.Length + 1).Replace('\\', '/'); if (File.Exists(c)) continue; Directory.CreateDirectory(Path.GetDirectoryName(c)); File.Copy(f, c); n++; b += new FileInfo(c).Length; }
         foreach (var p in new[] { "plan_ustawienia.json", "miejsca_na_misje.json", "SPIS.csv", "CZYTAJ_NAJPIERW.md" }) if (File.Exists(Path.Combine(Zr, p)) && !File.Exists(R + p)) File.Copy(Path.Combine(Zr, p), R + p);
         var t0 = DateTime.Now; Wczytaj(); int zle = Pliki().Count(f => !AssetDatabase.LoadAssetAtPath<GameObject>(R + f.Substring(Zr.Length + 1).Replace('\\', '/'))); EditorUtility.UnloadUnusedAssetsImmediate(); return "modeli " + n + ", " + (b >> 20) + " MB, wczytanie " + (DateTime.Now - t0).TotalSeconds.ToString("F0") + " s, niewczytanych " + zle;
     }

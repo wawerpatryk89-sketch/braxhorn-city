@@ -3,6 +3,18 @@
 Najnowsze na górze. Wzór:
 
 ```
+## 28.12.2026, 15:00–17:02 — Claude, konto 2 — PRACUJE NAD WYSPĄ (Shadow niedostępny od ok. 16:55)
+**Zrobione i obejrzane w grze:**
+- Liście bez smug: rośliny rysowane kartą podają wektory ruchu (`WyspaRoslinaRuch.shader`, przebieg „BRAX ruch roślin”). Porównanie `zwyspa ruch0` / `ruch1` z tego samego miejsca.
+- Chmury z prawdziwego zdjęcia nieba (Poly Haven, CC0): `BraxChmuryFoto.cs`, `Resources/Niebo/chmury.png`.
+- Turkusowa płyta nad wodospadem usunięta: tafla jeziora wystawała 10 m poza skałę. `zwyspa progi` przycina tafle na progach, `przejscia` kopie koryto; głazy na progu stoją jak w pliku kolegi.
+- Zieleń ciemniejsza i mniej cytrynowa; krzak między kamerą a Braxem znika w całości; w cieniu obraz jaśnieje mocniej; deski pomostu ciemniejsze.
+- Dźwięk: 3 wodospady, dżungla dzień i noc, sawanna, fale, brzeg jezior (`BraxNaturaMM`), kroki na 7 podłożach i szelest krzaków (`BraxKrokiMM`), same nagrania CC0. Liczniki kroków i szelestów rosną w biegu; **uchem nikt jeszcze nie potwierdził**. Dawne kroki liczone w grze wyłączone.
+- Klatki, droga w dżungli: 13–14 → 21 (krzaki przed kamerą) → 30 (lżejsze korony, cienie 2048). Obchód 16:53: 38, 17, 28, 20, 20, 21, 37, 30, 31, 22 kl/s. **Cel 30 wszędzie jeszcze nieosiągnięty.**
+
+**Gotowe w plikach, niewgrane na Shadow:** kora drzew uproszczona (`Przerzedz`, parametr `kora`), łagodne brzegi jezior (`przejscia.bytes`, punkty typu 3), krok `r1 wieze-*` dla 15 wieżowców (potrzebny `pilot/wieze_plan.txt`), narzędzie `luki` (dziury w wątku rysowania).
+**Dalej:** wgrać to, zmierzyć pomost, bramę, drogę i domek strażnika (`zwyspa gpu`), pływanie w jeziorach (napisane, niesprawdzone), utknięcie przy szybie kopalni (267,1; 89,1; 195,4), potem Bartodzieje z Rynkiem.
+
 ## 28.12.2026, 02:06 — Claude, konto 2: wykonawca oddał Bartodzieje i Stary Rynek „realizm, wersja 2”
 - Gałąź `miasto-r1-budynki`, folder `realizm`, ostatni zapis 63dd9766 (28.12, 01:47): 26 paczek, 1085 plików, 963 MB do pobrania, 2,3 GB po rozpakowaniu. **Zastępuje `probka` i `ustawki`**; zostaje tylko pierwsza paczka i ta. Wykonawca pisze, że nie otwierał jej w Unity.
 - Zawartości jeszcze nikt od nas nie widział: pliki otwiera tylko `klucz.xml` na Shadow, a Shadow od ok. 00:38 jest wyłączony.
