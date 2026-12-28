@@ -229,7 +229,12 @@ RChude RVert(MMWierz v)
     return o;
 }
 #if defined(MM_CIEN)
-half4 RFrag(RChude i) : SV_Target { [branch] if (_AlphaClip > .5) clip(SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Color.a - _Cutoff); return 0; }
+// ten sam zasięg liścia co w obrazie: przy grubszej mapie cienia liście znikały, więc dalej było jaśniej, a cień „zapalał się” dopiero przed graczem
+half4 RFrag(RChude i) : SV_Target
+{
+    [branch] if (_AlphaClip > .5) clip(RKrycie(i.uv, SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, i.uv).a * _Color.a) - .5);
+    float f = floor(i.w.x / 64. + .001); [branch] if (f > .5) { float n = InterleavedGradientNoise(i.cs.xy, 0); if (f > 255.5) clip((f - 256.) / 255. - n - 1e-4); else clip(n - f / 255.); } return 0;
+}
 #elif defined(MM_NORMALNE)
 half4 RFrag(RChude i, bool przod : SV_IsFrontFace) : SV_Target0
 {

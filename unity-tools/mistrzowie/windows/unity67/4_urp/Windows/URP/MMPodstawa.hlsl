@@ -8,11 +8,24 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 
 // WILGOTNA MGIEŁKA W DŻUNGLI (właściciel 28.12.2026, 17:33, zdjęcie lamparta w mokrym lesie): z bliska obraz jest czysty i ciemny, dalej między pniami wisi powietrze. xyz = barwa, w = gęstość; poza lasem 0.
-float4 _BraxMglaLasu;
+float4 _BraxMglaLasu, _BraxWyspa;
 float3 BraxMgielka(float3 c, float3 ws)
 {
     [branch] if (_BraxMglaLasu.w < 1e-6) return c; float ge = saturate((_BraxMglaLasu.w - .009) * 38.), d = max(0., distance(ws, _WorldSpaceCameraPos) - lerp(11., 6., ge)), g = 1. - exp(-d * _BraxMglaLasu.w * lerp(1.15, .45, saturate((ws.y - _WorldSpaceCameraPos.y) * .06)));
     return lerp(c, _BraxMglaLasu.xyz, min(g, lerp(.62, .84, ge)));      // rano gęsto (właściciel 28.12, 17:50)
+}
+// PRZEJŚCIE MIĘDZY MAPAMI CIENIA (właściciel 28.12.2026, 23:42: „światło przede mną się włącza”): granica między dokładną a zgrubną mapą szła przed graczem jak linia. W ostatniej ćwiartce zasięgu piksele dzielą się szumem między obie mapy, wygładzanie obrazu robi z tego łagodne przejście.
+float4 BraxCienWsp(float3 ws, bool przezr, float2 px)
+{
+    #if _MAIN_LIGHT_SHADOWS_CASCADE && !_MAIN_LIGHT_SHADOWS_SCREEN
+    float3 d0 = ws - _CascadeShadowSplitSpheres0.xyz, d1 = ws - _CascadeShadowSplitSpheres1.xyz, d2 = ws - _CascadeShadowSplitSpheres2.xyz, d3 = ws - _CascadeShadowSplitSpheres3.xyz; float4 od = float4(dot(d0, d0), dot(d1, d1), dot(d2, d2), dot(d3, d3)) / max(_CascadeShadowSplitSphereRadii, 1e-4);
+    int c = od.x < 1. ? 0 : od.y < 1. ? 1 : od.z < 1. ? 2 : 3; float n = InterleavedGradientNoise(px, (int)(frac(_Time.y * .9375) * 64.)), r = c == 0 ? od.x : c == 1 ? od.y : od.z, nast = c == 0 ? od.y : c == 1 ? od.z : od.w;
+    if (c < 3 && r > lerp(.56, 1., n) && nast < .97) c++;
+    if (od.w >= 1. && c == 3) return TransformWorldToShadowCoord(ws, przezr);
+    return float4(mul(_MainLightWorldToShadow[c], float4(ws, 1.)).xyz, 1.);
+    #else
+    return TransformWorldToShadowCoord(ws, przezr);
+    #endif
 }
 struct MMWierz
 {

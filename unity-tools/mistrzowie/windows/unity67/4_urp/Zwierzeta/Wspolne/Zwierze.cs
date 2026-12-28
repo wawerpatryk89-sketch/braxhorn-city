@@ -131,7 +131,7 @@ public abstract class Zwierze : MonoBehaviour
             for (int k = 0; k < wagi.Length; k++) mikser.SetInputWeight(k, suma > 0 ? wagi[k] / suma : (k == teraz ? 1 : 0));
             if (Jednorazowa(stan) && odtwarzane[teraz].GetTime() >= klipy[teraz].length - .002f) { odtwarzane[teraz].SetTime(klipy[teraz].length - .002f); odtwarzane[teraz].SetSpeed(0); }
         }
-        if (skokT >= 0f) { Lot(dt); if (mozg != null) mozg.Mysl(dt); stoiKlip = false; return; } if (czekaOd > 0f) PrzedSkokiem(dt); if (NaAucie) return; var bylo = transform.position; Zachowanie(dt); NieWMiejscu(bylo, dt); Rozejdz();
+        if (skokT >= 0f) { Lot(dt); if (mozg != null) mozg.Mysl(dt); stoiKlip = false; return; } if (czekaOd > 0f) PrzedSkokiem(dt); if (NaAucie) return; var bylo = transform.position; Zachowanie(dt); NieWMiejscu(bylo, dt); Rozejdz(); Rozpychaj(dt);
     }
     // ---- zadne zwierze nie przebiera nogami w miejscu (wlasciciel, 28.12.2026, 21:03: "chodzi w miejscu"): zablokowane staje, a gdy ruszy, wraca do kroku
     bool stoiKlip; float ruchM = 1f, stoiCzas; float obejdzDo = -1f, obejdzKat;
@@ -178,6 +178,16 @@ public abstract class Zwierze : MonoBehaviour
     }
     /// dwa ciala w tym samym miejscu (wlasciciel, 28.12.2026, 21:44, film: malpy wchodza jedna w druga po zejsciu z drzewa): jedno wstaje i odchodzi obok
     float nastRozejscie;
+    // CIALA NIE WCHODZA NA SIEBIE (wlasciciel 28.12.2026, 23:54: "slonie sie koliduja"): takze w marszu; dwa duze ciala, ktore sie stykaja, lagodnie zsuwaja sie na boki
+    void Rozpychaj(float dt)
+    {
+        if (!zBryla || SamoSteruje || NaAucie || Skacze_ || Gatunek_ == "Malpa" || !Natura.Blisko(transform.position, 110f) || mozg != null && (!mozg.Zyje || mozg.co == Charakter.Zamiar.Zabawa)) return; float R = 7f * skala;
+        foreach (var o in Wszystkie)
+        {
+            if (o == this || !o.zBryla || o.SamoSteruje || o.Skacze_ || !o.isActiveAndEnabled || o.mozg != null && !o.mozg.Zyje || o.Gatunek_ != Gatunek_ || o.mozg != null && o.mozg.co == Charakter.Zamiar.Zabawa) continue; var d = transform.position - o.transform.position; d.y = 0f; if (d.sqrMagnitude > R * R) continue; float luz = MiedzyCialami(this, o), chce = .16f * (Szer + o.Szer); if (luz > chce) continue;
+            var bok = d.sqrMagnitude > .04f ? d.normalized : transform.right; var pop = Vector3.Cross(Vector3.up, transform.forward); bok = Vector3.Slerp(bok, pop * Mathf.Sign(Vector3.Dot(bok, pop) + (GetHashCode() < o.GetHashCode() ? .01f : -.01f)), .55f); Vector3 g; var cel = transform.position + bok * Mathf.Min((chce - luz) * .5f, 1.15f * skala * dt); if (Grunt(cel, out g)) transform.position = new Vector3(cel.x, transform.position.y, cel.z);
+        }
+    }
     void Rozejdz()
     {
         if (Time.time < nastRozejscie) return; nastRozejscie = Time.time + UnityEngine.Random.Range(.6f, .9f); if (!zBryla || SamoSteruje || NaAucie || Skacze_ || stan == "Chodzi" || stan == "Biegnie" || !Natura.Blisko(transform.position, 70f) || mozg != null && (mozg.Poluje || !mozg.Zyje || mozg.mlode && Gatunek_ != "Malpa")) return;

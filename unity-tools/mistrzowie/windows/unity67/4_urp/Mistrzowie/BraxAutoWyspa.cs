@@ -10,6 +10,17 @@ public sealed partial class BraxChampionsCar
     float pochX, pochZ, vPochX, vPochZ, pion, spadaOd, spoczywa, przedSpadkiem, ostatniHuk; bool stoiNaDachu; float dachOd; Vector3 dachP; Quaternion dachR, dachDo; Collider[] wylaczone; readonly float[] kolo4 = new float[4]; readonly bool[] jest4 = new bool[4];
     const float Graw = 14.5f;
     bool WTerenie => BraxWyspaGra.NaWyspie && !Proxy && physicsBody && bodyCollider;
+    /// <summary>jeep przejeżdża po kamieniach, pieńkach i gałęziach do ok. 55 cm (właściciel 28.12.2026, 23:51: „zaklinowałem się na małym kamieniu”)</summary>
+    float Prog => WTerenie ? Mathf.Max(climbStep, .55f * Mathf.Max(.01f, worldScale)) : climbStep;
+    // niska rzecz przed zderzakiem: koła po niej przejadą, więc nie jest przeszkodą
+    bool Niskie(Collider c) { if (!WTerenie || !c || c is TerrainCollider) return false; float dol = physicsBody.position.y - groundPivotOffset; return c.bounds.max.y < dol + Prog + .22f * worldScale; }
+    /// <summary>ktoś wielki uderza w auto: leci, koziołkuje i spada na koła albo na dach</summary>
+    public bool Uderz(Vector3 pchnij, Vector3 obrot)
+    {
+        if (!WTerenie || Spada) return false; pion = 0f; Wypadl(Vector3.zero, Quaternion.Euler(0f, transform.eulerAngles.y, 0f), 0); physicsBody.linearVelocity = pchnij; physicsBody.angularVelocity = obrot; speed = 0f; Huk(physicsBody.position, 1f); return true;
+    }
+    /// <summary>cios w maskę bez wywrotki: auto siada na resorach i cofa się</summary>
+    public void Wstrzasnij(Vector3 skad, float moc) { var d = transform.InverseTransformDirection(transform.position - skad); vPochX += Mathf.Sign(-d.z) * -95f * moc; vPochZ += Mathf.Sign(d.x) * -40f * moc; speed = -Mathf.Sign(d.z) * -2.2f * moc * worldScale; if (physicsBody) Huk(physicsBody.position, moc); }
 
     // cztery koła na prawdziwej ziemi; nisko = ile kół wisi nad pustką, wysoko = ile trafia na ścianę
     int Kola(Vector3 next, Quaternion kurs, float podstawa, out float y, out float pit, out float rol, out int nisko, out int wysoko)
@@ -17,9 +28,9 @@ public sealed partial class BraxChampionsCar
         y = podstawa; pit = pochX; rol = pochZ; nisko = wysoko = 0; int ile = 0; var sc = transform.lossyScale; float hx = bodyCollider.size.x * .40f * Mathf.Abs(sc.x), hz = bodyCollider.size.z * .34f * Mathf.Abs(sc.z), sF = -Mathf.Tan(pochX * Mathf.Deg2Rad), sR = Mathf.Tan(pochZ * Mathf.Deg2Rad); var f = kurs * Vector3.forward; var r = kurs * Vector3.right;
         for (int i = 0; i < 4; i++)
         {
-            float a = i < 2 ? 1f : -1f, b = i % 2 == 0 ? -1f : 1f, ocz = podstawa + sF * hz * a + sR * hx * b; var p = next + f * (hz * a) + r * (hx * b); p.y = ocz; float naj = 1e9f, wyn = ocz; bool wyzej = false; int n = Physics.RaycastNonAlloc(p + Vector3.up * 2.6f, Vector3.down, groundHits, 5.2f, ~(1 << PlayerLayer), QueryTriggerInteraction.Ignore);
-            for (int k = 0; k < n; k++) { var h = groundHits[k]; if (!h.collider || h.collider.transform.IsChildOf(transform) || h.normal.y < .42f || h.collider is CapsuleCollider) continue; float w = h.point.y - ocz; if (w > climbStep + .28f) { if (w < 1.9f) wyzej = true; continue; } if (w < -1.15f) continue; if (Mathf.Abs(w) < naj) { naj = Mathf.Abs(w); wyn = h.point.y; } }
-            jest4[i] = naj < 1e8f; kolo4[i] = wyn; if (jest4[i]) ile++; else if (wyzej) wysoko++; else nisko++;
+            float a = i < 2 ? 1f : -1f, b = i % 2 == 0 ? -1f : 1f, ocz = podstawa + sF * hz * a + sR * hx * b; var p = next + f * (hz * a) + r * (hx * b); p.y = ocz; float naj = -1e9f, wyn = ocz; bool wyzej = false; int n = Physics.RaycastNonAlloc(p + Vector3.up * 2.6f, Vector3.down, groundHits, 5.2f, ~(1 << PlayerLayer), QueryTriggerInteraction.Ignore);
+            for (int k = 0; k < n; k++) { var h = groundHits[k]; if (!h.collider || h.collider.transform.IsChildOf(transform) || h.normal.y < .42f || h.collider is CapsuleCollider) continue; float w = h.point.y - ocz; if (w > Prog + .28f) { if (w < 1.9f) wyzej = true; continue; } if (w < -1.15f) continue; /* najwyższa ziemia, na którą koło jeszcze wjedzie: w jaskini jeep zostawał na gruncie pod podłogą i tonął po osie (właściciel 28.12.2026, 23:49) */ if (w > naj) { naj = w; wyn = h.point.y; } }
+            jest4[i] = naj > -1e8f; kolo4[i] = wyn; if (jest4[i]) ile++; else if (wyzej) wysoko++; else nisko++;
         }
         if (ile == 0) return 0; float przod = jest4[0] && jest4[1] ? (kolo4[0] + kolo4[1]) * .5f : jest4[0] ? kolo4[0] : jest4[1] ? kolo4[1] : float.NaN, tyl = jest4[2] && jest4[3] ? (kolo4[2] + kolo4[3]) * .5f : jest4[2] ? kolo4[2] : jest4[3] ? kolo4[3] : float.NaN; float lewo = jest4[0] && jest4[2] ? (kolo4[0] + kolo4[2]) * .5f : float.NaN, prawo = jest4[1] && jest4[3] ? (kolo4[1] + kolo4[3]) * .5f : float.NaN;
         if (!float.IsNaN(przod) && !float.IsNaN(tyl)) { pit = -Mathf.Atan2(przod - tyl, 2f * hz) * Mathf.Rad2Deg; y = (przod + tyl) * .5f; } else y = float.IsNaN(przod) ? tyl : przod; if (!float.IsNaN(lewo) && !float.IsNaN(prawo)) rol = Mathf.Atan2(prawo - lewo, 2f * hx) * Mathf.Rad2Deg; else if (jest4[0] && jest4[1]) rol = Mathf.Atan2(kolo4[1] - kolo4[0], 2f * hx) * Mathf.Rad2Deg; else if (jest4[2] && jest4[3]) rol = Mathf.Atan2(kolo4[3] - kolo4[2], 2f * hx) * Mathf.Rad2Deg; pit = Mathf.Clamp(pit, -38f, 38f); rol = Mathf.Clamp(rol, -34f, 34f); return ile;

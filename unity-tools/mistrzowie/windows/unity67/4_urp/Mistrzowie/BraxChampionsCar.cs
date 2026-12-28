@@ -285,9 +285,18 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     // real km/h at redline per gear (gear 6 reaches the 200 km/h limit at ~6000 rpm)
     static readonly float[] V8GearTopKph = { 0f, 62f, 98f, 134f, 168f, 198f, 228f };
 
+    // Silnik pali dopiero, gdy kierowca siedzi i zamknął drzwi (właściciel 28.12.2026, 23:52: „auto się odpala przed wsiądzięciem”): chwila rozrusznika z tego samego nagrania, puszczonego wolno i szarpanego, potem obroty skaczą i opadają.
+    float palOd = -1f; bool silnik; void Odpal() { if (!silnik && palOd < 0f) palOd = Time.unscaledTime; } void Zgas() { silnik = false; palOd = -1f; }
     void UpdateEngineAudio()
     {
         if (!engineIdleSource || !engineIdleClip) return;
+        if (!driver) Zgas();
+        if (palOd > 0f)
+        {
+            if (!engineIdleSource.isPlaying) StartIdleIfReady(); float tp = Time.unscaledTime - palOd; var roz = engineRevSource ? engineRevSource : engineIdleSource; engineIdleSource.volume = 0f; if (engineHighSource) engineHighSource.volume = 0f;
+            roz.pitch = .46f + .05f * Mathf.Sin(tp * 57f) + .10f * tp; roz.volume = .42f * Mathf.Clamp01(tp * 14f) * (.50f + .50f * Mathf.Abs(Mathf.Sin(tp * 29f)));
+            if (tp < .72f) return; palOd = -1f; silnik = true; engineRpm = 2150f; idleGain = .5f;
+        }
         if (!engineIdleSource.isPlaying) StartIdleIfReady();
 
         float dt = Mathf.Max(.001f, Time.unscaledDeltaTime);
@@ -306,7 +315,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         engineRpm = Mathf.MoveTowards(engineRpm, Mathf.Min(target, V8Redline),
             dt * (target > engineRpm ? 7000f : 9000f));
 
-        float master = driver ? Mathf.Lerp(.42f, .86f, engineLoad) : 0f;
+        float master = driver && silnik ? Mathf.Lerp(.42f, .86f, engineLoad) : 0f;
         idleGain = Mathf.MoveTowards(idleGain, master, dt / .25f);
         // log-rpm crossfade between the three loops
         float l = Mathf.Log(engineRpm);
@@ -586,7 +595,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         if (hips) t.position += driverSeat.position - hips.position;
         yield return MoveDoor(0f, .35f);
         UstawKierownice(p);
-        transition = false;
+        transition = false; Odpal();
         float hipError = hips ? Vector3.Distance(hips.position, driverSeat.position) : -1f;
         Debug.Log("A1_CAR_BOARDED: original owner car_rev + original Brax Mixamo Driving"
             + " hipsAnchored=" + (hips != null) + " hipSeatError=" + hipError.ToString("F3") + "m door=" + (zawiasowe ? "hinged" : doorHinge ? "scissor" : "none")
@@ -664,7 +673,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         speed = 0f;
         var p = driver;
         var t = p.transform;
-        BraxPose.Get(p).Set(BraxPose.Mode.None, null);                     // the hands let go of the wheel
+        BraxPose.Get(p).Set(BraxPose.Mode.None, null); Zgas();             // the hands let go of the wheel, the engine stops first
         // 5.12 (owner, APK 88): the reverse of getting in - the hips rise from the seat as the legs straighten (the clip's
         // measured height, BraxPojazdRuch), the body moves out while it stands up, the feet land on the ground at the door; the
         // root takes the clip's own turn over as Idle comes in (before: a glide out, then a snap to the car's heading)
@@ -804,7 +813,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         // parking stop or lowered crossing edge is handled by the tyre probes;
         // walls, poles, bollards, benches, trees and buildings still block.
         float fullHalfY = half.y;
-        float bottom = -fullHalfY + Mathf.Max(climbStep, skin);
+        float bottom = -fullHalfY + Mathf.Max(Prog, skin);
         float top = fullHalfY - skin;
         if (top - bottom < .24f) bottom = top - .24f;
         half.y = (top - bottom) * .5f;
@@ -818,6 +827,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
             var hit = obstacleHits[i];
             if (!hit.collider || hit.collider.transform.IsChildOf(transform)) continue;
             if (hit.normal.y > .70f) continue; // real road/floor, not a wall
+            if (Niskie(hit.collider)) continue;
             blocker = hit;
             return true;
         }

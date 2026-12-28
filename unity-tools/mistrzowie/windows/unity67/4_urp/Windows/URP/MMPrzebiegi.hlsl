@@ -107,7 +107,7 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 kolor : SV_Target0
     #if USE_VERTEX_SHADOW_COORD_INTERPOLATOR
     w.shadowCoord = i.cien;
     #else
-    w.shadowCoord = MainLightShadowsAvailable() ? TransformWorldToShadowCoord(i.ws, przezr) : float4(0, 0, 0, 0);
+    w.shadowCoord = MainLightShadowsAvailable() ? BraxCienWsp(i.ws, przezr, i.cs.xy) : float4(0, 0, 0, 0);
     #endif
     GIParams g = (GIParams)0; g.positionWS = i.ws; g.normalWS = p.n; g.viewDirWS = d.wid; g.positionSS = i.cs.xy; g.isSurfaceTypeTransparent = przezr;
     #if USE_VERTEX_SH_INTERPOLATOR

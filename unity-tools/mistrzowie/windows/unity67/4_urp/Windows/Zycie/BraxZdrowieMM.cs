@@ -28,9 +28,11 @@ public sealed class BraxZdrowieMM : MonoBehaviour
     public static void Potluczony(float ile) { var j = Daj(); if (j.padl > 0f || Time.time - j.ostatni < .35f) return; j.ostatni = Time.time; Hp = Mathf.Max(6f, Hp - ile * Twardy); j.blysk = Mathf.Max(j.blysk, Mathf.Clamp01(.25f + ile / 45f)); }
 
     /// <summary>zwierzę trafiło gracza; true, gdy Brax padł</summary>
+    // KTO MOŻE ZABIĆ (właściciel 28.12.2026, 23:54: „tygrys zabija, to nie znaczy, że też słoń zabija”). Reszta zwierząt najwyżej odepchnie i potłucze: zdrowie nie schodzi od nich poniżej 25. Nie zmieniać bez jego słowa.
+    static readonly string[] Zabojcy = { "Tygrys", "Hiena", "Koro", "Rekin", "Krokodyl" };
     public static bool Zran(float ile, Vector3 skad, string kto)
     {
-        var g = BraxChampionsGry.Gracz; if (Poza(g)) return false; var j = Daj(); if (j.padl > 0f || j.trzyma || Time.time - j.ostatni < .5f) return false; ile *= Twardy;
+        var g = BraxChampionsGry.Gracz; if (Poza(g)) return false; var j = Daj(); if (j.padl > 0f || j.trzyma || Time.time - j.ostatni < .5f) return false; ile *= Twardy; if (Natura.GraczAuto || System.Array.IndexOf(Zabojcy, kto) < 0) { if (kto == "Slon") { var od = g.transform.position - skad; od.y = 0f; Odepchnij(od.normalized * 1.7f * KK); } ile = Mathf.Clamp(Mathf.Min(ile, 16f), 0f, Mathf.Max(0f, Hp - 25f)); }
         j.ostatni = Time.time; j.skad = skad; j.kto = kto; Hp -= ile; j.blysk = 1f; BraxGlosy.Zagraj(BraxGlosy.Cios, g.transform.position + Vector3.up * 1.2f, 1f); var d = g.transform.position - skad; d.y = 0f; d.Normalize(); Odepchnij(d * Mathf.Clamp(ile * .016f, .12f, .9f) * KK); Krew.Sprysk(g.transform.position + Vector3.up * 1.25f * KK, d, Mathf.Clamp(ile / 30f, .4f, 1.4f)); if (ile > 9f) Krew.Rozlej(g.transform.position + d * .4f, Mathf.Lerp(.35f, 1.1f, ile / 50f) * KK, 90f);
         var c = j.Cialo(g); bool koniec = Hp <= 0f;
         // śmierć na stoku: nagrany upadek jest zrobiony na płaskiej podłodze, więc na zboczu ciało chowało się w ziemi (właściciel 28.12.2026, 22:09: „pod ziemię się zapadł”). Teraz pada bezwładnie na prawdziwy grunt.

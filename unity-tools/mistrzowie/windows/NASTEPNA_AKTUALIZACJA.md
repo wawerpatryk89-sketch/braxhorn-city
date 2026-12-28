@@ -460,3 +460,13 @@ Dopisane 25.12, 20:41–20:43:
 413. (28.12, 22:29–22:57) Reakcja Braxa na atak tygrysa była tragiczna, mimika masakra. Ma reagować jak w filmie: zasłaniać się, odpychać, krzyczeć, słabnąć. Walka przepisana, czeka na obejrzenie w grze.
 414. (28.12, 22:41–22:43) Kurz spod jeepa ma być jak na filmie z ciężarówkami w dżungli: ciepły, wysoki, długo wisi. Nie może zasłaniać widoku podczas jazdy. Dbać o każdy szczegół efektu.
 415. (28.12, 22:45) Każde zwierzę ma swój charakter i zajęcie. Tygrysy czają się, śledzą auto, polują na oczach gracza i bawią się na tylnych łapach. Zwierzęta na siebie nie wchodzą. Ptaki latają (także ary nad plażą), nie siedzą na ziemi. Są węże, a dżungla jest pełna zwierząt.
+416. (28.12, 23:42–23:47) Przed graczem „zapala się światło”, a w lesie widać białą ścianę. Mgła w lesie tylko o świcie i po deszczu, cienie i rośliny mają się zmieniać płynnie, bez dorysowywania tuż przed autem.
+417. (28.12, 23:44–23:46) Wsiadanie do auta jest zepsute i trzeba je zrobić od nowa. Kamery przy wsiadaniu nie ruszać: właściciel sam ją tak ustawia.
+418. (28.12, 23:48) Na drodze nie może nic rosnąć (zgłaszane piąty raz). Białe obwódki kałuż też mają zniknąć.
+419. (28.12, 23:48) Tygrys czai się przy drodze. Gdy jeep stanie, wskakuje na maskę i ryczy.
+420. (28.12, 23:49–23:52) Koro reaguje na wszystko, co wejdzie na jego teren, a nie tylko na Braxa pieszo. W auto wali pięściami, ale kierowcy nie zabija.
+421. (28.12, 23:52) Kwiat Aurelia rośnie w jaskini, a nie na zewnątrz.
+422. (28.12, 23:51) Jeep ma przejeżdżać po małych kamieniach i gałęziach, a nie klinować się na nich.
+423. (28.12, 23:52) Silnik zapala dopiero, gdy kierowca siedzi w aucie.
+424. (28.12, 23:54) **Słoń nie zabija.** Zabić mogą tygrys, hieny, Koro, rekin i krokodyl. Reszta zwierząt najwyżej odepchnie. Słonie nie mogą na siebie wchodzić. Takich zasad nie ustalamy bez właściciela.
+425. (28.12, 23:55) Drapieżnik, który gryzie, ma naprawdę dotykać ciała.

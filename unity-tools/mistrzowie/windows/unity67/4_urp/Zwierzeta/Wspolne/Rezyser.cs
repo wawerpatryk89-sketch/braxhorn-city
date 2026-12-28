@@ -7,7 +7,7 @@ using UnityEngine;
 
 public sealed class Rezyser : MonoBehaviour
 {
-    static Rezyser j; public static string Opis = "", Ostatnie = ""; public static int Scen, Przeniesien; Stado[] stada; float nastStada, nast, spokojDo, pustoOd; readonly Dictionary<string, float> kiedy = new Dictionary<string, float>(); readonly Dictionary<Stado, float> przeniesione = new Dictionary<Stado, float>(); Vector3 kier = Vector3.forward, byl;
+    static Rezyser j; public static string Opis = "", Ostatnie = ""; public static int Scen, Przeniesien; Stado[] stada; float nastStada, nast, spokojDo, pustoOd, nastTygrys; readonly Dictionary<string, float> kiedy = new Dictionary<string, float>(); readonly Dictionary<Stado, float> przeniesione = new Dictionary<Stado, float>(); Vector3 kier = Vector3.forward, byl;
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.AfterSceneLoad)] static void Boot() { if (j) return; var o = new GameObject("BRAXHORN rezyser zwierzat"); DontDestroyOnLoad(o); j = o.AddComponent<Rezyser>(); }
     static float Pl(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
     const float S = 1.2944444f;
@@ -15,6 +15,12 @@ public sealed class Rezyser : MonoBehaviour
     {
         if (!BraxWyspaGra.NaWyspie || Time.time < nast) return; nast = Time.time + .8f; var kam = Camera.main; if (!kam || Time.timeScale < .5f || !Natura.GraczPieszo && !Natura.GraczAuto) return; var g = Natura.Gracz; var v = Natura.GraczPredkosc; v.y = 0f; var kf = kam.transform.forward; kf.y = 0f; kier = v.magnitude > 1.5f ? v.normalized : kf.normalized; bool auto = Natura.GraczAuto; float sz = v.magnitude;
         if (stada == null || Time.time > nastStada) { nastStada = Time.time + 20f; stada = FindObjectsByType<Stado>(FindObjectsInactive.Exclude, FindObjectsSortMode.None); } if (stada.Length == 0 || Powalenie.Trwa || BraxZdrowieMM.Lezy || BraxZdrowieMM.Trzymany) return;
+
+        if (auto && SkokNaMaske.Pora && Time.time > nastTygrys)
+        {
+            nastTygrys = Time.time + 6f; var m0 = (g - new Vector3(700f, -2.59f, -6500f)) / S; bool sawanna = m0.x > -410f && m0.x < -135f && m0.z > -165f && m0.z < 65f, jest = false; foreach (var z in Zwierze.Wszystkie) if (z is Tygrys && z.isActiveAndEnabled && z.mozg_Zyje && z.mozg != null && !z.mozg.mlode && Pl(z.transform.position, g) < 90f * S) jest = true;
+            if (!jest && !sawanna && m0.y > 2f && !Natura.Noc) { var st = Wolne("Tygrys", g, g); if (st && Przed(g, 46f, 75f, st, out var pt)) { Przenies(st, pt); Zagrane("tygrys przychodzi do stojacego jeepa"); } }
+        }
 
         // 1. czy ktos jest w poblizu, najlepiej przed czlowiekiem
         int blisko = 0; Zwierze akcja = null; foreach (var z in Zwierze.Wszystkie) { if (!z || !z.isActiveAndEnabled || !z.mozg_Zyje || !(z.stado)) continue; float d = Pl(z.transform.position, g); if (d > 85f * S) continue; if (d < 70f * S) blisko++; if (d < 60f * S && Zywe(z) && Natura.Widac(z.transform.position)) akcja = z; }
