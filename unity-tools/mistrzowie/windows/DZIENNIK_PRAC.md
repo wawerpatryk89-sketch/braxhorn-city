@@ -3,6 +3,11 @@
 Najnowsze na górze. Wzór:
 
 ```
+## 28.12.2026, 02:06 — Claude, konto 2: wykonawca oddał Bartodzieje i Stary Rynek „realizm, wersja 2”
+- Gałąź `miasto-r1-budynki`, folder `realizm`, ostatni zapis 63dd9766 (28.12, 01:47): 26 paczek, 1085 plików, 963 MB do pobrania, 2,3 GB po rozpakowaniu. **Zastępuje `probka` i `ustawki`**; zostaje tylko pierwsza paczka i ta. Wykonawca pisze, że nie otwierał jej w Unity.
+- Zawartości jeszcze nikt od nas nie widział: pliki otwiera tylko `klucz.xml` na Shadow, a Shadow od ok. 00:38 jest wyłączony.
+- Do zrobienia, gdy Shadow wróci (po wyspie): `pobierz refs/heads/miasto-r1-budynki/realizm miasto-r1-realizm`, przeczytać `CZYTAJ_REALIZM.md`, nałożyć na `Assets/R1` zamiast próbki i ustawek, obejść, porównać blok 32a: telefon / teraz / prawdziwe zdjęcie. Właściciel dostaje jedno zdjęcie, nic na żywo.
+
 ## 28.12.2026, 00:41 — Claude, konto 2: CAŁA NOWA WYSPA złożona, czeka na sprawdzenie w grze
 - Osiem paczek z `miasto-wyspa` w `Assets/WyspaZwierzat` (170 plików, 1349 MB; liście poprawione według `strony_lisci.py`, sumy sha256 zgodne). Kroki: `zwyspa nowa`, `wysokosci`, `obrazy`, `grunt`, `modele`, `skaly`, `rosliny`, `trawa`, `barwy`, `karta`, `budowle`, `pomost`, `jeziora`, `tory`, `koro`, `morze2`. Wszystkie wykonane i zapisane w scenie.
 - Moja droga z parkingu nałożona na nowy teren (`paczki/wjazd2`, tylko na Shadow).
