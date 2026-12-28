@@ -57,9 +57,10 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
     // przebieg normalnych służy tylko zacienieniu i odbiciom: kształt terenu wystarcza, a osiem warstw gruntu liczyło się tu drugi raz (na sawannie 11 ms, 26.12.2026)
     s.albedo = .5; s.n = N; s.zaciem = 1.; s.metal = 0.; s.gladkosc = lerp(.08, .58, mokro * piach); s.alfa = 1.; return;
 #else
-    float2 dx = ddx(xz), dy = ddy(xz); TSuma t = (TSuma)0;
-    TWarstwa(0, xz / _Kafle1.x, dx / _Kafle1.x, dy / _Kafle1.x, m1.g, _O0.rgb, dal, t); TWarstwa(1, xz / _Kafle1.y, dx / _Kafle1.y, dy / _Kafle1.y, su, _O1.rgb, dal, t); TWarstwa(2, xz / _Kafle1.z, dx / _Kafle1.z, dy / _Kafle1.z, m1.b, _O2.rgb, dal, t); TWarstwa(3, xz / _Kafle1.w, dx / _Kafle1.w, dy / _Kafle1.w, m1.a, _O3.rgb, dal, t);
-    TWarstwa(4, xz / _Kafle2.x, dx / _Kafle2.x, dy / _Kafle2.x, m2.r, _O4.rgb, dal, t); TWarstwa(6, xz / _Kafle2.z, dx / _Kafle2.z, dy / _Kafle2.z, m2.b, _O6.rgb, dal, t); TWarstwa(7, xz / _Kafle2.w, dx / _Kafle2.w, dy / _Kafle2.w, mokro, _O7.rgb, dal, t);
+    // stroma skarpa (brzeg jeziora, wykop drogi): żwir i ziemia kładą się z boku, a nie rozciągają w smugi (28.12.2026)
+    float3 px0 = ddx(d.ws), py0 = ddy(d.ws); float2 gr = xz, dx = px0.xz, dy = py0.xz; [flatten] if (N.y < .80 + (szum - .5) * .12) { if (abs(N.x) > abs(N.z)) { gr = d.ws.zy; dx = px0.zy; dy = py0.zy; } else { gr = d.ws.xy; dx = px0.xy; dy = py0.xy; } } TSuma t = (TSuma)0;
+    TWarstwa(0, gr / _Kafle1.x, dx / _Kafle1.x, dy / _Kafle1.x, m1.g, _O0.rgb, dal, t); TWarstwa(1, gr / _Kafle1.y, dx / _Kafle1.y, dy / _Kafle1.y, su, _O1.rgb, dal, t); TWarstwa(2, gr / _Kafle1.z, dx / _Kafle1.z, dy / _Kafle1.z, m1.b, _O2.rgb, dal, t); TWarstwa(3, gr / _Kafle1.w, dx / _Kafle1.w, dy / _Kafle1.w, m1.a, _O3.rgb, dal, t);
+    TWarstwa(4, gr / _Kafle2.x, dx / _Kafle2.x, dy / _Kafle2.x, m2.r, _O4.rgb, dal, t); TWarstwa(6, gr / _Kafle2.z, dx / _Kafle2.z, dy / _Kafle2.z, m2.b, _O6.rgb, dal, t); TWarstwa(7, gr / _Kafle2.w, dx / _Kafle2.w, dy / _Kafle2.w, mokro, _O7.rgb, dal, t);
     [branch] if (m2.g > .006)      // skała z trzech stron, na stromym zboczu nic się nie rozciąga
     {
         float3 b = pow(abs(N), 4.); b /= b.x + b.y + b.z; float3 px = ddx(d.ws), py = ddy(d.ws); float q = 1. / _Kafle2.y;

@@ -11,7 +11,7 @@ public sealed class BraxNaturaMM : MonoBehaviour
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Boot() { var g = new GameObject("BRAXHORN dźwięk natury"); DontDestroyOnLoad(g); g.AddComponent<BraxNaturaMM>(); }
     static BraxNaturaMM jest; public static float Glosnosc = 1f;
     sealed class Tlo { public AudioSource a; public float cel, v; } readonly Dictionary<string, Tlo> tla = new Dictionary<string, Tlo>(); AudioLowPassFilter sluch;
-    sealed class Wodospad { public Vector3 gora; public float wys, moc; public readonly AudioSource[] a = new AudioSource[3]; public readonly AudioLowPassFilter[] f = new AudioLowPassFilter[3]; public readonly float[] v = new float[3]; } readonly List<Wodospad> wod = new List<Wodospad>(); bool wyspa; float nast, las, morze = 999f, jezioro = 999f, dach, tlumi = 1f; Vector3 brzegJ; Transform kor;
+    sealed class Wodospad { public Vector3 gora; public float wys, moc; public readonly AudioSource[] a = new AudioSource[3]; public readonly AudioLowPassFilter[] f = new AudioLowPassFilter[3]; public readonly float[] v = new float[3]; } readonly List<Wodospad> wod = new List<Wodospad>(); bool wyspa; public static float LasTu; float nast, las, morze = 999f, jezioro = 999f, dach, tlumi = 1f; Vector3 brzegJ; Transform kor;
 
     void Awake() { jest = this; }
     Tlo T(string n, bool trzyD = false)
@@ -49,7 +49,7 @@ public sealed class BraxNaturaMM : MonoBehaviour
 
     void Otoczenie(Vector3 o)
     {
-        float h = Natura.Godzina, dzien = Czas(h, 5.2f, 6.6f) * (1f - Czas(h, 19.4f, 20.8f)), noc = 1f - dzien, wi = Mathf.Clamp01(BraxPogodaMM.Wiatr), de = Mathf.Clamp01(BraxPogodaMM.Deszcz * 1.4f); float cl = BraxKrokiMM.Las(o, 34f); las = Mathf.Lerp(las, cl, .35f);
+        float h = Natura.Godzina, dzien = Czas(h, 5.2f, 6.6f) * (1f - Czas(h, 19.4f, 20.8f)), noc = 1f - dzien, wi = Mathf.Clamp01(BraxPogodaMM.Wiatr), de = Mathf.Clamp01(BraxPogodaMM.Deszcz * 1.4f); float cl = BraxKrokiMM.Las(o, 34f); las = Mathf.Lerp(las, cl, .35f); LasTu = las;
         // najbliższe morze: teren poniżej poziomu wody w ośmiu kierunkach
         var t = Terrain.activeTerrain; float m = 999f; if (t) { var p0 = t.transform.position; var sz = t.terrainData.size; bool Woda(Vector3 p) => p.x < p0.x || p.z < p0.z || p.x > p0.x + sz.x || p.z > p0.z + sz.z || t.SampleHeight(p) + p0.y < -2.75f; if (Woda(o)) m = 0f; else for (int i = 0; i < 8; i++) { float a = i * Mathf.PI / 4f; for (float d = 12f; d < Mathf.Min(m, 200f); d *= 1.45f) if (Woda(o + new Vector3(Mathf.Cos(a) * d, 0f, Mathf.Sin(a) * d))) { m = d; break; } } } morze = Mathf.Lerp(Mathf.Min(morze, 400f), m, .5f); float wysoko = Mathf.Max(0f, o.y + 2.59f), dm = Mathf.Sqrt(morze * morze + wysoko * wysoko * .7f), fale = 1f - Mathf.SmoothStep(0f, 1f, Mathf.InverseLerp(14f, 165f, dm));
         // brzeg najbliższego jeziora

@@ -136,6 +136,15 @@ public static class BraxWindowsPraca
         if (n == 0) return "brak klatek"; var b = new System.Text.StringBuilder("klatek " + n + ", średnio " + (razem / n).ToString("F1") + " ms\n--- własny czas\n"); foreach (var x in w.OrderByDescending(x => x.Value).Take(45)) b.AppendLine((x.Value / n).ToString("F2") + " ms | " + x.Key); b.AppendLine("--- razem z podrzędnymi"); foreach (var x in c.OrderByDescending(x => x.Value).Take(60)) b.AppendLine((x.Value / n).ToString("F2") + " ms | " + x.Key);
         if (rn > 0) { b.AppendLine("--- wątek rysowania, praca " + (rr / rn).ToString("F1") + " ms"); foreach (var x in rw.OrderByDescending(x => x.Value).Take(30)) b.AppendLine((x.Value / rn).ToString("F2") + " ms | " + x.Key); } File.WriteAllText(Path.Combine(Kat, "profil.txt"), b.ToString()); return "średnio " + (razem / n).ToString("F1") + " ms, wątek rysowania " + (rn > 0 ? (rr / rn).ToString("F1") : "?") + " ms";
     }
+    // kto poza Unity używa karty graficznej: licznik Windows (tylko odczyt), wynik po ok. 4 s w kto_karta.txt
+    static string KtoKarta()
+    {
+        var p = new System.Diagnostics.Process(); p.StartInfo = new System.Diagnostics.ProcessStartInfo("typeperf", "\"\\GPU Engine(*)\\Utilization Percentage\" -sc 3 -si 1") { RedirectStandardOutput = true, UseShellExecute = false, CreateNoWindow = true }; p.EnableRaisingEvents = true; p.Start(); string kat = Kat; int ja = System.Diagnostics.Process.GetCurrentProcess().Id;
+        System.Threading.Tasks.Task.Run(() =>
+        {
+            string t = p.StandardOutput.ReadToEnd(); var l = t.Split('\n').Where(x => x.StartsWith("\"")).ToList(); var b = new System.Text.StringBuilder("Unity to pid " + ja + "\n"); if (l.Count > 1) { var n = l[0].Split(new[] { "\",\"" }, StringSplitOptions.None); var w = new Dictionary<string, float>(); foreach (var r in l.Skip(1)) { var c = r.Split(new[] { "\",\"" }, StringSplitOptions.None); for (int i = 1; i < c.Length && i < n.Length; i++) { var m = System.Text.RegularExpressions.Regex.Match(n[i], @"pid_(\d+)_.*engtype_([^)]*)"); if (!m.Success || !float.TryParse(c[i].Trim('"', '\r', ' '), System.Globalization.NumberStyles.Float, System.Globalization.CultureInfo.InvariantCulture, out float v) || v <= 0f) continue; string k = m.Groups[1].Value + " " + m.Groups[2].Value; w.TryGetValue(k, out float q); w[k] = q + v / (l.Count - 1); } } foreach (var q in w.OrderByDescending(x => x.Value).Take(25)) { string na = "?"; try { na = System.Diagnostics.Process.GetProcessById(int.Parse(q.Key.Split(' ')[0])).ProcessName; } catch { } b.AppendLine(q.Value.ToString("F1") + " % " + na + " " + q.Key); } } else b.Append(t); File.WriteAllText(Path.Combine(kat, "kto_karta.txt"), b.ToString());
+        }); return "mierzę, wynik w kto_karta.txt";
+    }
     // po „profil 1”: co dzieje się w wątku rysowania między nazwanymi miejscami (dziury dłuższe niż 0,4 ms), z trzech ostatnich klatek
     static string Luki()
     {
@@ -231,6 +240,7 @@ public static class BraxWindowsPraca
             case "kopia": return BraxKopia.Rob(c.Length > 1 ? c[1] : "rob");
             case "profil": if (c[1] == "1" || c[1] == "2") { UnityEditorInternal.ProfilerDriver.ClearAllFrames(); UnityEditorInternal.ProfilerDriver.profileEditor = c[1] == "2"; UnityEditorInternal.ProfilerDriver.enabled = true; UnityEngine.Profiling.Profiler.enabled = true; return "mierzę"; } return Profil();
             case "luki": return Luki();
+            case "kto": return KtoKarta();
             case "obraz": return BraxURP.Strojenie(c[1], L(c[2]));
             case "odbite": return BraxSwiatloURP.WybierzOdbicia(L(c[1]), (int)L(c[2]));
             case "stan": return (1f / Mathf.Max(.0001f, Time.smoothDeltaTime)).ToString("F0") + " kl/s, gra " + Application.isPlaying + ", kompiluje " + EditorApplication.isCompiling + ", błędy skryptów " + EditorUtility.scriptCompilationFailed + (g ? ", gracz " + g.transform.position.ToString("F1") : "") + ", RAM " + (UnityEngine.Profiling.Profiler.GetTotalReservedMemoryLong() >> 20) + " MB, tekstury " + (Texture.currentTextureMemory >> 20) + " MB, " + SystemInfo.graphicsDeviceName;

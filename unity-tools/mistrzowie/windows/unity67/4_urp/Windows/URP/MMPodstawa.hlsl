@@ -7,6 +7,13 @@
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DistanceFog.hlsl"
 #include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/LODCrossFade.hlsl"
 
+// WILGOTNA MGIEŁKA W DŻUNGLI (właściciel 28.12.2026, 17:33, zdjęcie lamparta w mokrym lesie): z bliska obraz jest czysty i ciemny, dalej między pniami wisi powietrze. xyz = barwa, w = gęstość; poza lasem 0.
+float4 _BraxMglaLasu;
+float3 BraxMgielka(float3 c, float3 ws)
+{
+    [branch] if (_BraxMglaLasu.w < 1e-6) return c; float d = max(0., distance(ws, _WorldSpaceCameraPos) - 11.), g = 1. - exp(-d * _BraxMglaLasu.w * lerp(1.15, .45, saturate((ws.y - _WorldSpaceCameraPos.y) * .06)));
+    return lerp(c, _BraxMglaLasu.xyz, min(g, .62));
+}
 struct MMWierz
 {
     float4 pos : POSITION; float3 normal : NORMAL; float4 tangent : TANGENT;

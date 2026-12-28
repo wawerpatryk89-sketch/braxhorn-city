@@ -16,6 +16,7 @@ Shader "Braxhorn/WyspaRoslina"
         _Srodek ("Środek korony (xyz), promień (w)", Vector) = (0,1,0,1)
         _Wiatr ("Pień, gałęzie, liść, wysokość", Vector) = (.02,.03,.02,5)
         _Trawa ("Trawa", Float) = 0
+        _Mech ("Mech na korze i skale", Range(0,1)) = 0
         _Cull ("Strony", Float) = 0
     }
     SubShader

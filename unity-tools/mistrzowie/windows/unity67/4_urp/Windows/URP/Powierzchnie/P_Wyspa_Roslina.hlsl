@@ -26,7 +26,7 @@ CBUFFER_START(UnityPerMaterial)
     float4 _MainTex_ST, _MainTex_TexelSize, _Color;
     float4 _Srodek;      // środek korony w układzie modelu, w = promień
     float4 _Wiatr;       // pień, gałęzie, liść (m), wysokość rośliny (m)
-    float _Cutoff, _AlphaClip, _Kula, _Szorstkosc, _Przeswit, _Trawa, _Relief, _Cull;
+    float _Cutoff, _AlphaClip, _Kula, _Szorstkosc, _Przeswit, _Trawa, _Relief, _Cull, _Mech;
 CBUFFER_END
 float4 _BraxGraczWyspa;  // gdzie stoi gracz, w = 1 gdy jest
 
@@ -128,6 +128,12 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
         float3 q = s.albedo; if (q.r < q.g) q.r = min(q.r, q.g * .78); float m = max(q.r, q.g), pr = _Trawa > .5 ? .17 : .115; q *= m > pr ? (pr + (m - pr) * .38) / m : 1.; s.albedo = lerp(dot(q, float3(.3, .59, .11)).xxx, q, .86);
     }
     s.n = n; float r = _Szorstkosc; if (_AlphaClip < .5 && _Trawa < .5) { float3 orm = SAMPLE_TEXTURE2D(_Orm, sampler_Orm, uv).rgb; r *= orm.g; s.zaciem *= orm.r; s.zaciem *= lerp(.55, 1., smoothstep(0., .06, h)); }
+    [branch] if (_Mech > .01 && _AlphaClip < .5 && _Trawa < .5)      // MECH: siada w szczelinach kory, na tym, co leży lub patrzy w górę, i gęściej przy ziemi
+    {
+        float3 q = d.ws; float z = BraxSzum(q.xz * 1.1 + q.y * .8) * .45 + BraxSzum(q.zy * 3.1 + q.x * 1.9) * .33 + BraxSzum(q.xy * 9. + q.z * 6.) * .22, dr = BraxSzum(q.xz * 43. + q.y * 37.) * .5 + BraxSzum(q.zy * 91. + q.x * 57.) * .5;
+        float me = smoothstep(.50, .66, z + n.y * .30 + dot(n.xz, float2(-.09, .13)) + (1. - smoothstep(.0, .42, h)) * .16 + (1. - s.zaciem) * .10 - .07 + (dr - .5) * .10) * _Mech;
+        s.albedo = lerp(s.albedo, lerp(float3(.022, .036, .008), float3(.088, .118, .026), dr * .75 + z * .25), me * .90); r = lerp(r, .97, me); s.n = normalize(lerp(n, normalize(d.n), me * .45) + (dr - .5) * .22 * me);
+    }
     if (_Trawa > .5) r = max(r, .92); else if (_AlphaClip > .5) r = max(r, .56); s.gladkosc = 1. - clamp(r, .30, 1.); s.metal = 0.; s.f0 = .04; s.przeswit = _Przeswit * .75; s.owiniecie = _Przeswit * .7;
 }
 // CHUDE PRZEBIEGI (28.12.2026): cień i głębia niosły z wierzchołka po czterdzieści liczb, z których potrzebne są cztery; przy milionach listków to był główny koszt karty w dżungli

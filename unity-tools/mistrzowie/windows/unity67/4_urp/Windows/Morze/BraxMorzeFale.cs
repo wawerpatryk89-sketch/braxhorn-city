@@ -8,9 +8,9 @@ using UnityEngine.Rendering;
 [DefaultExecutionOrder(200)]
 public sealed class BraxMorzeFale : MonoBehaviour
 {
-    const float K = 2.33f / 1.8f, DX = .125f, Glebokosc = 74f, Lad = 26f, KrokCzasu = 1f / 60f; const int MaxX = 3584;
+    const float K = 2.33f / 1.8f, DX = 1f / 6f, Glebokosc = 74f, Lad = 26f, KrokCzasu = 1f / 60f; const int MaxX = 3584;
     // przy dużych falach krok musi być krótszy, bo inaczej rachunek się rozsypuje i woda znika (26.12, 04:44)
-    static int Podkroki => Rozkolys > .6f ? 4 : 3;
+    static int Podkroki => Rozkolys > .6f ? 3 : 2;      // oczko siatki 17 cm zamiast 12,5: liczenie fal zabierało karcie do 18 ms na klatkę przy całej plaży (28.12.2026)
     /// <summary>rozkołysanie morza 0..1,35. Rośnie powoli za wiatrem i jeszcze wolniej opada, jak prawdziwe morze (właściciel 26.12, 04:24: „przy normalnej pogodzie delikatne, duże tylko przy wichurze”)</summary>
     public static float Rozkolys { get; private set; } = .15f; static float szaro;
     static float Sila(float r) => Mathf.Lerp(.24f, 2.4f, Mathf.Pow(Mathf.Clamp01((r - .12f) / 1.2f), 1.35f));
@@ -28,11 +28,13 @@ public sealed class BraxMorzeFale : MonoBehaviour
         Rozkolys = Mathf.MoveTowards(Rozkolys, w, Time.deltaTime / (w > Rozkolys ? 32f : 60f)); szaro = Mathf.MoveTowards(szaro, Mathf.Clamp01(BraxPogodaMM.Zachmurzenie * 1.3f - .45f), Time.deltaTime / 20f); Shader.SetGlobalVector("_BraxMorze", new Vector4(Rozkolys, szaro, 0f, 0f));
         if (!gotowe) { if (Time.unscaledTime < nast) return; nast = Time.unscaledTime + 2f; Przygotuj(); return; }
         if (!zrodlo) { Sprzataj(); gotowe = false; return; }
-        var k = Camera.main; if (!k || Time.deltaTime <= 0f) return; float d = Mathf.Sqrt(zakres.SqrDistance(k.transform.position)); if (d > 260f) { Shader.SetGlobalVector("_BraxFaleRect", Vector4.zero); return; }
+        var k = Camera.main; if (!k || Time.deltaTime <= 0f || Stoj) return; float d = Mathf.Sqrt(zakres.SqrDistance(k.transform.position)); if (d > 230f) { Shader.SetGlobalVector("_BraxFaleRect", Vector4.zero); return; }
         float cel = Okno(k.transform.position.x); if (Mathf.Abs(cel - x0) > 45f) Przesun(cel);
-        zalegly = Mathf.Min(zalegly + Time.deltaTime, KrokCzasu * 3f); int n = 0; while (zalegly >= KrokCzasu && n < 3) { zalegly -= KrokCzasu; Krok(KrokCzasu); n++; } if (n > 0) Obraz(); Rysuj(k);
+        GeometryUtility.CalculateFrustumPlanes(k, plaszcz); if (d > 6f && !GeometryUtility.TestPlanesAABB(plaszcz, zakres)) return;      // plaży nie widać: fale czekają
+        int naj = d > 60f ? 1 : 3; zalegly = Mathf.Min(zalegly + Time.deltaTime, KrokCzasu * naj); int n = 0; while (zalegly >= KrokCzasu && n < naj) { zalegly -= KrokCzasu; Krok(KrokCzasu); n++; } if (n > 0) Obraz(); Rysuj(k);
     }
 
+    readonly Plane[] plaszcz = new Plane[6]; public static bool Stoj;
     void Przygotuj()
     {
         cs = Resources.Load<ComputeShader>("MorzeFale/Fale"); var sh = Resources.Load<Shader>("MorzeFale/Woda"); if (!cs || !sh || !sh.isSupported || !SystemInfo.supportsComputeShaders) { Debug.LogWarning("BRAX_MORZE karta nie policzy fal"); enabled = false; return; }
@@ -41,7 +43,7 @@ public sealed class BraxMorzeFale : MonoBehaviour
         if (!pl) return; zrodlo = pl.sharedMaterial; var b = pl.bounds; float poziom = zrodlo.GetFloat("_Poziom");
         // cała prosta plaża z kawałków, a liczone jest okno do 330 m, które idzie za graczem
         foreach (var r in czesci) if (r.sharedMaterial == zrodlo || r.sharedMaterial.GetTexture("_Brzeg") == zrodlo.GetTexture("_Brzeg")) if (r.bounds.size.z < 45f && Mathf.Abs(r.bounds.center.z - pl.bounds.center.z) < 25f) b.Encapsulate(r.bounds); xOd = b.min.x; xDo = b.max.x;
-        nx = Mathf.Min(2048, Mathf.FloorToInt(b.size.x / K / DX / 8f) * 8); ny = Mathf.CeilToInt((Glebokosc + Lad) / DX / 8f) * 8; var km = Camera.main; x0 = Okno(km ? km.transform.position.x : b.center.x); xStart = x0; suw = 0f; zLad = b.max.z + 10f * K;
+        nx = Mathf.Min(1280, Mathf.FloorToInt(b.size.x / K / DX / 8f) * 8); ny = Mathf.CeilToInt((Glebokosc + Lad) / DX / 8f) * 8; var km = Camera.main; x0 = Okno(km ? km.transform.position.x : b.center.x); xStart = x0; suw = 0f; zLad = b.max.z + 10f * K;
         kStart = cs.FindKernel("Start"); kPrym = cs.FindKernel("Prym"); kA = cs.FindKernel("KrokA"); kB = cs.FindKernel("KrokB"); kKl = cs.FindKernel("Klatka"); kPi = cs.FindKernel("Piana"); kWa = cs.FindKernel("WalecA"); kWb = cs.FindKernel("WalecB"); kWi = cs.FindKernel("Wiatr");
         S = RT(RenderTextureFormat.ARGBFloat); S1 = RT(RenderTextureFormat.ARGBFloat); S2 = RT(RenderTextureFormat.ARGBFloat); P = RT(RenderTextureFormat.ARGBFloat); M = RT(RenderTextureFormat.ARGBFloat); D = RT(RenderTextureFormat.ARGBFloat); Dn = RT(RenderTextureFormat.ARGBFloat); F = RT(RenderTextureFormat.RGFloat); Fn = RT(RenderTextureFormat.RGFloat); O = RT(RenderTextureFormat.ARGBHalf); O2 = RT(RenderTextureFormat.ARGBHalf); W = RT(RenderTextureFormat.ARGBFloat); dno = RT(RenderTextureFormat.RFloat);
         tPiana = Surowa("piana", 2048, TextureFormat.R8, 1); tKleb = Surowa("klebki", 1024, TextureFormat.R8, 1); tSzum = Surowa("szumy", 512, TextureFormat.RGBAHalf, 8); tWir = Surowa("wiry", 512, TextureFormat.RGHalf, 4); var wi = Resources.Load<TextAsset>("MorzeFale/wiatr"); wiatr = new ComputeBuffer(wi.bytes.Length / 16, 16); wiatr.SetData(wi.bytes); 
@@ -103,7 +105,7 @@ public sealed class BraxMorzeFale : MonoBehaviour
     {
         Shader.SetGlobalVector("_BraxFaleRect", new Vector4(x0, zLad, 1f / (nx * DX * K), 1f / (ny * DX * K)));
         mat.SetTexture("tS", W); mat.SetTexture("tB", dno); mat.SetTexture("tM", O); mat.SetTexture("tF", F); mat.SetTexture("tD", D); mat.SetTexture("tZ", Z); mat.SetTexture("tP", tPiana); mat.SetTexture("tK", tKleb); mat.SetTexture("tN", tSzum); foreach (var n in new[] { "_SkyPanorama", "_Brzeg" }) mat.SetTexture(n, zrodlo.GetTexture(n)); foreach (var n in new[] { "_SkyRotation", "_SkyExposure" }) mat.SetFloat(n, zrodlo.GetFloat(n)); mat.SetVector("_BrzegRect", zrodlo.GetVector("_BrzegRect"));
-        float a = (klatka % 144) / 144f; mat.SetFloat("WG", 1f - Mathf.Abs(2f * a - 1f)); mat.SetFloat("T", czas); mat.SetFloat("_FSuw", suw); mat.SetVector("_FRect", new Vector4(x0, zLad, nx * DX * K, ny * DX * K)); mat.SetFloat("_FPoziom", tlo); var p = k.transform.position; mat.SetVector("_FKam", p); mat.SetFloat("_FPx", 2f * Mathf.Tan(k.fieldOfView * .5f * Mathf.Deg2Rad) / k.pixelHeight);
+        float a = (klatka % 144) / 144f; mat.SetFloat("WG", 1f - Mathf.Abs(2f * a - 1f)); mat.SetFloat("T", czas); mat.SetFloat("_FSuw", suw); mat.SetVector("_FRect", new Vector4(x0, zLad, nx * DX * K, ny * DX * K)); mat.SetFloat("_FPoziom", tlo); var p = k.transform.position; mat.SetVector("_FKam", p); mat.SetFloat("_FDx", DX); mat.SetFloat("_FPx", 2f * Mathf.Tan(k.fieldOfView * .5f * Mathf.Deg2Rad) / k.pixelHeight);
         Graphics.DrawMesh(siatka, Matrix4x4.identity, mat, 0, null, 0, null, ShadowCastingMode.Off, true);
     }
     void OnDestroy() => Sprzataj();

@@ -143,7 +143,7 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 kolor : SV_Target0
     c.rgb += BraxLampyMiasta(i.ws, p.n, d.wid, p.albedo * (1. - p.metal), lerp(float3(.04, .04, .04), p.albedo, p.metal), max(1. - p.gladkosc, .06)) * (p.zaciem * smoothstep(.02, .35, d.zap.y));
     if (mokro > .01) c.rgb += MMNieboWodne(i.ws, d.wid, p.n, p.gladkosc) * (mokro * p.zaciem * _BraxPogoda.x);
     c.rgb = min(max(c.rgb, 0.), 24.);   // odblask słońca na małej gładkiej rzeczy nie może być gwiazdą (właściciel 26.12, 02:46), usuwa też błędne wartości
-    c.rgb = ClampExposed(w.preExposureMultiplier * BlendDistanceFog(c.rgb, i.cs)); kolor = half4(c.rgb, przezr ? p.alfa : 1.);
+    c.rgb = ClampExposed(w.preExposureMultiplier * BlendDistanceFog(BraxMgielka(c.rgb, i.ws), i.cs)); kolor = half4(c.rgb, przezr ? p.alfa : 1.);
     #ifdef MM_SZKLO
     { float fr = p.f0.g + (1. - p.f0.g) * MMPow5(1. - saturate(dot(p.n, d.wid))); kolor.a = saturate(p.alfa * (1. - fr) + fr); }
     #endif

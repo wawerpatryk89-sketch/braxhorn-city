@@ -179,7 +179,7 @@ Shader "Braxhorn/ChampionsMorze"
                 // full precision for world positions, time and derivatives on GLES3
                 float2 w = i.world.xz;
                 if (BraxSucho(w)) discard;
-                if (_BraxFaleRect.z > 0) { float2 fp = float2(w.x - _BraxFaleRect.x, _BraxFaleRect.y - w.y) * _BraxFaleRect.zw; float pasB = _BraxWyspa.x > .5 ? 38 * _BraxFaleRect.z : 0; if (all(fp > float2(.0004 + pasB, .0004)) && all(fp < float2(.9996 - pasB, .9996))) discard; }      // przy wyspie na bokach pasa oba morza zachodzą na siebie, przejście robi woda z filmu
+                if (_BraxFaleRect.z > 0) { float2 fp = float2(w.x - _BraxFaleRect.x, _BraxFaleRect.y - w.y) * _BraxFaleRect.zw; float pasB = _BraxWyspa.x > .5 ? 38 * _BraxFaleRect.z : 0, pasS = _BraxWyspa.x > .5 ? 58 * _BraxFaleRect.w : 0; if (all(fp > float2(.0004 + pasB, .0004)) && all(fp < float2(.9996 - pasB, .9996 - pasS))) discard; }      // przy wyspie na bokach pasa oba morza zachodzą na siebie, przejście robi woda z filmu
                 float3 eye = _WorldSpaceCameraPos.xyz - i.world;
                 float dist = max(length(eye), .001);
                 float3 V = eye / dist;
@@ -251,7 +251,7 @@ Shader "Braxhorn/ChampionsMorze"
                 float caus = min(c1, c2) * smoothstep(0, .05, depth) * exp(-depth * 1.1) * (1 - smoothstep(30, 90, dist));
                 bed *= (sun * ndl + amb) * (1 + caus * 1.6);
                 float3 sc = lerp(_Plytka.rgb, _Srednia.rgb, smoothstep(.6, 3, depth));
-                sc = lerp(sc, _Gleboka.rgb, smoothstep(3, 16, depth)) * (sun * ndl + amb) * .87; if (_BraxWyspa.x > .5) sc *= float3(.72, 1.06, 1.18);
+                sc = lerp(sc, _Gleboka.rgb, smoothstep(3, 16, depth)) * (sun * ndl + amb) * .87;      // ta sama barwa wody w całej grze (właściciel 28.12, 17:38)
                 sc = lerp(sc, dot(sc, float3(.3, .5, .2)) * float3(.80, .98, 1.0), _BraxMorze.y * .6);
                 float3 T = exp(-depth * _Pochlanianie.rgb);
                 float murk = 1 - exp(-depth * _Metnosc);
