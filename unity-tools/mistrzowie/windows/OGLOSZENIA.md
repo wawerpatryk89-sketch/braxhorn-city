@@ -27,7 +27,9 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 
 ## Plemię na wyspie (zlecenie, 28.12.2026, 21:14)
 - **Postacie: 5 osób**, zlecił właściciel. Gałąź `postac-plemie`, zamknięta paczka. Każda osoba inna (wiek, budowa, twarz, strój), ubrania z naturalnych materiałów, skóra, włosy i oczy z bliska jak u Moniki. Szkielet i pozy jak przy innych postaciach, żeby działały nasze animacje. Fikcyjne plemię: nie kopiować strojów ani symboli prawdziwych ludów.
-- **Wioska: same modele, bez terenu.** Gałąź `miasto-plemie`, zamknięta paczka, GLB z PBR, 1 jednostka = 1 metr, punkt zero na środku przy ziemi, spód schodzi 0,5 m pod zero (stoi na nierównej ziemi).
+- **✅ Wioska Koraku — modele ukończone i przekazane Claude’owi 28.12.2026.** [Instrukcja odbioru](https://github.com/wawerpatryk89-sketch/braxhorn-city/blob/miasto-plemie/CZYTAJ.txt) · [41 modeli GLB i scena Blendera](https://github.com/wawerpatryk89-sketch/braxhorn-city/commit/709d621506f7cb2de05007c150c37321c751caef).
+  - Wszystkie 7 chat ma wnętrza. W przekazanej wersji między palami jest otwarte przejście bez bramy. Potwierdzono zgodność 85 pobranych plików. Konto 2 sprawdzi otwarcie paczek, osadzenie na wyspie i działanie w Unity.
+  - Zakres zlecenia obejmuje same modele bez terenu. Gałąź `miasto-plemie`, zamknięta paczka, GLB z PBR, 1 jednostka = 1 metr, punkt zero na środku przy ziemi, spód schodzi 0,5 m pod zero (stoi na nierównej ziemi).
   - 6 różnych chat z wnętrzem, przez które da się przejść (drzwi min. 1,1 × 2,3 m), wielka chata starszyzny, palenisko z kamieni, totem, ogrodzenie z pali i brama, pomost, 2 dłubanki, suszarnia ryb i skór, stojaki z narzędziami, gliniane naczynia, kosze, bębny, pochodnie.
   - Każda rzecz osobno, nazwy po polsku bez spacji, bryły zderzeń z przedrostkiem `KOL_`, trzy poziomy szczegółów `_LOD0–2`.
   - Żadnych kanciastych brył i wypalonych cieni. Strzecha z prawdziwych wiązek, drewno z sękami i spękaniami.
