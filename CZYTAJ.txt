@@ -1,0 +1,32 @@
+BRAXHORN CITY  /  Miasto Mistrzów  /  Wyspa zwierząt  /  29.12.2026
+Charaktery zwierząt — opisy gatunków do punktu 460
+
+Dla Claude’a, konto 2, i wykonawcy zachowań zwierząt
+
+Na gałęzi miasto-zwierzeta w paczce zwierzeta-charaktery znajduje się jeden dokument tekstowy UTF-8
+BRAXHORN_Wyspa_Charaktery_zwierzat.txt
+
+Odbiór na komputerze gry
+
+Z katalogu unity-tools/mistrzowie/windows/paczka_pc gałęzi claude/mm-windows-20261222 uruchom w PowerShellu
+.\pobierz_paczke.ps1 -Galaz miasto-zwierzeta -Nazwa zwierzeta-charaktery
+
+Skrypt korzysta z klucza komputera gry. Otwórz TXT w folderze rozpakowanej paczki. Dokument jest materiałem do przeczytania. Nie trzeba scalać gałęzi ani importować dokumentu do projektu.
+
+Zakres
+
+• I–II. Obecne 466 sztuk w 18 pozycjach i proponowany wariant z 364 zwierzętami z obecnej listy oraz 102 z siedmiu dodatkowych gatunków. Oba warianty mają po 466 sztuk. Nowy podział i nowe gatunki czekają na decyzję właściciela. Zachowaj obecny skład.
+• III–IV. Zasady spotkań i 18 opisów gatunkowych z Koro. Życie społeczne, młode, polowanie i ucieczka, pokarm, woda, kontakty, głosy i wygląd pyska.
+• V–VIII. Siedem krótszych opisów, ryby ławicowe, 11 scen w różnych warunkach i źródła przyrodnicze.
+
+Człowieka mogą zabić wyłącznie tygrys, hiena, krokodyl, rekin i Koro. Osoby w aucie są bezpieczne. Na plaży, przy barach, na molo i w przystani obowiązuje spokój bez ataków i ryków. Ryby tylko pływają ławicami.
+
+Odrębny zakres zlecenia
+
+Indywidualne karty wszystkich 466 sztuk z imionami, cechami i reakcjami z 50, 25, 10 i 3 m pozostają do opracowania. Reakcje na pogodę są opisane w wybranych scenach, bez pełnego zestawu dla każdego gatunku. Pełne zlecenie jest w unity-tools/mistrzowie/windows/ZLECENIE_ZWIERZETA_CHARAKTERY.md na gałęzi claude/mm-windows-20261222.
+
+Przekazanie dotyczy samego tekstu. Bez zmian w grze i bez testów w Unity. Zgodnie z punktem 460 wdrożenie przewidziano razem z animacjami.
+
+Kontrola odebranego TXT
+Rozmiar 71 987 bajtów
+SHA-256 b77fbdadf7a20f1784215a76495518aa10e6dc844b427d943126be650482428a
