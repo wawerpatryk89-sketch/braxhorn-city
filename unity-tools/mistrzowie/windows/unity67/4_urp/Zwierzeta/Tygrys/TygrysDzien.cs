@@ -10,6 +10,15 @@ public sealed class TygrysDzien : Dzien
     protected override IEnumerable<Sc> Sceny(float h)
     {
         bool swit = h > 4.5f && h < 9f, upal = h > 11f && h < 16f, zmierzch = h > 16f && h < 20.5f, noc = h > 20.5f || h < 4.5f; float zywo = swit || zmierzch ? 1f : noc ? .8f : .45f; float g = m.Glod;
+        // MLODE (charaktery zwierzat, tygrys p. 1-2): zaczajaja sie na ogon matki, reszta dnia to zabawa i sen przy niej
+        if (m.mlode)
+        {
+            yield return new Sc("zabawa z ogonem matki", 4.5f, 40f, OgonMatki); yield return new Sc("zabawa w berka", 3f, 45f, Berek); yield return new Sc("czajka na drugiego", 3.2f, 50f, Czajka); yield return new Sc("zapasy", 2.6f, 55f, Zapasy);
+            yield return new Sc("lezenie przy matce", upal ? 2.4f : 1.1f, 90f, PrzyMatce); yield return new Sc("szalony bieg", 1.2f * zywo, 90f, Szal); yield return new Sc("mycie", .6f, 120f, Mycie); yield break;
+        }
+        bool matka = Male() != null; if (matka) { yield return new Sc("opieka nad mlodym", 3.2f, 70f, Opieka); yield return new Sc("przeprowadzka z mlodymi", 1.6f * zywo, 220f, Przeprowadzka); }
+        if (Time.time - m.najadlO < 90f) yield return new Sc("mycie po jedzeniu", 30f, 300f, Mycie);
+        yield return new Sc("kapiel w upal", upal ? 3f : .5f, 240f, Kapiel);
         yield return new Sc("obchod terenu", (noc ? 2.6f : 1.5f) * zywo * (1.3f - leniwy * .6f), 150f, Obchod);
         yield return new Sc("obchod przy drodze", 1.7f * zywo, 120f, PrzyDrodze);
         yield return new Sc("czaty przy drodze", 1.2f + ciekawski, 160f, Czaty);
@@ -44,6 +53,12 @@ public sealed class TygrysDzien : Dzien
         yield return Wacha(L(1f, 1.8f)); var c = P; float k = L(0f, 360f); int n = Random.Range(2, 4); for (int i = 0; i < n; i++) { Vector3 q; k += L(70f, 120f); if (z.Grunt(c + Quaternion.Euler(0f, k, 0f) * Vector3.forward * 1.5f * S, out q)) yield return Idz(q, .8f); }
         z.Rozkaz("Spi", ile + 8f, 1.4f); float doKiedy = Time.time + ile; while (Time.time < doKiedy) { yield return Czekaj(L(9f, 24f)); if (Time.time >= doKiedy) break; Zwierze o = m.CosBlisko(45f * S); if (o || Los(.7f)) { var kier = o ? Glowa(o) : P + Quaternion.Euler(0f, L(-70f, 70f), 0f) * z.transform.forward * 12f + Vector3.up * 1.6f; Patrz(kier, .9f); yield return Czekaj(L(2f, 4.5f)); NiePatrz(); } if (Los(.15f)) Glos("Pomruk", .35f); }
     }
+    // odchylona gorna warga: po wachaniu sprawdza zapach (flehmen)
+    IEnumerator Grymas() { z.Rozkaz("Stoi", 6f, .4f); Patrz(P + z.transform.forward * 10f + Vector3.up * 7f, .8f); if (Po) Po.Pysk01 = .34f; yield return Czekaj(L(1.8f, 3f)); if (Po) Po.Pysk01 = 0f; NiePatrz(); yield return Czekaj(.5f); }
+    // jedno ucho pierwsze: skreca sie za dzwiekiem, dopiero potem glowa
+    IEnumerator Ucho(Vector3 skad) { if (Po) Po.UchoK = Mathf.Clamp(Vector3.SignedAngle(z.transform.forward, skad - P, Vector3.up), -60f, 60f); yield return Czekaj(L(.5f, 1.1f)); Patrz(skad); yield return Czekaj(L(.8f, 1.6f)); if (Po) Po.UchoK = 0f; }
+    // otrzasa lapy po wyjsciu z wody
+    IEnumerator Otrzasa() { z.Rozkaz("Stoi", 6f, .3f); yield return Czekaj(.4f); int n = Random.Range(3, 6); for (int i = 0; i < n; i++) { if (Po) { Po.LapaNr = i % 2; Po.Lapa = 1f; } yield return Czekaj(L(.35f, .55f)); if (Po) Po.Lapa = 0f; yield return Czekaj(L(.25f, .4f)); } }
     static readonly string[] Lekko = { "Pomruk", "Warczenie" };
 
     // ---- teren
@@ -91,11 +106,17 @@ public sealed class TygrysDzien : Dzien
     // ---- cialo
     IEnumerator Pien()
     {
-        Vector3 pi; float r; if (!Natura.Drzewo(P, 16f * S, out pi, out r)) { yield return Wacha(2f); yield break; } var d = P - pi; d.y = 0f; d = d.sqrMagnitude < .1f ? Vector3.forward : d.normalized; Vector3 q; if (!z.Grunt(pi + d * (r + z.Przod + .25f * S), out q)) yield break; yield return Idz(q, .9f); z.StanPrzodem(pi); yield return Az(() => z.KatDo(pi) < 14f, 4f); yield return Wacha(L(.8f, 1.6f));
+        Vector3 pi; float r; if (!Natura.Drzewo(P, 16f * S, out pi, out r)) { yield return Wacha(2f); yield break; } var d = P - pi; d.y = 0f; d = d.sqrMagnitude < .1f ? Vector3.forward : d.normalized; Vector3 q; if (!z.Grunt(pi + d * (r + z.Przod + .25f * S), out q)) yield break; yield return Idz(q, .9f); z.StanPrzodem(pi); yield return Az(() => z.KatDo(pi) < 14f, 4f); yield return Wacha(L(.8f, 1.6f)); if (Los(.5f)) yield return Grymas();
         // policzkiem o kore, raz z jednej, raz z drugiej strony
         z.Rozkaz("Stoi", 14f, .4f); int n = Random.Range(2, 5); for (int i = 0; i < n; i++) { Patrz(pi + z.transform.right * (i % 2 == 0 ? 1f : -1f) * 1.3f * S + Vector3.up * L(.9f, 1.4f) * S, .8f); yield return Czekaj(L(.7f, 1.2f)); } NiePatrz(); if (Los(.6f)) Glos("Pomruk", .5f); if (Los(.6f)) yield return Znaczy();
     }
-    IEnumerator Mycie() { z.Rozkaz("Spi", 40f, 1.3f); yield return Czekaj(2.2f); int n = Random.Range(5, 11); float strona = Los(.5f) ? 1f : -1f; for (int i = 0; i < n; i++) { if (Los(.2f)) strona = -strona; Patrz(P + z.transform.right * strona * .9f * S - z.transform.forward * L(-.3f, .5f) * S + Vector3.up * L(.15f, .45f) * S, .9f); yield return Czekaj(L(.7f, 1.5f)); NiePatrz(); yield return Czekaj(L(.2f, .5f)); } if (Los(.5f)) yield return Przeciaga(); }
+    IEnumerator Mycie()
+    {
+        z.Rozkaz("Spi", 90f, 1.3f); Patrz(P + z.transform.forward * 3f * S + Vector3.up * .5f * S, .6f); yield return Czekaj(2.4f); NiePatrz(); int ile = Random.Range(2, 5); int nr = Random.Range(0, 2);
+        for (int i = 0; i < ile; i++) { if (Po) { Po.LapaNr = nr; Po.Myje = 1f; Po.Lapa = 1f; Po.Patrz = 0f; } yield return Czekaj(L(2.6f, 5f)); if (Po && Los(.75f)) { Po.Myje = 2f; yield return Czekaj(L(2.2f, 4f)); Po.Myje = 1f; if (Los(.4f)) yield return Czekaj(L(1f, 2f)); } if (Po) Po.Lapa = 0f; yield return Czekaj(L(.7f, 1.3f)); if (Los(.6f)) nr = 1 - nr; if (Los(.3f)) { Patrz(P + Quaternion.Euler(0f, L(-60f, 60f), 0f) * z.transform.forward * 12f + Vector3.up, .9f); yield return Czekaj(L(1f, 2.2f)); NiePatrz(); } }
+        if (Po) Po.Myje = 0f; yield return MycieBoku();
+    }
+    IEnumerator MycieBoku() { z.Rozkaz("Spi", 40f, 1.3f); yield return Czekaj(.6f); int n = Random.Range(5, 11); float strona = Los(.5f) ? 1f : -1f; for (int i = 0; i < n; i++) { if (Los(.2f)) strona = -strona; Patrz(P + z.transform.right * strona * .9f * S - z.transform.forward * L(-.3f, .5f) * S + Vector3.up * L(.15f, .45f) * S, .9f); yield return Czekaj(L(.7f, 1.5f)); NiePatrz(); yield return Czekaj(L(.2f, .5f)); } if (Los(.5f)) yield return Przeciaga(); }
     IEnumerator Sen()
     {
         Vector3 q; if (Natura.Cien(z, out q) || Miejsce(4f, 12f, out q)) yield return Idz(q, .85f); if (Los(.5f)) yield return Przeciaga(); float ile = L(35f, 80f) * (.7f + .6f * leniwy); yield return Kladzie(ile); yield return Przeciaga(); if (Los(.5f)) yield return Nasluch();
@@ -256,8 +277,8 @@ public sealed class TygrysDzien : Dzien
     {
         // skrada sie do drugiego od tylu, zastyga, gdy tamten sie obejrzy, i skacze z ukrycia
         var d = Najblizszy(70f * S); if (d == null || d.Zajety || !d.Zw || !d.Zw.isActiveAndEnabled || !d.Moz.Wolny) yield break; var o = d.Zw; Vector3 q; var zaNim = o.transform.position - o.transform.forward * L(9f, 13f) * S; if (Pl(P, o.transform.position) < 7f * S && z.Grunt(zaNim, out q)) yield return Idz(q, 1.1f);
-        if (Po) { Po.Przysiad = 1f; } float kon = Time.time + 25f; while (Time.time < kon && Pl(P, o.transform.position) > 4.6f * S) { Patrz(Glowa(o)); bool widzi = Vector3.Angle(o.transform.forward, P - o.transform.position) < 50f; if (widzi && Los(.7f)) { z.Rozkaz("Stoi", 3f, .25f); yield return Czekaj(L(1f, 2.4f)); if (Los(.15f)) break; } else { z.RozkazIdz(Przed(z, o, 3.4f * S), false, .5f); yield return Czekaj(L(.8f, 1.6f)); } if (!d.Moz.Wolny) { if (Po) Po.Zeruj(); yield break; } }
-        z.Rozkaz("Stoi", 2f, .25f); yield return Czekaj(L(.6f, 1.3f)); if (Po) Po.Przysiad = 0f; NiePatrz(); bool chce = Zapros(d, 1.6f); var k = o.transform.position - P; k.y = 0f; if (z.Grunt(o.transform.position - k.normalized * (z.Przod + .5f * S), out q)) z.Skocz(q, .9f, 8f); yield return Czekaj(.55f); o.GlosZ(chce ? "Pomruk" : "Ryk", .8f); if (!chce) { o.Rozkaz("Reaguje", 3f, .15f); yield return Czekaj(1.6f); if (z.Grunt(P - k.normalized * 4f * S, out q)) yield return Idz(q, 1.1f); yield return Mycie(); yield break; } o.StanPrzodem(P); yield return Czekaj(.9f); yield return Pobawmy(d); yield return Koniec(d);
+        if (Po) { Po.Przysiad = 1f; } float kon = Time.time + 25f; while (Time.time < kon && Pl(P, o.transform.position) > 4.6f * S) { Patrz(Glowa(o)); bool widzi = Vector3.Angle(o.transform.forward, P - o.transform.position) < 50f; if (widzi && Los(.7f)) { z.Rozkaz("Stoi", 3f, .25f); if (Po && Los(.6f)) { Po.LapaNr = Random.Range(0, 2); Po.Lapa = 1f; } yield return Czekaj(L(1f, 2.4f)); if (Los(.15f)) break; } else { if (Po) Po.Lapa = 0f; z.RozkazIdz(Przed(z, o, 3.4f * S), false, .5f); yield return Czekaj(L(.8f, 1.6f)); } if (!d.Moz.Wolny) { if (Po) Po.Zeruj(); yield break; } }
+        if (Po) Po.Lapa = 0f; z.Rozkaz("Stoi", 2f, .25f); yield return Czekaj(L(.6f, 1.3f)); if (Po) Po.Przysiad = 0f; NiePatrz(); bool chce = Zapros(d, 1.6f); var k = o.transform.position - P; k.y = 0f; if (z.Grunt(o.transform.position - k.normalized * (z.Przod + .5f * S), out q)) z.Skocz(q, .9f, 8f); yield return Czekaj(.55f); o.GlosZ(chce ? "Pomruk" : "Ryk", .8f); if (!chce) { o.Rozkaz("Reaguje", 3f, .15f); yield return Czekaj(1.6f); if (z.Grunt(P - k.normalized * 4f * S, out q)) yield return Idz(q, 1.1f); yield return Mycie(); yield break; } o.StanPrzodem(P); yield return Czekaj(.9f); yield return Pobawmy(d); yield return Koniec(d);
     }
     IEnumerator Koniec(Dzien d) { if (Los(.55f)) yield return Obok(d, L(14f, 35f)); else { d.Zw.Rozkaz("Rozglada_sie", 5f, .5f); yield return Przeciaga(); } }
     IEnumerator Razem() { var d = Najblizszy(60f * S); if (!Zapros(d, 1.2f)) yield break; yield return Obok(d, L(35f, 70f)); }
@@ -271,7 +292,57 @@ public sealed class TygrysDzien : Dzien
     // ---- polowanie: wypatruje, podchodzi z daleka; dalej prowadzi Charakter (skradanie, zryw, skok, zdobycz albo pudlo)
     IEnumerator Polowanie()
     {
-        var o = m.Zwierzyna(170f * S); if (!o) { yield return Trop(); yield break; } yield return Spojrz(Glowa(o), L(1.5f, 3f)); float kon = Time.time + 70f; while (o && o.mozg_Zyje && Time.time < kon && Pl(P, o.transform.position) > 42f * S) { Patrz(Glowa(o), .8f); z.RozkazIdz(Przed(z, o, 34f * S), false, 1.25f); yield return Czekaj(L(2f, 3.5f)); if (Los(.25f)) { z.Rozkaz("Stoi", 3f, .4f); yield return Czekaj(L(1f, 2f)); } } NiePatrz(); if (o && o.mozg_Zyje && Pl(P, o.transform.position) < 60f * S) m.Zapoluj(o);
+        var o = m.Zwierzyna(170f * S); if (!o) { yield return Trop(); yield break; } z.Rozkaz("Stoi", 6f, .5f); yield return Ucho(Glowa(o)); yield return Spojrz(Glowa(o), L(1f, 2f)); float kon = Time.time + 70f; while (o && o.mozg_Zyje && Time.time < kon && Pl(P, o.transform.position) > 42f * S) { Patrz(Glowa(o), .8f); z.RozkazIdz(Przed(z, o, 34f * S), false, 1.25f); yield return Czekaj(L(2f, 3.5f)); if (Los(.25f)) { z.Rozkaz("Stoi", 3f, .4f); yield return Czekaj(L(1f, 2f)); } } NiePatrz(); if (o && o.mozg_Zyje && Pl(P, o.transform.position) < 60f * S) m.Zapoluj(o);
+    }
+    // ---- matka i mlode (charaktery zwierzat, tygrys p. 1-2)
+    Zwierze Male() { Zwierze b = null; float bd = 40f * S; if (z.stado) foreach (var o in z.stado.Sztuki) if (o && o != z && o.isActiveAndEnabled && o.mozg != null && o.mozg.mlode && o.mozg_Zyje) { float d = Pl(o.transform.position, P); if (d < bd) { bd = d; b = o; } } return b; }
+    Zwierze Matka() { var o = z.stado ? z.stado.Dorosly(P) : null; return o && o != z && o.isActiveAndEnabled && Pl(o.transform.position, P) < 40f * S ? o : null; }
+    static Vector3 KoniecOgona(Zwierze o) { return o.transform.position - o.transform.forward * (o.Tyl + .25f * o.Skala); }
+    IEnumerator OgonMatki()
+    {
+        // obchodzi ja od tylu, przypada, kreci zadem i skacze na ogon; matka macha ogonem, oglada sie, czasem fuknie
+        var ma = Matka(); if (!ma) { yield return Berek(); yield break; } int n = Random.Range(2, 5); Vector3 q; for (int i = 0; i < n; i++)
+        {
+            var za = KoniecOgona(ma) - ma.transform.forward * L(3f, 5f) * S + ma.transform.right * L(-1.6f, 1.6f) * S; if (!z.Grunt(za, out q)) break; if (Pl(q, P) > 1.2f * S) yield return Idz(q, 1.15f); if (Po) { Po.Przysiad = 1f; Po.OgonGora = .35f; }
+            float kon = Time.time + 9f; while (Time.time < kon && Pl(P, KoniecOgona(ma)) > 2.3f * S) { Patrz(KoniecOgona(ma) + Vector3.up * .15f * S); if (ma.Stan == "Biegnie") break; if (z.Grunt(KoniecOgona(ma), out q)) z.RozkazIdz(q, false, .6f); yield return Czekaj(L(.5f, .9f)); if (Los(.25f)) { z.Rozkaz("Stoi", 3f, .25f); if (Po) { Po.LapaNr = Random.Range(0, 2); Po.Lapa = 1f; } yield return Czekaj(L(.5f, 1.2f)); if (Po) Po.Lapa = 0f; } }
+            z.Rozkaz("Stoi", 2f, .2f); yield return Czekaj(L(.6f, 1.2f)); if (Po) Po.Przysiad = 0f; NiePatrz(); if (Pl(P, KoniecOgona(ma)) < 5f * S && z.Grunt(KoniecOgona(ma) - ma.transform.forward * .35f * S, out q)) { z.Skocz(q, .55f, 5.5f); z.GlosZ("Pomruk", .5f); } yield return Czekaj(.5f);
+            var pm = ma.postawa; if (pm) { pm.OgonGora = .9f; pm.PatrzNa = Glowa(z); pm.Patrz = .9f; } if (Los(.35f)) { if (pm) pm.Uszy = -.8f; ma.GlosZ("Warczenie", .35f); } yield return Czekaj(L(.8f, 1.5f)); if (pm) { pm.OgonGora = 0f; pm.Patrz = 0f; pm.Uszy = 0f; }
+            if (z.Grunt(P + (P - ma.transform.position).normalized * L(2.5f, 4.5f) * S + z.transform.right * L(-2f, 2f) * S, out q)) yield return Idz(q, .7f, true);
+        }
+        if (Los(.5f)) yield return PrzyMatce();
+    }
+    IEnumerator PrzyMatce()
+    {
+        var ma = Matka(); if (!ma) yield break; Vector3 q; float str = Los(.5f) ? 1f : -1f; if (z.Grunt(ma.transform.position + ma.transform.right * str * (ma.Szer + z.Szer + .25f * S), out q)) yield return Idz(q, 1f); z.Rozkaz("Spi", 60f, 1.2f); yield return Czekaj(2f);
+        // matka wylizuje mu uszy i pysk
+        var pm = ma.postawa; int n = Random.Range(3, 7); if (pm && ma.Stan != "Chodzi" && ma.Stan != "Biegnie") for (int i = 0; i < n; i++) { pm.PatrzNa = Glowa(z) + Vector3.up * L(-.08f, .1f) * S; pm.Patrz = 1f; yield return Czekaj(L(.5f, .9f)); pm.PatrzNa += Vector3.up * .18f * S; yield return Czekaj(L(.3f, .5f)); } if (pm) pm.Patrz = 0f; yield return Czekaj(L(8f, 20f));
+    }
+    IEnumerator Opieka()
+    {
+        var o = Male(); if (!o) yield break; yield return Idz(Przed(z, o, z.Przod + o.Przod + .2f * S), 1f); z.StanPrzodem(o.transform.position); yield return Az(() => z.KatDo(o.transform.position) < 20f, 3f);
+        // miekkie prychniecia na powitanie: pysk prawie zamkniety
+        z.Rozkaz("Stoi", 8f, .4f); int n = Random.Range(2, 4); for (int i = 0; i < n; i++) { Patrz(Glowa(o), 1f); Glos("Pomruk", .4f); yield return Czekaj(L(.5f, .9f)); } if (o.postawa) { o.postawa.PatrzNa = Glowa(z); o.postawa.Patrz = 1f; } if (Po) Po.SzyjaDol = .45f; for (int i = 0; i < 4; i++) { Patrz(Glowa(o) + Vector3.up * (i % 2 == 0 ? .12f : -.04f) * S, 1f); yield return Czekaj(L(.4f, .7f)); } if (Po) Po.SzyjaDol = 0f; if (o.postawa) o.postawa.Patrz = 0f; NiePatrz();
+        z.Rozkaz("Spi", 50f, 1.3f); float kon = Time.time + L(18f, 35f); while (Time.time < kon) { var x = Male(); if (x) Patrz(Glowa(x), .8f); yield return Czekaj(L(2f, 5f)); if (Los(.4f)) { NiePatrz(); yield return Czekaj(L(1.5f, 4f)); } } NiePatrz(); yield return Przeciaga();
+    }
+    IEnumerator Przeprowadzka()
+    {
+        // idzie, co jakis czas przystaje, nasluchuje i wraca po marudera
+        int n = Random.Range(4, 7); for (int i = 0; i < n; i++)
+        {
+            Vector3 q; if (!Miejsce(9f, 16f, out q)) yield break; yield return Idz(q, .95f); z.Rozkaz("Stoi", 8f, .4f); yield return Ucho(P + Quaternion.Euler(0f, L(-70f, 70f), 0f) * z.transform.forward * 20f); NiePatrz();
+            Zwierze mar = null; float bd = 7f * S; if (z.stado) foreach (var o in z.stado.Sztuki) if (o && o.mozg != null && o.mozg.mlode && o.mozg_Zyje && o.isActiveAndEnabled) { float d = Pl(o.transform.position, P); if (d > bd && d < 60f * S) { bd = d; mar = o; } }
+            if (!mar) { yield return Czekaj(L(.8f, 2f)); continue; } z.StanPrzodem(mar.transform.position); yield return Az(() => z.KatDo(mar.transform.position) < 20f, 3f); z.Rozkaz("Stoi", 6f, .3f); Patrz(Glowa(mar)); Glos("Pomruk", .7f); yield return Czekaj(L(1.2f, 2.2f)); if (Pl(mar.transform.position, P) > 8f * S) { yield return Idz(Przed(z, mar, z.Przod + mar.Przod + .2f * S), 1.1f); z.Rozkaz("Stoi", 4f, .3f); if (Po) Po.SzyjaDol = .5f; Patrz(Glowa(mar)); yield return Czekaj(1.4f); if (Po) Po.SzyjaDol = 0f; } NiePatrz();
+        }
+        yield return Kladzie(L(18f, 35f));
+    }
+    // ---- woda: w upal wchodzi do jeziora albo rzeki po szyje i lezy z przymknietymi oczami; potem otrzasa lapy i wylizuje boki
+    IEnumerator Kapiel()
+    {
+        Vector3 b; if (!z.stado || !z.stado.DoWody(P, out b)) yield break; yield return Idz(b, 1f); yield return Wacha(1.2f); float w = z.stado.poziomWody, gl = 0f; Vector3 cel = b; bool jest = false;
+        for (int a = 0; a < 24 && !jest; a++) { var k = Quaternion.Euler(0f, a * 15f, 0f) * Vector3.forward; for (float d = 1.5f; d < 9f; d += .5f) { var p = b + k * d * S; float y = z.GruntY(p); gl = (w - y) / z.Skala; if (gl > .55f) break; if (gl > .30f) { cel = p; jest = true; break; } } }
+        if (!jest || Natura.Spokoj_(cel) && w < 0f) { yield return Picie(); yield break; } z.Brodz = .6f; yield return Idz(cel, .75f); if (Pl(P, cel) > 2.5f * S) { z.Brodz = 0f; yield break; }
+        z.Rozkaz("Spi", 90f, 1.6f); float kon = Time.time + L(20f, 45f); while (Time.time < kon) { Patrz(P + Quaternion.Euler(0f, L(-50f, 50f), 0f) * z.transform.forward * 12f + Vector3.up * .9f * S, .7f); yield return Czekaj(L(3f, 8f)); }
+        NiePatrz(); z.Rozkaz("Stoi", 3f, 1.3f); yield return Czekaj(1.4f); yield return Idz(b, .9f); z.Brodz = 0f; yield return Otrzasa(); yield return MycieBoku();
     }
     public IEnumerator Pokaz_Zabawa() { var d = Najblizszy(200f * S); if (d == null) yield break; d.Przerwij(); gosc = d; Przejmij(d); yield return Zacheta(d); yield return Gonitwa(d); yield return Boks(); }
     public IEnumerator Pokaz_Ryk() { yield return Ryk(); }

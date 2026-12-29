@@ -19,6 +19,19 @@ public static class BraxEkran
     [MenuItem(M, priority = 21)] static void Przelacz() { Pelny = !Pelny; Ustaw(); }
     [MenuItem(M, true)] static bool Stan() { Menu.SetChecked(M, Pelny); return true; }
 
+    // ROZDZIELCZOŚĆ WINDOWSA NA SHADOW (29.12.2026: telewizor rozciągał 1920×1080 i litery się zlewały). Bez argumentów wypisuje, co jest i co się da; zmiana tylko za zgodą właściciela. „ekranpc 0 0” wraca do ustawienia zapisanego w Windowsie.
+    [System.Runtime.InteropServices.StructLayout(System.Runtime.InteropServices.LayoutKind.Sequential, CharSet = System.Runtime.InteropServices.CharSet.Unicode)]
+    struct Tryb { [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 32)] public string urz; public short wer, ster, roz, dod; public int pola, px, py, ork, sta; public short kol, dup, yr, tt, col; [System.Runtime.InteropServices.MarshalAs(System.Runtime.InteropServices.UnmanagedType.ByValTStr, SizeConst = 32)] public string form; public short lpx; public int bpp, w, h, fl, hz, i1, i2, i3, i4, i5, i6, i7, i8; }
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern bool EnumDisplaySettingsW(string u, int nr, ref Tryb t);
+    [System.Runtime.InteropServices.DllImport("user32.dll", CharSet = System.Runtime.InteropServices.CharSet.Unicode)] static extern int ChangeDisplaySettingsW(ref Tryb t, int fl);
+    [System.Runtime.InteropServices.DllImport("user32.dll", EntryPoint = "ChangeDisplaySettingsW")] static extern int WrocDisplay(IntPtr t, int fl);
+    public static string EkranPc(int w, int h)
+    {
+        Tryb N() { var x = new Tryb(); x.roz = (short)System.Runtime.InteropServices.Marshal.SizeOf(typeof(Tryb)); return x; }
+        var t = N(); EnumDisplaySettingsW(null, -1, ref t); string jest = t.w + "×" + t.h + " " + t.hz + " Hz"; var l = new List<Tryb>(); for (int i = 0; i < 2000; i++) { var q = N(); if (!EnumDisplaySettingsW(null, i, ref q)) break; if (q.bpp == 32) l.Add(q); }
+        if (w < 0) return "jest " + jest + "; możliwe: " + string.Join(", ", l.Select(x => x.w + "×" + x.h + "@" + x.hz).Distinct().Reverse().Take(40)); if (w == 0) return "powrót " + WrocDisplay(IntPtr.Zero, 0);
+        var m = l.Where(x => x.w == w && x.h == h).OrderByDescending(x => x.hz <= 60 ? x.hz : -x.hz).ToList(); if (m.Count == 0) return "Shadow nie daje " + w + "×" + h + ", jest " + jest; var c = m[0]; int k = ChangeDisplaySettingsW(ref c, 0); return (k == 0 ? "ok " : "błąd " + k + " ") + c.w + "×" + c.h + " " + c.hz + " Hz, było " + jest;
+    }
     static EditorWindow Okno() { foreach (var o in Resources.FindObjectsOfTypeAll(Typ)) if (o.name == Nazwa) return (EditorWindow)o; return null; }
     static List<EditorWindow> Zwykle() { var l = new List<EditorWindow>(); foreach (var o in Resources.FindObjectsOfTypeAll(Typ)) if (o.name != Nazwa) l.Add((EditorWindow)o); return l; }
     static void WrocScene() { if (SessionState.GetBool("BraxScenaZamknieta", false) && !Application.isPlaying) { SessionState.SetBool("BraxScenaZamknieta", false); if (Resources.FindObjectsOfTypeAll<SceneView>().Length == 0) try { EditorWindow.GetWindow<SceneView>("Scene", false, Typ); } catch (Exception e) { Debug.LogWarning("BRAX_EKRAN widok sceny: " + e.Message); } } }

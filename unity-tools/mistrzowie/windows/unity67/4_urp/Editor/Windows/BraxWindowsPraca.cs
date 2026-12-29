@@ -228,6 +228,7 @@ public static class BraxWindowsPraca
             case "scena": return BraxWyspy.Otworz().path;
             case "obiekty": return BraxSpis.Obiekty(L(c[1]), L(c[2]), L(c[3]), c.Length > 4 ? c[4] : "obiekty");
             case "eksport": return BraxSpis.Eksport(l.Substring(8).Trim());
+            case "ekranpc": return c.Length < 3 ? BraxEkran.EkranPc(-1, -1) : BraxEkran.EkranPc((int)L(c[1]), (int)L(c[2]));
             case "ekran": BraxEkran.Pelny = c[1] == "1"; return BraxEkran.Ustaw();
             case "pogoda": BraxPogodaMM.Ustaw((BraxPogodaMM.Stan)(int)L(c[1])); return BraxPogodaMM.Teraz + ", liści na wietrze " + BraxMaterialyURP.Lisci;
             case "piorun": BraxPogodaMM.Piorun(c.Length > 1 ? L(c[1]) : 0f); return "ok";

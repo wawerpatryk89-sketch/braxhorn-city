@@ -165,6 +165,8 @@ public abstract class Zwierze : MonoBehaviour
     }
     /// poza zasiegiem drapieznika (malpa wysoko na pniu): nie wybiera sie go na zdobycz, a poscig za nim sie konczy
     public virtual bool Niedostepne { get { return false; } }
+    /// jak gleboko moze wejsc do wody, w wysokosciach zwierzecia (tygrys lubi wode i w upal kladzie sie w niej po szyje)
+    [NonSerialized] public float Brodz;
     /// samo prowadzi swoj ruch (malpa na pniu albo w drodze na pien): stado go nie rozsuwa i nie „ratuje” z drzewa
     public virtual bool SamoSteruje { get { return false; } }
     protected bool MaKlip(string s) { return stare ? stare[s] != null : nr.ContainsKey(s); }
@@ -349,7 +351,7 @@ public abstract class Zwierze : MonoBehaviour
         if (krok > 0f && Ladowe && Natura.Blisko(ja, 130f) && NaBudowli(ja + transform.forward * (Przod * .7f + krok)) && !NaBudowli(ja)) krok = 0f;
         Vector3 polka_; if (krok > 0f && !NaAucie && Natura.Blisko(ja, 130f) && Stromo(ja, out polka_)) { krok = 0f; tempoT = Mathf.MoveTowards(tempoT, 0f, 14f * skala * dt); if (polka_ != default(Vector3)) { var c0 = cel; bool b0 = stan == "Biegnie"; Skocz(polka_, .55f, 7.5f, () => RozkazIdz(c0, b0, 1f)); return false; } }
         if (krok <= 0f) { zatkany += dt; if (zatkany > .8f && Time.time > obejdzDo + 1.2f) { obejdzDo = Time.time + UnityEngine.Random.Range(1.3f, 2.2f); obejdzKat = (UnityEngine.Random.value < .5f ? -1f : 1f) * UnityEngine.Random.Range(65f, 125f); }      /* ktos stoi na drodze: obchodzi go bokiem */ if (zatkany > 4f) { zatkany = 0f; return true; } } else zatkany = Mathf.Max(0f, zatkany - dt * .5f);
-        var p = ja + transform.forward * krok; if (stado && p.y > stado.poziomWody && Ziemia(p).y < stado.poziomWody + .1f) return true; // brzeg: dalej nie idzie
+        var p = ja + transform.forward * krok; if (stado && p.y > stado.poziomWody - Brodz * skala && Ziemia(p).y < stado.poziomWody + .1f - Brodz * skala) return true; // brzeg: dalej nie idzie
         p.y = Mathf.Lerp(ja.y, Ziemia(p).y, Mathf.Clamp01(dt * 14f)); transform.position = p;
         // zaden krok ani obrot nie wprowadza ciala glebiej w drugie zwierze ani w czlowieka (26.12, 23:39: slon zawracal i zadem nakrywal gracza)
         if (zBryla && !(mozg != null && mozg.Poluje) && Zderza(ja, obrot0)) { zatkany += dt; if (zatkany > 1.6f) { zatkany = 0f; return true; } return t > koniec; }

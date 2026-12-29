@@ -20,6 +20,8 @@ public sealed class Stado : MonoBehaviour
 
     void Start()
     {
+        // matka z dwoma mlodymi: co drugie stado tygrysow, w tej samej liczbie sztuk (charaktery zwierzat, tygrys, p. 1)
+        if (mlode == 0 && ile >= 3 && wzor && wzor.GetComponent("Tygrys")) { int h = 0; foreach (char c in name) h = h * 31 + c; if (((h + transform.GetSiblingIndex()) & 1) == 0) mlode = 2; }
         srodek = transform.position; nast = Time.time + Random.Range(40f, 110f); if (!wzor) { enabled = false; return; }
         var wz = wzor.GetComponent<Zwierze>(); var br = Zwierze.BrylaDla(wz ? wz.Gatunek_ : ""); float dlugi = Mathf.Max(br.przod, br.tyl) * skala;
         for (int i = 0; i < ile; i++)

@@ -73,9 +73,15 @@ public static class BraxURP
             case "ekspozycja": k.postExposure.Override(v); break; case "kontrast": k.contrast.Override(v); break; case "nasycenie": k.saturation.Override(v); break;
             case "poswiata": b.intensity.Override(v); break; case "prog": b.threshold.Override(v); break; case "limit": b.clamp.Override(v); break; case "ton": t.mode.Override((TonemappingMode)(int)v); break;
             case "ao": a.intensity = v; break; case "aopromien": a.radius = v; break; case "odbite": o.intensity.Override(v); break;
-            case "slonce": BraxSwiatloURP.MocSlonca = v; break; case "niebo": BraxSwiatloURP.MocNieba = v; break; case "ostrosc": BraxWarstwaWody.Ostrosc = v; break; case "brzeg": BraxWarstwaWody.Brzeg = v > .5f; break; case "dlss": return DlssModel((int)v); case "baza": BraxOkoMM.Baza = v; break; case "bazamiasta": BraxOkoMM.BazaMiasta = v; break; case "gora": BraxOkoMM.Gora = v; break; case "jasne": BraxOkoMM.Jasne = v; break; case "oko": return BraxOkoMM.Jest ? "srednia " + BraxOkoMM.Jest.Jasnosc.ToString("F2") + ", jasne miejsca " + BraxOkoMM.Jest.Swiatla.ToString("F2") + ", dodane " + BraxOkoMM.Jest.Ev.ToString("F2") + ", razem " + VolumeManager.instance.stack.GetComponent<ColorAdjustments>().postExposure.value.ToString("F2") : "nie dziala"; default: return "nie znam " + co;
+            case "slonce": BraxSwiatloURP.MocSlonca = v; break; case "niebo": BraxSwiatloURP.MocNieba = v; break; case "ostrosc": BraxWarstwaWody.Ostrosc = v; break; case "brzeg": BraxWarstwaWody.Brzeg = v > .5f; break; case "dlss": return DlssModel((int)v); case "dlsstryb": return DlssTryb((int)v); case "baza": BraxOkoMM.Baza = v; break; case "bazamiasta": BraxOkoMM.BazaMiasta = v; break; case "gora": BraxOkoMM.Gora = v; break; case "jasne": BraxOkoMM.Jasne = v; break; case "oko": return BraxOkoMM.Jest ? "srednia " + BraxOkoMM.Jest.Jasnosc.ToString("F2") + ", jasne miejsca " + BraxOkoMM.Jest.Swiatla.ToString("F2") + ", dodane " + BraxOkoMM.Jest.Ev.ToString("F2") + ", razem " + VolumeManager.instance.stack.GetComponent<ColorAdjustments>().postExposure.value.ToString("F2") : "nie dziala"; default: return "nie znam " + co;
         }
         EditorUtility.SetDirty(p); return co + " " + v;
+    }
+    // ile gra liczy sama, a ile dokłada karta: 0 = połowa boku (4K z 1080p), 1 = 58 %, 2 = 67 %, 4 = pełna rozdzielczość
+    static string DlssTryb(int n)
+    {
+        foreach (var o in AssetDatabase.LoadAllAssetsAtPath(PlikP)) if (o is UpscalerOptions) { var so = new SerializedObject(o); var q = so.FindProperty("m_DLSSQualityMode"); if (q == null) continue; if (n >= 0) { q.intValue = n; so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(o); } return "DLSS " + (q.enumValueIndex >= 0 ? q.enumNames[q.enumValueIndex] : q.intValue.ToString()); }
+        return "nie ma ustawień DLSS";
     }
     // DLSS na żywo (29.12.2026, smugi za rogami): który model wygładzania pracuje w pełnej rozdzielczości; „obraz dlss -1” wypisuje możliwości
     static string DlssModel(int n)
