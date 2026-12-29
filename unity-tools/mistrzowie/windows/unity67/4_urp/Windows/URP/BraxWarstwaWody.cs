@@ -92,7 +92,7 @@ public sealed class BraxWarstwaWody : ScriptableRendererFeature
         }
     }
     /// <summary>obraz zaczyna z głębią z przebiegu głębi, więc zasłonięte liście odpadają na karcie (pilot: obraz glebia 0/1)</summary>
-    public static bool Glebia = false;
+    public static bool Glebia = true;
     sealed class StartP : ScriptableRenderPass
     {
         sealed class Dane { public Material m; } public Material m;
