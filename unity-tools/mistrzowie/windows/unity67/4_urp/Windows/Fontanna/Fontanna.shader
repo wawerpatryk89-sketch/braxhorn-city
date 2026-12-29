@@ -3,7 +3,7 @@
 // _Pokaz 1: program zaworów i kolorów (jedna fontanna, w parku wieżowców). 0: klasyczna, płynie stale.
 Shader "Braxhorn/Fontanna"
 {
-    Properties { _Pokaz ("Pokaz", Float) = 0 _Krycie ("Krycie", Range(0,1)) = .85 }
+    Properties { _Pokaz ("Pokaz", Float) = 0 [HideInInspector] _Stoi ("Chwila do zdjęcia (s), 0 = płynie", Float) = 0 _Krycie ("Krycie", Range(0,1)) = .85 }
     SubShader
     {
         Tags { "RenderPipeline"="UniversalPipeline" "RenderType"="Transparent" "Queue"="Transparent+5" "IgnoreProjector"="True" }
@@ -18,15 +18,15 @@ Shader "Braxhorn/Fontanna"
             #include_with_pragmas "Assets/Windows/URP/MMPragmyForward.hlsl"
             #define MM_FORWARD
             #include "Assets/Windows/URP/MMPodstawa.hlsl"
-            CBUFFER_START(UnityPerMaterial) float _Pokaz, _Krycie; CBUFFER_END
+            CBUFFER_START(UnityPerMaterial) float _Stoi, _Pokaz, _Krycie; CBUFFER_END
             #include "Assets/Windows/Fontanna/FontannaPokaz.hlsl"
             // p: dysza albo miejsce plusku (m); n: prędkość w bok x (m/s), wysokość H (m), prędkość w bok z; uv: brzeg −1..1 i miejsce na strudze 0..1 (kropla: oba brzegi); a: los, szerokość (m), rodzaj (0 struga, 1 kropla, 2 plusk), grupa; b: opóźnienie (s), o ile niżej kończy się lot (m)
             struct We { float3 p : POSITION; float3 n : NORMAL; float2 uv : TEXCOORD0; float4 a : TEXCOORD1; float2 b : TEXCOORD2; UNITY_VERTEX_INPUT_INSTANCE_ID };
             struct Wy { float4 cs : SV_POSITION; float4 uv : TEXCOORD0; float3 ws : TEXCOORD1; float4 inne : TEXCOORD2; float3 lampy : TEXCOORD3; };
             Wy W(We v)
             {
-                Wy o = (Wy)0; UNITY_SETUP_INSTANCE_ID(v); float t = _Time.y, los = v.a.x; int rodzaj = (int)(v.a.z + .5), gr = (int)(v.a.w + .5); float2 wiatr = _BraxWiatr.zw * (_BraxPogoda.z * _BraxPogoda.z * .8);
-                float skala = length(float3(unity_ObjectToWorld[0].x, unity_ObjectToWorld[1].x, unity_ObjectToWorld[2].x)), H = v.n.y, v0 = sqrt(2 * G9 * H), lot = (v0 + sqrt(v0 * v0 + 2 * G9 * v.b.y)) / G9, wiek = (rodzaj == 0 ? v.uv.y : frac(t / lot + los)) * lot;
+                Wy o = (Wy)0; UNITY_SETUP_INSTANCE_ID(v); float t = FCzas(), los = v.a.x; int rodzaj = (int)(v.a.z + .5), gr = (int)(v.a.w + .5); float2 wiatr = _BraxWiatr.zw * (_BraxPogoda.z * _BraxPogoda.z * .8);
+                float skala = length(TransformObjectToWorldDir(float3(1, 0, 0), false)), H = v.n.y, v0 = sqrt(2 * G9 * H), lot = (v0 + sqrt(v0 * v0 + 2 * G9 * v.b.y)) / G9, wiek = (rodzaj == 0 ? v.uv.y : frac(t / lot + los)) * lot;
                 float zaw = Zawor(gr, t - wiek - v.b.x), cis = rodzaj == 2 ? 1 : (.70 + .30 * zaw) * (1 + .025 * sin((t - wiek) * 8.1 + los * 40) + .02 * sin((t - wiek) * 13.7 + los * 71)), v1 = v0 * sqrt(cis), y = v1 * wiek - .5 * G9 * wiek * wiek, vy = v1 - G9 * wiek, w = wiek / lot, krycie = zaw; if (y < -v.b.y) krycie = 0;
                 float3 lp = v.p + float3(v.n.x, 0, v.n.z) * wiek + float3(wiatr.x, 0, wiatr.y) * (wiek * wiek); lp.y += max(y, -v.b.y); float szer = v.a.y * (rodzaj == 0 ? 1 + 1.1 * w : .7 + .6 * w); krycie *= rodzaj == 0 ? lerp(1, .62, w) : smoothstep(0, .06, w) * (1 - smoothstep(.93, 1, w)) * (1 - .3 * w);
                 float3 c = TransformObjectToWorld(lp), doK = normalize(_WorldSpaceCameraPos - c), pred = TransformObjectToWorldDir(float3(v.n.x + wiatr.x * wiek * 2, vy + (abs(vy) < .05 ? .05 : 0), v.n.z + wiatr.y * wiek * 2)), bok = normalize(cross(pred, doK) + 1e-5);
@@ -36,7 +36,7 @@ Shader "Braxhorn/Fontanna"
             float4 P(Wy i) : SV_Target
             {
                 float a, jas = 1; if (i.inne.z > .5) { float r = dot(i.uv.xy, i.uv.xy); a = saturate(1 - r); a = sqrt(a) * a; }
-                else { float e = saturate(1 - i.uv.x * i.uv.x), tt = i.uv.z - _Time.y, s1 = FSzum(float2(i.uv.w * 37, tt * 9)), s2 = FSzum(float2(i.uv.x * 2.3 + i.uv.w * 71, tt * 31)); a = e * lerp(1, smoothstep(.22, .58, s1 * .55 + s2 * .45), saturate(.25 + 1.1 * i.uv.y)); jas = .78 + .45 * s2; }
+                else { float e = saturate(1 - i.uv.x * i.uv.x), tt = i.uv.z - FCzas(), s1 = FSzum(float2(i.uv.w * 37, tt * 9)), s2 = FSzum(float2(i.uv.x * 2.3 + i.uv.w * 71, tt * 31)); a = e * lerp(1, smoothstep(.22, .58, s1 * .55 + s2 * .45), saturate(.25 + 1.1 * i.uv.y)); jas = .78 + .45 * s2; }
                 a *= i.inne.x * _Krycie; clip(a - .004); Light s = GetMainLight(TransformWorldToShadowCoord(i.ws)); float3 V = GetWorldSpaceNormalizeViewDir(i.ws); float przod = pow(saturate(dot(V, -s.direction)), 5);
                 float3 c = (s.color * lerp(.25, 1, s.shadowAttenuation) * (.38 + 1.1 * przod) + SampleSH(float3(0, 1, 0)) * .9) * jas * .92 + i.lampy * jas; return float4(BlendDistanceFog(c, i.cs) * GetPreExposureMultiplier(), a);
             }

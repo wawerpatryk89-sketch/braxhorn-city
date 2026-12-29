@@ -32,13 +32,16 @@ for s in (-1,1): osie.append((gladka([(s*96,-122),(s*110,-116),(s*124,-108),(s*1
 sciezki=unary_union([luk(p,w) for p,w in osie])
 plac=Point(0,-26).buffer(25.5,quad_segs=40); przed=box(-27,-129.2,27,-88).buffer(-5,join_style='round').buffer(5,quad_segs=14); przed=unary_union([przed,box(-27,-129.2,27,-120)])
 opaski=unary_union([b.buffer(3.6,quad_segs=10) for b in bud.values()])
-dojscia=unary_union([box(-15,-60,15,-40),box(-24,-6,24,8),box(-22,-92,22,-86)])
+# dojścia od alejek do prawdziwych drzwi (przekroje parterów z modeli, 29.12): wieża, przesunięcie drzwi od środka, strona, szerokość, dokąd
+WEJ=[('Wieza_bezowa_szeroka_105m',7.6,1,3.4,-63),('Wieza_biala_105m',-11.5,1,3.4,-3),('Wieza_biala_105m',13.5,1,3.4,-3),('Wieza_z_ladowiskiem_118m',-2.2,-1,4.4,-63),('Wieza_z_ladowiskiem_118m',-10.6,-1,3.0,-63),('Wieza_szklana_183m',0,-1,4.4,74),('Wieza_szklana_212m',0,-1,4.4,74),('Wieza_szklana_154m',0,-1,4.4,1),('Wieza_szklana_125m',0,-1,4.4,74),('Wieza_szklana_111m',0,-1,4.4,74),('Wieza_szklana_96m',0,-1,4.4,-63),('Wieza_bezowa_piramida_108m',0,-1,4.4,-129.2),('Wieza_bezowa_piramida_108m',5.2,-1,3.0,-129.2),('Wieza_jasna_smukla_93m',0,-1,4.0,1),('Wieza_biala_smukla_105m',0,-1,4.0,1),('Wieza_bezowa_piramida_111m',0,1,4.0,-3)]
+wejscia=[box(W[n][0]+dx-sz/2,min(W[n][1],do),W[n][0]+dx+sz/2,max(W[n][1],do)) for n,dx,st,sz,do in WEJ]
+dojscia=unary_union([box(-15,-60,15,-40),box(-24,-6,24,8),box(-22,-92,22,-86)]+wejscia)
 calosc=unary_union([sciezki,plac,przed,opaski,dojscia])
 # zaokrąglone wewnętrzne rogi, żaden trawnik nie kończy się szpicem
 calosc=calosc.buffer(3.2,quad_segs=10).buffer(-6.0,quad_segs=10).buffer(2.8,quad_segs=10) if False else calosc.buffer(2.6,quad_segs=10).buffer(-2.6,quad_segs=10)
 doly=[box(x-1.0,z-1.0,x+1.0,z+1.0) for x,z in PAL if metro.distance(Point(x,z))>1.2 and calosc.buffer(.9).contains(Point(x,z))]; calosc=calosc.difference(unary_union(doly)) if doly else calosc
 calosc=calosc.intersection(box(X0-1.2,Z0-1.2,X1+1.2,Z1+1.2)); trawniki=teren.difference(calosc); male=[g for g in getattr(trawniki,'geoms',[trawniki]) if g.area<14 and not any(d.buffer(.3).contains(g) for d in doly)]; calosc=unary_union([calosc]+[g.buffer(.02) for g in male]).buffer(0)
-pod=calosc.difference(B.buffer(-.35)).difference(metro)
+pod=calosc.union(B.buffer(-.2)).difference(metro)      # posadzka idzie też pod wieżami: ich podłogi leżą 6–10 cm wyżej, więc nic nie prześwituje, a wieże o okrągłym dole nie stoją w dziurze
 FX,FZ=0,-26; kolo=lambda r: Point(FX,FZ).buffer(r,quad_segs=48); RW=5.98      # brzeg wody
 pier=lambda a,b: kolo(b).difference(kolo(a)); jasne=unary_union([pier(RW,7.6),pier(10.7,12.1),pier(16.2,17.7),pier(23.6,25.5)]+[LineString([(FX,FZ),(FX+30*math.cos(k*math.pi/6),FZ+30*math.sin(k*math.pi/6))]).buffer(.72,cap_style='flat') for k in range(12)]).intersection(plac).difference(kolo(RW)); pas=jasne; plac_c=plac.difference(kolo(RW)).difference(jasne); reszta=pod.difference(plac)
 S=[]      # siatki
@@ -160,7 +163,7 @@ for i in range(6):
             for r,y,s0 in ((r1,y1,-1),(r2,y2,-1),(r2,y2,1),(r1,y1,1)): v.append((r*c-s0*g2*q,y,r*q+s0*g2*c)); n.append((e[0]*c,e[1],e[0]*q))
             t+=[o,o+1,o+2,o,o+2,o+3]
         dodaj(f,'stal_jasna',v,n,[(p[0],p[1]) for p in v],t)
-tocz(f,'stal_jasna',[(5.93,.02),(5.93,.037),(5.98,.037),(5.98,.02)],128)      # cienka listwa przy brzegu wody
+tocz(f,'stal_jasna',[(5.99,.02),(5.99,.038),(5.93,.038),(5.93,.02)],128)      # cienka listwa przy brzegu wody
 WZ['fontanna']=f
 # ---------- rozstawienie
 Mn=[]      # wzór, x, z, obrót w stopniach (oś z wzoru patrzy w kierunku yaw)
@@ -168,7 +171,7 @@ zajete=[]
 def wolne(x,z,r,co=None):
     p=Point(x,z)
     if any(math.hypot(x-a,z-b)<r+1.1 for a,b in PAL): return False
-    if B.distance(p)<r+.6 or metro.distance(p)<r+1.2: return False
+    if any(q.distance(p)<r+.2 for q in wejscia) or B.distance(p)<r+.6 or metro.distance(p)<r+1.2: return False
     return all(math.hypot(x-a,z-b)>r+c for a,b,c in zajete)
 def staw(co,x,z,yaw,r): Mn.append((co,round(x,3),round(z,3),round(yaw%360,1))); zajete.append((x,z,r))
 staw('fontanna',0,-26,0,6.2)

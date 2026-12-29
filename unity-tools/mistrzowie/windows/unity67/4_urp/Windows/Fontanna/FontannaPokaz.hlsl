@@ -1,6 +1,7 @@
 #ifndef FONTANNA_POKAZ
 #define FONTANNA_POKAZ
 #define G9 9.81
+inline float FCzas() { return _Stoi > 0 ? _Stoi : _Time.y; }
 inline float FHasz(float2 p) { float3 q = frac(float3(p.xyx) * .1031); q += dot(q, q.yzx + 33.33); return frac((q.x + q.y) * q.z); }
 inline float FSzum(float2 p) { float2 i = floor(p), f = frac(p); f = f * f * (3 - 2 * f); return lerp(lerp(FHasz(i), FHasz(i + float2(1, 0)), f.x), lerp(FHasz(i + float2(0, 1)), FHasz(i + 1), f.x), f.y); }
 // POKAZ: czasy zaworów i barwy odczytane klatka po klatce z filmu właściciela (29.12.2026, 17:48). Grupy: 0 osiem małych strug dookoła, 1 łuki do środka, 2 walec, 3 słup, 4 i więcej: zawsze otwarte.

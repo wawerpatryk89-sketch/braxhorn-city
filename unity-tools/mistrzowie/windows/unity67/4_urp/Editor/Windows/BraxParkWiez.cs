@@ -15,6 +15,8 @@ public static class BraxParkWiez
     const string O = "Assets/R1/_park/", T = "Assets/R1/_tekstury/", St = "Assets/Statek/Tekstury/";
     [Serializable] class Si { public string nazwa, mat; public float[] v, n, uv; public int[] t; } [Serializable] class Tl { public int[] l; }
     [Serializable] class Wz { public string nazwa; public float[] v, n, uv; public string[] maty; public Tl[] t; } [Serializable] class Pa { public Si[] siatki; public Wz[] wzory; public string[] mebleNazwa; public float[] meble, drzewa; }
+    /// <summary>„r1 fontanna 24”: woda stoi w wybranej sekundzie pokazu (do zdjęć bez gry), „r1 fontanna 0”: płynie</summary>
+    public static string Chwila(float s) { int n = 0; foreach (var m in new[] { "strugi", "woda", "blask" }) { var q = AssetDatabase.LoadAssetAtPath<Material>(O + "fontanna_" + m + ".mat"); if (!q) continue; q.SetFloat("_Stoi", s); n++; } return "materiałów " + n + ", chwila " + s; }
     static T0 Zapisz<T0>(T0 o, string n) where T0 : Object { AssetDatabase.DeleteAsset(O + n); AssetDatabase.CreateAsset(o, O + n); return o; }
     static Vector3[] V3(float[] a) { var o = new Vector3[a.Length / 3]; for (int i = 0; i < o.Length; i++) o[i] = new Vector3(a[i * 3], a[i * 3 + 1], a[i * 3 + 2]); return o; }
     static Vector2[] V2(float[] a) { var o = new Vector2[a.Length / 2]; for (int i = 0; i < o.Length; i++) o[i] = new Vector2(a[i * 2], a[i * 2 + 1]); return o; }
@@ -29,7 +31,7 @@ public static class BraxParkWiez
     {
         string R(string n, string c) => T + n + "_" + c + ".jpg"; var d = new Dictionary<string, Material>(); void D(string n, string t, Color c, float ch, float relief = 1f) => d[n] = Mat(n, R(t, "kolor"), R(t, "normal"), R(t, "orm"), c, ch, 0f, relief);
         D("chodnik", "kostka_chodnik", new Color(.80f, .78f, .74f), 1f); D("plac_ciemny", "granit", new Color(.36f, .36f, .375f), 1f); D("kraweznik", "granit", new Color(.80f, .80f, .79f), 1f); D("granit_czarny", "granit", new Color(.115f, .115f, .125f), .22f, .12f); D("drewno", "hinoki_planks", new Color(.74f, .52f, .34f), .9f);
-        d["trawertyn"] = Mat("trawertyn", St + "Travertine004_kolor.jpg", St + "Travertine004_normalna.jpg", St + "Travertine004_ao_chrop_metal.jpg", new Color(.92f, .89f, .84f), 1f, 0f);
+        d["trawertyn"] = Mat("trawertyn", St + "Travertine004_kolor.jpg", St + "Travertine004_normalna.jpg", null, new Color(.86f, .82f, .75f), .74f, 0f, .7f);
         d["stal"] = Mat("stal", null, null, null, new Color(.155f, .16f, .165f), .46f, .55f); d["stal_jasna"] = Mat("stal_jasna", null, null, null, new Color(.60f, .61f, .62f), .26f, 1f);
         d["klosz"] = Mat("klosz_dzien", null, null, null, new Color(.80f, .81f, .80f), .34f, 0f); d["klosz_noc"] = Mat("klosz_noc", null, null, null, new Color(1f, .97f, .90f), .34f, 0f, 1f, new Color(3.4f, 3.0f, 2.4f)); return d;
     }
