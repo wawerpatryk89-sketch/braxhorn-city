@@ -63,6 +63,22 @@ Shader "BRAXHORN/Wawer/Metal i terminale"
         }
         Pass
         {
+            Name "MotionVectors" Tags { "LightMode"="MotionVectors" }
+            ZWrite On ColorMask RG
+            HLSLPROGRAM
+            #pragma target 4.5
+            #pragma vertex MMVert
+            #pragma fragment MMFrag
+            #pragma multi_compile_instancing
+            #pragma multi_compile _ LOD_FADE_CROSSFADE
+            #include_with_pragmas "Packages/com.unity.render-pipelines.universal/ShaderLibrary/DOTS.hlsl"
+            #define MM_WEKTORY
+            #include "Assets/Windows/URP/Powierzchnie/Metal.hlsl"
+            #include "Assets/Windows/URP/MMPrzebiegi.hlsl"
+            ENDHLSL
+        }
+        Pass
+        {
             Name "DepthNormals" Tags { "LightMode"="DepthNormals" }
             ZWrite On
             HLSLPROGRAM

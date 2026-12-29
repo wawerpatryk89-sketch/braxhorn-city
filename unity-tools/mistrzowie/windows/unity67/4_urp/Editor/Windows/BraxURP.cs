@@ -73,9 +73,15 @@ public static class BraxURP
             case "ekspozycja": k.postExposure.Override(v); break; case "kontrast": k.contrast.Override(v); break; case "nasycenie": k.saturation.Override(v); break;
             case "poswiata": b.intensity.Override(v); break; case "prog": b.threshold.Override(v); break; case "limit": b.clamp.Override(v); break; case "ton": t.mode.Override((TonemappingMode)(int)v); break;
             case "ao": a.intensity = v; break; case "aopromien": a.radius = v; break; case "odbite": o.intensity.Override(v); break;
-            case "slonce": BraxSwiatloURP.MocSlonca = v; break; case "niebo": BraxSwiatloURP.MocNieba = v; break; case "ostrosc": BraxWarstwaWody.Ostrosc = v; break; case "baza": BraxOkoMM.Baza = v; break; case "bazamiasta": BraxOkoMM.BazaMiasta = v; break; case "gora": BraxOkoMM.Gora = v; break; case "jasne": BraxOkoMM.Jasne = v; break; case "oko": return BraxOkoMM.Jest ? "srednia " + BraxOkoMM.Jest.Jasnosc.ToString("F2") + ", jasne miejsca " + BraxOkoMM.Jest.Swiatla.ToString("F2") + ", dodane " + BraxOkoMM.Jest.Ev.ToString("F2") + ", razem " + VolumeManager.instance.stack.GetComponent<ColorAdjustments>().postExposure.value.ToString("F2") : "nie dziala"; default: return "nie znam " + co;
+            case "slonce": BraxSwiatloURP.MocSlonca = v; break; case "niebo": BraxSwiatloURP.MocNieba = v; break; case "ostrosc": BraxWarstwaWody.Ostrosc = v; break; case "brzeg": BraxWarstwaWody.Brzeg = v > .5f; break; case "dlss": return DlssModel((int)v); case "baza": BraxOkoMM.Baza = v; break; case "bazamiasta": BraxOkoMM.BazaMiasta = v; break; case "gora": BraxOkoMM.Gora = v; break; case "jasne": BraxOkoMM.Jasne = v; break; case "oko": return BraxOkoMM.Jest ? "srednia " + BraxOkoMM.Jest.Jasnosc.ToString("F2") + ", jasne miejsca " + BraxOkoMM.Jest.Swiatla.ToString("F2") + ", dodane " + BraxOkoMM.Jest.Ev.ToString("F2") + ", razem " + VolumeManager.instance.stack.GetComponent<ColorAdjustments>().postExposure.value.ToString("F2") : "nie dziala"; default: return "nie znam " + co;
         }
         EditorUtility.SetDirty(p); return co + " " + v;
+    }
+    // DLSS na żywo (29.12.2026, smugi za rogami): który model wygładzania pracuje w pełnej rozdzielczości; „obraz dlss -1” wypisuje możliwości
+    static string DlssModel(int n)
+    {
+        foreach (var o in AssetDatabase.LoadAllAssetsAtPath(PlikP)) if (o is UpscalerOptions) { var so = new SerializedObject(o); var q = so.FindProperty("m_DLSSRenderPresetDLAA"); var j = so.FindProperty("m_DLSSQualityMode"); if (q == null) continue; string l = "tryb " + (j != null && j.enumValueIndex >= 0 ? j.enumNames[j.enumValueIndex] : "?") + ", modele " + string.Join("|", q.enumNames) + ", był " + q.enumValueIndex; if (n >= 0 && n < q.enumNames.Length) { q.enumValueIndex = n; so.ApplyModifiedPropertiesWithoutUndo(); EditorUtility.SetDirty(o); l += ", jest " + q.enumNames[n]; } return l; }
+        return "nie ma ustawień DLSS";
     }
 
     // DLSS 4 na karcie NVIDIA w trybie DLAA (pełna rozdzielczość, tylko najlepsze wygładzanie); bez karty RTX zostaje TAA Unity

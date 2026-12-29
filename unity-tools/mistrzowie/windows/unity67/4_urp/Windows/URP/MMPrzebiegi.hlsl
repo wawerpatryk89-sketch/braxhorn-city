@@ -5,12 +5,19 @@
 #else
 #define MM_PRZEJSCIE(d, cs)
 #endif
-// Przebiegi wspólne. Przed dołączeniem: MM_FORWARD, MM_CIEN, MM_GLEBIA, MM_NORMALNE albo MM_META.
+// Przebiegi wspólne. Przed dołączeniem: MM_FORWARD, MM_CIEN, MM_GLEBIA, MM_NORMALNE, MM_WEKTORY albo MM_META.
+// MM_WEKTORY (właściciel 29.12.2026, 15:09: „wszystko pomazane”): obiekt mówi wygładzaniu DLSS, skąd przyszedł. Bez tego za rogami Braxa zostawały 3–4 duchy z poprzednich klatek.
+#if defined(MM_WEKTORY)
+#include "Packages/com.unity.render-pipelines.universal/ShaderLibrary/MotionVectorsCommon.hlsl"
+#endif
 struct MMWyj
 {
     precise float4 cs : SV_POSITION; float4 uv : TEXCOORD0; float3 ws : TEXCOORD1; float3 n : TEXCOORD2; float4 t : TEXCOORD3; float4 kol : TEXCOORD4; float2 zap : TEXCOORD5;
 #ifdef MM_WLASNE
     float4 wl1 : TEXCOORD9; float4 wl2 : TEXCOORD10;
+#endif
+#if defined(MM_WEKTORY)
+    float4 teraz : TEXCOORD11; float4 przed : TEXCOORD12;
 #endif
 #if defined(MM_FORWARD) && USE_VERTEX_SHADOW_COORD_INTERPOLATOR
     float4 cien : TEXCOORD6;
@@ -57,6 +64,10 @@ MMWyj MMVert(MMWierz v)
     o.cs = ApplyShadowClamping(TransformWorldToHClip(ApplyShadowBias(o.ws, o.n, L)));
 #else
     o.cs = TransformWorldToHClip(o.ws);
+#endif
+#if defined(MM_WEKTORY)      // wiatr przesuwa tak samo teraz i przedtem, więc liczy się tylko ruch samego obiektu i jego kości
+    float3 st = unity_MotionVectorsParams.x == 1. ? v.stara : v.pos.xyz, wp = mul(UNITY_PREV_MATRIX_M, float4(st, 1.)).xyz + (o.ws - TransformObjectToWorld(v.pos.xyz));
+    o.teraz = mul(_NonJitteredViewProjMatrix, float4(o.ws, 1.)); o.przed = mul(_PrevViewProjMatrix, float4(wp, 1.));
 #endif
 #if defined(MM_FORWARD)
     #if USE_VERTEX_SHADOW_COORD_INTERPOLATOR
@@ -155,6 +166,12 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 kolor : SV_Target0
 half4 MMFrag(MMWyj i) : SV_Target
 {
     MMDane d = MMZbierz(i, true); MMPow p = MMPusta(d); MMPowierzchnia(d, p); MetaInput m = (MetaInput)0; m.Albedo = p.albedo * (1. - p.metal * .5); m.Emission = p.emisja; return UnityMetaFragment(m);
+}
+#elif defined(MM_WEKTORY)
+float4 MMFrag(MMWyj i, bool przod : SV_IsFrontFace) : SV_Target0
+{
+    UNITY_SETUP_INSTANCE_ID(i); UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(i); MMDane d = MMZbierz(i, przod); MMPow p = MMPusta(d); MMPowierzchnia(d, p); clip(p.ciecie); LODFadeCrossFade(i.cs); MM_PRZEJSCIE(d, i.cs);
+    return float4(CalcNdcMotionVectorFromCsPositions(i.teraz, i.przed), 0., 0.);
 }
 #elif defined(MM_NORMALNE)
 void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 n : SV_Target0

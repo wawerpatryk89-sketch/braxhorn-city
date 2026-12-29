@@ -28,6 +28,9 @@ struct MMWierz
 {
     float4 pos : POSITION; float3 normal : NORMAL; float4 tangent : TANGENT;
     float2 uv0 : TEXCOORD0; float2 uv1 : TEXCOORD1; float2 uv2 : TEXCOORD2; float4 zap3 : TEXCOORD3; float4 zap7 : TEXCOORD7; float4 kol : COLOR;
+#ifdef MM_WEKTORY
+    float3 stara : TEXCOORD4;      // miejsce wierzchołka klatkę wcześniej (postacie na kościach)
+#endif
     UNITY_VERTEX_INPUT_INSTANCE_ID
 };
 struct MMDane      // co shader dostaje w punkcie

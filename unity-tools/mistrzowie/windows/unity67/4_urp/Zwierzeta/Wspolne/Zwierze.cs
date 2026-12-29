@@ -45,7 +45,7 @@ public abstract class Zwierze : MonoBehaviour
     public void KoniecLotu() { if (LotU < 0f) return; WPowietrzu = false; LotU = -1f; LotKat = 0f; if (teraz >= 0 && !stare) odtwarzane[teraz].SetSpeed(1); }
     /// <summary>jak zwawo chodzi (animacja i predkosc razem, stopy sie nie slizgaja)</summary>
     protected virtual float Zwawosc { get { return 1f; } }
-    protected virtual bool Miekko { get { return false; } } float tempoT, rozped = 1f, katV; public float GruntY(Vector3 p) { return Ziemia(p).y; }
+    protected virtual bool Miekko { get { return false; } } float tempoT, katV; protected float rozped = 1f; public float GruntY(Vector3 p) { return Ziemia(p).y; }
     Vector3 skokOd, skokDo; float skokT = -1f, skokIle, skokWys; Action skokPo; public bool Skacze_ { get { return skokT >= 0f || czekaOd > 0f; } }
     /// skok po luku: wybicie, lot z wyciagnietym cialem i miekkie ladowanie; po wszystkim wola "po"
     /// Najpierw na cztery nogi i przodem do celu, dopiero potem wybicie: skok z lezenia albo bokiem wygladal, jakby tygrys lecial na boku w powietrzu (wlasciciel, 28.12.2026, 19:00)
@@ -85,7 +85,7 @@ public abstract class Zwierze : MonoBehaviour
     /// drobnymi krokami w miejscu odwraca sie w strone punktu (duze zwierze nie kreci sie jak na talerzu)
     float wMiejscuDo; public void StanPrzodem(Vector3 p) { wMiejscuDo = Time.time + 6f; cel = p; if (stan != "Chodzi") Graj("Chodzi", 9f, .3f); else koniec = t + 9f; mnoznik = .9f; zlecone = "Chodzi"; wMiejscu = true; }
     public float KatDo(Vector3 p) { var d = p - transform.position; d.y = 0f; return d.sqrMagnitude < 1e-4f ? 0f : Vector3.Angle(transform.forward, d); }
-    public void RozkazIdz(Vector3 p, bool biegiem, float tempo = 1f) { wMiejscu = false; cel = Ziemia(p); string s = biegiem ? "Biegnie" : "Chodzi"; if (stan != s) Graj(s, 60f, biegiem ? .2f : .35f); else koniec = t + 60f; mnoznik = tempo * (biegiem ? 1f : Zwawosc); zlecone = s; }
+    public void RozkazIdz(Vector3 p, bool biegiem, float tempo = 1f) { wMiejscu = false; cel = Ziemia(p); if (!biegiem) tempo = Rozpedz(p, tempo); string s = biegiem ? "Biegnie" : "Chodzi"; if (stan != s) Graj(s, 60f, biegiem ? .2f : .35f); else koniec = t + 60f; mnoznik = tempo * (biegiem ? 1f : Zwawosc); zlecone = s; }
     public void CelTeraz(Vector3 p) { cel = p; } public void ObrocDo(Vector3 p, float stopnie) { Skret(p, stopnie); } public void GlosZ(string n, float sila) { Glos(n, sila); } public Vector3 LosoweP(float r) { return Losowe(r); }
     public bool Grunt(Vector3 p, out Vector3 w) { if (stado) return stado.Grunt(p, out w) && Wolno(w); w = Ziemia(p); return Wolno(w); }
     /// po upadku zwierze nieruchomieje; te, ktore spia na stojaco, przewracaja sie na bok
@@ -109,6 +109,7 @@ public abstract class Zwierze : MonoBehaviour
         if (!an || klipy == null || klipy.Length == 0) { Debug.LogError(name + ": brak animacji. Uzyj menu Zwierzeta > Zbuduj prefaby.", this); enabled = false; return; }
         an.applyRootMotion = false; graf = PlayableGraph.Create(name); mikser = AnimationMixerPlayable.Create(graf, klipy.Length); odtwarzane = new AnimationClipPlayable[klipy.Length]; wagi = new float[klipy.Length];
         for (int i = 0; i < klipy.Length; i++) { odtwarzane[i] = AnimationClipPlayable.Create(graf, klipy[i]); graf.Connect(odtwarzane[i], 0, mikser, i); nr[klipy[i].name] = i; }
+        if (Odmiany) { chody = new bool[klipy.Length]; for (int i = 0; i < klipy.Length; i++) chody[i] = Array.IndexOf(KlipyChodu, klipy[i].name) >= 0; }
         var wy = AnimationPlayableOutput.Create(graf, "ruch", an); wy.SetSourcePlayable(mikser); graf.Play();
     }
     protected virtual void OnDestroy() { if (graf.IsValid()) graf.Destroy(); }
@@ -117,16 +118,33 @@ public abstract class Zwierze : MonoBehaviour
     {
         stan = s; t = 0; koniec = czas; mnoznik = 1f; zlecone = ""; wMiejscu = false; stoiKlip = false; ruchM = 1f; stoiCzas = 0f;
         if (stare) { stare[s].time = 0; stare.CrossFade(s, plynnie); return; }
-        int i; if (!nr.TryGetValue(s, out i)) { Debug.LogWarning(name + ": nie ma animacji " + s, this); return; }
+        int i; if (!nr.TryGetValue(odm = Klip(s), out i)) { Debug.LogWarning(name + ": nie ma animacji " + s, this); return; }
         if (i != teraz || Jednorazowa(s)) { odtwarzane[i].SetTime(0); odtwarzane[i].SetTime(0); odtwarzane[i].SetSpeed(1); }
         teraz = i; przejscie = plynnie; if (plynnie <= 0f) for (int k = 0; k < wagi.Length; k++) wagi[k] = k == i ? 1 : 0;
     }
 
+    // ---- ODMIANY RUCHU (wlasciciel, 29.12.2026, 14:41 i 14:45: "ruch naturalny, bez deformacji", proba na tygrysach). Jeden stan ma kilka klipow: chod, skradanie, klus; sen i lezenie z podniesiona glowa.
+    // Wszystkie chody maja wspolna faze (0 = lewa tylna dotyka ziemi) i ida w jednym takcie, wiec przy zmianie kroku nogi sie nie placza (dokumentacja Unity, Blend Trees: klipy musza miec te same chwile stop w czasie znormalizowanym).
+    protected virtual bool Odmiany { get { return false; } } static readonly string[] KlipyChodu = { "Chodzi", "Skrada", "Trucht", "Biegnie" }; bool[] chody; string odm = ""; double faza; protected float Faza { get { return (float)faza; } }
+    /// ktory klip gra teraz w tym stanie
+    protected virtual string Klip(string s) { return s; }
+    /// ile razy szybciej gra klip, zeby lapy nie jechaly po ziemi (predkosc chodu / predkosc klipu)
+    protected virtual float TempoKlipu { get { return 1f; } }
+    /// daleka droga: moze pojsc klusem zamiast chodem
+    protected virtual float Rozpedz(Vector3 p, float tempo) { return tempo; }
+    public float WagaKlipu(string s) { int i; return wagi != null && nr.TryGetValue(s, out i) ? wagi[i] : 0f; }
+    void Kroki_(float dt, float tm)
+    {
+        if (teraz < 0 || chody == null) return; if (klipy[teraz].name == odm) { string n = Klip(stan); int j; if (n != odm && nr.TryGetValue(n, out j)) { odm = n; if (!chody[j]) { odtwarzane[j].SetTime(0); odtwarzane[j].SetTime(0); odtwarzane[j].SetSpeed(1); } teraz = j; przejscie = chody[j] ? .45f : 1.1f; } }
+        if (chody[teraz] && !stoiKlip) { float w = 0f; for (int k = 0; k < chody.Length; k++) if (chody[k]) w += wagi[k]; if (w <= 0f) faza = .58; /* rusza od tej chwili kroku, w ktorej lapy sa najblizej postawy stojacej */ faza += dt * tm * TempoKlipu / Mathf.Max(.1f, klipy[teraz].length); faza -= Math.Floor(faza); }
+        for (int k = 0; k < chody.Length; k++) if (chody[k] && (k == teraz || wagi[k] > 0f)) { odtwarzane[k].SetSpeed(0); odtwarzane[k].SetTime(faza * klipy[k].length); }
+    }
+
     // stan juz jest nowy (np. bieg), ale cialo najpierw robi cos innego (np. staje na nogi)
-    protected void NajpierwKlip(string s, float plynnie) { if (stare) { if (stare[s]) stare.CrossFade(s, plynnie); return; } int i; if (!nr.TryGetValue(s, out i)) return; if (i != teraz) { odtwarzane[i].SetTime(0); odtwarzane[i].SetTime(0); } odtwarzane[i].SetSpeed(1); teraz = i; przejscie = plynnie; }
+    protected void NajpierwKlip(string s, float plynnie) { if (stare) { if (stare[s]) stare.CrossFade(s, plynnie); return; } int i; if (s == stan) s = odm = Klip(s); if (!nr.TryGetValue(s, out i)) return; if (i != teraz) { odtwarzane[i].SetTime(0); odtwarzane[i].SetTime(0); } odtwarzane[i].SetSpeed(1); teraz = i; przejscie = plynnie; }
     protected virtual void Update()
     {
-        float dt = Time.deltaTime; bool idzie = teraz >= 0 && (stan == "Chodzi" || stan == "Biegnie"); float tm = Miekko && idzie ? mnoznik * Mathf.Clamp(rozped, .25f, 1.15f) : mnoznik; t += idzie ? dt * tm : dt; spokoj -= dt; if (idzie && skokT < 0f) odtwarzane[teraz].SetSpeed(tm); Upadek(dt);
+        float dt = Time.deltaTime; bool idzie = teraz >= 0 && (stan == "Chodzi" || stan == "Biegnie"); float tm = Miekko && idzie ? mnoznik * Mathf.Clamp(rozped, .25f, 1.15f) : mnoznik; t += idzie ? dt * tm : dt; spokoj -= dt; if (idzie && skokT < 0f && !Odmiany) odtwarzane[teraz].SetSpeed(tm); if (Odmiany) Kroki_(dt, idzie && skokT < 0f ? tm : 0f); Upadek(dt);
         if (teraz >= 0)
         {
             float suma = 0; for (int k = 0; k < wagi.Length; k++) { wagi[k] = Mathf.MoveTowards(wagi[k], k == teraz ? 1 : 0, przejscie > 0 ? dt / przejscie : 1); suma += wagi[k]; }

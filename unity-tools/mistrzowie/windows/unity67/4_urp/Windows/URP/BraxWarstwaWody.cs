@@ -79,6 +79,18 @@ public sealed class BraxWarstwaWody : ScriptableRendererFeature
             using (var b = g.AddRasterRenderPass<Dane>("BRAX ruch roślin", out var d)) { d.r = r; b.SetRenderAttachment(res.motionVectorColor, 0, AccessFlags.ReadWrite); b.SetRenderAttachmentDepth(res.motionVectorDepth, AccessFlags.Read); b.AllowPassCulling(false); b.AllowGlobalStateModification(true); b.SetRenderFunc(static (Dane q, RasterGraphContext c) => q.r.RysujRuch(c.cmd)); }
         }
     }
+    /// <summary>ruch na krawędziach postaci bierze się z najbliższego punktu 3×3, inaczej wokół rogów i rąk zostaje cienki kontur (Resources/URP/RuchBrzeg)</summary>
+    public static bool Brzeg = true;
+    sealed class BrzegP : ScriptableRenderPass
+    {
+        sealed class Dane { public TextureHandle o; public Material m; } public Material m;
+        public override void RecordRenderGraph(RenderGraph g, ContextContainer f)
+        {
+            var res = f.Get<UniversalResourceData>(); var mv = res.motionVectorColor; if (!m || !mv.IsValid() || !res.cameraDepthTexture.IsValid()) return; var op = g.GetTextureDesc(mv); op.name = "BRAX ruch brzeg"; op.clearBuffer = false; var t = g.CreateTexture(op);
+            using (var b = g.AddRasterRenderPass<Dane>("BRAX ruch brzeg", out var d)) { d.o = mv; d.m = m; b.UseTexture(mv); b.UseTexture(res.cameraDepthTexture); b.SetRenderAttachment(t, 0, AccessFlags.Write); b.SetRenderFunc(static (Dane q, RasterGraphContext c) => Blitter.BlitTexture(c.cmd, q.o, new Vector4(1f, 1f, 0f, 0f), q.m, 0)); }
+            using (var b = g.AddRasterRenderPass<Dane>("BRAX ruch brzeg z powrotem", out var d)) { d.o = t; d.m = m; b.UseTexture(t); b.SetRenderAttachment(mv, 0, AccessFlags.Write); b.AllowPassCulling(false); b.SetRenderFunc(static (Dane q, RasterGraphContext c) => Blitter.BlitTexture(c.cmd, q.o, new Vector4(1f, 1f, 0f, 0f), q.m, 1)); }
+        }
+    }
     /// <summary>wyostrzanie gotowego obrazu: 0 = bez, 1 = najmocniej (pilot: obraz ostrosc 0.6)</summary>
     public static float Ostrosc = 0f;
     sealed class OstroscP : ScriptableRenderPass
@@ -91,8 +103,8 @@ public sealed class BraxWarstwaWody : ScriptableRendererFeature
             res.cameraColor = cel;
         }
     }
-    Przebieg p; GlebiaP gl; OkoP ok; RuchP ru; PoprzP po; OstroscP os; Material mat, matO; bool bezO;
-    public override void Create() { os = new OstroscP { renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing, requiresIntermediateTexture = true }; os.ConfigureInput(ScriptableRenderPassInput.Depth); bezO = false; p = new Przebieg { renderPassEvent = RenderPassEvent.AfterRenderingOpaques }; gl = new GlebiaP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; gl.ConfigureInput(ScriptableRenderPassInput.Depth); ru = new RuchP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; ru.ConfigureInput(ScriptableRenderPassInput.Motion); ok = new OkoP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; po?.Zwolnij(); po = new PoprzP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; po.ConfigureInput(ScriptableRenderPassInput.Depth); }
+    Przebieg p; GlebiaP gl; OkoP ok; RuchP ru; PoprzP po; OstroscP os; BrzegP br; Material mat, matO, matB; bool bezO, bezB;
+    public override void Create() { os = new OstroscP { renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing, requiresIntermediateTexture = true }; os.ConfigureInput(ScriptableRenderPassInput.Depth); bezO = bezB = false; br = new BrzegP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; br.ConfigureInput(ScriptableRenderPassInput.Motion | ScriptableRenderPassInput.Depth); p = new Przebieg { renderPassEvent = RenderPassEvent.AfterRenderingOpaques }; gl = new GlebiaP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; gl.ConfigureInput(ScriptableRenderPassInput.Depth); ru = new RuchP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; ru.ConfigureInput(ScriptableRenderPassInput.Motion); ok = new OkoP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; po?.Zwolnij(); po = new PoprzP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; po.ConfigureInput(ScriptableRenderPassInput.Depth); }
     public override void AddRenderPasses(ScriptableRenderer r, ref RenderingData d)
     {
         if (d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) { if (PoprzP.Tu(d.cameraData.camera)) r.EnqueuePass(po); else PoprzP.Wylacz(); }
@@ -104,8 +116,13 @@ public sealed class BraxWarstwaWody : ScriptableRendererFeature
         if (BraxOkoMM.Jest && BraxOkoMM.Tutaj && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) r.EnqueuePass(ok);
         if (BraxRoslinyMM.Jest && BraxRoslinyMM.Zaslanianie && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) r.EnqueuePass(gl);
         if (BraxRoslinyMM.Jest && BraxRoslinyMM.Ruchy && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) r.EnqueuePass(ru);
+        if (Brzeg && !bezB && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main)
+        {
+            if (!matB) { var s = Resources.Load<Shader>("URP/RuchBrzeg"); if (!s || !s.isSupported) { bezB = true; Debug.LogWarning("BRAX_URP bez ruchu na krawędziach: shader"); } else matB = new Material(s) { hideFlags = HideFlags.HideAndDontSave }; }
+            if (matB) { br.m = matB; r.EnqueuePass(br); }
+        }
         if (!BraxMokrzyMM.Aktywne || d.cameraData.cameraType != CameraType.Game) return; if (!mat) { var s = Resources.Load<Shader>("Niebo/Mokry"); if (!s) return; mat = new Material(s) { hideFlags = HideFlags.HideAndDontSave }; } p.mat = mat; r.EnqueuePass(p);
     }
-    protected override void Dispose(bool b) { po?.Zwolnij(); if (mat) CoreUtils.Destroy(mat); mat = null; if (matO) CoreUtils.Destroy(matO); matO = null; }
+    protected override void Dispose(bool b) { po?.Zwolnij(); if (mat) CoreUtils.Destroy(mat); mat = null; if (matO) CoreUtils.Destroy(matO); matO = null; if (matB) CoreUtils.Destroy(matB); matB = null; }
 }
 #endif

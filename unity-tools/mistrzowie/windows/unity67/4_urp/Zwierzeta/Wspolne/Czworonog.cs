@@ -30,6 +30,8 @@ public abstract class Czworonog : Zwierze
     protected abstract Odglos[] PrzyPatrzeniu { get; }
     /// true: goni wzrokiem i straszy, false: po przestraszeniu ucieka
     protected virtual bool Drapieznik { get { return false; } }
+    /// skradanie nie moze byc szybsze, niz pozwalaja ugiete lapy
+    protected virtual float Hamulec { get { return 1f; } }
     int nr; float poprz;
 
     protected override void Awake()
@@ -67,7 +69,7 @@ public abstract class Czworonog : Zwierze
 
     void KrokiCyklu(float[] fazy, float cykl, float sila)
     {
-        float a = Mathf.Repeat(t, cykl) / cykl; if (a < poprz) poprz -= 1f;
+        if (Odmiany && StoiKlip) return; float a = Odmiany ? Faza : Mathf.Repeat(t, cykl) / cykl; if (a < poprz) poprz -= 1f;
         foreach (var f in fazy) if ((f > poprz && f <= a) || (f - 1f > poprz && f - 1f <= a)) Krok(kroki * sila);
         poprz = a;
     }
@@ -82,7 +84,7 @@ public abstract class Czworonog : Zwierze
         float ru = Rusza(dt); if (ru <= 0f && (stan == "Chodzi" || stan == "Biegnie")) { if (mozg != null && samodzielne) mozg.Mysl(dt); return; }
         switch (stan)
         {
-            case "Chodzi": KrokiCyklu(FazyChodu, CyklChodu, .7f); if (IdzDoCelu(predkoscChodu * ru, zwrotChod, dt)) Graj("Stoi", Random.Range(2f, 7f), .40f); break;
+            case "Chodzi": KrokiCyklu(FazyChodu, CyklChodu, .7f); if (IdzDoCelu(predkoscChodu * ru * Hamulec, zwrotChod, dt)) Graj("Stoi", Random.Range(2f, 7f), .40f); break;
             case "Biegnie": KrokiCyklu(FazyBiegu, CyklBiegu, 1f); if (IdzDoCelu(predkoscBiegu * ru, zwrotBieg, dt)) Graj("Stoi", Random.Range(2f, 5f), .40f); break;
             case "Je": Odgrywaj(PrzyJedzeniu, CzasJe, jedzenie); break;
             case "Reaguje": Odgrywaj(PrzyReakcji, 0, glos); break;
