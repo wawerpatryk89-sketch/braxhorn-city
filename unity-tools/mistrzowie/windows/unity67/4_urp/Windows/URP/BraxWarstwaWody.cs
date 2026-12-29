@@ -79,16 +79,33 @@ public sealed class BraxWarstwaWody : ScriptableRendererFeature
             using (var b = g.AddRasterRenderPass<Dane>("BRAX ruch roślin", out var d)) { d.r = r; b.SetRenderAttachment(res.motionVectorColor, 0, AccessFlags.ReadWrite); b.SetRenderAttachmentDepth(res.motionVectorDepth, AccessFlags.Read); b.AllowPassCulling(false); b.AllowGlobalStateModification(true); b.SetRenderFunc(static (Dane q, RasterGraphContext c) => q.r.RysujRuch(c.cmd)); }
         }
     }
-    Przebieg p; GlebiaP gl; OkoP ok; RuchP ru; PoprzP po; Material mat;
-    public override void Create() { p = new Przebieg { renderPassEvent = RenderPassEvent.AfterRenderingOpaques }; gl = new GlebiaP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; gl.ConfigureInput(ScriptableRenderPassInput.Depth); ru = new RuchP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; ru.ConfigureInput(ScriptableRenderPassInput.Motion); ok = new OkoP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; po?.Zwolnij(); po = new PoprzP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; po.ConfigureInput(ScriptableRenderPassInput.Depth); }
+    /// <summary>wyostrzanie gotowego obrazu: 0 = bez, 1 = najmocniej (pilot: obraz ostrosc 0.6)</summary>
+    public static float Ostrosc = .60f;
+    sealed class OstroscP : ScriptableRenderPass
+    {
+        sealed class Dane { public TextureHandle o; public Material m; } public Material m;
+        public override void RecordRenderGraph(RenderGraph g, ContextContainer f)
+        {
+            var res = f.Get<UniversalResourceData>(); if (!m || res.isActiveTargetBackBuffer || !res.activeColorTexture.IsValid()) return; var zr = res.activeColorTexture; var op = g.GetTextureDesc(zr); op.name = "BRAX ostrosc"; op.clearBuffer = false; var cel = g.CreateTexture(op);
+            using (var b = g.AddRasterRenderPass<Dane>("BRAX ostrosc", out var d)) { d.o = zr; d.m = m; b.UseTexture(zr); b.SetRenderAttachment(cel, 0, AccessFlags.Write); b.SetRenderFunc(static (Dane q, RasterGraphContext c) => Blitter.BlitTexture(c.cmd, q.o, new Vector4(1f, 1f, 0f, 0f), q.m, 0)); }
+            res.cameraColor = cel;
+        }
+    }
+    Przebieg p; GlebiaP gl; OkoP ok; RuchP ru; PoprzP po; OstroscP os; Material mat, matO; bool bezO;
+    public override void Create() { os = new OstroscP { renderPassEvent = RenderPassEvent.AfterRenderingPostProcessing, requiresIntermediateTexture = true }; bezO = false; p = new Przebieg { renderPassEvent = RenderPassEvent.AfterRenderingOpaques }; gl = new GlebiaP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; gl.ConfigureInput(ScriptableRenderPassInput.Depth); ru = new RuchP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; ru.ConfigureInput(ScriptableRenderPassInput.Motion); ok = new OkoP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; po?.Zwolnij(); po = new PoprzP { renderPassEvent = RenderPassEvent.BeforeRenderingPostProcessing }; po.ConfigureInput(ScriptableRenderPassInput.Depth); }
     public override void AddRenderPasses(ScriptableRenderer r, ref RenderingData d)
     {
         if (d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) { if (PoprzP.Tu(d.cameraData.camera)) r.EnqueuePass(po); else PoprzP.Wylacz(); }
+        if (Ostrosc > .01f && !bezO && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main && !d.cameraData.camera.targetTexture)
+        {
+            if (!matO) { var s = Resources.Load<Shader>("URP/Ostrosc"); if (!s || !s.isSupported) { bezO = true; Debug.LogWarning("BRAX_URP bez wyostrzania: shader"); } else matO = new Material(s) { hideFlags = HideFlags.HideAndDontSave }; }
+            if (matO) { matO.SetFloat("_Ostrosc", Ostrosc); os.m = matO; r.EnqueuePass(os); }
+        }
         if (BraxOkoMM.Jest && BraxOkoMM.Tutaj && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) r.EnqueuePass(ok);
         if (BraxRoslinyMM.Jest && BraxRoslinyMM.Zaslanianie && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) r.EnqueuePass(gl);
         if (BraxRoslinyMM.Jest && BraxRoslinyMM.Ruchy && d.cameraData.cameraType == CameraType.Game && d.cameraData.camera == Camera.main) r.EnqueuePass(ru);
         if (!BraxMokrzyMM.Aktywne || d.cameraData.cameraType != CameraType.Game) return; if (!mat) { var s = Resources.Load<Shader>("Niebo/Mokry"); if (!s) return; mat = new Material(s) { hideFlags = HideFlags.HideAndDontSave }; } p.mat = mat; r.EnqueuePass(p);
     }
-    protected override void Dispose(bool b) { po?.Zwolnij(); if (mat) CoreUtils.Destroy(mat); mat = null; }
+    protected override void Dispose(bool b) { po?.Zwolnij(); if (mat) CoreUtils.Destroy(mat); mat = null; if (matO) CoreUtils.Destroy(matO); matO = null; }
 }
 #endif

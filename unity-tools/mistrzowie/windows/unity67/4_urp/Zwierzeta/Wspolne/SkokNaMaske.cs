@@ -23,6 +23,7 @@ public sealed class SkokNaMaske : MonoBehaviour
         if (z.stado) foreach (var o in z.stado.Sztuki) if (o && o != z && o.mozg != null && o.mozg.Wolny && o.isActiveAndEnabled) { k.drugi = o; o.mozg.dzien?.Przerwij(); o.mozg.Komenda = true; break; } return true;
     }
     /// <summary>jeden tygrys na jedno auto: dwa skoczyly naraz w to samo miejsce (29.12.2026, 00:58)</summary>
+    public static bool Trwa_ => Zajete();
     static bool Zajete() { foreach (var o in Zwierze.Wszystkie) { var k = o is Tygrys ? o.GetComponent<SkokNaMaske>() : null; if (k && k.e != E.Ucieka) return true; } return false; }
     static bool Podchody(Zwierze z, BraxChampionsCar c)
     {

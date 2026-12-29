@@ -57,11 +57,11 @@ public sealed class Charakter
     float rykNa = -1f; bool widzi;
     void RykNaWidok()
     {
-        if (g.nazwa != "Tygrys" || mlode || Time.time < rykNa) return; bool jest = Natura.GraczPieszo && !Natura.GraczWWodzie || Natura.GraczAuto; float d = jest ? Vector3.Distance(z.transform.position, Natura.Gracz) : 1e9f; if (d > 60f * S) { widzi = false; rykNa = Time.time + .5f; return; }
+        if (g.nazwa != "Tygrys" || mlode || Time.time < rykNa) return; bool jest = Natura.GraczPieszo && !Natura.GraczWWodzie || Natura.GraczAuto; float d = jest ? Vector3.Distance(z.transform.position, Natura.Gracz) : 1e9f; if (d > 30f * S || Natura.Spokoj_(Natura.Gracz)) { widzi = false; rykNa = Time.time + .5f; return; }
         if (co == Zamiar.Goni || co == Zamiar.Skok || co == Zamiar.Skrada || co == Zamiar.Okraza && !naGracza || z.NaAucie) { rykNa = Time.time + 1f; return; }
         if (d > 16f * S && Physics.Linecast(z.transform.position + Vector3.up * .9f * S, Natura.Gracz + Vector3.up * 1.4f, ~(1 << 2 | 1 << 8), QueryTriggerInteraction.Ignore)) { rykNa = Time.time + .6f; return; }
         if (!widzi) { widzi = true; rykNa = Time.time + Random.Range(.05f, 1.1f); return; }      // kazdy odzywa sie w swojej chwili, nie chorem
-        rykNa = Time.time + Random.Range(3.2f, 6.5f) * Mathf.Lerp(.85f, 1.5f, d / (60f * S)); if (z.postawa) { z.postawa.PatrzNa = Natura.Gracz + Vector3.up * 1.3f * S; z.postawa.Patrz = 1f; } z.GlosZ("Ryk", 1f);
+        rykNa = Time.time + Random.Range(9f, 17f); if (z.postawa) { z.postawa.PatrzNa = Natura.Gracz + Vector3.up * 1.3f * S; z.postawa.Patrz = 1f; } z.GlosZ("Ryk", 1f);
     }
 
     // ---------------- co klatke ----------------
@@ -92,7 +92,7 @@ public sealed class Charakter
     void Uwaga(float przysiad) { if (!z.postawa) return; z.postawa.PatrzNa = Natura.Gracz + Vector3.up * 1.7f; z.postawa.Patrz = 1f; z.postawa.Przysiad = przysiad; }
     bool Spotkanie(float gd)
     {
-        bool trwa = co == Zamiar.Czlowiek; if (mlode || Natura.GraczWWodzie && gd > 5f * S || gd > 1e8f) { if (trwa) { if (z.postawa) z.postawa.Zeruj(); et = Et.Nic; } return false; }
+        bool trwa = co == Zamiar.Czlowiek; if (mlode || !trwa && gd > 4f * S && (Time.time < Natura.SpokojDo || Natura.Spokoj_(Natura.Gracz)) || Natura.GraczWWodzie && gd > 5f * S || gd > 1e8f) { if (trwa) { if (z.postawa) z.postawa.Zeruj(); et = Et.Nic; } return false; }
         if (!trwa)
         {
             if (co == Zamiar.Goni || co == Zamiar.Skok || co == Zamiar.Ucieka) return false; bool pusto = Physics.Linecast(z.transform.position + Vector3.up * .9f * S, Natura.Gracz + Vector3.up * 1.4f, ~(1 << 2 | 1 << 8), QueryTriggerInteraction.Ignore); float zasieg = (co == Zamiar.Spi || z.Stan == "Spi" ? 15f : co == Zamiar.Zer ? 14f : co == Zamiar.Skrada ? 9f : pusto ? 17f : 32f) * S * (Natura.GraczBiegnie ? 1.35f : 1f) * (osoba.Jest("leniuch") ? .55f : osoba.Jest("lowca") ? 1.3f : osoba.Jest("ostrozny") ? 1.25f : 1f);
@@ -167,7 +167,7 @@ public sealed class Charakter
         float gd = Natura.GraczPieszo ? Vector3.Distance(z.transform.position, Natura.Gracz) : 1e9f; if (g.czatownik) return Czatuje(gd);
         if (dzien != null && g.nazwa == "Tygrys" && Spotkanie(gd)) return true;
 #if BRAX_WINDOWS
-        if (dzien != null && g.nazwa == "Tygrys" && Wolny && Natura.GraczAuto && !mlode && SkokNaMaske.Sprobuj(z)) return true;
+        if (dzien != null && g.nazwa == "Tygrys" && Wolny && Natura.GraczAuto && !mlode && Time.time > Natura.SpokojDo && !Natura.Spokoj_(Natura.Gracz) && SkokNaMaske.Sprobuj(z)) return true;
 #endif
         // tygrys ma na auto cala scene (TygrysDzien.NaAuto): zauwaza, schodzi z drogi biegiem, biegnie obok albo podchodzi i okraza
         if (Natura.GraczAuto && !mlode && !z.NaAucie && Wolny && dzien is TygrysDzien tdA) tdA.Auto();
@@ -179,7 +179,7 @@ public sealed class Charakter
         }
         if (co == Zamiar.Spi) { if (gd < Slyszy && !Natura.GraczWWodzie) { Obudzony(gd); return true; } if (Natura.GraczAuto && Vector3.Distance(z.transform.position, Natura.Gracz) < 14f * S && Natura.GraczPredkosc.sqrMagnitude > 1f) { naGracza = true; ofiara = null; Ustaw(Zamiar.Czuwa); z.Rozkaz("Rozglada_sie", 5f, .8f); return true; } return false; }
         // klan hien czlowieka sie nie boi: otacza go i gryzie na zmiane (wlasciciel 28.12.2026, 18:39: "te, ktore sie nie boja, atakuja, to atakuja")
-        if (AtakujLudzi && g.nazwa == "Hiena" && !mlode && !Natura.GraczWWodzie && Time.time > wolnyDo && z.stado && (co == Zamiar.Spokoj || co == Zamiar.Idzie || co == Zamiar.Cien || co == Zamiar.Czuwa) && gd < Mathf.Lerp(8f, 21f, osoba.zlosc) * S && z.stado.Ilu(22f * S, z.transform.position) >= 3) { dzien?.Przerwij(); naGracza = true; ofiara = null; Ustaw(Zamiar.Okraza); doNastepnego = Time.time + Random.Range(1.5f, 3.5f); z.GlosZ("Chichot", 1f); z.stado.Alarm(z, Vector3.zero, true, this); return true; }
+        if (AtakujLudzi && g.nazwa == "Hiena" && !mlode && Time.time > Natura.SpokojDo && !Natura.Spokoj_(Natura.Gracz) && !Natura.GraczWWodzie && Time.time > wolnyDo && z.stado && (co == Zamiar.Spokoj || co == Zamiar.Idzie || co == Zamiar.Cien || co == Zamiar.Czuwa) && gd < Mathf.Lerp(8f, 21f, osoba.zlosc) * S && z.stado.Ilu(22f * S, z.transform.position) >= 3) { dzien?.Przerwij(); naGracza = true; ofiara = null; Ustaw(Zamiar.Okraza); doNastepnego = Time.time + Random.Range(1.5f, 3.5f); z.GlosZ("Chichot", 1f); z.stado.Alarm(z, Vector3.zero, true, this); return true; }
         // hieny najedzone albo w pojedynke nie rzucaja sie na czlowieka: patrza, a gdy podchodzi, uciekaja
         if (g.nazwa == "Hiena" && gd < 15f * S && (co == Zamiar.Spokoj || co == Zamiar.Idzie || co == Zamiar.Cien || co == Zamiar.Zer) && (glod <= .5f || !z.stado || z.stado.Ilu(20f, z.transform.position) < 3)) { if (gd < 6.5f * S * (Natura.GraczBiegnie ? 1.6f : 1f)) { Plosz(Natura.Gracz, gd); return true; } if (Time.time - spojrzenOd > 14f) { spojrzenOd = Time.time; naGracza = true; Ustaw(Zamiar.Czuwa); z.Rozkaz("Rozglada_sie", 4.5f, .35f); return true; } }
         // nikt nie moze stac przy tygrysie, a on patrzy w bok: takze zaraz po poprzednim spotkaniu
@@ -294,6 +294,10 @@ public sealed class Charakter
 /// <summary>Swiat zwierzat: gracz, pora dnia, cien, trafienia. Gdzie indziej zwierzeta nic nie wiedza o reszcie gry.</summary>
 public static class Natura
 {
+    /// <summary>po ataku drapieznika na czlowieka co najmniej 3 minuty spokoju (wlasciciel 29.12.2026, 01:41: „gdzie bym nie byl, to one sa i atakuja”)</summary>
+    public static float SpokojDo;
+    /// <summary>miejsca dla ludzi: plaza, przystan, bary i brzeg morza; tu nic nie poluje na czlowieka i nic nie ryczy z krzakow</summary>
+    public static bool Spokoj_(Vector3 p) { var m = (p - new Vector3(700f, -2.59f, -6500f)) / 1.2944444f; return m.y < 2.6f || m.z < -195f && m.x > -470f && m.x < 210f; }
     /// <summary>kamera safari: zwierzeta zyja tak, jakby czlowieka nie bylo</summary>
     public static bool Ukryty;
     // pnie drzew z terenu, w kratkach 16 j.: do ocierania sie, drapania i omijania

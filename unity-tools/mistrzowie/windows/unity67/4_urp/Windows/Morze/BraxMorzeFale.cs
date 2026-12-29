@@ -28,11 +28,20 @@ public sealed class BraxMorzeFale : MonoBehaviour
         Rozkolys = Mathf.MoveTowards(Rozkolys, w, Time.deltaTime / (w > Rozkolys ? 32f : 60f)); szaro = Mathf.MoveTowards(szaro, Mathf.Clamp01(BraxPogodaMM.Zachmurzenie * 1.3f - .45f), Time.deltaTime / 20f); Shader.SetGlobalVector("_BraxMorze", new Vector4(Rozkolys, szaro, 0f, 0f));
         if (!gotowe) { if (Time.unscaledTime < nast) return; nast = Time.unscaledTime + 2f; Przygotuj(); return; }
         if (!zrodlo) { Sprzataj(); gotowe = false; return; }
-        var k = Camera.main; if (!k || Time.deltaTime <= 0f || Stoj) return; float d = Mathf.Sqrt(zakres.SqrDistance(k.transform.position)); if (d > 230f) { Shader.SetGlobalVector("_BraxFaleRect", Vector4.zero); return; }
+        Calemorze(); var k = Camera.main; if (!k || Time.deltaTime <= 0f || Stoj) return; float d = Mathf.Sqrt(zakres.SqrDistance(k.transform.position)); if (d > 230f) { Shader.SetGlobalVector("_BraxFaleRect", Vector4.zero); return; }
         float cel = Okno(k.transform.position.x); if (Mathf.Abs(cel - x0) > 45f) Przesun(cel);
         GeometryUtility.CalculateFrustumPlanes(k, plaszcz); if (d > 6f && !GeometryUtility.TestPlanesAABB(plaszcz, zakres)) return;      // plaży nie widać: fale czekają
         int naj = d > 60f ? 1 : 3; zalegly = Mathf.Min(zalegly + Time.deltaTime, KrokCzasu * naj); int n = 0; while (zalegly >= KrokCzasu && n < naj) { zalegly -= KrokCzasu; Krok(KrokCzasu); n++; } if (n > 0) Obraz(); Rysuj(k);
     }
+
+    // te same fale wiatru na całym morzu wokół wyspy (ChampionsMorze.shader): liczone także wtedy, gdy plaży nie widać
+    int klZ = -9; static readonly int IdZm = Shader.PropertyToID("_BraxZm"), IdPi = Shader.PropertyToID("_BraxPianaT"), IdZj = Shader.PropertyToID("_BraxZmJest");
+    void Calemorze()
+    {
+        bool tu = BraxWyspaGra.NaWyspie && Z && tPiana; Shader.SetGlobalFloat(IdZj, tu ? 1f : 0f); if (!tu) return; Shader.SetGlobalTexture(IdZm, Z); Shader.SetGlobalTexture(IdPi, tPiana); if (Time.deltaTime <= 0f || Time.frameCount - klZ < 2) return;
+        czas += Time.deltaTime; cs.SetFloat("_Czas", czas); Wiatry();
+    }
+    void Wiatry() { cs.SetBuffer(kWi, "_Wiatr", wiatr); cs.SetTexture(kWi, "Z", Z); float[] bok = { 27f, 7.3f, 1.9f }; for (int i = 0; i < 3; i++) { cs.SetInt("_Kaf", i); cs.SetFloat("_Bok", bok[i]); cs.Dispatch(kWi, 64, 64, 1); } Z.GenerateMips(); }
 
     readonly Plane[] plaszcz = new Plane[6]; public static bool Stoj;
     void Przygotuj()
@@ -92,7 +101,7 @@ public sealed class BraxMorzeFale : MonoBehaviour
     void Obraz()
     {
         cs.SetTexture(kWa, "tP", P); cs.SetTexture(kWa, "tF", F); cs.SetTexture(kWa, "M", M); cs.SetTexture(kWa, "O", O2); Licz(kWa); cs.SetTexture(kWb, "tP", P); cs.SetTexture(kWb, "tO", O2); cs.SetTexture(kWb, "O", O); cs.SetTexture(kWb, "W", W); Licz(kWb);
-        cs.SetBuffer(kWi, "_Wiatr", wiatr); cs.SetTexture(kWi, "Z", Z); float[] bok = { 27f, 7.3f, 1.9f }; for (int i = 0; i < 3; i++) { cs.SetInt("_Kaf", i); cs.SetFloat("_Bok", bok[i]); cs.Dispatch(kWi, 64, 64, 1); } Z.GenerateMips();
+        Wiatry(); klZ = Time.frameCount;
     }
     // siatka biegunowa wokół kamery: gęsta blisko, rzadka daleko, zawsze w tym samym kierunku co w świecie (bez pływania wierzchołków przy obrocie głowy)
     void Siatka()
@@ -111,7 +120,7 @@ public sealed class BraxMorzeFale : MonoBehaviour
     void OnDestroy() => Sprzataj();
     void Sprzataj()
     {
-        Shader.SetGlobalVector("_BraxFaleRect", Vector4.zero); foreach (var r in new[] { S, S1, S2, P, M, D, Dn, F, Fn, O, O2, W, Z, dno }) if (r) { r.Release(); Destroy(r); } S = S1 = S2 = P = M = D = Dn = F = Fn = O = O2 = W = Z = dno = null; foreach (var t in new[] { tPiana, tKleb, tSzum, tWir }) if (t) Destroy(t); wiatr?.Release(); wiatr = null; if (mat) Destroy(mat); if (siatka) Destroy(siatka);
+        Shader.SetGlobalFloat(IdZj, 0f); Shader.SetGlobalVector("_BraxFaleRect", Vector4.zero); foreach (var r in new[] { S, S1, S2, P, M, D, Dn, F, Fn, O, O2, W, Z, dno }) if (r) { r.Release(); Destroy(r); } S = S1 = S2 = P = M = D = Dn = F = Fn = O = O2 = W = Z = dno = null; foreach (var t in new[] { tPiana, tKleb, tSzum, tWir }) if (t) Destroy(t); wiatr?.Release(); wiatr = null; if (mat) Destroy(mat); if (siatka) Destroy(siatka);
     }
 }
 #endif

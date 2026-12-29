@@ -37,6 +37,23 @@ public sealed class BraxWyspaObchod : MonoBehaviour
         Zapisz(); File.WriteAllLines(Path.Combine(katalog, "obchod_" + nazwa + ".txt"), op); Stan = "obchód gotowy (" + nazwa + "): miejsc " + nr + ", z uwagami " + zle; Destroy(gameObject);
     }
 }
+/// <summary>PRZELOT: kamera staje w punktach z pilot/przelot.txt (nazwa;x;y;z;x;y;z w metrach planu) i zapisuje pilot/prz_NAZWA.jpg. Brax stoi, gdzie stał. Do sprawdzania wyspy z góry (właściciel 29.12.2026: „całą wyspę przelatujesz”).</summary>
+[DefaultExecutionOrder(32000)]
+public sealed class BraxPrzelot : MonoBehaviour
+{
+    public string katalog = "", plik = "przelot.txt"; public static string Stan = "nie było przelotu"; Vector3 od, na; bool jest;
+    void LateUpdate() { var k = Camera.main; if (!jest || !k) return; k.transform.SetPositionAndRotation(od, Quaternion.LookRotation(na - od)); }
+    IEnumerator Start()
+    {
+        string pl = Path.Combine(katalog, plik); if (!File.Exists(pl)) { Stan = "nie ma listy"; Destroy(gameObject); yield break; } int nr = 0; var K = 1.2944444f; var P = new Vector3(700f, -2.59f, -6500f); float L(string s) => float.Parse(s.Trim(), CultureInfo.InvariantCulture);
+        foreach (var l in File.ReadAllLines(pl).Select(x => x.Trim()).Where(x => x.Length > 3 && x[0] != '#'))
+        {
+            var c = l.Split(';'); if (c.Length < 7) continue; Stan = "lecę: " + c[0]; od = P + new Vector3(L(c[1]), L(c[2]), L(c[3])) * K; na = P + new Vector3(L(c[4]), L(c[5]), L(c[6])) * K; if (Physics.Raycast(od + Vector3.up * 60f, Vector3.down, out var h, 200f, ~(1 << 8), QueryTriggerInteraction.Ignore) && h.point.y > od.y - 2f) { float g = h.point.y + 2.2f - od.y; od.y += g; na.y += g * .7f; } jest = true;
+            yield return new WaitForSeconds(3f); yield return new WaitForEndOfFrame(); var o = ScreenCapture.CaptureScreenshotAsTexture(); File.WriteAllBytes(Path.Combine(katalog, (plik == "przelot.txt" ? "prz_" : "prz2_") + c[0].Replace(' ', '_') + ".jpg"), o.EncodeToJPG(86)); Destroy(o); nr++;
+        }
+        jest = false; Stan = "przelot gotowy: " + nr; Destroy(gameObject);
+    }
+}
 /// <summary>PASEK KLATEK: kilka zdjęć ruchu na jednym obrazie (pilot/pasek_NAZWA.jpg). Z „bieg” Brax w tym czasie biegnie w podaną stronę.</summary>
 public sealed class BraxPasek : MonoBehaviour
 {

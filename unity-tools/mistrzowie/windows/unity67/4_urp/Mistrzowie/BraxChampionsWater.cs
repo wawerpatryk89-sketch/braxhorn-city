@@ -177,7 +177,7 @@ public sealed class BraxChampionsWater : MonoBehaviour
 #if BRAX_WINDOWS
     // NA GŁÓWKĘ Z POMOSTU, KŁADKI I SKAŁY NA WYSPIE (właściciel 28.12.2026, 22:22: „żeby na główkę skakał Brax, bo była już animacja”). Ten sam nagrany skok co z łodzi i do basenu. Rozbieg kończy się dokładnie na krawędzi,
     // a gdy woda jest niżej, dłużej leci. Tylko gdy droga jest wolna, a woda dość głęboka.
-    static bool Pomost(Transform t) { for (; t; t = t.parent) { var nz = t.name.ToLowerInvariant(); if (nz.StartsWith("kolizje_budowli") || nz.Contains("pomost") || nz.Contains("molo")) return true; } return false; }
+    static bool Pomost(Transform t) { for (; t; t = t.parent) { var nz = t.name.ToLowerInvariant(); if (nz.Contains("pomost") || nz.Contains("molo") || nz.Contains("kladka") || nz.Contains("przystan_lodzi") || nz.Contains("deski")) return true; } return false; }
     Transform ramaS; float wysS = -1f, u0S, tLot, spS, pionS, czasS; Vector3 odS; const float Wybicie = 2.36f; static readonly RaycastHit[] trS = new RaycastHit[16];
     bool SkokZBrzegu(out Vector3 kier, out float brzegOd, out float wys)
     {

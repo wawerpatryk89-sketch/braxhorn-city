@@ -38,6 +38,12 @@ Shader "Braxhorn/WyspaWoda"
             struct Wy { float4 cs : SV_POSITION; float3 ws : TEXCOORD0; float3 n : TEXCOORD1; float2 uv : TEXCOORD2; float oko : TEXCOORD3; float kry : TEXCOORD4; UNITY_VERTEX_INPUT_INSTANCE_ID };
             Wy W(We v) { Wy o = (Wy)0; UNITY_SETUP_INSTANCE_ID(v); UNITY_TRANSFER_INSTANCE_ID(v, o); o.ws = TransformObjectToWorld(v.p.xyz); o.n = TransformObjectToWorldNormal(v.n); o.uv = v.uv; o.kry = v.k.a; o.cs = TransformWorldToHClip(o.ws); o.oko = o.cs.w; return o; }
             float2 Zm(float2 p) { return SAMPLE_TEXTURE2D(_BumpMap, sampler_BumpMap, p).xy * 2. - 1.; }
+            float2 ZmL(float2 p, float b) { return SAMPLE_TEXTURE2D_BIAS(_BumpMap, sampler_BumpMap, p, b).xy * 2. - 1.; }
+            // BARWA PRAWDZIWEJ WODY (właściciel 29.12.2026, 01:37: „nie pierdol, że ta woda dobrze wygląda”): rzeka w dżungli jest oliwkowozielona i lekko brązowa od liści, jezioro górskie szmaragdowe. Turkus był dziesięć razy za jasny.
+            // Woda najszybciej gasi czerwień, potem błękit (rozpuszczone liście), najdłużej zostaje zieleń.
+            float3 WBarwa() { return _Typ > .5 ? float3(.024, .043, .024) : float3(.013, .046, .038); }
+            float3 WGasi() { return _Typ > .5 ? float3(.66, .27, .46) : float3(.62, .17, .22); }
+            float WMet() { return _Typ > .5 ? .40 : .20; }
             float3 Niebo(float3 r) { r = normalize(float3(r.x, max(r.y, .02), r.z)); float3 c = MM127Niebo(float3(.35, .5, .75), r); return c; }
             // odbicie tego, co stoi nad wodą: promień idzie po obrazie i zatrzymuje się na drzewie albo skale
             float4 Lustro(float3 ws, float3 r, float szum)
@@ -96,9 +102,13 @@ Shader "Braxhorn/WyspaWoda"
                     a *= smoothstep(0., _Typ < 2.5 ? .45 : .06, gr) * (_Typ < 2.5 ? 1. : .92); float3 c = k * (slo * cien * (.45 + .4 * saturate(L.y)) * .40 + amb * 1.02); c = BlendDistanceFog(c, i.cs); return float4(c * GetPreExposureMultiplier(), a);
                 }
                 if (V.y < 0.) { if (_BraxKamPodWoda < .5) clip(-1.);      // z powietrza nie ma spodu wody: u góry wodospadu wisiała turkusowa płyta
-                    float2 zz = Zm(i.ws.xz * .09 + t * .03) * .02; float3 sc = SampleSceneColor(scr + zz) / max(GetPreExposureMultiplier(), 1e-4); return float4(lerp(sc, _Barwa.rgb * (slo * .25 + amb), .45) * GetPreExposureMultiplier(), 1.); }      // spod wody
+                    float2 zz = Zm(i.ws.xz * .09 + t * .03) * .02; float3 sc = SampleSceneColor(scr + zz) / max(GetPreExposureMultiplier(), 1e-4); return float4(lerp(sc, WBarwa() * (slo * .25 + amb), .45) * GetPreExposureMultiplier(), 1.); }      // spod wody
                 float2 p = i.ws.xz, pl = _Typ > .5 ? normalize(float2(ddy(i.uv.y) * ddx(p.x) - ddx(i.uv.y) * ddy(p.x), 1e-4)) * 0. : 0.; float bl = saturate(1. - odl / 140.);
-                float2 z; if (_Typ > .5) { float2 u = i.uv; z = Zm(u * float2(1., .6) + float2(0, t * _Plyn * .32)) * .6 + Zm(u * float2(2.3, 1.4) + float2(.3, t * _Plyn * .55)) * .45 * bl + Zm(p * .21 + t * .05) * .3; }
+                float2 z; float bi = smoothstep(18., 120., odl) * 2.2; if (_Typ > .5)
+                {
+                    // nurt: fale jadą z prądem i są wzdłuż niego wyciągnięte, środek rzeki płynie szybciej niż brzeg; drobne zmarszczki tylko z bliska
+                    float2 u = i.uv; float v0 = t * _Plyn * lerp(.45, 1., smoothstep(.1, 1.4, gr)); float2 s1 = ZmL(u * float2(1.1, .42) + float2(.0, v0 * .30), bi), s2 = ZmL(u * float2(2.4, .95) + float2(.31, v0 * .52), bi), s3 = ZmL(p * .34 + float2(.7, .4) * t * .06, bi); z = s1 * .75 + s2 * .42 * bl + s3 * .16 * bl * bl;
+                }
                 else z = Zm(p * .055 + t * float2(.012, .009)) * .5 + Zm(p.yx * .13 - t * float2(.016, .021)) * .4 * (.25 + .75 * bl) + Zm(p * .41 + t * float2(.035, -.028)) * .28 * bl;
                 float pre = 0., pdop = 0.; [branch] if (_Prad > .5 && _Typ < .5 && dot(i.uv, i.uv) > 1e-3)      // przed progiem wodospadu jezioro rusza i przyspiesza (prąd w j./s zapisany w siatce: BraxWyspaPrzejscia.Progi)
                 { pre = length(i.uv); float f0 = frac(t * .4), f1 = frac(t * .4 + .5); float2 a0 = p - i.uv * f0 / .4, a1 = p - i.uv * f1 / .4 + 3.7; z = lerp(z, lerp(Zm(a0 * .15) * .7 + Zm(a0 * .43) * .5, Zm(a1 * .15) * .7 + Zm(a1 * .43) * .5, abs(1. - 2. * f0)) * 1.5, saturate(pre * .7));
@@ -108,14 +118,14 @@ Shader "Braxhorn/WyspaWoda"
                 #ifndef BRAX_BEZ_KREGOW
                 if (_BraxPogoda.y > .02 && odl < 26.) z += (BraxKregi(p * 5., t * 2.3) + BraxKregi(p * 9. + 3.7, t * 2.9)) * .8 * saturate(1. - odl / 26.);
                 #endif
-                wi *= lerp(1., .42, smoothstep(30., 180., odl)) * lerp(.55, 1., saturate(abs(V.y) * 6.)); float3 N = normalize(float3(z.x * wi * .22, 1., z.y * wi * .22));
-                float gl = gr * saturate(abs(V.y) * odl / max(i.oko, .1)); float2 q = scr + N.xz * float2(.10, .06) * saturate(gr * .5) * saturate(6. / max(odl, 1.)) * 2.; float zq = LinearEyeDepth(SampleSceneDepth(q), _ZBufferParams); if (zq < i.oko) { q = scr; zq = zd; } float dr = max(zq - i.oko, 0.);
-                float3 T = exp(-_Pochlanianie.rgb * dr), dno = SampleSceneColor(q) / max(GetPreExposureMultiplier(), 1e-4); float mu = 1. - exp(-(_Metnosc + ki.x * 1.1) * dr); float3 roz = _Barwa.rgb * (slo * saturate(L.y) * lerp(.35, 1., cien) * .32 + amb);
+                wi *= lerp(.85, .30, smoothstep(14., 150., odl)) * lerp(.55, 1., saturate(abs(V.y) * 6.)); float3 N = normalize(float3(z.x * wi * .22, 1., z.y * wi * .22));
+                float gl = gr * saturate(abs(V.y) * odl / max(i.oko, .1)); float2 q = scr + N.xz * float2(.055, .035) * saturate(gr * .5) * saturate(6. / max(odl, 1.)) * 2.; float zq = LinearEyeDepth(SampleSceneDepth(q), _ZBufferParams); if (zq < i.oko) { q = scr; zq = zd; } float dr = max(zq - i.oko, 0.);
+                float3 T = exp(-WGasi() * dr), dno = SampleSceneColor(q) / max(GetPreExposureMultiplier(), 1e-4); float mu = 1. - exp(-(WMet() + ki.x * 1.1) * dr); float3 roz = WBarwa() * (slo * saturate(L.y) * lerp(.35, 1., cien) * .32 + amb);
                 roz = lerp(roz, (slo * saturate(L.y) * lerp(.35, 1., cien) * .32 + amb) * float3(.42, .72, .70), ki.x * .75); float3 c = lerp(dno * T, roz, mu); float F = .02 + .98 * pow(1. - saturate(dot(N, V)), 5.); float3 r = reflect(-V, N); r.y = abs(r.y); float3 ni = Niebo(r); float4 lu = Lustro(i.ws, r, InterleavedGradientNoise(i.cs.xy, (int)(frac(_Time.y * .9375) * 64.))); ni = lerp(ni, lu.rgb / max(GetPreExposureMultiplier(), 1e-4), lu.a); c = lerp(c, ni, F * .92);
-                float3 H = normalize(L + V); float bs = pow(saturate(dot(N, H)), 700.) * 7. + pow(saturate(dot(N, H)), 90.) * .10; c += slo * bs * cien * .32;
-                float br = smoothstep(.30, .02, gl), sz = BraxSzum(p * 2.3 + t * .25) * .6 + BraxSzum(p * 6.1 - t * .4) * .4; float pi = br * smoothstep(.42, .68, sz) * .55; if (pre > .8) pi = max(pi, smoothstep(.45, .95, length(z) * .5 + sz * .5) * smoothstep(.9, 2.8, pre) * .6); pi = max(pi, pdop * .9); if (_Typ > .5) pi = max(pi, smoothstep(.62, .85, length(z) * .8 + sz * .35) * .35); c = lerp(c, (slo * .28 * lerp(.4, 1., cien) + amb) * .9, pi);
+                float3 H = normalize(L + V); float ost = lerp(420., 90., smoothstep(10., 90., odl)); float bs = pow(saturate(dot(N, H)), ost) * lerp(3.2, .55, smoothstep(10., 90., odl)) + pow(saturate(dot(N, H)), 40.) * .06; c += slo * bs * cien * .32;
+                float br = smoothstep(.30, .02, gl), sz = BraxSzum(p * 2.3 + t * .25) * .6 + BraxSzum(p * 6.1 - t * .4) * .4; float pi = br * smoothstep(.42, .68, sz) * .55; if (pre > .8) pi = max(pi, smoothstep(.45, .95, length(z) * .5 + sz * .5) * smoothstep(.9, 2.8, pre) * .6); pi = max(pi, pdop * .9); if (_Typ > .5) pi = max(pi, smoothstep(.70, .95, length(z) * .7 + sz * .35) * .30 * smoothstep(.75, .15, gl));      // biała woda tylko na płyciźnie i przy kamieniach, a nie na całej rzece c = lerp(c, (slo * .28 * lerp(.4, 1., cien) + amb) * .9, pi);
                 c = lerp(c, (slo * .32 * lerp(.4, 1., cien) + amb) * lerp(.86, 1.02, BraxSzum(p * 7. + t * .6)), saturate(ki.y * .92));      // piana bijąca od wodospadu
-                wy = float4(BlendDistanceFog(c, i.cs) * GetPreExposureMultiplier(), smoothstep(0., .07, gl)); return wy;
+                wy = float4(BlendDistanceFog(c, i.cs) * GetPreExposureMultiplier(), smoothstep(0., .22, gl)); return wy;
             }
             ENDHLSL
         }

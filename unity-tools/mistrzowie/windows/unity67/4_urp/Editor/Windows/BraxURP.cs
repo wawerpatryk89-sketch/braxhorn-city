@@ -73,7 +73,7 @@ public static class BraxURP
             case "ekspozycja": k.postExposure.Override(v); break; case "kontrast": k.contrast.Override(v); break; case "nasycenie": k.saturation.Override(v); break;
             case "poswiata": b.intensity.Override(v); break; case "prog": b.threshold.Override(v); break; case "limit": b.clamp.Override(v); break; case "ton": t.mode.Override((TonemappingMode)(int)v); break;
             case "ao": a.intensity = v; break; case "aopromien": a.radius = v; break; case "odbite": o.intensity.Override(v); break;
-            case "slonce": BraxSwiatloURP.MocSlonca = v; break; case "niebo": BraxSwiatloURP.MocNieba = v; break; default: return "nie znam " + co;
+            case "slonce": BraxSwiatloURP.MocSlonca = v; break; case "niebo": BraxSwiatloURP.MocNieba = v; break; case "ostrosc": BraxWarstwaWody.Ostrosc = v; break; case "baza": BraxOkoMM.Baza = v; break; case "bazamiasta": BraxOkoMM.BazaMiasta = v; break; case "gora": BraxOkoMM.Gora = v; break; case "jasne": BraxOkoMM.Jasne = v; break; case "oko": return BraxOkoMM.Jest ? "srednia " + BraxOkoMM.Jest.Jasnosc.ToString("F2") + ", jasne miejsca " + BraxOkoMM.Jest.Swiatla.ToString("F2") + ", dodane " + BraxOkoMM.Jest.Ev.ToString("F2") + ", razem " + VolumeManager.instance.stack.GetComponent<ColorAdjustments>().postExposure.value.ToString("F2") : "nie dziala"; default: return "nie znam " + co;
         }
         EditorUtility.SetDirty(p); return co + " " + v;
     }
@@ -128,7 +128,7 @@ public static class BraxURP
         var p = AssetDatabase.LoadAssetAtPath<VolumeProfile>(PlikO); if (!p) { p = ScriptableObject.CreateInstance<VolumeProfile>(); AssetDatabase.CreateAsset(p, PlikO); }
         Skladnik<Tonemapping>(p).mode.Override(TonemappingMode.AgX);
         var b = Skladnik<Bloom>(p); b.threshold.Override(1.1f); b.clamp.Override(5f); b.intensity.Override(.18f); b.scatter.Override(.68f); b.highQualityFiltering.Override(true);
-        var k = Skladnik<ColorAdjustments>(p); k.postExposure.Override(.6f); k.contrast.Override(12f); k.saturation.Override(10f);
+        var k = Skladnik<ColorAdjustments>(p); k.postExposure.Override(.6f); k.contrast.Override(19f); k.saturation.Override(6f);
         var w = Skladnik<Vignette>(p); w.intensity.Override(.16f); w.smoothness.Override(.5f);
         var a = Skladnik<ScreenSpaceAmbientOcclusionVolumeOverride>(p); a.active = true; a.SetAllOverridesTo(true); a.mode = ScreenSpaceAmbientOcclusionMode.GTAO; a.quality = ScreenSpaceAmbientOcclusionQuality.High; a.radius = 1.1f; a.intensity = .8f; a.directLightingStrength = .15f; a.falloffDistance = 160f; a.useComputeShader = true; a.temporalFilter = true;
         var od = Skladnik<SurfaceCacheGIVolumeOverride>(p); od.enabled.Override(true); od.intensity.Override(1f); od.lightTransportRenderingLayerMask.Override(BraxSwiatloURP.GrupaOdbic);

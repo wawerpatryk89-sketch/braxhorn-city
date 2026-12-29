@@ -492,3 +492,13 @@ Dopisane 25.12, 20:41–20:43:
 445. **Małpa chodzi w powietrzu, nie po gałęziach; przez drzewo z bliska widać, co jest po drugiej stronie** (29.12, 00:57, film).
 446. **Tygrysy przenikają przez jeepa: łeb w kole, dwa naraz na masce** (29.12, 00:58–00:59). Stan: auto lite dla zwierząt (`Zwierze.ZAut`), jeden tygrys na auto, poza na masce z pomiaru modelu, wgrane 01:05.
 447. **Tygrysy ryczą na widok kogokolwiek** (29.12, 01:00). Stan: `Charakter.RykNaWidok`, 60 j., co 3–10 s, wgrane 01:05.
+448. **Most: deski kończą się wyżej niż droga** (29.12, 01:03, zdjęcie): próg między drogą a drewnianym mostem.
+449. **ANIMACJE ROBI GPT, Claude ich nie rusza** (29.12, 01:35, 01:36, 01:48). Do przejęcia: atak tygrysa na człowieka (wisi w powietrzu, nie gryzie, pysk zamknięty), nogi tygrysa na masce i przy skradaniu, goryl i jeep (łapa w bok, pięści w maskę, wgniecenie, rzut), boks tygrysów, małpy, wsiadanie do jeepa. **Model tygrysa nie ma paszczy ani zębów**: żuchwa rozciąga samo futro.
+450. **Obraz całej gry** (29.12, 01:31–01:48): „nie za jaskrawo, nie za blado”, ostrość, jakość, nasycenie. Przyczyna: oko dodawało do 2,1 EV, słoneczne miejsca się przepalały. Stan: granica z najjaśniejszych miejsc kadru, miasto bez stałego +0,55 EV, wyostrzanie RCAS. Niesprawdzone w grze.
+451. **Woda na wyspie: turkus jak w basenie, kasza zamiast nurtu, palma w rzece** (29.12, 01:37–01:38, zdjęcia; 01:49 „normalne rzeki”, „nie taki jaskrawy, niebieski”). Stan: nowa barwa i nurt w `WyspaWoda.shader`, niesprawdzone. Lista roślin w wodzie policzona (`wrzece.py`): z lądowych ok. 60 sztuk do usunięcia.
+452. **Nie da się wysiąść z zaklinowanego jeepa** (29.12, 01:39, most). Stan: kwadrat wysadza zawsze, wolne miejsce szukane dookoła auta, jeep sam odsuwa się od poręczy (`Odskocz`), ALT nie zostaje wciśnięty. Niesprawdzone.
+453. **Tygrysy i ryki wszędzie** (29.12, 01:40–01:41). Stan: plaża, przystań i bary bez drapieżników, po ataku 3 minuty spokoju, ryk do 30 j. i co 9–17 s. Niesprawdzone.
+454. **Rynek: czy są drzewa i rośliny** (29.12, 01:45): było 2 w promieniu 60 m. Stan: trzy rzędy drzew w donicach z ławką (`BraxR1Rosliny.Rynek`). Niesprawdzone.
+455. **Deszcz i ulewa na wyspie** (29.12, 01:48): kałuże, krople spływające po liściach, wszystkie detale, kontrast, kolory. Sprawdzić dogłębnie i poprawić.
+456. **Łódki w lagunie mają pływać z graczem** (29.12, 01:49), przystań łodzi ma być łatwa do znalezienia.
+457. **Ryby na wyspie** (29.12, 01:49): takie jak przy rafie w mieście (`BraxChampionsRafa`), także w jeziorach i rzekach.

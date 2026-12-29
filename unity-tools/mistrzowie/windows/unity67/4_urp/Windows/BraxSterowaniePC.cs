@@ -57,7 +57,7 @@ public sealed partial class BraxTouchControls
         Ruch(pasazer, kursor);
         if (pasazer) return;
         // E w helikopterze podnosi maszynę (tak liczy ją jej skrypt), wysiada się F; poza nim obie działają tak samo
-        bool akcja = Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.E) && !Helikopter || !kursor && BraxPad.Wcisnal(BraxPad.P.X);
+        bool akcja = Input.GetKeyDown(KeyCode.F) || Input.GetKeyDown(KeyCode.E) && !Helikopter || (!kursor || player.championsCar) && BraxPad.Wcisnal(BraxPad.P.X);      // z auta wysiada sie zawsze, takze gdy na ekranie jest kursor (wlasciciel 29.12.2026, 01:39)
         if (akcja) { Polecenie("action", PAkcja); return; }
         if (kursor) return;                                   // kursor na ekranie: kliknięcie nie bije
         if (player.championsCar)

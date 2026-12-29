@@ -42,6 +42,15 @@ public sealed partial class BraxChampionsCar
     /// <summary>cios w maskę bez wywrotki: auto siada na resorach i cofa się</summary>
     [System.NonSerialized] public float wstrzasOd = -9f; public void Wstrzasnij(Vector3 skad, float moc) { wstrzasOd = Time.time; var d = transform.InverseTransformDirection(transform.position - skad); vPochX += Mathf.Sign(-d.z) * -95f * moc; vPochZ += Mathf.Sign(d.x) * -40f * moc; speed = -Mathf.Sign(d.z) * -2.2f * moc * worldScale; if (physicsBody) Huk(physicsBody.position, moc); }
 
+    // AUTO WBITE W PORECZ ALBO SKALE (wlasciciel 29.12.2026, 01:39, most): gdy bryla auta zachodzi na przeszkode, kazdy ruch byl zablokowany w kazda strone. Szuka najblizszego wolnego miejsca dookola i samo sie tam odsuwa.
+    readonly Collider[] zach = new Collider[24];
+    bool Odskocz(Quaternion rot, float dt)
+    {
+        var sk = transform.lossyScale; var pol = Vector3.Scale(bodyCollider.size * .5f, new Vector3(Mathf.Abs(sk.x), Mathf.Abs(sk.y), Mathf.Abs(sk.z))); float zap = Mathf.Max(.03f, collisionSkin); pol.x = Mathf.Max(.12f, pol.x - zap); pol.z = Mathf.Max(.2f, pol.z - zap); float dol = -pol.y + Mathf.Max(Prog, zap), gora = pol.y - zap; if (gora - dol < .24f) dol = gora - .24f; pol.y = (gora - dol) * .5f; var sr = rot * Vector3.Scale(bodyCollider.center, sk) + Vector3.up * ((gora + dol) * .5f);
+        bool Wolne(Vector3 p) { int n = Physics.OverlapBoxNonAlloc(p + sr, pol, zach, rot, ~(1 << PlayerLayer), QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) { var c = zach[i]; if (!c || c.transform.IsChildOf(transform) || c is TerrainCollider || c is CharacterController || Niskie(c)) continue; return false; } return true; }
+        var tu = physicsBody.position; if (Wolne(tu)) return false; for (float r = .10f; r < 1.7f; r += .12f) for (int i = 0; i < 16; i++) { float a = i * 22.5f * Mathf.Deg2Rad; var d = rot * new Vector3(Mathf.Sin(a), 0f, Mathf.Cos(a)) * r; if (!Wolne(tu + d)) continue; physicsBody.MovePosition(tu + Vector3.ClampMagnitude(d, 1.8f * dt)); return true; } return false;
+    }
+
     // cztery koła na prawdziwej ziemi; nisko = ile kół wisi nad pustką, wysoko = ile trafia na ścianę
     int Kola(Vector3 next, Quaternion kurs, float podstawa, out float y, out float pit, out float rol, out int nisko, out int wysoko)
     {

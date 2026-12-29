@@ -86,6 +86,31 @@ Shader "Braxhorn/ChampionsMorze"
 
             float4 _BraxFaleRect, _BraxOtoczenie, _BraxMorze, _BraxWiatrT;
 
+            // MORZE DOOKOŁA CAŁEJ WYSPY (właściciel 29.12.2026, 00:31–01:43: z góry wygląda sztucznie, „wszędzie, kurwa”, „real”). Te same policzone fale wiatru co przy pomoście (suma 72 fal w trzech wielkościach, Fale.compute) leżą na całym morzu,
+            // połysk słońca bierze się z ich rozrzutu, barwa z głębokości i dna, a piana z tego samego rysunku co na plaży: gęsta na załamaniu, dalej rozpada się w koronkę.
+            #if defined(SHADER_API_D3D11) || defined(SHADER_API_D3D12) || defined(SHADER_API_VULKAN)
+            #define BRAX_FALE72
+            Texture2DArray<float4> _BraxZm; Texture2D<float> _BraxPianaT; SamplerState sampler_trilinear_repeat;
+            #endif
+            float _BraxZmJest;
+            #ifdef BRAX_FALE72
+            // xy nachylenie, z rozrzut nachyleń (mniejszych od piksela), w wysokość
+            float4 Fale72(float2 w, float sila)
+            {
+                float2 p = w / 1.2944444, q = float2(.81 * p.x - .59 * p.y, .59 * p.x + .81 * p.y); float a = lerp(.55, 2.05, saturate(sila));
+                float4 z0 = _BraxZm.Sample(sampler_trilinear_repeat, float3(q / 118. + .17, 0)), z1 = _BraxZm.Sample(sampler_trilinear_repeat, float3(p / 27., 0)), z2 = _BraxZm.Sample(sampler_trilinear_repeat, float3(p.yx * float2(-1, 1) / 7.3 + .3, 1)), z3 = _BraxZm.Sample(sampler_trilinear_repeat, float3(q / 1.9 + .1, 2));
+                float2 s0 = float2(.81 * z0.y + .59 * z0.z, -.59 * z0.y + .81 * z0.z), s2 = float2(z2.z, -z2.y), s3 = float2(.81 * z3.y + .59 * z3.z, -.59 * z3.y + .81 * z3.z);
+                float a0 = a * .62, a2 = a * .85, a3 = .62 * a; float4 o; o.xy = s0 * a0 + z1.yz * a + s2 * a2 + s3 * a3;
+                o.z = max(z0.w - dot(z0.yz, z0.yz), 0) * a0 * a0 + max(z1.w - dot(z1.yz, z1.yz), 0) * a * a + max(z2.w - dot(z2.yz, z2.yz), 0) * a2 * a2 + max(z3.w - dot(z3.yz, z3.yz), 0) * a3 * a3; o.w = z0.x * a0 * 4.4 + z1.x * a; return o;
+            }
+            // pokrycie pianą F (0..1,2) → rysunek piany: próg z obrazu, dwie wielkości
+            float Koronka(float2 w, float F, float2 pl)
+            {
+                float2 p = w / 1.2944444 + pl; float t1 = _BraxPianaT.Sample(sampler_trilinear_repeat, p / 5.1), t2 = _BraxPianaT.Sample(sampler_trilinear_repeat, p.yx * float2(1, -1) / 2.1 + .37), t3 = _BraxPianaT.Sample(sampler_trilinear_repeat, p / 17. + .61); float sz = .15 + .10 * saturate(fwidth(p.x) * 6.);
+                float c = smoothstep(t1 - sz, t1 + sz, F * 1.02 - .03), d = smoothstep(t2 - sz, t2 + sz, F * 1.05 - .02); return saturate(c * (.35 + .75 * d)) * smoothstep(.02, .16, F) * lerp(.72, 1.1, smoothstep(.25, .7, t3));
+            }
+            #endif
+
             // LAGUNA NA WYSPIE (zdjęcie właściciela 28.12.2026, 17:32): woda osłonięta, stoi jak lustro, bez fal i piany; odbijają się w niej drzewa, łodzie i pomost
             float Laguna(float2 w)
             {
@@ -264,6 +289,14 @@ Shader "Braxhorn/ChampionsMorze"
                 sm *= m1; sm2 *= float3(m2, m1, m2); float wzb = saturate(_BraxMorze.x); sm *= lerp(.6, 2.3, wzb); sm2 *= lerp(.6, 2.9, wzb); sm *= 1 - .55 * lag; sm2 *= 1 - .72 * lag;
                 slope += sm.x * float2(.6, .8) + sm.y * float2(.958, -.287) + sm.z * float2(-.21, .978)
                        + sm2.x * float2(-.83, .557) + sm2.y * float2(.29, .957) + sm2.z * float2(.995, .1);
+                float war = 0; bool nowe = false;
+                #ifdef BRAX_FALE72
+                nowe = _BraxWyspa.x > .5 && _BraxZmJest > .5;
+                {   // próbki poza warunkiem, żeby karta dobrała ostrość z sąsiednich pikseli
+                    float4 f72 = Fale72(w, _BraxMorze.x); float spok = lerp(1, .22, lag) * smoothstep(0, .9, depth) * (.55 + .45 * smoothstep(8, 60, d));
+                    if (nowe) { slope = f72.xy * spok - toSea * (face * surf * .22) * (.7 + .3 * n38.g); war = f72.z * spok * spok; }
+                }
+                #endif
                 float3 N = normalize(float3(-slope.x, 1, -slope.y));
                 // the far sea: the waves too small to see still roughen it - a blurred sky and a broad path of the sun
                 float rough = smoothstep(30, 350, dist);
@@ -280,18 +313,29 @@ Shader "Braxhorn/ChampionsMorze"
                 sc *= lerp(float3(1, 1, 1), float3(.74, .74, .80), lag);
                 float3 T = exp(-depth * _Pochlanianie.rgb);
                 float murk = 1 - exp(-depth * _Metnosc);
+                [branch] if (nowe)
+                {
+                    // barwa z fizyki: czysta tropikalna woda najpierw gubi czerwień, na płyciźnie prześwituje piasek, na głębi zostaje ciemny granat; żadnego świecącego turkusu
+                    float dr = depth * lerp(1.15, 1.9, 1 - saturate(V.y)); T = exp(-dr * float3(.40, .085, .062)); murk = 1 - exp(-dr * lerp(.17, .42, lag)); float3 sw = sun * ndl + amb;
+                    sc = lerp(float3(.030, .118, .108), float3(.0085, .056, .072), smoothstep(1.2, 7, depth)); sc = lerp(sc, float3(.0035, .021, .038), smoothstep(6, 26, depth)); sc *= 1 + .10 * (n38.g - .5); sc = lerp(sc, dot(sc, float3(.3, .5, .2)) * float3(.85, .98, 1.02), _BraxMorze.y * .65); sc = lerp(sc, float3(.020, .050, .034), lag * .75); sc *= sw * .95;
+                }
                 float3 water = lerp(bed * T, sc, murk);
                 water *= 1 - max(face, 0) * surf * .12;
                 float F = .02 + .98 * pow(1 - saturate(dot(N, V)), 5);
                 F *= 1 - .25 * rough;
-                float3 R = reflect(-V, N); float3 odb = min(Niebo(R, lerp(1, 5.5, rough)), 1.3); float moc = F * _Odbicie;
+                if (nowe) { float szor = sqrt(war * 2 + .0009), nv0 = dot(N, V), aa = .05 + szor * .9, nvf = min(.5 * (nv0 + sqrt(nv0 * nv0 + aa * aa)), 1); F = (.02 + .98 * pow(1 - nvf, 5)) * lerp(1, .80, smoothstep(.03, .16, szor)); rough = saturate(szor * 3.2); }
+                float3 R = reflect(-V, N); float3 odb = min(Niebo(R, lerp(1, 5.5, rough)), 1.3); float moc = F * (nowe ? .96 : _Odbicie);
                 [branch] if (lag > .02 && _BraxPoprzJest > .5 && dist < 190)
                 {
                     float3 Nl = normalize(float3(N.x * .55, 1, N.z * .55)), Rl = reflect(-V, Nl); Rl.y = max(Rl.y, .01); float4 lu = Odbij(i.world, normalize(Rl), i.pos.xy); lu.a *= lag * (1 - smoothstep(130, 190, dist));
                     odb = lerp(odb, lu.rgb, lu.a); moc = lerp(moc, saturate(F * 1.25 + .05), lag);
                 }
                 float3 col = lerp(water, odb, moc);
-                col += sun * pow(saturate(dot(normalize(L + V), N)), lerp(260, 38, rough)) * lerp(1.7, .30, rough) * (1 - .6 * lag);
+                [branch] if (nowe)
+                {   // droga słońca: tym szersza i słabsza, im większy rozrzut fal w pikselu
+                    float3 H = normalize(L + V); float nh = max(dot(N, H), 0), al = max(war * 2, .0016), c2 = nh * nh, Dg = exp(-(1 - c2) / max(c2 * al, 1e-5)) / (3.14159 * al * c2 * c2 + 1e-5), Fh = .02 + .98 * pow(1 - max(dot(H, V), 0), 5); col += sun * min(Dg * Fh / (4 * max(dot(N, V), .12)) * max(dot(N, L), 0), 5) * .55 * (1 - .6 * lag);
+                }
+                else col += sun * pow(saturate(dot(normalize(L + V), N)), lerp(260, 38, rough)) * lerp(1.7, .30, rough) * (1 - .6 * lag);
                 // foam: the breaking crests running to the shore, the whitewash behind them, the run-up's sheet and lip
                 float4 n23 = tex2D(_Szum, w / 2.3), n51 = tex2D(_Szum, w / 5.1 + float2(.37, .11)), n11 = tex2D(_Szum, w / 11);
                 float lace = n23.r, lace2 = n51.r, blob = n11.b;
@@ -312,6 +356,15 @@ Shader "Braxhorn/ChampionsMorze"
                 float lipW = .010 + .022 * n51.g;
                 float front = (1 - smoothstep(0, lipW, depth)) * smoothstep(.15, .5, runPx) * smoothstep(.05, .45, lace * .7 + blob * .6);
                 foam = saturate(foam + edgeLace + thin * smoothstep(.15, .6, lace * .8 + blob * .5) * .85 + front * .9) * (1 - smoothstep(120, 260, dist));
+                #ifdef BRAX_FALE72
+                {
+                    // PRZYBÓJ: grzbiety nie są równymi pierścieniami. Każdy łamie się kawałkami, w innym miejscu i z inną siłą, a za nim zostaje rozciągnięta, rozpadająca się piana
+                    float n90 = tex2D(_Szum, w / 90 + .23).g, n27 = tex2D(_Szum, w / 27 + _Time.y * .006).g, ph9 = ph0 + (n90 - .5) * .95 + (n27 - .5) * .22, p9 = frac(ph9), i9 = floor(ph9);
+                    float s9 = tex2Dlod(_Szum, float4(w / 44 + float2(i9 * .37, i9 * .61), 0, 1)).g, s8 = tex2Dlod(_Szum, float4(w / 17 + float2(i9 * .71, -i9 * .29), 0, 1)).g, moc9 = smoothstep(.40, .66, s9 * .72 + s8 * .28 + near * .16);
+                    float st = smoothstep(46, 24, d) * smoothstep(-2, 2.5, d) * boki, F9 = st * moc9 * (exp(-p9 * 15) * 1.15 + exp(-p9 * 3.4) * .62) * smoothstep(0, .035, p9) + near * st * .30 * (.4 + n27) + thin * .62 + front * .9 + edge * .55; F9 = min(F9, 1.15);
+                    float ko = Koronka(w, F9, float2(_Time.y * .05, -_Time.y * .035)); if (nowe) foam = saturate(ko) * lerp(1, .62, smoothstep(180, 900, dist));
+                }
+                #endif
                 foam *= 1 - lag * .94;
                 // białe grzywy na otwartym morzu: rwane, wydłużone w poprzek wiatru, płyną z wiatrem; przy ciszy nie ma żadnej
                 if (_BraxMorze.x > .45 && lag < .5)

@@ -185,7 +185,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         if (Proxy) return helikopter.Wykonaj(position);
         if (driver)
         {
-            if (!transition && !Trzymane && !Spada && (Mathf.Abs(speed) < .25f || Time.time - wstrzasOd < 1.6f && Mathf.Abs(speed) < 4f * worldScale))   /* 29.12, 00:25: "nie moge wyjsc z samochodu" - cios goryla popychal auto, a wysiasc wolno bylo tylko ze stojacego */
+            if (!transition && !Trzymane && !Spada && (Mathf.Abs(speed) < .25f || Time.time - zablOd < .8f && Mathf.Abs(speed) < 4f * worldScale || Time.time - wstrzasOd < 1.6f && Mathf.Abs(speed) < 4f * worldScale))   /* 29.12, 00:25: "nie moge wyjsc z samochodu" - cios goryla popychal auto, a wysiasc wolno bylo tylko ze stojacego */
             {
                 Vector3 exit;
                 if (SafeExit(out exit)) StartCoroutine(Exit(exit));
@@ -630,8 +630,11 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     {
         var d = doorApproach.position; var bok = transform.InverseTransformPoint(d); var od = (transform.right * Mathf.Sign(bok.x)); float w = Mathf.Max(.01f, worldScale);
         foreach (var m in new[] { d, d + od * (.7f * w), d - transform.forward * (1.1f * w), d + od * (.7f * w) - transform.forward * (1.4f * w), d + transform.forward * (1.3f * w) + od * (.4f * w), d - od * (Mathf.Abs(bok.x) * 2f * Mathf.Abs(transform.lossyScale.x)) }) if (WolneMiejsce(m, out feet)) return true;
+        // przy samych drzwiach stoi porecz albo skala: najblizsze wolne miejsce dookola auta (wlasciciel 29.12.2026, 01:39: „zaklinowalem sie, nie moge wyjsc z samochodu”)
+        for (float r = 1.5f; r < 4.6f; r += .5f) for (int i = 0; i < 16; i++) { float a = i * 22.5f * Mathf.Deg2Rad; var m = transform.position + (transform.right * (Mathf.Sign(bok.x) * Mathf.Cos(a)) + transform.forward * Mathf.Sin(a)) * (r * w); m.y = d.y; if (WolneMiejsce(m, out feet) && Mathf.Abs(feet.y - d.y) < 1.6f * w) return true; }
         feet = d; return false;
     }
+    float zablOd = -9f;
     bool WolneMiejsce(Vector3 gdzie, out Vector3 feet)
     {
         feet = gdzie;
@@ -918,7 +921,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         else { hasGround = DriveableGround(next, nextRotation, out grounded); blocked = hasGround && ObstacleOnVisibleCarPath(delta, nextRotation, out blocker); }
         if (!hasGround || blocked)
         {
-            speed = Mathf.MoveTowards(speed, 0f, braking * dt);
+            zablOd = Time.time; if (teren && hasGround) Odskocz(nextRotation, dt); speed = Mathf.MoveTowards(speed, 0f, braking * dt);
             LogDriveBlock(hasGround ? "obstacle" : "ground", next, blocker);
             return;
         }

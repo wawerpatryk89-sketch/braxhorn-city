@@ -64,6 +64,7 @@ public sealed class BraxPC : MonoBehaviour
     [StructLayout(LayoutKind.Sequential)] struct Punkt { public int x, y; }
     [DllImport("user32.dll")] static extern bool GetCursorPos(out Punkt p);
     [DllImport("user32.dll")] static extern bool SetCursorPos(int x, int y);
+    [DllImport("user32.dll")] static extern short GetAsyncKeyState(int klawisz);
     [DllImport("user32.dll")] static extern void mouse_event(uint co, int dx, int dy, uint dane, System.UIntPtr extra);
     [DllImport("user32.dll")] static extern void keybd_event(byte vk, byte skan, uint co, System.UIntPtr extra);
     [DllImport("user32.dll")] static extern uint MapVirtualKey(uint kod, uint typ);
@@ -106,7 +107,7 @@ public sealed class BraxPC : MonoBehaviour
         bool gramy = ster && ster.Gracz && !BraxStart.Pokazuje && !BraxEkranStartowy.Czeka;
         // menu, kupon, winda i okna rejonu (wyłączają chodzenie) = kursor; ALT albo LB na padzie = kursor w dowolnej chwili, TAB przełącza
         bool okienko = BraxPadKreator.Otwarty || gramy && (ster.WPauzie || ster.Gracz.Martwy || stol || BraxWinda.OtwartyPanel || BraxMapaMM.Otwarta || BraxMapaWyspyMM.Otwarta || !quad && !ster.isActiveAndEnabled);
-        bool alt = Input.GetKey(KeyCode.LeftAlt) || BraxPad.Trzyma(BraxPad.P.LB) && !quad;
+        bool alt = Input.GetKey(KeyCode.LeftAlt) && (GetAsyncKeyState(0x12) & 0x8000) != 0 /* ALT zostawal wcisniety po przelaczeniu okna i pad tracil przyciski */ || BraxPad.Trzyma(BraxPad.P.LB) && !quad;
         if (gramy && !okienko && Input.GetKeyDown(KeyCode.Tab)) przelacznik = !przelacznik;
         if (okienko || !gramy) przelacznik = false;
         bool konsola = stol && Konsola;
