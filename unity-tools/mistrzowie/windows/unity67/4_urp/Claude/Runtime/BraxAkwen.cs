@@ -32,6 +32,10 @@ public static class BraxAkwen
     {
         float t = 0f; Rodzaj = 0;
         // Miasto Mistrzów (26.12): otwarte morze na południe, wyspy daleko; bez pętli i bez prądu przy brzegu ze starego miasta, sztorm dopiero kilka kilometrów dalej
+#if BRAX_WINDOWS
+        // wyspa zwierząt: własny akwen dookoła niej, prąd zawraca dopiero ok. 1,3 km od środka (29.12.2026, łódki gracza)
+        if (BraxWyspaGra.NaWyspie) { doSrodka = new Vector3(700f, p.y, -6500f) - p; doSrodka.y = 0f; t = (doSrodka.magnitude - 1700f) / 300f; if (t > 0f) Rodzaj = 1; doSrodka = doSrodka.sqrMagnitude > 1e-4f ? doSrodka.normalized : Vector3.right; return Mathf.Max(0f, t); }
+#endif
         if (BraxChampionsGry.Gracz)
         {
             t = Mathf.Max(Mathf.Max((p.x - 5200f) / 300f, (-3200f - p.x) / 300f), (-4600f - p.z) / 300f); if (t > 0f) Rodzaj = 1; doSrodka = new Vector3(900f, WodaY, -900f) - p; doSrodka.y = 0f; doSrodka = doSrodka.sqrMagnitude > 1e-4f ? doSrodka.normalized : Vector3.right; return Mathf.Max(0f, t);

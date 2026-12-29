@@ -76,17 +76,20 @@ public sealed class BraxLodzMM : MonoBehaviour
     }
 
     // ---------------- piana za rufą i silnik ----------------
-    void Fala()
+    void Fala() { fala = Slad(transform, piana, K); }
+    /// <summary>ślad piany za rufą, wspólny dla łodzi w ruchu i łodzi gracza</summary>
+    public static ParticleSystem Slad(Transform lodz, Material piana, float K)
     {
-        if (!piana) return; var go = new GameObject("fala za rufą"); go.transform.SetParent(transform, false); go.transform.localPosition = new Vector3(0f, .02f, -6.6f) * K; go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); fala = go.AddComponent<ParticleSystem>(); fala.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
+        if (!piana) return null; ParticleSystem fala; var go = new GameObject("fala za rufą"); go.transform.SetParent(lodz, false); go.transform.localPosition = new Vector3(0f, .02f, -6.6f) * K; go.transform.localRotation = Quaternion.Euler(0f, 180f, 0f); fala = go.AddComponent<ParticleSystem>(); fala.Stop(true, ParticleSystemStopBehavior.StopEmittingAndClear);
         var a = fala.main; a.loop = true; a.simulationSpace = ParticleSystemSimulationSpace.World; a.startLifetime = new ParticleSystem.MinMaxCurve(2.4f, 4.2f); a.startSize = new ParticleSystem.MinMaxCurve(.7f * K, 1.3f * K); a.startSpeed = new ParticleSystem.MinMaxCurve(.15f * K, .5f * K); a.startRotation = new ParticleSystem.MinMaxCurve(0f, 6.28f); a.maxParticles = 160; a.startColor = new Color(1f, 1f, 1f, .5f);
         var e = fala.emission; e.rateOverTime = 26f; var sh = fala.shape; sh.shapeType = ParticleSystemShapeType.Box; sh.scale = new Vector3(.9f, .02f, .5f) * K; sh.randomDirectionAmount = .25f; var tx = fala.textureSheetAnimation; tx.enabled = true; tx.numTilesX = 4; tx.numTilesY = 4; tx.startFrame = new ParticleSystem.MinMaxCurve(0f, .999f); tx.frameOverTime = new ParticleSystem.MinMaxCurve(0f);
         var kl = fala.colorOverLifetime; kl.enabled = true; var g = new Gradient(); g.SetKeys(new[] { new GradientColorKey(Color.white, 0f), new GradientColorKey(Color.white, 1f) }, new[] { new GradientAlphaKey(.0f, 0f), new GradientAlphaKey(.85f, .08f), new GradientAlphaKey(.35f, .5f), new GradientAlphaKey(0f, 1f) }); kl.color = g; var ro = fala.sizeOverLifetime; ro.enabled = true; ro.size = new ParticleSystem.MinMaxCurve(1f, AnimationCurve.Linear(0f, .6f, 1f, 2.1f));
-        var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = piana; r.renderMode = ParticleSystemRenderMode.HorizontalBillboard; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.maxParticleSize = 3f; fala.Play();
+        var r = go.GetComponent<ParticleSystemRenderer>(); r.sharedMaterial = piana; r.renderMode = ParticleSystemRenderMode.HorizontalBillboard; r.shadowCastingMode = ShadowCastingMode.Off; r.receiveShadows = false; r.maxParticleSize = 3f; fala.Play(); return fala;
     }
-    void Glos()
+    void Glos() { silnik = Silnik(transform, K, ziarno); }
+    public static AudioSource Silnik(Transform lodz, float K, int ziarno)
     {
-        var c = Resources.Load<AudioClip>("DzwiekMM/lodz_silnik"); if (!c) return; var go = new GameObject("silnik"); go.transform.SetParent(transform, false); go.transform.localPosition = new Vector3(0f, .8f, -4.2f) * K; silnik = go.AddComponent<AudioSource>(); silnik.clip = c; silnik.loop = true; silnik.playOnAwake = false; silnik.spatialBlend = 1f; silnik.dopplerLevel = .4f; silnik.rolloffMode = AudioRolloffMode.Logarithmic; silnik.minDistance = 5f * K; silnik.maxDistance = 190f * K; silnik.priority = 110; silnik.time = (ziarno * 3.1f) % Mathf.Max(1f, c.length);
+        var c = Resources.Load<AudioClip>("DzwiekMM/lodz_silnik"); if (!c) return null; AudioSource silnik; var go = new GameObject("silnik"); go.transform.SetParent(lodz, false); go.transform.localPosition = new Vector3(0f, .8f, -4.2f) * K; silnik = go.AddComponent<AudioSource>(); silnik.clip = c; silnik.loop = true; silnik.playOnAwake = false; silnik.spatialBlend = 1f; silnik.dopplerLevel = .4f; silnik.rolloffMode = AudioRolloffMode.Logarithmic; silnik.minDistance = 5f * K; silnik.maxDistance = 190f * K; silnik.priority = 110; silnik.time = (ziarno * 3.1f) % Mathf.Max(1f, c.length); return silnik;
     }
 }
 #endif

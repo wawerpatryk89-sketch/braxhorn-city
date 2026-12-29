@@ -238,7 +238,7 @@ public static class BraxWyspaWyglad
     public static string Pojazdy(Scene s)
     {
         foreach (var x in s.GetRootGameObjects().Where(x => x.name == "Wyspa | pojazdy").ToList()) Object.DestroyImmediate(x); var kor = new GameObject("Wyspa | pojazdy").transform; SceneManager.MoveGameObjectToScene(kor.gameObject, s); var d = JsonUtility.FromJson<PPlik>(File.ReadAllText(R + "Dane/punkty_startowe.json")); Physics.SyncTransforms(); int j = 0, sk = 0, lo = 0; var brak = new List<string>();
-        foreach (var m in d.jeepy) if (Jeep(kor, m)) j++; else brak.Add(m.model); foreach (var m in d.skutery) if (Stojacy(kor, m, "Modele/pojazdy/skuter_braxhorn_island_8_kolorow.glb", "SKUTER ", true)) sk++; else brak.Add(m.model); foreach (var m in d.lodzie.Where(q => q.z > 0f)) /* przy pomoście głównym łodzi nie ma; stoją przy swojej przystani w lagunie, jak na jego zdjęciu (28.12, 17:49) */ if (Stojacy(kor, m, "Modele/pojazdy/lodz_braxhorn_laguna_4_kolory.glb", "ŁÓDŹ ", false)) lo++; else brak.Add(m.model);
+        foreach (var m in d.jeepy) if (Jeep(kor, m)) j++; else brak.Add(m.model); foreach (var m in d.skutery) if (Stojacy(kor, m, "Modele/pojazdy/skuter_braxhorn_island_8_kolorow.glb", "SKUTER ", true)) sk++; else brak.Add(m.model); foreach (var m in d.lodzie.Where(q => q.z > 0f)) /* przy pomoście głównym łodzi nie ma; stoją przy swojej przystani w lagunie, jak na jego zdjęciu (28.12, 17:49) */ if (Stojacy(kor, m, "Modele/pojazdy/lodz_braxhorn_laguna_4_kolory.glb", "ŁÓDŹ ", false)) { lo++; Plywajaca(kor.GetChild(kor.childCount - 1).gameObject, m); } else brak.Add(m.model);
         /* łodzie w ruchu wracają dopiero z porządnym sternikiem: figurki z trybun są tylko na trybuny (właściciel 28.12, 18:23) */ foreach (var x in s.GetRootGameObjects().Where(x => x.name == "Wyspa | łodzie w ruchu").ToList()) Object.DestroyImmediate(x); return "jeepów do jazdy " + j + ", skuterów " + sk + ", łodzi " + lo + (brak.Count > 0 ? ", brak " + string.Join(", ", brak) : "");
     }
     /// <summary>łodzie na wodzie: dwie na dużej pętli przez morze i dwie na małej, po lagunie i kanałach</summary>
@@ -250,6 +250,14 @@ public static class BraxWyspaWyglad
             if (!Stojacy(kor, new PMiejsce { model = mo, x = 0f, y = 0f, z = 0f }, "Modele/pojazdy/lodz_braxhorn_laguna_4_kolory.glb", "ŁÓDŹ W RUCHU ", false)) continue; var g = kor.GetChild(kor.childCount - 1).gameObject; g.name += " " + (++n); var rb = g.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; var c = g.AddComponent<BraxLodzMM>(); c.trasa = tr; c.start = st; c.predkosc = v; c.ziarno = n; c.K = K; c.poczatek = Poz; c.piana = pi; c.sruba = Znajdz(g.transform, "sruba"); EditorUtility.SetDirty(c);
         }
         return "łodzi w ruchu " + n + ", piana " + (pi ? pi.name : "brak");
+    }
+    // łódź z przystani w lagunie jako pojazd gracza: wsiada się z desek przy rufie, sternik stoi przy silniku (właściciel 29.12, 01:49)
+    static void Plywajaca(GameObject g, PMiejsce m)
+    {
+        var v = g.AddComponent<BraxVessel>(); v.label = "ŁÓDŹ"; v.waterY = Poz.y; v.draft = 0f; v.maxSpeed = 6.2f * K; v.accel = 1.7f * K; v.turnRate = 36f; v.length = 13.17f * K; v.width = 2.07f * K; v.sit = false; v.seat = new Vector3(-.34f, -.08f, -3.05f) * K; v.moor = g.transform.position; v.moorYaw = m.obrot_y; v.kolysanie = .35f;
+        // deski pomostu za rufą: oś pomostu leży 6,6 m od środka łodzi, wejście po stronie tej łodzi
+        var rufa = Quaternion.Euler(0f, m.obrot_y, 0f) * Vector3.back; var na = g.transform.position + rufa * (5.9f * K); if (Physics.Raycast(new Vector3(na.x, Poz.y + 4f * K, na.z), Vector3.down, out var h, 6f * K, ~0, QueryTriggerInteraction.Ignore) && h.point.y > Poz.y + .4f * K) v.wejscieZKei = h.point; else v.wejscieZKei = new Vector3(na.x, Poz.y + 1.62f * K, na.z);
+        var rb = g.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.interpolation = RigidbodyInterpolation.None; var s = g.AddComponent<BraxLodzGracza>(); s.K = K; s.sruba = Znajdz(g.transform, "sruba"); s.piana = Czastka("babelki_4x4.png", .75f, false); EditorUtility.SetDirty(g);
     }
     static string Barwa(string m) { string b = m.Substring(m.LastIndexOf('_') + 1); return Barwy.TryGetValue(b, out var n) ? n : b.ToUpperInvariant(); }
     static Transform Znajdz(Transform t, string n) => t.GetComponentsInChildren<Transform>(true).FirstOrDefault(x => x.name == n);
