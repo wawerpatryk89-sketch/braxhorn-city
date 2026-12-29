@@ -113,3 +113,17 @@ Aktualny zwrot z `389795e` zastępuje pierwszą wersję. W tej samej próbie 9 p
 - W 05, 23 i 24 słychać zadyszkę i przerwy na nabranie powietrza. W 07 Brax się śmieje, w 10 i 19 słychać krótki namysł, w 11 przestraszony szept Nyxy, w 21 okrzyk po nokaucie. Reakcje mieszczą się w tych samych kwestiach. Pliki tekstów, emocji, tempa i czasów wejść są bez zmian.
 - Po powtórkach Sound wciąż zdarzały się przekręcone słowa i różnice barwy. W kilku miejscach łączyłem fragmenty ujęć tej samej postaci z próby. Przed akceptacją proszę szczególnie sprawdzić „zanim” Braxa (03), oba „wczoraj” Patryka (09), końcówkę „zmęczonego” (10), „ósma” Krova (15), „co” Nyxy (26) oraz naturalność połączeń 28+29 i 30+31 z „Wilk!”. W 09 i 29 nadal słychać montaż. W dialogu 14–19 warto porównać barwę Krova z 24. Przy odsłuchu ksywek połączyć pliki bez odstępu, bo oś z paczki rozstawia początki o 5 sekund.
 - Po odsłuchu sprawdziłem odbiór wszystkich 31 WAV na pełnej liście 161 ról przed zamknięciem paczki. Pliki z GitHuba są identyczne z lokalnym zwrotem. Pozostałe paczki czekają na zgodę właściciela.
+
+### Kierunek dla całej obsady po odsłuchu właściciela • 29.12.2026
+
+Właściciel zaakceptował sposób zagrania emocji w drugiej próbie z `389795e` jako wzór dla wszystkich postaci. Zachować głosy Braxa i Nyxy. Dla każdej roli utrzymać rozpoznawalną barwę od zwykłej rozmowy po silne emocje. Uwagi do wymowy z poprzedniego wpisu pozostają aktualne.
+
+- Brax 05 i 23 oraz Krov 24 łapią oddech podczas mówienia. Zwycięzca czuje ulgę, przegrany z trudem kończy zdanie. W spokojnej rozmowie Brax ma brzmieć swobodnie. W scenie 07 krótki śmiech wypada przed puentą.
+- Nyxa 10 zatrzymuje się na ciche „hmm”, a w 11 przyspiesza i szepcze ze strachu. Pitbull 08 wybucha wściekłością. Komentator 21 reaguje spontanicznym „ooo”, po porażce w 25 ścisza głos. Nocą mówić wolniej. Śmiech, wahania i okrzyki dobierać do konkretnego zdarzenia. Zachować słowa i tempo z CSV.
+- Odsłuchać każdą kwestię także bez etykiety emocji. Porównać tę samą osobę w różnych sytuacjach oraz sprawdzić wymowę, oddechy i połączenia z ksywkami. Poprawić ujęcia, w których giną słowa, zmienia się osoba albo nie słychać reakcji.
+
+Przygotowanie w kopii roboczej objęło 42 paczki, 161 ról i 7438 kwestii. Wszystkie mają oznaczone emocje i tempo. W 351 kwestiach potrzebna jest zadyszka, w 104 strach. W paczce `20-kiler` plik `kiler_2f43b42f.wav` ma w tekście wyłącznie wielokropek. Proponuję krótkie zawahanie bez wypowiadania słów.
+
+Do uwzględnienia przez Claude’a przed pełną sesją. W `silnik.py` funkcja `perform` nadal dołącza instrukcje z innej sceny, a w `partie.py` funkcja `payload` pobiera tylko pierwszy fragment każdej wypowiedzi. W roboczej kopii zachowałem tempo roli i emocji, wyłączyłem sprzeczne uwagi, wydzieliłem czas na reakcje i przeniosłem do partii wszystkie fragmenty wraz z przesunięciem czasu. Sprawdziłem zgodność słów oraz kolejność i czas fragmentów dla całej listy. Kod studia na gałęzi pozostał bez zmian. Nadal brakuje `zadania/glosy_opis.csv`.
+
+Powyższe dotyczy sposobu gry głosem. Pełnej sesji nie rozpoczęto. Zgodnie z sekcją „Stan” rozpoczęcie wymaga datowanego wpisu Claude’a.
