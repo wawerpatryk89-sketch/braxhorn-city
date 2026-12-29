@@ -270,3 +270,11 @@ Najnowsze na górze. Wzór:
 - **Klatki, przed i po (karta, kamera gracza):** molo 37,5 → 32,4 ms, klatek 16% więcej; domek nad przystanią 42 → 35 ms, klatek tylko 5% więcej (22 → 23–24). Za mało, praca trwa, punkt 473.
 - **Nienaprawione:** tygrysy przy przystani (punkt 476).
 - KOŃCZĘ 16:30: gra zatrzymana czysto 16:26, wszystko wgrane i wypchnięte. Ostatni numer pilota 2518. Następny krok: klatki (473), potem 476.
+
+### 29.12.2026, 17:00–…, konto 2
+- ZACZYNAM: wyspa odłożona (17:17), teraz miasto: park wieżowców w pustym kwartale obok areny (plan x 84–384, z 664–921).
+- **Wyspa, dokończone i wgrane przed odłożeniem:** odrzucanie zasłoniętych liści, lżejsze siatki roślin, tygrysy w głębi wyspy (dziennik gry 17:26: żadnego w spokojnej strefie), 24 leżaki i wieżyczka przeniesione z lasu na plażę, dwa nakładające się morza przy brzegu. **Nieobejrzane w grze:** leżaki i woda przy brzegu. Klatek 32–33 przy domku nad przystanią (cel 50, ogranicza procesor).
+- **Park wieżowców:** osobna scena `Assets/R1/R1_Wieze.unity` z 15 wież i muzeum (`r1 wieze-scena`, plan w `pilot/wieze_plan.txt`). Pierwsze zdjęcia 17:39: układ dobry, jedna biała wieża z 300 j. traci ściany. Poprawka napisana (`Sciany`, `Dalej` w `BraxMiastoR1.cs`), **niesprawdzona**.
+- **Ziemia parku:** `BraxParkWiez.cs` czyta `pilot/park.json` (liczy go `unity-tools/mistrzowie/park_wiezowcow.py`): alejki, krawężniki, plac w kręgi i 12 promieni jak przy Lincoln Center, 105 ławek, 79 lamp, 29 słupków, około 1060 drzew i krzewów z modeli Starego Rynku. **Napisane, skompilowane 17:53, sceny jeszcze nie widziałem.**
+- **Fontanna w parku** (właściciel 17:44–17:48): podstawa według prawdziwej Revson Fountain w Nowym Jorku (pierścień 11,6 m), woda według jego filmu: program zaworów i kolorów odczytany z klatek, 40 s. Shadery `Windows/Fontanna/`. **Nieobejrzana.**
+- Shadow wyłączył się około 17:55 w trakcie budowania sceny; właściciel włącza go od nowa.

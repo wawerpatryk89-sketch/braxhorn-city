@@ -11,7 +11,7 @@ Spis z 29.12.2026, 17:35 (Claude, konto 2), na prośbę właściciela (17:31). P
 | Cztery auta do komisu, siedem motocykli | gałęzie aut i `codex/motocykle-windows-20261227` | nie, niepobrane | miasto |
 | Stadion żużlowy, Golden Dragon | `paczki/miasto-r1/Assets/R1` | nie | osiedle |
 | Światła osiedla i Rynku, las wokół, 42 miejsca na misje | `swiatla.json`, `Teren_i_las`, `miejsca_na_misje.json` | nie | osiedle i Rynek |
-| Statek DIVINA, wersja 3 | `paczki/divina` | tylko scena próbna | morze |
-| Statek SERAFINA, nowa wersja | czeka na oddanie; na gałęzi jest wersja 3 z 27.12 | nie | morze |
+| Statek DIVINA, wersja 3 | `paczki/divina` | tylko scena próbna | **na razie nie wstawiać**, jeszcze do poprawy (właściciel, 29.12, 17:35) |
+| Statek SERAFINA, nowa wersja | czeka na oddanie; na gałęzi jest wersja 3 z 27.12 | nie | morze; **z wycieczkowców wchodzi tylko ona** |
 
 **Zasada przy każdej z tych rzeczy (właściciel, 17:33):** nikomu nie ufać. Przed pokazaniem sprawdzić samemu kolizje, schody, drzwi i wszystkie przejścia, na każdym piętrze i pokładzie.

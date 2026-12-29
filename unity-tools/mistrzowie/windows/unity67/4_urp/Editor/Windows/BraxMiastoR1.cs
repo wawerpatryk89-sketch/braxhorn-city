@@ -40,13 +40,21 @@ public static class BraxMiastoR1
     {
         wieze = true; try { if (co == "wieze-tekstury") return Tekstury(); if (co == "wieze-modele") return Modele(); if (co != "wieze-scena") return "nie znam " + co; } finally { wieze = false; }
         string pl = Path.GetFullPath(Path.Combine(Application.dataPath, "..", "..", "pilot", "wieze_plan.txt")); if (!File.Exists(pl)) return "nie ma pilot/wieze_plan.txt"; var li = File.ReadAllLines(pl).Select(x => x.Trim()).Where(x => x.Length > 0 && x[0] != '#').Select(x => x.Split(' ')).ToList(); float F(string x) => float.Parse(x, CultureInfo.InvariantCulture); wzory.Clear(); wspolne.Clear(); var s = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-        var kor = new GameObject("Dzielnica wieżowców").transform; kor.position = new Vector3(F(li[0][0]), F(li[0][1]), F(li[0][2])); kor.rotation = Quaternion.Euler(0f, F(li[0][3]), 0f); kor.localScale = Vector3.one * K; kor.gameObject.AddComponent<BraxR1Podpis>(); var op = new List<string>(); int kol = 0;
+        var kor = new GameObject("Dzielnica wieżowców").transform; kor.position = new Vector3(F(li[0][0]), F(li[0][1]), F(li[0][2])); kor.rotation = Quaternion.Euler(0f, F(li[0][3]), 0f); kor.localScale = Vector3.one * K; var op = new List<string>(); int kol = 0, lz = 0;
         foreach (var c in li.Skip(1))
         {
             var z = AssetDatabase.LoadAssetAtPath<GameObject>(R + c[0] + "/" + c[0] + ".glb"); if (!z) { op.Add("BRAK " + c[0]); continue; } var g = Object.Instantiate(z, kor); g.name = c[0]; g.transform.localPosition = new Vector3(F(c[1]), 0f, F(c[2])); g.transform.localRotation = Quaternion.Euler(0f, F(c[3]), 0f); kol += Kolizje(g.transform); long razem = Tr(g.transform), wn = 0; Lody(g.transform, 9f, 22f, 60f); string cz = "";
-            foreach (var q in g.transform.Cast<Transform>().ToList()) { cz += q.name + " "; if (Skorupa(q.name) || q.GetComponentInChildren<LODGroup>(true) || Poz_LOD.IsMatch(q.name)) continue; long n = Tr(q); if (n < 300) continue; Zasieg(q, q.name.StartsWith("postac") ? 60f : 70f); wn += n; } op.Add(c[0] + " " + razem / 1000 + "k, w środku " + wn / 1000 + "k, części: " + (cz.Length > 160 ? cz.Substring(0, 160) : cz));
+            foreach (var q in g.transform.Cast<Transform>().ToList()) { cz += q.name + " "; if (Sciany(q.name)) { lz += Dalej(q, c[0]); continue; } if (q.GetComponentInChildren<LODGroup>(true) || Poz_LOD.IsMatch(q.name)) continue; long n = Tr(q); if (n < 300) continue; Zasieg(q, q.name.StartsWith("postac") ? 60f : 70f); wn += n; } op.Add(c[0] + " " + razem / 1000 + "k, w środku " + wn / 1000 + "k, części: " + (cz.Length > 160 ? cz.Substring(0, 160) : cz));
         }
-        foreach (var r in kor.GetComponentsInChildren<Renderer>(true)) { var m = r.sharedMaterials; for (int i = 0; i < m.Length; i++) m[i] = Wspolny(m[i]); r.sharedMaterials = m; } EditorSceneManager.SaveScene(s, SW); AssetDatabase.SaveAssets(); return "wieżowców " + (li.Count - 1) + ", kolizji " + kol + ", materiałów " + wspolne.Count + " → " + wzory.Count + " | " + string.Join(" | ", op);
+        foreach (var r in kor.GetComponentsInChildren<Renderer>(true)) { var m = r.sharedMaterials; for (int i = 0; i < m.Length; i++) m[i] = Wspolny(m[i]); r.sharedMaterials = m; } string park = BraxParkWiez.Zrob(kor, K); EditorSceneManager.SaveScene(s, SW); AssetDatabase.SaveAssets(); return park + " | siatek z dalszą dokładnością " + lz + " | wieżowców " + (li.Count - 1) + ", kolizji " + kol + ", materiałów " + wspolne.Count + " → " + wzory.Count + " | " + string.Join(" | ", op);
+    }
+
+    // Ściany wież muszą być widać z każdej odległości (29.12, 17:39: biała wieża z 300 j. świeciła środkiem). Wykonawca trzyma je w częściach „Wieza_…”, „W10_C5U12”, „MUZEUM”, a nie tylko w „bryla”.
+    static bool Sciany(string n) => Skorupa(n) || n.StartsWith("Wieza_") || n.StartsWith("SZKLO") || n.StartsWith("RING") || n == "MUZEUM" || System.Text.RegularExpressions.Regex.IsMatch(n, "^W[0-9]+_C5U");
+    // duże ściany dostają z daleka lżejszą siatkę (Unity Mesh LOD: wybiera ją karta według wielkości na ekranie, kształt zostaje)
+    static int Dalej(Transform t, string w)
+    {
+        int n = 0; const string kat = R + "_wieze_siatki/"; Directory.CreateDirectory(kat); foreach (var f in t.GetComponentsInChildren<MeshFilter>(true)) { var m = f.sharedMesh; if (!m || Tr(m) < 8000) continue; string p = kat + w + "_" + f.name.Replace('/', '_') + "_" + n + ".asset"; var k = Object.Instantiate(m); k.name = m.name; MeshLodUtility.GenerateMeshLods(k, -1); AssetDatabase.DeleteAsset(p); AssetDatabase.CreateAsset(k, p); f.sharedMesh = k; n++; } return n;
     }
 
     // ---------------- pliki ----------------
@@ -129,7 +137,7 @@ public static class BraxMiastoR1
     static long Tr(Transform t) => t.GetComponentsInChildren<MeshFilter>(true).Sum(x => Tr(x.sharedMesh));
     static Bounds Obrys(Transform t) { var rs = t.GetComponentsInChildren<Renderer>(true); if (rs.Length == 0) return new Bounds(t.position, Vector3.zero); var b = rs[0].bounds; foreach (var r in rs) b.Encapsulate(r.bounds); return b; }
     // obiekt widać z „metry” od jego brzegu, dalej karta go nie liczy
-    static void Zasieg(Transform t, float metry)
+    public static void Zasieg(Transform t, float metry)
     {
         var rs = t.GetComponentsInChildren<Renderer>(true); if (rs.Length == 0 || t.GetComponent<LODGroup>()) return; var g = t.gameObject.AddComponent<LODGroup>(); g.SetLODs(new[] { new LOD(.5f, rs) }); g.RecalculateBounds(); g.SetLODs(new[] { new LOD(Wys(g, metry), rs) });
     }

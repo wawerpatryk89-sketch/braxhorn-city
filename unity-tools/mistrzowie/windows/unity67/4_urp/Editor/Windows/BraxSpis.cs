@@ -15,6 +15,14 @@ public static class BraxSpis
         var b = new StringBuilder(); int n = 0; foreach (var q in Object.FindObjectsByType<Renderer>(FindObjectsInactive.Include)) { var o = q.bounds; float dx = Mathf.Max(0f, Mathf.Abs(o.center.x - x) - o.extents.x), dz = Mathf.Max(0f, Mathf.Abs(o.center.z - z) - o.extents.z); if (dx * dx + dz * dz > r * r || o.size.x > 700f) continue; var f = q.GetComponent<MeshFilter>(); n++; b.AppendLine(BraxWyspy.Sciezka(q.transform) + " | środek " + V(o.center) + " | rozmiar " + V(o.size) + " | siatka " + (f && f.sharedMesh ? f.sharedMesh.name + " " + f.sharedMesh.vertexCount : q.GetType().Name) + " | " + string.Join(", ", q.sharedMaterials.Select(m => m ? m.name + " (" + m.shader.name + ")" : "BRAK")) + (q.enabled && q.gameObject.activeInHierarchy ? "" : " | UKRYTE")); }
         File.WriteAllText(Path.Combine(BraxWindowsPraca.Katalog, plik + ".txt"), b.ToString()); return "rzeczy " + n;
     }
+    // widok <nazwa> <x y z oka> <x y z celu> [kąt] albo widok <nazwa> gora <x z> <bok>: zdjęcie sceny bez włączania gry, tą samą kamerą i tym samym światłem co w grze
+    public static string Widok(string[] c)
+    {
+        bool gora = c.Length > 2 && c[2] == "gora"; if (c.Length < (gora ? 6 : 8)) return "widok nazwa x y z cx cy cz [kąt] albo widok nazwa gora x z bok"; float L(int i) => float.Parse(c[i], CultureInfo.InvariantCulture); var g = new GameObject("widok") { hideFlags = HideFlags.HideAndDontSave }; var k = g.AddComponent<Camera>(); int w = 1920, h = 1080;
+        if (gora) { k.orthographic = true; k.orthographicSize = L(5) * .5f; w = h = 1600; g.transform.position = new Vector3(L(3), 600f, L(4)); g.transform.rotation = Quaternion.Euler(90f, 0f, 0f); k.nearClipPlane = 1f; k.farClipPlane = 1200f; } else { var o = new Vector3(L(2), L(3), L(4)); g.transform.position = o; g.transform.rotation = Quaternion.LookRotation(new Vector3(L(5), L(6), L(7)) - o); k.fieldOfView = c.Length > 8 ? L(8) : 60f; k.nearClipPlane = .1f; k.farClipPlane = 6000f; }
+        var r = new RenderTexture(w, h, 24, RenderTextureFormat.ARGB32, RenderTextureReadWrite.sRGB); k.targetTexture = r; bool mgla = RenderSettings.fog; if (gora) RenderSettings.fog = false; float bias = QualitySettings.lodBias; if (gora) QualitySettings.lodBias = 40f; for (int i = 0; i < 3; i++) k.Render(); RenderSettings.fog = mgla; QualitySettings.lodBias = bias; var st = RenderTexture.active; RenderTexture.active = r; var t = new Texture2D(w, h, TextureFormat.RGB24, false); t.ReadPixels(new Rect(0, 0, w, h), 0, 0); t.Apply(); RenderTexture.active = st;
+        File.WriteAllBytes(Path.Combine(BraxWindowsPraca.Katalog, c[1] + ".png"), t.EncodeToPNG()); Object.DestroyImmediate(t); k.targetTexture = null; Object.DestroyImmediate(r); Object.DestroyImmediate(g); return "zdjęcie " + c[1] + ".png";
+    }
     // eksport <plik> <fragment ścieżki>: siatki w OBJ, w metrach świata, z nazwami materiałów i ich obrazami
     public static string Eksport(string a)
     {
