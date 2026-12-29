@@ -69,16 +69,49 @@ def emotions(root):
         table[k]=(emo.strip(),speed,legend[emo.strip()]["gra"])
     return table
 def perform(role, emotion):
-    """Łączy stały charakter głosu z emocją jednej kwestii. Emocja idzie pierwsza, bo ma być słyszalna."""
+    """Profil ustala tempo. W scenie z emocją obowiązuje wyłącznie jej reżyseria."""
     if not emotion:
         return role
-    _,speed,cue=emotion
+    kind,speed,cue=emotion
     base=role["tempo"] if role else 1
-    text=cue+" Same speaker identity in every emotion. Keep the final syllable clear."
-    for sentence in re.split(r"(?<=[.!?])\s+",role["gra"] if role else ""):
-        if sentence and len(text)+1+len(sentence)<=460:
-            text+=" "+sentence
-    return dict(tempo=round(min(1.35,max(.7,base*speed)),3),gra=text)
+    text=cue+" Stay in your usual speaking register throughout. Keep the final syllable clear."
+    if kind.startswith("zdyszany_"):
+        text+=" Let the effort interrupt speech. Take short audible breaths without changing pitch or speaker."
+    return dict(tempo=round(min(1.35,max(.7,base*speed)),3),gra=text,emocja=kind)
+
+def segments(line, length, kind):
+    """Zachowaj słowa z CSV. Zaplanuj oddech w obrębie kwestii, przed pauzą na cięcie."""
+    if kind=="wahanie" and line.strip() in ("...", "…"):
+        return [dict(start=.26,end=1.26,text="[brief hesitant breath, no words]")]
+    breath=kind.startswith("zdyszany_")
+    pause=0
+    parts=[line]
+    if breath or kind=="zart":
+        # Rozdziel tylko przy naturalnej granicy. Nie rozcinaj imion ani słów.
+        parts=re.split(r"(?<=[.!?…])\s+",line,maxsplit=1)
+        if len(parts)==2 and all(s.strip() for s in parts):
+            pause=.72 if breath else .28
+        else:
+            parts=[line]
+    lead=.65 if breath else .38 if kind=="wahanie" else 0
+    tags={ "wahanie":"[hesitates] ", "strach":"[quick hushed breath] ",
+           "walka":"[short strained exhale] " }
+    rows=[]
+    start=.26
+    for i,part in enumerate(parts):
+        duration=length*len(part)/sum(map(len,parts))
+        tag=tags.get(kind,"")
+        if breath:
+            tag="[out of breath] " if not i else "[catches breath] "
+        if kind=="zart" and i:
+            tag="[dryly] "
+        extra=(lead if not i else pause) + (.32 if kind in ("walka","strach") else 0)
+        if kind=="krzyk_imie":
+            duration=max(duration,3.)
+        end=round(start+max(.45,duration)+extra,2)
+        rows.append(dict(start=start,end=end,text=tag+part))
+        start=end
+    return rows
 def filename(value, tag):
     f = unicodedata.normalize("NFC",value)
     check(f==f.strip() and f not in ("",".",".."),tag+" — nazwa pliku")
@@ -107,10 +140,11 @@ def prompt(voice, line, reference=None, variant=0, direction=None):
     delivery="Native Polish dramatic dialogue, one performer. Clean dry isolated studio speech in Polish, natural breaths and consistent close microphone perspective. "+cue
     if variant:
         delivery+=" Keep the same identity, articulate every Polish consonant accurately in one flowing thought and let the final word finish."
-    window=round(math.ceil((length+.95)*10)/10,1)
+    kind=direction.get("emocja","") if direction and not reference else ""
+    rows=segments(line,length,kind)
+    window=math.ceil((round(rows[-1]["end"]*100)+69)/10)/10
     check(window<=30, "Kwestia przekracza 30 s z pauzą. Podziel ją na krótsze wypowiedzi.")
     seconds=window
-    rows=[dict(start=.26,end=round(.26+length,2),text=line)]
     identity=sha(json.dumps([ENGINE,voice,line,reference,variant],ensure_ascii=False).encode())[:12]
     return window,dict(voice_id=voice,seconds=seconds,seed=int(identity,16),caption=dict(description=delivery,language="Polish"),transcript=rows,transcript_mode="transcript")
 
@@ -178,7 +212,7 @@ def jobs(group="teksty",root=ROOT):
         token=sha(json.dumps([ENGINE,group,real,name,args],ensure_ascii=False,sort_keys=True).encode("utf8"))
         # Czytaj istniejące potwierdzenia i blokady wersji 1. Stary format
         # służy tylko do porównania sum, nigdy do konstruowania żądania.
-        if win<=15:
+        if win<=15 and len(args["transcript"])==1 and args["transcript"][0]["text"]==line:
             folder=Path("Stan")/group
             stem=sha(key(name).encode())
             for ext in (".lock",".json"):

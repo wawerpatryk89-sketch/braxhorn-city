@@ -28,7 +28,9 @@ def slots(members):
 
 def by_line(jobs_in):
     unique=collections.defaultdict(list)
-    for j in jobs_in:unique[j.line].append(j)
+    for j in jobs_in:
+        # Ten sam tekst przy innym tempie wymaga własnego okna.
+        unique[(j.line,j.win,json.dumps(j.args['transcript'],sort_keys=True))].append(j)
     return unique
 
 def batches(queue):
@@ -67,10 +69,15 @@ def payload(group):
     req=dict(group[0].args)
     windows=slots(group)
     req.update(seconds=windows[-1][1],transcript=[])
-    for start,_,same in windows:
-        t=same[0].args['transcript'][0]
-        req['transcript'].append(dict(start=round(start+t['start'],2),
-                                      end=round(start+t['end'],2),text=t['text']))
+    for start,stop,same in windows:
+        fragments=same[0].args['transcript']
+        check(fragments,'Brak fragmentów wypowiedzi')
+        previous=start
+        for t in fragments:
+            a,b=round(start+t['start'],2),round(start+t['end'],2)
+            check(previous<=a<b<=stop,'Fragment poza oknem lub nachodzi na poprzedni')
+            req['transcript'].append(dict(t,start=a,end=b))
+            previous=b
     if len(windows)>1:
         req['caption']=dict(req['caption'],description=req['caption']['description']+
             ' Speak each line once. Keep the gaps between lines completely silent. No extra words.')
