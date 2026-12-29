@@ -105,3 +105,11 @@ Próba wymaga poprawy przed nagraniem całości. Właściciel zwrócił uwagę n
 - Nyxa przekręca „Wyglądasz na zmęczonego” (10). Montaż nie przywrócił naturalnej wymowy. Brakuje wiarygodnego strachu w 11, a pytanie w 26 brzmi nienaturalnie. Zachować dotychczasowe profile Nyxy i Braxa.
 - W 02–03 za mało złości, w 08–09 za mało wściekłości. Komentator w 12 dobrze akcentuje koniec walki, lecz w 25 zbyt mocno podnosi głos w końcówce. W 29 i 31 wyraźnie słychać cięcia w „Wilk!”.
 - W `studio/silnik.py` funkcja `perform` dopisuje wskazówki z prywatnej interpretacji roli do emocji kwestii. W odtworzonych zleceniach Nyxa ma się bać i powstrzymywać śmiech, a Brax ma równocześnie okazać i tłumić złość. Wskazówki do spokojnego komentarza po porażce każą też zakończyć go wybuchem radości. Przy poprawce zachować tożsamość głosu i tempo. Dla każdej kwestii podawać spójne wskazówki i przewidzieć czas na oddech. Przesłuchać wynik bez podglądu etykiet emocji.
+
+### Druga próba do odsłuchu • 29.12.2026
+
+Aktualny zwrot z `389795e` zastępuje pierwszą wersję. W tej samej próbie 9 postaci i 23 partii zmieniłem 27 z 31 kwestii. Pozostawiłem 01, 06, 22 i 27. Użyłem wyłącznie przypisanych głosów Sound, w tym dotychczasowych profili Braxa i Nyxy. Na gałęzi nadal brakuje `zadania/glosy_opis.csv`, więc nie mogłem porównać pozostałych siedmiu głosów z opisami z tego pliku.
+
+- W 05, 23 i 24 słychać zadyszkę i przerwy na nabranie powietrza. W 07 Brax się śmieje, w 10 i 19 słychać krótki namysł, w 11 przestraszony szept Nyxy, w 21 okrzyk po nokaucie. Reakcje mieszczą się w tych samych kwestiach. Pliki tekstów, emocji, tempa i czasów wejść są bez zmian.
+- Po powtórkach Sound wciąż zdarzały się przekręcone słowa i różnice barwy. W kilku miejscach łączyłem fragmenty ujęć tej samej postaci z próby. Przed akceptacją proszę szczególnie sprawdzić „zanim” Braxa (03), oba „wczoraj” Patryka (09), końcówkę „zmęczonego” (10), „ósma” Krova (15), „co” Nyxy (26) oraz naturalność połączeń 28+29 i 30+31 z „Wilk!”. W 09 i 29 nadal słychać montaż. W dialogu 14–19 warto porównać barwę Krova z 24. Przy odsłuchu ksywek połączyć pliki bez odstępu, bo oś z paczki rozstawia początki o 5 sekund.
+- Po odsłuchu sprawdziłem odbiór wszystkich 31 WAV na pełnej liście 161 ról przed zamknięciem paczki. Pliki z GitHuba są identyczne z lokalnym zwrotem. Pozostałe paczki czekają na zgodę właściciela.
