@@ -529,3 +529,4 @@ Dopisane 25.12, 20:41–20:43:
 482. **Po mieście liga i walki** (29.12, 17:24): „walki dopniemy, żeby tam było wszystko, można było dobrze walczyć”. Zawodników ligi nie zmieniać.
 483. **Oświetlenie wyspy w nocy** (29.12, 17:28, na później): lampy przy budynkach na plaży i wszędzie tam, gdzie w lesie coś stoi: schody w górę, budki, punkty po drodze. Zwykła droga przez las zostaje ciemna. Wodospad też oświetlony.
 484. **Słońce w dzień może świecić za mocno** (29.12, 17:26): właściciel woli obraz trochę ciemniejszy, o zachodzie podobał mu się bardziej. Zaproponowane przyciemnienie dnia o około 15% do porównania, czeka na jego odpowiedź.
+485. **Oczy zwierząt świecą w nocy** (29.12, 17:30), nie wszystkim: tym, którym świecą naprawdę, gdy pada na nie światło (kotowate, hieny, krokodyle, koty i psy w mieście, sowy). Ludziom i małpom nie.
