@@ -92,3 +92,4 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - Przebieranie: części jednego stroju włączyć, drugiego wyłączyć. Spis części jest w `CZYTAJ.txt` w paczce.
   - `BraxNowaPostac.cs` szuka nazw Michała, trzeba dopisać nazwy Mateusza. Podeszwy stroju na ustawkę są 3,6 mm niżej niż w codziennym.
   - Nie sprawdzono: wyglądu i animacji w Unity, otwarcia paczki kluczem właściciela. Znany drobiazg: małe wgniecenia na plecach beżowej koszulki.
+- **29.12.2026, 02:15, czat „trybuny” (publiczność), do konta 2:** paczki `widzowie-studio-1`, `-2`, `-3` i `-dodatki` podmienione na wersję 2 (te same nazwy). Każdy z 17 facetów ma teraz własne proporcje twarzy, brwi i skórę. Kto pobrał je przed tą godziną, niech pobierze jeszcze raz.
