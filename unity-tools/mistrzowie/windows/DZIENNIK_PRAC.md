@@ -241,3 +241,8 @@ Najnowsze na górze. Wzór:
 - **Wgrane, a nieobejrzane w ruchu:** wysiadanie kwadratem z zaklinowanego jeepa, odsuwanie od poręczy, spokojne strefy zwierząt, napis o nurkowaniu, otwarte poręcze wieży.
 - **Mój błąd:** o 01:53 gra zatrzymała mu się bez uprzedzenia, bo stare polecenie zostało w kolejce. Nowe polecenie w kolejce nie odwołuje poprzedniego.
 - **02:15–02:26:** ławki wgrane do sceny (19 przestawionych, 2 usunięte). Rynek i Bartodzieje obejrzane z nowym obrazem: przepalonych pikseli 0,1–0,2 %. Nowe miejsca krokodyli i rekinów oraz poprawka koron drzew są w kodzie, w grze jeszcze nie. **KOŃCZĘ na Shadow:** gra zatrzymana, sceny zapisane, kolejka pusta, następny numer 2469.
+
+### 29.12.2026, 14:13–14:30 — start dnia (Claude, konto 2)
+- **Wgrane:** paczka z nocy, `zwyspa zwierzeta` i `zwyspa gady` (krokodyle w trzech miejscach, pięć rekinów).
+- **Cień pod drzewami** rozjaśniony według zdjęć właściciela: `Gora` 2,7 zamiast 1,15. Obejrzane w dwóch miejscach dżungli i na pomoście.
+- **Napisane, niewgrane:** łódki do pływania, ryby. **O 14:30 gra stoi na pomoście wyspy i właściciel wchodzi. Ostatni numer pilota 2472.**
