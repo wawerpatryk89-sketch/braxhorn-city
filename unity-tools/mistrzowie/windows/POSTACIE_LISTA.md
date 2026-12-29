@@ -94,7 +94,7 @@ Zrobić takie samo studio dla kobiet, w tym samym programie, z przełącznikiem 
 | 6 | Kiler | `kiler.zip`; nowe zdjęcia dał właściciel 26.12, 14:29 i 28.12 | ODDANE, wersja 2. Właściciel obejrzał oba stroje na podglądzie i kazał zapisać (28.12.2026, 23:40). Unity niesprawdzone | Claude, czat „kiler”, 28.12.2026, 23:45 (wcześniej czat „Michał”, wersja z 26.12, 16:01) | gałąź `postac-kiler`, paczka `kiler`, wersja 2 (dwie całe postacie: strój codzienny i sportowy; szkielet Mixamo 65, mimika i mowa 67 kształtów; uwagi w `CZYTAJ.txt` w paczce). Wersji z 22:10 nie wkładać do gry |
 | 8 | Michał | podaje właściciel | GOTOWE, wygląd zaakceptowany na podglądzie (Unity niesprawdzone) | Claude, czat „Michał”, 26.12.2026, 14:27 | gałąź `postac-michal`, paczka `michal` (dwa stroje: codzienny i sportowy) |
 | 9 | Artur | zdjęcia dał właściciel w czacie wykonawcy | W ROBOCIE, pierwsza wersja ODRZUCONA 26.12, 16:13: zrobić od nowa 1 do 1 | czat, który robił Artura, Danny’ego i Braxa naraz; teraz robi tylko Artura | |
-| 7 | Mateusz | `mateusz.zip` | WOLNE (potwierdzić z właścicielem) | | |
+| 7 | Mateusz | `mateusz.zip` | GOTOWE, oba stroje, wygląd zaakceptowany przez właściciela na podglądzie (Unity niesprawdzone) | Claude, czat „mateusz”, 29.12.2026, 01:11 | gałąź `postac-mateusz`, paczka `mateusz` (dwa stroje na jednym szkielecie: codzienny i na ustawkę; ciało i ubrania ze studia, twarz ze zdjęć; szkielet Mixamo 65 i dwie kości oczu, mimika i mowa 65 kształtów, trzy poziomy LOD; uwagi w `CZYTAJ.txt` w paczce) |
 
 ### Drugi strój dla ekipy (26.12.2026, 15:14)
 Dotyczy też osób już oddanych: dorobić i oddać poprawioną paczkę. Pierwszy strój zostaje taki, jaki zaakceptował właściciel.
