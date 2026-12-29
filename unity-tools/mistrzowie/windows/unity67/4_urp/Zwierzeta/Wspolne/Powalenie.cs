@@ -26,14 +26,14 @@ public sealed class Powalenie : MonoBehaviour
         if (e == E.Staje)
         {
             // staje, a w drugiej polowie przechyla sie na Braxa i klaedzie lapy na barkach
-            if (BraxZdrowieMM.Lezy || g.championsCar) { Destroy(this); return; } BraxZdrowieMM.Zaslon(z.transform.position, dt); if (T > .18f) Bol(3, 3, .7f); po.Deba = Mathf.SmoothStep(0f, 1f, T / .42f); po.PatrzNa = g.transform.position + Vector3.up * 1.5f * K; po.Patrz = .8f; float na = Mathf.InverseLerp(.38f, .66f, T); Stan(g.transform.position, Mathf.Lerp(.48f, .12f, na) * K, 6.5f, dt); g.MoveInput("0,0");
+            if (BraxZdrowieMM.Lezy || g.championsCar) { Destroy(this); return; } BraxZdrowieMM.Zaslon(z.transform.position, dt); if (T > .18f) Bol(3, 3, .7f); po.Deba = Mathf.SmoothStep(0f, 1f, T / .42f); po.PatrzNa = g.transform.position + Vector3.up * 1.5f * K; po.Patrz = .8f; float na = Mathf.InverseLerp(.38f, .66f, T); Stan(g.transform.position, Mathf.Lerp(.48f, .12f, na) * K + .41f * z.Skala * Mathf.Clamp01(T / .42f), 6.5f, dt); g.MoveInput("0,0");
             if (T < .68f) return; if (!BraxZdrowieMM.Powal(z.transform, (kier * 2.7f + Vector3.down * .2f) * K, z.Gatunek_, 2.6f)) { Destroy(this); return; } BraxKamAtak.Zacznij(z.transform, K * .80f); BraxKamAtak.Wstrzas(.35f); glosPo = 0f; Bol(1, 1, 1f); bok = Vector3.Cross(Vector3.up, kier); Nowy(E.Wali); return;
         }
         var kl = BraxZdrowieMM.Klatka_; float sil = dobity ? 0f : Mathf.Clamp01(1.08f - gryzien / (float)Ile);
         if (e == E.Wali)
         {
             // pada razem z nim: lapy zostaja na klatce az do ziemi
-            po.Deba = 1f - Mathf.SmoothStep(0f, 1f, (T - .16f) / .40f); po.PatrzNa = kl; po.Patrz = 1f; po.Przysiad = Mathf.InverseLerp(.3f, .6f, T) * .7f; Stan(kl, Mathf.Lerp(.12f * K, z.Przod * .74f, Mathf.InverseLerp(.12f, .55f, T)), 7f, dt); BraxZdrowieMM.Bron(po.Pysk, T > .3f ? 1f : .35f, -1); if (T > .45f && !pchnal) { pchnal = true; BraxKamAtak.Wstrzas(.6f); z.GlosZ("Lup", 1f); BraxGlosy.Zagraj(BraxGlosy.Upadek, kl, .9f); } if (T > .85f) { pchnal = false; nast = Time.time + .15f; Nowy(E.Gryzie); } return;
+            po.Deba = 1f - Mathf.SmoothStep(0f, 1f, (T - .16f) / .40f); po.PatrzNa = kl; po.Patrz = 1f; po.Przysiad = Mathf.InverseLerp(.3f, .6f, T) * .7f; Stan(kl, Mathf.Lerp(.12f * K + .41f * z.Skala, z.Przod * .74f, Mathf.InverseLerp(.12f, .55f, T)), 7f, dt); BraxZdrowieMM.Bron(po.Pysk, T > .3f ? 1f : .35f, -1); if (T > .45f && !pchnal) { pchnal = true; BraxKamAtak.Wstrzas(.6f); z.GlosZ("Lup", 1f); BraxGlosy.Zagraj(BraxGlosy.Upadek, kl, .9f); } if (T > .85f) { pchnal = false; nast = Time.time + .15f; Nowy(E.Gryzie); } return;
         }
         if (e == E.Gryzie)
         {

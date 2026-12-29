@@ -165,7 +165,7 @@ public sealed class TygrysDzien : Dzien
         // 1. zauwaza: leb w strone silnika, wstaje, staje przodem
         Patrz(AutoP, 1f); if (lezal) { yield return Czekaj(L(.4f, .9f)); z.Rozkaz("Stoi", 9f, .9f); yield return Czekaj(1.1f); } else { z.Rozkaz("Stoi", 9f, .3f); yield return Czekaj(L(.3f, .6f)); }
         if (z.KatDo(Natura.Gracz) > 55f) { z.StanPrzodem(Natura.Gracz); yield return Az(() => z.KatDo(Natura.Gracz) < 22f, 2.2f); z.Rozkaz("Stoi", 9f, .3f); }
-        if (Po) Po.OgonGora = .5f; if (Los(.45f + gadula * .4f)) Glos(odwazny > .5f ? "Warczenie" : "Pomruk", .8f);
+        if (Po) Po.OgonGora = .5f; Glos("Ryk", 1f);
         // 2. ocenia, dopoki auto jest blisko
         float kon = Time.time + L(30f, 46f), stoiOd = -1f, nastGlos = Time.time + L(2f, 5f); int kolo = 0; bool minelo = false;
         while (Time.time < kon && Natura.GraczAuto)

@@ -50,13 +50,25 @@ public sealed class Charakter
     static float Plasko(Vector3 a, Vector3 b) { a.y = b.y = 0f; return Vector3.Distance(a, b); }
     float S { get { return z.stado ? z.stado.skala : z.Skala; } }
 
+    // TYGRYSY RYCZA NA WIDOK CZLOWIEKA (wlasciciel, 29.12.2026, 01:00: "na widok kogokolwiek powinny ryczec"): kazdy, ktory widzi czlowieka albo auto, podnosi leb i ryczy pelnym gardlem, potem co kilka sekund, jeden po drugim.
+    // Cicho siedzi tylko ten, ktory sie skrada, goni albo juz trzyma zdobycz.
+    float rykNa = -1f; bool widzi;
+    void RykNaWidok()
+    {
+        if (g.nazwa != "Tygrys" || mlode || Time.time < rykNa) return; bool jest = Natura.GraczPieszo && !Natura.GraczWWodzie || Natura.GraczAuto; float d = jest ? Vector3.Distance(z.transform.position, Natura.Gracz) : 1e9f; if (d > 60f * S) { widzi = false; rykNa = Time.time + .5f; return; }
+        if (co == Zamiar.Goni || co == Zamiar.Skok || co == Zamiar.Skrada || co == Zamiar.Okraza && !naGracza || z.NaAucie) { rykNa = Time.time + 1f; return; }
+        if (d > 16f * S && Physics.Linecast(z.transform.position + Vector3.up * .9f * S, Natura.Gracz + Vector3.up * 1.4f, ~(1 << 2 | 1 << 8), QueryTriggerInteraction.Ignore)) { rykNa = Time.time + .6f; return; }
+        if (!widzi) { widzi = true; rykNa = Time.time + Random.Range(.05f, 1.1f); return; }      // kazdy odzywa sie w swojej chwili, nie chorem
+        rykNa = Time.time + Random.Range(3.2f, 6.5f) * Mathf.Lerp(.85f, 1.5f, d / (60f * S)); if (z.postawa) { z.postawa.PatrzNa = Natura.Gracz + Vector3.up * 1.3f * S; z.postawa.Patrz = 1f; } z.GlosZ("Ryk", 1f);
+    }
+
     // ---------------- co klatke ----------------
     public void Mysl(float dt)
     {
         if (co == Zamiar.Nie_zyje) return; if (Komenda && co != Zamiar.Szarza) co = Zamiar.Spokoj; float doba = dt * (Natura.Noc == g.nocny ? 1f : .35f); glod = Mathf.Min(1f, glod + (g.drapieznik ? doba / g.trawienie : dt / 260f)); pragnienie = Mathf.Min(1f, pragnienie + dt / (Natura.Upal ? 170f : 320f)); if (co != Zamiar.Goni && co != Zamiar.Ucieka) sily = Mathf.Min(1f, sily + dt / 26f); odwaga = Mathf.Min(g.odwaga, odwaga + dt / 40f);
         switch (co) { case Zamiar.Goni: Goni(dt); return; case Zamiar.Skok: Skacze(dt); return; case Zamiar.Szarza: Szarzuje(dt); return; case Zamiar.Czlowiek: SpotkanieKlatka(dt); break; case Zamiar.Czuwa: if (g.drapieznik && naGracza) z.ObrocDo(Natura.Gracz, 60f); break; case Zamiar.Ostrzega: z.ObrocDo(naGracza || !ofiara ? Natura.Gracz : ofiara.transform.position, 55f); break; case Zamiar.Skrada: if (z.Stan != "Chodzi") z.ObrocDo(CelPoz(), 40f); break; case Zamiar.Okraza: if (z.Stan == "Stoi" || z.Stan == "Rozglada_sie" || z.Stan == "Reaguje") z.ObrocDo(CelPoz(), 90f); break; case Zamiar.Zer: if (padlina) z.ObrocDo(padlina.transform.position, 60f); break; }
         if (co == Zamiar.Zabawa && ofiara) { var pa = ofiara.transform.position; if (berek) z.CelTeraz(pa); if (berek && Time.time - berekOd > 1.1f && Plasko(z.transform.position, pa) < 1.35f * S || Trwa > zabawaDo || !ofiara.mozg_Zyje) { if (Trwa > zabawaDo || !ofiara.mozg_Zyje) Koniec_zabawy(); else { berek = false; Umknij(ofiara); if (ofiara.mozg != null) ofiara.mozg.Berek(); } } }
-        if (Komenda) return; nast -= dt; if (nast > 0f) return; nast = Natura.Blisko(z.transform.position, 130f) ? Random.Range(.22f, .38f) : 1.1f; if (Zagrozenie()) return; if (co == Zamiar.Czlowiek) { if (!Spotkanie(OdGracza)) Ustaw(Zamiar.Spokoj); return; } if (co == Zamiar.Zabawa && g.drapieznik && OdGracza < 14f * S) { Koniec_zabawy(); Obudzony(OdGracza); return; } if (co == Zamiar.Zabawa) { if (!berek && z.Skonczone) Umknij(ofiara); return; } if (g.drapieznik && Drapieznik()) return; if (z.stado && (dzien == null || dzien.WStadzie) && Stadne()) return; Zwykle();
+        if (Komenda) return; RykNaWidok(); nast -= dt; if (nast > 0f) return; nast = Natura.Blisko(z.transform.position, 130f) ? Random.Range(.22f, .38f) : 1.1f; if (Zagrozenie()) return; if (co == Zamiar.Czlowiek) { if (!Spotkanie(OdGracza)) Ustaw(Zamiar.Spokoj); return; } if (co == Zamiar.Zabawa && g.drapieznik && OdGracza < 14f * S) { Koniec_zabawy(); Obudzony(OdGracza); return; } if (co == Zamiar.Zabawa) { if (!berek && z.Skonczone) Umknij(ofiara); return; } if (g.drapieznik && Drapieznik()) return; if (z.stado && (dzien == null || dzien.WStadzie) && Stadne()) return; Zwykle();
     }
     Vector3 CelPoz() { return naGracza || !ofiara ? Natura.Gracz : ofiara.transform.position; }
 
@@ -82,7 +94,7 @@ public sealed class Charakter
         if (!trwa)
         {
             if (co == Zamiar.Goni || co == Zamiar.Skok || co == Zamiar.Ucieka) return false; bool pusto = Physics.Linecast(z.transform.position + Vector3.up * .9f * S, Natura.Gracz + Vector3.up * 1.4f, ~(1 << 2 | 1 << 8), QueryTriggerInteraction.Ignore); float zasieg = (co == Zamiar.Spi || z.Stan == "Spi" ? 15f : co == Zamiar.Zer ? 14f : co == Zamiar.Skrada ? 9f : pusto ? 17f : 32f) * S * (Natura.GraczBiegnie ? 1.35f : 1f) * (osoba.Jest("leniuch") ? .55f : osoba.Jest("lowca") ? 1.3f : osoba.Jest("ostrozny") ? 1.25f : 1f);
-            if (gd > zasieg || Time.time < spokojDo && gd > 8f * S) return false; Ustaw(Zamiar.Czlowiek); naGracza = true; ofiara = null; bylGd = gd; szarzaIle = osoba.zlosc > .72f || osoba.Jest("opiekun") && MlodeObok() ? 1f : 0f;      /* zly charakter nie robi szarzy na niby */ Etap(gd < 9f * S ? Et.Warczy : Et.Zastygl); z.Rozkaz("Stoi", 30f, z.Stan == "Spi" ? .9f : .35f); Uwaga(gd < 9f * S ? .3f : .6f); z.GlosZ(gd < 9f * S ? "Warczenie" : "Pomruk", .8f); if (z.stado) foreach (var o in z.stado.Sztuki) if (o && o != z && o.mozg != null && o.mozg.dzien != null && o.mozg.Wolny && Plasko(o.transform.position, z.transform.position) < 30f * S && Random.value < .7f) o.mozg.Wesprzyj(); return true;
+            if (gd > zasieg || Time.time < spokojDo && gd > 8f * S) return false; Ustaw(Zamiar.Czlowiek); naGracza = true; ofiara = null; bylGd = gd; szarzaIle = osoba.zlosc > .72f || osoba.Jest("opiekun") && MlodeObok() ? 1f : 0f;      /* zly charakter nie robi szarzy na niby */ Etap(gd < 9f * S ? Et.Warczy : Et.Zastygl); z.Rozkaz("Stoi", 30f, z.Stan == "Spi" ? .9f : .35f); Uwaga(gd < 9f * S ? .3f : .6f); z.GlosZ("Ryk", 1f); rykNa = Time.time + 2.5f; widzi = true; if (z.stado) foreach (var o in z.stado.Sztuki) if (o && o != z && o.mozg != null && o.mozg.dzien != null && o.mozg.Wolny && Plasko(o.transform.position, z.transform.position) < 30f * S && Random.value < .7f) o.mozg.Wesprzyj(); return true;
         }
         var ja = z.transform.position; var gr = Natura.Gracz; bool patrzy = Natura.GraczPatrzy(ja), biegnie = Natura.GraczBiegnie, cofa = gd > bylGd + .35f; bylGd = Mathf.Lerp(bylGd, gd, .5f); float odw = osoba.odwaga;
         switch (et)

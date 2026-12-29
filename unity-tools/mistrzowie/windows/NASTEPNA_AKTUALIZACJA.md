@@ -487,3 +487,8 @@ Dopisane 25.12, 20:41–20:43:
 440. **Zebry stoją jak posągi na drodze, źrebak wchodzi w matkę** (29.12, 00:45, film).
 441. **Rekin w kamerze safari: z bliska jak plastik, dookoła sam piasek bez wody** (29.12, 00:46, film). „Ciężko znaleźć jedną rzecz, żeby była bez błędów.”
 442. **Kamera zwierząt jako funkcja gry** (29.12, 00:48: „wchodzę sobie w kamerę zwierząt i oglądam, co one robią, można sobie pooglądać, wysłać”). Kamera safari (Y na padzie) ma zostać w grze jako opcja z robieniem zdjęcia albo krótkiego filmu do wysłania. Warunek od właściciela: zwierzęta muszą wtedy coś robić między sobą, „a nie ktoś wejdzie, zobaczy, a nic nie ma”.
+443. **Tygrysy na dwóch łapach siedzą na zadzie, tylne łapy w powietrzu** (29.12, 00:56, film). Stan: biodra nad tylnymi stopami, stopy na ziemi (`Postawa.D`, strojenie `zwyspa deba nr wartość`), policzone na modelu, wgrane 01:05, do obejrzenia.
+444. **Puchacz siedzi bokiem, wbity w pień** (29.12, 00:57, film).
+445. **Małpa chodzi w powietrzu, nie po gałęziach; przez drzewo z bliska widać, co jest po drugiej stronie** (29.12, 00:57, film).
+446. **Tygrysy przenikają przez jeepa: łeb w kole, dwa naraz na masce** (29.12, 00:58–00:59). Stan: auto lite dla zwierząt (`Zwierze.ZAut`), jeden tygrys na auto, poza na masce z pomiaru modelu, wgrane 01:05.
+447. **Tygrysy ryczą na widok kogokolwiek** (29.12, 01:00). Stan: `Charakter.RykNaWidok`, 60 j., co 3–10 s, wgrane 01:05.

@@ -133,7 +133,7 @@ public abstract class Zwierze : MonoBehaviour
             for (int k = 0; k < wagi.Length; k++) mikser.SetInputWeight(k, suma > 0 ? wagi[k] / suma : (k == teraz ? 1 : 0));
             if (Jednorazowa(stan) && odtwarzane[teraz].GetTime() >= klipy[teraz].length - .002f) { odtwarzane[teraz].SetTime(klipy[teraz].length - .002f); odtwarzane[teraz].SetSpeed(0); }
         }
-        if (skokT >= 0f) { Lot(dt); if (mozg != null) mozg.Mysl(dt); stoiKlip = false; return; } if (czekaOd > 0f) PrzedSkokiem(dt); if (NaAucie) return; var bylo = transform.position; Zachowanie(dt); NieWMiejscu(bylo, dt); Rozejdz(); Rozpychaj(dt); ZBudowli();
+        if (skokT >= 0f) { Lot(dt); if (mozg != null) mozg.Mysl(dt); stoiKlip = false; return; } if (czekaOd > 0f) PrzedSkokiem(dt); if (NaAucie) return; var bylo = transform.position; Zachowanie(dt); NieWMiejscu(bylo, dt); Rozejdz(); Rozpychaj(dt); ZBudowli(); ZAut(dt);
     }
     // ---- zadne zwierze nie przebiera nogami w miejscu (wlasciciel, 28.12.2026, 21:03: "chodzi w miejscu"): zablokowane staje, a gdy ruszy, wraca do kroku
     bool stoiKlip; float ruchM = 1f, stoiCzas; float obejdzDo = -1f, obejdzKat; public bool StoiKlip { get { return stoiKlip; } }
@@ -223,6 +223,25 @@ public abstract class Zwierze : MonoBehaviour
     static bool Budowla(Collider c) { bool w; if (budowle.TryGetValue(c, out w)) return w; w = false; for (var t = c.transform; t; t = t.parent) if (t.name.StartsWith("kolizje_budowli")) { w = true; break; } budowle[c] = w; return w; }
     bool Ladowe { get { if (ladowe < 0) { string g = Gatunek_; ladowe = g == "Tygrys" || g == "Hiena" || g == "Zebra" || g == "Zyrafa" || g == "Slon" ? 1 : 0; } return ladowe == 1; } }
     public bool NaBudowli(Vector3 p) { if (!Ladowe) return false; int n = Physics.RaycastNonAlloc(p + Vector3.up * 3f, Vector3.down, trafyB, 14f, podloze, QueryTriggerInteraction.Ignore); float naj = 1e9f; bool w = false; for (int i = 0; i < n; i++) { var h = trafyB[i]; if (h.distance < naj && JestZiemia(h) && !h.transform.IsChildOf(transform)) { naj = h.distance; w = Budowla(h.collider); } } return w; }
+#if BRAX_WINDOWS
+    // AUTO JEST DLA ZWIERZECIA LITE, OD ZIEMI PO DACH (wlasciciel, 29.12.2026, 00:59: "glowa temu na ziemi wchodzila w kolo"). Kolizja jeepa zaczyna sie nad kolami, wiec tu liczy sie caly obrys auta:
+    // zadna czesc ciala, od nosa po zad, nie wchodzi do srodka; stojacy odsuwa sie, a jadace auto spycha go na bok.
+    static BraxChampionsCar[] auta = new BraxChampionsCar[0]; static float autaNast;
+    void ZAut(float dt)
+    {
+        if (!zBryla || NaAucie || Skacze_ || Gatunek_ == "Malpa" || !Natura.Blisko(transform.position, 80f)) return; if (Time.time > autaNast) { autaNast = Time.time + 2.5f; auta = FindObjectsByType<BraxChampionsCar>(FindObjectsInactive.Exclude, FindObjectsSortMode.None); }
+        var p = transform.position; var f = transform.forward; float r = Szer * 1.05f;
+        foreach (var a in auta)
+        {
+            if (!a || (a.transform.position - p).sqrMagnitude > 90f * a.worldScale * a.worldScale) continue; var bc = a.bodyCollider as BoxCollider; if (!bc) continue; var t = bc.transform; var sk = t.lossyScale; float hx = bc.size.x * .5f * Mathf.Abs(sk.x) + .12f * a.worldScale, hz = bc.size.z * .5f * Mathf.Abs(sk.z), hy = bc.size.y * Mathf.Abs(sk.y) + 1f; var c = t.TransformPoint(bc.center); if (Mathf.Abs(p.y - c.y) > hy) continue;
+            Vector3 xo = t.right, zo = t.forward, pcha = Vector3.zero; float naj = 0f;
+            for (int i = 0; i < 4; i++) { var q = p + f * (i == 0 ? Przod * 1.10f : i == 1 ? Przod * .5f : i == 2 ? 0f : -Tyl * .85f) - c; float lx = Vector3.Dot(q, xo), lz = Vector3.Dot(q, zo), dx = hx + r - Mathf.Abs(lx), dz = hz + r - Mathf.Abs(lz); if (dx <= 0f || dz <= 0f) continue; float g = Mathf.Min(dx, dz); if (g <= naj) continue; naj = g; pcha = dx < dz ? xo * (lx < 0f ? -dx : dx) : zo * (lz < 0f ? -dz : dz); }
+            if (naj <= 0f) continue; pcha.y = 0f; p += Vector3.ClampMagnitude(pcha, 9f * skala * dt); p.y = transform.position.y; transform.position = p;
+        }
+    }
+#else
+    void ZAut(float dt) { }
+#endif
     void ZBudowli()
     {
         if (Time.time < nastBud) return; nastBud = Time.time + UnityEngine.Random.Range(.7f, 1.1f); if (!Ladowe || NaAucie || Skacze_ || !Natura.Blisko(transform.position, 170f) || mozg != null && (!mozg.Zyje || mozg.Komenda) || !NaBudowli(transform.position)) return;
