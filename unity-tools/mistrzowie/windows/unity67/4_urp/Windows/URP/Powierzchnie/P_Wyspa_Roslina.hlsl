@@ -64,8 +64,8 @@ void MMWierzcholek(inout MMWierz v, out float4 wl1, out float4 wl2)
     if (RSztuka(rP0, _Wiatr.w * rSk, wl2.w) <= 0.) v.pos.xyz = rP0;      // schowany krzak nic nie rysuje
 #endif
 }
-#define RUCH_OD 16.
-#define RUCH_DO 34.
+#define RUCH_OD 12.
+#define RUCH_DO 30.
 // DALEKIE DRZEWA STOJĄ (właściciel 29.12.2026, 15:55: „i tak hujowo”, liście jak malowane pędzlem): z daleka ruch liścia to ułamek piksela, a wygładzanie zamieniało go w smugę. W spokojną pogodę kołysze się tylko to, co blisko
 // (tam wygładzanie zna ruch, BraxRoslinyMM.RuchBlisko); gdy zbiera się na wichurę, ruszają się wszystkie.
 float RSpokoj(float3 p0) { return lerp(1. - smoothstep(RUCH_OD, RUCH_DO, distance(p0, _WorldSpaceCameraPos.xyz)), 1., smoothstep(.16, .45, _BraxPogoda.z)); }
@@ -95,6 +95,13 @@ float3 MMRuch(float3 ws, MMWierz v)
 }
 float RSkala(float w) { return w - 64. * floor(w / 64.); }
 // przenikanie dwóch poziomów szczegółów: jeden traci piksele, drugi dokładnie te same dostaje; wzór zmienia się co klatkę, więc wygładzanie robi z niego płynne przejście
+#if defined(MM_FORWARD) && defined(BRAX_POSREDNIO)
+// LISTEK ZA LISTKIEM (29.12.2026, pomiar klatek): w koronie leży jedna za drugą kilkanaście warstw liści i każda liczyła pełne światło i cienie. Przebieg głębi wie już, który listek jest na wierzchu, więc zasłonięty odpada przed liczeniem. Obraz jest ten sam.
+// Tylko kamera gracza: lustra i sondy nie mają swojej głębi.
+TEXTURE2D_FLOAT(_CameraDepthTexture); float4 _BraxOkoPoz;
+void RZasloniete(float4 cs) { [branch] if (_BraxOkoPoz.w > .5 && distance(_WorldSpaceCameraPos, _BraxOkoPoz.xyz) < .02) { float g = LOAD_TEXTURE2D(_CameraDepthTexture, uint2(cs.xy)).r; if (cs.z < g * .998 - 1e-7) discard; } }
+#define MM_ZASLONIETE(cs) RZasloniete(cs)
+#endif
 #define MM_PO_CIECIU(d, cs) RPrzejscie(d.wl1.w, cs); RPrzyKamerze(d.ws, cs, RSztuka(d.wl1.xyz, _Wiatr.w * RSkala(d.wl1.w), d.wl2.w))
 float RBlisko(float3 ws)
 {
@@ -215,6 +222,10 @@ float3 _LightDirection, _LightPosition;
 RChude RVert(MMWierz v)
 {
     RChude o = (RChude)0; UNITY_SETUP_INSTANCE_ID(v); float4 w1, w2; MMWierzcholek(v, w1, w2);
+#if defined(MM_CIEN) && !_CASTING_PUNCTUAL_LIGHT_SHADOW
+    // mapa cienia ma cztery części: każda roślina szła do wszystkich czterech, choć trafia zwykle w jedną albo dwie (29.12.2026, pomiar klatek)
+    { float4 q = TransformWorldToHClip(w2.xyz); float2 sk = float2(length(UNITY_MATRIX_VP._m00_m01_m02), length(UNITY_MATRIX_VP._m10_m11_m12)); float ra = max(w2.w, distance(rP0, w2.xyz)) * 1.35 + 1.; if (any(abs(q.xy) > 1. + sk * ra)) { o.cs = float4(2., 2., 2., 1.); return o; } }
+#endif
 #ifdef MM_SWIAT
     float3 ws = MMRuch(v.pos.xyz, v), n = v.normal * rsqrt(max(dot(v.normal, v.normal), 1e-12));
 #else

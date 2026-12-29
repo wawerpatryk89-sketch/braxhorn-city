@@ -166,7 +166,7 @@ public static class BraxWyspaWyglad
         void U(float r, float q, float b, float sz) { m.SetColor("_Color", new Color(r, q, b)); m.SetFloat("_Roughness", sz); }
         if (n.StartsWith("farba_lodz_")) m.SetFloat("_Roughness", .50f); else if (n == "pom") U(.86f, .40f, .10f, .55f); else if (n == "czerw") m.SetFloat("_Roughness", .5f); else if (n == "bialy") m.SetFloat("_Roughness", .55f); else if (n == "burta" || n == "wn" || n == "jasne") { m.SetColor("_Color", Color.white); m.SetFloat("_BumpScale", 1.4f); m.SetFloat("_Roughness", .8f); }
     }
-    static void Napis(Material m, string n) { Strzecha(m, n); if (System.Array.IndexOf(napisy, n) < 0) return; m.SetTexture("_EmissionMap", m.GetTexture("_MainTex")); if (n == "strzecha") return; float w = n == "flaga_safari" ? .45f : 1.15f; m.SetColor("_EmissionColor", new Color(w, w, w)); }
+    static void Napis(Material m, string n) { Strzecha(m, n); if (System.Array.IndexOf(napisy, n) < 0) return; if (n == "szyld_island") BraxNapisDal.Zaloz(m); m.SetTexture("_EmissionMap", m.GetTexture("_MainTex")); if (n == "strzecha") return; float w = n == "flaga_safari" ? .45f : 1.15f; m.SetColor("_EmissionColor", new Color(w, w, w)); }
     static readonly Dictionary<string, JGlb> pamiec = new Dictionary<string, JGlb>();
     static Color Kol(float[] f) => f == null || f.Length < 3 ? Color.white : new Color(Mathf.LinearToGammaSpace(f[0]), Mathf.LinearToGammaSpace(f[1]), Mathf.LinearToGammaSpace(f[2]), f.Length > 3 ? f[3] : 1f);
     /// <summary>materiał rośliny z pliku GLB; „ob” to obrys modelu, „lisc” obrys samych liści</summary>

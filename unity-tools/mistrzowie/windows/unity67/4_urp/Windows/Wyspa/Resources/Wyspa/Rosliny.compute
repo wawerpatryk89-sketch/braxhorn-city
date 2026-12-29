@@ -7,6 +7,8 @@
 #pragma kernel RozkazyS
 #pragma kernel Glebia0
 #pragma kernel GlebiaN
+#define SZCZEGOL 1.
+#define SZCZEGOL_CIEN .4
 struct Rodz { float4 odl; float4 inne; uint4 ad; };      // odl: koniec LOD0, LOD1, LOD2 (m modelu), promień; inne: środek y, czy rzuca cień, koniec LOD3 (0 = trzy poziomy); ad: pierwszy, ile
 StructuredBuffer<float4> _Sztuki; StructuredBuffer<Rodz> _Rodzaje; RWStructuredBuffer<uint> _Widac, _Licznik; StructuredBuffer<uint> _Klucze; RWByteAddressBuffer _Args;
 float4 _Plaszcz[6]; float4 _Oko; int _Ile, _IleRoz, _IleKluczy, _Cien; float _Mnoz, _Blisko, _CienDokladny, _CienKrotnosc;
@@ -26,9 +28,9 @@ float Los1(uint n) { n = (n << 13) ^ n; n = n * (n * n * 15731u + 789221u) + 137
 void Daj(uint id, uint t, Rodz r, uint l, uint f) { uint n; InterlockedAdd(_Licznik[t * 4 + l], 1, n); _Widac[r.ad.x * 4 + l * r.ad.y + n] = id | (f << 21); }
 [numthreads(64, 1, 1)] void Licz(uint3 id : SV_DispatchThreadID)
 {
-    if ((int)id.x >= _Ile) return; float4 a = _Sztuki[id.x * 2], b = _Sztuki[id.x * 2 + 1]; uint t = (uint)(b.y + .5); Rodz r = _Rodzaje[t]; float ra = r.odl.w * a.w; float3 s = a.xyz + float3(0, r.inne.x * a.w, 0); float d = distance(s, _Oko.xyz), dm = d / (a.w * _Mnoz);
+    if ((int)id.x >= _Ile) return; float4 a = _Sztuki[id.x * 2], b = _Sztuki[id.x * 2 + 1]; uint t = (uint)(b.y + .5); Rodz r = _Rodzaje[t]; float ra = r.odl.w * a.w; float3 s = a.xyz + float3(0, r.inne.x * a.w, 0); float d = distance(s, _Oko.xyz), dm = d / (a.w * _Mnoz * SZCZEGOL);
     if (_Cien == 1) { if (r.inne.y < .5) return; { float3 kc = s + _Slonce.xyz * (ra * _Slonce.w); [unroll] for (int j = 0; j < 6; j++) if (dot(_Plaszcz[j].xyz, s) + _Plaszcz[j].w < -ra && dot(_Plaszcz[j].xyz, kc) + _Plaszcz[j].w < -ra) return; } if (d > _Blisko + ra || d > ra * _CienKrotnosc || dm > max(r.odl.z, r.inne.z)) return; { // cień przechodzi między dokładnym a uproszczonym stopniowo, a cień małych roślin gaśnie, zamiast znikać (właściciel 28.12.2026, 23:42: „światło przede mną się włącza”)
-        float sA = _CienDokladny + ra, sB = sA * 1.55, dr = max(ra * _CienKrotnosc, 1.); uint gas = (uint)(saturate((d / dr - .72) / .28) * 255. + .5), q = (uint)(saturate((d - sA) / (sB - sA)) * 255. + .5), dal = dm < r.odl.z ? 2 : 3; if (d < sB) { Daj(id.x, t, r, 1, max(q, gas)); if (q > 0 && gas == 0) Daj(id.x, t, r, dal, q | 256u); } else Daj(id.x, t, r, dal, gas); } return; }      // cień: dokładny model tylko blisko, dalej uproszczony; małe rośliny z daleka cienia nie rzucają
+        float sA = _CienDokladny * SZCZEGOL_CIEN + ra, sB = sA * 1.55, dr = max(ra * _CienKrotnosc, 1.); uint gas = (uint)(saturate((d / dr - .72) / .28) * 255. + .5), q = (uint)(saturate((d - sA) / (sB - sA)) * 255. + .5), dal = dm < r.odl.z ? 2 : 3; if (d < sB) { Daj(id.x, t, r, 1, max(q, gas)); if (q > 0 && gas == 0) Daj(id.x, t, r, dal, q | 256u); } else Daj(id.x, t, r, dal, gas); } return; }      // cień: dokładny model tylko blisko, dalej uproszczony; małe rośliny z daleka cienia nie rzucają
     if (_Cien == 2 && d - ra > _Blisko) return;      // ruch: tylko to, co blisko
     bool cz = r.inne.z > r.odl.z; float4 k = float4(r.odl.xyz, cz ? r.inne.z : r.odl.z) * lerp(.84, 1.12, Los1(id.x)); if (dm >= k.w) return; [unroll] for (int i = 0; i < 6; i++) if (dot(_Plaszcz[i].xyz, s) + _Plaszcz[i].w < -ra) return; if (Zasloniety(s, ra)) return;
     uint l = dm < k.x ? 0 : dm < k.y ? 1 : dm < k.z ? 2 : 3; float kon = l == 0 ? k.x : l == 1 ? k.y : l == 2 ? k.z : k.w; uint q = (uint)(saturate((dm / kon - .74) / .26) * 255. + .5); Daj(id.x, t, r, l, q); if (l < (cz ? 3u : 2u) && q > 0) Daj(id.x, t, r, l + 1, q | 256u);
