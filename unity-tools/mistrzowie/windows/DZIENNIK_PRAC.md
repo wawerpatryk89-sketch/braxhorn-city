@@ -266,3 +266,7 @@ Najnowsze na górze. Wzór:
 - **Klatki, pomiar karty przy przystani (45 ms, 22 kl./s):** rośliny w obrazie 13 ms, w przebiegu głębi 6 ms, w cieniach 8 ms. Budynki, teren i zwierzęta razem około 6 ms. Niższa rozdzielczość daje tylko 4 ms, a dalsze rośliny z mniejszą liczbą trójkątów 6 ms, ale właściciel od razu zobaczył gorszy obraz (16:02), więc obu dróg nie używać.
 - **Napisane:** zasłonięty listek nie liczy światła (`RZasloniete`), roślina spoza części mapy cienia odpada, dokładny cień bliżej (`SZCZEGOL_CIEN .4`), liście ruszają się do 30 m i mówią wygładzaniu, dokąd się ruszyły (`RuchBlisko 31`), napis z daleka ma czarne odstępy między literami, z bliska logo bez zmian (`BraxNapisDal`, polecenie `zwyspa napisdal`).
 - Przełączniki do pomiaru w grze: `zwyspa t-ros0/1` (rośliny), `t-cien0/1` (ich cienie), `t-zw0/1` (zwierzęta), `rosl:glebia 0/1`, `rosl:ruch m`.
+- **Obejrzane w grze:** napis BRAXHORN ISLAND z pomostu (16:24, litery osobno, tło czarne); obraz w pełnej rozdzielczości ostry (16:15, 16:18).
+- **Klatki, przed i po (karta, kamera gracza):** molo 37,5 → 32,4 ms, klatek 16% więcej; domek nad przystanią 42 → 35 ms, klatek tylko 5% więcej (22 → 23–24). Za mało, praca trwa, punkt 473.
+- **Nienaprawione:** tygrysy przy przystani (punkt 476).
+- KOŃCZĘ 16:30: gra zatrzymana czysto 16:26, wszystko wgrane i wypchnięte. Ostatni numer pilota 2518. Następny krok: klatki (473), potem 476.
