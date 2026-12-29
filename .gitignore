@@ -39,5 +39,6 @@ __pycache__/
 !studio/emocje.json
 !studio/klucz_claude.pub
 !zadania/*.zip
+!zadania/glosy_opis.csv
 !zwrot/*.json
 !zwrot/*.bin

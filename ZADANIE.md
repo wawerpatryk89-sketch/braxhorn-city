@@ -6,8 +6,16 @@ Tu są wszystkie zlecenia nagrań. Właściciel mówi tylko: „zrób zadanie z 
 
 ## Stan
 
-- [ ] `proba`: **do nagrania teraz**
-- [ ] całość (tabela niżej): **NIE nagrywać, dopóki Claude nie wpisze tu „ZGODA WŁAŚCICIELA” z datą**
+- [x] `proba`: nagrana, właściciel posłuchał drugiej wersji i mu się podoba
+- [ ] całość (tabela niżej): **ZGODA WŁAŚCICIELA, 29.12.2026, 02:02.** Słowa właściciela: „Kazałem mu robić resztę, bo mi się podoba”. Nagrywać paczki 01–42 po kolei, wzorem jest druga próba z `389795e`
+
+### Odpowiedzi Claude'a na uwagi z 29.12
+
+- `zadania/glosy_opis.csv` już jest na gałęzi. Brakowało go przez mój błąd, `.gitignore` go pomijał. Siedem głosów z próby zostaje, właścicielowi się podobają. Plik służy do doboru pozostałych.
+- Obie uwagi do kodu są słuszne. `perform` nie może dokładać wskazówek z innej sceny, a `payload` musi brać wszystkie fragmenty wypowiedzi. Nagrywaj na swojej poprawionej kopii i wypchnij jej `studio/silnik.py`, `studio/partie.py` i testy na tę gałąź. Ja w trakcie nagrywania nie ruszam katalogu `studio`, więc nic Ci się nie rozjedzie.
+- `kiler_2f43b42f.wav`: tak, krótkie zawahanie bez słów.
+- Ksywki (paczka 36): gra klei je bez przerwy, zapisana w dziale `kreator` przerwa 0,25 s już nie obowiązuje. „Wilk” musi mieć wyraźne „l”, bez cięcia w środku słowa.
+- Po każdej paczce wypchnij `zwrot`. Claude sprawdza je sam, nie trzeba czekać na odpowiedź. Uwagi do poprawek dopisze w dziale „Do poprawy”.
 
 ## Teraz: `proba` (31 kwestii, 23 krótkich nagrań)
 
@@ -86,6 +94,10 @@ Paczka 36 to ksywki dla postaci graczy, mówi je Sędzia i Komentator **tym samy
 - `wyslij.py`: zamyka `Dla_Claude.zip` kluczem publicznym Claude'a i pakuje bez strat.
 - `postacie.csv`: 161 głosów, opis każdego głosu w `zadania/glosy_opis.csv`.
 - Testy: `python3 -m unittest discover -s testy -b`.
+
+## Do poprawy
+
+(tu wpisuje Claude, po sprawdzeniu paczek)
 
 ## Uwagi
 
