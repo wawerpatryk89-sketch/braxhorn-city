@@ -34,7 +34,17 @@ ChatGPT Work: jeśli nie masz dostępu do Unity na tym komputerze, nie zastępuj
 
 Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 29.12.2026, 02:20 — NAJNOWSZY
+## Stan 29.12.2026, 16:30 — NAJNOWSZY
+
+- **Kolejność życzeń właściciela:** 1. klatki (punkt 473), 2. liście (474), 3. napisy z daleka (475), 4. tygrysy z pełnym charakterem i animacje według `RUCH_INSTRUKCJA.md` (469), 5. wioska z mieszkańcami (470), 6. nauka ustawień telewizora w grze (464), 7. miasto do końca. Po kolei, nie wszystko naraz. Nic na oko, wszystko z pomiaru.
+- **Nie zmieniać na żywo jakości obrazu, gdy gra jest włączona u właściciela.** 29.12 o 16:02 zobaczył próbę z gorszymi drzewami i słusznie się wściekł.
+- Właściciel ogląda na telewizorze Samsung przez **Chromecast HD (najwyżej 1920×1080)** z aplikacją Shadow, gra na padzie PlayStation. Poproszony o nazwanie wejścia HDMI „PC” i test szybkości w Shadow, odpowiedzi jeszcze nie ma.
+- Obraz: DLAA w pełnej rozdzielczości, model K (`obraz dlss 3`, `obraz dlsstryb 4`).
+- Shadow sam się wyłącza po 30–40 minutach bez ruchu myszy. Zanim to nastąpi: `stop`, zapis, push.
+- W Unity Hub wisi komunikat o ponownym włączeniu logowania dwuetapowego; właściciel ma to sprawdzić sam, wykonawca niczego tam nie klika.
+- `Assets/_Recovery` (około 1,3 GB) to kopie scen po awarii 15:33; nie kasować bez jego zgody.
+
+## Stan 29.12.2026, 02:20
 
 **Podział (właściciel, 29.12, 01:36–02:10):** animacje i charaktery zwierząt robi GPT, Claude ich nie rusza. Claude: dokończyć obraz i wodę na wyspie, potem miasto do końca. Nic na oko: najpierw sprawdzić w grze, potem pisać, że działa.
 
