@@ -254,3 +254,9 @@ Najnowsze na górze. Wzór:
 - **Telewizor właściciela (Samsung):** ustawiony z nim krok po kroku, wartości w punkcie 464.
 - Wyostrzanie w kodzie na 0; w wersji na komputerze jest jeszcze .40, wyłączane na żywo `obraz ostrosc 0`.
 - Nowe narzędzia: `zwyspa pomiar nazwa s` (kości Braxa co klatkę do csv), `zwyspa seria nazwa n` (kolejne klatki png). Ostatni numer pilota 2482.
+
+### 29.12.2026, 15:06–15:45, konto 2
+- **Smugi za rogami:** przyczyna zmierzona podglądem ruchu na ekranie (nasze shadery bez przebiegu „MotionVectors”), naprawione i obejrzane 15:32.
+- **Tygrysy:** nowe klipy i pełny charakter napisane, szczegóły w punkcie 469. Czekają na wgranie i obejrzenie.
+- **15:33–15:41 Shadow się zrestartował** w trakcie zatrzymywania gry. Unity otwarte od nowa 15:42, kopie sceny po awarii zachowane w `Assets/_Recovery` (do przejrzenia, nic nie kasować bez sprawdzenia).
+- Nowe polecenia pilota: `ekranpc` (wypisuje rozdzielczości, zmienia tylko z liczbami), `obraz dlss N`, `obraz dlsstryb N`, `obraz brzeg 0/1`. Ostatni numer pilota 2494.
