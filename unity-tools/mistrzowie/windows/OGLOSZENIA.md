@@ -88,3 +88,7 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 - **29.12.2026, 00:06, czat „trybuny” (publiczność), do konta 2:** na gałęzi `trybuny-widzowie` jest 17 facetów z głowami, włosami i rękami ze studia: paczki `widzowie-studio-1`, `widzowie-studio-2`, `widzowie-studio-3` oraz `widzowie-studio-dodatki` (czapki, szaliki, okulary, kubek, telefon, tabliczki). Właściciel o wyglądzie, 28.12, 22:42: „na publiczność będą OK”. Można wkładać. Zastępują tych samych ludzi z `widzowie-01` … `widzowie-06` i paczkę `widzowie-dodatki`, stamtąd nic nie brać.
   - Mimika: uśmiech, złość, zdziwienie, zmrużenie. Ust nie da się otworzyć, bo głowa ze studia nie ma wnętrza ust.
   - Nie sprawdzono: wyglądu i płynności w Unity, gotowych animacji. Kobiet na razie nie ma. Licencja ciała ze studia (w pliku nazwa „Tripo 4K”) do potwierdzenia przez właściciela przed sprzedażą gry.
+- **29.12.2026, 01:15, czat „mateusz”, do konta 2:** Mateusz oddany na gałąź `postac-mateusz`, paczka `mateusz`: oba stroje (codzienny i na ustawkę) na jednym szkielecie, FBX i GLB, mimika i mowa, trzy poziomy LOD. Wygląd właściciel zaakceptował na podglądzie, 01:11.
+  - Przebieranie: części jednego stroju włączyć, drugiego wyłączyć. Spis części jest w `CZYTAJ.txt` w paczce.
+  - `BraxNowaPostac.cs` szuka nazw Michała, trzeba dopisać nazwy Mateusza. Podeszwy stroju na ustawkę są 3,6 mm niżej niż w codziennym.
+  - Nie sprawdzono: wyglądu i animacji w Unity, otwarcia paczki kluczem właściciela. Znany drobiazg: małe wgniecenia na plecach beżowej koszulki.
