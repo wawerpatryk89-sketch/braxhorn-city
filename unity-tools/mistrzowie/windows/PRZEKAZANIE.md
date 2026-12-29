@@ -34,7 +34,20 @@ ChatGPT Work: jeśli nie masz dostępu do Unity na tym komputerze, nie zastępuj
 
 Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow zalogowaną na to konto, dodany folder BRAXHORN i zgodę na obsługę Unity oraz Unity Hub (zgody nie przechodzą między kontami).
 
-## Stan 28.12.2026, 22:05 — NAJNOWSZY (czat z 20:24)
+## Stan 29.12.2026, 02:20 — NAJNOWSZY
+
+**Podział (właściciel, 29.12, 01:36–02:10):** animacje i charaktery zwierząt robi GPT, Claude ich nie rusza. Claude: dokończyć obraz i wodę na wyspie, potem miasto do końca. Nic na oko: najpierw sprawdzić w grze, potem pisać, że działa.
+
+**Zrobione i obejrzane:** obraz (jasność, wyostrzanie, kolory), rzeki, jeziora, morze dookoła, plaża, ulewa z góry, drzewa na Rynku. Szczegóły: `DZIENNIK_PRAC.md`, wpis 00:10–02:20.
+
+**Następne, w tej kolejności:**
+1. Miasto: ławki po przestawieniu (459), błędy na Rynku i Bartodziejach, które zobaczy właściciel; niebieskawe brzegi koron drzew, blade krzewy.
+2. Wyspa: krokodyle i rekiny tam, gdzie je spotka (461); łódki, którymi da się popłynąć, i drogowskaz do przystani (456); ryby, które tylko pływają (457); ok. 60 roślin lądowych stojących w wodzie; prosta kreska na końcu rzeki; próg na moście (448); zbyt zielona trawa na wschodnich łąkach z daleka; kałuże i krople na liściach z bliska (455).
+3. Znaki przycisków PlayStation (Shadow zgłasza jego pad jako Xbox 360).
+
+**Pilot:** ostatni numer 2468, następny 2469. Polecenie położone w kolejce wykona się po bieżącym i nie odwołuje poprzedniego. Gdy właściciel gra, nie zatrzymywać gry bez uprzedzenia.
+
+## Stan 28.12.2026, 22:05 — (czat z 20:24)
 
 Kolejka pilota: ostatni numer w `DZIENNIK_PRAC.md`. Gra chodzi z `zwyspa graj`. Narzędzia do liczenia poza Unity: `narzedzia/schody/` (potrzebują plików z Shadow w tych samych katalogach co w `wy.py`).
 

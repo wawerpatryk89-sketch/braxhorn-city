@@ -231,3 +231,12 @@ Najnowsze na górze. Wzór:
 - Wgrane dziś i nieprzyjęte: wnętrza przystani z ludźmi, drogowskazy, wzgórze nad legowiskiem, liny, skoki. Przeskok przez przeszkody w próbie nie zadziałał.
 - Moje błędy: za mocne lampy we wnętrzach, postacie wstawione bez pokazania, kilka dużych rzeczy naraz bez obejrzenia, pomiar zwierząt, który nie pokazał tego, co widać na jego filmach.
 - Kolejka pilota skończona na 2382, następny numer 2383. Nic mojego nie jest zaplanowane na później.
+
+### 29.12.2026, 00:10–02:20 — obraz, woda, wyspa z góry, Rynek (Claude, konto 2)
+- **Właściciel o 01:35–01:48:** kończę z animacjami po stronie Claude, przejmuje je GPT (punkt 449). Claude robi obraz całej gry, wodę i wyspę, potem miasto do końca. O 02:10: charaktery zwierząt od GPT wejdą dopiero razem z animacjami.
+- **Obraz:** jasność liczona z całego kadru i ograniczona przez jego najjaśniejsze miejsca (`Oko.compute`, `BraxOkoMM`), wyostrzanie (`Ostrosc.shader`), kontrast i nasycenie w profilach zapisane. Na 22 zdjęciach wyspy przepalonych pikseli ok. 0,03 %.
+- **Woda:** rzeki i jeziora (`WyspaWoda.shader`), morze wokół całej wyspy z policzonych fal (`ChampionsMorze.shader`, `Fale.compute`), woda przy plaży dopasowana barwą, szew i ciemne plamy usunięte (`Woda.shader`). Jedna wersja wywaliła kompilator (różowe morze, 02:09), poprawiona i sprawdzona o 02:10.
+- **Przelot:** `zwyspa przelot` i `zwyspa przelot:plik.txt` ustawiają samą kamerę w punktach z `pilot\przelot.txt` i zapisują `prz_NAZWA.jpg`. Tak sprawdzać wyspę z góry i w deszczu.
+- **Miasto:** nowa wersja Rynku i Bartodziejów (realizm, wersja 2) w projekcie, 15 drzew w donicach. Ławki: 21 źle stojących policzonych, przestawia je `BraxR1Lawki` przy `r1 scena`.
+- **Wgrane, a nieobejrzane w ruchu:** wysiadanie kwadratem z zaklinowanego jeepa, odsuwanie od poręczy, spokojne strefy zwierząt, napis o nurkowaniu, otwarte poręcze wieży.
+- **Mój błąd:** o 01:53 gra zatrzymała mu się bez uprzedzenia, bo stare polecenie zostało w kolejce. Nowe polecenie w kolejce nie odwołuje poprzedniego.
