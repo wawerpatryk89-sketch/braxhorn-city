@@ -22,6 +22,7 @@ public sealed class Stado : MonoBehaviour
     {
         // matka z dwoma mlodymi: co drugie stado tygrysow, w tej samej liczbie sztuk (charaktery zwierzat, tygrys, p. 1)
         if (mlode == 0 && ile >= 3 && wzor && wzor.GetComponent("Tygrys")) { int h = 0; foreach (char c in name) h = h * 31 + c; if (((h + transform.GetSiblingIndex()) & 1) == 0) mlode = 2; }
+        if (Lowca) Wglab();
         srodek = transform.position; nast = Time.time + Random.Range(40f, 110f); if (!wzor) { enabled = false; return; }
         var wz = wzor.GetComponent<Zwierze>(); var br = Zwierze.BrylaDla(wz ? wz.Gatunek_ : ""); float dlugi = Mathf.Max(br.przod, br.tyl) * skala;
         for (int i = 0; i < ile; i++)
@@ -33,6 +34,12 @@ public sealed class Stado : MonoBehaviour
             var lg = g.GetComponent<LODGroup>(); if (lg) { var l = lg.GetLODs(); if (l.Length == 3) { float lb = QualitySettings.lodBias; l[0].screenRelativeTransitionHeight = Mathf.Min(.98f, .32f * lb); l[1].screenRelativeTransitionHeight = Mathf.Min(.9f, .15f * lb); l[2].screenRelativeTransitionHeight = Mathf.Min(.5f, .010f * lb); lg.SetLODs(l); } }
             var an = g.GetComponentInChildren<Animator>(); if (an) an.cullingMode = AnimatorCullingMode.CullUpdateTransforms; z.stado = this; z.Dom(p); kto.Add(z); miejsce.Add(p - srodek);
         }
+    }
+    // Dom stada tygrysow lezal na plazy przy przystani, wiec mimo zakazu staly na piasku (widziane w grze 29.12.2026, 16:17). Cale stado zaczyna w najblizszym miejscu w glebi wyspy, gdzie wokol tez jest ziemia dla niego.
+    void Wglab()
+    {
+        Vector3 c = transform.position, q; bool Dobre(Vector3 p, out Vector3 w) { if (!Grunt(p, out w)) return false; int n = 0; for (int i = 0; i < 8; i++) if (Grunt(w + Quaternion.Euler(0f, i * 45f, 0f) * Vector3.forward * rozrzut, out _)) n++; return n >= 6; }
+        if (Dobre(c, out q)) return; for (float r = 12f; r < 420f; r += 12f) for (int i = 0; i < 24; i++) if (Dobre(c + Quaternion.Euler(0f, i * 15f, 0f) * Vector3.forward * r, out q)) { transform.position = q; Debug.Log("BRAX_STADO " + name + " przeniesione z plazy o " + r + " j."); return; }
     }
     /// <summary>suchy grunt pod punktem, bez urwiska</summary>
     static readonly RaycastHit[] tr = new RaycastHit[24]; int naLadzie = -1; bool NaLadzie { get { if (naLadzie < 0) { var z = wzor ? wzor.GetComponent<Zwierze>() : null; naLadzie = z && z.Ladowe ? 1 : 0; } return naLadzie == 1; } }

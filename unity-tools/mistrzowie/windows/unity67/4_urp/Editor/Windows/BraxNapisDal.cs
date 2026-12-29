@@ -47,7 +47,7 @@ public static class BraxNapisDal
         for (int y = 0; y < H; y++) for (int x = 0; x < W; x++) for (int d = -r; d <= r; d++) { int q = y + d; if (q < 0 || q >= H) continue; int k = sz[d + r], x0 = Mathf.Max(0, x - k), x1 = Mathf.Min(W, x + k + 1); if (s[q * (W + 1) + x1] > s[q * (W + 1) + x0]) { o[y * W + x] = true; break; } } return o;
     }
 
-    public static bool Zaloz(Material m) { var t = Obraz(); if (!m || !t) return false; m.SetTexture("_MainTex", t); m.SetTexture("_EmissionMap", t); EditorUtility.SetDirty(m); return true; }
+    public static bool Zaloz(Material m) { var t = Obraz(); if (!m || !t) return false; m.SetTexture("_MainTex", t); m.SetTexture("_EmissionMap", t); m.SetFloat("_Roughness", .95f); m.SetFloat("_ReflectionStrength", 0f); /* tablica matowa: w słońcu odbijała niebo i czerń robiła się szara */ EditorUtility.SetDirty(m); return true; }
     public static string Wszystko()
     {
         AssetDatabase.DeleteAsset(Cel); int n = 0; foreach (var f in Directory.GetFiles("Assets/WyspaZwierzat/Materialy", "bud_szyldisland_*.mat")) if (Zaloz(AssetDatabase.LoadAssetAtPath<Material>(f.Replace('\\', '/')))) n++; AssetDatabase.SaveAssets(); return "napis z daleka: materiałów " + n;

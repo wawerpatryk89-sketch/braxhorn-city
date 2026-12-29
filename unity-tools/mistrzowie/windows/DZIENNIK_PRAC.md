@@ -260,3 +260,9 @@ Najnowsze na górze. Wzór:
 - **Tygrysy:** nowe klipy i pełny charakter napisane, szczegóły w punkcie 469. Czekają na wgranie i obejrzenie.
 - **15:33–15:41 Shadow się zrestartował** w trakcie zatrzymywania gry. Unity otwarte od nowa 15:42, kopie sceny po awarii zachowane w `Assets/_Recovery` (do przejrzenia, nic nie kasować bez sprawdzenia).
 - Nowe polecenia pilota: `ekranpc` (wypisuje rozdzielczości, zmienia tylko z liczbami), `obraz dlss N`, `obraz dlsstryb N`, `obraz brzeg 0/1`. Ostatni numer pilota 2494.
+
+### 29.12.2026, 15:45–16:30, konto 2
+- ZACZYNAM: klatki („mało klatek”, 15:59), liście mają się ruszać (16:00), napis BRAXHORN ISLAND z pomostu (15:57).
+- **Klatki, pomiar karty przy przystani (45 ms, 22 kl./s):** rośliny w obrazie 13 ms, w przebiegu głębi 6 ms, w cieniach 8 ms. Budynki, teren i zwierzęta razem około 6 ms. Niższa rozdzielczość daje tylko 4 ms, a dalsze rośliny z mniejszą liczbą trójkątów 6 ms, ale właściciel od razu zobaczył gorszy obraz (16:02), więc obu dróg nie używać.
+- **Napisane:** zasłonięty listek nie liczy światła (`RZasloniete`), roślina spoza części mapy cienia odpada, dokładny cień bliżej (`SZCZEGOL_CIEN .4`), liście ruszają się do 30 m i mówią wygładzaniu, dokąd się ruszyły (`RuchBlisko 31`), napis z daleka ma czarne odstępy między literami, z bliska logo bez zmian (`BraxNapisDal`, polecenie `zwyspa napisdal`).
+- Przełączniki do pomiaru w grze: `zwyspa t-ros0/1` (rośliny), `t-cien0/1` (ich cienie), `t-zw0/1` (zwierzęta), `rosl:glebia 0/1`, `rosl:ruch m`.
