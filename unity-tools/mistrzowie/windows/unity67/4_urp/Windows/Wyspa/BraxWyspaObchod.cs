@@ -66,4 +66,22 @@ public sealed class BraxPasek : MonoBehaviour
     }
     void Bieg() { if (yaw < 0f) return; BraxGymPlayer.Proba = new Vector2(0f, 1f); BraxGymPlayer.ProbaDo = Time.time + .3f; }
 }
+/// <summary>POMIAR DRGAŃ (właściciel 29.12.2026, 14:33 i 14:35: „obliczaj, nic na oko”, „jak Brax się trzęsie, nogi, stopy”). „pomiar nazwa 6”: przez 6 s w każdej klatce zapisuje miejsce korzenia, bioder, stóp i palców Braxa oraz grający klip
+/// (pilot/nazwa.csv). „seria nazwa 6”: sześć kolejnych klatek w pełnej wielkości (pilot/nazwa_0.png…), do liczenia migotania i rozmazania.</summary>
+[DefaultExecutionOrder(31000)]
+public sealed class BraxPomiar : MonoBehaviour
+{
+    public string katalog, nazwa; public float ile = 4f; public bool obrazy; readonly System.Text.StringBuilder b = new System.Text.StringBuilder(); Transform[] ko; Animation an; Transform gr; float t0; static readonly string[] Nazwy = { "Hips", "LeftUpLeg", "LeftLeg", "LeftFoot", "LeftToeBase", "RightUpLeg", "RightLeg", "RightFoot", "RightToeBase", "Head" };
+    IEnumerator Start()
+    {
+        if (obrazy) { var l = new List<Texture2D>(); int n = Mathf.Clamp((int)ile, 2, 12); for (int i = 0; i < n; i++) { yield return new WaitForEndOfFrame(); l.Add(ScreenCapture.CaptureScreenshotAsTexture()); } for (int i = 0; i < n; i++) { File.WriteAllBytes(Path.Combine(katalog, nazwa + "_" + i + ".png"), l[i].EncodeToPNG()); Destroy(l[i]); yield return null; } Destroy(gameObject); yield break; }
+        var g = BraxChampionsGry.Gracz; if (!g) { Destroy(gameObject); yield break; } gr = g.transform; var sk = gr.GetComponentsInChildren<SkinnedMeshRenderer>(false).Where(x => x.enabled && x.bones.Length > 20).OrderByDescending(x => x.bones.Length).FirstOrDefault(); var wsz = sk ? sk.bones.Where(x => x).ToArray() : gr.GetComponentsInChildren<Transform>(); ko = Nazwy.Select(n => wsz.FirstOrDefault(x => x.name.EndsWith(n))).ToArray(); an = gr.GetComponentsInChildren<Animation>().FirstOrDefault(x => x.isActiveAndEnabled && x.clip || x.GetClipCount() > 0);
+        b.Append("t;dt;rx;ry;rz;ryaw;wx;wy;wz"); foreach (var n in Nazwy) b.Append(';').Append(n).Append("x;").Append(n).Append("y;").Append(n).Append('z'); b.AppendLine(";kamx;kamy;kamz;klipy"); t0 = Time.time;
+    }
+    void LateUpdate()
+    {
+        if (ko == null || !gr) return; var ci = CultureInfo.InvariantCulture; void P(Vector3 v) => b.Append(';').Append(v.x.ToString("F5", ci)).Append(';').Append(v.y.ToString("F5", ci)).Append(';').Append(v.z.ToString("F5", ci)); b.Append((Time.time - t0).ToString("F4", ci)).Append(';').Append(Time.deltaTime.ToString("F4", ci)); P(gr.position); b.Append(';').Append(gr.eulerAngles.y.ToString("F3", ci)); P(an ? an.transform.position : Vector3.zero); foreach (var k in ko) P(k ? k.position : Vector3.zero); P(Camera.main ? Camera.main.transform.position : Vector3.zero); b.Append(';');
+        if (an) foreach (AnimationState s in an) if (s.enabled && s.weight > .001f) b.Append(s.name).Append('@').Append(s.weight.ToString("F2", ci)).Append('@').Append(s.time.ToString("F3", ci)).Append(' '); b.AppendLine(); if (Time.time - t0 < ile) return; File.WriteAllText(Path.Combine(katalog, nazwa + ".csv"), b.ToString()); ko = null; Destroy(gameObject);
+    }
+}
 #endif

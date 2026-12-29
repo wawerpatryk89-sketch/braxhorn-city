@@ -33,16 +33,17 @@ public sealed class Stado : MonoBehaviour
         }
     }
     /// <summary>suchy grunt pod punktem, bez urwiska</summary>
-    static readonly RaycastHit[] tr = new RaycastHit[24];
+    static readonly RaycastHit[] tr = new RaycastHit[24]; int naLadzie = -1; bool NaLadzie { get { if (naLadzie < 0) { var z = wzor ? wzor.GetComponent<Zwierze>() : null; naLadzie = z && z.Ladowe ? 1 : 0; } return naLadzie == 1; } }
     public bool Grunt(Vector3 p, out Vector3 w)
     {
         w = p; float naj = float.MaxValue; RaycastHit t = default; int n = Physics.RaycastNonAlloc(p + Vector3.up * 25f, Vector3.down, tr, 90f, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (tr[i].distance < naj && !tr[i].rigidbody && !(tr[i].collider is CharacterController)) { naj = tr[i].distance; t = tr[i]; }
-        if (naj == float.MaxValue || !Zwierze.JestZiemia(t) || t.normal.y < .8f || t.point.y < poziomWody + .25f) return false; w = t.point; return true;       // korona albo pien nad punktem to nie grunt (przedtem zwierze dostawalo cel w srodku drzewa)
+        if (naj == float.MaxValue || !Zwierze.JestZiemia(t) || t.normal.y < .8f || t.point.y < poziomWody + .25f) return false; if (NaLadzie && Zwierze.NieDlaZwierzat(t.collider)) return false; /* pomost, taras i schody to nie ziemia (29.12.2026, 14:35: tygrysy na pomoscie statkow) */ w = t.point; return true;       // korona albo pien nad punktem to nie grunt (przedtem zwierze dostawalo cel w srodku drzewa)
     }
     void Update()
     {
         while (ucieczki.Count > 0 && ucieczki.Peek().kiedy <= Time.time) { var u = ucieczki.Dequeue(); if (u.z && u.z.isActiveAndEnabled) { if (u.z.mozg != null) u.z.mozg.Alarm(u.od); else u.z.Uciekaj(u.od); } }
         if (aktywne) Styk(); spr -= Time.deltaTime; if (spr > 0f) return; spr = .5f; var ka = Camera.main; if (!ka) return; bool blisko = (ka.transform.position - srodek).sqrMagnitude < (aktywne ? zasieg + 30f : zasieg) * (aktywne ? zasieg + 30f : zasieg); if (blisko != aktywne) { aktywne = blisko; foreach (var z in kto) if (z) z.gameObject.SetActive(blisko); } if (!aktywne) return;
+        if (NaLadzie) foreach (var z in kto) if (z && z.mozg_Zyje && !z.NaAucie && z.transform.position.y < poziomWody - 1.2f * skala && !Natura.Widac(z.transform.position)) { for (int k = 0; k < 20; k++) { var u = Random.insideUnitCircle * rozrzut; if (!Grunt(srodek + new Vector3(u.x, 0f, u.y), out var q)) continue; z.transform.position = q; z.Dom(q); break; } }      // kto znalazl sie pod woda, wraca do stada, gdy nikt nie patrzy
         Obrona(); if (Zajete) { nast = Mathf.Max(nast, Time.time + 25f); return; } Rozsun();
         if (kto.Count > 0 && kto[0] && kto[0].mozg != null && kto[0].mozg.dzien != null && !kto[0].mozg.dzien.WStadzie) { srodek = transform.position; return; } if (Wedruje) Prowadz(); if (Time.time < nast) return; nast = Time.time + Random.Range(70f, 180f); if (kto.Count > 0 && kto[0] is Ara) { nast += Random.Range(40f, 110f); if (Natura.Noc) return; /* noca stado ar siedzi na noclegu */ Vector3 dr; for (int i = 0; i < 12; i++) { var k = Random.insideUnitCircle * teren; if (!Grunt(transform.position + new Vector3(k.x, 0f, k.y), out dr)) continue; srodek = dr; foreach (var z in kto) if (z) { z.Dom(dr); ((Ara)z).Odlec(dr + new Vector3(Random.Range(-3f, 3f), 0f, Random.Range(-3f, 3f))); } break; } return; }
         // rano i pod wieczor cale stado idzie do wody, w poludnie i noca zostaje, poza tym przenosi sie na nowa trawe
@@ -80,7 +81,7 @@ public sealed class Stado : MonoBehaviour
     /// <summary>najblizszy brzeg dla sztuki, ktora chodzi sama; false, gdy w poblizu nie ma wody</summary>
     public bool DoWody(Vector3 p, out Vector3 b) { b = p; if (!ZnajdzBrzeg()) return false; b = (p - brzeg).sqrMagnitude < 900f ? Brzeg(p) : brzeg; return true; }
     /// <summary>przenosi cale stado w inne miejsce (pokaz, ustawianie wyspy)</summary>
-    public void Przenies(Vector3 p) { transform.position = srodek = p; wedruje = PrzyWodzie = maBrzeg = brakBrzegu = false; slad.Clear(); for (int i = 0; i < kto.Count; i++) { var z = kto[i]; if (!z) continue; Vector3 q = p; for (int k = 0; k < 30; k++) { var u = Random.insideUnitCircle * rozrzut * (.5f + k * .05f); if (Grunt(p + new Vector3(u.x, 0f, u.y), out q) && z.Wolno(q)) break; } z.transform.position = q; z.Dom(q); miejsce[i] = q - p; if (z.mozg != null && z.mozg.dzien != null) z.mozg.dzien.Przerwij(); } }
+    public void Przenies(Vector3 p) { transform.position = srodek = p; wedruje = PrzyWodzie = maBrzeg = brakBrzegu = false; slad.Clear(); for (int i = 0; i < kto.Count; i++) { var z = kto[i]; if (!z) continue; Vector3 q = p, q1; for (int k = 0; k < 30; k++) { var u = Random.insideUnitCircle * rozrzut * (.5f + k * .05f); if (Grunt(p + new Vector3(u.x, 0f, u.y), out q1) && z.Wolno(q1)) { q = q1; break; } } z.transform.position = q; z.Dom(q); miejsce[i] = q - p; if (z.mozg != null && z.mozg.dzien != null) z.mozg.dzien.Przerwij(); } }
     /// <summary>jedna sztuka na zmiane stoi na czatach, reszta spokojnie je albo spi</summary>
     public bool Czuwa(Zwierze z) { if (kto.Count < 3) return false; if (Time.time > strazDo) { strazDo = Time.time + Random.Range(25f, 50f); for (int i = 0; i < kto.Count; i++) { strazNr = (strazNr + 1) % kto.Count; if (kto[strazNr] && kto[strazNr].mozg_Zyje && !(kto[strazNr].mozg != null && kto[strazNr].mozg.mlode)) break; } } return kto[strazNr] == z; }
     public int Ilu(float r, Vector3 p) { int n = 0; foreach (var z in kto) if (z && z.isActiveAndEnabled && z.mozg_Zyje && (z.transform.position - p).sqrMagnitude < r * r) n++; return n; }

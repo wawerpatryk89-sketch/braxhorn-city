@@ -246,3 +246,11 @@ Najnowsze na górze. Wzór:
 - **Wgrane:** paczka z nocy, `zwyspa zwierzeta` i `zwyspa gady` (krokodyle w trzech miejscach, pięć rekinów).
 - **Cień pod drzewami** rozjaśniony według zdjęć właściciela: `Gora` 2,7 zamiast 1,15. Obejrzane w dwóch miejscach dżungli i na pomoście.
 - **Napisane, niewgrane:** łódki do pływania, ryby. **O 14:30 gra stoi na pomoście wyspy i właściciel wchodzi. Ostatni numer pilota 2472.**
+
+### 29.12.2026, 14:30–15:06, konto 2
+- **Obejrzane w grze (14:50):** pas strzechy wiszący nad pomostem statków usunięty, cztery wiaty mają własne dachy (`zwyspa wiaty`); chmury bez ziarna (`chmury.png` odszumione, kopia wejściowa u wykonawcy).
+- **Stopy Braxa:** `zwyspa stopyspis` mierzy, `zwyspa stopy` naprawia. Idle: zawracanie stóp 20/s → 0. Kopia klipu w `BRAXHORN\Kopie\ruch_braxa`. Punch, Kick, Jump jeszcze drżą.
+- **Wgrane, w grze nieobejrzane:** wiatr narastający przed ulewą, zwierzęta tylko na ziemi (bez pomostów i tarasów), łódki, ryby.
+- **Telewizor właściciela (Samsung):** ustawiony z nim krok po kroku, wartości w punkcie 464.
+- Wyostrzanie w kodzie na 0; w wersji na komputerze jest jeszcze .40, wyłączane na żywo `obraz ostrosc 0`.
+- Nowe narzędzia: `zwyspa pomiar nazwa s` (kości Braxa co klatkę do csv), `zwyspa seria nazwa n` (kolejne klatki png). Ostatni numer pilota 2482.

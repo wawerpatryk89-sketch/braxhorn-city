@@ -18,7 +18,7 @@ public sealed class BraxPogodaMM : MonoBehaviour
     Stan NaDzis() { double x = los.NextDouble() * 2.0; foreach (var c in NaDobe) if ((x -= c.naDobe) < 0) return c.s; return Stan.Slonce; }      // front przychodzi co ok. pół doby gry, stąd razy dwa
     Stan Nastepny() => Teraz switch
     {
-        Stan.Slonce => Stan.Chmury, Stan.Chmury => NaProbe ? PoChmurach() : NaDzis(), Stan.Mzawka => los.Next(100) < 15 ? Stan.Ulewa : Stan.Schnie,
+        Stan.Slonce => Stan.Chmury, Stan.Chmury => nadchodzi, Stan.Mzawka => los.Next(100) < 15 ? Stan.Ulewa : Stan.Schnie,
         Stan.Ulewa => los.Next(100) < 25 ? Stan.Burza : Stan.Schnie, Stan.Wichura => los.Next(100) < 25 ? Stan.Burza : Stan.Slonce, Stan.Burza => los.Next(100) < 8 ? Stan.Huragan : Stan.Schnie, Stan.Huragan => Stan.Burza, _ => Stan.Slonce,
     };
     public static Stan Teraz { get; private set; }
@@ -45,10 +45,10 @@ public sealed class BraxPogodaMM : MonoBehaviour
     /// <summary>próba: piorun na wprost kamery, zatrzymany na chwilę do zdjęcia</summary>
     public static void Piorun(float trzymaj) { if (!inst) return; inst.grzmotMoc = inst.piorun.Uderz(Camera.main, true); inst.blyskT = Time.time; inst.trzymaj = Time.time + trzymaj; inst.grzmotZa = inst.piorun.Odleglosc / 340f; }
 
-    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Zeruj() { inst = null; Teraz = Stan.Slonce; Zachmurzenie = .06f; Deszcz = Mokro = Blysk = nasiaklo = 0f; Wiatr = .2f; }
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)] static void Zeruj() { inst = null; Teraz = Stan.Slonce; Zachmurzenie = .06f; Deszcz = Mokro = Blysk = nasiaklo = 0f; Wiatr = .08f; }
 
     const int Kropli = 42000, Bryzgi = 12000, Mgiel = 420, DachBok = 64; const float DachKrok = .75f;
-    float koniec, trzymaj, pogodnie = .05f, nastPogodnie, nastBlysk, blyskT = -9f, grzmotZa = -1f, grzmotMoc; Vector2 chmury; float kat = 40f; System.Random los = new System.Random();
+    Stan nadchodzi = Stan.Mzawka; float dlugo = 90f, wiatrBaza = .08f, podmuch, podmuchOd = -99f, podmuchIle = 10f, podmuchSila, nastPodmuch = 25f, burzaW; float koniec, trzymaj, pogodnie = .05f, nastPogodnie, nastBlysk, blyskT = -9f, grzmotZa = -1f, grzmotMoc; Vector2 chmury; float kat = 40f; System.Random los = new System.Random();
     Mesh krople, bryzgi, zaslona, mgielka; Material mKrople, mBryzgi, mZaslona, mMgielka; Texture2D dach; float[] wys; Vector2Int[] czyja; int kursor; AudioLowPassFilter cisza; float czasWiatru, droga, dal = 1f; Vector2 dryf; BraxPiorunMM piorun;
     AudioSource sMzawka, sUlewa, sWiatr, sLiscie, sGrzmot; readonly AudioClip[] grzmoty = new AudioClip[5]; int ostatni = -1;
     /// <summary>0..1: jak bardzo to burza (ciemniejsze niebo i ulica)</summary>
@@ -88,8 +88,11 @@ public sealed class BraxPogodaMM : MonoBehaviour
         Teraz = s; float x = (float)los.NextDouble();
         koniec = NaProbe ? s switch { Stan.Slonce => 1100f + 500f * x, Stan.Chmury => 90f, Stan.Schnie => 90f, _ => 90f + 50f * x }
             : s switch { Stan.Slonce => 2400f + 3600f * x, Stan.Chmury => 180f, Stan.Mzawka => 240f + 360f * x, Stan.Schnie => 180f, _ => 200f + 240f * x };
+        dlugo = koniec; if (s == Stan.Chmury) nadchodzi = NaProbe ? PoChmurach() : NaDzis(); /* chmury już wiedzą, co niosą, więc wiatr zdąży narosnąć */
         if (s == Stan.Chmury) kat += 40f * (x - .5f); if (s == Stan.Burza || s == Stan.Huragan) nastBlysk = 4f + 6f * x; Debug.Log("BRAX_POGODA " + s + " na " + koniec.ToString("0") + " s");
     }
+    /// <summary>jak mocno wieje tuż przed pierwszą kroplą</summary>
+    static float Przed(Stan s) => s switch { Stan.Mzawka => .085f, Stan.Ulewa => .68f, Stan.Wichura => .80f, Stan.Burza => .85f, Stan.Huragan => 1f, _ => .10f };
     void Update()
     {
         if (!BraxUstawieniaPC.Pogoda && Teraz != Stan.Slonce) Wejdz(Stan.Slonce);
@@ -100,11 +103,19 @@ public sealed class BraxPogodaMM : MonoBehaviour
         // słońce nie jest zawsze takie samo: raz bezchmurnie, raz kilka białych obłoków, raz więcej; przed deszczem chmury zbierają się powoli (właściciel 26.12, 04:38)
         if (Teraz == Stan.Slonce && (nastPogodnie -= dt) <= 0f) { nastPogodnie = 60f + 80f * (float)los.NextDouble(); double q = los.NextDouble(); pogodnie = q < .35 ? .0f : q < .75 ? .06f + .08f * (float)los.NextDouble() : .16f + .14f * (float)los.NextDouble(); }
         float cz = Teraz switch { Stan.Slonce => pogodnie, Stan.Chmury => .74f, Stan.Mzawka => .84f, Stan.Ulewa => .97f, Stan.Wichura => .78f, Stan.Burza => 1f, Stan.Huragan => 1f, _ => .42f },
-            cd = Teraz switch { Stan.Mzawka => .26f, Stan.Ulewa => 1f, Stan.Burza => .9f, Stan.Huragan => 1f, _ => 0f }, cw = Teraz switch { Stan.Slonce => .18f, Stan.Chmury => .40f, Stan.Mzawka => .28f, Stan.Ulewa => .52f, Stan.Wichura => .95f, Stan.Burza => .9f, Stan.Huragan => 1.35f, _ => .3f };
+            cd = Teraz switch { Stan.Mzawka => .26f, Stan.Ulewa => 1f, Stan.Burza => .9f, Stan.Huragan => 1f, _ => 0f }, cw = Teraz switch { Stan.Slonce => .075f, Stan.Mzawka => .085f, Stan.Ulewa => .46f, Stan.Wichura => .95f, Stan.Burza => .9f, Stan.Huragan => 1.35f, _ => .085f };
+        // WIATR PRZED DESZCZEM (właściciel 29.12.2026, 14:29 i 14:30: „delikatniejszy, sam co jakiś czas się powiększa”, 14:50: „jak normalna pogoda, delikatuśnie się te drzewa ruszają, jak mżawka, to tak samo, jak nadchodzi ulewa, stopniowo wiatr się zwiększa, to będzie oznaka”): w chmurach narasta do siły zależnej od tego,
+        // co nadchodzi, i dopiero gdy już wieje, spadają pierwsze krople; po rozpadaniu się wiatr siada do zwykłej siły tej pogody
+        bool mokre = cd > 0f; float przed = Przed(Teraz == Stan.Chmury ? nadchodzi : Teraz); if (Teraz == Stan.Chmury) { float u = Mathf.Clamp01(1f - koniec / Mathf.Min(60f, dlugo)); cw = Mathf.Lerp(.085f, przed, u * u * (3f - 2f * u)); }
+        else if (mokre && Deszcz < cd * .85f) cw = Mathf.Max(cw, przed); if (mokre && Deszcz < .01f && Wiatr < przed * .8f) cd = 0f;
         Zachmurzenie = Mathf.MoveTowards(Zachmurzenie, cz, dt / (Teraz == Stan.Slonce ? 90f : Teraz == Stan.Chmury ? 80f : 32f)); Deszcz = Mathf.MoveTowards(Deszcz, Zachmurzenie > .7f ? cd : 0f, dt / 14f); if (Deszcz > .05f) nasiaklo = Mathf.Max(nasiaklo, Deszcz); else if (Mokro <= 0f) nasiaklo = 0f;
         // po deszczu długo jest mokro (właściciel 28.12.2026, 17:59: „żeby nie było, że od razu schnie”): po mżawce ok. 5 minut gry na zegarze gracza, po ulewie ok. 13; słońce suszy szybciej, noc i chmury wolniej
         Mokro = Mathf.MoveTowards(Mokro, Deszcz > .05f ? 1f : 0f, dt / (Deszcz > .05f ? 28f : Mathf.Lerp(300f, 780f, nasiaklo) * Mathf.Lerp(.75f, 1.3f, Zachmurzenie)));
-        float poryw = Teraz == Stan.Burza || Teraz == Stan.Wichura || Teraz == Stan.Huragan ? .25f * Mathf.Sin(Time.time * .7f) * Mathf.Sin(Time.time * .23f + 1f) + .12f * Mathf.Sin(Time.time * 1.9f) : 0f; Wiatr = Mathf.MoveTowards(Wiatr, Mathf.Clamp(cw + poryw, 0f, 1.6f), dt * .25f);
+        // podmuch: co 35–85 s sam przychodzi, trwa 8–16 s, wzbiera i cichnie bez szarpnięcia; w pochmurny dzień trochę mocniejszy
+        if ((nastPodmuch -= dt) <= 0f) { nastPodmuch = 35f + 50f * (float)los.NextDouble(); podmuchOd = 0f; podmuchIle = 8f + 8f * (float)los.NextDouble(); podmuchSila = Mathf.Lerp(.05f, .10f, (float)los.NextDouble()); }
+        if (podmuchOd >= 0f && (podmuchOd += dt) < podmuchIle) { float u = podmuchOd / podmuchIle; u = Mathf.Sin(Mathf.PI * Mathf.Pow(u, .75f)); podmuch = podmuchSila * u * u; } else { podmuch = 0f; podmuchOd = -99f; }
+        burzaW = Mathf.MoveTowards(burzaW, Teraz == Stan.Burza || Teraz == Stan.Wichura || Teraz == Stan.Huragan ? 1f : 0f, dt / 8f); float poryw = burzaW * (.25f * Mathf.Sin(Time.time * .7f) * Mathf.Sin(Time.time * .23f + 1f) + .12f * Mathf.Sin(Time.time * 1.9f));
+        wiatrBaza = Mathf.MoveTowards(wiatrBaza, cw, dt * (cw > wiatrBaza ? .05f : .03f)); Wiatr = Mathf.Clamp(wiatrBaza + podmuch + poryw + .015f * Mathf.Sin(Time.time * .31f), .02f, 1.6f);
         var kier = new Vector2(Mathf.Sin(kat * Mathf.Deg2Rad), Mathf.Cos(kat * Mathf.Deg2Rad)); chmury += kier * dt * Mathf.Lerp(6f, 34f, Wiatr); Burzowo = Mathf.MoveTowards(Burzowo, Teraz == Stan.Burza || Teraz == Stan.Huragan ? 1f : 0f, dt / 20f);
         Tecza = Mathf.MoveTowards(Tecza, Mokro > .35f && Zachmurzenie < .72f && Deszcz < .25f && Teraz != Stan.Wichura ? 1f : 0f, dt / 14f);
         // sumowane w czasie, nigdy „czas × siła”: dzięki temu podmuch zmienia tempo, a nie przestawia liści i kropel w inne miejsce (stąd było szarpanie drzew, 26.12, 03:21)
@@ -116,7 +127,7 @@ public sealed class BraxPogodaMM : MonoBehaviour
         if (grzmotZa > 0f && (grzmotZa -= dt) <= 0f) Zagrzmij();
         Shader.SetGlobalVector(IdP, new Vector4(Zachmurzenie, Deszcz, Wiatr, Mokro)); Shader.SetGlobalVector(IdW, new Vector4(-chmury.x, -chmury.y, kier.x, kier.y)); Shader.SetGlobalVector(IdB, new Vector4(Blysk, piorun.Strona.x, piorun.Strona.y, 0f));
         Shader.SetGlobalVector(IdWT, new Vector4(czasWiatru, droga, Mathf.Repeat(dryf.x, 600f), Mathf.Repeat(dryf.y, 600f)));
-        float dach01 = PodDachem ? .35f : 1f, ul = Mathf.InverseLerp(.35f, .95f, Deszcz); Glos(sMzawka, Mathf.Min(1f, Deszcz * 3.2f) * (1f - .55f * ul) * dach01); Glos(sUlewa, ul * .95f * dach01); /* na wyspie zawsze słychać lekki wiatr w liściach, raz ciszej, raz mocniej (właściciel 26.12, 23:42) */ float szum = BraxWyspaGra.NaWyspie ? .055f + .075f * Mathf.PerlinNoise(Time.time * .11f, 3.7f) : 0f; Glos(sWiatr, Mathf.Max(szum * .6f, Mathf.Clamp01((Wiatr - .30f) * 1.35f) * (PodDachem ? .25f : .85f))); Glos(sLiscie, Mathf.Max(szum * 1.5f, Mathf.Clamp01((Wiatr - .22f) * 1.1f) * (PodDachem ? .1f : .55f))); sWiatr.pitch = Mathf.Lerp(.92f, 1.08f, Wiatr);
+        float dach01 = PodDachem ? .35f : 1f, ul = Mathf.InverseLerp(.35f, .95f, Deszcz); Glos(sMzawka, Mathf.Min(1f, Deszcz * 3.2f) * (1f - .55f * ul) * dach01); Glos(sUlewa, ul * .95f * dach01); /* na wyspie zawsze słychać lekki wiatr w liściach, raz ciszej, raz mocniej (właściciel 26.12, 23:42) */ float szum = BraxWyspaGra.NaWyspie ? .055f + .075f * Mathf.PerlinNoise(Time.time * .11f, 3.7f) : 0f; Glos(sWiatr, Mathf.Max(szum * .6f, Mathf.Clamp01((Wiatr - .24f) * 1.3f) * (PodDachem ? .25f : .85f))); Glos(sLiscie, Mathf.Max(szum * 1.5f, Mathf.Clamp01((Wiatr - .13f) * 1.0f) * (PodDachem ? .1f : .55f))); sWiatr.pitch = Mathf.Lerp(.92f, 1.08f, Wiatr);
         cisza.cutoffFrequency = Mathf.MoveTowards(cisza.cutoffFrequency, PodDachem ? 1600f : 20000f, Time.unscaledDeltaTime * 30000f);
     }
     void Zagrzmij()

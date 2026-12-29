@@ -68,7 +68,7 @@ float3 MMRuch(float3 ws, MMWierz v)
 {
     float3 p0 = rP0, r = ws - p0; float sk = rSk, H = max(_Wiatr.w * sk, .15), h = saturate(r.y / H), t = rCzas;
     float2 k = _BraxWiatr.zw; k = dot(k, k) > .01 ? normalize(k) : float2(.8, .6); float2 bok = float2(-k.y, k.x);
-    float w = max(_BraxPogoda.z * 1.05, .17), faza = dot(p0.xz, float2(.37, .23)), pod = BraxSzum(p0.xz * .022 - k * (_BraxWiatrT.y + t * 3.5) * .022), sila = w * (.30 + 1.1 * pod);
+    float w = max(_BraxPogoda.z * 1.05, .035), faza = dot(p0.xz, float2(.37, .23)), pod = BraxSzum(p0.xz * .022 - k * (_BraxWiatrT.y + t * 3.5) * .022), sila = w * (.30 + 1.1 * pod);
     if (_Trawa > 1.5)
     {
         // baner między dwoma drążkami: góra i dół trzymają, środek wydyma się i faluje
@@ -85,7 +85,7 @@ float3 MMRuch(float3 ws, MMWierz v)
     float ram = length(r.xz), s = h * h; float2 o = k * (sila * _Wiatr.x * H * s * (.55 + .45 * sin(t * 1.15 + faza))) + bok * (sila * _Wiatr.x * H * s * .45 * sin(t * .87 + faza * 1.7));
     float pie = _Pien * sk, g = saturate((ram - pie) / max(H * .34, .2)); g = g * g * (3. - 2. * g) * (_Pien > .9 ? smoothstep(.38, .72, h) : smoothstep(.05, .35, h)); /* gruby pień stoi jak skała, ruszają się dopiero gałęzie (właściciel 28.12, 17:55, baobab) */ float f2 = faza + dot(r, float3(.31, .23, .37)) * (7. / H); float A = _Wiatr.y * H * g * sila;
     float3 b = float3(0., (sin(t * 1.75 + f2) * .75 + sin(t * 2.9 + f2 * 1.9) * .35) * A, 0.); b.xz = k * (sin(t * 1.45 + f2 * 1.3) * A * .7 + A * .35) + bok * (sin(t * 1.95 + f2 * .8) * A * .55);
-    float3 l = _Wiatr.z * (.30 + 1.6 * sila) * float3(sin(t * 4.7 + dot(ws, float3(2.9, 2.1, 1.6))), .8 * sin(t * 5.6 + dot(ws, float3(-1.7, 2.6, 2.3))), cos(t * 4.2 + dot(ws, float3(1.9, -2.2, 2.7))));
+    float3 l = _Wiatr.z * (.06 + 1.7 * sila) * float3(sin(t * 4.7 + dot(ws, float3(2.9, 2.1, 1.6))), .8 * sin(t * 5.6 + dot(ws, float3(-1.7, 2.6, 2.3))), cos(t * 4.2 + dot(ws, float3(1.9, -2.2, 2.7))));
     ws.xz += o; ws.y -= dot(o, o) / H * .5; ws += b + l * smoothstep(.02, .2, h); float wo = H < 7.2 && _Pien < .3 ? smoothstep(.0, .30, h) : smoothstep(pie + .30, pie + 1.3, ram) * (_AlphaClip > .5 ? 1. : .75); return ws + ROdchyl(ws, p0, wo, H < 7.2 ? 1. : 0.);
 }
 float RSkala(float w) { return w - 64. * floor(w / 64.); }

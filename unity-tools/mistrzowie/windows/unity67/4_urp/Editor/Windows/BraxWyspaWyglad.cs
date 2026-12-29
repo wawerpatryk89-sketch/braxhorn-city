@@ -332,6 +332,22 @@ public static class BraxWyspaWyglad
         var b = Lokalnie(root.transform); var c = root.AddComponent<BoxCollider>(); c.center = b.center; c.size = naZiemi ? b.size : new Vector3(b.size.x, b.size.y * .45f, b.size.z); if (!naZiemi) c.center = new Vector3(b.center.x, b.min.y + b.size.y * .225f, b.center.z); return true;
     }
 
+    // ---------------- cztery wiaty na pomoście statków (właściciel 29.12.2026, 14:30, zdjęcie pasa kropek nad pomostem) ----------------
+    // W modelu snopki strzechy leżały jednym pasem 194 m nad wszystkimi wiatami naraz, więc między wiatami dach wisiał w powietrzu. Każda wiata dostaje oba własne końce snopków: lewy z pierwszej, prawy z ostatniej.
+    public static string Wiaty(Scene s)
+    {
+        var kor = s.GetRootGameObjects().FirstOrDefault(x => x.name == "Wyspa | modele"); var mf = kor ? kor.GetComponentsInChildren<MeshFilter>(true).FirstOrDefault(x => x.name == "pomost_przystan") : null; if (!mf) return "nie ma pomostu";
+        var org = PrefabUtility.GetCorrespondingObjectFromOriginalSource(mf); if (!org || !org.sharedMesh || org.sharedMesh == mf.sharedMesh) return "najpierw krok pomost"; var zr = org.sharedMesh; var ko = mf.sharedMesh; var nazwy = org.GetComponent<MeshRenderer>().sharedMaterials.Select(m => m ? m.name : "").ToArray(); int k = System.Array.FindIndex(nazwy, x => x.StartsWith("strzecha_wiazki")); if (k < 0) return "nie ma snopków";
+        float[] sr = { 70f, 25f, -65f, -110f }; const float oz = -462.5f; var v = zr.vertices; var pl = new Vector3[v.Length]; for (int i = 0; i < v.Length; i++) pl[i] = (mf.transform.TransformPoint(v[i]) - Poz) / K; var t = zr.GetTriangles(k); var zost = new List<int>(); var a = new List<int>(); var b = new List<int>(); int wyc = 0;
+        for (int i = 0; i < t.Length; i += 3) { var c = (pl[t[i]] + pl[t[i + 1]] + pl[t[i + 2]]) / 3f; var l = Mathf.Abs(c.z - oz) > 4.6f ? zost : c.x > sr[0] ? a : c.x < sr[3] ? b : null; if (l == null) { wyc++; continue; } l.Add(t[i]); l.Add(t[i + 1]); l.Add(t[i + 2]); }
+        if (a.Count < 3000 || b.Count < 3000 || wyc < 20000) return "nie poznaję snopków: " + a.Count + "/" + b.Count + "/" + wyc; ko.SetTriangles(zost, k); EditorUtility.SetDirty(ko);
+        var n = zr.normals; var u = zr.uv; var ta = zr.tangents; var co = zr.colors32; var V = new List<Vector3>(); var N = new List<Vector3>(); var U = new List<Vector2>(); var TA = new List<Vector4>(); var CO = new List<Color32>(); var T = new List<int>();
+        foreach (float x in sr) foreach (var (li, od) in new[] { (a, x - sr[0]), (b, x - sr[3]) }) { var d = mf.transform.InverseTransformVector(new Vector3(od * K, 0f, 0f)); var nr = new Dictionary<int, int>(); foreach (int i in li) { if (!nr.TryGetValue(i, out int j)) { nr[i] = j = V.Count; V.Add(v[i] + d); if (n.Length > 0) N.Add(n[i]); if (u.Length > 0) U.Add(u[i]); if (ta.Length > 0) TA.Add(ta[i]); if (co.Length > 0) CO.Add(co[i]); } T.Add(j); } }
+        var m0 = new Mesh { name = "wiaty_strzecha", indexFormat = IndexFormat.UInt32 }; m0.SetVertices(V); if (N.Count > 0) m0.SetNormals(N); if (U.Count > 0) m0.SetUVs(0, U); if (TA.Count > 0) m0.SetTangents(TA); if (CO.Count > 0) m0.SetColors(CO); m0.SetTriangles(T, 0); if (N.Count == 0) m0.RecalculateNormals(); m0.RecalculateBounds(); AssetDatabase.DeleteAsset(R + "wiaty_strzecha.asset"); AssetDatabase.CreateAsset(m0, R + "wiaty_strzecha.asset");
+        foreach (var x in mf.GetComponentsInChildren<Transform>(true).Where(x => x.name == "wiaty strzecha").ToList()) Object.DestroyImmediate(x.gameObject); var go = new GameObject("wiaty strzecha"); go.transform.SetParent(mf.transform, false); go.AddComponent<MeshFilter>().sharedMesh = m0; go.AddComponent<MeshRenderer>().sharedMaterial = mf.GetComponent<MeshRenderer>().sharedMaterials[k]; EditorSceneManager.MarkSceneDirty(s);
+        return "wiaty: pas wycięty (" + wyc + " trójkątów), nowych na czterech dachach " + T.Count / 3;
+    }
+
     // ---------------- pomost z prawdziwych desek (właściciel 26.12, 20:18: „mostek tragedia, strasznie sztuczny”) ----------------
     static readonly int[] Rzedy = { 40, 118, 197, 276, 355, 434, 512, 590, 669, 748, 826, 906, 986 };   // gdzie na zdjęciu drewna kończą się deski (piksele z 1024)
     public static string Pomost(Scene s)
@@ -368,7 +384,7 @@ public static class BraxWyspaWyglad
         foreach (float x in new[] { -23.7f, -20f, -16.3f }) Bal(new Vector3(x, Kladka(-326.2f) - .30f, -326.2f), new Vector3(x, Kladka(-294f) - .30f, -294f), .22f);
         foreach (float x in new[] { -24.35f, -15.65f }) { float o = -322.9f; for (float z = o; z < -299f; z += 2.6f) Bal(new Vector3(x, Kladka(z) - .25f, z), new Vector3(x, Kladka(z) + 1.08f, z), .15f); foreach (float h in new[] { .55f, 1.05f }) Bal(new Vector3(x, Kladka(-323.6f) + h, -323.6f), new Vector3(x, Kladka(-299.5f) + h, -299.5f), .11f); var br = new GameObject("poręcz").AddComponent<BoxCollider>(); br.transform.SetParent(go.transform, false); br.center = new Vector3(x, Kladka(-311.5f) + .55f, -311.5f); br.size = new Vector3(.14f, 1.3f, 24.2f); }
         { var d0 = new GameObject("kładka"); d0.transform.SetParent(go.transform, false); float dl = 33f, sr = -309.8f; d0.transform.localPosition = new Vector3(-20f, Kladka(sr) - .15f, sr); d0.transform.localRotation = Quaternion.Euler(-Mathf.Atan2(3.945f - 3.482f, 32.4f) * Mathf.Rad2Deg, 0f, 0f); d0.AddComponent<BoxCollider>().size = new Vector3(8.54f, .30f, dl); }
-        return "bali " + sl + ", nowych desek " + desek + ", trójkątów " + (T0.Count / 3) + ", starych wycięto " + wyc;
+        string wi = Wiaty(s); return wi + " | bali " + sl + ", nowych desek " + desek + ", trójkątów " + (T0.Count / 3) + ", starych wycięto " + wyc;
     }
 
     // ---------------- cząsteczki przy wodospadach: krople z progu, pluski i mgiełka na dole (liczby kolegi) ----------------
