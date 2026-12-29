@@ -488,6 +488,18 @@ public static class BraxWyspaWyglad
     {
         if (n.StartsWith("s_skala") || n.StartsWith("s_klif") || n.StartsWith("s_nad") || n.StartsWith("kam") || n.StartsWith("korza")) return; for (int l = 0; l < 2 && l < po.Count - 1; l++) { int t = Trojkaty(po[l].siatka); float zo = l == 0 ? t > 40000 ? .5f : t > 18000 ? .62f : 1f : t > 7000 ? .38f : t > 2500 ? .48f : 1f; if (zo > .99f) continue; bool drz = n.StartsWith("dz_") || n.StartsWith("palma") || n.StartsWith("akacja") || n.StartsWith("baobab") || n.StartsWith("namorzyn"); var m = Przerzedz(po[l].siatka, po[l].mat, zo, n + "_L" + l, !drz ? 0f : n.StartsWith("baobab") ? (l == 0 ? .05f : .16f) : l == 0 ? .016f : .055f); if (m == po[l].siatka) continue; lzejsze.Add(n + "/" + l + " " + t + "→" + Trojkaty(m)); po[l] = new BraxRoslinySpis.Poziom { siatka = m, mat = po[l].mat }; }
     }
+    // ŚREDNI POZIOM W DWÓCH KROKACH (właściciel 29.12.2026, 17:02: 50 klatek, jakość dobra). Drzewo średnie ma 3–7 tysięcy trójkątów i tak samo ciężkie było z 20 i ze 160 metrów, gdzie listek ma mniej niż dwa piksele.
+    // Od połowy drogi wchodzi to samo drzewo z 60% listków, każdy o tyle większy, żeby korona była tak samo gęsta. Dalekiego, uproszczonego modelu to nie przybliża.
+    public static string Srednie(float zost)
+    {
+        var sp = AssetDatabase.LoadAssetAtPath<BraxRoslinySpis>(R + "Wyspa_Rosliny.asset"); if (!sp) return "nie ma spisu roślin"; int ile = 0; long przed = 0, po = 0; var op = new List<string>();
+        foreach (var r in sp.rodzaje)
+        {
+            r.sredni = null; r.pol = 0f; if (zost >= .99f || r.poziomy.Length < 3 || r.poziomy[1] == null || !r.poziomy[1].siatka) continue; var z = r.poziomy[1].siatka; int t = Trojkaty(z); string n = r.nazwa; if (t < 1800 || n.StartsWith("s_skala") || n.StartsWith("s_klif") || n.StartsWith("s_nad") || n.StartsWith("kam") || n.StartsWith("korza") || r.odl.y < 34f) continue;
+            bool drz = n.StartsWith("dz_") || n.StartsWith("palma") || n.StartsWith("akacja") || n.StartsWith("baobab") || n.StartsWith("namorzyn"); var m = Przerzedz(z, r.poziomy[1].mat, zost, n + "_L1b", !drz ? 0f : n.StartsWith("baobab") ? .20f : .08f); if (m == z || Trojkaty(m) > t * .85f) continue; r.sredni = new BraxRoslinySpis.Poziom { siatka = m, mat = r.poziomy[1].mat }; r.pol = Mathf.Max(r.odl.y * .5f, 26f); ile++; przed += (long)t * r.ile; po += (long)Trojkaty(m) * r.ile; if (op.Count < 14) op.Add(n + " " + t + "→" + Trojkaty(m) + " od " + r.pol.ToString("0") + " m (koniec " + r.odl.y.ToString("0") + ")");
+        }
+        EditorUtility.SetDirty(sp); AssetDatabase.SaveAssets(); return "rodzajów z lżejszym średnim " + ile + ": " + string.Join(", ", op);
+    }
     public static string Karta(Scene s)
     {
         maleKolory.Clear(); lzejsze.Clear(); var barwy = new List<string>();

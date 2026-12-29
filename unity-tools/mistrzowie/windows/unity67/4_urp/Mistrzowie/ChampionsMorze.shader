@@ -228,7 +228,10 @@ Shader "Braxhorn/ChampionsMorze"
                 // full precision for world positions, time and derivatives on GLES3
                 float2 w = i.world.xz;
                 if (BraxSucho(w)) discard;
-                if (_BraxFaleRect.z > 0) { float2 fp = float2(w.x - _BraxFaleRect.x, _BraxFaleRect.y - w.y) * _BraxFaleRect.zw; float pasB = _BraxWyspa.x > .5 ? 64 * _BraxFaleRect.z : 0, pasM = _BraxWyspa.x > .5 ? 96 * _BraxFaleRect.w : 0; if (all(fp > float2(.0004 + pasB, .0004)) && all(fp < float2(.9996 - pasB, .9996 - pasM))) discard; }      // przy wyspie na bokach pasa oba morza zachodzą na siebie, przejście robi woda z filmu
+                if (_BraxFaleRect.z > 0) { float2 fp = float2(w.x - _BraxFaleRect.x, _BraxFaleRect.y - w.y) * _BraxFaleRect.zw; float pasB = _BraxWyspa.x > .5 ? 64 * _BraxFaleRect.z : 0, pasM = _BraxWyspa.x > .5 ? 96 * _BraxFaleRect.w : 0; if (all(fp > float2(.0004 + pasB, .0004)) && all(fp < float2(.9996 - pasB, .9996 - pasM))) discard;
+                    // DWIE WODY NA SOBIE (właściciel 29.12.2026, 17:13, film: „nałożyłeś dobrą na złą chyba?”). Tam, gdzie brzeg skręca w morze, płycizna wypadała w pasie, w którym obie wody leżą razem, i gdy fala się cofała, spod piany wychodziła stara tafla o prostych krawędziach.
+                    // Przy samym brzegu zostaje jedna woda, ta liczona. Stara jest dopiero od 34 m od brzegu, już schowana głębiej, i na skraju pasa, gdzie fale z filmu gasną do zera.
+                    if (_BraxWyspa.x > .5) { float2 mrg = 36 * _BraxFaleRect.zw; if (all(fp > float2(mrg.x, .0004)) && all(fp < float2(1 - mrg.x, 1 - mrg.y)) && Pole(w, 0).x < 34) discard; } }      // przy wyspie na bokach pasa oba morza zachodzą na siebie, przejście robi woda z filmu
                 float3 eye = _WorldSpaceCameraPos.xyz - i.world;
                 float dist = max(length(eye), .001);
                 float3 V = eye / dist;

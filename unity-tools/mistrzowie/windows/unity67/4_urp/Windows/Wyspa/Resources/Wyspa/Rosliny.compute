@@ -21,11 +21,12 @@ bool Zasloniety(float3 s, float ra)
     if (!_Zasl) return false; float3 v = mul(_StWidok, float4(s, 1)).xyz; ra *= 1.06; float zb = -v.z - ra; if (zb < 2.) return false; float2 c = v.xy * _StRzut.xy / -v.z, h = ra * _StRzut.xy / zb, a = (c - h) * .5 + .5, b = (c + h) * .5 + .5; if (any(a < 0.) || any(b >= 1.)) return false;
     float2 w = (b - a) * float2(256, 128); int p = (int)ceil(log2(max(max(w.x, w.y), 1.))); if (p > 5) return false; int2 q = int2(256, 128) >> p, i0 = (int2)(a * q), i1 = min((int2)(b * q), q - 1); int o = GOd[p]; float g = max(max(_Glebia[o + i0.y * q.x + i0.x], _Glebia[o + i0.y * q.x + i1.x]), max(_Glebia[o + i1.y * q.x + i0.x], _Glebia[o + i1.y * q.x + i1.x])); return zb > g * 1.02 + .4;
 }
-[numthreads(64, 1, 1)] void Zeruj(uint3 id : SV_DispatchThreadID) { if ((int)id.x < _IleRoz * 4) _Licznik[id.x] = 0; }
+#define LP 5
+[numthreads(64, 1, 1)] void Zeruj(uint3 id : SV_DispatchThreadID) { if ((int)id.x < _IleRoz * LP) _Licznik[id.x] = 0; }
 // Poziomy szczegółów przenikają się (właściciel 27.12, 00:03: „jak to się rysuje słabo, przede mną wszystko, trawa”): w pasie przejścia sztuka jest na dwóch poziomach naraz, piksele dzielą się między nie szumem,
 // a każda kępa zmienia się w trochę innej odległości, więc nie ma linii idącej przed graczem. Numer sztuki: 21 bitów, wyżej 8 bitów przejścia i znak, czy poziom dopiero się pojawia.
 float Los1(uint n) { n = (n << 13) ^ n; n = n * (n * n * 15731u + 789221u) + 1376312589u; return (n & 0x7fffffffu) / 2147483647.; }
-void Daj(uint id, uint t, Rodz r, uint l, uint f) { uint n; InterlockedAdd(_Licznik[t * 4 + l], 1, n); _Widac[r.ad.x * 4 + l * r.ad.y + n] = id | (f << 21); }
+void Daj(uint id, uint t, Rodz r, uint l, uint f) { uint n; InterlockedAdd(_Licznik[t * LP + l], 1, n); _Widac[r.ad.x * LP + l * r.ad.y + n] = id | (f << 21); }
 [numthreads(64, 1, 1)] void Licz(uint3 id : SV_DispatchThreadID)
 {
     if ((int)id.x >= _Ile) return; float4 a = _Sztuki[id.x * 2], b = _Sztuki[id.x * 2 + 1]; uint t = (uint)(b.y + .5); Rodz r = _Rodzaje[t]; float ra = r.odl.w * a.w; float3 s = a.xyz + float3(0, r.inne.x * a.w, 0); float d = distance(s, _Oko.xyz), dm = d / (a.w * _Mnoz * SZCZEGOL);
@@ -33,7 +34,8 @@ void Daj(uint id, uint t, Rodz r, uint l, uint f) { uint n; InterlockedAdd(_Licz
         float sA = _CienDokladny * SZCZEGOL_CIEN + ra, sB = sA * 1.55, dr = max(ra * _CienKrotnosc, 1.); uint gas = (uint)(saturate((d / dr - .72) / .28) * 255. + .5), q = (uint)(saturate((d - sA) / (sB - sA)) * 255. + .5), dal = dm < r.odl.z ? 2 : 3; if (d < sB) { Daj(id.x, t, r, 1, max(q, gas)); if (q > 0 && gas == 0) Daj(id.x, t, r, dal, q | 256u); } else Daj(id.x, t, r, dal, gas); } return; }      // cień: dokładny model tylko blisko, dalej uproszczony; małe rośliny z daleka cienia nie rzucają
     if (_Cien == 2 && d - ra > _Blisko) return;      // ruch: tylko to, co blisko
     bool cz = r.inne.z > r.odl.z; float4 k = float4(r.odl.xyz, cz ? r.inne.z : r.odl.z) * lerp(.84, 1.12, Los1(id.x)); if (dm >= k.w) return; [unroll] for (int i = 0; i < 6; i++) if (dot(_Plaszcz[i].xyz, s) + _Plaszcz[i].w < -ra) return; if (Zasloniety(s, ra)) return;
-    uint l = dm < k.x ? 0 : dm < k.y ? 1 : dm < k.z ? 2 : 3; float kon = l == 0 ? k.x : l == 1 ? k.y : l == 2 ? k.z : k.w; uint q = (uint)(saturate((dm / kon - .74) / .26) * 255. + .5); Daj(id.x, t, r, l, q); if (l < (cz ? 3u : 2u) && q > 0) Daj(id.x, t, r, l + 1, q | 256u);
+    float pol = r.inne.w * (k.y / max(r.odl.y, 1e-3)); bool m5 = pol > 0. && pol < k.y; uint l = dm < k.x ? 0 : dm < k.y ? (m5 && dm >= pol ? 4 : 1) : dm < k.z ? 2 : 3; float kon = l == 0 ? k.x : l == 1 && m5 ? pol : l == 1 || l == 4 ? k.y : l == 2 ? k.z : k.w;
+    uint nast = l == 0 ? 1 : l == 1 ? (m5 ? 4 : 2) : l == 4 ? 2 : 3; bool jest = l == 3 ? false : l == 2 ? cz : true; uint q = (uint)(saturate((dm / kon - .74) / .26) * 255. + .5); Daj(id.x, t, r, l, q); if (jest && q > 0) Daj(id.x, t, r, nast, q | 256u);
 }
 [numthreads(64, 1, 1)] void Rozkazy(uint3 id : SV_DispatchThreadID) { if ((int)id.x < _IleKluczy) _Args.Store(id.x * 20 + 4, _Licznik[_Klucze[id.x]]); }
 
