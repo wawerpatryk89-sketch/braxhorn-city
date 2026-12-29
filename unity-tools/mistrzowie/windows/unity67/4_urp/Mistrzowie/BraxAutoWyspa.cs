@@ -19,6 +19,26 @@ public sealed partial class BraxChampionsCar
     {
         if (!WTerenie || Spada) return false; pion = 0f; Wypadl(Vector3.zero, Quaternion.Euler(0f, transform.eulerAngles.y, 0f), 0); physicsBody.linearVelocity = pchnij; physicsBody.angularVelocity = obrot; speed = 0f; Huk(physicsBody.position, 1f); return true;
     }
+    // ---------------- W RĘKACH GORYLA (właściciel 29.12.2026, 00:25: „powinien mieć możliwość złapać ten samochód i rzucić, wtedy wypada z samochodu”) ----------------
+    // Ktoś wielki trzyma auto za zderzak albo próg: ta strona idzie w górę, a koła po drugiej stronie stoją na ziemi. Miejsca chwytu i oś obrotu są zmierzone na modelu jeepa (metry modelu).
+    public bool Trzymane { get; private set; } Vector3 chwA, chwPiw, chwP0; Quaternion chwR0; float chwOd;
+    /// <summary>jak daleko od środka auta jest ściana, za którą chwyta (przód, tył, bok)</summary>
+    public static float Sciana(Vector3 a) => Mathf.Abs(a.z) > .5f ? 2.33f : .93f;
+    /// <summary>wysokość chwytu i odległość od niego do osi obrotu</summary>
+    public static Vector2 Dzwignia(Vector3 a) => Mathf.Abs(a.z) > .5f ? new Vector2(.60f, 4.06f) : new Vector2(.46f, 1.76f);
+    public bool Chwyc(Vector3 a)
+    {
+        if (!WTerenie || Spada || Trzymane) return false; Trzymane = true; chwOd = Time.time; chwA = a; speed = 0f; control = Vector2.zero; steerInput = 0f; chwP0 = physicsBody.position; chwR0 = physicsBody.rotation; chwPiw = (Mathf.Abs(a.z) > .5f ? new Vector3(0f, .42f, a.z > 0f ? -1.76f : 1.80f) : new Vector3(-a.x * .86f, .10f, 0f)) * worldScale; return true;
+    }
+    public void Unies(float kat) { if (!Trzymane) return; chwOd = Time.time; var r = chwR0 * Quaternion.AngleAxis(kat, Vector3.Cross(chwA, Vector3.up)); physicsBody.MoveRotation(r); physicsBody.MovePosition(chwP0 + chwR0 * chwPiw - r * chwPiw); }
+    /// <summary>miejsce na dłoń: s = -1 albo 1 wzdłuż krawędzi</summary>
+    public Vector3 Uchwyt(float s) => transform.TransformPoint((Mathf.Abs(chwA.z) > .5f ? new Vector3(s * .62f, .60f, chwA.z * 2.30f) : new Vector3(chwA.x * .90f, .46f, s * .62f)) * worldScale);
+    public void Pusc(bool opada) { if (!Trzymane) return; Trzymane = false; if (!opada) return; var e = physicsBody.rotation.eulerAngles; pochX = Mathf.DeltaAngle(0f, e.x); pochZ = Mathf.DeltaAngle(0f, e.z); vPochX = vPochZ = 0f; }
+    /// <summary>kierowca wypada z lecącego auta: ciało przejmuje fizyka, uderza o ziemię, koziołkuje i wstaje samo. Od tego nie ginie</summary>
+    public bool WyrzucKierowce(Vector3 dodaj)
+    {
+        var g = driver; if (!g || !physicsBody) return false; var v = physicsBody.isKinematic ? Vector3.zero : physicsBody.linearVelocity; float y = g.transform.eulerAngles.y; EmergencyExit(); bool ok = BraxUpadekMM.Wyrzuc(g, v * .7f + dodaj, bodyCollider); g.transform.rotation = Quaternion.Euler(0f, y, 0f); return ok;
+    }
     /// <summary>cios w maskę bez wywrotki: auto siada na resorach i cofa się</summary>
     [System.NonSerialized] public float wstrzasOd = -9f; public void Wstrzasnij(Vector3 skad, float moc) { wstrzasOd = Time.time; var d = transform.InverseTransformDirection(transform.position - skad); vPochX += Mathf.Sign(-d.z) * -95f * moc; vPochZ += Mathf.Sign(d.x) * -40f * moc; speed = -Mathf.Sign(d.z) * -2.2f * moc * worldScale; if (physicsBody) Huk(physicsBody.position, moc); }
 

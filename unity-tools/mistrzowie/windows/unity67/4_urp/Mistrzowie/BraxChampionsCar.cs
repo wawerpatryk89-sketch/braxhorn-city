@@ -185,7 +185,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         if (Proxy) return helikopter.Wykonaj(position);
         if (driver)
         {
-            if (!transition && (Mathf.Abs(speed) < .25f || Time.time - wstrzasOd < 1.6f && Mathf.Abs(speed) < 4f * worldScale))   /* 29.12, 00:25: "nie moge wyjsc z samochodu" - cios goryla popychal auto, a wysiasc wolno bylo tylko ze stojacego */
+            if (!transition && !Trzymane && !Spada && (Mathf.Abs(speed) < .25f || Time.time - wstrzasOd < 1.6f && Mathf.Abs(speed) < 4f * worldScale))   /* 29.12, 00:25: "nie moge wyjsc z samochodu" - cios goryla popychal auto, a wysiasc wolno bylo tylko ze stojacego */
             {
                 Vector3 exit;
                 if (SafeExit(out exit)) StartCoroutine(Exit(exit));
@@ -868,6 +868,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
     void FixedUpdate()
     {
         if (Spada && physicsBody && bodyCollider) { KrokUpadku(Time.fixedDeltaTime); return; }
+        if (Trzymane) { if (Time.time - chwOd > 1.5f) Pusc(true); return; }      // w rękach goryla: kierownica i gaz nic nie dają
         if (Proxy || !driver || transition || !physicsBody || !bodyCollider) return;
         if (!KierowcaSPKP(driver)) { speed = 0f; control = Vector2.zero; steerInput = 0f; return; }
         float dt = Time.fixedDeltaTime;

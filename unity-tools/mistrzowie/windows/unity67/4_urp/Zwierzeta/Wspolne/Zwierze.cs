@@ -185,10 +185,10 @@ public abstract class Zwierze : MonoBehaviour
     // CIALA NIE WCHODZA NA SIEBIE (wlasciciel 28.12.2026, 23:54: "slonie sie koliduja"): takze w marszu; dwa duze ciala, ktore sie stykaja, lagodnie zsuwaja sie na boki
     void Rozpychaj(float dt)
     {
-        if (!zBryla || SamoSteruje || NaAucie || Skacze_ || Gatunek_ == "Malpa" || !Natura.Blisko(transform.position, 110f) || mozg != null && (!mozg.Zyje || mozg.co == Charakter.Zamiar.Zabawa)) return; float R = 7f * skala;
+        if (!zBryla || SamoSteruje || NaAucie || Skacze_ || Gatunek_ == "Malpa" || !Natura.Blisko(transform.position, 110f) || mozg != null && !mozg.Zyje) return; float R = 7f * skala;
         foreach (var o in Wszystkie)
         {
-            if (o == this || !o.zBryla || o.SamoSteruje || o.Skacze_ || !o.isActiveAndEnabled || o.mozg != null && !o.mozg.Zyje || o.Gatunek_ != Gatunek_ || o.mozg != null && o.mozg.co == Charakter.Zamiar.Zabawa) continue; var d = transform.position - o.transform.position; d.y = 0f; if (d.sqrMagnitude > R * R) continue; float luz = MiedzyCialami(this, o), chce = .16f * (Szer + o.Szer); if (luz > chce) continue;
+            if (o == this || !o.zBryla || o.SamoSteruje || o.Skacze_ || !o.isActiveAndEnabled || o.mozg != null && !o.mozg.Zyje || o.Gatunek_ != Gatunek_) continue; bool zab = mozg != null && mozg.Bawi || o.mozg != null && o.mozg.Bawi; /* w zabawie ciala sie dotykaja, ale nie wchodza jedno w drugie */ var d = transform.position - o.transform.position; d.y = 0f; if (d.sqrMagnitude > R * R) continue; float luz = MiedzyCialami(this, o), chce = (zab ? .02f : .16f) * (Szer + o.Szer); if (luz > chce) continue;
             var bok = d.sqrMagnitude > .04f ? d.normalized : transform.right; var pop = Vector3.Cross(Vector3.up, transform.forward); bok = Vector3.Slerp(bok, pop * Mathf.Sign(Vector3.Dot(bok, pop) + (GetHashCode() < o.GetHashCode() ? .01f : -.01f)), .55f); Vector3 g; var cel = transform.position + bok * Mathf.Min((chce - luz) * .5f, 1.15f * skala * dt); if (Grunt(cel, out g)) transform.position = new Vector3(cel.x, transform.position.y, cel.z);
         }
     }

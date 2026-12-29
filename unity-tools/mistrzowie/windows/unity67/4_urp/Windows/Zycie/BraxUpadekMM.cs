@@ -25,10 +25,18 @@ public sealed class BraxUpadekMM : MonoBehaviour
     {
         c = g.GetComponent<BraxCialo>(); if (!c) c = g.GetComponentInChildren<BraxCialo>(true); if (!c || !c.gotowe) return; K = g.body.height / 1.8f; BraxSkokMM.Porzuc(); var przod = g.transform.forward * Mathf.Max(1.6f, g.PredkoscMM); var ped = przod + Vector3.down * v; if (h.normal.y < .74f) ped += Vector3.ProjectOnPlane(Vector3.down, h.normal).normalized * 2.5f;
         c.enabled = true; if (c.Ruch == null) c.PrzejmijPoze(); c.PrzejmijPoze(); if (g.body.enabled) g.body.enabled = false; g.MoveInput("0,0"); lot = BraxLotMM.Rzuc(c, g.transform, ped, g.transform.right * 4.5f, K); if (!lot) { g.body.enabled = true; c.enabled = false; return; }
-        lot.trzymaj = true; lot.stoki = true; stan = 1; t = spokoj = 0f; bylaV = ped.magnitude; moc = v; smierc = false; Opis = "spadł z prędkością " + v.ToString("F1") + ", stok " + (h.normal.y < .74f); Uderz(v, true);
+        lot.trzymaj = true; lot.stoki = true; stan = 1; t = spokoj = 0f; bylaV = ped.magnitude; moc = v; smierc = false; lagodnie = false; Opis = "spadł z prędkością " + v.ToString("F1") + ", stok " + (h.normal.y < .74f); Uderz(v, true);
     }
+    /// <summary>wyrzucony z auta (29.12.2026, 00:25): to samo koziołkowanie i wstawanie co po upadku ze skały, ale sam lot nie zabija</summary>
+    public static bool Wyrzuc(BraxGymPlayer kto, Vector3 v, Collider auto)
+    {
+        if (!j || !kto || j.stan != 0 || BraxZdrowieMM.Trzymany || BraxZdrowieMM.Lezy) return false; j.g = kto; j.c = kto.GetComponent<BraxCialo>(); if (!j.c) j.c = kto.GetComponentInChildren<BraxCialo>(true); var c = j.c; if (!c || !c.gotowe) return false; j.K = kto.body.height / 1.8f; BraxSkokMM.Porzuc(); c.enabled = true; if (c.Ruch == null) c.PrzejmijPoze(); c.PrzejmijPoze();
+        if (kto.body.enabled) kto.body.enabled = false; kto.MoveInput("0,0"); j.lot = BraxLotMM.Rzuc(c, kto.transform, v, kto.transform.right * 5.5f + Vector3.up * 2f, j.K, default, 0f, auto); if (!j.lot) { kto.body.enabled = true; c.enabled = false; return false; } j.lot.trzymaj = true; j.lot.stoki = true; j.stan = 1; j.t = j.spokoj = 0f; j.bylaV = v.magnitude; j.moc = 13f; j.smierc = false; j.lagodnie = true; Opis = "wypadł z auta z prędkością " + v.magnitude.ToString("F1"); return true;
+    }
+    bool lagodnie;
     void Uderz(float v, bool pierwszy)
     {
+        if (lagodnie) { var q = BraxLot(); BraxGlosy.Zagraj(BraxGlosy.Upadek, q, Mathf.Clamp01(.35f + v * .04f)); if (v > 9f) BraxGlosy.Zagraj(BraxGlosy.Cios, q, .7f); BraxKamAtak.Wstrzas(Mathf.Clamp(v * .04f, .12f, .8f)); if (BraxZdrowieMM.Hp > 42f) BraxZdrowieMM.Potluczony(Mathf.Min(BraxZdrowieMM.Hp - 40f, Mathf.Lerp(3f, 26f, Mathf.InverseLerp(4f, 18f, v)))); return; }
         float ile = pierwszy ? Mathf.Lerp(5f, 78f, Mathf.InverseLerp(9f, 27f, v)) : Mathf.Lerp(1f, 14f, Mathf.InverseLerp(5f, 16f, v)); var p = BraxLot(); BraxGlosy.Zagraj(BraxGlosy.Upadek, p, Mathf.Clamp01(.35f + v * .04f)); if (v > 9f) BraxGlosy.Zagraj(BraxGlosy.Cios, p, .7f); BraxKamAtak.Wstrzas(Mathf.Clamp(v * .04f, .12f, .8f)); if (!smierc && BraxZdrowieMM.Upadl(ile, lot)) smierc = true;
     }
     Vector3 BraxLot() => lot ? lot.Miednica : g ? g.transform.position : Vector3.zero;

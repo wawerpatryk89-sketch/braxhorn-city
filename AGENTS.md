@@ -3,6 +3,9 @@
 > **GŁÓWNA WSKAZÓWKA WŁAŚCICIELA (25.12.2026, 23:46): tworzymy grę na Windows bardziej realistyczną niż GTA 6.**
 > Ani jednego kwadratowego, kanciastego albo płaskiego kształtu: drzew, kół, ludzi, mebli, budynków. Wszystko ma wyglądać jak prawdziwe, z bliska i w ruchu. Dotyczy każdego wykonawcy i każdej rzeczy. Co tego nie spełnia, wraca do poprawy.
 
+> **ANIMACJE NIGDY NA OKO (właściciel, 29.12.2026, 01:03): „Nie masz nic robić na oko. Od teraz nic. Chodzi o animację, to nie robimy nigdy żadnej na oko.”**
+> Każdy ruch liczyć na prawdziwym modelu i szkielecie: gdzie w każdej chwili są stopy, dłonie, pysk i głowa, czego dotykają, czy nic w nic nie wchodzi. Dopiero policzone wgrywać, potem obejrzeć w grze.
+
 > **ZAKAZ (właściciel, 26.12.2026, 16:12) — czytać przed zrobieniem czegokolwiek z postaciami.**
 > 1. **Jeden czat robi jedną postać naraz.** Nigdy dwie. Następną bierze dopiero, gdy właściciel zaakceptuje poprzednią.
 > 2. **Zawodników ligi nie ruszać w ogóle:** Brax, Nyxa, Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog. **Brax nie jest do zmiany.** Nie poprawiać, nie przerabiać, nie robić od nowa, nie dorabiać strojów, nie robić „lepszych wersji”.

@@ -65,10 +65,10 @@ public sealed class BraxKoro : MonoBehaviour
     public static readonly System.Collections.Generic.List<Transform> Ekipa = new System.Collections.Generic.List<Transform>();
     public void Zly(float ile) { zl = Mathf.Clamp01(zl + ile); }
     // CIOS TRAFIA W CIAŁO (właściciel 28.12.2026, 20:38): dłonie w chwili uderzenia dochodzą do klatki piersiowej, a przy trafieniu ruch zatrzymuje się na mgnienie, jak przy prawdziwym ciężarze
-    Vector3 ciosM = new Vector3(0f, .6f, 1.35f); float stopklatka, bylaSzyb = -1f; struct Reka { public Transform a, b, c; } readonly Reka[] rece = new Reka[2]; float wagaR; Vector3 celR;
+    Vector3 ciosM = new Vector3(0f, .6f, 1.35f); float stopklatka, bylaSzyb = -1f; struct Reka { public Transform a, b, c, d; } readonly Reka[] rece = new Reka[2]; float wagaR; Vector3 celR;
     void Zmierz()
     {
-        foreach (var t in GetComponentsInChildren<Transform>(true)) { int i = t.name.EndsWith(".L") ? 0 : t.name.EndsWith(".R") ? 1 : -1; if (i < 0) continue; if (t.name.StartsWith("Upper.")) rece[i].a = t; else if (t.name.StartsWith("Fore.")) rece[i].b = t; else if (t.name.StartsWith("Palm.")) rece[i].c = t; }
+        foreach (var t in GetComponentsInChildren<Transform>(true)) { int i = t.name.EndsWith(".L") ? 0 : t.name.EndsWith(".R") ? 1 : -1; if (i < 0) continue; if (t.name.StartsWith("Upper.")) rece[i].a = t; else if (t.name.StartsWith("Fore.")) rece[i].b = t; else if (t.name.StartsWith("Palm.")) rece[i].c = t; else if (t.name.StartsWith("Fingers.")) rece[i].d = t; }
         var k = ruch["Smash"]; if (k == null || !dl1 || !dl2) return; k.clip.SampleAnimation(ruch.gameObject, 13f / 24f); ciosM = Quaternion.Inverse(transform.rotation) * ((dl1.position + dl2.position) * .5f - transform.position) / K; ciosM.y = 0f; var te = ruch[N[(int)s]]; if (te != null) te.clip.SampleAnimation(ruch.gameObject, te.time);
     }
     void Stopklatka(float dt)
@@ -80,9 +80,11 @@ public sealed class BraxKoro : MonoBehaviour
         if (!r.a || !r.b || !r.c || w <= 0f) return; Vector3 A = r.a.position, B = r.b.position, C = r.c.position; cel = Vector3.Lerp(C, cel, w); var k = cel - A; float l1 = (B - A).magnitude, l2 = (C - B).magnitude, L = Mathf.Clamp(k.magnitude, Mathf.Abs(l1 - l2) * 1.05f, (l1 + l2) * .985f); if (k.sqrMagnitude < 1e-6f) return; k.Normalize();
         var n = Quaternion.FromToRotation(C - A, k) * (B - A - Vector3.Project(B - A, C - A)); n -= Vector3.Project(n, k); if (n.sqrMagnitude < 1e-8f) return; n.Normalize(); float x = (l1 * l1 + L * L - l2 * l2) / (2f * L), y = Mathf.Sqrt(Mathf.Max(0f, l1 * l1 - x * x)); var B2 = A + k * x + n * y; var rc = r.c.rotation; r.a.rotation = Quaternion.FromToRotation(B - A, B2 - A) * r.a.rotation; r.b.rotation = Quaternion.FromToRotation(r.c.position - r.b.position, A + k * L - r.b.position) * r.b.rotation; r.c.rotation = rc;
     }
+    float wagaCh;
     void Rece()
     {
-        float w = 0f; if (s == S.Smash && ruch["Smash"] != null && atak) { float t = ruch["Smash"].time - 13f / 24f; w = t < 0f ? Mathf.SmoothStep(0f, 1f, 1f + t / .15f) : Mathf.SmoothStep(1f, 0f, (t - .05f) / .22f); celR = autoKol ? maska : BraxZdrowieMM.Klatka_ + Vector3.up * (.10f * K); if ((celR - transform.position).sqrMagnitude > 9f * K * K) w = 0f; }
+        bool trz = autoEt == 2 && trzymaneAuto && trzymaneAuto.Trzymane; wagaCh = Mathf.MoveTowards(wagaCh, trz ? 1f : 0f, Time.deltaTime * (trz ? 2.6f : 9f)); if (trz && rece[0].a && rece[1].a) { var p0 = trzymaneAuto.Uchwyt(-1f); var p1 = trzymaneAuto.Uchwyt(1f); for (int i = 0; i < 2; i++) { var r = rece[i]; float str = Vector3.Dot(r.a.position - transform.position, transform.right); bool pierw = Vector3.Dot(p0 - p1, transform.right) * str > 0f; var cel = pierw ? p0 : p1; for (int n = 0; n < 2; n++) RekaDo(r, r.d ? cel - (r.d.position - r.c.position) : cel, Mathf.SmoothStep(0f, 1f, wagaCh)); } return; }
+        float w = 0f; if (s == S.Smash && ruch["Smash"] != null && atak) { float t = ruch["Smash"].time - 13f / 24f; w = t < 0f ? Mathf.SmoothStep(0f, 1f, 1f + t / .15f) : Mathf.SmoothStep(1f, 0f, (t - .05f) / .22f); celR = autoKol ? maska : BraxZdrowieMM.Klatka_ + Vector3.up * (.10f * K); if ((celR - transform.position).sqrMagnitude > (autoKol ? 12.5f : 9f) * K * K) w = 0f; }
         wagaR = Mathf.MoveTowards(wagaR, w, Time.deltaTime * 14f); if (wagaR <= .01f || !rece[0].a) return; for (int i = 0; i < 2; i++) { var c = celR + transform.right * ((i == 0 ? -.13f : .13f) * K); if (rece[i].c && Vector3.Dot(rece[i].c.position - transform.position, transform.right) * (i == 0 ? -1f : 1f) < 0f) c = celR - transform.right * ((i == 0 ? -.13f : .13f) * K); if ((c - rece[i].c.position).magnitude < 1.5f * K) RekaDo(rece[i], c, wagaR); }
     }
     void Dlonie() { if (dl1) return; foreach (var t in GetComponentsInChildren<Transform>(true)) { if (t.name == "Palm.L") dl1 = t; else if (t.name == "Palm.R") dl2 = t; } Zmierz(); }
@@ -96,6 +98,7 @@ public sealed class BraxKoro : MonoBehaviour
         wiek += dt; Stopklatka(dt); Odglosy(); if (kierunek.sqrMagnitude < .1f) kierunek = transform.forward; bool teren = kogo && WTerenie(celP, 0f), blisko = kogo && !teren && WTerenie(celP, 9f * K); float doKwiatu = wolnyG && BraxAurelia.Kwitnie ? Vector3.Distance(gp, kwiat) : 1e9f; bool szybko = Natura.GraczBiegnie;
         // śpi w nocy: słyszy bieg z daleka, skradanie dopiero z bliska
         if (spi) { if (!Noc || kogo && zas < (szybko ? 24f : 6.5f) * K || doKwiatu < 1.9f * K) { spi = false; budzik = 1.1f; Graj(S.Alert); zl = Mathf.Max(zl, .35f); } else { if (s != S.Idle) Graj(S.Idle); Postaw(dt); Zlosc = zl; return; } } if (budzik > 0f) { budzik -= dt; if (kogo) Obroc(celP - transform.position, 120f, dt); Postaw(dt); return; }
+        Bryla(); if (autoEt == 3) { Rzucil(g, dt); return; }
         if (etap > 0) { Scena(dt); return; }
         if (s == S.Climb || s == S.Descend || s == S.Watch) { if (teren) zl = Mathf.Clamp01(zl + dt * .10f); NaPniu(teren || doKwiatu < 12f * K, dt); return; }
         if (teren || atak) spokoj = 0f; else spokoj += dt; float cofa = kogo && Vector3.Dot(Natura.GraczPredkosc, celP - transform.position) > 1f ? 1f : 0f;
@@ -104,7 +107,8 @@ public sealed class BraxKoro : MonoBehaviour
         if (teren && !intruz) { intruz = true; pokaz = 0; if (s == S.Walk || s == S.Idle) Graj(S.Alert); } if (intruz && spokoj > 7f) { intruz = false; punkt = 1; przerwa = .5f; Graj(S.Roar); }
         if (intruz)
         {
-            var d = celP - transform.position; d.y = 0f; if (teren && (zl > .78f || doKwiatu < 2.6f * K)) { atak = true; pogon = 0f; zlapal = false; Graj(S.Charge); Atakuj(kogo, celP, g, dt); return; }
+            var d = celP - transform.position; d.y = 0f; if (teren && (zl > .78f || doKwiatu < 2.6f * K || autoKol && zl > .24f))      /* auto na jego placu: rusza sam, nie czeka, aż ktoś podjedzie pod pięści (29.12.2026, 00:26) */
+                { atak = true; pogon = 0f; zlapal = false; Graj(S.Charge); Atakuj(kogo, celP, g, dt); return; }
             bool pokazuje = s == S.Alert || s == S.Roar || s == S.Display || s == S.Smash; if (pokazuje) { Obroc(d, 150f, dt); if (wiek < (s == S.Alert ? Mathf.Min(dl, .9f) : dl)) { Postaw(dt); return; } }
             // ktoś idzie do kwiatu: staje między nim a Aurelią, zamiast ganiać tego, kto go odciąga
             if (wolnyG && doKwiatu < 13f * K && teren) { var mie = Vector3.Lerp(kwiat, gp, .45f); mie.y = transform.position.y; if ((mie - transform.position).magnitude > 1.6f * K) { if (!Idz(mie, true, 1.3f * K, dt)) { Postaw(dt); return; } } }
@@ -138,7 +142,7 @@ public sealed class BraxKoro : MonoBehaviour
     int etap, uderzen; float etapOd, machnalOd = -99f, szarpOd; bool zrobil; float E => Time.time - etapOd; void Etap(int e) { etap = e; etapOd = Time.time; zrobil = false; }
     void Atakuj(Transform kogo, Vector3 cp, BraxGymPlayer g, float dt)
     {
-        Dlonie(); if (etap > 0) { Scena(dt); return; } if (autoKol && kogo) { WAuto(kogo.GetComponent<BraxChampionsCar>(), g, dt); return; } ciosy = 0; bool gracz = g && kogo == g.transform; var d = cp - transform.position; d.y = 0f; float o = d.magnitude; pogon += dt;
+        Dlonie(); if (etap > 0) { Scena(dt); return; } if (autoKol && kogo) { WAuto(kogo.GetComponent<BraxChampionsCar>(), g, dt); return; } if (trzymaneAuto && trzymaneAuto.Trzymane) trzymaneAuto.Pusc(true); if (autoEt != 0) AutoEtap(0); ciosy = 0; bool gracz = g && kogo == g.transform; var d = cp - transform.position; d.y = 0f; float o = d.magnitude; pogon += dt;
         if (s == S.Smash)      // machnięcie łapą
         {
             Obroc(d, wiek < .4f ? 220f : 20f, dt); if (!zlapal && wiek > 13f / 24f / 1.15f) { zlapal = true; if (gracz && o < 2.9f * K && Vector3.Dot(transform.forward, d.normalized) > .1f) { BraxZdrowieMM.Zran(24f, transform.position, "Koro"); BraxZdrowieMM.Odepchnij(d.normalized * 1.1f * K); stopklatka = .07f; BraxKamAtak.Wstrzas(.45f); D(piesc, 1f); machnalOd = Time.time; } else if (!gracz && kogo && o < 3f * K) kogo.SendMessage("Oberwij", 45f, SendMessageOptions.DontRequireReceiver); } if (wiek < dl * .85f) { Postaw(dt); return; }
@@ -154,18 +158,54 @@ public sealed class BraxKoro : MonoBehaviour
     // WALI PIĘŚCIAMI W AUTO (właściciel 28.12.2026, 23:49–23:52: „on na wszystko reaguje”, „autem podjedziesz, to wali ci w auto pięściami, no nie zabije cię”). Dobiega do maski, tłucze oburącz, co trzeci cios ryczy kierowcy w szybę.
     // Jeep siada na resorach i cofa się od uderzeń, kierowca jest potłuczony, ale nigdy nie ginie. Kto odjedzie, tego goni do skraju swojego terenu.
     BoxCollider autoKol; int ciosy; Vector3 maska;
+    // CHWYTA AUTO I RZUCA NIM (właściciel 29.12.2026, 00:25: „złapać ten samochód i rzucić tym samochodem, wtedy wypada z samochodu i cię dopada, i zabija ewentualnie, jak nie uciekniesz”).
+    // Wszystko policzone na modelach goryla i jeepa: z jakiej odległości pięści z ruchu Smash spadają na maskę (2,15 m), skąd dłonie sięgają pod zderzak (1,65 m), jak wysoko są dłonie w każdej chwili ruchu RendThrow
+    // i o ile stopni auto musi się wtedy unieść, żeby zderzak był dokładnie w dłoniach.
+    static readonly float[] ChT = { .10f, .12f, .30f, .38f, .50f, .62f, .75f, .86f }, ChH = { .58f, .60f, 1.02f, 1.40f, 1.50f, 1.75f, 2.34f, 2.84f }; int autoEt; float autoOd; Vector3 bokA; BraxChampionsCar trzymaneAuto, rzucone; bool wyrzucil; float czekaOd = -1f, wstalOd; CapsuleCollider kap;
+    static float WysDloni(float t) { if (t <= ChT[0]) return ChH[0]; for (int i = 1; i < ChT.Length; i++) if (t <= ChT[i]) return Mathf.Lerp(ChH[i - 1], ChH[i], (t - ChT[i - 1]) / (ChT[i] - ChT[i - 1])); return ChH[ChH.Length - 1]; }
+    void AutoEtap(int e) { autoEt = e; autoOd = Time.time; }
+    // ciało jest lite: auto przez niego nie przejedzie, a Brax nie przejdzie
+    void Bryla() { if (!kap) { kap = GetComponent<CapsuleCollider>(); if (!kap) { kap = gameObject.AddComponent<CapsuleCollider>(); var rb = GetComponent<Rigidbody>(); if (!rb) rb = gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false; } gameObject.layer = 2; float sk = Mathf.Max(.01f, transform.lossyScale.y); kap.direction = 1; kap.radius = .72f * K / sk; kap.height = 2.5f * K / sk; kap.center = new Vector3(0f, 1.3f, .15f) * (K / sk); } bool wl = etap == 0 && autoEt < 2 && czekaOd < 0f; if (kap.enabled != wl) kap.enabled = wl; }
     void WAuto(BraxChampionsCar c, BraxGymPlayer g, float dt)
     {
-        if (!c) { atak = false; return; } pogon += dt; var ja = transform.position; var naj = autoKol.ClosestPoint(ja + Vector3.up * 1.1f * K); var d = naj - ja; d.y = 0f; float o = d.magnitude; var ku = c.transform.position - ja; ku.y = 0f; maska = autoKol.ClosestPoint(ja + ku.normalized * 1.55f * K + Vector3.up * 2.4f * K);
+        if (!c) { atak = false; return; } pogon += dt; var ja = transform.position; var l = c.transform.InverseTransformPoint(ja) / K; float dz = Mathf.Abs(l.z) - 2.33f, dx = Mathf.Abs(l.x) - .93f; var a = autoEt >= 1 ? bokA : dz > dx ? new Vector3(0f, 0f, l.z < 0f ? -1f : 1f) : new Vector3(l.x < 0f ? -1f : 1f, 0f, 0f);
+        var naj = c.transform.TransformPoint(new Vector3(Mathf.Clamp(l.x, -.93f, .93f), 0f, Mathf.Clamp(l.z, -2.33f, 2.33f)) * K); var d = naj - ja; d.y = 0f; float o = d.magnitude / K; var ku = o > .05f ? d : c.transform.position - ja; ku.y = 0f; maska = c.transform.TransformPoint(new Vector3(Mathf.Clamp(l.x, -.80f, .80f), 1.32f, Mathf.Clamp(l.z, -2.05f, 1.95f)) * K);
+        if (c.Spada && autoEt != 3) { AutoEtap(0); Obroc(ku, 160f, dt); if (s != S.Roar && s != S.Display) Graj(S.Roar); Postaw(dt); return; }
+        if (autoEt == 1)
+        {
+            // podchodzi dokładnie na środek zderzaka, twarzą do auta
+            var aw = c.transform.TransformDirection(a); aw.y = 0f; aw.Normalize(); var st = c.transform.position + aw * ((BraxChampionsCar.Sciana(a) + (Mathf.Abs(a.z) > .5f ? 1.65f : 1.80f)) * K); st.y = ja.y; if (c.SpeedKph > 7f || Time.time - autoOd > 3.5f) { AutoEtap(0); ciosy = 0; }
+            else if ((st - ja).magnitude > 1.1f * K) { Idz(st, true, .9f * K, dt); Postaw(dt); return; }
+            else { transform.position = Vector3.MoveTowards(ja, st, 3.4f * K * dt); Obroc(-aw, 420f, dt); if (s != S.RendThrow) { Graj(S.RendThrow); ruch["RendThrow"].speed = 0f; ruch["RendThrow"].time = .02f; } ruch["RendThrow"].time = Mathf.MoveTowards(ruch["RendThrow"].time, .10f, dt * .25f); if ((st - transform.position).magnitude < .06f * K && Vector3.Angle(kierunek, -aw) < 4f && c.Chwyc(a)) { trzymaneAuto = c; D(pomruk, 1f); AutoEtap(2); } Postaw(dt); return; }
+        }
+        if (autoEt == 2)
+        {
+            // dłonie pod zderzak (pół sekundy), dźwiga powoli, na końcu wyrzut
+            float T = Time.time - autoOd; var k = ruch["RendThrow"]; if (!c.Trzymane) { AutoEtap(0); ciosy = 0; Graj(S.Roar); Postaw(dt); return; } if (T > .5f && !zagralO) { zagralO = true; D(zryw, 1f); } k.speed = 0f; k.time = T < .5f ? Mathf.Lerp(k.time, .12f, dt * 8f) : Mathf.Min(Mathf.Abs(a.z) > .5f ? .86f : .64f, k.time + dt * (k.time < .60f ? .40f : .95f)); var dw = BraxChampionsCar.Dzwignia(a); float kat = Mathf.Asin(Mathf.Clamp((WysDloni(k.time) - dw.x) / dw.y, 0f, .80f)) * Mathf.Rad2Deg; c.Unies(kat); if (T > .5f && k.time < .6f) BraxKamAtak.Wstrzas(.05f);
+            if (Mathf.Abs(a.z) < .5f && k.time > .3f) transform.position += Vector3.ProjectOnPlane(c.transform.position - ja, Vector3.up).normalized * (.30f * K * dt);      // bokiem auto ucieka spod rąk, więc idzie za nim
+            if (k.time < (Mathf.Abs(a.z) > .5f ? .855f : .635f)) { Postaw(dt); return; }
+            var od = -c.transform.TransformDirection(a); od.y = 0f; od.Normalize(); c.Pusc(false); bool przod = Mathf.Abs(a.z) > .5f; if (c.Uderz((od * (przod ? 6.4f : 5.6f) + Vector3.up * (przod ? 7.2f : 6.4f)) * K, Vector3.Cross(-od, Vector3.up) * (przod ? 3.3f : 4.4f) + od * Random.Range(-1.1f, 1.1f))) { rzucone = c; wyrzucil = false; BraxKamAtak.Wstrzas(.9f); D(ryk, 1f); D(piesc, 1f); k.speed = 1f; zagralO = false; AutoEtap(3); } else { AutoEtap(0); ciosy = 0; } Postaw(dt); return;
+        }
+        if (autoEt == 3) { Rzucil(g, dt); return; }
         if (s == S.Smash)
         {
-            Obroc(ku, wiek < .4f ? 300f : 40f, dt); if (!zlapal && ruch["Smash"].time > 13f / 24f) { zlapal = true; if (o < 2.7f * K && !c.Spada) { ciosy++; float moc = Mathf.Min(1.15f, .62f + ciosy * .13f); c.Wstrzasnij(ja, moc); stopklatka = .075f; BraxKamAtak.Wstrzas(.45f + .12f * Mathf.Min(ciosy, 4)); D(piesc, 1f); if (ciosy % 2 == 1) D(zryw, .95f); if (BraxZdrowieMM.Hp > 34f) BraxZdrowieMM.Potluczony(5f); for (int i = 0; i < 9; i++) { var u = Random.insideUnitSphere; BraxKurzMM.Kurz(maska + u * .35f, new Vector3(u.x * 2.4f, .6f + Mathf.Abs(u.y), u.z * 2.4f), Random.Range(.7f, 1.3f), .18f, .8f, .20f, 0); } } }
-            if (wiek < dl * .80f / 1.2f) { Postaw(dt); return; } zlapal = false; if (ciosy > 0 && ciosy % 3 == 0) { Graj(S.Roar); ciosy++; } else { Graj(S.Smash); ruch.Play("Smash"); ruch["Smash"].time = dl * .10f; ruch["Smash"].speed = 1.2f; } Postaw(dt); return;
+            Obroc(ku, wiek < .4f ? 300f : 40f, dt); if (!zlapal && ruch["Smash"].time > 13f / 24f) { zlapal = true; if (o < 2.75f && !c.Spada) { ciosy++; float moc = Mathf.Min(1.15f, .62f + ciosy * .13f); c.Wstrzasnij(ja, moc * .8f); stopklatka = .075f; BraxKamAtak.Wstrzas(.45f + .12f * Mathf.Min(ciosy, 4)); D(piesc, 1f); if (ciosy % 2 == 1) D(zryw, .95f); if (BraxZdrowieMM.Hp > 34f) BraxZdrowieMM.Potluczony(5f); for (int i = 0; i < 9; i++) { var u = Random.insideUnitSphere; BraxKurzMM.Kurz(maska + u * .35f, new Vector3(u.x * 2.4f, .6f + Mathf.Abs(u.y), u.z * 2.4f), Random.Range(.7f, 1.3f), .18f, .8f, .20f, 0); } } }
+            if (wiek < dl * .80f / 1.2f) { Postaw(dt); return; } zlapal = false; if (ciosy >= 2 && c.SpeedKph < 7f) { zagralO = false; bokA = a; AutoEtap(1); Postaw(dt); return; }
+            if (o > 2.45f) { Graj(S.Charge); Idz(naj, true, 2.12f * K, dt); Postaw(dt); return; } Graj(S.Smash); ruch.Play("Smash"); ruch["Smash"].time = dl * .10f; ruch["Smash"].speed = 1.2f; Postaw(dt); return;
         }
-        if (s == S.Roar && wiek < Mathf.Min(dl, 2f)) { Obroc(ku, 140f, dt); Postaw(dt); return; }
+        if (s == S.Roar && wiek < Mathf.Min(dl, 1.2f)) { Obroc(ku, 140f, dt); Postaw(dt); return; }
         if (!WTerenie(c.transform.position, 16f * K) || pogon > 60f) { atak = false; ciosy = 0; zl *= .5f; Graj(S.Roar); punkt = 1; przerwa = 3f; Postaw(dt); return; }
-        if (o > 1.30f * K) { Idz(naj + Natura.GraczPredkosc * Mathf.Clamp(o / (12f * K), 0f, .4f), true, 1.05f * K, dt); Postaw(dt); return; }
+        if (o > 2.40f) { Idz(naj + Natura.GraczPredkosc * Mathf.Clamp(o / 12f, 0f, .4f), true, 2.12f * K, dt); Postaw(dt); return; }
+        if (o < 1.75f) transform.position = ja - ku.normalized * (Mathf.Min((2.05f - o) * K, 2.6f * K * dt));      // nie stoi w masce: cofa się na odległość ciosu
         zlapal = false; Graj(S.Smash); ruch["Smash"].speed = 1.2f; Obroc(ku, 600f, dt); Postaw(dt);
+    }
+    // auto leci: kierowca wypada, goryl ryczy i bije się w pierś, dopóki Brax się nie pozbiera, a potem rusza na niego naprawdę
+    void Rzucil(BraxGymPlayer g, float dt)
+    {
+        float T = Time.time - autoOd; if (czekaOd < 0f) { czekaOd = Time.time; wstalOd = -1f; } if (!wyrzucil && T > .38f && rzucone) { wyrzucil = true; if (g && g.championsCar == rzucone) { var bok = rzucone.transform.right * (Random.value < .5f ? -1f : 1f); bok.y = 0f; rzucone.WyrzucKierowce((bok.normalized * 3.4f + Vector3.up * 1.6f) * K); } }
+        var d = (g ? g.transform.position : transform.position + kierunek) - transform.position; d.y = 0f; Obroc(d, 130f, dt); if (s == S.RendThrow ? wiek > .9f && ruch["RendThrow"].time >= dl - .05f : wiek >= dl - .05f) Graj(s == S.Roar ? S.Display : S.Roar);
+        bool lezy = BraxUpadekMM.Trwa || g && g.championsCar && rzucone && rzucone.Spada; if (lezy) wstalOd = -1f; else if (wstalOd < 0f && T > .6f) wstalOd = Time.time;
+        if (T > 25f || wstalOd > 0f && Time.time - wstalOd > 1.1f) { czekaOd = -1f; AutoEtap(0); ciosy = 0; rzucone = trzymaneAuto = null; atak = true; pogon = 0f; zl = 1f; zlapal = false; machnalOd = Time.time; Graj(S.Charge); } Postaw(dt);
     }
     void Scena(float dt)
     {

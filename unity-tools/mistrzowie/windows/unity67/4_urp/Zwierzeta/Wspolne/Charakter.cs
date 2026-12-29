@@ -39,6 +39,8 @@ public sealed class Charakter
     // ---- dzien z zycia (Dzien.cs, TygrysDzien.cs): dlugi charakter; Charakter zajmuje sie tylko tym, co nagle: strach, polowanie, czlowiek
     public Dzien dzien; public float Glod { get { return glod; } } public float Pragnienie { get { return pragnienie; } } public void Napil() { pragnienie = 0f; } public void Zjadl(float ile) { glod = Mathf.Max(0f, glod - ile); }
     /// <summary>ma teraz wolne: moze sie bawic, spac i chodzic wedlug dnia</summary>
+    /// <summary>zabawa, powitanie, zapasy: dwa ciala blisko siebie</summary>
+    public bool Bawi { get { return co == Zamiar.Zabawa || dzien != null && dzien.Zajety; } }
     public bool Wolny { get { return Zyje && !Komenda && (co == Zamiar.Spokoj || co == Zamiar.Idzie || co == Zamiar.Cien || co == Zamiar.Spi); } }
     public Zwierze CosBlisko(float r) { Zwierze b = null; float bd = r * r; foreach (var o in Zwierze.Wszystkie) { if (o == z || o.stado == z.stado || !o.mozg_Zyje) continue; float d = (o.transform.position - z.transform.position).sqrMagnitude; if (d < bd) { bd = d; b = o; } } return b; }
     /// <summary>zwierzyna, na ktora poluje: najchetniej mloda, na uboczu i slabsza</summary>

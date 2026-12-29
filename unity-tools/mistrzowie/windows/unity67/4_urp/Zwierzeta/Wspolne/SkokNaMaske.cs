@@ -36,13 +36,15 @@ public sealed class SkokNaMaske : MonoBehaviour
     {
         if (!z || !z.mozg_Zyje) { Destroy(this); return; } float dt = Time.deltaTime; if (dt <= 0f) return; if (!a || !Auto()) { if (e == E.Siedzi || e == E.Leci) Zeskocz(); else if (e == E.Biegnie) Koniec(); if (!a) return; }
         v = Vector3.Lerp(v, (a.transform.position - pp) / dt, 1f - Mathf.Exp(-dt * 6f)); pp = a.transform.position; float T = Time.time - od, s = z.Skala;
-        if (drugi && drugi.isActiveAndEnabled && e != E.Ucieka) { var b = a.transform.position - a.transform.right * strona * 4.6f * K + a.transform.forward * 5f * K + v * .5f; if (Time.time > nastR) { nastR = Time.time + .3f; drugi.RozkazIdz(b, true, 1.4f); if (Random.value < .12f) drugi.GlosZ("Ryk", 1f); } drugi.CelTeraz(b); }
+        if (drugi && drugi.isActiveAndEnabled && e != E.Ucieka) { var b = a.transform.position - a.transform.right * strona * 4.6f * K + a.transform.forward * 5f * K + v * .5f; bool stoiA = v.sqrMagnitude < 2f * K * K; if (stoiA) { var od2 = drugi.transform.position - a.transform.position; od2.y = 0f; b = a.transform.position + (od2.sqrMagnitude > .1f ? od2.normalized : -a.transform.right * strona) * 6.5f * K; }
+            // auto stoi: drugi podbiega na kilka metrow, staje przodem do auta i ryczy, zamiast krecic sie w kolko w miejscu (29.12.2026, 01:12)
+            if (Time.time > nastR) { nastR = Time.time + .3f; var do2 = b - drugi.transform.position; do2.y = 0f; if (stoiA && do2.magnitude < 2.2f * s) { if (drugi.KatDo(a.transform.position) > 24f) drugi.StanPrzodem(a.transform.position); else if (drugi.Stan != "Reaguje") drugi.Rozkaz("Reaguje", 3.4f, .3f); if (drugi.postawa) { drugi.postawa.PatrzNa = a.transform.position + Vector3.up * 1.3f * K; drugi.postawa.Patrz = 1f; } } else { drugi.RozkazIdz(b, true, 1.4f); drugi.CelTeraz(b); } if (Random.value < .11f) drugi.GlosZ("Ryk", 1f); } }
         if (e == E.Czai)
         {
             // skrada sie nisko, zastyga w krzakach i patrzy na kierowce; ruszy, gdy jeep dalej stoi albo wlasnie probuje odjechac
             float dc = Vector3.Distance(z.transform.position, czatownia), da = Vector3.Distance(z.transform.position, a.transform.position); if (z.postawa) { z.postawa.Przysiad = da < 40f * s ? 1f : .4f; z.postawa.PatrzNa = a.transform.position + Vector3.up * 1.2f * K; z.postawa.Patrz = 1f; } if (da > 120f * s || T > 34f) { Koniec(); return; }
             if (dc < 2.6f * s || z.Skonczone && T > 2f) { if (doSkoku < 0f) { doSkoku = Time.time + Random.Range(1.2f, 2.8f); z.Rozkaz("Stoi", 6f, .3f); } } else if (z.Stan == "Biegnie" && da < 40f * s) z.RozkazIdz(czatownia, false, .8f);
-            if (doSkoku > 0f && Time.time > doSkoku || da < 22f * s && a.SpeedKph > 6f) { if (z.postawa) z.postawa.Przysiad = 0f; ostatni = Time.time; Nowy(E.Biegnie); z.RozkazIdz(Cel(.2f), true, 1.45f); } return;
+            if (doSkoku > 0f && Time.time > doSkoku || da < 22f * s && a.SpeedKph > 6f) { if (z.postawa) z.postawa.Przysiad = 0f; ostatni = Time.time; dobieg = 6.5f + da / (9f * s); Nowy(E.Biegnie); z.RozkazIdz(Cel(.2f), true, 1.45f); } return;
         }
         if (e == E.Biegnie)
         {
