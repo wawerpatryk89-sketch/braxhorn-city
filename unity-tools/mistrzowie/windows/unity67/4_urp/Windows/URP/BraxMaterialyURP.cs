@@ -8,7 +8,7 @@ using UnityEngine.SceneManagement;
 
 public static class BraxMaterialyURP
 {
-    static readonly HashSet<Material> sprawdzone = new HashSet<Material>(); static readonly List<Material> lista = new List<Material>(); static readonly List<Renderer> siatki = new List<Renderer>(); static Shader lit; static readonly Queue<float> powtorki = new Queue<float>();
+    static readonly HashSet<Material> sprawdzone = new HashSet<Material>(); static readonly List<Material> lista = new List<Material>(); static readonly List<Renderer> siatki = new List<Renderer>(); static Shader lit; static readonly Queue<(float kiedy, Scene s, bool cale)> powtorki = new Queue<(float, Scene, bool)>(); static readonly List<Renderer> bufor = new List<Renderer>();
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Start()
@@ -19,11 +19,11 @@ public static class BraxMaterialyURP
     static void Scena(Scene s, LoadSceneMode m)
     {
         int n = 0; foreach (var g in s.GetRootGameObjects()) { g.GetComponentsInChildren(true, siatki); n += Napraw(siatki); } if (n > 0) Debug.Log("BRAX_MATERIALY " + s.name + ": zamienionych na URP " + n);
-        float t = Time.realtimeSinceStartup; powtorki.Clear(); powtorki.Enqueue(t + 4f); powtorki.Enqueue(t + 20f);
+        float t = Time.realtimeSinceStartup; bool cale = s.name == "Mistrzowie_Explore" || m == LoadSceneMode.Single; powtorki.Enqueue((t + 4f, s, cale)); if (cale) powtorki.Enqueue((t + 20f, s, true));      // 29.12.2026: całe miasto przeglądane tylko raz, po jego wczytaniu, a dzielnica tylko u siebie
     }
     static void Klatka(ScriptableRenderContext k, List<Camera> c)
     {
-        if (powtorki.Count == 0 || Time.realtimeSinceStartup < powtorki.Peek()) return; powtorki.Dequeue(); siatki.Clear(); siatki.AddRange(Object.FindObjectsByType<Renderer>()); int n = Napraw(siatki); if (n > 0) Debug.Log("BRAX_MATERIALY powstałe w grze: zamienionych na URP " + n);
+        if (powtorki.Count == 0 || Time.realtimeSinceStartup < powtorki.Peek().kiedy) return; var pw = powtorki.Dequeue(); siatki.Clear(); if (pw.cale) siatki.AddRange(Object.FindObjectsByType<Renderer>()); else if (pw.s.isLoaded) foreach (var g in pw.s.GetRootGameObjects()) { g.GetComponentsInChildren(true, bufor); siatki.AddRange(bufor); } int n = Napraw(siatki); if (n > 0) Debug.Log("BRAX_MATERIALY powstałe w grze: zamienionych na URP " + n);
     }
     static readonly string[] Liscie = { "palm", "leaf", "leaves", "lisc", "liść", "liśc", "frond", "foliage", "bamboo", "bambus", "krzew", "krzak", "banana", "strelic", "drzew", "tree", "branch", "gałąz", "galaz", "monstera", "hibis", "bougain" }; static readonly int IdLisc = Shader.PropertyToID("_BraxLisc");
     static int Napraw(List<Renderer> rs)

@@ -46,10 +46,11 @@ struct MMPow       // co shader oddaje
 {
     float3 albedo, n, emisja, f0; float alfa, metal, gladkosc, zaciem, ciecie;   // ciecie < 0 = dziura
     float lakier, lakierGl;                                                       // bezbarwny lakier na wierzchu (auta)
+    float tafla;                                                                  // szyba wieży: 1 = szkło, w którym odbija się prawdziwe niebo
     float przeswit, owiniecie;                                                    // liście i tkaniny: światło przechodzące pod słońce, miękkie przejście cienia
 };
 float MMPow5(float v) { float s = v * v; return s * s * v; }
-MMPow MMPusta(MMDane d) { MMPow s; s.albedo = 1; s.n = d.n; s.emisja = 0; s.f0 = .04; s.alfa = 1; s.metal = 0; s.gladkosc = .3; s.zaciem = 1; s.ciecie = 1; s.lakier = 0; s.lakierGl = 0; s.przeswit = 0; s.owiniecie = 0; return s; }
+MMPow MMPusta(MMDane d) { MMPow s; s.albedo = 1; s.n = d.n; s.emisja = 0; s.f0 = .04; s.alfa = 1; s.metal = 0; s.gladkosc = .3; s.zaciem = 1; s.ciecie = 1; s.lakier = 0; s.lakierGl = 0; s.przeswit = 0; s.owiniecie = 0; s.tafla = 0; return s; }
 
 // miasto ma światło nieba zapisane w wierzchołkach (uv3 albo uv7, znacznik 2718)
 float2 MMZapis(float4 a, float4 b)

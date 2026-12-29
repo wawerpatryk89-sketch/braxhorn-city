@@ -111,7 +111,7 @@ public sealed class BraxChampionsObszary : MonoBehaviour
     /// <summary>ile dzielnic czyta się na starcie, ile już stoi i która właśnie idzie (ekran wczytywania)</summary>
     public static int StartRazem => startRazem; public static int StartGotowe => startGotowe; public static string Teraz { get; private set; }
     float nastepne, ostatnieSprzatanie = -100f, szukaj, niskaDo = -100f, czekaLog = -100f;
-    bool pilneSprzatanie;
+    bool pilneSprzatanie; float stoiOd;
     GUIStyle styl;
     void OnEnable() { Application.lowMemory += NiskaPamiec; }
     void OnDisable() { Application.lowMemory -= NiskaPamiec; }
@@ -397,7 +397,8 @@ public sealed class BraxChampionsObszary : MonoBehaviour
         }
         if (doWczytania != null) { StartCoroutine(Wczytaj(doWczytania)); return; }
         if (doZwolnienia != null) { StartCoroutine(Zwolnij(doZwolnienia)); return; }
-        if (sprzatac && Time.unscaledTime - ostatnieSprzatanie > CoIleSprzatanie) StartCoroutine(Sprzataj());
+        // 29.12.2026 (właściciel 20:21: „samochodem nie idzie jechać, zaraz się tnie”): sprzątanie pamięci zatrzymuje całą grę, a szło co 15 s jazdy. Teraz tylko, gdy gracz stoi co najmniej 4 s, najwyżej raz na 2 minuty
+        if (predkosc.sqrMagnitude > .6f) stoiOd = Time.unscaledTime; if (sprzatac && Time.unscaledTime - ostatnieSprzatanie > 120f && Time.unscaledTime - stoiOd > 4f) StartCoroutine(Sprzataj());
     }
 
     // A failed request never leaves the streamer locked or the player frozen, and is not repeated.

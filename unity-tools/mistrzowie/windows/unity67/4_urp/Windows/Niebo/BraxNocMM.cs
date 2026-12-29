@@ -172,9 +172,12 @@ public sealed class BraxNocMM : MonoBehaviour
     }
     /// <summary>szyby fasad: do pomiaru pięter w edytorze</summary>
     public static IEnumerable<(Renderer r, Mesh m, int sub, bool sklejona)> Szyby() { if (inst) foreach (var x in inst.szyby) if (x.r) yield return (x.r, x.m, x.sub, x.sklejona); }
+    readonly HashSet<UnityEngine.SceneManagement.Scene> przejrzane = new HashSet<UnityEngine.SceneManagement.Scene>(); readonly List<MeshRenderer> noweSiatki = new List<MeshRenderer>(), buforSiatek = new List<MeshRenderer>();
     void ZbierzSzyby()
     {
-        szyby.Clear(); foreach (var r in FindObjectsByType<MeshRenderer>(FindObjectsSortMode.None))
+        // 29.12.2026: tylko sceny, których jeszcze nie było; wcześniej każda nowa dzielnica przeglądała 44 tysiące rzeczy i auto na chwilę stawało
+        szyby.RemoveAll(x => !x.r); przejrzane.RemoveWhere(x => !x.isLoaded); noweSiatki.Clear(); for (int i = 0; i < UnityEngine.SceneManagement.SceneManager.sceneCount; i++) { var sc = UnityEngine.SceneManagement.SceneManager.GetSceneAt(i); if (!sc.isLoaded || !przejrzane.Add(sc)) continue; foreach (var g in sc.GetRootGameObjects()) { g.GetComponentsInChildren(false, buforSiatek); noweSiatki.AddRange(buforSiatek); } }
+        foreach (var r in noweSiatki)
         {
             r.GetSharedMaterials(mats); MeshFilter f = null;
             for (int i = 0; i < mats.Count; i++)

@@ -113,7 +113,11 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 kolor : SV_Target0
     if (!przezr) mokro = MMPogoda(d, p);
     #endif
 
-    SurfaceData s = (SurfaceData)0; s.albedo = p.albedo; s.metallic = p.metal; s.specular = p.f0; s.smoothness = MMBezIskier(p.gladkosc, p.n); s.normalTS = half3(0, 0, 1); s.emission = p.emisja; s.occlusion = p.zaciem; s.alpha = p.alfa; s.clearCoatMask = p.lakier; s.clearCoatSmoothness = p.lakierGl;
+    SurfaceData s = (SurfaceData)0; s.albedo = p.albedo; s.metallic = p.metal; s.specular = p.f0; s.smoothness = MMBezIskier(p.gladkosc, p.n); s.normalTS = half3(0, 0, 1); s.emission = p.emisja; s.occlusion = p.zaciem;
+    #ifdef MM_SZYBA
+    float szyba = MMSzybaIle(d, p); s.occlusion *= 1. - szyba;
+    #endif
+    s.alpha = p.alfa; s.clearCoatMask = p.lakier; s.clearCoatSmoothness = p.lakierGl;
     InputData w = (InputData)0; w.positionWS = i.ws; w.normalWS = p.n; w.viewDirectionWS = d.wid; w.normalizedScreenSpaceUV = GetNormalizedScreenSpaceUV(i.cs); w.preExposureMultiplier = GetPreExposureMultiplier();
     #if defined(DEBUG_DISPLAY)
     w.positionCS = i.cs;
@@ -152,6 +156,9 @@ void MMFrag(MMWyj i, bool przod : SV_IsFrontFace, out half4 kolor : SV_Target0
         Light sl = GetMainLight(w.shadowCoord, i.ws, w.shadowMask); float nl = dot(p.n, sl.direction), pr = pow(saturate(dot(d.wid, -sl.direction)), 4.) * p.przeswit, miek = saturate((nl + p.owiniecie) / (1. + p.owiniecie)) - saturate(nl);
         c.rgb += p.albedo * sl.color * sl.shadowAttenuation * (pr + max(miek, 0.)) * p.zaciem;
     }
+    #endif
+    #ifdef MM_SZYBA
+    c.rgb += MMSzyba(d, p) * (szyba * lerp(.35, 1., p.zaciem));
     #endif
     // latarnie całego miasta i reflektory aut z siatki (BraxNocMM); we wnętrzach gasną, bo tam nie ma nieba
     c.rgb += BraxLampyMiasta(i.ws, p.n, d.wid, p.albedo * (1. - p.metal), lerp(float3(.04, .04, .04), p.albedo, p.metal), max(1. - p.gladkosc, .06)) * (p.zaciem * smoothstep(.02, .35, d.zap.y));

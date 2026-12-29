@@ -772,6 +772,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         return bestDelta < float.PositiveInfinity;
     }
 
+    Quaternion przechylCel = Quaternion.identity, przechylTeraz = Quaternion.identity;
     bool DriveableGround(Vector3 next, Quaternion nextRotation, out Vector3 groundPosition)
     {
         groundPosition = next;
@@ -788,17 +789,16 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         // old "closest to the road" rule that pushed the bumper into the kerb.
         int supported = 0;
         float highest = float.NegativeInfinity;
-        foreach (var probe in new[] { next, next + right + forward, next - right + forward,
-                                      next + right - forward, next - right - forward })
-        {
-            if (!ProbeGround(probe, expectedGroundY, out float y)) continue;
-            supported++;
-            if (y > highest) highest = y;
-        }
+        // 29.12.2026 (właściciel 20:22, zdjęcie): jedno koło na krawężniku podnosiło całe auto poziomo i wisiało nad jezdnią. Teraz auto siada na czterech kołach: wysokość to ich średnia, a różnice robią przechył
+        float srodekY = 0f; int kol = 0; float yPP = 0f, yPL = 0f, yTP = 0f, yTL = 0f; bool jPP = ProbeGround(next + right + forward, expectedGroundY, out yPP), jPL = ProbeGround(next - right + forward, expectedGroundY, out yPL), jTP = ProbeGround(next + right - forward, expectedGroundY, out yTP), jTL = ProbeGround(next - right - forward, expectedGroundY, out yTL);
+        if (jPP) { kol++; srodekY += yPP; highest = Mathf.Max(highest, yPP); } if (jPL) { kol++; srodekY += yPL; highest = Mathf.Max(highest, yPL); } if (jTP) { kol++; srodekY += yTP; highest = Mathf.Max(highest, yTP); } if (jTL) { kol++; srodekY += yTL; highest = Mathf.Max(highest, yTL); }
+        supported = kol; if (kol == 0 && ProbeGround(next, expectedGroundY, out float ySr)) { supported = 1; highest = srodekY = ySr; kol = 1; }
         if (supported == 0) return false;
+        srodekY /= kol; if (!jPP) yPP = srodekY; if (!jPL) yPL = srodekY; if (!jTP) yTP = srodekY; if (!jTL) yTL = srodekY;
+        przechylCel = kol < 3 ? Quaternion.identity : Quaternion.Euler(Mathf.Clamp(Mathf.Atan2((yTP + yTL - yPP - yPL) * .5f, 2f * halfZ) * Mathf.Rad2Deg, -22f, 22f), 0f, Mathf.Clamp(Mathf.Atan2((yPP + yTP - yPL - yTL) * .5f, 2f * halfX) * Mathf.Rad2Deg, -18f, 18f));
         // auto nie wjeżdża pod wodę (właściciel 26.12, 20:55: jeep stał na dnie jeziora): do pół koła jedzie, głębiej staje; wycofać się może zawsze
         if (BraxWyspaGra.Woda(next, out float tafla) && tafla - highest > .85f && highest <= expectedGroundY + .01f) return false;
-        float targetPivotY = highest + groundPivotOffset;
+        float targetPivotY = srodekY + groundPivotOffset;
         float rate = targetPivotY > currentPivotY ? climbRate : dropRate;
         groundPosition.y = Mathf.MoveTowards(currentPivotY, targetPivotY, rate * Time.fixedDeltaTime);
         return true;
@@ -907,7 +907,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
         maxTurn = Mathf.Min(maxTurn, yawCap * Mathf.Deg2Rad * (sliding ? driftLateralFactor : 1f));
         turn = Mathf.Clamp(turn, -maxTurn, maxTurn);
         bool teren = WTerenie;
-        var nextRotation = (teren ? Quaternion.Euler(0f, physicsBody.rotation.eulerAngles.y, 0f) : physicsBody.rotation) * Quaternion.Euler(0, turn * Mathf.Rad2Deg * dt, 0);
+        var nextRotation = Quaternion.Euler(0f, physicsBody.rotation.eulerAngles.y, 0f) * Quaternion.Euler(0, turn * Mathf.Rad2Deg * dt, 0);
         // The car travels along travelDir, which follows the body heading at the tyres' grip rate: instantly on
         // grip, slowly with the handbrake pulled -> the body swings round while the car keeps sliding (drift).
         Vector3 heading = nextRotation * Vector3.forward;
@@ -926,7 +926,7 @@ public sealed partial class BraxChampionsCar : MonoBehaviour, IBraxInterakcja
             return;
         }
 
-        if (!teren) { physicsBody.MoveRotation(nextRotation); physicsBody.MovePosition(grounded); }
+        if (!teren) { przechylTeraz = Quaternion.Slerp(przechylTeraz, przechylCel, 1f - Mathf.Exp(-11f * dt)); physicsBody.MoveRotation(nextRotation * przechylTeraz); physicsBody.MovePosition(grounded); }
         // Prędkość jest podana w skali świata K, promień koła w metrach modelu.
         wheelAngle += speed * dt * Mathf.Rad2Deg / (promienToczenia * Mathf.Max(.01f, worldScale));
         foreach (var wheel in rollingWheels)

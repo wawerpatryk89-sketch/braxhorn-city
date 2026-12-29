@@ -13,8 +13,15 @@ public static class BraxOszczednoscMM
     static readonly Dictionary<System.Type, bool> maOkno = new Dictionary<System.Type, bool>(); static readonly List<MonoBehaviour> skrypty = new List<MonoBehaviour>(); static readonly List<Animation> ruchy = new List<Animation>();
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
     static void Start() { SceneManager.sceneLoaded -= Scena; SceneManager.sceneLoaded += Scena; Time.maximumDeltaTime = .066f; Physics.reuseCollisionCallbacks = true; }
+    // naklejki (pęknięcia, znaki na jezdni) nie są w mieście używane, a ich przygotowanie szło co klatkę; włączają się same, gdy jakaś się pojawi
+    static void Naklejki()
+    {
+        if (!(UnityEngine.Rendering.GraphicsSettings.currentRenderPipeline is UnityEngine.Rendering.Universal.UniversalRenderPipelineAsset u)) return; bool sa = Object.FindObjectsByType<UnityEngine.Rendering.Universal.DecalProjector>(FindObjectsInactive.Include).Length > 0;
+        foreach (var d in u.rendererDataList) if (d) foreach (var f in d.rendererFeatures) if (f && f.GetType().Name == "DecalRendererFeature" && f.isActive != sa) { f.SetActive(sa); Debug.Log("BRAX_OSZCZEDNOSC naklejki " + (sa ? "włączone" : "wyłączone, bo żadnej nie ma")); }
+    }
     static void Scena(Scene s, LoadSceneMode m)
     {
+        Naklejki();
         int okien = 0, pustych = 0; foreach (var g in s.GetRootGameObjects())
         {
             g.GetComponentsInChildren(true, skrypty); foreach (var x in skrypty) { if (!x) continue; var t = x.GetType(); if (!maOkno.TryGetValue(t, out bool jest)) maOkno[t] = jest = t.GetMethod("OnGUI", BindingFlags.Instance | BindingFlags.Public | BindingFlags.NonPublic) != null; if (jest && x.useGUILayout) { x.useGUILayout = false; okien++; } }

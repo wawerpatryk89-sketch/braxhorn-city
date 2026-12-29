@@ -19,6 +19,22 @@ CBUFFER_END
 // liście palm i drzew z materiałów miasta: wiatr tylko tam, gdzie BraxMaterialyURP oznaczył liść
 float3 MMRuch(float3 ws, MMWierz v) { if (_BraxLisc < .01) return ws; float4x4 m = GetObjectToWorldMatrix(); return ws + BraxUgiecie(ws, float3(m._m03, m._m13, m._m23)) * _BraxLisc; }
 
+#ifdef _SKY_GLASS
+// SZKŁO WIEŻ JAK NA TELEFONIE (właściciel 29.12.2026, 20:22: „te budynki wyglądały 2 razy lepiej na telefonie”). Tam w szybach odbijało się zdjęcie nieba z chmurami;
+// po przejściu na URP zostało tylko rozmyte tło, więc szkło było płaskie i niebieskie. Tutaj w szybie jest dokładnie to samo niebo, które widać nad miastem: pora dnia, chmury, zachód, noc.
+#define MM_SZYBA
+half4 _MM127Doba;
+float3 MMNieboMiasta(float3 r)
+{
+    float3 sl = _BraxZorza.xyz; float bok = saturate(dot(r, sl)), zorza = (1. - smoothstep(0., .46, abs(r.y))) * (.12 + .88 * bok * bok * bok) * _MM127Doba.z;
+    float3 c = BraxCzysteNiebo(r, sl) * lerp(float3(.40, .49, .74), float3(1., 1., 1.), smoothstep(.44, 1., (float)_MM127Doba.y));
+    c = lerp(c, float3(.42, .46, .52) * _MM127Doba.y, saturate(_BraxPogoda.x * 1.25 - .2) * .85) * (1. - .52 * zorza) + float3(.80, .225, .053) * zorza * (1. - .7 * _BraxPogoda.x);
+    c = lerp(c, BraxNocneNiebo(r), (float)_MM127Doba.w); float4 ch = BraxChmury(r, _MM127Doba.w, sl, lerp(float3(1., 1., 1.), float3(1., .55, .30), (float)_MM127Doba.z), saturate(_MM127Doba.x * 1.2 + .1), _MM127Doba.y); return lerp(c, ch.rgb, ch.a);
+}
+// w górę odbija się niebo, w dół (ulica, inne domy) zostaje zwykłe odbicie otoczenia
+float MMSzybaIle(MMDane d, MMPow p) { return p.tafla * smoothstep(-.06, .04, reflect(-d.wid, p.n).y); }
+float3 MMSzyba(MMDane d, MMPow p) { float3 r = reflect(-d.wid, p.n); r = normalize(float3(r.x, max(r.y, .006), r.z)); float3 f = p.f0 + (1. - p.f0) * MMPow5(1. - saturate(dot(p.n, d.wid))); return MMNieboMiasta(r) * f; }
+#endif
 float MMCiecie(MMDane d)
 {
     float a = SAMPLE_TEXTURE2D(_MainTex, sampler_MainTex, MMUV(d.uv, _MainTex_ST, _MainTex_Rotation.xy, _MainTex_texCoord)).a * _Color.a * lerp(1., d.kol.a, _VertexTint);
@@ -40,7 +56,9 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
     float szorst = clamp(arm.g * _Roughness, .045, 1.); s.metal = saturate(arm.b * _Metallic);
     #ifdef _SKY_GLASS
     // szkło wież: alfa tekstury to rama (0) albo tafla (1); w tafli odbija się prawdziwe otoczenie
-    float tafla = baza.a; szorst = lerp(.42, min(szorst, .06), tafla); s.metal = 0.; s.f0 = lerp(float3(.035, .035, .04), _GlassF0.rgb, tafla);
+    float tafla = baza.a; szorst = lerp(.42, min(szorst, .06), tafla); s.metal = 0.; s.f0 = lerp(float3(.035, .035, .04), _GlassF0.rgb, tafla); s.tafla = tafla;
+    // prawdziwe tafle nigdy nie są ustawione idealnie równo: każda odbija niebo odrobinę inaczej (do 0,3 stopnia), z daleka różnica znika
+    { float2 uvT = MMUV(d.uv, _MainTex_ST, _MainTex_Rotation.xy, _MainTex_texCoord), id = floor(uvT), po = fwidth(uvT); float bl = saturate(1. - 2.5 * max(po.x, po.y)) * tafla; float3 bokT = normalize(cross(s.n, float3(0., 1., 0.)) + float3(1e-4, 0., 0.)); s.n = normalize(s.n + (bokT * (BraxHasz(id) - .5) + float3(0., 1., 0.) * (BraxHasz(id + 17.3) - .5)) * (.011 * bl)); }
     #else
     #endif
     s.gladkosc = 1. - szorst;

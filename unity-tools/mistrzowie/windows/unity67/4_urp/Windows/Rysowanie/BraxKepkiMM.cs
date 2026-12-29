@@ -15,7 +15,7 @@ using Object = UnityEngine.Object;
 // Pomiar: z ulicy w stronę portu gra zlecała karcie 57 tysięcy rysunków na klatkę (95 ms), bo 11 jachtów i 10 motorówek to prawie 7 tysięcy osobnych części, a promenada i wille drugie tyle. Większość z nich jest z daleka mniejsza niż piksel.
 // Tutaj po wczytaniu każdej sceny rzeczy leżące blisko siebie (albo na jednym jachcie, w jednym aucie) dostają wspólną siatkę: te same trójkąty i te same materiały, tylko jedno zlecenie na materiał.
 // Blisko (do 50 j. od kępki) widać oryginały, więc drzwi, koła i wszystko, czym ruszają skrypty, działa jak zawsze. Dalej widać kępkę, a z niej tylko to, co ma na ekranie co najmniej 3 piksele.
-// Skrypty niczego nie zauważą: oryginałom zmieniam wyłącznie forceRenderingOff. Kępka jest dzieckiem tego, co się rusza, więc płynie razem z jachtem; gdy jakaś część ruszy się sama, kępka sama się rozwiązuje.
+// Oryginały z daleka są wyłączone (enabled), bo samo ukrycie nie wystarcza: Unity dalej przeliczało co klatkę tysiące części na kołyszących się łodziach. Włączają i wyłączają się po trochu, żeby nie było przycięcia. Kępka jest dzieckiem tego, co się rusza, więc płynie razem z jachtem; gdy jakaś część ruszy się sama, kępka sama się rozwiązuje.
 // Pilot w czasie gry: „kepki” (stan), „kepki 0” (jak dawniej), „kepki 1”.
 [DefaultExecutionOrder(6000)]
 public sealed class BraxKepkiMM : MonoBehaviour
@@ -28,9 +28,11 @@ public sealed class BraxKepkiMM : MonoBehaviour
     sealed class Kepka
     {
         public Transform wl; public Vector3 c, e; public Renderer[] ory; public Material[][] mat; public readonly List<MeshRenderer>[] kl = { new List<MeshRenderer>(), new List<MeshRenderer>(), new List<MeshRenderer>() };
-        public int stan, proby; public bool gotowa, martwa; public Transform[] pr; public Matrix4x4[] prM; public int zadan; public GameObject go; public string nazwa;
+        public int stan, proby; public bool gotowa, martwa; public Transform[] pr; public Matrix4x4[] prM; public int zadan; public GameObject go; public string nazwa; public bool[] byl; public int wyl; public bool wToku;
     }
     struct Samotna { public Renderer r; public Vector3 c; public float d2; public bool schowana; }
+    struct Drobiazg { public Renderer r; public Transform t; public float d2; public bool schowany; }      // oczy, zęby, guziki i sprzęt noszony przez ludzi: ruszają się co klatkę, a z daleka ich nie widać
+    readonly List<Drobiazg> drobiazgi = new List<Drobiazg>(); int krokD, ludzi; readonly List<Kepka> wToku = new List<Kepka>();
     readonly List<Kepka> kepki = new List<Kepka>(); readonly List<Samotna> same = new List<Samotna>(); readonly HashSet<Renderer> znane = new HashSet<Renderer>(); readonly Dictionary<Mesh, int> nrSiatki = new Dictionary<Mesh, int>(); readonly Queue<(Scene s, float kiedy, bool pierwszy)> kolej = new Queue<(Scene, float, bool)>(); Camera kam; int krok, krokS; bool bylo = true; string opis = "";
 
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)]
@@ -38,10 +40,10 @@ public sealed class BraxKepkiMM : MonoBehaviour
     void OnEnable() { Jest = this; SceneManager.sceneLoaded += Doszla; SceneManager.sceneUnloaded += Odeszla; } void OnDisable() { SceneManager.sceneLoaded -= Doszla; SceneManager.sceneUnloaded -= Odeszla; Dokoncz(true); }
     // skrypty scen zdążą najpierw poustawiać swoje rzeczy (pokłady, ekrany, auta), dopiero potem łączę
     void Doszla(Scene s, LoadSceneMode m) { if (s.name.StartsWith("Mistrzowie_") && s.name != "Mistrzowie_Start") kolej.Enqueue((s, Time.realtimeSinceStartup + (s.name == "Mistrzowie_Explore" ? 6f : 2.5f), true)); }
-    void Odeszla(Scene s) { kepki.RemoveAll(k => k.ory.Length == 0 || !k.ory[0]); same.RemoveAll(x => !x.r); }
+    void Odeszla(Scene s) { kepki.RemoveAll(k => k.ory.Length == 0 || !k.ory[0]); same.RemoveAll(x => !x.r); drobiazgi.RemoveAll(x => !x.r); wToku.RemoveAll(k => k.ory.Length == 0 || !k.ory[0]); znane.RemoveWhere(x => !x); }
 
     public static string Polecenie(string co) { if (!Jest) return "kępki działają tylko w grze"; if (co == "0" || co == "1") Wlaczone = co == "1"; return Jest.Stan(); }
-    string Stan() { int d = 0, m = 0, r = 0, w = 0, sch = 0; foreach (var k in kepki) { if (k.martwa) { m++; continue; } if (k.stan > 0) { d++; w += k.ory.Length; for (int i = 0; i < 3; i++) if (i <= 3 - k.stan) r += k.kl[i].Count; } } foreach (var s in same) if (s.schowana) sch++; return (Wlaczone ? "WŁĄCZONE" : "wyłączone") + ", kępek " + kepki.Count + " (rozwiązanych " + m + "), z daleka " + d + ": zamiast " + w + " rzeczy " + r + " siatek; samotnych " + same.Count + ", za małych teraz " + sch + "; w pracy " + praca.Count + " | " + opis; }
+    string Stan() { int d = 0, m = 0, r = 0, w = 0, sch = 0; foreach (var k in kepki) { if (k.martwa) { m++; continue; } if (k.stan > 0) { d++; w += k.ory.Length; for (int i = 0; i < 3; i++) if (i <= 3 - k.stan) r += k.kl[i].Count; } } foreach (var s in same) if (s.schowana) sch++; return (Wlaczone ? "WŁĄCZONE" : "wyłączone") + ", kępek " + kepki.Count + " (rozwiązanych " + m + "), z daleka " + d + ": zamiast " + w + " rzeczy " + r + " siatek; samotnych " + same.Count + ", za małych teraz " + sch + "; drobiazgów na ludziach " + drobiazgi.Count + ", ludzi liczonych tylko w kadrze " + ludzi + "; w pracy " + praca.Count + " | " + opis; }
 
     // ---------------- co z czym ----------------
     static readonly HashSet<string> Shadery = new HashSet<string> { "Universal Render Pipeline/Lit", "Universal Render Pipeline/Simple Lit", "Universal Render Pipeline/Complex Lit", "Universal Render Pipeline/Unlit", "Braxhorn/ChampionsPBR", "Braxhorn/CityStaticPBR", "Braxhorn/GymDetailPBR", "Shader Graphs/glTF-pbrMetallicRoughness", "Shader Graphs/glTF-pbrMetallicRoughness-Clearcoat", "Shader Graphs/glTF-pbrSpecularGlossiness", "Shader Graphs/glTF-unlit" };
@@ -83,8 +85,16 @@ public sealed class BraxKepkiMM : MonoBehaviour
             if (!ok) { zost++; if (!w.zostaw && !w.wl) Samotnie(r, b, prz); continue; }
             var k = new Klucz { wl = w.wl }; if (!w.wl) { k.x = Mathf.FloorToInt(b.center.x / Pole); k.z = Mathf.FloorToInt(b.center.z / Pole); } if (!grupy.TryGetValue(k, out var l)) grupy[k] = l = new List<MeshRenderer>(); l.Add(r);
         }
-        int kp = 0, zad = 0; foreach (var g in grupy) { if (g.Value.Count < NajmniejWKepce) { if (!g.Key.wl) foreach (var r in g.Value) Samotnie(r, r.bounds, r.bounds.size.magnitude); continue; } zad += Zrob(g.Key, g.Value, s); kp++; }
+        Ludzie(s); int kp = 0, zad = 0; foreach (var g in grupy) { if (g.Key.wl && g.Key.wl.GetComponentInChildren<SkinnedMeshRenderer>(true) && g.Value.Count < 200) { foreach (var r in g.Value) { float pz = r.bounds.size.magnitude; if (pz < 1.2f) { float dl = pz * 415f; drobiazgi.Add(new Drobiazg { r = r, t = r.transform, d2 = dl * dl }); } } continue; } if (g.Value.Count < NajmniejWKepce) { if (!g.Key.wl) foreach (var r in g.Value) Samotnie(r, r.bounds, r.bounds.size.magnitude); continue; } zad += Zrob(g.Key, g.Value, s); kp++; }
         opis = s.name + ": " + nowe + " rzeczy, poza kępkami " + zost + ", kępek " + kp + ", siatek " + zad + ", " + ((Time.realtimeSinceStartup - t0) * 1000f).ToString("F0") + " ms"; Debug.Log("BRAX_KEPKI " + opis);
+    }
+    // człowiek poza kadrem nie musi mieć liczonej skóry. Modele wykonawców miały to włączone na stałe, bo ich granice z pliku są złe: biorę granice policzone z prawdziwej pozy, z zapasem na ruch
+    void Ludzie(Scene s)
+    {
+        foreach (var g in s.GetRootGameObjects()) foreach (var r in g.GetComponentsInChildren<SkinnedMeshRenderer>(false))
+        {
+            if (!r.updateWhenOffscreen || !r.enabled || r.GetComponentInParent<BraxGymPlayer>()) continue; var w = r.bounds.size; float m = w.magnitude; if (m < .2f || m > 9f) continue; var b = r.localBounds; if (b.size.sqrMagnitude < 1e-8f) continue; float sk = Mathf.Max(1e-4f, m / Mathf.Max(1e-6f, b.size.magnitude)); r.updateWhenOffscreen = false; r.localBounds = new Bounds(b.center, b.size * 1.5f + Vector3.one * (1.1f / sk)); ludzi++;
+        }
     }
     // rzecz bez kępki znika dopiero, gdy ma na ekranie mniej niż 2,5 piksela
     void Samotnie(Renderer r, Bounds b, float prz) { if (prz > 4f) return; float d = prz * 415f; same.Add(new Samotna { r = r, c = b.center, d2 = d * d }); }
@@ -173,13 +183,14 @@ public sealed class BraxKepkiMM : MonoBehaviour
     void LateUpdate()
     {
         if (kolej.Count > 0 && Time.realtimeSinceStartup >= kolej.Peek().kiedy) { var q = kolej.Dequeue(); try { zgloszone = false; Zbierz(q.s); } catch (Exception e) { Debug.LogWarning("BRAX_KEPKI " + q.s.name + ": " + e); } if (q.pierwszy && q.s.isLoaded) kolej.Enqueue((q.s, Time.realtimeSinceStartup + 25f, false)); }
-        if (praca.Count > 0) Dokoncz(false); if (!kam || !kam.isActiveAndEnabled) { kam = Camera.main; if (!kam) return; } if (!Wlaczone) { if (bylo) { bylo = false; foreach (var k in kepki) Ustaw(k, 0); for (int i = 0; i < same.Count; i++) { var x = same[i]; if (x.schowana && x.r) x.r.forceRenderingOff = false; x.schowana = false; same[i] = x; } } return; } bylo = true;
+        if (praca.Count > 0) Dokoncz(false); if (!kam || !kam.isActiveAndEnabled) { kam = Camera.main; if (!kam) return; } if (!Wlaczone) { if (bylo) { bylo = false; foreach (var k in kepki) Ustaw(k, 0, true); for (int i = 0; i < drobiazgi.Count; i++) { var x = drobiazgi[i]; if (x.schowany && x.r) x.r.enabled = true; x.schowany = false; drobiazgi[i] = x; } for (int i = 0; i < same.Count; i++) { var x = same[i]; if (x.schowana && x.r) x.r.forceRenderingOff = false; x.schowana = false; same[i] = x; } } return; } bylo = true;
         // zbliżenie (celownik samolotu, luneta) powiększa obraz, więc oryginały wracają odpowiednio dalej
         var oko = kam.transform.position; float zbl = Mathf.Max(1f, .5206f / Mathf.Tan(kam.fieldOfView * .5f * Mathf.Deg2Rad)); int n = kepki.Count; if (n > 0) for (int i = 0, ile = Mathf.Min(n, 1 + n / 3); i < ile; i++)
         {
             krok = (krok + 1) % n; var k = kepki[krok]; if (k.martwa || !k.gotowa) continue; if (k.ory[0] == null || !k.go) { k.martwa = true; continue; } var c = k.wl ? k.wl.TransformPoint(k.c) : k.c; var d = oko - c; float dx = Mathf.Max(0f, Mathf.Abs(d.x) - k.e.x), dy = Mathf.Max(0f, Mathf.Abs(d.y) - k.e.y), dz = Mathf.Max(0f, Mathf.Abs(d.z) - k.e.z), od = Mathf.Sqrt(dx * dx + dy * dy + dz * dz) / zbl; float z = k.stan == 0 ? Zapas : 0f; int st = od < Blisko + z ? 0 : od < Srednio + (k.stan <= 1 ? Zapas : -Zapas) ? 1 : od < Daleko + (k.stan <= 2 ? Zapas : -Zapas) ? 2 : 3;
-            if (st > 0 && k.stan > 0 && Ruszona(k)) { Ustaw(k, 0); k.martwa = true; Debug.Log("BRAX_KEPKI rozwiązana (część ruszyła się sama): " + k.nazwa); continue; } if (st != k.stan) { if (k.stan == 0 && Ruszona(k)) { if (++k.proby > 40) { k.martwa = true; Debug.Log("BRAX_KEPKI nie pasuje: " + k.nazwa); } continue; } Ustaw(k, st); }
+            if (st > 0 && k.stan > 0 && Ruszona(k)) { Ustaw(k, 0, true); k.martwa = true; Debug.Log("BRAX_KEPKI rozwiązana (część ruszyła się sama): " + k.nazwa); continue; } if (st != k.stan) { if (k.stan == 0 && k.wyl > 0) continue; if (k.stan == 0 && Ruszona(k)) { if (++k.proby > 40) { k.martwa = true; Debug.Log("BRAX_KEPKI nie pasuje: " + k.nazwa); } continue; } Ustaw(k, st); }
         }
+        Przelaczaj(); int nd = drobiazgi.Count; if (nd > 0) for (int i = 0, ile = Mathf.Min(nd, 250); i < ile; i++) { krokD = (krokD + 1) % nd; var x = drobiazgi[krokD]; if (!x.r) continue; bool ch = (x.t.position - oko).sqrMagnitude > x.d2 * zbl * zbl * (x.schowany ? .9f : 1f); if (ch == x.schowany) continue; if (ch) { if (!x.r.enabled) continue; x.r.enabled = false; } else x.r.enabled = true; x.schowany = ch; drobiazgi[krokD] = x; }
         int m = same.Count; if (m > 0) for (int i = 0, ile = Mathf.Min(m, 700); i < ile; i++) { krokS = (krokS + 1) % m; var x = same[krokS]; bool ch = (x.c - oko).sqrMagnitude > x.d2 * zbl * zbl * (x.schowana ? .94f : 1f); if (ch == x.schowana) continue; if (!x.r) continue; x.schowana = ch; x.r.forceRenderingOff = ch; same[krokS] = x; }
     }
     static bool Ruszona(Kepka k)
@@ -188,15 +199,22 @@ public sealed class BraxKepkiMM : MonoBehaviour
         return false;
     }
     // 0 = oryginały, 1 = cała kępka, 2 = bez małych, 3 = tylko duże
-    static void Ustaw(Kepka k, int st)
+    void Ustaw(Kepka k, int st, bool odRazu = false)
     {
-        if (k.stan == st) return; bool byl = k.stan == 0, jest = st == 0; if (byl != jest)
+        if (k.stan == st && !odRazu) return; if (k.stan == 0 && st > 0 && k.wyl == 0)
         {
             // przemalowane albo schowane przez skrypt zostaje oryginałem i nie wchodzi do kępki
-            if (!jest) { int zm = 0; for (int i = 0; i < k.ory.Length; i++) { var r = k.ory[i]; if (!r) { k.martwa = true; return; } bool inny = !TeSame(r, k.mat[i]); if (!inny && r.enabled && r.gameObject.activeInHierarchy) continue; zm++; if (inny && r.bounds.size.magnitude > Duze || zm > 2 + k.ory.Length / 30) { k.martwa = true; Debug.Log("BRAX_KEPKI zmieniona przez skrypt: " + k.nazwa + " / " + r.name); return; } } }
-            foreach (var r in k.ory) if (r) r.forceRenderingOff = !jest;
+            int zm = 0; for (int i = 0; i < k.ory.Length; i++) { var r = k.ory[i]; if (!r) { k.martwa = true; return; } bool inny = !TeSame(r, k.mat[i]); if (!inny && r.enabled && r.gameObject.activeInHierarchy) continue; zm++; if (inny && r.bounds.size.magnitude > Duze || zm > 2 + k.ory.Length / 30) { k.martwa = true; Debug.Log("BRAX_KEPKI zmieniona przez skrypt: " + k.nazwa + " / " + r.name); return; } }
         }
-        k.stan = st; for (int i = 0; i < 3; i++) { bool w = st > 0 && i <= 3 - st; foreach (var r in k.kl[i]) if (r && r.forceRenderingOff == w) r.forceRenderingOff = !w; }
+        k.stan = st; if (k.byl == null) k.byl = new bool[k.ory.Length]; if (st > 0) Siatki(k, st); if (!k.wToku) { k.wToku = true; wToku.Add(k); } if (odRazu) { int budzet = int.MaxValue; Krok(k, ref budzet); if (k.wToku) { k.wToku = false; wToku.Remove(k); } }
+    }
+    static void Siatki(Kepka k, int st) { for (int i = 0; i < 3; i++) { bool w = st > 0 && i <= 3 - st; foreach (var r in k.kl[i]) if (r && r.forceRenderingOff == w) r.forceRenderingOff = !w; } }
+    // najwyżej 350 przełączeń na klatkę; przez te kilka klatek widać oryginał i kępkę naraz, a to te same trójkąty w tym samym miejscu
+    void Przelaczaj() { int budzet = 350; for (int i = wToku.Count - 1; i >= 0 && budzet > 0; i--) { var k = wToku[i]; Krok(k, ref budzet); if (!k.wToku) wToku.RemoveAt(i); } }
+    static void Krok(Kepka k, ref int budzet)
+    {
+        if (k.stan > 0) { while (k.wyl < k.ory.Length && budzet > 0) { var r = k.ory[k.wyl]; if (r) { k.byl[k.wyl] = r.enabled; if (r.enabled) { r.enabled = false; budzet--; } } k.wyl++; } if (k.wyl >= k.ory.Length) k.wToku = false; }
+        else { while (k.wyl > 0 && budzet > 0) { k.wyl--; var r = k.ory[k.wyl]; if (r && k.byl[k.wyl] && !r.enabled) { r.enabled = true; budzet--; } } if (k.wyl <= 0) { Siatki(k, 0); k.wToku = false; } }
     }
     static readonly List<Material> buf2 = new List<Material>(); static bool TeSame(Renderer r, Material[] m) { r.GetSharedMaterials(buf2); if (buf2.Count != m.Length) return false; for (int i = 0; i < m.Length; i++) if (buf2[i] != m[i]) return false; return true; }
 }
