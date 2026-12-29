@@ -71,6 +71,7 @@ void MMWierzcholek(inout MMWierz v, out float4 wl1, out float4 wl2)
 float RSpokoj(float3 p0) { return lerp(1. - smoothstep(RUCH_OD, RUCH_DO, distance(p0, _WorldSpaceCameraPos.xyz)), 1., smoothstep(.16, .45, _BraxPogoda.z)); }
 float3 MMRuch(float3 ws, MMWierz v)
 {
+    [branch] if (_Trawa < 1.5 && RSpokoj(rP0) <= 0.) return ws;      // daleka roślina w spokojną pogodę stoi, więc karta nie liczy wiatru dla milionów wierzchołków (29.12.2026, klatki)
     float3 p0 = rP0, r = ws - p0; float sk = rSk, H = max(_Wiatr.w * sk, .15), h = saturate(r.y / H), t = rCzas;
     float2 k = _BraxWiatr.zw; k = dot(k, k) > .01 ? normalize(k) : float2(.8, .6); float2 bok = float2(-k.y, k.x);
     float bliskoW = RSpokoj(p0), w = max(_BraxPogoda.z * 1.05, .035) * bliskoW, faza = dot(p0.xz, float2(.37, .23)), pod = BraxSzum(p0.xz * .022 - k * (_BraxWiatrT.y + t * 3.5) * .022), sila = w * (.30 + 1.1 * pod);
