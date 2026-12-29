@@ -36,10 +36,11 @@ public sealed class Stado : MonoBehaviour
     }
     /// <summary>suchy grunt pod punktem, bez urwiska</summary>
     static readonly RaycastHit[] tr = new RaycastHit[24]; int naLadzie = -1; bool NaLadzie { get { if (naLadzie < 0) { var z = wzor ? wzor.GetComponent<Zwierze>() : null; naLadzie = z && z.Ladowe ? 1 : 0; } return naLadzie == 1; } }
+    int lowca = -1; bool Lowca { get { if (lowca < 0) { var z = wzor ? wzor.GetComponent<Zwierze>() : null; lowca = z && (z.Gatunek_ == "Tygrys" || z.Gatunek_ == "Hiena") ? 1 : 0; } return lowca == 1; } }
     public bool Grunt(Vector3 p, out Vector3 w)
     {
         w = p; float naj = float.MaxValue; RaycastHit t = default; int n = Physics.RaycastNonAlloc(p + Vector3.up * 25f, Vector3.down, tr, 90f, ~0, QueryTriggerInteraction.Ignore); for (int i = 0; i < n; i++) if (tr[i].distance < naj && !tr[i].rigidbody && !(tr[i].collider is CharacterController)) { naj = tr[i].distance; t = tr[i]; }
-        if (naj == float.MaxValue || !Zwierze.JestZiemia(t) || t.normal.y < .8f || t.point.y < poziomWody + .25f) return false; if (NaLadzie && Zwierze.NieDlaZwierzat(t.collider)) return false; /* pomost, taras i schody to nie ziemia (29.12.2026, 14:35: tygrysy na pomoscie statkow) */ w = t.point; return true;       // korona albo pien nad punktem to nie grunt (przedtem zwierze dostawalo cel w srodku drzewa)
+        if (naj == float.MaxValue || !Zwierze.JestZiemia(t) || t.normal.y < .8f || t.point.y < poziomWody + .25f) return false; if (NaLadzie && Zwierze.NieDlaZwierzat(t.collider)) return false; if (Lowca && Natura.Spokoj_(t.point)) return false; /* plaza, bary, molo i przystan sa spokojne: tygrysy i hieny tam nie schodza (29.12.2026, 15:53) */ /* pomost, taras i schody to nie ziemia (29.12.2026, 14:35: tygrysy na pomoscie statkow) */ w = t.point; return true;       // korona albo pien nad punktem to nie grunt (przedtem zwierze dostawalo cel w srodku drzewa)
     }
     void Update()
     {

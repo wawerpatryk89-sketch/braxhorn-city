@@ -118,8 +118,18 @@ public sealed class Postawa : MonoBehaviour
         float chceY = 0f, chceX = 0f; if (Patrz > .01f) { var k = PatrzNa - gl.position; var l = Quaternion.Inverse(Quaternion.LookRotation(f)) * k; chceY = Mathf.Clamp(Mathf.Atan2(l.x, l.z) * Mathf.Rad2Deg, -78f, 78f); chceX = Mathf.Clamp(-Mathf.Atan2(l.y, new Vector2(l.x, l.z).magnitude) * Mathf.Rad2Deg, -42f, 34f); if (l.z < 0f && Mathf.Abs(l.x) < .4f * s) chceY = katY; }
         patrz = Do(patrz, Patrz, 3.5f, dt); katY = Mathf.MoveTowards(Do(katY, chceY, 5f, dt), chceY, dt * 6f); katX = Do(katX, chceX, 5f, dt); if (patrz > .01f) { float a = katY * patrz, b = katX * patrz; Obroc(sz1, Quaternion.AngleAxis(a * .27f, up) * Quaternion.AngleAxis(b * .25f, pr)); Obroc(sz2, Quaternion.AngleAxis(a * .33f, up) * Quaternion.AngleAxis(b * .30f, pr)); Obroc(gl, Quaternion.AngleAxis(a * .40f, up) * Quaternion.AngleAxis(b * .45f, pr)); }
         if (paszcza > .005f) { Obroc(gl, Quaternion.AngleAxis(-paszcza * 9f, gl.right * Mathf.Sign(Vector3.Dot(gl.right, pr)))); if (zuch) { var os = gl.right * Mathf.Sign(Vector3.Dot(gl.right, pr)); Obroc(zuch, Quaternion.AngleAxis(paszcza * (27f + 8f * czai), os)); } }
-        Uszka(dt, pr, f, up); if (lapa * myje > .01f && lezy) Mycie_(pr, f, up, s);
+        if (!Plaszczyzna && !z.WPowietrzu && !z.NaAucie && deba < .05f) OgonNadZiemia(s, up); Uszka(dt, pr, f, up); if (lapa * myje > .01f && lezy) Mycie_(pr, f, up, s);
         Zostaw();
+    }
+    // ogon nie wchodzi w ziemie (29.12.2026, 15:53, obejrzane w grze: przy skradaniu cialo schodzi nisko i koniec ogona ginal w piasku): kosc, ktorej koniec wypada pod gruntem, podnosi sie tyle, ile trzeba
+    void OgonNadZiemia(float s, Vector3 up)
+    {
+        if (!og[7] || !og[2]) return; float g0 = z.GruntY(og[2].position), g1 = z.GruntY(og[7].position);
+        for (int i = 2; i < 8; i++)
+        {
+            var a = og[i].position; var k = i < 7 ? og[i + 1].position - a : (a - og[i - 1].position) * 1.05f; float dl = k.magnitude; if (dl < 1e-4f) continue; float gr = Mathf.Lerp(g0, g1, (i - 2) / 5f) + Mathf.Lerp(.05f, .03f, (i - 2) / 5f) * s; if (a.y + k.y >= gr) continue;
+            var pl = new Vector3(k.x, 0f, k.z); if (pl.sqrMagnitude < 1e-6f) pl = -transform.forward * .01f; pl.Normalize(); float dy = Mathf.Clamp(gr - a.y, -dl * .96f, dl * .96f); var nowy = pl * Mathf.Sqrt(Mathf.Max(0f, dl * dl - dy * dy)) + up * dy; Obroc(og[i], Quaternion.FromToRotation(k, nowy));
+        }
     }
     // uszy: przy warczeniu i ryku klada sie do tylu, przy skradaniu stoja do przodu, a w spokoju co jakis czas jedno samo sie obraca za dzwiekiem
     void Uszka(float dt, Vector3 pr, Vector3 f, Vector3 up)
