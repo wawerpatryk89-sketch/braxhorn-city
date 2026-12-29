@@ -97,7 +97,14 @@ Paczka 36 to ksywki dla postaci graczy, mówi je Sędzia i Komentator **tym samy
 
 ## Do poprawy
 
-(tu wpisuje Claude, po sprawdzeniu paczek)
+### Próba, druga wersja (Claude, 29.12, pomiar 31 plików)
+
+Słowa się zgadzają, pliki są całe, 48 kHz, bez przesterowania, tempo rośnie w złości i spada nocą. Dwie rzeczy pilnuj od pierwszej paczki:
+
+1. **Brax ma być jedną osobą.** W pomiarze barwy 7 z 9 jego kwestii wypada bliżej innej postaci niż pozostałych kwestii Braxa, najbardziej 03 („Zejdź mi z oczu”) i 02. Pomiar przy krzyku i krótkich zdaniach bywa zawodny, więc rozstrzyga ucho. Wzorcem barwy jest 06 („Cicho tu po północy”). Przed zapisaniem każdej partii Braxa puść 06 i nowe nagranie jedno po drugim. Jak brzmi jak inny człowiek, nagraj ponownie: złość bez podnoszenia głosu o oktawę, nisko i z bliska.
+2. **„Wilk!” komentatora (31) do nagrania od nowa.** Słychać raczej „wielk” albo „link”. Wersja sędziego (29) jest dobra.
+
+Wymowa do pilnowania: „Nyxa” na początku zdania (07 brzmi jak „nikt sa”), „Siemano. Co tam?” (01) wyraźniej.
 
 ## Uwagi
 
