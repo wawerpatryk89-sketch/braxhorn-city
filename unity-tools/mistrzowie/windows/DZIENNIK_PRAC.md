@@ -240,3 +240,4 @@ Najnowsze na górze. Wzór:
 - **Miasto:** nowa wersja Rynku i Bartodziejów (realizm, wersja 2) w projekcie, 15 drzew w donicach. Ławki: 21 źle stojących policzonych, przestawia je `BraxR1Lawki` przy `r1 scena`.
 - **Wgrane, a nieobejrzane w ruchu:** wysiadanie kwadratem z zaklinowanego jeepa, odsuwanie od poręczy, spokojne strefy zwierząt, napis o nurkowaniu, otwarte poręcze wieży.
 - **Mój błąd:** o 01:53 gra zatrzymała mu się bez uprzedzenia, bo stare polecenie zostało w kolejce. Nowe polecenie w kolejce nie odwołuje poprzedniego.
+- **02:15–02:26:** ławki wgrane do sceny (19 przestawionych, 2 usunięte). Rynek i Bartodzieje obejrzane z nowym obrazem: przepalonych pikseli 0,1–0,2 %. Nowe miejsca krokodyli i rekinów oraz poprawka koron drzew są w kodzie, w grze jeszcze nie. **KOŃCZĘ na Shadow:** gra zatrzymana, sceny zapisane, kolejka pusta, następny numer 2469.

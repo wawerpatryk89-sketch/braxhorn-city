@@ -40,8 +40,10 @@ Nowe konto Claude musi mieć: GitHub podłączony, aplikację Claude na Shadow z
 
 **Zrobione i obejrzane:** obraz (jasność, wyostrzanie, kolory), rzeki, jeziora, morze dookoła, plaża, ulewa z góry, drzewa na Rynku. Szczegóły: `DZIENNIK_PRAC.md`, wpis 00:10–02:20.
 
+**Pierwsza rzecz po włączeniu Shadow:** `wgraj`, `czekaj 55`, `zwyspa zwierzeta`, `zwyspa gady` (po ok. 90 s), potem obejrzeć krokodyle, rekiny i korony drzew. Paczka leży już w `pilot\paczka.zip`.
+
 **Następne, w tej kolejności:**
-1. Miasto: ławki po przestawieniu (459), błędy na Rynku i Bartodziejach, które zobaczy właściciel; niebieskawe brzegi koron drzew, blade krzewy.
+1. Miasto: obejrzeć z bliska ławki po przestawieniu (459, 19 przestawionych, 2 usunięte), błędy na Rynku i Bartodziejach, które zobaczy właściciel; niebieskawe brzegi koron drzew (poprawka w `P_Wyspa_Roslina.hlsl`, jeszcze nieobejrzana), blade krzewy.
 2. Wyspa: krokodyle i rekiny tam, gdzie je spotka (461); łódki, którymi da się popłynąć, i drogowskaz do przystani (456); ryby, które tylko pływają (457); ok. 60 roślin lądowych stojących w wodzie; prosta kreska na końcu rzeki; próg na moście (448); zbyt zielona trawa na wschodnich łąkach z daleka; kałuże i krople na liściach z bliska (455).
 3. Znaki przycisków PlayStation (Shadow zgłasza jego pad jako Xbox 360).
 

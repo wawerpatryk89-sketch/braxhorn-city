@@ -503,7 +503,7 @@ Dopisane 25.12, 20:41–20:43:
 456. **Łódki w lagunie mają pływać z graczem** (29.12, 01:49), przystań łodzi ma być łatwa do znalezienia.
 457. **Ryby na wyspie** (29.12, 01:49): takie jak przy rafie w mieście (`BraxChampionsRafa`), także w jeziorach i rzekach.
 458. **Morze dookoła całej wyspy** (29.12, 00:31–01:43): policzone fale wiatru, barwa z głębokości, poszarpany przybój, bez szarego pasa na horyzoncie, bez szwów przy wodzie z plaży. Stan: obejrzane w grze z ośmiu stron 02:05–02:15.
-459. **Ławki stoją na ulicy, w przejściach i pod blokiem** (29.12, 01:56). Stan: 21 złych miejsc policzonych z nawierzchni, `BraxR1Lawki` przestawia je na trawnik przy chodniku albo do jego krawędzi, bez wolnego miejsca usuwa.
+459. **Ławki stoją na ulicy, w przejściach i pod blokiem** (29.12, 01:56). Stan: 21 złych miejsc policzonych z nawierzchni, `BraxR1Lawki` przestawia je na trawnik przy chodniku albo do jego krawędzi, bez wolnego miejsca usuwa. Wgrane 02:23: przestawionych 19, usunięte 2. Nieobejrzane z bliska.
 460. **Charakter każdej sztuki zwierząt pisze GPT** (29.12, 02:04–02:10): sam tekst, bez animacji i bez Unity. Prompt oddany 02:09. Wdrożenie razem z animacjami, nie wcześniej (02:10).
-461. **Krokodyla i rekina nigdy nie widział** (29.12, 02:07): 5 krokodyli stoi w jednym miejscu przy przystani, 4 rekiny daleko od brzegu. Rozstawić: krokodyle też przy rzece i wodopoju, rekiny bliżej, poza kąpieliskiem.
+461. **Krokodyla i rekina nigdy nie widział** (29.12, 02:07): 5 krokodyli stoi w jednym miejscu przy przystani, 4 rekiny daleko od brzegu. Stan: w kodzie nowe miejsca (krokodyle przy rzece i wodopoju, pięć rekinów 45–115 m od brzegu, poza kąpieliskiem); w grze dopiero po `zwyspa zwierzeta` i `zwyspa gady`.
 462. **Po wyspie dokończyć miasto** (29.12, 01:56): Rynek i Bartodzieje, potem kolejne dzielnice. Obraz ma pokazywać każdy szczegół, nie za jaskrawo (01:57).
