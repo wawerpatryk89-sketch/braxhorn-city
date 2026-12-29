@@ -217,7 +217,11 @@ for _ in range(9000): x,z=R.uniform(bx[0],bx[2]),R.uniform(bx[1],bx[3]); drz(x,z
 for _ in range(5200):
     x,z=R.uniform(bx[0],bx[2]),R.uniform(bx[1],bx[3])
     if B.distance(Point(x,z))<9 or R.random()<.10: drz(x,z,1.5,R.choice((4,5)),R.uniform(.55,1.05))
-json.dump(dict(siatki=S,wzory=[dict(nazwa=n,v=[round(float(c),4) for p in w['v'] for c in p],n=[round(float(c),3) for p in w['n'] for c in p],uv=[round(float(c),4) for p in w['uv'] for c in p],maty=list(w['m']),t=[dict(l=w['m'][m]) for m in w['m']]) for n,w in WZ.items()],mebleNazwa=[m[0] for m in Mn],meble=[c for m in Mn for c in m[1:]],drzewa=[round(c,3) for d in dr for c in d]),open('park.json','w'),separators=(',',':'))
+# maska trawy miasta: kratki 25 cm (metry gry), w których ma nie rosnąć: posadzki, wieże, woda, metro i 15 cm zapasu za krawężnikiem
+import base64
+KM=.2; MX=int((X1-X0+3)/KM); MZ=int((Z1-Z0+3)/KM); zak=unary_union([pod,B,kolo(6.2)]+[calosc]).buffer(.16,quad_segs=4).buffer(0); shapely.prepare(zak); gx,gz=np.meshgrid(X0-1.5+(np.arange(MX)+.5)*KM,Z0-1.5+(np.arange(MZ)+.5)*KM); mk=shapely.contains_xy(zak,gx.ravel(),gz.ravel()).reshape(MZ,MX)
+bity=np.packbits(mk.ravel(),bitorder='little').tobytes(); print('maska trawy',MX,'x',MZ,'zajęte %.0f%%'%(100*mk.mean()))
+json.dump(dict(maska=base64.b64encode(bity).decode(),maskaX=MX,maskaZ=MZ,maskaOd=[X0-1.5,Z0-1.5],maskaKrok=KM,siatki=S,wzory=[dict(nazwa=n,v=[round(float(c),4) for p in w['v'] for c in p],n=[round(float(c),3) for p in w['n'] for c in p],uv=[round(float(c),4) for p in w['uv'] for c in p],maty=list(w['m']),t=[dict(l=w['m'][m]) for m in w['m']]) for n,w in WZ.items()],mebleNazwa=[m[0] for m in Mn],meble=[c for m in Mn for c in m[1:]],drzewa=[round(c,3) for d in dr for c in d]),open('park.json','w'),separators=(',',':'))
 import collections,os
 print('palmy',len(PAL),'w chodniku',len(doly)); print('siatki',[(s['nazwa'],len(s['t'])//3) for s in S]); print('wzory',{n:sum(len(q) for q in w['m'].values())//3 for n,w in WZ.items()}); print('meble',collections.Counter(m[0] for m in Mn)); print('drzewa',collections.Counter(d[2] for d in dr)); print('chodnik m2',round(pod.area),'trawa m2',round(trawa.area),'plik kB',os.path.getsize('park.json')//1024)
 import matplotlib; matplotlib.use('Agg'); import matplotlib.pyplot as plt

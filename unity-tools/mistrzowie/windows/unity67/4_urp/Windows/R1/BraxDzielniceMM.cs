@@ -9,7 +9,11 @@ public static class BraxDzielniceMM
     [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.BeforeSceneLoad)] static void Start() { SceneManager.sceneLoaded -= Po; SceneManager.sceneLoaded += Po; }
     static void Po(Scene s, LoadSceneMode m)
     {
-        if (s.name != Miasto) return; foreach (var d in Dzielnice)
+        if (s.name != Miasto) return;
+#if UNITY_EDITOR
+        if (System.IO.File.Exists("../pilot/bez_dzielnic.txt") && System.IO.File.ReadAllText("../pilot/bez_dzielnic.txt").Trim() == "1") { Debug.Log("BRAX_DZIELNICE wyłączone do pomiaru"); return; }
+#endif
+        foreach (var d in Dzielnice)
         {
             string n = System.IO.Path.GetFileNameWithoutExtension(d); if (SceneManager.GetSceneByName(n).isLoaded) continue; float t = Time.realtimeSinceStartup;
 #if UNITY_EDITOR
