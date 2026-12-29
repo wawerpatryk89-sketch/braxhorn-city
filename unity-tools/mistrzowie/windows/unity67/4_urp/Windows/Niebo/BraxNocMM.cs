@@ -139,7 +139,7 @@ public sealed class BraxNocMM : MonoBehaviour
 
     // ---------------- światła w oknach fasad ----------------
     // Szkło fasad ma dziesiątki różnych materiałów, więc światło pokoi idzie drugim, dodającym rysunkiem tej samej siatki. Zakres dobierają nazwy materiałów miasta.
-    static readonly string[] Fasady = { "tower sky glass", "d2_glass_facade", "apt_facade_glass", "facade_glass", "willa_szyba", "T11_clear_glass", "klub_szklo_okna", "BH_glass", "Przeszklenie • fasada", "okna_z_pokojami", "wawer_obora_okna", "kasyno_szklo", "e1_clear_glass" };
+    public static readonly string[] Fasady = { "tower sky glass", "d2_glass_facade", "apt_facade_glass", "facade_glass", "willa_szyba", "T11_clear_glass", "klub_szklo_okna", "BH_glass", "Przeszklenie • fasada", "okna_z_pokojami", "wawer_obora_okna", "kasyno_szklo", "e1_clear_glass" };
     sealed class Szyba { public MaterialPropertyBlock b; public Renderer r; public Mesh m; public int sub; public bool sklejona; }
     readonly List<Szyba> szyby = new List<Szyba>(); readonly Dictionary<Material, bool> czyFasada = new Dictionary<Material, bool>(); readonly List<Material> mats = new List<Material>(); int ileScen = -1;
     void Okna(Camera k)

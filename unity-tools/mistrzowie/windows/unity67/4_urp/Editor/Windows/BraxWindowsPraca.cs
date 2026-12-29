@@ -226,8 +226,9 @@ public static class BraxWindowsPraca
             case "przesun": return BraxWyspy.Przesun(string.Join(" ", c.Skip(4)), new Vector3(L(c[1]), L(c[2]), L(c[3])));
             case "przesunz": return BraxWyspy.Przesun(string.Join(" ", c.Skip(5)), new Vector3(L(c[1]), L(c[2]), L(c[3])), L(c[4]));
             case "pamiec": return BraxPamiec.Spis();
+            case "kepki": return BraxKepkiMM.Polecenie(c.Length > 1 ? c[1] : "");
             case "komputer": return BraxPamiec.Komputer();
-            case "ile": return BraxIle.Start(c.Length > 1 ? c[1] : "");
+            case "ile": if (c.Length > 5 && c[1] == "kto") return BraxIle.Kto(new Vector3(L(c[2]), L(c[3]), L(c[4])), L(c[5])); return BraxIle.Start(c.Length > 1 ? c[1] : "");
             case "scena": return BraxWyspy.Otworz().path;
             case "obiekty": return BraxSpis.Obiekty(L(c[1]), L(c[2]), L(c[3]), c.Length > 4 ? c[4] : "obiekty");
             case "widok": return BraxSpis.Widok(c);
