@@ -185,7 +185,8 @@ void MMPowierzchnia(MMDane d, inout MMPow s)
     }
     [branch] if (_BraxPogoda.w > .03 && _AlphaClip > .5 && _Trawa < .5)
     {
-        float mo = saturate(_BraxPogoda.w * 1.3), od = distance(d.ws, _WorldSpaceCameraPos); s.albedo *= lerp(1., .80, mo); r = lerp(max(r, .56), .34, mo); [branch] if (od < 13.) { float3 kr = RKrople(uv, d.ws, saturate(max(_BraxPogoda.y * 1.5, mo * .45))) * saturate(2.6 - od / 5.); float3 T = normalize(cross(n, float3(.31, .2, .93))), B = cross(n, T); s.n = normalize(s.n + (T * kr.x + B * kr.y) * .55); r = lerp(r, .07, kr.z); s.albedo *= 1. - .25 * kr.z; }
+        float mo = saturate(_BraxPogoda.w * 1.3), od = distance(d.ws, _WorldSpaceCameraPos); s.albedo *= lerp(1., .80, mo); r = lerp(max(r, .56), lerp(.46, .76, smoothstep(6., 26., od)), mo);      // mokry liść błyszczy z bliska; z daleka całe kępy świeciły na biało jak śnieg (29.12.2026)
+        [branch] if (od < 13.) { float3 kr = RKrople(uv, d.ws, saturate(max(_BraxPogoda.y * 1.5, mo * .45))) * saturate(2.6 - od / 5.); float3 T = normalize(cross(n, float3(.31, .2, .93))), B = cross(n, T); s.n = normalize(s.n + (T * kr.x + B * kr.y) * .55); r = lerp(r, .07, kr.z); s.albedo *= 1. - .25 * kr.z; }
     }
     else if (_Trawa > .5) r = max(r, .92); else if (_AlphaClip > .5) r = max(r, .56); s.gladkosc = 1. - clamp(r, _BraxPogoda.w > .03 ? .07 : .30, 1.); s.metal = 0.; s.f0 = .04; s.przeswit = _Przeswit * .75; s.owiniecie = _Przeswit * .7;
 }

@@ -102,7 +102,7 @@ float smuga(float2 p,float4 d,float F,float lod,float sz,float2 ob){ // pokrycie
   // --- swiatlo w wodzie: marsz po promieniu zalamanym ---
   float3 R=refract(-V,Ng,.752);if(dot(R,R)<.1)R=normalize(-V-float3(0.0,.4,0.0));float3 Ls=refract(-L,float3(0.0,1.0,0.0),.752);Ls=-Ls;
   float brud=clamp(f.y*.9+f.x*.10,0.0,1.0);float plyt=smoothstep(9.0,0.0,db);
-  float3 sa=float3(.30,.050,.095),ss=float3(.190,.290,.205)+smoothstep(14.0,3.0,db)*float3(.10,.17,.09)+brud*float3(.55,.66,.62)+plyt*float3(.045,.05,.03);ss*=lerp(((float3)(1.0)),float3(.45,.42,.62),smoothstep(26.0,75.0,db));float bz=_BraxMorze.y;ss=lerp(ss,float3(.25,.31,.28),bz*.75);sa=lerp(sa,float3(.33,.17,.18),bz*.75);float3 stt=sa+ss; // pod chmurami woda szarzeje, bez neonowego turkusu
+  float3 sa=float3(.30,.050,.095),ss=float3(.190,.290,.205)+smoothstep(14.0,3.0,db)*float3(.10,.17,.09)+brud*float3(.55,.66,.62)+plyt*float3(.045,.05,.03);ss*=lerp(((float3)(1.0)),float3(.45,.42,.62),smoothstep(26.0,75.0,db));float bz=_BraxMorze.y;ss=lerp(ss,float3(.25,.31,.28),bz*.75);sa=lerp(sa,float3(.33,.17,.18),bz*.75);if(_BraxWyspa.x>.5){float gm=smoothstep(3.0,26.0,db);ss*=lerp(.58,.20,gm)*float3(.86,.90,1.22);sa=float3(.36,.072,.050)+float3(.16,.050,.024)*gm;}float3 stt=sa+ss; // wyspa: czystsza woda, ku morzu ciemnieje tak jak otwarte morze; pod chmurami woda szarzeje, bez neonowego turkusu
   float3 Lw=((float3)(0.0)),Tr=((float3)(1.0));float t=0.0,tk=min(gl/max(-R.y,.12)*1.6+1.0,14.0);bool kon=false;float dt=tk/12.0;
   float3 q0=float3(P.x,h0,P.z);
   [loop]for(int i=0;i<12;i++){float u=(float(i)+.5)*dt;float3 q=q0+R*u;float hh=s<24.0?wal(q.xz).x:poziomS(q.xz),b2=s<24.0?bed(q.xz):bedS(q.xz);

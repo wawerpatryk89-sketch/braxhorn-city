@@ -194,6 +194,7 @@ Shader "Braxhorn/ChampionsMorze"
                 #endif
                 float swell = (sin(dot(w.xz, float2(.034, .021)) - _Time.y * .65) * .06
                              + sin(dot(w.xz, float2(-.013, .041)) - _Time.y * .92) * .04) * smoothstep(15, 60, d) * Rant(w.xz) * lerp(.7, 3.2, saturate(_BraxMorze.x));
+                if (_BraxWyspa.x > .5 && _BraxFaleRect.z > 0) { float2 fq = float2(w.x - _BraxFaleRect.x, _BraxFaleRect.y - w.z) * _BraxFaleRect.zw, fr = smoothstep(.02, .12, fq) * (1 - smoothstep(.88, .98, fq)); float wsr = fr.x * fr.y; swell = swell * (1 - .8 * wsr) - .85 * wsr * smoothstep(8, 30, d); }      // pod wodą z plaży otwarte morze leży trochę niżej, inaczej jego fale wychodziły ciemnymi plamami o ostrych brzegach (29.12.2026)
                 w.y += _Fala.z * run + swell;
                 o.world = w;
                 o.run = run;
@@ -227,7 +228,7 @@ Shader "Braxhorn/ChampionsMorze"
                 // full precision for world positions, time and derivatives on GLES3
                 float2 w = i.world.xz;
                 if (BraxSucho(w)) discard;
-                if (_BraxFaleRect.z > 0) { float2 fp = float2(w.x - _BraxFaleRect.x, _BraxFaleRect.y - w.y) * _BraxFaleRect.zw; float pasB = _BraxWyspa.x > .5 ? 38 * _BraxFaleRect.z : 0, pasM = _BraxWyspa.x > .5 ? 58 * _BraxFaleRect.w : 0; if (all(fp > float2(.0004 + pasB, .0004)) && all(fp < float2(.9996 - pasB, .9996 - pasM))) discard; }      // przy wyspie na bokach pasa oba morza zachodzą na siebie, przejście robi woda z filmu
+                if (_BraxFaleRect.z > 0) { float2 fp = float2(w.x - _BraxFaleRect.x, _BraxFaleRect.y - w.y) * _BraxFaleRect.zw; float pasB = _BraxWyspa.x > .5 ? 64 * _BraxFaleRect.z : 0, pasM = _BraxWyspa.x > .5 ? 96 * _BraxFaleRect.w : 0; if (all(fp > float2(.0004 + pasB, .0004)) && all(fp < float2(.9996 - pasB, .9996 - pasM))) discard; }      // przy wyspie na bokach pasa oba morza zachodzą na siebie, przejście robi woda z filmu
                 float3 eye = _WorldSpaceCameraPos.xyz - i.world;
                 float dist = max(length(eye), .001);
                 float3 V = eye / dist;
@@ -306,7 +307,7 @@ Shader "Braxhorn/ChampionsMorze"
                 float c1 = tex2D(_Szum, refr / 3.1 + _Time.y * float2(.021, .013)).r;
                 float c2 = tex2D(_Szum, refr / 3.7 - _Time.y * float2(.017, -.019)).r;
                 float caus = min(c1, c2) * smoothstep(0, .05, depth) * exp(-depth * 1.1) * (1 - smoothstep(30, 90, dist));
-                bed *= (sun * ndl + amb) * (1 + caus * 1.6);
+                bed *= (sun * ndl + amb) * (1 + caus * 1.6) * lerp(1, .52, lag);
                 float3 sc = lerp(_Plytka.rgb, _Srednia.rgb, smoothstep(.6, 3, depth));
                 sc = lerp(sc, _Gleboka.rgb, smoothstep(3, 16, depth)) * (sun * ndl + amb) * .87;      // ta sama barwa wody w całej grze (właściciel 28.12, 17:38)
                 sc = lerp(sc, dot(sc, float3(.3, .5, .2)) * float3(.80, .98, 1.0), _BraxMorze.y * .6);
@@ -317,7 +318,7 @@ Shader "Braxhorn/ChampionsMorze"
                 {
                     // barwa z fizyki: czysta tropikalna woda najpierw gubi czerwień, na płyciźnie prześwituje piasek, na głębi zostaje ciemny granat; żadnego świecącego turkusu
                     float dr = depth * lerp(1.15, 1.9, 1 - saturate(V.y)); T = exp(-dr * float3(.40, .085, .062)); murk = 1 - exp(-dr * lerp(.17, .42, lag)); float3 sw = sun * ndl + amb;
-                    sc = lerp(float3(.030, .118, .108), float3(.0085, .056, .072), smoothstep(1.2, 7, depth)); sc = lerp(sc, float3(.0035, .021, .038), smoothstep(6, 26, depth)); sc *= 1 + .10 * (n38.g - .5); sc = lerp(sc, dot(sc, float3(.3, .5, .2)) * float3(.85, .98, 1.02), _BraxMorze.y * .65); sc = lerp(sc, float3(.020, .050, .034), lag * .75); sc *= sw * .95;
+                    sc = lerp(float3(.030, .118, .108), float3(.0085, .056, .072), smoothstep(1.2, 7, depth)); sc = lerp(sc, float3(.0035, .021, .038), smoothstep(6, 26, depth)); sc *= 1 + .10 * (n38.g - .5); sc = lerp(sc, dot(sc, float3(.3, .5, .2)) * float3(.85, .98, 1.02), _BraxMorze.y * .65); sc = lerp(sc, float3(.012, .036, .025), lag * .94); T = lerp(T, exp(-dr * float3(.62, .24, .34)), lag); sc *= sw * .95;
                 }
                 float3 water = lerp(bed * T, sc, murk);
                 water *= 1 - max(face, 0) * surf * .12;
@@ -377,7 +378,8 @@ Shader "Braxhorn/ChampionsMorze"
                 float3 foamC = float3(.96, .97, .95) * (sun * (.6 + .4 * ndl) + amb * .8);
                 col = lerp(col, foamC, foam);
                 half4 result = half4(col, 1);
-                UNITY_APPLY_FOG(i.fogCoord, result);
+                float4 mgl = unity_FogColor; mgl.rgb = lerp(mgl.rgb, odb, (nowe ? 1. : 0.) * saturate(1 - _BraxMorze.y * 1.1));      // daleka woda rozpływa się w barwie nieba nad horyzontem, bez szarego pasa
+                UNITY_APPLY_FOG_COLOR(i.fogCoord, result, mgl);
                 return result;
             }
             ENDCG
