@@ -7,7 +7,7 @@ Tu są wszystkie zlecenia nagrań. Właściciel mówi tylko: „zrób zadanie z 
 ## Stan
 
 - [x] `proba`: nagrana, właściciel posłuchał drugiej wersji i mu się podoba
-- [ ] całość (tabela niżej): **ZGODA WŁAŚCICIELA, 29.12.2026, 02:02.** Słowa właściciela: „Kazałem mu robić resztę, bo mi się podoba”. Nagrywać paczki 01–42 po kolei, wzorem jest druga próba z `389795e`
+- [ ] całość (tabela niżej): **ZGODA WŁAŚCICIELA, 29.12.2026, 02:02.** Słowa właściciela: „Kazałem mu robić resztę, bo mi się podoba”. Nagrywać paczki 01–43 po kolei, wzorem jest druga próba z `389795e`
 
 ### Odpowiedzi Claude'a na uwagi z 29.12
 
@@ -82,10 +82,11 @@ Każdy wiersz to osobna paczka `zadania/<nazwa>.zip`. Kolejność z góry na dó
 | `40-ustawki-blokowi` | Ustawki: Blokowi | 4 | 32 | 22 | 2 min |
 | `41-ustawki-nocni` | Ustawki: Nocni | 4 | 32 | 24 | 2 min |
 | `42-zwykli-ludzie` | Zwykli ludzie | 12 | 304 | 139 | 17 min |
+| `43-stacja-i-market` | Stacja i BRAXHORN MARKET | 9 | 143 | 46 | 9 min |
 
 Od paczki 22 przechodnie mogą dzielić głos. Wtedy opis w `glosy.csv` zaczyna się od słowa „wspólny”. Dwie osoby z tym samym głosem nie mogą rozmawiać ze sobą ani stać w tym samym miejscu. Liga i Znajomi (1–21) mają głosy tylko dla siebie.
 
-Paczka 36 to ksywki dla postaci graczy, mówi je Sędzia i Komentator **tym samym głosem co w paczkach 11 i 12**. Początki kończą się trzema kropkami: głos ma zawisnąć, bo zaraz po nim gra doklei ksywkę. Ksywkę mówić od razu, bez wstępu i bez ciszy na początku. Paczka 37 to osiem głosów do wyboru w kreatorze, każdy inny. Paczka 38 to pełna zapowiedź gali, mówi ją Sędzia tym samym głosem co w paczce 11: nisko, twardo, z chrypą. Imiona z powtórzoną samogłoską („Braaaaaaaaaax!”) są wykrzyczane i przeciągnięte na około 3 sekundy. Paczki 39–41 to trzy grupki na ustawki, głosy tylko dla nich. Paczka 42 to zwykli ludzie bez imienia: 12 zwyczajnych głosów w różnym wieku, każdy inny, bez aktorzenia.
+Paczka 36 to ksywki dla postaci graczy, mówi je Sędzia i Komentator **tym samym głosem co w paczkach 11 i 12**. Początki kończą się trzema kropkami: głos ma zawisnąć, bo zaraz po nim gra doklei ksywkę. Ksywkę mówić od razu, bez wstępu i bez ciszy na początku. Paczka 37 to osiem głosów do wyboru w kreatorze, każdy inny. Paczka 38 to pełna zapowiedź gali, mówi ją Sędzia tym samym głosem co w paczce 11: nisko, twardo, z chrypą. Imiona z powtórzoną samogłoską („Braaaaaaaaaax!”) są wykrzyczane i przeciągnięte na około 3 sekundy. Paczki 39–41 to trzy grupki na ustawki, głosy tylko dla nich. Paczka 42 to zwykli ludzie bez imienia: 12 zwyczajnych głosów w różnym wieku, każdy inny, bez aktorzenia. **Paczka 43 doszła 29.12**: stacja paliw i BRAXHORN MARKET (tankowanie, hot dogi, kawa, kasa). Cztery nowe osoby są dopisane na końcu `studio/postacie.csv`, nic więcej w studiu nie zmieniłem. Paczki 01–42 są bez zmian. Brax, Nyxa i zwykli ludzie mówią w niej swoimi dotychczasowymi głosami.
 
 ## Co nowego w studiu (Claude, 28.12.2026)
 
