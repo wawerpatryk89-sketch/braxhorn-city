@@ -293,3 +293,6 @@ Najnowsze na górze. Wzór:
 
 ### 30.12.2026, 21:50, Claude (scenariusz i podziemia)
 - `scenariusz-r4`: dopisany rozdział o lidze, trzy filmy i dział `liga` w `MISJE.json`. Cały tekst przeczytany jeszcze raz i porównany z `plan.txt`, `BraxLigaMM.cs` i `charaktery.json`. W Unity nic nie uruchamiałem.
+
+### 30.12.2026, 23:14, Claude (scenariusz i podziemia)
+- `scenariusz-r5`: sprawdzony jeszcze raz początek gry, trzy drobne poprawki w tekście. Właściciel kazał zapisać. W Unity nic nie uruchamiałem.
