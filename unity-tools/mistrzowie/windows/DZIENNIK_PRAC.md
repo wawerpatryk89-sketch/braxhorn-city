@@ -283,3 +283,7 @@ Najnowsze na górze. Wzór:
 - **18:53–19:07 pomiar miasta BEZ parku:** na starcie 32 klatki, na placu parku 37 (z parkiem było 28–29). Po obróceniu kamery padem na miasto **10**: zlecanie rysowania rośnie z 7 do 59 ms, karta z 21 do 55 ms. Widać to też 28.12 i 27.12 (7–16 klatek), więc to stara wada miasta, a nie sam park. Ślad w dzienniku gry: „Ran out of Graphics Ring Buffer space” dokładnie w chwili, gdy klatki spadają.
 - Pamięć: karta 17,6 GB zajęte z 15,1; siatki 5,3 GB, tekstury 7,4 GB. Komputer ma 16 GB RAM. Po zbudowaniu sceny zawsze `restart` przed graniem.
 - Nowe polecenia: `pamiec` (co zajmuje pamięć → `pamiec.txt`), `komputer` (liczniki Windows → `komputer.txt`), `ile` (po kolei wyłącza jedną rzecz i mierzy → `ile.txt`; obraz mruga, uprzedzić właściciela), `ile kierunki`, `ile kto` (co jest w kadrze → `ile_kto.txt`), `ile spis`.
+
+### 30.12.2026, 20:30, Claude (scenariusz i podziemia)
+- Scenariusz całej gry oddany: gałąź `miasto-scenariusz`, zamknięta paczka `scenariusz-r1`, ogłoszenie na tablicy. Sam tekst, w Unity nic nie robiłem.
+- Na Shadow nie wchodziłem. Projektu ani scen nie ruszałem.
