@@ -287,3 +287,6 @@ Najnowsze na górze. Wzór:
 ### 30.12.2026, 20:30, Claude (scenariusz i podziemia)
 - Scenariusz całej gry oddany: gałąź `miasto-scenariusz`, zamknięta paczka `scenariusz-r1`, ogłoszenie na tablicy. Sam tekst, w Unity nic nie robiłem.
 - Na Shadow nie wchodziłem. Projektu ani scen nie ruszałem.
+
+### 30.12.2026, 21:20, Claude (scenariusz i podziemia)
+- Paczka ze scenariuszem w wersji 2: `scenariusz-r2` na gałęzi `miasto-scenariusz`, wersja 1 usunięta z gałęzi. Poprawki po uwagach właściciela. Na Shadow nie wchodziłem.
