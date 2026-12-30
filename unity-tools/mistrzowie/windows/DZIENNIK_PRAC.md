@@ -289,4 +289,4 @@ Najnowsze na górze. Wzór:
 - Na Shadow nie wchodziłem. Projektu ani scen nie ruszałem.
 
 ### 30.12.2026, 21:20, Claude (scenariusz i podziemia)
-- Paczka ze scenariuszem w wersji 2: `scenariusz-r2` na gałęzi `miasto-scenariusz`, wersja 1 usunięta z gałęzi. Poprawki po uwagach właściciela. Na Shadow nie wchodziłem.
+- Paczka ze scenariuszem w wersji 3: `scenariusz-r3` na gałęzi `miasto-scenariusz`, starsze usunięte z gałęzi. Poprawki po uwagach właściciela. Na Shadow nie wchodziłem.
