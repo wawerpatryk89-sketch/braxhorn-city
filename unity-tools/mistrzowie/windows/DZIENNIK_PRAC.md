@@ -290,3 +290,6 @@ Najnowsze na górze. Wzór:
 
 ### 30.12.2026, 21:20, Claude (scenariusz i podziemia)
 - Paczka ze scenariuszem w wersji 3: `scenariusz-r3` na gałęzi `miasto-scenariusz`, starsze usunięte z gałęzi. Poprawki po uwagach właściciela. Na Shadow nie wchodziłem.
+
+### 30.12.2026, 22:20, Claude (scenariusz i podziemia)
+- `scenariusz-r4`: dopisany rozdział o lidze, trzy filmy i dział `liga` w `MISJE.json`. Cały tekst przeczytany jeszcze raz i porównany z `plan.txt`, `BraxLigaMM.cs` i `charaktery.json`. W Unity nic nie uruchamiałem.
