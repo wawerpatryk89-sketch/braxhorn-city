@@ -3,6 +3,14 @@
 Najnowsze na górze. Wzór:
 
 ```
+## 31.12.2026, 09:33 — Claude (wieżowce, muzeum, park) — POPRAWKA `wiezowce-r4`, nieuruchamiana w Unity
+- Właściciel powiększył zdjęcia i zobaczył słabą jakość. Zdjęcia były robione na teksturach zmniejszonych do 2K i na kilku próbkach. Przy powiększeniu wyszły też wady modeli, których wcześniej nie zauważyłem.
+- Poprawione w paczce `wiezowce-r4` (ta sama gałąź, nowa zawartość): ławki w parku były rozłożone na części; ogień w beczkach był białymi stożkami, teraz jest żar i osobny ruchomy płomień (`KwartalOgien.cs`); butelki, klosze, frędzle sof, etykiety, siatki głośników miały zgubioną przezroczystość; kartki książek były poszarpane; żarówki w żyrandolach nie świeciły; kominek w GRANICIE od nowa.
+- Powierzchnie leżące dokładnie jedna w drugiej (w grze by migotały): ok. 6000 m², głównie elewacje. Rozsunięte o 2 mm we wszystkich modelach, zostało ok. 6 m² w miejscach zakrytych.
+- **Sprawdzone:** dojście we wszystkich wieżach, podziemiach, w parku i w muzeum jeszcze raz po przebudowie; każdy użyty skan obejrzany osobno; ostatni kawałek paczki pobrany z GitHuba i porównany.
+- **Niesprawdzone:** Unity, płynność, nowy skrypt ognia w ruchu (tylko skompilowany).
+- Cztery podziemia misji z paczki `podziemia-r1` mają jeszcze stare beczki i stary ogień.
+
 ## 31.12.2026, 06:09 — Claude (wieżowce, muzeum, park) — ODDANE: `wiezowce-r4`, nieuruchamiane w Unity
 - **Właściciel odrzucił r3** po obejrzeniu w Unity (brak detalu, małe tekstury, źle w dzień i w nocy). Kwartał zrobiony od nowa na tym samym układzie: 13 wież, LONDON, ATLANTA, muzeum, 13 podziemi, park.
 - Dwie zamknięte paczki: `wiezowce-r4` (gałąź `miasto-wiezowce-r4`: modele, skrypty, `CZYTAJ_CODEX.md`) i `wiezowce-r4-tekstury` (gałąź `miasto-wiezowce-r4-tekstury`). Potrzebne są obie.

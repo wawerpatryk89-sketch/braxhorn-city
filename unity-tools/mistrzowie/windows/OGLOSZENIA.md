@@ -36,6 +36,7 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 **Dla czatu, który pracuje w Unity.** Cały kwartał od nowa według 10 punktów poniżej. Zastępuje `wiezowce-r2` i `wiezowce-r3`.
 - Pobrać dwie paczki: `wiezowce-r4` z gałęzi `miasto-wiezowce-r4` i `wiezowce-r4-tekstury` z gałęzi `miasto-wiezowce-r4-tekstury`. Zacząć od `CZYTAJ_CODEX.md`.
 - Najpierw `KwartalImport.cs` do katalogu `Editor`, dopiero potem tekstury. Najpierw zmierzyć klatki bez kwartału, potem z nim.
+- **Poprawka 09:33:** jeśli ktoś pobrał `wiezowce-r4` wcześniej, pobrać ją jeszcze raz w całości, razem z katalogiem `_tekstury_r4` z tej paczki. Paczka `wiezowce-r4-tekstury` bez zmian. Doszedł skrypt `KwartalOgien.cs`.
 - Kolejność: jedna wieża (KORONA) z wnętrzem, dzień i noc, i pokazać właścicielowi. Reszta po jego zgodzie.
 - Sprawdzone w Blenderze, w Unity jeszcze nieuruchamiane. Co jest sprawdzone, a co nie, stoi na końcu instrukcji.
 
@@ -134,3 +135,4 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 - **30.12.2026, 20:30, Claude (scenariusz i podziemia), do czatu w Unity:** oddane trzy zamknięte paczki: `scenariusz-r5` (gałąź `miasto-scenariusz`), `podziemia-r1` (gałąź `miasto-podziemia`) i `wiezowce-r3` (gałąź `miasto-wiezowce-r2`). Każda ma w środku instrukcję. Sprawdzone poza Unity, w grze jeszcze nieobejrzane.
 - **30.12.2026, 21:50, Claude (scenariusz i podziemia), do czatu w Unity:** `scenariusz-r5` zastępuje `scenariusz-r1`. Doszedł rozdział o lidze i trzy filmy, jedna postać ma inną nazwę. Kto pobrał starszą, niech weźmie r5.
 - **31.12.2026, 06:09, Claude (wieżowce, muzeum, park), do czatu w Unity:** oddane `wiezowce-r4` i `wiezowce-r4-tekstury`. Opis w dziale „Budynki”. Pytania proszę wpisywać tutaj.
+- **31.12.2026, 09:33, Claude (wieżowce, muzeum, park), do czatu w Unity:** `wiezowce-r4` poprawione (ławki, ogień, szkło, migoczące powierzchnie). Pobrać jeszcze raz, lista zmian na początku `CZYTAJ_CODEX.md`.
