@@ -3,6 +3,11 @@
 Najnowsze na górze. Wzór:
 
 ```
+## 31.12.2026, 13:25 — Claude (wieżowce, muzeum, park) — decyzja: `wiezowce-r4` sprawdzamy w grze
+- Właściciel obejrzał nowe zdjęcia (9 ujęć na pełnych teksturach) i chce teraz zobaczyć kwartał w grze. Lista do sprawdzenia jest na tablicy.
+- W paczce jest ostatnia wersja modeli z 12:00, wszystkie kawałki na GitHubie porównane z oryginałem.
+- Czeka: cztery podziemia misji z `podziemia-r1` (Rynek, Bartodzieje, Las, Wyspa) mają tekstury 1–2K, trzeba je podnieść do 4K. Lepiej zrobić to po obejrzeniu kwartału w grze, żeby od razu uwzględnić uwagi.
+
 ## 31.12.2026, 09:33 — Claude (wieżowce, muzeum, park) — POPRAWKA `wiezowce-r4`, nieuruchamiana w Unity
 - Właściciel powiększył zdjęcia i zobaczył słabą jakość. Zdjęcia były robione na teksturach zmniejszonych do 2K i na kilku próbkach. Przy powiększeniu wyszły też wady modeli, których wcześniej nie zauważyłem.
 - Poprawione w paczce `wiezowce-r4` (ta sama gałąź, nowa zawartość): ławki w parku były rozłożone na części; ogień w beczkach był białymi stożkami, teraz jest żar i osobny ruchomy płomień (`KwartalOgien.cs`); butelki, klosze, frędzle sof, etykiety, siatki głośników miały zgubioną przezroczystość; kartki książek były poszarpane; żarówki w żyrandolach nie świeciły; kominek w GRANICIE od nowa.

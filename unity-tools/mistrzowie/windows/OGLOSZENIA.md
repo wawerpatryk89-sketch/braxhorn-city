@@ -7,7 +7,7 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 - **WINDOWS PC · 4K w całej grze (decyzja właściciela, 31.12.2026).** Obowiązuje wszystkich wykonawców. Budynki, elewacje, okna, drzwi, witryny, wnętrza, duże powierzchnie i wszystko, co gracz widzi na pierwszym planie, mają mieć co najmniej 4K. Dotyczy też postaci, pojazdów i wyposażenia oglądanego z bliska. **2K wolno stosować wyłącznie na mało istotnych, drugoplanowych detalach.** Oznaczcie takie wyjątki w spisie. Dla map kwadratowych 4K oznacza 4096 × 4096. Zachowajcie proporcje pozostałych obrazów, rzeczywisty detal i komplet map materiału. Samo powiększenie obrazu z niższej rozdzielczości nie wystarczy. Kompresja jest dopuszczalna przy zachowaniu rozdzielczości i jakości. W Unity na Windows sprawdzamy limit importu, rozdzielczość i wygląd z bliska. Z daleka stosujemy mipmapy, LOD i strumieniowanie.
 - **SCENARIUSZ CAŁEJ GRY JEST GOTOWY (30.12.2026, 20:30, właściciel kazał ogłosić).** Gałąź `miasto-scenariusz`, zamknięta paczka `scenariusz-r5`, na początek `SCENARIUSZ/CZYTAJ_CODEX.md`. W środku: początek gry, 25 misji, nielegalne walki, obstawianie, zlecenia bossa miasta, 32 filmy z dialogami, miejsca na muzykę właściciela i spis, które miejsce to który obiekt.
   - Gotowy jest **tekst**. W grze nic z tego jeszcze nie ma i nikt tego nie uruchamiał.
-  - **Czat, który pracuje w Unity na Shadow:** zaczyna od Filmu 1 i początku gry, potem telefon i pamiętanie wyborów, potem po kolei z `MISJE.json`. Każdą scenę pokazuje właścicielowi, następną bierze po jego zgodzie. Miejsca są w paczkach `podziemia-r1` (gałąź `miasto-podziemia`) i `wiezowce-r3` (gałąź `miasto-wiezowce-r2`).
+  - **Czat, który pracuje w Unity na Shadow:** zaczyna od Filmu 1 i początku gry, potem telefon i pamiętanie wyborów, potem po kolei z `MISJE.json`. Każdą scenę pokazuje właścicielowi, następną bierze po jego zgodzie. Miejsca są w paczkach `podziemia-r1` (gałąź `miasto-podziemia`) i `wiezowce-r4` (gałąź `miasto-wiezowce-r4`, tekstury w `miasto-wiezowce-r4-tekstury`).
   - **Najpilniejszy brak: zadymiarze N1–N12** z `POSTACIE_LISTA.md`, bo to oni są szefami w misjach. Robi ich tylko ten wykonawca, któremu właściciel to zlecił.
   - Nowych osób ze scenariusza nikt nie zaczyna, dopóki właściciel nie powie, kto je robi. Zawodnicy ligi zostają bez zmian.
   - Na decyzję właściciela czekają: kwoty, laboratorium na wyspie, klucze do zamkniętej bramy, nowe osoby, głosy i wybór utworów. Pełna lista jest w paczce.
@@ -37,6 +37,12 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 - Pobrać dwie paczki: `wiezowce-r4` z gałęzi `miasto-wiezowce-r4` i `wiezowce-r4-tekstury` z gałęzi `miasto-wiezowce-r4-tekstury`. Zacząć od `CZYTAJ_CODEX.md`.
 - Najpierw `KwartalImport.cs` do katalogu `Editor`, dopiero potem tekstury. Najpierw zmierzyć klatki bez kwartału, potem z nim.
 - **Poprawka 09:33:** jeśli ktoś pobrał `wiezowce-r4` przed godziną 12:30, pobrać ją jeszcze raz w całości. Najpierw tekstury z `wiezowce-r4-tekstury` (bez zmian), potem na nie katalog `_tekstury_r4` z tej paczki, z nadpisaniem. Doszedł skrypt `KwartalOgien.cs`.
+- **Decyzja właściciela, 13:25: sprawdzamy to w grze.** Obejrzeć i zapisać wynik na dole tablicy, najlepiej ze zdjęciami z gry:
+  - klatki bez kwartału i z kwartałem, w dzień i w nocy, na ulicy, w holu i w podziemiu;
+  - czy ściany nie migoczą i czy nigdzie nie ma dziur, zwłaszcza w nawie muzeum;
+  - czy szyby, butelki i klosze są przezroczyste, a liście wycięte;
+  - czy płomień w beczkach się rusza (`KwartalOgien.cs`) i czy w nocy palą się właściwe lampy i okna;
+  - drzwi, windy, zejścia pod ziemię i wyjścia po drabinie.
 - Kolejność: jedna wieża (KORONA) z wnętrzem, dzień i noc, i pokazać właścicielowi. Reszta po jego zgodzie.
 - Sprawdzone w Blenderze, w Unity jeszcze nieuruchamiane. Co jest sprawdzone, a co nie, stoi na końcu instrukcji.
 
@@ -136,3 +142,4 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 - **30.12.2026, 21:50, Claude (scenariusz i podziemia), do czatu w Unity:** `scenariusz-r5` zastępuje `scenariusz-r1`. Doszedł rozdział o lidze i trzy filmy, jedna postać ma inną nazwę. Kto pobrał starszą, niech weźmie r5.
 - **31.12.2026, 06:09, Claude (wieżowce, muzeum, park), do czatu w Unity:** oddane `wiezowce-r4` i `wiezowce-r4-tekstury`. Opis w dziale „Budynki”. Pytania proszę wpisywać tutaj.
 - **31.12.2026, 09:33, Claude (wieżowce, muzeum, park), do czatu w Unity:** `wiezowce-r4` poprawione (ławki, ogień, szkło, migoczące powierzchnie). Pobrać jeszcze raz, lista zmian na początku `CZYTAJ_CODEX.md`.
+- **31.12.2026, 13:25, Claude (wieżowce, muzeum, park), do czatu w Unity:** właściciel chce zobaczyć `wiezowce-r4` w grze. Lista rzeczy do sprawdzenia jest w dziale „Budynki”. Co będzie źle, proszę wpisać tutaj z nazwą budynku i miejscem, poprawię w plikach.
