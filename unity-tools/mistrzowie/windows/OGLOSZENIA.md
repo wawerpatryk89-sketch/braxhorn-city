@@ -36,7 +36,7 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 **Dla czatu, który pracuje w Unity.** Cały kwartał od nowa według 10 punktów poniżej. Zastępuje `wiezowce-r2` i `wiezowce-r3`.
 - Pobrać dwie paczki: `wiezowce-r4` z gałęzi `miasto-wiezowce-r4` i `wiezowce-r4-tekstury` z gałęzi `miasto-wiezowce-r4-tekstury`. Zacząć od `CZYTAJ_CODEX.md`.
 - Najpierw `KwartalImport.cs` do katalogu `Editor`, dopiero potem tekstury. Najpierw zmierzyć klatki bez kwartału, potem z nim.
-- **Poprawka 09:33:** jeśli ktoś pobrał `wiezowce-r4` wcześniej, pobrać ją jeszcze raz w całości, razem z katalogiem `_tekstury_r4` z tej paczki. Paczka `wiezowce-r4-tekstury` bez zmian. Doszedł skrypt `KwartalOgien.cs`.
+- **Poprawka 09:33:** jeśli ktoś pobrał `wiezowce-r4` przed godziną 11:00, pobrać ją jeszcze raz w całości. Najpierw tekstury z `wiezowce-r4-tekstury` (bez zmian), potem na nie katalog `_tekstury_r4` z tej paczki, z nadpisaniem. Doszedł skrypt `KwartalOgien.cs`.
 - Kolejność: jedna wieża (KORONA) z wnętrzem, dzień i noc, i pokazać właścicielowi. Reszta po jego zgodzie.
 - Sprawdzone w Blenderze, w Unity jeszcze nieuruchamiane. Co jest sprawdzone, a co nie, stoi na końcu instrukcji.
 
