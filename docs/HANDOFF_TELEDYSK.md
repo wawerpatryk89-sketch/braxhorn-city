@@ -4,6 +4,9 @@
 
 Zmontuj pełny utwór z ostatniego MP4 przekazanego przez autora. Połącz dwa światy. W grze są Brax i Nyxa, w życiu Patryk i Monika. Gdy wokal wymienia parę, pokaż właśnie tę parę. Motywem łączącym oba światy jest ekran telewizora w odtworzonym mieszkaniu. Kasyno Wawer ma dostać główny drop.
 
+**Montaż 1 • [Lista cięć CSV](TELEDYSK_CIECIA.csv)**  
+Pełny montaż obejmuje 163 ujęcia, w tym dwa przejścia przez czerń. Obraz ma 1280 × 720 px, 24 kl./s i 5496 klatek. Ścieżka AAC w pierwszym eksporcie jest identyczna bajt w bajt z dźwiękiem przesłanego pliku. Dalsze poprawki oprzyj na CSV. Poniższy scenariusz podaje orientacyjne czasy, a dokładne cięcia wyznaczają numery klatek.
+
 ## Muzyka i obraz
 
 - Master trwa **229,000 s**. To przesłany klip z kwadratową okładką BRAXHORN CITY, 512 × 512, 30 kl./s, dźwięk AAC stereo 44,1 kHz. Skopiuj wyłącznie jego ścieżkę audio, od początku do końca, w oryginalnym tempie. Wycisz wszystkie inne źródła. Nie dogrywaj muzyki ani efektów. Klimat rap, dubstep i club bass, bez disco polo.
@@ -35,7 +38,7 @@ Czas licz od początku dostarczonej muzyki. Granice poniżej są w sekundach. Sp
 
 | Plik | Przydatny fragment w sekundach |
 | --- | --- |
-| `BRAXHORN_CITY_Horns_First_PC.mp4` | 4–8 miasto i auta, 17–21 spacer, 24–27 plaża, 48–55 wyścig w deszczu, 66–71 morze, 74–81 arena, 94–109 portrety i ruch, 112–117 opuszczenie gardy |
+| `BRAXHORN_CITY_Horns_First_PC.mp4` | 3–6 miasto i auta, 17–21 spacer, 24–27 plaża, 48–55 wyścig w deszczu, 66–71 morze, 74–81 arena, 94–109 portrety i ruch, 112–117 opuszczenie gardy |
 | `Braxhorn_City_PC.mp4` | 1–4 logo, 51–61 Arena 2, 75–87 Brax i Nyxa |
 | `MM127_Kasyno_Wawer.mp4` | 0–7 szyld i sala, 12–22 stoły, 22–28 Grand Derby, 37–40 powrót na salę |
 | `MM127_Wawer_Bar_V3.mp4` | 10–14 nalewanie, 33–40 znak nad barem, 47–51 shaker |
@@ -47,4 +50,13 @@ Czas licz od początku dostarczonej muzyki. Granice poniżej są w sekundach. Sp
 
 ## Odbiór
 
-Oddaj prywatny MP4 16:9 z obrazem H.264, yuv420p, dźwiękiem AAC i faststart. Obejrzyj przejścia, usuń napisy techniczne z podglądów, sprawdź cały plik dekoderem i porównaj strumień audio z masterem. Główny klip ma trwać 3 min 49 s. Ten dokument przekazuje plan montażu.
+Oddaj prywatny MP4 16:9 z obrazem H.264, yuv420p, dźwiękiem AAC i faststart. Obejrzyj przejścia, usuń napisy techniczne z podglądów, sprawdź cały plik dekoderem i porównaj strumień audio z masterem. Główny klip ma trwać 3 min 49 s. Na początku pierwszego dropu w klatce 1888 ma być czytelny szyld WAWER. Drugi drop wchodzi w klatce 4406. W ostatnim ujęciu pokaż tytuł „TWO WORLDS, ONE LOVE” między napisami „BRAXHORN CITY” i „PATRYK × MONIKA”. Zostaw pełne wybrzmienie muzyki.
+
+## Odczyt listy cięć
+
+- Numeracja klatek zaczyna się od 0. Każdy zakres obejmuje `od_kl` i kończy się przed `do_kl_wylacznie`. Ostatnia klatka ma numer 5495. W 174 wierszach danych powtarzają się ujęcia z obrazem dzielonym na panele.
+- Każdy panel tego samego ujęcia gra równocześnie, od lewej do prawej. Panele są równej szerokości i dzieli je czarny odstęp 4 px. `BLACK` oznacza czarny ekran. `F01`–`F08` oznaczają zdjęcia, a `V01`–`V03` nagrania z telefonu. Prywatne pliki dopasuj lokalnie po opisie w nazwie. Nie umieszczaj ich ani ich adresów w publicznym repozytorium.
+- W kolumnie `zrodlo` podano źródło obrazu. Odczytaj z niego `czas_zrodla_s` sekund od `start_s` i dopasuj do długości ujęcia. Zero oznacza zdjęcie lub zatrzymaną klatkę. Wideo z okładką 1254 × 1254 służy tylko za obraz. Dźwięk pobierz z przesłanego MP4 512 × 512.
+- `h0` i `h1` określają wysokość obrazu w pikselach na początku i końcu ujęcia. Wyśrodkuj pionowo, uzupełnij czernią. `x` i `y` wskazują środek kadru jako część szerokości i wysokości źródła, licząc od lewego górnego rogu. Zoom 1 oznacza wypełnienie panelu bez rozciągania. Interpoluj między pozycjami 0 i 1, zatrzymując kadr przy brzegu źródła.
+- W polu `fx` łączą się oznaczenia efektów. Kreska oznacza zwykłe cięcie. `q` i `x` to przenikanie z ostatniej klatki przez 5 lub 10 klatek. `p` i `f` to słabszy lub silniejszy rozbłysk przez 5 klatek. `k` daje krótki najazd z powrotem do kadru w 7 klatkach. `r` przyspiesza najazd, `s` go wyhamowuje.
+- `d` i `i` rozjaśniają z czerni przez 6 lub 17 klatek. `b`, `o` i `e` wygaszają do czerni przez 7, 17 lub 33 klatki. `m` zachowuje kolory zdjęcia, `a` przyciemnia tło napisów końcowych. `jasnosc` jest mnożnikiem jasności. Korekcję barwną i typografię dobierz do prywatnego eksportu.
