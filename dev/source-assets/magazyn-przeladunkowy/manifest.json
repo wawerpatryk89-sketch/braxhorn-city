@@ -1,0 +1,87 @@
+{
+  "name": "Magazyn przeładunkowy",
+  "unit": "1 m",
+  "unityOrigin": "środek frontowej krawędzi działki, poziom gruntu",
+  "files": [
+    {
+      "file": "MagazynSetup.cs",
+      "bytes": 3652,
+      "sha256": "81cb1755246c44b4deb6618ee797dfd01cd7be9b6192b9b00a3e849a890a2637"
+    },
+    {
+      "file": "Magazyn_Przeladunkowy.blend",
+      "bytes": 142789223,
+      "sha256": "96adff97ebae03f0a755881159c7044acac10817e0b09283ff9d8c445949deb0"
+    },
+    {
+      "file": "Magazyn_Przeladunkowy.glb",
+      "bytes": 151460616,
+      "sha256": "d0adb3cc75d43d39ac026a93da40ad3212bf8c3017a91bfac98621e470ceb826"
+    },
+    {
+      "file": "README.md",
+      "bytes": 819,
+      "sha256": "1cd94cddc24028df28eac4b51e83102c9238c0fed1bb3cf905a689a72ba21c6c"
+    },
+    {
+      "file": "Raport_importu.md",
+      "bytes": 4408,
+      "sha256": "a8eaa488f001cdb3a1a3599d61c7550eb6da4a6717b0435ea4b0dade18ed5bca"
+    },
+    {
+      "file": "Rzut_wymiary_tor_wyjazdu.pdf",
+      "bytes": 86025,
+      "sha256": "5906bb54a5b7f979a2955a067ebc04ebea1453f1b7ab5ef6a81d0c231dda445e"
+    },
+    {
+      "file": "widoki/Dodatkowo_biuro_noc.jpg",
+      "bytes": 264887,
+      "sha256": "ba26275cf15f0f13cc90bc57ac6d58f08840e7ae87df2f7a4a74194321066c75"
+    },
+    {
+      "file": "widoki/Dodatkowo_przejazd_otwarty.jpg",
+      "bytes": 173023,
+      "sha256": "0e4bae7dbe7e5665c3c50dd1e215bf01caf2974185bd264b4e44e63d696a19cc"
+    },
+    {
+      "file": "widoki/Dodatkowo_skrytka_otwarta.jpg",
+      "bytes": 277279,
+      "sha256": "10bb3b6138715658ceed1e04f45e8ff088b9eeddf0338316f5c64095526d9373"
+    },
+    {
+      "file": "widoki/Dodatkowo_z_gory.jpg",
+      "bytes": 245902,
+      "sha256": "7c7856d7e34f5112a657a57a17967bf20b20bfd0b2dbd2153981f848c8638af0"
+    },
+    {
+      "file": "widoki/Dzien_1_ulica.jpg",
+      "bytes": 216802,
+      "sha256": "7bb64d7a0c78b6a04053634be29337c4be12433b966f1e2af5cd4348a7bd848d"
+    },
+    {
+      "file": "widoki/Dzien_2_wnetrze.jpg",
+      "bytes": 330903,
+      "sha256": "100615f4987b6aef03ac9fea4f9ea03bef3d3b103b8caad576f8d2ac2d3d2ca5"
+    },
+    {
+      "file": "widoki/Dzien_3_tyl.jpg",
+      "bytes": 237356,
+      "sha256": "511bf16f459184006d07853b0bd15d25e0e43c5595f18814a4546c205cae99cc"
+    },
+    {
+      "file": "widoki/Noc_1_ulica.jpg",
+      "bytes": 204166,
+      "sha256": "c333e7df95108f154c707ae34bc9803e6c0d685ff1e0c1dadcd51eb6bdfe0212"
+    },
+    {
+      "file": "widoki/Noc_2_wnetrze.jpg",
+      "bytes": 289932,
+      "sha256": "31f80c55a732096f703c95801a18f7ef893b44daa9abdde339ea3983b65be8de"
+    },
+    {
+      "file": "widoki/Noc_3_tyl.jpg",
+      "bytes": 208930,
+      "sha256": "d02283890df93a694476e48e26cacd167ddfbe348df54ede1ceadafb6e733f18"
+    }
+  ]
+}
