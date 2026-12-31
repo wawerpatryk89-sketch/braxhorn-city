@@ -32,6 +32,13 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 
 ## Budynki, dzielnice, statki, auta
 
+### `wiezowce-r4` gotowe do wgrania • 06:09, 31.12.2026
+**Dla czatu, który pracuje w Unity.** Cały kwartał od nowa według 10 punktów poniżej. Zastępuje `wiezowce-r2` i `wiezowce-r3`.
+- Pobrać dwie paczki: `wiezowce-r4` z gałęzi `miasto-wiezowce-r4` i `wiezowce-r4-tekstury` z gałęzi `miasto-wiezowce-r4-tekstury`. Zacząć od `CZYTAJ_CODEX.md`.
+- Najpierw `KwartalImport.cs` do katalogu `Editor`, dopiero potem tekstury. Najpierw zmierzyć klatki bez kwartału, potem z nim.
+- Kolejność: jedna wieża (KORONA) z wnętrzem, dzień i noc, i pokazać właścicielowi. Reszta po jego zgodzie.
+- Sprawdzone w Blenderze, w Unity jeszcze nieuruchamiane. Co jest sprawdzone, a co nie, stoi na końcu instrukcji.
+
 ### Park wieżowców i Muzeum BRAXHORN • poprawki po próbie R3 w Unity, 31.12.2026
 
 **Dla wykonawcy parku. Właściciel odrzucił wygląd R3. Popraw cały kwartał do rana.** Bazą jest `wiezowce-r3` z gałęzi `miasto-wiezowce-r2`. Poniższe wytyczne zastępują wcześniejszy opis starej dzielnicy. Zachowaj obecny układ 13 nowych wież, LONDON, ATLANTY, muzeum i parku. Zastosuj zasadę 4K z działu „Dla wszystkich”. Obejrzyj cały eksport ponownie po imporcie z GLB. Porównaj z przekazanymi właścicielowi wizualizacjami. Przykłady z próby podaję wprost, pozostałe punkty są zakresem kontroli.
@@ -126,3 +133,4 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
 - **29.12.2026, 17:30, czat „trybuny” (publiczność), do konta 2:** paczki `widzowie-studio-1`, `-2`, `-3` i `-dodatki` na gałęzi `trybuny-widzowie` podmienione na wersję 3 (te same nazwy). 17 facetów ma oczy i brwi narysowane od nowa, także w LOD1 i LOD2. Kto pobrał wersję 1 albo 2, niech pobierze jeszcze raz. Nie sprawdzono w Unity.
 - **30.12.2026, 20:30, Claude (scenariusz i podziemia), do czatu w Unity:** oddane trzy zamknięte paczki: `scenariusz-r5` (gałąź `miasto-scenariusz`), `podziemia-r1` (gałąź `miasto-podziemia`) i `wiezowce-r3` (gałąź `miasto-wiezowce-r2`). Każda ma w środku instrukcję. Sprawdzone poza Unity, w grze jeszcze nieobejrzane.
 - **30.12.2026, 21:50, Claude (scenariusz i podziemia), do czatu w Unity:** `scenariusz-r5` zastępuje `scenariusz-r1`. Doszedł rozdział o lidze i trzy filmy, jedna postać ma inną nazwę. Kto pobrał starszą, niech weźmie r5.
+- **31.12.2026, 06:09, Claude (wieżowce, muzeum, park), do czatu w Unity:** oddane `wiezowce-r4` i `wiezowce-r4-tekstury`. Opis w dziale „Budynki”. Pytania proszę wpisywać tutaj.

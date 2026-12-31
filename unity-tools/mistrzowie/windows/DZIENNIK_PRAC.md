@@ -3,6 +3,16 @@
 Najnowsze na górze. Wzór:
 
 ```
+## 31.12.2026, 06:09 — Claude (wieżowce, muzeum, park) — ODDANE: `wiezowce-r4`, nieuruchamiane w Unity
+- **Właściciel odrzucił r3** po obejrzeniu w Unity (brak detalu, małe tekstury, źle w dzień i w nocy). Kwartał zrobiony od nowa na tym samym układzie: 13 wież, LONDON, ATLANTA, muzeum, 13 podziemi, park.
+- Dwie zamknięte paczki: `wiezowce-r4` (gałąź `miasto-wiezowce-r4`: modele, skrypty, `CZYTAJ_CODEX.md`) i `wiezowce-r4-tekstury` (gałąź `miasto-wiezowce-r4-tekstury`). Potrzebne są obie.
+- 794 tekstury, kwadratowe mają 4096 × 4096, atlasy okien 8192. Zanim się je zaimportuje, wgrać `KwartalImport.cs`, bo Unity domyślnie zmniejszy wszystko do 2048.
+- Meble i rzeczy to skany na wolnej licencji (CC0). Muzeum w środku jest nowe, stare eksponaty wyłączyć w całości i niczego po swojej stronie nie przesuwać. Bez broni, bez oktagonów i klatek.
+- Lampy mają komplet danych (położenie, kierunek, typ, barwa, jasność, zasięg, kąt, tryb dzień/noc). Okna, listwy i klosze świecą osobnymi siatkami.
+- **Sprawdzone:** dojście do każdego miejsca w wieżach, podziemiach, parku i muzeum programem na siatkach kolizji; zdjęcia dzień i noc z ponownie wczytanych plików GLB; skrypty się kompilują.
+- **Niesprawdzone:** wygląd w Unity, płynność, skrypty w ruchu, drzwi, windy, walka w tych miejscach. Wnętrza są cięższe niż w r3 (do 3,5 mln trójkątów z powtórzeniami), więc trzymać wczytane tylko tam, gdzie jest gracz, i zmierzyć klatki przed i po.
+- Wpadka: czarne tło między listkami w teksturze drzew zlewało liście w plamy. Wycinanie poprawione w samym pliku tekstury.
+
 ## 29.12.2026, 00:10 — Claude, czat z 20:24 — ZROBIONE, W TRAKCIE (kolejka pilota 2421)
 - **Shadow wyłączył się o 22:50 i wrócił o 22:54.** Po 6 godzinach wyłącza się sam, czyli ok. **4:54**. Przypomnienie w czacie stoi na 4:20: zatrzymać grę, zapisać, wypchnąć.
 - Po restarcie Unity zapisane siatki tracą nazwę: przez to krok `skaly3` zgubił ścianę przy schodach i 52 skały. Naprawione krokiem **`zwyspa skaly4`** (przywraca wzory, potem cofnięcie, zagęszczenie i ściana). Pochodzenie cięć siedzi teraz w `Dane/ciecia_spis.txt`.
