@@ -1,10 +1,24 @@
 # BRAXHORN CITY — Two Worlds, One Love
 
-**Zlecenie dla Codexa • teledysk • 31.12.2026**
+**Zlecenie dla Codexa • teledysk • 01.01.2027**
 
 Do montażu użyj pełnej ścieżki z muzycznego MP4 z kwadratową okładką BRAXHORN CITY (512 × 512). Połącz dwa światy. W grze są Brax i Nyxa, w życiu Patryk i Monika. Gdy wokal wymienia parę, pokaż właśnie tę parę. Motywem łączącym oba światy jest ekran telewizora w odtworzonym mieszkaniu. Kasyno Wawer ma dostać główny drop.
 
-**Montaż 2** · [Lista cięć](TELEDYSK_CIECIA.csv) · [Napis do środkowej sceny](TELEDYSK_NAPIS.srt)
+**Montaż 3** · [Lista cięć](TELEDYSK_CIECIA.csv) · [Napis do środkowej sceny](TELEDYSK_NAPIS.srt)
+
+## Sylwester · trzy nagrania do montażu V3
+
+Użyj prywatnego pliku `BRAXHORN_Sylwester_V05-V07.mp4` (1280 × 720, 24 kl./s, 148 klatek, bez dźwięku). Zawiera trzy wybrane fragmenty w kolejności montażu. [Lista cięć](TELEDYSK_CIECIA.csv) podaje pozycje w tym pliku. Oba zakresy w tabeli obejmują ostatnią podaną klatkę.
+
+| Fragment | Klatki w pliku | Klatki teledysku | Wejście | Montaż |
+| --- | --- | --- | --- | --- |
+| V05 · toast | 0–39 | 1355–1394 | 00:56,458 | Ujęcie 37. Pokaż uniesienie szklanki między scenami z klubu. |
+| V06 · wspólny toast | 40–78 | 1474–1512 | 01:01,417 | Ujęcie 41. Przejdź z baru w grze na całą trójkę w jednym kadrze. |
+| V07 · pocałunek | 79–147 | 5297–5365 | 03:40,708 | Ujęcia 161 i 162. Wejdź przez pięć klatek przenikania, kontynuuj ruch bez cięcia w klatce 5343 i wygaś obraz do czerni na ostatnich siedmiu klatkach. |
+
+Te ujęcia zastępują dotychczasowy obraz w podanych miejscach. Zachowaj wspólne zdjęcie w ujęciu 159, planszę końcową od klatki 5366, oryginalny dźwięk i napis w połowie utworu. W prywatnym eksporcie V3 wszystkie trzy fragmenty są już wstawione.
+
+Jeśli odtwarzasz wybór z prywatnych oryginałów 30 kl./s, użyj klatek 13–62 z nagrania toastu (191 klatek), 189–237 z nagrania grupowego (305 klatek) i 18–103 z nagrania pionowego (865 klatek). W pionowym nagraniu wytnij kadr 512 × 288 od x = 0, y = 380. W gotowym pliku V05–V07 ten kadr jest już ustawiony.
 
 ## Zmiana dla Codexa w połowie teledysku
 
@@ -16,9 +30,9 @@ W **01:54,500** (klatka **2748** z 5496, numeracja od zera) pokaż Patryka z pry
 | --- | --- | --- | --- |
 | 01:51,500 – 01:54,500 | 2676–2747 | Ujęcia 82 i 83. Zbliżenie na Monikę i przejście na Patryka na zdjęciu z portu. W CSV ujęcie 83 jest już krótsze o siedem klatek. | a tak naprawdę na tego co patrzysz |
 | 01:54,500 – 01:56,458 | 2748–2794 | Ujęcie 84. Po lewej Monika z portu, po prawej ruchome ujęcie twarzy Patryka. | to jestem ja |
-| od 01:56,458 | od 2795 | Wróć do ujęcia 85 przez pięć klatek przenikania. Dalsze cięcia zachowaj. | bez napisu |
+| od 01:56,458 | od 2795 | Wróć do ujęcia 85 przez pięć klatek przenikania. Dalej stosuj listę cięć V3. | bez napisu |
 
-- W prywatnym eksporcie V2 napis jest już widoczny. Przy ponownym montażu użyj SRT od początku osi czasu, tylko raz. Wyśrodkuj tekst w dolnym czarnym pasie. Pierwsza część jest kremowa (Montserrat Bold 35 px), druga jasnozłota (40 px).
+- W prywatnych eksportach V2 i V3 napis jest już widoczny. Przy ponownym montażu użyj SRT od początku osi czasu, tylko raz. Wyśrodkuj tekst w dolnym czarnym pasie. Pierwsza część jest kremowa (Montserrat Bold 35 px), druga jasnozłota (40 px).
 - Ujęcie 84 składa się z dwóch paneli 638 × 590 px rozdzielonych czernią o szerokości 4 px. Po lewej użyj `F06_port_k2714`, czyli stopklatki 2714 z ujęcia 82 sprzed nałożenia napisu. Wytnij obszar od x = 366 i y = 65 w obrazie 1280 × 720.
 - Po prawej użyj całych 47 klatek prywatnego pliku `V04_spojrzenie.mp4` (512 × 910, 24 kl./s, bez dźwięku). To wyłącznie fragment z twarzą. Przytnij obraz do 438 × 406 px. Przesuwaj początek kadru w poziomie od x = 64 do 0. W pionie ustaw y = 288 i skoryguj ruch kamery od lokalnej klatki 31 przez y = 318 w klatce 38 do y = 288 w klatce 45. Zachowaj proporcje.
 - Pozostaw 163 ujęcia, 1280 × 720 px, 24 kl./s i 229 s. Gdy odtwarzasz montaż, trzymaj się numerów klatek w CSV. Oryginalna muzyka biegnie bez przerwy.
@@ -27,7 +41,7 @@ W **01:54,500** (klatka **2748** z 5496, numeracja od zera) pokaż Patryka z pry
 
 - Master trwa **229,000 s**. To przesłany klip z kwadratową okładką BRAXHORN CITY, 512 × 512, 30 kl./s, dźwięk AAC stereo 44,1 kHz. Skopiuj wyłącznie jego ścieżkę audio, od początku do końca, w oryginalnym tempie. Wycisz wszystkie inne źródła. Nie dogrywaj muzyki ani efektów. Klimat rap, dubstep i club bass, bez disco polo.
 - Zachowaj BRAXHORN CITY 1:1. Użyj oryginalnych ujęć gry, modeli i filmów z projektu. Zachowaj wygląd postaci, aut, szyldów, wnętrz i twarzy. Nie zastępuj miasta inną grą, stockiem ani wygenerowaną imitacją.
-- Materiały osobiste i master są przechowywane prywatnie poza repozytorium. Do montażu użyj ośmiu zdjęć, czterech nagrań z telefonu i osobnego MP4 z muzyką z rozmowy właściciela. Nie publikuj surowych plików. W nagraniu ekranu pomiń wprowadzanie kodu, zostaw odsłonięcie wiadomości.
+- Materiały osobiste i master są przechowywane prywatnie poza repozytorium. Do montażu użyj ośmiu zdjęć, siedmiu nagrań z telefonu i osobnego MP4 z muzyką z rozmowy właściciela. Nie publikuj surowych plików. W nagraniu ekranu pomiń wprowadzanie kodu, zostaw odsłonięcie wiadomości.
 
 ## Plan cięć
 
@@ -39,7 +53,7 @@ Czas licz od początku dostarczonej muzyki. Granice poniżej są w sekundach. Sp
 | 4,17 – 17,68 | Znak BRAXHORN CITY, północ, nocna jazda, S9 Edition One, detal silnika i bar Wawer. |
 | 17,68 – 23,26 | Kamera w salonie, czarny ekran telewizora. Przejdź z gry do prawdziwego mieszkania. |
 | 23,26 – 38,38 | Na imionach Patryka i Moniki wspólny kadr. Góry, uśmiech Moniki, wspomnienia znad wody. |
-| 38,38 – 65,10 | Polski refren. Przeplataj parę na promenadzie z ujęciami z imprezy, klubu i plaży. |
+| 38,38 – 65,10 | Polski refren. Przeplataj parę na promenadzie z ujęciami z imprezy, klubu i plaży. W ujęciach 37 i 41 pokaż sylwestrowe toasty. |
 | 65,10 – 78,65 | Narastanie. Nocny przejazd, detale S9, czerwony dywan, drzwi kasyna. Zatrzymaj obraz na moment przed basem. |
 | 78,65 – 91,80 | Pierwszy drop. Pełna sala z szyldem WAWER, ruletka, kości, Grand Derby, świetlny sufit i bar. Tnij na uderzeniach. |
 | 91,80 – 111,50 | Zwrotka Patryka. Monika, krótki motyw bramy i korytarza z gry, potem port i dom. |
@@ -48,7 +62,7 @@ Czas licz od początku dostarczonej muzyki. Granice poniżej są w sekundach. Sp
 | 144,32 – 170,77 | Refren. Dwa i trzy akcenty w rytm stuknięć. Odbicia na wodzie, Wasze zdjęcia, Sky Lounge, marina i zachód słońca. |
 | 170,77 – 183,59 | Oddech nad morzem, przyspieszenie, wejście na Arenę 2. |
 | 183,59 – 208,31 | Drugi drop. Brax i Nyxa w ruchu, światła klubu, wyścig, Wawer. Niech para opuści gardę w końcówce. |
-| 208,31 – 229,00 | Na imionach postaci pokaż parę z gry, na imionach ludzi wróć do wspólnego zdjęcia. Finał „Two worlds. One love. Forever.” i pełne wybrzmienie. |
+| 208,31 – 229,00 | Na imionach postaci pokaż parę z gry, na imionach ludzi wróć do wspólnego zdjęcia. Pokaż pocałunek Patryka i Moniki tuż przed planszą końcową. Finał „Two worlds. One love. Forever.” i pełne wybrzmienie. |
 
 ## Sprawdzone źródła w prywatnej bibliotece projektu
 
@@ -70,8 +84,8 @@ Oddaj prywatny MP4 16:9 z obrazem H.264, yuv420p, dźwiękiem AAC i faststart. O
 
 ## Odczyt listy cięć
 
-- Numeracja klatek zaczyna się od 0. Każdy zakres obejmuje `od_kl` i kończy się przed `do_kl_wylacznie`. Ostatnia klatka ma numer 5495. W 175 wierszach danych powtarzają się ujęcia z obrazem dzielonym na panele.
-- Każdy panel tego samego ujęcia gra równocześnie, od lewej do prawej. Panele są równej szerokości i dzieli je czarny odstęp 4 px. `BLACK` oznacza czarny ekran. `F01`–`F08` oznaczają zdjęcia, a `V01`–`V04` nagrania z telefonu. Prywatne pliki dopasuj lokalnie po opisie w nazwie. Nie umieszczaj ich ani ich adresów w publicznym repozytorium.
+- Numeracja klatek zaczyna się od 0. Każdy zakres obejmuje `od_kl` i kończy się przed `do_kl_wylacznie`. Ostatnia klatka ma numer 5495. W 174 wierszach danych powtarzają się ujęcia z obrazem dzielonym na panele.
+- Każdy panel tego samego ujęcia gra równocześnie, od lewej do prawej. Panele są równej szerokości i dzieli je czarny odstęp 4 px. `BLACK` oznacza czarny ekran. `F01`–`F08` oznaczają zdjęcia, a `V01`–`V07` nagrania z telefonu. Prywatne pliki dopasuj lokalnie po opisie w nazwie. Nie umieszczaj ich ani ich adresów w publicznym repozytorium.
 - W kolumnie `zrodlo` podano źródło obrazu. Odczytaj z niego `czas_zrodla_s` sekund od `start_s` i dopasuj do długości ujęcia. Zero oznacza zdjęcie lub zatrzymaną klatkę. Wideo z okładką 1254 × 1254 służy tylko za obraz. Dźwięk pobierz z przesłanego MP4 512 × 512.
 - `h0` i `h1` określają wysokość obrazu w pikselach na początku i końcu ujęcia. Wyśrodkuj pionowo, uzupełnij czernią. `x` i `y` wskazują środek kadru jako część szerokości i wysokości źródła, licząc od lewego górnego rogu. Zoom 1 oznacza wypełnienie panelu bez rozciągania. Interpoluj między pozycjami 0 i 1, zatrzymując kadr przy brzegu źródła.
 - W polu `fx` łączą się oznaczenia efektów. Kreska oznacza zwykłe cięcie. `q` i `x` to przenikanie z ostatniej klatki przez 5 lub 10 klatek. `p` i `f` to słabszy lub silniejszy rozbłysk przez 5 klatek. `k` daje krótki najazd z powrotem do kadru w 7 klatkach. `r` przyspiesza najazd, `s` go wyhamowuje.
