@@ -7,6 +7,8 @@ Najnowsze na górze. Wzór:
 - Właściciel powiększył zdjęcia i zobaczył słabą jakość. Zdjęcia były robione na teksturach zmniejszonych do 2K i na kilku próbkach. Przy powiększeniu wyszły też wady modeli, których wcześniej nie zauważyłem.
 - Poprawione w paczce `wiezowce-r4` (ta sama gałąź, nowa zawartość): ławki w parku były rozłożone na części; ogień w beczkach był białymi stożkami, teraz jest żar i osobny ruchomy płomień (`KwartalOgien.cs`); butelki, klosze, frędzle sof, etykiety, siatki głośników miały zgubioną przezroczystość; kartki książek były poszarpane; żarówki w żyrandolach nie świeciły; kominek w GRANICIE od nowa.
 - Żywopłoty w całym parku od nowa z zeskanowanych liści (wcześniej było widać goły, omszały klocek), w donicach strzyżone krzewy, sosny mają świeższe igły i nie mają przypadkowych trójkątów w koronach.
+- Ściany odwrócone tyłem: Blender je pokazuje, gra by ich nie narysowała. W nawie muzeum były tak ustawione obie górne ściany. Program sprawdził wszystkie budynki z miejsc misji, z ulicy i z parku; ściany muzeum odwrócone, cienkie rzeczy (zasłony, ramy, papiery) oznaczone jako dwustronne.
+- Napisy 3D nie miały polskich liter („EGLUGA” zamiast „ŻEGLUGA”). Poprawione, wszystkie wnętrza przebudowane.
 - Powierzchnie leżące dokładnie jedna w drugiej (w grze by migotały): ok. 6000 m², głównie elewacje. Rozsunięte o 2 mm we wszystkich modelach, zostało ok. 6 m² w miejscach zakrytych.
 - **Sprawdzone:** dojście we wszystkich wieżach, podziemiach, w parku i w muzeum jeszcze raz po przebudowie; każdy użyty skan obejrzany osobno; ostatni kawałek paczki pobrany z GitHuba i porównany.
 - **Niesprawdzone:** Unity, płynność, nowy skrypt ognia w ruchu (tylko skompilowany).
