@@ -1,0 +1,12 @@
+globalThis.window=globalThis;const fs=require('fs');globalThis.atob=s=>Buffer.from(s,'base64').toString('binary');globalThis.THREE={};const A='/home/claude/app/';
+for(const f of['rdzen','ruch','czlowiek','eksport'])(0,eval)(fs.readFileSync(A+f+'.js','utf8'));
+require('/home/claude/app2/gra.js');const K=Gra.K;const out=[];
+const AK={stand:'Stoi swobodnie',wait:'Czeka, przestępuje',look:'Rozgląda się',wave:'Macha',phone:'Telefon',drink:'Pije',sit:'Siada i wstaje',pick:'Podnosi z ziemi',laugh:'Śmieje się',cry:'Płacze',scare:'Boi się',dance:'Taniec',start:'Rusza biegiem',stop:'Hamuje',jump:'Skok w górę',ljump:'Skok w dal',vault:'Skok przez przeszkodę',roll:'Przewrót',fall:'Upadek',getup:'Wstaje z ziemi',guard:'Garda',punch:'Ciosy',kick:'Kop z wyskoku',spin:'Kop z obrotu',aim:'Celuje'};
+const ST={st_sad:0};console.log('style',Object.keys(RUCH.st).join(' '),'loco',RUCH.loco.map(m=>m[3]).join(' '));
+const SN={sad:'smutny',depr:'załamany',happy:'wesoły',cool:'cwaniacki',sexy:'kobiecy',old:'starszej osoby',drunk:'pijany',sneak:'skrada się',shy:'nieśmiały',scared:'przestraszony',stomach:'boli brzuch',zombie:'zombie',mummy:'mumia'};
+const mk=()=>new Czlowiek();const dod=(n,spec,extra={})=>{const b=Eksport.bake(mk,spec,{fps:30,cycles:2,inPlace:false});const r=b.rig,F=b.frames,m=F.length,R=r.rest[0][1];const q=[],h=[],L=[],P=[];const ix=K.map(k=>r.ix[k]);for(const f of F){r.root=f.r;r.head=f.h;r.hip=f.p;f.q.forEach((x,j)=>r.q[j]=x);r.fk();for(const i of ix)q.push(...r.W[i]);const p=r.P;h.push(p[r.ix.Hips][0]/R,(p[r.ix.Hips][1]-R)/R,p[r.ix.Hips][2]/R);const st=(s,o)=>{const a=p[r.ix[s+'Foot']],t=p[r.ix[s+'ToeBase']];o.push(a[0]/R,Math.min(a[1]-r.rest[r.ix[s+'Foot']][1],t[1]-r.rest[r.ix[s+'ToeBase']][1])/R,a[2]/R)};st('Left',L);st('Right',P)}
+ out.push({n,T:b.dur,m,q:Array.from(new Float32Array(q),x=>+x.toFixed(5)),h:h.map(x=>+x.toFixed(4)),L:L.map(x=>+x.toFixed(4)),P:P.map(x=>+x.toFixed(4)),...extra})};
+for(const k in AK)dod(AK[k],{name:k,kind:'act',ctl:{act:k}},{k:'act',id:k});
+for(const k in RUCH.st){const s=k.replace(/^st_/,'');dod('Chód: '+(SN[s]||s),{name:k,kind:'loop',ctl:{v:Math.max(.5,Math.abs(RUCH.st[k][3])),style:k}},{k:'styl',id:k})}
+for(const[v,n]of[[.8,'Chód powolny'],[1.35,'Chód spokojny'],[1.9,'Chód szybki'],[3,'Trucht'],[4.6,'Bieg'],[6.8,'Sprint']])dod(n,{name:n,kind:'loop',ctl:{v}},{k:'chod',id:'v'+v});
+fs.writeFileSync('/tmp/nagr.json',JSON.stringify(out));console.log(out.length,out.map(o=>o.n+':'+o.T.toFixed(1)).join(' | '));
