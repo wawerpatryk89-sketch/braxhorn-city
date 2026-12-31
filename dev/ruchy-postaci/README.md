@@ -17,13 +17,17 @@ Na telefonie i komputerze działa tak samo.
 
 ## Czego tu nie ma
 
-- **Ruchów Rokoko** (ponad 280 sztuk). To repozytorium jest publiczne, a licencja Rokoko pozwala używać ich w grze, ale nie
-  rozdawać dalej. Tutaj jest więc wersja bez nich: 1908 ruchów. Pełna wersja ma 2193. Z pobraną paczką
+- **Ruchów Rokoko** (ponad 350 sztuk). To repozytorium jest publiczne, a licencja Rokoko pozwala używać ich w grze, ale nie
+  rozdawać dalej. Tutaj jest więc wersja bez nich: 1908 ruchów. Pełna wersja ma 2269. Z pobraną paczką
   pełną wersję składa `buduj.sh`, a wersję bez Rokoko `BEZ_RK=1 buduj.sh`.
 - **Modeli znajomych.** Najnowsze są zaszyfrowane, starszych nie używamy. Wgrywa się je w narzędziu z pliku FBX.
 
 ## Jak pilnowane są deformacje
 
+- `gra.js`, `G.prostuj`: wiele plików ma stopę zapisaną pod stałym kątem i but się wygina. Kąt jest mierzony w chwilach,
+  gdy stopa stoi, i usuwany z całego ruchu.
+- `gra.js`, `G.podeszwa` i `G.plasko`: stojąca stopa leży na podłodze całą podeszwą, także u postaci, które w pozie
+  spoczynkowej mają palce w dół. Pomiar: `budowa/bramka_stop.js`.
 - `gra.js`, `G.dopnij`: stopa podporowa stoi w miejscu.
 - `gra.js`, `G.odsun`: ręka nie wchodzi w tułów ani w udo. Kształt ciała jest liczony z siatki danej postaci, a strona,
   na którą odsuwa się rękę, z nagrania.

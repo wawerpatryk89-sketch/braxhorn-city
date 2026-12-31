@@ -151,7 +151,7 @@ if __name__=='__main__':
         n,o,d,c,t0,t1,typ,zl,zp,kto=l.split('|')
         if n not in SP or n in('PijeKawe','SmiejeSie','SiedziZamyslony'): continue
         q,h,T,e=zloz(n,c,float(t0),float(t1),typ,j); wyn.append(zapis(n,q,h,T,nazwa=o,d=d,typ=typ,kto=kto,take=c,sied=int(SP[n][0]=='D' or n in('SiedziNogaNaNoge','SiedziStolek','SiedziZamyslony')))); print(n,round(T,1),round(e),end=' | ',flush=True)
-    wyn+=sport(); wyn+=[] if __import__('os').environ.get('BEZ_RK') else rokoko_(); wyn+=moje_(); import rkslot; R2=[] if __import__('os').environ.get('BEZ_RK') else rkslot.zrob(zapis,zszyj); nz_={x['slot'] for x in R2}; wyn=[x for x in wyn if x['slot'] not in nz_]+R2
+    wyn+=sport(); wyn+=[] if __import__('os').environ.get('BEZ_RK') else rokoko_(); wyn+=moje_(); import rkslot; R2=[] if __import__('os').environ.get('BEZ_RK') else rkslot.zrob(zapis,zszyj); nz_={x['slot'] for x in R2}; __import__('pickle').dump([] if not R2 else __import__('rkcz').zrob(zszyj),open('/home/claude/brax/rkcz.pkl','wb')); wyn=[x for x in wyn if x['slot'] not in nz_]+R2
     # chody: Twoje zatwierdzone nagrania + ulozenie rak
     def reka(q,s,kr,pr):
         g=1 if s=='Left' else -1; ex=np.array([g,0,0.]); w=np.array([g*.2,-.98,.0]); f=lambda v:np.array([g*v[0],v[1],v[2]],float); tu=slerp(np.broadcast_to(np.array([0,0,0,1.]),(len(q),4)),q[:,3],np.full(len(q),.55)); a0=qm(miedzy(w,f(kr)),miedzy(ex,w)); a1=qm(miedzy(w,f(pr)),miedzy(ex,w))

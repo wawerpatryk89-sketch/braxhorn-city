@@ -19,6 +19,8 @@ for z in ZY:
     if z['slot'] in SX: SX[z['slot']].update(f)
     else: S.append(dict(n=z['slot'],o=z['nazwa'],d=z['d'],a=[],mapa=0,kod=0,w=None,nowy=1,**f))
     C.append(c)
+CZ={}
+for z in pickle.load(open('/home/claude/brax/rkcz.pkl','rb')): kt=z.pop('kat_','') or 'Stanie'; CZ.setdefault(z.pop('gr'),[]).append(len(C)); C.append(dict(id=len(C),zr='rokoko',n=len(z['q']),kat=kt,**z))
 for z in ([] if os.environ.get('BEZ_RK') else pickle.load(open('/home/claude/brax/rkbib.pkl','rb'))): kt=z.pop('kat_','') or 'Ulica'; C.append(dict(id=len(C),zr='rokoko',n=len(z['q']),kat=kt,**z))
 # kategorie biblioteki
 KAT=[('Walka','Kick|Punch|Hook|Jab|Cross|Uppercut|Boxing|Block|Dodg|Duck|Hit|Knee|Elbow|Headbutt|Armada|Bencao|Chapa|Pontera|Martelo|Queshada|Sweep|Flip|Fight|Takedown|Throw,|Slammer|Shackle|Fall|Death|Dying|Knocked|Kip|Getting Up|Stand Up|Taunt|Defeat|Victory|Loser|Entry|Smash|Slash|Attack|Disarm|Threat|Pivot|Side Step|Step |Stumble|Shoved|Flair|Rib|Kidney|Gunplay|Rifle|Reloading|Defender|Combat|Guard|React|GetUp|Knockdown|Garda|Cios|Kop |Upadek|Celuje|Wstaje z|SideStep'),
@@ -145,5 +147,5 @@ KL=[]
 for i,c in enumerate(C):
     z={'T':'T','A':'A','gra www':'W','bar':'T','nagr':'N','rokoko':'R','postac':'P','wspolna':'G'}[c['zr']]
     KL.append([c['nazwa'],z,c.get('od',''),round(float(c['T']),3),*res[i],SLOTD.get(c['nazwa']) if z=='G' else c.get('kat') or kat(c['nazwa'])])
-json.dump(dict(S=S,P=P,K=KL,wsp={n:w['id'] for n,w in b['wsp'].items()},src={n:w['src'][0] for n,w in b['wsp'].items() if w.get('src')}),open('/home/claude/brax/dane0.json','w'),ensure_ascii=False)
+json.dump(dict(S=S,P=P,K=KL,CZ=CZ,wsp={n:w['id'] for n,w in b['wsp'].items()},src={n:w['src'][0] for n,w in b['wsp'].items() if w.get('src')}),open('/home/claude/brax/dane0.json','w'),ensure_ascii=False)
 print(len(P),len(KL),pk,'paczek',round(sum(os.path.getsize(f) for f in glob.glob(O+'*'))/1e6,1),'MB'); print(collections.Counter(k[8] for k in KL)); print([k[0] for k in KL if k[8]=='Inne'])

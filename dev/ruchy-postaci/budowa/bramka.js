@@ -2,7 +2,7 @@
 const fs=require('fs'),zlib=require('zlib');globalThis.fflate={inflateSync:u=>new Uint8Array(zlib.inflateRawSync(u))};require('/home/claude/app2/gra.js');const G=Gra,NK=52;
 const B='/home/claude/brax/pub/',D=JSON.parse(fs.readFileSync(B+'dane.json')),inf=u=>new Uint8Array(zlib.inflateRawSync(u));
 {const w=G.modelZ(inf(fs.readFileSync(B+'p/doradczyni_6793f1b2.bin').subarray(4)));G.wzor=[w.bones,w.par,w.rest]}
-const pcz={};const klip=i=>{const k=D.K[i],f=pcz[k[4]]||(pcz[k[4]]=fs.readFileSync(B+'k/'+String(k[4]).padStart(3,'0')+'.bin'));return G.klipZ(inf(f.subarray(k[5],k[5]+k[6])),{m:k[7],T:k[3]})};
+const pcz={};const klip=i=>{const k=D.K[i],f=pcz[k[4]]||(pcz[k[4]]=fs.readFileSync(B+'k/'+String(k[4]).padStart(3,'0')+'.bin'));return G.prostuj(G.klipZ(inf(f.subarray(k[5],k[5]+k[6])),{m:k[7],T:k[3]}))};
 const ODS=process.argv[2]!=='0',co=process.argv[3]||'zycie',filtr=process.argv[4]?new RegExp(process.argv[4]):null;
 const sloty=D.S.filter(s=>co==='zycie'?s.zycie:co==='rokoko'?s.zycie&&D.K[s.pr[0]][1]==='R':co==='reszta'?!s.zycie&&s.d!=='Walka':new RegExp('^('+co+')$').test(s.n));
 const ids=D.P.filter(p=>!p.zn).map(p=>p.id).filter(i=>!filtr||filtr.test(i));const sum={},wy=[];
@@ -16,7 +16,7 @@ for(const id of ids){const f=fs.readFileSync(B+'p/'+id+'.bin'),m=G.modelZ(inf(f.
  const ri=m.rest.map(r=>[-r[3],-r[4],-r[5],r[6]]);const pp=new Float32Array(nv*3),nn=new Float32Array(nv*3);const vs=[...new Set([...Rs,...Cs,...Es.flat().filter((x,i)=>i%3!==2)])];
  const skin=(i,nor)=>{let x=0,y=0,z=0,a=0,b=0,c=0,ws=0;for(let k=0;k<4;k++){const w=m.W[i*4+k];if(!w)continue;const j=m.J[i*4+k],r=m.rest[j],q=sz.QQ[j],v=G.rot(q,[m.pos[i*3]-r[0],m.pos[i*3+1]-r[1],m.pos[i*3+2]-r[2]]);x+=w*(v[0]+sz.Pz[j][0]);y+=w*(v[1]+sz.Pz[j][1]);z+=w*(v[2]+sz.Pz[j][2]);if(nor){const n=G.rot(q,[m.nor[i*3],m.nor[i*3+1],m.nor[i*3+2]]);a+=w*n[0];b+=w*n[1];c+=w*n[2]}ws+=w}pp[i*3]=x/ws;pp[i*3+1]=y/ws;pp[i*3+2]=z/ws;if(nor){const l=Math.hypot(a,b,c)||1;nn[i*3]=a/l;nn[i*3+1]=b/l;nn[i*3+2]=c/l}};
  for(const s of sloty){let ki=p.own[(p.teraz||{})[s.n]];if(ki===undefined)for(const a of s.a)if(p.own[a]!==undefined){ki=p.own[a];break}const wl=ki!==undefined;if(ki===undefined)ki=s.pr[0];if(ki===undefined)continue;if(co==='reszta'&&!wl)continue;const c=klip(ki);const o={petla:!!s.p,stopy:!!s.s,idzie:!!s.idz};if(s.zycie&&c.T>5&&!s.idz)o.F=15;
-  let r;try{r=G.przygotuj(c,o)}catch(e){continue}if(o.stopy)G.dopnij(r,sz,o.idzie);if(ODS){G.odsun(r,sz,m);G.skret(r,sz)}
+  sz.m=ODS?m:0;let r;try{r=G.gotowy(c,o,sz,s)}catch(e){continue}
   let KT=null,wej=0,wk=0,mn=9,mxx=0,zl=0;const NF=10;for(let k=0;k<NF;k++){const i=Math.floor((k+.5)/NF*r.n);sz.poza(r.q,i*NK*4,[r.h[i*3],r.h[i*3+1],r.h[i*3+2]],r.st[i]);sz.QQ=m.rest.map((_,j)=>G.mul(sz.W[j],ri[j]));for(const v of Cs)skin(v,true);for(const v of Rs)skin(v);for(const e of Es){skin(e[0]);skin(e[1])}
    let mk=0,kt=null;for(const v of Rs){const x=pp[v*3],y=pp[v*3+1],z=pp[v*3+2];let b=1e9,bi=0;for(const c of Cs){const a=pp[c*3]-x,d=pp[c*3+1]-y,e=pp[c*3+2]-z,q=a*a+d*d+e*e;if(q<b){b=q;bi=c}}const g=(pp[bi*3]-x)*nn[bi*3]+(pp[bi*3+1]-y)*nn[bi*3+1]+(pp[bi*3+2]-z)*nn[bi*3+2];if(g>0&&g>.5*Math.sqrt(b)&&g>mk){mk=g;kt=[G.K[dom[v]],G.K[dom[bi]]]}}if(mk>wej){wej=mk;KT=kt;wk=i/r.n}if(mk/H>.02)zl++;
    const el=[];for(const[a,b,l]of Es)el.push(Math.hypot(pp[a*3]-pp[b*3],pp[a*3+1]-pp[b*3+1],pp[a*3+2]-pp[b*3+2])/l);el.sort((a,b)=>a-b);mn=Math.min(mn,el[el.length*.002|0]);mxx=Math.max(mxx,el[el.length*.998|0])}

@@ -1,6 +1,6 @@
 import json,os,shutil,glob,struct
 P='/home/claude/brax/pub/'; W='/home/claude/w/'; shutil.rmtree(W,ignore_errors=True); [os.makedirs(W+x) for x in('p','k','z')]
-d=json.load(open(P+'dane.json')); ids=sorted(f[:-4] for f in os.listdir(P+'p') if f.endswith('.bin')); d['PN']={i:n for n,i in enumerate(ids)}
+d=json.load(open(P+'dane.json')); ids=sorted(f[:-4] for f in os.listdir(P+'p') if f.endswith('.bin')); d['PN']={i:n for n,i in enumerate(ids)}; import datetime,zoneinfo; _t=datetime.datetime.now(zoneinfo.ZoneInfo('Europe/Zurich')); d['wersja']=f'{_t.day}.{_t.month}, {_t:%H:%M}'
 for n,i in enumerate(ids):
     a,b=[open(P+'p/'+i+x,'rb').read() for x in('.bin','.webp')]; c=open(P+'p/'+i+'_n.webp','rb').read() if os.path.exists(P+'p/'+i+'_n.webp') else b''
     open(W+f'p/{n:02d}.bin','wb').write(b'BXC1'+struct.pack('<III',len(a),len(b),len(c))+a+b+c)
