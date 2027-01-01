@@ -2,7 +2,7 @@ import glob,json,subprocess
 from PIL import Image,ImageDraw,ImageFont
 R=json.load(open('/home/claude/boisko/out/test_ruchu.json')); g=lambda x,d=2:f'{x:.{d}f}'.replace('.',','); o=R['slupek']['odbicie']
 SH=dict(furtka=(1,48),brama=(49,96),trasa=(97,272),strzal=(273,356),slupek=(357,404),tablica=(405,448))
-T=dict(furtka=('Furtka od ulicy','klip z GLB, obrót 95°'),brama=('Brama serwisowa','dwa skrzydła, światło 4,04 m'),trasa=('Trasa z szatni do środka pola',f"{g(R['trasa']['dlugosc_m'],1)} m bez przerwy, kapsuła 0,70 × 1,80 m"),strzal=('Strzał i powrót siatki',f"ugięcie {g(R['siatka']['max_ugiecie_m'])} m, krawędź przypięta, powrót do zera"),slupek=('Odbicie od słupka',f"{g(o['przed'],1)} → {g(o['po'],1)} m/s na koliderze z GLB"),tablica=('Odłączana tablica wyników','jeden węzeł z cyframi i kolizją'))
+T=dict(furtka=('Furtka od ulicy','klip z GLB, obrót 95°'),brama=('Brama serwisowa','dwa skrzydła, światło 4,04 m'),trasa=('Trasa z szatni do środka pola',f"{g(R['trasa']['dlugosc_m'],1)} m bez przerwy, kapsuła 0,70 × 1,80 m"),strzal=('Strzał i powrót siatki',f"siatka w kolorze testowym, ugięcie {g(R['siatka']['max_ugiecie_m'])} m, krawędź przypięta, powrót do zera"),slupek=('Odbicie od słupka',f"{g(o['przed'],1)} → {g(o['po'],1)} m/s na koliderze z GLB"),tablica=('Odłączana tablica wyników','jeden węzeł z cyframi i kolizją'))
 F=lambda s,w:ImageFont.truetype(f'/usr/share/fonts/opentype/inter/Inter-{w}.otf',s); import os; os.makedirs('/tmp/fo',exist_ok=True)
 for k,(a,b) in SH.items():
     for f in range(a,b+1):

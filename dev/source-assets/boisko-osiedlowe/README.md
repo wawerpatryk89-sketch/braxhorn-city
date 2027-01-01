@@ -9,6 +9,9 @@
 - `Test_ruchu_z_importu.mp4`: furtka, brama, trasa z szatni, strzał, odbicie od słupka, odłączana tablica.
 - `BoiskoSetup.cs`: skrypt do `Assets/Editor`. Kompiluje się z bibliotekami Unity 2021.1, nie był uruchamiany w edytorze.
 - `punkty.json`: punkty, osie i obrys wycięcia gruntu.
+
+**Szare bloki, drzewa, ulica i kolorowe manekiny na zdjęciach to atrapy tylko do podglądu. Nie ma ich w plikach GLB i nie idą do gry.** Domy T04 i T05 zostają te, które są już w mieście.
+
 - `tekstury/`, `widoki/`, `zrodla/`: mapy źródłowe, rendery, skrypty budowy.
 
 Pliki tego etapu są małe i leżą w zwykłym gicie, bez LFS. Mapy 4K z etapu 2 trafią do LFS, jak w innych modułach.

@@ -67,7 +67,7 @@ key(B,1,U2B((0,R_,5)),(0,0,0)); key(B,SH['strzal'][0]-1,U2B((0,R_,5)),(0,0,0)); 
 # --- kamery
 c=ref_collection(); CAMS={}
 def shotcam(n,p,t,l): CAMS[n]=cam(p,t,l,'KAM_'+n)
-shotcam('furtka',(-8.6,1.65,34.6),(-13.7,1.0,41),27); shotcam('brama',(32.6,1.75,31.2),(38.0,1.0,41),28); shotcam('strzal',(-30.9,1.35,11.9),(-32.75,1.0,5.2),30); shotcam('slupek',(-25.6,1.35,11.8),(-31.9,.8,6.9),34); shotcam('tablica',(2.0,1.7,-23.4),(4.7,3.35,-31),25)
+shotcam('furtka',(-8.6,1.65,34.6),(-13.7,1.0,41),27); shotcam('brama',(32.6,1.75,31.2),(38.0,1.0,41),28); shotcam('strzal',(-35.15,1.5,8.9),(-32.9,1.0,5.15),24); shotcam('slupek',(-25.6,1.35,11.8),(-31.9,.8,6.9),34); shotcam('tablica',(2.0,1.7,-23.4),(4.7,3.35,-31),25)
 # trasa: kamera na wysokosci oczu 1,68 m; narozniki sciete lukiem; kazda klatka sprawdzona kapsula na koliderach z importu
 r=[np.array(p,float) for p in S.ROUTE]; path=[r[0]]
 for a,b,c_ in zip(r[:-2],r[1:-1],r[2:]):
@@ -114,6 +114,9 @@ for f in range(SH['trasa'][0],SH['trasa'][0]+1): pass
 e=sc.view_settings; [ (setattr(e,'exposure',v),e.keyframe_insert('exposure',frame=f)) for f,v in((1,.35),(SH['trasa'][0]-1,.35),(SH['trasa'][0],1.1),(SH['trasa'][0]+52,1.0),(SH['trasa'][0]+74,.35)) ]
 for n_ in('Lampa_Wnetrze_01_Swiatlo','Lampa_Wnetrze_03_Swiatlo'):
     for q in [D[n_]]+list(D[n_].children_recursive): q.hide_render=False
+net_m=D['Siatka_Bramka_Zachod'].data.materials[0].copy(); net_m.name='TEST_Siatka_kolor'; b_=next(x for x in net_m.node_tree.nodes if x.type=='BSDF_PRINCIPLED')   # kolor tylko do filmu
+for l_ in list(b_.inputs['Base Color'].links): net_m.node_tree.links.remove(l_)
+b_.inputs['Base Color'].default_value=(1,.22,.01,1); D['Siatka_Bramka_Zachod'].data.materials[0]=net_m
 sel=[a for a in sys.argv[1:] if a.isdigit() and 'run' not in sys.argv]; sc.render.filepath='/tmp/fr/f_'; 
 if sel:
     for f in map(int,sel): sc.frame_set(f); sc.render.filepath=f'/tmp/t_{f:04d}.jpg'; bpy.ops.render.render(write_still=True)

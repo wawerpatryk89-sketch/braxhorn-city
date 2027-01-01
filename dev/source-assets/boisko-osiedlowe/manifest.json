@@ -22,13 +22,18 @@
     },
     {
       "file": "README.md",
-      "bytes": 1911,
-      "sha256": "4965befde0aae02495e2323f7fc743df5b7c40c064cf4b53586782601cbe0fe2"
+      "bytes": 2108,
+      "sha256": "dc05158d223c7b5a5d6704803ee19786f65ba09196ad7d9548b6d1853ec389d4"
     },
     {
       "file": "Raport_importu.md",
       "bytes": 11812,
       "sha256": "719a35e7c4402a2daab42b3be43ca049e80231e14bca5e47f39a47751f1a4d4b"
+    },
+    {
+      "file": "Test_ruchu_z_importu.mp4",
+      "bytes": 2619729,
+      "sha256": "8c868285bbe1b13ffe2744c17ee0f0e77ddf3db4527ff0b28ca284844b2c9440"
     },
     {
       "file": "glb/Boisko_01_Nawierzchnia.glb",
@@ -162,8 +167,8 @@
     },
     {
       "file": "zrodla/anim.py",
-      "bytes": 11106,
-      "sha256": "3e56dd2536cf787b94868d60f9eaf15ccc4f8ebf576970783736b838ca2d6683"
+      "bytes": 11474,
+      "sha256": "894d0fa682dc1b923fc0b36fb4e5fd21af4d78ad57366a095c2164bdb0feed20"
     },
     {
       "file": "zrodla/build.py",
@@ -192,13 +197,13 @@
     },
     {
       "file": "zrodla/post.py",
-      "bytes": 1619,
-      "sha256": "8e0640801b36fab7ef8afc76f050b87943e2f859a8b7f9fc815c954dea7dc2ad"
+      "bytes": 1646,
+      "sha256": "a3aa2a24fa13fb782c9e8f70c3e180a57be1fa41feb296e6def31016d9c71192"
     },
     {
       "file": "zrodla/report.py",
-      "bytes": 9627,
-      "sha256": "1fd83f12f9d8fd6e85f61d3e2af351e54d610f9d532660966c517ba0207fd922"
+      "bytes": 9824,
+      "sha256": "faf18b2a9b0b62e212f23d911d83c61aa3ec4117ed5ff5fbab522bc2a3f0353a"
     },
     {
       "file": "zrodla/scene.py",
