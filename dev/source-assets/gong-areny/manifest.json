@@ -1,0 +1,217 @@
+{
+  "name": "Gong areny",
+  "unit": "1 m",
+  "unityOrigin": "środek spodu podstawy, poziom gruntu",
+  "files": [
+    {
+      "file": "GONG.blend",
+      "bytes": 3334562,
+      "sha256": "1e66c9a0eb8d11c8091777274a6556a36c9e23fac8f432492470b87b63c11e0b"
+    },
+    {
+      "file": "GONG_KOLIZJE.glb",
+      "bytes": 52700,
+      "sha256": "3427c28f9a4108471818a89268dc0f09c37a29dff2d282c23f2cf3b2302ede75"
+    },
+    {
+      "file": "GONG_LOD0.glb",
+      "bytes": 30235660,
+      "sha256": "9eace2217560de6241785ebb051826c13832ccba9f4d399ca608c3f4b5855d36"
+    },
+    {
+      "file": "GONG_LOD1.glb",
+      "bytes": 10521384,
+      "sha256": "7ce0108fa18ffd91aaed3fb874bc3c240a562f5685bb63e3a3a51da3c6d60f12"
+    },
+    {
+      "file": "GONG_LOD2.glb",
+      "bytes": 3435112,
+      "sha256": "687781db3c5d0d2cf1e26de7ccd2889bb8fd63e855c428115a444ed02dbc2102"
+    },
+    {
+      "file": "GONG_demo.html",
+      "bytes": 9624219,
+      "sha256": "b403fd5a7cef81b4960149e4ba08089bfa88c9c3460b8acebdb9d3d3296ab3a9"
+    },
+    {
+      "file": "README.md",
+      "bytes": 1990,
+      "sha256": "5b187d1230af71abb62078cc1072babed834a42824a83862f200e419c016340d"
+    },
+    {
+      "file": "ZESTAWIENIE.md",
+      "bytes": 4342,
+      "sha256": "393cf57174adce1629c67ceeb3fe2a6138d0fd6e8517fd7597ca8ce0737e627c"
+    },
+    {
+      "file": "dzwiek/gong_koniec_rundy.wav",
+      "bytes": 768044,
+      "sha256": "a0b79b4aee6359b45fb19d90b4e781f3582edfb168b70becda8e34168f7ae15c"
+    },
+    {
+      "file": "dzwiek/gong_uderzenie.wav",
+      "bytes": 672044,
+      "sha256": "fa298e5c07facecfddb4dc8ecdb7018adabf9705b0968b05145ac34870596c7a"
+    },
+    {
+      "file": "dzwiek/gong_znak.wav",
+      "bytes": 1056044,
+      "sha256": "321f2e7164c2d9e041cda15f16d46727228393ee86a9262295f01331c3e02255"
+    },
+    {
+      "file": "skrypt/Gong.cs",
+      "bytes": 9463,
+      "sha256": "90b98a7741fbea87a9f21f559d5a54917d08628bef0b97c2345724e05d6ba923"
+    },
+    {
+      "file": "tekstury/Braz_BaseColor.jpg",
+      "bytes": 124439,
+      "sha256": "ac6cf499f9d97fe419ce04fd6afee7fb9741eba22ace87797ac8dc60d0f94f1e"
+    },
+    {
+      "file": "tekstury/Braz_Normal.jpg",
+      "bytes": 255432,
+      "sha256": "5067b53d281de6d3ae4ed047e971d1b7cecdf93bcd1bdb574903a1b47823ea40"
+    },
+    {
+      "file": "tekstury/Braz_ORM.jpg",
+      "bytes": 316597,
+      "sha256": "cfd406b755b303433aac8fe67a33b755c23d9892f53fde34bb4d7406f55117c2"
+    },
+    {
+      "file": "tekstury/Dzwon_BaseColor.jpg",
+      "bytes": 905947,
+      "sha256": "d6f5ce3083e0f12d0f81417f71a23557751c2b5e2509ed8c92aa3e24d7fe7a5c"
+    },
+    {
+      "file": "tekstury/Dzwon_Normal.jpg",
+      "bytes": 1277082,
+      "sha256": "d664a8e435bd389833fccabf1073ce7e17dc4de65be18130cd8933dce5e70fd0"
+    },
+    {
+      "file": "tekstury/Dzwon_ORM.jpg",
+      "bytes": 1380060,
+      "sha256": "a9ce630f14b2362746a23bbbe44eb48e27df66a37d86743b86c74849d8e5f1b7"
+    },
+    {
+      "file": "tekstury/Granit_BaseColor.jpg",
+      "bytes": 1205997,
+      "sha256": "81e0e5f007401a7f113f15dd53860186c2a7f3fbab8f6930291fc56fc27446f0"
+    },
+    {
+      "file": "tekstury/Granit_Normal.jpg",
+      "bytes": 3022372,
+      "sha256": "faff767d1d10268c3a8ec1da77812b922f2e6591038471ff4b44ccb446c30a03"
+    },
+    {
+      "file": "tekstury/Granit_ORM.jpg",
+      "bytes": 1980109,
+      "sha256": "489560a706dc7766c7704df829e1810843423f4e3b5b501e04d899f3ac901a91"
+    },
+    {
+      "file": "tekstury/Lina_BaseColor.jpg",
+      "bytes": 53114,
+      "sha256": "3fc5e7091a566e396a88d37312c77b34eff9debd60e015471e4ac6750b6e4ac7"
+    },
+    {
+      "file": "tekstury/Lina_Normal.jpg",
+      "bytes": 98521,
+      "sha256": "ba28c5314593898db42bcd49341dfb0fef6e1d1dc11c5f97e7de3f9214eb44b5"
+    },
+    {
+      "file": "tekstury/Lina_ORM.jpg",
+      "bytes": 181972,
+      "sha256": "9b5b44c03df670fbc3a7a75b1c48669f180f7f036fe7fa53963097f0d0d7b002"
+    },
+    {
+      "file": "tekstury/Rekawica_BaseColor.jpg",
+      "bytes": 664705,
+      "sha256": "d686e2531151a7afaac621b48af4b2ab732a82d8c72ae70a71285f50b3df092c"
+    },
+    {
+      "file": "tekstury/Rekawica_Normal.jpg",
+      "bytes": 1290133,
+      "sha256": "f67931a7f42d903630b79295fdfef17417120225ffb712123b55bc6fedf1a1a1"
+    },
+    {
+      "file": "tekstury/Rekawica_ORM.jpg",
+      "bytes": 1348538,
+      "sha256": "af27b1a52b03ab3761d3ec7b7ccce15bc0236fb8125d23c3eed71b06254901db"
+    },
+    {
+      "file": "tekstury/Stal_BaseColor.jpg",
+      "bytes": 60172,
+      "sha256": "95dc8d217353243ecb677051ea716b6a0c5eaf18104e4c65fc51cf751ff45adb"
+    },
+    {
+      "file": "tekstury/Stal_Normal.jpg",
+      "bytes": 57132,
+      "sha256": "ae0d855c9f8952868fedea9f14de5408448ca355fd9cca4ad171486476c448d2"
+    },
+    {
+      "file": "tekstury/Stal_ORM.jpg",
+      "bytes": 198405,
+      "sha256": "c274ff2a267b8267b1b9c6d01f93eb69f0cc1e158a271e41dfccfc7832dbf503"
+    },
+    {
+      "file": "tekstury/StareZloto_BaseColor.jpg",
+      "bytes": 213153,
+      "sha256": "d50c1e98afcf9a359c41f729ad6c231fd6c7e59f1b62313ec7894c81c092b2f1"
+    },
+    {
+      "file": "tekstury/StareZloto_Normal.jpg",
+      "bytes": 105927,
+      "sha256": "50838829d5943bc1830dc040676908657b9fb4bc4dd2f9997f009b02a0f489df"
+    },
+    {
+      "file": "tekstury/StareZloto_ORM.jpg",
+      "bytes": 343456,
+      "sha256": "6db08214bae77cb74e77c9d9cf305a7cb13fde41a922537c1990e7349c4aefca"
+    },
+    {
+      "file": "tekstury/Wstega_BaseColor.jpg",
+      "bytes": 2477938,
+      "sha256": "92c091237da2813bd889c63bc1a1ad653385d7db1e63b2ea5e3b97423485ec9e"
+    },
+    {
+      "file": "tekstury/Wstega_Normal.jpg",
+      "bytes": 4534312,
+      "sha256": "94ea0401ee8ebdc6f076c450b4183ef7713071df38cab1a2cd50e918581c0834"
+    },
+    {
+      "file": "tekstury/Wstega_ORM.jpg",
+      "bytes": 5195737,
+      "sha256": "98373127be239e7a64cfaae6a7a04c9a5a1fd0496f2305c29af52eb40248f2ca"
+    },
+    {
+      "file": "widoki/01_przod.jpg",
+      "bytes": 145172,
+      "sha256": "3226cddafa0dbf0d878fb934a723baff3c97da671ced7dcfe98b2bb4cb0e0b09"
+    },
+    {
+      "file": "widoki/02_poziom_oczu.jpg",
+      "bytes": 112269,
+      "sha256": "05129067c4bc78d545c88e6d27a469902c2698b6f3c1b45a1b633a0d7d3c5380"
+    },
+    {
+      "file": "widoki/03_uderzenie.jpg",
+      "bytes": 204854,
+      "sha256": "05081ef115183a84f95e72e73ffb6346c4649d3f44115420362a63cb2514b615"
+    },
+    {
+      "file": "widoki/04_tyl.jpg",
+      "bytes": 129856,
+      "sha256": "522095b7553868ded4915a7263bfd0b19fd0158a3a9f3ee5848fd2d9f02d97b2"
+    },
+    {
+      "file": "widoki/05_dzwon.jpg",
+      "bytes": 275156,
+      "sha256": "4662aaf2879cb7d942ccb9031a65607ccaf9747639eb91c2c743a4a1833c94a9"
+    },
+    {
+      "file": "widoki/06_mechanizm.jpg",
+      "bytes": 140352,
+      "sha256": "38e14d3f4b49b0cb203bb03643408ae2219845983ce5e23cf4202618f2d7d829"
+    }
+  ]
+}
