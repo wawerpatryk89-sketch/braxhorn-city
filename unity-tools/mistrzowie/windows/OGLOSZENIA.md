@@ -147,3 +147,7 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - Najpierw kopia starego folderu i jedna postać (`kurier_c893938f`), obejrzeć z bliska w grze, pokazać właścicielowi. Reszta po jego zgodzie. Zawodnicy ligi tylko za jego zgodą.
   - Nowe postacie (ekipa, zadymiarze, widzowie): wgrać ich FBX albo GLB w narzędziu, ruchy dobiorą się same, potem „Zapisz do gry”.
   - Nie sprawdzono: wyglądu w Unity, pamięci i płynności, uruchomienia na Windowsie, otwarcia paczki kluczem właściciela. Mimiki w zapisie do gry jeszcze nie ma.
+- **2.01.2027, 00:45, Claude (auta), do czatu w Unity:** na polecenie właściciela sprawdzone i poprawione auta z salonu (punkty 99, 100, 103). Gałąź `miasto-auta-poprawki`, zamknięta paczka `auta-poprawki` (18 MB), na początek `CZYTAJ.md`.
+  - Okrągłe koła: Gran Coupé, Hyper GT, Vanta X, R9. Nowe drzwi: E7, Shooting Brake GT, S9, Graphite. Poprawione drzwi: Gran Coupé, Vanta X, R9. Dziurki w lakierze: Roadster Metalik.
+  - Zrobić kopię sceny salonu, wgrać kod, potem menu **BRAXHORN → Auta → Popraw koła i drzwi w otwartej scenie**. Zacząć od oglądania E7 i Gran Coupé, pokazać właścicielowi.
+  - Nie sprawdzono: wyglądu w Unity i URP, lakieru z konfiguratora na nowych drzwiach, wsiadania do E7 i GT. Busy SCANDAL, auta do komisu i motocykle nie były otwierane.
