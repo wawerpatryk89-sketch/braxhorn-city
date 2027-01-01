@@ -3,14 +3,14 @@ import bpy,sys,math,glob,json,numpy as np
 from mathutils import Vector,Matrix
 from mathutils.bvhtree import BVHTree
 bpy.ops.wm.read_factory_settings(use_empty=True); sc=bpy.context.scene; FPS=24; sc.render.fps=FPS
-for f in sorted(glob.glob('/home/claude/boisko/out/glb/*.glb')): bpy.ops.import_scene.gltf(filepath=f,export_import_convert_lighting_mode='COMPAT')
+for f in sorted(glob.glob('/home/claude/boisko2/out/glb/*.glb')): bpy.ops.import_scene.gltf(filepath=f,export_import_convert_lighting_mode='COMPAT')
 from scene import *
 import spec as S
 D=bpy.data.objects; LOG={}
 for o in D:
-    if o.name[:4] in('COL_','TRG_','OBRY'): o.hide_render=True; o.display_type='WIRE'
+    if o.name[:4] in('COL_','TRG_','OBRY') or o.name.endswith(('_LOD1','_LOD2')) or o.name.startswith('Mokra_'): o.hide_render=True; o.display_type='WIRE'
     if o.type=='LIGHT': o.hide_render=True
-    if o.animation_data and o.animation_data.action: o.animation_data.action=None; o.rotation_quaternion=(1,0,0,0) if 'Szafka' not in o.name else o.rotation_quaternion
+    if o.animation_data and o.animation_data.action: o.animation_data.action=None; o.rotation_quaternion=(1,0,0,0)
 for m in bpy.data.materials:
     if m.name.startswith(('BO_Emisja_Maszt','BO_Emisja_Wnetrze')): next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED').inputs['Emission Strength'].default_value=0
 def play(ad,clip_,frame):
@@ -27,7 +27,7 @@ def ground(p,v,e=.55):
     if p.z<R_ and v.z<0: p.z=R_; v.z=-v.z*e if abs(v.z)>.35 else 0; v.x*=.93; v.y*=.93
     elif p.z<=R_+1e-4 and abs(v.z)<.01: p.z=R_; v.x*=math.exp(-.9/2400*1); v.y*=math.exp(-.9/2400)
 # --- strzal w siatke bramki zachodniej
-DT=1/2400; f0,f1=SH['strzal']; net=bvh('Siatka_Bramka_Zachod'); trg=D['TRG_BOX_Gol_Zachod']; tb=[trg.matrix_world@Vector(c) for c in trg.bound_box]; lo=Vector([min(c[i] for c in tb) for i in range(3)]); hi=Vector([max(c[i] for c in tb) for i in range(3)])
+DT=1/2400; f0,f1=SH['strzal']; net=bvh('Siatka_Bramka_Zachod_LOD0'); trg=D['TRG_BOX_Gol_Zachod']; tb=[trg.matrix_world@Vector(c) for c in trg.bound_box]; lo=Vector([min(c[i] for c in tb) for i in range(3)]); hi=Vector([max(c[i] for c in tb) for i in range(3)])
 def sim(p,v,frames,start,netclip=None,posts=()):
     p=Vector(p);v=Vector(v);t=0;hold=10;out=[];ev={};cont=None
     for fr in range(frames):
@@ -50,7 +50,7 @@ def sim(p,v,frames,start,netclip=None,posts=()):
 def bake(pts,start,spin): 
     for i,p in enumerate(pts): key(B,start+i,p,(spin[0]*i,spin[1]*i,0))
 pts,ev=sim(U2B((-24,R_,5)),Vector(U2B((-20,4.73,0))),f1-f0+1,f0,True); LOG['strzal']=ev; bake(pts,f0,(0,.55))
-sk=D['Siatka_Bramka_Zachod'].data.shape_keys; st_=sk.animation_data.nla_tracks['Uderzenie_Bramka_Zachod'].strips[0]; ac_=st_.action; sl_=st_.action_slot
+sk=D['Siatka_Bramka_Zachod_LOD0'].data.shape_keys; st_=sk.animation_data.nla_tracks['Uderzenie_Bramka_Zachod'].strips[0]; ac_=st_.action; sl_=st_.action_slot
 for L_ in ac_.layers:                      # akcja z GLB przesunieta na chwile trafienia pilki
     for q_ in L_.strips:
         for cb_ in q_.channelbags:
@@ -90,7 +90,7 @@ clip(['Szafka_Gosp_14_Drzwi'],'Otworz_Szafka_Gosp_14',1); clip(['Drzwi_Szatnia_G
 TB=D['Tablica_Wynikow']; L0=TB.location.copy(); f0,f1=SH['tablica']
 for f,d in((1,(0,0,0)),(f0+8,(0,0,0)),(f0+18,(0,.12,.55)),(f0+38,(-1.5,-1.55,1.9))): key(TB,f,L0+Vector(U2B(d)))
 # --- pomiar na wczytanym modelu
-dg=bpy.context.evaluated_depsgraph_get(); base=np.array([v.co[:] for v in sk.key_blocks['Basis'].data]); net_o=D['Siatka_Bramka_Zachod']; mv=[]; w=np.array([0.]*len(net_o.data.vertices)); uvl=net_o.data.uv_layers[1].data
+dg=bpy.context.evaluated_depsgraph_get(); base=np.array([v.co[:] for v in sk.key_blocks['Basis'].data]); net_o=D['Siatka_Bramka_Zachod_LOD0']; mv=[]; w=np.array([0.]*len(net_o.data.vertices)); uvl=net_o.data.uv_layers[1].data
 for lp in net_o.data.loops: w[lp.vertex_index]=uvl[lp.index].uv[0]
 for f in range(SH['strzal'][0],SH['strzal'][1]+1):
     sc.frame_set(f); ev_=net_o.evaluated_get(bpy.context.evaluated_depsgraph_get()).data; co=np.array([v.co[:] for v in ev_.vertices]); dd=np.linalg.norm(co-base,axis=1); mv.append((f,dd.max(),dd[w<1e-6].max()))
@@ -108,15 +108,15 @@ ang={}
 for n_,f in(('Furtka_Ulica',47),('Brama_Serwisowa_L',95),('Brama_Serwisowa_P',95),('Drzwi_Szatnia_Gosp',t0+60),('Drzwi_Hol_L',t0+80),('Drzwi_Hol_P',t0+80),('Szafka_Gosp_14_Drzwi',60)): sc.frame_set(f); ang[n_]=round(-math.degrees(D[n_].matrix_basis.to_euler().z),1)
 LOG['katy_Unity_Y']=ang; json.dump(LOG,open('out/test_ruchu.json','w'),ensure_ascii=False,indent=1); print(json.dumps(LOG,ensure_ascii=False))
 # --- obraz
-context(); sky('DZIEN'); sun('DZIEN'); mannequin('REF_Osoba_180',(-12.4,0,40.0),-130,ORG); o=mannequin('REF_Osoba_180b',(35.2,0,38.4),-60,ORG); mannequin('REF_z1',(-5.2,0,6.2),80,RED,'run'); mannequin('REF_z2',(4.6,0,9.0),-100,WHT,'run'); mannequin('REF_z3',(3.5,0,3.0),-90,WHT); mannequin('REF_s',(-.5,0,-21.1),0,BLK,'sit')
-engine(960,540,int(__import__('os').environ.get('SPP','6')),-.1); sc.cycles.max_bounces=2; sc.cycles.diffuse_bounces=2; sc.cycles.transparent_max_bounces=10; sc.cycles.use_adaptive_sampling=False; sc.cycles.denoising_prefilter='FAST'; sc.cycles.denoising_quality='FAST'; sc.cycles.denoising_input_passes='RGB_ALBEDO'; sc.frame_start=1; sc.frame_end=448; sc.render.image_settings.quality=92
-for f in range(SH['trasa'][0],SH['trasa'][0]+1): pass
-e=sc.view_settings; [ (setattr(e,'exposure',v),e.keyframe_insert('exposure',frame=f)) for f,v in((1,.35),(SH['trasa'][0]-1,.35),(SH['trasa'][0],1.1),(SH['trasa'][0]+52,1.0),(SH['trasa'][0]+74,.35)) ]
+context(); sky('DZIEN'); sun('DZIEN'); mannequin('REF_Osoba_180',(-12.4,0,40.0),-130,GRY); mannequin('REF_Osoba_180b',(35.2,0,38.4),-60,GRY)
+engine(960,540,int(__import__('os').environ.get('SPP','4')),0); sc.cycles.max_bounces=2; sc.cycles.diffuse_bounces=2; sc.cycles.transparent_max_bounces=10; sc.cycles.use_adaptive_sampling=False; sc.cycles.denoising_prefilter='FAST'; sc.cycles.denoising_quality='FAST'; sc.frame_start=1; sc.frame_end=448; sc.render.image_settings.quality=92
+sc.render.use_simplify=True; sc.cycles.texture_limit_render='2048'
+e=sc.view_settings; [ (setattr(e,'exposure',v),e.keyframe_insert('exposure',frame=f)) for f,v in((1,.3),(SH['trasa'][0]-1,.3),(SH['trasa'][0],1.5),(SH['trasa'][0]+52,1.3),(SH['trasa'][0]+74,.3)) ]
 for n_ in('Lampa_Wnetrze_01_Swiatlo','Lampa_Wnetrze_03_Swiatlo'):
     for q in [D[n_]]+list(D[n_].children_recursive): q.hide_render=False
-net_m=D['Siatka_Bramka_Zachod'].data.materials[0].copy(); net_m.name='TEST_Siatka_kolor'; b_=next(x for x in net_m.node_tree.nodes if x.type=='BSDF_PRINCIPLED')   # kolor tylko do filmu
+net_m=D['Siatka_Bramka_Zachod_LOD0'].data.materials[0].copy(); net_m.name='TEST_Siatka_kolor'; b_=next(x for x in net_m.node_tree.nodes if x.type=='BSDF_PRINCIPLED')   # kolor tylko do filmu
 for l_ in list(b_.inputs['Base Color'].links): net_m.node_tree.links.remove(l_)
-b_.inputs['Base Color'].default_value=(1,.22,.01,1); D['Siatka_Bramka_Zachod'].data.materials[0]=net_m
+b_.inputs['Base Color'].default_value=(1,.22,.01,1); D['Siatka_Bramka_Zachod_LOD0'].data.materials[0]=net_m
 sel=[a for a in sys.argv[1:] if a.isdigit() and 'run' not in sys.argv]; sc.render.filepath='/tmp/fr/f_'; 
 if sel:
     for f in map(int,sel): sc.frame_set(f); sc.render.filepath=f'/tmp/t_{f:04d}.jpg'; bpy.ops.render.render(write_still=True)

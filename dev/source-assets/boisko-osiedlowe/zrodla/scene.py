@@ -20,22 +20,25 @@ def ref_collection():
 def add(c,n,mb,pivot=(0,0,0),yaw=0,loc=None):
     o=bpy.data.objects.new(n,mb.mesh(n,pivot)); o.location=U2B(loc if loc is not None else pivot); o.rotation_euler=(0,0,-math.radians(yaw)); c.objects.link(o); return o
 def context():
-    c=ref_collection()
-    rmat('REF_Trawa','5d7150',.95);rmat('REF_Chodnik','8f908d',.9);rmat('REF_Jezdnia','4a4c4e',.9);rmat('REF_Bryla','c9c7c1',.9);rmat('REF_Okno','56646d',.25);rmat('REF_OknoZyje','56646d',.25);rmat('REF_Drzewo','5f7a50',.95);rmat('REF_Pien','6a5947',.95)
-    mb=MB(); g=sbox(-170,-150,170,42).difference(S.CUT); mb.sheet(g,0,'REF_Trawa'); mb.sheet(sbox(-170,42,170,46),0,'REF_Chodnik'); mb.sheet(sbox(-170,46,170,56),-.12,'REF_Jezdnia'); mb.quad([(-170,0,46),(170,0,46),(170,-.12,46),(-170,-.12,46)],'REF_Chodnik',(0,0,1)); mb.sheet(sbox(-170,56,170,150),0,'REF_Chodnik')
+    """tylko do zdjec: trawnik miasta, ulica, drzewa parku. Bez atrap domow."""
+    c=ref_collection(); rmat('REF_Trawa','55683f',.95);rmat('REF_Chodnik','8d8c87',.9);rmat('REF_Jezdnia','3f4143',.9);rmat('REF_Lisc','4f6b35',.8);rmat('REF_Lisc2','62793d',.8);rmat('REF_Pien','5b4b3c',.95)
+    nt=bpy.data.materials['REF_Trawa'].node_tree; b=next(x for x in nt.nodes if x.type=='BSDF_PRINCIPLED'); g=nt.nodes.new('ShaderNodeNewGeometry'); r=nt.nodes.new('ShaderNodeValToRGB'); ns=nt.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=.35; ns.inputs['Detail'].default_value=12; nt.links.new(g.outputs['Position'],ns.inputs['Vector']); nt.links.new(ns.outputs[0],r.inputs[0]); r.color_ramp.elements[0].position=.3; r.color_ramp.elements[0].color=(*lin('4a5c36'),1); r.color_ramp.elements[1].position=.72; r.color_ramp.elements[1].color=(*lin('6d7c4b'),1); nt.links.new(r.outputs[0],b.inputs['Base Color'])
+    for n,s_ in(('REF_Jezdnia',60),('REF_Chodnik',9)):
+        nt=bpy.data.materials[n].node_tree; b=next(x for x in nt.nodes if x.type=='BSDF_PRINCIPLED'); g=nt.nodes.new('ShaderNodeNewGeometry'); ns=nt.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=s_; ns.inputs['Detail'].default_value=8; nt.links.new(g.outputs['Position'],ns.inputs['Vector']); bm_=nt.nodes.new('ShaderNodeBump'); bm_.inputs['Strength'].default_value=.25; bm_.inputs['Distance'].default_value=.01; nt.links.new(ns.outputs[0],bm_.inputs['Height']); nt.links.new(bm_.outputs[0],b.inputs['Normal'])
+    mb=MB(); g=sbox(-260,-260,260,42).difference(S.CUT); mb.sheet(g,0,'REF_Trawa'); mb.sheet(sbox(-260,42,260,46),0,'REF_Chodnik'); mb.sheet(sbox(-260,46,260,55),-.12,'REF_Jezdnia'); mb.quad([(-260,0,46),(260,0,46),(260,-.12,46),(-260,-.12,46)],'REF_Chodnik',(0,0,1)); mb.sheet(sbox(-260,55,260,59),0,'REF_Chodnik'); mb.sheet(sbox(-260,59,260,260),0,'REF_Trawa'); mb.quad([(-260,0,55),(260,0,55),(260,-.12,55),(-260,-.12,55)],'REF_Chodnik',(0,0,-1))
     add(c,'REF_Grunt_Ulica',mb)
-    mb=MB()
-    for s,nm in((-1,'T04'),(1,'T05')):
-        a,b=sorted((s*50,s*66)); mb.box(a,b,0,19.5,-28,36,'REF_Bryla'); xf=s*50
-        for fl in range(6):
-            for k in range(14): z=-25+4.4*k; mb.box(*sorted((xf-s*.03,xf+s*.05)),1.1+3.1*fl,2.9+3.1*fl,z,z+2.0,'REF_OknoZyje' if (k*7+fl*5+(s>0)*3)%11<3 else 'REF_Okno')
-            for k in range(3): x=a+1.8+4.9*k; mb.box(x,x+2.4,1.1+3.1*fl,2.9+3.1*fl,35.95,36.03,'REF_Okno')
-    add(c,'REF_Bryly_T04_T05',mb)
-    rng=np.random.default_rng(4); mb=MB()
-    for i in range(46):
-        x=rng.uniform(-95,95); z=rng.uniform(-95,-50); h=rng.uniform(6,11); mb.tube([(x,0,z),(x,h*.5,z)],.16,'REF_Pien',6)
-        for k in range(4): mb.sphere((x+rng.uniform(-1,1)*h*.12,h*(.5+.13*k),z+rng.uniform(-1,1)*h*.12),h*(.26-.045*k),'REF_Drzewo',9,6)
-    add(c,'REF_Drzewa_Park',mb)
+    rng=np.random.default_rng(4); var=[]
+    for v in range(4):
+        mb=MB(); h=9+v*1.3; mb.tube([(0,0,0),(.1,h*.3,.05),(0,h*.62,0)],[.20,.15,.07],'REF_Pien',8)
+        for k in range(7): a=rng.uniform(0,6.28); mb.tube([(0,h*(.28+.05*k),0),(math.cos(a)*h*.2,h*(.44+.055*k),math.sin(a)*h*.2)],[.07,.02],'REF_Pien',5)
+        vs=[];fs=[]; bl=[(rng.normal(0,h*.13),h*rng.uniform(.42,.93),rng.normal(0,h*.13),h*rng.uniform(.10,.19)) for _ in range(13)]
+        for q in range(9000):
+            x,y,z,r=bl[q%13]; d=rng.normal(0,1,3); d/=np.linalg.norm(d); p=np.array((x,y,z))+d*r*rng.uniform(.72,1.04); u=rng.normal(0,1,3); u-=u@d*d*.5; u/=np.linalg.norm(u); w=np.cross(d,u); w/=np.linalg.norm(w)+1e-9; s_=rng.uniform(.07,.13); o=len(vs); vs+=[p-u*s_,p+w*s_*.6,p+u*s_,p-w*s_*.6]; fs.append((o,o+1,o+2,o+3))
+        mb.add(vs,fs,['REF_Lisc' if q%3 else 'REF_Lisc2' for q in range(9000)],(0,1,0)); var.append(mb.mesh(f'REF_Drzewo_{v}'))
+    def put(x,z,s_,k): o=bpy.data.objects.new('REF_Drzewo',var[k%4]); c.objects.link(o); o.location=U2B((x,0,z)); o.scale=(s_,)*3; o.rotation_euler=(0,0,rng.uniform(0,6.28))
+    for i in range(150): x=rng.uniform(-150,150); z=-50-abs(rng.normal(0,34)); put(x,z,rng.uniform(.75,1.35),i)
+    for i in range(26): s_=(-1)**i; put(s_*rng.uniform(56,110),rng.uniform(-40,38),rng.uniform(.7,1.1),i)
+    for i in range(16): put(-120+16*i+rng.uniform(-2,2),62.5,rng.uniform(.7,.95),i)
 def mannequin(name,loc,yaw,color,pose='stand',H=1.80):
     """Manekin 1,80 m od podeszwy do czubka glowy."""
     c=ref_collection(); rmat('REF_'+color[0],color[1],.6)
@@ -79,14 +82,17 @@ def sky(mode):
 def sun(mode):
     l=bpy.data.lights.new('REF_Slonce','SUN'); l.energy={'DZIEN':4.2,'NOC':.05,'DESZCZ':.35}[mode]; l.angle=math.radians({'DZIEN':.6,'NOC':1,'DESZCZ':25}[mode]); l.color=(1,.95,.87) if mode=='DZIEN' else (.75,.84,1)
     o=bpy.data.objects.new('REF_Slonce',l); ref_collection().objects.link(o); d=Vector(U2B((.62,-.78,-.62))); o.rotation_euler=d.to_track_quat('-Z','Y').to_euler(); return o
+def emis(n,v):
+    m=bpy.data.materials.get(n)
+    if m: next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED').inputs['Emission Strength'].default_value=v
 def lamps(on):
     for o in bpy.data.objects:
         if o.type=='LIGHT' and not o.name.startswith('REF'): o.hide_render=not on
-    for n,v in(('BO_Emisja_Maszt',14),('BO_Emisja_Wnetrze',6),('BO_Emisja_Tablica',3.2)):
-        for m in bpy.data.materials:
-            if m.name.startswith(n): next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED').inputs['Emission Strength'].default_value=v if on else (0.9 if 'Tablica' in n else 0)
+    emis('BO_Emisja_Maszt',14 if on else 0); emis('BO_Emisja_Wnetrze',6 if on else 0); emis('BO_Emisja_Tablica',3.2 if on else 1.1)
+def rain(on):
+    for o in bpy.data.objects:
+        if o.name.startswith('Mokra_Kostka'): o.hide_render=not on
 def night_context():
-    m=bpy.data.materials['REF_OknoZyje']; b=next(x for x in m.node_tree.nodes if x.type=='BSDF_PRINCIPLED'); b.inputs['Emission Color'].default_value=(1,.62,.3,1); b.inputs['Emission Strength'].default_value=.16
     for x in (-60,-25,10,45,80):
         l=bpy.data.lights.new('REF_Latarnia','POINT'); l.energy=420; l.color=(1,.8,.58); l.shadow_soft_size=.2; o=bpy.data.objects.new('REF_Latarnia',l); ref_collection().objects.link(o); o.location=U2B((x,7,44.5))
 def people(sit=True):
@@ -101,15 +107,16 @@ def people(sit=True):
     put('PUNKT_Sedzia','stand',BLK); put('PUNKT_Trener_Gosp','stand',BLK,yaw=10); put('PUNKT_Trener_Gosc','stand',GRY,yaw=-15); put('PUNKT_Sedzia_Stolik','sit',BLK,-.46); put('PUNKT_Sedzia_Techniczny','sit',BLK,-.46)
     for i in(3,4,7,11,12,16,18,22,23,27,31,35,36,40,45,46,50,53,57): put(f'PUNKT_Widz_{i:02d}','sit',GRY,-.44)
 def wet():
-    """Tylko podglad po deszczu: ciemniejsza, gladsza nawierzchnia i kaluze z szumu w skali swiata."""
-    for n,r,dark,pud in(('BO_Kostka',.38,.62,.56),('REF_Chodnik',.4,.62,.57),('REF_Jezdnia',.3,.6,.55),('BO_Kraweznik',.35,.65,.6),('BO_StrefaGosp',.35,.7,.6),('BO_StrefaGosc',.35,.7,.6),('BO_TrawaA',.55,.8,.9),('BO_TrawaB',.55,.8,.9),('BO_Linia',.45,.85,.9),('BO_Dach',.3,.7,.6)):
+    """Po deszczu: modul 10 na kostce, a dla murawy, dachu i ulicy gladsze i ciemniejsze powierzchnie (w Unity ten sam zabieg robi skrypt)."""
+    rain(True)
+    for n in('BO_TrawaA','BO_TrawaB','BO_Linia','BO_Dach','BO_StrefaGosp','BO_StrefaGosc','BO_Kraweznik'):
         m=bpy.data.materials.get(n)
         if not m: continue
-        nt=m.node_tree; b=next(x for x in nt.nodes if x.type=='BSDF_PRINCIPLED'); c0=b.inputs['Base Color'].default_value[:3]
-        g=nt.nodes.new('ShaderNodeNewGeometry'); ns=nt.nodes.new('ShaderNodeTexNoise'); ns.inputs['Scale'].default_value=.55; ns.inputs['Detail'].default_value=3; nt.links.new(g.outputs['Position'],ns.inputs['Vector'])
-        rr=nt.nodes.new('ShaderNodeMapRange'); rr.inputs['From Min'].default_value=pud-.03; rr.inputs['From Max'].default_value=pud+.03; rr.inputs['To Min'].default_value=r; rr.inputs['To Max'].default_value=.03; nt.links.new(ns.outputs[0],rr.inputs['Value']); nt.links.new(rr.outputs[0],b.inputs['Roughness'])
-        cr=nt.nodes.new('ShaderNodeMapRange'); cr.data_type='FLOAT_VECTOR'; 
-        mx=nt.nodes.new('ShaderNodeMix'); mx.data_type='RGBA'; A=[s for s in mx.inputs if s.type=='RGBA']; A[0].default_value=(*[x*dark for x in c0],1); A[1].default_value=(*[x*dark*.72 for x in c0],1); f2=nt.nodes.new('ShaderNodeMapRange'); f2.inputs['From Min'].default_value=pud-.06; f2.inputs['From Max'].default_value=pud+.02; nt.links.new(ns.outputs[0],f2.inputs['Value']); nt.links.new(f2.outputs[0],mx.inputs[0]); nt.links.new([s for s in mx.outputs if s.type=='RGBA'][0],b.inputs['Base Color']); nt.nodes.remove(cr)
+        q=m.node_tree.nodes.get('CHROPOWATOSC'); k=.62 if 'Traw' in n or 'Linia' in n else .5
+        if q: q.inputs[1].default_value*=k
+        for x in m.node_tree.nodes:
+            if x.type=='MIX': s=[i for i in x.inputs if i.type=='RGBA'][1]; s.default_value=(*[v*.74 for v in s.default_value[:3]],1)
+    for n,r,d in(('REF_Chodnik',.28,.55),('REF_Jezdnia',.16,.55)): b=next(x for x in bpy.data.materials[n].node_tree.nodes if x.type=='BSDF_PRINCIPLED'); b.inputs['Roughness'].default_value=r; b.inputs['Base Color'].default_value=(*[v*d for v in b.inputs['Base Color'].default_value[:3]],1)
 def cam(pos,tgt,lens=28,name='KAM'):
     c=bpy.data.cameras.new(name); c.lens=lens; c.clip_end=600; c.clip_start=.05; o=bpy.data.objects.new(name,c); ref_collection().objects.link(o); o.location=U2B(pos); o.rotation_euler=(Vector(U2B(tgt))-Vector(U2B(pos))).to_track_quat('-Z','Y').to_euler(); return o
 def engine(w,h,spp,exposure=0):

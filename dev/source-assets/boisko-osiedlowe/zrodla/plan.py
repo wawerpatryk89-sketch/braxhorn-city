@@ -9,7 +9,7 @@ import shapely, spec as S
 from glbread import load_all
 for w in('Regular','Bold','Medium','SemiBold'): fm.fontManager.addfont(f'/usr/share/fonts/opentype/inter/Inter-{w}.otf')
 plt.rcParams.update({'font.family':'Inter','pdf.fonttype':42})
-INK='#1b2326';DIM='#8a2b1d';CUTC='#c2187a';N_,G=load_all(); by={n['name']:n for n in N_}; VR=json.load(open('out/verify.json'))
+INK='#1b2326';DIM='#8a2b1d';CUTC='#c2187a';N_,G=load_all('/home/claude/boisko2/out/glb'); by={n['name']:n for n in N_}; VR=json.load(open('out/verify.json'))
 def gp(ax,g,fc,ec='none',lw=.5,z=1,al=1,hatch=None):
     for p in getattr(g,'geoms',[g]):
         if p.geom_type!='Polygon' or p.area<1e-6: continue
@@ -30,7 +30,7 @@ def dim(ax,a,b,off,txt,fs=7.5,side=1,c=DIM,ext=True,tb=1):
 def lab(ax,x,y,t,fs=7,c=INK,w='medium',ha='center',va='center',bg=None,z=11,rot=0): ax.text(x,y,t,fontsize=fs,color=c,ha=ha,va=va,fontweight=w,zorder=z,rotation=rot,linespacing=1.3,bbox=dict(fc=bg,ec='none',pad=1.2) if bg else None)
 def arrow(ax,a,b,c,lw=1.6): ax.annotate('',xy=b,xytext=a,arrowprops=dict(arrowstyle='-|>',color=c,lw=lw,mutation_scale=11),zorder=12)
 def leaf(ax,nm,z=8,c=INK,lw=1.3):
-    o=next(o for o in VR['osie'] if o['wezel']==nm); p=np.array([o['os'][0],o['os'][2]]); v=by[nm]['prims'][0]['v']; v=np.vstack([q['v'] for q in by[nm]['prims']])[:,[0,2]]; e=v[np.argmax(np.linalg.norm(v-p,axis=1))]; r=np.linalg.norm(e-p); t=math.radians(o['yaw']); R=lambda u,a:np.array([u[0]*math.cos(a)+u[1]*math.sin(a),-u[0]*math.sin(a)+u[1]*math.cos(a)])
+    o=next(o for o in VR['osie'] if o['wezel']==nm); p=np.array([o['os'][0],o['os'][2]]); v=np.vstack([q['v'] for q in by[nm+'_LOD0']['prims']])[:,[0,2]]; e=v[np.argmax(np.linalg.norm(v-p,axis=1))]; r=np.linalg.norm(e-p); t=math.radians(o['yaw']); R=lambda u,a:np.array([u[0]*math.cos(a)+u[1]*math.sin(a),-u[0]*math.sin(a)+u[1]*math.cos(a)])
     d=e-p; ax.plot(*zip(p,p+R(d,t)),c=c,lw=lw,zorder=z); arc=np.array([p+R(d,a) for a in np.linspace(0,t,24)]); ax.plot(arc[:,0],arc[:,1],c=c,lw=.5,ls=(0,(3,2)),zorder=z); ax.plot(*p,'o',c=c,ms=2.2,zorder=z)
 def base(ax):
     gp(ax,S.R((-44,-42,44,42)),'#eef0e8',z=0); gp(ax,S.paving,'#dcdcd6',z=1); gp(ax,S.zoneH,'#a9c795',z=1.2); gp(ax,S.zoneA,'#f4f4f0','#b9b9b2',.4,1.2)
@@ -70,9 +70,9 @@ for x,z,t,f in((0,37.9,'',0),(16.3,34.9,'TRYBUNA  60 miejsc\n2 miejsca dla wózk
 lab(ax,8,45.6,'+Z   ULICA',10,w='bold'); lab(ax,24,-45.6,'−Z   PARK',10,w='bold'); lab(ax,-47.4,20,'apartamenty (T04 / T05)',8,rot=90,w='semibold'); lab(ax,45.9,20,'apartamenty (T04 / T05)',8,rot=90,w='semibold')
 ax=fig1.add_axes([.725,.02,.265,.96]); ax.axis('off'); ax.set_xlim(0,1); ax.set_ylim(0,1)
 def t(y,s,fs=9,w='regular',c=INK,x=0): ax.text(x,y,s,fontsize=fs,fontweight=w,color=c,va='top',linespacing=1.5)
-t(.985,'BRAXHORN CITY',8.5,'bold','#527f3a'); t(.964,'Osiedlowe boisko z szatniami',15,'bold'); t(.928,'Rysunek 1. Zagospodarowanie, format A3, bez skali.\nEtap 1: bryła i rozkład. Wymiary w metrach, zmierzone\nw GLB po ponownym imporcie.',8)
+t(.985,'BRAXHORN CITY',8.5,'bold','#527f3a'); t(.964,'Osiedlowe boisko z szatniami',15,'bold'); t(.928,'Rysunek 1. Zagospodarowanie, format A3, bez skali.\nModel kompletny, etap 2. Wymiary w metrach, zmierzone\nw GLB po ponownym imporcie.',8)
 t(.855,'Początek układu',10,'bold'); t(.833,'lokalnie (0; 0; 0) = środek działki, poziom terenu\nw świecie (1234; 0,2071; 746)\n1 jednostka = 1 m, +Y w górę, skala węzłów 1',8)
-t(.765,'Wysokości',10,'bold'); rows=[('Furtki i brama','±0,000','0,2071'),('Nawierzchnia, murawa, place','±0,000','0,2071'),('Posadzka pawilonu, progi','+0,015','0,2221'),('Rzędy trybuny','+0,45 / +0,85 / +1,25',''),('Strop w pomieszczeniach','+2,944',''),('Wierzch dachu','+3,41',''),('Wierzch tablicy wyników','+5,15',''),('Piłkochwyty','+6,00',''),('Maszty','+12,00','')]
+t(.765,'Wysokości',10,'bold'); rows=[('Furtki i brama','±0,000','0,2071'),('Nawierzchnia, murawa, place','±0,000','0,2071'),('Posadzka pawilonu, progi','+0,015','0,2221'),('Rzędy trybuny','+0,45 / +0,85 / +1,25',''),('Strop w pomieszczeniach','+2,944',''),('Dach / kominki wentylacyjne','+3,44 / +3,83',''),('Wierzch tablicy wyników','+5,15',''),('Piłkochwyty','+6,00',''),('Maszty','+12,00','')]
 t(.744,'lokalnie',7,c='#5c686b',x=.58); t(.744,'świat Y',7,c='#5c686b',x=.88)
 for i,(p_,q,w_) in enumerate(rows): y=.729-.0195*i; t(y,p_,8); t(y,q,8,'semibold',x=.58); t(y,w_,8,'semibold',x=.88)
 t(.535,'Obrys wycięcia gruntu',10,'bold',CUTC); t(.513,f'{S.CUT.area:.1f} m² z 7392 m², 24 punkty (X; Z) lokalnie, kolejno:'.replace('.',','),8)
@@ -105,7 +105,7 @@ gp(ax,sbox(-10.88,-36,-10.76,-32.2),'#9cc7cd',z=6); gp(ax,sbox(10.76,-34.9,10.88
 for o in VR['osie']:
     if o['wezel'].startswith('Drzwi_'): leaf(ax,o['wezel'],7,'#2c6e2f',1.8)
 ax.plot([-11.3,11.3],[-29.4,-29.4],c=INK,lw=.9,ls=(0,(6,3)),zorder=4); lab(ax,0.6,-29.62,'krawędź okapu, spód +2,95',7.5,va='top')
-fig2.text(.03,.075,'Wysokości: posadzka +0,015, strop +2,944, wierzch dachu +3,41. Otwory drzwiowe 2,12 (hol 2,25, magazynek 2,35). Okna szatni od +1,95, natrysków i magazynku od +2,15, apteczki od +1,20.\nZielone skrzydła pokazane po otwarciu. Niebieska linia: trasa z szatni do środka pola, sprawdzona kapsułą Ø 0,70 × 1,80 m.',fontsize=9,va='top',linespacing=1.6); RO=VR['pokoje']; f=lambda x,d=2:f'{x:.{d}f}'.replace('.',',')
+fig2.text(.03,.075,'Wysokości: posadzka +0,015, strop +2,944, krawędź dachu +3,44. Otwory drzwiowe 2,12 (hol 2,25, magazynek 2,35). Okna szatni od +1,95, natrysków i magazynku od +2,15, apteczki od +1,20.\nZielone skrzydła pokazane po otwarciu. Niebieska linia: trasa z szatni do środka pola, sprawdzona kapsułą Ø 0,70 × 1,80 m.',fontsize=9,va='top',linespacing=1.6); RO=VR['pokoje']; f=lambda x,d=2:f'{x:.{d}f}'.replace('.',',')
 P={'Szatnia gospodarzy':(-7.9,-35.95),'Szatnia gości':(.2,-33.0),'Natryski gospodarzy':(-7.9,-38.3),'Natryski gości':(.2,-38.3),'Hol':(-3.8,-37.2),'Apteczka':(5.45,-34.25),'WC':(7.95,-33.85),'Magazynek':(8.9,-37.3)}
 for k,(x,z) in P.items(): w_,d_,a_=RO[k]; lab(ax,x,z,f'{k}\n{f(a_,1)} m²   {f(w_)} × {f(d_)}' if k not in('Hol','Apteczka','WC') else f'{k}\n{f(a_,1)} m²\n{f(w_)} × {f(d_)}',9 if k not in('Apteczka','WC','Hol') else 8,w='semibold',z=12)
 L_=VR['swiatlo']

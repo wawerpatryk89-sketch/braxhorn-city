@@ -764,7 +764,7 @@
    "klip": "Szafka_Gosp_01",
    "yaw": -105,
    "os": [
-    -10.17,
+    -10.168,
     0.095,
     -35.904
    ]
@@ -776,127 +776,7 @@
    "os": [
     -9.504,
     0.095,
-    -31.83
-   ]
-  },
-  {
-   "wezel": "Szafka_Gosp_02_Drzwi",
-   "klip": "Szafka_Gosp_02",
-   "yaw": -105,
-   "os": [
-    -10.17,
-    0.095,
-    -35.404
-   ]
-  },
-  {
-   "wezel": "Szafka_Gosp_09_Drzwi",
-   "klip": "Szafka_Gosp_09",
-   "yaw": -105,
-   "os": [
-    -9.004,
-    0.095,
-    -31.83
-   ]
-  },
-  {
-   "wezel": "Szafka_Gosp_03_Drzwi",
-   "klip": "Szafka_Gosp_03",
-   "yaw": -105,
-   "os": [
-    -10.17,
-    0.095,
-    -34.904
-   ]
-  },
-  {
-   "wezel": "Szafka_Gosp_10_Drzwi",
-   "klip": "Szafka_Gosp_10",
-   "yaw": -105,
-   "os": [
-    -8.504,
-    0.095,
-    -31.83
-   ]
-  },
-  {
-   "wezel": "Szafka_Gosp_04_Drzwi",
-   "klip": "Szafka_Gosp_04",
-   "yaw": -105,
-   "os": [
-    -10.17,
-    0.095,
-    -34.404
-   ]
-  },
-  {
-   "wezel": "Szafka_Gosp_11_Drzwi",
-   "klip": "Szafka_Gosp_11",
-   "yaw": -105,
-   "os": [
-    -8.004,
-    0.095,
-    -31.83
-   ]
-  },
-  {
-   "wezel": "Szafka_Gosp_05_Drzwi",
-   "klip": "Szafka_Gosp_05",
-   "yaw": -105,
-   "os": [
-    -10.17,
-    0.095,
-    -33.904
-   ]
-  },
-  {
-   "wezel": "Szafka_Gosp_12_Drzwi",
-   "klip": "Szafka_Gosp_12",
-   "yaw": -105,
-   "os": [
-    -7.504,
-    0.095,
-    -31.83
-   ]
-  },
-  {
-   "wezel": "Szafka_Gosp_06_Drzwi",
-   "klip": "Szafka_Gosp_06",
-   "yaw": -105,
-   "os": [
-    -10.17,
-    0.095,
-    -33.404
-   ]
-  },
-  {
-   "wezel": "Szafka_Gosp_13_Drzwi",
-   "klip": "Szafka_Gosp_13",
-   "yaw": -105,
-   "os": [
-    -7.004,
-    0.095,
-    -31.83
-   ]
-  },
-  {
-   "wezel": "Szafka_Gosp_07_Drzwi",
-   "klip": "Szafka_Gosp_07",
-   "yaw": -105,
-   "os": [
-    -10.17,
-    0.095,
-    -32.904
-   ]
-  },
-  {
-   "wezel": "Szafka_Gosp_14_Drzwi",
-   "klip": "Szafka_Gosp_14",
-   "yaw": -105,
-   "os": [
-    -6.504,
-    0.095,
-    -31.83
+    -31.832
    ]
   },
   {
@@ -904,7 +784,7 @@
    "klip": "Szafka_Gosc_01",
    "yaw": -105,
    "os": [
-    2.57,
+    2.568,
     0.095,
     -36.396
    ]
@@ -916,7 +796,27 @@
    "os": [
     -1.104,
     0.095,
-    -31.83
+    -31.832
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_02_Drzwi",
+   "klip": "Szafka_Gosp_02",
+   "yaw": -105,
+   "os": [
+    -10.168,
+    0.095,
+    -35.404
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_09_Drzwi",
+   "klip": "Szafka_Gosp_09",
+   "yaw": -105,
+   "os": [
+    -9.004,
+    0.095,
+    -31.832
    ]
   },
   {
@@ -924,7 +824,7 @@
    "klip": "Szafka_Gosc_02",
    "yaw": -105,
    "os": [
-    2.57,
+    2.568,
     0.095,
     -35.896
    ]
@@ -936,7 +836,27 @@
    "os": [
     -0.604,
     0.095,
-    -31.83
+    -31.832
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_03_Drzwi",
+   "klip": "Szafka_Gosp_03",
+   "yaw": -105,
+   "os": [
+    -10.168,
+    0.095,
+    -34.904
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_10_Drzwi",
+   "klip": "Szafka_Gosp_10",
+   "yaw": -105,
+   "os": [
+    -8.504,
+    0.095,
+    -31.832
    ]
   },
   {
@@ -944,7 +864,7 @@
    "klip": "Szafka_Gosc_03",
    "yaw": -105,
    "os": [
-    2.57,
+    2.568,
     0.095,
     -35.396
    ]
@@ -956,7 +876,27 @@
    "os": [
     -0.104,
     0.095,
-    -31.83
+    -31.832
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_04_Drzwi",
+   "klip": "Szafka_Gosp_04",
+   "yaw": -105,
+   "os": [
+    -10.168,
+    0.095,
+    -34.404
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_11_Drzwi",
+   "klip": "Szafka_Gosp_11",
+   "yaw": -105,
+   "os": [
+    -8.004,
+    0.095,
+    -31.832
    ]
   },
   {
@@ -964,7 +904,7 @@
    "klip": "Szafka_Gosc_04",
    "yaw": -105,
    "os": [
-    2.57,
+    2.568,
     0.095,
     -34.896
    ]
@@ -976,7 +916,27 @@
    "os": [
     0.396,
     0.095,
-    -31.83
+    -31.832
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_05_Drzwi",
+   "klip": "Szafka_Gosp_05",
+   "yaw": -105,
+   "os": [
+    -10.168,
+    0.095,
+    -33.904
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_12_Drzwi",
+   "klip": "Szafka_Gosp_12",
+   "yaw": -105,
+   "os": [
+    -7.504,
+    0.095,
+    -31.832
    ]
   },
   {
@@ -984,7 +944,7 @@
    "klip": "Szafka_Gosc_05",
    "yaw": -105,
    "os": [
-    2.57,
+    2.568,
     0.095,
     -34.396
    ]
@@ -996,7 +956,27 @@
    "os": [
     0.896,
     0.095,
-    -31.83
+    -31.832
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_06_Drzwi",
+   "klip": "Szafka_Gosp_06",
+   "yaw": -105,
+   "os": [
+    -10.168,
+    0.095,
+    -33.404
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_13_Drzwi",
+   "klip": "Szafka_Gosp_13",
+   "yaw": -105,
+   "os": [
+    -7.004,
+    0.095,
+    -31.832
    ]
   },
   {
@@ -1004,7 +984,7 @@
    "klip": "Szafka_Gosc_06",
    "yaw": -105,
    "os": [
-    2.57,
+    2.568,
     0.095,
     -33.896
    ]
@@ -1016,7 +996,27 @@
    "os": [
     1.396,
     0.095,
-    -31.83
+    -31.832
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_07_Drzwi",
+   "klip": "Szafka_Gosp_07",
+   "yaw": -105,
+   "os": [
+    -10.168,
+    0.095,
+    -32.904
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_14_Drzwi",
+   "klip": "Szafka_Gosp_14",
+   "yaw": -105,
+   "os": [
+    -6.504,
+    0.095,
+    -31.832
    ]
   },
   {
@@ -1024,7 +1024,7 @@
    "klip": "Szafka_Gosc_07",
    "yaw": -105,
    "os": [
-    2.57,
+    2.568,
     0.095,
     -33.396
    ]
@@ -1036,7 +1036,7 @@
    "os": [
     1.896,
     0.095,
-    -31.83
+    -31.832
    ]
   },
   {
@@ -1044,7 +1044,7 @@
    "klip": "Drzwi_Szatnia_Gosp",
    "yaw": 95,
    "os": [
-    -5.055,
+    -5.068,
     0.025,
     -32.606
    ]
@@ -1054,7 +1054,7 @@
    "klip": "Drzwi_Szatnia_Gosc",
    "yaw": 95,
    "os": [
-    -2.545,
+    -2.532,
     0.025,
     -35.594
    ]

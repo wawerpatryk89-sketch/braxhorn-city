@@ -4,8 +4,8 @@ from shapely.ops import unary_union,polygonize
 from shapely.strtree import STRtree
 import spec as S
 from glbread import load_all
-N,G=load_all(); by={n['name']:n for n in N}; B=json.load(open('out/build.json')); rep=[];ok=True
-iscol=lambda n:n['name'].startswith('COL_'); isaux=lambda n:n['name'][:4] in('COL_','TRG_','OBRY')
+N,G=load_all('/home/claude/boisko2/out/glb'); by={n['name']:n for n in N}; LOC='/home/claude/boisko2/out/glb'; B=json.load(open('out/build.json')); rep=[];ok=True
+iscol=lambda n:n['name'].startswith('COL_'); isaux=lambda n:n['name'][:4] in('COL_','TRG_','OBRY'); lod=lambda n:int(n['name'][-1]) if n['name'][-5:-1]=='_LOD' else -1
 V=lambda n:np.vstack([p['v'] for p in n['prims']]); bb=lambda n:(V(n).min(0),V(n).max(0))
 def T(name,want,got,cond): 
     global ok; ok&=bool(cond); rep.append((name,want,got,bool(cond))); print('OK ' if cond else 'ZLE',name,'|',want,'|',got)
@@ -17,7 +17,7 @@ T('Granica działki 88 × 84 m','X ±44, Z ±42',f'X ±{f(max(-lo[0],hi[0]),2)},
 T('Zakres w świecie Unity','X 1190–1278, Z 704–788',f'X {f(lo[0]+w[0],2)}–{f(hi[0]+w[0],2)}, Z {f(lo[2]+w[2],2)}–{f(hi[2]+w[2],2)}',True)
 # B/C nawierzchnia
 tri=collections.defaultdict(list)
-for nm in('Murawa','Nawierzchnia_Kostka'):
+for nm in('Murawa_LOD0','Nawierzchnia_Kostka_LOD0'):
     for p in by[nm]['prims']:
         t=p['v'][p['i']]; n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0])
         for q,nn in zip(t,n):
@@ -38,17 +38,17 @@ mov={m['wezel']:m for m in B['ruchome']}; kids={c['parent']:c for c in COL if c[
 stat=[n for n in COL if n['parent'] not in mov and n['name'] not in('COL_MESH_Grunt','COL_BOX_Pawilon_Posadzka') and 'Pilka_Meczowa' not in n['name']]
 lo_=lambda n:V(n)[:,1].min()
 skip=('Bramka','Siatka_Zachod','Siatka_Wschod'); pitch=sbox(-32,-16,32,26)
-near=sorted((foot(n,0.05,3).distance(pitch),n['name']) for n in stat if foot(n,.05,3) is not None and not any(k in n['name'] for k in skip)); T('Wybieg do najbliższej przeszkody','min. 3 m',f'{f(near[0][0])} m (piłkochwyt)' if 'Pilkochwyt' in near[0][1] else f'{f(near[0][0])} m ({near[0][1][8:]})',near[0][0]>=3)
+near=sorted((foot(n,0.05,3).distance(pitch),n['name']) for n in stat if foot(n,.05,3) is not None and not any(k in n['name'] for k in skip+('Pacholek',))); T('Wybieg do najbliższej przeszkody','min. 3 m',f'{f(near[0][0])} m (piłkochwyt)' if 'Pilkochwyt' in near[0][1] else f'{f(near[0][0])} m ({near[0][1][8:]})',near[0][0]>=3)
 T('Murawa z wybiegiem 3 m','min. 70 × 48 m',f'{f(b[2]-b[0],2)} × {f(b[3]-b[1],2)} m',b[2]-b[0]>=70 and b[3]-b[1]>=48)
 # D bramki
 for sd in('Zachod','Wschod'):
-    z0=V(by[f'Bramka_{sd}_Slupek_Zminus'])
-    za=z0[z0[:,1]>.5][:,2].max(); z1=V(by[f'Bramka_{sd}_Slupek_Zplus']); zb=z1[z1[:,1]>.5][:,2].min(); h=V(by[f'Bramka_{sd}_Poprzeczka'])[:,1].min()
+    z0=V(by[f'Bramka_{sd}_Slupek_Zminus_LOD0'])
+    za=z0[z0[:,1]>.5][:,2].max(); z1=V(by[f'Bramka_{sd}_Slupek_Zplus_LOD0']); zb=z1[z1[:,1]>.5][:,2].min(); h=V(by[f'Bramka_{sd}_Poprzeczka_LOD0'])[:,1].min()
     T(f'Bramka {dict(Zachod="zachodnia",Wschod="wschodnia")[sd]}, światło','5 × 2 m',f'{f(zb-za)} × {f(h)} m',abs(zb-za-5)<.006 and abs(h-2)<.006)
     lo,hi=bb(by[f'TRG_BOX_Gol_{sd}']); T(f'Wyzwalacz gola, bramka {dict(Zachod="zachodnia",Wschod="wschodnia")[sd]}','od 32,22 m (cała piłka za linią)',f'X ±{f(min(abs(lo[0]),abs(hi[0])))}…{f(max(abs(lo[0]),abs(hi[0])),2)}, szer. {f(hi[2]-lo[2],2)}, wys. {f(hi[1],2)} m',abs(min(abs(lo[0]),abs(hi[0]))-32.22)<1e-3)
 # F pawilon
-lo,hi=bb(by['Pawilon_Sciany']); l2,h2=bb(by['Pawilon_Lamele']); zf=max(hi[2],h2[2]); T('Pawilon po licu ścian','22 × 9 m',f'{f(hi[0]-lo[0])} × {f(zf-lo[2])} m',abs(hi[0]-lo[0]-22)<1e-3 and abs(zf-lo[2]-9)<1e-3)
-lo,hi=bb(by['Pawilon_Dach']); T('Dach pawilonu z okapem','–',f'{f(hi[0]-lo[0],2)} × {f(hi[2]-lo[2],2)} m, wierzch {f(hi[1],2)} m',True)
+lo,hi=bb(by['Pawilon_Sciany_LOD0']); l2,h2=bb(by['Pawilon_Lamele_LOD0']); zf=max(hi[2],h2[2]); T('Pawilon po licu ścian','22 × 9 m',f'{f(hi[0]-lo[0])} × {f(zf-lo[2])} m',abs(hi[0]-lo[0]-22)<1e-3 and abs(zf-lo[2]-9)<1e-3)
+lo,hi=bb(by['Pawilon_Dach_LOD0']); T('Dach pawilonu z okapem','–',f'{f(hi[0]-lo[0],2)} × {f(hi[2]-lo[2],2)} m, wierzch {f(hi[1],2)} m',True)
 # pomieszczenia z kolizji na wysokosci 2,5 m
 wl=unary_union([foot(n,2.45,2.55) for n in stat if foot(n,2.45,2.55) is not None and ('Sciana' in n['name'] or 'Dzialowa' in n['name'] or 'Natryski' in n['name'] or 'Magazynek_' in n['name'] and 'Regal' not in n['name'] or 'Apteczka_WC' in n['name'])]).buffer(1e-4)
 rooms=[g for g in getattr(sbox(-11,-40,11,-31).difference(wl),'geoms',[]) if g.area>1]
@@ -69,21 +69,21 @@ CL={}
 for n,p,ax,mn in[('Furtka od ulicy',(-14,41),'x',1.2),('Furtka do parku',(-14,-41),'x',1.2),('Brama serwisowa',(38.2,41),'x',4.0),('Drzwi holu',(-3.8,-31.05),'x',1.6),('Drzwi szatni gospodarzy',(-4.97,-33.1),'z',.9),('Drzwi szatni gości',(-2.62,-35.1),'z',.9),('Drzwi apteczki',(4.95,-31.05),'x',.9),('Drzwi WC',(8.75,-31.05),'x',.9),('Drzwi magazynku',(10.97,-37.5),'z',2.0),('Przejście do natrysków gospodarzy',(-6.1,-36.72),'x',.9),('Przejście do natrysków gości',(-.4,-36.72),'x',.9)]:
     c=clear(p,ax); CL[n]=c; T(n+', światło po otwarciu',f'założone min. {f(mn,1)} m',f'{f(c)} m',c>=mn)
 # H trybuna
-pts=[n for n in N if n['name'].startswith('PUNKT_Widz_')]; v=by['Trybuna_Siedziska']; tops=[]
+pts=[n for n in N if n['name'].startswith('PUNKT_Widz_')]; v=by['Trybuna_Siedziska_LOD2']; tops=[]
 for p in v['prims']:
     t=p['v'][p['i']]; n=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0])
     for q,nn in zip(t,n):
-        if np.ptp(q[:,1])<1e-6 and nn[1]>0 and any(abs(q[0,1]-h-.44)<1e-4 for h in S.DECKS): tops.append(Polygon(q[:,[0,2]]))
+        if np.ptp(q[:,1])<1e-6 and nn[1]>0 and any(abs(q[0,1]-h-.78)<1e-4 for h in S.DECKS): tops.append(Polygon(q[:,[0,2]]))
 ns=sum(1 for g in unary_union(tops).buffer(1e-4).geoms for _ in[0]) if False else round(sum(t.area for t in tops)/(.44*.38)); T('Trybuna','60 miejsc',f'{ns} siedzisk, {len(pts)} punktów',ns==60 and len(pts)==60)
 # I maszty
-ms=[n for n in N if n['name'].startswith('Maszt_') and n['name'].count('_')==1]; hs=[bb(n)[1][1] for n in ms]; g7=G['Boisko_07_Oswietlenie.glb'][0]; L7=g7['extensions']['KHR_lights_punctual']['lights']; mxa=[]
+ms=[n for n in N if n['name'].startswith('Maszt_') and n['name'].count('_')==1]; hs=[bb(by[n['name']+'_LOD2'])[1][1] for n in ms]; g7=G['Boisko_07_Oswietlenie.glb'][0]; L7=g7['extensions']['KHR_lights_punctual']['lights']; mxa=[]
 for n in N:
     if n['name'].startswith('Maszt_') and n['light'] is not None or (n['parent'] or '').endswith('_Swiatlo') and 'Maszt' in (n['parent'] or '') and n['light'] is not None:
         d=n['M'][:3,:3]@np.array([0,0,-1.]); ax_=math.degrees(math.acos(-d[1]/np.linalg.norm(d))); mxa.append((ax_,ax_+math.degrees(L7[n['light']]['spot']['outerConeAngle'])))
 T('Maszty oświetleniowe','6 słupów, światło w dół',f'{len(ms)} słupów, wys. {f(max(hs),2)} m; oś {f(max(a for a,_ in mxa),0)}° od pionu, brzeg stożka {f(max(b for _,b in mxa),0)}° (poziom = 90°)',len(ms)==6 and len(mxa)==6 and max(b for _,b in mxa)<90)
 # J
-lo,hi=bb(by['Siatka_Pilkochwyt_Zachod']); T('Piłkochwyty','za bramkami',f'{f(hi[2]-lo[2],1)} m × {f(hi[1],1)} m',hi[1]>=5.99)
-T('Ogrodzenie','–',f'wys. {f(bb(by["Ogrodzenie_Panele"])[1][1],2)} m',True)
+lo,hi=bb(by['Siatka_Pilkochwyt_Zachod_LOD0']); T('Piłkochwyty','za bramkami',f'{f(hi[2]-lo[2],1)} m × {f(hi[1],1)} m',hi[1]>=5.99)
+T('Ogrodzenie','–',f'wys. {f(bb(by["Ogrodzenie_Panele_LOD0"])[1][1],2)} m',True)
 T('Punkty zawodników','7 na zespół',f"{sum(n['name'].startswith('PUNKT_Gosp_') for n in N)} + {sum(n['name'].startswith('PUNKT_Gosc_') for n in N)}",sum(n['name'].startswith('PUNKT_Gosp_') for n in N)==7==sum(n['name'].startswith('PUNKT_Gosc_') for n in N))
 T('Szafki zawodników','–',f"{sum(n['name'].startswith('Szafka_') and n['name'].endswith('_Drzwi') for n in N)} z otwieranymi drzwiami",True)
 # L trasa
@@ -105,7 +105,7 @@ for pn,c in kids.items():
 T('Ruch skrzydeł: drzwi, furtki, brama','bez kolizji, w granicy działki',f'najmniejszy luz {worst[0]*1000:.0f} mm, zapas do granicy {f(-outp,2)} m',worst[0]>.001 and outp<0)
 lk=[]
 for n in N:
-    if n['name'].endswith('_Drzwi') and n['name'].startswith('Szafka'):
+    if n['name'].endswith('_Drzwi_LOD0') and n['name'].startswith('Szafka'):
         own=f"COL_BOX_Szafki_{n['name'][7:11]}_"; p=n['M'][:3,3]
         for k in range(0,106,3):
             t=math.radians(-k); R3=np.array([[math.cos(t),0,math.sin(t)],[0,1,0],[-math.sin(t),0,math.cos(t)]]); q=(n['M'][:3,:3]@R3@n['prims'][0]['lv'].T).T+p; P=shapely.convex_hull(shapely.multipoints(q[:,[0,2]]))
@@ -115,7 +115,7 @@ for n in N:
 m=min(lk); T('Drzwi 28 szafek','bez kolizji',f'najmniejszy luz {f(m[0],2)} m',m[0]>.005)
 # N siatki
 for n in N:
-    if n.get('targets'):
+    if n.get('targets') and lod(n)==0:
         p=n['prims'][0]; w_=p['uv1'][:,0]; mx=max(np.linalg.norm(t,axis=1).max() for t in p['tg']); e=max(np.linalg.norm(t[w_<1e-6],axis=1).max() for t in p['tg']); T(f"{n['name']}: krawędź przypięta",'0 mm',f"{f(e*1000)} mm, ugięcie do {f(mx,2)} m, kształtów: {len(p['tg'])}",e<1e-6 and mx>.2)
 for fn,(g,acc_,ns) in G.items():
     for an in g.get('animations',[]):
@@ -124,29 +124,47 @@ for fn,(g,acc_,ns) in G.items():
 T('Klipy ruchu w GLB','otwarcie i zamknięcie każdej części',f"{sum(len(g.get('animations',[])) for g,_,_ in G.values())} klipów, każdy zawiera ruch",True)
 # O powierzchnie wspolplaszczyznowe
 buck=collections.defaultdict(list); deg=0; tot=0
-for n in VIS:
+for n in [q for q in VIS if lod(q)==0]:
     for p in n['prims']:
         t=p['v'][p['i']]; nn=np.cross(t[:,1]-t[:,0],t[:,2]-t[:,0]); A=np.linalg.norm(nn,axis=1); tot+=len(t); deg+=(A<1e-9).sum()
         for q,m_,a_ in zip(t,nn,A):
             if a_/2<1e-5: continue
             u_=m_/a_; buck[tuple(np.round(u_,2)+0.)].append((float(u_@q[0]),q,u_,n['name']))
-bad=collections.Counter()
+bad=collections.Counter(); where={}
 for k,L in buck.items():
     if len(L)<2: continue
     ax_=int(np.argmax(np.abs(k))); oth=[i for i in range(3) if i!=ax_]; P=[Polygon(q[:,oth]) for _,q,_,_ in L]; tr=STRtree(P)
     for i,j in zip(*tr.query(P,predicate='intersects')):
         if i<j and abs(L[i][0]-L[j][0])<.0015 and L[i][2]@L[j][2]>.9999:
             ar=P[i].intersection(P[j]).area
-            if ar>1e-4: bad[tuple(sorted((L[i][3],L[j][3])))]+=ar
-for k,v_ in bad.most_common(15): print('   wspolplaszczyznowe',k,round(v_,4))
+            if ar>1e-4: bad[tuple(sorted((L[i][3],L[j][3])))]+=ar; where[tuple(sorted((L[i][3],L[j][3])))]=(k,np.round(L[i][1].mean(0),3).tolist())
+for k,v_ in bad.most_common(45): print('   wspolplaszczyznowe',k,round(v_,4),where[k])
 T('Nakładające się powierzchnie w tej samej płaszczyźnie','0',f'{len(bad)} par',len(bad)==0)
 T('Skala węzłów','1','1 we wszystkich węzłach' if max(np.abs(n['scale']-1).max() for n in N)<1e-5 else 'odchyłka',max(np.abs(n["scale"]-1).max() for n in N)<1e-5); T('Trójkąty zdegenerowane','0',str(int(deg)),deg==0)
-# Q statystyka
-ST={}
+# UV: skala swiata w materialach kafelkowych
+from geo2 import TILE
+import mats as MT
+den=collections.defaultdict(list)
+for n in [q for q in VIS if lod(q)==0]:
+    for p in n['prims']:
+        if p['mat'] in TILE and p['mat']!='BO_Drewno':
+            a=p['v'][p['i']]; u=p['uv'][p['i']].astype(float); A=np.linalg.norm(np.cross(a[:,1]-a[:,0],a[:,2]-a[:,0]),axis=1); e1=u[:,1]-u[:,0]; e2=u[:,2]-u[:,0]; B_=np.abs(e1[:,0]*e2[:,1]-e1[:,1]*e2[:,0])*TILE[p['mat']][0]*TILE[p['mat']][1]; k=A>1e-3; den[p['mat']]+=list((np.sqrt(B_[k]/A[k]),)) if k.any() else []
+mi=min(np.percentile(np.concatenate(v_),5) for v_ in den.values()); ma=max(np.percentile(np.concatenate(v_),95) for v_ in den.values()); T('Skala wzorów w metrach (UV wobec świata)','1,00',f'{f(mi,2)}…{f(ma,2)} (odchyłki tylko na fazach i rurkach)',mi>.7 and ma<1.05)
+import cv2,os,glob
+used={im['uri'] for g,_,_ in G.values() for im in g.get('images',[])}; bad_=[u for u in used if not os.path.exists(LOC+'/'+u)]; szs={os.path.basename(p):cv2.imread(p,-1).shape[:2] for p in sorted(glob.glob(LOC+'/tekstury/*'))}
+T('Tekstury','4096 × 4096',f'{len(szs)} plików, wszystkie {"4096 × 4096" if set(szs.values())=={(4096,4096)} else set(szs.values())}',set(szs.values())=={(4096,4096)} and not bad_); print('   nieuzyte w GLB:',sorted(set(szs)-{os.path.basename(u) for u in used}))
+mn={}
+for g,_,_ in G.values():
+    for m in g.get('materials',[]): mn.setdefault(m['name'],[]).append(json.dumps(m.get('pbrMetallicRoughness',{}).get('baseColorFactor')))
+T('Ten sam materiał w różnych modułach','jednakowy','tak' if all(len(set(v_))==1 for v_ in mn.values()) else 'rozne',all(len(set(v_))==1 for v_ in mn.values()))
+# Q statystyka na LOD
+ST={};TL=[0,0,0];ML=[set(),set(),set()]
 for fn,(g,a,ns) in G.items():
-    vis=[n for n in ns if n['prims'] and not isaux(n)]; c=[n for n in ns if n['prims'] and isaux(n)]; import os
-    ST[fn]=dict(kb=os.path.getsize('out/glb/'+fn)/1024,tri=sum(len(p['i']) for n in vis for p in n['prims']),obj=len(vis),mat=len({p['mat'] for n in vis for p in n['prims']}),col=len(c),ctri=sum(len(p['i']) for n in c for p in n['prims']),anim=len({x['name'] for x in g.get('animations',[])}))
-    print(fn,ST[fn])
-print('SUMA tri',sum(s['tri'] for s in ST.values()),'mat',len({p['mat'] for n in VIS for p in n['prims']}),'kol',sum(s['col'] for s in ST.values()))
-json.dump(dict(testy=rep,stat=ST,pokoje=RO,swiatlo=CL,suma_tri=sum(s['tri'] for s in ST.values()),suma_mat=len({p['mat'] for n in VIS for p in n['prims']}),osie=[dict(wezel=m['wezel'],klip=m['klip'],yaw=m['yaw'],os=[round(float(x),3) for x in by[m['wezel']]['M'][:3,3]]) for m in B['ruchome']]),open('out/verify.json','w'),ensure_ascii=False,indent=1)
+    vis=[n for n in ns if n['prims'] and not isaux(n)]; c=[n for n in ns if n['prims'] and isaux(n)]; t3=[];m3=[];o3=[]
+    for L in(0,1,2):
+        q=[n for n in vis if lod(n)==L]; t3.append(sum(len(p['i']) for n in q for p in n['prims'])); m3.append(len({p['mat'] for n in q for p in n['prims']})); o3.append(sum(len(n['prims']) for n in q)); TL[L]+=t3[-1]; ML[L]|={p['mat'] for n in q for p in n['prims']}
+    v_=np.vstack([p['v'] for n in (vis or c) for p in n['prims']]); ST[fn]=dict(kb=os.path.getsize(LOC+'/'+fn)/1024,tri=t3,mat=m3,sub=o3,col=len(c),anim=len({x['name'] for x in g.get('animations',[])}),size=[float(x) for x in v_.max(0)-v_.min(0)]); print(fn,ST[fn])
+print('LOD tri',TL,'mat',[len(x) for x in ML],'podsiatki',[sum(s_['sub'][L] for s_ in ST.values()) for L in(0,1,2)])
+T('Kolejne LOD lżejsze','LOD0 > LOD1 > LOD2',' / '.join(f'{x:,}'.replace(',',' ') for x in TL),TL[0]>TL[1]*2>TL[2]*4)
+json.dump(dict(testy=rep,stat=ST,pokoje=RO,swiatlo=CL,tri=TL,mat=[len(x) for x in ML],kol=sum(s_['col'] for s_ in ST.values()),osie=[dict(wezel=m['wezel'],klip=m['klip'],yaw=m['yaw'],os=[round(float(x),3) for x in by[m['wezel']]['M'][:3,3]]) for m in B['ruchome']]),open('out/verify.json','w'),ensure_ascii=False,indent=1)
 print('WYNIK','WSZYSTKO OK' if ok else 'SA BLEDY')

@@ -1,184 +1,354 @@
 {
   "name": "Osiedlowe boisko z szatniami",
-  "stage": "1: bryla, rozklad, wymiary",
+  "stage": "2: kompletny modul do gry",
   "unit": "1 m",
   "unityOrigin": "srodek dzialki, poziom gruntu; w swiecie (1234; 0.2071; 746)",
   "plot": "88 x 84 m",
   "files": [
     {
       "file": "BoiskoSetup.cs",
-      "bytes": 4368,
-      "sha256": "1f278a390deb749790a2928029d00417007a86adb565c358d55cbc67f3ea1bff"
+      "bytes": 7384,
+      "sha256": "276e9c39da791fda105ac47c4b62805be41fccf5158393602c09e97d8de683b0"
     },
     {
       "file": "Boisko_Osiedlowe.blend",
-      "bytes": 3122079,
-      "sha256": "c2187852bb095bdecbfb677fbc49287c17d43555cf8859052452025dee766ad2"
+      "bytes": 6446470,
+      "sha256": "fff4ef19004277fc6f0672fad207e1cc6aeb436e5b08026f4f8c3cfc73e19c30"
     },
     {
       "file": "Boisko_Rzut_wymiary.pdf",
-      "bytes": 100550,
-      "sha256": "bcbda19fc8de5e066fd61d463d21327ed1cbb5a51bcceee6d1f9ddc80a23dce5"
+      "bytes": 101141,
+      "sha256": "5f8f84317436521f82cde25eeb201cf527a18d0332c296afd5ef7240375762b4"
+    },
+    {
+      "file": "Materialy_PBR.md",
+      "bytes": 5714,
+      "sha256": "e3df064ddd44fd5b4bac35bb8fdd26cfc9793e561cfc95fa2e471807f671a62f"
     },
     {
       "file": "README.md",
-      "bytes": 2108,
-      "sha256": "dc05158d223c7b5a5d6704803ee19786f65ba09196ad7d9548b6d1853ec389d4"
+      "bytes": 2248,
+      "sha256": "d4dba0be008aa1e50046f5b89ead350e7657f71c82623c3fadbaf01fbc58c9cb"
     },
     {
       "file": "Raport_importu.md",
-      "bytes": 11812,
-      "sha256": "719a35e7c4402a2daab42b3be43ca049e80231e14bca5e47f39a47751f1a4d4b"
-    },
-    {
-      "file": "Test_ruchu_z_importu.mp4",
-      "bytes": 2619729,
-      "sha256": "8c868285bbe1b13ffe2744c17ee0f0e77ddf3db4527ff0b28ca284844b2c9440"
+      "bytes": 11768,
+      "sha256": "44699df1d859359e0ed6ae04508aad8a761088a3346d2168cbd05be5dbe96594"
     },
     {
       "file": "glb/Boisko_01_Nawierzchnia.glb",
-      "bytes": 451692,
-      "sha256": "cf87d4f584f93e67bbccba07d4fc9679108d9136168ee5731e6470a3d07a041e"
+      "bytes": 477200,
+      "sha256": "ef22c0cb589886267d4cd4af2258db7056379e8079922fcbad955011d976c168"
     },
     {
       "file": "glb/Boisko_02_Pawilon_Bryla.glb",
-      "bytes": 443580,
-      "sha256": "5d218ea3313ef0070778d7d31eefd1b5639d8fe08c703be341d04066b5918deb"
+      "bytes": 3184828,
+      "sha256": "a98ff92aa8c9b2c21d67dff13e0ec25481be7655421fd04dec5bfcef7fabd7f4"
     },
     {
       "file": "glb/Boisko_03_Pawilon_Wnetrze.glb",
-      "bytes": 284480,
-      "sha256": "0393ecc6b44cf2fe24c5591bb874869562dcca5f501e812edf063b70fa757256"
+      "bytes": 2316304,
+      "sha256": "999a8f954a12df0fe4af84fec94e51d0862ecd399009c6b7d46ecad2082075bb"
     },
     {
       "file": "glb/Boisko_04_Ogrodzenie_Bramy.glb",
-      "bytes": 308380,
-      "sha256": "270e72a4037cea0b7a40d095cdc3cf03841ec21f34a157cd193dec6af82bd8b1"
+      "bytes": 4154348,
+      "sha256": "d45305bcbb30e3c3e675cb21f8bd8e960d158b7be45870053c2128ff76106598"
     },
     {
       "file": "glb/Boisko_05_Bramki_Siatki.glb",
-      "bytes": 578912,
-      "sha256": "5eb83b51beb1651b408394ad5f9eb34c4129897b1ec3e53d244724ab83122f07"
+      "bytes": 2347380,
+      "sha256": "4e9d025becc0287cc62a4089ddee6df302a68ca530e0e28aef4e8a3f05b5715e"
     },
     {
       "file": "glb/Boisko_06_Trybuna_Lawki.glb",
-      "bytes": 454232,
-      "sha256": "2e7bd5c5d69c5fbc0aae4fdded446db77343638aace36130fd895cb7c753e691"
+      "bytes": 3372980,
+      "sha256": "3f6680e8970665bdcd309e5dab8a08365b467799c9798ce3885443e4694a4f4b"
     },
     {
       "file": "glb/Boisko_07_Oswietlenie.glb",
-      "bytes": 41264,
-      "sha256": "664db37c905ce3570740f60f668e9386aa21deb276e7276cfd8805d31b97c182"
+      "bytes": 269892,
+      "sha256": "a033aa9dc8fe3b1d4e0a60908e87ada6e9563c738a3ed15c3bf42c7270e2c4c6"
     },
     {
       "file": "glb/Boisko_08_Rekwizyty.glb",
-      "bytes": 119788,
-      "sha256": "87cfc24d7692e6161fad35a203e40a1f7719964e2feaf108c5fa6cb7ebd4a5f1"
+      "bytes": 711916,
+      "sha256": "21303828b17289873df370be84503602e8657fbca7e6ac46306717ba75944cf4"
     },
     {
       "file": "glb/Boisko_09_Punkty.glb",
-      "bytes": 15900,
-      "sha256": "a931e3112cdd74dae69203a7b7a8e6e2a4b883f52768817e20457f5b62ba7bb2"
+      "bytes": 16384,
+      "sha256": "f0da4fdcab900e699e66ec6402976e3d251313df4dc06b6d6390c0605e9fad5f"
     },
     {
-      "file": "punkty.json",
-      "bytes": 15886,
-      "sha256": "bd6a888e7ee0b9c194cc72dee5e976aa58f998cdaae565b243992d29875c2bb5"
+      "file": "glb/Boisko_10_Deszcz.glb",
+      "bytes": 4660,
+      "sha256": "8656e7dce99feb41a089dfcc02d362161c684b7ed74c17d24f5312c8adfab700"
     },
     {
-      "file": "tekstury/BO_Panel_BaseColorAlpha_4K.png",
+      "file": "glb/tekstury/BO_Beton_BaseColor_4K.jpg",
+      "bytes": 5902259,
+      "sha256": "641d967a5647a50ee889eb0071cf22111957a05871440390d353ec21f193fd25"
+    },
+    {
+      "file": "glb/tekstury/BO_Beton_Normal_4K.png",
+      "bytes": 29143154,
+      "sha256": "2afcd21683aa1b752423f301929ac674e7dc5049fef3cf3fb6c989a613c27fbf"
+    },
+    {
+      "file": "glb/tekstury/BO_Beton_ORM_4K.jpg",
+      "bytes": 8108975,
+      "sha256": "f86f8e44683ff49450efc24d2b929ba93cc042fe4c6d78a70bfa9cc396140a40"
+    },
+    {
+      "file": "glb/tekstury/BO_Dekale_BaseColorAlpha_4K.png",
+      "bytes": 26987808,
+      "sha256": "707f0db056cb537bfbab00e8dcc610f36fbf270db258729f82afcf2d4f00630a"
+    },
+    {
+      "file": "glb/tekstury/BO_Dekale_Normal_4K.png",
+      "bytes": 13213615,
+      "sha256": "7fe1d475ea422e421c5f0a3b42af2ba7bb4f0e5a233bf0f511dc48307b245a8f"
+    },
+    {
+      "file": "glb/tekstury/BO_Dekale_ORM_4K.jpg",
+      "bytes": 3329506,
+      "sha256": "b9dc38f502094d53b77a70bfc9783915e1cc8c9166a55a717085c5469612b6ca"
+    },
+    {
+      "file": "glb/tekstury/BO_Deszcz_BaseColorAlpha_4K.png",
+      "bytes": 1145826,
+      "sha256": "9d0703b7bdb52f916dce41b13fc48b54aba015c04a067dab9642fdb715ae5522"
+    },
+    {
+      "file": "glb/tekstury/BO_Deszcz_ORM_4K.jpg",
+      "bytes": 4177124,
+      "sha256": "c48ca4f685198ee789c93b74f90d70f3d0124b8b160885240052a7953c7cdc44"
+    },
+    {
+      "file": "glb/tekstury/BO_Detale_BaseColor_4K.jpg",
+      "bytes": 4088320,
+      "sha256": "2f7408bee7ad06d6d22531efaebd0226fcbf442f261d023084449c426973ca4d"
+    },
+    {
+      "file": "glb/tekstury/BO_Detale_Normal_4K.png",
+      "bytes": 7803696,
+      "sha256": "6ea359f35b18ec73b4c2e35768fc07b4962d60a092948abbc4172d8361c9a94d"
+    },
+    {
+      "file": "glb/tekstury/BO_Detale_ORM_4K.jpg",
+      "bytes": 4975194,
+      "sha256": "8a4ee2703a9f094714d7a8ba277e58119bf2e4a34ab6ecedbfb3e757d6f00362"
+    },
+    {
+      "file": "glb/tekstury/BO_Drewno_BaseColor_4K.jpg",
+      "bytes": 5381053,
+      "sha256": "2015af7b961145310c99f6b4eba01c42c4735d1bfc850e42c3b8baf3f3f5ed10"
+    },
+    {
+      "file": "glb/tekstury/BO_Drewno_Normal_4K.png",
+      "bytes": 9143608,
+      "sha256": "e204f37354f05caf830712f02a8c06d556640b88614a4036c0d988b87fc549ee"
+    },
+    {
+      "file": "glb/tekstury/BO_Drewno_ORM_4K.jpg",
+      "bytes": 6041525,
+      "sha256": "9a56fcb729aa27b8303f3eb7700883431ca8f8094c6031633621f4cc88401dcd"
+    },
+    {
+      "file": "glb/tekstury/BO_Kostka_BaseColor_4K.jpg",
+      "bytes": 9160699,
+      "sha256": "326956cc00ce9b191add46bd1138b9aa6762e54a7db3ad77a1ea9dec23e24418"
+    },
+    {
+      "file": "glb/tekstury/BO_Kostka_Normal_4K.png",
+      "bytes": 33425843,
+      "sha256": "9d1efcdd61fa4efe7ebd174d3d13ce10ba710d1e28fcaa7d68f65e1c83beb6ca"
+    },
+    {
+      "file": "glb/tekstury/BO_Kostka_ORM_4K.jpg",
+      "bytes": 8697790,
+      "sha256": "1cede486976086c23a0e8f464b76a9ac71c1dd332622974b3b4f54bd5caf9eb9"
+    },
+    {
+      "file": "glb/tekstury/BO_Lakier_BaseColor_4K.jpg",
+      "bytes": 1887228,
+      "sha256": "34a4059780b6af73f59746ac6779f44dd0ee820cfbda8d9c95b282daa06a7596"
+    },
+    {
+      "file": "glb/tekstury/BO_Lakier_Normal_4K.png",
+      "bytes": 8713186,
+      "sha256": "be2d9287b343e73efaf45df5c1b782627682ea50f9650f8e4d2059f68fb7b8f3"
+    },
+    {
+      "file": "glb/tekstury/BO_Lakier_ORM_4K.jpg",
+      "bytes": 4160328,
+      "sha256": "0efa8a9154e52f73ee98929386dbf2e2f33c97fcf56d1bd081b9bb296bd5d2dc"
+    },
+    {
+      "file": "glb/tekstury/BO_Linia_BaseColor_4K.jpg",
+      "bytes": 18552907,
+      "sha256": "0f66e2daaa047d3995c97689cffc9e647b8cc8f3d948eb963b1d486409c9919f"
+    },
+    {
+      "file": "glb/tekstury/BO_Ocynk_BaseColor_4K.jpg",
+      "bytes": 5171461,
+      "sha256": "abc6d20c7d8ccaff747eff2def6b6332dbcac01aac3a98dc3c55c5763748f575"
+    },
+    {
+      "file": "glb/tekstury/BO_Ocynk_Normal_4K.png",
+      "bytes": 16810563,
+      "sha256": "48ecafa942fa01b4f7c693269f52dd7fb4e56d01c1cd622bb21743e5c79a4f55"
+    },
+    {
+      "file": "glb/tekstury/BO_Ocynk_ORM_4K.jpg",
+      "bytes": 2608980,
+      "sha256": "a8a162d31620d4b675f8f304f58655e034b976fa86110a2dd483ddce4956e31a"
+    },
+    {
+      "file": "glb/tekstury/BO_Panel_BaseColorAlpha_4K.png",
       "bytes": 75403,
       "sha256": "4284b30bf3e866322bdb6250b4bf8125433ca6f6ff5ce4f2169c32e08fa0a1d8"
     },
     {
-      "file": "tekstury/BO_Siatka_BaseColorAlpha_4K.png",
+      "file": "glb/tekstury/BO_Plytka_BaseColor_4K.jpg",
+      "bytes": 3176423,
+      "sha256": "a44aaf6fabc7b14be03dfc7a3ef1ad20486a61da5a4e7dc54b480c02eedf5a37"
+    },
+    {
+      "file": "glb/tekstury/BO_Plytka_Normal_4K.png",
+      "bytes": 9006099,
+      "sha256": "5afe077d954871effa636b4fa7295fff3728563ddca1408b02aceadc51215a26"
+    },
+    {
+      "file": "glb/tekstury/BO_Plytka_ORM_4K.jpg",
+      "bytes": 6082259,
+      "sha256": "f48979c641226ff4514666089b4131ab42edd467caf5032793045701ae8cf54e"
+    },
+    {
+      "file": "glb/tekstury/BO_Posadzka_BaseColor_4K.jpg",
+      "bytes": 14058758,
+      "sha256": "c65749abc2dfff0fc1679197abfa8638013ac7e2688681317caecb7590c60294"
+    },
+    {
+      "file": "glb/tekstury/BO_Posadzka_Normal_4K.png",
+      "bytes": 30035878,
+      "sha256": "caf3a1e640658aa34a162ecb804e4cefe60668fbd4feddfba567ea842bbefe6e"
+    },
+    {
+      "file": "glb/tekstury/BO_Posadzka_ORM_4K.jpg",
+      "bytes": 9240978,
+      "sha256": "7990d0bf948e05de9ce3b768e66231891aca18e009eb88e1094bc1367e14ec71"
+    },
+    {
+      "file": "glb/tekstury/BO_Przezrocza_BaseColorAlpha_4K.png",
+      "bytes": 9925271,
+      "sha256": "7b848e38fe014d7b26432e5f00e1ee39bc43d3e9f3b19a1a7ee37c1d3958627e"
+    },
+    {
+      "file": "glb/tekstury/BO_Przezrocza_ORM_4K.jpg",
+      "bytes": 9732080,
+      "sha256": "4d01d14d1c89c911161157cb7e32046050b57820986936aa4c18901a8c860fd7"
+    },
+    {
+      "file": "glb/tekstury/BO_Siatka_BaseColorAlpha_4K.png",
       "bytes": 80952,
       "sha256": "c5ecafd51d0e147af003f1132911f15da19af2d46b6f402c152b86663727a6bd"
     },
     {
+      "file": "glb/tekstury/BO_Trawa_BaseColor_4K.jpg",
+      "bytes": 22603926,
+      "sha256": "c4d3eefc45c7901e561e6cbc145d74212900218498c2b64f661ba8779a89abcb"
+    },
+    {
+      "file": "glb/tekstury/BO_Trawa_Normal_4K.png",
+      "bytes": 43389892,
+      "sha256": "7e60a33bc0429f12b8521fa7f7d43763cf286a582f0ca1ed8ead103caeed2a74"
+    },
+    {
+      "file": "glb/tekstury/BO_Trawa_ORM_4K.jpg",
+      "bytes": 17703929,
+      "sha256": "669d59ad06766de4d5b18ece6dfb570b7ba4aec622aa0d69aae6e09edaed100c"
+    },
+    {
+      "file": "glb/tekstury/BO_Tynk_BaseColor_4K.jpg",
+      "bytes": 4957038,
+      "sha256": "3bc51b57c03c9e435cd2c81c8702088bc94e9b9f583fbd3a378b79d0a195aea4"
+    },
+    {
+      "file": "glb/tekstury/BO_Tynk_Normal_4K.png",
+      "bytes": 27206672,
+      "sha256": "d47c752709e533884880903d679e1c37f33ff8f33f6fc1e96bdab41412d5eaf2"
+    },
+    {
+      "file": "glb/tekstury/BO_Tynk_ORM_4K.jpg",
+      "bytes": 6216030,
+      "sha256": "d822d4317b3b4c603d50a1b2b32fa1207ad5263acfc9077553827cd5b7e6f60b"
+    },
+    {
+      "file": "glb/tekstury/BO_Zwilzenie_Maska_4K.png",
+      "bytes": 4664267,
+      "sha256": "c1b60c79be3ab7a76cf37b904ee774f2b7f8b8f4bd5ea567ee6d03f5bf23fe68"
+    },
+    {
+      "file": "punkty.json",
+      "bytes": 15914,
+      "sha256": "218d3cd383b2e4b7877a38b31df15fbaa4d3f52e68d38c6be459a9bdcdebb277"
+    },
+    {
       "file": "widoki/01_ulica_dzien.jpg",
-      "bytes": 147449,
-      "sha256": "b67a7ee36429d406f876b9a6c60d08808fec040ed6c4de2a805d9e0c3c425a70"
-    },
-    {
-      "file": "widoki/02_ulica_noc.jpg",
-      "bytes": 121669,
-      "sha256": "7ced64ca7b9318ae57c71ba5fe89ac1ef984a840f72333f7b2318992f725bb11"
-    },
-    {
-      "file": "widoki/03_ulica_po_deszczu.jpg",
-      "bytes": 154658,
-      "sha256": "67e89fb32b310686e06e874d689bf655083f53c161770d5bfe1b8fa84364d831"
+      "bytes": 187260,
+      "sha256": "ab01620cc74917640212a0641d90386a1657d08ce3c9d57d13ba35a6e3159ad7"
     },
     {
       "file": "widoki/04_z_poziomu_czlowieka_dzien.jpg",
-      "bytes": 120365,
-      "sha256": "4d0824c9e62bd7276a157198b868846dd19a38af64ab9f00d74b72ca9f321d6d"
-    },
-    {
-      "file": "widoki/05_z_poziomu_czlowieka_noc.jpg",
-      "bytes": 102653,
-      "sha256": "307f25c9b1791dc4ddc6b2aa8903606c4dd666ba479b2d08d3dbb36b4b1b46f8"
-    },
-    {
-      "file": "widoki/06_z_poziomu_czlowieka_po_deszczu.jpg",
-      "bytes": 116900,
-      "sha256": "8b10ce0d76f4429f2476e909c6fb922d601154dba63004b7bf1eaf80c4e0080d"
+      "bytes": 273235,
+      "sha256": "b61c4231600990be51cfd8c59f36044967bed1949903714c640389df20772999"
     },
     {
       "file": "widoki/07_skala_osoby_1_80_m.jpg",
-      "bytes": 148258,
-      "sha256": "d3b1892cbc482d35d7ebd84b95927d3b7d1a28d3f6397964db8aa1c6ad742cb0"
+      "bytes": 295907,
+      "sha256": "43e10f5093ca8e432f36c96d2f9a6698fe361fb0831825b075e3ac45e6cdd6d3"
     },
     {
-      "file": "widoki/08_szatnia_gospodarzy.jpg",
-      "bytes": 102448,
-      "sha256": "73eb0435f874845d50dc1f624302ac3985424c772cced0487708d923936a8844"
+      "file": "widoki/09_calosc_z_lotu.jpg",
+      "bytes": 274569,
+      "sha256": "bc870f98b9b677a4fc52703068c075a5b9296b3b6607c1e893bd057a721f359d"
     },
     {
-      "file": "widoki/09_calosc_z_lotu_dzien.jpg",
-      "bytes": 188565,
-      "sha256": "2638df0f0abca3a3233bfd9e5e628536841e37820e5d2a81ee97ef69cbe71da0"
-    },
-    {
-      "file": "widoki/10_trybuna_dzien.jpg",
-      "bytes": 138386,
-      "sha256": "c831b9491990f50c5d59cea77d7926260e3dffa8cf40264d3d8a367e9848776e"
-    },
-    {
-      "file": "widoki/11_bramka_kotwy_siatka.jpg",
-      "bytes": 239423,
-      "sha256": "b2cdf19612b1579332dbff1bb332a8da1b60be075bef099de4b77b1f07151360"
-    },
-    {
-      "file": "widoki/12_pawilon_bez_dachu.jpg",
-      "bytes": 177887,
-      "sha256": "5b9e3e9ef283277ac16333d470b85c5b52aa13375052317be75705145d8e3a32"
+      "file": "widoki/10_trybuna.jpg",
+      "bytes": 312591,
+      "sha256": "2d0baab4b8b4c54c58492e2159766ad3b32b9da22c0df1e15b5211fbd19ff36a"
     },
     {
       "file": "widoki/Rzut_1_dzialka.png",
-      "bytes": 539867,
-      "sha256": "26869871045d2db621f1b7932015f479559c83ac219870672a22fd2da6fc960f"
+      "bytes": 544675,
+      "sha256": "59022c85f12007beb6669fe332e95cbf183163eb60de3f55a480df40066d8147"
     },
     {
       "file": "widoki/Rzut_2_pawilon.png",
-      "bytes": 287462,
-      "sha256": "8767804c3ca754b64069f6e5fe8d76483043299772070938ca87a7c8d8a6b388"
+      "bytes": 287933,
+      "sha256": "2e4725c1d012ea9a3de9799631999a986a1d895641236a528cf877ce7663979e"
     },
     {
       "file": "zrodla/anim.py",
-      "bytes": 11474,
-      "sha256": "894d0fa682dc1b923fc0b36fb4e5fd21af4d78ad57366a095c2164bdb0feed20"
+      "bytes": 11293,
+      "sha256": "0616f7eedb27fd7baacb4437e6d26836d321a0a288193ce7b52ec1fedb5fe0bf"
     },
     {
-      "file": "zrodla/build.py",
-      "bytes": 41860,
-      "sha256": "7f00339206fedd8758978eee47f0d002f0c7be51f0aca741d72f829079f7c009"
+      "file": "zrodla/atlas.py",
+      "bytes": 1620,
+      "sha256": "1e3391f901627a59f3f1b1b0d66a6990adde9debd046a13f0d4c197ec494627b"
+    },
+    {
+      "file": "zrodla/build2.py",
+      "bytes": 10951,
+      "sha256": "fa80d4212eec664b99dc4217323b99d053ca2eea67f6861d59ed52effb2f88f2"
     },
     {
       "file": "zrodla/finalize.py",
-      "bytes": 2539,
-      "sha256": "d48b8136398a3965550a53b02c0ac106b07833e78fb841e105e8235d77f381b0"
+      "bytes": 3119,
+      "sha256": "1be45a177d0c66643d4ff0fcfb1267dcc6dfd69195d52e04b74c87491148418d"
     },
     {
       "file": "zrodla/geo.py",
@@ -186,29 +356,59 @@
       "sha256": "0208a912febddc43507add98915c9e48ab11fb5ab131d4ec8021f0a5fdb1054f"
     },
     {
+      "file": "zrodla/geo2.py",
+      "bytes": 11692,
+      "sha256": "e366e0bf553a8aa47e2ececd41952092b329ff20a62f8d5e43b5fe1c8ba84709"
+    },
+    {
       "file": "zrodla/glbread.py",
       "bytes": 3047,
       "sha256": "2d1e5ededd4d7fac61d7a99c1a50507675e6628449215911302c2b24323dd4b6"
     },
     {
+      "file": "zrodla/light_calc.py",
+      "bytes": 1109,
+      "sha256": "0b8f0e4d1d3a722dad0485ebad1f1713ac805107444d6af72aacda98ccbaf0a4"
+    },
+    {
+      "file": "zrodla/matcheck.py",
+      "bytes": 3079,
+      "sha256": "53ffe948a25bc717042c1a177a34e887a4ff268a49f3e7e57243bafc377218a6"
+    },
+    {
+      "file": "zrodla/mats.py",
+      "bytes": 2350,
+      "sha256": "b80ac09045a84f14f96db1f1af78d3a3faed2db1ce9b2d80cbee6f1bfa75120c"
+    },
+    {
+      "file": "zrodla/mod_a.py",
+      "bytes": 32655,
+      "sha256": "2f1c0a1d3e07110faa527841696534bc13f7b02d01542238b6da70770575b125"
+    },
+    {
+      "file": "zrodla/mod_b.py",
+      "bytes": 24118,
+      "sha256": "199e9eee9c9625ec2d609165745d626f0110fb749ccff3e3f488569cf2d394a4"
+    },
+    {
       "file": "zrodla/plan.py",
-      "bytes": 15377,
-      "sha256": "14aaeba688e4ca631c3b0f86358a70cb0410967e6fcfc16a50a1df55905da5f7"
+      "bytes": 15410,
+      "sha256": "6bdd5b39de47d3774b05232c2da8da89e439f44ddf1ce92a4f3c314657504d13"
     },
     {
       "file": "zrodla/post.py",
-      "bytes": 1646,
-      "sha256": "a3aa2a24fa13fb782c9e8f70c3e180a57be1fa41feb296e6def31016d9c71192"
+      "bytes": 1648,
+      "sha256": "26a174599348a063fe5b6c35544a61c9df155e8cfc7a268adb322ddbe5f550db"
     },
     {
       "file": "zrodla/report.py",
-      "bytes": 9824,
-      "sha256": "faf18b2a9b0b62e212f23d911d83c61aa3ec4117ed5ff5fbab522bc2a3f0353a"
+      "bytes": 13470,
+      "sha256": "1e654d42d5a6812db4f4e64db71fb8a07fd2fa8407f6906b673156cf9763c9c1"
     },
     {
       "file": "zrodla/scene.py",
-      "bytes": 12271,
-      "sha256": "687427c45785ebf483f6e374b4698e74542cf5237e9a29691dc78688580d1e1a"
+      "bytes": 13314,
+      "sha256": "7f35f03d8e3afffafeea858c39c441dc0202aa90a24ea56656b339be4731807e"
     },
     {
       "file": "zrodla/spec.py",
@@ -217,13 +417,38 @@
     },
     {
       "file": "zrodla/stills.py",
-      "bytes": 2415,
-      "sha256": "bc3ab61ae788d6ed976eaa1e5d03acafe7337a0987c93caf863eb1cff7da1756"
+      "bytes": 2392,
+      "sha256": "673d8b821fc4fc38a2f65fa872be164699feb8fd56324aab3ddbea390038ab4f"
     },
     {
       "file": "zrodla/test_ruchu.json",
       "bytes": 781,
       "sha256": "ac06d6b909ff663f509f638f0c83f40ff9712cea4f2c8659da5c89f31b94ca94"
+    },
+    {
+      "file": "zrodla/tex_a.py",
+      "bytes": 5584,
+      "sha256": "dec0cc83720a48281f37f98b2b523caccfe3c5ef697de31dc32ad8d4811f2f13"
+    },
+    {
+      "file": "zrodla/tex_b.py",
+      "bytes": 5168,
+      "sha256": "63b00b24eb304600dfda412d6edb7d17ee6a63b0cb47a0c2f53f30efccdedcbe"
+    },
+    {
+      "file": "zrodla/tex_c.py",
+      "bytes": 9591,
+      "sha256": "f58bcb93aa397102ed7ecb248130c5b582185462733fc5e1863440694374c17a"
+    },
+    {
+      "file": "zrodla/tex_d.py",
+      "bytes": 7920,
+      "sha256": "96a9b551e2e8a601dec69a07c53a83a41795bab89355b6cb3925caf04be7eb7e"
+    },
+    {
+      "file": "zrodla/texlib.py",
+      "bytes": 2558,
+      "sha256": "365e6dc7f3a5e94393e3ef3db5a519ef73c29c933f2b0a62184ade89b3545151"
     },
     {
       "file": "zrodla/textures.py",
@@ -232,13 +457,13 @@
     },
     {
       "file": "zrodla/verify.json",
-      "bytes": 13127,
-      "sha256": "f311acdef4fe72bed0fc9a685f53a93cfad5c9d3e11cc45de2d3956d1c2938cf"
+      "bytes": 15242,
+      "sha256": "b1366925e9c17dbf6ce4ec9334dfb0fb09c3909b0d99ecb9b8a3c1b805343198"
     },
     {
       "file": "zrodla/verify.py",
-      "bytes": 14780,
-      "sha256": "8fafd6b6abcebd1b5c57a8143cf014eb9cfdff96a310851c749361ec4895c051"
+      "bytes": 17173,
+      "sha256": "4e6753b49a9bbc3eed75b238acbcf3281585d521394b762ffde95babd27680d6"
     }
   ]
 }

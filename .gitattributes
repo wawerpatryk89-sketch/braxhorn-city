@@ -5,3 +5,7 @@ dev/source-assets/verdant-trail/*.zip filter=lfs diff=lfs merge=lfs -text
 dev/source-assets/people-packs/*.zip filter=lfs diff=lfs merge=lfs -text
 
 dev/source-assets/hospital/*.zip filter=lfs diff=lfs merge=lfs -text
+
+dev/source-assets/boisko-osiedlowe/*.blend filter=lfs diff=lfs merge=lfs -text
+dev/source-assets/boisko-osiedlowe/glb/*.glb filter=lfs diff=lfs merge=lfs -text
+dev/source-assets/boisko-osiedlowe/glb/tekstury/* filter=lfs diff=lfs merge=lfs -text
