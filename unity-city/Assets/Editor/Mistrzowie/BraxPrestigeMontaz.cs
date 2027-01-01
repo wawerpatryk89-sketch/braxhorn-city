@@ -43,6 +43,7 @@ public static partial class BraxChampionsSalonAuto
             go.transform.localRotation=Quaternion.Euler(0,-90,0);
             go.transform.localPosition=Vector3.zero;
             go.transform.localScale=Vector3.one*K;
+            if(id=="S9" && suffix=="")BraxAutaPoprawki.Zastosuj(go.transform,id);
             foreach(var c in go.GetComponentsInChildren<Collider>(true))Object.DestroyImmediate(c);
             foreach(var a in go.GetComponentsInChildren<Animation>(true))a.enabled=false;
             foreach(var a in go.GetComponentsInChildren<Animator>(true))a.enabled=false;
@@ -52,7 +53,12 @@ public static partial class BraxChampionsSalonAuto
             return go.transform;
         }
         var blisko=ModelAuta("");
-        if(id=="S9")BraxSalonKolekcja.WlewGLB(blisko.gameObject);
+        if(id=="S9")
+        {
+            BraxSalonKolekcja.WlewGLB(blisko.gameObject);
+            BraxChampionsDrzwiSalonuBuild.Przygotuj(t,id,true,K);
+            BraxAutaPoprawki.DrzwiUnoszone(t);
+        }
         var daleko=ModelAuta("_LOD1");
         var grupa=t.gameObject.AddComponent<LODGroup>();
         grupa.SetLODs(new[]{new LOD(.12f,blisko.GetComponentsInChildren<Renderer>(true)),new LOD(.009f,daleko.GetComponentsInChildren<Renderer>(true))});

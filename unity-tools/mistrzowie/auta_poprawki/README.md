@@ -1,0 +1,14 @@
+# Poprawki aut: okrągłe koła i drzwi
+
+Skrypty, którymi policzono paczkę `auta-poprawki` (gałąź `miasto-auta-poprawki`). Zapis warsztatowy: ścieżki do danych gry trzeba podać swoje.
+
+- `eksport.py`: wyjmuje auta salonu z paczek wydanej gry (UnityPy), `okraglosc.py` i `kola_lod.py`: pomiar kół.
+- `zaokr.py`: punkty na prawdziwym łuku dla krawędzi leżących na okręgu, wzór felgi i UV bez zmian.
+- `nowe_drzwi.py`, `ciecie.py`: drzwi E7, GT i S9 po linii szwu; `reszta.py`: Graphite i Gran Coupé; `odwrocone.py`, `metalik.py`: ściany tyłem do przodu.
+- `buduj.py`: całość i zapis `.bytes`; `probny.py` i `Silnik.cs.txt`: uruchomienie `BraxAutaPoprawki.cs` poza Unity.
+
+## Format `.bytes`
+
+`BXA1`, liczba operacji, potem operacje. Ścieżka to lista (nazwa, który z rodzeństwa o tej nazwie) od korzenia GLB. Współrzędne lokalne węzła, układ Unity.
+
+- `P` nowy zawias, `C` nowa część pod zawiasem (materiały z węzła źródłowego według slotów), `R` przepięcie części pod zawias, `M` nowa siatka węzła (z obrysem starej do kontroli), `D` usunięcie.

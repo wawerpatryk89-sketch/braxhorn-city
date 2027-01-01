@@ -1544,6 +1544,7 @@ public static partial class BraxChampionsSalonAuto
         if (!src) { BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_LOD1 " + a.nazwa + ": " + path + " missing - the car has no far LOD"); return; }
         var lod = UnityEngine.Object.Instantiate(src, copy.transform.parent, false);
         lod.name = "LOD1 " + a.plik;
+        BraxAutaPoprawki.Zastosuj(lod.transform, a.plik, "_lod1");
         BraxChampionsCarBuilder.ApplyCarPbr(lod); SwiatloWnetrza(lod);
         foreach (var c in lod.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
         var grupa = root.gameObject.AddComponent<LODGroup>();
@@ -1940,6 +1941,7 @@ public static partial class BraxChampionsSalonAuto
             : UnityEngine.Object.Instantiate(source, ramaModelu, false);
         copy.name = a.plik + " | GLB";
         if (WlewPrestige(a)) BraxSalonKolekcja.WlewGLB(copy);
+        BraxAutaPoprawki.Zastosuj(copy.transform, a.plik);                            // 2.01: okrągłe koła, wycięte drzwi (przed materiałami i lakierem konfiguratora)
         // a configurator's model (the car standing there, or a hidden copy for MODEL): its paint = the GLB's material of
         // that name (read before the PBR conversion replaces the materials; the renderers and their slots stay)
         KonfModel km = null;
@@ -1993,8 +1995,8 @@ public static partial class BraxChampionsSalonAuto
         if(km!=null && a.paczka==Prestige && km.lakier.Count==0) throw new InvalidOperationException("Brak lakieru " + a.plik);
         if (km != null && km.lakier.Count == 0)
             BraxBuildQuality.Warn("DO POPRAWKI SALON_AUTO_KONFIGURATOR_LAKIER no material \"" + a.farba + "\" on " + a.plik + ": the screen works, this model keeps its paint");
-        // E7 i GT mają zintegrowane poszycie drzwi, bez osobnych zawiasów w modelu.
-        if (a.paczka != Prestige) BraxChampionsDrzwiSalonuBuild.Przygotuj(root, a.plik, !konfModel && !a.konfig, K);
+        // 2.01: E7 i GT dostają drzwi z BraxAutaPoprawki; auto przy konfiguratorze też się otwiera (własna klamka, 52 cm)
+        BraxChampionsDrzwiSalonuBuild.Przygotuj(root, a.plik, !konfModel, K);
         if (a.paczka == PaczkaAut5) BraxSalonKolekcja.Podlacz(root, copy, a.plik);
         if (km != null) konfModele.Add(km);
         if (konfModel) { root.gameObject.SetActive(false); return true; }

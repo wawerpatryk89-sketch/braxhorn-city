@@ -1,0 +1,57 @@
+using System;using System.Collections.Generic;using System.IO;using System.Linq;using N=System.Numerics;using UnityEngine;
+namespace UnityEngine{
+ public class HeaderAttribute:Attribute{}
+ public struct Vector2{public float x,y;public Vector2(float a,float b){x=a;y=b;}}
+ public struct Vector4{public float x,y,z,w;public Vector4(float a,float b,float c,float d){x=a;y=b;z=c;w=d;}public static Vector4 Lerp(Vector4 a,Vector4 b,float t)=>new Vector4(a.x+(b.x-a.x)*t,a.y+(b.y-a.y)*t,a.z+(b.z-a.z)*t,a.w+(b.w-a.w)*t);}
+ public struct Vector3{public float x,y,z;public Vector3(float a,float b,float c){x=a;y=b;z=c;}public static Vector3 up=>new Vector3(0,1,0);public static Vector3 right=>new Vector3(1,0,0);
+  public static Vector3 operator-(Vector3 a,Vector3 b)=>new Vector3(a.x-b.x,a.y-b.y,a.z-b.z);public static Vector3 operator+(Vector3 a,Vector3 b)=>new Vector3(a.x+b.x,a.y+b.y,a.z+b.z);public static Vector3 operator*(Vector3 a,float f)=>new Vector3(a.x*f,a.y*f,a.z*f);
+  public float sqrMagnitude=>x*x+y*y+z*z;public float magnitude=>MathF.Sqrt(sqrMagnitude);}
+ public struct Quaternion{public float x,y,z,w;public Quaternion(float a,float b,float c,float d){x=a;y=b;z=c;w=d;}public N.Quaternion Q=>new N.Quaternion(x,y,z,w);public static Quaternion Z(N.Quaternion q)=>new Quaternion(q.X,q.Y,q.Z,q.W);public Quaternion normalized=>Z(N.Quaternion.Normalize(Q));
+  public static Quaternion operator*(Quaternion a,Quaternion b)=>Z(a.Q*b.Q);public static Quaternion AngleAxis(float d,Vector3 o)=>Z(N.Quaternion.CreateFromAxisAngle(new N.Vector3(o.x,o.y,o.z),d*MathF.PI/180));}
+ public static class Mathf{public static float Abs(float a)=>MathF.Abs(a);public static float Min(float a,float b)=>MathF.Min(a,b);public static int Min(int a,int b)=>Math.Min(a,b);public static float Max(float a,float b)=>MathF.Max(a,b);public static float Clamp01(float a)=>Math.Clamp(a,0,1);public static int FloorToInt(float a)=>(int)MathF.Floor(a);public static float MoveTowards(float a,float b,float d)=>MathF.Abs(b-a)<=d?b:a+MathF.Sign(b-a)*d;}
+ public static class Time{public static float unscaledDeltaTime=1;}
+ public static class Debug{public static void Log(object o)=>Console.WriteLine("  "+o);public static void LogWarning(object o)=>Console.WriteLine("  OSTRZEŻENIE "+o);}
+ public class Object{public string name="";public static implicit operator bool(Object o)=>o is not null;public static void DestroyImmediate(Object o){if(o is GameObject g)g.transform.SetParent(null,false);if(o is Component c)c.gameObject.K.Remove(c);}}
+ public class Component:Object{public GameObject gameObject;public Transform transform=>gameObject.transform;public new string name{get=>gameObject.name;set=>gameObject.name=value;}public T GetComponent<T>()where T:class=>gameObject.K.OfType<T>().FirstOrDefault();public T AddComponent<T>()where T:Component,new()=>gameObject.AddComponent<T>();
+  public T[] GetComponentsInChildren<T>(bool a)where T:class{var w=new List<T>();void I(Transform t){w.AddRange(t.gameObject.K.OfType<T>());foreach(var d in t.D)I(d);}I(transform);return w.ToArray();}public T GetComponentInParent<T>(bool a)where T:class{for(var t=transform;t!=null;t=t.parent){var x=t.GetComponent<T>();if(x!=null)return x;}return null;}}
+ public class Behaviour:Component{public bool enabled;}public class MonoBehaviour:Behaviour{}
+ public struct Scene{public bool IsValid()=>true;}
+ public class GameObject:Object{public List<Component> K=new();public int layer;public Scene scene;public Transform transform;public GameObject(string n){name=n;transform=AddComponent<Transform>();}public T AddComponent<T>()where T:Component,new(){var c=new T();c.gameObject=this;K.Add(c);return c;}}
+ public class Transform:Component{public List<Transform> D=new();public Transform parent;public Vector3 localPosition,localScale=new Vector3(1,1,1);public Quaternion localRotation=new Quaternion(0,0,0,1);public int childCount=>D.Count;public Transform GetChild(int i)=>D[i];
+  public N.Matrix4x4 LM=>N.Matrix4x4.CreateScale(localScale.x,localScale.y,localScale.z)*N.Matrix4x4.CreateFromQuaternion(localRotation.Q)*N.Matrix4x4.CreateTranslation(localPosition.x,localPosition.y,localPosition.z);public N.Matrix4x4 WM=>parent!=null?LM*parent.WM:LM;
+  public void SetParent(Transform p,bool s){var w=WM;parent?.D.Remove(this);parent=p;p?.D.Add(this);if(s&&p!=null){N.Matrix4x4.Invert(p.WM,out var inv);N.Matrix4x4.Decompose(w*inv,out var sk,out var q,out var t);localPosition=new Vector3(t.X,t.Y,t.Z);localRotation=Quaternion.Z(q);localScale=new Vector3(sk.X,sk.Y,sk.Z);}}
+  public bool IsChildOf(Transform p){for(var t=this;t!=null;t=t.parent)if(t==p)return true;return false;}public Vector3 position=>new Vector3(WM.M41,WM.M42,WM.M43);public Vector3 lossyScale=>new Vector3(1.2944f,1.2944f,1.2944f);
+  public Vector3 InverseTransformPoint(Vector3 v){N.Matrix4x4.Invert(WM,out var i);var r=N.Vector3.Transform(new N.Vector3(v.x,v.y,v.z),i);return new Vector3(r.X,r.Y,r.Z);}}
+ public struct Bounds{public Vector3 min,max;}
+ public class Material:Object{}
+ public class Mesh:Object{public Rendering.IndexFormat indexFormat;public Vector3[] v;public int[][] t=new int[0][];public Bounds bounds;public int vertexCount=>v.Length;public int subMeshCount{get=>t.Length;set=>t=new int[value][];}public void SetVertices(Vector3[] a)=>v=a;public void SetNormals(Vector3[] a){}public void SetUVs(int i,Vector2[] a){}public void SetTriangles(int[] a,int s,bool b){foreach(var i in a)if(i<0||i>=v.Length)throw new Exception("indeks");t[s]=a;}public void RecalculateBounds(){var b=new Bounds{min=new Vector3(9e9f,9e9f,9e9f),max=new Vector3(-9e9f,-9e9f,-9e9f)};foreach(var p in v){b.min=new Vector3(MathF.Min(b.min.x,p.x),MathF.Min(b.min.y,p.y),MathF.Min(b.min.z,p.z));b.max=new Vector3(MathF.Max(b.max.x,p.x),MathF.Max(b.max.y,p.y),MathF.Max(b.max.z,p.z));}bounds=b;}public void RecalculateTangents(){}}
+ public class MeshFilter:Component{public Mesh sharedMesh;}
+ public class Renderer:Component{public Material[] sharedMaterials=new Material[0];public int shadowCastingMode,lightProbeUsage,reflectionProbeUsage;public bool receiveShadows;}public class MeshRenderer:Renderer{}
+ public struct LOD{public Renderer[] renderers;}public class LODGroup:Component{public LOD[] GetLODs()=>new LOD[0];public void SetLODs(LOD[] l){}}
+ public static class Resources{public static T[] FindObjectsOfTypeAll<T>()=>new T[0];}
+}
+namespace UnityEngine.Rendering{public enum IndexFormat{UInt16,UInt32}}
+public interface IBraxInterakcja{string Kontekst(Vector3 p);bool Wykonaj(Vector3 p);}
+public static class BraxInterakcje{public static void Dodaj(IBraxInterakcja i){}public static void Usun(IBraxInterakcja i){}}
+public static class BraxBuildQuality{public static void Warn(string s){}}
+public class BraxChampionsKonfigurator:MonoBehaviour{}
+namespace UnityEditor{
+ [Flags]public enum StaticEditorFlags{X=1}
+ public static class GameObjectUtility{public static void SetStaticEditorFlags(GameObject g,StaticEditorFlags f){}}
+ public static class AssetDatabase{public static T LoadAssetAtPath<T>(string p)where T:UnityEngine.Object=>null;public static bool DeleteAsset(string p)=>true;public static void CreateAsset(UnityEngine.Object o,string p){}public static void SaveAssets(){}}
+ public class MenuItem:Attribute{public MenuItem(string s){}}
+ public class SerializedProperty{public bool Next(bool e)=>false;public bool isArray;public string name,propertyPath;public int arraySize{get;set;}public int intValue{get;set;}public UnityEngine.Object objectReferenceValue{get;set;}public SerializedProperty GetArrayElementAtIndex(int i)=>null;}
+ public class SerializedObject{public SerializedObject(UnityEngine.Object o){}public SerializedProperty GetIterator()=>null;public SerializedProperty FindProperty(string s)=>null;public bool ApplyModifiedPropertiesWithoutUndo()=>true;}
+}
+namespace UnityEditor.SceneManagement{public static class EditorSceneManager{public static void MarkAllScenesDirty(){}}}
+static class Test{
+ static int Main(string[] a){int zle=0;Directory.SetCurrentDirectory(a[0]);
+  foreach(var f in Directory.GetFiles("we","*.bin").OrderBy(x=>x)){var r=new BinaryReader(File.OpenRead(f));string plik=r.ReadString(),dop=r.ReadString();int n=r.ReadInt32();var T=new Transform[n];
+   for(int i=0;i<n;i++){var g=new GameObject(r.ReadString());int p=r.ReadInt32();T[i]=g.transform;if(p>=0)T[i].SetParent(T[p],false);T[i].localPosition=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());T[i].localRotation=new Quaternion(r.ReadSingle(),r.ReadSingle(),r.ReadSingle(),r.ReadSingle());T[i].localScale=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());
+    int ns=r.ReadInt32();if(ns<0)continue;var m=new Mesh{name="org"};m.v=new Vector3[r.ReadInt32()];for(int k=0;k<m.v.Length;k++)m.v[k]=new Vector3(r.ReadSingle(),r.ReadSingle(),r.ReadSingle());m.subMeshCount=ns;for(int s=0;s<ns;s++){var t=new int[r.ReadInt32()];for(int k=0;k<t.Length;k++)t[k]=r.ReadInt32();m.SetTriangles(t,s,false);}m.RecalculateBounds();g.AddComponent<MeshFilter>().sharedMesh=m;g.AddComponent<MeshRenderer>().sharedMaterials=Enumerable.Range(0,ns).Select(s=>new Material{name=i+":"+s}).ToArray();}
+   Console.WriteLine(plik+dop);bool ok=BraxAutaPoprawki.Zastosuj(T[0],plik,dop);if(!ok&&File.Exists("Assets/Braxhorn/AutaPoprawki/Dane/"+plik.ToLowerInvariant()+dop+".bytes"))zle++;if(ok&&!BraxAutaPoprawki.Zastosuj(T[0],plik,dop))zle++;
+   if(dop==""){BraxChampionsDrzwiSalonuBuild.Przygotuj(T[0],plik,true,1.2944f);if(plik=="S9")BraxAutaPoprawki.DrzwiUnoszone(T[0]);}
+   var rig=T[0].GetComponent<BraxChampionsDrzwiSalonu>();Console.WriteLine("  skrzydła: "+(rig?string.Join(",",rig.skrzydla.Select(s=>s.zawias.name+(s.kierowcy?"*":""))):"-")+" kanały "+(rig?rig.kanaly.Length:0));
+   foreach(var et in new[]{"zamk","otw"}){ if(et=="otw"){if(!rig)break;rig.interakcjaNaEkspozycji=false;rig.Ustaw(true);typeof(BraxChampionsDrzwiSalonu).GetMethod("Update",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(rig,null);}
+    using var w=new BinaryWriter(File.Create("wy/"+Path.GetFileNameWithoutExtension(f)+"_"+et+".bin"));foreach(var mf in T[0].GetComponentsInChildren<MeshFilter>(true)){var mm=mf.sharedMesh;var M=mf.transform.WM;w.Write(mf.name);var mr=mf.GetComponent<MeshRenderer>();w.Write(mr.sharedMaterials.Length);foreach(var q in mr.sharedMaterials)w.Write(q.name);w.Write(mm.v.Length);foreach(var p in mm.v){var q=N.Vector3.Transform(new N.Vector3(p.x,p.y,p.z),M);w.Write(q.X);w.Write(q.Y);w.Write(q.Z);}w.Write(mm.t.Length);foreach(var t in mm.t){w.Write(t.Length);foreach(var i in t)w.Write(i);}}w.Write("KONIEC");}
+  }Console.WriteLine("BŁĘDÓW "+zle);return zle;}}

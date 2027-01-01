@@ -15,6 +15,8 @@ public static class BraxChampionsDrzwiSalonuBuild
             else if (t.name.StartsWith("BX_DoorPivot_", StringComparison.Ordinal)) strona = t.name.Substring("BX_DoorPivot_".Length);
             else continue;
             if (strona != "FL" && strona != "FR" && strona != "RL" && strona != "RR") continue;
+            // 2.01: R9 i VANTA X mają Door_L/Door_R wewnątrz BX_DoorPivot_* - dwa zawiasy na jednych drzwiach dawały 130° i drzwi w błotniku
+            if (skrzydla.Exists(s => t != s.zawias && t.IsChildOf(s.zawias))) continue;
             foreach (var part in t.GetComponentsInChildren<Transform>(true))
                 GameObjectUtility.SetStaticEditorFlags(part.gameObject, 0);
             skrzydla.Add(new BraxChampionsDrzwiSalonu.Skrzydlo {
