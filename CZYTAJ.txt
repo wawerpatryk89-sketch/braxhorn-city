@@ -8,10 +8,13 @@ Pobranie na komputerze z grą, z folderu BRAXHORN\pobieranie:
   powershell -ExecutionPolicy Bypass -File pobierz_paczke.ps1 -Galaz ruchy-postaci -Nazwa ruchy-postaci
 Paczka ma 742 MB i rozpakuje się do BRAXHORN\paczki\ruchy-postaci. Potem zacznij od CZYTAJ.txt w środku.
 
+Decyzja właściciela, 2.01.2027, 00:46: z tego mają być animacje do całej gry, dla NPC-ów i dla wszystkich, także dla zawodników ligi.
+W CZYTAJ.txt w środku paczki jest jeszcze starsze zdanie, że liga tylko za osobną zgodą. Obowiązuje to, co tutaj i na tablicy.
+
 Najkrócej:
 1. URUCHOM.bat włącza narzędzie w przeglądarce.
 2. DoUnity: pliki do Assets/PlayableGenerated/Mistrzowie/Zycie/Resources/ZycieMM/Wlasne. Najpierw kopia starego folderu i jedna postać.
-   Obejrzeć w grze z bliska, pokazać właścicielowi, reszta po jego zgodzie.
+   Obejrzeć w grze z bliska, pokazać właścicielowi, potem wszyscy.
 3. Format BRW1 bez zmian, kodu gry nie trzeba ruszać. Walk w plikach nie ma, więc walki zostają takie, jakie są.
 
 Sprawdzone poza Unity: wszystkie pliki odczytane tak, jak czyta je gra, zero błędów.
