@@ -1,0 +1,222 @@
+{
+  "name": "Wieża zegarowa",
+  "unit": "1 m",
+  "unityOrigin": "środek spodu podstawy, poziom gruntu",
+  "files": [
+    {
+      "file": "README.md",
+      "bytes": 2193,
+      "sha256": "c58918c9625bc55db22784783a911aa413078eaaf06c4954302f50b1516610cb"
+    },
+    {
+      "file": "WIEZA.blend",
+      "bytes": 1955569,
+      "sha256": "9d09172122eee5413a172e5d73e6b36930ecbaf1177783543821b46b7c5a52c9"
+    },
+    {
+      "file": "WIEZA_KOLIZJE.glb",
+      "bytes": 33936,
+      "sha256": "e25ac4e2afb94daf7dba929414c9c377d95f99fbea02fa5872d614f0f013ab78"
+    },
+    {
+      "file": "WIEZA_LOD0.glb",
+      "bytes": 41246540,
+      "sha256": "c80e37a386f35e9f4fcdd06636bd0d983f35e5da7785694efb583f04ca63a7fd"
+    },
+    {
+      "file": "WIEZA_LOD1.glb",
+      "bytes": 11621336,
+      "sha256": "1509a1a7d43e68506c6177117fadfaecb00806d5d75534179572f4071f4f8c1c"
+    },
+    {
+      "file": "WIEZA_LOD2.glb",
+      "bytes": 3137944,
+      "sha256": "c3e65ae7add12d7796cb83c040201af3a601ca4ebfea85dbe721b9d04fc30509"
+    },
+    {
+      "file": "WIEZA_demo.html",
+      "bytes": 9666765,
+      "sha256": "522947b6743d11beda06d4694fdc297188679913c5e5b8f4cb03760e74275b50"
+    },
+    {
+      "file": "ZESTAWIENIE.md",
+      "bytes": 3895,
+      "sha256": "a470a4e52ad48714fc60a3c2bbfa521c98ae51462af5c7777a34a2f8db87736b"
+    },
+    {
+      "file": "dzwiek/dzwon_wiezy.wav",
+      "bytes": 1248044,
+      "sha256": "a3ccbf6bdfc649f7ebd8913cf2990a46f2b2ae5241cd0fd3d34c2b9fe30d3c49"
+    },
+    {
+      "file": "skrypt/WiezaZegarowa.cs",
+      "bytes": 7284,
+      "sha256": "76c01f7273843a8545d17eef8e76c45d440f052c53a4043badef0d685c4b822c"
+    },
+    {
+      "file": "tekstury/Braz_BaseColor.jpg",
+      "bytes": 124439,
+      "sha256": "ac6cf499f9d97fe419ce04fd6afee7fb9741eba22ace87797ac8dc60d0f94f1e"
+    },
+    {
+      "file": "tekstury/Braz_Normal.jpg",
+      "bytes": 255432,
+      "sha256": "5067b53d281de6d3ae4ed047e971d1b7cecdf93bcd1bdb574903a1b47823ea40"
+    },
+    {
+      "file": "tekstury/Braz_ORM.jpg",
+      "bytes": 316597,
+      "sha256": "cfd406b755b303433aac8fe67a33b755c23d9892f53fde34bb4d7406f55117c2"
+    },
+    {
+      "file": "tekstury/Granit_BaseColor.jpg",
+      "bytes": 1205997,
+      "sha256": "81e0e5f007401a7f113f15dd53860186c2a7f3fbab8f6930291fc56fc27446f0"
+    },
+    {
+      "file": "tekstury/Granit_Normal.jpg",
+      "bytes": 3022372,
+      "sha256": "faff767d1d10268c3a8ec1da77812b922f2e6591038471ff4b44ccb446c30a03"
+    },
+    {
+      "file": "tekstury/Granit_ORM.jpg",
+      "bytes": 1980109,
+      "sha256": "489560a706dc7766c7704df829e1810843423f4e3b5b501e04d899f3ac901a91"
+    },
+    {
+      "file": "tekstury/Miedz_BaseColor.jpg",
+      "bytes": 998118,
+      "sha256": "bf35b5c6fa8abf06321be406a73e3e326d1a6a3dc8682cfd2c5ef4977aab712d"
+    },
+    {
+      "file": "tekstury/Miedz_Normal.jpg",
+      "bytes": 687084,
+      "sha256": "e1e65fee1598da63d617f8622ec5cf34382812b1d048d0cf4a54a85676b01fd0"
+    },
+    {
+      "file": "tekstury/Miedz_ORM.jpg",
+      "bytes": 2568167,
+      "sha256": "900086618cab9d666db74210607c75f48d3436c9450ca50f67ccf29b1f5eb05d"
+    },
+    {
+      "file": "tekstury/Okna_BaseColor.jpg",
+      "bytes": 255975,
+      "sha256": "6bb312b94bd0791304333a8b3e087cdcb93dd38fcbff71ef0637bab226afc1b3"
+    },
+    {
+      "file": "tekstury/Okna_Emission.jpg",
+      "bytes": 321205,
+      "sha256": "55ce0074822fdffcdd9dc90652351a7dc91521901d4316c36b6ff30a856caf15"
+    },
+    {
+      "file": "tekstury/Okna_Normal.jpg",
+      "bytes": 239827,
+      "sha256": "6448a418ac99be29ef26e03b708e87d483f50e0ee4d82219ab8ee7d54b1bf0b5"
+    },
+    {
+      "file": "tekstury/Okna_ORM.jpg",
+      "bytes": 342019,
+      "sha256": "20ffa02744e0b613ba786bfb6e52dacdb6a1df9e260ab47dd49b3acdb5c0251f"
+    },
+    {
+      "file": "tekstury/Stal_BaseColor.jpg",
+      "bytes": 60172,
+      "sha256": "95dc8d217353243ecb677051ea716b6a0c5eaf18104e4c65fc51cf751ff45adb"
+    },
+    {
+      "file": "tekstury/Stal_Normal.jpg",
+      "bytes": 57132,
+      "sha256": "ae0d855c9f8952868fedea9f14de5408448ca355fd9cca4ad171486476c448d2"
+    },
+    {
+      "file": "tekstury/Stal_ORM.jpg",
+      "bytes": 198405,
+      "sha256": "c274ff2a267b8267b1b9c6d01f93eb69f0cc1e158a271e41dfccfc7832dbf503"
+    },
+    {
+      "file": "tekstury/StareZloto_BaseColor.jpg",
+      "bytes": 213153,
+      "sha256": "d50c1e98afcf9a359c41f729ad6c231fd6c7e59f1b62313ec7894c81c092b2f1"
+    },
+    {
+      "file": "tekstury/StareZloto_Normal.jpg",
+      "bytes": 105927,
+      "sha256": "50838829d5943bc1830dc040676908657b9fb4bc4dd2f9997f009b02a0f489df"
+    },
+    {
+      "file": "tekstury/StareZloto_ORM.jpg",
+      "bytes": 343456,
+      "sha256": "6db08214bae77cb74e77c9d9cf305a7cb13fde41a922537c1990e7349c4aefca"
+    },
+    {
+      "file": "tekstury/Tarcza_BaseColor.jpg",
+      "bytes": 716842,
+      "sha256": "c7f259cd9dfd190b8590b53da271cfcd225dd53c37755d8f7f09f17ce58accc4"
+    },
+    {
+      "file": "tekstury/Tarcza_Emission.jpg",
+      "bytes": 569917,
+      "sha256": "d4b84cec9cff7bd425903dced89b363677648d6b77505f675bbc48f9c3c7869b"
+    },
+    {
+      "file": "tekstury/Tarcza_Normal.jpg",
+      "bytes": 261867,
+      "sha256": "cf09864e3fc61d7b673395dface5a8d0bcdc1278ab1792e0a344a69172231453"
+    },
+    {
+      "file": "tekstury/Tarcza_ORM.jpg",
+      "bytes": 961558,
+      "sha256": "e8481dba52bf75bbf1f3770ebb10343c34c2fc9233a848b15dea60c3e680e0c8"
+    },
+    {
+      "file": "tekstury/Wapien_BaseColor.jpg",
+      "bytes": 4531505,
+      "sha256": "7e79587f48de352fd7ab30c581460696195d23c7f94c3be9e0c7985aefcf549b"
+    },
+    {
+      "file": "tekstury/Wapien_Normal.jpg",
+      "bytes": 11447199,
+      "sha256": "bca662bce58d8e8ca58dd0d14c9a27d16d1d1285bd19425e586d22aae8afed41"
+    },
+    {
+      "file": "tekstury/Wapien_ORM.jpg",
+      "bytes": 6657648,
+      "sha256": "6009dda60c7ae828b6da2e1e5dce96a4eebf0b76faa7831ba5f750976c414446"
+    },
+    {
+      "file": "widoki/01_przod.jpg",
+      "bytes": 104087,
+      "sha256": "a89f7ef03dc6f9fa402e2246b18f046dead80761e8a0b86d0e50275044717ca0"
+    },
+    {
+      "file": "widoki/02_ulica.jpg",
+      "bytes": 79663,
+      "sha256": "22bf1fa31d195a514915b63a865f262a9051e44969f10def3876f079181b9211"
+    },
+    {
+      "file": "widoki/03_noc.jpg",
+      "bytes": 122985,
+      "sha256": "7585aaeb3e1a25d7ed2a7cb657ccb9fe783a806d73a159b1e2840c69bc07de55"
+    },
+    {
+      "file": "widoki/04_zegar.jpg",
+      "bytes": 215545,
+      "sha256": "7d5434286450e670a37f47e13ccb47a8322fae3992807dc501a20ac2fc213452"
+    },
+    {
+      "file": "widoki/05_dzwon.jpg",
+      "bytes": 170154,
+      "sha256": "ad39d739cfd2447f7c4d02c6913bde7dc104f1fc6d01f90ef8b10b4f2a5a858c"
+    },
+    {
+      "file": "widoki/06_wejscie.jpg",
+      "bytes": 166001,
+      "sha256": "56c2019c8f21cd3bc3807815c7617ce85dd00b3f50644ca752171d6d7c99f5b9"
+    },
+    {
+      "file": "widoki/07_dach.jpg",
+      "bytes": 126875,
+      "sha256": "1038d96c620b552fb9e9d64c19217f41ee08915f24b6859a0d846697e38b0abe"
+    }
+  ]
+}
