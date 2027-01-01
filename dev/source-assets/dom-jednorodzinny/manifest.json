@@ -1,0 +1,48 @@
+{
+  "name": "Dom jednorodzinny z garażem",
+  "unit": "1 m",
+  "plot": "30 x 30 m",
+  "unityOrigin": "środek frontowej krawędzi działki, poziom gruntu, przód na −Z",
+  "files": [
+    {
+      "file": "DomJednorodzinnySetup.cs",
+      "bytes": 4729,
+      "sha256": "549a80d9a8458d111659f525e2ae9b3f108c4b273dc787ae442e8e8c1bb5df56"
+    },
+    {
+      "file": "Dom_Jednorodzinny.glb",
+      "bytes": 250049536,
+      "sha256": "47e21ffa3d5bd10e081f3026e90886b291639e5c5e534be784cc4dd09f16ebd6"
+    },
+    {
+      "file": "Dom_Rzut_wymiary.pdf",
+      "bytes": 42414,
+      "sha256": "9e8155332974fca17cb2fa6c2602473d2af171d15a2b300049721345154b853e"
+    },
+    {
+      "file": "Dom_jednorodzinny.blend",
+      "bytes": 85478196,
+      "sha256": "758b9b66290ea9212594d7fc5a0dacd00c67ec132be6e6974cedd045b0c32800"
+    },
+    {
+      "file": "README.md",
+      "bytes": 1803,
+      "sha256": "1899146982e35b9721989cde40055c32bf3bdb8eac703943c9c478c327cb9f9f"
+    },
+    {
+      "file": "Raport_importu.md",
+      "bytes": 4207,
+      "sha256": "55cce52a5ca9a7278ac32f2753ab28f237beedc95c36baed4842d71bcb871ac8"
+    },
+    {
+      "file": "widoki/01_Front_4K.jpg",
+      "bytes": 1353252,
+      "sha256": "0b4b621f29ad2312f9409e76d02e1cd39cb1c58a39559102665bcbf56608f8cc"
+    },
+    {
+      "file": "widoki/02_Ulica_i_ogrodzenie.jpg",
+      "bytes": 379618,
+      "sha256": "835aa7c08567ac9e2dfd9680f36ee77bb8f2d4dd917d7122f216674b0da4a310"
+    }
+  ]
+}
