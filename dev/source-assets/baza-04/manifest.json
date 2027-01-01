@@ -1,0 +1,1042 @@
+{
+  "name": "Baza_04, baza utrzymania dróg",
+  "unit": "1 m",
+  "unityOrigin": "środek frontowej krawędzi działki, poziom gruntu",
+  "files": [
+    {
+      "file": "Baza_04.blend",
+      "bytes": 5726912,
+      "sha256": "8f5bba6406563478f168b3bb28c0d4353b61f73723b1479598ac9ef0374cf3f8"
+    },
+    {
+      "file": "Baza_04_Barak_Wnetrze.glb",
+      "bytes": 339712,
+      "sha256": "47f191bf61a36a2fb5a1a152637544fcdaaf91b5d05763775e5a4a27689938aa"
+    },
+    {
+      "file": "Baza_04_Barak_Wyposazenie.glb",
+      "bytes": 270124,
+      "sha256": "e37db35604e44d8e49028421e797215b1e2f4c5a03767cfb36359aa85f33cb8d"
+    },
+    {
+      "file": "Baza_04_Barak_Zewn.glb",
+      "bytes": 325804,
+      "sha256": "9d95f5ebc0880cfff66431d205c275b1182628144db29c7820a964dd79d4b53d"
+    },
+    {
+      "file": "Baza_04_Hala_Wnetrze.glb",
+      "bytes": 736504,
+      "sha256": "78331843fdceac8e61558098a6a11efa927dd61cae2c444c1ae0886f4c5b517d"
+    },
+    {
+      "file": "Baza_04_Hala_Wyposazenie.glb",
+      "bytes": 853048,
+      "sha256": "47826a168ce4c639d1bdd7114e320e209e3fa39a547a6eb353b2254e4a577701"
+    },
+    {
+      "file": "Baza_04_Hala_Zewn.glb",
+      "bytes": 1243676,
+      "sha256": "f78fb9ca0acaf5452a4bef04ffab93937e9bf1bd08023ad3851af9e53c2203bb"
+    },
+    {
+      "file": "Baza_04_Klimat.glb",
+      "bytes": 4374280,
+      "sha256": "f97f518e9f5e37a113c1a7467af168bd8c45777e7e4eb4d11f41f3afc07085ab"
+    },
+    {
+      "file": "Baza_04_Kolizje.glb",
+      "bytes": 1152572,
+      "sha256": "3109b7a9895b6bef23b3395c77f9125a1dc482baf288107933945fa2dd270117"
+    },
+    {
+      "file": "Baza_04_Kontenery.glb",
+      "bytes": 447936,
+      "sha256": "8a25cc74300d800663220feceae3004a453740ca947d420fdc9842dfd07f322b"
+    },
+    {
+      "file": "Baza_04_Kotlownia_Wnetrze.glb",
+      "bytes": 510796,
+      "sha256": "e973ab4421d653e897d0aa8b1c448b7baf97fb4a0c780a0a7b59c39505b37f68"
+    },
+    {
+      "file": "Baza_04_Kotlownia_Zewn.glb",
+      "bytes": 494080,
+      "sha256": "4817592807097d7260bff71080e4f0fede0258663df7b6be1d58ba4e5676f10a"
+    },
+    {
+      "file": "Baza_04_Ogrodzenie.glb",
+      "bytes": 1157496,
+      "sha256": "d12dfc93d1c48f879228471944c2158199cfab13c9ace3f7b8d8a2fdaacf705e"
+    },
+    {
+      "file": "Baza_04_Podglad_1K.glb",
+      "bytes": 31835792,
+      "sha256": "f9dbf68ceb0f750d191c8aa763af5ff4f9ea3cab6af05650f9eaafc557dd6961"
+    },
+    {
+      "file": "Baza_04_Podziemia.glb",
+      "bytes": 637352,
+      "sha256": "70b10347637606f702a05c527cabe5e4a9a23fa4e1053de2d30a4e57a20885b4"
+    },
+    {
+      "file": "Baza_04_Portiernia_Wnetrze.glb",
+      "bytes": 108752,
+      "sha256": "6b8ec426a5123c9209c2b4cfce311c0b08467ed5c405a396f5111e247d618fc2"
+    },
+    {
+      "file": "Baza_04_Portiernia_Zewn.glb",
+      "bytes": 185996,
+      "sha256": "1195dcc25861dddeba39217c3d684c3b211cc03f5b1774e30539eafda39b647e"
+    },
+    {
+      "file": "Baza_04_Przepompownia.glb",
+      "bytes": 669316,
+      "sha256": "dac873b9b5da0aa1b818142e9b9e2d0542455afae706837bd6cdab216fab38e1"
+    },
+    {
+      "file": "Baza_04_Punkty.glb",
+      "bytes": 11280,
+      "sha256": "46ae7eb393a0dce728fbae9d534c558ace09908e6a0e2a7f4e7d68caaaed700a"
+    },
+    {
+      "file": "Baza_04_Rekwizyty.glb",
+      "bytes": 768888,
+      "sha256": "74076d8d1043f8bf0a137fb27ae8b01c31ac73a6d7fd867f1bc60d8426f4546d"
+    },
+    {
+      "file": "Baza_04_Rozdzielnia_Wnetrze.glb",
+      "bytes": 366472,
+      "sha256": "5b06325397479dbb4ce632e9f9b29f47948f833aa6047ff79f057223c04c3326"
+    },
+    {
+      "file": "Baza_04_Rozdzielnia_Zewn.glb",
+      "bytes": 201036,
+      "sha256": "4a2c775ab65693818994557d2155acaab1bd53e20ec577a58da38f64b3e997d9"
+    },
+    {
+      "file": "Baza_04_Rurociag.glb",
+      "bytes": 451252,
+      "sha256": "4ae61f43788e67392cb5348f3c5fafc3ee2b45a676ed810db3245b195c0c8ec0"
+    },
+    {
+      "file": "Baza_04_Sklad_Silosy.glb",
+      "bytes": 1335836,
+      "sha256": "ea78a8031bd44f053a523165e30724d74c58fd6fb7c3dae30a8340f24108c022"
+    },
+    {
+      "file": "Baza_04_Sprzet.glb",
+      "bytes": 2121620,
+      "sha256": "7d793e550c67f9a3ac872f15273e50a8f28341e52ff97166fdff2d272876764c"
+    },
+    {
+      "file": "Baza_04_Stacja_Paliw.glb",
+      "bytes": 319356,
+      "sha256": "b7d2516e4ea9c7c7bbf9bbf650dc60b188b35bc11832581caef4940adfc16674"
+    },
+    {
+      "file": "Baza_04_Swiatla.glb",
+      "bytes": 1155312,
+      "sha256": "ec2766b119823db8f328060f61f1cf5bfd4e082987df005359001a82ca3060db"
+    },
+    {
+      "file": "Baza_04_Teren.glb",
+      "bytes": 565264,
+      "sha256": "8759ac672ece68f6f3eba512fd6f204b07fec42cbc5b99ada65d46ec590ed9cf"
+    },
+    {
+      "file": "Baza_04_Warsztat_Wnetrze.glb",
+      "bytes": 1056528,
+      "sha256": "355723f24979cff1a63777e9c5bd2a20ba7d45cf658c891f542da1135cc5e594"
+    },
+    {
+      "file": "Baza_04_Warsztat_Wyposazenie.glb",
+      "bytes": 884168,
+      "sha256": "e74c35108f18dc14ac8b006516754376953eeebc1eee96a4d5487cf3644d9a16"
+    },
+    {
+      "file": "Baza_04_Warsztat_Zewn.glb",
+      "bytes": 414816,
+      "sha256": "52e1766fb566ab3e909f024b7f94fb26681a5743e3f0b095f7e22e74dd357459"
+    },
+    {
+      "file": "Baza_04_Wiata.glb",
+      "bytes": 370616,
+      "sha256": "b9db8f891e6d55fb40457aeaf08309f2862db859279c38b83b310c3032c7f27b"
+    },
+    {
+      "file": "Baza_04_Zielen.glb",
+      "bytes": 966776,
+      "sha256": "5f0ceea7c14c863b593a3da112e084710cc66b076a005affbaa247454e3130b8"
+    },
+    {
+      "file": "Dokumentacja/Baza_04_LOD_i_kolizje.cs.txt",
+      "bytes": 2582,
+      "sha256": "3d9dbffdbf4cbd6bcaa8706bb1568d8f6ece835fab039eb20e6ce26340e05d27"
+    },
+    {
+      "file": "Dokumentacja/Baza_04_Rzut_1.png",
+      "bytes": 270197,
+      "sha256": "3c5db879d36d3a37cdc59fa066f81c20e3ccda9f6b424410f88d324068f45021"
+    },
+    {
+      "file": "Dokumentacja/Baza_04_Rzut_2.png",
+      "bytes": 168690,
+      "sha256": "71956de975cc824cab6eae97a8b38179d7ce59ad15bcca754d2b434fe183a2b9"
+    },
+    {
+      "file": "Dokumentacja/Baza_04_Rzut_3.png",
+      "bytes": 415810,
+      "sha256": "7005235a391a63d662cb8b1fa3a3f079999047956d153bed21fa5ad0014e9899"
+    },
+    {
+      "file": "Dokumentacja/Baza_04_Rzut_i_tory.pdf",
+      "bytes": 120319,
+      "sha256": "0c21197634c1f52aa98c3462250432276371a21f83089ba74a04838f3865d579"
+    },
+    {
+      "file": "Dokumentacja/Baza_04_dane.json",
+      "bytes": 31106,
+      "sha256": "bf8434e392a89271760f290ed0377dea7a10b24047b697482196ff2eeac30700"
+    },
+    {
+      "file": "Dokumentacja/README.md",
+      "bytes": 17640,
+      "sha256": "ad07e94898c84c37016146c46b99af2e57cfb304f3bcb9103325801cdb39a251"
+    },
+    {
+      "file": "README.md",
+      "bytes": 1750,
+      "sha256": "40d9fb1b8d2fd47e0ae44ad04b3db5a6ac54880a393dfff8f87ac3952e012ba9"
+    },
+    {
+      "file": "Rendery/01_droga_dzien.jpg",
+      "bytes": 149411,
+      "sha256": "43699c638604a2f92ca11a2c0b1b8a9332aabe199be9819f6795e4a1c47dfe67"
+    },
+    {
+      "file": "Rendery/02_droga_noc_przed_pradem.jpg",
+      "bytes": 85195,
+      "sha256": "6991642def8a8e64dc2307f62bfeece2f1aa42e1df113f45c4cb59253f13e556"
+    },
+    {
+      "file": "Rendery/03_droga_zmierzch_po_wlaczeniu.jpg",
+      "bytes": 172480,
+      "sha256": "8dc6818ed9e00b9af4d4a85ab356cedf9ab7f127ff4168663b5dff37665f4bc9"
+    },
+    {
+      "file": "Rendery/04_plac_dzien.jpg",
+      "bytes": 230814,
+      "sha256": "fd7d000c16a5a4f58a09b01bc2294e2f3c0e6b8971506fe80f8b5116196bd35a"
+    },
+    {
+      "file": "Rendery/05_plac_zmierzch.jpg",
+      "bytes": 217384,
+      "sha256": "b19bdc3579e2bb414a0cf9aadec0ee4284e2a4d3a9ca4ea84a17c0879503c146"
+    },
+    {
+      "file": "Rendery/06_hala_dzien.jpg",
+      "bytes": 230327,
+      "sha256": "5d51d6657cf48e62651d8d09e73c760fdec7516c5acf39ce12cf78bd43efa8b6"
+    },
+    {
+      "file": "Rendery/07_hala_noc.jpg",
+      "bytes": 230332,
+      "sha256": "47b8f1fead51676fc58048ab307b89696859cb63bd17ec3f05d63fe9c45bd2bd"
+    },
+    {
+      "file": "Rendery/08_hala_noc_brama.jpg",
+      "bytes": 219120,
+      "sha256": "59b71f35083c3c363b536825715bce3c68bdb5d23b46fc997c3490231ea25ff8"
+    },
+    {
+      "file": "Rendery/09_warsztat_dzien.jpg",
+      "bytes": 190128,
+      "sha256": "4cda2065ef297941f13830a0eec845b9b202bf5a23dc1b14457f82f3efeee7f8"
+    },
+    {
+      "file": "Rendery/10_warsztat_noc.jpg",
+      "bytes": 216102,
+      "sha256": "20c11fe46bf8e83633b2209d3b623dafbe5e68a72041b81b575c309a38ea08db"
+    },
+    {
+      "file": "Rendery/11_szatnia_noc.jpg",
+      "bytes": 190475,
+      "sha256": "9d46fa6626b5ee2f53560202251879c9f6e598e7f5e083a5c0c90ec9f485f999"
+    },
+    {
+      "file": "Rendery/12_antresola_noc.jpg",
+      "bytes": 177706,
+      "sha256": "a7a8245134b58bf4996fcffbb8defc69839d88cc9ca86ea78f8bce8f8f0252b9"
+    },
+    {
+      "file": "Rendery/13_kantorek_noc.jpg",
+      "bytes": 187785,
+      "sha256": "4859f96bfbdafff0ca16bfaa0e57e7024fa448d37ee1e358a895ab7f1599d01c"
+    },
+    {
+      "file": "Rendery/14_portiernia_noc_przed_pradem.jpg",
+      "bytes": 139870,
+      "sha256": "391efac7ede8d380d03b1a83ecbff9e830107657f4b4ac16bdcd1d7db6ecd1f3"
+    },
+    {
+      "file": "Rendery/15_rozdzielnia_dzien.jpg",
+      "bytes": 106852,
+      "sha256": "404fcc49b920419449af73b4780da0caad05108a056c4352728034064e62b0a7"
+    },
+    {
+      "file": "Rendery/16_calosc_dzien.jpg",
+      "bytes": 195183,
+      "sha256": "7aaea21a790f25019c93cfb62fe5e4c029b1cc16adbe6dbbccc0b2233373c92e"
+    },
+    {
+      "file": "Rendery/17_calosc_zmierzch.jpg",
+      "bytes": 141489,
+      "sha256": "a2f909ef9c083946f143fcb3a88f58e6b5e7f1be64259aefa2a9ddb2b1ebe0f4"
+    },
+    {
+      "file": "Rendery/18_calosc_od_tylu.jpg",
+      "bytes": 203966,
+      "sha256": "ad89ce4e713a3bdce37cb94ccfb5e49ff2e4370b3496b5498e5d3ea1ddf72095"
+    },
+    {
+      "file": "Rendery/19_wlaz_przy_portierni.jpg",
+      "bytes": 201446,
+      "sha256": "fade5caaba143a356a056dd9550cddfc4b20e604fa90e8850820d7d6d9ee5675"
+    },
+    {
+      "file": "Rendery/20_kolektor.jpg",
+      "bytes": 322209,
+      "sha256": "91decf593249754ddea6a618ae7db2c8f268f19ff4ce180f8dbe424b1e8db5c9"
+    },
+    {
+      "file": "Rendery/21_skrytka.jpg",
+      "bytes": 238890,
+      "sha256": "e1d381a5c35077b4a2da2ce11def49faefb3e9245c721ae790bdb7cde1c8b507"
+    },
+    {
+      "file": "Rendery/22_sala_pomp.jpg",
+      "bytes": 206322,
+      "sha256": "813a962bdd52f6b02459a93bb164eaeb3cc741f873c26d180cc1d080a14a0257"
+    },
+    {
+      "file": "Rendery/23_zejscie_w_hali.jpg",
+      "bytes": 196936,
+      "sha256": "db28af219c096d432eb632edaa8c0bc3d9711d0de09fa1ea50114e4e05dda26f"
+    },
+    {
+      "file": "Rendery/24_zejscie_rampa.jpg",
+      "bytes": 307921,
+      "sha256": "cfc7277a15a11f49e500b4cda53a04053c3cdfe1ff04f7ba9e5bf6960cffd6b6"
+    },
+    {
+      "file": "Rendery/25_otwarty_kanal.jpg",
+      "bytes": 216181,
+      "sha256": "fcca8666d604d8af6f35b24134574b128bb41dd35ddf238688f2ecd26a5b86f8"
+    },
+    {
+      "file": "Rendery/26_zaplecze_dzien.jpg",
+      "bytes": 206109,
+      "sha256": "5d21c7ac655a126da43a105bdab29b21cd6e3c1cde19620775f6e920ba76da46"
+    },
+    {
+      "file": "Rendery/27_garaze_zmierzch.jpg",
+      "bytes": 146465,
+      "sha256": "643186fe90f2625f5f3de4a9a16c7f8f633ee783e11af5d80fe6184023cf3464"
+    },
+    {
+      "file": "Rendery/28_pomost_dzien.jpg",
+      "bytes": 226409,
+      "sha256": "7bb01acb41da3a362859e13c1bd15faa170fe1a834481c761652383dd6762202"
+    },
+    {
+      "file": "Rendery/29_barak_noc.jpg",
+      "bytes": 184075,
+      "sha256": "2b9d312d93a72c8d45c6663ebaed6942d7450974f86c11830adee130e2b287d2"
+    },
+    {
+      "file": "Rendery/30_ognisko_noc.jpg",
+      "bytes": 155302,
+      "sha256": "098032c18b4b5b763c6d606f140f602b137bf81487658258b8216741b2fa2696"
+    },
+    {
+      "file": "Rendery/31_kotlownia_noc.jpg",
+      "bytes": 201963,
+      "sha256": "d12f6ed5b9641543afeff2ee6ee2a0c9e201579dd25e06e0b41aacc763ef4561"
+    },
+    {
+      "file": "Rendery/32_dachy_dzien.jpg",
+      "bytes": 210260,
+      "sha256": "957335411c5ba78ffb91064f29609fbe555957a04b41bcf10b5af2f48170e78e"
+    },
+    {
+      "file": "Rendery/33_kontenery_dzien.jpg",
+      "bytes": 190549,
+      "sha256": "b386249e1b1c99321e21000ed98cd7967d3160ad03569da4040d96ce71822fdf"
+    },
+    {
+      "file": "Rendery/34_stacja_zmierzch.jpg",
+      "bytes": 149749,
+      "sha256": "b4dcf1c4917bb28d9b1f4de648733f7de9d136220b4b2e99370b877fe84472ec"
+    },
+    {
+      "file": "Rendery/35_las_dzien.jpg",
+      "bytes": 229321,
+      "sha256": "536e0ea8bfa4f37304a2464d556eba7d8e730f174590a029319a4087bff997a8"
+    },
+    {
+      "file": "Rendery/36_las_noc.jpg",
+      "bytes": 138535,
+      "sha256": "a71ef8cd3121d3419612922661bbc4e6589cb346b688a9e9b060f03189036498"
+    },
+    {
+      "file": "Rendery/37_front_hali_dzien.jpg",
+      "bytes": 328665,
+      "sha256": "7c8fb625e0b85171e1e51b575f5413d0aed91d363b2280c738ae9f1c37105009"
+    },
+    {
+      "file": "Rendery/Stany_zamkniete_otwarte_1.jpg",
+      "bytes": 737422,
+      "sha256": "887db1787df7d74bee0243c53af4b87180687da5ba0f40a4f13c5bf612e185c0"
+    },
+    {
+      "file": "Rendery/Stany_zamkniete_otwarte_2.jpg",
+      "bytes": 692659,
+      "sha256": "35c4ff226349549fedee6bc6c5e2612c5cad6e7434c80f5afdd60717ddaf936d"
+    },
+    {
+      "file": "Rendery/Stany_zamkniete_otwarte_3.jpg",
+      "bytes": 814755,
+      "sha256": "83a3ace41bf44941c93af210eb5fd828ecf3d50df255e8e12223542b81dc5f71"
+    },
+    {
+      "file": "Rendery/Stany_zamkniete_otwarte_4.jpg",
+      "bytes": 892338,
+      "sha256": "16cc193a25f1a6b4d9af81ce6eb168f3679f6dd7ca944a362ac13238e0d88463"
+    },
+    {
+      "file": "Tekstury/T_Asfalt_BaseColor.jpg",
+      "bytes": 3909546,
+      "sha256": "cc6e913bd9bcfa19d766e564153fd336a4b6acec55f413ed3dd2d908879e5c30"
+    },
+    {
+      "file": "Tekstury/T_Asfalt_MaskURP.png",
+      "bytes": 16848126,
+      "sha256": "24de4c19c3f17a8cdfe0eec758a3bb125a4ab52aad8e75eb52fc5ce93af9a5d3"
+    },
+    {
+      "file": "Tekstury/T_Asfalt_Normal.jpg",
+      "bytes": 13552632,
+      "sha256": "9373f3350a29f0a99c624ec362666a5564ba46210db538a26113f870eaba1b9a"
+    },
+    {
+      "file": "Tekstury/T_Asfalt_ORM.jpg",
+      "bytes": 5479425,
+      "sha256": "0eba05dedb6a32fc66e61deb00ef0a0f59a0b860b96a007dfcc29f7316ee0bcd"
+    },
+    {
+      "file": "Tekstury/T_Beton_BaseColor.jpg",
+      "bytes": 3227382,
+      "sha256": "b1e241649f72b58381c69be86e5050733dd36cc4d41e04397ae654d20bccbc8a"
+    },
+    {
+      "file": "Tekstury/T_Beton_MaskURP.png",
+      "bytes": 14578458,
+      "sha256": "628eafb1e6b62b2df797f32dbffbc28aff59443e57e8b6615c3e0a98cb8ced28"
+    },
+    {
+      "file": "Tekstury/T_Beton_Normal.jpg",
+      "bytes": 6831276,
+      "sha256": "4cf65dbcef4c8202b2092a4c11d52dab2cef12a14703a068eac1ff37370b518b"
+    },
+    {
+      "file": "Tekstury/T_Beton_ORM.jpg",
+      "bytes": 3649061,
+      "sha256": "83ddcb8c6ac9ca16bbf8a17382a489b886c31916b0e5b2b604d2f08b59e5013f"
+    },
+    {
+      "file": "Tekstury/T_BlachaJasna_BaseColor.jpg",
+      "bytes": 2648246,
+      "sha256": "3140f245404f5c7de168f3711ebd122f849ffc8dba352f366afb665104f5c1ff"
+    },
+    {
+      "file": "Tekstury/T_BlachaJasna_MaskURP.png",
+      "bytes": 5085699,
+      "sha256": "88da57455f31d5899c852f2e65e8d89fe9911dfeca40db3a35a24b108495a3b8"
+    },
+    {
+      "file": "Tekstury/T_BlachaJasna_Normal.jpg",
+      "bytes": 3410232,
+      "sha256": "3eb3b560eaca7e6487ed6a1ed2de449029c2d9dedc21ae7ce7ce5f694e1fc2cb"
+    },
+    {
+      "file": "Tekstury/T_BlachaJasna_ORM.jpg",
+      "bytes": 2172211,
+      "sha256": "3a1bdf64ebe61a2d0042498a1658d90590ee4bd3958abdc696b504ccf9a084eb"
+    },
+    {
+      "file": "Tekstury/T_BlachaRyflowana_BaseColor.jpg",
+      "bytes": 2723623,
+      "sha256": "60d1780ecffe365de269a203b0f4ecf0a4c21d119c2ed315d4a23288f325666f"
+    },
+    {
+      "file": "Tekstury/T_BlachaRyflowana_MaskURP.png",
+      "bytes": 7494923,
+      "sha256": "b34f3a0729e41bf589c7b2d3f51636a68fa5da42933859b33eb42e5d48b0298f"
+    },
+    {
+      "file": "Tekstury/T_BlachaRyflowana_Normal.jpg",
+      "bytes": 5372772,
+      "sha256": "cec0a7ff35052e94441f22e444fc8e6cd27b8276cde0ef9250bcf742ca6eaf44"
+    },
+    {
+      "file": "Tekstury/T_BlachaRyflowana_ORM.jpg",
+      "bytes": 2156520,
+      "sha256": "4fa77bda189dffe6393bd9bfb3ea229d95b89ea51ee1b43e5da7fd3b8b850d5b"
+    },
+    {
+      "file": "Tekstury/T_BlachaZielona_BaseColor.jpg",
+      "bytes": 1756150,
+      "sha256": "459306960482bcf5be4a66d6f783b3e0ec002de92706e127c94faee21ad45373"
+    },
+    {
+      "file": "Tekstury/T_BlachaZielona_MaskURP.png",
+      "bytes": 4638164,
+      "sha256": "1be93552de617c2eb055039f3a156d6ecfd59260ec3c7005af8edd2b99d55e17"
+    },
+    {
+      "file": "Tekstury/T_BlachaZielona_Normal.jpg",
+      "bytes": 2969321,
+      "sha256": "48c2ede61cbe5f3132457601e9fc29687d5812d6e7ce4977a16101a2e567198a"
+    },
+    {
+      "file": "Tekstury/T_BlachaZielona_ORM.jpg",
+      "bytes": 1925317,
+      "sha256": "fa6d4873615d6d169e12981f95948ecefa127c0e87be7af690bba5fea282c862"
+    },
+    {
+      "file": "Tekstury/T_Cegla_BaseColor.jpg",
+      "bytes": 3995303,
+      "sha256": "a123d090d0118d08d4a59382f2815513c25be6532f2f9998669a02c59f527412"
+    },
+    {
+      "file": "Tekstury/T_Cegla_MaskURP.png",
+      "bytes": 14013592,
+      "sha256": "e3a737db04a8be07393c27c9139e9d76b506bb73b9a115bb4d32a9aaca93fa62"
+    },
+    {
+      "file": "Tekstury/T_Cegla_Normal.jpg",
+      "bytes": 13101248,
+      "sha256": "607843a3570424c1af79c828b1fbfd962bc755c63678bfcdba943cf63b875695"
+    },
+    {
+      "file": "Tekstury/T_Cegla_ORM.jpg",
+      "bytes": 4123680,
+      "sha256": "429f8357e3ff03f792d26ad194132a1a2ed2f0f72bff2787eb5f4e61848bba4d"
+    },
+    {
+      "file": "Tekstury/T_Dekale2_BaseColor.png",
+      "bytes": 11096120,
+      "sha256": "3f418b0c60130c6a25919d25b0309f85670934bcd8d21f4ce48190e9efcf1725"
+    },
+    {
+      "file": "Tekstury/T_Dekale2_MaskURP.png",
+      "bytes": 256585,
+      "sha256": "d7ecf2dc94065f3a58422c544488b62f435efd92082ceb044ce9c42dc38c0ec8"
+    },
+    {
+      "file": "Tekstury/T_Dekale2_Normal.jpg",
+      "bytes": 370734,
+      "sha256": "97eb9e74f5acc20dbd6a8b60374b3087e20d94abf88161f67dc897f02d8fa1cc"
+    },
+    {
+      "file": "Tekstury/T_Dekale2_ORM.jpg",
+      "bytes": 301611,
+      "sha256": "d1ebd9f01d4e07b39a0d1e392d9bd8a0e40e43d44da33bf3104310e33d7d592f"
+    },
+    {
+      "file": "Tekstury/T_Dekale_BaseColor.png",
+      "bytes": 19281605,
+      "sha256": "9a9efe4e70451f6daf9600908b9e9bb8c437447992762b254d44f85fb6b12f19"
+    },
+    {
+      "file": "Tekstury/T_Dekale_MaskURP.png",
+      "bytes": 75778,
+      "sha256": "49f7c1fa997c271557cf882512d96a34d62670a4a1554574bf9e3ad49b2bb5a3"
+    },
+    {
+      "file": "Tekstury/T_Dekale_Normal.jpg",
+      "bytes": 704380,
+      "sha256": "68c58c875162f38e813e81a6f68ceb365c22f973c11977dc433251b56ceb14cb"
+    },
+    {
+      "file": "Tekstury/T_Dekale_ORM.jpg",
+      "bytes": 199920,
+      "sha256": "4f705fec606116a289357602dff4355f2564e4cc0fe07a84902b6de4b1199fe7"
+    },
+    {
+      "file": "Tekstury/T_DrzwiTablice_BaseColor.jpg",
+      "bytes": 3267105,
+      "sha256": "356dd8340469f3a0b72a955e8dfa3e78fab13c1c1e4e6bf70e732d2c9cc20aa3"
+    },
+    {
+      "file": "Tekstury/T_DrzwiTablice_MaskURP.png",
+      "bytes": 4126579,
+      "sha256": "2faf8689a11cff3678c37400cba3d119f1b1315e4e346c819308b9cbe5845b08"
+    },
+    {
+      "file": "Tekstury/T_DrzwiTablice_Normal.jpg",
+      "bytes": 2989495,
+      "sha256": "0563213fa4f565997fb617d08a1fff91fe2fed1ad30f127139c2c47b2bbbdb81"
+    },
+    {
+      "file": "Tekstury/T_DrzwiTablice_ORM.jpg",
+      "bytes": 1726099,
+      "sha256": "f638b3fc08c1f6ef21d1cded76cfcb4ad78145d27f205edfacfc44eca876e0b1"
+    },
+    {
+      "file": "Tekstury/T_Grunt_BaseColor.jpg",
+      "bytes": 5271144,
+      "sha256": "472533650c606dc8d4c8a0ce42599d5ac5b31111187779540e09132d9e75fe95"
+    },
+    {
+      "file": "Tekstury/T_Grunt_MaskURP.png",
+      "bytes": 18151349,
+      "sha256": "3a5c6c16c94affe27341ef74b1c83a3d7c59f7d43c22e6eeb7848333e4cbd499"
+    },
+    {
+      "file": "Tekstury/T_Grunt_Normal.jpg",
+      "bytes": 16991611,
+      "sha256": "e020494287d0f0ecca01151b80271625d4b7c6a098db8d1f19239269543f9c20"
+    },
+    {
+      "file": "Tekstury/T_Grunt_ORM.jpg",
+      "bytes": 6513215,
+      "sha256": "7e9d7e945989bb63df4f2577c736ba73adcf2ac072c78368fd381ccc154a493c"
+    },
+    {
+      "file": "Tekstury/T_Lamperia_BaseColor.jpg",
+      "bytes": 1954273,
+      "sha256": "2bea5e90588d8108f10f15b573da7c10baecd349df18d6996b109dfd83c6506d"
+    },
+    {
+      "file": "Tekstury/T_Lamperia_MaskURP.png",
+      "bytes": 4858186,
+      "sha256": "8e8cf63f45234e284c24cb21c49d49eedf2dfd53e7686abc0889b2f2306b89f8"
+    },
+    {
+      "file": "Tekstury/T_Lamperia_Normal.jpg",
+      "bytes": 2920356,
+      "sha256": "035f948b19422fda23001460c431cf3549ee932a82d4279984ec1e80e06cad64"
+    },
+    {
+      "file": "Tekstury/T_Lamperia_ORM.jpg",
+      "bytes": 1649250,
+      "sha256": "c42ed3171be143638ad207dafca1d5dd3b239e9574e113d3264fc03f421b24a2"
+    },
+    {
+      "file": "Tekstury/T_Ocynk_BaseColor.jpg",
+      "bytes": 2550379,
+      "sha256": "5338f3c01e55e16115ef61b80735678489321905f43ebbe7389caa9fa8bc81f0"
+    },
+    {
+      "file": "Tekstury/T_Ocynk_MaskURP.png",
+      "bytes": 4882137,
+      "sha256": "09aed0e7474d54620d593880dc5d1f4d85e5c0be0a907df71cc8b04c582eb923"
+    },
+    {
+      "file": "Tekstury/T_Ocynk_Normal.jpg",
+      "bytes": 1732757,
+      "sha256": "bc18bb590e292575d93a33491d39f7023768896b1cd217316cc5959a45cd4d51"
+    },
+    {
+      "file": "Tekstury/T_Ocynk_ORM.jpg",
+      "bytes": 2346833,
+      "sha256": "fc745510cf80f0b09cbf1a14bd5220ebc64cdab60b0906d1f7d355880c1290e7"
+    },
+    {
+      "file": "Tekstury/T_PlacBeton_BaseColor.jpg",
+      "bytes": 3902549,
+      "sha256": "2a88b9379cb59cb11369fc9f0b634aefdef5c5532672b4d4fc257510ea7a713c"
+    },
+    {
+      "file": "Tekstury/T_PlacBeton_MaskURP.png",
+      "bytes": 16030607,
+      "sha256": "33483ead545f5aa0ead38961ec9dce32e67a202036de54b6d2d67ebacbb87559"
+    },
+    {
+      "file": "Tekstury/T_PlacBeton_Normal.jpg",
+      "bytes": 6884840,
+      "sha256": "078f6cd4a25b06bc5fd2ddb29c65142b4089afdb57494c406b9d9f0f2de92bce"
+    },
+    {
+      "file": "Tekstury/T_PlacBeton_ORM.jpg",
+      "bytes": 3767758,
+      "sha256": "8098c2b0ad621253c7865fc340335e01bdc4e54c8431db9e545c3607ae69dc0e"
+    },
+    {
+      "file": "Tekstury/T_Posadzka_BaseColor.jpg",
+      "bytes": 2170221,
+      "sha256": "4e85bf62d4da1a6e79e0fd393cf7d168d722bf3f6457f9ecd0d66d935e61815c"
+    },
+    {
+      "file": "Tekstury/T_Posadzka_MaskURP.png",
+      "bytes": 4320826,
+      "sha256": "4187c3d1d5e5be608035ab2ca49bc37ac5c731528d103c28d4f0d1c1fa3cd546"
+    },
+    {
+      "file": "Tekstury/T_Posadzka_Normal.jpg",
+      "bytes": 3567035,
+      "sha256": "107ea4e41847a5b7296b118ce5bf9d0755241b043154215197646f08da16c3be"
+    },
+    {
+      "file": "Tekstury/T_Posadzka_ORM.jpg",
+      "bytes": 842908,
+      "sha256": "a6f37f2835d56863c6023f37c15e9b4b671d5e45dcd3d55f1902391ad7b6459b"
+    },
+    {
+      "file": "Tekstury/T_Rekwizyty_BaseColor.jpg",
+      "bytes": 2985001,
+      "sha256": "10de9922a04946bb7fe2d15d770975ff2d750c7b345461e9ea5f0faa17eb5e60"
+    },
+    {
+      "file": "Tekstury/T_Rekwizyty_MaskURP.png",
+      "bytes": 3790239,
+      "sha256": "ec60e611fee40b1a1c98bae15e024e175fc35f1b0a8e74ec7df0ade49ebcc4f0"
+    },
+    {
+      "file": "Tekstury/T_Rekwizyty_Normal.jpg",
+      "bytes": 2901881,
+      "sha256": "8c3c8481d50c697000d6936a5e780121316960054ae8969762b274df05b5f951"
+    },
+    {
+      "file": "Tekstury/T_Rekwizyty_ORM.jpg",
+      "bytes": 1540050,
+      "sha256": "f24e65c88cbb4281df92571804b72b81c353a44e3f04db939259d6db8d2140c2"
+    },
+    {
+      "file": "Tekstury/T_Siatka_BaseColor.png",
+      "bytes": 3193277,
+      "sha256": "a0df6eede0bb849d2ca6908d963dff46a9a80268760a09a83ad0c01a0e245d36"
+    },
+    {
+      "file": "Tekstury/T_Siatka_MaskURP.png",
+      "bytes": 1960935,
+      "sha256": "0874efe07481080fe67cf5952c260f565e705be9496096dc4363799faa434a8a"
+    },
+    {
+      "file": "Tekstury/T_Siatka_Normal.jpg",
+      "bytes": 993717,
+      "sha256": "d99c82df392a3b57c44f36a05cadcafc767b1dc771d34ac3fcc87068865b1ff7"
+    },
+    {
+      "file": "Tekstury/T_Siatka_ORM.jpg",
+      "bytes": 1038293,
+      "sha256": "50c5262281148059307306f2215328aa234df1ad6a7c9b6ad7b21dea546e7096"
+    },
+    {
+      "file": "Tekstury/T_StalRdza_BaseColor.jpg",
+      "bytes": 1991595,
+      "sha256": "1a09f2fedfbf939c84843eaa94eb355116e1d95ba436c897bfce7efe184d0b48"
+    },
+    {
+      "file": "Tekstury/T_StalRdza_MaskURP.png",
+      "bytes": 5584560,
+      "sha256": "f0f8240cacf44e52fc4a9c9d0dc9770558273d772fdd5ce4bfe0fbd6af78afe7"
+    },
+    {
+      "file": "Tekstury/T_StalRdza_Normal.jpg",
+      "bytes": 4015819,
+      "sha256": "7734f932d0aa0d1327385052da5698dc5827b9282a542d64e9604cb44ec240be"
+    },
+    {
+      "file": "Tekstury/T_StalRdza_ORM.jpg",
+      "bytes": 2425850,
+      "sha256": "ca8329399fa27dcfa44a757074e4eca897361019578335f9091cb4a2d4be541e"
+    },
+    {
+      "file": "Tekstury/T_Sypkie_BaseColor.jpg",
+      "bytes": 6434919,
+      "sha256": "e5fe7773084864e4a4ecdfe0255e6241021a77a84ee099d2c39f09ae06c3c165"
+    },
+    {
+      "file": "Tekstury/T_Sypkie_MaskURP.png",
+      "bytes": 18951413,
+      "sha256": "f562e2529261bd6a0907d5b4ad9254f6451790b46a1f22e4404964857d22b5c2"
+    },
+    {
+      "file": "Tekstury/T_Sypkie_Normal.jpg",
+      "bytes": 22427418,
+      "sha256": "7daa16371dab12f8cfe5386bd5f3e80b612cddd264de5c7db36df65f6b716384"
+    },
+    {
+      "file": "Tekstury/T_Sypkie_ORM.jpg",
+      "bytes": 6439332,
+      "sha256": "64650494347a790b6fd064ca6f6a1475a8bb3909bffade86f7ac0a6875a8e6a0"
+    },
+    {
+      "file": "Tekstury/T_SzkloBrudne_BaseColor.png",
+      "bytes": 10951871,
+      "sha256": "36c895ec4f89a6d9e550c77512d8f4fa23e01302b6bdf33fdd27f0dd4112dce7"
+    },
+    {
+      "file": "Tekstury/T_SzkloBrudne_MaskURP.png",
+      "bytes": 5646529,
+      "sha256": "4fbbd75bd772ea416edc070d09b1b44389bed42abee80cf6f3d1253bb36add73"
+    },
+    {
+      "file": "Tekstury/T_SzkloBrudne_Normal.jpg",
+      "bytes": 283525,
+      "sha256": "219a006e5167460c1c5d192426ce396ecbe5cf62f88a40e3e0162962c714bce0"
+    },
+    {
+      "file": "Tekstury/T_SzkloBrudne_ORM.jpg",
+      "bytes": 2658634,
+      "sha256": "5b24eb1a4a5de01a07f9895a2a0e8d70dc0fb6572922510a81c41e4ac8962593"
+    },
+    {
+      "file": "Tekstury/T_SzkloZbrojone_BaseColor.png",
+      "bytes": 9244903,
+      "sha256": "3416e6ecafeceb6cdbc2a8f372bdaa8bdc19426b22e716d0d6accc8cfb5717a9"
+    },
+    {
+      "file": "Tekstury/T_SzkloZbrojone_MaskURP.png",
+      "bytes": 6830811,
+      "sha256": "c385026195c0c57cd4eed3644fc39ddf365084171ed6488258df2a33829f1856"
+    },
+    {
+      "file": "Tekstury/T_SzkloZbrojone_Normal.jpg",
+      "bytes": 2063486,
+      "sha256": "fe151facc17914b253cf661a09ce71a6952b2af038cceaa35b3a958b2587597b"
+    },
+    {
+      "file": "Tekstury/T_SzkloZbrojone_ORM.jpg",
+      "bytes": 4478628,
+      "sha256": "5340f202ba6c052a4c3325b6d691e083b04acfac20ab82c655e62f448b406a2d"
+    },
+    {
+      "file": "Tekstury/T_Terakota_BaseColor.jpg",
+      "bytes": 2741199,
+      "sha256": "db6efaf2b6471259521b047798dd3f95edc51107c5dd6bf51594f3e1ea7dda39"
+    },
+    {
+      "file": "Tekstury/T_Terakota_MaskURP.png",
+      "bytes": 4041283,
+      "sha256": "3d66a806f5d90cfdb1759b8bf68ea1cb2fe65fcf4bb25c5c3a9ef8cdefab08b4"
+    },
+    {
+      "file": "Tekstury/T_Terakota_Normal.jpg",
+      "bytes": 1733764,
+      "sha256": "9d5da52306e0331d3d1b37e1379e125db894044a9a0106378e2825eeb6a9ea19"
+    },
+    {
+      "file": "Tekstury/T_Terakota_ORM.jpg",
+      "bytes": 1787943,
+      "sha256": "fa54675642a96c1a312aa6ca966113a92b029eb2a874909593e683811e57c058"
+    },
+    {
+      "file": "Tekstury/T_Tynk_BaseColor.jpg",
+      "bytes": 3011871,
+      "sha256": "b8da4509daec515174a1d1f6e269d66868cb89968f0395c0a3b1590352e62d00"
+    },
+    {
+      "file": "Tekstury/T_Tynk_MaskURP.png",
+      "bytes": 15960248,
+      "sha256": "ca03dd15d041ddef392d04c662b007d3eda880132d784c23596d58a13a132e19"
+    },
+    {
+      "file": "Tekstury/T_Tynk_Normal.jpg",
+      "bytes": 9370937,
+      "sha256": "bd063c161b4597835c95baa436422060ac87cadde841540f1f306d0098032d2f"
+    },
+    {
+      "file": "Tekstury/T_Tynk_ORM.jpg",
+      "bytes": 3452016,
+      "sha256": "b830ec066e4d367d341eba4c5b859ecd995d4382e1d6963e2de841e3c18d4bd6"
+    },
+    {
+      "file": "Tekstury/T_Zielen_BaseColor.png",
+      "bytes": 24626407,
+      "sha256": "21ea92f697d74aaf30d119b47a4c20ef6c0eb41f251c512348ab4d6194e3e062"
+    },
+    {
+      "file": "Tekstury/T_Zielen_MaskURP.png",
+      "bytes": 75537,
+      "sha256": "82d2c4de77d0cee30ee5b7175ad2362ac23365acec4294dbeaf9c591e6eb80b8"
+    },
+    {
+      "file": "Tekstury/T_Zielen_Normal.jpg",
+      "bytes": 1614599,
+      "sha256": "18e2197a922909097f8f2a0bfe2bf83ff3623cb739039deb4411217399b4d80d"
+    },
+    {
+      "file": "Tekstury/T_Zielen_ORM.jpg",
+      "bytes": 196896,
+      "sha256": "c9ae7d001fa763e42ca74b57afd75a2cdab811ecf9a6795595ec3db3b77265d2"
+    },
+    {
+      "file": "Tekstury/T_Znaki_BaseColor.jpg",
+      "bytes": 3993082,
+      "sha256": "1b416f933c28bdc2364fce9fdd1cf4e6cbf772a0115f34e28f36c6e876ca482a"
+    },
+    {
+      "file": "Tekstury/T_Znaki_MaskURP.png",
+      "bytes": 3348548,
+      "sha256": "369a041d21bf44f672a6431ba101a1b22e3ea5a32bb8f1df2dd879059ac166a2"
+    },
+    {
+      "file": "Tekstury/T_Znaki_Normal.jpg",
+      "bytes": 2444000,
+      "sha256": "8c4b13b61ec0571bc0303042aa8554c496f19b81c4459a3080959b998eb4512a"
+    },
+    {
+      "file": "Tekstury/T_Znaki_ORM.jpg",
+      "bytes": 1485689,
+      "sha256": "a9f75f42db9f5ef1df35b7a522427518b7d5d8d1f3168889d0d4b65e9b7cac13"
+    },
+    {
+      "file": "Tekstury/zrodla_generator/regions.json",
+      "bytes": 3044,
+      "sha256": "320b8a784735f4c2bc8ead4abad96e46b6a07b7d8a94119315ca103dd86d5db9"
+    },
+    {
+      "file": "Tekstury/zrodla_generator/tex_atlas.py",
+      "bytes": 24563,
+      "sha256": "7fec7a5e32e6543fdba51729703c4a6fcc635b66292ddaadc00b1d6098a14233"
+    },
+    {
+      "file": "Tekstury/zrodla_generator/tex_tile.py",
+      "bytes": 14649,
+      "sha256": "3d4054bd487e920de19a2f4b8905c15582bf130a4b2661319aad5d2281240374"
+    },
+    {
+      "file": "Tekstury/zrodla_generator/tex_v2.py",
+      "bytes": 20442,
+      "sha256": "1670b7a3e537ee43f041b3b19c19830b727e977a737dbbd6b4d67c092ca65647"
+    },
+    {
+      "file": "Tekstury/zrodla_generator/texlib.py",
+      "bytes": 4304,
+      "sha256": "30c0dc751ad91474e5e6de9451da53599f01b42f19804e0c25da17057edb9152"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Asfalt_Height.jpg",
+      "bytes": 3684401,
+      "sha256": "78f679705994b7c3a3c220ccdb4502a144c45ceb6ebeccad8311857beac579b8"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Beton_Height.jpg",
+      "bytes": 2237240,
+      "sha256": "ffa883804733c1df020890f6a8ef435ab55dace5742af7187c463e0001efd256"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_BlachaJasna_Height.jpg",
+      "bytes": 2009617,
+      "sha256": "789c4dd6ee00115bc395e4c1403ba339991d5a1415232389625bebc1e25fcae1"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_BlachaRyflowana_Height.jpg",
+      "bytes": 2537160,
+      "sha256": "58e1060cb72640ec1066f21895166ed89c1e476298e886bff20297b3875b60f2"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_BlachaZielona_Height.jpg",
+      "bytes": 1908958,
+      "sha256": "a6b3de34079a74ca1e2fd0a1e990d2c4305fce201e9261a08f7cdb03504dcf3b"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Cegla_Height.jpg",
+      "bytes": 2250511,
+      "sha256": "94857bdb5ef75200f77f97d52f6292b17e3c8da1457955309c53f5de05557461"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Dekale2_Height.jpg",
+      "bytes": 280389,
+      "sha256": "f142293e17992ac345d6a3d5153b763ba572a59cb0d4e59aad7391efe4d20c3d"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Dekale_Height.jpg",
+      "bytes": 350126,
+      "sha256": "5da3bf94643b6dd3648d0078d745f9d01e5aede91588ab02de130535a447201c"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_DrzwiTablice_Height.jpg",
+      "bytes": 542652,
+      "sha256": "f170ffa4e826091a67fa18898a5a383ab007577d3065adacc66268c3594ed3bc"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Grunt_Height.jpg",
+      "bytes": 2842515,
+      "sha256": "67abfb9e0a0fc2868841a2c18a7c0761c7ad0c3892301b78fd3ce9b2f777e26b"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Lamperia_Height.jpg",
+      "bytes": 1686656,
+      "sha256": "3d2322fdaaa56e34944771c5685636f3ce13127e8b1e2c852d47867f5fb7fbbc"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Ocynk_Height.jpg",
+      "bytes": 2385682,
+      "sha256": "4d74f8e2f544e0cade654d6fbd7b641ab94146791c1b7fa1100f11fab113ce32"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_PlacBeton_Height.jpg",
+      "bytes": 1519478,
+      "sha256": "dbf2eddf790ebe6db293c4dc2c46aec470b65516ad9bd6cc256163ee1919568b"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Posadzka_Height.jpg",
+      "bytes": 1710568,
+      "sha256": "c595fab162cf0a33b858608dfa39abda34210724a559a508165b1425a8a8aca7"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Rekwizyty_Height.jpg",
+      "bytes": 582522,
+      "sha256": "2a62a73b66959e0724f64fe2ee6ffe3c4a967f9cdfab564462a43a0be7f7b110"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Siatka_Height.jpg",
+      "bytes": 461575,
+      "sha256": "b2081b4ad99cddf93158120ff5783bc0afa8144b6f136101315e2f8f65c9fd23"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_StalRdza_Height.jpg",
+      "bytes": 2245836,
+      "sha256": "c907fc34604db06458f27e159c37bbb82960de941f864e21ec1a8c10aa72ef63"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Sypkie_Height.jpg",
+      "bytes": 2644993,
+      "sha256": "ee92d960961b0effb133c3d821a73c5c31aea5a153f9c0b04e67b7252deb46e9"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_SzkloBrudne_Height.jpg",
+      "bytes": 1001477,
+      "sha256": "54bfe5374f1c6ffb038a05a802b6ffd4d67d80dcaa4a77436f47c77a656f6bee"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_SzkloZbrojone_Height.jpg",
+      "bytes": 2338946,
+      "sha256": "f76e95d346af1ed8725943ca2344796209fa4b0a79da79af0af8d2ee54946fc4"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Terakota_Height.jpg",
+      "bytes": 729269,
+      "sha256": "85a3bb3c9b9d94dfcfebe9c878b4166e17328974748ee5778521d479420c1b8a"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Tynk_Height.jpg",
+      "bytes": 2323769,
+      "sha256": "eaa2d47ecf338afc8a6a2242d8fedf7bc2c47588e7c35d29d693292be6ce8c82"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Zielen_Height.jpg",
+      "bytes": 1158300,
+      "sha256": "a42fd7a5db88af29732f10dd08a109c936cbfa7ca2cc423a9b3b79787143327f"
+    },
+    {
+      "file": "Tekstury/zrodla_wysokosci/T_Znaki_Height.jpg",
+      "bytes": 349113,
+      "sha256": "854acc65243f6e6f54371f915ffa40ac8faef294d59c32d15cdbac3b68f190e5"
+    }
+  ]
+}

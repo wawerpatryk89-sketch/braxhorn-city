@@ -1,0 +1,2069 @@
+{
+ "uklad": "Unity: X w prawo, Y w gore, Z w glab, metry, stopnie (Euler, lokalnie wzgledem pivotu)",
+ "elementy_ruchome": [
+  {
+   "nazwa": "Brama_Skrzydlo_L",
+   "modul": "Ogrodzenie",
+   "typ": "przesuw",
+   "os": "X",
+   "pivot": [
+    -0.005,
+    0.0,
+    0.33
+   ],
+   "zamkniete": 0,
+   "otwarte": -4.1,
+   "opis": "skrzydlo bramy wjazdowej"
+  },
+  {
+   "nazwa": "Brama_Skrzydlo_P",
+   "modul": "Ogrodzenie",
+   "typ": "przesuw",
+   "os": "X",
+   "pivot": [
+    0.005,
+    0.0,
+    0.33
+   ],
+   "zamkniete": 0,
+   "otwarte": 4.1,
+   "opis": "skrzydlo bramy wjazdowej"
+  },
+  {
+   "nazwa": "Furtka",
+   "modul": "Ogrodzenie",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    10.24,
+    0.0,
+    0.17
+   ],
+   "zamkniete": 0,
+   "otwarte": 95,
+   "opis": "furtka dla pieszych"
+  },
+  {
+   "nazwa": "Hala_Drzwi_Front",
+   "modul": "Hala_Zewn",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -12.757,
+    0.026,
+    9.3
+   ],
+   "zamkniete": 0,
+   "otwarte": -100,
+   "opis": "stare drzwi z nowa klodka"
+  },
+  {
+   "nazwa": "Hala_Drzwi_Tyl",
+   "modul": "Hala_Zewn",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -18.943,
+    0.026,
+    22.7
+   ],
+   "zamkniete": 0,
+   "otwarte": -100,
+   "opis": "tylne drzwi hali"
+  },
+  {
+   "nazwa": "Hala_Brama",
+   "modul": "Hala_Zewn",
+   "typ": "przesuw",
+   "os": "Z",
+   "pivot": [
+    -7.38,
+    0.03,
+    12.62
+   ],
+   "zamkniete": 0,
+   "otwarte": 4.72,
+   "opis": "brama hali 4.5 x 4.2 m, przesuwna po wewnetrznej stronie"
+  },
+  {
+   "nazwa": "HalaW_Schowek_Drzwi",
+   "modul": "Hala_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -16.546,
+    0.026,
+    10.44
+   ],
+   "zamkniete": 0,
+   "otwarte": -105,
+   "opis": "schowek pod schodami"
+  },
+  {
+   "nazwa": "Kantorek_Drzwi",
+   "modul": "Hala_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -11.24,
+    3.206,
+    11.937
+   ],
+   "zamkniete": 0,
+   "otwarte": -88,
+   "opis": "drzwi kantorka"
+  },
+  {
+   "nazwa": "Kantorek_Szafka_Drzwi_L",
+   "modul": "Hala_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -11.047,
+    3.255,
+    9.8592
+   ],
+   "zamkniete": 0,
+   "otwarte": -105,
+   "opis": "szafka na dokumenty"
+  },
+  {
+   "nazwa": "Kantorek_Szafka_Drzwi_P",
+   "modul": "Hala_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -10.053,
+    3.255,
+    9.8592
+   ],
+   "zamkniete": 0,
+   "otwarte": 105,
+   "opis": "szafka na dokumenty"
+  },
+  {
+   "nazwa": "Warsztat_Drzwi_Plac",
+   "modul": "Warsztat_Zewn",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    11.3,
+    0.026,
+    15.957
+   ],
+   "zamkniete": 0,
+   "otwarte": -100,
+   "opis": "wejscie od placu"
+  },
+  {
+   "nazwa": "Warsztat_Drzwi_Tyl",
+   "modul": "Warsztat_Zewn",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    19.557,
+    0.026,
+    21.7
+   ],
+   "zamkniete": 0,
+   "otwarte": -100,
+   "opis": "tylne drzwi, szatnia"
+  },
+  {
+   "nazwa": "WarsztatW_Drzwi_Szatnia",
+   "modul": "Warsztat_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    17.52,
+    0.026,
+    14.443
+   ],
+   "zamkniete": 0,
+   "otwarte": 92,
+   "opis": "drzwi warsztat - szatnia"
+  },
+  {
+   "nazwa": "WarsztatW_SkrzynkaKlucze_Front",
+   "modul": "Warsztat_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    17.282,
+    1.353,
+    16.247
+   ],
+   "zamkniete": 0,
+   "otwarte": 115,
+   "opis": "skrzynka na klucze"
+  },
+  {
+   "nazwa": "WarsztatW_Szafa_Drzwi_L",
+   "modul": "Warsztat_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    16.9008,
+    0.085,
+    18.197
+   ],
+   "zamkniete": 0,
+   "otwarte": 110,
+   "opis": "szafa warsztatowa"
+  },
+  {
+   "nazwa": "WarsztatW_Szafa_Drzwi_P",
+   "modul": "Warsztat_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    16.9008,
+    0.085,
+    17.203
+   ],
+   "zamkniete": 0,
+   "otwarte": -110,
+   "opis": "szafa warsztatowa"
+  },
+  {
+   "nazwa": "WarsztatW_SzafkaBHP_1",
+   "modul": "Warsztat_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    20.2038,
+    0.123,
+    16.847
+   ],
+   "zamkniete": 0,
+   "otwarte": 105,
+   "opis": "szafka ubraniowa"
+  },
+  {
+   "nazwa": "WarsztatW_SzafkaBHP_2",
+   "modul": "Warsztat_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    20.2038,
+    0.123,
+    17.297
+   ],
+   "zamkniete": 0,
+   "otwarte": 105,
+   "opis": "szafka ubraniowa"
+  },
+  {
+   "nazwa": "WarsztatW_SzafkaBHP_3",
+   "modul": "Warsztat_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    20.2038,
+    0.123,
+    17.747
+   ],
+   "zamkniete": 0,
+   "otwarte": 105,
+   "opis": "szafka ubraniowa"
+  },
+  {
+   "nazwa": "WarsztatW_SzafkaBHP_4",
+   "modul": "Warsztat_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    20.2038,
+    0.123,
+    18.197
+   ],
+   "zamkniete": 0,
+   "otwarte": 105,
+   "opis": "szafka ubraniowa"
+  },
+  {
+   "nazwa": "Portiernia_Drzwi",
+   "modul": "Portiernia_Zewn",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    11.0,
+    0.026,
+    4.737
+   ],
+   "zamkniete": 0,
+   "otwarte": 95,
+   "opis": "drzwi portierni od placu"
+  },
+  {
+   "nazwa": "PortierniaW_Szuflada",
+   "modul": "Portiernia_Wnetrze",
+   "typ": "przesuw",
+   "os": "Z",
+   "pivot": [
+    12.715,
+    0.55,
+    2.72
+   ],
+   "zamkniete": 0,
+   "otwarte": 0.36,
+   "opis": "otwierana szuflada"
+  },
+  {
+   "nazwa": "Rozdzielnia_Drzwi",
+   "modul": "Rozdzielnia_Zewn",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    5.043,
+    0.026,
+    20.0
+   ],
+   "zamkniete": 0,
+   "otwarte": 100,
+   "opis": "drzwi rozdzielni od placu"
+  },
+  {
+   "nazwa": "RozdzielniaW_Szafa_Klapa",
+   "modul": "Rozdzielnia_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    5.052,
+    0.805,
+    23.338
+   ],
+   "zamkniete": 0,
+   "otwarte": 115,
+   "opis": "klapa szafy glownej"
+  },
+  {
+   "nazwa": "RozdzielniaW_Dzwignia",
+   "modul": "Rozdzielnia_Wnetrze",
+   "typ": "obrot",
+   "os": "X",
+   "pivot": [
+    5.5,
+    1.5106,
+    23.528
+   ],
+   "zamkniete": 0,
+   "otwarte": 80,
+   "opis": "wylacznik glowny: 0 = WYL (dol), 80 st. = ZAL (gora)"
+  },
+  {
+   "nazwa": "RozdzielniaW_Wylacznik_1_Portiernia",
+   "modul": "Rozdzielnia_Wnetrze",
+   "typ": "obrot",
+   "os": "X",
+   "pivot": [
+    5.1805,
+    1.1743,
+    23.534
+   ],
+   "zamkniete": 0,
+   "otwarte": 60,
+   "opis": "wylacznik obwodu Portiernia: 0 = WYL, 60 st. = ZAL"
+  },
+  {
+   "nazwa": "RozdzielniaW_Wylacznik_2_Plac",
+   "modul": "Rozdzielnia_Wnetrze",
+   "typ": "obrot",
+   "os": "X",
+   "pivot": [
+    5.3081,
+    1.1743,
+    23.534
+   ],
+   "zamkniete": 0,
+   "otwarte": 60,
+   "opis": "wylacznik obwodu Plac: 0 = WYL, 60 st. = ZAL"
+  },
+  {
+   "nazwa": "RozdzielniaW_Wylacznik_3_Hala",
+   "modul": "Rozdzielnia_Wnetrze",
+   "typ": "obrot",
+   "os": "X",
+   "pivot": [
+    5.4358,
+    1.1743,
+    23.534
+   ],
+   "zamkniete": 0,
+   "otwarte": 60,
+   "opis": "wylacznik obwodu Hala: 0 = WYL, 60 st. = ZAL"
+  },
+  {
+   "nazwa": "RozdzielniaW_Wylacznik_4_Warsztat",
+   "modul": "Rozdzielnia_Wnetrze",
+   "typ": "obrot",
+   "os": "X",
+   "pivot": [
+    5.5635,
+    1.1743,
+    23.534
+   ],
+   "zamkniete": 0,
+   "otwarte": 60,
+   "opis": "wylacznik obwodu Warsztat: 0 = WYL, 60 st. = ZAL"
+  },
+  {
+   "nazwa": "RozdzielniaW_Wylacznik_5_Zaplecze",
+   "modul": "Rozdzielnia_Wnetrze",
+   "typ": "obrot",
+   "os": "X",
+   "pivot": [
+    5.6912,
+    1.1743,
+    23.534
+   ],
+   "zamkniete": 0,
+   "otwarte": 60,
+   "opis": "wylacznik obwodu Zaplecze: 0 = WYL, 60 st. = ZAL"
+  },
+  {
+   "nazwa": "RozdzielniaW_Wylacznik_6_Podziemia",
+   "modul": "Rozdzielnia_Wnetrze",
+   "typ": "obrot",
+   "os": "X",
+   "pivot": [
+    5.8189,
+    1.1743,
+    23.534
+   ],
+   "zamkniete": 0,
+   "otwarte": 60,
+   "opis": "wylacznik obwodu Podziemia: 0 = WYL, 60 st. = ZAL"
+  },
+  {
+   "nazwa": "Wlaz_Pokrywa",
+   "modul": "Podziemia",
+   "typ": "obrot",
+   "os": "X",
+   "pivot": [
+    10.0,
+    0.055,
+    6.87
+   ],
+   "zamkniete": 0,
+   "otwarte": -112,
+   "opis": "pokrywa wlazu do kanalu"
+  },
+  {
+   "nazwa": "Podz_Drzwi_Skrytka",
+   "modul": "Podziemia",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    15.043,
+    -2.994,
+    31.45
+   ],
+   "zamkniete": 0,
+   "otwarte": -95,
+   "opis": "stalowe drzwi do ukrytego pomieszczenia"
+  },
+  {
+   "nazwa": "Podz_Krata",
+   "modul": "Podziemia",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    36.3,
+    -2.97,
+    29.33
+   ],
+   "zamkniete": 0,
+   "otwarte": 100,
+   "opis": "krata na wylocie kolektora"
+  },
+  {
+   "nazwa": "Pomp_Drzwi",
+   "modul": "Przepompownia",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -34.75,
+    0.026,
+    29.543
+   ],
+   "zamkniete": 0,
+   "otwarte": -100,
+   "opis": "drzwi przepompowni"
+  },
+  {
+   "nazwa": "Pomp_Zawor_1",
+   "modul": "Przepompownia",
+   "typ": "obrot",
+   "os": "Z",
+   "pivot": [
+    -35.94,
+    -1.9,
+    27.92
+   ],
+   "zamkniete": 0,
+   "otwarte": 360,
+   "opis": "kolo zaworu"
+  },
+  {
+   "nazwa": "Pomp_Zawor_2",
+   "modul": "Przepompownia",
+   "typ": "obrot",
+   "os": "Z",
+   "pivot": [
+    -35.94,
+    -1.9,
+    31.17
+   ],
+   "zamkniete": 0,
+   "otwarte": 360,
+   "opis": "kolo zaworu"
+  },
+  {
+   "nazwa": "Pomp_Zawor_3",
+   "modul": "Przepompownia",
+   "typ": "obrot",
+   "os": "X",
+   "pivot": [
+    -37.45,
+    1.15,
+    29.95
+   ],
+   "zamkniete": 0,
+   "otwarte": 360,
+   "opis": "kolo zaworu"
+  },
+  {
+   "nazwa": "Pomp_Wlacznik",
+   "modul": "Przepompownia",
+   "typ": "obrot",
+   "os": "X",
+   "pivot": [
+    -36.7,
+    0.8,
+    32.4
+   ],
+   "zamkniete": 0,
+   "otwarte": 80,
+   "opis": "wlacznik pomp: 0 = WYL, 80 st. = ZAL"
+  },
+  {
+   "nazwa": "Garaz_1_Wrota_L",
+   "modul": "Wiata",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -25.646,
+    0.03,
+    40.98
+   ],
+   "zamkniete": 0,
+   "otwarte": 105,
+   "opis": "wrota garazu"
+  },
+  {
+   "nazwa": "Garaz_1_Wrota_P",
+   "modul": "Wiata",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -22.954,
+    0.03,
+    40.98
+   ],
+   "zamkniete": 0,
+   "otwarte": -105,
+   "opis": "wrota garazu"
+  },
+  {
+   "nazwa": "Garaz_2_Wrota_L",
+   "modul": "Wiata",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -22.246,
+    0.03,
+    40.98
+   ],
+   "zamkniete": 0,
+   "otwarte": 105,
+   "opis": "wrota garazu"
+  },
+  {
+   "nazwa": "Garaz_2_Wrota_P",
+   "modul": "Wiata",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -19.554,
+    0.03,
+    40.98
+   ],
+   "zamkniete": 0,
+   "otwarte": -105,
+   "opis": "wrota garazu"
+  },
+  {
+   "nazwa": "Barak_Drzwi_Plac",
+   "modul": "Barak_Zewn",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -35.65,
+    0.026,
+    12.843
+   ],
+   "zamkniete": 0,
+   "otwarte": -95,
+   "opis": "wejscie do baraku"
+  },
+  {
+   "nazwa": "Barak_Drzwi_Tyl",
+   "modul": "Barak_Zewn",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -37.523,
+    0.026,
+    20.0
+   ],
+   "zamkniete": 0,
+   "otwarte": 100,
+   "opis": "tylne wyjscie z baraku"
+  },
+  {
+   "nazwa": "BarakW_Drzwi",
+   "modul": "Barak_Wnetrze",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -36.243,
+    0.026,
+    14.65
+   ],
+   "zamkniete": 0,
+   "otwarte": 92,
+   "opis": "drzwi do sypialni"
+  },
+  {
+   "nazwa": "Kotl_Drzwi_Boczne",
+   "modul": "Kotlownia_Zewn",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    27.3,
+    0.026,
+    22.007
+   ],
+   "zamkniete": 0,
+   "otwarte": -100,
+   "opis": "boczne drzwi kotlowni"
+  },
+  {
+   "nazwa": "Kotl_Wrota_L",
+   "modul": "Kotlownia_Zewn",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    31.195,
+    0.03,
+    28.5
+   ],
+   "zamkniete": 0,
+   "otwarte": 110,
+   "opis": "wrota kotlowni od zaplecza"
+  },
+  {
+   "nazwa": "Kotl_Wrota_P",
+   "modul": "Kotlownia_Zewn",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    29.005,
+    0.03,
+    28.5
+   ],
+   "zamkniete": 0,
+   "otwarte": -110,
+   "opis": "wrota kotlowni od zaplecza"
+  },
+  {
+   "nazwa": "KotlW_Zawor",
+   "modul": "Kotlownia_Wnetrze",
+   "typ": "obrot",
+   "os": "Z",
+   "pivot": [
+    29.4,
+    3.1,
+    23.22
+   ],
+   "zamkniete": 0,
+   "otwarte": 360,
+   "opis": "kolo zaworu"
+  },
+  {
+   "nazwa": "Kontener_2_Drzwi_A",
+   "modul": "Kontenery",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -33.054,
+    0.156,
+    40.599
+   ],
+   "zamkniete": 0,
+   "otwarte": 175,
+   "opis": "drzwi kontenera"
+  },
+  {
+   "nazwa": "Kontener_2_Drzwi_B",
+   "modul": "Kontenery",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -30.906,
+    0.156,
+    40.599
+   ],
+   "zamkniete": 0,
+   "otwarte": -95,
+   "opis": "drzwi kontenera"
+  },
+  {
+   "nazwa": "Toaleta_Drzwi",
+   "modul": "Sprzet",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -34.545,
+    0.15,
+    5.785
+   ],
+   "zamkniete": 0,
+   "otwarte": -100,
+   "opis": "drzwi toalety"
+  },
+  {
+   "nazwa": "Klodka_Palak",
+   "modul": "Rekwizyty",
+   "typ": "obrot",
+   "os": "Y",
+   "pivot": [
+    -11.884,
+    0.988,
+    9.235
+   ],
+   "zamkniete": 0,
+   "otwarte": 120,
+   "opis": "palak; po otwarciu unies 0.018 m i obroc"
+  }
+ ],
+ "swiatla": [
+  {
+   "nazwa": "Lampka_Portiernia_Zrodlo",
+   "grupa": "GRUPA_Portiernia",
+   "typ": "SPOT",
+   "pozycja": [
+    13.308,
+    1.152,
+    2.534
+   ],
+   "kierunek": [
+    -0.146,
+    -0.974,
+    0.175
+   ],
+   "temperatura_K": 3400,
+   "kat_stozka": 125,
+   "zasieg_m": 5,
+   "intensywnosc_startowa_URP": 2.2
+  },
+  {
+   "nazwa": "Lampka_Portiernia_Odbicie",
+   "grupa": "GRUPA_Portiernia",
+   "typ": "POINT",
+   "pozycja": [
+    13.0,
+    1.55,
+    2.95
+   ],
+   "kierunek": [
+    0,
+    -1,
+    0
+   ],
+   "temperatura_K": 3400,
+   "kat_stozka": 0,
+   "zasieg_m": 4,
+   "intensywnosc_startowa_URP": 0.6
+  },
+  {
+   "nazwa": "Lampa_Plac_Zrodlo",
+   "grupa": "GRUPA_Plac",
+   "typ": "SPOT",
+   "pozycja": [
+    9.397,
+    7.091,
+    9.2
+   ],
+   "kierunek": [
+    -0.461,
+    -0.887,
+    0.018
+   ],
+   "temperatura_K": 2300,
+   "kat_stozka": 140,
+   "zasieg_m": 26,
+   "intensywnosc_startowa_URP": 14
+  },
+  {
+   "nazwa": "Lampa_Hala_1_Zrodlo",
+   "grupa": "GRUPA_Hala",
+   "typ": "SPOT",
+   "pozycja": [
+    -16.6,
+    5.08,
+    16
+   ],
+   "kierunek": [
+    0,
+    -1,
+    0
+   ],
+   "temperatura_K": 7500,
+   "kat_stozka": 155,
+   "zasieg_m": 13,
+   "intensywnosc_startowa_URP": 7
+  },
+  {
+   "nazwa": "Lampa_Hala_2_Zrodlo",
+   "grupa": "GRUPA_Hala",
+   "typ": "SPOT",
+   "pozycja": [
+    -10.6,
+    5.08,
+    16
+   ],
+   "kierunek": [
+    0,
+    -1,
+    0
+   ],
+   "temperatura_K": 7500,
+   "kat_stozka": 155,
+   "zasieg_m": 13,
+   "intensywnosc_startowa_URP": 7
+  },
+  {
+   "nazwa": "Lampa_Warsztat_1_Zrodlo",
+   "grupa": "GRUPA_Warsztat",
+   "typ": "POINT",
+   "pozycja": [
+    14.2,
+    2.88,
+    14.6
+   ],
+   "kierunek": [
+    0,
+    -1,
+    0
+   ],
+   "temperatura_K": 5200,
+   "kat_stozka": 0,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.8
+  },
+  {
+   "nazwa": "Lampa_Warsztat_2_Zrodlo",
+   "grupa": "GRUPA_Warsztat",
+   "typ": "POINT",
+   "pozycja": [
+    14.2,
+    2.88,
+    18.2
+   ],
+   "kierunek": [
+    0,
+    -1,
+    0
+   ],
+   "temperatura_K": 5200,
+   "kat_stozka": 0,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.8
+  },
+  {
+   "nazwa": "Lampa_Warsztat_3_Zrodlo",
+   "grupa": "GRUPA_Warsztat",
+   "typ": "POINT",
+   "pozycja": [
+    19.1,
+    2.88,
+    16.0
+   ],
+   "kierunek": [
+    0,
+    -1,
+    0
+   ],
+   "temperatura_K": 5200,
+   "kat_stozka": 0,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.8
+  },
+  {
+   "nazwa": "Lampa_Wiata_1_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "SPOT",
+   "pozycja": [
+    -12.45,
+    3.72,
+    41.55
+   ],
+   "kierunek": [
+    0,
+    -1,
+    -0.15
+   ],
+   "temperatura_K": 7500,
+   "kat_stozka": 160,
+   "zasieg_m": 12,
+   "intensywnosc_startowa_URP": 5.5
+  },
+  {
+   "nazwa": "Lampa_Wiata_2_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "SPOT",
+   "pozycja": [
+    -22.6,
+    3.3,
+    40.7
+   ],
+   "kierunek": [
+    0,
+    -1,
+    -0.15
+   ],
+   "temperatura_K": 7500,
+   "kat_stozka": 160,
+   "zasieg_m": 12,
+   "intensywnosc_startowa_URP": 5.5
+  },
+  {
+   "nazwa": "Lampa_Pompownia_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "POINT",
+   "pozycja": [
+    -34.14,
+    2.55,
+    29.96
+   ],
+   "kierunek": [
+    1.0,
+    0.0,
+    0.0
+   ],
+   "temperatura_K": 4000,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Pompownia_Wnetrze_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "POINT",
+   "pozycja": [
+    -36.6,
+    2.6,
+    30.6
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 4300,
+   "kat_stozka": 150,
+   "zasieg_m": 7,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kotlownia_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "POINT",
+   "pozycja": [
+    30.1,
+    3.25,
+    28.86
+   ],
+   "kierunek": [
+    0.0,
+    0.0,
+    1.0
+   ],
+   "temperatura_K": 3800,
+   "kat_stozka": 150,
+   "zasieg_m": 9,
+   "intensywnosc_startowa_URP": 2.8
+  },
+  {
+   "nazwa": "Lampa_Kotlownia_W1_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "POINT",
+   "pozycja": [
+    30.6,
+    4.55,
+    25.4
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 4300,
+   "kat_stozka": 150,
+   "zasieg_m": 9,
+   "intensywnosc_startowa_URP": 3.2
+  },
+  {
+   "nazwa": "Lampa_Kotlownia_W2_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "POINT",
+   "pozycja": [
+    34.1,
+    4.55,
+    22.6
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 4300,
+   "kat_stozka": 150,
+   "zasieg_m": 7,
+   "intensywnosc_startowa_URP": 2.2
+  },
+  {
+   "nazwa": "Lampa_Stacja_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "POINT",
+   "pozycja": [
+    32.6,
+    3.58,
+    8.5
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 7000,
+   "kat_stozka": 150,
+   "zasieg_m": 10,
+   "intensywnosc_startowa_URP": 4.0
+  },
+  {
+   "nazwa": "Lampa_Pomost_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "POINT",
+   "pozycja": [
+    9.05,
+    5.35,
+    41.36
+   ],
+   "kierunek": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "temperatura_K": 7000,
+   "kat_stozka": 150,
+   "zasieg_m": 9,
+   "intensywnosc_startowa_URP": 2.6
+  },
+  {
+   "nazwa": "Lampa_Barak_1_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "POINT",
+   "pozycja": [
+    -38.0,
+    2.27,
+    11.0
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 3800,
+   "kat_stozka": 150,
+   "zasieg_m": 7,
+   "intensywnosc_startowa_URP": 2.2
+  },
+  {
+   "nazwa": "Lampa_Barak_2_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "POINT",
+   "pozycja": [
+    -37.8,
+    2.27,
+    17.2
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 3800,
+   "kat_stozka": 150,
+   "zasieg_m": 6,
+   "intensywnosc_startowa_URP": 1.9
+  },
+  {
+   "nazwa": "Lampa_Garaz_1_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "POINT",
+   "pozycja": [
+    -24.3,
+    2.75,
+    46.605
+   ],
+   "kierunek": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "temperatura_K": 4300,
+   "kat_stozka": 150,
+   "zasieg_m": 7,
+   "intensywnosc_startowa_URP": 2.0
+  },
+  {
+   "nazwa": "Lampa_Garaz_2_Zrodlo",
+   "grupa": "GRUPA_Zaplecze",
+   "typ": "POINT",
+   "pozycja": [
+    -20.95,
+    2.75,
+    46.605
+   ],
+   "kierunek": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "temperatura_K": 4300,
+   "kat_stozka": 150,
+   "zasieg_m": 7,
+   "intensywnosc_startowa_URP": 2.0
+  },
+  {
+   "nazwa": "Lampa_Kanal_01_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    -29.5,
+    -0.9,
+    30.0
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 6500,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kanal_02_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    -17.4,
+    -0.9,
+    30.0
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 6500,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kanal_03_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    -5.2,
+    -0.9,
+    30.0
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 6500,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kanal_04_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    5.6,
+    -0.9,
+    30.0
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 6500,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kanal_05_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    16.0,
+    -0.9,
+    30.0
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 6500,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kanal_06_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    28.4,
+    -0.9,
+    30.0
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 6500,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kanal_07_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    -12.3,
+    -1.28,
+    25.0
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 6500,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kanal_08_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    10.0,
+    -1.28,
+    18.0
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 6500,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kanal_09_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    10.0,
+    -1.28,
+    9.4
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 6500,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kanal_10_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    -22.4,
+    -0.9,
+    32.64
+   ],
+   "kierunek": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "temperatura_K": 6500,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kanal_11_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    -37.0,
+    -0.45,
+    31.2
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 4200,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kanal_12_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    16.0,
+    -0.95,
+    34.0
+   ],
+   "kierunek": [
+    0.0,
+    -1.0,
+    0.0
+   ],
+   "temperatura_K": 4200,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Lampa_Kanal_13_Zrodlo",
+   "grupa": "GRUPA_Podziemia",
+   "typ": "POINT",
+   "pozycja": [
+    -14.6,
+    -0.35,
+    19.34
+   ],
+   "kierunek": [
+    0.0,
+    0.0,
+    -1.0
+   ],
+   "temperatura_K": 6500,
+   "kat_stozka": 150,
+   "zasieg_m": 8,
+   "intensywnosc_startowa_URP": 2.4
+  },
+  {
+   "nazwa": "Ognisko_Zrodlo",
+   "grupa": "GRUPA_Ognisko",
+   "typ": "POINT",
+   "pozycja": [
+    -30.6,
+    1.25,
+    11.0
+   ],
+   "kierunek": [
+    0,
+    1,
+    0
+   ],
+   "temperatura_K": 1900,
+   "kat_stozka": 0,
+   "zasieg_m": 9,
+   "intensywnosc_startowa_URP": 2.6
+  },
+  {
+   "nazwa": "Lampa_Kantorek_Zrodlo",
+   "grupa": "GRUPA_Kantorek",
+   "typ": "POINT",
+   "pozycja": [
+    -7.705,
+    4.247,
+    10.915
+   ],
+   "kierunek": [
+    -0.351,
+    -0.902,
+    -0.251
+   ],
+   "temperatura_K": 3200,
+   "kat_stozka": 0,
+   "zasieg_m": 6,
+   "intensywnosc_startowa_URP": 1.8
+  }
+ ],
+ "punkty": [
+  {
+   "nazwa": "PKT_Gracz_Brama",
+   "pozycja": [
+    0,
+    0,
+    1.2
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Furtka",
+   "pozycja": [
+    9.5,
+    0,
+    1.9
+   ],
+   "yaw": -20,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Portiernia",
+   "pozycja": [
+    13.3,
+    0.02,
+    3.95
+   ],
+   "yaw": 200,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Las",
+   "pozycja": [
+    -3,
+    0,
+    47.0
+   ],
+   "yaw": 180,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Rozdzielnia",
+   "pozycja": [
+    5.5,
+    0.02,
+    22.3
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Hala",
+   "pozycja": [
+    -13,
+    0.02,
+    13.4
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Kantorek",
+   "pozycja": [
+    -8.6,
+    3.2,
+    11.65
+   ],
+   "yaw": 90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Warsztat",
+   "pozycja": [
+    15.9,
+    0.02,
+    16.4
+   ],
+   "yaw": 90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Barak",
+   "pozycja": [
+    -36.6,
+    0.02,
+    13.3
+   ],
+   "yaw": -90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Dach",
+   "pozycja": [
+    13.4,
+    4.0,
+    18.0
+   ],
+   "yaw": 200,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Pomost",
+   "pozycja": [
+    11.5,
+    4.2,
+    41.0
+   ],
+   "yaw": 190,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Kotlownia",
+   "pozycja": [
+    28.2,
+    0.02,
+    21.7
+   ],
+   "yaw": 40,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Kolektor",
+   "pozycja": [
+    -20.0,
+    -3.0,
+    30.9
+   ],
+   "yaw": 90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Przepompownia",
+   "pozycja": [
+    -36.6,
+    -3.0,
+    30.0
+   ],
+   "yaw": -90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_Skrytka",
+   "pozycja": [
+    15.5,
+    -3.0,
+    32.6
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_KanalOtwarty",
+   "pozycja": [
+    39.1,
+    -3.0,
+    30.0
+   ],
+   "yaw": -90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Gracz_PodWlazem",
+   "pozycja": [
+    10.0,
+    -3.0,
+    7.9
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Pojazd_Wjazd",
+   "pozycja": [
+    0,
+    0,
+    4.4
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Pojazd_Hala",
+   "pozycja": [
+    -13.6,
+    0.02,
+    15
+   ],
+   "yaw": -90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Pojazd_Plac_Obcy",
+   "pozycja": [
+    4.6,
+    0,
+    8.6
+   ],
+   "yaw": 205,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Pojazd_Odbior_1",
+   "pozycja": [
+    -3.2,
+    0,
+    14.2
+   ],
+   "yaw": 180,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Pojazd_Odbior_2",
+   "pozycja": [
+    6.4,
+    0,
+    14.2
+   ],
+   "yaw": 180,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Pojazd_Garaz1",
+   "pozycja": [
+    -24.3,
+    0,
+    43.2
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Pojazd_Garaz2",
+   "pozycja": [
+    -20.9,
+    0,
+    43.0
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Pojazd_Zaplecze",
+   "pozycja": [
+    8.0,
+    0,
+    36.8
+   ],
+   "yaw": 90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Pojazd_Stacja",
+   "pozycja": [
+    32.6,
+    0,
+    6.6
+   ],
+   "yaw": 90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Wrog_Brama",
+   "pozycja": [
+    3.2,
+    0,
+    3.0
+   ],
+   "yaw": 150,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Wrog_Dach",
+   "pozycja": [
+    12.6,
+    4.0,
+    14.4
+   ],
+   "yaw": -90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Wrog_Pomost",
+   "pozycja": [
+    6.2,
+    4.2,
+    41.2
+   ],
+   "yaw": 200,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Wrog_Wiata",
+   "pozycja": [
+    -10.2,
+    0,
+    39.6
+   ],
+   "yaw": 180,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Wrog_Ognisko",
+   "pozycja": [
+    -30.2,
+    0,
+    12.6
+   ],
+   "yaw": 200,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Wrog_Kotlownia",
+   "pozycja": [
+    33.9,
+    2.62,
+    26.0
+   ],
+   "yaw": -90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Wrog_Kolektor",
+   "pozycja": [
+    5.0,
+    -3.0,
+    30.8
+   ],
+   "yaw": -90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Wrog_Kontenery",
+   "pozycja": [
+    -36.0,
+    0,
+    40.2
+   ],
+   "yaw": 90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_KartaPracy",
+   "pozycja": [
+    12.05,
+    0.801,
+    2.6
+   ],
+   "yaw": 14,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_Szuflada",
+   "pozycja": [
+    12.71,
+    0.565,
+    2.48
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_KluczZapasowy",
+   "pozycja": [
+    17.12,
+    1.033,
+    17.55
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_SkrzynkaKlucze",
+   "pozycja": [
+    17.34,
+    1.6,
+    16.02
+   ],
+   "yaw": -90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_SzafkaDokumenty",
+   "pozycja": [
+    -10.55,
+    3.965,
+    9.62
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_SchowekSchody",
+   "pozycja": [
+    -16.1,
+    0.03,
+    9.95
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_SzafkaBHP",
+   "pozycja": [
+    20.45,
+    0.14,
+    16.62
+   ],
+   "yaw": -90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_Klodka",
+   "pozycja": [
+    -11.868,
+    1.0,
+    9.235
+   ],
+   "yaw": 180,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_Skrytka",
+   "pozycja": [
+    14.9,
+    -2.23,
+    35.4
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_Garaz2",
+   "pozycja": [
+    -21.9,
+    0.85,
+    45.6
+   ],
+   "yaw": 180,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_Barak",
+   "pozycja": [
+    -39.8,
+    0.65,
+    15.8
+   ],
+   "yaw": 90,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_Kontener",
+   "pozycja": [
+    -32.4,
+    0.72,
+    45.0
+   ],
+   "yaw": 180,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_Radiostacja",
+   "pozycja": [
+    14.3,
+    -2.2,
+    35.5
+   ],
+   "yaw": 0,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Przedmiot_Pompy",
+   "pozycja": [
+    -36.7,
+    0.8,
+    32.2
+   ],
+   "yaw": 180,
+   "pitch": 0
+  },
+  {
+   "nazwa": "PKT_Kamera_Droga",
+   "pozycja": [
+    -3.0,
+    1.9,
+    -19.5
+   ],
+   "yaw": -2,
+   "pitch": -5
+  },
+  {
+   "nazwa": "PKT_Kamera_Plac",
+   "pozycja": [
+    8.3,
+    1.8,
+    3.2
+   ],
+   "yaw": -42,
+   "pitch": -3
+  },
+  {
+   "nazwa": "PKT_Kamera_Hala",
+   "pozycja": [
+    -19.6,
+    1.9,
+    20.9
+   ],
+   "yaw": 122,
+   "pitch": 3
+  },
+  {
+   "nazwa": "PKT_Kamera_Warsztat",
+   "pozycja": [
+    11.8,
+    1.8,
+    13.8
+   ],
+   "yaw": 40,
+   "pitch": 8
+  },
+  {
+   "nazwa": "PKT_Kamera_Antresola",
+   "pozycja": [
+    -9.05,
+    4.9,
+    10.35
+   ],
+   "yaw": 71,
+   "pitch": 17
+  },
+  {
+   "nazwa": "PKT_Kamera_Las",
+   "pozycja": [
+    -1.9,
+    1.75,
+    52.6
+   ],
+   "yaw": 190,
+   "pitch": 1
+  },
+  {
+   "nazwa": "PKT_Kamera_Zaplecze",
+   "pozycja": [
+    13.0,
+    1.75,
+    34.6
+   ],
+   "yaw": -66,
+   "pitch": -3
+  },
+  {
+   "nazwa": "PKT_Kamera_Pomost",
+   "pozycja": [
+    12.8,
+    5.9,
+    40.7
+   ],
+   "yaw": 212,
+   "pitch": 11
+  },
+  {
+   "nazwa": "PKT_Kamera_Kolektor",
+   "pozycja": [
+    -31.5,
+    -1.35,
+    30.0
+   ],
+   "yaw": 90,
+   "pitch": 2
+  },
+  {
+   "nazwa": "PKT_Kamera_Skrytka",
+   "pozycja": [
+    18.0,
+    -1.3,
+    31.8
+   ],
+   "yaw": -42,
+   "pitch": 10
+  },
+  {
+   "nazwa": "PKT_Kamera_Pompy",
+   "pozycja": [
+    -34.95,
+    -1.2,
+    30.0
+   ],
+   "yaw": -72,
+   "pitch": 9
+  },
+  {
+   "nazwa": "PKT_Kamera_Barak",
+   "pozycja": [
+    -35.95,
+    1.7,
+    14.1
+   ],
+   "yaw": -128,
+   "pitch": 9
+  },
+  {
+   "nazwa": "PKT_Kamera_Kotlownia",
+   "pozycja": [
+    34.0,
+    4.3,
+    27.8
+   ],
+   "yaw": -128,
+   "pitch": 14
+  },
+  {
+   "nazwa": "PKT_Kamera_Dach",
+   "pozycja": [
+    19.8,
+    5.9,
+    13.2
+   ],
+   "yaw": -52,
+   "pitch": 12
+  }
+ ]
+}

@@ -1,0 +1,59 @@
+// Pomocnik edytora do paczki Baza_04. Zmien nazwe pliku na Baza_04_LOD_i_kolizje.cs i wrzuc do folderu Editor.
+// Nie zmienia plikow GLB: dodaje komponenty tylko do zaznaczonych obiektow w scenie. Dziala z Undo.
+using System.Collections.Generic;
+using UnityEditor;
+using UnityEngine;
+
+public static class Baza04Pomocnik
+{
+    [MenuItem("Tools/Baza 04/Dodaj LODGroup do zaznaczonych")]
+    static void DodajLod()
+    {
+        int n = 0;
+        foreach (var root in Selection.gameObjects)
+            foreach (var t in root.GetComponentsInChildren<Transform>(true))
+            {
+                if (t.GetComponent<LODGroup>() != null) continue;
+                var poziomy = new List<Renderer>[3];
+                bool jest = false;
+                foreach (Transform c in t)
+                    for (int i = 0; i < 3; i++)
+                        if (c.name.EndsWith("_LOD" + i))
+                        {
+                            if (poziomy[i] == null) poziomy[i] = new List<Renderer>();
+                            poziomy[i].AddRange(c.GetComponentsInChildren<Renderer>(true));
+                            jest = true;
+                        }
+                if (!jest) continue;
+                float[] prog = { 0.30f, 0.10f, 0.004f };
+                var lody = new List<LOD>();
+                for (int i = 0; i < 3; i++)
+                    if (poziomy[i] != null && poziomy[i].Count > 0)
+                        lody.Add(new LOD(prog[i], poziomy[i].ToArray()));
+                if (lody.Count == 0) continue;
+                var g = Undo.AddComponent<LODGroup>(t.gameObject);
+                g.SetLODs(lody.ToArray());
+                g.RecalculateBounds();
+                n++;
+            }
+        Debug.Log("Baza_04: dodano LODGroup: " + n);
+    }
+
+    [MenuItem("Tools/Baza 04/Zamien bryly COL na Box Collider")]
+    static void DodajKolizje()
+    {
+        int n = 0;
+        foreach (var root in Selection.gameObjects)
+            foreach (var mf in root.GetComponentsInChildren<MeshFilter>(true))
+            {
+                if (!mf.name.StartsWith("COL_") || mf.sharedMesh == null || mf.GetComponent<Collider>() != null) continue;
+                var b = Undo.AddComponent<BoxCollider>(mf.gameObject);
+                b.center = mf.sharedMesh.bounds.center;
+                b.size = mf.sharedMesh.bounds.size;
+                var r = mf.GetComponent<MeshRenderer>();
+                if (r != null) { Undo.RecordObject(r, "Baza 04"); r.enabled = false; }
+                n++;
+            }
+        Debug.Log("Baza_04: dodano Box Collider: " + n);
+    }
+}
