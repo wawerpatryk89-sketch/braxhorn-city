@@ -1,0 +1,127 @@
+{
+  "name": "Leśny hangar sprzętu",
+  "unit": "1 m",
+  "unityOrigin": "środek frontowej krawędzi działki, poziom gruntu",
+  "files": [
+    {
+      "file": "Braxhorn_LesnyHangar.blend",
+      "bytes": 215663653,
+      "sha256": "719fb907e41725652995f8ced032dc3edcb5c1987cbb7143704f976b0c3a6f9a"
+    },
+    {
+      "file": "Braxhorn_LesnyHangar.glb",
+      "bytes": 204818996,
+      "sha256": "ee0dbf2742e2708b6fd3af169692a9299382e699d28338ba505ca585b5b510b0"
+    },
+    {
+      "file": "LesnyHangarSetup.cs",
+      "bytes": 4557,
+      "sha256": "f09589c3c374fedfab9f3a35908db71ed47ed1864943560b7e500e58e27a343d"
+    },
+    {
+      "file": "LesnyHangar_Rzut.pdf",
+      "bytes": 48411,
+      "sha256": "aa8eedeb231d7ce03f3b702f8ec35690a4ebdd3e78492eec6df5efc084b5dfc5"
+    },
+    {
+      "file": "README.md",
+      "bytes": 1698,
+      "sha256": "764499693a0553036e6c842da6b1dd43733074d4a0fadaeb0822a5e77e57f1ff"
+    },
+    {
+      "file": "Raport_importu.md",
+      "bytes": 4715,
+      "sha256": "76b6284074b7817f6346edf596fb1739ffd2b45aa7f352b0ba984298425de5f7"
+    },
+    {
+      "file": "widoki/01_plac_o_zmierzchu.jpg",
+      "bytes": 199580,
+      "sha256": "ee2cfa43a86ff19da7b92d49f1e4943afacad6dc5544d211887109d2d76ebcbb"
+    },
+    {
+      "file": "widoki/02_wrak_o_zmierzchu.jpg",
+      "bytes": 233515,
+      "sha256": "030a95e7933e82d5e53c98cff9ed2ea09f460a7a3f40b03d40aa7ceae9fc140c"
+    },
+    {
+      "file": "widoki/03_wrak_z_bliska.jpg",
+      "bytes": 340849,
+      "sha256": "4d6a4da65352e04d10eafc73052d30871f93ddec922ae32079384fb379221e67"
+    },
+    {
+      "file": "widoki/04_ulica_noc.jpg",
+      "bytes": 182867,
+      "sha256": "663ef53acab01e677d06fdfd110292be34f435f34a0300bd7c807eb100537879"
+    },
+    {
+      "file": "widoki/05_ulica_dzien.jpg",
+      "bytes": 277809,
+      "sha256": "4710ce234929fae3cda577536a910717dc3feb27f36049030199d72daca13274"
+    },
+    {
+      "file": "widoki/06_hala_dzien.jpg",
+      "bytes": 174208,
+      "sha256": "c968d7236ffb3ee867e59ddfc5702c8679c8fb80f178d0b5d64259d139490974"
+    },
+    {
+      "file": "widoki/07_hala_noc.jpg",
+      "bytes": 167965,
+      "sha256": "63392e37a63773017746126c2911e78a34fd0794e3703668cc2693c2139bc447"
+    },
+    {
+      "file": "widoki/08_warsztat.jpg",
+      "bytes": 201411,
+      "sha256": "25d2f3bc1313fcf6ca3e8c4c0c31dd2ba21fb8afee93a6ba71975337e1565b0b"
+    },
+    {
+      "file": "widoki/09_podest.jpg",
+      "bytes": 206716,
+      "sha256": "6504a67eae1e9694cc22e98ed2603630820d00a7390138317829da7f6b0a5ae3"
+    },
+    {
+      "file": "widoki/10_tyl_dzien.jpg",
+      "bytes": 251671,
+      "sha256": "6244905fbb84993dbda3802036703175c294cfd54c515d7981ff839dd55bfc51"
+    },
+    {
+      "file": "widoki/11_tyl_noc.jpg",
+      "bytes": 148942,
+      "sha256": "aeccb8919c36fef7ba69db5b9fd4e93c8be8cb11cbf79b9a9b88a319ffa30789"
+    },
+    {
+      "file": "widoki/bez_klimatu/01_ulica_dzien.jpg",
+      "bytes": 246187,
+      "sha256": "841357816c9c200f49d9bdbc72989cfa7af3a711ef178920ba238f590279db85"
+    },
+    {
+      "file": "widoki/bez_klimatu/02_ulica_noc.jpg",
+      "bytes": 168571,
+      "sha256": "feeede3a5c58f6068dc6e59d892c9aa8c35225b890e848b6fd2d2054545581f5"
+    },
+    {
+      "file": "widoki/bez_klimatu/03_wnetrze_dzien.jpg",
+      "bytes": 220245,
+      "sha256": "9851ef1e7a59b01ae85431b3520defe2bf494be88c23d7dd5ced8b24bc630ce3"
+    },
+    {
+      "file": "widoki/bez_klimatu/04_wnetrze_noc.jpg",
+      "bytes": 180364,
+      "sha256": "9ea57f7901ef5585fe95c80c1f640bbfd5b9fd31224184c5ebb537ae975abc87"
+    },
+    {
+      "file": "widoki/bez_klimatu/05_tyl_dzien.jpg",
+      "bytes": 227886,
+      "sha256": "f8d120bd8feda13637e9372bf26cd9e0efd88659c0dc5ba761d80d64acf6dab2"
+    },
+    {
+      "file": "widoki/bez_klimatu/06_tyl_noc.jpg",
+      "bytes": 147944,
+      "sha256": "ff386e0f0cbb33650fc67096098a37c16665d0353885af5f6bcba5cd47716435"
+    },
+    {
+      "file": "widoki/bez_klimatu/07_skladzik.jpg",
+      "bytes": 233221,
+      "sha256": "36191f0b4202641230bfd07386961be3b740aa2d8d6d3b9ac4847041778654db"
+    }
+  ]
+}
