@@ -1,0 +1,232 @@
+{
+  "name": "Tablica walk",
+  "unit": "1 m",
+  "unityOrigin": "środek spodu podstawy, poziom gruntu",
+  "files": [
+    {
+      "file": "README.md",
+      "bytes": 2935,
+      "sha256": "cae5d24fe058c4f1a475e2bdc8ff03a3242c65ed479d2b61a066825fd49a704e"
+    },
+    {
+      "file": "TABLICA.blend",
+      "bytes": 1042905,
+      "sha256": "5125a28db57d1bce64707bf14d5d7d00ee889c1c7f2dd6d31ea8adff42689bbb"
+    },
+    {
+      "file": "TABLICA_KOLIZJE.glb",
+      "bytes": 21204,
+      "sha256": "7440a29a1af8a10e48a1c94c97552f965977b771325c1b0e2b13d3c65af099a0"
+    },
+    {
+      "file": "TABLICA_LOD0.glb",
+      "bytes": 45832352,
+      "sha256": "37c42e8dc6b392ccd04eef9a07e4795f94e6d0033e7554c1bd82f7b43efeb531"
+    },
+    {
+      "file": "TABLICA_LOD1.glb",
+      "bytes": 13483644,
+      "sha256": "0c972bfaf9fcbff14ecb6d538ddd95eab514e5cd86c911610703a1c23c7ef46d"
+    },
+    {
+      "file": "TABLICA_LOD2.glb",
+      "bytes": 3146412,
+      "sha256": "a4a62e82c7fe8647e526fe55de28c62c0c389085b2416eb1d250717e1e67fa33"
+    },
+    {
+      "file": "TABLICA_demo.html",
+      "bytes": 10031288,
+      "sha256": "3d39c995acf4b8ce517835650e771c756a49fb78cf289a5e81dcd1b205353992"
+    },
+    {
+      "file": "ZESTAWIENIE.md",
+      "bytes": 5216,
+      "sha256": "93c7d68c58651b2e7beb6b4d3812086b36539ec709991fa48764f48c34b6a9ef"
+    },
+    {
+      "file": "dzwiek/klapka_ostatnia.wav",
+      "bytes": 86444,
+      "sha256": "7d59b2170b1a5db37e9c5b2afc4bf5d0ba800a054d1d0476fc39090c9b853036"
+    },
+    {
+      "file": "dzwiek/terkot_petla.wav",
+      "bytes": 384044,
+      "sha256": "ee77e417cc8699c7c7104b29e280b3411fa643de79ec1d92e8aae1bd64ff87ac"
+    },
+    {
+      "file": "skrypt/TablicaWalk.cs",
+      "bytes": 23333,
+      "sha256": "8064f9cb7c2f6661f8f5c1895c99f6d9f438f5b4d0ad875b497a2549cd08db06"
+    },
+    {
+      "file": "tekstury/Braz_BaseColor.jpg",
+      "bytes": 124439,
+      "sha256": "ac6cf499f9d97fe419ce04fd6afee7fb9741eba22ace87797ac8dc60d0f94f1e"
+    },
+    {
+      "file": "tekstury/Braz_Normal.jpg",
+      "bytes": 255432,
+      "sha256": "5067b53d281de6d3ae4ed047e971d1b7cecdf93bcd1bdb574903a1b47823ea40"
+    },
+    {
+      "file": "tekstury/Braz_ORM.jpg",
+      "bytes": 316597,
+      "sha256": "cfd406b755b303433aac8fe67a33b755c23d9892f53fde34bb4d7406f55117c2"
+    },
+    {
+      "file": "tekstury/Emalia_BaseColor.jpg",
+      "bytes": 107763,
+      "sha256": "df8aec4309e5b7b5eb86421e84aad51a83c24d77f4ae387252e0cfa856865922"
+    },
+    {
+      "file": "tekstury/Emalia_Normal.jpg",
+      "bytes": 29010,
+      "sha256": "fe9af1f31bbc6d23f854ce4464307803a17b28b93087ac8d07f089631f86ab48"
+    },
+    {
+      "file": "tekstury/Emalia_ORM.jpg",
+      "bytes": 341037,
+      "sha256": "58dcd2692701a9c40762c7f90d839de435605f0015f5d0891b86f2541943815a"
+    },
+    {
+      "file": "tekstury/Granit_BaseColor.jpg",
+      "bytes": 1205997,
+      "sha256": "81e0e5f007401a7f113f15dd53860186c2a7f3fbab8f6930291fc56fc27446f0"
+    },
+    {
+      "file": "tekstury/Granit_Normal.jpg",
+      "bytes": 3022372,
+      "sha256": "faff767d1d10268c3a8ec1da77812b922f2e6591038471ff4b44ccb446c30a03"
+    },
+    {
+      "file": "tekstury/Granit_ORM.jpg",
+      "bytes": 1980109,
+      "sha256": "489560a706dc7766c7704df829e1810843423f4e3b5b501e04d899f3ac901a91"
+    },
+    {
+      "file": "tekstury/Klapki_BaseColor.jpg",
+      "bytes": 3241819,
+      "sha256": "95918cd231226783cfd637c8189de65ec201f5b40ae095fd75a8fa2afcc1dac8"
+    },
+    {
+      "file": "tekstury/Klapki_Normal.jpg",
+      "bytes": 1640860,
+      "sha256": "fa8d1bdb93c4f4f9c09592c0e972e705f83b0ad8db1e0471033d5ecdbc0109d9"
+    },
+    {
+      "file": "tekstury/Klapki_ORM.jpg",
+      "bytes": 1681516,
+      "sha256": "1c6a3bb3ffc15ab80bc22af47636f695d4b974fc4d3fce63ad79c59be28220b3"
+    },
+    {
+      "file": "tekstury/Skora_BaseColor.jpg",
+      "bytes": 1050860,
+      "sha256": "fc6c3f8ed2f5b40e585640458dd00d0d72ceb335494c62b5262d1b3703abcd5e"
+    },
+    {
+      "file": "tekstury/Skora_Normal.jpg",
+      "bytes": 2920431,
+      "sha256": "28f5052a8f628e31047ae9590ecfac4f1bdc025b61cddbf32ded59deed0ab164"
+    },
+    {
+      "file": "tekstury/Skora_ORM.jpg",
+      "bytes": 1560308,
+      "sha256": "2066e1ca057a200e25ee0ed4a5847b29eef5f586504a047055ca9e02ae002cc6"
+    },
+    {
+      "file": "tekstury/Stal_BaseColor.jpg",
+      "bytes": 60172,
+      "sha256": "95dc8d217353243ecb677051ea716b6a0c5eaf18104e4c65fc51cf751ff45adb"
+    },
+    {
+      "file": "tekstury/Stal_Normal.jpg",
+      "bytes": 57132,
+      "sha256": "ae0d855c9f8952868fedea9f14de5408448ca355fd9cca4ad171486476c448d2"
+    },
+    {
+      "file": "tekstury/Stal_ORM.jpg",
+      "bytes": 198405,
+      "sha256": "c274ff2a267b8267b1b9c6d01f93eb69f0cc1e158a271e41dfccfc7832dbf503"
+    },
+    {
+      "file": "tekstury/StareZloto_BaseColor.jpg",
+      "bytes": 213153,
+      "sha256": "d50c1e98afcf9a359c41f729ad6c231fd6c7e59f1b62313ec7894c81c092b2f1"
+    },
+    {
+      "file": "tekstury/StareZloto_Normal.jpg",
+      "bytes": 105927,
+      "sha256": "50838829d5943bc1830dc040676908657b9fb4bc4dd2f9997f009b02a0f489df"
+    },
+    {
+      "file": "tekstury/StareZloto_ORM.jpg",
+      "bytes": 343456,
+      "sha256": "6db08214bae77cb74e77c9d9cf305a7cb13fde41a922537c1990e7349c4aefca"
+    },
+    {
+      "file": "tekstury/Tarcza_BaseColor.jpg",
+      "bytes": 214354,
+      "sha256": "237e889219ba6ba312b6e192d41db08c6ff7ac9507600c6115ad6e4cab91b816"
+    },
+    {
+      "file": "tekstury/Tarcza_Emission.jpg",
+      "bytes": 224924,
+      "sha256": "fae1aa70d5d041303ac4f0857962956c8c15876c58c99a59d98fa326fd9f315d"
+    },
+    {
+      "file": "tekstury/Tarcza_Normal.jpg",
+      "bytes": 126166,
+      "sha256": "86fa34dd2f576bfe554b681eacc7aeacf175df07715102ddc56dc26cb564d79f"
+    },
+    {
+      "file": "tekstury/Tarcza_ORM.jpg",
+      "bytes": 297882,
+      "sha256": "b11d4f837e891712cbc7da78714ea9903af423a48aa99f4f8d9dc3937e67413b"
+    },
+    {
+      "file": "tekstury/Wapien_BaseColor.jpg",
+      "bytes": 4531505,
+      "sha256": "7e79587f48de352fd7ab30c581460696195d23c7f94c3be9e0c7985aefcf549b"
+    },
+    {
+      "file": "tekstury/Wapien_Normal.jpg",
+      "bytes": 11447199,
+      "sha256": "bca662bce58d8e8ca58dd0d14c9a27d16d1d1285bd19425e586d22aae8afed41"
+    },
+    {
+      "file": "tekstury/Wapien_ORM.jpg",
+      "bytes": 6657648,
+      "sha256": "6009dda60c7ae828b6da2e1e5dce96a4eebf0b76faa7831ba5f750976c414446"
+    },
+    {
+      "file": "widoki/01_przod.jpg",
+      "bytes": 181264,
+      "sha256": "2b7000b5bc595da14b622f06ff5e811805a8dfbc5cb3ab87fffd1784b6a3c93e"
+    },
+    {
+      "file": "widoki/02_z_auta.jpg",
+      "bytes": 111863,
+      "sha256": "816322a7d9abbc120ea059ac74824f7986b3a504007bc05a30d7b11e404492b7"
+    },
+    {
+      "file": "widoki/03_klapki_w_ruchu.jpg",
+      "bytes": 294805,
+      "sha256": "56de2c94109d94bcb4e08dcd7cc6d0571b1a254c7a5546089f83545b645d7fb1"
+    },
+    {
+      "file": "widoki/04_wynik_noc.jpg",
+      "bytes": 125488,
+      "sha256": "e2c1d11240f31c096bc5c9277b01de7a4b94af7bf4564e2979205c3a55ee3019"
+    },
+    {
+      "file": "widoki/05_zegar.jpg",
+      "bytes": 208985,
+      "sha256": "8733114a9ea8fd87e9659c93fa5bc94c48d8ed24e400f8dd575f665c37fa05ce"
+    },
+    {
+      "file": "widoki/06_liny.jpg",
+      "bytes": 186924,
+      "sha256": "910ded285775d97fa0f7a7780ee407261cb1d2dd2dde1fb541c1307ed70f43b3"
+    }
+  ]
+}
