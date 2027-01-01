@@ -1,0 +1,2718 @@
+{
+ "uklad": "Unity: X w prawo od ulicy, Y w gore, Z w glab; poczatek = srodek frontowej krawedzi dzialki",
+ "swiatla": [
+  {
+   "nazwa": "Lampa_wyspa",
+   "typ": "POINT",
+   "pozycja": [
+    -2.07,
+    1.85,
+    20.2
+   ],
+   "wat_blender": 10.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampa_wyspa.001",
+   "typ": "POINT",
+   "pozycja": [
+    -2.07,
+    1.85,
+    21.2
+   ],
+   "wat_blender": 10.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "LED_blat",
+   "typ": "AREA",
+   "pozycja": [
+    -0.19,
+    1.58,
+    18.98
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "LED_blat2",
+   "typ": "AREA",
+   "pozycja": [
+    -0.19,
+    1.58,
+    21.06
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampa_podlogowa_swiatlo",
+   "typ": "POINT",
+   "pozycja": [
+    -3.72,
+    1.65,
+    22.66
+   ],
+   "wat_blender": 18.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampa_stol",
+   "typ": "POINT",
+   "pozycja": [
+    -6.13,
+    1.7,
+    18.3
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampa_stol.001",
+   "typ": "POINT",
+   "pozycja": [
+    -6.13,
+    1.7,
+    18.78
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampa_stol.002",
+   "typ": "POINT",
+   "pozycja": [
+    -6.13,
+    1.7,
+    19.26
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_salon",
+   "typ": "AREA",
+   "pozycja": [
+    -5.3,
+    2.72,
+    21.2
+   ],
+   "wat_blender": 30.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_kuchnia",
+   "typ": "AREA",
+   "pozycja": [
+    -1.2,
+    2.72,
+    20.6
+   ],
+   "wat_blender": 22.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_korytarz",
+   "typ": "AREA",
+   "pozycja": [
+    -4.5,
+    2.72,
+    15.6
+   ],
+   "wat_blender": 14.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_schody",
+   "typ": "AREA",
+   "pozycja": [
+    -5.9,
+    5.65,
+    16.2
+   ],
+   "wat_blender": 22.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_hol",
+   "typ": "AREA",
+   "pozycja": [
+    -4.75,
+    2.72,
+    13.1
+   ],
+   "wat_blender": 12.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_wc",
+   "typ": "AREA",
+   "pozycja": [
+    -6.2,
+    2.72,
+    13.3
+   ],
+   "wat_blender": 10.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "LED_lustro",
+   "typ": "AREA",
+   "pozycja": [
+    -0.45,
+    5.25,
+    20.85
+   ],
+   "wat_blender": 12.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_lazienka",
+   "typ": "AREA",
+   "pozycja": [
+    -1.5,
+    5.67,
+    21.0
+   ],
+   "wat_blender": 26.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampka_nocna",
+   "typ": "POINT",
+   "pozycja": [
+    -6.72,
+    3.945,
+    18.98
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampka_nocna.001",
+   "typ": "POINT",
+   "pozycja": [
+    -6.72,
+    3.945,
+    21.52
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_sypialnia",
+   "typ": "AREA",
+   "pozycja": [
+    -5.0,
+    5.28,
+    20.4
+   ],
+   "wat_blender": 22.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampa_dziecko",
+   "typ": "POINT",
+   "pozycja": [
+    -5.3,
+    5.1,
+    12.8
+   ],
+   "wat_blender": 16.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_gabinet",
+   "typ": "AREA",
+   "pozycja": [
+    -1.95,
+    5.34,
+    13.4
+   ],
+   "wat_blender": 20.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_garderoba",
+   "typ": "AREA",
+   "pozycja": [
+    -1.95,
+    5.67,
+    16.6
+   ],
+   "wat_blender": 16.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_korytarz_gora",
+   "typ": "AREA",
+   "pozycja": [
+    -3.6,
+    5.67,
+    17.95
+   ],
+   "wat_blender": 18.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Garaz_swiatlo",
+   "typ": "AREA",
+   "pozycja": [
+    -1.95,
+    2.67,
+    15.8
+   ],
+   "wat_blender": 35.0,
+   "kolor": [
+    1.0,
+    0.95,
+    0.88
+   ]
+  },
+  {
+   "nazwa": "Garaz_swiatlo2",
+   "typ": "AREA",
+   "pozycja": [
+    -1.95,
+    2.67,
+    12.45
+   ],
+   "wat_blender": 30.0,
+   "kolor": [
+    1.0,
+    0.95,
+    0.88
+   ]
+  },
+  {
+   "nazwa": "Lampa_wyspa_P",
+   "typ": "POINT",
+   "pozycja": [
+    2.07,
+    1.85,
+    20.2
+   ],
+   "wat_blender": 10.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampa_wyspa.001_P",
+   "typ": "POINT",
+   "pozycja": [
+    2.07,
+    1.85,
+    21.2
+   ],
+   "wat_blender": 10.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "LED_blat_P",
+   "typ": "AREA",
+   "pozycja": [
+    0.19,
+    1.58,
+    18.98
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "LED_blat2_P",
+   "typ": "AREA",
+   "pozycja": [
+    0.19,
+    1.58,
+    21.06
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampa_podlogowa_swiatlo_P",
+   "typ": "POINT",
+   "pozycja": [
+    3.72,
+    1.65,
+    22.66
+   ],
+   "wat_blender": 18.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampa_stol_P",
+   "typ": "POINT",
+   "pozycja": [
+    6.13,
+    1.7,
+    18.3
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampa_stol.001_P",
+   "typ": "POINT",
+   "pozycja": [
+    6.13,
+    1.7,
+    18.78
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampa_stol.002_P",
+   "typ": "POINT",
+   "pozycja": [
+    6.13,
+    1.7,
+    19.26
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_salon_P",
+   "typ": "AREA",
+   "pozycja": [
+    5.3,
+    2.72,
+    21.2
+   ],
+   "wat_blender": 30.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_kuchnia_P",
+   "typ": "AREA",
+   "pozycja": [
+    1.2,
+    2.72,
+    20.6
+   ],
+   "wat_blender": 22.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_korytarz_P",
+   "typ": "AREA",
+   "pozycja": [
+    4.5,
+    2.72,
+    15.6
+   ],
+   "wat_blender": 14.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_schody_P",
+   "typ": "AREA",
+   "pozycja": [
+    5.9,
+    5.65,
+    16.2
+   ],
+   "wat_blender": 22.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_hol_P",
+   "typ": "AREA",
+   "pozycja": [
+    4.75,
+    2.72,
+    13.1
+   ],
+   "wat_blender": 12.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_wc_P",
+   "typ": "AREA",
+   "pozycja": [
+    6.2,
+    2.72,
+    13.3
+   ],
+   "wat_blender": 10.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "LED_lustro_P",
+   "typ": "AREA",
+   "pozycja": [
+    0.45,
+    5.25,
+    20.85
+   ],
+   "wat_blender": 12.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_lazienka_P",
+   "typ": "AREA",
+   "pozycja": [
+    1.5,
+    5.67,
+    21.0
+   ],
+   "wat_blender": 26.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampka_nocna_P",
+   "typ": "POINT",
+   "pozycja": [
+    6.72,
+    3.945,
+    18.98
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampka_nocna.001_P",
+   "typ": "POINT",
+   "pozycja": [
+    6.72,
+    3.945,
+    21.52
+   ],
+   "wat_blender": 5.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_sypialnia_P",
+   "typ": "AREA",
+   "pozycja": [
+    5.0,
+    5.28,
+    20.4
+   ],
+   "wat_blender": 22.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Lampa_dziecko_P",
+   "typ": "POINT",
+   "pozycja": [
+    5.3,
+    5.1,
+    12.8
+   ],
+   "wat_blender": 16.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_gabinet_P",
+   "typ": "AREA",
+   "pozycja": [
+    1.95,
+    5.34,
+    13.4
+   ],
+   "wat_blender": 20.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_garderoba_P",
+   "typ": "AREA",
+   "pozycja": [
+    1.95,
+    5.67,
+    16.6
+   ],
+   "wat_blender": 16.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Sufit_korytarz_gora_P",
+   "typ": "AREA",
+   "pozycja": [
+    3.6,
+    5.67,
+    17.95
+   ],
+   "wat_blender": 18.0,
+   "kolor": [
+    1.0,
+    0.91,
+    0.8
+   ]
+  },
+  {
+   "nazwa": "Garaz_swiatlo_P",
+   "typ": "AREA",
+   "pozycja": [
+    1.95,
+    2.67,
+    15.8
+   ],
+   "wat_blender": 35.0,
+   "kolor": [
+    1.0,
+    0.95,
+    0.88
+   ]
+  },
+  {
+   "nazwa": "Garaz_swiatlo2_P",
+   "typ": "AREA",
+   "pozycja": [
+    1.95,
+    2.67,
+    12.45
+   ],
+   "wat_blender": 30.0,
+   "kolor": [
+    1.0,
+    0.95,
+    0.88
+   ]
+  }
+ ],
+ "rosliny": [
+  {
+   "rodzaj": "drzewo_brzoza_0",
+   "pozycja": [
+    18.3,
+    -0.02,
+    22.5
+   ],
+   "obrot_y": 81.6,
+   "skala": 1.1
+  },
+  {
+   "rodzaj": "drzewo_brzoza_1",
+   "pozycja": [
+    21.2,
+    -0.02,
+    20.5
+   ],
+   "obrot_y": 346.3,
+   "skala": 1.12
+  },
+  {
+   "rodzaj": "drzewo_brzoza_0",
+   "pozycja": [
+    23.5,
+    -0.02,
+    26.0
+   ],
+   "obrot_y": 45.5,
+   "skala": 1.05
+  },
+  {
+   "rodzaj": "drzewo_brzoza_1",
+   "pozycja": [
+    17.6,
+    -0.02,
+    31.0
+   ],
+   "obrot_y": 253.6,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_brzoza_0",
+   "pozycja": [
+    -19.0,
+    -0.02,
+    31.0
+   ],
+   "obrot_y": 30.7,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_brzoza_1",
+   "pozycja": [
+    -16.9,
+    -0.02,
+    27.0
+   ],
+   "obrot_y": 89.0,
+   "skala": 0.95
+  },
+  {
+   "rodzaj": "drzewo_sosna_0",
+   "pozycja": [
+    -24.0,
+    -0.02,
+    37.0
+   ],
+   "obrot_y": 359.5,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_sosna_1",
+   "pozycja": [
+    -21.0,
+    -0.02,
+    41.0
+   ],
+   "obrot_y": 75.3,
+   "skala": 1.1
+  },
+  {
+   "rodzaj": "drzewo_sosna_0",
+   "pozycja": [
+    -29.0,
+    -0.02,
+    33.0
+   ],
+   "obrot_y": 231.0,
+   "skala": 0.95
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_0",
+   "pozycja": [
+    -20.5,
+    -0.02,
+    21.0
+   ],
+   "obrot_y": 165.2,
+   "skala": 0.8
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_1",
+   "pozycja": [
+    -24.0,
+    -0.02,
+    25.0
+   ],
+   "obrot_y": 163.0,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_0",
+   "pozycja": [
+    -27.0,
+    -0.02,
+    19.0
+   ],
+   "obrot_y": 178.1,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_sosna_1",
+   "pozycja": [
+    -31.0,
+    -0.02,
+    25.0
+   ],
+   "obrot_y": 69.2,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_0",
+   "pozycja": [
+    -8.0,
+    -0.02,
+    44.0
+   ],
+   "obrot_y": 298.8,
+   "skala": 1.05
+  },
+  {
+   "rodzaj": "drzewo_sosna_0",
+   "pozycja": [
+    -2.0,
+    -0.02,
+    47.0
+   ],
+   "obrot_y": 32.2,
+   "skala": 0.95
+  },
+  {
+   "rodzaj": "drzewo_brzoza_0",
+   "pozycja": [
+    4.0,
+    -0.02,
+    44.0
+   ],
+   "obrot_y": 84.3,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_1",
+   "pozycja": [
+    10.0,
+    -0.02,
+    45.0
+   ],
+   "obrot_y": 7.2,
+   "skala": 1.25
+  },
+  {
+   "rodzaj": "drzewo_sosna_1",
+   "pozycja": [
+    15.0,
+    -0.02,
+    48.0
+   ],
+   "obrot_y": 96.0,
+   "skala": 1.1
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_0",
+   "pozycja": [
+    21.0,
+    -0.02,
+    41.0
+   ],
+   "obrot_y": 146.7,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_brzoza_1",
+   "pozycja": [
+    -13.0,
+    -0.02,
+    42.0
+   ],
+   "obrot_y": 324.6,
+   "skala": 1.1
+  },
+  {
+   "rodzaj": "drzewo_sosna_0",
+   "pozycja": [
+    27.0,
+    -0.02,
+    45.0
+   ],
+   "obrot_y": 136.4,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_1",
+   "pozycja": [
+    31.0,
+    -0.02,
+    37.0
+   ],
+   "obrot_y": 40.9,
+   "skala": 1.3
+  },
+  {
+   "rodzaj": "drzewo_brzoza_0",
+   "pozycja": [
+    26.0,
+    -0.02,
+    34.0
+   ],
+   "obrot_y": 93.0,
+   "skala": 0.9
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_0",
+   "pozycja": [
+    -8.0,
+    -0.02,
+    -10.6
+   ],
+   "obrot_y": 22.9,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_klonduzy_0",
+   "pozycja": [
+    -8.3,
+    -0.02,
+    -2.27
+   ],
+   "obrot_y": 45.8,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_1",
+   "pozycja": [
+    2.2,
+    -0.02,
+    -13.4
+   ],
+   "obrot_y": 356.8,
+   "skala": 0.95
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_0",
+   "pozycja": [
+    10.5,
+    -0.02,
+    -13.2
+   ],
+   "obrot_y": 22.7,
+   "skala": 0.85
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_1",
+   "pozycja": [
+    -16.5,
+    -0.02,
+    -13.0
+   ],
+   "obrot_y": 223.1,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_0",
+   "pozycja": [
+    19.0,
+    -0.02,
+    -14.0
+   ],
+   "obrot_y": 135.7,
+   "skala": 0.95
+  },
+  {
+   "rodzaj": "drzewo_sosna_0",
+   "pozycja": [
+    30.438,
+    -0.02,
+    52.303
+   ],
+   "obrot_y": 181.2,
+   "skala": 1.38
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_0",
+   "pozycja": [
+    27.947,
+    -0.02,
+    46.502
+   ],
+   "obrot_y": 301.0,
+   "skala": 1.17
+  },
+  {
+   "rodzaj": "drzewo_sosna_0",
+   "pozycja": [
+    28.941,
+    -0.02,
+    53.684
+   ],
+   "obrot_y": 75.6,
+   "skala": 1.38
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_1",
+   "pozycja": [
+    17.294,
+    -0.02,
+    55.804
+   ],
+   "obrot_y": 44.7,
+   "skala": 1.29
+  },
+  {
+   "rodzaj": "drzewo_sosna_1",
+   "pozycja": [
+    18.688,
+    -0.02,
+    53.131
+   ],
+   "obrot_y": 5.2,
+   "skala": 1.37
+  },
+  {
+   "rodzaj": "drzewo_sosna_0",
+   "pozycja": [
+    -29.545,
+    -0.02,
+    49.44
+   ],
+   "obrot_y": 277.0,
+   "skala": 1.13
+  },
+  {
+   "rodzaj": "drzewo_sosna_0",
+   "pozycja": [
+    23.989,
+    -0.02,
+    55.825
+   ],
+   "obrot_y": 308.3,
+   "skala": 1.17
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_0",
+   "pozycja": [
+    27.73,
+    -0.02,
+    54.961
+   ],
+   "obrot_y": 217.8,
+   "skala": 1.42
+  },
+  {
+   "rodzaj": "drzewo_sosna_1",
+   "pozycja": [
+    -26.546,
+    -0.02,
+    53.866
+   ],
+   "obrot_y": 28.5,
+   "skala": 1.31
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_1",
+   "pozycja": [
+    13.712,
+    -0.02,
+    54.731
+   ],
+   "obrot_y": 11.6,
+   "skala": 1.35
+  },
+  {
+   "rodzaj": "drzewo_sosna_0",
+   "pozycja": [
+    31.205,
+    -0.02,
+    53.052
+   ],
+   "obrot_y": 286.1,
+   "skala": 1.39
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_0",
+   "pozycja": [
+    31.759,
+    -0.02,
+    54.153
+   ],
+   "obrot_y": 126.4,
+   "skala": 1.28
+  },
+  {
+   "rodzaj": "drzewo_sosna_1",
+   "pozycja": [
+    -27.602,
+    -0.02,
+    46.92
+   ],
+   "obrot_y": 198.2,
+   "skala": 1.31
+  },
+  {
+   "rodzaj": "drzewo_sosna_0",
+   "pozycja": [
+    -28.394,
+    -0.02,
+    49.471
+   ],
+   "obrot_y": 163.6,
+   "skala": 1.35
+  },
+  {
+   "rodzaj": "drzewo_lisciaste_0",
+   "pozycja": [
+    26.612,
+    -0.02,
+    48.319
+   ],
+   "obrot_y": 203.6,
+   "skala": 1.23
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    -5.15,
+    0.0,
+    -0.742
+   ],
+   "obrot_y": 247.9,
+   "skala": 0.79
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    -5.909,
+    0.0,
+    -0.736
+   ],
+   "obrot_y": 315.6,
+   "skala": 0.87
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    -6.958,
+    0.0,
+    -0.729
+   ],
+   "obrot_y": 123.8,
+   "skala": 0.87
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    -8.033,
+    0.0,
+    -0.747
+   ],
+   "obrot_y": 318.8,
+   "skala": 0.88
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    -9.1,
+    0.0,
+    -0.748
+   ],
+   "obrot_y": 106.5,
+   "skala": 0.83
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    -10.135,
+    0.0,
+    -0.755
+   ],
+   "obrot_y": 208.3,
+   "skala": 0.84
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    -11.072,
+    0.0,
+    -0.745
+   ],
+   "obrot_y": 96.3,
+   "skala": 0.91
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    -12.144,
+    0.0,
+    -0.71
+   ],
+   "obrot_y": 2.5,
+   "skala": 0.75
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    -13.167,
+    0.0,
+    -0.709
+   ],
+   "obrot_y": 174.8,
+   "skala": 0.78
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    -14.145,
+    0.0,
+    -0.733
+   ],
+   "obrot_y": 80.2,
+   "skala": 0.74
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    -15.208,
+    0.0,
+    -0.757
+   ],
+   "obrot_y": 215.3,
+   "skala": 0.75
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    5.15,
+    0.0,
+    -0.718
+   ],
+   "obrot_y": 49.9,
+   "skala": 0.84
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    5.899,
+    0.0,
+    -0.722
+   ],
+   "obrot_y": 151.7,
+   "skala": 0.72
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    6.806,
+    0.0,
+    -0.741
+   ],
+   "obrot_y": 192.0,
+   "skala": 0.9
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    7.569,
+    0.0,
+    -0.718
+   ],
+   "obrot_y": 95.4,
+   "skala": 0.82
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    8.66,
+    0.0,
+    -0.74
+   ],
+   "obrot_y": 61.0,
+   "skala": 0.79
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    9.399,
+    0.0,
+    -0.755
+   ],
+   "obrot_y": 331.6,
+   "skala": 0.75
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    10.409,
+    0.0,
+    -0.759
+   ],
+   "obrot_y": 99.3,
+   "skala": 0.91
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    11.462,
+    0.0,
+    -0.708
+   ],
+   "obrot_y": 298.9,
+   "skala": 0.84
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    12.216,
+    0.0,
+    -0.749
+   ],
+   "obrot_y": 152.7,
+   "skala": 0.71
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    13.1,
+    0.0,
+    -0.74
+   ],
+   "obrot_y": 3.2,
+   "skala": 0.69
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    13.893,
+    0.0,
+    -0.7
+   ],
+   "obrot_y": 196.5,
+   "skala": 0.79
+  },
+  {
+   "rodzaj": "kula_0",
+   "pozycja": [
+    14.702,
+    0.0,
+    -0.753
+   ],
+   "obrot_y": 21.4,
+   "skala": 0.86
+  },
+  {
+   "rodzaj": "hortensja_0",
+   "pozycja": [
+    -5.45,
+    0.0,
+    2.3
+   ],
+   "obrot_y": 333.7,
+   "skala": 0.84
+  },
+  {
+   "rodzaj": "hortensja_1",
+   "pozycja": [
+    -5.35,
+    0.0,
+    3.5
+   ],
+   "obrot_y": 187.8,
+   "skala": 0.84
+  },
+  {
+   "rodzaj": "hortensja_2",
+   "pozycja": [
+    -5.7,
+    0.0,
+    4.65
+   ],
+   "obrot_y": 110.5,
+   "skala": 0.73
+  },
+  {
+   "rodzaj": "hortensja_0",
+   "pozycja": [
+    -5.45,
+    0.0,
+    5.8
+   ],
+   "obrot_y": 287.0,
+   "skala": 0.78
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    -5.25,
+    0.0,
+    1.7
+   ],
+   "obrot_y": 342.7,
+   "skala": 0.9
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    -5.95,
+    0.0,
+    3.4
+   ],
+   "obrot_y": 224.0,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_2",
+   "pozycja": [
+    -6.55,
+    0.0,
+    5.65
+   ],
+   "obrot_y": 68.8,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_2",
+   "pozycja": [
+    -5.35,
+    0.0,
+    6.8
+   ],
+   "obrot_y": 69.4,
+   "skala": 0.95
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    -6.9,
+    0.0,
+    8.0
+   ],
+   "obrot_y": 150.9,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_2",
+   "pozycja": [
+    -7.5,
+    0.0,
+    10.0
+   ],
+   "obrot_y": 169.1,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    -8.6,
+    0.0,
+    10.25
+   ],
+   "obrot_y": 75.3,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    -5.25,
+    0.0,
+    8.5
+   ],
+   "obrot_y": 152.5,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    -7.95,
+    0.0,
+    8.7
+   ],
+   "obrot_y": 222.6,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "zr_ozd_1",
+   "pozycja": [
+    -6.15,
+    0.0,
+    6.8
+   ],
+   "obrot_y": 285.7,
+   "skala": 0.87
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    -6.35,
+    0.0,
+    8.65
+   ],
+   "obrot_y": 12.7,
+   "skala": 0.81
+  },
+  {
+   "rodzaj": "zr_ozd_2",
+   "pozycja": [
+    -7.2,
+    0.0,
+    7.3
+   ],
+   "obrot_y": 71.5,
+   "skala": 0.81
+  },
+  {
+   "rodzaj": "zr_ozd_1",
+   "pozycja": [
+    -8.15,
+    0.0,
+    9.55
+   ],
+   "obrot_y": 48.7,
+   "skala": 0.76
+  },
+  {
+   "rodzaj": "zr_ozd_1",
+   "pozycja": [
+    -7.55,
+    0.0,
+    9.25
+   ],
+   "obrot_y": 194.4,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "zr_ozd_1",
+   "pozycja": [
+    -9.0,
+    0.0,
+    9.65
+   ],
+   "obrot_y": 331.0,
+   "skala": 0.91
+  },
+  {
+   "rodzaj": "zr_ozd_2",
+   "pozycja": [
+    -6.1,
+    0.0,
+    2.5
+   ],
+   "obrot_y": 256.0,
+   "skala": 0.87
+  },
+  {
+   "rodzaj": "zr_law_0",
+   "pozycja": [
+    -5.05,
+    0.0,
+    7.8
+   ],
+   "obrot_y": 147.9,
+   "skala": 1.08
+  },
+  {
+   "rodzaj": "zr_law_2",
+   "pozycja": [
+    -5.1,
+    0.0,
+    7.494
+   ],
+   "obrot_y": 309.3,
+   "skala": 1.08
+  },
+  {
+   "rodzaj": "zr_law_1",
+   "pozycja": [
+    -5.05,
+    0.0,
+    7.188
+   ],
+   "obrot_y": 101.8,
+   "skala": 0.94
+  },
+  {
+   "rodzaj": "zr_law_2",
+   "pozycja": [
+    -5.1,
+    0.0,
+    6.882
+   ],
+   "obrot_y": 108.3,
+   "skala": 0.93
+  },
+  {
+   "rodzaj": "zr_law_0",
+   "pozycja": [
+    -5.05,
+    0.0,
+    6.576
+   ],
+   "obrot_y": 225.1,
+   "skala": 1.01
+  },
+  {
+   "rodzaj": "zr_law_1",
+   "pozycja": [
+    -5.1,
+    0.0,
+    6.27
+   ],
+   "obrot_y": 116.4,
+   "skala": 0.92
+  },
+  {
+   "rodzaj": "zr_law_1",
+   "pozycja": [
+    -5.05,
+    0.0,
+    5.964
+   ],
+   "obrot_y": 25.6,
+   "skala": 1.09
+  },
+  {
+   "rodzaj": "zr_law_2",
+   "pozycja": [
+    -5.1,
+    0.0,
+    5.658
+   ],
+   "obrot_y": 229.8,
+   "skala": 0.81
+  },
+  {
+   "rodzaj": "zr_law_2",
+   "pozycja": [
+    -5.05,
+    0.0,
+    5.352
+   ],
+   "obrot_y": 43.9,
+   "skala": 1.09
+  },
+  {
+   "rodzaj": "hortensja_0",
+   "pozycja": [
+    5.45,
+    0.0,
+    2.3
+   ],
+   "obrot_y": 229.4,
+   "skala": 0.73
+  },
+  {
+   "rodzaj": "hortensja_1",
+   "pozycja": [
+    5.35,
+    0.0,
+    3.5
+   ],
+   "obrot_y": 57.5,
+   "skala": 0.85
+  },
+  {
+   "rodzaj": "hortensja_2",
+   "pozycja": [
+    5.7,
+    0.0,
+    4.65
+   ],
+   "obrot_y": 195.7,
+   "skala": 0.87
+  },
+  {
+   "rodzaj": "hortensja_0",
+   "pozycja": [
+    5.45,
+    0.0,
+    5.8
+   ],
+   "obrot_y": 318.8,
+   "skala": 0.76
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    5.25,
+    0.0,
+    1.7
+   ],
+   "obrot_y": 1.1,
+   "skala": 0.9
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    5.95,
+    0.0,
+    3.4
+   ],
+   "obrot_y": 317.1,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_2",
+   "pozycja": [
+    6.55,
+    0.0,
+    5.65
+   ],
+   "obrot_y": 4.5,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_2",
+   "pozycja": [
+    5.35,
+    0.0,
+    6.8
+   ],
+   "obrot_y": 301.3,
+   "skala": 0.95
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    6.9,
+    0.0,
+    8.0
+   ],
+   "obrot_y": 39.8,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_2",
+   "pozycja": [
+    7.5,
+    0.0,
+    10.0
+   ],
+   "obrot_y": 278.4,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    8.6,
+    0.0,
+    10.25
+   ],
+   "obrot_y": 269.2,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    5.25,
+    0.0,
+    8.5
+   ],
+   "obrot_y": 301.8,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    7.95,
+    0.0,
+    8.7
+   ],
+   "obrot_y": 189.3,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    6.15,
+    0.0,
+    6.8
+   ],
+   "obrot_y": 55.7,
+   "skala": 0.9
+  },
+  {
+   "rodzaj": "zr_ozd_2",
+   "pozycja": [
+    6.35,
+    0.0,
+    8.65
+   ],
+   "obrot_y": 265.9,
+   "skala": 0.87
+  },
+  {
+   "rodzaj": "zr_ozd_2",
+   "pozycja": [
+    7.2,
+    0.0,
+    7.3
+   ],
+   "obrot_y": 151.1,
+   "skala": 0.77
+  },
+  {
+   "rodzaj": "zr_ozd_2",
+   "pozycja": [
+    8.15,
+    0.0,
+    9.55
+   ],
+   "obrot_y": 204.4,
+   "skala": 0.87
+  },
+  {
+   "rodzaj": "zr_ozd_1",
+   "pozycja": [
+    7.55,
+    0.0,
+    9.25
+   ],
+   "obrot_y": 209.1,
+   "skala": 0.78
+  },
+  {
+   "rodzaj": "zr_ozd_1",
+   "pozycja": [
+    9.0,
+    0.0,
+    9.65
+   ],
+   "obrot_y": 27.4,
+   "skala": 0.97
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    6.1,
+    0.0,
+    2.5
+   ],
+   "obrot_y": 102.1,
+   "skala": 0.84
+  },
+  {
+   "rodzaj": "zr_law_0",
+   "pozycja": [
+    5.05,
+    0.0,
+    7.8
+   ],
+   "obrot_y": 29.3,
+   "skala": 0.96
+  },
+  {
+   "rodzaj": "zr_law_1",
+   "pozycja": [
+    5.1,
+    0.0,
+    7.494
+   ],
+   "obrot_y": 70.6,
+   "skala": 1.09
+  },
+  {
+   "rodzaj": "zr_law_1",
+   "pozycja": [
+    5.05,
+    0.0,
+    7.188
+   ],
+   "obrot_y": 80.3,
+   "skala": 0.95
+  },
+  {
+   "rodzaj": "zr_law_1",
+   "pozycja": [
+    5.1,
+    0.0,
+    6.882
+   ],
+   "obrot_y": 32.7,
+   "skala": 0.83
+  },
+  {
+   "rodzaj": "zr_law_2",
+   "pozycja": [
+    5.05,
+    0.0,
+    6.576
+   ],
+   "obrot_y": 274.5,
+   "skala": 0.91
+  },
+  {
+   "rodzaj": "zr_law_1",
+   "pozycja": [
+    5.1,
+    0.0,
+    6.27
+   ],
+   "obrot_y": 143.0,
+   "skala": 1.01
+  },
+  {
+   "rodzaj": "zr_law_1",
+   "pozycja": [
+    5.05,
+    0.0,
+    5.964
+   ],
+   "obrot_y": 23.0,
+   "skala": 1.06
+  },
+  {
+   "rodzaj": "zr_law_0",
+   "pozycja": [
+    5.1,
+    0.0,
+    5.658
+   ],
+   "obrot_y": 219.0,
+   "skala": 1.08
+  },
+  {
+   "rodzaj": "zr_law_1",
+   "pozycja": [
+    5.05,
+    0.0,
+    5.352
+   ],
+   "obrot_y": 145.2,
+   "skala": 1.04
+  },
+  {
+   "rodzaj": "hortensja_1",
+   "pozycja": [
+    -10.252,
+    0.0,
+    3.441
+   ],
+   "obrot_y": 60.6,
+   "skala": 0.83
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    -11.171,
+    0.0,
+    4.015
+   ],
+   "obrot_y": 88.9,
+   "skala": 0.99
+  },
+  {
+   "rodzaj": "hortensja_1",
+   "pozycja": [
+    -12.142,
+    0.0,
+    3.77
+   ],
+   "obrot_y": 1.9,
+   "skala": 0.86
+  },
+  {
+   "rodzaj": "hortensja_0",
+   "pozycja": [
+    -12.011,
+    0.0,
+    2.944
+   ],
+   "obrot_y": 270.3,
+   "skala": 0.92
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    -10.798,
+    0.0,
+    2.855
+   ],
+   "obrot_y": 84.4,
+   "skala": 0.97
+  },
+  {
+   "rodzaj": "hortensja_1",
+   "pozycja": [
+    11.639,
+    0.0,
+    3.688
+   ],
+   "obrot_y": 338.9,
+   "skala": 0.93
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    10.653,
+    0.0,
+    4.219
+   ],
+   "obrot_y": 312.0,
+   "skala": 0.91
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    9.59,
+    0.0,
+    3.77
+   ],
+   "obrot_y": 105.1,
+   "skala": 0.97
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    9.967,
+    0.0,
+    3.106
+   ],
+   "obrot_y": 212.3,
+   "skala": 0.88
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    10.998,
+    0.0,
+    3.026
+   ],
+   "obrot_y": 124.5,
+   "skala": 0.93
+  },
+  {
+   "rodzaj": "kula_2",
+   "pozycja": [
+    -9.451,
+    0.0,
+    30.533
+   ],
+   "obrot_y": 208.2,
+   "skala": 0.94
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    -10.425,
+    0.0,
+    31.118
+   ],
+   "obrot_y": 310.1,
+   "skala": 0.87
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    -11.462,
+    0.0,
+    30.748
+   ],
+   "obrot_y": 232.0,
+   "skala": 0.98
+  },
+  {
+   "rodzaj": "zr_ozd_2",
+   "pozycja": [
+    -11.343,
+    0.0,
+    30.13
+   ],
+   "obrot_y": 321.8,
+   "skala": 0.84
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    -9.952,
+    0.0,
+    29.971
+   ],
+   "obrot_y": 60.0,
+   "skala": 0.98
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    11.22,
+    0.0,
+    31.648
+   ],
+   "obrot_y": 326.4,
+   "skala": 0.97
+  },
+  {
+   "rodzaj": "kula_2",
+   "pozycja": [
+    10.2,
+    0.0,
+    32.12
+   ],
+   "obrot_y": 54.5,
+   "skala": 0.92
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    9.252,
+    0.0,
+    31.766
+   ],
+   "obrot_y": 341.2,
+   "skala": 0.82
+  },
+  {
+   "rodzaj": "kula_2",
+   "pozycja": [
+    9.614,
+    0.0,
+    30.986
+   ],
+   "obrot_y": 59.1,
+   "skala": 0.9
+  },
+  {
+   "rodzaj": "hortensja_1",
+   "pozycja": [
+    10.829,
+    0.0,
+    31.003
+   ],
+   "obrot_y": 212.4,
+   "skala": 0.97
+  },
+  {
+   "rodzaj": "zr_ozd_2",
+   "pozycja": [
+    14.211,
+    0.0,
+    21.367
+   ],
+   "obrot_y": 308.3,
+   "skala": 0.93
+  },
+  {
+   "rodzaj": "hortensja_2",
+   "pozycja": [
+    14.185,
+    0.0,
+    12.105
+   ],
+   "obrot_y": 215.5,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    14.21,
+    0.0,
+    28.795
+   ],
+   "obrot_y": 97.6,
+   "skala": 0.85
+  },
+  {
+   "rodzaj": "hortensja_2",
+   "pozycja": [
+    -14.178,
+    0.0,
+    19.367
+   ],
+   "obrot_y": 238.3,
+   "skala": 0.9
+  },
+  {
+   "rodzaj": "kula_2",
+   "pozycja": [
+    14.293,
+    0.0,
+    22.19
+   ],
+   "obrot_y": 53.6,
+   "skala": 0.77
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    14.269,
+    0.0,
+    31.949
+   ],
+   "obrot_y": 259.7,
+   "skala": 0.87
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    14.267,
+    0.0,
+    6.057
+   ],
+   "obrot_y": 81.9,
+   "skala": 0.82
+  },
+  {
+   "rodzaj": "zr_ozd_1",
+   "pozycja": [
+    -14.21,
+    0.0,
+    20.781
+   ],
+   "obrot_y": 213.4,
+   "skala": 0.93
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    14.229,
+    0.0,
+    6.356
+   ],
+   "obrot_y": 33.3,
+   "skala": 0.76
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    14.168,
+    0.0,
+    3.083
+   ],
+   "obrot_y": 341.2,
+   "skala": 0.82
+  },
+  {
+   "rodzaj": "zr_ozd_2",
+   "pozycja": [
+    -14.172,
+    0.0,
+    15.109
+   ],
+   "obrot_y": 44.7,
+   "skala": 0.93
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    -14.205,
+    0.0,
+    1.088
+   ],
+   "obrot_y": 302.7,
+   "skala": 0.79
+  },
+  {
+   "rodzaj": "zr_ozd_1",
+   "pozycja": [
+    14.182,
+    0.0,
+    11.136
+   ],
+   "obrot_y": 174.5,
+   "skala": 0.84
+  },
+  {
+   "rodzaj": "hortensja_2",
+   "pozycja": [
+    -14.227,
+    0.0,
+    19.27
+   ],
+   "obrot_y": 104.1,
+   "skala": 0.85
+  },
+  {
+   "rodzaj": "kula_2",
+   "pozycja": [
+    -14.159,
+    0.0,
+    34.335
+   ],
+   "obrot_y": 95.8,
+   "skala": 0.92
+  },
+  {
+   "rodzaj": "zr_ozd_1",
+   "pozycja": [
+    14.163,
+    0.0,
+    4.943
+   ],
+   "obrot_y": 209.5,
+   "skala": 0.75
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    -14.151,
+    0.0,
+    31.975
+   ],
+   "obrot_y": 183.0,
+   "skala": 0.97
+  },
+  {
+   "rodzaj": "zr_ozd_2",
+   "pozycja": [
+    14.256,
+    0.0,
+    32.322
+   ],
+   "obrot_y": 322.2,
+   "skala": 0.84
+  },
+  {
+   "rodzaj": "kula_3",
+   "pozycja": [
+    -14.238,
+    0.0,
+    4.644
+   ],
+   "obrot_y": 212.9,
+   "skala": 0.98
+  },
+  {
+   "rodzaj": "zr_ozd_2",
+   "pozycja": [
+    14.275,
+    0.0,
+    15.056
+   ],
+   "obrot_y": 253.7,
+   "skala": 0.96
+  },
+  {
+   "rodzaj": "hortensja_2",
+   "pozycja": [
+    -14.237,
+    0.0,
+    28.277
+   ],
+   "obrot_y": 203.2,
+   "skala": 0.95
+  },
+  {
+   "rodzaj": "zr_ozd_2",
+   "pozycja": [
+    14.275,
+    0.0,
+    28.449
+   ],
+   "obrot_y": 28.6,
+   "skala": 0.81
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    14.249,
+    0.0,
+    24.757
+   ],
+   "obrot_y": 207.9,
+   "skala": 0.88
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    14.177,
+    0.0,
+    2.467
+   ],
+   "obrot_y": 178.5,
+   "skala": 0.96
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    -14.18,
+    0.0,
+    3.426
+   ],
+   "obrot_y": 268.7,
+   "skala": 0.98
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    14.226,
+    0.0,
+    31.218
+   ],
+   "obrot_y": 283.6,
+   "skala": 0.96
+  },
+  {
+   "rodzaj": "zr_ozd_1",
+   "pozycja": [
+    -14.244,
+    0.0,
+    22.157
+   ],
+   "obrot_y": 6.3,
+   "skala": 0.93
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    -14.222,
+    0.0,
+    5.925
+   ],
+   "obrot_y": 123.7,
+   "skala": 0.97
+  },
+  {
+   "rodzaj": "hortensja_2",
+   "pozycja": [
+    14.279,
+    0.0,
+    22.494
+   ],
+   "obrot_y": 138.4,
+   "skala": 0.79
+  },
+  {
+   "rodzaj": "zr_ozd_0",
+   "pozycja": [
+    14.263,
+    0.0,
+    30.333
+   ],
+   "obrot_y": 102.7,
+   "skala": 0.92
+  },
+  {
+   "rodzaj": "drzewo_klon_mlody_0",
+   "pozycja": [
+    -6.05,
+    0.0,
+    7.45
+   ],
+   "obrot_y": 285.5,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "drzewo_klon_mlody_1",
+   "pozycja": [
+    7.3,
+    0.0,
+    6.9
+   ],
+   "obrot_y": 74.5,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    -4.42,
+    0.42,
+    10.38
+   ],
+   "obrot_y": 302.7,
+   "skala": 1.0
+  },
+  {
+   "rodzaj": "kula_1",
+   "pozycja": [
+    4.42,
+    0.42,
+    10.38
+   ],
+   "obrot_y": 57.3,
+   "skala": 1.0
+  }
+ ],
+ "zywoploty": [
+  {
+   "nazwa": "Zywoplot_ulica_L1",
+   "od": [
+    4.99,
+    -0.01,
+    11.14
+   ],
+   "do": [
+    10.16,
+    0.74,
+    11.58
+   ]
+  },
+  {
+   "nazwa": "Zywoplot_ulica_L2",
+   "od": [
+    10.24,
+    -0.01,
+    11.14
+   ],
+   "do": [
+    15.36,
+    0.74,
+    11.58
+   ]
+  },
+  {
+   "nazwa": "Zywoplot_ulica_P1",
+   "od": [
+    -10.16,
+    -0.01,
+    11.14
+   ],
+   "do": [
+    -4.99,
+    0.74,
+    11.58
+   ]
+  },
+  {
+   "nazwa": "Zywoplot_ulica_P2",
+   "od": [
+    -15.36,
+    -0.01,
+    11.14
+   ],
+   "do": [
+    -10.24,
+    0.74,
+    11.58
+   ]
+  },
+  {
+   "nazwa": "Tuje_lewa1",
+   "od": [
+    14.59,
+    -0.01,
+    -1.96
+   ],
+   "do": [
+    15.26,
+    1.91,
+    10.56
+   ]
+  },
+  {
+   "nazwa": "Tuje_lewa2",
+   "od": [
+    14.59,
+    -0.01,
+    -14.46
+   ],
+   "do": [
+    15.26,
+    1.91,
+    -2.04
+   ]
+  },
+  {
+   "nazwa": "Tuje_lewa3",
+   "od": [
+    14.59,
+    -0.01,
+    -26.66
+   ],
+   "do": [
+    15.26,
+    1.91,
+    -14.54
+   ]
+  },
+  {
+   "nazwa": "Tuje_prawa1",
+   "od": [
+    -15.26,
+    -0.01,
+    -1.96
+   ],
+   "do": [
+    -14.59,
+    1.91,
+    10.56
+   ]
+  },
+  {
+   "nazwa": "Tuje_prawa2",
+   "od": [
+    -15.26,
+    -0.01,
+    -14.46
+   ],
+   "do": [
+    -14.59,
+    1.91,
+    -2.04
+   ]
+  },
+  {
+   "nazwa": "Tuje_prawa3",
+   "od": [
+    -15.26,
+    -0.01,
+    -26.66
+   ],
+   "do": [
+    -14.59,
+    1.91,
+    -14.54
+   ]
+  },
+  {
+   "nazwa": "Tuje_tyl1",
+   "od": [
+    0.04,
+    -0.01,
+    -26.71
+   ],
+   "do": [
+    14.46,
+    1.91,
+    -26.04
+   ]
+  },
+  {
+   "nazwa": "Tuje_tyl2",
+   "od": [
+    -14.46,
+    -0.01,
+    -26.71
+   ],
+   "do": [
+    -0.04,
+    1.91,
+    -26.04
+   ]
+  },
+  {
+   "nazwa": "Tuje_srodek",
+   "od": [
+    -0.31,
+    -0.01,
+    -25.86
+   ],
+   "do": [
+    0.31,
+    1.41,
+    -16.49
+   ]
+  }
+ ]
+}

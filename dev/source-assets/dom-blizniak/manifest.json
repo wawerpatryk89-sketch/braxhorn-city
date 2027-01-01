@@ -1,0 +1,47 @@
+{
+ "nazwa": "Dom bliźniak",
+ "data": "2027-01-01",
+ "cel": "Braxhorn City, Unity URP, Windows",
+ "jednostka": "metr, skala 1",
+ "poczatek": "środek frontowej krawędzi działki, poziom gruntu",
+ "przod": "-Z w Unity",
+ "dzialka": [
+  31,
+  38
+ ],
+ "dom": [
+  14.8,
+  12.4
+ ],
+ "wysokosc_kalenicy": 9.53,
+ "podloga_parteru": 0.15,
+ "podloga_pietra": 3.15,
+ "moduly": {
+  "Dom_01_Bryla": {
+   "plik": "Dom_01_Bryla.gltf",
+   "trojkaty": 70812,
+   "siatki": 53,
+   "materialy": 24,
+   "obiekty": 97
+  },
+  "Dom_02_Wnetrze": {
+   "plik": "Dom_02_Wnetrze.gltf",
+   "trojkaty": 1763326,
+   "siatki": 189,
+   "materialy": 133,
+   "obiekty": 428
+  },
+  "Dom_03_Podworko": {
+   "plik": "Dom_03_Podworko.gltf",
+   "trojkaty": 169203,
+   "siatki": 60,
+   "materialy": 32,
+   "obiekty": 65
+  }
+ },
+ "lod": false,
+ "kolizje": false,
+ "animacje": false,
+ "swiatla_i_rosliny": "punkty.json",
+ "licencja": "Poly Haven CC0 + siatki własne"
+}

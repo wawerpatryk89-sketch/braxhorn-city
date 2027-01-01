@@ -1,0 +1,19 @@
+DOM BLIŹNIAK – Blender 5.3 lub nowszy
+
+SCENY (lista u góry po prawej)
+  1_Dzien_zewnatrz – słoneczny dzień, kamera jak na zdjęciu
+  2_Wnetrza        – to samo, ekspozycja pod wnętrza
+  3_Wieczor        – zmierzch, zapalone światła
+
+KAMERY: kolekcja KAMERY. Zaznacz kamerę i Ctrl+Numpad0, potem F12.
+Druga połówka domu (P_) to lustrzane duplikaty: siatki są wspólne,
+więc zmiana w trybie edycji po lewej zmienia też prawą stronę.
+
+OGRÓD: trawa, żywopłoty i liście to instancje (Geometry Nodes „Rozsiew”).
+Suwak „Gestosc” w modyfikatorze zmniejsza gęstość, gdy komputer zwalnia.
+
+TEKSTURY: folder textures musi leżeć obok pliku .blend.
+Bufor tekstur (Render > Performance) jest włączony, żeby 4K zmieściło się w RAM.
+Pierwszy render tworzy pliki .tx i trwa dłużej.
+
+ŹRÓDŁA: tekstury, niebo i część mebli – Poly Haven (polyhaven.com), licencja CC0.
