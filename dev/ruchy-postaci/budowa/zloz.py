@@ -10,6 +10,7 @@ h=json.dumps(j,separators=(',',':')).encode(); open(W+'foto.bin','wb').write(b'B
 for x in('k','z'):
     for f in os.listdir(P+x): shutil.copy(P+x+'/'+f,W+x+'/'+f)
 json.dump(d,open(W+'dane.json','w'),ensure_ascii=False,separators=(',',':'))
+shutil.copy(P+'twarze.json',W+'twarze.json')
 for f in os.listdir('/home/claude/app2'): shutil.copy('/home/claude/app2/'+f,W+f)
 import base64
 for q in glob.glob(W+'[pkz]/*')+[W+'foto.bin']:

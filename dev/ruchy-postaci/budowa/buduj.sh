@@ -9,4 +9,5 @@ for f in sorted(glob.glob('/home/claude/brax/pub/z/*.glb')):
 d['Z']=Z; json.dump(d,open('/home/claude/brax/pub/dane.json','w'),ensure_ascii=False,separators=(',',':')); print(len(Z),'zwierzat',os.path.getsize('/home/claude/brax/pub/dane.json')>>10,'KB')
 P
 
+python3 /home/claude/brax/py/nazwy.py
 python3 /home/claude/brax/zloz.py | head -1

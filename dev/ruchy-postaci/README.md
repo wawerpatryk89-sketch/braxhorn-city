@@ -33,6 +33,23 @@ Na telefonie i komputerze działa tak samo.
   na którą odsuwa się rękę, z nagrania.
 - `gra.js`, `G.resztka`: pomiar, ile ręki zostało w ciele. Narzędzie samo ostrzega przy takim ruchu.
 
+- `gra.js`, `G.pion`: ciało leży i stoi na podłodze, nic nie wisi i nie wchodzi pod ziemię. Liczone na siatce postaci.
+- `gra.js`, `G.rownowaga`: kto stoi bez oparcia, ma środek ciężkości nad stopami. Pomiar: `budowa/sprawdzanie/balans.js`.
+
+## Mimika
+
+- `twarz.js`: mruganie, mowa, śmiech, płacz z łzami, złość, ból i inne miny na modelach, które nie mają kości ani
+  kształtów twarzy. Punkty twarzy gotowych postaci są w `twarze.json`.
+- `punkty.js` i `punkty68.json`: same znajdują twarz nowej postaci (sieć z face-api.js, licencja MIT). Można je
+  poprawić ręcznie w narzędziu.
+- Zapis do gry nie zawiera jeszcze mimiki. Działa w narzędziu.
+
+## Opisy
+
+- `budowa/prop.js`, część OPIS: które nagrania nie mogą stać pod daną nazwą, bo pokazują co innego. Grupy takich samych
+  ruchów są w `budowa/grupy.json`, polskie nazwy w `budowa/nazwy.py`.
+- `rekwizyty.js`: proste przedmioty do podglądu (kubek, telefon, gitara, sztanga). Do gry się nie zapisują.
+
 Pomiar pełnej wersji: 93 postacie razy 154 ruchy codzienne, czyli 14 322 pary. W 24 parach ręka na pojedyncze klatki
 wchodzi w ciało głębiej niż 5% wysokości bioder. Chód: stopa podporowa mediana 0,5 cm/s, 95% poniżej 4,3 cm/s.
 
