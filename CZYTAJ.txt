@@ -1,0 +1,22 @@
+RUCHY POSTACI: NARZĘDZIE I GOTOWE PLIKI DO GRY (Miasto Mistrzów, Windows)
+Dla wykonawcy, który pracuje w Unity. Zapisane na polecenie właściciela, 2.01.2027, 00:05.
+
+Co to jest: narzędzie do oglądania, dobierania i zapisywania ruchów każdej postaci oraz gotowe pliki .bytes dla 93 postaci.
+Paczka jest zamknięta kluczem publicznym właściciela (paczka_pc/zamknij.py). Otworzy ją tylko komputer, który ma klucz.xml.
+
+Pobranie na komputerze z grą, z folderu BRAXHORN\pobieranie:
+  powershell -ExecutionPolicy Bypass -File pobierz_paczke.ps1 -Galaz ruchy-postaci -Nazwa ruchy-postaci
+Paczka ma 742 MB i rozpakuje się do BRAXHORN\paczki\ruchy-postaci. Potem zacznij od CZYTAJ.txt w środku.
+
+Najkrócej:
+1. URUCHOM.bat włącza narzędzie w przeglądarce.
+2. DoUnity: pliki do Assets/PlayableGenerated/Mistrzowie/Zycie/Resources/ZycieMM/Wlasne. Najpierw kopia starego folderu i jedna postać.
+   Obejrzeć w grze z bliska, pokazać właścicielowi, reszta po jego zgodzie.
+3. Format BRW1 bez zmian, kodu gry nie trzeba ruszać. Walk w plikach nie ma, więc walki zostają takie, jakie są.
+
+Sprawdzone poza Unity: wszystkie pliki odczytane tak, jak czyta je gra, zero błędów.
+Niesprawdzone: wygląd w Unity, pamięć i płynność, URUCHOM.bat na prawdziwym Windowsie, otwarcie paczki kluczem właściciela.
+Nie ma jeszcze: mimiki w zapisie do gry. Działa tylko w narzędziu.
+
+Folder kod: sam kod narzędzia, bez ruchów i bez modeli, do przejrzenia bez klucza.
+Gałęzi nie scalać z grą. Zawartości paczki nie wypychać otwarcie, repozytorium jest publiczne.
