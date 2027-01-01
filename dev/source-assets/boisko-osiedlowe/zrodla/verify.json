@@ -1,0 +1,830 @@
+{
+ "testy": [
+  [
+   "Granica działki 88 × 84 m",
+   "X ±44, Z ±42",
+   "X ±41,05, Z ±41,50",
+   true
+  ],
+  [
+   "Zakres w świecie Unity",
+   "X 1190–1278, Z 704–788",
+   "X 1192,95–1275,05, Z 704,50–787,50",
+   true
+  ],
+  [
+   "Pole gry, po zewnętrznych krawędziach linii",
+   "64 × 42 m",
+   "64,000 × 42,000 m",
+   true
+  ],
+  [
+   "Środek pola",
+   "(0; 0; +5)",
+   "(0,00; 0; 5,00)",
+   true
+  ],
+  [
+   "Linie wpasowane w murawę, bez nakładania warstw",
+   "0 m²",
+   "0,0000 m² nakładki",
+   true
+  ],
+  [
+   "Wybieg do najbliższej przeszkody",
+   "min. 3 m",
+   "3,465 m (piłkochwyt)",
+   true
+  ],
+  [
+   "Murawa z wybiegiem 3 m",
+   "min. 70 × 48 m",
+   "70,40 × 48,40 m",
+   true
+  ],
+  [
+   "Bramka zachodnia, światło",
+   "5 × 2 m",
+   "5,002 × 2,001 m",
+   true
+  ],
+  [
+   "Wyzwalacz gola, bramka zachodnia",
+   "od 32,22 m (cała piłka za linią)",
+   "X ±32,220…33,20, szer. 5,00, wys. 1,94 m",
+   true
+  ],
+  [
+   "Bramka wschodnia, światło",
+   "5 × 2 m",
+   "5,002 × 2,001 m",
+   true
+  ],
+  [
+   "Wyzwalacz gola, bramka wschodnia",
+   "od 32,22 m (cała piłka za linią)",
+   "X ±32,220…33,20, szer. 5,00, wys. 1,94 m",
+   true
+  ],
+  [
+   "Pawilon po licu ścian",
+   "22 × 9 m",
+   "22,000 × 9,000 m",
+   true
+  ],
+  [
+   "Dach pawilonu z okapem",
+   "–",
+   "22,60 × 10,90 m, wierzch 3,41 m",
+   true
+  ],
+  [
+   "Pomieszczenia pawilonu",
+   "2 szatnie, 2 natryski, magazynek, WC, apteczka",
+   "8 zamkniętych pomieszczeń",
+   true
+  ],
+  [
+   "Furtka od ulicy, światło po otwarciu",
+   "założone min. 1,2 m",
+   "1,220 m",
+   true
+  ],
+  [
+   "Furtka do parku, światło po otwarciu",
+   "założone min. 1,2 m",
+   "1,220 m",
+   true
+  ],
+  [
+   "Brama serwisowa, światło po otwarciu",
+   "założone min. 4,0 m",
+   "4,040 m",
+   true
+  ],
+  [
+   "Drzwi holu, światło po otwarciu",
+   "założone min. 1,6 m",
+   "1,688 m",
+   true
+  ],
+  [
+   "Drzwi szatni gospodarzy, światło po otwarciu",
+   "założone min. 0,9 m",
+   "0,944 m",
+   true
+  ],
+  [
+   "Drzwi szatni gości, światło po otwarciu",
+   "założone min. 0,9 m",
+   "0,944 m",
+   true
+  ],
+  [
+   "Drzwi apteczki, światło po otwarciu",
+   "założone min. 0,9 m",
+   "0,944 m",
+   true
+  ],
+  [
+   "Drzwi WC, światło po otwarciu",
+   "założone min. 0,9 m",
+   "0,944 m",
+   true
+  ],
+  [
+   "Drzwi magazynku, światło po otwarciu",
+   "założone min. 2,0 m",
+   "2,290 m",
+   true
+  ],
+  [
+   "Przejście do natrysków gospodarzy, światło po otwarciu",
+   "założone min. 0,9 m",
+   "1,000 m",
+   true
+  ],
+  [
+   "Przejście do natrysków gości, światło po otwarciu",
+   "założone min. 0,9 m",
+   "1,000 m",
+   true
+  ],
+  [
+   "Trybuna",
+   "60 miejsc",
+   "60 siedzisk, 60 punktów",
+   true
+  ],
+  [
+   "Maszty oświetleniowe",
+   "6 słupów, światło w dół",
+   "6 słupów, wys. 12,00 m; oś 42° od pionu, brzeg stożka 88° (poziom = 90°)",
+   true
+  ],
+  [
+   "Piłkochwyty",
+   "za bramkami",
+   "48,4 m × 6,0 m",
+   true
+  ],
+  [
+   "Ogrodzenie",
+   "–",
+   "wys. 2,05 m",
+   true
+  ],
+  [
+   "Punkty zawodników",
+   "7 na zespół",
+   "7 + 7",
+   true
+  ],
+  [
+   "Szafki zawodników",
+   "–",
+   "28 z otwieranymi drzwiami",
+   true
+  ],
+  [
+   "Trasa z szatni do środka pola, kapsuła Ø 0,70 × 1,80 m",
+   "bez przerwy",
+   "41,7 m, najmniejszy odstęp od osi 0,469 m (otwarte drzwi szatni)",
+   true
+  ],
+  [
+   "Próg na trasie",
+   "założone ≤ 0,02 m",
+   "0,015 m przy drzwiach holu",
+   true
+  ],
+  [
+   "Kolizja gruntu",
+   "jedna ciągła bryła",
+   "jeden wielokąt, 0 otworów, 5076,8 m²",
+   true
+  ],
+  [
+   "Ruch skrzydeł: drzwi, furtki, brama",
+   "bez kolizji, w granicy działki",
+   "najmniejszy luz 4 mm, zapas do granicy 0,97 m",
+   true
+  ],
+  [
+   "Drzwi 28 szafek",
+   "bez kolizji",
+   "najmniejszy luz 0,11 m",
+   true
+  ],
+  [
+   "Siatka_Bramka_Wschod: krawędź przypięta",
+   "0 mm",
+   "0,000 mm, ugięcie do 0,45 m, kształtów: 3",
+   true
+  ],
+  [
+   "Siatka_Bramka_Zachod: krawędź przypięta",
+   "0 mm",
+   "0,000 mm, ugięcie do 0,45 m, kształtów: 3",
+   true
+  ],
+  [
+   "Siatka_Pilkochwyt_Wschod: krawędź przypięta",
+   "0 mm",
+   "0,000 mm, ugięcie do 0,54 m, kształtów: 1",
+   true
+  ],
+  [
+   "Siatka_Pilkochwyt_Zachod: krawędź przypięta",
+   "0 mm",
+   "0,000 mm, ugięcie do 0,54 m, kształtów: 1",
+   true
+  ],
+  [
+   "Klipy ruchu w GLB",
+   "otwarcie i zamknięcie każdej części",
+   "82 klipów, każdy zawiera ruch",
+   true
+  ],
+  [
+   "Nakładające się powierzchnie w tej samej płaszczyźnie",
+   "0",
+   "0 par",
+   true
+  ],
+  [
+   "Skala węzłów",
+   "1",
+   "1 we wszystkich węzłach",
+   true
+  ],
+  [
+   "Trójkąty zdegenerowane",
+   "0",
+   "0",
+   true
+  ]
+ ],
+ "stat": {
+  "Boisko_01_Nawierzchnia.glb": {
+   "kb": 441.10546875,
+   "tri": 7036,
+   "obj": 3,
+   "mat": 8,
+   "col": 1,
+   "ctri": 92,
+   "anim": 0
+  },
+  "Boisko_02_Pawilon_Bryla.glb": {
+   "kb": 433.18359375,
+   "tri": 6328,
+   "obj": 18,
+   "mat": 12,
+   "col": 20,
+   "ctri": 240,
+   "anim": 8
+  },
+  "Boisko_03_Pawilon_Wnetrze.glb": {
+   "kb": 277.8125,
+   "tri": 7640,
+   "obj": 71,
+   "mat": 12,
+   "col": 38,
+   "ctri": 456,
+   "anim": 64
+  },
+  "Boisko_04_Ogrodzenie_Bramy.glb": {
+   "kb": 301.15234375,
+   "tri": 3350,
+   "obj": 8,
+   "mat": 4,
+   "col": 11,
+   "ctri": 132,
+   "anim": 6
+  },
+  "Boisko_05_Bramki_Siatki.glb": {
+   "kb": 565.34375,
+   "tri": 10252,
+   "obj": 16,
+   "mat": 5,
+   "col": 38,
+   "ctri": 648,
+   "anim": 4
+  },
+  "Boisko_06_Trybuna_Lawki.glb": {
+   "kb": 443.5859375,
+   "tri": 7436,
+   "obj": 9,
+   "mat": 9,
+   "col": 33,
+   "ctri": 396,
+   "anim": 0
+  },
+  "Boisko_07_Oswietlenie.glb": {
+   "kb": 40.296875,
+   "tri": 996,
+   "obj": 12,
+   "mat": 4,
+   "col": 12,
+   "ctri": 288,
+   "anim": 0
+  },
+  "Boisko_08_Rekwizyty.glb": {
+   "kb": 116.98046875,
+   "tri": 2396,
+   "obj": 10,
+   "mat": 5,
+   "col": 3,
+   "ctri": 192,
+   "anim": 0
+  },
+  "Boisko_09_Punkty.glb": {
+   "kb": 15.52734375,
+   "tri": 0,
+   "obj": 0,
+   "mat": 0,
+   "col": 1,
+   "ctri": 22,
+   "anim": 0
+  }
+ },
+ "pokoje": {
+  "Szatnia gospodarzy": [
+   5.59979993977083,
+   5.299799239256682,
+   29.67781526226342
+  ],
+  "Szatnia gości": [
+   5.599800029177796,
+   5.2997992377925875,
+   29.677815736102392
+  ],
+  "Natryski gospodarzy": [
+   5.599799904632569,
+   2.849802291014491,
+   15.958322585146687
+  ],
+  "Natryski gości": [
+   5.599799994039535,
+   2.8498022895503965,
+   15.958322839938866
+  ],
+  "Hol": [
+   2.1997999689486263,
+   8.299801531839368,
+   18.257902568738864
+  ],
+  "Apteczka": [
+   3.499800089406967,
+   3.8998015288070924,
+   13.648525728940413
+  ],
+  "WC": [
+   3.7997997138977055,
+   3.8998015288070924,
+   14.818464722292491
+  ],
+  "Magazynek": [
+   7.449799809265137,
+   4.249799999999993,
+   31.66015922941493
+  ]
+ },
+ "swiatlo": {
+  "Furtka od ulicy": 1.2201141181661512,
+  "Furtka do parku": 1.2201150718404676,
+  "Brama serwisowa": 4.040035059122985,
+  "Drzwi holu": 1.6880615536616381,
+  "Drzwi szatni gospodarzy": 0.9441910372758784,
+  "Drzwi szatni gości": 0.9441934214616694,
+  "Drzwi apteczki": 0.9440309157216218,
+  "Drzwi WC": 0.9440314092001572,
+  "Drzwi magazynku": 2.2895206913002113,
+  "Przejście do natrysków gospodarzy": 1.0000000894069672,
+  "Przejście do natrysków gości": 1.0000000596046448
+ },
+ "suma_tri": 45434,
+ "suma_mat": 29,
+ "osie": [
+  {
+   "wezel": "Drzwi_Hol_L",
+   "klip": "Drzwi_Hol",
+   "yaw": -92,
+   "os": [
+    -4.694,
+    0.025,
+    -31.045
+   ]
+  },
+  {
+   "wezel": "Drzwi_Hol_P",
+   "klip": "Drzwi_Hol",
+   "yaw": 92,
+   "os": [
+    -2.906,
+    0.025,
+    -31.045
+   ]
+  },
+  {
+   "wezel": "Drzwi_Apteczka",
+   "klip": "Drzwi_Apteczka",
+   "yaw": -92,
+   "os": [
+    4.456,
+    0.025,
+    -31.045
+   ]
+  },
+  {
+   "wezel": "Drzwi_WC",
+   "klip": "Drzwi_WC",
+   "yaw": 92,
+   "os": [
+    9.244,
+    0.025,
+    -31.045
+   ]
+  },
+  {
+   "wezel": "Drzwi_Magazynek_L",
+   "klip": "Drzwi_Magazynek",
+   "yaw": 100,
+   "os": [
+    10.995,
+    0.025,
+    -38.694
+   ]
+  },
+  {
+   "wezel": "Drzwi_Magazynek_P",
+   "klip": "Drzwi_Magazynek",
+   "yaw": -100,
+   "os": [
+    10.995,
+    0.025,
+    -36.306
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_01_Drzwi",
+   "klip": "Szafka_Gosp_01",
+   "yaw": -105,
+   "os": [
+    -10.17,
+    0.095,
+    -35.904
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_08_Drzwi",
+   "klip": "Szafka_Gosp_08",
+   "yaw": -105,
+   "os": [
+    -9.504,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_02_Drzwi",
+   "klip": "Szafka_Gosp_02",
+   "yaw": -105,
+   "os": [
+    -10.17,
+    0.095,
+    -35.404
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_09_Drzwi",
+   "klip": "Szafka_Gosp_09",
+   "yaw": -105,
+   "os": [
+    -9.004,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_03_Drzwi",
+   "klip": "Szafka_Gosp_03",
+   "yaw": -105,
+   "os": [
+    -10.17,
+    0.095,
+    -34.904
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_10_Drzwi",
+   "klip": "Szafka_Gosp_10",
+   "yaw": -105,
+   "os": [
+    -8.504,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_04_Drzwi",
+   "klip": "Szafka_Gosp_04",
+   "yaw": -105,
+   "os": [
+    -10.17,
+    0.095,
+    -34.404
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_11_Drzwi",
+   "klip": "Szafka_Gosp_11",
+   "yaw": -105,
+   "os": [
+    -8.004,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_05_Drzwi",
+   "klip": "Szafka_Gosp_05",
+   "yaw": -105,
+   "os": [
+    -10.17,
+    0.095,
+    -33.904
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_12_Drzwi",
+   "klip": "Szafka_Gosp_12",
+   "yaw": -105,
+   "os": [
+    -7.504,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_06_Drzwi",
+   "klip": "Szafka_Gosp_06",
+   "yaw": -105,
+   "os": [
+    -10.17,
+    0.095,
+    -33.404
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_13_Drzwi",
+   "klip": "Szafka_Gosp_13",
+   "yaw": -105,
+   "os": [
+    -7.004,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_07_Drzwi",
+   "klip": "Szafka_Gosp_07",
+   "yaw": -105,
+   "os": [
+    -10.17,
+    0.095,
+    -32.904
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosp_14_Drzwi",
+   "klip": "Szafka_Gosp_14",
+   "yaw": -105,
+   "os": [
+    -6.504,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_01_Drzwi",
+   "klip": "Szafka_Gosc_01",
+   "yaw": -105,
+   "os": [
+    2.57,
+    0.095,
+    -36.396
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_08_Drzwi",
+   "klip": "Szafka_Gosc_08",
+   "yaw": -105,
+   "os": [
+    -1.104,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_02_Drzwi",
+   "klip": "Szafka_Gosc_02",
+   "yaw": -105,
+   "os": [
+    2.57,
+    0.095,
+    -35.896
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_09_Drzwi",
+   "klip": "Szafka_Gosc_09",
+   "yaw": -105,
+   "os": [
+    -0.604,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_03_Drzwi",
+   "klip": "Szafka_Gosc_03",
+   "yaw": -105,
+   "os": [
+    2.57,
+    0.095,
+    -35.396
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_10_Drzwi",
+   "klip": "Szafka_Gosc_10",
+   "yaw": -105,
+   "os": [
+    -0.104,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_04_Drzwi",
+   "klip": "Szafka_Gosc_04",
+   "yaw": -105,
+   "os": [
+    2.57,
+    0.095,
+    -34.896
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_11_Drzwi",
+   "klip": "Szafka_Gosc_11",
+   "yaw": -105,
+   "os": [
+    0.396,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_05_Drzwi",
+   "klip": "Szafka_Gosc_05",
+   "yaw": -105,
+   "os": [
+    2.57,
+    0.095,
+    -34.396
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_12_Drzwi",
+   "klip": "Szafka_Gosc_12",
+   "yaw": -105,
+   "os": [
+    0.896,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_06_Drzwi",
+   "klip": "Szafka_Gosc_06",
+   "yaw": -105,
+   "os": [
+    2.57,
+    0.095,
+    -33.896
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_13_Drzwi",
+   "klip": "Szafka_Gosc_13",
+   "yaw": -105,
+   "os": [
+    1.396,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_07_Drzwi",
+   "klip": "Szafka_Gosc_07",
+   "yaw": -105,
+   "os": [
+    2.57,
+    0.095,
+    -33.396
+   ]
+  },
+  {
+   "wezel": "Szafka_Gosc_14_Drzwi",
+   "klip": "Szafka_Gosc_14",
+   "yaw": -105,
+   "os": [
+    1.896,
+    0.095,
+    -31.83
+   ]
+  },
+  {
+   "wezel": "Drzwi_Szatnia_Gosp",
+   "klip": "Drzwi_Szatnia_Gosp",
+   "yaw": 95,
+   "os": [
+    -5.055,
+    0.025,
+    -32.606
+   ]
+  },
+  {
+   "wezel": "Drzwi_Szatnia_Gosc",
+   "klip": "Drzwi_Szatnia_Gosc",
+   "yaw": 95,
+   "os": [
+    -2.545,
+    0.025,
+    -35.594
+   ]
+  },
+  {
+   "wezel": "Drzwi_Kabina_Dostepna",
+   "klip": "Drzwi_Kabina_Dostepna",
+   "yaw": -95,
+   "os": [
+    7.606,
+    0.12,
+    -33.045
+   ]
+  },
+  {
+   "wezel": "Drzwi_Kabina",
+   "klip": "Drzwi_Kabina",
+   "yaw": -95,
+   "os": [
+    9.606,
+    0.12,
+    -33.045
+   ]
+  },
+  {
+   "wezel": "Furtka_Ulica",
+   "klip": "Furtka_Ulica",
+   "yaw": 95,
+   "os": [
+    -14.6,
+    0.0,
+    41.0
+   ]
+  },
+  {
+   "wezel": "Furtka_Park",
+   "klip": "Furtka_Park",
+   "yaw": -95,
+   "os": [
+    -14.6,
+    0.0,
+    -41.0
+   ]
+  },
+  {
+   "wezel": "Brama_Serwisowa_L",
+   "klip": "Brama_Serwisowa",
+   "yaw": 92,
+   "os": [
+    36.15,
+    0.0,
+    41.0
+   ]
+  },
+  {
+   "wezel": "Brama_Serwisowa_P",
+   "klip": "Brama_Serwisowa",
+   "yaw": -92,
+   "os": [
+    40.25,
+    0.0,
+    41.0
+   ]
+  }
+ ]
+}
