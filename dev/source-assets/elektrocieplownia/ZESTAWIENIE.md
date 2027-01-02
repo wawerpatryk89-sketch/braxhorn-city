@@ -12,7 +12,7 @@
 | Kotłownia | 76 × 44 × 58 m |
 | Maszynownia | 116 × 34 × 22 m, brama 8 × 7 m od zachodu |
 | Zbiornik ciepła | średnica 28 m, wysokość 44 m |
-| Ciężarówka z naczepą | 14,2 × 2,5 × 4 m, z podniesioną wanną 10,2 m wysokości |
+| Ciężarówka z naczepą | 14,7 × 2,5 × 4 m, z lusterkami 3,3 m szerokości, z podniesioną wanną 10,2 m wysokości |
 
 - 1 jednostka = 1 m, skala 1, 1, 1. Punkt początkowy (0, 0, 0): środek spodu kotłowni, poziom gruntu.
 - W prefabie +Z to północ, +X to wschód. Brama i front są od -Z.
@@ -27,7 +27,7 @@
 | Ogrodzenie, brama, portiernia | 27 252 | 9 516 | 4 224 |
 | Chłodnia | 20 704 | 5 352 | 2 032 |
 | Komin A | 18 274 | 2 636 | 486 |
-| Maszynownia z wnętrzem | 17 708 | 6 340 | 40 |
+| Maszynownia z wnętrzem | 17 720 | 6 352 | 40 |
 | Komin B | 14 858 | 2 320 | 486 |
 | Absorber | 12 544 | 2 554 | 494 |
 | Kotłownia | 11 514 | 4 010 | 1 260 |
@@ -42,10 +42,10 @@
 | Odgazowywacze | 1 048 | 408 | 304 |
 | Taśmociąg | 898 | 858 | 222 |
 | Nawierzchnia (80 płyt) | 260 | 260 | 260 |
-| **Zakład razem** | **209 730** | **58 954** | **21 264** |
-| Ciężarówka z naczepą | 72 910 | 17 038 | 7 144 |
+| **Zakład razem** | **209 742** | **58 966** | **21 264** |
+| Ciężarówka z naczepą | 503 439 | 65 005 | 9 199 |
 | Wysypany węgiel | 1 080 | 260 | 50 |
-| **Razem na mapie** | **283 720** | **76 252** | **28 458** |
+| **Razem na mapie** | **714 261** | **124 231** | **30 513** |
 | Tło demo: pola i drzewa | 12 468 | 6 324 | 2 652 |
 
 - Kolizje: MeshCollider z siatek LOD1, nawierzchnia to jeden BoxCollider, latarnie mają CapsuleCollider.
@@ -53,7 +53,7 @@
 
 ## Materiały
 
-39 materiałów `EC_…` tworzy narzędzie w edytorze. Mapy: BaseColor (sRGB), Normal (OpenGL, Y+), Mask (R = metaliczność, G = AO, A = gładkość). Inny układ niż ORM w pozostałych obiektach.
+54 materiały `EC_…` tworzy narzędzie w edytorze. Mapy: BaseColor (sRGB), Normal (OpenGL, Y+), Mask (R = metaliczność, G = AO, A = gładkość). Inny układ niż ORM w pozostałych obiektach.
 
 | Mapy | Zastosowanie | Kafel | Zamiennik z listy właściciela |
 |---|---|---|---|
@@ -65,11 +65,12 @@
 | Windows + Emission | okna przemysłowe, świecą nocą | 6 m | brak |
 | TruckPaint | lakier ciągnika, zielone pasy | 3 m | brak |
 | TruckDecals | logo BRAXHORN, tablice, napisy | atlas | brak |
+| GrilleMesh | siatka za grillem, tylko BaseColor i Normal | 0,1 m | brak |
 | Insulation | płaszcz rur | 2 m | brak |
 | Chimney, CoolingTower | własne mapy komina i chłodni | cały obiekt | brak |
 | Asphalt, Coal, Grass | jezdnie, węgiel, pole z dema | 8, 4, 12 m | brak |
 
-Wszystkie mapy 4096 px, poza tablicami z napisami i logo (2048) i poświatą lamp (512). Zmiana kafla przy podmianie tekstury wymaga przeliczenia Tiling, bo UV są liczone w metrach podzielonych przez kafel z tabeli. Lżejsza wersja: `Tools > Elektrociepłownia > Tekstury 2K`.
+Wszystkie mapy 4096 px, poza tablicami z napisami i logo oraz siatką grilla (2048) i poświatą lamp (512). Zmiana kafla przy podmianie tekstury wymaga przeliczenia Tiling, bo UV są liczone w metrach podzielonych przez kafel z tabeli. Lżejsza wersja: `Tools > Elektrociepłownia > Tekstury 2K`.
 
 ## Światło
 
@@ -118,7 +119,11 @@ Ciągnik 4x2 z trzyosiową naczepą-wywrotką, własny projekt BRAXHORN, bez cud
 - **Ruchome części:** 10 kół, skręt przedniej osi, wanna, klapa, 5 członów siłownika, węgiel w wannie. Węzły `TIR_<część>_LOD0..2`, osie w środkach obrotu.
 - **Światła:** reflektory po zmroku, światła stopu, cofania i migające pomarańczowe przy manewrach.
 - **Pył węglowy** też zasłania gracza, liczy go `SteamPlume.Occlusion`.
-- Kabiny w środku nie ma, szyby są ciemne. Kierowcy też nie ma.
+- **Kabina:** przezroczyste szyby, w środku deska, kierownica, fotele i zasłona. Wnętrze i prawdziwe szyby ma tylko LOD0, dalej szyby są ciemne. Kierowcy nie ma, miejsce na niego to `ANCHOR_Kierowca`.
+- **Reflektory:** soczewki, listwa dzienna i kierunkowskazy pod przezroczystym kloszem. Nocą świecą soczewki (`EC_LampLens`) i słabiej listwa (`EC_TruckHead`).
+- **Odbicia:** sonda `Odbicia` przed kabiną odświeża się co 0,5 s. Działa, gdy w Project Settings > Quality jest włączone `Realtime Reflection Probes`. Bez tego lakier i chrom odbijają niebo sceny. Odstęp zmienia pole `reflectionInterval`.
+- **Lusterka** odbijają sondę, nie pokazują prawdziwego widoku do tyłu.
+- LOD0 ciężarówki jest ciężki, bo jest robiony pod zbliżenie. Gdy ma jeździć kilka sztuk naraz, podnieś próg LOD0 w `LODGroup`.
 
 | Kiedy | Wywołanie na `CoalTruck` |
 |---|---|

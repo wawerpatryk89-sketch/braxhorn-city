@@ -34,7 +34,10 @@ namespace Elektrocieplownia
 
         [Header("Światła")]
         public Light[] headlights = new Light[0]; public float headlightIntensity = 60f;
-        public Material headMaterial, tailMaterial, amberMaterial, reverseMaterial;
+        [Tooltip("head: listwa dzienna, lens: soczewki reflektorów.")] public Material headMaterial, lensMaterial, tailMaterial, amberMaterial, reverseMaterial;
+
+        [Header("Odbicia")]
+        [Tooltip("Sonda odbić przed kabiną. Działa, gdy w Quality jest włączone Realtime Reflection Probes, inaczej auto odbija niebo sceny.")] public ReflectionProbe reflections; public float reflectionInterval = .5f;
 
         [Header("Węgiel i kurz")]
         public Material coalMaterial; public Transform pile; public SteamPlume dust, exhaust;
@@ -57,7 +60,7 @@ namespace Elektrocieplownia
         readonly Dictionary<string, Node> nodes = new Dictionary<string, Node>(); readonly List<Node> trailerWheels = new List<Node>(), ram = new List<Node>();
         Node body, tub, gate, load, trailer, wheelFL, wheelFR, wheelRL, wheelRR; float wheelbase = 3.75f, trailerBase = 7.55f;
         TruckPath toBay, bay, outward; float s, wait, rolled, steer, yaw, trailerYaw, pourLeft, hornWait, gateOpen; bool clanged; Vector3 at; int gear;
-        Renderer[] renderers; Material head, tail, amber, reverse; BoxCollider tractorBox, trailerBox; readonly Collider[] hits = new Collider[24];
+        Renderer[] renderers; Material head, lens, tail, amber, reverse; BoxCollider tractorBox, trailerBox; readonly Collider[] hits = new Collider[24];
         CoalSpill spill; Mesh spillMesh; GameObject spillHolder; Vector3[] sv, sn; Vector3 pileScale = Vector3.one;
         static readonly int Emission = Shader.PropertyToID("_EmissionColor");
 
@@ -75,7 +78,7 @@ namespace Elektrocieplownia
             if (wheelFL.pivot.z > 1f) wheelbase = wheelFL.pivot.z; if (trailerWheels[2].pivot.z < -1f) trailerBase = -trailerWheels[2].pivot.z;
 
             renderers = GetComponentsInChildren<Renderer>(true);
-            head = Own(headMaterial); tail = Own(tailMaterial); amber = Own(amberMaterial); reverse = Own(reverseMaterial);
+            head = Own(headMaterial); lens = Own(lensMaterial); tail = Own(tailMaterial); amber = Own(amberMaterial); reverse = Own(reverseMaterial);
             var rb = gameObject.AddComponent<Rigidbody>(); rb.isKinematic = true; rb.useGravity = false;
             tractorBox = gameObject.AddComponent<BoxCollider>(); tractorBox.center = new Vector3(0, 1.95f, 2.05f); tractorBox.size = new Vector3(2.5f, 3.2f, 6.2f);
             var tb = new GameObject("Kolizja naczepy"); tb.transform.SetParent(transform, false); trailerBox = tb.AddComponent<BoxCollider>(); trailerBox.center = new Vector3(0, 1.95f, -4.1f); trailerBox.size = new Vector3(2.5f, 3.2f, 10.4f);
@@ -101,7 +104,7 @@ namespace Elektrocieplownia
             if (autoRun && plant) { Show(false); wait = firstDelay; } else if (!autoRun) { State = TruckState.Reczne; at = transform.position; yaw = trailerYaw = transform.eulerAngles.y * Mathf.Deg2Rad; Apply(); }
         }
 
-        void OnDestroy() { if (head) Destroy(head); if (tail) Destroy(tail); if (amber) Destroy(amber); if (reverse) Destroy(reverse); if (spillMesh) Destroy(spillMesh); if (spillHolder) Destroy(spillHolder); }
+        void OnDestroy() { if (head) Destroy(head); if (lens) Destroy(lens); if (tail) Destroy(tail); if (amber) Destroy(amber); if (reverse) Destroy(reverse); if (spillMesh) Destroy(spillMesh); if (spillHolder) Destroy(spillHolder); }
         void OnDisable() { if (spillHolder) spillHolder.SetActive(false); }
 
         void Go(TruckState st) { State = st; StateChanged?.Invoke(st); }
@@ -143,7 +146,15 @@ namespace Elektrocieplownia
                 case TruckState.Wyjazd: if (Drive(outward, 1, dt)) { Show(false); wait = pauseBetweenRuns; onLeft.Invoke(); Go(TruckState.PozaTerenem); } break;
             }
             if (State != TruckState.PozaTerenem && State != TruckState.Reczne && plant) { Place(); Apply(); }
-            Pile(dt); Coal(dt); Lights(dt); Sounds(dt);
+            Pile(dt); Coal(dt); Lights(dt); Sounds(dt); Reflect();
+        }
+
+        float nextReflection; int reflectionJob = -1;
+        void Reflect()
+        {
+            if (!reflections) return; bool on = State != TruckState.PozaTerenem && QualitySettings.realtimeReflectionProbes; if (reflections.enabled != on) { reflections.enabled = on; reflectionJob = -1; nextReflection = 0f; }
+            if (!on || Time.time < nextReflection || (reflectionJob >= 0 && !reflections.IsFinishedRendering(reflectionJob))) return;
+            reflectionJob = reflections.RenderProbe(); nextReflection = Time.time + Mathf.Max(.1f, reflectionInterval);
         }
 
         bool Drive(TruckPath path, int dir, float dt)
@@ -213,7 +224,7 @@ namespace Elektrocieplownia
             bool on = State != TruckState.PozaTerenem; float night = PlantNight.Instance ? PlantNight.Night : 0f; bool warn = on && (State == TruckState.Postoj || State == TruckState.Cofanie || State == TruckState.Podnoszenie || State == TruckState.Opuszczanie || Blocked), back = State == TruckState.Cofanie || (State == TruckState.Reczne && Speed < -.1f);
             bool brake = on && (Blocked || State == TruckState.Postoj || State == TruckState.Podnoszenie || Speed < .3f); float blink = Mathf.Repeat(Time.time * 1.35f, 1f) < .5f ? 1f : 0f;
             foreach (var l in headlights) if (l) { l.enabled = on && night > .05f; l.intensity = headlightIntensity * night; }
-            if (head) head.SetColor(Emission, new Color(1f, .93f, .80f) * (on ? .5f + 5f * night : 0f)); if (tail) tail.SetColor(Emission, new Color(1f, .03f, .02f) * (on ? .8f * night + (brake ? 3f : 0f) : 0f));
+            if (head) head.SetColor(Emission, new Color(.92f, .96f, 1f) * (on ? 2.2f - .9f * night : 0f)); if (lens) lens.SetColor(Emission, new Color(1f, .95f, .86f) * (on ? .15f + 7f * night : 0f)); if (tail) tail.SetColor(Emission, new Color(1f, .03f, .02f) * (on ? .8f * night + (brake ? 3f : 0f) : 0f));
             if (amber) amber.SetColor(Emission, new Color(1f, .42f, .04f) * (warn ? 5f * blink : .25f * night)); if (reverse) reverse.SetColor(Emission, new Color(1f, .97f, .9f) * (back ? 4f : 0f));
         }
 

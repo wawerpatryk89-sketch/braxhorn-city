@@ -55,6 +55,8 @@ if (mission.Interact()) { /* cel zaliczony */ }
 
 W scenie demo pierwszy kurs rusza po 8 sekundach. Auto wjeżdża bramą, cofa pod hałdę, wysypuje węgiel i wyjeżdża. Gdy staniesz mu na drodze, zahamuje i zatrąbi. Samą ciężarówkę wstawisz przez `Tools > Elektrociepłownia > Wstaw samą ciężarówkę`.
 
+Żeby lakier, chrom i szyby odbijały otoczenie, włącz `Realtime Reflection Probes` w Project Settings > Quality. Bez tego odbijają niebo sceny.
+
 ## Misja „Zasłona pary"
 
 1. Przejdź przez bramę nr 1.
@@ -70,7 +72,7 @@ Folder `Audio`: 7 pętli zakładu (wiatr, maszynownia, transformator, syk pary, 
 
 ## Wydajność
 
-- Trójkąty całej sceny: około 296 tys. (LOD0), 82 tys. (LOD1), 31 tys. (LOD2).
+- Trójkąty całej sceny: około 727 tys. (LOD0), 131 tys. (LOD1), 33 tys. (LOD2). Z tego 503 tys. to ciężarówka oglądana z bliska.
 - Za ciężko na karcie z małą pamięcią: `Tools > Elektrociepłownia > Tekstury 2K`.
 - Para: zmniejsz `Rate` w `SteamPlume`. Podnieś wtedy trochę `Opacity`.
 - Bloom w post-processingu wzmacnia okna i lampy, ale nie jest wymagany.

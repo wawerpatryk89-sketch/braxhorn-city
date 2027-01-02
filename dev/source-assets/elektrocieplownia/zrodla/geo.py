@@ -1,12 +1,12 @@
 """Mesh kit: world-metre UVs, split normals per primitive, LOD-aware detail."""
 import numpy as np, math
-TILE = dict(TruckPaint=3, TruckGreen=3, TruckTub=3, Rubber=1, PlasticBlack=1, Alu=1, TruckDecals=1, TruckHead=1, TruckTail=1, TruckAmber=1, TruckReverse=1, TruckGlass=1, Concrete=6, ConcreteDark=6, CladdingLight=4, CladdingBlue=4, CladdingDark=4, Windows=6, Insulation=2, SteelGrey=3, SteelYellow=3,
+TILE = dict(TruckMark=1, AluPolished=1, GrilleMesh=.1, TruckGlassFar=1, GlassSmoke=1, GlossBlack=1, Chrome=1, Mirror=1, LampLens=1, LampCover=1, LampBlack=1, LampTrim=1, CabDark=1, CabTrim=1, CabSeat=1, TruckPaint=3, TruckGreen=3, TruckTub=3, Rubber=1, PlasticBlack=1, Alu=1, TruckDecals=1, TruckHead=1, TruckTail=1, TruckAmber=1, TruckReverse=1, TruckGlass=1, Concrete=6, ConcreteDark=6, CladdingLight=4, CladdingBlue=4, CladdingDark=4, Windows=6, Insulation=2, SteelGrey=3, SteelYellow=3,
             SteelGreen=3, SteelRed=3, Asphalt=8, Gravel=4, Coal=4, Brick=3, Grass=12, Void=4, Ceramic=1, RoadPaint=4, LampGlass=1, BeaconGlass=1, Glass=2, ScreenGlow=1,
             Chimney=1, CoolingTower=1, Signs=1, Trees=1)
 
 class M:
     def __init__(s, lod=0):
-        s.lod = lod; s.v = []; s.n = 0; s.f = []; s.uv = []; s.m = []; s.mats = []; s.anch = []
+        s.lod = lod; s.v = []; s.n = 0; s.f = []; s.uv = []; s.m = []; s.mats = []; s.anch = []; s.nr = {}
     def mat(s, n):
         if n not in s.mats: s.mats.append(n)
         return s.mats.index(n)
@@ -18,9 +18,11 @@ class M:
         """one smooth surface with a material per face"""
         b = s.n; s.v.extend(map(tuple, verts)); s.n += len(verts); s.uv.extend(map(tuple, uvs))
         for f, k in zip(faces, mats): s.f.append(tuple(b + i for i in f)); s.m.append(s.mat(k))
+    def normals(s, b, N):
+        for i, q in enumerate(N): s.nr[b + i] = tuple(map(float, q))
     def merge(s, o, fn):
         """append another M, positions through fn (must be a rotation/translation)"""
-        b = s.n; s.v.extend(tuple(fn(p)) for p in o.v); s.n += o.n; s.uv.extend(o.uv); s.f.extend(tuple(b + i for i in f) for f in o.f); s.m.extend(s.mat(o.mats[k]) for k in o.m)
+        b = s.n; s.v.extend(tuple(fn(p)) for p in o.v); s.n += o.n; z = np.array(fn(np.zeros(3)), float); s.nr.update({b + i: tuple(np.array(fn(np.array(q)), float) - z) for i, q in o.nr.items()}); s.uv.extend(o.uv); s.f.extend(tuple(b + i for i in f) for f in o.f); s.m.extend(s.mat(o.mats[k]) for k in o.m)
     def loft(s, loops, mat, cap0=True, cap1=True, tile=None, matfn=None):
         """closed loops of equal length, counter-clockwise seen from the last one"""
         n = len(loops[0]); V = []; UV = []; t = tile or TILE[mat if isinstance(mat, str) else 'TruckPaint']; v = 0

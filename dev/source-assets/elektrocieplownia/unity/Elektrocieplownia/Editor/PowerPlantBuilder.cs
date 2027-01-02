@@ -16,9 +16,12 @@ namespace Elektrocieplownia.EditorTools
 
         struct Def
         {
-            public string name, tex; public Color tint; public float metallic, smooth; public Color emission; public Vector2 detail; public float bump;
-            public Def(string n, string t, float r = 1, float g = 1, float b = 1, float bump = 1) { name = n; tex = t; tint = new Color(r, g, b); metallic = 0; smooth = 1; emission = Color.black; detail = Vector2.zero; this.bump = bump; }
+            public string name, tex; public Color tint; public float metallic, smooth; public Color emission; public Vector2 detail; public float bump, alpha;
+            public Def(string n, string t, float r = 1, float g = 1, float b = 1, float bump = 1) { name = n; tex = t; tint = new Color(r, g, b); metallic = 0; smooth = 1; emission = Color.black; detail = Vector2.zero; this.bump = bump; alpha = 1f; }
             public static Def Flat(string n, float r, float g, float b, float smooth, Color? e = null) { var d = new Def(n, null, r, g, b); d.smooth = smooth; d.emission = e ?? Color.black; return d; }
+            /// <summary>Szkło: prześwituje, ale zachowuje pełne odbicia i nie rzuca cienia do środka.</summary>
+            public Def Alpha(float v) { alpha = v; return this; }
+            public Def Smooth(float v) { smooth = v; return this; }
             public Def Metal(float v) { metallic = v; return this; }
             public Def Detail(float x, float y) { detail = new Vector2(x, y); return this; }
         }
@@ -30,11 +33,13 @@ namespace Elektrocieplownia.EditorTools
             new Def("CladdingLight", "Cladding"), new Def("CladdingBlue", "Cladding", .20f, .34f, .46f), new Def("CladdingDark", "Cladding", .33f, .36f, .38f),
             new Def("Windows", "Windows"), new Def("Insulation", "Insulation"), new Def("SteelGrey", "Steel", .62f, .65f, .67f), new Def("SteelYellow", "Steel", .95f, .66f, .08f),
             new Def("SteelGreen", "Steel", .24f, .40f, .33f), new Def("SteelRed", "Steel", .62f, .13f, .09f), new Def("Asphalt", "Asphalt"), new Def("Gravel", "Gravel", 1, 1, 1, 1.2f), new Def("Coal", "Coal", 1, 1, 1, 1.3f),
-            new Def("TruckPaint", "TruckPaint", .105f, .112f, .120f), new Def("TruckGreen", "TruckPaint", .20f, .62f, .05f), new Def("TruckTub", "Steel", .13f, .14f, .15f), new Def("TruckDecals", "TruckDecals"),
+            new Def("TruckPaint", "TruckPaint", .060f, .068f, .077f), new Def("TruckGreen", "TruckPaint", .20f, .62f, .05f), new Def("TruckTub", "Steel", .13f, .14f, .15f), new Def("TruckDecals", "TruckDecals"), new Def("TruckMark", "TruckDecals").Smooth(.93f), new Def("GrilleMesh", "GrilleMesh").Smooth(.65f),
             new Def("Brick", "Brick"), new Def("Grass", "Grass"), new Def("Signs", "Signs"), new Def("Trees", "Trees"),
             Def.Flat("Void", .006f, .006f, .007f, .1f), Def.Flat("Ceramic", .16f, .07f, .045f, .75f), Def.Flat("RoadPaint", .62f, .62f, .58f, .3f), Def.Flat("Glass", .02f, .028f, .03f, .95f),
             Def.Flat("LampGlass", .9f, .85f, .75f, .6f, new Color(.01f, .01f, .01f)), Def.Flat("BeaconGlass", .45f, .02f, .015f, .85f, new Color(.01f, 0, 0)), Def.Flat("ScreenGlow", .02f, .03f, .03f, .8f, new Color(.5f, 1.4f, 1.1f)),
-            Def.Flat("Rubber", .016f, .016f, .017f, .22f), Def.Flat("PlasticBlack", .022f, .022f, .024f, .38f), Def.Flat("Alu", .58f, .60f, .62f, .68f).Metal(1f), Def.Flat("TruckGlass", .012f, .016f, .018f, .96f),
+            Def.Flat("Rubber", .016f, .016f, .017f, .22f), Def.Flat("PlasticBlack", .022f, .022f, .024f, .38f), Def.Flat("Alu", .58f, .60f, .62f, .68f).Metal(1f), Def.Flat("TruckGlass", .020f, .030f, .028f, .97f).Alpha(.14f), Def.Flat("TruckGlassFar", .012f, .016f, .018f, .96f), Def.Flat("GlassSmoke", .010f, .011f, .012f, .90f).Alpha(.80f),
+            Def.Flat("GlossBlack", .008f, .008f, .009f, .93f), Def.Flat("Chrome", .82f, .83f, .85f, .93f).Metal(1f), Def.Flat("AluPolished", .74f, .75f, .77f, .86f).Metal(1f), Def.Flat("Mirror", .80f, .82f, .84f, .985f).Metal(1f), Def.Flat("CabDark", .055f, .056f, .060f, .35f), Def.Flat("CabTrim", .48f, .47f, .44f, .18f), Def.Flat("CabSeat", .17f, .175f, .185f, .12f),
+            Def.Flat("LampLens", .62f, .68f, .74f, .97f, new Color(.01f, .01f, .01f)).Metal(.25f), Def.Flat("LampCover", .90f, .93f, .95f, .98f).Alpha(.03f), Def.Flat("LampBlack", .012f, .012f, .013f, .80f), Def.Flat("LampTrim", .20f, .21f, .22f, .80f).Metal(1f),
             Def.Flat("TruckHead", .75f, .77f, .78f, .9f, new Color(.01f, .01f, .01f)), Def.Flat("TruckTail", .42f, .012f, .010f, .85f, new Color(.01f, 0, 0)), Def.Flat("TruckAmber", .72f, .25f, .02f, .85f, new Color(.01f, .004f, 0)), Def.Flat("TruckReverse", .70f, .72f, .74f, .85f, new Color(.01f, .01f, .01f))
         };
 
@@ -160,10 +165,11 @@ namespace Elektrocieplownia.EditorTools
                 EditorUtility.DisplayProgressBar(Title, "Materiał: " + d.name, .5f);
                 var m = Asset(Mat + "EC_" + d.name + ".mat", lit); m.enableInstancing = true;
                 string baseMap = urp ? "_BaseMap" : "_MainTex", baseCol = urp ? "_BaseColor" : "_Color", gloss = urp ? "_Smoothness" : "_Glossiness";
-                m.SetColor(baseCol, Lin(d.tint)); m.SetFloat("_Metallic", d.metallic);
-                bool plates = d.tex == "Signs" || d.tex == "TruckDecals", mapped = d.tex != null && !plates && d.tex != "Trees";
+                var tint = Lin(d.tint); tint.a = d.alpha; m.SetColor(baseCol, tint); m.SetFloat("_Metallic", d.metallic); if (d.alpha < 1f) Glass(m);
+                bool plates = d.tex == "Signs" || d.tex == "TruckDecals", mesh = d.tex == "GrilleMesh", mapped = d.tex != null && !plates && !mesh && d.tex != "Trees";
                 if (d.tex == "Trees") { Cutout(m); m.SetTexture(baseMap, T("Trees.png")); m.SetFloat(gloss, .1f); }
-                else if (plates) { m.SetTexture(baseMap, T(d.tex + "_BaseColor.jpg")); m.SetFloat(gloss, .5f); }
+                else if (plates) { m.SetTexture(baseMap, T(d.tex + "_BaseColor.jpg")); m.SetFloat(gloss, d.smooth < 1f ? d.smooth : .5f); }
+                else if (mesh) { m.SetTexture(baseMap, T("GrilleMesh_BaseColor.jpg")); m.SetTexture("_BumpMap", T("GrilleMesh_Normal.jpg")); m.SetFloat("_BumpScale", 1f); m.EnableKeyword("_NORMALMAP"); m.SetFloat(gloss, d.smooth); }
                 else if (!mapped) m.SetFloat(gloss, d.smooth);
                 if (mapped)
                 {
@@ -200,6 +206,14 @@ namespace Elektrocieplownia.EditorTools
             var m = AssetDatabase.LoadAssetAtPath<Material>(path);
             if (!m) { m = new Material(sh); AssetDatabase.CreateAsset(m, path); } else if (m.shader != sh) m.shader = sh;
             return m;
+        }
+
+        static void Glass(Material m)
+        {
+            m.SetOverrideTag("RenderType", "Transparent"); m.renderQueue = (int)RenderQueue.Transparent; m.SetFloat("_SrcBlend", (float)BlendMode.One); m.SetFloat("_DstBlend", (float)BlendMode.OneMinusSrcAlpha); m.SetFloat("_ZWrite", 0f); m.EnableKeyword("_ALPHAPREMULTIPLY_ON");
+            if (urp) { m.SetFloat("_Surface", 1f); m.SetFloat("_Blend", 0f); m.SetFloat("_BlendModePreserveSpecular", 1f); m.SetFloat("_SrcBlendAlpha", (float)BlendMode.One); m.SetFloat("_DstBlendAlpha", (float)BlendMode.OneMinusSrcAlpha); m.EnableKeyword("_SURFACE_TYPE_TRANSPARENT"); m.SetFloat("_CastShadows", 0f); m.SetFloat("_ReceiveShadows", 1f); }
+            else m.SetFloat("_Mode", 3f);
+            m.SetShaderPassEnabled("ShadowCaster", false);
         }
 
         static void Cutout(Material m)
@@ -308,7 +322,7 @@ namespace Elektrocieplownia.EditorTools
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Mod + "EC_Ciezarowka.fbx"); var go = (GameObject)PrefabUtility.InstantiatePrefab(asset); go.name = "Ciezarowka_BRAXHORN";
             try
             {
-                Lods(go, "Truck"); var c = go.AddComponent<CoalTruck>(); c.autoRun = false; c.headMaterial = M("TruckHead"); c.tailMaterial = M("TruckTail"); c.amberMaterial = M("TruckAmber"); c.reverseMaterial = M("TruckReverse"); c.coalMaterial = M("Coal"); c.headlightIntensity = urp ? 90f : 2.5f;
+                Lods(go, "Truck"); var c = go.AddComponent<CoalTruck>(); c.autoRun = false; c.headMaterial = M("TruckHead"); c.tailMaterial = M("TruckTail"); c.amberMaterial = M("TruckAmber"); c.reverseMaterial = M("TruckReverse"); c.lensMaterial = M("LampLens"); c.coalMaterial = M("Coal"); c.headlightIntensity = urp ? 90f : 2.5f;
                 var beams = new List<Light>();
                 foreach (var t in go.GetComponentsInChildren<Transform>(true))
                 {
@@ -316,6 +330,9 @@ namespace Elektrocieplownia.EditorTools
                     else if (t.name == "ANCHOR_Wydech") c.exhaust = Plume_(t, "Steam", .05f, 1.1f, .5f, 8f, 1.7f, .2f, 5f, .15f, 1.6f, .3f);
                 }
                 c.headlights = beams.ToArray();
+                // Sonda przed kabiną: lakier, chrom, lusterka i szyby odbijają to, co auto ma wokół siebie.
+                var ro = new GameObject("Odbicia"); ro.transform.SetParent(go.transform, false); ro.transform.localPosition = new Vector3(0, 1.8f, 8.5f); var rp = ro.AddComponent<ReflectionProbe>();
+                rp.mode = ReflectionProbeMode.Realtime; rp.refreshMode = ReflectionProbeRefreshMode.ViaScripting; rp.timeSlicingMode = ReflectionProbeTimeSlicingMode.IndividualFaces; rp.resolution = 256; rp.hdr = true; rp.nearClipPlane = .3f; rp.farClipPlane = 300f; rp.shadowDistance = 0f; rp.importance = 50; rp.size = new Vector3(9f, 7f, 24f); rp.center = new Vector3(0, .6f, -11f); c.reflections = rp;
                 var d = new GameObject("Pył węglowy"); d.transform.SetParent(go.transform, false); c.dust = Plume_(d.transform, "CoalDust", .9f, .35f, .08f, 15f, 5.5f, 1.5f, 3.2f, .24f, 1.1f, .5f);
                 System.Func<string, Vector3, float, float, AudioSource> snd = (clip, p, min, max) => { var a = Source(go.transform, p, clip, 1f); a.minDistance = min; a.maxDistance = max; a.rolloffMode = AudioRolloffMode.Linear; a.volume = 0f; return a; };
                 Vector3 eng = new Vector3(0, 1f, 3.6f), rear = new Vector3(0, 1f, -8.5f);

@@ -43,6 +43,6 @@ Skrypty są w przestrzeni nazw `Elektrocieplownia`, więc nie zderzą się z res
 
 ## Do sprawdzenia i do zrobienia
 
-- **W edytorze Unity nic z tego nie było uruchamiane.** Skrypty kompilują się z bibliotekami Unity 2021, para, wiatr i trasa ciężarówki są przetestowane poza Unity, ścianki modelu sprawdzone z 24 kamer. Import, materiały URP, prefab i wydajność trzeba sprawdzić na PC.
+- **W edytorze Unity nic z tego nie było uruchamiane.** Skrypty kompilują się z bibliotekami Unity 2021, para, wiatr i trasa ciężarówki są przetestowane poza Unity, ścianki modelu sprawdzone z 24 kamer, a nowej ciężarówki z 8. Import, materiały URP, prefab i wydajność trzeba sprawdzić na PC.
 - **Tekstury są wygenerowane, nie z listy właściciela.** Zamienniki z `MATERIALY-WLASCICIELA.md` podaje `ZESTAWIENIE.md`.
 - **Android nie jest przygotowany.** Tekstury 4K, 27 latarni i duże powierzchnie pary są ustawione pod PC.

@@ -11,14 +11,14 @@
   "worldScaleApplied": false,
   "placedOnMap": false,
   "triangles": {
-    "LOD0": 283720,
-    "LOD1": 76252,
-    "LOD2": 28458
+    "LOD0": 714261,
+    "LOD1": 124231,
+    "LOD2": 30513
   },
   "validation": {
     "scriptsCompile": "OK, biblioteki Unity 2021.1",
     "steamSimulation": "OK, testy poza Unity",
-    "backfaces": "OK, 24 kamery",
+    "backfaces": "OK, zakład 24 kamery, ciężarówka 8 kamer",
     "unityEditor": "untested",
     "androidDevice": "untested",
     "truckRoute": "OK, test poza Unity"
@@ -27,18 +27,18 @@
   "files": [
     {
       "file": "ELEKTROCIEPLOWNIA.blend",
-      "bytes": 4722214,
-      "sha256": "d20ce072c7441caba5a7aa68672a7709ab6e1c020ef4cfc2ab2e20760dc5ab41"
+      "bytes": 20111625,
+      "sha256": "2671ef64cfcd270f074d4988a111a73f53cfb8ef9e3c55048187217c866ac748"
     },
     {
       "file": "README.md",
-      "bytes": 3896,
-      "sha256": "7e7bb56cefe1dba1e5bf6a8da5ae4150760ee4d81e15c7e071f8e5fed5adb708"
+      "bytes": 3923,
+      "sha256": "95e2d480b82216515bba5d4067304c9a193ece43ab95e8d8068e021e67e0fbbd"
     },
     {
       "file": "ZESTAWIENIE.md",
-      "bytes": 7620,
-      "sha256": "29eee749c6d055163dc7d47132579f9b29a6803abf5a26a74f5008b6178f5eab"
+      "bytes": 8513,
+      "sha256": "aa38be6dcc1d17da4442decc5305874c17ea5a92a09933c87d19cc323d55990a"
     },
     {
       "file": "unity/Elektrocieplownia.meta",
@@ -292,8 +292,8 @@
     },
     {
       "file": "unity/Elektrocieplownia/CZYTAJ_MNIE.md",
-      "bytes": 3787,
-      "sha256": "82bdf53bc1db8d4fb6bb3bbfac7d81a29d970ead58cf6b2b7689da99e0525c5b"
+      "bytes": 3990,
+      "sha256": "bd6d301709f4562d23a3dbdec32cd4db206c32851e51e155d45fa60aad32f477"
     },
     {
       "file": "unity/Elektrocieplownia/CZYTAJ_MNIE.md.meta",
@@ -307,8 +307,8 @@
     },
     {
       "file": "unity/Elektrocieplownia/Editor/PowerPlantBuilder.cs",
-      "bytes": 34985,
-      "sha256": "23fa7b83d84c730190edd95c85daa78331d1cb957fd69057c9e75773d0ed2f30"
+      "bytes": 38026,
+      "sha256": "930e5866f3581e32694a207a2386624ce605666d5e52a6c8925b73ee89ea1d6e"
     },
     {
       "file": "unity/Elektrocieplownia/Editor/PowerPlantBuilder.cs.meta",
@@ -372,8 +372,8 @@
     },
     {
       "file": "unity/Elektrocieplownia/Models/EC_Ciezarowka.fbx",
-      "bytes": 2348572,
-      "sha256": "4b67bbb9a78033a2836d5d26caf35f3b391e5fe0f94215ee4591b448483cc8c7"
+      "bytes": 21249116,
+      "sha256": "3e398f58b59b35bfb4199878e2ae67cb2391008146b720ad9390166e52636775"
     },
     {
       "file": "unity/Elektrocieplownia/Models/EC_Ciezarowka.fbx.meta",
@@ -453,7 +453,7 @@
     {
       "file": "unity/Elektrocieplownia/Models/EC_Layout.fbx",
       "bytes": 42460,
-      "sha256": "aa2b9ff2d87a49ada867b701a696a3f11b779002fd15de7a771c8ebcce30ee20"
+      "sha256": "3bb671796d42e883771e666efc5b008e11a4aad77cc85af59c76baea1ec88a0a"
     },
     {
       "file": "unity/Elektrocieplownia/Models/EC_Layout.fbx.meta",
@@ -502,8 +502,8 @@
     },
     {
       "file": "unity/Elektrocieplownia/Models/EC_Site.fbx",
-      "bytes": 1130732,
-      "sha256": "b8f64a8795a9aeaa0d6f05fdfd7524259dc26694df588b7170d31568eb67bead"
+      "bytes": 1130716,
+      "sha256": "bcadf0704d5f90d56d2898ce5a926eca66c0909063228a2a0d399c908fa2939b"
     },
     {
       "file": "unity/Elektrocieplownia/Models/EC_Site.fbx.meta",
@@ -542,8 +542,8 @@
     },
     {
       "file": "unity/Elektrocieplownia/Models/EC_TurbineHall.fbx",
-      "bytes": 610524,
-      "sha256": "7223c268ea3a0cd2cae741cb5cdf017c71c4c256424d85e4f4cdefca9c78ce15"
+      "bytes": 611292,
+      "sha256": "682b73eec99b058b80220aff9d3cfb9cb62da751ede70d0b0a9512ad035221e0"
     },
     {
       "file": "unity/Elektrocieplownia/Models/EC_TurbineHall.fbx.meta",
@@ -553,7 +553,7 @@
     {
       "file": "unity/Elektrocieplownia/Models/EC_Usyp.fbx",
       "bytes": 59164,
-      "sha256": "1d27acd494a97743588aafc97cd0e8446cb054764883f13c2ee96e0df9e36ea2"
+      "sha256": "1916bd8c2d82a0212746a9943db662dee08054e16b0b5c1f83cb4fb98f762d86"
     },
     {
       "file": "unity/Elektrocieplownia/Models/EC_Usyp.fbx.meta",
@@ -577,8 +577,8 @@
     },
     {
       "file": "unity/Elektrocieplownia/Scripts/CoalTruck.cs",
-      "bytes": 21573,
-      "sha256": "ed1b74cd683dbd047353ff1fab6549e77a321ccd0b6baadcad638903fa85c1f5"
+      "bytes": 22647,
+      "sha256": "bed089bd4392a6a04e6a98b6e12999137876b55937ac0bbe67f9417b269aa52b"
     },
     {
       "file": "unity/Elektrocieplownia/Scripts/CoalTruck.cs.meta",
@@ -986,6 +986,26 @@
       "sha256": "4fbf936f22b41ee09135377321f5d80a1e45e22ae652a33577c854a5b50012bc"
     },
     {
+      "file": "unity/Elektrocieplownia/Textures/GrilleMesh_BaseColor.jpg",
+      "bytes": 160048,
+      "sha256": "78f622be64fde8fb81e84e2f6f1594bf2c3e2ba6a32a7c5cdb780152b533ec29"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/GrilleMesh_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "36b2bdce53cffc8058b51e9d167831f6e977b58ae5ccf91f9f02824ebc579e32"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/GrilleMesh_Normal.jpg",
+      "bytes": 619692,
+      "sha256": "5b760a6e840d7abd313be8c5356589484c07d5a5f9c423b363a51e65cb433275"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/GrilleMesh_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "2a5e13401c598b008a3f64153b61226294f45b3faf46415a5e8e62698820af6c"
+    },
+    {
       "file": "unity/Elektrocieplownia/Textures/Insulation_BaseColor.jpg",
       "bytes": 4127094,
       "sha256": "de593582d2596117e217329d0ffa518db374f124e96aea10fffc35e1896659c2"
@@ -1087,8 +1107,8 @@
     },
     {
       "file": "unity/Elektrocieplownia/Textures/TruckPaint_BaseColor.jpg",
-      "bytes": 2116769,
-      "sha256": "5640f6ec09a527bd361a5055698e49d11e3fde31f2159fe73b4fbc8c59e448f0"
+      "bytes": 748332,
+      "sha256": "ba127ddcea68688850a9bfd89e829e1aa3b5c3dc319361a80ee9532ec04918e5"
     },
     {
       "file": "unity/Elektrocieplownia/Textures/TruckPaint_BaseColor.jpg.meta",
@@ -1097,8 +1117,8 @@
     },
     {
       "file": "unity/Elektrocieplownia/Textures/TruckPaint_Mask.png",
-      "bytes": 2816051,
-      "sha256": "249ad3833466cf2dbdcbdd226d8fb53330318e06de7bdbc340e5a051fade2fac"
+      "bytes": 570711,
+      "sha256": "c80e916043acd4b53aba1bb8de950b9b11891602dec0fbb8ecc9869f409b53f5"
     },
     {
       "file": "unity/Elektrocieplownia/Textures/TruckPaint_Mask.png.meta",
@@ -1107,8 +1127,8 @@
     },
     {
       "file": "unity/Elektrocieplownia/Textures/TruckPaint_Normal.jpg",
-      "bytes": 335097,
-      "sha256": "7f129f7a1dad7819923689d70607c8e8471915d4ebd18f9d2a926db6167daf37"
+      "bytes": 296717,
+      "sha256": "8da7c5ce37e1b5fa92334a2e75c66df40fdb0cca0da3219a728f1e2357663b6d"
     },
     {
       "file": "unity/Elektrocieplownia/Textures/TruckPaint_Normal.jpg.meta",
@@ -1202,33 +1222,58 @@
     },
     {
       "file": "widoki/10_ciezarowka_wysyp.jpg",
-      "bytes": 276754,
-      "sha256": "2721221d655625069b8af1887b9eab1f374c9ce12501f84acba15533beb63771"
+      "bytes": 1453995,
+      "sha256": "9c780059027fa39e4b4ebc94b8714b3f4400d00abab235960a7993aee18514ad"
     },
     {
       "file": "widoki/11_ciezarowka_brama.jpg",
-      "bytes": 253207,
-      "sha256": "878888db8e561895d6b959400a3f2ca0216fa0fb2b92fcf7995266faeed4c5bd"
+      "bytes": 504003,
+      "sha256": "77277095c0b42d8576c692292f70ff1a7b34476ac146bd3951e5ec8c3093bf6c"
     },
     {
       "file": "widoki/12_ciezarowka_tyl.jpg",
-      "bytes": 341740,
-      "sha256": "82108625c04bf2d3a8e231e0c4268dfbce0cde391163bba11cfd2913303d6095"
+      "bytes": 460240,
+      "sha256": "e292a1b8399e9ee6738996c1a0649c0f6bb64cb51a041a3acb3176ec9b6d17bf"
+    },
+    {
+      "file": "widoki/13_ciezarowka_przod.jpg",
+      "bytes": 1685397,
+      "sha256": "b58cf33c8d24d78c2b91a3069bbd68e2edb05b6dd80a687aa3769507a70c80aa"
+    },
+    {
+      "file": "widoki/14_ciezarowka_studio.jpg",
+      "bytes": 518846,
+      "sha256": "fd6646d1c87150cb29041a68f5dd372ae9c3246182095c39e44eb664679c0183"
+    },
+    {
+      "file": "widoki/15_ciezarowka_reflektor.jpg",
+      "bytes": 306987,
+      "sha256": "de3de0163f2221f5f6b7239349ec2a157bbe878b31947d4bb44198e447f44e12"
     },
     {
       "file": "zrodla/build.py",
-      "bytes": 11363,
-      "sha256": "73711218b7fda46e91fa1a1cc9de7b1168440ec45533810c6dd96fba357d683f"
+      "bytes": 13731,
+      "sha256": "033f2b23f15385f8fd1e007a851b48e53f5e800494a1e698512340cd63266080"
+    },
+    {
+      "file": "zrodla/cab.py",
+      "bytes": 30319,
+      "sha256": "06956b1207119c45b09aba92d17959c0c94e408f662b4384bac054837b36f004"
     },
     {
       "file": "zrodla/geo.py",
-      "bytes": 16905,
-      "sha256": "09fef2472496bf2432342e42679866fa82f89b12fa8685bee5b40bf00d644508"
+      "bytes": 17332,
+      "sha256": "aa2b7c0f0264a0ab07bc172ebee2879b0770677bb00cdee31d295554bc7a053d"
     },
     {
       "file": "zrodla/plant.py",
-      "bytes": 44057,
-      "sha256": "d9842ca9cddd226cc7fa230a4e0214ea90341f7c2dfc0c469f990c47517ca2b6"
+      "bytes": 44155,
+      "sha256": "46f673d9ae557ede85cc32feade4b9f7a098916a96089f2cfc4075e075da463c"
+    },
+    {
+      "file": "zrodla/sdf.py",
+      "bytes": 12898,
+      "sha256": "3b07d02a9d9ee4aa73f3f76fbab21ef35a7497a96f7444df88e7ec04d3f31468"
     },
     {
       "file": "zrodla/snd.py",
@@ -1237,24 +1282,29 @@
     },
     {
       "file": "zrodla/tex.py",
-      "bytes": 26718,
-      "sha256": "36b18c642e1e1ca2b1ec5935dfc40022dfe31d8d6fc63d3d29cefdc0e1a4522e"
+      "bytes": 27624,
+      "sha256": "8fca025113827ba639c4ea4a0c60b7626d2219427056569fb648d44416750d93"
     },
     {
       "file": "zrodla/truck.py",
-      "bytes": 22486,
-      "sha256": "062814260cb0bd0975759786b246667b57d250715227b56e1823f310ee0be37d"
+      "bytes": 20935,
+      "sha256": "5faeab59744d3c3595d75436142355bda108d68faf84a035091f954735d21a92"
+    },
+    {
+      "file": "zrodla/wheels.py",
+      "bytes": 7869,
+      "sha256": "d3c57eb665e7f0834a92717ddf142d6157c8f284e86ac384866fa19ed752d464"
     }
   ],
   "truck": {
     "prefab": "Ciezarowka_BRAXHORN",
-    "lengthM": 14.2,
+    "lengthM": 14.7,
     "widthM": 2.5,
     "heightM": 4.0,
     "triangles": {
-      "LOD0": 72910,
-      "LOD1": 17038,
-      "LOD2": 7144
+      "LOD0": 503439,
+      "LOD1": 65005,
+      "LOD2": 9199
     },
     "wheelsWithPivots": 10,
     "forward": "+Z",

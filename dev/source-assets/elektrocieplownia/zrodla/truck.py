@@ -14,6 +14,8 @@ def pch(z, pts):
 
 def wheel(m, dual=False, steer=False):
     """centre at origin, axle along y, outer face towards +y"""
+    if m.lod < 2:
+        import wheels; wheels.build(m, dual); return
     R, r = .505, .292; n = (48, 24, 12)[m.lod]; o = M(m.lod)
     def tyre(c, w):
         h = w / 2; pr = [(r, -h * .72), (r + .03, -h * .92), (R - .09, -h), (R - .03, -h * .96), (R, -h * .80)]
@@ -66,60 +68,33 @@ def cab_loop(z, arc, rear=2.72):
     return L
 
 def tractor(m):
-    lo = m.lod; arc = (8, 4, 2)[lo]
-    zs = [1.10, 1.16, 1.30, 1.55, 1.63, 1.9, 2.04, 2.10, 2.5, 2.84, 2.95, 3.05, 3.12, 3.2, 3.28, 3.36, 3.42, 3.47, 3.52, 3.56, 3.585, 3.60] if lo == 0 else [1.10, 1.3, 1.55, 1.63, 2.04, 2.10, 2.5, 2.84, 2.95, 3.12, 3.36, 3.52, 3.60] if lo == 1 else [1.10, 2.10, 2.84, 2.95, 3.36, 3.60]
-    loops = [cab_loop(z, arc) for z in zs]; n = len(loops[0]); fr0, fr1 = 6, 6 + arc + 6 + arc   # columns of corner + front
-    def mat(j, i):
-        a, b = zs[j], zs[j + 1]; g = a >= 2.099 and b <= 2.951
-        if g and fr0 + arc * .45 <= i < fr1 + 1 - arc * .45: return 'TruckGlass'
-        side = i in (3, 4) or i in (fr1 + 1 + 1, fr1 + 1 + 2)
-        if g and b <= 2.841 and side: return 'TruckGlass'
-        if abs(a - 1.55) < .01 and lo < 2 and i < n - 4: return 'TruckGreen'
-        return 'TruckPaint'
-    m.loft(loops, 'TruckPaint', matfn=mat, tile=3)
-    # lower front: bumper with steps, wheel opening left free
-    for s in (-1, 1):
-        m.rbox((4.76, s * .93, .36), (.72, .62, .76), .09, 'TruckPaint'); m.rbox((4.90, s * .95, .40), (.50, .55, .13), .03, 'PlasticBlack')
-        if lo < 2:
-            for k, z in enumerate((.50, .80)): m.box((4.62, s * 1.215, z), (.34, .07, .05), 'Alu', bottom=True); m.box((4.62, s * 1.236, z + .06), (.36, .02, .17), 'PlasticBlack')
-        m.rbox((5.06, s * .90, .64), (.14, .46, .24), .04, 'PlasticBlack'); m.rbox((5.115, s * .80, .68), (.05, .19, .16), .02, 'TruckHead'); m.rbox((5.11, s * 1.015, .68), (.05, .14, .16), .02, 'TruckHead'); m.box((5.14, s * .90, .645), (.012, .40, .022), 'TruckAmber')
-        m.rbox((5.13, s * .92, .44), (.06, .20, .08), .02, 'TruckHead')
-        arch(m, WB, *sorted((s * .93, s * 1.245)), .505, .615, 8, 178, n=18); m.box((3.12, s * 1.09, .30), (.03, .30, .52), 'PlasticBlack', bottom=True)
-        m.box((3.02, s * 1.09, .55), (.62, .31, .58), 'PlasticBlack', bottom=True)
-        m.anchor(f'ANCHOR_Reflektor_{int(s > 0)}', (5.18, s * .9, .76))
-    m.rbox((4.84, 0, .36), (.60, 1.40, .76), .08, 'TruckPaint'); m.rbox((4.94, 0, .34), (.44, 1.5, .18), .04, 'PlasticBlack')
-    m.decal((5.168, 0, .47), .52, .112, D['plate'], 'x+')
-    # grille
-    m.rbox((5.07, 0, 1.16), (.13, 1.46, .80), .035, 'PlasticBlack')
-    if lo < 2:
-        for z in np.arange(1.22, 1.52, .065 if lo == 0 else .13): m.rbox((5.138, 0, z), (.03, 1.36, .034), .012, 'PlasticBlack', n=1)
-        m.box((5.136, 0, 1.56), (.012, 1.40, .025), 'TruckGreen')
-    m.decal((5.1375, 0, 1.765), .36, .36, D['mark'], 'x+')
-    # visor, mirrors, wipers, door lines, handles, roof kit
-    if lo < 2:
-        m.beam((4.80, -.84, 2.985), (4.80, .84, 2.985), .16, .022, 'PlasticBlack', up=(.55, 0, 1)); [m.beam((4.66, s * .7, 3.04), (4.80, s * .7, 3.0), .03, .03, 'PlasticBlack', caps=False) for s in (-1, 1)]
+    lo = m.lod
+    import cab
+    if lo == 2:
+        cab.build_far(m, D)
+        for s in (-1, 1): arch(m, WB, *sorted((s * .93, s * 1.245)), .505, .615, 8, 178, n=18); m.box((3.02, s * 1.09, .55), (.62, .31, .58), 'PlasticBlack', bottom=True)
+    else:
+        cab.build_cab(m, D)
         for s in (-1, 1):
-            m.pipe([(4.50, s * 1.19, 2.62), (4.72, s * 1.42, 2.70), (4.72, s * 1.42, 1.95), (4.56, s * 1.22, 1.88)], .016, 'PlasticBlack', 8)
-            m.rbox((4.74, s * 1.455, 2.10), (.10, .25, .52), .045, 'PlasticBlack'); m.decal((4.685, s * 1.455, 2.37), .20, .40, (.02, .02, .03, .03), 'x-', 'Alu')
-            for x0, z0, x1, z1 in ((3.25, 1.14, 3.25, 2.86), (4.40, 1.14, 4.40, 2.10), (3.25, 1.14, 4.40, 1.14)): m.beam((x0, s * pch(z0, ZW) * 1.001, z0), (x1, s * pch(z1, ZW) * 1.001, z1), .014, .012, 'PlasticBlack', caps=False)
-            m.rbox((3.42, s * 1.252, 1.84), (.20, .03, .045), .012, 'PlasticBlack', n=1); m.pipe([(3.17, s * 1.25, 1.2), (3.17, s * 1.30, 1.28), (3.17, s * 1.29, 2.1), (3.17, s * 1.235, 2.18)], .014, 'Alu', 8)
-            m.decal((3.82, s * 1.2475, 1.36), .92, .46 * .5, D['text'], 'y+' if s > 0 else 'y-')
-            m.beam((5.075, s * .12 - .02, 2.07), (4.96, s * .72, 2.34), .014, .02, 'PlasticBlack', caps=False)
-            m.rbox((2.55, s * 1.10, 1.15), (.44, .035, 2.1), .015, 'TruckPaint', n=1)
-        L = []
-        for t, z in ((0, 3.50), (.35, 3.66), (.7, 3.84), (.9, 3.93), (1, 3.965)):   # roof air deflector
-            xf = 4.0 - .62 * t ** 1.3; w = .84 - .03 * t; r = .22; L.append([(2.78, -w, z), (xf - r, -w, z)] + [(xf - r + math.sin(q) * r, -w + r - math.cos(q) * r, z) for q in np.linspace(.3, PI / 2, 4)] + [(xf - r + math.cos(q) * r, w - r + math.sin(q) * r, z) for q in np.linspace(0, PI / 2 - .3, 4)] + [(xf - r, w, z), (2.78, w, z)])
-        m.loft(L, 'TruckPaint', tile=3)
-    for s in (-1, 1): m.cyl((4.12, s * .62, 3.40), (4.12, s * .62, 3.56), .075, .075, 'PlasticBlack', 14); m.cyl((4.12, s * .62, 3.56), (4.12, s * .62, 3.70), .07, .055, 'TruckAmber', 14)
-    m.anchor('ANCHOR_Kogut', (4.12, 0, 3.75))
-    if lo < 2:
-        for s in (-1, 1):
-            e = .006; c = [(3.38, 2.10), (4.34, 2.10), (4.34, 2.84), (3.38, 2.84)]; c = [(x, s * (pch(z, ZW) + e), z) for x, z in c]
-            for p, q in zip(c, c[1:] + c[:1]): m.beam(p, q, .030, .018, 'PlasticBlack', up=(0, 1, 0))
-            m.beam((3.86, s * (pch(2.1, ZW) + e), 2.1), (3.86, s * (pch(2.84, ZW) + e), 2.84), .02, .014, 'PlasticBlack', up=(0, 1, 0), caps=False)
-            m.rbox((5.125, s * .90, .885), (.05, .40, .025), .01, 'TruckHead', n=1)
-        m.rbox((5.125, 0, .62), (.05, 1.16, .30), .02, 'PlasticBlack')
-        for z in (.67, .76, .85): m.rbox((5.152, 0, z), (.02, 1.08, .025), .008, 'Alu' if z == .85 else 'PlasticBlack', n=1)
+            for x0, y0 in ((4.64, 1.02),):      # step treads
+                for z in (.462, .742): m.box((x0 - (.0 if z < .6 else .06), s * 1.165, z), (.42 if z < .6 else .30, .16, .012), 'Alu'); [m.box((x0 - (.0 if z < .6 else .06) + dx, s * 1.165, z + .012), (.012, .14, .006), 'Alu') for dx in (np.arange(-.18, .19, .04) if z < .6 else np.arange(-.12, .13, .04))] if lo == 0 else None
+            m.pipe([(3.13, s * 1.222, 1.285), (3.13, s * 1.268, 1.300), (3.13, s * 1.297, 1.345), (3.13, s * 1.302, 1.42), (3.13, s * 1.288, 2.23), (3.13, s * 1.276, 2.305), (3.13, s * 1.240, 2.350), (3.13, s * 1.185, 2.365)], .0145, 'Chrome', 12)
+            m.anchor(f'ANCHOR_Reflektor_{int(s > 0)}', (5.16, s * .93, .80))
+            # roof beacon: base, chrome ring, ribbed amber dome
+            c = (4.16, s * .66); z = 3.44; m.cyl((*c, z - .06), (*c, z + .05), .082, .078, 'PlasticBlack', 28); m.cyl((*c, z + .05), (*c, z + .062), .084, .084, 'Chrome', 28)
+            pr = [(.074, .062), (.075, .10), (.072, .155), (.060, .185), (.036, .200), (.001, .204)]; cab.rev(m, (*c, z), (0, 0, 1), pr, 'TruckAmber', 32)
+            if lo == 0:
+                for k in range(16): w = 2 * PI * k / 16; m.beam((c[0] + math.cos(w) * .0755, c[1] + math.sin(w) * .0755, z + .066), (c[0] + math.cos(w) * .072, c[1] + math.sin(w) * .072, z + .155), .006, .005, 'TruckAmber', up=(math.cos(w), math.sin(w), 0), caps=False)
+                # air horn
+                cab.rev(m, (4.30, s * .34, 3.515), (1, 0, .0), [(.018, -.62), (.020, -.35), (.028, -.12), (.046, -.02), (.066, .0), (.064, .004), (.040, -.03), (.012, -.20)], 'Chrome', 24); m.cyl((4.0, s * .34, 3.45), (4.0, s * .34, 3.51), .02, .02, 'PlasticBlack', 10)
+                # wipers
+                import sdf
+                def on(y, z): p, _ = cab.surf(cab.cab_clean, abs(y), z); return np.array((p[0] + .020, y, z))
+                y0 = s * .30 - .22; m.cyl(on(y0, 2.02) - (.03, 0, 0), on(y0, 2.02) + (.015, 0, 0), .02, .016, 'PlasticBlack', 12); tip = on(y0 + .52, 2.28); m.pipe([on(y0, 2.02) + (.012, 0, 0), on(y0 + .25, 2.15) + (.014, 0, 0), tip], .008, 'PlasticBlack', 8)
+                P = [on(y0 + .52 + .40 * k * math.cos(.16), 2.28 + .40 * k * math.sin(.16)) - (.012, 0, 0) for k in np.linspace(-1, 1, 7)]; m.pipe(P, .0065, 'PlasticBlack', 6)
+        m.rbox((5.150, 0, .438), (.028, .56, .135), .008, 'PlasticBlack', n=2); m.decal((5.1655, 0, .505), .52, .112, D['plate'], 'x+')
+    for s in (-1, 1): m.box((3.12, s * 1.06, .22), (.02, .30, .36), 'PlasticBlack', bottom=True)
+    m.anchor('ANCHOR_Kogut', (4.16, 0, 3.66)); m.anchor('ANCHOR_Kierowca', (3.56, .62, 1.66))
     # chassis
     for s in (-1, 1): m.beam((-1.05, s * .41, .92), (4.5, s * .41, .92), .08, .26, 'PlasticBlack')
     for x in (-1.0, -.1, 1.3, 2.4): m.beam((x, -.41, .92), (x, .41, .92), .09, .2, 'PlasticBlack', caps=False)
@@ -133,7 +108,7 @@ def tractor(m):
         m.box((1.55, 0, 1.06), (1.5, .84, .03), 'Alu', bottom=True)
         for x in np.arange(.9, 2.25, .15): m.box((x, 0, 1.09), (.03, .82, .012), 'Alu')
         m.cyl((.95, -.60, .62), (.95, -.25, .62), .14, .14, 'TruckGreen', 18); m.cyl((.95, .25, .62), (.95, .60, .62), .14, .14, 'TruckGreen', 18)
-    for s in (-1, 1): arch(m, 0, *sorted((s * .67, s * 1.245)), .505, .60, 22, 158, n=16); m.decal((-.66, s * .95, .42), .5, .36, (.05, .1, .1, .15), 'x-', 'PlasticBlack'); m.box((-1.08, s * .62, .78), (.05, .40, .16), 'PlasticBlack', bottom=True); m.box((-1.115, s * .68, .80), (.02, .16, .12), 'TruckTail'); m.box((-1.115, s * .52, .80), (.02, .10, .12), 'TruckAmber')
+    for s in (-1, 1): arch(m, 0, *sorted((s * .67, s * 1.245)), .505, .60, 22, 158, n=16); m.decal((-.66, s * .95, .42), .5, .36, (.05, .1, .1, .15), 'x-', 'PlasticBlack'); m.box((-1.08, s * .62, .78), (.05, .40, .16), 'PlasticBlack', bottom=True); (m.box((-1.115, s * .68, .80), (.02, .16, .12), 'TruckTail') if lo == 2 else [round_lamp(m, (-1.108, s * yy, .86), .058, mt) for yy, mt in ((.74, 'TruckTail'), (.60, 'TruckAmber'))])
     # fifth wheel, exhaust, tank
     m.cyl((KP, 0, 1.06), (KP, 0, 1.20), .46, .46, 'PlasticBlack', 24); m.beam((KP - .1, -.42, 1.06), (KP - .1, .42, 1.06), .5, .1, 'PlasticBlack')
     m.pipe([(2.5, -.95, .7), (2.50, -.95, 1.2), (2.50, -.95, 3.55), (2.44, -.95, 3.80)], .065, 'Alu', 16); m.cyl((2.50, -.95, 1.5), (2.50, -.95, 2.8), .105, .105, 'Alu', 18)
@@ -142,6 +117,15 @@ def tractor(m):
         for k, c in enumerate(('TruckGreen', 'SteelRed', 'PlasticBlack')):
             P = [(2.68, .12 * (k - 1), 1.75)] + [(2.56 - .05 * math.cos(q), .12 * (k - 1) + .05 * math.sin(q), 1.75 - .018 * q) for q in np.linspace(0, 10 * PI, 50)] + [(2.2, .12 * (k - 1), 1.1)]
             m.pipe(P, .011, c, 6)
+
+def round_lamp(m, c, r, mat):
+    """rear lamp facing backwards: rubber ring, chrome step, domed ribbed lens"""
+    import cab; n = 32 if m.lod == 0 else 14; ax = (-1, 0, 0)
+    cab.rev(m, c, ax, [(r * 1.16, -.02), (r * 1.16, .012), (r * 1.04, .020), (r * 1.0, .012)], 'PlasticBlack', n); cab.rev(m, c, ax, [(r * 1.0, .012), (r * .94, .014)], 'Chrome', n)
+    P = [(r * .94, .014)]
+    if m.lod == 0:
+        for k in range(5): q = .94 - .17 * k; P += [(r * (q - .03), .021 + .002 * k), (r * (q - .13), .021 + .002 * k), (r * (q - .17), .016 + .002 * k)]
+    cab.rev(m, c, ax, P + [(.001, .024)], mat, n)
 
 # ------------------------------------------------------------------ trailer chassis
 AX = (-TWB + 1.31, -TWB, -TWB - 1.31)
@@ -165,7 +149,9 @@ def trailer(m):
     m.beam((-9.30, -1.02, .50), (-9.30, 1.02, .50), .06, .12, 'PlasticBlack')   # underrun bar
     for s in (-1, 1): m.beam((-9.1, s * .55, 1.02), (-9.28, s * .55, .52), .07, .07, 'PlasticBlack', caps=False)
     m.box((-9.24, 0, .76), (.10, 2.44, .20), 'PlasticBlack', bottom=True)
-    for s in (-1, 1): m.box((-9.30, s * 1.05, .79), (.03, .30, .14), 'TruckTail'); m.box((-9.30, s * .82, .79), (.03, .13, .14), 'TruckAmber'); m.box((-9.30, s * .66, .79), (.03, .13, .14), 'TruckReverse')
+    for s in (-1, 1):
+        if lo == 2: m.box((-9.30, s * 1.05, .79), (.03, .30, .14), 'TruckTail')
+        else: [round_lamp(m, (-9.293, s * yy, .86), .066, mt) for yy, mt in ((1.13, 'TruckTail'), (.965, 'TruckAmber'), (.80, 'TruckTail'), (.635, 'TruckReverse'))]
     m.decal((-9.296, 0, .86), .52, .112, D['plate'], 'x-'); m.decal((-9.334, 0, .50), 2.0, .11, D['hatch'], 'x-')
     for s in (-1, 1): m.cyl((HINGE[0], s * .50, HINGE[2]), (HINGE[0], s * .66, HINGE[2]), .09, .09, 'SteelGrey', 14); m.box((HINGE[0], s * .48, 1.1), (.2, .05, .2), 'SteelGrey')
     m.beam((RAM_A[0], -.5, RAM_A[2]), (RAM_A[0], .5, RAM_A[2]), .16, .16, 'PlasticBlack')

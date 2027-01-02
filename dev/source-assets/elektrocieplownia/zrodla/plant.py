@@ -143,7 +143,8 @@ def TurbineHall(m):
     wall_y(m, y0, y1, x0, 0, 4, t, 'Concrete', door); wall_y(m, y0, y1, x0, 4, H, t, 'CladdingLight', [(-4, 4, 4, 7)]); wall_y(m, y0, y1, x1, 0, 4, t, 'Concrete', ed); wall_y(m, y0, y1, x1, 4, H, t, 'CladdingLight')
     for s in (-1, 1): m.box((x0 - .3, s * 4.2, 0), (.5, .4, 7.3), 'SteelYellow'); m.box((x0 - .5, s * 6.6, .05), (.18, 4.4, 7), 'SteelGreen')
     m.box((x0 - .3, 0, 7), (.5, 8.8, .4), 'SteelYellow', bottom=True); m.beam((x0 - .55, -9, 7.25), (x0 - .55, 9, 7.25), .2, .2, 'SteelGrey')
-    m.sign(2, (x0 - .36, 0, 9.0), 6, 'w'); m.sign(2, (-20, y0 - .32, 20), 5, 's', h=1.6); m.sign(4, (22, y0 - .34, 20), 8, 's', h=1.7)
+    m.sign(2, (x0 - .36, 0, 9.0), 6, 'w'); m.sign(2, (-20, y0 - .32, 20), 5, 's', h=1.6); m.sign(4, (22, y0 - .64, 20), 8, 's', h=1.7)
+    if m.lod < 2: m.box((22, y0 - .45, 19.11), (8.1, .36, 1.78), 'CladdingDark', bottom=True)
     m.box((0, 0, H - 2.6), (W + .5, D + .5, 2), 'CladdingBlue', skip='t', bottom=False)
     m.box((0, 0, H), (W + .6, D + .6, .5), 'Concrete', bottom=True)
     for (x, y, a, b) in ((0, y0, W + .8, .4), (0, y1, W + .8, .4), (x0, 0, .4, D + .8), (x1, 0, .4, D + .8)): m.box((x, y, H + .3), (a, b, 1), 'CladdingDark')
@@ -454,7 +455,7 @@ def Site(m):
         if m.lod < 2:
             for j in range(27): m.beam((x, yy + j * .2, .3), (x, yy + j * .2, 2.3), .03, .03, 'SteelGreen', caps=False)
     m.box((-51, Y0 + 7, 0), (6, 5, 3.2), 'Brick', top='Concrete'); m.box((-51, Y0 + 7, 3.2), (7.4, 6.4, .25), 'Concrete', bottom=True); m.box((-54.05, Y0 + 7, 1.2), (.15, 3, 1.5), 'Windows'); m.box((-51, Y0 + 4.45, 1.2), (4, .15, 1.5), 'Windows')
-    m.sign(5, (-53.6, Y0 - .2, 1.6), 2.4, 's'); m.sign(0, (-73, Y0 - .1, 1.5), 1.8, 's'); m.sign(0, (-30, Y0 - .1, 1.5), 1.8, 's'); m.sign(0, (40, Y0 - .1, 1.5), 1.8, 's'); m.sign(4, (-82, Y0 - .1, 1.5), 4.4, 's')
+    m.sign(5, (-53.6, Y0 - .2, 1.6), 2.4, 's'); m.sign(0, (-73, Y0 - .16, 1.5), 1.8, 's'); m.sign(0, (-30, Y0 - .16, 1.5), 1.8, 's'); m.sign(0, (40, Y0 - .16, 1.5), 1.8, 's'); m.sign(4, (-82, Y0 - .16, 1.5), 4.4, 's')
     m.cyl((-56.9, Y0 + 9, 0), (-56.9, Y0 + 9, 1.1), .18, .18, 'SteelYellow', 12); m.beam((-57, Y0 + 9, 1), (-57.9, Y0 + 9, 5.0), .1, .12, 'SteelRed')
     for x in (-40, -20, 0, 20, 40): m.box((x, -79, 0), (2.4, .3, .8), 'Concrete')  # jersey barriers
     for (x, y, k) in ((-44, -86, 3), (-38, -87, 2), (52, -84, 4)):

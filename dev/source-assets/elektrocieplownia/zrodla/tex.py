@@ -382,9 +382,16 @@ def truckpaint():
     big = spec(301, 1.5, 1, 30); mid = spec(302, 1, 6, 900); fine = spec(303, .2, 600, 2200)
     c = (.80 + .008 * big + .006 * mid)[..., None] * col(1, 1, 1)
     dust = ss(.2, 2.4, .6 * big + .6 * spec(304, 1.1, 6, 500)); st = ss(.8, 2.4, spec(305, .8, 8, 900, ay=24)); sp = ss(2.3, 2.8, spec(306, .5, 60, 1400))
-    c = mix(c, c * col(.90, .86, .80), dust * .35); c = mix(c, c * col(.55, .52, .49), st * .28); c = mix(c, c * .45, sp * .6)
-    scr = ss(2.5, 2.9, spec(307, .6, 20, 1500, ax=18)); c = mix(c, np.broadcast_to(col(.62, .62, .62), c.shape), scr * .5)
-    savec('TruckPaint', c); saven('TruckPaint', .04 * fine + .05 * mid - .5 * scr, .25, 84); savem('TruckPaint', 0, 1, .80 - .28 * dust - .25 * st - .2 * sp)
+    c = mix(c, c * col(.95, .93, .90), dust * .25); scr = ss(3.3, 3.8, spec(307, .6, 20, 1500, ax=18)); c = mix(c, c * .9, scr * .3)
+    savec('TruckPaint', c); saven('TruckPaint', .04 * fine + .05 * mid - .5 * scr, .25, 84); savem('TruckPaint', 0, 1, .93 - .05 * dust)
+
+def grillemesh():
+    """expanded-metal honeycomb, 0.1 m tile, 2048 px"""
+    S = 2048; y, x = np.mgrid[0:S, 0:S].astype(F) / S; nx, ny = 8, 7; u = x * nx; v = y * ny * 2; d = np.full((S, S), 9., F)
+    for a in (0, 1):
+        vv = (v - a) / 2; uu = u - .5 * a; du = np.abs((uu + .5) % 1 - .5); dv = np.abs((vv + .5) % 1 - .5) * 2 / 1.1547 * .99; h = np.maximum(du, du * .5 + dv * .866); d = np.minimum(d, h)
+    wire = ss(.375, .425, d); c = wire[..., None] * col(.105, .107, .112) + (1 - wire[..., None]) * col(.008, .008, .009); Image.fromarray((np.clip(c, 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/GrilleMesh_BaseColor.jpg', quality=92)
+    H = ndi.gaussian_filter(np.sqrt(np.clip((d - .37) / .13, 0, 1)) * 14, 1.5, mode='wrap'); dx = (np.roll(H, -1, 1) - np.roll(H, 1, 1)) * .5; dy = (np.roll(H, 1, 0) - np.roll(H, -1, 0)) * .5; i = 1 / np.sqrt(dx * dx + dy * dy + 1); n = np.stack([-dx * i, -dy * i, i], -1); Image.fromarray(((n * .5 + .5) * 255 + .5).astype(np.uint8)).save(f'{OUT}/GrilleMesh_Normal.jpg', quality=90, subsampling=0)
 
 def truckdecals():
     """2048 atlas: owner's BRAXHORN logos plus plates and markings"""

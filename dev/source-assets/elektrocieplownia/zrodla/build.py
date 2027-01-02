@@ -2,12 +2,14 @@ import bpy, sys, os, json, time, math
 sys.path.insert(0, '/home/claude/work')
 import plant; from geo import M
 ROOT = '/home/claude/work/Assets/Elektrocieplownia'; T = os.environ.get('EC_TEX') or ROOT + '/Textures/'
-TINT = dict(ConcreteDark=(.42, .41, .40), CladdingBlue=(.20, .34, .46), CladdingDark=(.33, .36, .38), SteelYellow=(.95, .66, .08), SteelGreen=(.24, .40, .33), SteelRed=(.62, .13, .09), SteelGrey=(.62, .65, .67), TruckPaint=(.105, .112, .120), TruckGreen=(.20, .62, .05), TruckTub=(.13, .14, .15))
+TINT = dict(ConcreteDark=(.42, .41, .40), CladdingBlue=(.20, .34, .46), CladdingDark=(.33, .36, .38), SteelYellow=(.95, .66, .08), SteelGreen=(.24, .40, .33), SteelRed=(.62, .13, .09), SteelGrey=(.62, .65, .67), TruckPaint=(.060, .068, .077), TruckGreen=(.20, .62, .05), TruckTub=(.13, .14, .15))
 SRC = dict(ConcreteDark='Concrete', CladdingLight='Cladding', CladdingBlue='Cladding', CladdingDark='Cladding', SteelGrey='Steel', SteelYellow='Steel', SteelGreen='Steel', SteelRed='Steel', TruckGreen='TruckPaint', TruckTub='Steel')
 # flat materials: colour, metallic, smoothness, emission
 FLAT = dict(Void=((.006, .006, .007), 0, .1, None), Ceramic=((.16, .07, .045), 0, .75, None), RoadPaint=((.62, .62, .58), 0, .3, None), Glass=((.02, .028, .03), 0, .95, None),
             LampGlass=((.9, .85, .75), 0, .6, (1, .78, .50)), BeaconGlass=((.45, .02, .015), 0, .85, (1, .03, .015)), ScreenGlow=((.02, .03, .03), 0, .8, (.25, .75, .62)), Rubber=((.016, .016, .017), 0, .22, None), PlasticBlack=((.022, .022, .024), 0, .38, None), Alu=((.58, .60, .62), 1, .68, None),
-            TruckGlass=((.012, .016, .018), 0, .96, None), TruckHead=((.75, .77, .78), .3, .9, (1, .93, .80)), TruckTail=((.42, .012, .010), 0, .85, (1, .03, .02)), TruckAmber=((.72, .25, .02), 0, .85, (1, .42, .04)), TruckReverse=((.7, .72, .74), 0, .85, (1, .97, .9)))
+            TruckGlass=((.020, .030, .028), 0, .97, None), TruckGlassFar=((.012, .016, .018), 0, .96, None), GlassSmoke=((.010, .011, .012), 0, .90, None), GlossBlack=((.008, .008, .009), 0, .93, None), Chrome=((.82, .83, .85), 1, .93, None), Mirror=((.80, .82, .84), 1, .985, None), AluPolished=((.74, .75, .77), 1, .86, None),
+            LampLens=((.62, .68, .74), .25, .97, (.92, .96, 1)), LampCover=((.9, .93, .95), 0, .98, None), LampBlack=((.012, .012, .013), 0, .80, None), LampTrim=((.20, .21, .22), 1, .80, None), CabDark=((.055, .056, .060), 0, .35, None), CabTrim=((.48, .47, .44), 0, .18, None), CabSeat=((.17, .175, .185), 0, .12, None), TruckHead=((.75, .77, .78), .3, .9, (1, .93, .80)), TruckTail=((.42, .012, .010), 0, .85, (1, .03, .02)), TruckAmber=((.72, .25, .02), 0, .85, (1, .42, .04)), TruckReverse=((.7, .72, .74), 0, .85, (1, .97, .9)))
+GLASS = dict(TruckGlass=.14, GlassSmoke=.80, LampCover=.03)
 DETAIL = dict(Chimney=(10, 34), CoolingTower=(9, 15))   # repeats of the concrete detail map
 NORM = dict(Concrete=1, Gravel=1.2, Coal=1.3)
 
@@ -21,12 +23,17 @@ def material(name):
     if name in FLAT:
         c, me, sm, em = FLAT[name]; b.inputs['Base Color'].default_value = (*c, 1); b.inputs['Metallic'].default_value = me; b.inputs['Roughness'].default_value = 1 - sm
         if em: b.inputs['Emission Color'].default_value = (*em, 1); b.inputs['Emission Strength'].default_value = 0
+        if name in GLASS:      # see-through with full reflections, like 'Preserve Specular Lighting' in URP
+            a = GLASS[name]; tr = N.new('ShaderNodeBsdfTransparent'); gl = N.new('ShaderNodeBsdfGlossy'); gl.inputs['Roughness'].default_value = 1 - sm; gl.inputs['Color'].default_value = (1, 1, 1, 1); df = N.new('ShaderNodeBsdfDiffuse'); df.inputs['Color'].default_value = (*c, 1)
+            m1 = N.new('ShaderNodeMixShader'); m1.inputs[0].default_value = a; L.new(tr.outputs[0], m1.inputs[1]); L.new(df.outputs[0], m1.inputs[2]); fr = N.new('ShaderNodeFresnel'); fr.inputs[0].default_value = 1.5; m2 = N.new('ShaderNodeMixShader'); L.new(fr.outputs[0], m2.inputs[0]); L.new(m1.outputs[0], m2.inputs[1]); L.new(gl.outputs[0], m2.inputs[2]); L.new(m2.outputs[0], N['Material Output'].inputs['Surface']); return mt
         if name == 'Glass': b.inputs['Specular IOR Level'].default_value = .5
         return mt
     s = SRC.get(name, name); t = N.new('ShaderNodeTexImage')
     if name == 'Trees':
         t.image = img('Trees.png'); L.new(t.outputs[0], b.inputs['Base Color']); L.new(t.outputs[1], b.inputs['Alpha']); b.inputs['Roughness'].default_value = .9; return mt
-    if name in ('Signs', 'TruckDecals'): t.image = img(name + '_BaseColor.jpg'); L.new(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .5; return mt
+    if name == 'GrilleMesh':
+        t.image = img('GrilleMesh_BaseColor.jpg'); L.new(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .35; nm = N.new('ShaderNodeNormalMap'); q = N.new('ShaderNodeTexImage'); q.image = img('GrilleMesh_Normal.jpg', True); L.new(q.outputs[0], nm.inputs['Color']); L.new(nm.outputs[0], b.inputs['Normal']); return mt
+    if name in ('Signs', 'TruckDecals', 'TruckMark'): b.inputs['Specular IOR Level'].default_value = .5; t.image = img(name.replace('Mark', 'Decals') + '_BaseColor.jpg'); L.new(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .07 if name == 'TruckMark' else .5; return mt
     t.image = img(s + '_BaseColor.jpg'); colr = t.outputs[0]
     def mul(a, fac=None, val=None):
         m = N.new('ShaderNodeMix'); m.data_type = 'RGBA'; m.blend_type = 'MULTIPLY'; m.inputs[0].default_value = 1; L.new(a, m.inputs[6])
@@ -51,6 +58,8 @@ def mesh(name, m):
     li = np.zeros(len(me.loops), np.int32); me.loops.foreach_get('vertex_index', li); uv.data.foreach_set('uv', np.array(m.uv, np.float32)[li].ravel())
     for n in m.mats: me.materials.append(material(n))
     me.polygons.foreach_set('material_index', np.array(m.m, np.int32)); me.polygons.foreach_set('use_smooth', np.ones(len(m.f), bool)); me.update()
+    if m.nr:      # exact normals from the distance field, automatic ones elsewhere
+        nn = np.zeros((len(m.v), 3), np.float32); nn[list(m.nr)] = list(m.nr.values()); auto = np.zeros(len(me.vertices) * 3, np.float32); me.vertices.foreach_get('normal', auto); auto = auto.reshape(-1, 3); z = np.abs(nn).sum(1) < 1e-6; nn[z] = auto[z]; me.normals_split_custom_set_from_vertices(nn.tolist())
     return me
 
 def truck_objects(pose=None, lod=0, skip=('Usyp',)):
