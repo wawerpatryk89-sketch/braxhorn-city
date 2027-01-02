@@ -12,6 +12,7 @@
 | Kotłownia | 76 × 44 × 58 m |
 | Maszynownia | 116 × 34 × 22 m, brama 8 × 7 m od zachodu |
 | Zbiornik ciepła | średnica 28 m, wysokość 44 m |
+| Ciężarówka z naczepą | 14,2 × 2,5 × 4 m, z podniesioną wanną 10,2 m wysokości |
 
 - 1 jednostka = 1 m, skala 1, 1, 1. Punkt początkowy (0, 0, 0): środek spodu kotłowni, poziom gruntu.
 - W prefabie +Z to północ, +X to wschód. Brama i front są od -Z.
@@ -32,16 +33,19 @@
 | Kotłownia | 11 514 | 4 010 | 1 260 |
 | Plac węglowy | 9 610 | 2 578 | 530 |
 | Zbiornik ciepła | 8 876 | 1 922 | 834 |
-| Elektrofiltry | 7 608 | 2 928 | 790 |
+| Elektrofiltry | 7 884 | 3 072 | 898 |
 | Latarnie (27) | 5 940 | 3 564 | 2 700 |
 | Silosy | 5 644 | 1 120 | 478 |
 | Rurociąg | 4 912 | 2 272 | 1 120 |
 | Słupy (2) | 4 624 | 1 952 | 976 |
 | Biurowiec | 2 140 | 2 084 | 804 |
 | Odgazowywacze | 1 048 | 408 | 304 |
-| Taśmociąg | 998 | 958 | 254 |
+| Taśmociąg | 898 | 858 | 222 |
 | Nawierzchnia (80 płyt) | 260 | 260 | 260 |
-| **Razem na mapie** | **209 554** | **58 910** | **21 188** |
+| **Zakład razem** | **209 730** | **58 954** | **21 264** |
+| Ciężarówka z naczepą | 72 910 | 17 038 | 7 144 |
+| Wysypany węgiel | 1 080 | 260 | 50 |
+| **Razem na mapie** | **283 720** | **76 252** | **28 458** |
 | Tło demo: pola i drzewa | 12 468 | 6 324 | 2 652 |
 
 - Kolizje: MeshCollider z siatek LOD1, nawierzchnia to jeden BoxCollider, latarnie mają CapsuleCollider.
@@ -49,7 +53,7 @@
 
 ## Materiały
 
-27 materiałów `EC_…` tworzy narzędzie w edytorze. Mapy: BaseColor (sRGB), Normal (OpenGL, Y+), Mask (R = metaliczność, G = AO, A = gładkość). Inny układ niż ORM w pozostałych obiektach.
+39 materiałów `EC_…` tworzy narzędzie w edytorze. Mapy: BaseColor (sRGB), Normal (OpenGL, Y+), Mask (R = metaliczność, G = AO, A = gładkość). Inny układ niż ORM w pozostałych obiektach.
 
 | Mapy | Zastosowanie | Kafel | Zamiennik z listy właściciela |
 |---|---|---|---|
@@ -59,11 +63,13 @@
 | Gravel | plac | 4 m | `ganges_river_pebbles` |
 | Steel | konstrukcje, 4 kolory | 3 m | `rusty_metal_05` na stare elementy |
 | Windows + Emission | okna przemysłowe, świecą nocą | 6 m | brak |
+| TruckPaint | lakier ciągnika, zielone pasy | 3 m | brak |
+| TruckDecals | logo BRAXHORN, tablice, napisy | atlas | brak |
 | Insulation | płaszcz rur | 2 m | brak |
 | Chimney, CoolingTower | własne mapy komina i chłodni | cały obiekt | brak |
 | Asphalt, Coal, Grass | jezdnie, węgiel, pole z dema | 8, 4, 12 m | brak |
 
-Wszystkie mapy 4096 px, poza tablicami z napisami (2048) i poświatą lamp (512). Zmiana kafla przy podmianie tekstury wymaga przeliczenia Tiling, bo UV są liczone w metrach podzielonych przez kafel z tabeli. Lżejsza wersja: `Tools > Elektrociepłownia > Tekstury 2K`.
+Wszystkie mapy 4096 px, poza tablicami z napisami i logo (2048) i poświatą lamp (512). Zmiana kafla przy podmianie tekstury wymaga przeliczenia Tiling, bo UV są liczone w metrach podzielonych przez kafel z tabeli. Lżejsza wersja: `Tools > Elektrociepłownia > Tekstury 2K`.
 
 ## Światło
 
@@ -80,6 +86,7 @@ Wszystkie mapy 4096 px, poza tablicami z napisami (2048) i poświatą lamp (512)
 | `ObstacleLights` | czerwone światła |
 | `PlantNight` | noc, okna, latarnie, zasilanie |
 | `PlantAudio` | dźwięki: wiatr według prędkości, syk według upustu, maszyny według zasilania, syrena po odcięciu prądu |
+| `CoalTruck` + `TruckPath` + `CoalSpill` | ciężarówka: kursy, łamanie naczepy, wysyp węgla |
 | `PowerPlantMission` | kolejka celów, edycja w Inspectorze |
 | `DemoPlayer` | gracz testowy, tylko do dema |
 | `Editor/PowerPlantBuilder` | import, materiały, prefab, scena demo |
@@ -101,6 +108,28 @@ Wolny punkt na dodatkowy cel: `ANCHOR_Objective_Valve1`. Start gracza w demie: `
 
 Osłona za zaworem przy pełnym upuście, zmierzona w teście: 100% przy wietrze 2 m/s, 99% przy 4 m/s, 86% przy 8 m/s. Po stronie nawietrznej 0%.
 
+## Ciężarówka
+
+Ciągnik 4x2 z trzyosiową naczepą-wywrotką, własny projekt BRAXHORN, bez cudzej marki. Logo z `dev/logos/wide_a.webp` i `public/assets/logo/mark.webp`.
+
+- **Kurs:** wjazd przez bramę nr 1, postój na placu, cofanie pod hałdę, podniesienie wanny do 46 stopni, wysyp, opuszczenie, wyjazd. Dojazd i wyjazd trwają razem około 2,5 minuty, przerwa między kursami 45 s.
+- **Jazda:** tylna oś i naczepa idą za przednią osią jak w prawdziwym zestawie. Tor sprawdzony w teście: skręt kół do 21 stopni, złamanie naczepy do 32 stopni, bez zaczepienia o bramę, rury, podpory i latarnie.
+- **Przeszkody:** zatrzymuje się i trąbi, gdy przed nią (albo za nią przy cofaniu) stoi `CharacterController` albo obiekt z `Rigidbody`.
+- **Ruchome części:** 10 kół, skręt przedniej osi, wanna, klapa, 5 członów siłownika, węgiel w wannie. Węzły `TIR_<część>_LOD0..2`, osie w środkach obrotu.
+- **Światła:** reflektory po zmroku, światła stopu, cofania i migające pomarańczowe przy manewrach.
+- **Pył węglowy** też zasłania gracza, liczy go `SteamPlume.Occlusion`.
+- Kabiny w środku nie ma, szyby są ciemne. Kierowcy też nie ma.
+
+| Kiedy | Wywołanie na `CoalTruck` |
+|---|---|
+| Nowy kurs od razu | `StartRun()` |
+| Zdarzenia dla misji | `onArrived`, `onDumped`, `onLeft` w Inspectorze |
+| Start bliżej bramy na mapie miasta | pole `startAt`, na przykład 250 |
+| Jazda po mieście z własnego kodu | wyłącz `autoRun`, potem co klatkę `Prowadz(tylnaOs, kierunek, skret)` |
+| Podniesienie wanny przy własnej jeździe | `UstawWanne(0..1)` |
+
+Do miasta jest osobny prefab: `Tools > Elektrociepłownia > Wstaw samą ciężarówkę`.
+
 ## Dźwięki
 
-15 plików WAV, 48 kHz, mono: 7 pętli, zawór, wyłączenie i włączenie zasilania, zaliczony cel, 4 kroki. Zsyntetyzowane, bez cudzych nagrań.
+24 pliki WAV, 48 kHz, mono. Zakład: 7 pętli, zawór, wyłączenie i włączenie zasilania, zaliczony cel, 4 kroki. Ciężarówka: silnik na postoju i w jeździe, toczenie, sygnał cofania, hydraulika, wysyp węgla, hamulec powietrzny, klakson, klapa. Zsyntetyzowane, bez cudzych nagrań.

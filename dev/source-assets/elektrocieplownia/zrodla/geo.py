@@ -1,6 +1,6 @@
 """Mesh kit: world-metre UVs, split normals per primitive, LOD-aware detail."""
 import numpy as np, math
-TILE = dict(Concrete=6, ConcreteDark=6, CladdingLight=4, CladdingBlue=4, CladdingDark=4, Windows=6, Insulation=2, SteelGrey=3, SteelYellow=3,
+TILE = dict(TruckPaint=3, TruckGreen=3, TruckTub=3, Rubber=1, PlasticBlack=1, Alu=1, TruckDecals=1, TruckHead=1, TruckTail=1, TruckAmber=1, TruckReverse=1, TruckGlass=1, Concrete=6, ConcreteDark=6, CladdingLight=4, CladdingBlue=4, CladdingDark=4, Windows=6, Insulation=2, SteelGrey=3, SteelYellow=3,
             SteelGreen=3, SteelRed=3, Asphalt=8, Gravel=4, Coal=4, Brick=3, Grass=12, Void=4, Ceramic=1, RoadPaint=4, LampGlass=1, BeaconGlass=1, Glass=2, ScreenGlow=1,
             Chimney=1, CoolingTower=1, Signs=1, Trees=1)
 
@@ -14,6 +14,48 @@ class M:
         """uvs per vertex"""
         k = s.mat(mat); b = s.n; s.v.extend(map(tuple, verts)); s.n += len(verts); s.uv.extend(map(tuple, uvs))
         for f in faces: s.f.append(tuple(b + i for i in f)); s.m.append(k)
+    def addm(s, verts, faces, uvs, mats):
+        """one smooth surface with a material per face"""
+        b = s.n; s.v.extend(map(tuple, verts)); s.n += len(verts); s.uv.extend(map(tuple, uvs))
+        for f, k in zip(faces, mats): s.f.append(tuple(b + i for i in f)); s.m.append(s.mat(k))
+    def merge(s, o, fn):
+        """append another M, positions through fn (must be a rotation/translation)"""
+        b = s.n; s.v.extend(tuple(fn(p)) for p in o.v); s.n += o.n; s.uv.extend(o.uv); s.f.extend(tuple(b + i for i in f) for f in o.f); s.m.extend(s.mat(o.mats[k]) for k in o.m)
+    def loft(s, loops, mat, cap0=True, cap1=True, tile=None, matfn=None):
+        """closed loops of equal length, counter-clockwise seen from the last one"""
+        n = len(loops[0]); V = []; UV = []; t = tile or TILE[mat if isinstance(mat, str) else 'TruckPaint']; v = 0
+        for j, L in enumerate(loops):
+            L = [np.array(p, float) for p in L]; u = 0
+            if j: v += float(np.mean([np.linalg.norm(a - b) for a, b in zip(L, prev)]))
+            for i in range(n + 1):
+                if i: u += np.linalg.norm(L[i % n] - L[i - 1])
+                V.append(L[i % n]); UV.append((u / t, v / t))
+            prev = L
+        F = []; K = []
+        for j in range(len(loops) - 1):
+            for i in range(n):
+                F.append((j * (n + 1) + i, j * (n + 1) + i + 1, (j + 1) * (n + 1) + i + 1, (j + 1) * (n + 1) + i)); K.append(matfn(j, i) if matfn else mat)
+        s.addm(V, F, UV, K)
+        for on, L, rev in ((cap0, loops[0], True), (cap1, loops[-1], False)):
+            if on: f = tuple(range(n)); s.add(L, [f[::-1] if rev else f], [((p[0] + p[2]) / t, p[1] / t) for p in L], mat)
+    def rbox(s, c, size, r, mat, n=3, top=True, bottom=True):
+        """rounded box, c = centre of base"""
+        if s.lod == 2: s.box(c, size, mat, bottom=bottom); return
+        r = min(r, size[0] * .49, size[1] * .49, size[2] * .49); n = n if s.lod == 0 else 1; x, y, z = c; a, b, h = size[0] / 2, size[1] / 2, size[2]
+        def loop(ins, zz):
+            o = []; rr = max(r - ins, 1e-3)
+            for cx, cy, q in ((a - r, -b + r, -90), (a - r, b - r, 0), (-a + r, b - r, 90), (-a + r, -b + r, 180)):
+                for k in range(n + 1): w = math.radians(q + 90 * k / n); o.append((x + cx + math.cos(w) * rr, y + cy + math.sin(w) * rr, zz))
+            return o
+        q = [math.radians(90 * k / n) for k in range(n + 1)]
+        L = [loop(r * (1 - math.sin(w)), z + r * (1 - math.cos(w))) for w in q] + [loop(r * (1 - math.cos(w)), z + h - r * (1 - math.sin(w))) for w in q]
+        s.loft(L, mat, cap0=bottom, cap1=top)
+    def decal(s, c, w, h, rect, face, mat='TruckDecals'):
+        """plate from the decal atlas; rect = u0,v0,u1,v1 (v up); faces x+/x-/y+/y- in the working frame"""
+        x, y, z = c; a, b = w / 2, h / 2; u0, v0, u1, v1 = rect
+        p = {'x+': [(x, y - a, z - b), (x, y + a, z - b), (x, y + a, z + b), (x, y - a, z + b)], 'x-': [(x, y + a, z - b), (x, y - a, z - b), (x, y - a, z + b), (x, y + a, z + b)],
+             'y-': [(x - a, y, z - b), (x + a, y, z - b), (x + a, y, z + b), (x - a, y, z + b)], 'y+': [(x + a, y, z - b), (x - a, y, z - b), (x - a, y, z + b), (x + a, y, z + b)]}[face]
+        s.add(p, [(0, 1, 2, 3)], [(u0, v0), (u1, v0), (u1, v1), (u0, v1)], mat)
     def anchor(s, name, p, yaw=0):
         if s.lod == 0: s.anch.append((name, tuple(p), yaw))
     # ---- primitives

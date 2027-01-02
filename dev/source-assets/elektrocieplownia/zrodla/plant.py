@@ -240,7 +240,7 @@ def Precipitators(m):
             y = s * D / 2; a, b = 7.5, 6; T = [(cx - a, y, zz - b), (cx + a, y, zz - b), (cx + a, y, zz + b), (cx - a, y, zz + b)]; Y = y + s * 5; B = [(cx - 2.6, Y, zz - 2.6), (cx + 2.6, Y, zz - 2.6), (cx + 2.6, Y, zz + 2.6), (cx - 2.6, Y, zz + 2.6)]
             for i in range(4):
                 q = (B[i], B[(i + 1) % 4], T[(i + 1) % 4], T[i]); m.quad(*(q if s > 0 else q[::-1]), 'Insulation')
-        m.box((cx, 21, 0), (5, 6, 1), 'Concrete'); m.cyl((cx - 2, 21, 4), (cx + 2, 21, 4), 3, 3, 'SteelGreen', 28); m.box((cx + 4.5, 21, 1), (3.4, 2.4, 2.4), 'SteelGrey'); m.beam((cx, 16, 17), (cx, 21, 17), 5.2, 5.2, 'Insulation'); m.beam((cx, 21, 19.6), (cx, 21, 6), 4, 4, 'Insulation')
+        m.box((cx, 21, 0), (5, 6, 1), 'Concrete'); m.cyl((cx - 2.2, 21, 4), (cx + 2.2, 21, 4), 3, 3, 'SteelGreen', 28); m.cyl((cx - 2.5, 21, 4), (cx - 2.2, 21, 4), 1.1, 1.3, 'SteelGrey', 24); m.box((cx + 4.5, 21, 1), (3.4, 2.4, 2.4), 'SteelGrey'); m.beam((cx, 16, 17), (cx, 21, 17), 5.2, 5.2, 'Insulation'); m.beam((cx, 21, 19.6), (cx, 21, 6), 4, 4, 'Insulation')
         m.beam((cx, 21, 4), (cx, 27, 9), 3.4, 3.4, 'Insulation', caps=False)
     # collector duct
     m.beam((-46, 29, 9.5), (46, 29, 9.5), 4.6, 4.6, 'Insulation')
@@ -309,7 +309,7 @@ def Conveyor(m):
                     w = lambda t: 3.4 + (1.6 - 3.4) * t; t0, t1 = j / k, (j + 1) / k
                     A = lambda s, t: np.array((p[0] + sd[0] * s * w(t), p[1] + sd[1] * s * w(t), hz * t)); m.beam(A(-1, t0), A(1, t1), .22, .22, 'SteelGrey', caps=False); m.beam(A(1, t0), A(-1, t1), .22, .22, 'SteelGrey', caps=False); m.beam(A(-1, t1), A(1, t1), .25, .25, 'SteelGrey', caps=False)
                 m.box((g[0], g[1], 0), (1.6, 1.6, .5), 'Concrete')
-    gal((4.5, -2, 15), (88, -36, 53), 5); gal((-52, 30, 3.5), (-3.5, 3.5, 14), 3); m.box((-54, 31, 0), (8, 7, 6), 'Concrete'); m.box((92, -38, 48), (12, 10, 11), 'CladdingDark', top='Concrete', bottom=True)
+    gal((4.5, -2, 15), (88, -36, 53), 5); gal((-52, 30, 6.4), (-3.5, 3.5, 14), 1); m.box((-54, 31, 0), (8, 7, 8.8), 'Concrete'); m.box((92, -38, 48), (12, 10, 11), 'CladdingDark', top='Concrete', bottom=True)
     m.beacon((0, 0, 20), 'Steady', 0)
 
 def CoalYard(m):
@@ -321,7 +321,7 @@ def CoalYard(m):
                 e = max(abs(x) - (L / 2 - W / 2), 0); d = math.hypot(e, y) / (W / 2); wob = sum(math.sin((x * .11 + y * .07) * (i + 1) + ph[i]) / (i + 2) for i in range(5)) * .5; z = H * max(0, min(1.0 - d, .82 + .05 * wob)) * (1 + .10 * wob) - .05
                 V.append((cx + x, cy + y, max(z, -.05))); UV.append(((cx + x) / 4, (cy + y) / 4))
         m.add(V, [(j * n + i, j * n + i + 1, (j + 1) * n + i + 1, (j + 1) * n + i) for j in range(k - 1) for i in range(n - 1)], UV, 'Coal')
-    heap(0, 20, 104, 30, 11, 1); heap(-6, -16, 92, 28, 9, 2)
+    heap(0, 20, 104, 30, 11, 1); heap(-6, -12, 92, 27, 9, 2)
     for y in (2, 38): m.box((0, y, 0), (108, 1.4, .5), 'Concrete'); m.beam((-54, y, .6), (54, y, .6), .12, .2, 'SteelGrey')
     x = 12
     for s, y in ((-1, 2), (1, 38)):
@@ -455,7 +455,7 @@ def Site(m):
             for j in range(27): m.beam((x, yy + j * .2, .3), (x, yy + j * .2, 2.3), .03, .03, 'SteelGreen', caps=False)
     m.box((-51, Y0 + 7, 0), (6, 5, 3.2), 'Brick', top='Concrete'); m.box((-51, Y0 + 7, 3.2), (7.4, 6.4, .25), 'Concrete', bottom=True); m.box((-54.05, Y0 + 7, 1.2), (.15, 3, 1.5), 'Windows'); m.box((-51, Y0 + 4.45, 1.2), (4, .15, 1.5), 'Windows')
     m.sign(5, (-53.6, Y0 - .2, 1.6), 2.4, 's'); m.sign(0, (-73, Y0 - .1, 1.5), 1.8, 's'); m.sign(0, (-30, Y0 - .1, 1.5), 1.8, 's'); m.sign(0, (40, Y0 - .1, 1.5), 1.8, 's'); m.sign(4, (-82, Y0 - .1, 1.5), 4.4, 's')
-    m.cyl((-56.9, Y0 + 9, 0), (-56.9, Y0 + 9, 1.1), .18, .18, 'SteelYellow', 12); m.beam((-57, Y0 + 9, 1), (-61, Y0 + 9, 4.2), .1, .12, 'SteelRed')
+    m.cyl((-56.9, Y0 + 9, 0), (-56.9, Y0 + 9, 1.1), .18, .18, 'SteelYellow', 12); m.beam((-57, Y0 + 9, 1), (-57.9, Y0 + 9, 5.0), .1, .12, 'SteelRed')
     for x in (-40, -20, 0, 20, 40): m.box((x, -79, 0), (2.4, .3, .8), 'Concrete')  # jersey barriers
     for (x, y, k) in ((-44, -86, 3), (-38, -87, 2), (52, -84, 4)):
         for i in range(k): m.box((x + i * 1.5, y, .05), (1.3, 1.1, 1.15), 'SteelGreen' if i % 2 else 'SteelGrey')

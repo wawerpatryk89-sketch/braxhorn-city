@@ -11,7 +11,7 @@ namespace Elektrocieplownia.EditorTools
     public static class PowerPlantBuilder
     {
         const string Root = "Assets/Elektrocieplownia/", Tex = Root + "Textures/", Mod = Root + "Models/", Mat = Root + "Materials/", Aud = Root + "Audio/";
-        const string PrefabPath = Root + "Elektrocieplownia.prefab", ScenePath = Root + "Demo_MisjaNocna.unity", Title = "Elektrociepłownia";
+        const string TruckPath_ = Root + "Ciezarowka_BRAXHORN.prefab", PrefabPath = Root + "Elektrocieplownia.prefab", ScenePath = Root + "Demo_MisjaNocna.unity", Title = "Elektrociepłownia";
         static bool urp; static string error;
 
         struct Def
@@ -19,6 +19,7 @@ namespace Elektrocieplownia.EditorTools
             public string name, tex; public Color tint; public float metallic, smooth; public Color emission; public Vector2 detail; public float bump;
             public Def(string n, string t, float r = 1, float g = 1, float b = 1, float bump = 1) { name = n; tex = t; tint = new Color(r, g, b); metallic = 0; smooth = 1; emission = Color.black; detail = Vector2.zero; this.bump = bump; }
             public static Def Flat(string n, float r, float g, float b, float smooth, Color? e = null) { var d = new Def(n, null, r, g, b); d.smooth = smooth; d.emission = e ?? Color.black; return d; }
+            public Def Metal(float v) { metallic = v; return this; }
             public Def Detail(float x, float y) { detail = new Vector2(x, y); return this; }
         }
 
@@ -29,9 +30,12 @@ namespace Elektrocieplownia.EditorTools
             new Def("CladdingLight", "Cladding"), new Def("CladdingBlue", "Cladding", .20f, .34f, .46f), new Def("CladdingDark", "Cladding", .33f, .36f, .38f),
             new Def("Windows", "Windows"), new Def("Insulation", "Insulation"), new Def("SteelGrey", "Steel", .62f, .65f, .67f), new Def("SteelYellow", "Steel", .95f, .66f, .08f),
             new Def("SteelGreen", "Steel", .24f, .40f, .33f), new Def("SteelRed", "Steel", .62f, .13f, .09f), new Def("Asphalt", "Asphalt"), new Def("Gravel", "Gravel", 1, 1, 1, 1.2f), new Def("Coal", "Coal", 1, 1, 1, 1.3f),
+            new Def("TruckPaint", "TruckPaint", .105f, .112f, .120f), new Def("TruckGreen", "TruckPaint", .20f, .62f, .05f), new Def("TruckTub", "Steel", .13f, .14f, .15f), new Def("TruckDecals", "TruckDecals"),
             new Def("Brick", "Brick"), new Def("Grass", "Grass"), new Def("Signs", "Signs"), new Def("Trees", "Trees"),
             Def.Flat("Void", .006f, .006f, .007f, .1f), Def.Flat("Ceramic", .16f, .07f, .045f, .75f), Def.Flat("RoadPaint", .62f, .62f, .58f, .3f), Def.Flat("Glass", .02f, .028f, .03f, .95f),
-            Def.Flat("LampGlass", .9f, .85f, .75f, .6f, new Color(.01f, .01f, .01f)), Def.Flat("BeaconGlass", .45f, .02f, .015f, .85f, new Color(.01f, 0, 0)), Def.Flat("ScreenGlow", .02f, .03f, .03f, .8f, new Color(.5f, 1.4f, 1.1f))
+            Def.Flat("LampGlass", .9f, .85f, .75f, .6f, new Color(.01f, .01f, .01f)), Def.Flat("BeaconGlass", .45f, .02f, .015f, .85f, new Color(.01f, 0, 0)), Def.Flat("ScreenGlow", .02f, .03f, .03f, .8f, new Color(.5f, 1.4f, 1.1f)),
+            Def.Flat("Rubber", .016f, .016f, .017f, .22f), Def.Flat("PlasticBlack", .022f, .022f, .024f, .38f), Def.Flat("Alu", .58f, .60f, .62f, .68f).Metal(1f), Def.Flat("TruckGlass", .012f, .016f, .018f, .96f),
+            Def.Flat("TruckHead", .75f, .77f, .78f, .9f, new Color(.01f, .01f, .01f)), Def.Flat("TruckTail", .42f, .012f, .010f, .85f, new Color(.01f, 0, 0)), Def.Flat("TruckAmber", .72f, .25f, .02f, .85f, new Color(.01f, .004f, 0)), Def.Flat("TruckReverse", .70f, .72f, .74f, .85f, new Color(.01f, .01f, .01f))
         };
 
         // ------------------------------------------------------------------ menu
@@ -58,7 +62,10 @@ namespace Elektrocieplownia.EditorTools
             });
         }
 
-        [MenuItem("Tools/Elektrociepłownia/Przebuduj prefab i materiały", priority = 3)]
+        [MenuItem("Tools/Elektrociepłownia/Wstaw samą ciężarówkę", priority = 3)]
+        static void MenuTruck() { if (Prepare()) Run(() => { var go = (GameObject)PrefabUtility.InstantiatePrefab(BuildTruck()); Undo.RegisterCreatedObjectUndo(go, "Ciężarówka"); Selection.activeGameObject = go; EditorSceneManager.MarkSceneDirty(go.scene); }); }
+
+        [MenuItem("Tools/Elektrociepłownia/Przebuduj prefab i materiały", priority = 4)]
         static void MenuPrefab() { if (Prepare()) Run(() => BuildPrefab()); }
 
         [MenuItem("Tools/Elektrociepłownia/Tekstury 4K", priority = 20)] static void Tex4() { Run(() => Textures(4096)); }
@@ -154,9 +161,9 @@ namespace Elektrocieplownia.EditorTools
                 var m = Asset(Mat + "EC_" + d.name + ".mat", lit); m.enableInstancing = true;
                 string baseMap = urp ? "_BaseMap" : "_MainTex", baseCol = urp ? "_BaseColor" : "_Color", gloss = urp ? "_Smoothness" : "_Glossiness";
                 m.SetColor(baseCol, Lin(d.tint)); m.SetFloat("_Metallic", d.metallic);
-                bool mapped = d.tex != null && d.tex != "Signs" && d.tex != "Trees";
+                bool plates = d.tex == "Signs" || d.tex == "TruckDecals", mapped = d.tex != null && !plates && d.tex != "Trees";
                 if (d.tex == "Trees") { Cutout(m); m.SetTexture(baseMap, T("Trees.png")); m.SetFloat(gloss, .1f); }
-                else if (d.tex == "Signs") { m.SetTexture(baseMap, T("Signs_BaseColor.jpg")); m.SetFloat(gloss, .5f); }
+                else if (plates) { m.SetTexture(baseMap, T(d.tex + "_BaseColor.jpg")); m.SetFloat(gloss, .5f); }
                 else if (!mapped) m.SetFloat(gloss, d.smooth);
                 if (mapped)
                 {
@@ -181,6 +188,7 @@ namespace Elektrocieplownia.EditorTools
             var steam = Shader.Find("Elektrocieplownia/Steam"); var glowSh = Shader.Find("Elektrocieplownia/Glow");
             if (!steam || !glowSh) { error = "Shadery pary się nie skompilowały. Sprawdź konsolę."; return; }
             var s = Asset(Mat + "EC_Steam.mat", steam); s.SetTexture("_MainTex", T("SteamAtlas.png")); EditorUtility.SetDirty(s);
+            var cd = Asset(Mat + "EC_CoalDust.mat", steam); cd.SetTexture("_MainTex", T("SteamAtlas.png")); cd.SetColor("_Albedo", new Color(.25f, .25f, .255f)); cd.SetFloat("_Back", .25f); cd.SetFloat("_Density", 1.1f); EditorUtility.SetDirty(cd);
             var g = Asset(Mat + "EC_Glow.mat", glowSh); g.SetTexture("_MainTex", T("Glow.png")); EditorUtility.SetDirty(g);
             var skySh = Shader.Find("Skybox/Procedural");
             if (skySh) { var k = Asset(Mat + "EC_Sky.mat", skySh); k.SetFloat("_SunSize", .03f); k.SetFloat("_AtmosphereThickness", 1f); k.SetColor("_GroundColor", new Color(.30f, .30f, .30f)); k.SetFloat("_Exposure", .15f); EditorUtility.SetDirty(k); }
@@ -283,10 +291,45 @@ namespace Elektrocieplownia.EditorTools
                 // URP liczy spadek z kwadratem odległości, Built-in według zasięgu, stąd inne natężenia.
                 night.yardIntensity = urp ? 55f : 2.6f; night.indoorIntensity = urp ? 70f : 1.5f; beacons.lightIntensity = urp ? 6f : 3f;
                 night.windowMaterial = M("Windows"); night.lampMaterial = M("LampGlass"); night.beaconMaterial = M("BeaconGlass"); night.screenMaterial = M("ScreenGlow");
-                Mission(mission, anchors, plumes); Audio(root, placed, steam);
+                Mission(mission, anchors, plumes); Audio(root, placed, steam); AddTruck(root);
                 var saved = PrefabUtility.SaveAsPrefabAsset(root, PrefabPath); AssetDatabase.SaveAssets(); return saved;
             }
             finally { Object.DestroyImmediate(root); }
+        }
+
+        // ------------------------------------------------------------------ ciężarówka
+        static SteamPlume Plume_(Transform t, string mat, float r, float v, float b, float rate, float life, float size, float grow, float op, float ent, float turb)
+        {
+            var s = t.gameObject.AddComponent<SteamPlume>(); s.material = M(mat); s.nozzleRadius = r; s.exitSpeed = v; s.buoyancy = b; s.rate = rate; s.lifetime = life; s.startSize = size; s.growth = grow; s.opacity = op; s.entrainment = ent; s.turbulence = turb; s.output = 0f; s.prewarm = false; return s;
+        }
+
+        static GameObject BuildTruck()
+        {
+            var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Mod + "EC_Ciezarowka.fbx"); var go = (GameObject)PrefabUtility.InstantiatePrefab(asset); go.name = "Ciezarowka_BRAXHORN";
+            try
+            {
+                Lods(go, "Truck"); var c = go.AddComponent<CoalTruck>(); c.autoRun = false; c.headMaterial = M("TruckHead"); c.tailMaterial = M("TruckTail"); c.amberMaterial = M("TruckAmber"); c.reverseMaterial = M("TruckReverse"); c.coalMaterial = M("Coal"); c.headlightIntensity = urp ? 90f : 2.5f;
+                var beams = new List<Light>();
+                foreach (var t in go.GetComponentsInChildren<Transform>(true))
+                {
+                    if (t.name.StartsWith("ANCHOR_Reflektor")) { var l = AddLight(t, LightType.Spot, new Color(1f, .94f, .82f), 48f, 1f, new Vector3(5f, 0, 0)); l.spotAngle = 70f; l.innerSpotAngle = 30f; beams.Add(l); }
+                    else if (t.name == "ANCHOR_Wydech") c.exhaust = Plume_(t, "Steam", .05f, 1.1f, .5f, 8f, 1.7f, .2f, 5f, .15f, 1.6f, .3f);
+                }
+                c.headlights = beams.ToArray();
+                var d = new GameObject("Pył węglowy"); d.transform.SetParent(go.transform, false); c.dust = Plume_(d.transform, "CoalDust", .9f, .35f, .08f, 15f, 5.5f, 1.5f, 3.2f, .24f, 1.1f, .5f);
+                System.Func<string, Vector3, float, float, AudioSource> snd = (clip, p, min, max) => { var a = Source(go.transform, p, clip, 1f); a.minDistance = min; a.maxDistance = max; a.rolloffMode = AudioRolloffMode.Linear; a.volume = 0f; return a; };
+                Vector3 eng = new Vector3(0, 1f, 3.6f), rear = new Vector3(0, 1f, -8.5f);
+                c.idle = snd("petla_silnik_jalowy", eng, 4, 70); c.drive = snd("petla_silnik_jazda", eng, 6, 140); c.roll = snd("petla_toczenie", new Vector3(0, .3f, -3f), 4, 70); c.beeper = snd("petla_cofanie", rear, 5, 90); c.hydraulics = snd("petla_hydraulika", new Vector3(0, 1f, 1.2f), 4, 60); c.pour = snd("petla_wysyp", rear, 6, 100);
+                c.oneShot = snd(null, eng, 8, 160); c.oneShot.volume = 1f; c.airBrake = Clip("hamulec_powietrze"); c.horn = Clip("klakson"); c.gateClang = Clip("klapa");
+                return PrefabUtility.SaveAsPrefabAsset(go, TruckPath_);
+            }
+            finally { Object.DestroyImmediate(go); }
+        }
+
+        static void AddTruck(GameObject root)
+        {
+            var t = (GameObject)PrefabUtility.InstantiatePrefab(BuildTruck()); t.transform.SetParent(root.transform, false); var c = t.GetComponent<CoalTruck>(); c.plant = root.transform; c.autoRun = true;
+            var heap = AssetDatabase.LoadAssetAtPath<GameObject>(Mod + "EC_Usyp.fbx"); var h = (GameObject)PrefabUtility.InstantiatePrefab(heap); h.name = "Usyp"; h.transform.SetParent(root.transform, false); h.transform.localPosition = new Vector3(-90f, .05f, 76.3f); h.transform.localScale = Vector3.one * .9f; Lods(h, "Usyp"); c.pile = h.transform;
         }
 
         static void Mission(PowerPlantMission m, Dictionary<string, Transform> a, Dictionary<string, SteamPlume> p)

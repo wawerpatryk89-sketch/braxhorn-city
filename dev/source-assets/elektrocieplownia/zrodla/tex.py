@@ -377,6 +377,37 @@ def trees():
     o = np.concatenate([np.clip(c, 0, 1) * 255, a[..., None].astype(F)], -1).astype(np.uint8)
     Image.fromarray(o, 'RGBA').save(f'{OUT}/Trees.png', compress_level=7)
 
+def truckpaint():
+    """clean lacquer with road dust and coal streaks, 3 m tile, neutral"""
+    big = spec(301, 1.5, 1, 30); mid = spec(302, 1, 6, 900); fine = spec(303, .2, 600, 2200)
+    c = (.80 + .008 * big + .006 * mid)[..., None] * col(1, 1, 1)
+    dust = ss(.2, 2.4, .6 * big + .6 * spec(304, 1.1, 6, 500)); st = ss(.8, 2.4, spec(305, .8, 8, 900, ay=24)); sp = ss(2.3, 2.8, spec(306, .5, 60, 1400))
+    c = mix(c, c * col(.90, .86, .80), dust * .35); c = mix(c, c * col(.55, .52, .49), st * .28); c = mix(c, c * .45, sp * .6)
+    scr = ss(2.5, 2.9, spec(307, .6, 20, 1500, ax=18)); c = mix(c, np.broadcast_to(col(.62, .62, .62), c.shape), scr * .5)
+    savec('TruckPaint', c); saven('TruckPaint', .04 * fine + .05 * mid - .5 * scr, .25, 84); savem('TruckPaint', 0, 1, .80 - .28 * dust - .25 * st - .2 * sp)
+
+def truckdecals():
+    """2048 atlas: owner's BRAXHORN logos plus plates and markings"""
+    L = '/home/claude/braxhorn-city/dev/logos/'; im = Image.new('RGB', (2048, 2048), (9, 9, 10)); d = ImageDraw.Draw(im)
+    a = Image.open(L + 'wide_a.webp').convert('RGBA'); a = a.crop((0, 0, a.width, int(a.height * .865))); k = min(1960 / a.width, 500 / a.height); a = a.resize((int(a.width * k), int(a.height * k)), Image.LANCZOS); im.paste(a, ((2048 - a.width) // 2, (512 - a.height) // 2), a)
+    m = Image.open('/home/claude/braxhorn-city/public/assets/logo/mark.webp').convert('RGB').resize((512, 512), Image.LANCZOS); im.paste(m, (0, 512))
+    fb = '/usr/share/fonts/truetype/dejavu/DejaVuSansCondensed-Bold.ttf'
+    def txt(box, s, fg, size, bg=None):
+        if bg: d.rectangle(box, fill=bg)
+        while True:
+            f = ImageFont.truetype(fb, size); bb = d.multiline_textbbox((0, 0), s, font=f, align='center', spacing=14)
+            if bb[2] - bb[0] < (box[2] - box[0]) * .92 and bb[3] - bb[1] < (box[3] - box[1]) * .86: break
+            size -= 3
+        d.multiline_text(((box[0] + box[2]) / 2, (box[1] + box[3]) / 2), s, font=f, fill=fg, anchor='mm', align='center', spacing=14)
+    txt((512, 512, 1535, 1023), 'ELEKTROCIEPŁOWNIA\nTRANSPORT WĘGLA', '#c9ccc8', 150)
+    txt((1536, 512, 2047, 767), '40 t', '#c9ccc8', 190); txt((1536, 768, 2047, 1023), 'MARTWE\nPOLE', '#141414', 120, '#e0b012')
+    for i in range(-2, 18): x = 1024 + i * 64; d.polygon([(x, 1244), (x + 64, 1244), (x + 284, 1024), (x + 220, 1024)], fill='#b3160f' if i % 2 else '#dcdcd6')
+    d.rectangle((0, 1024, 1023, 1023 + 220), fill='#e6e6e0'); d.rectangle((8, 1032, 1015, 1235), outline='#141414', width=8); txt((20, 1036, 1003, 1232), 'EC 27 BX', '#101010', 190)
+    d.rectangle((0, 1244, 1023, 1244 + 128), fill='#c9a40e'); d.rectangle((1024, 1244, 2047, 1372), fill='#c3150f')
+    for x in range(0, 2048, 32): d.line((x, 1244, x + 32, 1372), fill=(0, 0, 0), width=1)
+    A = np.asarray(im).astype(F) / 255; g = ndi.zoom(rng(77).random((96, 96)).astype(F), 2048 / 96, order=3)[:2048, :2048]
+    Image.fromarray((np.clip(A * (.86 + .16 * g[..., None]), 0, 1) * 255).astype(np.uint8)).save(f'{OUT}/TruckDecals_BaseColor.jpg', quality=93, subsampling=0)
+
 if __name__ == '__main__':
     todo = sys.argv[1:] or ['concrete', 'chimney', 'cooling', 'cladding', 'windows', 'insulation', 'steel', 'asphalt', 'gravel', 'coal', 'brick', 'steam', 'glow', 'signs', 'grass', 'trees']
     for t in todo:

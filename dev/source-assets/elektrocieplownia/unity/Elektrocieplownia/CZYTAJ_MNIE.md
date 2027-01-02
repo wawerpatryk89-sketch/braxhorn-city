@@ -29,6 +29,7 @@ Wymagania: Unity 2021.3 LTS lub nowszy, URP albo Built-in. HDRP nie jest obsług
 | `ObstacleLights` | światła przeszkodowe: błyskowe i stałe, `SetPower(bool)` |
 | `PlantNight` | pora dnia, okna, latarnie, zasilanie całego zakładu |
 | `PowerPlantMission` | kolejka celów z `UnityEvent`, edycja w Inspectorze |
+| `CoalTruck` | ciężarówka z węglem: kursy, wysyp, światła; `StartRun()`, `Prowadz(...)`, `UstawWanne(...)` |
 | `PlantAudio` | dźwięki zakładu: wiatr według prędkości, syk według upustu, maszyny według zasilania, syrena po odcięciu prądu |
 | `DemoPlayer` | gracz testowy, podmień na swojego |
 
@@ -50,6 +51,10 @@ bool ukryty = SteamPlume.Occlusion(oczyStraznika.position, gracz.position) > 0.6
 if (mission.Interact()) { /* cel zaliczony */ }
 ```
 
+## Ciężarówka
+
+W scenie demo pierwszy kurs rusza po 8 sekundach. Auto wjeżdża bramą, cofa pod hałdę, wysypuje węgiel i wyjeżdża. Gdy staniesz mu na drodze, zahamuje i zatrąbi. Samą ciężarówkę wstawisz przez `Tools > Elektrociepłownia > Wstaw samą ciężarówkę`.
+
 ## Misja „Zasłona pary"
 
 1. Przejdź przez bramę nr 1.
@@ -61,11 +66,11 @@ if (mission.Interact()) { /* cel zaliczony */ }
 
 ## Dźwięki
 
-Folder `Audio`: 7 pętli (wiatr, maszynownia, transformator, syk pary, para z komina, woda w chłodni, syrena) oraz efekty: zawór, wyłączenie i włączenie zasilania, zaliczony cel, 4 kroki. WAV, 48 kHz, mono. Zostały zsyntetyzowane na potrzeby tej paczki, bez cudzych nagrań. Każdy plik możesz podmienić na własny o tej samej nazwie.
+Folder `Audio`: 7 pętli zakładu (wiatr, maszynownia, transformator, syk pary, para z komina, woda w chłodni, syrena), 6 pętli ciężarówki (silnik na postoju i w jeździe, toczenie, cofanie, hydraulika, wysyp) oraz efekty: zawór, zasilanie, zaliczony cel, kroki, hamulec, klakson, klapa. WAV, 48 kHz, mono. Zostały zsyntetyzowane na potrzeby tej paczki, bez cudzych nagrań. Każdy plik możesz podmienić na własny o tej samej nazwie.
 
 ## Wydajność
 
-- Trójkąty całej sceny: około 222 tys. (LOD0), 65 tys. (LOD1), 24 tys. (LOD2).
+- Trójkąty całej sceny: około 296 tys. (LOD0), 82 tys. (LOD1), 31 tys. (LOD2).
 - Za ciężko na karcie z małą pamięcią: `Tools > Elektrociepłownia > Tekstury 2K`.
 - Para: zmniejsz `Rate` w `SteamPlume`. Podnieś wtedy trochę `Opacity`.
 - Bloom w post-processingu wzmacnia okna i lampy, ale nie jest wymagany.

@@ -42,6 +42,22 @@ t = np.arange(int(SR * .9)) / SR; save('cel_zaliczony', sum(np.where(t >= s, np.
 for k in range(4):
     n = int(SR * .34); t = np.arange(n) / SR; b = noise(n, band(140 + 20 * k, 1700, .7)); g = noise(n, band(2200, 7000, .2)); hit = lambda t0, a, q: np.where(t >= t0, np.clip((t - t0) / a, 0, 1) * np.exp(-np.clip(t - t0 - a, 0, None) / q), 0)
     save(f'krok_{k + 1}', b * hit(.0, .004, .030) + .55 * b * hit(.085 + .008 * k, .006, .035) + .16 * g * hit(.03, .02, .05) + .6 * np.sin(2 * np.pi * (82 + 5 * k) * t) * hit(0, .003, .03), .6)
+# ---- lorry
+def engine(rpm, dur, rough, top):
+    n = int(SR * dur); f0 = rpm / 120; L = [(f0 * k, (1.0 if k % 6 == 0 else .42 if k % 3 == 0 else .15) / (1 + (f0 * k / top) ** 1.6)) for k in range(1, 90)]
+    x = tones(n, L) * lfo(n, (int(dur * 1.3) + 1, int(dur * 3) + 1), rough); pulse = np.clip(np.sin(2 * np.pi * round(f0 * 6 * dur) * np.arange(n) / n), 0, 1) ** 3
+    return np.tanh(x / x.std() * .8) + .16 * noise(n, band(700, 5200, .5)) * (.35 + pulse) + .25 * noise(n, band(50, 260, .7))
+save('petla_silnik_jalowy', engine(600, 8, .05, 150), .7); save('petla_silnik_jazda', engine(1350, 8, .03, 330), .75)
+n = SR * 8; save('petla_toczenie', noise(n, band(90, 1300, .6)) * lfo(n, (3, 8, 17), .15) + .25 * noise(n, band(2000, 6000, .3)) * np.clip(lfo(n, (23, 41, 67), .5), 0, None), .6)
+n = SR; t = np.arange(n) / SR; g = np.clip(np.minimum(t / .008, (.5 - t) / .008), 0, 1); save('petla_cofanie', (np.sin(2 * np.pi * 1180 * t) + .35 * np.sin(2 * np.pi * 2360 * t) + .2 * np.sin(2 * np.pi * 3540 * t)) * g, .5)
+n = SR * 6; save('petla_hydraulika', tones(n, [(212, .8), (424, .6), (636, .5), (848, .28), (1272, .2), (1908, .12)]) * lfo(n, (2, 5), .08) + .35 * noise(n, band(900, 5000, .4)), .6)
+n = SR * 8; x = noise(n, band(120, 2400, .7)) * np.clip(lfo(n, (5, 11, 19, 31), .35), .1, None) + .5 * noise(n, band(2200, 8000, .3)) * np.clip(lfo(n, (13, 29, 47), .6), 0, None)
+for _ in range(420):   # single lumps hitting steel and each other
+    i = int(R.integers(n)); m = int(SR * .05); q = np.arange(m) / SR; f = R.uniform(260, 1500); k = R.uniform(.5, 2.6) * np.sin(2 * np.pi * f * q) * np.exp(-q / R.uniform(.004, .014)); x[(i + np.arange(m)) % n] += k
+save('petla_wysyp', x, .8)
+n = int(SR * 1.5); t = np.arange(n) / SR; save('hamulec_powietrze', noise(n, band(1500, 9500, .15)) * (np.clip(t / .01, 0, 1) * np.exp(-t / .30) + .25 * np.exp(-((t - .75) / .05) ** 2)) + .5 * noise(n, band(200, 900, .5)) * np.exp(-t / .05), .8)
+n = int(SR * 1.3); t = np.arange(n) / SR; g = np.clip(t / .03, 0, 1) * np.clip((1.3 - t) / .12, 0, 1); x = sum(a * np.sin(2 * np.pi * f * k * t) / k for f, a in ((233, 1), (294, .8), (349, .6)) for k in range(1, 9)); save('klakson', np.tanh(x * .9) * g, .8)
+n = int(SR * 1.4); t = np.arange(n) / SR; save('klapa', sum(a * np.sin(2 * np.pi * f * t + f) * np.exp(-t / d) for f, a, d in ((74, 1.3, .2), (187, .9, .3), (413, .55, .38), (761, .4, .3), (1290, .28, .2), (2470, .15, .1))) + 1.1 * R.standard_normal(n) * np.exp(-t / .008) + .6 * np.where(t > .16, np.sin(2 * np.pi * 210 * t) * np.exp(-np.clip(t - .16, 0, None) / .12), 0), .85)
 if __name__ == '__main__':
     for f in sorted(os.listdir(OUT)):
         if not f.endswith('.wav'): continue

@@ -2,11 +2,12 @@ import bpy, sys, os, json, time, math
 sys.path.insert(0, '/home/claude/work')
 import plant; from geo import M
 ROOT = '/home/claude/work/Assets/Elektrocieplownia'; T = os.environ.get('EC_TEX') or ROOT + '/Textures/'
-TINT = dict(ConcreteDark=(.42, .41, .40), CladdingBlue=(.20, .34, .46), CladdingDark=(.33, .36, .38), SteelYellow=(.95, .66, .08), SteelGreen=(.24, .40, .33), SteelRed=(.62, .13, .09), SteelGrey=(.62, .65, .67))
-SRC = dict(ConcreteDark='Concrete', CladdingLight='Cladding', CladdingBlue='Cladding', CladdingDark='Cladding', SteelGrey='Steel', SteelYellow='Steel', SteelGreen='Steel', SteelRed='Steel')
+TINT = dict(ConcreteDark=(.42, .41, .40), CladdingBlue=(.20, .34, .46), CladdingDark=(.33, .36, .38), SteelYellow=(.95, .66, .08), SteelGreen=(.24, .40, .33), SteelRed=(.62, .13, .09), SteelGrey=(.62, .65, .67), TruckPaint=(.105, .112, .120), TruckGreen=(.20, .62, .05), TruckTub=(.13, .14, .15))
+SRC = dict(ConcreteDark='Concrete', CladdingLight='Cladding', CladdingBlue='Cladding', CladdingDark='Cladding', SteelGrey='Steel', SteelYellow='Steel', SteelGreen='Steel', SteelRed='Steel', TruckGreen='TruckPaint', TruckTub='Steel')
 # flat materials: colour, metallic, smoothness, emission
 FLAT = dict(Void=((.006, .006, .007), 0, .1, None), Ceramic=((.16, .07, .045), 0, .75, None), RoadPaint=((.62, .62, .58), 0, .3, None), Glass=((.02, .028, .03), 0, .95, None),
-            LampGlass=((.9, .85, .75), 0, .6, (1, .78, .50)), BeaconGlass=((.45, .02, .015), 0, .85, (1, .03, .015)), ScreenGlow=((.02, .03, .03), 0, .8, (.25, .75, .62)))
+            LampGlass=((.9, .85, .75), 0, .6, (1, .78, .50)), BeaconGlass=((.45, .02, .015), 0, .85, (1, .03, .015)), ScreenGlow=((.02, .03, .03), 0, .8, (.25, .75, .62)), Rubber=((.016, .016, .017), 0, .22, None), PlasticBlack=((.022, .022, .024), 0, .38, None), Alu=((.58, .60, .62), 1, .68, None),
+            TruckGlass=((.012, .016, .018), 0, .96, None), TruckHead=((.75, .77, .78), .3, .9, (1, .93, .80)), TruckTail=((.42, .012, .010), 0, .85, (1, .03, .02)), TruckAmber=((.72, .25, .02), 0, .85, (1, .42, .04)), TruckReverse=((.7, .72, .74), 0, .85, (1, .97, .9)))
 DETAIL = dict(Chimney=(10, 34), CoolingTower=(9, 15))   # repeats of the concrete detail map
 NORM = dict(Concrete=1, Gravel=1.2, Coal=1.3)
 
@@ -25,7 +26,7 @@ def material(name):
     s = SRC.get(name, name); t = N.new('ShaderNodeTexImage')
     if name == 'Trees':
         t.image = img('Trees.png'); L.new(t.outputs[0], b.inputs['Base Color']); L.new(t.outputs[1], b.inputs['Alpha']); b.inputs['Roughness'].default_value = .9; return mt
-    if name == 'Signs': t.image = img('Signs_BaseColor.jpg'); L.new(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .5; return mt
+    if name in ('Signs', 'TruckDecals'): t.image = img(name + '_BaseColor.jpg'); L.new(t.outputs[0], b.inputs['Base Color']); b.inputs['Roughness'].default_value = .5; return mt
     t.image = img(s + '_BaseColor.jpg'); colr = t.outputs[0]
     def mul(a, fac=None, val=None):
         m = N.new('ShaderNodeMix'); m.data_type = 'RGBA'; m.blend_type = 'MULTIPLY'; m.inputs[0].default_value = 1; L.new(a, m.inputs[6])
@@ -52,6 +53,26 @@ def mesh(name, m):
     me.polygons.foreach_set('material_index', np.array(m.m, np.int32)); me.polygons.foreach_set('use_smooth', np.ones(len(m.f), bool)); me.update()
     return me
 
+def truck_objects(pose=None, lod=0, skip=('Usyp',)):
+    """assemble the truck in Blender. pose: dict C=(x,y,yaw) N=(x,y,yaw) lift, steer, roll, load"""
+    import truck, numpy as np; from mathutils import Matrix, Vector, Quaternion
+    p = dict(C=(0, 0, 0), N=(0, 0, 0), lift=0, steer=0, roll=.4, load=1, gate=0); p.update(pose or {}); out = {}
+    def frame(v): x, y, yaw = p[v]; return Matrix.Translation((x, y, 0)) @ Matrix.Rotation(yaw, 4, 'Z')
+    tip = math.radians(p['lift']); H = Vector(truck.to_blender(truck.HINGE)); TR = frame('N') @ Matrix.Translation(H) @ Matrix.Rotation(-tip, 4, 'X') @ Matrix.Translation(-H)
+    A = Vector(truck.to_blender(truck.RAM_A)); B = (frame('N').inverted() @ TR) @ Vector(truck.to_blender(truck.RAM_B)); ax = (B - A); L = ax.length; q = Vector((0, 0, 1)).rotation_difference(ax.normalized()).to_matrix().to_4x4()
+    for n in truck.NODES:
+        if n in skip: continue
+        m, pv, an, v = truck.build(n, lod); o = bpy.data.objects.new('TIR_' + n, mesh('TIR_' + n, m)); bpy.context.collection.objects.link(o); M0 = Matrix.Translation(pv)
+        if n.startswith('Kolo_P'): W = frame('C') @ M0 @ Matrix.Rotation(p['steer'], 4, 'Z') @ Matrix.Rotation(p['roll'], 4, 'X')
+        elif 'Kolo' in n: W = frame(v) @ M0 @ Matrix.Rotation(p['roll'], 4, 'X')
+        elif n in ('Wanna',): W = TR @ M0
+        elif n == 'Ladunek': W = TR @ M0 @ Matrix.Translation((0, 0, -(1 - p['load']) * 1.9))
+        elif n == 'Klapa': W = TR @ M0 @ Matrix.Rotation(math.radians(p['gate']), 4, 'X')
+        elif n.startswith('Silownik'): k = int(n[-1]); W = frame('N') @ Matrix.Translation(A) @ q @ Matrix.Translation((0, 0, (L - 2.24) * k / 4))
+        else: W = frame(v if v != 'U' else 'N') @ M0
+        o.matrix_world = W; out[n] = o
+    return out
+
 def module(name, lod):
     m = M(lod); plant.MODULES[name](m); return m
 
@@ -70,13 +91,23 @@ def export():
         m = M(0); plant.ground_tile(m, i, j); o = bpy.data.objects.new(f'Ground_{i}_{j}', mesh(f'Ground_{i}_{j}', m)); bpy.context.collection.objects.link(o); k += sum(len(f) - 2 for f in m.f)
     stats['Ground'] = [k] * 3
     bpy.ops.export_scene.fbx(filepath=f'{ROOT}/Models/EC_Ground.fbx', apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Z', axis_up='Y', bake_space_transform=True, object_types={'MESH'}, mesh_smooth_type='OFF', add_leaf_bones=False, bake_anim=False, path_mode='STRIP')
+    import truck
+    for fn, names in (('EC_Ciezarowka', [n for n in truck.NODES if n != 'Usyp']), ('EC_Usyp', ['Usyp'])):
+        bpy.ops.wm.read_factory_settings(use_empty=True); T3 = [0, 0, 0]; seen = set()
+        for n in names:
+            for lod in range(3):
+                m, pv, an, v = truck.build(n, lod); o = bpy.data.objects.new(f'TIR_{n}_LOD{lod}', mesh(f'TIR_{n}_LOD{lod}', m)); o.location = pv; bpy.context.collection.objects.link(o); T3[lod] += sum(len(f) - 2 for f in m.f)
+                if lod == 0:
+                    for a, p in an: e = bpy.data.objects.new(a, None); e.location = p; bpy.context.collection.objects.link(e)
+        stats[fn[3:]] = T3
+        bpy.ops.export_scene.fbx(filepath=f'{ROOT}/Models/{fn}.fbx', apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Z', axis_up='Y', bake_space_transform=True, object_types={'MESH', 'EMPTY'}, mesh_smooth_type='OFF', add_leaf_bones=False, bake_anim=False, path_mode='STRIP')
     # placement empties: Unity reads positions from here, so no axis maths is needed there
     bpy.ops.wm.read_factory_settings(use_empty=True)
     for i, (n, x, y) in enumerate(plant.LAYOUT): e = bpy.data.objects.new(f'PLACE_{i:02d}_{n}', None); e.location = (x, y, 0); bpy.context.collection.objects.link(e)
     bpy.ops.export_scene.fbx(filepath=f'{ROOT}/Models/EC_Layout.fbx', apply_scale_options='FBX_SCALE_UNITS', axis_forward='-Z', axis_up='Y', bake_space_transform=True, object_types={'EMPTY'}, add_leaf_bones=False, bake_anim=False)
     json.dump(stats, open('/home/claude/work/stats.json', 'w'))
     for k, v in stats.items(): print(k, v)
-    tot = [sum(stats[n][l] for n, _, _ in plant.LAYOUT) for l in range(3)]; print('scene tris per LOD', tot)
+    tot = [sum(stats[n][l] for n, _, _ in plant.LAYOUT) for l in range(3)]; print('tir', stats['Ciezarowka'], stats['Usyp']); print('scene tris per LOD', tot)
 
 def scene(skip=()):
     bpy.ops.wm.read_factory_settings(use_empty=True); ms = {}; A = []
