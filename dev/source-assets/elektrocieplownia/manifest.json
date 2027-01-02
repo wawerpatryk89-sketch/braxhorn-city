@@ -1,0 +1,1048 @@
+{
+  "name": "Elektrociepłownia",
+  "unit": "1 m",
+  "unityOrigin": "środek spodu kotłowni, poziom gruntu",
+  "target": "Unity 6 URP, Windows",
+  "footprintM": [
+    420,
+    315
+  ],
+  "heightM": 202.4,
+  "worldScaleApplied": false,
+  "placedOnMap": false,
+  "triangles": {
+    "LOD0": 209554,
+    "LOD1": 58910,
+    "LOD2": 21188
+  },
+  "validation": {
+    "scriptsCompile": "OK, biblioteki Unity 2021.1",
+    "steamSimulation": "OK, testy poza Unity",
+    "backfaces": "OK, 24 kamery",
+    "unityEditor": "untested",
+    "androidDevice": "untested"
+  },
+  "guidNamespace": "pliki .meta mają te same GUID-y co Elektrocieplownia.unitypackage",
+  "files": [
+    {
+      "file": "ELEKTROCIEPLOWNIA.blend",
+      "bytes": 4010058,
+      "sha256": "9f868a29d4245d591faf10dfe6216fa2b6b8b7620e057940e9a718838f735545"
+    },
+    {
+      "file": "README.md",
+      "bytes": 3444,
+      "sha256": "54a7b4078a5eba21bdb731aaae92e9361e9797c8db2430a3fa44efcc838c95b6"
+    },
+    {
+      "file": "ZESTAWIENIE.md",
+      "bytes": 5318,
+      "sha256": "585d6bd6cd9dfca1343982fed770d6aa1031690ea3bf23e083d7a0c61cd2c607"
+    },
+    {
+      "file": "unity/Elektrocieplownia.meta",
+      "bytes": 77,
+      "sha256": "1abdb39a3220b2bceee76a2678750f098e950bb1d0ebad62a73364e72b4b175b"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio.meta",
+      "bytes": 77,
+      "sha256": "9e1fe82d4de822efce2399a99457b7f37a01d54325c77542cc39890751f1898b"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/cel_zaliczony.wav",
+      "bytes": 86444,
+      "sha256": "ae22c6253ff7f25aaede4862bb7bc9821f4d925699e757646a07b86effe9f422"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/cel_zaliczony.wav.meta",
+      "bytes": 60,
+      "sha256": "8ab9451f2d9e8bd43590b1afe363fd9632caabd3200c8a39579a0ac37c54597b"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/krok_1.wav",
+      "bytes": 32684,
+      "sha256": "a1dc6b6ba5da93232c2993e0ec94d03886e137372501c358a9fd98983feebe5d"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/krok_1.wav.meta",
+      "bytes": 60,
+      "sha256": "ddb308d505c23e6785448e27fc3ea4d06c9ba5107c914569f79a76fd4d36f50b"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/krok_2.wav",
+      "bytes": 32684,
+      "sha256": "d0a4d295429b7dc86140fac9c3fb7517712e3b38508aaae6b0cac415356bb909"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/krok_2.wav.meta",
+      "bytes": 60,
+      "sha256": "d0f9295e85b3cfd50c3790dc4e2e85a3eccda63fc8e46072114e629f6ac75342"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/krok_3.wav",
+      "bytes": 32684,
+      "sha256": "4e52c13ddf958c0eb4515da37e1811849aa282afa450bd77d526d1458fc3ddcb"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/krok_3.wav.meta",
+      "bytes": 60,
+      "sha256": "28c4c4e1dbfa1a2f6f07f678ceb380fc6546af0b756859806b3b7e4bfb685b11"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/krok_4.wav",
+      "bytes": 32684,
+      "sha256": "a3206cf26815456865386bc073b06482e3cd5d5d8ac31118ad6069911ca9eedc"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/krok_4.wav.meta",
+      "bytes": 60,
+      "sha256": "ba9e0b6ca7781e3a1f188c30d5594f8e26eed20fd2c49203d1d40c1cfd2cd4af"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_chlodnia_woda.wav",
+      "bytes": 960044,
+      "sha256": "17f6f149ffae77ba0c637ae1a03fa1e1e224f6165a6cabdcdff6ffe132a59ce5"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_chlodnia_woda.wav.meta",
+      "bytes": 60,
+      "sha256": "7415c761be7a072ce917136cc4f97f04d4fb481f3510658fa5e672b8b0cb34e1"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_komin_para.wav",
+      "bytes": 1152044,
+      "sha256": "3759c660d7f1f6aa4b4b4c11d8729a1d4c17c3b7ecf6ad02f5f205be63709132"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_komin_para.wav.meta",
+      "bytes": 60,
+      "sha256": "68f76b40c3c37169a753274946f7c0062653c38495fb28caa71734d464788f2a"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_maszynownia.wav",
+      "bytes": 960044,
+      "sha256": "a34a70d65d9578cbb85e4815f2bc63ef37fe465d10ac0ffa4df818165f50734f"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_maszynownia.wav.meta",
+      "bytes": 60,
+      "sha256": "1881dc2f8c0240e54d615c3c661ad378ea1dd2b80e3e9a094001c550b548f7ba"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_syk_pary.wav",
+      "bytes": 960044,
+      "sha256": "8c5e14b4315846c8c2c1425e7a280a42845ba3ddb34124ecc6b8a0a35db58115"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_syk_pary.wav.meta",
+      "bytes": 60,
+      "sha256": "dc2aa62f231df1e936872071c892c2e7d8bdca9585a404d1417dac27237b0827"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_syrena.wav",
+      "bytes": 576044,
+      "sha256": "35fedd0388b31a6b1dcaa68fc0246bfc7bb66fa54e5b80d6e5d62a267f05ae39"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_syrena.wav.meta",
+      "bytes": 60,
+      "sha256": "fe6d9062fb5a95bba910fc058082abe0cf9563487dcdfa176829ddec4fbdc3b3"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_transformator.wav",
+      "bytes": 960044,
+      "sha256": "1474541f6d678c5c9c323c0cfcfb988148804681a43800a02580c8048ac2a000"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_transformator.wav.meta",
+      "bytes": 60,
+      "sha256": "7beb806889c84dda36cfd2ca12550eb8cd9e44aed86532c0f837fa7027c92e23"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_wiatr.wav",
+      "bytes": 1536044,
+      "sha256": "bd7e80e9f90ff9c405a674490c0b171e48f9ca7c38ac9f0705a23e85e170f527"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/petla_wiatr.wav.meta",
+      "bytes": 60,
+      "sha256": "3a872981e997ea115b2fdfc13ee632f12049af208bd90ba8c8fa38698db964ce"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/zasilanie_wlacz.wav",
+      "bytes": 268844,
+      "sha256": "88c5d660d25728c4e7de74d18290758fb6cd16c241ab9e5cf857c01d2a3d2169"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/zasilanie_wlacz.wav.meta",
+      "bytes": 60,
+      "sha256": "e52fb31ca2ca7f5617b8148d79d6ac677cc6606f7463d7ec6add74a2077414fb"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/zasilanie_wylacz.wav",
+      "bytes": 268844,
+      "sha256": "2addea629dd4087b77f3080645e844f77c08e8af6733f1d7337893454dfd92f7"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/zasilanie_wylacz.wav.meta",
+      "bytes": 60,
+      "sha256": "30f6cd0f6d2cc9ff91516e485cb9e84a28d9d86fca9badf038f3bd213041998b"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/zawor.wav",
+      "bytes": 230444,
+      "sha256": "2cc8b6eef3c41cca0c07df52dec0a4d0dc01744ceced3ca2d1bf2295036bad37"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Audio/zawor.wav.meta",
+      "bytes": 60,
+      "sha256": "3dd81fb31fb4384021418c9cde85bfcee23558a328dbfe3a7c3f4fe34e411b1e"
+    },
+    {
+      "file": "unity/Elektrocieplownia/CZYTAJ_MNIE.md",
+      "bytes": 3287,
+      "sha256": "e5d2ffc5a749470b86072cc4b9516e62a117a3d59bac4f1c21230204e61b6301"
+    },
+    {
+      "file": "unity/Elektrocieplownia/CZYTAJ_MNIE.md.meta",
+      "bytes": 60,
+      "sha256": "8fdc92b12222b675137b2d1aba2de9ef18f9d7916a0eb36bb91b13d0c6114abc"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Editor.meta",
+      "bytes": 77,
+      "sha256": "7b52a36af46a4b6046eb75cfc20c758065f8b79a2bbd9343c9b45bef68284b26"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Editor/PowerPlantBuilder.cs",
+      "bytes": 29910,
+      "sha256": "36c815e3bf4ae92f7d4818d3cdc0caf3aef995d973a8386dc186305e1dc6a459"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Editor/PowerPlantBuilder.cs.meta",
+      "bytes": 60,
+      "sha256": "ce668d2bd1cf76d7e3914afd700ded7625739974763bbf9eb2eb8b5cd0f376f7"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models.meta",
+      "bytes": 77,
+      "sha256": "330e1d67efec9302cf4941cb0b358dddb8bfa49ec0a16ff2459a646d3cd01b83"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Absorber.fbx",
+      "bytes": 454076,
+      "sha256": "237e79af74b6ea1028ec0d98b9e65cb718bd5598465f117aaf32ccaa26ad10e1"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Absorber.fbx.meta",
+      "bytes": 60,
+      "sha256": "a8158bbbd9b39653b03373d46d474e014ab118d88b54c48f6b6922a9d729d964"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Admin.fbx",
+      "bytes": 174908,
+      "sha256": "4d644eab2c99e204e0b44ef3bafd5d47aaa93542a65da5df7c80f8ef4ca09200"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Admin.fbx.meta",
+      "bytes": 60,
+      "sha256": "1c160a93e1a981cc52955fc94849b5d428f57d0a9603b0f73dc9e0241dbce9b7"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_BoilerHouse.fbx",
+      "bytes": 492956,
+      "sha256": "4f7658b697204d9a59d4dabbb78134f3ae17fff55fc932dc0e5db466d99851d8"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_BoilerHouse.fbx.meta",
+      "bytes": 60,
+      "sha256": "416083aa8bbeb101c4298f68d20d47217899b40b9b2b099444937ec7e6a16966"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Chimney_A.fbx",
+      "bytes": 631388,
+      "sha256": "e5a4e587ada9ecc80d644688a70b1c4dc3c816f53c5d88e81ceb795c15a2f6b3"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Chimney_A.fbx.meta",
+      "bytes": 60,
+      "sha256": "1096d95e51dc32a885231a1c55dd0b96fa818632042683165c0bba6ed428a708"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Chimney_B.fbx",
+      "bytes": 518524,
+      "sha256": "3ba447626d69bf2e49031a17ac7874a11aa77a6104763522b671644bfb6270e2"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Chimney_B.fbx.meta",
+      "bytes": 60,
+      "sha256": "510cc2c167ca3b00570eea513d52ad73e8dac3f42a8e961b65367d2df6d06684"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_CoalYard.fbx",
+      "bytes": 310604,
+      "sha256": "c63318a7063c588a667af90749a7b416268e7cdfdb5eb749ed4e12d7ebcc21fd"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_CoalYard.fbx.meta",
+      "bytes": 60,
+      "sha256": "d6c49d6f80779cebdf3b8534f22ea47ef6403c2644093404bee391817c44b0c6"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Conveyor.fbx",
+      "bytes": 120636,
+      "sha256": "fbc5291b2a843413aad086698b8302d86367ef458004194ab37b9cb9f94303f4"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Conveyor.fbx.meta",
+      "bytes": 60,
+      "sha256": "a0d8e5b05cf743f5d2ca4cef7d8978523c9010728b14d5de2c5e295293ff4e65"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_CoolingTower.fbx",
+      "bytes": 679068,
+      "sha256": "36531693dbf174b0f55eef4e05b544392afa0c2325fc27d87246411c7960ed41"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_CoolingTower.fbx.meta",
+      "bytes": 60,
+      "sha256": "6208323e3f948b4a709880bd025e2deac060c991f7d868de219e1edc497d1815"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Deaerator.fbx",
+      "bytes": 74620,
+      "sha256": "8d88a6249db061d5bbd62eb278a22c6f18f275ebb7087f41b303c9db97e9f53e"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Deaerator.fbx.meta",
+      "bytes": 60,
+      "sha256": "94f67fb2c43ebdb480af67ac8d4f34a7434457e6e2d44e946e91e832707a72be"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Ground.fbx",
+      "bytes": 200828,
+      "sha256": "1ec2be6516ab371382321ba5b6d2e14cb88e574220f9cfd5137b55fb1521f2fc"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Ground.fbx.meta",
+      "bytes": 60,
+      "sha256": "1e23e12340d57b0280697be806ec89a3dc7ee21db12d132b9d47f436bf859987"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_HeatTank.fbx",
+      "bytes": 392412,
+      "sha256": "a2e25e780e56a0283bee30e463d5a74a6e2299a0d445834e8c6780090f724311"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_HeatTank.fbx.meta",
+      "bytes": 60,
+      "sha256": "ab787b8febcf9526bb5959f5487b9d1b0885f8ac650a1b736e0d5a51760509ef"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_LampPost.fbx",
+      "bytes": 38428,
+      "sha256": "b5de5d3a5ca4ed52041d594b83455881ed1bdda41d799aa13fe9ae2597e9249b"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_LampPost.fbx.meta",
+      "bytes": 60,
+      "sha256": "77e1238f45e81d42e6e5cc85e3724ecf73ff760676963e6842ad8cc03734ce07"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Layout.fbx",
+      "bytes": 42460,
+      "sha256": "2700371bafda38577e02e0a3f9d6873dbfdf609db9535413028dd76f547794d9"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Layout.fbx.meta",
+      "bytes": 60,
+      "sha256": "de55403cf264d1935a47e98cdcba90d0b48c7f1a10638809afa710492c7e0b76"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_PipeBridge.fbx",
+      "bytes": 210956,
+      "sha256": "6bf162c09c048cb2363c43a4ef0272a2e3ae6748ec71e007f03278c1f7baad30"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_PipeBridge.fbx.meta",
+      "bytes": 60,
+      "sha256": "ff9447a169facbe00d836daffa7c497723e3f9439050cf71c32cd735c8ee7e72"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Precipitators.fbx",
+      "bytes": 342476,
+      "sha256": "8c7518743d846244f65f89783aeb217830bc0919b961882983dbbb7c81419b73"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Precipitators.fbx.meta",
+      "bytes": 60,
+      "sha256": "32db9270b08db3773bde1cbae131599672371bfe35cf58f32904182303c02208"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Pylon.fbx",
+      "bytes": 145132,
+      "sha256": "347c7491df93d18eb60197b2d332c8e13b587754bbb37ab5ddad68cfd4b8fd0b"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Pylon.fbx.meta",
+      "bytes": 60,
+      "sha256": "663eff1d90cb72022d240a1cf472dd8aac2b8fa77cc161600173779f519ca184"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Silos.fbx",
+      "bytes": 233644,
+      "sha256": "02ab32e9e1fa07e776c9d752cb68e8820d9d7f7fb119c5f478eb6742c213c1ff"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Silos.fbx.meta",
+      "bytes": 60,
+      "sha256": "89f47e3afd1b19b45fac21547d3230a3fd7be67c2706788eea241e410345c1d5"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Site.fbx",
+      "bytes": 1130700,
+      "sha256": "d5df33cd56b5eb0f8401b029af496b4a0e9d2ae1a779d426523a7da0ade87c8e"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Site.fbx.meta",
+      "bytes": 60,
+      "sha256": "12bbc7344747420d92215078465ca9865856f0b27c62b0b519548156ceaf681e"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Surroundings.fbx",
+      "bytes": 247084,
+      "sha256": "eafe85aac83089091daa8cc602653d7d766ce1262e6f722da5676aabc08f5b57"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Surroundings.fbx.meta",
+      "bytes": 60,
+      "sha256": "7c295cec4b13577af2949aaed0667f41a6474b7b91731afeecb877bc48940db2"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Switchyard.fbx",
+      "bytes": 1197356,
+      "sha256": "b514a2162fad8f035f09e3c5df8caf8d45ae6f69907242f4a4e5d1fa80646ee4"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_Switchyard.fbx.meta",
+      "bytes": 60,
+      "sha256": "a1aa81ea0f85b0f0fe87fae97ceb9c47fd921eb1ae172a9adc4fb67f57f8204b"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_TreeBelts.fbx",
+      "bytes": 230924,
+      "sha256": "d6d662d5e1a7484b8bd0bb18476062c4a7ed0706f0eacac4f2952d6a87a57e6d"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_TreeBelts.fbx.meta",
+      "bytes": 60,
+      "sha256": "39287b03dc75d73a57e3343abbd804a103905714b630e5debea6175463e2ec12"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_TurbineHall.fbx",
+      "bytes": 610524,
+      "sha256": "fef4dc8f48b26779ca147a541c34db113da29f4a2000853de4f5161e5536745a"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Models/EC_TurbineHall.fbx.meta",
+      "bytes": 60,
+      "sha256": "80d9a6414946506afbb0e0205e929d68c68308b92eafedfbdf8a1dde440f44f5"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts.meta",
+      "bytes": 77,
+      "sha256": "2cd86a68b2d3405f2dee9e3526eb9bbf6d31bf63ad3d0dcaac12f77d0d7812c3"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/DemoPlayer.cs",
+      "bytes": 5058,
+      "sha256": "b2c7cac418e49a8f6ca1f9a6e98f3e55237c30fc4f3f51a5bba29c0807900360"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/DemoPlayer.cs.meta",
+      "bytes": 60,
+      "sha256": "a80acc295af8ac4af348d09e68b99f93b0d5574d36237799cf78baff02f67ed7"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/ObstacleLights.cs",
+      "bytes": 3988,
+      "sha256": "2f007decde45b4043219db0b4b3f1e515619f763f5329b3472ef4d46f56f2509"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/ObstacleLights.cs.meta",
+      "bytes": 60,
+      "sha256": "7ead138f39c6b4a2ea0a64b94a98adfb49c57b796d6ae9fd10d165242ec5bb6e"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/PlantAudio.cs",
+      "bytes": 5597,
+      "sha256": "0baff28f36ff10f492c606b85cc7f059223d7d69023017c6b0b2f4b9f18a5db2"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/PlantAudio.cs.meta",
+      "bytes": 60,
+      "sha256": "0501e6d2c1e30eb3aed8f95ec1f50e0d5e8ef1132cf8e85bd96c027cc0229934"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/PlantNight.cs",
+      "bytes": 8980,
+      "sha256": "10d9fa0d7b00e185ed400abab1c102dd6757319bfa5e3e5cf9ee00f51ba03b70"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/PlantNight.cs.meta",
+      "bytes": 60,
+      "sha256": "ee1f10b27f876cad4ed5cb2bc036fc2d4770879540823654bf091cfe2f8820db"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/PlantWind.cs",
+      "bytes": 4247,
+      "sha256": "2834a4700db56feec6e1ed9a9e6cc1d127e077ad1aa5fa0c00826b20e2d5adf1"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/PlantWind.cs.meta",
+      "bytes": 60,
+      "sha256": "eb282b3f196e1313a9f2c778bff3287063ec8c826a0c6467e760f3b5f8d1f4c3"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/PowerPlantMission.cs",
+      "bytes": 6875,
+      "sha256": "440d8c2837fdbf188c5dba2548d58ab9e38718045629adb0afc32d546327cbba"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/PowerPlantMission.cs.meta",
+      "bytes": 60,
+      "sha256": "1258be615f8d8ccd528a16150c8cecbcb69044716ff0f3037cef3eb9a17ea38f"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/SteamPlume.cs",
+      "bytes": 7488,
+      "sha256": "733ed13151b24efa765417255faefacaff487dfa9a75f7e0b8c95732889e60a1"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/SteamPlume.cs.meta",
+      "bytes": 60,
+      "sha256": "6c4198988cb8de695bd08c9c244182f82e71991e25d3c310f06c9fc06282cff2"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/SteamSim.cs",
+      "bytes": 6380,
+      "sha256": "294b52411f1c824b896a589c91733f8ad95595894df2fb8581121b72deccb09a"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Scripts/SteamSim.cs.meta",
+      "bytes": 60,
+      "sha256": "5bdb0470b9471aa4b4ea2870d49d41511c67ebdde15c472d1c8db9ed09433737"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Shaders.meta",
+      "bytes": 77,
+      "sha256": "055f344adaeefa1fe9623ca67d10756e2dd6dcbd7691406db2c35c26b9e4add3"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Shaders/EC_Glow.shader",
+      "bytes": 2136,
+      "sha256": "492e30a40f5c956d9d7ee1712fcd4bf0da6115e0f9597f14a01836f81bac67f0"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Shaders/EC_Glow.shader.meta",
+      "bytes": 60,
+      "sha256": "3fda0df24908c1ff608ed8e83394daf62f8e2f834c5dd3fea240251dd00beebb"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Shaders/EC_Steam.shader",
+      "bytes": 3908,
+      "sha256": "7974c3fe1ac03dd269dd78568f70f5d61a941ca7a88e1b3747d9653dae945a5c"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Shaders/EC_Steam.shader.meta",
+      "bytes": 60,
+      "sha256": "d862a6b4388dffa4111387ed64ced5438cc5d560b1ea435456eb0463169fad9c"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures.meta",
+      "bytes": 77,
+      "sha256": "ea1a877e941798e3c5a0d1e9e722c70dd6aeee49c89c04dee062f161a0629e90"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Asphalt_BaseColor.jpg",
+      "bytes": 2263639,
+      "sha256": "9cf1881fed107b0d2dbe6b8665965757164807f88bd6ae51f1ec01907565087b"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Asphalt_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "23198b58229721c1ec3f81d5106a57262af47a6da19869ba7aec09bb4f684f84"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Asphalt_Mask.png",
+      "bytes": 3394856,
+      "sha256": "9bcbcd1dcb19e55a5c71c0ed4a31119cf62a1d836e87bb7349d62b0b0c419e26"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Asphalt_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "1cead4417582b06ae086bccbd9aebff59708396228764990369f995a017fec4b"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Asphalt_Normal.jpg",
+      "bytes": 5015273,
+      "sha256": "9322c59f7f985a0723d3ec4eee664e73cf3efc5c0f16fe548ee66782d58aaa52"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Asphalt_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "4ab2e16e38defbfab078c7136eca0eb1efe8cf46787dc53f99789a781ddf00fa"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Brick_BaseColor.jpg",
+      "bytes": 3988394,
+      "sha256": "9aae3b9a2d85e9d560f8e05209736cccb79b365532459f6c37af1b8dfcedb186"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Brick_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "9fc1e75fbc54939a494e8428969fd2a36ac01c857abb089997944caa41ec26b6"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Brick_Mask.png",
+      "bytes": 3386582,
+      "sha256": "80ceff25f1de0cc096c8dd798bceaaf46007bd5b613b503a0668cfaa1c36a128"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Brick_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "879154a452e029ba26ba17a11c9aa36e76e4010e6aa31ec442661d378b770f43"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Brick_Normal.jpg",
+      "bytes": 10833022,
+      "sha256": "1d365abd1a8cf50d23d9daf465b68afbc23b712f64e70eb380aefc6816672858"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Brick_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "aa1c583ee97b4da23f36245f3df407d6d0bb82ab22091b7ed0ef765d551b4e7d"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Chimney_BaseColor.jpg",
+      "bytes": 4322832,
+      "sha256": "828d22d900c66ed0ac1295d6267240a4c1b769f85dcf70184a7dfccd6c766ef9"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Chimney_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "bf1c56602ccfce2f7f1eb89b51db85fe84c42d0acabe9c299f29e89c8b4481d2"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Chimney_Mask.png",
+      "bytes": 1720099,
+      "sha256": "17fc04c85b618c207824713953c5525b896fd24e292e9587f515afdc9d483e40"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Chimney_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "0adf2b3fb1ecfc2f2a8fea3e2c09bc518bb9482cc7fffabc63779b5f39914e3f"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Chimney_Normal.jpg",
+      "bytes": 7820237,
+      "sha256": "59623acc8e2227cc5a57c7d0ca97eb064dc349d7931dadf7ac51fb519a0454bb"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Chimney_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "3660b9c75c331309c080f91a5e39e18f32fd2582bceb0743aca9f9bc7521154f"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Cladding_BaseColor.jpg",
+      "bytes": 1940999,
+      "sha256": "8a6be1b80224029eb49fcbecf00e3dea0fa48648769d0b70079de88bdc3a7f7f"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Cladding_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "d21229b2718cd847925032c510585b37599a432c8fa3d102ce5a77fead3cc523"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Cladding_Mask.png",
+      "bytes": 1027732,
+      "sha256": "e5591705e59266c6c0992a2094a3791f5333c70ff674345a1baee928ab9b4275"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Cladding_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "3291c8e52913c3b2de496730d7da361a74d04de281403de93cd21425474bbf53"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Cladding_Normal.jpg",
+      "bytes": 1598043,
+      "sha256": "0234537e009f20b4a2f7cdaaec6e1310c73ab44b77f9f035f45df11073b39bb1"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Cladding_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "18391df947130a1e1c1e1d7bbbba4fbe356f08851deacfa30bd1da617e635bc7"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Coal_BaseColor.jpg",
+      "bytes": 1804557,
+      "sha256": "34a1aee63c6570d78eebad96671d2ac0095651d79fad6bbe7f197dbae38e61c0"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Coal_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "b1dcdbb7199548a9f245d26e4e344ebe121326fcace69b0ade990cd6b7b71e2c"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Coal_Mask.png",
+      "bytes": 5088633,
+      "sha256": "bfb045f65c97c23cab02661c291550784d17e7baf2e5436454c9a32bc88634e8"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Coal_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "5ac32bf7bbf92613efe0061173f3d052d49255076307cfa7a38eb06bfa71e5db"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Coal_Normal.jpg",
+      "bytes": 6292546,
+      "sha256": "6c0aad23d032a482c9e47413746e6f4cbc1cf15879d2fe7bee59b654546c12de"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Coal_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "a26d205ee8f9e7e3a05af4fe746d2a76c46867497b747e6eda7606d92f41cd34"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Concrete_BaseColor.jpg",
+      "bytes": 3698162,
+      "sha256": "eb9b8c8d28ee8c342b917964a484ff0e00bdecbaea0230cf0aa8b5d893dd2c4f"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Concrete_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "9008d6dad4838642a18d0e1ad7ab102651b5cf50621ab72cee25d7862d2b5301"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Concrete_Mask.png",
+      "bytes": 3842318,
+      "sha256": "c183b86a8bfa668c95a893c4e5353aadc9b68efd69d85ae6164e477c3a29d9d2"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Concrete_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "9388a5cc4ac0f163fc64a645a80071afdaefc02d2c114f0741b4e988bd9ad0f8"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Concrete_Normal.jpg",
+      "bytes": 8963401,
+      "sha256": "4dc986e004af853f3d6e5066038dc67d3968340c8de1abff1faf1605ab6ef8b0"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Concrete_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "f3f8ce8e0e5e7413f34d768ac1ba5f10380f7bbb536b609732be12b9736626bb"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/CoolingTower_BaseColor.jpg",
+      "bytes": 3383928,
+      "sha256": "5964ae627eb67faa2cef52775c09858058bcdceff175f79b8f1cc1032f4ad7c3"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/CoolingTower_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "ea7cd4f47b1d3b2de4ddc7309ecad499e5874516c691a68e7cb51ca8fa065298"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/CoolingTower_Mask.png",
+      "bytes": 329850,
+      "sha256": "b359ac5ee9f9d2e9ef9ef7f420310afe31bc32440007e9f044bc44324304181a"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/CoolingTower_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "d790e851703b759f78b08dc138ddb29ea49d7c8cf33baf20b8fba8d2f39fb048"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/CoolingTower_Normal.jpg",
+      "bytes": 7548096,
+      "sha256": "b8ffca977ace1a3590fbe075b1022fe6b0d54617aa13ecc6c20ef063ad951506"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/CoolingTower_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "6dd79d5809d8d6cf76964b58560f4bc0afe2302dc5437a934dd9f5e3060dc5a3"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Glow.png",
+      "bytes": 19479,
+      "sha256": "f655cbdb7f9df4d80c0755862204192148181989a0ec5dcd6ff8a31e24743e9c"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Glow.png.meta",
+      "bytes": 60,
+      "sha256": "487478102b5eeac9e03d7cf906d81c89755d9964aa0f886ae5950bc7fd479c3a"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Grass_BaseColor.jpg",
+      "bytes": 6040506,
+      "sha256": "1eb798a8f20f2334803d764f96648579f2abb506ef0a9c080ed9ffc0574170b0"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Grass_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "4198bb4b55f56671168ac33788a1ea979120bf405193c822cc01732b9d4109c5"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Grass_Mask.png",
+      "bytes": 7291572,
+      "sha256": "39695213f8d8b5db9e91a2cad56c7f58cc06a912436a2ce34ca3fda7cf0ca401"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Grass_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "f05a9a61a63e22a620c86e238d421e93628a85479cdc4f471ae0d468ea8a78fe"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Grass_Normal.jpg",
+      "bytes": 10232221,
+      "sha256": "4ec0bedc6f95e618512cd59804f465436c6a094665c1f45e58c595e0f83e8065"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Grass_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "c96c32766fda0811f1d9e941110e15bb6429540654eb7f1d667fb33bb9f5f8c7"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Gravel_BaseColor.jpg",
+      "bytes": 3772612,
+      "sha256": "98d610117e16e49be75a7c2833be6ac370ab9c6e04614a71c54a4499e7be318d"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Gravel_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "8eafc04cbc7b67b25abce47e26c2a183240f6b99d69c3317c90a8c5aa7b91c0b"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Gravel_Mask.png",
+      "bytes": 4011876,
+      "sha256": "691f726c1874ce2160a4cb0d6c00aa1f914df30909d3fe2b6a5cee169a514b25"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Gravel_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "ddaabc4c8a391b719af2f5e5a2e6df14dea01544474657720b2bf5e5fe5b0d75"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Gravel_Normal.jpg",
+      "bytes": 5611005,
+      "sha256": "91f078f2b8fe7853b2aa05d7abd3815e8b7e2b3caf40447bb681f08ce52b725e"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Gravel_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "4fbf936f22b41ee09135377321f5d80a1e45e22ae652a33577c854a5b50012bc"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Insulation_BaseColor.jpg",
+      "bytes": 4127094,
+      "sha256": "de593582d2596117e217329d0ffa518db374f124e96aea10fffc35e1896659c2"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Insulation_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "63ec4eaeee3b7898d3c0d6dcc1b8e30aee1e464b3100e21f89a74b968215405b"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Insulation_Mask.png",
+      "bytes": 8336241,
+      "sha256": "96995ced83cc8092cb032896573049ceaed99eb7f2852522a91c6d35189d9dd2"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Insulation_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "17b14363c6d9fa8a28a19774f95fcabb1319d07292a9e3e1f3e2ef15e2f1b88c"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Insulation_Normal.jpg",
+      "bytes": 926217,
+      "sha256": "36bcda76f68eabcaa4faf8445b954ddac7d9363b1617904f0ed1a19acec00385"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Insulation_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "a608348e48c88cffa51d681bc77f3f5ea07b1016a0c2d94374710e04c5c49982"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Signs_BaseColor.jpg",
+      "bytes": 629352,
+      "sha256": "9f7e745746319a5ce7a53e2a1c3d32f1e749d43c7cb6affaf4e2595bcc02daf1"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Signs_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "8f5720e9fd98877a72c748b2f28585191efbc9e418d1d4d2546ed01f725d0bca"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/SteamAtlas.png",
+      "bytes": 12252710,
+      "sha256": "78ad54df293b5be5cff4b1f44ba6bbefdb43550ca23353a20a69abbaf2d10f2e"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/SteamAtlas.png.meta",
+      "bytes": 60,
+      "sha256": "f135fecf0bda91e0ec17e3414908a49e859096e70acb63bfe4d914f5d146c183"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Steel_BaseColor.jpg",
+      "bytes": 5578543,
+      "sha256": "3abd45b34d5810425085eec5aec9b3ee9f1f02f1c2c80d38af67e9e6198022ea"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Steel_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "a048603869d5a1caf872a395bf777967afce70755f3b56b6ad8437af712a7cf8"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Steel_Mask.png",
+      "bytes": 2369367,
+      "sha256": "802fb164cff434a625ebe3a199e472e8636f1ed46460be184f33bf145d3c406d"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Steel_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "8291c3431947b8b87f362cd3e8f17cbd446ebee6d5624495ab6b7b3b686a9616"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Steel_Normal.jpg",
+      "bytes": 8028256,
+      "sha256": "d123f986933467f1750b5adb2506dcd12f17d95bd848a4d4ccbf1c9e76e561ca"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Steel_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "8b9f9674e0c68fa2f5226396bc02e2f77010f2e5c33094b78d0bc41b99fdf923"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Trees.png",
+      "bytes": 2353007,
+      "sha256": "3537a664aba462d7d49455fde15cf830e06e857cd377003ad0fa0edc6da66a4e"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Trees.png.meta",
+      "bytes": 60,
+      "sha256": "487a699578b2ae2dafabb8a5a9e7b8bbcef178b196508386fb495a8e143661b1"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Windows_BaseColor.jpg",
+      "bytes": 1939982,
+      "sha256": "903c5625113d332cb759413b9980d65190b405ce5a71f1f882b246e4cb7369e9"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Windows_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "82b8488f06d36335f32806bf3a2920a78cc4defef36693658ff0fa05c75e08e3"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Windows_Emission.jpg",
+      "bytes": 1286434,
+      "sha256": "283aab51b18d401eb452479c311f421f60c7524c1632073be199babd82e55b61"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Windows_Emission.jpg.meta",
+      "bytes": 60,
+      "sha256": "b1eb66f58a0bea3ee56568f4dd9fa56d9601a40b59201e2c22187f96dd495ba6"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Windows_Mask.png",
+      "bytes": 2744103,
+      "sha256": "eb0c5228dc9857c977341afbb960ca2ebe9f4bba1b70f629fb86c158b88a3c4a"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Windows_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "038124c38d1f6fe72bcf0ba0b6b2a9ab59b93a7f1b2a706a6ffd500cde46e056"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Windows_Normal.jpg",
+      "bytes": 520926,
+      "sha256": "dab2e05d286f4b799054747a35145b871739743ca09a85c50796cb77875c7d20"
+    },
+    {
+      "file": "unity/Elektrocieplownia/Textures/Windows_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "237b7f6ccd219b35fe8229f5cf7fb5893415521423cb7750d25a19ac85056248"
+    },
+    {
+      "file": "widoki/01_dzien.jpg",
+      "bytes": 221085,
+      "sha256": "ae53c732d0d94d1eaf9098c4331f00dcb2449794f8f346496f931fde18ba0bcc"
+    },
+    {
+      "file": "widoki/02_noc.jpg",
+      "bytes": 176784,
+      "sha256": "816cd79105a46d6e0355f9e09c242573c75893a14bae80516133aaf182fd7ead"
+    },
+    {
+      "file": "widoki/03_misja_zawor.jpg",
+      "bytes": 182339,
+      "sha256": "f37cba50d49b2a8dd0a95ae47e5bda73ea1536e522aa718585b7bc1581478628"
+    },
+    {
+      "file": "widoki/04_maszynownia.jpg",
+      "bytes": 291562,
+      "sha256": "69a55c27e5d74b1de5a6fab5bedf654dbab18dfa459617aa038e0c15522c81f0"
+    },
+    {
+      "file": "widoki/05_plac_noc.jpg",
+      "bytes": 253841,
+      "sha256": "1c18301c152752c52d919c3af9c883ebe711cb65713a43a2af509bebb4e95608"
+    },
+    {
+      "file": "widoki/06_z_gory.jpg",
+      "bytes": 73108,
+      "sha256": "d869a03a8cb590517a96bc751f57284a4dd60ef744acb540fca4dba7e604ae1c"
+    },
+    {
+      "file": "widoki/07_tyl.jpg",
+      "bytes": 75566,
+      "sha256": "0e48f6a8ff7f66de4530137721e258452e9e632e62d3893b485a6f3acfb75379"
+    },
+    {
+      "file": "widoki/08_elektrofiltry.jpg",
+      "bytes": 105683,
+      "sha256": "3ac3712d1a8023461cd05adf753a698ecbc20bacd2093e2b77e7eea3c32c1f79"
+    },
+    {
+      "file": "widoki/09_zmiana_wiatru.mp4",
+      "bytes": 3748948,
+      "sha256": "5872c5bf906049954d216efdba565a6ab919c68c38c43ccc552b681ee0131328"
+    },
+    {
+      "file": "zrodla/build.py",
+      "bytes": 8035,
+      "sha256": "3bf96e932c1f55101d0ddb0febc4bc05077545211f62758357fdc35be44804ec"
+    },
+    {
+      "file": "zrodla/geo.py",
+      "bytes": 13437,
+      "sha256": "ba9b8812de3b53ae64a8f62b95f133dee5d9dbef5e2881fe049637219b343589"
+    },
+    {
+      "file": "zrodla/plant.py",
+      "bytes": 43977,
+      "sha256": "a43bf7627af6ab74293cc505155cf4213517f9a5f41022d8e7a6f78873047a6b"
+    },
+    {
+      "file": "zrodla/snd.py",
+      "bytes": 5243,
+      "sha256": "caee7f9d3c8018254609041565d2e5ff657eb1ae729212e8375501c263da68f8"
+    },
+    {
+      "file": "zrodla/tex.py",
+      "bytes": 23660,
+      "sha256": "62a147ae808b9f6b31f609430afa3d4a4bd06bfd2772ee322f250761e21b1839"
+    }
+  ]
+}
