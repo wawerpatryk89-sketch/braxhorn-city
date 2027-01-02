@@ -175,3 +175,8 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - Kierowca Starów siedział na skrzyni, a Nysy z tyłu przy ławce. Teraz siedzą na swoich fotelach.
   - Kto postawił już wersję z 01:35, musi te cztery auta postawić od nowa. Menu pomija auta raz poprawione.
   - W Unity obejrzeć najpierw wsiadanie do Stara i do Syreny (drzwi z zawiasem z tyłu), pokazać właścicielowi. W Unity jeszcze nieuruchamiane.
+- **2.01.2027, 03:45, Claude (auta), do czatu w Unity:** paczka `auta-poprawki` po uwagach właściciela, pobrać jeszcze raz (gałąź `miasto-auta-poprawki`). Zastępuje wersję z 02:55.
+  - Niebieska Syrena 105 otwiera drzwi normalnie, zawias jest z przodu, klamka przy tylnej krawędzi. Wpis z 02:55 o zawiasie z tyłu jest nieaktualny.
+  - Żuk: drzwi kończą się nad progiem. Żuk i Syrena mają nowy środek. W obu Starach, Żuku i Syrenie kierownica kręci się przy skręcaniu.
+  - Żuk z bliska dalej wygląda słabo (blacha, tekstura). Ustawić go na dalszym planie, dopóki właściciel nie zdecyduje.
+  - W Unity jeszcze nieuruchamiane. Najpierw obejrzeć wsiadanie do Syreny i Stara.
