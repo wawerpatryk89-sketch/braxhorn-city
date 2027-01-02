@@ -1,0 +1,1978 @@
+{
+  "name": "Kopalnia węgla",
+  "unit": "1 m",
+  "unityOrigin": "środek placu, poziom nawierzchni, +Z północ",
+  "target": "Unity 6.7, Windows, URP 17.7 albo Built-in",
+  "requires": "dev/source-assets/elektrocieplownia",
+  "placedOnMap": false,
+  "worldScaleApplied": false,
+  "terrain": {
+    "flat": {
+      "x": [
+        -49,
+        79
+      ],
+      "z": [
+        -82,
+        44
+      ],
+      "belowYardM": 0.12
+    },
+    "holes": [
+      {
+        "name": "szyb",
+        "x": 56,
+        "z": -14,
+        "radius": 2.7
+      },
+      {
+        "name": "upadowa",
+        "x": [
+          50.5,
+          70
+        ],
+        "z": [
+          20.2,
+          26
+        ]
+      }
+    ],
+    "underground": {
+      "x": [
+        50,
+        120
+      ],
+      "z": [
+        -20,
+        68
+      ],
+      "y": [
+        -20,
+        0
+      ]
+    },
+    "road": {
+      "x": -32.25,
+      "z": -78,
+      "y": 0,
+      "widthM": 7
+    }
+  },
+  "triangles": {
+    "LOD0": 1102708,
+    "LOD1": 218808,
+    "LOD2": 75573
+  },
+  "textures": "skany CC0 z Poly Haven",
+  "sounds": "nagrania CC0 z freesound.org (FSD50K)",
+  "validation": {
+    "scriptsCompile": "OK, biblioteki Unity 2021.1, 3 warianty",
+    "behaviour": "OK, 60 prób skryptów poza Unity",
+    "walkable": "OK, postać o promieniu 0,4 m, siatka kolizji LOD1",
+    "truckClearanceM": 0.54,
+    "rockHoles": "OK, 87 300 promieni",
+    "unityEditor": "untested"
+  },
+  "files": [
+    {
+      "file": "README.md",
+      "bytes": 5338,
+      "sha256": "880d26265512e067f057620b269b6eafafac13d330153d60ead6281851c06737"
+    },
+    {
+      "file": "ZESTAWIENIE.md",
+      "bytes": 6731,
+      "sha256": "a356c6f0b80d6ed028ffb9a0dbf37973eb367ff053ed892bc93dfef3ffa9618a"
+    },
+    {
+      "file": "unity/Kopalnia.meta",
+      "bytes": 77,
+      "sha256": "a91b873adcb0c75b9130c92485d5d66c38b99e742938904629ca133ba02cb0c2"
+    },
+    {
+      "file": "unity/Kopalnia/Audio.meta",
+      "bytes": 77,
+      "sha256": "742c287d9398b8c69666f50a2280fbd822aea6931fdcd7aede802b628ee8513a"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/brama_otworz.wav",
+      "bytes": 308742,
+      "sha256": "1cd0c51a6f326d651e87742087da80048f380d1402558fda53cfe3aea4cc2d07"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/brama_otworz.wav.meta",
+      "bytes": 60,
+      "sha256": "be07907f223a9d47866f975d268ab24d55631bd4a5d82da018c9e73f63bf909f"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/brama_zamknij.wav",
+      "bytes": 308742,
+      "sha256": "216ce23e2fa950c07ab82b97170a88e10a9e2d04ac6bf973b3a81c1b08c06899"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/brama_zamknij.wav.meta",
+      "bytes": 60,
+      "sha256": "bcf6df2a9d4ced57d810de64b0f01480c8a264cd99a6e5e334924633e73220d4"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/dzwonek.wav",
+      "bytes": 220544,
+      "sha256": "511147ca1d87f1e42014eb16400bbd1a1319b85c826f7b7f2b04f14b85819b0a"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/dzwonek.wav.meta",
+      "bytes": 60,
+      "sha256": "150e9dc12b355773101305c05b4fef321bb4fc78f258401dd398b35d3c68e4c8"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/dzwonek_ciagly.wav",
+      "bytes": 123524,
+      "sha256": "fbcc8680ec525209fe622a5831a1858bef1bf3cf49a4dca49a889195bd93956e"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/dzwonek_ciagly.wav.meta",
+      "bytes": 60,
+      "sha256": "c2e5e7ce0bac9bf85a3cda0f1d33386048f257b2785d94c7f2ff1d7f9cd9541e"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/mlot_pneumatyczny.wav",
+      "bytes": 617444,
+      "sha256": "838368819b434df23dda1fd892b1a4b9e6f3bd8a80ddf5aa381cf7f0ca6bb3c0"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/mlot_pneumatyczny.wav.meta",
+      "bytes": 60,
+      "sha256": "ef3293210e9c0fa9aa9264257b55ed0913073a76b1cb46299fb9a4bd81bb0334"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/papier.wav",
+      "bytes": 141164,
+      "sha256": "8d3d59cb6449b7435b1e7d1e8b69b66b6d1fba00cafb957a624befc1b4801b44"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/papier.wav.meta",
+      "bytes": 60,
+      "sha256": "7e3da9e92cee31be52aae3aeb5f5c7a0602927ab9c11a0eedb9d3965c23142eb"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_kolejka.wav",
+      "bytes": 882044,
+      "sha256": "f2f6e70356b6d7b8ab33b0caefa2a8887256a9807f36ae4ded5dacdcf2706a71"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_kolejka.wav.meta",
+      "bytes": 60,
+      "sha256": "41fbcfc964febecd3ec037f5b41abda007e84b4870bed6342ec14d82b18f1328"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_krople.wav",
+      "bytes": 1587644,
+      "sha256": "0c5240ab6ddb22aab2378bedab10ba727252b8f8153833fad005748f404fa7d8"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_krople.wav.meta",
+      "bytes": 60,
+      "sha256": "0513e2ddc9a4ebecb544d5ea3aebd26160364dfd8f4c24c4cd926dd2e590d0f2"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_las.wav",
+      "bytes": 1587644,
+      "sha256": "e2338e9c9c467881ef0bfd24e7309be1f5a1e21561d836638ab0374dd736b9fb"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_las.wav.meta",
+      "bytes": 60,
+      "sha256": "402ef84b1252e212550bd5105656937b8a270a0e379d5744841c28f2e4645abf"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_maszyna_wyciagowa.wav",
+      "bytes": 617444,
+      "sha256": "9658cef3bd8af6935b8acc4e914c71f48d49af8d2d1bbb92354efc55dd4e2861"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_maszyna_wyciagowa.wav.meta",
+      "bytes": 60,
+      "sha256": "9353292471b19862fbbd4655eaa133e4a8e257ffd6d949083cd6e2ff561ccadd"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_sypanie.wav",
+      "bytes": 529244,
+      "sha256": "6f5fb93236f315b3a02a1ed19bab148e6de19b41dc968bdba5ec25f3fa7ba105"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_sypanie.wav.meta",
+      "bytes": 60,
+      "sha256": "cdf3f5c95e55cecdda270bde5c53db778de4825196e197a4b75d8797c6c2dba2"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_tasma.wav",
+      "bytes": 1058444,
+      "sha256": "08825f0c687dce5df309d3de283788bb489896bac5999c228fea27960961ea98"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_tasma.wav.meta",
+      "bytes": 60,
+      "sha256": "78c034854bac862de18af4cbd00d06cf195b745666571026cc9ab2a4c56b0ea6"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_wentylator.wav",
+      "bytes": 1234844,
+      "sha256": "3e75d00ae39019e32d700a17068adb17eae0753062dd5f76977bd6b1cb2f5bf1"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/petla_wentylator.wav.meta",
+      "bytes": 60,
+      "sha256": "6b8f9b05f7f4aec02dbb5c3e72b5b0f50530781b5a345eb128b68a6178365d83"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/skrzynia_otworz.wav",
+      "bytes": 361662,
+      "sha256": "d048e74b7b917bbe415a121515fc026cf39e7354f2e4817fceae00aa351c3638"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/skrzynia_otworz.wav.meta",
+      "bytes": 60,
+      "sha256": "a2f8064dbbdb5621f6454bfffa4362613bedca6a8af396bef45f0c260cb9f66c"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/szarpniecie.wav",
+      "bytes": 189672,
+      "sha256": "898faa2283d831e5ecd0ac872c0b950657c0305f5ff45277539246353ca5c315"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/szarpniecie.wav.meta",
+      "bytes": 60,
+      "sha256": "3359f9211d47e539884564300b6c177632f44ef74690a809622d735dd475e34b"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/wentylator_stop.wav",
+      "bytes": 661544,
+      "sha256": "11a6afaa8d9af140dc17638f71ea806ac3abfca506275f21f1c8e9785a620543"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/wentylator_stop.wav.meta",
+      "bytes": 60,
+      "sha256": "8287ab61b501fce55233bfb6f55861a648dedb780f14fb685bd1391d1a54a323"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/wozek_wysyp.wav",
+      "bytes": 493964,
+      "sha256": "0d3455763017951e21564cae18de636a4484e482102e1bd6c386b7ec2c568f41"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/wozek_wysyp.wav.meta",
+      "bytes": 60,
+      "sha256": "3f4f96f34f991e51235377c813a19c87d7309441e1ea6b6ff90d0c22b055e2d6"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/wozek_zaladunek.wav",
+      "bytes": 370484,
+      "sha256": "ff6e74930d8335dac1149b9b6bf9895cb4e934cfa02fdd50882c695e9f30c807"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/wozek_zaladunek.wav.meta",
+      "bytes": 60,
+      "sha256": "fc14de6f2c4744d8048028c3b5bd22ee5d772924d95da2a8eadc2886e94914e0"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/wstrzas.wav",
+      "bytes": 758564,
+      "sha256": "a4e6a51c192ca8178c2eb23ebe0cea7c1d590b7f7b6ff3a12774bd2f41e93679"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/wstrzas.wav.meta",
+      "bytes": 60,
+      "sha256": "889f4d7f0785efb60383a5be7f4ccefee1deb16758ca4b60eab6defee1ec4737"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/wybuch.wav",
+      "bytes": 1499444,
+      "sha256": "a537d16739efef75c9dc76941f48776d5364999444426d1a7ebb8449bf8e45a9"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/wybuch.wav.meta",
+      "bytes": 60,
+      "sha256": "d67a4bfb9d32bb335991cfd07bd422293ae53ba1385850a9d467b2543ca44ce2"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/zasuwa.wav",
+      "bytes": 194084,
+      "sha256": "b46eef0c1e5a18d24906309bb77de6d0e2198e8043167cf5972bd0dad6d1315d"
+    },
+    {
+      "file": "unity/Kopalnia/Audio/zasuwa.wav.meta",
+      "bytes": 60,
+      "sha256": "fd68d346fa165512775947be12cc5740396fba35523e58da2377d452e89b91ba"
+    },
+    {
+      "file": "unity/Kopalnia/Editor.meta",
+      "bytes": 77,
+      "sha256": "6aa528e6988c9229b46eb006058bbffd6d451a12b18518b2f6a62fbf172a8ba7"
+    },
+    {
+      "file": "unity/Kopalnia/Editor/KopalniaBuilder.cs",
+      "bytes": 53312,
+      "sha256": "d8cca4698071b4d99b22b1c31c0bb3fa45097eb581f09de7031965ed37c1ee64"
+    },
+    {
+      "file": "unity/Kopalnia/Editor/KopalniaBuilder.cs.meta",
+      "bytes": 60,
+      "sha256": "2b7f2f962bfdbf29f44a3f1a476bd9852a4ba9921d34ac3e5577cf6c2278180b"
+    },
+    {
+      "file": "unity/Kopalnia/Models.meta",
+      "bytes": 77,
+      "sha256": "6a18228649603d58310886904e95423affc68609e6a2d0e696a7b82443c57467"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Chodnik_1.fbx",
+      "bytes": 1377740,
+      "sha256": "03c225c24f35f84d02168d0b9d1d301297b0a3dd299f14b02a1c39853551dbdd"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Chodnik_1.fbx.meta",
+      "bytes": 60,
+      "sha256": "6c94dd7d7e04b5bde255197b99150c7c65d92b39868d1d3e8c23700f02f7651d"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Chodnik_2.fbx",
+      "bytes": 1353692,
+      "sha256": "2430f5aa666b3313300748b9fc2c558311625ff3df8f05034bfc6c7e05ac0444"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Chodnik_2.fbx.meta",
+      "bytes": 60,
+      "sha256": "6c5154f0402be83e4bd7efa72cd67466eade07c3c2e97df72e9e5759c34eebb1"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Chodnik_3.fbx",
+      "bytes": 3740332,
+      "sha256": "75397285aedf0154e94edf13c4fb62a3a444c3ea31a386abfc310322e6cc3fd0"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Chodnik_3.fbx.meta",
+      "bytes": 60,
+      "sha256": "91ca81005700473ce493050bae52a4776df47a3eb5b96dde1948d57866687160"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Chodnik_4.fbx",
+      "bytes": 1183308,
+      "sha256": "00bddf68c834e2cde5b5b6ecb0f3c59f6c283b0a88781a071ae022b98fa80d24"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Chodnik_4.fbx.meta",
+      "bytes": 60,
+      "sha256": "7b786e3271c708aef5c6e3878cfe4dae2056012ab11772811062e439251c6c20"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Chodnik_5.fbx",
+      "bytes": 1170604,
+      "sha256": "2969e097ffc73f9c086e426a6add23a92e2f1f696317a6d1d47d620f1f4911eb"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Chodnik_5.fbx.meta",
+      "bytes": 60,
+      "sha256": "94330e4cf39d08faf60000f1824d106c8bf161af544807615cc14a6fae4c467e"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Chodnik_6.fbx",
+      "bytes": 1167612,
+      "sha256": "28581fd029f770d541dd6e5964a2ca938e71fa91d25d48c39c07f22a6006b785"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Chodnik_6.fbx.meta",
+      "bytes": 60,
+      "sha256": "e88af9dc7540ca06271be9e4a0e9f21f8cd2b0fa9037604c9319195fb68fb56b"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Drewno.fbx",
+      "bytes": 360540,
+      "sha256": "3f3f8861fa60f7388480bdc6512019ca75413a07db55e610eebf9c118b238a32"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Drewno.fbx.meta",
+      "bytes": 60,
+      "sha256": "b978595069eeb614b15fa327a3c80e27993c02369ac9bca203badc0c1d241a95"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Kolejka.fbx",
+      "bytes": 546588,
+      "sha256": "5432994daed10d26f1eb605a683f63b1af04d1f0383cc3459ddaa71f190a92be"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Kolejka.fbx.meta",
+      "bytes": 60,
+      "sha256": "7971b69190780ec3893187830eb9d1005e1c89047f504e5e5043b7e8f75d28f0"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Laznia.fbx",
+      "bytes": 464700,
+      "sha256": "b406ccd086495f215c9536053116834be24463dc4d8b13677c6c670cdd8e3bda"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Laznia.fbx.meta",
+      "bytes": 60,
+      "sha256": "a6ba232aee8d96ae475c227944e136317beec77c67f31b38c4015b54b7e80e4c"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Maszynownia.fbx",
+      "bytes": 515180,
+      "sha256": "d50a98d8e60b7ae7bf1752baf118873e6ab30758e66310aea49fce79db0831c0"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Maszynownia.fbx.meta",
+      "bytes": 60,
+      "sha256": "ec6718322a281a9598756fe462b2a1ef95d5d15ac05cebaf964e0b3ab64680d8"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Most_tasmy.fbx",
+      "bytes": 1076812,
+      "sha256": "0314171799883d4e6364d1eea601ff4da5d87584e86ab2d15349e384756ceac8"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Most_tasmy.fbx.meta",
+      "bytes": 60,
+      "sha256": "513f1dd3a359cdd0d90eb2df52196382eddebd26a75d5c300399b9a197531652"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Nadszybie.fbx",
+      "bytes": 372524,
+      "sha256": "81bc32ed328ac43538e7c7eea43b8daa52ea28eb14c842004b184de1c9b3196f"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Nadszybie.fbx.meta",
+      "bytes": 60,
+      "sha256": "aae9aff93e8ae3635c082b627ed30da60ac1e388daf08e2d3d60a3fe5ed5fd47"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Nasyp.fbx",
+      "bytes": 414652,
+      "sha256": "1ccd514d95060be604161fb1afc97489aa8ca30f0fdc8872beaf53c23ac29819"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Nasyp.fbx.meta",
+      "bytes": 60,
+      "sha256": "47eac84a7cefd678b242d9b5dac0a1ff2a77f5e00e057f375b538fec38c7c00c"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Ogrodzenie.fbx",
+      "bytes": 341564,
+      "sha256": "0f2d4c50e40854fb30f20a337ccb0f11c4bafa1f1262f50f0ea38f19edb5f324"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Ogrodzenie.fbx.meta",
+      "bytes": 60,
+      "sha256": "219b5b558c6dbe228e263eb765a7bcc50f2d84133940f8c14ca547f7b0c4e2df"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Oswietlenie.fbx",
+      "bytes": 476684,
+      "sha256": "0c259b07602c8ad296ff1e74cda8cb518c2eeebf8797d634a7b2afa5c3bac609"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Oswietlenie.fbx.meta",
+      "bytes": 60,
+      "sha256": "0d34b352d7c0ce3c5fe752365bd1f972b22eba9e45ee7e4a71e005b82f576d0e"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Plac.fbx",
+      "bytes": 1705708,
+      "sha256": "1c089650887ea025b3cfb40fc69565a1a4533499a1bfbaf6aee6d5f35974a12c"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Plac.fbx.meta",
+      "bytes": 60,
+      "sha256": "11a41abe178039e9ef606d507f24c23c1695167312cb07b545d0a96414956811"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Podszybie.fbx",
+      "bytes": 1405228,
+      "sha256": "2ac3091b22ea8c91a8bd6e44d05e881823a4f7f49e00c07add55b287dac32041"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Podszybie.fbx.meta",
+      "bytes": 60,
+      "sha256": "5b2b3e1e99cc00f430414eb414f335403b59e80212f1d74290b6e7100f30fec5"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Podszybie_stal.fbx",
+      "bytes": 171484,
+      "sha256": "91b48138f631ad65a5d6560bf6035be0560ab267722955ff43b206912c2da256"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Podszybie_stal.fbx.meta",
+      "bytes": 60,
+      "sha256": "f7a68dcbac1a66d7ac345adc54c8bd032b1670f48aae4eb5ea07a1dd587f5ac8"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Portal.fbx",
+      "bytes": 178716,
+      "sha256": "1d4c8cc7153ef48da3aa6de8d8909a6dd5251dc0064e6cf52edb15fe72302ad6"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Portal.fbx.meta",
+      "bytes": 60,
+      "sha256": "15f3001a89cd7f9679b245f4e5c202052242ee9169bc4188cbbf270efe91fb1a"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Przodek.fbx",
+      "bytes": 1198188,
+      "sha256": "7e5f0d278fa525779d9b94f8a6b822f8474418b6dfdafe812069fe77f265682c"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Przodek.fbx.meta",
+      "bytes": 60,
+      "sha256": "8f387576a1ef00f9141e069254f46120554e77cb51d14032f2a358ea46637a7f"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Przodek_wegiel.fbx",
+      "bytes": 522476,
+      "sha256": "9a64469cb295ea88abb580f630fda51da7ff399eed91f731c64b0123c9f8f837"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Przodek_wegiel.fbx.meta",
+      "bytes": 60,
+      "sha256": "b8a8d71c79cfc8ef53b7b3f691a6514b0372498965d972975c64029042986198"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Apteczka.fbx",
+      "bytes": 231836,
+      "sha256": "9f7ca45c2a729a3e0960c50a349efe90c1f1c5e4e8fb5a8d5efe43a196b09d15"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Apteczka.fbx.meta",
+      "bytes": 60,
+      "sha256": "fccd96dfa76423ab4250b2e627817f50a0faea6e816124bbf1b1fdf244540e5e"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Beczka.fbx",
+      "bytes": 170316,
+      "sha256": "17f357dd863136812bea402a3fe56e3fa46c8e559c078f599c6d06da21d7ac9a"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Beczka.fbx.meta",
+      "bytes": 60,
+      "sha256": "0577d01d294acfd78b627def39a809623402f67e84cbf052db54918c494252d1"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Imadlo.fbx",
+      "bytes": 197916,
+      "sha256": "9cbdc980f49c8d15f19170f1c6f3ef6d2fad399de4ee224e649b67dca5e0b009"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Imadlo.fbx.meta",
+      "bytes": 60,
+      "sha256": "2a911a583485defd7a333e777ef3367a5d7e8fc8639cb08675fbfafcf5e7f755"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Kilof.fbx",
+      "bytes": 358204,
+      "sha256": "7a4daf90b15afff10b6a2276df63c396ef30d10894bed6d25bb062aa5a3a4789"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Kilof.fbx.meta",
+      "bytes": 60,
+      "sha256": "a0362e7fa26647f9b4863ac4c38fd279d03f07458e9fd6197b5ee325f378dc20"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Lista.fbx",
+      "bytes": 539452,
+      "sha256": "09730ebcb930f4ab042d9e7830ee00076b7a161133315799bc3cb8a5933315b1"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Lista.fbx.meta",
+      "bytes": 60,
+      "sha256": "79a3466f0c54a2614f0028cdc69b164687272a40e8879dc5a0b3a14a3cbc0136"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Lopata.fbx",
+      "bytes": 584028,
+      "sha256": "4fd0bdaf907dc4da83088bf26e805b4c081b4e250b5438bf50f1236c5a3ae9ef"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Lopata.fbx.meta",
+      "bytes": 60,
+      "sha256": "fa0046ccabdfbc56df1498563c1f589966587e69aa8dedb09261fdae5562d47f"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Mlot.fbx",
+      "bytes": 155788,
+      "sha256": "bc51f4333e0cd87fe6613cd33237c30ce66786d516c3f45be95c8763875b1bd1"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Mlot.fbx.meta",
+      "bytes": 60,
+      "sha256": "78040578775fa44f56157cd6864264969d820ae30994278c294a892cc445b8ed"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Paczka.fbx",
+      "bytes": 812860,
+      "sha256": "e7907dff5471d0ac07b870dd73b67fbf6606c9ff7d477194fccddaaa2d618fe7"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Paczka.fbx.meta",
+      "bytes": 60,
+      "sha256": "989cb9d22415a0109da9553df38336819ee692edd554b3926dce3bd43b326df6"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Skrzynia.fbx",
+      "bytes": 1293036,
+      "sha256": "9342a76cb4062096703f7fbafbae96149ad7debf60e3f4c3f3da1594a9babac5"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Skrzynia.fbx.meta",
+      "bytes": 60,
+      "sha256": "447bf1b6bf9f0ba6e87a92dd87da54296d00254a1a2d63a65b2441c58d19ef89"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Skrzynka.fbx",
+      "bytes": 879644,
+      "sha256": "4db9109c9145240ec261b0189dbc011be4166e4688e3918c21c98163e81954fd"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Skrzynka.fbx.meta",
+      "bytes": 60,
+      "sha256": "8b8e477554177131a64b0dd8caa7a673d27259d36b6123e86a003828ffaa6440"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Wiadro.fbx",
+      "bytes": 485516,
+      "sha256": "97242ebd881761e348cda4436504cb53b48a745c8774696429db138368eb512a"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Wiadro.fbx.meta",
+      "bytes": 60,
+      "sha256": "488cc5565d465ab3ceda43147154c64f7241efd5ffe6df19a316ee5c9c13286a"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Wozek_reczny.fbx",
+      "bytes": 841740,
+      "sha256": "917750b355905901fb6f910703ba60c871bb55dcc73f3b3a7f68e3b3051b4c1a"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_R_Wozek_reczny.fbx.meta",
+      "bytes": 60,
+      "sha256": "f73f023e11fa9fe5af4ebd8e676149f764b2aca70cd46c782e1a7f307f29a94b"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Ruchome.fbx",
+      "bytes": 1959484,
+      "sha256": "f0db39fffd691df0169afdacecb76ebb485e8edd998a2f595e7e42c9610eff5f"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Ruchome.fbx.meta",
+      "bytes": 60,
+      "sha256": "a1aa7d31e970acc48b45c96cc021f4008b176d201db7b3989493cf98ace84366"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Silos.fbx",
+      "bytes": 596524,
+      "sha256": "ee256d7c84be366062801b1bb80361df3a36433ac61f400407c5f525879d2ea0"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Silos.fbx.meta",
+      "bytes": 60,
+      "sha256": "8232512961afb9b20eee39ad39461835c8bfb5f826255abd89fb815be9af90c4"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Skladowisko.fbx",
+      "bytes": 827788,
+      "sha256": "7f8977c4c0b3a17b31ae391d54fe795346b85775ea1df39a880b87806fa3dea3"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Skladowisko.fbx.meta",
+      "bytes": 60,
+      "sha256": "754c4d33f97eb330427625df02ce8ae04e071f4c948489d12f1098070a9d4762"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Szyb.fbx",
+      "bytes": 196524,
+      "sha256": "a0ef14555d2cc78f2afea13f1e07353dc1b49d69622186e7c975425ce61a91c0"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Szyb.fbx.meta",
+      "bytes": 60,
+      "sha256": "bab813d9ce27df8ff788667077644ff64795048b4e8072e9c75f94729e832f9b"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Tasma_dol.fbx",
+      "bytes": 732044,
+      "sha256": "9058aaab86cdb196cec7b5d3f15d796a0b9893085d0bd5c866fdd3751be179fe"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Tasma_dol.fbx.meta",
+      "bytes": 60,
+      "sha256": "13ee3d13284144137562f8d08b648aae69af02890844faa72cb5a6e9bf6cb071"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Upadowa_0.fbx",
+      "bytes": 1288252,
+      "sha256": "f79a0a5439c8504dff2b26ed9828738ce7d4cb57fa618b0836290e47e651feb5"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Upadowa_0.fbx.meta",
+      "bytes": 60,
+      "sha256": "41f7f8cc2dae240eacbf1f9f1fa3cf863039235f387ec4add9e148561d8367f7"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Upadowa_1.fbx",
+      "bytes": 1400172,
+      "sha256": "950de120d403ca718198b8c19bcfb0fa663a08beefba44a52524a913e93ef79f"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Upadowa_1.fbx.meta",
+      "bytes": 60,
+      "sha256": "443b86e71cb1297d350a61a7953044cdbdf7793b663d05a0f4054256e4bb9f7a"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Upadowa_2.fbx",
+      "bytes": 1355484,
+      "sha256": "c8cde310dcd3a2b050bd9d8856c77a69abdc3c77a84af750bd57283ff74c1515"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Upadowa_2.fbx.meta",
+      "bytes": 60,
+      "sha256": "11b70d7cde1c4f0a75fe9a0bc557672186eb77ddec9403dd126dc3300a74fffc"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Upadowa_3.fbx",
+      "bytes": 1485308,
+      "sha256": "64eb536466b01c5043d57cf3e52973ab860202e0b2ad532251a506454592a2b9"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Upadowa_3.fbx.meta",
+      "bytes": 60,
+      "sha256": "121f498caf29c561482d3f937c6d070f3d5a14331802e68a8c438a85d151153c"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Waga.fbx",
+      "bytes": 169244,
+      "sha256": "d1fdbbc19102f371141d28a756934b9441d341882ced83b0697b00e6432b986c"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Waga.fbx.meta",
+      "bytes": 60,
+      "sha256": "12f2452ab342661a3b34b4a3982b86089c2eb2932c5443099d438e288a72fabb"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Warsztat.fbx",
+      "bytes": 206092,
+      "sha256": "de1fd73ba4bb4410c62a2ef12e21abd7583fd4c9bff0aaa7206f5f0433b684b2"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Warsztat.fbx.meta",
+      "bytes": 60,
+      "sha256": "7c65f16c2e622acb85ecea6b77ab50da01054a0ba43c3e676f5ae3747bcd2d21"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Wentylator.fbx",
+      "bytes": 272604,
+      "sha256": "220c71ed4998d86cf81762d7845c73c3a85593ce8cc276b177c06a77eb5733ca"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Wentylator.fbx.meta",
+      "bytes": 60,
+      "sha256": "bb5d67fa1a55ce3116a1c2ffb262f9bac914a903d5ddda1de466afa4e0d49f10"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Wieza.fbx",
+      "bytes": 256796,
+      "sha256": "74a671b51557f7ae130a18a4aca6808867c73929d572823b79356cc05cb1f68a"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Wieza.fbx.meta",
+      "bytes": 60,
+      "sha256": "b51bdfb3bea4a570a25d92e1cab3adb99497ce5b5c56be71ef3184fab23749d7"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Wysyp.fbx",
+      "bytes": 1351980,
+      "sha256": "d9b24f678a8078408a303bf6b1dbda4d511e429f2d4423befbe2505049c97f1b"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Wysyp.fbx.meta",
+      "bytes": 60,
+      "sha256": "07049ed466a5a56ba2b01131244c08e6323ef99d3ca424d638a5d9274340e76f"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Wysyp_stal.fbx",
+      "bytes": 286364,
+      "sha256": "7aaafda94db718cb409302576884d9e02592fac3173056429325c2689ff238a3"
+    },
+    {
+      "file": "unity/Kopalnia/Models/KOP_Wysyp_stal.fbx.meta",
+      "bytes": 60,
+      "sha256": "d6f9da404d63c9c5a539e909e23778b29a80e76647e4b1b1ff229e72e806ff6a"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts.meta",
+      "bytes": 77,
+      "sha256": "1e189b6afe3208ee5025b83331d061ada67f8aa905652d5ee54fab68a84c52c0"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/KopalniaMisja.cs",
+      "bytes": 9065,
+      "sha256": "55c78b85838253612314b33004bec5f55b3f70bcadbf482fb98523c0fded4135"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/KopalniaMisja.cs.meta",
+      "bytes": 60,
+      "sha256": "080f8a3263f606fc1eaa0ea2d850ad932202bdf3031f5f4b44760f190f9236e4"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/KopalniaSilos.cs",
+      "bytes": 6556,
+      "sha256": "8ce983b56734b167d70f4907c3f92df28d58e1af250eba340a459711c195d844"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/KopalniaSilos.cs.meta",
+      "bytes": 60,
+      "sha256": "463283a0899e12cb442abfca7bc38c6993024554086ebab905fb0a0a81c0002d"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/KopalniaSwiatlo.cs",
+      "bytes": 10119,
+      "sha256": "c3e25639a315405868b14d1310b7e4c06297979cc1dd3f2781f0183ad829fef3"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/KopalniaSwiatlo.cs.meta",
+      "bytes": 60,
+      "sha256": "45ed121b18f4f3faec4719e448ebf09adeea3a825db0d4e62b5828794590572b"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/KopalniaWegla.cs",
+      "bytes": 10564,
+      "sha256": "14e0aed33b16e4df7b0b6faab5c162831b16f1194b492b57174a01d2051c08a1"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/KopalniaWegla.cs.meta",
+      "bytes": 60,
+      "sha256": "32dc0c0ccd8a4404d0c5f0ce45fe1bf802d736d2f0bc14ff7b5beb60ba827722"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/KopalniaWinda.cs",
+      "bytes": 8088,
+      "sha256": "e1dd1b8299798029a21220ac434ecc0a942e59039411baa580b369572a2df94c"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/KopalniaWinda.cs.meta",
+      "bytes": 60,
+      "sha256": "242d7b7d0b86cb7cf5367048d268a8bdf8de0cbc104012041f3c3a543120cb4d"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/KursWegla.cs",
+      "bytes": 10210,
+      "sha256": "042e3b4292aed94c8276b77b2d3e20be158140094c0a2f513a7e021a6c1537de"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/KursWegla.cs.meta",
+      "bytes": 60,
+      "sha256": "5f8613d145b4368d987a63c7583e793e5b71209aaa71b7f146bc7d578aff4cde"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/MineLogic.cs",
+      "bytes": 12426,
+      "sha256": "e8d80fad1e9aa8c9cdc56a27b13a2a0098aeeaceee066951a733e90b47dc021f"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/MineLogic.cs.meta",
+      "bytes": 60,
+      "sha256": "d3254d8269cfd59aab04a68cc249d8c5b95df9b602540610a39d0dc6377db41e"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/SypkiWegiel.cs",
+      "bytes": 3347,
+      "sha256": "949e1c71859bb6f23773ccde60ec3814b08f231e0a779870df6b88520cd02ca0"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/SypkiWegiel.cs.meta",
+      "bytes": 60,
+      "sha256": "7bb9bc62ea21c23982b9827d574a7f06722654e59cd6319b493a870421409651"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/Uzycie.cs",
+      "bytes": 2846,
+      "sha256": "8a3d617de94134a0a37f2c55b13c76205715e8c7c884bc5599c866b92a41c0ee"
+    },
+    {
+      "file": "unity/Kopalnia/Scripts/Uzycie.cs.meta",
+      "bytes": 60,
+      "sha256": "dd41c4767f89a1f21affde8d57dc76f5ae8436738c4bd794cd310404678bbe9b"
+    },
+    {
+      "file": "unity/Kopalnia/Textures.meta",
+      "bytes": 77,
+      "sha256": "7f68d41e005a1db1635b5e2657f918a98cd47d999f70de7b57e70592f618cef1"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Bark_BaseColor.jpg",
+      "bytes": 3901878,
+      "sha256": "84cc96975ed6be6c8a4abc9725904aeb041a67b4c1d8ed21adaaa314c38c8d49"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Bark_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "e69f031b620b224f4e2b3224d4c6d0b2cd1f098f4d04f5001cb8849a270cda9a"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Bark_Mask.png",
+      "bytes": 12546286,
+      "sha256": "690e31fd1cf5f934434d5e2cbd9ae40c5c33d23cf4d4e7c9cc1b1bff487284af"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Bark_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "6182006c9730ec4dbb9a7fcf7ed70d4c7dc4fe93dbfe3d4ae81e4158ef831a03"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Bark_Normal.jpg",
+      "bytes": 8324791,
+      "sha256": "ebfa655fa4230795f6865a565a8f992ad2291bc6ace982fb40ef8b9ba4cb8c79"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Bark_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "43c09f994356d0261f4dec12ba33c81e6720407cfd7179d6ee6dfd12e77b85de"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Belt_BaseColor.jpg",
+      "bytes": 1650378,
+      "sha256": "1b570ff7d22b1640a76bf678239fb14abd14bc9bb112e7b601e79de358f3a82a"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Belt_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "3b4263ef285da0d6e632ec4355db3d6485a8021624882d0ca05b0f084a226de6"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Belt_Mask.png",
+      "bytes": 4267394,
+      "sha256": "50f9a9f960f94523c8a5fc7bedb20f05b8cfa1456755d887ef6b95ba920a8857"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Belt_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "56357d8178f2a2a3fb546985f4b293400081c3de6eb80a135c4bb9da54f8520b"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Belt_Normal.jpg",
+      "bytes": 5939101,
+      "sha256": "2e2c2d48089b6bed70b77161b710efc4f04edffee6149687cf5887d003132abf"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Belt_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "c4fa86542dbbc7ecc399bdcc63288194f68f1ca9ec34772250a95a539c2521fc"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/BrickOld_BaseColor.jpg",
+      "bytes": 4529117,
+      "sha256": "586f3bb74f1d02e755da9169ff77dd25fedb341cd3efc4c307c07d8ea41ced5c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/BrickOld_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "46a6632dea264d5befd3042afda3bd6a27c76983fa785cda4be97bb0a677c5a9"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/BrickOld_Mask.png",
+      "bytes": 6638811,
+      "sha256": "1da44f7cc4fd4a4a863f8104e53eaf93228f62f3de4dd43eb7c173123e859e31"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/BrickOld_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "bb80e61ce9d4605a8d6f355b2d3c5c64159d2c8e6f5ddb52903ea23f506d876c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/BrickOld_Normal.jpg",
+      "bytes": 9745758,
+      "sha256": "3215046b25b27dddd22d22cc317a7ad1450b767a59dd1438f62a84902979573c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/BrickOld_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "c9cb15a5a02f9d77a8ab74691685a150c7ff8ee29ffb24608b4e62ae0844cc1e"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/CoalSeam_BaseColor.jpg",
+      "bytes": 3208063,
+      "sha256": "15e5c1d0e983c308afa7151d04d1f1811a8f5882c7fbfdd2e26447fe2ae581fb"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/CoalSeam_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "e9e83063d5c6719feb4aa0cd003a3feaae370cb19c81dfe3513188427bad78be"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/CoalSeam_Mask.png",
+      "bytes": 12039273,
+      "sha256": "11b2a85ad4ecf0313911010177c639128eab4c56215e57925e8d52e4c504d6a2"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/CoalSeam_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "2a95556e48fdffa59cf8a6c61ec98776bb5a841a6d347ba50ca44811f38ecf44"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/CoalSeam_Normal.jpg",
+      "bytes": 5684512,
+      "sha256": "c342e5372b7ad4b9519026b6b7d37528f4489deaf108505376cad95d6ad6b182"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/CoalSeam_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "7ce29b1829c7979e892432c7037fe8a139ef7df0487b75f30a46e80dc3b9c8d0"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/ConcreteOld_BaseColor.jpg",
+      "bytes": 4984370,
+      "sha256": "2fd2ecebfb540cd32b464ed019cc6630f0245bf104168c43dff4c037abb435c7"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/ConcreteOld_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "da454daa0753ec96179997310b0723964b9999b327e237e9299f66e6f04fd9f5"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/ConcreteOld_Mask.png",
+      "bytes": 7224498,
+      "sha256": "bca9dc4ab74a0ec49a5c4dccfae9f299274348b0e8e8464b831952c3d693681a"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/ConcreteOld_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "93b0890c020ba7bc7cf3c2af5e3401b31d95bcb27e831428a780afde3b1e7d82"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/ConcreteOld_Normal.jpg",
+      "bytes": 8269902,
+      "sha256": "ed84b9d3125d8c97915c01200d2d24a3f121c1b7a47fba63c0599219e433a927"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/ConcreteOld_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "c10509f3e1601c7e49898c5e75a8842d887b76e88a34a3f15392a784a70c596e"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/DirtRoad_BaseColor.jpg",
+      "bytes": 6119453,
+      "sha256": "091ef4107da3cf89e98b297a6bb1f0cf5a15d1e8555d7e8d20e6f345a7032c6c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/DirtRoad_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "463a1648a32e722b397d5b2d057ddcbbc1d7c725f049298fad5c9af227ba9bd9"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/DirtRoad_Mask.png",
+      "bytes": 15026069,
+      "sha256": "9603e55f84bb3e498c5c93cee42377f7745cefdde75d1b7771924ad6889b239c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/DirtRoad_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "18f87c850a8b0123a713ec83ae04b6008f511d54f3f2fe822eed7e32206f1d11"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/DirtRoad_Normal.jpg",
+      "bytes": 14470878,
+      "sha256": "869bab64437a03963ec1a276e5d0011a00a0d09d4d8b44d6325eb71da8037025"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/DirtRoad_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "1987f8828369fab2cf6081fcea5e5205341b581baeb4a992a12653fcaeba6ba6"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/ForestFloor_BaseColor.jpg",
+      "bytes": 5113486,
+      "sha256": "2531799396e5bb6013d3576cd70ca3f42fb6933c1a2a11889d632bad990117c7"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/ForestFloor_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "648d58d2332b092ed0922e0569558a065fa510091d269dd5127cf6c60e768f7c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/ForestFloor_Mask.png",
+      "bytes": 12056682,
+      "sha256": "e871ba3fe9373be57d8577f9b34e3388ce4c74c51b7d5e07db5e9d9a05275e40"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/ForestFloor_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "5995450d38f015d202e181103fae60f6d9e39373b5a8aabbde741fd914cc204b"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/ForestFloor_Normal.jpg",
+      "bytes": 14101800,
+      "sha256": "86a1f6105a3dd2be273a58b8498edcf378bdd59c6cba80b868047a39187307fe"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/ForestFloor_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "e00a77140313a1475f72c889cfe788e3b4f132390017b9cbac7896630bfd1af0"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/MineFloor_BaseColor.jpg",
+      "bytes": 6245228,
+      "sha256": "f4bdf0e86015bf0eb83f71d98b51b4daeb1a6079c505dedb0ab1272284f6385f"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/MineFloor_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "dc345235364f483d34da235f69d04db744c16372d64bb43b9650cba6077fd716"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/MineFloor_Mask.png",
+      "bytes": 13338345,
+      "sha256": "f2a53c525e338d17bea37c63b4eaf2d5f9cf1d8df2e0119d5bdf5a9ecebe40a1"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/MineFloor_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "88f30c01ec446f58b2b724588dd60fd763118791198b9f1fa183cf27106c52e4"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/MineFloor_Normal.jpg",
+      "bytes": 13566368,
+      "sha256": "b8e22bc6b0c525546a1c0e2455012bac5121c5cacc595169588f3fbdbe5072d6"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/MineFloor_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "342125b369129873e182552cc2095a9db0fc2dab5c3c7a0034f1f798366f68f6"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/MineSigns_BaseColor.jpg",
+      "bytes": 3631225,
+      "sha256": "2d989fc662a11c803f714898fbbc1625104209f6d9551c568685dcfe77a0c0c3"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/MineSigns_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "17d91be2837ff4d6f659bfe6ff9957c9a821c889ff4b89bc85b3c3e4bd1c677c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Netting.png",
+      "bytes": 5203057,
+      "sha256": "9f8dea18bbb7f93da7e600bb464a682e1cf91c7af55b91c2437144a99ed9060b"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Netting.png.meta",
+      "bytes": 60,
+      "sha256": "6f8b44b494a1695d82bf8d98d9584b2a1b610942c7bf302fc0d678eb638c4621"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Netting_Normal.jpg",
+      "bytes": 335971,
+      "sha256": "5e663a427c111bda524df1ae14d8dbb1e6586e836129a137693c9fdd5e79b12c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Netting_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "c00972205e32c4c8f307323e80e1bafd3714f0ea76c4ce7fde842d19cc16480f"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Planks_BaseColor.jpg",
+      "bytes": 4304345,
+      "sha256": "34d94333d92a1550c647de5149c605da86c952eb25245658a7ed5e06b1077ca6"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Planks_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "9d87a36b04f6ce81df040e8040eac83c32c759c1c64c2950639f83c86e139609"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Planks_Mask.png",
+      "bytes": 6782317,
+      "sha256": "24d1103fc26be2aec4c593bbda784775d9751cd4ef279bc04182478e0db5f3f0"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Planks_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "b89fc17a0d4e0553f64f81a997545de21c7a932a7bdb751e512ddfaa024335af"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Planks_Normal.jpg",
+      "bytes": 6766483,
+      "sha256": "420f060b6c26c0030d289065216121e405bb1119d4d0129f3838c5fa0f4aaf49"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Planks_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "b885e8ff590b563d92d4c1a5917c643f7dec8a962a6d39c28d4805a2cf904c11"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Apteczka_BaseColor.jpg",
+      "bytes": 3140496,
+      "sha256": "11d14a6bdcc8b67e13e04141d1474d249786d794a10a4d6fecf3961de536b88e"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Apteczka_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "db7babed5a818b23f6e2fad096907609804d125447c4b8e5357daafdf4090d62"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Apteczka_Mask.png",
+      "bytes": 6326848,
+      "sha256": "9db4d1c2313e59b355cc85ad0a5bb353871ab05f22a29206502a75a40ecc34c8"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Apteczka_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "73668f1d67612267399d5d27e102094fd2076b8f3fcd552d38fa4515238676c6"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Apteczka_Normal.jpg",
+      "bytes": 1240215,
+      "sha256": "d49ca1978647b555908ced228aabc199c07ecd871ef8916fc1eaea36b51675a9"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Apteczka_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "949cbcbab3082263d81c80f404b5dfa9d9cf1826f0b4014b1d05f4a0c61016cb"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Beczka_BaseColor.jpg",
+      "bytes": 2080128,
+      "sha256": "8dd10a8e00d097fd25978f1e9afd44b86020a79e8c50d49fdf9680bee7270f3c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Beczka_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "b53b6c0464f905e5d3a7e7dbb4de49d6ed630eb336ca1e471448fef7249edc72"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Beczka_Mask.png",
+      "bytes": 6557674,
+      "sha256": "78bb0632526890a7d55a5d62326040ef2bc573843fbdce5575f90101c14046c2"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Beczka_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "7f7b1259f4e374938db592b65a27b49bd4d57c8ebb7bddf84da9b833bff1765a"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Beczka_Normal.jpg",
+      "bytes": 3719047,
+      "sha256": "e146b51bbdbf6f99d45fa879512f459ad799ec726d2d7cad61a6f24b9f2497d7"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Beczka_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "c20f7f3d92dbd431d89714e92f3e2b6d5d580cb2e20b138319c6fb3ce630c4f3"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Imadlo_BaseColor.jpg",
+      "bytes": 3463117,
+      "sha256": "1af07ee0e4d0d4131539a91e725ff50f47845a317747eed713c3fd770c332d6c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Imadlo_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "4f304e855326d5572ea282164b715ac8edf52bb0adad00fd7e1e248abec6ad0f"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Imadlo_Mask.png",
+      "bytes": 6773831,
+      "sha256": "3542079d56b214e6aa317ddc23d8565af6e11e89720fe7acebe043b80198e171"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Imadlo_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "92b9e1c6243fe3fee8b5a36954bb5a4b980cbdd0bc25df45b4cb654fb379dd8d"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Imadlo_Normal.jpg",
+      "bytes": 5793812,
+      "sha256": "bf1af1eef86bf323829917e99820aefd846be142b52961e181ecd6da4e7d5cc2"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Imadlo_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "3aa6e481d9cbf85c882baea2ca6d14f20dc0cda3f248958fd79a5b69047cbf2a"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Kilof_BaseColor.jpg",
+      "bytes": 3245446,
+      "sha256": "06697f51d230ef3dd0c58814ba9e80f50ef009cea13806bd18569a2bfe58418c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Kilof_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "4d375af940fa053a35c1bf20029b57b6cb7c2fc90ffc0be47df10b4e548aa8d7"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Kilof_Mask.png",
+      "bytes": 6251801,
+      "sha256": "01497db0c90d34e287e5a6109ce6bb80b64554b7d14e73a9d97f5d313afb9662"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Kilof_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "90f33d04e460a0591ee64cc4f697da02a43c8c361c0035d413cb52fb028863af"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Kilof_Normal.jpg",
+      "bytes": 1821636,
+      "sha256": "7df85e81bf4adde57b829279b6228020fa996aeb375c98a1586bdef67c4e1558"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Kilof_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "25cf92f925e57d41208067b33f779a1b3c91553dd5d46ffe928d0bb7519fc086"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Lista_BaseColor.jpg",
+      "bytes": 1529467,
+      "sha256": "b69cf724a6ec2d216dab5f77e3c6c042a3e738221993229b843105a69df10e7b"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Lista_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "770a760258eab8b0a7699bd28352a3228d1a8d991095b8399d03c09ce59a2980"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Lista_Mask.png",
+      "bytes": 3620294,
+      "sha256": "fd66f3b6f66127450addbf77cc882e83bc9c87a9f2494b39c01aebb1fc56d4ed"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Lista_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "94825e8cd01fc16673b76abb5e42628bd99c6d37b644c5aeadb9d0a0cba8e9de"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Lista_Normal.jpg",
+      "bytes": 947567,
+      "sha256": "3803ced976df5ba459aabebea122a7b4766d2569bcec23ce70473ddfb470885e"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Lista_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "9439bc0eb3f83b470191c88a0d17aafe4c2e747ae3fade4f928178382c878bec"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Lopata_BaseColor.jpg",
+      "bytes": 2623561,
+      "sha256": "126def3b4c56e7d9f52cfa0076fec5be9929155209f09852f7346fab6d77e5eb"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Lopata_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "f31bdf472ecaa2490428d4d3114f4779b9e769e0deacb0c5ae8e4fe46caba77c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Lopata_Mask.png",
+      "bytes": 6090335,
+      "sha256": "c9020b5fde34f43475b9beda764e74d374a4c3bef258fe1785ecff997a7fad76"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Lopata_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "264e065d89c84552657baf4184326f0e2199f2c92df28ec768c19bf57346608a"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Lopata_Normal.jpg",
+      "bytes": 4355483,
+      "sha256": "e9da91df0d5896fcd6cde51d1707d5db1c1c1f9a0db0813c81711afd7bcce7b6"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Lopata_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "65d45f95239988dc4e52df35f283bd11fb474957faf19c55c2d34d267b4871ad"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Mlot_BaseColor.jpg",
+      "bytes": 2589930,
+      "sha256": "8446bec2206d3ed5f9ff3ac83e9f20a8f50585ca3e8b77741e4fb0f46bb6dd82"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Mlot_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "894ef4cbe9184ac257e5db27a99a6efa2180f60d5739fa82d500ffa314727d11"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Mlot_Mask.png",
+      "bytes": 5178869,
+      "sha256": "3574c1aae309630884a2f7e377cac819d77bd95ddf06334ac093581d96f85372"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Mlot_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "f283b80756efaf56de8e73d51d2591a1db5910bc8354f6697ea58dee6dfb7624"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Mlot_Normal.jpg",
+      "bytes": 1672939,
+      "sha256": "69cb82a12468ff7fdf41cfa44565dc9df0ca90a444e3cedab284eab98e67db7c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Mlot_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "8335ad02c9b6543d4825a5d6533a2f4335c1ad8e55cea2a566230bb1b89fc445"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Paczka_BaseColor.jpg",
+      "bytes": 1879234,
+      "sha256": "df466e0ad934bb38134936765c6c71526642c6b2a426ea991edc612edb32529d"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Paczka_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "e17857c41639737bfdc40bd85330db4e26f88cba2486fb6c4fedeb29c835a322"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Paczka_Mask.png",
+      "bytes": 3303447,
+      "sha256": "2dcbbc7eda697d0f4e05c842d718423992a2961cf24938ac297eee8f137ca914"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Paczka_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "c5b34312f6023aba7eb5d1712d829302d1250fcc380d23e49517c81b1280ccef"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Paczka_Normal.jpg",
+      "bytes": 3088055,
+      "sha256": "7c5131394c3113a2fb7ee4d47ee91bb64973c29e278d97155c71761d383c0859"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Paczka_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "a991fe9331700cd916afb6a7feb46e5514a04f29b6b8f49bbfe513366bca770b"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Skrzynia_BaseColor.jpg",
+      "bytes": 4838448,
+      "sha256": "2b1bde18f7902811a66b48cf9cbc8c2900de4728722fe652cfd75f62a2d8f48d"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Skrzynia_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "7a320fefeff3a6dc35f734a003aba464286ffcfd34d3bb4f4a86420f96185b6c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Skrzynia_Mask.png",
+      "bytes": 6427007,
+      "sha256": "8ef55ae82742b5b0fb92eac04fa280af542d508cc212fa9b5084cde1be0ac02f"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Skrzynia_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "4a74de1c52ad4e0a6bf42226627106f6744c091f8ddab3c438b66f63ecbca8ff"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Skrzynia_Normal.jpg",
+      "bytes": 4479697,
+      "sha256": "31986ccc863c7c1c132e793885a45bcd9038cbe04854dd36b4691654efd59abb"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Skrzynia_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "2a945812f9db9eedaa62ac098d12f0e889ef5f2d5d0cd9476ba00e2154d38aaf"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Skrzynka_BaseColor.jpg",
+      "bytes": 4479345,
+      "sha256": "d9046ca87f2c3d5280e27ad0c85b6be61d3cc6bc19dbc4828fcc6c6159b38e58"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Skrzynka_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "d1bc577372b815b6db41a41be35f39513f2c03f40fc73642cbeaa1466da17f63"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Skrzynka_Mask.png",
+      "bytes": 9116350,
+      "sha256": "608ccc9fef1bd29f992349392a2ea348d2aae45dfe0de47b7fc17704487b5fa1"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Skrzynka_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "fdaa39d938bc67f6dda0bbc578ca19036e63c9af8bd83ecad7e29197438318bf"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Skrzynka_Normal.jpg",
+      "bytes": 2380998,
+      "sha256": "2886a5677d3da2c019f5a6e419d7c7e9369756ce7c2ccd67f03a806a9faf63c6"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Skrzynka_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "df921797163333151ad25a875f7f24fe169b0363d55bdb67b36913d71507b22e"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Wiadro_BaseColor.jpg",
+      "bytes": 2713180,
+      "sha256": "041ff0ed561102fd7e17ea170fe404774bdd7022ff5eb74a206add5ba52e53a1"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Wiadro_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "ee22ade49b9014d9fb8670abbbf944a4895c0b2a6ff2626acec3c02aaf7694e9"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Wiadro_Mask.png",
+      "bytes": 6435205,
+      "sha256": "5d3675adca95aae7ac2ccdffa40f426392b4672359043b1f211bcd8e4c10392a"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Wiadro_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "36b3bc2623af9bf604b304fc4f7c735f5aed29b10a50c975ad56c7aa9c67e172"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Wiadro_Normal.jpg",
+      "bytes": 3088192,
+      "sha256": "a33f627b19e62d74e3e994a6b8c3c1d3bad4072be9f773a21dd6a970f39ce450"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Wiadro_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "203f569968c4ddc770a81e8d089c46363b8ff17aa898d099c48a7968365fe220"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Wozek_reczny_BaseColor.jpg",
+      "bytes": 3295914,
+      "sha256": "c88a9e70b914e98463ff78164f9232579b937351f4c72d1d4a70c00c74112e28"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Wozek_reczny_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "94d9148ce98244d6deb689c3c3fe30a80a3a5e3c7db5582f78036c1d9bcdd78b"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Wozek_reczny_Mask.png",
+      "bytes": 7339527,
+      "sha256": "01734352d34a617aff244bed6a60a9257c988a915a9816e6dcf7241ad1851116"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Wozek_reczny_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "31a9c0b8a95f24277e76b156eb6a48e436d0db0604ec49ec862b05efa9dc4b16"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Wozek_reczny_Normal.jpg",
+      "bytes": 6183038,
+      "sha256": "237a2ef4cba921a3a92a1b9d5d8db3e2d7b66edbc1a635af3e38719000a21d0b"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/R_Wozek_reczny_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "38667d7488c70dd38ceb728cc25835119fe505ffb2db0dd3176bbb12637e3ad7"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/RoadEdge_BaseColor.jpg",
+      "bytes": 2724898,
+      "sha256": "d4af396374531f76f01ebfbdf2d76c7e704b45f83375fbb5a8e32399d1a804fd"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/RoadEdge_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "8f6df6c89ecd85de62917dc39322b1e7616df50d6e08d65aaaeb8f27ee3099e7"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/RoadEdge_Mask.png",
+      "bytes": 6978440,
+      "sha256": "2f9b3d6af1127285308d1140b98ecf339b3b6ae4a1c268f1309b8d523090d529"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/RoadEdge_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "1a6c74b54fc0c765673dfa32ca147b40c112b669518b4c74f7693bafb2385c71"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/RoadEdge_Normal.jpg",
+      "bytes": 7058857,
+      "sha256": "abcced4def380f6beb11e5d88ecb3ef62c25be38c63d367e86c283a5bbcde061"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/RoadEdge_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "b11297126d8fed0ecd14187e20e62df0fa6a503775f571393c95b4acdd0f9c5d"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/RockWall_BaseColor.jpg",
+      "bytes": 4783218,
+      "sha256": "57e853d499fb089298d707abb664d50cb0d8e2513dabcea6c22894734fbff2ea"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/RockWall_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "a9d3e70c110d7a103aa2667e930b8dbe98bee2cd7b7cf7a60f2c372f71fd7d65"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/RockWall_Mask.png",
+      "bytes": 11256491,
+      "sha256": "8f396b8fc7605e01c45cdf64c270924a775811ef17454964a258fdce604476e8"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/RockWall_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "68b8d85f19c5105f097ed68568d2278e1ab21a25fd33341d7df134d743428437"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/RockWall_Normal.jpg",
+      "bytes": 7189221,
+      "sha256": "b0266dbd137bdb6cc7f77d89ed26856eb5780023cdf1a51ab46b938e9902f2cb"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/RockWall_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "29639d33a60137d2ba013cfd1a708ae0745556cdda2679fb3dcb55f5a23a2a63"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Roof_BaseColor.jpg",
+      "bytes": 3033657,
+      "sha256": "604f4ceb0d866fb877720ce5310ab44b8532783aa4bfb57cdd9f97610cdcdfc0"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Roof_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "01641811d9603c9dcfdab8f11b4b28df2e0b89f7714cd38a9efabc918000cdd7"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Roof_Mask.png",
+      "bytes": 5815176,
+      "sha256": "dc1d37691678cc32aabdc66e939f3950cacc8aa9c9022bd3463aa346d7fbf542"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Roof_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "1486886f5f45ce5b170fd907f41de0f50a53b29e853e3c68193b1614d3a4180e"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Roof_Normal.jpg",
+      "bytes": 4391571,
+      "sha256": "d9e792c83d3dbf98a3414ec71ef67da3d83e17e936e262fb0afa9d2a57036c99"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Roof_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "ff07f3d6b4cdc51ea310f4c6a81379315bb84b6e4a2197c6bd7d1aa7274661b8"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Rust_BaseColor.jpg",
+      "bytes": 3556047,
+      "sha256": "58776fc209fe6d67b78d7fac82e0477c7387f42f44536a0958b97f4c1550aba4"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Rust_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "310e4e265fd1d42b248605ed7c958ddb224eabb5db7ee47388f882c6371c8852"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Rust_Mask.png",
+      "bytes": 4674051,
+      "sha256": "b2d1dcf2dc4e60df657935e1d99c183262f12e21cb532928f3efd90dfaf1b2ee"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Rust_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "00773e08b83696bc96dfa375a8a6c0adcf42d9b75e18059b3744592b53a1dd48"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Rust_Normal.jpg",
+      "bytes": 3124287,
+      "sha256": "3f6dae194f9d53a74d470bd4129c8a8a98b98afc932c005e25ac8b88a4102750"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Rust_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "b390f5bb1c95be6224b439830b9eeba03f2526baeaf59d00619d4c3fab67472a"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Sheet_BaseColor.jpg",
+      "bytes": 3471926,
+      "sha256": "417d91f40cd2d943ba6c7fd8ec7aaa8cb274e7bcbe1bbdf99b1663dd64eaff9f"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Sheet_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "924fc3093ca5a1e1e09aca51869c6dfebc6d7db4fb452eb9c862582a605ba213"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Sheet_Mask.png",
+      "bytes": 2588545,
+      "sha256": "7ad15c3a92ca3a2622a9289aa1771a3835ea9308e1743973a69dd28ce3121f1f"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Sheet_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "2d6844da8ca344f97607058085c6e247779af6ac127d59c5fd9e525c52c54283"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Sheet_Normal.jpg",
+      "bytes": 3039217,
+      "sha256": "d17cbb9a0eb965f6d1d2d3f2fb90792ff9dd1c2e1d36de2d37b724273e0d7622"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Sheet_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "5caaf1b51cb2de38c0304d2b36cf21d1595d7b5fa99dadc8cf3b875ad8105f5b"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Siding_BaseColor.jpg",
+      "bytes": 2848500,
+      "sha256": "d7196138e822d8b60423b574e3262ccab59237de75735984ce8c66ef4142f83c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Siding_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "e09ccfa59e4a95a953a31f37583f267b753df253c26e9bda0ba03a2a2fb4e623"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Siding_Mask.png",
+      "bytes": 3960652,
+      "sha256": "038a1c02cfdd67c8eb79beaa15e6d83b795c777d4d201c4164bdd8619a70c24a"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Siding_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "1663c279de54d3bb450a3891cbc8bf5ed041fe36e6bda432ad4808c47f1fab35"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Siding_Normal.jpg",
+      "bytes": 3497557,
+      "sha256": "c030e5b00969ab8a4dbebd59c85ee5fcc768dcba0a2b95b417b619d4ab49aeba"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Siding_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "2043a9806e582e6973c81fe34493e7ff424ad3d512fd0afffd952cda78815e04"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Timber_BaseColor.jpg",
+      "bytes": 4842221,
+      "sha256": "ad8bf7a025995b8d3aa66958b091ee65b444911bd1451ae2dfeebd4202ce04ed"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Timber_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "6797339c5d80a93ba7e4e7d14456521772e893d3377a1a9b09b826b48bc9f446"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Timber_Mask.png",
+      "bytes": 6689240,
+      "sha256": "62b99e564f6482e5dcbdcb29bc687ea86786460de7b6bad1b74a41520c124a8c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Timber_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "75015d059bf865699a2fb221b6e587897e13aae57f730a7ce2efdf3a6274da0f"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Timber_Normal.jpg",
+      "bytes": 5763784,
+      "sha256": "bfc18907ea99579b51ff7a1b2c054eaed7202201afdd592e47203e71d9d6ddb3"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/Timber_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "7694fb0700ba1a37409b36c2e3f97b7cd9376d23182194cd469a04b171a37729"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/TreadPlate_BaseColor.jpg",
+      "bytes": 3160186,
+      "sha256": "f4528e4196b8b6a1595e96def3441b21cde6d18c4c36c2ef2ee98d08d4cad985"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/TreadPlate_BaseColor.jpg.meta",
+      "bytes": 60,
+      "sha256": "ec4cee369334f1f0e635d93a3b52adc1203b29465aa653e72857ef5e51d41f4c"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/TreadPlate_Mask.png",
+      "bytes": 8266453,
+      "sha256": "cbacf642457bbcfb478392cddae35d5a550a34160a6920110385debe5cfe59d4"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/TreadPlate_Mask.png.meta",
+      "bytes": 60,
+      "sha256": "93f2a270b4cb10d2163113a0510bb3f0ca2f9f7faf6d56c9d600237942c3b641"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/TreadPlate_Normal.jpg",
+      "bytes": 4327450,
+      "sha256": "4a04942a07841debd937faaa8ba6f1c802b29ee8fb251422093eb4e8e6e4d333"
+    },
+    {
+      "file": "unity/Kopalnia/Textures/TreadPlate_Normal.jpg.meta",
+      "bytes": 60,
+      "sha256": "b8b028811775745a595fe3b4962cfd0161bfbc64cc2265c18daf2b476fa3677a"
+    },
+    {
+      "file": "widoki/01_plac_z_gory.jpg",
+      "bytes": 529779,
+      "sha256": "b5c64f819a156ac408c7ff55d40211b408f821d28d422f4fba34b0dc99276261"
+    },
+    {
+      "file": "widoki/02_silos.jpg",
+      "bytes": 422587,
+      "sha256": "a2426169d0cb7b6fa0df24a0426099083588ab5470b0fcd76e922d1add6fe941"
+    },
+    {
+      "file": "widoki/03_szyb.jpg",
+      "bytes": 343304,
+      "sha256": "27cb7b2979e9728d3bd1d563a6d60cbbed65e0ebc1c629263d8cc01d0fa9c36d"
+    },
+    {
+      "file": "widoki/04_upadowa_wjazd.jpg",
+      "bytes": 410640,
+      "sha256": "e6825a37e0ebfac3442f8f96c0d847820b71e08ea82cccb2295e01c3142fd2ae"
+    },
+    {
+      "file": "widoki/05_noc.jpg",
+      "bytes": 293277,
+      "sha256": "04ddc9d405fa8e4409761c64e5d3cc671cab165a5d30c498b0d9e9aff3af4b40"
+    },
+    {
+      "file": "widoki/06_wysyp_wozkow.jpg",
+      "bytes": 414169,
+      "sha256": "43a625d5021586311f11ea5acb411c774aa5abe1d00fcad08083114b921395fb"
+    },
+    {
+      "file": "widoki/07_warsztat.jpg",
+      "bytes": 442447,
+      "sha256": "56857f5580769632f2c593815953db95775da22e2c6c92633039250b56f83e18"
+    },
+    {
+      "file": "widoki/08_przodek_skrzynia.jpg",
+      "bytes": 387103,
+      "sha256": "7dedde76c780f052cd03d030748cf26071f655d0e54c8ddc4ba0dbd37e25011d"
+    },
+    {
+      "file": "widoki/09_stol_z_lista.jpg",
+      "bytes": 333211,
+      "sha256": "fc169748a1694e23f0834e791496afd0817daf0b244dabb98dfb9f508f05b38a"
+    },
+    {
+      "file": "widoki/10_chodnik.jpg",
+      "bytes": 174147,
+      "sha256": "97d4e22d0ea5e3dcfd20750ffd1f38a26f1b91376e7a01ee52b0afd0e6ab962d"
+    },
+    {
+      "file": "widoki/rzut.png",
+      "bytes": 361130,
+      "sha256": "bebdd15e7248913c733fedd15e70a4ad13ff257b900a94e16d42689ee0465260"
+    },
+    {
+      "file": "zrodla/build.py",
+      "bytes": 15102,
+      "sha256": "e78019d889b312e10bb2522c90d752e2c1dc2a2046798ab661b32a4da52f91bc"
+    },
+    {
+      "file": "zrodla/geo.py",
+      "bytes": 17495,
+      "sha256": "2a8af4ed86da4634226dd4268c62213da9339e592d6d94f97e33a9ac18af3543"
+    },
+    {
+      "file": "zrodla/kbf.py",
+      "bytes": 1673,
+      "sha256": "ab97ebe3d1219568f9ba4603cb4f70d85dedacaa8e4f3a6daf177b542fe9de30"
+    },
+    {
+      "file": "zrodla/kbuild.py",
+      "bytes": 14290,
+      "sha256": "0177a64b33455460d1296d1f68d0320d094c866fb2fcb07a2ff9b839237d7b45"
+    },
+    {
+      "file": "zrodla/kexp.py",
+      "bytes": 2281,
+      "sha256": "ed4b52634e3f29d953d8e56e8b615759c09d982a99b96f24a5c649f4b9e6dbb3"
+    },
+    {
+      "file": "zrodla/kluz.py",
+      "bytes": 1959,
+      "sha256": "54cce4d1e8690ed78faec8636958f45efe1e33997d12677da6b256751bc9d77b"
+    },
+    {
+      "file": "zrodla/kop_tex.py",
+      "bytes": 11509,
+      "sha256": "5df48576eed113ce7afe91e596d40bc674b5d367863531851e4aeaeffa29efe7"
+    },
+    {
+      "file": "zrodla/kprz.py",
+      "bytes": 2560,
+      "sha256": "b90926667106ea3a9a7ab1a530606bb89137ba06d872fb06024fcfbadefb0914"
+    },
+    {
+      "file": "zrodla/krek.py",
+      "bytes": 4859,
+      "sha256": "bbe20d9f622dd2a829f2392c4957e67c2af119c29d44f742d9dd5350cc12428c"
+    },
+    {
+      "file": "zrodla/krzut.py",
+      "bytes": 4273,
+      "sha256": "08bb86957e8d9c8f200e63c2a10d056e26f749a2fbaec496d8b89ff664d5ef04"
+    },
+    {
+      "file": "zrodla/ksnd.py",
+      "bytes": 6545,
+      "sha256": "f00a38bb2798b6e55eea018df60b3094aa46c9b28bce01bfa81d8b5c5f76b975"
+    },
+    {
+      "file": "zrodla/mine.py",
+      "bytes": 106385,
+      "sha256": "d741c52ff5109e9e414ca59e64aebfca12cdd88df1fdf732e39a6e5709623b91"
+    },
+    {
+      "file": "zrodla/mk.py",
+      "bytes": 9369,
+      "sha256": "a613b8a44cdc47add67b6a18f3bf143b39bf964d367a67bb557168f0a346161e"
+    },
+    {
+      "file": "zrodla/proba_dzialania/Main.cs",
+      "bytes": 22828,
+      "sha256": "0fff53e39d919b9b59852d8ecb5fd6d8461ad4742605a518c6e0fa17731776f0"
+    },
+    {
+      "file": "zrodla/proba_dzialania/Rig.cs",
+      "bytes": 7920,
+      "sha256": "4a7e5592387816df3aa21d50441eaa5d36652ea3be1ccf95e0fefd2642a61196"
+    },
+    {
+      "file": "zrodla/proba_dzialania/Unity.cs",
+      "bytes": 29210,
+      "sha256": "757ca0ec6374572ab52dcea62ae9d7569a59be140863868e8559c5a84114578b"
+    },
+    {
+      "file": "zrodla/proba_dzialania/kanch.json",
+      "bytes": 5888,
+      "sha256": "b9ac4460cb1c25ff8f1949042b878564b3943cbe36b82c9ec3c071b94b0b3131"
+    },
+    {
+      "file": "zrodla/proba_dzialania/minisim2.csproj",
+      "bytes": 979,
+      "sha256": "5dd809edcc1a8a8dac7175a1ea8f78bdb7aab408aa66da80dee7f31253d293c9"
+    },
+    {
+      "file": "zrodla/proba_dzialania/nodes.txt",
+      "bytes": 1111,
+      "sha256": "7f467e92f262df42e0ab5dbec3e5edf555b6608fc6733dcdaf49dbb2758278ab"
+    },
+    {
+      "file": "zrodla/real.py",
+      "bytes": 10305,
+      "sha256": "4fa2edc70472684b5adcacd7bacffd14a22ff1d2454d0ef51bd9f4b95e09c92b"
+    },
+    {
+      "file": "zrodla/real/fetch.py",
+      "bytes": 2833,
+      "sha256": "7d4b4619d14fa12537ce6c18c80835eeb22fe8bdb155b516f8597578796cb249"
+    },
+    {
+      "file": "zrodla/rekw.json",
+      "bytes": 811,
+      "sha256": "9f1bc6ed84136453511d241fd5967e3491d915629b7708fc91a5a6a970fa8dfc"
+    },
+    {
+      "file": "zrodla/sdf.py",
+      "bytes": 13427,
+      "sha256": "9e664c6bdaa7d89b527f41bba44f787460ee8fef827cc76e969b294045ba726e"
+    }
+  ]
+}
