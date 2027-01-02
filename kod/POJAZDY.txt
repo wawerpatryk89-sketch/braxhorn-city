@@ -1,7 +1,6 @@
 POJAZDY I SIŁOWNIA Z NAGRAŃ LUDZI: jak tego użyć w grze (Windows, Unity)
 =======================================================================
-Oddane 2.01.2027 po południu. To dodatek do paczki ruchy-postaci. Zastępuje paczkę ruchy-pojazdy z rana: tamtej nie używać,
-wsiadanie do auta było w niej złe (stopy i dłonie odjeżdżały, drzwi szły bez ręki).
+Oddane 2.01.2027. Część paczki ruchy-postaci-v2, na początek przeczytaj CZYTAJ.txt.
 
 CO TO JEST
 Auta (kierowca i pasażer), motor, skuter, rower, hulajnoga i 23 ćwiczenia z siłowni i obozu. Razem 66 ruchów na postać.
@@ -9,7 +8,8 @@ Właściciel chce wyłącznie ruchów z nagrań prawdziwych ludzi, bez wyginania
 dokładnie z nagrania. Ręce i nogi są dosunięte tylko o tyle, ile brakuje do kierownicy, pedału albo sztangi.
 Nie dokładać do tego własnego pochylania tułowia ani własnego IK na całe ciało.
 
-SAMOCHODY: GRA LICZY TO SAMA, DLA KAŻDEGO AUTA (zacznij od Kod_Unity/WPIECIE.txt)
+SAMOCHODY: GŁÓWNE WSIADANIE, GRA LICZY JE SAMA DLA KAŻDEGO AUTA (zacznij od Kod_Unity/WPIECIE.txt)
+Właściciel, 2.01.2027, 17:27: to ma być główne wsiadanie do auta w całej grze.
 Właściciel, 2.01.2027, 14:34: wsiadanie ma się samo dopasować do każdego samochodu, bezpośrednio w grze: każde auto ma drzwi
 w innym miejscu i na innej wysokości, a postać ma naprawdę łapać drzwi, otwierać je i zamykać.
 Kod_Unity robi dokładnie to. Mierzy samochód, który stoi w scenie (klamka, drzwi, próg, dach, fotel, kierownica) i liczy
@@ -18,14 +18,12 @@ Potrzebne są pliki ZycieMM/Auto/<postać>.bytes, są w środku dla wszystkich 9
 Ruchy s4, r8 i gmc z ZycieMM/Pojazdy to gotowe przykłady na trzy auta, do scenek i filmów. Do jazdy w mieście używać Kod_Unity.
 Kamery przy wsiadaniu nie ruszać.
 
-PLIKI W TEJ PACZCE
+PLIKI W TEJ PACZCE (ZycieMM leży w DoUnity/Assets/PlayableGenerated/Mistrzowie/Zycie/Resources)
 Kod_Unity                        wsiadanie do każdego auta: 5 plików .cs i WPIECIE.txt, co i gdzie dopisać
 ZycieMM/Auto/<postać>.bytes      dane postaci dla Kod_Unity, około 400 KB każda
 ZycieMM/Pojazdy/<postać>.bytes   ruchy, ten sam zapis BRW1 i te same 52 kości co ZycieMM/Wlasne
 ZycieMM/Pojazdy/<postać>.json    tory do tych ruchów: drzwi, przechył, kierownica, korba, droga, sprzęt
    Gotowe: Brax, Nyxa, Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog, kurier, doradczyni.
-narzedzie                        nowe pliki narzędzia. Skopiuj je na folder narzedzie z paczki ruchy-postaci i zgódź się
-                                 na podmianę. Potem URUCHOM.bat jak zwykle.
 Film_auta.mp4, Film_motor_rower_hulajnoga.mp4, Film_silownia.mp4   tak ma to wyglądać. Po lewej człowiek z nagrania, po prawej postać.
 
 RESZTA POSTACI

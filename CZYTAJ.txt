@@ -1,34 +1,29 @@
-NOWE, 2.01.2027 po południu: WSIADANIE DO KAŻDEGO AUTA, LICZONE SAMO W GRZE, oraz pojazdy i siłownia z nagrań ludzi (98 MB)
-  powershell -ExecutionPolicy Bypass -File pobierz_paczke.ps1 -Galaz ruchy-postaci -Nazwa ruchy-pojazdy2
-Zacznij od Kod_Unity/WPIECIE.txt: pięć plików .cs, jedna linia w BraxCialo.cs i cztery w BraxChampionsCar.cs. Gra sama mierzy każdy
-samochód i dopasowuje do niego ruch nagranego człowieka: łapie klamkę, otwiera, wsiada, zamyka. Działa z drzwiami w bok i do góry.
-Poza autami: motor, skuter, rower, hulajnoga i 23 ćwiczenia, opis w POJAZDY.txt. W środku trzy filmy, jak to ma wyglądać.
-Ten sam kod i opis są otwarte w kod/Kod_Unity i kod/POJAZDY.txt. Poprawki do kodu będą tam, bez nowej paczki.
-Poranna paczka ruchy-pojazdy jest wycofana. Kto ją pobrał, niech jej nie używa: wsiadanie do auta było w niej złe.
-W Unity jeszcze nie uruchomione. Najpierw Brax i car_rev, pokazać właścicielowi, potem reszta.
+RUCHY POSTACI, WERSJA 2: JEDNA PACZKA ZE WSZYSTKIM (Miasto Mistrzów, Windows)
+Dla wykonawcy, który pracuje w Unity. 2.01.2027, wieczorem. Jest tu tylko ta jedna wersja.
 
-RUCHY POSTACI: NARZĘDZIE I GOTOWE PLIKI DO GRY (Miasto Mistrzów, Windows)
-Dla wykonawcy, który pracuje w Unity. Zapisane na polecenie właściciela, 2.01.2027, 00:05.
-
-Co to jest: narzędzie do oglądania, dobierania i zapisywania ruchów każdej postaci oraz gotowe pliki .bytes dla 93 postaci.
-Paczka jest zamknięta kluczem publicznym właściciela (paczka_pc/zamknij.py). Otworzy ją tylko komputer, który ma klucz.xml.
+GŁÓWNE WSIADANIE DO AUTA (decyzja właściciela, 2.01.2027, 17:27)
+W całej grze ma być jedno wsiadanie do samochodu: to z folderu kod/Kod_Unity. Zacznij od WPIECIE.txt.
+Gra sama mierzy każdy samochód i dopasowuje do niego ruch nagranego człowieka: postać łapie klamkę, otwiera drzwi, wsiada i zamyka.
+Działa z drzwiami w bok i do góry. Kamer nie rusza. Nie robić innego wsiadania i nie wracać do starych ruchów.
 
 Pobranie na komputerze z grą, z folderu BRAXHORN\pobieranie:
-  powershell -ExecutionPolicy Bypass -File pobierz_paczke.ps1 -Galaz ruchy-postaci -Nazwa ruchy-postaci
-Paczka ma 742 MB i rozpakuje się do BRAXHORN\paczki\ruchy-postaci. Potem zacznij od CZYTAJ.txt w środku.
+  powershell -ExecutionPolicy Bypass -File pobierz_paczke.ps1 -Galaz ruchy-postaci -Nazwa ruchy-postaci-v2
+Paczka ma 836 MB i rozpakuje się do BRAXHORN\paczki\ruchy-postaci-v2. Potem zacznij od CZYTAJ.txt w środku.
+Jest zamknięta kluczem publicznym właściciela (paczka_pc/zamknij.py). Otworzy ją tylko komputer, który ma klucz.xml.
+
+Stare paczki ruchy-postaci, ruchy-pojazdy i ruchy-pojazdy2 są wycofane i usunięte stąd. Kto je pobrał, niech je skasuje u siebie.
+Kto wgrał już pliki z ruchy-postaci do projektu: podmienia cały folder ZycieMM/Wlasne.
+
+Co jest w środku: narzędzie (URUCHOM.bat, działa bez internetu), ruchy 93 postaci, dane 93 postaci do wsiadania do auta,
+motor, skuter, rower, hulajnoga, 23 ćwiczenia, kod do Unity, spis ruchów każdej postaci i trzy filmy.
 
 Decyzja właściciela, 2.01.2027, 00:46: z tego mają być animacje do całej gry, dla NPC-ów i dla wszystkich, także dla zawodników ligi.
-W CZYTAJ.txt w środku paczki jest jeszcze starsze zdanie, że liga tylko za osobną zgodą. Obowiązuje to, co tutaj i na tablicy.
+Walk w plikach nie ma, więc walki zostają takie, jakie są. Najpierw kopia starego folderu i jedna postać, pokazać właścicielowi, potem wszyscy.
 
-Najkrócej:
-1. URUCHOM.bat włącza narzędzie w przeglądarce.
-2. DoUnity: pliki do Assets/PlayableGenerated/Mistrzowie/Zycie/Resources/ZycieMM/Wlasne. Najpierw kopia starego folderu i jedna postać.
-   Obejrzeć w grze z bliska, pokazać właścicielowi, potem wszyscy.
-3. Format BRW1 bez zmian, kodu gry nie trzeba ruszać. Walk w plikach nie ma, więc walki zostają takie, jakie są.
-
-Sprawdzone poza Unity: wszystkie pliki odczytane tak, jak czyta je gra, zero błędów.
+Sprawdzone poza Unity: wszystkie pliki odczytane kodem gry, zero błędów. Narzędzie z paczki uruchomione bez internetu.
 Niesprawdzone: wygląd w Unity, pamięć i płynność, URUCHOM.bat na prawdziwym Windowsie, otwarcie paczki kluczem właściciela.
+Pierwszy test wsiadania: Brax i car_rev.
 Nie ma jeszcze: mimiki w zapisie do gry. Działa tylko w narzędziu.
 
-Folder kod: sam kod narzędzia, bez ruchów i bez modeli, do przejrzenia bez klucza.
+Folder kod: sam kod, bez ruchów i bez modeli, do przejrzenia bez klucza. Poprawki do Kod_Unity będą się pojawiać tutaj.
 Gałęzi nie scalać z grą. Zawartości paczki nie wypychać otwarcie, repozytorium jest publiczne.

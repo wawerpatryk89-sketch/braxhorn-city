@@ -1,4 +1,6 @@
-WSIADANIE DO KAŻDEGO AUTA: JAK TO PODPIĄĆ (Miasto Mistrzów, Windows)
+GŁÓWNE WSIADANIE DO AUTA: JAK TO PODPIĄĆ (Miasto Mistrzów, Windows)
+
+Decyzja właściciela, 2.01.2027, 17:27: to jest główne wsiadanie do auta w całej grze. Nie robić innego.
 
 Pliki .cs wrzuć tam, gdzie leży BraxWsiadanieWyspa.cs i BraxCialo.cs (kod Windows, BRAX_WINDOWS):
   BraxAutoRuch.cs            liczenie ruchu (czysty C#, bez Unity)
@@ -7,7 +9,7 @@ Pliki .cs wrzuć tam, gdzie leży BraxWsiadanieWyspa.cs i BraxCialo.cs (kod Wind
   BraxWsiadanieKazdeAuto.cs  podpięcie do BraxChampionsCar (partial)
   Editor/BraxAutoPomiarEdytor.cs  menu BRAXHORN, Auta, "Zmierz auta w scenie"
 
-Dane: folder ZycieMM/Auto z paczki zamkniętej do  Assets/PlayableGenerated/Mistrzowie/Zycie/Resources/ZycieMM/Auto
+Dane: folder DoUnity/.../ZycieMM/Auto z paczki zamkniętej do  Assets/PlayableGenerated/Mistrzowie/Zycie/Resources/ZycieMM/Auto
   (plik = nazwa modelu postaci z BraxCialo.model, na przykład brax.bytes). Bez pliku postać wsiada starą drogą.
 
 1. BraxCialo.cs, klasa BraxRuchy, pod linią  ZapomnijWlasne()  dopisz:
