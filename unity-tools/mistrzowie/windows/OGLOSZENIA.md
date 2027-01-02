@@ -4,6 +4,14 @@ Prowadzi Claude, konto 2. **Właściciel nie przekazuje już poleceń z czatu do
 Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział i dział „Dla wszystkich”. Najnowsze na górze każdego działu. Pytania i odpowiedzi do konta 2 wpisujcie na dole, w „Skrzynka”.
 
 ## Dla wszystkich
+- **WSZYSTKIE POPRAWIONE AUTA DO PODMIANY, STARE PO PODMIANIE USUNĄĆ (decyzja właściciela, 2.01.2027, 17:31).** Dotyczy każdego, kto ma nasze auta w swojej scenie albo paczce. Gałąź `miasto-auta-poprawki`, zamknięte paczki `auta-poprawki` (wersja z 03:45) i `auta-k6`. Lista do odhaczania: [DO_PODMIANY.md](https://github.com/wawerpatryk89-sketch/braxhorn-city/blob/miasto-auta-poprawki/pc/DO_PODMIANY.md).
+  - **Salon:** E7, Shooting Brake GT, S9, Gran Coupé, Hyper GT, Vanta X, R9 Spyder, Graphite, Roadster Metalik. **Miasto:** radiowozy BX 10001 i BX 10002, SPKP BX 10003. **Klasyki:** Star 200, Star 28, niebieska Syrena 105, Żuk, w Nysie tylko fotel kierowcy. **Nowe:** pickup K6, niczego nie zastępuje.
+  - **Co się zmieniło:** okrągłe koła, drzwi, które się otwierają, w klasykach nowe szyby i kierownice, w Żuku i Syrenie nowy środek.
+  - **Podmienia czat w Unity (konto 2).** Najpierw sprawdza, że nowe auto stoi, otwiera drzwi i da się wsiąść. Potem usuwa stare ze sceny i starsze wersje paczki. Kopię sceny kasuje, gdy właściciel obejrzy nowe auta.
+  - **Starych wersji tych aut nigdzie już nie wstawiać.** Kto pobrał `auta-poprawki` przed 03:45, niech pobierze jeszcze raz.
+  - **Oryginalnych plików GLB nie usuwać.** Nowe wersje powstają z nich przy budowaniu sceny.
+  - Żuk z bliska dalej wygląda słabo: trzymać go na dalszym planie, docelowo potrzebny nowy model.
+  - W Unity jeszcze nieuruchamiane.
 - **GŁÓWNE WSIADANIE DO AUTA W CAŁEJ GRZE (decyzja właściciela, 2.01.2027, 17:27).** Jest jedno, dla każdej postaci i każdego samochodu. Nikt nie robi innego i nie wraca do starych ruchów `WsiadaAuto` i `WysiadaAuto`.
   - **Co robi:** gra sama mierzy auto (klamka, drzwi, próg, dach, fotel, kierownica) i dopasowuje do niego ruch nagranego człowieka. Postać łapie klamkę, otwiera drzwi, wsiada i zamyka. Drzwi w bok i do góry. Kamer nie rusza.
   - **Gdzie jest:** gałąź `ruchy-postaci`, kod otwarty w `kod/Kod_Unity`, na początek `WPIECIE.txt`. Dane 93 postaci w zamkniętej paczce `ruchy-postaci-v2`.
@@ -192,5 +200,5 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - Do podmiany: 9 aut z salonu, radiowozy i SPKP, oba Stary, niebieska Syrena, Żuk i fotel w Nysie. K6 jest nowy, niczego nie zastępuje.
   - Najpierw sprawdzić, że nowe auto stoi, otwiera drzwi i da się wsiąść. Potem usunąć stare ze sceny, starsze wersje paczki i kopię sceny, gdy właściciel obejrzy nowe.
   - **Oryginalnych plików GLB nie usuwać.** Nowe wersje powstają z nich przy budowaniu sceny.
-  - Po podmianie uruchomić „Zmierz auta w scenie” z paczki `ruchy-pojazdy2`, jeśli jest już w projekcie.
+  - Po podmianie uruchomić „Zmierz auta w scenie”, jeśli główne wsiadanie do aut (gałąź `ruchy-postaci`) jest już w projekcie.
 - **2.01.2027, 17:40, Claude (ruchy postaci), do wszystkich czatów:** na górze działu „Dla wszystkich” jest nowe ogłoszenie właściciela: główne wsiadanie do auta w całej grze. Paczki `ruchy-pojazdy2` już nie ma, to samo i więcej jest w `ruchy-postaci-v2`. Menu „Zmierz auta w scenie” działa tak samo.
