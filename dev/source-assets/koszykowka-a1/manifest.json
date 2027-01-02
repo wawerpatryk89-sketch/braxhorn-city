@@ -1,0 +1,382 @@
+{
+ "name": "Koszykówka i streetball przy Arenie A1",
+ "unit": "1 m",
+ "unityOrigin": "środek działki, poziom terenu",
+ "unityWorld": [
+  582,
+  0.2071,
+  992
+ ],
+ "plot": {
+  "x": [
+   550,
+   614
+  ],
+  "z": [
+   946,
+   1038
+  ]
+ },
+ "files": [
+  {
+   "file": "Koszykowka_A1.blend",
+   "bytes": 5703633,
+   "sha256": "5ec20a5da23afc2637d2d61bc762580f1f35fd34fd6957a3872b75ba4151d43c"
+  },
+  {
+   "file": "Koszykowka_Rzut.pdf",
+   "bytes": 126861,
+   "sha256": "8646bbfe5ff4a49e35f2ac9c419073251e1b3eec0ebd283934fa5e138728da1d"
+  },
+  {
+   "file": "Obrys_wyciecia.json",
+   "bytes": 9112,
+   "sha256": "b6096c788e91f294c78ab556438bc8a2b0573a448c161d86497bd243636bc033"
+  },
+  {
+   "file": "README.md",
+   "bytes": 6942,
+   "sha256": "8d77f8f81e9ec4f174900cb4f3b5a5ca8dbff903c296b05be802e857b05343d6"
+  },
+  {
+   "file": "Raport_importu.md",
+   "bytes": 7479,
+   "sha256": "f471c397c99a6255ac23d7af3f32b3ae2389e94b2632dcec6be061f1f2ce3149"
+  },
+  {
+   "file": "Test_ruchu.mp4",
+   "bytes": 4563791,
+   "sha256": "f57dda117c090bd1815da46b5ceb73e339c1ee6e92dcd0302fa6e3fe9b8aacc9"
+  },
+  {
+   "file": "GLB/KOS_01_Nawierzchnie.glb",
+   "bytes": 948300,
+   "sha256": "ea4bfbed99e1609b9c2bfdc6b6acd268bb8c17cdf757fdc90d8847ce9f746ba6"
+  },
+  {
+   "file": "GLB/KOS_02_Kosze.glb",
+   "bytes": 7188820,
+   "sha256": "ae41406bac2ac0eabbe55b354ca8995ef50e7e46174fecca81091c4659dd43dc"
+  },
+  {
+   "file": "GLB/KOS_03_Taras.glb",
+   "bytes": 612356,
+   "sha256": "08af32872bff309872e31102118cdb9e19f4dd0ed6c6ce7589ddb09137171251"
+  },
+  {
+   "file": "GLB/KOS_04_Kiosk.glb",
+   "bytes": 1424436,
+   "sha256": "75c80a3c44ff3b2b71a312ab87f39e42173094e54352bc40696ea77d34156ab2"
+  },
+  {
+   "file": "GLB/KOS_05_Stolik_i_Tablice.glb",
+   "bytes": 558928,
+   "sha256": "699e41933c0e4ca73f0a4d86604105d2e29ed41767d551ef49b8aaf7ee27ab5d"
+  },
+  {
+   "file": "GLB/KOS_06_Maszty.glb",
+   "bytes": 563716,
+   "sha256": "bf51250f3656e07c7459b6efe0edcfbbbabe76a18afe5d03787fb4ec72f5c20a"
+  },
+  {
+   "file": "GLB/KOS_07_Mala_Architektura.glb",
+   "bytes": 390416,
+   "sha256": "c1d84cdb97606c08513e2968527d8e2caa4d36cead97235b7bc1c26a85010325"
+  },
+  {
+   "file": "GLB/KOS_08_Zielen.glb",
+   "bytes": 1230900,
+   "sha256": "a73245ed2c802f2f4e6e24ea349b85fab5c625a75aedee01a5a7b2a410a02e06"
+  },
+  {
+   "file": "GLB/KOS_09_Kolizje.glb",
+   "bytes": 217508,
+   "sha256": "f70c9f85ae59f7ee112f6ccd30a7a7883301d6e6ba6710f0011e14a4cdab1538"
+  },
+  {
+   "file": "GLB/KOS_10_Gniazda.glb",
+   "bytes": 14268,
+   "sha256": "71bdd42466829e84203902fa2ef8049d58a51ea990aae904f7f5637436549c83"
+  },
+  {
+   "file": "GLB/KOS_11_Kaluze.glb",
+   "bytes": 71804,
+   "sha256": "a5df45209e2f49a5f7a02724d4cc45a0d373a84bfc3c48b79c0a0fa71aa1d41f"
+  },
+  {
+   "file": "Textures/KOS_Beton_BC.png",
+   "bytes": 22846562,
+   "sha256": "595d43be1fcc7c13c848cd6b7a0bdc9582e8f9a764c8edec8bace8390addc5ee"
+  },
+  {
+   "file": "Textures/KOS_Beton_N.png",
+   "bytes": 30109146,
+   "sha256": "edd14c4701a0c1911110a9ff0a62c696ace5a73287c4c9ce8c8d879f055c4162"
+  },
+  {
+   "file": "Textures/KOS_Beton_ORM.png",
+   "bytes": 23145475,
+   "sha256": "5693aa6daacafcf39a560f161374296aae413f5077778f49567c2aa152661a1e"
+  },
+  {
+   "file": "Textures/KOS_Dekale_BC.png",
+   "bytes": 15744003,
+   "sha256": "91d5fdf9a68566fd9db407a726bc4fcb62e8a6508631f6a629e992d51e7deed5"
+  },
+  {
+   "file": "Textures/KOS_Dekale_N.png",
+   "bytes": 4632306,
+   "sha256": "cb60ebecae93e18b955904c95125792e630f937bdbf683afa4f27b2cb545d8f3"
+  },
+  {
+   "file": "Textures/KOS_Dekale_ORM.png",
+   "bytes": 58881,
+   "sha256": "7397fce5b87434bea8f15665c5b659141c36d482a281ba7a2f23133a6a9a14af"
+  },
+  {
+   "file": "Textures/KOS_Detale_BC.png",
+   "bytes": 15748293,
+   "sha256": "d40aebd580eb79d22c412f76ba8d4a284dfb5a1c7dd722a67c8b42d67cd126be"
+  },
+  {
+   "file": "Textures/KOS_Detale_E.png",
+   "bytes": 120932,
+   "sha256": "ba41e6f2f5ed787962c2929c8d6c2ebc4356a2ce80949e3205ba8b1ad8a13544"
+  },
+  {
+   "file": "Textures/KOS_Detale_N.png",
+   "bytes": 12747984,
+   "sha256": "11581f86c999b138d4cc89c98f33bdbb149cd2fec0401ae6b2372f17da11afb1"
+  },
+  {
+   "file": "Textures/KOS_Detale_ORM.png",
+   "bytes": 9115261,
+   "sha256": "fd76d5793a78a8823658f776ababc805053ca7f91775f910cedd74f92bb4e909"
+  },
+  {
+   "file": "Textures/KOS_Drewno_BC.png",
+   "bytes": 9149739,
+   "sha256": "04bd8a0bd75c152431fd089dd27312e56d038914ea119769cf8c65a5f7f26525"
+  },
+  {
+   "file": "Textures/KOS_Drewno_N.png",
+   "bytes": 9997501,
+   "sha256": "c1f33130cc8fac5ffa5ab1c374bd8dd6b95680761f87bfd8aee1db4612e0de32"
+  },
+  {
+   "file": "Textures/KOS_Drewno_ORM.png",
+   "bytes": 7122594,
+   "sha256": "f144a0feded68d51c799841b0da95bfffc6c4eba95fc7aa9fb2311799270a4bf"
+  },
+  {
+   "file": "Textures/KOS_Gleba_BC.png",
+   "bytes": 24635330,
+   "sha256": "1ff547de4c67b38a4d880a3e44f47f473661f8578047ecf421530d207db9242c"
+  },
+  {
+   "file": "Textures/KOS_Gleba_N.png",
+   "bytes": 41881087,
+   "sha256": "cbc253f08a0e89516505ca9dff55ef3ba953f7f627efe529c83f9bd3614d3abd"
+  },
+  {
+   "file": "Textures/KOS_Gleba_ORM.png",
+   "bytes": 23519743,
+   "sha256": "fa4f4ab929fcafd3d9776ed01f28a4ebf76eba7267ffad5147b33ec84247f9c8"
+  },
+  {
+   "file": "Textures/KOS_Kaluze_BC.png",
+   "bytes": 386150,
+   "sha256": "a78a6c739e6380e94db4ceabb7b5b4fbde40e72a20c87fa3f3ffcf0a30574303"
+  },
+  {
+   "file": "Textures/KOS_Kostka_BC.png",
+   "bytes": 29499308,
+   "sha256": "20e410e9ecfc855aab974b9e4e137a38429332bbe8bf041bbdf95916f1811b6a"
+  },
+  {
+   "file": "Textures/KOS_Kostka_N.png",
+   "bytes": 33246281,
+   "sha256": "e98d7a187b7c436a9b32d9cded9cdc932e7bdcc77ce90f3dd15c1f68a4c80311"
+  },
+  {
+   "file": "Textures/KOS_Kostka_ORM.png",
+   "bytes": 20975310,
+   "sha256": "38649366870671cf053a811c58ed7ef4f8e86cf30867142b13e41a4851cd8b85"
+  },
+  {
+   "file": "Textures/KOS_Maska_Zwilzenia.png",
+   "bytes": 8405195,
+   "sha256": "e59f2f4416e428f5ef8ab6ea210cde829994a2a24994f4f5a4fc1cf461d0f3cc"
+  },
+  {
+   "file": "Textures/KOS_Metal_BC.png",
+   "bytes": 14038704,
+   "sha256": "71805e6e89639ecc56c6f58a29b171cdc42096b2f56dc7228967b9fcd0e42b6e"
+  },
+  {
+   "file": "Textures/KOS_Metal_N.png",
+   "bytes": 10038181,
+   "sha256": "80eabb131ad3437feed6276b72bdf638de9191872c0a60b68adeb3270fa013cc"
+  },
+  {
+   "file": "Textures/KOS_Metal_ORM.png",
+   "bytes": 4503913,
+   "sha256": "f7c81a544aab3aff8720d1100d38bd192e993c8066064fdb60183998f58688a9"
+  },
+  {
+   "file": "Textures/KOS_Nawierzchnia_Cegla_BC.png",
+   "bytes": 23036542,
+   "sha256": "6e1a854f76c9f1495f259cfb3ac9b921630c4539d77678871317fcd450d5dad4"
+  },
+  {
+   "file": "Textures/KOS_Nawierzchnia_Linie_BC.png",
+   "bytes": 25517887,
+   "sha256": "ab5f47b9f7c6afad514886d5b6f4f40bf2607aef55a893385de938f245e25cee"
+  },
+  {
+   "file": "Textures/KOS_Nawierzchnia_N.png",
+   "bytes": 35266089,
+   "sha256": "46d5643895bdb2c5a985b3d55d0ba170ebf2304759fd839cb04b69663e19fc8d"
+  },
+  {
+   "file": "Textures/KOS_Nawierzchnia_ORM.png",
+   "bytes": 25108103,
+   "sha256": "4053f61415524bed441ce8e029637e030442696957a004ca5e7f072b03a45ed8"
+  },
+  {
+   "file": "Textures/KOS_Nawierzchnia_Petrol_BC.png",
+   "bytes": 21873628,
+   "sha256": "de8d2606c8896b1e9bcf7b388c2e1c1a52e68674a7b8d1b41a8aaa6af7e77c16"
+  },
+  {
+   "file": "Textures/KOS_Szklo_BC.png",
+   "bytes": 3624792,
+   "sha256": "80217e4d9d57c9a2092c8e96bef192d4da52b07b936a4924f1e3afff0523c37a"
+  },
+  {
+   "file": "Textures/KOS_Szklo_N.png",
+   "bytes": 12748958,
+   "sha256": "bc93e5f9903b6f9d0f062fb1445a5702998243502c3c403e0462088506d780f2"
+  },
+  {
+   "file": "Textures/KOS_Szklo_ORM.png",
+   "bytes": 3584366,
+   "sha256": "060ddf45028dae5f319cea3bb41c0719f8e7e2d3e811ca2ec1bdb8a77663c2ac"
+  },
+  {
+   "file": "Textures/KOS_Zielen_BC.png",
+   "bytes": 15144384,
+   "sha256": "ec1cf51a5c415fb7e6e23ccae2185440de1bd5ebe38f55c7b6072ba684017614"
+  },
+  {
+   "file": "Textures/KOS_Zielen_N.png",
+   "bytes": 14827454,
+   "sha256": "24afa48c5f654a4009c52725b87c8e1ba34e106ac3587be28f7828a87a4f70f4"
+  },
+  {
+   "file": "Textures/KOS_Zielen_ORM.png",
+   "bytes": 3678302,
+   "sha256": "824b381dd28846eb2caf483e9a860b37645eca69cbf0e7b9e064c318f846d891"
+  },
+  {
+   "file": "Unity/KoszykowkaKosz.cs",
+   "bytes": 2557,
+   "sha256": "085f1504617b7986175ee0133d370a428a2f922b8072d0b980bea54ed3d253a5"
+  },
+  {
+   "file": "Unity/KoszykowkaTablica.cs",
+   "bytes": 1877,
+   "sha256": "9c906b913a820a55828073dd021cc36bdecb025fa319eadb368766de030fdee7"
+  },
+  {
+   "file": "Unity/Editor/KoszykowkaSetup.cs",
+   "bytes": 9395,
+   "sha256": "2f3541880a04036484ca9d5a7acb3d153f070100d9bbdb666e81b73f3f19043d"
+  },
+  {
+   "file": "widoki/czlowiek_deszcz.jpg",
+   "bytes": 188026,
+   "sha256": "9662a6b006efb255248dfabe0a3bf439c8bc7b08c0c865da9cdab30277411ce3"
+  },
+  {
+   "file": "widoki/czlowiek_dzien.jpg",
+   "bytes": 220831,
+   "sha256": "f179ba3be264571f40f3461a4098f1740f3823343cc9381742e2c1ab5d9680f6"
+  },
+  {
+   "file": "widoki/czlowiek_noc.jpg",
+   "bytes": 186276,
+   "sha256": "64670cc2ce07353bd4c8f261ff70514cf18a6b6a3546406028414e2454147e3d"
+  },
+  {
+   "file": "widoki/detal_obreczy_dzien.jpg",
+   "bytes": 302242,
+   "sha256": "4dbeda91f0709828fb07bc6503a896895c159b3d274f537a7c1bc46dbb2af2bc"
+  },
+  {
+   "file": "widoki/kaluza_deszcz.jpg",
+   "bytes": 219998,
+   "sha256": "3b56f1259226862ab0fbd00a3e2ee1ec3a95b73f974ae09636250bd35faccf28"
+  },
+  {
+   "file": "widoki/kiosk_dzien.jpg",
+   "bytes": 309007,
+   "sha256": "a5b47393c0af78c9675a063342024e1a1934cdade58a96f302616878997c5a71"
+  },
+  {
+   "file": "widoki/kiosk_noc.jpg",
+   "bytes": 213653,
+   "sha256": "e1e04156682d2b74f2761cdf6a27eaa83e75b9a50f01cc2df5905f6df990e7f5"
+  },
+  {
+   "file": "widoki/materialy_05_2_30m.jpg",
+   "bytes": 990266,
+   "sha256": "c26107d24b5118bdb5d718cf06c46d3f686017d102d747ce6281062c83d4336e"
+  },
+  {
+   "file": "widoki/odbior_1_bryla.jpg",
+   "bytes": 293122,
+   "sha256": "31a671f070984603a2f7cc29f6424d3d89361593c760bc5bb6c952c4e6210eb7"
+  },
+  {
+   "file": "widoki/polboisko_dzien.jpg",
+   "bytes": 237928,
+   "sha256": "55b28dbb79a1f930f9a1d8be9e923f924546733777820e38d83e6fa062fbdde2"
+  },
+  {
+   "file": "widoki/porownanie_LOD.jpg",
+   "bytes": 879884,
+   "sha256": "caf03aedf1bd24bc9afc67d23d9665ad0689c6e8331eab4dc180b0fa43850f61"
+  },
+  {
+   "file": "widoki/skala_osoba_180.jpg",
+   "bytes": 321427,
+   "sha256": "1ccac21b330c77e78a6946a62690a8c83d3dbd1a36eb92f36ff5bd9bc5218c1e"
+  },
+  {
+   "file": "widoki/taras_dzien.jpg",
+   "bytes": 198760,
+   "sha256": "feae5dd69294237feff98b1123386a7574ad67b59e44a95c43e9acf4f088e648"
+  },
+  {
+   "file": "widoki/ulica_deszcz.jpg",
+   "bytes": 242786,
+   "sha256": "f6272d9f4543270825dc1b19b5afa26dac89d6992fcd5f57aedec0bde19cfb69"
+  },
+  {
+   "file": "widoki/ulica_dzien.jpg",
+   "bytes": 338718,
+   "sha256": "2b793588e13f1070f6846a01016506e23e9c2b40730c2e7a513b1db367756828"
+  },
+  {
+   "file": "widoki/ulica_noc.jpg",
+   "bytes": 261058,
+   "sha256": "6b135197e3dc9a95fbc301053cf946f71b09c3cb94cf3067939617c4c15ee674"
+  },
+  {
+   "file": "widoki/z_gory_dzien.jpg",
+   "bytes": 408439,
+   "sha256": "63db23e246034dadc6aee854363e1d94f7b4f87ebbfd27ecf258edbdd834ef66"
+  }
+ ]
+}
