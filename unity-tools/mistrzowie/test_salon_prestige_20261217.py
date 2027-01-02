@@ -18,7 +18,7 @@ models = re.findall(r'new Auto\s*\{\s*plik\s*=\s*"([^"]+)"', salon)
 
 class SalonPrestige(unittest.TestCase):
     def test_s9_is_auction_only(self):
-        self.assertEqual(len(models), 15)
+        self.assertEqual(len(models), 16)
         self.assertEqual(len(set(models)), len(models))
         self.assertTrue({"E7", "GT4"} <= set(models))
         for key in ["S9", "Imperial", "coupe_bx10013", "gt6_bx10007", "shooting_bx10012"]:

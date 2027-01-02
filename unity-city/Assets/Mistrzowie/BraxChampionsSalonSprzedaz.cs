@@ -184,6 +184,7 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         bool prawy = pliki[i] == "k88_bx10024";
         var seat = new GameObject(prawy ? "fotel kierowcy (prawy)" : "fotel kierowcy (lewy)").transform; seat.SetParent(kopia.transform, false);
         seat.localPosition = new Vector3((prawy ? 1f : -1f) * b.extents.x * .39f, b.min.y + Mathf.Clamp(b.size.y * .28f, .26f, .85f), b.extents.z * .14f);
+        if (pliki[i] == "k6_bx10027") seat.localPosition = new Vector3(-.408f, .93f, .30f) * skala;   // 2.01: pickup - fotel wyżej niż w aucie sportowym (zmierzony w modelu)
         var wejscie = new GameObject("podejście do drzwi kierowcy").transform; wejscie.SetParent(kopia.transform, false);
         wejscie.localPosition = new Vector3(prawy ? b.max.x + .78f * skala : b.min.x - .78f * skala, b.min.y + .04f, seat.localPosition.z - .15f * skala);
         var kola = Kola(kopia.transform, b, i < kolaWzor.Length ? kolaWzor[i] : "", out var kierowane, out float rozstaw);
@@ -209,6 +210,7 @@ public sealed class BraxChampionsSalonSprzedaz : MonoBehaviour, IBraxInterakcja
         // Konstrukcja opony utrzymuje średnicę zewnętrzną przy zmianie obręczy 17–21".
         if (pliki[i] == "E7") car.promienToczenia = .397f;
         else if (pliki[i] == "GT4") car.promienToczenia = .358f;
+        else if (pliki[i] == "k6_bx10027") car.promienToczenia = .448f;
         foreach (var t in kopia.GetComponentsInChildren<Transform>(true))           // 9.12: its own steering wheel turns
         {
             if (t.name == "BX_Kierownica") { car.kierownicaModelu = t; break; }

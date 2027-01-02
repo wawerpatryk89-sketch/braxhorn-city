@@ -1,9 +1,10 @@
-# Auta: okrągłe koła i otwierane drzwi · zadania 99, 100, 103
+# Auta: okrągłe koła, otwierane drzwi i nowy pickup K6 · zadania 99, 100, 103
 
-Dla czatu, który pracuje w Unity. Pobranie na komputerze właściciela:
+Dla czatu, który pracuje w Unity. Pobranie na komputerze właściciela, w tej kolejności:
 
 ```text
 pobierz miasto-auta-poprawki auta-poprawki
+pobierz miasto-auta-poprawki auta-k6
 ```
 
-Zacząć od `paczki/auta-poprawki/CZYTAJ.md`. Kod jest na tej gałęzi, modele tylko w zamkniętej paczce. W edytorze Unity jeszcze nieuruchamiane.
+Zacząć od `paczki/auta-poprawki/CZYTAJ.md`, potem `paczki/auta-k6/CZYTAJ.md`. Modele K6 wgrać przed kodem: salon bez pliku auta nie zbuduje się. Kod jest na tej gałęzi, modele tylko w zamkniętych paczkach. W edytorze Unity jeszcze nieuruchamiane.

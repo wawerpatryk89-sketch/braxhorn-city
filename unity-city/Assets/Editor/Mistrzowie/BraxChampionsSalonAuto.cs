@@ -126,6 +126,7 @@ public static partial class BraxChampionsSalonAuto
     public const string PaczkaAut3 = "pojazdy_salon_03";                              // 9.12 22:38-22:46: two more (auta_salonu_03.py)
     public const string PaczkaAut4 = "pojazdy_salon_04";                              // 10.12 12:15-13:01: his Work cars (auta_salonu_04.py)
     public const string PaczkaAut5 = "pojazdy_salon_05";
+    public const string PaczkaAut6 = "pojazdy_salon_06";                              // 2.01: the K6 pickup (auta_poprawki/k6_salon.py)
     public static readonly Auto[] Auta =
     {
         new Auto { plik = "E7", paczka = Prestige, nazwa = "BRAXHORN E7", dlugosc = 4.93f, x = TurnX, z = TurnZ, yaw = 0f, obrotnica = true,
@@ -169,6 +170,10 @@ public static partial class BraxChampionsSalonAuto
                    farba = "Paint", kola = "Wheel_", opis = "Brytyjski klasyk. BX 10025." },
         new Auto { plik = "gt_bx10026", paczka = PaczkaAut5, nazwa = "BRAXHORN GT V5", dlugosc = 4.759f, x = 1069.7f, z = 274.1f, yaw = 0f, pietro = true,
                    farba = "Paint", kola = "Wheel_", opis = "Sportowe GT V5. BX 10026." },
+        // 2.01 (owner, with Braxhorn_K6.glb: "tego K6 popraw tak samo i go do salonu dopisać"): the pickup on the free floor between
+        // the west entrance and the GRAPHITE, its nose to the main entrance; four doors and the tailgate open (BX_Klapa)
+        new Auto { plik = "k6_bx10027", paczka = PaczkaAut6, nazwa = "BRAXHORN K6", dlugosc = 5.628f, x = 1059f, z = 281.5f, yaw = 60f,
+                   farba = "Paint", kola = "Wheel_", opis = "Terenowy pickup, czworo drzwi i otwierana paka. BX 10027." },
         // 9.12 22:10 (owner: "wstawiasz te dobre wszystkie do salonu ... Najważniejsze do salonu postawiać najlepsze auta"; 21:36
         // "w salonie ... takie połatane, że na pewno ich nie puszczę"): compared close up 9.12 - out of the salon the three Tripo
         // bodies of the gallery (STORM, HYPER, TITAN: pack salon-auta-02 stays, the workflow installs it) and the L8 (its front
@@ -952,7 +957,7 @@ public static partial class BraxChampionsSalonAuto
         {
             if (a.obrotnica) continue;
             // (the configurator's plinth takes its longest model: every BRAXHORN car can stand on it)
-            float py = a.pietro ? FFL1 : FFL0, L = (a.konfig ? Auta.Where(c => !string.IsNullOrEmpty(c.paczka)).Max(c => c.dlugosc) : a.dlugosc) + .5f, Wd = a.konfig || a.paczka == Prestige ? 2.6f : 2.3f;
+            float py = a.pietro ? FFL1 : FFL0, L = (a.konfig ? Auta.Where(c => !string.IsNullOrEmpty(c.paczka)).Max(c => c.dlugosc) : a.dlugosc) + .5f, Wd = a.konfig || a.paczka == Prestige || a.paczka == PaczkaAut6 ? 2.6f : 2.3f;
             var q = Quaternion.Euler(0f, a.yaw, 0f);
             b.RoundedBox(blatCzarny, new Vector3(a.x, py + Podest * .5f, a.z), new Vector3(Wd, Podest, L), .06f, q, 3);
             b.RoundedBox(czerwien, new Vector3(a.x, py + .055f, a.z), new Vector3(Wd + .024f, .03f, L + .024f), .07f, q, 3);
@@ -2033,13 +2038,17 @@ public static partial class BraxChampionsSalonAuto
             case "k88_bx10024": return 1750000;
             case "s62_bx10025": return 1850000;
             case "gt_bx10026": return 2350000;
+            case "k6_bx10027": return 1290000;         // the pickup
             default: throw new InvalidOperationException("Salon | Brak ceny katalogowej " + a.plik);
         }
     }
     static void Sprzedawca(Transform g)
     {
         int n = naSprzedaz.Count;
-        if (n != Auta.Length || Z0+1.5f+(n+1)*BayW>Z1-6f) throw new InvalidOperationException("Salon | Brak auta lub miejsca odbioru.");
+        // 2.01 (the sixteenth car): the west row holds 15 bought cars (its first bay is the S9 auction's), the next wait in the east
+        // row's three bays before the disabled ones
+        int zachod = Mathf.FloorToInt((Z1 - 6f - Z0 - 1.5f) / BayW) - 1;
+        if (n != Auta.Length || n > zachod + 3) throw new InvalidOperationException("Salon | Brak auta lub miejsca odbioru.");
         var s = g.gameObject.AddComponent<BraxChampionsSalonSprzedaz>();
         s.auta = new Transform[n]; s.kolaKodu = new Transform[n]; s.nazwy = new string[n]; s.pliki = new string[n]; s.opisy = new string[n];
         s.kolaWzor = new string[n]; s.ceny = new long[n]; s.punkty = new Vector3[n]; s.odbior = new Transform[n];
@@ -2050,8 +2059,11 @@ public static partial class BraxChampionsSalonAuto
             s.nazwy[i] = a.nazwa; s.pliki[i] = a.plik; s.opisy[i] = a.opis ?? ""; s.kolaWzor[i] = a.kola ?? ""; s.ceny[i] = Cena(a);
             s.punkty[i] = (new Vector3(a.x, y, a.z) + Quaternion.Euler(0f, a.yaw, 0f) * new Vector3(a.plik == "k88_bx10024" ? -1.9f : 1.9f, 0f, .4f)) * K;
             var bay = new GameObject("SALON AUTO | odbiór kupionego auta " + (i + 2) + " | " + a.nazwa).transform; bay.SetParent(g, false);
-            bay.position = new Vector3((HedgeX1 + AisleX0) * .5f, Y, Z0 + 1.5f + (i + 1.5f) * BayW) * K;
-            bay.rotation = Quaternion.Euler(0f, 90f, 0f);
+            float wysun = Mathf.Max(0f, a.dlugosc - BayD + .5f) * .5f;                 // a car longer than the bay: its nose out to the aisle, not its tail in the kerb
+            bool wsch = i >= zachod;
+            bay.position = (wsch ? new Vector3((AisleX1 + EastBaysX1) * .5f - wysun, Y, EastBaysZ0 + .5f + (i - zachod + .5f) * BayW)
+                                 : new Vector3((HedgeX1 + AisleX0) * .5f + wysun, Y, Z0 + 1.5f + (i + 1.5f) * BayW)) * K;
+            bay.rotation = Quaternion.Euler(0f, wsch ? -90f : 90f, 0f);
             s.odbior[i] = bay;
         }
         s.skala = K;
@@ -2060,7 +2072,7 @@ public static partial class BraxChampionsSalonAuto
         s.silnikBieg = AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsCarBuilder.EngineIdleAudio);
         s.silnikNiskie = AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsCarBuilder.EngineRevAudio);
         s.silnikWysokie = AssetDatabase.LoadAssetAtPath<AudioClip>(BraxChampionsCarBuilder.EngineHighAudio);
-        Debug.Log("MISTRZOWIE_SALON_SPRZEDAZ cars=" + n + " bays west row 2.." + (n + 1) + " (owner 5.12: the salon's cars for sale)");
+        Debug.Log("MISTRZOWIE_SALON_SPRZEDAZ cars=" + n + " bays west row 2.." + (Mathf.Min(n, zachod) + 1) + " east row " + Mathf.Max(0, n - zachod) + " (owner 5.12: the salon's cars for sale)");
         naSprzedaz.Clear();
     }
 

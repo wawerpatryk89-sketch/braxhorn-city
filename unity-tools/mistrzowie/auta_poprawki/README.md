@@ -5,6 +5,7 @@ Skrypty, którymi policzono paczkę `auta-poprawki` (gałąź `miasto-auta-popra
 - `eksport.py`: wyjmuje auta salonu z paczek wydanej gry (UnityPy), `okraglosc.py` i `kola_lod.py`: pomiar kół.
 - `zaokr.py`: punkty na prawdziwym łuku dla krawędzi leżących na okręgu, wzór felgi i UV bez zmian.
 - `nowe_drzwi.py`, `ciecie.py`: drzwi E7, GT i S9 po linii szwu; `reszta.py`: Graphite i Gran Coupé; `odwrocone.py`, `metalik.py`: ściany tyłem do przodu.
+- `k6_salon.py`: pickup K6 z pliku właściciela do dwóch GLB salonu (przód +Z, zawiasy, klapa, kierownica, znaczki, paleta materiałów, model z daleka); `probny_k6.py`: kod drzwi gry na gotowym K6.
 - `buduj.py`: całość i zapis `.bytes`; `probny.py` i `Silnik.cs.txt`: uruchomienie `BraxAutaPoprawki.cs` poza Unity.
 
 ## Format `.bytes`
