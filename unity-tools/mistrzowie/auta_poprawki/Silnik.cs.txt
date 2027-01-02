@@ -35,7 +35,7 @@ public interface IBraxInterakcja{string Kontekst(Vector3 p);bool Wykonaj(Vector3
 public static class BraxInterakcje{public static void Dodaj(IBraxInterakcja i){}public static void Usun(IBraxInterakcja i){}}
 public static class BraxBuildQuality{public static void Warn(string s){}}
 public class BraxChampionsKonfigurator:MonoBehaviour{}
-public class BraxChampionsCar:MonoBehaviour{public Transform doorHinge,driverSeat,doorApproach;public Vector3 doorAxis;}
+public class BraxChampionsCar:MonoBehaviour{public Transform doorHinge,driverSeat,doorApproach,kierownicaModelu;public Vector3 doorAxis;}
 public static class BraxClaudeOsiedle{public static float K=2.33f/1.8f;}
 namespace UnityEditor{
  [Flags]public enum StaticEditorFlags{X=1}
@@ -57,7 +57,7 @@ static class Test{
    if(dop==""&&!kl){BraxChampionsDrzwiSalonuBuild.Przygotuj(T[0],plik,true,1.2944f);if(plik=="S9")BraxAutaPoprawki.DrzwiUnoszone(T[0]);}
    var rig=T[0].GetComponent<BraxChampionsDrzwiSalonu>();Console.WriteLine("  skrzydła: "+(rig?string.Join(",",rig.skrzydla.Select(s=>s.zawias.name+(s.kierowcy?"*":""))):"-")+" kanały "+(rig?rig.kanaly.Length:0));
    BraxChampionsCar car=null;if(kl){var k=BraxClaudeOsiedle.K;car=T[0].AddComponent<BraxChampionsCar>();Transform P(string n){var g=new GameObject(n).transform;g.SetParent(T[0],false);return g;}car.driverSeat=P("fotel");car.doorApproach=P("wej");car.doorApproach.localPosition=new Vector3(-9,0,0);if(!BraxAutaPoprawki.DrzwiKlasyka(T[0],plik.Substring(7),car,k)){zle++;Console.WriteLine("  BRAK DRZWI");}
-    Console.WriteLine("  LOD: "+string.Join(" | ",lg.l.Select(q=>string.Join(", ",q.renderers.Select(x=>x.name.Replace(plik,"")))))+"  fotel "+car.driverSeat.localPosition.y/k);}
+    Console.WriteLine("  LOD: "+string.Join(" | ",lg.l.Select(q=>string.Join(", ",q.renderers.Select(x=>x.name.Replace(plik,"")))))+"  fotel "+car.driverSeat.localPosition.y/k+" kierownica "+(car.kierownicaModelu?"jest":"BRAK"));}
    foreach(var et in new[]{"zamk","otw"}){ if(et=="otw"&&kl){car.doorHinge.localRotation=car.doorHinge.localRotation*Quaternion.AngleAxis(-65f,car.doorAxis);}else if(et=="otw"){if(!rig)break;rig.interakcjaNaEkspozycji=false;rig.Ustaw(true);typeof(BraxChampionsDrzwiSalonu).GetMethod("Update",System.Reflection.BindingFlags.NonPublic|System.Reflection.BindingFlags.Instance).Invoke(rig,null);}
     using var w=new BinaryWriter(File.Create("wy/"+Path.GetFileNameWithoutExtension(f)+"_"+et+".bin"));foreach(var mf in T[0].GetComponentsInChildren<MeshFilter>(true)){var mm=mf.sharedMesh;var M=mf.transform.WM;w.Write(mf.name);var mr=mf.GetComponent<MeshRenderer>();w.Write(mr.sharedMaterials.Length);foreach(var q in mr.sharedMaterials)w.Write(q.name);w.Write(mm.v.Length);foreach(var p in mm.v){var q=N.Vector3.Transform(new N.Vector3(p.x,p.y,p.z),M);w.Write(q.X);w.Write(q.Y);w.Write(q.Z);}w.Write(mm.t.Length);foreach(var t in mm.t){w.Write(t.Length);foreach(var i in t)w.Write(i);}}w.Write("KONIEC");}
   }Console.WriteLine("BŁĘDÓW "+zle);return zle;}}

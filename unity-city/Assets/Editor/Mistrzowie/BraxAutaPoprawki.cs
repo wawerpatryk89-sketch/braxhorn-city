@@ -112,14 +112,14 @@ public static class BraxAutaPoprawki
     }
 
     // Klasyki z jednobryłowym nadwoziem: drzwi wycięte 2.01. Fotel i miejsce przy drzwiach są zmierzone w modelu (metry auta):
-    // wzór z długości pojazdu sadzał kierowcę Stara na skrzyni, a Żuka i Syreny za nisko. Syrena ma drzwi z zawiasem z tyłu,
-    // więc kierowca podchodzi od przodu.
-    static readonly Dictionary<string, (Vector3 biodra, float podejscieZ, bool zawiasZTylu)> DrzwiKlasykow = new Dictionary<string, (Vector3, float, bool)>
+    // wzór z długości pojazdu sadzał kierowcę Stara na skrzyni, a Żuka i Syreny za nisko. Zawiasy wszystkich są z przodu
+    // (Syrena 105 też: tylko 100-104 otwierały się „pod prąd”). BX_Kierownica to nowa kierownica, kręci się przy skręcie.
+    static readonly Dictionary<string, (Vector3 biodra, float podejscieZ)> DrzwiKlasykow = new Dictionary<string, (Vector3, float)>
     {
-        ["star_zielony"] = (new Vector3(-.47f, 1.55f, 2.07f), 1.92f, false),
-        ["star_pomaranczowy"] = (new Vector3(-.57f, 1.52f, 2.15f), 2.00f, false),
-        ["syrena_niebieska"] = (new Vector3(-.37f, .58f, .05f), .62f, true),
-        ["zuk_bus"] = (new Vector3(-.40f, 1.10f, .78f), .63f, false),
+        ["star_zielony"] = (new Vector3(-.57f, 1.55f, 2.07f), 1.92f),
+        ["star_pomaranczowy"] = (new Vector3(-.57f, 1.52f, 2.15f), 2.00f),
+        ["syrena_niebieska"] = (new Vector3(-.33f, .58f, .05f), -.10f),
+        ["zuk_bus"] = (new Vector3(-.40f, 1.10f, .78f), .63f),
     };
 
     /// <summary>Drzwi kierowcy klasyka pod animację wsiadania. Bez wyciętych drzwi auto zostaje takie, jakie było.</summary>
@@ -127,9 +127,10 @@ public static class BraxAutaPoprawki
     {
         if (!car || !DrzwiKlasykow.TryGetValue(model, out var d)) return false;
         var zawias = root.Find("BX_DoorPivot_FL"); if (!zawias) return false;
-        foreach (var t in root.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("BX_DoorPivot_", StringComparison.Ordinal)))
+        foreach (var t in root.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("BX_DoorPivot_", StringComparison.Ordinal) || t.name == "BX_Kierownica"))
             foreach (var c in t.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(c.gameObject, 0);
-        car.doorHinge = zawias; car.doorAxis = d.zawiasZTylu ? Vector3.up : Vector3.down;   // MoveDoor kręci o -65 stopni
+        car.doorHinge = zawias; car.doorAxis = Vector3.down;   // MoveDoor kręci o -65 stopni
+        var kierownica = root.Find("BX_Kierownica"); if (kierownica) car.kierownicaModelu = kierownica;
         car.driverSeat.localPosition = d.biodra * skala;
         var p = car.doorApproach.localPosition; car.doorApproach.localPosition = new Vector3(p.x, p.y, d.podejscieZ * skala);
         return true;
