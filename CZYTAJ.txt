@@ -1,8 +1,11 @@
-NOWE, 2.01.2027 rano: POJAZDY I SIŁOWNIA Z NAGRAŃ LUDZI, osobna mała paczka (60 MB)
-  powershell -ExecutionPolicy Bypass -File pobierz_paczke.ps1 -Galaz ruchy-postaci -Nazwa ruchy-pojazdy
-Auta (kierowca i pasażer), motor, skuter, rower, hulajnoga i 23 ćwiczenia. Gotowe pliki dla 10 zawodników ligi, kuriera i doradczyni,
-reszta postaci z narzędzia. W środku dwa filmy, jak to ma wyglądać. Zacznij od POJAZDY.txt, ten sam opis jest otwarty w kod/POJAZDY.txt.
-Zastępuje odrzucone wsiadanie. Właściciel dostał filmy i jeszcze ich nie potwierdził, więc w grze najpierw jedna postać do pokazania.
+NOWE, 2.01.2027 po południu: WSIADANIE DO KAŻDEGO AUTA, LICZONE SAMO W GRZE, oraz pojazdy i siłownia z nagrań ludzi (98 MB)
+  powershell -ExecutionPolicy Bypass -File pobierz_paczke.ps1 -Galaz ruchy-postaci -Nazwa ruchy-pojazdy2
+Zacznij od Kod_Unity/WPIECIE.txt: pięć plików .cs, jedna linia w BraxCialo.cs i cztery w BraxChampionsCar.cs. Gra sama mierzy każdy
+samochód i dopasowuje do niego ruch nagranego człowieka: łapie klamkę, otwiera, wsiada, zamyka. Działa z drzwiami w bok i do góry.
+Poza autami: motor, skuter, rower, hulajnoga i 23 ćwiczenia, opis w POJAZDY.txt. W środku trzy filmy, jak to ma wyglądać.
+Ten sam kod i opis są otwarte w kod/Kod_Unity i kod/POJAZDY.txt. Poprawki do kodu będą tam, bez nowej paczki.
+Poranna paczka ruchy-pojazdy jest wycofana. Kto ją pobrał, niech jej nie używa: wsiadanie do auta było w niej złe.
+W Unity jeszcze nie uruchomione. Najpierw Brax i car_rev, pokazać właścicielowi, potem reszta.
 
 RUCHY POSTACI: NARZĘDZIE I GOTOWE PLIKI DO GRY (Miasto Mistrzów, Windows)
 Dla wykonawcy, który pracuje w Unity. Zapisane na polecenie właściciela, 2.01.2027, 00:05.

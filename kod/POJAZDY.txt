@@ -1,6 +1,7 @@
 POJAZDY I SIŁOWNIA Z NAGRAŃ LUDZI: jak tego użyć w grze (Windows, Unity)
 =======================================================================
-Oddane 2.01.2027. To dodatek do paczki ruchy-postaci.
+Oddane 2.01.2027 po południu. To dodatek do paczki ruchy-postaci. Zastępuje paczkę ruchy-pojazdy z rana: tamtej nie używać,
+wsiadanie do auta było w niej złe (stopy i dłonie odjeżdżały, drzwi szły bez ręki).
 
 CO TO JEST
 Auta (kierowca i pasażer), motor, skuter, rower, hulajnoga i 23 ćwiczenia z siłowni i obozu. Razem 66 ruchów na postać.
@@ -8,15 +9,24 @@ Właściciel chce wyłącznie ruchów z nagrań prawdziwych ludzi, bez wyginania
 dokładnie z nagrania. Ręce i nogi są dosunięte tylko o tyle, ile brakuje do kierownicy, pedału albo sztangi.
 Nie dokładać do tego własnego pochylania tułowia ani własnego IK na całe ciało.
 
-To zastępuje obecne wsiadanie z BraxWsiadanieWyspa.cs, bo właściciel je odrzucił. Kamery przy wsiadaniu nie ruszać.
+SAMOCHODY: GRA LICZY TO SAMA, DLA KAŻDEGO AUTA (zacznij od Kod_Unity/WPIECIE.txt)
+Właściciel, 2.01.2027, 14:34: wsiadanie ma się samo dopasować do każdego samochodu, bezpośrednio w grze: każde auto ma drzwi
+w innym miejscu i na innej wysokości, a postać ma naprawdę łapać drzwi, otwierać je i zamykać.
+Kod_Unity robi dokładnie to. Mierzy samochód, który stoi w scenie (klamka, drzwi, próg, dach, fotel, kierownica) i liczy
+wsiadanie, jazdę i wysiadanie dla tej postaci. Nic nie wpisuje się ręcznie. Działa też z drzwiami do góry (car_rev).
+Potrzebne są pliki ZycieMM/Auto/<postać>.bytes, są w środku dla wszystkich 93 postaci.
+Ruchy s4, r8 i gmc z ZycieMM/Pojazdy to gotowe przykłady na trzy auta, do scenek i filmów. Do jazdy w mieście używać Kod_Unity.
+Kamery przy wsiadaniu nie ruszać.
 
 PLIKI W TEJ PACZCE
+Kod_Unity                        wsiadanie do każdego auta: 5 plików .cs i WPIECIE.txt, co i gdzie dopisać
+ZycieMM/Auto/<postać>.bytes      dane postaci dla Kod_Unity, około 400 KB każda
 ZycieMM/Pojazdy/<postać>.bytes   ruchy, ten sam zapis BRW1 i te same 52 kości co ZycieMM/Wlasne
 ZycieMM/Pojazdy/<postać>.json    tory do tych ruchów: drzwi, przechył, kierownica, korba, droga, sprzęt
    Gotowe: Brax, Nyxa, Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog, kurier, doradczyni.
 narzedzie                        nowe pliki narzędzia. Skopiuj je na folder narzedzie z paczki ruchy-postaci i zgódź się
                                  na podmianę. Potem URUCHOM.bat jak zwykle.
-Film_pojazdy.mp4, Film_silownia.mp4   tak ma to wyglądać. Po lewej człowiek z nagrania, po prawej postać.
+Film_auta.mp4, Film_motor_rower_hulajnoga.mp4, Film_silownia.mp4   tak ma to wyglądać. Po lewej człowiek z nagrania, po prawej postać.
 
 RESZTA POSTACI
 Narzędzie, zakładka "Do gry": zaznacz "Pojazdy i siłownia", wybierz postacie, "Pobierz pliki".
@@ -38,7 +48,7 @@ motor, skuter, rower:  wsiada, stoi, rusza, jedzie, staje, wysiada
 hulajnoga:  to samo i odpycha
 silownia:   podciaganie, rozbujanie, hustanie, porecze, wyciskanie, nadglowe, martwy, wioslowanie, przysiad, rwanie, sumo,
             biceps, barki, kettlebell, pompki, burpee, pajacyki, skakanka, pistolet, wykroki, joga, skoki, sanie
-Inne auto: weź najbliższą z trzech klas i przesuń punkt tak, żeby klamka z pola "pojazdy" wypadła na klamce Twojego auta.
+Inne auto: Kod_Unity, liczy samo.
 Quada nie ma, bo nie ma nagrania człowieka na quadzie.
 
 CO JEST W PLIKU .json
@@ -65,7 +75,12 @@ SKĄD SĄ NAGRANIA (podać w napisach gry)
 
 SPRAWDZONE I NIESPRAWDZONE
 Policzone na wszystkich 93 postaciach, zero błędów. Tułów i głowa różnią się od nagrania najwyżej o 0,1 stopnia.
-Dłoń od miejsca chwytu: w siłowni najwyżej 1 cm, przy autach do 8 cm, na rowerze i motorze chwilami do 12 cm u najszerszych postaci.
+Auta: 93 postacie razy 3 auta, wsiadanie i wysiadanie, po zmianach z popołudnia: zero błędów. Głowa w dachu: zwykle 0, najwyżej 6 cm
+u największych. Uda o fotel i kierownicę do 15 cm u najszerszej postaci. Stojąca stopa rusza się zwykle o 0,4 cm,
+najgorzej 4 cm, gdy pięta już idzie w górę.
+10 różnych aut z gry zmierzonych automatem, drzwi w trzech różnych osiach. Kod C# daje te same liczby co narzędzie.
+Znana słabość: gdy fotel w modelu stoi bardzo daleko od kierownicy (Diablo), człowiek siedzi bliżej koła niż oparcie.
+Dłoń od miejsca chwytu: w siłowni najwyżej 1 cm, na rowerze i motorze chwilami do 12 cm u najszerszych postaci.
 Pliki z tej paczki odczytane tak, jak czyta je gra. Obejrzane w podglądzie narzędzia.
-W Unity tego nie uruchamiałem. Zacznij od jednej postaci i jednego auta, obejrzyj z bliska, pokaż właścicielowi, potem reszta.
+W Unity tego nie uruchamiałem, także Kod_Unity. Zacznij od Braxa i car_rev, potem jedno auto z salonu, obejrzyj z bliska, pokaż właścicielowi, potem reszta.
 Modele motoru, skutera, roweru, hulajnogi i sprzętu w narzędziu są tylko do podglądu.

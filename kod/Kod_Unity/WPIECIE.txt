@@ -1,0 +1,51 @@
+WSIADANIE DO KAŻDEGO AUTA: JAK TO PODPIĄĆ (Miasto Mistrzów, Windows)
+
+Pliki .cs wrzuć tam, gdzie leży BraxWsiadanieWyspa.cs i BraxCialo.cs (kod Windows, BRAX_WINDOWS):
+  BraxAutoRuch.cs            liczenie ruchu (czysty C#, bez Unity)
+  BraxAutoPomiar.cs          pomiar auta: klamka, drzwi, próg, dach, fotel, kierownica
+  BraxAutoWsiadanie.cs       składnik na samochodzie: drzwi, ciało, dłonie na kierownicy
+  BraxWsiadanieKazdeAuto.cs  podpięcie do BraxChampionsCar (partial)
+  Editor/BraxAutoPomiarEdytor.cs  menu BRAXHORN, Auta, "Zmierz auta w scenie"
+
+Dane: folder ZycieMM/Auto z paczki zamkniętej do  Assets/PlayableGenerated/Mistrzowie/Zycie/Resources/ZycieMM/Auto
+  (plik = nazwa modelu postaci z BraxCialo.model, na przykład brax.bytes). Bez pliku postać wsiada starą drogą.
+
+1. BraxCialo.cs, klasa BraxRuchy, pod linią  ZapomnijWlasne()  dopisz:
+    public static void Dodaj(string model, string nazwa, Ruch r) { var w = Wlasne(model); if (w == null) wlasne[model] = w = new Dictionary<string, Ruch>(); w[nazwa] = r; }
+
+2. BraxChampionsCar.cs, cztery linie:
+   a) Board, zaraz POD linią  if (WysokieAuto && KosciWs(p.transform)) ...
+        if (!tylkoSPKP) { yield return WsiadzKazde(p); if (kazdeWsiadl || !driver) yield break; }
+   b) Exit, zaraz POD linią  if (WysokieAuto && driver && ...
+        if (kazdeWsiadl && driver) { yield return WysiadzKazde(driver); yield break; }
+   c) EmergencyExit, zaraz POD  StopAllCoroutines();
+        KazdePusc();
+   d) Kontekst, tuż NAD komentarzem  // 5.12 the car's own model on the button
+        KazdePrzygotuj();
+
+3. Przed budowaniem gry: otwórz scenę z autami i uruchom menu BRAXHORN, Auta, "Zmierz auta w scenie".
+   Wynik trafia do Resources/ZycieMM/Auta. Powtórz po każdej zmianie modelu auta albo miejsca drzwi.
+   W samym edytorze i przy siatkach z włączonym Read/Write pomiar robi się sam w czasie gry.
+
+CO ROBI SAMO
+- mierzy auto i liczy ruch w tle (około 1-2 s), gdy gracz stoi przy aucie i widzi napis WSIĄDŹ
+- postać podchodzi zwykłym chodem naokoło auta do swojego miejsca startu (PodejdzWs)
+- łapie klamkę tam, gdzie ona jest, otwiera, wsiada, zamyka od środka; drzwi idą dokładnie za dłonią
+- drzwi: w bok, do góry (Revuelto) albo po skosie; oś bierze z doorHinge i doorAxis, stronę otwierania poznaje sama
+- kierowca z lewej albo z prawej strony
+- punkt driverSeat, który leży ponad 14 cm od prawdziwego fotela, poprawia z kształtu auta. Tak jest w car_rev: punkt jest 40 cm za daleko do przodu
+- skręt kierownicy: dłonie idą za kołem
+- krawężnik albo pobocze obok auta: stopy stają na prawdziwej ziemi
+Kamery nic tu nie rusza.
+
+KIEDY ZOSTAJE STARE WSIADANIE
+- jeep SAFARI (BraxWsiadanieWyspa), bus SPKP z drzwiami przesuwanymi
+- auto bez osobnych drzwi, drzwi przesuwane, drzwi otwierane od tyłu
+- postać bez pliku ZycieMM/Auto
+
+Znana słabość: gdy fotel w modelu stoi bardzo daleko od kierownicy (Diablo, 55 cm), postać siedzi bliżej koła niż oparcie, żeby dosięgnąć.
+
+W konsoli szukaj BRAX_AUTO: pokaże, co zmierzył, i powód, gdy jakieś auto się nie nadaje.
+
+SPRAWDZONE: liczby z kodu C# i z narzędzia są takie same (różnica do 0,08 stopnia, biodra 0,00 mm), 10 aut z gry, drzwi w trzech osiach.
+Kod skompilowany i puszczony poza Unity na atrapie jej klas. W PRAWDZIWYM UNITY JESZCZE NIE URUCHOMIONY: pierwszy test zrób na car_rev i na jednym aucie z salonu.
