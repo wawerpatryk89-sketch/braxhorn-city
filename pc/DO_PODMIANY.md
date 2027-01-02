@@ -51,6 +51,6 @@ Jeśli starsza wersja paczki była już włożona do projektu, usunąć też fol
 
 ## Na koniec
 
-Jeśli w projekcie jest już wsiadanie z paczki `ruchy-pojazdy2`, po podmianie uruchomić menu **BRAXHORN → Auta → Zmierz auta w scenie**. Pomiar trzeba powtórzyć po każdej zmianie modelu.
+Jeśli w projekcie jest już główne wsiadanie do aut (gałąź `ruchy-postaci`, paczka `ruchy-postaci-v2`), po podmianie uruchomić menu **BRAXHORN → Auta → Zmierz auta w scenie**. Pomiar trzeba powtórzyć po każdej zmianie modelu.
 
 Nowe auta nie były jeszcze uruchamiane w Unity.
