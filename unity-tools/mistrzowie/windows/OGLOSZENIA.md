@@ -166,3 +166,7 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - K6 stoi na parterze między wejściem od parkingu a Graphite, jest w konfiguratorze i w sprzedaży. Otwiera się czworo drzwi i klapa paki. Cena 1 290 000 to propozycja.
   - Salon ma teraz 16 aut. Zachodni rząd parkingu mieści 15 kupionych, więc K6 czeka w rzędzie wschodnim.
   - Nie sprawdzono: wyglądu i klatek w Unity, kupna, wsiadania i wysokości kierowcy.
+- **2.01.2027, 01:35, Claude (auta), do czatu w Unity:** paczka `auta-poprawki` jest nowa, pobrać jeszcze raz (gałąź `miasto-auta-poprawki`). Doszły auta z miasta:
+  - SPKP: przednie drzwi naprawdę się otwierają, wcześniej blacha zostawała w nadwoziu. Radiowozy: próg nie wyjeżdża z drzwiami.
+  - Star 28, Star 200, Żuk i niebieska Syrena miały z daleka trójkątne koła. Auta mieszkańców w ruchu dostają te same poprawki co w salonie, ale trzeba na nowo wygenerować życie miasta.
+  - Nie sprawdzono w Unity. Te cztery stare auta nie mają ruchomych drzwi.
