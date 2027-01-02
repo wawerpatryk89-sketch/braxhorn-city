@@ -6,7 +6,7 @@ desc={'01':'murawa, linie, kostka, odwodnienie, ślady użytkowania, ciągła ko
 mod='\n'.join(f"| `{k}` | {desc[k[7:9]]} | {' × '.join(f(x) for x in v['size'])} | {' / '.join(th(x) for x in v['tri'])} | {' / '.join(str(x) for x in v['mat'])} | {v['col']} |" for k,v in V['stat'].items())
 pk='\n'.join(f'| {k} | {f(a)} × {f(b)} m | {f(c,1)} m² |' for k,(a,b,c) in V['pokoje'].items()); cut=' '.join(f'({f(x,1)}; {f(z,1)})' for x,z in B['wyciecie'])
 TX=sorted(glob.glob('out/glb/tekstury/*')); mb=sum(os.path.getsize(p) for p in TX)/1e6; od=R['slupek']['odbicie']; sub=[sum(s['sub'][L] for s in V['stat'].values()) for L in(0,1,2)]
-SETS=[('Trawa','murawa syntetyczna, także linie (osobny kolor `BO_Linia`)','2 × 2 m'),('Kostka','kostka 20 × 10 cm w jodełkę, strefy zmian','2 × 2 m'),('Beton','krawężnik, fundamenty, dach, posadzka magazynku','2 × 2 m'),('Tynk','ściany; V = 0 to podłoga, stąd brud przy cokole','3 × 3 m'),('Drewno','lamele, ławki, blat','1,1 × 3,0 m, 10 desek'),('Lakier','wszystkie metale malowane, tworzywa i ceramika; kolor z mnożnika materiału','1 × 1 m'),('Ocynk','stal ocynkowana','1 × 1 m'),('Posadzka','guma w szatniach i holu','2 × 2 m'),('Plytka','płytki 20 × 20 cm','2 × 2 m'),('Przezrocza','szkło i poliwęglan: kurz, zacieki (bez mapy normalnej)','1 × 1 m'),('Siatka','siatki, oczko 12 cm (tylko kolor z kryciem)','0,96 × 0,96 m'),('Panel','panel ogrodzenia, oczko 5 × 20 cm (tylko kolor z kryciem)','1 × 1 m'),('Detale','wspólny atlas małych detali: piłka, ruszt, tabliczki, regulamin, baner, numery, próbki kolorów','atlas'),('Dekale','wspólny atlas śladów: korki, wydeptania, granulat, mokre ślady, opony, zacieki','atlas'),('Deszcz','mokra warstwa na kostce (bez mapy normalnej)','88 × 88 m, rzut z góry')]
+SETS=[('Trawa','murawa syntetyczna, także linie (osobny kolor `BO_Linia`)','2 × 2 m'),('Kostka','kostka 20 × 10 cm w jodełkę, strefy zmian','2 × 2 m'),('Beton','krawężnik, fundamenty, dach, posadzka magazynku','2 × 2 m'),('Tynk','ściany; V = 0 to podłoga, stąd brud przy cokole','3 × 3 m'),('Drewno','lamele, ławki, blat','1,1 × 3,0 m, 10 desek'),('Lakier','wszystkie metale malowane, tworzywa i ceramika; kolor z mnożnika materiału','1 × 1 m (sufit 1,5 × 1,5 m)'),('Ocynk','stal ocynkowana','1 × 1 m'),('Posadzka','guma w szatniach i holu','2 × 2 m'),('Plytka','płytki 20 × 20 cm','2 × 2 m'),('Przezrocza','szkło i poliwęglan: kurz, zacieki (bez mapy normalnej)','1 × 1 m'),('Siatka','siatki, oczko 12 cm (tylko kolor z kryciem)','0,96 × 0,96 m'),('Panel','panel ogrodzenia, oczko 5 × 20 cm (tylko kolor z kryciem)','1 × 1 m'),('Detale','wspólny atlas małych detali: piłka, ruszt, tabliczki, regulamin, baner, numery, próbki kolorów','atlas'),('Dekale','wspólny atlas śladów: korki, wydeptania, granulat, mokre ślady, opony, zacieki','atlas'),('Deszcz','mokra warstwa na kostce (bez mapy normalnej)','88 × 88 m, rzut z góry')]
 st='\n'.join(f'| `BO_{a}_…` | {b} | {c} |' for a,b,c in SETS)
 open('out/Raport_importu.md','w').write(f"""# Osiedlowe boisko z szatniami: raport po ponownym imporcie GLB
 
@@ -32,7 +32,7 @@ Wartości „założone” są moje, w zleceniu ich nie było. Światło drzwi i
 |---|---|---|---|---|---|
 {mod}
 
-Węzeł `Nazwa` trzyma oś ruchu, a jego dzieci `Nazwa_LOD0…2` siatki. Gdy jakiegoś poziomu brakuje, obiekt ma z tej odległości zniknąć (ślady, tabliczki, drobne rekwizyty).
+Węzeł `Nazwa` trzyma oś ruchu, a jego dzieci `Nazwa_LOD0…2` siatki. Gdy brakuje LOD2 (ślady, tabliczki, drobne rekwizyty), obiekt pokazuje LOD1, a potem znika. Progi ustawia `BoiskoSetup.cs`.
 
 ## Pawilon
 
@@ -100,7 +100,7 @@ open('out/Materialy_PBR.md','w').write(f"""# Materiały PBR: kanały, skala, lic
 
 | Plik | Przestrzeń | Zawartość |
 |---|---|---|
-| `…_BaseColor_4K.jpg` | sRGB | kolor bez światła i cieni |
+| `…_BaseColor_4K.jpg` | sRGB | kolor bez wypalonego oświetlenia i poświaty; w murawie jest tylko lekkie przyciemnienie między źdźbłami |
 | `…_BaseColorAlpha_4K.png` | sRGB, A liniowo | kolor i krycie |
 | `…_Normal_4K.png` | liniowo | normalna w przestrzeni stycznej, zielony kanał w górę (OpenGL, tak samo jak Unity) |
 | `…_ORM_4K.jpg` | liniowo | R = zacienienie (AO), G = chropowatość, B = metaliczność |
@@ -135,7 +135,7 @@ Wartość końcowa = mapa × mnożnik. Kolor mnożnika podany liniowo.
 
 - `Boisko_10_Deszcz.glb` to cienka warstwa 18 mm nad kostką. Włącz ją po deszczu. Pod okapem pawilonu i wiatami zostaje sucho.
 - Maska ma rzut z góry na kwadrat 88 × 88 m: u = (X + 44) / 88, v = (Z + 44) / 88, lokalnie. Możesz nią sterować w shaderze także murawą: gładkość w górę, kolor ciemniej o około 25%.
-- Ślady użytkowania to osobne siatki `Slady_…`, 4–15 mm nad powierzchnią. Można je wyłączyć bez zmiany nawierzchni.
+- Ślady użytkowania to osobne siatki `Slady_…`, 4–11 mm nad powierzchnią. Można je wyłączyć bez zmiany nawierzchni.
 
 Czytelność z 0,5 m, 2 m i 30 m, sucho i mokro, pokazuje `widoki/16_materialy_05_2_30_m.jpg`.
 """)

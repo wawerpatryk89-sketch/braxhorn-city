@@ -1,9 +1,9 @@
 {
  "strzal": {
   "gol": 0.4145833333333395,
-  "siatka": 0.4645833333333407,
-  "siatka_klatka": 294.1500000000002,
-  "predkosc": 19.06992189711131
+  "siatka": 0.46500000000000735,
+  "siatka_klatka": 294.1600000000002,
+  "predkosc": 19.069121754986732
  },
  "slupek": {
   "odbicie": {
@@ -20,13 +20,13 @@
   }
  },
  "siatka": {
-  "max_ugiecie_m": 0.429,
+  "max_ugiecie_m": 0.434,
   "krawedz_mm": 0.0,
   "koniec_mm": 0.0
  },
  "trasa": {
   "dlugosc_m": 41.5,
-  "odstep_od_osi_m": 0.438,
+  "odstep_od_osi_m": 0.436,
   "najblizej": "COL_BOX_Drzwi_Szatnia_Gosp",
   "kapsula_r": 0.35,
   "wolna": true

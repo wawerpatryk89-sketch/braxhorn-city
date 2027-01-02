@@ -10,14 +10,15 @@ def run(mode,rows,tag):
     engine(620,400,28,{'DZIEN':-.05,'DESZCZ':.35}[mode]); s=bpy.context.scene
     for i,(n,p,d,f) in rows:
         for j,(m,dd) in enumerate(((.5,d),(2.,d),(30.,f))):
-            l=math.sqrt(sum(x*x for x in dd)); c=[p[k]+dd[k]/l*m for k in range(3)]; c[1]=max(c[1],.12); s.camera=cam(c,p,32); s.render.filepath=f'{T}/{tag}_{i}_{j}.jpg'; bpy.ops.render.render(write_still=True)
-R=list(enumerate(P)); run('DZIEN',R,'s'); run('DESZCZ',R[:2],'m')
-W=Image.new('RGB',(3*620+260,70+9*404),'#f4f4f1'); d=ImageDraw.Draw(W)
-for j,t in enumerate(('0,5 m','2 m','30 m')): d.text((260+j*620+16,18),t,font=F(30),fill='#1b2326')
-for k,(tag,i,n) in enumerate([('s',i,p[0]) for i,p in R]+[('m',0,'Murawa\npo deszczu'),('m',1,'Kostka\npo deszczu')]):
-    d.multiline_text((18,70+k*404+160),n.replace(', ',',\n').replace('Tynk z ','Tynk z\n').replace('Siatka ','Siatka\n').replace('Murawa i','Murawa\ni'),font=F(25),fill='#1b2326',spacing=8)
-    for j in range(3): W.paste(Image.open(f'{T}/{tag}_{i}_{j}.jpg'),(260+j*620,70+k*404))
-W.save('/home/claude/boisko2/out/widoki/16_materialy_05_2_30_m.jpg',quality=90)
+            l=math.sqrt(sum(x*x for x in dd)); c=[p[k]+dd[k]/l*m for k in range(3)]; c[1]=max(c[1],.12); s.camera=cam(c,p,32); s.render.filepath=f'{T}/{tag}_{i}_{j}.jpg'; (None if os.path.exists(s.render.filepath) else bpy.ops.render.render(write_still=True))
+if 'lod' not in sys.argv:
+    R=list(enumerate(P)); run('DZIEN',R,'s'); run('DESZCZ',R[:2],'m')
+    W=Image.new('RGB',(3*620+260,70+9*404),'#f4f4f1'); d=ImageDraw.Draw(W)
+    for j,t in enumerate(('0,5 m','2 m','30 m')): d.text((260+j*620+16,18),t,font=F(30),fill='#1b2326')
+    for k,(tag,i,n) in enumerate([('s',i,p[0]) for i,p in R]+[('m',0,'Murawa\npo deszczu'),('m',1,'Kostka\npo deszczu')]):
+        d.multiline_text((18,70+k*404+160),n.replace(', ',',\n').replace('Tynk z ','Tynk z\n').replace('Siatka ','Siatka\n').replace('Murawa i','Murawa\ni'),font=F(25),fill='#1b2326',spacing=8)
+        for j in range(3): W.paste(Image.open(f'{T}/{tag}_{i}_{j}.jpg'),(260+j*620,70+k*404))
+    W.save('/home/claude/boisko2/out/widoki/16_materialy_05_2_30_m.jpg',quality=90)
 bpy.ops.wm.open_mainfile(filepath='/home/claude/boisko2/out/model_raw.blend'); context(); sky('DZIEN'); sun('DZIEN'); rain(False); lamps(False); engine(620,400,24,-.05); s=bpy.context.scene; import json; tri=json.load(open('out/verify.json'))['tri']
 for o in bpy.data.objects:
     if o.name.endswith(('_LOD1','_LOD2')): o.hide_set(False)

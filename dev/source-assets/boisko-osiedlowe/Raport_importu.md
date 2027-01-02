@@ -53,7 +53,7 @@ Dziesięć plików GLB odczytałem ponownie i zmierzyłem siatkę. Współrzędn
 | Skala wzorów w metrach (UV wobec świata) | 1,00 | 0,77…1,03 (odchyłki tylko na fazach i rurkach) |
 | Tekstury | 4096 × 4096 | 41 plików, wszystkie 4096 × 4096 |
 | Ten sam materiał w różnych modułach | jednakowy | tak |
-| Kolejne LOD lżejsze | LOD0 > LOD1 > LOD2 | 167 712 / 36 764 / 10 440 |
+| Kolejne LOD lżejsze | LOD0 > LOD1 > LOD2 | 167 712 / 36 764 / 10 776 |
 
 Wartości „założone” są moje, w zleceniu ich nie było. Światło drzwi i furtek jest liczone po otwarciu, razem z grubością skrzydła.
 
@@ -61,15 +61,15 @@ Wartości „założone” są moje, w zleceniu ich nie było. Światło drzwi i
 
 | | LOD0 | LOD1 | LOD2 |
 |---|---|---|---|
-| Trójkąty | 167 712 | 36 764 | 10 440 |
-| Różne materiały | 32 | 31 | 30 |
-| Podsiatki do narysowania | 419 | 321 | 143 |
+| Trójkąty | 167 712 | 36 764 | 10 776 |
+| Różne materiały | 32 | 31 | 31 |
+| Podsiatki do narysowania | 419 | 321 | 197 |
 
 | Plik | Zawartość | Rozmiar X × Y × Z, m | Trójkąty LOD0 / 1 / 2 | Materiały LOD0 / 1 / 2 | Kolizje i wyzwalacze |
 |---|---|---|---|---|---|
 | `Boisko_01_Nawierzchnia.glb` | murawa, linie, kostka, odwodnienie, ślady użytkowania, ciągła kolizja gruntu | 78,80 × 0,31 × 83,00 | 3 002 / 2 406 / 916 | 10 / 9 / 8 | 1 |
 | `Boisko_02_Pawilon_Bryla.glb` | ściany, dach, stolarka, rynny, drzwi zewnętrzne, oprawy pod okapem | 22,60 × 5,27 × 11,01 | 22 538 / 7 750 / 740 | 16 / 16 / 13 | 21 |
-| `Boisko_03_Pawilon_Wnetrze.glb` | ściany działowe, szafki, ławki, natryski, WC, apteczka, magazynek | 21,30 × 2,95 × 8,31 | 34 012 / 6 990 / 2 154 | 13 / 13 / 12 | 38 |
+| `Boisko_03_Pawilon_Wnetrze.glb` | ściany działowe, szafki, ławki, natryski, WC, apteczka, magazynek | 21,30 × 2,95 × 8,31 | 34 012 / 6 990 / 2 490 | 13 / 13 / 12 | 38 |
 | `Boisko_04_Ogrodzenie_Bramy.glb` | ogrodzenie, 2 furtki, brama serwisowa, szyld, regulamin | 82,09 × 2,54 × 82,16 | 33 336 / 3 556 / 1 882 | 6 / 6 / 3 | 11 |
 | `Boisko_05_Bramki_Siatki.glb` | bramki z kotwami, siatki, piłkochwyty, banery, wyzwalacze goli | 71,40 × 6,62 × 48,70 | 26 344 / 4 504 / 968 | 6 / 6 / 4 | 38 |
 | `Boisko_06_Trybuna_Lawki.glb` | trybuna, wiaty z ławkami, stolik sędziego, barierka | 66,29 × 2,67 × 55,54 | 28 120 / 5 692 / 2 512 | 9 / 9 / 8 | 33 |
@@ -78,7 +78,7 @@ Wartości „założone” są moje, w zleceniu ich nie było. Światło drzwi i
 | `Boisko_09_Punkty.glb` | punkty i obrys wycięcia gruntu | 78,80 × 0,00 × 83,00 | 0 / 0 / 0 | 0 / 0 / 0 | 1 |
 | `Boisko_10_Deszcz.glb` | mokra warstwa na kostce, tylko po deszczu | 78,80 × 0,00 × 83,00 | 56 / 0 / 0 | 1 / 0 / 0 | 0 |
 
-Węzeł `Nazwa` trzyma oś ruchu, a jego dzieci `Nazwa_LOD0…2` siatki. Gdy jakiegoś poziomu brakuje, obiekt ma z tej odległości zniknąć (ślady, tabliczki, drobne rekwizyty).
+Węzeł `Nazwa` trzyma oś ruchu, a jego dzieci `Nazwa_LOD0…2` siatki. Gdy brakuje LOD2 (ślady, tabliczki, drobne rekwizyty), obiekt pokazuje LOD1, a potem znika. Progi ustawia `BoiskoSetup.cs`.
 
 ## Pawilon
 

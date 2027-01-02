@@ -80,11 +80,15 @@ public static class BoiskoSetup
         if (r[0].Count + r[1].Count + r[2].Count == 0) return false;
 
         bool inside = Under(t, "PAWILON_WNETRZE") || Under(t, "RUCHOME_Wnetrze");
-        bool big = t.name.StartsWith("Murawa") || t.name.StartsWith("Nawierzchnia") || t.name.StartsWith("Odwodnienie") || t.name.StartsWith("Ogrodzenie") || t.name.StartsWith("Siatka_Pilkochwyt") || t.name.StartsWith("Pilkochwyt") || t.name.StartsWith("Slady");
-        float[] h = inside ? new[] { .50f, .25f, .10f } : big ? new[] { .60f, .30f, .01f } : new[] { .22f, .08f, .012f };
+        bool big = t.name.StartsWith("Murawa") || t.name.StartsWith("Nawierzchnia") || t.name.StartsWith("Odwodnienie") || t.name.StartsWith("Ogrodzenie") || t.name.StartsWith("Siatka_Pilkochwyt") || t.name.StartsWith("Pilkochwyt") || t.name.StartsWith("Slady") || t.name.StartsWith("Mokra");
+        float[] h = inside ? new[] { .50f, .25f, .05f } : big ? new[] { .60f, .30f, .01f } : new[] { .22f, .08f, .012f };
         List<LOD> lods = new List<LOD>();
         for (int i = 0; i < 3; i++)
             if (r[i].Count > 0) lods.Add(new LOD(h[i], r[i].ToArray()));
+        // Ostatni istniejacy poziom zostaje widoczny az do progu znikania, takze gdy nie ma LOD2.
+        LOD last = lods[lods.Count - 1];
+        last.screenRelativeTransitionHeight = inside ? .05f : big ? .01f : r[2].Count > 0 ? .012f : .02f;
+        lods[lods.Count - 1] = last;
         LODGroup g = t.GetComponent<LODGroup>();
         if (g == null) g = Undo.AddComponent<LODGroup>(t.gameObject);
         g.SetLODs(lods.ToArray());

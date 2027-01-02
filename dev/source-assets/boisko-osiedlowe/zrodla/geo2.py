@@ -8,7 +8,7 @@ def U2B(p): return (-p[0],-p[2],p[1])
 def B2U(p): return (-p[0],p[2],-p[1])
 def polys(g): return [] if g.is_empty else [p for p in getattr(g,'geoms',[g]) if p.geom_type=='Polygon' and p.area>1e-8]
 def cdt(p): return [list(t.exterior.coords)[:3] for t in shapely.constrained_delaunay_triangles(shapely.remove_repeated_points(p,1e-6)).geoms]
-TILE={'BO_TrawaA':(2,2),'BO_TrawaB':(2,2),'BO_Linia':(2,2),'BO_Kostka':(2,2),'BO_StrefaGosp':(2,2),'BO_StrefaGosc':(2,2),'BO_Kraweznik':(2,2),'BO_Beton':(2,2),'BO_Dach':(2,2),'BO_TynkGrafit':(3,3),'BO_TynkJasny':(3,3),'BO_Drewno':(1.1,3),'BO_Posadzka':(2,2),'BO_Plytka':(2,2),'BO_Sufit':(1.5,1.5),'BO_Siatka':(.96,.96),'BO_Panel':(1,1)}   # reszta: 1 m
+TILE={'BO_TrawaA':(2,2),'BO_TrawaB':(2,2),'BO_Linia':(2,2),'BO_Kostka':(2,2),'BO_StrefaGosp':(2,2),'BO_StrefaGosc':(2,2),'BO_Kraweznik':(2,2),'BO_Beton':(2,2),'BO_Dach':(2,2),'BO_TynkGrafit':(3,3),'BO_TynkJasny':(3,3),'BO_Drewno':(1.1,3),'BO_DrewnoDaleko':(1.1,3),'BO_Posadzka':(2,2),'BO_Plytka':(2,2),'BO_Sufit':(1.5,1.5),'BO_Siatka':(.96,.96),'BO_Panel':(1,1)}   # reszta: 1 m
 # faza na krawedziach: szablon 24 wierzcholkow
 _c=list(itertools.product((0,1),repeat=3)); _vi={}
 for c in _c:

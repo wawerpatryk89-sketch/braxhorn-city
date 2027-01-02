@@ -111,7 +111,7 @@ LOG['katy_Unity_Y']=ang; json.dump(LOG,open('out/test_ruchu.json','w'),ensure_as
 context(); sky('DZIEN'); sun('DZIEN'); mannequin('REF_Osoba_180',(-12.4,0,40.0),-130,GRY); mannequin('REF_Osoba_180b',(35.2,0,38.4),-60,GRY)
 engine(960,540,int(__import__('os').environ.get('SPP','4')),0); sc.cycles.max_bounces=2; sc.cycles.diffuse_bounces=2; sc.cycles.transparent_max_bounces=10; sc.cycles.use_adaptive_sampling=False; sc.cycles.denoising_prefilter='FAST'; sc.cycles.denoising_quality='FAST'; sc.frame_start=1; sc.frame_end=448; sc.render.image_settings.quality=92
 sc.render.use_simplify=True; sc.cycles.texture_limit_render='2048'
-e=sc.view_settings; [ (setattr(e,'exposure',v),e.keyframe_insert('exposure',frame=f)) for f,v in((1,.3),(SH['trasa'][0]-1,.3),(SH['trasa'][0],1.5),(SH['trasa'][0]+52,1.3),(SH['trasa'][0]+74,.3)) ]
+e=sc.view_settings; [ (setattr(e,'exposure',v),e.keyframe_insert('exposure',frame=f)) for f,v in((1,.1),(SH['trasa'][0]-1,.1),(SH['trasa'][0],1.5),(SH['trasa'][0]+52,1.3),(SH['trasa'][0]+74,.1)) ]
 for n_ in('Lampa_Wnetrze_01_Swiatlo','Lampa_Wnetrze_03_Swiatlo'):
     for q in [D[n_]]+list(D[n_].children_recursive): q.hide_render=False
 net_m=D['Siatka_Bramka_Zachod_LOD0'].data.materials[0].copy(); net_m.name='TEST_Siatka_kolor'; b_=next(x for x in net_m.node_tree.nodes if x.type=='BSDF_PRINCIPLED')   # kolor tylko do filmu

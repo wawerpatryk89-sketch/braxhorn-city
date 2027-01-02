@@ -118,7 +118,7 @@ def m02():
     else:
         p=sbox(x0,.06,x1,2.92)
         for a,b,c,d in occ: p=p.difference(sbox(a,c-.08 if c>0 else -1,b,d))
-        mb.prism(p,'XY',z1-.039,z1,'BO_Drewno')
+        mb.prism(p,'XY',z1-.039,z1,'BO_DrewnoDaleko')
     obj('Pawilon_Lamele',mb,G)
     mb=MB()
     for ops,zc in((FRONT,z1-.2),(BACK,z0+.17)):
@@ -238,19 +238,19 @@ def m03():
             if L==0: mb.tube([(.445,.78,.018),(.445,.78,.026)],.011,'sw:chrom',10); [mb.box(.17,.32,1.5+k*.035,1.512+k*.035,.018,.0208,SC,ch=0) for k in range(5)]; [mb.box(.17,.32,.12+k*.035,.132+k*.035,.018,.0208,SC,ch=0) for k in range(4)]; [mb.tube([(.002,y,.012),(.002,y+.07,.012)],.006,ZN,6) for y in(.2,1.45)]
             return mb.mesh(f'Szafka_Drzwi_{m[3:]}_LOD{L}')
         DM={'Gosp':dm('BO_ZielenMarki'),'Gosc':dm('BO_BialyLakier')}
-    nb=MB(); bl=MB()
+    nb=MB()
     def locker(t,i,p,yaw):
         n=f'Szafka_{t}_{i:02d}'; a=math.radians(yaw); rx,rz=np.array([math.cos(a),0,-math.sin(a)]),np.array([math.sin(a),0,math.cos(a)])
         if L<2: o=obj(n,MB(),G,yaw=yaw,loc=(p[0],LY,p[1]),data=MK,lods=(0,1)); d=obj(n+'_Drzwi',MB(),o,loc=(-.246,0,LD-.02),data=DM[t],lods=(0,1)); clip(d,n,-105)
         c=np.array((p[0],LY+LH-.051,p[1]))+rz*(LD+.0022); u=np.array((0,1,0))
         if L<2: nb.aq('NUMERY',c+rx*.056-u*.028,c-rx*.056-u*.028,c-rx*.056+u*.028,c+rx*.056+u*.028,(i-1,7,2))
-        else:
-            q=[np.array((p[0],0,p[1]))+rx*s*.25+rz*e for s in(-1,1) for e in(0,LD)]; X=[k[0] for k in q];Z=[k[2] for k in q]; bl.box(min(X),max(X),LY,LY+LH,min(Z),max(Z),'BO_ZielenMarki' if t=='Gosp' else 'BO_BialyLakier')
+        else:                                                                # z daleka: korpus i drzwi jako dwa proste pudelka, os drzwi bez zmian
+            m='BO_ZielenMarki' if t=='Gosp' else 'BO_BialyLakier'; obj(n,MB().box(-.25,.25,0,LH,0,LD-.02,SC),G,lods=(2,)); obj(n+'_Drzwi',MB().box(.003,.491,.004,LH-.102,0,.018,m),D[n],lods=(2,))
     mbp=MB()
     def pl(n,a,b,c,d): mbp.box(a,b,F+.001,LY,c,d,'BO_SiedziskoCiemne'); col(n,a,b,F,LY+LH,c,d)
     for i in range(7): locker('Gosp',i+1,(ix0+.002,-36.15+.5*i),90); locker('Gosp',i+8,(-9.75+.5*i,iz1-.002),180); locker('Gosc',i+1,(3.048,-36.15+.5*i),-90); locker('Gosc',i+8,(-1.35+.5*i,iz1-.002),180)
     pl('Szafki_Gosp_A',ix0,ix0+LD-.02,-36.4,-32.9); pl('Szafki_Gosp_B',-10.0,-6.5,iz1-LD+.02,iz1); pl('Szafki_Gosc_A',3.05-LD+.02,3.05,-36.4,-32.9); pl('Szafki_Gosc_B',-1.6,1.9,iz1-LD+.02,iz1)
-    obj('Szafki_Cokoly',mbp,G); obj('Szafki_Numery',nb,G,lods=(0,1)); obj('Szafki_Blok',bl,G,lods=(2,))
+    obj('Szafki_Cokoly',mbp,G); obj('Szafki_Numery',nb,G,lods=(0,1))
     mb=MB()
     def bench(n,a,b,z):
         for k in range(3): mb.box(a,b,.43,.465,z-.2+k*.14,z-.2+k*.14+.12,'BO_Drewno')

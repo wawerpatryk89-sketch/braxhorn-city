@@ -8,7 +8,7 @@
 
 | Plik | Przestrzeń | Zawartość |
 |---|---|---|
-| `…_BaseColor_4K.jpg` | sRGB | kolor bez światła i cieni |
+| `…_BaseColor_4K.jpg` | sRGB | kolor bez wypalonego oświetlenia i poświaty; w murawie jest tylko lekkie przyciemnienie między źdźbłami |
 | `…_BaseColorAlpha_4K.png` | sRGB, A liniowo | kolor i krycie |
 | `…_Normal_4K.png` | liniowo | normalna w przestrzeni stycznej, zielony kanał w górę (OpenGL, tak samo jak Unity) |
 | `…_ORM_4K.jpg` | liniowo | R = zacienienie (AO), G = chropowatość, B = metaliczność |
@@ -25,7 +25,7 @@ Kolor i ORM to JPEG jakości 97 i 94 bez podpróbkowania barwy, normalne i maski
 | `BO_Beton_…` | krawężnik, fundamenty, dach, posadzka magazynku | 2 × 2 m |
 | `BO_Tynk_…` | ściany; V = 0 to podłoga, stąd brud przy cokole | 3 × 3 m |
 | `BO_Drewno_…` | lamele, ławki, blat | 1,1 × 3,0 m, 10 desek |
-| `BO_Lakier_…` | wszystkie metale malowane, tworzywa i ceramika; kolor z mnożnika materiału | 1 × 1 m |
+| `BO_Lakier_…` | wszystkie metale malowane, tworzywa i ceramika; kolor z mnożnika materiału | 1 × 1 m (sufit 1,5 × 1,5 m) |
 | `BO_Ocynk_…` | stal ocynkowana | 1 × 1 m |
 | `BO_Posadzka_…` | guma w szatniach i holu | 2 × 2 m |
 | `BO_Plytka_…` | płytki 20 × 20 cm | 2 × 2 m |
@@ -56,6 +56,7 @@ Wartość końcowa = mapa × mnożnik. Kolor mnożnika podany liniowo.
 | `BO_TynkGrafit` | Tynk | 0,07 / 0,08 / 0,08 | 1,00 |
 | `BO_TynkJasny` | Tynk | 0,90 / 0,89 / 0,86 | 1,00 |
 | `BO_Drewno` | Drewno | 1,00 / 1,00 / 1,00 | 1,00 |
+| `BO_DrewnoDaleko` | Drewno | 0,47 / 0,47 / 0,48 | 1,00 |
 | `BO_Posadzka` | Posadzka | 1,00 / 1,00 / 1,00 | 1,00 |
 | `BO_Plytka` | Plytka | 1,00 / 1,00 / 1,00 | 1,00 |
 | `BO_StalOcynk` | Ocynk | 1,00 / 1,00 / 1,00 | 1,00 |
@@ -85,6 +86,6 @@ Wartość końcowa = mapa × mnożnik. Kolor mnożnika podany liniowo.
 
 - `Boisko_10_Deszcz.glb` to cienka warstwa 18 mm nad kostką. Włącz ją po deszczu. Pod okapem pawilonu i wiatami zostaje sucho.
 - Maska ma rzut z góry na kwadrat 88 × 88 m: u = (X + 44) / 88, v = (Z + 44) / 88, lokalnie. Możesz nią sterować w shaderze także murawą: gładkość w górę, kolor ciemniej o około 25%.
-- Ślady użytkowania to osobne siatki `Slady_…`, 4–15 mm nad powierzchnią. Można je wyłączyć bez zmiany nawierzchni.
+- Ślady użytkowania to osobne siatki `Slady_…`, 4–11 mm nad powierzchnią. Można je wyłączyć bez zmiany nawierzchni.
 
 Czytelność z 0,5 m, 2 m i 30 m, sucho i mokro, pokazuje `widoki/16_materialy_05_2_30_m.jpg`.
