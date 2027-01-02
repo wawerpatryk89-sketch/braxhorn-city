@@ -1,3 +1,9 @@
+NOWE, 2.01.2027 rano: POJAZDY I SIŁOWNIA Z NAGRAŃ LUDZI, osobna mała paczka (60 MB)
+  powershell -ExecutionPolicy Bypass -File pobierz_paczke.ps1 -Galaz ruchy-postaci -Nazwa ruchy-pojazdy
+Auta (kierowca i pasażer), motor, skuter, rower, hulajnoga i 23 ćwiczenia. Gotowe pliki dla 10 zawodników ligi, kuriera i doradczyni,
+reszta postaci z narzędzia. W środku dwa filmy, jak to ma wyglądać. Zacznij od POJAZDY.txt, ten sam opis jest otwarty w kod/POJAZDY.txt.
+Zastępuje odrzucone wsiadanie. Właściciel dostał filmy i jeszcze ich nie potwierdził, więc w grze najpierw jedna postać do pokazania.
+
 RUCHY POSTACI: NARZĘDZIE I GOTOWE PLIKI DO GRY (Miasto Mistrzów, Windows)
 Dla wykonawcy, który pracuje w Unity. Zapisane na polecenie właściciela, 2.01.2027, 00:05.
 

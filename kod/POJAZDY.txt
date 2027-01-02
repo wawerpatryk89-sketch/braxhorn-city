@@ -1,0 +1,71 @@
+POJAZDY I SIŁOWNIA Z NAGRAŃ LUDZI: jak tego użyć w grze (Windows, Unity)
+=======================================================================
+Oddane 2.01.2027. To dodatek do paczki ruchy-postaci.
+
+CO TO JEST
+Auta (kierowca i pasażer), motor, skuter, rower, hulajnoga i 23 ćwiczenia z siłowni i obozu. Razem 66 ruchów na postać.
+Właściciel chce wyłącznie ruchów z nagrań prawdziwych ludzi, bez wyginania. Dlatego tułów, szyja i głowa są tu
+dokładnie z nagrania. Ręce i nogi są dosunięte tylko o tyle, ile brakuje do kierownicy, pedału albo sztangi.
+Nie dokładać do tego własnego pochylania tułowia ani własnego IK na całe ciało.
+
+To zastępuje obecne wsiadanie z BraxWsiadanieWyspa.cs, bo właściciel je odrzucił. Kamery przy wsiadaniu nie ruszać.
+
+PLIKI W TEJ PACZCE
+ZycieMM/Pojazdy/<postać>.bytes   ruchy, ten sam zapis BRW1 i te same 52 kości co ZycieMM/Wlasne
+ZycieMM/Pojazdy/<postać>.json    tory do tych ruchów: drzwi, przechył, kierownica, korba, droga, sprzęt
+   Gotowe: Brax, Nyxa, Krov, Vexa, Danny, Nina, Bokser, Pitbull, Goryl, Bulldog, kurier, doradczyni.
+narzedzie                        nowe pliki narzędzia. Skopiuj je na folder narzedzie z paczki ruchy-postaci i zgódź się
+                                 na podmianę. Potem URUCHOM.bat jak zwykle.
+Film_pojazdy.mp4, Film_silownia.mp4   tak ma to wyglądać. Po lewej człowiek z nagrania, po prawej postać.
+
+RESZTA POSTACI
+Narzędzie, zakładka "Do gry": zaznacz "Pojazdy i siłownia", wybierz postacie, "Pobierz pliki".
+Jedna postać to około 4 MB i kilka sekund liczenia. W grze ładuj plik dopiero, gdy postać wsiada albo ćwiczy.
+
+JAK USTAWIĆ POSTAĆ
+1. Punkt odniesienia leży na ziemi, pod środkiem auta, pod siodłem albo pod środkiem ćwiczenia. Postać stawiasz dokładnie
+   w tym punkcie, z tym samym obrotem co pojazd. Przesunięcie do drzwi i na fotel jest już w ruchu bioder,
+   więc obiekt postaci przez cały ruch stoi w miejscu.
+2. Na czas ruchu wyłącz: NavMeshAgent, grawitację, przyklejanie stóp do ziemi i własne IK.
+3. Po "wsiada" graj "jedzie" w pętli, z postacią podpiętą pod pojazd w tym samym punkcie.
+4. Po "wysiada" przenieś obiekt postaci tam, gdzie skończyły biodra, i dopiero wtedy włącz chodzenie.
+Ostatnia klatka jednego ruchu to pierwsza klatka następnego, więc nie trzeba mieszania.
+
+NAZWY RUCHÓW:  <co>_<ruch>
+s4 (zwykłe auto), r8 (niskie sportowe), gmc (wysoki pickup, jeep):
+   wsiada, jedzie, wysiada = kierowca, lewa strona.  wsiadaP, jedzieP, wysiadaP = pasażer, prawa strona
+motor, skuter, rower:  wsiada, stoi, rusza, jedzie, staje, wysiada
+hulajnoga:  to samo i odpycha
+silownia:   podciaganie, rozbujanie, hustanie, porecze, wyciskanie, nadglowe, martwy, wioslowanie, przysiad, rwanie, sumo,
+            biceps, barki, kettlebell, pompki, burpee, pajacyki, skakanka, pistolet, wykroki, joga, skoki, sanie
+Inne auto: weź najbliższą z trzech klas i przesuń punkt tak, żeby klamka z pola "pojazdy" wypadła na klamce Twojego auta.
+Quada nie ma, bo nie ma nagrania człowieka na quadzie.
+
+CO JEST W PLIKU .json
+osie: [przód, góra, prawo] w metrach od punktu odniesienia. Kąty w stopniach. Jedna liczba na klatkę.
+pojazdy.<auto>     klamka, zawias, fotel, kier (środek c, promień r, pochylenie t), dach, prog, podl
+pojazdy.<motor...> siedz, chwyt, pod (podnóżek), stojak, ster
+ruchy.<nazwa>:
+  drzwi       kąt otwarcia drzwi, 0 = zamknięte. strona: lewa albo prawa. Drzwi otwieraj z tej krzywej, dłoń idzie razem z klamką
+  przechyl    przechył całego pojazdu, + w prawo
+  kierownica  skręt kierownicy, + w prawo. Kręć kierownicą modelu o tę samą liczbę
+  korba       kąt korby roweru w radianach, 0 = prawy pedał z przodu
+  droga       ile metrów przejechał pojazd od początku ruchu. Obracaj z tego koła i przesuwaj pojazd
+  predkosc    prędkość w m/s w równej jeździe
+  sprzet      co stoi i gdzie: drazek (y, sz), porecze (y, z), lawka (y, x0, x1, stojak), sztanga (tor środka, r talerza),
+              hantle (tor lewej i prawej: miejsce i obrót x y z w), kettel (tor: miejsce i kierunek), skakanka, mata, sanie (y, z, tor)
+Sztanga, drążek i ławka są liczone osobno dla każdej postaci. Sprzęt w grze postaw dokładnie z tych liczb.
+Wysokość ławki i drążka zmienia się o kilka centymetrów między postaciami. Jeśli w grze sprzęt ma stałą wysokość, podnieś albo opuść postać.
+
+SKĄD SĄ NAGRANIA (podać w napisach gry)
+- CMU Graphics Lab Motion Capture Database, mocap.cs.cmu.edu
+- "Dataset of Motion Capture of Cyclists", Kyriakou, Chrysanthou, Kyriakou, Zenodo 10668611, licencja CC BY 4.0, ruch zmieniony
+- Filmy FitnessScape z Wikimedia Commons (Bench press, Pull-ups, Deadlift, Bent-over row, Shoulder press), CC BY 3.0, ruch odczytany z filmu
+- Rokoko i paczka ruchów właściciela
+
+SPRAWDZONE I NIESPRAWDZONE
+Policzone na wszystkich 93 postaciach, zero błędów. Tułów i głowa różnią się od nagrania najwyżej o 0,1 stopnia.
+Dłoń od miejsca chwytu: w siłowni najwyżej 1 cm, przy autach do 8 cm, na rowerze i motorze chwilami do 12 cm u najszerszych postaci.
+Pliki z tej paczki odczytane tak, jak czyta je gra. Obejrzane w podglądzie narzędzia.
+W Unity tego nie uruchamiałem. Zacznij od jednej postaci i jednego auta, obejrzyj z bliska, pokaż właścicielowi, potem reszta.
+Modele motoru, skutera, roweru, hulajnogi i sprzętu w narzędziu są tylko do podglądu.
