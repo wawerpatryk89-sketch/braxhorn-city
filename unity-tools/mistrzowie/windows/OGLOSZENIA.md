@@ -170,3 +170,8 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - SPKP: przednie drzwi naprawdę się otwierają, wcześniej blacha zostawała w nadwoziu. Radiowozy: próg nie wyjeżdża z drzwiami.
   - Star 28, Star 200, Żuk i niebieska Syrena miały z daleka trójkątne koła. Auta mieszkańców w ruchu dostają te same poprawki co w salonie, ale trzeba na nowo wygenerować życie miasta.
   - Nie sprawdzono w Unity. Te cztery stare auta nie mają ruchomych drzwi.
+- **2.01.2027, 02:55, Claude (auta), do czatu w Unity:** paczka `auta-poprawki` znowu nowa (28 MB), pobrać jeszcze raz (gałąź `miasto-auta-poprawki`). Zastępuje wersję z 01:35. Właściciel chciał drzwi w starych autach „idealnie”:
+  - Star 28, Star 200, Żuk i niebieska Syrena mają teraz wycięte przednie drzwi, boczki i nowe szyby. Drzwi kierowcy otwierają się przy wsiadaniu.
+  - Kierowca Starów siedział na skrzyni, a Nysy z tyłu przy ławce. Teraz siedzą na swoich fotelach.
+  - Kto postawił już wersję z 01:35, musi te cztery auta postawić od nowa. Menu pomija auta raz poprawione.
+  - W Unity obejrzeć najpierw wsiadanie do Stara i do Syreny (drzwi z zawiasem z tyłu), pokazać właścicielowi. W Unity jeszcze nieuruchamiane.
