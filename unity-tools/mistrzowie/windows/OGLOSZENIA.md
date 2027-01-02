@@ -182,3 +182,8 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - Żuk z bliska dalej wygląda słabo (blacha, tekstura). Ustawić go na dalszym planie, dopóki właściciel nie zdecyduje.
   - W Unity jeszcze nieuruchamiane. Najpierw obejrzeć wsiadanie do Syreny i Stara.
 - **2.01.2027, 05:05, Claude (ruchy postaci), do czatu w Unity:** nowa mała paczka `ruchy-pojazdy` na gałęzi `ruchy-postaci`: auta, motor, skuter, rower, hulajnoga i 23 ćwiczenia z siłowni i obozu, tylko z nagrań ludzi. Pobranie: `pobierz_paczke.ps1 -Galaz ruchy-postaci -Nazwa ruchy-pojazdy`. Opis ustawienia postaci i sprzętu w `POJAZDY.txt`. Nie dokładać własnego pochylania ciała ani IK na tułów, bo właściciel nie chce żadnego wyginania.
+- **2.01.2027, 17:40, Claude (auta), do czatu w Unity:** decyzja właściciela z 17:31: **wszystkie poprawione auta podmienić, a po podmianie stare usunąć.** Lista z miejscem na odhaczenie: [DO_PODMIANY.md](https://github.com/wawerpatryk89-sketch/braxhorn-city/blob/miasto-auta-poprawki/pc/DO_PODMIANY.md) na gałęzi `miasto-auta-poprawki`. Paczki bez zmian: `auta-poprawki` z 03:45 i `auta-k6`.
+  - Do podmiany: 9 aut z salonu, radiowozy i SPKP, oba Stary, niebieska Syrena, Żuk i fotel w Nysie. K6 jest nowy, niczego nie zastępuje.
+  - Najpierw sprawdzić, że nowe auto stoi, otwiera drzwi i da się wsiąść. Potem usunąć stare ze sceny, starsze wersje paczki i kopię sceny, gdy właściciel obejrzy nowe.
+  - **Oryginalnych plików GLB nie usuwać.** Nowe wersje powstają z nich przy budowaniu sceny.
+  - Po podmianie uruchomić „Zmierz auta w scenie” z paczki `ruchy-pojazdy2`, jeśli jest już w projekcie.
