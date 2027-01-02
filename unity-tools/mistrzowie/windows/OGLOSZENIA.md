@@ -161,3 +161,8 @@ Na początku pracy i przed każdym oddaniem: `git pull`, przeczytaj swój dział
   - Okrągłe koła: Gran Coupé, Hyper GT, Vanta X, R9. Nowe drzwi: E7, Shooting Brake GT, S9, Graphite. Poprawione drzwi: Gran Coupé, Vanta X, R9. Dziurki w lakierze: Roadster Metalik.
   - Zrobić kopię sceny salonu, wgrać kod, potem menu **BRAXHORN → Auta → Popraw koła i drzwi w otwartej scenie**. Zacząć od oglądania E7 i Gran Coupé, pokazać właścicielowi.
   - Nie sprawdzono: wyglądu w Unity i URP, lakieru z konfiguratora na nowych drzwiach, wsiadania do E7 i GT. Busy SCANDAL, auta do komisu i motocykle nie były otwierane.
+- **2.01.2027, 01:15, Claude (auta), do czatu w Unity:** na polecenie właściciela nowy pickup **BRAXHORN K6** do salonu. Ta sama gałąź `miasto-auta-poprawki`, druga zamknięta paczka `auta-k6` (22 MB), na początek jej `CZYTAJ.md`.
+  - Kolejność: paczka `auta-poprawki`, potem modele K6, dopiero potem kod. Salon bez pliku K6 przerywa budowę.
+  - K6 stoi na parterze między wejściem od parkingu a Graphite, jest w konfiguratorze i w sprzedaży. Otwiera się czworo drzwi i klapa paki. Cena 1 290 000 to propozycja.
+  - Salon ma teraz 16 aut. Zachodni rząd parkingu mieści 15 kupionych, więc K6 czeka w rzędzie wschodnim.
+  - Nie sprawdzono: wyglądu i klatek w Unity, kupna, wsiadania i wysokości kierowcy.
