@@ -12,7 +12,19 @@ Osobny moduł do Głównego Miasta: działka 64 × 92 m, Blender 5.3, Unity URP 
 - `Test_ruchu.mp4`: rzut czysty, od deski, reakcja siatki, uchył obręczy, rolety, drzwi i cyfry, z ponownie wczytanych GLB.
 - `widoki/`: rendery z ponownie wczytanych GLB.
 
-GLB, blend, tekstury i film są w Git LFS. Po sklonowaniu uruchom `git lfs pull`.
+## Pobranie na PC
+
+Potrzebne są [Git](https://git-scm.com) i Git LFS. Te polecenia pobierają tylko ten moduł (około 1,2 GB na dysku), bez reszty repozytorium:
+
+```
+git lfs install
+git clone --filter=blob:none --sparse -b claude/koszykowka-streetball-20270101 https://github.com/wawerpatryk89-sketch/braxhorn-city koszykowka
+cd koszykowka
+git sparse-checkout set dev/source-assets/koszykowka-a1
+git lfs pull --include="dev/source-assets/koszykowka-a1/**"
+```
+
+Pliki są w `koszykowka/dev/source-assets/koszykowka-a1`. Jeśli plik PNG albo GLB ma około 130 bajtów, pobrał się tylko wskaźnik LFS: powtórz ostatnie polecenie. Przycisk Download ZIP na GitHubie może dać same wskaźniki, dlatego użyj poleceń. Sumy kontrolne są w `manifest.json`.
 
 ## Jak wstawić do Unity
 
