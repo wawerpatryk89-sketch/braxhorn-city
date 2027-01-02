@@ -67,8 +67,9 @@ def zapisz(N0,N,plik):
             if not pod(i,par0): continue
             x=N[i]
             if x.get('przepiety'): ops.append(('R',stare(i),N[x['parent']]['name'],x['L']))
+            if x.get('przesuniety'): ops.append(('T',stare(i),x['L']))
             if x.get('usuniety'): ops.append(('D',stare(i))); continue
-            if x.get('mesh') and x['mesh'] is not N0[i]['mesh'] and not(len(x['mesh']['v'])==len(N0[i]['mesh']['v']) and all(len(a)==len(b) and (a==b).all() for a,b in zip(x['mesh']['tri'],N0[i]['mesh']['tri'])) ): ops.append(('M',stare(i),x['mesh'],N0[i]['mesh']))
+            if x.get('mesh') and x['mesh'] is not N0[i]['mesh'] and (x.get('zmieniony') or not(len(x['mesh']['v'])==len(N0[i]['mesh']['v']) and all(len(a)==len(b) and (a==b).all() for a,b in zip(x['mesh']['tri'],N0[i]['mesh']['tri'])))): ops.append(('M',stare(i),x['mesh'],N0[i]['mesh']))
         if not ops: continue
         f=open(WY+plik.lower()+suf+'.bytes','wb')
         def s(t): b=t.encode(); n=len(b); o=b''; 
@@ -89,9 +90,10 @@ def zapisz(N0,N,plik):
             if o[0]=='P': st_(o[1]); mat(o[2])
             if o[0]=='C': st_(o[1]); st_(o[2]); sc(o[3]); siat(o[4],True)
             if o[0]=='R': sc(o[1]); st_(o[2]); mat(o[3])
+            if o[0]=='T': sc(o[1]); mat(o[2])
             if o[0]=='D': sc(o[1])
             if o[0]=='M': sc(o[1]); b=o[3]['v']; lo,hi=(b.min(0),b.max(0)) if len(b) else (np.zeros(3),np.zeros(3)); f.write(struct.pack('<6f',*lo,*hi)); siat(o[2])
-        f.close(); st[suf or 'LOD0']={k:sum(1 for o in ops if o[0]==k) for k in 'PCRDM'}; st[suf or 'LOD0']['MB']=round(os.path.getsize(WY+plik.lower()+suf+'.bytes')/1e6,1)
+        f.close(); st[suf or 'LOD0']={k:sum(1 for o in ops if o[0]==k) for k in 'PCRTDM'}; st[suf or 'LOD0']['MB']=round(os.path.getsize(WY+plik.lower()+suf+'.bytes')/1e6,1)
     return st
 def kwat(R):
     from scipy.spatial.transform import Rotation; return Rotation.from_matrix(R).as_quat()

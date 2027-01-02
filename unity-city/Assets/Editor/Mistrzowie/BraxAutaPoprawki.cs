@@ -79,7 +79,9 @@ public static class BraxAutaPoprawki
                 r.sharedMaterials = o.sloty.Select(s => ms[s]).ToArray();
                 r.shadowCastingMode = wzor.shadowCastingMode; r.receiveShadows = wzor.receiveShadows;
                 r.lightProbeUsage = wzor.lightProbeUsage; r.reflectionProbeUsage = wzor.reflectionProbeUsage;
+                DopiszObok(glb, wzor, r);
             }
+            else if (o.typ == 'T') o.cel.localPosition = o.pozycja;
             else if (o.typ == 'R')
             {
                 o.cel.SetParent(zawiasy[o.zawias], true);
@@ -90,6 +92,46 @@ public static class BraxAutaPoprawki
         foreach (var o in operacje.Where(o => o.typ == 'D'))
             if (o.cel) UnityEngine.Object.DestroyImmediate(o.cel.gameObject);
         Debug.Log("AUTA_POPRAWKI " + plik + dopisek + ": " + string.Join(", ", operacje.GroupBy(o => o.typ).Select(g => g.Key + "=" + g.Count())));
+        return true;
+    }
+
+    // część wycięta z nadwozia pokazuje się na tych samych poziomach LOD co jej źródło: blacha drzwi tylko z bliska (dalsze
+    // nadwozia są całe), szyba drzwi tam, gdzie reszta szyb
+    static void DopiszObok(Transform glb, Renderer wzor, Renderer nowy)
+    {
+        foreach (var grupa in glb.GetComponentsInChildren<LODGroup>(true))
+        {
+            var lody = grupa.GetLODs(); bool zmiana = false;
+            for (int i = 0; i < lody.Length; i++)
+            {
+                if (!lody[i].renderers.Contains(wzor)) continue;
+                lody[i].renderers = lody[i].renderers.Append(nowy).ToArray(); zmiana = true;
+            }
+            if (zmiana) grupa.SetLODs(lody);
+        }
+    }
+
+    // Klasyki z jednobryłowym nadwoziem: drzwi wycięte 2.01. Fotel i miejsce przy drzwiach są zmierzone w modelu (metry auta):
+    // wzór z długości pojazdu sadzał kierowcę Stara na skrzyni, a Żuka i Syreny za nisko. Syrena ma drzwi z zawiasem z tyłu,
+    // więc kierowca podchodzi od przodu.
+    static readonly Dictionary<string, (Vector3 biodra, float podejscieZ, bool zawiasZTylu)> DrzwiKlasykow = new Dictionary<string, (Vector3, float, bool)>
+    {
+        ["star_zielony"] = (new Vector3(-.47f, 1.55f, 2.07f), 1.92f, false),
+        ["star_pomaranczowy"] = (new Vector3(-.57f, 1.52f, 2.15f), 2.00f, false),
+        ["syrena_niebieska"] = (new Vector3(-.37f, .58f, .05f), .62f, true),
+        ["zuk_bus"] = (new Vector3(-.40f, 1.10f, .78f), .63f, false),
+    };
+
+    /// <summary>Drzwi kierowcy klasyka pod animację wsiadania. Bez wyciętych drzwi auto zostaje takie, jakie było.</summary>
+    public static bool DrzwiKlasyka(Transform root, string model, BraxChampionsCar car, float skala)
+    {
+        if (!car || !DrzwiKlasykow.TryGetValue(model, out var d)) return false;
+        var zawias = root.Find("BX_DoorPivot_FL"); if (!zawias) return false;
+        foreach (var t in root.GetComponentsInChildren<Transform>(true).Where(t => t.name.StartsWith("BX_DoorPivot_", StringComparison.Ordinal)))
+            foreach (var c in t.GetComponentsInChildren<Transform>(true)) GameObjectUtility.SetStaticEditorFlags(c.gameObject, 0);
+        car.doorHinge = zawias; car.doorAxis = d.zawiasZTylu ? Vector3.up : Vector3.down;   // MoveDoor kręci o -65 stopni
+        car.driverSeat.localPosition = d.biodra * skala;
+        var p = car.doorApproach.localPosition; car.doorApproach.localPosition = new Vector3(p.x, p.y, d.podejscieZ * skala);
         return true;
     }
 
@@ -140,6 +182,7 @@ public static class BraxAutaPoprawki
                 case 'P': o.nazwa = r.ReadString(); Uklad(o); break;
                 case 'C': o.zawias = r.ReadString(); o.nazwa = r.ReadString(); o.sciezka = Sciezka(); Geometria(o); break;
                 case 'R': o.sciezka = Sciezka(); o.zawias = r.ReadString(); Uklad(o); break;
+                case 'T': o.sciezka = Sciezka(); Uklad(o); break;
                 case 'D': o.sciezka = Sciezka(); break;
                 case 'M': o.sciezka = Sciezka(); o.min = V(); o.max = V(); Geometria(o); break;
                 default: throw new InvalidDataException(plik + " operacja " + (int)o.typ);
@@ -200,6 +243,7 @@ public static class BraxAutaPoprawki
                 var przed = glb.GetComponentsInChildren<Renderer>(true);
                 if (!Zastosuj(glb, plik, daleko ? "_lod1" : "")) continue;
                 zrobione++; if (daleko) continue;
+                if (plik.StartsWith("klasyk_", StringComparison.Ordinal) && DrzwiKlasyka(glb, plik.Substring(7), glb.GetComponent<BraxChampionsCar>(), BraxClaudeOsiedle.K)) { drzwi++; continue; }
                 var nowe = glb.GetComponentsInChildren<Renderer>(true).Except(przed).ToArray();
                 DopiszDoLod(glb, nowe); DopiszDoKonfiguratora(glb, nowe);
             }

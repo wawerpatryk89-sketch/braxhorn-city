@@ -215,6 +215,8 @@ public static class BraxChampionsStajniaAuta
         float strona = a.kierowcaLewy ? -1f : 1f;                                     // glTFast negates x: the car's left is Unity's -x
         var seat = new GameObject("fotel kierowcy").transform; seat.SetParent(root.transform, false);
         seat.localPosition = new Vector3(strona * a.szerokosc * .5f * .39f, Mathf.Clamp((a.dach > .5f ? a.dach : a.wysokosc) * .30f, .26f, 1.2f), a.dlugosc * .5f * .14f) * K;
+        // 2.01: Nysa ma fotel nad przednią osią - wzór z długości sadzał milicjanta z tyłu, przy ławce (zmierzone: poduszka 1,07 m, z .76-1.38)
+        if (plik == "nysa_milicja_gpt") seat.localPosition = new Vector3(strona * .47f, 1.12f, .93f) * K;
         var enter = new GameObject("podejście do drzwi kierowcy").transform; enter.SetParent(root.transform, false);
         enter.localPosition = new Vector3(strona * (a.szerokosc * .5f + .78f), .04f, seat.localPosition.z / K - .15f) * K;
         var car = root.AddComponent<BraxChampionsCar>();

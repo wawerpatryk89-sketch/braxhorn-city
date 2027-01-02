@@ -309,7 +309,6 @@ public static class BraxChampionsKlasyki
             }
             else if (c.nazwa == "korpus") korpus = c;
         }
-        BraxAutaPoprawki.Zastosuj(root.transform, "klasyk_" + model);                  // 2.01: okrągłe koła z daleka (ciężarówki, Żuk, niebieska Syrena)
         if (korpus == null) throw new InvalidOperationException("classic without its body: " + model);
         var nadwozie = new GameObject("nadwozie").transform; nadwozie.SetParent(root.transform, false);
         var szklo = new List<Renderer>();
@@ -319,6 +318,7 @@ public static class BraxChampionsKlasyki
         tri += Czesci(nadwozie, korpus, mat, korpus.plik, szklo);
         Znaczki(nadwozie, m);
         Tablice(nadwozie, m);
+        BraxAutaPoprawki.Zastosuj(root.transform, "klasyk_" + model);                  // 2.01: drzwi wycięte z nadwozia i okrągłe koła z daleka (Stary, Żuk, niebieska Syrena)
         if (mat.GetTexture("_EmissionMap"))
         {
             var sw = root.AddComponent<BraxChampionsSwiatlaKlasykow>();
@@ -343,6 +343,7 @@ public static class BraxChampionsKlasyki
         var car = root.AddComponent<BraxChampionsCar>();
         car.bodyCollider = box; car.driverSeat = seat; car.doorApproach = enter;
         car.doorHinge = null; car.doorAxis = Vector3.left;                       // the doors are the body's: none invented
+        bool drzwi = BraxAutaPoprawki.DrzwiKlasyka(root.transform, model, car, K);               // 2.01: wycięte z jego własnej blachy
         car.wheelbase = (m.rozstaw_osi > .5f ? m.rozstaw_osi : 2.5f) * K;
         car.worldScale = K;
         float v = VMax(m);
@@ -359,7 +360,7 @@ public static class BraxChampionsKlasyki
         car.rollingWheels = toczace.ToArray(); car.steeringWheels = skretne.ToArray();
         Jezdne++;
         Debug.Log("MISTRZOWIE_KLASYK " + m.nazwa + " (" + m.wzor + ") tri=" + tri + " jeździ: " + v + " km/h, rozstaw osi " + m.rozstaw_osi.ToString("F2") +
-                  " m, koła " + toczace.Count + " (skręcają " + skretne.Count + ")");
+                  " m, koła " + toczace.Count + " (skręcają " + skretne.Count + ")" + (drzwi ? ", drzwi kierowcy na zawiasach" : ""));
         return root;
     }
 }
