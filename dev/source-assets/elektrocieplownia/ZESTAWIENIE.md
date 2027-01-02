@@ -43,9 +43,9 @@
 | Taśmociąg | 898 | 858 | 222 |
 | Nawierzchnia (80 płyt) | 260 | 260 | 260 |
 | **Zakład razem** | **209 742** | **58 966** | **21 264** |
-| Ciężarówka z naczepą | 503 439 | 65 005 | 9 199 |
+| Ciężarówka z naczepą | 533 988 | 72 374 | 9 183 |
 | Wysypany węgiel | 1 080 | 260 | 50 |
-| **Razem na mapie** | **714 261** | **124 231** | **30 513** |
+| **Razem na mapie** | **744 810** | **131 600** | **30 497** |
 | Tło demo: pola i drzewa | 12 468 | 6 324 | 2 652 |
 
 - Kolizje: MeshCollider z siatek LOD1, nawierzchnia to jeden BoxCollider, latarnie mają CapsuleCollider.
@@ -53,22 +53,25 @@
 
 ## Materiały
 
-54 materiały `EC_…` tworzy narzędzie w edytorze. Mapy: BaseColor (sRGB), Normal (OpenGL, Y+), Mask (R = metaliczność, G = AO, A = gładkość). Inny układ niż ORM w pozostałych obiektach.
+65 materiałów `EC_…` tworzy narzędzie w edytorze. Mapy: BaseColor (sRGB), Normal (OpenGL, Y+), Mask (R = metaliczność, G = AO, A = gładkość). Inny układ niż ORM w pozostałych obiektach.
 
-| Mapy | Zastosowanie | Kafel | Zamiennik z listy właściciela |
+Mapy pochodzą ze zdjęć i skanów prawdziwych powierzchni (Poly Haven, jedna z ambientCG, licencja CC0). Zdjęcia są sklejone w kafle i dobarwione, logo, tablice i napisy są narysowane na zeskanowanej blasze.
+
+| Mapy | Zastosowanie | Kafel | Skan |
 |---|---|---|---|
-| Concrete | beton, cokoły, mur | 6 m | `brushed_concrete_04` |
-| Cladding | blacha elewacji, 3 kolory | 4 m | `box_profile_metal_sheet` |
-| Brick | biurowiec, rozdzielnia | 3 m | `brick_wall_02`, `brick_wall_006` |
-| Gravel | plac | 4 m | `ganges_river_pebbles` |
-| Steel | konstrukcje, 4 kolory | 3 m | `rusty_metal_05` na stare elementy |
-| Windows + Emission | okna przemysłowe, świecą nocą | 6 m | brak |
-| TruckPaint | lakier ciągnika, zielone pasy | 3 m | brak |
-| TruckDecals | logo BRAXHORN, tablice, napisy | atlas | brak |
-| GrilleMesh | siatka za grillem, tylko BaseColor i Normal | 0,1 m | brak |
-| Insulation | płaszcz rur | 2 m | brak |
-| Chimney, CoolingTower | własne mapy komina i chłodni | cały obiekt | brak |
-| Asphalt, Coal, Grass | jezdnie, węgiel, pole z dema | 8, 4, 12 m | brak |
+| Concrete | beton, cokoły, mur | 4 m | `concrete_wall_007`, `concrete_layers_02` |
+| Cladding | blacha elewacji, 3 kolory | 3 m | `factory_wall` |
+| Brick | biurowiec, rozdzielnia | 3 m | `red_brick_03` |
+| Gravel | plac | 4 m | `gravel_floor_02`, `rock_ground` |
+| Steel | konstrukcje, 4 kolory, wanna | 2,5 m | `green_metal_rust`, `blue_metal_plate`, `rust_coarse_01`, `rusty_metal_02` |
+| TruckPaint | lakier ciągnika, zielone pasy | 3 m | brud i rysy ze skanów blachy |
+| CabLeather, CabCloth, CabLiner | deska, fotele, podsufitka | 0,3 m | `leather_white`, `denim_fabric_04`, `scuba_suede` |
+| RubberWorn | opony | 1 m | `rubber_tiles`, `dirty_concrete` |
+| Chimney, CoolingTower | komin i chłodnia | cały obiekt | skany betonu i zacieków |
+| Windows + Emission | okna przemysłowe, świecą nocą | 6 m | ramy z blachy, szyby własne |
+| Asphalt, Coal, Grass | jezdnie, węgiel, pole z dema | 6, 3,6, 8 m | `asphalt_02`, `asphalt_04`, `Asphalt031`, `gray_rocks`, `gravel_stones`, `leafy_grass` |
+| Trees | drzewa w tle dema | atlas | zeskanowane jodły i sosny `fir_tree_01`, `pine_tree_01` |
+| Insulation, GrilleMesh, TruckDecals, Signs | płaszcz rur, siatka, logo i tablice | 2 m, 0,1 m, atlas | blacha ze skanu, rysunek własny |
 
 Wszystkie mapy 4096 px, poza tablicami z napisami i logo oraz siatką grilla (2048) i poświatą lamp (512). Zmiana kafla przy podmianie tekstury wymaga przeliczenia Tiling, bo UV są liczone w metrach podzielonych przez kafel z tabeli. Lżejsza wersja: `Tools > Elektrociepłownia > Tekstury 2K`.
 
@@ -87,7 +90,10 @@ Wszystkie mapy 4096 px, poza tablicami z napisami i logo oraz siatką grilla (20
 | `ObstacleLights` | czerwone światła |
 | `PlantNight` | noc, okna, latarnie, zasilanie |
 | `PlantAudio` | dźwięki: wiatr według prędkości, syk według upustu, maszyny według zasilania, syrena po odcięciu prądu |
-| `CoalTruck` + `TruckPath` + `CoalSpill` | ciężarówka: kursy, łamanie naczepy, wysyp węgla |
+| `CoalTruck` + `TruckPath` + `CoalSpill` | ciężarówka: kursy, łamanie naczepy, wysyp węgla, światła, drzwi, wycieraczki |
+| `TruckDriver` + `TruckMotion` | gracz wsiada, prowadzi i wysiada; fizyka jazdy zestawem |
+| `TruckCab` | zegary na desce i lusterka z obrazem do tyłu |
+| `Gra/CiezarowkaWMiescie` | most do aut miasta (`BraxChampionsCar`), działa z symbolem `BRAXHORN_MIASTO` |
 | `PowerPlantMission` | kolejka celów, edycja w Inspectorze |
 | `DemoPlayer` | gracz testowy, tylko do dema |
 | `Editor/PowerPlantBuilder` | import, materiały, prefab, scena demo |
@@ -116,13 +122,14 @@ Ciągnik 4x2 z trzyosiową naczepą-wywrotką, własny projekt BRAXHORN, bez cud
 - **Kurs:** wjazd przez bramę nr 1, postój na placu, cofanie pod hałdę, podniesienie wanny do 46 stopni, wysyp, opuszczenie, wyjazd. Dojazd i wyjazd trwają razem około 2,5 minuty, przerwa między kursami 45 s.
 - **Jazda:** tylna oś i naczepa idą za przednią osią jak w prawdziwym zestawie. Tor sprawdzony w teście: skręt kół do 21 stopni, złamanie naczepy do 32 stopni, bez zaczepienia o bramę, rury, podpory i latarnie.
 - **Przeszkody:** zatrzymuje się i trąbi, gdy przed nią (albo za nią przy cofaniu) stoi `CharacterController` albo obiekt z `Rigidbody`.
-- **Ruchome części:** 10 kół, skręt przedniej osi, wanna, klapa, 5 członów siłownika, węgiel w wannie. Węzły `TIR_<część>_LOD0..2`, osie w środkach obrotu.
-- **Światła:** reflektory po zmroku, światła stopu, cofania i migające pomarańczowe przy manewrach.
+- **Ruchome części:** 10 kół, skręt przedniej osi, kierownica, oboje drzwi, 2 wycieraczki, wanna, klapa, 5 członów siłownika, węgiel w wannie. Węzły `TIR_<część>_LOD0..2`, osie w środkach obrotu.
+- **Światła:** dzienne, mijania, drogowe, halogeny, robocze na daszku, pozycyjne, stop, cofania, kierunkowskazy, awaryjne i kogut. Każde ma własny materiał i osobny przełącznik w `CoalTruck`. W kursach z węglem auto samo włącza kierunkowskaz przed zakrętem i koguta przy manewrach.
 - **Pył węglowy** też zasłania gracza, liczy go `SteamPlume.Occlusion`.
-- **Kabina:** przezroczyste szyby, w środku deska, kierownica, fotele i zasłona. Wnętrze i prawdziwe szyby ma tylko LOD0, dalej szyby są ciemne. Kierowcy nie ma, miejsce na niego to `ANCHOR_Kierowca`.
-- **Reflektory:** soczewki, listwa dzienna i kierunkowskazy pod przezroczystym kloszem. Nocą świecą soczewki (`EC_LampLens`) i słabiej listwa (`EC_TruckHead`).
+- **Kabina:** przezroczyste szyby, w środku deska, kierownica, fotele i zasłona. Wnętrze i prawdziwe szyby ma tylko LOD0, dalej szyby są ciemne. Drzwi mają boczki, uszczelki i progi, otwierają się o 68 stopni. W kursach z węglem za kierownicą nikt nie siedzi, miejsce na biodra kierowcy to `ANCHOR_Kierowca`.
+- **Reflektory:** soczewki, listwa dzienna i kierunkowskazy pod przezroczystym kloszem. Mijania świecą soczewką `EC_LampLens`, drogowe `EC_LampHigh`, listwa to `EC_TruckHead`.
 - **Odbicia:** sonda `Odbicia` przed kabiną odświeża się co 0,5 s. Działa, gdy w Project Settings > Quality jest włączone `Realtime Reflection Probes`. Bez tego lakier i chrom odbijają niebo sceny. Odstęp zmienia pole `reflectionInterval`.
-- **Lusterka** odbijają sondę, nie pokazują prawdziwego widoku do tyłu.
+- **Lusterka** pokazują prawdziwy widok do tyłu, gdy gracz patrzy z kabiny. Każde rysuje scenę jeszcze raz, na zmianę co klatkę, więc z zewnątrz są zwykłym chromem. Rozmiar obrazu i zasięg zmieniają pola w `TruckCab`.
+- **Zegary:** prędkość, bieg, kontrolki świateł, kąt wanny i waga ładunku, rysowane na żywo na ekranach deski.
 - LOD0 ciężarówki jest ciężki, bo jest robiony pod zbliżenie. Gdy ma jeździć kilka sztuk naraz, podnieś próg LOD0 w `LODGroup`.
 
 | Kiedy | Wywołanie na `CoalTruck` |
@@ -131,10 +138,60 @@ Ciągnik 4x2 z trzyosiową naczepą-wywrotką, własny projekt BRAXHORN, bez cud
 | Zdarzenia dla misji | `onArrived`, `onDumped`, `onLeft` w Inspectorze |
 | Start bliżej bramy na mapie miasta | pole `startAt`, na przykład 250 |
 | Jazda po mieście z własnego kodu | wyłącz `autoRun`, potem co klatkę `Prowadz(tylnaOs, kierunek, skret)` |
-| Podniesienie wanny przy własnej jeździe | `UstawWanne(0..1)` |
+| Podniesienie wanny przy własnej jeździe | `UstawWanne(0..1)` albo `PodnosWanne(1 lub -1, dt)` z prędkością siłownika |
+| Drzwi | `Drzwi(0 lewe lub 1 prawe, otworz)` |
+| Światła i reszta | pola `silnik`, `swiatla`, `kierunkowskaz`, `awaryjne`, `kogut`, `lampyRobocze`, `halogeny`, `wycieraczki`, `Klakson` |
+| Pełna naczepa, pusta, dosypanie | `Zaladuj()`, `Oproznij()`, `Dosyp(0..1)` |
+| Kurs do wysypu z tym, co jest na naczepie | `StartRunZLadunkiem()` |
+| Przeniesienie zestawu w inne miejsce | `Przestaw(tylnaOs, kierunek)` |
+| Węgiel z kopalni, cała trasa bez gracza | komponent `KursWegla` z paczki `dev/source-assets/kopalnia` |
+| Przejęcie auta z kursu przez gracza | `GetComponent<TruckDriver>().Wsiadz(gracz)` |
+
+### Jazda gracza
+
+Samodzielna ciężarówka (`Wstaw samą ciężarówkę`) od razu nadaje się do jazdy. Działa z każdym graczem, który ma `CharacterController`.
+
+| Klawisz | Działanie |
+|---|---|
+| E | wsiądź, wysiądź |
+| W, S, A, D | gaz, hamulec i cofanie, skręt |
+| Spacja | hamulec ręczny |
+| V | widok z kabiny lub z zewnątrz; kamery z zewnątrz nie obraca nikt poza graczem |
+| L | światła: auto, mijania, drogowe, wyłączone |
+| K, G, B | halogeny, lampy robocze, kogut |
+| Z, C, X | kierunkowskaz lewy, prawy, awaryjne |
+| H, J, I | klakson, wycieraczki, silnik |
+| T, Y | wanna w górę, w dół |
+| O | pomoc na ekranie |
+
+Na padzie (Xbox lub PlayStation, pełna obsługa z nowym Input System):
+
+| Przycisk | Działanie |
+|---|---|
+| RT, LT, lewa gałka | gaz, hamulec i cofanie, skręt |
+| Y, X, RB, LB | wsiądź i wysiądź, widok, hamulec ręczny, klakson |
+| krzyżak góra, lewo, prawo, dół | światła, kierunkowskazy, awaryjne |
+| B | wycieraczki |
+| Select + krzyżak góra, dół | wanna w górę, w dół |
+| Select + krzyżak lewo, prawo | halogeny, lampy robocze |
+| Select + B, Select + A | kogut, silnik |
+
+Jeśli miasto używa tych przycisków w aucie do czegoś innego, wyłącz `funkcjeZPada` w `CiezarowkaWMiescie`.
+
+Z podniesioną wanną jedzie najwyżej 1,6 m/s. Zatrzymuje się na ścianach ciągnikiem i naczepą, wjeżdża na krawężniki i podjazdy. Po wysypaniu ładunku zostaje usyp.
+
+### Ciężarówka jako auto miasta
+
+W projekcie Windows (`unity-city`) auta prowadzi `BraxChampionsCar`. Ciężarówka ma uchwyty o tych samych nazwach: `BX_DoorPivot_FL`, `BX_DoorPivot_FR`, `BX_Kierownica`.
+
+1. Dodaj `BRAXHORN_MIASTO` w Project Settings > Player > Scripting Define Symbols.
+2. Wybierz `Tools > Elektrociepłownia > Wstaw ciężarówkę jako auto miasta` albo w kodzie budowy miasta wywołaj `CiezarowkaWMiescie.Postaw(prefab, rodzic, punkt, yaw, BraxClaudeOsiedle.K)`.
+3. Gracz wsiada przyciskiem AKCJA. Klawisze świateł i wanny są takie jak wyżej.
+
+Nazwy pól są sprawdzone z kodem gry z gałęzi `claude/mm-windows-projekt` (`2fc71d5`), ale z samą grą most nie był uruchomiony. Kolizję z przeszkodami liczy tam tylko ciągnik, tak jak w pozostałych autach miasta. Animacja wsiadania jest dobrana do osobówek, a fotel ciężarówki jest 1,7 m nad ziemią, więc trzeba ją obejrzeć.
 
 Do miasta jest osobny prefab: `Tools > Elektrociepłownia > Wstaw samą ciężarówkę`.
 
 ## Dźwięki
 
-24 pliki WAV, 48 kHz, mono. Zakład: 7 pętli, zawór, wyłączenie i włączenie zasilania, zaliczony cel, 4 kroki. Ciężarówka: silnik na postoju i w jeździe, toczenie, sygnał cofania, hydraulika, wysyp węgla, hamulec powietrzny, klakson, klapa. Zsyntetyzowane, bez cudzych nagrań.
+30 plików WAV, 48 kHz, mono. Zakład: 7 pętli, zawór, wyłączenie i włączenie zasilania, zaliczony cel, 4 kroki. Ciężarówka: silnik na postoju i w jeździe, toczenie, sygnał cofania, hydraulika, wysyp węgla, hamulec powietrzny, klakson (krótki i trzymany), klapa, otwarcie i zamknięcie drzwi, rozruch, kierunkowskaz, wycieraczki. Zsyntetyzowane, bez cudzych nagrań.

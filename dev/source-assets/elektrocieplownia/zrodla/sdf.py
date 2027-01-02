@@ -66,17 +66,18 @@ def extract(f, lo, hi, res, tris, mirror=True, fix=2, nrm_eps=None):
     if np.mean(np.einsum('ij,ij->i', fn, N[T[:, 0]]) > 0) < .5: T = T[:, ::-1]
     print(f'  {raw} -> {len(T)} tri, {time.time() - t0:.1f} s', flush=True); return V, T, N
 
-def parts(f, lo, hi, res, cuts, budget, mirror=True):
+def parts(f, lo, hi, res, cuts, budget, mirror=True, pre=None, inner=.32):
     """extract once, cut along scalar fields into material pieces with clean borders, then simplify each piece.
     cuts: list of (name, field) - a piece is where field<0 and no earlier field was <0; field None = the rest"""
     V, T, _ = extract(f, lo, hi, res, None, mirror, 1); S = lambda p: np.stack([p[:, 0], np.abs(p[:, 1]), p[:, 2]], -1); G = (lambda p: f(S(p))) if mirror else f; out = []; area = []
+    if pre is not None: q = pre(S(V)).astype(np.float64); q[np.abs(q) < 1e-7] = 1e-7; V, T = clip(V, T, q)      # only the part where pre<0 (a door, or the cab without doors)
     for name, fld in cuts:
         if fld is None: A = (V, T)
         else: q = fld(S(V)).astype(np.float64); q[np.abs(q) < 1e-7] = 1e-7; A = clip(V, T, q); V, T = clip(V, T, -q)
         if len(A[1]): out.append((name, *A)); area.append(len(A[1]))
     R = []
     for (name, v, t), a in zip(out, area):
-        wt = [(b / sum(area)) ** .62 * (.32 if o[0] in ('CabDark', 'CabTrim') else 1.) for o, b in zip(out, area)]; k = max(60, int(budget * ((a / sum(area)) ** .62 * (.32 if name in ('CabDark', 'CabTrim') else 1.)) / sum(wt)))
+        wt = [(b / sum(area)) ** .62 * (inner if o[0] in ('CabDark', 'CabTrim') else 1.) for o, b in zip(out, area)]; k = max(60, int(budget * ((a / sum(area)) ** .62 * (inner if name in ('CabDark', 'CabTrim') else 1.)) / sum(wt)))
         if len(t) > k: v, t = fs.simplify(v.astype(F), t.astype(np.int32), target_count=k, agg=3); u, inv = np.unique(t, return_inverse=True); v = v[u]; t = inv.reshape(t.shape)
         v = v - grad(G, v) * np.clip(G(v), -res, res)[:, None] * .9; fn = np.cross(v[t[:, 1]] - v[t[:, 0]], v[t[:, 2]] - v[t[:, 0]]); t = t[np.linalg.norm(fn, axis=1) > 1e-10]; n = grad(G, v, res * .6); print('   ', name, len(t)); R.append((name, v, t, n))
     return R
@@ -96,12 +97,15 @@ def corner_normals(V, T, N, clean=None, lim=14.):
         S = np.stack([V[:, 0], np.abs(V[:, 1]), V[:, 2]], -1).astype(F); C = grad(clean, S, .004).astype(np.float64); C[:, 1] *= np.where(V[:, 1] < 0, -1, 1); C = C[vc]; ok = np.einsum('ij,ij->i', W, C) > np.cos(np.radians(18)); O[ok] = C[ok]
     return O
 
+SMALL = dict(CabDark=1, PlasticBlack=2, CabSeat=3, CabTrim=4)
 def put(m, V, T, N, mat, tile=3., clean=None, lim=14.):
     """add to an M with box-projected UVs; mat is a name or a per-face list"""
     fn = np.cross((V[T[:, 1]] - V[T[:, 0]]).astype(np.float64), (V[T[:, 2]] - V[T[:, 0]]).astype(np.float64)); ok = np.linalg.norm(fn, axis=1) > 1e-8; mat = mat if isinstance(mat, str) else [k for k, g in zip(mat, ok) if g]; T = T[ok]; fn = fn[ok]      # slivers have no direction
     axs = np.abs(fn).argmax(1); mats = [mat] * len(T) if isinstance(mat, str) else list(mat); C = corner_normals(V, T, N, clean, lim)
-    q = np.round(C * 60).astype(np.int64) + 64; key = ((T.ravel().astype(np.int64) * 3 + np.repeat(axs, 3)) << 21) | (q[:, 0] << 14) | (q[:, 1] << 7) | q[:, 2]
-    u, first, inv = np.unique(key, return_index=True, return_inverse=True); vi = T.ravel()[first]; a = np.repeat(axs, 3)[first]; P = V[vi]; uv = np.where((a == 0)[:, None], P[:, [1, 2]], np.where((a == 1)[:, None], P[:, [0, 2]], P[:, [0, 1]])) / tile
+    from geo import TILE
+    gr = np.array([SMALL.get(k, 0) for k in mats], np.int64); size = np.array([tile] + [TILE[k] for k in SMALL])        # leather, cloth and grained plastic repeat at their real size
+    q = np.round(C * 60).astype(np.int64) + 64; key = (((T.ravel().astype(np.int64) * 3 + np.repeat(axs, 3)) * 8 + np.repeat(gr, 3)) << 21) | (q[:, 0] << 14) | (q[:, 1] << 7) | q[:, 2]
+    u, first, inv = np.unique(key, return_index=True, return_inverse=True); vi = T.ravel()[first]; a = np.repeat(axs, 3)[first]; P = V[vi]; uv = np.where((a == 0)[:, None], P[:, [1, 2]], np.where((a == 1)[:, None], P[:, [0, 2]], P[:, [0, 1]])) / size[np.repeat(gr, 3)[first]][:, None]
     b = m.n; m.addm(P, [tuple(t) for t in inv.reshape(T.shape)], uv, mats); m.normals(b, C[first])
 
 def patch(m, f, dir, O, mat, off=0., rings=6, inner=None, uvrect=None, start=.6, holes=None):

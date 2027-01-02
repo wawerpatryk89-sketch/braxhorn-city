@@ -1,7 +1,7 @@
 """Mesh kit: world-metre UVs, split normals per primitive, LOD-aware detail."""
 import numpy as np, math
-TILE = dict(TruckMark=1, AluPolished=1, GrilleMesh=.1, TruckGlassFar=1, GlassSmoke=1, GlossBlack=1, Chrome=1, Mirror=1, LampLens=1, LampCover=1, LampBlack=1, LampTrim=1, CabDark=1, CabTrim=1, CabSeat=1, TruckPaint=3, TruckGreen=3, TruckTub=3, Rubber=1, PlasticBlack=1, Alu=1, TruckDecals=1, TruckHead=1, TruckTail=1, TruckAmber=1, TruckReverse=1, TruckGlass=1, Concrete=6, ConcreteDark=6, CladdingLight=4, CladdingBlue=4, CladdingDark=4, Windows=6, Insulation=2, SteelGrey=3, SteelYellow=3,
-            SteelGreen=3, SteelRed=3, Asphalt=8, Gravel=4, Coal=4, Brick=3, Grass=12, Void=4, Ceramic=1, RoadPaint=4, LampGlass=1, BeaconGlass=1, Glass=2, ScreenGlow=1,
+TILE = dict(ScreenDash=1, ScreenMid=1, LampHigh=1, LampFog=1, LampWork=1, TruckBlinkL=1, TruckBlinkR=1, TruckStop=1, TruckBeacon=1, MirrorL=1, MirrorR=1, TruckMark=1, AluPolished=1, GrilleMesh=.1, TruckGlassFar=1, GlassSmoke=1, GlossBlack=1, Chrome=1, Mirror=1, LampLens=1, LampCover=1, LampBlack=1, LampTrim=1, CabDark=0.3, CabTrim=0.28, CabSeat=0.28, TruckPaint=3, TruckGreen=3, TruckTub=2.5, Rubber=1, PlasticBlack=0.3, Alu=1, TruckDecals=1, TruckHead=1, TruckTail=1, TruckAmber=1, TruckReverse=1, TruckGlass=1, Concrete=4, ConcreteDark=4, CladdingLight=3, CladdingBlue=3, CladdingDark=3, Windows=6, Insulation=2, SteelGrey=2.5, SteelYellow=2.5,
+            SteelGreen=2.5, SteelRed=2.5, Asphalt=6, Gravel=4, Coal=3.6, Brick=3, Grass=8, Void=4, Ceramic=1, RoadPaint=4, LampGlass=1, BeaconGlass=1, Glass=2, ScreenGlow=1,
             Chimney=1, CoolingTower=1, Signs=1, Trees=1)
 
 class M:

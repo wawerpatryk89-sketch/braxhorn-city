@@ -63,3 +63,13 @@ if __name__ == '__main__':
         if not f.endswith('.wav'): continue
         w = wave.open(f'{OUT}/{f}'); x = np.frombuffer(w.readframes(w.getnframes()), '<i2') / 32768; j = abs(x[0] - x[-1]); typ = np.percentile(np.abs(np.diff(x)), 99)
         print(f'{f:28s} {len(x) / SR:5.2f} s  rms {x.std():.3f}  peak {np.abs(x).max():.2f}' + (f'  szew {j:.4f} / typowy skok {typ:.4f} {"OK" if j <= typ * 2 else "KLIK"}' if f.startswith('petla') else ''))
+
+# ---- cab: door latch, door slam, indicator relay, starter, wipers
+n = int(SR * .55); t = np.arange(n) / SR; clk = lambda s, f, d_, a=1.: a * np.where(t >= s, (np.sin(2 * np.pi * f * (t - s)) + .5 * np.sin(2 * np.pi * f * 2.7 * (t - s)) + .7 * R.standard_normal(n)) * np.exp(-np.clip(t - s, 0, None) / d_), 0)
+save('drzwi_otworz', clk(.01, 620, .012) + clk(.07, 340, .020, .8) + .25 * noise(n, band(300, 1800, .6)) * np.clip((t - .09) / .1, 0, 1) * np.exp(-np.clip(t - .2, 0, None) / .09), .6)
+n = int(SR * .7); t = np.arange(n) / SR; save('drzwi_zamknij', 1.5 * np.sin(2 * np.pi * 68 * t) * np.exp(-t / .07) + .8 * np.sin(2 * np.pi * 145 * t) * np.exp(-t / .05) + .5 * np.sin(2 * np.pi * 390 * t) * np.exp(-t / .03) + 1.2 * R.standard_normal(n) * np.exp(-t / .006) + .35 * np.where(t > .035, np.sin(2 * np.pi * 900 * t) * np.exp(-np.clip(t - .035, 0, None) / .012), 0), .85)
+n = int(SR * .74); t = np.arange(n) / SR; save('petla_kierunkowskaz', sum(a * np.where(t >= s, (np.sin(2 * np.pi * f * (t - s)) + .6 * R.standard_normal(n)) * np.exp(-np.clip(t - s, 0, None) / .006), 0) for s, f, a in ((.002, 2100, 1), (.372, 1550, .8))), .45)
+n = int(SR * 2.0); t = np.arange(n) / SR; cr = np.clip(t / .03, 0, 1) * np.clip((1.15 - t) / .1, 0, 1); p = 1 + .35 * np.sin(2 * np.pi * 7.5 * t); ph = 2 * np.pi * np.cumsum(210 * p) / SR; fire = np.clip((t - .95) / .15, 0, 1) * np.clip((2.0 - t) / .5, 0, 1)
+save('rozruch', cr * (.6 * np.sin(ph) + .3 * np.sin(2 * ph) + .5 * noise(n, band(150, 2200, .5)) * p) + fire * (1.1 * np.sin(2 * np.pi * 33 * t) + .8 * np.sin(2 * np.pi * 66 * t + .4) + .8 * noise(n, band(50, 700, .8))), .8)
+n = int(SR * 1.5); t = np.arange(n) / SR; sw = np.sin(np.pi * np.clip(t / .68, 0, 1)) ** .6 * (t < .68) + np.sin(np.pi * np.clip((t - .75) / .68, 0, 1)) ** .6 * (t > .75) * (t < 1.43); save('petla_wycieraczki', sw * (.8 * noise(n, band(250, 1600, .6)) + .12 * noise(n, band(1800, 4200, .2))) + .5 * (np.exp(-((t - .70) / .012) ** 2) + np.exp(-((t - 1.46) / .012) ** 2)) * noise(n, band(80, 600, .5)), .4)
+n = SR; t = np.arange(n) / SR; save('petla_klakson', np.tanh(sum(a * np.sin(2 * np.pi * f * k * t) / k for f, a in ((233, 1), (294, .8), (349, .6)) for k in range(1, 9)) * .9), .8)

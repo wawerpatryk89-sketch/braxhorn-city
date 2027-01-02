@@ -29,7 +29,7 @@ namespace Elektrocieplownia.EditorTools
         // Kolory liniowe z modelu źródłowego; Lin() zamienia je na wartości widoczne w Inspectorze.
         static readonly Def[] Defs =
         {
-            new Def("Concrete", "Concrete"), new Def("ConcreteDark", "Concrete", .42f, .41f, .40f), new Def("Chimney", "Chimney").Detail(10, 34), new Def("CoolingTower", "CoolingTower").Detail(9, 15),
+            new Def("Concrete", "Concrete"), new Def("ConcreteDark", "Concrete", .42f, .41f, .40f), new Def("Chimney", "Chimney").Detail(15, 51), new Def("CoolingTower", "CoolingTower").Detail(13, 22),
             new Def("CladdingLight", "Cladding"), new Def("CladdingBlue", "Cladding", .20f, .34f, .46f), new Def("CladdingDark", "Cladding", .33f, .36f, .38f),
             new Def("Windows", "Windows"), new Def("Insulation", "Insulation"), new Def("SteelGrey", "Steel", .62f, .65f, .67f), new Def("SteelYellow", "Steel", .95f, .66f, .08f),
             new Def("SteelGreen", "Steel", .24f, .40f, .33f), new Def("SteelRed", "Steel", .62f, .13f, .09f), new Def("Asphalt", "Asphalt"), new Def("Gravel", "Gravel", 1, 1, 1, 1.2f), new Def("Coal", "Coal", 1, 1, 1, 1.3f),
@@ -37,10 +37,13 @@ namespace Elektrocieplownia.EditorTools
             new Def("Brick", "Brick"), new Def("Grass", "Grass"), new Def("Signs", "Signs"), new Def("Trees", "Trees"),
             Def.Flat("Void", .006f, .006f, .007f, .1f), Def.Flat("Ceramic", .16f, .07f, .045f, .75f), Def.Flat("RoadPaint", .62f, .62f, .58f, .3f), Def.Flat("Glass", .02f, .028f, .03f, .95f),
             Def.Flat("LampGlass", .9f, .85f, .75f, .6f, new Color(.01f, .01f, .01f)), Def.Flat("BeaconGlass", .45f, .02f, .015f, .85f, new Color(.01f, 0, 0)), Def.Flat("ScreenGlow", .02f, .03f, .03f, .8f, new Color(.5f, 1.4f, 1.1f)),
-            Def.Flat("Rubber", .016f, .016f, .017f, .22f), Def.Flat("PlasticBlack", .022f, .022f, .024f, .38f), Def.Flat("Alu", .58f, .60f, .62f, .68f).Metal(1f), Def.Flat("TruckGlass", .020f, .030f, .028f, .97f).Alpha(.14f), Def.Flat("TruckGlassFar", .012f, .016f, .018f, .96f), Def.Flat("GlassSmoke", .010f, .011f, .012f, .90f).Alpha(.80f),
-            Def.Flat("GlossBlack", .008f, .008f, .009f, .93f), Def.Flat("Chrome", .82f, .83f, .85f, .93f).Metal(1f), Def.Flat("AluPolished", .74f, .75f, .77f, .86f).Metal(1f), Def.Flat("Mirror", .80f, .82f, .84f, .985f).Metal(1f), Def.Flat("CabDark", .055f, .056f, .060f, .35f), Def.Flat("CabTrim", .48f, .47f, .44f, .18f), Def.Flat("CabSeat", .17f, .175f, .185f, .12f),
+            new Def("Rubber", "RubberWorn", 0.085f, 0.083f, 0.08f), new Def("PlasticBlack", "CabLeather", 0.056f, 0.056f, 0.06f), Def.Flat("Alu", .58f, .60f, .62f, .68f).Metal(1f), Def.Flat("TruckGlass", .020f, .030f, .028f, .97f).Alpha(.14f), Def.Flat("TruckGlassFar", .012f, .016f, .018f, .96f), Def.Flat("GlassSmoke", .010f, .011f, .012f, .90f).Alpha(.80f),
+            Def.Flat("GlossBlack", .008f, .008f, .009f, .93f), Def.Flat("Chrome", .82f, .83f, .85f, .93f).Metal(1f), Def.Flat("AluPolished", .74f, .75f, .77f, .86f).Metal(1f), Def.Flat("Mirror", .80f, .82f, .84f, .985f).Metal(1f), new Def("CabDark", "CabLeather", 0.19f, 0.195f, 0.205f), new Def("CabTrim", "CabLiner", 1f, 0.97f, 0.9f), new Def("CabSeat", "CabCloth", 0.5f, 0.51f, 0.54f),
             Def.Flat("LampLens", .62f, .68f, .74f, .97f, new Color(.01f, .01f, .01f)).Metal(.25f), Def.Flat("LampCover", .90f, .93f, .95f, .98f).Alpha(.03f), Def.Flat("LampBlack", .012f, .012f, .013f, .80f), Def.Flat("LampTrim", .20f, .21f, .22f, .80f).Metal(1f),
-            Def.Flat("TruckHead", .75f, .77f, .78f, .9f, new Color(.01f, .01f, .01f)), Def.Flat("TruckTail", .42f, .012f, .010f, .85f, new Color(.01f, 0, 0)), Def.Flat("TruckAmber", .72f, .25f, .02f, .85f, new Color(.01f, .004f, 0)), Def.Flat("TruckReverse", .70f, .72f, .74f, .85f, new Color(.01f, .01f, .01f))
+            Def.Flat("TruckHead", .75f, .77f, .78f, .9f, new Color(.01f, .01f, .01f)), Def.Flat("TruckTail", .42f, .012f, .010f, .85f, new Color(.01f, 0, 0)), Def.Flat("TruckAmber", .72f, .25f, .02f, .85f, new Color(.01f, .004f, 0)), Def.Flat("TruckReverse", .70f, .72f, .74f, .85f, new Color(.01f, .01f, .01f)),
+            Def.Flat("LampHigh", .62f, .68f, .74f, .97f, new Color(.01f, .01f, .01f)).Metal(.25f), Def.Flat("LampFog", .62f, .68f, .74f, .97f, new Color(.01f, .01f, .01f)).Metal(.25f), Def.Flat("LampWork", .62f, .68f, .74f, .97f, new Color(.01f, .01f, .01f)).Metal(.25f), Def.Flat("TruckStop", .42f, .012f, .010f, .85f, new Color(.01f, 0, 0)),
+            Def.Flat("TruckBlinkL", .72f, .25f, .02f, .85f, new Color(.01f, .004f, 0)), Def.Flat("TruckBlinkR", .72f, .25f, .02f, .85f, new Color(.01f, .004f, 0)), Def.Flat("TruckBeacon", .72f, .25f, .02f, .85f, new Color(.01f, .004f, 0)),
+            Def.Flat("MirrorL", .80f, .82f, .84f, .985f, new Color(.001f, .001f, .001f)).Metal(1f), Def.Flat("MirrorR", .80f, .82f, .84f, .985f, new Color(.001f, .001f, .001f)).Metal(1f), Def.Flat("ScreenDash", .01f, .01f, .01f, .9f, new Color(.01f, .01f, .01f)), Def.Flat("ScreenMid", .01f, .01f, .01f, .9f, new Color(.01f, .01f, .01f))
         };
 
         // ------------------------------------------------------------------ menu
@@ -69,6 +72,19 @@ namespace Elektrocieplownia.EditorTools
 
         [MenuItem("Tools/Elektrociepłownia/Wstaw samą ciężarówkę", priority = 3)]
         static void MenuTruck() { if (Prepare()) Run(() => { var go = (GameObject)PrefabUtility.InstantiatePrefab(BuildTruck()); Undo.RegisterCreatedObjectUndo(go, "Ciężarówka"); Selection.activeGameObject = go; EditorSceneManager.MarkSceneDirty(go.scene); }); }
+
+#if BRAXHORN_MIASTO
+        /// <summary>Ciężarówka jako auto miasta: wsiada się do niej przyciskiem AKCJA, tak jak do pozostałych.</summary>
+        [MenuItem("Tools/Elektrociepłownia/Wstaw ciężarówkę jako auto miasta", priority = 4)]
+        static void MenuCityTruck()
+        {
+            if (Prepare()) Run(() =>
+            {
+                var prefab = BuildTruck(); float K = BraxClaudeOsiedle.K; Vector3 p = SceneView.lastActiveSceneView ? SceneView.lastActiveSceneView.pivot : Vector3.zero; RaycastHit h; if (Physics.Raycast(p + Vector3.up * 50f * K, Vector3.down, out h, 200f * K)) p = h.point;
+                var go = CiezarowkaWMiescie.Postaw(prefab, null, p, 0f, K); Undo.RegisterCreatedObjectUndo(go, "Ciężarówka miasta"); Selection.activeGameObject = go; EditorSceneManager.MarkSceneDirty(go.scene);
+            });
+        }
+#endif
 
         [MenuItem("Tools/Elektrociepłownia/Przebuduj prefab i materiały", priority = 4)]
         static void MenuPrefab() { if (Prepare()) Run(() => BuildPrefab()); }
@@ -322,14 +338,23 @@ namespace Elektrocieplownia.EditorTools
             var asset = AssetDatabase.LoadAssetAtPath<GameObject>(Mod + "EC_Ciezarowka.fbx"); var go = (GameObject)PrefabUtility.InstantiatePrefab(asset); go.name = "Ciezarowka_BRAXHORN";
             try
             {
-                Lods(go, "Truck"); var c = go.AddComponent<CoalTruck>(); c.autoRun = false; c.headMaterial = M("TruckHead"); c.tailMaterial = M("TruckTail"); c.amberMaterial = M("TruckAmber"); c.reverseMaterial = M("TruckReverse"); c.lensMaterial = M("LampLens"); c.coalMaterial = M("Coal"); c.headlightIntensity = urp ? 90f : 2.5f;
-                var beams = new List<Light>();
+                Lods(go, "Truck"); var c = go.AddComponent<CoalTruck>(); c.autoRun = false; c.headMaterial = M("TruckHead"); c.tailMaterial = M("TruckTail"); c.amberMaterial = M("TruckAmber"); c.reverseMaterial = M("TruckReverse"); c.lensMaterial = M("LampLens"); c.highMaterial = M("LampHigh"); c.fogMaterial = M("LampFog"); c.workMaterial = M("LampWork"); c.stopMaterial = M("TruckStop"); c.blinkLMaterial = M("TruckBlinkL"); c.blinkRMaterial = M("TruckBlinkR"); c.beaconMaterial = M("TruckBeacon"); c.coalMaterial = M("Coal"); c.headlightIntensity = urp ? 90f : 2.5f;
+                var body = go.AddComponent<Rigidbody>(); body.isKinematic = true; body.useGravity = false; var box = go.AddComponent<BoxCollider>(); box.center = new Vector3(0, 1.95f, 2.05f); box.size = new Vector3(2.5f, 3.2f, 6.2f);
+                var cab = go.AddComponent<TruckCab>(); cab.truck = c; cab.mirrorMaterials = new[] { M("MirrorL"), M("MirrorR") }; cab.dashMaterial = M("ScreenDash"); cab.midMaterial = M("ScreenMid"); cab.mirrorPoints = new Transform[2];
+                var drv = go.AddComponent<TruckDriver>(); drv.truck = c; drv.cab = cab;
+                // Uchwyty nazwane tak jak w autach miasta. Kierownica: +z wzdłuż kolumny, od kierowcy.
+                System.Func<string, string, Quaternion, Transform> grip = (n, part, q) => { Transform a = null; foreach (Transform t in go.transform) if (t.name == "TIR_" + part + "_LOD0") a = t; var g = new GameObject(n).transform; g.SetParent(go.transform, false); if (a) g.localPosition = a.localPosition; g.localRotation = q; return g; };
+                c.zawiasL = grip("BX_DoorPivot_FL", "Drzwi_L", Quaternion.identity); c.zawiasP = grip("BX_DoorPivot_FR", "Drzwi_P", Quaternion.identity); c.uchwytKierownicy = grip("BX_Kierownica", "Kierownica", Quaternion.LookRotation(new Vector3(0, -.866f, .5f), new Vector3(0, .5f, .866f)));
+                var beams = new List<Light>(); var spots = new List<Light>(); var turning = new List<Light>();
                 foreach (var t in go.GetComponentsInChildren<Transform>(true))
                 {
                     if (t.name.StartsWith("ANCHOR_Reflektor")) { var l = AddLight(t, LightType.Spot, new Color(1f, .94f, .82f), 48f, 1f, new Vector3(5f, 0, 0)); l.spotAngle = 70f; l.innerSpotAngle = 30f; beams.Add(l); }
+                    else if (t.name == "ANCHOR_Robocze") { var l = AddLight(t, LightType.Spot, new Color(1f, .97f, .92f), 30f, 1f, new Vector3(22f, 0, 0)); l.spotAngle = 115f; l.innerSpotAngle = 60f; spots.Add(l); }
+                    else if (t.name == "ANCHOR_Kogut") for (int i = 0; i < 2; i++) { var l = AddLight(t, LightType.Spot, new Color(1f, .42f, .04f), 22f, 1f, Vector3.zero); l.spotAngle = 50f; l.innerSpotAngle = 20f; turning.Add(l); }
+                    else if (t.name == "ANCHOR_Kierowca") drv.seat = t; else if (t.name == "ANCHOR_Oko") drv.eye = t; else if (t.name == "ANCHOR_Podejscie_L") drv.stepLeft = t; else if (t.name == "ANCHOR_Podejscie_P") drv.stepRight = t; else if (t.name == "ANCHOR_Lusterko_L") cab.mirrorPoints[0] = t; else if (t.name == "ANCHOR_Lusterko_P") cab.mirrorPoints[1] = t;
                     else if (t.name == "ANCHOR_Wydech") c.exhaust = Plume_(t, "Steam", .05f, 1.1f, .5f, 8f, 1.7f, .2f, 5f, .15f, 1.6f, .3f);
                 }
-                c.headlights = beams.ToArray();
+                c.headlights = beams.ToArray(); c.workLights = spots.ToArray(); c.beaconLights = turning.ToArray();
                 // Sonda przed kabiną: lakier, chrom, lusterka i szyby odbijają to, co auto ma wokół siebie.
                 var ro = new GameObject("Odbicia"); ro.transform.SetParent(go.transform, false); ro.transform.localPosition = new Vector3(0, 1.8f, 8.5f); var rp = ro.AddComponent<ReflectionProbe>();
                 rp.mode = ReflectionProbeMode.Realtime; rp.refreshMode = ReflectionProbeRefreshMode.ViaScripting; rp.timeSlicingMode = ReflectionProbeTimeSlicingMode.IndividualFaces; rp.resolution = 256; rp.hdr = true; rp.nearClipPlane = .3f; rp.farClipPlane = 300f; rp.shadowDistance = 0f; rp.importance = 50; rp.size = new Vector3(9f, 7f, 24f); rp.center = new Vector3(0, .6f, -11f); c.reflections = rp;
@@ -338,9 +363,17 @@ namespace Elektrocieplownia.EditorTools
                 Vector3 eng = new Vector3(0, 1f, 3.6f), rear = new Vector3(0, 1f, -8.5f);
                 c.idle = snd("petla_silnik_jalowy", eng, 4, 70); c.drive = snd("petla_silnik_jazda", eng, 6, 140); c.roll = snd("petla_toczenie", new Vector3(0, .3f, -3f), 4, 70); c.beeper = snd("petla_cofanie", rear, 5, 90); c.hydraulics = snd("petla_hydraulika", new Vector3(0, 1f, 1.2f), 4, 60); c.pour = snd("petla_wysyp", rear, 6, 100);
                 c.oneShot = snd(null, eng, 8, 160); c.oneShot.volume = 1f; c.airBrake = Clip("hamulec_powietrze"); c.horn = Clip("klakson"); c.gateClang = Clip("klapa");
+                Vector3 desk = new Vector3(-.62f, 2f, 4.3f); c.relay = snd("petla_kierunkowskaz", desk, .8f, 9f); c.wiperSound = snd("petla_wycieraczki", new Vector3(0, 2.2f, 4.9f), 1.5f, 16f); c.hornLoop = snd("petla_klakson", new Vector3(0, 3.5f, 4.3f), 9, 220); c.doorOpen = Clip("drzwi_otworz"); c.doorClose = Clip("drzwi_zamknij"); c.starter = Clip("rozruch"); c.pilePrefab = PilePrefab();
                 return PrefabUtility.SaveAsPrefabAsset(go, TruckPath_);
             }
             finally { Object.DestroyImmediate(go); }
+        }
+
+        /// <summary>Usyp, który zostaje po ręcznym wysypaniu ładunku.</summary>
+        static GameObject PilePrefab()
+        {
+            var h = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(Mod + "EC_Usyp.fbx")); h.name = "Usyp_wegla";
+            try { Lods(h, "Usyp"); return PrefabUtility.SaveAsPrefabAsset(h, Root + "Usyp_wegla.prefab"); } finally { Object.DestroyImmediate(h); }
         }
 
         static void AddTruck(GameObject root)
@@ -410,8 +443,10 @@ namespace Elektrocieplownia.EditorTools
             var head = new GameObject("Kamera") { tag = "MainCamera" }; head.transform.SetParent(player.transform, false); head.transform.localPosition = new Vector3(0, 1.68f, 0);
             var cam = head.AddComponent<Camera>(); cam.fieldOfView = 65f; cam.nearClipPlane = .15f; cam.farClipPlane = 7000f; cam.allowHDR = true; head.AddComponent<AudioListener>();
             var demo = player.AddComponent<DemoPlayer>(); demo.head = head.transform; demo.steps = new[] { Clip("krok_1"), Clip("krok_2"), Clip("krok_3"), Clip("krok_4") }; plant.GetComponent<PowerPlantMission>().player = player.transform;
+            // Druga ciężarówka stoi przed bramą i czeka na gracza.
+            var parked = (GameObject)PrefabUtility.InstantiatePrefab(AssetDatabase.LoadAssetAtPath<GameObject>(TruckPath_)); parked.name = "Ciezarowka do jazdy"; parked.transform.position = plant.transform.TransformPoint(new Vector3(-52.5f, .02f, -192f));
             night.Apply(); EditorSceneManager.SaveScene(scene, ScenePath); Selection.activeGameObject = plant;
-            EditorUtility.DisplayDialog(Title, "Scena gotowa: " + ScenePath + "\n\nWciśnij Play. WASD i mysz, E użyj, F lot, N dzień/noc, Z/X obrót wiatru.", "OK");
+            EditorUtility.DisplayDialog(Title, "Scena gotowa: " + ScenePath + "\n\nWciśnij Play. WASD i mysz, E użyj, F lot, N dzień/noc, Z/X obrót wiatru.\nPrzed bramą stoi ciężarówka: podejdź do drzwi kierowcy i wciśnij E.", "OK");
         }
     }
 }

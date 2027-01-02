@@ -110,10 +110,11 @@ namespace Elektrocieplownia
             if (lamp) lamp.SetColor(Emission, lampGlow * on);
             if (beacon) beacon.SetColor(Emission, beaconGlow * (Night * power));
             if (screen) screen.SetColor(Emission, screenGlow * power);
-            PushSteamLighting();
+            OswietlPare(sun, SunDirection);
         }
 
-        void PushSteamLighting()
+        /// <summary>Podaje shaderowi pary i kurzu kolor słońca, nieba i mgły. Woła to zakład, a w kopalni bez elektrowni skrypt KopalniaSwiatlo.</summary>
+        public static void OswietlPare(Light sun, Vector3 kierunek)
         {
             bool lin = QualitySettings.activeColorSpace == ColorSpace.Linear;
             Vector4 C(Color c) { c = lin ? c.linear : c; return new Vector4(c.r, c.g, c.b, 1f); }
@@ -125,12 +126,12 @@ namespace Elektrocieplownia
                 side = RenderSettings.ambientMode == AmbientMode.Trilight ? RenderSettings.ambientEquatorColor : RenderSettings.ambientLight;
                 Shader.SetGlobalVector(SkyUp, C(up)); Shader.SetGlobalVector(SkySide, C(side));
             }
-            Shader.SetGlobalVector(SunDir, SunDirection);
+            Shader.SetGlobalVector(SunDir, kierunek);
             Shader.SetGlobalVector(SunCol, sun && sun.isActiveAndEnabled ? C(sun.color) * sun.intensity : Vector4.zero);
             Shader.SetGlobalVector(FogCol, C(RenderSettings.fogColor));
             float mode = !RenderSettings.fog ? 0 : RenderSettings.fogMode == FogMode.Linear ? 1 : RenderSettings.fogMode == FogMode.Exponential ? 2 : 3;
             Shader.SetGlobalVector(FogPar, new Vector4(mode, RenderSettings.fogDensity, RenderSettings.fogStartDistance, RenderSettings.fogEndDistance));
         }
-        readonly Vector3[] dirs = new Vector3[2]; readonly Color[] sh = new Color[2];
+        static readonly Vector3[] dirs = new Vector3[2]; static readonly Color[] sh = new Color[2];
     }
 }
