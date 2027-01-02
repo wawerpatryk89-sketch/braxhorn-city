@@ -95,6 +95,7 @@ public static class BraxChampionsPojazdyMiasta
         var copy = UnityEngine.Object.Instantiate(src, root.transform, false);
         copy.name = "ORIGINAL " + p.plik + " (owner's estate model, pojazdy_miasta_01)";
         copy.transform.localPosition = Vector3.zero; copy.transform.localRotation = Quaternion.identity; copy.transform.localScale *= K;
+        BraxAutaPoprawki.Zastosuj(copy.transform, p.plik);                             // 2.01: drzwi SPKP z poszyciem, progi radiowozów zostają w nadwoziu
         BraxChampionsCarBuilder.ApplyCarPbr(copy);
         foreach (var r in copy.GetComponentsInChildren<Renderer>(true)) { r.shadowCastingMode = ShadowCastingMode.On; r.receiveShadows = true; }
         Physics.SyncTransforms();
@@ -153,6 +154,7 @@ public static class BraxChampionsPojazdyMiasta
             var lod = UnityEngine.Object.Instantiate(lodSrc, root.transform, false);
             lod.name = "LOD1 " + p.plik;
             lod.transform.localPosition = copy.transform.localPosition; lod.transform.localRotation = copy.transform.localRotation; lod.transform.localScale = copy.transform.localScale;
+            BraxAutaPoprawki.Zastosuj(lod.transform, p.plik, "_lod1");                  // okrągłe koła radiowozów z daleka
             BraxChampionsCarBuilder.ApplyCarPbr(lod);
             foreach (var c in lod.GetComponentsInChildren<Collider>(true)) UnityEngine.Object.DestroyImmediate(c);
             var grupa = root.AddComponent<LODGroup>();

@@ -18,7 +18,9 @@ public static class BraxAutaPoprawki
 {
     public const string Folder = "Assets/Braxhorn/AutaPoprawki/";
     const string Dane = Folder + "Dane/", Siatki = Folder + "Siatki/", Znak = "BXP_";
-    static readonly string[] Auta = { "E7", "GT4", "S9", "grancoupe_bx10019", "hypergt_bx10018", "graphite_bx10014", "metalik_bx10010", "vanta_bx10020", "r9_bx10021" };
+    static readonly string[] Auta = { "E7", "GT4", "S9", "grancoupe_bx10019", "hypergt_bx10018", "graphite_bx10014", "metalik_bx10010", "vanta_bx10020", "r9_bx10021",
+        "policja_bx10001", "policja_bx10002", "spkp_bx10003",
+        "klasyk_star_zielony", "klasyk_star_pomaranczowy", "klasyk_syrena_niebieska", "klasyk_zuk_bus" };
 
     sealed class Operacja
     {
@@ -192,7 +194,8 @@ public static class BraxAutaPoprawki
             if (!glb) continue;
             foreach (var plik in Auta)
             {
-                bool blisko = glb.name == plik + " | GLB" || glb.name == plik + "(Clone)", daleko = glb.name == "LOD1 " + plik || glb.name == plik + "_LOD1(Clone)";
+                bool blisko = glb.name == plik + " | GLB" || glb.name == plik + "(Clone)" || glb.name.StartsWith("ORIGINAL " + plik + " ", StringComparison.Ordinal)
+                    || (glb.name.StartsWith("KLASYK | ", StringComparison.Ordinal) && glb.GetComponentsInChildren<Transform>(true).Any(t => t.name.StartsWith(plik + "_kolo", StringComparison.Ordinal))), daleko = glb.name == "LOD1 " + plik || glb.name == plik + "_LOD1(Clone)";
                 if (!blisko && !daleko) continue;
                 var przed = glb.GetComponentsInChildren<Renderer>(true);
                 if (!Zastosuj(glb, plik, daleko ? "_lod1" : "")) continue;

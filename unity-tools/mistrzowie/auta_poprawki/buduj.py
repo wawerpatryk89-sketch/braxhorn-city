@@ -1,7 +1,7 @@
 import pickle,sys,os,struct,re,json,numpy as np,meshoptimizer as mo
 from ciecie import *; from zaokr import rund; from kola_lod import kola,poziom; from okraglosc import bada,kat
 import nowe_drzwi,reszta,metalik,test_zaokr
-WY='wynik/'; os.makedirs(WY,exist_ok=True)
+WY='/home/claude/work/wynik/'; os.makedirs(WY,exist_ok=True)
 AUTA={'E7':('E7',None),'SHOOTING_BRAKE_GT':('GT4',None),'S9':('S9',None),'GRAN_COUPE':('grancoupe_bx10019',4.),'HYPER_GT':('hypergt_bx10018',6.),'GRAPHITE':('graphite_bx10014',None),
       'ROADSTER_METALIK':('metalik_bx10010',None),'VANTA_X':('vanta_bx10020',6.5),'R9_SPYDER':('r9_bx10021',6.5)}
 LOD1={'GRAN_COUPE':1.5,'HYPER_GT':1.6}
@@ -47,6 +47,7 @@ def zapisz(N0,N,plik):
     for i,x in enumerate(N0):
         if x['name'] in(plik+' | GLB',plik+'(Clone)'): R['']=i
         if x['name'] in('LOD1 '+plik,plik+'_LOD1(Clone)'): R['_lod1']=i
+        if x['name'].startswith('ORIGINAL '+plik+' '): R['']=i      # pojazdy miasta
     st={}
     for suf,kor in R.items():
         ops=[]; par0=[x['parent'] for x in N0]
@@ -60,7 +61,7 @@ def zapisz(N0,N,plik):
             if i>=len(N0) and not x.get('mesh') and pod(i,P): ops.append(('P',x['name'],x['L'],None))
         for i,x in enumerate(N):
             if i>=len(N0) and x.get('mesh') and pod(i,P):
-                src=[j for j,y in enumerate(N0) if y['name']==x['zrodlo'] and y.get('mesh') and pod(j,par0)][0]; pv=x['parent']
+                src=x['zrodlo_i'] if 'zrodlo_i' in x else [j for j,y in enumerate(N0) if y['name']==x['zrodlo'] and y.get('mesh') and pod(j,par0)][0]; pv=x['parent']
                 ops.append(('C',N[pv]['name'],x['name'],stare(src),x['mesh']))
         for i in range(len(N0)):
             if not pod(i,par0): continue

@@ -309,6 +309,7 @@ public static class BraxChampionsKlasyki
             }
             else if (c.nazwa == "korpus") korpus = c;
         }
+        BraxAutaPoprawki.Zastosuj(root.transform, "klasyk_" + model);                  // 2.01: okrągłe koła z daleka (ciężarówki, Żuk, niebieska Syrena)
         if (korpus == null) throw new InvalidOperationException("classic without its body: " + model);
         var nadwozie = new GameObject("nadwozie").transform; nadwozie.SetParent(root.transform, false);
         var szklo = new List<Renderer>();
